@@ -15,98 +15,122 @@ DeclareDynArr(qtest_ptr_t);
 tests_stack_t TSTACK;
 
 
-command_config const
-  andTestConfig =
-    TEST_CONFIG(
-      ("and"),
-      qtest_and,
-      CP_TESTS(2),
-    ),
-  orTestConfig =
-    TEST_CONFIG(
-      ("or"),
-      qtest_or,
-      CP_TESTS(2),
-    ),
-  testConfigs[] = {
-    TEST_CONFIG(("true"), qtest_true),
-    TEST_CONFIG(
+enum {
+  TCONF_TRUE,
+  TCONF_NOT,
+  TCONF_AND,
+  TCONF_OR,
+  TCONF_XOR,
+  TCONF_RANDOM,
+  TCONF_INIT,
+  TCONF_STORE,
+  TCONF_SAME_ID,
+  TCONF_SAME,
+  TCONF_ISO,
+  TCONF_HAS_MINOR,
+  TCONF_IS_MINOR,
+  TCONF_HAS_SUB,
+  TCONF_IS_SUB,
+  TCONF_HAS_ISUB,
+  TCONF_IS_ISUB,
+  TCONF_DEG,
+  TCONF_FOREST,
+  TCONF_TREE,
+  TCONF_CYCLE,
+  TCONF_BIPARTITE,
+  TCONF_PS1,
+  TCONF_PS1B,
+  TCONF_PS1C,
+  TCONF_PS1X,
+};
+
+command_config const testConfigs[] = {
+    [TCONF_TRUE] = TEST_CONFIG(("true"), qtest_true),
+    [TCONF_NOT] = TEST_CONFIG(
       ("not"),
       qtest_not,
       CP_TESTS(1),
     ),
-    andTestConfig,
-    orTestConfig,
-    TEST_CONFIG(
+    [TCONF_AND] = TEST_CONFIG(
+      ("and"),
+      qtest_and,
+      CP_TESTS(2),
+    ),
+    [TCONF_OR] = TEST_CONFIG(
+      ("or"),
+      qtest_or,
+      CP_TESTS(2),
+    ),
+    [TCONF_XOR] = TEST_CONFIG(
       ("xor"),
       qtest_xor,
       CP_TESTS(2),
     ),
-    TEST_CONFIG(
+    [TCONF_RANDOM] = TEST_CONFIG(
       ("random"),
       qtest_random,
       CP_FLOATS({ "p", CC_FLOAT_PROBA() }),
     ),
-    TEST_CONFIG(("init"), qtest_init),
-    TEST_CONFIG(("store"), qtest_store),
-    TEST_CONFIG(
+    [TCONF_INIT] = TEST_CONFIG(("init"), qtest_init),
+    [TCONF_STORE] = TEST_CONFIG(("store"), qtest_store),
+    [TCONF_SAME_ID] = TEST_CONFIG(
       ("same-id"),
       qtest_same_id,
       CP_QUERY_ID(CC_INT_BOUNDS_GEN(0, 99)),
     ),
-    TEST_CONFIG(
+    [TCONF_SAME] = TEST_CONFIG(
       ("same"),
       qtest_same,
       CP_QUERIES(1),
     ),
-    TEST_CONFIG(
+    [TCONF_ISO] = TEST_CONFIG(
       ("iso"),
       qtest_iso,
       CP_QUERIES(1),
     ),
-    TEST_CONFIG(
+    [TCONF_HAS_MINOR] = TEST_CONFIG(
       ("has-minor"),
       qtest_minor,
       CP_QUERIES(1),
       CP_CONST_INTS(1),
     ),
-    TEST_CONFIG(
+    [TCONF_IS_MINOR] = TEST_CONFIG(
       ("is-minor"),
       qtest_minor,
       CP_QUERIES(1),
       CP_CONST_INTS(0),
     ),
-    TEST_CONFIG(
+    [TCONF_HAS_SUB] = TEST_CONFIG(
       ("has-sub"),
       qtest_sub,
       CP_QUERIES(1),
       CP_CONST_INTS(1),
     ),
-    TEST_CONFIG(
+    [TCONF_IS_SUB] = TEST_CONFIG(
       ("is-sub"),
       qtest_sub,
       CP_QUERIES(1),
       CP_CONST_INTS(0),
     ),
-    TEST_CONFIG(
+    [TCONF_HAS_ISUB] = TEST_CONFIG(
       ("has-isub"),
       qtest_isub,
       CP_QUERIES(1),
       CP_CONST_INTS(1),
     ),
-    TEST_CONFIG(
+    [TCONF_IS_ISUB] = TEST_CONFIG(
       ("is-isub"),
       qtest_isub,
       CP_QUERIES(1),
       CP_CONST_INTS(0),
     ),
-    TEST_CONFIG(
+    [TCONF_DEG] = TEST_CONFIG(
       ("deg"),
       qtest_deg,
       CP_INTSEL("sélecteur"),
     ),
-    TEST_CONFIG(("forest"), qtest_forest),
-    TEST_CONFIG(
+    [TCONF_FOREST] = TEST_CONFIG(("forest"), qtest_forest),
+    [TCONF_TREE] = TEST_CONFIG(
       ("tree"),
       qtest_and,
       CP_TEST_CONFIG(qtest_forest),
@@ -116,33 +140,33 @@ command_config const
         CP_CONST_INTSEL("1"),
       ),
     ),
-    TEST_CONFIG(
+    [TCONF_CYCLE] = TEST_CONFIG(
       ("cycle"),
       qtest_not,
       CP_TEST_CONFIG(qtest_forest),
     ),
-    TEST_CONFIG(
+    [TCONF_BIPARTITE] = TEST_CONFIG(
       ("bipartite"),
       qtest_prop,
       CP_PROP("gcolor"),
       CP_CONST_INTSEL("<3"),
     ),
-    TEST_CONFIG(
+    [TCONF_PS1] = TEST_CONFIG(
       ("ps1"),
       qtest_ps1,
       CP_CONST_INTS(0),
     ),
-    TEST_CONFIG(
+    [TCONF_PS1B] = TEST_CONFIG(
       ("ps1b"),
       qtest_ps1,
       CP_CONST_INTS(1),
     ),
-    TEST_CONFIG(
+    [TCONF_PS1C] = TEST_CONFIG(
       ("ps1c"),
       qtest_ps1,
       CP_CONST_INTS(2),
     ),
-    TEST_CONFIG(
+    [TCONF_PS1X] = TEST_CONFIG(
       ("ps1x"),
       qtest_ps1,
       CP_CONST_INTS(3),
@@ -274,7 +298,7 @@ static void ParseTestArgsRec(int begin, int end, void * data)
       } else if (!HasClosedGroupAtEnd()) {
         FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.cur, ARGS.argi);
       }
-      command_config const * testConf = (command_config const *[]){ &andTestConfig, &orTestConfig }[ARGS.caseI];
+      command_config const * testConf = (command_config const *[]){ &testConfigs[TCONF_AND], &testConfigs[TCONF_OR] }[ARGS.caseI];
       int grp = QSTACK.grpCur - 1,
         begin = ARGS.blockOpen[ARGS.nbBlockOpen - 1] + 1,
         end = ARGS.argi;
