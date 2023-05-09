@@ -14,10 +14,10 @@
 #endif
 
 
-#define _GNU_SOURCE   // pour asprintf()
 #include <stdio.h>    // pour printf(), sprintf() ...
-#include <stdlib.h>   // pour system(), strtod(), RAND_MAX ...
-#include <string.h>   // pour strcomp() ...
+#include <stdlib.h>   // pour system(), atof(), RAND_MAX ...
+#include <stdarg.h>   // pour va_list
+#include <string.h>   // pour strcmp() ...
 #include <unistd.h>   // pour getpid() ...
 #include <math.h>     // pour sqrt(), cos(), acos() ...
 #include <float.h>    // pour DBL_MAX, DBL_DIG ...
@@ -63,16 +63,18 @@ typedef char* string; /* chaînes de caractères terminées par 0 */
 typedef char const* cstring;
 
 
+/* constantes diverses */
+
+#define CHRONOMAX 5 /* nombre maximum de chronomètres */
+#define RS_NI_FP "name-independent, fixed-port model"
+#define RS_L_FP  "labeled, fixed-port model"
+#define M_2PI 6.28318530717958647692528676655900576839 /* constante 2𝜋, souvent utilisée */
+#define EULER_MASCHERONI 0.5772156649015328606 /* sert pour func1() */
+
+
 /************************************/
 /* macros & pseudo-fonctions utiles */
 /************************************/
-
-/*
-  Renvoie l'entier ceil(x/y) lorsque x,y sont entiers et y<>0. Marche
-  même pour les entiers négatifs.
-*/
-
-inline int iceil(int const x,int const y){ return (x/y) + (((x<0)^(y>0))&&(x%y)); }
 
 /*
   Macro permettant d'utiliser __auto_type si la version de GCC le
@@ -118,7 +120,6 @@ inline int iceil(int const x,int const y){ return (x/y) + (((x<0)^(y>0))&&(x%y))
 #define PLURIEL(n) (((n)>1)?"s":"")
 #define VIDE(s)    *s='\0'    /* vide le tableau de caractères s */
 #define ESTVIDE(s) (*s=='\0') /* vrai ssi s est vide */
-#define NONVIDE(s) (*s!='\0') /* vrai ssi s est non vide */
 #define MEM(mem,pos,type) (*(type*)(mem+pos)) /* écrit/lit la mémoire mem[pos] */
 #define RAND01     ((double)random()/RAND_MAX) /* réel aléatoire dans [0,1] */
 #define RAND62     (random()*(RAND_MAX+1L)+random()) /* entier aléatoire sur 62 bits */
@@ -137,7 +138,7 @@ inline int iceil(int const x,int const y){ return (x/y) + (((x<0)^(y>0))&&(x%y))
   }while(0)
 
 /* Appelle qsort(T,...) avec la bonne taille d'élément (taille du type de T[]) */
-#define QSORT(T,n,f) qsort(T,n,sizeof(*(T)),f)
+#define QSORT(T,n,f) qsort(T,n,sizeof(*(T)),(int(*)(void const *, void const *))f)
 
 /* permet l'expansion d'une macro. Ex: scanf("%"xstr(DMAX)"s",buffer); */
 #define xstr(s) str(s)
@@ -207,12 +208,12 @@ inline int iceil(int const x,int const y){ return (x/y) + (((x<0)^(y>0))&&(x%y))
    ne peuvent pas remplacer des ALLOC qui sont dans les configurations
    suivantes:
 
-   - la déclaration et le malloc() ne sont pas dans le même bloc, comme:
+   - la déclaration et le malloc() ne sont pas dans le même bloc, comme :
      int *T;
      if(...)
        ALLOC(T,...);
 
-   - la déclaration est après l'étiquette d'un goto ou d'un case, comme:
+   - la déclaration est après l'étiquette d'un goto ou d'un case, comme :
      label:
        int *T;
        ALLOC(T,...);
@@ -320,7 +321,7 @@ inline int iceil(int const x,int const y){ return (x/y) + (((x<0)^(y>0))&&(x%y))
     while(_L!=NULL){                            \
       printf(" (%i,%i)",_L->item,_L->type);     \
       _L=_L->next;                              \
-      } printf(" }\n");                         \
+    } printf(" }\n");                           \
   }while(0)
 
 
@@ -342,6 +343,13 @@ inline int iceil(int const x,int const y){ return (x/y) + (((x<0)^(y>0))&&(x%y))
 
 #define PAUSE scanf("%*[^\n]%*c") /* appuyer sur [RETURN] pour continuer */
 #define FAIL_ROUTING -1000000 // constante suffisamment <0 pour provoquer un échec de routage
+
+
+typedef struct _list list;
+struct _list { int item, type; list *next; }; // liste chaînée
+
+
+void Erreur(int erreur);
 
 
 #endif

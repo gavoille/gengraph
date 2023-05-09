@@ -5,12 +5,8 @@
 */
 
 
-#include "common.h"
-#include "graph.h"
-#include "cli.h"
-
-
-extern inline int iceil(int const x,int const y);
+#include "util.h"
+#include "query.h"
 
 
 /* variables globales */
@@ -19,8 +15,6 @@ int NF;          /* nb de sommets final du graphes (donc après suppression) */
 int *V;          /* étiquette des sommets, en principe V[i]=i */
 int *VF;         /* VF[j] est l'indice i du j-ème sommet non supprimé */
 int *INC;        /* INC[i]=deg(i). Si =0, alors i est un sommet isolé */
-int ARGC;        /* variable globale pour argc */
-cstring *ARGV;     /* variable globale pour argv */
 char PARAM_PAL[64];/* mot définissant le dégradé de couleur pour -vcolor pal */
 void* CPARAM=NULL; /* liste de paramètres (pointeur tout type, en octets) pour -check */
 void* FPARAM=NULL; /* liste de paramètres (pointeur tout type, en octets) pour -filter */
@@ -76,7 +70,7 @@ graph* FAMILY=NULL; /* graphe pour l'option -filter */
 int HASH=H_PRIME; /* fonction de hashage par défaut */
 int VSIZE=0; /* code pour la taille des sommets */
 int VCOLOR=0; /* code pour la couleur les sommets */
-string const COLOR_CHAR="redjykugfocatbhsqvmpinzxlw";
+cstring const COLOR_CHAR="redjykugfocatbhsqvmpinzxlw";
 color COLOR_RGB[]={ /* HTML Color Names */
   /* palette des couleurs de bases, l'ordre doit être celui de COLOR_CHAR */
   {255,  0,  0}, // r=red
@@ -116,775 +110,11 @@ struct{
 } SCENARIO; /* scenario pour l'option "-check routing" */
 
 
-/*
-  Structure utilisée pour l'évaluation d'un graphe et aussi le rendu
-  avec Out(). Tous les calculs, notamment les entrées/sorties,
-  effectués par les fonctions d'adjacence ne devraient utiliser que
-  les éléments de cette structure. Ce n'est pas encore le cas à 100%.
-*/
-
-typedef struct _query {
-  short code; // type de requête, voir enum{ QUERY_... }
-  int (*adj)(struct _query* const); // fonction d'adjacence
-  unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
-  int i,j; // sommet i et sommet j
-  int directed; // graphe orienté ou non, =0 par défaut
-  int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
-  int not; // complément du graphe (=1) ou pas (=0 par défaut)
-  double *xpos,*ypos; // coodonnées des points pour les graphes géométriques
-
-  // Les paramètres du graphes, param[] et dparam[], sont des tableaux
-  // de taille PARMAX sauf pour les graphes ayant un nombre de
-  // paramètres variables (bdrg, ...). Dans ce cas ils sont
-  // réalloués. Ils seront libérés dans le free_query() final.
-
-  int *param; // paramètres entiers du graphes, alloué/libéré par new/free_query()
-  double *dparam; // paramètres réels du graphes, alloué/libéré par new/free_query()
-  string sparam; // paramètre chaînes de caractères, libérer par free_query()
-
-  /* utilisée pour une valeur de retour */
-
-  int n; // nombre de sommet du graphe
-  int a; // adjacence: est-ce que i est voisin de j ?
-  char name[NAMEMAX]; // nom du sommet i
-  int **rep; // pour la représentation implicite du graphe
-  double **drep; // comme rep mais avec des doubles
-  int k; // pour la taille maximum de rep[u] ou drep[u]
-  int *wrap; // tableau annexe (cf. grid, rpartite, permutation,...)
-  graph* G;  // graphe complet ou partiel
-
-  /* pas encore utilisés */
-
-  int deg; // degré du sommet i
-  int *list; // liste des voisins du sommet i
-  int error; // code d'erreur, 0 si tout est ok, >0 sinon
-} query;
-
-
-typedef int adjacence(query* const);
-
-
-/* codes de requête/erreur pour les fonctions d'adjacence */
-
-enum{
-  QUERY_INIT,  // résultat dans ->n, initialise la fonction
-  QUERY_END,   // termine la fonction
-  QUERY_ADJ,   // résultat dans ->a
-  QUERY_NAME,  // résultat dans ->name
-  QUERY_ISOL,  // pour l'affichage de sommets isolés dans Out()
-  QUERY_GRAPH, // résultat dans ->G (pas forcément suporté)
-
-  // à finir ...
-  QUERY_DEG,   // résutlat dans ->d[Q->i] ?
-  QUERY_LIST,  // résultat dans ->L[Q->i] ?
-  QUERY_DOT,   // pour le dessin des arêtes
-  QUERY_LNAME, // pour la liste des noms des sommets
-};
-
-
 struct{ /* pour définir une arête avec Out(i,j) sous le format F_userdot */
   adjacence *adj; // nom de la fonction d'adjacence
   int i,j;        // dernière arête calculée par adj(i,j)
   void *ptr;      // informations permettant d'afficher le dessin de l'arête i-j
 } USERDOT;
-
-
-/***********************************
-
-         ROUTINES EN VRAC
-
-***********************************/
-
-
-void Erreur(int const erreur) /* affiche l'erreur et termine avec exit() */
-{
-  static string const messages[] = {
-    NULL,
-    "option -xy non reconnue.",
-    "option non reconnue.",
-    "espace mémoire insuffisant.",
-    "nombre trop grand de paramètres.",
-    "format de sortie inconnu.",
-    "paramètre incorrect.",
-    "ouverture du fichier impossible.",
-    "tableau de coordonnées inexistant.",
-    "option -vcolor non reconnue.",
-    "nom de graphe absent, inconnu ou erreur dans les paramètres.",
-    "le graphe doit être connexe.",
-    "option -check non reconnue.",
-    "format de famille de graphes invalide.",
-    "option -filter non reconnue.",
-    "graphe(s) non trouvé(s).",
-    "plage de valeurs incorrecte.",
-    "nom ou identifiant de sommets trop grand.",
-    "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
-    "nom de fichier trop long.",
-    "nombre de couleurs dans la palette trop important.",
-    "code inconnue dans la fonction SortInt().",
-    "sommet de valeur négative dans le format standard.",
-    "code inconnu dans la fonction routing_test().",
-    "option -visu incompatible avec -format no.",
-    "la variante -fast n'est pas implémentée pour ce graphe.",
-    "numéro de chronomètre incorrect.",
-    "plusieurs options -check sur la ligne de commande.",
-    "mauvais format du fichier d'entrée.",
-    "loadc et -not/-permute sont incompatibles.",
-    "loadc devrait être suivi d'une option -check.",
-    "le graphe doit être simple et non-orienté, essayez -check info.",
-    "problème dans la génération du graphe.",
-    "dépassement arithmétique.",
-    "la séquence de degré n'est pas graphique.",
-    "-caption ne devrait contenir qu'une occurence du format %XXX.",
-    "le graphe doit comporter au moins une arête.",
-    "sommet n'appartenant pas au graphe.",
-    "la probabilité devrait être dans l'intervalle [0,1].",
-    "schéma de routage non reconnu.",
-    "fonction de hachage non reconnue.",
-    "scenario non reconnu.",
-    "nombre de coté du polygone incorrect.",
-    "option -norm non reconnue.",
-    "option définie seulement pour les graphes géométriques.",
-    "signature incorrecte dans l'option -xy surface.",
-    "l'entier doit être inférieur à INT_MAX.",
-    "algorithme non implémenté.",
-    "graphe vide ou dfs()/bfs() à partir d'un sommet non valide.",
-    "option -dot non reconnue.",
-    "la variante qui s'applique (option -variant v) n'est pas valide.",
-    "plusieurs options -dot attr sur la ligne de commande.",
-    "plusieurs options -variant sur la ligne de commande.",
-
-  };
-  string s = 1 <= erreur && erreur < sizeof(messages) / sizeof(*messages) ? // normalement toujours vrai
-    messages[erreur] : "code d'erreur inconnu.";
-  fprintf(stderr, "Erreur %d : %s\n", erreur, s);
-  exit(EXIT_FAILURE);
-}
-
-
-long randomu(long const k)
-/*
-  Renvoie un entier aléatoire uniforme dans [0,k[ où k peut être sur
-  62 bits. La solution "random()%k" possède un biais (sauf si k est
-  une puissance de deux) et n'est que sur 31 bits. La fonction
-  arc4random_uniform() évite le biais et est sur 32 bits mais ne
-  permet pas d'initialiser le générateur comme srandom(). Le code est
-  inspiré de l'implémentation open-source de arc4random_uniform().
-
-  L'idée est de choisir un nombre aléatoire uniforme r dans un
-  intervalle de longueur multiple de k puis de renvoyer r%k, ce qui
-  est uniforme. On choisit donc un intervalle de la bonne longueur
-  avec [m,2^62[ où m=(2^62)%k. Pour choisir r uniformément dans
-  [m,2^62[ on tire r dans [0,2^62[ grâce à un double random(), RAND62,
-  jusqu'à obtenir r>=m. On remarque que si n>=k, alors n%k<n/2, et
-  bien sûr n%k<k. Donc m<2^61 et il n'y un peu moins d'une chance sur
-  2 d'avoir r<m. Donc en moyenne il y a un rejet.
-
-  Bien sûr, si k est une puissance de deux constante assez petite,
-  alors random()&(k-1) est la solution la plus efficace. Par exemple
-  random()&3 sera est plus efficace que randomu(4).
-*/
-{
-#define DEUX62 (0x4000000000000000L) // 2^62 = 18446744071562067968
-  //ASSERT(ULONG_MAX>=DEUX62-1); // un long doit contenir 62 bits au moins
-
-  if(k<2) return 0;
-#if ULONG_MAX>=DEUX62-1
-  long r; long const m=DEUX62%k; // ici k>0 et m<min(k,n/2)<2^62
-  do r=RAND62; while(r<m); // r = random() uniforme sur 62 bits
-#else
-  long r; long const m=((long)RAND_MAX%k+1)%k;
-  do r=random(); while(r<m);
-#endif
-  return r%k;
-}
-#undef DEUX62
-
-
-/*
-  Permute aléatoirement les n premiers éléments de T, et ceci
-  indépendamment du type des éléments de T. Les paramètres sont
-  évalués une seule fois comme une fonction inline.
-*/
-#define Permute(T,n)                            \
-  do{                                           \
-    int _i,_j,_n=(n);                           \
-    for(_i=0;_i<_n;_i++){                       \
-      _j=_i+randomu(_n-_i);                     \
-      SWAP(T[_i],T[_j]);                        \
-    }                                           \
-  }while(0)
-
-
-void name_vector(string const S,
-                 const int* const R,int const n,
-                 string const sep,string const par,int const d,
-                 string const f)
-/*
-  Écrit dans S le nom représenté par les n premiers entiers (chiffres)
-  du tableau R. Les chiffres sont séparées par la chaîne "sep" (qui
-  peut être vide pour signifier qu'il n'y a pas de séparation). Le mot
-  est parenthésé par la chaîne "par" qui peut soit être vide soit
-  avoir deux caractères: par[0]=parenthèse gauche (ouvrante),
-  par[1]=parenthèse droite (fermante). Si d>0, les chiffres de R sont
-  écrits dans le sens croissant des indices (vers la droite), sinon
-  c'est dans le sens des indices décroissant (sens normal des
-  nombres). La chaîne f indique le format d'affichage (avec printf) de
-  l'entier R[i]. En général, il s'agit de "%i".
-
-  Ex: R={3,6,1}, n=3, f="%i".
-   si d=1, sep="," et par="{}" alors S="{3,6,1}"
-   si d=1, sep="-" et par=""   alors S="3-6-1"
-   si d=1, sep=""  et par=""   alors S="361"
-   si d=0, sep=""  et par=""   alors S="163"
-*/
-{
-  int i,b,c;
-  int p=!ESTVIDE(par); /* p=0 ou 1=nombre de caractères écrits dans S */
-
-  if(d>0) c=1,i=0,b=n;
-  else c=-1,i=n-1,b=-1;
-
-  /* parcourt R dans un sens ou l'autre */
-  VIDE(S); /* vide la chaîne S */
-  while(i!=b){
-    p+=sprintf(S+p,f,R[i]);
-    if(p>NAMEMAX) Erreur(17);
-    i += c;
-    if(i!=b) p+=sprintf(S+p,"%s",sep);
-  }
-
-  /* met les parenthèses ? */
-  if(ESTVIDE(par)) return;
-  S[0]=par[0];
-  S[p]=par[1];
-  S[p+1]='\0';
-}
-
-
-void name_base(string const S,
-               int u,int const b,int n,
-               string const sep,string const par,int const d)
-/*
-  Comme name_vector(...,n,sep,par,d,"%i") sauf que S est l'écriture de
-  l'entier u écrit en base b. Si n<=0, alors on calcule n comme étant
-  le nombre chiffres pour écrire u en base b. Autrement dit, u sera
-  écrit dans ce cas sur un nombre variable de chiffres.
-
-  Ex: u=361, b=10 et d=0.
-   si n=3, sep="," et par="{}" alors S="{3,6,1}"
-   si n=4, sep="-" et par=""   alors S="0-3-6-1"
-   si n=4, sep=""  et par=""   alors S="0361"
-   si n=0, sep=""  et par=""   alors S="361"
-*/
-{
-  if(b<2) return;
-  int R[NAMEMAX],i=0;
-  do R[i++]=u%b, u/=b; while(u>0); // écrit au moins un chiffre
-  if(n<=0) n=i; // n=i=nombre chiffres écrits dans R
-  else for(;i<n;i++) R[i]=0; // sinon remplit le reste avec des 0
-  name_vector(S,R,n,sep,par,d,"%i");
-}
-
-
-int LoadXY(query* const Q, cstring file)
-/*
-  Remplit les tableaux Q->xpos et Q->ypos à partir d'un fichier
-  (file), et renvoie le nombre de points lues. Le programme peut être
-  amené à lire un point de trop (et des coordonnées vides) si le "n"
-  du fichier est > aux nombres de points qu'il contient réellement et
-  que le fichier contient un retour de ligne finale.
-*/
-{
-  FILE *f=stdin;
-  int n,i;
-
-  if(strcmp(file,"-")) f=fopen(file,"r"); /* ouvre en lecture */
-  if(f==NULL) Erreur(7);
-  i=fscanf(f,"%i",&n); /* lit n */
-  if((n<0)||(i<0)) n=0;
-  ALLOC(Q->xpos,n);
-  ALLOC(Q->ypos,n);
-  for(i=0;(i<n)&&(!feof(f));i++){
-    if(fscanf(f,"//%*[^\n]\n")>0) continue;
-    fscanf(f,"%lf %lf",Q->xpos+i,Q->ypos+i);
-  }
-  fclose(f);
-  return i; /* i=minimum entre n et le nb de valeurs lues */
-}
-
-
-list *new_list(void)
-/*
-  Crée une nouvelle liste (qui est renvoyée) comprenant une seule
-  cellule (sentinelle) dont le champs ->next=NULL. Le champs ->item
-  est indéterminé.
-*/
-{
-  NALLOC(list,L,1);
-  L->next=NULL;
-  return L;
-}
-
-
-static inline list *Insert(list *p,int v,int t)
-/*
-  Écrit (v,t) dans l'élément (->item) de la liste chaînée pointée par
-  p qui ne doit pas être NULL, puis crée une nouvelle cellule qui est
-  chaînée à la suite de p. On renvoit la nouvelle cellule créée. C'est
-  donc un ajoût en fin de liste.
-*/
-{
-  p->item=v;
-  p->type=t;
-  return p->next=new_list(); /* nouvelle cellule vide */
-}
-
-
-graph* new_graph(int const n)
-/*
-  Renvoie un objet de type "graph". Les champs sont initialisés à
-  leurs valeurs par défaut. Si n>0, alors les tableaux ->d et ->L de
-  taille n sont alloués, mais pas les n tableaux ->L[u]. Les tableaux
-  ->W, ->xpos et ->ypos ne sont pas alloués.
-*/
-{
-  NALLOC(graph,G,1);
-  G->n=0;
-  G->m=-1;
-  G->sort=0;
-  G->id=-1;
-  G->d=NULL;
-  G->L=NULL;
-  G->W=NULL;
-  G->xpos=NULL;
-  G->ypos=NULL;
-  G->f=0;
-  G->sym=1;
-  G->G=NULL;
-
-  G->pint1=NULL;
-  G->int1=-1;
-
-  if(n>0){
-    G->n=n;
-    ALLOC(G->d,n);
-    ALLOC(G->L,n);
-  }
-
-  return G;
-}
-
-
-void free_graph(graph* const G)
-/*
-  Libère G et tous ses tableaux. Dans le cas d'une famille G, chaque
-  graphe est aussi libéré (de manière récursive). Attention! il faut
-  que chaque G->L[u] et G->W[u] soit alloué s'ils sont non-nuls (à
-  cause du FREE2).
-*/
-{
-  if(G==NULL) return;
-
-  /* Remarque: ce n'est pas grave de faire free() sur un ptr NULL */
-
-  free(G->d);
-  free(G->pint1);
-  free(G->xpos);
-  free(G->ypos);
-  FREE2(G->L,G->n);
-  FREE2(G->W,G->n);
-  for(int i=0;i<G->f;i++) free_graph(G->G[i]);
-  free(G->G);
-  free(G);
-}
-
-
-long SizeOfGraph(const graph* G)
-/*
-  Donne la taille mémoire (nombre d'octets) utilisé par le graphe G
-  (ou une famille de graphe).
-*/
-{
-  int u;
-  int const n=G->n;
-  long t=sizeof(*G) + 2*n*sizeof(int); // taille de G->L et G->d
-  if(G->W) t += n*sizeof(*(G->W)); // ajoute G->W
-  if(G->xpos) t += n*sizeof(*(G->xpos)); // ajoute G->W
-  if(G->ypos) t += n*sizeof(*(G->ypos)); // ajoute G->W
-  for(u=0;u<n;u++) t += G->d[u]*sizeof(int);
-  if(G->f==0) return t; // cas d'un graphe simple
-
-  for(u=0;u<G->f;u++) t += SizeOfGraph(G->G[u]);
-  return t;
-}
-
-
-path *new_path(graph* const G,int* const L,int k)
-/*
-  Créer un chemin d'un graphe G, défini par une liste L de k sommets
-  de G. Attention, le champs P du chemin renvoyé est utilisé en
-  interne. Il ne faut pas détruire P après cet appel. P sera libéré
-  par free_path(). Si L=NULL, alors le champs P de taille k est
-  alloué, et le champs n=0. C'est une façon de créer un chemin vide
-  d'au plus k sommets. Le champs V, de taille G->n, est initialisé
-  suivant L (si L<>NULL), ou bien à -1 (si L=NULL).
-*/
-{
-  if(G==NULL) return NULL;
-
-  NALLOC(path,Q,1); // Q=nouveau chemin qui sera renvoyé
-  ALLOCZ(Q->V,G->n,-1);
-  Q->aux=NULL;
-
-  if(L){
-    int i;
-    for(i=0;i<k;i++) Q->V[L[i]]=i;
-    Q->P=L;
-    Q->n=k;
-  }
-  else{
-    ALLOC(Q->P,k);
-    Q->n=0;
-  }
-
-  return Q;
-}
-
-
-void free_path(path* const P)
-{
-  if(P==NULL) return;
-  free(P->P);
-  free(P->V);
-  free(P->aux);
-  free(P);
-}
-
-
-query *new_query(void)
-{
-  NALLOC(query,Q,1);
-
-  Q->error=0; // par défaut tout est ok
-  Q->i=Q->j=-1;
-  Q->n=-1;
-  Q->a=-1;
-  Q->directed=0;
-  Q->loop=0;
-  Q->not=0;
-  Q->k=0;
-
-  Q->rep=NULL;
-  Q->xpos=Q->ypos=NULL;
-  Q->sparam=NULL;
-  Q->wrap=NULL;
-  Q->adj=NULL;
-  Q->G=NULL;
-  VIDE(Q->name);
-
-  ALLOC(Q->param,PARMAX);
-  ALLOC(Q->dparam,PARMAX);
-
-  return Q;
-}
-
-
-void free_query(query* const Q)
-{
-  if(Q==NULL) return;
-  free(Q->param);
-  free(Q->dparam);
-  free(Q->sparam);
-  free_graph(Q->G);
-  free(Q);
-  return;
-}
-
-
-/* structure de données pour une forêt enracinée */
-typedef struct{
-  int n;       /* nombre de sommets */
-  int nroot;   /* nombre de racines, c'est-à-dire d'arbres de la forêt */
-  int *lroot;  /* lroot[i]=i-ème racine de la forêt, i=0..nroot-1 */
-  int *height; /* height[i]=hauteur du i-ème arbre, i=0..nroot-1 */
-  int *root;   /* root[u]=racine de u (root[u]=u si u racine) */
-  int *parent; /* parent[u]=parent de u, -1 si u racine */
-  int *nchild; /* nchild[u]=nombre de fils de u */
-  int **child; /* child[u][i]=i-ème fils de u, i=0..nchild[u]-1 */
-  int *dfs;    /* dfs[u]=ordre dfs de u (dfs[u]=i <=> order[i]=u) */
-  int *order;  /* order[i]=u si u est le i-ème sommet dans le parcours pré-fixe */
-  int *post;   /* post[i]=u si u est le i-ème sommet dans le parcours post-fixe */
-  int *weight; /* weight[u]=nombre de descendents de u, u compris */
-  int *depth;  /* depth[u]=profondeur de u dans son arbre */
-  int *light;  /* light[u]=plus proche ancêtre (propre) léger de u, =-1 si u racine */
-  int *apex;   /* apex[u]=premier sommet de la branche lourde de u */
-  int *heavy;  /* heavy[u]=1 ssi l'arête entre u et son parent est lourde, =0 si u racine */
-} tree;
-
-
-tree *new_tree(int const n)
-/*
-  Renvoie un objet de type "tree", un arbre enraciné à n sommets. Les
-  champs sont initialisés à leurs valeurs par défaut. Si n>0, alors
-  les tableaux simple de taille n sont alloués, mais pas les doubles
-  tableaux comme child.
-*/
-{
-  NALLOC(tree,T,1);
-  T->n=max(n,0);
-  T->nroot=-1;
-  T->lroot=NULL;
-  T->height=NULL;
-  T->root=NULL;
-  T->parent=NULL;
-  T->nchild=NULL;
-  T->child=NULL;
-  T->dfs=NULL;
-  T->order=NULL;
-  T->post=NULL;
-  T->weight=NULL;
-  T->depth=NULL;
-  T->light=NULL;
-  T->apex=NULL;
-  T->heavy=NULL;
-
-  if(n>0){
-    ALLOC(T->lroot,n);
-    ALLOC(T->height,n);
-    ALLOC(T->root,n);
-    ALLOC(T->parent,n);
-    ALLOC(T->nchild,n);
-    ALLOC(T->child,n);
-    ALLOC(T->dfs,n);
-    ALLOC(T->order,n);
-    ALLOC(T->post,n);
-    ALLOC(T->weight,n);
-    ALLOC(T->depth,n);
-    ALLOC(T->light,n);
-    ALLOC(T->apex,n);
-    ALLOC(T->heavy,n);
-  }
-
-  return T;
-}
-
-
-void free_tree(tree* const T)
-/*
-  Libère un arbre T et tous ses tableaux.
-  Attention au FREE2.
-*/
-{
-  if(T){
-    free(T->lroot);
-    free(T->height);
-    free(T->root);
-    free(T->parent);
-    free(T->nchild);
-    FREE2(T->child,T->n);
-    free(T->dfs);
-    free(T->order);
-    free(T->post);
-    free(T->weight);
-    free(T->depth);
-    free(T->light);
-    free(T->apex);
-    free(T->heavy);
-    free(T);
-  }
-}
-
-
-enum{
-  TREE_PARENT_COPY = 0x0001, // duplique le tableau d'origine (sinon affecte le pointeur)
-
-  TREE_NCHILD_FREE = 0x0002, // libère nchild[]
-  TREE_CHILD_FREE  = 0x0004, // libère child[][]
-  TREE_LROOT_FREE  = 0x0008, // libère lroot[]
-
-  TREE_DFS         = 0x0010, // calcule dfs[]
-  TREE_ORDER       = 0x0020, // calcule order[]
-  TREE_DEPTH       = 0x0040, // calcule depth[]
-  TREE_HEIGHT      = 0x0080, // calcule height[]
-  TREE_POST        = 0x0100, // calcule post[]
-
-  TREE_WEIGHT      = 0x0200, // calcule weight[]
-  TREE_LIGHT       = 0x0400, // calcule light[]
-  TREE_APEX        = 0x0800, // calcule apex[]
-  TREE_HEAVY       = 0x1000, // calcule heavy[]
-};
-
-
-tree *MakeTree(int* const P,int const n,unsigned const code)
-/*
-
-  NON UTILISEE, NON TESTEE
-
-  Construit une forêt enracinée (structure tree) à partir d'une
-  relation de parentée P à n sommets (tableau d'entiers P[u]=père(u)
-  ou -1 s'il n'en a pas). Certaines tables de la structure sont
-  initialisées ou pas suivant la valeur binaire de code. Pour tester
-  les bits de code il faut utiliser l'enum TREE_xxx ci-dessus (mask
-  &). Les complexités en temps et en espace sont en O(n).
-
-  o Plus précisément, les tables parent[], nchild[], child[][] et
-    lroot[] sont toujours calculées. Elles peuvent être libérées
-    suivant les bits de code, sauf parent[].
-
-  o Les tables dfs[], order[], depth[], height[] et post[] sont
-    calculées ou pas suivant les bits de code, mais si l'une d'elles
-    est calculée alors toutes le sont (car c'est un même parcours).
-
-  o Enfin, les tables weight[], light[], apex[] et heavy[] peuvent
-    être calculées ou pas suivant les bits de code. Ces dernières
-    tables vont calculer de manière intermédiaire dfs[], order[],
-    depth[], height[] et post[] puis les supprimer (éventuellement).
-
-  À part les tables toujours calculées, toutes les tables
-  intermédiaires calculées sont supprimées sauf si le bit de code
-  correspondant indique le contraire.
-*/
-{
-  if(n<=0) return NULL; /* rien à faire ou problème */
-
-  tree *T=new_tree(n); /* T->n=n>0 */
-  int u,p,i;
-
-  /* copie le tableau P ou pas */
-
-  if(code&TREE_PARENT_COPY) ALLOCZ(T->parent,n,P[_i]);
-  else T->parent=P;
-
-  /* calcule le nombre de racines et le nombre de fils pour chaque
-     sommets: T->nroot, T->nchild, T->root */
-
-  ALLOCZ(T->nchild,n,0);
-  for(u=0;u<n;u++){
-    p=T->parent[u]; /* p=père(u) */
-    if(p<0){
-      T->root[u]=u;
-      T->nroot++;
-    }else T->nchild[u]++;
-  }
-
-  /* alloue les tableaux T->child et remet à zéro T->nchild */
-
-  for(u=0;u<n;u++)
-    if(T->nchild[u]){
-      ALLOC(T->child[u],T->nchild[u]);
-      T->nchild[u]=0;
-    }else T->child[u]=NULL;
-
-  /* remplit les tableaux T->child et rétablit T->nchild */
-  /* remplit aussi la liste des racines T->lroot */
-
-  ALLOC(T->lroot,T->nroot);
-  T->nroot=0; /* on va le recalculer */
-  for(u=0;u<n;u++){
-    p=T->parent[u]; /* p=père(u) */
-    if(p<0) T->lroot[T->nroot++]=u; /* ajoute u aux racines */
-    else T->child[p][T->nchild[p]++]=p; /* ajoute u aux fils de p */
-  }
-
-  /* parcourt la forêt si nécessaire */
-  /* calcule T->dfs, T->order, T->depth, T->height, T->post */
-
-  if((code>>4)==0) goto maketree_fin;
-  // vrai ssi l'un des bits de code après le 4e est mis
-  // NB: <=> code&(TREE_DFS|TREE_ORDER|TREE_DEPTH|...|TREE_HEAVY)
-
-  NALLOC(int,pile,n); /* pile */
-  NALLOC(int,next,n); /* next[u]=compteur courant du prochain voisin de u à visiter */
-  int sp=-1; /* sp=sommet de la pile, pile[sp]=dernier élément empilé */
-  int v,dfs=0; /* dfs=date de première visite */
-  p=0; /* ordre post-fixe */
-
-  for(i=0;i<T->nroot;i++){ /* pour chaque racine faire ... */
-
-    u=T->root[i];
-    pile[++sp]=u; /* empile la racine i */
-    next[u]=0; /* 1er voisin de u à visiter */
-    T->dfs[u]=dfs; /* un sommet visité */
-    T->order[dfs++]=u; /* ordre pré-fixe des sommets */
-    T->depth[u]=0; /* profondeur du sommet u */
-    T->height[i]=0; /* hauteur de la i-ème racine */
-
-    while(sp>=0){ /* tant que la pile n'est pas vide */
-      u=pile[sp]; /* u=sommet courant sur la pile */
-      if(next[u]<T->nchild[u]){ /* on visite le voisin de u d'indice next[u] */
-        v=T->child[u][next[u]++]; /* v=voisin de u à empiler */
-        pile[++sp]=v; /* on empile le voisin */
-        T->dfs[v]=dfs; /* date de première visite de v */
-        T->order[dfs++]=v; /* ordre du sommet */
-        T->depth[v]=T->depth[u]+1; /* hauteur de v */
-        T->height[i]=max(T->height[i],T->depth[u]);
-      }else{ /* on a visité tous les voisins de u */
-        T->post[p++]=pile[sp--]; /* on dépile u, ordre post-fixe des sommets */
-      }
-    }
-
-  }
-
-  free(pile);
-  free(next);
-
-  /* calcule le poids des sommets */
-
-  if(code&(TREE_WEIGHT|TREE_LIGHT)){
-    ALLOCZ(T->weight,n,1); /* tout le monde a poids 1 au départ */
-    for(i=0;i<n;i++){
-      u=T->post[i]; /* parcours post-fixe */
-      p=T->parent[u]; /* p=père de u */
-      if(p>=0) T->weight[p] += T->weight[u]; /* le père reçoit le poids de son fils */
-    }
-  }
-
-  /* calcule l'ancêtre léger de chaque sommets (il faut les poids) */
-
-  if(code&TREE_LIGHT){ // à finir
-    ALLOC(T->light,n);
-    for(i=0;i<n;i++){
-      u=T->order[i]; /* parcours préfixe */
-      p=T->parent[u]; /* p=père de u */
-    }
-  }
-
-  /* calcule apex[] */
-
-  if(code&TREE_APEX){ // à finir
-    ALLOC(T->apex,n);
-    ;
-  }
-
-  /* calcule heavy[] */
-
-  if(code&TREE_HEAVY){ // à finir
-    ALLOC(T->heavy,n);
-    ;
-  }
-
-  // libérations si nécesaire
-
-  if(!(code&TREE_DFS))   { free(T->dfs);      T->dfs   =NULL; }
-  if(!(code&TREE_ORDER)) { free(T->order);    T->order =NULL; }
-  if(!(code&TREE_DEPTH)) { free(T->depth);    T->depth =NULL; }
-  if(!(code&TREE_HEIGHT)){ free(T->height);   T->height=NULL; }
-  if(!(code&TREE_POST))  { free(T->post);     T->post  =NULL; }
-  if(!(code&TREE_WEIGHT)){ free(T->weight);   T->weight=NULL; }
-  if(!(code&TREE_LIGHT)) { free(T->light);    T->light =NULL; }
-  if(!(code&TREE_APEX))  { free(T->apex);     T->apex  =NULL; }
-  if(!(code&TREE_HEAVY)) { free(T->heavy);    T->heavy =NULL; }
-
- maketree_fin:
-
-  // libérations si nécesaire
-
-  if(code&TREE_NCHILD_FREE){ free(T->nchild);   T->nchild=NULL; }
-  if(code&TREE_CHILD_FREE) { FREE2(T->child,n); T->child =NULL; }
-  if(code&TREE_LROOT_FREE) { free(T->lroot);    T->lroot =NULL; }
-
-  return T;
-}
 
 
 /*****************************************************
@@ -895,12 +125,12 @@ tree *MakeTree(int* const P,int const n,unsigned const code)
   des entiers. Par exemple, x=INT_MAX et y=INT_MIN provoque un
   dépassement avec x-y. Il est préférable d'utiliser return (x>y) -
   (x<y); qui marche toujours. Pour les double/float, (int)(x-y) ne
-  marchent pas toujours si x,y ∈ [-1,+1].
+  marche pas si x,y ∈ [-1,+1].
 
 *****************************************************/
 
 
-int fcmp_int(const void *P,const void *Q)
+int fcmp_int(void const *P, void const *Q)
 /* Compare deux entiers, pour qsort(). */
 {
   int const p=*(int*)P;
@@ -909,14 +139,14 @@ int fcmp_int(const void *P,const void *Q)
 }
 
 
-int fcmp_int_inv(const void *P,const void *Q)
+int fcmp_int_inv(void const *P, void const *Q)
 /* Comme fcmp_int(), mais dans l'ordre inverse. */
 {
   return fcmp_int(Q,P);
 }
 
 
-int fcmp_double(const void *P,const void *Q)
+int fcmp_double(void const *P, void const *Q)
 /* Compare deux doubles, pour qsort(). */
 {
   double const p=*(double*)P;
@@ -925,22 +155,22 @@ int fcmp_double(const void *P,const void *Q)
 }
 
 
-int fcmp_point(const void *P,const void *Q)
+int fcmp_point(point const *P, point const *Q)
 /* Compare deux points, pour qsort(). */
 {
-  if(((point*)P)->x < ((point*)Q)->x) return -1;
-  if(((point*)P)->x > ((point*)Q)->x) return 1;
-  if(((point*)P)->y < ((point*)Q)->y) return -1;
-  if(((point*)P)->y > ((point*)Q)->y) return 1;
+  if(P->x < Q->x) return -1;
+  if(P->x > Q->x) return 1;
+  if(P->y < Q->y) return -1;
+  if(P->y > Q->y) return 1;
   return 0;
 }
 
 
-int fcmp_profile(const void *P,const void *Q)
+int fcmp_profile(void const *P, void const *Q)
 /*
-  Compare deux profiles, pour qsort(). Les profiles de plus grande
+  Compare deux profils, pour qsort(). Les profils de plus grande
   longueur sont classés avant les plus courts, ceux-ci étant plus
-  discriminant.
+  discriminants.
 */
 {
   int* const A=*(int**)P;
@@ -948,7 +178,7 @@ int fcmp_profile(const void *P,const void *Q)
 
   if(*A>*B) return -1; // si longueur(A)>longueur(B), alors A<B
   if(*A<*B) return 1; // si longueur(A)<longueur(B), alors A>B
-  /* ici, profiles de même longueur n=A[0] */
+  /* ici, profils de même longueur n=A[0] */
 
   int const n=*A; // surtout ne pas utiliser A[1]
 
@@ -961,7 +191,7 @@ int fcmp_profile(const void *P,const void *Q)
 }
 
 
-int fcmp_graphid(const void *P,const void *Q)
+int fcmp_graphid(void const *P, void const *Q)
 /*
   Compare les identifiants de deux graphes. Sert pour qsort() et
   bsearch(). Ici, P et Q sont des pointeurs de (graph*).
@@ -973,7 +203,7 @@ int fcmp_graphid(const void *P,const void *Q)
 }
 
 
-int fcmp_stretch(const void *P,const void *Q)
+int fcmp_stretch(void const *P, void const *Q)
 /*
   Compare les ratios P.x/P.y et Q.x/Q.y, dans le cas de ratios
   irréductibles. Sert pour routing_test().
@@ -985,7 +215,7 @@ int fcmp_stretch(const void *P,const void *Q)
 }
 
 
-int fcmp_tabint(const void *P,const void *Q)
+int fcmp_tabint(void const *P, void const *Q)
 /*
   Compare T[*P] avec T[*Q] où T est un tableau d'entiers qui doit être
   initialisé lors d'un premier appel avec fcmp_tabint(NULL,T).
@@ -1002,7 +232,7 @@ int fcmp_tabint(const void *P,const void *Q)
 }
 
 
-int fcmp_tabinteq(const void *P,const void *Q)
+int fcmp_tabinteq(void const *P, void const *Q)
 /*
   Comme fcmp_tabint(P,Q) qu'en cas d'égalité (soit si *P==*Q) on
   renvoie la comparaison entre *P et *Q et non 0. Donc le tri
@@ -1016,11 +246,11 @@ int fcmp_tabinteq(const void *P,const void *Q)
   int const p=*(int*)P;
   int const q=*(int*)Q;
   if(T[p]==T[q]) return p-q;
-  return T[p]-T[q];
+  return T[p]<T[q] ? -1 : 1;
 }
 
 
-int fcmp_edge(const void *e1, const void *e2)
+int fcmp_edge(void const *e1, void const *e2)
 /* Comparaison du poids de deux arêtes pour qsort(). */
 {
   double const x = ((edge*)e1)->w;
@@ -1101,7 +331,7 @@ int ReadRange(cstring s,int *R)
 }
 
 
-int InRange(int const x,const int* const R)
+int InRange(int const x, const int* const R)
 /*
   Détermine si x appartient aux valeurs décrites par le "range" R.
   R[0] est la taille de R, R[0] compris.
@@ -1978,7 +1208,7 @@ static inline double angle(double const x,double const y)
 }
 
 
-int fcmp_angle(const void *P,const void *Q)
+int fcmp_angle(void const *P,void const *Q)
 /* Compare deux angles <XP,YP> et <XQ,YQ> pour qsort2(). */
 {
   double const p=angle(*(double*)P,*(((double*)P)+1));
@@ -2050,7 +1280,7 @@ static inline double det(double const a1,double const a2,
 
 void qsort2(void* const T1,int const w1,
             void* const T2,int const w2,
-            int const n,int (*fcmp)(const void*,const void*))
+            int const n,int (*fcmp)(void const*,void const*))
 /*
   Trie simultanément deux tableaux T1 et T2 non NULL chacun de n
   éléments selon la fonction de comparaison fcmp(). Ici w1 (resp. w2)
@@ -2942,7 +2172,7 @@ double distgone(const query* const Q,
 }
 
 
-double func1(double const k,const void* const n)
+double func1(double const k,void const* const n)
 /*
   Fonction définie par:
 
@@ -2958,7 +2188,7 @@ double func1(double const k,const void* const n)
 }
 
 
-double Minimize(double (*f)(double,const void*),void *info,double ax,double bx,double tol)
+double Minimize(double (*f)(double,void const*),void *info,double ax,double bx,double tol)
 /*
   Calcule et renvoie l'abscisse x0 de l'intervalle [ax,bx] du minimum
   de la fonction f(x,info). La valeur de tolérance "tol" indique la
@@ -6693,7 +5923,7 @@ typedef struct{
 } rs_dcr_tables;
 
 
-int fcmp_contigue(const void *P,const void *Q)
+int fcmp_contigue(void const *P,void const *Q)
 /*
   Compare les champs .v d'une structure "contigue" (pour AGMNT).
 */
@@ -17957,33 +17187,6 @@ void ScanINC(int* const dmax,int* const dmin,int* const m)
 }
 
 
-string MakeCMD(string s,int const deb,int const fin)
-/*
-  Routine permettant de recomposer la ligne de commande, en
-  particulier pour obtenir le nom du graphe généré (avec les
-  options). On ajoute à la fin de la chaîne s les arguments ARGV[i]
-  pour i∈[deb,fin[. Si s=NULL alors un pointeur statique sur la chaîne
-  est renvoyée, pointeur qui n'a donc pas besoin d'être libéré.
-
-  Si un argument comprend un espace, il est alors parenthésé par '...'
-  de façon à être interprété comme un seul argument. Les arguments
-  sont séparés par un espace. Le dernier argument est toujours suivi
-  d'un espace, éventuellement inutile.
-*/
-{
-  static char r[CMDMAX];
-  if(s==NULL){ s=r; VIDE(s); }
-
-  int i;
-  for(i=deb;i<fin;i++)
-    if(strchr(ARGV[i],' ')) /* si l'argument est en plusieurs mots */
-      strcat(strcat(strcat(s,"'"),ARGV[i]),"' ");
-    else strcat(strcat(s,ARGV[i])," ");
-
-  return s;
-}
-
-
 string DateHeure(void)
 /*
   Renvoie la date et l'heure courante sous forme de chaîne de
@@ -17995,7 +17198,7 @@ string DateHeure(void)
   static char date[SIZE_DATE];
   time_t t=time(NULL);
   struct tm *tm=localtime(&t);
-  strftime(date,SIZE_DATE*sizeof(char),DATE_FORMAT,tm);
+  strftime(date,SIZE_DATE,DATE_FORMAT,tm);
   date[SIZE_DATE-1]=0;
   return date;
 }
@@ -18032,7 +17235,6 @@ void Header(int const code)
   }
 
   if(code) printf("\n//\n");
-  return;
 }
 
 
@@ -18298,7 +17500,7 @@ void Out(query* const Q)
               printf("%s%slabel=\"%s\"",
                      POS?", ":"",
                      (LABEL<0)? "x": "",
-                     NONVIDE(Q->name)? Q->name : "\\N");
+                     !ESTVIDE(Q->name)? Q->name : "\\N");
             }
             printf("];\n");
           }
@@ -18459,7 +17661,7 @@ void Out(query* const Q)
           }
           if(POS && abs(LABEL)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
         }
-        if(!NONVIDE(Q->name)) sprintf(Q->name,"%i",x);
+        if(ESTVIDE(Q->name)) sprintf(Q->name,"%i",x);
         printf("{id: %i, %s: \"%s\"},\n",
                x,
                (LABEL)?"label":"title",
@@ -18557,337 +17759,6 @@ static inline double CheckProba(double const p)
 {
   if((p<0)||(p>1)) Erreur(38);
   return p;
-}
-
-
-/***************************************
-
-           FONCTIONS LIÉES
-  A L'ANALYSE DE LA LIGNE DE COMMANDE
-
-***************************************/
-
-
-void Grep(int i)
-/*
-  Cherche le mot ARGV[i] dans l'aide contenu dans le source du
-  programme, puis termine par exit(). Utilise les commandes: sed,
-  tail, awk.
-
-  Plusieurs cas peuvent se présenter:
-
-  Cas 0: si un ARGV[j]="-", pour j=0..i, on le saute car cela ne peut
-   être ni une option ni un graphe dont on peut trouver l'aide.
-
-  Cas 1: ARGV[i] est une option, ou aucun ARGV[j] avec j<i n'est pas
-   une option.  Alors on affiche l'aide allant de "^....ARGV[i]($| )"
-   à "^$".
-
-  Cas 2: ARGV[j] est une option mais pas ARGV[i] avec j<i. Dans ce
-   cas, on pose mot=ARGV[j]" "ARGV[j+1]" "..." "ARGV[i]. Alors on
-   affiche l'aide allant de "[ ]{7}mot($| )" à "^$" ou "^[ ]{7}-fin"
-   avec fin défini de sorte que mot ne soit pas un préfixe.
-
-  En fait on bride la recherche de l'option à ARGV[i-1] ou ARGV[i-2]
-  seulement, si bien que j=i, i-1 ou i-2.
-*/
-{
-  int j,k,t;
-
-  // enlève les arguments "-" de la liste des arguments
-
-  for(t=j=0;t<=i;t++)
-    if(strcmp(ARGV[j],"-")) j++;
-    else ARGV[j]=ARGV[t],i--;
-  j=i;
-
-  DEBUG(
-        for(t=0;t<=i;t++) printf("%s ",ARGV[t]);
-        printf("\n");
-        fflush(stdout);
-        );
-
-  do{ // calcule j=i, i-1 ou i-2
-    if((i>0)&&(*ARGV[i-0]=='-')){ j=i-0; break; }
-    if((i>1)&&(*ARGV[i-1]=='-')){ j=i-1; break; }
-    if((i>2)&&(*ARGV[i-2]=='-')){ j=i-2; break; }
-  }while(0);
-
-  // construit mot
-
-  NALLOC(char,mot,CMDMAX); VIDE(mot);
-  for(t=j;t<=i;t++){
-    strcat(mot,ARGV[t]);
-    if(t<i) strcat(mot," ");
-  }
-
-  // construit fin (à faire seulement si j<i)
-  // si ARGV[j]="-option abc xy"
-  // alors fin="-option ([^a]|a[^b]|ab[^c]abc) ([^x]|x[^y])"
-
-  NALLOC(char,fin,CMDMAX); VIDE(fin);
-  if(j<i){
-    strcat(fin,ARGV[j]);
-    strcat(fin," (");
-    t=j+1; k=0;
-    while(ARGV[t][k]){
-      strncat(fin,ARGV[t],k);
-      strcat(fin,"[^");
-      strncat(fin,ARGV[t]+k,1);
-      strcat(fin,"]|");
-      k++;
-      if(ARGV[t][k]==0){
-        if(t==i) break;
-        strcat(fin,ARGV[t]);
-        strcat(fin,") (");
-        t++; k=0;
-      }
-    }
-    fin[strlen(fin)-1]=')';
-  }
-
-  // construit la commande s
-
-  NALLOC(char,s,CMDMAX);
-  int pos = sprintf(s, "cat MANUAL.txt | ");
-  /* rem: sed -E n'est pas standard */
-
-  if(j==i)
-    pos += sprintf(s + pos, "sed -nE '/^[.]{4}%s($|[ ])/,/^$/p'|", mot);
-  else{
-    // les tail -r (remplacés par head -n -1) permettent de supprimer la dernière ligne
-    pos += sprintf(s + pos, "sed -nE '/^[ ]{7}%s($|[ ])/,/(^$)|(^[ ]{7}%s)/p'|head -n -1|sed -n '2,$p'|", mot, fin);
-    // le awk est pour enlever éventuellement l'avant dernière ligne "...."
-    pos += sprintf(s + pos, "awk '{if(NR>1)print $0;else if(!match($0,/^[.]{4}/))print $0;}'|head -n -1|");
-  }
-
-  pos += sprintf(s + pos, "sed -E 's/^[.]{4}/    /g'|sed 's/!!!/   /g'"
-    "|awk '{n++;print $0;}END{if(!n) print\"Erreur : argument incorrect.\\nAide sur %s non trouvée.\\n\";}'", mot);
-  printf("\n");
-  system(s);
-
-  if(j<i) printf("\n");
-  free(s);
-  free(mot);
-  free(fin);
-  exit(EXIT_SUCCESS);
-}
-
-
-cstring GetArgInc(int *i)
-/*
-  Retourne ARGV[i], s'il existe, puis incrémente i. Si l'argument
-  n'existe pas ou si ARGV[i]="?", on affiche l'aide en ligne sur le
-  dernier argument demandé et l'on s'arrête.
-*/
-{
-  if(((*i)==ARGC)||(strcmp(ARGV[*i],"?")==0)) Grep((*i)-1);
-  return ARGV[(*i)++];
-}
-
-
-void NextArg(int *i)
-/*
-  Vérifie si le prochain argument existe et incrémente i. S'il
-  n'existe pas ou si c'est "?", une aide sur le dernier argument est
-  affichée comme l'aurait fait GetArgInc(). Cette fonction devrait
-  être appelée chaque fois que le prochain argument doit être testé
-  avec: if EQUAL("..."). Si on ne le fait pas, alors c'est un
-  "Segmentation fault".
-*/
-{
-  (*i)++;
-  GetArgInc(i);
-  (*i)--;
-  return;
-}
-
-void CheckHelp(int *i)
-/*
-  Incrémente i puis vérifie si l'argument est "?". Si tel est le cas,
-  une aide est affichée sur ARGV[i] (avant incrémentation).  Cette
-  fonction devrait être typiquement appellée lorsqu'on vérifie l'aide
-  pour un graphe sans paramètre. Sinon c'est fait par GetArgInc().
-*/
-{
-  (*i)++;
-  if(((*i)!=ARGC)&&(strcmp(ARGV[*i],"?")==0)) Grep((*i)-1);
-  return;
-}
-
-
-void Help(int i)
-/*
-  Affiche:
-  - l'aide complète si ARGV[i] est "-help" ou "?", ou
-  - les paragraphes contenant ARGV[i].
-  Puis sort par exit().
-
-  Utilise les commandes: sed, more, awk, sort.
-*/
-{
-  NALLOC(char,s,CMDMAX);
-  int pos = sprintf(s, "cat MANUAL.txt | ");
-  i++;
-  if((i==ARGC)||(ARGV[i][0]=='?'))
-    strcpy(s + pos, "sed -e 's/^[.][.][.][.][.]*/    /g' | less"); /* aide complète */
-  else{
-    sprintf(s + pos, "awk 'BEGIN{x=\".....\"}/^[.]{4}./{x=$0} /%s/{if(x!=\".....\")print substr(x,5)}' | sort -u", ARGV[i]);
-  }
-  system(s);
-  free(s);
-  exit(EXIT_SUCCESS);
-}
-
-
-void ListGraphs(void)
-/*
-  Affiche les graphes disponibles et puis termine par exit(). Utilise
-  les commandes: sed, grep.
-*/
-{
-  NALLOC(char,s,CMDMAX);
-  system("cat MANUAL.txt | grep -P '^[.]{4}[^-.?[]' | sed 's/^[.][.][.][.]//g'");
-  free(s);
-  exit(EXIT_SUCCESS);
-}
-
-
-void Version(void)
-/*
-  Affiche la version du programme et puis termine par exit(). Utilise
-  la commande: sed.
-*/
-{
-  NALLOC(char,s,CMDMAX);
-  system("cat MANUAL.txt | sed -n 's/.*[-] v\\([0-9]*[.][0-9]*\\) [-].*/\\1/p'");
-  free(s);
-  exit(EXIT_SUCCESS);
-}
-
-
-void PipeDot(int j)
-/*
-  Gère l'option "-format dot<type>".
-
-  Rem: on pourrait utiliser popen() au lieu de réécrire la ligne de
-  commande et de lancer system(). Utilise la commande: dot.
-*/
-{
-  CheckHelp(&j);j--; /* vérifie l'aide, ici ARGV[j]="dot<type>" */
-  string type=strdup(ARGV[j]+3); /* type=<type> */
-  ((string)ARGV[j])[3]='\0'; /* ARGV[j]="dot" plutôt que "dot<type>" */
-
-  /*
-    On réécrit la ligne de commande :
-    1. en remplaçant "-format dot<type>" par "-format dot"
-    2. puis en ajoutant à la fin : "| dot -T<type> -K <filter>"
-  */
-
-  string s=MakeCMD(NULL,0,ARGC); // ne pas libérer ce pointeur
-  sprintf(s + strlen(s), " | dot -T %s -K %s", type, DOTFILTER);
-  free(type);
-  system(s);
-  exit(EXIT_SUCCESS);
-}
-
-
-void Visu(int j)
-/*
-  Gère l'option "-visu". Utilise la commande: dot.
-
-  On réécrit la ligne de commande:
-  1. en remplaçant "-visu" par "-format userdot" si le FORMAT
-     est "userdot" et par "-format dot" sinon
-  2. puis en ajoutant à la fin: "| dot -Tpdf -K <filter> -o g.pdf"
-
-  Si le FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
-  ou "loadc" par exemple), alors il y a un problème puisqu'il faut
-  qu'un graphe soit généré.
-*/
-{
-  CheckHelp(&j);j--; /* vérifie l'aide, ici ARGV[j]="-visu" */
-  if(FORMAT==F_no) Erreur(24);
-
-  /* on reconstruit dans s la ligne de commande */
-  string s=MakeCMD(NULL,0,j); // ne pas libérer ce pointeur
-  strcat(s,"-format ");
-  if(FORMAT==F_userdot) strcat(s,"user");
-  strcat(s,"dot ");
-  MakeCMD(s,j+1,ARGC);
-  strcat(strcat(strcat(s,"| dot -Tpdf -K "),DOTFILTER)," -o "xstr(GRAPH_PDF));
-  system(s);
-  exit(EXIT_SUCCESS);
-}
-
-
-void Visuh(int j)
-/*
-  Gère l'option "-visuh", de manière similaire à "-visu".
-
-  On réécrit la ligne de commande:
-  1. en remplaçant "-visu" par "-format html"
-  2. puis en ajoutant à la fin: "> g.html"
-
-  Si le FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
-  ou "loadc" par exemple), alors il y a un problème puisqu'il faut
-  qu'un graphe soit généré.
-*/
-{
-  CheckHelp(&j);j--; /* vérifie l'aide, ici ARGV[j]="-visuh" */
-  if(FORMAT==F_no) Erreur(24);
-
-  /* on reconstruit dans s la ligne de commande */
-  string s=MakeCMD(NULL,0,j); // ne pas libérer ce pointeur
-  strcat(s,"-format html ");
-  MakeCMD(s,j+1,ARGC);
-  strcat(s,"> "xstr(GRAPH_HTML));
-  system(s);
-  exit(EXIT_SUCCESS);
-}
-
-
-void MainCC(int j)
-/*
-  Gère l'option "-maincc".
-
-  On réécrit la ligne de commande en remplaçant "-maincc" par "-check
-  maincc | ./gengraph load - -fast". Utilise la commande: gengraph.
-*/
-{
-  CheckHelp(&j);j--; /* vérifie l'aide, ici ARGV[j]="-maincc" */
-
-  /* on reconstruit dans s la nouvelle ligne de commande */
-  string s=MakeCMD(NULL,0,j); // ne pas libérer ce pointeur
-  strcat(s,"-check maincc | ./gengraph load - -fast ");
-  MakeCMD(s,j+1,ARGC);
-  system(s);
-  exit(EXIT_SUCCESS);
-}
-
-
-int gsub(string s,string const t,string const r)
-/*
-  Remplace, dans la chaîne s, toutes les occurences de t par r et
-  renvoie le nombre de remplacements. La chaîne s est modifiée
-  directement. Il est nécessaire que s ait suffisamment de place.
-*/
-{
-  int const lr=strlen(r); // longueur de t
-  int const lt=strlen(t); // longueur de r
-  int const d=lt-lr;
-
-  string p=s+strlen(s)+1; // pointeur sur la fin de s avec son '\0'
-  int n=0; // nombre de remplacements effectués
-
-  while((s=strstr(s,t))){
-    n++; // une occurrence de plus
-    p -= d; // met à jour le pointeur de fin de s
-    memmove(s+lr,s+lt,p-s); // déplace la fin
-    memcpy(s,r,lr); // copie le remplacement
-  }
-
-  return n;
 }
 
 
@@ -19588,9 +18459,9 @@ int main(int const argc, cstring argv[])
         if(CAPTION) free(CAPTION); // si CAPTION déjà allouée
         string s=strdup(c);
         k=gsub(s,"%SEED","%u");
-        if(k>1) Erreur(35);
-        if(k==1) asprintf(&CAPTION,s,SEED);
-        if(k==0) CAPTION=s;
+        if(k>1) { free(s); Erreur(35); }
+        if(k==1) { CAPTION = my_asprintf(s, SEED); free(s); }
+        if(k==0) CAPTION = s;
         goto fin;
       }
     if EQUAL("-variant"){ i++;

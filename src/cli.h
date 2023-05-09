@@ -2,6 +2,9 @@
 #define GENGRAPH_CLI_H
 
 
+#include "common.h"
+
+
 /* constantes pour la ligne de commande */
 
 #define PARMAX      64
@@ -20,32 +23,26 @@
    pour contenir un double, entier ou caractères simple, 20 caractères
    en pratique suffise. */
 
+typedef char cmd_string[CMDMAX];
+
 /* constantes pour le format dot et -visu */
 
-double VSIZESTD=0.05; /* taille standard des sommets */
-double VSIZEXY=0.12;  /* taille des sommets pour les graphes géométriques */
-double LEN=1.0; /* longueur des arêtes avec dot neato */
+extern double VSIZESTD, /* taille standard des sommets */
+  VSIZEXY,  /* taille des sommets pour les graphes géométriques */
+  LEN; /* longueur des arêtes avec dot neato */
+
 #define URL_vis_js1  "vis.min.js"
 #define URL_vis_js2  "https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.js"
 #define URL_vis_css1 "vis.min.css"
 #define URL_vis_css2 "https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.css"
-#define GRAPH_PDF  g.pdf  /* nom du graphe de sortie par défaut */
-#define GRAPH_HTML g.html /* nom du graphe de sortie html par défaut */
+#define GRAPH_PDF  "g.pdf"  /* nom du graphe de sortie par défaut */
+#define GRAPH_HTML "g.html" /* nom du graphe de sortie html par défaut */
 #define VSIZEK 5.5 /* rapport entre taille max et min des sommets (-vsize) */
 #define C32 32
 /* Coefficient par lequel sont multipliées les coordonnées des points
    dans le cas des graphes géométriques et le format dot. Plus la
    valeur est élevée, plus les sommets paraissent petits et les arêtes
    fines et longues */
-
-
-/* constantes diverses */
-
-#define CHRONOMAX 5 /* nombre maximum de chronomètres */
-#define RS_NI_FP "name-independent, fixed-port model"
-#define RS_L_FP  "labeled, fixed-port model"
-#define M_2PI 6.28318530717958647692528676655900576839 /* constante 2𝜋, souvent utilisée */
-#define EULER_MASCHERONI 0.5772156649015328606 /* sert pour func1() */
 
 
 /* codes pour les formats de sorties possibles */
@@ -137,6 +134,34 @@ enum{
   XY_CONVEX2, // variante de XY_CONVEX
   XY_USER,    // points définis par la fonction d'adjacence
 };
+
+
+void name_vector(string const S,
+                 const int* const R, int const n,
+                 cstring sep, cstring par, int const d,
+                 cstring f);
+
+void name_base(string const S,
+               int u, int const b, int n,
+               cstring sep, cstring par, int const d);
+
+
+string MakeCMD(string s, int const deb, int const fin);
+
+cstring GetArgInc(int *i);
+void NextArg(int *i);
+void CheckHelp(int *i);
+void Help(int i);
+void ListGraphs(void);
+void Version(void);
+void PipeDot(int j);
+void Visu(int j);
+void Visuh(int j);
+void MainCC(int j);
+
+
+extern int ARGC;        /* variable globale pour argc */
+extern cstring *ARGV;     /* variable globale pour argv */
 
 
 #endif

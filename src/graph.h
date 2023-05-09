@@ -107,12 +107,20 @@ enum{
 };
 
 
-typedef struct _list { int item,type; struct _list *next; } list; // liste chaînée
-typedef struct{ double x,y; } point; // un point du plan
-typedef struct{ int u,v; double w; } edge; // une arête avec un poids
-typedef struct{ int i,j; } couple; // un couple d'indices
-typedef struct{ int x,y; long z; } triplet; // un triplet d'entiers (avec un long)
-typedef struct{ unsigned r:8,g:8,b:8; } color; // couleur avec champs r,g,b de 8 bits
+typedef struct { double x, y; } point; // un point du plan
+typedef struct { int u, v; double w; } edge; // une arête avec un poids
+typedef struct { int i, j; } couple; // un couple d'indices
+typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un long)
+typedef struct { unsigned r:8, g:8, b:8; } color; // couleur avec champs r,g,b de 8 bits
+
+
+graph* new_graph(int const n);
+void free_graph(graph* const G);
+
+long SizeOfGraph(graph const* G);
+
+path *new_path(graph* const G,int* const L,int k);
+void free_path(path* const P);
 
 
 #endif
