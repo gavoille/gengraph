@@ -2,636 +2,16 @@
 
    Graph Generator                                   © Cyril Gavoille
 
-
-     Use: gengraph [-options] graph [parameters]
-
-
-     A free command-line program to generate graphs in many formats:
-     plain text, .dot, .pdf, .fig, .svg … Formats like .pdf or .fig
-     are produced thanks to GraphViz and allow visualization. Easy to
-     install, there is a single .c file to compile. There is a on-line
-     manual available in the command (for the moment the manual is in
-     French only and included at the end of the source).
-
-                                ─────
-
-     Petit programme libre en ligne de commande permettant de générer
-     des graphes dans plein de formats différents: texte, .dot, .pdf,
-     .fig, .svg … Certains formats (comme .pdf ou .jpg), produits
-     grâce à GraphViz, permettent de visualiser les graphes.  Très
-     simple à installer, il n'y a qu'un seul fichier .c à compiler.
-     Pour le reste il faut voir l'aide en ligne qui est aussi incluse
-     à la fin du source.
-
-
-   Comment l'installer / le compiler ?
-
-     (macOS)  gcc gengraph.c -o gengraph
-     (Linux)  gcc gengraph.c -lm -lbsd -o gengraph
-
 */
 
 
-#define _GNU_SOURCE   // pour asprintf()
-#include <stdio.h>    // pour printf(), sprintf() ...
-#include <stdlib.h>   // pour system(), strtod(), RAND_MAX ...
-#include <string.h>   // pour strcomp() ...
-#include <unistd.h>   // pour getpid() ...
-#include <math.h>     // pour sqrt(), cos(), acos() ...
-#include <float.h>    // pour DBL_MAX, DBL_DIG ...
-#include <limits.h>   // pour INT_MAX, LONG_MAX ...
-#include <time.h>     // pour time(), clock(), ...
-#include <sys/time.h> // pour gettimeofday()
-#include <assert.h>   // pour assert() dynamique
+#include "common.h"
+#include "graph.h"
+#include "cli.h"
 
-/*
-  gcc gengraph.c -Wall -DDEBUG -o gengraph  --> débugage avec DEBUG(I)
-  gcc gengraph.c -Wall -S -g -->  génère le code assembleur gengraph.s 
-  gcc gengraph.c -Wall -E -P --> génère l'expansion des macros
-*/
-#ifdef DEBUG
-#undef DEBUG
-#define DEBUG(I) do{ I }while(0)
-#else
-#define DEBUG(I)
-#undef assert
-#define assert(C)
-#endif
 
+extern inline int iceil(int const x,int const y);
 
-/*
-  Permet de tester une condition C à la compilation sans rien ajouter
-  au code (static_assert). Si C est fausse, la compilation indique une
-  erreur contenant le numéro de ligne, du type:
-
-  gengraph.c:18162:3: error: array size is negative
-*/
-#define ASSERT(C) ((void)sizeof(int[-!(C)]))
-
-
-/*
-  Permet de pouvoir compiler un code avec des fonctions non encore
-  implémentées. Un message d'erreur (avec le non de la fonction) est
-  alors affichées et le programme avorté si la fonction est exécutée.
-
-  Ex:
-
-  int truc(int n){
-  UNIMPLEMENTED;
-  return 0;
-  }
-*/
-#define UNIMPLEMENTED                                   \
-  do{                                                   \
-    fprintf(stderr,                                     \
-            "%s:%d: la fonction %s() n'est pas "        \
-            "encore implémentée.\n",                    \
-            __FILE__,__LINE__,__func__);                \
-    abort();                                            \
-  }while(0)
-
-
-typedef char* string; /* chaînes de caractères terminées par 0 */
-
-/* graphe ou famille de graphes */
-
-typedef struct _graph {
-  int id;    // numéro du graphe, utilisé pour les familles de graphes 
-  int n;     // nb de sommets, <0 si non défini
-  int m;     // nb d'arêtes, <0 si non défini
-  int *d;    // d[u]=degré du sommet u
-  int **L;   // L[u][i]=i-ème voisin du sommet u, i=0...d[u]-1
-  int sort;  // vrai ssi les listes d'adjacences sont triées
-  int sym;   // vrai ssi les listes d'adjacence du graphe sont symétriques
-  double **W;// W[u][i]=poids du i-ème voisin du sommet u, i=0...d[u]-1
-  double *xpos,*ypos; // tableau de positions des sommets (graphe géométrique)
-  int f;     // nombre de graphes de la famille, =0 si graphe normal
-  struct _graph **G; // G[i]=i-ème graphe de la famille, i=0..f-1
-
-  // les champs suivants sont utilisés pour communiquer des valeurs
-  // ou des résultats à travers les appels de fonctions
-
-  int int1;  // paramètre: entier
-  int* pint1;// paramètre: tableau d'entiers
-} graph;
-
-
-
-/* fonction de test sur un graphe */
-
-typedef int test(graph*);
-
-
-
-/* chemin simple d'un graphe G */
-
-typedef struct{
-  int n;  /* nombre de sommets du chemin */
-  int *P; /* liste ordonnée des sommets du chemin */
-  int *V; /* V[u]=i si le sommet u de G est le i-ème (i dans [0,G->n[)
-             sommet du chemin (V[P[i]]=i), V[u]=-1 si u n'est dans le
-             chemin  */
-  int **aux; /* tableau auxiliaire utilisé (et géré) par NextPath() */
-} path;
-
-
-
-/* token pour le type "list" */
-
-enum{
-  T_NODE,  // item est un sommet u
-  T_EDGE,  // item est un sommet v connecté au précédent de la liste par une arête: u-v
-  T_ARC,   // item est un sommet v connecté au précédent de la liste par un arc: u->v
-  T_ID,    // item est l'identifiant d'un nouveau graphe d'une famille
-  T_NB,    // item est le nombre de graphes de la famille, item toujours en tête de liste
-  T_OPENE, // item est le premier sommet v d'un groupe arête: u-(v ...
-  T_OPENA, // item est le premier sommet v d'un groupe arc: u->(v ...
-
-  // token non encore géré
-
-  T_UNIV,  // u-* = item est un sommet universel u-(0 ... n)
-  T_UNOUT, // u->* item est un sommet universel u->(0 ... n-1)
-  T_UNIN,  // *->u item est un sommet universel u<-(0 ... n-1)
-};
-
-
-/* code pour les fonctions de hashage */
-
-enum{
-  H_PRIME,
-  H_SHUFFLE,
-  H_MIX,
-  H_MOD,
-};
-
-
-/* code pour les normes et graphes géométriques */
-
-enum{
-  NORM_FAIL,  // norme indéterminée
-  NORM_L1,    // norme L1
-  NORM_L2,    // norme L2
-  NORM_LMAX,  // norme Lmax
-  NORM_LMIN,  // norme Lmin
-  NORM_POLY,  // norme polygonale
-  NORM_HYPER, // norme hyperbolique
-};
-
-
-typedef struct _list { int item,type; struct _list *next; } list; // liste chaînée
-typedef struct{ double x,y; } point; // un point du plan
-typedef struct{ int u,v; double w; } edge; // une arête avec un poids
-typedef struct{ int i,j; } couple; // un couple d'indices
-typedef struct{ int x,y; long z; } triplet; // un triplet d'entiers (avec un long)
-typedef struct{ unsigned r:8,g:8,b:8; } color; // couleur avec champs r,g,b de 8 bits
-
-
-/* constantes pour la ligne de commande */
-
-#define PARMAX      64
-/* C'est le nombre maximum de paramètres pour un graphe ayant un
-   nombre de paramètres fixés (non variable). Le plus grand nombre de
-   paramètres pour un tel graphe est de 62 (graphe kakutami_7x+1). */
-
-#define DIMAX       64 /* dimension maximum pour un graphe (hypercube, pancake, ...) */
-#define CMDMAX    1024 /* nb maximum de caractères sur la ligne de commande */
-#define PARAMSIZE 1024 /* taille mémoire des buffers FPARAM et CPARAM (en octets) */
-#define SURFACEMAX 256 /* nombre maximum de coutures d'une surface */
-
-#define NAMEMAX    256 
-/* C'est le nombre maximum de caractères pour un nom de sommet y
-   compris le "\0" terminal. Il faut que cela soit suffisament grand
-   pour contenir un double, entier ou caractères simple, 20 caractères
-   en pratique suffise. */
-
-/* constantes pour le format dot et -visu */
-
-double VSIZESTD=0.05; /* taille standard des sommets */
-double VSIZEXY=0.12;  /* taille des sommets pour les graphes géométriques */
-double LEN=1.0; /* longueur des arêtes avec dot neato */
-#define URL_vis_js1  "vis.min.js"
-#define URL_vis_js2  "https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.js"
-#define URL_vis_css1 "vis.min.css"
-#define URL_vis_css2 "https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.css"
-#define GRAPH_PDF  g.pdf  /* nom du graphe de sortie par défaut */
-#define GRAPH_HTML g.html /* nom du graphe de sortie html par défaut */
-#define VSIZEK 5.5 /* rapport entre taille max et min des sommets (-vsize) */
-#define C32 32
-/* Coefficient par lequel sont multipliées les coordonnées des points
-   dans le cas des graphes géométriques et le format dot. Plus la
-   valeur est élevée, plus les sommets paraissent petits et les arêtes
-   fines et longues */
-
-
-/* constantes diverses */
-
-#define CHRONOMAX 5 /* nombre maximum de chronomètres */
-#define RS_NI_FP "name-independent, fixed-port model"
-#define RS_L_FP  "labeled, fixed-port model"
-#define M_2PI 6.28318530717958647692528676655900576839 /* constante 2𝜋, souvent utilisée */
-#define EULER_MASCHERONI 0.5772156649015328606 /* sert pour func1() */
-
-
-/* codes pour les formats de sorties possibles */
-
-enum{
-  F_standard,
-  F_list,
-  F_matrix,
-  F_smatrix,
-  F_dot,
-  F_userdot,
-  F_html,
-  F_xy,
-  F_no,
-};
-
-
-/*
-  Codes pour les algorithmes via l'option -check. La variable CHECK
-  vaut l'une de ces constantes. Par défaut, CHECK=CHECK_OFF(=0). Si
-  CHECK>0, alors le graphe sera stocké en mémoire. Si
-  CHECK>1=CHECK_ON, alors en plus l'algorithme spécifique sera
-  appliqué au graphe de sortie.
-*/
-
-enum{
-  CHECK_OFF=0, // valeur par défaut
-  CHECK_ON,    // graphe chargé en mémoire
-  // liste des algorithmes
-  CHECK_BFS,
-  CHECK_DFS,
-  CHECK_NCC,
-  CHECK_BELLMAN,
-  CHECK_STRETCH,
-  CHECK_DEGENERATE,
-  CHECK_PRUNE,
-  CHECK_GCOLOR,
-  CHECK_DEG,
-  CHECK_ISO,
-  CHECK_SUB,
-  CHECK_ISUB,
-  CHECK_MINOR,
-  CHECK_TWDEG,
-  CHECK_TW,
-  CHECK_PS1,
-  CHECK_PS1b,
-  CHECK_PS1c,
-  CHECK_PS1x,
-  CHECK_GIRTH,
-  CHECK_RADIUS,
-  CHECK_BALL,
-  CHECK_DIAMETER,
-  CHECK_VOLM,
-  CHECK_PATHS,
-  CHECK_MAINCC,
-  CHECK_SUBDIV,
-  CHECK_KCOLOR,
-  CHECK_KCOLORSAT,
-  CHECK_KINDEPSAT,
-  CHECK_INFO,
-  CHECK_SIMPLIFY,
-  CHECK_RS_CLUSTER,
-  CHECK_RS_DCR,
-  CHECK_RS_AGMNT,
-  CHECK_RS_TZRPLG,
-  CHECK_RS_BC,
-  CHECK_RS_HDLBR,
-};
-
-
-/*
-  Codes pour la variable XYtype indiquant le type de
-  distribution/génération des points (xpos,ypos) des graphes
-  géométriques.
-*/
-
-enum{
-  XY_FILE,    // points lus à partir d'un fichier
-  XY_UNIF,    // points selon une loi uniforme
-  XY_PLAW,    // points selon une loi en puissance
-  XY_PERM,    // points selon une permutation 𝜋, (i,𝜋(i))
-  XY_MESH,    // points sur une grille Xmesh x Ymesh
-  XY_CIRCLE,  // points aléatoires sur un cercle de rayon 1
-  XY_CYCLE,   // points réguliers sur un cercle de rayon 1
-  XY_RPOLY,   // points aléatoire dans un polygone convexe régulier
-  XY_DISK,    // points dans le disque unité triés selon l'angle
-  XY_HYPER,   // points selon une loi en puissance dans le disque unité
-  XY_CONVEX,  // points dans le disque en position convexe
-  XY_CONVEX2, // variante de XY_CONVEX
-  XY_USER,    // points définis par la fonction d'adjacence
-};
-
-
-/********************/
-/* fonctions inline */
-/********************/
-
-/*
-  Renvoie l'entier ceil(x/y) lorsque x,y sont entiers et y<>0. Marche
-  même pour les entiers négatifs.
-*/
-
-static inline int iceil(int const x,int const y){ return (x/y) + (((x<0)^(y>0))&&(x%y)); }
-
-
-/***********************************/
-/* macros & pseudo-fonction utiles */
-/***********************************/
-
-/*
-  Macro permettant d'utiliser __auto_type si la version de GCC le
-  permet. Sinon, on utilise typeof(x). Il est en principe préférable
-  d'utiliser "__auto_type var = (x);" plutôt que "typeof(x) var =
-  (x);", surtout dans une macro justement, car cela évite la double
-  évaluation de x. Pour utiliser __auto_type il faut la version de GCC
-  >= 4.9, ce qu'on peut aussi tester avec #if GCC_VERSION >= 4.9 ...
-  #endif (constante non disponible sous MacOS).
-*/
-
-#ifdef __auto_type
-#define auto_typeof(x) __auto_type
-#else
-#define auto_typeof(x) typeof(x)
-#endif
-
-/*
-  Macros min/max qui provoquent un warning à la compilation si les
-  valeurs ne sont pas du même type, ce qui évite les erreurs comme
-  "(2.3<=2.1)" évalué à vrai si jamais les arguments sont convertis en
-  int comme le ferait une fonction inline. Les paramètres sont évalués
-  une seule fois (si __auto_type existe) comme une fonction inline. Le
-  résultat est du même type que les arguments.
-*/
-
-#define min(x, y) ({            \
-      auto_typeof(x) _x = (x);  \
-      auto_typeof(x) _y = (y);  \
-      (void) (&_x == &_y);      \
-      _x < _y ? _x : _y; })
-
-#define max(x, y) ({            \
-      auto_typeof(x) _x = (x);  \
-      auto_typeof(y) _y = (y);  \
-      (void) (&_x == &_y);      \
-      _x > _y ? _x : _y; })
-
-
-#define EQUAL(s)   (strcmp(ARGV[i],s)==0)
-#define PREFIX(s)  (strncmp(ARGV[i],s,strlen(s))==0)
-#define SUFFIX(s)  (strncmp(ARGV[i]+max((int)(strlen(ARGV[i])-strlen(s)),0),s,strlen(s))==0)
-#define PLURIEL(n) (((n)>1)?"s":"")
-#define VIDE(s)    *s='\0'    /* vide le tableau de caractères s */ 
-#define ESTVIDE(s) (*s=='\0') /* vrai ssi s est vide */
-#define NONVIDE(s) (*s!='\0') /* vrai ssi s est non vide */
-#define MEM(mem,pos,type) (*(type*)(mem+pos)) /* écrit/lit la mémoire mem[pos] */
-#define RAND01     ((double)random()/RAND_MAX) /* réel aléatoire dans [0,1] */
-#define RAND62     (random()*(RAND_MAX+1L)+random()) /* entier aléatoire sur 62 bits */
-#define RANDbit    (random()&1) /* bit aléatoire */
-#define BARRE do{ruling("―",80);printf("\n");}while(0) /* barre de séparation */
-
-/*
-  Échange de deux variables d'au plus 16 octets. Une erreur à la
-  compilation survient si la variable globale _SWAP n'est pas assez
-  grande ou si les valeurs ne sont pas de même type. 
-
-  NB: Il ne faut surtout pas mettre "static char const" pour la
-  variable globale _SWAP, sinon cela fait "Bus error: 10" à
-  l'exécution car l'erreur "read-only variable" n'est pas détectée à
-  la compilation à cause du cast.
-*/
-static char _SWAP[16]; // variable globale pour SWAP
-#define SWAP(x,y)                                               \
-  do{                                                           \
-    ASSERT(sizeof(x)<=sizeof(_SWAP));                           \
-    (*(typeof(x)*)_SWAP)=(x),(x)=(y),(y)=(*(typeof(x)*)_SWAP);  \
-  }while(0)
-
-/* Appelle qsort(T,...) avec la bonne taille d'élément (taille du type de T[]) */
-#define QSORT(T,n,f) qsort(T,n,sizeof(*(T)),f)
-
-/* permet l'expansion d'une macro. Ex: scanf("%"xstr(DMAX)"s",buffer); */
-#define xstr(s) str(s)
-#define str(s) #s
-
-/*
-  Alloue à la variable T un tableau de n>=0 valeurs du type de
-  T[]. Sort une erreur en cas de dépassement mémoire. Si n=0, alors T
-  est modifié et alloué à une zône de sorte que free(T) ne fera pas
-  d'erreur.
-*/
-#define ALLOC(T,n) do{ if((T=malloc((n)*sizeof(*T)))==NULL) Erreur(3); }while(0)
-
-/*
-  Comme ALLOC(T,n) mais initialise en plus le tableau T avec le terme
-  z qui peut comporter l'indice _i, en posant T[_i]=(z).
-*/
-#define ALLOCZ(T,n,z)                           \
-  do{                                           \
-    size_t const _n=(n);                        \
-    ALLOC(T,_n);                                \
-    for(size_t _i=0;_i<_n;_i++) T[_i]=(z);      \
-  }while(0)
-
-/* Un realloc() qui évite de faire un free() non souhaité à un
-   pointeur si n=0, et donc qui évite les erreurs "double free". */
-#define REALLOC(P,n) P=realloc(P,max(n,1)*sizeof(*P))
-
-/*
-  Alloue à la variable T la place pour une matrice de n x s valeurs,
-  c'est-à-dire un tableau de n tableaux de s valeurs du type de
-  T[][]. On utilise un seul malloc(), ce qui est souvent beaucoup plus
-  rapide. Pour le libérer, un seul et simple free(T) suffit. Les
-  éléments sont stockés à la suite, si bien qu'on peut accéder à tous
-  les éléments soit par T[0..n[[0..s[ soit par (*T)[0..n*s[.
-*/
-#define ALLOC2(T,n,s)                                           \
-  do{                                                           \
-    size_t _n=(n),_s=(s),_i=0; auto_typeof(*T) _p;              \
-    T=malloc(_n*sizeof(*T)+(_n*_s)*sizeof(**T));                \
-    if(T==NULL) Erreur(3);                                      \
-    for(_p=(typeof(*T))(T+_n);_i<_n;_i++,_p+=_s) T[_i]=_p;      \
-  }while(0)
-
-/*
-  Comme ALLOC2(T,n,s) mais initialise en plus le tableau avec le terme
-  z qui peut ne comporter qu'un seul indice _i, en posant (*T)[_i]=z.
-*/
-#define ALLOC2Z(T,n,s,z)                        \
-  do{                                           \
-    ALLOC2(T,n,s);                              \
-    size_t const _n=(n)*(s);                    \
-    for(size_t _i=0;_i<_n;_i++) (*T)[_i]=(z);   \
-  }while(0)
-
-/* Les variantes NALLOC permettent de déclarer le pointeur T sur des
-   valeurs de type t avant de faire un ALLOC. Cela évite donc une
-   déclaration de pointeur avant un ALLOC.
-
-   Ex: int *T;      ->   NALLOC(int,T,n);
-       ALLOC(T,n);
-
-   Attention de ne pas mettre ces macros dans un bloc { ... }, car
-   sinon la portée de T se limitera à ce block. Les variantes NALLOC
-   ne peuvent pas remplacer des ALLOC qui sont dans les configurations
-   suivantes:
-
-   - la déclaration et le malloc() ne sont pas dans le même bloc, comme:
-     int *T;
-     if(...)
-       ALLOC(T,...);
-
-   - la déclaration est après l'étiquette d'un goto ou d'un case, comme:
-     label:
-       int *T;
-       ALLOC(T,...);
-*/
-#define NALLOC(t,T,n)       t*  T; ALLOC(T,n);
-#define NALLOCZ(t,T,n,z)    t*  T; ALLOCZ(T,n,z);
-#define NALLOC2(t,T,n,s)    t** T; ALLOC2(T,n,s);
-#define NALLOC2Z(t,T,n,s,z) t** T; ALLOC2Z(T,n,s,z);
-
-/*
-  Libère un tableau T de n pointeurs. On ne peut pas faire de
-  fonction, car le type de T n'étant pas pré-déterminé on ne peut
-  écrire le prototype de la fonction. Attention! Il ne faut surtout
-  pas faire FREE2(T,n) après avoir alloué T avec ALLOC2(T,n,s).
-*/
-#define FREE2(T,n)                              \
-  do{                                           \
-    if(T){                                      \
-      for(int _i=0;_i<(n);_i++) free(T[_i]);    \
-      free(T);                                  \
-    }                                           \
-  }while(0)
-
-/*
-  Ajoute une arête uv au graphe G à la fin des listes de u et de v, en
-  supposant qu'il y a assez de place. Attention ! seuls les champs
-  G->d et G->L sont mis à jour. Les champs comme G->m, G->sort peuvent
-  ne pas être cohérents.
-*/
-#define ADD_EDGE(G,u,v)         \
-  do{                           \
-    G->L[u][G->d[u]++]=v;       \
-    G->L[v][G->d[v]++]=u;       \
-  }while(0)
-
-/* Comme ADD_EDGE, mais sans ajouter u à la liste de v. */
-#define ADD_ARC(G,u,v)           \
-  do{                           \
-    G->L[u][G->d[u]++]=v;       \
-  }while(0)
-
-
-/***********************/
-/* macros de débuggage */
-/***********************/
-
-/* Sert pour PRINT() */
-#define _PRINT(x,t,f)                                   \
-  else if(__builtin_types_compatible_p(typeof(x),t))    \
-    _f = #x" = "f" ("#t")\n"
-
-/* Affichage une variable ou valeur en fonction de son type. */
-#define PRINT(x)                                                        \
-  do{                                                                   \
-    char* _f; if(0);                                                    \
-    _PRINT(x,char,"%c");                                                \
-    _PRINT(x,char*,"\"%s\"");                                           \
-    _PRINT(x,char[],"\"%s\"");                                          \
-    _PRINT(x,unsigned char,"%u");                                       \
-    _PRINT(x,unsigned char*,"%p");                                      \
-    _PRINT(x,unsigned char[],"%p");                                     \
-    _PRINT(x,short,"%d");                                               \
-    _PRINT(x,short*,"%p");                                              \
-    _PRINT(x,short[],"%p");                                             \
-    _PRINT(x,unsigned short,"%u");                                      \
-    _PRINT(x,unsigned short*,"%p");                                     \
-    _PRINT(x,unsigned short[],"%p");                                    \
-    _PRINT(x,int,"%d");                                                 \
-    _PRINT(x,int*,"%p");                                                \
-    _PRINT(x,int[],"%p");                                               \
-    _PRINT(x,unsigned int,"%u");                                        \
-    _PRINT(x,unsigned int*,"%p");                                       \
-    _PRINT(x,unsigned int[],"%p");                                      \
-    _PRINT(x,long,"%li");                                               \
-    _PRINT(x,long*,"%p");                                               \
-    _PRINT(x,long[],"%p");                                              \
-    _PRINT(x,unsigned long,"%lu");                                      \
-    _PRINT(x,unsigned long*,"%p");                                      \
-    _PRINT(x,unsigned long[],"%p");                                     \
-    _PRINT(x,long long,"%li");                                          \
-    _PRINT(x,long long*,"%p");                                          \
-    _PRINT(x,long long[],"%p");                                         \
-    _PRINT(x,unsigned long long,"%lu");                                 \
-    _PRINT(x,unsigned long long*,"%p");                                 \
-    _PRINT(x,unsigned long long[],"%p");                                \
-    _PRINT(x,float,"%g");                                               \
-    _PRINT(x,float*,"%p");                                              \
-    _PRINT(x,float[],"%p");                                             \
-    _PRINT(x,double,"%g");                                              \
-    _PRINT(x,double*,"%p");                                             \
-    _PRINT(x,double[],"%p");                                            \
-    _PRINT(x,long double,"%Lg");                                        \
-    _PRINT(x,long double*,"%p");                                        \
-    _PRINT(x,long double[],"%p");                                       \
-    _PRINT(x,void*,"%p");                                               \
-    else{ printf(#x " = ? (unknown type)\n"); break; }                  \
-    printf(_f,(x));                                                     \
-  }while(0)
-
-/* affiche une ligne vide */
-#define PRINTN printf("\n")
-
-/* affiche un tableau avec un certain format */
-#define PRINT_TAB(T,n,f)                                \
-  do{                                                   \
-    printf(#T " =");                                    \
-    if((T)==NULL) printf(" NULL"); else                 \
-      for(int _i=0;_i<(n);_i++) printf(f,(T)[_i]);      \
-    printf("\n");                                       \
-  }while(0)
-
-/* affiche un tableau d'entiers */
-#define PRINTT(T,n) PRINT_TAB(T,n," %i")
-
-/* affiche un tableau de doubles */
-#define PRINTD(T,n) PRINT_TAB(T,n," %g")
-
-/* affiche une liste chaînée */
-#define PRINTLIST(L)                            \
-  do{                                           \
-    list *_L=L;                                 \
-    printf(#L " = {");                          \
-    while(_L!=NULL){                            \
-      printf(" (%i,%i)",_L->item,_L->type);     \
-      _L=_L->next;                              \
-      } printf(" }\n");                         \
-  }while(0)
-
-
-/* Affiche un aperçu d'une liste de n valeurs entières V=V(_i), les
-   indices variant de _i=0..n. On affiche les K1 premières valeurs et
-   les K2 dernières valeurs. La complexité est en O(K1+K2).
-
-   Ex: APERCU(_i*_i,10,3,2) affichera "[ 0 1 2 ... 64 81 ]".
-*/
-#define APERCU(V,n,K1,K2)                                               \
-  do{                                                                   \
-    printf("[ ");                                                       \
-    for(int _i=0;_i<n;_i++)                                             \
-      if((_i<K1)||(_i>n-K2-1)||(K1==n-K2-1))                            \
-        printf("%i ",V);                                                \
-      else{ if((_i>=K1)&&(_i<n-K2)){ printf("... "); _i=n-K2-1; }}      \
-    printf("]\n");                                                      \
-  }while(0)
-
-#define PAUSE scanf("%*c") /* appuyer sur [RETURN] pour continuer */
-#define STRTOI(s) ((int)strtol(s,NULL,10)) 
-#define STRTOL(s) ((long)strtol(s,NULL,10)) 
-#define STRTOD(s) strtod(s,NULL)
-#define FAIL_ROUTING -1000000 // constante suffisament <0 pour provoquer un échec de routage
 
 /* variables globales */
 
@@ -640,7 +20,7 @@ int *V;          /* étiquette des sommets, en principe V[i]=i */
 int *VF;         /* VF[j] est l'indice i du j-ème sommet non supprimé */
 int *INC;        /* INC[i]=deg(i). Si =0, alors i est un sommet isolé */
 int ARGC;        /* variable globale pour argc */
-string *ARGV;     /* variable globale pour argv */
+cstring *ARGV;     /* variable globale pour argv */
 char PARAM_PAL[64];/* mot définissant le dégradé de couleur pour -vcolor pal */
 void* CPARAM=NULL; /* liste de paramètres (pointeur tout type, en octets) pour -check */
 void* FPARAM=NULL; /* liste de paramètres (pointeur tout type, en octets) pour -filter */
@@ -664,13 +44,13 @@ int FORMAT=F_standard; /* type de la sortie, par défaut le format standard */
 int HEADER=0;    /* par défaut pas de préambule, sinon HEADER=1 */
 int WIDTH=12;    /* nb maximum d'arêtes ou de sommets isolés affichés par ligne */
 unsigned SEED;   /* graîne du générateur aléatoire */
-string DOTFILTER="neato"; /* nom du filtre "dot" par défaut */
-string DOTSCALE=NULL; /* facteur d'échelle des points et arêtes du graphe (dot) */
-string DOTDIRTYPE=NULL; /* type d'orientation: forward, back, both, none (dot) */
-string DOTATTR=NULL; /* attribut via -dot attr "..." */
+cstring DOTFILTER="neato"; /* nom du filtre "dot" par défaut */
+cstring DOTSCALE=NULL; /* facteur d'échelle des points et arêtes du graphe (dot) */
+cstring DOTDIRTYPE=NULL; /* type d'orientation: forward, back, both, none (dot) */
+cstring DOTATTR=NULL; /* attribut via -dot attr "..." */
 string CAPTION=NULL; /* légende du graphe (dot) */
 
-string FILEXY;    /* nom de fichier des coordonnées */
+cstring FILEXY;    /* nom de fichier des coordonnées */
 double BOXX=-1,BOXY; /* pour le redimensionement: <0 signifie pas de redim. */
 double XMIN=0,YMIN=0,XMAX=1,YMAX=1; /* Bounding Box par défaut */
 int ROUND=DBL_DIG; /* arrondi de Q->xpos/Q->ypos à 10^-ROUND près */
@@ -726,23 +106,7 @@ color COLOR_RGB[]={ /* HTML Color Names */
   {230,230,250}, // l=lavender
   {255,255,255}  // w=white
 };
-
-/*
-  Constante définissant le nombre de couleurs de la palette de
-  base. Attention!
-
-    int const n=sizeof(T)/sizeof(*T);
-    int s=n*n;
-  
-  ne compile pas correctement sous Linux (erreur sur la ligne "int
-  s=n*n;") car n n'est pas considérée comme une constante. On a la
-  même erreur que si on avait oublié le "const". #define n
-  (sizeof(T)/sizeof(*T)) marcherait, sauf que la division est
-  effectuée à chaque fois alors que la valeur est connue à la
-  compilation. L'alternative est donc d'utiliser enum{
-  n=sizeof(T)/sizeof(*T) }; et alors n est comme une constante.
-*/
-enum{ COLOR_NB=sizeof(COLOR_RGB)/sizeof(*COLOR_RGB) }; 
+int const COLOR_NB=ARRAY_SIZE(COLOR_RGB);
 color *PALETTE=COLOR_RGB; /* palette par défaut */
 int NPAL=COLOR_NB; /* taille de la palette par défaut */
 
@@ -768,7 +132,7 @@ typedef struct _query {
   int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
   int not; // complément du graphe (=1) ou pas (=0 par défaut)
   double *xpos,*ypos; // coodonnées des points pour les graphes géométriques
-  
+
   // Les paramètres du graphes, param[] et dparam[], sont des tableaux
   // de taille PARMAX sauf pour les graphes ayant un nombre de
   // paramètres variables (bdrg, ...). Dans ce cas ils sont
@@ -821,7 +185,7 @@ enum{
 struct{ /* pour définir une arête avec Out(i,j) sous le format F_userdot */
   adjacence *adj; // nom de la fonction d'adjacence
   int i,j;        // dernière arête calculée par adj(i,j)
-  void *ptr;      // informations permettant d'afficher le dessin de l'arête i-j 
+  void *ptr;      // informations permettant d'afficher le dessin de l'arête i-j
 } USERDOT;
 
 
@@ -832,64 +196,67 @@ struct{ /* pour définir une arête avec Out(i,j) sous le format F_userdot */
 ***********************************/
 
 
-void Erreur(int const erreur){ /* affiche l'erreur et termine avec exit() */
-  string s;
-  switch(erreur){
-  case  1: s="option -xy non reconnue."; break;
-  case  2: s="option non reconnue."; break;
-  case  3: s="espace mémoire insuffisant."; break;
-  case  4: s="nombre trop grand de paramètres."; break;
-  case  5: s="format de sortie inconnu."; break;
-  case  6: s="paramètre incorrect."; break;
-  case  7: s="ouverture du fichier impossible."; break;
-  case  8: s="tableau de coordonnées inexistant."; break;
-  case  9: s="option -vcolor non reconnue."; break;
-  case 10: s="nom de graphe absent, inconnu ou erreur dans les paramètres."; break;
-  case 11: s="le graphe doit être connexe."; break;
-  case 12: s="option -check non reconnue."; break;
-  case 13: s="format de famille de graphes invalide."; break;
-  case 14: s="option -filter non reconnue."; break;
-  case 15: s="graphe(s) non trouvé(s)."; break;
-  case 16: s="plage de valeurs incorrecte."; break;
-  case 17: s="nom ou identifiant de sommets trop grand."; break;
-  case 18: s="il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i."; break;
-  case 19: s="nom de fichier trop long."; break;
-  case 20: s="nombre de couleurs dans la palette trop important."; break;
-  case 21: s="code inconnue dans la fonction SortInt()."; break;
-  case 22: s="sommet de valeur négative dans le format standard."; break;
-  case 23: s="code inconnu dans la fonction routing_test()."; break;
-  case 24: s="option -visu incompatible avec -format no."; break;
-  case 25: s="la variante -fast n'est pas implémentée pour ce graphe."; break;
-  case 26: s="numéro de chronomètre incorrect."; break;
-  case 27: s="plusieurs options -check sur la ligne de commande."; break;
-  case 28: s="mauvais format du fichier d'entrée."; break;
-  case 29: s="loadc et -not/-permute sont incompatibles."; break;
-  case 30: s="loadc devrait être suivi d'une option -check."; break;
-  case 31: s="le graphe doit être simple et non-orienté, essayez -check info."; break;
-  case 32: s="problème dans la génération du graphe."; break;
-  case 33: s="dépassement arithmétique."; break;
-  case 34: s="la séquence de degré n'est pas graphique."; break;
-  case 35: s="-caption ne devrait contenir qu'une occurence du format %XXX."; break;
-  case 36: s="le graphe doit comporter au moins une arête."; break;
-  case 37: s="sommet n'appartenant pas au graphe."; break;
-  case 38: s="la probabilité devrait être dans l'intervalle [0,1]."; break;
-  case 39: s="schéma de routage non reconnu."; break;
-  case 40: s="fonction de hachage non reconnue."; break;
-  case 41: s="scenario non reconnu."; break;
-  case 42: s="nombre de coté du polygone incorrect."; break;
-  case 43: s="option -norm non reconnue."; break;
-  case 44: s="option définie seulement pour les graphes géométriques."; break;
-  case 45: s="signature incorrecte dans l'option -xy surface."; break;
-  case 46: s="l'entier doit être inférieur à INT_MAX."; break;
-  case 47: s="algorithme non implémenté."; break;
-  case 48: s="graphe vide ou dfs()/bfs() à partir d'un sommet non valide."; break;
-  case 49: s="option -dot non reconnue."; break;
-  case 50: s="la variante qui s'applique (option -variant v) n'est pas valide."; break;
-  case 51: s="plusieurs options -dot attr sur la ligne de commande."; break;
-  case 52: s="plusieurs options -variant sur la ligne de commande."; break;
-  default: s="code d'erreur inconnue."; /* ne devrait jamais arriver */
-  }
-  fprintf(stderr,"Erreur : %s\n",s);
+void Erreur(int const erreur) /* affiche l'erreur et termine avec exit() */
+{
+  static string const messages[] = {
+    NULL,
+    "option -xy non reconnue.",
+    "option non reconnue.",
+    "espace mémoire insuffisant.",
+    "nombre trop grand de paramètres.",
+    "format de sortie inconnu.",
+    "paramètre incorrect.",
+    "ouverture du fichier impossible.",
+    "tableau de coordonnées inexistant.",
+    "option -vcolor non reconnue.",
+    "nom de graphe absent, inconnu ou erreur dans les paramètres.",
+    "le graphe doit être connexe.",
+    "option -check non reconnue.",
+    "format de famille de graphes invalide.",
+    "option -filter non reconnue.",
+    "graphe(s) non trouvé(s).",
+    "plage de valeurs incorrecte.",
+    "nom ou identifiant de sommets trop grand.",
+    "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
+    "nom de fichier trop long.",
+    "nombre de couleurs dans la palette trop important.",
+    "code inconnue dans la fonction SortInt().",
+    "sommet de valeur négative dans le format standard.",
+    "code inconnu dans la fonction routing_test().",
+    "option -visu incompatible avec -format no.",
+    "la variante -fast n'est pas implémentée pour ce graphe.",
+    "numéro de chronomètre incorrect.",
+    "plusieurs options -check sur la ligne de commande.",
+    "mauvais format du fichier d'entrée.",
+    "loadc et -not/-permute sont incompatibles.",
+    "loadc devrait être suivi d'une option -check.",
+    "le graphe doit être simple et non-orienté, essayez -check info.",
+    "problème dans la génération du graphe.",
+    "dépassement arithmétique.",
+    "la séquence de degré n'est pas graphique.",
+    "-caption ne devrait contenir qu'une occurence du format %XXX.",
+    "le graphe doit comporter au moins une arête.",
+    "sommet n'appartenant pas au graphe.",
+    "la probabilité devrait être dans l'intervalle [0,1].",
+    "schéma de routage non reconnu.",
+    "fonction de hachage non reconnue.",
+    "scenario non reconnu.",
+    "nombre de coté du polygone incorrect.",
+    "option -norm non reconnue.",
+    "option définie seulement pour les graphes géométriques.",
+    "signature incorrecte dans l'option -xy surface.",
+    "l'entier doit être inférieur à INT_MAX.",
+    "algorithme non implémenté.",
+    "graphe vide ou dfs()/bfs() à partir d'un sommet non valide.",
+    "option -dot non reconnue.",
+    "la variante qui s'applique (option -variant v) n'est pas valide.",
+    "plusieurs options -dot attr sur la ligne de commande.",
+    "plusieurs options -variant sur la ligne de commande.",
+
+  };
+  string s = 1 <= erreur && erreur < sizeof(messages) / sizeof(*messages) ? // normalement toujours vrai
+    messages[erreur] : "code d'erreur inconnu.";
+  fprintf(stderr, "Erreur %d : %s\n", erreur, s);
   exit(EXIT_FAILURE);
 }
 
@@ -973,7 +340,7 @@ void name_vector(string const S,
 {
   int i,b,c;
   int p=!ESTVIDE(par); /* p=0 ou 1=nombre de caractères écrits dans S */
-  
+
   if(d>0) c=1,i=0,b=n;
   else c=-1,i=n-1,b=-1;
 
@@ -1019,7 +386,7 @@ void name_base(string const S,
 }
 
 
-int LoadXY(query* const Q,string file)
+int LoadXY(query* const Q, cstring file)
 /*
   Remplit les tableaux Q->xpos et Q->ypos à partir d'un fichier
   (file), et renvoie le nombre de points lues. Le programme peut être
@@ -1164,7 +531,7 @@ path *new_path(graph* const G,int* const L,int k)
 */
 {
   if(G==NULL) return NULL;
-  
+
   NALLOC(path,Q,1); // Q=nouveau chemin qui sera renvoyé
   ALLOCZ(Q->V,G->n,-1);
   Q->aux=NULL;
@@ -1249,7 +616,7 @@ typedef struct{
   int *post;   /* post[i]=u si u est le i-ème sommet dans le parcours post-fixe */
   int *weight; /* weight[u]=nombre de descendents de u, u compris */
   int *depth;  /* depth[u]=profondeur de u dans son arbre */
-  int *light;  /* light[u]=plus proche ancêtre (propre) léger de u, =-1 si u racine */ 
+  int *light;  /* light[u]=plus proche ancêtre (propre) léger de u, =-1 si u racine */
   int *apex;   /* apex[u]=premier sommet de la branche lourde de u */
   int *heavy;  /* heavy[u]=1 ssi l'arête entre u et son parent est lourde, =0 si u racine */
 } tree;
@@ -1384,7 +751,7 @@ tree *MakeTree(int* const P,int const n,unsigned const code)
   int u,p,i;
 
   /* copie le tableau P ou pas */
-  
+
   if(code&TREE_PARENT_COPY) ALLOCZ(T->parent,n,P[_i]);
   else T->parent=P;
 
@@ -1407,7 +774,7 @@ tree *MakeTree(int* const P,int const n,unsigned const code)
       ALLOC(T->child[u],T->nchild[u]);
       T->nchild[u]=0;
     }else T->child[u]=NULL;
-  
+
   /* remplit les tableaux T->child et rétablit T->nchild */
   /* remplit aussi la liste des racines T->lroot */
 
@@ -1455,9 +822,9 @@ tree *MakeTree(int* const P,int const n,unsigned const code)
         T->post[p++]=pile[sp--]; /* on dépile u, ordre post-fixe des sommets */
       }
     }
-    
+
   }
-  
+
   free(pile);
   free(next);
 
@@ -1511,7 +878,7 @@ tree *MakeTree(int* const P,int const n,unsigned const code)
  maketree_fin:
 
   // libérations si nécesaire
-  
+
   if(code&TREE_NCHILD_FREE){ free(T->nchild);   T->nchild=NULL; }
   if(code&TREE_CHILD_FREE) { FREE2(T->child,n); T->child =NULL; }
   if(code&TREE_LROOT_FREE) { free(T->lroot);    T->lroot =NULL; }
@@ -1628,7 +995,7 @@ int fcmp_tabint(const void *P,const void *Q)
 {
   static int *T; // tableau global mais local à la fcmp_tabint()
   if(P==NULL){ T=(int*)Q; return 0; } // fixe le tableau T
-  
+
   int const p=T[*(int*)P];
   int const q=T[*(int*)Q];
   return (p>q) - (p<q);
@@ -1645,10 +1012,10 @@ int fcmp_tabinteq(const void *P,const void *Q)
 {
   static int *T; // tableau global mais local à la fcmp_tabint()
   if(P==NULL){ T=(int*)Q; return 0; } // fixe le tableau T
-  
+
   int const p=*(int*)P;
   int const q=*(int*)Q;
-  if(T[p]==T[q]) return p-q; 
+  if(T[p]==T[q]) return p-q;
   return T[p]-T[q];
 }
 
@@ -1672,7 +1039,7 @@ enum{
 };
 
 
-int ReadRange(string const s,int *R)
+int ReadRange(cstring s,int *R)
 /*
   Lit une chaîne de caractères décrivant un intervalle de valeurs
   entières, et renvoie dans le tableau d'entiers R les valeurs et les
@@ -1893,7 +1260,7 @@ void PrintPath(const graph* const G,const path* const P)
     }
   }
   return;
-  
+
  error:
   printf("Chemin incohérent.\n");
   return;
@@ -1941,14 +1308,14 @@ int *SortGraph(graph* const G,int const code)
 
   G->sort=1;
   if((code==0)||(n==0)) return NULL;
-  
+
   /* statistiques sur G */
   static int S[10]; /* static est important, car on fait return S */
   int v,i,d,w;
-  
+
   memset(S,0,sizeof(S)); /* initialise les stats à 0, NB: sizeof(S)=40 */
   S[7]=S[8]=G->d[0]; /* il faut G->d<>NULL */
-  
+
   for(u=0;u<n;u++){ /* parcourt le graphe */
     d=G->d[u]; S[7]=max(S[7],d); S[8]=min(S[8],d);
     S[9] += (d==0); /* un sommet isolé */
@@ -1992,7 +1359,7 @@ void PrintGraph(graph* const G)
     if(G->f>0){
       H=G->G[k];
       printf("[%i]",H->id);
-    }else H=G;    
+    }else H=G;
     if(H==NULL || H->n<=0) continue; // ne rien faire si le graphe est vide
 
     SortGraph(H,0); // ordre croissant
@@ -2147,7 +1514,7 @@ graph* ExtractSubgraph(const graph* const G,const int* const T,
   NALLOC(int,X,n);
   for(u=1-code,i=0;i<n;i++) X[i]=u;
   if(T) for(i=0;i<k;i++) X[T[i]] ^= 1;
-  for(i=d=0;i<n;i++) if(X[i]) X[i]=++d; 
+  for(i=d=0;i<n;i++) if(X[i]) X[i]=++d;
   /* ici X[i]=0 si i est un sommet à supprimer */
   /* ici X[i]=d (>0) si i doit être renuméroté en d-1>=0 */
 
@@ -2254,7 +1621,7 @@ graph* List2Graph(list* L,int const code)
   /* on lit les degrés (sortant) des sommets, et les met dans le
      tableau D. NB: la variable u n'est pas initialisé, car on passe
      toujours d'abord par un item de type T_NODE */
-  
+
   p=L; x=1; /* x=1 ssi on n'est PAS dans un groupe */
   while(p){
     v=p->item;
@@ -2280,7 +1647,7 @@ graph* List2Graph(list* L,int const code)
   /* Remplit G. On met aussi à jour G->sym (orienté ou pas). On
      pourrait tester à la volée si les listes sont triées et mettre à
      jour G->sort. */
-  
+
   p=L; x=1; /* x=1 ssi on n'est PAS dans un groupe */
   while(p){
     v=p->item;
@@ -2302,7 +1669,7 @@ graph* List2Graph(list* L,int const code)
       free(L);
     }
   }
-  
+
   free(D); /* plus besoin de D */
   if(code&1) SortGraph(G,0);
   return G;
@@ -2316,7 +1683,7 @@ graph* List2Family(list *L,int const code)
   retournée (plutôt qu'une famille à un seul élément). Donc,
   List2Family() généralise List2Graph(). On utilise List2Graph() comme
   sous-routine. Pour "code" voir List2Graph().
-    
+
   Effet de bord:
   - la famille est triée par ID croissant si code&8=1
   - la liste L est libérée si code&16=0
@@ -2329,7 +1696,7 @@ graph* List2Family(list *L,int const code)
   /* ici on a donc une famille */
   int n=L->item; /* nb de graphes dans la liste */
   list *T;
-  
+
   if(n<=0){ /* famille vide */
     if(code&16) /* libère éventuellement L */
       while(L){
@@ -2379,7 +1746,7 @@ graph* List2Family(list *L,int const code)
 }
 
 
-list *File2List(string const file)
+list *File2List(cstring file)
 /*
   Lit le fichier "file" contenant un graphe (ou une famille) au format
   standard, orientés ou non, et retourne le contenu dans une liste.
@@ -2446,7 +1813,7 @@ list *File2List(string const file)
     file=s;
   }
   */
-  
+
   /* ouverture du fichier: file ou file:range */
 
   f=strcmp(file,"-")? fopen(file,"r"):stdin;
@@ -2498,7 +1865,7 @@ list *File2List(string const file)
         else{ L=Insert(P=L,v,(t<0)?T_NODE:t); fseek(f,p,SEEK_SET); }
         continue;
       }
-      
+
       /* ici on a rien trouvé: est-ce une erreur de format ? */
       fseek(f,p,SEEK_SET);
       s=fgets(c,2,f); /* lit au plus un caractère */
@@ -2510,7 +1877,7 @@ list *File2List(string const file)
     fseek(f,p,SEEK_SET); /* on a rien trouvé */
     fscanf(f," %*c"); /* lit au moins un caractère */
   }
-  
+
   fclose(f); /* on ferme le fichier */
   free(L); /* supprime le dernier élément (la sentinelle) */
   if(L==T) return NULL; /* si on a lu aucun élément */
@@ -2530,7 +1897,7 @@ list *File2List(string const file)
 }
 
 
-graph* File2Graph(string const file,int const code)
+graph* File2Graph(cstring file,int const code)
 /*
   Renvoie un graphe (ou une famille) à partir d'un fichier. Pour
   "code" voir List2Graph() & List2Family(). La liste intermédiaire
@@ -2599,14 +1966,14 @@ static inline double angle(double const x,double const y)
   // atan(y/x) renvoie un angle entre -𝜋/2 et +𝜋/2
   // l'angle est correct si x>0 et y>0
   // si x,y de signe contraire alors atan(y/x)=-atan(y/x)
-  
+
   double const a=atan(y/x);
 
   if(x>0){
     if(y>0) return a;
     return a+M_2PI;
   }
-  
+
   return a+M_PI;
 }
 
@@ -2640,7 +2007,7 @@ static inline double det(double const a1,double const a2,
   (voir aussi distgone() et rlt())
 
   1. Equation cartésienne d'une droite
-     
+
      D = { (x,y) : a*x + b*y = c }
          avec (a,b) != (0,0)
          mais a=0 ou b=0 possible
@@ -2728,7 +2095,7 @@ void qsort2(void* const T1,int const w1,
 
   /* trie T */
   qsort(T,n,w,fcmp);
-  
+
   /* sépare T en T1 et T2 */
   t=T; t1=T1; t2=T2;
   for(i=0;i<n;i++,t+=w){
@@ -2761,7 +2128,7 @@ int InitXY(query* const Q)
   *************************************/
 
   for(;;){ /* pour pouvoir faire un break; */
-    
+
     if(XYtype==XY_USER) break; /* coordonnées définies par l'utilisateur */
     if(XYtype==XY_FILE){ /* charge à partir d'un fichier et met à jour Q->n */
       LoadXY(Q,FILEXY);
@@ -2785,7 +2152,7 @@ int InitXY(query* const Q)
       }
       break;
 
-      
+
     case XY_PLAW:{
       /* loi puissance autour des graines choisies dans [0,1[ */
 
@@ -2816,10 +2183,10 @@ int InitXY(query* const Q)
       }
       break;
     }
-      
+
     case XY_PERM:{
       /* permutation de [0,Q->n[ */
-      
+
       NALLOC(int,P,Q->n);
       for(i=0;i<Q->n;i++) Q->xpos[i]=(double)(P[i]=i); // initialise aussi P[i]
       Permute(P,Q->n); // modifie P[i]
@@ -2836,7 +2203,7 @@ int InitXY(query* const Q)
       for(i=0;i<Q->n;i++) Q->xpos[i]=(double)(i%Xmesh),Q->ypos[i]=(double)(i/Xmesh);
       break;
 
-      
+
     case XY_CYCLE:{
       /* cycle de rayon 1 et de centre (0,0) */
 
@@ -2856,7 +2223,7 @@ int InitXY(query* const Q)
     case XY_HYPER:{
       /* points sur un cercle, dans un disque (star-shaped polygon),
          ou un disque hyperbolique de centre (0,0) et rayon <= 1 */
-      
+
       /*
         Attention ! pour générer des points aléatoires uniformes sur
         un disque unité, il faut faire: a=M_2PI*RAND01,
@@ -2884,7 +2251,7 @@ int InitXY(query* const Q)
 
     case XY_RPOLY:{
       /* points dans un polygone convexe régulier */
-      
+
       if(XYpoly<3) Erreur(42);
       /*
         Principe:
@@ -2898,7 +2265,7 @@ int InitXY(query* const Q)
         tirer un point M aléatoirement uniforme dans ce triangle, puis
         on tourne le point M d'un angle i*ϴ avec i aléatoire dans
         [0,p[.
-        
+
         Pour tirer aléatoirement un point M dans un triangle (O,V1,V2)
         dont un coin (ici O) est l'origine on peut faire comme suggéré
         dans http://mathworld.wolfram.com/TrianglePointPicking.html.
@@ -2930,10 +2297,10 @@ int InitXY(query* const Q)
       break;
     }
 
-      
+
     case XY_CONVEX:{
       /* points en position convexe, algorithme en n^2 */
-      
+
       double sx,sy,tx,ty,mx,my,d,x,y,xa,ya,xb,yb,a1,b1,a2,b2,c2,h;
       int t,j,k,b=RANDbit; // b=0 ou 1
 
@@ -2942,7 +2309,7 @@ int InitXY(query* const Q)
       // souhaite placer un nouveau point Q=P(i)
 
       for(i=0;i<Q->n;i++){
-        
+
         // calcule tx=angle aléatoire du nouveau point Q
         tx=M_2PI*RAND01;
 
@@ -2954,28 +2321,28 @@ int InitXY(query* const Q)
         // barycentre, mais cela produit des erreurs car les points
         // peuvent maintenant être en dehors du cercle de rayon 1.
         if(i<3) tx=(2*i+b)*M_2PI/6 + fmod(tx,M_2PI/6);
-        
+
         DEBUG(printf("tx=%.02lf %03.0lf\n",tx,360*tx/M_2PI););
-        
+
         // cherche k dans [0,i] tq P(k-1) < Q < P(k). Si Q est le plus
         // grand des points, alors k=i. Si c'est le plus petit, k=0.
         // On fait une recherche linéaire, bien qu'on pourrait la
         // faire en log(i)
-        
+
         for(k=0;k<i;k++){ // P(k)=(Q->xpos[k],Q->ypos[k])
           ty=angle(Q->xpos[k],Q->ypos[k]);
           if(ty==tx) tx=nextafter(tx,7); // évite les angles égaux. NB: tx < 2𝜋 < 7
           if(tx<ty) break;
         }
         DEBUG(PRINT(k););
-        
+
         // S=[sx,sy[ segment d'angle tx où l'on cherche Q
         // D1=droite contenant Q passant par (0,0) contenant S
         // D1: a1*x - b1*y = 0
 
         a1=sin(tx);
         b1=cos(tx);
-        
+
         // M=(mx,my)=point maximum pour Q selon la direction D1. De
         // manière générale, M est sur l'ellipse de demi-hauteur
         // XYratio, la demi-longueur valant 1. L'équation paramétrique
@@ -3034,7 +2401,7 @@ int InitXY(query* const Q)
           // ici sx<sy sinon les points ne sont pas en position convexe
           DEBUG(if(sx>sy) printf("problème: sx>sy\n"););
         }
-        
+
         // insère le point Q entre P(k-1) et P(k) en décalant
         // [P(k)...P(i-1)] vers [P(k+1)...P(i)]
         for(t=i;t>k;t--) Q->xpos[t]=Q->xpos[t-1],Q->ypos[t]=Q->ypos[t-1];
@@ -3059,10 +2426,10 @@ int InitXY(query* const Q)
       break;
     }
 
-      
+
     case XY_CONVEX2:{
       /* points en position convexe v2, algorithme en n*log(n) */
-      
+
       /*
         Principe:
 
@@ -3084,16 +2451,16 @@ int InitXY(query* const Q)
         }
       break;
     }
-      
+
     }/* fin du switch(XYtype) */
     break; // pour ne pas boucler
   } /* fin du for(;;) */
-  
-  
+
+
   /*************************************
     2. Application des options
   *************************************/
-  
+
   if((Q->xpos==NULL)||(Q->ypos==NULL)) Erreur(8);
   double sx,sy;
 
@@ -3104,7 +2471,7 @@ int InitXY(query* const Q)
       Q->xpos[i] += sy*cos(sx); /* décale Q->xpos */
       Q->ypos[i] += sy*sin(sx); /* décale Q->ypos */
     }
-  
+
   if((BOXX>0)&&(BOXY>0)){ /* "box" doit être après "noise" */
     BoundingBox(Q); /* calcule les BB */
     if(Q->n<2) sx=sy=0;
@@ -3117,7 +2484,7 @@ int InitXY(query* const Q)
       Q->ypos[i]=sy*(Q->ypos[i]-YMIN);
     } // ici les BB sont obsolètes
   }
-  
+
   if(ROUND<DBL_DIG){ /* arrondit éventuellement les coordonnées */
     sx=pow(10,ROUND);
     for(i=0;i<Q->n;i++){
@@ -3230,7 +2597,7 @@ int graphical(const int* const S,int k)
   aussi [Skiena08, p. 464]) qui ont prouvé qu'une suite d'entiers
   positifs (t_1,...,t_n) triée dans l'ordre décroissant est graphique
   ssi la somme est paire et la suite vérifie la propriété suivante
-  pour chaque r=1..n-1: 
+  pour chaque r=1..n-1:
 
   (1) ∑_{i=1}^r t_i <= r*(r-1) + ∑_{i=r+1}^n min{r,t_i}
 
@@ -3271,7 +2638,7 @@ int graphical(const int* const S,int k)
 
   L'équation (1) se réécrit donc, pour chaque j=0..k-2: S1 <= P + S2
   où P = r_j*(r_j-1), ou encore:
-  
+
   (2) ∑_{i=0}^j n[j]*d[j] <= r_j*(r_j-1) + ∑_{i=j+1}^k n[i]*min{r_j,d[i]}
 
   Soit m = ∑_i n_i*d_i. On remarque aussi que l'équation (1) ou (2)
@@ -3323,7 +2690,7 @@ int graphical(const int* const S,int k)
     m += n[i]*d[i];
     v += n[i];
   }
-  
+
   if(m&1) v=-1; /* somme de degré impaire => pas graphique */
   else{ /* somme des degrés paire */
     /* on doit vérifier, pour chaque j=0..k-2, que: S1 <= P + S2 */
@@ -3332,7 +2699,7 @@ int graphical(const int* const S,int k)
     int S2,P; // S2 = ∑_{i=j+1}^k n[i]*min{r_j,d[i]}, P = r_j*(r_j-1)
     int const rmax=ceil( (1+sqrt(4*((double)m)+1))/2 ); // r>=rmax => r(r-1)>=m
     int const k1=k-1;
-    
+
     for(j=0;j<k1;j++){ // étape j=0..k-2
       rj += n[j]; if(rj>=rmax) break; // => r_j*(r_j-1)>=m => équation vraie
       S1 += n[j]*d[j]; P=rj*(rj-1); if(S1<=P) continue; // S1<=P => équation vraie
@@ -3340,7 +2707,7 @@ int graphical(const int* const S,int k)
       if(S1>P+S2){ v=-1; break; } // équation fausse
     }
   }
-  
+
   free(n);
   free(d);
   return v;
@@ -3395,7 +2762,7 @@ static inline double Norme_dxy(double const dx,double const dy)
   case NORM_LMIN: return min(dx,dy);   /* norme Lmin */
   case NORM_POLY:;                      /* norme polygonale */
     double const p0=M_2PI/NORM_poly;    /* NB: ici NORM_poly>=3 */
-    double const a=angle(dx,dy); 
+    double const a=angle(dx,dy);
     return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
   case NORM_HYPER: return 2*atanh(hypot(dx,dy)); /* norme hyperbolique */
   default: return NORM_FAIL;            /* norme indéterminée */
@@ -3597,7 +2964,7 @@ double Minimize(double (*f)(double,const void*),void *info,double ax,double bx,d
   de la fonction f(x,info). La valeur de tolérance "tol" indique la
   précision souhaitée, tol=0 signifiant la précision maximale. Pour la
   cherche d'un maximum, il suffit de prendre -f(x,info).
-  
+
   L'algorithme est un mélange de la recherche selon le nombre d'or
   (afin de minimisé le nombre d'appels à f(x,info) et de
   l'interpolation quadratique (pour mieux approché la
@@ -3620,7 +2987,7 @@ double Minimize(double (*f)(double,const void*),void *info,double ax,double bx,d
   https://svn.r-project.org/R/trunk/src/library/stats/src/
 
   Notes sur math.h:
-  - nextafter(x,y)=plus petit double après x en direction de y 
+  - nextafter(x,y)=plus petit double après x en direction de y
   - fma(x,y,z)=x*y+z
   - fdim(x,y)=x-y si x>y, et 0 sinon
 */
@@ -3668,11 +3035,11 @@ double Minimize(double (*f)(double,const void*),void *info,double ax,double bx,d
     }
     else{ /* étape: interpolation quadratique */
       d=p/q;
-      u=x+d; 
+      u=x+d;
       /* u ne doit pas trop près de a ou b */
       if((u-a<tol2)||(b-u<tol2)){ d=tol1; if(x>=xm) d=-d; }
     }
-    
+
     /* on va évaluer f en u, qui ne doit pas être trop près de x */
     if(fabs(d)<tol1) u=(d>0)? x+tol1 : x-tol1;
     else u=x+d;
@@ -3693,9 +3060,9 @@ double Minimize(double (*f)(double,const void*),void *info,double ax,double bx,d
       }else
         if((fu<=fv)||(v==x)||(v==w)){ v=u; fv=fu; }
     }
-    
+
   }
-  
+
   return x;
 #undef K_MINIMUM
 }
@@ -3854,21 +3221,21 @@ int* Dyck(int* R,int const n,int const k,int const code)
     else B[i]=0;
   }
   if((code==DYCK_BINOM)||(code==DYCK_WALK)) return R; // NB: ici R=B
-  
+
   /* cherche la position r dans B de la hauteur minimum */
   /* commun à DYCK_WORD, DYCK_TREE et DYCK_KTREE */
 
   r=-1;
   int h=0;
-  
+
   for(i=s=0;i<m;i++){
     s += B[i]? k : -1; // s=hauteur courante = +k ou -1
     if(s<h) h=s,r=i;   // h=hauteur minimum
   }
   r=(r+1)%m; // r = position recherchée
-  
+
   /* DYCK_WORD: décale le mot de B et le met dans R */
-  
+
   if(code==DYCK_WORD){
     for(i=0;i<m;i++) R[i]=B[(i+r)%m];
     goto fin_dyck;
@@ -3881,7 +3248,7 @@ int* Dyck(int* R,int const n,int const k,int const code)
     int u=0; /* u=dernier sommet visité (=racine) */
     int v=1; /* v=prochain sommet à visiter (=sommet 1) */
     R[0]=-1; /* père de la racine */
-  
+
     for(i=0;i<m;i++) /* parcourt toutes les valeurs de B */
       if(B[t=(i+r)%m])
         while(B[t]){ /* tantque c'est > 0, on monte */
@@ -3928,7 +3295,7 @@ int NextPermutation(int* const P,int const n,int const *C)
   déterminée et 0 sinon, c'est-à-dire si P était la dernière
   permutation. Dans ce dernier cas la permutation la plus petite selon
   l'ordre lexicographique est renvoyée, soit P[i]=i.
- 
+
   La fonction continue de fonctionner si C=NULL et si les valeurs de P
   ne sont pas strictement dans [0,n[, à savoir construire la prochaine
   permutation selon l'ordre lexicographique. Cela ne marche pas si
@@ -3960,7 +3327,7 @@ int NextPermutation(int* const P,int const n,int const *C)
                   {a,b,c,e,d}
                   {b,a,c,d,e}
                   {b,a,c,e,d}
-  
+
   Attention! la permutation doit être initialement compatible avec C,
   c'est-à-dire une permutation qui peut être obtenue à partir de la
   plus petite P[i]=i. Sinon le résultat peut ne plus être une
@@ -4001,7 +3368,7 @@ int NextPermutation(int* const P,int const n,int const *C)
 
   /* étape 1: on cherche le plus grand i∈[a,b-1[ tq P[i]<P[i+1] */
   for(i=-1;;){ /* sentinelle */
-    for(c=a;c<b-1;c++) if(P[c]<P[c+1]) i=c; 
+    for(c=a;c<b-1;c++) if(P[c]<P[c+1]) i=c;
     if(i>=0) break; /* ici on a trouvé un i tq P[i]<P[i+1] */
     for(c=a;c<b;c++) P[c]=c; /* on réinitialise P[a]...P[b-1] */
     // qsort(P+a,b-a,sizeof(*P),fcmp_int);
@@ -4063,14 +3430,14 @@ int NextSet(int* const S,int const n,int const k)
     for(;i<k;i++) S[i]=i;
     return 1;
   }
-  
+
   while(i<k){
     s=++S[j=i++];
     if(i==k){ if(s<n) return 1; }
     else{ if(s<S[i]) return 1; }
     S[j]=j;
   }
-  
+
   return 0;
 }
 
@@ -4156,16 +3523,16 @@ int* NextPart(int* S,int const n,int s,int* const C)
   r=(S==NULL);
   if(r) ALLOC(S,n);
   else i=n-1;
-  
+
   /* calcule le plus grand indice i tq S[i]>0 */
   while((i>0)&&(S[i]==0)) i--;
   x=S[i--]; /* rem: si i=0, alors i -> -1 */
 
-  /* calcule le plus grand indice j<i tq S[j] peut être augmenté */ 
+  /* calcule le plus grand indice j<i tq S[j] peut être augmenté */
   while((i>=0)&&(S[i]==C[i])) x += S[i--];
 
   if(i>=0){ S[i]++; s=x-1; } /* si cet indice n'existe pas i<0 => FIN */
-  
+
   /* écrit la première suite de somme s dans S[i+1]...S[n-1] */
   for(j=n-1;j>i;j--){
     x=max(s,0);
@@ -4219,12 +3586,12 @@ int* NextIntPartition(int* S,int const n,int* const t)
     if(S==NULL) ALLOC(S,n); // alloue S
     S[k=1]=n; S[0]=0; // pour initialiser S
   }
-  
+
   if(k==0) return NULL; // dernière part atteinte
   int y=S[k--]-1;
   int x=S[k]+1;
   while(x<=y) S[k++]=x, y-=x;
-  S[k]=x+y; 
+  S[k]=x+y;
   if(t) *t=k+1; // nombre de parts
   return S;
 }
@@ -4241,7 +3608,7 @@ int *RandomIntPartition(int* S,int const n)
   L'algorithme à rejet ci-dessous calcule une partition S =
   (Z_1,...,Z_n) de n, Z_i étant le nombre de fois où l'entier i>0
   apparaît dans la partition:
-  
+
   1. Soit X=-𝜋/√(6n).
 
   2. Générer n-1 variables indépendantes Z_2,...,Z_n, où Z_i suit une
@@ -4477,7 +3844,7 @@ int *SortInt(int* T,int* R,int const n,int const a,int* const m,int const code)
 
   /* initialise F[0..m[ */
   NALLOCZ(int,F,k,0); /* coût: m */
-  
+
   /* calcule F[i]=fréquence de la valeur v=i+a dans T */
   for(i=0;i<n;i++) F[T[i]-a]++; /* coût: n */
 
@@ -4501,7 +3868,7 @@ int *SortInt(int* T,int* R,int const n,int const a,int* const m,int const code)
     free(F); return R;
   }
 
-  /* calcule F[i]=nombre de valeurs de T qui sont < i+a.     
+  /* calcule F[i]=nombre de valeurs de T qui sont < i+a.
      Ex:  T = [2 1 2 3 2 8 5]  avec n=7, m=9, a=0
           F = [0 0 1 4 5 5 6 6 6]
   */
@@ -4519,7 +3886,7 @@ int *SortInt(int* T,int* R,int const n,int const a,int* const m,int const code)
 
   /* pour SORT_INC_RANK ou SORT_DEC_RANK */
   /* calcule dans F[i] le rang dans [0,d[ du nb de valeurs < i+a */
-  
+
   for(t=r=-1,i=0;i<k;i++){ /* coût: m */
     if(F[i]!=t) { t=F[i]; r++; }
     F[i]=r;
@@ -4530,7 +3897,7 @@ int *SortInt(int* T,int* R,int const n,int const a,int* const m,int const code)
     for(i=0;i<n;i++) R[i]=F[T[i]-a]; /* coût: n */
     free(F); return R;
   }
-  
+
   if(code==SORT_DEC_RANK){
     for(i=0;i<n;i++) R[i]=r-F[T[i]-a]; /* coût: n */
     free(F); return R;
@@ -4544,7 +3911,7 @@ int *SortInt(int* T,int* R,int const n,int const a,int* const m,int const code)
 
 
 enum{
-  SUBDIV_UNIF=0, 
+  SUBDIV_UNIF=0,
   SUBDIV_RAND,
   SUBDIV_RAND1,
 };
@@ -4603,7 +3970,7 @@ graph* subdivision(graph* H,int const n,int const code)
       if(R[i]) R[j++]=i-e,e=i+s; // un bloc à chaque 1 trouvé
     R[j]=i-e; // pour le dernier bloc (comme s'il y avait eut un 1)
     u=H->n+n; // // nombre de sommets du graphe final G
-  } 
+  }
 
   // Etant donné le tableau R, construit une subdivision de H où
   // l'arête i est subdivisée R[i] fois.
@@ -4615,7 +3982,7 @@ graph* subdivision(graph* H,int const n,int const code)
   e=0;    // e = indice de l'arête dans R
 
   for(u=0;u<H->n;u++){ // parcourt toutes les arêtes de H
-    for(i=0;i<H->d[u];i++){     
+    for(i=0;i<H->d[u];i++){
       v=H->L[u][i]; // ici (u,v) est une arête de H
       if(u>=v) continue; // pour garantir que u<v
       s=u; // sommet d'origine
@@ -4792,7 +4159,7 @@ param_bfs *bfs(const graph* const G,int const source,param_bfs* X)
   - pour tout ses voisins v non marqués:
     - enfiler v
     - marquer v
-  
+
   Si D<>NULL, alors D n'est pas initialisé (sauf si clean>0). Dans ce
   cas, il faut que D[u]=-1 pour tout sommet u, sauf pour les sommets
   que l'on souhaite ne pas visiter où il faut D[u]<>-1 (typiquement,
@@ -4811,7 +4178,7 @@ param_bfs *bfs(const graph* const G,int const source,param_bfs* X)
   if(X==NULL) X=new_param_bfs(); /* NB: X->n=X->clean=0, X->P=X->file=NULL */
   if(X->P==NULL) ALLOC(X->P,n); /* alloue tableau si P==NULL */
   if(X->file==NULL) ALLOC(X->file,n); /* alloue la file */
-  
+
   if(X->D==NULL) ALLOCZ(X->D,n,-1); /* alloue et initialise D en O(n) */
   else{ /* initialisation partielle ou pas de D */
     if(X->cont<2){
@@ -4834,7 +4201,7 @@ param_bfs *bfs(const graph* const G,int const source,param_bfs* X)
     X->file[ff++]=source; /* enfile le 1er sommet (=source), même s'il est supprimé */
     X->cycle=(G->sym)? n+1 : 0; /* X->cycle non défini (=0) si G orienté */
   }
-  
+
   int const hmax=(X->hmax==-1)? n : X->hmax; /* si X->hmax non défini */
   int const vmax=(X->vmax==-1)? n : X->vmax; /* si X->vmax non défini */
   h=(G->sym)? 1+(X->cycle/2) : 0;  /* h=hauteur à partir de laquelle le plus court
@@ -4865,7 +4232,7 @@ param_bfs *bfs(const graph* const G,int const source,param_bfs* X)
   X->n=ff;  /* nb de sommets parcourus */
   X->tf=tf; /* nb de sommets parcourus dont les voisins ont été enfilés */
   X->radius=X->D[u]; /* hauteur du dernier sommet défilé (le plus éloigné) */
-  
+
   /* c'est une mauvaise idée de faire ici un REALLOC(X->file,ff)
      car lors d'appels suivants avec la même structure, X->file n'aura
      plus la bonne taille ! */
@@ -4953,7 +4320,7 @@ param_dfs *dfs(const graph* G,int source,param_dfs *X)
   tableau est alloué et initialisé à -1. Il sera libéré par
   free_param_dfs(p).
 
-  
+
   Pour lister les sommets dans l'ordre du parcours dfs, il suffit de
   faire:
 
@@ -4968,7 +4335,7 @@ param_dfs *dfs(const graph* G,int source,param_dfs *X)
   }
   free_param_dfs(p);
 */
-{  
+{
   if(G==NULL) return NULL;
   int const n=G->n;
   if((source<0)||(source>=n)) Erreur(48); /* au cas où */
@@ -5107,8 +4474,8 @@ double MinWeight(const graph* G)
   if(wmin==INFINITY) wmin=0;
   return wmin;
 }
- 
- 
+
+
 param_bellman *Bellman_Ford(const graph* const G,int const source,param_bellman *p)
 /*
   Calcule les distances du sommet source à tous les autres de G selon
@@ -5189,7 +4556,7 @@ param_bellman *Bellman_Ford(const graph* const G,int const source,param_bellman 
 
     param_bellman *p=new_param_bellman(n); // par défaut p->multiple=0
     p->multiple=1; // pour appels multiples
-        
+
     for(s=...){ // pour différentes sources s
       Bellman_Ford(G,s,p);
       // traitement du résultat p
@@ -5273,7 +4640,7 @@ param_bellman *Bellman_Ford(const graph* const G,int const source,param_bellman 
       v=i;
     }
   }
-  
+
   p->source=source; /* mémorise la source */
   p->dist[source]=0; /* distance nulle pour la source */
   p->parent[source]=-1; /* la source n'a pas de parent */
@@ -5364,7 +4731,7 @@ int InitWeights(graph* const G,int code)
   int const n=G->n;
   int u,v,i,d;
   if(G->W==NULL) ALLOCZ(G->W,n,NULL);
-  
+
   // parcourt tous les arcs de G
   for(u=0;u<n;u++){
     d=G->d[u];
@@ -5380,7 +4747,7 @@ int InitWeights(graph* const G,int code)
       }
     }
   }
-  
+
   return 1;
 }
 
@@ -5596,28 +4963,28 @@ graph* Subgraph(graph* const G,graph* const H)
   int *B; /* les arêtes de S, sous-ensemble d'indices d'arêtes de H */
   int *P; /* isomorphisme S->G */
   int u,v,j,d;
-  
+
   /* initialise le sous-ensemble d'arêtes B de H avec mg arêtes */
   ALLOC(B,mg);
   NextSet(B,-1,mg);
   d=0; /* d=compteur pour le nombre total de tests */
-  
+
   do{
-    
+
     /* remplit S avec les arêtes de B */
     degres_zero(S); /* position libre pour le sommet u de S */
     for(i=0;i<mg;i++){ j=B[i]; /* j=numéro de la i-ème arête de B */
       u=E[j].u; v=E[j].v; /* l'arête j de E est (u,v) */
       ADD_EDGE(S,u,v); /* ajoute l'arête u,v */
     }
-    
+
     /* il vaut mieux que G soit le 2e paramètre, car il va être trié
        la première fois par Isomorphism(), puis plus jamais grâce au
        test de G->sort, alors que S serait trié à chaque appel */
     P=Isomorphism(S,G);
     d += 1+G->int1; /* on ajoute 1 pour donner le nombre d'ensembles testés */
   }while((P==NULL)&&(NextSet(B,mh,mg)));
-  
+
   H->int1=d; /* nombre total de tests */
 
   if(P==NULL){ /* on a pas trouvé de sous-graphe de H isomorphe à G */
@@ -5648,7 +5015,7 @@ graph* MatrixToGraph(int **M,int const n){
         ADD_EDGE(G,u,v); /* ajoute u-v et v-u */
         m++; /* une arête de plus */
       }
-  
+
   /* réduit les listes */
   GraphRealloc(G,G->d);
 
@@ -5687,7 +5054,7 @@ graph* GraphOfColor(const graph* const G,int* const col,int const k){
         if(cv>cu) M[cv][cu]=1;
       }
     }
-  
+
   C=MatrixToGraph(M,k);
   free(M);
   return C;
@@ -5765,7 +5132,7 @@ int *Minor(graph* const H,graph* const G)
   int *couleur; /* les sommets de même couleurs seront contractés */
   int *rang; /* pour union-find rapide */
   edge e;
-  
+
   int nh=H->n;
   int ng=G->n;
   int c=ng-nh; /* c=nb de contractions à effectuer */
@@ -5822,7 +5189,7 @@ int *Minor(graph* const H,graph* const G)
       /* on recadre les couleurs dans [0,c[. Complexité: 4ng */
       for(i=0;i<ng;rang[i++]=0);
       for(i=0;i<ng;i++) rang[couleur[i]]++; /* rang=fréquence */
-      for(i=u=0;i<ng;i++) /* repère les couleurs manquantes */ 
+      for(i=u=0;i<ng;i++) /* repère les couleurs manquantes */
         if(rang[i]==0) u++; else rang[i]=u;
       /* ici rang[i]=nb de zéros (=valeurs manquantes) dans rang[0..i[ */
       for(i=0;i<ng;i++) couleur[i] -= rang[couleur[i]];
@@ -5845,7 +5212,7 @@ int *Minor(graph* const H,graph* const G)
     free(rang);
     return NULL;
   }
-  
+
   /* on a trouvé un mineur, on construit le modèle dans rang[] */
   for(u=0;u<ng;u++) rang[u]=S->pint1[couleur[u]];
   free_graph(S);
@@ -5860,7 +5227,7 @@ int *InducedSubgraph(graph* const H,graph* const G)
   ensemble X de sommets tel que G[X] est ismomorphe à H. Évidemment
   |X|=H->n. On renvoie dans G->int1 le nombre de tests effectués, et
   dans G->pint1 l'isomorphisme entre H et G[X].
-  
+
   L'algorithme consiste à générer tous les ensembles X possibles de
   |V(H)| sommets et à tester l'isomorphisme entre G[X] et H.
  */
@@ -5984,7 +5351,7 @@ int NextPath(graph* const G,path* const P,int j)
   while((P->aux[u][0])&&(i<0)){ /* tant qu'il y a encore des voisins de u non testés */
     v=P->aux[u][(P->aux[u][0])--]; /* lit et enlève le dernier voisin dispo */
     if(P->V[v]>=0) continue; /* si le voisin est dans P[0] ... P[j] on le saute */
-  
+
     /* initialise p->D: on doit le faire à chaque appel */
     for(i=0;i<G->n;i++) p->D[i]=-1;
     /* on enlève P[0]...P[j] du graphe pour le BFS */
@@ -6205,7 +5572,7 @@ int ps1_addmax(int* C,int const t,conflit* const c)
       /* si L[i] dernier élément de L (i=n-1), alors il n'y a plus rien à faire */
       n--;
       if(i<n){ /* si c->cmax[i] pas dernier élément, il faut déplacer le dernier */
-        L[i]=L[n]; L[n]=NULL; /* pour éviter plus tard un double free. NB: i<>n */ 
+        L[i]=L[n]; L[n]=NULL; /* pour éviter plus tard un double free. NB: i<>n */
         T[i]=T[n]; /* nombre de sommets dans L[i] */
         i--; /* pour recommencer avec ce nouveau L[i] */
       }
@@ -6276,7 +5643,7 @@ int ps1_push(int x,int const v,conflit* const c)
   /* applique les règles 1-5 à tous les arcs sortant de x */
   for(i=0,d=c->G->d[x];i<d;i++){ /* pour tous les voisins de x */
     y=c->G->L[x][i]; /* y=i-ème voisin de x */
-    t=(y>>LCONF); /* t=type de l'arc x->y: 0,1,2,3 */ 
+    t=(y>>LCONF); /* t=type de l'arc x->y: 0,1,2,3 */
     y &= CONFMASK; /* y=numéro du noeud voisin de x */
 
     /* applique les règles */
@@ -6325,7 +5692,7 @@ int PS1(graph* const G,path* const P,int const version){
   path *P=new_path(G,NULL,G->n); // P=chemin vide, sans sommet
   int r=PS1(G,P); // r=0 ou 1
   free_path(P);
-  
+
   Effet de bord: G->int1 retourne le nombre de tests (nombre de
   paires, nombre de chemins testés, et nombre de passes dans le graphe
   des conflits). Les autres champs de G et de P ne sont pas modifiés.
@@ -6579,7 +5946,7 @@ int PS1(graph* const G,path* const P,int const version){
           } printf("] ");
         } printf("\n");
         );
-  
+
   int const n=G->n;
 
   /* Ici on élimine un certain nombre de cas faciles à tester.
@@ -6772,7 +6139,7 @@ int PS1(graph* const G,path* const P,int const version){
 
           /* à faire que si graphe des conflits et pas eut de problème mémoire */
           if((version>0)&&(!c.outmem)){
-            
+
             /* on vérifie si la même composante n'existe pas déjà dans
                la paire de c.G->n. Si c'est le cas, on passe à la
                prochaine composante. NB: la composante de c.G->n est
@@ -6818,7 +6185,7 @@ int PS1(graph* const G,path* const P,int const version){
           goto nextxy; /* ici goodxy=0 */
         }
         /* ici v=|T|, d=|Q|, w=nouveau noeud à créer */
-        
+
         /* Attention! ne pas utiliser ps1_push(w,...) juste après la
            création de w, car on est pas certain que la paire de w
            sera complète ... On ne peut faire ps1_push(w,...)
@@ -6837,10 +6204,10 @@ int PS1(graph* const G,path* const P,int const version){
         ALLOC(c.G->L[w],CONFMAX); /* crée la liste des voisins de w */
         ALLOCZ(c.comp[w],v-d,T[d+(_i)]); /* crée & copie la composante de w */
         c.tcomp[w]=v-d; /* taille de la composante de w */
-        
+
         /* y'a-t'il des arcs vers les noeuds précédant w ? */
         /* calcule les arêtes sortantes de w et de leurs types */
-        
+
         for(u=0;u<w;u++){ /* pour chaque noeud < w, v=type de l'arc */
           if(u>=npath) v=0; /* test rapide: si u>=napth, alors clique */
           else{ /* sinon calcule l'intersection des composantes */
@@ -6857,13 +6224,13 @@ int PS1(graph* const G,path* const P,int const version){
             ADD_ARC(c.G,w,(v<<LCONF)|u); /* w->u (asymétrie pour v=2,3) */
           }
         } /* fin du for(u=...) */
-        
+
         nextC:; /* prochaine composante (next i) */
         } /* fin du for(i=0...) */
 
       nextQ:; /* prochain chemin Q */
       }while(NextPath(G,Q,0));
-      
+
       /* si ici goodxy=1, c'est que pour la paire xy, tous les chemins
          entre xy sont parallèles à P et qu'on a jamais vue de
          composante à FAUX. Dans ce cas on a trouvé une bonne paire et
@@ -6872,7 +6239,7 @@ int PS1(graph* const G,path* const P,int const version){
       if(goodxy) goto fin_ps1; /* termine l'algo. */
       if(version==0) goto nextxy; /* si pas graphe des conflits */
       /* ici version>0 et goodxy=0 */
-      
+
       /* Ici on a examiné tous les chemins Q pour la paire xy et on
       crée au moins un noeud dans le graphe des conflits. Ici tous les
       noeuds crées ont comme valeur -1. Il reste à essayer d'appliquer
@@ -6926,7 +6293,7 @@ int PS1(graph* const G,path* const P,int const version){
             if(ps1_push(u,0,&c)){ goodxy=1; goto fin_ps1; } /* fin si contradiction */
             else break; /* on peut sortir du for(u...), on a tout testé */
           }
-        
+
         for(i=0,d=c.G->d[u];i<d;i++){ /* scan tous les voisins v de u */
           v=c.G->L[u][i]&CONFMASK; /* v=i-ème voisin de u */
           w=c.code[v]; if(w<0) continue; /* on ne déduit rien */
@@ -6946,7 +6313,7 @@ int PS1(graph* const G,path* const P,int const version){
 
     nextxy:;
     } /* fin du for(x,y=...) */
-  
+
   /* Ici on a testé toutes paires xy et aucune n'est bonne */
   /* NB: goodxy=0 */
 
@@ -6966,7 +6333,7 @@ int PS1(graph* const G,path* const P,int const version){
       // G->int1++;
     }
     while(c.nbi<x); /* tant qu'on a enlevé au moins un -1, on recommence */
-    
+
     /* ps1x */
     if(version==3){ /* NB: si appel récursif, alors version!=3 */
       i=MEM(CPARAM,0,int);
@@ -6978,11 +6345,11 @@ int PS1(graph* const G,path* const P,int const version){
       goto loop_ps1;
       }
     }
-    
+
     /*
       on cherche les noeuds "0" indépendants, correspondant à des
       composantes lourdes (donc à des inégalités).
-      
+
       Algorithme: on ne sélectionne que les noeuds de code=0 et qui
       n'ont pas de voisins v de code aussi 0 avec v<u (inclus). Ils
       doivent donc être de code 0 et minimal par rapport aux autres
@@ -7064,7 +6431,7 @@ int nca_bfs(int u,int v,const param_bfs *X){
 
   /* ici u et v sont à la même profondeur */
   while(u!=v) u=X->P[u],v=X->P[v];
-        
+
   return u;
 }
 
@@ -7113,7 +6480,7 @@ string TopChrono(int const i){
   par l'initialisation sont désalloués. La durée maximale est limitée
   à 100 jours. Si une erreur se produit (durée supérieure ou erreur
   avec gettimeofday()), alors on renvoie la chaîne "--error--".
-  
+
   Exemple d'usage:
 
     TopChrono(0); // initialise le chrono numéro 0
@@ -7131,7 +6498,7 @@ string TopChrono(int const i){
   long long t = (t1.tv_sec-t0.tv_sec)*1000000LL + t1.tv_usec-t0.tv_usec;
 */
   if(i>=CHRONOMAX) Erreur(26);
-  
+
   /* variables globales, locale à la fonction */
   static int first=1; /* =1 ssi c'est la 1ère fois qu'on exécute la fonction */
   static string str[CHRONOMAX];
@@ -7161,7 +6528,7 @@ string TopChrono(int const i){
   long t=(tv.tv_sec-last[i].tv_sec)*1000L + (tv.tv_usec-last[i].tv_usec)/1000L;
   last[i]=tv; /* met à jour le chrono interne i */
   if((t<0L)||(err)) t=LONG_MAX; /* temps erroné */
-  
+
   /* écrit le résultat dans str[i] */
   for(;;){ /* pour faire un break */
     /* ici t est en millième de seconde */
@@ -7192,7 +6559,7 @@ string TopChrono(int const i){
     /* error ... */
     sprintf(str[i],"--error--");
   }
-  
+
   return str[i];
 }
 
@@ -7253,7 +6620,7 @@ table *new_table(int const n){
     ALLOC(X->node,n);
     ALLOC(X->dist,n);
   }
-  
+
   return X;
 }
 
@@ -7314,7 +6681,7 @@ typedef struct{ // structure "boule-contiguë" spécifique au schéma AGMNT
 
 typedef struct{
   table **B; // B[u]=tables de voisinage indexées par les sommets
-  table **W; // W[u]=tables des représentants indexées par les couleurs 
+  table **W; // W[u]=tables des représentants indexées par les couleurs
   param_bfs **S; // S[u]=bfs(u) pour u landmark (sinon =NULL)
   int *H; // H[u]=hash du sommet u
   int *C; // C[u]=couleur du sommet u
@@ -7542,16 +6909,16 @@ void PrintDistribution(int const* const Z,int const n,int r,
   Exemple avec r=10 et m="routing table size":
 
   - routing table size distribution: 10 ranges
-    [339,381[   01% ▪ [× 168] 
-    [381,423[   08% ▪▪▪▪ [× 698] 
-    [423,465[   15% ▪▪▪▪▪▪▪▪▪ [× 1282] 
-    [465,507[   57% ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪ [× 4848] 
-    [507,549[   11% ▪▪▪▪▪▪ [× 975] 
-    [549,591[   02% ▪ [× 230] 
-    [591,633[   02% ▪ [× 182] 
-    [633,675[   00%  [× 18] 
-    [675,717[   00%  [× 4] 
-    [717,752[   00%  [× 1] 
+    [339,381[   01% ▪ [× 168]
+    [381,423[   08% ▪▪▪▪ [× 698]
+    [423,465[   15% ▪▪▪▪▪▪▪▪▪ [× 1282]
+    [465,507[   57% ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪ [× 4848]
+    [507,549[   11% ▪▪▪▪▪▪ [× 975]
+    [549,591[   02% ▪ [× 230]
+    [591,633[   02% ▪ [× 182]
+    [633,675[   00%  [× 18]
+    [675,717[   00%  [× 4]
+    [717,752[   00%  [× 1]
   - minimum routing table size: 339
   - maximum routing table size: 751
   - average routing table size: 481.48 ± 13.84 (4047360/8406)
@@ -7563,7 +6930,7 @@ void PrintDistribution(int const* const Z,int const n,int r,
   int const b1=(r<0);
   if(b1) r=n;
 
-  m0=m1=Z[0]; 
+  m0=m1=Z[0];
   for(i=1;i<n;i++) m0=min(m0,Z[i]),m1=max(m1,Z[i]);
   int d=(++m1)-m0; /* d=|[m0,m1[| = plage des valeurs de Z, d>=1 */
   r=min(r,d); /* r=nombre d'intervalles maximum, ne peut dépasser d */
@@ -7622,23 +6989,23 @@ string millier(long const i){
 
   Ex: > printf("n=%s\n",millier(-123456789));
       > n=-123,456,789
-*/  
+*/
   static char r[64];
   string p,s=r; /* r=résultat final, s=r ou r+1 si i<0 */
   int n;
-  
+
   snprintf(r,sizeof(r),"%li",i); /* écrit i dans r */
   if(i<0) s++; /* si i<0, r="-123..." */
   n=strlen(s); /* n=longueur(r) sans le signe */
   p=s+n-3;
-  
+
   while(p>s){
     memmove(p+1,p,n);
     *p=',';
     n+=4; /* 4 chiffres avec la virgule */
     p-=3; /* paquet de 3 chiffres */
   }
-  
+
   return r;
 }
 
@@ -7786,7 +7153,7 @@ int hash_shuffle(int u,int const n)
     K=lg(n)/2;     // K=la moitié de floor(logn)
     return -1;
   }
-  
+
   /* calcule u=p(u) */
   int i,b,r=R1;
   for(i=0;i<K;i++){
@@ -7818,33 +7185,33 @@ int *MakeHash(int *H,int const n,int const k,int const M)
 {
   if(n<=0) return NULL;
   if(H==NULL) ALLOC(H,n);
-  
+
   int u,a;
-  
+
   switch(M){
-    
+
   case H_PRIME:
     hash_prime(-1); /* initialisation */
     for(u=0;u<n;u++) H[u]=hash_prime(u)%k;
     break;
-    
+
   case H_SHUFFLE:
     hash_shuffle(-1,n); /* initialisation */
     for(u=0;u<n;u++) H[u]=hash_shuffle(u,n)%k;
     break;
-    
+
   case H_MIX:
     hash_mix(-1); /* initialisation */
     for(u=0;u<n;u++) H[u]=hash_mix(u)%k;
     break;
-    
+
   case H_MOD:
   default:
     a=randomu(k); // attention que u+a reste >=0
     for(u=0;u<n;u++) H[u]=(u+a)%k;
     break;
   }
-  
+
   return H;
 }
 
@@ -7869,7 +7236,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
 
   printf("\nCLUSTER\n");
   BARRE;
-  
+
   TopChrono(1); /* reset du chrono tmp */
   TopChrono(2); /* reset du chrono total */
 
@@ -7893,7 +7260,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
   for(i=0;i<v;i++) u=min(u,H[i]); /* u=voisin de center de deg min */
 
   /* trie selon les listes des degrés H: Z[i]=indice dans H du degré de rank i */
-  r=v-u+1; /* H[i] valeur dans [u,v]=[u,u+r[ */ 
+  r=v-u+1; /* H[i] valeur dans [u,v]=[u,u+r[ */
   Z=SortInt(H,NULL,v,u,&r,SORT_INDEXi); /* H[Z[v-1]]=+grand degré parmi les v voisins du center */
   free(H); /* H ne sert plus à rien, seul Z sert encore */
 
@@ -7902,7 +7269,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
   C[0]=center; /* met le center dans C, forcément de plus haut degré */
   for(i=1;i<k;i++) C[i]=G->L[center][Z[--v]]; /* les k-1 voisins de + haut degré */
   free(Z); /* Z ne sert plus à rien */
-  
+
   /* affiche un aperçu des degrés du cluster */
   printf("- cluster degree: ");
   APERCU(G->d[C[_i]],k,10,2);
@@ -7911,7 +7278,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
      couleur de u dans C est alors i=SetSort(C,k,1). Attention ! la
      couleur du center n'est pas forcément 0. */
   QSORT(C,k,fcmp_int);
-  
+
   X0=bfs(G,center,NULL); /* calcule un BFS depuis center */
   printf("- eccentricity of the center: %i\n",X0->radius);
   printf("- time to construct the cluster with its BFS: %s\n",TopChrono(1));
@@ -7975,7 +7342,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
   for(u=t=0;u<n;u++) t+=H[u];
   printf("- #neighbors of the cluster: %i\n",t);
   printf("- their average #neighbors in the cluster: %.2lf (%i/%i)\n",(double)r/(double)t,r,t);
-  
+
   /* construit le hash H[u]=0..k-1 de chaque sommet u=0..n-1 */
   /* le sommet C[i] est en charge des sommets de hash i=0..k-1 */
 
@@ -7984,11 +7351,11 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
   DEBUG(PRINTT(H,n);PRINTT(F,k););
   printf("- time to compute stats and hash: %s\n",TopChrono(1));
   BARRE;
-  
+
   /************************/
   /* calcule les tables B */
   /************************/
-  
+
   /*
     Tables seulement définies pour les sommets u qui ne sont pas dans
     C. Il s'agit dans un premier temps des sommets à distance < r de u
@@ -8011,7 +7378,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
 
   int bmax,bsum; /* stat pour les "vraie" boules */
   bmax=bsum=0;
-  
+
   for(u=0;u<n;u++){ /* pour chaque sommet u du graphe */
 
     /* Cherche d'abord le rayon r de B[u] pour calculer ensuite plus
@@ -8042,9 +7409,9 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
        r=dist(u,t)=dist(u,v)-1
     */
     if(r<0) continue; /* rien à faire, on était parti d'un sommet de C */
-    
+
     B[u]=new_table(0); /* on crée la table B[u] vide, NB: B[u]->n=0 */
-      
+
     if(r>0){ /* ne rien faire ici si r=0 (=si u voisin de C) */
       X->hmax=r; bfs(G,u,X); /* calcule un BFS depuis u de profondeur r */
       i=B[u]->n=(X->n)-1; /* taille de B[u] sans u, si r est correct */
@@ -8062,7 +7429,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
         }
       }
     }
-    
+
     /* Ici:
        v=le plus proche sommet de u qui est dans C
        t=dernier sommet de B[u] avant C (=fils de v dans tree(center))
@@ -8092,7 +7459,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
       }
       else{
         B[u]->n=G->d[u]; /* |B[u]|=deg(u) */
-        B[u]->radius=1; /* rayon de B[u], car deg(u)>0 */ 
+        B[u]->radius=1; /* rayon de B[u], car deg(u)>0 */
         ALLOCZ(B[u]->node,B[u]->n,G->L[u][_i]); /* copie tous les voisins de u dans B[u]->node */
       }
       ALLOCZ(B[u]->dist,B[u]->n,1); /* les sommets de B[u] sont tous à distance 1 */
@@ -8107,7 +7474,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
     while(X->P[t]!=u) t=X->P[t];
     B[u]->vpd=t; /* voisin de u par défaut, ne peut pas être dans C */
     B[u]->radius=r; /* rayon de la boule */
-    
+
     /* copie les sommets (et leur distance) du BFS couvrant B[u] en supprimant u */
     ALLOCZ(B[u]->node,B[u]->n,X->file[_i+1]); /* B[u]->node[i]=i-ème sommet de B[u] */
     ALLOCZ(B[u]->dist,B[u]->n,X->D[B[u]->node[_i]]); /* B[u]->dist[i]=distance du i-ème à u */
@@ -8121,7 +7488,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
   /*************************/
   /* optimise les tables B */
   /*************************/
-  
+
   /*
     Dans un premier temps on met des -1 aux sommets à supprimer.
     Ensuite on réorganise les tables B en gardant l'ordre des sommets
@@ -8169,7 +7536,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
             printf("u=%i B[u]->vpd=%i B[u]->radius=%i ",u,B[u]->vpd,B[u]->radius);
             if(B[u]) PRINTT(B[u]->node,B[u]->n);
           });
-  
+
   /************************/
   /* calcule les tables S */
   /************************/
@@ -8182,7 +7549,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
     ni center dans S[u]. NB: Il est possible d'avoir dans S[u] des
     sommets de C (et même tous sauf u et center).
   */
-  
+
   r=max(2,lg(n));
   r=ceil((double)r/(double)lg(r));
   int const depthS=max(2,r); /* peut-être > hauteur(tree(center)) */
@@ -8229,29 +7596,29 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
   }
   free_param_bfs(X); /* plus de BFS à faire, X ne sert plus à rien */
   printf("- time to construct tables S: %s (radius %i)\n",TopChrono(1),r);
-  
+
   DEBUG(
         for(i=0;i<k;i++){
           u=C[i];
           printf("u=%i hash=%i |S[u]|=%i depth=%i\n",u,i,S[u]?S[u]->n:0,depthS);
           if(S[u]){
-            PRINTT(S[u]->node,S[u]->n);   
+            PRINTT(S[u]->node,S[u]->n);
             PRINTT(S[u]->dist,S[u]->n);
           }
         }
         );
-  
+
   /************************/
   /* calcule les tables R */
   /************************/
-  
+
   /*
     Tables seulement définies pour les sommets u de C avec u=C[i].
     R[u] est la liste des sommets dont le hash est i et qui ne sont
     pas déjà dans S.  On ne met ni u ni center dans R[u]. C'est donc
     comme S[u] mais sans la restriction de distance. Pour les sommets
     de R[u], on appliquera le routage dans tree(center).
-  
+
     Les sommets de hash=couleur(center) sont tous dans R[center] (sauf
     center lui-même si hash(center)=couleur(center)). Si u<>center,
     alors pour qu'un sommet v (de hash i) soit dans R[u] il faut qu'il
@@ -8269,7 +7636,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
     S[u]->node (car S n'est pas encore retriée). Dans R[u]->dist on
     stocke la distance réalisée dans l'arbre pour faire u->v.
   */
-  
+
   ALLOCZ(R,n,NULL); /* tableau de tables R (vides au départ) */
   for(i=0;i<k;i++){ /* seulement pour les k sommets u de C */
     u=C[i]; /* u=sommet de C */
@@ -8289,7 +7656,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
     if((u==v)||(v==center)) continue; /* on ne met ni u ni center dans R[u] */
     if((X0->D[v]<depthS)&&(u!=center)) continue; /* seulement pour v à dist > depthS-1 de center */
     /* On cherche si v n'est pas déjà dans S[u]. Il suffit de chercher
-       des sommets v à distance >= depthS-1 de u */ 
+       des sommets v à distance >= depthS-1 de u */
     if(S[u]){ /* cherche v dans S[u], si elle n'est pas vide bien sûr */
       j=S[u]->vpd; /* 1er sommet à distance >= depthS-1 de u */
       if(j<0) j=S[u]->n; /* ne rien faire si pas de 1er sommet (est-ce nécessaire ?) */
@@ -8319,11 +7686,11 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
         for(i=0;i<k;i++){
           u=C[i];
           printf("u=%i hash=%i |R[u]|=%i\n",u,i,R[u]?R[u]->n:0);
-          if(R[u]) PRINTT(R[u]->node,R[u]->n);   
+          if(R[u]) PRINTT(R[u]->node,R[u]->n);
           if(R[u]) PRINTT(R[u]->dist,R[u]->n);
         }
         );
-    
+
   /************************/
   /* calcule les tables W */
   /************************/
@@ -8360,7 +7727,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
         for(i=0;i<k;i++){
           u=C[i];
           printf("u=%i hash=%i |W[u]|=%i\n",u,i,W[u]?W[u]->n:0);
-          if(W[u]) PRINTT(W[u]->node,W[u]->n);   
+          if(W[u]) PRINTT(W[u]->node,W[u]->n);
         }
         );
 
@@ -8375,7 +7742,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
   }
   printf("- time to sort tables B,R,S,W: %s\n",TopChrono(1));
   BARRE;
-  
+
   /* calcule de la taille Z[u] des tables de chaque sommet u */
   ALLOCZ(Z,n,1); /* taille=1 au moins pour chaque sommet u */
   for(u=0;u<n;u++){ /* pour chaque sommet u */
@@ -8443,7 +7810,7 @@ int rs_cluster_length(int u,int v,rs_cluster_tables *X)
     if(X->C==NULL) return 1;
     return 0;
   }
-  
+
   DEBUG(printf("  \nu=%i v=%i: ",u,v););
 
   // on est arrivé
@@ -8451,7 +7818,7 @@ int rs_cluster_length(int u,int v,rs_cluster_tables *X)
   int i;
 
   // si u n'est pas dans C
-  
+
   if(X->B[u]){
     // v dans B[u] ?
     i=SetSearch(v,X->B[u]->node,X->B[u]->n,1);
@@ -8461,7 +7828,7 @@ int rs_cluster_length(int u,int v,rs_cluster_tables *X)
     DEBUG(printf("via B[u]->vpd=%i\n",X->B[u]->vpd););
     return 1 + rs_cluster_length(X->B[u]->vpd,v,X);
   }
-  
+
   // si u est dans C
 
   if(X->S[u]){ // il faut S non vide, donc u<>center
@@ -8479,7 +7846,7 @@ int rs_cluster_length(int u,int v,rs_cluster_tables *X)
     // si v est dans R, on cherche si v descendant de u dans tree(center)
     if(i>=0){ DEBUG(printf("in R[u]\n");); return X->R[u]->dist[i]; }
   }
-  
+
   // si v n'est pas ni dans R ni dans S
   // H[v] dans W[u] ?
 
@@ -8628,7 +7995,7 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
   /*********************************************/
 
   // S[u]=bfs(u,G) pour u landmark, NULL si u non landmark
-  
+
   NALLOC(param_bfs*,S,n);
   for(u=0;u<n;u++)
     if(C[u]) S[u]=NULL; // C[u]=0 ssi u landmark
@@ -8648,7 +8015,7 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
             printf("\n");
           }
         );
-  
+
   /*****************************/
   /* calcule les tables B et W */
   /*****************************/
@@ -8709,7 +8076,7 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
     ALLOCZ(W[u]->node,k,-1); /* NB: on n'utilise pas ->dist */
     W[u]->n=k; /* taille de W[u] */
     do{
-      
+
       X->hmax++; /* couche suivante (au départ hmax=0) */
       bfs(G,u,X); /* on parcourt tous les sommets jusqu'à distance (incluse) hmax de u */
       for(j=0,i=X->tf;i<X->n;i++) T[j++]=X->file[i]; /* copie la dernière couche dans T */
@@ -8725,7 +8092,7 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
             //PRINTT(T,j);PRINT(c);PRINT(j);
             //printf("\n");
             );
-      
+
       /* remplit W en parcourant les sommets de la dernière couche */
       /* le +proche landmark de u, lorsque rencontré, est stocké dans t */
       for(i=0;(i<j)&&(c<k);i++){
@@ -8744,7 +8111,7 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
          est possible si toutes les couleurs n'étaient pas
          représentées.  NB: ici, dans tous les cas, i est nombre de
          sommets de la dernière couche à recopier partiellement. */
-      
+
     }while((c<k)&&(X->n<n));
 
     /* on construit B[u] à partir de X->file et de T */
@@ -8846,7 +8213,7 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
     // en réutilisant les tableaux de fréquence des hashs et des
     // couleurs. Mais c'est plus complexe, et le gain en temps sera au
     // final négligeable.
-    
+
     // construit la liste UC
     NALLOCZ(int,UC,n,_i); // UC[i]=i au départ
     fcmp_tabint(NULL,C); // tri selon C
@@ -8863,7 +8230,7 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
           PRINTT(UC,n);
           PRINTT(UH,n);
           );
-    
+
     int l,d,d1,d2,s,h,p,q,r,x,y;
     ALLOC(CONT,n); // CONT[u] va être alloué pour tous les sommets u
 
@@ -8880,7 +8247,7 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
       u=UC[j];   // u=sommet courant
       h=F[C[u]]; // h=nombre de sommets de hash C[u], h=0 est possible
       ALLOC(CONT[u],h); // alloue pour h sommets (ne fait rien si h=0)
-      
+
       // calcule l'indice t de UH[t..t+h[ où sont rangés les v de hash C[u]
       q=j? UC[j-1] : u; // q=sommet juste avant u dans UC, q=u au départ (si j=0)
       if(C[u]>C[q]) t+=F[C[q]]; // changement de couleur ?
@@ -8937,7 +8304,7 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
                 PRINT(CONT[u][i].d);
               }
               );
-        
+
         // route via boule-contiguë ? On vise une route du type
         // u->s->x-y->v.  La plus courte de ces routes fait que
         // nécessairement s=nca(u,x,T_s) et que s->x-y->v est un +cc.
@@ -9003,14 +8370,14 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
         }
       }
     }
-    
+
     free(UH);
     free(UC);
     FREE2(I,n);
     printf("- time to compute best routes via landmark or contigue-ball: %s\n",TopChrono(1));
     BARRE;
   }// fin du "if(agmnt){ ..."
-  
+
   DEBUG(
         for(u=0;u<n;u++){
           PRINT(u);
@@ -9038,21 +8405,21 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
   /****************************/
 
   /* pour chaque sommet, il faut en moyenne:
-     
+
      T1: une boule -> k*H(k)
      T2: une table de landmark -> n/k
      T3: une table des hashs -> k-1 (à cause du temps constant, sinon -> 0)
      T4: une table des sommets de même hash que C[u] -> n/k
-   
+
      A cause de l'algorithme de routage, on peut optimiser les tables
      ainsi. Si v est dans B[u] et est un landmark, on peut l'enlever
      de T2, ce qui en moyenne revient à enlever H(k) entrées à
      T2. Donc |T2| = n/k - H(k) en moyenne. De même, on peut enlever
      de T4 les entrées des sommets qui sont dans T1 ou T2, mais le
      gain est très léger.
-   
+
      La fonction donnant le nombre d'entrées est alors
-     
+
               f(k,n) = 2n/k + (k-1)*(H(k)+1)
 
      voir la fonction func1(). Une façon de le voir l'optimisation de
@@ -9100,8 +8467,8 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
   free(Z); /* ne sert plus à rien */
   printf("- theoretical average: 2√(n*ln(n*ln(n))) = %i\n",(int)(2*sqrt(n*log(n*log(n)))));
   BARRE;
-  
-  /* assemble les tables en une seule pour le retour */  
+
+  /* assemble les tables en une seule pour le retour */
   NALLOC(rs_dcr_tables,RT,1);
   RT->B=B;
   RT->W=W;
@@ -9125,7 +8492,7 @@ int rs_dcr_length_rec(int u,int v,int w,int a,rs_dcr_tables *X)
   - w=landmark intermédiaire (s ou t, w=s par défaut)
   - a=nca(u,v) dans l'arbre du landmark w (a<0 par défaut)
 */
-{  
+{
   DEBUG(printf("  \nu=%i v=%i: ",u,v););
 
   // on est arrivé
@@ -9133,11 +8500,11 @@ int rs_dcr_length_rec(int u,int v,int w,int a,rs_dcr_tables *X)
   int i;
 
   // v dans B[u] ? (NB: B[u] existe toujours)
-  
+
   i=SetSearch(v,X->B[u]->node,X->B[u]->n,1);
   // si v dans B[u]:u -> v
   if(i>=0){ DEBUG(printf("in B[u]\n");); return X->B[u]->dist[i];}
-  
+
   // v n'est pas dans B[u]
   // est-ce que v est dans la table des landmarks ?
 
@@ -9148,7 +8515,7 @@ int rs_dcr_length_rec(int u,int v,int w,int a,rs_dcr_tables *X)
 
   // v n'est pas landmark
   // est-on arrivé au responsable de v ?
-  
+
   if((a<0)&&(X->C[u]!=X->H[v])){ // si pas encore au responsable
     u=X->W[u]->node[X->H[v]]; // next-hop de u vers le responsable de v
     DEBUG(printf("go to %i the closest node of color %i, the hash of %i (a=%i and w=%i)",u,X->H[v],v,a,w););
@@ -9156,7 +8523,7 @@ int rs_dcr_length_rec(int u,int v,int w,int a,rs_dcr_tables *X)
   }
 
   // on est passé par (ou on est sur) le responsable de v ?
-  
+
   if(a<0){ // on est arrivé au responsable de v
     int w1=X->B[w]->vpd; // landmark le +proche de la source (=w si a<0)
     int w2=X->B[v]->vpd; // landmark le +proche de cible (=v)
@@ -9167,13 +8534,13 @@ int rs_dcr_length_rec(int u,int v,int w,int a,rs_dcr_tables *X)
     int d1=dist_nca(u,v,a1,Y1->D); // d1=dist(u,v) dans Y1
     int d2=dist_nca(u,v,a2,Y2->D); // d2=dist(u,v) dans Y2
     if(d1<d2) w=w1,a=a1; else w=w2,a=a2;
-    
+
     /* la ligne suivante est une optimisation: si d1=d2, alors on a
        intérêt de choisir l'ancêtre a1 ou a2 le plus loin de u cela
        laisse plus de chances à l'algo de court-circuiter le routage
        dans l'arbre. */
     if((d1==d2)&&(Y1->D[u]-Y1->D[a1]>=Y2->D[u]-Y2->D[a2])) w=w1,a=a1;
-    
+
     DEBUG(
           printf("node in charge of %i reached\n",v);
           printf("go to a=%i, the nca of %i and %i in the tree of landmark w=%i\n",a,u,v,w);
@@ -9190,7 +8557,7 @@ int rs_dcr_length_rec(int u,int v,int w,int a,rs_dcr_tables *X)
 
   // ici il faudrait ajouter les racourcis, si un des ancêtres de v
   // dans l'arbre de w (stockés dans l'étiquette de v) est dans B[u]
-  
+
   u=X->S[w]->P[u]; // on remonte dans l'arbre de w
   DEBUG(printf("go up to a=%i in the tree of landmark w=%i",a,w););
   return 1 + rs_dcr_length_rec(u,v,w,a,X);
@@ -9246,11 +8613,11 @@ int rs_agmnt_length_rec(int u,int v,int s,int w,rs_dcr_tables *X)
   int i;
 
   // v dans B[u] ? (NB: B[u] existe toujours)
-  
+
   i=SetSearch(v,X->B[u]->node,X->B[u]->n,1);
   // si v dans B[u]: u -> v
   if(i>=0){ DEBUG(printf("v is in B[u]\n");); return X->B[u]->dist[i]; }
-  
+
   // v n'est pas dans B[u]
   // est-ce que v est un landmark ? (dans la table des landmarks)
 
@@ -9273,7 +8640,7 @@ int rs_agmnt_length_rec(int u,int v,int s,int w,rs_dcr_tables *X)
 
   // on est passé par (ou on est sur) le responsable de v
   // est-ce qu'on vient d'arrivé sur le responsable ?
-  
+
   if(s<0){ // on arrive au responsable de v
     // ici v n'est pas landmark ni dans la boule de u
     // cherche i tq v=CONT[u][i].v (cherche binaire, il doit y être)
@@ -9379,7 +8746,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
     core_size=ceil(pow(n,gamma));
   }
   if((VARIANT==1)&&(t>1.5)){
-    // C = { u : deg(u)>(n^gamma')/4 }, gamma'=(1-gamma)/(t-1)=1/(2t-3) 
+    // C = { u : deg(u)>(n^gamma')/4 }, gamma'=(1-gamma)/(t-1)=1/(2t-3)
     gamma=1.0/(double)(2.0*t-3.0);
     u=ceil(pow(n,gamma));
     // cherche le 1er sommet de degré <= u
@@ -9396,7 +8763,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
 
   // C=liste des landmarks
   NALLOCZ(int,C,core_size,D[n-_i-1]); // de +haut degré (ou sommets aléatoires)
-  
+
   // affiche C et sa densité
   for(i=u=0;i<core_size;i++) u += G->d[C[i]];
   printf("- core degree: ");
@@ -9410,7 +8777,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
   printf("- sum of cluster's degrees: %i",u);
   if(u*100>n) printf(" (%.2lfn)",(double)u/(double)n);
   printf("\n- time to construct core: %s\n",TopChrono(1));
-  
+
   /*** Construction des tables L ***/
 
   // L[u]->node[i] = identifiant du i-ème landmark
@@ -9421,10 +8788,10 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
   NALLOCZ(table*,L,n,new_table(core_size)); // n tables L de taille core_size
   NALLOCZ(int,lmin,n,n); // par défaut lmin[u]=n
   NALLOC(int,label,n);
-  
+
   int l;
   param_bfs *X;
-  
+
   for(i=0;i<core_size;i++){ // on fait un bfs() pour chaque landmark
     l=C[i]; // l=i-ème landmark
     X=bfs(G,l,NULL); // bfs() depuis l
@@ -9433,20 +8800,20 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
       L[u]->dist[i]=X->D[u];  // dist(u,l)
       if(X->D[u]<lmin[u]){ // landmark plus proche ?
         lmin[u]=X->D[u]; // NB: le rayon de B[u] sera lmin[u]-1
-        label[u]=i; /* NB: L[u]->node[label[u]]=landmark le plus proche de u */ 
+        label[u]=i; /* NB: L[u]->node[label[u]]=landmark le plus proche de u */
       }
     }
     free_param_bfs(X);
   }
   free(C);
   printf("- time to construct tables L: %s\n",TopChrono(1));
-  
+
   /*** Construction des tables B ***/
-  
+
   NALLOCZ(table*,B,n,NULL); // tableau de n tables B (vides au départ)
   X=new_param_bfs(); // pour bfs() depuis u
   X->clean=1; // initialisation complète des distances, puis partielle
-  
+
   /* construit la boule B[u] de rayon lmin[u]-1 avec bfs(u,.) */
 
   for(u=0;u<n;u++){
@@ -9466,9 +8833,9 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
   }
   free_param_bfs(X);
   free(lmin); /* ne sert plus à rien */
-  
+
   printf("- time to construct tables B: %s\n",TopChrono(1));
-  
+
   /* tri des tables B */
   for(u=0;u<n;u++) if(B[u]) QSORT2(B[u]->node,B[u]->dist,B[u]->n,fcmp_int);
   printf("- time to sort tables B: %s\n",TopChrono(1));
@@ -9480,7 +8847,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
     if(B[u]) Z[u] += B[u]->n;
     if(L[u]) Z[u] += L[u]->n;
   }
-  
+
   /* affiche taille min/max et moyenne/écart type des différentes tables */
   MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
   MINMAXMOY(L[_i]->n,n,L[_i],"table L size");
@@ -9489,14 +8856,14 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); /* ne sert plus à rien */
   BARRE;
-  
+
   /* assemble les tables en une seule pour le retour */
   NALLOC(rs_tzrplg_tables,RT,1);
   RT->B=B;
   RT->L=L;
   RT->label=label;
   RT->n=n; // besoin pour libérér les n tables
-  
+
   printf("total time: %s\n",TopChrono(2));
   return RT;
 }
@@ -9614,7 +8981,7 @@ rs_bc_tables *rs_bc(graph* const G, int k)
   printf("- core size: %i\n",core_size);
 
   // on finit la construction de T
-  T_bfs->cont=1; 
+  T_bfs->cont=1;
   T_bfs->hmax=-1; // le bfs() va jusqu'au bout
   bfs(G,center,T_bfs); // T_bfs=bfs() de tout G
   printf("- excentricity of the center: %i\n",T_bfs->radius);
@@ -9641,7 +9008,7 @@ rs_bc_tables *rs_bc(graph* const G, int k)
   H_dfs=dfs(H,0,H_dfs); // DFS depuis un sommet arbitraire
   int const nc=H_dfs->nc; // sauvegarde le nombre de composantes de H
   printf("- time to construct and to traverse (dfs) T\\C: %s\n",TopChrono(1));
-  
+
   /* convertit les composantes en "représentant" pour FindSet() */
   // au départ couleur[u] est un indice
   // à la fin couleur[u] est un sommet source de dfs sur H
@@ -9704,7 +9071,7 @@ rs_bc_tables *rs_bc(graph* const G, int k)
   param_bfs* H_bfs=new_param_bfs();
   H_bfs->clean=0; // très important pour faire l'union de BFS (ne pas initialiser H_bfs->D)
   H_bfs->D=S; // pour sélectionner les sommets de G\S (surtout ne pas faire free(S) ...)
-  
+
   // lance un BFS depuis chaque composante de H, à partir des racines
   // R[i] (du dfs de H) qui sont leur propre représentant
   for(i=x=0;i<nc;i++){ // x=nombre de BFS calculés dans H
@@ -9720,19 +9087,19 @@ rs_bc_tables *rs_bc(graph* const G, int k)
   free_param_dfs(H_dfs);
   free_graph(H);
   BARRE;
-  
+
   /* taille totale des tables */
   NALLOC(int,Z,n); /* Z[u]=taille de la table de u, doit être au moins 1 */
   for(u=0;u<n;u++){ /* pour chaque sommet u */
     Z[u]=nbfs+1; // doit être au moins 1
     if(S[u]!=-2) Z[u]++; // si pas dans le coeur (à cause de H)
   }
-  
+
   /* affiche la distribution des tailles de table */
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); /* ne sert plus à rien */
   BARRE;
-  
+
   /* transforme H en véritable forêt couvrante (les champs ->P et ->D
      des sommets du coeur n'étant pas forcément cohérent), puis
      l'ajoute à la liste L. Il faut bien sûr que la forêt ne soit pas
@@ -9801,7 +9168,7 @@ int rs_bc_length(int u,int v,rs_bc_tables *X)
     d=dist_bfs(u,v,X->L[i]); // d=dist(u,v) dans le i-ème arbre de L
     if(d>=0) d0=min(d0,d); // met à jour la distance min
   }
-  
+
   if(d0<INT_MAX) return d0;
   return FAIL_ROUTING;
 }
@@ -9815,9 +9182,9 @@ rs_hdlbr_tables *rs_hdlbr(graph* const G,int k)
   Cet algorithme est spécialisé pour les graphes de type RPLG(n,t).
   L'algorithme HDLBR, à l'instar de TZ_RPLG, est paramétré par défaut
   à un nombre de landmarks fixé à k=n^x=n^1/2:
-  
-    " We set x=1/2 because this setting minimizes the storage overhead, 
-    making routing table size of landmarks and average routing table 
+
+    " We set x=1/2 because this setting minimizes the storage overhead,
+    making routing table size of landmarks and average routing table
     size of non-landmark nodes both bounded by Õ(n^1/2) bits. "
 */
 {
@@ -9855,19 +9222,19 @@ rs_hdlbr_tables *rs_hdlbr(graph* const G,int k)
   for(i=u=0;i<k;i++) u += G->d[Core[i]]; // somme des degrés des landmarks
   printf("- average landmark's degree: %.2lf\n",(double)u/(double)n);
   printf("- time to construct landmarks: %s\n",TopChrono(1));
-  
+
   /*** Construction des tables L ***/
   // L[u] est définie pour tout les sommets u
   // L[u]->node[i]=parent du sommet u dans l'arbre BFS du i-ème landmark
   // L[u]->vpd[i]=indice de l(u), le plus proche landmark de u
-  
+
   NALLOCZ(table*,L,n,new_table(k)); // n tables de taille k>0
   // par défaut L[u]->vpd=-1, il faut l'initialiser à 0
   for(u=0;u<n;u++) {
     L[u]->vpd=0; // L[u]->vpd=indice du landmark le plus proche de u
     L[u]->n=k;
-    ALLOCZ(L[u]->node,k,-1); 
-    ALLOCZ(L[u]->dist,k,-1); 
+    ALLOCZ(L[u]->node,k,-1);
+    ALLOCZ(L[u]->dist,k,-1);
   }
   param_bfs *X=new_param_bfs(); // structure utilisée pour le résultat du BFS depuis u
   X->clean=1; // initialisation complète des distances, puis partielle
@@ -9876,7 +9243,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* const G,int k)
     v=Core[i]; // v=landmark numéro i
     bfs(G,v,X);
     for(u=0;u<n;u++){
-      L[u]->node[i]=X->P[u]; // père de u dans l'arbre de racine v   
+      L[u]->node[i]=X->P[u]; // père de u dans l'arbre de racine v
       L[u]->dist[i]=X->D[u]; // dist(u,v)
       if(X->D[u]<L[u]->dist[L[u]->vpd]) L[u]->vpd=i; // met à jour L[u]->vpd
     }
@@ -9890,7 +9257,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* const G,int k)
       i=max(i,L[Core[u]]->dist[v]);
   printf("- inter-landmark distance: %i\n",i);
   printf("- time to compute this distance: %s\n",TopChrono(1));
-    
+
 
   /*** Construction des tables B ***/
   // B[u] est définie pour tout sommet u
@@ -9899,11 +9266,11 @@ rs_hdlbr_tables *rs_hdlbr(graph* const G,int k)
   // B[u] contient en plus l(u) qui est toujours B[u]->node[0]
   // Si u est un landmark, alors B[u]={u}, sinon u n'est pas
   // stocké dans B[u].
-  
+
   NALLOCZ(table*,B,n,new_table(0)); // n tables vides au départ
   X=new_param_bfs(); // structure utilisée pour le résultat du bfs depuis u
   X->clean=1; // initialisation complète des distances, puis partielle
-  
+
   for(u=0;u<n;u++){
     X->hmax=max(0,L[u]->dist[L[u]->vpd]-1); // hmax=dist(u,l(u))-1
     bfs(G,u,X);
@@ -9922,7 +9289,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* const G,int k)
   }
   free(X);
   printf("- time to construct tables B: %s\n",TopChrono(1));
-  
+
   /*** Calcul de la taille des boules inverse ***/
   // D[u]=taille de la boule inverse de u, c'est-à-dire de B[u] mais
   // sans l(u).
@@ -9955,16 +9322,16 @@ rs_hdlbr_tables *rs_hdlbr(graph* const G,int k)
   printf("- time to sort tables B: %s\n",TopChrono(1));
   BARRE;
 
-  /* taille totale des tables */  
+  /* taille totale des tables */
   NALLOCZ(int,Z,n,1); /* taille=1 au moins pour chaque sommet u */
   for(u=0;u<n;u++){ /* pour chaque sommet u */
     if(B[u]) Z[u] += B[u]->n-1; /* -1 car le landmark l(u) est toujours dans B[u] */
     if(L[u]) Z[u] += L[u]->n;
-    Z[u] += D[u]; /* vraie taille des boules inverses */ 
+    Z[u] += D[u]; /* vraie taille des boules inverses */
     i=L[u]->vpd;
     if(Core[i]==u) Z[u] += F[i]; // si u est un landmark
   }
-  
+
   /* affiche taille min/max et moyenne/écart type des différentes tables */
   MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
   MINMAXMOY(D[_i],n,1,"inverse ball size");
@@ -9977,7 +9344,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* const G,int k)
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); /* ne sert plus à rien */
   BARRE;
-  
+
   /* assemble les tables en une seule pour le retour */
   NALLOC(rs_hdlbr_tables,RT,1);
   RT->B=B;
@@ -9986,7 +9353,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* const G,int k)
   RT->core_size = k;
   RT->H=H;
   RT->n=n; // besoin pour libérér les n tables
-  
+
   printf("total time: %s\n",TopChrono(2));
   return RT;
 }
@@ -10004,8 +9371,8 @@ int rs_hdlbr_length_rec(int u,int v,rs_hdlbr_tables *X, int lv)
   Le paramètre lv est l'indice du plus proche landmark de, ou -1 s'il
   n'a pas pu être déterminé.
 
-  L'algorithme de routage HDLBR de u à v est le suivant: (comme on est 
-  en name-independant on doit parfois trouver l'étiquette de v qui se 
+  L'algorithme de routage HDLBR de u à v est le suivant: (comme on est
+  en name-independant on doit parfois trouver l'étiquette de v qui se
   trouve sur le landmark de couleur h(v)).
     1) si u=v alors on est arrivé
     2) si v appartient à B[u], u appartient à B[v] ou v est un landmark, router vers v en plus court chemin
@@ -10143,7 +9510,7 @@ static inline long route_uv(const graph* const G,
     }
     else k=dist[u]? dist[u][v] : dist[v][u]; /* k=dist(u,v) */
   }
-  
+
   if(h<k){
     DEBUG(printf("FAIL !!!  %i->%i: #hop=%i dist(u,v)=%i\n",u,v,h,k););
     return -1; /* il y'a un problème, trop court */
@@ -10249,7 +9616,7 @@ int routing_test(graph* const G,
   if(hmax<0) hmax=n<<1;
 
   switch(SCENARIO.mode){
-    
+
   case SC_ALL:
     p=(long)n*(long)(n-1); /* cast "(long)" important */
     if(2*lg(n)>(int)(8*sizeof(p)-1)) Erreur(33); /* dépassement arithmétique, p est trop grand */
@@ -10293,7 +9660,7 @@ int routing_test(graph* const G,
       err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
     }
     break;
-  
+
   case SC_EDGES:
     p=nb_edges(G)<<1;
     printf("- all neighbor pairs: %s pair%s ...",millier(p),PLURIEL(p));
@@ -10306,7 +9673,7 @@ int routing_test(graph* const G,
       }
     }
     break;
-  
+
   case SC_ONE:
     u=SCENARIO.u;
     if(u>=n) Erreur(17);
@@ -10317,7 +9684,7 @@ int routing_test(graph* const G,
     for(v=0;v<n;v++)
       if(u!=v) err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
     break;
-  
+
   case SC_UV:
     u=SCENARIO.u;
     v=SCENARIO.v;
@@ -10340,11 +9707,11 @@ int routing_test(graph* const G,
     printf("\n");
     p=s; /* maintenant p=nombre de paires testées */
   }
-  
+
   /* libère les tableaux devenus inutiles: X et L */
   free_param_bfs(X);
   free(L);
-  
+
   /* on ne libère que les distances calculées par routing_test() */
   for(u=0;u<n;u++) if((distp==NULL)||(distp[u]==NULL)) free(dist[u]);
   free(dist);
@@ -10383,7 +9750,7 @@ int routing_test(graph* const G,
     goto fin_routing_test;
   }
   /* NB: ici p>0 */
-  
+
   BARRE;
   printf("- route length distribution:\n");
 
@@ -10393,7 +9760,7 @@ int routing_test(graph* const G,
     if(stat[k])
       for(j=0;j<=M[k];j++)
         F[k+j] += stat[k][j];
-  
+
   /* s=somme totale des longueurs, s2=somme du carré des longueurs */
   for(i=0,s=s2=0L;i<=lmax;i++) s+=((long)i)*F[i],s2+=((long)i)*((long)i)*F[i];
 
@@ -10641,7 +10008,7 @@ int Treewidth(graph* const H,int const code)
           if(!AdjGraph(G,u,v)) ADD_EDGE(G,u,v);
         }
       }
-      
+
     } /* fin for(j=...) */
 
     tw=min(tw,k);
@@ -10687,12 +10054,12 @@ int *Prune(const graph* G,int *z,int code)
 
   /*
     1. On construit les tableaux suivants:
-    
+
     T[0..n[ = tableau de sommets supprimés par degré minimum (le résultat)
     R[0..n[ = tableau de positions dans T des sommets (T[i]=u <=> R[u]=i)
     D[0..n[ = tableau des degrés des sommets (D[u]=deg dans G_i)
     P[0..n[ = tableau des positions dans T du premier sommet de degré donné
-    
+
     2. On traite les sommets dans l'ordre T[0], T[1], ... Supposons
     que u = T[i]. Alors, pour chaque voisin v dans G, encore existant
     (donc situé après i dans le tableau T), on met à jour les tables
@@ -10738,7 +10105,7 @@ int *Prune(const graph* G,int *z,int code)
 
   if(z && code==0) *z=c; // renvoie la dégénérescence
   if(z && code==1){
-    if(i==n1 && c>=0) i++; // gère le dernier sommet 
+    if(i==n1 && c>=0) i++; // gère le dernier sommet
     *z=i; // renvoie le nombre de valeurs dans T
   }
 
@@ -10795,7 +10162,7 @@ int *GreedyColor(graph* const G,int* const R)
         M[c]=1; /* la couleur c n'est pas à prendre */
       }
     }
-    
+
     /* on cherche la 1ère couleur à 1 (=non-rencontrée) */
     j=0; while(M[j]) j++; /* s'arrête toujours à cause de la sentiennelle */
     C[u]=j; /* j est la couleur recherchée pour u */
@@ -10804,7 +10171,7 @@ int *GreedyColor(graph* const G,int* const R)
     /* il faut ré-initialiser rapidement M */
     for(j=0;j<l;j++) M[L[j]]=0; /* on efface les 1 qu'on à mis dans M */
   }
-  
+
   free(L);
   free(M);
   return C;
@@ -10830,7 +10197,7 @@ void HalfGraph(graph* const G,int const code){
   NALLOC(int,D,n); // tableau des nouveaux degrés
 
   SortGraph(G,0); // tri par ordre croissant les listes
-  
+
   for(u=0;u<n;u++){
     d=G->d[u];
     for(i=0;i<d;i++)
@@ -10842,7 +10209,7 @@ void HalfGraph(graph* const G,int const code){
     }
     D[u]=i; // coupe la liste à i
   }
-  
+
   GraphRealloc(G,D); // modifie toutes les listes d'adjacence
   free(D);
   G->sym=0; // G est désormais asymétrique
@@ -10863,7 +10230,7 @@ void kColorSat(graph* const G,int const k){
   int const n=G->n;
   int const m=nb_edges(G);
   int c,u,i,d;
-  
+
   printf("p cnf %i %i\n",n*k,n+m*k);
 
   /*
@@ -10894,7 +10261,7 @@ void kColorSat(graph* const G,int const k){
       for(c=0;c<k;c++)
         printf("-%i -%i 0\n",1+u*k+c,1+G->L[u][i]*k+c);
   }
-  
+
   return;
 }
 
@@ -10934,7 +10301,7 @@ void kIndepSat(graph* const G,int const k){
 
   int const n=G->n;
   int const m=nb_edges(G);
-  int i,j,t,d,b;  
+  int i,j,t,d,b;
 
   // il faut entrer le nombre exactes de variables et de clauses
   printf("p cnf %i %i\n",n+(n+1)*(k+1),m+n+2+k*(k+1)/2+k*(2*n+1-k));
@@ -11004,7 +10371,7 @@ int* kColor(graph* const G,int const k){
   arête qui a posé problème avant de vérifier tout le graphe.
 
   Optimisations possibles à faire:
-  
+
   1. Réduction de données. On peut supprimer récursivement les sommets
      de degré < k. On pourra toujours les ajouter à la fin si la
      coloration a réussie.
@@ -11040,7 +10407,7 @@ int* kColor(graph* const G,int const k){
       if(u==n) goto fin_kcolor; /* la coloration est propre */
     }
     /* ici l'arête (u,i) n'est pas correctement coloriée */
-    
+
     /* on change C en incrémentant le compteur */
     v=0;
   loop_kcolor:
@@ -11050,7 +10417,7 @@ int* kColor(graph* const G,int const k){
       if(v==n) break;
       goto loop_kcolor;
     }
-    
+
     /* est-ce que l'arête (u,i) est toujours mal coloriée ?
        si oui, pas la peine de vérifier tout le graphe */
     b=(C[u]!=C[G->L[u][i]]); /* b=vrai ssi (u,i) est propre */
@@ -11071,7 +10438,7 @@ int* kColor(graph* const G,int const k){
      été rencontrée, alors i=-1 */
 
   for(i=u=0;u<n;u++){
-    if(T[C[u]]<0) T[C[u]]=i++; /* la couleur C[u] n'a pas jamais été vue */ 
+    if(T[C[u]]<0) T[C[u]]=i++; /* la couleur C[u] n'a pas jamais été vue */
     C[u]=T[C[u]]; /* ici la couleur C[u] a déjà été vue */
   }
 
@@ -11126,12 +10493,12 @@ int* power_law_seq(int const n,double const t,int *T){
   if((t<=0)||(n<=0)) return NULL;
 
   /* calcule la valeur de 'a' optimale */
-  
+
   double a0=0,a1=log(n)+1.0; // intervalle pour a
   double a,b,e; // a=milieu de [a0,a1], b=meilleur a
   int p,i,j,s,cont=1; // cont=1 ssi on continue le calcul
   int r=0; // r=valeur minimum (=0 au départ)
-  
+
   do{
     a=(a0<a1)? (a0+a1)/2 : a0; // si a0>=a1, on calcule s puis on s'arrête
     if((a==a0)||(a==a1)) cont=0; // intervalle trop faible, on calcule s puis on s'arrête
@@ -11151,7 +10518,7 @@ int* power_law_seq(int const n,double const t,int *T){
   T[0]=2*p; // taille du tableau
 
   /* écrit la distribution dans T */
-  
+
   for(j=i=1;i<=p;i++){
     T[j++]=(int)(e/pow(i,t)); // NB: si i=1, T[1]=floor(exp(b))
     T[j++]=i;
@@ -11159,7 +10526,7 @@ int* power_law_seq(int const n,double const t,int *T){
   DEBUG(PRINT(j););
 
   T[1]+=r; // correction pour les sommets de degré 1
-  
+
   return T;
 }
 
@@ -11193,7 +10560,7 @@ int* power_law_seq(int const n,double const t,int *T){
 int free_pos(query* const Q)
 /*
   Routine permettant de libérer les tableaux Q->xpos, XSEED, ...
-  
+
   La fonction devrait toujours être exécutée dans une fonction
   d'adjacence avec Q->code=QUERY_END. Renvoie 0 si tout c'est bien
   passé, 1 sinon.
@@ -11291,7 +10658,7 @@ int graph_rep(query* const Q)
     }
     if(c<d){ // si rencontré des voisins <0, alors réduit la liste
       Q->G->d[u]=c; // mise à jour du degré
-      Q->G->L[u]=REALLOC(Q->G->L[u],c); // réallocation
+      REALLOC(Q->G->L[u],c); // réallocation
     }
 
     //PRINTT(Q->G->L[u],c);
@@ -11345,12 +10712,12 @@ int graph_rep(query* const Q)
   block. Voici un résumé:
 
     (incorrect)        (correct)          (correct)           (correct)
-  
+
   case QUERY_ADJ:    case QUERY_ADJ:    case QUERY_ADJ:;    case QUERY_ADJ:
     int k=42;          int k;             int k=42;           { int k=42;
     ...;               k=42;              ...;                  ...;
                        ...;                                     }
-   
+
   Rem3: Il faut éviter de traiter l'erreur directement dans QUERY_INIT
   avec Erreur(...) car les fonctions peuvent s'appeler en cascade, et
   on peut ne plus comprendre d'où vient l'erreur. C'est à l'appelant
@@ -11407,7 +10774,7 @@ int graph_rep(query* const Q)
 
   De même, les graphes géométriques qui utilisent les tableaux Q->xpos et
   Q->ypos devraient se terminer par leur libération comme ceci:
-  
+
     case QUERY_END:
       return free_pos(Q);
 
@@ -11517,7 +10884,7 @@ int comb(query* const Q)
 int sunlet(query* const Q)
 /*
   Utilise i<j.
-  On pourrait utiliser: "grid 1 -n -apex -1" 
+  On pourrait utiliser: "grid 1 -n -apex -1"
 */
 {
   if((Q->code==QUERY_ADJ)&&(Q->i==0)&&(Q->j==Q->param[0]-1)) RET_a(1);
@@ -11591,14 +10958,14 @@ int alkane(query* const Q)
   case QUERY_NAME:
     strcpy(Q->name,(Q->i<n)?"C":"H");
     return 0;
-    
+
   case QUERY_ADJ:;
     int i=Q->i,j=Q->j;
     if((i<n)&&(n<=j)){ // i dans C et j dans H
       if(b) RET_a(1); // cas du methane qui n'a qu'un seul C
       j-=n;
       if(j<3*Q->wrap[1]) RET_a(j/3==i); // deg(j)=1
-      j-=3*Q->wrap[1],i-=Q->wrap[1]; 
+      j-=3*Q->wrap[1],i-=Q->wrap[1];
       if(j<1*Q->wrap[2]) RET_a(j/1==i); // deg(j)=3
       j-=1*Q->wrap[2],i-=Q->wrap[2]+Q->wrap[3];
       RET_a(j/2==i);                    // deg(j)=2
@@ -11634,7 +11001,7 @@ int alkane(query* const Q)
              ((i==3)&&(j==n-1))||
              ((j==i+1)&&(i>=4))
              );
-      
+
     case ALK_SEC:
       //     4-...-1
       //    /
@@ -11838,25 +11205,25 @@ int chess(query* const Q)
 {
   int const p=Q->param[0];
   int const q=Q->param[1];
-  
+
   switch(Q->code){
 
   case QUERY_NAME:
     name_base(Q->name,Q->i,Q->param[0],2,",","()",1);
     return 0;
-    
+
   case QUERY_INIT: RET_n(p*q);
-    
+
   case QUERY_ADJ:;
     int const x=Q->param[2];
     int const y=Q->param[3];
     int const xi=Q->i%p;
     int const yi=Q->i/p;
     int const xj=Q->j%p;
-    int const yj=Q->j/p;  
+    int const yj=Q->j/p;
     RET_a(((abs(xi-xj)==x)&&(abs(yi-yj)==y))||((abs(xi-xj)==y)&&(abs(yi-yj)==x)));
   }
-  
+
   return 1;
 }
 
@@ -11882,7 +11249,7 @@ int grid(query* const Q)
     }
     name_vector(Q->name,R,d,(z?"":","),(z?"":"()"),0,"%i");
     return 0;
-    
+
   case QUERY_INIT:
     if(d<0) Erreur(6); // paramètre incorrect
     if(d>DIMAX) Erreur(4);
@@ -11933,7 +11300,7 @@ int klein(query* const Q)
 
   case QUERY_END:
     return free_pos(Q);
-    
+
   case QUERY_INIT:
     if((p<1)||(q<1)) Erreur(6);
     SET_n(p*q);
@@ -12046,7 +11413,7 @@ int collatz(query* const Q)
     // t = taille courante des tableaux extensibles (wrap et succ)
     // tmax = taille maximale des tableaux
     // s = nombre de valeurs dans wrap
-    
+
     if(b){
       s=1;
       t=tmax=n;
@@ -12059,16 +11426,16 @@ int collatz(query* const Q)
       t=s<<1; // taille de wrap = 2|n| au départ
       tmax=n*n; // taille max = n^2
     }
-    
+
     NALLOC(int,wrap,t); // wrap[u]=valeur du sommet u
     NALLOC(int,succ,t); // succ[u]=sommet successeur du sommet u
     // initialisation des s premières valeurs pour wrap et succ
     for(u=0;u<s;u++) wrap[u]=u+1, succ[u]=-1;
-    
+
     n=i=0; // n = sommet courant de wrap à traiter, n∈[0,s[
     while(n<s){ // reste-t'il des sommets à traiter ?
       m=n; // copie du sommet courant n qui va être incrémenté
-      
+
       // détermine la valeur w et incrémente n si nécessaire
       if(b){
         w=k*wrap[n]-Q->param[3+(i<<1)]; // w=k*x-b_i
@@ -12098,7 +11465,7 @@ int collatz(query* const Q)
       if(b) succ[u]=m; // le prédécesseur de n est u
       else succ[m]=u;  // le successeur de n est u
     }
-  
+
     n=s; // n=nombre de sommets du graphe
     SET_n(n); // fixe le nombre de sommets du graphe
     ALLOC2(Q->rep,n,1);
@@ -12130,7 +11497,7 @@ int rplg(query* const Q)
 
   case QUERY_ADJ:
     RET_a( (RAND01 < (Q->drep[Q->i][0]*Q->drep[Q->j][0]/Q->dparam[1])) );
-    
+
   case QUERY_INIT:
     SET_n(Q->param[0]);
     int const t=Q->dparam[0];
@@ -12167,12 +11534,12 @@ int butterfly(query* const Q)
   case QUERY_ADJ:;
     int x=Q->i/d;Q->i%=d; /* i -> (x,i) = (mot binaire,niveau) */
     int y=Q->j/d;Q->j%=d; /* j -> (y,j) = (mot binaire,niveau) */
-  
+
     if(Q->j==Q->i+1) RET_a((x==y)||((x^y)==(1<<Q->i)));
     if(Q->i==Q->j+1) RET_a((x==y)||((x^y)==(1<<Q->j)));
     RET_a(0);
   }
-  
+
   return 1;
 }
 
@@ -12212,7 +11579,7 @@ int barbell(query* const Q)
 
   case QUERY_INIT:
     RET_n(n1+n2+p-1);
-  
+
   case QUERY_ADJ:
     if(Q->j<n1){
       if(Q->param[0]<0) RET_a((Q->j==Q->i+1)||((Q->i==0)&&(Q->j==n1-1))); /* cycle 1 */
@@ -12241,7 +11608,7 @@ int shuffle(query* const Q)
 
   case QUERY_INIT:
     RET_n(1<<n);
-  
+
   case QUERY_ADJ:
     if((Q->i>>1)==(Q->j>>1)) RET_a(1);
     n=Q->n/2;
@@ -12272,7 +11639,7 @@ int kautz(query* const Q)
 
   case QUERY_END:
     return free_rep(Q);
-      
+
   case QUERY_INIT:
     d=Q->param[0];
     b=Q->param[1];
@@ -12313,7 +11680,7 @@ int kautz(query* const Q)
     Q->n=Q->param[3]; /* rétablit le nb de sommets */
     return 0;
   }
-  
+
   return 1;
 }
 
@@ -12349,7 +11716,7 @@ int ggosset(query* const Q)
   int d,t,p,m,u,v,c,z,**S;
 
   switch(Q->code){
-    
+
   case QUERY_END:
     return free_rep(Q);
 
@@ -12360,9 +11727,9 @@ int ggosset(query* const Q)
   case QUERY_ADJ:
     /* calcule le produit scalaire de Q->rep[i] et Q->rep[j] */
     d=Q->param[1+Q->param[0]]; // d=sum_i d_i
-    for(p=t=0;t<d;t++) p += Q->rep[Q->i][t]*Q->rep[Q->j][t]; 
+    for(p=t=0;t<d;t++) p += Q->rep[Q->i][t]*Q->rep[Q->j][t];
     RET_a( (p==Q->param[1]) );
-    
+
   case QUERY_INIT:;
     int const k=Q->param[0]>>1;
     if(k<=0) RET_n(0);
@@ -12375,7 +11742,7 @@ int ggosset(query* const Q)
     Q->param[1+Q->param[0]]=d; // écrit la somme à la fin des paramètres
 
     /* calcule Q->n = 2*∏_i binomial(d-(∑_{j<i} d_i),d_i) */
-    m=d; Q->n=2; 
+    m=d; Q->n=2;
     for(t=2;m>0;t += 2){
       p=Q->param[t]; // p=d_i
       Q->n *= Binom(m,p);
@@ -12393,7 +11760,7 @@ int ggosset(query* const Q)
 
          1. on remplit rep[u] et rep[u+1] à partir des sous-ensembles S[0]...S[k-1]
          2. on incrémente les sous-ensembles S[0]...S[k-1]
-         
+
          Pour l'étape 1, il faut passer par un tableau intermédiaire P
          puis remplir rep[u] et rep[u+1] à partir de P. Supposons d=5,
          k=3, et S[0]={1,3} S[1]={1}, S[2]={0,1}.  On met dans P les
@@ -12525,12 +11892,12 @@ int linial(query* const Q)
   int const m=Q->param[0];
   int const t=Q->param[1];
   int k,u;
-  
+
   switch(Q->code){
 
   case QUERY_END:
     return free_rep(Q);
-    
+
   case QUERY_NAME:
     if(m<10) name_vector(Q->name,Q->rep[Q->i],t,"","",1,"%i");
     else name_vector(Q->name,Q->rep[Q->i],t,",","()",1,"%i");
@@ -12550,7 +11917,7 @@ int linial(query* const Q)
     free(P);
     free(S);
     return 0;
-    
+
   case QUERY_ADJ:
     if((Q->rep[Q->i][0]!=Q->rep[Q->j][t-1])||(m==t)){
       for(u=1,k=0;u<t;u++,k++) if(Q->rep[Q->i][u]!=Q->rep[Q->j][k]) break;
@@ -12588,7 +11955,7 @@ int linialc(query* const Q)
     }
     return 0;
   }
-  
+
   return linial(Q);
 }
 
@@ -12600,9 +11967,9 @@ int gpstar(query* const Q)
 {
   int const n=Q->param[0];
   int k,u;
-  
+
   switch(Q->code){
-    
+
   case QUERY_END:
     return free_rep(Q);
 
@@ -12630,7 +11997,7 @@ int gpstar(query* const Q)
     for(k=u=0;k<n;k++) u += (Q->rep[Q->i][k]!=Q->rep[Q->j][k]);
     RET_a((u==Q->param[1]));
   }
-  
+
   return 1;
 }
 
@@ -12645,7 +12012,7 @@ int pancake(query* const Q)
 */
 {
   switch(Q->code){
-    
+
   case QUERY_END:
     return free_rep(Q);
 
@@ -12667,7 +12034,7 @@ int pancake(query* const Q)
     while((k>=0)&&(Q->rep[Q->i][k]==s*Q->rep[Q->j][z])) k--,z++; // teste le "reversal" signé
     RET_a((k<0)); // adjacent si préfixe=reversal
   }
-  
+
   return 1;
 }
 
@@ -12726,7 +12093,7 @@ int pstar(query* const Q)
 
   return gpstar(Q);
 }
-  
+
 
 int gabriel(query* const Q)
 /*
@@ -12740,7 +12107,7 @@ int gabriel(query* const Q)
 
   case QUERY_END:
     return free_pos(Q);
- 
+
   case QUERY_INIT:
     SET_n(Q->param[0]);
     return InitXY(Q);
@@ -12768,7 +12135,7 @@ int gabriel(query* const Q)
 
   return 1;
 }
-  
+
 
 /*
   Une surface S de genre g orientée ou non, avec ou sans bord est
@@ -12790,10 +12157,10 @@ int gabriel(query* const Q)
                            4 |     S     | 0
                              |           |
                              \           /
-                            6 \         / 7  
+                            6 \         / 7
                                \_______/
-                                   5    
- 
+                                   5
+
   Les cotés sont appariés pour former les coutures de S. La surface S
   possède donc 2g coutures. C'est la taille du tableau XYsurface
   codant la signature de S, c'est-à-dire la façon dont les coutures
@@ -12894,7 +12261,7 @@ int surface_next(int *C){
   doit être valide en entrée. Le chemin C identifie la copie d'un
   polygone en précisant la suite (terminée par -1) des cotés qu'il
   faut traverser depuis le polygone racine pour y arriver.
-  
+
   On utilise la fonction comme ceci:
 
     C[0]=-1; // initialisation du chemin
@@ -12956,9 +12323,9 @@ int surface_next(int *C){
      dans un cercle de rayon 1 est 2. Cela interdit a priori des
      successions de cotés, comme la succession de trois cotés
      diamétralement opposés.
-  
+
 */
-  
+
   static int F[SURFACEMAX]; // F[c]=fréquence des coutures de C[]
   static int ok=0; // ok=vrai ssi le chemin courant est valide
   static int p; // p=nombre de cotés du polygone, p>=4
@@ -12977,25 +12344,25 @@ int surface_next(int *C){
     // valeurs d'indice < i, que F[] et ok sont à jour. On essaye
     // d'incrémenter C[i] de sorte que le nouveau coté C[i] ne soit ni
     // un bord ni corresponde à une couture déjà utilisée.
-    
+
     if(C[i]<0){ // on arrive à la fin du chemin courant
       if(i==XYsurfacesize) return ok=0; // on a tout exploré
       C[i+1]=-1; // il reste à mettre à jour C[i] qui vaut ici -1
     }
-    
+
     // ici on cherche le plus petit coté après C[i] (modulo p) qui
     // n'est pas un bord. On passe en revue tous les cotés possibles.
     // Il faut répéter le for(j=...) p fois si C[i]=-1, sinon p-1 fois
     // pour ne pas retomber sur C[i]. NB: on entre toujours dans le
     // for(j=...) car p>1, et à la fin de la boucle, on a toujours
     // C[i]<>c.
-    
+
     c=C[i]; // c=C[i] initial
     z=1; // z=vrai si le coté trouvé est > c (sinon on est passé par 0)
     for(j=(C[i]>=0);j<p;j++){ // répète p ou p-1 fois
       C[i]++;
       if(C[i]==p) C[i]=z=0; // il faudra incrémenter C[i+1] (retenue)
-      if(XYsurface[C[i]/2]) break; // on a trouvé un coté qui n'est pas un bord 
+      if(XYsurface[C[i]/2]) break; // on a trouvé un coté qui n'est pas un bord
     }
     if(j==p) return ok=0; // on a pas trouvé de coté valide
 
@@ -13013,7 +12380,7 @@ int surface_next(int *C){
       i=0; // on aurait du finir ici, mais ok=0, donc on recommence
     }else i++; // on a trouvé un coté mais il y a eut une retenue (-> i+1)
   }
-  
+
 }
 
 
@@ -13125,7 +12492,7 @@ int sgabriel(query* const Q)
 {
   if(XYsurfacesize==0) return gabriel(Q);
   // ici genre>0
-  
+
   switch(Q->code){
 
   case QUERY_END:
@@ -13141,7 +12508,7 @@ int sgabriel(query* const Q)
     double const dmax=Norme_dxy(2,2); // distance max dans la surface [-1,-1]x[+1,+1]
     const point pi={Q->xpos[Q->i],Q->ypos[Q->i]}; // pi=point i
     const point pj={Q->xpos[Q->j],Q->ypos[Q->j]}; // pj=point j
-  
+
     //USERDOT.i=i;
     //USERDOT.j=j;
 
@@ -13174,11 +12541,11 @@ int sgabriel(query* const Q)
         if(dz<r) break; // pz est dans le disque -> on sort du for(z=...) avec z<n
       }
     }while((z<n)&&(surface_next(cj))); // si z<n, il faut essayer une autre copie de pj
-    
+
     // ici:
     // z=n (-> 1, car il y a aucun point dans le disque de rayon r)
     // z<n (-> 0, un des points est dans le disque)
-    
+
     free(cz), free(cj);
     RET_a((z==n));
   }
@@ -13209,7 +12576,7 @@ int mst(query* const Q)
   case QUERY_ADJ:
   case QUERY_GRAPH:
     return load(Q);
-    
+
   case QUERY_END:
     return free_pos(Q)||load(Q);
 
@@ -13220,7 +12587,7 @@ int mst(query* const Q)
 
     NALLOC(edge,E,n*(n-1)/2); // tableau d'arêtes
     int x,y,t=0;
-    
+
     for(Q->i=0;Q->i<n;Q->i++) // remplit E[]
       for(Q->j=Q->i+1;Q->j<n;Q->j++,t++){
         E[t].u=Q->i;
@@ -13235,7 +12602,7 @@ int mst(query* const Q)
     Q->G=new_fullgraph(n); // graphe complet avec G->d[u]=0 pour ADD_EDGE
     n--; // = nombre d'arêtes qui restent à ajouter à T
     t=0; // indice dans E
-    
+
     while(n){ // tantqu'il reste une arête à ajouter
       x=UF_Find(E[t].u,parent);
       y=UF_Find(E[t].v,parent);
@@ -13246,7 +12613,7 @@ int mst(query* const Q)
       }
       t++;
     }
-    
+
     // libère les tableaux
     free(parent);
     free(rang);
@@ -13258,8 +12625,8 @@ int mst(query* const Q)
 
   return 1;
 }
- 
- 
+
+
 int pat(query* const Q)
 /*
   Graphe issu du jeu de Pat Morin. Un sommet correspond à un sommet
@@ -13285,11 +12652,11 @@ int pat(query* const Q)
 
   case QUERY_END:
     return free_pos(Q);
-    
+
   case QUERY_INIT:
     SET_n(pq*r);
     if((p<=0)||(q<=0)||(r<=0)) RET_n(0);
-    
+
     /* Détermine les coordonnées des points pour en controler le
        dessin. Les grilles sont placées à des hauteurs de plus en plus
        grandes pour "voir" les arêtes. Au départ (z=0), la première
@@ -13302,7 +12669,7 @@ int pat(query* const Q)
     ALLOC(Q->ypos,Q->n);
     int u,x,y,z;
     double h;
-    
+
     for(u=0;u<Q->n;u++){// pour tous les sommets, faire:
       z=u/(pq);      // z=grille
       x=u%p;         // x=colonne
@@ -13311,31 +12678,31 @@ int pat(query* const Q)
       Q->xpos[u]=(double)(x+z*p)/(double)max(p,q);
       Q->ypos[u]=(double)(y+h*q)/(double)max(p,q);
     }
-    
+
     XYtype=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
-    
+
   case QUERY_ADJ:;
     // z=grille
     int const zi = Q->i/pq;
     int const zj = Q->j/pq;
-    
+
     /* ici: zi<=zj car i<j */
-    
+
     // x=colonne
     int const xi = Q->i%p;
     int const xj = Q->j%p;
-    
+
     // y=ligne
     int const yi = (Q->i%pq)/p;
     int const yj = (Q->j%pq)/p;
-    
+
     if(zj==zi) RET_a( ((xj>=xi)&&(yj<=yi)) || ((xj<=xi)&&(yj>=yi)) );
     /* ici: zj>zi */
-    
+
     RET_a( ((xj>=xi)&&(yj==yi)) || ((xj==xi)&&(yj>=yi)) );
   }
-  
+
   return 1;
 }
 
@@ -13357,23 +12724,23 @@ int uno(query* const Q)
     if((p<=0)||(q<=0)) RET_n(0);
     ALLOC(Q->xpos,Q->n);
     ALLOC(Q->ypos,Q->n);
-    
+
     for(int u=0;u<Q->n;u++){ // inverse (x,y) <-> (j,i)
       Q->xpos[u]=randomu(q);
       Q->ypos[u]=randomu(p);
     }
-    
+
     XYtype=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
-    
+
   case QUERY_ADJ:
     RET_a((Q->xpos[Q->i]==Q->xpos[Q->j])||(Q->ypos[Q->i]==Q->ypos[Q->j]));
   }
 
   return 1;
 }
-  
-  
+
+
 int unok(query* const Q)
 /*
   Tout comme uno() sauf pour QUERY_INIT. Important: Les paramètres ne
@@ -13387,7 +12754,7 @@ int unok(query* const Q)
     int const kp=(Q->param[3]<0)?p:Q->param[3];
     int const kq=(Q->param[4]<0)?q:Q->param[4];
     if((p<1)||(q<1)||(kp<1)||(kq<1)||(Q->n>min(p*kp,q*kq))) RET_n(0);
-    
+
     ALLOC(Q->xpos,Q->n);
     ALLOC(Q->ypos,Q->n);
 
@@ -13396,7 +12763,7 @@ int unok(query* const Q)
     NALLOCZ(int,B,q,0);    // B[j]=nombre de sommets de G placés dans la colonne j
     int u,z,c,i,j,t;
 
-    /* Principe: 
+    /* Principe:
 
        Soit z le nombre de cases libres où l'on peut placer un point,
        c'est-à-dire telles que G[i][j]=0, A[i]<kp et B[j]<kq. On
@@ -13419,7 +12786,7 @@ int unok(query* const Q)
        Tant que t1<t2 on applique l'algorithme à rejets. Ensuite on
        change pour l'algorithme classique.
     */
-    
+
     // partie commune aux deux algorithmes: ajoût du point(i,j) dans
     // la grille avec la mise à jour des positions Q->xpos (=j), Q->ypos
     // (=i), de z, des vecteurs A et B. Les instructions I1 et I2
@@ -13432,7 +12799,7 @@ int unok(query* const Q)
       B[j]++; if(B[j]==kq){ I2; for(t=0;t<p;t++) z -= (A[t]<kp)&&(G[t][j]==0); } \
       Q->xpos[u]=j,Q->ypos[u]=i;                                        \
     }while(0)
-    
+
     u=0;           // u=nombre de sommets déjà tirés
     z=c=p*q;       // z=nombre de cases encore libres
     c/=4;          // c=temps moyen/sommet du temps de l'algo classique
@@ -13465,14 +12832,14 @@ int unok(query* const Q)
       }
     }
 #undef UPDATE
-    
+
     free(G); // /!\ alloué par ALLOC2
     free(A);
     free(B);
     XYtype=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
   }
-  
+
   return uno(Q);
 }
 
@@ -13537,7 +12904,7 @@ int unok(query* const Q)
 
 
 /* Structure "bloc" pour wpsl():
-   
+
    Un bloc est défini par ses 4 coins, qui sont des points de la
    grille pxq. Ci-dessous un bloc qui a été subdivisé deux fois: au
    point 1, puis au point 2. La surface ou l'aire du bloc (=nombre de
@@ -13588,8 +12955,8 @@ typedef struct _wpsl_bloc{
 
                             b4 │b────
                            ────a│
-                            b7 ││ 
-                           ────c│ b5  
+                            b7 ││
+                           ────c│ b5
                             b6 ││
                            ────dd────
 
@@ -13698,10 +13065,10 @@ int wpsl(query* const Q)
   Exemple de subdivision d'un bloc B en sous-blocs b0,b1,b2,b3.  Les
   fils avant et après selon le DFS se voient en projettant leurs
   intervalles sur horizontale.
- 
+
                      /                               /
               [─────B─────[                        [b0[
-               /         \                         /  \__ 
+               /         \                         /  \__
               /           \                     [b1[     [b2[
              /             \                    /        /  \
           [─L─[           [─R─[             [─L─[     [b3[  [─R─[
@@ -13810,7 +13177,7 @@ int wpsl(query* const Q)
     int const dual=((Q->param[3]&1)>0); // dual (=1) ou pas
     int const unif=((Q->param[3]&2)>0); // uniforme (=1) ou pas (surface)
     int const diss=((Q->param[3]&4)>0); // dissection (=1) ou pas (croix)
-    
+
     NALLOC(wpsl_bloc,T,(3-2*diss)*n+1); // tableau d'au plus 3n+1 ou n+1 blocs
     NALLOC(wpsl_coin,Z,(5-3*diss)*n+4); // tableau d'au plus 5n+4 ou 2n+4 coins
     int i,j,k,rx,ry,bx,by,u;
@@ -13828,7 +13195,7 @@ int wpsl(query* const Q)
     int zn=4; // zn = nombre de coins dans Z
     T->sum=0; // somme des aires des blocs avant
     T->left=T->right=NULL; // au départ, ni fils gauche et ni fils droit
-    for(i=0;i<4;i++) T->C[i]=Z+i; // NB: "T->" = "T[0]."      
+    for(i=0;i<4;i++) T->C[i]=Z+i; // NB: "T->" = "T[0]."
     for(i=0;i<4;i++) for(j=0;j<4;j++) Z[i].B[j]=NULL;
     Z[0].d[0]=0,  Z[0].d[1]=0,  Z[0].B[2]=T;
     Z[1].d[0]=dx, Z[1].d[1]=0,  Z[1].B[3]=T;
@@ -13861,7 +13228,7 @@ int wpsl(query* const Q)
           B=B->right;
         }
       }
-      
+
       // tire un point (rx,ry) de la grille interne au bloc B. Si
       // diss=1, (rx,ry) est sur le bord 2 ou 3. Ce point (rx,ry) sera
       // le coin c[4].
@@ -13869,7 +13236,7 @@ int wpsl(query* const Q)
       by=DELTA(1,B); // by = hauteur de B
       if(bx<2&&by<2) continue; // aucun sous-bloc crée dans ce cas
 
-      C=B->C[0]; // C = coin C[0] de B 
+      C=B->C[0]; // C = coin C[0] de B
       rx=C->d[0], ry=C->d[1]; // par défaut (rx,ry)=coin C[0] de B
       if(diss){ // coupe en deux B
         k=(by<2)||((bx>1)&&(unif?RANDbit:(int)randomu(bx+by)<bx)); // k = sens de la coupe
@@ -13884,14 +13251,14 @@ int wpsl(query* const Q)
       /* subdivise B en b[0..3] (seulement b[0..1] si diss=1):
          b[0]=B, b[1]=&T[tn], b[2]=&T[tn+1], b[3]=&T[tn+2]
          Le coin B->C[0] a pour coordonnées (x,y)
-      
+
                    +─────c[1]──────+  y+by
                    │  b[3] │  b[2] │
             B =  c[2]────c[4]────c[0] ry
                    │  b[0] │  b[1] │
                    +─────c[3]──────+  y
                    x      rx     x+bx
-      
+
          Les bords d'un bloc sont numérotés i∈{0,1,2,3} comme ceci:
 
               1        0: bord rencontré selon X croissant
@@ -13972,7 +13339,7 @@ int wpsl(query* const Q)
           C=C->B[i2]->C[c3]; // prochain coin
           C->B[i0]=C->B[i3]=b[b1]; // met à jour les blocs i0 et i3 de C
         }
-          
+
         // c[i] est un coin existant ou pas ? c[i] est nouveau si le
         // prochain coin de C n'existe pas ou bien C<>c[i]. Dans les
         // autres cas c'est que C=c[i], et donc a été traité. Si
@@ -13984,14 +13351,14 @@ int wpsl(query* const Q)
         if((C->B[i2]==NULL)||(C->d[j]!=r)){ // nouveau coin
           c[i].B[i0]=b[b1], c[i].B[i3]=b[b2]; // met à jour les 2 blocs de c[i] interne à B
           c[i].B[i1]=c[i].B[i2]=C->B[i2]; // met à jour les 2 blocs inconnus de c[i] hors de B
-          C=Z+zn; // C pointe sur le nouveau coin 
+          C=Z+zn; // C pointe sur le nouveau coin
           Z[zn++]=c[i]; // insère c[i] dans Z
         }
 
         // ici C = coin c[i] de B (nouveau ou pas)
         C->B[i3]=b[b2]; // corrige le bloc i3 de C (=c[i])
         b[b1]->C[b2]=b[b2]->C[b1]=C; // les 2 coins manquants pour les blocs b[b1] et b[b2]
-                
+
       wpsl_bpc:
         // après c[i] (hypothèse: le coin courant C est à jour)
         r=BB.C[c2]->d[j]; // r = coordonnées du coin max de B
@@ -13999,9 +13366,9 @@ int wpsl(query* const Q)
           C=C->B[i2]->C[c3]; // prochain coin
           C->B[i0]=C->B[i3]=b[b2]; // met à jour les blocs i0 et i3 de C
         }
-        
+
       }// fin du for(i=...)
-        
+
       // changements de l'arbre T
 
       if(diss){
@@ -14037,7 +13404,7 @@ int wpsl(query* const Q)
           b[2]->sum=b[3]->sum+SURFACE(b[3]);
         }
       }
-      
+
     } // fin du répéter n fois ...
 
     DEBUG(printf("Fin:\n");wpsl_DEBUG;PAUSE;);
@@ -14047,10 +13414,10 @@ int wpsl(query* const Q)
     ////////////////////////////////////////////////
 
     /* calcul de Q->rep[..] */
-    
+
     if(dual){
-      
-      /* 
+
+      /*
          Dans ce cas on calcule une 4-orientation comme ceci. Les
          adjacences d'un bloc B donné sont déterminées par les
          intersections de ses quatres bords représentant un intervalle
@@ -14073,13 +13440,13 @@ int wpsl(query* const Q)
          i', soit i1<i1'<i2<i2'. Dans les autres cas, c'est B'->B.
 
          Adjacence pour le coté 0 du bloc B:
-         
+
          1: B -> B'   2: B -> B'   3: B -> B'   4: B <- B'   5: B <- B'
          +───++──+    +───++──+         +──+    +───+        +───++──+
          │ B ││B'│    │ B ││B'│    +───+│B'│    │ B │+──+    │ B ││B'│
          +───+│  │    +───++──+    │ B │+──+    +───+│B'│    │   │+──+
               +──+                 +───+             +──+    +───+
-                                 
+
          On remarque qu'il ne peut y avoir pour le bloc B qu'un seul
          arc sortant par son bord i. En effet, soit B'_1...B'_k tous
          les blocs adjacents à B par le bord i. Alors un seul des cas
@@ -14099,7 +13466,7 @@ int wpsl(query* const Q)
                                    │       │
                                    +───────+
        */
-      
+
       SET_n(tn); // = nombre de sommets dans ce cas
       ALLOCZ(Q->xpos,Q->n,(double)(T[_i].C[0]->d[0]+T[_i].C[2]->d[0]));
       ALLOCZ(Q->ypos,Q->n,(double)(T[_i].C[0]->d[1]+T[_i].C[2]->d[1]));
@@ -14111,14 +13478,14 @@ int wpsl(query* const Q)
 #define ADJ ((i1<=i3 && i3<i2)||(i3<=i1 && i1<i4)) /* i3∈[i1,i2[ ou i1∈[i3,i4[ */
 #define CAS12 (i3<=i1 && i2<=i4)        /* [i1,i2] inclu dans [i3,i4] */
 #define CAS3  (i1<i3 && i3<i2 && i2<i4) /* [i1,i2] chevauche inférieurement [i3,i4] */
-        
+
       for(u=0,Bu=T;u<tn;u++,Bu++){ // pour chaque sommet u, i.e. chaque bloc Bu=T[u] de T
         for(i=j=0;i<2;i++){ // d'abord pour le bord i=0, puis le bord i=1
           j=1-j; // dimension 1 puis 0
           Bv=Bu->C[1+2*i]->B[2]; // Bv = 1er bloc adjacent à Bu
           while(Bv){ // on parcourt les blocs Bv touchant Bu par le bord i de Bu
-            i1=Bu->C[1+2*i]->d[j], i2=Bu->C[2]->d[j]; // [i1,i2] = bord i de Bu 
-            i3=Bv->C[0]->d[j], i4=Bv->C[1+2*j]->d[j]; // [i3,i4] = bord i de Bv 
+            i1=Bu->C[1+2*i]->d[j], i2=Bu->C[2]->d[j]; // [i1,i2] = bord i de Bu
+            i3=Bv->C[0]->d[j], i4=Bv->C[1+2*j]->d[j]; // [i3,i4] = bord i de Bv
             if(!ADJ) break; // si Bv n'est plus adjacent à Bu
             if(CAS12||CAS3) Q->rep[u][i]=(int)(Bv-T); // Bu->Bv par le bord i de Bu
             else Q->rep[(int)(Bv-T)][i^2]=u; // Bv->Bu par le bord opposé de Bv
@@ -14126,14 +13493,14 @@ int wpsl(query* const Q)
           }
         }
       }
-      
+
 #undef ADJ
 #undef CAS12
 #undef CAS3
-      
+
     }else{
 
-      /*               
+      /*
          Chaque sommet (=coin) a au plus 4 voisins, deux alignés selon
          X et deux alignés selon Y. Par symétrie, on ne calcule que
          deux voisins pour chaque sommet: le voisin selon les X
@@ -14141,7 +13508,7 @@ int wpsl(query* const Q)
          (celui entre les blocs B2 et B3). Cela donne une
          2-orientation que l'on stocke dans Q->rep[0..1].
       */
-       
+
       SET_n(zn); // = nombre de sommets dans ce cas
       ALLOCZ(Q->xpos,Q->n,(double)Z[_i].d[0]);
       ALLOCZ(Q->ypos,Q->n,(double)Z[_i].d[1]);
@@ -14160,14 +13527,14 @@ int wpsl(query* const Q)
           n'ont pas la même abscisse que u (cas 2) ou si le bloc
           n'existe tout simplement pas car u est sur un bord de la
           grille.
-        
+
               Cas 1        │C[3]──        Cas 2
                      ──C[2]││                C[3]──────────C[2]
                      B[3] │││ B[2              │ B[3] = B[2] │
                      ─────+│+─────             +─────────────+
                     ───────u───────           ────────u────────
                            │                          │
-         
+
           Pour le voisin de u selon les X croissant c'est pareil mais
           avec les blocs B[1] et B[2], et en inversant les X avec les
           Y.
@@ -14184,7 +13551,7 @@ int wpsl(query* const Q)
         }
       } // fin du for(u=...)
     } // fin du cas classique
-    
+
     free(T);
     free(Z);
     XYtype=XY_USER; // coordonnées fixées par l'utilisateur
@@ -14217,7 +13584,7 @@ int ngon(query* const Q)
 
   case QUERY_END:
     return free_pos(Q);
- 
+
   case QUERY_INIT:
     if(x==-1){
       if(p<3) RET_n(0);
@@ -14342,12 +13709,12 @@ int ngon2(query* const Q)
 
   case QUERY_END:
     return free_pos(Q);
- 
+
   case QUERY_INIT:
     p=0;
     for(i=1;i<=s;i++) p += Q->param[i];
     SET_n(3*p);
-    
+
     // donne des coordonnées aux points
     ALLOC(Q->xpos,Q->n);
     ALLOC(Q->ypos,Q->n);
@@ -14403,7 +13770,7 @@ int behrend(query* const Q)
   case QUERY_END:
     free(Q->wrap),Q->wrap=NULL;
     return 0;
-    
+
   case QUERY_INIT:
     if((p<2)||(k<2)) RET_n(0);
     SET_n(p*k);
@@ -14412,11 +13779,11 @@ int behrend(query* const Q)
       toutes les permutations P de [0,a[ interprétés comme entier en
       base b. Donc |X|=a! et |X|<p. Les entiers a et b doivent
       vérifier:
-      
+
       1) a<b/k
       2) max{X}<p/(k-1) où max{X}=sum_{i=0}^{a-1} i*b^i
       3) a est maximum
-      
+
       Principe pour trouver a et b: on part de a=2, et on essaye de
       voir s'il existe un b. Pour cela on choisit b=a*k+1, la plus
       petite valeur possible vérifiant 1), on calcule la somme
@@ -14482,7 +13849,7 @@ int thetagone(query* const Q)
 
   case QUERY_END:
     return free_pos(Q);
-      
+
   case QUERY_INIT:
     if(p<3) Q->param[1]=-1; /* p infini */
     if(k<1) RET_n(0);
@@ -14523,10 +13890,10 @@ int thetagone(query* const Q)
     SWAP(Q->i,Q->j);
     return thetagone(Q);
   }
-  
+
   return 1;
 }
-  
+
 
 int squashed(query* const Q)
 /*
@@ -14582,7 +13949,7 @@ int squashed(query* const Q)
     if(k>NAMEMAX) Erreur(17);
     VIDE(Q->name);
     t=0;
-    while(k--) 
+    while(k--)
       if(Q->rep[Q->i][k]==2) t += sprintf(Q->name+t,"%c",'*');
       else t += sprintf(Q->name+t,"%i",Q->rep[Q->i][k]);
     return 0;
@@ -14614,7 +13981,7 @@ int squashed(query* const Q)
         if(RAND01<p) Q->rep[u][t]=2; /* lettre '*' avec proba p */
         else Q->rep[u][t]=(RAND01<0.5); /* sinon lettre 0 ou 1 */
     return 0;
-    
+
   case QUERY_ADJ:
     /* est-ce que la distance de Hamming entre rep[i] et rep[j] vaut 1 ? */
     Q->a=0;
@@ -14639,7 +14006,7 @@ int udg(query* const Q)
   switch(Q->code){
 
   case QUERY_END:
-  case QUERY_INIT: 
+  case QUERY_INIT:
     return gabriel(Q);
 
   case QUERY_ADJ:
@@ -14666,7 +14033,7 @@ int rng(query* const Q)
     int const i=Q->i; // sauvegarde Q->i et Q->j
     int const j=Q->j;
     double d1,d2;
-    
+
     for(Q->j=0;Q->j<n;Q->j++){ // teste même les sommets supprimés
       Q->i=i; d1=dist_ij(Q); // d1=dist(i,k)
       Q->i=j; d2=dist_ij(Q); // d2=dist(j,k)
@@ -14704,7 +14071,7 @@ int knng(query* const Q)
 
     for(Q->j=0;Q->j<n;Q->j++) /* teste même les sommets supprimés */
       if(dist_ij(Q)<r){ if(c==k) Q->j=n; else c++; } /* alors d(k,i)<d(i,j) */
-    
+
     if(Q->j==n) RET_a(1); // ici j est parmi les k plus proches de i
 
     /* Avant de dire que i a pour voisin j, il faut tester si j a pour
@@ -14714,7 +14081,7 @@ int knng(query* const Q)
     Q->j=Q->i, Q->i=j; // inverse Q->i et Q->j
     return knng(Q);
   }
-  
+
   return gabriel(Q);
 }
 
@@ -14722,7 +14089,7 @@ int knng(query* const Q)
 int hexagon(query* const Q)
 /*
   Utilise i<j.
-    
+
   On voit le graphe comme une grille de p+1 lignes de 2q+2 colonnes
   allant du coin en bas à droite (0,0) au coin (p,2q+1) (en notation
   (ligne,colonne)), et dans laquelle deux sommets ont été supprimés: le
@@ -14772,7 +14139,7 @@ int hexagon(query* const Q)
 
     li=i/t;ci=i%t;
     lj=j/t;cj=j%t;
-  
+
     /* utilise le fait que i<j: dans le dernier cas lj=li+1 */
     RET_a(
           ((li==lj)&&(abs(ci-cj)==1)) ||
@@ -14811,12 +14178,12 @@ int whexagon(query* const Q)
     /* on a i dans l'hexagone et j en dehors car i<j */
     lj=(Q->j-t)/q;cj=(Q->j-t)%q; /* j est le centre de l'hexagone (lj,cj) */
     t=(q<<1)+2; /* t=longueur d'une ligne de l'hexagone */
-    
+
     /* on calcule les coordonnées de i dans l'hexagone */
     if(Q->i>=t-1) Q->i++; /* on corrige */
     if(((p&1)==0)&&(Q->i>=p*t)) Q->i++; /* on recorrige */
     li=Q->i/t;ci=Q->i%t; /* (li,ci) coordonnées de i */
-    
+
     RET_a( ((li==lj)||(li==(lj+1))) && (abs(2*cj+1+(lj&1)-ci)<2) );
   }
 
@@ -14849,7 +14216,7 @@ int hanoi(query* const Q)
     return 0;
 
   case QUERY_ADJ: /* on égraine les chiffres en base b */
-    
+
     for(ri=rj=k=0;k<n;k++){
       if(ri!=rj) break; /* on s'arrête dès qu'on diffère, on garde k */
       ri=Q->i%b; Q->i/=b; /* ri=dernier chiffre, i=i sans dernier chiffre */
@@ -14888,7 +14255,7 @@ int sierpinski(query* const Q)
   sous-triangle auquel ils appartiennent. Dans le sous-triangle 0, les
   3 sommets internes seront 000, 001, 002. Etc.
 
-  Ex: n=2 b=3         0 
+  Ex: n=2 b=3         0
                      /  \
                    00 -- 02
                   /  \  /  \
@@ -14901,7 +14268,7 @@ int sierpinski(query* const Q)
   - 0 x^{n-2} x
   - 0 x^{n-2} (x-1)
   Si i=x et n=1, alors c'est le CAS 2.
-  
+
   Soit P=le plus préfixe commun entre i et j, et k=|P|
 
   CAS 2: sommet du triangle le plus interne (|i|=|j|=n)
@@ -14931,7 +14298,7 @@ int sierpinski(query* const Q)
 
   case QUERY_END:
     return free_rep(Q);
-    
+
   case QUERY_NAME:
     if(b<10) name_vector(Q->name,Q->rep[Q->i],Q->rep[Q->i][n],"","",1,"%i");
     else name_vector(Q->name,Q->rep[Q->i],Q->rep[Q->i][n],",","()",1,"%i");
@@ -14946,7 +14313,7 @@ int sierpinski(query* const Q)
       k=r=0;
       if(x<b) Q->rep[t][0]=x; /* un des b sommets du 1er cycle ? */
       else{
-        x -= b; 
+        x -= b;
         for(;;){
           Q->rep[t][k++]=r;
           if(x<b) { Q->rep[t][k]=x; break; }
@@ -14962,7 +14329,7 @@ int sierpinski(query* const Q)
     lj=Q->rep[Q->j][n]; /* longueur de j */
     /* propriété: si i<j, alors li<=lj */
     if(lj<n) RET_a(0);
-    
+
     /* CAS 1 */
     if((li==1)&&(n>1)&&(Q->rep[Q->j][0]==0)){
       x=Q->rep[Q->i][0];
@@ -14997,7 +14364,7 @@ int sierpinski(query* const Q)
       if(Q->rep[Q->j][n-1]==((x+1)%b)) RET_a(1);
     }
   }
-  
+
   /* CAS 3.2 */
   if((k==li-1)&&(Q->rep[Q->j][k]==((x+1)%b))){
     for(t=k+1;t<=n-2;t++) if(Q->rep[Q->j][t]!=x) break;
@@ -15006,7 +14373,7 @@ int sierpinski(query* const Q)
       if(Q->rep[Q->j][n-1]==((x-1+b)%b)) RET_a(1);
     }
   }
-  
+
   RET_a(0); /* si i>j, alors on ne fait rien */
   }
 
@@ -15038,7 +14405,7 @@ int banana(query* const Q)
   case QUERY_INIT:
     if((n<=0)||(k<1)) RET_n(0);
     RET_n(n*k+1);
-    
+
   case QUERY_ADJ:
     if(Q->j==Q->n-1) RET_a(Q->i%k==1);
     RET_a((Q->i/k==Q->j/k)&&(Q->i%k==0));
@@ -15074,7 +14441,7 @@ int rpartite(query* const Q)
       Q->wrap[k]=Q->n;
     }
     return 0;
-    
+
   case QUERY_ADJ:
     /*
       Pour calculer l'adjacence, avec i<j, on calcule les numéros de
@@ -15083,7 +14450,7 @@ int rpartite(query* const Q)
       d'un k tq wrap[k]<=i<wrap[k+1]). La complexité est O(log(r)),
       r=#parts.
     */
-    
+
     /* Cherche la part de i dans [s,r[: au départ c'est dans [0,r[ */
     s=0;
     k=r/2;
@@ -15095,12 +14462,12 @@ int rpartite(query* const Q)
       }else{ /* ici wrap[k]<=i<j */
         if(Q->j<Q->wrap[k+1]) RET_a(0); /* i et j sont dans la part k */
         s=k; /* ici wrap[k]<=i<j: on cherche dans [k,r] */
-        k=(k+r)>>1; 
+        k=(k+r)>>1;
       }
     }
     RET_a((Q->j>=Q->wrap[k+1])); /* ici i est dans la part k. On vérifie si j aussi */
   }
-  
+
   return 1;
 }
 
@@ -15113,7 +14480,7 @@ int aqua(query* const Q)
   int n=Q->param[0]; /* n=nombre de paramètres */
   int *C=Q->param+1; /* C=tableau de contraintes */
   int k,x,y,t;
-  
+
   switch(Q->code){
 
   case QUERY_END:
@@ -15122,7 +14489,7 @@ int aqua(query* const Q)
   case QUERY_NAME:
     name_vector(Q->name,Q->rep[Q->i],n,",","",1,"%i");
     return 0;
-    
+
   case QUERY_INIT:
     x=*C; /* s=Q->param[1]=premier terme=la somme */
     if(n<0) n=0;
@@ -15147,7 +14514,7 @@ int aqua(query* const Q)
         if((x>=0)&&(y>=0)) RET_a(0); /* si plus de 2 différences, alors pas d'arc */
         if(x<0) x=k; else if(y<0) y=k;
       }
-    
+
     /* soit on a versé x vers y, soit le contraire */
     /* k=quantité que l'on peut verser de x à y */
     for(t=0;t<2;t++){ // les deux cas sont identiques en inversant x et y
@@ -15156,7 +14523,7 @@ int aqua(query* const Q)
          (Q->rep[Q->j][x]==Q->rep[Q->i][x]-k)) RET_a(1);
       SWAP(x,y); // inverse x et y
     }
-    RET_a(0);    
+    RET_a(0);
   }
 
   return 1;
@@ -15173,7 +14540,7 @@ int flower_snark(query* const Q)
   case QUERY_NAME:
     sprintf(Q->name,"%c%i",((i&3)==0)? 'c' : 't'+(i&3),i>>2);
     return 0;
-    
+
   case QUERY_INIT:
     RET_n(k<<2);
 
@@ -15204,12 +14571,12 @@ int gear(query* const Q)
     Q->param[1]=Q->param[0]<<1; // 2n
     Q->param[0]=3; Q->param[2]=2; Q->param[3]=0;
     RET_n(Q->param[1]+1); // 2n+1 sommets
-    
+
   case QUERY_ADJ:
     if(Q->j<Q->param[1]) return cage(Q);
     RET_a( (Q->j==Q->param[1])&&((Q->i&1)==0) );
   }
-  
+
   return 1;
 }
 
@@ -15217,7 +14584,7 @@ int gear(query* const Q)
 int biggs(query* const Q)
 /*
   Utilise i<j.
-  
+
   Les sommets sont partitionnés en six blocs de n sommets de numéro
   consécutifs. Les blocs sont connectés selon le H graphe selon un
   produit cartésien: les sommets homologues dans chaque blocs (de même
@@ -15241,10 +14608,10 @@ int biggs(query* const Q)
 {
   int const n=Q->param[0];
   switch(Q->code){
-    
+
   case QUERY_INIT:
     RET_n(6*n);
-    
+
   case QUERY_ADJ:;
     int const x=Q->i/n; // numéro d'intervalle pour i
     int const y=Q->j/n; // numéro d'intervalle pour j
@@ -15260,7 +14627,7 @@ int biggs(query* const Q)
     int const c=(x<4)? 1<<x : 0; // c=0,1,2,4,8
     RET_a( (((Q->i+c)%n)==Q->j%n) || (((Q->j+c)%n)==Q->i%n) );
   }
-  
+
   return 1;
 }
 
@@ -15277,12 +14644,12 @@ int parachute(query* const Q)
   case QUERY_INIT:
     Q->param[1]=2;
     RET_n(Q->param[0]+3);
-    
+
   case QUERY_ADJ:
     if(Q->j==Q->n-1) RET_a(Q->i==Q->n-2);
     return fan(Q); // ici i<j<n-1
   }
-  
+
   return 1;
 }
 
@@ -15290,7 +14657,7 @@ int parachute(query* const Q)
 int arboricity(query* const Q)
 /*
   Marche en orienté.
-  
+
   Utilise Q->rep[i][0..k[ pour la représentation implicite, les k
   pères du sommet i, où k=Q->param[1]. Si Q->rep[i][j]<0, c'est que le
   père j de i n'existe pas (i est une racine de la forêt j par
@@ -15318,7 +14685,7 @@ int arboricity(query* const Q)
     NALLOCZ(int,P,Q->n,_i); // P=permutation aléatoire
     NALLOC(int,T,Q->n);     // T=arbre aléatoire
     int t,v;
-    
+
     for(t=0;t<k;){ /* pour chaque arbre */
       Dyck(T,Q->n-1,1,DYCK_TREE); /* calcule un arbre aléatoire T */
       T[0]=0; /* racine = 0 plutôt que -1, car P[-1] n'existe pas ! */
@@ -15326,11 +14693,11 @@ int arboricity(query* const Q)
       Q->rep[P[0]][t]=-1; /* père de la racine = -1 */
       if(++t<k) Permute(P,Q->n); /* si pas fini, on permute aléatoirement P */
     }
-    
+
     free(T);
     free(P);
     return 0;
-    
+
   }
 
   return 1;
@@ -15385,12 +14752,12 @@ int kpage(query* const Q)
 
     for(p=q=0;p<k;p++,q++){ /* pour chaque page p=0...k-1. Attention! q=2*p */
       Dyck(T,Q->n-1,1,DYCK_TREE); /* calcule un arbre DFS aléatoire T */
-      
+
       /* c=permutation circulaire aléatoire pour les noms de sommets */
       if(p) c=randomu(Q->n); else c=0; /* aucune permutation pour p=0 */
 
       /* calcule le père1 des sommets, le père dans T */
-      Q->rep[c][q]=-1; /* la racine n'a pas de père */ 
+      Q->rep[c][q]=-1; /* la racine n'a pas de père */
       for(t=1;t<Q->n;t++) /* parcourt les sommets t de T selon le DFS, sauf la racine */
         Q->rep[(t+c)%Q->n][q]=(T[t]+c)%Q->n;
 
@@ -15493,7 +14860,7 @@ int planar(query* const Q)
 */
 {
   switch(Q->code){
-    
+
   case QUERY_END:
     free_graph(Q->G); Q->G=NULL;
     return free_rep(Q);
@@ -15533,7 +14900,7 @@ int planar(query* const Q)
     }
     int c=Q->n; // c=|C|=nombre de sommets de la face extérieure */
     int a,b,t,s,p,u;
-    
+
     /* ajoute les n-1 autres faces */
     /* ici Q->n est le nouveau sommet courant */
 
@@ -15550,26 +14917,26 @@ int planar(query* const Q)
 
       p=min(fr-2,c/2); // p=nombre maximum de sommets de part et
                         // d'autre de C[k] dont il faut tester le degré
-      
+
       /* teste les successeurs de C[k] sur C: C[k+1]...C[k+p] */
       for(a=1;a<=p;a++) if(D[C[(k+a)%c]]<d) break;
       if(a>p) a--;
-      // ici on peut se connecter à n'importe quel sommet entre C[k+1]..C[k+a] 
+      // ici on peut se connecter à n'importe quel sommet entre C[k+1]..C[k+a]
 
       /* teste les prédécesseurs de C[k] sur C: C[k-1]...C[k-p] */
       for(b=1;b<=p;b++) if(D[C[(k-b+c)%c]]<d) break;
       if(b>p) b--;
-      // ici on peut se connecter à n'importe quel sommet entre C[k-1]..C[k-b] 
+      // ici on peut se connecter à n'importe quel sommet entre C[k-1]..C[k-b]
 
       t=randomu(a+b); // choisit 1 indice parmi [0,a+b[
-      if(t<a) s=1; else{ s=-1; t-=a; } 
+      if(t<a) s=1; else{ s=-1; t-=a; }
       p=fr-t-3; // p=nombre de sommets du chemin, Q->n non compris, p=0 possible
 
       // t random dans [0,a[ si s>0
       // t random dans [0,b[ si s<0
       // s>0 => chemin = C[k]-N-(N+1)- ... - (N+p)-C[k+t+1]
       // s<0 => chemin = C[k-t-1]-(N+p)- ... - (N+1)-N-C[k]
-      
+
       b=(k+s*(t+1)+c)%c; // C[b]=C[k+t+1] ou C[k-t-1]=sommet à connecter
       D[C[b]]++; // un voisin de plus pour C[b]
       for(u=Q->n;u<Q->n+p;u++) B[u]=u+1; // adjacence du chemin
@@ -15626,7 +14993,7 @@ int hyperbolic(query* const Q)
 */
 {
   switch(Q->code){
-    
+
   case QUERY_END:
     free_graph(Q->G); Q->G=NULL;
     return free_rep(Q);
@@ -15692,11 +15059,11 @@ int hyperbolic(query* const Q)
       }
       return 0;
     } // ici p>3 ou k>3
-    
+
     int f=0; // f=1er sommet du nouveau niveau
     int d=0; // d=1er sommet du niveau précédent
     t=p;     // t=nouveau sommet
-    
+
     for(c=0;c<h;c++){ // pour chaque nouveau niveau
       for(u=d;u<f;u++){ // parcourt les sommets u du niveau précédent
         // on détermine le parent du nouveau sommet t (par défaut il
@@ -15714,7 +15081,7 @@ int hyperbolic(query* const Q)
       Q->rep[u-1][0]=f; // termine le cycle (évite des calculs de modulo)
       d=f; f=t; // met à jour (d,f) <- (f,t)
     }
-    
+
     return 0;
   }
 
@@ -15815,11 +15182,11 @@ int flip(query* const Q)
 
   case QUERY_END:
     return free_rep(Q);
-    
+
   case QUERY_NAME:
     name_vector(Q->name,Q->rep[Q->i],2*(Q->param[0]-2),"","",1,"%i");
     return 0;
-  
+
   case QUERY_INIT:;
     int n,t,u;
     /* calcule Q->n = Catalan(n), n+2 sommets */
@@ -15837,7 +15204,7 @@ int flip(query* const Q)
     }
     free(X);
     return 0;
-  
+
   case QUERY_ADJ:;
     int* U=Q->rep[Q->i];
     int* V=Q->rep[Q->j];
@@ -15890,14 +15257,14 @@ int linegraph(query* const Q)
       Q->rep[u][1]=randomu(k);
     }
     return 0;
-    
+
   case QUERY_ADJ:
     RET_a(
           ((Q->rep[Q->i][0]==Q->rep[Q->j][0])||(Q->rep[Q->i][0]==Q->rep[Q->j][1])||
            (Q->rep[Q->i][1]==Q->rep[Q->j][0])||(Q->rep[Q->i][1]==Q->rep[Q->j][1]))
           );
   }
-  
+
   return 1;
 }
 
@@ -15966,7 +15333,7 @@ int ringarytree(query* const Q)
       }
     }
     return 0;
-    
+
   case QUERY_ADJ:;
     /* calcule le préfixe commun de P(i) et P(j) */
     int const p=Q->param[3]; /* p=0,1,2 */
@@ -15974,19 +15341,19 @@ int ringarytree(query* const Q)
     int t=Q->n; /* t=taille de T, l'arbre où x et y sont */
     int d=r;    /* d=nombre de fils de la racine de T, d=r puis d=k */
     int fx,fy;
-    
+
     /* ici x et y sont dans un arbre T de taille t ayant d fils. La
        taille des fils de T est t'=(t-1)/d. Pour trouver le fils fx de
        T contenant x il suffit de faire (x-1)/t'. Le suffixe de x dans
        ce nouveau sous-arbre est alors (x-1)%t'. */
-    
+
     fx=fy=0;
-    
+
     /* tant que x et y sont tout deux dans T (ils viennent du même
        fils fx=fy, et aucun d'eux n'est la racine de T: on calcule
        alors leurs fils fx et fy et met à jour la nouvelle taille de T
        ainsi que le suffixe de x et y dans ce nouveau T. */
-    
+
     while((fx==fy)&&(x>0)&&(y>0)){
       x--,y--,t--; /* on enlève la racine de T */
       t/=d; /* t=taille des fils de T */
@@ -15994,14 +15361,14 @@ int ringarytree(query* const Q)
       x%=t,y%=t; /* suppression du préfixe de x et de y */
       d=k; /* maintenant d=k */
     }
-    
+
     /*
       Ici la situation est la suivante: x et y sont dans des
       sous-arbres isomorphes à T de taille t, dans les sous-arbres des
       fils fx et fy. Chacun de ces sous-arbres a d fils. Si fx=fy
       c'est que x est la racine (x=0) car y=0 est impossible puisque
       x<y.
-        
+
                        o
                    fx / \ fy
                      o   o
@@ -16013,19 +15380,19 @@ int ringarytree(query* const Q)
     /* fx=fy: x et y sont dans le même arbre T */
     if(fx==fy) RET_a(((y-1)%((t-1)/d)==0)); /* y fils de x ? */
     if(p<=0) RET_a(0);
-    
+
     /* fx<>fy: x et y sont dans des sous-arbres différents */
-    
+
     /* si 1er et dernier sous-arbres (voisins dans le cycle), on échange x et y */
     if((p==2)&&(fx==0)){
       int const b=(t==(Q->n-1)/r)? r:k; /* fx,fy fils de niveau 1 ou > 1 ? */
       if(fy==b-1){ SWAP(x,y); fy=1; }
     }
-    
+
     if(fy-fx>1) RET_a(0); /* sous-arbres qui ne sont pas voisins */
-    
+
     /* x et y sont dans des sous-arbres voisins, chacun de taille t */
-    
+
     for(;;){
       if((x==0)&&(y==0)) RET_a(1); /* racines voisines */
       if((x==0)||(y==0)) RET_a(0); /* pas même niveau */
@@ -16123,11 +15490,11 @@ int rectree(query* const Q)
       }
     }
     return 0;
-    
+
   case QUERY_ADJ:;
     /* calcule le préfixe commun de P(i) et P(j) */
     x=Q->i, y=Q->j;/* copies de i et j, NB: x<y */
-    
+
     for(;;){ // p = profondeur de l'arbre
       y--; // y est dans l'un des sous-arbres
       if(x==0){ // x est la racine
@@ -16163,7 +15530,7 @@ int rarytree(query* const Q)
 */
 {
   switch(Q->code){
-    
+
   case QUERY_END:
     free_graph(Q->G); Q->G=NULL;
     return free_rep(Q);
@@ -16187,7 +15554,7 @@ int rarytree(query* const Q)
     if(z) Q->rep[Q->n-1][0]=0; // le dernier sommet pointe vers la racine 0
     return 0;
   }
-  
+
   return 1;
 }
 
@@ -16235,7 +15602,7 @@ int ktree(query* const Q)
     /* On utilise le fait que les noeuds de T forment un DFS. En
        traitant les sommets dans l'ordre on est sûr que le père est
        déjà traité */
- 
+
     for(t=k+1;t<Q->n;t++){ /* on démarre à k+1, les k+1 sommets de la racine sont
                               déjà traités, tout sommet a donc une racine */
       p=T[t-k]; /* p=noeud père du sommet t du graphe */
@@ -16250,11 +15617,11 @@ int ktree(query* const Q)
         if(w==x) y--;
       }
     }
-    
+
     free(T);  /* libère l'arbre */
     return 0;
   }
-  
+
   return 1;
 }
 
@@ -16303,7 +15670,7 @@ int apollonian(query* const Q)
 
         P = [-,0,0,0,1,1,1,5,5,5] (= père dans l'arbre)
         C = [3,4,-,-,-,5,-,-,-,-] (= centre des triangles des sommets internes de l'arbre)
-        
+
     */
 
     Q->k=3; // pour adjacency_rep()
@@ -16317,7 +15684,7 @@ int apollonian(query* const Q)
     for(u=1;u<m;u++) C[u]=0,C[P[u]]=1; /* par défaut u est une feuille, et son père non */
     C[0]=c=3; /* racine = centre 3 */
     for(u=1;u<m;u++) if(C[u]) C[u]=++c; /* met le numéro de centre */
-    
+
     for(u=0;u<4;u++)   /* pour le premier tirangle */
       for(c=0;c<3;c++) /* pour les 3 fils de chaque sommet du K_4 */
         Q->rep[u][c]=(u+c+1)%4;
@@ -16339,7 +15706,7 @@ int apollonian(query* const Q)
     free(P);
     return 0;
   }
-  
+
   return 1;
 }
 
@@ -16388,7 +15755,7 @@ int polygon(query* const Q)
        à aucun triangle. Dans le graphe, les numéros des sommets sont
        décalés de +2.
 
-                             0           
+                             0
                             / \            a───b      0───1
                            1   2          / \ /      / \ /
                           / \            1───0      3───2
@@ -16412,7 +15779,7 @@ int polygon(query* const Q)
     for(u=1;u<m;u++) C[u]=0,C[T[u]]=1; /* par défaut u est une feuille, et son père non */
     C[0]=c=2; /* dernier sommet du triangle de la racine */
     for(u=1;u<m;u++) if(C[u]) C[u]=++c; /* met le numéro de centre */
-    
+
     Q->rep[0][0]=Q->rep[0][1]=0;    /* le sommet 0 n'a aucun père */
     Q->rep[1][0]=-1,Q->rep[1][1]=0; /* le sommet 1 a un seul père, 0 */
     Q->rep[2][0]=0,Q->rep[2][1]=1;  /* le sommet 2 a pour pères 0 et 1 */
@@ -16430,7 +15797,7 @@ int polygon(query* const Q)
     free(T);
     return 0;
   }
-  
+
   return 1;
 }
 
@@ -16524,7 +15891,7 @@ int treep(query* const Q)
 
     P[A[0]]=-1;
     if(a==2) P[A[1]]=A[0];
-    
+
     free(A);
     free(R);
     REALLOC(P,Q->n); /* recalibrage du tableau */
@@ -16548,7 +15915,7 @@ int halin(query* const Q)
   int const p=Q->param[0]; /* p=#feuilles */
   if((Q->code==QUERY_ADJ)&&(Q->i<p)&&(Q->j<p)) /* cycle */
     RET_a(((Q->j==((Q->i+1)%p))||(Q->i==((Q->j+1)%p))));
-  
+
   return treep(Q); /* arbre */
 }
 
@@ -16563,7 +15930,7 @@ int permutation(query* const Q)
   case QUERY_END:
     if(Q->n>0) free(Q->wrap);
     return 0;
-    
+
   case QUERY_NAME:
     sprintf(Q->name,"(%i,%i)",Q->i,Q->wrap[Q->i]);
     return 0;
@@ -16573,7 +15940,7 @@ int permutation(query* const Q)
     ALLOCZ(Q->wrap,Q->n,_i);
     Permute(Q->wrap,Q->n);
     return 0;
-    
+
   case QUERY_ADJ:
     RET_a(((Q->i-Q->wrap[Q->i])*(Q->j-Q->wrap[Q->j])<0));
   }
@@ -16589,7 +15956,7 @@ int interval(query* const Q)
 */
 {
   switch(Q->code){
-    
+
   case QUERY_END:
     return free_rep(Q);
 
@@ -16618,7 +15985,7 @@ int interval(query* const Q)
           ((Q->rep[Q->j][0]<=Q->rep[Q->i][0])&&(Q->rep[Q->i][1]<=Q->rep[Q->j][1]))
           );
   }
-  
+
   return 1;
 }
 
@@ -16653,26 +16020,26 @@ int sat(query* const Q)
   int const m=Q->param[1];
   int const k=Q->param[2];
   int const n2=(n<<1);
-  int t; 
+  int t;
 
   switch(Q->code){
 
   case QUERY_END:
     return free_rep(Q);
-    
+
   case QUERY_INIT:
     if((n<1)||(m<1)||(k<1)) RET_n(0);
     SET_n(n2+m*k);
-    ALLOC2(Q->rep,Q->n,1);    
+    ALLOC2(Q->rep,Q->n,1);
     for(t=n2;t<Q->n;t++) Q->rep[t][0]=randomu(n2);
     return 0;
-    
+
   case QUERY_ADJ:
     if(Q->j<n2) RET_a(((Q->j==Q->i+1)&&(Q->j&1))); /* i-j et j impaire */
     if(Q->i>=n2) RET_a((Q->j-Q->i<=k)); /* i et j dans la même clique ? */
     RET_a((Q->rep[Q->j][0]==Q->i)); /* i dans le matching et j dans une clique */
   }
-  
+
   return 1;
 }
 
@@ -16693,7 +16060,7 @@ int gpetersen(query* const Q)
 
     case QUERY_INIT:
       RET_n(2*n);
-      
+
     case QUERY_ADJ:
       /* u_i-v_i */
       if(Q->j==Q->i+n) RET_a(1);
@@ -16703,7 +16070,7 @@ int gpetersen(query* const Q)
 
       /* u_i-u_{i+1 mod n}, ici i<j<n */
       if(Q->i<n) RET_a((Q->j==(Q->i+1)%n)||(Q->i==(Q->j+1)%n));
-      
+
       /* v_i-v_{i+r mod n} */
       /* ici i,j<n mais j<i possible*/
       RET_a((Q->j-n==(Q->i+r)%n)||(Q->i-n==(Q->j+r)%n));
@@ -16765,7 +16132,7 @@ int helm(query* const Q)
     if(Q->i==0) RET_a(1); // roue à n rayons
     RET_a((Q->j-Q->i==1)||((Q->j==n)&&(Q->i==1)));
   }
-  
+
   return 1;
 }
 
@@ -16789,7 +16156,7 @@ int haar(query* const Q)
     int const j=(Q->i-(Q->j-k)+k)%k; // u_i adjacent à v_{i+j mod k} ?
     RET_a((n>>j)&1); // vrai ssi bit-j de n est à 1 ?
   }
-  
+
   return 1;
 }
 
@@ -16810,7 +16177,7 @@ int turan(query* const Q)
   case QUERY_ADJ:
     RET_a((Q->j-Q->i)%r);
   }
-  
+
   return 1;
 }
 
@@ -16824,12 +16191,12 @@ int kneser(query* const Q)
   int const n=Q->param[0];
   int const k=Q->param[1];
   int const r=Q->param[2];
-  
+
   switch(Q->code){
-    
+
   case QUERY_END:
     return free_rep(Q);
-    
+
   case QUERY_NAME:
     name_vector(Q->name,Q->rep[Q->i],k,",","{}",1,"%i");
     return 0;
@@ -16875,15 +16242,15 @@ int rig(query* const Q)
 {
   int x,y,k,t;
   switch(Q->code){
-    
+
   case QUERY_END:
     FREE2(Q->rep,Q->n); // car pas alloué avec ALLOC2()
     return 0;
-    
+
   case QUERY_NAME:
     name_vector(Q->name,Q->rep[Q->i]+1,Q->rep[Q->i][0],",","{}",1,"%i");
     return 0;
-    
+
   case QUERY_INIT:
     SET_n(Q->param[0]);
     double const p=Q->dparam[0];
@@ -17024,7 +16391,7 @@ int tree_fibo(query* const Q)
 */
 {
   switch(Q->code){
-    
+
   case QUERY_END:
     free_graph(Q->G); Q->G=NULL;
     return free_rep(Q);
@@ -17038,7 +16405,7 @@ int tree_fibo(query* const Q)
   case QUERY_NAME:
     name_vector(Q->name,Q->rep[Q->i]+2,1,",","()",1,"%i");
     return 0;
-    
+
   case QUERY_INIT:;
     int const n=Q->param[0];
     if(n<0) RET_n(0);
@@ -17050,7 +16417,7 @@ int tree_fibo(query* const Q)
     tree_fibo_rec(Q,1,n);  // calcule l'arbre pour fibo(n)
     return 0;
   }
-  
+
   return 1;
 }
 
@@ -17077,7 +16444,7 @@ int tree_part_rec(query* const Q,int const code,int n,int k)
     if(n<2*k){ // cas avec 1 fils
       f1=tree_part_rec(Q,code,n-1,k-1); // 1er fils
       break;
-    } 
+    }
     else{ // cas avec 2 fils
       f1=tree_part_rec(Q,code,n-1,k-1); // 1er fils
       f2=tree_part_rec(Q,code,n-k,k);   // 2e fils
@@ -17090,7 +16457,7 @@ int tree_part_rec(query* const Q,int const code,int n,int k)
     break;
   }
   ///////////////////////////////////////////////////////
-    
+
   if(code==0) return index; // renvoie le nombre de sommets
   // ici code=1
 
@@ -17116,7 +16483,7 @@ int tree_part(query* const Q)
 */
 {
   switch(Q->code){
-    
+
   case QUERY_END:
     free_graph(Q->G); Q->G=NULL;
     return free_rep(Q);
@@ -17130,7 +16497,7 @@ int tree_part(query* const Q)
   case QUERY_NAME:
     name_vector(Q->name,Q->rep[Q->i]+2,2,",","()",1,"%i");
     return 0;
-    
+
   case QUERY_INIT:
     if(VARIANT<0||VARIANT>1) Erreur(50);
     int const n=Q->param[0];
@@ -17144,7 +16511,7 @@ int tree_part(query* const Q)
     tree_part_rec(Q,1,n,k);  // calcule l'arbre pour p(n,k)
     return 0;
   }
-  
+
   return 1;
 }
 
@@ -17191,7 +16558,7 @@ int tree_binom(query* const Q)
 */
 {
   switch(Q->code){
-    
+
   case QUERY_END:
     free_graph(Q->G); Q->G=NULL;
     return free_rep(Q);
@@ -17205,7 +16572,7 @@ int tree_binom(query* const Q)
   case QUERY_NAME:
     name_vector(Q->name,Q->rep[Q->i]+2,2,",","()",1,"%i");
     return 0;
-    
+
   case QUERY_INIT:
     if(VARIANT<0||VARIANT>1) Erreur(50);
     int const n=Q->param[0];
@@ -17219,7 +16586,7 @@ int tree_binom(query* const Q)
     tree_binom_rec(Q,1,n,k);  // calcule l'arbre pour p(n,k)
     return 0;
   }
-  
+
   return 1;
 }
 
@@ -17298,12 +16665,6 @@ int bdrg(query* const Q)
 
   return 1;
 }
-
-#undef SWAP
-#define SWAP(x,y)                                               \
-  do{                                                           \
-    (*(typeof(x)*)_SWAP)=(x);(x)=(y);(y)=(*(typeof(x)*)_SWAP);  \
-  }while(0)
 
 // Deux routines qui servent plusieurs fois dans fdrg().
 
@@ -17389,10 +16750,10 @@ int fdrg(query* const Q)
 
                          sommets={0,1,...,4}
                     mini-sommets={a,b,...,l}
-  
+
      0  1  2  3   4                            0  1  2  3   4
-    /│ /│ /│ /│\ /│\                          /│ /│ /│ /│\ /│\  
-    ab cd ef ghi jkl                          ab cd ef ghi jkl 
+    /│ /│ /│ /│\ /│\                          /│ /│ /│ /│\ /│\
+    ab cd ef ghi jkl                          ab cd ef ghi jkl
     ││ ││ ││ ││* ││*                          ││ ││ ││ │││ │││
     │└─┘│ ││ │└──┘│                           │└─┘└─┼┼─┘│└─┘││
     └───┼─┘│ │    │                           └─────┼┼──┘   ││
@@ -17410,7 +16771,7 @@ int fdrg(query* const Q)
   est encore libre. Autrement dit, si le nombre d'arêtes restantes M -
   ∑ D[i] = M-e > dmax^2 on ne peut être bloqué puisqu'il reste plus de
   dmax sommets avec au plus dmax-1 mini-sommets de libres.
-  
+
 */
 {
   switch(Q->code){
@@ -17437,7 +16798,7 @@ int fdrg(query* const Q)
          u = mini-sommet, entier de [0,M[
          v = sommet, entier de [0,Q->n[
     */
-    
+
     NALLOC(int,list,M); // list[i]=u, liste des mini-sommets (au départ list[i]=i)
     NALLOC(int,pos,M); // pos[u]=i, position i du mini-sommets u dans list[]
     NALLOC(int,parent,M); // parent[u]=v, sommets correspondant au mini-sommets u
@@ -17470,7 +16831,7 @@ int fdrg(query* const Q)
     int const M2=2*M; // constante pour les probas
     int const dmax=t; // dmax=degré max du graphe final
     int const ddmax=t*t; // constante dmax^2
-    int const pair=(~1); // mask permettant (avec &) de rendre pair un entier 
+    int const pair=(~1); // mask permettant (avec &) de rendre pair un entier
     int const noreg=(c>2); // noreg=vrai ssi le graphe n'est pas régulier
     int * const deg=Q->G->d; // raccourci: deg[v]=degré de v dans le graphe final
     NALLOC(int,listh,4*ddmax); // listh[]=liste d'arêtes possible pour la PHASE 3
@@ -17493,7 +16854,7 @@ int fdrg(query* const Q)
       // si vi et vj étaient déjà voisins, ce qui prend un temps de
       // O(dmax). Le nombre de répétitions est 2 en moyenne. La
       // complexité totale de la PHASE 1 est O(m*dmax) en moyenne.
-      
+
       // initialise list[] et pos[]
       for(i=0;i<M;i++) list[i]=pos[i]=i;
 
@@ -17506,7 +16867,7 @@ int fdrg(query* const Q)
           if(M2*RAND01>M2-deg[vi]*deg[vj]) continue; // rejet ?
         NOT_GOOD_PAIR(vi,vj,t); // vi=vj ou si vi-vj ?
         if(t) continue; // recommence si pas bon
-        
+
         // on ajoute l'arête vi-vj en déplaçant les mini-sommets
         // list[i] et list[j] en position e-1 et e-2 dans list[] tout en
         // mettant à jour pos[] et e.
@@ -17520,7 +16881,7 @@ int fdrg(query* const Q)
         // Il faut donc fixer ui=list[i] et uj=list[j] AVANT de faire
         // le premier SWAP_MINI_SOMMET().
       }
-    
+
       // PHASE 2
       //
       // Cette phase est similaire à la PHASE 1, sauf qu'on considère
@@ -17535,7 +16896,7 @@ int fdrg(query* const Q)
       // répète jusqu'à en avoir deux non connectés (O(dmax^2)
       // répétitions en moyenne). La complexité totale de la PHASE 2
       // est O(dmax^4) en moyenne.
-      
+
       // initialise (1) listv[0..nv[, la liste des sommets libres,
       // c'est-à-dire ayant encore au moins un mini-sommet de libres;
       // (2) dfree[v], le nombre de mini-sommets de libres pour v si v
@@ -17548,13 +16909,13 @@ int fdrg(query* const Q)
       }
 
       while(nv>2*dmax){ // ne peut pas être bloqué si nv>dmax
-        
+
         // choisit deux sommets de listv[] non voisins
         i=randomu(nv), vi=listv[i];
         j=randomu(nv), vj=listv[j];
         NOT_GOOD_PAIR(vi,vj,t); // vi=vj ou si vi-vj ?
         if(t) continue; // recommence si pas bon
-        
+
         // met à jour dfree[], puis éventuellement listv[] et nv
         dfree[vi]--; if(dfree[vi]==0) listv[i]=listv[--nv]; // déplace en supprimant vi
         if(j==nv) j=i; // NB: dans ce cas vj a pu être déplacé en i
@@ -17569,13 +16930,13 @@ int fdrg(query* const Q)
           ui=first[vi]+randomu(deg[vi]);
           uj=first[vj]+randomu(deg[vj]);
         }while((pos[ui]>=e)||(pos[uj]>=e));
-        
+
         // on ajoute l'arête entre les mini-sommets ui et uj, et met à
         // jour list[], pos[] et e
         k=list[--e]; SWAP_MINI_SOMMET(ui,k); // échange ui et k
         k=list[--e]; SWAP_MINI_SOMMET(uj,k); // échange uj et k
       }
-    
+
       // PHASE 3
       //
       // On considère le graphe H des arêtes encore possibles, donc
@@ -17592,7 +16953,7 @@ int fdrg(query* const Q)
       // M/2 (H devient vide trop tôt), il faut alors recommencer les
       // trois phases. La complexité totale de la PHASE 3 est
       // O(dmax^4) en moyenne.
-      
+
       // On considère listh[0..nh[, la liste des arêtes possibles de H
       // (graphe qu'on ne construit pas en fait) où l'on stocke chaque
       // arête possible dans des cases consécutives de listh[]. La
@@ -17610,10 +16971,10 @@ int fdrg(query* const Q)
           NOT_GOOD_PAIR(vi,vj,t); // t=(vi=vj ou vi-vj)
           if(t==0) listh[nh++]=vi,listh[nh++]=vj; // ajoute vi-vj
         }
-      
+
       p=0; // p=position de la prochaine entrée libre dans list[]
       while(nh>0){ // tant qu'il reste une arête dans listh[]
-      
+
         // choisit une arête i-j de listh[] uniformément
         t=(randomu(nh)&pair); // position (paire) aléatoire
         vi=listh[t],vj=listh[t+1];
@@ -17645,16 +17006,16 @@ int fdrg(query* const Q)
             else t+=2;
         }
       }
-      
+
       if(p==e) break; // fin: list[] est complètement remplie
     }
-    
+
     // on écrit les arêtes de list[] dans Q->G, le codage des arêtes
     // n'est pas le même avant et après la position e
     degres_zero(Q->G); // pour ADD_EDGE(Q->G,...)
     for(i=0;i<e;i+=2) ADD_EDGE(Q->G,list[i],list[i+1]);
     for(;i<M;i+=2) ADD_EDGE(Q->G,parent[list[i]],parent[list[i+1]]);
-    
+
     free(list);
     free(pos);
     free(parent);
@@ -17686,17 +17047,17 @@ int seg_intersection(point p1,point q1,point p2,point q2){
   det(X-A,B-A).
 */
   double const dp2=det(q1.x-p1.x,q1.y-p1.y,p2.x-p1.x,p2.y-p1.y); // p2 au-dessus de (p1q1) ?
-  double const dq2=det(q1.x-p1.x,q1.y-p1.y,q2.x-p1.x,q2.y-p1.y); // q2 au-dessus de (p1q1) ? 
+  double const dq2=det(q1.x-p1.x,q1.y-p1.y,q2.x-p1.x,q2.y-p1.y); // q2 au-dessus de (p1q1) ?
   double const dp1=det(q2.x-p2.x,q2.y-p2.y,p1.x-p2.x,p1.y-p2.y); // p1 au-dessus de (p2q2) ?
-  double const dq1=det(q2.x-p2.x,q2.y-p2.y,q1.x-p2.x,q1.y-p2.y); // q1 au-dessus de (p2q2) ? 
-  
+  double const dq1=det(q2.x-p2.x,q2.y-p2.y,q1.x-p2.x,q1.y-p2.y); // q1 au-dessus de (p2q2) ?
+
   if((dp2*dq2<0)&&(dp1*dq1<0)) return 1; // cas général
 
 // est-ce que C est dans ]AB[ ?
 #define IS_IN(C,A,B)                            \
   ( (min(A.x,B.x)<C.x)&&(C.x<max(A.x,B.x))&&    \
     (min(A.y,B.y)<C.y)&&(C.y<max(A.y,B.y)) )
- 
+
   if((dp2==0)&&(IS_IN(p2,p1,q1))) return 1; // p2 dans ]p1q1[
   if((dq2==0)&&(IS_IN(q2,p1,q1))) return 1; // q2 dans ]p1q1[
   if((dp1==0)&&(IS_IN(p1,p2,q2))) return 1; // p1 dans ]p2q2[
@@ -17742,7 +17103,7 @@ int rlt(query* const Q)
     int d=Q->param[2];
     if(d<0) d=2*Q->n; // d=+∞
     d=2*d-1; // d=1->1, d=2->3, d=3->5, etc.
-    
+
     int const m=(2*p-1)*(2*q-1)-p*q; // m=nombre d'arêtes=nombre de points dans M
     int const mod2=(~1); // mask (avec &) pour entier pair inférieur
 
@@ -17875,14 +17236,14 @@ int mikado(query* const Q)
 
   case QUERY_END:
     return free_pos(Q);
- 
+
   case QUERY_INIT:;
     int v,i,j,i2,j2;
     int const p=2*n; // p=nombre de points, n=nombre de segments
     // tirage de 2n points qui doit être valide: il ne faut pas deux
     // segments colinéaires s'intersectant.
     SET_n(p);
-    do{ 
+    do{
       InitXY(Q);
       /*
         Pour tester qu'il n'y a pas deux segments colinéaires et
@@ -17913,7 +17274,7 @@ int mikado(query* const Q)
   case QUERY_ADJ:
     RET_a(1);
   }
-  
+
   return 1;
 }
 
@@ -17969,7 +17330,7 @@ int kout(query* const Q)
     return 0;
 
   }
-  
+
   return 1;
 }
 
@@ -18016,20 +17377,20 @@ int expander(query* const Q)
       if(++c<k) Permute(T,Q->n-1); /* permutation aléatoire (inutile le dernier coup) */
       /* seul Q->n-1 éléments ont besoin d'être permutés (permutation circulaire) */
     }
-    
+
     free(T);
     return 0;
   }
-  
+
   return 1;
 }
 
 
 int margulis(query* const Q)
 {
-  int const n=Q->param[0]; 
+  int const n=Q->param[0];
   switch(Q->code){
-    
+
   case QUERY_NAME:
     name_base(Q->name,Q->i,Q->param[0],2,",","()",1);
     return 0;
@@ -18038,7 +17399,7 @@ int margulis(query* const Q)
     if(n<1) RET_n(0); /* n>0 */
     SET_n(n*n);
     return 0;
-  
+
   case QUERY_ADJ:;
     int const x=Q->i%n;
     int const y=Q->i/n;
@@ -18156,23 +17517,23 @@ int GraphFromArray(query* const Q,const int* const T)
   case QUERY_ADJ:
     for(k=0;;){
       switch(T[k]){
-          
+
       case GFA_END:
         RET_a(0); /* adjacence non trouvée */
-        
+
       case GFA_PATH:
         a=T[k-1];
         n=T[++k];
         if((a<=i)&&(i<a+n)&&(j==i+1)) RET_a(1); /* suppose que i<j */
         k++;
         continue;
-        
+
       case GFA_HAM:
         if(j==i+1) RET_a(1); /* suppose que i<j */
         if((i==0)&&(j==(Q->n-1))) RET_a(1);
         k++;
         continue;
-          
+
       case GFA_STAR:
         a=T[k-1];
         while(T[++k]>=0){
@@ -18180,7 +17541,7 @@ int GraphFromArray(query* const Q,const int* const T)
           if((j==a)&&(i==T[k])) RET_a(1);
         }
         continue;
-          
+
       case GFA_WHEEL:
         a=n=T[k-1];
         while(T[++k]>=0){
@@ -18189,7 +17550,7 @@ int GraphFromArray(query* const Q,const int* const T)
           n=T[k];
         }
         continue;
-        
+
       default:
         /* ici T[k+1] existe car T[k]<>GFA_END. Si T[k]<0 alors cela
            aura le même effet que de lire GFA_CUT, à savoir le lien
@@ -18292,8 +17653,8 @@ int starfish(query* const Q){
     0,1,2,3,4,0,GFA_CUT,
     5,6,7,8,9,5,GFA_CUT,
     10,11,12,13,14,10,GFA_CUT,
-    15,GFA_STAR,0,5,10,GFA_CUT, 
-    16,GFA_STAR,1,6,11,GFA_CUT, 
+    15,GFA_STAR,0,5,10,GFA_CUT,
+    16,GFA_STAR,1,6,11,GFA_CUT,
     17,GFA_STAR,2,7,12,GFA_CUT,
     18,GFA_STAR,3,8,13,GFA_CUT,
     19,GFA_STAR,4,9,14,GFA_END};
@@ -18612,7 +17973,7 @@ string MakeCMD(string s,int const deb,int const fin)
 {
   static char r[CMDMAX];
   if(s==NULL){ s=r; VIDE(s); }
-  
+
   int i;
   for(i=deb;i<fin;i++)
     if(strchr(ARGV[i],' ')) /* si l'argument est en plusieurs mots */
@@ -18729,7 +18090,7 @@ void Out(query* const Q)
 {
   int x,y,z;
   double w;
-  
+
   /* variables qui conservent leurs valeurs d'un appel à l'autre */
   static list *L0,*L1,*L2; // pour -check: tête, dernier, avant-dernier
   static int cpt;  // compteur d'arêtes ou de sommets isolés par ligne
@@ -18778,13 +18139,16 @@ void Out(query* const Q)
       }
       if(DOTSCALE){ // si "auto" on calule une échelle en fontion de √n ou des BB
         int b=(strcmp(DOTSCALE,"auto")==0); // =1 ssi on fait un alloc()
+        cstring dotscale = DOTSCALE;
+        string dotscale_buf;
         if(b){
-          ALLOC(DOTSCALE,20); // alloue de la place pour écrire le facteur
-          if(POS) sprintf(DOTSCALE,"%g",1.0/(1+max(XMAX-XMIN,YMAX-YMIN)));
-          else sprintf(DOTSCALE,"%g",1.0/(1+(int)(sqrt(Q->n))));
+          ALLOC(dotscale_buf,20); // alloue de la place pour écrire le facteur
+          if(POS) sprintf(dotscale_buf,"%g",1.0/(1+max(XMAX-XMIN,YMAX-YMIN)));
+          else sprintf(dotscale_buf,"%g",1.0/(1+(int)(sqrt(Q->n))));
+          dotscale = dotscale_buf;
         }
-        printf("\tgraph [scale=\"%s\"];\n",DOTSCALE);
-        if(b){ free(DOTSCALE); DOTSCALE=NULL; }
+        printf("\tgraph [scale=\"%s\"];\n",dotscale);
+        if(b){ free(dotscale_buf); DOTSCALE=NULL; }
       }
       if(VCOLOR&0x10){ /* "list" */
         printf("\tgraph [layout=nop, splines=line];\n");
@@ -18902,7 +18266,7 @@ void Out(query* const Q)
       }
       NF=GF->n;
     }
-    
+
     switch(FORMAT){
 
     case F_standard:
@@ -18939,7 +18303,7 @@ void Out(query* const Q)
             printf("];\n");
           }
         }
-        
+
         if(VSIZE&&(NF>0)){ /* taille en fonction du degré */
           double alpha,smin;
           ScanINC(&x,&z,&y); /* x=degmax, z=degmin */
@@ -18973,7 +18337,7 @@ void Out(query* const Q)
           if(z<2){ PALETTE[0]=PALETTE[1]=c; z=2; } /* si pas trouvé au moins 2 couleurs */
           NPAL=z; /* NPAL=nb de couleurs trouvées */
         }
-        
+
         if(VCOLOR&0x17){ /* fonction de couleur: 1,2,3,4,5 ou "-vcolor list" */
           if((VCOLOR&0x7)>2){ /* si 3="degm", 4="randg"  ou 5="kcolor" */
             if((VCOLOR&0x7)==3){ /* si "degm" */
@@ -19028,7 +18392,7 @@ void Out(query* const Q)
           free(D);
           free(P);
         }
-        
+
         if(VCOLOR&0x8){
           free(PALETTE); /* la PALETTE ne sert plus à rien */
           PALETTE=COLOR_RGB; /* remet à la valeur par défaut, au cas où */
@@ -19039,7 +18403,7 @@ void Out(query* const Q)
       printf("}\n"); /* si F_dot on ferme le "}" */
       if(HEADER) Header(2); /* affiche les arêtes */
       return;
-      
+
     case F_no:
       if(HEADER) Header(3);
       return;
@@ -19048,7 +18412,7 @@ void Out(query* const Q)
       if(HEADER) Header(3);
       PrintGraphList(GF);
       return;
-      
+
     case F_matrix:
     case F_smatrix:
       if(HEADER) Header(3);
@@ -19080,7 +18444,7 @@ void Out(query* const Q)
         printf(fmt,Q->xpos[x],Q->ypos[x]);
       }
       return;
-      
+
     case F_html:
       printf("]);\n\n"); // fin de E = {...}
       printf("var V = new vis.DataSet([\n");
@@ -19135,9 +18499,9 @@ void Out(query* const Q)
     default: Erreur(5); /* normalement sert à rien */
 
     }
-    return; // termine QUERY_END 
+    return; // termine QUERY_END
 
-    
+
   case QUERY_ISOL: j=-1;
   case QUERY_ADJ:
     //-----------------------------------------
@@ -19165,7 +18529,7 @@ void Out(query* const Q)
       }
       return;
       /* si format matrix, smatrix etc., ne rien faire, c'est fait par QUERY_END */
-    
+
     case F_userdot: // NB: ici on suppose que WIDTH=1
       if(j<0) printf("%s%s\n",ComputeName(Q,i),sep1); // sommet isolé
       else{
@@ -19214,7 +18578,7 @@ void Grep(int i)
 
   Cas 0: si un ARGV[j]="-", pour j=0..i, on le saute car cela ne peut
    être ni une option ni un graphe dont on peut trouver l'aide.
-  
+
   Cas 1: ARGV[i] est une option, ou aucun ARGV[j] avec j<i n'est pas
    une option.  Alors on affiche l'aide allant de "^....ARGV[i]($| )"
    à "^$".
@@ -19242,7 +18606,7 @@ void Grep(int i)
         printf("\n");
         fflush(stdout);
         );
-  
+
   do{ // calcule j=i, i-1 ou i-2
     if((i>0)&&(*ARGV[i-0]=='-')){ j=i-0; break; }
     if((i>1)&&(*ARGV[i-1]=='-')){ j=i-1; break; }
@@ -19284,27 +18648,21 @@ void Grep(int i)
 
   // construit la commande s
 
-  NALLOC(char,s,CMDMAX); VIDE(s);
-  strcat(s,"sed -n '/*[#] ###/,/### #/p' ");
-  strcat(strcat(s,*ARGV),".c|");
+  NALLOC(char,s,CMDMAX);
+  int pos = sprintf(s, "cat MANUAL.txt | ");
   /* rem: sed -E n'est pas standard */
 
   if(j==i)
-    strcat(strcat(strcat(s,"sed -nE '/^[.]{4}"),mot),"($|[ ])/,/^$/p'|");
+    pos += sprintf(s + pos, "sed -nE '/^[.]{4}%s($|[ ])/,/^$/p'|", mot);
   else{
-    strcat(strcat(strcat(s,"sed -nE '/^[ ]{7}"),mot),"($|[ ])/,/(^$)|(^[ ]{7}");
-    strcat(s,strcat(fin,")/p'|tail -r|sed -n '2,$p'|"));
-    // les tail -r permettent de supprimer la dernière ligne
+    // les tail -r (remplacés par head -n -1) permettent de supprimer la dernière ligne
+    pos += sprintf(s + pos, "sed -nE '/^[ ]{7}%s($|[ ])/,/(^$)|(^[ ]{7}%s)/p'|head -n -1|sed -n '2,$p'|", mot, fin);
     // le awk est pour enlever éventuellement l'avant dernière ligne "...."
-    strcat(s,"awk '{if(NR>1)print $0;else if(!match($0,/^[.]{4}/))print $0;}'|");
-    strcat(s,"tail -r|");
+    pos += sprintf(s + pos, "awk '{if(NR>1)print $0;else if(!match($0,/^[.]{4}/))print $0;}'|head -n -1|");
   }
 
-  strcat(s,"sed -E 's/^[.]{4}/    /g'|sed 's/!!!/   /g'");
-  strcat(s,"|awk '{n++;print $0;}END{if(!n) ");
-  strcat(s,"print\"Erreur : argument incorrect.\\nAide sur ");
-  strcat(s,mot);
-  strcat(s," non trouvée.\\n\";}'");
+  pos += sprintf(s + pos, "sed -E 's/^[.]{4}/    /g'|sed 's/!!!/   /g'"
+    "|awk '{n++;print $0;}END{if(!n) print\"Erreur : argument incorrect.\\nAide sur %s non trouvée.\\n\";}'", mot);
   printf("\n");
   system(s);
 
@@ -19312,11 +18670,11 @@ void Grep(int i)
   free(s);
   free(mot);
   free(fin);
-  exit(EXIT_SUCCESS);  
+  exit(EXIT_SUCCESS);
 }
 
 
-string GetArgInc(int *i)
+cstring GetArgInc(int *i)
 /*
   Retourne ARGV[i], s'il existe, puis incrémente i. Si l'argument
   n'existe pas ou si ARGV[i]="?", on affiche l'aide en ligne sur le
@@ -19368,16 +18726,13 @@ void Help(int i)
   Utilise les commandes: sed, more, awk, sort.
 */
 {
-  NALLOC(char,s,CMDMAX); VIDE(s);
-  strcat(s,"sed -n '/*[#] ###/,/### #/p' "); /* filtre l'aide */
-  strcat(strcat(s,*ARGV),".c | "); /* enlève 1ère et dernière ligne */
-  strcat(s,"sed -e 's/\\/\\*[#] ###//g' -e 's/### [#]\\*\\///g' ");
+  NALLOC(char,s,CMDMAX);
+  int pos = sprintf(s, "cat MANUAL.txt | ");
   i++;
   if((i==ARGC)||(ARGV[i][0]=='?'))
-    strcat(s,"-e 's/^[.][.][.][.][.]*/    /g'|more"); /* aide complète */
+    strcpy(s + pos, "sed -e 's/^[.][.][.][.][.]*/    /g' | less"); /* aide complète */
   else{
-    strcat(s,"|awk 'BEGIN{x=\".....\"}/^[.]{4}./{x=$0} /");
-    strcat(strcat(s,ARGV[i]),"/{if(x!=\".....\")print substr(x,5)}'|sort -u");
+    sprintf(s + pos, "awk 'BEGIN{x=\".....\"}/^[.]{4}./{x=$0} /%s/{if(x!=\".....\")print substr(x,5)}' | sort -u", ARGV[i]);
   }
   system(s);
   free(s);
@@ -19391,13 +18746,8 @@ void ListGraphs(void)
   les commandes: sed, grep.
 */
 {
-  NALLOC(char,s,CMDMAX); VIDE(s);
-  strcat(s,"sed -n '/*[#] ###/,/### #/p' ");
-  strcat(strcat(s,*ARGV),".c| ");
-  strcat(s,"sed -e 's/\\/\\*[#] ###//g' -e 's/### [#]\\*\\///g'| ");
-  strcat(s,"grep '^[.][.][.][.][^-.]'| sed 's/^[.][.][.][.]//g'");
-  //printf("%s\n",s);
-  system(s);
+  NALLOC(char,s,CMDMAX);
+  system("cat MANUAL.txt | grep -P '^[.]{4}[^-.?[]' | sed 's/^[.][.][.][.]//g'");
   free(s);
   exit(EXIT_SUCCESS);
 }
@@ -19409,11 +18759,8 @@ void Version(void)
   la commande: sed.
 */
 {
-  NALLOC(char,s,CMDMAX); VIDE(s);
-  strcat(s,"sed -n '/*[#] ###/,/### #/p' ");
-  strcat(strcat(s,*ARGV),".c| ");
-  strcat(s,"sed -n 's/.*[-] v\\([0-9]*[.][0-9]*\\) [-].*/\\1/p'");
-  system(s);
+  NALLOC(char,s,CMDMAX);
+  system("cat MANUAL.txt | sed -n 's/.*[-] v\\([0-9]*[.][0-9]*\\) [-].*/\\1/p'");
   free(s);
   exit(EXIT_SUCCESS);
 }
@@ -19429,16 +18776,16 @@ void PipeDot(int j)
 {
   CheckHelp(&j);j--; /* vérifie l'aide, ici ARGV[j]="dot<type>" */
   string type=strdup(ARGV[j]+3); /* type=<type> */
-  ARGV[j][3]='\0'; /* ARGV[j]="dot" plutôt que "dot<type>" */
+  ((string)ARGV[j])[3]='\0'; /* ARGV[j]="dot" plutôt que "dot<type>" */
 
   /*
-    On réécrit la ligne de commande:
+    On réécrit la ligne de commande :
     1. en remplaçant "-format dot<type>" par "-format dot"
-    2. puis en ajoutant à la fin: "| dot -T<type> -K <filter>"
+    2. puis en ajoutant à la fin : "| dot -T<type> -K <filter>"
   */
-  
+
   string s=MakeCMD(NULL,0,ARGC); // ne pas libérer ce pointeur
-  strcat(strcat(strcat(strcat(s,"| dot -T"),type)," -K "),DOTFILTER);
+  sprintf(s + strlen(s), " | dot -T %s -K %s", type, DOTFILTER);
   free(type);
   system(s);
   exit(EXIT_SUCCESS);
@@ -19591,7 +18938,7 @@ int ftest_minus(graph* const G)
     free(P);
     if(P!=NULL) return 0;
   }
-  
+
   return 1;
 }
 
@@ -20034,19 +19381,20 @@ void RS_Start(string const nom,string const type,graph* const G)
 
 ***********************************/
 
-int main(int const argc,string argv[]){
-  
+int main(int const argc, cstring argv[])
+{
+
   DEBUG(
 
         // précaution utile car sinon on peut chercher longtemps une
         // erreur alors qu'elle provient simplement d'effets de bord
         // liée au débugage potentiellement étrange dans certaines
         // situations
-        
+
         fprintf(stderr,"//////////////////////////////////////\n");
         fprintf(stderr,"//!!! WARNING !!! DEBUGGING MODE !!!//\n");
         fprintf(stderr,"//////////////////////////////////////\n");
-        
+
         );
 
   ARGC=argc;
@@ -20091,8 +19439,8 @@ int main(int const argc,string argv[]){
 
          if EQUAL("kpage"){ i++;
            Q->adj=kpage;
-           Q->param[0]=STRTOI(GetArgInc(&i));
-           Q->param[1]=STRTOI(GetArgInc(&i));
+           Q->param[0]=atoi(GetArgInc(&i));
+           Q->param[1]=atoi(GetArgInc(&i));
            ...
            goto fin;
          }
@@ -20116,7 +19464,7 @@ int main(int const argc,string argv[]){
       4. option avec plusieurs variantes et argument:
 
          if EQUAL("-xy"){ i++;
-           Q->param[0]=STRTOI(GetArgInc(&i));
+           Q->param[0]=atoi(GetArgInc(&i));
            i--;NextArg(&i);
            if EQUAL("load"){ ...; goto fin; }
            if EQUAL("unif"){ ...; goto fin; }
@@ -20137,7 +19485,7 @@ int main(int const argc,string argv[]){
     if(EQUAL("-help")||EQUAL("?")) Help(i);
     if EQUAL("-list"){ CheckHelp(&i); ListGraphs(); }
     if EQUAL("-version"){ CheckHelp(&i); Version(); }
-    
+
     j=i; /* mémorise i pour savoir si on a réussit à lire au moins une
             option ou un graphe */
 
@@ -20156,33 +19504,33 @@ int main(int const argc,string argv[]){
     if EQUAL("-vsize"){ VSIZE=1; goto param0; }
     if EQUAL("-fast"){ FAST=1; goto param0; }
     if EQUAL("-loop"){ i++;
-        Q->loop=STRTOI(GetArgInc(&i));
+        Q->loop=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("-seed"){ i++;
-        srandom(SEED=STRTOI(GetArgInc(&i)));
+        srandom(SEED=atoi(GetArgInc(&i)));
         goto fin;
       }
     if EQUAL("-width"){ i++;
-        WIDTH=max(STRTOI(GetArgInc(&i)),0);
+        WIDTH=max(atoi(GetArgInc(&i)),0);
         goto fin;
       }
     if EQUAL("-shift"){ i++;
-        SHIFT=STRTOI(GetArgInc(&i));
+        SHIFT=atoi(GetArgInc(&i));
         if(SHIFT<0) Erreur(6);
         goto fin;
       }
     if EQUAL("-pos"){ i++;
-        POS=STRTOI(GetArgInc(&i));
+        POS=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("-label"){ i++;
-        LABEL=STRTOI(GetArgInc(&i));
+        LABEL=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("-dot"){ NextArg(&i);
         if EQUAL("len"){ i++;
-            LEN=STRTOD(GetArgInc(&i));
+            LEN=atof(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("filter"){ i++;
@@ -20213,8 +19561,8 @@ int main(int const argc,string argv[]){
         if EQUAL("Lmin")  NORM=NORM_LMIN;
         if EQUAL("hyper") NORM=NORM_HYPER;
         if EQUAL("poly"){ i++;
-            NORM=NORM_POLY; 
-            NORM_poly=STRTOI(GetArgInc(&i));
+            NORM=NORM_POLY;
+            NORM_poly=atoi(GetArgInc(&i));
             if(NORM_poly<3) NORM=NORM_L2;
             goto fin;
           }
@@ -20223,20 +19571,20 @@ int main(int const argc,string argv[]){
         goto fin;
       }
     if EQUAL("-delv"){ i++;
-        DELV=STRTOD(GetArgInc(&i));
+        DELV=atof(GetArgInc(&i));
         if(DELV>1) DELV=1;
         goto fin;
       }
     if EQUAL("-dele"){ i++;
-        DELE=CheckProba(STRTOD(GetArgInc(&i)));
+        DELE=CheckProba(atof(GetArgInc(&i)));
         goto fin;
       }
     if EQUAL("-redirect"){ i++;
-        REDIRECT=CheckProba(STRTOD(GetArgInc(&i)));
+        REDIRECT=CheckProba(atof(GetArgInc(&i)));
         goto fin;
       }
     if EQUAL("-caption"){ i++;
-        string c=GetArgInc(&i); // lecture de la légende
+        cstring c=GetArgInc(&i); // lecture de la légende
         if(CAPTION) free(CAPTION); // si CAPTION déjà allouée
         string s=strdup(c);
         k=gsub(s,"%SEED","%u");
@@ -20247,7 +19595,7 @@ int main(int const argc,string argv[]){
       }
     if EQUAL("-variant"){ i++;
         if(VARIANT) Erreur(52); // présence d'une autre option -variant
-        VARIANT=STRTOI(GetArgInc(&i));
+        VARIANT=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("-vcolor"){ NextArg(&i);
@@ -20265,7 +19613,7 @@ int main(int const argc,string argv[]){
         if EQUAL("kcolor"){ i++; VCOLOR=(VCOLOR|0x7)^0x7;
             VCOLOR |= 5; CHECK=max(CHECK,CHECK_ON);
             if(CPARAM==NULL) ALLOC(CPARAM,PARAMSIZE);
-            MEM(CPARAM,0,int)=STRTOI(GetArgInc(&i)); /* CPARAM[0]=ARGV[i] */
+            MEM(CPARAM,0,int)=atoi(GetArgInc(&i)); /* CPARAM[0]=ARGV[i] */
             goto fin; }
         if EQUAL("pal"){ NextArg(&i); /* teste si arg après pal existe bien */
             VCOLOR |= 0x8; /* set bit-3 */
@@ -20292,7 +19640,7 @@ int main(int const argc,string argv[]){
         if EQUAL("vertex"){ i++;
             FORMAT=F_list;
             CHECK=max(CHECK,CHECK_ON);
-            VERTEX0=STRTOI(GetArgInc(&i));
+            VERTEX0=atoi(GetArgInc(&i));
             i--;
           }
         if PREFIX("dot"){ /* si "dot" ou "dot<type>" */
@@ -20315,56 +19663,56 @@ int main(int const argc,string argv[]){
             goto fin;
           }
         if EQUAL("noise"){ i++;
-            XYnoiser=STRTOD(GetArgInc(&i));
-            XYnoisep=STRTOD(GetArgInc(&i));
+            XYnoiser=atof(GetArgInc(&i));
+            XYnoisep=atof(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("box"){ i++;
-            BOXX=STRTOD(GetArgInc(&i));
-            BOXY=STRTOD(GetArgInc(&i));
+            BOXX=atof(GetArgInc(&i));
+            BOXY=atof(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("seed"){ i++;
-            XYseedk=STRTOI(GetArgInc(&i));
-            XYpower=STRTOD(GetArgInc(&i));
+            XYseedk=atoi(GetArgInc(&i));
+            XYpower=atof(GetArgInc(&i));
             XYtype=XY_PLAW;
             goto fin;
           }
         if EQUAL("hyper"){ i++;
-            XYpower=STRTOD(GetArgInc(&i));
+            XYpower=atof(GetArgInc(&i));
             XYtype=XY_HYPER;
             goto fin;
           }
         if EQUAL("round"){ i++;
-            ROUND=min(STRTOI(GetArgInc(&i)),DBL_DIG);
+            ROUND=min(atoi(GetArgInc(&i)),DBL_DIG);
             goto fin;
           }
         if EQUAL("mesh"){ i++;
             ROUND=0; /* a priori coordonnées entières dans ce cas */
             XYtype=XY_MESH;
-            Xmesh=STRTOI(GetArgInc(&i));
-            Ymesh=STRTOI(GetArgInc(&i));
+            Xmesh=atoi(GetArgInc(&i));
+            Ymesh=atoi(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("grid"){ i++;
-            XYgrid=STRTOI(GetArgInc(&i));
+            XYgrid=atoi(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("ratio"){ i++;
-            XYratio=STRTOD(GetArgInc(&i));
+            XYratio=atof(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("vsize"){ i++;
-            XYvsize=STRTOD(GetArgInc(&i));
+            XYvsize=atof(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("polygon"){ i++;
             XYtype=XY_RPOLY;
-            XYpoly=STRTOI(GetArgInc(&i));
+            XYpoly=atoi(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("surface"){ NextArg(&i);
-            string s=NULL; // s=signature
+            cstring s=NULL; // s=signature
             if EQUAL("square")     s="bb";
             if EQUAL("plane")      s="bb";
             if EQUAL("cylinder")   s="hb";
@@ -20439,7 +19787,7 @@ int main(int const argc,string argv[]){
         if EQUAL("rename"){
             FTEST=ftest_rename;
             i++;
-            SHIFT=STRTOI(GetArgInc(&i));
+            SHIFT=atoi(GetArgInc(&i));
             ApplyFilter(0,-1);
             goto fin;
           }
@@ -20472,10 +19820,10 @@ int main(int const argc,string argv[]){
 
         if EQUAL("ps1x"){ i++;
             FTEST=ftest_ps1x;
-            MEM(CPARAM,0,int)=STRTOI(GetArgInc(&i));
+            MEM(CPARAM,0,int)=atoi(GetArgInc(&i));
             for(c=MEM(CPARAM,0,int);c>=1;c--){ /* met les arguments à l'envers */
-              MEM(CPARAM,(2*c-1)*sizeof(int),int)=STRTOI(GetArgInc(&i));
-              MEM(CPARAM,(2*c)*sizeof(int),int)=STRTOI(GetArgInc(&i));
+              MEM(CPARAM,(2*c-1)*sizeof(int),int)=atoi(GetArgInc(&i));
+              MEM(CPARAM,(2*c)*sizeof(int),int)=atoi(GetArgInc(&i));
             }
             i--;
             goto filter0;
@@ -20530,7 +19878,7 @@ int main(int const argc,string argv[]){
             CHECK=CHECK_BFS;
           check0:
             i++;
-            MEM(CPARAM,0,int)=STRTOI(GetArgInc(&i));
+            MEM(CPARAM,0,int)=atoi(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("iso"){
@@ -20548,16 +19896,16 @@ int main(int const argc,string argv[]){
         }
         if EQUAL("paths"){ i++;
             CHECK=CHECK_PATHS;
-            MEM(CPARAM,0,int)=STRTOI(GetArgInc(&i));
-            MEM(CPARAM,sizeof(int),int)=STRTOI(GetArgInc(&i));
+            MEM(CPARAM,0,int)=atoi(GetArgInc(&i));
+            MEM(CPARAM,sizeof(int),int)=atoi(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("ps1x"){ i++;
             CHECK=CHECK_PS1x;
-            MEM(CPARAM,0,int)=STRTOI(GetArgInc(&i));
+            MEM(CPARAM,0,int)=atoi(GetArgInc(&i));
             for(k=MEM(CPARAM,0,int);k>=1;k--){ /* met les arguments à l'envers */
-              MEM(CPARAM,(2*k-1)*sizeof(int),int)=STRTOI(GetArgInc(&i));
-              MEM(CPARAM,(2*k)*sizeof(int),int)=STRTOI(GetArgInc(&i));
+              MEM(CPARAM,(2*k-1)*sizeof(int),int)=atoi(GetArgInc(&i));
+              MEM(CPARAM,(2*k)*sizeof(int),int)=atoi(GetArgInc(&i));
             }
             goto fin;
           }
@@ -20583,25 +19931,25 @@ int main(int const argc,string argv[]){
                   if EQUAL("edges") { NextArg(&i); SCENARIO.mode=SC_EDGES; break; }
                   if EQUAL("one")   { i++;
                       SCENARIO.mode=SC_ONE;
-                      SCENARIO.u=STRTOI(GetArgInc(&i));
+                      SCENARIO.u=atoi(GetArgInc(&i));
                       i--;NextArg(&i);
                       break;
                     }
                   if EQUAL("until"){ i++;
                       SCENARIO.mode=SC_UNTIL;
-                      SCENARIO.stretch=STRTOD(GetArgInc(&i));
+                      SCENARIO.stretch=atof(GetArgInc(&i));
                       i--;NextArg(&i);
                       break;
                     }
                   if EQUAL("pair"){ i++;
-                      long p=STRTOL(GetArgInc(&i));
+                      long p=atol(GetArgInc(&i));
                       SCENARIO.u=abs((int)p);
                       if(p<0L){
                         if(-p>(long)INT_MAX) Erreur(46);
                         SCENARIO.mode=SC_PAIR;
                       }else{
                         SCENARIO.mode=SC_UV;
-                        SCENARIO.v=STRTOI(GetArgInc(&i));
+                        SCENARIO.v=atoi(GetArgInc(&i));
                       }
                       i--;NextArg(&i);
                       break;
@@ -20616,7 +19964,7 @@ int main(int const argc,string argv[]){
             if EQUAL("hdlbr"){ CHECK=CHECK_RS_HDLBR; goto check0; }
             if EQUAL("tzrplg"){ i++;
                 CHECK=CHECK_RS_TZRPLG;
-                MEM(CPARAM,0,double)=STRTOD(GetArgInc(&i));
+                MEM(CPARAM,0,double)=atof(GetArgInc(&i));
                 goto fin;
               }
             Erreur(39);
@@ -20667,45 +20015,45 @@ int main(int const argc,string argv[]){
         Q->adj=prime;
       param1:
         i++;
-        Q->param[0]=STRTOI(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("arboricity"){
         Q->adj=arboricity;
       param2:
         i++;
-        Q->param[0]=STRTOI(GetArgInc(&i));
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("sat"){
         Q->adj=sat;
       param3:
         i++;
-        Q->param[0]=STRTOI(GetArgInc(&i));
-        Q->param[1]=STRTOI(GetArgInc(&i));
-        Q->param[2]=STRTOI(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("ringarytree"){
         Q->adj=ringarytree;
       param4:
         i++;
-        Q->param[0]=STRTOI(GetArgInc(&i));
-        Q->param[1]=STRTOI(GetArgInc(&i));
-        Q->param[2]=STRTOI(GetArgInc(&i));
-        Q->param[3]=STRTOI(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
+        Q->param[3]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("unok"){
         Q->adj=unok; POS=1;
       //param5: // non utilisé
         i++;
-        Q->param[0]=STRTOI(GetArgInc(&i));
-        Q->param[1]=STRTOI(GetArgInc(&i));
-        Q->param[2]=STRTOI(GetArgInc(&i));
-        Q->param[3]=STRTOI(GetArgInc(&i));
-        Q->param[4]=STRTOI(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
+        Q->param[3]=atoi(GetArgInc(&i));
+        Q->param[4]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("grid"){
@@ -20713,7 +20061,7 @@ int main(int const argc,string argv[]){
       param_grid: // "p_1 ... p_n ." -> param[0]=n, param[1..n] = p_i
         k=++i; while(strcmp(GetArgInc(&i),".")); // NB: i-k = taille séquence avec "."
         if(i-k>PARMAX) REALLOC(Q->param,i-k); // extension du tableau
-        for(t=k;t<i;t++) Q->param[t-k+1]=STRTOI(ARGV[t]); // lit les valeurs
+        for(t=k;t<i;t++) Q->param[t-k+1]=atoi(ARGV[t]); // lit les valeurs
         Q->param[0]=i-k-1; // nombre de valeurs sans le "."
         goto fin;
       }
@@ -20721,7 +20069,7 @@ int main(int const argc,string argv[]){
         Q->adj=grid;
       param_hypercube:
         i++;
-        int d=STRTOI(GetArgInc(&i));
+        int d=atoi(GetArgInc(&i));
         if(d+1>PARMAX){ free(Q->param); ALLOC(Q->param,d+1); }
         for(k=1;k<=d;k++) Q->param[k]=2;
         Q->param[0]=d;
@@ -20729,8 +20077,8 @@ int main(int const argc,string argv[]){
       }
     if EQUAL("udg"){ i++;
         Q->adj=udg; POS=1;
-        Q->param[0]=STRTOI(GetArgInc(&i));
-        Q->dparam[0]=STRTOD(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
+        Q->dparam[0]=atof(GetArgInc(&i));
         if(Q->dparam[0]<0) Q->dparam[0]=sqrt(log((double)Q->param[0])/(double)Q->param[0]);
         /* Threshold théorique rc (cf. [EMY07], Theorem 6 avec d=p=2):
            pour n=10,    rc=0.4798
@@ -20742,20 +20090,20 @@ int main(int const argc,string argv[]){
       }
     if EQUAL("squashed"){ i++;
         Q->adj=squashed;
-        Q->param[0]=STRTOI(GetArgInc(&i));
-        Q->param[1]=STRTOI(GetArgInc(&i));
-        Q->dparam[0]=STRTOD(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
+        Q->dparam[0]=atof(GetArgInc(&i));
         if(Q->dparam[0]<0) Q->dparam[0]=1.0/3; /* proba par défaut */
         Q->dparam[0]=CheckProba(Q->dparam[0]);
         goto fin;
       }
     if EQUAL("rig"){ i++;
         Q->adj=rig;
-        Q->param[0]=STRTOI(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
         Q->param[0]=max(Q->param[0],1); /* n>0 */
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         Q->param[1]=max(Q->param[1],1); /* k>0 */
-        Q->dparam[0]=STRTOD(GetArgInc(&i));
+        Q->dparam[0]=atof(GetArgInc(&i));
         if(Q->dparam[0]<0){
           Q->dparam[0]=log((double)Q->param[0])/(double)Q->param[1];
           if(Q->param[1]>Q->param[0]) Q->dparam[0]=sqrt(Q->dparam[0]/(double)Q->param[0]);
@@ -20765,21 +20113,21 @@ int main(int const argc,string argv[]){
       }
     if EQUAL("rplg"){ i++;
         Q->adj=rplg;
-        Q->param[0]=STRTOI(GetArgInc(&i));
-        Q->dparam[0]=STRTOD(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
+        Q->dparam[0]=atof(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("thetagone"){ i++;
         Q->adj=thetagone; POS=1;
-        Q->param[0]=STRTOI(GetArgInc(&i));
-        Q->param[1]=STRTOI(GetArgInc(&i));
-        Q->param[2]=STRTOI(GetArgInc(&i));
-        Q->dparam[0]=CheckProba(STRTOD(GetArgInc(&i)));
+        Q->param[0]=atoi(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
+        Q->dparam[0]=CheckProba(atof(GetArgInc(&i)));
         goto fin;
       }
     if(EQUAL("deltohedron")||EQUAL("trapezohedron")){ i++;
         Q->adj=deltohedron;
-        Q->param[0]=(STRTOI(GetArgInc(&i))<<1);
+        Q->param[0]=(atoi(GetArgInc(&i))<<1);
         goto fin;
       }
     if EQUAL("load"){
@@ -20795,15 +20143,15 @@ int main(int const argc,string argv[]){
         Q->sparam=strdup(GetArgInc(&i));
         Q->param[0]=strlen(Q->sparam)/2+1;
         if(t>PARMAX){ free(Q->param); ALLOC(Q->param,t); }
-        for(k=1;k<=Q->param[0];k++) Q->param[k]=STRTOI(GetArgInc(&i)); // lit les valeurs
+        for(k=1;k<=Q->param[0];k++) Q->param[k]=atoi(GetArgInc(&i)); // lit les valeurs
         goto fin;
       }
     if EQUAL("rlt"){ i++;
         Q->adj=rlt;
         POS=1; ROUND=0; XYtype=XY_MESH;
-        Q->param[0]=Ymesh=STRTOI(GetArgInc(&i)); // nb de colonnes
-        Q->param[1]=Xmesh=STRTOI(GetArgInc(&i)); // nb de lignes
-        Q->param[2]=STRTOI(GetArgInc(&i));
+        Q->param[0]=Ymesh=atoi(GetArgInc(&i)); // nb de colonnes
+        Q->param[1]=Xmesh=atoi(GetArgInc(&i)); // nb de lignes
+        Q->param[2]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("alkane"){ NextArg(&i);
@@ -20817,7 +20165,7 @@ int main(int const argc,string argv[]){
         if(EQUAL("tert")  ||EQUAL("te")) Q->param[0]=ALK_TER;
         if(Q->param[0]<0) Erreur(6);
         i++;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         goto fin;
       }
     if SUFFIX("ane"){
@@ -20836,7 +20184,7 @@ int main(int const argc,string argv[]){
         if SUFFIX("heptane") Q->param[1]=7;
         if SUFFIX("octane")  Q->param[1]=8;
         if SUFFIX("nonane")  Q->param[1]=9;
-        if SUFFIX("alkane"){ i++; Q->param[1]=STRTOI(GetArgInc(&i)); }
+        if SUFFIX("alkane"){ i++; Q->param[1]=atoi(GetArgInc(&i)); }
         if(Q->param[1]>=0){ Q->adj=alkane; LABEL=1; goto param0; }
       }
 
@@ -20973,27 +20321,27 @@ int main(int const argc,string argv[]){
 
     if EQUAL("theta"){ i++;
         Q->adj=thetagone; POS=1;
-        Q->param[0]=STRTOI(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
         Q->param[1]=3;
-        Q->param[2]=STRTOI(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
         Q->param[2]=max(1,Q->param[2]);
         Q->dparam[0]=6.0/Q->param[2];
         goto fin;
       }
     if EQUAL("dtheta"){ i++;
         Q->adj=thetagone; POS=1;
-        Q->param[0]=STRTOI(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
         Q->param[1]=3;
-        Q->param[2]=STRTOI(GetArgInc(&i))/2;
+        Q->param[2]=atoi(GetArgInc(&i))/2;
         Q->param[2]=max(1,Q->param[2]);
         Q->dparam[0]=3.0/Q->param[2];
         goto fin;
       }
     if EQUAL("yao"){ i++;
         Q->adj=thetagone; POS=1;
-        Q->param[0]=STRTOI(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
         Q->param[1]=0;
-        Q->param[2]=STRTOI(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
         Q->param[2]=max(1,Q->param[2]);
         Q->dparam[0]=2.0/Q->param[2];
         goto fin;
@@ -21001,27 +20349,27 @@ int main(int const argc,string argv[]){
     if EQUAL("path"){ i++;
         Q->adj=grid;
         Q->param[0]=1;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("torus"){ i++;
         Q->adj=grid;
         Q->param[0]=2;
-        Q->param[1]=-STRTOI(GetArgInc(&i));
-        Q->param[2]=-STRTOI(GetArgInc(&i));
+        Q->param[1]=-atoi(GetArgInc(&i));
+        Q->param[2]=-atoi(GetArgInc(&i));
         goto fin;
     }
     if EQUAL("mesh"){ i++;
         Q->adj=grid;
         Q->param[0]=2;
-        Q->param[1]=STRTOI(GetArgInc(&i));
-        Q->param[2]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("mobius"){ i++;
         Q->adj=ring; // attention ! paramètres de type "grid"
         Q->param[0]=3;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=1;
         Q->param[3]=Q->param[1]/2;
         goto fin;
@@ -21029,20 +20377,20 @@ int main(int const argc,string argv[]){
     if EQUAL("ladder"){ i++;
         Q->adj=grid;
         Q->param[0]=Q->param[1]=2;
-        Q->param[2]=STRTOI(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("johnson"){ i++;
         Q->adj=kneser;
-        Q->param[0]=STRTOI(GetArgInc(&i));
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=Q->param[1]-2;
         Q->not=!Q->not;
         goto fin;
       }
     if EQUAL("odd"){ i++;
         Q->adj=kneser;
-        int n=STRTOI(GetArgInc(&i));
+        int n=atoi(GetArgInc(&i));
         Q->param[0]=2*n-1;
         Q->param[1]=n-1;
         Q->param[2]=0;
@@ -21052,27 +20400,27 @@ int main(int const argc,string argv[]){
         Q->adj=rpartite;
         Q->param[0]=2;
         Q->param[1]=1;
-        Q->param[2]=STRTOI(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("bipartite"){ i++;
         Q->adj=rpartite;
         Q->param[0]=2;
-        Q->param[1]=STRTOI(GetArgInc(&i));
-        Q->param[2]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("clique"){ i++;
         Q->adj=ring; // attention ! paramètres de type "grid"
         Q->not=!Q->not;
         Q->param[0]=1;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("cycle"){ i++;
         Q->adj=ring; // attention ! paramètres de type "grid"
         Q->param[0]=2;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=1;
         goto fin;
       }
@@ -21081,7 +20429,7 @@ int main(int const argc,string argv[]){
         POS=1;
         XYtype=XY_DISK;
         Q->param[0]=2;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=1;
         goto fin;
       }
@@ -21090,41 +20438,41 @@ int main(int const argc,string argv[]){
         POS=1;
         XYtype=XY_CONVEX;
         Q->param[0]=2;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=1;
         goto fin;
       }
     if(EQUAL("stable")||EQUAL("empty")){ i++;
       Q->adj=ring; // attention ! paramètres de type "grid"
       Q->param[0]=1;
-      Q->param[1]=STRTOI(GetArgInc(&i));
+      Q->param[1]=atoi(GetArgInc(&i));
       goto fin;
-    } 
+    }
     if EQUAL("point"){ i++;
         Q->adj=ring; // attention ! paramètres de type "grid"
         POS=1;
         Q->param[0]=1;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         goto fin;
-      } 
+      }
     if EQUAL("random"){ i++;
         Q->adj=ring; // attention ! paramètres de type "grid"
         Q->not=!Q->not;
         Q->param[0]=1;
-        Q->param[1]=STRTOI(GetArgInc(&i));
-        DELE=1-STRTOD(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
+        DELE=1-atof(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("cylinder"){ i++;
         Q->adj=grid;
         Q->param[0]=2;
-        Q->param[1]=STRTOI(GetArgInc(&i));
-        Q->param[2]=-STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
+        Q->param[2]=-atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("caterpillar"){ i++;
         //Q->adj=grid;
-        //k=STRTOI(GetArgInc(&i)); /* nb de sommets total */
+        //k=atoi(GetArgInc(&i)); /* nb de sommets total */
         //STAR=randomu(k); /* entre 0...k-1 sommets de deg=1. Active l'opération star() */
         //Q->param[0]=1;
         //Q->param[1]=k-STAR; /* Q->param[0]=nb de sommets du chemin, qui est >=1 */
@@ -21134,7 +20482,7 @@ int main(int const argc,string argv[]){
     if EQUAL("sunflower"){ i++;
         Q->adj=cage;
         Q->param[0]=3;
-        Q->param[1]=2*STRTOI(GetArgInc(&i));
+        Q->param[1]=2*atoi(GetArgInc(&i));
         Q->param[2]=2;
         Q->param[3]=0;
         goto fin;
@@ -21143,46 +20491,46 @@ int main(int const argc,string argv[]){
         Q->adj=ringarytree;
         Q->param[0]=1;
         Q->param[1]=0;
-        Q->param[2]=STRTOI(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
         Q->param[3]=2;
         goto fin;
       }
     if(EQUAL("tadpole")||EQUAL("dragon")){ i++;
       Q->adj=barbell;
-      Q->param[0]=-STRTOI(GetArgInc(&i));
+      Q->param[0]=-atoi(GetArgInc(&i));
       Q->param[1]=1;
-      Q->param[2]=STRTOI(GetArgInc(&i));
+      Q->param[2]=atoi(GetArgInc(&i));
       goto fin;
     }
     if EQUAL("pan"){ i++;
         Q->adj=barbell;
-        Q->param[0]=-STRTOI(GetArgInc(&i));
+        Q->param[0]=-atoi(GetArgInc(&i));
         Q->param[1]=1;
         Q->param[2]=1;
         goto fin;
       }
     if EQUAL("web"){ i++;
         Q->adj=ringarytree;
-        Q->param[2]=STRTOI(GetArgInc(&i));
-        Q->param[0]=STRTOI(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
         Q->param[1]=1;
         Q->param[3]=2;
         goto fin;
       }
     if EQUAL("percolation"){ i++;
         Q->adj=udg; POS=1; XYtype=XY_MESH; ROUND=0;
-        Xmesh=STRTOI(GetArgInc(&i));
-        Ymesh=STRTOI(GetArgInc(&i));
+        Xmesh=atoi(GetArgInc(&i));
+        Ymesh=atoi(GetArgInc(&i));
         Q->param[0]=Xmesh*Ymesh; /* nombre de sommets */
         Q->dparam[0]=1; /* rayon */
-        DELE=1-CheckProba(STRTOD(GetArgInc(&i))); /* proba existence arête */
+        DELE=1-CheckProba(atof(GetArgInc(&i))); /* proba existence arête */
         NORM=NORM_L1;
         goto fin;
       }
     if EQUAL("hudg"){ i++; /* paramétrage à revoir */
         Q->adj=udg; POS=1;
-        Q->param[0]=STRTOI(GetArgInc(&i));
-        Q->dparam[0]=STRTOD(GetArgInc(&i));
+        Q->param[0]=atoi(GetArgInc(&i));
+        Q->dparam[0]=atof(GetArgInc(&i));
         XYtype=XY_HYPER;
         XYpower=Q->dparam[0];
         NORM=NORM_HYPER;
@@ -21190,7 +20538,7 @@ int main(int const argc,string argv[]){
       }
     if EQUAL("plrg"){ i++;
         Q->adj=bdrg;
-        int *S=power_law_seq(STRTOI(GetArgInc(&i)),STRTOD(GetArgInc(&i)),NULL);
+        int *S=power_law_seq(atoi(GetArgInc(&i)),atof(GetArgInc(&i)),NULL);
         if(S==NULL) Erreur(6);
         // attention ! S pourrait être de taille < PARMAX
         if(S[0]+1<PARMAX) REALLOC(S,PARMAX);
@@ -21200,15 +20548,15 @@ int main(int const argc,string argv[]){
     if EQUAL("cubic"){ i++;
         Q->adj=fdrg;
         Q->param[0]=2;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=3;
         goto fin;
       }
     if EQUAL("regular"){ i++;
         Q->adj=fdrg;
         Q->param[0]=2;
-        Q->param[1]=STRTOI(GetArgInc(&i));
-        Q->param[2]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
+        Q->param[2]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("syracuse"){ i++;
@@ -21216,7 +20564,7 @@ int main(int const argc,string argv[]){
         Q->directed=Q->loop=1;
         // attention ! paramètres de type "grid"
         Q->param[0]=5;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=1; Q->param[3]=0;
         Q->param[4]=3; Q->param[5]=1;
         goto fin;
@@ -21226,7 +20574,7 @@ int main(int const argc,string argv[]){
         Q->directed=Q->loop=1;
         // attention ! paramètres de type "grid"
         Q->param[0]=5;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=1; Q->param[3]=0;
         Q->param[4]=6; Q->param[5]=2;
         goto fin;
@@ -21236,7 +20584,7 @@ int main(int const argc,string argv[]){
         Q->directed=Q->loop=1;
         // attention ! paramètres de type "grid"
         Q->param[0]=13;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         //                                 mod6  relation
         Q->param[ 2]= 3; Q->param[3]= 0; //  0    div2
         Q->param[ 4]=30; Q->param[5]= 6; //  1    5x+1
@@ -21251,7 +20599,7 @@ int main(int const argc,string argv[]){
         Q->directed=Q->loop=1;
         // attention ! paramètres de type "grid"
         Q->param[0]=61;
-        Q->param[1]=STRTOI(GetArgInc(&i));      
+        Q->param[1]=atoi(GetArgInc(&i));
         //                                   mod30  relation
         Q->param[ 2]= 15; Q->param[3]=  0; //  0     div2
         Q->param[ 4]=210; Q->param[5]= 30; //  1     7x+1
@@ -21290,7 +20638,7 @@ int main(int const argc,string argv[]){
         Q->directed=Q->loop=1;
         // attention ! paramètres de type "grid"
         Q->param[0]=25;
-        Q->param[1]=STRTOI(GetArgInc(&i));
+        Q->param[1]=atoi(GetArgInc(&i));
         //                                 mod12 relation
         Q->param[ 2]= 6; Q->param[3]= 0; //  0    div2
         Q->param[ 4]= 6; Q->param[5]= 6; //  1    (x+1)/2
@@ -21302,7 +20650,7 @@ int main(int const argc,string argv[]){
         Q->param[16]=18; Q->param[17]=6; //  7    (3x+1)/2
         Q->param[18]= 6; Q->param[19]=0; //  8    div2
         Q->param[20]= 4; Q->param[21]=0; //  9    div3
-        Q->param[22]= 6; Q->param[23]=0; // 10    div2    
+        Q->param[22]= 6; Q->param[23]=0; // 10    div2
         Q->param[24]=18; Q->param[25]=6; // 11    (3x+1)/2
         goto fin;
       }
@@ -21382,20 +20730,20 @@ int main(int const argc,string argv[]){
         goto param0;
       }
     if EQUAL("heawood"){ Q->adj=cage;
-        Q->param[0]=3; 
+        Q->param[0]=3;
         Q->param[1]=14;
         Q->param[2]=5; Q->param[3]=-5;
         goto param0;
       }
     if EQUAL("franklin"){ Q->adj=cage;
-        Q->param[0]=3; 
+        Q->param[0]=3;
         Q->param[1]=12;
         Q->param[2]=5; Q->param[3]=-5;
         goto param0;
       }
     // 5 paramètres
     if EQUAL("mcgee"){ Q->adj=cage;
-        Q->param[0]=4; 
+        Q->param[0]=4;
         Q->param[1]=24;
         Q->param[2]=12; Q->param[3]=7; Q->param[4]=-7;
         goto param0;
@@ -21408,7 +20756,7 @@ int main(int const argc,string argv[]){
       }
     // 6 paramètres
     if EQUAL("dyck"){ Q->adj=cage;
-        Q->param[0]=5; 
+        Q->param[0]=5;
         Q->param[1]=32;
         Q->param[2]=5; Q->param[3]=0; Q->param[4]=13; Q->param[5]=-13;
         goto param0;
@@ -21421,14 +20769,14 @@ int main(int const argc,string argv[]){
       }
     // 8 paramètres
     if EQUAL("pappus"){ Q->adj=cage;
-        Q->param[0]=7; 
+        Q->param[0]=7;
         Q->param[1]=18;
         Q->param[2]=5; Q->param[3]=7; Q->param[4]=-7;
         Q->param[5]=7; Q->param[6]=-7; Q->param[7]=-5;
         goto param0;
       }
     if EQUAL("tutte-coexter"){ Q->adj=cage;
-        Q->param[0]=7; 
+        Q->param[0]=7;
         Q->param[1]=30;
         Q->param[2]=-7; Q->param[3]=9; Q->param[4]=13;
         Q->param[5]=-13; Q->param[6]=-9; Q->param[7]=7;
@@ -21436,7 +20784,7 @@ int main(int const argc,string argv[]){
       }
     if EQUAL("gray"){ Q->adj=cage;
         Q->param[0]=7;
-        Q->param[1]=54; 
+        Q->param[1]=54;
         Q->param[2]=7; Q->param[3]=-7;
         Q->param[4]=25; Q->param[5]=-25; Q->param[6]=13; Q->param[7]=-13;
         goto param0;
@@ -21456,7 +20804,7 @@ int main(int const argc,string argv[]){
       if PREFIX("-") Erreur(2); /* option non trouvée */
       Erreur(10); /* graphe non trouvé */
     }
-    
+
   } /* fin du while(i<ARGC) ... */
 
   if((Q->adj==NULL)&&(FAMILY==NULL)) Erreur(10); // graphe non trouvé
@@ -21476,12 +20824,12 @@ int main(int const argc,string argv[]){
 
   /* initialisation du graphe, calcule Q->n avant la suppression
      éventuelle de sommets, lit le graphe Q->G si adj=load, détermine
-     (Q->xpos,Q->ypos) si graphe géométrique */  
+     (Q->xpos,Q->ypos) si graphe géométrique */
 
   Q->code=QUERY_INIT; Q->seed=SEED; // seed au moment de l'initialisation du graphe
   if(Q->adj(Q)&&(Q->error)) Erreur(Q->error); // exécute l'init, vérifie code erreur
   if(Q->n<0) Q->n=0; // ne devrait jamais arriver
- 
+
   if(LOADC){ GF=Q->G; NF=Q->n; Q->adj=NULL; goto check; } // saute la génération d'arêtes
   if(POS && Q->xpos==NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
   if(abs(LABEL)==1) PERMUTE=0; // si on souhaite les labels d'origine, on ne permute rien
@@ -21491,7 +20839,7 @@ int main(int const argc,string argv[]){
   NF=InitVertex(Q->n,DELV); // initialise V[i], VF[i] et renvoie NF=#sommets final
   ALLOC(INC,Q->n);     // INC[i]=1 ssi i possède un voisin, 0 si sommet isolé
   for(j=0;j<NF;j++) INC[VF[j]]=0; // au départ que des sommets isolés (=deg 0)
-  
+
   /* constantes pour accélérer les tests de la boucle principale */
   long const seuil_edge=(1.0-DELE)*RAND_MAX; // dans [0,RAND_MAX]
   long const seuil_redirect=(double)(REDIRECT)*RAND_MAX; // dans [0,RAND_MAX]
@@ -21507,18 +20855,18 @@ int main(int const argc,string argv[]){
 
   /* initialise le format d'affichage */
   Q->code=QUERY_INIT; Out(Q);
-  
+
   if(FAST){ // si -fast et Q->G ou QUERY_GRAPH existe
 
     if(Q->G==NULL){ // si Q->G n'existe pas
       Q->code=QUERY_GRAPH; // essaye de génèrer le graphe
       if(Q->adj(Q) || Q->G==NULL) Erreur(25); // pb: -fast sans fonction QUERY_GRAPH
     }// ici Q->G existe
- 
+
     /* ne teste que les arêtes de Q->G en O(m+n) */
 
     int const redirect=(REDIRECT!=0);
-    
+
     for(i=0;i<Q->n;i++) // pour tous les sommets
       if(V[i]>=0)       // si le sommet i existe
         for(int t=0,d=Q->G->d[i];t<d;t++){
@@ -21580,7 +20928,7 @@ int main(int const argc,string argv[]){
   /* affiche les sommets isolés */
   for(Q->i=0;Q->i<Q->n;Q->i++)
     if((V[Q->i]>=0)&&(!INC[Q->i])){ Q->code=QUERY_ISOL; Out(Q); }
-  
+
   /* fin de l'affichage, doit être fait avant adj() avec QUERY_END */
   Q->code=QUERY_END; Out(Q); /* NB: calcule GF si CHECK */
 
@@ -21592,7 +20940,7 @@ int main(int const argc,string argv[]){
   free(V);
   free(VF);
   free(INC);
-  
+
  /* termine la fonction Q->adj() */
   Q->code=QUERY_END;
   Q->adj(Q);
@@ -21624,7 +20972,7 @@ int main(int const argc,string argv[]){
       for(i=c=n=d0=d1=0;i<p->nc;i++){ /* détermine c=la plus grosse cc */
         /* d1-d0=nb de sommets de la cc numéro i */
         d1=(i+1<p->nc)? p->d[p->R[i+1]] : NF;
-        if(d1-d0>n){ n=d1-d0; c=i; } /* n=nb de sommets de cc max */ 
+        if(d1-d0>n){ n=d1-d0; c=i; } /* n=nb de sommets de cc max */
         d0=d1;
       }
       c=p->C[p->R[c]]; /* c=couleur de la composante max */
@@ -21702,7 +21050,7 @@ int main(int const argc,string argv[]){
       if(m==NF-1) printf(" (hamiltonian path!)");
       PRINTN;
       PrintDistribution(p->H,NF,-2,"- depth");
-      
+
       /*
       // détail des hauteurs
       int h,c;
@@ -21734,7 +21082,7 @@ int main(int const argc,string argv[]){
         }
         printf("\n");
       }
-      t=p->dist[u]; // ici stretch s = s(k->u) = d/t 
+      t=p->dist[u]; // ici stretch s = s(k->u) = d/t
       if(POS){ // compare à distance euclienne si graphe géométrique
         printf("maximum stretch: %lf",s);
         if(d==0) printf("\n"); else printf(" (=%lf/%lf)\n",t,d);
@@ -21781,10 +21129,10 @@ int main(int const argc,string argv[]){
         NALLOC(int,order,NF);
         for(u=0;u<NF;u++) order[q->d[u]]=u; // order[t]=u ssi dfs[u]=t
         free_param_dfs(q);
-  
+
         for(z=0;z<NF;z++){ // pour tous les sommets dans l'ordre DFS
           v=order[z]; // pour toutes les sources v
-          Bellman_Ford(GF,v,p);   
+          Bellman_Ford(GF,v,p);
           sv=0; // sv=stretch max pour la source v
           for(w=0;w<NF;w++){
             dw=hypot(GF->xpos[v]-GF->xpos[w],GF->ypos[v]-GF->ypos[w]);
@@ -21805,7 +21153,7 @@ int main(int const argc,string argv[]){
         free(order);
         //printf("%s\n",TopChrono(0));
         free_param_bellman(p);
-        
+
         printf("maximum stretch: %lf",s);
         if(NF==0){ printf(" (empty graph)\n"); free(T); free(C); break; }
         if(d==0) printf("\n"); else printf(" (=%lf/%lf)\n",t,d);
@@ -21814,7 +21162,7 @@ int main(int const argc,string argv[]){
         while(T[++w]>=0) printf("->%i",T[w]);
         printf("\n");
         free(T);
-        
+
         printf("minimum max. stretch: %lf",sm);
         if(dm==0) printf("\n"); else printf(" (=%lf/%lf)\n",tm,dm);
         printf("minimum max. stretch pair: %i->%i\n",um,vm);
@@ -21885,7 +21233,7 @@ int main(int const argc,string argv[]){
       printf("#tests: %i\nPS1: %s\n",GF->int1,v?"yes (PS1 for sure)":"no (probably not PS1)");
       free_path(P);
       break;
-      
+
     case CHECK_TWDEG:{
       int *T=Prune(GF,&k,0);
       printf("treewidth <= %i\n",Treewidth(GF,0));
@@ -21992,7 +21340,7 @@ int main(int const argc,string argv[]){
     }break;
 
     case CHECK_ISO:{
-      string s=ARGV[MEM(CPARAM,0,int)];
+      cstring s=ARGV[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
       int *P=Isomorphism(GF,H);
       printf("H: %s\n#tests: %i\n",s,H->int1);
@@ -22005,7 +21353,7 @@ int main(int const argc,string argv[]){
     }break;
 
     case CHECK_SUB:{
-      string s=ARGV[MEM(CPARAM,0,int)];
+      cstring s=ARGV[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
       graph* S=Subgraph(GF,H);
       printf("H: %s\n#tests: %i\n",s,H->int1);
@@ -22020,7 +21368,7 @@ int main(int const argc,string argv[]){
     }break;
 
     case CHECK_ISUB:{
-      string s=ARGV[MEM(CPARAM,0,int)];
+      cstring s=ARGV[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
       int *X=InducedSubgraph(H,GF);
       printf("H: %s\n#tests: %i\n",s,GF->int1);
@@ -22037,7 +21385,7 @@ int main(int const argc,string argv[]){
       }break;
 
     case CHECK_MINOR:{
-      string s=ARGV[MEM(CPARAM,0,int)];
+      cstring s=ARGV[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
       int *C=Minor(H,GF);
       printf("H: %s\n#tests: %i\n",s,H->int1);
@@ -22070,9 +21418,9 @@ int main(int const argc,string argv[]){
         printf("- #arcs: %s\n",millier(R[2]));
         printf("- #self-loops: %s\n",millier(R[0]));
         printf("- #multi-arcs: %s\n",millier(R[1]));
-        printf("- #asymmetric relations: %s\n",millier(R[3])); 
-        printf("- #node IDs < 0: %s\n",millier(R[4])); 
-        printf("- #node IDs ≥ n: %s\n",millier(R[5])); 
+        printf("- #asymmetric relations: %s\n",millier(R[3]));
+        printf("- #node IDs < 0: %s\n",millier(R[4]));
+        printf("- #node IDs ≥ n: %s\n",millier(R[5]));
         printf("- maximum degree: %s\n",millier(R[7]));
         printf("- minimum degree: %s\n",millier(R[8]));
         printf("- #isolated nodes: %s\n",millier(R[9]));
@@ -22095,7 +21443,7 @@ int main(int const argc,string argv[]){
 
     case CHECK_RS_CLUSTER:
       RS_Start("cluster",RS_NI_FP,GF);
-      
+
       /* paramètre */
       k=MEM(CPARAM,0,int); /* k=paramètre */
       if(k==-1) k=ceil(sqrt((double)NF)); /* ici k>=1, toujours */
@@ -22104,7 +21452,7 @@ int main(int const argc,string argv[]){
       if(k<1) Erreur(6); /* k=0: valeur impossible */
       if(VARIANT) printf("- variant: %i\n",VARIANT);
       BARRE;
-      
+
       /* construit, teste, puis libère les tables */
       rs_cluster_tables *RT=rs_cluster(GF,k); /* construit */
       routing_test(GF,RT,(rt_length)rs_cluster_length,-1,NULL); /* teste */
@@ -22171,7 +21519,7 @@ int main(int const argc,string argv[]){
       printf("- parameter: %i\n",k); /* ici k>=0, toujours */
       if(k<0) Erreur(6); /* k=0 est possible */
       BARRE;
-      
+
       /* construit, teste, puis libère les tables */
       rs_bc_tables *RT=rs_bc(GF,k); /* construit */
       routing_test(GF,RT,(rt_length)rs_bc_length,-1,RT->dist); /* teste */
@@ -22180,7 +21528,7 @@ int main(int const argc,string argv[]){
 
     case CHECK_RS_HDLBR:{
       RS_Start("hdlbr",RS_NI_FP,GF);
-      
+
       /* paramètre */
       k=MEM(CPARAM,0,int); /* k=paramètre */
       if(k==-1) k=ceil(sqrt((double)NF)); /* ici k>=1, toujours */
@@ -22188,7 +21536,7 @@ int main(int const argc,string argv[]){
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
       if(k<=0) Erreur(6); /* k<=0: valeur impossible */
       BARRE;
-      
+
       /* construit, teste, puis libère les tables */
       rs_hdlbr_tables *RT=rs_hdlbr(GF,k);
       routing_test(GF,RT,(rt_length)rs_hdlbr_length,-1,NULL); /* routage */
@@ -22198,7 +21546,7 @@ int main(int const argc,string argv[]){
     default: if(CHECK==CHECK_ON) break;
       Erreur(47); // on ne devrait jamais avoir cette erreur
     }// fin du switch(CHECK)
-    
+
     free(CPARAM),CPARAM=NULL; /* supprime les paramètres pour CHECK */
     free(FPARAM),FPARAM=NULL; /* supprime les paramètres pour FILTER */
     if(GF!=Q->G) free_graph(GF),GF=NULL; /* supprime le graphe (évite le double-free) */

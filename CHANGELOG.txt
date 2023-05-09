@@ -1,73 +1,73 @@
 HISTORIQUE
 
-       v1.2 octobre 2007:
+       v1.2 octobre 2007 :
             - première version
 
-       v1.3 octobre 2008:
-            - options: -shift, -width
+       v1.3 octobre 2008 :
+            - options : -shift, -width
             - correction d'un bug pour les graphes de permutation
             - accélération du test d'ajacence pour les arbres, de O(n) à O(1),
               grâce à la représentation implicite
-            - nouveau graphes: outerplanar, sat
+            - nouveaux graphes : outerplanar, sat
 
-       v1.4 novembre 2008:
-            - format de sortie: matrix, smatrix, list
-            - nouveau graphe: kout
+       v1.4 novembre 2008 :
+            - format de sortie : matrix, smatrix, list
+            - nouveau graphe : kout
             - correction d'un bug dans l'option -width
             - correction d'un bug dans la combinaison -format/shift/delv
 
-       v1.5 décembre 2008:
+       v1.5 décembre 2008 :
             - correction d'un bug dans tree lorsque n=1
 
-       v1.6 décembre 2009:
-            - nouveaux graphes: rpartite, bipartite
+       v1.6 décembre 2009 :
+            - nouveaux graphes : rpartite, bipartite
 
-       v1.7 janvier 2010:
-            - nouveaux graphes: icosa, dodeca, rdodeca, cubocta, geo,
+       v1.7 janvier 2010 :
+            - nouveaux graphes : icosa, dodeca, rdodeca, cubocta, geo,
               wheel, cage, headwood, pappus, mcgee, levi, butterfly,
               hexagon, whexagone, arytree, binary, ktree, tw, kpath,
               pw, arboricity, wagner, mobius, tutte-coexter, paley
-            - nouveau format de sortie: -format dot
-            - nouvelles options: -header, -h, -redirect, -dotpdf
+            - nouveau format de sortie : -format dot
+            - nouvelles options : -header, -h, -redirect, -dotpdf
             - correction d'un bug dans kout, et dans tree lorsque n=0
             - tree devient un cas particulier d'arboricity.
             - aide en ligne pour les paramètres des graphes.
 
-       v1.8 juillet 2010:
-            - nouveaux graphes: chvatal, grotzsch, debruijn, kautz
+       v1.8 juillet 2010 :
+            - nouveaux graphes : chvatal, grotzsch, debruijn, kautz
               gpstar, pstar, pancake, nauru, star, udg, gpetersen,
               mobius-kantor, desargues, durer, prism, franklin,
               gabriel, thetagone, td-delaunay, yao, theta, dtheta
             - suppression du graphe geo (remplacé par udg)
-            - nouvelles options: -pos, -norm, -label, -dotfilter
-            - nouvelle famille d'options: -xy file/noise/scale/seed
+            - nouvelles options : -pos, -norm, -label, -dotfilter
+            - nouvelle famille d'options : -xy file/noise/scale/seed
             - définition plus compacte dodeca (non explicite)
             - utilisation du générateur random() plutôt que rand().
             - correction d'un bug dans "-format standard" qui provoquait une erreur.
             - correction d'un bug dans kneser pour k=0, n=0 ou k>n/2.
-            - nouveaux formats: -format dot<type>, -format xy
-            - suppression de -dotpdf (qui est maintenant: -format dotpdf)
-            - labeling pour: gpetersen, gpstar, pstar, pancake, interval,
+            - nouveaux formats : -format dot<type>, -format xy
+            - suppression de -dotpdf (qui est maintenant : -format dotpdf)
+            - labeling pour : gpetersen, gpstar, pstar, pancake, interval,
               permutation
 
-       v1.9 août 2010:
+       v1.9 août 2010 :
             - renome -h en -list
             - renome -xy file en -xy load
             - centrage des positions sur le barycentre des graines (-xy seed)
-            - nouvelles options: -star, -visu, -xy round
+            - nouvelles options : -star, -visu, -xy round
             - les graphes peuvent être stockés en mémoire, sous la forme d'une liste
               d'adjacence grâce à l'option -check.
             - généralisation de -delv p avec p<0
-            - nouveaux graphes: caterpillar, hajos, hanoi, sierpinski, sunlet, load
-            - labeling pour: hanoi, sierpinski
+            - nouveaux graphes : caterpillar, hajos, hanoi, sierpinski, sunlet, load
+            - labeling pour : hanoi, sierpinski
             - aide sur toutes les options (nécessitant au moins un paramètre)
               et non plus seulement pour les graphes
-            - nouvelle famille d'options: -vcolor deg/degr/pal
+            - nouvelle famille d'options : -vcolor deg/degr/pal
             - correction d'un bug pour l'aide dans le cas de commande
-              préfixe (ex: pal & paley)
+              préfixe (ex : pal & paley)
 
-       v2.0 septembre 2010:
-            - nouvelles options: -vcolor degm/list/randg, -xy unique/permutation,
+       v2.0 septembre 2010 :
+            - nouvelles options : -vcolor degm/list/randg, -xy unique/permutation,
               -check bfs, -algo iso/sub
             - l'option -xy round p admet des valeurs négatives pour p.
             - les options "load file" et "-xy load file" permettent la
@@ -77,44 +77,44 @@ HISTORIQUE
               linéaire O(n+m) contre O(n²) auparavant.
             - les sommets sur le bord (graphes géométriques) ne sont plus coupés
               (bounding-box (bb) plus grandes).
-            - nouveaux graphes: kpage, outerplanar n (=kpage n 1), rng, nng
-              fritsch, soifer, gray, hajos (qui avait été définit mais non
+            - nouveaux graphes : kpage, outerplanar n (=kpage n 1), rng, nng
+              fritsch, soifer, gray, hajos (qui avait été défini mais non
               implémenté !), crown, moser, tietze, flower_snark, markstrom,
               clebsch, robertson, kittell, rarytree, rbinary, poussin, errera
-            - les graphes de gabriel (et rng,nng) dépendent maintenant de -norm.
+            - les graphes de gabriel (et rng, nng) dépendent maintenant de -norm.
             - "wheel n" a maintenant n+1 sommets, et non plus n.
-            - aide en ligne améliorée avec "?". Ex: gengraph tutte ? / -visu ?
+            - aide en ligne améliorée avec "?". Ex : gengraph tutte ? / -visu ?
             - les options -help et ? permettent la recherche d'un mot clef.
-              Ex: gengraph -help planaire / ? arbre
+              Ex : gengraph -help planaire / ? arbre
             - description plus compacte de tutte (et des graphes à partir d'un tableau)
             - correction d'un bug pour rpartite (qui ne marchait pas)
 
-       v2.1 octobre 2010:
-            - nouvelles options:
+       v2.1 octobre 2010 :
+            - nouvelles options :
               -check degenerate/gcolor/edge/dfs/ps1/paths/paths2/iso/sub/minor/isub
               -filter minor/sub/iso/vertex/edge/degenerate/ps1
               -filter degmax/degmin/deg/gcolor/component/radius/girth/diameter
               -filter cut-vertex/biconnected/isub/all/minor-inv/isub-inv/sub-inv
-            - suppression de -algo iso/sub: l'option -algo est réservée à la mis
+            - suppression de -algo iso/sub : l'option -algo est réservée à la mise
               au point de -check
             - extension de -label b à b=2 qui force l'affiche des noms
               sous forme d'entiers même avec -permute.
             - correction d'un bug pour house (qui ne marchait pas)
-            - nouveau graphe: windmill
+            - nouveau graphe : windmill
 
-       v2.2 novembre 2010:
-            - gestion des graphes orientés: lecture d'un fichier de
+       v2.2 novembre 2010 :
+            - gestion des graphes orientés : lecture d'un fichier de
               graphe (ou d'une famille avec arcs et arêtes)
-            - nouvelles options: -(un)directed, -(no)loop, -check twdeg/tw,
+            - nouvelles options : -(un)directed, -(no)loop, -check twdeg/tw,
               -filter tw/id/hyperbol/rename
             - permet l'affichage de la "value" (p) dans l'option -filter
-            - nouveau graphe: aqua
+            - nouveau graphe : aqua
             - correction du graphe tutte-coexter et suppression du
               graphe levi (qui en fait était le graphe de tutte-coexter).
-            - généralisation de l'option "load" à load:id family
+            - généralisation de l'option "load" à load :id family
 
-       v2.3 décembre 2010:
-            - nouvelles options: -check ps1bis/edge, -filter ps1bis/tw2
+       v2.3 décembre 2010 :
+            - nouvelles options : -check ps1bis/edge, -filter ps1bis/tw2
               -filter minus/minus-id/unique/connected/bipartite/forest
               -check ps1ter
             - remplacement de atof()/atoi() par strtod()/strtol() qui
@@ -124,95 +124,95 @@ HISTORIQUE
               long mais qui est toujours dans [0,2^31[, même si
               sizeof(long)>4. Il y avait un bug pour les architectures
               avec sizeof(long)=8.
-            - nouveau graphe: cylinder
-            - suppression de la variante "load:id" au profit de la
-              forme plus générale "file:range" valable pour load, -filter, etc.
+            - nouveau graphe : cylinder
+            - suppression de la variante "load :id" au profit de la
+              forme plus générale "file :range" valable pour load, -filter, etc.
 
-       v2.4 janvier 2011:
+       v2.4 janvier 2011 :
             - correction d'un bug dans -filter minus-id
             - correction d'un bug dans rpartite (incorrect à partir de r>5 parts)
             - correction d'un bug dans whexagon (nb de sommets incorrects)
-            - nouvelles options: -check ps1x/girth, -filter ps1c/ps1x
-            - renomage: ps1bis -> ps1b, ps1ter -> ps1c
-            - nouveau graphe: mycielski
+            - nouvelles options : -check ps1x/girth, -filter ps1c/ps1x
+            - renomage : ps1bis -> ps1b, ps1ter -> ps1c
+            - nouveau graphe : mycielski
             - la graphe grotzsch est maintenant défini à partir du graphe
               mycielski (la définition précédante était fausse)
-            - bug détecté: td-delaunay 500 -check gcolor -format no -seed
+            - bug détecté : td-delaunay 500 -check gcolor -format no -seed
               7 | grep '>6' qui donne jusqu'à 7 couleurs; le nb de
               couleurs affichées dans -check gcolor est erroné
 
-       v2.5 mars 2011:
-            - nouveaux graphes: line-graph, claw
+       v2.5 mars 2011 :
+            - nouveaux graphes : line-graph, claw
 
-       v2.6 juin 2011:
-            - amélioration du test -filter ps1: détection de cliques et d'arbres
+       v2.6 juin 2011 :
+            - amélioration du test -filter ps1 : détection de cliques et d'arbres
 
-       v2.7 octobre 2011:
-            - nouvelle option: -check bellman (pour les géométriques seulement)
+       v2.7 octobre 2011 :
+            - nouvelle option : -check bellman (pour les géométriques seulement)
             - ajout des champs xpos,ypos à la structure "graph".
-            - nouveaux graphes: linial, linialc, cube, diamond, theta0,
+            - nouveaux graphes : linial, linialc, cube, diamond, theta0,
 
-       v2.8 novembre 2011:
-            - nouveaux graphes: ggosset, gosset, rplg, wiener-araya, headwood4
+       v2.8 novembre 2011 :
+            - nouveaux graphes : ggosset, gosset, rplg, wiener-araya, headwood4
             - correction d'un bug pour "-xy seed k n" lorsque k=1.
-            - nouvelles options: -check maincc, -maincc (non documentée)
+            - nouvelles options : -check maincc, -maincc (non documentée)
 
-       v2.9 février 2013:
-            - nouveau graphe: frucht, halin
+       v2.9 février 2013 :
+            - nouveau graphe : frucht, halin
             - correction d'un bug pour "-check gcolor" qui ne
               renvoyait pas le nombre correct de couleurs, et qui de
               plus n'utilisait pas l'heuristique du degré minimum.
             - correction d'un bug pour "permutation -label 1"
 
-       v3.0 octobre 2013:
-            - nouveaux graphes: rig, barbell, lollipop
+       v3.0 octobre 2013 :
+            - nouveaux graphes : rig, barbell, lollipop
             - généralisation de l'option -filter forest
-            - nouvelles options: -apex, -filter isforest, -filter istree, -filter cycle
+            - nouvelles options : -apex, -filter isforest, -filter istree, -filter cycle
             - correction d'un bug dans -filter vertex
-            - amélioration de l'aide lors d'erreurs de paramètre comme:
+            - amélioration de l'aide lors d'erreurs de paramètre comme :
               "-filter F vertex" au lieu de "-filter F vertex n"
             - amélioration de l'option -header
 
-       v3.1 décembre 2013:
-            - nouveaux graphes: bpancake
-            - légère modification des labels des sommets des graphes pancake, 
+       v3.1 décembre 2013 :
+            - nouveaux graphes : bpancake
+            - légère modification des labels des sommets des graphes pancake,
               gpstar et pstar
-            - nouvelles options: -xy grid, -xy vsize
+            - nouvelles options : -xy grid, -xy vsize
             - modification de la taille des sommets pour dot permettant de tenir
               compte de -xy scale.
 
-       v3.2 mai 2014:
+       v3.2 mai 2014 :
             - amélioration du test ps1b (ajoût de règle et réduction
               du nombre d'indéterminées dans graphes des conflits)
 
-       v3.3 juillet 2014:
+       v3.3 juillet 2014 :
             - modification importante du code pour -check ps1
             - modification des graphes linial et linialc
-            - nouvelles options: -check kcolor, -vcolor kcolor, -len, -check kcolorsat
+            - nouvelles options : -check kcolor, -vcolor kcolor, -len, -check kcolorsat
 
-       v3.4 février 2015:
+       v3.4 février 2015 :
             - documentation et mise au point de l'option -maincc
             - correction d'un bug lors de la combinaison de "load file" et de "-vcolor pal grad"
             - correction d'un bug dans la fonction SortInt() qui affectait "-vcolor deg"
             - correction d'un bug avec l'option -label 1 pour certains graphes (outerplanar ...)
             - création du script dot2gen.awk pour convertir le format dot en format standard
-            - nouvelles options: -fast, -caption
+            - nouvelles options : -fast, -caption
             - introduction du groupement d'arêtes/arcs i-(j k ...) dans le format standard
               (il reste un bug si ce format est lu depuis l'entrée standard)
 
-       v3.5 mars 2015:
+       v3.5 mars 2015 :
             - correction d'un bug pour le dégradé de couleurs avec "-vcolor pal grad"
-            - nouvelles options: -check ncc/connected, -check routing scenario [...] cluster
-            - nouvelle variante de graphe: loadc file
-            - nouveaux graphes: octahedron, turan, hexahedron, tetrahedron, deltohedron,
+            - nouvelles options : -check ncc/connected, -check routing scenario [...] cluster
+            - nouvelle variante de graphe : loadc file
+            - nouveaux graphes : octahedron, turan, hexahedron, tetrahedron, deltohedron,
               trapezohedron, antiprism, flip, associahedron, shuffle
-            - changement de nom (ajoût du suffixe "hedron") pour: isoca, dodeca, cubocta,
+            - changement de nom (ajoût du suffixe "hedron") pour : isoca, dodeca, cubocta,
               rdodeca
 
-       v3.6 juin 2015:
-            - nouvelles options: -version, -variant, -check info, -xy mesh,
+       v3.6 juin 2015 :
+            - nouvelles options : -version, -variant, -check info, -xy mesh,
               -check routing tzrplg, -check routing dcr
-            - nouveaux graphes: percolation, hgraph, cricket, moth, bull, expander
+            - nouveaux graphes : percolation, hgraph, cricket, moth, bull, expander
             - correction de bug dans "-help ?", dans "-check girth" qui donnait -1 pour
               un cycle de taille n, dans butterfly (mauvais nombre de paramètres)
             - vérification que le nombre de sommets n'est pas négatif
@@ -221,40 +221,40 @@ HISTORIQUE
             - vérification du format d'entrée pour load/loadc
             - l'option -check maincc n'affiche plus le graphe initial
             - description du format des familles de graphes dans l'aide
-            - affiche plus de messages d'erreurs: lecture d'un graphe au mauvais
-              format, mauvaise combinaison de d'options, ...
+            - affiche plus de messages d'erreurs : lecture d'un graphe au mauvais
+              format, mauvaise combinaison d'options...
 
-       v3.7 juillet 2015:
+       v3.7 juillet 2015 :
             - nouvelle implémentation des mots de Dyck, qui sont
               maintenant uniformes. En conséquence les graphes
               aléatoires tree, arboricity, rarytree, rbinary, outerplanar,
-              kpage … sont générés de manière uniformes.
-            - nouveaux graphes: treep (et simplification de halin),
+              kpage… sont générés de manière uniforme.
+            - nouveaux graphes : treep (et simplification de halin),
               ygraph, ringarytree (et simplification de arytree,
               binary, wheel), netgraph, egraph, rgraph (=fish),
               généralisation de barbell, tadpole (=dragon), pan,
               banner, paw, theta0 (redéfinition), fan, gem, chess,
               knight, antelope, camel, giraffe, zebra, utility,
               zamfirescu, hatzel, web, bdrg, fdrg, regular, cubic, plrg
-            - nouvelles options: -check radius, -check diameter
+            - nouvelles options : -check radius, -check diameter
             - correction d'un bug si combinaison d'options -check ncc -format list
               (mauvaise gestion de la variable CHECK)
-            - introduction de caractères UTF8 mathématiques dans l'aide
+            - introduction de caractères UTF-8 mathématiques dans l'aide
 
-       v3.8 novembre 2015:
-            - nouveaux graphes: ladder, matching, d-octahedron, johnson
+       v3.8 novembre 2015 :
+            - nouveaux graphes : ladder, matching, d-octahedron, johnson
             - correction d'un bug pour le graphe kpage (introduit à v3.7)
 
-       v3.9 février 2016:
+       v3.9 février 2016 :
             - renomage de l'option "-xy scale" en "-xy box"
             - correction d'un bug dans rbinary (mauvais alias/définition)
             - correction d'un bug (introduit à v3.6) dans la fonction
               max(double,double) au lieu de fmax() qui affectait certains
-              graphes et options géométriques (rng, -xy grid, percolation, ...)
+              graphes et options géométriques (rng, -xy grid, percolation...)
             - correction d'un bug concernant rarytree lorsque b>2
             - correction d'un bug dans les statistiques pour -check routing
             - généralisation du graphe rarytree (augmentation du degré de la racine)
-            - nouveaux graphes: herschel, goldner-harary, rbinaryz,
+            - nouveaux graphes : herschel, goldner-harary, rbinaryz,
               point, empty, apollonian, dyck, cross, tgraph, bidiakis, gear,
               centipede, harborth, sunflower, planar, squaregraph, polygon
             - modification de certains graphes (cage, ring, gabriel,
@@ -262,120 +262,120 @@ HISTORIQUE
               mais de PARAM[0] par exemple
             - introduction du format %SEED pour l'option -caption
 
-       v4.0 mars 2016:
-            - nouveaux graphes: pat, star-polygon, convex-polygon
-            - nouvelles options: -check kindepsat, -xy circle, -xy polar,
+       v4.0 mars 2016 :
+            - nouveaux graphes : pat, star-polygon, convex-polygon
+            - nouvelles options : -check kindepsat, -xy circle, -xy polar,
               -xy unif, -xy convex, -xy ratio, -xy zero
             - aide permettant les préfixes comme dans -check routing cluster
 
-       v4.1 avril 2016:
-            - nouvelles options: -xy convex2, -check routing hdlbr/bc
-            - nouveaux graphes: kstar, split, cactus, squashed
+       v4.1 avril 2016 :
+            - nouvelles options : -xy convex2, -check routing hdlbr/bc
+            - nouveaux graphes : kstar, split, cactus, squashed
             - suppression de -check paths2 qui donnait toujours comme -check paths
             - option -check bellman apparaît dans l'aide
 
-       v4.2 mai 2016:
-            - nouvelles options: -check routing agmnt, -format vertex,
+       v4.2 mai 2016 :
+            - nouvelles options : -check routing agmnt, -format vertex,
               -check routing hash mix, -xy unif, -xy polygon
             - amélioration de l'option -check info
             - prise en compte de -xy ratio dans -xy unif et -xy seed
             - affichage de l'écart type dans les stats affiché par -check routing
             - affichage des erreurs sur stderr plutôt que stdout
-            - nouveau graphe: suzuki
+            - nouveau graphe : suzuki
 
-       v4.3 juin 2016:
-            - nouveaux graphes: triplex, jaws, starfish
-            - suppression d'un bug (Abort trap: 6) pour -format dot<type>
+       v4.3 juin 2016 :
+            - nouveaux graphes : triplex, jaws, starfish
+            - suppression d'un bug (Abort trap : 6) pour -format dot<type>
             - modification de l'initialisation du générateur aléatoire qui pouvait
               faire comme -seed 0 sur certains systèmes où clock() est toujours nulle
-            - ajoût de variantes pour -check routing cluster
-            - nouvelles options: -xy cycle, -xy disk, -check stretch, -xy surface
+            - ajout de variantes pour -check routing cluster
+            - nouvelles options : -xy cycle, -xy disk, -check stretch, -xy surface
             - modification de l'option -norm (-norm 2 -> -norm L2, etc.)
             - renomage de -xy polar en -xy disk
 
-       v4.4 juillet 2016:
-            - nouvelle option: -check simplify
-            - nouveaux graphes: schlafli, doily, fork (=tgraph)
+       v4.4 juillet 2016 :
+            - nouvelle option : -check simplify
+            - nouveaux graphes : schlafli, doily, fork (=tgraph)
             - suppression d'un bug pour gosset (mauvais paramétrage)
 
-       v4.5 août 2016:
-            - modification du terminateur de séquence pour bdrg et fdrg: -1 devient '.'
-            - refonte du prototype des fonctions d'adjacence: adj(i,j) -> adj(Q)
+       v4.5 août 2016 :
+            - modification du terminateur de séquence pour bdrg et fdrg : -1 devient '.'
+            - refonte du prototype des fonctions d'adjacence : adj(i,j) -> adj(Q)
             - désactivation des options -apex, -star (et donc de caterpillar)
             - finalisation de l'implémentation de fdrg (et donc de regular et cubic)
-            - redéfinition des graphes: netgraph, egraph, sunlet, cross, tgraph, ygraph
-            - nouveaux graphes: comb, alkane (et ses nombreuses variantes), banana
+            - redéfinition des graphes : netgraph, egraph, sunlet, cross, tgraph, ygraph
+            - nouveaux graphes : comb, alkane (et ses nombreuses variantes), banana
               rlt, circle
             - l'option -fast est effective pour fdrg et bdrg
             - suppression d'un bug pour -xy mesh
             - correction du graphe "interval" qui renvoyait en fait un "circle"
-            - génération d'une aide html à partir du source: gengraph.html
-            - nouvelle option: -norm poly p
+            - génération d'une aide html à partir du source : gengraph.html
+            - nouvelle option : -norm poly p
 
-       v4.6 septembre 2016:
-            - nouvelle option: -check routing scenario until s
-            - nouveaux graphes: uno, unok, behrend
+       v4.6 septembre 2016 :
+            - nouvelle option : -check routing scenario until s
+            - nouveaux graphes : uno, unok, behrend
 
-       v4.7 janvier 2017:
+       v4.7 janvier 2017 :
             - dans -check dfs/bfs, détection d'une source invalide
             - dans -check dfs, calcule et affichage la hauteur des sommets
             - ajoût d'un paramètre pour unok
 
-       v4.8 mars 2017:
+       v4.8 mars 2017 :
             - calcul dans -check stretch du stretch max. minimum
             - correction d'un bug dans -xy convex qui pouvait produire des ensembles
               non convexes et des points en dehors du cercle de rayon 1
-            - nouveaux graphes: ngon
+            - nouveaux graphes : ngon
 
-       v4.9 juin 2017:
+       v4.9 juin 2017 :
             - correction d'un bug pour l'option -xy box et amélioration
               du dessin de la grille pour -xy grid
             - généralisation de -check bellman aux graphes non valués
-            - renomage des options: -dotfilter -> -dot filter,
+            - renommage des options : -dotfilter -> -dot filter,
               -len -> -dot len, -filter hyperbol -> -filter hyper
-            - nouvelles options: -norm hyper, -xy hyper, -dot scale,
+            - nouvelles options : -norm hyper, -xy hyper, -dot scale,
               -label b pour b=3 et b<0, -check volm
-            - nouveaux graphes: hudg, hyperbolic
+            - nouveaux graphes : hudg, hyperbolic
 
-       v5.0 août 2017:
-            - nouveaux graphes: helm, haar
+       v5.0 août 2017 :
+            - nouveaux graphes : helm, haar
             - nouveau format html
 
-       v5.1 août 2018:
+       v5.1 août 2018 :
             - redéfinition (plus simple) du graphe de Turán
             - redéfinition de bidiakis comme graphe cage
             - redéfinition de centipede comme graphe comb (et sans -star)
             - simplification de bellman avec optimisation pour
               utilisation multiples comme dans -check stretch
-            - amélioration de détails dans l'aide html (blocs "!!!" et "Ex:")
+            - amélioration de détails dans l'aide html (blocs "!!!" et "Ex :")
             - changement des paramètres (maintenant avec un . final)
-              pour: grid, aqua, rpartite, cage, ring, ggosset
+              pour : grid, aqua, rpartite, cage, ring, ggosset
             - orientation corrigée avec -directed pour les graphes (et
-              leurs composés) utilisant une représentation implicite:
+              leurs composés) utilisant une représentation implicite :
               kout, ktree, kpath, kpage, hyperbolic, cactus, planar,
               rarytree, apollonian, expander, polygon
             - orientation supportée pour cage et ring (possibilité de cordes<0)
-            - nouveaux graphes: margulis, collatz, syracuse, mst, farkas,
+            - nouveaux graphes : margulis, collatz, syracuse, mst, farkas,
               kakutami_[3|5|7]x+1 (3 graphes), [w|u][psl|dis][d] (8 graphes)
             - redéfinition de l'option -loop avec suppression de -noloop
             - inversion des lignes/colonnes dans uno et unok
             - redéfinition du cuboctahedron à partir de linial
             - aide sur le graphe chvatal qui était abscente
-            - format xy: affichage coordonnées entières si elles le sont
-            - bug corrigé pour -label b avec b<0: affiche exclusif centré ou pas
+            - format xy : affichage coordonnées entières si elles le sont
+            - bug corrigé pour -label b avec b<0 : affiche exclusif centré ou pas
             - bug corrigé pour -xy zero et -xy bord apparu à la v49
             - définitions des graphes oubliés mobius-kantor et dragon
             - utilisation d'une version uniforme pour remplacer random()%k
-            - nouvelle option: -dot scale auto
+            - nouvelle option : -dot scale auto
 
-       v5.2 juin 2019:
-            - nouveaux graphes: dart, kite, domino, hourglass, antenna,
+       v5.2 juin 2019 :
+            - nouveaux graphes : dart, kite, domino, hourglass, antenna,
               parachute, parapluie, klein
             - nouvelles abréviations pour les graphes alkane et option
               -label 1 activée par défaut, correction d'un bug pour le
               graphe methane
             - chargement conditionnel des scripts js dans le format html
-            - nouvelle option: -visuh, -check subdiv
+            - nouvelle option : -visuh, -check subdiv
             - correction d'un bug pour unok, introduit à la version v5.1
             - correction d'un bug pour -check stretch (Bellman-Ford
               avec appels multiples)
@@ -384,19 +384,19 @@ HISTORIQUE
             - correction bug dans la détection de séquence graphique
               qui pouvait affecter fdrg, regular et cubic
 
-       v5.3 janvier 2021:
-            - nouveaux graphes: knng, rectree, odd, biggs, biggs-smith
+       v5.3 janvier 2021 :
+            - nouveaux graphes : knng, rectree, odd, biggs, biggs-smith
             - redéfinition de nng à partir de knng
-            - renommage de headwood et headwood4 en heawood et heawood
-            - nouvelle option: -check prune, -dot dir
+            - renommage de headwood et headwood4 en heawood et heawood4
+            - nouvelle option : -check prune, -dot dir
 
-       v5.4 février 2023:
-            - nouveaux graphes: tree_fibo, tree_part, tree_binom
-            - nouvelles options: -dot attr, -check ball
+       v5.4 février 2023 :
+            - nouveaux graphes : tree_fibo, tree_part, tree_binom
+            - nouvelles options : -dot attr, -check ball
             - génération rapide (-fast) pour tous les graphes basés
               sur une k-orientation et unification pour ceux basés sur
               load (soit au total +15 graphes)
             - correction d'un bug pour arboricity n k, introduit à la
               version v5.1, qui fixait k=1
-            - ajoût du synonyme -check span pour -check sub
-            - ajoût de l'aide pour -check isub
+            - ajout du synonyme -check span pour -check sub
+            - ajout de l'aide pour -check isub

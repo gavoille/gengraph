@@ -323,7 +323,7 @@ OPTIONS
        Permet d'ajouter une légende à un graphe. Cette option n'a
        d'effet qu'avec le format dot et ces variantes. Il est possible
        d'afficher la "seed" avec le format %SEED. On ne peut avoir plus
-       d'une occurrence du même format (%SEED) dans cette option. 
+       d'une occurrence du même format (%SEED) dans cette option.
 ....
        Ex: gengraph gabriel 30 -caption ex1 -visu
            gengraph gabriel 30 -caption "Exemple 2" -visu
@@ -1176,8 +1176,8 @@ OPTIONS
 ....
              v<  (la composante de v est incluse dans celle de u)
              v>  (la composante de v contient celle de u)
-             v=  (les composantes de u et v sont les mêmes) 
-             v|  (les composantes de u et v sont disjointes) 
+             v=  (les composantes de u et v sont les mêmes)
+             v|  (les composantes de u et v sont disjointes)
 ....
           Parmi les règles on trouve par exemple: si deux noeuds du
           graphe des conflits u=(C∪Q,Q) et v=(C'∪Q',Q') sont
@@ -1829,7 +1829,7 @@ OPTIONS
        sommets. De nombreuses options s'y réfèrent.  Ils activent tous
        par défaut l'option -pos. Les graphes orientés activent quant à
        eux tous l'option -directed.
-       
+
 
 
    GRAPHES DE BASE :
@@ -2453,7 +2453,7 @@ OPTIONS
 ....
        Il est possible d'utiliser les alias suivants:
 ....
-       !!!  n-alkane n ......... (= alkane normal n) 
+       !!!  n-alkane n ......... (= alkane normal n)
             cyclo-alkane n ..... (= alkane cyclo n)
             iso-alkane n ....... (= alkane iso n)
             neo-alkane n ....... (= alkane neo n)
@@ -4131,8 +4131,8 @@ OPTIONS
        précisément n sommets. Si n<0, la relation est itérée pour tous
        les entiers de [1,|n|] dans la limite de n² sommets.
 ....
-       Ex: gengraph syracuse 18 -label 1 -visu 
-           gengraph syracuse -18 -label 1 -visu 
+       Ex: gengraph syracuse 18 -label 1 -visu
+           gengraph syracuse -18 -label 1 -visu
 ....
        Le rayon de la boule de volume n (excluant les valeurs
        multiples de 3 qui n'ont toujours qu'un seul prédécesseur) est

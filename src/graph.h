@@ -1,0 +1,118 @@
+#ifndef GENGRAPH_GRAPH_H
+#define GENGRAPH_GRAPH_H
+
+
+/*
+  Ajoute une arête uv au graphe G à la fin des listes de u et de v, en
+  supposant qu'il y a assez de place. Attention ! seuls les champs
+  G->d et G->L sont mis à jour. Les champs comme G->m, G->sort peuvent
+  ne pas être cohérents.
+*/
+#define ADD_EDGE(G,u,v)         \
+  do{                           \
+    G->L[u][G->d[u]++]=v;       \
+    G->L[v][G->d[v]++]=u;       \
+  }while(0)
+
+/* Comme ADD_EDGE, mais sans ajouter u à la liste de v. */
+#define ADD_ARC(G,u,v)           \
+  do{                           \
+    G->L[u][G->d[u]++]=v;       \
+  }while(0)
+
+
+/* graphe ou famille de graphes */
+
+typedef struct _graph graph;
+struct _graph {
+  int id;    // numéro du graphe, utilisé pour les familles de graphes
+  int n;     // nb de sommets, <0 si non défini
+  int m;     // nb d'arêtes, <0 si non défini
+  int *d;    // d[u]=degré du sommet u
+  int **L;   // L[u][i]=i-ème voisin du sommet u, i=0...d[u]-1
+  int sort;  // vrai ssi les listes d'adjacences sont triées
+  int sym;   // vrai ssi les listes d'adjacence du graphe sont symétriques
+  double **W;// W[u][i]=poids du i-ème voisin du sommet u, i=0...d[u]-1
+  double *xpos,*ypos; // tableau de positions des sommets (graphe géométrique)
+  int f;     // nombre de graphes de la famille, =0 si graphe normal
+  graph **G; // G[i]=i-ème graphe de la famille, i=0..f-1
+
+  // les champs suivants sont utilisés pour communiquer des valeurs
+  // ou des résultats à travers les appels de fonctions
+
+  int int1;  // paramètre: entier
+  int* pint1;// paramètre: tableau d'entiers
+};
+
+
+
+/* fonction de test sur un graphe */
+
+typedef int test(graph*);
+
+
+
+/* chemin simple d'un graphe G */
+
+typedef struct{
+  int n;  /* nombre de sommets du chemin */
+  int *P; /* liste ordonnée des sommets du chemin */
+  int *V; /* V[u]=i si le sommet u de G est le i-ème (i dans [0,G->n[)
+             sommet du chemin (V[P[i]]=i), V[u]=-1 si u n'est dans le
+             chemin  */
+  int **aux; /* tableau auxiliaire utilisé (et géré) par NextPath() */
+} path;
+
+
+
+/* token pour le type "list" */
+
+enum{
+  T_NODE,  // item est un sommet u
+  T_EDGE,  // item est un sommet v connecté au précédent de la liste par une arête: u-v
+  T_ARC,   // item est un sommet v connecté au précédent de la liste par un arc: u->v
+  T_ID,    // item est l'identifiant d'un nouveau graphe d'une famille
+  T_NB,    // item est le nombre de graphes de la famille, item toujours en tête de liste
+  T_OPENE, // item est le premier sommet v d'un groupe arête: u-(v ...
+  T_OPENA, // item est le premier sommet v d'un groupe arc: u->(v ...
+
+  // token non encore géré
+
+  T_UNIV,  // u-* = item est un sommet universel u-(0 ... n)
+  T_UNOUT, // u->* item est un sommet universel u->(0 ... n-1)
+  T_UNIN,  // *->u item est un sommet universel u<-(0 ... n-1)
+};
+
+
+/* code pour les fonctions de hashage */
+
+enum{
+  H_PRIME,
+  H_SHUFFLE,
+  H_MIX,
+  H_MOD,
+};
+
+
+/* code pour les normes et graphes géométriques */
+
+enum{
+  NORM_FAIL,  // norme indéterminée
+  NORM_L1,    // norme L1
+  NORM_L2,    // norme L2
+  NORM_LMAX,  // norme Lmax
+  NORM_LMIN,  // norme Lmin
+  NORM_POLY,  // norme polygonale
+  NORM_HYPER, // norme hyperbolique
+};
+
+
+typedef struct _list { int item,type; struct _list *next; } list; // liste chaînée
+typedef struct{ double x,y; } point; // un point du plan
+typedef struct{ int u,v; double w; } edge; // une arête avec un poids
+typedef struct{ int i,j; } couple; // un couple d'indices
+typedef struct{ int x,y; long z; } triplet; // un triplet d'entiers (avec un long)
+typedef struct{ unsigned r:8,g:8,b:8; } color; // couleur avec champs r,g,b de 8 bits
+
+
+#endif
