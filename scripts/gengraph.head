@@ -1,0 +1,51 @@
+<meta charset="utf-8">
+<title>GenGraph</title>
+<meta name="description" content="GenGraph, Graph Generator">
+<link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,400italic,600,700,700italic">
+<link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Patua+One">
+
+<style>
+body {
+    background-color: #fdfdfd;
+    color: #111;
+    font-family: "Open Sans",sans-serif;
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.4;
+    margin-left: 50px;
+    margin-right: 50px;
+}
+h1, h2, h3 {
+    font-family: "Patua One";
+    font-weight: normal;
+}
+h1 { margin-left: -40px; margin-top: 21px; margin-bottom: 19px; }
+h2 { margin-left: -30px; margin-top: 19px; margin-bottom: 17px; }
+h3 { margin-left: -20px; margin-top: 17px; margin-bottom: 15px; }
+h4 { margin-left: -10px; margin-top: 15px; margin-bottom: 13px; }
+
+h1 a, h2 a, h3 a, h4 a, a {
+    font-weight: normal;
+}
+a {
+    color: #222;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0s ease 0s, all 0.2s ease 0s;
+}
+a:hover, .ex {
+    color: #03659f;
+    text-decoration: none;
+    text-shadow: 0 0 0 #999;
+}
+footer {
+    font-size: 12px;
+    text-align: center;
+}
+pre {
+    border: medium none;
+    padding: 8px 8px;
+    margin: 0 0;
+    line-height: 1.2;
+}
+</style>
