@@ -7,7 +7,13 @@
 function EscapeHtml(s) {
     gsub(/&/, "\\&amp;", s);
     gsub(/</, "\\&lt;", s);
+    gsub(/"/, "\\&quot;", s);
     return s;
+}
+
+function GetId(s) {
+    gsub(/ /, "_", s);
+    return EscapeHtml(s);
 }
 
 function SafeGetline(filename) {
@@ -31,11 +37,14 @@ function MultilineHeading(regexp, number) {
 }
 
 BEGIN {
-    while (getline < "manual-header.txt") print;
 }
 
 END {
+    template = "manual-template.html";
     manual = "../MANUAL.txt";
+    history = "../CHANGELOG.txt";
+
+    while ((getline < template) && $0 != "....") print;
 
     SafeGetline(manual);
     if (match($0, /^(.* )?([^ ]+:\/\/[^ ]+)( .*)?$/, line)) {
@@ -45,12 +54,32 @@ END {
     }
     print "  <address>" $0 "</address>";
 
+    while ((getline < template) && $0 != "....") print;
+
+    print "  <ul class=\"toc\">";
     while (getline < manual) {
         if (match($0, /^[^. ]/)) {
-            print "  <h1>" EscapeHtml($0) "</h1>";
+            print "    <li class=\"to_h1\"><a href=\"#" GetId($0) "\">" EscapeHtml($0) "</a></li>";
+        } else if (match($0, /^   ([^ ].*)$/, line)) {
+            $0 = line[1];
+            print "    <li class=\"to_h2\"><a href=\"#" GetId($0) "\">" EscapeHtml($0) "</a></li>";
+        }
+    }
+    close(manual);
+    getline < history;
+    print "    <li class=\"to_h1\"><a href=\"#" GetId($0) "\">" EscapeHtml($0) "</a></li>";
+    close(history);
+    print "  </ul>";
+
+    SafeGetline(manual);
+
+    while (getline < manual) {
+        if (match($0, /^[^. ]/)) {
+            print "  <h1 id=\"" GetId($0) "\">" EscapeHtml($0) "</h1>";
 
         } else if (match($0, /^   ([^ ].*)$/, line)) {
-            print "  <h2>" EscapeHtml(line[1]) "</h2>";
+            $0 = line[1];
+            print "  <h2 id=\"" GetId($0) "\">" EscapeHtml($0) "</h2>";
 
         } else if (match($0, /gengraph \[-options\] graph.*$/, line)){ # usage
             print "  <h3>" EscapeHtml(line[0]) "</h3>";
@@ -111,25 +140,23 @@ END {
         inP = 0;
     }
 
-    history = "../CHANGELOG.txt";
-
     SafeGetline(history);
-    print "  <h1>" $0 "</h1>";
+    print "  <h1 id=\"" GetId($0) "\">" EscapeHtml($0) "</h1>";
 
     while (getline < history) {
         if (match($0, /^ {7}([^ ].*)$/, line)) {
-            print "  <h3>" line[1] "</h3>";
+            print "  <h3>" EscapeHtml(line[1]) "</h3>";
 
         } else if ($0 != "") {
-            print "  <pre>" $0;
+            print "  <pre>" EscapeHtml($0);
             SafeGetline(history);
             while ($0 != "") {
-                print $0;
+                print EscapeHtml($0);
                 SafeGetline(history);
             }
-            print "  </pre>";
+            print "</pre>";
         }
     }
 
-    while (getline < "manual-footer.txt") print;
+    while (getline < template) print;
 }
