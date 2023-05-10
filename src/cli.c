@@ -1,9 +1,5 @@
 #include "cli.h"
-#include "common.h"
-
-
-extern int FORMAT;
-extern cstring DOTFILTER;
+#include "settings.h"
 
 
 double VSIZESTD=0.05, VSIZEXY=0.12, LEN=1.0;
@@ -164,12 +160,11 @@ string MakeCMD(string s, int const deb, int const fin)
 {
   static char r[CMDMAX];
   if(s==NULL) { s=r; VIDE(s); }
+  int pos = strlen(s);
 
-  int i;
-  for(i=deb;i<fin;i++)
-    if(index(ARGV[i],' ')) /* si l'argument est en plusieurs mots */
-      strcat(strcat(strcat(s,"'"),ARGV[i]),"' ");
-    else strcat(strcat(s,ARGV[i])," ");
+  for(int i=deb;i<fin;i++)
+    // ajout de guillemets simples si l'argument est en plusieurs mots
+    pos += sprintf(s + pos, strchr(ARGV[i],' ') ? "'%s' " : "%s ", ARGV[i]);
 
   return s;
 }
@@ -262,15 +257,15 @@ void Grep(int i)
   /* rem: sed -E n'est pas standard */
 
   if(j==i)
-    pos += sprintf(s + pos, "sed -nE '/^[.]{4}%s($|[ ])/,/^$/p'|", mot);
+    pos += sprintf(s + pos, "sed -nE '/^[.]{4}%s($|[ ])/,/^$/p' |", mot);
   else{
-    pos += sprintf(s + pos, "sed -nE '/^[ ]{7}%s($|[ ])/,/(^$)|(^[ ]{7}%s)/p'|sed -n '2,$p'|", mot, fin);
+    pos += sprintf(s + pos, "sed -nE '/^[ ]{7}%s($|[ ])/,/(^$)|(^[ ]{7}%s)/p' | sed -n '2,$p' | ", mot, fin);
     // le awk est pour enlever éventuellement l'avant dernière ligne "...."
-    pos += sprintf(s + pos, "awk '{if(NR>1)print $0;else if(!match($0,/^[.]{4}/))print $0;}'|head -n -1|");
+    pos += sprintf(s + pos, "awk '{if(NR>1)print $0;else if(!match($0,/^[.]{4}/))print $0;}' | head -n -1 | ");
   }
 
-  pos += sprintf(s + pos, "sed -E 's/^[.]{4}/    /g'|sed 's/!!!/   /g'"
-    "|awk '{n++;print $0;}END{if(!n) print\"Erreur : argument incorrect.\\nAide sur %s non trouvée.\\n\";}'", mot);
+  pos += sprintf(s + pos, "sed -E 's/^[.]{4}/    /g' | sed 's/!!!/   /g' | "
+    "awk '{n++;print $0;}END{if(!n)print\"Erreur : argument incorrect.\\nAide sur %s non trouvée.\\n\";}'", mot);
   printf("\n");
   system(s);
 
@@ -387,7 +382,7 @@ void PipeDot(int j)
   */
 
   string s = MakeCMD(NULL, 0, ARGC); // ne pas libérer ce pointeur
-  sprintf(s + strlen(s), " | dot -T %s -K %s", type, DOTFILTER);
+  sprintf(s + strlen(s), " | dot -T %s -K %s", type, sett.DOTFILTER);
   system(s);
   exit(EXIT_SUCCESS);
 }
@@ -398,7 +393,7 @@ enum { CMD_VISU, CMD_VISUH, CMD_MAINCC };
 void ExtendCmd(int manner, int j)
 {
   CheckHelp(&j); j--; /* vérifie l'aide, ARGV[j]="-visu", "-visuh" ou "-maincc" */
-  if((manner == CMD_VISU || manner == CMD_VISUH) && FORMAT==F_no) Erreur(24);
+  if((manner == CMD_VISU || manner == CMD_VISUH) && sett.FORMAT==F_no) Erreur(24);
 
   cmd_string cmd_beg, cmd_end, full_cmd = "echo '?!ExtendCmd!?'";
   MakeCMD(cmd_beg, 0, j);
@@ -406,7 +401,7 @@ void ExtendCmd(int manner, int j)
   switch (manner){
   case CMD_VISU:
     snprintf(full_cmd, CMDMAX, "%s -format %sdot %s | dot -Tpdf -K %s -o %s",
-      cmd_beg, FORMAT==F_userdot ? "user" : "", cmd_end, DOTFILTER, GRAPH_PDF);
+      cmd_beg, sett.FORMAT==F_userdot ? "user" : "", cmd_end, sett.DOTFILTER, GRAPH_PDF);
     break;
   case CMD_VISUH:
     snprintf(full_cmd, CMDMAX, "%s -format html %s > %s", cmd_beg, cmd_end, GRAPH_HTML);
@@ -424,11 +419,11 @@ void Visu(int j)
   Gère l'option "-visu". Utilise la commande: dot.
 
   On réécrit la ligne de commande:
-  1. en remplaçant "-visu" par "-format userdot" si le FORMAT
+  1. en remplaçant "-visu" par "-format userdot" si le sett.FORMAT
      est "userdot" et par "-format dot" sinon
   2. puis en ajoutant à la fin: "| dot -Tpdf -K <filter> -o g.pdf"
 
-  Si le FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
+  Si le sett.FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
   ou "loadc" par exemple), alors il y a un problème puisqu'il faut
   qu'un graphe soit généré.
 */
@@ -444,7 +439,7 @@ void Visuh(int j)
   1. en remplaçant "-visu" par "-format html"
   2. puis en ajoutant à la fin: "> g.html"
 
-  Si le FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
+  Si le sett.FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
   ou "loadc" par exemple), alors il y a un problème puisqu'il faut
   qu'un graphe soit généré.
 */

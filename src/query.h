@@ -73,10 +73,14 @@ enum{
 };
 
 
-int LoadXY(query* const Q, cstring file);
-
 query *new_query(void);
 void free_query(query* const Q);
+
+int InitXY(query* const Q);
+int LoadXY(query* const Q, cstring file);
+
+double PosAspect(const query* Q);
+void BoundingBox(const query* Q);
 
 
 #endif
