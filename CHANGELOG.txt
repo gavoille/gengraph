@@ -388,7 +388,7 @@ HISTORIQUE
             - nouveaux graphes : knng, rectree, odd, biggs, biggs-smith
             - redéfinition de nng à partir de knng
             - renommage de headwood et headwood4 en heawood et heawood4
-            - nouvelle option : -check prune, -dot dir
+            - nouvelles options : -check prune, -dot dir
 
        v5.4 février 2023 :
             - nouveaux graphes : tree_fibo, tree_part, tree_binom

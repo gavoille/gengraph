@@ -5,7 +5,7 @@
 # apparaissent bien dans l'aide et inversement. Vérifie aussi si
 # l'aide contient des lignes vides.
 #
-#   Usage : awk -f do_check1.awk gengraph.c
+#   Usage : awk -f manual-vs-source.awk gengraph.c
 #
 ##########################################################
 

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>GenGraph</title>
+  <meta name="description" content="GenGraph, Graph Generator">
+  <link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,400italic,600,700,700italic">
+  <link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Patua+One">
+
+  <style>
+    body {
+      background-color: #fdfdfd;
+      color: #111;
+      font-family: "Open Sans", sans-serif;
+      font-size: 16px;
+      font-weight: 300;
+      line-height: 1.4;
+      margin-left: 50px;
+      margin-right: 50px;
+    }
+
+    h1, h2, h3 {
+      font-family: "Patua One";
+      font-weight: normal;
+    }
+    h1 { margin: 21px 0 19px -40px; }
+    h2 { margin: 19px 0 17px -30px; }
+    h3 { margin: 17px 0 15px -20px; }
+    h4 { margin: 15px 0 13px -10px; }
+
+    pre {
+      line-height: 1.2;
+    }
+    address {
+      margin-left: -20px;
+      margin-bottom: 2em;
+    }
+
+    .ex {
+      color: #03659f;
+    }
+  </style>
+</head>
+
+<body>
