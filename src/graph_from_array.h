@@ -5,23 +5,7 @@
 #include "query.h"
 
 
-/***********************************
-           GRAPHES DÉFINIS
-      À PARTIR D'UN TABLEAU FIXE
-***********************************/
-
-
-enum{
-  GFA_END   = -1, // fin du graphe
-  GFA_CUT   = -2, // fin d'une séquence
-  GFA_PATH  = -3, // chemin de sommets consécutifs
-  GFA_HAM   = -4, // cycle Hamiltonien
-  GFA_STAR  = -5, // étoile
-  GFA_WHEEL = -6, // camembert
-};
-
-
-int GraphFromArray(query* Q, const int* T);
+int GraphFromArray(query* Q, int const* T);
 
 
 #define GFA(name) \

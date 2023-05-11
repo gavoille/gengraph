@@ -8,20 +8,15 @@
 /*
   Ajoute une arête uv au graphe G à la fin des listes de u et de v, en
   supposant qu'il y a assez de place. Attention ! seuls les champs
-  G->d et G->L sont mis à jour. Les champs comme G->m, G->sort peuvent
-  ne pas être cohérents.
+  G->d et G->L sont mis à jour. La cohérence éventuelle de champs comme
+  G->m, G->sort n'est pas conservée.
 */
 #define ADD_EDGE(G,u,v)         \
-  do{                           \
-    G->L[u][G->d[u]++]=v;       \
-    G->L[v][G->d[v]++]=u;       \
-  }while(0)
+  do{ ADD_ARC(G,u,v); ADD_ARC(G,v,u); }while(0)
 
 /* Comme ADD_EDGE, mais sans ajouter u à la liste de v. */
 #define ADD_ARC(G,u,v)           \
-  do{                           \
-    G->L[u][G->d[u]++]=v;       \
-  }while(0)
+  do{ G->L[u][G->d[u]++]=v; }while(0)
 
 
 /* graphe ou famille de graphes */

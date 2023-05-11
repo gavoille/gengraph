@@ -21,4 +21,7 @@ typedef struct {
 extern graph_color_props COLOR;
 
 
+color* GradColor(color const* T, int n, int m);
+
+
 #endif

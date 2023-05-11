@@ -36,3 +36,61 @@ graph_color_props COLOR = {
   .PALETTE = COLOR.COLOR_RGB,
   .NPAL = ARRAY_SIZE(COLOR.COLOR_RGB),
 };
+
+
+color* GradColor(const color* T, int n, int m)
+/*
+  Retourne un tableau de m couleurs formant un dégradé obtenu à partir
+  d'un tableau T de n couleurs. Pour avoir un dégradé simple d'une
+  couleur allant de T[0] à T[1] il faut initialiser T[0],T[1] et poser
+  n=2. Pour avoir un dégradé cyclique, il suffit de répéter la couleur
+  T[0] en dernière position de T (et ajouter 1 à n, donc d'avoir
+  T[n-1]=T[0]). Il faut dans tous les cas n>1 et m>0. On peut avoir
+  m<n. Dans ce cas on prend la première couleur de T, puis la i-ème
+  couleur est (i*(n-1))/(m-1).
+*/
+{
+  color c1,c2;
+  int i,j,k,r,q,n1,m1,dr,dg,db;
+
+  if(T==NULL) return NULL; /* normalement ne sert à rien */
+
+  NALLOC(color,P,m);
+  c2=P[0]=T[0];
+  if(m==1) return P;
+  /* maintenant m >= 2 */
+
+  m1=m-1; n1=n-1; /* valeurs utilisées souvent */
+
+  if(m<=n){ /* cas où il y a moins de couleurs demandées que dans T */
+    for(i=1;i<m;i++) /* m-1 fois */
+      P[i]=T[(i*n1+m1-1)/m1]; /* le "+m-2" est pour arrondir à l'entier sup. */
+    return P;
+  }
+
+  /*
+    Cas m>n.  Soient B_1,B_2,...B_(n-1) les n-1>0 blocs de couleurs,
+    B_i commençant juste après la couleurs T[i-1] et se terminant avec
+    la couleur T[i]. On doit répartir m-1 couleurs dans ces n-1 blocs,
+    la couleurs T[0] étant déjà dans P. On met alors
+    floor((m-1)/(n-1)) couleurs par blocs, et une de plus pour B_i si
+    i<=(m-1)%(n-1).
+   */
+  r=m1%n1; /* il reste r couleurs */
+  q=(m1/n1)+(r>0); /* nombre de couleurs par blocs (+1 au départ si r>0) */
+  for(i=j=k=1;i<n;i++){ /* on traite le bloc B_i, P[k]=prochaine couleur libre */
+    c1=c2;   /* c1=T[i-1] */
+    c2=T[i]; /* c2=T[i] */
+    dr=c2.r-c1.r;
+    dg=c2.g-c1.g;
+    db=c2.b-c1.b;
+    for(j=1;j<=q;j++){ /* extrapolation linéaire de q points dans ]c1,c2] */
+      P[k].r=c1.r+(j*dr)/q;
+      P[k].g=c1.g+(j*dg)/q;
+      P[k].b=c1.b+(j*db)/q;
+      k++;
+    }
+    if(i==r) q--; /* une couleur de moins pour B_{r+1}...B_{n-1} */
+  }
+  return P;
+}

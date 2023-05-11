@@ -105,19 +105,6 @@ inline double det(double a1, double a2, double b1, double b2)
 }
 
 
-int fcmp_int(void const *P, void const *Q);
-int fcmp_int_inv(void const *P, void const *Q);
-int fcmp_double(void const *P, void const *Q);
-int fcmp_point(point const *P, point const *Q);
-int fcmp_profile(void const *P, void const *Q);
-int fcmp_graphid(void const *P, void const *Q);
-int fcmp_stretch(void const *P, void const *Q);
-int fcmp_tabint(void const *P, void const *Q);
-int fcmp_tabinteq(void const *P, void const *Q);
-int fcmp_edge(void const *e1, void const *e2);
-int fcmp_angle(void const *P, void const *Q);
-
-
 /*
   Rappels de géométrie 2D:
   (voir aussi distgone() et rlt())
@@ -160,12 +147,23 @@ int fcmp_angle(void const *P, void const *Q);
 */
 
 
-/* comme QSORT(), mais pour qsort2() */
+int fcmp_int(void const *P, void const *Q);
+int fcmp_int_inv(void const *P, void const *Q);
+int fcmp_double(void const *P, void const *Q);
+int fcmp_point(point const *P, point const *Q);
+int fcmp_profile(void const *P, void const *Q);
+int fcmp_graphid(void const *P, void const *Q);
+int fcmp_stretch(void const *P, void const *Q);
+int fcmp_tabint(void const *P, void const *Q);
+int fcmp_tabinteq(void const *P, void const *Q);
+int fcmp_edge(void const *e1, void const *e2);
+int fcmp_angle(void const *P, void const *Q);
+
+void qsort2(void* T1, int w1, void* T2, int w2, int n, int (*fcmp)(void const*, void const*));
 #define QSORT2(T1,T2,n,f) qsort2(T1,sizeof(*(T1)),T2,sizeof(*(T2)),n,f)
 
-void qsort2(void* const T1,int const w1,
-            void* const T2,int const w2,
-            int const n,int (*fcmp)(void const*,void const*));
+
+int graphical(int const* S, int k);
 
 
 #endif
