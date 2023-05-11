@@ -3,6 +3,9 @@
           FONCTIONS adj()
 ***********************************/
 
+// Pour avoir la liste de toutes les fonctions d'adjacence:
+// grep '^int.*(query\* const Q)' gengraph.c
+
 #include "graph_adjacency.h"
 
 
@@ -1180,4 +1183,116 @@ graph* subdivision(graph* H, int n, int code)
   free(R);
   GraphRealloc(G,G->d);
   return G;
+}
+
+
+int free_pos(query* Q)
+/*
+  Routine permettant de libérer les tableaux Q->xpos, SETT.XSEED, ...
+
+  La fonction devrait toujours être exécutée dans une fonction
+  d'adjacence avec Q->code=QUERY_END. Renvoie 0 si tout c'est bien
+  passé, 1 sinon.
+*/
+{
+  free(Q->xpos), free(Q->ypos);
+  free(SETT.XSEED); free(SETT.YSEED);
+  Q->xpos=Q->ypos=SETT.XSEED=SETT.YSEED=NULL;
+  return 0;
+}
+
+
+int free_rep(query* Q)
+/*
+  Routine permettant de libérer le tableau Q->rep. Renvoie 0 si tout
+  c'est bien passé, 1 sinon.
+*/
+{
+  free(Q->rep);
+  Q->rep=NULL;
+  Q->k=0;
+  return 0;
+}
+
+
+int adjacency_rep(query* Q)
+/*
+  Fonction d'adjacence entre Q->i et Q->j commune à beaucoup de
+  graphes. Elle est basée sur une k-orientation, chaque sommet u ayant
+  une liste d'au plus k voisins stockés dans Q->rep[u][0..k[ où
+  k=|Q->k|. Cette k-orientation peut comprendre des boucles et des
+  arcs symétriques.
+
+  Le résultat, renvoyé dans Q->a, dépend de Q->directed: si le graphe
+  est symétrique (Q->directed est faux), alors on fait un double
+  test. La fonction modifie Q->a et renvoie toujours 0. On arrête le
+  parcours de Q->rep[Q->i][t] que lorsque t=Q->k-1. Si Q->k<0, on
+  arrête le parcours à la première valeur <0 rencontrée ou si
+  t=|Q->k|-1.
+*/
+{
+  int const b=(Q->k<0);
+  int const k=abs(Q->k);
+  int t;
+
+  // cherche j dans rep[i]
+  for(t=0;t<k;t++){
+    if(Q->rep[Q->i][t]<0){ if(b) break; else continue; }
+    if(Q->rep[Q->i][t]==Q->j) RET_a(1);
+  }
+  if(Q->directed) RET_a(0); // on s'arrête là si orienté
+
+  // cherche i dans rep[j] si non orienté
+  for(t=0;t<k;t++){
+    if(Q->rep[Q->j][t]<0){ if(b) break; else continue; }
+    if(Q->rep[Q->j][t]==Q->i) RET_a(1);
+  }
+  RET_a(0);
+}
+
+
+int graph_rep(query* Q)
+/*
+  Construit Q->G d'après la représentation implicite Q->rep, comme
+  utilisée dans adjacency_rep(Q). Renvoie 0 si tout c'est bien passé
+  et 1 si Q->G existait déjà (non NULL). On recopie essentiellement
+  Q->rep[u] dans Q->G->L[u] en sautant les valeurs <0 (père non
+  existant).
+*/
+{
+  int const b=(Q->k<0);  // vrai si mode "-1"
+  int const k=abs(Q->k); // taille de Q->rep[u]
+  int const n=Q->n;      // nombre de sommets
+  int d,c,v;
+
+  if(Q->G) return 1; // il y a déjà un graphe
+  Q->G=new_graph(n);
+  Q->G->sym=0; // les listes de G ne sont pas a priori symétrique
+
+  for(int u=0;u<n;u++){ // pour chaque sommet
+
+    // calcule le degré a priori de u
+    if(b) for(d=0; d<k && Q->rep[u][d]>=0; d++);
+    else d=Q->k;
+    Q->G->d[u]=d;
+
+    // alloue G->L[u]
+    ALLOC(Q->G->L[u],d);
+
+    c=0; // compte le degré sans les valeurs <0
+    for(int j=0;j<d;j++){
+      v=Q->rep[u][j]; // v=j-ième voisin
+      if(v<0) continue; // saute les voisins <0
+      else Q->G->L[u][c++]=v; // ajoute le voisin v
+    }
+    if(c<d){ // si rencontré des voisins <0, alors réduit la liste
+      Q->G->d[u]=c; // mise à jour du degré
+      REALLOC(Q->G->L[u],c); // réallocation
+    }
+
+    //PRINTT(Q->G->L[u],c);
+  }
+  //PrintGraph(Q->G);
+
+  return 0;
 }

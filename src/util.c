@@ -8,11 +8,11 @@ string my_asprintf(string format, ...)
 {
   va_list ap;
   va_start(ap, format);
-  int len = snprintf(NULL, 0, format, ap) + 1;
+  int len = vsnprintf(NULL, 0, format, ap) + 1;
   va_end(ap);
   NALLOC(char, result, len);
   va_start(ap, format);
-  snprintf(result, len, format, ap);
+  vsnprintf(result, len, format, ap);
   va_end(ap);
   return result;
 }

@@ -4,8 +4,7 @@
 
 double VSIZESTD=0.05, VSIZEXY=0.12, LEN=1.0;
 
-int ARGC;
-cstring *ARGV;
+cli_data CLI;
 
 
 void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
@@ -147,7 +146,7 @@ string MakeCMD(string s, int deb, int fin)
 /*
   Routine permettant de recomposer la ligne de commande, en
   particulier pour obtenir le nom du graphe généré (avec les
-  options). On ajoute à la fin de la chaîne s les arguments ARGV[i]
+  options). On ajoute à la fin de la chaîne s les arguments CLI.argv[i]
   pour i∈[deb,fin[. Si s=NULL alors un pointeur statique sur la chaîne
   est renvoyée, pointeur qui n'a donc pas besoin d'être libéré.
 
@@ -163,7 +162,7 @@ string MakeCMD(string s, int deb, int fin)
 
   for(int i=deb;i<fin;i++)
     // ajout de guillemets simples si l'argument est en plusieurs mots
-    pos += sprintf(s + pos, strchr(ARGV[i],' ') ? "'%s' " : "%s ", ARGV[i]);
+    pos += sprintf(s + pos, strchr(CLI.argv[i],' ') ? "'%s' " : "%s ", CLI.argv[i]);
 
   return s;
 }
@@ -175,25 +174,25 @@ string MakeCMD(string s, int deb, int fin)
 
 void Grep(int i)
 /*
-  Cherche le mot ARGV[i] dans l'aide contenu dans le source du
+  Cherche le mot CLI.argv[i] dans l'aide contenu dans le source du
   programme, puis termine par exit(). Utilise les commandes: sed,
   tail, awk.
 
   Plusieurs cas peuvent se présenter:
 
-  Cas 0: si un ARGV[j]="-", pour j=0..i, on le saute car cela ne peut
+  Cas 0: si un CLI.argv[j]="-", pour j=0..i, on le saute car cela ne peut
    être ni une option ni un graphe dont on peut trouver l'aide.
 
-  Cas 1: ARGV[i] est une option, ou aucun ARGV[j] avec j<i n'est pas
-   une option.  Alors on affiche l'aide allant de "^....ARGV[i]($| )"
+  Cas 1: CLI.argv[i] est une option, ou aucun CLI.argv[j] avec j<i n'est pas
+   une option.  Alors on affiche l'aide allant de "^....CLI.argv[i]($| )"
    à "^$".
 
-  Cas 2: ARGV[j] est une option mais pas ARGV[i] avec j<i. Dans ce
-   cas, on pose mot=ARGV[j]" "ARGV[j+1]" "..." "ARGV[i]. Alors on
+  Cas 2: CLI.argv[j] est une option mais pas CLI.argv[i] avec j<i. Dans ce
+   cas, on pose mot=CLI.argv[j]" "CLI.argv[j+1]" "..." "CLI.argv[i]. Alors on
    affiche l'aide allant de "[ ]{7}mot($| )" à "^$" ou "^[ ]{7}-fin"
    avec fin défini de sorte que mot ne soit pas un préfixe.
 
-  En fait on bride la recherche de l'option à ARGV[i-1] ou ARGV[i-2]
+  En fait on bride la recherche de l'option à CLI.argv[i-1] ou CLI.argv[i-2]
   seulement, si bien que j=i, i-1 ou i-2.
 */
 {
@@ -202,45 +201,45 @@ void Grep(int i)
   // enlève les arguments "-" de la liste des arguments
 
   for(t=j=0;t<=i;t++)
-    if(strcmp(ARGV[j],"-")) j++;
-    else ARGV[j]=ARGV[t],i--;
+    if(strcmp(CLI.argv[j],"-")) j++;
+    else CLI.argv[j]=CLI.argv[t],i--;
   j=i;
 
   DEBUG(
-        for(t=0;t<=i;t++) printf("%s ",ARGV[t]);
+        for(t=0;t<=i;t++) printf("%s ",CLI.argv[t]);
         printf("\n");
         fflush(stdout);
         );
 
   do{ // calcule j=i, i-1 ou i-2
-    if((i>0)&&(*ARGV[i-0]=='-')){ j=i-0; break; }
-    if((i>1)&&(*ARGV[i-1]=='-')){ j=i-1; break; }
-    if((i>2)&&(*ARGV[i-2]=='-')){ j=i-2; break; }
+    if((i>0)&&(*CLI.argv[i-0]=='-')){ j=i-0; break; }
+    if((i>1)&&(*CLI.argv[i-1]=='-')){ j=i-1; break; }
+    if((i>2)&&(*CLI.argv[i-2]=='-')){ j=i-2; break; }
   }while(0);
 
   // construit mot
 
   NALLOC(char,mot,CMDMAX); VIDE(mot);
   for(t=j;t<=i;t++){
-    strcat(mot,ARGV[t]);
+    strcat(mot,CLI.argv[t]);
     if(t<i) strcat(mot," ");
   }
 
   // construit fin (à faire seulement si j<i)
-  // si ARGV[j]="-option abc xy"
+  // si CLI.argv[j]="-option abc xy"
   // alors fin="-option ([^a]|a[^b]|ab[^c]abc) ([^x]|x[^y])"
 
   NALLOC(char,fin,CMDMAX); VIDE(fin);
   int pos = 0;
   if(j<i){
-    pos += sprintf(fin + pos, "%s (", ARGV[j]);
+    pos += sprintf(fin + pos, "%s (", CLI.argv[j]);
     t=j+1; k=0;
-    while(ARGV[t][k]){
-      pos += sprintf(fin + pos, "%.*s[^%c]|", k, ARGV[t], ARGV[t][k]);
+    while(CLI.argv[t][k]){
+      pos += sprintf(fin + pos, "%.*s[^%c]|", k, CLI.argv[t], CLI.argv[t][k]);
       k++;
-      if(ARGV[t][k]==0){
+      if(CLI.argv[t][k]==0){
         if(t==i) break;
-        pos += sprintf(fin + pos, "%s) (", ARGV[t]);
+        pos += sprintf(fin + pos, "%s) (", CLI.argv[t]);
         t++; k=0;
       }
     }
@@ -280,13 +279,13 @@ void Grep(int i)
 
 cstring GetArgInc(int *i)
 /*
-  Retourne ARGV[i], s'il existe, puis incrémente i. Si l'argument
-  n'existe pas ou si ARGV[i]="?", on affiche l'aide en ligne sur le
+  Retourne CLI.argv[i], s'il existe, puis incrémente i. Si l'argument
+  n'existe pas ou si CLI.argv[i]="?", on affiche l'aide en ligne sur le
   dernier argument demandé et l'on s'arrête.
 */
 {
-  if(((*i)==ARGC)||(strcmp(ARGV[*i],"?")==0)) Grep((*i)-1);
-  return ARGV[(*i)++];
+  if(((*i)==CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
+  return CLI.argv[(*i)++];
 }
 
 
@@ -308,21 +307,21 @@ void NextArg(int *i)
 void CheckHelp(int *i)
 /*
   Incrémente i puis vérifie si l'argument est "?". Si tel est le cas,
-  une aide est affichée sur ARGV[i] (avant incrémentation).  Cette
+  une aide est affichée sur CLI.argv[i] (avant incrémentation).  Cette
   fonction devrait être typiquement appellée lorsqu'on vérifie l'aide
   pour un graphe sans paramètre. Sinon c'est fait par GetArgInc().
 */
 {
   (*i)++;
-  if((*i!=ARGC)&&(strcmp(ARGV[*i],"?")==0)) Grep((*i)-1);
+  if((*i!=CLI.argc)&&(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
 }
 
 
 void Help(int i)
 /*
   Affiche:
-  - l'aide complète si ARGV[i] est "-help" ou "?", ou
-  - les paragraphes contenant ARGV[i].
+  - l'aide complète si CLI.argv[i] est "-help" ou "?", ou
+  - les paragraphes contenant CLI.argv[i].
   Puis sort par exit().
 
   Utilise les commandes: sed, less, awk, sort.
@@ -331,10 +330,10 @@ void Help(int i)
   NALLOC(char,s,CMDMAX);
   int pos = sprintf(s, "< MANUAL.txt ");
   i++;
-  if((i==ARGC)||(ARGV[i][0]=='?'))
+  if((i==CLI.argc)||(CLI.argv[i][0]=='?'))
     strcpy(s + pos, "sed -e 's/^[.][.][.][.][.]*/    /g' | less"); /* aide complète */
   else{
-    sprintf(s + pos, "awk 'BEGIN{x=\".....\"}/^[.]{4}./{x=$0} /%s/{if(x!=\".....\")print substr(x,5)}' | sort -u", ARGV[i]);
+    sprintf(s + pos, "awk 'BEGIN{x=\".....\"}/^[.]{4}./{x=$0} /%s/{if(x!=\".....\")print substr(x,5)}' | sort -u", CLI.argv[i]);
   }
   system(s);
   free(s);
@@ -372,9 +371,9 @@ void PipeDot(int j)
   commande et de lancer system(). Utilise la commande: dot.
 */
 {
-  CheckHelp(&j);j--; /* vérifie l'aide, ici ARGV[j]="dot<type>" */
-  cstring type=ARGV[j]+3; /* type=<type> */
-  ARGV[j] = "dot";
+  CheckHelp(&j);j--; /* vérifie l'aide, ici CLI.argv[j]="dot<type>" */
+  cstring type=CLI.argv[j]+3; /* type=<type> */
+  CLI.argv[j] = "dot";
 
   /*
     On réécrit la ligne de commande :
@@ -382,7 +381,7 @@ void PipeDot(int j)
     2. puis en ajoutant à la fin : "| dot -T<type> -K <filter>"
   */
 
-  string s = MakeCMD(NULL, 0, ARGC); // ne pas libérer ce pointeur
+  string s = MakeCMD(NULL, 0, CLI.argc); // ne pas libérer ce pointeur
   sprintf(s + strlen(s), " | dot -T %s -K %s", type, SETT.DOTFILTER);
   system(s);
   exit(EXIT_SUCCESS);
@@ -393,12 +392,12 @@ enum { CMD_VISU, CMD_VISUH, CMD_MAINCC };
 
 void ExtendCmd(int manner, int j)
 {
-  CheckHelp(&j); j--; /* vérifie l'aide, ARGV[j]="-visu", "-visuh" ou "-maincc" */
+  CheckHelp(&j); j--; /* vérifie l'aide, CLI.argv[j]="-visu", "-visuh" ou "-maincc" */
   if((manner == CMD_VISU || manner == CMD_VISUH) && SETT.FORMAT==F_no) Erreur(24);
 
   cmd_string cmd_beg, cmd_end, full_cmd = "echo '?!ExtendCmd!?'";
   MakeCMD(cmd_beg, 0, j);
-  MakeCMD(cmd_end, j+1, ARGC);
+  MakeCMD(cmd_end, j+1, CLI.argc);
   switch (manner){
   case CMD_VISU:
     snprintf(full_cmd, CMDMAX, "%s -format %sdot %s | dot -Tpdf -K %s -o %s",
@@ -408,7 +407,7 @@ void ExtendCmd(int manner, int j)
     snprintf(full_cmd, CMDMAX, "%s -format html %s > %s", cmd_beg, cmd_end, GRAPH_HTML);
     break;
   case CMD_MAINCC:
-    snprintf(full_cmd, CMDMAX, "%s -check maincc | %s load - -fast %s", cmd_beg, ARGV[0], cmd_end);
+    snprintf(full_cmd, CMDMAX, "%s -check maincc | %s load - -fast %s", cmd_beg, CLI.argv[0], cmd_end);
     break;
   }
   system(full_cmd);

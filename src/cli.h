@@ -26,7 +26,7 @@
 typedef char cmd_string[CMDMAX];
 
 
-/* constantes pour le format dot et -visu */
+/* constantes pour le format dot et l'option -visu */
 
 extern double VSIZESTD, /* taille standard des sommets */
   VSIZEXY,  /* taille des sommets pour les graphes géométriques */
@@ -134,6 +134,12 @@ enum{
 };
 
 
+typedef struct {
+  int argc; /* accès global à argc et argv */
+  cstring *argv;
+} cli_data;
+
+
 void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d, cstring f);
 void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d);
 
@@ -157,8 +163,7 @@ void ruling(cstring s, int n);
 string millier(long i);
 
 
-extern int ARGC;        /* variable globale pour argc */
-extern cstring *ARGV;     /* variable globale pour argv */
+extern cli_data CLI;
 
 
 #endif

@@ -144,16 +144,23 @@ inline graph* GraphCopy(graph const* H)
   return ExtractSubgraph(H,NULL,0,0);
 }
 
+
+// Dans graph_props.c
 graph* List2Graph(list* L, int code);
 graph* List2Family(list *L, int code);
 
 list *File2List(cstring file);
 graph* File2Graph(cstring file, int code);
 
+graph* Graph2Family(graph* G);
+
+
+// Dans graph_print.c
 void PrintGraphList(const graph* const G);
 void PrintGraphMatrix(const graph* const G);
 void PrintPath(graph const* G, path const* P);
 void PrintGraph(graph* G);
+void PrintMorphism(string s, int const* P, int n);
 
 
 extern main_graph_props GRAPH;

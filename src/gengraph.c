@@ -14,6 +14,7 @@
 #include "path_finding.h"
 #include "graph_predicates.h"
 #include "routing_schemes.h"
+#include "graph_from_array.h"
 
 
 /* variables globales */
@@ -180,7 +181,7 @@ int Treewidth(graph* H, int code)
 }
 
 
-int *Prune(const graph* G,int *z,int code)
+int *Prune(graph const* G, int *z, int code)
 /*
   Renvoie un ordre d'élimination des sommets par degré minimum. Le
   résultat est un tableau T de taille G->n de sorte que u=T[i] est un
@@ -683,144 +684,6 @@ int* power_law_seq(int n, double t, int *T){
   T[1]+=r; // correction pour les sommets de degré 1
 
   return T;
-}
-
-
-/***********************************
-
-         ROUTINES POUR LES
-       FONCTIONS D'ADJACENCE
-
-***********************************/
-
-// Pour avoir la liste de toutes les fonctions d'adjacence:
-// grep '^int.*(query\* const Q)' gengraph.c
-
-/* code souvent utilisé dans les fonctions d'adjacence */
-
-#define TEST_n       do{ if(Q->n<1){ Q->n=0; return 0; }}while(0)
-#define SET_n(X)     do{ Q->n=(X); TEST_n; }while(0)
-#define RET_n(X)     do{ Q->n=(X); if(Q->n<1) Q->n=0; return 0; }while(0)
-#define RET_a(X)     do{ Q->a=(X); return 0; }while(0)
-#define RET_error(X) do{ Q->error=(X); return 1; }while(0)
-
-/*
-#include <boost/preprocessor/control/if.hpp>
-#define RET_n(X)     BOOST_PP_IF(0,                                     \
-                                 do{ return Q->n=0; }while(0),          \
-                                 do{ Q->n=(X); if(Q->n<1) Q->n=0; return 0; }while(0) \
-                                 )
-*/
-
-int free_pos(query* const Q)
-/*
-  Routine permettant de libérer les tableaux Q->xpos, SETT.XSEED, ...
-
-  La fonction devrait toujours être exécutée dans une fonction
-  d'adjacence avec Q->code=QUERY_END. Renvoie 0 si tout c'est bien
-  passé, 1 sinon.
-*/
-{
-  free(Q->xpos), free(Q->ypos);
-  free(SETT.XSEED); free(SETT.YSEED);
-  Q->xpos=Q->ypos=SETT.XSEED=SETT.YSEED=NULL;
-  return 0;
-}
-
-
-int free_rep(query* const Q)
-/*
-  Routine permettant de libérer le tableau Q->rep. Renvoie 0 si tout
-  c'est bien passé, 1 sinon.
-*/
-{
-  free(Q->rep);
-  Q->rep=NULL;
-  Q->k=0;
-  return 0;
-}
-
-
-int adjacency_rep(query* const Q)
-/*
-  Fonction d'adjacence entre Q->i et Q->j commune à beaucoup de
-  graphes. Elle est basée sur une k-orientation, chaque sommet u ayant
-  une liste d'au plus k voisins stockés dans Q->rep[u][0..k[ où
-  k=|Q->k|. Cette k-orientation peut comprendre des boucles et des
-  arcs symétriques.
-
-  Le résultat, renvoyé dans Q->a, dépend de Q->directed: si le graphe
-  est symétrique (Q->directed est faux), alors on fait un double
-  test. La fonction modifie Q->a et renvoie toujours 0. On arrête le
-  parcours de Q->rep[Q->i][t] que lorsque t=Q->k-1. Si Q->k<0, on
-  arrête le parcours à la première valeur <0 rencontrée ou si
-  t=|Q->k|-1.
-*/
-{
-  int const b=(Q->k<0);
-  int const k=abs(Q->k);
-  int t;
-
-  // cherche j dans rep[i]
-  for(t=0;t<k;t++){
-    if(Q->rep[Q->i][t]<0){ if(b) break; else continue; }
-    if(Q->rep[Q->i][t]==Q->j) RET_a(1);
-  }
-  if(Q->directed) RET_a(0); // on s'arrête là si orienté
-
-  // cherche i dans rep[j] si non orienté
-  for(t=0;t<k;t++){
-    if(Q->rep[Q->j][t]<0){ if(b) break; else continue; }
-    if(Q->rep[Q->j][t]==Q->i) RET_a(1);
-  }
-  RET_a(0);
-}
-
-
-int graph_rep(query* const Q)
-/*
-  Construit Q->G d'après la représentation implicite Q->rep, comme
-  utilisée dans adjacency_rep(Q). Renvoie 0 si tout c'est bien passé
-  et 1 si Q->G existait déjà (non NULL). On recopie essentiellement
-  Q->rep[u] dans Q->G->L[u] en sautant les valeurs <0 (père non
-  existant).
-*/
-{
-  int const b=(Q->k<0);  // vrai si mode "-1"
-  int const k=abs(Q->k); // taille de Q->rep[u]
-  int const n=Q->n;      // nombre de sommets
-  int d,c,v;
-
-  if(Q->G) return 1; // il y a déjà un graphe
-  Q->G=new_graph(n);
-  Q->G->sym=0; // les listes de G ne sont pas a priori symétrique
-
-  for(int u=0;u<n;u++){ // pour chaque sommet
-
-    // calcule le degré a priori de u
-    if(b) for(d=0; d<k && Q->rep[u][d]>=0; d++);
-    else d=Q->k;
-    Q->G->d[u]=d;
-
-    // alloue G->L[u]
-    ALLOC(Q->G->L[u],d);
-
-    c=0; // compte le degré sans les valeurs <0
-    for(int j=0;j<d;j++){
-      v=Q->rep[u][j]; // v=j-ième voisin
-      if(v<0) continue; // saute les voisins <0
-      else Q->G->L[u][c++]=v; // ajoute le voisin v
-    }
-    if(c<d){ // si rencontré des voisins <0, alors réduit la liste
-      Q->G->d[u]=c; // mise à jour du degré
-      REALLOC(Q->G->L[u],c); // réallocation
-    }
-
-    //PRINTT(Q->G->L[u],c);
-  }
-  //PrintGraph(Q->G);
-
-  return 0;
 }
 
 
@@ -7575,9 +7438,6 @@ int margulis(query* const Q)
 }
 
 
-#include "graph_from_array.c"
-
-
 /***********************************
 
         FONCTIONS DU PROGRAMME
@@ -7694,7 +7554,7 @@ void Header(int const code)
   if(code&1){
     printf("//\n");
     printf("// %s - seed=%u\n",DateHeure(),SETT.SEED);
-    printf("// %s\n",MakeCMD(NULL,0,ARGC)); // ne pas libérer ce pointeur
+    printf("// %s\n",MakeCMD(NULL,0,CLI.argc)); // ne pas libérer ce pointeur
     printf("// n=%i",GRAPH.NF);
   }
 
@@ -7897,7 +7757,7 @@ void Out(query* const Q)
       printf("<html lang=\"fr\">\n");
       printf("<head>\n");
       printf("<meta charset=\"utf-8\" />\n");
-      printf("<title>%s</title>\n\n",MakeCMD(NULL,0,ARGC));
+      printf("<title>%s</title>\n\n",MakeCMD(NULL,0,CLI.argc));
       printf("<script>\n");
       printf("  function load_script(url){ document.write('<script src=\"'+url+'\"><\\/script>'); }\n");
       printf("  function load_style(url){\n");
@@ -8238,35 +8098,10 @@ static inline double CheckProba(double const p)
 
 /***********************************
 
-           OPTIONS -ALGO
-
-***********************************/
-
-
-void PrintMorphism(string const s,const int* const P,int const n)
-/*
-  Affiche le tableau P de n éléments sous la forme:
-  0->i0   1->i1 ... 7->i7
-  8->i8   9->i9 ...
-  ...
-  où i_j=P[i].
-*/
-{
-  int const k=8; /* nombre de "->" affichés par ligne */
-  printf("%s",s); /* normalement printf(s) est ok, mais Warning sur certains systèmes */
-  for(int i=0;i<n;i++)
-    printf("%i->%i%s",i,P[i],(((i%k)<(k-1))&&(i<n-1))?"\t":"\n");
-  return;
-}
-
-
-/***********************************
-
            FONCTIONS DE TESTS
               POUR -FILTER
 
 ***********************************/
-
 
 int ftest_minus(graph* const G)
 /*
@@ -8622,28 +8457,13 @@ graph* Filter(const graph* const F,test* const f,int const code){
 }
 
 
-graph* Graph2Family(graph* const G)
-/*
-  Renvoie une famille composée d'un seul graphe G.
-  Effet de bord: met G->id=0.
-*/
-{
-  graph* const F=new_graph(0);
-  ALLOC(F->G,1);
-  F->G[0]=G;
-  F->f=1;
-  G->id=0;
-  return F;
-}
-
-
 void ApplyFilter(int const code,int const index)
 /*
   Applique le filtre SETT.FTEST (avec le code=0 ou 1) à la famille de
   graphes SETT.FAMILY (pouvant consiter en un graphe seul), et affiche la
   famille résultante. On affiche aussi le nombre de graphes obtenus et
   la ligne de commande (sous forme de commentaire). Si index>=0, alors
-  ARGV[index] donne le paramètre.
+  CLI.argv[index] donne le paramètre.
 
   Effet de bord: SETT.FAMILY est libérée.
 */
@@ -8655,11 +8475,11 @@ void ApplyFilter(int const code,int const index)
   R=Filter(SETT.FAMILY,SETT.FTEST,code); /* calcule la sous-famille */
 
   printf("// #graphs: %i\n// generated by:",(R==NULL)?0:R->f);
-  for(i=0;i<ARGC;i++) printf(" %s",ARGV[i]);
+  for(i=0;i<CLI.argc;i++) printf(" %s",CLI.argv[i]);
   printf("\n");
   if((index>=0)&&(SETT.PVALUE)) /* on affiche la valeur de chaque graphe */
     for(i=0;i<R->f;i++)
-      printf("[%i] %s: %i\n",R->G[i]->id,ARGV[index],R->G[i]->int1);
+      printf("[%i] %s: %i\n",R->G[i]->id,CLI.argv[index],R->G[i]->int1);
   else PrintGraph(R); /* ou bien on affiche le graphe */
 
   /* ! aux free() de famille de graphes ! */
@@ -8682,7 +8502,7 @@ void RS_Start(string const nom,string const type,graph* const G)
   BARRE;
   printf("- name: %s\n",nom);
   printf("- type: %s\n",type);
-  printf("- command: %s\n",MakeCMD(NULL,0,ARGC)); // ne pas libérer ce pointeur
+  printf("- command: %s\n",MakeCMD(NULL,0,CLI.argc)); // ne pas libérer ce pointeur
   printf("- date: %s\n",DateHeure());
   printf("- seed: %u\n",SETT.SEED);
   printf("- time for loading/generating the graph: %s\n",TopChrono(1));
@@ -8728,24 +8548,23 @@ void RS_Start(string const nom,string const type,graph* const G)
 
 int main(int const argc, cstring argv[])
 {
-
   DEBUG(
 
         // précaution utile car sinon on peut chercher longtemps une
         // erreur alors qu'elle provient simplement d'effets de bord
-        // liée au débugage potentiellement étrange dans certaines
+        // liés au débogage, potentiellement étranges dans certaines
         // situations
 
         fprintf(stderr,"//////////////////////////////////////\n");
         fprintf(stderr,"//!!! WARNING !!! DEBUGGING MODE !!!//\n");
         fprintf(stderr,"//////////////////////////////////////\n");
 
-        );
+  );
 
-  ARGC=argc;
-  ARGV=argv;
+  CLI.argc=argc;
+  CLI.argv=argv;
 
-  if(ARGC==1) Help(0);   /* aide si aucun argument */
+  if(CLI.argc==1) Help(0);   /* aide si aucun argument */
 
   /* initialisations */
 
@@ -8776,7 +8595,7 @@ int main(int const argc, cstring argv[])
       respecter la structure suivante pour que l'aide en ligne
       fonctionne bien et pour éviter les "Segmentation fault" lors de
       lecture d'argument. Cela arrive dès qu'on essaye de faire
-      EQUAL("...") avec une valeur de i en dehors de ARGV[]. En
+      EQUAL("...") avec une valeur de i en dehors de CLI.argv[]. En
       général, il faut éviter de faire un "i++" ou un "GetArgInc(&i)"
       suivit d'un EQUAL("...").
 
@@ -8820,7 +8639,7 @@ int main(int const argc, cstring argv[])
   ******************************************************************/
 
   i=1; /* on démarre avec le 1er argument */
-  while(i<ARGC){
+  while(i<CLI.argc){
 
     /*****************/
     /* les aides ... */
@@ -8958,12 +8777,12 @@ int main(int const argc, cstring argv[])
         if EQUAL("kcolor"){ i++; SETT.VCOLOR=(SETT.VCOLOR|0x7)^0x7;
             SETT.VCOLOR |= 5; SETT.CHECK=max(SETT.CHECK,CHECK_ON);
             if(CPARAM==NULL) ALLOC(CPARAM,PARAMSIZE);
-            MEM(CPARAM,0,int)=atoi(GetArgInc(&i)); /* CPARAM[0]=ARGV[i] */
+            MEM(CPARAM,0,int)=atoi(GetArgInc(&i)); /* CPARAM[0]=CLI.argv[i] */
             goto fin; }
         if EQUAL("pal"){ NextArg(&i); /* teste si arg après pal existe bien */
             SETT.VCOLOR |= 0x8; /* set bit-3 */
-            if(strlen(ARGV[i])>=(int)(sizeof(COLOR.PARAM_PAL)/sizeof(char))) Erreur(20);
-            strcpy(COLOR.PARAM_PAL,GetArgInc(&i)); /* COLOR.PARAM_PAL=ARGV[i] */
+            if(strlen(CLI.argv[i])>=(int)(sizeof(COLOR.PARAM_PAL)/sizeof(char))) Erreur(20);
+            strcpy(COLOR.PARAM_PAL,GetArgInc(&i)); /* COLOR.PARAM_PAL=CLI.argv[i] */
             goto fin; }
         if EQUAL("list"){ i++;
             SETT.VCOLOR |= 0x10;
@@ -9123,7 +8942,7 @@ int main(int const argc, cstring argv[])
         Erreur(1); /* l'option après -xy n'a pas été trouvée */
       }
     if EQUAL("-filter"){ NextArg(&i);
-        SETT.FAMILY=File2Graph(ARGV[i],2); /* lit une famille ou un graphe */
+        SETT.FAMILY=File2Graph(CLI.argv[i],2); /* lit une famille ou un graphe */
         if(FPARAM==NULL) ALLOC(FPARAM,PARAMSIZE);
         SETT.PVALUE=0; /* par défaut, on affiche pas "value" mais les graphes */
         NextArg(&i);
@@ -9406,7 +9225,7 @@ int main(int const argc, cstring argv[])
       param_grid: // "p_1 ... p_n ." -> param[0]=n, param[1..n] = p_i
         k=++i; while(strcmp(GetArgInc(&i),".")); // NB: i-k = taille séquence avec "."
         if(i-k>PARMAX) REALLOC(Q->param,i-k); // extension du tableau
-        for(t=k;t<i;t++) Q->param[t-k+1]=atoi(ARGV[t]); // lit les valeurs
+        for(t=k;t<i;t++) Q->param[t-k+1]=atoi(CLI.argv[t]); // lit les valeurs
         Q->param[0]=i-k-1; // nombre de valeurs sans le "."
         goto fin;
       }
@@ -10150,7 +9969,7 @@ int main(int const argc, cstring argv[])
       Erreur(10); /* graphe non trouvé */
     }
 
-  } /* fin du while(i<ARGC) ... */
+  } /* fin du while(i<CLI.argc) ... */
 
   if((Q->adj==NULL)&&(SETT.FAMILY==NULL)) Erreur(10); // graphe non trouvé
   if(SETT.FAMILY) goto check; // cas d'une option -filter, on saute à la fin
@@ -10685,7 +10504,7 @@ int main(int const argc, cstring argv[])
     }break;
 
     case CHECK_ISO:{
-      cstring s=ARGV[MEM(CPARAM,0,int)];
+      cstring s=CLI.argv[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
       int *P=Isomorphism(SETT.GF,H);
       printf("H: %s\n#tests: %i\n",s,H->int1);
@@ -10698,7 +10517,7 @@ int main(int const argc, cstring argv[])
     }break;
 
     case CHECK_SUB:{
-      cstring s=ARGV[MEM(CPARAM,0,int)];
+      cstring s=CLI.argv[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
       graph* S=Subgraph(SETT.GF,H);
       printf("H: %s\n#tests: %i\n",s,H->int1);
@@ -10713,7 +10532,7 @@ int main(int const argc, cstring argv[])
     }break;
 
     case CHECK_ISUB:{
-      cstring s=ARGV[MEM(CPARAM,0,int)];
+      cstring s=CLI.argv[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
       int *X=InducedSubgraph(H,SETT.GF);
       printf("H: %s\n#tests: %i\n",s,SETT.GF->int1);
@@ -10730,7 +10549,7 @@ int main(int const argc, cstring argv[])
       }break;
 
     case CHECK_MINOR:{
-      cstring s=ARGV[MEM(CPARAM,0,int)];
+      cstring s=CLI.argv[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
       int *C=Minor(H,SETT.GF);
       printf("H: %s\n#tests: %i\n",s,H->int1);
@@ -10750,7 +10569,7 @@ int main(int const argc, cstring argv[])
       }break;
 
     case CHECK_INFO:{
-      printf("- command: %s\n",MakeCMD(NULL,0,ARGC)); // ne pas libérer ce pointeur
+      printf("- command: %s\n",MakeCMD(NULL,0,CLI.argc)); // ne pas libérer ce pointeur
       printf("- seed: %u\n",SETT.SEED);
       printf("- time to generate or load the graph: %s\n",TopChrono(0));
       int *R=SortGraph(SETT.GF,1);

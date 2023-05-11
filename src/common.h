@@ -114,9 +114,9 @@ typedef char const* cstring;
       _x > _y ? _x : _y; })
 
 
-#define EQUAL(s)   (strcmp(ARGV[i],s)==0)
-#define PREFIX(s)  (strncmp(ARGV[i],s,strlen(s))==0)
-#define SUFFIX(s)  (strncmp(ARGV[i]+max((int)(strlen(ARGV[i])-strlen(s)),0),s,strlen(s))==0)
+#define EQUAL(s)   (strcmp(CLI.argv[i],s)==0)
+#define PREFIX(s)  (strncmp(CLI.argv[i],s,strlen(s))==0)
+#define SUFFIX(s)  (strncmp(CLI.argv[i]+max((int)(strlen(CLI.argv[i])-strlen(s)),0),s,strlen(s))==0)
 #define PLURIEL(n) (((n)>1)?"s":"")
 #define VIDE(s)    *s='\0'    /* vide le tableau de caractères s */
 #define ESTVIDE(s) (*s=='\0') /* vrai ssi s est vide */

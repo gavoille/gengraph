@@ -7,7 +7,23 @@
 #include "query.h"
 
 
-/* code pour la fonction SortInt() */
+/* code souvent utilisé dans les fonctions d'adjacence */
+#define TEST_n       do{ if(Q->n<1){ Q->n=0; return 0; }}while(0)
+#define SET_n(X)     do{ Q->n=(X); TEST_n; }while(0)
+#define RET_n(X)     do{ Q->n=(X); if(Q->n<1) Q->n=0; return 0; }while(0)
+#define RET_a(X)     do{ Q->a=(X); return 0; }while(0)
+#define RET_error(X) do{ Q->error=(X); return 1; }while(0)
+
+/*
+#include <boost/preprocessor/control/if.hpp>
+#define RET_n(X)     BOOST_PP_IF(0,                                     \
+                                 do{ return Q->n=0; }while(0),          \
+                                 do{ Q->n=(X); if(Q->n<1) Q->n=0; return 0; }while(0) \
+                                 )
+*/
+
+
+/* codes pour la fonction SortInt() */
 enum {
   SORT_INC,     /* tri croissant selon les valeurs */
   SORT_DEC,     /* tri décroissant selon les valeurs */
@@ -97,10 +113,11 @@ inline double dist_ij(query const* Q)
 */
 {
   if(SETT.NORM==NORM_HYPER){
-    double const u=Q->xpos[Q->i]*Q->xpos[Q->i]+Q->ypos[Q->i]*Q->ypos[Q->i];
-    double const v=Q->ypos[Q->j]*Q->xpos[Q->j]+Q->ypos[Q->j]*Q->ypos[Q->j];
-    double const dx=Q->xpos[Q->i]-Q->xpos[Q->j];
-    double const dy=Q->ypos[Q->i]-Q->ypos[Q->j];
+    double const
+      u=Q->xpos[Q->i]*Q->xpos[Q->i]+Q->ypos[Q->i]*Q->ypos[Q->i],
+      v=Q->ypos[Q->j]*Q->xpos[Q->j]+Q->ypos[Q->j]*Q->ypos[Q->j],
+      dx=Q->xpos[Q->i]-Q->xpos[Q->j],
+      dy=Q->ypos[Q->i]-Q->ypos[Q->j];
     return acosh(1+2*(dx*dx+dy*dy)/(1-u*u)/(1-v*v));
   }
   return Norme_dxy(fabs(Q->xpos[Q->i]-Q->xpos[Q->j]),
@@ -136,6 +153,15 @@ int Binom(int n, int k);
 int *SortInt(int* T, int* R, int n, int a, int* m, int code);
 
 graph* subdivision(graph* H, int n, int code);
+
+
+int free_pos(query* Q);
+
+int free_rep(query* Q);
+
+int adjacency_rep(query* Q);
+
+int graph_rep(query* Q);
 
 
 #endif

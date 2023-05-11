@@ -48,7 +48,7 @@ typedef struct {
   double XYvsize; /* facteur d'échelle pour la taille des sommets dans F_dot */
   int XYseedk;  /* nombre de graînes pour génération des points */
   double XYpower; /* exposant pour la loi puissance de la génération des points */
-  double *XSEED,*YSEED; /* tableaux de doubles pour les graînes */
+  double *XSEED,*YSEED; /* tableaux de doubles pour les graines */
   int XYsurfacesize; /* nombre de coutures de la surface pour les graphes géométriques */
   int XYsurface[SURFACEMAX]; /* signature de la surface */
   int LOADC; /* vrai ssi graphe "loadc file" */

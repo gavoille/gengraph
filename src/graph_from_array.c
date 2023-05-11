@@ -3,10 +3,8 @@
       À PARTIR D'UN TABLEAU FIXE
 ***********************************/
 
-#ifdef GENGRAPH_COMMON_H
-
-
 #include "graph_from_array.h"
+#include "graph_adjacency.h"
 
 
 enum{
@@ -334,6 +332,3 @@ GFA(bull, {0,1,2,3,4,3,1,GFA_END})
 GFA(hgraph, {0,1,2,3,GFA_CUT,4,1,2,5,GFA_END})
 
 GFA(rgraph, {0,1,2,3,4,1,5,GFA_END})
-
-
-#endif
