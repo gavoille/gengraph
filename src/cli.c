@@ -8,63 +8,67 @@ int ARGC;
 cstring *ARGV;
 
 
-void Erreur(int const erreur) /* affiche l'erreur et termine avec exit() */
+void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
 {
   static string const messages[] = {
-    NULL,
-    "option -xy non reconnue.",
-    "option non reconnue.",
-    "espace mémoire insuffisant.",
-    "nombre trop grand de paramètres.",
-    "format de sortie inconnu.",
-    "paramètre incorrect.",
-    "ouverture du fichier impossible.",
-    "tableau de coordonnées inexistant.",
-    "option -vcolor non reconnue.",
-    "nom de graphe absent, inconnu ou erreur dans les paramètres.",
-    "le graphe doit être connexe.",
-    "option -check non reconnue.",
-    "format de famille de graphes invalide.",
-    "option -filter non reconnue.",
-    "graphe(s) non trouvé(s).",
-    "plage de valeurs incorrecte.",
-    "nom ou identifiant de sommets trop grand.",
-    "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
-    "nom de fichier trop long.",
-    "nombre de couleurs dans la palette trop important.",
-    "code inconnue dans la fonction SortInt().",
-    "sommet de valeur négative dans le format standard.",
-    "code inconnu dans la fonction routing_test().",
-    "option -visu incompatible avec -format no.",
-    "la variante -fast n'est pas implémentée pour ce graphe.",
-    "numéro de chronomètre incorrect.",
-    "plusieurs options -check sur la ligne de commande.",
-    "mauvais format du fichier d'entrée.",
-    "loadc et -not/-permute sont incompatibles.",
-    "loadc devrait être suivi d'une option -check.",
-    "le graphe doit être simple et non-orienté, essayez -check info.",
-    "problème dans la génération du graphe.",
-    "dépassement arithmétique.",
-    "la séquence de degré n'est pas graphique.",
-    "-caption ne devrait contenir qu'une occurence du format %XXX.",
-    "le graphe doit comporter au moins une arête.",
-    "sommet n'appartenant pas au graphe.",
-    "la probabilité devrait être dans l'intervalle [0,1].",
-    "schéma de routage non reconnu.",
-    "fonction de hachage non reconnue.",
-    "scenario non reconnu.",
-    "nombre de coté du polygone incorrect.",
-    "option -norm non reconnue.",
-    "option définie seulement pour les graphes géométriques.",
-    "signature incorrecte dans l'option -xy surface.",
-    "l'entier doit être inférieur à INT_MAX.",
-    "algorithme non implémenté.",
-    "graphe vide ou dfs()/bfs() à partir d'un sommet non valide.",
-    "option -dot non reconnue.",
-    "la variante qui s'applique (option -variant v) n'est pas valide.",
-    "plusieurs options -dot attr sur la ligne de commande.",
-    "plusieurs options -variant sur la ligne de commande.",
-
+    [1] =
+      "paramètre de -xy non reconnu.",
+      "option non reconnue.",
+      "espace mémoire insuffisant.",
+      "nombre de paramètres trop grand.",
+      "format de sortie inconnu.",
+      "paramètre incorrect.",
+      "ouverture du fichier impossible.",
+      "tableau de coordonnées inexistant.",
+      "paramètre de -vcolor non reconnu.",
+    [10] =
+      "nom de graphe absent ou inconnu, ou erreur dans les paramètres.",
+      "le graphe doit être connexe.",
+      "paramètre de -check non reconnu.",
+      "format de famille de graphes invalide.",
+      "paramètre de -filter non reconnu.",
+      "graphe(s) non trouvé(s).",
+      "plage de valeurs incorrecte.",
+      "nom ou identifiant de sommets trop grand.",
+      "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
+      "nom de fichier trop long.",
+    [20] =
+      "nombre de couleurs dans la palette trop important.",
+      "code inconnu dans la fonction SortInt().",
+      "sommet de valeur négative dans le format standard.",
+      "code inconnu dans la fonction routing_test().",
+      "option -visu incompatible avec -format no.",
+      "la variante -fast n'est pas implémentée pour ce graphe.",
+      "numéro de chronomètre incorrect.",
+      "plusieurs options -check sur la ligne de commande.",
+      "mauvais format du fichier d'entrée.",
+      "loadc et -not/-permute sont incompatibles.",
+      "loadc devrait être suivi d'une option -check.",
+    [30] =
+      "le graphe doit être simple et non orienté, essayez -check info.",
+      "problème dans la génération du graphe.",
+      "dépassement arithmétique.",
+      "la séquence de degrés n'est pas graphique.",
+      "-caption ne devrait contenir qu'une occurence du format %XXX.",
+      "le graphe doit comporter au moins une arête.",
+      "sommet n'appartenant pas au graphe.",
+      "la probabilité devrait être dans l'intervalle [0,1].",
+      "schéma de routage non reconnu.",
+      "fonction de hachage non reconnue.",
+    [40] =
+      "scénario non reconnu.",
+      "nombre de côtés du polygone incorrect.",
+      "paramètre de -norm non reconnu.",
+      "option définie seulement pour les graphes géométriques.",
+      "signature incorrecte dans le paramètre de -xy surface.",
+      "l'entier doit être inférieur à INT_MAX.",
+      "algorithme non implémenté.",
+      "graphe vide ou dfs()/bfs() à partir d'un sommet non valide.",
+      "paramètre de -dot non reconnu.",
+      "la variante qui s'applique (option -variant v) n'est pas valide.",
+    [50] =
+      "plusieurs options -dot attr sur la ligne de commande.",
+      "plusieurs options -variant sur la ligne de commande.",
   };
   string s = 1 <= erreur && erreur < ARRAY_SIZE(messages) ? // normalement toujours vrai
     messages[erreur] : "code d'erreur inconnu.";
@@ -73,10 +77,7 @@ void Erreur(int const erreur) /* affiche l'erreur et termine avec exit() */
 }
 
 
-void name_vector(string const S,
-                 const int* const R, int const n,
-                 cstring sep, cstring par, int const d,
-                 cstring f)
+void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d, cstring f)
 /*
   Écrit dans S le nom représenté par les n premiers entiers (chiffres)
   du tableau R. Les chiffres sont séparées par la chaîne "sep" (qui
@@ -119,9 +120,7 @@ void name_vector(string const S,
   }
 }
 
-void name_base(string const S,
-               int u, int const b, int n,
-               cstring sep, cstring par, int const d)
+void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d)
 /*
   Comme name_vector(...,n,sep,par,d,"%i") sauf que S est l'écriture de
   l'entier u écrit en base b. Si n<=0, alors on calcule n comme étant
@@ -144,7 +143,7 @@ void name_base(string const S,
 }
 
 
-string MakeCMD(string s, int const deb, int const fin)
+string MakeCMD(string s, int deb, int fin)
 /*
   Routine permettant de recomposer la ligne de commande, en
   particulier pour obtenir le nom du graphe généré (avec les
@@ -171,9 +170,7 @@ string MakeCMD(string s, int const deb, int const fin)
 
 
 /***************************************
-
         LANCEMENTS DE COMMANDES
-
 ***************************************/
 
 void Grep(int i)
@@ -255,7 +252,7 @@ void Grep(int i)
   cmd_string s;
   pos = sprintf(s, "< MANUAL.txt ");
 
-  cstring headingPrefix="[.]{4}", contentPrefix=" {5}";
+  cstring headingPrefix="[.]{4}", contentPrefix="([.]{4}| {4}) ";
   if(j!=i){
     headingPrefix="[.]{4}   ";
     contentPrefix=" {8}";
@@ -462,3 +459,148 @@ void MainCC(int j)
   ExtendCmd(CMD_MAINCC, j);
 }
 
+/***************************************
+    Fin des lancements de commandes
+***************************************/
+
+
+string TopChrono(int i)
+/*
+  Met à jour le chronomètre interne numéro i (i=0..CHRONOMAX-1) et
+  renvoie sous forme de string (=char*) le temps écoulé depuis le
+  dernier appel à la fonction pour le même chronomètre. La précision
+  dépend du temps mesuré. Elle varie entre la minute et le 1/1000e de
+  seconde. Plus précisément le format est le suivant:
+
+  1d00h00'  si le temps est > 24h (précision: 1')
+  1h00'00"  si le temps est > 60' (précision: 1s)
+  1'00"0    si le temps est > 1'  (précision: 1/10s)
+  1"00      si le temps est > 1"  (précision: 1/100s)
+  0"000     si le temps est < 1"  (précision: 1/1000s)
+
+  Pour initialiser et mettre à jour tous les chronomètres (dont le
+  nombre vaut CHRONOMAX), il suffit d'appeler une fois la fonction,
+  par exemple avec TopChrono(0). Si i<0, alors les pointeurs alloués
+  par l'initialisation sont désalloués. La durée maximale est limitée
+  à 100 jours. Si une erreur se produit (durée supérieure ou erreur
+  avec gettimeofday()), alors on renvoie la chaîne "--error--".
+
+  Exemple d'usage:
+
+    TopChrono(0); // initialise le chrono numéro 0
+    x=f(y);       // appel à une fonction
+    printf("time=%s\n",TopChrono(0)); // affiche le temps écoulé
+    TopChrono(-1); // libère les pointeurs alloués
+
+  On n'utilise pas clock() qui est limité à 72 minutes. Pour des durées
+  en micro secondes mais plus beaucoup plus longues, il faut utiliser
+  gettimeofday() comme ceci:
+
+  gettimeofday(&t0,NULL);
+  ...
+  gettimeofday(&t1,NULL);
+  long long t = (t1.tv_sec-t0.tv_sec)*1000000LL + t1.tv_usec-t0.tv_usec;
+*/
+{
+  if(i>=CHRONOMAX) Erreur(26);
+
+  /* variables globales, locale à la fonction */
+  static int first=1; /* =1 ssi c'est la 1ère fois qu'on exécute la fonction */
+  static string str[CHRONOMAX];
+  static struct timeval last[CHRONOMAX],tv;
+  int j;
+
+  if(i<0){ /* libère les pointeurs */
+    if(!first) /* on a déjà alloué les chronomètres */
+      for(j=0;j<CHRONOMAX;j++)
+        free(str[j]);
+    first=1;
+    return NULL;
+  }
+
+  /* tv=temps courant */
+  int err=gettimeofday(&tv,NULL);
+
+  if(first){ /* première fois, on alloue puis on renvoie TopChrono(i) */
+    first=0;
+    for(j=0;j<CHRONOMAX;j++){
+      str[j]=malloc(10); // assez grand pour "--error--", "99d99h99'" ou "23h59'59""
+      last[j]=tv;
+    }
+  }
+
+  /* t=temps en 1/1000" écoulé depuis le dernier appel à TopChrono(i) */
+  long t=(tv.tv_sec-last[i].tv_sec)*1000L + (tv.tv_usec-last[i].tv_usec)/1000L;
+  last[i]=tv; /* met à jour le chrono interne i */
+  if((t<0L)||(err)) t=LONG_MAX; /* temps erroné */
+
+  /* écrit le résultat dans str[i] */
+  for(;;){ /* pour faire un break */
+    /* ici t est en millième de seconde */
+    if(t<1000L){ /* t<1" */
+      sprintf(str[i],"0\"%03li",t);
+      break;
+    }
+    t /= 10L; /* t en centième de seconde */
+    if(t<6000L){ /* t<60" */
+      sprintf(str[i],"%li\"%02li",t/100L,t%100L);
+      break;
+    }
+    t /= 10L; /* t en dixième de seconde */
+    if(t<36000L){ /* t<1h */
+      sprintf(str[i],"%li'%02li\"%li",t/360L,(t/10L)%60L,t%10L);
+      break;
+    }
+    t /= 10L; /* t en seconde */
+    if(t<86400L){ /* t<24h */
+      sprintf(str[i],"%lih%02li'%02li\"",t/3600L,(t/60L)%60L,t%60L);
+      break;
+    }
+    t /= 60L; /* t en minute */
+    if(t<144000){ /* t<100 jours */
+      sprintf(str[i],"%lid%02lih%02li'",t/1440L,(t/60L)%24L,t%60L);
+      break;
+    }
+    /* error ... */
+    sprintf(str[i],"--error--");
+  }
+
+  return str[i];
+}
+
+
+void ruling(cstring s, int n)
+{
+  for(int i=0;i<n;i++) printf("%s",s);
+}
+
+
+string millier(long i)
+/*
+  Renvoie une chaîne de caractères correspondant à l'entier long i
+  écrit avec le séparateur des milliers ','. Ne pas faire de free()
+  sur le pointeur renvoyé.
+
+  Ex: > printf("n=%s\n",millier(-123456789));
+      > n=-123,456,789
+*/
+{
+  static char r[64];
+  string p,s=r; /* r=résultat final, s=r ou r+1 si i<0 */
+  int n;
+
+  snprintf(r,ARRAY_SIZE(r),"%li",i); /* écrit i dans r */
+  if(i<0) s++; /* si i<0, r="-123..." */
+  n=strlen(s); /* n=longueur(r) sans le signe */
+  p=s+n-3;
+  n=4; /* 3 derniers chiffres et caractère nul de fin */
+
+  while(p>s){
+    memmove(p+1,p,n*sizeof(*p));
+    *p=',';
+    n+=4; /* 3 chiffres et le séparateur */
+    p-=3; /* paquet de 3 chiffres */
+  }
+
+  return r;
+}

@@ -28,9 +28,6 @@ function MultilineHeading(regexp, number) {
     return 1;
 }
 
-BEGIN {
-}
-
 END {
     template = "manual-template.html";
     manual = "../MANUAL.txt";

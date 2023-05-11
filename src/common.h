@@ -7,7 +7,7 @@
   gcc gengraph.c -Wall -S -g -->  génère le code assembleur gengraph.s
   gcc gengraph.c -Wall -E -P --> génère l'expansion des macros
 */
-#ifndef NDEBUG        // utilisé par assert
+#ifndef NDEBUG        // si défini : assert() ne fait rien
 #define DEBUG(I) do{ I }while(0)
 #else
 #define DEBUG(I)
@@ -152,7 +152,7 @@ typedef char const* cstring;
   est modifié et alloué à une zone de sorte que free(T) ne fera pas
   d'erreur.
 */
-#define ALLOC(T,n) do{ if((T=malloc((n)*sizeof(*T)))==NULL) Erreur(3); }while(0)
+#define ALLOC(T,n) do{ T=malloc((n)*sizeof(*T)); if(T==NULL) Erreur(3); }while(0)
 
 /*
   Comme ALLOC(T,n) mais initialise en plus le tableau T avec le terme

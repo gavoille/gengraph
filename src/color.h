@@ -17,7 +17,6 @@ typedef struct {
   int NPAL;
 } graph_color_props;
 
-
 extern graph_color_props COLOR;
 
 

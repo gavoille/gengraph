@@ -14,9 +14,10 @@ DESCRIPTION
        En paramètre figure le nom du graphe ainsi que ses paramètres
        éventuels, typiquement le nombre de sommets. La commande
        appelée seule affiche l'aide sur les options du générateur. Si
-       les paramètres d'une option ou d'un graphe sont
-       remplacés par "?", une aide spécifique est affichée. Une
-       console supportant l'UTF-8 est préférable.
+       les paramètres d'une option ou d'un graphe sont absents ou
+       remplacés par "?", ou si "?" suit une option sans paramètres,
+       une aide spécifique est affichée. Une console supportant
+       l'UTF-8 est préférable.
 
        Ex : gengraph -help
             gengraph -list | sort

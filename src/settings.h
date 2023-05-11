@@ -59,7 +59,6 @@ typedef struct {
   int VCOLOR; /* code pour la couleur les sommets */
 } settings;
 
-
 extern settings SETT;
 
 

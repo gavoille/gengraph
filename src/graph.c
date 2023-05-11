@@ -7,7 +7,7 @@
 main_graph_props GRAPH;
 
 
-graph* new_graph(int const n)
+graph* new_graph(int n)
 /*
   Renvoie un objet de type "graph". Les champs sont initialisés à
   leurs valeurs par défaut. Si n>0, alors les tableaux ->d et ->L de
@@ -41,7 +41,7 @@ graph* new_graph(int const n)
   return G;
 }
 
-void free_graph(graph* const G)
+void free_graph(graph* G)
 /*
   Libère G et tous ses tableaux. Dans le cas d'une famille G, chaque
   graphe est aussi libéré (de manière récursive). Attention! il faut
@@ -85,7 +85,7 @@ long SizeOfGraph(graph const* G)
 }
 
 
-path *new_path(graph* const G, int* const L, int k)
+path *new_path(graph* G, int* L, int k)
 /*
   Créer un chemin d'un graphe G, défini par une liste L de k sommets
   de G. Attention, le champs P du chemin renvoyé est utilisé en
@@ -129,7 +129,7 @@ void free_path(path* const P)
 extern inline void degres_zero(graph* const G);
 
 
-int nb_edges(graph* const G)
+int nb_edges(graph* G)
 /*
   Retourne le nombre d'arêtes d'un graphe symétrique G ou bien le
   champs G->m s'il est positif. Si G->m<0, alors G->m est mis à jour à
@@ -146,7 +146,7 @@ int nb_edges(graph* const G)
   return m;
 }
 
-int Degree(const graph* const G, int const max)
+int Degree(graph const* G, int max)
 /*
   Renvoie le degré maximum (si max=1) ou minimum (si max=0) d'un
   graphe G. On renvoie -1 si G est NULL, n'a pas de sommet ou est une
@@ -162,7 +162,7 @@ int Degree(const graph* const G, int const max)
 }
 
 
-int *SortGraph(graph* const G, int const code)
+int *SortGraph(graph* G, int code)
 /*
   Force le tri (même si G->sort=1) des listes d'adjacence d'un graphe
   G, c'est-à-dire pour chaque sommet u, G->L[u] est une liste
@@ -271,7 +271,7 @@ void GraphRealloc(graph* G, int const* D)
 }
 
 
-graph* new_subgraph(const graph* G)
+graph* new_subgraph(graph const* G)
 /*
   Renvoie un nouveau graphe R vide de manière similaire à
   R=new_graph(G->n), mais en plus dimensionne chaque R->L[u] à
@@ -318,7 +318,7 @@ graph* new_fullgraph(int n)
 }
 
 
-graph* ExtractSubgraph(const graph* G, int const* T, int k, int code)
+graph* ExtractSubgraph(graph const* G, int const* T, int k, int code)
 /*
   Construit, à partir d'un graphe G et d'une liste T de k sommets, un
   nouveau graphe S, renvoyé par la fonction, correspondant au
@@ -378,7 +378,7 @@ graph* ExtractSubgraph(const graph* G, int const* T, int k, int code)
 }
 
 
-extern inline graph* GraphCopy(const graph* H);
+extern inline graph* GraphCopy(graph const* H);
 
 
 graph* List2Graph(list* L, int code)
@@ -739,7 +739,7 @@ graph* File2Graph(cstring file, int code)
 }
 
 
-void PrintGraphList(const graph* const G)
+void PrintGraphList(graph const* G)
 /*
   Affiche le graphe G sous la forme d'une liste d'adjacence. Tient
   compte de SETT.SHIFT et de SETT.VERTEX0.
@@ -759,7 +759,7 @@ void PrintGraphList(const graph* const G)
   return;
 }
 
-void PrintGraphMatrix(const graph* const G)
+void PrintGraphMatrix(graph const* G)
 /*
   Affiche le graphe G sous la forme d'une matrice d'adjacence complète
   ou triangulaire supérieure (en tennant compte du SETT.FORMAT, smatrix ou

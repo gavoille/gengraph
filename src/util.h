@@ -6,10 +6,9 @@
 
 
 /*
-  Renvoie l'entier ceil(x/y) lorsque x,y sont entiers et y<>0. Marche
-  même pour les entiers négatifs.
+  Renvoie l'entier ceil(x/y) lorsque x,y sont entiers et y<>0.
+  Marche même pour les entiers négatifs.
 */
-
 inline int iceil(int x, int y) { return x/y + (((x<0)^(y>0))&&(x%y)); }
 
 
@@ -47,7 +46,6 @@ inline list *new_list(void)
   L->next=NULL;
   return L;
 }
-
 
 inline list *Insert(list *p, int v, int t)
 /*
@@ -89,7 +87,6 @@ inline double angle(double const x, double const y)
 
   return a+M_PI;
 }
-
 
 inline double det(double a1, double a2, double b1, double b2)
 /*
@@ -145,6 +142,58 @@ inline double det(double a1, double a2, double b1, double b2)
   4. det(X,-Y) = -det(X,Y)
      det(Y,X) = -det(X,Y)
 */
+
+
+int UF_Find(int x, int* parent);
+
+inline void UF_Union(int x, int y, int* parent, int* height)
+/*
+  Routine UNION pour UNION-FIND, avec l'heuristique du "rang".
+*/
+{
+  if(height[x]>height[y]) parent[y]=x;
+  else{
+    parent[x]=y;
+    if(height[x]==height[y]) height[y]++;
+  }
+}
+
+
+inline int lg(unsigned long n)
+{
+#if defined(__APPLE__) && defined(__MACH__) // Apple OSX and iOS (Darwin)
+  return flsl(n);
+#else
+  return 64-__builtin_clzl(n)-(n==0);
+#endif
+}
+/*
+  Renvoie le plus petit entier k tel que n < 2^k. Autrement dit k est
+  tel que 2^{k-1} <= n < 2^k. D'où:
+
+             / 1+floor{log_2(n)} si n>0     n  │ 0 1 2 3 4 5 6 7 8 9 ...
+   lg(n) := {                             ─────┼─────────────────────────
+             \ 0 sinon (n=0)              lg(n)│ 0 1 2 2 3 3 3 3 4 4 ...
+
+  Lorsque n>0, c'est aussi le nombre de bits dans l'écriture binaire
+  de n, et c'est également un de plus que la position du bit de poids
+  fort.
+
+  NB: on peut calculer lg(lg(...(lg(n))...)) sans erreur, car lg(n)≥0
+  est défini pour tout entier n≥0. Il s'agit aussi de la fonction
+  fls(n) (ou flsl() ou flsll()) que l'on peut implémenter comme ceci:
+
+       int k=0;
+       while(n>0) n>>=1, k++;
+       return k;
+
+  On peut aussi utiliser __builtin_clzl(n) qui est une macro qui
+  compte le nombre de zéros à gauche (Count Leading Zeros) pour un
+  unsigned long n. Mais cela donne 63 pour n=0 (au lieu de 64).
+*/
+
+
+int pgcd(int a, int b);
 
 
 int fcmp_int(void const *P, void const *Q);

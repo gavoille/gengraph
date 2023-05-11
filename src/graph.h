@@ -109,15 +109,15 @@ typedef struct {
 } main_graph_props;
 
 
-graph* new_graph(int const n);
-void free_graph(graph* const G);
+graph* new_graph(int n);
+void free_graph(graph* G);
 
 long SizeOfGraph(graph const* G);
 
-path *new_path(graph* const G, int* const L, int k);
-void free_path(path* const P);
+path *new_path(graph* G, int* L, int k);
+void free_path(path* P);
 
-inline void degres_zero(graph* const G)
+inline void degres_zero(graph* G)
 /*
   Met à zéro tous les degrés d'un graphe. C'est très utile pour se
   servir par exemple des macros ADD_EDGE() et ADD_ARC().
@@ -126,19 +126,19 @@ inline void degres_zero(graph* const G)
   memset(G->d,0,G->n*sizeof(int));
 }
 
-int nb_edges(graph* const G);
-int Degree(const graph* const G, int const max);
+int nb_edges(graph* G);
+int Degree(const graph* G, int max);
 
-int *SortGraph(graph* const G, int const code);
+int *SortGraph(graph* G, int code);
 
 void GraphRealloc(graph* G, int const* D);
 
-graph* new_subgraph(const graph* G);
+graph* new_subgraph(graph const* G);
 graph* new_fullgraph(int n);
 
-graph* ExtractSubgraph(const graph* G, int const* T, int k, int code);
+graph* ExtractSubgraph(graph const* G, int const* T, int k, int code);
 
-inline graph* GraphCopy(const graph* H)
+inline graph* GraphCopy(graph const* H)
 /* Renvoie une copie du graphe H */
 {
   return ExtractSubgraph(H,NULL,0,0);

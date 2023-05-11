@@ -25,6 +25,7 @@
 
 typedef char cmd_string[CMDMAX];
 
+
 /* constantes pour le format dot et -visu */
 
 extern double VSIZESTD, /* taille standard des sommets */
@@ -45,9 +46,8 @@ extern double VSIZESTD, /* taille standard des sommets */
    fines et longues */
 
 
-/* codes pour les formats de sorties possibles */
-
-enum{
+/* codes pour les formats de sortie possibles */
+enum {
   F_standard,
   F_list,
   F_matrix,
@@ -67,8 +67,7 @@ enum{
   CHECK>1=CHECK_ON, alors en plus l'algorithme spécifique sera
   appliqué au graphe de sortie.
 */
-
-enum{
+enum {
   CHECK_OFF=0, // valeur par défaut
   CHECK_ON,    // graphe chargé en mémoire
   // liste des algorithmes
@@ -118,7 +117,6 @@ enum{
   distribution/génération des points (xpos,ypos) des graphes
   géométriques.
 */
-
 enum{
   XY_FILE,    // points lus à partir d'un fichier
   XY_UNIF,    // points selon une loi uniforme
@@ -136,17 +134,10 @@ enum{
 };
 
 
-void name_vector(string const S,
-                 const int* const R, int const n,
-                 cstring sep, cstring par, int const d,
-                 cstring f);
+void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d, cstring f);
+void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d);
 
-void name_base(string const S,
-               int u, int const b, int n,
-               cstring sep, cstring par, int const d);
-
-
-string MakeCMD(string s, int const deb, int const fin);
+string MakeCMD(string s, int deb, int fin);
 
 cstring GetArgInc(int *i);
 void NextArg(int *i);
@@ -158,6 +149,12 @@ void PipeDot(int j);
 void Visu(int j);
 void Visuh(int j);
 void MainCC(int j);
+
+string TopChrono(int i);
+
+void ruling(cstring s, int n);
+
+string millier(long i);
 
 
 extern int ARGC;        /* variable globale pour argc */
