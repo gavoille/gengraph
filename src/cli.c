@@ -252,25 +252,29 @@ void Grep(int i)
 
   // construit la commande s
 
-  NALLOC(char,s,CMDMAX);
-  pos = sprintf(s, "cat MANUAL.txt | ");
-  /* rem: sed -E n'est pas standard */
+  cmd_string s;
+  pos = sprintf(s, "< MANUAL.txt ");
 
-  if(j==i)
-    pos += sprintf(s + pos, "sed -nE '/^[.]{4}%s($|[ ])/,/^$/p' |", mot);
-  else{
-    pos += sprintf(s + pos, "sed -nE '/^[ ]{7}%s($|[ ])/,/(^$)|(^[ ]{7}%s)/p' | sed -n '2,$p' | ", mot, fin);
-    // le awk est pour enlever éventuellement l'avant dernière ligne "...."
-    pos += sprintf(s + pos, "awk '{if(NR>1)print $0;else if(!match($0,/^[.]{4}/))print $0;}' | head -n -1 | ");
+  cstring headingPrefix="[.]{4}", contentPrefix=" {5}";
+  if(j!=i){
+    headingPrefix="[.]{4}   ";
+    contentPrefix=" {8}";
   }
+  cmd_string script;
+  sprintf (script, "\n\
+/^%1$s[^. ]/ { lines[n++] = $0; }\n\
+/^$/ { n = 0; } \n\
+/^%1$s%3$s( |$)/ {\n\
+  for (i = 0; i < n; i++) print lines[i];\n\
+  while (getline && match($0, /^%1$s[^. ]/)) print $0;\n\
+  do print $0; while (getline && ($0 ==  \"\" || $0 == \"....\" || match($0, /^%2$s/)))\n\
+}\n", headingPrefix, contentPrefix, mot);
+  pos += sprintf(s + pos, "awk '%s' | ", script);
 
   pos += sprintf(s + pos, "sed -E 's/^[.]{4}/    /g' | sed 's/!!!/   /g' | "
-    "awk '{n++;print $0;}END{if(!n)print\"Erreur : argument incorrect.\\nAide sur %s non trouvée.\\n\";}'", mot);
-  printf("\n");
+    "grep '' || echo \"Erreur : argument incorrect.\nAide sur %s non trouvée.\"", mot);
   system(s);
 
-  if(j<i) printf("\n");
-  free(s);
   free(mot);
   free(fin);
   exit(EXIT_SUCCESS);
@@ -328,7 +332,7 @@ void Help(int i)
 */
 {
   NALLOC(char,s,CMDMAX);
-  int pos = sprintf(s, "cat MANUAL.txt | ");
+  int pos = sprintf(s, "< MANUAL.txt ");
   i++;
   if((i==ARGC)||(ARGV[i][0]=='?'))
     strcpy(s + pos, "sed -e 's/^[.][.][.][.][.]*/    /g' | less"); /* aide complète */
@@ -347,7 +351,7 @@ void ListGraphs(void)
   les commandes: sed, grep.
 */
 {
-  system("cat MANUAL.txt | grep -P '^[.]{4}[^-.?[]' | sed 's/^[.][.][.][.]//g'");
+  system("< MANUAL.txt grep -P '^[.]{4}[^-.?[ ]' | sed 's/^[.][.][.][.]//g'");
   exit(EXIT_SUCCESS);
 }
 
@@ -358,7 +362,7 @@ void Version(void)
   la commande: sed.
 */
 {
-  system("cat MANUAL.txt | sed -n 's/.*[-] v\\([0-9]*[.][0-9]*\\) [-].*/\\1/p'");
+  system("< MANUAL.txt sed -n 's/.*[-] v\\([0-9]*[.][0-9]*\\) [-].*/\\1/p'");
   exit(EXIT_SUCCESS);
 }
 
@@ -382,7 +386,7 @@ void PipeDot(int j)
   */
 
   string s = MakeCMD(NULL, 0, ARGC); // ne pas libérer ce pointeur
-  sprintf(s + strlen(s), " | dot -T %s -K %s", type, sett.DOTFILTER);
+  sprintf(s + strlen(s), " | dot -T %s -K %s", type, SETT.DOTFILTER);
   system(s);
   exit(EXIT_SUCCESS);
 }
@@ -393,7 +397,7 @@ enum { CMD_VISU, CMD_VISUH, CMD_MAINCC };
 void ExtendCmd(int manner, int j)
 {
   CheckHelp(&j); j--; /* vérifie l'aide, ARGV[j]="-visu", "-visuh" ou "-maincc" */
-  if((manner == CMD_VISU || manner == CMD_VISUH) && sett.FORMAT==F_no) Erreur(24);
+  if((manner == CMD_VISU || manner == CMD_VISUH) && SETT.FORMAT==F_no) Erreur(24);
 
   cmd_string cmd_beg, cmd_end, full_cmd = "echo '?!ExtendCmd!?'";
   MakeCMD(cmd_beg, 0, j);
@@ -401,13 +405,13 @@ void ExtendCmd(int manner, int j)
   switch (manner){
   case CMD_VISU:
     snprintf(full_cmd, CMDMAX, "%s -format %sdot %s | dot -Tpdf -K %s -o %s",
-      cmd_beg, sett.FORMAT==F_userdot ? "user" : "", cmd_end, sett.DOTFILTER, GRAPH_PDF);
+      cmd_beg, SETT.FORMAT==F_userdot ? "user" : "", cmd_end, SETT.DOTFILTER, GRAPH_PDF);
     break;
   case CMD_VISUH:
     snprintf(full_cmd, CMDMAX, "%s -format html %s > %s", cmd_beg, cmd_end, GRAPH_HTML);
     break;
   case CMD_MAINCC:
-    snprintf(full_cmd, CMDMAX, "%s -check maincc | ./gengraph load - -fast %s", cmd_beg, cmd_end);
+    snprintf(full_cmd, CMDMAX, "%s -check maincc | %s load - -fast %s", cmd_beg, ARGV[0], cmd_end);
     break;
   }
   system(full_cmd);
@@ -419,11 +423,11 @@ void Visu(int j)
   Gère l'option "-visu". Utilise la commande: dot.
 
   On réécrit la ligne de commande:
-  1. en remplaçant "-visu" par "-format userdot" si le sett.FORMAT
+  1. en remplaçant "-visu" par "-format userdot" si le SETT.FORMAT
      est "userdot" et par "-format dot" sinon
   2. puis en ajoutant à la fin: "| dot -Tpdf -K <filter> -o g.pdf"
 
-  Si le sett.FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
+  Si le SETT.FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
   ou "loadc" par exemple), alors il y a un problème puisqu'il faut
   qu'un graphe soit généré.
 */
@@ -439,7 +443,7 @@ void Visuh(int j)
   1. en remplaçant "-visu" par "-format html"
   2. puis en ajoutant à la fin: "> g.html"
 
-  Si le sett.FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
+  Si le SETT.FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
   ou "loadc" par exemple), alors il y a un problème puisqu'il faut
   qu'un graphe soit généré.
 */

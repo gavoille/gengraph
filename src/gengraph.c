@@ -6,14 +6,15 @@
 
 
 #include "util.h"
+#include "settings.h"
 #include "range.h"
 #include "query.h"
-#include "settings.h"
+#include "color.h"
 
 
 /* variables globales */
 
-settings sett = {
+settings SETT = {
     .VERTEX0 = -1,
     .NORM = NORM_L2,
     .NORM_poly = 3,
@@ -31,53 +32,14 @@ settings sett = {
     .HASH = H_PRIME,
   };
 
-int NF;          /* nb de sommets final du graphes (donc après suppression) */
-int *V;          /* étiquette des sommets, en principe V[i]=i */
-int *VF;         /* VF[j] est l'indice i du j-ème sommet non supprimé */
-int *INC;        /* INC[i]=deg(i). Si =0, alors i est un sommet isolé */
-char PARAM_PAL[64];/* mot définissant le dégradé de couleur pour -vcolor pal */
 void* CPARAM=NULL; /* liste de paramètres (pointeur tout type, en octets) pour -check */
 void* FPARAM=NULL; /* liste de paramètres (pointeur tout type, en octets) pour -filter */
 int CVALUE;      /* sert pour la valeur dans -filter */
-cstring const COLOR_CHAR="redjykugfocatbhsqvmpinzxlw";
-color COLOR_RGB[]={ /* HTML Color Names */
-  /* palette des couleurs de base, l'ordre doit être celui de COLOR_CHAR */
-  {255,  0,  0}, // r=red
-  {210,105, 30}, // e=chocolate
-  {255,140,  0}, // d=darkorange
-  {255,165,  0}, // j=orange
-  {255,255,  0}, // y=yellow
-  {240,230,140}, // k=khaki
-  {154,205, 50}, // u=yellowgreen
-  {  0,255,  0}, // g=green (lime)
-  { 34,139, 34}, // f=forestgreen
-  {128,128,  0}, // o=olive
-  {  0,255,255}, // c=cyan
-  {127,255,212}, // a=aquamarine
-  {  0,128,128}, // t=teal
-  {  0,  0,255}, // b=blue
-  {255,105,180}, // h=hotpink
-  {250,128,114}, // s=salmon
-  {255,192,203}, // q=pink
-  {238,130,238}, // v=violet
-  {255,  0,255}, // m=magenta
-  {128,  0,128}, // p=purple
-  { 75,  0,130}, // i=indigo
-  {  0,  0,128}, // n=navy
-  {  0,  0,  0}, // z=black
-  {128,128,128}, // x=gray
-  {230,230,250}, // l=lavender
-  {255,255,255}  // w=white
-};
-int const COLOR_NB=ARRAY_SIZE(COLOR_RGB);
-color *PALETTE=COLOR_RGB; /* palette par défaut */
-int NPAL=COLOR_NB; /* taille de la palette par défaut */
 
 struct{
   int mode,u,v,dist;
   double stretch;
 } SCENARIO; /* scenario pour l'option "-check routing" */
-
 
 struct{ /* pour définir une arête avec Out(i,j) sous le format F_userdot */
   adjacence *adj; // nom de la fonction d'adjacence
@@ -85,789 +47,6 @@ struct{ /* pour définir une arête avec Out(i,j) sous le format F_userdot */
   void *ptr;      // informations permettant d'afficher le dessin de l'arête i-j
 } USERDOT;
 
-
-
-/***********************************
-
-           ROUTINES SUR
-           LES GRAPHES
-
-***********************************/
-
-
-static inline void degres_zero(graph* const G)
-/*
-  Met à zéro tous les degrés d'un graphe. C'est très utile pour se
-  servir par exemple des macros ADD_EDGE() et ADD_ARC().
-*/
-{
-  memset(G->d,0,G->n*sizeof(int));
-}
-
-
-int nb_edges(graph* const G)
-/*
-  Retourne le nombre d'arêtes d'un graphe symétrique G ou bien le
-  champs G->m s'il est positif. Si G->m<0, alors G->m est mis à jour à
-  partir de la somme des G->d[i].
-*/
-{
-  int m=G->m;
-  if(m<0){
-    int i;
-    int const n=G->n;
-    for(i=m=0;i<n;i++) m += G->d[i];
-    G->m=(m>>=1);
-  }
-  return m;
-}
-
-
-int Degree(const graph* const G,int const max)
-/*
-  Renvoie le degré maximum (si max=1) ou minimum (si max=0) d'un
-  graphe G. On renvoie -1 si G est NULL, n'a pas de sommet ou est une
-  famille de graphes.
-*/
-{
-  if((G==NULL)||(G->n<=0)||(G->f>0)) return -1;
-  int const n=G->n;
-  int i=1,d=G->d[0];
-  if(max) for(;i<n;i++) d=max(d,G->d[i]);
-  else for(;i<n;i++) d=min(d,G->d[i]);
-  return d;
-}
-
-
-void PrintGraphList(const graph* const G)
-/*
-  Affiche le graphe G sous la forme d'une liste d'adjacence. Tient
-  compte de sett.SHIFT et de sett.VERTEX0.
-*/
-{
-  if(G==NULL){ printf("NULL\n"); return; }
-  int const n=(sett.VERTEX0<0)?G->n:sett.VERTEX0+1;
-  int u,d,i;
-
-  for(u=(sett.VERTEX0<0)?0:sett.VERTEX0;u<n;u++){
-    printf("%i:",u+sett.SHIFT);
-    for(i=0,d=G->d[u];i<d;i++){
-      printf(" %i",G->L[u][i]+sett.SHIFT);
-    }
-    printf("\n");
-  }
-  return;
-}
-
-
-void PrintGraphMatrix(const graph* const G)
-/*
-  Affiche le graphe G sous la forme d'une matrice d'adjacence complète
-  ou triangulaire supérieure (en tennant compte du sett.FORMAT, smatrix ou
-  matrix). La complexité en espace est seulement de O(n).
-*/
-{
-  int u,d,i,z,t;
-  int const n=G->n;
-
-  NALLOCZ(int,M,n,0);
-  t=(sett.FORMAT==F_smatrix);
-
-  for(u=z=0;u<n;u++){
-    if(t) z=u;
-    for(i=0,d=G->d[u];i<d;M[G->L[u][i++]]=1);
-    for(i=0;i<n;i++)
-      if(i<z) printf(" ");
-      else printf("%c",'0'+M[i]);
-    for(i=0;i<d;M[G->L[u][i++]]=0); /* remet rapidement M[] tout à 0 */
-    printf("\n");
-  }
-
-  free(M);
-  return;
-}
-
-
-void PrintPath(const graph* const G,const path* const P)
-/*
-  Affiche le chemin P d'un graphe G.
-  Sert pour le débugage.
-*/
-{
-  if((G==NULL)||(P==NULL))
-    printf("NULL\n");
-  else{
-    int i,j,u,d;
-    for(i=0;i<P->n;i++)
-      if(P->V[P->P[i]]!=i) break;
-    if(i<P->n) goto error;
-    for(u=0;u<G->n;u++)
-      if((P->V[u]>=0)&&(P->P[P->V[u]]!=u)) break;
-    if(u<G->n) goto error;
-    printf("P->aux:");
-    if(P->aux==NULL) printf(" NULL\n");
-    else{
-      printf("\n");
-      for(i=0;i<P->n;i++){
-        u=P->P[i];
-        d=P->aux[u][0];
-        printf("  %i:",u);
-        for(j=1;j<=d;j++){
-          printf(" %i",P->aux[u][j]);
-        }
-        printf("\n");
-      }
-    }
-  }
-  return;
-
- error:
-  printf("Chemin incohérent.\n");
-  return;
-}
-
-
-int *SortGraph(graph* const G,int const code)
-/*
-  Force le tri (même si G->sort=1) des listes d'adjacence d'un graphe
-  G, c'est-à-dire pour chaque sommet u, G->L[u] est une liste
-  d'entiers triés par ordre croissant. Le champs G->sort est mis à
-  jour.  L'algorithme effectue un simple appel à qsort(). Sa
-  complexité est à peu près en O(n+m*log(m/n)).
-
-  Si code=0, on s'arrête après l'étape du tri. Sinon, on lance une
-  étape de vérification du graphe: présence de multi-arêtes, de
-  boucles, etc.
-
-  Le temps de la vérification est comparable à celui du tri. Le
-  résultat de la vérification est un tableau de statistiques S de
-  taille fixe (déclaré en static qui ne doit pas être libéré par
-  l'appelant), ayant la signification suivante:
-
-    S[0]=nombre de boucles
-    S[1]=nombre de multi-arcs
-    S[2]=nombre d'arcs (avec multi-arcs et boucles)
-    S[3]=nombre d'adjacence non-symétriques
-    S[4]=nombre de voisins d'ID < 0
-    S[5]=nombre de voisins d'ID ≥ n
-    S[6]=1 ssi G est simple et non-orienté
-    S[7]=degré maximum
-    S[8]=degré minimum
-    S[9]=nombre de sommets isolés
-
-  À l'issue de la vérification, G->sym est mise à jour.
-*/
-{
-  if(G==NULL) return NULL;
-  int const n=G->n;
-  int u;
-
-  /* trie G */
-  for(u=0;u<n;u++)
-    QSORT(G->L[u],G->d[u],fcmp_int);
-
-  G->sort=1;
-  if((code==0)||(n==0)) return NULL;
-
-  /* statistiques sur G */
-  static int S[10]; /* static est important, car on fait return S */
-  int v,i,d,w;
-
-  memset(S,0,sizeof(S)); /* initialise les stats à 0, NB: sizeof(S)=40 */
-  S[7]=S[8]=G->d[0]; /* il faut G->d<>NULL */
-
-  for(u=0;u<n;u++){ /* parcourt le graphe */
-    d=G->d[u]; S[7]=max(S[7],d); S[8]=min(S[8],d);
-    S[9] += (d==0); /* un sommet isolé */
-    S[2]+=d; /* ajoute le nombre de voisins */
-    w=-1; /* w=voisin précédant le voisin courant v */
-    for(i=0;i<d;i++){ /* pour chaque voisin */
-      v=G->L[u][i];
-      if(u==v) S[0]++; /* une boucle */
-      if(v==w) S[1]++; /* une multi-arête */
-      w=v; /* mémorise le dernier voisin rencontré */
-      if(v<0){ S[4]++; continue; } /* un voisin négatif */
-      if(v>=n){ S[5]++; continue; } /* un voisin trop grand */
-      if(bsearch(&u,G->L[v],G->d[v],sizeof(int),fcmp_int)==NULL) S[3]++; /* un arc asymétrique */
-    }
-  }
-
-  S[6]=((S[0]+S[1]+S[3]+S[4]+S[5])==0); /* vrai ssi G simple et non-orienté */
-  G->sym=(S[3]==0);
-  return S;
-}
-
-
-void PrintGraph(graph* const G)
-/*
-  Affiche un graphe ou une famille de graphes au format standard sous
-  forme compacte. N'affiche rien si le graphe est vide ou si
-  G=NULL. Utilise sett.WIDTH. Effet de bord: le (ou les) graphes sont triés
-  par ordre croissant, et donc G->sort=1 en sortie. Si le graphe est
-  asymétrique, des sommets peuvent être affichés comme sommets isolés
-  alors qu'ils ne le sont pas.
-*/
-{
-  if(G==NULL) return;
-
-  int u,v,i,k,n,ligne,nk=(G->f>0)?G->f:1;
-  graph* H;
-  int *P;
-
-  for(k=0;k<nk;k++){
-
-    if(G->f>0){
-      H=G->G[k];
-      printf("[%i]",H->id);
-    }else H=G;
-    if(H==NULL || H->n<=0) continue; // ne rien faire si le graphe est vide
-
-    SortGraph(H,0); // ordre croissant
-    n=H->n;
-    ALLOCZ(P,n,0); // P[u]=0
-    i=u=ligne=0;
-    v=-1;
-
-    while(i<n){
-      /* si u==i, alors u=tête d'un nouveau chemin */
-      while((v<u)&&(P[u]<H->d[u])) v=H->L[u][P[u]++];
-      if(v<u){ /* on a pas trouvé v => fin d'un chemin */
-        if(H->d[u]==0){ /* cas des sommets isolés */
-          printf(" %i",u);
-          if(++ligne==sett.WIDTH){ printf("\n"); ligne=0; }
-        }
-        u=(i+=(u==i));
-        v=-1;
-      }
-      else{ /* u a un voisin v>u */
-        if((u==i)||(ligne==0)) printf(" %i",u); /* on affiche la tête */
-        printf("-%s%i",(H->sym)?"":">",v); /* on affiche -v ou ->v */
-        if(++ligne==sett.WIDTH){ printf("\n"); ligne=0; }
-        u=v; /* on continu avec v */
-        v=-1;
-      }
-    } /* fin du while */
-
-    if(ligne>0) printf("\n"); /* newline si fini avant la fin de ligne */
-    free(P);
-  }
-
-  G->sort=1; /* effet de bord */
-  return;
-}
-
-
-void GraphRealloc(graph* const G,const int* const D)
-/*
-  Redimensionne le graphe G à G->n sommets suivant le tableau de degré
-  D. On réajuste en premier les tableaux G->d et G->L pour qu'ils
-  aient une taille G->n, puis on réajuste les listes d'adjacences des
-  sommets de G suivant le tableau des degrés D (qui doit être de
-  taille au moins G->n). Si D[u] est plus petit que G->d[u], alors la
-  liste G->L[u] est tronquée. Si D[u] est plus grand que G->d[u],
-  alors G->L[u] est réajusté. Le degré G->d[u] est initialisé au
-  minimum de G->d[u] et D[u]. NB: le nombre d'arêtes G->m, qui a pu
-  changer, est réinitialisé à -1. G->sort n'est pas changé car l'ordre
-  des listes G->L n'est pas modifié.
-
-  Pour plonger G dans un graphe complet faire:
-    NALLOCZ(int,D,G->n,G->n-1);
-    GraphRealloc(G,D);
-    free(D);
-*/
-{
-  int const n=G->n;
-  int u,d;
-  for(u=0;u<n;u++){
-    d=D[u];
-    REALLOC(G->L[u],d);
-    G->d[u]=min(G->d[u],d);
-  }
-
-  /* Il ne faut pas réajuster G->d et G->L avant la boucle for(u=...)
-     car potentiellement on libère G->d et G->L. Or il est possible
-     d'avoir D=G->d. */
-
-  REALLOC(G->d,n);
-  REALLOC(G->L,n);
-  G->m=-1; /* le nombre d'arêtes n'est plus à jour */
-  return;
-}
-
-
-graph* new_subgraph(const graph* const G)
-/*
-  Renvoie un nouveau graphe R vide de manière similaire à
-  R=new_graph(G->n), mais en plus dimensionne chaque R->L[u] à
-  G->d[u]. On initialise aussi R->d[u] à 0. Le graphe renvoyé est donc
-  un sous-graphe couvrant de G sans aucune arête.
-*/
-{
-  if((G==NULL)||(G->n<0)) return NULL;
-
-  const int n=G->n;
-  graph* R=new_graph(n);
-  int u;
-
-  for(u=0;u<n;u++) ALLOC(R->L[u],G->d[u]);
-  degres_zero(R);
-
-  return R;
-}
-
-
-graph* new_fullgraph(int const n)
-/*
-  Renvoie un graphe G comme new_graph(n), mais en plus alloue G->L[u]
-  de taille max{n-1,1}, et initialise G->d[u]=0 pour tous les sommets
-  u. Une fois le graphe construit, on peut rédimensionner le graphe
-  grâce à GraphRealloc, comme dans l'exemple:
-
-    graph* G=new_fullgraph(n);
-      ...
-      ADD_EDGE(G,u1,v1);
-      ADD_EDGE(G,u2,v2);
-      ...
-    GraphRealloc(G,G->d);
-      ...
-    free_graph(G);
-*/
-{
-  if(n<1) return NULL;
-  graph* const G=new_graph(n);
-  int const n1=max(n-1,1);
-  for(int u=0;u<n;u++) ALLOC(G->L[u],n1);
-  degres_zero(G);
-  return G;
-}
-
-
-graph* ExtractSubgraph(const graph* const G,const int* const T,
-                       int const k,int const code)
-/*
-  Construit, à partir d'un graphe G et d'une liste T de k sommets, un
-  nouveau graphe S, renvoyé par la fonction, correspondant au
-  sous-graphe de G induit par les sommets de T (si code=1) ou de G\T
-  (si code=0). Les sommets du graphe S sont dans [0,k[ (ou [0,n-k[ si
-  code=0). Renvoie NULL si le graphe résultant est vide. Mettre T=NULL
-  pour une liste vide.
-
-  On peut ainsi faire une copie C du graphe G simplement en faisant
-  (voir aussi la fonction GraphCopy):
-
-    graph* C=ExtractSubgraph(G,NULL,0,0);
-
-  Effet de bord: S->pint1 est alloué si T<>NULL. Dans ce cas on
-  renvoie dans S->pint1 un tableau X de taille G->n indiquant la
-  renumérotation de G: pour tout sommet u de G (u dans [0,G->n[)
-  S->pint1[u]=0 si u est un sommet abscent de S et S->pint1[u]=d>0 si
-  u est numéroté d-1>=0 dans S. Le nombre d'arêtes S->m du graphe S
-  renvoyé est à jour. L'ordre relatif des listes de G est préservé. En
-  particulier, si G->sort>0, alors le sous-graphe sera aussi
-  trié. G->sym est aussi copié.
-*/
-{
-  if(G==NULL) return NULL;
-  int const n=G->n;
-  int u,v,d,i,s,ns,m;
-
-  NALLOC(int,X,n);
-  for(u=1-code,i=0;i<n;i++) X[i]=u;
-  if(T) for(i=0;i<k;i++) X[T[i]] ^= 1;
-  for(i=d=0;i<n;i++) if(X[i]) X[i]=++d;
-  /* ici X[i]=0 si i est un sommet à supprimer */
-  /* ici X[i]=d (>0) si i doit être renuméroté en d-1>=0 */
-
-  ns=(code)?k:n-k;
-  if(ns<=0) return NULL;
-  graph* S=new_fullgraph(ns);
-
-  for(s=u=m=0;u<n;u++)
-    if(X[u]){ /* si u existe, s=X[u]-1 */
-      d=G->d[u];
-      for(i=0;i<d;i++){
-        v=G->L[u][i];
-        if(X[v]){ m++; ADD_ARC(S,s,X[v]-1); } /* si v existe */
-      }
-      s++;
-    }
-
-  /* réduit la taille des listes */
-  GraphRealloc(S,S->d);
-
-  S->pint1=X;
-  S->sort=G->sort;
-  S->sym=G->sym;
-  S->m=(m>>1);
-  return S;
-}
-
-
-static inline graph* GraphCopy(const graph* const H)
-/* Renvoie une copie du graphe H */
-{
-  return ExtractSubgraph(H,NULL,0,0);
-}
-
-
-graph* List2Graph(list* L,int const code)
-/*
-  Retourne un graphe G simple à partir d'un graphe défini par une
-  liste L de codes (voir File2List() pour le codage précis du type
-  "list"). Certaines opérations sont effectuées sur L en fonction de
-  la valeur binaire de code:
-
-  - code&1 =1: optimisation des listes du graphe (tri par ordre croissant)
-           =0: sans optimisation
-  - code&2 =1: auto-détection du shift dans L (pour "load file")
-           =0: pas d'auto-détection du shift
-  - code&4 =1: gestion d'un sous-graphe (V,NF) => code&2=0
-           =0: pas de sous-graphe
-
-  Les codes suivants servent à List2Family():
-
-  - code&8 =1: tri de la famille suivant les identifiants (sert pour List2Family)
-           =0: pas de tri de la famille
-  - code&16=1: ne libère pas la liste L (sert pour List2Family)
-           =0: libère la liste L
-  - code&32=1: renvoie toujours un graphe, le 1er si c'est une famille
-           =0: renvoie une famille si c'est une famille
-
-  Pour calculer le graphe (et sa liste d'adjacence) on effectue
-  plusieurs passes sur L: une passe pour déterminer n; une autre pour
-  calculer les degrés des sommets; et une 3e pour remplir G et pour
-  éventuellement libérer la liste L.
-*/
-{
-  if(L==NULL) return NULL; /* si pas de cellule, ne rien faire */
-
-  int u,v,x,n,*D;
-  graph* G;
-  list* p;
-
-  u=INT_MAX;
-  if(code&4){ /* si sous-graphe définit par (V,NF) */
-    p=L;
-    while(p){
-      p->item=V[p->item]-sett.SHIFT;
-      p=p->next;
-    }
-    n=NF; /* on connaît n */
-  }
-  else{ /* sinon, on calcule n, et on lit les valeurs min (=u) et
-           valeur max (=v) de L */
-    p=L; v=0;
-    while(p){
-      x=p->item;
-      if(x<u) u=x;
-      if(x>v) v=x;
-      p=p->next;
-    }
-    if(code&2){ /* on décale les valeurs dans [0,n[ */
-      p=L;
-      while(p){
-        p->item -= u;
-        p=p->next;
-      }
-      n=v+1-u;
-    }else{
-      if((u<0)||(v<0)) Erreur(22); /* il ne devrait pas avoir ici de valeur < 0 */
-      n=v+1;
-    }
-  }
-
-  ALLOCZ(D,n,0);
-
-  /* on lit les degrés (sortant) des sommets, et les met dans le
-     tableau D. NB: la variable u n'est pas initialisé, car on passe
-     toujours d'abord par un item de type T_NODE */
-
-  p=L; x=1; /* x=1 ssi on n'est PAS dans un groupe */
-  while(p){
-    v=p->item;
-    if(p->type==T_NODE) x=1;
-    else if(p->type==T_EDGE) { D[u]++; D[v]++; }      /* u-v */
-    else if(p->type==T_OPENE){ D[u]++; D[v]++; x=0; } /* u-(v */
-    else if(p->type==T_ARC)    D[u]++;                /* u->v */
-    else if(p->type==T_OPENA){ D[u]++; x=0; }         /* u->(v */
-    if(x) u=v;
-    p=p->next;
-  }
-
-  /* initialise la liste d'adjacence G. On se sert plus tard de D[u]
-     pour indiquer la prochaine position libre dans G[u][]. */
-
-  G=new_graph(n); /* G->n=n, alloue G->d et G->L */
-  for(u=0;u<n;u++){
-    ALLOC(G->L[u],D[u]); /* alloue une liste pour chaque sommet */
-    G->d[u]=D[u]; /* G->d[u]=deg(u) */
-    D[u]=0; /* prochaine position libre dans G[u] */
-  }
-
-  /* Remplit G. On met aussi à jour G->sym (orienté ou pas). On
-     pourrait tester à la volée si les listes sont triées et mettre à
-     jour G->sort. */
-
-  p=L; x=1; /* x=1 ssi on n'est PAS dans un groupe */
-  while(p){
-    v=p->item;
-    if(p->type==T_NODE) x=1;
-    else if(p->type==T_EDGE) { G->L[u][D[u]++]=v; G->L[v][D[v]++]=u; }      /* u-v */
-    else if(p->type==T_OPENE){ G->L[u][D[u]++]=v; G->L[v][D[v]++]=u; x=0; } /* u-(v */
-    else if(p->type==T_ARC)  { G->L[u][D[u]++]=v; G->sym=0; }               /* u->v */
-    else if(p->type==T_OPENA){ G->L[u][D[u]++]=v; G->sym=0; x=0; }          /* u->(v */
-    if(x) u=v;
-    p=p->next;
-  }
-
-  /* libère L si bit-4 à 1 */
-  if(!(code&16)){
-    p=L;
-    while(p){
-      L=p;
-      p=p->next;
-      free(L);
-    }
-  }
-
-  free(D); /* plus besoin de D */
-  if(code&1) SortGraph(G,0);
-  return G;
-}
-
-
-graph* List2Family(list *L, int const code)
-/*
-  Transforme une liste en famille de graphes.  Si L représente un
-  graphe simple (pas de type T_NB ou T_ID), alors un graphe simple est
-  retournée (plutôt qu'une famille à un seul élément). Donc,
-  List2Family() généralise List2Graph(). On utilise List2Graph() comme
-  sous-routine. Pour "code" voir List2Graph().
-
-  Effet de bord:
-  - la famille est triée par ID croissant si code&8=1
-  - la liste L est libérée si code&16=0
-  - on retourne un graphe si code&32=1 (plutôt qu'une famille)
-*/
-{
-  if(L==NULL) return NULL; /* liste vide */
-  if(L->type!=T_NB) return List2Graph(L,code); /* si graphe */
-
-  /* ici on a donc une famille */
-  int n=L->item; /* nb de graphes dans la liste */
-  list *T;
-
-  if(n<=0){ /* famille vide */
-    if(code&16) /* libère éventuellement L */
-      while(L){
-        T=L->next; /* ici L<>NULL */
-        free(L);
-        L=T;
-      }
-    return NULL;
-  }
-
-  int i,id;
-  graph* F=new_graph(0);
-  list* P;
-
-  F->f=n;
-  ALLOC(F->G,n); /* F->G[0..n[: tableau de n pointeurs de graphes */
-  T=L; L=L->next;
-  if(!(code&16)) free(T); /* on libère l'élément (n,T_NB) */
-
-  /* ici L=début du 1er graphe de la famille */
-  for(i=0;i<n;i++){ /* pour chaque graphe */
-    /* ici L pointe sur un élément (id,T_ID) */
-    if((L==NULL)||(L->type!=T_ID)) Erreur(13);
-    id=L->item; /* identifiant du graph i */
-    T=L->next;
-    if((code&16)==0) free(L); /* on libère l'élément (id,T_ID) */
-    P=L=T; /* P=L=T=tête courante du graphe i */
-    while((L)&&(L->type!=T_ID)){ P=L; L=L->next; } /* cherche la fin du graphe i */
-    /* ici le graphe i va de T à P */
-    P->next=NULL; /* on coupe la liste */
-    F->G[i]=List2Graph(T,code); /* T=liste du graphe i */
-    F->G[i]->id=id; /* Attention! F->G[i] n'existe qu'après l'appel à List2Graph() */
-    if(code&16) P->next=L; /* recolle la liste si on ne souhaite pas la libérer */
-    }
-
-  /* éventuellement trie la famille suivant les IDs */
-  if(code&8) QSORT(F->G,F->f,fcmp_graphid);
-
-  /* extrait le premier graphe */
-  if(code&32){
-    graph* G=GraphCopy(F->G[0]); /* copie le premier graphe */
-    free_graph(F); /* libère complètement la famille F */
-    F=G; /* F=premier graphe */
-  }
-
-  return F;
-}
-
-
-list *File2List(cstring file)
-/*
-  Lit le fichier "file" contenant un graphe (ou une famille) au format
-  standard, orientés ou non, et retourne le contenu dans une liste.
-  Tient compte de -shift mais pas des noms originaux (-label 1). Dans
-  le cas d'une famille de graphes, il est possible de spécifier un
-  "range" pour "file" avec la forme: "file:range" où "range" est une
-  liste de valeurs ayant la même signification que pour "-filter F id
-  value". Par exemple, "file:5" spécifie le graphe d'identifiant 5, et
-  "file:5-8" est la famille contenant les graphes d'identifiant
-  5,6,7,8. Notez que "-:5" est le graphe d'identifiant 5 de la famille
-  lue depuis l'entrée standard.
-
-  Chaque élément de la liste est une paire d'entiers (item,type) où
-  "type" précise le rôle joué par l'entier "item". Voir l'enum pour
-  une description des types.
-
-  Si, par exemple, le graphe est "0-1 2 1-2-3 5->4" alors la liste
-  retournée sera { (0,T_NODE), (1,T_EDGE), (2,T_NODE), (1,T_NODE),
-  (2,T_EDGE), (3,T_EDGE), (5,T_NODE), (4,T_ARC) }.
-
-  Si le graphe est "0-(2 3) 4 5->(6 7)" alors la liste retournée sera
-  { (0,T_NODE), (2,T_OPENE), (3,T_OPENE), (4,T_NODE), (5,T_NODE),
-  (6,T_OPENA), (7,T_ARC) }. Autrement dit, T_OPENE ou T_OPENA décrive
-  un groupe d'arêtes ou d'arcs.
-
-  NB: "i-j-(k ...)" est correct mais pas "i-(j ...)-k".
-
-  La fonction est généralisée à la lecture d'une famille de graphes.
-  Si le fichier contient "[5] 0-1 [8] 0->2-1" alors la liste
-  contiendra { (2,T_NB), (5,T_ID), (0,T_NODE), (1,T_EDGE), (8,T_ID),
-  (0,T_NODE), (2,T_ARC), (1,T_EDGE) }, où le premier élément (n,T_NB)
-  signifie qu'il s'agit d'une famille de n graphes, et où (u,T_ID)
-  signifie que u est l'identifiant du graphe à venir.
-*/
-{
-  FILE *f;
-  list *T; /* tête de la liste */
-  list *L; /* élément courant */
-  list *P; /* sauvegarde le dernier élément (sentinelle qui faudra supprimer) */
-  int read=1; /* pour InRange(), par défaut on lit tout */
-  string r=NULL,s;
-  char c[2];
-  int range[CMDMAX]={2,R_TRUE}; /* par défaut: range toujours vrai */
-  unsigned v; /* valeur lue */
-  long p; /* position dans le fichier f */
-  int n=0; /* nb de graphes dans la famille */
-  int t=-1; /* t<0 si on est pas dans un groupe */
-
-  T=P=L=new_list(); /* crée la liste */
-
-  /* TO DO: si file commence par " ", alors file représente le graphe
-     lui-même (pour future option -add/-del). Par exemple, file="
-     5-6,7-8-0". Dans ce cas on écrit un fichier temporaire avec "5-6
-     7-8-0" et on continue normalement. On détruit ensuite ce
-     fichier. NB: le contenu de file est modifié. */
-  /*
-    string s;
-    if(file[0]==' '){
-    for(v=0; v<strlen(file); v++) if(file[v]==',') file[v]=' ';
-    s=strdup("/tmp");
-    f=fopen(s,"rw");
-    fputs(f,file);
-    rewind(f); // pas la peine de fermer le fichier
-    file=s;
-  }
-  */
-
-  /* ouverture du fichier: file ou file:range */
-
-  f=strcmp(file,"-")? fopen(file,"r"):stdin;
-  if(f==NULL){ /* on a pas réussit à ouvrir file */
-    fclose(f); /* il faut fermer le fichier, même si c'est NULL ! */
-    if((r=strchr(file,':'))==NULL) Erreur(7); /* est-ce file:range ? */
-    *r='\0'; /* coupe file en (préfixe,r=range) */
-    f=strcmp(file,"-")? fopen(file,"r"):stdin;
-    if(f==NULL) Erreur(7); /* on a pas réussit à ouvrir file */
-    *r++ = ':'; /* rétablit le nom de fichier original de file */
-    ReadRange(r,range); /* lecture du range */
-  }
-
-  /* lecture du fichier */
-
-  while(!feof(f)){
-    p=ftell(f); /* ftell() vaut toujours -1 si f=stdin (non seekable) */
-    fscanf(f,"//%*[^\n]\n"); /* essaye de lire "//" */
-    if(ftell(f)>=p+2) continue; /* on a lu au moins 2 caractères -> commentaire */
-    fseek(f,p,SEEK_SET);
-    if(fscanf(f," [%u]",&v)>0){
-      read=InRange(v,range);
-      if(read){ L=Insert(P=L,v,T_ID); n++; }
-      continue;
-    }
-    if(read){
-      fseek(f,p,SEEK_SET);
-      if(fscanf(f,"-%u",&v)>0){ L=Insert(P=L,v,T_EDGE); continue; }
-      fseek(f,p,SEEK_SET);
-      if(fscanf(f,">%u",&v)>0){ L=Insert(P=L,v,T_ARC); continue; }
-      fseek(f,p,SEEK_SET);
-      if(fscanf(f,"-( %u",&v)>0){ L=Insert(P=L,v,T_OPENE);
-        p=ftell(f);
-        if(fscanf(f," %1[)]c",c)>0) t=-1;
-        else{ t=T_EDGE; fseek(f,p,SEEK_SET); }
-        continue;
-      }
-      fseek(f,p,SEEK_SET);
-      if(fscanf(f,">( %u",&v)>0){ L=Insert(P=L,v,T_OPENA);
-        p=ftell(f);
-        if(fscanf(f," %1[)]c",c)>0) t=-1;
-        else{ t=T_ARC; fseek(f,p,SEEK_SET); }
-        continue;
-      }
-      fseek(f,p,SEEK_SET);
-      if(fscanf(f," %u",&v)>0){
-        p=ftell(f);
-        if(fscanf(f," %1[)]c",c)>0){ L=Insert(P=L,v,t); t=-1; }
-        else{ L=Insert(P=L,v,(t<0)?T_NODE:t); fseek(f,p,SEEK_SET); }
-        continue;
-      }
-
-      /* ici on a rien trouvé: est-ce une erreur de format ? */
-      fseek(f,p,SEEK_SET);
-      s=fgets(c,2,f); /* lit au plus un caractère */
-      if((s==NULL)||(c[0]==' ')||(c[0]=='\n')) continue; /* ok si ' ' ou '\n' */
-      Erreur(28); /* mauvais format sinon */
-    }
-
-    /* ici on a rien trouvé, mais read est faux */
-    fseek(f,p,SEEK_SET); /* on a rien trouvé */
-    fscanf(f," %*c"); /* lit au moins un caractère */
-  }
-
-  fclose(f); /* on ferme le fichier */
-  free(L); /* supprime le dernier élément (la sentinelle) */
-  if(L==T) return NULL; /* si on a lu aucun élément */
-  P->next=NULL;
-
-  if(n>0){ /* il s'agit d'une famille */
-    /* on ajoute un nouvel élément en tête de la liste indiquant le
-       nombre de graphes de la famille */
-    L=new_list();
-    L->item=n; /* nombre de graphes de la famille */
-    L->type=T_NB;
-    L->next=T;
-    T=L; /* nouvelle tête de liste */
-  }
-
-  return T; /* on retourne la tête */
-}
-
-
-graph* File2Graph(cstring file,int const code)
-/*
-  Renvoie un graphe (ou une famille) à partir d'un fichier. Pour
-  "code" voir List2Graph() & List2Family(). La liste intermédiaire
-  calculée par File2List() est toujours libérée.
-*/
-{
-  graph* G=List2Family(File2List(file),code&(63-16)); /* annule le bit-4 */
-  if(G==NULL) Erreur(15);
-  return G;
-}
 
 
 /***********************************
@@ -1078,15 +257,15 @@ int graphical(const int* const S,int k)
 static inline double Norme_dxy(double const dx,double const dy)
 /*
   Calcule la longueur du vecteur de coordonnées (dx,dy) selon la norme
-  définie par sett.NORM. Renvoie NORM_FAIL si aucune norme n'a été trouvée
+  définie par SETT.NORM. Renvoie NORM_FAIL si aucune norme n'a été trouvée
   (ce qui en principe ne devrait jamais arriver).
 
   Principe pour le calcul de NORM_POLY: On considère un polygone
   convexe régulier centré sur l'origine de cercle inscrit de rayon
   unité et orienté de sorte que son coté le plus à droit soit
   vertical. Ce coté est numéroté 0, les autres successivement en
-  tournant vers la gauche 1,2,...,(sett.NORM_poly)-1. Notez que
-  sett.NORM_poly>=3. Tout d'abord on cherche le numéro i du coté du
+  tournant vers la gauche 1,2,...,(SETT.NORM_poly)-1. Notez que
+  SETT.NORM_poly>=3. Tout d'abord on cherche le numéro i du coté du
   polygone qui est coupé par la demi-droite D partant de l'origine et
   passant par le point (x,y). Soit a l'angle de la droite D. L'angle
   inférieur du coté i juste en dessous de D est i*p0-p0/2, où p0 est
@@ -1108,13 +287,13 @@ static inline double Norme_dxy(double const dx,double const dy)
   la différence des points.
 */
 {
-  switch(sett.NORM){
+  switch(SETT.NORM){
   case NORM_L1:   return (dx+dy);       /* norme L1 */
   case NORM_L2:   return hypot(dx,dy);  /* norme L2 */
   case NORM_LMAX: return max(dx,dy);   /* norme Lmax */
   case NORM_LMIN: return min(dx,dy);   /* norme Lmin */
   case NORM_POLY:;                      /* norme polygonale */
-    double const p0=M_2PI/sett.NORM_poly;    /* NB: ici sett.NORM_poly>=3 */
+    double const p0=M_2PI/SETT.NORM_poly;    /* NB: ici SETT.NORM_poly>=3 */
     double const a=angle(dx,dy);
     return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
   case NORM_HYPER: return 2*atanh(hypot(dx,dy)); /* norme hyperbolique */
@@ -1126,7 +305,7 @@ static inline double Norme_dxy(double const dx,double const dy)
 static inline double dist_ij(query* const Q)
 /*
   Calcule la distance entre les points (Q->xpos[Q->i],Q->ypos[Q->i])
-  et (Q->xpos[Q->j],Q->ypos[Q->j]) selon la norme définie par sett.NORM
+  et (Q->xpos[Q->j],Q->ypos[Q->j]) selon la norme définie par SETT.NORM
   (voir Norme_dxy).  Il faut faire attention que la norme n'est pas
   toujours symétrique en i et j, comme pour NORM_POLY avec p impair.
 
@@ -1138,7 +317,7 @@ static inline double dist_ij(query* const Q)
   valeur renvoyée peut-être négative.
 */
 {
-  if(sett.NORM==NORM_HYPER){
+  if(SETT.NORM==NORM_HYPER){
     double const u=Q->xpos[Q->i]*Q->xpos[Q->i]+Q->ypos[Q->i]*Q->ypos[Q->i];
     double const v=Q->ypos[Q->j]*Q->xpos[Q->j]+Q->ypos[Q->j]*Q->ypos[Q->j];
     double const dx=Q->xpos[Q->i]-Q->xpos[Q->j];
@@ -3065,7 +2244,7 @@ param_bellman *Bellman_Ford(const graph* const G,int const source,param_bellman 
 enum{
   IW_UNW,  // graphe valué uniformément
   IW_GEO,  // graphe euclidien
-  IWPOS,  // IW_UNW ou IW_GEO suivant la valeur de sett.POS
+  IWPOS,  // IW_UNW ou IW_GEO suivant la valeur de SETT.POS
   IW_R01,  // valuation aléatoires dans [0,1]
 };
 
@@ -3078,7 +2257,7 @@ int InitWeights(graph* const G,int code)
 */
 {
   if(G==NULL) return 0;
-  if(code==IWPOS) code=(sett.POS)? IW_GEO : IW_UNW;
+  if(code==IWPOS) code=(SETT.POS)? IW_GEO : IW_UNW;
   if((code==IW_GEO)&&(G->xpos==NULL)) return 0;
 
   int const n=G->n;
@@ -3831,12 +3010,12 @@ void PrintConflit(const conflit* const c)
         printf("%c%c\t:",T3[0],T3[2]);
       }
     }
-    for(i=0,d=min(c->G->d[u],sett.WIDTH);i<d;i++){
+    for(i=0,d=min(c->G->d[u],SETT.WIDTH);i<d;i++){
       v=c->G->L[u][i];
       t=(v>>LCONF);
       printf(" %i%c",v&CONFMASK,T1[t]);
     }
-    if(c->G->d[u]>sett.WIDTH) printf("...");
+    if(c->G->d[u]>SETT.WIDTH) printf("...");
     printf("\n");
   }
   printf("#nodes in conflict graph: %i\n",c->G->n);
@@ -4025,11 +3204,11 @@ int ps1_push(int x,int const v,conflit* const c)
 
 
 /* pour le débugage de PS1() */
-/* LEVEL=niveau de récursion, sett.POS=numéro de ligne */
+/* LEVEL=niveau de récursion, SETT.POS=numéro de ligne */
 int LEVEL=0;
 #define PRINTS do{	                             \
     int _i;	                                    \
-    printf("%03i:%02i  ",++sett.POS,LEVEL);          \
+    printf("%03i:%02i  ",++SETT.POS,LEVEL);          \
     for(_i=0;_i<3*LEVEL;_i++) printf(" ");      \
   }while(0)
 
@@ -4287,7 +3466,7 @@ int PS1(graph* const G,path* const P,int const version){
   DEBUG(
         LEVEL++;
         int u;int v;
-        if(G==sett.GF) LEVEL=sett.POS=0;
+        if(G==SETT.GF) LEVEL=SETT.POS=0;
         printf("\n");
         PRINTS;printf("version=%i G=%p n=%i ",version,G,G->n);PRINTT(P->P,P->n);
         PRINTS;printf("G=");
@@ -4733,7 +3912,7 @@ int PS1(graph* const G,path* const P,int const version){
  fin_ps1: /* termine l'algo avec goodxy=0 ou 1 */
 
   if(version>0){ /* affichage et libération du graphe des conflits */
-    if((!goodxy)&&(G==sett.GF)) PrintConflit(&c); /* G=sett.GF => affiche que le 1er niveau de récurrence */
+    if((!goodxy)&&(G==SETT.GF)) PrintConflit(&c); /* G=SETT.GF => affiche que le 1er niveau de récurrence */
     /* efface la liste des composantes maximales */
     for(u=0;u<c.ncmax;u++) free(c.cmax[u]);
     /* efface le graphe des conflits */
@@ -4996,7 +4175,7 @@ typedef struct{
   table **W; // tables des voisins dans le cluster
   int *H; // hahs des sommets
   int *C; // pour routage vers voisins de couleur i
-  int center; // centre du cluster (pour sett.VARIANT=1)
+  int center; // centre du cluster (pour SETT.VARIANT=1)
 } rs_cluster_tables;
 
 
@@ -5523,7 +4702,7 @@ int hash_shuffle(int u,int const n)
 int *MakeHash(int *H,int const n,int const k,int const M)
 /*
   Calcule un hash h:[0,n[->[0,k[ avec k<=n selon la méthode M (voir la
-  variable sett.HASH). Remplit et renvoie le tableau H de taille n (ou bien
+  variable SETT.HASH). Remplit et renvoie le tableau H de taille n (ou bien
   un nouveau tableau alloué si H=NULL). Si M n'est pas une valeur
   reconnue, on fait comme si M=H_MOD. On renvoie NULL si n<=0. En
   général, il faut éviter de faire un modulo (%) qui est jusqu'à 200
@@ -5575,10 +4754,10 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
   k>0. On renvoie les tables calculées. Le stretch est toujours <=
   5. Cependant lorsque k=1 le stretch devient <= 3.
 
-  Si bit-0 de sett.VARIANT=1, alors les tables B sont vides.
-  Si bit-1 de sett.VARIANT=1, alors les tables W sont vides.
-  Si bit-2 de sett.VARIANT=1, alors les tables B des voisins du cluster sont vides.
-  Si bit-3 de sett.VARIANT=1, alors les tables B des voisins du cluster n'ont pas de sommets du cluster.
+  Si bit-0 de SETT.VARIANT=1, alors les tables B sont vides.
+  Si bit-1 de SETT.VARIANT=1, alors les tables W sont vides.
+  Si bit-2 de SETT.VARIANT=1, alors les tables B des voisins du cluster sont vides.
+  Si bit-3 de SETT.VARIANT=1, alors les tables B des voisins du cluster n'ont pas de sommets du cluster.
 */
 {
   int const n=G->n;
@@ -5597,7 +4776,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
   for(u=v=center=0;u<n;u++)
     if(G->d[u]>v) v=G->d[center=u];
 
-  if((sett.VARIANT&2)&&(k<v+1)) Erreur(6); // paramètres incohérents
+  if((SETT.VARIANT&2)&&(k<v+1)) Erreur(6); // paramètres incohérents
   k=min(k,v+1); /* k=taille effective du cluster=#colors */
   printf("- cluster size: %i",k);
   printf(" (ceil{√n}=%i)\n",(int)ceil(sqrt(n)));
@@ -5699,7 +4878,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
   /* construit le hash H[u]=0..k-1 de chaque sommet u=0..n-1 */
   /* le sommet C[i] est en charge des sommets de hash i=0..k-1 */
 
-  MakeHash(H,n,k,sett.HASH);
+  MakeHash(H,n,k,SETT.HASH);
   FREQMINMAX(F,k,H,n,"the hash");
   DEBUG(PRINTT(H,n);PRINTT(F,k););
   printf("- time to compute stats and hash: %s\n",TopChrono(1));
@@ -5744,7 +4923,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
        plutôt et éviter de futurs problèmes. Dans la variante "boules
        vides" on ne touche pas à l'arbre. */
 
-    if(sett.VARIANT&1){ // variante "boules vides"
+    if(SETT.VARIANT&1){ // variante "boules vides"
       if(X0->P[u]==-2) continue; // on ne fait rien si u est dans C
       B[u]=new_table(0); /* on crée une table B[u] vide, NB: B[u]->n=0 */
       B[u]->vpd=X0->P[u]; // voisin par défaut est le père de u
@@ -5796,11 +4975,11 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
 
     if(r==0){ /* si u voisin de C, alors B[u] contient certains voisins de u mais pas u */
       B[u]->vpd=v; /* v=voisin de u dans C */
-      if(sett.VARIANT&4){ /* alors B[u] = boule vide (sans u) */
+      if(SETT.VARIANT&4){ /* alors B[u] = boule vide (sans u) */
         B[u]->n=B[u]->radius=0; // NB: B[u]->node et B[u]->dist sont à NULL par new_table(0)
         continue;
       }
-      if(sett.VARIANT&8){ /* alors B[u] = voisins de u pas dans C */
+      if(SETT.VARIANT&8){ /* alors B[u] = voisins de u pas dans C */
         ALLOC(B[u]->node,G->d[u]); /* taille deg(u) pour avoir suffisamment de place */
         B[u]->n=0; // sert d'indice pour B[u]->node
         for(i=0;i<G->d[u];i++){
@@ -6055,7 +5234,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
     par défaut. NB: Le nom du sommet de couleur i est C[i]. On ne se
     sert pas de W[u]->dist. Si W[u] est vide, alors on ne la supprime
     pas de façon à avoir le port par défaut. Dans le cas bit-1 de
-    sett.VARIANT=1, toutes les tables sont vides (routage dans l'étoile
+    SETT.VARIANT=1, toutes les tables sont vides (routage dans l'étoile
     sans table pour le center et les feuilles).
   */
 
@@ -6065,7 +5244,7 @@ rs_cluster_tables *rs_cluster(graph* const G,int k)
     W[u]=new_table(0); /* table W pour u, NB: W[u]->n=0 */
     ALLOC(W[u]->node,k-1); /* au plus k-1 voisins */
     W[u]->vpd=center; /* voisin par défaut = center */
-    if(sett.VARIANT&2) continue; /* toutes les tables W seront vides */
+    if(SETT.VARIANT&2) continue; /* toutes les tables W seront vides */
     for(j=0;j<G->d[u];j++){ /* pour chaque voisin de u */
       v=G->L[u][j]; /* v=j-ème voisin de u */
       if(B[v]||(v==center)) continue; /* on veut v dans C et v<>center */
@@ -6139,7 +5318,7 @@ int rs_cluster_length(int u,int v,rs_cluster_tables *X)
   n'a pu être déterminée. Dans X on a toutes les tables nécessaire au
   schéma, notamment les tables B,S,R,W. Si u<0 alors on teste la
   validité des tables (et on renvoie une valeur non-nulle en cas
-  d'erreur). L'algorithme dépend du bit-1 de sett.VARIANT.
+  d'erreur). L'algorithme dépend du bit-1 de SETT.VARIANT.
 
   Amélioration possible: Lorsque u a des voisins dans C, alors, plutôt
   que d'aller vers ->vdp, choisir un landmark de C parmi un ensemble
@@ -6207,13 +5386,13 @@ int rs_cluster_length(int u,int v,rs_cluster_tables *X)
     i=SetSearch(X->H[v],X->W[u]->node,X->W[u]->n,1);
     // si H[v] est dans W[u]: u -> C[H[v]] -> v
     // si H[v] pas dans W[u]: u -> center -> v
-    if((i>=0)||((sett.VARIANT&2)&&(u==X->center))) u=X->C[X->H[v]];
+    if((i>=0)||((SETT.VARIANT&2)&&(u==X->center))) u=X->C[X->H[v]];
     else u=X->W[u]->vpd;
     DEBUG(
           if(u==X->C[X->H[v]])
-            printf("%s: u -> C[H[v]]=%i\n",(sett.VARIANT&2)?"sans tables W":"H[v] in W[u]",u);
+            printf("%s: u -> C[H[v]]=%i\n",(SETT.VARIANT&2)?"sans tables W":"H[v] in W[u]",u);
           else
-            printf("%s: u -> W[u]->vpd=%i\n",(sett.VARIANT&2)?"sans tables W":"H[v] not in W[u]",u);
+            printf("%s: u -> W[u]->vpd=%i\n",(SETT.VARIANT&2)?"sans tables W":"H[v] not in W[u]",u);
           );
     return 1 + rs_cluster_length(u,v,X);
   }
@@ -6229,9 +5408,9 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
   Calcule pour le graphe G le routing scheme DCR ou AGMNT de paramètre
   k>0 correspondant au nombre de couleurs. On renvoie les tables ainsi
   calculées. Le stretch est toujours <= 5 (DCR) ou <=3 pour AGMNT. La
-  distinction entre DCR et AGMNT se fait par le bit-2 de sett.VARIANT. Les
+  distinction entre DCR et AGMNT se fait par le bit-2 de SETT.VARIANT. Les
   champs ->CONT et ->F qui sont également NULL pour DCR. Le bit-0 de
-  sett.VARIANT est réservé au choix des landmarks de plus haut degré,
+  SETT.VARIANT est réservé au choix des landmarks de plus haut degré,
   variante valable aussi bien pour DCR que pour AGMNT.
 
   Si une couleur n'existe pas, alors cela marche quand même: les
@@ -6285,7 +5464,7 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
 */
 {
   int const n=G->n;
-  int const agmnt=sett.VARIANT&4; // agmnt vrai ssi c'est le schéma AGMNT, sinon c'est DCR
+  int const agmnt=SETT.VARIANT&4; // agmnt vrai ssi c'est le schéma AGMNT, sinon c'est DCR
   int u,v,w,i,j,t,c,nc,nl;
 
   printf("\n%s\n",agmnt? "AGMNT" : "DCR");
@@ -6304,11 +5483,11 @@ rs_dcr_tables *rs_dcr(graph* const G,int k)
   // C[u]=0..k-1, couleur du sommet u
   // u est landmark ssi C[u]=0
 
-  DEBUG(PRINT(sett.HASH););
-  int *H=MakeHash(NULL,n,k,sett.HASH);
+  DEBUG(PRINT(SETT.HASH););
+  int *H=MakeHash(NULL,n,k,SETT.HASH);
   NALLOC(int,C,n);
 
-  if((sett.VARIANT&1)&&(k>1)){
+  if((SETT.VARIANT&1)&&(k>1)){
     // variante où les landmarks sont les sommets de plus haut
     // degré. On va les colorier 0 puis colorier les autres sommets
     // avec une couleur de 1 à k-1. NB: il faut au moins 2 couleurs, k>1.
@@ -7055,7 +6234,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
   paramètre t attendu (power-law exponent) est celui du graphe G
   fournit. Les performances de ce schéma sont meilleures si le
   paramètre t est le bon, mais marche quel que soit t>1.5. Les valeurs
-  de t et de sett.VARIANT permettent de calculer le nombre de landmarks.
+  de t et de SETT.VARIANT permettent de calculer le nombre de landmarks.
   L'ensemble des landmarks est aussi nommé "core" du graphe par Chung
   & Lu.
 
@@ -7085,20 +6264,20 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
   /* C[i]=liste des landmarks, i=0..core_size-1 */
 
   // calcule D = liste triée (ordre croissant) des degrés des sommets
-  // ou permutation aléatoire des sommets (si sett.VARIANT=2)
+  // ou permutation aléatoire des sommets (si SETT.VARIANT=2)
   int *D;
-  if(sett.VARIANT<2) D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi);
-  if(sett.VARIANT==2){ // permutation aléatoire
+  if(SETT.VARIANT<2) D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi);
+  if(SETT.VARIANT==2){ // permutation aléatoire
     ALLOCZ(D,n,_i);
     Permute(D,n);
   }
 
-  // calcule core_size, dépend de sett.VARIANT et de t
-  if((sett.VARIANT==0)&&(t>1.5)){
+  // calcule core_size, dépend de SETT.VARIANT et de t
+  if((SETT.VARIANT==0)&&(t>1.5)){
     gamma=(double)(t-2.0)/(double)(2.0*t-3.0);
     core_size=ceil(pow(n,gamma));
   }
-  if((sett.VARIANT==1)&&(t>1.5)){
+  if((SETT.VARIANT==1)&&(t>1.5)){
     // C = { u : deg(u)>(n^gamma')/4 }, gamma'=(1-gamma)/(t-1)=1/(2t-3)
     gamma=1.0/(double)(2.0*t-3.0);
     u=ceil(pow(n,gamma));
@@ -7107,7 +6286,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
     while((i>=0)&&(G->d[D[i--]]>u));
     core_size=i/4;
   }
-  if((sett.VARIANT==2)&&(t>0)) core_size=(int)t;
+  if((SETT.VARIANT==2)&&(t>0)) core_size=(int)t;
   if(t<0) core_size=(int)(-t);
   if(t==0) core_size=ceil(sqrt(n));
 
@@ -7123,8 +6302,8 @@ rs_tzrplg_tables *rs_tzrplg(graph* const G,double t)
   APERCU(G->d[D[n-_i-1]],core_size,10,2);
   free(D); /* ne sert plus à rien */
   printf("- core size: %i",core_size);
-  if((sett.VARIANT==0)&&(t>1.5)) printf(" (n^%g)",gamma);
-  if((sett.VARIANT==1)&&(t>1.5)) printf(" (deg>n^%g)",gamma);
+  if((SETT.VARIANT==0)&&(t>1.5)) printf(" (n^%g)",gamma);
+  if((SETT.VARIANT==1)&&(t>1.5)) printf(" (deg>n^%g)",gamma);
   if(t==0) printf(" (sqrt(n))");
   printf("\n");
   printf("- sum of cluster's degrees: %i",u);
@@ -7655,7 +6834,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* const G,int k)
   printf("- time to compute inverse ball sizes: %s\n",TopChrono(1));
 
   /* H[u]=0..k-1, hash du sommet u */
-  int *H=MakeHash(NULL,n,k,sett.HASH);
+  int *H=MakeHash(NULL,n,k,SETT.HASH);
 
   /*
     On ne construit pas la table couleur car elle n'est pas nécessaire
@@ -8912,7 +8091,7 @@ int* power_law_seq(int const n,double const t,int *T){
 
 int free_pos(query* const Q)
 /*
-  Routine permettant de libérer les tableaux Q->xpos, sett.XSEED, ...
+  Routine permettant de libérer les tableaux Q->xpos, SETT.XSEED, ...
 
   La fonction devrait toujours être exécutée dans une fonction
   d'adjacence avec Q->code=QUERY_END. Renvoie 0 si tout c'est bien
@@ -8920,8 +8099,8 @@ int free_pos(query* const Q)
 */
 {
   free(Q->xpos), free(Q->ypos);
-  free(sett.XSEED); free(sett.YSEED);
-  Q->xpos=Q->ypos=sett.XSEED=sett.YSEED=NULL;
+  free(SETT.XSEED); free(SETT.YSEED);
+  Q->xpos=Q->ypos=SETT.XSEED=SETT.YSEED=NULL;
   return 0;
 }
 
@@ -9659,7 +8838,7 @@ int klein(query* const Q)
     SET_n(p*q);
     ALLOCZ(Q->xpos,Q->n,_i%q); // fixe les coordonnées X
     ALLOCZ(Q->ypos,Q->n,_i/q); // fixe les coordonnées Y
-    sett.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
+    SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
 
   case QUERY_NAME:;
@@ -10515,7 +9694,7 @@ int gabriel(query* const Q)
                                    5
 
   Les cotés sont appariés pour former les coutures de S. La surface S
-  possède donc 2g coutures. C'est la taille du tableau sett.XYsurface
+  possède donc 2g coutures. C'est la taille du tableau SETT.XYsurface
   codant la signature de S, c'est-à-dire la façon dont les coutures
   sont réalisées. Si l'on découpe S le long de ses coutures, alors on
   obtient tout simplement P. Le coté i est apparié au coté i+1 si i
@@ -10529,7 +9708,7 @@ int gabriel(query* const Q)
   unité.
 
   Chaque couture de numéro c correspond donc à l'appariement des cotés
-  2c et 2c+1. Elle possède une signature sett.XYsurface[c] qui peut prendre
+  2c et 2c+1. Elle possède une signature SETT.XYsurface[c] qui peut prendre
   trois valeurs (+1,-1,0) codant les trois façons de réaliser une
   couture. La signature >0 signifie que les cotés 2c et 2c+1 sont
   recollés sans inversion (handle) comme dans une surface
@@ -10543,7 +9722,7 @@ int gabriel(query* const Q)
   copies de P recollés par les cotés appariés (les coutures) après
   rotation, translation voir renversement. Un polygone Q a autant de
   voisins qu'il a de coté i qui ne correspond pas à un bord (il faut
-  donc que sett.XYsurface[i>>1] soit non nul). On va voir ci-après qu'on
+  donc que SETT.XYsurface[i>>1] soit non nul). On va voir ci-après qu'on
   peut en fait limiter le graphe des polygones à un arbre d'environ
   g^O(g) polygones. Un chemin sur la surface correspond donc à un
   chemin dans le graphe des polygones, passant d'un polygone à un
@@ -10650,7 +9829,7 @@ int surface_next(int *C){
   supposant que les appels à la fonction se suivent, c'est-à-dire
   qu'on ne change pas à la main C[] (sinon en faisant C[0]=-1) entre
   deux appels à la fonction. La complexité amortie est en 2^O(g), où
-  g=sett.XYsurface, car pour visiter tous les environ g! chemins valides on
+  g=SETT.XYsurface, car pour visiter tous les environ g! chemins valides on
   énumère environ g^g chemins (compteurs en base g de taille g). En
   moyenne, cela fait donc g^g/g! ≃ e^g pour chaque appel, à des
   polynômes en g près. Comme il s'agit d'une permutation contrainte,
@@ -10686,9 +9865,9 @@ int surface_next(int *C){
   int i,j,c,z;
 
   if((C[0]<0)||(!ok)){ // initialisation de F[]
-    for(c=i=0;c<sett.XYsurfacesize;F[c++]=0); // met tout à 0
+    for(c=i=0;c<SETT.XYsurfacesize;F[c++]=0); // met tout à 0
     while(C[i]>=0) F[C[i++]/2]=1; // met des 1 pour chaque couture (suppose C valide)
-    ok=1; p=2*sett.XYsurfacesize;
+    ok=1; p=2*SETT.XYsurfacesize;
   }
 
   for(i=0;;){
@@ -10699,7 +9878,7 @@ int surface_next(int *C){
     // un bord ni corresponde à une couture déjà utilisée.
 
     if(C[i]<0){ // on arrive à la fin du chemin courant
-      if(i==sett.XYsurfacesize) return ok=0; // on a tout exploré
+      if(i==SETT.XYsurfacesize) return ok=0; // on a tout exploré
       C[i+1]=-1; // il reste à mettre à jour C[i] qui vaut ici -1
     }
 
@@ -10715,7 +9894,7 @@ int surface_next(int *C){
     for(j=(C[i]>=0);j<p;j++){ // répète p ou p-1 fois
       C[i]++;
       if(C[i]==p) C[i]=z=0; // il faudra incrémenter C[i+1] (retenue)
-      if(sett.XYsurface[C[i]/2]) break; // on a trouvé un coté qui n'est pas un bord
+      if(SETT.XYsurface[C[i]/2]) break; // on a trouvé un coté qui n'est pas un bord
     }
     if(j==p) return ok=0; // on a pas trouvé de coté valide
 
@@ -10805,7 +9984,7 @@ point surface_image(point u,int *C)
 */
 {
   static int const T[]={0,-1,1,0}; // transformation coté <-> secteur
-  int const p=2*sett.XYsurfacesize; // p=nombre de coté du polygone
+  int const p=2*SETT.XYsurfacesize; // p=nombre de coté du polygone
   double const a0=M_2PI/p; // a0=angle du segment reliant deux centres de polygones voisins
   double const r0=2*cos(a0/2); // r0=distance entre deux centres de polygones voisins
 
@@ -10824,7 +10003,7 @@ point surface_image(point u,int *C)
     a=s*a0*(j-d); // a=angle du segment reliant le centre courant au prochain
     x += r0*cos(a);
     y += r0*sin(a);
-    s *= -sett.XYsurface[t];
+    s *= -SETT.XYsurface[t];
     // A FINIR: mise à jour de d ? (voir plus haut)
   }
 
@@ -10843,7 +10022,7 @@ int sgabriel(query* const Q)
   (stagiaire de Licence 2 en juin/juillet 2016).
 */
 {
-  if(sett.XYsurfacesize==0) return gabriel(Q);
+  if(SETT.XYsurfacesize==0) return gabriel(Q);
   // ici genre>0
 
   switch(Q->code){
@@ -10865,8 +10044,8 @@ int sgabriel(query* const Q)
     //USERDOT.i=i;
     //USERDOT.j=j;
 
-    NALLOC(int,cj,sett.XYsurfacesize+1);
-    NALLOC(int,cz,sett.XYsurfacesize+1);
+    NALLOC(int,cj,SETT.XYsurfacesize+1);
+    NALLOC(int,cz,SETT.XYsurfacesize+1);
 
     double dz,d; // distances
     double r; // r=distance entre milieu m de pi-pj et pi
@@ -11032,7 +10211,7 @@ int pat(query* const Q)
       Q->ypos[u]=(double)(y+h*q)/(double)max(p,q);
     }
 
-    sett.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
+    SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
 
   case QUERY_ADJ:;
@@ -11083,7 +10262,7 @@ int uno(query* const Q)
       Q->ypos[u]=randomu(p);
     }
 
-    sett.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
+    SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
 
   case QUERY_ADJ:
@@ -11189,7 +10368,7 @@ int unok(query* const Q)
     free(G); // /!\ alloué par ALLOC2
     free(A);
     free(B);
-    sett.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
+    SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
   }
 
@@ -11907,7 +11086,7 @@ int wpsl(query* const Q)
 
     free(T);
     free(Z);
-    sett.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
+    SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
 
   }
@@ -14776,11 +13955,11 @@ int tree_fibo(query* const Q)
 
 
 int tree_part_rec(query* const Q,int const code,int n,int k)
-// si sett.VARIANT=0:
+// si SETT.VARIANT=0:
 // p(n,k) = 1 si k=1,
 //          p(n-1,k-1) si n<2k
 //          p(n-1,k-1)+p(n-k,k) sinon
-// si sett.VARIANT=1:
+// si SETT.VARIANT=1:
 // p(n,k) = 0 si n<k,
 //          1 si k=n ou k=1
 //          p(n-1,k-1)+p(n-k,k) sinon
@@ -14791,7 +13970,7 @@ int tree_part_rec(query* const Q,int const code,int n,int k)
   int f1=0,f2=0;    // 1er et 2e fils non définis par défaut
 
   /////// parcours récursif de l'arbre //////////////////
-  switch(sett.VARIANT){
+  switch(SETT.VARIANT){
   case 0:
     if(k==1) break; // cas terminal
     if(n<2*k){ // cas avec 1 fils
@@ -14852,7 +14031,7 @@ int tree_part(query* const Q)
     return 0;
 
   case QUERY_INIT:
-    if(sett.VARIANT<0||sett.VARIANT>1) Erreur(50);
+    if(SETT.VARIANT<0||SETT.VARIANT>1) Erreur(50);
     int const n=Q->param[0];
     int const k=Q->param[1];
     if(n<=0||k<=0||k>n) RET_n(0);
@@ -14927,7 +14106,7 @@ int tree_binom(query* const Q)
     return 0;
 
   case QUERY_INIT:
-    if(sett.VARIANT<0||sett.VARIANT>1) Erreur(50);
+    if(SETT.VARIANT<0||SETT.VARIANT>1) Erreur(50);
     int const n=Q->param[0];
     int const k=Q->param[1];
     if(n<1||k<0||k>n) RET_n(0);
@@ -15785,18 +14964,18 @@ int margulis(query* const Q)
 
 int InitVertex(int const n,double const p)
 /*
-  Remplit le tableau V[i] donnant l'étiquette finale du sommet i et
+  Remplit le tableau GRAPH.V[i] donnant l'étiquette finale du sommet i et
   supprime certains des n sommets suivant la valeur p. Si p<0, alors
-  on supprime exactement |p| sommets. Utilise aussi sett.SHIFT.  Si sett.PERMUTE
-  est vrai V[] est remplit d'une permutation aléatoire de
-  sett.SHIFT+[0,n[. Si V[i]=-1 cela signifie que i a été supprimé (p).  La
+  on supprime exactement |p| sommets. Utilise aussi SETT.SHIFT.  Si SETT.PERMUTE
+  est vrai GRAPH.V[] est remplit d'une permutation aléatoire de
+  SETT.SHIFT+[0,n[. Si GRAPH.V[i]=-1 cela signifie que i a été supprimé (p).  La
   fonction retourne le nombre de sommets final du graphe, c'est-à-dire
   le nombre d'étiquettes >=0. Si k sommets ont été supprimés, alors
-  les valeurs de V[] sont dans sett.SHIFT+[0,n-k[.
+  les valeurs de GRAPH.V[] sont dans SETT.SHIFT+[0,n-k[.
 
-  Initialise aussi le tableau VF[j], avec j=0...n-k, de sorte que
-  VF[j]=i si VF[i] est le j-ème sommet non supprimé. Il est important
-  que VF[] ait une taille de Q->n au départ. Un realloc() le
+  Initialise aussi le tableau GRAPH.VF[j], avec j=0...n-k, de sorte que
+  GRAPH.VF[j]=i si GRAPH.VF[i] est le j-ème sommet non supprimé. Il est important
+  que GRAPH.VF[] ait une taille de Q->n au départ. Un realloc() le
   redimensionne plus tard dans la fonction.
 */
 {
@@ -15805,34 +14984,34 @@ int InitVertex(int const n,double const p)
   /* supprime les sommets */
 
   if(p<0){ // ici on en supprime exactement |p| sommets
-    for(i=0;i<n;i++) VF[i]=i; // on va se servir temporairement de VF
-    r=-(int)p;  // les r premières valeurs de VF seront les sommets à supprimer
+    for(i=0;i<n;i++) GRAPH.VF[i]=i; // on va se servir temporairement de GRAPH.VF
+    r=-(int)p;  // les r premières valeurs de GRAPH.VF seront les sommets à supprimer
     r=min(r,n); // r ne doit pas dépasser n
     for(i=0;i<r;i++){
       j=i+randomu(n-i); // ressemble à Permute() mais pas tout à fait !
-      SWAP(VF[i],VF[j]);
+      SWAP(GRAPH.VF[i],GRAPH.VF[j]);
     }
-    for(i=0;i<r;i++) V[VF[i]]=-1; // on supprime ces r sommets
-    for(i=r=0;i<n;i++) // on remplit V et VF
-      if(V[i]>=0) { VF[r]=i; V[i]=r++; }
+    for(i=0;i<r;i++) GRAPH.V[GRAPH.VF[i]]=-1; // on supprime ces r sommets
+    for(i=r=0;i<n;i++) // on remplit GRAPH.V et GRAPH.VF
+      if(GRAPH.V[i]>=0) { GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
   }
   else{ /* ici on supprime chacun des n sommets avec proba p */
     long const seuil=(double)p*(double)RAND_MAX;
     for(i=r=0;i<n;i++)
-      if(random()<=seuil) V[i]=-1;
-      else { VF[r]=i; V[i]=r++; }
+      if(random()<=seuil) GRAPH.V[i]=-1;
+      else { GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
   } /* dans les deux cas r = nombre de sommets restant */
 
-  /* réajuste le tableau VF à la taille minimum */
+  /* réajuste le tableau GRAPH.VF à la taille minimum */
 
-  REALLOC(VF,r);
-  if(sett.PERMUTE) Permute(V,n);
+  REALLOC(GRAPH.VF,r);
+  if(SETT.PERMUTE) Permute(GRAPH.V,n);
 
-  /* ne rien faire si sett.SHIFT=0 */
+  /* ne rien faire si SETT.SHIFT=0 */
 
-  if(sett.SHIFT>0)
+  if(SETT.SHIFT>0)
     for(i=0;i<r;i++)
-      V[VF[i]] += sett.SHIFT;
+      GRAPH.V[GRAPH.VF[i]] += SETT.SHIFT;
 
   return r;
 }
@@ -15840,16 +15019,16 @@ int InitVertex(int const n,double const p)
 
 void ScanINC(int* const dmax,int* const dmin,int* const m)
 /*
-  Calcule, en fonction des tableaux INC[] et VF[], le degré max, le
+  Calcule, en fonction des tableaux GRAPH.INC[] et GRAPH.VF[], le degré max, le
   degré min et le nombre d'arêtes du graphe final.
 */
 {
   int d,i;
   *m=*dmax=0;
   *dmin=INT_MAX;
-  if(NF<1) *dmin=0;
-  for(i=0;i<NF;i++){
-    d=INC[VF[i]]; /* d=degré du i-ème sommet existant */
+  if(GRAPH.NF<1) *dmin=0;
+  for(i=0;i<GRAPH.NF;i++){
+    d=GRAPH.INC[GRAPH.VF[i]]; /* d=degré du i-ème sommet existant */
     *dmax=max(*dmax,d);
     *dmin=min(*dmin,d);
     *m += d;
@@ -15891,9 +15070,9 @@ void Header(int const code)
   /* affichage de la date, nom du graphe, ligne de commande et de n */
   if(code&1){
     printf("//\n");
-    printf("// %s - seed=%u\n",DateHeure(),sett.SEED);
+    printf("// %s - seed=%u\n",DateHeure(),SETT.SEED);
     printf("// %s\n",MakeCMD(NULL,0,ARGC)); // ne pas libérer ce pointeur
-    printf("// n=%i",NF);
+    printf("// n=%i",GRAPH.NF);
   }
 
   /* affichage du nombre d'arêtes, maxdeg et mindeg */
@@ -15914,21 +15093,21 @@ static inline string ComputeName(query* const Q, int const i)
 /*
   Routine servant plusieurs fois dans Out(Q) pour l'affichage à la
   volée du sommet i. On renvoie le nom du sommet à afficher dans
-  Q->name. Par défaut c'est V[i]. Dans le cas du format standard on
+  Q->name. Par défaut c'est GRAPH.V[i]. Dans le cas du format standard on
   affiche le nom donné par Q->adj(Q) et QUERY_NAME, ou bien les
-  coordonnées Q->xpos,Q->ypos suivant le cas (|sett.LABEL|==3).
+  coordonnées Q->xpos,Q->ypos suivant le cas (|SETT.LABEL|==3).
 
   NB: Dans le cas du format dot, il faut laisser les indices (donc
-  V[i]) car les "label"s des sommets sont codés seulement à la fin
+  GRAPH.V[i]) car les "label"s des sommets sont codés seulement à la fin
   dans l'attribut "label".
 
   Modifie: Q->i, Q->code, Q->name
 */
 {
-  sprintf(Q->name,"%i",(V==NULL)?i:V[i]); /* par défaut name="V[i]" */
-  if(sett.FORMAT==F_standard){
-    if(abs(sett.LABEL)==1){ Q->code=QUERY_NAME; Q->i=i; Q->adj(Q); }
-    if(sett.POS && abs(sett.LABEL)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[i],Q->ypos[i]);
+  sprintf(Q->name,"%i",(GRAPH.V==NULL)?i:GRAPH.V[i]); /* par défaut name="GRAPH.V[i]" */
+  if(SETT.FORMAT==F_standard){
+    if(abs(SETT.LABEL)==1){ Q->code=QUERY_NAME; Q->i=i; Q->adj(Q); }
+    if(SETT.POS && abs(SETT.LABEL)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[i],Q->ypos[i]);
   }
   return Q->name;
 }
@@ -15936,30 +15115,30 @@ static inline string ComputeName(query* const Q, int const i)
 
 void Out(query* const Q)
 /*
-  Affiche l'arête i-j suivant le format sett.FORMAT.  Attention ! Il est
+  Affiche l'arête i-j suivant le format SETT.FORMAT.  Attention ! Il est
   possible que Q->code soit modifié (en QUERY_NAME).
 
-  Si sett.HEADER=1, alors Out() doit se charger d'afficher un en-tête.
+  Si SETT.HEADER=1, alors Out() doit se charger d'afficher un en-tête.
 
-  Si sett.CHECK>0 alors Out() doit se charger de créer et de remplir la
-  liste d'adjacence du graphe sett.GF et de déterminer son nombre de
-  sommets NF. Pour cela une liste (type "list") est créée et
-  progressivement rempli. À la fin, on calcule sett.GF avec List2Graph().
+  Si SETT.CHECK>0 alors Out() doit se charger de créer et de remplir la
+  liste d'adjacence du graphe SETT.GF et de déterminer son nombre de
+  sommets GRAPH.NF. Pour cela une liste (type "list") est créée et
+  progressivement rempli. À la fin, on calcule SETT.GF avec List2Graph().
 
   Variables globales éventuellement modifiées:
-  - N, sett.GF, NF, VF, NAME
-  - sett.CAPTION, NPAL, PALETTE
-  - sett.VERTEX0, VERTEXN
-  - USERDOT, sett.ROUND
+  - N, SETT.GF, GRAPH.NF, GRAPH.VF, NAME
+  - SETT.CAPTION, COLOR.NPAL, COLOR.PALETTE
+  - SETT.VERTEX0, VERTEXN
+  - USERDOT, SETT.ROUND
 
   Autres variables globales utilisées:
-  - sett.CHECK, sett.FORMAT, sett.WIDTH
-  - sett.HEADER, sett.VCOLOR
-  - sett.XMIN, sett.XMAX, sett.YMIN, sett.YMAX
+  - SETT.CHECK, SETT.FORMAT, SETT.WIDTH
+  - SETT.HEADER, SETT.VCOLOR
+  - SETT.XMIN, SETT.XMAX, SETT.YMIN, SETT.YMAX
   - VSIZEK, VSIZESTD, VSIZEXY
-  - sett.POS, sett.LABEL, LEN,
-  - PARAM_PAL, CPARAM
-  - COLOR_CHAR, COLOR_RGB
+  - SETT.POS, SETT.LABEL, LEN,
+  - COLOR.PARAM_PAL, CPARAM
+  - COLOR.COLOR_CHAR, COLOR.COLOR_RGB
 */
 {
   int x,y,z;
@@ -15986,12 +15165,12 @@ void Out(query* const Q)
 
     cpt=0;
     last=-1;
-    if(sett.CHECK) L0=L1=L2=new_list(); /* initialise la liste */
+    if(SETT.CHECK) L0=L1=L2=new_list(); /* initialise la liste */
 
-    switch(sett.FORMAT){
+    switch(SETT.FORMAT){
 
     case F_standard:
-      if(sett.HEADER) Header(1);
+      if(SETT.HEADER) Header(1);
       sep1="";
       sep2=" ";
       sepe=(Q->directed)?"->":"-";
@@ -16004,90 +15183,90 @@ void Out(query* const Q)
       // puis pareil que F_dot
 
     case F_dot:
-      if(sett.HEADER) Header(1);
+      if(SETT.HEADER) Header(1);
       printf("%sgraph {\n",(Q->directed)?"di":"");
-      if(sett.CAPTION){
-        printf("\tgraph [label=\"%s\"];\n",sett.CAPTION);
-        free(sett.CAPTION);
-        sett.CAPTION=NULL;
+      if(SETT.CAPTION){
+        printf("\tgraph [label=\"%s\"];\n",SETT.CAPTION);
+        free(SETT.CAPTION);
+        SETT.CAPTION=NULL;
       }
-      if(sett.DOTSCALE){ // si "auto" on calule une échelle en fontion de √n ou des BB
-        int b=(strcmp(sett.DOTSCALE,"auto")==0); // =1 ssi on fait un alloc()
-        cstring dotscale = sett.DOTSCALE;
+      if(SETT.DOTSCALE){ // si "auto" on calule une échelle en fontion de √n ou des BB
+        int b=(strcmp(SETT.DOTSCALE,"auto")==0); // =1 ssi on fait un alloc()
+        cstring dotscale = SETT.DOTSCALE;
         string dotscale_buf;
         if(b){
           ALLOC(dotscale_buf,20); // alloue de la place pour écrire le facteur
-          if(sett.POS) sprintf(dotscale_buf,"%g",1.0/(1+max(sett.XMAX-sett.XMIN,sett.YMAX-sett.YMIN)));
+          if(SETT.POS) sprintf(dotscale_buf,"%g",1.0/(1+max(SETT.XMAX-SETT.XMIN,SETT.YMAX-SETT.YMIN)));
           else sprintf(dotscale_buf,"%g",1.0/(1+(int)(sqrt(Q->n))));
           dotscale = dotscale_buf;
         }
         printf("\tgraph [scale=\"%s\"];\n",dotscale);
-        if(b){ free(dotscale_buf); sett.DOTSCALE=NULL; }
+        if(b){ free(dotscale_buf); SETT.DOTSCALE=NULL; }
       }
-      if(sett.VCOLOR&0x10){ /* "list" */
+      if(SETT.VCOLOR&0x10){ /* "list" */
         printf("\tgraph [layout=nop, splines=line];\n");
         printf("\tnode [height=1.0, width=0.4, style=filled, shape=rectangle];\n");
         return;
       }
-      if(sett.POS){
+      if(SETT.POS){
         w=PosAspect(Q);
         /* layout=nop: pour dire à dot de ne pas re-calculer les positions */
         printf("\tgraph [layout=nop, splines=line, bb=\"%.2lf,%.2lf,%.2lf,%.2lf\"];\n",
-               w*sett.XMIN-2*VSIZEK*VSIZEXY,w*sett.YMIN-2*VSIZEK*VSIZEXY,
-               w*sett.XMAX+2*VSIZEK*VSIZEXY,w*sett.YMAX+2*VSIZEK*VSIZEXY);
+               w*SETT.XMIN-2*VSIZEK*VSIZEXY,w*SETT.YMIN-2*VSIZEK*VSIZEXY,
+               w*SETT.XMAX+2*VSIZEK*VSIZEXY,w*SETT.YMAX+2*VSIZEK*VSIZEXY);
         /* si on ne met pas le "2*" on a des sommets tronqués ... */
 
         /* affiche éventuellement une sous-grille carrée, avant le
            graphe pour qu'elle apparaisse en arrière-plan. Le nombre
-           de points vaut sett.XYgrid, Q->n ou sqrt(Q->n) */
+           de points vaut SETT.XYgrid, Q->n ou sqrt(Q->n) */
         z=Q->n; // 1er sommet disponible après ceux de G
-        if(sett.XYgrid<0) sett.XYgrid=(sett.XYtype==XY_PERM)? Q->n : 1+(int)(sqrt(Q->n));
-        if(sett.XYgrid>1){ // il faut au moins deux lignes et colonnes
+        if(SETT.XYgrid<0) SETT.XYgrid=(SETT.XYtype==XY_PERM)? Q->n : 1+(int)(sqrt(Q->n));
+        if(SETT.XYgrid>1){ // il faut au moins deux lignes et colonnes
           printf("\n\tsubgraph {\n");
           printf("\t\tnode [label=\"\", height=0, width=0, shape=point, style=invis];\n");
           printf("\t\tedge [color=gray, penwidth=0.6];");
-          double const rx=(double)(sett.XMAX-sett.XMIN)/(sett.XYgrid-1); // pas de la grille en X
-          double const ry=(double)(sett.YMAX-sett.YMIN)/(sett.XYgrid-1); // pas de la grille en Y
-          for(y=0;y<sett.XYgrid;y++){
-              for(x=0;x<sett.XYgrid;x++){
+          double const rx=(double)(SETT.XMAX-SETT.XMIN)/(SETT.XYgrid-1); // pas de la grille en X
+          double const ry=(double)(SETT.YMAX-SETT.YMIN)/(SETT.XYgrid-1); // pas de la grille en Y
+          for(y=0;y<SETT.XYgrid;y++){
+              for(x=0;x<SETT.XYgrid;x++){
                 /* affiche le sommet courant (x,y) ainsi que deux
                    arêtes incidentes vers les voisins (x+1,y) et
                    (x,y+1), s'ils existent */
                 printf("\n\t\t%i [pos=\"%lf,%lf\"];",z,
-                       w*(sett.XMIN+(double)x*rx),
-                       w*(sett.YMIN+(double)y*ry));
-                if(x+1<sett.XYgrid) printf("\t%i--%i;",z,z+1); // arête vers (x+1,y)
-                if(y+1<sett.XYgrid) printf("\t%i--%i;",z,z+sett.XYgrid); // arête vers (x,y+1)
+                       w*(SETT.XMIN+(double)x*rx),
+                       w*(SETT.YMIN+(double)y*ry));
+                if(x+1<SETT.XYgrid) printf("\t%i--%i;",z,z+1); // arête vers (x+1,y)
+                if(y+1<SETT.XYgrid) printf("\t%i--%i;",z,z+SETT.XYgrid); // arête vers (x,y+1)
                 z++; // prochain sommet
               }
             }
           printf("\n\t}\n\n");
         }
-        if(sett.XYzero){ /* ajoute l'origine (0,0) */
-          printf("%s\tsubgraph {\n",(sett.XYgrid>1)?"":"\n");
+        if(SETT.XYzero){ /* ajoute l'origine (0,0) */
+          printf("%s\tsubgraph {\n",(SETT.XYgrid>1)?"":"\n");
           printf("\t\tzero [label=\"\", pos=\"0,0\", shape=circle, ");
           printf("height=0.1, width=0.1, color=red, fixedsize=true];\n");
           printf("\n\t}\n\n");
         }
-        if(sett.XYborder){ /* ajoute un bord */
+        if(SETT.XYborder){ /* ajoute un bord */
           string s="rectangle";
-          if((sett.XYtype=XY_DISK)||(sett.XYtype==XY_CIRCLE)||(sett.XYtype==XY_HYPER)) s="circle";
-          printf("%s\tsubgraph {\n",(sett.XYgrid>1)||(sett.XYzero)?"":"\n");
+          if((SETT.XYtype=XY_DISK)||(SETT.XYtype==XY_CIRCLE)||(SETT.XYtype==XY_HYPER)) s="circle";
+          printf("%s\tsubgraph {\n",(SETT.XYgrid>1)||(SETT.XYzero)?"":"\n");
           printf("\t\tbord [label=\"\", pos=\"0,0\", shape=%s,",s);
           printf(" height=1.0, width=1.0, color=blue, fixedsize=true];\n");
           printf("\n\t}\n\n");
         }
       }
       printf("\tnode [");
-      if(sett.LABEL<=0) printf("label=\"\", shape=point, "); /* sans label centré */
-      w=sett.POS?VSIZESTD:VSIZEXY; /* taille des sommets */
+      if(SETT.LABEL<=0) printf("label=\"\", shape=point, "); /* sans label centré */
+      w=SETT.POS?VSIZESTD:VSIZEXY; /* taille des sommets */
       printf("height=%.2lf, width=%.2lf];\n",w,w);
-      if(strcmp(sett.DOTFILTER,"neato")==0) printf("\tedge [len=%.2lf];\n",LEN);
-      if(sett.DOTDIRTYPE) printf("\tedge [dir=%s];\n",sett.DOTDIRTYPE);
+      if(strcmp(SETT.DOTFILTER,"neato")==0) printf("\tedge [len=%.2lf];\n",LEN);
+      if(SETT.DOTDIRTYPE) printf("\tedge [dir=%s];\n",SETT.DOTDIRTYPE);
       sep1=";";
       sep2="; ";
       sepe=(Q->directed)?"->":"--";
-      if(sett.DOTATTR) printf("\n// -dot attr\n%s\n\n",sett.DOTATTR);
+      if(SETT.DOTATTR) printf("\n// -dot attr\n%s\n\n",SETT.DOTATTR);
       return; // fin du case F_dot:
 
     case F_html:
@@ -16131,113 +15310,113 @@ void Out(query* const Q)
     // termine la fonction
     //----------------------------------
 
-    if(sett.CHECK){ /* on crée sett.GF en fonction de la liste L0 */
+    if(SETT.CHECK){ /* on crée SETT.GF en fonction de la liste L0 */
       free(L1); /* supprime la sentienelle (dernier élément) de L0 */
-      if(L0==L1) sett.GF=new_graph(0); /* si premier = dernier alors graphe vide */
+      if(L0==L1) SETT.GF=new_graph(0); /* si premier = dernier alors graphe vide */
       else{
         L2->next=NULL; /* coupe la liste à l'avant dernier élément qui a été supprimer */
-        sett.GF=List2Graph(L0,4); /* initialise sett.GF et NF */
+        SETT.GF=List2Graph(L0,4); /* initialise SETT.GF et GRAPH.NF */
       }
-      NF=sett.GF->n;
+      GRAPH.NF=SETT.GF->n;
     }
 
-    switch(sett.FORMAT){
+    switch(SETT.FORMAT){
 
     case F_standard:
     case F_userdot:
     case F_dot:
-      if((sett.VCOLOR&0x10)==0){ /* court-circuite l'affichage du graphe si "-vcolor list" */
+      if((SETT.VCOLOR&0x10)==0){ /* court-circuite l'affichage du graphe si "-vcolor list" */
         if(cpt>0) printf("%s\n",sep1); /* newline si fini avant la fin de ligne */
-        if(sett.FORMAT==F_standard){ /* fin si format standard */
-          if(sett.HEADER) Header(2);
+        if(SETT.FORMAT==F_standard){ /* fin si format standard */
+          if(SETT.HEADER) Header(2);
           return;
         }
 
-        if(sett.POS||sett.LABEL){ // affiche les labels des sommets (voir aussi ComputeName)
-          // NB: si sett.POS=1, alors Q->xpos/Q->ypos existent forcément
+        if(SETT.POS||SETT.LABEL){ // affiche les labels des sommets (voir aussi ComputeName)
+          // NB: si SETT.POS=1, alors Q->xpos/Q->ypos existent forcément
           w=PosAspect(Q);
           printf("\n");
-          for(y=0;y<NF;y++){
-            x=VF[y]; /* le sommet x existe */
-            printf("%i [",V[x]);
-            if(sett.POS) printf("pos=\"%lf,%lf\"",w*Q->xpos[x],w*Q->ypos[x]);
-            if(sett.LABEL){
+          for(y=0;y<GRAPH.NF;y++){
+            x=GRAPH.VF[y]; /* le sommet x existe */
+            printf("%i [",GRAPH.V[x]);
+            if(SETT.POS) printf("pos=\"%lf,%lf\"",w*Q->xpos[x],w*Q->ypos[x]);
+            if(SETT.LABEL){
               VIDE(Q->name);
-              if(abs(sett.LABEL)==1){
+              if(abs(SETT.LABEL)==1){
                 Q->code=QUERY_NAME;
                 Q->i=x;
                 Q->adj(Q); /* calcule Q->name */
               }
-              if(sett.POS && abs(sett.LABEL)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
+              if(SETT.POS && abs(SETT.LABEL)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
               printf("%s%slabel=\"%s\"",
-                     sett.POS?", ":"",
-                     (sett.LABEL<0)? "x": "",
+                     SETT.POS?", ":"",
+                     (SETT.LABEL<0)? "x": "",
                      !ESTVIDE(Q->name)? Q->name : "\\N");
             }
             printf("];\n");
           }
         }
 
-        if(sett.VSIZE&&(NF>0)){ /* taille en fonction du degré */
+        if(SETT.VSIZE&&(GRAPH.NF>0)){ /* taille en fonction du degré */
           double alpha,smin;
           ScanINC(&x,&z,&y); /* x=degmax, z=degmin */
-          smin=sett.POS?VSIZESTD:VSIZEXY;
+          smin=SETT.POS?VSIZESTD:VSIZEXY;
           alpha=(x==z)? 0 : smin*(VSIZEK-1)/((double)(x-z));
           printf("\n");
-          for(y=0;y<NF;y++){
-            x=VF[y]; /* le sommet x existe */
-            w=smin + alpha*(INC[x]-z);
-            printf("%i [height=%.2lf, width=%.2lf];\n",V[x],w,w);
+          for(y=0;y<GRAPH.NF;y++){
+            x=GRAPH.VF[y]; /* le sommet x existe */
+            w=smin + alpha*(GRAPH.INC[x]-z);
+            printf("%i [height=%.2lf, width=%.2lf];\n",GRAPH.V[x],w,w);
           }
         }
-      } /* fin du if((sett.VCOLOR&0x10)==0) ... */
+      } /* fin du if((SETT.VCOLOR&0x10)==0) ... */
 
-      if(sett.VCOLOR&&(NF>0)){ /* couleur des sommets */
+      if(SETT.VCOLOR&&(GRAPH.NF>0)){ /* couleur des sommets */
         color c={0,0,0},*P; /* couleur noire par défaut */
         int *D;
 
-        if(sett.VCOLOR&0x8){ /* option "pal" on initialise la PALETTE */
-          NPAL=(int)strlen(PARAM_PAL);
-          if(NPAL==1) { /* PARAM_PAL="x" alors PARAM_PAL="xx" */
-            PARAM_PAL[1]=PARAM_PAL[0];
-            PARAM_PAL[NPAL=2]='\0';
+        if(SETT.VCOLOR&0x8){ /* option "pal" on initialise la COLOR.PALETTE */
+          COLOR.NPAL=(int)strlen(COLOR.PARAM_PAL);
+          if(COLOR.NPAL==1) { /* COLOR.PARAM_PAL="x" alors COLOR.PARAM_PAL="xx" */
+            COLOR.PARAM_PAL[1]=COLOR.PARAM_PAL[0];
+            COLOR.PARAM_PAL[COLOR.NPAL=2]='\0';
           }
-          ALLOC(PALETTE,NPAL); /* PALETTE = tableau de NPAL "color" */
-          for(y=z=0;y<NPAL;y++){ /* z=prochaine entrée libre dans PALETTE */
-            x=(int)(strchr(COLOR_CHAR,PARAM_PAL[y])-COLOR_CHAR); /* x=index de la couleur */
-            x/=sizeof(*COLOR_CHAR); /* normalement inutile */
-            if((0<=x)&&(x<COLOR_NB)) PALETTE[z++]=COLOR_RGB[x]; /* on a trouvé la couleur */
+          ALLOC(COLOR.PALETTE,COLOR.NPAL); /* COLOR.PALETTE = tableau de COLOR.NPAL "color" */
+          for(y=z=0;y<COLOR.NPAL;y++){ /* z=prochaine entrée libre dans COLOR.PALETTE */
+            x=(int)(strchr(COLOR.COLOR_CHAR,COLOR.PARAM_PAL[y])-COLOR.COLOR_CHAR); /* x=index de la couleur */
+            x/=sizeof(*COLOR.COLOR_CHAR); /* normalement inutile */
+            if((0<=x)&&(x<COLOR.COLOR_NB)) COLOR.PALETTE[z++]=COLOR.COLOR_RGB[x]; /* on a trouvé la couleur */
           }
-          if(z<2){ PALETTE[0]=PALETTE[1]=c; z=2; } /* si pas trouvé au moins 2 couleurs */
-          NPAL=z; /* NPAL=nb de couleurs trouvées */
+          if(z<2){ COLOR.PALETTE[0]=COLOR.PALETTE[1]=c; z=2; } /* si pas trouvé au moins 2 couleurs */
+          COLOR.NPAL=z; /* COLOR.NPAL=nb de couleurs trouvées */
         }
 
-        if(sett.VCOLOR&0x17){ /* fonction de couleur: 1,2,3,4,5 ou "-vcolor list" */
-          if((sett.VCOLOR&0x7)>2){ /* si 3="degm", 4="randg"  ou 5="kcolor" */
-            if((sett.VCOLOR&0x7)==3){ /* si "degm" */
-              int *T=Prune(sett.GF,NULL,0);
-              D=GreedyColor(sett.GF,T); /* calcule les couleurs selon l'ordre T */
-              y=1+sett.GF->int1; /* y=nb de couleurs */
+        if(SETT.VCOLOR&0x17){ /* fonction de couleur: 1,2,3,4,5 ou "-vcolor list" */
+          if((SETT.VCOLOR&0x7)>2){ /* si 3="degm", 4="randg"  ou 5="kcolor" */
+            if((SETT.VCOLOR&0x7)==3){ /* si "degm" */
+              int *T=Prune(SETT.GF,NULL,0);
+              D=GreedyColor(SETT.GF,T); /* calcule les couleurs selon l'ordre T */
+              y=1+SETT.GF->int1; /* y=nb de couleurs */
               free(T); /* on a plus besoin de T */
             }
-            if((sett.VCOLOR&0x7)==4){ /* si "randg" */
-              NALLOCZ(int,T,NF,_i);
-              Permute(T,NF); /* T=permutation aléatoire */
-              D=GreedyColor(sett.GF,T); /* calcule les couleurs selon l'ordre T */
-              y=1+sett.GF->int1; /* y=nb de couleurs */
+            if((SETT.VCOLOR&0x7)==4){ /* si "randg" */
+              NALLOCZ(int,T,GRAPH.NF,_i);
+              Permute(T,GRAPH.NF); /* T=permutation aléatoire */
+              D=GreedyColor(SETT.GF,T); /* calcule les couleurs selon l'ordre T */
+              y=1+SETT.GF->int1; /* y=nb de couleurs */
               free(T); /* on a plus besoin de T */
             }
-            if((sett.VCOLOR&0x7)==5){ /* si "kcolor" */
+            if((SETT.VCOLOR&0x7)==5){ /* si "kcolor" */
               y=MEM(CPARAM,0,int); /* y=nb de couleur */
-              D=kColor(sett.GF,y);
-              if(D==NULL){ ALLOCZ(D,NF,0); y=1; } /* pas trouvé -> une seule couleur */
+              D=kColor(SETT.GF,y);
+              if(D==NULL){ ALLOCZ(D,GRAPH.NF,0); y=1; } /* pas trouvé -> une seule couleur */
             }
           }
           else{ /* si 1="deg" ou 2="degr" */
             ScanINC(&x,&z,&y); /* calcule x=degmax, z=degmin */
             y=x-z+1; /* y=nb a priori de couleurs nécessaires */
-            ALLOCZ(D,NF,INC[VF[_i]]-z);
-            if((sett.VCOLOR&0x7)==2){ /* si "degr" */
+            ALLOCZ(D,GRAPH.NF,GRAPH.INC[GRAPH.VF[_i]]-z);
+            if((SETT.VCOLOR&0x7)==2){ /* si "degr" */
               int *R=SortInt(D,NULL,Q->n,0,&y,SORT_INC_RANK);
               /* après SortInt(), y=nb de degré différents */
               free(D);
@@ -16245,21 +15424,21 @@ void Out(query* const Q)
             }
           }
           /* ici D[x]=indice de la couleur du sommet x, et y=nb de couleurs */
-          P=GradColor(PALETTE,NPAL,y); /* calcule une palette P de y couleurs. NB: ici NPAL>1 */
+          P=GradColor(COLOR.PALETTE,COLOR.NPAL,y); /* calcule une palette P de y couleurs. NB: ici COLOR.NPAL>1 */
           printf("\n");
-          if(sett.VCOLOR&0x10){ /* si "-vcolor list" */
+          if(SETT.VCOLOR&0x10){ /* si "-vcolor list" */
             for(x=0;x<y;x++){
               c=P[x];
-              for(z=0;z<COLOR_NB;z++) /* on cherche c dans COLOR_RGB */
-                if((COLOR_RGB[z].r==c.r)&&(COLOR_RGB[z].g==c.g)&&(COLOR_RGB[z].b==c.b)) break;
+              for(z=0;z<COLOR.COLOR_NB;z++) /* on cherche c dans COLOR.COLOR_RGB */
+                if((COLOR.COLOR_RGB[z].r==c.r)&&(COLOR.COLOR_RGB[z].g==c.g)&&(COLOR.COLOR_RGB[z].b==c.b)) break;
               printf("\t%i [pos=\"%i,0\", color=\"#%.02x%.02x%.02x\", label=\"%c\", fontcolor=%s];\n",
-                     x,10+28*x,c.r,c.g,c.b,(z<COLOR_NB)?COLOR_CHAR[z]:' ',
+                     x,10+28*x,c.r,c.g,c.b,(z<COLOR.COLOR_NB)?COLOR.COLOR_CHAR[z]:' ',
                      (c.r+c.g+c.b<150)?"white":"black");
             }
           }else{ /* si pas "-vcolor list" */
-            for(x=0;x<NF;x++){
+            for(x=0;x<GRAPH.NF;x++){
               c=P[D[x]]; /* c=couleur du degré (ou du rang) de x */
-              printf("%i [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",V[VF[x]],c.r,c.g,c.b);
+              printf("%i [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",GRAPH.V[GRAPH.VF[x]],c.r,c.g,c.b);
             }
           }
 
@@ -16267,43 +15446,43 @@ void Out(query* const Q)
           free(P);
         }
 
-        if(sett.VCOLOR&0x8){
-          free(PALETTE); /* la PALETTE ne sert plus à rien */
-          PALETTE=COLOR_RGB; /* remet à la valeur par défaut, au cas où */
-          NPAL=COLOR_NB; /* taille de la palette par défaut */
+        if(SETT.VCOLOR&0x8){
+          free(COLOR.PALETTE); /* la COLOR.PALETTE ne sert plus à rien */
+          COLOR.PALETTE=COLOR.COLOR_RGB; /* remet à la valeur par défaut, au cas où */
+          COLOR.NPAL=COLOR.COLOR_NB; /* taille de la palette par défaut */
         }
       }
 
       printf("}\n"); /* si F_dot on ferme le "}" */
-      if(sett.HEADER) Header(2); /* affiche les arêtes */
+      if(SETT.HEADER) Header(2); /* affiche les arêtes */
       return;
 
     case F_no:
-      if(sett.HEADER) Header(3);
+      if(SETT.HEADER) Header(3);
       return;
 
     case F_list:
-      if(sett.HEADER) Header(3);
-      PrintGraphList(sett.GF);
+      if(SETT.HEADER) Header(3);
+      PrintGraphList(SETT.GF);
       return;
 
     case F_matrix:
     case F_smatrix:
-      if(sett.HEADER) Header(3);
-      PrintGraphMatrix(sett.GF);
+      if(SETT.HEADER) Header(3);
+      PrintGraphMatrix(SETT.GF);
       return;
 
     case F_xy:;
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->xpos/Q->ypos par défaut , soit 6 digits
-      if(sett.HEADER) Header(3);
+      if(SETT.HEADER) Header(3);
       if((Q->xpos==NULL)||(Q->ypos==NULL)) Erreur(8);
-      printf("%i\n",NF); // nombre de sommets final
-      if(sett.ROUND>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
-        x=0; while(x<NF && Q->xpos[x]==floor(Q->xpos[x]) && Q->ypos[x]==floor(Q->ypos[x])) x++;
-        if(x==NF) sett.ROUND=0; // si que des coordonnées entières, on fait comme si sett.ROUND=0
+      printf("%i\n",GRAPH.NF); // nombre de sommets final
+      if(SETT.ROUND>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
+        x=0; while(x<GRAPH.NF && Q->xpos[x]==floor(Q->xpos[x]) && Q->ypos[x]==floor(Q->ypos[x])) x++;
+        if(x==GRAPH.NF) SETT.ROUND=0; // si que des coordonnées entières, on fait comme si SETT.ROUND=0
       }
-      if(sett.ROUND<DBL_DIG){ // construit le nouveau format
-        int r=max(sett.ROUND,0); // si sett.ROUND<0 -> 0
+      if(SETT.ROUND<DBL_DIG){ // construit le nouveau format
+        int r=max(SETT.ROUND,0); // si SETT.ROUND<0 -> 0
         if(r<10){
           strcpy(fmt,"%.0*lf %.0*lf\n"); // remplace '*' par r
           fmt[3]=fmt[10]=(char)('0'+r);
@@ -16313,35 +15492,35 @@ void Out(query* const Q)
           fmt[4]=fmt[12]=(char)('0'+(r%10));
         }
       }
-      for(y=0;y<NF;y++){ // affiche les coordonnées au format fmt
-        x=VF[y]; // le sommet x existe
+      for(y=0;y<GRAPH.NF;y++){ // affiche les coordonnées au format fmt
+        x=GRAPH.VF[y]; // le sommet x existe
         printf(fmt,Q->xpos[x],Q->ypos[x]);
       }
       return;
 
     case F_html:
       printf("]);\n\n"); // fin de E = {...}
-      printf("var V = new vis.DataSet([\n");
-      for(y=0;y<NF;y++){
-        x=VF[y]; /* le sommet x existe */
+      printf("var GRAPH.V = new vis.DataSet([\n");
+      for(y=0;y<GRAPH.NF;y++){
+        x=GRAPH.VF[y]; /* le sommet x existe */
         VIDE(Q->name);
-        if(sett.LABEL){
-          if(abs(sett.LABEL)==1){
+        if(SETT.LABEL){
+          if(abs(SETT.LABEL)==1){
             Q->code=QUERY_NAME;
             Q->i=x;
             Q->adj(Q); /* calcule Q->name */
           }
-          if(sett.POS && abs(sett.LABEL)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
+          if(SETT.POS && abs(SETT.LABEL)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
         }
         if(ESTVIDE(Q->name)) sprintf(Q->name,"%i",x);
         printf("{id: %i, %s: \"%s\"},\n",
                x,
-               (sett.LABEL)?"label":"title",
+               (SETT.LABEL)?"label":"title",
                Q->name);
       }
       printf("]);\n\n");
       printf("var container = document.getElementById('G');\n");
-      printf("var data = { nodes: V, edges: E };\n");
+      printf("var data = { nodes: GRAPH.V, edges: E };\n");
       printf("var options = {\n");
       printf("  interaction: {\n");
       printf("    hover: true,\n");
@@ -16349,12 +15528,12 @@ void Out(query* const Q)
       printf("    selectable: true\n");
       printf("    },\n");
       printf("  manipulation: { enabled: true },\n"); // pour l'edition
-      printf("  layout: { randomSeed: %u },\n",sett.SEED); // pour un dessin dépendant de la seed de gengraph
+      printf("  layout: { randomSeed: %u },\n",SETT.SEED); // pour un dessin dépendant de la seed de gengraph
       printf("  nodes: {\n");
-      printf("    shape: '%s',\n",(sett.LABEL>0)?"ellipse":"dot");
+      printf("    shape: '%s',\n",(SETT.LABEL>0)?"ellipse":"dot");
       printf("    size: 11,\n"); // taille si pas de label interne
       printf("    color: {\n");
-      printf("      border: 'black', background: '%s',\n",(sett.LABEL>0)?"#dddddd":"black");
+      printf("      border: 'black', background: '%s',\n",(SETT.LABEL>0)?"#dddddd":"black");
       printf("      highlight: { border: 'red', background: '#ff7f7f'},\n");
       printf("      hover: { border: 'blue', background: 'lightblue' }\n");
       printf("      }\n");
@@ -16382,14 +15561,14 @@ void Out(query* const Q)
     // affichage à la volée: "i-j", "i" ou "-j"
     //-----------------------------------------
 
-    if(sett.CHECK){
+    if(SETT.CHECK){
       L1=Insert(L2=L1,i,T_NODE); // on ajoute i
       if(j>=0) L1=Insert(L2=L1,j,(Q->directed)?T_ARC:T_EDGE); // on ajoute ->j ou -j
-      if(sett.VCOLOR&0x10) return; /* ne rien faire d'autre si "-vcolor list".
-                                 NB: sett.CHECK>0 dans ce cas */
+      if(SETT.VCOLOR&0x10) return; /* ne rien faire d'autre si "-vcolor list".
+                                 NB: SETT.CHECK>0 dans ce cas */
     }
 
-    switch(sett.FORMAT){
+    switch(SETT.FORMAT){
 
     case F_standard:
     case F_dot:
@@ -16397,14 +15576,14 @@ void Out(query* const Q)
       if(i!=last) printf("%s%s",(cpt==0)?"":sep2,ComputeName(Q,i));
       last=j; /* si i=last, alors affiche -j ou ->j. Si j<0 alors last<0 */
       if(j>=0) printf("%s%s",sepe,ComputeName(Q,j));
-      if(++cpt==sett.WIDTH){
+      if(++cpt==SETT.WIDTH){
         cpt=0; last=-1;
         printf("%s\n",sep1);
       }
       return;
       /* si format matrix, smatrix etc., ne rien faire, c'est fait par QUERY_END */
 
-    case F_userdot: // NB: ici on suppose que sett.WIDTH=1
+    case F_userdot: // NB: ici on suppose que SETT.WIDTH=1
       if(j<0) printf("%s%s\n",ComputeName(Q,i),sep1); // sommet isolé
       else{
         Q->code=QUERY_DOT;
@@ -16414,7 +15593,7 @@ void Out(query* const Q)
       }
       return;
 
-    case F_html: // NB: ici on suppose que sett.WIDTH=1
+    case F_html: // NB: ici on suppose que SETT.WIDTH=1
       printf("{from: %i, to: %i},\n",i,j);
       return;
 
@@ -16510,8 +15689,8 @@ int ftest_unique(graph* const G)
   int i = (MEM(FPARAM,0,int) += 1);
   int *P;
 
-  for(;i<sett.FAMILY->f;i++){
-    P=Isomorphism(G,sett.FAMILY->G[i]);
+  for(;i<SETT.FAMILY->f;i++){
+    P=Isomorphism(G,SETT.FAMILY->G[i]);
     free(P);
     if(P!=NULL) return 0;
   }
@@ -16786,7 +15965,7 @@ int ftest_tw2(graph* const G)
 
 int ftest_rename(graph* const G)
 {
-  G->id=sett.SHIFT++;
+  G->id=SETT.SHIFT++;
   return 1;
 }
 
@@ -16798,7 +15977,7 @@ graph* Filter(const graph* const F,test* const f,int const code){
   vraie (si code=0) ou faux (si code=1). Attention! si on libère F,
   cela détruit la sous-famille renvoyée.
 
-  Effet de bord: si sett.PVALUE est vrai, alors dans les graphes filtrés
+  Effet de bord: si SETT.PVALUE est vrai, alors dans les graphes filtrés
   G on met dans G->int1 la valeur du paramètre, CVALUE.
 */
   if((F==NULL)||(F->f==0)) return NULL;
@@ -16810,7 +15989,7 @@ graph* Filter(const graph* const F,test* const f,int const code){
   for(i=j=0;i<n;i++){
     if(f(F->G[i])^code){
       R->G[j++]=F->G[i];
-      if(sett.PVALUE) F->G[i]->int1=CVALUE;
+      if(SETT.PVALUE) F->G[i]->int1=CVALUE;
     }
   }
 
@@ -16837,31 +16016,31 @@ graph* Graph2Family(graph* const G)
 
 void ApplyFilter(int const code,int const index)
 /*
-  Applique le filtre sett.FTEST (avec le code=0 ou 1) à la famille de
-  graphes sett.FAMILY (pouvant consiter en un graphe seul), et affiche la
+  Applique le filtre SETT.FTEST (avec le code=0 ou 1) à la famille de
+  graphes SETT.FAMILY (pouvant consiter en un graphe seul), et affiche la
   famille résultante. On affiche aussi le nombre de graphes obtenus et
   la ligne de commande (sous forme de commentaire). Si index>=0, alors
   ARGV[index] donne le paramètre.
 
-  Effet de bord: sett.FAMILY est libérée.
+  Effet de bord: SETT.FAMILY est libérée.
 */
 {
   graph* R;
   int i;
 
-  if(sett.FAMILY->f==0) sett.FAMILY=Graph2Family(sett.FAMILY); /* transforme en famille si graphe simple */
-  R=Filter(sett.FAMILY,sett.FTEST,code); /* calcule la sous-famille */
+  if(SETT.FAMILY->f==0) SETT.FAMILY=Graph2Family(SETT.FAMILY); /* transforme en famille si graphe simple */
+  R=Filter(SETT.FAMILY,SETT.FTEST,code); /* calcule la sous-famille */
 
   printf("// #graphs: %i\n// generated by:",(R==NULL)?0:R->f);
   for(i=0;i<ARGC;i++) printf(" %s",ARGV[i]);
   printf("\n");
-  if((index>=0)&&(sett.PVALUE)) /* on affiche la valeur de chaque graphe */
+  if((index>=0)&&(SETT.PVALUE)) /* on affiche la valeur de chaque graphe */
     for(i=0;i<R->f;i++)
       printf("[%i] %s: %i\n",R->G[i]->id,ARGV[index],R->G[i]->int1);
   else PrintGraph(R); /* ou bien on affiche le graphe */
 
   /* ! aux free() de famille de graphes ! */
-  free_graph(sett.FAMILY); /* libère en premier la famille */
+  free_graph(SETT.FAMILY); /* libère en premier la famille */
   free(R->G); /* libère la sous-famille */
   free(R);
   return;
@@ -16882,7 +16061,7 @@ void RS_Start(string const nom,string const type,graph* const G)
   printf("- type: %s\n",type);
   printf("- command: %s\n",MakeCMD(NULL,0,ARGC)); // ne pas libérer ce pointeur
   printf("- date: %s\n",DateHeure());
-  printf("- seed: %u\n",sett.SEED);
+  printf("- seed: %u\n",SETT.SEED);
   printf("- time for loading/generating the graph: %s\n",TopChrono(1));
   if(nb_edges(G)<1) Erreur(36); // il faut au moins 1 arête
   param_dfs *X=dfs(G,0,NULL);
@@ -16890,7 +16069,7 @@ void RS_Start(string const nom,string const type,graph* const G)
   free_param_dfs(X);
   if(c!=1) Erreur(11); // il doit être connexe
   printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
-  int *R=SortGraph(sett.GF,1);
+  int *R=SortGraph(SETT.GF,1);
   printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
   printf("- #nodes: %i\n",G->n);
   printf("- #edges: %i\n",G->m); // G->m est a jour
@@ -16899,10 +16078,10 @@ void RS_Start(string const nom,string const type,graph* const G)
   string s;
   char t[128];
   s="?";
-  if(sett.HASH==H_MIX)     s="mix";
-  if(sett.HASH==H_PRIME)   s="prime";
-  if(sett.HASH==H_SHUFFLE) s="shuffle";
-  if(sett.HASH==H_MOD)     s="mod";
+  if(SETT.HASH==H_MIX)     s="mix";
+  if(SETT.HASH==H_PRIME)   s="prime";
+  if(SETT.HASH==H_SHUFFLE) s="shuffle";
+  if(SETT.HASH==H_MOD)     s="mod";
   printf("- hash: %s\n",s);
   s="?";
   if(SCENARIO.mode==SC_NONE)   s="none";
@@ -16948,9 +16127,9 @@ int main(int const argc, cstring argv[])
   /* initialisations */
 
   TopChrono(0); /* intialise tous les chronomètres internes */
-  VIDE(PARAM_PAL);
-  sett.SEED=arc4random()&0xFFFF; // initialisation vraiment aléatoire sur 16 bits
-  srandom(sett.SEED); // seed sur 16 bits plus facile à recopier à la main
+  VIDE(COLOR.PARAM_PAL);
+  SETT.SEED=arc4random()&0xFFFF; // initialisation vraiment aléatoire sur 16 bits
+  srandom(SETT.SEED); // seed sur 16 bits plus facile à recopier à la main
   query *Q=new_query(); /* pour les entrées/sorties d'une fonction d'adjacence */
   int i,j,k,t;
 
@@ -17040,35 +16219,35 @@ int main(int const argc, cstring argv[])
     if EQUAL("-visuh") Visuh(i);   /* se termine par system() & exit() */
     if EQUAL("-maincc") MainCC(i); /* se termine par system() & exit() */
     if EQUAL("-not"){ Q->not=!Q->not; goto param0; }
-    if EQUAL("-permute"){ sett.PERMUTE=1; goto param0; }
+    if EQUAL("-permute"){ SETT.PERMUTE=1; goto param0; }
     if EQUAL("-undirected"){ Q->directed=Q->loop=0; goto param0; }
     if EQUAL("-directed")  { Q->directed=Q->loop=1; goto param0; }
-    if EQUAL("-header"){ sett.HEADER=1; goto param0; }
-    if EQUAL("-vsize"){ sett.VSIZE=1; goto param0; }
-    if EQUAL("-fast"){ sett.FAST=1; goto param0; }
+    if EQUAL("-header"){ SETT.HEADER=1; goto param0; }
+    if EQUAL("-vsize"){ SETT.VSIZE=1; goto param0; }
+    if EQUAL("-fast"){ SETT.FAST=1; goto param0; }
     if EQUAL("-loop"){ i++;
         Q->loop=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("-seed"){ i++;
-        srandom(sett.SEED=atoi(GetArgInc(&i)));
+        srandom(SETT.SEED=atoi(GetArgInc(&i)));
         goto fin;
       }
     if EQUAL("-width"){ i++;
-        sett.WIDTH=max(atoi(GetArgInc(&i)),0);
+        SETT.WIDTH=max(atoi(GetArgInc(&i)),0);
         goto fin;
       }
     if EQUAL("-shift"){ i++;
-        sett.SHIFT=atoi(GetArgInc(&i));
-        if(sett.SHIFT<0) Erreur(6);
+        SETT.SHIFT=atoi(GetArgInc(&i));
+        if(SETT.SHIFT<0) Erreur(6);
         goto fin;
       }
     if EQUAL("-pos"){ i++;
-        sett.POS=atoi(GetArgInc(&i));
+        SETT.POS=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("-label"){ i++;
-        sett.LABEL=atoi(GetArgInc(&i));
+        SETT.LABEL=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("-dot"){ NextArg(&i);
@@ -17077,181 +16256,181 @@ int main(int const argc, cstring argv[])
             goto fin;
           }
         if EQUAL("filter"){ i++;
-            sett.DOTFILTER=GetArgInc(&i); /* pointe sur le nom du filtre */
+            SETT.DOTFILTER=GetArgInc(&i); /* pointe sur le nom du filtre */
             goto fin;
           }
         if EQUAL("scale"){ i++;
-            sett.DOTSCALE=GetArgInc(&i); /* pointe sur la/les valeurs */
+            SETT.DOTSCALE=GetArgInc(&i); /* pointe sur la/les valeurs */
             goto fin;
           }
         if EQUAL("dir"){ i++;
-            sett.DOTDIRTYPE=GetArgInc(&i); /* pointe sur le dirType */
+            SETT.DOTDIRTYPE=GetArgInc(&i); /* pointe sur le dirType */
             goto fin;
           }
         if EQUAL("attr"){ i++;
-            if(sett.DOTATTR) Erreur(51); /* une seule option possible */
-            sett.DOTATTR=GetArgInc(&i); /* pointe sur l'attribut */
+            if(SETT.DOTATTR) Erreur(51); /* une seule option possible */
+            SETT.DOTATTR=GetArgInc(&i); /* pointe sur l'attribut */
             goto fin;
           }
         Erreur(49);
         goto fin;
       }
     if EQUAL("-norm"){ NextArg(&i);
-        sett.NORM=NORM_FAIL;
-        if EQUAL("L1")    sett.NORM=NORM_L1;
-        if EQUAL("L2")    sett.NORM=NORM_L2;
-        if EQUAL("Lmax")  sett.NORM=NORM_LMAX;
-        if EQUAL("Lmin")  sett.NORM=NORM_LMIN;
-        if EQUAL("hyper") sett.NORM=NORM_HYPER;
+        SETT.NORM=NORM_FAIL;
+        if EQUAL("L1")    SETT.NORM=NORM_L1;
+        if EQUAL("L2")    SETT.NORM=NORM_L2;
+        if EQUAL("Lmax")  SETT.NORM=NORM_LMAX;
+        if EQUAL("Lmin")  SETT.NORM=NORM_LMIN;
+        if EQUAL("hyper") SETT.NORM=NORM_HYPER;
         if EQUAL("poly"){ i++;
-            sett.NORM=NORM_POLY;
-            sett.NORM_poly=atoi(GetArgInc(&i));
-            if(sett.NORM_poly<3) sett.NORM=NORM_L2;
+            SETT.NORM=NORM_POLY;
+            SETT.NORM_poly=atoi(GetArgInc(&i));
+            if(SETT.NORM_poly<3) SETT.NORM=NORM_L2;
             goto fin;
           }
-        if(sett.NORM==NORM_FAIL) Erreur(43);
+        if(SETT.NORM==NORM_FAIL) Erreur(43);
         i++;
         goto fin;
       }
     if EQUAL("-delv"){ i++;
-        sett.DELV=atof(GetArgInc(&i));
-        if(sett.DELV>1) sett.DELV=1;
+        SETT.DELV=atof(GetArgInc(&i));
+        if(SETT.DELV>1) SETT.DELV=1;
         goto fin;
       }
     if EQUAL("-dele"){ i++;
-        sett.DELE=CheckProba(atof(GetArgInc(&i)));
+        SETT.DELE=CheckProba(atof(GetArgInc(&i)));
         goto fin;
       }
     if EQUAL("-redirect"){ i++;
-        sett.REDIRECT=CheckProba(atof(GetArgInc(&i)));
+        SETT.REDIRECT=CheckProba(atof(GetArgInc(&i)));
         goto fin;
       }
     if EQUAL("-caption"){ i++;
         cstring c=GetArgInc(&i); // lecture de la légende
-        if(sett.CAPTION) free(sett.CAPTION); // si sett.CAPTION déjà allouée
+        if(SETT.CAPTION) free(SETT.CAPTION); // si SETT.CAPTION déjà allouée
         string s=strdup(c);
         k=gsub(s,"%SEED","%u");
         if(k>1) { free(s); Erreur(35); }
-        if(k==1) { sett.CAPTION = my_asprintf(s, sett.SEED); free(s); }
-        if(k==0) sett.CAPTION = s;
+        if(k==1) { SETT.CAPTION = my_asprintf(s, SETT.SEED); free(s); }
+        if(k==0) SETT.CAPTION = s;
         goto fin;
       }
     if EQUAL("-variant"){ i++;
-        if(sett.VARIANT) Erreur(52); // présence d'une autre option -variant
-        sett.VARIANT=atoi(GetArgInc(&i));
+        if(SETT.VARIANT) Erreur(52); // présence d'une autre option -variant
+        SETT.VARIANT=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("-vcolor"){ NextArg(&i);
         /* bits 0-2: codage de la fonction de couleur=1,2,3,4,5
            bit 3: "pal"
            bit 4: "list" */
-        if EQUAL("deg"){ i++; sett.VCOLOR=(sett.VCOLOR|0x7)^0x7; /* efface les 3 derniers bits */
-            sett.VCOLOR |= 1; goto fin; }
-        if EQUAL("degr"){ i++; sett.VCOLOR=(sett.VCOLOR|0x7)^0x7;
-            sett.VCOLOR |= 2; goto fin; }
-        if EQUAL("degm"){ i++; sett.VCOLOR=(sett.VCOLOR|0x7)^0x7;
-            sett.VCOLOR |= 3; sett.CHECK=max(sett.CHECK,CHECK_ON); goto fin; }
-        if EQUAL("randg"){ i++; sett.VCOLOR=(sett.VCOLOR|0x7)^0x7;
-            sett.VCOLOR |= 4; sett.CHECK=max(sett.CHECK,CHECK_ON); goto fin; }
-        if EQUAL("kcolor"){ i++; sett.VCOLOR=(sett.VCOLOR|0x7)^0x7;
-            sett.VCOLOR |= 5; sett.CHECK=max(sett.CHECK,CHECK_ON);
+        if EQUAL("deg"){ i++; SETT.VCOLOR=(SETT.VCOLOR|0x7)^0x7; /* efface les 3 derniers bits */
+            SETT.VCOLOR |= 1; goto fin; }
+        if EQUAL("degr"){ i++; SETT.VCOLOR=(SETT.VCOLOR|0x7)^0x7;
+            SETT.VCOLOR |= 2; goto fin; }
+        if EQUAL("degm"){ i++; SETT.VCOLOR=(SETT.VCOLOR|0x7)^0x7;
+            SETT.VCOLOR |= 3; SETT.CHECK=max(SETT.CHECK,CHECK_ON); goto fin; }
+        if EQUAL("randg"){ i++; SETT.VCOLOR=(SETT.VCOLOR|0x7)^0x7;
+            SETT.VCOLOR |= 4; SETT.CHECK=max(SETT.CHECK,CHECK_ON); goto fin; }
+        if EQUAL("kcolor"){ i++; SETT.VCOLOR=(SETT.VCOLOR|0x7)^0x7;
+            SETT.VCOLOR |= 5; SETT.CHECK=max(SETT.CHECK,CHECK_ON);
             if(CPARAM==NULL) ALLOC(CPARAM,PARAMSIZE);
             MEM(CPARAM,0,int)=atoi(GetArgInc(&i)); /* CPARAM[0]=ARGV[i] */
             goto fin; }
         if EQUAL("pal"){ NextArg(&i); /* teste si arg après pal existe bien */
-            sett.VCOLOR |= 0x8; /* set bit-3 */
-            if(strlen(ARGV[i])>=(int)(sizeof(PARAM_PAL)/sizeof(char))) Erreur(20);
-            strcpy(PARAM_PAL,GetArgInc(&i)); /* PARAM_PAL=ARGV[i] */
+            SETT.VCOLOR |= 0x8; /* set bit-3 */
+            if(strlen(ARGV[i])>=(int)(sizeof(COLOR.PARAM_PAL)/sizeof(char))) Erreur(20);
+            strcpy(COLOR.PARAM_PAL,GetArgInc(&i)); /* COLOR.PARAM_PAL=ARGV[i] */
             goto fin; }
         if EQUAL("list"){ i++;
-            sett.VCOLOR |= 0x10;
-            sett.CHECK=max(sett.CHECK,CHECK_ON);
-            sett.FORMAT = F_dot;
+            SETT.VCOLOR |= 0x10;
+            SETT.CHECK=max(SETT.CHECK,CHECK_ON);
+            SETT.FORMAT = F_dot;
             goto fin; }
         Erreur(9);
       }
     if EQUAL("-format"){ NextArg(&i);
-        sett.FORMAT=-1; /* sentiennelle pour savoir si on a trouvé le sett.FORMAT */
-        if EQUAL("standard") sett.FORMAT=F_standard;
-        if EQUAL("xy")       sett.FORMAT=F_xy;
-        if EQUAL("no")       sett.FORMAT=F_no;
-        if EQUAL("userdot"){ sett.FORMAT=F_userdot; sett.WIDTH=1; }
-        if EQUAL("html")   { sett.FORMAT=F_html; sett.WIDTH=1; }
-        if EQUAL("matrix") { sett.FORMAT=F_matrix; sett.CHECK=max(sett.CHECK,CHECK_ON);}
-        if EQUAL("smatrix"){ sett.FORMAT=F_smatrix;sett.CHECK=max(sett.CHECK,CHECK_ON);}
-        if EQUAL("list")   { sett.FORMAT=F_list;   sett.CHECK=max(sett.CHECK,CHECK_ON);}
+        SETT.FORMAT=-1; /* sentiennelle pour savoir si on a trouvé le SETT.FORMAT */
+        if EQUAL("standard") SETT.FORMAT=F_standard;
+        if EQUAL("xy")       SETT.FORMAT=F_xy;
+        if EQUAL("no")       SETT.FORMAT=F_no;
+        if EQUAL("userdot"){ SETT.FORMAT=F_userdot; SETT.WIDTH=1; }
+        if EQUAL("html")   { SETT.FORMAT=F_html; SETT.WIDTH=1; }
+        if EQUAL("matrix") { SETT.FORMAT=F_matrix; SETT.CHECK=max(SETT.CHECK,CHECK_ON);}
+        if EQUAL("smatrix"){ SETT.FORMAT=F_smatrix;SETT.CHECK=max(SETT.CHECK,CHECK_ON);}
+        if EQUAL("list")   { SETT.FORMAT=F_list;   SETT.CHECK=max(SETT.CHECK,CHECK_ON);}
         if EQUAL("vertex"){ i++;
-            sett.FORMAT=F_list;
-            sett.CHECK=max(sett.CHECK,CHECK_ON);
-            sett.VERTEX0=atoi(GetArgInc(&i));
+            SETT.FORMAT=F_list;
+            SETT.CHECK=max(SETT.CHECK,CHECK_ON);
+            SETT.VERTEX0=atoi(GetArgInc(&i));
             i--;
           }
         if PREFIX("dot"){ /* si "dot" ou "dot<type>" */
-            if EQUAL("dot") sett.FORMAT=F_dot; /* si "dot" seul */
+            if EQUAL("dot") SETT.FORMAT=F_dot; /* si "dot" seul */
             else PipeDot(i); /* se termine par system() & exit() */
           }
-        if(sett.FORMAT<0) Erreur(5); /* le format n'a pas été trouvé */
+        if(SETT.FORMAT<0) Erreur(5); /* le format n'a pas été trouvé */
         i++;
         goto fin;
       }
     if EQUAL("-xy"){ NextArg(&i);
-        sett.POS=1; /* il faut sett.POS=1 */
+        SETT.POS=1; /* il faut SETT.POS=1 */
         if EQUAL("unif"){ CheckHelp(&i);
-            sett.XYtype=XY_UNIF;
+            SETT.XYtype=XY_UNIF;
             goto fin;
           }
         if EQUAL("load"){ i++;
-            sett.XYtype=XY_FILE;
-            sett.FILEXY=GetArgInc(&i); /* pointe sur le nom du fichier */
+            SETT.XYtype=XY_FILE;
+            SETT.FILEXY=GetArgInc(&i); /* pointe sur le nom du fichier */
             goto fin;
           }
         if EQUAL("noise"){ i++;
-            sett.XYnoiser=atof(GetArgInc(&i));
-            sett.XYnoisep=atof(GetArgInc(&i));
+            SETT.XYnoiser=atof(GetArgInc(&i));
+            SETT.XYnoisep=atof(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("box"){ i++;
-            sett.BOXX=atof(GetArgInc(&i));
-            sett.BOXY=atof(GetArgInc(&i));
+            SETT.BOXX=atof(GetArgInc(&i));
+            SETT.BOXY=atof(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("seed"){ i++;
-            sett.XYseedk=atoi(GetArgInc(&i));
-            sett.XYpower=atof(GetArgInc(&i));
-            sett.XYtype=XY_PLAW;
+            SETT.XYseedk=atoi(GetArgInc(&i));
+            SETT.XYpower=atof(GetArgInc(&i));
+            SETT.XYtype=XY_PLAW;
             goto fin;
           }
         if EQUAL("hyper"){ i++;
-            sett.XYpower=atof(GetArgInc(&i));
-            sett.XYtype=XY_HYPER;
+            SETT.XYpower=atof(GetArgInc(&i));
+            SETT.XYtype=XY_HYPER;
             goto fin;
           }
         if EQUAL("round"){ i++;
-            sett.ROUND=min(atoi(GetArgInc(&i)),DBL_DIG);
+            SETT.ROUND=min(atoi(GetArgInc(&i)),DBL_DIG);
             goto fin;
           }
         if EQUAL("mesh"){ i++;
-            sett.ROUND=0; /* a priori coordonnées entières dans ce cas */
-            sett.XYtype=XY_MESH;
-            sett.Xmesh=atoi(GetArgInc(&i));
-            sett.Ymesh=atoi(GetArgInc(&i));
+            SETT.ROUND=0; /* a priori coordonnées entières dans ce cas */
+            SETT.XYtype=XY_MESH;
+            SETT.Xmesh=atoi(GetArgInc(&i));
+            SETT.Ymesh=atoi(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("grid"){ i++;
-            sett.XYgrid=atoi(GetArgInc(&i));
+            SETT.XYgrid=atoi(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("ratio"){ i++;
-            sett.XYratio=atof(GetArgInc(&i));
+            SETT.XYratio=atof(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("vsize"){ i++;
-            sett.XYvsize=atof(GetArgInc(&i));
+            SETT.XYvsize=atof(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("polygon"){ i++;
-            sett.XYtype=XY_RPOLY;
-            sett.XYpoly=atoi(GetArgInc(&i));
+            SETT.XYtype=XY_RPOLY;
+            SETT.XYpoly=atoi(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("surface"){ NextArg(&i);
@@ -17271,78 +16450,78 @@ int main(int const argc, cstring argv[])
               if(s[g]=='h') v=+1; // handle
               if(s[g]=='c') v=-1; // crosscap
               if(v==2) Erreur(45); // caractère non reconnu
-              sett.XYsurface[g++]=v;
+              SETT.XYsurface[g++]=v;
               if(g>SURFACEMAX) Erreur(45); // trop grand
             }
             if(g%2) Erreur(45); // problème si g est impaire
-            sett.XYsurfacesize=g;
-            sett.XYtype=XY_RPOLY; // génération dans un polygone
-            sett.XYpoly=2*g; // nombre de cotés du polygone = genre
-            sett.XYratio=1; // polygone régulier
+            SETT.XYsurfacesize=g;
+            SETT.XYtype=XY_RPOLY; // génération dans un polygone
+            SETT.XYpoly=2*g; // nombre de cotés du polygone = genre
+            SETT.XYratio=1; // polygone régulier
             goto fin;
           }
         if EQUAL("zero"){ CheckHelp(&i);
-            sett.XYzero=1;
+            SETT.XYzero=1;
             goto fin;
           }
         if EQUAL("border"){ CheckHelp(&i);
-            sett.XYborder=1;
+            SETT.XYborder=1;
             goto fin;
           }
         if EQUAL("permutation"){ CheckHelp(&i);
-            sett.ROUND=0; /* a priori coordonnées entières dans ce cas */
-            sett.XYtype=XY_PERM;
+            SETT.ROUND=0; /* a priori coordonnées entières dans ce cas */
+            SETT.XYtype=XY_PERM;
             goto fin;
           }
         if EQUAL("circle"){ CheckHelp(&i);
-            sett.XYtype=XY_CIRCLE;
+            SETT.XYtype=XY_CIRCLE;
             goto fin;
           }
         if EQUAL("cycle"){ CheckHelp(&i);
-            sett.XYtype=XY_CYCLE;
+            SETT.XYtype=XY_CYCLE;
             goto fin;
           }
         if EQUAL("disk") { CheckHelp(&i);
-            sett.XYtype=XY_DISK;
+            SETT.XYtype=XY_DISK;
             goto fin;
           }
         if EQUAL("convex"){ CheckHelp(&i);
-            sett.XYtype=XY_CONVEX;
+            SETT.XYtype=XY_CONVEX;
             goto fin;
           }
         if EQUAL("convex2"){ CheckHelp(&i);
-            sett.XYtype=XY_CONVEX2;
+            SETT.XYtype=XY_CONVEX2;
             goto fin;
           }
         if EQUAL("unique"){ CheckHelp(&i);
-            sett.XYunique=1;
+            SETT.XYunique=1;
             goto fin;
           }
         Erreur(1); /* l'option après -xy n'a pas été trouvée */
       }
     if EQUAL("-filter"){ NextArg(&i);
-        sett.FAMILY=File2Graph(ARGV[i],2); /* lit une famille ou un graphe */
+        SETT.FAMILY=File2Graph(ARGV[i],2); /* lit une famille ou un graphe */
         if(FPARAM==NULL) ALLOC(FPARAM,PARAMSIZE);
-        sett.PVALUE=0; /* par défaut, on affiche pas "value" mais les graphes */
+        SETT.PVALUE=0; /* par défaut, on affiche pas "value" mais les graphes */
         NextArg(&i);
         if EQUAL("not"){ k=1; NextArg(&i); } else k=0;
          /* vérifie s'il y a bien un autre argument */
         if EQUAL("rename"){
-            sett.FTEST=ftest_rename;
+            SETT.FTEST=ftest_rename;
             i++;
-            sett.SHIFT=atoi(GetArgInc(&i));
+            SETT.SHIFT=atoi(GetArgInc(&i));
             ApplyFilter(0,-1);
             goto fin;
           }
         if EQUAL("biconnected"){
-            sett.FTEST=ftest_biconnected;
+            SETT.FTEST=ftest_biconnected;
           filter0:
             i++;
             ApplyFilter(k,-1);
             goto fin;
           }
         if EQUAL("id"){
-            sett.FTEST=ftest_id;
+            SETT.FTEST=ftest_id;
           filter1:
             i++;
             ReadRange(GetArgInc(&i),FPARAM);
@@ -17351,7 +16530,7 @@ int main(int const argc, cstring argv[])
           }
         int c; /* code pour File2Graph() */
         if EQUAL("minor"){
-            sett.FTEST=ftest_minor;
+            SETT.FTEST=ftest_minor;
             c=34; /* détection du shift et charge toujours un graphe */
           filter2:
             i++;
@@ -17362,7 +16541,7 @@ int main(int const argc, cstring argv[])
           }
 
         if EQUAL("ps1x"){ i++;
-            sett.FTEST=ftest_ps1x;
+            SETT.FTEST=ftest_ps1x;
             MEM(CPARAM,0,int)=atoi(GetArgInc(&i));
             for(c=MEM(CPARAM,0,int);c>=1;c--){ /* met les arguments à l'envers */
               MEM(CPARAM,(2*c-1)*sizeof(int),int)=atoi(GetArgInc(&i));
@@ -17371,80 +16550,80 @@ int main(int const argc, cstring argv[])
             i--;
             goto filter0;
           }
-        if EQUAL("ps1"){ sett.FTEST=ftest_ps1; goto filter0; }
-        if EQUAL("ps1b"){ sett.FTEST=ftest_ps1b; goto filter0; }
-        if EQUAL("ps1c"){ sett.FTEST=ftest_ps1c; goto filter0; }
-        if EQUAL("tw2"){ sett.FTEST=ftest_tw2; goto filter0; }
-        if EQUAL("unique"){ sett.FTEST=ftest_unique; MEM(FPARAM,0,int)=0; goto filter0; }
-        if EQUAL("vertex"){ sett.FTEST=ftest_vertex; goto filter1; }
-        if(EQUAL("edge")||EQUAL("edges")){ sett.FTEST=ftest_edge; goto filter1; }
-        if EQUAL("deg"){ sett.FTEST=ftest_deg; goto filter1; }
-        if EQUAL("degenerate"){ sett.FTEST=ftest_degenerate; goto filter1; }
-        if EQUAL("degmax"){ sett.FTEST=ftest_degmax; goto filter1; }
-        if EQUAL("degmin"){ sett.FTEST=ftest_degmin; goto filter1; }
-        if EQUAL("gcolor"){ sett.FTEST=ftest_gcolor; goto filter1; }
-        if EQUAL("component"){ sett.FTEST=ftest_component; goto filter1; }
-        if EQUAL("cut-vertex"){ sett.FTEST=ftest_cutvertex; goto filter1; }
-        if EQUAL("radius"){ sett.FTEST=ftest_radius; goto filter1; }
-        if EQUAL("girth"){ sett.FTEST=ftest_girth; goto filter1; }
-        if EQUAL("diameter"){ sett.FTEST=ftest_diameter; goto filter1; }
-        if EQUAL("hyper"){ sett.FTEST=ftest_hyper; goto filter1; }
-        if EQUAL("tw"){ sett.FTEST=ftest_tw; goto filter1; }
-        if EQUAL("forest"){ sett.FTEST=ftest_forest; goto filter1; }
-        if EQUAL("minor-inv"){ sett.FTEST=ftest_minor_inv; c=34; goto filter2; }
-        if EQUAL("sub"){ sett.FTEST=ftest_sub; c=34; goto filter2; }
-        if EQUAL("sub-inv"){ sett.FTEST=ftest_sub_inv; c=34; goto filter2; }
-        if EQUAL("isub"){ sett.FTEST=ftest_isub; c=34; goto filter2; }
-        if EQUAL("isub-inv"){ sett.FTEST=ftest_isub_inv; c=34; goto filter2; }
-        if EQUAL("iso"){ sett.FTEST=ftest_iso; c=34; goto filter2; }
-        if EQUAL("minus"){ sett.FTEST=ftest_minus; c=2; goto filter2; }
-        if EQUAL("minus-id"){ sett.FTEST=ftest_minus_id; c=10; goto filter2; }
+        if EQUAL("ps1"){ SETT.FTEST=ftest_ps1; goto filter0; }
+        if EQUAL("ps1b"){ SETT.FTEST=ftest_ps1b; goto filter0; }
+        if EQUAL("ps1c"){ SETT.FTEST=ftest_ps1c; goto filter0; }
+        if EQUAL("tw2"){ SETT.FTEST=ftest_tw2; goto filter0; }
+        if EQUAL("unique"){ SETT.FTEST=ftest_unique; MEM(FPARAM,0,int)=0; goto filter0; }
+        if EQUAL("vertex"){ SETT.FTEST=ftest_vertex; goto filter1; }
+        if(EQUAL("edge")||EQUAL("edges")){ SETT.FTEST=ftest_edge; goto filter1; }
+        if EQUAL("deg"){ SETT.FTEST=ftest_deg; goto filter1; }
+        if EQUAL("degenerate"){ SETT.FTEST=ftest_degenerate; goto filter1; }
+        if EQUAL("degmax"){ SETT.FTEST=ftest_degmax; goto filter1; }
+        if EQUAL("degmin"){ SETT.FTEST=ftest_degmin; goto filter1; }
+        if EQUAL("gcolor"){ SETT.FTEST=ftest_gcolor; goto filter1; }
+        if EQUAL("component"){ SETT.FTEST=ftest_component; goto filter1; }
+        if EQUAL("cut-vertex"){ SETT.FTEST=ftest_cutvertex; goto filter1; }
+        if EQUAL("radius"){ SETT.FTEST=ftest_radius; goto filter1; }
+        if EQUAL("girth"){ SETT.FTEST=ftest_girth; goto filter1; }
+        if EQUAL("diameter"){ SETT.FTEST=ftest_diameter; goto filter1; }
+        if EQUAL("hyper"){ SETT.FTEST=ftest_hyper; goto filter1; }
+        if EQUAL("tw"){ SETT.FTEST=ftest_tw; goto filter1; }
+        if EQUAL("forest"){ SETT.FTEST=ftest_forest; goto filter1; }
+        if EQUAL("minor-inv"){ SETT.FTEST=ftest_minor_inv; c=34; goto filter2; }
+        if EQUAL("sub"){ SETT.FTEST=ftest_sub; c=34; goto filter2; }
+        if EQUAL("sub-inv"){ SETT.FTEST=ftest_sub_inv; c=34; goto filter2; }
+        if EQUAL("isub"){ SETT.FTEST=ftest_isub; c=34; goto filter2; }
+        if EQUAL("isub-inv"){ SETT.FTEST=ftest_isub_inv; c=34; goto filter2; }
+        if EQUAL("iso"){ SETT.FTEST=ftest_iso; c=34; goto filter2; }
+        if EQUAL("minus"){ SETT.FTEST=ftest_minus; c=2; goto filter2; }
+        if EQUAL("minus-id"){ SETT.FTEST=ftest_minus_id; c=10; goto filter2; }
         /* alias */
-        if EQUAL("connected"){ sett.FTEST=ftest_component;
+        if EQUAL("connected"){ SETT.FTEST=ftest_component;
             ReadRange("1",FPARAM); goto filter0; }
-        if EQUAL("bipartite"){ sett.FTEST=ftest_gcolor;
+        if EQUAL("bipartite"){ SETT.FTEST=ftest_gcolor;
             ReadRange("<3",FPARAM); goto filter0; }
-        if EQUAL("isforest"){ sett.FTEST=ftest_forest;
+        if EQUAL("isforest"){ SETT.FTEST=ftest_forest;
             ReadRange("t",FPARAM); goto filter0; }
-        if EQUAL("istree"){ sett.FTEST=ftest_forest;
+        if EQUAL("istree"){ SETT.FTEST=ftest_forest;
             ReadRange("1",FPARAM); goto filter0; }
-        if EQUAL("cycle"){ sett.FTEST=ftest_forest;
+        if EQUAL("cycle"){ SETT.FTEST=ftest_forest;
             k=1-k; ReadRange("t",FPARAM); goto filter0; }
-        if EQUAL("all"){ sett.FTEST=ftest_vertex;
+        if EQUAL("all"){ SETT.FTEST=ftest_vertex;
             ReadRange("t",FPARAM); goto filter0; }
         Erreur(14); /* l'option après -filter n'a pas été trouvée */
       }
     if EQUAL("-check"){ NextArg(&i);
-        if(sett.CHECK>CHECK_ON) Erreur(27); /* on ne devrait jamais avoir deux fois -check */
+        if(SETT.CHECK>CHECK_ON) Erreur(27); /* on ne devrait jamais avoir deux fois -check */
         if(CPARAM==NULL) ALLOC(CPARAM,PARAMSIZE); /* alloue les paramètres */
         if EQUAL("bfs"){
-            sett.CHECK=CHECK_BFS;
+            SETT.CHECK=CHECK_BFS;
           check0:
             i++;
             MEM(CPARAM,0,int)=atoi(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("iso"){
-            sett.CHECK=CHECK_ISO;
+            SETT.CHECK=CHECK_ISO;
           check1:
             MEM(CPARAM,0,int)=++i;
             GetArgInc(&i); /* pour vérifier si i existe */
             goto fin;
           }
         if(EQUAL("deg")||EQUAL("edge")||EQUAL("edges")){
-          sett.CHECK=CHECK_DEG;
+          SETT.CHECK=CHECK_DEG;
         check_fin:
           i++;
           goto fin;
         }
         if EQUAL("paths"){ i++;
-            sett.CHECK=CHECK_PATHS;
+            SETT.CHECK=CHECK_PATHS;
             MEM(CPARAM,0,int)=atoi(GetArgInc(&i));
             MEM(CPARAM,sizeof(int),int)=atoi(GetArgInc(&i));
             goto fin;
           }
         if EQUAL("ps1x"){ i++;
-            sett.CHECK=CHECK_PS1x;
+            SETT.CHECK=CHECK_PS1x;
             MEM(CPARAM,0,int)=atoi(GetArgInc(&i));
             for(k=MEM(CPARAM,0,int);k>=1;k--){ /* met les arguments à l'envers */
               MEM(CPARAM,(2*k-1)*sizeof(int),int)=atoi(GetArgInc(&i));
@@ -17453,13 +16632,13 @@ int main(int const argc, cstring argv[])
             goto fin;
           }
         if EQUAL("routing"){ NextArg(&i);
-            sett.FORMAT=F_no; /* pour tous les routing schemes */
+            SETT.FORMAT=F_no; /* pour tous les routing schemes */
             if EQUAL("hash"){ NextArg(&i);
                 for(;;){ /* pour faire break (importants à cause des i++) */
-                  if EQUAL("mix")    { NextArg(&i); sett.HASH=H_MIX; break; }
-                  if EQUAL("prime")  { NextArg(&i); sett.HASH=H_PRIME; break; }
-                  if EQUAL("shuffle"){ NextArg(&i); sett.HASH=H_SHUFFLE; break; }
-                  if EQUAL("mod")    { NextArg(&i); sett.HASH=H_MOD; break; }
+                  if EQUAL("mix")    { NextArg(&i); SETT.HASH=H_MIX; break; }
+                  if EQUAL("prime")  { NextArg(&i); SETT.HASH=H_PRIME; break; }
+                  if EQUAL("shuffle"){ NextArg(&i); SETT.HASH=H_SHUFFLE; break; }
+                  if EQUAL("mod")    { NextArg(&i); SETT.HASH=H_MOD; break; }
                   Erreur(40); /* option après "hash" non trouvé */
                 }
               }
@@ -17500,47 +16679,47 @@ int main(int const argc, cstring argv[])
                   Erreur(41);
                 }
               }
-            if EQUAL("cluster"){ sett.CHECK=CHECK_RS_CLUSTER; goto check0; }
-            if EQUAL("dcr"){ sett.CHECK=CHECK_RS_DCR; goto check0; }
-            if EQUAL("agmnt"){ sett.CHECK=CHECK_RS_AGMNT; goto check0; }
-            if EQUAL("bc"){ sett.CHECK=CHECK_RS_BC; goto check0; }
-            if EQUAL("hdlbr"){ sett.CHECK=CHECK_RS_HDLBR; goto check0; }
+            if EQUAL("cluster"){ SETT.CHECK=CHECK_RS_CLUSTER; goto check0; }
+            if EQUAL("dcr"){ SETT.CHECK=CHECK_RS_DCR; goto check0; }
+            if EQUAL("agmnt"){ SETT.CHECK=CHECK_RS_AGMNT; goto check0; }
+            if EQUAL("bc"){ SETT.CHECK=CHECK_RS_BC; goto check0; }
+            if EQUAL("hdlbr"){ SETT.CHECK=CHECK_RS_HDLBR; goto check0; }
             if EQUAL("tzrplg"){ i++;
-                sett.CHECK=CHECK_RS_TZRPLG;
+                SETT.CHECK=CHECK_RS_TZRPLG;
                 MEM(CPARAM,0,double)=atof(GetArgInc(&i));
                 goto fin;
               }
             Erreur(39);
           }
-        if EQUAL("dfs"){ sett.CHECK=CHECK_DFS; goto check0; }
-        if EQUAL("bellman"){ sett.CHECK=CHECK_BELLMAN; goto check0; }
-        if EQUAL("kcolor"){ sett.CHECK=CHECK_KCOLOR; goto check0; }
-        if EQUAL("prune"){ sett.CHECK=CHECK_PRUNE; sett.FORMAT=F_no; goto check0; }
-        if EQUAL("kcolorsat"){ sett.CHECK=CHECK_KCOLORSAT; sett.FORMAT=F_no; goto check0; }
-        if EQUAL("kindepsat"){ sett.CHECK=CHECK_KINDEPSAT; sett.FORMAT=F_no; goto check0; }
-        if EQUAL("subdiv"){ sett.CHECK=CHECK_SUBDIV; sett.FORMAT=F_no; goto check0; }
-        if EQUAL("ball"){ sett.CHECK=CHECK_BALL; goto check0; }
+        if EQUAL("dfs"){ SETT.CHECK=CHECK_DFS; goto check0; }
+        if EQUAL("bellman"){ SETT.CHECK=CHECK_BELLMAN; goto check0; }
+        if EQUAL("kcolor"){ SETT.CHECK=CHECK_KCOLOR; goto check0; }
+        if EQUAL("prune"){ SETT.CHECK=CHECK_PRUNE; SETT.FORMAT=F_no; goto check0; }
+        if EQUAL("kcolorsat"){ SETT.CHECK=CHECK_KCOLORSAT; SETT.FORMAT=F_no; goto check0; }
+        if EQUAL("kindepsat"){ SETT.CHECK=CHECK_KINDEPSAT; SETT.FORMAT=F_no; goto check0; }
+        if EQUAL("subdiv"){ SETT.CHECK=CHECK_SUBDIV; SETT.FORMAT=F_no; goto check0; }
+        if EQUAL("ball"){ SETT.CHECK=CHECK_BALL; goto check0; }
         //
-        if(EQUAL("sub")||EQUAL("span")){ sett.CHECK=CHECK_SUB; goto check1; }
-        if EQUAL("isub"){ sett.CHECK=CHECK_ISUB; goto check1; }
-        if EQUAL("minor"){ sett.CHECK=CHECK_MINOR; goto check1; }
+        if(EQUAL("sub")||EQUAL("span")){ SETT.CHECK=CHECK_SUB; goto check1; }
+        if EQUAL("isub"){ SETT.CHECK=CHECK_ISUB; goto check1; }
+        if EQUAL("minor"){ SETT.CHECK=CHECK_MINOR; goto check1; }
         //
-        if EQUAL("degenerate"){ sett.CHECK=CHECK_DEGENERATE; goto check_fin; }
-        if EQUAL("gcolor"){ sett.CHECK=CHECK_GCOLOR; goto check_fin; }
-        if EQUAL("ps1"){ sett.CHECK=CHECK_PS1; goto check_fin; }
-        if EQUAL("ps1b"){ sett.CHECK=CHECK_PS1b; goto check_fin; }
-        if EQUAL("ps1c"){ sett.CHECK=CHECK_PS1c; goto check_fin; }
-        if EQUAL("twdeg"){ sett.CHECK=CHECK_TWDEG; goto check_fin; }
-        if EQUAL("tw"){ sett.CHECK=CHECK_TW; goto check_fin; }
-        if EQUAL("girth"){ sett.CHECK=CHECK_GIRTH; goto check_fin; }
-        if EQUAL("info"){ sett.CHECK=CHECK_INFO; sett.FORMAT=F_no; goto check_fin; }
-        if(EQUAL("simplify")){ sett.CHECK=CHECK_SIMPLIFY; sett.FORMAT=F_no; goto check_fin; }
-        if EQUAL("stretch"){ sett.CHECK=CHECK_STRETCH; goto check_fin; }
-        if EQUAL("maincc"){ sett.CHECK=CHECK_MAINCC; sett.FORMAT=F_no; goto check_fin; }
-        if(EQUAL("ncc")||EQUAL("connected")){ sett.CHECK=CHECK_NCC; goto check_fin; }
-        if EQUAL("diameter"){ sett.CHECK=CHECK_DIAMETER; goto check_fin; }
-        if EQUAL("volm"){ sett.CHECK=CHECK_VOLM; goto check_fin; }
-        if EQUAL("radius"){ sett.CHECK=CHECK_RADIUS; goto check_fin; }
+        if EQUAL("degenerate"){ SETT.CHECK=CHECK_DEGENERATE; goto check_fin; }
+        if EQUAL("gcolor"){ SETT.CHECK=CHECK_GCOLOR; goto check_fin; }
+        if EQUAL("ps1"){ SETT.CHECK=CHECK_PS1; goto check_fin; }
+        if EQUAL("ps1b"){ SETT.CHECK=CHECK_PS1b; goto check_fin; }
+        if EQUAL("ps1c"){ SETT.CHECK=CHECK_PS1c; goto check_fin; }
+        if EQUAL("twdeg"){ SETT.CHECK=CHECK_TWDEG; goto check_fin; }
+        if EQUAL("tw"){ SETT.CHECK=CHECK_TW; goto check_fin; }
+        if EQUAL("girth"){ SETT.CHECK=CHECK_GIRTH; goto check_fin; }
+        if EQUAL("info"){ SETT.CHECK=CHECK_INFO; SETT.FORMAT=F_no; goto check_fin; }
+        if(EQUAL("simplify")){ SETT.CHECK=CHECK_SIMPLIFY; SETT.FORMAT=F_no; goto check_fin; }
+        if EQUAL("stretch"){ SETT.CHECK=CHECK_STRETCH; goto check_fin; }
+        if EQUAL("maincc"){ SETT.CHECK=CHECK_MAINCC; SETT.FORMAT=F_no; goto check_fin; }
+        if(EQUAL("ncc")||EQUAL("connected")){ SETT.CHECK=CHECK_NCC; goto check_fin; }
+        if EQUAL("diameter"){ SETT.CHECK=CHECK_DIAMETER; goto check_fin; }
+        if EQUAL("volm"){ SETT.CHECK=CHECK_VOLM; goto check_fin; }
+        if EQUAL("radius"){ SETT.CHECK=CHECK_RADIUS; goto check_fin; }
         Erreur(12); /* l'option après -check n'a pas été trouvée */
       }
 
@@ -17589,7 +16768,7 @@ int main(int const argc, cstring argv[])
         goto fin;
       }
     if EQUAL("unok"){
-        Q->adj=unok; sett.POS=1;
+        Q->adj=unok; SETT.POS=1;
       //param5: // non utilisé
         i++;
         Q->param[0]=atoi(GetArgInc(&i));
@@ -17619,7 +16798,7 @@ int main(int const argc, cstring argv[])
         goto fin;
       }
     if EQUAL("udg"){ i++;
-        Q->adj=udg; sett.POS=1;
+        Q->adj=udg; SETT.POS=1;
         Q->param[0]=atoi(GetArgInc(&i));
         Q->dparam[0]=atof(GetArgInc(&i));
         if(Q->dparam[0]<0) Q->dparam[0]=sqrt(log((double)Q->param[0])/(double)Q->param[0]);
@@ -17661,7 +16840,7 @@ int main(int const argc, cstring argv[])
         goto fin;
       }
     if EQUAL("thetagone"){ i++;
-        Q->adj=thetagone; sett.POS=1;
+        Q->adj=thetagone; SETT.POS=1;
         Q->param[0]=atoi(GetArgInc(&i));
         Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=atoi(GetArgInc(&i));
@@ -17681,7 +16860,7 @@ int main(int const argc, cstring argv[])
         goto fin;
       }
     if EQUAL("ngon2"){ i++;
-        sett.POS=1;
+        SETT.POS=1;
         Q->adj=ngon2;
         Q->sparam=strdup(GetArgInc(&i));
         Q->param[0]=strlen(Q->sparam)/2+1;
@@ -17691,14 +16870,14 @@ int main(int const argc, cstring argv[])
       }
     if EQUAL("rlt"){ i++;
         Q->adj=rlt;
-        sett.POS=1; sett.ROUND=0; sett.XYtype=XY_MESH;
-        Q->param[0]=sett.Ymesh=atoi(GetArgInc(&i)); // nb de colonnes
-        Q->param[1]=sett.Xmesh=atoi(GetArgInc(&i)); // nb de lignes
+        SETT.POS=1; SETT.ROUND=0; SETT.XYtype=XY_MESH;
+        Q->param[0]=SETT.Ymesh=atoi(GetArgInc(&i)); // nb de colonnes
+        Q->param[1]=SETT.Xmesh=atoi(GetArgInc(&i)); // nb de lignes
         Q->param[2]=atoi(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("alkane"){ NextArg(&i);
-        Q->adj=alkane; sett.LABEL=1;
+        Q->adj=alkane; SETT.LABEL=1;
         Q->param[0]=-1;
         if(EQUAL("normal")||EQUAL("no")) Q->param[0]=ALK_NOR;
         if(EQUAL("cyclo") ||EQUAL("cy")) Q->param[0]=ALK_CYC;
@@ -17728,13 +16907,13 @@ int main(int const argc, cstring argv[])
         if SUFFIX("octane")  Q->param[1]=8;
         if SUFFIX("nonane")  Q->param[1]=9;
         if SUFFIX("alkane"){ i++; Q->param[1]=atoi(GetArgInc(&i)); }
-        if(Q->param[1]>=0){ Q->adj=alkane; sett.LABEL=1; goto param0; }
+        if(Q->param[1]>=0){ Q->adj=alkane; SETT.LABEL=1; goto param0; }
       }
 
     /* graphes de base avec type de paramètres déjà rencontrés */
 
     if EQUAL("clebsch"){ Q->adj=clebsch; goto param_hypercube; }
-    if EQUAL("loadc"){ sett.LOADC=1; sett.FORMAT=F_no; goto param_load; }
+    if EQUAL("loadc"){ SETT.LOADC=1; SETT.FORMAT=F_no; goto param_load; }
     //
     if EQUAL("ring"){ Q->adj=ring; goto param_grid; }
     if EQUAL("cage"){ Q->adj=cage; goto param_grid; }
@@ -17797,11 +16976,11 @@ int main(int const argc, cstring argv[])
     if EQUAL("flip"){ Q->adj=flip; goto param1; }
     if EQUAL("apollonian"){ Q->adj=apollonian; goto param1; }
     if EQUAL("flower_snark"){ Q->adj=flower_snark; goto param1; }
-    if EQUAL("gabriel"){ Q->adj=gabriel; sett.POS=1; goto param1; }
-    if EQUAL("sgabriel"){ Q->adj=sgabriel; sett.POS=1; /*sett.FORMAT=F_userdot;*/ goto param1; }
-    if EQUAL("rng"){ Q->adj=rng; sett.POS=1; goto param1; }
-    if EQUAL("mst"){ Q->adj=mst; sett.POS=1; goto param1; }
-    if EQUAL("mikado"){ Q->adj=mikado; sett.POS=1; goto param1; }
+    if EQUAL("gabriel"){ Q->adj=gabriel; SETT.POS=1; goto param1; }
+    if EQUAL("sgabriel"){ Q->adj=sgabriel; SETT.POS=1; /*SETT.FORMAT=F_userdot;*/ goto param1; }
+    if EQUAL("rng"){ Q->adj=rng; SETT.POS=1; goto param1; }
+    if EQUAL("mst"){ Q->adj=mst; SETT.POS=1; goto param1; }
+    if EQUAL("mikado"){ Q->adj=mikado; SETT.POS=1; goto param1; }
     if EQUAL("antiprism"){ Q->adj=antiprism; Q->param[1]=1; goto param1; }
     if EQUAL("butterfly"){ Q->adj=butterfly; goto param1; }
     if EQUAL("matching"){ Q->adj=matching; goto param1; }
@@ -17834,8 +17013,8 @@ int main(int const argc, cstring argv[])
     if EQUAL("split"){ Q->adj=split; goto param2; }
     if EQUAL("behrend"){ Q->adj=behrend; goto param2; }
     if EQUAL("turan"){ Q->adj=turan; goto param2; }
-    if EQUAL("klein"){ Q->adj=klein; sett.POS=1; goto param2; }
-    if EQUAL("knng"){ Q->adj=knng; sett.POS=1; goto param2; }
+    if EQUAL("klein"){ Q->adj=klein; SETT.POS=1; goto param2; }
+    if EQUAL("knng"){ Q->adj=knng; SETT.POS=1; goto param2; }
     if EQUAL("tree_part"){ Q->directed=1; Q->adj=tree_part; goto param2; }
     if EQUAL("tree_binom"){ Q->directed=1; Q->adj=tree_binom; goto param2; }
     //
@@ -17844,17 +17023,17 @@ int main(int const argc, cstring argv[])
     if EQUAL("planar"){ Q->adj=planar; goto param3; }
     if EQUAL("hyperbolic"){ Q->adj=hyperbolic; goto param3; }
     if EQUAL("kneser"){ Q->adj=kneser; goto param3; }
-    if EQUAL("pat"){ Q->adj=pat; sett.POS=1; goto param3; }
-    if EQUAL("uno"){ Q->adj=uno; sett.POS=1; goto param3; }
-    if EQUAL("ngon"){ Q->adj=ngon; sett.POS=1; goto param3; }
-    if EQUAL("wpsl") { Q->adj=wpsl; sett.POS=1; Q->param[3]=0; goto param3; }
-    if EQUAL("wpsld"){ Q->adj=wpsl; sett.POS=1; Q->param[3]=1; goto param3; }
-    if EQUAL("upsl") { Q->adj=wpsl; sett.POS=1; Q->param[3]=2; goto param3; }
-    if EQUAL("upsld"){ Q->adj=wpsl; sett.POS=1; Q->param[3]=3; goto param3; }
-    if EQUAL("wdis") { Q->adj=wpsl; sett.POS=1; Q->param[3]=4; goto param3; }
-    if EQUAL("wdisd"){ Q->adj=wpsl; sett.POS=1; Q->param[3]=5; goto param3; }
-    if EQUAL("udis") { Q->adj=wpsl; sett.POS=1; Q->param[3]=6; goto param3; }
-    if EQUAL("udisd"){ Q->adj=wpsl; sett.POS=1; Q->param[3]=7; goto param3; }
+    if EQUAL("pat"){ Q->adj=pat; SETT.POS=1; goto param3; }
+    if EQUAL("uno"){ Q->adj=uno; SETT.POS=1; goto param3; }
+    if EQUAL("ngon"){ Q->adj=ngon; SETT.POS=1; goto param3; }
+    if EQUAL("wpsl") { Q->adj=wpsl; SETT.POS=1; Q->param[3]=0; goto param3; }
+    if EQUAL("wpsld"){ Q->adj=wpsl; SETT.POS=1; Q->param[3]=1; goto param3; }
+    if EQUAL("upsl") { Q->adj=wpsl; SETT.POS=1; Q->param[3]=2; goto param3; }
+    if EQUAL("upsld"){ Q->adj=wpsl; SETT.POS=1; Q->param[3]=3; goto param3; }
+    if EQUAL("wdis") { Q->adj=wpsl; SETT.POS=1; Q->param[3]=4; goto param3; }
+    if EQUAL("wdisd"){ Q->adj=wpsl; SETT.POS=1; Q->param[3]=5; goto param3; }
+    if EQUAL("udis") { Q->adj=wpsl; SETT.POS=1; Q->param[3]=6; goto param3; }
+    if EQUAL("udisd"){ Q->adj=wpsl; SETT.POS=1; Q->param[3]=7; goto param3; }
     //
     if EQUAL("chess"){ Q->adj=chess; goto param4; }
 
@@ -17863,7 +17042,7 @@ int main(int const argc, cstring argv[])
     /********************/
 
     if EQUAL("theta"){ i++;
-        Q->adj=thetagone; sett.POS=1;
+        Q->adj=thetagone; SETT.POS=1;
         Q->param[0]=atoi(GetArgInc(&i));
         Q->param[1]=3;
         Q->param[2]=atoi(GetArgInc(&i));
@@ -17872,7 +17051,7 @@ int main(int const argc, cstring argv[])
         goto fin;
       }
     if EQUAL("dtheta"){ i++;
-        Q->adj=thetagone; sett.POS=1;
+        Q->adj=thetagone; SETT.POS=1;
         Q->param[0]=atoi(GetArgInc(&i));
         Q->param[1]=3;
         Q->param[2]=atoi(GetArgInc(&i))/2;
@@ -17881,7 +17060,7 @@ int main(int const argc, cstring argv[])
         goto fin;
       }
     if EQUAL("yao"){ i++;
-        Q->adj=thetagone; sett.POS=1;
+        Q->adj=thetagone; SETT.POS=1;
         Q->param[0]=atoi(GetArgInc(&i));
         Q->param[1]=0;
         Q->param[2]=atoi(GetArgInc(&i));
@@ -17969,8 +17148,8 @@ int main(int const argc, cstring argv[])
       }
     if EQUAL("star-polygon"){ i++;
         Q->adj=ring; // attention ! paramètres de type "grid"
-        sett.POS=1;
-        sett.XYtype=XY_DISK;
+        SETT.POS=1;
+        SETT.XYtype=XY_DISK;
         Q->param[0]=2;
         Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=1;
@@ -17978,8 +17157,8 @@ int main(int const argc, cstring argv[])
       }
     if EQUAL("convex-polygon"){ i++;
         Q->adj=ring; // attention ! paramètres de type "grid"
-        sett.POS=1;
-        sett.XYtype=XY_CONVEX;
+        SETT.POS=1;
+        SETT.XYtype=XY_CONVEX;
         Q->param[0]=2;
         Q->param[1]=atoi(GetArgInc(&i));
         Q->param[2]=1;
@@ -17993,7 +17172,7 @@ int main(int const argc, cstring argv[])
     }
     if EQUAL("point"){ i++;
         Q->adj=ring; // attention ! paramètres de type "grid"
-        sett.POS=1;
+        SETT.POS=1;
         Q->param[0]=1;
         Q->param[1]=atoi(GetArgInc(&i));
         goto fin;
@@ -18003,7 +17182,7 @@ int main(int const argc, cstring argv[])
         Q->not=!Q->not;
         Q->param[0]=1;
         Q->param[1]=atoi(GetArgInc(&i));
-        sett.DELE=1-atof(GetArgInc(&i));
+        SETT.DELE=1-atof(GetArgInc(&i));
         goto fin;
       }
     if EQUAL("cylinder"){ i++;
@@ -18061,22 +17240,22 @@ int main(int const argc, cstring argv[])
         goto fin;
       }
     if EQUAL("percolation"){ i++;
-        Q->adj=udg; sett.POS=1; sett.XYtype=XY_MESH; sett.ROUND=0;
-        sett.Xmesh=atoi(GetArgInc(&i));
-        sett.Ymesh=atoi(GetArgInc(&i));
-        Q->param[0]=sett.Xmesh*sett.Ymesh; /* nombre de sommets */
+        Q->adj=udg; SETT.POS=1; SETT.XYtype=XY_MESH; SETT.ROUND=0;
+        SETT.Xmesh=atoi(GetArgInc(&i));
+        SETT.Ymesh=atoi(GetArgInc(&i));
+        Q->param[0]=SETT.Xmesh*SETT.Ymesh; /* nombre de sommets */
         Q->dparam[0]=1; /* rayon */
-        sett.DELE=1-CheckProba(atof(GetArgInc(&i))); /* proba existence arête */
-        sett.NORM=NORM_L1;
+        SETT.DELE=1-CheckProba(atof(GetArgInc(&i))); /* proba existence arête */
+        SETT.NORM=NORM_L1;
         goto fin;
       }
     if EQUAL("hudg"){ i++; /* paramétrage à revoir */
-        Q->adj=udg; sett.POS=1;
+        Q->adj=udg; SETT.POS=1;
         Q->param[0]=atoi(GetArgInc(&i));
         Q->dparam[0]=atof(GetArgInc(&i));
-        sett.XYtype=XY_HYPER;
-        sett.XYpower=Q->dparam[0];
-        sett.NORM=NORM_HYPER;
+        SETT.XYtype=XY_HYPER;
+        SETT.XYpower=Q->dparam[0];
+        SETT.NORM=NORM_HYPER;
         goto fin;
       }
     if EQUAL("plrg"){ i++;
@@ -18207,17 +17386,17 @@ int main(int const argc, cstring argv[])
     if EQUAL("squaregraph"){ Q->adj=planar; Q->param[1]=Q->param[2]=4; goto param1; }
     if EQUAL("prism"){ Q->adj=gpetersen; Q->param[1]=1; goto param1; }
     if EQUAL("d-octahedron"){ Q->adj=matching; Q->not=!Q->not; goto param1; }
-    if EQUAL("nng"){ Q->adj=knng; Q->param[1]=1; sett.POS=1; goto param1; }
+    if EQUAL("nng"){ Q->adj=knng; Q->param[1]=1; SETT.POS=1; goto param1; }
     if EQUAL("biggs-smith"){ Q->adj=biggs; Q->param[1]=17; goto param1; }
     if EQUAL("binary"){ Q->adj=ringarytree;
         Q->param[1]=Q->param[2]=2;Q->param[3]=0; goto param1; }
     if EQUAL("td-delaunay"){ Q->adj=thetagone;
-        sett.POS=1; Q->param[1]=Q->param[2]=3; Q->dparam[0]=1; goto param1; }
+        SETT.POS=1; Q->param[1]=Q->param[2]=3; Q->dparam[0]=1; goto param1; }
     //
     if EQUAL("kpath"){ Q->adj=ktree; Q->param[2]=1; goto param2; }
     if EQUAL("kstar"){ Q->adj=ktree; Q->param[2]=2; goto param2; }
-    if EQUAL("tw"){ Q->adj=ktree; Q->param[2]=0; sett.DELE=.5; goto param2; }
-    if EQUAL("pw"){ Q->adj=ktree; Q->param[2]=1; sett.DELE=.5; goto param2; }
+    if EQUAL("tw"){ Q->adj=ktree; Q->param[2]=0; SETT.DELE=.5; goto param2; }
+    if EQUAL("pw"){ Q->adj=ktree; Q->param[2]=1; SETT.DELE=.5; goto param2; }
     if EQUAL("knight"){ Q->adj=chess; Q->param[2]=1;Q->param[3]=2; goto param2; }
     if EQUAL("camel"){ Q->adj=chess; Q->param[2]=1;Q->param[3]=3; goto param2; }
     if EQUAL("giraffe"){ Q->adj=chess; Q->param[2]=1;Q->param[3]=4; goto param2; }
@@ -18350,13 +17529,13 @@ int main(int const argc, cstring argv[])
 
   } /* fin du while(i<ARGC) ... */
 
-  if((Q->adj==NULL)&&(sett.FAMILY==NULL)) Erreur(10); // graphe non trouvé
-  if(sett.FAMILY) goto check; // cas d'une option -filter, on saute à la fin
+  if((Q->adj==NULL)&&(SETT.FAMILY==NULL)) Erreur(10); // graphe non trouvé
+  if(SETT.FAMILY) goto check; // cas d'une option -filter, on saute à la fin
 
   /* options qui ne vont pas ensemble */
 
-  if((sett.LOADC)&&(sett.PERMUTE||Q->not)) Erreur(29); // options incompatibles
-  if((sett.LOADC)&&(sett.CHECK<=CHECK_ON)) Erreur(30); // manque -check
+  if((SETT.LOADC)&&(SETT.PERMUTE||Q->not)) Erreur(29); // options incompatibles
+  if((SETT.LOADC)&&(SETT.CHECK<=CHECK_ON)) Erreur(30); // manque -check
 
 
   /***********************************
@@ -18369,29 +17548,29 @@ int main(int const argc, cstring argv[])
      éventuelle de sommets, lit le graphe Q->G si adj=load, détermine
      (Q->xpos,Q->ypos) si graphe géométrique */
 
-  Q->code=QUERY_INIT; Q->seed=sett.SEED; // seed au moment de l'initialisation du graphe
+  Q->code=QUERY_INIT; Q->seed=SETT.SEED; // seed au moment de l'initialisation du graphe
   if(Q->adj(Q)&&(Q->error)) Erreur(Q->error); // exécute l'init, vérifie code erreur
   if(Q->n<0) Q->n=0; // ne devrait jamais arriver
 
-  if(sett.LOADC){ sett.GF=Q->G; NF=Q->n; Q->adj=NULL; goto check; } // saute la génération d'arêtes
-  if(sett.POS && Q->xpos==NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
-  if(abs(sett.LABEL)==1) sett.PERMUTE=0; // si on souhaite les labels d'origine, on ne permute rien
+  if(SETT.LOADC){ SETT.GF=Q->G; GRAPH.NF=Q->n; Q->adj=NULL; goto check; } // saute la génération d'arêtes
+  if(SETT.POS && Q->xpos==NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
+  if(abs(SETT.LABEL)==1) SETT.PERMUTE=0; // si on souhaite les labels d'origine, on ne permute rien
 
-  ALLOC(V,Q->n);       // V[i]=étiquette du sommet i, -1 si i est supprimé
-  ALLOC(VF,Q->n);      // VF[j]=indice du j-ème sommet non supprimé
-  NF=InitVertex(Q->n,sett.DELV); // initialise V[i], VF[i] et renvoie NF=#sommets final
-  ALLOC(INC,Q->n);     // INC[i]=1 ssi i possède un voisin, 0 si sommet isolé
-  for(j=0;j<NF;j++) INC[VF[j]]=0; // au départ que des sommets isolés (=deg 0)
+  ALLOC(GRAPH.V,Q->n);       // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
+  ALLOC(GRAPH.VF,Q->n);      // GRAPH.VF[j]=indice du j-ème sommet non supprimé
+  GRAPH.NF=InitVertex(Q->n,SETT.DELV); // initialise GRAPH.V[i], GRAPH.VF[i] et renvoie GRAPH.NF=#sommets final
+  ALLOC(GRAPH.INC,Q->n);     // GRAPH.INC[i]=1 ssi i possède un voisin, 0 si sommet isolé
+  for(j=0;j<GRAPH.NF;j++) GRAPH.INC[GRAPH.VF[j]]=0; // au départ que des sommets isolés (=deg 0)
 
   /* constantes pour accélérer les tests de la boucle principale */
-  long const seuil_edge=(1.0-sett.DELE)*RAND_MAX; // dans [0,RAND_MAX]
-  long const seuil_redirect=(double)(sett.REDIRECT)*RAND_MAX; // dans [0,RAND_MAX]
+  long const seuil_edge=(1.0-SETT.DELE)*RAND_MAX; // dans [0,RAND_MAX]
+  long const seuil_redirect=(double)(SETT.REDIRECT)*RAND_MAX; // dans [0,RAND_MAX]
 
   /*
     Génère les adjacences i-j en tenant compte des sommets isolés et
     des sommets supprimés. Les sommets isolés sont affichés en dernier
     à cause de l'option -redirect. On a toujours i<j lorsque l'arête
-    i-j doit être sortie et que Q->directed=0. Si on a sett.FAST=1, alors
+    i-j doit être sortie et que Q->directed=0. Si on a SETT.FAST=1, alors
     on génère le graphe à partir de Q->G, s'il existe ou si on peut le
     générer rapidement.
   */
@@ -18399,7 +17578,7 @@ int main(int const argc, cstring argv[])
   /* initialise le format d'affichage */
   Q->code=QUERY_INIT; Out(Q);
 
-  if(sett.FAST){ // si -fast et Q->G ou QUERY_GRAPH existe
+  if(SETT.FAST){ // si -fast et Q->G ou QUERY_GRAPH existe
 
     if(Q->G==NULL){ // si Q->G n'existe pas
       Q->code=QUERY_GRAPH; // essaye de génèrer le graphe
@@ -18408,20 +17587,20 @@ int main(int const argc, cstring argv[])
 
     /* ne teste que les arêtes de Q->G en O(m+n) */
 
-    int const redirect=(sett.REDIRECT!=0);
+    int const redirect=(SETT.REDIRECT!=0);
 
     for(i=0;i<Q->n;i++) // pour tous les sommets
-      if(V[i]>=0)       // si le sommet i existe
+      if(GRAPH.V[i]>=0)       // si le sommet i existe
         for(int t=0,d=Q->G->d[i];t<d;t++){
           j=Q->G->L[i][t]; if((Q->G->sym)&&(j<i)) continue; // il faut i<j si Q->G symétrique
-          if((V[j]>=0)&&((!Q->directed)||(i!=j)||(Q->loop))) // si j existe ...
+          if((GRAPH.V[j]>=0)&&((!Q->directed)||(i!=j)||(Q->loop))) // si j existe ...
             if(random()<=seuil_edge){
               if(redirect){ // si redirection
                 j=(random()<=seuil_redirect)? randomu(Q->n) : j;
-                if((V[j]<0)||(j==i)) continue; // prochain voisin
+                if((GRAPH.V[j]<0)||(j==i)) continue; // prochain voisin
               }
-              INC[i]++; // un voisin de plus pour i
-              INC[j]++; // un voisin de plus pour j
+              GRAPH.INC[i]++; // un voisin de plus pour i
+              GRAPH.INC[j]++; // un voisin de plus pour j
               Q->code=QUERY_ADJ; Q->i=i,Q->j=j;
               Out(Q); // sort l'arête i-j avec i<j
             }
@@ -18430,29 +17609,29 @@ int main(int const argc, cstring argv[])
 
     /* teste et affiche les O(n^2) arcs ou arêtes possibles */
 
-    int const noredirect=(sett.REDIRECT==0);
+    int const noredirect=(SETT.REDIRECT==0);
 
     for(i=0;i<Q->n;i++)    // pour tous les sommets
-      if(V[i]>=0){         // si le sommet i existe
+      if(GRAPH.V[i]>=0){         // si le sommet i existe
         for(j=(Q->directed)?0:i+(Q->loop==0);j<Q->n;j++) // pour tous les j>i
-          if((V[j]>=0)&&((!Q->directed)||(i!=j)||(Q->loop))) // si j existe ...
+          if((GRAPH.V[j]>=0)&&((!Q->directed)||(i!=j)||(Q->loop))) // si j existe ...
             if(random()<=seuil_edge){
               Q->code=QUERY_ADJ; Q->i=i,Q->j=j; Q->adj(Q);
               Q->a |= (Q->loop==2)&&(i==j); // si boucle forcée
               if((Q->a)^(Q->not)){
                 /* ici l'arête i-j devrait être sortie */
                 if(noredirect){ // si pas de redirection d'arête
-                  INC[i]++; // un voisin de plus pour i
-                  INC[j]++; // un voisin de plus pour j
+                  GRAPH.INC[i]++; // un voisin de plus pour i
+                  GRAPH.INC[j]++; // un voisin de plus pour j
                   Q->i=i,Q->j=j; // ici Q->code=QUERY_ADJ
                   Out(Q); // sort l'arête i-j
                 }else{ // on redirige l'arête i-j vers i-k
                   k=(random()<=seuil_redirect)? randomu(Q->n) : j;
-                  if((V[k]>=0)&&(k!=i)){
+                  if((GRAPH.V[k]>=0)&&(k!=i)){
                     /* on affiche l'arête que si k existe et si k<>i.
                        Attention ! il ne faut toucher ni à i ni à j */
-                    INC[i]++; // un voisin de plus pour i
-                    INC[k]++; // un voisin de plus pour k
+                    GRAPH.INC[i]++; // un voisin de plus pour i
+                    GRAPH.INC[k]++; // un voisin de plus pour k
                     if(k<i){
                       Q->i=k,Q->j=i; // ici Q->code=QUERY_ADJ
                       Out(Q);
@@ -18470,19 +17649,19 @@ int main(int const argc, cstring argv[])
 
   /* affiche les sommets isolés */
   for(Q->i=0;Q->i<Q->n;Q->i++)
-    if((V[Q->i]>=0)&&(!INC[Q->i])){ Q->code=QUERY_ISOL; Out(Q); }
+    if((GRAPH.V[Q->i]>=0)&&(!GRAPH.INC[Q->i])){ Q->code=QUERY_ISOL; Out(Q); }
 
   /* fin de l'affichage, doit être fait avant adj() avec QUERY_END */
-  Q->code=QUERY_END; Out(Q); /* NB: calcule sett.GF si sett.CHECK */
+  Q->code=QUERY_END; Out(Q); /* NB: calcule SETT.GF si SETT.CHECK */
 
-  if((sett.CHECK)&&(sett.POS)){ // mémorise Q->xpos,Q->ypos qui vont être supprimés par adj() avec QUERY_END
-    ALLOCZ(sett.GF->xpos,NF,Q->xpos[VF[_i]]);
-    ALLOCZ(sett.GF->ypos,NF,Q->ypos[VF[_i]]);
+  if((SETT.CHECK)&&(SETT.POS)){ // mémorise Q->xpos,Q->ypos qui vont être supprimés par adj() avec QUERY_END
+    ALLOCZ(SETT.GF->xpos,GRAPH.NF,Q->xpos[GRAPH.VF[_i]]);
+    ALLOCZ(SETT.GF->ypos,GRAPH.NF,Q->ypos[GRAPH.VF[_i]]);
   }
 
-  free(V);
-  free(VF);
-  free(INC);
+  free(GRAPH.V);
+  free(GRAPH.VF);
+  free(GRAPH.INC);
 
  /* termine la fonction Q->adj() */
   Q->code=QUERY_END;
@@ -18493,53 +17672,53 @@ int main(int const argc, cstring argv[])
 
            FIN DU GENERATEUR
 
-         Si on a sett.CHECK<>0 alors:
-         - le graphe généré est sett.GF
-         - son nombre de sommets est NF
+         Si on a SETT.CHECK<>0 alors:
+         - le graphe généré est SETT.GF
+         - son nombre de sommets est GRAPH.NF
 
   ***********************************/
 
  check:
-  /* NB: dans le cas sett.LOADC on ne fait pas adj(Q) avec QUERY_END,
+  /* NB: dans le cas SETT.LOADC on ne fait pas adj(Q) avec QUERY_END,
      c'est-à-dire load(Q) car sinon load(Q) va libèrer le graphe
-     Q->G. Or on veut conserver sett.GF=Q->G précisément. */
+     Q->G. Or on veut conserver SETT.GF=Q->G précisément. */
 
-  if(sett.CHECK){
-    if((sett.GF==NULL)||(sett.GF->n!=NF)) Erreur(32); /* ne devrait jamais arriver */
+  if(SETT.CHECK){
+    if((SETT.GF==NULL)||(SETT.GF->n!=GRAPH.NF)) Erreur(32); /* ne devrait jamais arriver */
 
-    switch(sett.CHECK){
+    switch(SETT.CHECK){
 
     case CHECK_MAINCC:{
-      param_dfs *p=dfs(sett.GF,MEM(CPARAM,0,int),NULL);
+      param_dfs *p=dfs(SETT.GF,MEM(CPARAM,0,int),NULL);
       int d0,d1,n,c;
       for(i=c=n=d0=d1=0;i<p->nc;i++){ /* détermine c=la plus grosse cc */
         /* d1-d0=nb de sommets de la cc numéro i */
-        d1=(i+1<p->nc)? p->d[p->R[i+1]] : NF;
+        d1=(i+1<p->nc)? p->d[p->R[i+1]] : GRAPH.NF;
         if(d1-d0>n){ n=d1-d0; c=i; } /* n=nb de sommets de cc max */
         d0=d1;
       }
       c=p->C[p->R[c]]; /* c=couleur de la composante max */
-      NALLOC(int,T,n); /* T=sommet de sett.GF à garder */
-      for(i=j=0;i<NF;i++) if(p->C[i]==c) T[j++]=i;
+      NALLOC(int,T,n); /* T=sommet de SETT.GF à garder */
+      for(i=j=0;i<GRAPH.NF;i++) if(p->C[i]==c) T[j++]=i;
       free_param_dfs(p); /* p ne sert plus à rien */
-      graph* C=ExtractSubgraph(sett.GF,T,n,1); /* construit la cc max */
+      graph* C=ExtractSubgraph(SETT.GF,T,n,1); /* construit la cc max */
       free(T); /* T ne sert plus à rien */
-      sett.CHECK=CHECK_OFF; /* pour ne pas restocker le graphe */
+      SETT.CHECK=CHECK_OFF; /* pour ne pas restocker le graphe */
       PrintGraph(C);
       free_graph(C);
     }break;
 
     case CHECK_SUBDIV:{
       int n=MEM(CPARAM,0,int);
-      if(n<0) n=-n*nb_edges(sett.GF);
-      graph* C=subdivision(sett.GF,n,sett.VARIANT); // sett.VARIANT=0 par défaut
-      sett.CHECK=CHECK_OFF; /* pour ne pas restocker le graphe */
+      if(n<0) n=-n*nb_edges(SETT.GF);
+      graph* C=subdivision(SETT.GF,n,SETT.VARIANT); // SETT.VARIANT=0 par défaut
+      SETT.CHECK=CHECK_OFF; /* pour ne pas restocker le graphe */
       PrintGraph(C);
       free_graph(C);
     }break;
 
     case CHECK_BFS:{
-      param_bfs *p=bfs(sett.GF,MEM(CPARAM,0,int),NULL);
+      param_bfs *p=bfs(SETT.GF,MEM(CPARAM,0,int),NULL);
       int t,c;
       printf("root=%i\n",p->root);
       printf("rad[%i]=%i\n",p->root,p->radius);
@@ -18548,58 +17727,58 @@ int main(int const argc, cstring argv[])
       printf("distance:\n");
       for(k=0;k<=p->radius;k++){
         printf(" d=%i:",k);
-        for(c=t=0;t<NF;t++) if(p->D[t]==k){ c++; printf(" %i",t); }
+        for(c=t=0;t<GRAPH.NF;t++) if(p->D[t]==k){ c++; printf(" %i",t); }
         printf("  (×%i)\n",c);
       }
       printf("vertices not connected to the source:");
-      for(t=c=0;t<NF;t++) if(p->D[t]<0) printf(" %i",t), c++;
+      for(t=c=0;t<GRAPH.NF;t++) if(p->D[t]<0) printf(" %i",t), c++;
       if(c==0) printf(" none\n");
       else printf("  (×%i)\n",c);
       printf("parent:");
-      for(k=0;k<NF;k++) printf(" %i",p->P[k]);
+      for(k=0;k<GRAPH.NF;k++) printf(" %i",p->P[k]);
       printf("\n");
       free_param_bfs(p);
     }break;
 
     case CHECK_DFS:
     case CHECK_NCC:{
-      if(NF<=0) printf("Empty graph\n");
-      int m,s=(sett.CHECK==CHECK_DFS)? MEM(CPARAM,0,int) : 0;
-      if(sett.CHECK==CHECK_DFS) printf("source: %i\n",s);
-      param_dfs *p=dfs(sett.GF,s,NULL);
+      if(GRAPH.NF<=0) printf("Empty graph\n");
+      int m,s=(SETT.CHECK==CHECK_DFS)? MEM(CPARAM,0,int) : 0;
+      if(SETT.CHECK==CHECK_DFS) printf("source: %i\n",s);
+      param_dfs *p=dfs(SETT.GF,s,NULL);
       printf("#component: %i%s\n",p->nc,(p->nc==1)?" (connected)":"");
       printf("#cut-vertex: %i%s\n",p->na,
-             ((p->nc==1)&&(p->na==0)&&(NF>2))?" (biconnected)":"");
-      if(p->nc>1) PrintDistribution(p->C,NF,-2,"- composant");
-      if(sett.CHECK==CHECK_NCC) goto check_ncc;
+             ((p->nc==1)&&(p->na==0)&&(GRAPH.NF>2))?" (biconnected)":"");
+      if(p->nc>1) PrintDistribution(p->C,GRAPH.NF,-2,"- composant");
+      if(SETT.CHECK==CHECK_NCC) goto check_ncc;
 
       printf("root:");
       for(i=0;i<p->nc;i++) printf(" %i",p->R[i]);
       if(p->na) printf("\ncut-vertex:");
-      for(i=0;i<NF;i++) if(p->A[i]) printf(" %i",i);
+      for(i=0;i<GRAPH.NF;i++) if(p->A[i]) printf(" %i",i);
       if(p->nc>1){
         printf("\ncomponent:");
-        for(i=0;i<NF;i++) printf(" %i",p->C[i]);
+        for(i=0;i<GRAPH.NF;i++) printf(" %i",p->C[i]);
       }
 
       printf("\nparent:");
-      for(i=m=0;i<NF;i++){
+      for(i=m=0;i<GRAPH.NF;i++){
         if(p->P[i]<0) printf(" -");
         else printf(" %i",p->P[i]);
         m=max(m,p->H[i]); // max depth
       }
 
       printf("\ndepth: %i",m);
-      if(m==NF-1) printf(" (hamiltonian path!)");
+      if(m==GRAPH.NF-1) printf(" (hamiltonian path!)");
       PRINTN;
-      PrintDistribution(p->H,NF,-2,"- depth");
+      PrintDistribution(p->H,GRAPH.NF,-2,"- depth");
 
       /*
       // détail des hauteurs
       int h,c;
       for(h=0;h<=m;h++){
         printf(" h=%i:",h);
-        for(i=c=0;i<NF;i++) if(p->H[i]==h) printf(" %i",i), c++;
+        for(i=c=0;i<GRAPH.NF;i++) if(p->H[i]==h) printf(" %i",i), c++;
         printf("  (×%i)\n",c);
       }
       */
@@ -18609,16 +17788,16 @@ int main(int const argc, cstring argv[])
     }break;
 
     case CHECK_BELLMAN:{
-      if(!InitWeights(sett.GF,IWPOS)) Erreur(6);
+      if(!InitWeights(SETT.GF,IWPOS)) Erreur(6);
       int u;
       double dk,sk,d,t,s=0;
-      param_bellman *p=Bellman_Ford(sett.GF,MEM(CPARAM,0,int),NULL);
+      param_bellman *p=Bellman_Ford(SETT.GF,MEM(CPARAM,0,int),NULL);
       printf("source=%i\n",p->source);
-      for(k=0;k<NF;k++){
+      for(k=0;k<GRAPH.NF;k++){
         if(p->dist[k]==DBL_MAX) p->dist[k]=INFINITY; // p->dist[k]=inf
         printf("dist[%i]=%lf \tparent=%i",k,p->dist[k],p->parent[k]);
-        if(sett.POS){ // compare à distance euclienne si graphe géométrique
-          dk=hypot(sett.GF->xpos[p->source]-sett.GF->xpos[k],sett.GF->ypos[p->source]-sett.GF->ypos[k]);
+        if(SETT.POS){ // compare à distance euclienne si graphe géométrique
+          dk=hypot(SETT.GF->xpos[p->source]-SETT.GF->xpos[k],SETT.GF->ypos[p->source]-SETT.GF->ypos[k]);
           sk=(dk==0)? 1 : p->dist[k]/dk;
           if(sk>s) s=sk,u=k,d=dk; // vrai une fois car s=0 au départ
           printf(" \tstretch=%lf (=%lf/%lf)",sk,dk,p->dist[k]);
@@ -18626,7 +17805,7 @@ int main(int const argc, cstring argv[])
         printf("\n");
       }
       t=p->dist[u]; // ici stretch s = s(k->u) = d/t
-      if(sett.POS){ // compare à distance euclienne si graphe géométrique
+      if(SETT.POS){ // compare à distance euclienne si graphe géométrique
         printf("maximum stretch: %lf",s);
         if(d==0) printf("\n"); else printf(" (=%lf/%lf)\n",t,d);
         printf("maximum stretch pair: %i->%i\n",u,p->source);
@@ -18657,28 +17836,28 @@ int main(int const argc, cstring argv[])
          n=20; sm=1.97; s=0; i=0; while [[ $(echo "$s <= $sm" | bc) -eq 1 ]]; do s=$(./gengraph dtheta $n 6 -format no -seed $i -check stretch | grep -e "maximum stretch:" | awk '{print $3}'); echo "n=$n, stretch=$s, seed=$i"; i=$((i+1)); done
 
       */
-      if(!InitWeights(sett.GF,IW_GEO)) Erreur(44);
+      if(!InitWeights(SETT.GF,IW_GEO)) Erreur(44);
       else{
         //TopChrono(0);
         int u,v,w,a,b,x,um,vm,z;
         double sv,sw,dw,dv,tv,t,d,s=0;
         double dm,tm,sm=-1;
-        NALLOC(int,T,NF+1); // T[0..]=chemin du stretch_max (se termine par -1)
-        NALLOC(int,C,NF+1); // C[0..]=chemin du stretch_max min (se termine par -1)
-        param_bellman *p=new_param_bellman(NF); p->multiple=1; // pour appels multiples
+        NALLOC(int,T,GRAPH.NF+1); // T[0..]=chemin du stretch_max (se termine par -1)
+        NALLOC(int,C,GRAPH.NF+1); // C[0..]=chemin du stretch_max min (se termine par -1)
+        param_bellman *p=new_param_bellman(GRAPH.NF); p->multiple=1; // pour appels multiples
 
         // pour le DFS
-        param_dfs *q=dfs(sett.GF,0,NULL); // DFS dans G depuis 0
-        NALLOC(int,order,NF);
-        for(u=0;u<NF;u++) order[q->d[u]]=u; // order[t]=u ssi dfs[u]=t
+        param_dfs *q=dfs(SETT.GF,0,NULL); // DFS dans G depuis 0
+        NALLOC(int,order,GRAPH.NF);
+        for(u=0;u<GRAPH.NF;u++) order[q->d[u]]=u; // order[t]=u ssi dfs[u]=t
         free_param_dfs(q);
 
-        for(z=0;z<NF;z++){ // pour tous les sommets dans l'ordre DFS
+        for(z=0;z<GRAPH.NF;z++){ // pour tous les sommets dans l'ordre DFS
           v=order[z]; // pour toutes les sources v
-          Bellman_Ford(sett.GF,v,p);
+          Bellman_Ford(SETT.GF,v,p);
           sv=0; // sv=stretch max pour la source v
-          for(w=0;w<NF;w++){
-            dw=hypot(sett.GF->xpos[v]-sett.GF->xpos[w],sett.GF->ypos[v]-sett.GF->ypos[w]);
+          for(w=0;w<GRAPH.NF;w++){
+            dw=hypot(SETT.GF->xpos[v]-SETT.GF->xpos[w],SETT.GF->ypos[v]-SETT.GF->ypos[w]);
             if(p->dist[w]==DBL_MAX) p->dist[w]=INFINITY; // p->dist[w]=inf
             sw=(dw==0)? 1 : p->dist[w]/dw; // sw=stretch(w,v)
             if(sw>sv) sv=sw,u=w,dv=dw; // vrai une fois car sv=0 au départ
@@ -18698,7 +17877,7 @@ int main(int const argc, cstring argv[])
         free_param_bellman(p);
 
         printf("maximum stretch: %lf",s);
-        if(NF==0){ printf(" (empty graph)\n"); free(T); free(C); break; }
+        if(GRAPH.NF==0){ printf(" (empty graph)\n"); free(T); free(C); break; }
         if(d==0) printf("\n"); else printf(" (=%lf/%lf)\n",t,d);
         printf("maximum stretch pair: %i->%i\n",a,b);
         printf("maximum stretch path: %i",T[w=0]);
@@ -18717,53 +17896,53 @@ int main(int const argc, cstring argv[])
       break;
 
     case CHECK_DEG:
-      printf("#edges: %i\n",nb_edges(sett.GF));
-      PrintDistribution(sett.GF->d,NF,-1,"- degree");
+      printf("#edges: %i\n",nb_edges(SETT.GF));
+      PrintDistribution(SETT.GF->d,GRAPH.NF,-1,"- degree");
       break;
 
     case CHECK_DEGENERATE:{
-      int *T=Prune(sett.GF,&k,0);
+      int *T=Prune(SETT.GF,&k,0);
       printf("Degenerate: %i\n",k);
-      for(k=0;k<NF;k++) printf("%i ",T[k]);
+      for(k=0;k<GRAPH.NF;k++) printf("%i ",T[k]);
       printf("\n");
       free(T);
     }break;
 
     case CHECK_PRUNE:{
       k=MEM(CPARAM,0,int);
-      int *T=Prune(sett.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
-      graph *S=ExtractSubgraph(sett.GF,T,k,0);
+      int *T=Prune(SETT.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
+      graph *S=ExtractSubgraph(SETT.GF,T,k,0);
       PrintGraph(S); // affiche le sous-graphe
       free_graph(S);
       free(T);
     }break;
 
     case CHECK_GCOLOR:{
-      int *T=Prune(sett.GF,NULL,0);
-      int *C=GreedyColor(sett.GF,T);
-      printf("#colors: %i\n",1+sett.GF->int1);
-      PrintMorphism("Coloring (node->color):\n",C,sett.GF->n);
+      int *T=Prune(SETT.GF,NULL,0);
+      int *C=GreedyColor(SETT.GF,T);
+      printf("#colors: %i\n",1+SETT.GF->int1);
+      PrintMorphism("Coloring (node->color):\n",C,SETT.GF->n);
       free(C);
       free(T);
     }break;
 
     case CHECK_KCOLOR:{
       int k=MEM(CPARAM,0,int);
-      int *C=kColor(sett.GF,k);
+      int *C=kColor(SETT.GF,k);
       if(C==NULL) printf("There is no %i-coloration for this graph.\n",k);
       else{
-        printf("#colors: %i\n",1+sett.GF->int1);
-        PrintMorphism("Coloring (node->color):\n",C,sett.GF->n);
+        printf("#colors: %i\n",1+SETT.GF->int1);
+        PrintMorphism("Coloring (node->color):\n",C,SETT.GF->n);
         free(C);
       }
     }break;
 
     case CHECK_KCOLORSAT:
-      kColorSat(sett.GF,MEM(CPARAM,0,int));
+      kColorSat(SETT.GF,MEM(CPARAM,0,int));
       break;
 
     case CHECK_KINDEPSAT:
-      kIndepSat(sett.GF,MEM(CPARAM,0,int));
+      kIndepSat(SETT.GF,MEM(CPARAM,0,int));
       break;
 
     case CHECK_PS1:  k=0; goto check_ps;
@@ -18771,30 +17950,30 @@ int main(int const argc, cstring argv[])
     case CHECK_PS1c: k=2; goto check_ps;
     case CHECK_PS1x: k=3;
     check_ps:;
-      path *P=new_path(sett.GF,NULL,NF);
-      int v=PS1(sett.GF,P,k);
-      printf("#tests: %i\nPS1: %s\n",sett.GF->int1,v?"yes (PS1 for sure)":"no (probably not PS1)");
+      path *P=new_path(SETT.GF,NULL,GRAPH.NF);
+      int v=PS1(SETT.GF,P,k);
+      printf("#tests: %i\nPS1: %s\n",SETT.GF->int1,v?"yes (PS1 for sure)":"no (probably not PS1)");
       free_path(P);
       break;
 
     case CHECK_TWDEG:{
-      int *T=Prune(sett.GF,&k,0);
-      printf("treewidth <= %i\n",Treewidth(sett.GF,0));
+      int *T=Prune(SETT.GF,&k,0);
+      printf("treewidth <= %i\n",Treewidth(SETT.GF,0));
       printf("treewidth >= %i\n",k);
       free(T);
     }break;
 
     case CHECK_TW:
-      k=Treewidth(sett.GF,1);
-      printf("#tests: %i\ntreewidth: %i\n",sett.GF->int1,k);
+      k=Treewidth(SETT.GF,1);
+      printf("#tests: %i\ntreewidth: %i\n",SETT.GF->int1,k);
       break;
 
     case CHECK_DIAMETER:{
       param_bfs *p;
       int u,x=-1;
-      for(u=0;u<NF;u++){
-        p=bfs(sett.GF,u,NULL);
-        if(p->n<NF) break; /* non connexe */
+      for(u=0;u<GRAPH.NF;u++){
+        p=bfs(SETT.GF,u,NULL);
+        if(p->n<GRAPH.NF) break; /* non connexe */
         x=max(x,p->radius);
       }
       free_param_bfs(p);
@@ -18807,30 +17986,30 @@ int main(int const argc, cstring argv[])
     case CHECK_VOLM:{
       // on supprime tous les arcs décroissant
       // on aurait pu ensuite faire un simple DFS
-      param_bellman *p=new_param_bellman(NF);
-      if(!InitWeights(sett.GF,IWPOS)) Erreur(6);
-      HalfGraph(sett.GF,1); // u->v avec u<v, attention! sett.GF est modifié
-      NALLOC(int,M,NF); // M[u]=volume monotone de u
+      param_bellman *p=new_param_bellman(GRAPH.NF);
+      if(!InitWeights(SETT.GF,IWPOS)) Erreur(6);
+      HalfGraph(SETT.GF,1); // u->v avec u<v, attention! SETT.GF est modifié
+      NALLOC(int,M,GRAPH.NF); // M[u]=volume monotone de u
       int u,v;
-      for(u=0;u<NF;u++){
-        Bellman_Ford(sett.GF,u,p);
+      for(u=0;u<GRAPH.NF;u++){
+        Bellman_Ford(SETT.GF,u,p);
         // calcule la densité (nombre d'arcs) de la boule couverte
         // par l'arbre de racine u
-        M[u]=sett.GF->d[u];
-        for(v=0;v<NF;v++) if(p->parent[v]>=0) M[u] += sett.GF->d[v];
+        M[u]=SETT.GF->d[u];
+        for(v=0;v<GRAPH.NF;v++) if(p->parent[v]>=0) M[u] += SETT.GF->d[v];
       }
       free_param_bellman(p);
-      PrintDistribution(M,NF,10,"monotonic volume");
+      PrintDistribution(M,GRAPH.NF,10,"monotonic volume");
       free(M);
     }break;
 
     case CHECK_RADIUS:{
       param_bfs *p=new_param_bfs();
-      int u,x=NF-1;
+      int u,x=GRAPH.NF-1;
       p->clean=1;
-      for(u=0;u<NF;u++){
-        bfs(sett.GF,u,p);
-        if(p->n<NF){ x=-1; break; } /* non connexe */
+      for(u=0;u<GRAPH.NF;u++){
+        bfs(SETT.GF,u,p);
+        if(p->n<GRAPH.NF){ x=-1; break; } /* non connexe */
         x=min(x,p->radius);
       }
       free_param_bfs(p);
@@ -18844,40 +18023,40 @@ int main(int const argc, cstring argv[])
       param_bfs *p=new_param_bfs();
       p->hmax=MEM(CPARAM,0,int);
       p->clean=1; // pour effacer le bfs
-      NALLOC(int,B,NF); // B[u]=|ball(u,r)|
-      for(int u=0;u<NF;u++){
-        bfs(sett.GF,u,p);
+      NALLOC(int,B,GRAPH.NF); // B[u]=|ball(u,r)|
+      for(int u=0;u<GRAPH.NF;u++){
+        bfs(SETT.GF,u,p);
         B[u]=p->n;
       }
       printf("- ball radius: %d\n",p->hmax);
       free_param_bfs(p);
-      PrintDistribution(B,NF,10,"ball size");
+      PrintDistribution(B,GRAPH.NF,10,"ball size");
       free(B);
     }break;
 
     case CHECK_GIRTH:{
       param_bfs *p=new_param_bfs();
-      int u,x=1+NF;
+      int u,x=1+GRAPH.NF;
       p->clean=1;
-      for(u=0;u<NF;u++){
-        bfs(sett.GF,u,p);
+      for(u=0;u<GRAPH.NF;u++){
+        bfs(SETT.GF,u,p);
         if(p->cycle>0) x=min(x,p->cycle);
       }
       free_param_bfs(p);
-      if(x>NF) x=-1;
+      if(x>GRAPH.NF) x=-1;
       printf("girth: %i%s\n",x,(x<0)?" (undefined)":"");
     }break;
 
     case CHECK_PATHS:{ /*  sort tous les chemins de x à y */
-      path *P=new_path(sett.GF,NULL,NF); /* chemin vide d'au plus NF sommets */
+      path *P=new_path(SETT.GF,NULL,GRAPH.NF); /* chemin vide d'au plus GRAPH.NF sommets */
       P->P[0]=MEM(CPARAM,0,int);           /* sommet début */
       P->P[1]=MEM(CPARAM,sizeof(int),int); /* sommet fin */
-      if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=NF)||(P->P[1]>=NF)) Erreur(37);
-      int u,v=NextPath(sett.GF,P,-1); /* initialise le premier chemin */
+      if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=GRAPH.NF)||(P->P[1]>=GRAPH.NF)) Erreur(37);
+      int u,v=NextPath(SETT.GF,P,-1); /* initialise le premier chemin */
       while(v){
         for(u=0;u<P->n;u++) printf("%i ",P->P[u]);
         printf("\n");
-        v=NextPath(sett.GF,P,0);
+        v=NextPath(SETT.GF,P,0);
       }
       free_path(P);
     }break;
@@ -18885,11 +18064,11 @@ int main(int const argc, cstring argv[])
     case CHECK_ISO:{
       cstring s=ARGV[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
-      int *P=Isomorphism(sett.GF,H);
+      int *P=Isomorphism(SETT.GF,H);
       printf("H: %s\n#tests: %i\n",s,H->int1);
       if(P==NULL) printf("Non-isomorphic.\n");
       else{
-        PrintMorphism("Isomorphism G->H:\n",P,NF);
+        PrintMorphism("Isomorphism G->H:\n",P,GRAPH.NF);
         free(P);
       }
       free_graph(H);
@@ -18898,7 +18077,7 @@ int main(int const argc, cstring argv[])
     case CHECK_SUB:{
       cstring s=ARGV[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
-      graph* S=Subgraph(sett.GF,H);
+      graph* S=Subgraph(SETT.GF,H);
       printf("H: %s\n#tests: %i\n",s,H->int1);
       if(S==NULL) printf("G is not a subgraph of H.\n");
       else{
@@ -18913,15 +18092,15 @@ int main(int const argc, cstring argv[])
     case CHECK_ISUB:{
       cstring s=ARGV[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
-      int *X=InducedSubgraph(H,sett.GF);
-      printf("H: %s\n#tests: %i\n",s,sett.GF->int1);
+      int *X=InducedSubgraph(H,SETT.GF);
+      printf("H: %s\n#tests: %i\n",s,SETT.GF->int1);
       if(X==NULL) printf("H is not an induced subgraph of G.\n");
       else{
         int u;
         printf("Vertices of the induced subgraph S:");
         for(u=0;u<H->n;u++) printf(" %i",X[u]);
-        for(u=0;u<H->n;u++) sett.GF->pint1[u]=X[u];
-        PrintMorphism("\nIsomorphism H->S:\n",sett.GF->pint1,H->n);
+        for(u=0;u<H->n;u++) SETT.GF->pint1[u]=X[u];
+        PrintMorphism("\nIsomorphism H->S:\n",SETT.GF->pint1,H->n);
         free(X);
       }
       free_graph(H);
@@ -18930,7 +18109,7 @@ int main(int const argc, cstring argv[])
     case CHECK_MINOR:{
       cstring s=ARGV[MEM(CPARAM,0,int)];
       graph* H=File2Graph(s,34);
-      int *C=Minor(H,sett.GF);
+      int *C=Minor(H,SETT.GF);
       printf("H: %s\n#tests: %i\n",s,H->int1);
       if(C==NULL) printf("H is not a minor of G.\n");
       else{
@@ -18938,7 +18117,7 @@ int main(int const argc, cstring argv[])
         printf("Model of H in G:\n");
         for(c=0;c<H->n;c++){ /* pour chaque couleur c */
           printf("%i -> {",c);
-          for(u=0;u<NF;u++) /* on affiche les sommets de la couleur c */
+          for(u=0;u<GRAPH.NF;u++) /* on affiche les sommets de la couleur c */
             if(C[u]==c) printf(" %i",u);
           printf(" }\n");
         }
@@ -18949,15 +18128,15 @@ int main(int const argc, cstring argv[])
 
     case CHECK_INFO:{
       printf("- command: %s\n",MakeCMD(NULL,0,ARGC)); // ne pas libérer ce pointeur
-      printf("- seed: %u\n",sett.SEED);
+      printf("- seed: %u\n",SETT.SEED);
       printf("- time to generate or load the graph: %s\n",TopChrono(0));
-      int *R=SortGraph(sett.GF,1);
+      int *R=SortGraph(SETT.GF,1);
       printf("- time to traverse and sort the graph: %s\n",TopChrono(0));
       if(R){
         printf("- simple and undirected: %s\n",R[6]?"yes":"no");
-        printf("- geometric (X,Y positions): %s\n",sett.GF->xpos?"yes":"no");
-        printf("- edge-weights: %s\n",sett.GF->W?"yes":"no");
-        printf("- #nodes: %s\n",millier(NF));
+        printf("- geometric (X,Y positions): %s\n",SETT.GF->xpos?"yes":"no");
+        printf("- edge-weights: %s\n",SETT.GF->W?"yes":"no");
+        printf("- #nodes: %s\n",millier(GRAPH.NF));
         printf("- #arcs: %s\n",millier(R[2]));
         printf("- #self-loops: %s\n",millier(R[0]));
         printf("- #multi-arcs: %s\n",millier(R[1]));
@@ -18968,94 +18147,94 @@ int main(int const argc, cstring argv[])
         printf("- minimum degree: %s\n",millier(R[8]));
         printf("- #isolated nodes: %s\n",millier(R[9]));
       }else printf("- empty graph\n");
-      printf("- memory space: %s bytes\n",millier(SizeOfGraph(sett.GF)));
+      printf("- memory space: %s bytes\n",millier(SizeOfGraph(SETT.GF)));
     }break;
 
     case CHECK_SIMPLIFY:{
       int u,v,d,i;
-      SortGraph(sett.GF,0);
-      for(u=0;u<NF;u++){
-        d=sett.GF->d[u];
+      SortGraph(SETT.GF,0);
+      for(u=0;u<GRAPH.NF;u++){
+        d=SETT.GF->d[u];
         for(i=0;i<d;i++){
-          v=sett.GF->L[u][i];
+          v=SETT.GF->L[u][i];
           if(((v>u)||((Q->loop)&&(v==u)))&&
-             ((i==0)||(v!=sett.GF->L[u][i-1]))) printf("%i-%i\n",u,v);
+             ((i==0)||(v!=SETT.GF->L[u][i-1]))) printf("%i-%i\n",u,v);
         }
       }
       }break;
 
     case CHECK_RS_CLUSTER:
-      RS_Start("cluster",RS_NI_FP,sett.GF);
+      RS_Start("cluster",RS_NI_FP,SETT.GF);
 
       /* paramètre */
       k=MEM(CPARAM,0,int); /* k=paramètre */
-      if(k==-1) k=ceil(sqrt((double)NF)); /* ici k>=1, toujours */
-      if(k==-2) k=NF;
+      if(k==-1) k=ceil(sqrt((double)GRAPH.NF)); /* ici k>=1, toujours */
+      if(k==-2) k=GRAPH.NF;
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
       if(k<1) Erreur(6); /* k=0: valeur impossible */
-      if(sett.VARIANT) printf("- variant: %i\n",sett.VARIANT);
+      if(SETT.VARIANT) printf("- variant: %i\n",SETT.VARIANT);
       BARRE;
 
       /* construit, teste, puis libère les tables */
-      rs_cluster_tables *RT=rs_cluster(sett.GF,k); /* construit */
-      routing_test(sett.GF,RT,(rt_length)rs_cluster_length,-1,NULL); /* teste */
+      rs_cluster_tables *RT=rs_cluster(SETT.GF,k); /* construit */
+      routing_test(SETT.GF,RT,(rt_length)rs_cluster_length,-1,NULL); /* teste */
       free_rs_cluster_tables(RT); /* libère */
       break;
 
     case CHECK_RS_DCR:{
-      RS_Start("dcr",RS_NI_FP,sett.GF);
+      RS_Start("dcr",RS_NI_FP,SETT.GF);
 
       /* paramètre */
       k=MEM(CPARAM,0,int); /* k=paramètre */
-      if(k==-1) k=ceil(Minimize(func1,&NF,1,NF,0)); /* ici k>=1 */
-      if(k==-2) k=NF;
+      if(k==-1) k=ceil(Minimize(func1,&GRAPH.NF,1,GRAPH.NF,0)); /* ici k>=1 */
+      if(k==-2) k=GRAPH.NF;
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
       if(k<1) Erreur(6); /* il faut k>0 */
-      if(sett.VARIANT) printf("- variant: %i\n",sett.VARIANT);
+      if(SETT.VARIANT) printf("- variant: %i\n",SETT.VARIANT);
       BARRE;
 
       /* construit, teste, puis libère les tables */
-      rs_dcr_tables *RT=rs_dcr(sett.GF,k);
-      routing_test(sett.GF,RT,(rt_length)rs_dcr_length,-1,RT->dist);
+      rs_dcr_tables *RT=rs_dcr(SETT.GF,k);
+      routing_test(SETT.GF,RT,(rt_length)rs_dcr_length,-1,RT->dist);
       free_rs_dcr_tables(RT);
     }break;
 
     case CHECK_RS_AGMNT:{
-      RS_Start("agmnt",RS_NI_FP,sett.GF);
+      RS_Start("agmnt",RS_NI_FP,SETT.GF);
 
       /* paramètre */
-      sett.VARIANT |= 4; // bit-2 a 1 ssi AGMNT
+      SETT.VARIANT |= 4; // bit-2 a 1 ssi AGMNT
       k=MEM(CPARAM,0,int); /* k=paramètre */
-      if(k==-1) k=ceil(Minimize(func1,&NF,1,NF,0)); /* ici k>=1 */
-      if(k==-2) k=NF;
+      if(k==-1) k=ceil(Minimize(func1,&GRAPH.NF,1,GRAPH.NF,0)); /* ici k>=1 */
+      if(k==-2) k=GRAPH.NF;
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
       if(k<1) Erreur(6); /* il faut k>0 */
       BARRE;
 
       /* construit, teste, puis libère les tables */
-      rs_dcr_tables *RT=rs_dcr(sett.GF,k);
-      routing_test(sett.GF,RT,(rt_length)rs_agmnt_length,-1,RT->dist);
+      rs_dcr_tables *RT=rs_dcr(SETT.GF,k);
+      routing_test(SETT.GF,RT,(rt_length)rs_agmnt_length,-1,RT->dist);
       free_rs_dcr_tables(RT);
     }break;
 
     case CHECK_RS_TZRPLG:{
-      RS_Start("tz rplg",RS_L_FP,sett.GF);
+      RS_Start("tz rplg",RS_L_FP,SETT.GF);
 
       /* paramètre */
       double t=MEM(CPARAM,0,double); /* t=paramètre (exposant du RPLG) */
-      if((sett.VARIANT<2)&&(0<t)&&(t<2)) Erreur(6); /* valeurs impossibles */
-      if((sett.VARIANT==2)&&(t<1)) Erreur(6); /* valeurs impossibles */
+      if((SETT.VARIANT<2)&&(0<t)&&(t<2)) Erreur(6); /* valeurs impossibles */
+      if((SETT.VARIANT==2)&&(t<1)) Erreur(6); /* valeurs impossibles */
       printf("- parameter: %g\n",t);
       BARRE;
 
       /* construit, teste, puis libère les tables */
-      rs_tzrplg_tables *RT=rs_tzrplg(sett.GF,t);
-      routing_test(sett.GF,RT,(rt_length)rs_tzrplg_length,-1,NULL); /* routage */
+      rs_tzrplg_tables *RT=rs_tzrplg(SETT.GF,t);
+      routing_test(SETT.GF,RT,(rt_length)rs_tzrplg_length,-1,NULL); /* routage */
       free_rs_tzrplg_tables(RT); /* libère les tables */
     }break;
 
     case CHECK_RS_BC:{
-      RS_Start("bc",RS_L_FP,sett.GF);
+      RS_Start("bc",RS_L_FP,SETT.GF);
 
       /* paramètre */
       k=MEM(CPARAM,0,int); /* k=paramètre */
@@ -19064,37 +18243,37 @@ int main(int const argc, cstring argv[])
       BARRE;
 
       /* construit, teste, puis libère les tables */
-      rs_bc_tables *RT=rs_bc(sett.GF,k); /* construit */
-      routing_test(sett.GF,RT,(rt_length)rs_bc_length,-1,RT->dist); /* teste */
+      rs_bc_tables *RT=rs_bc(SETT.GF,k); /* construit */
+      routing_test(SETT.GF,RT,(rt_length)rs_bc_length,-1,RT->dist); /* teste */
       free_rs_bc_tables(RT); /* libère les tables */
     }break;
 
     case CHECK_RS_HDLBR:{
-      RS_Start("hdlbr",RS_NI_FP,sett.GF);
+      RS_Start("hdlbr",RS_NI_FP,SETT.GF);
 
       /* paramètre */
       k=MEM(CPARAM,0,int); /* k=paramètre */
-      if(k==-1) k=ceil(sqrt((double)NF)); /* ici k>=1, toujours */
-      k=min(k,NF); /* pas plus que le nombre de sommets */
+      if(k==-1) k=ceil(sqrt((double)GRAPH.NF)); /* ici k>=1, toujours */
+      k=min(k,GRAPH.NF); /* pas plus que le nombre de sommets */
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
       if(k<=0) Erreur(6); /* k<=0: valeur impossible */
       BARRE;
 
       /* construit, teste, puis libère les tables */
-      rs_hdlbr_tables *RT=rs_hdlbr(sett.GF,k);
-      routing_test(sett.GF,RT,(rt_length)rs_hdlbr_length,-1,NULL); /* routage */
+      rs_hdlbr_tables *RT=rs_hdlbr(SETT.GF,k);
+      routing_test(SETT.GF,RT,(rt_length)rs_hdlbr_length,-1,NULL); /* routage */
       free_rs_hdlbr_tables(RT); /* libère les tables */
     }break;
 
-    default: if(sett.CHECK==CHECK_ON) break;
+    default: if(SETT.CHECK==CHECK_ON) break;
       Erreur(47); // on ne devrait jamais avoir cette erreur
-    }// fin du switch(sett.CHECK)
+    }// fin du switch(SETT.CHECK)
 
-    free(CPARAM),CPARAM=NULL; /* supprime les paramètres pour sett.CHECK */
+    free(CPARAM),CPARAM=NULL; /* supprime les paramètres pour SETT.CHECK */
     free(FPARAM),FPARAM=NULL; /* supprime les paramètres pour FILTER */
-    if(sett.GF!=Q->G) free_graph(sett.GF),sett.GF=NULL; /* supprime le graphe (évite le double-free) */
+    if(SETT.GF!=Q->G) free_graph(SETT.GF),SETT.GF=NULL; /* supprime le graphe (évite le double-free) */
   }
-  /* fin du "if(sett.CHECK)" */
+  /* fin du "if(SETT.CHECK)" */
 
   free_query(Q),Q=NULL; /* supprime la requête */
   TopChrono(-1); /* libère tous les chronos */

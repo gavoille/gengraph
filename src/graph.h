@@ -2,6 +2,9 @@
 #define GENGRAPH_GRAPH_H
 
 
+#include "common.h"
+
+
 /*
   Ajoute une arête uv au graphe G à la fin des listes de u et de v, en
   supposant qu'il y a assez de place. Attention ! seuls les champs
@@ -22,7 +25,6 @@
 
 
 /* graphe ou famille de graphes */
-
 typedef struct _graph graph;
 struct _graph {
   int id;    // numéro du graphe, utilisé pour les familles de graphes
@@ -45,15 +47,11 @@ struct _graph {
 };
 
 
-
 /* fonction de test sur un graphe */
-
 typedef int test(graph*);
 
 
-
 /* chemin simple d'un graphe G */
-
 typedef struct{
   int n;  /* nombre de sommets du chemin */
   int *P; /* liste ordonnée des sommets du chemin */
@@ -64,9 +62,7 @@ typedef struct{
 } path;
 
 
-
 /* token pour le type "list" */
-
 enum{
   T_NODE,  // item est un sommet u
   T_EDGE,  // item est un sommet v connecté au précédent de la liste par une arête: u-v
@@ -76,8 +72,7 @@ enum{
   T_OPENE, // item est le premier sommet v d'un groupe arête: u-(v ...
   T_OPENA, // item est le premier sommet v d'un groupe arc: u->(v ...
 
-  // token non encore géré
-
+  // tokens non encore gérés
   T_UNIV,  // u-* = item est un sommet universel u-(0 ... n)
   T_UNOUT, // u->* item est un sommet universel u->(0 ... n-1)
   T_UNIN,  // *->u item est un sommet universel u<-(0 ... n-1)
@@ -85,7 +80,6 @@ enum{
 
 
 /* code pour les fonctions de hashage */
-
 enum{
   H_PRIME,
   H_SHUFFLE,
@@ -95,7 +89,6 @@ enum{
 
 
 /* code pour les normes et graphes géométriques */
-
 enum{
   NORM_FAIL,  // norme indéterminée
   NORM_L1,    // norme L1
@@ -111,7 +104,14 @@ typedef struct { double x, y; } point; // un point du plan
 typedef struct { int u, v; double w; } edge; // une arête avec un poids
 typedef struct { int i, j; } couple; // un couple d'indices
 typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un long)
-typedef struct { unsigned r:8, g:8, b:8; } color; // couleur avec champs r,g,b de 8 bits
+
+
+typedef struct {
+  int NF;          /* nb de sommets final du graphe (donc après suppression) */
+  int *V;          /* étiquette des sommets, en principe V[i]=i */
+  int *VF;         /* VF[j] est l'indice i du j-ème sommet non supprimé */
+  int *INC;        /* INC[i]=deg(i). Si =0, alors i est un sommet isolé */
+} main_graph_props;
 
 
 graph* new_graph(int const n);
@@ -119,8 +119,49 @@ void free_graph(graph* const G);
 
 long SizeOfGraph(graph const* G);
 
-path *new_path(graph* const G,int* const L,int k);
+path *new_path(graph* const G, int* const L, int k);
 void free_path(path* const P);
+
+inline void degres_zero(graph* const G)
+/*
+  Met à zéro tous les degrés d'un graphe. C'est très utile pour se
+  servir par exemple des macros ADD_EDGE() et ADD_ARC().
+*/
+{
+  memset(G->d,0,G->n*sizeof(int));
+}
+
+int nb_edges(graph* const G);
+int Degree(const graph* const G, int const max);
+
+int *SortGraph(graph* const G, int const code);
+
+void GraphRealloc(graph* G, int const* D);
+
+graph* new_subgraph(const graph* G);
+graph* new_fullgraph(int n);
+
+graph* ExtractSubgraph(const graph* G, int const* T, int k, int code);
+
+inline graph* GraphCopy(const graph* H)
+/* Renvoie une copie du graphe H */
+{
+  return ExtractSubgraph(H,NULL,0,0);
+}
+
+graph* List2Graph(list* L, int code);
+graph* List2Family(list *L, int code);
+
+list *File2List(cstring file);
+graph* File2Graph(cstring file, int code);
+
+void PrintGraphList(const graph* const G);
+void PrintGraphMatrix(const graph* const G);
+void PrintPath(graph const* G, path const* P);
+void PrintGraph(graph* G);
+
+
+extern main_graph_props GRAPH;
 
 
 #endif

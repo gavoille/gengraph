@@ -2,7 +2,6 @@
 #define GENGRAPH_UTIL_H
 
 
-#include "common.h"
 #include "graph.h"
 
 

@@ -47,13 +47,13 @@ int InitXY(query* const Q)
 /*
   Initialise les tableaux Q->xpos et Q->ypos suivants les options
   éventuelles de -xy. Les variables suivantes, en plus de Q->xpos et
-  Q->ypos, peuvent être mise à jour: Q->n, sett.XMIN,sett.XMAX,sett.YMIN,sett.YMAX
+  Q->ypos, peuvent être mise à jour: Q->n, SETT.XMIN,SETT.XMAX,SETT.YMIN,SETT.YMAX
   (BoundingBox), VSIZESTD, VSIZEXY. La fonction renvoie 0 pour
   indiquer que tout c'est bien passé.
 
   Il y a deux étapes:
-   1. génération des points Q->xpos,Q->ypos selon sett.XYtype
-   2. application des options: sett.XYunique, ...
+   1. génération des points Q->xpos,Q->ypos selon SETT.XYtype
+   2. application des options: SETT.XYunique, ...
 */
 {
   int i;
@@ -64,26 +64,26 @@ int InitXY(query* const Q)
 
   for(;;){ /* pour pouvoir faire un break; */
 
-    if(sett.XYtype==XY_USER) break; /* coordonnées définies par l'utilisateur */
-    if(sett.XYtype==XY_FILE){ /* charge à partir d'un fichier et met à jour Q->n */
-      LoadXY(Q,sett.FILEXY);
+    if(SETT.XYtype==XY_USER) break; /* coordonnées définies par l'utilisateur */
+    if(SETT.XYtype==XY_FILE){ /* charge à partir d'un fichier et met à jour Q->n */
+      LoadXY(Q,SETT.FILEXY);
       break;
     }
-    if(sett.XYratio<=0) Erreur(6); // paramètre incorrect
+    if(SETT.XYratio<=0) Erreur(6); // paramètre incorrect
     if(Q->n<0) Q->n=0;
     ALLOC(Q->xpos,Q->n);
     ALLOC(Q->ypos,Q->n);
     /* ici Q->xpos,Q->ypos existent */
 
-    switch(sett.XYtype){ /* type de génération des points */
+    switch(SETT.XYtype){ /* type de génération des points */
 
 
     case XY_UNIF:
-      /* uniforme dans [0,1[ x [0,sett.XYratio[ */
+      /* uniforme dans [0,1[ x [0,SETT.XYratio[ */
 
       for(i=0;i<Q->n;i++){
         Q->xpos[i]=RAND01;
-        Q->ypos[i]=sett.XYratio*RAND01;
+        Q->ypos[i]=SETT.XYratio*RAND01;
       }
       break;
 
@@ -91,30 +91,30 @@ int InitXY(query* const Q)
     case XY_PLAW:{
       /* loi puissance autour des graines choisies dans [0,1[ */
 
-      if(sett.XYseedk<=0) Erreur(6); // paramètre incorrect
-      ALLOC(sett.XSEED,sett.XYseedk);
-      ALLOC(sett.YSEED,sett.XYseedk);
-      double sx=0,sy=0; /* calcule (sx,sy), le barycentre des sett.XYseedk graines */
-      for(i=0;i<sett.XYseedk;i++){
-        sett.XSEED[i]=RAND01;         sx+=sett.XSEED[i];
-        sett.YSEED[i]=RAND01*sett.XYratio; sy+=sett.YSEED[i];
+      if(SETT.XYseedk<=0) Erreur(6); // paramètre incorrect
+      ALLOC(SETT.XSEED,SETT.XYseedk);
+      ALLOC(SETT.YSEED,SETT.XYseedk);
+      double sx=0,sy=0; /* calcule (sx,sy), le barycentre des SETT.XYseedk graines */
+      for(i=0;i<SETT.XYseedk;i++){
+        SETT.XSEED[i]=RAND01;         sx+=SETT.XSEED[i];
+        SETT.YSEED[i]=RAND01*SETT.XYratio; sy+=SETT.YSEED[i];
       }
-      sx /= sett.XYseedk; sy /= sett.XYseedk;
-      sx -= 0.5; sy -= sett.XYratio/2;
-      for(i=0;i<sett.XYseedk;i++){ /* centre par rapport au barycentre */
-        sett.XSEED[i] -= sx; /* enlève le barycentre puis décale de 0.5 */
-        sett.YSEED[i] -= sy;
+      sx /= SETT.XYseedk; sy /= SETT.XYseedk;
+      sx -= 0.5; sy -= SETT.XYratio/2;
+      for(i=0;i<SETT.XYseedk;i++){ /* centre par rapport au barycentre */
+        SETT.XSEED[i] -= sx; /* enlève le barycentre puis décale de 0.5 */
+        SETT.YSEED[i] -= sy;
       }
       /* on génère les points autour des graines */
-      double const r=sqrt(log(sett.XYseedk+1)/sett.XYseedk); /* rayon r */
-      /* le +1 est important car abérant pour sett.XYseedk=1 */
+      double const r=sqrt(log(SETT.XYseedk+1)/SETT.XYseedk); /* rayon r */
+      /* le +1 est important car abérant pour SETT.XYseedk=1 */
       int k;
       for(i=0;i<Q->n;i++){
-        k=randomu(sett.XYseedk);    /* on choisit la graine numéro k au hasard */
+        k=randomu(SETT.XYseedk);    /* on choisit la graine numéro k au hasard */
         sx=M_2PI*RAND01;  /* angle aléatoire */
-        sy=r*pow(RAND01,sett.XYpower); /* longueur aléatoire */
-        Q->xpos[i]=sett.XSEED[k]+sy*cos(sx);
-        Q->ypos[i]=sett.YSEED[k]+sy*sin(sx)*sett.XYratio;
+        sy=r*pow(RAND01,SETT.XYpower); /* longueur aléatoire */
+        Q->xpos[i]=SETT.XSEED[k]+sy*cos(sx);
+        Q->ypos[i]=SETT.YSEED[k]+sy*sin(sx)*SETT.XYratio;
       }
       break;
     }
@@ -132,10 +132,10 @@ int InitXY(query* const Q)
 
 
     case XY_MESH:
-      /* grille de paramètre sett.Xmesh x sett.Ymesh */
+      /* grille de paramètre SETT.Xmesh x SETT.Ymesh */
 
-      if((sett.Xmesh<=0)||(sett.Ymesh<=0)) Erreur(6);
-      for(i=0;i<Q->n;i++) Q->xpos[i]=(double)(i%sett.Xmesh),Q->ypos[i]=(double)(i/sett.Xmesh);
+      if((SETT.Xmesh<=0)||(SETT.Ymesh<=0)) Erreur(6);
+      for(i=0;i<Q->n;i++) Q->xpos[i]=(double)(i%SETT.Xmesh),Q->ypos[i]=(double)(i/SETT.Xmesh);
       break;
 
 
@@ -146,7 +146,7 @@ int InitXY(query* const Q)
       double const a=M_2PI/Q->n;
       for(i=0;i<Q->n;i++){
         Q->xpos[i]=cos(t);
-        Q->ypos[i]=sin(t)*sett.XYratio;
+        Q->ypos[i]=sin(t)*SETT.XYratio;
         t += a;
       }
       break;
@@ -168,17 +168,17 @@ int InitXY(query* const Q)
         http://mathworld.wolfram.com/DiskPointPicking.html
       */
       NALLOCZ(double,A,Q->n,M_2PI*RAND01); // Q->n angles aléatoires de [0,2𝜋[
-      QSORT(A,Q->n,fcmp_double); // trie les angles (ne tient pas compte de sett.ROUND ...)
+      QSORT(A,Q->n,fcmp_double); // trie les angles (ne tient pas compte de SETT.ROUND ...)
       double r;
       for(i=0;i<Q->n;i++){ // transforme coordonnées polaires en cartésiennes
-        switch(sett.XYtype){
+        switch(SETT.XYtype){
         case XY_CIRCLE: r=1; break;
         case XY_DISK:   r=sqrt(RAND01); break;
-        case XY_HYPER:  r=exp(-RAND01*sett.XYpower); break;
+        case XY_HYPER:  r=exp(-RAND01*SETT.XYpower); break;
         default:        r=RAND01;
         }
         Q->xpos[i]=r*cos(A[i]);
-        Q->ypos[i]=r*sin(A[i])*sett.XYratio;
+        Q->ypos[i]=r*sin(A[i])*SETT.XYratio;
       }
       free(A);
       break;
@@ -187,13 +187,13 @@ int InitXY(query* const Q)
     case XY_RPOLY:{
       /* points dans un polygone convexe régulier */
 
-      if(sett.XYpoly<3) Erreur(42);
+      if(SETT.XYpoly<3) Erreur(42);
       /*
         Principe:
 
         L'Algorithme s'applique indépendemment à chacun des Q->n
         points. On considère le triangle défini par un seul coté du
-        polygone régulier, d'angle ϴ=2𝜋/p où p=sett.XYpoly. On l'oriente
+        polygone régulier, d'angle ϴ=2𝜋/p où p=SETT.XYpoly. On l'oriente
         pour que l'axe des abscisses corresponde à la médiane de
         l'angle ϴ. Le coté du polygone est ainsi un segment vertical
         d'abscisse cos(ϴ/2) et de hauteur 2|sin(ϴ/2)|. On peut alors
@@ -215,7 +215,7 @@ int InitXY(query* const Q)
         dans le triangle si x(M)<=X(V1)=X(V2)=cos(ϴ/2). Sinon, on
         change M en son symétrique par rapport au point (cos(ϴ/2),0).
       */
-      double const t=M_2PI/sett.XYpoly; // t=ϴ=angle défini par un coté du polygone
+      double const t=M_2PI/SETT.XYpoly; // t=ϴ=angle défini par un coté du polygone
       double const c=cos(t/2); // c=abscisse du coté vertical
       double const s=sin(t/2); // s=demi-hauteur du coté vertical
       double a,r,sx,sy;
@@ -225,9 +225,9 @@ int InitXY(query* const Q)
         sx=c*(a+r),sy=s*(a-r); // M=(sx,sy) dans le parallélogramme
         if(sx>c) sx=2*c-sx,sy=-sy; // prend le symétrique de M par rapport à (c,0)
         r=hypot(sx,sy); // (a,r)=coordonnées polaires de la rotation de M
-        a=angle(sx,sy)+t*randomu(sett.XYpoly); // a=angle avec rotation aléatoire
+        a=angle(sx,sy)+t*randomu(SETT.XYpoly); // a=angle avec rotation aléatoire
         Q->xpos[i]=r*cos(a);
-        Q->ypos[i]=r*sin(a)*sett.XYratio;
+        Q->ypos[i]=r*sin(a)*SETT.XYratio;
       }
       break;
     }
@@ -280,12 +280,12 @@ int InitXY(query* const Q)
 
         // M=(mx,my)=point maximum pour Q selon la direction D1. De
         // manière générale, M est sur l'ellipse de demi-hauteur
-        // sett.XYratio, la demi-longueur valant 1. L'équation paramétrique
+        // SETT.XYratio, la demi-longueur valant 1. L'équation paramétrique
         // donne le rayon r(t) en fonction de l'angle t qui est: r(t)
         // = b/sqrt(1-e*cos(t)^2) où a=demi-longueur=1, b=demi-hauteur
-        // et e=1-(b/a)^2. Si sett.XYratio=1, alors r(t)=1.
+        // et e=1-(b/a)^2. Si SETT.XYratio=1, alors r(t)=1.
 
-        d=sett.XYratio/sqrt(1-(1-sett.XYratio*sett.XYratio)*b1*b1); // d=r(tx)
+        d=SETT.XYratio/sqrt(1-(1-SETT.XYratio*SETT.XYratio)*b1*b1); // d=r(tx)
         DEBUG(PRINT(d););
         mx=d*b1;
         my=d*a1;
@@ -387,7 +387,7 @@ int InitXY(query* const Q)
       break;
     }
 
-    }/* fin du switch(sett.XYtype) */
+    }/* fin du switch(SETT.XYtype) */
     break; // pour ne pas boucler
   } /* fin du for(;;) */
 
@@ -399,36 +399,36 @@ int InitXY(query* const Q)
   if((Q->xpos==NULL)||(Q->ypos==NULL)) Erreur(8);
   double sx,sy;
 
-  if(sett.XYnoiser>0) /* "noise" doit être avant "box" */
+  if(SETT.XYnoiser>0) /* "noise" doit être avant "box" */
     for(i=0;i<Q->n;i++){
       sx=M_2PI*RAND01; /* angle aléatoire */
-      sy=sett.XYnoiser*pow(RAND01,sett.XYnoisep); /* longueur aléatoire */
+      sy=SETT.XYnoiser*pow(RAND01,SETT.XYnoisep); /* longueur aléatoire */
       Q->xpos[i] += sy*cos(sx); /* décale Q->xpos */
       Q->ypos[i] += sy*sin(sx); /* décale Q->ypos */
     }
 
-  if((sett.BOXX>0)&&(sett.BOXY>0)){ /* "box" doit être après "noise" */
+  if((SETT.BOXX>0)&&(SETT.BOXY>0)){ /* "box" doit être après "noise" */
     BoundingBox(Q); /* calcule les BB */
     if(Q->n<2) sx=sy=0;
     else{
-      sx=sett.BOXX/(sett.XMAX-sett.XMIN);
-      sy=sett.BOXY/(sett.YMAX-sett.YMIN);
+      sx=SETT.BOXX/(SETT.XMAX-SETT.XMIN);
+      sy=SETT.BOXY/(SETT.YMAX-SETT.YMIN);
     }
     for(i=0;i<Q->n;i++){
-      Q->xpos[i]=sx*(Q->xpos[i]-sett.XMIN);
-      Q->ypos[i]=sy*(Q->ypos[i]-sett.YMIN);
+      Q->xpos[i]=sx*(Q->xpos[i]-SETT.XMIN);
+      Q->ypos[i]=sy*(Q->ypos[i]-SETT.YMIN);
     } // ici les BB sont obsolètes
   }
 
-  if(sett.ROUND<DBL_DIG){ /* arrondit éventuellement les coordonnées */
-    sx=pow(10,sett.ROUND);
+  if(SETT.ROUND<DBL_DIG){ /* arrondit éventuellement les coordonnées */
+    sx=pow(10,SETT.ROUND);
     for(i=0;i<Q->n;i++){
       Q->xpos[i]=rint(Q->xpos[i]*sx)/sx;
       Q->ypos[i]=rint(Q->ypos[i]*sx)/sx;
     }
   }
 
-  if(sett.XYunique){ /* élimine les doubles, en triant les points */
+  if(SETT.XYunique){ /* élimine les doubles, en triant les points */
     NALLOC(point,P,Q->n);
     for(i=0;i<Q->n;i++) P[i].x=Q->xpos[i],P[i].y=Q->ypos[i];
     QSORT(P,Q->n,fcmp_point); /* tri les points */
@@ -452,8 +452,8 @@ int InitXY(query* const Q)
   BoundingBox(Q);
 
   /* mise à jour de la taille des sommets */
-  VSIZESTD *= sett.XYvsize;
-  VSIZEXY  *= sett.XYvsize;
+  VSIZESTD *= SETT.XYvsize;
+  VSIZEXY  *= SETT.XYvsize;
 
   return 0; // sortie normale
 }
@@ -491,28 +491,28 @@ double PosAspect(const query* Q)
   Donne le coefficient par lequel les positions Q->xpos/Q->ypos vont
   être multipliées pour le format dot pour permettre une taille de
   sommets raisonable par rapport à la longueur des arêtes. On tient
-  compte de Q->n et de sett.BOXX et sett.BOXY.
+  compte de Q->n et de SETT.BOXX et SETT.BOXY.
 */
 {
   double w=C32*sqrt(Q->n); /* la largeur est en sqrt(n) */
-  if((sett.BOXX>0)&&(sett.BOXY>0)) w /= min(sett.BOXX,sett.BOXY);
-  if(sett.LABEL>0) w *= 3; /* augmente l'aspect si besoin des sett.LABELs (et sett.POS) */
+  if((SETT.BOXX>0)&&(SETT.BOXY>0)) w /= min(SETT.BOXX,SETT.BOXY);
+  if(SETT.LABEL>0) w *= 3; /* augmente l'aspect si besoin des SETT.LABELs (et SETT.POS) */
   return w;
 }
 
 
 void BoundingBox(const query* Q)
 /*
-  Calcule sett.XMIN,sett.YMIN,sett.XMAX,sett.YMAX des tableaux Q->xpos/Q->ypos. Il faut
+  Calcule SETT.XMIN,SETT.YMIN,SETT.XMAX,SETT.YMAX des tableaux Q->xpos/Q->ypos. Il faut
   que Q->n > 0 et Q->xpos,Q->ypos <> NULL.
 */
 {
-  sett.XMIN=sett.XMAX=Q->xpos[0];
-  sett.YMIN=sett.YMAX=Q->ypos[0];
+  SETT.XMIN=SETT.XMAX=Q->xpos[0];
+  SETT.YMIN=SETT.YMAX=Q->ypos[0];
   for(int i=1;i<Q->n;i++){
-    sett.XMIN=min(sett.XMIN,Q->xpos[i]);
-    sett.YMIN=min(sett.YMIN,Q->ypos[i]);
-    sett.XMAX=max(sett.XMAX,Q->xpos[i]);
-    sett.YMAX=max(sett.YMAX,Q->ypos[i]);
+    SETT.XMIN=min(SETT.XMIN,Q->xpos[i]);
+    SETT.YMIN=min(SETT.YMIN,Q->ypos[i]);
+    SETT.XMAX=max(SETT.XMAX,Q->xpos[i]);
+    SETT.YMAX=max(SETT.YMAX,Q->ypos[i]);
   }
 }
