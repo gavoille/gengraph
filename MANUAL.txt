@@ -447,7 +447,7 @@ OPTIONS
           Ex : gengraph tree 1000 -format no -check ball 3
 
 ....   -check ncc
-       -check connected
+....   -check connected
 
           Donne le nombre de composantes connexes, leur taille s'il y
           en a plusieurs, ainsi que le nombre de sommets
@@ -463,8 +463,8 @@ OPTIONS
           distribution de profondeur des sommets.
 
 ....   -check deg
-       -check edge
-       -check edges
+....   -check edge
+....   -check edges
 
           Affiche la distribution des degrés et le nombre d'arêtes du
           graphe.
@@ -531,9 +531,9 @@ OPTIONS
           complémentaire qu'il suffit de chercher.
 
 ....   -check ps1
-       -check ps1b
-       -check ps1c
-       -check ps1x n u_1 v_1 … u_n v_n
+....   -check ps1b
+....   -check ps1c
+....   -check ps1x n u_1 v_1 … u_n v_n
 
           Applique le test ps1 ou l'une de ses variantes (voir -filter
           ps1 pour plus de détail sur ce test). Affiche aussi le
@@ -571,7 +571,7 @@ OPTIONS
           "haar 133", est hors de portée.
 
 ....   -check sub H
-       -check span H
+....   -check span H
 
           Teste si le graphe généré G est un sous-graphe couvrant de H
           (donc avec le même nombre de sommets). Ici H est un fichier
@@ -663,11 +663,9 @@ OPTIONS
 
           • v=0 : subdivision uniforme, chaque arête comprenant n
             nouveaux sommets. C'est la valeur par défaut.
-....
           • v=1 : subdivision comprenant un total de n nouveaux sommets
             répartis aléatoirement uniformément sur les m arêtes du
             graphe.
-....
           • v=2 : comme ci-dessus sauf que chaque arête est subdivisée
             au moins une fois (il faut donc que n≥m).
 
@@ -721,7 +719,7 @@ OPTIONS
           • scenario pair -p  → routage depuis p>0 paires aléatoires
           • scenario until s  → routage jusqu'à l'étirement s ou plus
 
-          Les fonctions de hachages h:[0,n[->[0,k[ possibles sont :
+          Les fonctions de hachage h:[0,n[->[0,k[ possibles sont :
           (shuffle et mod atteignent le nombre de collisions minimum de ⎡ n/k⎤)
 
           • hash prime   → h(x)=((a·x+b)%p)%k où 0<a,b<p sont aléatoires
@@ -759,10 +757,10 @@ OPTIONS
           bits de v mis à 1 est interprété comme suit :
 
           • bit-0 : le routage est réalisé sans les boules de
-            voisinages ce qui réduit la taille moyenne mais augmente
+            voisinage, ce qui réduit la taille moyenne mais augmente
             l'étirement maximum.
 ....
-          • bit-1 : le routage dans le cluster est réalisée dans
+          • bit-1 : le routage dans le cluster est réalisé dans
             l'étoile couvrant le cluster, sans les autres arêtes du
             cluster.  Cela réduit la taille des tables sans modifier
             l'étirement maximum. Si de plus k=1, le routage est alors
@@ -777,7 +775,7 @@ OPTIONS
             contiennent que des sommets qui ne sont pas de le cluster.
             L'étirement ≤ 5 est préservé, mais généralement la taille
             maximum des tables est réduite, l'étirement moyen
-            augmentant que très légèrement.
+            n'augmentant que très légèrement.
 
 ....   -check routing dcr k
 
@@ -819,7 +817,7 @@ OPTIONS
 
 ....   -check routing agmnt k
 
-          Schéma de routage name-independent dit "agmnt" du nom de ces
+          Schéma de routage name-independent dit "agmnt" du nom de ses
           auteurs Abraham et al. (2008). C'est la version originale du
           schéma "dcr" qui diffère par l'algorithme de routage. Comme
           dans "dcr", le routage s→t s'effectue directement vers t si
@@ -989,7 +987,7 @@ OPTIONS
           par value.
 
 ....   -filter F edge value
-       -filter F edges value
+....   -filter F edges value
 
           Filtre les graphes de F d'un nombre d'arêtes déterminé par
           value.
@@ -1131,9 +1129,9 @@ OPTIONS
           ou -filter deg.
 
 ....   -filter F ps1
-       -filter F ps1b
-       -filter F ps1c
-       -filter F ps1x n u_1 v_1 … u_n v_n
+....   -filter F ps1b
+....   -filter F ps1c
+....   -filter F ps1x n u_1 v_1 … u_n v_n
 
           Filtre les graphes G de la famille F dont le test ps1 est
           vrai, c'est-à-dire si l'évaluation de la fonction f(G,{})
@@ -1701,7 +1699,7 @@ OPTIONS
           de leurs coordonnées polaires.
 
 ....   -xy convex
-       -xy convex2
+....   -xy convex2
 
           Génère les points aléatoirement en position convexe à
           l'intérieur d'un cercle de rayon 1 et de centre (0,0), ce
