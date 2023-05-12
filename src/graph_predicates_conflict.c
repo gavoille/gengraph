@@ -11,7 +11,7 @@
 #define NCMAX 512 /* taille maximum de la liste de composantes maximales. NCMAX<CONFMAX */
 
 /* ensemble de variables pour gérer le graphe des conflits */
-typedef struct{
+typedef struct {
   int n;   /* nb de sommets du graphe d'origine, sert pour la règle 5 */
   int nbi; /* nb de noeuds avec code=-1 (indéterminée) */
   int nbzi;/* nb de noeuds de code 0 indépendants */

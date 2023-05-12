@@ -1,30 +1,48 @@
+BINDIR = _build
 SRC = $(wildcard src/*.c)
-OBJ = $(SRC:src/%.c=_build/obj/%.o)
-DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
+OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
+DEPFILES = $(SRC:src/%.c=_build/obj/deps/%.dep)
 
-CWARNINGS = -Wall -Wno-unknown-warning-option -Wno-format-truncation
-CFLAGS = -std=gnu99 $(CWARNINGS) -D NDEBUG `pkg-config --cflags libbsd-overlay 2> /dev/null` $(DEPFLAGS)
+CWARNINGS = -Wall -Wno-unknown-warning-option -Wno-format-truncation -Wno-maybe-uninitialized
+CFLAGS = -std=gnu99 $(CWARNINGS) `pkg-config --cflags libbsd-overlay 2> /dev/null` $(DEPFLAGS)
 DEPFLAGS = -MT $@ -MMD -MP -MF _build/obj/deps/$*.dep
 LDLIBS = -lm `pkg-config --libs libbsd-overlay 2> /dev/null`
 
-all: _build/gengraph _build/gengraph.html
+ifneq (debug,$(filter debug,$(MAKECMDGOALS)))
+	OBJDIR = _build/obj/release
+	CFLAGS += -D NDEBUG -O2
+else
+	BINDIR = _build/debug
+	OBJDIR = _build/obj/debug
+	CFLAGS += -Og -g
+endif
+
+.PHONY: all release debug doc bin clean
+
+all: release doc
+
+release debug: bin
+
+doc: _build/gengraph.html
+
+bin: $(BINDIR)/gengraph
 
 clean:
 	rm -rf _build
 
-_build/gengraph: $(OBJ) | _build/MANUAL.txt
+$(BINDIR)/gengraph: $(OBJ) $(BINDIR)/MANUAL.txt
 	$(LINK.o) $(OBJ) $(LOADLIBES) $(LDLIBS) -o $@
 
-_build/obj/%.o: src/%.c | _build/obj/deps
+$(OBJDIR)/%.o: src/%.c | $(OBJDIR) _build/obj/deps
 	$(COMPILE.c) $(OUTPUT_OPTION) $<
 
-_build/MANUAL.txt: | _build
-	ln -sf ../MANUAL.txt $@
+$(BINDIR)/MANUAL.txt: MANUAL.txt | $(BINDIR)
+	cp -f $< $@
 
 _build/gengraph.html: MANUAL.txt CHANGELOG.txt scripts/manual-html.awk scripts/manual-template.html | _build
 	cd scripts && awk -f manual-html.awk /dev/null > ../$@
 
-_build _build/obj _build/obj/deps:
+$(BINDIR) $(OBJDIR) _build/obj/deps:
 	mkdir -p $@
 
 $(DEPFILES):

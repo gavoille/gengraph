@@ -42,8 +42,8 @@ void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
       "plusieurs options -check sur la ligne de commande.",
       "mauvais format du fichier d'entrée.",
       "loadc et -not/-permute sont incompatibles.",
-      "loadc devrait être suivi d'une option -check.",
     [30] =
+      "loadc devrait être suivi d'une option -check.",
       "le graphe doit être simple et non orienté, essayez -check info.",
       "problème dans la génération du graphe.",
       "dépassement arithmétique.",
@@ -53,8 +53,8 @@ void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
       "sommet n'appartenant pas au graphe.",
       "la probabilité devrait être dans l'intervalle [0,1].",
       "schéma de routage non reconnu.",
-      "fonction de hachage non reconnue.",
     [40] =
+      "fonction de hachage non reconnue.",
       "scénario non reconnu.",
       "nombre de côtés du polygone incorrect.",
       "paramètre de -norm non reconnu.",
@@ -64,8 +64,8 @@ void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
       "algorithme non implémenté.",
       "graphe vide ou dfs()/bfs() à partir d'un sommet non valide.",
       "paramètre de -dot non reconnu.",
-      "la variante qui s'applique (option -variant v) n'est pas valide.",
     [50] =
+      "la variante qui s'applique (option -variant v) n'est pas valide.",
       "plusieurs options -dot attr sur la ligne de commande.",
       "plusieurs options -variant sur la ligne de commande.",
   };
