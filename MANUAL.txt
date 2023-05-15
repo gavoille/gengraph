@@ -760,18 +760,18 @@ OPTIONS
           • bit-0 : le routage est réalisé sans les boules de
             voisinage, ce qui réduit la taille moyenne mais augmente
             l'étirement maximum.
-....
+            ....
           • bit-1 : le routage dans le cluster est réalisé dans
             l'étoile couvrant le cluster, sans les autres arêtes du
             cluster.  Cela réduit la taille des tables sans modifier
             l'étirement maximum. Si de plus k=1, le routage est alors
             réalisé via la racine de l'arbre BFS ce qui réduit au
             minimum la taille moyenne des tables (2 en moyenne).
-....
+            ....
           • bit-2 : les tables des sommets voisins du cluster sont
             vides.  L'étirement devient ≤ 7 au lieu de 5 au maximum,
             mais la taille des tables est réduite.
-....
+            ....
           • bit-3 : les tables des sommets voisins du cluster ne
             contiennent que des sommets qui ne sont pas de le cluster.
             L'étirement ≤ 5 est préservé, mais généralement la taille
@@ -1800,7 +1800,7 @@ OPTIONS
 
 ....   -xy round p
 
-          Arrondi les coordonnées à 10^-p près. Il faut que p soit un
+          Arrondit les coordonnées à 10^-p près. Il faut que p soit un
           entier < DBL_DIG, soit p<15 en général. Donc p=0 arrondi à
           l'entier le plus proche. Cet opérateur est appliqué après
           -xy box. Il sert aussi à préciser le nombre de décimales à

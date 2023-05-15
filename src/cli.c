@@ -156,7 +156,7 @@ string MakeCMD(string s, int deb, int fin)
   d'un espace, éventuellement inutile.
 */
 {
-  static char r[CMDMAX];
+  static cmd_string r;
   if(s==NULL) { s=r; VIDE(s); }
   int pos = strlen(s);
 
@@ -196,7 +196,7 @@ void Grep(int i)
   seulement, si bien que j=i, i-1 ou i-2.
 */
 {
-  int j,k,t;
+  int j,t;
 
   // enlève les arguments "-" de la liste des arguments
 
@@ -219,37 +219,16 @@ void Grep(int i)
 
   // construit mot
 
-  NALLOC(char,mot,CMDMAX); VIDE(mot);
+  cmd_string mot = "";
   for(t=j;t<=i;t++){
     strcat(mot,CLI.argv[t]);
     if(t<i) strcat(mot," ");
   }
 
-  // construit fin (à faire seulement si j<i)
-  // si CLI.argv[j]="-option abc xy"
-  // alors fin="-option ([^a]|a[^b]|ab[^c]abc) ([^x]|x[^y])"
-
-  NALLOC(char,fin,CMDMAX); VIDE(fin);
-  int pos = 0;
-  if(j<i){
-    pos += sprintf(fin + pos, "%s (", CLI.argv[j]);
-    t=j+1; k=0;
-    while(CLI.argv[t][k]){
-      pos += sprintf(fin + pos, "%.*s[^%c]|", k, CLI.argv[t], CLI.argv[t][k]);
-      k++;
-      if(CLI.argv[t][k]==0){
-        if(t==i) break;
-        pos += sprintf(fin + pos, "%s) (", CLI.argv[t]);
-        t++; k=0;
-      }
-    }
-    fin[strlen(fin)-1]=')';
-  }
-
   // construit la commande s
 
   cmd_string s;
-  pos = sprintf(s, "< MANUAL.txt ");
+  int pos = sprintf(s, "< MANUAL.txt ");
 
   cstring headingPrefix="[.]{4}", contentPrefix="([.]{4}| {4}) ";
   if(j!=i){
@@ -257,13 +236,13 @@ void Grep(int i)
     contentPrefix=" {8}";
   }
   cmd_string script;
-  sprintf (script, "\n\
+  snprintf (script, CMDMAX, "\n\
 /^%1$s[^. ]/ { lines[n++] = $0; }\n\
 /^$/ { n = 0; } \n\
 /^%1$s%3$s( |$)/ {\n\
   for (i = 0; i < n; i++) print lines[i];\n\
   while (getline && match($0, /^%1$s[^. ]/)) print $0;\n\
-  do print $0; while (getline && ($0 ==  \"\" || $0 == \"....\" || match($0, /^%2$s/)))\n\
+  do print $0; while (getline && ($0 ==  \"\" || match($0, /^%2$s/)))\n\
 }\n", headingPrefix, contentPrefix, mot);
   pos += sprintf(s + pos, "awk '%s' | ", script);
 
@@ -271,8 +250,6 @@ void Grep(int i)
     "grep '' || echo \"Erreur : argument incorrect.\nAide sur %s non trouvée.\"", mot);
   system(s);
 
-  free(mot);
-  free(fin);
   exit(EXIT_SUCCESS);
 }
 
@@ -327,7 +304,7 @@ void Help(int i)
   Utilise les commandes: sed, less, awk, sort.
 */
 {
-  NALLOC(char,s,CMDMAX);
+  cmd_string s;
   int pos = sprintf(s, "< MANUAL.txt ");
   i++;
   if((i==CLI.argc)||(CLI.argv[i][0]=='?'))
@@ -336,7 +313,6 @@ void Help(int i)
     sprintf(s + pos, "awk 'BEGIN{x=\".....\"}/^[.]{4}./{x=$0} /%s/{if(x!=\".....\")print substr(x,5)}' | sort -u", CLI.argv[i]);
   }
   system(s);
-  free(s);
   exit(EXIT_SUCCESS);
 }
 

@@ -85,7 +85,7 @@ END {
             } else {
                 print "  <pre>" EscapeHtml($0);
             }
-            while ((getline < manual) && $0 != "" && $0 != "....") {
+            while ((getline < manual) && $0 != "") {
                 print EscapeHtml($0);
             }
             print "</pre>";
@@ -95,7 +95,7 @@ END {
             print "    <li>";
             print line[1] "  " EscapeHtml(line[2]);
             while ((getline < manual) && $0 != "") {
-                if ($0 == "....") {
+                if (match($0, /^ +....$/)) {
                     print "      <br/><br/>";
                 } else if (match($0, /^( {7,})• (.+)$/, line)) {
                     print "    </li><li>";
