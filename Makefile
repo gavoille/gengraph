@@ -4,7 +4,7 @@ OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
 DEPFILES = $(SRC:src/%.c=_build/obj/deps/%.dep)
 
 CWARNINGS = -Wall -Wno-unknown-warning-option -Wno-format-truncation -Wno-maybe-uninitialized
-CFLAGS = -std=gnu99 $(CWARNINGS) `pkg-config --cflags libbsd-overlay 2> /dev/null` $(DEPFLAGS)
+CFLAGS = -std=gnu99 $(CWARNINGS) `pkg-config --cflags libbsd-overlay 2> /dev/null`
 DEPFLAGS = -MT $@ -MMD -MP -MF _build/obj/deps/$*.dep
 LDLIBS = -lm `pkg-config --libs libbsd-overlay 2> /dev/null`
 
@@ -30,22 +30,22 @@ bin: $(BINDIR)/gengraph
 clean:
 	rm -rf _build
 
-split: gengraph.c _build/tools/split-gengraph_c
-	_build/tools/split-gengraph_c < $<
+split: _build/tools/split-gengraph_c
+	./$<
 
 $(BINDIR)/gengraph: $(OBJ) $(BINDIR)/MANUAL.txt
 	$(LINK.o) $(OBJ) $(LOADLIBES) $(LDLIBS) -o $@
 
 $(OBJDIR)/%.o: src/%.c | $(OBJDIR) _build/obj/deps
-	$(COMPILE.c) $(OUTPUT_OPTION) $<
+	$(COMPILE.c) $(OUTPUT_OPTION) $(DEPFLAGS) $<
 
 $(BINDIR)/MANUAL.txt: MANUAL.txt | $(BINDIR)
 	cp -f $< $@
 
-_build/gengraph.html: MANUAL.txt CHANGELOG.txt tools/manual-html.awk tools/manual-template.html | _build
-	cd tools && awk -f manual-html.awk /dev/null > ../$@
+_build/gengraph.html: _build/tools/generate-html-manual MANUAL.txt CHANGELOG.txt tools/manual-template.html | _build
+	./$< > $@
 
-_build/tools/split-gengraph_c: tools/split-gengraph_c.c | _build/tools
+_build/tools/%: tools/%.c | _build/tools
 	$(LINK.c) $^ $(LOADLIBES) $(LDLIBS) -o $@
 
 $(BINDIR) $(OBJDIR) _build/obj/deps _build/tools:
