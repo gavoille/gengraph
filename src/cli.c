@@ -10,7 +10,8 @@ cli_data CLI;
 void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
 {
   static string const messages[] = {
-    [1] =
+      NULL,
+    // 1
       "paramètre de -xy non reconnu.",
       "option non reconnue.",
       "espace mémoire insuffisant.",
@@ -20,8 +21,8 @@ void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
       "ouverture du fichier impossible.",
       "tableau de coordonnées inexistant.",
       "paramètre de -vcolor non reconnu.",
-    [10] =
       "nom de graphe absent ou inconnu, ou erreur dans les paramètres.",
+    // 11
       "le graphe doit être connexe.",
       "paramètre de -check non reconnu.",
       "format de famille de graphes invalide.",
@@ -31,8 +32,8 @@ void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
       "nom ou identifiant de sommets trop grand.",
       "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
       "nom de fichier trop long.",
-    [20] =
       "nombre de couleurs dans la palette trop important.",
+    // 21
       "code inconnu dans la fonction SortInt().",
       "sommet de valeur négative dans le format standard.",
       "code inconnu dans la fonction routing_test().",
@@ -42,8 +43,8 @@ void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
       "plusieurs options -check sur la ligne de commande.",
       "mauvais format du fichier d'entrée.",
       "loadc et -not/-permute sont incompatibles.",
-    [30] =
       "loadc devrait être suivi d'une option -check.",
+    // 31
       "le graphe doit être simple et non orienté, essayez -check info.",
       "problème dans la génération du graphe.",
       "dépassement arithmétique.",
@@ -53,8 +54,8 @@ void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
       "sommet n'appartenant pas au graphe.",
       "la probabilité devrait être dans l'intervalle [0,1].",
       "schéma de routage non reconnu.",
-    [40] =
       "fonction de hachage non reconnue.",
+    // 41
       "scénario non reconnu.",
       "nombre de côtés du polygone incorrect.",
       "paramètre de -norm non reconnu.",
@@ -64,15 +65,24 @@ void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
       "algorithme non implémenté.",
       "graphe vide ou dfs()/bfs() à partir d'un sommet non valide.",
       "paramètre de -dot non reconnu.",
-    [50] =
       "la variante qui s'applique (option -variant v) n'est pas valide.",
+    // 51
       "plusieurs options -dot attr sur la ligne de commande.",
       "plusieurs options -variant sur la ligne de commande.",
   };
   string s = 1 <= erreur && erreur < ARRAY_SIZE(messages) ? // normalement toujours vrai
     messages[erreur] : "code d'erreur inconnu.";
-  fprintf(stderr, "Erreur %d : %s\n", erreur, s);
+  fprintf(stderr, "Erreur : %s\n", s);
   exit(EXIT_FAILURE);
+}
+
+
+cstring GetDataFilePath(cstring filename)
+{
+  static cmd_string file_path;
+  extern cstring DATAPATH;
+  sprintf(file_path, "%s/%s", DATAPATH, filename);
+  return file_path;
 }
 
 
@@ -228,7 +238,7 @@ void Grep(int i)
   // construit la commande s
 
   cmd_string s;
-  int pos = sprintf(s, "< MANUAL.txt ");
+  int pos = sprintf(s, "< %s ", GetDataFilePath("MANUAL.txt"));
 
   cstring headingPrefix="[.]{4}", contentPrefix="([.]{4}| {4}) ";
   if(j!=i){
@@ -236,7 +246,7 @@ void Grep(int i)
     contentPrefix=" {8}";
   }
   cmd_string script;
-  snprintf (script, CMDMAX, "\n\
+  sprintf(script, "\n\
 /^%1$s[^. ]/ { lines[n++] = $0; }\n\
 /^$/ { n = 0; } \n\
 /^%1$s%3$s( |$)/ {\n\
@@ -305,7 +315,7 @@ void Help(int i)
 */
 {
   cmd_string s;
-  int pos = sprintf(s, "< MANUAL.txt ");
+  int pos = sprintf(s, "< %s ", GetDataFilePath("MANUAL.txt"));
   i++;
   if((i==CLI.argc)||(CLI.argv[i][0]=='?'))
     strcpy(s + pos, "sed -e 's/^[.][.][.][.][.]*/    /g' | less"); /* aide complète */
@@ -323,7 +333,9 @@ void ListGraphs(void)
   les commandes: sed, grep.
 */
 {
-  system("< MANUAL.txt grep -P '^[.]{4}[^-.?[ ]' | sed 's/^[.][.][.][.]//g'");
+  cmd_string s;
+  sprintf(s, "< %s grep -P '^[.]{4}[^-.?[ ]' | sed 's/^[.][.][.][.]//g'", GetDataFilePath("MANUAL.txt"));
+  system(s);
   exit(EXIT_SUCCESS);
 }
 
@@ -334,7 +346,9 @@ void Version(void)
   la commande: sed.
 */
 {
-  system("< MANUAL.txt sed -n 's/.*[-] v\\([0-9]*[.][0-9]*\\) [-].*/\\1/p'");
+  cmd_string s;
+  sprintf(s, "< %s sed -n 's/.*– v\\([0-9]*[.][0-9]*\\) –.*/\\1/p'", GetDataFilePath("MANUAL.txt"));
+  system(s);
   exit(EXIT_SUCCESS);
 }
 
@@ -376,14 +390,14 @@ void ExtendCmd(int manner, int j)
   MakeCMD(cmd_end, j+1, CLI.argc);
   switch (manner){
   case CMD_VISU:
-    snprintf(full_cmd, CMDMAX, "%s -format %sdot %s | dot -Tpdf -K %s -o %s",
+    sprintf(full_cmd, "%s -format %sdot %s | dot -Tpdf -K %s -o %s",
       cmd_beg, SETT.FORMAT==F_userdot ? "user" : "", cmd_end, SETT.DOTFILTER, GRAPH_PDF);
     break;
   case CMD_VISUH:
-    snprintf(full_cmd, CMDMAX, "%s -format html %s > %s", cmd_beg, cmd_end, GRAPH_HTML);
+    sprintf(full_cmd, "%s -format html %s > %s", cmd_beg, cmd_end, GRAPH_HTML);
     break;
   case CMD_MAINCC:
-    snprintf(full_cmd, CMDMAX, "%s -check maincc | %s load - -fast %s", cmd_beg, CLI.argv[0], cmd_end);
+    sprintf(full_cmd, "%s -check maincc | %s load - -fast %s", cmd_beg, CLI.argv[0], cmd_end);
     break;
   }
   system(full_cmd);

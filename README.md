@@ -3,7 +3,7 @@
 © Cyril Gavoille
 
 
-Use:
+Usage:
 ```
 gengraph [-options] graph [parameters]
 ```
@@ -25,8 +25,9 @@ grâce à GraphViz, permettent de visualiser les graphes.
 Une aide en ligne est disponible, générée à partir du fichier
 MANUAL.txt.
 
-## Compile
+## Compile and install
 
 ```
 make
+make install
 ```

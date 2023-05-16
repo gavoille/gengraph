@@ -322,11 +322,15 @@ void write_history(void)
 }
 
 
-int main(void)
+int main(int argc, char const * argv[])
 {
-  template = fopen("tools/manual-template.html", "rb"),
-    manual = fopen("MANUAL.txt", "rb"),
-    history = fopen("CHANGELOG.txt", "rb");
+  if (argc < 4) {
+    printf("Usage: %s <template.html> <manual.txt> <history.txt>\n", argv[0]);
+    exit(EXIT_FAILURE);
+  }
+  template = fopen(argv[1], "rb"),
+    manual = fopen(argv[2], "rb"),
+    history = fopen(argv[3], "rb");
   if (template == NULL || manual == NULL || history == NULL) {
     printf("Cannot read input files\n");
     exit(EXIT_FAILURE);

@@ -147,10 +147,10 @@ OPTIONS
 ....? [word]
 ....[option|graph] ?
 
-       Affiche l'aide en ligne qui est contenue dans le fichier source
-       du générateur. Pour cela, le code source .c doit être dans le
-       même répertoire que l'exécutable. Si "word" est précisé, alors
-       les options et noms de graphe contenant "word" sont affichés.
+       Affiche l'aide intégrée qui est contenue dans le fichier
+       MANUAL.txt, qui doit être dans le répertoire en cours.
+       Si "word" est précisé, alors les options et noms de graphe
+       contenant "word" sont affichés.
        La variante "[option|graph] ?" affiche une aide détaillée sur
        une option ou un graphe précis.
 
@@ -166,21 +166,21 @@ OPTIONS
 
 ....-list
 
-       Affiche la liste des graphes et leurs paramètres qu'il est
-       possible de générer. Sont listés d'abord les graphes de bases
+       Affiche la liste des graphes qu'il est possible de générer et
+       leurs paramètres. Sont listés d'abord les graphes de base
        puis les composés. On obtient une aide sur un graphe
-       particulier si son nom est suivit de " ?" ou si ses paramètres
-       éventuelles sont absents (dans ce cas il doit être le dernier
-       mot de la commande).
+       particulier si son nom est suivi de " ?" ou si ses paramètres
+       éventuels sont absents (dans ce cas il doit être le dernier
+       mot de la commande). La liste est extraite du fichier
+       MANUAL.txt qui doit se trouver dans le répertoire en cours.
 
        Ex : gengraph -list | sort
             gengraph gabriel
 
 ....-version
 
-       Affiche la version courante du générateur (en fait du programme
-       source), un réel > 1. Pour cela, le code source .c doit être
-       dans le même répertoire que l'exécutable.
+       Affiche la version courante du générateur, extraite du fichier
+       MANUAL.txt qui se trouve dans le répertoire en cours.
 
 ....-directed
 ....-undirected

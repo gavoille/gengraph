@@ -3,7 +3,7 @@ SRC = $(wildcard src/*.c)
 OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
 DEPFILES = $(SRC:src/%.c=_build/obj/deps/%.dep)
 
-CWARNINGS = -Wall -Wno-unknown-warning-option -Wno-format-truncation -Wno-maybe-uninitialized
+CWARNINGS = -Wall -Wno-unknown-warning-option -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized
 CFLAGS = -std=gnu99 $(CWARNINGS) `pkg-config --cflags libbsd-overlay 2> /dev/null`
 DEPFLAGS = -MT $@ -MMD -MP -MF _build/obj/deps/$*.dep
 LDLIBS = -lm `pkg-config --libs libbsd-overlay 2> /dev/null`
@@ -17,7 +17,12 @@ else
 	CFLAGS += -Og -g
 endif
 
-.PHONY: all release debug doc bin clean merge split
+INSTALL_PREFIX = /usr/local
+INSTALL_BINPATH = $(INSTALL_PREFIX)/bin/gengraph
+INSTALL_DATAPATH = $(INSTALL_PREFIX)/share/gengraph/
+INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/
+
+.PHONY: all release debug doc bin clean merge split install uninstall
 
 all: release doc
 
@@ -42,8 +47,8 @@ $(OBJDIR)/%.o: src/%.c | $(OBJDIR) _build/obj/deps
 $(BINDIR)/MANUAL.txt: MANUAL.txt | $(BINDIR)
 	cp -f $< $@
 
-_build/gengraph.html: _build/tools/generate-html-manual MANUAL.txt CHANGELOG.txt tools/manual-template.html | _build
-	./$< > $@
+_build/gengraph.html: _build/tools/generate-html-manual tools/manual-template.html MANUAL.txt CHANGELOG.txt | _build
+	./$< tools/manual-template.html MANUAL.txt CHANGELOG.txt > $@
 
 _build/tools/%: tools/%.c | _build/tools
 	$(LINK.c) $^ $(LOADLIBES) $(LDLIBS) -o $@
@@ -71,3 +76,57 @@ merge: src/*.h src/*.c MANUAL.txt CHANGELOG.txt
 		echo $$'\n' >> "$$filename"
 	done
 	echo "--*****/" >> "$$filename"
+
+install: all
+	@
+	echo
+	echo "Installation configuration:"
+	echo "  _build/gengraph --> $(INSTALL_BINPATH)"
+	echo "  Data (MANUAL.txt) --> $(INSTALL_DATAPATH)"
+	echo "  Documentation (gengraph.html) --> $(INSTALL_DOCPATH)"
+	echo -n "Proceed [y/N]? "
+	read confirm
+	echo
+	if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
+		echo "Linking the program with the configuration…"
+		echo 'char const * BINPATH = "$(INSTALL_BINPATH)", * DATAPATH = "$(INSTALL_DATAPATH)", * DOCPATH = "$(INSTALL_DOCPATH)";' |
+		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LOADLIBES) $(LDLIBS) -o _build/gengraph
+		echo "Creating directories and copying files…"
+		mkdir -p $$(dirname $(INSTALL_BINPATH))
+		cp -i _build/gengraph $(INSTALL_BINPATH)
+		mkdir -p $(INSTALL_DATAPATH)
+		cp -i MANUAL.txt $(INSTALL_DATAPATH)/MANUAL.txt
+		mkdir -p $(INSTALL_DOCPATH)
+		cp -i _build/gengraph.html $(INSTALL_DOCPATH)/gengraph.html
+		echo "Done."
+	else
+		echo "Please set the directories you want with a command such as:"
+		echo "  make install INSTALL_PREFIX=/usr"
+		echo "or:"
+		echo "  make install INSTALL_BINPATH=/usr/bin/gengraph INSTALL_DATAPATH=/usr/share/gengraph INSTALL_DOCPATH=/usr/share/doc"
+		echo "with absolute paths only."
+	fi
+	echo
+
+uninstall:
+	@
+	echo
+	echo "Uninstallation configuration:"
+	echo "  Remove $(INSTALL_BINPATH)"
+	echo "  Remove directory $(INSTALL_DATAPATH)"
+	echo "  Remove $(INSTALL_DOCPATH)/gengraph.html"
+	echo -n "Proceed [y/N]? "
+	read confirm
+	echo
+	if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
+		rm $(INSTALL_BINPATH)
+		rm -r $(INSTALL_DATAPATH)
+		rm $(INSTALL_DOCPATH)/gengraph.html
+		echo "Done."
+	else
+		echo "Please set the directories you want with a command such as:"
+		echo "  make install INSTALL_PREFIX=/usr"
+		echo "or:"
+		echo "  make uninstall INSTALL_BINPATH=/usr/bin/gengraph INSTALL_DATAPATH=/usr/share/gengraph INSTALL_DOCPATH=/usr/share/doc"
+	fi
+	echo
