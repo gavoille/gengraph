@@ -3,59 +3,81 @@
 <html lang="fr">
 
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>GenGraph – Manuel</title>
   <meta name="description" content="GenGraph, Graph Generator">
   <link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,400italic,600,700,700italic">
   <link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Patua+One">
 
   <style>
-    html {
-      scroll-behavior: smooth;
-    }
-    body {
-      background-color: #fdfdfd;
+    :root {
+      background: #fdfdfd;
       color: #111;
       font-family: "Open Sans", sans-serif;
       font-size: 16px;
       font-weight: 300;
       line-height: 1.4;
-      margin-left: 50px;
-      margin-right: 50px;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+    }
+    aside,
+    main {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      overflow: auto;
+    }
+    aside {
+      right: 0;
+      z-index: 999;
+      width: 25vw;
+      border-left: 1px solid white;
+      background: #ddd;
+    }
+    main {
+      left: 0;
+      padding: 1rem 3rem;
+      width: 75vw;
+      box-sizing: border-box;
     }
 
     h1, h2, h3 {
       font-family: "Patua One";
       font-weight: normal;
     }
-    h1 { margin: 21px 0 19px -40px; }
-    h2 { margin: 19px 0 17px -30px; }
-    h3 { margin: 17px 0 15px -20px; }
-    h4 { margin: 15px 0 13px -10px; }
+    h1 { margin:   2rem 0 1.4rem -2rem; }
+    h2 { margin: 1.7rem 0 1.3rem -1.5rem; }
+    h3 { margin: 1.4rem 0 1.2rem -1rem; }
+    h4 { margin: 1.1rem 0   1rem -.5rem; }
 
     pre {
       line-height: 1.2;
     }
     address {
-      margin-left: -20px;
-      margin-bottom: 2em;
+      margin: 0 0 2rem -1rem;
     }
 
-    .toc,
     .toc ul {
       padding-left: 2em;
       list-style: none;
     }
-    .toc {
+    .toc > ul {
       padding-left: 0;
     }
+    .toc li ul {
+      margin-bottom: .5em;
+    }
     .toc li:not(.hasChild) {
-      padding-left: 2em;
+      padding-left: 1.5em;
     }
     .toc li.hasChild::before {
       content: "▼ ";
       display: inline-block;
-      width: 2em;
+      width: 1.5em;
+      color: gray;
       cursor: pointer;
       font-size: .8em;
       text-align: right;
@@ -66,31 +88,87 @@
     .toc li.collapsed ul {
       display: none;
     }
+    aside .toc {
+      font-size: .9em;
+    }
+    aside .toc li {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    aside .toc li ul {
+      padding-left: 1em;
+    }
 
     .ex {
       color: #03659f;
+    }
+    a {
+      text-decoration: none;
+    }
+    a:hover,
+    a:focus {
+      text-decoration: underline;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        background: black;
+        color: #eee;
+        font-weight: normal;
+      }
+      aside {
+        background: #222;
+      }
+
+      .ex {
+        color: #6cf;
+      }
+      a {
+        color: #abf;
+      }
+      a:active {
+        color: #f8f;
+      }
+    }
+
+    @media (max-width: 800px) {
+      :root {
+        font-size: 14px;
+      }
+      aside {
+        display: none;
+      }
+      main {
+        right: 0;
+        width: auto;
+      }
     }
   </style>
 
   <script>
     window.onload = function() {
-      document.querySelector('.toc').onclick = function(evt) {
-        if (evt.target.tagName == 'LI' && evt.target.querySelector(':scope > ul') != null) {
-          evt.target.classList.toggle('collapsed');
-        }
-      };
       for (const item of document.querySelectorAll('.toc li')) {
         if (item.querySelector(':scope > ul') != null) {
           item.classList.add('hasChild');
         }
       }
-      for (const item of document.querySelectorAll('.toc li.hasChild')) {
-        const heading = document.getElementById(item.querySelector(':scope > a').getAttribute('href').substring(1));
-        if (heading != null) {
-          if ((heading.tagName == 'H1' && item.querySelectorAll(':scope > ul > li').length > 5) || heading.tagName == 'H2') {
-            item.classList.add('collapsed');
-          }
+      for (const item of document.querySelectorAll('.toc li li.hasChild')) {
+        item.classList.add('collapsed');
+      }
+      for (const item of document.querySelectorAll('.toc > ul > li.hasChild')) {
+        if (item.querySelectorAll(':scope > ul > li').length > 5) {
+          item.classList.add('collapsed');
         }
+      }
+      document.querySelector('aside .toc').innerHTML = document.querySelector('main .toc').innerHTML;
+
+      for (const tocContainer of document.querySelectorAll('.toc')) {
+        tocContainer.onclick = function(evt) {
+          if (evt.target.tagName == 'LI' && evt.target.querySelector(':scope > ul') != null) {
+            evt.target.classList.toggle('collapsed');
+          }
+        };
       }
     };
   </script>
@@ -98,9 +176,15 @@
 
 
 <body>
+  <aside>
+    <nav class="toc"></nav>
+  </aside>
+
+  <main>
 ....
-  <h1>SOMMAIRE</h1>
+    <h1>SOMMAIRE</h1>
 ....
+  </main>
 </body>
 
 </html>

@@ -16,7 +16,7 @@ grâce à GraphViz, permettent de visualiser les graphes.
 ## Usage
 
 ```
-gengraph [-options] graph-type [parameters]
+gengraph [-options] graph [parameters]
 ```
 
 The command parses the file MANUAL.txt to provide help.

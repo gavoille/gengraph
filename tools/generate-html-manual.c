@@ -11,16 +11,8 @@ FILE * template, * manual, * history;
 char line[buf_len], id[buf_len];
 
 
-bool none_of(char crt, char const * searched_for) {
-  for (int i = 0; searched_for[i] != '\0'; ++i) {
-    if (crt == searched_for[i]) {
-      return false;
-    }
-  }
-  if (crt == '\0' || crt == '\n') {
-    return false;
-  }
-  return true;
+static inline bool none_of(char crt, char const * searched_for) {
+  return strchr(searched_for, crt) == NULL && crt != '\0' && crt != '\n';
 }
 
 static inline bool has_prefix(char const * str, char const * prefix) {
@@ -128,13 +120,13 @@ void write_template_part(void)
 void multiline_heading(int level, char const * prefix, char const * not_after_prefix) {
   int prefix_len = strlen(prefix);
   gen_id(line + prefix_len);
-  printf("  <h%d id=\"%s\">\n    %s\n", level, id, line + prefix_len);
+  printf("    <h%d id=\"%s\">\n    %s\n", level, id, line + prefix_len);
   while (fgets(line, buf_len, manual) != NULL && has_prefix(line, prefix) && none_of(line[prefix_len], not_after_prefix)) {
     trim_linefeed();
     escape_html();
-    printf("    <br/>\n    %s\n", line + prefix_len);
+    printf("      <br/>\n    %s\n", line + prefix_len);
   }
-  printf("  </h%d>\n", level);
+  printf("    </h%d>\n", level);
 }
 
 
@@ -150,6 +142,8 @@ void write_indented(int indent, FILE * input_file)
 void write_toc(void)
 {
   int levels_stack[10] = { 0 }, cur_level_index = -1;
+  printf("    <nav class=\"toc\">\n");
+  #define indent ((cur_level_index + 2) * 4), ""
   while (fgets(line, buf_len, manual) != NULL) {
     int heading_level = 0, start_pos = 0;
     if (none_of(line[0], " .")) {
@@ -169,28 +163,30 @@ void write_toc(void)
     if (heading_level > 0) {
       bool close_item = true;
       if (cur_level_index < 0 || levels_stack[cur_level_index] < heading_level) {
-        printf("%*s  <ul%s>\n", cur_level_index * 4, "", cur_level_index < 0 ? " class=\"toc\"" : "");
+        printf("%*s  <ul>\n", indent);
         ++cur_level_index;
         levels_stack[cur_level_index] = heading_level;
         close_item = false;
       } else {
         while (levels_stack[cur_level_index] > heading_level) {
-          printf("%*s</li>\n", cur_level_index * 4, "");
+          printf("%*s</li>\n", indent);
           --cur_level_index;
-          printf("%*s  </ul>\n", cur_level_index * 4, "");
+          printf("%*s  </ul>\n", indent);
         }
       }
       if (close_item) {
-        printf("%*s</li>\n", cur_level_index * 4, "");
+        printf("%*s</li>\n", indent);
       }
       trim_linefeed();
       escape_html();
       gen_id(line + start_pos);
-      printf("%*s<li>\n%*s  <a href=\"#%s\">%s", cur_level_index * 4, "", cur_level_index * 4, "", id, line + start_pos);
+      printf("%*s<li>\n%*s  <a href=\"#%s\">%s", indent, indent, id, line + start_pos);
       if (heading_level >= 3) {
         char prefix[start_pos + 1];
         sprintf(prefix, "%.*s", start_pos, line);
         while (fgets(line, buf_len, manual) != NULL && has_prefix(line, prefix)) {
+          trim_linefeed();
+          escape_html();
           printf(" | %s", line + start_pos);
         }
       }
@@ -198,18 +194,19 @@ void write_toc(void)
     }
   }
   while (cur_level_index > 0) {
-    printf("%*s</li>\n", cur_level_index * 4, "");
+    printf("%*s</li>\n", indent);
     --cur_level_index;
-    printf("%*s  </ul>\n", cur_level_index * 4, "");
+    printf("%*s  </ul>\n", indent);
   }
-  printf("    </li>\n");
+  printf("%*s</li>\n", indent);
   if (fgets(line, buf_len, history) != NULL) {
     trim_linefeed();
     escape_html();
     gen_id(line);
-    printf("    <li>\n      <a href=\"#%s\">%s</a>\n    </li>\n", id, line);
+    printf("%*s<li>\n%*s  <a href=\"#%s\">%s</a>\n%*s</li>\n", indent, indent, id, line, indent);
   }
-  printf("  </ul>\n");
+  printf("      </ul>\n    </nav>\n");
+  #undef indent
 }
 
 
@@ -226,10 +223,10 @@ void write_manual(void)
 
     if (none_of(line[0], " .")) {
       gen_id(line);
-      printf("\n  <h1 id=\"%s\">%s</h1>\n", id, line);
+      printf("\n    <h1 id=\"%s\">%s</h1>\n", id, line);
     } else if (has_prefix(line, "   ") && none_of(line[3], " ")) {
       gen_id(line + 3);
-      printf("\n  <h2 id=\"%s\">%s</h2>\n", id, line + 3);
+      printf("\n    <h2 id=\"%s\">%s</h2>\n", id, line + 3);
     } else if (has_prefix(line, "....")) {
       if (none_of(line[4], " .")) {
         multiline_heading(3, "....", " .");
@@ -238,19 +235,19 @@ void write_manual(void)
       }
 
     } else if (indent >= 7 && matches_one_of(line + indent, 0, ("Ex%n:", "Ex%n :", "Ex%*[0-9]%n:", "Ex%*[0-9]%n :"), &pos)) {
-      printf("  <pre>%.*s<span class=\"ex\">%.*s</span>%s\n", indent, line, pos, line + indent, line + pos + indent);
+      printf("<pre>%.*s<span class=\"ex\">%.*s</span>%s\n", indent, line, pos, line + indent, line + pos + indent);
       write_indented(indent + pos + (line[indent] == ':' ? 2 : 3), manual);
       reread = false;
       printf("</pre>\n");
     } else if (indent >= 7 && matches_one_of(line + indent, 0, ("!!!%n"), &pos)) {
-      printf("  <pre>%.*s   %s\n", indent, line, line + indent + pos);
+      printf("<pre>%.*s   %s\n", indent, line, line + indent + pos);
       write_indented(indent + pos + 1, manual);
       reread = false;
       printf("</pre>\n");
 
     } else if (indent >= 7 && has_prefix(line + indent, "• ")) {
       int prefix_len = strlen("• ");
-      printf("  <ul>\n    <li>\n%.*s  %s\n", indent, line, line + indent + prefix_len);
+      printf("    <ul>\n      <li>\n%.*s  %s\n", indent, line, line + indent + prefix_len);
       char indent_and_prefix[indent + prefix_len + 1];
       sprintf(indent_and_prefix, "%*s• ", indent, "");
       while (true) {
@@ -259,32 +256,32 @@ void write_manual(void)
           fgets(line, buf_len, manual);
           if (has_prefix(line, indent_and_prefix)) {
             escape_html();
-            printf("      <br/><br/>\n    </li>\n    <li>\n%.*s  %s", indent, line, line + indent + prefix_len);
+            printf("        <br/><br/>\n      </li>\n      <li>\n%.*s  %s", indent, line, line + indent + prefix_len);
           } else {
             break;
           }
         } else if (has_prefix(line, indent_and_prefix)) {
           escape_html();
-          printf("    </li>\n    <li>\n%.*s  %s", indent, line, line + indent + prefix_len);
+          printf("      </li>\n      <li>\n%.*s  %s", indent, line, line + indent + prefix_len);
         } else {
           break;
         }
       }
-      printf("    </li>\n  </ul>\n");
+      printf("      </li>\n    </ul>\n");
       reread = false;
 
     } else if (line[0] == '\0') {
       if (in_par) {
-        printf("  </p>\n");
+        printf("    </p>\n");
         in_par = false;
       }
     } else if (!usage_shown) {
-      printf("  <h3>%s</h3>\n", line + indent);
+      printf("    <h3>%s</h3>\n", line + indent);
       usage_shown = true;
     } else {
       if (!in_par) {
         in_par = true;
-        printf("  <p>\n");
+        printf("    <p>\n");
       }
       printf("%s\n", line);
     }
@@ -294,7 +291,7 @@ void write_manual(void)
     }
   }
   if (in_par) {
-    printf("  </p>\n");
+    printf("    </p>\n");
     in_par = false;
   }
 }
@@ -306,15 +303,15 @@ void write_history(void)
     trim_linefeed();
     escape_html();
     gen_id(line);
-    printf("  <h1 id=\"%s\">%s</h1>\n", id, line);
+    printf("    <h1 id=\"%s\">%s</h1>\n", id, line);
   }
   while (fgets(line, buf_len, history) != NULL) {
     trim_linefeed();
     escape_html();
     if (has_prefix(line, "       ") && none_of(line[7], " ")) {
-      printf("  <h3>%s</h3>\n", line + 7);
+      printf("    <h3>%s</h3>\n", line + 7);
     } else if (line[0] != '\0') {
-      printf("  <pre>%s\n", line);
+      printf("<pre>%s\n", line);
       write_indented(7, history);
       printf("</pre>\n");
     }
