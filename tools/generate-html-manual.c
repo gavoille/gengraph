@@ -180,7 +180,7 @@ void write_toc(void)
       trim_linefeed();
       escape_html();
       gen_id(line + start_pos);
-      printf("%*s<li>\n%*s  <a href=\"#%s\">%s", indent, indent, id, line + start_pos);
+      printf("%*s<li\n%*s  ><a href=\"#%s\">%s", indent, indent, id, line + start_pos);
       if (heading_level >= 3) {
         char prefix[start_pos + 1];
         sprintf(prefix, "%.*s", start_pos, line);
@@ -203,7 +203,7 @@ void write_toc(void)
     trim_linefeed();
     escape_html();
     gen_id(line);
-    printf("%*s<li>\n%*s  <a href=\"#%s\">%s</a>\n%*s</li>\n", indent, indent, id, line, indent);
+    printf("%*s<li\n%*s  ><a href=\"#%s\">%s</a>\n%*s</li>\n", indent, indent, id, line, indent);
   }
   printf("      </ul>\n    </nav>\n");
   #undef indent
@@ -234,14 +234,15 @@ void write_manual(void)
         multiline_heading(4, "....   ", " ");
       }
 
-    } else if (indent >= 7 && matches_one_of(line + indent, 0, ("Ex%n:", "Ex%n :", "Ex%*[0-9]%n:", "Ex%*[0-9]%n :"), &pos)) {
+    } else if (indent >= 7 && matches_one_of(line + indent, 0, ("Ex:%n", "Ex :%n", "Ex%*[0-9]:%n", "Ex%*[0-9] :%n"), &pos)) {
       printf("<pre>%.*s<span class=\"ex\">%.*s</span>%s\n", indent, line, pos, line + indent, line + pos + indent);
-      write_indented(indent + pos + (line[indent] == ':' ? 2 : 3), manual);
+      write_indented(indent + 1, manual);
       reread = false;
       printf("</pre>\n");
+
     } else if (indent >= 7 && matches_one_of(line + indent, 0, ("!!!%n"), &pos)) {
       printf("<pre>%.*s   %s\n", indent, line, line + indent + pos);
-      write_indented(indent + pos + 1, manual);
+      write_indented(indent + 1, manual);
       reread = false;
       printf("</pre>\n");
 
@@ -339,7 +340,7 @@ int main(int argc, char const * argv[])
     trim_linefeed();
     escape_html();
     highlight_links();
-    printf("  <address>%s</address>\n", line);
+    printf("    <address>%s</address>\n", line);
   }
   printf("\n");
 

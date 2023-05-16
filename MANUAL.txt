@@ -1565,10 +1565,10 @@ OPTIONS
           fichier texte doit être :
 
           !!!    n
-        	 x_1 y_1
-        	 x_2 y_2
-        	 …
-        	 x_n y_n
+                 x_1 y_1
+                 x_2 y_2
+                 …
+                 x_n y_n
 
           où n est le nombre de positions. Les positions x_i y_i ne
           sont pas forcément dans l'intervalle [0,1[. Notez qu'avec
@@ -3306,11 +3306,11 @@ GRAPHES
 
        !!!           2·2!   2·3!    2·4!       2·5!
               degré    4     12      48        240
-    	     ──────────────────────────────────────
+             ──────────────────────────────────────
                p(2)    6    106   2,359     62,811
                p(3)   15    421  13,885    549,921
                p(4)   28  1,054  46,003  2,419,831
-    	     ──────────────────────────────────────
+             ──────────────────────────────────────
 
        Ces graphes sont utilisés en "property testing" pour montrer
        qu'il est difficile de déterminer si un graphe dense possède ou

@@ -33,26 +33,35 @@
     aside {
       right: 0;
       z-index: 999;
+      padding: 0 .2em;
       width: 25vw;
-      border-left: 1px solid white;
+      border-left: 2px solid #aaa;
       background: #ddd;
+      box-sizing: border-box;
     }
     main {
       left: 0;
-      padding: 1rem 3rem;
-      width: 75vw;
+      right: 25vw;
+      padding: 1rem;
+      padding-left: 3rem;
       box-sizing: border-box;
+    }
+    aside.hide + main {
+      right: 0;
     }
 
     h1, h2, h3 {
       font-family: "Patua One";
       font-weight: normal;
     }
-    h1 { margin:   2rem 0 1.4rem -2rem; }
+    h1 { margin:   2rem 0 1.4rem   -2rem; }
     h2 { margin: 1.7rem 0 1.3rem -1.5rem; }
-    h3 { margin: 1.4rem 0 1.2rem -1rem; }
-    h4 { margin: 1.1rem 0   1rem -.5rem; }
+    h3 { margin: 1.4rem 0 1.2rem   -1rem; }
+    h4 { margin: 1.1rem 0   1rem  -.5rem; }
 
+    li {
+      margin-bottom: .1em;
+    }
     pre {
       line-height: 1.2;
     }
@@ -60,33 +69,51 @@
       margin: 0 0 2rem -1rem;
     }
 
+    a {
+      text-decoration: none;
+    }
+    a:hover,
+    a:focus {
+      text-decoration: underline;
+    }
+
+    .hide {
+      display: none;
+    }
+
     .toc ul {
-      padding-left: 2em;
+      padding-left: 0;
       list-style: none;
     }
-    .toc > ul {
-      padding-left: 0;
+    .toc li ul {
+      margin-left: .4em;
+      padding-left: 1em;
+      border-left: 1px solid #aaa;
     }
     .toc li ul {
-      margin-bottom: .5em;
+      margin-bottom: .2em;
     }
-    .toc li:not(.hasChild) {
-      padding-left: 1.5em;
+    .toc li::before {
+      content: " ";
+      display: inline-block;
+      padding-right: .2em;
+      width: 1em;
+      font-size: .8em;
     }
     .toc li.hasChild::before {
-      content: "▼ ";
-      display: inline-block;
-      width: 1.5em;
+      content: "▼";
       color: gray;
       cursor: pointer;
-      font-size: .8em;
-      text-align: right;
+      text-align: center;
     }
     .toc li.hasChild.collapsed::before {
-      content: "► ";
+      content: "►";
     }
     .toc li.collapsed ul {
       display: none;
+    }
+    .toc .current > a {
+      font-weight: bold;
     }
     aside .toc {
       font-size: .9em;
@@ -97,42 +124,41 @@
       text-overflow: ellipsis;
     }
     aside .toc li ul {
-      padding-left: 1em;
+      padding-left: .5em;
     }
 
     .ex {
       color: #03659f;
     }
-    a {
-      text-decoration: none;
-    }
-    a:hover,
-    a:focus {
-      text-decoration: underline;
-    }
 
     @media (prefers-color-scheme: dark) {
       :root {
         background: black;
-        color: #eee;
+        color: #ddd;
         font-weight: normal;
       }
       aside {
+        border-left-color: #666;
         background: #222;
       }
 
-      .ex {
-        color: #6cf;
-      }
       a {
         color: #abf;
       }
       a:active {
         color: #f8f;
       }
+
+      .toc li ul {
+        border-left-color: #666;
+      }
+
+      .ex {
+        color: #6cf;
+      }
     }
 
-    @media (max-width: 800px) {
+    @media (max-width: 799px) {
       :root {
         font-size: 14px;
       }
@@ -141,7 +167,6 @@
       }
       main {
         right: 0;
-        width: auto;
       }
     }
   </style>
@@ -161,15 +186,70 @@
           item.classList.add('collapsed');
         }
       }
-      document.querySelector('aside .toc').innerHTML = document.querySelector('main .toc').innerHTML;
 
-      for (const tocContainer of document.querySelectorAll('.toc')) {
-        tocContainer.onclick = function(evt) {
-          if (evt.target.tagName == 'LI' && evt.target.querySelector(':scope > ul') != null) {
-            evt.target.classList.toggle('collapsed');
-          }
-        };
+      function getItemTargetId(item) {
+        return item.querySelector(':scope > a').getAttribute('href').substring(1);
       }
+
+      const asideToc = document.querySelector('aside .toc > ul');
+      asideToc.innerHTML += document.querySelector('main .toc > ul').innerHTML;
+
+      document.querySelector('main .toc').onclick = function(evt) {
+        if (evt.target.querySelector(':scope > ul') != null) {
+          evt.target.classList.toggle('collapsed');
+        }
+      };
+
+      function getElemFontSize(elem) {
+        return parseFloat(getComputedStyle(elem).fontSize);
+      }
+
+      const asideTocItems = Array.from(asideToc.querySelectorAll('li'))
+          .map(item => ({ item: item, heading: document.getElementById(getItemTargetId(item)) })),
+        mainBlock = document.querySelector('main');
+      function updateAsideToc() {
+        let searchTop = 0, searchBot = asideTocItems.length;
+        while (searchTop + 1 < searchBot) {
+          const searchMid = (searchTop + searchBot) >> 1, heading = asideTocItems[searchMid].heading;
+          if (heading.offsetTop - getElemFontSize(heading) <= mainBlock.scrollTop) {
+            searchTop = searchMid;
+          } else {
+            searchBot = searchMid;
+          }
+        }
+        for (const item of asideToc.querySelectorAll('li.current')) {
+          item.classList.remove('current');
+        }
+        const visibleBottomY = mainBlock.scrollTop + mainBlock.clientHeight;
+        for (let itemNum = searchTop; itemNum < asideTocItems.length; ++itemNum) {
+          const heading = asideTocItems[itemNum].heading;
+          if (heading.offsetTop + getElemFontSize(heading) >= visibleBottomY) {
+            break;
+          }
+          let item = asideTocItems[itemNum].item;
+          item.classList.add('current');
+          do {
+            item.classList.remove('collapsed');
+          } while ((item = item.parentElement.closest('li')) != null);
+        }
+        for (const item of asideToc.querySelectorAll('.hasChild:not(.current):not(.collapsed)')) {
+          if (item.querySelector('.current') == null) {
+            item.classList.add('collapsed');
+          }
+        }
+        const currentItems = asideToc.querySelectorAll('.current > a');
+        if (currentItems.length > 0) {
+          const first = currentItems[0], last = currentItems[currentItems.length - 1],
+            container = asideToc.closest('aside');
+          if (first.offsetTop < container.scrollTop) {
+            container.scrollTop = first.offsetTop;
+          } else if (last.offsetTop + last.offsetHeight > container.scrollTop + container.clientHeight) {
+            container.scrollTop = last.offsetTop + last.offsetHeight - container.clientHeight;
+          }
+        }
+      }
+      mainBlock.onscroll = updateAsideToc;
+      updateAsideToc();
     };
   </script>
 </head>
@@ -177,12 +257,16 @@
 
 <body>
   <aside>
-    <nav class="toc"></nav>
+    <nav class="toc">
+      <ul>
+        <li><a href="#SOMMAIRE">SOMMAIRE</a></li>
+      </ul>
+    </nav>
   </aside>
 
   <main>
 ....
-    <h1>SOMMAIRE</h1>
+    <h1 id="SOMMAIRE">SOMMAIRE</h1>
 ....
   </main>
 </body>
