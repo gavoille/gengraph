@@ -20,7 +20,7 @@ endif
 INSTALL_PREFIX = /usr/local
 INSTALL_BINPATH = $(INSTALL_PREFIX)/bin/gengraph
 INSTALL_DATAPATH = $(INSTALL_PREFIX)/share/gengraph/
-INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/
+INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/gengraph/
 
 .PHONY: all release debug doc bin clean merge split install uninstall
 
@@ -79,32 +79,43 @@ merge: src/*.h src/*.c MANUAL.txt CHANGELOG.txt
 
 install: all
 	@
+	INSTALL_BINPATH='$(INSTALL_BINPATH)' INSTALL_DATAPATH='$(INSTALL_DATAPATH)' INSTALL_DOCPATH='$(INSTALL_DOCPATH)'
+	PWD=$(CURDIR)
 	echo
+	if [ "$${INSTALL_BINPATH:0:1}" != "/" -o "$${INSTALL_DATAPATH:0:1}" != "/" -o "$${INSTALL_DOCPATH:0:1}" != "/" ]; then
+		echo "Some of your installation paths do not seem to be absolute."
+		echo -n "Do you want them to be prepended with \$$PWD? [y/N] "
+		read confirm
+		if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
+			[ "$${INSTALL_BINPATH:0:1}" = "/" ] || INSTALL_BINPATH="$$PWD/$$INSTALL_BINPATH"
+			[ "$${INSTALL_DATAPATH:0:1}" = "/" ] || INSTALL_DATAPATH="$$PWD/$$INSTALL_DATAPATH"
+			[ "$${INSTALL_DOCPATH:0:1}" = "/" ] || INSTALL_DOCPATH="$$PWD/$$INSTALL_DOCPATH"
+		fi
+		echo
+	fi
 	echo "Installation configuration:"
-	echo "  _build/gengraph --> $(INSTALL_BINPATH)"
-	echo "  Data (MANUAL.txt) --> $(INSTALL_DATAPATH)"
-	echo "  Documentation (gengraph.html) --> $(INSTALL_DOCPATH)"
+	echo "  _build/gengraph --> $$INSTALL_BINPATH"
+	echo "  Data (MANUAL.txt) --> $$INSTALL_DATAPATH"
+	echo "  Documentation (gengraph.html) --> $$INSTALL_DOCPATH"
 	echo -n "Proceed [y/N]? "
 	read confirm
 	echo
 	if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
-		echo "Linking the program with the configuration…"
-		echo 'char const * BINPATH = "$(INSTALL_BINPATH)", * DATAPATH = "$(INSTALL_DATAPATH)", * DOCPATH = "$(INSTALL_DOCPATH)";' |
-		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LOADLIBES) $(LDLIBS) -o _build/gengraph
-		echo "Creating directories and copying files…"
-		mkdir -p $$(dirname $(INSTALL_BINPATH))
-		cp -i _build/gengraph $(INSTALL_BINPATH)
-		mkdir -p $(INSTALL_DATAPATH)
-		cp -i MANUAL.txt $(INSTALL_DATAPATH)/MANUAL.txt
-		mkdir -p $(INSTALL_DOCPATH)
-		cp -i _build/gengraph.html $(INSTALL_DOCPATH)/gengraph.html
+		echo "Linking the program with the configuration..."
+		mkdir -p $$(dirname "$$INSTALL_BINPATH")
+		echo "char const * BINPATH = \"$$INSTALL_BINPATH\", * DATAPATH = \"$$INSTALL_DATAPATH\", * DOCPATH = \"$$INSTALL_DOCPATH\";" |
+		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LOADLIBES) $(LDLIBS) -o "$$INSTALL_BINPATH"
+		echo "Creating directories and copying files..."
+		mkdir -p "$$INSTALL_DATAPATH"
+		cp -i MANUAL.txt "$$INSTALL_DATAPATH/MANUAL.txt"
+		mkdir -p "$$INSTALL_DOCPATH"
+		cp -i _build/gengraph.html "$$INSTALL_DOCPATH/gengraph.html"
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"
 		echo "  make install INSTALL_PREFIX=/usr"
 		echo "or:"
-		echo "  make install INSTALL_BINPATH=/usr/bin/gengraph INSTALL_DATAPATH=/usr/share/gengraph INSTALL_DOCPATH=/usr/share/doc"
-		echo "with absolute paths only."
+		echo "  make install INSTALL_BINPATH=/usr/bin/gengraph INSTALL_DATAPATH=/usr/share/gengraph INSTALL_DOCPATH=/usr/share/doc/gengraph"
 	fi
 	echo
 
@@ -127,6 +138,6 @@ uninstall:
 		echo "Please set the directories you want with a command such as:"
 		echo "  make install INSTALL_PREFIX=/usr"
 		echo "or:"
-		echo "  make uninstall INSTALL_BINPATH=/usr/bin/gengraph INSTALL_DATAPATH=/usr/share/gengraph INSTALL_DOCPATH=/usr/share/doc"
+		echo "  make uninstall INSTALL_BINPATH=/usr/bin/gengraph INSTALL_DATAPATH=/usr/share/gengraph INSTALL_DOCPATH=/usr/share/doc/gengraph"
 	fi
 	echo

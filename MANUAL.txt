@@ -148,9 +148,8 @@ OPTIONS
 ....[option|graph] ?
 
        Affiche l'aide intégrée qui est contenue dans le fichier
-       MANUAL.txt, qui doit être dans le répertoire en cours.
-       Si "word" est précisé, alors les options et noms de graphe
-       contenant "word" sont affichés.
+       MANUAL.txt. Si "word" est précisé, alors les options et
+       noms de graphe contenant "word" sont affichés.
        La variante "[option|graph] ?" affiche une aide détaillée sur
        une option ou un graphe précis.
 
@@ -172,7 +171,7 @@ OPTIONS
        particulier si son nom est suivi de " ?" ou si ses paramètres
        éventuels sont absents (dans ce cas il doit être le dernier
        mot de la commande). La liste est extraite du fichier
-       MANUAL.txt qui doit se trouver dans le répertoire en cours.
+       MANUAL.txt.
 
        Ex : gengraph -list | sort
             gengraph gabriel
@@ -180,7 +179,7 @@ OPTIONS
 ....-version
 
        Affiche la version courante du générateur, extraite du fichier
-       MANUAL.txt qui se trouve dans le répertoire en cours.
+       MANUAL.txt.
 
 ....-directed
 ....-undirected
