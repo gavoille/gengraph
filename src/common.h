@@ -59,7 +59,7 @@
   }while(0)
 
 
-typedef char* string; /* chaînes de caractères terminées par 0 */
+typedef char* string; // chaînes de caractères terminées par 0
 typedef char const* cstring;
 
 
@@ -120,7 +120,7 @@ typedef char const* cstring;
 #define PLURIEL(n) (((n)>1)?"s":"")
 #define VIDE(s)    *s='\0'    /* vide le tableau de caractères s */
 #define ESTVIDE(s) (*s=='\0') /* vrai ssi s est vide */
-#define MEM(mem,pos,type) (*(type*)(mem+pos)) /* écrit/lit la mémoire mem[pos] */
+#define MEM(mem, pos, type) (*(type*)(mem+pos)) /* écrit/lit la mémoire mem[pos] */
 #define RAND01     ((double)random()/RAND_MAX) /* réel aléatoire dans [0,1] */
 #define RAND62     (random()*(RAND_MAX+1L)+random()) /* entier aléatoire sur 62 bits */
 #define RANDbit    (random()&1) /* bit aléatoire */
@@ -131,14 +131,11 @@ typedef char const* cstring;
   compilation survient si la variable globale _SWAP n'est pas assez
   grande ou si les valeurs ne sont pas de même type.
 */
-#define SWAP(x,y)             \
+#define SWAP(x, y)            \
   do{                         \
     typeof(x) _SWAP=(x);      \
     (x)=(y),(y)=_SWAP;        \
   }while(0)
-
-/* Appelle qsort(T,...) avec la bonne taille d'élément (taille du type de T[]) */
-#define QSORT(T,n,f) qsort(T,n,sizeof(*(T)),(int(*)(void const *, void const *))f)
 
 /* permet l'expansion d'une macro. Ex: scanf("%"xstr(DMAX)"s",buffer); */
 #define xstr(s) str(s)
@@ -152,13 +149,13 @@ typedef char const* cstring;
   est modifié et alloué à une zone de sorte que free(T) ne fera pas
   d'erreur.
 */
-#define ALLOC(T,n) do{ T=malloc((n)*sizeof(*T)); if(T==NULL) Erreur(3); }while(0)
+#define ALLOC(T, n) do{ T=malloc((n)*sizeof(*T)); if(T==NULL) Erreur(3); }while(0)
 
 /*
   Comme ALLOC(T,n) mais initialise en plus le tableau T avec le terme
   z qui peut comporter l'indice _i, en posant T[_i]=(z).
 */
-#define ALLOCZ(T,n,z)                           \
+#define ALLOCZ(T, n, z)                           \
   do{                                           \
     size_t const _n=(n);                        \
     ALLOC(T,_n);                                \
@@ -167,7 +164,7 @@ typedef char const* cstring;
 
 /* Un realloc() qui évite de faire un free() non souhaité à un
    pointeur si n=0, et donc qui évite les erreurs "double free". */
-#define REALLOC(P,n) P=realloc(P,max(n,1)*sizeof(*P))
+#define REALLOC(P, n) P=realloc(P,max(n,1)*sizeof(*P))
 
 /*
   Alloue à la variable T la place pour une matrice de n x s valeurs,
@@ -177,7 +174,7 @@ typedef char const* cstring;
   éléments sont stockés à la suite, si bien qu'on peut accéder à tous
   les éléments soit par T[0..n[[0..s[ soit par (*T)[0..n*s[.
 */
-#define ALLOC2(T,n,s)                                           \
+#define ALLOC2(T, n, s)                                         \
   do{                                                           \
     size_t _n=(n),_s=(s),_i=0; auto_typeof(*T) _p;              \
     T=malloc(_n*sizeof(*T)+(_n*_s)*sizeof(**T));                \
@@ -218,10 +215,10 @@ typedef char const* cstring;
        int *T;
        ALLOC(T,...);
 */
-#define NALLOC(t,T,n)       t*  T; ALLOC(T,n);
-#define NALLOCZ(t,T,n,z)    t*  T; ALLOCZ(T,n,z);
-#define NALLOC2(t,T,n,s)    t** T; ALLOC2(T,n,s);
-#define NALLOC2Z(t,T,n,s,z) t** T; ALLOC2Z(T,n,s,z);
+#define NALLOC(t, T, n)         t*  T; ALLOC(T,n);
+#define NALLOCZ(t, T, n, z)     t*  T; ALLOCZ(T,n,z);
+#define NALLOC2(t, T, n, s)     t** T; ALLOC2(T,n,s);
+#define NALLOC2Z(t, T, n, s, z) t** T; ALLOC2Z(T,n,s,z);
 
 /*
   Libère un tableau T de n pointeurs. On ne peut pas faire de
@@ -229,7 +226,7 @@ typedef char const* cstring;
   écrire le prototype de la fonction. Attention! Il ne faut surtout
   pas faire FREE2(T,n) après avoir alloué T avec ALLOC2(T,n,s).
 */
-#define FREE2(T,n)                              \
+#define FREE2(T, n)                             \
   do{                                           \
     if(T){                                      \
       for(int _i=0;_i<(n);_i++) free(T[_i]);    \
@@ -243,7 +240,7 @@ typedef char const* cstring;
 /***********************/
 
 /* Sert pour PRINT() */
-#define _PRINT(x,t,f)                                   \
+#define _PRINT(x, t, f)                                 \
   else if(__builtin_types_compatible_p(typeof(x),t))    \
     _f = #x" = "f" ("#t")\n"
 
@@ -299,7 +296,7 @@ typedef char const* cstring;
 #define PRINTN printf("\n")
 
 /* affiche un tableau avec un certain format */
-#define PRINT_TAB(T,n,f)                                \
+#define PRINT_TAB(T, n, f)                              \
   do{                                                   \
     printf(#T " =");                                    \
     if((T)==NULL) printf(" NULL"); else                 \
@@ -308,10 +305,10 @@ typedef char const* cstring;
   }while(0)
 
 /* affiche un tableau d'entiers */
-#define PRINTT(T,n) PRINT_TAB(T,n," %i")
+#define PRINTT(T, n) PRINT_TAB(T,n," %i")
 
 /* affiche un tableau de doubles */
-#define PRINTD(T,n) PRINT_TAB(T,n," %g")
+#define PRINTD(T, n) PRINT_TAB(T,n," %g")
 
 /* affiche une liste chaînée */
 #define PRINTLIST(L)                            \
@@ -331,7 +328,7 @@ typedef char const* cstring;
 
    Ex: APERCU(_i*_i,10,3,2) affichera "[ 0 1 2 ... 64 81 ]".
 */
-#define APERCU(V,n,K1,K2)                                               \
+#define APERCU(V, n, K1, K2)                                            \
   do{                                                                   \
     printf("[ ");                                                       \
     for(int _i=0;_i<n;_i++)                                             \

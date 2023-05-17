@@ -1,6 +1,9 @@
 #include "util.h"
 
 
+static int const * T_for_fcmp; // tableau global pour les comparaisons
+
+
 extern inline int iceil(int x, int y);
 
 
@@ -134,7 +137,7 @@ int pgcd(int a, int b)
   entre eux ssi |pgcd(a,b)|=1.
 */
 {
-  while(a){ int c=a; a=b%a; b=c; }
+  while(a!=0){ int c=a; a=b%a; b=c; }
   return b;
 }
 
@@ -151,25 +154,23 @@ int pgcd(int a, int b)
 
 *****************************************************/
 
-int fcmp_int(void const *P, void const *Q)
+int fcmp_int(int const *P, int const *Q)
 /* Compare deux entiers, pour qsort(). */
 {
-  int const p=*(int*)P;
-  int const q=*(int*)Q;
+  int p=*P, q=*Q;
   return (p>q) - (p<q);
 }
 
-int fcmp_int_inv(void const *P, void const *Q)
+int fcmp_int_inv(int const *P, int const *Q)
 /* Comme fcmp_int(), mais dans l'ordre inverse. */
 {
   return fcmp_int(Q,P);
 }
 
-int fcmp_double(void const *P, void const *Q)
+int fcmp_double(double const *P, double const *Q)
 /* Compare deux doubles, pour qsort(). */
 {
-  double const p=*(double*)P;
-  double const q=*(double*)Q;
+  double p=*P, q=*Q;
   return (p>q) - (p<q);
 }
 
@@ -183,21 +184,20 @@ int fcmp_point(point const *P, point const *Q)
   return 0;
 }
 
-int fcmp_profile(void const *P, void const *Q)
+int fcmp_profile(int *const *P, int *const *Q)
 /*
   Compare deux profils, pour qsort(). Les profils de plus grande
   longueur sont classés avant les plus courts, ceux-ci étant plus
   discriminants.
 */
 {
-  int* const A=*(int**)P;
-  int* const B=*(int**)Q;
+  int *A=*P, *B=*Q;
 
   if(*A>*B) return -1; // si longueur(A)>longueur(B), alors A<B
   if(*A<*B) return 1; // si longueur(A)<longueur(B), alors A>B
   /* ici, profils de même longueur n=A[0] */
 
-  int const n=*A; // surtout ne pas utiliser A[1]
+  int n=*A; // surtout ne pas utiliser A[1]
 
   for(int u=2;u<n;u++){
     if(A[u]<B[u]) return -1;
@@ -207,29 +207,28 @@ int fcmp_profile(void const *P, void const *Q)
   return 0;
 }
 
-int fcmp_graphid(void const *P, void const *Q)
+int fcmp_graphid(graph *const *P, graph *const *Q)
 /*
   Compare les identifiants de deux graphes. Sert pour qsort() et
   bsearch(). Ici, P et Q sont des pointeurs de (graph*).
 */
 {
-  int const p=(*(graph**)P)->id;
-  int const q=(*(graph**)Q)->id;
+  int const p=(*P)->id, q=(*Q)->id;
   return (p>q) - (p<q);
 }
 
-int fcmp_stretch(void const *P, void const *Q)
+int fcmp_stretch(triplet const *P, triplet const *Q)
 /*
   Compare les ratios P.x/P.y et Q.x/Q.y, dans le cas de ratios
   irréductibles. Sert pour routing_test().
 */
 {
-  int const p=((triplet*)P)->x*((triplet*)Q)->y;
-  int const q=((triplet*)P)->y*((triplet*)Q)->x;
+  int const p=P->x*Q->y;
+  int const q=P->y*Q->x;
   return (p>q) - (p<q);
 }
 
-int fcmp_tabint(void const *P, void const *Q)
+int fcmp_tabint(int const *P, int const *Q)
 /*
   Compare T[*P] avec T[*Q] où T est un tableau d'entiers qui doit être
   initialisé lors d'un premier appel avec fcmp_tabint(NULL,T).
@@ -237,44 +236,39 @@ int fcmp_tabint(void const *P, void const *Q)
   être des indices dans T, donc dans [0,|T|[.
 */
 {
-  static int *T; // tableau global mais local à la fcmp_tabint()
-  if(P==NULL){ T=(int*)Q; return 0; } // fixe le tableau T
-
-  int const p=T[*(int*)P];
-  int const q=T[*(int*)Q];
+  if(P==NULL){ T_for_fcmp=Q; return 0; } // fixe le tableau T
+  int const p=T_for_fcmp[*P];
+  int const q=T_for_fcmp[*Q];
   return (p>q) - (p<q);
 }
 
-int fcmp_tabinteq(void const *P, void const *Q)
+int fcmp_tabinteq(int const *P, int const *Q)
 /*
-  Comme fcmp_tabint(P,Q) qu'en cas d'égalité (soit si *P==*Q) on
+  Comme fcmp_tabint(P,Q) sauf qu'en cas d'égalité (soit si *P==*Q) on
   renvoie la comparaison entre *P et *Q et non 0. Donc le tri
   s'effectue d'abord selon T[], puis selon les indices de T en cas
   d'égalité.
 */
 {
-  static int *T; // tableau global mais local à la fcmp_tabint()
-  if(P==NULL){ T=(int*)Q; return 0; } // fixe le tableau T
-
-  int const p=*(int*)P;
-  int const q=*(int*)Q;
-  if(T[p]==T[q]) return p-q;
-  return T[p]<T[q] ? -1 : 1;
+  if(P==NULL){ T_for_fcmp=Q; return 0; } // fixe le tableau T
+  int p=*P, q=*Q;
+  if(T_for_fcmp[p]==T_for_fcmp[q]) return p-q;
+  return T_for_fcmp[p]<T_for_fcmp[q] ? -1 : 1;
 }
 
-int fcmp_edge(void const *e1, void const *e2)
+int fcmp_edge(edge const *e1, edge const *e2)
 /* Comparaison du poids de deux arêtes pour qsort(). */
 {
-  double const x = ((edge*)e1)->w;
-  double const y = ((edge*)e2)->w;
+  double const x = e1->w;
+  double const y = e2->w;
   return (x>y) - (x<y);
 }
 
-int fcmp_angle(void const *P, void const *Q)
+int fcmp_angle(double const *P, double const *Q)
 /* Compare deux angles <XP,YP> et <XQ,YQ> pour qsort2(). */
 {
-  double const p=angle(*(double*)P,*(((double*)P)+1));
-  double const q=angle(*(double*)Q,*(((double*)Q)+1));
+  double const p=angle(P[0],P[1]);
+  double const q=angle(Q[0],Q[1]);
   return (p>q) - (p<q);
 }
 

@@ -1971,7 +1971,7 @@ static int rs_agmnt_length_rec(int u, int v, int s, int w, rs_dcr_tables *X)
     // ici v n'est pas landmark ni dans la boule de u
     // cherche i tq v=CONT[u][i].v (cherche binaire, il doit y être)
     contigue cont; cont.v=v;
-    contigue *p=bsearch(&cont,X->CONT[u],X->F[X->C[u]],sizeof(contigue),fcmp_contigue);
+    contigue *p=BSEARCH(&cont,X->CONT[u],X->F[X->C[u]],fcmp_contigue);
     DEBUG(
           if(p==NULL) return FAIL_ROUTING; // ne devrait pas arriver car v est dans CONT[u]
           );
@@ -3122,7 +3122,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
           if(k){ u=pgcd(k,j); e.x=j/u; e.y=k/u; }
           else{ e.x=0; e.y=1; } /* pour dist=0, le stretch est 1+0 */
           e.z=stat[k][j];
-          ptr=bsearch(&e,P,t,sizeof(triplet),fcmp_stretch);
+          ptr=BSEARCH(&e,P,t,fcmp_stretch);
           if(ptr) P[(int)(ptr-P)].z += e.z;  /* e est déjà dans P, ajoute e.z */
           else{
             P[t++]=e; /* on ajoute une nouvelle entrée e à P */

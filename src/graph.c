@@ -221,7 +221,7 @@ int *SortGraph(graph* G, int code)
       w=v; /* mémorise le dernier voisin rencontré */
       if(v<0){ S[4]++; continue; } /* un voisin négatif */
       if(v>=n){ S[5]++; continue; } /* un voisin trop grand */
-      if(bsearch(&u,G->L[v],G->d[v],sizeof(int),fcmp_int)==NULL) S[3]++; /* un arc asymétrique */
+      if(BSEARCH(&u,G->L[v],G->d[v],fcmp_int)==NULL) S[3]++; /* un arc asymétrique */
     }
   }
 

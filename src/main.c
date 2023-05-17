@@ -49,10 +49,10 @@ struct{ /* pour définir une arête avec Out(i,j) sous le format F_userdot */
 } USERDOT;
 
 
-void RemoveVertex(graph* const G,int const u){
+void RemoveVertex(graph* G, int u)
 /*
-  Supprime toutes les occurences du sommet u dans le graphe G non
-  null, sans renuméroter les sommets et sans réallouées les
+  Supprime toutes les occurrences du sommet u dans le graphe G non
+  null, sans renuméroter les sommets et sans réallouer les
   listes. Après cet appel, les listes de G ne sont plus forcément
   triées, mais la liste de G->L[u] existe toujours. Simplement G->d[u]
   est à zéro.
@@ -60,6 +60,7 @@ void RemoveVertex(graph* const G,int const u){
   Effet de bord: modifie G->sort, G->d[.], G->L[.].
   Attention ! G->n n'est pas modifié.
 */
+{
   int const du=G->d[u];
   int i,j,v,dv;
   G->d[u]=0;
@@ -71,11 +72,10 @@ void RemoveVertex(graph* const G,int const u){
     G->d[v]=dv;
   }
   G->sort=0;
-  return;
 }
 
 
-int AdjGraph(graph const* G,int u, int v){
+int AdjGraph(graph const* G, int u, int v){
 /*
   Renvoie 1 ssi dans le graphe G le sommet v apparaît dans la liste
   d'adjacence de u. Si les listes du graphe G sont triées (G->sort est
@@ -85,7 +85,7 @@ int AdjGraph(graph const* G,int u, int v){
 
   /* recherche dichotomique si le graphe est trié */
   if(G->sort)
-    return (bsearch(&v,G->L[u],G->d[u],sizeof(int),fcmp_int)!=NULL);
+    return (BSEARCH(&v,G->L[u],G->d[u],fcmp_int)!=NULL);
 
   /* sinon, recherche séquentielle */
   int i;
@@ -274,7 +274,7 @@ int *Prune(graph const* G, int *z, int code)
 }
 
 
-int *GreedyColor(graph* const G,int* const R)
+int *GreedyColor(graph* G, int* R)
 /*
   Algorithme permettant de colorier de manière gloutonne un graphe G à
   n sommets. La complexité en temps est linéaire, i.e. O(n+m). Il faut
@@ -287,8 +287,8 @@ int *GreedyColor(graph* const G,int* const R)
   couleur maximum utilisée (donc le nb de couleurs-1). Cette valeur
   vaut -1 si n<1.  */
 {
-  int i,j,u,d,l,c;
   int const n=G->n;
+  int i,j,u,d,l,c;
 
   /*
     On utilise 3 tableaux:
@@ -3849,7 +3849,7 @@ int behrend(query* const Q)
     if(sj-si>1) RET_a(0); // pas adjacent
     // ici i-j ssi b=a+s mod p
     s=(b-a+p)%p;
-    RET_a(bsearch(&s,Q->wrap+1,Q->wrap[0],sizeof(int),fcmp_int)!=NULL);
+    RET_a(BSEARCH(&s,Q->wrap+1,Q->wrap[0],fcmp_int)!=NULL);
   }
   return 1;
 }
@@ -8133,7 +8133,7 @@ int ftest_minus_id(graph* const G)
 {
   graph* F=MEM(FPARAM,0,graph*);
   if(F==NULL) return 0;
-  return (bsearch(&G,F->G,F->f,sizeof(graph*),fcmp_graphid)==NULL);
+  return (BSEARCH(&G,F->G,F->f,fcmp_graphid)==NULL);
 }
 
 

@@ -196,20 +196,26 @@ inline int lg(unsigned long n)
 int pgcd(int a, int b);
 
 
-int fcmp_int(void const *P, void const *Q);
-int fcmp_int_inv(void const *P, void const *Q);
-int fcmp_double(void const *P, void const *Q);
-int fcmp_point(point const *P, point const *Q);
-int fcmp_profile(void const *P, void const *Q);
-int fcmp_graphid(void const *P, void const *Q);
-int fcmp_stretch(void const *P, void const *Q);
-int fcmp_tabint(void const *P, void const *Q);
-int fcmp_tabinteq(void const *P, void const *Q);
-int fcmp_edge(void const *e1, void const *e2);
-int fcmp_angle(void const *P, void const *Q);
+typedef int(* fcmp_t)(void const* P, void const* Q);
 
-void qsort2(void* T1, int w1, void* T2, int w2, int n, int (*fcmp)(void const*, void const*));
-#define QSORT2(T1,T2,n,f) qsort2(T1,sizeof(*(T1)),T2,sizeof(*(T2)),n,f)
+int fcmp_int(int const *P, int const *Q);
+int fcmp_int_inv(int const *P, int const *Q);
+int fcmp_double(double const *P, double const *Q);
+int fcmp_point(point const *P, point const *Q);
+int fcmp_profile(int *const *P, int *const *Q);
+int fcmp_graphid(graph *const *P, graph *const *Q);
+int fcmp_stretch(triplet const *P, triplet const *Q);
+int fcmp_tabint(int const *P, int const *Q);
+int fcmp_tabinteq(int const *P, int const *Q);
+int fcmp_edge(edge const *e1, edge const *e2);
+int fcmp_angle(double const *P, double const *Q);
+
+void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp);
+
+// Appel de qsort, qsort2 et bsearch avec la bonne taille d'élément
+#define QSORT(T, n, f) qsort(T,n,sizeof(*(T)),(fcmp_t)f)
+#define QSORT2(T1, T2, n, f) qsort2(T1,sizeof(*(T1)),T2,sizeof(*(T2)),n,(fcmp_t)f)
+#define BSEARCH(v, T, n, f) bsearch(v,T,n,sizeof(*(v)),(fcmp_t)f)
 
 
 int graphical(int const* S, int k);

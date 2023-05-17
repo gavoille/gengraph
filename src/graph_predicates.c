@@ -121,7 +121,7 @@ int *Isomorphism(graph* G, graph* H)
     for(r=0;r<n;r++){ /* on commence par les profiles longs: r=0,1,2, ... */
       u=profileG[r][1]; /* v=P[u] est le sommet correspondant à u dans H */
       for(i=0,t=G->d[u];i<t;i++) /* on regarde si chaque voisin de u est dans H->L[v] */
-        if(bsearch(P+(G->L[u][i]),H->L[P[u]],t,sizeof(int),fcmp_int)==NULL){
+        if(BSEARCH(P+(G->L[u][i]),H->L[P[u]],t,fcmp_int)==NULL){
           /* alors élément non trouvé */
           i=t;r=n; /* prochaine permutation à tester */
         }

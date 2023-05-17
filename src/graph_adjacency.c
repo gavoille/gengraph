@@ -921,7 +921,7 @@ int SetSearch(int u, int const* T, int n, int sort)
 */
 {
   if(sort){ /* recherche dichotomique */
-    int *t=bsearch(&u,T,n,sizeof(int),fcmp_int);
+    int *t=BSEARCH(&u,T,n,fcmp_int);
     return t? (int)(t-T) : -1;
   }
   /* recherche linéaire */
