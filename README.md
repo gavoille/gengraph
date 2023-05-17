@@ -30,3 +30,8 @@ For the moment, help is in French only.
 make
 sudo make install
 ```
+
+The `install` target will offer you the possibility to set the
+installation directories (pipe `yes` to skip in installation scripts).
+
+Use the `uninstall` target to uninstall.

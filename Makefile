@@ -63,8 +63,10 @@ include $(DEPFILES)
 .ONESHELL:
 
 merge: src/*.h src/*.c MANUAL.txt CHANGELOG.txt
+	@
 	filename=gengraph.c
 	rm -f "$$filename"
+	echo "Merging src/*.h, src/*.c, MANUAL.txt and CHANGELOG.txt into $$filename..."
 	for file in src/*.h src/*.c; do
 		echo "/////-- $$file"$$'\n' >> "$$filename"
 		cat "$$file" >> "$$filename"
@@ -76,40 +78,41 @@ merge: src/*.h src/*.c MANUAL.txt CHANGELOG.txt
 		echo $$'\n' >> "$$filename"
 	done
 	echo "--*****/" >> "$$filename"
+	echo "Done."
 
 install: all
 	@
+	function confirm {
+		echo -n "$$1 [y/N] "
+		read answer
+		echo
+		[ "$$answer" = y -o "$$answer" = Y -o "$$answer" = o -o "$$answer" = O ]
+	}
 	INSTALL_BINPATH='$(INSTALL_BINPATH)' INSTALL_DATAPATH='$(INSTALL_DATAPATH)' INSTALL_DOCPATH='$(INSTALL_DOCPATH)'
 	PWD=$(CURDIR)
 	echo
 	if [ "$${INSTALL_BINPATH:0:1}" != "/" -o "$${INSTALL_DATAPATH:0:1}" != "/" -o "$${INSTALL_DOCPATH:0:1}" != "/" ]; then
 		echo "Some of your installation paths do not seem to be absolute."
-		echo -n "Do you want them to be prepended with \$$PWD? [y/N] "
-		read confirm
-		if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
+		if confirm "Do you want them to be prepended with \$$PWD?"; then
 			[ "$${INSTALL_BINPATH:0:1}" = "/" ] || INSTALL_BINPATH="$$PWD/$$INSTALL_BINPATH"
 			[ "$${INSTALL_DATAPATH:0:1}" = "/" ] || INSTALL_DATAPATH="$$PWD/$$INSTALL_DATAPATH"
 			[ "$${INSTALL_DOCPATH:0:1}" = "/" ] || INSTALL_DOCPATH="$$PWD/$$INSTALL_DOCPATH"
 		fi
-		echo
 	fi
 	echo "Installation configuration:"
 	echo "  _build/gengraph --> $$INSTALL_BINPATH"
 	echo "  Data (MANUAL.txt) --> $$INSTALL_DATAPATH"
 	echo "  Documentation (gengraph.html) --> $$INSTALL_DOCPATH"
-	echo -n "Proceed [y/N]? "
-	read confirm
-	echo
-	if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
+	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
-		mkdir -p $$(dirname "$$INSTALL_BINPATH")
+		mkdir -p $$(dirname "$$INSTALL_BINPATH") &&
 		echo "char const * BINPATH = \"$$INSTALL_BINPATH\", * DATAPATH = \"$$INSTALL_DATAPATH\", * DOCPATH = \"$$INSTALL_DOCPATH\";" |
 		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LOADLIBES) $(LDLIBS) -o "$$INSTALL_BINPATH"
 		echo "Creating directories and copying files..."
-		mkdir -p "$$INSTALL_DATAPATH"
-		cp -i MANUAL.txt "$$INSTALL_DATAPATH/MANUAL.txt"
-		mkdir -p "$$INSTALL_DOCPATH"
-		cp -i _build/gengraph.html "$$INSTALL_DOCPATH/gengraph.html"
+		mkdir -p "$$INSTALL_DATAPATH" &&
+		cp MANUAL.txt "$$INSTALL_DATAPATH/MANUAL.txt"
+		mkdir -p "$$INSTALL_DOCPATH" &&
+		cp _build/gengraph.html "$$INSTALL_DOCPATH/gengraph.html"
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"
@@ -125,14 +128,14 @@ uninstall:
 	echo "Uninstallation configuration:"
 	echo "  Remove $(INSTALL_BINPATH)"
 	echo "  Remove directory $(INSTALL_DATAPATH)"
-	echo "  Remove $(INSTALL_DOCPATH)/gengraph.html"
+	echo "  Remove directory $(INSTALL_DOCPATH)"
 	echo -n "Proceed [y/N]? "
 	read confirm
 	echo
 	if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
-		rm $(INSTALL_BINPATH)
-		rm -r $(INSTALL_DATAPATH)
-		rm $(INSTALL_DOCPATH)/gengraph.html
+		rm -f $(INSTALL_BINPATH)
+		rm -rf $(INSTALL_DATAPATH)
+		rm -rf $(INSTALL_DOCPATH)
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"
