@@ -18,7 +18,6 @@
       font-size: 16px;
       font-weight: 300;
       line-height: 1.4;
-      scroll-behavior: smooth;
     }
     body {
       margin: 0;
@@ -45,14 +44,15 @@
       padding: 1rem;
       padding-left: 3rem;
       box-sizing: border-box;
-    }
-    aside.hide + main {
-      right: 0;
+      scroll-behavior: smooth;
     }
 
     h1, h2, h3 {
       font-family: "Patua One";
       font-weight: normal;
+    }
+    h1 code, h2 code, h3 code {
+      font-weight: bold;
     }
     h1 { margin:   2rem 0 1.4rem   -2rem; }
     h2 { margin: 1.7rem 0 1.3rem -1.5rem; }
@@ -76,9 +76,17 @@
     a:focus {
       text-decoration: underline;
     }
+    code {
+      padding: .05em .1em;
+      border: 1px solid #80808080;
+      border-radius: .2em;
+      background: #80808020;
+      white-space: nowrap;
+      font-size: .9em;
+    }
 
-    .hide {
-      display: none;
+    .space {
+      height: .8em;
     }
 
     .toc ul {
@@ -125,6 +133,16 @@
     aside .toc li ul {
       padding-left: .5em;
     }
+    aside .toc code {
+      padding: 0 .1em;
+    }
+    aside .toc .highlight {
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: -1;
+      background: #a0c0a060;
+    }
     main .toc li.hasChild::before {
       cursor: pointer;
     }
@@ -153,6 +171,9 @@
 
       .toc li ul {
         border-left-color: #666;
+      }
+      aside .toc .highlight {
+        background: #80e08020;
       }
 
       .ex {
@@ -239,7 +260,8 @@
             item.classList.add('collapsed');
           }
         }
-        const currentItems = asideToc.querySelectorAll('.current > a');
+        const currentItems = asideToc.querySelectorAll('.current > a'),
+          tocHighlight = document.querySelector('aside .toc .highlight');
         if (currentItems.length > 0) {
           const first = currentItems[0], last = currentItems[currentItems.length - 1],
             container = asideToc.closest('aside');
@@ -248,10 +270,23 @@
           } else if (last.offsetTop + last.offsetHeight > container.scrollTop + container.clientHeight) {
             container.scrollTop = last.offsetTop + last.offsetHeight - container.clientHeight;
           }
+          tocHighlight.style.top = first.offsetTop + 'px';
+          tocHighlight.style.bottom = (mainBlock.clientHeight - (last.offsetTop + last.offsetHeight)) + 'px';
+        } else {
+          tocHighlight.style.top = tocHighlight.style.bottom = '0';
+        }
+
+        document.onclick = function(evt) {
+          const link = evt.target.closest('a');
+          if (link && link.getAttribute('href').charAt(0) == '#') {
+            evt.preventDefault();
+            mainBlock.scrollTop = document.getElementById(link.getAttribute('href').substr(1)).offsetTop;
+          }
         }
       }
       mainBlock.onscroll = updateAsideToc;
       updateAsideToc();
+      mainBlock.focus();
     };
   </script>
 </head>
@@ -260,13 +295,14 @@
 <body>
   <aside>
     <nav class="toc">
+      <div class="highlight"></div>
       <ul>
         <li><a href="#SOMMAIRE">SOMMAIRE</a></li>
       </ul>
     </nav>
   </aside>
 
-  <main>
+  <main tabindex="0">
 ....
     <h1 id="SOMMAIRE">SOMMAIRE</h1>
 ....
