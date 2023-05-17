@@ -1,8 +1,9 @@
-/* -*- coding: utf-8 -*
-
-   Graph Generator   © Cyril Gavoille
-
-*/
+/*
+ * Graph Generator  –  © Cyril Gavoille
+ *
+ * https://dept-info.labri.fr/~gavoille/ – https://gitub.u-bordeaux.fr/sylchiron/gengraph
+ *
+ */
 
 
 #include "util.h"

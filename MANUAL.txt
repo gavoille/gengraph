@@ -1,4 +1,6 @@
-Générateur de graphes – v5.4 – Février 2023 – © Cyril Gavoille – https://dept-info.labri.fr/~gavoille/
+Générateur de graphes – v5.4 – Février 2023 – © Cyril Gavoille
+https://dept-info.labri.fr/~gavoille/ – https://gitub.u-bordeaux.fr/sylchiron/gengraph
+
 
 USAGE
 

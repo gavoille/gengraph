@@ -117,6 +117,25 @@ void write_template_part(void)
 }
 
 
+void write_header(void)
+{
+  printf("    <address>\n");
+  while (fgets(line, buf_len, manual) != NULL && strcmp(line, "\n") != 0) {
+    trim_linefeed();
+    escape_html();
+    highlight_links();
+    printf("      %s<br/>\n", line);
+  }
+  printf("    </address>\n");
+}
+
+
+void singleline_heading(int level, char const * text)
+{
+  gen_id(text);
+  printf("\n    <h%d id=\"%s\">%s</h%d>\n", level, id, text, level);
+}
+
 void multiline_heading(int level, char const * prefix, char const * not_after_prefix) {
   int prefix_len = strlen(prefix);
   gen_id(line + prefix_len);
@@ -213,8 +232,7 @@ void write_toc(void)
 void write_manual(void)
 {
   bool usage_shown = false, in_par = false;
-  fgets(line, buf_len, manual);
-  fgets(line, buf_len, manual);
+  while (fgets(line, buf_len, manual) != NULL && strcmp(line, "\n") != 0) {}
   while (!feof(manual)) {
     trim_linefeed();
     escape_html();
@@ -222,11 +240,9 @@ void write_manual(void)
     bool reread = true;
 
     if (none_of(line[0], " .")) {
-      gen_id(line);
-      printf("\n    <h1 id=\"%s\">%s</h1>\n", id, line);
+      singleline_heading(1, line);
     } else if (has_prefix(line, "   ") && none_of(line[3], " ")) {
-      gen_id(line + 3);
-      printf("\n    <h2 id=\"%s\">%s</h2>\n", id, line + 3);
+      singleline_heading(2, line);
     } else if (has_prefix(line, "....")) {
       if (none_of(line[4], " .")) {
         multiline_heading(3, "....", " .");
@@ -235,13 +251,13 @@ void write_manual(void)
       }
 
     } else if (indent >= 7 && matches_one_of(line + indent, 0, ("Ex:%n", "Ex :%n", "Ex%*[0-9]:%n", "Ex%*[0-9] :%n"), &pos)) {
-      printf("<pre>%.*s<span class=\"ex\">%.*s</span>%s\n", indent, line, pos, line + indent, line + pos + indent);
+      printf("    <pre>%.*s<span class=\"ex\">%.*s</span>%s\n", indent, line, pos, line + indent, line + pos + indent);
       write_indented(indent + 1, manual);
       reread = false;
       printf("</pre>\n");
 
     } else if (indent >= 7 && matches_one_of(line + indent, 0, ("!!!%n"), &pos)) {
-      printf("<pre>%.*s   %s\n", indent, line, line + indent + pos);
+      printf("    <pre>%.*s   %s\n", indent, line, line + indent + pos);
       write_indented(indent + 1, manual);
       reread = false;
       printf("</pre>\n");
@@ -303,8 +319,7 @@ void write_history(void)
   if (fgets(line, buf_len, history) != NULL) {
     trim_linefeed();
     escape_html();
-    gen_id(line);
-    printf("    <h1 id=\"%s\">%s</h1>\n", id, line);
+    singleline_heading(1, line);
   }
   while (fgets(line, buf_len, history) != NULL) {
     trim_linefeed();
@@ -312,7 +327,7 @@ void write_history(void)
     if (has_prefix(line, "       ") && none_of(line[7], " ")) {
       printf("    <h3>%s</h3>\n", line + 7);
     } else if (line[0] != '\0') {
-      printf("<pre>%s\n", line);
+      printf("    <pre>%s\n", line);
       write_indented(7, history);
       printf("</pre>\n");
     }
@@ -336,13 +351,7 @@ int main(int argc, char const * argv[])
 
   write_template_part();
 
-  if (fgets(line, buf_len, manual) != NULL) {
-    trim_linefeed();
-    escape_html();
-    highlight_links();
-    printf("    <address>%s</address>\n", line);
-  }
-  printf("\n");
+  write_header();
 
   write_template_part();
 
@@ -351,7 +360,6 @@ int main(int argc, char const * argv[])
   rewind(manual);
   write_manual();
 
-  printf("\n");
   rewind(history);
   write_history();
 
