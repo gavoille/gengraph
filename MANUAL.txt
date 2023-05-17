@@ -186,18 +186,18 @@ OPTIONS
 ....``-directed``
 ....``-undirected``
 
-       L'option -directed produit le graphe orienté en testant les n²
-       arcs possibles, l'option -undirected permettant de revenir à la
+       L'option ``-directed`` produit le graphe orienté en testant les n²
+       arcs possibles, l'option ``-undirected`` permettant de revenir à la
        situation par défaut, soit en testant les n(n-1)/2 paires de
        sommets. Les boucles peuvent être testées ou pas grâce à
-       l'option -loop. En format standard ou dot, un arc apparaît
+       l'option -loop. En format standard ou DOT, un arc apparaît
        comme i->j au lieu de i-j ou i--j pour une arête. Tous les
        graphes ne sont pas forcément définis pour fonctionner comme
-       espéré avec l'option -directed car certaines fonctions
+       espéré avec l'option ``-directed`` car certaines fonctions
        d'adjacence supposent que i<j et l'option par défaut
-       (-undirected). Avec -directed, la plupart des graphes vont
-       apparaître comme orientés symétriques. L'option -directed
-       active l'option -loop 1.
+       (-undirected). Avec ``-directed``, la plupart des graphes vont
+       apparaître comme orientés symétriques. L'option ``-directed``
+       active l'option ``-loop 1``.
 
        Ex : gengraph clique 5 -directed
             gengraph cycle 5 -directed
@@ -205,18 +205,20 @@ OPTIONS
 ....``-not``
 
        Inverse la fonction d'adjacence, et donc affiche le complément
-       du graphe. Cette option est prioritaire sur l'option -redirect.
+       du graphe. Cette option est prioritaire sur l'option
+       [[``-redirect``]].
 
 ....``-loop p``
 
        Supprime (p=0), autorise (p=1) ou force (p=2) les boucles du
        graphe généré. L'option par défaut pour les graphes
-       non-orientés est p=0, et pour les graphes orientés c'est
-       p=1. Pour qu'une boucle apparaise avec p=1, il faut que le
+       non orientés est p=0, et pour les graphes orientés c'est
+       p=1. Pour qu'une boucle apparaisse avec p=1, il faut que le
        graphe définisse l'adjacence i-i ou i->i. Pour p=2, une boucle
        à chaque sommet sera générée, même si le graphe ne définit pas
-       cette adjacence. L'option -loop étant modifiée par
-       -(un)directed, elle doit être placée après pour avoir un effet.
+       cette adjacence. L'option ``-loop`` étant modifiée par
+       [[``-directed``]] et ``-undirected``, elle doit être placée après
+       pour avoir un effet.
 
        Ex : gengraph cycle 5 -loop 2
             gengraph cycle 5 -directed -loop 1
@@ -229,16 +231,16 @@ OPTIONS
 
 ....``-delv p``
 
-       Similaire à -dele p mais concerne les sommets. Chaque sommet,
-       et ses arêtes incidentes, est alors supprimés avec probabilité
+       Similaire à ``-dele p`` mais concerne les sommets. Chaque sommet,
+       avec ses arêtes incidentes, est alors supprimé avec probabilité
        p. Si p est un entier <0, alors exactement |p| sommets sont
        supprimés uniformément aléatoirement. Dans tous les cas, si k
-       sommets sont supprimés, alors le nom des sommets restant est
-       dans l'intervalle [0,n-k[ où n est le nombre de sommets initial
+       sommets sont supprimés, alors le nom des sommets restants est
+       dans l'intervalle [0,n-k[ où n est le nombre initial de sommets
        du graphe. Les noms des sommets sont donc éventuellement
-       renumérotés. Voir aussi les options -permute et -shift. Bien
-       sûr la fonction d'adjacence est appliquée sur les noms (i,j)
-       originaux.
+       renumérotés. Voir aussi les options [[``-permute``]] et
+       [[``-shift s``]]. Bien sûr, la fonction d'adjacence est appliquée
+       sur les noms (i,j) originaux.
 
 ....``-redirect p``
 
@@ -283,18 +285,18 @@ OPTIONS
 
        Limite à m le nombre d'arêtes et de sommets isolés affichés par
        ligne. Cette option n'a pas de signification particulière en
-       dehors des formats standard et dot. Par exemple, -width 1
-       affiche une arrête (ou un sommet isolé) par ligne. L'option
-       -width 0 affiche tout sur une seule ligne. La valeur par défaut
+       dehors des formats standard et DOT. Par exemple, ``-width 1``
+       affiche une arête (ou un sommet isolé) par ligne. L'option
+       ``-width 0`` affiche tout sur une seule ligne. La valeur par défaut
        est 12.
 
 ....``-shift s``
 
        Permet de renuméroter les sommets à partir de l'entier s
-       positif. La valeur par défaut est -shift 0.  L'intérêt de cette
+       positif. La valeur par défaut est 0. L'intérêt de cette
        option est de pouvoir réaliser des unions de graphes simplement
        en renumérotant les sommets et en concaténant les fichiers aux
-       formats standard ou list. Cette option n'a pas d'effets pour
+       formats standard ou list. Cette option n'a pas d'effet pour
        les formats de sortie de type matrice.
 
 ....``-permute``
@@ -303,22 +305,24 @@ OPTIONS
        lorsqu'ils sont affichés (ou chargés en mémoire dans le cas
        d'options -check), et donc après la génération du graphe. Les
        numéros restent dans l'intervalle initial qui, sauf si l'option
-       -shift a été utilisée, est [0,n[ où n est le nombre de sommets
-       du graphe réellement généré. Voir aussi l'option -label.
+       ``-shift`` a été utilisée, est [0,n[ où n est le nombre de sommets
+       du graphe réellement généré. Voir aussi l'option [[``-label b``]].
 
 ....``-header``
 
        Affiche un préambule donnant certaines informations sur le
-       graphe, sous forme de commentaire à la C++ (//). Par défaut
+       graphe, sous forme de commentaire à la C++ (``//``). Par défaut
        aucun préambule n'est affiché. Les informations affichées sont :
-       - l'heure, la date et la graine du générateur aléatoire
-       - la ligne de commande qui a produit la génération du graphe
-       - le nombre de sommets, d'arêtes, le degrés maximum et minimum
-       Pour les formats standard et dot, le nombre d'arêtes (et les
+       • l'heure, la date et la graine du générateur aléatoire ;
+       • la ligne de commande qui a produit la génération du graphe ;
+       • le nombre de sommets, d'arêtes, les degrés maximum et minimum.
+
+       Pour les formats standard et DOT, le nombre d'arêtes (et les
        degrés min et max) n'est pas déterminé avant l'affichage du
        graphe. Pour cette raison ces nombres ne sont affichés qu'après
        le graphe. Pour n'avoir que les informations sur le graphe,
-       utiliser -header avec l'option -format no. Voir aussi -check info.
+       utiliser ``-header`` avec l'option ``-format no``.
+       Voir aussi [[``-check info``]].
 
 ....``-caption title``
 
@@ -711,10 +715,10 @@ OPTIONS
           contrepartie le temps de calcul est allongé. Cela peut avoir
           un intérêt si le graphe est très grand (n ≃ 1.000.000
           sommets) et qu'un scénario comme ``pair -1000`` est testé.
-          Les scenarii possibles sont (n=nombre de sommets du graphe) :
+          Les scénarii possibles sont (n=nombre de sommets du graphe) :
 
-          • scenario none     → aucun routage (scenario par défaut)
-          • scenario all      → n(n-1) routage possibles
+          • scenario none     → aucun routage (scénario par défaut)
+          • scenario all      → n(n-1) routages possibles
           • scenario edges    → tous les routages entre voisins
           • scenario npairs   → n paires aléatoires de sommets différents
           • scenario one u    → n-1 routages depuis u (choix aléatoire si -1)
@@ -1244,45 +1248,47 @@ OPTIONS
        • matrix : matrice d'adjacence.
        • smatrix : matrice supérieure, diagonale comprise.
        • vertex i : liste des voisins du sommet i.
-       • dot : format de GraphViz qui est très proche du format standard.
-       • dot<type> : dessine le graphe avec GraphViz et convertit au format <type>.
-       • html : dessin dynamique au format HTML et vis.js (cf. [[[http://visjs.org/]]]).
+       • dot : format de Graphviz qui est très proche du format standard.
+       • dot<type> : dessine le graphe avec Graphviz et convertit au format <type>.
+       • html : dessin dynamique au format HTML utilisant vis.js
+         (cf. [[[http://visjs.org/]]]).
        • xy : positions X,Y qui ont été utilisées pour le graphe géométrique.
        • no : n'affiche rien, à utiliser en combinaison avec -header ou -check.
 
        Les formats matrix/smatrix/list/vertex nécessitent de stocker
        le graphe en mémoire, donc nécessite un espace en O(n+m), alors
        que le graphe est généré à la volée pour les formats standard,
-       dot ou html. Pour html, nécessite le script vis.min.js qui est
+       DOT ou HTML. Pour html, nécessite le script vis.min.js qui est
        chargé soit localement s'il existe soit sur un dépôt externe
        officiel sinon. Le script peut être lent pour le calcul des
        coordonnées à partir d'une centaine de sommets. Les valeurs les
-       plus utilisées de <type> pour le format dot<type> sont : pdf,
-       fig, svg, ps, jpg, gif, png (voir man dot ou faire dot -T.).
+       plus utilisées de ``<type>`` pour le format ``dot<type>`` sont :
+       ``pdf``, ``fig``, ``svg``, ``ps``, ``jpg``, ``gif`` et ``png``
+       (voir ``man dot`` ou faire ``dot -T``.).
 
-       L'option -format dot<type> est équivalent à "-format dot | dot
-       -T<type>". Par conséquent, elle doit donc être utilisée en
-       dernier. Le filtre dot utilisé pour dessiner le graphe peut
-       être spécifié par l'option -dot filter.  L'affichage des noms
-       de sommets est contrôlé par l'option -label.
+       L'option ``-format dot<type>`` est équivalente à ``-format dot | dot
+       -T<type>``. Par conséquent, elle doit donc être utilisée en
+       dernier. Le filtre DOT utilisé pour dessiner le graphe peut
+       être spécifié par l'option ``-dot filter``. L'affichage des noms
+       de sommets est contrôlé par l'option [[``-label b``]].
 
-       Les positions affichées dans le format dot ([pos="…"])
+       Les positions affichées dans le format DOT (``[pos="…"]``)
        diffèrent d'un facteur proportionnel à √n par rapport aux
        positions originales du graphe (qui peuvent être affichées par
-       -format xy ou -label -3). Ce facteur permet de garder une
-       taille raisonnable pour les sommets car sous dot les sommets ont
+       ``-format xy`` ou ``-label -3``). Ce facteur permet de garder une
+       taille raisonnable pour les sommets car sous DOT les sommets ont
        une taille fixe minimale.
 
 ....``-vcolor option [parameters]``
 
        Ces options permettent de modifier la couleur des sommets. Ces
-       options n'ont d'effets qu'avec le format dot (et ses variantes
+       options n'ont d'effets qu'avec le format DOT (et ses variantes
        y compris -visu). Par défaut les sommets sont de couleur
        noire. Notez que les attributs par défaut des sommets
        (couleurs, formes, etc.) peuvent être modifiés directement par
-       dot (voir l'option -N de dot). Cependant l'option -vcolor
+       DOT (voir l'option ``-N`` de ``dot``). Cependant l'option ``-vcolor``
        permet d'individualiser la couleur d'un sommet, en fonction de
-       son degré par exemple. Ici le degré est le degré non-orienté.
+       son degré par exemple. Ici le degré est le degré non orienté.
        Il peut avoir plusieurs options -vcolor pour une même commande.
 
 ....   ``-vcolor deg[r]``
@@ -1359,7 +1365,7 @@ OPTIONS
           Produit l'affichage de la palette des couleurs utilisées
           pour un graphe plutôt que le graphe lui-même. Cela permet en
           particulier de savoir combien de couleur ont été utilisées.
-          La palette est générée en affichant au format dot un graphe
+          La palette est générée en affichant au format DOT un graphe
           particulier où les sommets (représentés par un rectangle)
           sont les couleurs utilisées. Utilisez -visu pour visualiser
           la palette sous forme pdf. Le nom des sommets correspond à
@@ -1379,7 +1385,7 @@ OPTIONS
 
        La taille des sommets est proportionnelle à son degré, alors
        que par défaut elle est fixe. Cette option n'a d'effet qu'avec
-       le format dot (et ses variantes). Elle peut être combinée avec
+       le format DOT (et ses variantes). Elle peut être combinée avec
        -vcolor.
 
 ....``-visu``
@@ -1406,13 +1412,13 @@ OPTIONS
 
 ....``-dot option [parameters]``
 
-       Cette option permet de contrôler la sortie au format dot. Elle
+       Cette option permet de contrôler la sortie au format DOT. Elle
        permet par exemple de modifier le filtre, la longueur des
        arêtes ou l'échelle du dessin.
 
 ....   ``-dot scale s``
 
-          Spécifie le facteur d'échelle pour le format dot. Cela
+          Spécifie le facteur d'échelle pour le format DOT. Cela
           affecte les coordonnées des sommets et des arêtes, pas des
           étiquettes (sommets ou arêtes). Cela permet d'écarter les
           sommets les uns des autres si nécessaires. Le format pour s
@@ -1426,24 +1432,24 @@ OPTIONS
 
 ....   ``-dot len p``
 
-          Spécifie la longueur des arêtes pour le format dot et le
+          Spécifie la longueur des arêtes pour le format DOT et le
           filtre "neato". La valeur par défaut est 1, et une valeur
           plus grande (comme 2.5 ou 3) allonge les arêtes et permet
           dans certains cas de mieux visualiser le graphe. C'est
           parfois nécessaire pour éviter l'intersection des sommets
-          lorsqu'on utilise -label 1. On peut obtenir le même genre
-          d'effet avec -dot scale.
+          lorsqu'on utilise ``-label 1``. On peut obtenir le même genre
+          d'effet avec ``-dot scale``.
 
 ....   ``-dot dir type``
 
           Spécifie le type d'orientation et l'affichage d'une arête
-          pour le format dot. Cela revient à mettre l'attribut
+          pour le format DOT. Cela revient à mettre l'attribut
           dir=type pour les arêtes. Il faut que "type" soit l'un des
           mots clés suivants : forward, back, both, none. L'effet est
           de modifier le rendu d'un arc A->B, voir d'une arête A--B,
           présent dans le .dot. Cela n'affecte pas les autres
           format. Pour type=back, c'est l'arc inverse qui sera
-          affiché, comme si on avait mis B->A (car en dot A<-B n'est
+          affiché, comme si on avait mis B->A (car en DOT A<-B n'est
           pas autorisé). C'est très utile en combinaison avec l'option
           -directed. Pour type=both, c'est A<->B qui sera affiché.
           Pour type=none, c'est A--B qu'on affiche (cas non-orienté
@@ -1457,7 +1463,7 @@ OPTIONS
 
 ....   ``-dot filter f``
 
-         Spécifie le filtre de GraphViz, c'est-à-dire l'algorithme de
+         Spécifie le filtre de Graphviz, c'est-à-dire l'algorithme de
          dessin utilisé par dot. Par défaut, le filtre est
          "neato". Les filtres principaux sont : dot, neato, twopi,
          circo, fdp, sfdp, … Faire "dot -K ." pour afficher les
@@ -1466,7 +1472,7 @@ OPTIONS
 ....   ``-dot attr s``
 
          Ajoute un ou plusieurs attributs lors de la génération du
-         graphe au format dot. La chaîne de caractères s est
+         graphe au format DOT. La chaîne de caractères s est
          simplement ajoutée au corps du graphe avant la description
          des arêtes et des sommets. On peut mettre dans s autant
          d'attributs que l'on veut, mais on ne peut mettre qu'une
@@ -1478,8 +1484,8 @@ OPTIONS
 ....``-pos b``
 
        Active (b=1) ou désactive (b=0) la génération des positions des
-       sommets pour le format dot. Cela sert à indiquer à l'algorithme
-       de dessin dot de respecter (b=1) ou pas (b=0) les coordonnées
+       sommets pour le format DOT. Cela sert à indiquer à l'algorithme
+       de dessin DOT de respecter (b=1) ou pas (b=0) les coordonnées
        des sommets. L'option par défaut est -pos 0, mais cette option
        est activée pour tous les graphes géométriques (udg, gabriel,
        thetagone, …).
@@ -1487,23 +1493,23 @@ OPTIONS
 ....``-label b``
 
        Active (b≠0) ou désactive (b=0) l'affichage du nom des sommets
-       pour les formats dot et standard. Les valeurs possibles de
+       pour les formats DOT et standard. Les valeurs possibles de
        l'entier b sont b∈[-3,3]. Si b=1, il s'agit du nom original du
        sommet, par exemple un mot binaire pour l'hypercube. Cette
        fonctionnalité n'est pas implémentée pour tous les graphes, le
        nom par défaut étant les entiers de [0,n[ où n est le nombre de
-       sommets du graphe généré. L'option -label 1 -visu permet alors
+       sommets du graphe généré. L'option ``-label 1 -visu`` permet alors
        d'afficher sur le dessin du graphe le nom des sommets. Ils ne
-       le sont pas par défaut (b=0).  L'option -label 2 -visu force
+       le sont pas par défaut (b=0). L'option ``-label 2 -visu`` force
        l'affichage des noms sous forme d'entiers de [0,n[ et non pas
-       du nom original (s'il était défini). L'option -label 3 permet,
-       dans le cas de graphe géométrique (ou si -pos 1), d'afficher
+       du nom original (s'il était défini). L'option ``-label 3`` permet,
+       dans le cas de graphe géométrique (ou avec ``-pos 1``), d'afficher
        les coordonnées des points. Si b<0, alors l'effet est similaire
-       à -label |b| sauf que le nom du sommet est affiché à coté du
-       sommet et non au centre. L'option -label 1 annule l'option
-       -permute, mais -label 2 ne le fait pas. Comme l'option -label
-       influence -format dot<type>, -label devrait être placée avant
-       -format.
+       à ``-label |b|`` sauf que le nom du sommet est affiché à coté du
+       sommet et non au centre. L'option ``-label 1`` annule l'option
+       [[``-permute``]], mais ``-label 2`` ne le fait pas. Comme l'option
+       ``-label`` influence ``-format dot<type>``, ``-label`` devrait être
+       placée avant ``-format``.
 
        Ex : gengraph petersen -label 1 -width 1
             gengraph petersen -label 1 -format dot | grep label
@@ -1515,12 +1521,12 @@ OPTIONS
 
        Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
        distance entre deux points du plan) pour l'adjacence de
-       certains graphes géométriques (dont udg, gabriel, rng, nng, …).
-       Par défaut c'est la norme Euclidienne qui est utilisé. Les
+       certains graphes géométriques (dont udg, gabriel, rng, nng…).
+       Par défaut, c'est la norme euclidienne qui est utilisée. Les
        valeurs possibles pour ℓ sont :
 
          • L1      →  |x|+|y|, distance de Manhattan
-         • L2      →  √(x²+y²), norme Euclidienne
+         • L2      →  √(x²+y²), norme euclidienne
          • Lmax    →  max{|x|,|y|}
          • Lmin    →  min{|x|,|y|}
          • poly p  →  distance polygonale de paramètre p
@@ -1595,7 +1601,7 @@ OPTIONS
 
           Ajoute une grille p × p au graphe généré, ce qui est utile
           lorsque les coordonnées des points sont entiers.
-          Techniquement, on ajoute au format de sortie dot un
+          Techniquement, on ajoute au format de sortie DOT un
           sous-graphe représentant la grille où les sommets et les
           arêtes sont de couleur grise. Si p<0, alors le paramètre est
           initialisé à 1+⎣ √n⎦ ou bien à n si l'option "-xy
@@ -1610,8 +1616,8 @@ OPTIONS
 
 ....   ``-xy vsize f``
 
-          Facteur de grossissement des sommets pour le format dot. Par
-          défaut f=1.
+          Facteur de grossissement des sommets pour le format DOT. Par
+          défaut, f=1.
 
 ....   ``-xy noise r p``
 
@@ -1884,7 +1890,7 @@ GRAPHES
        sont numérotés selon un parcours en profondeur modifié : tous
        les fils du sommet courant sont numérotés avant l'étape de
        récursivité. Si n=1, alors le graphe est une étoile à b+z
-       feuilles. Le dessin avec dot (-visu) ne respecte pas le
+       feuilles. Le dessin avec ``dot`` (``-visu``) ne respecte pas le
        plongement de l'arbre. L'option -directed permet d'obtenir une
        1-orientation.
 
@@ -2222,7 +2228,7 @@ GRAPHES
        sommets. Les sommets, qui sont les triangulations, sont en
        bijection avec des arbres binaires (complets) à m=n-2 noeuds
        internes qui sont codés par les mots de Dyck de longueur 2m
-       (mots que l'on peut afficher avec -label 1). Le nombre de
+       (mots que l'on peut afficher avec ``-label 1``). Le nombre de
        sommets est donc C(m) = binom(2m,m)/(m+1), le nombre de Catalan
        d'ordre m. Les adjacences peuvent être vues aussi comme des
        rotations d'arbres. Le diamètre est 2n-10 pour n>12. Le nombre
@@ -2429,7 +2435,7 @@ GRAPHES
 
        Graphe planaires dont les sommets sont de degré 1 ou 4
        représentant la structure moléculaire d'hydrocarbure alkalin à
-       n atomes de carbones. Le paramètre t (voir ci-dessous les six
+       n atomes de carbone. Le paramètre t (voir ci-dessous les six
        types possibles) contrôle la topologie des liaisons simples
        entre atomes de carbone (C), les atomes d'hydrogènes (H) étant
        des sommets pendants de sorte que chaque atome C soit de degré
@@ -2438,7 +2444,7 @@ GRAPHES
        type≠"cyclo", sont des arbres de 3n+2 sommets alors que les
        cycloalkalin, de formule C_n H_{2n} si type="cyclo", ont 3n
        sommets et possède un cycle. Chaque type peut abrégé par ses 2
-       premières lettres. L'option "-label 1" activée par défaut
+       premières lettres. L'option ``-label 1`` activée par défaut
        permet de distinguer les atomes C et H.
 
        !!! t      topologie     n             t     topologie     n
@@ -2803,7 +2809,7 @@ GRAPHES
        Graphe de Hanoï généralisé, le graphe de de Hanoï classique est
        obtenu avec b=3. Le paramètre n correspond au nombre de disques
        et b au nombre de piquets. La numérotation des sommets (avec
-       -label 1) correspond aux mots de n lettres choisies parmi
+       ``-label 1``) correspond aux mots de n lettres choisies parmi
        l'alphabet [0,b[, indiquant sur quel piquet est chacun des
        disque. Par exemple, si n=4, alors "2010" indique que le disque
        1 est sur le piquet 2, le disque 2 et le disque 4 sur le piquet
@@ -3395,20 +3401,20 @@ GRAPHES
        etc. n'ont plus d'effet. La variante "loadc file" est environ
        20% plus rapide que "load file -fast".
 
-       Pour charger un graphe au format dot on peut utiliser le script
+       Pour charger un graphe au format DOT, on peut utiliser le script
        dot2gen.awk en amont, comme dans l'exemple suivant :
 
        !!! nop file.dot | awk -f dot2gen.awk | gengraph load -
 
-       Le filtre nop de GraphViz, qui est recommandé mais pas
-       nécessaire, permet de standardiser le format dot initial. Il
+       Le filtre nop de Graphviz, qui est recommandé mais pas
+       nécessaire, permet de standardiser le format DOT initial. Il
        transforme par exemple les expressions du type "a--{b;c;}" en
        "a--b;a--c;".
 
-       Notez que la suite d'options "load file -fast -format dot<type>"
-       permet de convertir "file" au format <type> souhaité. Ce graphe
-       active l'option -directed si "file" contient au moins un
-       arc. Dans ce cas l'option -undirected n'aura pas d'effet.
+       Notez que la suite d'options ``load file -fast -format dot<type>``
+       permet de convertir ``file`` au format ``<type>`` souhaité. Ce graphe
+       active l'option [[``-directed``]] si ``file`` contient au moins un
+       arc. Dans ce cas, l'option ``-undirected`` n'aura pas d'effet.
 
 
    GRAPHES ORIENTÉS
@@ -3950,8 +3956,8 @@ GRAPHES
        selon un parcours en profondeur modifié : tous les fils du
        sommet courant sont numérotés avant l'étape de récursivité. La
        racine est de degré 2 (=rbinary) ou 1 (=rbinaryz). Le dessin
-       avec dot (-visu) ne respecte pas le plongement de l'arbre.
-       L'option -directed permet d'obtenir une 1-orientation.
+       avec ``dot`` (``-visu``) ne respecte pas le plongement de l'arbre.
+       L'option [[``-directed``]] permet d'obtenir une 1-orientation.
 
 ....tw n k (= ktree n k -dele .5)
 

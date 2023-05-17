@@ -184,9 +184,8 @@ string MakeCMD(string s, int deb, int fin)
 
 void Grep(int i)
 /*
-  Cherche le mot CLI.argv[i] dans l'aide contenu dans le source du
-  programme, puis termine par exit(). Utilise les commandes: sed,
-  tail, awk.
+  Cherche le mot CLI.argv[i] dans l'aide contenu dans le manuel du
+  programme, puis termine par exit().
 
   Plusieurs cas peuvent se présenter:
 
@@ -227,38 +226,59 @@ void Grep(int i)
     if((i>2)&&(*CLI.argv[i-2]=='-')){ j=i-2; break; }
   }while(0);
 
-  // construit mot
+  // construit le mot
 
-  cmd_string mot = "";
+  cmd_string word = "";
   for(t=j;t<=i;t++){
-    strcat(mot,CLI.argv[t]);
-    if(t<i) strcat(mot," ");
+    strcat(word,CLI.argv[t]);
+    if(t<i) strcat(word," ");
   }
 
-  // construit la commande s
+  // trouve la section dans le fichier et l'affiche
 
-  cmd_string s;
-  int pos = sprintf(s, "< %s ", GetDataFilePath("MANUAL.txt"));
+  cstring prefixes[] = { "....", "....   " };
+  int headingLevel = j != i ? 4 : 3;
+  cstring prefix = prefixes[headingLevel - 3];
+  int prefixLen = strlen(prefix), wordLen = strlen(word);
 
-  cstring headingPrefix="[.]{4}", contentPrefix="([.]{4}| {4}) ";
-  if(j!=i){
-    headingPrefix="[.]{4}   ";
-    contentPrefix=" {8}";
+  FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
+  long lastPos = 0, lastHeadingPos = -1;
+  cmd_string line;
+  while (fgets(line, CMDMAX, manual) != NULL) {
+    if (strncmp(line, prefix, prefixLen) == 0) {
+      if (lastHeadingPos < 0) {
+        lastHeadingPos = lastPos;
+      }
+      char const * lineRd = line + prefixLen;
+      for (char * lineWr = line + prefixLen; *(lineWr - 1) != '\0'; ++lineWr) {
+        if (strncmp(lineRd, "``", 2) == 0) {
+          lineRd += 2;
+        }
+        *lineWr = *lineRd;
+        ++lineRd;
+      }
+      if (strncmp(line + prefixLen, word, wordLen) == 0 && strchr(" \n", line[prefixLen + wordLen]) != NULL) {
+        break;
+      }
+    } else {
+      lastHeadingPos = -1;
+    }
+    lastPos = ftell(manual);
   }
-  cmd_string script;
-  sprintf(script, "\n\
-/^%1$s[^. ]/ { lines[n++] = $0; }\n\
-/^$/ { n = 0; } \n\
-/^%1$s%3$s( |$)/ {\n\
-  for (i = 0; i < n; i++) print lines[i];\n\
-  while (getline && match($0, /^%1$s[^. ]/)) print $0;\n\
-  do print $0; while (getline && ($0 ==  \"\" || match($0, /^%2$s/)))\n\
-}\n", headingPrefix, contentPrefix, mot);
-  pos += sprintf(s + pos, "awk '%s' | ", script);
-
-  pos += sprintf(s + pos, "sed -E 's/^[.]{4}/    /g' | sed 's/!!!/   /g' | "
-    "grep '' || echo \"Erreur : argument incorrect.\nAide sur %s non trouvée.\"", mot);
-  system(s);
+  if (lastHeadingPos >= 0) {
+    fseek(manual, lastHeadingPos, SEEK_SET);
+    printf("\n");
+    while (fgets(line, CMDMAX, manual) != NULL && strncmp(line, prefix, prefixLen) == 0) {
+      printf("%*s%s", prefixLen, "", line + prefixLen);
+    }
+    do {
+      printf("%s", line);
+    } while (fgets(line, CMDMAX, manual) != NULL && strspn(line, " .") > prefixLen);
+    printf("\n");
+  } else {
+    printf("Erreur : argument incorrect.\nAide sur %s non trouvée.\n", word);
+  }
+  fclose(manual);
 
   exit(EXIT_SUCCESS);
 }

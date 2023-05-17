@@ -16,14 +16,15 @@ typedef struct {
 } ReplUnit;
 
 typedef struct {
-  int nb_strs;
-  ReplUnit * strs;
+  int nb_units;
+  ReplUnit * units;
 } ReplacementData;
 
 #define InitReplacementData(var_name, strs) \
-  ReplacementData const var_name = { \
+  ReplacementData var_name = { \
     sizeof((ReplUnit[]){ flatten_args strs }) / sizeof(ReplUnit), \
-    (ReplUnit[]){ flatten_args strs } }
+    (ReplUnit[]){ flatten_args strs } \
+  }
 
 
 char const * same_text(char const * text);
@@ -32,10 +33,21 @@ char const * gen_id(char const * text);
 
 InitReplacementData(delimiters, (
     { "``", "<code>", "</code>" },
+    { "+*+", "<strong>", "</strong>" },
+    { "/*/", "<em>", "</em>" },
+    { "_*_", "<u>", "</u>" },
+    { "##", "<s>", "</s>" },
+    { "^^", "<sup>", "</sup>" },
+    { ",,", "<sub>", "</sub>" },
     { "[[[", "<a href=\"%s\">", "</a>", &same_text }, { "]]]" },
     { "[[", "<a href=\"#%s\">", "</a>", &gen_id }, { "]]" },
+    { "\\\\", "\\" },
+    { "\\``", "``" }, { "\\+*+", "+*+" }, { "\\/*/", "/*/" }, { "\\_*_", "_*_" }, { "\\##", "##" },
+    { "\\^^", "^^" }, { "\\,,", ",," },
+    { "\\[[", "[[" }, { "\\]]", "]]" },
   )
 );
+InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
 
 #define buf_len 4096
 
@@ -43,13 +55,11 @@ FILE * template, * manual, * history;
 char line[buf_len], id[buf_len];
 
 
-static inline bool none_of(char crt, char const * searched_for) {
-  return strchr(searched_for, crt) == NULL && crt != '\0' && crt != '\n';
-}
+static inline bool none_of(char crt, char const * searched_for)
+{ return strchr(searched_for, crt) == NULL && crt != '\0' && crt != '\n'; }
 
-static inline bool has_prefix(char const * str, char const * prefix) {
-  return strncmp(str, prefix, strlen(prefix)) == 0;
-}
+static inline bool has_prefix(char const * str, char const * prefix)
+{  return strncmp(str, prefix, strlen(prefix)) == 0; }
 
 bool matches_one_of(char const * str, int nb_fields, char const * patterns[], ...)
 {
@@ -71,55 +81,63 @@ bool matches_one_of(char const * str, int nb_fields, char const * patterns[], ..
   matches_one_of(str, nb_fields, (char const *[]){ flatten_args patterns, NULL }, __VA_ARGS__, (char[2]){})
 
 
-int replace(char const * * src, char * * dest, ReplacementData const * data)
+void replace(char const * src, char * dest, ReplacementData const * data)
 {
-  while (**src != '\0') {
+  while (*src != '\0') {
     int str_num = 0;
-    while (str_num < data->nb_strs && !has_prefix(*src, data->strs[str_num].src)) {
+    while (str_num < data->nb_units && !has_prefix(src, data->units[str_num].src)) {
       ++str_num;
     }
-    if (str_num < data->nb_strs) {
-      ReplUnit * unit = &data->strs[str_num];
-      if (unit->dest == NULL) {
+    if (str_num < data->nb_units) {
+      ReplUnit * unit = &data->units[str_num];
+      while (unit->dest == NULL) {
         --unit;
       }
-      *src += strlen(unit->src);
+      src += strlen(unit->src);
       char const * replacement = unit->dest;
       if (unit->closing_dest != NULL) {
         if (unit->opening_start_in_src == NULL) {
-          unit->opening_start_in_src = *src;
-          unit->opening_start_in_dest = *dest;
+          unit->opening_start_in_src = src;
+          unit->opening_start_in_dest = dest;
           if (unit->callback != NULL) {
             replacement = "";
           }
         } else {
           if (unit->callback != NULL) {
-            size_t src_content_len = *src - strlen(unit->src) - unit->opening_start_in_src,
-              dest_content_len = *dest - unit->opening_start_in_dest;
+            // If a callback function is given, then no replacement is done before finding the closing delimiter.
+            // Content between the two delimiters is saved, so that the source content can be given to the callback,
+            // to get an argument for the opening tag. Then the destination content is put, then the closing tag.
+            size_t src_content_len = src - strlen(unit->src) - unit->opening_start_in_src,
+              dest_content_len = dest - unit->opening_start_in_dest;
             char src_content[src_content_len + 1], dest_content[dest_content_len + 1];
             memcpy(src_content, unit->opening_start_in_src, src_content_len * sizeof(*src_content));
             memcpy(dest_content, unit->opening_start_in_dest, dest_content_len * sizeof(*dest_content));
             src_content[src_content_len] = '\0';
             dest_content[dest_content_len] = '\0';
-            *dest = unit->opening_start_in_dest;
-            *dest += sprintf(*dest, unit->dest, unit->callback(src_content));
-            *dest += sprintf(*dest, "%s", dest_content);
+            dest = unit->opening_start_in_dest;
+            dest += sprintf(dest, unit->dest, unit->callback(src_content));
+            dest += sprintf(dest, "%s", dest_content);
           }
           replacement = unit->closing_dest;
           unit->opening_start_in_src = NULL;
           unit->opening_start_in_dest = NULL;
         }
       }
-      *dest += sprintf(*dest, "%s", replacement);
-      return str_num;
+      dest += sprintf(dest, "%s", replacement);
     } else {
-      **dest = **src;
-      ++*src;
-      ++*dest;
+      *dest = *src;
+      ++src;
+      ++dest;
     }
   }
-  **dest = '\0';
-  return -1;
+  *dest = '\0';
+  for (int str_num = 0; str_num < data->nb_units; ++str_num) {
+    ReplUnit * unit = &data->units[str_num];
+    if (unit->callback != NULL) {
+      unit->opening_start_in_src = NULL;
+      unit->opening_start_in_dest = NULL;
+    }
+  }
 }
 
 char const * same_text(char const * text)
@@ -127,29 +145,26 @@ char const * same_text(char const * text)
 
 char const * gen_id(char const * text)
 {
-  InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }, { "``", "" }, { "[[", "" }, { "]]", "" }));
-  char * idptr = id;
-  while (replace(&text, &idptr, &id_repl_data) >= 0) {}
+  replace(text, id, &id_repl_data);
   return id;
 }
 
 void escape_html(void)
 {
   InitReplacementData(entities, ({ "&", "&amp;" }, { "<", "&lt;" }, { "\"", "&quot;" }));
-  char const * lineptr = line;
-  char buf[buf_len], * bufptr = buf;
-  while (replace(&lineptr, &bufptr, &entities) >= 0) {}
+  char buf[buf_len];
+  replace(line, buf, &entities);
   strcpy(line, buf);
 }
 
 char * replace_delimiters(char * text)
 {
-  char const * textptr = text;
-  char buf[buf_len], * bufptr = buf;
-  while (replace(&textptr, &bufptr, &delimiters) >= 0) {}
+  char buf[buf_len];
+  replace(text, buf, &delimiters);
   strcpy(text, buf);
   return text;
 }
+
 
 void highlight_links(void)
 {
@@ -185,6 +200,14 @@ void trim_linefeed(void)
   }
 }
 
+static inline void check_in_par(bool * in_par)
+{
+  if (*in_par) {
+    printf("    </p>\n");
+    *in_par = false;
+  }
+}
+
 
 void write_template_part(void)
 {
@@ -209,13 +232,13 @@ void write_header(void)
 
 void singleline_heading(int level, char * text)
 {
-  gen_id(text);
+  char const * id = gen_id(text);
   printf("\n    <h%d id=\"%s\">%s</h%d>", level, id, replace_delimiters(text), level);
 }
 
 void multiline_heading(int level, char const * prefix, char const * not_after_prefix) {
   int prefix_len = strlen(prefix);
-  gen_id(line + prefix_len);
+  char const * id = gen_id(line + prefix_len);
   printf("    <h%d id=\"%s\">\n    %s\n", level, id, replace_delimiters(line + prefix_len));
   while (fgets(line, buf_len, manual) != NULL && has_prefix(line, prefix) && none_of(line[prefix_len], not_after_prefix)) {
     trim_linefeed();
@@ -278,7 +301,7 @@ void write_toc(void)
       }
       trim_linefeed();
       escape_html();
-      gen_id(line + start_pos);
+      char const * id = gen_id(line + start_pos);
       printf("%*s<li\n%*s  ><a href=\"#%s\">%s", indent, indent, id, replace_delimiters(line + start_pos));
       if (heading_level >= 3) {
         char prefix[start_pos + 1];
@@ -301,7 +324,7 @@ void write_toc(void)
   if (fgets(line, buf_len, history) != NULL) {
     trim_linefeed();
     escape_html();
-    gen_id(line);
+    char const * id = gen_id(line);
     printf("%*s<li\n%*s  ><a href=\"#%s\">%s</a>\n%*s</li>\n", indent, indent, id, line, indent);
   }
   printf("      </ul>\n    </nav>\n");
@@ -312,6 +335,7 @@ void write_toc(void)
 void write_manual(void)
 {
   bool usage_shown = false, in_par = false;
+  rewind(manual);
   while (fgets(line, buf_len, manual) != NULL && strcmp(line, "\n") != 0) {}
   while (!feof(manual)) {
     trim_linefeed();
@@ -343,6 +367,7 @@ void write_manual(void)
       printf("</pre>\n");
 
     } else if (indent >= 7 && has_prefix(line + indent, "• ")) {
+      check_in_par(&in_par);
       int prefix_len = strlen("• ");
       printf("    <ul>\n      <li>\n%.*s  %s\n", indent, line, replace_delimiters(line + indent + prefix_len));
       char indent_and_prefix[indent + prefix_len + 1];
@@ -369,10 +394,7 @@ void write_manual(void)
       reread = false;
 
     } else if (line[0] == '\0') {
-      if (in_par) {
-        printf("    </p>\n");
-        in_par = false;
-      }
+      check_in_par(&in_par);
     } else if (!usage_shown) {
       printf("    <h3>%s</h3>\n", replace_delimiters(line + indent));
       usage_shown = true;
@@ -388,15 +410,13 @@ void write_manual(void)
       fgets(line, buf_len, manual);
     }
   }
-  if (in_par) {
-    printf("    </p>\n");
-    in_par = false;
-  }
+  check_in_par(&in_par);
 }
 
 
 void write_history(void)
 {
+  rewind(history);
   if (fgets(line, buf_len, history) != NULL) {
     trim_linefeed();
     escape_html();
@@ -430,20 +450,23 @@ int main(int argc, char const * argv[])
     exit(EXIT_FAILURE);
   }
 
-  write_template_part();
+  ReplUnit id_repl_units[id_repl_data.nb_units + delimiters.nb_units];
+  memcpy(id_repl_units, id_repl_data.units, sizeof(ReplUnit[id_repl_data.nb_units]));
+  for (int unit_num = 0; unit_num < delimiters.nb_units; ++unit_num) {
+    id_repl_units[id_repl_data.nb_units + unit_num] = (ReplUnit){
+        delimiters.units[unit_num].src,
+        delimiters.units[unit_num].src[0] != '\\' ? "" : delimiters.units[unit_num].dest,
+      };
+  }
+  id_repl_data.nb_units += delimiters.nb_units;
+  id_repl_data.units = id_repl_units;
 
+  write_template_part();
   write_header();
-
   write_template_part();
-
   write_toc();
-
-  rewind(manual);
   write_manual();
-
-  rewind(history);
   write_history();
-
   write_template_part();
 
   fclose(template);
