@@ -8,19 +8,21 @@
 #define BUF_LEN 4096
 
 
+typedef char parser_buf[BUF_LEN];
+typedef cstring (* text_processor)(cstring text);
+
 typedef struct {
-  char const * src, * dest, * closing_dest;
-  char const * (* callback)(char const * text);
-  char const * closing_src;
+  cstring src, dest, closing_dest;
+  text_processor callback;
   bool no_escape;
-  char const * opening_start_in_src;
-  char * opening_start_in_dest;
+  cstring opening_start_in_src;
+  string opening_start_in_dest;
 } ReplUnit;
 
 typedef struct {
   int nb_units;
   ReplUnit * units;
-  char const * escape_str;
+  cstring escape_str;
 } ReplacementData;
 
 #define InitReplacementData(var_name, strs, ...) \
@@ -31,8 +33,44 @@ typedef struct {
   }
 
 
-char const * same_text(char const * text);
-char const * gen_id(char const * text);
+inline bool none_of(char crt, cstring searched_for)
+{ return strchr(searched_for, crt) == NULL && crt != '\0' && crt != '\n'; }
+
+inline bool has_prefix(cstring str, cstring prefix)
+{ return strncmp(str, prefix, strlen(prefix)) == 0; }
+
+bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...);
+#define matches_one_of(str, nb_fields, patterns, ...) \
+  _matches_one_of(str, nb_fields, (cstring[]){ va_args(patterns), NULL }, __VA_ARGS__, (char[2]){})
+
+
+int get_heading_level(cstring line);
+
+inline bool is_example_start(int indent, cstring line, int * pos)
+{ return indent >= 8 && matches_one_of(line + indent, 0, ("Ex:%n", "Ex :%n", "Ex%*[0-9]:%n", "Ex%*[0-9] :%n"), pos); }
+
+inline bool is_pre_start(int indent, cstring line, int * pos)
+{ return indent >= 8 && matches_one_of(line + indent, 0, ("!!!%n"), pos); }
+
+inline bool is_ul_start(int indent, cstring line)
+{ return indent >= 8 && has_prefix(line + indent, "• "); }
+
+
+int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data);
+string replace_all(cstring src, string dest, ReplacementData const * data);
+
+cstring same_text(cstring text);
+cstring gen_id(cstring text);
+
+
+void trim_linefeed(string line);
+
+void _write_indented(FILE * input_file, int indent, char * line, text_processor processor, ...);
+#define write_indented(...) _write_indented(__VA_ARGS__, NULL)
+
+
+extern cstring heading_prefixes[];
+extern int heading_prefixes_len[];
 
 
 #endif

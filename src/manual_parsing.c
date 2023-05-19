@@ -1,28 +1,23 @@
 #include "manual_parsing.h"
 
 
-InitReplacementData(delimiters, (
-    { "``", "<code>", "</code>" },
-    { "+'+", "<strong>", "</strong>" },
-    { "/'/", "<em>", "</em>" },
-    { "_'_", "<u>", "</u>" },
-    { "~'~", "<s>", "</s>" },
-    { "^^", "<sup>", "</sup>" },
-    { ",,", "<sub>", "</sub>" },
-    { "[[[", "<a href=\"%s\">", "</a>", &same_text, "]]]", true },
-    { "[[", "<a href=\"#%s\">", "</a>", &gen_id, "]]" },
-  )
-);
-InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
+cstring heading_prefixes[] = { NULL, "", "    ", "....", "....    " };
+int heading_prefixes_len[] = { 0, 0, 4, 4, 8 };
+
+static InitReplacementData(delimiters, (
+    { "``", "" },
+    { "+'+", "" }, { "/'/", "" }, { "_'_", "" }, { "~'~", "" },
+    { "^^", "" }, { ",,", "" },
+    { "[[[", "", .no_escape = true }, { "]]]", "", .no_escape = true },
+    { "[[", "" }, { "]]", "" },
+  ), "\\");
+static InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
 
 
-static inline bool none_of(char crt, char const * searched_for)
-{ return strchr(searched_for, crt) == NULL && crt != '\0' && crt != '\n'; }
+extern inline bool none_of(char crt, cstring searched_for);
+extern inline bool has_prefix(cstring str, cstring prefix);
 
-static inline bool has_prefix(char const * str, char const * prefix)
-{  return strncmp(str, prefix, strlen(prefix)) == 0; }
-
-bool matches_one_of(char const * str, int nb_fields, char const * patterns[], ...)
+bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...)
 {
   ++nb_fields;
   for (int patNum = 0; patterns[patNum] != NULL; ++patNum) {
@@ -38,57 +33,97 @@ bool matches_one_of(char const * str, int nb_fields, char const * patterns[], ..
   }
   return false;
 }
-#define matches_one_of(str, nb_fields, patterns, ...) \
-  matches_one_of(str, nb_fields, (char const *[]){ va_args(patterns), NULL }, __VA_ARGS__, (char[2]){})
 
 
-void replace(char const * src, char * dest, ReplacementData const * data)
+int get_heading_level(cstring line)
 {
-  while (*src != '\0') {
-    int str_num = 0;
-    while (str_num < data->nb_units && !has_prefix(src, data->units[str_num].src)) {
-      ++str_num;
+  for (int level = 1; level < ARRAY_SIZE(heading_prefixes); ++level) {
+    if (strncmp(line, heading_prefixes[level], heading_prefixes_len[level]) == 0 &&
+        none_of(line[heading_prefixes_len[level]], " .")) {
+      return level;
     }
-    if (str_num < data->nb_units) {
-      ReplUnit * unit = &data->units[str_num];
-      while (unit->dest == NULL) {
-        --unit;
+  }
+  return 0;
+}
+
+extern inline bool is_example_start(int indent, cstring line, int * pos);
+extern inline bool is_pre_start(int indent, cstring line, int * pos);
+
+
+int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
+{
+  cstring src = *src_ptr;
+  string dest = *dest_ptr;
+  while (*src != '\0') {
+    if (data->escape_str != NULL && has_prefix(src, data->escape_str)) {
+      // Escape string may escape any unit (if no_escape is false), may escape itself or may not be escaped.
+      int escape_len = strlen(data->escape_str);
+      src += escape_len;
+      int str_num = 0;
+      while (str_num < data->nb_units && (data->units[str_num].no_escape || !has_prefix(src, data->units[str_num].src))) {
+        ++str_num;
       }
-      src += strlen(unit->src);
-      char const * replacement = unit->dest;
-      if (unit->closing_dest != NULL) {
-        if (unit->opening_start_in_src == NULL) {
-          unit->opening_start_in_src = src;
-          unit->opening_start_in_dest = dest;
-          if (unit->callback != NULL) {
-            replacement = "";
-          }
-        } else {
-          if (unit->callback != NULL) {
-            // If a callback function is given, then no replacement is done before finding the closing delimiter.
-            // Content between the two delimiters is saved, so that the source content can be given to the callback,
-            // to get an argument for the opening tag. Then the destination content is put, then the closing tag.
-            size_t src_content_len = src - strlen(unit->src) - unit->opening_start_in_src,
-              dest_content_len = dest - unit->opening_start_in_dest;
-            char src_content[src_content_len + 1], dest_content[dest_content_len + 1];
-            memcpy(src_content, unit->opening_start_in_src, src_content_len * sizeof(*src_content));
-            memcpy(dest_content, unit->opening_start_in_dest, dest_content_len * sizeof(*dest_content));
-            src_content[src_content_len] = '\0';
-            dest_content[dest_content_len] = '\0';
-            dest = unit->opening_start_in_dest;
-            dest += sprintf(dest, unit->dest, unit->callback(src_content));
-            dest += sprintf(dest, "%s", dest_content);
-          }
-          replacement = unit->closing_dest;
-          unit->opening_start_in_src = NULL;
-          unit->opening_start_in_dest = NULL;
+      if (str_num < data->nb_units) {
+        ReplUnit * unit = &data->units[str_num];
+        src += strlen(unit->src);
+        dest += sprintf(dest, "%s", unit->src);
+      } else {
+        if (has_prefix(src, data->escape_str)) {
+          src += escape_len;
         }
+        dest += sprintf(dest, "%s", data->escape_str);
       }
-      dest += sprintf(dest, "%s", replacement);
     } else {
-      *dest = *src;
-      ++src;
-      ++dest;
+      int str_num = 0;
+      while (str_num < data->nb_units && !has_prefix(src, data->units[str_num].src)) {
+        ++str_num;
+      }
+      if (str_num < data->nb_units) {
+        ReplUnit * unit = &data->units[str_num];
+        int src_len = strlen(unit->src);
+        while (unit->dest == NULL) {
+          --unit;
+        }
+        src += src_len;
+        cstring replacement = unit->dest;
+        if (unit->closing_dest != NULL) {
+          if (unit->opening_start_in_src == NULL) {
+            unit->opening_start_in_src = src;
+            unit->opening_start_in_dest = dest;
+            if (unit->callback != NULL) {
+              replacement = "";
+            }
+          } else {
+            if (unit->callback != NULL) {
+              // If a callback function is given, then no replacement is done before finding the closing delimiter.
+              // Content between the two delimiters is saved, so that the source content can be given to the callback,
+              // to get an argument for the opening tag. Then the destination content is put, then the closing tag.
+              // This is useful for links to sections of the page.
+              size_t src_content_len = src - src_len - unit->opening_start_in_src,
+                dest_content_len = dest - unit->opening_start_in_dest;
+              char src_content[src_content_len + 1], dest_content[dest_content_len + 1];
+              memcpy(src_content, unit->opening_start_in_src, src_content_len * sizeof(*src_content));
+              memcpy(dest_content, unit->opening_start_in_dest, dest_content_len * sizeof(*dest_content));
+              src_content[src_content_len] = '\0';
+              dest_content[dest_content_len] = '\0';
+              dest = unit->opening_start_in_dest;
+              dest += sprintf(dest, unit->dest, unit->callback(src_content));
+              dest += sprintf(dest, "%s", dest_content);
+            }
+            unit->opening_start_in_src = NULL;
+            unit->opening_start_in_dest = NULL;
+            replacement = unit->closing_dest;
+          }
+        }
+        dest += sprintf(dest, "%s", replacement);
+        *src_ptr = src;
+        *dest_ptr = dest;
+        return str_num;
+      } else {
+        *dest = *src;
+        ++src;
+        ++dest;
+      }
     }
   }
   *dest = '\0';
@@ -99,54 +134,36 @@ void replace(char const * src, char * dest, ReplacementData const * data)
       unit->opening_start_in_dest = NULL;
     }
   }
+  *src_ptr = src;
+  *dest_ptr = dest;
+  return -1;
 }
 
-char const * same_text(char const * text)
+string replace_all(cstring src, string dest, ReplacementData const * data)
+{
+  string initial_dest = dest;
+  while (replace(&src, &dest, data) >= 0) {}
+  return initial_dest;
+}
+
+
+cstring same_text(cstring text)
 { return text; }
 
-char const * gen_id(char const * text)
+cstring gen_id(cstring text)
 {
-  static NALLOC(char, id, BUF_LEN);
-  replace(text, id, &id_repl_data);
+  static string id = NULL;
+  if (id == NULL) {
+    id = (string)malloc(sizeof(parser_buf));
+  }
+  parser_buf buf;
+  replace_all(text, buf, &delimiters);
+  replace_all(buf, id, &id_repl_data);
   return id;
 }
 
-char * replace_delimiters(char * text)
-{
-  char buf[BUF_LEN];
-  replace(text, buf, &delimiters);
-  strcpy(text, buf);
-  return text;
-}
 
-
-void highlight_links(char * line)
-{
-  char buf[BUF_LEN];
-  strcpy(buf, line);
-  int pos_out = 0;
-  for (int pos_in = 0; buf[pos_in] != '\0';) {
-    if (has_prefix(buf + pos_in, "://")) {
-      while (pos_in > 0 && buf[pos_in - 1] != ' ') {
-        --pos_in;
-        --pos_out;
-      }
-      char const * url_start_in = buf + pos_in;
-      while (buf[pos_in] != '\0' && buf[pos_in] != ' ') {
-        ++pos_in;
-      }
-      int url_len = buf + pos_in - url_start_in;
-      pos_out += sprintf(line + pos_out, "<a href=\"%.*s\">%.*s</a>", url_len, url_start_in, url_len, url_start_in);
-    } else {
-      line[pos_out] = buf[pos_in];
-      ++pos_in;
-      ++pos_out;
-    }
-  }
-  line[pos_out] = '\0';
-}
-
-void trim_linefeed(char * line)
+void trim_linefeed(string line)
 {
   int len = strlen(line);
   if (len > 0 && line[len - 1] == '\n') {
@@ -155,114 +172,9 @@ void trim_linefeed(char * line)
 }
 
 
-void singleline_heading(int level, char * text)
+void _write_indented(FILE * input_file, int indent, char * line, text_processor processor, ...)
 {
-  char const * id = gen_id(text);
-  printf("\n    <h%d id=\"%s\">%s</h%d>", level, id, replace_delimiters(text), level);
-}
-
-void multiline_heading(FILE * input_file, int level, char const * prefix, char const * not_after_prefix, char * line) {
-  int prefix_len = strlen(prefix);
-  char const * id = gen_id(line + prefix_len);
-  printf("    <h%d id=\"%s\">\n    %s\n", level, id, replace_delimiters(line + prefix_len));
-  while (fgets(line, BUF_LEN, input_file) != NULL && has_prefix(line, prefix) && none_of(line[prefix_len], not_after_prefix)) {
-    trim_linefeed(line);
-    //escape_html();
-    printf("      <br/>\n    %s\n", replace_delimiters(line + prefix_len));
-  }
-  printf("    </h%d>\n", level);
-}
-
-
-void write_indented(FILE * input_file, int indent, bool replace_delim)
-{
-  char line[BUF_LEN];
   while (fgets(line, BUF_LEN, input_file) != NULL && strspn(line, " ") >= indent) {
-    if (replace_delim) {
-      replace_delimiters(line);
-    }
-    printf("%s", line);
+    printf("%s", processor != NULL ? processor(line) : line);
   }
 }
-
-
-/*void write_manual(void)
-{
-  bool usage_shown = false, in_par = false;
-  rewind(manual);
-  while (fgets(line, buf_len, manual) != NULL && strcmp(line, "\n") != 0) {}
-  while (!feof(manual)) {
-    trim_linefeed();
-    escape_html();
-    int indent = strspn(line, " "), pos;
-    bool reread = true;
-
-    if (none_of(line[0], " .")) {
-      singleline_heading(1, line);
-    } else if (has_prefix(line, "   ") && none_of(line[3], " ")) {
-      singleline_heading(2, line + 3);
-    } else if (has_prefix(line, "....")) {
-      if (none_of(line[4], " .")) {
-        multiline_heading(3, "....", " .");
-      } else if (has_prefix(line + 4, "   ") && none_of(line[7], " ")) {
-        multiline_heading(4, "....   ", " ");
-      }
-
-    } else if (indent >= 7 && matches_one_of(line + indent, 0, ("Ex:%n", "Ex :%n", "Ex%*[0-9]:%n", "Ex%*[0-9] :%n"), &pos)) {
-      printf("    <pre>%.*s<span class=\"ex\">%.*s</span>%s\n", indent, line, pos, line + indent, line + pos + indent);
-      write_indented(indent + 1, manual, false);
-      reread = false;
-      printf("</pre>\n");
-
-    } else if (indent >= 7 && matches_one_of(line + indent, 0, ("!!!%n"), &pos)) {
-      printf("    <pre>%.*s   %s\n", indent, line, line + indent + pos);
-      write_indented(indent + 1, manual, false);
-      reread = false;
-      printf("</pre>\n");
-
-    } else if (indent >= 7 && has_prefix(line + indent, "• ")) {
-      check_in_par(&in_par);
-      int prefix_len = strlen("• ");
-      printf("    <ul>\n      <li>\n%.*s  %s\n", indent, line, replace_delimiters(line + indent + prefix_len));
-      char indent_and_prefix[indent + prefix_len + 1];
-      sprintf(indent_and_prefix, "%*s• ", indent, "");
-      while (true) {
-        write_indented(indent + 2, manual, true);
-        if (line[0] == '\n') {
-          fgets(line, buf_len, manual);
-          if (has_prefix(line, indent_and_prefix)) {
-            escape_html();
-            printf("        <div class=\"space\"></div>\n      </li>\n      <li>\n%.*s  %s",
-              indent, line, replace_delimiters(line + indent + prefix_len));
-          } else {
-            break;
-          }
-        } else if (has_prefix(line, indent_and_prefix)) {
-          escape_html();
-          printf("      </li>\n      <li>\n%.*s  %s", indent, line, replace_delimiters(line + indent + prefix_len));
-        } else {
-          break;
-        }
-      }
-      printf("      </li>\n    </ul>\n");
-      reread = false;
-
-    } else if (line[0] == '\0') {
-      check_in_par(&in_par);
-    } else if (!usage_shown) {
-      printf("    <h3>%s</h3>\n", replace_delimiters(line + indent));
-      usage_shown = true;
-    } else {
-      if (!in_par) {
-        in_par = true;
-        printf("    <p>\n");
-      }
-      printf("%s\n", replace_delimiters(line));
-    }
-
-    if (reread) {
-      fgets(line, buf_len, manual);
-    }
-  }
-  check_in_par(&in_par);
-}*/

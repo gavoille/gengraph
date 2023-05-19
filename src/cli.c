@@ -1,4 +1,5 @@
 #include "cli.h"
+#include "manual_parsing.h"
 #include "settings.h"
 
 
@@ -101,6 +102,7 @@ void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
     // 51
       "plusieurs options -dot attr sur la ligne de commande.",
       "plusieurs options -variant sur la ligne de commande.",
+      "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",
   };
   string s = 1 <= erreur && erreur < ARRAY_SIZE(messages) ? // normalement toujours vrai
     messages[erreur] : "code d'erreur inconnu.";
@@ -274,6 +276,9 @@ void Grep(int i)
   int prefixLen = strlen(prefix), wordLen = strlen(word);
 
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
+  if (manual == NULL) {
+    Erreur(53);
+  }
   long lastPos = 0, lastHeadingPos = -1;
   cmd_string line;
   while (fgets(line, CMDMAX, manual) != NULL) {
@@ -380,26 +385,97 @@ void Help(int i)
 
 void ListGraphs(void)
 /*
-  Affiche les graphes disponibles et puis termine par exit(). Utilise
-  les commandes: sed, grep.
+  gengraph -list
 */
 {
-  cmd_string s;
-  sprintf(s, "< %s grep -P '^[.]{4}[^-.?[ ]' | sed 's/^[.][.][.][.]//g'", GetDataFilePath("MANUAL.txt"));
-  system(s);
+  FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
+  if (manual == NULL) {
+    Erreur(53);
+  }
+  parser_buf line;
+  long sectionStartPos = -1;
+  int nbGraphs = 0;
+  while (fgets(line, BUF_LEN, manual) != NULL) {
+    int headingLevel = get_heading_level(line);
+    if (headingLevel == 1 && nbGraphs == 0) {
+      sectionStartPos = ftell(manual);
+    } else if (headingLevel == 3 && none_of(line[heading_prefixes_len[3]], "-?[`")) {
+      ++nbGraphs;
+    }
+  }
+  if (nbGraphs == 0) {
+    printf("Erreur : aucun graphe n'a été trouvé dans le manuel.\nVeuillez réinstaller l'application.\n");
+  } else {
+    int pipeFd[2];
+    pipe(pipeFd);
+    if (fork() == 0) {
+      dup2(pipeFd[1], STDOUT_FILENO);
+      close(pipeFd[0]);
+      close(pipeFd[1]);
+      printf("%d graphes trouvés.\n", nbGraphs);
+      rewind(manual);
+      while (fgets(line, BUF_LEN, manual) != NULL) {
+        trim_linefeed(line);
+        int headingLevel = get_heading_level(line);
+        if (headingLevel == 2 && ftell(manual) >= sectionStartPos) {
+          printf("\n\33[32;1m%s\33[0m\n", line + heading_prefixes_len[2]);
+        } else if (headingLevel == 3 && none_of(line[heading_prefixes_len[3]], "-?[`")) {
+          cstring headingStart = line + heading_prefixes_len[3], equivStart = strstr(headingStart, "(=");
+          int firstWordEnd;
+          sscanf(headingStart, "%*s%n", &firstWordEnd);
+          int beforeEquivLen = equivStart == NULL ? strlen(headingStart) : equivStart - headingStart;
+          if (equivStart == NULL) {
+            equivStart = headingStart + strlen(headingStart);
+          }
+          printf("  \33[33;1m%.*s\33[0m%.*s", firstWordEnd, headingStart,
+            beforeEquivLen - firstWordEnd, headingStart + firstWordEnd);
+          if (equivStart != NULL) {
+            int equivFirstWordStart, equivFirstWordEnd;
+            sscanf(equivStart, "(= %n%*s%n", &equivFirstWordStart, &equivFirstWordEnd);
+            printf("\33[2m%.*s\33[33m%.*s\33[0;2m%s\33[0m\n", equivFirstWordStart, equivStart,
+              equivFirstWordEnd - equivFirstWordStart, equivStart + equivFirstWordStart, equivStart + equivFirstWordEnd);
+          }
+        }
+      }
+      fclose(manual);
+    } else {
+      dup2(pipeFd[0], STDIN_FILENO);
+      close(pipeFd[0]);
+      close(pipeFd[1]);
+      fclose(manual);
+      execlp("less", "less", "-R", NULL);
+    }
+  }
   exit(EXIT_SUCCESS);
 }
 
 
 void Version(void)
 /*
-  Affiche la version du programme et puis termine par exit(). Utilise
-  la commande: sed.
+  gengraph -version
 */
 {
-  cmd_string s;
-  sprintf(s, "< %s sed -n 's/.*– v\\([0-9]*[.][0-9]*\\) –.*/\\1/p'", GetDataFilePath("MANUAL.txt"));
-  system(s);
+  FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
+  if (manual == NULL) {
+    Erreur(53);
+  }
+  cmd_string line;
+  if (fgets(line, CMDMAX, manual) != NULL) {
+    cstring beforeVersionStr = " – v",
+      beforeVersionPtr = strstr(line, beforeVersionStr);
+    if (beforeVersionPtr == NULL) {
+      printf("Erreur : impossible de trouver le numéro de version dans le manuel.\nVeuillez réinstaller l'application.\n");
+    } else {
+      cstring versionPtr = beforeVersionPtr + strlen(beforeVersionStr),
+        afterVersionPtr = strstr(versionPtr + 1, " – ");
+      if (afterVersionPtr == NULL) {
+        afterVersionPtr = versionPtr + strlen(versionPtr);
+      } else {
+        printf("%.*s\n", (int)(afterVersionPtr - versionPtr), versionPtr);
+      }
+    }
+  }
+  fclose(manual);
   exit(EXIT_SUCCESS);
 }
 
@@ -523,7 +599,7 @@ string TopChrono(int i)
   par exemple avec TopChrono(0). Si i<0, alors les pointeurs alloués
   par l'initialisation sont désalloués. La durée maximale est limitée
   à 100 jours. Si une erreur se produit (durée supérieure ou erreur
-  avec gettimeofday()), alors on renvoie la chaîne "--error--".
+  dans l'obtention du temps), alors on renvoie la chaîne "--error--".
 
   Exemple d'usage:
 
@@ -532,14 +608,14 @@ string TopChrono(int i)
     printf("time=%s\n",TopChrono(0)); // affiche le temps écoulé
     TopChrono(-1); // libère les pointeurs alloués
 
-  On n'utilise pas clock() qui est limité à 72 minutes. Pour des durées
-  en micro secondes mais plus beaucoup plus longues, il faut utiliser
+  clock() est limité à 72 minutes sur les systèmes 32 bits. Pour des durées
+  en microsecondes mais plus beaucoup plus longues, il faut utiliser
   gettimeofday() comme ceci:
 
   gettimeofday(&t0,NULL);
   ...
   gettimeofday(&t1,NULL);
-  long long t = (t1.tv_sec-t0.tv_sec)*1000000LL + t1.tv_usec-t0.tv_usec;
+  int64_t t = (int64_t)(t1.tv_sec-t0.tv_sec)*1000000 + t1.tv_usec-t0.tv_usec;
 */
 {
   if(i>=CHRONOMAX) Erreur(26);
@@ -547,7 +623,8 @@ string TopChrono(int i)
   /* variables globales, locale à la fonction */
   static int first=1; /* =1 ssi c'est la 1ère fois qu'on exécute la fonction */
   static string str[CHRONOMAX];
-  static struct timeval last[CHRONOMAX],tv;
+  static struct timeval last[CHRONOMAX];
+  struct timeval tv;
   int j;
 
   if(i<0){ /* libère les pointeurs */
@@ -570,35 +647,35 @@ string TopChrono(int i)
   }
 
   /* t=temps en 1/1000" écoulé depuis le dernier appel à TopChrono(i) */
-  long t=(tv.tv_sec-last[i].tv_sec)*1000L + (tv.tv_usec-last[i].tv_usec)/1000L;
+  int64_t t=(int64_t)(tv.tv_sec-last[i].tv_sec)*1000 + (tv.tv_usec-last[i].tv_usec)/1000;
   last[i]=tv; /* met à jour le chrono interne i */
-  if((t<0L)||(err)) t=LONG_MAX; /* temps erroné */
+  if((t<0)||(err)) t=LONG_MAX; /* temps erroné */
 
   /* écrit le résultat dans str[i] */
   for(;;){ /* pour faire un break */
     /* ici t est en millième de seconde */
-    if(t<1000L){ /* t<1" */
+    if(t<1000){ /* t<1" */
       sprintf(str[i],"0\"%03li",t);
       break;
     }
-    t /= 10L; /* t en centième de seconde */
-    if(t<6000L){ /* t<60" */
-      sprintf(str[i],"%li\"%02li",t/100L,t%100L);
+    t /= 10; /* t en centième de seconde */
+    if(t<6000){ /* t<60" */
+      sprintf(str[i],"%li\"%02li",t/100,t%100);
       break;
     }
-    t /= 10L; /* t en dixième de seconde */
-    if(t<36000L){ /* t<1h */
-      sprintf(str[i],"%li'%02li\"%li",t/360L,(t/10L)%60L,t%10L);
+    t /= 10; /* t en dixième de seconde */
+    if(t<36000){ /* t<1h */
+      sprintf(str[i],"%li'%02li\"%li",t/360,(t/10)%60,t%10);
       break;
     }
-    t /= 10L; /* t en seconde */
-    if(t<86400L){ /* t<24h */
-      sprintf(str[i],"%lih%02li'%02li\"",t/3600L,(t/60L)%60L,t%60L);
+    t /= 10; /* t en seconde */
+    if(t<86400){ /* t<24h */
+      sprintf(str[i],"%lih%02li'%02li\"",t/3600,(t/60)%60,t%60);
       break;
     }
-    t /= 60L; /* t en minute */
+    t /= 60; /* t en minute */
     if(t<144000){ /* t<100 jours */
-      sprintf(str[i],"%lid%02lih%02li'",t/1440L,(t/60L)%24L,t%60L);
+      sprintf(str[i],"%lid%02lih%02li'",t/1440,(t/60)%24L,t%60);
       break;
     }
     /* error ... */

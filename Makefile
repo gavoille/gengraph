@@ -48,8 +48,10 @@ $(BINDIR)/MANUAL.txt: MANUAL.txt | $(BINDIR)
 	cp -f $< $@
 
 _build/gengraph.html: _build/tools/generate-html-manual tools/manual-template.html MANUAL.txt CHANGELOG.txt | _build
-	./$< tools/manual-template.html MANUAL.txt CHANGELOG.txt > $@
+	./$^ > $@
 
+_build/tools/generate-html-manual: CFLAGS += -iquote src
+_build/tools/generate-html-manual: $(OBJDIR)/manual_parsing.o
 _build/tools/%: tools/%.c | _build/tools
 	$(LINK.c) $^ $(LOADLIBES) $(LDLIBS) -o $@
 
