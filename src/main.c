@@ -1669,7 +1669,7 @@ int kautz(query* const Q)
       Q->n *= t;
       x *= b;
     }
-    TEST_n; // fin si n<0
+    TEST_n(); // fin si n<0
     Q->param[2]=x;    /* #sommets de De Bruijn */
     Q->param[3]=Q->n; /* #sommets de Kautz */
     ALLOC2(Q->rep,Q->n,1);
@@ -1767,7 +1767,7 @@ int ggosset(query* const Q)
       Q->n *= Binom(m,p);
       m -= p; // m=d-sum_{j<i}d_i
     }
-    TEST_n; // fin si graphe vide
+    TEST_n(); // fin si graphe vide
     ALLOC2(Q->rep,Q->n,d); // vecteur de taille d représentant les sommets
     NALLOC(int,P,d); // tableau intermédiaire
     ALLOC2(S,k,d); // on réserve k tableaux (sous-ensembles) de taille <= d
@@ -2879,7 +2879,7 @@ int unok(query* const Q)
         else printf("N "),e++;                                          \
       }                                                                 \
       if(e==4) printf("%s\n",s);                                        \
-      PRINTN;                                                           \
+      printf("\n");                                                     \
       for(v=u+1,e=1;v<zn;v++)                                           \
         e=e&&((Z[u].d[0]!=Z[v].d[0])||(Z[u].d[1]!=Z[v].d[1]));          \
       if(e==0) printf("%s\n",s);                                        \
@@ -2916,7 +2916,7 @@ int unok(query* const Q)
         e=e&&(T[u].C[c1]->d[j]<T[u].C[c2]->d[j]);                       \
         e=e&&(T[u].C[c1]->d[1-j]==T[u].C[c2]->d[1-j]);                  \
       }                                                                 \
-      PRINTN;                                                           \
+      printf("\n");                                                     \
       if(e==0) printf("%s\n",s);                                        \
     }                                                                   \
   }while(0)
@@ -3235,7 +3235,7 @@ int wpsl(query* const Q)
 
     for(;n--;){
 
-      DEBUG(PRINT(n);wpsl_DEBUG;PAUSE;);
+      DEBUG(PRINT(n);wpsl_DEBUG;PAUSE(););
 
       // choisit un bloc B dans T
       if(unif) B=T+randomu(tn); // tirage uniforme dans T
@@ -3426,7 +3426,7 @@ int wpsl(query* const Q)
 
     } // fin du répéter n fois ...
 
-    DEBUG(printf("Fin:\n");wpsl_DEBUG;PAUSE;);
+    DEBUG(printf("Fin:\n");wpsl_DEBUG;PAUSE(););
 
     ////////////////////////////////////////////////
     // ici les tableaux T et Z ont été construits //
@@ -6650,7 +6650,7 @@ int bdrg(query* const Q)
     c=Q->param[0]; /* c=2*t=nombre de valeurs dans param[] sans le premier */
     if(c&1) RET_n(0); /* il faut un nombre paires de valeurs */
     for(Q->n=0,k=1;k<=c;k+=2) Q->n+=Q->param[k]; /* Q->n=nombre de sommets */
-    TEST_n; // fin si graphe vide
+    TEST_n(); // fin si graphe vide
     Q->G=new_graph(Q->n); /* crée le graphe (non vide) */
     for(k=u=0;k<c;k+=2){ /* alloue les listes */
       if(Q->param[k+2]>0) u0=u; /* mémorise un sommet avec un degré d_i>0 */
@@ -6805,7 +6805,7 @@ int fdrg(query* const Q)
     if((c&1)||(c<0)) RET_error(6); // il faut un nombre paires de valeurs
     Q->n=graphical(Q->param+1,c/2); // Q->n=nombre de sommets
     if(Q->n<0) RET_error(34); // erreur: séquence non graphique
-    TEST_n; // fin si graphe vide (si n=0)
+    TEST_n(); // fin si graphe vide (si n=0)
     int u,v,i,j,k,t,d,vi,vj,ui,uj,e,p,nv,nh;
 
     /* calcule le nombre M de mini-sommets, pour les ALLOC() suivants */
@@ -10213,7 +10213,7 @@ int main(int const argc, cstring argv[])
 
       printf("\ndepth: %i",m);
       if(m==GRAPH.NF-1) printf(" (hamiltonian path!)");
-      PRINTN;
+      printf("\n");
       PrintDistribution(p->H,GRAPH.NF,-2,"- depth");
 
       /*

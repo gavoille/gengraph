@@ -7,6 +7,38 @@ double VSIZESTD=0.05, VSIZEXY=0.12, LEN=1.0;
 cli_data CLI;
 
 
+/*
+  Effacer :
+    \ec   -> réinitialiser (effacer) complètement la console (comme clear)
+    \e[2J -> écrire un écran de lignes vides
+    \e[K  -> effacer la fin de la ligne
+
+  Déplacer le curseur :
+    \e[H        -> tout en haut à gauche
+    \e[<n><dir> -> de n cases dans la direction dir
+    Directions : A -> haut ; B -> bas ; C -> droite ; D -> gauche
+
+  Mise en forme :
+    \e[<1>;<2>;...;<n>m
+    Possibilités : <mode> entre 0 et 9 ; <cible><couleur> avec couleur entre 0 et 7
+    Cibles : 3 -> texte ; 4 -> fond
+    Commandes Bash pour tout voir :
+      for i in `seq 0 9`; do
+        printf '\\e['$i'm -> \e['$i'mHello, World!\e[0m\t\t'
+        printf '\\e[33;40;'$i'm -> \e[33;40;'$i'mHello, World!\e[0m\n'
+      done
+      for i in `seq 0 7`; do
+        printf '\\e[3'$i'm -> \e[3'$i'mHello, World!\e[0m\t\t'
+        printf '\\e[4'$i'm -> \e[4'$i'mHello, World!\e[0m\n'
+      done
+
+  Tableaux :
+    ┌┬┬─┐
+    ├┼┤ │
+    └┴┴─┘
+*/
+
+
 void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
 {
   static string const messages[] = {
@@ -273,10 +305,9 @@ void Grep(int i)
     }
     do {
       printf("%s", line);
-    } while (fgets(line, CMDMAX, manual) != NULL && strspn(line, " .") > prefixLen);
-    printf("\n");
+    } while (fgets(line, CMDMAX, manual) != NULL && (strcmp(line, "\n") == 0 || strspn(line, " .") > prefixLen));
   } else {
-    printf("Erreur : argument incorrect.\nAide sur %s non trouvée.\n", word);
+    printf("Erreur : argument incorrect.\nAide sur « %s » non trouvée.\n", word);
   }
   fclose(manual);
 
