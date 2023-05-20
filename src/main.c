@@ -738,7 +738,7 @@ int* power_law_seq(int n, double t, int *T){
                        ...;                                     }
 
   Rem3: Il faut éviter de traiter l'erreur directement dans QUERY_INIT
-  avec Erreur(...) car les fonctions peuvent s'appeler en cascade, et
+  avec FatalError(...) car les fonctions peuvent s'appeler en cascade, et
   on peut ne plus comprendre d'où vient l'erreur. C'est à l'appelant
   de gérer l'erreur (en récupérant le code d'erreur et en prenant la
   décision qui s'impose. Dans la plupart des cas on peut se contenter
@@ -1129,7 +1129,7 @@ int ring(query* const Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    for(u=2;u<t;u++) if(Q->param[u]<-n) Erreur(6); // paramètre incorrect
+    for(u=2;u<t;u++) if(Q->param[u]<-n) FatalError(6); // paramètre incorrect
     RET_n(n);
 
   case QUERY_ADJ:;
@@ -1159,8 +1159,8 @@ int cage(query* const Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if(k<1) Erreur(6); // paramètre incorrect
-    for(int i=0;i<k;i++) if(Q->param[i+2]<-n) Erreur(6); // paramètre incorrect
+    if(k<1) FatalError(6); // paramètre incorrect
+    for(int i=0;i<k;i++) if(Q->param[i+2]<-n) FatalError(6); // paramètre incorrect
     RET_n(n);
 
   case QUERY_ADJ:
@@ -1270,8 +1270,8 @@ int grid(query* const Q)
     return 0;
 
   case QUERY_INIT:
-    if(d<0) Erreur(6); // paramètre incorrect
-    if(d>DIMAX) Erreur(4);
+    if(d<0) FatalError(6); // paramètre incorrect
+    if(d>DIMAX) FatalError(4);
     free(Q->wrap); ALLOC(Q->wrap,d);
     for(Q->n=1,k=0;k<d;k++){
       p=Q->param[k+1];
@@ -1321,7 +1321,7 @@ int klein(query* const Q)
     return free_pos(Q);
 
   case QUERY_INIT:
-    if((p<1)||(q<1)) Erreur(6);
+    if((p<1)||(q<1)) FatalError(6);
     SET_n(p*q);
     ALLOCZ(Q->xpos,Q->n,_i%q); // fixe les coordonnées X
     ALLOCZ(Q->ypos,Q->n,_i/q); // fixe les coordonnées Y
@@ -1423,7 +1423,7 @@ int collatz(query* const Q)
   case QUERY_INIT:
     Q->k=1; // pour adjacency_rep()
     int u=Q->param[0]; // il faut u impair >= 3
-    if((u<3)||((u&1)==0)) Erreur(6); // paramètre incorrect
+    if((u<3)||((u&1)==0)) FatalError(6); // paramètre incorrect
     int const k=(u>>1); // k=nombre de paramètres a_i,b_i
     int n=Q->param[1],b=(n>=0),i,t,tmax,s,w,m;
     if(n==0) RET_n(0); // graphe vide
@@ -1437,9 +1437,9 @@ int collatz(query* const Q)
       s=1;
       t=tmax=n;
       for(i=0;i<k;i++) // vérifie que les a_i sont tous non-nuls
-        if(Q->param[2+(i<<1)]==0) Erreur(6); // paramètre incorrect
+        if(Q->param[2+(i<<1)]==0) FatalError(6); // paramètre incorrect
       for(i=0;i<k;i++) // vérifie que aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i
-        if((Q->param[2+(i<<1)]*i+Q->param[3+(i<<1)])%k) Erreur(18);
+        if((Q->param[2+(i<<1)]*i+Q->param[3+(i<<1)])%k) FatalError(18);
     }else{
       s=-n;
       t=s<<1; // taille de wrap = 2|n| au départ
@@ -1520,7 +1520,7 @@ int rplg(query* const Q)
   case QUERY_INIT:
     SET_n(Q->param[0]);
     int const t=Q->dparam[0];
-    if(t<=1) Erreur(6); // paramètre incorrect
+    if(t<=1) FatalError(6); // paramètre incorrect
     double const n=Q->n;
     double const c=1.0/(t-1.0);
     double s=0;
@@ -1755,7 +1755,7 @@ int ggosset(query* const Q)
 
     /* calcule d=∑_i d_i pour accélérer l'adjacence */
     for(d=t=0;t<k;t++){
-      p=Q->param[2+2*t]; if(p<1) Erreur(6); // paramètre incorrect
+      p=Q->param[2+2*t]; if(p<1) FatalError(6); // paramètre incorrect
       d+=p;
     }
     Q->param[1+Q->param[0]]=d; // écrit la somme à la fin des paramètres
@@ -3192,7 +3192,7 @@ int wpsl(query* const Q)
     int const dx=Q->param[2]-1; // = largeur de la grille (en #cases)
     int const dy=Q->param[1]-1; // = hauteur de la grille (en #cases)
     int n=Q->param[0]; // = nombre d'étapes
-    if((dx<1)||(dy<1)||(n<0)) Erreur(6); // paramètre incorrect
+    if((dx<1)||(dy<1)||(n<0)) FatalError(6); // paramètre incorrect
     int const dual=((Q->param[3]&1)>0); // dual (=1) ou pas
     int const unif=((Q->param[3]&2)>0); // uniforme (=1) ou pas (surface)
     int const diss=((Q->param[3]&4)>0); // dissection (=1) ou pas (croix)
@@ -3965,7 +3965,7 @@ int squashed(query* const Q)
     return free_rep(Q);
 
   case QUERY_NAME:
-    if(k>NAMEMAX) Erreur(17);
+    if(k>NAMEMAX) FatalError(17);
     VIDE(Q->name);
     t=0;
     while(k--)
@@ -5345,7 +5345,7 @@ int ringarytree(query* const Q)
       while(Q->i>0){
         Q->i--;t--;t/=d;
         p+=sprintf(Q->name+p,"%i",Q->i/t); /* écrit le numéro du fils f=i/t */
-        if(p>NAMEMAX) Erreur(17);
+        if(p>NAMEMAX) FatalError(17);
         Q->i%=t;
         d=k; /* maintenant d=k */
         if((v)&&(Q->i>0)) p+=sprintf(Q->name+p,","); /* ajoute une "," */
@@ -5498,7 +5498,7 @@ int rectree(query* const Q)
           n=n_rectree(p-f[i],f,d); // taille du fils i
           if((s<=x)&&(x<s+n)){ // x est dans le le fils i
             t += sprintf(Q->name+t,"%i",i); // écrit le numéro du fils i
-            if(t>NAMEMAX) Erreur(17); // nom trop long
+            if(t>NAMEMAX) FatalError(17); // nom trop long
             x -= s;
             p -= f[i]; // hauteur du fils i
             if((y)&&(x>0)) t += sprintf(Q->name+t,","); // ajoute une ","
@@ -6518,7 +6518,7 @@ int tree_part(query* const Q)
     return 0;
 
   case QUERY_INIT:
-    if(SETT.VARIANT<0||SETT.VARIANT>1) Erreur(50);
+    if(SETT.VARIANT<0||SETT.VARIANT>1) FatalError(50);
     int const n=Q->param[0];
     int const k=Q->param[1];
     if(n<=0||k<=0||k>n) RET_n(0);
@@ -6593,7 +6593,7 @@ int tree_binom(query* const Q)
     return 0;
 
   case QUERY_INIT:
-    if(SETT.VARIANT<0||SETT.VARIANT>1) Erreur(50);
+    if(SETT.VARIANT<0||SETT.VARIANT>1) FatalError(50);
     int const n=Q->param[0];
     int const k=Q->param[1];
     if(n<1||k<0||k>n) RET_n(0);
@@ -7324,7 +7324,7 @@ int kout(query* const Q)
   case QUERY_INIT:;
     int const n=Q->param[0];
     int const k=Q->param[1];
-    if((k<1)||(k>=n)) Erreur(6); // paramètre incorrect
+    if((k<1)||(k>=n)) FatalError(6); // paramètre incorrect
     SET_n(n);
     Q->k=-k; // pour adjacency_rep()
     ALLOC2(Q->rep,n,k);
@@ -7959,7 +7959,7 @@ void Out(query* const Q)
     case F_xy:;
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->xpos/Q->ypos par défaut , soit 6 digits
       if(SETT.HEADER) Header(3);
-      if((Q->xpos==NULL)||(Q->ypos==NULL)) Erreur(8);
+      if((Q->xpos==NULL)||(Q->ypos==NULL)) FatalError(8);
       printf("%i\n",GRAPH.NF); // nombre de sommets final
       if(SETT.ROUND>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
         x=0; while(x<GRAPH.NF && Q->xpos[x]==floor(Q->xpos[x]) && Q->ypos[x]==floor(Q->ypos[x])) x++;
@@ -8033,7 +8033,7 @@ void Out(query* const Q)
       printf("</html>\n");
       return;
 
-    default: Erreur(5); /* normalement sert à rien */
+    default: FatalError(5); /* normalement sert à rien */
 
     }
     return; // termine QUERY_END
@@ -8092,7 +8092,7 @@ void Out(query* const Q)
 static inline double CheckProba(double const p)
 /* Vérifie que p est bien une probabilité */
 {
-  if((p<0)||(p>1)) Erreur(38);
+  if((p<0)||(p>1)) FatalError(38);
   return p;
 }
 
@@ -8507,18 +8507,18 @@ void RS_Start(string const nom,string const type,graph* const G)
   printf("- date: %s\n",DateHeure());
   printf("- seed: %u\n",SETT.SEED);
   printf("- time for loading/generating the graph: %s\n",TopChrono(1));
-  if(nb_edges(G)<1) Erreur(36); // il faut au moins 1 arête
+  if(nb_edges(G)<1) FatalError(36); // il faut au moins 1 arête
   param_dfs *X=dfs(G,0,NULL);
   int c=X->nc;
   free_param_dfs(X);
-  if(c!=1) Erreur(11); // il doit être connexe
+  if(c!=1) FatalError(11); // il doit être connexe
   printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
   int *R=SortGraph(SETT.GF,1);
   printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
   printf("- #nodes: %i\n",G->n);
   printf("- #edges: %i\n",G->m); // G->m est a jour
   printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
-  if(!R[6]) Erreur(31); /* le graphe doit être simple */
+  if(!R[6]) FatalError(31); /* le graphe doit être simple */
   string s;
   char t[128];
   s="?";
@@ -8623,7 +8623,7 @@ int main(int const argc, cstring argv[])
            if EQUAL("load"){ ...; goto fin; }
            if EQUAL("unif"){ ...; goto fin; }
            ...
-           Erreur(...);
+           FatalError(...);
          }
 
       4. option avec plusieurs variantes et argument:
@@ -8634,7 +8634,7 @@ int main(int const argc, cstring argv[])
            if EQUAL("load"){ ...; goto fin; }
            if EQUAL("unif"){ ...; goto fin; }
            ...
-           Erreur(...);
+           FatalError(...);
          }
 
   ******************************************************************/
@@ -8682,7 +8682,7 @@ int main(int const argc, cstring argv[])
       }
     if EQUAL("-shift"){ i++;
         SETT.SHIFT=atoi(GetArgInc(&i));
-        if(SETT.SHIFT<0) Erreur(6);
+        if(SETT.SHIFT<0) FatalError(6);
         goto fin;
       }
     if EQUAL("-pos"){ i++;
@@ -8711,11 +8711,11 @@ int main(int const argc, cstring argv[])
             goto fin;
           }
         if EQUAL("attr"){ i++;
-            if(SETT.DOTATTR) Erreur(51); /* une seule option possible */
+            if(SETT.DOTATTR) FatalError(51); /* une seule option possible */
             SETT.DOTATTR=GetArgInc(&i); /* pointe sur l'attribut */
             goto fin;
           }
-        Erreur(49);
+        FatalError(49);
         goto fin;
       }
     if EQUAL("-norm"){ NextArg(&i);
@@ -8731,7 +8731,7 @@ int main(int const argc, cstring argv[])
             if(SETT.NORM_poly<3) SETT.NORM=NORM_L2;
             goto fin;
           }
-        if(SETT.NORM==NORM_FAIL) Erreur(43);
+        if(SETT.NORM==NORM_FAIL) FatalError(43);
         i++;
         goto fin;
       }
@@ -8753,13 +8753,13 @@ int main(int const argc, cstring argv[])
         if(SETT.CAPTION) free(SETT.CAPTION); // si SETT.CAPTION déjà allouée
         string s=strdup(c);
         k=gsub(s,"%SEED","%u");
-        if(k>1) { free(s); Erreur(35); }
+        if(k>1) { free(s); FatalError(35); }
         if(k==1) { SETT.CAPTION = my_asprintf(s, SETT.SEED); free(s); }
         if(k==0) SETT.CAPTION = s;
         goto fin;
       }
     if EQUAL("-variant"){ i++;
-        if(SETT.VARIANT) Erreur(52); // présence d'une autre option -variant
+        if(SETT.VARIANT) FatalError(52); // présence d'une autre option -variant
         SETT.VARIANT=atoi(GetArgInc(&i));
         goto fin;
       }
@@ -8782,7 +8782,7 @@ int main(int const argc, cstring argv[])
             goto fin; }
         if EQUAL("pal"){ NextArg(&i); /* teste si arg après pal existe bien */
             SETT.VCOLOR |= 0x8; /* set bit-3 */
-            if(strlen(CLI.argv[i])>=(int)(sizeof(COLOR.PARAM_PAL)/sizeof(char))) Erreur(20);
+            if(strlen(CLI.argv[i])>=(int)(sizeof(COLOR.PARAM_PAL)/sizeof(char))) FatalError(20);
             strcpy(COLOR.PARAM_PAL,GetArgInc(&i)); /* COLOR.PARAM_PAL=CLI.argv[i] */
             goto fin; }
         if EQUAL("list"){ i++;
@@ -8790,7 +8790,7 @@ int main(int const argc, cstring argv[])
             SETT.CHECK=max(SETT.CHECK,CHECK_ON);
             SETT.FORMAT = F_dot;
             goto fin; }
-        Erreur(9);
+        FatalError(9);
       }
     if EQUAL("-format"){ NextArg(&i);
         SETT.FORMAT=-1; /* sentiennelle pour savoir si on a trouvé le SETT.FORMAT */
@@ -8812,7 +8812,7 @@ int main(int const argc, cstring argv[])
             if EQUAL("dot") SETT.FORMAT=F_dot; /* si "dot" seul */
             else PipeDot(i); /* se termine par system() & exit() */
           }
-        if(SETT.FORMAT<0) Erreur(5); /* le format n'a pas été trouvé */
+        if(SETT.FORMAT<0) FatalError(5); /* le format n'a pas été trouvé */
         i++;
         goto fin;
       }
@@ -8892,11 +8892,11 @@ int main(int const argc, cstring argv[])
               if(s[g]=='b') v=0;  // border
               if(s[g]=='h') v=+1; // handle
               if(s[g]=='c') v=-1; // crosscap
-              if(v==2) Erreur(45); // caractère non reconnu
+              if(v==2) FatalError(45); // caractère non reconnu
               SETT.XYsurface[g++]=v;
-              if(g>SURFACEMAX) Erreur(45); // trop grand
+              if(g>SURFACEMAX) FatalError(45); // trop grand
             }
-            if(g%2) Erreur(45); // problème si g est impaire
+            if(g%2) FatalError(45); // problème si g est impaire
             SETT.XYsurfacesize=g;
             SETT.XYtype=XY_RPOLY; // génération dans un polygone
             SETT.XYpoly=2*g; // nombre de cotés du polygone = genre
@@ -8940,7 +8940,7 @@ int main(int const argc, cstring argv[])
             SETT.XYunique=1;
             goto fin;
           }
-        Erreur(1); /* l'option après -xy n'a pas été trouvée */
+        FatalError(1); /* l'option après -xy n'a pas été trouvée */
       }
     if EQUAL("-filter"){ NextArg(&i);
         SETT.FAMILY=File2Graph(CLI.argv[i],2); /* lit une famille ou un graphe */
@@ -9034,10 +9034,10 @@ int main(int const argc, cstring argv[])
             k=1-k; ReadRange("t",FPARAM); goto filter0; }
         if EQUAL("all"){ SETT.FTEST=ftest_vertex;
             ReadRange("t",FPARAM); goto filter0; }
-        Erreur(14); /* l'option après -filter n'a pas été trouvée */
+        FatalError(14); /* l'option après -filter n'a pas été trouvée */
       }
     if EQUAL("-check"){ NextArg(&i);
-        if(SETT.CHECK>CHECK_ON) Erreur(27); /* on ne devrait jamais avoir deux fois -check */
+        if(SETT.CHECK>CHECK_ON) FatalError(27); /* on ne devrait jamais avoir deux fois -check */
         if(CPARAM==NULL) ALLOC(CPARAM,PARAMSIZE); /* alloue les paramètres */
         if EQUAL("bfs"){
             SETT.CHECK=CHECK_BFS;
@@ -9082,7 +9082,7 @@ int main(int const argc, cstring argv[])
                   if EQUAL("prime")  { NextArg(&i); SETT.HASH=H_PRIME; break; }
                   if EQUAL("shuffle"){ NextArg(&i); SETT.HASH=H_SHUFFLE; break; }
                   if EQUAL("mod")    { NextArg(&i); SETT.HASH=H_MOD; break; }
-                  Erreur(40); /* option après "hash" non trouvé */
+                  FatalError(40); /* option après "hash" non trouvé */
                 }
               }
             SCENARIO.mode=SC_NONE; /* par défaut aucun scenario */
@@ -9110,7 +9110,7 @@ int main(int const argc, cstring argv[])
                       long p=atol(GetArgInc(&i));
                       SCENARIO.u=abs((int)p);
                       if(p<0L){
-                        if(-p>(long)INT_MAX) Erreur(46);
+                        if(-p>(long)INT_MAX) FatalError(46);
                         SCENARIO.mode=SC_PAIR;
                       }else{
                         SCENARIO.mode=SC_UV;
@@ -9119,7 +9119,7 @@ int main(int const argc, cstring argv[])
                       i--;NextArg(&i);
                       break;
                     }
-                  Erreur(41);
+                  FatalError(41);
                 }
               }
             if EQUAL("cluster"){ SETT.CHECK=CHECK_RS_CLUSTER; goto check0; }
@@ -9132,7 +9132,7 @@ int main(int const argc, cstring argv[])
                 MEM(CPARAM,0,double)=atof(GetArgInc(&i));
                 goto fin;
               }
-            Erreur(39);
+            FatalError(39);
           }
         if EQUAL("dfs"){ SETT.CHECK=CHECK_DFS; goto check0; }
         if EQUAL("bellman"){ SETT.CHECK=CHECK_BELLMAN; goto check0; }
@@ -9163,7 +9163,7 @@ int main(int const argc, cstring argv[])
         if EQUAL("diameter"){ SETT.CHECK=CHECK_DIAMETER; goto check_fin; }
         if EQUAL("volm"){ SETT.CHECK=CHECK_VOLM; goto check_fin; }
         if EQUAL("radius"){ SETT.CHECK=CHECK_RADIUS; goto check_fin; }
-        Erreur(12); /* l'option après -check n'a pas été trouvée */
+        FatalError(12); /* l'option après -check n'a pas été trouvée */
       }
 
     /*******************/
@@ -9328,7 +9328,7 @@ int main(int const argc, cstring argv[])
         if(EQUAL("neo")   ||EQUAL("ne")) Q->param[0]=ALK_NEO;
         if(EQUAL("sec")   ||EQUAL("se")) Q->param[0]=ALK_SEC;
         if(EQUAL("tert")  ||EQUAL("te")) Q->param[0]=ALK_TER;
-        if(Q->param[0]<0) Erreur(6);
+        if(Q->param[0]<0) FatalError(6);
         i++;
         Q->param[1]=atoi(GetArgInc(&i));
         goto fin;
@@ -9704,7 +9704,7 @@ int main(int const argc, cstring argv[])
     if EQUAL("plrg"){ i++;
         Q->adj=bdrg;
         int *S=power_law_seq(atoi(GetArgInc(&i)),atof(GetArgInc(&i)),NULL);
-        if(S==NULL) Erreur(6);
+        if(S==NULL) FatalError(6);
         // attention ! S pourrait être de taille < PARMAX
         if(S[0]+1<PARMAX) REALLOC(S,PARMAX);
         free(Q->param); Q->param=S;
@@ -9966,19 +9966,19 @@ int main(int const argc, cstring argv[])
 
   fin:
     if(j==i){
-      if PREFIX("-") Erreur(2); /* option non trouvée */
-      Erreur(10); /* graphe non trouvé */
+      if PREFIX("-") FatalError(2); /* option non trouvée */
+      FatalError(10); /* graphe non trouvé */
     }
 
   } /* fin du while(i<CLI.argc) ... */
 
-  if((Q->adj==NULL)&&(SETT.FAMILY==NULL)) Erreur(10); // graphe non trouvé
+  if((Q->adj==NULL)&&(SETT.FAMILY==NULL)) FatalError(10); // graphe non trouvé
   if(SETT.FAMILY) goto check; // cas d'une option -filter, on saute à la fin
 
   /* options qui ne vont pas ensemble */
 
-  if((SETT.LOADC)&&(SETT.PERMUTE||Q->not)) Erreur(29); // options incompatibles
-  if((SETT.LOADC)&&(SETT.CHECK<=CHECK_ON)) Erreur(30); // manque -check
+  if((SETT.LOADC)&&(SETT.PERMUTE||Q->not)) FatalError(29); // options incompatibles
+  if((SETT.LOADC)&&(SETT.CHECK<=CHECK_ON)) FatalError(30); // manque -check
 
 
   /***********************************
@@ -9992,7 +9992,7 @@ int main(int const argc, cstring argv[])
      (Q->xpos,Q->ypos) si graphe géométrique */
 
   Q->code=QUERY_INIT; Q->seed=SETT.SEED; // seed au moment de l'initialisation du graphe
-  if(Q->adj(Q)&&(Q->error)) Erreur(Q->error); // exécute l'init, vérifie code erreur
+  if(Q->adj(Q)&&(Q->error)) FatalError(Q->error); // exécute l'init, vérifie code erreur
   if(Q->n<0) Q->n=0; // ne devrait jamais arriver
 
   if(SETT.LOADC){ SETT.GF=Q->G; GRAPH.NF=Q->n; Q->adj=NULL; goto check; } // saute la génération d'arêtes
@@ -10025,7 +10025,7 @@ int main(int const argc, cstring argv[])
 
     if(Q->G==NULL){ // si Q->G n'existe pas
       Q->code=QUERY_GRAPH; // essaye de génèrer le graphe
-      if(Q->adj(Q) || Q->G==NULL) Erreur(25); // pb: -fast sans fonction QUERY_GRAPH
+      if(Q->adj(Q) || Q->G==NULL) FatalError(25); // pb: -fast sans fonction QUERY_GRAPH
     }// ici Q->G existe
 
     /* ne teste que les arêtes de Q->G en O(m+n) */
@@ -10127,7 +10127,7 @@ int main(int const argc, cstring argv[])
      Q->G. Or on veut conserver SETT.GF=Q->G précisément. */
 
   if(SETT.CHECK){
-    if((SETT.GF==NULL)||(SETT.GF->n!=GRAPH.NF)) Erreur(32); /* ne devrait jamais arriver */
+    if((SETT.GF==NULL)||(SETT.GF->n!=GRAPH.NF)) FatalError(32); /* ne devrait jamais arriver */
 
     switch(SETT.CHECK){
 
@@ -10231,7 +10231,7 @@ int main(int const argc, cstring argv[])
     }break;
 
     case CHECK_BELLMAN:{
-      if(!InitWeights(SETT.GF,IWPOS)) Erreur(6);
+      if(!InitWeights(SETT.GF,IWPOS)) FatalError(6);
       int u;
       double dk,sk,d,t,s=0;
       param_bellman *p=Bellman_Ford(SETT.GF,MEM(CPARAM,0,int),NULL);
@@ -10279,7 +10279,7 @@ int main(int const argc, cstring argv[])
          n=20; sm=1.97; s=0; i=0; while [[ $(echo "$s <= $sm" | bc) -eq 1 ]]; do s=$(./gengraph dtheta $n 6 -format no -seed $i -check stretch | grep -e "maximum stretch:" | awk '{print $3}'); echo "n=$n, stretch=$s, seed=$i"; i=$((i+1)); done
 
       */
-      if(!InitWeights(SETT.GF,IW_GEO)) Erreur(44);
+      if(!InitWeights(SETT.GF,IW_GEO)) FatalError(44);
       else{
         //TopChrono(0);
         int u,v,w,a,b,x,um,vm,z;
@@ -10430,7 +10430,7 @@ int main(int const argc, cstring argv[])
       // on supprime tous les arcs décroissant
       // on aurait pu ensuite faire un simple DFS
       param_bellman *p=new_param_bellman(GRAPH.NF);
-      if(!InitWeights(SETT.GF,IWPOS)) Erreur(6);
+      if(!InitWeights(SETT.GF,IWPOS)) FatalError(6);
       HalfGraph(SETT.GF,1); // u->v avec u<v, attention! SETT.GF est modifié
       NALLOC(int,M,GRAPH.NF); // M[u]=volume monotone de u
       int u,v;
@@ -10494,7 +10494,7 @@ int main(int const argc, cstring argv[])
       path *P=new_path(SETT.GF,NULL,GRAPH.NF); /* chemin vide d'au plus GRAPH.NF sommets */
       P->P[0]=MEM(CPARAM,0,int);           /* sommet début */
       P->P[1]=MEM(CPARAM,sizeof(int),int); /* sommet fin */
-      if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=GRAPH.NF)||(P->P[1]>=GRAPH.NF)) Erreur(37);
+      if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=GRAPH.NF)||(P->P[1]>=GRAPH.NF)) FatalError(37);
       int u,v=NextPath(SETT.GF,P,-1); /* initialise le premier chemin */
       while(v){
         for(u=0;u<P->n;u++) printf("%i ",P->P[u]);
@@ -10614,7 +10614,7 @@ int main(int const argc, cstring argv[])
       if(k==-1) k=ceil(sqrt((double)GRAPH.NF)); /* ici k>=1, toujours */
       if(k==-2) k=GRAPH.NF;
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
-      if(k<1) Erreur(6); /* k=0: valeur impossible */
+      if(k<1) FatalError(6); /* k=0: valeur impossible */
       if(SETT.VARIANT) printf("- variant: %i\n",SETT.VARIANT);
       BARRE;
 
@@ -10632,7 +10632,7 @@ int main(int const argc, cstring argv[])
       if(k==-1) k=ceil(Minimize(func1,&GRAPH.NF,1,GRAPH.NF,0)); /* ici k>=1 */
       if(k==-2) k=GRAPH.NF;
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
-      if(k<1) Erreur(6); /* il faut k>0 */
+      if(k<1) FatalError(6); /* il faut k>0 */
       if(SETT.VARIANT) printf("- variant: %i\n",SETT.VARIANT);
       BARRE;
 
@@ -10651,7 +10651,7 @@ int main(int const argc, cstring argv[])
       if(k==-1) k=ceil(Minimize(func1,&GRAPH.NF,1,GRAPH.NF,0)); /* ici k>=1 */
       if(k==-2) k=GRAPH.NF;
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
-      if(k<1) Erreur(6); /* il faut k>0 */
+      if(k<1) FatalError(6); /* il faut k>0 */
       BARRE;
 
       /* construit, teste, puis libère les tables */
@@ -10665,8 +10665,8 @@ int main(int const argc, cstring argv[])
 
       /* paramètre */
       double t=MEM(CPARAM,0,double); /* t=paramètre (exposant du RPLG) */
-      if((SETT.VARIANT<2)&&(0<t)&&(t<2)) Erreur(6); /* valeurs impossibles */
-      if((SETT.VARIANT==2)&&(t<1)) Erreur(6); /* valeurs impossibles */
+      if((SETT.VARIANT<2)&&(0<t)&&(t<2)) FatalError(6); /* valeurs impossibles */
+      if((SETT.VARIANT==2)&&(t<1)) FatalError(6); /* valeurs impossibles */
       printf("- parameter: %g\n",t);
       BARRE;
 
@@ -10682,7 +10682,7 @@ int main(int const argc, cstring argv[])
       /* paramètre */
       k=MEM(CPARAM,0,int); /* k=paramètre */
       printf("- parameter: %i\n",k); /* ici k>=0, toujours */
-      if(k<0) Erreur(6); /* k=0 est possible */
+      if(k<0) FatalError(6); /* k=0 est possible */
       BARRE;
 
       /* construit, teste, puis libère les tables */
@@ -10699,7 +10699,7 @@ int main(int const argc, cstring argv[])
       if(k==-1) k=ceil(sqrt((double)GRAPH.NF)); /* ici k>=1, toujours */
       k=min(k,GRAPH.NF); /* pas plus que le nombre de sommets */
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
-      if(k<=0) Erreur(6); /* k<=0: valeur impossible */
+      if(k<=0) FatalError(6); /* k<=0: valeur impossible */
       BARRE;
 
       /* construit, teste, puis libère les tables */
@@ -10709,7 +10709,7 @@ int main(int const argc, cstring argv[])
     }break;
 
     default: if(SETT.CHECK==CHECK_ON) break;
-      Erreur(47); // on ne devrait jamais avoir cette erreur
+      FatalError(47); // on ne devrait jamais avoir cette erreur
     }// fin du switch(SETT.CHECK)
 
     free(CPARAM),CPARAM=NULL; /* supprime les paramètres pour SETT.CHECK */

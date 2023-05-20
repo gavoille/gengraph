@@ -1101,7 +1101,7 @@ int *SortInt(int* T, int* R, int n, int a, int* m, int code)
 
   free(F);
   free(R);
-  Erreur(21);
+  FatalError(21);
   return NULL;
 }
 
@@ -1152,7 +1152,7 @@ graph* subdivision(graph* H, int n, int code)
     t=-1; // sentinelle
     if(code==SUBDIV_RAND)   t=n+m-1,s=1;
     if(code==SUBDIV_RAND1){ t=n, s=0; if(n<m) return GraphCopy(H); }
-    if(t<0) Erreur(50); // y'a un problème
+    if(t<0) FatalError(50); // y'a un problème
 
     R=Dyck(NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
     for(e=i=j=0;i<t;i++) // calcule la longueur des blocs

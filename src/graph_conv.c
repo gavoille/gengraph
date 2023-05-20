@@ -65,7 +65,7 @@ graph* List2Graph(list* L, int code)
       }
       n=v+1-u;
     }else{
-      if((u<0)||(v<0)) Erreur(22); /* il ne devrait pas avoir ici de valeur < 0 */
+      if((u<0)||(v<0)) FatalError(22); /* il ne devrait pas avoir ici de valeur < 0 */
       n=v+1;
     }
   }
@@ -172,7 +172,7 @@ graph* List2Family(list *L, int code)
   /* ici L=début du 1er graphe de la famille */
   for(i=0;i<n;i++){ /* pour chaque graphe */
     /* ici L pointe sur un élément (id,T_ID) */
-    if((L==NULL)||(L->type!=T_ID)) Erreur(13);
+    if((L==NULL)||(L->type!=T_ID)) FatalError(13);
     id=L->item; /* identifiant du graph i */
     T=L->next;
     if((code&16)==0) free(L); /* on libère l'élément (id,T_ID) */
@@ -270,12 +270,12 @@ list *File2List(cstring file)
   /* ouverture du fichier: file ou file:range */
 
   f=strcmp(file,"-")? fopen(file,"r"):stdin;
-  if(f==NULL){ /* on a pas réussit à ouvrir file */
+  if(f==NULL){ /* on n'a pas réussi à ouvrir file */
     fclose(f); /* il faut fermer le fichier, même si c'est NULL ! */
-    if((r=strchr(file,':'))==NULL) Erreur(7); /* est-ce file:range ? */
+    if((r=strchr(file,':'))==NULL) FatalError(7); /* est-ce file:range ? */
     *r='\0'; /* coupe file en (préfixe,r=range) */
     f=strcmp(file,"-")? fopen(file,"r"):stdin;
-    if(f==NULL) Erreur(7); /* on a pas réussit à ouvrir file */
+    if(f==NULL) FatalError(7); /* on n'a pas réussi à ouvrir file */
     *r++ = ':'; /* rétablit le nom de fichier original de file */
     ReadRange(r,range); /* lecture du range */
   }
@@ -323,7 +323,7 @@ list *File2List(cstring file)
       fseek(f,p,SEEK_SET);
       s=fgets(c,2,f); /* lit au plus un caractère */
       if((s==NULL)||(c[0]==' ')||(c[0]=='\n')) continue; /* ok si ' ' ou '\n' */
-      Erreur(28); /* mauvais format sinon */
+      FatalError(28); /* mauvais format sinon */
     }
 
     /* ici on a rien trouvé, mais read est faux */
@@ -357,7 +357,7 @@ graph* File2Graph(cstring file, int code)
 */
 {
   graph* G=List2Family(File2List(file),code&(63-16)); /* annule le bit-4 */
-  if(G==NULL) Erreur(15);
+  if(G==NULL) FatalError(15);
   return G;
 }
 

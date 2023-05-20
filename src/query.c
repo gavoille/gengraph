@@ -69,7 +69,7 @@ int InitXY(query* const Q)
       LoadXY(Q,SETT.FILEXY);
       break;
     }
-    if(SETT.XYratio<=0) Erreur(6); // paramètre incorrect
+    if(SETT.XYratio<=0) FatalError(6); // paramètre incorrect
     if(Q->n<0) Q->n=0;
     ALLOC(Q->xpos,Q->n);
     ALLOC(Q->ypos,Q->n);
@@ -91,7 +91,7 @@ int InitXY(query* const Q)
     case XY_PLAW:{
       /* loi puissance autour des graines choisies dans [0,1[ */
 
-      if(SETT.XYseedk<=0) Erreur(6); // paramètre incorrect
+      if(SETT.XYseedk<=0) FatalError(6); // paramètre incorrect
       ALLOC(SETT.XSEED,SETT.XYseedk);
       ALLOC(SETT.YSEED,SETT.XYseedk);
       double sx=0,sy=0; /* calcule (sx,sy), le barycentre des SETT.XYseedk graines */
@@ -134,7 +134,7 @@ int InitXY(query* const Q)
     case XY_MESH:
       /* grille de paramètre SETT.Xmesh x SETT.Ymesh */
 
-      if((SETT.Xmesh<=0)||(SETT.Ymesh<=0)) Erreur(6);
+      if((SETT.Xmesh<=0)||(SETT.Ymesh<=0)) FatalError(6);
       for(i=0;i<Q->n;i++) Q->xpos[i]=(double)(i%SETT.Xmesh),Q->ypos[i]=(double)(i/SETT.Xmesh);
       break;
 
@@ -187,7 +187,7 @@ int InitXY(query* const Q)
     case XY_RPOLY:{
       /* points dans un polygone convexe régulier */
 
-      if(SETT.XYpoly<3) Erreur(42);
+      if(SETT.XYpoly<3) FatalError(42);
       /*
         Principe:
 
@@ -396,7 +396,7 @@ int InitXY(query* const Q)
     2. Application des options
   *************************************/
 
-  if((Q->xpos==NULL)||(Q->ypos==NULL)) Erreur(8);
+  if((Q->xpos==NULL)||(Q->ypos==NULL)) FatalError(8);
   double sx,sy;
 
   if(SETT.XYnoiser>0) /* "noise" doit être avant "box" */
@@ -472,7 +472,7 @@ int LoadXY(query* const Q, cstring file)
   int n,i;
 
   if(strcmp(file,"-")) f=fopen(file,"r"); /* ouvre en lecture */
-  if(f==NULL) Erreur(7);
+  if(f==NULL) FatalError(7);
   i=fscanf(f,"%i",&n); /* lit n */
   if((n<0)||(i<0)) n=0;
   ALLOC(Q->xpos,n);

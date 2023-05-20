@@ -2,6 +2,7 @@ BINDIR = _build
 SRC = $(wildcard src/*.c)
 OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
 DEPFILES = $(SRC:src/%.c=_build/obj/deps/%.dep)
+MANUAL = MANUAL.txt CHANGELOG.txt
 
 CWARNINGS = -Wall -Wno-unknown-warning-option -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized
 CFLAGS = -std=gnu99 $(CWARNINGS) `pkg-config --cflags libbsd-overlay 2> /dev/null`
@@ -38,16 +39,16 @@ clean:
 split: _build/tools/split-gengraph_c
 	./$<
 
-$(BINDIR)/gengraph: $(OBJ) $(BINDIR)/MANUAL.txt
+$(BINDIR)/gengraph: $(OBJ) $(MANUAL:%=$(BINDIR)/%)
 	$(LINK.o) $(OBJ) $(LOADLIBES) $(LDLIBS) -o $@
 
 $(OBJDIR)/%.o: src/%.c | $(OBJDIR) _build/obj/deps
 	$(COMPILE.c) $(OUTPUT_OPTION) $(DEPFLAGS) $<
 
-$(BINDIR)/MANUAL.txt: MANUAL.txt | $(BINDIR)
+$(BINDIR)/%.txt: %.txt | $(BINDIR)
 	cp -f $< $@
 
-_build/gengraph.html: _build/tools/generate-html-manual tools/manual-template.html MANUAL.txt CHANGELOG.txt | _build
+_build/gengraph.html: _build/tools/generate-html-manual tools/manual-template.html $(MANUAL) | _build
 	./$^ > $@
 
 _build/tools/generate-html-manual: CFLAGS += -iquote src
@@ -64,17 +65,17 @@ include $(DEPFILES)
 
 .ONESHELL:
 
-merge: src/*.h src/*.c MANUAL.txt CHANGELOG.txt
+merge: src/*.h src/*.c $(MANUAL)
 	@
 	filename=gengraph.c
 	rm -f "$$filename"
-	echo "Merging src/*.h, src/*.c, MANUAL.txt and CHANGELOG.txt into $$filename..."
+	echo "Merging src/*.h, src/*.c, $(MANUAL) into $$filename..."
 	for file in src/*.h src/*.c; do
 		echo "/////-- $$file"$$'\n' >> "$$filename"
 		cat "$$file" >> "$$filename"
 		echo $$'\n' >> "$$filename"
 	done
-	for file in MANUAL.txt CHANGELOG.txt; do
+	for file in $(MANUAL); do
 		echo "/*****-- $$file"$$'\n' >> "$$filename"
 		cat "$$file" >> "$$filename"
 		echo $$'\n' >> "$$filename"
@@ -103,7 +104,7 @@ install: all
 	fi
 	echo "Installation configuration:"
 	echo "  _build/gengraph --> $$INSTALL_BINPATH"
-	echo "  Data (MANUAL.txt) --> $$INSTALL_DATAPATH"
+	echo "  Data ($(MANUAL)) --> $$INSTALL_DATAPATH"
 	echo "  Documentation (gengraph.html) --> $$INSTALL_DOCPATH"
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
@@ -112,7 +113,7 @@ install: all
 		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LOADLIBES) $(LDLIBS) -o "$$INSTALL_BINPATH"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$INSTALL_DATAPATH" &&
-		cp MANUAL.txt "$$INSTALL_DATAPATH/MANUAL.txt"
+		cp $(MANUAL) "$$INSTALL_DATAPATH"
 		mkdir -p "$$INSTALL_DOCPATH" &&
 		cp _build/gengraph.html "$$INSTALL_DOCPATH/gengraph.html"
 		echo "Done."

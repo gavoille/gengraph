@@ -40,7 +40,7 @@ cli_data CLI;
 */
 
 
-void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
+void FatalError(int erreur) /* affiche l'erreur et termine avec exit() */
 {
   static string const messages[] = {
       NULL,
@@ -110,13 +110,15 @@ void Erreur(int erreur) /* affiche l'erreur et termine avec exit() */
   exit(EXIT_FAILURE);
 }
 
+extern inline void CheckError(bool check, int errorNum);
+
 
 cstring GetDataFilePath(cstring filename)
 {
-  static cmd_string file_path;
+  static cmd_string filePath;
   extern cstring DATAPATH;
-  sprintf(file_path, "%s/%s", DATAPATH, filename);
-  return file_path;
+  sprintf(filePath, "%s/%s", DATAPATH, filename);
+  return filePath;
 }
 
 
@@ -150,7 +152,7 @@ void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d,
   VIDE(S); /* vide la chaîne S */
   while(i!=b){
     p+=sprintf(S+p,f,R[i]);
-    if(p>NAMEMAX) Erreur(17);
+    if(p>NAMEMAX) FatalError(17);
     i += c;
     if(i!=b) p+=sprintf(S+p,"%s",sep);
   }
@@ -183,6 +185,45 @@ void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d)
   if(n<=0) n=i; // n=i=nombre chiffres écrits dans R
   else for(;i<n;i++) R[i]=0; // sinon remplit le reste avec des 0
   name_vector(S,R,n,sep,par,d,"%i");
+}
+
+
+void _PrintBetweenPatterns(cstring str, int nbPatterns, cstring sepsAndPats[][2], cstring final)
+{
+  for (int iPat = 0; iPat < nbPatterns; ++iPat) {
+    printf("%s", sepsAndPats[iPat][0]);
+    char pattern[strlen(sepsAndPats[iPat][1] + 3)];
+    sprintf(pattern, "%s%%n", sepsAndPats[iPat][1]);
+    int len = -1;
+    sscanf(str, pattern, &len);
+    if (len < 0) {
+      break;
+    }
+    printf("%.*s", len, str);
+    str += len;
+  }
+  printf("%s", final);
+}
+#define PrintBetweenPatterns(str, sepsAndPats, final) \
+  _PrintBetweenPatterns(str, \
+    ARRAY_SIZE((cstring[]){ va_args(sepsAndPats) }) / 2, (cstring(*)[2])(cstring[]){ va_args(sepsAndPats) }, final)
+
+
+void SetPrintToLess(void)
+{
+  int pipeFd[2];
+  pipe(pipeFd);
+  if (fork() != 0) {
+    dup2(pipeFd[0], STDIN_FILENO);
+    close(pipeFd[0]);
+    close(pipeFd[1]);
+    execlp("less", "less", "-R", NULL);
+    exit(EXIT_FAILURE);
+  } else {
+    dup2(pipeFd[1], STDOUT_FILENO);
+    close(pipeFd[0]);
+    close(pipeFd[1]);
+  }
 }
 
 
@@ -249,16 +290,13 @@ void Grep(int i)
   j=i;
 
   DEBUG(
-        for(t=0;t<=i;t++) printf("%s ",CLI.argv[t]);
-        printf("\n");
-        fflush(stdout);
-        );
+    for(t=0;t<=i;t++) printf("%s ",CLI.argv[t]);
+    printf("\n");
+  );
 
-  do{ // calcule j=i, i-1 ou i-2
-    if((i>0)&&(*CLI.argv[i-0]=='-')){ j=i-0; break; }
-    if((i>1)&&(*CLI.argv[i-1]=='-')){ j=i-1; break; }
-    if((i>2)&&(*CLI.argv[i-2]=='-')){ j=i-2; break; }
-  }while(0);
+  // calcule j=i, i-1 ou i-2
+  for(int di=0;di<=2;di++)
+    if((i>di)&&(*CLI.argv[i-di]=='-')){ j=i-di; break; }
 
   // construit le mot
 
@@ -270,31 +308,22 @@ void Grep(int i)
 
   // trouve la section dans le fichier et l'affiche
 
-  cstring prefixes[] = { "....", "....   " };
-  int headingLevel = j != i ? 4 : 3;
-  cstring prefix = prefixes[headingLevel - 3];
-  int prefixLen = strlen(prefix), wordLen = strlen(word);
-
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
   if (manual == NULL) {
-    Erreur(53);
+    FatalError(53);
   }
+  int headingLevel = j != i ? 4 : 3;
+  cstring prefix = heading_prefixes[headingLevel];
+  int prefixLen = heading_prefixes_len[headingLevel], wordLen = strlen(word);
   long lastPos = 0, lastHeadingPos = -1;
-  cmd_string line;
+  parser_buf line, buf;
   while (fgets(line, CMDMAX, manual) != NULL) {
     if (strncmp(line, prefix, prefixLen) == 0) {
       if (lastHeadingPos < 0) {
         lastHeadingPos = lastPos;
       }
-      char const * lineRd = line + prefixLen;
-      for (char * lineWr = line + prefixLen; *(lineWr - 1) != '\0'; ++lineWr) {
-        if (strncmp(lineRd, "``", 2) == 0) {
-          lineRd += 2;
-        }
-        *lineWr = *lineRd;
-        ++lineRd;
-      }
-      if (strncmp(line + prefixLen, word, wordLen) == 0 && strchr(" \n", line[prefixLen + wordLen]) != NULL) {
+      replace_all(line + prefixLen, buf, &remove_delimiters);
+      if (strncmp(buf, word, wordLen) == 0 && strchr(" \n", buf[wordLen]) != NULL) {
         break;
       }
     } else {
@@ -305,12 +334,12 @@ void Grep(int i)
   if (lastHeadingPos >= 0) {
     fseek(manual, lastHeadingPos, SEEK_SET);
     printf("\n");
-    while (fgets(line, CMDMAX, manual) != NULL && strncmp(line, prefix, prefixLen) == 0) {
-      printf("%*s%s", prefixLen, "", line + prefixLen);
-    }
-    do {
-      printf("%s", line);
-    } while (fgets(line, CMDMAX, manual) != NULL && (strcmp(line, "\n") == 0 || strspn(line, " .") > prefixLen));
+    void write_heading(FILE * input_file, int level, parser_buf line);
+    void write_manual(FILE * manual, int min_indent);
+    fgets(line, CMDMAX, manual);
+    write_heading(manual, headingLevel, line);
+    write_manual(manual, prefixLen + 1);
+    printf("\n");
   } else {
     printf("Erreur : argument incorrect.\nAide sur « %s » non trouvée.\n", word);
   }
@@ -327,7 +356,7 @@ cstring GetArgInc(int *i)
   dernier argument demandé et l'on s'arrête.
 */
 {
-  if(((*i)==CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
+  if((*i==CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
   return CLI.argv[(*i)++];
 }
 
@@ -342,20 +371,19 @@ void NextArg(int *i)
   "Segmentation fault".
 */
 {
-  (*i)++;
-  GetArgInc(i);
-  (*i)--;
+  ++*i;
+  if((*i==CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
 }
 
 void CheckHelp(int *i)
 /*
   Incrémente i puis vérifie si l'argument est "?". Si tel est le cas,
   une aide est affichée sur CLI.argv[i] (avant incrémentation).  Cette
-  fonction devrait être typiquement appellée lorsqu'on vérifie l'aide
+  fonction devrait être typiquement appelée lorsqu'on vérifie l'aide
   pour un graphe sans paramètre. Sinon c'est fait par GetArgInc().
 */
 {
-  (*i)++;
+  ++*i;
   if((*i!=CLI.argc)&&(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
 }
 
@@ -370,15 +398,24 @@ void Help(int i)
   Utilise les commandes: sed, less, awk, sort.
 */
 {
-  cmd_string s;
-  int pos = sprintf(s, "< %s ", GetDataFilePath("MANUAL.txt"));
-  i++;
-  if((i==CLI.argc)||(CLI.argv[i][0]=='?'))
-    strcpy(s + pos, "sed -e 's/^[.][.][.][.][.]*/    /g' | less"); /* aide complète */
-  else{
-    sprintf(s + pos, "awk 'BEGIN{x=\".....\"}/^[.]{4}./{x=$0} /%s/{if(x!=\".....\")print substr(x,5)}' | sort -u", CLI.argv[i]);
+  ++i;
+  if((i==CLI.argc)||(CLI.argv[i][0]=='?')) {
+    SetPrintToLess();
+    FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb"),
+      * history = fopen(GetDataFilePath("CHANGELOG.txt"), "rb");
+    if (manual == NULL || history == NULL) {
+      FatalError(53);
+    }
+    void print_full_manual(FILE * manual, FILE * history);
+    print_full_manual(manual, history);
+    fclose(manual);
+    fclose(history);
+  } else {
+    cmd_string s;
+    sprintf(s, "< %s awk 'BEGIN{x=\".....\"}/^[.]{4}./{x=$0} /%s/{if(x!=\".....\")print substr(x,5)}' | sort -u",
+      GetDataFilePath("MANUAL.txt"), CLI.argv[i]);
+    system(s);
   }
-  system(s);
   exit(EXIT_SUCCESS);
 }
 
@@ -390,7 +427,7 @@ void ListGraphs(void)
 {
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
   if (manual == NULL) {
-    Erreur(53);
+    FatalError(53);
   }
   parser_buf line;
   long sectionStartPos = -1;
@@ -406,45 +443,25 @@ void ListGraphs(void)
   if (nbGraphs == 0) {
     printf("Erreur : aucun graphe n'a été trouvé dans le manuel.\nVeuillez réinstaller l'application.\n");
   } else {
-    int pipeFd[2];
-    pipe(pipeFd);
-    if (fork() == 0) {
-      dup2(pipeFd[1], STDOUT_FILENO);
-      close(pipeFd[0]);
-      close(pipeFd[1]);
-      printf("%d graphes trouvés.\n", nbGraphs);
-      rewind(manual);
-      while (fgets(line, BUF_LEN, manual) != NULL) {
-        trim_linefeed(line);
-        int headingLevel = get_heading_level(line);
-        if (headingLevel == 2 && ftell(manual) >= sectionStartPos) {
-          printf("\n\33[32;1m%s\33[0m\n", line + heading_prefixes_len[2]);
-        } else if (headingLevel == 3 && none_of(line[heading_prefixes_len[3]], "-?[`")) {
-          cstring headingStart = line + heading_prefixes_len[3], equivStart = strstr(headingStart, "(=");
-          int firstWordEnd;
-          sscanf(headingStart, "%*s%n", &firstWordEnd);
-          int beforeEquivLen = equivStart == NULL ? strlen(headingStart) : equivStart - headingStart;
-          if (equivStart == NULL) {
-            equivStart = headingStart + strlen(headingStart);
-          }
-          printf("  \33[33;1m%.*s\33[0m%.*s", firstWordEnd, headingStart,
-            beforeEquivLen - firstWordEnd, headingStart + firstWordEnd);
-          if (equivStart != NULL) {
-            int equivFirstWordStart, equivFirstWordEnd;
-            sscanf(equivStart, "(= %n%*s%n", &equivFirstWordStart, &equivFirstWordEnd);
-            printf("\33[2m%.*s\33[33m%.*s\33[0;2m%s\33[0m\n", equivFirstWordStart, equivStart,
-              equivFirstWordEnd - equivFirstWordStart, equivStart + equivFirstWordStart, equivStart + equivFirstWordEnd);
-          }
-        }
-      }
-      fclose(manual);
-    } else {
-      dup2(pipeFd[0], STDIN_FILENO);
-      close(pipeFd[0]);
-      close(pipeFd[1]);
-      fclose(manual);
-      execlp("less", "less", "-R", NULL);
+    fclose(manual);
+    SetPrintToLess();
+    manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
+    if (manual == NULL) {
+      FatalError(53);
     }
+    printf("%d graphes trouvés.\n", nbGraphs);
+    rewind(manual);
+    while (fgets(line, BUF_LEN, manual) != NULL) {
+      trim_linefeed(line);
+      int headingLevel = get_heading_level(line);
+      if (headingLevel == 2 && ftell(manual) >= sectionStartPos) {
+        printf("\n\33[32;1m%s\33[0m\n", line + heading_prefixes_len[2]);
+      } else if (headingLevel == 3 && none_of(line[heading_prefixes_len[3]], "-?[`")) {
+        PrintBetweenPatterns(line + heading_prefixes_len[3],
+          ("  \33[33;1m", "%*s", "\33[0m", "%*[^(]", "\33[2;3m", "(= ", "\33[33m", "%*s", "\33[0;2;3m", "%*[^\n]"), "\33[0m\n");
+      }
+    }
+    fclose(manual);
   }
   exit(EXIT_SUCCESS);
 }
@@ -457,7 +474,7 @@ void Version(void)
 {
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
   if (manual == NULL) {
-    Erreur(53);
+    FatalError(53);
   }
   cmd_string line;
   if (fgets(line, CMDMAX, manual) != NULL) {
@@ -510,7 +527,7 @@ enum { CMD_VISU, CMD_VISUH, CMD_MAINCC };
 void ExtendCmd(int manner, int j)
 {
   CheckHelp(&j); j--; /* vérifie l'aide, CLI.argv[j]="-visu", "-visuh" ou "-maincc" */
-  if((manner == CMD_VISU || manner == CMD_VISUH) && SETT.FORMAT==F_no) Erreur(24);
+  if((manner == CMD_VISU || manner == CMD_VISUH) && SETT.FORMAT==F_no) FatalError(24);
 
   cmd_string cmd_beg, cmd_end, full_cmd = "echo '?!ExtendCmd!?'";
   MakeCMD(cmd_beg, 0, j);
@@ -618,7 +635,7 @@ string TopChrono(int i)
   int64_t t = (int64_t)(t1.tv_sec-t0.tv_sec)*1000000 + t1.tv_usec-t0.tv_usec;
 */
 {
-  if(i>=CHRONOMAX) Erreur(26);
+  if(i>=CHRONOMAX) FatalError(26);
 
   /* variables globales, locale à la fonction */
   static int first=1; /* =1 ssi c'est la 1ère fois qu'on exécute la fonction */

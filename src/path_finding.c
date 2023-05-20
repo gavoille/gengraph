@@ -112,7 +112,7 @@ param_bfs *bfs(graph const* G, int source, param_bfs* X)
 */
 {
   int const n=G->n;
-  if((source<0)||(source>=n)) Erreur(48); // au cas où
+  if((source<0)||(source>=n)) FatalError(48); // au cas où
   int i,u,v,d,ff,tf,h;
 
   if(X==NULL) X=new_param_bfs(); /* NB: X->n=X->clean=0, X->P=X->file=NULL */
@@ -261,7 +261,7 @@ param_dfs *dfs(graph const* G, int source, param_dfs *X)
 {
   if(G==NULL) return NULL;
   int const n=G->n;
-  if((source<0)||(source>=n)) Erreur(48); /* au cas où */
+  if((source<0)||(source>=n)) FatalError(48); /* au cas où */
 
   int u,i,d,v,k,t,r=0;
   int tete,nc,na,b;

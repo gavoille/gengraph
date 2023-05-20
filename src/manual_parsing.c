@@ -1,17 +1,17 @@
 #include "manual_parsing.h"
 
 
-cstring heading_prefixes[] = { NULL, "", "    ", "....", "....    " };
-int heading_prefixes_len[] = { 0, 0, 4, 4, 8 };
+cstring heading_prefixes[] = { NULL, "", "  ", "....", "....  " };
+int heading_prefixes_len[] = { 0, 0, 2, 4, 6 };
 
-static InitReplacementData(delimiters, (
+InitReplacementData(remove_delimiters, (
     { "``", "" },
     { "+'+", "" }, { "/'/", "" }, { "_'_", "" }, { "~'~", "" },
     { "^^", "" }, { ",,", "" },
     { "[[[", "", .no_escape = true }, { "]]]", "", .no_escape = true },
     { "[[", "" }, { "]]", "" },
   ), "\\");
-static InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
+InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
 
 
 extern inline bool none_of(char crt, cstring searched_for);
@@ -48,6 +48,7 @@ int get_heading_level(cstring line)
 
 extern inline bool is_example_start(int indent, cstring line, int * pos);
 extern inline bool is_pre_start(int indent, cstring line, int * pos);
+extern inline bool is_ul_start(int indent, cstring line);
 
 
 int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
@@ -83,6 +84,7 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
         int src_len = strlen(unit->src);
         while (unit->dest == NULL) {
           --unit;
+          --str_num;
         }
         src += src_len;
         cstring replacement = unit->dest;
@@ -147,17 +149,17 @@ string replace_all(cstring src, string dest, ReplacementData const * data)
 }
 
 
-cstring same_text(cstring text)
+string same_text(string text)
 { return text; }
 
-cstring gen_id(cstring text)
+string gen_id(string text)
 {
   static string id = NULL;
   if (id == NULL) {
     id = (string)malloc(sizeof(parser_buf));
   }
   parser_buf buf;
-  replace_all(text, buf, &delimiters);
+  replace_all(text, buf, &remove_delimiters);
   replace_all(buf, id, &id_repl_data);
   return id;
 }
@@ -172,9 +174,12 @@ void trim_linefeed(string line)
 }
 
 
-void _write_indented(FILE * input_file, int indent, char * line, text_processor processor, ...)
+void _write_indented(FILE * input_file, int indent, char * line, text_processor processor)
 {
+  long before_line = ftell(input_file);
   while (fgets(line, BUF_LEN, input_file) != NULL && strspn(line, " ") >= indent) {
     printf("%s", processor != NULL ? processor(line) : line);
+    before_line = ftell(input_file);
   }
+  fseek(input_file, before_line, SEEK_SET);
 }

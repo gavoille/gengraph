@@ -5,11 +5,11 @@
 #include "common.h"
 
 
-#define BUF_LEN 4096
+#define BUF_LEN 1024
 
 
 typedef char parser_buf[BUF_LEN];
-typedef cstring (* text_processor)(cstring text);
+typedef string (* text_processor)(string text);
 
 typedef struct {
   cstring src, dest, closing_dest;
@@ -59,18 +59,21 @@ inline bool is_ul_start(int indent, cstring line)
 int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data);
 string replace_all(cstring src, string dest, ReplacementData const * data);
 
-cstring same_text(cstring text);
-cstring gen_id(cstring text);
+string same_text(string text);
+string gen_id(string text);
 
 
 void trim_linefeed(string line);
 
-void _write_indented(FILE * input_file, int indent, char * line, text_processor processor, ...);
-#define write_indented(...) _write_indented(__VA_ARGS__, NULL)
+void _write_indented(FILE * input_file, int indent, char * line, text_processor processor);
+#define write_indented(input_file, indent, line, ...) \
+  _write_indented(input_file, indent, line, (text_processor[1]){ __VA_ARGS__ }[0])
 
 
 extern cstring heading_prefixes[];
 extern int heading_prefixes_len[];
+
+extern ReplacementData remove_delimiters;
 
 
 #endif

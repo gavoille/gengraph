@@ -499,7 +499,7 @@ int NextPath(graph* G, path* P, int j)
   Effet de bord: P est mis à jour.
 */
 {
-  if((P==NULL)||(G==NULL)) Erreur(-1); /* ne devrait jamais arriver */
+  if((P==NULL)||(G==NULL)) FatalError(-1); /* ne devrait jamais arriver */
   param_bfs *p;
   int i,x,y,u,v,n;
 

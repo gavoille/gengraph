@@ -571,7 +571,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   for(u=v=center=0;u<n;u++)
     if(G->d[u]>v) v=G->d[center=u];
 
-  if((SETT.VARIANT&2)&&(k<v+1)) Erreur(6); // paramètres incohérents
+  if((SETT.VARIANT&2)&&(k<v+1)) FatalError(6); // paramètres incohérents
   k=min(k,v+1); /* k=taille effective du cluster=#colors */
   printf("- cluster size: %i",k);
   printf(" (ceil{√n}=%i)\n",(int)ceil(sqrt(n)));
@@ -2916,7 +2916,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   case SC_ALL:
     p=(long)n*(long)(n-1); /* cast "(long)" important */
-    if(2*lg(n)>(int)(8*sizeof(p)-1)) Erreur(33); /* dépassement arithmétique, p est trop grand */
+    if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(33); /* dépassement arithmétique, p est trop grand */
     printf("- all-to-all pairs: %s pairs ...",millier(p));
     fflush(stdout);
     for(u=0;u<n;u++)
@@ -2926,7 +2926,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   case SC_UNTIL:
     p=s=(long)n*(long)(n-1); /* cast "(long)" important */
-    if(2*lg(n)>(int)(8*sizeof(p)-1)) Erreur(33); /* dépassement arithmétique, p est trop grand */
+    if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(33); /* dépassement arithmétique, p est trop grand */
     printf("- all pairs until stretch ≥ %g ...",SCENARIO.stretch);
     fflush(stdout);
     t=randomu(n);
@@ -2973,7 +2973,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   case SC_ONE:
     u=SCENARIO.u;
-    if(u>=n) Erreur(17);
+    if(u>=n) FatalError(17);
     p=n-1;
     if(u<0) u=randomu(n);
     printf("- one-to-all pairs from %i: %s pair%s ...",u,millier(p),PLURIEL(p));
@@ -2985,7 +2985,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   case SC_UV:
     u=SCENARIO.u;
     v=SCENARIO.v;
-    if((u>=n)||(v>=n)) Erreur(17);
+    if((u>=n)||(v>=n)) FatalError(17);
     if(u<0) u=randomu(n);
     if(v<0) v=randomu(n);
     printf("- routing from %i to %i: 1 pair ...",u,v);
@@ -2994,7 +2994,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     break;
 
   default:
-    Erreur(23);
+    FatalError(23);
   }
 
   printf(" %s (%s)\n",((SCENARIO.mode==SC_UNTIL)&&(i==n))?"not found":"Ok",TopChrono(1));
