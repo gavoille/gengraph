@@ -65,7 +65,7 @@ table *new_table(int n){
   Crée un objet de type table où les champs sont initialisés à leur
   valeurs par défaut, les pointeurs étant initialisés à NULL. Si n>0,
   alors les pointeurs (->node et ->dist) de taille n sont alloués, et
-  le champs ->n est initialisé à n.
+  le champ ->n est initialisé à n.
 */
   NALLOC(table,X,1);
   X->n=0;
@@ -1612,7 +1612,7 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
         // un stretch <= 3), si bien qu'on ne change de landmark que si
         // on fait strictement mieux.
 
-        CONT[u][i].d=INT_MAX; // important car le champs d pourrait ne pas être initialisé (si nl=0)
+        CONT[u][i].d=INT_MAX; // important car le champ d pourrait ne pas être initialisé (si nl=0)
         for(l=-1;l<nl;l++){ // balaye tous les landmarks et aussi B[v]->vpd
           s=(l<0)? B[v]->vpd : UC[l]; // s=landmark=un sommet de couleur 0 ou bien B[v]->vpd
           w=nca_bfs(u,v,S[s]); // w=nca(u,v,T_z)

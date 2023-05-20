@@ -1,6 +1,6 @@
 /* ISOMORPHISM, SUBGRAPH, MINOR, INDUCEDSUBGRAPH, PATHS, TREEWIDTH ... */
 
-#include "graph_predicates.h"
+#include "graph.h"
 #include "util.h"
 #include "graph_adjacency.h"
 #include "path_finding.h"
@@ -167,7 +167,6 @@ edge *ListEdges(graph* G)
   return E;
 }
 
-
 graph* Subgraph(graph* G, graph* H)
 /*
   Détermine si G est un sous-graphe de H dans le cas où ils ont même
@@ -271,8 +270,7 @@ graph* MatrixToGraph(int **M, int n)
   return G;
 }
 
-
-graph* GraphOfColor(const graph* G, int* col, int k)
+graph* GraphOfColor(graph const* G, int* col, int k)
 {
 /*
   Renvoie un graphe C dont les sommets sont les entiers de [0,k[ (les
@@ -492,7 +490,7 @@ int NextPath(graph* G, path* P, int j)
   qu'il y en a plus et on retourne 0.
 
   Comme il faut tester les voisins v de v_j qu'une seule fois (pour un
-  chemin P[0]...P[j] donné), on utilise le champs aux[v_j][i] de P qui
+  chemin P[0]...P[j] donné), on utilise le champ aux[v_j][i] de P qui
   donne le i-ème voisin libre de v_j avec la convention que
   aux[v_j][0] est le nombre de voisins encore possibles.
 
@@ -595,4 +593,24 @@ int NextPath(graph* G, path* P, int j)
 
   free_param_bfs(p);
   return 1;
+}
+
+
+int AdjGraph(graph const* G, int u, int v)
+/*
+  Renvoie 1 ssi dans le graphe G le sommet v apparaît dans la liste
+  d'adjacence de u. Si les listes du graphe G sont triées (G->sort est
+  vrai), une dichotomie est effectuée (donc en log(deg(u))) sinon
+  c'est un parcours séquentiel (en deg(u)).
+*/
+{
+  /* recherche dichotomique si le graphe est trié */
+  if(G->sort)
+    return (BSEARCH(&v,G->L[u],G->d[u],fcmp_int)!=NULL);
+
+  /* sinon, recherche séquentielle */
+  int i;
+  for(i=G->d[u];i>0;)
+    if(G->L[u][--i]==v) return 1; /* on a trouvé v dans la liste de u */
+  return 0;
 }

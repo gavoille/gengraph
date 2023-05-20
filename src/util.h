@@ -27,8 +27,6 @@ inline int iceil(int x, int y) { return x/y + (((x<0)^(y>0))&&(x%y)); }
   }while(0)
 
 
-string my_asprintf(string format, ...);
-
 int gsub(string s, cstring t, cstring r);
 
 
@@ -219,6 +217,9 @@ void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp);
 
 
 int graphical(int const* S, int k);
+
+
+int* power_law_seq(int n, double t, int *T);
 
 
 #endif

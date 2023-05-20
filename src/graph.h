@@ -22,23 +22,23 @@
 /* graphe ou famille de graphes */
 typedef struct _graph graph;
 struct _graph {
-  int id;    // numéro du graphe, utilisé pour les familles de graphes
-  int n;     // nb de sommets, <0 si non défini
-  int m;     // nb d'arêtes, <0 si non défini
-  int *d;    // d[u]=degré du sommet u
-  int **L;   // L[u][i]=i-ème voisin du sommet u, i=0...d[u]-1
-  int sort;  // vrai ssi les listes d'adjacences sont triées
-  int sym;   // vrai ssi les listes d'adjacence du graphe sont symétriques
-  double **W;// W[u][i]=poids du i-ème voisin du sommet u, i=0...d[u]-1
+  int id;     // numéro du graphe, utilisé pour les familles de graphes
+  int n;      // nb de sommets, <0 si non défini
+  int m;      // nb d'arêtes, <0 si non défini
+  int *d;     // d[u]=degré du sommet u
+  int **L;    // L[u][i]=i-ème voisin du sommet u, i=0...d[u]-1
+  int sort;   // vrai ssi les listes d'adjacences sont triées
+  int sym;    // vrai ssi les listes d'adjacence du graphe sont symétriques
+  double **W; // W[u][i]=poids du i-ème voisin du sommet u, i=0...d[u]-1
   double *xpos,*ypos; // tableau de positions des sommets (graphe géométrique)
-  int f;     // nombre de graphes de la famille, =0 si graphe normal
-  graph **G; // G[i]=i-ème graphe de la famille, i=0..f-1
+  int f;      // nombre de graphes de la famille, =0 si graphe normal
+  graph **G;  // G[i]=i-ème graphe de la famille, i=0..f-1
 
   // les champs suivants sont utilisés pour communiquer des valeurs
   // ou des résultats à travers les appels de fonctions
 
-  int int1;  // paramètre: entier
-  int* pint1;// paramètre: tableau d'entiers
+  int int1;   // paramètre: entier
+  int* pint1; // paramètre: tableau d'entiers
 };
 
 
@@ -129,8 +129,6 @@ inline void degres_zero(graph* G)
 int nb_edges(graph* G);
 int Degree(const graph* G, int max);
 
-int *SortGraph(graph* G, int code);
-
 void GraphRealloc(graph* G, int const* D);
 
 graph* new_subgraph(graph const* G);
@@ -145,7 +143,7 @@ inline graph* GraphCopy(graph const* H)
 }
 
 
-// Dans graph_props.c
+// Dans graph_conv.c
 graph* List2Graph(list* L, int code);
 graph* List2Family(list *L, int code);
 
@@ -161,6 +159,35 @@ void PrintGraphMatrix(const graph* const G);
 void PrintPath(graph const* G, path const* P);
 void PrintGraph(graph* G);
 void PrintMorphism(string s, int const* P, int n);
+
+
+// Dans graph_predicates.c
+int *Isomorphism(graph* G, graph* H);
+graph* Subgraph(graph* G, graph* H);
+graph* GraphOfColor(graph const* G, int* col, int k);
+int *Minor(graph* H, graph* G);
+int *InducedSubgraph(graph* H, graph* G);
+int NextPath(graph* G, path* P, int j);
+int AdjGraph(graph const* G, int u, int v);
+
+// Dans graph_predicates_conflict.c
+int PS1(graph* G, path* P, int version);
+
+
+// Dans graph_props.c
+int Treewidth(graph* H, int code);
+int *Prune(graph const* G, int *z, int code);
+
+void kColorSat(graph* G, int k);
+void kIndepSat(graph* G, int k);
+int* kColor(graph* G, int k);
+
+
+// Dans graph_ops.c
+int *SortGraph(graph* G, int code);
+void RemoveVertex(graph* G, int u);
+int *GreedyColor(graph* G, int* R);
+void HalfGraph(graph* G, int code);
 
 
 extern main_graph_props GRAPH;

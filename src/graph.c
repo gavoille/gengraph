@@ -1,5 +1,4 @@
 #include "graph.h"
-#include "util.h"
 
 
 main_graph_props GRAPH;
@@ -86,11 +85,11 @@ long SizeOfGraph(graph const* G)
 path *new_path(graph* G, int* L, int k)
 /*
   Créer un chemin d'un graphe G, défini par une liste L de k sommets
-  de G. Attention, le champs P du chemin renvoyé est utilisé en
+  de G. Attention, le champ P du chemin renvoyé est utilisé en
   interne. Il ne faut pas détruire P après cet appel. P sera libéré
-  par free_path(). Si L=NULL, alors le champs P de taille k est
-  alloué, et le champs n=0. C'est une façon de créer un chemin vide
-  d'au plus k sommets. Le champs GRAPH.V, de taille G->n, est initialisé
+  par free_path(). Si L=NULL, alors le champ P de taille k est
+  alloué, et le champ n=0. C'est une façon de créer un chemin vide
+  d'au plus k sommets. Le champ GRAPH.V, de taille G->n, est initialisé
   suivant L (si L<>NULL), ou bien à -1 (si L=NULL).
 */
 {
@@ -130,7 +129,7 @@ extern inline void degres_zero(graph* const G);
 int nb_edges(graph* G)
 /*
   Retourne le nombre d'arêtes d'un graphe symétrique G ou bien le
-  champs G->m s'il est positif. Si G->m<0, alors G->m est mis à jour à
+  champ G->m s'il est positif. Si G->m<0, alors G->m est mis à jour à
   partir de la somme des G->d[i].
 */
 {
@@ -157,77 +156,6 @@ int Degree(graph const* G, int max)
   if(max) for(;i<n;i++) d=max(d,G->d[i]);
   else for(;i<n;i++) d=min(d,G->d[i]);
   return d;
-}
-
-
-int *SortGraph(graph* G, int code)
-/*
-  Force le tri (même si G->sort=1) des listes d'adjacence d'un graphe
-  G, c'est-à-dire pour chaque sommet u, G->L[u] est une liste
-  d'entiers triés par ordre croissant. Le champs G->sort est mis à
-  jour.  L'algorithme effectue un simple appel à qsort(). Sa
-  complexité est à peu près en O(n+m*log(m/n)).
-
-  Si code=0, on s'arrête après l'étape du tri. Sinon, on lance une
-  étape de vérification du graphe: présence de multi-arêtes, de
-  boucles, etc.
-
-  Le temps de la vérification est comparable à celui du tri. Le
-  résultat de la vérification est un tableau de statistiques S de
-  taille fixe (déclaré en static qui ne doit pas être libéré par
-  l'appelant), ayant la signification suivante:
-
-    S[0]=nombre de boucles
-    S[1]=nombre de multi-arcs
-    S[2]=nombre d'arcs (avec multi-arcs et boucles)
-    S[3]=nombre d'adjacence non-symétriques
-    S[4]=nombre de voisins d'ID < 0
-    S[5]=nombre de voisins d'ID ≥ n
-    S[6]=1 ssi G est simple et non-orienté
-    S[7]=degré maximum
-    S[8]=degré minimum
-    S[9]=nombre de sommets isolés
-
-  À l'issue de la vérification, G->sym est mise à jour.
-*/
-{
-  if(G==NULL) return NULL;
-  int const n=G->n;
-  int u;
-
-  /* trie G */
-  for(u=0;u<n;u++)
-    QSORT(G->L[u],G->d[u],fcmp_int);
-
-  G->sort=1;
-  if((code==0)||(n==0)) return NULL;
-
-  /* statistiques sur G */
-  static int S[10]; /* static est important, car on fait return S */
-  int v,i,d,w;
-
-  memset(S,0,sizeof(S)); /* initialise les stats à 0, NB: sizeof(S)=40 */
-  S[7]=S[8]=G->d[0]; /* il faut G->d<>NULL */
-
-  for(u=0;u<n;u++){ /* parcourt le graphe */
-    d=G->d[u]; S[7]=max(S[7],d); S[8]=min(S[8],d);
-    S[9] += (d==0); /* un sommet isolé */
-    S[2]+=d; /* ajoute le nombre de voisins */
-    w=-1; /* w=voisin précédant le voisin courant v */
-    for(i=0;i<d;i++){ /* pour chaque voisin */
-      v=G->L[u][i];
-      if(u==v) S[0]++; /* une boucle */
-      if(v==w) S[1]++; /* une multi-arête */
-      w=v; /* mémorise le dernier voisin rencontré */
-      if(v<0){ S[4]++; continue; } /* un voisin négatif */
-      if(v>=n){ S[5]++; continue; } /* un voisin trop grand */
-      if(BSEARCH(&u,G->L[v],G->d[v],fcmp_int)==NULL) S[3]++; /* un arc asymétrique */
-    }
-  }
-
-  S[6]=((S[0]+S[1]+S[3]+S[4]+S[5])==0); /* vrai ssi G simple et non-orienté */
-  G->sym=(S[3]==0);
-  return S;
 }
 
 

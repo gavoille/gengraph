@@ -40,7 +40,7 @@ cli_data CLI;
 */
 
 
-void FatalError(int erreur) /* affiche l'erreur et termine avec exit() */
+void FatalError(int errorCode) /* affiche l'erreur et termine avec exit() */
 {
   static string const messages[] = {
       NULL,
@@ -82,7 +82,7 @@ void FatalError(int erreur) /* affiche l'erreur et termine avec exit() */
       "problème dans la génération du graphe.",
       "dépassement arithmétique.",
       "la séquence de degrés n'est pas graphique.",
-      "-caption ne devrait contenir qu'une occurence du format %XXX.",
+      "?!inutilisé!? (anciennement : -caption ne devrait contenir qu'une occurrence du code %SEED).",
       "le graphe doit comporter au moins une arête.",
       "sommet n'appartenant pas au graphe.",
       "la probabilité devrait être dans l'intervalle [0,1].",
@@ -104,9 +104,9 @@ void FatalError(int erreur) /* affiche l'erreur et termine avec exit() */
       "plusieurs options -variant sur la ligne de commande.",
       "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",
   };
-  string s = 1 <= erreur && erreur < ARRAY_SIZE(messages) ? // normalement toujours vrai
-    messages[erreur] : "code d'erreur inconnu.";
-  fprintf(stderr, "Erreur : %s\n", s);
+  string msg = 1 <= errorCode && errorCode < ARRAY_SIZE(messages) ? // normalement toujours vrai
+    messages[errorCode] : "?!code d'erreur inconnu!?";
+  fprintf(stderr, "\33[31;1mErreur :\33[0m %s\n", msg);
   exit(EXIT_FAILURE);
 }
 
@@ -297,7 +297,7 @@ void Grep(int argNum)
     print_manual_section(manual, lastHeadingPos);
     printf("\n");
   } else {
-    printf("Erreur : argument incorrect.\nAide sur « %s » non trouvée.\n", word);
+    printf("\33[31;1mErreur :\33[0m argument incorrect. Aide sur « %s » non trouvée.\n", word);
   }
   fclose(manual);
 
@@ -350,6 +350,9 @@ void Help(int argNum)
 */
 {
   ++argNum;
+  FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
+  CheckError(manual == NULL, 53);
+  fclose(manual);
   SetPrintToLess();
   if (argNum >= CLI.argc || CLI.argv[argNum][0] == '?') {
     FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb"),
@@ -425,7 +428,7 @@ void ListGraphs(void)
     }
   }
   if (nbGraphs == 0) {
-    printf("Erreur : aucun graphe n'a été trouvé dans le manuel.\nVeuillez réinstaller l'application.\n");
+    printf("\33[31;1mErreur :\33[0m aucun graphe n'a été trouvé dans le manuel.\nVeuillez réinstaller l'application.\n");
   } else {
     fclose(manual);
     SetPrintToLess();
@@ -462,7 +465,8 @@ void Version(void)
     cstring beforeVersionStr = " – v",
       beforeVersionPtr = strstr(line, beforeVersionStr);
     if (beforeVersionPtr == NULL) {
-      printf("Erreur : impossible de trouver le numéro de version dans le manuel.\nVeuillez réinstaller l'application.\n");
+      printf("\33[31;1mErreur :\33[0m impossible de trouver le numéro de version dans le manuel.\n"
+        "Veuillez réinstaller l'application.\n");
     } else {
       cstring versionPtr = beforeVersionPtr + strlen(beforeVersionStr),
         afterVersionPtr = strstr(versionPtr + 1, " – ");

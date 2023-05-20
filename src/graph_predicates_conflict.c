@@ -1,4 +1,4 @@
-#include "graph_predicates.h"
+#include "graph.h"
 #include "settings.h"
 #include "graph_adjacency.h"
 #include "path_finding.h"

@@ -7,20 +7,6 @@ static int const * T_for_fcmp; // tableau global pour les comparaisons
 extern inline int iceil(int x, int y);
 
 
-string my_asprintf(string format, ...)
-{
-  va_list ap;
-  va_start(ap, format);
-  int len = vsnprintf(NULL, 0, format, ap) + 1;
-  va_end(ap);
-  NALLOC(char, result, len);
-  va_start(ap, format);
-  vsnprintf(result, len, format, ap);
-  va_end(ap);
-  return result;
-}
-
-
 int gsub(string s, cstring t, cstring r)
 /*
   Remplace, dans la chaîne s, toutes les occurences de t par r et
@@ -28,9 +14,7 @@ int gsub(string s, cstring t, cstring r)
   directement. Il est nécessaire que s ait suffisamment de place.
 */
 {
-  int const lr=strlen(r); // longueur de t
-  int const lt=strlen(t); // longueur de r
-  int const d=lt-lr;
+  int const lr=strlen(r), lt=strlen(t), d=lt-lr;
 
   string p=s+strlen(s)+1; // pointeur sur la fin de s avec son '\0'
   int n=0; // nombre de remplacements effectués
@@ -466,4 +450,88 @@ int graphical(int const* S, int k)
   free(n);
   free(d);
   return v;
+}
+
+
+int* power_law_seq(int n, double t, int *T)
+/*
+  Écrit dans le tableau T une distribution de degré pour un graphe à
+  n>0 sommets selon une loi en puissance d'exposant t>0. On renvoie
+  NULL si les paramètres n et t ne sont pas corrects. La distribution
+  renvoyée dans T est codée par une suite (2k,n_1,d_1,...,n_k,d_k)
+  contenant k paires (n_i,d_i) signifiant n_i sommets de degré d_i. La
+  taille de T est donc T[0]+1 = 2k+1. Si T=NULL, alors T est alloué et
+  renvoyé, sinon il doit être assez grand pour recevoir la
+  distribution. La taille de T, sans jamais dépasser 2n+1, vaut en
+  théorie |T| = O(n^{1/t}). En pratique on a:
+
+    t    n     |T|        t    n     |T|        t    n     |T|
+   ----------------      ----------------      ----------------
+    2.0  10^3  50         2.5  10^3  28         3.0  10^3  18
+    2.0  10^4  156        2.5  10^4  70         3.0  10^4  40
+    2.0  10^5  494        2.5  10^5  176        3.0  10^5  86
+    2.0  10^6  1560       2.5  10^6  446        3.0  10^6  188
+    2.0  10^7  4932       2.5  10^7  1122       3.0  10^7  404
+   ----------------      ----------------      ----------------
+
+  La distribution est la suivante:
+  - d_1=1, n_1 = ⌊exp(a)⌋ + n-s(a)
+  - d_i=i, n_i = ⌊exp(a)/i^t⌋ pour i dans [2,p(a)]
+  - a est un réel minimisant |n-s(a)| avec
+    s(a) := ∑_{i=1}^{p(a)} ⌊exp(a)/i^t⌋
+    p(a) := ⌊exp(a/t)⌋
+
+  Attention ! Dans l'article original de [Lu01], il y a une erreur
+  dans le signe du terme correctif r=n-s(a) pour les sommets de degré
+  1. Il faut faire +r et non -r comme c'est écrit.
+
+  Le nombre de paires (n_i,d_i) dans T est exactement p(a). Si n>0,
+  alors T contient au moins 1 paire (et au plus n), car les d_i sont
+  différents. On a s(0)=1 car p(0)=1. Aussi si a>=ln(n)+1, alors s(a)
+  ≥ floor{exp(a)} ≥ n.
+
+  En choisissant a0=0 et a1=ln(n)+1, on a alors s(a0) <= n <=
+  s(a1). La fonction s(a) étant croissante, pour minimiser n-s(a) on
+  réalise une recherche binaire pour a dans [a0,a1]. Le nombre
+  d'itérations est au plus 64 (car sizeof(double)*8=64).
+*/
+{
+  if((t<=0)||(n<=0)) return NULL;
+
+  /* calcule la valeur de 'a' optimale */
+
+  double a0=0,a1=log(n)+1.0; // intervalle pour a
+  double a,b,e; // a=milieu de [a0,a1], b=meilleur a
+  int p,i,j,s,cont=1; // cont=1 ssi on continue le calcul
+  int r=0; // r=valeur minimum (=0 au départ)
+
+  do{
+    a=(a0<a1)? (a0+a1)/2 : a0; // si a0>=a1, on calcule s puis on s'arrête
+    if((a==a0)||(a==a1)) cont=0; // intervalle trop faible, on calcule s puis on s'arrête
+    e=exp(a); p=(int)exp(a/t); // p=nombre de paires, NB: p>=1
+    for(s=0,i=1;i<=p;i++) s += (int)(e/pow(i,t)); // calcule s=s(a)
+    if(s==n) cont=0; // valeur optimale, on va avoir b=a
+    if((r==0)||(abs(n-s)<abs(r))) b=a,r=n-s; // NB: si s=n, alors b=a
+    if(s<n) a0=a; // on est avant n
+    if(s>n) a1=a; // on est après n
+  }while(cont);
+
+  /* ici on a calculé b, le meilleur a */
+
+  e=exp(b);
+  p=(int)exp(b/t); // nombre de paires
+  if(T==NULL) ALLOC(T,2*p+1);
+  T[0]=2*p; // taille du tableau
+
+  /* écrit la distribution dans T */
+
+  for(j=i=1;i<=p;i++){
+    T[j++]=(int)(e/pow(i,t)); // NB: si i=1, T[1]=floor(exp(b))
+    T[j++]=i;
+  }
+  DEBUG(PRINT(j););
+
+  T[1]+=r; // correction pour les sommets de degré 1
+
+  return T;
 }

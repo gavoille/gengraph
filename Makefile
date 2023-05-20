@@ -94,6 +94,10 @@ install: all
 		echo
 		[ "$$answer" = y -o "$$answer" = Y -o "$$answer" = o -o "$$answer" = O ]
 	}
+	function escapeForC {
+		str="$${1//\\/\\\\}"
+		echo "$${str//\"/\\\"}"
+	}
 	INSTALL_BINPATH='$(INSTALL_BINPATH)' INSTALL_DATAPATH='$(INSTALL_DATAPATH)' INSTALL_DOCPATH='$(INSTALL_DOCPATH)'
 	PWD=$(CURDIR)
 	echo
@@ -111,8 +115,9 @@ install: all
 	echo "  Documentation (gengraph.html) --> $$INSTALL_DOCPATH"
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
-		mkdir -p $$(dirname "$$INSTALL_BINPATH") &&
-		echo "char const * BINPATH = \"$$INSTALL_BINPATH\", * DATAPATH = \"$$INSTALL_DATAPATH\", * DOCPATH = \"$$INSTALL_DOCPATH\";" |
+		ESC_BINPATH=`escapeForC "$$INSTALL_DATA_PATH"` ESC_DATAPATH=`escapeForC "$$INSTALL_DATAPATH"` ESC_DOCPATH=`escapeForC "$$INSTALL_DOCPATH"`
+		mkdir -p "$$(dirname "$$INSTALL_BINPATH")" &&
+		echo "char const * BINPATH = \"$$ESC_BINPATH\", * DATAPATH = \"$$ESC_DATAPATH\", * DOCPATH = \"$$ESC_DOCPATH\";" |
 		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LOADLIBES) $(LDLIBS) -o "$$INSTALL_BINPATH"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$INSTALL_DATAPATH" &&
