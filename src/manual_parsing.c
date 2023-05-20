@@ -1,17 +1,21 @@
 #include "manual_parsing.h"
 
 
-cstring heading_prefixes[] = { NULL, "", "  ", "....", "....  " };
-int heading_prefixes_len[] = { 0, 0, 2, 4, 6 };
+cstring heading_prefixes[] = { NULL, "", "   ", "....  ", "....     " };
+int heading_prefixes_len[] = { 0, 0, 3, 6, 9 };
 
 InitReplacementData(remove_delimiters, (
-    { "``", "" },
-    { "+'+", "" }, { "/'/", "" }, { "_'_", "" }, { "~'~", "" },
-    { "^^", "" }, { ",,", "" },
+    { "....", "" },
+    { "``", "" }, { "^^", "" }, { ",,", "" },
+    { "+'+", "" }, { "/'/", "" }, { "%'%", "" }, { "_'_", "" }, { "~'~", "" },
     { "[[[", "", .no_escape = true }, { "]]]", "", .no_escape = true },
     { "[[", "" }, { "]]", "" },
   ), "\\");
-InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
+InitReplacementData(id_repl_data, (
+    { " [", "", "", .callback = &same_text }, { "]" },
+    { " <", "", "", .callback = &same_text }, { ">" },
+    { " ", "_" }, { " ", "_" },
+  ));
 
 
 extern inline bool none_of(char crt, cstring searched_for);
@@ -109,8 +113,7 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
               src_content[src_content_len] = '\0';
               dest_content[dest_content_len] = '\0';
               dest = unit->opening_start_in_dest;
-              dest += sprintf(dest, unit->dest, unit->callback(src_content));
-              dest += sprintf(dest, "%s", dest_content);
+              dest += sprintf(dest, unit->dest, unit->callback(src_content), dest_content);
             }
             unit->opening_start_in_src = NULL;
             unit->opening_start_in_dest = NULL;
@@ -174,7 +177,7 @@ void trim_linefeed(string line)
 }
 
 
-void _write_indented(FILE * input_file, int indent, char * line, text_processor processor)
+void _print_indented(FILE * input_file, int indent, char * line, text_processor processor)
 {
   long before_line = ftell(input_file);
   while (fgets(line, BUF_LEN, input_file) != NULL && strspn(line, " ") >= indent) {

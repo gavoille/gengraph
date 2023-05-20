@@ -47,7 +47,7 @@ bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...);
 int get_heading_level(cstring line);
 
 inline bool is_example_start(int indent, cstring line, int * pos)
-{ return indent >= 8 && matches_one_of(line + indent, 0, ("Ex:%n", "Ex :%n", "Ex%*[0-9]:%n", "Ex%*[0-9] :%n"), pos); }
+{ return indent >= 8 && matches_one_of(line + indent, 0, ("Ex :%n", "Ex :%n", "Ex%*[0-9] :%n", "Ex%*[0-9] :%n"), pos); }
 
 inline bool is_pre_start(int indent, cstring line, int * pos)
 { return indent >= 8 && matches_one_of(line + indent, 0, ("!!!%n"), pos); }
@@ -65,9 +65,9 @@ string gen_id(string text);
 
 void trim_linefeed(string line);
 
-void _write_indented(FILE * input_file, int indent, char * line, text_processor processor);
-#define write_indented(input_file, indent, line, ...) \
-  _write_indented(input_file, indent, line, (text_processor[1]){ __VA_ARGS__ }[0])
+void _print_indented(FILE * input_file, int indent, char * line, text_processor processor);
+#define print_indented(input_file, indent, line, ...) \
+  _print_indented(input_file, indent, line, (text_processor[1]){ __VA_ARGS__ }[0])
 
 
 extern cstring heading_prefixes[];

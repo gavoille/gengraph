@@ -13,7 +13,7 @@
    paramètres pour un tel graphe est de 62 (graphe kakutami_7x+1). */
 
 #define DIMAX       64 /* dimension maximum pour un graphe (hypercube, pancake, ...) */
-#define CMDMAX    1024 /* nb maximum de caractères sur la ligne de commande */
+#define CMDMAX    1024 /* nb maximum de caractères dans une commande */
 #define PARAMSIZE 1024 /* taille mémoire des buffers FPARAM et CPARAM (en octets) */
 #define SURFACEMAX 256 /* nombre maximum de coutures d'une surface */
 
@@ -58,7 +58,6 @@ enum {
   F_xy,
   F_no,
 };
-
 
 /*
   Codes pour les algorithmes via l'option -check. La variable CHECK
@@ -111,7 +110,6 @@ enum {
   CHECK_RS_HDLBR,
 };
 
-
 /*
   Codes pour la variable XYtype indiquant le type de
   distribution/génération des points (xpos,ypos) des graphes
@@ -132,7 +130,6 @@ enum{
   XY_CONVEX2, // variante de XY_CONVEX
   XY_USER,    // points définis par la fonction d'adjacence
 };
-
 
 typedef struct {
   int argc; /* accès global à argc et argv */

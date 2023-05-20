@@ -1,5 +1,5 @@
 #include "cli.h"
-#include "manual_parsing.h"
+#include "cli_manual.h"
 #include "settings.h"
 
 
@@ -152,7 +152,7 @@ void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d,
   VIDE(S); /* vide la chaîne S */
   while(i!=b){
     p+=sprintf(S+p,f,R[i]);
-    if(p>NAMEMAX) FatalError(17);
+    CheckError(p>NAMEMAX,17);
     i += c;
     if(i!=b) p+=sprintf(S+p,"%s",sep);
   }
@@ -186,27 +186,6 @@ void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d)
   else for(;i<n;i++) R[i]=0; // sinon remplit le reste avec des 0
   name_vector(S,R,n,sep,par,d,"%i");
 }
-
-
-void _PrintBetweenPatterns(cstring str, int nbPatterns, cstring sepsAndPats[][2], cstring final)
-{
-  for (int iPat = 0; iPat < nbPatterns; ++iPat) {
-    printf("%s", sepsAndPats[iPat][0]);
-    char pattern[strlen(sepsAndPats[iPat][1] + 3)];
-    sprintf(pattern, "%s%%n", sepsAndPats[iPat][1]);
-    int len = -1;
-    sscanf(str, pattern, &len);
-    if (len < 0) {
-      break;
-    }
-    printf("%.*s", len, str);
-    str += len;
-  }
-  printf("%s", final);
-}
-#define PrintBetweenPatterns(str, sepsAndPats, final) \
-  _PrintBetweenPatterns(str, \
-    ARRAY_SIZE((cstring[]){ va_args(sepsAndPats) }) / 2, (cstring(*)[2])(cstring[]){ va_args(sepsAndPats) }, final)
 
 
 void SetPrintToLess(void)
@@ -257,68 +236,50 @@ string MakeCMD(string s, int deb, int fin)
         LANCEMENTS DE COMMANDES
 ***************************************/
 
-void Grep(int i)
+void Grep(int argNum)
 /*
-  Cherche le mot CLI.argv[i] dans l'aide contenu dans le manuel du
+  Cherche le mot CLI.argv[i] dans l'aide contenue dans le manuel du
   programme, puis termine par exit().
 
-  Plusieurs cas peuvent se présenter:
-
-  Cas 0: si un CLI.argv[j]="-", pour j=0..i, on le saute car cela ne peut
-   être ni une option ni un graphe dont on peut trouver l'aide.
-
-  Cas 1: CLI.argv[i] est une option, ou aucun CLI.argv[j] avec j<i n'est pas
-   une option.  Alors on affiche l'aide allant de "^....CLI.argv[i]($| )"
-   à "^$".
-
-  Cas 2: CLI.argv[j] est une option mais pas CLI.argv[i] avec j<i. Dans ce
-   cas, on pose mot=CLI.argv[j]" "CLI.argv[j+1]" "..." "CLI.argv[i]. Alors on
-   affiche l'aide allant de "[ ]{7}mot($| )" à "^$" ou "^[ ]{7}-fin"
-   avec fin défini de sorte que mot ne soit pas un préfixe.
-
-  En fait on bride la recherche de l'option à CLI.argv[i-1] ou CLI.argv[i-2]
-  seulement, si bien que j=i, i-1 ou i-2.
+  - On élimine les paramètres "-".
+  - On cherche l’option commençant par "-" la plus proche en arrière.
+    - Si c’est le paramètre lui-même, alors on cherche la section principale (titre de niveau 3).
+    - S’il n’y en a pas, alors c’est un graphe (titre de niveau 3).
+    - Si l’option se trouve avant, alors c’est une sous-option (titre de niveau 4).
+  - Pour un titre de niveau 4, on concatène les paramètres.
 */
 {
-  int j,t;
+  cstring args[CLI.argc];
+  int newArgNum = 0;
+  for (int prevArgNum = 0; prevArgNum <= argNum; ++prevArgNum) {
+    if (strcmp(CLI.argv[prevArgNum], "-") != 0) {
+      args[newArgNum] = CLI.argv[prevArgNum];
+      ++newArgNum;
+    }
+  }
+  argNum = newArgNum;
 
-  // enlève les arguments "-" de la liste des arguments
-
-  for(t=j=0;t<=i;t++)
-    if(strcmp(CLI.argv[j],"-")) j++;
-    else CLI.argv[j]=CLI.argv[t],i--;
-  j=i;
-
-  DEBUG(
-    for(t=0;t<=i;t++) printf("%s ",CLI.argv[t]);
-    printf("\n");
-  );
-
-  // calcule j=i, i-1 ou i-2
-  for(int di=0;di<=2;di++)
-    if((i>di)&&(*CLI.argv[i-di]=='-')){ j=i-di; break; }
-
-  // construit le mot
+  int firstArgNum = argNum;
+  for (int num = argNum; num >= 1; ++num) {
+    if (args[num][0] == '-') {
+      firstArgNum = num;
+      break;
+    }
+  }
 
   cmd_string word = "";
-  for(t=j;t<=i;t++){
-    strcat(word,CLI.argv[t]);
-    if(t<i) strcat(word," ");
+  int wordLen = sprintf(word, "%s", args[firstArgNum]);
+  for (int num = firstArgNum + 1; num <= argNum; ++num) {
+    wordLen += sprintf(word + wordLen, strchr(args[num], ' ') != NULL ? " \"%s\"" : " %s", args[num]);
   }
-
-  // trouve la section dans le fichier et l'affiche
 
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
-  if (manual == NULL) {
-    FatalError(53);
-  }
-  int headingLevel = j != i ? 4 : 3;
-  cstring prefix = heading_prefixes[headingLevel];
-  int prefixLen = heading_prefixes_len[headingLevel], wordLen = strlen(word);
+  CheckError(manual == NULL, 53);
+  int headingLevel = firstArgNum >= argNum ? 3 : 4, prefixLen = heading_prefixes_len[headingLevel];
   long lastPos = 0, lastHeadingPos = -1;
   parser_buf line, buf;
-  while (fgets(line, CMDMAX, manual) != NULL) {
-    if (strncmp(line, prefix, prefixLen) == 0) {
+  while (fgets(line, BUF_LEN, manual) != NULL) {
+    if (strncmp(line, heading_prefixes[headingLevel], prefixLen) == 0) {
       if (lastHeadingPos < 0) {
         lastHeadingPos = lastPos;
       }
@@ -332,13 +293,8 @@ void Grep(int i)
     lastPos = ftell(manual);
   }
   if (lastHeadingPos >= 0) {
-    fseek(manual, lastHeadingPos, SEEK_SET);
     printf("\n");
-    void write_heading(FILE * input_file, int level, parser_buf line);
-    void write_manual(FILE * manual, int min_indent);
-    fgets(line, CMDMAX, manual);
-    write_heading(manual, headingLevel, line);
-    write_manual(manual, prefixLen + 1);
+    print_manual_section(manual, lastHeadingPos);
     printf("\n");
   } else {
     printf("Erreur : argument incorrect.\nAide sur « %s » non trouvée.\n", word);
@@ -347,7 +303,6 @@ void Grep(int i)
 
   exit(EXIT_SUCCESS);
 }
-
 
 cstring GetArgInc(int *i)
 /*
@@ -359,7 +314,6 @@ cstring GetArgInc(int *i)
   if((*i==CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
   return CLI.argv[(*i)++];
 }
-
 
 void NextArg(int *i)
 /*
@@ -388,33 +342,65 @@ void CheckHelp(int *i)
 }
 
 
-void Help(int i)
+void Help(int argNum)
 /*
-  Affiche:
-  - l'aide complète si CLI.argv[i] est "-help" ou "?", ou
-  - les paragraphes contenant CLI.argv[i].
-  Puis sort par exit().
-
-  Utilise les commandes: sed, less, awk, sort.
+  Affiche :
+  - soit l'aide complète si CLI.argv[i] est "-help" ou "?" ;
+  - soit les sections contenant CLI.argv[i].
 */
 {
-  ++i;
-  if((i==CLI.argc)||(CLI.argv[i][0]=='?')) {
-    SetPrintToLess();
+  ++argNum;
+  SetPrintToLess();
+  if (argNum >= CLI.argc || CLI.argv[argNum][0] == '?') {
     FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb"),
       * history = fopen(GetDataFilePath("CHANGELOG.txt"), "rb");
-    if (manual == NULL || history == NULL) {
-      FatalError(53);
-    }
-    void print_full_manual(FILE * manual, FILE * history);
+    CheckError(manual == NULL || history == NULL, 53);
     print_full_manual(manual, history);
     fclose(manual);
     fclose(history);
   } else {
-    cmd_string s;
-    sprintf(s, "< %s awk 'BEGIN{x=\".....\"}/^[.]{4}./{x=$0} /%s/{if(x!=\".....\")print substr(x,5)}' | sort -u",
-      GetDataFilePath("MANUAL.txt"), CLI.argv[i]);
-    system(s);
+    FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
+    CheckError(manual == NULL, 53);
+    cstring needle = CLI.argv[argNum];
+    long lastPos = 0, lastHeadingPos[5] = { [3] = -1, -1 };
+    bool isInHeading = false;
+    int nbFound = 0;
+    parser_buf line;
+    while (fgets(line, BUF_LEN, manual) != NULL) {
+      int headingLevel = get_heading_level(line);
+      if (headingLevel >= 3) {
+        if (headingLevel <= 4 && !isInHeading) {
+          lastHeadingPos[headingLevel] = lastPos;
+          if (headingLevel == 3) {
+            lastHeadingPos[4] = -1;
+          }
+          isInHeading = true;
+        }
+      } else {
+        if (headingLevel >= 1) {
+          lastHeadingPos[3] = lastHeadingPos[4] = -1;
+        }
+        isInHeading = false;
+      }
+      parser_buf strippedText;
+      replace_all(line, strippedText, &remove_delimiters);
+      if (strstr(strippedText, needle) != NULL && (lastHeadingPos[3] >= 0 || lastHeadingPos[4] >= 0)) {
+        if (lastHeadingPos[3] >= 0 && lastHeadingPos[4] >= 0) {
+          printf("\n");
+          print_manual_section(manual, lastHeadingPos[3], true);
+        }
+        printf("\n");
+        print_manual_section(manual, lastHeadingPos[lastHeadingPos[4] >= 0 ? 4 : 3]);
+        ++nbFound;
+        lastHeadingPos[3] = lastHeadingPos[4] = -1;
+      }
+      lastPos = ftell(manual);
+    }
+    printf("\n");
+    if (nbFound <= 0) {
+      printf("   \33[31;1mAucune entrée contenant le terme « %s » trouvée.\33[0m\n\n", needle);
+    }
+    fclose(manual);
   }
   exit(EXIT_SUCCESS);
 }
@@ -426,9 +412,7 @@ void ListGraphs(void)
 */
 {
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
-  if (manual == NULL) {
-    FatalError(53);
-  }
+  CheckError(manual == NULL, 53);
   parser_buf line;
   long sectionStartPos = -1;
   int nbGraphs = 0;
@@ -446,9 +430,7 @@ void ListGraphs(void)
     fclose(manual);
     SetPrintToLess();
     manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
-    if (manual == NULL) {
-      FatalError(53);
-    }
+    CheckError(manual == NULL, 53);
     printf("%d graphes trouvés.\n", nbGraphs);
     rewind(manual);
     while (fgets(line, BUF_LEN, manual) != NULL) {
@@ -457,8 +439,9 @@ void ListGraphs(void)
       if (headingLevel == 2 && ftell(manual) >= sectionStartPos) {
         printf("\n\33[32;1m%s\33[0m\n", line + heading_prefixes_len[2]);
       } else if (headingLevel == 3 && none_of(line[heading_prefixes_len[3]], "-?[`")) {
-        PrintBetweenPatterns(line + heading_prefixes_len[3],
-          ("  \33[33;1m", "%*s", "\33[0m", "%*[^(]", "\33[2;3m", "(= ", "\33[33m", "%*s", "\33[0;2;3m", "%*[^\n]"), "\33[0m\n");
+        print_between_patterns(line + heading_prefixes_len[3],
+          ("   \33[33;1m", "%*s", "\33[0m", "%*[^(\n]", "\33[2;3m", "(= ", "\33[33m", "%*[^ )\n]", "\33[0;2;3m", "%*[^\n]"),
+          "\33[0m\n");
       }
     }
     fclose(manual);
@@ -473,11 +456,9 @@ void Version(void)
 */
 {
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
-  if (manual == NULL) {
-    FatalError(53);
-  }
-  cmd_string line;
-  if (fgets(line, CMDMAX, manual) != NULL) {
+  CheckError(manual == NULL, 53);
+  parser_buf line;
+  if (fgets(line, BUF_LEN, manual) != NULL) {
     cstring beforeVersionStr = " – v",
       beforeVersionPtr = strstr(line, beforeVersionStr);
     if (beforeVersionPtr == NULL) {
@@ -527,24 +508,24 @@ enum { CMD_VISU, CMD_VISUH, CMD_MAINCC };
 void ExtendCmd(int manner, int j)
 {
   CheckHelp(&j); j--; /* vérifie l'aide, CLI.argv[j]="-visu", "-visuh" ou "-maincc" */
-  if((manner == CMD_VISU || manner == CMD_VISUH) && SETT.FORMAT==F_no) FatalError(24);
+  CheckError((manner == CMD_VISU || manner == CMD_VISUH) && SETT.FORMAT == F_no, 24);
 
-  cmd_string cmd_beg, cmd_end, full_cmd = "echo '?!ExtendCmd!?'";
-  MakeCMD(cmd_beg, 0, j);
-  MakeCMD(cmd_end, j+1, CLI.argc);
+  cmd_string cmdBeg, cmdEnd, fullCmd = "echo '?!ExtendCmd!?'";
+  MakeCMD(cmdBeg, 0, j);
+  MakeCMD(cmdEnd, j+1, CLI.argc);
   switch (manner){
   case CMD_VISU:
-    sprintf(full_cmd, "%s -format %sdot %s | dot -Tpdf -K %s -o %s",
-      cmd_beg, SETT.FORMAT==F_userdot ? "user" : "", cmd_end, SETT.DOTFILTER, GRAPH_PDF);
+    sprintf(fullCmd, "%s -format %sdot %s | dot -Tpdf -K %s -o %s",
+      cmdBeg, SETT.FORMAT==F_userdot ? "user" : "", cmdEnd, SETT.DOTFILTER, GRAPH_PDF);
     break;
   case CMD_VISUH:
-    sprintf(full_cmd, "%s -format html %s > %s", cmd_beg, cmd_end, GRAPH_HTML);
+    sprintf(fullCmd, "%s -format html %s > %s", cmdBeg, cmdEnd, GRAPH_HTML);
     break;
   case CMD_MAINCC:
-    sprintf(full_cmd, "%s -check maincc | %s load - -fast %s", cmd_beg, CLI.argv[0], cmd_end);
+    sprintf(fullCmd, "%s -check maincc | %s load - -fast %s", cmdBeg, CLI.argv[0], cmdEnd);
     break;
   }
-  system(full_cmd);
+  system(fullCmd);
   exit(EXIT_SUCCESS);
 }
 
@@ -635,7 +616,7 @@ string TopChrono(int i)
   int64_t t = (int64_t)(t1.tv_sec-t0.tv_sec)*1000000 + t1.tv_usec-t0.tv_usec;
 */
 {
-  if(i>=CHRONOMAX) FatalError(26);
+  CheckError(i>=CHRONOMAX,26);
 
   /* variables globales, locale à la fonction */
   static int first=1; /* =1 ssi c'est la 1ère fois qu'on exécute la fonction */

@@ -23,7 +23,7 @@ INSTALL_BINPATH = $(INSTALL_PREFIX)/bin/gengraph
 INSTALL_DATAPATH = $(INSTALL_PREFIX)/share/gengraph/
 INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/gengraph/
 
-.PHONY: all release debug doc bin clean merge split install uninstall
+.PHONY: all release debug doc bin run clean merge split install uninstall
 
 all: release doc
 
@@ -33,13 +33,16 @@ doc: _build/gengraph.html
 
 bin: $(BINDIR)/gengraph
 
+run: bin $(MANUAL:%=$(BINDIR)/%)
+	cd $(BINDIR) && ./gengraph $(ARGS)
+
 clean:
 	rm -rf _build
 
 split: _build/tools/split-gengraph_c
 	./$<
 
-$(BINDIR)/gengraph: $(OBJ) $(MANUAL:%=$(BINDIR)/%)
+$(BINDIR)/gengraph: $(OBJ)
 	$(LINK.o) $(OBJ) $(LOADLIBES) $(LDLIBS) -o $@
 
 $(OBJDIR)/%.o: src/%.c | $(OBJDIR) _build/obj/deps
