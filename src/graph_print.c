@@ -5,17 +5,17 @@
 void PrintGraphList(graph const* G)
 /*
   Affiche le graphe G sous la forme d'une liste d'adjacence. Tient
-  compte de SETT.SHIFT et de SETT.VERTEX0.
+  compte de SETT.shift et de SETT.vertex0.
 */
 {
   if(G==NULL){ printf("NULL\n"); return; }
-  int const n=(SETT.VERTEX0<0)?G->n:SETT.VERTEX0+1;
+  int const n=(SETT.vertex0<0)?G->n:SETT.vertex0+1;
   int u,d,i;
 
-  for(u=(SETT.VERTEX0<0)?0:SETT.VERTEX0;u<n;u++){
-    printf("%i:",u+SETT.SHIFT);
+  for(u=(SETT.vertex0<0)?0:SETT.vertex0;u<n;u++){
+    printf("%i:",u+SETT.shift);
     for(i=0,d=G->d[u];i<d;i++){
-      printf(" %i",G->L[u][i]+SETT.SHIFT);
+      printf(" %i",G->L[u][i]+SETT.shift);
     }
     printf("\n");
   }
@@ -26,7 +26,7 @@ void PrintGraphList(graph const* G)
 void PrintGraphMatrix(graph const* G)
 /*
   Affiche le graphe G sous la forme d'une matrice d'adjacence complète
-  ou triangulaire supérieure (en tennant compte du SETT.FORMAT, smatrix ou
+  ou triangulaire supérieure (en tennant compte du SETT.format, smatrix ou
   matrix). La complexité en espace est seulement de O(n).
 */
 {
@@ -34,7 +34,7 @@ void PrintGraphMatrix(graph const* G)
   int const n=G->n;
 
   NALLOCZ(int,M,n,0);
-  t=(SETT.FORMAT==F_smatrix);
+  t=(SETT.format==F_smatrix);
 
   for(u=z=0;u<n;u++){
     if(t) z=u;
@@ -94,7 +94,7 @@ void PrintGraph(graph* G)
 /*
   Affiche un graphe ou une famille de graphes au format standard sous
   forme compacte. N'affiche rien si le graphe est vide ou si
-  G=NULL. Utilise SETT.WIDTH. Effet de bord: le (ou les) graphes sont triés
+  G=NULL. Utilise SETT.width. Effet de bord: le (ou les) graphes sont triés
   par ordre croissant, et donc G->sort=1 en sortie. Si le graphe est
   asymétrique, des sommets peuvent être affichés comme sommets isolés
   alors qu'ils ne le sont pas.
@@ -126,7 +126,7 @@ void PrintGraph(graph* G)
       if(v<u){ /* on a pas trouvé v => fin d'un chemin */
         if(H->d[u]==0){ /* cas des sommets isolés */
           printf(" %i",u);
-          if(++ligne==SETT.WIDTH){ printf("\n"); ligne=0; }
+          if(++ligne==SETT.width){ printf("\n"); ligne=0; }
         }
         u=(i+=(u==i));
         v=-1;
@@ -134,7 +134,7 @@ void PrintGraph(graph* G)
       else{ /* u a un voisin v>u */
         if((u==i)||(ligne==0)) printf(" %i",u); /* on affiche la tête */
         printf("-%s%i",(H->sym)?"":">",v); /* on affiche -v ou ->v */
-        if(++ligne==SETT.WIDTH){ printf("\n"); ligne=0; }
+        if(++ligne==SETT.width){ printf("\n"); ligne=0; }
         u=v; /* on continu avec v */
         v=-1;
       }

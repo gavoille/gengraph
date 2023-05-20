@@ -370,7 +370,7 @@ int InitWeights(graph* G, int code)
 */
 {
   if(G==NULL) return 0;
-  if(code==IWPOS) code=(SETT.POS)? IW_GEO : IW_UNW;
+  if(code==IWPOS) code=(SETT.pos)? IW_GEO : IW_UNW;
   if((code==IW_GEO)&&(G->xpos==NULL)) return 0;
 
   int const n=G->n;

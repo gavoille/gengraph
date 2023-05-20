@@ -1,5 +1,5 @@
 BINDIR = _build
-SRC = $(wildcard src/*.c)
+SRC = $(wildcard src/*.c src/*/*.c)
 OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
 DEPFILES = $(SRC:src/%.c=_build/obj/deps/%.dep)
 MANUAL = MANUAL.txt CHANGELOG.txt
@@ -72,8 +72,8 @@ merge: src/*.h src/*.c $(MANUAL)
 	@
 	filename=gengraph.c
 	rm -f "$$filename"
-	echo "Merging src/*.h, src/*.c, $(MANUAL) into $$filename..."
-	for file in src/*.h src/*.c; do
+	echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, $(MANUAL) into $$filename..."
+	for file in src/*.h src/*.c src/*/*.h src/*/*.c; do
 		echo "/////-- $$file"$$'\n' >> "$$filename"
 		cat "$$file" >> "$$filename"
 		echo $$'\n' >> "$$filename"

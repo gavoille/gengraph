@@ -2,8 +2,8 @@
 
 
 graph_color_props COLOR = {
-  .COLOR_CHAR = "redjykugfocatbhsqvmpinzxlw",
-  .COLOR_RGB = { /* palette des couleurs de base, l'ordre doit être celui de COLOR_CHAR */
+  .chars = "redjykugfocatbhsqvmpinzxlw",
+  .rgb = { /* palette des couleurs de base, l'ordre doit être celui de .chars ci-dessus */
                    // Noms HTML
     {255,  0,  0}, // r=red
     {210,105, 30}, // e=chocolate
@@ -32,13 +32,13 @@ graph_color_props COLOR = {
     {230,230,250}, // l=lavender
     {255,255,255}  // w=white
   },
-  .COLOR_NB = ARRAY_SIZE(COLOR.COLOR_RGB),
-  .PALETTE = COLOR.COLOR_RGB,
-  .NPAL = ARRAY_SIZE(COLOR.COLOR_RGB),
+  .nb = ARRAY_SIZE(COLOR.rgb),
+  .palette = COLOR.rgb,
+  .npal = ARRAY_SIZE(COLOR.rgb),
 };
 
 
-color* GradColor(const color* T, int n, int m)
+color* GradColor(color const* T, int n, int m)
 /*
   Retourne un tableau de m couleurs formant un dégradé obtenu à partir
   d'un tableau T de n couleurs. Pour avoir un dégradé simple d'une

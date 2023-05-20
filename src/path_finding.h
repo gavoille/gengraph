@@ -98,7 +98,7 @@ typedef struct param_bellman {
 enum {
   IW_UNW,  // graphe valué uniformément
   IW_GEO,  // graphe euclidien
-  IWPOS,  // IW_UNW ou IW_GEO suivant la valeur de SETT.POS
+  IWPOS,  // IW_UNW ou IW_GEO suivant la valeur de SETT.pos
   IW_R01,  // valuation aléatoires dans [0,1]
 };
 

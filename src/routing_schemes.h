@@ -38,7 +38,7 @@ typedef struct {
   table **W; // tables des voisins dans le cluster
   int *H; // hahs des sommets
   int *C; // pour routage vers voisins de couleur i
-  int center; // centre du cluster (pour SETT.VARIANT=1)
+  int center; // centre du cluster (pour SETT.variant=1)
 } rs_cluster_tables;
 
 

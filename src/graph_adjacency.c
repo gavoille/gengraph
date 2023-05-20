@@ -1191,7 +1191,7 @@ graph* subdivision(graph* H, int n, int code)
 
 int free_pos(query* Q)
 /*
-  Routine permettant de libérer les tableaux Q->xpos, SETT.XSEED, ...
+  Routine permettant de libérer les tableaux Q->xpos, SETT.xSeed, ...
 
   La fonction devrait toujours être exécutée dans une fonction
   d'adjacence avec Q->code=QUERY_END. Renvoie 0 si tout c'est bien
@@ -1199,8 +1199,8 @@ int free_pos(query* Q)
 */
 {
   free(Q->xpos), free(Q->ypos);
-  free(SETT.XSEED); free(SETT.YSEED);
-  Q->xpos=Q->ypos=SETT.XSEED=SETT.YSEED=NULL;
+  free(SETT.xSeed); free(SETT.ySeed);
+  Q->xpos=Q->ypos=SETT.xSeed=SETT.ySeed=NULL;
   return 0;
 }
 

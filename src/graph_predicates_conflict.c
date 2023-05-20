@@ -82,12 +82,12 @@ void PrintConflit(conflit const* c)
         printf("%c%c\t:",T3[0],T3[2]);
       }
     }
-    for(i=0,d=min(c->G->d[u],SETT.WIDTH);i<d;i++){
+    for(i=0,d=min(c->G->d[u],SETT.width);i<d;i++){
       v=c->G->L[u][i];
       t=(v>>LCONF);
       printf(" %i%c",v&CONFMASK,T1[t]);
     }
-    if(c->G->d[u]>SETT.WIDTH) printf("...");
+    if(c->G->d[u]>SETT.width) printf("...");
     printf("\n");
   }
   printf("#nodes in conflict graph: %i\n",c->G->n);
@@ -276,11 +276,11 @@ int ps1_push(int x, int v, conflit* c)
 
 
 /* pour le débugage de PS1() */
-/* LEVEL=niveau de récursion, SETT.POS=numéro de ligne */
+/* LEVEL=niveau de récursion, SETT.pos=numéro de ligne */
 int LEVEL=0;
 #define PRINTS do{	                             \
     int _i;	                                    \
-    printf("%03i:%02i  ",++SETT.POS,LEVEL);          \
+    printf("%03i:%02i  ",++SETT.pos,LEVEL);          \
     for(_i=0;_i<3*LEVEL;_i++) printf(" ");      \
   }while(0)
 
@@ -539,7 +539,7 @@ int PS1(graph* G, path* P, int version)
   DEBUG(
         LEVEL++;
         int u;int v;
-        if(G==SETT.GF) LEVEL=SETT.POS=0;
+        if(G==SETT.GF) LEVEL=SETT.pos=0;
         printf("\n");
         PRINTS;printf("version=%i G=%p n=%i ",version,G,G->n);PRINTT(P->P,P->n);
         PRINTS;printf("G=");

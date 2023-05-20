@@ -501,7 +501,7 @@ void PipeDot(int j)
   */
 
   string s = MakeCMD(NULL, 0, CLI.argc); // ne pas libérer ce pointeur
-  sprintf(s + strlen(s), " | dot -T %s -K %s", type, SETT.DOTFILTER);
+  sprintf(s + strlen(s), " | dot -T %s -K %s", type, SETT.dotfilter);
   system(s);
   exit(EXIT_SUCCESS);
 }
@@ -512,7 +512,7 @@ enum { CMD_VISU, CMD_VISUH, CMD_MAINCC };
 void ExtendCmd(int manner, int j)
 {
   CheckHelp(&j); j--; /* vérifie l'aide, CLI.argv[j]="-visu", "-visuh" ou "-maincc" */
-  CheckError((manner == CMD_VISU || manner == CMD_VISUH) && SETT.FORMAT == F_no, 24);
+  CheckError((manner == CMD_VISU || manner == CMD_VISUH) && SETT.format == F_no, 24);
 
   cmd_string cmdBeg, cmdEnd, fullCmd = "echo '?!ExtendCmd!?'";
   MakeCMD(cmdBeg, 0, j);
@@ -520,7 +520,7 @@ void ExtendCmd(int manner, int j)
   switch (manner){
   case CMD_VISU:
     sprintf(fullCmd, "%s -format %sdot %s | dot -Tpdf -K %s -o %s",
-      cmdBeg, SETT.FORMAT==F_userdot ? "user" : "", cmdEnd, SETT.DOTFILTER, GRAPH_PDF);
+      cmdBeg, SETT.format==F_userdot ? "user" : "", cmdEnd, SETT.dotfilter, GRAPH_PDF);
     break;
   case CMD_VISUH:
     sprintf(fullCmd, "%s -format html %s > %s", cmdBeg, cmdEnd, GRAPH_HTML);
@@ -538,11 +538,11 @@ void Visu(int j)
   Gère l'option "-visu". Utilise la commande: dot.
 
   On réécrit la ligne de commande:
-  1. en remplaçant "-visu" par "-format userdot" si le SETT.FORMAT
+  1. en remplaçant "-visu" par "-format userdot" si le SETT.format
      est "userdot" et par "-format dot" sinon
   2. puis en ajoutant à la fin: "| dot -Tpdf -K <filter> -o g.pdf"
 
-  Si le SETT.FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
+  Si le SETT.format est F_no (c'est le cas si l'on a fait "-check maincc"
   ou "loadc" par exemple), alors il y a un problème puisqu'il faut
   qu'un graphe soit généré.
 */
@@ -558,7 +558,7 @@ void Visuh(int j)
   1. en remplaçant "-visu" par "-format html"
   2. puis en ajoutant à la fin: "> g.html"
 
-  Si le SETT.FORMAT est F_no (c'est le cas si l'on a fait "-check maincc"
+  Si le SETT.format est F_no (c'est le cas si l'on a fait "-check maincc"
   ou "loadc" par exemple), alors il y a un problème puisqu'il faut
   qu'un graphe soit généré.
 */

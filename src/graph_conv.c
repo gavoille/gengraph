@@ -43,7 +43,7 @@ graph* List2Graph(list* L, int code)
   if(code&4){ /* si sous-graphe définit par (GRAPH.V,GRAPH.NF) */
     p=L;
     while(p){
-      p->item=GRAPH.V[p->item]-SETT.SHIFT;
+      p->item=GRAPH.V[p->item]-SETT.shift;
       p=p->next;
     }
     n=GRAPH.NF; /* on connaît n */

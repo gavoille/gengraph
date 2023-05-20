@@ -17,14 +17,14 @@ inline int iceil(int x, int y) { return x/y + (((x<0)^(y>0))&&(x%y)); }
   indépendamment du type des éléments de T. Les paramètres sont
   évalués une seule fois comme une fonction inline.
 */
-#define Permute(T,n)                            \
-  do{                                           \
-    int _i,_j,_n=(n);                           \
-    for(_i=0;_i<_n;_i++){                       \
-      _j=_i+randomu(_n-_i);                     \
-      SWAP(T[_i],T[_j]);                        \
-    }                                           \
-  }while(0)
+#define Permute(T,n)        \
+  do {                      \
+    int _i,_j,_n=(n);       \
+    for(_i=0;_i<_n;_i++) {  \
+      _j=_i+randomu(_n-_i); \
+      SWAP(T[_i],T[_j]);    \
+    }                       \
+  } while(false)
 
 
 int gsub(string s, cstring t, cstring r);
