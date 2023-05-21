@@ -106,6 +106,8 @@ enum {
 };
 
 
+void RS_Start(cstring nom, cstring type, graph* G);
+
 void free_rs_cluster_tables(rs_cluster_tables *X);
 void free_rs_dcr_tables(rs_dcr_tables *X);
 void free_rs_tzrplg_tables(rs_tzrplg_tables *X);

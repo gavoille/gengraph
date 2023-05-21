@@ -6,13 +6,61 @@
 ***********************************/
 
 #include "routing_schemes.h"
-#include "util.h"
 #include "settings.h"
 #include "cli.h"
 #include "graph_adjacency.h"
 
 
 routing_scenario SCENARIO;
+
+
+void RS_Start(cstring nom, cstring type, graph* G)
+/*
+  Partie commune à tous les schémas de routage.
+  - nom: est le nom du schéma
+  - type: sa catégorie (name-independent ...)
+  - G: le graphe sur lequel le schéma doit être appliqué
+*/
+{
+  printf("\nROUTING SCHEME\n");
+  BARRE;
+  printf("- name: %s\n",nom);
+  printf("- type: %s\n",type);
+  printf("- command: %s\n",MakeCMD(NULL,0,CLI.argc)); // ne pas libérer ce pointeur
+  printf("- date: %s\n",DateHeure());
+  printf("- seed: %u\n",SETT.seed);
+  printf("- time for loading/generating the graph: %s\n",TopChrono(1));
+  if(nb_edges(G)<1) FatalError(36); // il faut au moins 1 arête
+  param_dfs *X=dfs(G,0,NULL);
+  int c=X->nc;
+  free_param_dfs(X);
+  if(c!=1) FatalError(11); // il doit être connexe
+  printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
+  int *R=SortGraph(SETT.GF,1);
+  printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
+  printf("- #nodes: %i\n",G->n);
+  printf("- #edges: %i\n",G->m); // G->m est a jour
+  printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
+  if(!R[6]) FatalError(31); /* le graphe doit être simple */
+  string s;
+  char t[128];
+  s="?";
+  if(SETT.hash==H_MIX)     s="mix";
+  if(SETT.hash==H_PRIME)   s="prime";
+  if(SETT.hash==H_SHUFFLE) s="shuffle";
+  if(SETT.hash==H_MOD)     s="mod";
+  printf("- hash: %s\n",s);
+  s="?";
+  if(SCENARIO.mode==SC_NONE)   s="none";
+  if(SCENARIO.mode==SC_ALL)    s="all";
+  if(SCENARIO.mode==SC_NPAIRS) s="n pairs";
+  if(SCENARIO.mode==SC_PAIR)   s="pair";
+  if(SCENARIO.mode==SC_EDGES)  s="edges";
+  if(SCENARIO.mode==SC_ONE)    s="one-to-all";
+  if(SCENARIO.mode==SC_UV)     s="u->v";
+  if(SCENARIO.mode==SC_UNTIL){ sprintf(t,"until stretch ≥ %g",SCENARIO.stretch);s=t;}
+  printf("- scenario: %s\n",s);
+}
 
 
 int nca_bfs(int u, int v, param_bfs const *X)
@@ -116,7 +164,7 @@ void free_rs_cluster_tables(rs_cluster_tables *X)
 }
 
 
-int fcmp_contigue(void const *P,void const *Q)
+int fcmp_contigue(void const *P, void const *Q)
 /*
   Compare les champs .v d'une structure "contigue" (pour AGMNT).
 */
@@ -3170,11 +3218,3 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   FREE2(stat,dmax+1);
   return 0;
 }
-
-
-#undef ECARTYPE
-#undef MINMAXMOY
-#undef FREQMINMAX
-#undef STR_DISTRIB
-#undef LEN_DISTRIB
-#undef RULING

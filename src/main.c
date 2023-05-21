@@ -6,15 +6,67 @@
  */
 
 
-#include "util.h"
 #include "settings.h"
 #include "range.h"
-#include "graph_output.h"
-#include "cli.h"
-#include "color.h"
 #include "graph_adjacency.h"
-#include "routing_schemes.h"
 #include "graphs/graphs.h"
+#include "filters.h"
+#include "routing_schemes.h"
+#include "graph_output.h"
+#include "color.h"
+#include "cli.h"
+
+
+/*
+  Codes pour les algorithmes via l'option -check. La variable CHECK
+  vaut l'une de ces constantes. Par défaut, CHECK=CHECK_OFF(=0). Si
+  CHECK>0, alors le graphe sera stocké en mémoire. Si
+  CHECK>1=CHECK_ON, alors en plus l'algorithme spécifique sera
+  appliqué au graphe de sortie.
+*/
+enum {
+  CHECK_OFF=0, // valeur par défaut
+  CHECK_ON,    // graphe chargé en mémoire
+  // liste des algorithmes
+  CHECK_BFS,
+  CHECK_DFS,
+  CHECK_NCC,
+  CHECK_BELLMAN,
+  CHECK_STRETCH,
+  CHECK_DEGENERATE,
+  CHECK_PRUNE,
+  CHECK_GCOLOR,
+  CHECK_DEG,
+  CHECK_ISO,
+  CHECK_SUB,
+  CHECK_ISUB,
+  CHECK_MINOR,
+  CHECK_TWDEG,
+  CHECK_TW,
+  CHECK_PS1,
+  CHECK_PS1b,
+  CHECK_PS1c,
+  CHECK_PS1x,
+  CHECK_GIRTH,
+  CHECK_RADIUS,
+  CHECK_BALL,
+  CHECK_DIAMETER,
+  CHECK_VOLM,
+  CHECK_PATHS,
+  CHECK_MAINCC,
+  CHECK_SUBDIV,
+  CHECK_KCOLOR,
+  CHECK_KCOLORSAT,
+  CHECK_KINDEPSAT,
+  CHECK_INFO,
+  CHECK_SIMPLIFY,
+  CHECK_RS_CLUSTER,
+  CHECK_RS_DCR,
+  CHECK_RS_AGMNT,
+  CHECK_RS_TZRPLG,
+  CHECK_RS_BC,
+  CHECK_RS_HDLBR,
+};
 
 
 /* variables globales */
@@ -37,9 +89,10 @@ settings SETT = {
     .hash = H_PRIME,
   };
 
+#define PARAMSIZE 1024 // taille mémoire des buffers FPARAM et CPARAM (en octets)
+
 void* CPARAM=NULL; /* liste de paramètres (pointeur tout type, en octets) pour -check */
 void* FPARAM=NULL; /* liste de paramètres (pointeur tout type, en octets) pour -filter */
-int CVALUE;      /* sert pour la valeur dans -filter */
 
 userdot_data USERDOT;
 
@@ -51,7 +104,7 @@ userdot_data USERDOT;
 
 ***********************************/
 
-int InitVertex(int const n,double const p)
+int InitVertex(int n, double p)
 /*
   Remplit le tableau GRAPH.V[i] donnant l'étiquette finale du sommet i et
   supprime certains des n sommets suivant la valeur p. Si p<0, alors
@@ -106,594 +159,6 @@ int InitVertex(int const n,double const p)
 }
 
 
-void ScanINC(int* const dmax,int* const dmin,int* const m)
-/*
-  Calcule, en fonction des tableaux GRAPH.INC[] et GRAPH.VF[], le degré max, le
-  degré min et le nombre d'arêtes du graphe final.
-*/
-{
-  int d,i;
-  *m=*dmax=0;
-  *dmin=INT_MAX;
-  if(GRAPH.NF<1) *dmin=0;
-  for(i=0;i<GRAPH.NF;i++){
-    d=GRAPH.INC[GRAPH.VF[i]]; /* d=degré du i-ème sommet existant */
-    *dmax=max(*dmax,d);
-    *dmin=min(*dmin,d);
-    *m += d;
-  }
-  *m >>= 1;
-  return;
-}
-
-
-string DateHeure(void)
-/*
-  Renvoie la date et l'heure courante sous forme de chaîne de
-  caractères. Il ne faut pas faire de free() sur le pointeur retourné.
-*/
-#define DATE_FORMAT "%d/%m/%Y - %Hh%M'%S"
-#define SIZE_DATE 22 // avec le 0 final
-{
-  static char date[SIZE_DATE];
-  time_t t=time(NULL);
-  struct tm *tm=localtime(&t);
-  strftime(date,SIZE_DATE,DATE_FORMAT,tm);
-  date[SIZE_DATE-1]=0;
-  return date;
-}
-#undef DATE_FORMAT
-#undef SIZE_DATE
-
-
-void Header(int const code)
-/*
-  Affiche et calcule un préambule (date, nom du graphe, nombre de
-  sommets). Suivant la valeur de code, le nombre d'arêtes est donnée.
-  Si le bit-0 de code est à 1, alors l'en-tête de base est affichée.
-  Si le bit-1 de code est à 1, alors on affiche le nombre d'arêtes, le
-  degré min et max.
-
-*/
-{
-  /* affichage de la date, nom du graphe, ligne de commande et de n */
-  if(code&1){
-    printf("//\n");
-    printf("// %s - seed=%u\n",DateHeure(),SETT.seed);
-    printf("// %s\n",MakeCMD(NULL,0,CLI.argc)); // ne pas libérer ce pointeur
-    printf("// n=%i",GRAPH.NF);
-  }
-
-  /* affichage du nombre d'arêtes, maxdeg et mindeg */
-  if(code&2){
-    int maxdeg,mindeg,nbedges;
-    ScanINC(&maxdeg,&mindeg,&nbedges);
-    if(!(code&1)) printf("//\n//");
-    printf(" m=%i",nbedges);
-    printf(" maxdeg=%i",maxdeg);
-    printf(" mindeg=%i",mindeg);
-  }
-
-  if(code) printf("\n//\n");
-}
-
-
-static inline string ComputeName(query* Q, int i)
-/*
-  Routine servant plusieurs fois dans Out(Q) pour l'affichage à la
-  volée du sommet i. On renvoie le nom du sommet à afficher dans
-  Q->name. Par défaut c'est GRAPH.V[i]. Dans le cas du format standard on
-  affiche le nom donné par Q->adj(Q) et QUERY_NAME, ou bien les
-  coordonnées Q->xpos,Q->ypos suivant le cas (|SETT.label|==3).
-
-  NB: Dans le cas du format dot, il faut laisser les indices (donc
-  GRAPH.V[i]) car les "label"s des sommets sont codés seulement à la fin
-  dans l'attribut "label".
-
-  Modifie: Q->i, Q->code, Q->name
-*/
-{
-  sprintf(Q->name,"%i",(GRAPH.V==NULL)?i:GRAPH.V[i]); /* par défaut name="GRAPH.V[i]" */
-  if(SETT.format==F_standard){
-    if(abs(SETT.label)==1){ Q->code=QUERY_NAME; Q->i=i; Q->adj(Q); }
-    if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[i],Q->ypos[i]);
-  }
-  return Q->name;
-}
-
-
-void Out(query* Q)
-/*
-  Affiche l'arête i-j suivant le format SETT.format.  Attention ! Il est
-  possible que Q->code soit modifié (en QUERY_NAME).
-
-  Si SETT.header=1, alors Out() doit se charger d'afficher un en-tête.
-
-  Si SETT.check>0 alors Out() doit se charger de créer et de remplir la
-  liste d'adjacence du graphe SETT.GF et de déterminer son nombre de
-  sommets GRAPH.NF. Pour cela une liste (type "list") est créée et
-  progressivement rempli. À la fin, on calcule SETT.GF avec List2Graph().
-
-  Variables globales éventuellement modifiées:
-  - N, SETT.GF, GRAPH.NF, GRAPH.VF, NAME
-  - SETT.caption, COLOR.npal, COLOR.palette
-  - SETT.vertex0, VERTEXN
-  - USERDOT, SETT.round
-
-  Autres variables globales utilisées:
-  - SETT.check, SETT.format, SETT.width
-  - SETT.header, SETT.vColor
-  - SETT.xMin, SETT.xMax, SETT.yMin, SETT.yMax
-  - VSIZEK, VSIZESTD, VSIZEXY
-  - SETT.pos, SETT.label, LEN,
-  - COLOR.paramPal, CPARAM
-  - COLOR.chars, COLOR.rgb
-*/
-{
-  int x,y,z;
-  double w;
-
-  /* variables qui conservent leurs valeurs d'un appel à l'autre */
-  static list *L0,*L1,*L2; // pour -check: tête, dernier, avant-dernier
-  static int cpt;  // compteur d'arêtes ou de sommets isolés par ligne
-  static int last; // extrémité de la dernière arête affichée
-  static string sep1; // séparateur d'arête: "" (pour standard) ou ";" (dot)
-  static string sep2; // autre séparateur
-  static string sepe; // caractère pour une arête: "-" (pour standard) ou "--" (dot)
-
-  int const i=Q->i;
-  int j=Q->j;
-
-  switch(Q->code){
-
-
-  case QUERY_INIT:
-    //------------------------------------
-    // initialise la fonction
-    //------------------------------------
-
-    cpt=0;
-    last=-1;
-    if(SETT.check) L0=L1=L2=new_list(); /* initialise la liste */
-
-    switch(SETT.format){
-
-    case F_standard:
-      if(SETT.header) Header(1);
-      sep1="";
-      sep2=" ";
-      sepe=(Q->directed)?"->":"-";
-      return;
-
-    case F_userdot:
-      USERDOT.i=USERDOT.j=-1;
-      USERDOT.adj=NULL;
-      USERDOT.ptr=NULL;
-      // puis pareil que F_dot
-
-    case F_dot:
-      if(SETT.header) Header(1);
-      printf("%sgraph {\n",(Q->directed)?"di":"");
-      if(SETT.caption){
-        printf("\tgraph [label=\"%s\"];\n",SETT.caption);
-        free(SETT.caption);
-        SETT.caption=NULL;
-      }
-      if(SETT.dotscale){ // si "auto" on calule une échelle en fontion de √n ou des BB
-        int b=(strcmp(SETT.dotscale,"auto")==0); // =1 ssi on fait un alloc()
-        cstring dotscale = SETT.dotscale;
-        string dotscale_buf;
-        if(b){
-          ALLOC(dotscale_buf,20); // alloue de la place pour écrire le facteur
-          if(SETT.pos) sprintf(dotscale_buf,"%g",1.0/(1+max(SETT.xMax-SETT.xMin,SETT.yMax-SETT.yMin)));
-          else sprintf(dotscale_buf,"%g",1.0/(1+(int)(sqrt(Q->n))));
-          dotscale = dotscale_buf;
-        }
-        printf("\tgraph [scale=\"%s\"];\n",dotscale);
-        if(b){ free(dotscale_buf); SETT.dotscale=NULL; }
-      }
-      if(SETT.vColor&0x10){ /* "list" */
-        printf("\tgraph [layout=nop, splines=line];\n");
-        printf("\tnode [height=1.0, width=0.4, style=filled, shape=rectangle];\n");
-        return;
-      }
-      if(SETT.pos){
-        w=PosAspect(Q);
-        /* layout=nop: pour dire à dot de ne pas re-calculer les positions */
-        printf("\tgraph [layout=nop, splines=line, bb=\"%.2lf,%.2lf,%.2lf,%.2lf\"];\n",
-               w*SETT.xMin-2*VSIZEK*VSIZEXY,w*SETT.yMin-2*VSIZEK*VSIZEXY,
-               w*SETT.xMax+2*VSIZEK*VSIZEXY,w*SETT.yMax+2*VSIZEK*VSIZEXY);
-        /* si on ne met pas le "2*" on a des sommets tronqués ... */
-
-        /* affiche éventuellement une sous-grille carrée, avant le
-           graphe pour qu'elle apparaisse en arrière-plan. Le nombre
-           de points vaut SETT.XYgrid, Q->n ou sqrt(Q->n) */
-        z=Q->n; // 1er sommet disponible après ceux de G
-        if(SETT.XYgrid<0) SETT.XYgrid=(SETT.XYtype==XY_PERM)? Q->n : 1+(int)(sqrt(Q->n));
-        if(SETT.XYgrid>1){ // il faut au moins deux lignes et colonnes
-          printf("\n\tsubgraph {\n");
-          printf("\t\tnode [label=\"\", height=0, width=0, shape=point, style=invis];\n");
-          printf("\t\tedge [color=gray, penwidth=0.6];");
-          double const rx=(double)(SETT.xMax-SETT.xMin)/(SETT.XYgrid-1); // pas de la grille en X
-          double const ry=(double)(SETT.yMax-SETT.yMin)/(SETT.XYgrid-1); // pas de la grille en Y
-          for(y=0;y<SETT.XYgrid;y++){
-              for(x=0;x<SETT.XYgrid;x++){
-                /* affiche le sommet courant (x,y) ainsi que deux
-                   arêtes incidentes vers les voisins (x+1,y) et
-                   (x,y+1), s'ils existent */
-                printf("\n\t\t%i [pos=\"%lf,%lf\"];",z,
-                       w*(SETT.xMin+(double)x*rx),
-                       w*(SETT.yMin+(double)y*ry));
-                if(x+1<SETT.XYgrid) printf("\t%i--%i;",z,z+1); // arête vers (x+1,y)
-                if(y+1<SETT.XYgrid) printf("\t%i--%i;",z,z+SETT.XYgrid); // arête vers (x,y+1)
-                z++; // prochain sommet
-              }
-            }
-          printf("\n\t}\n\n");
-        }
-        if(SETT.XYzero){ /* ajoute l'origine (0,0) */
-          printf("%s\tsubgraph {\n",(SETT.XYgrid>1)?"":"\n");
-          printf("\t\tzero [label=\"\", pos=\"0,0\", shape=circle, ");
-          printf("height=0.1, width=0.1, color=red, fixedsize=true];\n");
-          printf("\n\t}\n\n");
-        }
-        if(SETT.XYborder){ /* ajoute un bord */
-          string s="rectangle";
-          if((SETT.XYtype=XY_DISK)||(SETT.XYtype==XY_CIRCLE)||(SETT.XYtype==XY_HYPER)) s="circle";
-          printf("%s\tsubgraph {\n",(SETT.XYgrid>1)||(SETT.XYzero)?"":"\n");
-          printf("\t\tbord [label=\"\", pos=\"0,0\", shape=%s,",s);
-          printf(" height=1.0, width=1.0, color=blue, fixedsize=true];\n");
-          printf("\n\t}\n\n");
-        }
-      }
-      printf("\tnode [");
-      if(SETT.label<=0) printf("label=\"\", shape=point, "); /* sans label centré */
-      w=SETT.pos?VSIZESTD:VSIZEXY; /* taille des sommets */
-      printf("height=%.2lf, width=%.2lf];\n",w,w);
-      if(strcmp(SETT.dotfilter,"neato")==0) printf("\tedge [len=%.2lf];\n",LEN);
-      if(SETT.dotdirtype) printf("\tedge [dir=%s];\n",SETT.dotdirtype);
-      sep1=";";
-      sep2="; ";
-      sepe=(Q->directed)?"->":"--";
-      if(SETT.dotattr) printf("\n// -dot attr\n%s\n\n",SETT.dotattr);
-      return; // fin du case F_dot:
-
-    case F_html:
-      printf("<!DOCTYPE html>\n");
-      printf("<html lang=\"fr\">\n");
-      printf("<head>\n");
-      printf("<meta charset=\"utf-8\" />\n");
-      printf("<title>%s</title>\n\n",MakeCMD(NULL,0,CLI.argc));
-      printf("<script>\n");
-      printf("  function load_script(url){ document.write('<script src=\"'+url+'\"><\\/script>'); }\n");
-      printf("  function load_style(url){\n");
-      printf("    var d=document;\n");
-      printf("    var c=d.createElement(\"link\");\n");
-      printf("    c.rel=\"stylesheet\";\n");
-      printf("    c.href=url;\n");
-      printf("    d=d.head;\n");
-      printf("    d.insertBefore(c,d.childNodes[d.childNodes.length-1].nextSibling);\n");
-      printf("    }\n");
-      printf("</script>\n\n");
-      printf("<script src=\"%s\"",URL_vis_js1);
-      printf(" onerror=\"load_script('%s');\"></script>\n\n",URL_vis_js2);
-      printf("<link href=\"%s\" rel=\"stylesheet\" type=\"text/css\"",URL_vis_css1);
-      printf(" onerror=\"load_style('%s');\" />\n\n",URL_vis_css2);
-      printf("<style type=\"text/css\">\n");
-      printf("  html, body { padding: 0; margin: 0; width: 100%%; height: 100%% }\n");
-      printf("  #G { width: 100%%; height: 100%% }\n");
-      printf("</style>\n\n");
-      printf("</head>\n\n");
-      printf("<body>\n");
-      printf("<div id=G></div>\n");
-      printf("<script>\n\n");
-      printf("var E = new vis.DataSet([\n"); // pour les arêtes
-      return; // fin du case F_html:
-
-    }
-    return; // termine QUERY_INIT
-
-
-  case QUERY_END:
-    //----------------------------------
-    // termine la fonction
-    //----------------------------------
-
-    if(SETT.check){ /* on crée SETT.GF en fonction de la liste L0 */
-      free(L1); /* supprime la sentienelle (dernier élément) de L0 */
-      if(L0==L1) SETT.GF=new_graph(0); /* si premier = dernier alors graphe vide */
-      else{
-        L2->next=NULL; /* coupe la liste à l'avant dernier élément qui a été supprimer */
-        SETT.GF=List2Graph(L0,4); /* initialise SETT.GF et GRAPH.NF */
-      }
-      GRAPH.NF=SETT.GF->n;
-    }
-
-    switch(SETT.format){
-
-    case F_standard:
-    case F_userdot:
-    case F_dot:
-      if((SETT.vColor&0x10)==0){ /* court-circuite l'affichage du graphe si "-vcolor list" */
-        if(cpt>0) printf("%s\n",sep1); /* newline si fini avant la fin de ligne */
-        if(SETT.format==F_standard){ /* fin si format standard */
-          if(SETT.header) Header(2);
-          return;
-        }
-
-        if(SETT.pos||SETT.label){ // affiche les labels des sommets (voir aussi ComputeName)
-          // NB: si SETT.pos=1, alors Q->xpos/Q->ypos existent forcément
-          w=PosAspect(Q);
-          printf("\n");
-          for(y=0;y<GRAPH.NF;y++){
-            x=GRAPH.VF[y]; /* le sommet x existe */
-            printf("%i [",GRAPH.V[x]);
-            if(SETT.pos) printf("pos=\"%lf,%lf\"",w*Q->xpos[x],w*Q->ypos[x]);
-            if(SETT.label){
-              VIDE(Q->name);
-              if(abs(SETT.label)==1){
-                Q->code=QUERY_NAME;
-                Q->i=x;
-                Q->adj(Q); /* calcule Q->name */
-              }
-              if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
-              printf("%s%slabel=\"%s\"",
-                     SETT.pos?", ":"",
-                     (SETT.label<0)? "x": "",
-                     !ESTVIDE(Q->name)? Q->name : "\\N");
-            }
-            printf("];\n");
-          }
-        }
-
-        if(SETT.vSize&&(GRAPH.NF>0)){ /* taille en fonction du degré */
-          double alpha,smin;
-          ScanINC(&x,&z,&y); /* x=degmax, z=degmin */
-          smin=SETT.pos?VSIZESTD:VSIZEXY;
-          alpha=(x==z)? 0 : smin*(VSIZEK-1)/((double)(x-z));
-          printf("\n");
-          for(y=0;y<GRAPH.NF;y++){
-            x=GRAPH.VF[y]; /* le sommet x existe */
-            w=smin + alpha*(GRAPH.INC[x]-z);
-            printf("%i [height=%.2lf, width=%.2lf];\n",GRAPH.V[x],w,w);
-          }
-        }
-      } /* fin du if((SETT.vColor&0x10)==0) ... */
-
-      if(SETT.vColor&&(GRAPH.NF>0)){ /* couleur des sommets */
-        color c={0,0,0},*P; /* couleur noire par défaut */
-        int *D;
-
-        if(SETT.vColor&0x8){ /* option "pal" on initialise la COLOR.palette */
-          COLOR.npal=(int)strlen(COLOR.paramPal);
-          if(COLOR.npal==1) { /* COLOR.paramPal="x" alors COLOR.paramPal="xx" */
-            COLOR.paramPal[1]=COLOR.paramPal[0];
-            COLOR.paramPal[COLOR.npal=2]='\0';
-          }
-          ALLOC(COLOR.palette,COLOR.npal); /* COLOR.palette = tableau de COLOR.npal "color" */
-          for(y=z=0;y<COLOR.npal;y++){ /* z=prochaine entrée libre dans COLOR.palette */
-            x=(int)(strchr(COLOR.chars,COLOR.paramPal[y])-COLOR.chars); /* x=index de la couleur */
-            x/=sizeof(*COLOR.chars); /* normalement inutile */
-            if((0<=x)&&(x<COLOR.nb)) COLOR.palette[z++]=COLOR.rgb[x]; /* on a trouvé la couleur */
-          }
-          if(z<2){ COLOR.palette[0]=COLOR.palette[1]=c; z=2; } /* si pas trouvé au moins 2 couleurs */
-          COLOR.npal=z; /* COLOR.npal=nb de couleurs trouvées */
-        }
-
-        if(SETT.vColor&0x17){ /* fonction de couleur: 1,2,3,4,5 ou "-vcolor list" */
-          if((SETT.vColor&0x7)>2){ /* si 3="degm", 4="randg"  ou 5="kcolor" */
-            if((SETT.vColor&0x7)==3){ /* si "degm" */
-              int *T=Prune(SETT.GF,NULL,0);
-              D=GreedyColor(SETT.GF,T); /* calcule les couleurs selon l'ordre T */
-              y=1+SETT.GF->int1; /* y=nb de couleurs */
-              free(T); /* on a plus besoin de T */
-            }
-            if((SETT.vColor&0x7)==4){ /* si "randg" */
-              NALLOCZ(int,T,GRAPH.NF,_i);
-              Permute(T,GRAPH.NF); /* T=permutation aléatoire */
-              D=GreedyColor(SETT.GF,T); /* calcule les couleurs selon l'ordre T */
-              y=1+SETT.GF->int1; /* y=nb de couleurs */
-              free(T); /* on a plus besoin de T */
-            }
-            if((SETT.vColor&0x7)==5){ /* si "kcolor" */
-              y=MEM(CPARAM,0,int); /* y=nb de couleur */
-              D=kColor(SETT.GF,y);
-              if(D==NULL){ ALLOCZ(D,GRAPH.NF,0); y=1; } /* pas trouvé -> une seule couleur */
-            }
-          }
-          else{ /* si 1="deg" ou 2="degr" */
-            ScanINC(&x,&z,&y); /* calcule x=degmax, z=degmin */
-            y=x-z+1; /* y=nb a priori de couleurs nécessaires */
-            ALLOCZ(D,GRAPH.NF,GRAPH.INC[GRAPH.VF[_i]]-z);
-            if((SETT.vColor&0x7)==2){ /* si "degr" */
-              int *R=SortInt(D,NULL,Q->n,0,&y,SORT_INC_RANK);
-              /* après SortInt(), y=nb de degré différents */
-              free(D);
-              D=R; /* on substitue R à D */
-            }
-          }
-          /* ici D[x]=indice de la couleur du sommet x, et y=nb de couleurs */
-          P=GradColor(COLOR.palette,COLOR.npal,y); /* calcule une palette P de y couleurs. NB: ici COLOR.npal>1 */
-          printf("\n");
-          if(SETT.vColor&0x10){ /* si "-vcolor list" */
-            for(x=0;x<y;x++){
-              c=P[x];
-              for(z=0;z<COLOR.nb;z++) /* on cherche c dans COLOR.rgb */
-                if((COLOR.rgb[z].r==c.r)&&(COLOR.rgb[z].g==c.g)&&(COLOR.rgb[z].b==c.b)) break;
-              printf("\t%i [pos=\"%i,0\", color=\"#%.02x%.02x%.02x\", label=\"%c\", fontcolor=%s];\n",
-                     x,10+28*x,c.r,c.g,c.b,(z<COLOR.nb)?COLOR.chars[z]:' ',
-                     (c.r+c.g+c.b<150)?"white":"black");
-            }
-          }else{ /* si pas "-vcolor list" */
-            for(x=0;x<GRAPH.NF;x++){
-              c=P[D[x]]; /* c=couleur du degré (ou du rang) de x */
-              printf("%i [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",GRAPH.V[GRAPH.VF[x]],c.r,c.g,c.b);
-            }
-          }
-
-          free(D);
-          free(P);
-        }
-
-        if(SETT.vColor&0x8){
-          free(COLOR.palette); /* la COLOR.palette ne sert plus à rien */
-          COLOR.palette=COLOR.rgb; /* remet à la valeur par défaut, au cas où */
-          COLOR.npal=COLOR.nb; /* taille de la palette par défaut */
-        }
-      }
-
-      printf("}\n"); /* si F_dot on ferme le "}" */
-      if(SETT.header) Header(2); /* affiche les arêtes */
-      return;
-
-    case F_no:
-      if(SETT.header) Header(3);
-      return;
-
-    case F_list:
-      if(SETT.header) Header(3);
-      PrintGraphList(SETT.GF);
-      return;
-
-    case F_matrix:
-    case F_smatrix:
-      if(SETT.header) Header(3);
-      PrintGraphMatrix(SETT.GF);
-      return;
-
-    case F_xy:;
-      char fmt[17]="%lf %lf\n"; // format d'affichage Q->xpos/Q->ypos par défaut , soit 6 digits
-      if(SETT.header) Header(3);
-      if((Q->xpos==NULL)||(Q->ypos==NULL)) FatalError(8);
-      printf("%i\n",GRAPH.NF); // nombre de sommets final
-      if(SETT.round>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
-        x=0; while(x<GRAPH.NF && Q->xpos[x]==floor(Q->xpos[x]) && Q->ypos[x]==floor(Q->ypos[x])) x++;
-        if(x==GRAPH.NF) SETT.round=0; // si que des coordonnées entières, on fait comme si SETT.round=0
-      }
-      if(SETT.round<DBL_DIG){ // construit le nouveau format
-        int r=max(SETT.round,0); // si SETT.round<0 -> 0
-        if(r<10){
-          strcpy(fmt,"%.0*lf %.0*lf\n"); // remplace '*' par r
-          fmt[3]=fmt[10]=(char)('0'+r);
-        }else{
-          strcpy(fmt,"%.0**lf %.0**lf\n"); // remplace '**' par r
-          fmt[3]=fmt[11]=(char)('0'+(r/10));
-          fmt[4]=fmt[12]=(char)('0'+(r%10));
-        }
-      }
-      for(y=0;y<GRAPH.NF;y++){ // affiche les coordonnées au format fmt
-        x=GRAPH.VF[y]; // le sommet x existe
-        printf(fmt,Q->xpos[x],Q->ypos[x]);
-      }
-      return;
-
-    case F_html:
-      printf("]);\n\n"); // fin de E = {...}
-      printf("var GRAPH.V = new vis.DataSet([\n");
-      for(y=0;y<GRAPH.NF;y++){
-        x=GRAPH.VF[y]; /* le sommet x existe */
-        VIDE(Q->name);
-        if(SETT.label){
-          if(abs(SETT.label)==1){
-            Q->code=QUERY_NAME;
-            Q->i=x;
-            Q->adj(Q); /* calcule Q->name */
-          }
-          if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
-        }
-        if(ESTVIDE(Q->name)) sprintf(Q->name,"%i",x);
-        printf("{id: %i, %s: \"%s\"},\n",
-               x,
-               (SETT.label)?"label":"title",
-               Q->name);
-      }
-      printf("]);\n\n");
-      printf("var container = document.getElementById('G');\n");
-      printf("var data = { nodes: GRAPH.V, edges: E };\n");
-      printf("var options = {\n");
-      printf("  interaction: {\n");
-      printf("    hover: true,\n");
-      printf("    multiselect: true,\n");
-      printf("    selectable: true\n");
-      printf("    },\n");
-      printf("  manipulation: { enabled: true },\n"); // pour l'edition
-      printf("  layout: { randomSeed: %u },\n",SETT.seed); // pour un dessin dépendant de la seed de gengraph
-      printf("  nodes: {\n");
-      printf("    shape: '%s',\n",(SETT.label>0)?"ellipse":"dot");
-      printf("    size: 11,\n"); // taille si pas de label interne
-      printf("    color: {\n");
-      printf("      border: 'black', background: '%s',\n",(SETT.label>0)?"#dddddd":"black");
-      printf("      highlight: { border: 'red', background: '#ff7f7f'},\n");
-      printf("      hover: { border: 'blue', background: 'lightblue' }\n");
-      printf("      }\n");
-      printf("    },\n");
-      printf("  edges: {\n");
-      printf("    width: 2,\n");
-      printf("    color: { color: 'black', highlight: 'red', hover: 'blue' }\n");
-      printf("    }\n");
-      printf("  };\n");
-      printf("new vis.Network(container, data, options);\n");
-      printf("\n</script>\n");
-      printf("</body>\n");
-      printf("</html>\n");
-      return;
-
-    default: FatalError(5); /* normalement sert à rien */
-
-    }
-    return; // termine QUERY_END
-
-
-  case QUERY_ISOL: j=-1;
-  case QUERY_ADJ:
-    //-----------------------------------------
-    // affichage à la volée: "i-j", "i" ou "-j"
-    //-----------------------------------------
-
-    if(SETT.check){
-      L1=Insert(L2=L1,i,T_NODE); // on ajoute i
-      if(j>=0) L1=Insert(L2=L1,j,(Q->directed)?T_ARC:T_EDGE); // on ajoute ->j ou -j
-      if(SETT.vColor&0x10) return; /* ne rien faire d'autre si "-vcolor list".
-                                 NB: SETT.check>0 dans ce cas */
-    }
-
-    switch(SETT.format){
-
-    case F_standard:
-    case F_dot:
-      if(j<0) last=-1; /* sommet isolé, donc last sera différent de i */
-      if(i!=last) printf("%s%s",(cpt==0)?"":sep2,ComputeName(Q,i));
-      last=j; /* si i=last, alors affiche -j ou ->j. Si j<0 alors last<0 */
-      if(j>=0) printf("%s%s",sepe,ComputeName(Q,j));
-      if(++cpt==SETT.width){
-        cpt=0; last=-1;
-        printf("%s\n",sep1);
-      }
-      return;
-      /* si format matrix, smatrix etc., ne rien faire, c'est fait par QUERY_END */
-
-    case F_userdot: // NB: ici on suppose que SETT.width=1
-      if(j<0) printf("%s%s\n",ComputeName(Q,i),sep1); // sommet isolé
-      else{
-        Q->code=QUERY_DOT;
-        if((USERDOT.i!=i)||(USERDOT.j!=j)) USERDOT.adj(Q); // l'arête n'a pas été calculée
-        // ici l'arête i-j vient d'être calculée, il reste à la dessiner
-        USERDOT.adj(Q);
-      }
-      return;
-
-    case F_html: // NB: ici on suppose que SETT.width=1
-      printf("{from: %i, to: %i},\n",i,j);
-      return;
-
-    }
-    return; // termine QUERY_ADJ
-
-  }
-  return; // termine Out()
-}
-
-
 static inline double CheckProba(double const p)
 /* Vérifie que p est bien une probabilité */
 {
@@ -702,475 +167,22 @@ static inline double CheckProba(double const p)
 }
 
 
-/***********************************
-
-           FONCTIONS DE TESTS
-              POUR -FILTER
-
-***********************************/
-
-int ftest_minus(graph* const G)
-/*
-  Retourne VRAI ssi G n'est pas dans la famille F, c'est-à-dire G
-  n'est isomorphe à aucun graphe de F.
-*/
-{
-  graph* F=MEM(FPARAM,0,graph*);
-  if(F==NULL) return (G==NULL);
-
-  int i,*P;
-  for(i=0;i<F->f;i++){
-    P=Isomorphism(G,F->G[i]);
-    free(P);
-    if(P!=NULL) return 0;
-  }
-
-  return 1;
-}
-
-
-int ftest_minus_id(graph* const G)
-/*
-  Retourne VRAI ssi F2 ne contient aucun graphe d'identifiant égale à
-  celui de G. La complexité est en O(log|F2|). Il est important que F2
-  soit triée par ordre croissant des ID.
-*/
-{
-  graph* F=MEM(FPARAM,0,graph*);
-  if(F==NULL) return 0;
-  return (BSEARCH(&G,F->G,F->f,fcmp_graphid)==NULL);
-}
-
-
-int ftest_unique(graph* const G)
-/*
-  Retourne VRAI ssi la sous-famille F allant des indices i+1 à F->f ne contient
-  pas G, où i=MEM(FPARAM,0,int).
-
-  Effet de bord: MEM(FPARAM,0,int) est incrémenté.
-*/
-{
-  int i = (MEM(FPARAM,0,int) += 1);
-  int *P;
-
-  for(;i<SETT.family->f;i++){
-    P=Isomorphism(G,SETT.family->G[i]);
-    free(P);
-    if(P!=NULL) return 0;
-  }
-
-  return 1;
-}
-
-
-int ftest_minor(graph* const G)
-/*
-  Retourne VRAI ssi H est mineur de G.
-*/
-{
-  int *T=Minor(MEM(FPARAM,0,graph*),G);
-  if(T==NULL) return 0;
-  free(T);
-  return 1;
-}
-
-
-int ftest_minor_inv(graph* const G)
-{
-  int *T=Minor(G,MEM(FPARAM,0,graph*));
-  if(T==NULL) return 0;
-  free(T);
-  return 1;
-}
-
-
-int ftest_sub(graph* const G)
-/*
-  Retourne VRAI ssi H est sous-graphe de G avec même nb de sommets.
-*/
-{
-  graph* C=Subgraph(MEM(FPARAM,0,graph*),G);
-  if(C==NULL) return 0;
-  free_graph(C);
-  return 1;
-}
-
-
-int ftest_sub_inv(graph* const G)
-{
-  graph* C=Subgraph(G,MEM(FPARAM,0,graph*));
-  if(C==NULL) return 0;
-  free_graph(C);
-  return 1;
-}
-
-
-int ftest_isub(graph* const G)
-/*
-  Retourne VRAI ssi H est sous-graphe induit de G.
-*/
-{
-  int *C=InducedSubgraph(MEM(FPARAM,0,graph*),G);
-  if(C==NULL) return 0;
-  free(C);
-  return 1;
-}
-
-
-int ftest_isub_inv(graph* const G)
-{
-  int *C=InducedSubgraph(G,MEM(FPARAM,0,graph*));
-  if(C==NULL) return 0;
-  free(C);
-  return 1;
-}
-
-
-int ftest_iso(graph* const G)
-/*
-  Retourne VRAI ssi H est isomorphe à G. Aucun intérêt de faire
-  programmer iso-inv.
-*/
-{
-  int *T=Isomorphism(MEM(FPARAM,0,graph*),G);
-  if(T==NULL) return 0;
-  free(T);
-  return 1;
-}
-
-
-int ftest_id(graph* const G)
-{ return InRange(G->id,FPARAM); }
-
-
-int ftest_vertex(graph* const G)
-{ return InRange(G->n,FPARAM); }
-
-
-int ftest_edge(graph* const G)
-{ return InRange(nb_edges(G),FPARAM); }
-
-
-int ftest_degmax(graph* const G)
-{ return InRange(Degree(G,1),FPARAM); }
-
-
-int ftest_degmin(graph* const G)
-{ return InRange(Degree(G,0),FPARAM); }
-
-
-int ftest_deg(graph* const G)
-{ int u,b=1,n=G->n;
-  for(u=0;(u<n)&&(b);u++) b=InRange(G->d[u],FPARAM);
-  return b;
-}
-
-
-int ftest_degenerate(graph* const G)
-{
-  int x;
-  free(Prune(G,&x,0));
-  return InRange(x,FPARAM);
-}
-
-
-int ftest_gcolor(graph* const G)
-{
-  int *T=Prune(G,NULL,0);
-  int *C=GreedyColor(G,T);
-  free(T);
-  free(C);
-  return InRange(1+G->int1,FPARAM);
-}
-
-
-int ftest_component(graph* const G)
-{
-  param_dfs *p=dfs(G,0,NULL);
-  int c=p->nc; /* nb de cc */
-  free_param_dfs(p);
-  return InRange(c,FPARAM);
-}
-
-
-int ftest_forest(graph* const G)
-{
-  param_dfs *p=dfs(G,0,NULL);
-  int c=p->nc; /* nb de cc */
-  free_param_dfs(p);
-  return InRange(c,FPARAM)&&(nb_edges(G)==G->n-c);
-}
-
-
-int ftest_cutvertex(graph* const G)
-{
-  param_dfs *p=dfs(G,0,NULL);
-  int x=p->na;
-  free_param_dfs(p);
-  return InRange(x,FPARAM);
-}
-
-
-int ftest_biconnected(graph* const G)
-{
-  param_dfs *p=dfs(G,0,NULL);
-  int b=(p->nc==1)&&(p->na==0)&&(G->n>2);
-  free_param_dfs(p);
-  return b;
-}
-
-
-int ftest_ps1xx(graph* const G, int version)
-{
-  path *P=new_path(G,NULL,G->n);
-  int v=PS1(G,P,version);
-  free_path(P);
-  return v;
-}
-
-
-int ftest_ps1(graph* const G) { return ftest_ps1xx(G,0); }
-int ftest_ps1b(graph* const G) { return ftest_ps1xx(G,1); }
-int ftest_ps1c(graph* const G) { return ftest_ps1xx(G,2); }
-int ftest_ps1x(graph* const G) { return ftest_ps1xx(G,3); }
-
-int ftest_radius(graph* const G)
-{
-  param_bfs *p;
-  int const n=G->n;
-  int x=n,u;
-
-  for(u=0;u<n;u++){
-    p=bfs(G,u,NULL);
-    if(x>=0){
-      if(p->n<n) x=-1;
-      else x=min(x,p->radius);
-    }
-    free_param_bfs(p);
-  }
-  return InRange(x,FPARAM);
-}
-
-
-int ftest_girth(graph* const G)
-{
-  param_bfs *p;
-  int x=1+G->n,u;
-  int const n=G->n;
-  for(u=0;u<n;u++){
-    p=bfs(G,u,NULL);
-    if(p->cycle>0) x=min(x,p->cycle);
-    free_param_bfs(p);
-  }
-  if(x>n) x=-1;
-  return InRange(x,FPARAM);
-}
-
-
-int ftest_diameter(graph* const G)
-{
-  param_bfs *p;
-  int x=-1,u;
-  int const n=G->n;
-  for(u=0;u<n;u++){
-    p=bfs(G,u,NULL);
-    if(p->n==n) x=max(x,p->radius);
-    free_param_bfs(p);
-  }
-  return InRange(x,FPARAM);
-}
-
-
-int ftest_hyper(graph* const G)
-{
-  param_bfs *p;
-  int const n=G->n;
-  int u,v,x,y,d1,d2,d3,h=0;
-  NALLOC(int*,D,n);
-
-  /* calcule la matrice de distance D[][] */
-  for(u=0;u<n;u++){
-    p=bfs(G,u,NULL); // Dijkstra
-    D[u]=p->D;
-    if(p->n<n){ /* remplace -1 par +∞ */
-      for(v=0;v<n;v++) if(p->D[v]<0) p->D[v]=INT_MAX;
-    }
-    p->D=NULL;
-    free(p); /* efface p, mais pas p->D */
-  }
-
-  /* pour tous les quadruplets {u,v,x,y} */
-  for(u=0;u<n;u++)
-    for(v=u+1;v<n;v++)
-      for(x=v+1;x<n;x++)
-        for(y=x+1;y<n;y++){
-          d1=D[u][v]+D[x][y];
-          d2=D[u][x]+D[v][y];
-          d3=D[u][y]+D[v][x];
-          if(d1<d2) SWAP(d1,d2);
-          if(d1<d3) SWAP(d1,d3);
-          if(d2<d3) d2=d3; /* on se fiche de d3 */
-          if(d1-d2>h) h=d1-d2;
-        }
-
-  FREE2(D,n); /* efface la matrice de distances */
-  if(h==INT_MAX) h=-1; /* cela ne peut jamais arriver */
-  return InRange(h,FPARAM);
-}
-
-
-int ftest_tw(graph* const G)
-{ return InRange(Treewidth(G,1),FPARAM); }
-
-
-int ftest_tw2(graph* const G)
-{ return (Treewidth(G,0)<=2); }
-
-
-int ftest_rename(graph* const G)
-{
-  G->id=SETT.shift++;
-  return 1;
-}
-
-
-graph* Filter(const graph* const F,test* const f,int const code){
-/*
-  Etant donnée une famille de graphes et une fonction de test f,
-  renvoie une sous-famille de graphes G de F telle que f(G) est
-  vraie (si code=0) ou faux (si code=1). Attention! si on libère F,
-  cela détruit la sous-famille renvoyée.
-
-  Effet de bord: si SETT.pvalue est vrai, alors dans les graphes filtrés
-  G on met dans G->int1 la valeur du paramètre, CVALUE.
-*/
-  if((F==NULL)||(F->f==0)) return NULL;
-  int i,j,n=F->f;
-
-  graph* const R=new_graph(0);
-  ALLOC(R->G,n); /* a priori R est de même taille que F */
-
-  for(i=j=0;i<n;i++){
-    if(f(F->G[i])^code){
-      R->G[j++]=F->G[i];
-      if(SETT.pvalue) F->G[i]->int1=CVALUE;
-    }
-  }
-
-  REALLOC(R->G,j);
-  R->f=j;
-  return R;
-}
-
-
-void ApplyFilter(int const code,int const index)
-/*
-  Applique le filtre SETT.ftest (avec le code=0 ou 1) à la famille de
-  graphes SETT.family (pouvant consiter en un graphe seul), et affiche la
-  famille résultante. On affiche aussi le nombre de graphes obtenus et
-  la ligne de commande (sous forme de commentaire). Si index>=0, alors
-  CLI.argv[index] donne le paramètre.
-
-  Effet de bord: SETT.family est libérée.
-*/
-{
-  graph* R;
-  int i;
-
-  if(SETT.family->f==0) SETT.family=Graph2Family(SETT.family); /* transforme en famille si graphe simple */
-  R=Filter(SETT.family,SETT.ftest,code); /* calcule la sous-famille */
-
-  printf("// #graphs: %i\n// generated by:",(R==NULL)?0:R->f);
-  for(i=0;i<CLI.argc;i++) printf(" %s",CLI.argv[i]);
-  printf("\n");
-  if((index>=0)&&(SETT.pvalue)) /* on affiche la valeur de chaque graphe */
-    for(i=0;i<R->f;i++)
-      printf("[%i] %s: %i\n",R->G[i]->id,CLI.argv[index],R->G[i]->int1);
-  else PrintGraph(R); /* ou bien on affiche le graphe */
-
-  /* ! aux free() de famille de graphes ! */
-  free_graph(SETT.family); /* libère en premier la famille */
-  free(R->G); /* libère la sous-famille */
-  free(R);
-  return;
-}
-
-
-void RS_Start(string const nom,string const type,graph* const G)
-/*
-  Partie commune à tous les schémas de routage.
-  - nom: est le nom du schéma
-  - type: sa catégorie (name-independent ...)
-  - G: le graphe sur lequel le schéma doit être appliqué
-*/
-{
-  printf("\nROUTING SCHEME\n");
-  BARRE;
-  printf("- name: %s\n",nom);
-  printf("- type: %s\n",type);
-  printf("- command: %s\n",MakeCMD(NULL,0,CLI.argc)); // ne pas libérer ce pointeur
-  printf("- date: %s\n",DateHeure());
-  printf("- seed: %u\n",SETT.seed);
-  printf("- time for loading/generating the graph: %s\n",TopChrono(1));
-  if(nb_edges(G)<1) FatalError(36); // il faut au moins 1 arête
-  param_dfs *X=dfs(G,0,NULL);
-  int c=X->nc;
-  free_param_dfs(X);
-  if(c!=1) FatalError(11); // il doit être connexe
-  printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
-  int *R=SortGraph(SETT.GF,1);
-  printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
-  printf("- #nodes: %i\n",G->n);
-  printf("- #edges: %i\n",G->m); // G->m est a jour
-  printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
-  if(!R[6]) FatalError(31); /* le graphe doit être simple */
-  string s;
-  char t[128];
-  s="?";
-  if(SETT.hash==H_MIX)     s="mix";
-  if(SETT.hash==H_PRIME)   s="prime";
-  if(SETT.hash==H_SHUFFLE) s="shuffle";
-  if(SETT.hash==H_MOD)     s="mod";
-  printf("- hash: %s\n",s);
-  s="?";
-  if(SCENARIO.mode==SC_NONE)   s="none";
-  if(SCENARIO.mode==SC_ALL)    s="all";
-  if(SCENARIO.mode==SC_NPAIRS) s="n pairs";
-  if(SCENARIO.mode==SC_PAIR)   s="pair";
-  if(SCENARIO.mode==SC_EDGES)  s="edges";
-  if(SCENARIO.mode==SC_ONE)    s="one-to-all";
-  if(SCENARIO.mode==SC_UV)     s="u->v";
-  if(SCENARIO.mode==SC_UNTIL){ sprintf(t,"until stretch ≥ %g",SCENARIO.stretch);s=t;}
-  printf("- scenario: %s\n",s);
-  return;
-}
-
-
-/***********************************
-
-               MAIN
-
-***********************************/
-
-int main(int const argc, cstring argv[])
+int main(int argc, cstring argv[])
 {
   DEBUG(
-
         // précaution utile car sinon on peut chercher longtemps une
         // erreur alors qu'elle provient simplement d'effets de bord
         // liés au débogage, potentiellement étranges dans certaines
         // situations
-
         fprintf(stderr,"//////////////////////////////////////\n");
         fprintf(stderr,"//!!! WARNING !!! DEBUGGING MODE !!!//\n");
         fprintf(stderr,"//////////////////////////////////////\n");
-
   );
 
   CLI.argc=argc;
   CLI.argv=argv;
 
-  if(CLI.argc==1) Help(0);   /* aide si aucun argument */
+  if(CLI.argc<=1) Help(0);   /* aide si aucun argument */
 
   /* initialisations */
 
@@ -2587,7 +1599,7 @@ int main(int const argc, cstring argv[])
 
   /***********************************
 
-           COEUR DU GENERATEUR
+           CŒUR DU GENERATEUR
 
   ***********************************/
 

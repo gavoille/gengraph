@@ -613,7 +613,7 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
 
 
 /*
-  A faire: algorithme A* (incluant Dijkstra) et l'implémentation du
+  À faire (TODO) : algorithme A* (incluant Dijkstra) et l'implémentation du
   tas paresseux avec un tas binaire
 
   Dijkstra(G,W,s):

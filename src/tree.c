@@ -1,8 +1,10 @@
+/***** MODULE PAS ENCORE UTILISÉ *****/
+
 #include "tree.h"
 #include "common.h"
 
 
-tree *new_tree(int const n)
+tree *new_tree(int n)
 /*
   Renvoie un objet de type "tree", un arbre enraciné à n sommets. Les
   champs sont initialisés à leurs valeurs par défaut. Si n>0, alors
@@ -49,7 +51,7 @@ tree *new_tree(int const n)
 }
 
 
-void free_tree(tree* const T)
+void free_tree(tree* T)
 /*
   Libère un arbre T et tous ses tableaux.
   Attention au FREE2.
@@ -75,7 +77,7 @@ void free_tree(tree* const T)
 }
 
 
-tree *MakeTree(int* const P,int const n,unsigned const code)
+tree *MakeTree(int* P, int n, unsigned code)
 /*
 
   NON UTILISEE, NON TESTEE

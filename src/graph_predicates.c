@@ -1,7 +1,6 @@
 /* ISOMORPHISM, SUBGRAPH, MINOR, INDUCEDSUBGRAPH, PATHS, TREEWIDTH ... */
 
 #include "graph.h"
-#include "util.h"
 #include "graph_adjacency.h"
 #include "path_finding.h"
 

@@ -998,19 +998,6 @@ int ktree(query* Q)
 }
 
 
-int halin(query* Q)
-/*
-  Utilise treep().
-*/
-{
-  int const p=Q->param[0]; /* p=#feuilles */
-  if((Q->code==QUERY_ADJ)&&(Q->i<p)&&(Q->j<p)) /* cycle */
-    RET_a(((Q->j==((Q->i+1)%p))||(Q->i==((Q->j+1)%p))));
-
-  return treep(Q); /* arbre */
-}
-
-
 int permutation(query* Q)
 /*
   Utilise wrap, wrap[i] = permutation du sommet i.

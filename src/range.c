@@ -67,7 +67,7 @@ int ReadRange(cstring s, int *R)
 }
 
 
-int InRange(int const x, const int* const R)
+int InRange(int x, int const* R)
 /*
   Détermine si x appartient aux valeurs décrites par le "range" R.
   R[0] est la taille de R, R[0] compris.

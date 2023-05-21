@@ -6,7 +6,6 @@
 
 
 #define CMDMAX    1024 // nb maximum de caractères dans une commande
-#define PARAMSIZE 1024 // taille mémoire des buffers FPARAM et CPARAM (en octets)
 
 typedef char cmd_string[CMDMAX];
 
@@ -22,7 +21,7 @@ string MakeCMD(string s, int deb, int fin);
 cstring GetArgInc(int *i);
 void NextArg(int *i);
 void CheckHelp(int *i);
-void Help(int i);
+void Help(int argNum);
 void ListGraphs(void);
 void Version(void);
 void PipeDot(int j);

@@ -11,7 +11,7 @@
   contenus dans Q. Le code typique ressemble donc à un switch(Q->code)
   comme ci-dessous.
 
-  int adj(query* Q)
+  int adj
   {
     switch(Q->code){
     case QUERY_INIT: Q->n=...; return 0; // ou RET_n(...);
@@ -60,8 +60,7 @@
     case QUERY_INIT:
       ...;
       if(...) RET_error(42);
-      ...;
-
+      ...,
   Les différentes fonctionnalités sont (pour Q->code):
 
     QUERY_INIT: détermine Q->n, initialise la fonction
@@ -100,19 +99,16 @@
   libération des tableaux comme ceci:
 
     case QUERY_END:
-      return free_rep(Q);
-
+      return free_rep(Q),
   De même, les graphes géométriques qui utilisent les tableaux Q->xpos et
   Q->ypos devraient se terminer par leur libération comme ceci:
 
     case QUERY_END:
-      return free_pos(Q);
-
+      return free_pos(Q),
   Et si la fonction utilise les types de tableaux:
 
     case QUERY_END:
-      return free_rep(Q)||free_pos(Q);
-
+      return free_rep(Q)||free_pos(Q),
   Pour les graphes géométriques, ce n'est pas la peine de définir
   QUERY_NAME. Les coordonnées des sommets pouvent être affichées par
   l'option -label -3.
@@ -126,7 +122,7 @@
 
 
 // Graphes chargés depuis un fichier
-int load(query* Q);
+adjacence load;
 
 
 // Graphes fixes, sans paramètres
@@ -134,136 +130,46 @@ int load(query* Q);
 
 
 // Graphes de base
-int prime(query* Q);
-int paley(query* Q);
-int comb(query* Q);
-int sunlet(query* Q);
-int mycielski(query* Q);
-int windmill(query* Q);
-int matching(query* Q);
-int ring(query* Q);
-int cage(query* Q);
-int gear(query* Q);
-int crown(query* Q);
-int fan(query* Q);
-int parachute(query* Q);
-int split(query* Q);
-int chess(query* Q);
-int klein(query* Q);
-int rplg(query* Q);
-int butterfly(query* Q);
-int barbell(query* Q);
-int shuffle(query* Q);
-
-int alkane(query* Q);
-
-int grid(query* Q);
-int clebsch(query* Q);
-
-int debruijn(query* Q);
-int kautz(query* Q);
-
-int ggosset(query* Q);
-int schlafli(query* Q);
-
-int linial(query* Q);
-int linialc(query* Q);
-
-int gpstar(query* Q);
-int pstar(query* Q);
-int pancake(query* Q);
-int bpancake(query* Q);
-
-int gabriel(query* Q);
-int sgabriel(query* Q);
-
-int mst(query* Q);
-
-int pat(query* Q);
-
-int uno(query* Q);
-int unok(query* Q);
-
-int wpsl(query* Q);
-
-int ngon(query* Q);
-int ngon2(query* Q);
-
-int behrend(query* Q);
-
-int squashed(query* Q);
-
-int rng(query* Q);
-int knng(query* Q);
-
-int hexagon(query* Q);
-int whexagon(query* Q);
-
-int sierpinski(query* Q);
-
-int kpage(query* Q);
-
-int planar(query* Q);
-
-int hyperbolic(query* Q);
-
-int ringarytree(query* Q);
-
-int rectree(query* Q);
-
-int apollonian(query* Q);
-int polygon(query* Q);
-
-int treep(query* Q);
-
-int bdrg(query* Q);
-
-int fdrg(query* Q);
-
-int tree_fibo(query* Q);
-int tree_part(query* Q);
-int tree_binom(query* Q);
-
-int rlt(query* Q);
+adjacence
+  prime, paley, comb, sunlet, mycielski, windmill, matching, ring, cage, gear, crown, fan, parachute, split, chess, klein,
+    rplg, butterfly, barbell, shuffle, thetagone, udg, hanoi, banana, rpartite, flower_snark, biggs, arboricity, cactus,
+    linegraph, rarytree, ktree, permutation, interval, circle, sat, gpetersen, antiprism, deltohedron, helm, haar, turan, kneser,
+    rig, kout, expander, margulis,
+  alkane,
+  grid, clebsch,
+  debruijn, kautz,
+  ggosset, schlafli,
+  linial, linialc,
+  gpstar, pstar, pancake, bpancake,
+  gabriel, sgabriel,
+  mst,
+  pat,
+  uno, unok,
+  wpsl,
+  ngon, ngon2,
+  behrend,
+  squashed,
+  rng, knng,
+  hexagon, whexagon,
+  sierpinski,
+  kpage,
+  planar,
+  hyperbolic,
+  flip,
+  ringarytree,
+  rectree,
+  apollonian, polygon,
+  treep, halin,
+  bdrg,
+  fdrg,
+  tree_fibo, tree_part, tree_binom,
+  rlt, mikado;
 
 
 // Graphes orientés
-int collatz(query* Q);
-
-int aqua(query* Q);
-
-
-// Non triés
-int thetagone(query* Q);
-int udg(query* Q);
-int hanoi(query* Q);
-int banana(query* Q);
-int rpartite(query* Q);
-int flower_snark(query* Q);
-int biggs(query* Q);
-int arboricity(query* Q);
-int cactus(query* Q);
-int flip(query* Q);
-int linegraph(query* Q);
-int rarytree(query* Q);
-int ktree(query* Q);
-int halin(query* Q);
-int permutation(query* Q);
-int interval(query* Q);
-int circle(query* Q);
-int sat(query* Q);
-int gpetersen(query* Q);
-int antiprism(query* Q);
-int deltohedron(query* Q);
-int helm(query* Q);
-int haar(query* Q);
-int turan(query* Q);
-int kneser(query* Q);
-int rig(query* Q);
-int mikado(query* Q);
-int kout(query* Q);
-int expander(query* Q);
-int margulis(query* Q);
+adjacence
+  collatz,
+  aqua;
 
 
 #endif

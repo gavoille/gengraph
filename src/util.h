@@ -222,4 +222,7 @@ int graphical(int const* S, int k);
 int* power_law_seq(int n, double t, int *T);
 
 
+cstring DateHeure(void);
+
+
 #endif

@@ -36,6 +36,7 @@ typedef struct {
      (v>>LCONF). */
 } conflit;
 
+
 extern void* CPARAM;
 
 

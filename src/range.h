@@ -5,7 +5,7 @@
 #include "common.h"
 
 
-enum{
+enum {
   R_EQ,   // code =x
   R_INF,  // code <x
   R_SUP,  // code >x
@@ -16,7 +16,7 @@ enum{
 
 int ReadRange(cstring s, int *R);
 
-int InRange(int const x, const int* const R);
+int InRange(int x, int const* R);
 
 
 #endif

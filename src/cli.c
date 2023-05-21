@@ -4,8 +4,6 @@
 #include "graph_output.h"
 
 
-double VSIZESTD=0.05, VSIZEXY=0.12, LEN=1.0;
-
 cli_data CLI;
 
 
@@ -274,9 +272,8 @@ void NextArg(int *i)
   Vérifie si le prochain argument existe et incrémente i. S'il
   n'existe pas ou si c'est "?", une aide sur le dernier argument est
   affichée comme l'aurait fait GetArgInc(). Cette fonction devrait
-  être appelée chaque fois que le prochain argument doit être testé
-  avec: if EQUAL("..."). Si on ne le fait pas, alors c'est un
-  "Segmentation fault".
+  être appelée chaque fois que le prochain argument doit être testé.
+  Si on ne le fait pas, alors il y a erreur de segmentation.
 */
 {
   ++*i;
