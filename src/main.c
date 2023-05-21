@@ -1603,7 +1603,7 @@ int main(int argc, cstring argv[])
 
   /***********************************
 
-           CŒUR DU GENERATEUR
+           CŒUR DU GÉNÉRATEUR
 
   ***********************************/
 
@@ -1733,9 +1733,9 @@ int main(int argc, cstring argv[])
 
   /***********************************
 
-           FIN DU GENERATEUR
+           FIN DU GÉNÉRATEUR
 
-         Si on a SETT.check<>0 alors:
+         Si on a SETT.check<>0 alors :
          - le graphe généré est SETT.GF
          - son nombre de sommets est GRAPH.NF
 
@@ -1743,7 +1743,7 @@ int main(int argc, cstring argv[])
 
  check:
   /* NB: dans le cas SETT.loadc on ne fait pas adj(Q) avec QUERY_END,
-     c'est-à-dire load(Q) car sinon load(Q) va libèrer le graphe
+     c'est-à-dire load(Q) car sinon load(Q) va libérer le graphe
      Q->G. Or on veut conserver SETT.GF=Q->G précisément. */
 
   if(SETT.check){

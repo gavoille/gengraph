@@ -27,6 +27,8 @@ INSTALL_BINPATH = $(INSTALL_PREFIX)/bin/gengraph
 INSTALL_DATAPATH = $(INSTALL_PREFIX)/share/gengraph/
 INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/gengraph/
 
+shEsc = $(1)='$(subst ','\'',$($(1)))'
+
 .PHONY: all release debug doc bin run clean merge split install uninstall
 
 all: release doc
@@ -41,7 +43,8 @@ run: bin
 	cd $(BINDIR) && ./gengraph $(ARGS)
 
 backtrace: debug
-	$(DEBUGGER) 'run $(ARGS)' $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
+	$(call shEsc,ARGS)
+	$(DEBUGGER) "run $$ARGS" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
 
 clean:
 	rm -rf _build
@@ -108,14 +111,15 @@ install: all
 		echo
 		[ "$$answer" = y -o "$$answer" = Y -o "$$answer" = o -o "$$answer" = O ]
 	}
-	function escapeForC {
+	function cEsc {
 		str="$${1//\\/\\\\}"
 		echo "$${str//\"/\\\"}"
 	}
-	INSTALL_BINPATH='$(INSTALL_BINPATH)' INSTALL_DATAPATH='$(INSTALL_DATAPATH)' INSTALL_DOCPATH='$(INSTALL_DOCPATH)'
-	PWD=$(CURDIR)
+	$(call shEsc,INSTALL_BINPATH) $(call shEsc,INSTALL_DATAPATH) $(call shEsc,INSTALL_DOCPATH)
+	$(call shEsc,DESTDIR) PWD='$(subst ','\'',$(CURDIR))'
+	if [ "$$DESTDIR" ]; then DESTDIR="$$DESTDIR"/; fi
 	echo
-	if [ ! "$(INSTALL_USE_RELATIVE)" -a \( "$${INSTALL_BINPATH:0:1}" != "/" -o "$${INSTALL_DATAPATH:0:1}" != "/" -o "$${INSTALL_DOCPATH:0:1}" != "/" \) ]; then
+	if [ ! "$(if $(INSTALL_USE_RELATIVE),y,)" -a \( "$${INSTALL_BINPATH:0:1}" != / -o "$${INSTALL_DATAPATH:0:1}" != / -o "$${INSTALL_DOCPATH:0:1}" != / \) ]; then
 		echo "Some of your installation paths seem not to be absolute."
 		if confirm "Do you want them to be prepended with \$$PWD?"; then
 			[ "$${INSTALL_BINPATH:0:1}" = "/" ] || INSTALL_BINPATH="$$PWD/$$INSTALL_BINPATH"
@@ -124,56 +128,57 @@ install: all
 		fi
 	fi
 	echo "Installation configuration:"
-	echo "  _build/gengraph --> $(DESTDIR)$$INSTALL_BINPATH"
-	echo "  Data ($(MANUAL)) --> $(DESTDIR)$$INSTALL_DATAPATH"
-	echo "  Documentation (gengraph.html) --> $(DESTDIR)$$INSTALL_DOCPATH"
+	echo "  _build/gengraph --> $$DESTDIR$$INSTALL_BINPATH"
+	echo "  Data ($(MANUAL)) --> $$DESTDIR$$INSTALL_DATAPATH"
+	echo "  Documentation (gengraph.html) --> $$DESTDIR$$INSTALL_DOCPATH"
 	echo "  Use relative paths from program: $(if $(INSTALL_USE_RELATIVE),yes,no)"
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
-		mkdir -p "`dirname "$(DESTDIR)$$INSTALL_BINPATH"`" &&
+		mkdir -p "`dirname "$$DESTDIR$$INSTALL_BINPATH"`" &&
 		binDir="`dirname $$INSTALL_BINPATH`" &&
-		pathToRoot="`realpath --relative-to="$(DESTDIR)$$binDir" "$(if $(DESTDIR),$(DESTDIR),.)"`" &&
-		ESC_PATHTOROOT=`escapeForC "$$pathToRoot"` &&
-		ESC_BINPATH="`escapeForC "$$INSTALL_BINPATH"`" ESC_DATAPATH="`escapeForC "$$INSTALL_DATAPATH"`" ESC_DOCPATH="`escapeForC "$$INSTALL_DOCPATH"`" &&
+		pathToRoot="`realpath --relative-to="$$DESTDIR$$binDir" "$(if $$DESTDIR,$$DESTDIR,.)"`" &&
+		ESC_PATHTOROOT=`cEsc "$$pathToRoot"` &&
+		ESC_BINPATH="`cEsc "$$INSTALL_BINPATH"`" ESC_DATAPATH="`cEsc "$$INSTALL_DATAPATH"`" ESC_DOCPATH="`cEsc "$$INSTALL_DOCPATH"`" &&
 		echo "char const * PATH_TO_ROOT = \"$$ESC_PATHTOROOT\"," \
 			"* BIN_PATH = \"$$ESC_BINPATH\", * DATA_PATH = \"$$ESC_DATAPATH\", * DOC_PATH = \"$$ESC_DOCPATH\";" \
 			"_Bool PATHS_ARE_RELATIVE = $(if $(INSTALL_USE_RELATIVE),1,0);" |
-		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LOADLIBES) $(LDLIBS) -o "$(DESTDIR)$$INSTALL_BINPATH"
+		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LOADLIBES) $(LDLIBS) -o "$$DESTDIR$$INSTALL_BINPATH"
 		echo "Creating directories and copying files..."
-		mkdir -p "$(DESTDIR)$$INSTALL_DATAPATH" &&
-		cp $(MANUAL) "$(DESTDIR)$$INSTALL_DATAPATH"
-		mkdir -p "$(DESTDIR)$$INSTALL_DOCPATH" &&
-		cp _build/gengraph.html "$(DESTDIR)$$INSTALL_DOCPATH/gengraph.html"
+		mkdir -p "$$DESTDIR$$INSTALL_DATAPATH" &&
+		cp $(MANUAL) "$$DESTDIR$$INSTALL_DATAPATH"
+		mkdir -p "$$DESTDIR$$INSTALL_DOCPATH" &&
+		cp _build/gengraph.html "$$DESTDIR$$INSTALL_DOCPATH/gengraph.html"
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"
 		echo "  make install INSTALL_PREFIX=/usr"
 		echo "or:"
-		echo "  make install DESTDIR=gengraph_portable/ INSTALL_PREFIX=. INSTALL_USE_RELATIVE=yes_please"
+		echo "  make install DESTDIR=gengraph_portable INSTALL_PREFIX=. INSTALL_USE_RELATIVE=yes_please"
 		echo "or:"
-		echo "  make install DESTDIR=gengraph_portable/ INSTALL_BINPATH=gengraph INSTALL_DATAPATH=. INSTALL_DOCPATH=. INSTALL_USE_RELATIVE=yes_still"
+		echo "  make install DESTDIR=gengraph_portable INSTALL_BINPATH=gengraph INSTALL_DATAPATH=. INSTALL_DOCPATH=. INSTALL_USE_RELATIVE=oh_yes_again"
 	fi
 	echo
 
 uninstall:
 	@
+	$(call shEsc,INSTALL_BINPATH) $(call shEsc,INSTALL_DATAPATH) $(call shEsc,INSTALL_DOCPATH)
+	$(call shEsc,DESTDIR)
+	if [ "$$DESTDIR" ]; then DESTDIR="$$DESTDIR"/; fi
 	echo
 	echo "Uninstallation configuration:"
-	echo "  Remove $(DESTDIR)$(INSTALL_BINPATH)"
-	echo "  Remove directory $(DESTDIR)$(INSTALL_DATAPATH)"
-	echo "  Remove directory $(DESTDIR)$(INSTALL_DOCPATH)"
+	echo "  Remove $$DESTDIR$(INSTALL_BINPATH)"
+	echo "  Remove directory $$DESTDIR$(INSTALL_DATAPATH)"
+	echo "  Remove directory $$DESTDIR$(INSTALL_DOCPATH)"
 	echo -n "Proceed [y/N]? "
 	read confirm
 	echo
 	if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
-		rm -f $(DESTDIR)$(INSTALL_BINPATH)
-		rm -rf $(DESTDIR)$(INSTALL_DATAPATH)
-		rm -rf $(DESTDIR)$(INSTALL_DOCPATH)
+		rm -f "$$DESTDIR$$INSTALL_BINPATH"
+		rm -rf "$$DESTDIR$$INSTALL_DATAPATH"
+		rm -rf "$$DESTDIR$$INSTALL_DOCPATH"
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"
-		echo "  make install INSTALL_PREFIX=/usr"
-		echo "or:"
-		echo "  make uninstall INSTALL_BINPATH=/usr/bin/gengraph INSTALL_DATAPATH=/usr/share/gengraph INSTALL_DOCPATH=/usr/share/doc/gengraph"
+		echo "  make uninstall INSTALL_PREFIX=/usr"
 	fi
 	echo

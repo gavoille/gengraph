@@ -17,9 +17,9 @@ DESCRIPTION
          éventuels, typiquement le nombre de sommets. La commande
          appelée seule affiche l'aide sur les options du générateur. Si
          les paramètres d'une option ou d'un graphe sont absents ou
-         remplacés par ``?``, ou si ``?`` suit une option sans paramètres,
-         une aide spécifique est affichée. Une console supportant
-         l'UTF-8 est préférable.
+         remplacés par ``?``, ou si ``?`` suit une option sans paramètre,
+         une aide spécifique est affichée. Une console prenant en charge
+         l'UTF-8 et les codes d'échappement ANSI est préférable.
 
          Ex : gengraph -help
               gengraph -list | grep "^ " | sort
@@ -52,6 +52,9 @@ DESCRIPTION
               gengraph rplg 300 3 -maincc -vcolor degr -vcolor pal wz -vsize -visu
               gengraph -xy box 15 15 -xy round 0 -xy grid 16 rng 30 -visu
               gengraph linial 7 3 -check kcolorsat 3 | glucose -model
+
+         Lien vers le site de Glucose (utilisé dans la dernière commande) :
+         [[[https://www.labri.fr/perso/lsimon/fr/research/glucose/]]]
 
    LE FORMAT STANDARD
 
@@ -136,12 +139,18 @@ DESCRIPTION
          utilisée en interne. Pour la génération de très grand graphe,
          le format standard ou DOT doit être privilégié.
 
-   COMMANDES EXTERNES
+   APPELS À DES PROGRAMMES EXTERNES
 
-         L'application fait appel, pour certaines fonctions,
-         au programme ``dot``, qui doit donc être installé.
+         L'application fait appel, pour certaines fonctions, au programme
+         ``dot``, qui doit donc être installé pour que ces fonctions
+         soient mises en œuvre.
 
-         Les dépendances à d'autres programmes externes ont été supprimées.
+         Le programme ``less`` est également sollicité pour l'affichage de
+         l'aide en ligne de commande, dite aide intégrée. Toutefois,
+         si son invocation échoue, l'aide sera quand même affichée.
+
+         Ainsi GenGraph ne requiert normalement pas autre chose qu'un système
+         Unix et un compilateur GCC ou Clang pour être compilé et fonctionner.
 
 
 OPTIONS
@@ -150,16 +159,25 @@ OPTIONS
 ....  ``? [<word>]``
 ....  ``[-<option>|<graph>] ?``
 
-         Affiche l'aide intégrée qui est contenue dans le fichier
-         MANUAL.txt. Si ``word`` est précisé, alors les options et
-         noms de graphe contenant ``word`` sont affichés.
-         La variante ``[option|graph] ?`` affiche une aide détaillée sur
-         une option ou un graphe précis.
+         Affiche l'aide intégrée, lue depuis le fichier MANUAL.txt.
+         Si ``word`` est précisé, alors les options et noms de graphe
+         contenant ``word`` sont affichés. La variante ``[option|graph] ?``
+         affiche une aide détaillée sur une option ou un graphe précis.
 
-         Ex : gengraph ? arbre
+         En l'absence de ``word``, ou si le graphe attend des paramètres,
+         alors il n'est pas nécessaire de fournir ``?``.
+
+         Les deux premières variantes tentent de solliciter ``less``
+         (plus précisément ``less -RS``) pour faciliter la visualisation
+         de leur résultat, mais dans tous les cas la sortie brute peut être
+         récupérée en faisant un tube vers une commande telle que ``tee``.
+
+         Ex : gengraph
+              gengraph ? arbre
               gengraph ktree ?
-              gengraph ? hedron
-              gengraph ? planaire
+              gengraph ? hedron | tee
+              gengraph ? planaire | sed "s,\x1B\[[0-9;]*[a-zA-Z],,g" > planaires.txt
+              gengraph gabriel
 
          !'!Attention :!'! Le caractère ``?`` est un méta-caractère
          pour la plupart des interpréteurs de commandes. Il risque d'être
@@ -170,15 +188,12 @@ OPTIONS
 ....  ``-list``
 
          Affiche la liste des graphes qu'il est possible de générer et
-         leurs paramètres. Sont listés d'abord les graphes de base
-         puis les composés. On obtient une aide sur un graphe
-         particulier si son nom est suivi de `` ?`` ou si ses paramètres
-         éventuels sont absents (dans ce cas il doit être le dernier
-         mot de la commande). La liste est extraite du fichier
-         MANUAL.txt.
+         leurs paramètres, avec les catégories. La liste est extraite
+         du fichier MANUAL.txt.
 
-         Ex : gengraph -list | sort
-              gengraph gabriel
+         Tout comme pour l'option précédente, ``less`` est sollicité.
+
+         Ex : gengraph -list | grep "^ " | sort
 
 ....  ``-version``
 

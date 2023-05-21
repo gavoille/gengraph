@@ -61,7 +61,7 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
       "paramètre de -filter non reconnu.",
       "graphe(s) non trouvé(s).",
       "plage de valeurs incorrecte.",
-      "nom ou identifiant de sommets trop grand.",
+      "nom ou identifiant de sommet trop grand.",
       "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
       "nom de fichier trop long.",
       "nombre de couleurs dans la palette trop important.",
@@ -81,7 +81,7 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
       "problème dans la génération du graphe.",
       "dépassement arithmétique.",
       "la séquence de degrés n'est pas graphique.",
-      "?!inutilisé!? (anciennement : -caption ne devrait contenir qu'une occurrence du code %SEED).",
+      "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",
       "le graphe doit comporter au moins une arête.",
       "sommet n'appartenant pas au graphe.",
       "la probabilité devrait être dans l'intervalle [0,1].",
@@ -101,7 +101,6 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
     // 51
       "plusieurs options -dot attr sur la ligne de commande.",
       "plusieurs options -variant sur la ligne de commande.",
-      "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",
   };
   string msg = 1 <= errorCode && errorCode < ARRAY_SIZE(messages) ? // normalement toujours vrai
     messages[errorCode] : "?!code d'erreur inconnu!?";
@@ -151,8 +150,14 @@ void SetPrintToLess(void)
     dup2(pipeFd[0], STDIN_FILENO);
     close(pipeFd[0]);
     close(pipeFd[1]);
-    execlp("less", "less", "-R", NULL);
-    exit(EXIT_FAILURE);
+    execlp("less", "less", "-RS", NULL);
+    // Si on arrive ici, c’est que less n’a pas pu être exécuté,
+    // alors on affiche la sortie nous-mêmes
+    int c;
+    while ((c = getchar()) != EOF) {
+      putchar(c);
+    }
+    exit(EXIT_SUCCESS);
   } else {
     dup2(pipeFd[1], STDOUT_FILENO);
     close(pipeFd[0]);
@@ -169,19 +174,29 @@ string MakeCMD(string s, int deb, int fin)
   pour i∈[deb,fin[. Si s=NULL alors un pointeur statique sur la chaîne
   est renvoyée, pointeur qui n'a donc pas besoin d'être libéré.
 
-  Si un argument comprend un espace, il est alors parenthésé par '...'
+  Si un argument comprend un espace, il est alors échappé par '...'
   de façon à être interprété comme un seul argument. Les arguments
   sont séparés par un espace. Le dernier argument est toujours suivi
   d'un espace, éventuellement inutile.
 */
 {
   static cmd_string r;
-  if(s==NULL) { s=r; VIDE(s); }
+  if (s == NULL) { s = r; VIDE(s); }
   int pos = strlen(s);
 
-  for(int i=deb;i<fin;i++)
-    // ajout de guillemets simples si l'argument est en plusieurs mots
-    pos += sprintf(s + pos, strchr(CLI.argv[i],' ') ? "'%s' " : "%s ", CLI.argv[i]);
+  for (int i = deb; i < fin; ++i) {
+    if (strchr(CLI.argv[i], ' ') != NULL) {
+      cstring ps = CLI.argv[i], pps;
+      pos += sprintf(s + pos, "'");
+      while (pps = ps, (ps = strchr(ps, '\'')) != NULL) {
+        pos += sprintf(s + pos, "%.*s'\\''", (int)(ps - pps), pps);
+        ++ps;
+      }
+      pos += sprintf(s + pos, "%s' ", pps);
+    } else {
+      pos += sprintf(s + pos, "%s ", CLI.argv[i]);
+    }
+  }
 
   return s;
 }
@@ -211,7 +226,7 @@ void Grep(int argNum)
   argNum = newArgNum - 1;
 
   int firstArgNum = argNum;
-  for (int num = argNum; num >= 1; ++num) {
+  for (int num = argNum; num >= 1; --num) {
     if (args[num][0] == '-') {
       firstArgNum = num;
       break;
@@ -225,7 +240,7 @@ void Grep(int argNum)
   }
 
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
-  CheckError(manual == NULL, 53);
+  CheckError(manual == NULL, 35);
   int headingLevel = firstArgNum >= argNum ? 3 : 4, prefixLen = heading_prefixes_len[headingLevel];
   long lastPos = 0, lastHeadingPos = -1;
   parser_buf line, buf;
@@ -248,7 +263,7 @@ void Grep(int argNum)
     print_manual_section(manual, lastHeadingPos);
     printf("\n");
   } else {
-    fprintf(stderr, "\33[31;1mErreur :\33[0m argument incorrect. Aide sur « %s » non trouvée.\n", word);
+    CustomError("argument incorrect. Aide sur « %s » non trouvée.", word);
   }
   fclose(manual);
 
@@ -301,19 +316,19 @@ void Help(int argNum)
 {
   ++argNum;
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
-  CheckError(manual == NULL, 53);
+  CheckError(manual == NULL, 35);
   fclose(manual);
   SetPrintToLess();
   if (argNum >= CLI.argc || CLI.argv[argNum][0] == '?') {
     FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb"),
       * history = fopen(GetDataFilePath("CHANGELOG.txt"), "rb");
-    CheckError(manual == NULL || history == NULL, 53);
+    CheckError(manual == NULL || history == NULL, 35);
     print_full_manual(manual, history);
     fclose(manual);
     fclose(history);
   } else {
     FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
-    CheckError(manual == NULL, 53);
+    CheckError(manual == NULL, 35);
     cstring needle = CLI.argv[argNum];
     long lastPos = 0, lastHeadingPos[5] = { [3] = -1, -1 };
     bool isInHeading = false;
@@ -365,7 +380,7 @@ void ListGraphs(void)
 */
 {
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
-  CheckError(manual == NULL, 53);
+  CheckError(manual == NULL, 35);
   parser_buf line;
   long sectionStartPos = -1;
   int nbGraphs = 0;
@@ -378,12 +393,12 @@ void ListGraphs(void)
     }
   }
   if (nbGraphs == 0) {
-    fprintf(stderr, "\33[31;1mErreur :\33[0m aucun graphe n'a été trouvé dans le manuel.\nVeuillez réinstaller l'application.\n");
+    CustomError("aucun graphe n'a été trouvé dans le manuel.\nVeuillez réinstaller l'application.");
   } else {
     fclose(manual);
     SetPrintToLess();
     manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
-    CheckError(manual == NULL, 53);
+    CheckError(manual == NULL, 35);
     printf("%d graphes trouvés.\n", nbGraphs);
     rewind(manual);
     while (fgets(line, BUF_LEN, manual) != NULL) {
@@ -409,14 +424,13 @@ void Version(void)
 */
 {
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
-  CheckError(manual == NULL, 53);
+  CheckError(manual == NULL, 35);
   parser_buf line;
   if (fgets(line, BUF_LEN, manual) != NULL) {
     cstring beforeVersionStr = " – v",
       beforeVersionPtr = strstr(line, beforeVersionStr);
     if (beforeVersionPtr == NULL) {
-      fprintf(stderr, "\33[31;1mErreur :\33[0m impossible de trouver le numéro de version dans le manuel.\n"
-        "Veuillez réinstaller l'application.\n");
+      CustomError("impossible de trouver le numéro de version dans le manuel.\nVeuillez réinstaller l'application.");
     } else {
       cstring versionPtr = beforeVersionPtr + strlen(beforeVersionStr),
         afterVersionPtr = strstr(versionPtr + 1, " – ");
@@ -464,21 +478,24 @@ void ExtendCmd(int manner, int j)
   CheckHelp(&j); j--; /* vérifie l'aide, CLI.argv[j]="-visu", "-visuh" ou "-maincc" */
   CheckError((manner == CMD_VISU || manner == CMD_VISUH) && SETT.format == F_no, 24);
 
-  cmd_string cmdBeg, cmdEnd, fullCmd = "echo '?!ExtendCmd!?'";
+  cmd_string cmdBeg = "", cmdEnd = "", fullCmd = "echo '?!ExtendCmd!?'";
   MakeCMD(cmdBeg, 0, j);
   MakeCMD(cmdEnd, j+1, CLI.argc);
   switch (manner){
   case CMD_VISU:
-    sprintf(fullCmd, "%s -format %sdot %s | dot -Tpdf -K %s -o %s",
+    sprintf(fullCmd, "%s-format %sdot %s| dot -Tpdf -K %s -o %s",
       cmdBeg, SETT.format==F_userdot ? "user" : "", cmdEnd, SETT.dotfilter, GRAPH_PDF);
     break;
   case CMD_VISUH:
-    sprintf(fullCmd, "%s -format html %s > %s", cmdBeg, cmdEnd, GRAPH_HTML);
+    sprintf(fullCmd, "%s-format html %s> %s", cmdBeg, cmdEnd, GRAPH_HTML);
     break;
   case CMD_MAINCC:
-    sprintf(fullCmd, "%s -check maincc | %s load - -fast %s", cmdBeg, CLI.argv[0], cmdEnd);
+    sprintf(fullCmd, "%s-check maincc | %s load - -fast %s", cmdBeg, CLI.argv[0], cmdEnd);
     break;
+  default:
+    FatalError(2);
   }
+  printf("%s\n", fullCmd);
   system(fullCmd);
   exit(EXIT_SUCCESS);
 }

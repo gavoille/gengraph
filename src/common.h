@@ -34,22 +34,21 @@
 #endif
 
 /*
-  Macros min/max qui provoquent un warning à la compilation si les
+  Macros min/max qui provoquent un avertissement à la compilation si les
   valeurs ne sont pas du même type, ce qui évite les erreurs comme
   "(2.3<=2.1)" évalué à vrai si jamais les arguments sont convertis en
   int comme le ferait une fonction inline. Les paramètres sont évalués
   une seule fois (si __auto_type existe) comme une fonction inline. Le
   résultat est du même type que les arguments.
 */
-#define better(op, x, y)     \
+#define min(x, y)            \
   ({                         \
     auto_typeof(x) _x = (x); \
     auto_typeof(x) _y = (y); \
-    (void) (&_x == &_y);     \
-    _x op _y ? _x : _y;      \
+    (void)(&_x == &_y);      \
+    _x < _y ? _x : _y;       \
   })
-#define min(x, y) better(<, x, y)
-#define max(x, y) better(>, x, y)
+#define max(x, y) min(y, x)
 
 #define SWAP(x, y)       \
   do {                   \
@@ -183,6 +182,8 @@ struct _list { int item, type; list *next; }; // liste chaînée
 void FatalError(int errorCode, ...);
 #define CheckError(check, errorCode, ...) \
   do { if(check) FatalError(errorCode, ## __VA_ARGS__); } while(false)
+#define CustomError(format, ...) \
+  fprintf(stderr, "\33[31;1mErreur :\33[0m " format "\n", ## __VA_ARGS__)
 
 inline void ruling(cstring s, int n)
 {
