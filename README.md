@@ -1,33 +1,29 @@
-# Graph Generator
+# GenGraph — Graph Generator
 
 © Cyril Gavoille
 
-A free/libre command-line program to generate graphs in many formats:
-plain text, .dot, .pdf, .fig, .svg… Formats like .pdf or .fig
-are produced thanks to GraphViz and allow visualization.
-
-----
-
-Petit programme libre en ligne de commande permettant de générer
-des graphes dans plein de formats différents : texte, .dot, .pdf,
-.fig, .svg… Certains formats (comme .pdf ou .jpg), produits
-grâce à GraphViz, permettent de visualiser les graphes.
+A free/libre command-line program to generate graphs in plain text
+and DOT format. Thanks to [Graphviz](https://graphviz.org/),
+you can convert your .dot file to PDF, Xfig, SVG, PNG and others
+to visualize your graph. HTML output using [vis.js](http://visjs.org/)
+is also available.
 
 ## Usage
 
 ```
-gengraph [-options] graph [parameters]
+gengraph [-<options>] <graph> [<parameters>]
 ```
 
 The command parses the file MANUAL.txt to provide help.
-An HTML-generated version is also available.
+An HTML-generated version is also available, built as
+`gengraph.html` together with the binary.
 
-For the moment, help is in French only.
+*For the moment, help is in French only.*
 
 ## Compile and install
 
 ```
-make
+make -j5
 sudo make install
 ```
 
@@ -35,3 +31,53 @@ The `install` target will offer you the possibility to set the
 installation directories (pipe `yes` to skip in installation scripts).
 
 Use the `uninstall` target to uninstall.
+
+## Debug
+
+```
+make debug run ARGS="let’s experiment"
+make backtrace ARGS="what makes it crash" DEBUGGER="lldb -o"
+```
+
+## Various tools
+
+### Working with a single source file
+
+```
+make merge
+make split all
+```
+
+The first command creates the file `gengraph.c` that gathers the contents
+of all files within `src/`, and the manual and changelog files. This is
+because the creator of GenGraph likes working with a single lonely file.
+
+The second command updates the files in `src/` according to changes in
+`gengraph.c`; more exactly, it *overwrites* the files if their content
+is different (the script does not check which is more recent).
+Then it compiles the program and the docs.
+
+Note that the `gengraph.c` is not meant at all to be compiled directly.
+Hence for compiler messages, you (currently) still need to check the files
+in `src/` to have the right line number (or you must calculate the
+equivalent).
+
+### Checking completeness of the manual
+
+The script `manual-vs-source.awk` is meant for that, but it is currently
+obsolete. Previously, it could be used like this:
+```
+make merge
+awk -f tools/manual-vs-source.awk gengraph.c
+```
+
+## License
+
+It has to be chosen, but it will be a rather permissive libre software
+license.
+
+## Main contributors
+
+- Cyril Gavoille: creator of the project, Professor at the University of Bordeaux
+- Sylvain Chiron: student at the University of Bordeaux, worked with Cyril
+  during an internship in spring 2023

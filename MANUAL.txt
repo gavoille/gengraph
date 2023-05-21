@@ -4,7 +4,7 @@ Générateur de graphes – v5.4 – Février 2023 – © Cyril Gavoille
 
 USAGE
 
-         +'+%'%``gengraph [-options] graph [parameters]``%'%+'+
+         +'+%'%``gengraph [-<options>] <graph> [<parameters>]``%'%+'+
 
 
 DESCRIPTION
@@ -22,7 +22,7 @@ DESCRIPTION
          l'UTF-8 est préférable.
 
          Ex : gengraph -help
-              gengraph -list | sort
+              gengraph -list | grep "^ " | sort
               gengraph -not ?
               gengraph -xy unique ?
               gengraph tree ?
@@ -138,9 +138,10 @@ DESCRIPTION
 
    COMMANDES EXTERNES
 
-         Le programme fait appel, pour certaines fonctions, aux
-         commandes systèmes suivantes qui doivent être disponibles : sed,
-         grep, awk, less, sort, dot.
+         L'application fait appel, pour certaines fonctions,
+         au programme ``dot``, qui doit donc être installé.
+
+         Les dépendances à d'autres programmes externes ont été supprimées.
 
 
 OPTIONS
@@ -160,10 +161,11 @@ OPTIONS
               gengraph ? hedron
               gengraph ? planaire
 
-         La forme ``?`` peut ne pas fonctionner correctement si un fichier
-         d'un seul caractère existe dans le répertoire en cours (à cause
-         de l'interprétation du shell). Il faut alors utiliser ``"?"`` au
-         lieu de ``?``.
+         !'!Attention :!'! Le caractère ``?`` est un méta-caractère
+         pour la plupart des interpréteurs de commandes. Il risque d'être
+         remplacé par des noms de fichiers d'un seul caractère s'il y en a
+         dans le répertoire en cours. Pour éviter cela, il faut échapper
+         le méta-caractère en écrivant ``\?`` ou ``'?'``.
 
 ....  ``-list``
 
@@ -1837,7 +1839,6 @@ GRAPHES
      par défaut l'option -pos. Les graphes orientés activent quant à
      eux tous l'option -directed.
 
-
    GRAPHES DE BASE
 
 ....  grid n_1 … n_k .
@@ -3415,7 +3416,6 @@ GRAPHES
          active l'option [[``-directed``]] si ``file`` contient au moins un
          arc. Dans ce cas, l'option ``-undirected`` n'aura pas d'effet.
 
-
    GRAPHES ORIENTÉS
 
 ....  aqua c_1 … c_n .
@@ -3489,7 +3489,6 @@ GRAPHES
          soit linéaire, la génération de tous les successeurs prend un
          temps quadratique en le nombre de sommets final du graphe si
          n<0, et O(kn²) si n>0.
-
 
    GRAPHES COMPOSÉS
 

@@ -4,11 +4,15 @@ OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
 DEPFILES = $(SRC:src/%.c=_build/obj/deps/%.dep)
 MANUAL = MANUAL.txt CHANGELOG.txt
 
+DEBUGGER = gdb -ex
 CWARNINGS = -Wall -Wno-unknown-warning-option -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized
 CFLAGS = -std=gnu99 $(CWARNINGS) `pkg-config --cflags libbsd-overlay 2> /dev/null`
-DEPFLAGS = -MT $@ -MMD -MP -MF _build/obj/deps/$*.dep
+DEPFLAGS = -MT '$$(OBJDIR)/$*.o' -MMD -MP -MF _build/obj/deps/$*.dep
 LDLIBS = -lm `pkg-config --libs libbsd-overlay 2> /dev/null`
 
+ifeq (backtrace,$(filter backtrace,$(MAKECMDGOALS)))
+	MAKECMDGOALS := debug $(MAKECMDGOALS)
+endif
 ifneq (debug,$(filter debug,$(MAKECMDGOALS)))
 	OBJDIR = _build/obj/release
 	CFLAGS += -D NDEBUG -O2
@@ -31,10 +35,13 @@ release debug: bin
 
 doc: _build/gengraph.html
 
-bin: $(BINDIR)/gengraph
+bin: $(BINDIR)/gengraph $(MANUAL:%=$(BINDIR)/%)
 
-run: bin $(MANUAL:%=$(BINDIR)/%)
+run: bin
 	cd $(BINDIR) && ./gengraph $(ARGS)
+
+backtrace: debug
+	$(DEBUGGER) 'run $(ARGS)' $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
 
 clean:
 	rm -rf _build
@@ -58,11 +65,11 @@ _build/tools/%: tools/%.c | _build/tools/
 
 $(BINDIR)/ $(OBJDIR)/ _build/obj/deps/ _build/tools/:
 	mkdir -p $@
-.PRECIOUS: $(OBJDIR)/%/ _build/obj/deps/%/
 $(OBJDIR)/%/:
 	mkdir -p $@
 _build/obj/deps/%/:
 	mkdir -p $@
+.PRECIOUS: $(OBJDIR)/%/ _build/obj/deps/%/
 
 $(DEPFILES):
 

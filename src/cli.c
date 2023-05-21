@@ -39,7 +39,7 @@ cli_data CLI;
 */
 
 
-void FatalError(int errorCode) /* affiche l'erreur et termine avec exit() */
+void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() */
 {
   static string const messages[] = {
       NULL,
@@ -50,7 +50,7 @@ void FatalError(int errorCode) /* affiche l'erreur et termine avec exit() */
       "nombre de paramètres trop grand.",
       "format de sortie inconnu.",
       "paramètre incorrect.",
-      "ouverture du fichier impossible.",
+      "ouverture du fichier « %s » impossible.",
       "tableau de coordonnées inexistant.",
       "paramètre de -vcolor non reconnu.",
       "nom de graphe absent ou inconnu, ou erreur dans les paramètres.",
@@ -105,11 +105,14 @@ void FatalError(int errorCode) /* affiche l'erreur et termine avec exit() */
   };
   string msg = 1 <= errorCode && errorCode < ARRAY_SIZE(messages) ? // normalement toujours vrai
     messages[errorCode] : "?!code d'erreur inconnu!?";
-  fprintf(stderr, "\33[31;1mErreur :\33[0m %s\n", msg);
+  fprintf(stderr, "\33[31;1mErreur :\33[0m ");
+  va_list argPtr;
+  va_start(argPtr, errorCode);
+  vfprintf(stderr, msg, argPtr);
+  va_end(argPtr);
+  fprintf(stderr, "\n");
   exit(EXIT_FAILURE);
 }
-
-extern inline void CheckError(bool check, int errorNum);
 
 
 cstring GetDataFilePath(cstring filename)
@@ -184,10 +187,6 @@ string MakeCMD(string s, int deb, int fin)
 }
 
 
-/***************************************
-        LANCEMENTS DE COMMANDES
-***************************************/
-
 void Grep(int argNum)
 /*
   Cherche le mot CLI.argv[i] dans l'aide contenue dans le manuel du
@@ -209,7 +208,7 @@ void Grep(int argNum)
       ++newArgNum;
     }
   }
-  argNum = newArgNum;
+  argNum = newArgNum - 1;
 
   int firstArgNum = argNum;
   for (int num = argNum; num >= 1; ++num) {
@@ -528,10 +527,8 @@ void MainCC(int j)
   ExtendCmd(CMD_MAINCC, j);
 }
 
-/***************************************
-    Fin des lancements de commandes
-***************************************/
 
+#define CHRONOMAX 5 // nombre maximum de chronomètres
 
 string TopChrono(int i)
 /*
@@ -639,10 +636,7 @@ string TopChrono(int i)
 }
 
 
-void ruling(cstring s, int n)
-{
-  for(int i=0;i<n;i++) printf("%s",s);
-}
+extern inline void ruling(cstring s, int n);
 
 
 string millier(long i)

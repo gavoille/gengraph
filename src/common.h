@@ -17,16 +17,6 @@
 #include <sys/time.h>
 
 
-/* constantes diverses */
-
-#define CHRONOMAX 5 // nombre maximum de chronomètres
-
-#define RS_NI_FP "name-independent, fixed-port model"
-#define RS_L_FP  "labeled, fixed-port model"
-
-#define M_2PI 6.28318530717958647692528676655900576839 // constante 2𝜋, souvent utilisée
-
-
 /*
   Macro permettant d'utiliser __auto_type si la version de GCC le
   permet. Sinon, on utilise typeof(x). Il est en principe préférable
@@ -67,12 +57,8 @@
     (x)=(y),(y)=_SWAP;   \
   } while(false)
 
-#define EQUAL(s)   (strcmp(CLI.argv[i],s)==0)
-#define PREFIX(s)  (strncmp(CLI.argv[i],s,strlen(s))==0)
-#define SUFFIX(s)  (strncmp(CLI.argv[i]+max((int)(strlen(CLI.argv[i])-strlen(s)),0),s,strlen(s))==0)
-
 #define PLURIEL(n) (((n)>1)?"s":"")
-#define BARRE do { ruling("―",80); printf("\n"); } while(false) // barre de séparation
+#define BARRE() do { ruling("―",80); printf("\n"); } while(false) // barre de séparation
 
 #define VIDE(s)    ((void)(*s='\0')) // vide le tableau de caractères s
 #define ESTVIDE(s) (*s=='\0') // vrai ssi s est vide
@@ -83,7 +69,7 @@
 #define RAND62     (random()*(RAND_MAX+1L)+random()) // entier aléatoire sur 62 bits
 #define RANDbit    (random()&1) // bit aléatoire
 
-// permet l'expansion d'une macro. Ex: scanf("%"xstr(DMAX)"s",buffer);
+// permet l'expansion d'une macro. Ex : scanf("%"xstr(DMAX)"s",buffer);
 #define xstr(s) str(s)
 #define str(s) #s
 
@@ -192,12 +178,16 @@ typedef struct _list list;
 struct _list { int item, type; list *next; }; // liste chaînée
 
 
-void FatalError(int erreur);
+/* Quelques fonctions de cli.c utilisées un peu partout */
 
-inline void CheckError(bool check, int errorNum)
+void FatalError(int errorCode, ...);
+#define CheckError(check, errorCode, ...) \
+  do { if(check) FatalError(errorCode, ## __VA_ARGS__); } while(false)
+
+inline void ruling(cstring s, int n)
 {
-  if (check) {
-    FatalError(errorNum);
+  for (int i = 0; i < n; ++i) {
+    printf("%s", s);
   }
 }
 

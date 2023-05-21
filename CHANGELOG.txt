@@ -93,10 +93,10 @@ HISTORIQUE
 
    v2.1, octobre 2010 :
       - Nouvelles options :
-        ``-check degenerate/gcolor/edge/dfs/ps1/paths/paths2/iso/sub/minor/isub``
-        ``-filter minor/sub/iso/vertex/edge/degenerate/ps1``
-        ``-filter degmax/degmin/deg/gcolor/component/radius/girth/diameter``
-        ``-filter cut-vertex/biconnected/isub/all/minor-inv/isub-inv/sub-inv``
+        ``-check degenerate/gcolor/edge/dfs/ps1/paths/paths2/iso/sub/minor/isub``,
+        ``-filter minor/sub/iso/vertex/edge/degenerate/ps1``,
+        ``-filter degmax/degmin/deg/gcolor/component/radius/girth/diameter``,
+        ``-filter cut-vertex/biconnected/isub/all/minor-inv/isub-inv/sub-inv``.
       - Suppression de ``-algo iso/sub`` : l'option ``-algo`` est réservée à la mise
         au point de ``-check``.
       - Extension de ``-label b`` à b=2 qui force l'affiche des noms

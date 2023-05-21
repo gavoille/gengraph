@@ -31,8 +31,6 @@ void MainCC(int j);
 
 string TopChrono(int i);
 
-void ruling(cstring s, int n);
-
 string millier(long i);
 
 

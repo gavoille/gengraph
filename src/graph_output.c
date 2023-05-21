@@ -495,7 +495,7 @@ void Out(query* Q)
           if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
         }
         if(ESTVIDE(Q->name)) sprintf(Q->name,"%i",x);
-        printf("{id: %i, %s: \"%s\"},\n",
+        printf("{ id: %i, %s: \"%s\" },\n",
                x,
                (SETT.label)?"label":"title",
                Q->name);
@@ -512,12 +512,12 @@ void Out(query* Q)
       printf("    size: 11,\n"); // taille si pas de label interne
       printf("    color: {\n");
       printf("      border: 'black', background: '%s',\n",(SETT.label>0)?"#dddddd":"black");
-      printf("      highlight: { border: 'red', background: '#ff7f7f'},\n");
+      printf("      highlight: { border: 'red', background: '#ff7f7f' },\n");
       printf("      hover: { border: 'blue', background: 'lightblue' }\n");
-      printf("      }\n");
-      printf("    },\n");
+      printf("    }\n");
+      printf("  },\n");
       printf("  edges: { width: 2, color: { color: 'black', highlight: 'red', hover: 'blue' } }\n");
-      printf("  };\n");
+      printf("};\n");
       printf("new vis.Network(container, data, options);\n");
       printf("\n</script>\n");
       printf("</body>\n");
@@ -569,12 +569,11 @@ void Out(query* Q)
       return;
 
     case F_html: // NB: ici on suppose que SETT.width=1
-      printf("{from: %i, to: %i},\n",i,j);
+      printf("{ from: %i, to: %i },\n",i,j);
       return;
 
     }
     return; // termine QUERY_ADJ
 
   }
-  return; // termine Out()
 }

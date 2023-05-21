@@ -272,11 +272,10 @@ list *File2List(cstring file)
 
   f=strcmp(file,"-")? fopen(file,"r"):stdin;
   if(f==NULL){ /* on n'a pas réussi à ouvrir file */
-    fclose(f); /* il faut fermer le fichier, même si c'est NULL ! */
-    if((r=strchr(file,':'))==NULL) FatalError(7); /* est-ce file:range ? */
+    if((r=strchr(file,':'))==NULL) FatalError(7,file); /* est-ce file:range ? */
     *r='\0'; /* coupe file en (préfixe,r=range) */
     f=strcmp(file,"-")? fopen(file,"r"):stdin;
-    if(f==NULL) FatalError(7); /* on n'a pas réussi à ouvrir file */
+    if(f==NULL) FatalError(7,file); /* on n'a pas réussi à ouvrir file */
     *r++ = ':'; /* rétablit le nom de fichier original de file */
     ReadRange(r,range); /* lecture du range */
   }

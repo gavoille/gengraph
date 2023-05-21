@@ -19,7 +19,7 @@
 
 /*
   Codes pour les algorithmes via l'option -check. La variable CHECK
-  vaut l'une de ces constantes. Par défaut, CHECK=CHECK_OFF(=0). Si
+  vaut l'une de ces constantes. Par défaut, SETT.check=CHECK_OFF(=0). Si
   CHECK>0, alors le graphe sera stocké en mémoire. Si
   CHECK>1=CHECK_ON, alors en plus l'algorithme spécifique sera
   appliqué au graphe de sortie.
@@ -166,6 +166,10 @@ static inline double CheckProba(double const p)
   return p;
 }
 
+
+#define EQUAL(s)   (strcmp(CLI.argv[i],s)==0)
+#define PREFIX(s)  (strncmp(CLI.argv[i],s,strlen(s))==0)
+#define SUFFIX(s)  (strncmp(CLI.argv[i]+max((int)(strlen(CLI.argv[i])-strlen(s)),0),s,strlen(s))==0)
 
 int main(int argc, cstring argv[])
 {
@@ -2222,6 +2226,9 @@ int main(int argc, cstring argv[])
       }
       }break;
 
+#define RS_NI_FP "name-independent, fixed-port model"
+#define RS_L_FP  "labeled, fixed-port model"
+
     case CHECK_RS_CLUSTER:
       RS_Start("cluster",RS_NI_FP,SETT.GF);
 
@@ -2232,7 +2239,7 @@ int main(int argc, cstring argv[])
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
       if(k<1) FatalError(6); /* k=0: valeur impossible */
       if(SETT.variant) printf("- variant: %i\n",SETT.variant);
-      BARRE;
+      BARRE();
 
       /* construit, teste, puis libère les tables */
       rs_cluster_tables *RT=rs_cluster(SETT.GF,k); /* construit */
@@ -2250,7 +2257,7 @@ int main(int argc, cstring argv[])
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
       if(k<1) FatalError(6); /* il faut k>0 */
       if(SETT.variant) printf("- variant: %i\n",SETT.variant);
-      BARRE;
+      BARRE();
 
       /* construit, teste, puis libère les tables */
       rs_dcr_tables *RT=rs_dcr(SETT.GF,k);
@@ -2268,7 +2275,7 @@ int main(int argc, cstring argv[])
       if(k==-2) k=GRAPH.NF;
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
       if(k<1) FatalError(6); /* il faut k>0 */
-      BARRE;
+      BARRE();
 
       /* construit, teste, puis libère les tables */
       rs_dcr_tables *RT=rs_dcr(SETT.GF,k);
@@ -2284,7 +2291,7 @@ int main(int argc, cstring argv[])
       if((SETT.variant<2)&&(0<t)&&(t<2)) FatalError(6); /* valeurs impossibles */
       if((SETT.variant==2)&&(t<1)) FatalError(6); /* valeurs impossibles */
       printf("- parameter: %g\n",t);
-      BARRE;
+      BARRE();
 
       /* construit, teste, puis libère les tables */
       rs_tzrplg_tables *RT=rs_tzrplg(SETT.GF,t);
@@ -2299,7 +2306,7 @@ int main(int argc, cstring argv[])
       k=MEM(CPARAM,0,int); /* k=paramètre */
       printf("- parameter: %i\n",k); /* ici k>=0, toujours */
       if(k<0) FatalError(6); /* k=0 est possible */
-      BARRE;
+      BARRE();
 
       /* construit, teste, puis libère les tables */
       rs_bc_tables *RT=rs_bc(SETT.GF,k); /* construit */
@@ -2316,7 +2323,7 @@ int main(int argc, cstring argv[])
       k=min(k,GRAPH.NF); /* pas plus que le nombre de sommets */
       printf("- parameter: %i\n",k); /* ici k>=1, toujours */
       if(k<=0) FatalError(6); /* k<=0: valeur impossible */
-      BARRE;
+      BARRE();
 
       /* construit, teste, puis libère les tables */
       rs_hdlbr_tables *RT=rs_hdlbr(SETT.GF,k);

@@ -7,7 +7,7 @@ int heading_prefixes_len[] = { 0, 0, 3, 6, 9 };
 InitReplacementData(remove_delimiters, (
     { "....", "" },
     { "``", "" }, { "^^", "" }, { ",,", "" },
-    { "+'+", "" }, { "/'/", "" }, { "%'%", "" }, { "_'_", "" }, { "~'~", "" },
+    { "+'+", "" }, { "/'/", "" }, { "%'%", "" }, { "_'_", "" }, { "~'~", "" }, { "!'!", "" },
     { "[[[", "", .no_escape = true }, { "]]]", "", .no_escape = true },
     { "[[", "" }, { "]]", "" },
   ), "\\");
@@ -61,7 +61,8 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
   string dest = *dest_ptr;
   while (*src != '\0') {
     if (data->escape_str != NULL && has_prefix(src, data->escape_str)) {
-      // Escape string may escape any unit (if no_escape is false), may escape itself or may not be escaped.
+      // La chaine d'échappement permet d'échapper n'importe quelle unité (qui à no_escape à false)
+      // ainsi qu'elle-même, mais elle n'a pas forcément besoin d'être échappée.
       int escape_len = strlen(data->escape_str);
       src += escape_len;
       int str_num = 0;
@@ -94,6 +95,7 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
         cstring replacement = unit->dest;
         if (unit->closing_dest != NULL) {
           if (unit->opening_start_in_src == NULL) {
+            // Si aucune fonction de transformation n'est fournie, ces pointeurs servent comme booléen.
             unit->opening_start_in_src = src;
             unit->opening_start_in_dest = dest;
             if (unit->callback != NULL) {
@@ -101,10 +103,9 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
             }
           } else {
             if (unit->callback != NULL) {
-              // If a callback function is given, then no replacement is done before finding the closing delimiter.
-              // Content between the two delimiters is saved, so that the source content can be given to the callback,
-              // to get an argument for the opening tag. Then the destination content is put, then the closing tag.
-              // This is useful for links to sections of the page.
+              // Si une fonction de transformation est fournie, le délimiteur d'ouverture n'a pas été ajouté dans dest.
+              // Ici, on a atteint le délimiteur de fermeture dans src.
+              // On commence par sauvegarder le contenu entre les délimiteurs.
               size_t src_content_len = src - src_len - unit->opening_start_in_src,
                 dest_content_len = dest - unit->opening_start_in_dest;
               char src_content[src_content_len + 1], dest_content[dest_content_len + 1];
@@ -113,6 +114,10 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
               src_content[src_content_len] = '\0';
               dest_content[dest_content_len] = '\0';
               dest = unit->opening_start_in_dest;
+              // Le contenu source est donné à la fonction de transformation.
+              // La valeur de retour, et le contenu source (normalement préservé),
+              // sont donnés en paramètre au délimiteur d'ouverture.
+              // Puis le contenu destination est réécrit (déplacé), et le délimiteur de fin est écrit.
               dest += sprintf(dest, unit->dest, unit->callback(src_content), dest_content);
             }
             unit->opening_start_in_src = NULL;

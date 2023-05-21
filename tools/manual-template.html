@@ -43,7 +43,6 @@
       right: 25vw;
       padding: 1rem;
       padding-left: 3rem;
-      box-sizing: border-box;
       scroll-behavior: smooth;
     }
 
@@ -64,6 +63,7 @@
     }
     pre {
       font-size: .96em;
+      overflow: auto;
     }
     address {
       margin: 0 0 2rem -1rem;
@@ -79,8 +79,8 @@
     code {
       padding: .05em .1em;
       border-radius: .2em;
-      outline: 1px solid #80808060;
-      background: #8080801c;
+      outline: 1px solid #80808040;
+      background: #80808010;
       white-space: nowrap;
       font-size: .9em;
     }
@@ -113,11 +113,13 @@
       color: gray;
       text-align: center;
     }
-    .toc li.hasChild.collapsed::before {
-      content: "►";
-    }
-    .toc li.collapsed ul {
-      display: none;
+    @media screen {
+      .toc li.hasChild.collapsed::before {
+        content: "►";
+      }
+      .toc li.collapsed ul {
+        display: none;
+      }
     }
     .toc .current > a {
       font-weight: bold;
@@ -146,9 +148,15 @@
     main .toc li.hasChild::before {
       cursor: pointer;
     }
+    main .toc code {
+      white-space: normal;
+    }
 
     .ex {
       color: #03659f;
+    }
+    .warning {
+      color: #a40;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -168,6 +176,10 @@
       a:active {
         color: #f8f;
       }
+      code {
+        outline-color: #80808060;
+        background: #80808020;
+      }
 
       .toc li ul {
         border-left-color: #666;
@@ -179,17 +191,55 @@
       .ex {
         color: #6cf;
       }
+      .warning {
+        color: orange;
+      }
     }
 
-    @media (max-width: 799px) {
-      :root {
-        font-size: 14px;
+    @media (max-width: 999px) {
+      main {
+        padding: 1rem;
       }
+      h1, h2, h3, h4, address {
+        margin-left: 0;
+      }
+      code {
+        white-space: normal;
+      }
+    }
+    @media (max-width: 799px) {
       aside {
         display: none;
       }
       main {
         right: 0;
+      }
+    }
+    @media (max-width: 599px) {
+      :root {
+        font-size: 14px;
+      }
+      main {
+        padding: .5rem;
+      }
+    }
+    @media print {
+      aside {
+        display: none;
+      }
+      main {
+        position: static;
+        padding: 0;
+      }
+      h1, h2, h3, h4, address {
+        margin-left: 0;
+      }
+      main h1:first-of-type,
+      address {
+        text-align: center;
+      }
+      main .toc > ul > li + li + li > ul {
+        columns: 2;
       }
     }
   </style>

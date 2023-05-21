@@ -5,6 +5,9 @@
 #include "graph.h"
 
 
+#define M_2PI 6.28318530717958647692528676655900576839 // constante 2𝜋, souvent utilisée
+
+
 /*
   Renvoie l'entier ceil(x/y) lorsque x,y sont entiers et y<>0.
   Marche même pour les entiers négatifs.

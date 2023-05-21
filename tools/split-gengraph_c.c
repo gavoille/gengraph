@@ -14,6 +14,7 @@ int main(void)
   char line[1024], filename[1024] = "";
   size_t content_alloc_len = 4096, content_len = 0;
   char * content = (char *)malloc(sizeof(char[content_alloc_len]));
+  int nb_updated = 0;
   content[0] = '\0';
   while (true) {
     if (fscanf(input_file, "%1023[^\n]", line) != 1) {
@@ -22,7 +23,7 @@ int main(void)
       }
       line[0] = '\0';
     }
-    fscanf(input_file, "%*c");
+    fscanf(input_file, "%*1[\n]");
     if (strncmp(line, "/////-- ", 7) == 0 || strncmp(line, "/*****-- ", 8) == 0 || strcmp(line, "--*****/") == 0) {
       if (filename[0] != '\0') {
         while (content_len > 2 && content[content_len - 2] == '\n') {
@@ -49,6 +50,7 @@ int main(void)
           } else {
             printf("Cannot write into %s!!\n", filename);
           }
+          ++nb_updated;
         }
       }
       if (line[0] == '/') {
@@ -56,9 +58,10 @@ int main(void)
       } else {
         filename[0] = '\0';
       }
+      fscanf(input_file, "%*[\n]");
       content[0] = '\0';
       content_len = 0;
-    } else if (content[0] != '\0' || line[0] != '\0') {
+    } else {
       size_t new_len = content_len + strlen(line) + 1;
       if (new_len >= content_alloc_len) {
         content_alloc_len = new_len > content_alloc_len * 2 ? new_len : content_alloc_len * 2;
@@ -70,4 +73,7 @@ int main(void)
   }
   free(content);
   fclose(input_file);
+  if (nb_updated == 0) {
+    printf("No file updated\n");
+  }
 }
