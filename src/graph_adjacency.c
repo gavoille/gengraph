@@ -1191,7 +1191,7 @@ int free_pos(query* Q)
   Routine permettant de libérer les tableaux Q->xpos, SETT.xSeed, ...
 
   La fonction devrait toujours être exécutée dans une fonction
-  d'adjacence avec Q->code=QUERY_END. Renvoie 0 si tout c'est bien
+  d'adjacence avec Q->code=QUERY_END. Renvoie 0 si tout s'est bien
   passé, 1 sinon.
 */
 {
@@ -1205,7 +1205,7 @@ int free_pos(query* Q)
 int free_rep(query* Q)
 /*
   Routine permettant de libérer le tableau Q->rep. Renvoie 0 si tout
-  c'est bien passé, 1 sinon.
+  s'est bien passé, 1 sinon.
 */
 {
   free(Q->rep);

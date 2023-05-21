@@ -29,24 +29,13 @@
 #define ASSERT(C) ((void)sizeof(int[-!(C)]))
 
 
-// À mettre au début des fonctions non encore implémentées
-#define UNIMPLEMENTED                                   \
-  do {                                                  \
-    fprintf(stderr,                                     \
-            "%s:%d: la fonction %s() n'est pas "        \
-            "encore implémentée.\n",                    \
-            __FILE__,__LINE__,__func__);                \
-    abort();                                            \
-  } while(false)
-
-
 // Affiche une variable ou valeur en fonction de son type
 #define _PRINT(x, t, f)                                 \
   else if(__builtin_types_compatible_p(typeof(x),t))    \
     _f = #x" = "f" ("#t")\n"
 #define PRINT(x)                                        \
   do {                                                  \
-    char* _f; if(false);                                \
+    char const* _f; if(false);                          \
     _PRINT(x,char,"%c");                                \
     _PRINT(x,char*,"\"%s\"");                           \
     _PRINT(x,char[],"\"%s\"");                          \

@@ -1,4 +1,4 @@
-#include "graphs.h"
+#include "common.h"
 #include "../graph_adjacency.h"
 
 
@@ -13,7 +13,7 @@ int mst(query* Q)
       si u-v ne forme pas un cycle dans T (<=> u,v dans des composantes différentes)
       alors ajouter u-v au graphe T.
 
-  On final, l'algorithme d'initialisation est en temps O(n^2*log(n)) à
+  Au final, l'algorithme d'initialisation est en temps O(n^2*log(n)) à
   cause du tri, et en espace O(n^2) à cause du graphe qu'on
   remplit. On pourrait optimiser cette étape de remplissage, mais cela
   reste au moins en n^2*log(n) à cause du tri.
@@ -51,7 +51,7 @@ int mst(query* Q)
     n--; // = nombre d'arêtes qui restent à ajouter à T
     t=0; // indice dans E
 
-    while(n){ // tantqu'il reste une arête à ajouter
+    while(n){ // tant qu'il reste une arête à ajouter
       x=UF_Find(E[t].u,parent);
       y=UF_Find(E[t].v,parent);
       if(x!=y){

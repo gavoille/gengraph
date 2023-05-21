@@ -2,7 +2,7 @@
 #define GENGRAPH_GRAPHS_GRAPHS_H
 
 
-#include "../query.h"
+#include "common.h"
 
 
 /*
@@ -122,23 +122,15 @@
   case QUERY_END:
       free_graph(Q->G); Q->G=NULL;
       ...;
-
 */
-
-
-// Pour alkane()
-enum {
-  ALK_NOR,
-  ALK_CYC,
-  ALK_ISO,
-  ALK_NEO,
-  ALK_SEC,
-  ALK_TER,
-};
 
 
 // Graphes chargés depuis un fichier
 int load(query* Q);
+
+
+// Graphes fixes, sans paramètres
+#include "fixed.h"
 
 
 // Graphes de base
@@ -151,24 +143,25 @@ int windmill(query* Q);
 int matching(query* Q);
 int ring(query* Q);
 int cage(query* Q);
+int gear(query* Q);
 int crown(query* Q);
 int fan(query* Q);
+int parachute(query* Q);
 int split(query* Q);
 int chess(query* Q);
 int klein(query* Q);
-int clebsch(query* Q);
-int clebsch(query* Q);
 int rplg(query* Q);
 int butterfly(query* Q);
-int debruijn(query* Q);
 int barbell(query* Q);
 int shuffle(query* Q);
 
-int grid(query* Q);
-
-int kautz(query* Q);
-
 int alkane(query* Q);
+
+int grid(query* Q);
+int clebsch(query* Q);
+
+int debruijn(query* Q);
+int kautz(query* Q);
 
 int ggosset(query* Q);
 int schlafli(query* Q);
@@ -178,7 +171,6 @@ int linialc(query* Q);
 
 int gpstar(query* Q);
 int pstar(query* Q);
-
 int pancake(query* Q);
 int bpancake(query* Q);
 
@@ -189,46 +181,89 @@ int mst(query* Q);
 
 int pat(query* Q);
 
-int GraphFromArray(query* Q, int const* T);
-#define GFA(name) \
-  extern int const name ## _array[]; \
-  inline int name(query* Q) { return GraphFromArray(Q, name ## _array); }
-GFA(tutte)
-GFA(icosahedron)
-GFA(rdodecahedron)
-GFA(herschel)
-GFA(goldner_harary)
-GFA(triplex)
-GFA(jaws)
-GFA(starfish)
-GFA(fritsch)
-GFA(soifer)
-GFA(poussin)
-GFA(errera)
-GFA(kittell)
-GFA(frucht)
-GFA(moser)
-GFA(markstrom)
-GFA(robertson)
-GFA(heawood4)
-GFA(wiener_araya)
-GFA(zamfirescu)
-GFA(hatzel)
-GFA(harborth)
-GFA(doily)
-GFA(cricket)
-GFA(moth)
-GFA(dart)
-GFA(antenna)
-GFA(suzuki)
-GFA(bull)
-GFA(hgraph)
-GFA(rgraph)
-#undef GFA
+int uno(query* Q);
+int unok(query* Q);
+
+int wpsl(query* Q);
+
+int ngon(query* Q);
+int ngon2(query* Q);
+
+int behrend(query* Q);
+
+int squashed(query* Q);
+
+int rng(query* Q);
+int knng(query* Q);
+
+int hexagon(query* Q);
+int whexagon(query* Q);
+
+int sierpinski(query* Q);
+
+int kpage(query* Q);
+
+int planar(query* Q);
+
+int hyperbolic(query* Q);
+
+int ringarytree(query* Q);
+
+int rectree(query* Q);
+
+int apollonian(query* Q);
+int polygon(query* Q);
+
+int treep(query* Q);
+
+int bdrg(query* Q);
+
+int fdrg(query* Q);
+
+int tree_fibo(query* Q);
+int tree_part(query* Q);
+int tree_binom(query* Q);
+
+int rlt(query* Q);
 
 
 // Graphes orientés
 int collatz(query* Q);
+
+int aqua(query* Q);
+
+
+// Non triés
+int thetagone(query* Q);
+int udg(query* Q);
+int hanoi(query* Q);
+int banana(query* Q);
+int rpartite(query* Q);
+int flower_snark(query* Q);
+int biggs(query* Q);
+int arboricity(query* Q);
+int cactus(query* Q);
+int flip(query* Q);
+int linegraph(query* Q);
+int rarytree(query* Q);
+int ktree(query* Q);
+int halin(query* Q);
+int permutation(query* Q);
+int interval(query* Q);
+int circle(query* Q);
+int sat(query* Q);
+int gpetersen(query* Q);
+int antiprism(query* Q);
+int deltohedron(query* Q);
+int helm(query* Q);
+int haar(query* Q);
+int turan(query* Q);
+int kneser(query* Q);
+int rig(query* Q);
+int mikado(query* Q);
+int kout(query* Q);
+int expander(query* Q);
+int margulis(query* Q);
 
 
 #endif

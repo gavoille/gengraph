@@ -1,4 +1,4 @@
-#include "graphs.h"
+#include "common.h"
 #include "../graph_adjacency.h"
 #include "../graph_output.h"
 
@@ -291,14 +291,14 @@ int surface_next(int *C)
 }
 
 
-double surface_geodesic(point u,point v,int *C)
+double surface_geodesic(point u, point v, int *C)
 {
   u.x=v.x=C[0]; // pour éviter le Warning à la compilation
   return -1;
 }
 
 
-point surface_image(point u,int *C)
+point surface_image(point u, int *C)
 /*
   Donne les coordonnées du point u(C) correspondant à la copie de u en
   suivant le chemin C dans l'arbre des polygones. C est une suite
@@ -379,10 +379,10 @@ point surface_image(point u,int *C)
     x += r0*cos(a);
     y += r0*sin(a);
     s *= -SETT.XYsurface[t];
-    // A FINIR: mise à jour de d ? (voir plus haut)
+    // À FINIR (TODO): mise à jour de d ? (voir plus haut)
   }
 
-  // A FINIR: il reste à ajouter le point v au polygone final
+  // À FINIR (TODO): il reste à ajouter le point v au polygone final
   point v={x,y};
   u.x += x;
   u.y += y;

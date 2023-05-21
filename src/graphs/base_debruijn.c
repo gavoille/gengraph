@@ -1,5 +1,27 @@
-#include "graphs.h"
+#include "common.h"
 #include "../graph_adjacency.h"
+
+
+int debruijn(query* Q)
+{
+  int const d=Q->param[0], b=Q->param[1];
+  int k;
+
+  switch(Q->code){
+
+  case QUERY_INIT:
+    if((d<0)||(b<1)) RET_n(0); // il faut d>=0 et b>=1
+    for(Q->n=1,k=0;k<d;k++) Q->n *= b;
+    return 0;
+
+  case QUERY_ADJ:;
+    int const x=Q->j-(Q->i*b)%Q->n;
+    int const y=Q->i-(Q->j*b)%Q->n;
+    RET_a(((0<=x)&&(x<b))||((0<=y)&&(y<b)));
+  }
+
+  return 1;
+}
 
 
 int kautz(query* Q)

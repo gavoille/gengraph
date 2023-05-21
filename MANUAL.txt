@@ -586,7 +586,7 @@ OPTIONS
             standard. S'ils ont le même nombre d'arêtes, le test est
             équivalent à l'isomorphisme. Le nombre de tests est le
             nombre total de fois où deux graphes sont comparés. On peut
-            tester si H est Hamiltonien en prenant pour G un cycle.
+            tester si H est hamiltonien en prenant pour G un cycle.
 
             Tester un cycle de longueur 12 dans une grille 3x4 prend
             jusqu'à environ 32 millions de tests (parfois bien moins),
@@ -1929,7 +1929,7 @@ GRAPHES
          planaire-extérieur. La numérotation des sommets est faite le
          long du cercle. Les graphes 1-page sont les graphes
          planaires-extérieurs, les 2-pages sont les sous-graphes de
-         graphes planaires Hamiltoniens. Les graphes planaires de degré
+         graphes planaires hamiltoniens. Les graphes planaires de degré
          au plus 4 sont 2-pages, les 3-arbres planaires (ou graphes
          Apolloniens) sont 3-pages, et les cliques avec 2k-1 ou 2k
          sommets des k-pages. L'option -directed permet d'obtenir une
@@ -2021,7 +2021,7 @@ GRAPHES
 
          Triangulation aléatoire uniforme d'un polygone convexe à n≥3
          cotés. Ce sont aussi des graphes planaires-extérieurs maximaux
-         aléatoires. Ils sont Hamiltoniens, 2-dégénérés, de treewidth 2,
+         aléatoires. Ils sont hamiltoniens, 2-dégénérés, de treewidth 2,
          et de nombre chromatique 3. Ils sont en bijection avec les
          arbres binaires (complets) à n-2 noeuds internes ou encore les
          mots de Dyck de longueur 2(n-2). La numérotation des sommets
@@ -2051,7 +2051,7 @@ GRAPHES
          possibles de C respectant les deux contraintes. Si d<0, alors
          on fait comme si d=+∞ (aucun sommet ne pouvant alors être
          interne) et le résultat est un graphe planaire-extérieur
-         Hamiltonien, c'est-à-dire 2-connexe. Si f<0, alors chaque face
+         hamiltonien, c'est-à-dire 2-connexe. Si f<0, alors chaque face
          créée est de longueur aléatoire uniforme prise dans [3,|f|] au
          lieu d'être de longueur exactement |f|. Si f=d=4, il s'agit
          d'un "squaregraph". Les valeurs d=0,1,2 sont équivalentes.
@@ -2136,7 +2136,7 @@ GRAPHES
          (indice modulo n). Il peut être dessiné tel que toute ses
          arêtes sont de même longueur (unit distance graph). Ce graphe
          est biparti ssi n est pair et r est impair. C'est un graphe de
-         Cayley ssi r²=1 (modulo n). P(n,r) est Hamiltonien ssi r≠2 ou
+         Cayley ssi r²=1 (modulo n). P(n,r) est hamiltonien ssi r≠2 ou
          n≠5 (modulo 6). P(n,r) est isomorphe à P(n,(n-2r+3)/2)).
          P(4,1) est le cube, P(5,2) le graphe de Petersen, P(6,2) le
          graphe de Dürer, P(8,3) le graphe de Möbius-Kantor, P(10,2) le
@@ -2193,7 +2193,7 @@ GRAPHES
          Graphe de Schläfli. Il s'agit du sous-graphe induit par les
          voisins d'un quelconque sommet du graphe de Gosset. Il possède
          27 sommets, 216 arêtes et est 16-régulier. Il est sans-griffe,
-         Hamiltonien, de diamètre 2, de maille 3 et de nombre
+         hamiltonien, de diamètre 2, de maille 3 et de nombre
          chromatique 9.
 
 ....  crown n
@@ -2217,9 +2217,9 @@ GRAPHES
 
 ....  fan p q
 
-         Graphe de p+q sommets composé d'un chemin à p sommets et de q
-         sommets, chacun connectés à tous ceux du chemin. Le graphe
-         classique "fan n" correspond à p=n et q=1.
+         Graphe de p+q sommets : un chemin de p sommets, tous connectés
+         à chacun des q autres sommets. Le graphe classique "fan n"
+         correspond à p=n et q=1.
 
 ....  flip n
 
@@ -2265,7 +2265,7 @@ GRAPHES
          puissance d'un nombre premier et que n≡1 (mod 4), mais le
          graphe est aussi défini pour les autres valeurs. Les premières
          valeurs possibles pour n sont : 5, 9, 13, 17, 25, 29, 37, 41,
-         49, … Ces graphes sont Hamiltoniens. Si n est simplement
+         49… Ces graphes sont hamiltoniens. Si n est simplement
          premier, alors ils sont de plus auto-complémentaires et
          réguliers.  Paley 17 est le plus grand graphe G où ni G ni son
          complémentaire ne contient K₄, d'où Ramsey(4)=18.
@@ -2390,9 +2390,9 @@ GRAPHES
 
 ....  expander n k
 
-         Graphe à n sommets composé de k>0 cycles Hamiltoniens
+         Graphe à n sommets composé de k>0 cycles hamiltoniens
          aléatoires. Le degré des sommets varie entre 2 et 2k pour
-         n>2. Il possède le cycle 0,1,…,n-1,0 comme cycle Hamiltonien,
+         n>2. Il possède le cycle 0,1,…,n-1,0 comme cycle hamiltonien,
          et a la propriété d'expansion à partir de k≥4. Plus
          précisément, avec grande probabilité, les valeurs propres de la
          matrice d'adjacence du graphe sont ≤ 2√(2k). On rappelle que la
@@ -2505,7 +2505,7 @@ GRAPHES
 ....  tutte
 
          Graphe de Tutte. C'est un graphe planaire cubique 3-connexe à
-         46 sommets qui n'est pas Hamiltonien.
+         46 sommets qui n'est pas hamiltonien.
 
 ....  hgraph
 
@@ -2574,13 +2574,13 @@ GRAPHES
 ....  herschel
 
          Graphe de Herschel. C'est le plus petit graphe planaire
-         3-connexe qui ne soit pas Hamiltonien. Il est biparti, possède
+         3-connexe qui ne soit pas hamiltonien. Il est biparti, possède
          11 sommets et 18 arêtes.
 
 ....  goldner-harary
 
          Graphe de Goldner-Haray. C'est le plus petit graphe planaire
-         maximal qui ne soit pas Hamiltonien. Il possède 11 sommets et
+         maximal qui ne soit pas hamiltonien. Il possède 11 sommets et
          donc 27 arêtes (voir aussi Herchel). C'est un 3-arbre planaire
          (voir apollonian).
 
@@ -2634,7 +2634,7 @@ GRAPHES
          Graphe de Heawood pour la conjecture des 4 couleurs,
          contre-exemple de la preuve de Kempe. Il est planaire maximal
          avec 25 sommets, est de nombre chromatique 4, de diamètre 5, de
-         rayon 3 et Hamiltonien.
+         rayon 3 et hamiltonien.
 
 ....  errera
 
@@ -2665,7 +2665,7 @@ GRAPHES
          sans sommets de degré deux dont les p feuilles sont connectés
          par un cycle (de p arêtes). Ces graphes planaires de degré
          minimum au moins trois sont aussi arête-minimale 3-connexes,
-         Hamiltonien (et le reste après la suppression de n'importe quel
+         hamiltonien (et le reste après la suppression de n'importe quel
          sommet), de treewidth exactement 3 (ils contiennent K₄ comme
          mineur). Ils contiennent toujours au moins trois triangles et
          sont de nombre chromatique 3 ou 4.
@@ -2694,7 +2694,7 @@ GRAPHES
          Graphe de De Bruijn de dimension d≥0 et de base b>0. Il a b^d
          sommets qui sont tous les mots de d lettres sur un alphabet de
          b lettres. Le sommet (x_1,…,x_d) est voisin des sommets
-         (x_2,…,x_d,*). Ce graphe est Hamiltonien, de diamètre d et le
+         (x_2,…,x_d,*). Ce graphe est hamiltonien, de diamètre d et le
          degré de chaque sommet est 2b, 2b-1 ou 2b-2. Pour d=3 et b=2,
          le graphe est planaire.
 
@@ -2705,7 +2705,7 @@ GRAPHES
          un alphabet de b lettres avec la contrainte que deux lettres
          consécutives doivent être différentes. L'adjacence est celle du
          graphe de De Bruijn. C'est donc un sous-graphe induit de De
-         Bruijn (debruijn d b). Il est Hamiltonien, de diamètre d et le
+         Bruijn (debruijn d b). Il est hamiltonien, de diamètre d et le
          degré de chaque sommet est 2b-2 ou 2b-3. Pour d=b=3 le graphe
          est planaire.
 
@@ -2873,22 +2873,22 @@ GRAPHES
 ....  wiener-araya
 
          Graphe découvert en 2009 par Wiener & Araya. C'est le plus
-         petit graphe hypo-Hamiltonien planaire connu, c'est-à-dire
-         qu'il n'a pas de cycle Hamiltonien mais la suppression de
-         n'importe quel sommet le rend Hamiltonien. Il possède 42
+         petit graphe hypo-hamiltonien planaire connu, c'est-à-dire
+         qu'il n'a pas de cycle hamiltonien mais la suppression de
+         n'importe quel sommet le rend hamiltonien. Il possède 42
          sommets, 67 arêtes, et est de diamètre 7.
 
 ....  zamfirescu
 
          Graphe de Zamfirescu à 48 sommets découvert en 2007. Il est
-         planaire et hypo-Hamiltonien. C'est le second plus petit (voir
+         planaire et hypo-hamiltonien. C'est le second plus petit (voir
          wiener-araya). Il possède 76 arêtes et a un diamètre de 7.
 
 ....  hatzel
 
          Graphe de Hatzel. Il est planaire, de diamètre 8, possède 57
-         sommets et 88 arêtes, et est hypo-Hamiltonien (voir
-         wiener-araya). C'était le plus petit planaire hypo-Hamiltonien
+         sommets et 88 arêtes, et est hypo-hamiltonien (voir
+         wiener-araya). C'était le plus petit planaire hypo-hamiltonien
          connu avant le graphe de Zamfirescu.
 
 ....  clebsch n
@@ -2972,7 +2972,7 @@ GRAPHES
          pour feuilles les sommets notés u_i,v_i,w_i, i=1…n ; 2) pour
          chaque x∈{u,v,w}, x_1-⋯-x_n induit un chemin ; et enfin 3) sont
          adjacents : u_0-u_n, v_0-w_n et w_0-v_n. Pour n>1, ces graphes
-         sont non planaires, non Hamiltoniens, 3-coloriables et de
+         sont non planaires, non hamiltoniens, 3-coloriables et de
          maille au plus 6. Pour n=1, il s'agit d'un K_{1,3} (claw).
 
 ....  biggs n
@@ -3050,7 +3050,7 @@ GRAPHES
 ....  mst n
 
          Graphe aléatoire géométrique définissant un arbre couvrant de
-         poids minimum du graphe complet Euclidien sur n points tirés
+         poids minimum du graphe complet euclidien sur n points tirés
          aléatoirement uniformément dans le carré [0,1[² (distribution
          par défaut). Par défaut la distance est la norme L2 (voir
          -norm).
@@ -3612,10 +3612,10 @@ GRAPHES
          cycle impair est toujours de longueur 2n-1. Il est n-régulier
          et son diamètre est n-1. Il est distance-transitif
          (automorphisme entre paires de sommets à même distance) et donc
-         distance-régulier. Si n>3, il est Hamiltonien et de maille
+         distance-régulier. Si n>3, il est hamiltonien et de maille
          6. Il n'est jamais un graphe de Cayley si n>2. Pour n=2, il
          s'agit de K₃ et pour n=3 du graphe de Petersen (et donc non
-         Hamiltonien).
+         hamiltonien).
 
 ....  biggs-smith (= biggs 17)
 
@@ -3657,7 +3657,7 @@ GRAPHES
          la face extérieure. C'est aussi une numérotation selon un
          parcours en profondeur depuis la racine de l'arbre bicolorié.
          Il est aussi possible de générer des graphes
-         planaires-extérieurs aléatoires Hamiltoniens, donc 2-connexes,
+         planaires-extérieurs aléatoires hamiltoniens, donc 2-connexes,
          avec "planar n f -1" ou "polygon n". L'option -directed permet
          d'obtenir une 2-orientation.
 
@@ -3745,14 +3745,14 @@ GRAPHES
 ....  petersen (= kneser 5 2 0)
 
          Graphe de Kneser particulier. Il est cubique et possède 10
-         sommets. Il n'est pas Hamiltonien et c'est le plus petit graphe
+         sommets. Il n'est pas hamiltonien et c'est le plus petit graphe
          dont le nombre de croisements (crossing number) est 2. C'est le
          complément du graphe ligne de K₅.
 
 ....  tietze (= flower_snark 3)
 
          Graphe de Tietze. Il est cubique avec 12 sommets. Il possède un
-         chemin Hamiltonien, mais pas de cycle. Il peut être plongé sur
+         chemin hamiltonien, mais pas de cycle. Il peut être plongé sur
          un ruban de Möbius, a un diamètre et une maille de 3. Il peut
          être obtenu à partir du graphe de Petersen en appliquant une
          opération Y-Delta.
@@ -3760,7 +3760,7 @@ GRAPHES
 ....  mobius-kantor (= gpetersen 8 3)
 
          Graphe de Möbius-Kantor. Graphe cubique à 16 sommets de genre
-         1. Il est Hamiltonien, de diamètre 4 et de maille 6. C'est
+         1. Il est hamiltonien, de diamètre 4 et de maille 6. C'est
          aussi le graphe de Haar H(133).
 
 ....  dodecahedron (= gpetersen 10 2)
@@ -3772,7 +3772,7 @@ GRAPHES
 ....  desargues (= gpetersen 10 3)
 
          Graphe de Desargues. Il est cubique à 20 sommets. Il est
-         Hamiltonien, de diamètre 5 et de maille 6.
+         hamiltonien, de diamètre 5 et de maille 6.
 
 ....  durer (= gpetersen 6 2)
 
@@ -3822,7 +3822,7 @@ GRAPHES
 ....  bidiakis (= cage 12 -4 6 4 .)
 
          Graphe ou cube de Bidiakis. C'est un graphe planaire cubique à
-         12 sommets. Il est Hamiltonien et son nombre chromatique est
+         12 sommets. Il est hamiltonien et son nombre chromatique est
          3. On peut le représenter comme un cube où deux faces opposées
          comportent une arête supplémentaire perpendiculaire joignant
          deux bord opposés. On peut aussi le représenter comme un cycle
@@ -3855,14 +3855,14 @@ GRAPHES
          Graphe de Gray. C'est un graphe cubique à 54 sommets qui peut
          être vu comme le graphe d'incidence entre les sommets d'une
          grille 3×3×3 et les 27 lignes droites de la grille. Il est
-         Hamiltonien, de diamètre 6, de maille 8, et de genre 7. Il est
+         hamiltonien, de diamètre 6, de maille 8, et de genre 7. Il est
          arête-transitif et régulier sans être sommet-transitif.
 
 ....  chvatal (= cage 12 3 6 3 6 6 3 6 -3 3 -3 3 3 .)
 
          Graphe de Chvátal (1970). C'est le plus petit graphe régulier
          sans triangle de nombre chromatique 4. Il est 4-régulier,
-         possède 12 sommets, est non-planaire, Hamiltonien et de
+         possède 12 sommets, est non-planaire, hamiltonien et de
          diamètre 2.
 
 ....  grotzsch (= mycielski 4)
@@ -3871,7 +3871,7 @@ GRAPHES
          nombre chromatique 4 (sans être régulier contrairement au
          graphe de Chvátal). Il possède 11 sommets et 20 arêtes. Comme
          le graphe de Chvátal, il est non-planaire de diamètre 2, de
-         maille 4 et Hamiltonien. C'est le graphe de Mycielskian du
+         maille 4 et hamiltonien. C'est le graphe de Mycielskian du
          cycle à 5 sommets.
 
 ....  hajos (= sierpinski 2 3)
@@ -3919,7 +3919,7 @@ GRAPHES
 
          Graphe de Gosset. Il est 27-régulier avec 56 sommets et 756
          arêtes, de diamètre, de rayon et de maille 3. Il est
-         27-arête-connexe, 27-sommet-connexe et Hamiltonien. C'est
+         27-arête-connexe, 27-sommet-connexe et hamiltonien. C'est
          localement un graphe de Schläfli, c'est-à-dire que pour tout
          sommet le sous-graphe induit par ses voisins est isomorphe au
          graphe de Schläfli, qui est lui-même localement un graphe de

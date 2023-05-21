@@ -31,7 +31,7 @@ int load(query* Q)
     RET_n(Q->G->n);
 
   case QUERY_ADJ:
-    /* pour avoir du min{deg(i),deg(j)} en non-orienté */
+    /* pour avoir du min{deg(i),deg(j)} en non orienté */
     if((!Q->directed)&&(Q->G->d[Q->i]>Q->G->d[Q->j])) Q->a=AdjGraph(Q->G,Q->j,Q->i);
     else Q->a=AdjGraph(Q->G,Q->i,Q->j);
     return 0;

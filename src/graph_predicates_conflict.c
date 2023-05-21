@@ -157,7 +157,7 @@ int ps1_addmax(int* C, int t, conflit* c)
   voisin de C doit être dans X sinon C aurait un sommet de trop. Donc
   tout chemin de G contenant X tel que C est une composante de G\P,
   doit être parallèle à Q1 et Q2. En particulier Q1 et Q2 sont
-  parallèles ... et alors [A FINIR] ? Bon, bah en fait c'est
+  parallèles ... et alors [À FINIR] (TODO) ? Bon, bah en fait c'est
   possible. Q1 peut se réduire à une arête xy et Q2 à xzy (un sommet
   de plus). Et avec Q1 c'est vrai, mais avec Q2 cela devient faux. On
   a des contre-exemple avec des sommets (z) de degré deux.
@@ -438,7 +438,7 @@ int PS1(graph* G, path* P, int version)
 
   Lemme 3. Si ps1(G,P)=VRAI, alors PS(G,P)=VRAI.
 
-  Preuve [A FINIR]. Par induction sur le nombre de sommets hors de
+  Preuve [À FINIR] (TODO). Par induction sur le nombre de sommets hors de
   P. Soit C est l'unique composante G\P. Si |C|=0, alors P est un
   demi-séparateur de G et donc PS(G,P) est VRAI. Supposons le lemme
   vrai pour tout entier < |C|.
@@ -474,7 +474,7 @@ int PS1(graph* G, path* P, int version)
   n'existe pas de sommet de P ayant trois voisins inclus dans un cycle
   de G\P. [PAS SÛR, A VÉRIFIER]
 
-  Preuve. [A FINIR] Soit x,y une paire de sommets de G avec y pas dans
+  Preuve [À FINIR] (TODO). Soit x,y une paire de sommets de G avec y pas dans
   P telle que tous les chemins de x à y soient parallèles à P. Soient
   Q un tel chemin. Supposons que Q ne contient pas P. ...  QED
 

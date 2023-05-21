@@ -1,4 +1,4 @@
-#include "graphs.h"
+#include "common.h"
 #include "../graph_adjacency.h"
 
 
@@ -59,4 +59,12 @@ int grid(query* Q)
   }
 
   return 1;
+}
+
+
+int clebsch(query* Q)
+{
+  if((Q->code==QUERY_ADJ)&&((Q->i|Q->j)==Q->n-1)&&((Q->i&Q->j)==0)) RET_a(1);
+  /* sommets opposés */
+  return grid(Q);
 }
