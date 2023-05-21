@@ -2,6 +2,7 @@
 #include "util.h"
 #include "settings.h"
 #include "range.h"
+#include "cli.h"
 
 
 graph* List2Graph(list* L, int code)

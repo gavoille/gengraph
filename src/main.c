@@ -9,12 +9,13 @@
 #include "util.h"
 #include "settings.h"
 #include "range.h"
-#include "query.h"
+#include "graph_output.h"
+#include "cli.h"
 #include "color.h"
 #include "graph_adjacency.h"
 #include "path_finding.h"
 #include "routing_schemes.h"
-#include "graph_from_array.h"
+#include "graphs/graphs.h"
 
 
 /* variables globales */
@@ -41,2052 +42,17 @@ void* CPARAM=NULL; /* liste de paramètres (pointeur tout type, en octets) pour 
 void* FPARAM=NULL; /* liste de paramètres (pointeur tout type, en octets) pour -filter */
 int CVALUE;      /* sert pour la valeur dans -filter */
 
-struct { // pour définir une arête avec Out(i,j) sous le format F_userdot
-  adjacence *adj; // nom de la fonction d'adjacence
-  int i,j;        // dernière arête calculée par adj(i,j)
-  void *ptr;      // informations permettant d'afficher le dessin de l'arête i-j
-} USERDOT;
+userdot_data USERDOT;
 
 
 /***********************************
 
-         GRAPHES DE BASE
+              GRAPHES
 
 ***********************************/
 
-/*
-  Une fonction d'adjacence de graphe, disons adj(Q), effectue un
-  calcul en fonction de la requête Q->code et des divers paramètres
-  contenus dans Q. Le code typique ressemble donc à un switch(Q->code)
-  comme ci-dessous.
 
-  int adj(query* const Q)
-  {
-    switch(Q->code){
-    case QUERY_INIT: Q->n=...; return 0; // ou RET_n(...);
-    case QUERY_ADJ:  Q->a=...; return 0; // ou RET_a(...);
-    }
-    return 1;
-  }
-
-  Toutes les fonctionalités ne sont pas forcément implémentées.
-  Cependant, a minima, QUERY_INIT (pour déterminer Q->n) et QUERY_ADJ
-  (pour déterminer Q->a) doivent être implémentées. La fonction doit
-  renvoyer 0 si tout c'est bien passée, et 1 sinon. Dans ce cas, il
-  est possible de renseigner Q->error. On s'aperçoit donc si une
-  fonctionalité est codé en testant si le code retour est 0 ou 1.
-
-  Rem1: Plutôt que d'utiliser "return 0" à la fin de chaque "case", on
-  pourrait mettre un "break" puis un "return 0" en dehors du "switch"
-  avec aussi un "default: return 1". Cependant un "return" direct est
-  plus rapide, ce qui peut être important pour QUERY_ADJ et QUERY_NAME
-  par exemple.
-
-  Rem2: Attention aux subtilités de l'instruction "switch". Les
-  différents "case" correspondent à des étiquettes comme un "goto". En
-  particulier, les déclarations avec initialisation ne sont pas
-  valides juste après un "case". Une solution est de déplacer (plus
-  loin) la déclaration ou d'inserer une instruction (éventuellement
-  vide ";") entre le "case" et la déclaration, ou encore de créer un
-  block. Voici un résumé:
-
-    (incorrect)        (correct)          (correct)           (correct)
-
-  case QUERY_ADJ:    case QUERY_ADJ:    case QUERY_ADJ:;    case QUERY_ADJ:
-    int k=42;          int k;             int k=42;           { int k=42;
-    ...;               k=42;              ...;                  ...;
-                       ...;                                     }
-
-  Rem3: Il faut éviter de traiter l'erreur directement dans QUERY_INIT
-  avec FatalError(...) car les fonctions peuvent s'appeler en cascade, et
-  on peut ne plus comprendre d'où vient l'erreur. C'est à l'appelant
-  de gérer l'erreur (en récupérant le code d'erreur et en prenant la
-  décision qui s'impose. Dans la plupart des cas on peut se contenter
-  de renvoyer le graphe vide avec RET_n(0) si les paramètres sont
-  incorrects. Si l'on souhaite renvoyer une erreur particulière on
-  peut (devrait) faire:
-
-    case QUERY_INIT:
-      ...;
-      if(...) RET_error(42);
-      ...;
-
-  Les différentes fonctionnalités sont (pour Q->code):
-
-    QUERY_INIT: détermine Q->n, initialise la fonction
-    QUERY_END: termine la fonction
-    QUERY_ADJ: détermine Q->a en fonction de Q->i, Q->j et des paramètres
-    QUERY_NAME: détermine Q->name, le nom du sommet Q->i
-    QUERY_GRAPH: construit le graphe Q->G
-
-    [et à finaliser ...]
-
-    QUERY_LIST: détermine la liste des voisins de Q->i
-    QUERY_DOT: détermine le dessin d'une arête au format dot
-    QUERY_DEG: détermine le degré du sommet Q->i
-    QUERY_LNAME: pour la liste des noms des sommets
-
-  Certaines fonctions d'adjacence supposent Q->i < Q->j. Cela signifie
-  que le résultat peut ne pas être correct, voir produire une erreur
-  grave, si l'option -directed est présente.
-
-  C'est une mauvaise idée que d'utiliser des variables statiques dans
-  les fonctions d'ajacence car elles peuvent s'appeler entre elles
-  pour factoriser des codes qui sont proches. Si les pré-calculs sont
-  les bienvenus dans QUERY_INIT pour optimiser QUERY_ADJ, il faut
-  impérativement stocker leurs résultats dans les champs de la
-  variable Q.
-
-  On devrait systématiquement, lors de l'initialisation avec
-  QUERY_INIT, avoir le test "if(Q->n<1){ Q->n=0; return 0; }" ou
-  encore utiliser la macro "TEST_n;" (le cas "Q->n=0" dans le
-  "if(Q->n<1)" est important) permettant de générer le graphe vide
-  sans rien faire d'autre surtout pour les graphes allouant de la
-  mémoire (Q->rep, Q->xpos, ...) et qui nécessitent que Q->n>0.
-
-  Les graphes utilisant le tableau Q->rep[u] (représentation
-  implicite) pour chaque sommet u devraient se terminer par la
-  libération des tableaux comme ceci:
-
-    case QUERY_END:
-      return free_rep(Q);
-
-  De même, les graphes géométriques qui utilisent les tableaux Q->xpos et
-  Q->ypos devraient se terminer par leur libération comme ceci:
-
-    case QUERY_END:
-      return free_pos(Q);
-
-  Et si la fonction utilise les types de tableaux:
-
-    case QUERY_END:
-      return free_rep(Q)||free_pos(Q);
-
-  Pour les graphes géométriques, ce n'est pas la peine de définir
-  QUERY_NAME. Les coordonnées des sommets pouvent être affichées par
-  l'option -label -3.
-
-  Pour les graphes supportant l'option -fast, on devrait ajouter:
-
-  case QUERY_END:
-      free_graph(Q->G); Q->G=NULL;
-      ...;
-
-*/
-
-
-int load(query* const Q)
-/*
-  Graphe défini par un fichier (ou l'entrée standard). À
-  l'initialisation, il est chargé en mémoire dans la variable Q->G de
-  type "graph". Suivant la valeur de Q->G->sort, le test d'adjacence
-  est linéaire ou logarithmique en min{deg(i),deg(j)}.
-*/
-{
-  switch(Q->code){
-
-  case QUERY_GRAPH:
-    /* le graphe Q->G existe */
-    return 0;
-
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return 0;
-
-  case QUERY_INIT:
-    Q->G=File2Graph(Q->sparam,2); /* remplit Q->G à partir du fichier */
-    if(Q->G->f>0){ /* si c'est une famille, on sélectionne le premier graphe */
-      graph* G=GraphCopy(Q->G->G[0]); /* copie le premier graphe */
-      free_graph(Q->G); /* libère complètement la famille Q->G */
-      Q->G=G; /* Q->G=premier graphe */
-    }
-    if(!Q->G->sym) Q->directed=1; /* si le graphe est asymétrique */
-    RET_n(Q->G->n);
-
-  case QUERY_ADJ:
-    /* pour avoir du min{deg(i),deg(j)} en non-orienté */
-    if((!Q->directed)&&(Q->G->d[Q->i]>Q->G->d[Q->j])) Q->a=AdjGraph(Q->G,Q->j,Q->i);
-    else Q->a=AdjGraph(Q->G,Q->i,Q->j);
-    return 0;
-
-  }
-
-  return 1;
-}
-
-
-int prime(query* const Q)
-{
-  switch(Q->code){
-  case QUERY_INIT: RET_n(Q->param[0]);
-  case QUERY_ADJ: RET_a( (Q->i>0)&&(Q->j>1)&&((Q->i%Q->j)==0) );
-  }
-  return 1;
-}
-
-
-int paley(query* const Q)
-/*
-  Le résidu est r=|i-j|. Pour savoir si r est un carré, on teste s'il
-  existe un entier k<=(n-1)/2 tel que (k*k)%n=r. Le nombre de carrés
-  si dans Z/nZ, si n est premier vaut (n+1)/2.
-*/
-{
-  int const n=Q->param[0];
-  switch(Q->code){
-  case QUERY_INIT: RET_n(n);
-  case QUERY_ADJ:;
-    int const q=n/2;
-    int const r=abs(Q->i-Q->j);
-    for(int k=1;k<=q;k++) if(r==((k*k)%n)) RET_a(1);
-    RET_a(0);
-  }
-  return 1;
-}
-
-
-int comb(query* const Q)
-/*
-  Utilise i<j.
-  On pourrait utiliser "grid 1 n -star -1".
-*/
-{
-  int const n=Q->param[0];
-  switch(Q->code){
-  case QUERY_INIT: RET_n(2*n);
-  case QUERY_ADJ: RET_a( ((Q->j<n)&&(Q->j==Q->i+1))||(Q->j==Q->i+n) );
-  }
-  return 1;
-}
-
-
-int sunlet(query* const Q)
-/*
-  Utilise i<j.
-  On pourrait utiliser: "grid 1 -n -apex -1"
-*/
-{
-  if((Q->code==QUERY_ADJ)&&(Q->i==0)&&(Q->j==Q->param[0]-1)) RET_a(1);
-  return comb(Q);
-}
-
-
-/* types pour alkane() */
-enum{
-  ALK_NOR,
-  ALK_CYC,
-  ALK_ISO,
-  ALK_NEO,
-  ALK_SEC,
-  ALK_TER,
-};
-
-
-int alkane(query* const Q)
-/*
-  Utilise i<j.
-
-  Les sommets C ont des numéros < n.
-  Les sommets H ont des numéros ≥ n.
-  Pour les sommets C, dans l'ordre on trouve:
-  - les sommets de degré 1
-  - les sommets de degré 3
-  - les sommets de degré 4
-  - les sommets de degré 2
-  Cette numérotation permet de gérer de manière uniforme et simple
-  les adjacences C-H. Les adjacences C-C se font aux cas par cas.
-
-  Q->wrap[0]: borne inférieure pour n
-  Q->wrap[1]: nombre de sommets C de degré 1
-  Q->wrap[2]: nombre de sommets C de degré 3
-  Q->wrap[3]: nombre de sommets C de degré 4
-
-  Vidéos sur le nom des alkanes:
-  https://fr.khanacademy.org/science/organic-chemistry/
-  bond-line-structures-alkanes-cycloalkanes#naming-alkanes
-*/
-{
-  int const type=Q->param[0];
-  int const n=Q->param[1]; // n=nombre d'atomes de C
-  static int P_NOR[]={1,2,0,0};
-  static int P_CYC[]={3,0,0,0};
-  static int P_ISO[]={4,3,1,0};
-  static int P_NEO[]={5,4,0,1};
-  static int P_SEC[]={6,3,1,0};
-  static int P_TER[]={7,4,0,1};
-  int a,b=((n==1)&&(type==ALK_NOR)); // b=1 ssi methane: un seul C de degré 0
-
-  switch(Q->code){
-
-  case QUERY_END:
-    Q->wrap=NULL; // ne pas faire free() car pointe sur une variable static
-    return 0;
-
-  case QUERY_INIT:
-    switch(type){
-    case ALK_NOR: Q->wrap=P_NOR; break;
-    case ALK_CYC: Q->wrap=P_CYC; break;
-    case ALK_ISO: Q->wrap=P_ISO; break;
-    case ALK_NEO: Q->wrap=P_NEO; break;
-    case ALK_SEC: Q->wrap=P_SEC; break;
-    case ALK_TER: Q->wrap=P_TER; break;
-    }
-    if(n<Q->wrap[0]) RET_n(0);
-    RET_n(3*n+2*(type!=ALK_CYC));
-
-  case QUERY_NAME:
-    strcpy(Q->name,(Q->i<n)?"C":"H");
-    return 0;
-
-  case QUERY_ADJ:;
-    int i=Q->i,j=Q->j;
-    if((i<n)&&(n<=j)){ // i dans C et j dans H
-      if(b) RET_a(1); // cas du methane qui n'a qu'un seul C
-      j-=n;
-      if(j<3*Q->wrap[1]) RET_a(j/3==i); // deg(j)=1
-      j-=3*Q->wrap[1],i-=Q->wrap[1];
-      if(j<1*Q->wrap[2]) RET_a(j/1==i); // deg(j)=3
-      j-=1*Q->wrap[2],i-=Q->wrap[2]+Q->wrap[3];
-      RET_a(j/2==i);                    // deg(j)=2
-    }
-    if(j>=n) RET_a(0); // i et j >=n => pas d'arête
-
-    switch(type){ // i et j sont dans C
-
-    case ALK_NOR:
-      // 0-2-...-1
-      RET_a((j-i==n-1)||((j==i+1)&&(i>=1)));
-
-    case ALK_CYC:
-      // 0-1-2-...-0
-      RET_a((j-i==n-1)||(j==i+1));
-
-    case ALK_ISO:
-      // 0
-      /*  \          */
-      // 1-3-4-...-2
-      RET_a( ((i<2)&&(j==3))||
-             ((i==2)&&(j==n-1))||
-             ((j==i+1)&&(i>=3))
-             );
-
-    case ALK_NEO:
-      // 0
-      /*  \          */
-      // 1-4-5-...-3
-      //  /
-      // 2
-      RET_a( ((i<3)&&(j==4))||
-             ((i==3)&&(j==n-1))||
-             ((j==i+1)&&(i>=4))
-             );
-
-    case ALK_SEC:
-      //     4-...-1
-      //    /
-      // 0-3-a-...-2
-      a=(n-4)/2+4;
-      RET_a( ((i==0)&&(j==3))||
-             ((i==1)&&(j==a-1))||
-             ((i==2)&&(j==n-1))||
-             ((i==3)&&(j==a))||
-             ((j==i+1)&&(i>=3)&&(j<a))||
-             ((j==i+1)&&(i>=a))
-             );
-
-    case ALK_TER:
-      //     5-...-1
-      //    /
-      // 0-4-a-...-2
-      /*    \        */
-      //     b-...-3
-      a=(n-5)/3+5;
-      b=a+(n-a)/2;
-      RET_a( ((i==0)&&(j==4))||
-             ((i==1)&&(j==a-1))||
-             ((i==2)&&(j==b-1))||
-             ((i==3)&&(j==n-1))||
-             ((i==4)&&(j==a))||
-             ((i==4)&&(j==b))||
-             ((j==i+1)&&(i>=4)&&(j<a))||
-             ((j==i+1)&&(i>=a)&&(j<b))||
-             ((j==i+1)&&(i>=b))
-             );
-    }
-
-  }
-  return 1;
-}
-
-
-int mycielski(query* const Q)
-/*
-  Utilise i<j.
-  Modifie Q->i et Q->j.
-*/
-{
-  int ki,kj,b,k,t;
-  switch(Q->code){
-
-  case QUERY_INIT:
-    k=Q->param[0];
-    RET_n((k<2)? 0 : 3*(1<<(k-2))-1);
-
-  case QUERY_ADJ:
-    ki=ceil(log2((double)(Q->i+2)/3.));
-    kj=ceil(log2((double)(Q->j+2)/3.));
-    k=3*(1<<kj)-2; /* rem: k est pair */
-    b=(Q->j==k);
-    if(ki==kj) RET_a(b);
-    if(b) RET_a(0);
-    t=Q->j-(k/2);
-    if(t==Q->i) RET_a(0);
-    if(Q->i<t){ Q->j=t; return mycielski(Q); }
-    Q->j=Q->i;Q->i=t;
-    return mycielski(Q);
-
-  }
-  return 1;
-}
-
-
-int windmill(query* const Q)
-{
-  switch(Q->code){
-  case QUERY_INIT: RET_n(2*Q->param[0]+1);
-  case QUERY_ADJ: RET_a((Q->i==0)||((Q->i&1)&&(Q->j==Q->i+1)));
-  }
-  return 1;
-}
-
-
-int matching(query* const Q)
-/*
-  Utilise i<j, et marche en orienté.
-  On pourrait utiliser aussi: "fdrg 2n 1 ."
-*/
-{
-  switch(Q->code){
-  case QUERY_INIT: RET_n(2*Q->param[0]);
-  case QUERY_ADJ: RET_a((Q->i==Q->j-1)&&(Q->j&1));
-  }
-  return 1;
-}
-
-
-int ring(query* const Q)
-/*
-  Marche en orienté.
-  Q->param[0]=k+1
-  Q->param[1]=n
-  Q->param[2..k+2]=cordes c_i>=-n
-*/
-{
-  int const t=Q->param[0]+1;
-  int const n=Q->param[1];
-  int u;
-
-  switch(Q->code){
-
-  case QUERY_INIT:
-    for(u=2;u<t;u++) if(Q->param[u]<-n) FatalError(6); // paramètre incorrect
-    RET_n(n);
-
-  case QUERY_ADJ:;
-    int const b=!(Q->directed);
-    for(u=2;u<t;u++){
-      if(Q->j==((Q->i+Q->param[u]+n)%n)) RET_a(1);
-      if(b && (Q->i==((Q->j+Q->param[u]+n)%n))) RET_a(1);
-    }
-    RET_a(0);
-  }
-
-  return 1;
-}
-
-
-int cage(query* const Q)
-/*
-  Marche en orienté.
-  Q->param[0]=k+1
-  Q->param[1]=n
-  Q->param[2..k+2]=cordes c_i>=-n
-*/
-{
-  int const k=Q->param[0]-1;
-  int const n=Q->param[1];
-
-  switch(Q->code){
-
-  case QUERY_INIT:
-    if(k<1) FatalError(6); // paramètre incorrect
-    for(int i=0;i<k;i++) if(Q->param[i+2]<-n) FatalError(6); // paramètre incorrect
-    RET_n(n);
-
-  case QUERY_ADJ:
-    if(Q->j==(Q->i+1)%n) RET_a(1); // cycle
-    if(Q->j==(Q->i+Q->param[(Q->i%k)+2]+n)%n) RET_a(1); // corde
-    if(Q->directed) RET_a(0);
-    if(Q->i==(Q->j+1)%n) RET_a(1);
-    if(Q->i==(Q->j+Q->param[(Q->j%k)+2]+n)%n) RET_a(1);
-    RET_a(0);
-  }
-
-  return 1;
-}
-
-
-int crown(query* const Q)
-/*
-  Utilise i<j.
-*/
-{
-  int k=Q->param[0];
-  switch(Q->code){
-  case QUERY_INIT: RET_n(2*k);
-  case QUERY_ADJ: RET_a((Q->i<k)&&(Q->j>=k)&&(Q->i!=(Q->j-k)));
-  }
-  return 1;
-}
-
-
-int fan(query* const Q)
-/*
-  Utilise i<j.
-  On pourrait utiliser aussi: "grid 1 p -apex q"
-*/
-{
-  int const p=Q->param[0];
-  int const q=Q->param[1];
-  switch(Q->code){
-  case QUERY_INIT: RET_n(p+q);
-  case QUERY_ADJ: RET_a(((Q->j==Q->i+1)&&(Q->j<p))||((Q->i<p)&&(Q->j>=p)));
-  }
-  return 1;
-}
-
-
-int split(query* const Q)
-/*
-  Utilise i<j.
-  On pourrait utiliser aussi: "ring p . -not -apex q"
-*/
-{
-  switch(Q->code){
-  case QUERY_INIT: RET_n(Q->param[0]);
-  case QUERY_ADJ: RET_a((Q->i<Q->param[1])||(Q->j<Q->param[1]));
-  }
-  return 1;
-}
-
-
-int chess(query* const Q)
-{
-  int const p=Q->param[0];
-  int const q=Q->param[1];
-
-  switch(Q->code){
-
-  case QUERY_NAME:
-    name_base(Q->name,Q->i,Q->param[0],2,",","()",1);
-    return 0;
-
-  case QUERY_INIT: RET_n(p*q);
-
-  case QUERY_ADJ:;
-    int const x=Q->param[2];
-    int const y=Q->param[3];
-    int const xi=Q->i%p;
-    int const yi=Q->i/p;
-    int const xj=Q->j%p;
-    int const yj=Q->j/p;
-    RET_a(((abs(xi-xj)==x)&&(abs(yi-yj)==y))||((abs(xi-xj)==y)&&(abs(yi-yj)==x)));
-  }
-
-  return 1;
-}
-
-
-int grid(query* const Q)
-/*
-  Modifie Q->i et Q->j.
-*/
-{
-  int x,y,k,z,p,h,b;
-  int const d=Q->param[0];
-
-  switch(Q->code){
-
-  case QUERY_NAME:
-    z=1; /* z=vrai ssi toutes les dimensions sont < 10 */
-    int R[DIMAX];
-    for(k=0;k<d;k++){
-      b=Q->param[k+1];
-      R[k]=Q->i%b;
-      Q->i /= b;
-      z &= (b<11);
-    }
-    name_vector(Q->name,R,d,(z?"":","),(z?"":"()"),0,"%i");
-    return 0;
-
-  case QUERY_INIT:
-    if(d<0) FatalError(6); // paramètre incorrect
-    if(d>DIMAX) FatalError(4);
-    free(Q->wrap); ALLOC(Q->wrap,d);
-    for(Q->n=1,k=0;k<d;k++){
-      p=Q->param[k+1];
-      Q->wrap[k]=(p<0);
-      p=abs(p);
-      Q->param[k+1]=p;
-      Q->n *= p;
-    }
-    return 0;
-
-  case QUERY_END:
-    free(Q->wrap); Q->wrap=NULL;
-    return 0;
-
-  case QUERY_ADJ:
-    z=h=k=b=0;
-    while((k<d)&&(b<2)&&(h<2)){
-      p=Q->param[k+1];
-      x=Q->i%p;
-      y=Q->j%p;
-      h=abs(x-y);
-      if(h==0) z++;
-      if((h>1)&&(Q->wrap[k])&&(((x==0)&&(y==p-1))||((y==0)&&(x==p-1)))) h=1;
-      if(h==1) b++;
-      Q->i /= p;
-      Q->j /= p;
-      k++;
-    }
-    RET_a((b==1)&&(z==(d-1)));
-  }
-
-  return 1;
-}
-
-
-int klein(query* const Q)
-/*
-  Positionne les points selon une grille p x q.
-*/
-{
-  int const p=abs(Q->param[0]);
-  int const q=abs(Q->param[1]);
-
-  switch(Q->code){
-
-  case QUERY_END:
-    return free_pos(Q);
-
-  case QUERY_INIT:
-    if((p<1)||(q<1)) FatalError(6);
-    SET_n(p*q);
-    ALLOCZ(Q->xpos,Q->n,_i%q); // fixe les coordonnées X
-    ALLOCZ(Q->ypos,Q->n,_i/q); // fixe les coordonnées Y
-    SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
-    return InitXY(Q); // pour les options -xy noise/scale ...
-
-  case QUERY_NAME:;
-    int R[]={ Q->i%q, Q->i/q };
-    name_vector(Q->name,R,2,",","()",0,"%i");
-    return 0;
-
-  case QUERY_ADJ:;
-    int const xi=Q->i%q;
-    int const yi=Q->i/q;
-    int const xj=Q->j%q;
-    int const yj=Q->j/q;
-    // adjacence grille
-    if((xi==xj)&&(abs(yi-yj)==1)) RET_a(1);
-    if((yi==yj)&&(abs(xi-xj)==1)) RET_a(1);
-    // wrap ou twist
-    int const p1=p-1;
-    int const q1=q-1;
-    int const t0=Q->param[0]<0; // Q->param[0] twist ?
-    int const t1=Q->param[1]<0; // Q->param[1] twist ?
-    if( (((xi==0)&&(xj==q1))||((xi==q1)&&(xj==0)))&&
-        ((t0&&(yi+yj==p1))||((!t0)&&(yi==yj))) ) RET_a(1);
-    if( (((yi==0)&&(yj==p1))||((yi==p1)&&(yj==0)))&&
-        ((t1&&(xi+xj==q1))||((!t1)&&(xi==xj))) ) RET_a(1);
-    RET_a(0);
-  }
-
-  return 1;
-}
-
-
-int clebsch(query* const Q)
-{
-  if((Q->code==QUERY_ADJ)&&((Q->i|Q->j)==Q->n-1)&&((Q->i&Q->j)==0)) RET_a(1);
-  /* sommets opposés */
-  return grid(Q);
-}
-
-
-int collatz(query* const Q)
-/*
-  Graphe orienté contenant éventuellement des boucles.
-
-  Entrées:
-   param[0]=2k+1, k>=1
-   param[1]=n, n<>0
-   param[2+2i]=a_i, i=0..k-1
-   param[3+2i]=b_i, i=0..k-1
-
-  Sorties:
-   rep[u]=successeur du sommet u
-   wrap[u]=valeur du sommet u
-
-  Le successeur d'un sommet u de valeur x est défini par la
-  transformation C(x) = (a_i*x+b_i)/k où i=x%k. On souhaite calculer
-  l'image itérée par C de tous les entiers x=1..|n|. On s'arrête
-  lorsque tous les entiers générés ont un successeur déjà calculé.
-  Comme le processus pourrait ne pas s'arêter, on s'arrête si le
-  nombre d'entiers générés dépassent n^2.
-
-  Le principe, pour n<0 (mode "volume"), est de maintenir une liste
-  (une file implémentée par une paire de tableaux extensibles avec une
-  stratégie doublante) des sommets avec valeur (tableau wrap) et
-  successeur (tableau succ). Au départ on a wrap[u]=u+1 pour u=0..n-1
-  en laissant succ[u] indéterminé à -1. Puis pour chacun des sommets u
-  de wrap on calcule w=C(wrap[u]). Si w est déjà dans wrap, disons
-  w=wrap[v], on pose simplement succ[u]=v. Sinon, on ajoute un nouveau
-  sommet à wrap qui sera à traiter.
-
-  Le principe est similaire pour n>0 (mode "intervalle"). La
-  différence est que la liste est initialisée avec la valeur 1 et la
-  transformation inverse C⁻¹(x) est considérée. On cherche donc les
-  images inverses, si elles existent, pour chaque i=0..k-1. Il faut
-  que k*x-b_i soit divisible par a_i sinon l'image inverse n'existe
-  pas. On s'arrête lorsque les n premiers sommets ont été créés.
-*/
-{
-  switch(Q->code){
-
-  case QUERY_NAME:
-    name_base(Q->name,Q->wrap[Q->i],10,0,"","",0);
-    return 0;
-
-  case QUERY_END:
-    free(Q->wrap); Q->wrap=NULL;
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT:
-    Q->k=1; // pour adjacency_rep()
-    int u=Q->param[0]; // il faut u impair >= 3
-    if((u<3)||((u&1)==0)) FatalError(6); // paramètre incorrect
-    int const k=(u>>1); // k=nombre de paramètres a_i,b_i
-    int n=Q->param[1],b=(n>=0),i,t,tmax,s,w,m;
-    if(n==0) RET_n(0); // graphe vide
-
-    // b = 1 ssi mode "volume", 0 si mode "intervalle"
-    // t = taille courante des tableaux extensibles (wrap et succ)
-    // tmax = taille maximale des tableaux
-    // s = nombre de valeurs dans wrap
-
-    if(b){
-      s=1;
-      t=tmax=n;
-      for(i=0;i<k;i++) // vérifie que les a_i sont tous non-nuls
-        if(Q->param[2+(i<<1)]==0) FatalError(6); // paramètre incorrect
-      for(i=0;i<k;i++) // vérifie que aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i
-        if((Q->param[2+(i<<1)]*i+Q->param[3+(i<<1)])%k) FatalError(18);
-    }else{
-      s=-n;
-      t=s<<1; // taille de wrap = 2|n| au départ
-      tmax=n*n; // taille max = n^2
-    }
-
-    NALLOC(int,wrap,t); // wrap[u]=valeur du sommet u
-    NALLOC(int,succ,t); // succ[u]=sommet successeur du sommet u
-    // initialisation des s premières valeurs pour wrap et succ
-    for(u=0;u<s;u++) wrap[u]=u+1, succ[u]=-1;
-
-    n=i=0; // n = sommet courant de wrap à traiter, n∈[0,s[
-    while(n<s){ // reste-t'il des sommets à traiter ?
-      m=n; // copie du sommet courant n qui va être incrémenté
-
-      // détermine la valeur w et incrémente n si nécessaire
-      if(b){
-        w=k*wrap[n]-Q->param[3+(i<<1)]; // w=k*x-b_i
-        u=Q->param[2+(i<<1)]; // u=a_i
-        i++; if(i==k) i=0, n++; // prochains coefficients et/ou prochain n
-        if(w%u) continue; // si a_i ne divise pas w
-        w /= u; // si oui, on divise, w = valeur du prédécesseur de n
-      }else{
-        i=(wrap[n]%k)<<1;
-        w=(Q->param[2+i]*wrap[n]+Q->param[3+i])/k; // w = valeur du successeur de n
-        n++;
-      }
-      if(w<=0) continue; // on saute les valeurs négatives (out of range)
-      for(u=0;(u<s)&&(w!=wrap[u]);u++); // cherche w dans wrap[0..s[, u=position
-      if(u==s){ // w n'est pas dans wrap -> ajoûte le sommet u à wrap
-        if(s==tmax) break; // nombre max de sommets attend
-        if(s==t){ // s=taille de wrap -> double wrap (et succ)
-          t <<= 1;
-          REALLOC(wrap,t);
-          REALLOC(succ,t);
-        }
-        wrap[s]=w;  // initialise la valeur du nouveau sommet
-        succ[s]=-1; // initialise son successeur (par défaut aucun)
-        s++; // un sommet de plus dans wrap
-      }
-      // w est en position u dans wrap
-      if(b) succ[u]=m; // le prédécesseur de n est u
-      else succ[m]=u;  // le successeur de n est u
-    }
-
-    n=s; // n=nombre de sommets du graphe
-    SET_n(n); // fixe le nombre de sommets du graphe
-    ALLOC2(Q->rep,n,1);
-    for(u=0;u<n;u++) Q->rep[u][0]=succ[u];
-    free(succ);
-    REALLOC(wrap,n);
-    free(Q->wrap);
-    Q->wrap=wrap; // pour calculer Q->name
-    return 0;
-  }
-
-  return 1;
-}
-
-
-int rplg(query* const Q)
-/*
-  Q->param[0]=n
-  Q->dparam[0]=t
-  Q->dparam[1]=∑_i w_i
-  Q->drep[i][0]=degré moyen du sommet i = (n/(i+1))^(1/(t-1))
-*/
-{
-  switch(Q->code){
-
-  case QUERY_END:
-    free(Q->drep);
-    return 0;
-
-  case QUERY_ADJ:
-    RET_a( (RAND01 < (Q->drep[Q->i][0]*Q->drep[Q->j][0]/Q->dparam[1])) );
-
-  case QUERY_INIT:
-    SET_n(Q->param[0]);
-    int const t=Q->dparam[0];
-    if(t<=1) FatalError(6); // paramètre incorrect
-    double const n=Q->n;
-    double const c=1.0/(t-1.0);
-    double s=0;
-
-    ALLOC2(Q->drep,Q->n,1);
-    for(int k=0;k<Q->n;k++) s += (Q->drep[k][0]=pow(n/((double)k+1.0),c));
-    Q->dparam[1]=s;
-
-    return 0;
-  }
-
-  return 1;
-}
-
-
-int butterfly(query* const Q)
-/*
-  Modifie Q->i et Q->j.
-*/
-{
-  int d=Q->param[0]+1; /* d=dim+1 */
-  switch(Q->code){
-
-  case QUERY_INIT:
-    d--;         /* d=dim */
-    Q->n=(1<<d); /* n=2^dim */
-    Q->n *= d+1; /* n=(dim+1)*2^dim */
-    return 0;
-
-  case QUERY_ADJ:;
-    int x=Q->i/d;Q->i%=d; /* i -> (x,i) = (mot binaire,niveau) */
-    int y=Q->j/d;Q->j%=d; /* j -> (y,j) = (mot binaire,niveau) */
-
-    if(Q->j==Q->i+1) RET_a((x==y)||((x^y)==(1<<Q->i)));
-    if(Q->i==Q->j+1) RET_a((x==y)||((x^y)==(1<<Q->j)));
-    RET_a(0);
-  }
-
-  return 1;
-}
-
-
-int debruijn(query* const Q)
-{
-  int const d=Q->param[0];
-  int const b=Q->param[1];
-  int k;
-
-  switch(Q->code){
-
-  case QUERY_INIT:
-    if((d<0)||(b<1)) RET_n(0); // il faut d>=0 et b>=1
-    for(Q->n=1,k=0;k<d;k++) Q->n *= b;
-    return 0;
-
-  case QUERY_ADJ:;
-    int const x=Q->j-(Q->i*b)%Q->n;
-    int const y=Q->i-(Q->j*b)%Q->n;
-    RET_a(((0<=x)&&(x<b))||((0<=y)&&(y<b)));
-  }
-
-  return 1;
-}
-
-
-int barbell(query* const Q)
-/*
-  Utilise i<j.
-*/
-{
-  int const n1=abs(Q->param[0]);
-  int const n2=abs(Q->param[1]);
-  int const p=Q->param[2];
-  switch(Q->code){
-
-  case QUERY_INIT:
-    RET_n(n1+n2+p-1);
-
-  case QUERY_ADJ:
-    if(Q->j<n1){
-      if(Q->param[0]<0) RET_a((Q->j==Q->i+1)||((Q->i==0)&&(Q->j==n1-1))); /* cycle 1 */
-      RET_a(1); /* clique 1 */
-    }
-    if(Q->i>=n1-1+p){
-      if(Q->param[1]<0) RET_a((Q->j==Q->i+1)||((Q->i==n1-1+p)&&(Q->j==n1+n2+p-2))); /* cycle 2 */
-      RET_a(1); /* clique 2 */
-    }
-    if((n1-1<=Q->i)&&(Q->j<n1+p)) RET_a((Q->j-Q->i==1)); /* chemin */
-    RET_a(0);
-  }
-
-  return 1;
-}
-
-
-int shuffle(query* const Q)
-{
-  int n=Q->param[0];
-  switch(Q->code){
-
-  case QUERY_NAME:
-    name_base(Q->name,Q->i,2,n,"","",0);
-    return 0;
-
-  case QUERY_INIT:
-    RET_n(1<<n);
-
-  case QUERY_ADJ:
-    if((Q->i>>1)==(Q->j>>1)) RET_a(1);
-    n=Q->n/2;
-    if(Q->j==((Q->i<<1)%Q->n+(Q->i>=n))) RET_a(1);
-    if(Q->j==((Q->i>>1)+((Q->i&1)?n:0))) RET_a(1);
-    RET_a(0);
-  }
-
-  return 1;
-}
-
-
-int kautz(query* const Q)
-/*
-  A chaque sommet i, qui est entier de [0,b*(b-1)^(d-1)[, on associe
-  un mot (x_1,...,x_d) codée sous la forme d'un entier rep[i][0] de
-  [0,b^d[ (d lettres sur un alphabet à b lettres). Alors i et j sont
-  adjacents dans le Kautz ssi rep[i][0] et rep[j][0] sont adjacents
-  dans le De Bruijn.
-
-  param[] = d b x y où
-   x = #sommets du De Buijn = b^d
-   y = #sommets du Kautz    = b*(b-1)^(d-1)
-*/
-{
-  int d,b,k,u,q,r,s,t,x;
-  switch(Q->code){
-
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_INIT:
-    d=Q->param[0];
-    b=Q->param[1];
-    if((d<1)||(b<2)) RET_n(0); // il faut d>=1 et b>=2
-    Q->n=x=b;
-    t=b-1;
-    for(k=1;k<d;k++){
-      Q->n *= t;
-      x *= b;
-    }
-    TEST_n(); // fin si n<0
-    Q->param[2]=x;    /* #sommets de De Bruijn */
-    Q->param[3]=Q->n; /* #sommets de Kautz */
-    ALLOC2(Q->rep,Q->n,1);
-
-    for(u=0;u<Q->n;u++){ /* pour tous les sommets faire .. */
-      /* On voit un sommet u comme (r,s2...sd) avec r dans [0,b[ et
-         s_i de [0,b-1[. On le convertit en (x1,...,xd) avec xd=r et
-         x_(d-1)=s2 ou s2+1 suivant si s2<r ou pas, etc. */
-      r=x=u%b;
-      q=u/b;
-      for(k=1;k<d;k++){
-        s=q%t;
-        s+=(s>=r);
-        r=s;
-        q=q/t;
-        x=x*b+r;
-      }
-      Q->rep[u][0]=x;
-    }
-    return 0;
-
-  case QUERY_ADJ:
-    Q->n=Q->param[2]; /* modifie le nb de sommets */
-    Q->i=Q->rep[Q->i][0];
-    Q->j=Q->rep[Q->j][0];
-    debruijn(Q); /* adjacence écrite dans Q->a */
-    Q->n=Q->param[3]; /* rétablit le nb de sommets */
-    return 0;
-  }
-
-  return 1;
-}
-
-
-int ggosset(query* const Q)
-/*
-  ggosset p d_1 v_1 ... d_k v_k
-  Q->param[0..2k+2[ = 2k+1 p d_1 v_1 ... d_k v_k d
-
-  On ajoute un dernier paramètre Q->param[2+2*k]=d_1+...+d_k pour
-  accélérer le test d'adjacence. Attention! l'ajout de ce paramètre
-  pourrait ne pas tenir dans le tableau Q->param.
-
-  Les sommets sont toutes les permutations différentes du vecteur
-  d'entiers (v_1,..,v_1, ..., v_k,..,v_k) et de son opposé
-  (-v_1,..,-v_1, ..., -v_k,..,-v_k) telles que le nombre de valeurs
-  v_t est d_t. On pose Q->rep[i] = vecteur du sommet i qui est de
-  taille d=d_1+...+d_k. On a l'arête i-j ssi le produit scalaire entre
-  Q->rep[i] et Q->rep[j] vaut p.
-
-  Pour calculer tous les vecteurs possibles de taille d (les sommets)
-  à partir de (v_1...v_1,...,v_k...v_k) on procède comme suit (codage
-  d'un multi-ensemble à k valeurs):
-
-  On choisit les positions de v_1 (il y en a Binom(d,d_1) possibles),
-  puis on choisit les positions de v_2 parmi les d-d_1 restantes (il y
-  en a Binom(d-d_1,d_2)), puis les positions de v_3 parmi les
-  d-(d_1+d_2) retantes, etc. Pour chaque t, les positions des d_t
-  valeurs v_t sont codées par un sous-ensemble S[t] de [0,d[ de taille
-  d_t.
-*/
-{
-  int d,t,p,m,u,v,c,z,**S;
-
-  switch(Q->code){
-
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i],Q->param[1+Q->param[0]],",","[]",1,"%i");
-    return 0;
-
-  case QUERY_ADJ:
-    /* calcule le produit scalaire de Q->rep[i] et Q->rep[j] */
-    d=Q->param[1+Q->param[0]]; // d=sum_i d_i
-    for(p=t=0;t<d;t++) p += Q->rep[Q->i][t]*Q->rep[Q->j][t];
-    RET_a( (p==Q->param[1]) );
-
-  case QUERY_INIT:;
-    int const k=Q->param[0]>>1;
-    if(k<=0) RET_n(0);
-
-    /* calcule d=∑_i d_i pour accélérer l'adjacence */
-    for(d=t=0;t<k;t++){
-      p=Q->param[2+2*t]; if(p<1) FatalError(6); // paramètre incorrect
-      d+=p;
-    }
-    Q->param[1+Q->param[0]]=d; // écrit la somme à la fin des paramètres
-
-    /* calcule Q->n = 2*∏_i binomial(d-(∑_{j<i} d_i),d_i) */
-    m=d; Q->n=2;
-    for(t=2;m>0;t += 2){
-      p=Q->param[t]; // p=d_i
-      Q->n *= Binom(m,p);
-      m -= p; // m=d-sum_{j<i}d_i
-    }
-    TEST_n(); // fin si graphe vide
-    ALLOC2(Q->rep,Q->n,d); // vecteur de taille d représentant les sommets
-    NALLOC(int,P,d); // tableau intermédiaire
-    ALLOC2(S,k,d); // on réserve k tableaux (sous-ensembles) de taille <= d
-    for(t=0;t<k;t++) NextSet(S[t],-1,d); // initialise les sous-ensembles
-    // NB: taille |S[t]|=d_{t-1}=Q->param[2+2t] et v_{t-1}=Q->param[3+2t]
-
-    for(u=0;u<Q->n;u+=2){
-      /* Pour chaque sommet u on fait:
-
-         1. on remplit rep[u] et rep[u+1] à partir des sous-ensembles S[0]...S[k-1]
-         2. on incrémente les sous-ensembles S[0]...S[k-1]
-
-         Pour l'étape 1, il faut passer par un tableau intermédiaire P
-         puis remplir rep[u] et rep[u+1] à partir de P. Supposons d=5,
-         k=3, et S[0]={1,3} S[1]={1}, S[2]={0,1}.  On met dans P les
-         indices t des S[t] aux bons emplacements comme suit:
-
-           - au départ P est vide: P={-,-,-,-,-}
-           - puis on ajoute S[0]:  P={-,0,-,0,-}
-           - puis on ajoute S[1]:  P={-,0,1,0,-}
-           - puis on ajoute S[2]:  P={2,0,1,0,2}
-      */
-
-      /* Calcule P */
-      for(t=0;t<d;t++) P[t]=-1; /* tableau vide au départ */
-      for(t=0;t<k;t++){ /* pour chaque sous-ensemble S[t] */
-        m=-1;
-        z=Q->param[2+2*t]; /* z=d_t */
-        for(p=v=0;p<z;p++){ /* on parcourt S[t] */
-          /* mettre t dans la S[t][p]-ème case vide de P à partir de l'indice v */
-          /* utilise le fait que dans S[t] les nombres sont croissant */
-          /* v=position courante de P où l'on va essayer d'écrire t */
-          /* c=combien de cases vides de P à partir de v faut-il encore sauter ? */
-          /* si P[v]=-1 et c=0 alors on écrit P[v]=t */
-          c=S[t][p]-m;
-          m=S[t][p]; /* mémorise l'ancienne valeur de S[t][p] */
-          while(c>0){
-            if(P[v]<0){
-              c--;
-              if(c==0) P[v]=t; /* écrit t et passe à la case suivante */
-            }
-            v++;
-          }
-        }
-      }
-
-      /* Remplit rep[u] et rep[u+1] grâce au tableau P (et incrémenter u) */
-      for(t=0;t<d;t++){
-        v=Q->param[3+2*P[t]]; /* valeur v_t à écrire */
-        Q->rep[u][t]=v;
-        Q->rep[u+1][t]=-v;
-      }
-
-      /* Incrémente S[0]...S[k-1] grâce à NextSet() */
-      t=0; /* on commence avec S[0] */
-      m=d; /* S[t] dans {0...d-2} */
-      v=2; /* Q->param[v] = taille de S[t] */
-      while((t<k)&&(!NextSet(S[t],m,Q->param[v]))){
-        t++; /* si S[t] fini on passe à S[t+1] */
-        m -= Q->param[v];
-        v += 2;
-      }
-      /* si t=k alors on a atteint le dernier sommet */
-    }
-
-    free(P);
-    free(S);
-    return 0;
-  }
-
-  return 1;
-}
-
-
-int schlafli(query* const Q)
-/*
-  Utilise ggosset() et modifie Q->param[].
-
-  Sous-graphe induit par le voisinage d'un sommet du graphe de Gosset
-  qui a deux fois plus de sommets. Les voisins V du sommets 0 de
-  Gosset sont, pour un sommet de Schlafi u=0..26 (liste obtenue par
-  "gengraph gosset -format vertex 0"):
-
-     u = 0 1 2 3 4  5  6  7  8  9  10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26
-     V = 2 4 6 8 11 12 14 17 19 20 22 25 27 29 30 32 35 37 39 41 42 44 47 49 51 53 55
-
-  2u+2 = 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54
-     d = 0 0 0 0 +1 0  0  +1 +1 0  0  +1 +1 +1 0  0  +1 +1 +1 +1 0  0  +1 +1 +1 +1 +1
-       = 00  001    0011        00111          001111            0011111
-
-  Ainsi V[u] est proche de 2u+2. La différence d[u] est 0 ou 1. Plutôt
-  que de stocker V[u], on pourrait calculer par V[u] = 2u+2+d[u]. La
-  suite d[u] est particulière. Elle forme des blocs 00, 001, 0011,
-  00111, ... de la forme 001^b pour b=0..5. La position du début de
-  ces bloc dans d[] vaut pos(b) = 0,2,5,9,14,20 pour b=0..5, soit
-  encore pos(b) = (b+1)(b+2)/2-1. Du coup d[u] = ((u-pos(b))>1) où b
-  est le plus grand entier tq pos(b) <= u.
-
-  Comment calculer ce b ?
-  1. x=2*u+2; // cherche le +grand b tq (b+1)*(b+2)<=x
-  2. b=floor(sqrt(x))-1; // le +grand b tq (b+1)^2<=x (surestimation)
-  3. if(x<(b+1)*(b+2)) b--; // si on avait pris b trop grand
-*/
-{
-  switch(Q->code){
-
-  case QUERY_END:
-  case QUERY_NAME:
-  case QUERY_ADJ:
-    return ggosset(Q);
-
-  case QUERY_INIT:
-    /* paramètres identiques à gosset */
-    Q->param[0]=5; Q->param[1]=8;
-    Q->param[2]=2; Q->param[3]=3; Q->param[4]=6; Q->param[5]=-1;
-    ggosset(Q); // calcule Q->rep[0..Q->n[, avec Q->n=56
-
-    int u,x,b;
-    for(u=0;u<27;u++){
-      x=2*u+2;
-      b=(int)(sqrt(x))-1;
-      if(x<(b+1)*(b+2)) b--;
-      x+=(u-(b+1)*(b+2)/2)>0; // x=(2u+2)+((u-pos(b))>1) = voisin dans Gosset
-      Q->rep[u]=Q->rep[x]; // NB: u<x
-    }
-    // pas besoin de libérer les autres pointeurs Q->rep[26..56[ car
-    // le free() de QUERY_END ne dépend pas de Q->n
-    Q->n=27;
-    return 0;
-
-  }
-  return 1;
-}
-
-
-int linial(query* const Q)
-/*
-  Q->rep[i][0..t[ = représentation du nom du sommet i = sa vue.
-*/
-{
-  int const m=Q->param[0];
-  int const t=Q->param[1];
-  int k,u;
-
-  switch(Q->code){
-
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_NAME:
-    if(m<10) name_vector(Q->name,Q->rep[Q->i],t,"","",1,"%i");
-    else name_vector(Q->name,Q->rep[Q->i],t,",","()",1,"%i");
-    return 0;
-
-  case QUERY_INIT:
-    if((m<t)||(t<1)||(m<2)) RET_n(0); /* il faut m>=t>=1 et m>=2*/
-    for(Q->n=1,k=m-t+1;k<=m;k++) Q->n *= k; /* calcul Q->n */
-    ALLOC2(Q->rep,Q->n,t);
-    NALLOC(int,S,t);
-    NALLOC(int,P,t);
-    NextArrangement(S,P,-1,t); /* initialisation de S et P */
-    for(u=0;u<Q->n;u++){ /* génère tous les arrangements */
-      for(k=0;k<t;k++) Q->rep[u][k]=S[P[k]];
-      NextArrangement(S,P,m,t);
-    }
-    free(P);
-    free(S);
-    return 0;
-
-  case QUERY_ADJ:
-    if((Q->rep[Q->i][0]!=Q->rep[Q->j][t-1])||(m==t)){
-      for(u=1,k=0;u<t;u++,k++) if(Q->rep[Q->i][u]!=Q->rep[Q->j][k]) break;
-      if(u==t) RET_a(1);
-    }
-    if(Q->i<Q->j){ SWAP(Q->i,Q->j); return linial(Q); }
-    RET_a(0);
-  }
-
-  return 1;
-}
-
-
-int linialc(query* const Q)
-/*
-  Comme Linial ou presque.
-*/
-{
-  if(Q->code==QUERY_INIT){
-    int const m=Q->param[0];
-    int const t=Q->param[1];
-    int const m1=m-1;
-    if((m<t)||(t<0)||(m<2)) RET_n(0); /* il faut m>=t>=0 et m>=2*/
-    int u,k,v,x,y;
-    for(Q->n=m,k=1;k<t;k++) Q->n *= m1; /* calcule Q->n=m*(m-1)^t */
-    ALLOC2(Q->rep,Q->n,t);
-    /* on transforme u en (x0,x1,...x_t) avec x0 in [0,m[ et x_i in [0,m-1[ */
-    for(u=0;u<Q->n;u++){
-      x=Q->rep[u][0]=(u%m);
-      for(v=u/m,k=1;k<t;k++){
-        y = v%m1; /* y in [0,m-1[ */
-        v /= m1;
-        x=Q->rep[u][k]=y+(y>=x); /* si x=y, on incrémente y */
-      }
-    }
-    return 0;
-  }
-
-  return linial(Q);
-}
-
-
-int gpstar(query* const Q)
-/*
-  Q->rep[i][0...n[ = représentation de la permutation du sommet i.
-*/
-{
-  int const n=Q->param[0];
-  int k,u;
-
-  switch(Q->code){
-
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_NAME:
-    if(n<10) name_vector(Q->name,Q->rep[Q->i],n,"","",1,"%i");
-    else name_vector(Q->name,Q->rep[Q->i],n,",","()",1,"%i");
-    return 0;
-
-  case QUERY_INIT:
-    if(n<=0) RET_n(0);
-    for(Q->n=1,k=2;k<=n;k++) Q->n *= k;
-    ALLOC2(Q->rep,Q->n,n); /* ici Q->n>0 */
-    NALLOCZ(int,P,n,_i); /* initialise P */
-    /* génère toutes les permutations */
-    for(u=0;u<Q->n;u++){
-      for(k=0;k<n;k++) Q->rep[u][k]=P[k]+1; /* copie P dans Q->rep */
-      NextPermutation(P,n,NULL);
-    }
-    free(P);
-    return 0;
-
-  case QUERY_ADJ:
-    /* distance de Hamming: on compte les différences entre les
-       tableaux rep[i] et rep[j] */
-    for(k=u=0;k<n;k++) u += (Q->rep[Q->i][k]!=Q->rep[Q->j][k]);
-    RET_a((u==Q->param[1]));
-  }
-
-  return 1;
-}
-
-
-int pancake(query* const Q)
-/*
-  Utilise i<>j.
-  Q->rep[i][0...n[ = représentation de la permutation du sommet i.
-  On utilise Q->param[1] pour le signe de la permutation:
-   s=+1 pour pancake()
-   s=-1 pour bpancake()
-*/
-{
-  switch(Q->code){
-
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i],Q->param[0]," ","",1,(Q->param[1]<0)?"%+i":"%i");
-    return 0;
-
-  case QUERY_INIT:
-    gpstar(Q); // génère les n! permutations dans Q->rep
-    Q->param[1]=1; // signe>0
-    return 0;
-
-  case QUERY_ADJ:
-    /* test d'adjacence à partir de rep[i] et rep[j] */
-    if(Q->i==Q->j) RET_a(0); // il est important d'avoir i<> j
-    int const s=Q->param[1]; // signe pour le reversal
-    int k=Q->param[0],z=0;
-    do k--; while(Q->rep[Q->i][k]==Q->rep[Q->j][k]); // i<>j, donc on s'arrête toujours
-    while((k>=0)&&(Q->rep[Q->i][k]==s*Q->rep[Q->j][z])) k--,z++; // teste le "reversal" signé
-    RET_a((k<0)); // adjacent si préfixe=reversal
-  }
-
-  return 1;
-}
-
-
-int bpancake(query* const Q)
-/*
-  Q->rep[i][0...n[ = représentation de la permutation signée du sommet
-  i. Il s'agit de n valeurs différentes (en valeur absolue) de
-  {1,2,...,n,-1,-2,...,-n}. On évite soigneusement 0, car -0=+0.
-*/
-{
-  if(Q->code==QUERY_INIT){
-
-    Q->param[1]=-1; // signe<0
-    int const n=Q->param[0];
-    int k,p,q,t,c,u;
-    if(n<=0) RET_n(0);
-    for(t=1,k=2;k<=n;k++) t *= k; /* calcule t=n! */
-    p=(1<<n); /* p=2^n */
-    SET_n(p*t); /* Q->n=#sommets, forcément >0 */
-    ALLOC2(Q->rep,Q->n,n); /* permutations signées représentant les sommets */
-    NALLOCZ(int,P,n,_i); /* initialise une permutation P (non signée) */
-
-    /* Génère toutes les permutations signées. On représente les
-       signes par les bits de l'entier q=0...2^n-1. Si bit à 1 -> +1,
-       sinon -> -1 */
-
-    for(c=u=0;c<t;c++){ /* répète n! fois */
-      for(q=0;q<p;q++,u++) /* répète 2^n fois */
-        for(k=0;k<n;k++){ /* (1<<k)=mask=bit-0,bit-1,bit-2...,bit-(n-1) */
-          Q->rep[u][k]=P[k]+1; /* copie P dans Q->rep avec le signe +/-1 */
-          if(q&(1<<k)) Q->rep[u][k] *= -1; /* copie P dans Q->rep avec le signe +/-1 */
-        }
-      NextPermutation(P,n,NULL);
-    }
-
-    free(P);
-    return 0;
-  }
-
-  return pancake(Q);
-}
-
-
-int pstar(query* const Q)
-/*
-  Q->rep[i][0...n[ = représentation de la permutation du sommet i.
-  Presque comme gpstar() avec Q->param[1]=2.
-*/
-{
-  if(Q->code==QUERY_ADJ){
-    /* il faut deux différences dont le premier chiffre */
-    Q->a=(Q->rep[Q->i][0]!=Q->rep[Q->j][0]);
-    if(Q->a==0) return 0; // sinon comme gpstar() avec Q->param[1]=2
-  }
-
-  return gpstar(Q);
-}
-
-
-int gabriel(query* const Q)
-/*
-  L'initialisation et la terminaison sont communes à beaucoup de
-  graphe géométriques. L'adjacence est en O(n). Il est important de
-  tester les n sommets (même ceux supprimés par -delv), sinon le
-  résultat n'est pas un sous-graphe.
-*/
-{
-  switch(Q->code){
-
-  case QUERY_END:
-    return free_pos(Q);
-
-  case QUERY_INIT:
-    SET_n(Q->param[0]);
-    return InitXY(Q);
-
-  case QUERY_ADJ:;
-    /* c=(xc,yc)=milieu du segment i-j */
-    int const n=Q->param[0];
-    double const xc=(Q->xpos[Q->i]+Q->xpos[Q->j])/2;
-    double const yc=(Q->ypos[Q->i]+Q->ypos[Q->j])/2;
-    double const r=min(Norme_dxy(fabs(xc-Q->xpos[Q->i]),fabs(yc-Q->ypos[Q->i])),
-                       Norme_dxy(fabs(xc-Q->xpos[Q->j]),fabs(yc-Q->ypos[Q->j])));
-    /*
-      r=dist(c,i)=rayon du disque centré au milieu de i-j. Attention !
-      en général r<>dist(i,j)/2 car ce n'est pas forcément la norme
-      L2. À cause des arrondis, il est possible que r soit surestimé,
-      et donc que dist(c,i)<>dist(c,j).  C'est pour cela qu'on prend
-      r=min(dist(c,i),dist(c,j)).
-    */
-
-    int k;
-    for(k=0;k<n;k++)
-      if(Norme_dxy(fabs(xc-Q->xpos[k]),fabs(yc-Q->ypos[k]))<r) RET_a(0);
-    RET_a(1);
-  }
-
-  return 1;
-}
-
-
-/*
-  Une surface S de genre g orientée ou non, avec ou sans bord est
-  modélisée par un polygone convexe régulier P à p=4g cotés numérotés
-  de 0 à p-1 de manière alternée comme suit (on parle de polygone
-  fondamental https://en.wikipedia.org/wiki/Fundamental_polygon). Le
-  coté 0 est positionné verticalement et le plus à droit. Une fois le
-  coté i positionné, le coté i+1 est, si i est pair, situé deux cotés
-  après le coté i en tournant dans le sens direct (le sens contraire
-  des aiguilles d'une montre), et si i est impair, situé deux cotés
-  avant. Voir l'exemple suivant pour g=2.
-
-                                   1
-                                _______
-                               /       \
-                            3 /         \ 2
-                             /           \
-                             |           |
-                           4 |     S     | 0
-                             |           |
-                             \           /
-                            6 \         / 7
-                               \_______/
-                                   5
-
-  Les cotés sont appariés pour former les coutures de S. La surface S
-  possède donc 2g coutures. C'est la taille du tableau SETT.XYsurface
-  codant la signature de S, c'est-à-dire la façon dont les coutures
-  sont réalisées. Si l'on découpe S le long de ses coutures, alors on
-  obtient tout simplement P. Le coté i est apparié au coté i+1 si i
-  est pair, et au coté i-1 sinon. Dit autrement, le coté i est apparié
-  avec le coté i^1 (i xor 1 = inversion du bit de poids faible de
-  i). Les coutures sont numérotées de 0 à 2g-1, le numéro de la
-  couture du coté i étant simplement i>>1 (soit floor(i/2)). Les cotés
-  appariés doivent avoir la même longueur. Pour simplifier, on
-  supposera que tous les cotés de P sont de même longueur, soit
-  2sin(𝜋/p) en supposant que P est inscrit dans un cercle de rayon
-  unité.
-
-  Chaque couture de numéro c correspond donc à l'appariement des cotés
-  2c et 2c+1. Elle possède une signature SETT.XYsurface[c] qui peut prendre
-  trois valeurs (+1,-1,0) codant les trois façons de réaliser une
-  couture. La signature >0 signifie que les cotés 2c et 2c+1 sont
-  recollés sans inversion (handle) comme dans une surface
-  orientable. La signature <0 signifie que les cotés 2c et 2c+1 sont
-  recollés avec une inversion (crosscap) comme dans une surface
-  non-orientable. Enfin, la signature =0 signifie que les cotés 2c et
-  2c+1 forment un bord (ou trou) de la surface (border).
-
-  On peut assembler des copies de P pour former un graphe de
-  polygones. Ce graphe est a priori infini. Les sommets sont des
-  copies de P recollés par les cotés appariés (les coutures) après
-  rotation, translation voir renversement. Un polygone Q a autant de
-  voisins qu'il a de coté i qui ne correspond pas à un bord (il faut
-  donc que SETT.XYsurface[i>>1] soit non nul). On va voir ci-après qu'on
-  peut en fait limiter le graphe des polygones à un arbre d'environ
-  g^O(g) polygones. Un chemin sur la surface correspond donc à un
-  chemin dans le graphe des polygones, passant d'un polygone à un
-  polygone voisin chaque fois qu'il tranverse une couture.
-
-  Pour obtenir le voisin R du coté i du polygone Q, on procède comme
-  suit (qui reste valide pour le disque hyperbolique):
-
-  1) on fait une copie de Q, appelée R, qu'on supperpose à Q;
-
-  2) on fait une rotation de R correspondant à deux cotés du polygone
-     (4𝜋/p) dans le sens direct si i est impair, et inverse si i est
-     pair, si bien que les cotés i de Q et i^1 de R sont confondus;
-
-  3) on effectue une inversion de R autour du coté i de Q, soit une
-     symétrie par rapport au coté i. (Dans le cas hyperbolique, c'est
-     une inversion par rapport à le cercle représentant le coté i);
-
-  4) si la signature de la couture i>>1 est négative il faut de plus
-     faire une symétrie axiale de R selon la perpendiculaire passant
-     par le coté i^1 (=renversement).
-
-  Sans avoir de preuve, on va supposer qu'une géodésique d'un point u
-  à un point v sur la surface S correspond sur P (une fois S découpée)
-  à une suite de segments de droite, chaque segment ayant comme
-  extrémité u, v ou un point du périmètre de P. De plus, ces segments
-  peuvent être juxtaposés pour former une droite allant de u à une
-  copie de v dans l'un des polygones du graphe des polygones. On va
-  aussi supposer qu'une géodésique ne coupe jamais deux fois la même
-  couture. Ainsi on peut restreindre le graphe des polygones à un
-  arbre dont la racine est une copie de P et de profondeur <= 2g, avec
-  la restriction que polygone n'a pas de fils ni avec les cotés
-  correspondant avec une couture déjà utilisée par un de ces ancêtres
-  (en particulier par son père si ce n'est pas la racine).
-
-  Ainsi, chaque point u de P se retrouve copié dans chacun des
-  polygones de l'arbre. On repère chaque copie par la suite des
-  numéros des cotés permettant de passer d'un polygone à son voisin,
-  soit un chemin dans l'arbre des polygones. On supposera que les
-  chemins sont valides, c'est-à-dire qu'il ne contient pas de coté
-  correspondant à un bord et que deux cotés appariés ne se suivent
-  jamais.
-
-  double surface_geodesic(point u,point v,int *C,point *D)
-
-  // construit la géodésique allant du point u au point v(C). Renvoie
-  // la longueur de la géodésique ou -1 si elle n'existe pas. Pour
-  // qu'elle existe il faut que la droite entre u et v(C) traverse
-  // effectivement dans l'ordre les cotés indiqués par C. On renvoie
-  // également dans le tableau D (qui sera supposé de taille assez
-  // grande) la liste des points d'intersections de u à v(C).
-
-  Ainsi pour trouver une géodésique entre u et v, il faut calculer une
-  géodésique vers v(C) pour toutes les copies possibles de v, et de
-  prendre la plus courte. Notons qu'elle existe bien toujours car la
-  géodésique entre u et v(C) avec C={-1} existe toujours.
-
-  Pour la construction d'une droite sur le disque poincaré, voir:
-  https://en.wikipedia.org/wiki/Poincar%C3%A9_disk_model#Compass_and_straightedge_construction
-*/
-
-
-int surface_next(int *C){
-/*
-  Détermine le chemin valide (sans bord ni deux fois la même couture)
-  immédiatement après le chemin C, vu comme un compteur qu'on essaye
-  d'incrémenter. Renvoie 1 si on a pu le faire, 0 sinon. Le chemin
-  doit être valide en entrée. Le chemin C identifie la copie d'un
-  polygone en précisant la suite (terminée par -1) des cotés qu'il
-  faut traverser depuis le polygone racine pour y arriver.
-
-  On utilise la fonction comme ceci:
-
-    C[0]=-1; // initialisation du chemin
-    do{
-    ...; // traitement du chemin C
-    }while(surface_next(C)); // chemin suivant
-
-  Ex:  signature: bb      signature: hb      signature: hh
-       1 chemin:          3 chemin:          13 chemins:
-         C = -1             C = -1             C = -1
-                            C = 0 -1           C = 0 -1
-                            C = 1 -1           C = 1 -1
-                                               C = 2 -1
-                                               C = 3 -1
-                                               C = 2 0 -1
-                                               C = 3 0 -1
-                                               C = 2 1 -1
-                                               C = 3 1 -1
-                                               C = 0 2 -1
-                                               C = 1 2 -1
-                                               C = 0 3 -1
-                                               C = 1 3 -1
-
-  Comme on le voit, les chemins sont parcourus par longueur
-  croissante, puis par valeur (comme un entier écrit en base p=#coté
-  du polygone) lu de droit à gauche. Certains chemins générés peuvent
-  mener au même polygone, comme [0 2] et [2 0] dans le cas d'un
-  tore. Il y a donc 13 chemins valides, mais seulement 9 polygones
-  différents. L'orientation de la surface n'a pas d'impact sur la
-  sortie de la fonction. Seuls les bords en ont un.
-
-  Pour améliorer la complexité, on utilise des variables statiques en
-  supposant que les appels à la fonction se suivent, c'est-à-dire
-  qu'on ne change pas à la main C[] (sinon en faisant C[0]=-1) entre
-  deux appels à la fonction. La complexité amortie est en 2^O(g), où
-  g=SETT.XYsurface, car pour visiter tous les environ g! chemins valides on
-  énumère environ g^g chemins (compteurs en base g de taille g). En
-  moyenne, cela fait donc g^g/g! ≃ e^g pour chaque appel, à des
-  polynômes en g près. Comme il s'agit d'une permutation contrainte,
-  on pourrait s'inspirer de l'algo de NextPermutation() qui serait
-  bien plus efficace (en g! au lieu de g^g) et qui est le suivant: (il
-  faudrait en fait raisonner sur les coutures plutôt que les cotés)
-
-  1. Trouver le plus grand index i tel que C[i] < C[i+1].
-     S'il n'existe pas, la dernière permutation est atteinte.
-  2. Trouver le plus grand indice j tel que C[i] < C[j].
-  3. Echanger C[i] avec C[j].
-  4. Renverser la suite de C[i+1] jusqu'au dernier élément.
-
-  Autres points d'améliorations:
-
-  1. Certains chemins mêmes au même polygone, et donc il n'ont pas
-     besoin d'être tous testés. Par exemple, pour le tore, [0 2] et [2
-     0]. Il faudrait arriver à n'en prendre qu'un seul ou le rendre
-     canonique.
-
-  2. Certaines successions de cotés ne peuvent correspondre à un plus
-     court chemin. La distance la plus grande dans un polygone inscrit
-     dans un cercle de rayon 1 est 2. Cela interdit a priori des
-     successions de cotés, comme la succession de trois cotés
-     diamétralement opposés.
-
-*/
-
-  static int F[SURFACEMAX]; // F[c]=fréquence des coutures de C[]
-  static int ok=0; // ok=vrai ssi le chemin courant est valide
-  static int p; // p=nombre de cotés du polygone, p>=4
-
-  int i,j,c,z;
-
-  if((C[0]<0)||(!ok)){ // initialisation de F[]
-    for(c=i=0;c<SETT.XYsurfacesize;F[c++]=0); // met tout à 0
-    while(C[i]>=0) F[C[i++]/2]=1; // met des 1 pour chaque couture (suppose C valide)
-    ok=1; p=2*SETT.XYsurfacesize;
-  }
-
-  for(i=0;;){
-
-    // ici on suppose qu'on a pas réussit à incrémenter aucune des
-    // valeurs d'indice < i, que F[] et ok sont à jour. On essaye
-    // d'incrémenter C[i] de sorte que le nouveau coté C[i] ne soit ni
-    // un bord ni corresponde à une couture déjà utilisée.
-
-    if(C[i]<0){ // on arrive à la fin du chemin courant
-      if(i==SETT.XYsurfacesize) return ok=0; // on a tout exploré
-      C[i+1]=-1; // il reste à mettre à jour C[i] qui vaut ici -1
-    }
-
-    // ici on cherche le plus petit coté après C[i] (modulo p) qui
-    // n'est pas un bord. On passe en revue tous les cotés possibles.
-    // Il faut répéter le for(j=...) p fois si C[i]=-1, sinon p-1 fois
-    // pour ne pas retomber sur C[i]. NB: on entre toujours dans le
-    // for(j=...) car p>1, et à la fin de la boucle, on a toujours
-    // C[i]<>c.
-
-    c=C[i]; // c=C[i] initial
-    z=1; // z=vrai si le coté trouvé est > c (sinon on est passé par 0)
-    for(j=(C[i]>=0);j<p;j++){ // répète p ou p-1 fois
-      C[i]++;
-      if(C[i]==p) C[i]=z=0; // il faudra incrémenter C[i+1] (retenue)
-      if(SETT.XYsurface[C[i]/2]) break; // on a trouvé un coté qui n'est pas un bord
-    }
-    if(j==p) return ok=0; // on a pas trouvé de coté valide
-
-    // on met à jour F[] et ok car on a modifié C[i]
-    if(c>=0){ // enlève la couture initiale, si elle existe
-      F[c/2]--; // NB: au départ F[c/2]>0, forcément
-      // met à jour ok qui peut rester constant ou passer de faux à vrai
-      if(!ok){ ok=1; j=0; while(C[j]>=0) ok &= (F[C[j++]/2]<=1); }
-    }
-    F[C[i]/2]++; // ajoute la nouvelle couture
-    ok &= (F[C[i]/2]<=1); // met à jour ok qui peut rester constant ou passer à faux
-
-    if(z){ // on a trouvé le coté sans boucler (incrément sans retenue)
-      if(ok) return 1; // on a terminé
-      i=0; // on aurait du finir ici, mais ok=0, donc on recommence
-    }else i++; // on a trouvé un coté mais il y a eut une retenue (-> i+1)
-  }
-
-}
-
-
-double surface_geodesic(point u,point v,int *C)
-{
-  u.x=v.x=C[0]; // pour éviter le Warning à la compilation
-  return -1;
-}
-
-
-point surface_image(point u,int *C)
-/*
-  Donne les coordonnées du point u(C) correspondant à la copie de u en
-  suivant le chemin C dans l'arbre des polygones. C est une suite
-  d'entiers terminée par -1 et supposé valide. En particulier elle ne
-  contient aucun coté qui est un bord. L'algorithme est en complexité
-  O(|C|).
-
-  Algorithme: On se déplace de polygone en polygone suivant le chemin
-  C en construisant le chemin décrit par les centres. Le polygone
-  courant est repéré par trois éléments:
-
-    (1) son centre (x,y);
-    (2) son décalage d (d=numéro de coté du polygone le + à droit);
-    (3) son orientation s (s=1 pour le sens direct, s=-1 sinon).
-
-  Au départ, x=y=0, d=0, et s=1. L'objectif est donc de mettre à jour
-  le centre, le décalage et l'orientation pour le polygone voisin en
-  traversant le coté i. Une fois le polygone final calculé (centre,
-  décalage, orientation), on calcule les coordonnées de v dans ce
-  polygone là. Pour cela on effectue une rotation dont l'angle dépend
-  du décalage d et dont le sens (direct ou non) dépend de
-  l'orientation s.
-
-  Pour trouver de numéro de secteur j correspondant au coté de numéro
-  i, c'est-à-dire l'entier j de [0,2p[ tel que le coté i est la corde
-  du cône d'angle compris entre j*2𝜋/p et (j+1)*2𝜋/p, il suffit
-  d'échanger les deux derniers bits de i:
-
-                         coté    T   secteur
-
-                         ...00  <->  ...00
-                         ...01  <->  ...10
-                         ...10  <->  ...01
-                         ...11  <->  ...11
-
-  Et bien sûr la même transformation, notée T, permet de passer du
-  numéro de secteur j au numéro de coté i. On a donc i=T(T(i)).
-  L'échange des deux derniers bits de la variable i peut se faire
-  ainsi:
-
-     Méthode 1: b=i&3; j=i+(b==1)-(b==2);
-     Méthode 2: int const T[]={0,-1,1,0}; j=i+T[i&3];
-
-  Pour calculer le nouveau décalage d' du polygone P' voisin par le
-  coté i d'un polygone P de décalage courant d et d'orientation s, on
-  peut faire ainsi. On imagine qu'on se déplasse du centre de P au
-  centre de P' en traversant le coté i de P. On arrive alors par le
-  coté i'=i^1 de P'. Si j est un numéro de secteur, on note opp(j) le
-  numéro de secteur opposé à j. Il ne dépend pas de l'orientation.
-  Bien sûr on a opp(j)=(j+p/2)%p où p est le nombre de cotés des
-  polygones. Le secteur correspondant à d' vaut alors:
-
-          ( opp(T(i')) + T(d)-T(i) + p/2 )%p  si s'=s
-          ( opp(T(i')) + T(i)-T(d) + p/2 )%p  sinon
-
-  Pour les décalages (d), on a donc a priori intérêt à travailler avec
-  les numéros de secteur plutôt que les numéros de coté.
-*/
-{
-  static int const T[]={0,-1,1,0}; // transformation coté <-> secteur
-  int const p=2*SETT.XYsurfacesize; // p=nombre de coté du polygone
-  double const a0=M_2PI/p; // a0=angle du segment reliant deux centres de polygones voisins
-  double const r0=2*cos(a0/2); // r0=distance entre deux centres de polygones voisins
-
-  double a;
-  int t,j,i;
-
-  // configuration du polygone courant
-  double x=0,y=0; // x,y=position du centre
-  int d=0; // d=numéro de coté vertical le plus à droite
-  int s=1; // s=orientation
-
-  // calcule la position du centre du polygone déterminé par le chemin C
-  for(t=0;C[t]>=0;t++){ // pour chaque coté C[t]
-    i=C[t]; // i=coté courant
-    j=i+T[i&3]; // j=numéro de secteur
-    a=s*a0*(j-d); // a=angle du segment reliant le centre courant au prochain
-    x += r0*cos(a);
-    y += r0*sin(a);
-    s *= -SETT.XYsurface[t];
-    // A FINIR: mise à jour de d ? (voir plus haut)
-  }
-
-  // A FINIR: il reste à ajouter le point v au polygone final
-  point v={x,y};
-  u.x += x;
-  u.y += y;
-  return v;
-}
-
-
-int sgabriel(query* const Q)
-/*
-  Graphe de Gabriel défini sur une surface, elle-même définie par
-  l'option -xy surface. En partie codée par Louis Démoulins
-  (stagiaire de Licence 2 en juin/juillet 2016).
-*/
-{
-  if(SETT.XYsurfacesize==0) return gabriel(Q);
-  // ici genre>0
-
-  switch(Q->code){
-
-  case QUERY_END:
-  case QUERY_INIT:
-    return gabriel(Q);
-
-  case QUERY_DOT:
-    USERDOT.adj=sgabriel;
-    return 0;
-
-  case QUERY_ADJ:;
-    int const n=Q->param[0];
-    double const dmax=Norme_dxy(2,2); // distance max dans la surface [-1,-1]x[+1,+1]
-    const point pi={Q->xpos[Q->i],Q->ypos[Q->i]}; // pi=point i
-    const point pj={Q->xpos[Q->j],Q->ypos[Q->j]}; // pj=point j
-
-    //USERDOT.i=i;
-    //USERDOT.j=j;
-
-    NALLOC(int,cj,SETT.XYsurfacesize+1);
-    NALLOC(int,cz,SETT.XYsurfacesize+1);
-
-    double dz,d; // distances
-    double r; // r=distance entre milieu m de pi-pj et pi
-    point m,pz;
-    int z;
-    cj[0]=-1; // cj=chemin pour la copie de pj
-
-    do{ // pour toutes les copies cj de j faire:
-      z=0; // il faut définir z à cause du "continue"
-      if(surface_geodesic(pi,pj,cj)<0) continue; // la géodésique n'existe pas
-      m=surface_image(pj,cj); // m=pj(cj)
-      m.x=(m.x+pi.x)/2, m.y=(m.y+pi.y)/2; // m=milieu entre pi et pj(cj)
-      r=Norme_dxy(fabs(m.x-Q->xpos[Q->i]),fabs(m.y-Q->ypos[Q->i])); // r=distance(pi,m)
-      // il faut vérifier qu'aucun sommet est dans le disque de rayon r autour de m
-      for(;z<n;z++){ // NB: ici z=0
-        if(z==Q->j) continue;
-        // cherche la copie de z la plus proche de m
-        pz.x=Q->xpos[z], pz.y=Q->ypos[z]; // pz=point d'indice z, cz=chemin de z
-        cz[0]=-1; // cz=chemin pour le copie de pz
-        dz=dmax; // dz=distance entre le meilleur z et m
-        do{
-          d=surface_geodesic(m,pz,cz);
-          if(d>=0) dz=min(dz,d); // met à jour la distance
-        }while(surface_next(cz));
-        if(dz<r) break; // pz est dans le disque -> on sort du for(z=...) avec z<n
-      }
-    }while((z<n)&&(surface_next(cj))); // si z<n, il faut essayer une autre copie de pj
-
-    // ici:
-    // z=n (-> 1, car il y a aucun point dans le disque de rayon r)
-    // z<n (-> 0, un des points est dans le disque)
-
-    free(cz), free(cj);
-    RET_a((z==n));
-  }
-
-  return 1;
-}
-
-
-int mst(query* const Q)
-/*
-  Utilise load().
-  Génère directement un graphe Q->G (qui est l'arbre T).
-
-  Algorithme pour calculer l'arbre T (=Q->G):
-   1. remplir puis trier le tableau d'arêtes du graphe complet
-   2. répéter pour chaque arête u-v, mais pas plus de n-1 fois:
-      si u-v ne forme pas un cycle dans T (<=> u,v dans des composantes différentes)
-      alors ajouter u-v au graphe T.
-
-  On final, l'algorithme d'initialisation est en temps O(n^2*log(n)) à
-  cause du tri, et en espace O(n^2) à cause du graphe qu'on
-  remplit. On pourrait optimiser cette étape de remplissage, mais cela
-  reste au moins en n^2*log(n) à cause du tri.
-*/
-{
-  switch(Q->code){
-
-  case QUERY_ADJ:
-  case QUERY_GRAPH:
-    return load(Q);
-
-  case QUERY_END:
-    return free_pos(Q)||load(Q);
-
-  case QUERY_INIT:;
-    int n=Q->param[0];
-    SET_n(n);
-    InitXY(Q); // génère les points
-
-    NALLOC(edge,E,n*(n-1)/2); // tableau d'arêtes
-    int x,y,t=0;
-
-    for(Q->i=0;Q->i<n;Q->i++) // remplit E[]
-      for(Q->j=Q->i+1;Q->j<n;Q->j++,t++){
-        E[t].u=Q->i;
-        E[t].v=Q->j;
-        E[t].w=dist_ij(Q);
-      }
-    QSORT(E,t,fcmp_edge); // trie les arêtes de E[] suivant leur poids
-
-    NALLOCZ(int,parent,n,_i); // pour UNION-FIND
-    NALLOCZ(int,rang,n,0);
-
-    Q->G=new_fullgraph(n); // graphe complet avec G->d[u]=0 pour ADD_EDGE
-    n--; // = nombre d'arêtes qui restent à ajouter à T
-    t=0; // indice dans E
-
-    while(n){ // tantqu'il reste une arête à ajouter
-      x=UF_Find(E[t].u,parent);
-      y=UF_Find(E[t].v,parent);
-      if(x!=y){
-        UF_Union(x,y,parent,rang);
-        ADD_EDGE(Q->G,E[t].u,E[t].v); // ajoute u-v et met à jour la taille des listes
-        n--;
-      }
-      t++;
-    }
-
-    // libère les tableaux
-    free(parent);
-    free(rang);
-    free(E);
-    GraphRealloc(Q->G,Q->G->d);
-
-    return 0;
-  }
-
-  return 1;
-}
-
-
-int pat(query* const Q)
-/*
-  Graphe issu du jeu de Pat Morin. Un sommet correspond à un sommet
-  (x,y) d'une des k grilles. On suppose que i<j, ce qui revient à dire
-  que la grille de i est placée avant ou est égale à celle de j.
-
-  Exemple: p=q=3 et k=4
-
-  06 07 08  15 16 17  24 25 26  33 34 35
-  03 04 05  12 13 14  21 22 23  30 31 32
-  00 01 02  09 10 11  18 19 20  27 28 29
-
-  Grille 0  Grille 1  Grille 2  Grille 3
-
-*/
-{
-  int const p=Q->param[0];
-  int const q=Q->param[1];
-  int const r=Q->param[2]; // r=round
-  int const pq=p*q;
-
-  switch(Q->code){
-
-  case QUERY_END:
-    return free_pos(Q);
-
-  case QUERY_INIT:
-    SET_n(pq*r);
-    if((p<=0)||(q<=0)||(r<=0)) RET_n(0);
-
-    /* Détermine les coordonnées des points pour en controler le
-       dessin. Les grilles sont placées à des hauteurs de plus en plus
-       grandes pour "voir" les arêtes. Au départ (z=0), la première
-       grille est mise à une hauteur 0, puis à une hauteur 1, puis à
-       une hauteur 3, puis à une hauteur 6, etc. La hauteur de la
-       grille pour z quelconque est z(z+1)/2. En fait, on utilise
-       z*(z+1)/2.5 pour une meilleure lisibilité. */
-
-    ALLOC(Q->xpos,Q->n);
-    ALLOC(Q->ypos,Q->n);
-    int u,x,y,z;
-    double h;
-
-    for(u=0;u<Q->n;u++){// pour tous les sommets, faire:
-      z=u/(pq);      // z=grille
-      x=u%p;         // x=colonne
-      y=(u%(pq))/p;  // y=ligne
-      h=z*(z+1)/2.5; // h=décalage vers le haut de la grille z
-      Q->xpos[u]=(double)(x+z*p)/(double)max(p,q);
-      Q->ypos[u]=(double)(y+h*q)/(double)max(p,q);
-    }
-
-    SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
-    return InitXY(Q); // pour les options -xy noise/scale ...
-
-  case QUERY_ADJ:;
-    // z=grille
-    int const zi = Q->i/pq;
-    int const zj = Q->j/pq;
-
-    /* ici: zi<=zj car i<j */
-
-    // x=colonne
-    int const xi = Q->i%p;
-    int const xj = Q->j%p;
-
-    // y=ligne
-    int const yi = (Q->i%pq)/p;
-    int const yj = (Q->j%pq)/p;
-
-    if(zj==zi) RET_a( ((xj>=xi)&&(yj<=yi)) || ((xj<=xi)&&(yj>=yi)) );
-    /* ici: zj>zi */
-
-    RET_a( ((xj>=xi)&&(yj==yi)) || ((xj==xi)&&(yj>=yi)) );
-  }
-
-  return 1;
-}
-
-
-int uno(query* const Q)
+int uno(query* Q)
 /*
   Utilise Q->xpos,Q->ypos pour les coordonnées.
 */
@@ -2120,7 +86,7 @@ int uno(query* const Q)
 }
 
 
-int unok(query* const Q)
+int unok(query* Q)
 /*
   Tout comme uno() sauf pour QUERY_INIT. Important: Les paramètres ne
   servent que pour QUERY_INIT.
@@ -2351,7 +317,7 @@ typedef struct _wpsl_coin{
 } wpsl_coin;
 
 
-int wpsl(query* const Q)
+int wpsl(query* Q)
 /*
   Utilise Q->rep[u][0..3] pour la représentation implicite: seulement
   deux pères pour le cas standard, et 4 pour le dual.
@@ -2944,7 +910,7 @@ int wpsl(query* const Q)
 #undef SURFACE
 
 
-int ngon(query* const Q)
+int ngon(query* Q)
 /*
   Utilise i<j.
 
@@ -3066,7 +1032,7 @@ int ngon(query* const Q)
 }
 
 
-int ngon2(query* const Q)
+int ngon2(query* Q)
 /*
   Utilise i<j.
 
@@ -3134,7 +1100,7 @@ int ngon2(query* const Q)
 }
 
 
-int behrend(query* const Q)
+int behrend(query* Q)
 /*
   Utilise i<j.
   Adjacence en O(log(p)).
@@ -3214,7 +1180,7 @@ int behrend(query* const Q)
   return 1;
 }
 
-int thetagone(query* const Q)
+int thetagone(query* Q)
 /*
   L'adjacence est en O(k*N).
   Modifie Q->i et Q->j.
@@ -3274,7 +1240,7 @@ int thetagone(query* const Q)
 }
 
 
-int squashed(query* const Q)
+int squashed(query* Q)
 /*
   Q->rep[i][0..k[: mot du sommet i sur {0,1,2} où la lettre '2'
   remplace le symbole '*'.
@@ -3376,7 +1342,7 @@ int squashed(query* const Q)
 }
 
 
-int udg(query* const Q)
+int udg(query* Q)
 /*
   NB: deux points peuvent avoir les même coordonnées et la norme n'est
   pas forcément symétrique en i,j.
@@ -3399,7 +1365,7 @@ int udg(query* const Q)
 }
 
 
-int rng(query* const Q)
+int rng(query* Q)
 /*
   Adjacence en O(N).
   Utilise gabriel().
@@ -3429,7 +1395,7 @@ int rng(query* const Q)
 }
 
 
-int knng(query* const Q)
+int knng(query* Q)
 /*
   Adjacence en O(N).
   Utilise gabriel().
@@ -3465,7 +1431,7 @@ int knng(query* const Q)
 }
 
 
-int hexagon(query* const Q)
+int hexagon(query* Q)
 /*
   Utilise i<j.
 
@@ -3530,7 +1496,7 @@ int hexagon(query* const Q)
 }
 
 
-int whexagon(query* const Q)
+int whexagon(query* Q)
 /*
   Utilise i<j et hexagon(Q).
   Modifie Q->i et Q->j.
@@ -3570,7 +1536,7 @@ int whexagon(query* const Q)
 }
 
 
-int hanoi(query* const Q)
+int hanoi(query* Q)
 /*
   Modifie Q->i et Q-j.
 
@@ -3617,7 +1583,7 @@ int hanoi(query* const Q)
 }
 
 
-int sierpinski(query* const Q)
+int sierpinski(query* Q)
 /*
   On utilise Q->rep[i][k] pour représenter le sommet i. C'est un mot
   d'au plus n lettres de [0,b[. On pose rep[i][n]=L où L est la
@@ -3760,7 +1726,7 @@ int sierpinski(query* const Q)
 }
 
 
-int banana(query* const Q)
+int banana(query* Q)
 /*
   Utilise i<j.
 
@@ -3793,7 +1759,7 @@ int banana(query* const Q)
 }
 
 
-int rpartite(query* const Q)
+int rpartite(query* Q)
 /*
   Utilise i<j.
 
@@ -3851,7 +1817,7 @@ int rpartite(query* const Q)
 }
 
 
-int aqua(query* const Q)
+int aqua(query* Q)
 /*
   On se sert de rep[i][0..n], n=param[0].
 */
@@ -3909,7 +1875,7 @@ int aqua(query* const Q)
 }
 
 
-int flower_snark(query* const Q)
+int flower_snark(query* Q)
 {
   int i=Q->i,j=Q->j; // pour ne pas modifier Q->i et Q->j
   int const u=(j>>2)-(i>>2); /* i<j, donc u>=0 */
@@ -3937,7 +1903,7 @@ int flower_snark(query* const Q)
 }
 
 
-int gear(query* const Q)
+int gear(query* Q)
 /*
   Utilise i<j.
   Utilise cage().
@@ -3960,7 +1926,7 @@ int gear(query* const Q)
 }
 
 
-int biggs(query* const Q)
+int biggs(query* Q)
 /*
   Utilise i<j.
 
@@ -4011,7 +1977,7 @@ int biggs(query* const Q)
 }
 
 
-int parachute(query* const Q)
+int parachute(query* Q)
 /*
   Utilise i<j.
   Utilise fan().
@@ -4033,7 +1999,7 @@ int parachute(query* const Q)
 }
 
 
-int arboricity(query* const Q)
+int arboricity(query* Q)
 /*
   Marche en orienté.
 
@@ -4083,7 +2049,7 @@ int arboricity(query* const Q)
 }
 
 
-int kpage(query* const Q)
+int kpage(query* Q)
 /*
   Utilise rep[] pour la représentation implicite. Chaque sommet i
   possède 2k pères: rep[i][2p] et rep[i][2p+1] sont les 2 pères du
@@ -4182,7 +2148,7 @@ int kpage(query* const Q)
 }
 
 
-int cactus(query* const Q)
+int cactus(query* Q)
 /*
   Q->rep[i][0..1] sont les 2 pères du sommet i. L'algorithme est le
   même que pour un outerplanar (soit un k-page avec k=1) sauf qu'un
@@ -4232,7 +2198,7 @@ int cactus(query* const Q)
 }
 
 
-int planar(query* const Q)
+int planar(query* Q)
 /*
   Q->rep[u][0..1] = représentation implicite de u, ses au plus deux
   pères.
@@ -4358,7 +2324,7 @@ int planar(query* const Q)
 }
 
 
-int hyperbolic(query* const Q)
+int hyperbolic(query* Q)
 /*
   A FINIR
 
@@ -4515,7 +2481,7 @@ int NextDyck(int *X,int n)
 }
 
 
-int flip(query* const Q)
+int flip(query* Q)
 /*
   Q->rep[i] = mot de Dyck = [ 1 0 1 1 0 0 ]. Ici n est le nombre de 1
   du mot = Q->param[0]-2 = 3.  Le mot représente un arbre binaire
@@ -4609,7 +2575,7 @@ int flip(query* const Q)
 }
 
 
-int linegraph(query* const Q)
+int linegraph(query* Q)
 /*
   Chaque sommet i possède 2 couleurs prises dans [0,k[. Les sommets i
   et j sont adjacents si une couleur de l'un est une couleur de
@@ -4648,7 +2614,7 @@ int linegraph(query* const Q)
 }
 
 
-int ringarytree(query* const Q)
+int ringarytree(query* Q)
 /*
   Utilise i<j.
 
@@ -4814,7 +2780,7 @@ int n_rectree(int const h,int const *f,int const d){
 }
 
 
-int rectree(query* const Q)
+int rectree(query* Q)
 /*
   Utilise i<j.
 
@@ -4902,7 +2868,7 @@ int rectree(query* const Q)
 }
 
 
-int rarytree(query* const Q)
+int rarytree(query* Q)
 /*
   Utilise Q->rep[0] pour le père. Les sommets sont numérotés selon un
   DFS modifié: on pose les fils avant la récursivité (voir Dyck()).
@@ -4938,7 +2904,7 @@ int rarytree(query* const Q)
 }
 
 
-int ktree(query* const Q)
+int ktree(query* Q)
 /*
   Q->rep[i][0...k[ sont les k pères du sommet i. Cette fonction
   utilise un 3e paramètre caché, Q->param[2] qui vaut 0, 1 ou 2
@@ -5005,7 +2971,7 @@ int ktree(query* const Q)
 }
 
 
-int apollonian(query* const Q)
+int apollonian(query* Q)
 /*
   Utilise Q->rep pour la représentation implicite, Q->rep[i][0..2]
   sont les 3 pères du sommet i. On pourrait factoriser avec polygon().
@@ -5090,7 +3056,7 @@ int apollonian(query* const Q)
 }
 
 
-int polygon(query* const Q)
+int polygon(query* Q)
 /*
   Utilise Q->rep pour la représentation implicite. Chaque sommet u
   possède 2 pères: Q->rep[u][0] et Q->rep[u][1].
@@ -5181,7 +3147,7 @@ int polygon(query* const Q)
 }
 
 
-int treep(query* const Q)
+int treep(query* Q)
 /*
   Utilise Q->wrap. Q->wrap[i] = père de i dans l'arbre.  Les feuilles
   de cet arbre sans sommet de degré deux sont les sommets de numéro <
@@ -5286,7 +3252,7 @@ int treep(query* const Q)
 }
 
 
-int halin(query* const Q)
+int halin(query* Q)
 /*
   Utilise treep().
 */
@@ -5299,7 +3265,7 @@ int halin(query* const Q)
 }
 
 
-int permutation(query* const Q)
+int permutation(query* Q)
 /*
   Utilise wrap, wrap[i] = permutation du sommet i.
 */
@@ -5328,7 +3294,7 @@ int permutation(query* const Q)
 }
 
 
-int interval(query* const Q)
+int interval(query* Q)
 /*
   A chaque sommet i correspond un intervalle [a,b] de [0,2n[, avec
   a=Q->rep[i][0] et b=Q->rep[i][1].
@@ -5369,7 +3335,7 @@ int interval(query* const Q)
 }
 
 
-int circle(query* const Q)
+int circle(query* Q)
 /*
   Graphe d'inclusion d'intervalle de [0,2n[, avec a=Q->rep[i][0] et
   b=Q->rep[i][1].
@@ -5384,7 +3350,7 @@ int circle(query* const Q)
 }
 
 
-int sat(query* const Q)
+int sat(query* Q)
 /*
   Utilise: i<j.
 
@@ -5423,7 +3389,7 @@ int sat(query* const Q)
 }
 
 
-int gpetersen(query* const Q)
+int gpetersen(query* Q)
 /*
   Utilise i<j.
   u_i dans [0,n[ et v_i dans [n,2n[, Q->n=2n.
@@ -5459,7 +3425,7 @@ int gpetersen(query* const Q)
 }
 
 
-int antiprism(query* const Q)
+int antiprism(query* Q)
 {
   if(Q->code==QUERY_ADJ)
     if(Q->j==Q->param[0]+(Q->i+1)%Q->param[0]) RET_a(1);
@@ -5467,7 +3433,7 @@ int antiprism(query* const Q)
 }
 
 
-int deltohedron(query* const Q)
+int deltohedron(query* Q)
 /*
   Utilise i<j.
   Les sommets de [0,n[ forme le cycle avec n=Q->param[0].
@@ -5492,7 +3458,7 @@ int deltohedron(query* const Q)
 }
 
 
-int helm(query* const Q)
+int helm(query* Q)
 /*
   Utilise i<j.
   On pourrait faire "wheel n -star -1".
@@ -5516,7 +3482,7 @@ int helm(query* const Q)
 }
 
 
-int haar(query* const Q)
+int haar(query* Q)
 /*
   Utilise i<j.
   Utilise un paramètre auxiliaire Q->param[1].
@@ -5540,7 +3506,7 @@ int haar(query* const Q)
 }
 
 
-int turan(query* const Q)
+int turan(query* Q)
 /*
   Utilise i<j.
 */
@@ -5561,7 +3527,7 @@ int turan(query* const Q)
 }
 
 
-int kneser(query* const Q)
+int kneser(query* Q)
 /*
   Q->rep[i][0..k[ sont les ensembles représentant les sommets.
 */
@@ -5613,7 +3579,7 @@ int kneser(query* const Q)
 }
 
 
-int rig(query* const Q)
+int rig(query* Q)
 /*
   Q->rep[i][0] = taille t_i de l'ensemble associé au sommet i
   Q->rep[i][1...t_i] = ensemble associé au sommet i
@@ -5762,7 +3728,7 @@ int tree_fibo_rec(query* const Q,int const code,int n)
 }
 
 
-int tree_fibo(query* const Q)
+int tree_fibo(query* Q)
 /*
   Graphe orienté.
   Utilise tree_fibo_rec().
@@ -5854,7 +3820,7 @@ int tree_part_rec(query* const Q,int const code,int n,int k)
 }
 
 
-int tree_part(query* const Q)
+int tree_part(query* Q)
 /*
   Graphe orienté.
   Utilise tree_part_rec().
@@ -5929,7 +3895,7 @@ int tree_binom_rec(query* const Q,int const code,int n,int k)
 }
 
 
-int tree_binom(query* const Q)
+int tree_binom(query* Q)
 /*
   Graphe orienté.
   Utilise tree_binom_rec().
@@ -5970,7 +3936,7 @@ int tree_binom(query* const Q)
 }
 
 
-int bdrg(query* const Q)
+int bdrg(query* Q)
 /*
   Utilise load().
 
@@ -6076,7 +4042,7 @@ int bdrg(query* const Q)
   }
 
 
-int fdrg(query* const Q)
+int fdrg(query* Q)
 /*
   Utilise load().
 
@@ -6447,7 +4413,7 @@ int seg_intersection(point p1,point q1,point p2,point q2){
 }
 
 
-int rlt(query* const Q)
+int rlt(query* Q)
 /*
   Utilise load().
 
@@ -6575,7 +4541,7 @@ int rlt(query* const Q)
 }
 
 
-int mikado(query* const Q)
+int mikado(query* Q)
 /*
   À FINIR.
 
@@ -6658,7 +4624,7 @@ int mikado(query* const Q)
 }
 
 
-int kout(query* const Q)
+int kout(query* Q)
 /*
   Modifie Q->i et Q->j.
   Marche aussi en orienté.
@@ -6714,7 +4680,7 @@ int kout(query* const Q)
 }
 
 
-int expander(query* const Q)
+int expander(query* Q)
 /*
   Q->rep[i]=tableau des k>0 successeurs de i. Il est possible que le même
   voisin apparaisse plusieurs fois dans Q->rep[i].
@@ -6765,7 +4731,7 @@ int expander(query* const Q)
 }
 
 
-int margulis(query* const Q)
+int margulis(query* Q)
 {
   int const n=Q->param[0];
   switch(Q->code){
@@ -6957,7 +4923,7 @@ static inline string ComputeName(query* const Q, int const i)
 }
 
 
-void Out(query* const Q)
+void Out(query* Q)
 /*
   Affiche l'arête i-j suivant le format SETT.format.  Attention ! Il est
   possible que Q->code soit modifié (en QUERY_NAME).

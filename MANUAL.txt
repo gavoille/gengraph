@@ -2293,9 +2293,9 @@ GRAPHES
 
 ....  chess p q x y
 
-         Graphe composé de p x q sommets représentant les cases d'un
-         échiquier p x q, deux cases étant connectée s'il existe un
-         déplacement d'une case vers l'autres avec un saut de x cases
+         Graphe composé de p × q sommets représentant les cases d'un
+         échiquier p × q, deux cases étant connectées s'il existe un
+         déplacement d'une case vers l'autre avec un saut de x cases
          selon un axe et y selon un autre. Le "knight graph" classique
          est donc un "chess 8 8 2 3", et "chess n 2 1 0" correspond à
          "ladder n".

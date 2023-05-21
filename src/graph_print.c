@@ -1,5 +1,5 @@
-#include "graph.h"
 #include "settings.h"
+#include "graph_output.h"
 
 
 void PrintGraphList(graph const* G)

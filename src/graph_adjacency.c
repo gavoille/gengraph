@@ -3,9 +3,6 @@
           FONCTIONS adj()
 ***********************************/
 
-// Pour avoir la liste de toutes les fonctions d'adjacence:
-// grep '^int.*(query\* const Q)' gengraph.c
-
 #include "graph_adjacency.h"
 
 
@@ -14,7 +11,7 @@ extern inline double Norme_dxy(double dx, double dy);
 extern inline double dist_ij(query const* Q);
 
 
-double distgone(const query* Q, int i, int p, int k, double w)
+double distgone(query const* Q, int i, int p, int k, double w)
 /*
   Calcule la distance P_i(u,v) entre les points u=(Q->xpos[Q->i],
   Q->ypos[Q->i]) et v=(Q->xpos[Q->j], Q->ypos[Q->j]). Elle n'est pas

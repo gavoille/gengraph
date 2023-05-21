@@ -127,7 +127,7 @@ inline double dist_ij(query const* Q)
                    fabs(Q->ypos[Q->i]-Q->ypos[Q->j]));
 }
 
-double distgone(const query* Q, int i, int p, int k, double w);
+double distgone(query const* Q, int i, int p, int k, double w);
 
 double func1(double k, void const* n);
 

@@ -5,6 +5,10 @@
 #include "common.h"
 
 
+#define DIMAX       64 // dimension maximum pour un graphe (hypercube, pancake...)
+#define SURFACEMAX 256 // nombre maximum de coutures d'une surface
+
+
 /*
   Ajoute une arête uv au graphe G à la fin des listes de u et de v, en
   supposant qu'il y a assez de place. Attention ! seuls les champs
@@ -12,11 +16,11 @@
   G->m, G->sort n'est pas conservée.
 */
 #define ADD_EDGE(G,u,v)         \
-  do{ ADD_ARC(G,u,v); ADD_ARC(G,v,u); }while(0)
+  do { ADD_ARC(G,u,v); ADD_ARC(G,v,u); } while(false)
 
 /* Comme ADD_EDGE, mais sans ajouter u à la liste de v. */
 #define ADD_ARC(G,u,v)           \
-  do{ G->L[u][G->d[u]++]=v; }while(0)
+  do { G->L[u][G->d[u]++]=v; } while(false)
 
 
 /* graphe ou famille de graphes */
@@ -47,7 +51,7 @@ typedef int test(graph*);
 
 
 /* chemin simple d'un graphe G */
-typedef struct{
+typedef struct {
   int n;  /* nombre de sommets du chemin */
   int *P; /* liste ordonnée des sommets du chemin */
   int *V; /* V[u]=i si le sommet u de G est le i-ème (i dans [0,G->n[)
@@ -58,7 +62,7 @@ typedef struct{
 
 
 /* token pour le type "list" */
-enum{
+enum {
   T_NODE,  // item est un sommet u
   T_EDGE,  // item est un sommet v connecté au précédent de la liste par une arête: u-v
   T_ARC,   // item est un sommet v connecté au précédent de la liste par un arc: u->v
@@ -74,8 +78,8 @@ enum{
 };
 
 
-/* code pour les fonctions de hashage */
-enum{
+/* code pour les fonctions de hachage */
+enum {
   H_PRIME,
   H_SHUFFLE,
   H_MIX,
@@ -84,7 +88,7 @@ enum{
 
 
 /* code pour les normes et graphes géométriques */
-enum{
+enum {
   NORM_FAIL,  // norme indéterminée
   NORM_L1,    // norme L1
   NORM_L2,    // norme L2
@@ -92,6 +96,80 @@ enum{
   NORM_LMIN,  // norme Lmin
   NORM_POLY,  // norme polygonale
   NORM_HYPER, // norme hyperbolique
+};
+
+
+/*
+  Codes pour les algorithmes via l'option -check. La variable CHECK
+  vaut l'une de ces constantes. Par défaut, CHECK=CHECK_OFF(=0). Si
+  CHECK>0, alors le graphe sera stocké en mémoire. Si
+  CHECK>1=CHECK_ON, alors en plus l'algorithme spécifique sera
+  appliqué au graphe de sortie.
+*/
+enum {
+  CHECK_OFF=0, // valeur par défaut
+  CHECK_ON,    // graphe chargé en mémoire
+  // liste des algorithmes
+  CHECK_BFS,
+  CHECK_DFS,
+  CHECK_NCC,
+  CHECK_BELLMAN,
+  CHECK_STRETCH,
+  CHECK_DEGENERATE,
+  CHECK_PRUNE,
+  CHECK_GCOLOR,
+  CHECK_DEG,
+  CHECK_ISO,
+  CHECK_SUB,
+  CHECK_ISUB,
+  CHECK_MINOR,
+  CHECK_TWDEG,
+  CHECK_TW,
+  CHECK_PS1,
+  CHECK_PS1b,
+  CHECK_PS1c,
+  CHECK_PS1x,
+  CHECK_GIRTH,
+  CHECK_RADIUS,
+  CHECK_BALL,
+  CHECK_DIAMETER,
+  CHECK_VOLM,
+  CHECK_PATHS,
+  CHECK_MAINCC,
+  CHECK_SUBDIV,
+  CHECK_KCOLOR,
+  CHECK_KCOLORSAT,
+  CHECK_KINDEPSAT,
+  CHECK_INFO,
+  CHECK_SIMPLIFY,
+  CHECK_RS_CLUSTER,
+  CHECK_RS_DCR,
+  CHECK_RS_AGMNT,
+  CHECK_RS_TZRPLG,
+  CHECK_RS_BC,
+  CHECK_RS_HDLBR,
+};
+
+
+/*
+  Codes pour la variable XYtype indiquant le type de
+  distribution/génération des points (xpos,ypos) des graphes
+  géométriques.
+*/
+enum {
+  XY_FILE,    // points lus à partir d'un fichier
+  XY_UNIF,    // points selon une loi uniforme
+  XY_PLAW,    // points selon une loi en puissance
+  XY_PERM,    // points selon une permutation 𝜋, (i,𝜋(i))
+  XY_MESH,    // points sur une grille Xmesh x Ymesh
+  XY_CIRCLE,  // points aléatoires sur un cercle de rayon 1
+  XY_CYCLE,   // points réguliers sur un cercle de rayon 1
+  XY_RPOLY,   // points aléatoire dans un polygone convexe régulier
+  XY_DISK,    // points dans le disque unité triés selon l'angle
+  XY_HYPER,   // points selon une loi en puissance dans le disque unité
+  XY_CONVEX,  // points dans le disque en position convexe
+  XY_CONVEX2, // variante de XY_CONVEX
+  XY_USER,    // points définis par la fonction d'adjacence
 };
 
 

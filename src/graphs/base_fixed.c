@@ -1,13 +1,8 @@
-/***********************************
-           GRAPHES DÉFINIS
-      À PARTIR D'UN TABLEAU FIXE
-***********************************/
-
-#include "graph_from_array.h"
-#include "graph_adjacency.h"
+#include "graphs.h"
+#include "../graph_adjacency.h"
 
 
-enum{
+enum {
   GFA_END   = -1, // fin du graphe
   GFA_CUT   = -2, // fin d'une séquence
   GFA_PATH  = -3, // chemin de sommets consécutifs
@@ -19,7 +14,7 @@ enum{
 
 int GraphFromArray(query* Q, int const* T)
 /*
-  Fonction d'adjacence générique permettant pour des graphes de petite
+  Fonction d'adjacence générique pour des graphes de petite
   taille et sans paramètre. Plutôt que d'utiliser une matrice ou une
   liste, c'est un tableau T qui définit les adjacences du graphe.
 

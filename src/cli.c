@@ -1,6 +1,7 @@
 #include "cli.h"
 #include "cli_manual.h"
 #include "settings.h"
+#include "graph_output.h"
 
 
 double VSIZESTD=0.05, VSIZEXY=0.12, LEN=1.0;
@@ -115,76 +116,29 @@ extern inline void CheckError(bool check, int errorNum);
 
 cstring GetDataFilePath(cstring filename)
 {
+  extern cstring PATH_TO_ROOT, DATA_PATH;
+  extern bool PATHS_ARE_RELATIVE;
   static cmd_string filePath;
-  extern cstring DATAPATH;
-  sprintf(filePath, "%s/%s", DATAPATH, filename);
+  if (PATHS_ARE_RELATIVE) {
+    cstring lastSep = strrchr(CLI.argv[0], '/');
+    if (lastSep == NULL) {
+      lastSep = strrchr(CLI.argv[0], '\\');
+    }
+    if (lastSep != NULL) {
+      snprintf(filePath, CMDMAX, "%.*s/%s/%s/%s", (int)(lastSep - CLI.argv[0]), CLI.argv[0], PATH_TO_ROOT, DATA_PATH, filename);
+      return filePath;
+    }
+    static bool alreadyWarned = false;
+    if (!alreadyWarned) {
+      fprintf(stderr, "\33[33;1mAvertissement :\33[0m Le programme est compilé pour utiliser des chemins de dossiers relatifs\n"
+        "   pour trouver ses fichiers de données, mais il est impossible de trouver\n"
+        "   dans quel dossier il se trouve lui-même.\n"
+        "   Les fichiers seront cherchés dans « %s ».\n", DATA_PATH);
+      alreadyWarned = true;
+    }
+  }
+  snprintf(filePath, CMDMAX, "%s/%s", DATA_PATH, filename);
   return filePath;
-}
-
-
-void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d, cstring f)
-/*
-  Écrit dans S le nom représenté par les n premiers entiers (chiffres)
-  du tableau R. Les chiffres sont séparées par la chaîne "sep" (qui
-  peut être vide pour signifier qu'il n'y a pas de séparation). Le mot
-  est parenthésé par la chaîne "par" qui peut soit être vide soit
-  avoir deux caractères: par[0]=parenthèse gauche (ouvrante),
-  par[1]=parenthèse droite (fermante). Si d>0, les chiffres de R sont
-  écrits dans le sens croissant des indices (vers la droite), sinon
-  c'est dans le sens des indices décroissant (sens normal des
-  nombres). La chaîne f indique le format d'affichage (avec printf) de
-  l'entier R[i]. En général, il s'agit de "%i".
-
-  Ex: R={3,6,1}, n=3, f="%i".
-   si d=1, sep="," et par="{}" alors S="{3,6,1}"
-   si d=1, sep="-" et par=""   alors S="3-6-1"
-   si d=1, sep=""  et par=""   alors S="361"
-   si d=0, sep=""  et par=""   alors S="163"
-*/
-{
-  int i,b,c;
-  int p=!ESTVIDE(par); /* p=0 ou 1=nombre de caractères écrits dans S */
-
-  if(d>0) c=1,i=0,b=n;
-  else c=-1,i=n-1,b=-1;
-
-  /* parcourt R dans un sens ou l'autre */
-  VIDE(S); /* vide la chaîne S */
-  while(i!=b){
-    p+=sprintf(S+p,f,R[i]);
-    CheckError(p>NAMEMAX,17);
-    i += c;
-    if(i!=b) p+=sprintf(S+p,"%s",sep);
-  }
-
-  /* met les parenthèses ? */
-  if(!ESTVIDE(par)){
-    S[0]=par[0];
-    S[p]=par[1];
-    S[p+1]='\0';
-  }
-}
-
-void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d)
-/*
-  Comme name_vector(...,n,sep,par,d,"%i") sauf que S est l'écriture de
-  l'entier u écrit en base b. Si n<=0, alors on calcule n comme étant
-  le nombre chiffres pour écrire u en base b. Autrement dit, u sera
-  écrit dans ce cas sur un nombre variable de chiffres.
-
-  Ex: u=361, b=10 et d=0.
-   si n=3, sep="," et par="{}" alors S="{3,6,1}"
-   si n=4, sep="-" et par=""   alors S="0-3-6-1"
-   si n=4, sep=""  et par=""   alors S="0361"
-   si n=0, sep=""  et par=""   alors S="361"
-*/
-{
-  if(b<2) return;
-  int R[NAMEMAX],i=0;
-  do R[i++]=u%b, u/=b; while(u>0); // écrit au moins un chiffre
-  if(n<=0) n=i; // n=i=nombre chiffres écrits dans R
-  else for(;i<n;i++) R[i]=0; // sinon remplit le reste avec des 0
-  name_vector(S,R,n,sep,par,d,"%i");
 }
 
 
@@ -297,7 +251,7 @@ void Grep(int argNum)
     print_manual_section(manual, lastHeadingPos);
     printf("\n");
   } else {
-    printf("\33[31;1mErreur :\33[0m argument incorrect. Aide sur « %s » non trouvée.\n", word);
+    fprintf(stderr, "\33[31;1mErreur :\33[0m argument incorrect. Aide sur « %s » non trouvée.\n", word);
   }
   fclose(manual);
 
@@ -428,7 +382,7 @@ void ListGraphs(void)
     }
   }
   if (nbGraphs == 0) {
-    printf("\33[31;1mErreur :\33[0m aucun graphe n'a été trouvé dans le manuel.\nVeuillez réinstaller l'application.\n");
+    fprintf(stderr, "\33[31;1mErreur :\33[0m aucun graphe n'a été trouvé dans le manuel.\nVeuillez réinstaller l'application.\n");
   } else {
     fclose(manual);
     SetPrintToLess();
@@ -465,7 +419,7 @@ void Version(void)
     cstring beforeVersionStr = " – v",
       beforeVersionPtr = strstr(line, beforeVersionStr);
     if (beforeVersionPtr == NULL) {
-      printf("\33[31;1mErreur :\33[0m impossible de trouver le numéro de version dans le manuel.\n"
+      fprintf(stderr, "\33[31;1mErreur :\33[0m impossible de trouver le numéro de version dans le manuel.\n"
         "Veuillez réinstaller l'application.\n");
     } else {
       cstring versionPtr = beforeVersionPtr + strlen(beforeVersionStr),

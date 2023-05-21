@@ -3,8 +3,23 @@
 
 
 #include "graph.h"
-#include "cli.h"
 
+
+#define PARMAX      64
+/* C'est le nombre maximum de paramètres pour un graphe ayant un
+   nombre de paramètres fixés (non variable). Le plus grand nombre de
+   paramètres pour un tel graphe est de 62 (graphe kakutami_7x+1). */
+
+#define NAMEMAX    256
+/* C'est le nombre maximum de caractères pour un nom de sommet
+   y compris le "\0" terminal. Il faut que cela soit suffisament grand
+   pour contenir un double, entier ou caractères simple, 20 caractères
+   en pratique suffisent. */
+
+
+typedef struct _query query;
+
+typedef int adjacence(query*);
 
 /*
   Structure utilisée pour l'évaluation d'un graphe et aussi le rendu
@@ -12,11 +27,9 @@
   effectués par les fonctions d'adjacence ne devraient utiliser que
   les éléments de cette structure. Ce n'est pas encore le cas à 100%.
 */
-
-typedef struct _query query;
 struct _query {
   short code; // type de requête, voir enum{ QUERY_... }
-  int (*adj)(query* const); // fonction d'adjacence
+  adjacence *adj; // fonction d'adjacence
   unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
   int i,j; // sommet i et sommet j
   int directed; // graphe orienté ou non, =0 par défaut
@@ -51,13 +64,8 @@ struct _query {
   int error; // code d'erreur, 0 si tout est ok, >0 sinon
 };
 
-
-typedef int adjacence(query* const);
-
-
 /* codes de requête/erreur pour les fonctions d'adjacence */
-
-enum{
+enum {
   QUERY_INIT,  // résultat dans ->n, initialise la fonction
   QUERY_END,   // termine la fonction
   QUERY_ADJ,   // résultat dans ->a
@@ -74,13 +82,16 @@ enum{
 
 
 query *new_query(void);
-void free_query(query* const Q);
+void free_query(query* Q);
 
-int InitXY(query* const Q);
-int LoadXY(query* const Q, cstring file);
+int InitXY(query* Q);
+int LoadXY(query* Q, cstring file);
 
-double PosAspect(const query* Q);
-void BoundingBox(const query* Q);
+double PosAspect(query const* Q);
+void BoundingBox(query const* Q);
+
+void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d, cstring f);
+void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d);
 
 
 #endif
