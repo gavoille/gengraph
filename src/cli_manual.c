@@ -83,7 +83,7 @@ void _print_between_patterns(cstring str, int nb_patterns, cstring seps_and_pats
 {
   for (int pat_num = 0; pat_num < nb_patterns; ++pat_num) {
     printf("%s", seps_and_pats[pat_num][0]);
-    char pattern[strlen(seps_and_pats[pat_num][1] + 3)];
+    char pattern[strlen(seps_and_pats[pat_num][1]) + 3];
     sprintf(pattern, "%s%%n", seps_and_pats[pat_num][1]);
     int len = -1;
     sscanf(str, pattern, &len);

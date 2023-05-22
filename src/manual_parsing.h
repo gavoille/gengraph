@@ -71,7 +71,7 @@ void _print_indented(FILE * input_file, int indent, char * line, text_processor 
 
 
 extern cstring heading_prefixes[];
-extern int heading_prefixes_len[];
+extern int heading_prefixes_len[], heading_levels_nb;
 
 extern ReplacementData remove_delimiters;
 

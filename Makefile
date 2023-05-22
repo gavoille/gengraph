@@ -80,7 +80,7 @@ include $(DEPFILES)
 
 .SECONDEXPANSION:
 
-$(OBJDIR)/%.o: src/%.c | $$(dir $(OBJDIR)/%.o _build/obj/deps/%.dep)
+$(OBJDIR)/%.o: src/%.c | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps/%.dep)
 	$(COMPILE.c) $(OUTPUT_OPTION) $(DEPFLAGS) $<
 
 .ONESHELL:

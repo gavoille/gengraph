@@ -3,11 +3,12 @@
 © Cyril Gavoille
 
 Petit programme libre en ligne de commande permettant de générer
-des graphes en texte brut ainsi qu’au format DOT. Grâce à
-[Graphviz](https://graphviz.org/), il est possible de convertir
-les fichiers .dot en PDF, Xfig, SVG, PNG et d’autres pour
-visualiser votre graphe. Un autre format proposé est celui d’un
-document HTML utilisant [vis.js](http://visjs.org/).
+des graphes en texte brut ainsi qu’au format
+[DOT](https://graphviz.org/doc/info/lang.html) de Graphviz.
+Grâce à ce dernier, il est possible d’obtenir des représentations
+des graphes aux formats PDF, Xfig, SVG, PNG et d’autres afin de
+les visualiser. Un autre format proposé est celui de document HTML
+utilisant [vis.js](http://visjs.org/).
 
 ## Utilisation
 
@@ -56,7 +57,7 @@ l’historique. Cela a été mis en place parce que le créateur de GenGraph
 aime travailler avec un seul fichier.
 
 La seconde ligne met à jour les fichiers de `src/` à partir de la
-lecture de `gengraph.c`; plus précisément, les fichiers dont le contenu
+lecture de `gengraph.c` ; plus précisément, les fichiers dont le contenu
 n’est pas strictement identique sont *écrasés* (le script ne cherche pas
 à savoir quelle est la modification la plus récente). Puis le programme
 et la documentation sont compilés.
@@ -66,7 +67,7 @@ directement. Ainsi, les numéros de ligne donnés lors de la compilation
 ne s’y rapportent pas (actuellement) : vous devez consulter les fichiers
 du dossier `src/` (ou faire un calcul) pour savoir quelle ligne est visée.
 
-### Vérification de la complétude du manuel
+### Comparer le code source avec les sections du manuel
 
 Le script `manual-vs-source.awk` est prévu pour cela, mais il est
 actuellement obsolète. Il pouvait être utilisé ainsi :
@@ -80,8 +81,8 @@ awk -f tools/manual-vs-source.awk gengraph.c
 Elle n’est pas encore choisie, mais il s’agira très certainement
 d’une licence de logiciels libres au moins assez permissive.
 
-## Contributeurs principaux
+## Contributeurs
 
 - Cyril Gavoille : créateur du projet, Professeur au LaBRI, Université de Bordeaux
-- Sylvain Chiron : étudiant à l’Université de Bordeaux, a travaillé avec Cyril
-  lors d’un stage au printemps 2023
+- Sylvain Chiron : étudiant à l’Université de Bordeaux, a fait un stage
+  sous la tutelle de Cyril au printemps 2023

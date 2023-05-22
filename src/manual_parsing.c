@@ -1,8 +1,8 @@
 #include "manual_parsing.h"
 
 
-cstring heading_prefixes[] = { NULL, "", "   ", "....  ", "....     " };
-int heading_prefixes_len[] = { 0, 0, 3, 6, 9 };
+cstring heading_prefixes[] = { NULL, "", "   ", "....  ", "....     ", "....        " };
+int heading_prefixes_len[] = { 0, 0, 3, 6, 9, 12 }, heading_levels_nb = ARRAY_SIZE(heading_prefixes) - 1;
 
 InitReplacementData(remove_delimiters, (
     { "....", "" },
@@ -12,8 +12,8 @@ InitReplacementData(remove_delimiters, (
     { "[[", "" }, { "]]", "" },
   ), "\\");
 InitReplacementData(id_repl_data, (
-    { " [", "", "", .callback = &same_text }, { "]" },
-    { " <", "", "", .callback = &same_text }, { ">" },
+    { " [", "", "", .callback = &same_text }, { "[" }, { "]" },
+    { " <", "", "", .callback = &same_text }, { "<" }, { ">" },
     { " ", "_" }, { " ", "_" },
   ));
 

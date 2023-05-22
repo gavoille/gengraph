@@ -120,7 +120,7 @@ DESCRIPTION
          deux sommets (d'identifiant 17) ainsi qu'un cycle orienté à
          trois sommets (d'identifiant 22).
 
-   COMMENT FONCTIONNE LE GÉNÉRATEUR ?
+   COMMENT FONCTIONNE LE GÉNÉRATEUR ?
 
          Pour chaque graphe, une fonction adj(i, j) est définie. Elle
          indique si les sommets i et j (entiers entre 0 et n-1) sont
@@ -175,9 +175,12 @@ OPTIONS
          Ex : gengraph
               gengraph ? arbre
               gengraph ktree ?
+              gengraph gabriel
               gengraph ? hedron | tee
               gengraph ? planaire | sed "s,\x1B\[[0-9;]*[a-zA-Z],,g" > planaires.txt
-              gengraph gabriel
+
+         La dernière commande supprime les codes ANSI de formatage du manuel
+         prévus pour le terminal, et enregistre le résultat dans un fichier.
 
          !'!Attention :!'! Le caractère ``?`` est un méta-caractère
          pour la plupart des interpréteurs de commandes. Il risque d'être
@@ -207,12 +210,12 @@ OPTIONS
          arcs possibles, l'option ``-undirected`` permettant de revenir à la
          situation par défaut, soit en testant les n(n-1)/2 paires de
          sommets. Les boucles peuvent être testées ou pas grâce à
-         l'option -loop. En format standard ou DOT, un arc apparaît
-         comme i->j au lieu de i-j ou i--j pour une arête. Tous les
-         graphes ne sont pas forcément définis pour fonctionner comme
-         espéré avec l'option ``-directed`` car certaines fonctions
+         l'option [[``-loop``]]. En format standard ou DOT, un arc apparaît
+         comme ``i->j`` au lieu de ``i-j`` ou ``i--j`` pour une arête. Tous
+         les graphes ne sont pas forcément définis pour fonctionner comme
+         espéré avec l'option [[``-directed``]] car certaines fonctions
          d'adjacence supposent que i<j et l'option par défaut
-         (-undirected). Avec ``-directed``, la plupart des graphes vont
+         (``-undirected``). Avec ``-directed``, la plupart des graphes vont
          apparaître comme orientés symétriques. L'option ``-directed``
          active l'option ``-loop 1``.
 
@@ -231,9 +234,9 @@ OPTIONS
          graphe généré. L'option par défaut pour les graphes
          non orientés est p=0, et pour les graphes orientés c'est
          p=1. Pour qu'une boucle apparaisse avec p=1, il faut que le
-         graphe définisse l'adjacence i-i ou i->i. Pour p=2, une boucle
-         à chaque sommet sera générée, même si le graphe ne définit pas
-         cette adjacence. L'option ``-loop`` étant modifiée par
+         graphe définisse l'adjacence ``i-i`` ou ``i->i``. Pour p=2, une
+         boucle à chaque sommet sera générée, même si le graphe ne définit
+         pas cette adjacence. L'option ``-loop`` étant modifiée par
          [[``-directed``]] et ``-undirected``, elle doit être placée après
          pour avoir un effet.
 
@@ -243,7 +246,7 @@ OPTIONS
 
 ....  ``-dele <p>``
 
-         Permet de supprimer chaque arête du graphe générée avec
+         Permet de supprimer chaque arête du graphe généré avec
          probabilité p.
 
 ....  ``-delv <p>``
@@ -253,7 +256,7 @@ OPTIONS
          p. Si p est un entier <0, alors exactement |p| sommets sont
          supprimés uniformément aléatoirement. Dans tous les cas, si k
          sommets sont supprimés, alors le nom des sommets restants est
-         dans l'intervalle [0,n-k[ où n est le nombre initial de sommets
+         dans l'intervalle [0;n-k[ où n est le nombre initial de sommets
          du graphe. Les noms des sommets sont donc éventuellement
          renumérotés. Voir aussi les options [[``-permute``]] et
          [[``-shift``]]. Bien sûr, la fonction d'adjacence est appliquée
@@ -265,35 +268,39 @@ OPTIONS
          précisément, si {i,j} est une arête du graphe original G, alors
          avec probabilité p l'arête affichée est {i,k} au lieu de {i,j}
          où k est un sommet choisi uniformément parmi les sommets du
-         graphe G. Si l'arête {i,j} est supprimée par -dele ou si le
-         sommet i est supprimé par -delv, la redirection n'a pas lieu.
-         Cette option est appliquée après l'option -not. Le graphe G
-         tient donc compte de -not avant de rediriger ses arêtes.
+         graphe G. Si l'arête {i,j} est supprimée par [[``-dele``]] ou si
+         le sommet i est supprimé par [[``-delv``]], la redirection n'a
+         pas lieu. Cette option est appliquée après l'option [[``-not``]].
+         Le graphe G tient donc compte de -not avant de rediriger ses
+         arêtes.
 
 ....  ``-star <n>``
+
+         [Ne fonctionne plus depuis la v4.5. Sera rétabli ultérieurement.]
 
          Ajoute n sommets pendant (degré 1) aux sommets du graphe. Si
          n>0, alors n représente le nombre total de sommets ajoutés,
          chacun des n sommets étant connectés aléatoirement uniformément
          aux sommets du graphe original. Si n<0, alors |n| sommets sont
-         ajoutés à chacun des sommets du graphe. [Cette option n'est
-         plus effective depuis v4.5. Elle le sera de nouveau dans une
-         prochaine version.]
+         ajoutés à chacun des sommets du graphe.
 
 ....  ``-apex <n>``
 
+         [Ne fonctionne plus depuis la v4.5. Sera rétabli ultérieurement.]
+
          Ajoute n sommets universels, donc connectés à tous les sommets
-         du graphe. [Cette option n'est plus effective depuis v4.5. Elle
-         le sera de nouveau dans une prochaine version.]
+         du graphe.
 
 ....  ``-seed <s>``
 
-         Permet d'initialiser le générateur aléatoire avec la graine s,
-         permettant de générer plusieurs fois la même suite aléatoire.
-         Par défaut, la graine est initialisée par une combinaison du
-         numéro de processus de la commande et le temps. Donc le
+         Permet d'initialiser le générateur d'aléatoire avec la graine s,
+         ce qui donne la possibilité de retrouver une suite aléatoire.
+         Par défaut, la graine est initialisée avec une combinaison du
+         numéro de processus de la commande et le temps, de sorte que le
          programme génère par défaut des suites différentes à chaque
-         lancement. Le générateur est initialisé lorsque l'option est
+         lancement.
+
+         Le générateur est initialisé lorsque l'option est
          lue sur la ligne de commande. Le comportement du programme peut
          donc être affecté suivant son ordre d'apparition. Cependant le
          graphe est généré après l'analyse de la ligne de commande.
@@ -304,15 +311,15 @@ OPTIONS
          ligne. Cette option n'a pas de signification particulière en
          dehors des formats standard et DOT. Par exemple, ``-width 1``
          affiche une arête (ou un sommet isolé) par ligne. L'option
-         ``-width 0`` affiche tout sur une seule ligne. La valeur par défaut
-         est 12.
+         ``-width 0`` affiche tout sur une seule ligne.
+         La valeur par défaut est 12.
 
 ....  ``-shift <s>``
 
-         Permet de renuméroter les sommets à partir de l'entier s
-         positif. La valeur par défaut est 0. L'intérêt de cette
-         option est de pouvoir réaliser des unions de graphes simplement
-         en renumérotant les sommets et en concaténant les fichiers aux
+         Permet de renuméroter les sommets à partir de l'entier positif
+         s. La valeur par défaut est 0. L'intérêt de cette option est de
+         pouvoir réaliser des unions de graphes simplement en
+         renumérotant les sommets et en concaténant les fichiers aux
          formats standard ou list. Cette option n'a pas d'effet pour
          les formats de sortie de type matrice.
 
@@ -320,10 +327,11 @@ OPTIONS
 
          Permute aléatoirement uniformément le nom des sommets
          lorsqu'ils sont affichés (ou chargés en mémoire dans le cas
-         d'options -check), et donc après la génération du graphe. Les
-         numéros restent dans l'intervalle initial qui, sauf si l'option
-         ``-shift`` a été utilisée, est [0,n[ où n est le nombre de sommets
-         du graphe réellement généré. Voir aussi l'option [[``-label``]].
+         d'options [[``-check``]]), et donc après la génération du graphe.
+         Les numéros restent dans l'intervalle initial qui, sauf si l'option
+         [[``-shift``]] a été utilisée, est [0,n[ où n est le nombre de
+         sommets du graphe réellement généré. Voir aussi l'option
+         [[``-label``]].
 
 ....  ``-header``
 
@@ -336,17 +344,16 @@ OPTIONS
 
          Pour les formats standard et DOT, le nombre d'arêtes (et les
          degrés min et max) n'est pas déterminé avant l'affichage du
-         graphe. Pour cette raison ces nombres ne sont affichés qu'après
+         graphe. Pour cette raison, ces nombres ne sont affichés qu'après
          le graphe. Pour n'avoir que les informations sur le graphe,
-         utiliser ``-header`` avec l'option ``-format no``.
+         utiliser ``-header`` avec l'option ``[[-format]] no``.
          Voir aussi [[``-check info``]].
 
 ....  ``-caption <title>``
 
          Permet d'ajouter une légende à un graphe. Cette option n'a
-         d'effet qu'avec le format DOT et ces variantes. Il est possible
-         d'afficher la graine de l'aléatoire avec le code ``%SEED``,
-         qui ne doit pas apparaitre plus d'une fois.
+         d'effet qu'avec le format DOT et ses variantes. Il est possible
+         d'afficher la graine de l'aléatoire avec le code ``%SEED``.
 
          Ex : gengraph gabriel 30 -caption ex1 -visu
               gengraph gabriel 30 -caption "Exemple 2" -visu
@@ -362,8 +369,8 @@ OPTIONS
          planar, expander…). Le résultat est une génération du
          graphe en temps O(n+m) au lieu de O(n²) au détriment d'un
          espace mémoire O(m+n) supplémentaire. Le temps pris par chacun
-         des deux types de génération peut être mesuré avec -check
-         info. Voir aussi ``loadc`` dans [[``load file[:range]``]].
+         des deux types de génération peut être mesuré avec
+         [[``-check info``]]. Voir aussi ``loadc`` (avec [[``load``]]).
 
          Ex : gengraph load file -fast -delv 0.3 -check ncc
 
@@ -371,16 +378,16 @@ OPTIONS
          connexes sur un sous-graphe contenu dans un fichier, le tout en
          temps linéaire. D'autres graphes peuvent supporter une
          génération rapide si elle est implantée dans l'initialisation
-         de la fonction d'adjacence. Certaines options, comme ``-not`` et
-         ``-loop 2``, n'ont plus d'effet en présence de ``-fast``.
-         Cependant, ``-permute``, ``-delv``, ``-dele`` et d'autres
-         fonctionnent normalement.
+         de la fonction d'adjacence. Certaines options, comme [[``-not``]]
+         et ``[[-loop]] 2``, n'ont plus d'effet en présence de ``-fast``.
+         Cependant, [[``-permute``]], [[``-delv``]], [[``-dele``]]
+         et d'autres fonctionnent normalement.
 
 ....  ``-variant <v>``
 
          Permet de passer un entier v pour contrôler certaines
          fonctionnalités du générateur, la valeur par défaut étant
-         v=0. Par exemple, ``-variant 1 -check routing cluster -1``
+         v=0. Par exemple, ``-variant 1 [[-check routing cluster]] -1``
          permettra de calculer une variante du schéma de routage
          ``cluster``. Seule la dernière occurrence de l'option
          ``-variant`` est prise en compte.
@@ -389,11 +396,11 @@ OPTIONS
 
          Stocke en mémoire le graphe généré sous la forme d'une liste
          d'adjacence, et lui applique un algorithme. Le graphe est
-         généralement affiché, sauf pour certaine options comme -check
-         maincc ou -check routing. Utiliser ``-format no`` pour ne pas
-         afficher le graphe généré. Cette option nécessite un espace
-         supplémentaire en O(n+m) pour le stockage du graphe avant
-         application de l'algorithme.
+         généralement affiché, sauf pour certaines options comme
+         [[``-check maincc``]] ou [[``-check routing``]]. Utiliser
+         ``[[-format]] no`` pour ne pas afficher le graphe généré.
+         Cette option nécessite un espace supplémentaire en O(n+m)
+         pour le stockage du graphe avant application de l'algorithme.
 
 ....     ``-check info``
 
@@ -410,11 +417,12 @@ OPTIONS
             Permet de simplifier un graphe en supprimant les boucles et
             multi-arêtes, ceci par un simple parcours du graphe après un
             tri de ses listes d'adjacences. Les arêtes sont affichées au
-            format standard une par ligne, comme avec -width 1 -format
-            standard. Cette option est un moyen rapide de sortir un
-            graphe au « bon » format. Elle est insensible aux options
-            d'affichage, en particulier -format. Il est possible de ne
-            pas supprimer les boucles en utilisant -loop 0.
+            format standard une par ligne, comme avec ``[[-width]] 1
+            [[-format]] standard``. Cette option est un moyen rapide de
+            sortir un graphe au « bon » format. Elle est insensible aux
+            options d'affichage, en particulier ``-format``. Il est
+            possible de ne pas supprimer les boucles en utilisant
+            ``[[-loop]] 0``.
 
             Ex : gengraph loadc G -check simplify > H
                  gengraph load G -fast -permute -check simplify > H
@@ -440,18 +448,18 @@ OPTIONS
             l'algorithme de Bellman-Ford. Si le graphe est géométrique,
             le poids de chaque arête correspond à la distance
             euclidienne entre ses extrémités, sinon il vaut 1 et le
-            résultat sera similaire à un bfs. Dans le cas géométrique,
+            résultat sera similaire à un BFS. Dans le cas géométrique,
             l'étirement maximum depuis s est calculé, ainsi qu'un chemin
             le réalisant. L'implémentation à l'aide d'une file prend un
             temps linéaire en pratique.
 
 ....     ``-check stretch``
 
-            Calcule, comme -check bellman s, l'étirement d'un graphe
+            Calcule, comme ``[[-check bellman]] s``, l'étirement d'un graphe
             géométrique depuis chaque source s. On affiche une source
             atteignant l'étirement maximum, mais aussi une source
             atteignant l'étirement minimum, ainsi qu'un chemin réalisant
-            ces étirements. Utilisez l'option ``-format no`` pour ne pas
+            ces étirements. Utilisez l'option ``[[-format]] no`` pour ne pas
             avoir l'affichage de la génération du graphe.
 
 ....     ``-check volm``
@@ -461,7 +469,7 @@ OPTIONS
             sous-graphe des sommets accessibles depuis u dans le graphe
             où seuls les arcs u->v avec u<v ont été gardés. Cette mesure
             dépend de la numérotation des sommets. À utiliser en
-            combinaison dans l'option -permute.
+            combinaison avec l'option [[``-permute``]].
 
 ....     ``-check ball <r>``
 
@@ -476,14 +484,14 @@ OPTIONS
             Donne le nombre de composantes connexes, leur taille s'il y
             en a plusieurs, ainsi que le nombre de sommets
             d'articulations (cut-vertex) du graphe. Ces informations
-            sont aussi affichées par -check dfs 0.
+            sont aussi affichées avec ``[[-check dfs]] 0``.
 
 ....     ``-check dfs <s>``
 
             Effectue un parcours en profondeur d'abord de toutes les
             composantes connexes du graphe généré depuis le sommet
-            s. Complète l'affichage de -check ncc en affichant en plus
-            l'arborescence (-1 indique une racine) ainsi que la
+            s. Complète l'affichage de [[``-check ncc``]] en affichant
+            en plus l'arborescence (-1 indique une racine) ainsi que la
             distribution de profondeur des sommets.
 
 ....     ``-check deg``
@@ -545,8 +553,8 @@ OPTIONS
             sommet numéroté i-1 est dans la solution ou pas. Les
             contraintes sont décrites au format Dimacs CNF. On peut
             alors envoyer le résultat à un solveur SAT comme MiniSat ou
-            Glucose. Le graphe n'est pas affiché, et donc ``-format no``
-            n'est pas nécessaire.
+            Glucose. Le graphe n'est pas affiché, et donc
+            ``[[-format]] no`` n'est pas nécessaire.
 
             Pour le problème clique de taille k, il suffit de chercher
             un ensemble indépendant de taille k pour le complément du
@@ -708,7 +716,7 @@ OPTIONS
 
             Ex : gengraph mesh 10 10 -delv .3 -check prune 1 | gengraph load - -visu
 
-....     ``-check routing [hash <h>] [scenario [nomem] <s>] scheme [<parameters>]``
+....     ``-check routing [hash <h>] [scenario [nomem] <s>] <scheme> [<parameters>]``
 
             Construit les tables de routage pour le graphe selon le
             schéma de routage ``scheme``, ce schéma pouvant comporter des
@@ -754,180 +762,180 @@ OPTIONS
                              basée sur deux entiers aléatoires de [0,n[.
             • hash mod     → h(x)=(x+a)%k où a est aléatoire dans [0,k[.
 
-....     ``-check routing cluster <k>``
+....        ``-check routing cluster <k>``
 
-            Schéma de routage name-independent ``cluster`` de paramètre ``k``.
-            Un sommet de degré maximum est choisi comme « centre », puis
-            k-1 de ces voisins de plus haut degrés sont choisis pour
-            former un cluster de taille au plus k. Un arbre BFS est
-            enraciné depuis le centre. Chaque sommet possède une boule
-            par rayon croissant qui s'arrête avant de toucher un sommet
-            du cluster. On route de u vers v d'abord dans la boule de
-            u. Sinon on va dans le cluster pour chercher un sommet du
-            cluster responsable du hash de v. Une fois atteint on route
-            selon l'arbre BFS ou selon un plus court chemin si la
-            distance à la destination est ≤ logn/loglogn. Les sommets
-            ayant un voisin dans le cluster et qui ne sont pas eux-mêmes
-            dans le cluster possèdent dans leur table tout leur
-            voisinage. Les boules sont optimisées par l'usage d'un
-            voisin par défaut.
+               Schéma de routage name-independent ``cluster`` de paramètre ``k``.
+               Un sommet de degré maximum est choisi comme « centre », puis
+               k-1 de ces voisins de plus haut degrés sont choisis pour
+               former un cluster de taille au plus k. Un arbre BFS est
+               enraciné depuis le centre. Chaque sommet possède une boule
+               par rayon croissant qui s'arrête avant de toucher un sommet
+               du cluster. On route de u vers v d'abord dans la boule de
+               u. Sinon on va dans le cluster pour chercher un sommet du
+               cluster responsable du hash de v. Une fois atteint on route
+               selon l'arbre BFS ou selon un plus court chemin si la
+               distance à la destination est ≤ logn/loglogn. Les sommets
+               ayant un voisin dans le cluster et qui ne sont pas eux-mêmes
+               dans le cluster possèdent dans leur table tout leur
+               voisinage. Les boules sont optimisées par l'usage d'un
+               voisin par défaut.
 
-            Si k=-1, alors k est initialisé à ⎡ √n⎤. Si k=-2 il est
-            initialisé à n si bien que le cluster est fixé à tout le
-            voisinage du centre. Dans tous les cas, l'étirement est
-            toujours ≤ 5. Il est même ≤ 3 si k=1. La taille des tables
-            est réduit dans le cas de graphes power-law (comme RPLG). Il
-            existe plusieurs variantes (option -variant v) où chacun des
-            bits de v mis à 1 est interprété comme suit :
+               Si k=-1, alors k est initialisé à ⎡ √n⎤. Si k=-2 il est
+               initialisé à n si bien que le cluster est fixé à tout le
+               voisinage du centre. Dans tous les cas, l'étirement est
+               toujours ≤ 5. Il est même ≤ 3 si k=1. La taille des tables
+               est réduit dans le cas de graphes power-law (comme RPLG). Il
+               existe plusieurs variantes (option -variant v) où chacun des
+               bits de v mis à 1 est interprété comme suit :
 
-            • bit-0 : le routage est réalisé sans les boules de
-              voisinage, ce qui réduit la taille moyenne mais augmente
-              l'étirement maximum.
+               • bit-0 : le routage est réalisé sans les boules de
+                 voisinage, ce qui réduit la taille moyenne mais augmente
+                 l'étirement maximum.
 
-            • bit-1 : le routage dans le cluster est réalisé dans
-              l'étoile couvrant le cluster, sans les autres arêtes du
-              cluster.  Cela réduit la taille des tables sans modifier
-              l'étirement maximum. Si de plus k=1, le routage est alors
-              réalisé via la racine de l'arbre BFS ce qui réduit au
-              minimum la taille moyenne des tables (2 en moyenne).
+               • bit-1 : le routage dans le cluster est réalisé dans
+                 l'étoile couvrant le cluster, sans les autres arêtes du
+                 cluster.  Cela réduit la taille des tables sans modifier
+                 l'étirement maximum. Si de plus k=1, le routage est alors
+                 réalisé via la racine de l'arbre BFS ce qui réduit au
+                 minimum la taille moyenne des tables (2 en moyenne).
 
-            • bit-2 : les tables des sommets voisins du cluster sont
-              vides.  L'étirement devient ≤ 7 au lieu de 5 au maximum,
-              mais la taille des tables est réduite.
+               • bit-2 : les tables des sommets voisins du cluster sont
+                 vides.  L'étirement devient ≤ 7 au lieu de 5 au maximum,
+                 mais la taille des tables est réduite.
 
-            • bit-3 : les tables des sommets voisins du cluster ne
-              contiennent que des sommets qui ne sont pas de le cluster.
-              L'étirement ≤ 5 est préservé, mais généralement la taille
-              maximum des tables est réduite, l'étirement moyen
-              n'augmentant que très légèrement.
+               • bit-3 : les tables des sommets voisins du cluster ne
+                 contiennent que des sommets qui ne sont pas de le cluster.
+                 L'étirement ≤ 5 est préservé, mais généralement la taille
+                 maximum des tables est réduite, l'étirement moyen
+                 n'augmentant que très légèrement.
 
-....     ``-check routing dcr <k>``
+....        ``-check routing dcr <k>``
 
-            Schéma de routage name-independent ``dcr`` de paramètre k>0
-            représentant le nombre de couleurs. C'est une simplification
-            du schéma « agmnt ». L'étirement est toujours ≤ 5 et le nombre
-            d'entrées des tables est en moyenne f(k,n) = 2n/k +
-            (k-1)·(H(k)+1) où H(k) ~ ln(k)+0.577… est le k-ième nombre
-            harmonique. Le principe du schéma est le suivant.  Chaque
-            sommet possède une couleur, un entier aléatoire de [0,k[,
-            les sommets landmarks étant ceux de couleur 0. Les boules de
-            voisinages des sommets sont définies par volume comme la
-            plus petite boule contenant au moins chacune des couleurs
-            (ou tous les sommets s'il manque une couleur n'est pas
-            représentée), les sommets du dernier niveau étant ordonnés
-            par identifiant croissant. Le routage s→t s'effectue selon
-            un plus court chemin si t est dans la boule de s ou si t est
-            un landmark.  Sinon, on route vers le sommet w de la boule
-            de s dont la couleur est égale au hash de t, une valeur
-            aussi dans [0,k[. Puis le routage w→t s'effectue dans
-            l'arbre BFS enraciné dans le plus proche landmark de s ou de
-            t, celui minimisant la distance de w à t.
+               Schéma de routage name-independent ``dcr`` de paramètre k>0
+               représentant le nombre de couleurs. C'est une simplification
+               du schéma « agmnt ». L'étirement est toujours ≤ 5 et le nombre
+               d'entrées des tables est en moyenne f(k,n) = 2n/k +
+               (k-1)·(H(k)+1) où H(k) ~ ln(k)+0.577… est le k-ième nombre
+               harmonique. Le principe du schéma est le suivant.  Chaque
+               sommet possède une couleur, un entier aléatoire de [0,k[,
+               les sommets landmarks étant ceux de couleur 0. Les boules de
+               voisinages des sommets sont définies par volume comme la
+               plus petite boule contenant au moins chacune des couleurs
+               (ou tous les sommets s'il manque une couleur n'est pas
+               représentée), les sommets du dernier niveau étant ordonnés
+               par identifiant croissant. Le routage s→t s'effectue selon
+               un plus court chemin si t est dans la boule de s ou si t est
+               un landmark.  Sinon, on route vers le sommet w de la boule
+               de s dont la couleur est égale au hash de t, une valeur
+               aussi dans [0,k[. Puis le routage w→t s'effectue dans
+               l'arbre BFS enraciné dans le plus proche landmark de s ou de
+               t, celui minimisant la distance de w à t.
 
-            Si k=-1, alors k est initialisé à sa valeur optimale
-            théorique, celle qui minimise le nombre moyen d'entrées
-            f(k,n), valeur calculée numériquement et qui vaut environ k
-            ≃ √(n/ln(n))/2, ce qui donne environ 2√(n·ln(n·ln(n)))
-            entrées en moyenne.  Si k=-2, le nombre de couleur est
-            initialisé à n. Les valeurs de k>n sont possibles, il s'agit
-            alors d'un routage de plus court chemins comme pour le cas
-            k=n ou k=1. Il existe une variante (-variant 1) lorsque k>1
-            qui a pour effet de choisir les landmarks comme les sommets
-            de plus haut degré. Plus précisément, les ⎡ n/k⎤ sommets de
-            plus haut degré sont coloriés 0 et les autres coloriés
-            aléatoirement dans [1,k[. Dans cette variante, la borne sur
-            l'étirement est toujours garantie mais plus sur le nombre
-            maximum d'entrées.  Cependant, pour certains graphes
-            l'étirement moyen est amélioré.
+               Si k=-1, alors k est initialisé à sa valeur optimale
+               théorique, celle qui minimise le nombre moyen d'entrées
+               f(k,n), valeur calculée numériquement et qui vaut environ k
+               ≃ √(n/ln(n))/2, ce qui donne environ 2√(n·ln(n·ln(n)))
+               entrées en moyenne.  Si k=-2, le nombre de couleur est
+               initialisé à n. Les valeurs de k>n sont possibles, il s'agit
+               alors d'un routage de plus court chemins comme pour le cas
+               k=n ou k=1. Il existe une variante (-variant 1) lorsque k>1
+               qui a pour effet de choisir les landmarks comme les sommets
+               de plus haut degré. Plus précisément, les ⎡ n/k⎤ sommets de
+               plus haut degré sont coloriés 0 et les autres coloriés
+               aléatoirement dans [1,k[. Dans cette variante, la borne sur
+               l'étirement est toujours garantie mais plus sur le nombre
+               maximum d'entrées.  Cependant, pour certains graphes
+               l'étirement moyen est amélioré.
 
-....     ``-check routing agmnt <k>``
+....        ``-check routing agmnt <k>``
 
-            Schéma de routage name-independent dit "agmnt" du nom de ses
-            auteurs Abraham et al. (2008). C'est la version originale du
-            schéma "dcr" qui diffère par l'algorithme de routage. Comme
-            dans "dcr", le routage s→t s'effectue directement vers t si
-            t est dans la boule de s ou est un landmark. Sinon, vers le
-            sommet w de la boule de s dont la couleur est égale au hash
-            de t. Le routage w→t s'effectue suivant la meilleure des
-            options suivantes : router via un arbre BFS d'un des
-            landmarks; ou bien router via un arbre couvrant la boule
-            d'un sommet s' contenant à la fois w et un sommet x voisin
-            d'un sommet y contenu dans la boule de t (les boules s' et
-            de t, si elles existent, sont dites "contiguës via l'arête
-            x-y"). L'étirement est toujours ≤ 3 et les tables ont le
-            même nombre d'entrées que "dcr", bien que plus complexes. Le
-            temps de calcul des tables est plus important que pour
-            "dcr". Toutes les variantes de "dcr" (-variant, k<0)
-            s'appliquent aussi à "agmnt".
+               Schéma de routage name-independent dit "agmnt" du nom de ses
+               auteurs Abraham et al. (2008). C'est la version originale du
+               schéma "dcr" qui diffère par l'algorithme de routage. Comme
+               dans "dcr", le routage s→t s'effectue directement vers t si
+               t est dans la boule de s ou est un landmark. Sinon, vers le
+               sommet w de la boule de s dont la couleur est égale au hash
+               de t. Le routage w→t s'effectue suivant la meilleure des
+               options suivantes : router via un arbre BFS d'un des
+               landmarks; ou bien router via un arbre couvrant la boule
+               d'un sommet s' contenant à la fois w et un sommet x voisin
+               d'un sommet y contenu dans la boule de t (les boules s' et
+               de t, si elles existent, sont dites "contiguës via l'arête
+               x-y"). L'étirement est toujours ≤ 3 et les tables ont le
+               même nombre d'entrées que "dcr", bien que plus complexes. Le
+               temps de calcul des tables est plus important que pour
+               "dcr". Toutes les variantes de "dcr" (-variant, k<0)
+               s'appliquent aussi à "agmnt".
 
-....     ``-check routing tzrplg <t>``
+....        ``-check routing tzrplg <t>``
 
-            Schéma de routage étiqueté inspiré de celui de Thorup &
-            Zwick (2001) optimisé pour les Random Power-Law Graphs (voir
-            prlg) de paramètre réel t (power-law exponent) et proposé
-            par Sommer et al. (2012). L'étirement est toujours ≤ 5. Les
-            valeurs de t entre ]0,1.5] sont interdites.  Le schéma
-            utilise des sommets landmarks où des arbres BFS sont
-            enracinés, ainsi que des boules (de voisinage) définies par
-            rayons croissant qui s'arrête avant de toucher un
-            landmark. Le routage s'effectue alors en priorité via les
-            boules ou alors via le landmark le plus proche de la
-            destination (sans raccourcis), information précisée dans
-            l'étiquette de la destination. Les landmarks sont les
-            sommets de plus haut degré. Par défaut (-variant 0) leur
-            nombre vaut :
+               Schéma de routage étiqueté inspiré de celui de Thorup &
+               Zwick (2001) optimisé pour les Random Power-Law Graphs (voir
+               prlg) de paramètre réel t (power-law exponent) et proposé
+               par Sommer et al. (2012). L'étirement est toujours ≤ 5. Les
+               valeurs de t entre ]0,1.5] sont interdites.  Le schéma
+               utilise des sommets landmarks où des arbres BFS sont
+               enracinés, ainsi que des boules (de voisinage) définies par
+               rayons croissant qui s'arrête avant de toucher un
+               landmark. Le routage s'effectue alors en priorité via les
+               boules ou alors via le landmark le plus proche de la
+               destination (sans raccourcis), information précisée dans
+               l'étiquette de la destination. Les landmarks sont les
+               sommets de plus haut degré. Par défaut (-variant 0) leur
+               nombre vaut :
 
-              • si t>1.5, ⎡ n^((t-2)/(2t-3))⎤
-              • si t=0,   ⎡ √n⎤
-              • si t<0,   |t|
+                 • si t>1.5, ⎡ n^((t-2)/(2t-3))⎤
+                 • si t=0,   ⎡ √n⎤
+                 • si t<0,   |t|
 
-            Si -variant 1 et t>1.5, alors les landmarks sont tous les
-            sommets de degré > n^1/(2t-3). Si -variant 2 et t>0, alors
-            les landmarks sont t sommets choisis aléatoirement.
-            L'étirement est ≤ 3 si un seul landmark est choisi.
+               Si -variant 1 et t>1.5, alors les landmarks sont tous les
+               sommets de degré > n^1/(2t-3). Si -variant 2 et t>0, alors
+               les landmarks sont t sommets choisis aléatoirement.
+               L'étirement est ≤ 3 si un seul landmark est choisi.
 
-....     ``-check routing hdlbr <k>``
+....        ``-check routing hdlbr <k>``
 
-            Schéma de routage name-independent HDLBR selon Tang et
-            al. (2013) avec k>0 landmarks qui sont les sommets de plus
-            haut degré.  Si k<0, alors k est initialisé à ⎡ √n⎤. Chaque
-            sommet qui n'est pas un landmark possède une boule dont le
-            rayon est juste inférieure au plus proche landmark. Chaque
-            sommet possède sa boule boule inverse (qui peut être vide),
-            définie comme l'ensemble des sommets le contenant dans leur
-            boule. Chaque landmark a une couleur unique. On route
-            directement de u à v si v est dans la boule de u, la boule
-            inverse de u, ou si v est un landmark. Sinon, on route vers
-            le landmark (selon un plus court chemin) dont sa couleur
-            vaut le hash de v. Delà on route suivant un plus court
-            chemin vers le plus proche landmark de v, l(v). On utilise
-            ensuite le next-hop de l(v) vers v, un sommet nécessairement
-            contenant v dans sa boule inverse. À chaque étape du
-            routage, si v est dans la boule ou boule inverse du sommet
-            courant, on route directement vers celui-ci. La longueur de
-            route entre u et v est au plus 2d(u,v)+2r, où r est la
-            distance maximum entre deux landmarks. La valeur de r est
-            bornée par une constante pour k ≃ √n et pour les Random
-            Power-Law Graphs (voir rplg).
+               Schéma de routage name-independent HDLBR selon Tang et
+               al. (2013) avec k>0 landmarks qui sont les sommets de plus
+               haut degré.  Si k<0, alors k est initialisé à ⎡ √n⎤. Chaque
+               sommet qui n'est pas un landmark possède une boule dont le
+               rayon est juste inférieure au plus proche landmark. Chaque
+               sommet possède sa boule boule inverse (qui peut être vide),
+               définie comme l'ensemble des sommets le contenant dans leur
+               boule. Chaque landmark a une couleur unique. On route
+               directement de u à v si v est dans la boule de u, la boule
+               inverse de u, ou si v est un landmark. Sinon, on route vers
+               le landmark (selon un plus court chemin) dont sa couleur
+               vaut le hash de v. Delà on route suivant un plus court
+               chemin vers le plus proche landmark de v, l(v). On utilise
+               ensuite le next-hop de l(v) vers v, un sommet nécessairement
+               contenant v dans sa boule inverse. À chaque étape du
+               routage, si v est dans la boule ou boule inverse du sommet
+               courant, on route directement vers celui-ci. La longueur de
+               route entre u et v est au plus 2d(u,v)+2r, où r est la
+               distance maximum entre deux landmarks. La valeur de r est
+               bornée par une constante pour k ≃ √n et pour les Random
+               Power-Law Graphs (voir rplg).
 
-....     ``-check routing bc <k>``
+....        ``-check routing bc <k>``
 
-            Schéma de routage étiqueté selon Brady-Cowen (2006).
-            L'étirement est additif ≤ 2k, et donc multiplicativement ≤
-            2k+1. En particulier, si k=0, il s'agit d'un routage de plus
-            court chemin. Il est adapté aux Power-Law Random Graphs
-            (voir plrg). Le principe est le suivant : on construit un
-            arbre BFS (=T) enraciné dans un sommet (=r) de plus haut
-            degré. Le coeur (=C) est la boule de rayon k depuis r. On
-            construit une liste (=L) de BFS couvrant G ainsi qu'une
-            forêt (=H) de BFS de G comme suit. Au départ, L={T}, et H
-            est la forêt T\C. Puis, pour chaque arête {u,v} de G\C\T, on
-            vérifie si l'ajout de {u,v} à H crée un cycle ou pas. Si
-            c'est non, on met à jour la forêt H en lui ajoutant
-            {u,v}. Si c'est oui, on calcule un BFS de G de racine u (ou
-            v) qu'on ajoute à L.  Une fois le calcul de H terminé, on
-            calcule une forêt BFS couvrante de H qu'on ajoute à L.
-            L'algorithme de routage de u à v consiste simplement à
-            router dans l'arbre de L qui minimise la distance de u à v.
+               Schéma de routage étiqueté selon Brady-Cowen (2006).
+               L'étirement est additif ≤ 2k, et donc multiplicativement ≤
+               2k+1. En particulier, si k=0, il s'agit d'un routage de plus
+               court chemin. Il est adapté aux Power-Law Random Graphs
+               (voir plrg). Le principe est le suivant : on construit un
+               arbre BFS (=T) enraciné dans un sommet (=r) de plus haut
+               degré. Le coeur (=C) est la boule de rayon k depuis r. On
+               construit une liste (=L) de BFS couvrant G ainsi qu'une
+               forêt (=H) de BFS de G comme suit. Au départ, L={T}, et H
+               est la forêt T\C. Puis, pour chaque arête {u,v} de G\C\T, on
+               vérifie si l'ajout de {u,v} à H crée un cycle ou pas. Si
+               c'est non, on met à jour la forêt H en lui ajoutant
+               {u,v}. Si c'est oui, on calcule un BFS de G de racine u (ou
+               v) qu'on ajoute à L.  Une fois le calcul de H terminé, on
+               calcule une forêt BFS couvrante de H qu'on ajoute à L.
+               L'algorithme de routage de u à v consiste simplement à
+               router dans l'arbre de L qui minimise la distance de u à v.
 
 ....  ``-filter <family>[:<range>] [not] <test> [<parameters>]``
 
@@ -3101,7 +3109,7 @@ GRAPHES
          Si w=1 (visibilité maximale), P_i est précisément un p-gone. Si
          w=0 (visibilité minimale), P_i se réduit à l'axe d'angle i·2𝜋/k
          pour un entier i. Si w=.5, P_i est un cône formant un angle
-         égale à 50% de l'angle défini par deux cotés consécutifs du
+         égale à 50 % de l'angle défini par deux cotés consécutifs du
          p-gone, ce dernier angle valant (p-2)𝜋/p. Si w=2p/((p-2)k) (ou
          simplement 2/k si p est infini) alors la visibilité correspond
          à un cône d'angle 2𝜋/k, l'angle entre deux axes. Comme il faut
@@ -3205,7 +3213,7 @@ GRAPHES
          forment une partition des cases de la grille p×q. C'est un
          graphe 2-dégénéré qui possède au plus min{5n+4,p·q} sommets
          dont 4 sont de degré 2, les autres étant de degré 3 ou 4 selon
-         une répartition moyenne 80%-20%. La variante wpsld (ou upsld)
+         une répartition moyenne 80 %–20 %. La variante wpsld (ou upsld)
          représente le graphe dual qui est 4-dégénéré et connexe. Les
          sommets (au plus 3n+1) correspondent aux blocs (positionnés en
          leurs centres), deux blocs étant adjacents s'ils ont un bord en
@@ -3299,8 +3307,8 @@ GRAPHES
 
          La triangulation qui expérimentalement minimise le stretch
          maximum (voir -check stretch) est obtenue avec "ngon p 𝛼p 3" où
-         𝛼 = 231/512 ≃ 45%. Le stretch maximum est environ 1.455 réalisé
-         entre les sommets u=p+30% et v=3p-20%.
+         𝛼 = 231/512 ≃ 45 %. Le stretch maximum est environ 1.455 réalisé
+         entre les sommets u=p+30 % et v=3p-20 %.
 
 ....  behrend p k
 
@@ -3387,8 +3395,8 @@ GRAPHES
          copies de K₂. L'option -directed permet d'obtenir une
          1-orientation.
 
-....  load file[:range]
-....  loadc file[:range]
+....  load <file>[:<range>]
+....  loadc <file>[:<range>]
 
          Graphe défini à partir du fichier "file" ou de l'entrée
          standard si file vaut "-". Si "file" est une famille de
@@ -3414,7 +3422,7 @@ GRAPHES
          génération des arêtes. En contre-partie, le graphe n'est pas
          affiché et les options comme -not, -permute, -delv, -dele,
          etc. n'ont plus d'effet. La variante "loadc file" est environ
-         20% plus rapide que "load file -fast".
+         20 % plus rapide que "load file -fast".
 
          Pour charger un graphe au format DOT, on peut utiliser le script
          dot2gen.awk en amont, comme dans l'exemple suivant :

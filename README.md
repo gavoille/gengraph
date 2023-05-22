@@ -3,10 +3,11 @@
 © Cyril Gavoille
 
 A free/libre command-line program to generate graphs in plain text
-and DOT format. Thanks to [Graphviz](https://graphviz.org/),
-you can convert your .dot file to PDF, Xfig, SVG, PNG and others
-to visualize your graph. HTML output using [vis.js](http://visjs.org/)
-is also available.
+and Graphviz’s [DOT](https://graphviz.org/doc/info/lang.html) format.
+The latter gives the ability to get visual representations of graphs
+in formats such as PDF, Xfig, SVG or PNG and others — cheers to the
+Graphviz project. HTML output using [vis.js](http://visjs.org/) is
+also available.
 
 ## Usage
 
@@ -57,12 +58,12 @@ The second command updates the files in `src/` according to changes in
 is different (the script does not check which is more recent).
 Then it compiles the program and the docs.
 
-Note that the `gengraph.c` is not meant at all to be compiled directly.
-Hence for compiler messages, you (currently) still need to check the files
-in `src/` to have the right line number (or you must calculate the
-equivalent).
+Note that this `gengraph.c` file is not meant at all to be compiled
+directly. Hence for compiler messages, you (currently) still need to
+check the files in `src/` to have the right line number (or you must
+calculate the equivalent).
 
-### Checking completeness of the manual
+### Checking the source code against the manual sections
 
 The script `manual-vs-source.awk` is meant for that, but it is currently
 obsolete. Previously, it could be used like this:
@@ -76,8 +77,8 @@ awk -f tools/manual-vs-source.awk gengraph.c
 It has to be chosen, but it will be a rather permissive libre software
 license.
 
-## Main contributors
+## Contributors
 
 - Cyril Gavoille: creator of the project, Professor at the University of Bordeaux
-- Sylvain Chiron: student at the University of Bordeaux, worked with Cyril
-  during an internship in spring 2023
+- Sylvain Chiron: student at the University of Bordeaux, did an internship
+  with Cyril in spring 2023

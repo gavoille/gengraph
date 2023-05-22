@@ -211,8 +211,8 @@ void Grep(int argNum)
   - On cherche l’option commençant par "-" la plus proche en arrière.
     - Si c’est le paramètre lui-même, alors on cherche la section principale (titre de niveau 3).
     - S’il n’y en a pas, alors c’est un graphe (titre de niveau 3).
-    - Si l’option se trouve avant, alors c’est une sous-option (titre de niveau 4).
-  - Pour un titre de niveau 4, on concatène les paramètres.
+    - Si l’option se trouve avant, alors c’est une sous-option (titre de niveau 4 ou plus).
+  - Pour un titre de niveau 4 ou plus, on concatène les paramètres.
 */
 {
   cstring args[CLI.argc];
@@ -241,7 +241,7 @@ void Grep(int argNum)
 
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
   CheckError(manual == NULL, 35);
-  int headingLevel = firstArgNum >= argNum ? 3 : 4, prefixLen = heading_prefixes_len[headingLevel];
+  int headingLevel = 3 + argNum - firstArgNum, prefixLen = heading_prefixes_len[headingLevel];
   long lastPos = 0, lastHeadingPos = -1;
   parser_buf line, buf;
   while (fgets(line, BUF_LEN, manual) != NULL) {
@@ -330,37 +330,44 @@ void Help(int argNum)
     FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
     CheckError(manual == NULL, 35);
     cstring needle = CLI.argv[argNum];
-    long lastPos = 0, lastHeadingPos[5] = { [3] = -1, -1 };
+    long lastPos = 0, lastHeadingPos[heading_levels_nb + 1];
+    for (int level = 3; level <= heading_levels_nb; ++level) {
+      lastHeadingPos[level] = -1;
+    }
     bool isInHeading = false;
     int nbFound = 0;
     parser_buf line;
     while (fgets(line, BUF_LEN, manual) != NULL) {
       int headingLevel = get_heading_level(line);
       if (headingLevel >= 3) {
-        if (headingLevel <= 4 && !isInHeading) {
+        if (!isInHeading) {
           lastHeadingPos[headingLevel] = lastPos;
-          if (headingLevel == 3) {
-            lastHeadingPos[4] = -1;
+          for (int level = headingLevel + 1; level <= heading_levels_nb; ++level) {
+            lastHeadingPos[level] = -1;
           }
           isInHeading = true;
         }
       } else {
         if (headingLevel >= 1) {
-          lastHeadingPos[3] = lastHeadingPos[4] = -1;
+          for (int level = 3; level <= heading_levels_nb; ++level) {
+            lastHeadingPos[level] = -1;
+          }
         }
         isInHeading = false;
       }
       parser_buf strippedText;
       replace_all(line, strippedText, &remove_delimiters);
       if (strstr(strippedText, needle) != NULL && (lastHeadingPos[3] >= 0 || lastHeadingPos[4] >= 0)) {
-        if (lastHeadingPos[3] >= 0 && lastHeadingPos[4] >= 0) {
+        for (headingLevel = 3; headingLevel < heading_levels_nb && lastHeadingPos[headingLevel + 1] >= 0; ++headingLevel) {
           printf("\n");
-          print_manual_section(manual, lastHeadingPos[3], true);
+          print_manual_section(manual, lastHeadingPos[headingLevel], true);
         }
         printf("\n");
-        print_manual_section(manual, lastHeadingPos[lastHeadingPos[4] >= 0 ? 4 : 3]);
+        print_manual_section(manual, lastHeadingPos[headingLevel]);
         ++nbFound;
-        lastHeadingPos[3] = lastHeadingPos[4] = -1;
+        for (int level = 3; level <= heading_levels_nb; ++level) {
+          lastHeadingPos[level] = -1;
+        }
       }
       lastPos = ftell(manual);
     }
