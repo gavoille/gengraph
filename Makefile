@@ -5,7 +5,7 @@ DEPFILES = $(SRC:src/%.c=_build/obj/deps/%.dep)
 MANUAL = MANUAL.txt CHANGELOG.txt
 
 DEBUGGER = gdb -ex
-CWARNINGS = -Wall -Wno-unknown-warning-option -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized
+CWARNINGS = -Wall -Wwrite-strings -Wno-unknown-warning-option -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized
 CFLAGS = -std=gnu99 $(CWARNINGS) `pkg-config --cflags libbsd-overlay 2> /dev/null`
 DEPFLAGS = -MT '$$(OBJDIR)/$*.o' -MMD -MP -MF _build/obj/deps/$*.dep
 LDLIBS = -lm `pkg-config --libs libbsd-overlay 2> /dev/null`
@@ -29,7 +29,7 @@ INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/gengraph/
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug doc bin run clean merge split install uninstall
+.PHONY: all release debug doc bin run backtrace clean merge split install uninstall
 
 all: release doc
 
@@ -53,7 +53,8 @@ split: _build/tools/split-gengraph_c
 	./$<
 
 $(BINDIR)/gengraph: $(OBJ) | $(BINDIR)/
-	$(LINK.o) $(OBJ) $(LOADLIBES) $(LDLIBS) -o $@
+	@echo $(LINK.o) "$(OBJDIR)/**" $(LOADLIBES) $(LDLIBS) -o $@
+	@$(LINK.o) $(OBJ) $(LOADLIBES) $(LDLIBS) -o $@
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	cp -f $< $@

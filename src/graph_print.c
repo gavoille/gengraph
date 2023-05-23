@@ -148,7 +148,7 @@ void PrintGraph(graph* G)
 }
 
 
-void PrintMorphism(string s, int const* P, int n)
+void PrintMorphism(cstring s, int const* P, int n)
 /*
   Affiche le tableau P de n éléments sous la forme:
   0->i0   1->i1 ... 7->i7

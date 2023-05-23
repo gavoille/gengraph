@@ -3,6 +3,9 @@
 #include "settings.h"
 #include "graph_output.h"
 
+#include <unistd.h>
+#include <sys/time.h>
+
 
 cli_data CLI;
 
@@ -41,7 +44,7 @@ cli_data CLI;
 
 void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() */
 {
-  static string const messages[] = {
+  static cstring const messages[] = {
       NULL,
     // 1
       "paramètre de -xy non reconnu.",
@@ -102,7 +105,7 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
       "plusieurs options -dot attr sur la ligne de commande.",
       "plusieurs options -variant sur la ligne de commande.",
   };
-  string msg = 1 <= errorCode && errorCode < ARRAY_SIZE(messages) ? // normalement toujours vrai
+  cstring msg = 1 <= errorCode && errorCode < ARRAY_SIZE(messages) ? // normalement toujours vrai
     messages[errorCode] : "?!code d'erreur inconnu!?";
   fprintf(stderr, "\33[31;1mErreur :\33[0m ");
   va_list argPtr;

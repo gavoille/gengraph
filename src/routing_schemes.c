@@ -42,7 +42,7 @@ void RS_Start(cstring nom, cstring type, graph* G)
   printf("- #edges: %i\n",G->m); // G->m est a jour
   printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
   if(!R[6]) FatalError(31); /* le graphe doit être simple */
-  string s;
+  cstring s;
   char t[128];
   s="?";
   if(SETT.hash==H_MIX)     s="mix";
@@ -283,7 +283,7 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X)
 */
 #define MINMAXMOY(term,n,condition,str)                                 \
   do{                                                                   \
-    int _i,_m0,_m1,_cpt,_t,_b;long _sum=0L,_sum2=0L;string _r="- ";     \
+    int _i,_m0,_m1,_cpt,_t,_b;long _sum=0L,_sum2=0L;cstring _r="- ";    \
     for(_i=_cpt=0;_i<(n);_i++)                                          \
       if(condition){                                                    \
         _t=term; _sum += _t; _sum2 += _t*_t;                            \
@@ -317,7 +317,7 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X)
 */
 #define FREQMINMAX(F,k,T,n,str)                                         \
   do{                                                                   \
-    int _u,_v,_i,_b;string _r="- ";                                     \
+    int _u,_v,_i,_b;cstring _r="- ";                                    \
     F=SortInt(T,NULL,(n),0,&k,SORT_FREQv);                              \
     for(_u=_v=F[_i=0];_i<k;_i++) _u=min(_u,F[_i]), _v=max(_v,F[_i]);    \
     if(strncmp(str,_r,2)) _b=0; else _b=2,_r="";                        \
@@ -385,7 +385,7 @@ void PrintDistribution(int const* Z, int n, int r, cstring message)
     }
   }
   int b3=2;
-  string tiret="- ";
+  cstring tiret="- ";
   if(strncmp(message,tiret,2)) b3=0; else tiret=""; // *tiret=0 -> Bus error: 10
   printf("%s%s distribution: %i %s%s\n",
          tiret,message+b3,k,b1?"value":"range",PLURIEL(k));

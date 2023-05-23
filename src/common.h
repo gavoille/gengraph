@@ -9,12 +9,10 @@
 #include <stdbool.h>
 #include <stdarg.h>
 #include <string.h>
-#include <unistd.h>
 #include <math.h>
 #include <float.h>
 #include <limits.h>
 #include <time.h>
-#include <sys/time.h>
 
 
 /*
@@ -41,14 +39,15 @@
   une seule fois (si __auto_type existe) comme une fonction inline. Le
   résultat est du même type que les arguments.
 */
-#define min(x, y)            \
+#define better(op, x, y)     \
   ({                         \
     auto_typeof(x) _x = (x); \
     auto_typeof(x) _y = (y); \
     (void)(&_x == &_y);      \
-    _x < _y ? _x : _y;       \
+    _x op _y ? _x : _y;      \
   })
-#define max(x, y) min(y, x)
+#define min(x, y) better(<, x, y)
+#define max(x, y) better(>, x, y)
 
 #define SWAP(x, y)       \
   do {                   \

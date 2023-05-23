@@ -48,12 +48,10 @@ void PrintConflit(conflit const* c)
   if(c->G->n==0) return;
 
   int u,v,i,t,d;
-  string const T1="|=><";
-  string const T2="-01*";
-  string const T3="_/.";
+  cstring const T1="|=><", T2="-01*", T3="_/.";
 
   // UTF-8:
-  // string const T3="━┛o";
+  // cstring const T3="━┛o";
   // \xe2\x94\x80: ─
   // \xe2\x94\x81: ━
   // \xe2\x94\x98: ┘

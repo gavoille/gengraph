@@ -87,6 +87,7 @@ void _print_between_patterns(cstring str, int nb_patterns, cstring seps_and_pats
     sprintf(pattern, "%s%%n", seps_and_pats[pat_num][1]);
     int len = -1;
     sscanf(str, pattern, &len);
+    // On arrête de mettre les délimiteurs dès qu’on a un motif qui ne correspond pas
     if (len < 0) {
       break;
     }

@@ -53,11 +53,11 @@
     h1 code, h2 code, h3 code {
       font-weight: bold;
     }
-    h1 { margin:   2rem 0 1.4rem   -2rem; font-size:   2rem; }
-    h2 { margin: 1.7rem 0 1.3rem -1.5rem; font-size: 1.7rem; }
-    h3 { margin: 1.4rem 0 1.2rem   -1rem; font-size: 1.4rem; }
-    h4 { margin: 1.3rem 0 1.1rem  -.5rem; font-size: 1.3rem; }
-    h5 { margin: 1.2rem 0   1rem;         font-size: 1.2rem; }
+    h1 { margin: 1em 0 1.4rem   -2rem; font-size:   2rem; }
+    h2 { margin: 1em 0 1.3rem -1.5rem; font-size: 1.7rem; }
+    h3 { margin: 1em 0 1.2rem   -1rem; font-size: 1.4rem; }
+    h4 { margin: 1em 0 1.1rem  -.5rem; font-size: 1.3rem; }
+    h5 { margin: 1em 0   1rem;         font-size: 1.2rem; }
 
     li {
       margin-bottom: .1em;
@@ -231,16 +231,72 @@
       main {
         position: static;
         padding: 0;
+        widows: 2;
+        orphans: 2;
       }
-      h1, h2, h3, h4, address {
-        margin-left: 0;
+      main .toc > ul > li:nth-child(3) > ul,
+      main .toc > ul > li:not(:nth-child(3)) > ul > li > ul {
+        columns: 2;
       }
       main h1:first-of-type,
-      address {
+      main address {
         text-align: center;
+        counter-reset: h1 -1;
       }
-      main .toc > ul > li + li + li > ul {
-        columns: 2;
+      main h1:first-of-type::before,
+      main h1:last-of-type ~ h3::before {
+        content: none;
+      }
+      h1, h2, h3, h4, h5, address {
+        margin-left: 0;
+        break-inside: avoid;
+      }
+      h1::after, h2::after, h3::after, h4::after, h5::after {
+        content: "";
+        display: block;
+        margin-bottom: -4rem;
+        height: 4rem;
+      }
+      h1, main .toc > ul > li {
+        counter-increment: h1;
+        counter-reset: h2 h3;
+      }
+      h2, main .toc > ul > li:not(:nth-child(3)) > ul > li {
+        counter-increment: h2;
+      }
+      h3, main .toc > ul > li:nth-child(3) > ul > li,
+      main .toc > ul > li:not(:nth-child(3)) > ul > li > ul > li {
+        counter-increment: h3;
+        counter-reset: h4;
+      }
+      h4, main .toc > ul > li:nth-child(3) > ul > li > ul > li,
+      main .toc > ul > li:not(:nth-child(3)) > ul > li > ul > li > ul > li {
+        counter-increment: h4;
+        counter-reset: h5;
+      }
+      h5, main .toc > ul > li:nth-child(3) > ul > li > ul > li > ul > li {
+        counter-increment: h5;
+      }
+      h1::before, h2::before, h3::before, h4::before, h5::before {
+        float: left;
+        height: 1.5em;
+      }
+      h1::before, main .toc > ul > li > a::before {
+        content: counter(h1) ". ";
+      }
+      h2::before, main .toc > ul > li:not(:nth-child(3)) > ul > li > a::before {
+        content: counter(h1) "." counter(h2, upper-alpha) ". ";
+      }
+      h3::before, main .toc > ul > li:nth-child(3) > ul > li > a::before,
+      main .toc > ul > li:not(:nth-child(3)) > ul > li > ul > li > a::before {
+        content: counter(h1) "." counter(h3) ". ";
+      }
+      h4::before, main .toc > ul > li:nth-child(3) > ul > li > ul > li > a::before,
+      main .toc > ul > li:not(:nth-child(3)) > ul > li > ul > li > ul > li > a::before {
+        content: counter(h4) ". ";
+      }
+      h5::before, main .toc > ul > li:nth-child(3) > ul > li > ul > li > ul > li > a::before {
+        content: counter(h4) "." counter(h5) ". ";
       }
     }
   </style>

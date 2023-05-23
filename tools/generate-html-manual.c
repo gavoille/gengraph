@@ -8,8 +8,8 @@ static InitReplacementData(delimiters, (
     { "``", "<code>", "</code>" }, { "^^", "<sup>", "</sup>" }, { ",,", "<sub>", "</sub>" },
     { "+'+", "<strong>", "</strong>" }, { "/'/", "<em>", "</em>" }, { "%'%", "<big>", "</big>" },
     { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" }, { "!'!", "<span class=\"warning\">", "</span>" },
-    { "[[[", "<a href=\"%s\">%s", "</a>", &same_text, true }, { "]]]", .no_escape = true },
-    { "[[", "<a href=\"#%s\">%s", "</a>", &gen_html_id }, { "]]" },
+    { "[[[", "<a href=\"%s\">", "</a>", &same_text, true }, { "]]]", .no_escape = true },
+    { "[[", "<a href=\"#%s\">", "</a>", &gen_html_id }, { "]]" },
   ), "\\");
 
 static parser_buf buf;

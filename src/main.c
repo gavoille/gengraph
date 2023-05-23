@@ -16,6 +16,10 @@
 #include "color.h"
 #include "cli.h"
 
+#if !(defined(__APPLE__) && defined(__MACH__)) // Apple OSX and iOS (Darwin)
+  #include <bsd/stdlib.h> // pour arc4random() sous Linux
+#endif
+
 
 /*
   Codes pour les algorithmes via l'option -check. La variable CHECK

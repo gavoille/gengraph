@@ -184,7 +184,7 @@ void PrintGraphList(const graph* const G);
 void PrintGraphMatrix(const graph* const G);
 void PrintPath(graph const* G, path const* P);
 void PrintGraph(graph* G);
-void PrintMorphism(string s, int const* P, int n);
+void PrintMorphism(cstring s, int const* P, int n);
 
 
 // Dans graph_predicates.c

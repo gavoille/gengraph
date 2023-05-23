@@ -128,11 +128,11 @@ void Out(query* Q)
 
   /* variables qui conservent leurs valeurs d'un appel à l'autre */
   static list *L0,*L1,*L2; // pour -check: tête, dernier, avant-dernier
-  static int cpt;  // compteur d'arêtes ou de sommets isolés par ligne
-  static int last; // extrémité de la dernière arête affichée
-  static string sep1; // séparateur d'arête: "" (pour standard) ou ";" (dot)
-  static string sep2; // autre séparateur
-  static string sepe; // caractère pour une arête: "-" (pour standard) ou "--" (dot)
+  static int cpt,  // compteur d'arêtes ou de sommets isolés par ligne
+    last; // extrémité de la dernière arête affichée
+  static cstring sep1, // séparateur d'arête: "" (pour standard) ou ";" (dot)
+    sep2, // autre séparateur
+    sepe; // caractère pour une arête: "-" (pour standard) ou "--" (dot)
 
   int const i=Q->i;
   int j=Q->j;
@@ -231,7 +231,7 @@ void Out(query* Q)
           printf("\n\t}\n\n");
         }
         if(SETT.XYborder){ /* ajoute un bord */
-          string s="rectangle";
+          cstring s="rectangle";
           if((SETT.XYtype=XY_DISK)||(SETT.XYtype==XY_CIRCLE)||(SETT.XYtype==XY_HYPER)) s="circle";
           printf("%s\tsubgraph {\n",(SETT.XYgrid>1)||(SETT.XYzero)?"":"\n");
           printf("\t\tbord [label=\"\", pos=\"0,0\", shape=%s,",s);

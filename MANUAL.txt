@@ -2299,7 +2299,7 @@ GRAPHES
          Graphe de Mycielski de paramètre (nombre chromatique) k. C'est
          un graphe sans triangle, k-1 (sommets) connexe, et de nombre
          chromatique k. Le premier graphe de la série est M2 = K2, puis
-         on trouve M3=C5, M4 est le graphe de Grötzsch à 11 sommmets.
+         on trouve M3=C5, M4 est le graphe de Grötzsch à 11 sommets.
 
 ....  windmill n
 

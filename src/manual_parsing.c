@@ -1,5 +1,7 @@
 #include "manual_parsing.h"
 
+#include <ctype.h>
+
 
 cstring heading_prefixes[] = { NULL, "", "   ", "....  ", "....     ", "....        " };
 int heading_prefixes_len[] = { 0, 0, 3, 6, 9, 12 }, heading_levels_nb = ARRAY_SIZE(heading_prefixes) - 1;
@@ -11,11 +13,6 @@ InitReplacementData(remove_delimiters, (
     { "[[[", "", .no_escape = true }, { "]]]", "", .no_escape = true },
     { "[[", "" }, { "]]", "" },
   ), "\\");
-InitReplacementData(id_repl_data, (
-    { " [", "", "", .callback = &same_text }, { "[" }, { "]" },
-    { " <", "", "", .callback = &same_text }, { "<" }, { ">" },
-    { " ", "_" }, { " ", "_" },
-  ));
 
 
 extern inline bool none_of(char crt, cstring searched_for);
@@ -115,10 +112,10 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
               dest_content[dest_content_len] = '\0';
               dest = unit->opening_start_in_dest;
               // Le contenu source est donné à la fonction de transformation.
-              // La valeur de retour, et le contenu source (normalement préservé),
-              // sont donnés en paramètre au délimiteur d'ouverture.
-              // Puis le contenu destination est réécrit (déplacé), et le délimiteur de fin est écrit.
-              dest += sprintf(dest, unit->dest, unit->callback(src_content), dest_content);
+              // La valeur de retour est donnée en paramètre au délimiteur d'ouverture.
+              // Puis le contenu destination est réécrit (déplacé). Le délimiteur de fin est écrit juste après.
+              dest += sprintf(dest, unit->dest, unit->callback(src_content));
+              dest += sprintf(dest, "%s", dest_content);
             }
             unit->opening_start_in_src = NULL;
             unit->opening_start_in_dest = NULL;
@@ -168,6 +165,29 @@ string gen_id(string text)
   }
   parser_buf buf;
   replace_all(text, buf, &remove_delimiters);
+  int pos_out = 0, depth = 0;
+  for (int pos_in = 0; buf[pos_in] != '\0'; ++pos_in) {
+    if (isspace(buf[pos_in])) {
+      while (isspace(buf[pos_in + 1])) {
+        ++pos_in;
+      }
+    }
+    if (strchr("[<", buf[pos_in]) != NULL) {
+      ++depth;
+      if (pos_in > 0 && isspace(buf[pos_in - 1])) {
+        --pos_out;
+      }
+    }
+    if (depth <= 0) {
+      buf[pos_out] = buf[pos_in];
+      ++pos_out;
+    }
+    if (strchr(")>]", buf[pos_in]) != NULL) {
+      --depth;
+    }
+  }
+  buf[pos_out] = '\0';
+  InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
   replace_all(buf, id, &id_repl_data);
   return id;
 }
