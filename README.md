@@ -33,6 +33,9 @@ installation directories (pipe `yes` to skip in installation scripts).
 
 Use the `uninstall` target to uninstall.
 
+These targets use features of GNU Bash; you may want to give
+`SHELL=bash` to Make when installing the program.
+
 ## Debug
 
 ```

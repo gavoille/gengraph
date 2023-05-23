@@ -7,7 +7,7 @@ MANUAL = MANUAL.txt CHANGELOG.txt
 DEBUGGER = gdb -ex
 CWARNINGS = -Wall -Wwrite-strings -Wno-unknown-warning-option -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized
 CFLAGS = -std=gnu99 $(CWARNINGS) `pkg-config --cflags libbsd-overlay 2> /dev/null`
-DEPFLAGS = -MT '$$(OBJDIR)/$*.o' -MMD -MP -MF _build/obj/deps/$*.dep
+DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS = -lm `pkg-config --libs libbsd-overlay 2> /dev/null`
 
 ifeq (backtrace,$(filter backtrace,$(MAKECMDGOALS)))
@@ -29,7 +29,9 @@ INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/gengraph/
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug doc bin run backtrace clean merge split install uninstall
+.PHONY: all release debug doc bin clean run backtrace merge split install uninstall
+
+.SILENT:
 
 all: release doc
 
@@ -39,40 +41,37 @@ doc: _build/gengraph.html
 
 bin: $(BINDIR)/gengraph $(MANUAL:%=$(BINDIR)/%)
 
-run: bin
-	cd $(BINDIR) && ./gengraph $(ARGS)
-
-backtrace: debug
-	$(call shEsc,ARGS)
-	$(DEBUGGER) "run $$ARGS" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
-
 clean:
+	echo "Removing directory _build/..."
 	rm -rf _build
 
 split: _build/tools/split-gengraph_c
 	./$<
 
 $(BINDIR)/gengraph: $(OBJ) | $(BINDIR)/
-	@echo $(LINK.o) "$(OBJDIR)/**" $(LOADLIBES) $(LDLIBS) -o $@
-	@$(LINK.o) $(OBJ) $(LOADLIBES) $(LDLIBS) -o $@
+	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/** $(LOADLIBES) $(LDLIBS) -o $@'
+	$(LINK.o) $(OBJ) $(LOADLIBES) $(LDLIBS) -o $@
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
+	echo "Copying $<..."
 	cp -f $< $@
 
 _build/gengraph.html: _build/tools/generate-html-manual tools/manual-template.html $(MANUAL) | _build/
+	echo "Generating $@..."
 	./$^ > $@
 
 _build/tools/generate-html-manual: CFLAGS += -iquote src
 _build/tools/generate-html-manual: $(OBJDIR)/manual_parsing.o
 _build/tools/%: tools/%.c | _build/tools/
+	echo "Compiling $@..."
 	$(LINK.c) $^ $(LOADLIBES) $(LDLIBS) -o $@
 
 $(BINDIR)/ $(OBJDIR)/ _build/obj/deps/ _build/tools/:
+	echo "Creating directory $@..."
 	mkdir -p $@
-$(OBJDIR)/%/:
-	mkdir -p $@
-_build/obj/deps/%/:
-	mkdir -p $@
+$(OBJDIR)/%/ _build/obj/deps/%/:
+	echo "Creating directories $@ and _build/obj/deps/$*/..."
+	mkdir -p $@ _build/obj/deps/$*/
 .PRECIOUS: $(OBJDIR)/%/ _build/obj/deps/%/
 
 $(DEPFILES):
@@ -81,13 +80,27 @@ include $(DEPFILES)
 
 .SECONDEXPANSION:
 
-$(OBJDIR)/%.o: src/%.c | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps/%.dep)
-	$(COMPILE.c) $(OUTPUT_OPTION) $(DEPFLAGS) $<
+$(OBJDIR)/obj-start:
+	echo 'Compilation command pattern: $(COMPILE.c) -o $(OBJDIR)/** '$(call DEPFLAGS,**)' $(OBJDIR)/**'
+	touch $@
+.INTERMEDIATE: $(OBJDIR)/obj-start
+
+$(OBJDIR)/%.o: src/%.c | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps/%.dep) $(OBJDIR)/obj-start
+	echo "Compiling $<..."
+	$(COMPILE.c) $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
 
 .ONESHELL:
 
+run: bin
+	$(call shEsc,ARGS); if [ ! "$$ARGS" ]; then echo -n "Args: " && read ARGS; fi
+	$(BINDIR)/gengraph $$ARGS
+
+backtrace: debug
+	$(call shEsc,ARGS); if [ ! "$$ARGS" ]; then echo -n "Args: " && read ARGS; fi
+	echo 'Debugging command: $(DEBUGGER) "run '"$$ARGS"'" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null'
+	$(DEBUGGER) "run $$ARGS" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
+
 merge: src/*.h src/*.c $(MANUAL)
-	@
 	filename=gengraph.c
 	rm -f "$$filename"
 	echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, $(MANUAL) into $$filename..."
@@ -105,7 +118,6 @@ merge: src/*.h src/*.c $(MANUAL)
 	echo "Done."
 
 install: all
-	@
 	function confirm {
 		echo -n "$$1 [y/N] "
 		read answer
@@ -129,15 +141,15 @@ install: all
 		fi
 	fi
 	echo "Installation configuration:"
-	echo "  _build/gengraph --> $$DESTDIR$$INSTALL_BINPATH"
-	echo "  Data ($(MANUAL)) --> $$DESTDIR$$INSTALL_DATAPATH"
-	echo "  Documentation (gengraph.html) --> $$DESTDIR$$INSTALL_DOCPATH"
-	echo "  Use relative paths from program: $(if $(INSTALL_USE_RELATIVE),yes,no)"
+	echo "   _build/gengraph --> $$DESTDIR$$INSTALL_BINPATH"
+	echo "   Data ($(MANUAL)) --> $$DESTDIR$$INSTALL_DATAPATH"
+	echo "   Documentation (gengraph.html) --> $$DESTDIR$$INSTALL_DOCPATH"
+	echo "   Use relative paths from program: $(if $(INSTALL_USE_RELATIVE),yes,no)"
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
 		mkdir -p "`dirname "$$DESTDIR$$INSTALL_BINPATH"`" &&
 		binDir="`dirname $$INSTALL_BINPATH`" &&
-		pathToRoot="`realpath --relative-to="$$DESTDIR$$binDir" "$(if $$DESTDIR,$$DESTDIR,.)"`" &&
+		pathToRoot="`realpath --relative-to="$$DESTDIR$$binDir" "$(if $(DESTDIR),$$DESTDIR,.)"`" &&
 		ESC_PATHTOROOT=`cEsc "$$pathToRoot"` &&
 		ESC_BINPATH="`cEsc "$$INSTALL_BINPATH"`" ESC_DATAPATH="`cEsc "$$INSTALL_DATAPATH"`" ESC_DOCPATH="`cEsc "$$INSTALL_DOCPATH"`" &&
 		echo "char const * PATH_TO_ROOT = \"$$ESC_PATHTOROOT\"," \
@@ -152,24 +164,23 @@ install: all
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"
-		echo "  make install INSTALL_PREFIX=/usr"
+		echo "   make install INSTALL_PREFIX=/usr"
 		echo "or:"
-		echo "  make install DESTDIR=gengraph_portable INSTALL_PREFIX=. INSTALL_USE_RELATIVE=yes_please"
+		echo "   make install DESTDIR=gengraph_portable INSTALL_PREFIX=. INSTALL_USE_RELATIVE=yes_please"
 		echo "or:"
-		echo "  make install DESTDIR=gengraph_portable INSTALL_BINPATH=gengraph INSTALL_DATAPATH=. INSTALL_DOCPATH=. INSTALL_USE_RELATIVE=oh_yes_again"
+		echo "   make install DESTDIR=gengraph_portable INSTALL_BINPATH=gengraph INSTALL_DATAPATH=. INSTALL_DOCPATH=. INSTALL_USE_RELATIVE=oh_yes_again"
 	fi
 	echo
 
 uninstall:
-	@
 	$(call shEsc,INSTALL_BINPATH) $(call shEsc,INSTALL_DATAPATH) $(call shEsc,INSTALL_DOCPATH)
 	$(call shEsc,DESTDIR)
 	if [ "$$DESTDIR" ]; then DESTDIR="$$DESTDIR"/; fi
 	echo
 	echo "Uninstallation configuration:"
-	echo "  Remove $$DESTDIR$(INSTALL_BINPATH)"
-	echo "  Remove directory $$DESTDIR$(INSTALL_DATAPATH)"
-	echo "  Remove directory $$DESTDIR$(INSTALL_DOCPATH)"
+	echo "   Remove $$DESTDIR$(INSTALL_BINPATH)"
+	echo "   Remove directory $$DESTDIR$(INSTALL_DATAPATH)"
+	echo "   Remove directory $$DESTDIR$(INSTALL_DOCPATH)"
 	echo -n "Proceed [y/N]? "
 	read confirm
 	echo
@@ -180,6 +191,6 @@ uninstall:
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"
-		echo "  make uninstall INSTALL_PREFIX=/usr"
+		echo "   make uninstall INSTALL_PREFIX=/usr"
 	fi
 	echo

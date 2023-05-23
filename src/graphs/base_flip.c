@@ -112,7 +112,7 @@ int flip(query* Q)
     NextDyck(X,-n); /* initialise le 1er mot */
     t *= sizeof(int);
     for(u=0;u<Q->n;u++){
-      bcopy(X,Q->rep[u],t); /* copie le mot de Dyck courrant vers Q->rep[u] */
+      memcpy(Q->rep[u],X,t); /* copie le mot de Dyck courrant vers Q->rep[u] */
       NextDyck(X,n); /* calcule le mot suivant */
     }
     free(X);

@@ -53,14 +53,11 @@ long randomu(long const k)
   random()&3 sera est plus efficace que randomu(4).
 */
 {
-#define DEUX62 (1L << 62) // 2^62 = 18446744071562067968 ou 0x4000000000000000L
-  ASSERT(ULONG_MAX>=DEUX62-1); // un long doit contenir 62 bits au moins
-
+  int64_t const DEUXp62 = (int64_t)1 << 62; // 2^62 = 18446744071562067968 ou 0x4000000000000000L
   if(k<2) return 0;
-  long r; long const m=DEUX62%k; // ici k>0 et m<min(k,n/2)<2^62
+  int64_t r; int64_t const m=DEUXp62%k; // ici k>0 et m<min(k,n/2)<2^62
   do r=RAND62; while(r<m); // r = random() uniforme sur 62 bits
   return r%k;
-#undef DEUX62
 }
 
 

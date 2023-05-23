@@ -632,27 +632,27 @@ string TopChrono(int i)
   for(;;){ /* pour faire un break */
     /* ici t est en millième de seconde */
     if(t<1000){ /* t<1" */
-      sprintf(str[i],"0\"%03li",t);
+      sprintf(str[i],"0\"%03"PRId64,t);
       break;
     }
     t /= 10; /* t en centième de seconde */
     if(t<6000){ /* t<60" */
-      sprintf(str[i],"%li\"%02li",t/100,t%100);
+      sprintf(str[i],"%"PRId64"\"%02"PRId64,t/100,t%100);
       break;
     }
     t /= 10; /* t en dixième de seconde */
     if(t<36000){ /* t<1h */
-      sprintf(str[i],"%li'%02li\"%li",t/360,(t/10)%60,t%10);
+      sprintf(str[i],"%"PRId64"'%02"PRId64"\"%"PRId64,t/360,(t/10)%60,t%10);
       break;
     }
     t /= 10; /* t en seconde */
     if(t<86400){ /* t<24h */
-      sprintf(str[i],"%lih%02li'%02li\"",t/3600,(t/60)%60,t%60);
+      sprintf(str[i],"%"PRId64"h%02"PRId64"'%02"PRId64"\"",t/3600,(t/60)%60,t%60);
       break;
     }
     t /= 60; /* t en minute */
     if(t<144000){ /* t<100 jours */
-      sprintf(str[i],"%lid%02lih%02li'",t/1440,(t/60)%24L,t%60);
+      sprintf(str[i],"%"PRId64"d%02"PRId64"h%02"PRId64"'",t/1440,(t/60)%24L,t%60);
       break;
     }
     /* error ... */

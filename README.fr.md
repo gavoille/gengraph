@@ -35,6 +35,9 @@ pour valider automatiquement dans les scripts).
 
 Utilisez la cible `uninstall` pour désinstaller le programme.
 
+Ces cibles utilisent des fonctionnalités de GNU Bash; vous voudrez
+peut-être fournir `SHELL=bash` à Make pour l’installation.
+
 ## Débogage
 
 ```

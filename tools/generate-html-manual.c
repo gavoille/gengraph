@@ -7,7 +7,7 @@ string gen_html_id(string text);
 static InitReplacementData(delimiters, (
     { "``", "<code>", "</code>" }, { "^^", "<sup>", "</sup>" }, { ",,", "<sub>", "</sub>" },
     { "+'+", "<strong>", "</strong>" }, { "/'/", "<em>", "</em>" }, { "%'%", "<big>", "</big>" },
-    { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" }, { "!'!", "<span class=\"warning\">", "</span>" },
+    { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" }, { "/!\\", "<span class=\"warning\">", "</span>" },
     { "[[[", "<a href=\"%s\">", "</a>", &same_text, true }, { "]]]", .no_escape = true },
     { "[[", "<a href=\"#%s\">", "</a>", &gen_html_id }, { "]]" },
   ), "\\");

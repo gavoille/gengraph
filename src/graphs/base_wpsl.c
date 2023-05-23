@@ -9,7 +9,7 @@
 #define wpsl_DEBUG                                                      \
   do{                                                                   \
     int e,u,v,i,j,c1,c2,s0,s1;                                          \
-    string s="/!\\ impossible /!\\";                                    \
+    cstring s="/!\\ impossible /!\\";                                   \
     printf("COINS: %i\n",zn);                                           \
     for(u=e=0;u<zn;u++){                                                \
       printf("%i. (%i,%i) ",u,Z[u].d[0],Z[u].d[1]);                     \

@@ -182,7 +182,7 @@ OPTIONS
          La dernière commande supprime les codes ANSI de formatage du manuel
          prévus pour le terminal, et enregistre le résultat dans un fichier.
 
-         !'!Attention :!'! Le caractère ``?`` est un méta-caractère
+         /!\Attention :/!\ Le caractère ``?`` est un méta-caractère
          pour la plupart des interpréteurs de commandes. Il risque d'être
          remplacé par des noms de fichiers d'un seul caractère s'il y en a
          dans le répertoire en cours. Pour éviter cela, il faut échapper
