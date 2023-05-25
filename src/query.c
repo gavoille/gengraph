@@ -1,6 +1,6 @@
 #include "query.h"
-#include "util.h"
 #include "settings.h"
+#include "util.h"
 #include "graph_output.h"
 
 

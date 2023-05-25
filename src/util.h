@@ -33,7 +33,7 @@ inline int iceil(int x, int y) { return x/y + (((x<0)^(y>0))&&(x%y)); }
 int gsub(string s, cstring t, cstring r);
 
 
-long randomu(long const k);
+long randomu(long k);
 
 
 inline list *new_list(void)
@@ -61,7 +61,7 @@ inline list *Insert(list *p, int v, int t)
 }
 
 
-inline double angle(double const x, double const y)
+inline double angle(double x, double y)
 /*
   Renvoie l'angle de [0,2𝜋[ en radian du point de coordonnées
   cartésiennes (x,y) par rapport à l'axe des abscisses (1,0). NB:
@@ -160,40 +160,6 @@ inline void UF_Union(int x, int y, int* parent, int* height)
 }
 
 
-inline int lg(unsigned long n)
-{
-#if defined(__APPLE__) && defined(__MACH__) // Apple OSX and iOS (Darwin)
-  return flsl(n);
-#else
-  return 64-__builtin_clzl(n)-(n==0);
-#endif
-}
-/*
-  Renvoie le plus petit entier k tel que n < 2^k. Autrement dit k est
-  tel que 2^{k-1} <= n < 2^k. D'où:
-
-             / 1+floor{log_2(n)} si n>0     n  │ 0 1 2 3 4 5 6 7 8 9 ...
-   lg(n) := {                             ─────┼─────────────────────────
-             \ 0 sinon (n=0)              lg(n)│ 0 1 2 2 3 3 3 3 4 4 ...
-
-  Lorsque n>0, c'est aussi le nombre de bits dans l'écriture binaire
-  de n, et c'est également un de plus que la position du bit de poids
-  fort.
-
-  NB: on peut calculer lg(lg(...(lg(n))...)) sans erreur, car lg(n)≥0
-  est défini pour tout entier n≥0. Il s'agit aussi de la fonction
-  fls(n) (ou flsl() ou flsll()) que l'on peut implémenter comme ceci:
-
-       int k=0;
-       while(n>0) n>>=1, k++;
-       return k;
-
-  On peut aussi utiliser __builtin_clzl(n) qui est une macro qui
-  compte le nombre de zéros à gauche (Count Leading Zeros) pour un
-  unsigned long n. Mais cela donne 63 pour n=0 (au lieu de 64).
-*/
-
-
 int pgcd(int a, int b);
 
 
@@ -217,9 +183,6 @@ void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp);
 #define QSORT(T, n, f) qsort(T,n,sizeof(*(T)),(fcmp_t)f)
 #define QSORT2(T1, T2, n, f) qsort2(T1,sizeof(*(T1)),T2,sizeof(*(T2)),n,(fcmp_t)f)
 #define BSEARCH(v, T, n, f) bsearch(v,T,n,sizeof(*(v)),(fcmp_t)f)
-
-
-int graphical(int const* S, int k);
 
 
 int* power_law_seq(int n, double t, int *T);

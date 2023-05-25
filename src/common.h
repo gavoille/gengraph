@@ -17,22 +17,6 @@
 
 
 /*
-  Macro permettant d'utiliser __auto_type si la version de GCC le
-  permet. Sinon, on utilise typeof(x). Il est en principe préférable
-  d'utiliser "__auto_type var = (x);" plutôt que "typeof(x) var =
-  (x);", surtout dans une macro justement, car cela évite la double
-  évaluation de x. Pour utiliser __auto_type il faut la version de GCC
-  >= 4.9, ce qu'on peut aussi tester avec #if GCC_VERSION >= 4.9 ...
-  #endif (constante non disponible sous MacOS).
-*/
-
-#ifdef __auto_type
-  #define auto_typeof(x) __auto_type
-#else
-  #define auto_typeof(x) typeof(x)
-#endif
-
-/*
   Macros min/max qui provoquent un avertissement à la compilation si les
   valeurs ne sont pas du même type, ce qui évite les erreurs comme
   "(2.3<=2.1)" évalué à vrai si jamais les arguments sont convertis en
@@ -40,12 +24,12 @@
   une seule fois (si __auto_type existe) comme une fonction inline. Le
   résultat est du même type que les arguments.
 */
-#define better(op, x, y)     \
-  ({                         \
-    auto_typeof(x) _x = (x); \
-    auto_typeof(x) _y = (y); \
-    (void)(&_x == &_y);      \
-    _x op _y ? _x : _y;      \
+#define better(op, x, y) \
+  ({                     \
+    typeof(x) _x = (x);  \
+    typeof(x) _y = (y);  \
+    (void)(&_x == &_y);  \
+    _x op _y ? _x : _y;  \
   })
 #define min(x, y) better(<, x, y)
 #define max(x, y) better(>, x, y)
@@ -76,7 +60,7 @@
 #define flatten_va_args(...) __VA_ARGS__
 
 
-#define ARRAY_SIZE(arr) (sizeof(arr) / sizeof(*(arr)))
+#define ARRAY_SIZE(...) (sizeof(__VA_ARGS__) / sizeof(*(__VA_ARGS__)))
 
 /*
   Alloue à la variable T un tableau de n>=0 valeurs du type de
@@ -111,9 +95,9 @@
 */
 #define ALLOC2(T, n, s)                                         \
   do {                                                          \
-    size_t _n=(n),_s=(s),_i=0; auto_typeof(*T) _p;              \
+    size_t _n=(n),_s=(s),_i=0; typeof(*T) _p;                   \
     T=malloc(_n*sizeof(*T)+(_n*_s)*sizeof(**T));                \
-    if(T==NULL) FatalError(3);                                      \
+    if(T==NULL) FatalError(3);                                  \
     for(_p=(typeof(*T))(T+_n);_i<_n;_i++,_p+=_s) T[_i]=_p;      \
   } while(false)
 

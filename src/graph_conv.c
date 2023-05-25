@@ -1,6 +1,6 @@
 #include "graph.h"
-#include "util.h"
 #include "settings.h"
+#include "util.h"
 #include "range.h"
 #include "cli.h"
 

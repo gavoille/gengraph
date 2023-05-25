@@ -37,9 +37,6 @@ typedef struct {
 } conflit;
 
 
-extern void* CPARAM;
-
-
 void PrintConflit(conflit const* c)
 /*
   Affiche le graphe des conflits, et rien si c->G->n=0.
@@ -940,11 +937,11 @@ int PS1(graph* G, path* P, int version)
 
     /* ps1x */
     if(version==3){ /* NB: si appel récursif, alors version!=3 */
-      i=MEM(CPARAM,0,int);
+      i=MEM(SETT.cParam,0,int);
       if(i>0){ /* lit les valeurs à l'envers */
-        u=MEM(CPARAM,(2*i-1)*sizeof(int),int);
-        v=MEM(CPARAM,(2*i)*sizeof(int),int);
-        MEM(CPARAM,0,int)--;
+        u=MEM(SETT.cParam,(2*i-1)*sizeof(int),int);
+        v=MEM(SETT.cParam,(2*i)*sizeof(int),int);
+        MEM(SETT.cParam,0,int)--;
         if(ps1_push(u,v,&c)){ goodxy=1; goto fin_ps1; } /* fin si contradiction */
       goto loop_ps1;
       }

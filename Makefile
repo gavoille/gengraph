@@ -15,7 +15,8 @@ ifeq (backtrace,$(filter backtrace,$(MAKECMDGOALS)))
 endif
 ifneq (debug,$(filter debug,$(MAKECMDGOALS)))
 	OBJDIR = _build/obj/release
-	CFLAGS += -D NDEBUG -O2
+	CPPFLAGS += -D NDEBUG
+	CFLAGS += -O2
 else
 	BINDIR = _build/debug
 	OBJDIR = _build/obj/debug
@@ -49,8 +50,8 @@ split: _build/tools/split-gengraph_c
 	./$<
 
 $(BINDIR)/gengraph: $(OBJ) | $(BINDIR)/
-	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/** $(LOADLIBES) $(LDLIBS) -o $@'
-	$(LINK.o) $(OBJ) $(LOADLIBES) $(LDLIBS) -o $@
+	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
+	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo "Copying $<..."
@@ -64,14 +65,17 @@ _build/tools/generate-html-manual: CFLAGS += -iquote src
 _build/tools/generate-html-manual: $(OBJDIR)/manual_parsing.o
 _build/tools/%: tools/%.c | _build/tools/
 	echo "Compiling $@..."
-	$(LINK.c) $^ $(LOADLIBES) $(LDLIBS) -o $@
+	$(LINK.c) $^ $(LDLIBS) -o $@
 
-$(BINDIR)/ $(OBJDIR)/ _build/obj/deps/ _build/tools/:
+$(BINDIR)/ _build/tools/:
 	echo "Creating directory $@..."
 	mkdir -p $@
+$(OBJDIR)/ _build/obj/deps/:
+	echo "Creating directories $(OBJDIR)/ and _build/obj/deps/..."
+	mkdir -p $(OBJDIR)/ _build/obj/deps/
 $(OBJDIR)/%/ _build/obj/deps/%/:
-	echo "Creating directories $@ and _build/obj/deps/$*/..."
-	mkdir -p $@ _build/obj/deps/$*/
+	echo "Creating directories $(OBJDIR)/$*/ and _build/obj/deps/$*/..."
+	mkdir -p $(OBJDIR)/$*/ _build/obj/deps/$*/
 .PRECIOUS: $(OBJDIR)/%/ _build/obj/deps/%/
 
 $(DEPFILES):
@@ -80,8 +84,8 @@ include $(DEPFILES)
 
 .SECONDEXPANSION:
 
-$(OBJDIR)/obj-start:
-	echo 'Compilation command pattern: $(COMPILE.c) -o $(OBJDIR)/** '$(call DEPFLAGS,**)' $(OBJDIR)/**'
+$(OBJDIR)/obj-start: | $(OBJDIR)/
+	echo 'Compilation command is: $(COMPILE.c) -o $(OBJDIR)/**.o '$(call DEPFLAGS,**)' $(OBJDIR)/**.o'
 	touch $@
 .INTERMEDIATE: $(OBJDIR)/obj-start
 
@@ -155,7 +159,7 @@ install: all
 		echo "char const * PATH_TO_ROOT = \"$$ESC_PATHTOROOT\"," \
 			"* BIN_PATH = \"$$ESC_BINPATH\", * DATA_PATH = \"$$ESC_DATAPATH\", * DOC_PATH = \"$$ESC_DOCPATH\";" \
 			"_Bool PATHS_ARE_RELATIVE = $(if $(INSTALL_USE_RELATIVE),1,0);" |
-		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LOADLIBES) $(LDLIBS) -o "$$DESTDIR$$INSTALL_BINPATH"
+		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LDLIBS) -o "$$DESTDIR$$INSTALL_BINPATH"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$DESTDIR$$INSTALL_DATAPATH" &&
 		cp $(MANUAL) "$$DESTDIR$$INSTALL_DATAPATH"

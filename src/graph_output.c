@@ -11,11 +11,9 @@
 #define URL_vis_css2 "https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.css"
 #define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
 
-
-extern void* CPARAM;
-
-
 double VSIZESTD=0.05, VSIZEXY=0.12, LEN=1.0;
+
+userdot_data USERDOT;
 
 
 void ScanINC(int* dmax, int* dmin, int* m)
@@ -119,7 +117,7 @@ void Out(query* Q)
   - SETT.xMin, SETT.xMax, SETT.yMin, SETT.yMax
   - VSIZEK, VSIZESTD, VSIZEXY
   - SETT.pos, SETT.label, LEN,
-  - COLOR.paramPal, CPARAM
+  - COLOR.paramPal, SETT.cParam
   - COLOR.chars, COLOR.rgb
 */
 {
@@ -389,7 +387,7 @@ void Out(query* Q)
               free(T); /* on a plus besoin de T */
             }
             if((SETT.vColor&0x7)==5){ /* si "kcolor" */
-              y=MEM(CPARAM,0,int); /* y=nb de couleur */
+              y=MEM(SETT.cParam,0,int); /* y=nb de couleur */
               D=kColor(SETT.GF,y);
               if(D==NULL){ ALLOCZ(D,GRAPH.NF,0); y=1; } /* pas trouvé -> une seule couleur */
             }

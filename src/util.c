@@ -30,7 +30,7 @@ int gsub(string s, cstring t, cstring r)
 }
 
 
-long randomu(long const k)
+long randomu(long k)
 /*
   Renvoie un entier aléatoire uniforme dans [0,k[ où k peut être sur
   62 bits. La solution "random()%k" possède un biais (sauf si k est
@@ -65,7 +65,7 @@ extern inline list *new_list(void);
 extern inline list *Insert(list *p, int v, int t);
 
 
-extern inline double angle(double const x, double const y);
+extern inline double angle(double x, double y);
 extern inline double det(double a1, double a2, double b1, double b2);
 
 
@@ -107,9 +107,6 @@ int UF_Find(int x, int* parent)
 }
 
 extern inline void UF_Union(int x, int y, int* parent, int* height);
-
-
-extern inline int lg(unsigned long n);
 
 
 int pgcd(int a, int b)
@@ -316,138 +313,6 @@ void qsort2(void* T1, int w1, void* T2, int w2, int n, int (*fcmp)(void const*, 
       Fin fonctions de comparaison et tri
 
 *****************************************************/
-
-
-int graphical(int const* S, int k)
-/*
-  Vérifie si la suite S = (n_0,d_0, n_1,d_1, ..., n_{k-1},d_{k-1})
-  constituée de k couples est graphique ou pas, c'est-à-dire s'il
-  existe au moins un graphe simple ayant exactement n_i sommets de
-  degré d_i. On renvoie une valeur <0 si la séquence n'est pas
-  graphique, et sinon on renvoie n = ∑_i n_i, c'est-à-dire le nombre
-  de sommets du graphe. Les n_i et d_i de S sont quelconques. En
-  particuliers les d_i ne sont pas forcément triés et différents.
-  L'algorithme utilisé est en O(SORT(n,k))=O(k*log(k)).
-
-  L'algorithme est basé sur le test d'Erdős and Gallai (1960) (voir
-  aussi [Skiena08, p. 464]) qui ont prouvé qu'une suite d'entiers
-  positifs (t_1,...,t_n) triée dans l'ordre décroissant est graphique
-  ssi la somme est paire et la suite vérifie la propriété suivante
-  pour chaque r=1..n-1:
-
-  (1) ∑_{i=1}^r t_i <= r*(r-1) + ∑_{i=r+1}^n min{r,t_i}
-
-  Attention! ici t_i est le degré du sommet i-1. Cette propriété se
-  généralise aux graphes orientés. Tripathi et Vijay (2003) on montré
-  qu'il suffit de vérifier (1) pour les valeurs de r=1..n-1 telles que
-  t_r > t_{r+1}, c'est-à-dire lorsque les t_i changent (voir
-  [DF05]). On pourrait aussi se contenter de vérifier (1) pour les
-  valeurs de r=1..R avec R = max{ r<n : t_r >= r }, mais on ne va pas
-  vraiment utiliser R. (NB: R pourrait ne pas être défini si
-  t_1=0. Mais dans ce cas la suite est graphique, puisque t_i=0 pour
-  tous les i. On ne se servira pas de R.)
-
-  Par exemple,
-
-  i | 0 1   |t1|t2 t3 t4|      i | 0 1 2    |t1 t2|t3 t4 t5 t6|t7 t8|
-  --+----   -------------   ou --+-------   -------------------------
-  n | 1 3   |3 |1  1  1 |      n | 2 4 2    |4  4 |2  2  2  2 |1  1 |
-  d | 3 1   r=1, car t1>t2     d | 4 2 1    r=2 et 6, car t2>t3 et t6>t7
-
-  Dans un premier temps on calcule à partir de S les tableaux n[i] et
-  d[i] de sorte que les d[i] soient strictement décroissant. Donc
-  d[i]>d[i+1] et n[i] est le nombre total de sommets de degré d[i]. Il
-  faut faire un tri puis regrouper les termes égaux. On met à jour k
-  de sorte qu'il corresponde au nombre de degrés différents. Il suffit
-  alors de tester (1) pour r = n[0], n[0]+n[1], ..., n[0]+...+n_[k-2],
-  car t_{n[0]+...+n[j]} > t_{n[0]+...+n_[j+1]} pour tout j=0..k-2.
-
-  Si on note r_j = n[0] +...+ n[j], il faut donc vérifier (1)
-  seulement pour les valeurs de r suivantes: r_0, r_1,..., r_{k-2},
-  soit les valeurs r_j pour j=0..k-2. On remarque que les n[j] degrés
-  t_{r_j},...,t_{r_{j+1}-1} sont tous égaux à d[j]. Donc, en découpant
-  les deux sommes de l'équation (1) en blocks de n[j] sommets
-  consécutifs de même degré, on obtient:
-
-  S1 = ∑_{i=1}^r_j t_i = ∑_{i=0}^j n[j]*d[j]   et
-  S2 = ∑_{i=r_j+1}^n min{r_j,t_i} = ∑_{i=j+1}^k n[i]*min{r_j,d[i]}.
-
-  L'équation (1) se réécrit donc, pour chaque j=0..k-2: S1 <= P + S2
-  où P = r_j*(r_j-1), ou encore:
-
-  (2) ∑_{i=0}^j n[j]*d[j] <= r_j*(r_j-1) + ∑_{i=j+1}^k n[i]*min{r_j,d[i]}
-
-  Soit m = ∑_i n_i*d_i. On remarque aussi que l'équation (1) ou (2)
-  est trivialement vraie dès que r*(r-1)>=m (ou r_j*(r_j-1)>=m) car le
-  terme de gauche est toujours <= m. On s'arrête donc lorsque
-  r>=(1+√(4m+1))/2. C'est important pour éviter de faire un produit
-  r*(r-1) qui peut être très grand par rapport à m et dépasser la
-  capacité des entiers (et produire un faux négatif). Par exemple pour
-  k=1, n[0]=10^6 et d[0]=3 (un graphe cubic d'1 million de sommets),
-  on a m = 3,000,000 et r*(r-1) ≃ 10^12 ...
-
-*/
-{
-  if((S==NULL)||(k<=0)) return -1;
-
-  int i,j,m,v;
-  for(i=0;i<2*k;i++)
-    if(S[i]<0) return -1; /* une valeur <0 => pas graphique */
-
-  /* range les valeurs de S dans n[i] et d[i] */
-  NALLOCZ(int,n,k,S[2*_i]);   /* n[0] ... n[k-1]: les n_i */
-  NALLOCZ(int,d,k,S[2*_i+1]); /* d[0] ... d[k-1]: les d_i */
-  QSORT2(d,n,k,fcmp_int_inv); /* trie les valeurs par ordre décroissant */
-
-  DEBUG(
-        PRINT(k);
-        PRINTT(n,k);
-        PRINTT(d,k);
-        );
-
-  /* fusionne les valeurs de d_i identiques pour avoir une séquence
-     strictement décroissante */
-  for(j=0,i=1;i<k;i++) // i=indice de lecture, j=indice d'écriture
-    if(d[i]==d[j]) n[j]+=n[i];
-    else j++,n[j]=n[i],d[j]=d[i];
-  // ici on a écrit j+1 valeurs dans n[] et d[]
-  k=j+1; // réajuste k, il n'a pas pu augmenter (même si k=1)
-
-  DEBUG(
-        PRINT(k);
-        PRINTT(n,k);
-        PRINTT(d,k);
-        );
-
-  m=0; // m = somme des degrés des sommets = ∑_i n_i*d_i
-  v=0; // v = valeur retournée = nombre total de sommets = ∑_i n_i
-
-  for(i=0;i<k;i++){
-    m += n[i]*d[i];
-    v += n[i];
-  }
-
-  if(m&1) v=-1; /* somme de degré impaire => pas graphique */
-  else{ /* somme des degrés paire */
-    /* on doit vérifier, pour chaque j=0..k-2, que: S1 <= P + S2 */
-    int rj=0; // rj = ∑_{i=0}^j n[i]
-    int S1=0; // S1 = ∑_{i=0}^j n[i]*d[i]
-    int S2,P; // S2 = ∑_{i=j+1}^k n[i]*min{r_j,d[i]}, P = r_j*(r_j-1)
-    int const rmax=ceil( (1+sqrt(4*((double)m)+1))/2 ); // r>=rmax => r(r-1)>=m
-    int const k1=k-1;
-
-    for(j=0;j<k1;j++){ // étape j=0..k-2
-      rj += n[j]; if(rj>=rmax) break; // => r_j*(r_j-1)>=m => équation vraie
-      S1 += n[j]*d[j]; P=rj*(rj-1); if(S1<=P) continue; // S1<=P => équation vraie
-      for(S2=0,i=j+1;i<k;i++) S2 += n[i]*min(rj,d[i]); // calcule S2
-      if(S1>P+S2){ v=-1; break; } // équation fausse
-    }
-  }
-
-  free(n);
-  free(d);
-  return v;
-}
 
 
 int* power_law_seq(int n, double t, int *T)

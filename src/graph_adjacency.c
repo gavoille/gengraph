@@ -6,6 +6,9 @@
 #include "graph_adjacency.h"
 
 
+extern inline int lg(unsigned long n);
+
+
 extern inline double Norme_dxy(double dx, double dy);
 
 extern inline double dist_ij(query const* Q);

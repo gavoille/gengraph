@@ -1,12 +1,10 @@
 #include "filters.h"
-#include "util.h"
 #include "settings.h"
+#include "util.h"
 #include "range.h"
 #include "path_finding.h"
 #include "cli.h"
 
-
-extern void* FPARAM;
 
 int CVALUE;
 
@@ -21,7 +19,7 @@ int ftest_minus(graph* G)
   n'est isomorphe à aucun graphe de F.
 */
 {
-  graph* F=MEM(FPARAM,0,graph*);
+  graph* F=MEM(SETT.fParam,0,graph*);
   if(F==NULL) return (G==NULL);
 
   int i,*P;
@@ -42,7 +40,7 @@ int ftest_minus_id(graph* G)
   soit triée par ordre croissant des ID.
 */
 {
-  graph* F=MEM(FPARAM,0,graph*);
+  graph* F=MEM(SETT.fParam,0,graph*);
   if(F==NULL) return 0;
   return (BSEARCH(&G,F->G,F->f,fcmp_graphid)==NULL);
 }
@@ -51,12 +49,12 @@ int ftest_minus_id(graph* G)
 int ftest_unique(graph* G)
 /*
   Retourne VRAI ssi la sous-famille F allant des indices i+1 à F->f ne contient
-  pas G, où i=MEM(FPARAM,0,int).
+  pas G, où i=MEM(SETT.fParam,0,int).
 
-  Effet de bord: MEM(FPARAM,0,int) est incrémenté.
+  Effet de bord: MEM(SETT.fParam,0,int) est incrémenté.
 */
 {
-  int i = (MEM(FPARAM,0,int) += 1);
+  int i = (MEM(SETT.fParam,0,int) += 1);
   int *P;
 
   for(;i<SETT.family->f;i++){
@@ -74,7 +72,7 @@ int ftest_minor(graph* G)
   Retourne VRAI ssi H est mineur de G.
 */
 {
-  int *T=Minor(MEM(FPARAM,0,graph*),G);
+  int *T=Minor(MEM(SETT.fParam,0,graph*),G);
   if(T==NULL) return 0;
   free(T);
   return 1;
@@ -83,7 +81,7 @@ int ftest_minor(graph* G)
 
 int ftest_minor_inv(graph* G)
 {
-  int *T=Minor(G,MEM(FPARAM,0,graph*));
+  int *T=Minor(G,MEM(SETT.fParam,0,graph*));
   if(T==NULL) return 0;
   free(T);
   return 1;
@@ -95,7 +93,7 @@ int ftest_sub(graph* G)
   Retourne VRAI ssi H est sous-graphe de G avec même nb de sommets.
 */
 {
-  graph* C=Subgraph(MEM(FPARAM,0,graph*),G);
+  graph* C=Subgraph(MEM(SETT.fParam,0,graph*),G);
   if(C==NULL) return 0;
   free_graph(C);
   return 1;
@@ -104,7 +102,7 @@ int ftest_sub(graph* G)
 
 int ftest_sub_inv(graph* G)
 {
-  graph* C=Subgraph(G,MEM(FPARAM,0,graph*));
+  graph* C=Subgraph(G,MEM(SETT.fParam,0,graph*));
   if(C==NULL) return 0;
   free_graph(C);
   return 1;
@@ -116,7 +114,7 @@ int ftest_isub(graph* G)
   Retourne VRAI ssi H est sous-graphe induit de G.
 */
 {
-  int *C=InducedSubgraph(MEM(FPARAM,0,graph*),G);
+  int *C=InducedSubgraph(MEM(SETT.fParam,0,graph*),G);
   if(C==NULL) return 0;
   free(C);
   return 1;
@@ -125,7 +123,7 @@ int ftest_isub(graph* G)
 
 int ftest_isub_inv(graph* G)
 {
-  int *C=InducedSubgraph(G,MEM(FPARAM,0,graph*));
+  int *C=InducedSubgraph(G,MEM(SETT.fParam,0,graph*));
   if(C==NULL) return 0;
   free(C);
   return 1;
@@ -138,7 +136,7 @@ int ftest_iso(graph* G)
   programmer iso-inv.
 */
 {
-  int *T=Isomorphism(MEM(FPARAM,0,graph*),G);
+  int *T=Isomorphism(MEM(SETT.fParam,0,graph*),G);
   if(T==NULL) return 0;
   free(T);
   return 1;
@@ -146,28 +144,28 @@ int ftest_iso(graph* G)
 
 
 int ftest_id(graph* G)
-{ return InRange(G->id,FPARAM); }
+{ return InRange(G->id,SETT.fParam); }
 
 
 int ftest_vertex(graph* G)
-{ return InRange(G->n,FPARAM); }
+{ return InRange(G->n,SETT.fParam); }
 
 
 int ftest_edge(graph* G)
-{ return InRange(nb_edges(G),FPARAM); }
+{ return InRange(nb_edges(G),SETT.fParam); }
 
 
 int ftest_degmax(graph* G)
-{ return InRange(Degree(G,1),FPARAM); }
+{ return InRange(Degree(G,1),SETT.fParam); }
 
 
 int ftest_degmin(graph* G)
-{ return InRange(Degree(G,0),FPARAM); }
+{ return InRange(Degree(G,0),SETT.fParam); }
 
 
 int ftest_deg(graph* G)
 { int u,b=1,n=G->n;
-  for(u=0;(u<n)&&(b);u++) b=InRange(G->d[u],FPARAM);
+  for(u=0;(u<n)&&(b);u++) b=InRange(G->d[u],SETT.fParam);
   return b;
 }
 
@@ -176,7 +174,7 @@ int ftest_degenerate(graph* G)
 {
   int x;
   free(Prune(G,&x,0));
-  return InRange(x,FPARAM);
+  return InRange(x,SETT.fParam);
 }
 
 
@@ -186,7 +184,7 @@ int ftest_gcolor(graph* G)
   int *C=GreedyColor(G,T);
   free(T);
   free(C);
-  return InRange(1+G->int1,FPARAM);
+  return InRange(1+G->int1,SETT.fParam);
 }
 
 
@@ -195,7 +193,7 @@ int ftest_component(graph* G)
   param_dfs *p=dfs(G,0,NULL);
   int c=p->nc; /* nb de cc */
   free_param_dfs(p);
-  return InRange(c,FPARAM);
+  return InRange(c,SETT.fParam);
 }
 
 
@@ -204,7 +202,7 @@ int ftest_forest(graph* G)
   param_dfs *p=dfs(G,0,NULL);
   int c=p->nc; /* nb de cc */
   free_param_dfs(p);
-  return InRange(c,FPARAM)&&(nb_edges(G)==G->n-c);
+  return InRange(c,SETT.fParam)&&(nb_edges(G)==G->n-c);
 }
 
 
@@ -213,7 +211,7 @@ int ftest_cutvertex(graph* G)
   param_dfs *p=dfs(G,0,NULL);
   int x=p->na;
   free_param_dfs(p);
-  return InRange(x,FPARAM);
+  return InRange(x,SETT.fParam);
 }
 
 
@@ -254,7 +252,7 @@ int ftest_radius(graph* G)
     }
     free_param_bfs(p);
   }
-  return InRange(x,FPARAM);
+  return InRange(x,SETT.fParam);
 }
 
 
@@ -269,7 +267,7 @@ int ftest_girth(graph* G)
     free_param_bfs(p);
   }
   if(x>n) x=-1;
-  return InRange(x,FPARAM);
+  return InRange(x,SETT.fParam);
 }
 
 
@@ -283,7 +281,7 @@ int ftest_diameter(graph* G)
     if(p->n==n) x=max(x,p->radius);
     free_param_bfs(p);
   }
-  return InRange(x,FPARAM);
+  return InRange(x,SETT.fParam);
 }
 
 
@@ -321,12 +319,12 @@ int ftest_hyper(graph* G)
 
   FREE2(D,n); /* efface la matrice de distances */
   if(h==INT_MAX) h=-1; /* cela ne peut jamais arriver */
-  return InRange(h,FPARAM);
+  return InRange(h,SETT.fParam);
 }
 
 
 int ftest_tw(graph* G)
-{ return InRange(Treewidth(G,1),FPARAM); }
+{ return InRange(Treewidth(G,1),SETT.fParam); }
 
 
 int ftest_tw2(graph* G)

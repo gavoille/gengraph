@@ -14,6 +14,10 @@
    valeur est élevée, plus les sommets paraissent petits et les arêtes
    fines et longues */
 
+extern double VSIZESTD, // taille standard des sommets
+  VSIZEXY, // taille des sommets pour les graphes géométriques
+  LEN; // longueur des arêtes avec dot neato
+
 
 /* codes pour les formats de sortie possibles */
 enum {
@@ -29,9 +33,6 @@ enum {
 };
 
 
-void Out(query* Q);
-
-
 typedef struct { // pour définir une arête avec Out(i,j) sous le format F_userdot
   adjacence *adj; // nom de la fonction d'adjacence
   int i,j;        // dernière arête calculée par adj(i,j)
@@ -41,9 +42,8 @@ typedef struct { // pour définir une arête avec Out(i,j) sous le format F_user
 extern userdot_data USERDOT;
 
 
-extern double VSIZESTD, // taille standard des sommets
-  VSIZEXY, // taille des sommets pour les graphes géométriques
-  LEN; // longueur des arêtes avec dot neato
+
+void Out(query* Q);
 
 
 #endif
