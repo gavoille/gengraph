@@ -16,13 +16,13 @@ typedef struct {
   double redirect; // proba de rediriger une arête
   int vertex0;   // voisinage du sommet à afficher pour -format vertex
   int shift;     // début de la numérotation des sommets
-  int permute;   // vrai ssi -permute
-  int pos;       // vrai ssi -pos
-  int fast;      // vrai ssi -fast
-  int check;     // vrai ssi option -check
+  bool permute;  // vrai ssi -permute
+  bool pos;      // vrai ssi -pos
+  bool fast;     // vrai ssi -fast
+  int check;     // option -check
   int variant;   // variante de l'option -variant
-  int label;     // vrai ssi affiche les labels des sommets (-label)
-  int norm;      // norme pour les graphes géométriques: L2 par défaut
+  int label;     // option -label : affichage des labels des sommets
+  int norm;      // norme pour les graphes géométriques : L2 par défaut
   int normPoly;  // nombre de cotés de la norme polygonale
   int format;    // type de la sortie, par défaut le format standard
   int header;    // par défaut pas de préambule, sinon header=1
@@ -30,15 +30,15 @@ typedef struct {
   unsigned seed; // graîne du générateur aléatoire
   cstring dotfilter; // nom du filtre "dot" par défaut
   cstring dotscale; // facteur d'échelle des points et arêtes du graphe (dot)
-  cstring dotdirtype; // type d'orientation: forward, back, both, none (dot)
+  cstring dotdirtype; // type d'orientation : forward, back, both, none (dot)
   cstring dotattr; // attribut via -dot attr "..."
   string caption; // légende du graphe (dot)
 
   cstring fileXY;   // nom de fichier des coordonnées
-  double boxX,boxY; // pour le redimensionement: <0 signifie pas de redim.
+  double boxX,boxY; // pour le redimensionement : <0 signifie pas de redim.
   double xMin,yMin,xMax,yMax; // Bounding Box par défaut
   int round; // arrondi de Q->xpos/Q->ypos à 10^-ROUND près
-  double XYnoiser,XYnoisep; // paramètres pour -xy noise: <0 signifie pas de "noise"
+  double XYnoiser,XYnoisep; // paramètres pour -xy noise : <0 signifie pas de "noise"
   int XYtype; // type de génération des points, uniforme par défaut
   int XYunique; // =1 ssi on élimine les points doubles
   int XYgrid; // <>0 si on affiche une grille grisée

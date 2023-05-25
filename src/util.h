@@ -9,13 +9,6 @@
 
 
 /*
-  Renvoie l'entier ceil(x/y) lorsque x,y sont entiers et y<>0.
-  Marche même pour les entiers négatifs.
-*/
-inline int iceil(int x, int y) { return x/y + (((x<0)^(y>0))&&(x%y)); }
-
-
-/*
   Permute aléatoirement les n premiers éléments de T, et ceci
   indépendamment du type des éléments de T. Les paramètres sont
   évalués une seule fois comme une fonction inline.
@@ -28,12 +21,6 @@ inline int iceil(int x, int y) { return x/y + (((x<0)^(y>0))&&(x%y)); }
       SWAP(T[_i],T[_j]);    \
     }                       \
   } while(false)
-
-
-int gsub(string s, cstring t, cstring r);
-
-
-long randomu(long k);
 
 
 inline list *new_list(void)
@@ -59,6 +46,27 @@ inline list *Insert(list *p, int v, int t)
   *p = (list){ .item=v, .type=t, .next=new_list() /* nouvelle cellule vide */ };
   return p->next;
 }
+
+
+int gsub(string s, cstring t, cstring r);
+
+
+inline double CheckProba(double p)
+/* Vérifie que p est bien une probabilité */
+{
+  if((p<0.)||(p>1.)) FatalError(38);
+  return p;
+}
+
+
+long randomu(long k);
+
+
+/*
+  Renvoie l'entier ceil(x/y) lorsque x,y sont entiers et y<>0.
+  Marche même pour les entiers négatifs.
+*/
+inline int iceil(int x, int y) { return x/y + (((x<0)^(y>0))&&(x%y)); }
 
 
 inline double angle(double x, double y)
@@ -163,7 +171,8 @@ inline void UF_Union(int x, int y, int* parent, int* height)
 int pgcd(int a, int b);
 
 
-typedef int(* fcmp_t)(void const* P, void const* Q);
+typedef int (*fcmp_t)(void const* P, void const* Q);
+typedef int (*fcmp_int_t)(int const* P, int const* Q);
 
 int fcmp_int(int const *P, int const *Q);
 int fcmp_int_inv(int const *P, int const *Q);
@@ -172,10 +181,11 @@ int fcmp_point(point const *P, point const *Q);
 int fcmp_profile(int *const *P, int *const *Q);
 int fcmp_graphid(graph *const *P, graph *const *Q);
 int fcmp_stretch(triplet const *P, triplet const *Q);
-int fcmp_tabint(int const *P, int const *Q);
-int fcmp_tabinteq(int const *P, int const *Q);
 int fcmp_edge(edge const *e1, edge const *e2);
 int fcmp_angle(double const *P, double const *Q);
+
+fcmp_int_t fcmp_tabint(int const *T);
+fcmp_int_t fcmp_tabinteq(int const *T);
 
 void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp);
 

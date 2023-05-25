@@ -32,7 +32,7 @@ struct _query {
   adjacence *adj; // fonction d'adjacence
   unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
   int i,j; // sommet i et sommet j
-  int directed; // graphe orienté ou non, =0 par défaut
+  bool directed; // graphe orienté ou non (non par défaut)
   int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
   int not; // complément du graphe (=1) ou pas (=0 par défaut)
   double *xpos,*ypos; // coordonnées des points pour les graphes géométriques

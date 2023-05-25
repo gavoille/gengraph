@@ -272,12 +272,10 @@ int ps1_push(int x, int v, conflit* c)
 
 
 /* pour le débugage de PS1() */
-/* LEVEL=niveau de récursion, SETT.pos=numéro de ligne */
-int LEVEL=0;
-#define PRINTS do{	                             \
+#define PRINTS do{	                            \
     int _i;	                                    \
-    printf("%03i:%02i  ",++SETT.pos,LEVEL);          \
-    for(_i=0;_i<3*LEVEL;_i++) printf(" ");      \
+    printf("%03i:%02i  ",++lineNum_debug,recLevel_debug); \
+    for(_i=0;_i<3*recLevel_debug;_i++) printf(" "); \
   }while(0)
 
 
@@ -532,10 +530,12 @@ int PS1(graph* G, path* P, int version)
 {
   G->int1=1; /* compte les tests */
 
+  int recLevel_debug, lineNum_debug; (void)recLevel_debug, (void)lineNum_debug;
   DEBUG(
-        LEVEL++;
+        recLevel_debug=1;
+        lineNum_debug=SETT.pos;
         int u;int v;
-        if(G==SETT.GF) LEVEL=SETT.pos=0;
+        if(G==SETT.GF) recLevel_debug=lineNum_debug=0;
         printf("\n");
         PRINTS;printf("version=%i G=%p n=%i ",version,G,G->n);PRINTT(P->P,P->n);
         PRINTS;printf("G=");

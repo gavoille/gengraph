@@ -58,8 +58,8 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
   string dest = *dest_ptr;
   while (*src != '\0') {
     if (data->escape_str != NULL && has_prefix(src, data->escape_str)) {
-      // La chaine d'échappement permet d'échapper n'importe quelle unité (qui à no_escape à false)
-      // ainsi qu'elle-même, mais elle n'a pas forcément besoin d'être échappée.
+      // La chaine d'échappement permet d'échapper n'importe quelle unité (qui a no_escape à false),
+      // ainsi qu'elle-même bien qu'elle n'ait pas forcément besoin d'être échappée.
       int escape_len = strlen(data->escape_str);
       src += escape_len;
       int str_num = 0;

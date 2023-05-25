@@ -40,7 +40,7 @@
     (x)=(y),(y)=_SWAP;   \
   } while(false)
 
-#define PLURIEL(n) (((n)>1)?"s":"")
+#define PLURIEL(n) (((n)>=2)?"s":"")
 #define BARRE() do { ruling("―",80); printf("\n"); } while(false) // barre de séparation
 
 #define VIDE(s)    ((void)(*s='\0')) // vide le tableau de caractères s

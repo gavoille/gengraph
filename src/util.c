@@ -1,10 +1,8 @@
 #include "util.h"
 
 
-static int const * T_for_fcmp; // tableau global pour les comparaisons
-
-
-extern inline int iceil(int x, int y);
+extern inline list *new_list(void);
+extern inline list *Insert(list *p, int v, int t);
 
 
 int gsub(string s, cstring t, cstring r)
@@ -28,6 +26,9 @@ int gsub(string s, cstring t, cstring r)
 
   return n;
 }
+
+
+extern inline double CheckProba(double p);
 
 
 long randomu(long k)
@@ -61,11 +62,11 @@ long randomu(long k)
 }
 
 
-extern inline list *new_list(void);
-extern inline list *Insert(list *p, int v, int t);
+extern inline int iceil(int x, int y);
 
 
 extern inline double angle(double x, double y);
+
 extern inline double det(double a1, double a2, double b1, double b2);
 
 
@@ -201,12 +202,28 @@ int fcmp_stretch(triplet const *P, triplet const *Q)
   irréductibles. Sert pour routing_test().
 */
 {
-  int const p=P->x*Q->y;
-  int const q=P->y*Q->x;
+  int const p=P->x*Q->y, q=P->y*Q->x;
   return (p>q) - (p<q);
 }
 
-int fcmp_tabint(int const *P, int const *Q)
+int fcmp_edge(edge const *e1, edge const *e2)
+/* Comparaison du poids de deux arêtes pour qsort(). */
+{
+  double const x = e1->w, y = e2->w;
+  return (x>y) - (x<y);
+}
+
+int fcmp_angle(double const *P, double const *Q)
+/* Compare deux angles <XP,YP> et <XQ,YQ> pour qsort2(). */
+{
+  double const p=angle(P[0],P[1]), q=angle(Q[0],Q[1]);
+  return (p>q) - (p<q);
+}
+
+
+static int const *T_for_fcmp; // tableau global pour les comparaisons
+
+static int fcmp_tabint_internal(int const *P, int const *Q)
 /*
   Compare T[*P] avec T[*Q] où T est un tableau d'entiers qui doit être
   initialisé lors d'un premier appel avec fcmp_tabint(NULL,T).
@@ -214,13 +231,11 @@ int fcmp_tabint(int const *P, int const *Q)
   être des indices dans T, donc dans [0,|T|[.
 */
 {
-  if(P==NULL){ T_for_fcmp=Q; return 0; } // fixe le tableau T
-  int const p=T_for_fcmp[*P];
-  int const q=T_for_fcmp[*Q];
+  int const p=T_for_fcmp[*P], q=T_for_fcmp[*Q];
   return (p>q) - (p<q);
 }
 
-int fcmp_tabinteq(int const *P, int const *Q)
+static int fcmp_tabinteq_internal(int const *P, int const *Q)
 /*
   Comme fcmp_tabint(P,Q) sauf qu'en cas d'égalité (soit si *P==*Q) on
   renvoie la comparaison entre *P et *Q et non 0. Donc le tri
@@ -228,26 +243,21 @@ int fcmp_tabinteq(int const *P, int const *Q)
   d'égalité.
 */
 {
-  if(P==NULL){ T_for_fcmp=Q; return 0; } // fixe le tableau T
   int p=*P, q=*Q;
   if(T_for_fcmp[p]==T_for_fcmp[q]) return p-q;
   return T_for_fcmp[p]<T_for_fcmp[q] ? -1 : 1;
 }
 
-int fcmp_edge(edge const *e1, edge const *e2)
-/* Comparaison du poids de deux arêtes pour qsort(). */
+fcmp_int_t fcmp_tabint(int const *T)
 {
-  double const x = e1->w;
-  double const y = e2->w;
-  return (x>y) - (x<y);
+  T_for_fcmp = T;
+  return fcmp_tabint_internal;
 }
 
-int fcmp_angle(double const *P, double const *Q)
-/* Compare deux angles <XP,YP> et <XQ,YQ> pour qsort2(). */
+fcmp_int_t fcmp_tabinteq(int const *T)
 {
-  double const p=angle(P[0],P[1]);
-  double const q=angle(Q[0],Q[1]);
-  return (p>q) - (p<q);
+  T_for_fcmp = T;
+  return fcmp_tabinteq_internal;
 }
 
 

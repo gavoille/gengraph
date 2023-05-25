@@ -105,6 +105,7 @@ enum {
   géométriques.
 */
 enum {
+  XY_NONE,    // ne pas modifier le paramètre
   XY_FILE,    // points lus à partir d'un fichier
   XY_UNIF,    // points selon une loi uniforme
   XY_PLAW,    // points selon une loi en puissance

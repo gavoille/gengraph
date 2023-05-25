@@ -164,20 +164,18 @@ void free_rs_cluster_tables(rs_cluster_tables *X)
 }
 
 
-int fcmp_contigue(void const *P, void const *Q)
+int fcmp_contigue(contigue const *P, contigue const *Q)
 /*
   Compare les champs .v d'une structure "contigue" (pour AGMNT).
 */
 {
-  int const p=(*(contigue*)P).v;
-  int const q=(*(contigue*)Q).v;
-  return (p>q) - (p<q);
+  return (P->v>Q->v) - (P->v<Q->v);
 }
 
 
 void free_rs_dcr_tables(rs_dcr_tables *X)
 /*
-  Libère les tables créées par rs_dcr().  On a pas besoin de libérer
+  Libère les tables créées par rs_dcr(). On n'a pas besoin de libérer
   les pointeurs de X->dist, car ce sont ceux de X->S->D.
 */
 {
@@ -1591,13 +1589,11 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
 
     // construit la liste UC
     NALLOCZ(int,UC,n,_i); // UC[i]=i au départ
-    fcmp_tabint(NULL,C); // tri selon C
-    QSORT(UC,n,fcmp_tabint); // tri UC selon C
+    QSORT(UC,n,fcmp_tabint(C)); // tri UC selon C
 
     // construit la liste UH
     NALLOCZ(int,UH,n,_i); // UH[i]=i au départ
-    fcmp_tabinteq(NULL,H); // tri selon H
-    QSORT(UH,n,fcmp_tabinteq); // tri UH selon H et v
+    QSORT(UH,n,fcmp_tabinteq(H)); // tri UH selon H et v
 
     printf("- time to sort nodes according to hash and colors: %s\n",TopChrono(1));
 

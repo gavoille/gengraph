@@ -2177,7 +2177,7 @@ GRAPHES
          avec la convention que la distance à la lettre '*' est nulle.
          Lorsque que p=0, le graphe généré est un sous-graphe
          isométrique de l'hypercube où certains sommets sont dupliqués
-         en sommets jumeaux non-adjacents (ce sont les sommets
+         en sommets jumeaux non adjacents (ce sont les sommets
          correspondant au même mot). En particulier, le graphe est
          biparti et la distance entre deux sommets est données par la
          distance de Hamming entre leur mot, sauf s'ils ont le même
@@ -2633,7 +2633,7 @@ GRAPHES
 
 ....  starfish
 
-         Graphe cubique de maille 5 à 20 sommets non-planaire, mais
+         Graphe cubique de maille 5 à 20 sommets non planaire, mais
          peut-être dessiné comme une étoile à cinq branches avec une
          couronne centrale à 15 sommets formant un circulant avec une
          corde de longueur 3. Un graphe theta-connecté (cf. Seymour et
@@ -2673,7 +2673,7 @@ GRAPHES
 ....  frucht
 
          Graphe de Frucht. Il est planaire cubique à 12 sommets. Il n'a
-         pas de symétrie non-triviale. C'est un graphe de Halin de
+         pas de symétrie non triviale. C'est un graphe de Halin de
          nombre chromatique 3, de diamètre 4 et de rayon 3.
 
 ....  treep p
@@ -3667,8 +3667,9 @@ GRAPHES
          longueur n-r (où r est un nombre aléatoire entre 0 et n-1) et
          en appliquant l'option -star r. Si l'option -seed est présente,
          (pour intervenir sur la valeur "r"), il est important qu'elle
-         figure avant caterpillar. [Ce graphe est désactivé, voir
-         l'option -star.]
+         figure avant caterpillar.
+
+         [Ce graphe est désactivé, voir l'option [[``-star``]].]
 
 ....  outerplanar n (= kpage n 1)
 
@@ -3884,7 +3885,7 @@ GRAPHES
 
          Graphe de Chvátal (1970). C'est le plus petit graphe régulier
          sans triangle de nombre chromatique 4. Il est 4-régulier,
-         possède 12 sommets, est non-planaire, hamiltonien et de
+         possède 12 sommets, est non planaire, hamiltonien et de
          diamètre 2.
 
 ....  grotzsch (= mycielski 4)
@@ -3892,7 +3893,7 @@ GRAPHES
          Graphe de Grötzsch. C'est le plus petit graphe sans triangle de
          nombre chromatique 4 (sans être régulier contrairement au
          graphe de Chvátal). Il possède 11 sommets et 20 arêtes. Comme
-         le graphe de Chvátal, il est non-planaire de diamètre 2, de
+         le graphe de Chvátal, il est non planaire de diamètre 2, de
          maille 4 et hamiltonien. C'est le graphe de Mycielskian du
          cycle à 5 sommets.
 
@@ -4096,7 +4097,7 @@ GRAPHES
 
          Graphe géométrique aléatoire hyperbolique sur n points du
          disque unité. Deux sommets sont adjacents si leurs points sont
-         à distance hyperbolique ≤ r. [A FINIR]
+         à distance hyperbolique ≤ r. [À FINIR]
 
 ....  point n (= ring n . -pos 1)
 
@@ -4177,7 +4178,7 @@ GRAPHES
 
 ....  kakutami_3x+1 n (= collatz n 1 0 6 2 .)
 
-         Variante de syracuse "non-compressée" qui est définie par la
+         Variante de syracuse « non compressée » qui est définie par la
          relation x↦x/2 si x est pair et et x↦3x+1 sinon. Comme le
          graphe de Collatz, il est possible d'avoir n<0.
 

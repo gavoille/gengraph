@@ -5,6 +5,11 @@
 #include "common.h"
 
 
+#define EQUAL(s)   (strcmp(CLI.argv[i],s)==0)
+#define PREFIX(s)  (strncmp(CLI.argv[i],s,strlen(s))==0)
+#define SUFFIX(s)  (strncmp(CLI.argv[i]+max((int)(strlen(CLI.argv[i])-strlen(s)),0),s,strlen(s))==0)
+
+
 #define CMDMAX    1024 // nb maximum de caractères dans une commande
 
 typedef char cmd_string[CMDMAX];
