@@ -23,6 +23,8 @@
 
 void GeneratorCore(query* Q);
 
+int ParseGraphArgs(query* Q, int i);
+
 
 settings SETT = {
     .vertex0 = -1,
@@ -43,7 +45,6 @@ settings SETT = {
   };
 
 
-int ParseGraphArg(query* Q, int i);
 
 
 int main(int argc, cstring argv[])
@@ -237,11 +238,11 @@ int main(int argc, cstring argv[])
         goto fin;
       }
     if EQUAL("-dele"){ i++;
-        SETT.dele=CheckProba(atof(GetArgInc(&i)));
+        CheckProba(SETT.dele=atof(GetArgInc(&i)));
         goto fin;
       }
     if EQUAL("-redirect"){ i++;
-        SETT.redirect=CheckProba(atof(GetArgInc(&i)));
+        CheckProba(SETT.redirect=atof(GetArgInc(&i)));
         goto fin;
       }
     if EQUAL("-caption"){ i++;
@@ -667,7 +668,7 @@ int main(int argc, cstring argv[])
       goto fin;
     }
 
-    i = ParseGraphArg(Q, i);
+    i = ParseGraphArgs(Q, i);
 
   fin:
     if(j==i){

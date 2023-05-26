@@ -148,6 +148,8 @@ DESCRIPTION
          Le programme ``less`` est également sollicité pour l'affichage de
          l'aide en ligne de commande, dite aide intégrée. Toutefois,
          si son invocation échoue, l'aide sera quand même affichée.
+         Dans les cas où ``less`` n’est pas invoqué, il est évidemment
+         possible de l’invoquer manuellement.
 
          Ainsi GenGraph ne requiert normalement pas autre chose qu'un système
          Unix et un compilateur GCC ou Clang pour être compilé et fonctionner.
@@ -197,6 +199,9 @@ OPTIONS
          Tout comme pour l'option précédente, ``less`` est sollicité.
 
          Ex : gengraph -list | grep "^ " | sort
+
+         Cette commande fournit la liste de tous les graphes disponibles,
+         triés par ordre alphabétique.
 
 ....  ``-version``
 
@@ -2456,30 +2461,35 @@ GRAPHES
 
 ....  alkane t n
 
-         Graphe planaires dont les sommets sont de degré 1 ou 4
+         Graphe planaire dont les sommets sont de degré 1 ou 4
          représentant la structure moléculaire d'hydrocarbure alkalin à
-         n atomes de carbone. Le paramètre t (voir ci-dessous les six
-         types possibles) contrôle la topologie des liaisons simples
-         entre atomes de carbone (C), les atomes d'hydrogènes (H) étant
-         des sommets pendants de sorte que chaque atome C soit de degré
-         4. Certaines topologies ne sont définies que pour certaines
-         valeurs de n. Les alkalins, de formule C_n H_{2n+2} si
-         type≠"cyclo", sont des arbres de 3n+2 sommets alors que les
-         cycloalkalin, de formule C_n H_{2n} si type="cyclo", ont 3n
-         sommets et possède un cycle. Chaque type peut abrégé par ses 2
-         premières lettres. L'option ``-label 1`` activée par défaut
-         permet de distinguer les atomes C et H.
+         n atomes de carbone.
 
-         !!! t      topologie     n             t     topologie     n
-                                                     C─┐
-           normal  C─ ⋯ ─C      n≥1           neo    C─C─ ⋯ ─C    n≥5
-                                                     C─┘
-                   ┌─C─ ⋯ ─C                           ┌─C─ ⋯ ─C
-           cyclo   C       │    n≥3           sec    C─C          n≥6
-                   └─C─ ⋯ ─C                           └─C─ ⋯ ─C
-                   C─┐                                 ┌─C─ ⋯ ─C
-           iso       C─ ⋯ ─C    n≥4           tret   C─C─C─ ⋯ ─C  n≥7
-                   C─┘                                 └─C─ ⋯ ─C
+         Le paramètre t (voir ci-dessous les six types possibles) contrôle
+         la topologie des liaisons simples entre atomes de carbone (C),
+         les atomes d'hydrogène (H) étant des sommets pendants de sorte
+         que chaque atome C soit de degré 4.
+
+         • Les topologies t≠"normal" ne sont définies qu'à partir d'une
+           certaine valeur de n.
+         • Les alkalins, de formule C_n H_{2n+2} si type≠"cyclo", sont des
+           arbres de 3n+2 sommets, alors que les cycloalkalins, de formule
+           C_n H_{2n} si type="cyclo", ont 3n sommets et possèdent un cycle.
+
+         Chaque type peut être abrégé par ses 2 premières lettres.
+         L'option ``-label 1`` activée par défaut permet de distinguer
+         les atomes C et H.
+
+         !!! t     topologie    n          t      topologie    n
+                                                  C─┐
+           normal   C─ ⋯ ─C     ≥1        neo     C─C─ ⋯ ─C    ≥5
+                                                  C─┘
+                   ┌─C─ ⋯ ─C                       ┌─C─ ⋯ ─C
+           cyclo   C       │    ≥3        sec    C─C           ≥6
+                   └─C─ ⋯ ─C                       └─C─ ⋯ ─C
+                   C─┐                             ┌─C─ ⋯ ─C
+           iso       C─ ⋯ ─C    ≥4        tret   C─C─C─ ⋯ ─C   ≥7
+                   C─┘                             └─C─ ⋯ ─C
 
          Il est possible d'utiliser les alias suivants :
 
@@ -2489,21 +2499,18 @@ GRAPHES
              neo-alkane n ....... (= alkane neo n)
              sec-alkane n ....... (= alkane sec n)
              tret-alkane n ...... (= alkane tret n)
-             methane ............ (= alkane normal 1)
-             ethane ............. (= alkane normal 2)
-             propane ............ (= alkane normal 3)
-             butane ............. (= alkane normal 4)
-             pentane ............ (= alkane normal 5)
-             hexane ............. (= alkane normal 6)
-             heptane ............ (= alkane normal 7)
-             octane ............. (= alkane normal 8)
-             nonane ............. (= alkane normal 9)
+             t-methane .......... (= alkane t 1)
+             t-ethane ........... (= alkane t 2)
+             t-propane .......... (= alkane t 3)
+             t-butane ........... (= alkane t 4)
+             t-pentane .......... (= alkane t 5)
+             t-hexane ........... (= alkane t 6)
+             t-heptane .......... (= alkane t 7)
+             t-octane ........... (= alkane t 8)
+             t-nonane ........... (= alkane t 9)
 
-         Il est possible aussi de combiner les préfixes cyclo-, iso-,
-         neo-, sec-, tret- avec les radicaux meth, eth, prop, but, hex,
-         hept, oct, non, lorsque la condition sur n est satisfaite. Par
-         exemple, cyclo-pentane (= alkane cyclo 5) et iso-butane (=
-         alkane iso 4).
+         Si t="normal", le préfixe peut être omis. Par exemple :
+         methane = (= alkane normal 1).
 
 ....  icosahedron
 
@@ -2523,7 +2530,7 @@ GRAPHES
          Deltoèdre ou trapézoèdre n-gonal : graphe composé de 2n faces en
          forme de cerf-volant (deltoïdes) décalées symétriquement. C'est
          un graphe planaire de 2n+2 sommets et 4n arêtes où toutes les
-         faces sont des carrées. C'est aussi le dual de l'antiprisme
+         faces sont des carrés. C'est aussi le dual de l'antiprisme
          n-gonal. Il s'agit d'un cube si n=3.
 
 ....  tutte
@@ -4097,7 +4104,7 @@ GRAPHES
 
          Graphe géométrique aléatoire hyperbolique sur n points du
          disque unité. Deux sommets sont adjacents si leurs points sont
-         à distance hyperbolique ≤ r. [À FINIR]
+         à distance hyperbolique ≤ r. /!\[À FINIR]/!\
 
 ....  point n (= ring n . -pos 1)
 

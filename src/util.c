@@ -28,7 +28,7 @@ int gsub(string s, cstring t, cstring r)
 }
 
 
-extern inline double CheckProba(double p);
+extern inline void CheckProba(double p);
 
 
 long randomu(long k)

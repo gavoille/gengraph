@@ -5,7 +5,7 @@
 #include "graph.h"
 
 
-#define PARAMSIZE 1024 // taille mémoire des buffers SETT.fParam et SETT.cParam (en octets)
+#define PARAMSIZE 1024 // taille mémoire des buffers fParam et cParam (en octets)
 
 
 typedef struct {
@@ -36,7 +36,7 @@ typedef struct {
 
   cstring fileXY;   // nom de fichier des coordonnées
   double boxX,boxY; // pour le redimensionement : <0 signifie pas de redim.
-  double xMin,yMin,xMax,yMax; // Bounding Box par défaut
+  double xMin, yMin, xMax, yMax; // Bounding Box par défaut
   int round; // arrondi de Q->xpos/Q->ypos à 10^-ROUND près
   double XYnoiser,XYnoisep; // paramètres pour -xy noise : <0 signifie pas de "noise"
   int XYtype; // type de génération des points, uniforme par défaut
@@ -53,7 +53,7 @@ typedef struct {
   double *xSeed,*ySeed; // tableaux de doubles pour les graines
   int XYsurfacesize; // nombre de coutures de la surface pour les graphes géométriques
   int XYsurface[SURFACEMAX]; // signature de la surface
-  int loadc; // vrai ssi graphe "loadc file"
+  bool loadc; // vrai ssi graphe "loadc file"
   graph* GF;     // graphe pour l'option -check
   graph* family; // graphe pour l'option -filter
   int hash; // fonction de hashage par défaut

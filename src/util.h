@@ -51,11 +51,10 @@ inline list *Insert(list *p, int v, int t)
 int gsub(string s, cstring t, cstring r);
 
 
-inline double CheckProba(double p)
+inline void CheckProba(double p)
 /* Vérifie que p est bien une probabilité */
 {
   if((p<0.)||(p>1.)) FatalError(38);
-  return p;
 }
 
 

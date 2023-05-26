@@ -280,7 +280,7 @@ cstring GetArgInc(int *i)
   dernier argument demandé et l'on s'arrête.
 */
 {
-  if((*i==CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
+  if((*i>=CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
   return CLI.argv[(*i)++];
 }
 
@@ -294,7 +294,7 @@ void NextArg(int *i)
 */
 {
   ++*i;
-  if((*i==CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
+  if((*i>=CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
 }
 
 void CheckHelp(int *i)
@@ -306,7 +306,7 @@ void CheckHelp(int *i)
 */
 {
   ++*i;
-  if((*i!=CLI.argc)&&(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
+  if((*i<CLI.argc)&&(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
 }
 
 
@@ -409,7 +409,7 @@ void ListGraphs(void)
     SetPrintToLess();
     manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
     CheckError(manual == NULL, 35);
-    printf("%d graphes trouvés.\n", nbGraphs);
+    printf("%d graphes disponibles.\n", nbGraphs);
     rewind(manual);
     while (fgets(line, BUF_LEN, manual) != NULL) {
       trim_linefeed(line);
