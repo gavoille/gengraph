@@ -14,7 +14,7 @@
 #ifndef NDEBUG // Macro utilisée par assert (man 3 assert)
   #define DEBUG(...) do { __VA_ARGS__ } while(false)
 #else
-  #define DEBUG(I)
+  #define DEBUG(...)
 #endif
 
 /*

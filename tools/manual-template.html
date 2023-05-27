@@ -241,7 +241,10 @@
       main h1:first-of-type,
       main address {
         text-align: center;
-        counter-reset: h1 -1;
+      }
+      main .toc,
+      main .toc + * {
+        counter-reset: h1;
       }
       main h1:first-of-type::before,
       main h1:last-of-type ~ h3::before {
@@ -402,10 +405,10 @@
 <body>
   <aside>
     <nav class="toc">
+      <div class="highlight"></div>
       <ul>
         <li><a href="#SOMMAIRE">SOMMAIRE</a></li>
       </ul>
-      <div class="highlight"></div>
     </nav>
   </aside>
 

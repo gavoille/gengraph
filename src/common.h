@@ -40,13 +40,11 @@
     (x)=(y),(y)=_SWAP;   \
   } while(false)
 
-#define PLURIEL(n) (((n)>=2)?"s":"")
-#define BARRE() do { ruling("―",80); printf("\n"); } while(false) // barre de séparation
+#define PLURIEL(n) ((n)>=2 ? "s" : "")
+#define BARRE() do { ruling("―", 80); printf("\n"); } while(false) // barre de séparation
 
 #define VIDE(s)    ((void)(*s='\0')) // vide le tableau de caractères s
 #define ESTVIDE(s) (*s=='\0') // vrai ssi s est vide
-
-#define MEM(mem, pos, type) (*(type*)(mem+pos)) // écrit/lit la mémoire mem[pos]
 
 #define RAND01     ((double)random()/RAND_MAX) // réel aléatoire dans [0,1]
 #define RAND62     (random()*((int64_t)RAND_MAX+1)+random()) // entier aléatoire sur 62 bits
@@ -56,7 +54,8 @@
 #define xstr(s) str(s)
 #define str(s) #s
 
-#define va_args(args) flatten_va_args args // permet de transformer un seul paramètre en plusieurs
+// permet de transformer un seul paramètre de macro en plusieurs
+#define va_args(args) flatten_va_args args
 #define flatten_va_args(...) __VA_ARGS__
 
 
@@ -105,7 +104,7 @@
   Comme ALLOC2(T,n,s) mais initialise en plus le tableau avec le terme
   z qui peut ne comporter qu'un seul indice _i, en posant (*T)[_i]=z.
 */
-#define ALLOC2Z(T,n,s,z)                      \
+#define ALLOC2Z(T, n, s, z)                   \
   do {                                        \
     ALLOC2(T,n,s);                            \
     size_t const _n=(n)*(s);                  \

@@ -271,14 +271,6 @@ int ps1_push(int x, int v, conflit* c)
 }
 
 
-/* pour le débugage de PS1() */
-#define PRINTS do{	                            \
-    int _i;	                                    \
-    printf("%03i:%02i  ",++lineNum_debug,recLevel_debug); \
-    for(_i=0;_i<3*recLevel_debug;_i++) printf(" "); \
-  }while(0)
-
-
 int PS1(graph* G, path* P, int version)
 /*
   P est un chemin d'un graphe G, et G\P est formé d'une seule
@@ -530,11 +522,19 @@ int PS1(graph* G, path* P, int version)
 {
   G->int1=1; /* compte les tests */
 
-  int recLevel_debug, lineNum_debug; (void)recLevel_debug, (void)lineNum_debug;
+#ifndef NDEBUG
+  static int recLevel_debug, lineNum_debug; (void)recLevel_debug, (void)lineNum_debug;
+
+  #define PRINTS do {                             \
+      int _i;                                     \
+      printf("%03i:%02i  ",++lineNum_debug,recLevel_debug); \
+      for(_i=0;_i<3*recLevel_debug;_i++) printf(" "); \
+    } while(false)
+#endif
   DEBUG(
         recLevel_debug=1;
         lineNum_debug=SETT.pos;
-        int u;int v;
+        int u,v;
         if(G==SETT.GF) recLevel_debug=lineNum_debug=0;
         printf("\n");
         PRINTS;printf("version=%i G=%p n=%i ",version,G,G->n);PRINTT(P->P,P->n);
@@ -546,7 +546,7 @@ int PS1(graph* G, path* P, int version)
             if(v<(G->d[u])-1) printf(" ");
           } printf("] ");
         } printf("\n");
-        );
+  );
 
   int const n=G->n;
 
@@ -557,7 +557,7 @@ int PS1(graph* G, path* P, int version)
 
   if(n-(P->n)<3){
     DEBUG(PRINTS;printf("-> n-|P|<3, moins de 3 sommets hors P\n"););
-    DEBUG(LEVEL--;);
+    DEBUG(recLevel_debug--;);
     return 1;
   }
   /* Par hypothèse P est léger, donc la composante hors de P est
@@ -570,7 +570,7 @@ int PS1(graph* G, path* P, int version)
 
   if((!P->n)&&(n<6)&&(nb_edges(G)<10)){
     DEBUG(PRINTS;printf("-> |P|=0 et n<6 et pas K₅\n"););
-    DEBUG(LEVEL--;);
+    DEBUG(recLevel_debug--;);
     return 1;
   }
 
@@ -580,7 +580,7 @@ int PS1(graph* G, path* P, int version)
 
   if(nb_edges(G)==((n*(n-1))>>1)){
     DEBUG(PRINTS;printf("-> clique avec > 2 sommets hors P\n"););
-    DEBUG(LEVEL--;);
+    DEBUG(recLevel_debug--;);
     return 0;
   }
   /* Ici G est clique avec n>4 et n-|P|>2. Dans le cas où tous les
@@ -591,7 +591,7 @@ int PS1(graph* G, path* P, int version)
 
   if(nb_edges(G)<=n){
     DEBUG(PRINTS;printf("-> m<=n\n"););
-    DEBUG(LEVEL--;);
+    DEBUG(recLevel_debug--;);
     return 1;
   }
   /* Dans ce cas, il s'agit d'un arbre avec un cycle. Soit C la
@@ -937,11 +937,11 @@ int PS1(graph* G, path* P, int version)
 
     /* ps1x */
     if(version==3){ /* NB: si appel récursif, alors version!=3 */
-      i=MEM(SETT.cParam,0,int);
+      i=SETT.cParam->i[0];
       if(i>0){ /* lit les valeurs à l'envers */
-        u=MEM(SETT.cParam,(2*i-1)*sizeof(int),int);
-        v=MEM(SETT.cParam,(2*i)*sizeof(int),int);
-        MEM(SETT.cParam,0,int)--;
+        u=SETT.cParam->i[2*i-1];
+        v=SETT.cParam->i[2*i];
+        SETT.cParam->i[0]--;
         if(ps1_push(u,v,&c)){ goodxy=1; goto fin_ps1; } /* fin si contradiction */
       goto loop_ps1;
       }
@@ -996,7 +996,7 @@ int PS1(graph* G, path* P, int version)
   free(T);
   free(M);
 
-  DEBUG(LEVEL--;);
+  DEBUG(recLevel_debug--;);
   return goodxy;
 }
 #undef LCONF

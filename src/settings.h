@@ -60,8 +60,14 @@ typedef struct {
   int vSize; // code pour la taille des sommets
   int vColor; // code pour la couleur les sommets
 
-  void* cParam; // liste de paramètres (pointeur tout type, en octets) pour -check
-  void* fParam; // liste de paramètres (pointeur tout type, en octets) pour -filter
+  union {
+    int i[1]; // on est obligé de mettre [1] pour pouvoir utiliser le champ comme tableau de taille variable
+    double d[1];
+  } * cParam; // liste de paramètres pour -check
+  union {
+    int i[1];
+    graph * G;
+  } * fParam; // liste de paramètres (pointeur tout type, en octets) pour -filter
 } settings;
 
 extern settings SETT;

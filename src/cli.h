@@ -5,8 +5,9 @@
 #include "common.h"
 
 
-#define EQUAL(s)   (strcmp(CLI.argv[i],s)==0)
-#define PREFIX(s)  (strncmp(CLI.argv[i],s,strlen(s))==0)
+#define EQUAL(str)   (strcmp(CLI.argv[argNum], str) == 0)
+#define CASE_ARG(str) else if (strcmp(CLI.argv[argNum], str) == 0)
+#define CASE_ARG_2(str1, str2) else if (strcmp(CLI.argv[argNum], str1) == 0 || strcmp(CLI.argv[argNum], str2) == 0)
 
 
 #define CMDMAX    1024 // nb maximum de caractères dans une commande
@@ -22,9 +23,9 @@ typedef struct {
 
 string MakeCMD(string s, int deb, int fin);
 
-cstring GetArgInc(int *i);
-void NextArg(int *i);
-void CheckHelp(int *i);
+cstring GetArgInc(int *argNum);
+void NextArg(int *argNum);
+void CheckHelp(int *argNum);
 void Help(int argNum);
 void ListGraphs(void);
 void Version(void);
@@ -33,9 +34,9 @@ void Visu(int j);
 void Visuh(int j);
 void MainCC(int j);
 
-string TopChrono(int i);
+string TopChrono(int argNum);
 
-string millier(long i);
+string millier(long argNum);
 
 
 extern cli_data CLI;

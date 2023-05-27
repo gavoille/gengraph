@@ -387,7 +387,7 @@ void Out(query* Q)
               free(T); /* on a plus besoin de T */
             }
             if((SETT.vColor&0x7)==5){ /* si "kcolor" */
-              y=MEM(SETT.cParam,0,int); /* y=nb de couleur */
+              y=SETT.cParam->i[0]; /* y=nb de couleur */
               D=kColor(SETT.GF,y);
               if(D==NULL){ ALLOCZ(D,GRAPH.NF,0); y=1; } /* pas trouvé -> une seule couleur */
             }

@@ -48,7 +48,7 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
       NULL,
     // 1
       "paramètre de -xy non reconnu.",
-      "option non reconnue.",
+      "option « %s » non reconnue.",
       "espace mémoire insuffisant.",
       "nombre de paramètres trop grand.",
       "format de sortie inconnu.",
@@ -56,7 +56,7 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
       "ouverture du fichier « %s » impossible.",
       "tableau de coordonnées inexistant.",
       "paramètre de -vcolor non reconnu.",
-      "nom de graphe absent ou inconnu, ou erreur dans les paramètres.",
+      "---- inutilisé ----",
     // 11
       "le graphe doit être connexe.",
       "paramètre de -check non reconnu.",
@@ -104,6 +104,8 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
     // 51
       "plusieurs options -dot attr sur la ligne de commande.",
       "plusieurs options -variant sur la ligne de commande.",
+      "le mot « %s » ne correspond à aucun nom de graphe.",
+      "nom de graphe absent ou erreur dans les paramètres.",
   };
   cstring msg = 1 <= errorCode && errorCode < ARRAY_SIZE(messages) ? // normalement toujours vrai
     messages[errorCode] : "?!code d'erreur inconnu!?";
@@ -207,7 +209,7 @@ string MakeCMD(string s, int deb, int fin)
 
 void Grep(int argNum)
 /*
-  Cherche le mot CLI.argv[i] dans l'aide contenue dans le manuel du
+  Cherche le mot CLI.argv[argNum] dans l'aide contenue dans le manuel du
   programme, puis termine par exit().
 
   - On élimine les paramètres "-".
@@ -273,48 +275,48 @@ void Grep(int argNum)
   exit(EXIT_SUCCESS);
 }
 
-cstring GetArgInc(int *i)
+cstring GetArgInc(int *argNum)
 /*
-  Retourne CLI.argv[i], s'il existe, puis incrémente i. Si l'argument
-  n'existe pas ou si CLI.argv[i]="?", on affiche l'aide en ligne sur le
+  Retourne CLI.argv[argNum], s'il existe, puis incrémente argNum. Si l'argument
+  n'existe pas ou si CLI.argv[argNum]="?", on affiche l'aide en ligne sur le
   dernier argument demandé et l'on s'arrête.
 */
 {
-  if((*i>=CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
-  return CLI.argv[(*i)++];
+  if((*argNum>=CLI.argc)||(strcmp(CLI.argv[*argNum],"?")==0)) Grep((*argNum)-1);
+  return CLI.argv[(*argNum)++];
 }
 
-void NextArg(int *i)
+void NextArg(int *argNum)
 /*
-  Vérifie si le prochain argument existe et incrémente i. S'il
+  Vérifie si le prochain argument existe et incrémente argNum. S'il
   n'existe pas ou si c'est "?", une aide sur le dernier argument est
   affichée comme l'aurait fait GetArgInc(). Cette fonction devrait
   être appelée chaque fois que le prochain argument doit être testé.
   Si on ne le fait pas, alors il y a erreur de segmentation.
 */
 {
-  ++*i;
-  if((*i>=CLI.argc)||(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
+  ++*argNum;
+  if((*argNum>=CLI.argc)||(strcmp(CLI.argv[*argNum],"?")==0)) Grep((*argNum)-1);
 }
 
-void CheckHelp(int *i)
+void CheckHelp(int *argNum)
 /*
-  Incrémente i puis vérifie si l'argument est "?". Si tel est le cas,
-  une aide est affichée sur CLI.argv[i] (avant incrémentation).  Cette
+  Incrémente argNum puis vérifie si l'argument est "?". Si tel est le cas,
+  une aide est affichée sur CLI.argv[argNum] (avant incrémentation).  Cette
   fonction devrait être typiquement appelée lorsqu'on vérifie l'aide
   pour un graphe sans paramètre. Sinon c'est fait par GetArgInc().
 */
 {
-  ++*i;
-  if((*i<CLI.argc)&&(strcmp(CLI.argv[*i],"?")==0)) Grep((*i)-1);
+  ++*argNum;
+  if((*argNum<CLI.argc)&&(strcmp(CLI.argv[*argNum],"?")==0)) Grep((*argNum)-1);
 }
 
 
 void Help(int argNum)
 /*
   Affiche :
-  - soit l'aide complète si CLI.argv[i] est "-help" ou "?" ;
-  - soit les sections contenant CLI.argv[i].
+  - soit l'aide complète si CLI.argv[argNum] est "-help" ou "?" ;
+  - soit les sections contenant CLI.argv[argNum].
 */
 {
   ++argNum;
@@ -485,10 +487,10 @@ enum { CMD_VISU, CMD_VISUH, CMD_MAINCC };
 
 void ExtendCmd(int manner, int j)
 {
-  CheckHelp(&j); j--; /* vérifie l'aide, CLI.argv[j]="-visu", "-visuh" ou "-maincc" */
+  CheckHelp(&j); j--; // vérifie l'aide, CLI.argv[j]="-visu", "-visuh" ou "-maincc"
   CheckError((manner == CMD_VISU || manner == CMD_VISUH) && SETT.format == F_no, 24);
 
-  cmd_string cmdBeg = "", cmdEnd = "", fullCmd = "echo '?!ExtendCmd!?'";
+  cmd_string cmdBeg = "", cmdEnd = "", fullCmd;
   MakeCMD(cmdBeg, 0, j);
   MakeCMD(cmdEnd, j+1, CLI.argc);
   switch (manner){
