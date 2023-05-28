@@ -3,7 +3,7 @@
 
 
 #include "settings.h"
-#include "util.h"
+#include "util_graph.h"
 #include "query.h"
 
 

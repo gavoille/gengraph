@@ -1,6 +1,6 @@
 #include "query.h"
 #include "settings.h"
-#include "util.h"
+#include "util_graph.h"
 #include "graph_output.h"
 
 
@@ -473,7 +473,7 @@ int LoadXY(query* Q, cstring file)
   int n,i;
 
   if(strcmp(file,"-")) f=fopen(file,"r"); /* ouvre en lecture */
-  if(f==NULL) FatalError(7);
+  if(f==NULL) FatalError(7,file);
   i=fscanf(f,"%i",&n); /* lit n */
   if((n<0)||(i<0)) n=0;
   ALLOC(Q->xpos,n);

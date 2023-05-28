@@ -99,6 +99,7 @@ static int PutXYParams(XYParams par, int argNum)
 
 int ParseXYArgs(int argNum)
 {
+  NextArg(&argNum);
   CheckHelp(argNum + 1);
 
   SETT.pos = true;

@@ -2,7 +2,7 @@
 #define GENGRAPH_UTIL_H
 
 
-#include "graph.h"
+#include "common.h"
 
 
 #define M_2PI 6.28318530717958647692528676655900576839 // constante 2𝜋, souvent utilisée
@@ -21,31 +21,6 @@
       SWAP(T[_i],T[_j]);    \
     }                       \
   } while(false)
-
-
-inline list *new_list(void)
-/*
-  Crée une nouvelle liste (qui est renvoyée) comprenant une seule
-  cellule (sentinelle) avec le champ ->next=NULL. Le champ ->item
-  est indéterminé.
-*/
-{
-  NALLOC(list,L,1);
-  L->next=NULL;
-  return L;
-}
-
-inline list *Insert(list *p, int v, int t)
-/*
-  Écrit (v,t) dans l'élément (->item) de la liste chaînée pointée par
-  p qui ne doit pas être NULL, puis crée une nouvelle cellule qui est
-  chaînée à la suite de p. On renvoit la nouvelle cellule créée. C'est
-  donc un ajoût en fin de liste.
-*/
-{
-  *p = (list){ .item=v, .type=t, .next=new_list() /* nouvelle cellule vide */ };
-  return p->next;
-}
 
 
 inline void CheckProba(double p)
@@ -173,11 +148,6 @@ typedef int (*fcmp_int_t)(int const* P, int const* Q);
 int fcmp_int(int const *P, int const *Q);
 int fcmp_int_inv(int const *P, int const *Q);
 int fcmp_double(double const *P, double const *Q);
-int fcmp_point(point const *P, point const *Q);
-int fcmp_profile(int *const *P, int *const *Q);
-int fcmp_graphid(graph *const *P, graph *const *Q);
-int fcmp_stretch(triplet const *P, triplet const *Q);
-int fcmp_edge(edge const *e1, edge const *e2);
 int fcmp_angle(double const *P, double const *Q);
 
 fcmp_int_t fcmp_tabint(int const *T);
@@ -195,6 +165,20 @@ int* power_law_seq(int n, double t, int *T);
 
 
 cstring DateHeure(void);
+
+
+bool has_prefix(cstring str, cstring prefix); // dans manual_parsing.c
+
+inline int _str_pos_in(cstring str, int nbStrs, cstring const strs[nbStrs])
+{
+  for (int strNum = 0; strNum < nbStrs; ++strNum) {
+    if (strs[strNum] != NULL && streq(strs[strNum], str)) {
+      return strNum;
+    }
+  }
+  return -1;
+}
+#define str_pos_in(str, ...) _str_pos_in(str, ARRAY_SIZE((cstring[])__VA_ARGS__), (cstring[])__VA_ARGS__)
 
 
 #endif

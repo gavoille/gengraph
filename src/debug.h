@@ -119,7 +119,6 @@
   } while(false)
 
 #define PAUSE() scanf("%*[^\n]%*c") // appuyer sur Entrée pour continuer
-#define FAIL_ROUTING -1000000 // constante suffisamment <0 pour provoquer un échec de routage
 
 
 #endif

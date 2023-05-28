@@ -44,7 +44,7 @@ bin: $(BINDIR)/gengraph $(MANUAL:%=$(BINDIR)/%)
 
 clean:
 	echo "Removing directory _build/..."
-	rm -rf _build
+	$(RM) -r _build
 
 split: _build/tools/split-gengraph_c
 	./$<
@@ -96,17 +96,17 @@ $(OBJDIR)/%.o: src/%.c | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps/%.dep) $(O
 .ONESHELL:
 
 run: bin
-	$(call shEsc,ARGS); if [ ! "$$ARGS" ]; then echo -n "Args: " && read ARGS; fi
+	$(call shEsc,ARGS); if [ ! "$$ARGS" ]; then echo -n "Args: " && ARGS=`head -1`; fi
 	$(BINDIR)/gengraph $$ARGS
 
 backtrace: debug
-	$(call shEsc,ARGS); if [ ! "$$ARGS" ]; then echo -n "Args: " && read ARGS; fi
+	$(call shEsc,ARGS); if [ ! "$$ARGS" ]; then echo -n "Args: " && ARGS=`head -1`; fi
 	echo 'Debugging command: $(DEBUGGER) "run '"$$ARGS"'" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null'
 	$(DEBUGGER) "run $$ARGS" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
 
 merge: src/*.h src/*.c $(MANUAL)
 	filename=gengraph.c
-	rm -f "$$filename"
+	$(RM) "$$filename"
 	echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, $(MANUAL) into $$filename..."
 	for file in src/*.h src/*.c src/*/*.h src/*/*.c; do
 		echo "/////-- $$file"$$'\n' >> "$$filename"
@@ -124,7 +124,7 @@ merge: src/*.h src/*.c $(MANUAL)
 install: all
 	function confirm {
 		echo -n "$$1 [y/N] "
-		read answer
+		answer=`head -1`
 		echo
 		[ "$$answer" = y -o "$$answer" = Y -o "$$answer" = o -o "$$answer" = O ]
 	}
@@ -152,10 +152,10 @@ install: all
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
 		mkdir -p "`dirname "$$DESTDIR$$INSTALL_BINPATH"`" &&
-		binDir="`dirname $$INSTALL_BINPATH`" &&
-		pathToRoot="`realpath --relative-to="$$DESTDIR$$binDir" "$(if $(DESTDIR),$$DESTDIR,.)"`" &&
+		binDir=`dirname $$INSTALL_BINPATH` &&
+		pathToRoot=`realpath --relative-to="$$DESTDIR$$binDir" "$(if $(DESTDIR),$$DESTDIR,.)"` &&
 		ESC_PATHTOROOT=`cEsc "$$pathToRoot"` &&
-		ESC_BINPATH="`cEsc "$$INSTALL_BINPATH"`" ESC_DATAPATH="`cEsc "$$INSTALL_DATAPATH"`" ESC_DOCPATH="`cEsc "$$INSTALL_DOCPATH"`" &&
+		ESC_BINPATH=`cEsc "$$INSTALL_BINPATH"` ESC_DATAPATH=`cEsc "$$INSTALL_DATAPATH"` ESC_DOCPATH=`cEsc "$$INSTALL_DOCPATH"` &&
 		echo "char const * PATH_TO_ROOT = \"$$ESC_PATHTOROOT\"," \
 			"* BIN_PATH = \"$$ESC_BINPATH\", * DATA_PATH = \"$$ESC_DATAPATH\", * DOC_PATH = \"$$ESC_DOCPATH\";" \
 			"_Bool PATHS_ARE_RELATIVE = $(if $(INSTALL_USE_RELATIVE),1,0);" |
@@ -189,9 +189,9 @@ uninstall:
 	read confirm
 	echo
 	if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
-		rm -f "$$DESTDIR$$INSTALL_BINPATH"
-		rm -rf "$$DESTDIR$$INSTALL_DATAPATH"
-		rm -rf "$$DESTDIR$$INSTALL_DOCPATH"
+		$(RM) "$$DESTDIR$$INSTALL_BINPATH"
+		$(RM) -r "$$DESTDIR$$INSTALL_DATAPATH"
+		$(RM) -r "$$DESTDIR$$INSTALL_DOCPATH"
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"

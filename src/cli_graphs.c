@@ -15,7 +15,7 @@ enum {
 
 typedef struct {
   cstring name;
-  adjacence * adjFct;
+  adjacency_t * adjFct;
   int nbFixedInts; int * iParams;
   int nbUserInts, userIntsFirstIndex;
   int nbFloats; double * dParams;
@@ -132,7 +132,7 @@ static int PutGraphParams(GraphParams par, query* Q, int argNum)
       SETT.Xmesh = Q->param[1]; // nb de lignes
 
     } CASE_GRAPH(loadc) {
-      SETT.loadc = 1;
+      SETT.loadc = true;
       SETT.format = F_no;
 
     // Graphes composés
@@ -260,7 +260,7 @@ alk1Done:
     Q->param[1] = atoi(NextArg(argNum));
     goto alk2Done;
   }
-  Q->param[1] = STR_POS_IN(specArg,
+  Q->param[1] = str_pos_in(specArg,
       { NULL, "methane", "ethane", "propane", "butane", "pentane", "hexane", "heptane", "octane", "nonane" });
   if (Q->param[1] < 0) {
     return false;

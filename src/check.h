@@ -13,8 +13,8 @@
   appliqué au graphe de sortie.
 */
 enum {
-  CHECK_OFF=0, // valeur par défaut
-  CHECK_ON,    // graphe chargé en mémoire
+  CHECK_OFF = 0, // valeur par défaut
+  CHECK_ON,      // graphe chargé en mémoire
   // liste des algorithmes
   CHECK_BFS,
   CHECK_DFS,

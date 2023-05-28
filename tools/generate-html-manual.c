@@ -60,7 +60,7 @@ void print_heading(FILE * input_file, int level, parser_buf line)
   cstring id = gen_html_id(line + prefix_len);
   printf("\n    <h%d id=\"%s\">\n      ", level, id);
   printf("%s", html_preprocessor(line + prefix_len));
-  while (fgets(line, BUF_LEN, input_file) != NULL && HAS_PREFIX(line, prefix) && none_of(line[prefix_len], " .")) {
+  while (fgets(line, BUF_LEN, input_file) != NULL && has_prefix(line, prefix) && none_of(line[prefix_len], " .")) {
     trim_linefeed(line);
     printf("<br/>\n      %s", html_preprocessor(line + prefix_len));
     before_line = ftell(input_file);
@@ -141,7 +141,7 @@ void print_toc(FILE * manual, FILE * history)
       if (heading_level >= 3) {
         char prefix[start_pos + 1];
         sprintf(prefix, "%.*s", start_pos, line);
-        while (fgets(line, BUF_LEN, manual) != NULL && HAS_PREFIX(line, prefix)) {
+        while (fgets(line, BUF_LEN, manual) != NULL && has_prefix(line, prefix)) {
           trim_linefeed(line);
           printf(" | %s", html_preprocessor(line + start_pos));
         }
@@ -193,13 +193,13 @@ void print_manual(FILE * manual)
           break;
         } else if (line[0] == '\n') {
           before_line = ftell(manual);
-          if (fgets(line, BUF_LEN, manual) != NULL && HAS_PREFIX(line, indent_and_prefix)) {
+          if (fgets(line, BUF_LEN, manual) != NULL && has_prefix(line, indent_and_prefix)) {
             printf("        <div class=\"space\"></div>\n      </li>\n      <li>\n%.*s  %s",
               indent, line, html_preprocessor(line + indent + prefix_len));
           } else {
             break;
           }
-        } else if (HAS_PREFIX(line, indent_and_prefix)) {
+        } else if (has_prefix(line, indent_and_prefix)) {
           printf("      </li>\n      <li>\n%.*s  %s", indent, line, html_preprocessor(line + indent + prefix_len));
         } else {
           break;
@@ -243,7 +243,7 @@ void print_history(FILE * history)
       }
       printf("    <h3>%s</h3>\n", html_preprocessor(line + heading_prefixes_len[2]));
     } else if (check_and_print_pre(history, indent, line)) {
-    } else if (HAS_PREFIX(line + indent, "- ")) {
+    } else if (has_prefix(line + indent, "- ")) {
       check_needs_close(&in_par, "p");
       if (!in_ul) {
         in_ul = true;

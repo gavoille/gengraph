@@ -77,7 +77,7 @@ int ParseVariousOptions(query* Q, int argNum)
     }
 
   } CASE_ARG("-norm"){ NextArg(&argNum);
-    SETT.norm = STR_POS_IN(NextArg(&argNum), {
+    SETT.norm = str_pos_in(NextArg(&argNum), {
         [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LMAX] = "Lmax", [NORM_LMIN] = "Lmin",
         [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
       });
@@ -102,7 +102,7 @@ int ParseVariousOptions(query* Q, int argNum)
     cmd_string buf;
     string bufPtr = buf;
     for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
-      if (HAS_PREFIX(capPtr, "%SEED")) {
+      if (has_prefix(capPtr, "%SEED")) {
         bufPtr += sprintf(bufPtr, "%u", SETT.seed);
         capPtr += 4;
       } else {
@@ -119,7 +119,7 @@ int ParseVariousOptions(query* Q, int argNum)
     SETT.variant = atoi(NextArg(&argNum));
 
   } CASE_ARG("-vcolor") {
-    int vColor = STR_POS_IN(NextArg(&argNum), { NULL, "deg", "degr", "degm", "randg", "kcolor" });
+    int vColor = str_pos_in(NextArg(&argNum), { NULL, "deg", "degr", "degm", "randg", "kcolor" });
     if (vColor >= 0) {
       SETT.vColor &= ~7; // efface les 3 derniers bits
       SETT.vColor |= vColor;
@@ -145,7 +145,7 @@ int ParseVariousOptions(query* Q, int argNum)
 
   } CASE_ARG("-format") {
     #define fmt(f) [F_##f] = #f
-    int format = STR_POS_IN(NextArg(&argNum),
+    int format = str_pos_in(NextArg(&argNum),
         { fmt(standard), fmt(xy), fmt(no), fmt(dot), fmt(userdot), fmt(html), fmt(matrix), fmt(smatrix), fmt(list) });
     #undef fmt
     if (format >= 0) {
@@ -155,7 +155,7 @@ int ParseVariousOptions(query* Q, int argNum)
       } else if (format == F_matrix || format == F_smatrix || format == F_list) {
         SETT.check = max(SETT.check, CHECK_ON);
       }
-    } else if (HAS_PREFIX(CLI.argv[argNum], "dot")) {
+    } else if (has_prefix(CLI.argv[argNum], "dot")) {
       PipeDot(argNum);
     } CASE_ARG("vertex") {
       SETT.format = F_list;

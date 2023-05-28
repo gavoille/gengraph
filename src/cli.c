@@ -42,7 +42,8 @@ cli_data CLI;
 */
 
 
-void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() */
+void FatalError(int errorCode, ...)
+/* affiche l'erreur et termine avec exit() */
 {
   static cstring const messages[] = {
       NULL,
@@ -50,7 +51,7 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
       "paramètre de -xy non reconnu.",
       "option « %s » non reconnue.",
       "espace mémoire insuffisant.",
-      "nombre de paramètres trop grand.",
+      "---- inutilisé ----",
       "format de sortie inconnu.",
       "paramètre incorrect.",
       "ouverture du fichier « %s » impossible.",
@@ -65,8 +66,8 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
       "graphe(s) non trouvé(s).",
       "plage de valeurs incorrecte.",
       "nom ou identifiant de sommet trop grand.",
-      "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
-      "nom de fichier trop long.",
+      "le mot « %s » ne correspond à aucun nom de graphe.",
+      "nom de graphe absent ou erreur dans les paramètres.",
       "nombre de couleurs dans la palette trop important.",
     // 21
       "code inconnu dans la fonction SortInt().",
@@ -74,7 +75,7 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
       "code inconnu dans la fonction routing_test().",
       "option -visu incompatible avec -format no.",
       "la variante -fast n'est pas implémentée pour ce graphe.",
-      "numéro de chronomètre incorrect.",
+      "---- inutilisé ----",
       "plusieurs options -check sur la ligne de commande.",
       "mauvais format du fichier d'entrée.",
       "loadc et -not/-permute sont incompatibles.",
@@ -83,7 +84,7 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
       "le graphe doit être simple et non orienté, essayez -check info.",
       "problème dans la génération du graphe.",
       "dépassement arithmétique.",
-      "la séquence de degrés n'est pas graphique.",
+      "---- inutilisé ----",
       "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",
       "le graphe doit comporter au moins une arête.",
       "sommet n'appartenant pas au graphe.",
@@ -104,8 +105,6 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
     // 51
       "plusieurs options -dot attr sur la ligne de commande.",
       "plusieurs options -variant sur la ligne de commande.",
-      "le mot « %s » ne correspond à aucun nom de graphe.",
-      "nom de graphe absent ou erreur dans les paramètres.",
   };
   cstring msg = 1 <= errorCode && errorCode < ARRAY_SIZE(messages) ? // normalement toujours vrai
     messages[errorCode] : "?!code d'erreur inconnu!?";
@@ -482,7 +481,7 @@ void ExtendCmd(int manner, int j)
     sprintf(fullCmd, "%s-check maincc | %s load - -fast %s", cmdBeg, CLI.argv[0], cmdEnd);
     break;
   default:
-    FatalError(2);
+    FatalError(2, CLI.argv[j]);
   }
   printf("%s\n", fullCmd);
   system(fullCmd);

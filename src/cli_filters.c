@@ -67,17 +67,16 @@ static int PutFilterParams(FilterParams par, int retCode, int argNum)
 
 int ParseFilterArgs(int argNum)
 {
-  int retCode = 0;
-
-  SETT.family = File2Graph(CLI.argv[argNum], 2); // lit une famille ou un graphe
-  NextArg(&argNum);
+  SETT.family = File2Graph(NextArg(&argNum), 2); // lit une famille ou un graphe
 
   if (SETT.fParam == NULL) ALLOC(SETT.fParam, PARAMSIZE);
 
   SETT.pvalue = 0; // par défaut, on n'affiche pas "value" mais les graphes
 
+  NextArg(&argNum);
   CheckHelp(argNum + 1);
 
+  int retCode = 0;
   if (streq(CLI.argv[argNum], "not")) {
     retCode = 1;
     NextArg(&argNum);

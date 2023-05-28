@@ -34,9 +34,9 @@ enum {
 
 
 typedef struct { // pour définir une arête avec Out(i,j) sous le format F_userdot
-  adjacence *adj; // nom de la fonction d'adjacence
-  int i,j;        // dernière arête calculée par adj(i,j)
-  void *ptr;      // informations permettant d'afficher le dessin de l'arête i-j
+  adjacency_t *adj; // nom de la fonction d'adjacence
+  int i,j;          // dernière arête calculée par adj(i,j)
+  void *ptr;        // informations permettant d'afficher le dessin de l'arête i-j
 } userdot_data;
 
 extern userdot_data USERDOT;

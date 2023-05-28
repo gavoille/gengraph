@@ -80,13 +80,13 @@ int main(int argc, cstring argv[])
       argNum = newArgNum;
 
     } CASE_ARG("-xy") {
-      argNum = ParseXYArgs(argNum + 1);
+      argNum = ParseXYArgs(argNum);
 
     } CASE_ARG("-filter") {
-      argNum = ParseFilterArgs(argNum + 1);
+      argNum = ParseFilterArgs(argNum);
 
     } CASE_ARG("-check") {
-      argNum = ParseCheckArgs(argNum + 1);
+      argNum = ParseCheckArgs(argNum);
 
     } else if (CLI.argv[argNum][0] == '-') {
       FatalError(2, CLI.argv[argNum]); // option non trouvée
@@ -95,11 +95,11 @@ int main(int argc, cstring argv[])
       argNum = newArgNum;
 
     } else {
-      FatalError(53, CLI.argv[argNum]); // graphe non trouvé
+      FatalError(18, CLI.argv[argNum]); // graphe non trouvé
     }
   }
 
-  if (Q->adj == NULL && SETT.family == NULL) FatalError(54); // graphe non trouvé
+  if (Q->adj == NULL && SETT.family == NULL) FatalError(19); // graphe non trouvé
 
   if (SETT.family == NULL) { // dans le cas d'une option -filter, pas de génération à faire
     if (SETT.loadc) {

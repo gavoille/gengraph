@@ -47,25 +47,6 @@
 #define strempty(s) (s[0] == '\0')
 #define streq(s1, s2) (strcmp(s1, s2) == 0)
 
-#define HAS_PREFIX(str, prefix)                                     \
-  ({                                                                \
-    cstring _s = (str), _pf = (prefix);                             \
-    while (*_s != '\0' && *_pf != '\0' && *_s == *_pf) ++_s, ++_pf; \
-    *_pf == '\0';                                                   \
-  })
-#define STR_POS_IN(str, ...)                                    \
-  ({                                                            \
-    cstring _s = (str), strs[] = __VA_ARGS__;                   \
-    int found = -1;                                             \
-    for (int strNum = 0; strNum < ARRAY_SIZE(strs); ++strNum) { \
-      if (strs[strNum] != NULL && streq(strs[strNum], _s)) {    \
-        found = strNum;                                         \
-        break;                                                  \
-      }                                                         \
-    }                                                           \
-    found;                                                      \
-  })
-
 #define RAND01     ((double)random() / RAND_MAX) // réel aléatoire dans [0;1]
 #define RAND62     (random() * ((int64_t)RAND_MAX + 1) + random()) // entier aléatoire sur 62 bits
 #define RANDbit    (random() & 1) // bit aléatoire
@@ -173,11 +154,8 @@
   } while(false)
 
 
-typedef char* string; // chaînes de caractères terminées par 0
-typedef char const* cstring;
-
-typedef struct _list list;
-struct _list { int item, type; list *next; }; // liste chaînée
+typedef char * string; // chaînes de caractères terminées par 0
+typedef char const * cstring;
 
 
 /* Quelques fonctions de cli.c utilisées un peu partout */

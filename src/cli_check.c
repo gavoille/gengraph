@@ -1,5 +1,6 @@
 #include "cli.h"
 #include "settings.h"
+#include "util.h"
 #include "check.h"
 #include "routing_schemes.h"
 #include "graph_output.h"
@@ -10,6 +11,72 @@ typedef struct {
   int value, nbInts, nbStrs;
   bool noFormat, special; // special sert surtout comme commentaire
 } CheckParams;
+
+
+static int ParseRoutingArgs(int argNum)
+{
+  NextArg(&argNum);
+
+  if (streq(CLI.argv[argNum], "hash")) {
+    SETT.hash = str_pos_in(NextArg(&argNum),
+        { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
+    if (SETT.hash < 0) {
+      FatalError(40); // option après "hash" non trouvée
+    }
+    NextArg(&argNum);
+  }
+
+  SCENARIO.mode = SC_NONE; // par défaut aucun scénario
+  SCENARIO.dist = 1; // par défaut on stocke les distances
+  if (streq(CLI.argv[argNum], "scenario")) {
+    NextArg(&argNum);
+    if (streq(CLI.argv[argNum], "nomem")) {
+      SCENARIO.dist = 0;
+      NextArg(&argNum);
+    }
+    SCENARIO.mode = str_pos_in(CLI.argv[argNum], {
+        [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
+        [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
+      });
+    if (SCENARIO.mode < 0) {
+      FatalError(41);
+    }
+    switch (SCENARIO.mode) {
+    case SC_ONE:
+      SCENARIO.u = atoi(NextArg(&argNum));
+      break;
+    case SC_UNTIL:
+      SCENARIO.stretch = atof(NextArg(&argNum));
+      break;
+    case SC_PAIR: {
+      long p = atol(NextArg(&argNum));
+      SCENARIO.u = abs((int)p);
+      if (p >= 0) {
+        SCENARIO.v = atoi(NextArg(&argNum));
+        SCENARIO.mode = SC_UV;
+      } else if (-p > (long)INT_MAX) {
+        FatalError(46);
+      }
+    } break;
+    }
+    NextArg(&argNum);
+  }
+
+  CheckHelp(argNum + 1);
+  SETT.check = str_pos_in(CLI.argv[argNum], {
+      [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
+      [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
+    });
+  if (SETT.check < 0) {
+    FatalError(39);
+  } else if (SETT.check == CHECK_RS_TZRPLG) {
+    SETT.cParam->d[0] = atof(NextArg(&argNum));
+  } else {
+    SETT.cParam->i[0] = atoi(NextArg(&argNum));
+  }
+
+  return argNum;
+}
 
 
 static int PutCheckParams(CheckParams par, int argNum)
@@ -41,63 +108,7 @@ static int PutCheckParams(CheckParams par, int argNum)
       break;
 
     case CHECK_RS:
-      NextArg(&argNum);
-
-      if (streq(CLI.argv[argNum], "hash")) {
-        SETT.hash = STR_POS_IN(NextArg(&argNum),
-            { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
-        if (SETT.hash < 0) {
-          FatalError(40); // option après "hash" non trouvée
-        }
-        NextArg(&argNum);
-      }
-
-      SCENARIO.mode = SC_NONE; // par défaut aucun scénario
-      SCENARIO.dist = 1; // par défaut on stocke les distances
-      if (streq(CLI.argv[argNum], "scenario")) {
-        NextArg(&argNum);
-        if (streq(CLI.argv[argNum], "nomem")) {
-          NextArg(&argNum);
-          SCENARIO.dist = 0;
-        }
-        SCENARIO.mode = STR_POS_IN(CLI.argv[argNum], {
-            [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
-            [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
-          });
-        if (SCENARIO.mode >= 0) {
-          switch (SCENARIO.mode) {
-          case SC_ONE:
-            SCENARIO.u = atoi(NextArg(&argNum));
-            break;
-          case SC_UNTIL:
-            SCENARIO.stretch = atof(NextArg(&argNum));
-            break;
-          case SC_PAIR: {
-            long p = atol(NextArg(&argNum));
-            SCENARIO.u = abs((int)p);
-            if (p >= 0) {
-              SCENARIO.v = atoi(NextArg(&argNum));
-              SCENARIO.mode = SC_UV;
-            } else if (-p > (long)INT_MAX) {
-              FatalError(46);
-            }
-          } break;
-          }
-        } else {
-          FatalError(41);
-        }
-      }
-
-      CheckHelp(argNum + 1);
-      SETT.check = STR_POS_IN(CLI.argv[argNum], {
-          [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
-          [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
-        });
-      if (SETT.check < 0) {
-        FatalError(39);
-      } else if (SETT.check == CHECK_RS_TZRPLG) {
-        SETT.cParam->d[0] = atof(NextArg(&argNum));
-      }
+      argNum = ParseRoutingArgs(argNum);
       break;
 
     default:
@@ -113,6 +124,7 @@ static int PutCheckParams(CheckParams par, int argNum)
 
 int ParseCheckArgs(int argNum)
 {
+  NextArg(&argNum);
   CheckHelp(argNum + 1);
 
   if (SETT.check > CHECK_ON) FatalError(27); // on ne devrait jamais avoir deux fois -check

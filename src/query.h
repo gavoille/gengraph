@@ -20,7 +20,7 @@
 
 typedef struct _query query;
 
-typedef int adjacence(query*);
+typedef int adjacency_t(query*);
 
 /*
   Structure utilisée pour l'évaluation d'un graphe et aussi le rendu
@@ -30,7 +30,7 @@ typedef int adjacence(query*);
 */
 struct _query {
   short code; // type de requête, voir enum{ QUERY_... }
-  adjacence *adj; // fonction d'adjacence
+  adjacency_t *adj; // fonction d'adjacence
   unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
   int i,j; // sommet i et sommet j
   bool directed; // graphe orienté ou non (non par défaut)

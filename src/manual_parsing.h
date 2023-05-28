@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "util.h"
 
 
 #define BUF_LEN 1024
@@ -33,6 +34,8 @@ typedef struct {
   }
 
 
+bool has_prefix(cstring str, cstring prefix);
+
 inline bool none_of(char crt, cstring searched_for)
 { return strchr(searched_for, crt) == NULL && crt != '\0' && crt != '\n'; }
 
@@ -50,7 +53,7 @@ inline bool is_pre_start(int indent, cstring line, int * pos)
 { return indent >= 8 && matches_one_of(line + indent, 0, ("!!!%n"), pos); }
 
 inline bool is_ul_start(int indent, cstring line)
-{ return indent >= 8 && HAS_PREFIX(line + indent, "• "); }
+{ return indent >= 8 && has_prefix(line + indent, "• "); }
 
 
 int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data);
