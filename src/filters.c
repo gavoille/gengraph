@@ -338,7 +338,7 @@ int ftest_rename(graph* G)
 }
 
 
-graph* Filter(graph const* F, test* f, int code)
+graph* Filter(graph const* F, ftest_t* f, int code)
 /*
   Étant donné une famille de graphes et une fonction de test f,
   renvoie une sous-famille de graphes G de F telle que f(G) est

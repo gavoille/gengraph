@@ -356,7 +356,7 @@ graph* File2Graph(cstring file, int code)
   calculée par File2List() est toujours libérée.
 */
 {
-  graph* G=List2Family(File2List(file),code&(63-16)); /* annule le bit-4 */
+  graph* G=List2Family(File2List(file),code&~0x10); /* annule le bit-4 */
   if(G==NULL) FatalError(15);
   return G;
 }

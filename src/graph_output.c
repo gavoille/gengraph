@@ -171,7 +171,7 @@ void Out(query* Q)
         SETT.caption=NULL;
       }
       if(SETT.dotscale){ // si "auto" on calule une échelle en fontion de √n ou des BB
-        int b=(strcmp(SETT.dotscale,"auto")==0); // =1 ssi on fait un alloc()
+        int b=(streq(SETT.dotscale,"auto")); // =1 ssi on fait un alloc()
         cstring dotscale = SETT.dotscale;
         string dotscale_buf;
         if(b){
@@ -241,7 +241,7 @@ void Out(query* Q)
       if(SETT.label<=0) printf("label=\"\", shape=point, "); /* sans label centré */
       w=SETT.pos?VSIZESTD:VSIZEXY; /* taille des sommets */
       printf("height=%.2lf, width=%.2lf];\n",w,w);
-      if(strcmp(SETT.dotfilter,"neato")==0) printf("\tedge [len=%.2lf];\n",LEN);
+      if(streq(SETT.dotfilter,"neato")) printf("\tedge [len=%.2lf];\n",LEN);
       if(SETT.dotdirtype) printf("\tedge [dir=%s];\n",SETT.dotdirtype);
       sep1=";";
       sep2="; ";
@@ -321,7 +321,7 @@ void Out(query* Q)
             printf("%i [",GRAPH.V[x]);
             if(SETT.pos) printf("pos=\"%lf,%lf\"",w*Q->xpos[x],w*Q->ypos[x]);
             if(SETT.label){
-              VIDE(Q->name);
+              strclr(Q->name);
               if(abs(SETT.label)==1){
                 Q->code=QUERY_NAME;
                 Q->i=x;
@@ -331,7 +331,7 @@ void Out(query* Q)
               printf("%s%slabel=\"%s\"",
                      SETT.pos?", ":"",
                      (SETT.label<0)? "x": "",
-                     !ESTVIDE(Q->name)? Q->name : "\\N");
+                     !strempty(Q->name)? Q->name : "\\N");
             }
             printf("];\n");
           }
@@ -483,7 +483,7 @@ void Out(query* Q)
       printf("var GRAPH.V = new vis.DataSet([\n");
       for(y=0;y<GRAPH.NF;y++){
         x=GRAPH.VF[y]; /* le sommet x existe */
-        VIDE(Q->name);
+        strclr(Q->name);
         if(SETT.label){
           if(abs(SETT.label)==1){
             Q->code=QUERY_NAME;
@@ -492,7 +492,7 @@ void Out(query* Q)
           }
           if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
         }
-        if(ESTVIDE(Q->name)) sprintf(Q->name,"%i",x);
+        if(strempty(Q->name)) sprintf(Q->name,"%i",x);
         printf("{ id: %i, %s: \"%s\" },\n",
                x,
                (SETT.label)?"label":"title",

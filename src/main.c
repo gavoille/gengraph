@@ -63,7 +63,7 @@ int main(int argc, cstring argv[])
   CLI.argc = argc;
   CLI.argv = argv;
 
-  if (CLI.argc <= 1) Help(0);   // aide si aucun argument
+  if (CLI.argc <= 1) Help(1);   // aide si aucun argument
 
   TopChrono(0); // intialise tous les chronomètres internes
 
@@ -72,23 +72,21 @@ int main(int argc, cstring argv[])
 
   query *Q = new_query(); // pour les entrées/sorties d'une fonction d'adjacence
 
-  for (int argNum = 1; argNum<CLI.argc;) {
-    int newArgNum;
+  for (int argNum = 1; argNum < CLI.argc; ++argNum) {
+    CheckHelp(argNum + 1);
 
-    if ((newArgNum = ParseVariousOptions(Q, argNum)) > argNum) {
+    int newArgNum;
+    if ((newArgNum = ParseVariousOptions(Q, argNum)) >= argNum) {
       argNum = newArgNum;
 
     } CASE_ARG("-xy") {
-      NextArg(&argNum);
-      argNum = ParseXYArgs(argNum);
+      argNum = ParseXYArgs(argNum + 1);
 
     } CASE_ARG("-filter") {
-      NextArg(&argNum);
-      argNum = ParseFilterArgs(argNum);
+      argNum = ParseFilterArgs(argNum + 1);
 
     } CASE_ARG("-check") {
-      NextArg(&argNum);
-      argNum = ParseCheckArgs(argNum);
+      argNum = ParseCheckArgs(argNum + 1);
 
     } else if (CLI.argv[argNum][0] == '-') {
       FatalError(2, CLI.argv[argNum]); // option non trouvée
@@ -104,9 +102,10 @@ int main(int argc, cstring argv[])
   if (Q->adj == NULL && SETT.family == NULL) FatalError(54); // graphe non trouvé
 
   if (SETT.family == NULL) { // dans le cas d'une option -filter, pas de génération à faire
-    // options qui ne vont pas ensemble
-    if (SETT.loadc && (SETT.permute || Q->not)) FatalError(29); // options incompatibles
-    if (SETT.loadc && SETT.check <= CHECK_ON) FatalError(30); // manque -check
+    if (SETT.loadc) {
+      if (SETT.permute || Q->not) FatalError(29); // options incompatibles
+      if (SETT.check <= CHECK_ON) FatalError(30); // manque -check
+    }
 
     GeneratorCore(Q);
   }

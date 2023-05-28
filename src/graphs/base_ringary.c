@@ -55,7 +55,7 @@ int ringarytree(query* Q)
       int t=Q->n; /* t=taille des fils */
       int p=0;    /* nombre de caractères écrit dans Q->name */
       int const v=(max(k,r)>10); /* vrai ssi il faut une virgule */
-      VIDE(Q->name);
+      strclr(Q->name);
       while(Q->i>0){
         Q->i--;t--;t/=d;
         p+=sprintf(Q->name+p,"%i",Q->i/t); /* écrit le numéro du fils f=i/t */

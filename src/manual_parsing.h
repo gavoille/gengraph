@@ -36,9 +36,6 @@ typedef struct {
 inline bool none_of(char crt, cstring searched_for)
 { return strchr(searched_for, crt) == NULL && crt != '\0' && crt != '\n'; }
 
-inline bool has_prefix(cstring str, cstring prefix)
-{ return strncmp(str, prefix, strlen(prefix)) == 0; }
-
 bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...);
 #define matches_one_of(str, nb_fields, patterns, ...) \
   _matches_one_of(str, nb_fields, (cstring[]){ va_args(patterns), NULL }, __VA_ARGS__, (char[2]){})
@@ -53,7 +50,7 @@ inline bool is_pre_start(int indent, cstring line, int * pos)
 { return indent >= 8 && matches_one_of(line + indent, 0, ("!!!%n"), pos); }
 
 inline bool is_ul_start(int indent, cstring line)
-{ return indent >= 8 && has_prefix(line + indent, "• "); }
+{ return indent >= 8 && HAS_PREFIX(line + indent, "• "); }
 
 
 int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data);

@@ -10,7 +10,7 @@
 
 typedef struct {
   int pvalue;    // =1 ssi on affiche la valeur du paramètre dans -filter
-  test *ftest;   // pour l'option -filter
+  ftest_t *ftest;// pour l'option -filter
   double dele;   // proba de supprimer une arêtes
   double delv;   // proba de supprimer un sommet
   double redirect; // proba de rediriger une arête
@@ -40,12 +40,12 @@ typedef struct {
   int round; // arrondi de Q->xpos/Q->ypos à 10^-ROUND près
   double XYnoiser,XYnoisep; // paramètres pour -xy noise : <0 signifie pas de "noise"
   int XYtype; // type de génération des points, uniforme par défaut
-  int XYunique; // =1 ssi on élimine les points doubles
+  bool XYunique; // vrai ssi on élimine les points doubles
   int XYgrid; // <>0 si on affiche une grille grisée
   int XYpoly; // nombre de cotés du polygone régulier pour -xy polygon
   double XYratio; // ratio pour les options -xy polar, circle, convex
-  int XYzero; // =1 ssi il faut ajouter le point (0,0) en rouge pour le format dot
-  int XYborder; // =1 ssi il faut ajouter un bord pour le format dot
+  bool XYzero; // vrai ssi il faut ajouter le point (0,0) en rouge pour le format dot
+  bool XYborder; // vrai ssi il faut ajouter un bord pour le format dot
   int Xmesh,Ymesh; // dimension de la grille pour l'option -xy mesh
   double XYvsize; // facteur d'échelle pour la taille des sommets dans F_dot
   int XYseedk;  // nombre de graînes pour génération des points

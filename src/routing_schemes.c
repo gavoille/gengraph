@@ -23,7 +23,7 @@ void RS_Start(cstring nom, cstring type, graph* G)
 */
 {
   printf("\nROUTING SCHEME\n");
-  BARRE();
+  BAR();
   printf("- name: %s\n",nom);
   printf("- type: %s\n",type);
   printf("- command: %s\n",MakeCMD(NULL,0,CLI.argc)); // ne pas libérer ce pointeur
@@ -386,7 +386,7 @@ void PrintDistribution(int const* Z, int n, int r, cstring message)
   cstring tiret="- ";
   if(strncmp(message,tiret,2)) b3=0; else tiret=""; // *tiret=0 -> Bus error: 10
   printf("%s%s distribution: %i %s%s\n",
-         tiret,message+b3,k,b1?"value":"range",PLURIEL(k));
+         tiret,message+b3,k,b1?"value":"range",PLURAL(k));
 
   /* affichage des intervalles (ou valeurs) de F, éventuellement en
      fusionnant les intervalles vides consécutifs */
@@ -608,7 +608,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   int *Z,*F;
 
   printf("\nCLUSTER\n");
-  BARRE();
+  BAR();
 
   TopChrono(1); /* reset du chrono tmp */
   TopChrono(2); /* reset du chrono total */
@@ -723,7 +723,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   FREQMINMAX(F,k,H,n,"the hash");
   DEBUG(PRINTT(H,n);PRINTT(F,k););
   printf("- time to compute stats and hash: %s\n",TopChrono(1));
-  BARRE();
+  BAR();
 
   /************************/
   /* calcule les tables B */
@@ -1114,7 +1114,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
     if(W[u]) QSORT(W[u]->node,W[u]->n,fcmp_int);
   }
   printf("- time to sort tables B,R,S,W: %s\n",TopChrono(1));
-  BARRE();
+  BAR();
 
   /* calcule de la taille Z[u] des tables de chaque sommet u */
   ALLOCZ(Z,n,1); /* taille=1 au moins pour chaque sommet u */
@@ -1134,7 +1134,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   /* affiche la distribution des tailles de table */
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); /* ne sert plus à rien */
-  BARRE();
+  BAR();
 
   /* assemble les tables en une seule pour le retour */
   NALLOC(rs_cluster_tables,RT,1);
@@ -1309,7 +1309,7 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   int u,v,w,i,j,t,c,nc,nl;
 
   printf("\n%s\n",agmnt? "AGMNT" : "DCR");
-  BARRE();
+  BAR();
 
   TopChrono(1); /* reset du chrono tmp */
   TopChrono(2); /* reset du chrono total */
@@ -1361,7 +1361,7 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   printf("- real number of hashs: %i\n",u);
   printf("- number of landmarks: %i\n",nl);
   printf("- time to compute hash, color & stats: %s\n",TopChrono(1));
-  BARRE();
+  BAR();
 
   /*********************************************/
   /* calcule S, la liste des bfs des landmarks */
@@ -1515,7 +1515,7 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   /* NB: B[u]->n>0, car u est toujours dans B[u] */
   for(u=0;u<n;u++) QSORT2(B[u]->node,B[u]->dist,B[u]->n,fcmp_int);
   printf("- time to sort tables B: %s\n",TopChrono(1));
-  BARRE();
+  BAR();
 
 
   /*****************************/
@@ -1746,7 +1746,7 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
     free(UC);
     FREE2(I,n);
     printf("- time to compute best routes via landmark or contigue-ball: %s\n",TopChrono(1));
-    BARRE();
+    BAR();
   }// fin du "if(agmnt){ ..."
 
   DEBUG(
@@ -1837,7 +1837,7 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); /* ne sert plus à rien */
   printf("- theoretical average: 2√(n*ln(n*ln(n))) = %i\n",(int)(2*sqrt(n*log(n*log(n)))));
-  BARRE();
+  BAR();
 
   /* assemble les tables en une seule pour le retour */
   NALLOC(rs_dcr_tables,RT,1);
@@ -2088,7 +2088,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
 */
 {
   printf("\nTZ RPLG\n");
-  BARRE();
+  BAR();
 
   TopChrono(1); /* reset du chrono tmp */
   TopChrono(2); /* reset du chrono total */
@@ -2209,7 +2209,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
   /* tri des tables B */
   for(u=0;u<n;u++) if(B[u]) QSORT2(B[u]->node,B[u]->dist,B[u]->n,fcmp_int);
   printf("- time to sort tables B: %s\n",TopChrono(1));
-  BARRE();
+  BAR();
 
   /* taille totale des tables */
   NALLOCZ(int,Z,n,1); /* taille=1 au moins pour chaque sommet u */
@@ -2225,7 +2225,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
   /* affiche la distribution des tailles de table */
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); /* ne sert plus à rien */
-  BARRE();
+  BAR();
 
   /* assemble les tables en une seule pour le retour */
   NALLOC(rs_tzrplg_tables,RT,1);
@@ -2327,7 +2327,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   int u,v,center,x,y,d,i;
 
   printf("\nBRADY-COWEN\n");
-  BARRE();
+  BAR();
 
   TopChrono(1); /* reset du chrono tmp */
   TopChrono(2); /* reset du chrono total */
@@ -2456,7 +2456,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   printf("- time to construct the bfs forest for H: %s\n",TopChrono(1));
   free_param_dfs(H_dfs);
   free_graph(H);
-  BARRE();
+  BAR();
 
   /* taille totale des tables */
   NALLOC(int,Z,n); /* Z[u]=taille de la table de u, doit être au moins 1 */
@@ -2468,7 +2468,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   /* affiche la distribution des tailles de table */
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); /* ne sert plus à rien */
-  BARRE();
+  BAR();
 
   /* transforme H en véritable forêt couvrante (les champs ->P et ->D
      des sommets du coeur n'étant pas forcément cohérent), puis
@@ -2559,7 +2559,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
 */
 {
   printf("\nHDLBR\n");
-  BARRE();
+  BAR();
 
   TopChrono(1); /* reset du chrono tmp */
   TopChrono(2); /* reset du chrono total */
@@ -2579,7 +2579,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   // Trie le coeur par identifiants (utile pour setSearch lors du routage)
   QSORT(Core,k,fcmp_int);
   printf("- time to construct the Core: %s\n",TopChrono(1));
-  BARRE();
+  BAR();
 
   free(D);
 
@@ -2690,7 +2690,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   for(u=0;u<n;u++)
     if(B[u]) QSORT2(B[u]->node,B[u]->dist,B[u]->n,fcmp_int);
   printf("- time to sort tables B: %s\n",TopChrono(1));
-  BARRE();
+  BAR();
 
   /* taille totale des tables */
   NALLOCZ(int,Z,n,1); /* taille=1 au moins pour chaque sommet u */
@@ -2713,7 +2713,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   /* affiche la distribution des tailles de table */
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); /* ne sert plus à rien */
-  BARRE();
+  BAR();
 
   /* assemble les tables en une seule pour le retour */
   NALLOC(rs_hdlbr_tables,RT,1);
@@ -2926,7 +2926,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   TopChrono(1);
   printf("\nROUTING TEST\n");
-  BARRE();
+  BAR();
 
   /* vérification de la table T */
   if(length(-1,0,T)) return 1;
@@ -2992,7 +2992,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   case SC_NPAIRS:
     x=(SCENARIO.mode==SC_NPAIRS);
     p=x?n:SCENARIO.u;
-    printf("- %srandom pairs: %s pair%s ...",x?"n ":"",millier(p),PLURIEL(p));
+    printf("- %srandom pairs: %s pair%s ...",x?"n ":"",millier(p),PLURAL(p));
     fflush(stdout);
     for(i=0;i<p;i++){
       u=randomu(n);
@@ -3004,7 +3004,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   case SC_EDGES:
     p=nb_edges(G)<<1;
-    printf("- all neighbor pairs: %s pair%s ...",millier(p),PLURIEL(p));
+    printf("- all neighbor pairs: %s pair%s ...",millier(p),PLURAL(p));
     fflush(stdout);
     for(u=0;u<n;u++){
       p=G->d[u];
@@ -3020,7 +3020,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     if(u>=n) FatalError(17);
     p=n-1;
     if(u<0) u=randomu(n);
-    printf("- one-to-all pairs from %i: %s pair%s ...",u,millier(p),PLURIEL(p));
+    printf("- one-to-all pairs from %i: %s pair%s ...",u,millier(p),PLURAL(p));
     fflush(stdout);
     for(v=0;v<n;v++)
       if(u!=v) err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
@@ -3092,7 +3092,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   }
   /* NB: ici p>0 */
 
-  BARRE();
+  BAR();
   printf("- route length distribution:\n");
 
   /* calcule F[i]=nombre de routages de longueur i */
@@ -3116,7 +3116,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   printf("- maximum route length: %i\n",lmax);
   free(F);
 
-  BARRE();
+  BAR();
   printf("- distance distribution:\n");
   ALLOCZ(F,dmax+1,0L); /* F[k]=nombre de distances de longueur k */
   for(k=0;k<=dmax;k++)
@@ -3138,7 +3138,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   printf("- maximum distance: %i\n",dmax);
   free(F);
 
-  BARRE();
+  BAR();
   printf("- stretch distribution:\n");
 
   /* t=borne sup sur le nombre de stretch différents */
@@ -3204,12 +3204,12 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   printf("- maximum stretch: %.02lf (%i/%i)\n",1.0+(double)u/(double)v,u+v,v);
 
   if(err){
-    BARRE();
+    BAR();
     printf("- Warning! there were %s failed routings\n",millier(err));
   }
 
  fin_routing_test:
-  BARRE();
+  BAR();
   free(M);
   FREE2(stat,dmax+1);
   return 0;

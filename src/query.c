@@ -23,7 +23,7 @@ query *new_query(void)
   Q->wrap=NULL;
   Q->adj=NULL;
   Q->G=NULL;
-  VIDE(Q->name);
+  strclr(Q->name);
 
   ALLOC(Q->param,PARMAX);
   ALLOC(Q->dparam,PARMAX);
@@ -540,13 +540,13 @@ void name_vector(string S, int const* R, int n, cstring sep, cstring par, int d,
 */
 {
   int i,b,c;
-  int p=!ESTVIDE(par); /* p=0 ou 1=nombre de caractères écrits dans S */
+  int p=!strempty(par); /* p=0 ou 1=nombre de caractères écrits dans S */
 
   if(d>0) c=1,i=0,b=n;
   else c=-1,i=n-1,b=-1;
 
   /* parcourt R dans un sens ou l'autre */
-  VIDE(S); /* vide la chaîne S */
+  strclr(S); /* vide la chaîne S */
   while(i!=b){
     p+=sprintf(S+p,f,R[i]);
     CheckError(p>NAMEMAX,17);
@@ -555,7 +555,7 @@ void name_vector(string S, int const* R, int n, cstring sep, cstring par, int d,
   }
 
   /* met les parenthèses ? */
-  if(!ESTVIDE(par)){
+  if(!strempty(par)){
     S[0]=par[0];
     S[p]=par[1];
     S[p+1]='\0';

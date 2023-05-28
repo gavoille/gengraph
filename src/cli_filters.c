@@ -4,108 +4,144 @@
 #include "filters.h"
 
 
-int ParseFilterArgs(int argNum)
+enum { PARAMS_NONE, PARAMS_RANGE, PARAMS_GRAPH, PARAMS_SPECIAL };
+
+typedef struct {
+  cstring name;
+  ftest_t * ftest;
+  int paramsType, graphFlags;
+  cstring range;
+} FilterParams;
+
+
+static int PutFilterParams(FilterParams par, int retCode, int argNum)
 {
-  int retCode=0;
+  SETT.ftest = par.ftest;
 
-  SETT.family=File2Graph(CLI.argv[argNum],2); // lit une famille ou un graphe
-  if(SETT.fParam==NULL) ALLOC(SETT.fParam,PARAMSIZE);
-  SETT.pvalue=0; // par défaut, on affiche pas "value" mais les graphes
-  NextArg(&argNum);
-
-  if EQUAL("not"){ retCode=1; NextArg(&argNum); }
-
-   // vérifie s'il y a bien un autre argument
-  if EQUAL("rename"){
-      SETT.ftest=ftest_rename;
-      argNum++;
-      SETT.shift=atoi(GetArgInc(&argNum));
-      ApplyFilter(0,-1);
+  switch (par.paramsType) {
+  case PARAMS_RANGE:
+    if (par.range == NULL) {
+      ReadRange(NextArg(&argNum), SETT.fParam->i);
+      ApplyFilter(retCode, argNum - 1);
       return argNum;
     }
-  if EQUAL("biconnected"){
-      SETT.ftest=ftest_biconnected;
-      goto filter0;
-    }
-  if EQUAL("id"){
-      SETT.ftest=ftest_id;
-      goto filter1;
-    }
-  int c; // code pour File2Graph()
-  if EQUAL("minor"){
-      SETT.ftest=ftest_minor;
-      c=34; // détection du shift et charge toujours un graphe
-      goto filter2;
-    }
+    ReadRange(par.range, SETT.fParam->i);
+    break;
 
-  if EQUAL("ps1x"){ argNum++;
-      SETT.ftest=ftest_ps1x;
-      SETT.cParam->i[0]=atoi(GetArgInc(&argNum));
-      for(c=SETT.cParam->i[0];c>=1;c--){ // met les arguments à l'envers
-        SETT.cParam->i[2*c-1]=atoi(GetArgInc(&argNum));
-        SETT.cParam->i[2*c]=atoi(GetArgInc(&argNum));
-      }
-      argNum--;
-      goto filter0;
-    }
-  if EQUAL("ps1"){ SETT.ftest=ftest_ps1; goto filter0; }
-  if EQUAL("ps1b"){ SETT.ftest=ftest_ps1b; goto filter0; }
-  if EQUAL("ps1c"){ SETT.ftest=ftest_ps1c; goto filter0; }
-  if EQUAL("tw2"){ SETT.ftest=ftest_tw2; goto filter0; }
-  if EQUAL("unique"){ SETT.ftest=ftest_unique; SETT.fParam->i[0]=0; goto filter0; }
-  if EQUAL("vertex"){ SETT.ftest=ftest_vertex; goto filter1; }
-  if(EQUAL("edge")||EQUAL("edges")){ SETT.ftest=ftest_edge; goto filter1; }
-  if EQUAL("deg"){ SETT.ftest=ftest_deg; goto filter1; }
-  if EQUAL("degenerate"){ SETT.ftest=ftest_degenerate; goto filter1; }
-  if EQUAL("degmax"){ SETT.ftest=ftest_degmax; goto filter1; }
-  if EQUAL("degmin"){ SETT.ftest=ftest_degmin; goto filter1; }
-  if EQUAL("gcolor"){ SETT.ftest=ftest_gcolor; goto filter1; }
-  if EQUAL("component"){ SETT.ftest=ftest_component; goto filter1; }
-  if EQUAL("cut-vertex"){ SETT.ftest=ftest_cutvertex; goto filter1; }
-  if EQUAL("radius"){ SETT.ftest=ftest_radius; goto filter1; }
-  if EQUAL("girth"){ SETT.ftest=ftest_girth; goto filter1; }
-  if EQUAL("diameter"){ SETT.ftest=ftest_diameter; goto filter1; }
-  if EQUAL("hyper"){ SETT.ftest=ftest_hyper; goto filter1; }
-  if EQUAL("tw"){ SETT.ftest=ftest_tw; goto filter1; }
-  if EQUAL("forest"){ SETT.ftest=ftest_forest; goto filter1; }
-  if EQUAL("minor-inv"){ SETT.ftest=ftest_minor_inv; c=34; goto filter2; }
-  if EQUAL("sub"){ SETT.ftest=ftest_sub; c=34; goto filter2; }
-  if EQUAL("sub-inv"){ SETT.ftest=ftest_sub_inv; c=34; goto filter2; }
-  if EQUAL("isub"){ SETT.ftest=ftest_isub; c=34; goto filter2; }
-  if EQUAL("isub-inv"){ SETT.ftest=ftest_isub_inv; c=34; goto filter2; }
-  if EQUAL("iso"){ SETT.ftest=ftest_iso; c=34; goto filter2; }
-  if EQUAL("minus"){ SETT.ftest=ftest_minus; c=2; goto filter2; }
-  if EQUAL("minus-id"){ SETT.ftest=ftest_minus_id; c=10; goto filter2; }
-  // par
-  if EQUAL("connected"){ SETT.ftest=ftest_component;
-      ReadRange("1",SETT.fParam->i); goto filter0; }
-  if EQUAL("bipartite"){ SETT.ftest=ftest_gcolor;
-      ReadRange("<3",SETT.fParam->i); goto filter0; }
-  if EQUAL("isforest"){ SETT.ftest=ftest_forest;
-      ReadRange("t",SETT.fParam->i); goto filter0; }
-  if EQUAL("istree"){ SETT.ftest=ftest_forest;
-      ReadRange("1",SETT.fParam->i); goto filter0; }
-  if EQUAL("cycle"){ SETT.ftest=ftest_forest;
-      retCode=1-retCode; ReadRange("t",SETT.fParam->i); goto filter0; }
-  if EQUAL("all"){ SETT.ftest=ftest_vertex;
-      ReadRange("t",SETT.fParam->i); goto filter0; }
-  FatalError(14); // l'option après -filter n'a pas été trouvée
-
-  filter0:
-    argNum++;
-    ApplyFilter(retCode,-1);
-    return argNum;
-
-  filter1:
-    argNum++;
-    ReadRange(GetArgInc(&argNum),SETT.fParam->i);
-    ApplyFilter(retCode,argNum-2);
-    return argNum;
-
-  filter2:
-    argNum++;
-    SETT.fParam->G=File2Graph(GetArgInc(&argNum),c);
-    ApplyFilter(retCode,-1);
+  case PARAMS_GRAPH:
+    SETT.fParam->G = File2Graph(NextArg(&argNum), par.graphFlags);
+    ApplyFilter(retCode, -1);
     free_graph(SETT.fParam->G);
     return argNum;
+
+  case PARAMS_SPECIAL:
+    if (false) {
+    #define CASE_FILTER(theName) else if (streq(par.name, #theName))
+    } CASE_FILTER(rename) {
+      SETT.shift = atoi(NextArg(&argNum));
+      retCode = 0;
+    } CASE_FILTER(ps1x) {
+      SETT.cParam->i[0] = atoi(NextArg(&argNum));
+      for (int c = SETT.cParam->i[0]; c >= 1; --c) { // met les arguments à l'envers
+        SETT.cParam->i[2 * c - 1] = atoi(NextArg(&argNum));
+        SETT.cParam->i[2 * c] = atoi(NextArg(&argNum));
+      }
+    } CASE_FILTER(unique) {
+      SETT.fParam->i[0] = 0;
+    } CASE_FILTER(cycle) {
+      retCode = 1 - retCode;
+      ReadRange(par.range, SETT.fParam->i);
+    } else {
+      DEBUG(
+        printf("[DEBUG] Le cas -filter %s est censé avoir des paramètres spéciaux…!!!\n", par.name);
+      );
+    }
+    break;
+  }
+
+  ApplyFilter(retCode, -1);
+
+  return argNum;
+}
+
+
+int ParseFilterArgs(int argNum)
+{
+  int retCode = 0;
+
+  SETT.family = File2Graph(CLI.argv[argNum], 2); // lit une famille ou un graphe
+  NextArg(&argNum);
+
+  if (SETT.fParam == NULL) ALLOC(SETT.fParam, PARAMSIZE);
+
+  SETT.pvalue = 0; // par défaut, on n'affiche pas "value" mais les graphes
+
+  CheckHelp(argNum + 1);
+
+  if (streq(CLI.argv[argNum], "not")) {
+    retCode = 1;
+    NextArg(&argNum);
+    CheckHelp(argNum + 1);
+  }
+
+  #define FILTER_ALIAS(name, filter, ...) { #name, ftest_##filter, __VA_ARGS__ }
+  #define FILTER_PARAMS(name, ...) FILTER_ALIAS(name, name, __VA_ARGS__)
+  #define SAME_AS_NEXT(name) { #name }
+
+  FilterParams const filterPar[] = {
+    // Cas particuliers
+    FILTER_PARAMS(rename, PARAMS_SPECIAL),
+    FILTER_PARAMS(ps1x, PARAMS_SPECIAL),
+    // Pas de paramètre
+    FILTER_PARAMS(biconnected),
+    FILTER_PARAMS(ps1),
+    FILTER_PARAMS(ps1b),
+    FILTER_PARAMS(ps1c),
+    FILTER_PARAMS(tw2),
+    FILTER_PARAMS(unique),
+    // 1 intervalle en paramètre
+    FILTER_PARAMS(id, PARAMS_RANGE),
+    FILTER_PARAMS(vertex, PARAMS_RANGE),
+    SAME_AS_NEXT(edges), FILTER_PARAMS(edge, PARAMS_RANGE),
+    FILTER_PARAMS(deg, PARAMS_RANGE),
+    FILTER_PARAMS(degenerate, PARAMS_RANGE),
+    FILTER_PARAMS(degmax, PARAMS_RANGE),
+    FILTER_PARAMS(degmin, PARAMS_RANGE),
+    FILTER_PARAMS(gcolor, PARAMS_RANGE),
+    FILTER_PARAMS(component, PARAMS_RANGE),
+    FILTER_ALIAS(cut-vertex, cutvertex, PARAMS_RANGE),
+    FILTER_PARAMS(radius, PARAMS_RANGE),
+    FILTER_PARAMS(girth, PARAMS_RANGE),
+    FILTER_PARAMS(diameter, PARAMS_RANGE),
+    FILTER_PARAMS(hyper, PARAMS_RANGE),
+    FILTER_PARAMS(tw, PARAMS_RANGE),
+    FILTER_PARAMS(forest, PARAMS_RANGE),
+    // 1 graphe en paramètre
+    FILTER_PARAMS(minor, PARAMS_GRAPH, 34),
+    FILTER_ALIAS(minor-inv, minor_inv, PARAMS_GRAPH, 34),
+    FILTER_PARAMS(sub, PARAMS_GRAPH, 34),
+    FILTER_ALIAS(sub-inv, sub_inv, PARAMS_GRAPH, 34),
+    FILTER_PARAMS(isub, PARAMS_GRAPH, 34),
+    FILTER_ALIAS(isub-inv, isub_inv, PARAMS_GRAPH, 34),
+    FILTER_PARAMS(iso, PARAMS_GRAPH, 34),
+    FILTER_PARAMS(minus, PARAMS_GRAPH, 2),
+    FILTER_ALIAS(minus-id, minus_id, PARAMS_GRAPH, 10),
+    // alias
+    FILTER_ALIAS(connected, component, PARAMS_RANGE, .range = "1"),
+    FILTER_ALIAS(bipartite, gcolor, PARAMS_RANGE, .range = "<3"),
+    FILTER_ALIAS(isforest, forest, PARAMS_RANGE, .range = "t"),
+    FILTER_ALIAS(istree, forest, PARAMS_RANGE, .range = "1"),
+    FILTER_ALIAS(cycle, forest, PARAMS_SPECIAL, .range = "t"),
+    FILTER_ALIAS(all, vertex, PARAMS_RANGE, .range = "t"),
+  };
+
+  for (int filterNum = 0; filterNum < ARRAY_SIZE(filterPar); ++filterNum) {
+    if (streq(CLI.argv[argNum], filterPar[filterNum].name)) {
+      while (filterPar[filterNum].ftest == 0) ++filterNum;
+      return PutFilterParams(filterPar[filterNum], retCode, argNum);
+    }
+  }
+
+  FatalError(14); // l'option après -filter n'a pas été trouvée
+  return argNum;
 }

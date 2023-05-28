@@ -18,12 +18,12 @@
 #define ADD_EDGE(G,u,v)         \
   do { ADD_ARC(G,u,v); ADD_ARC(G,v,u); } while(false)
 
-/* Comme ADD_EDGE, mais sans ajouter u à la liste de v. */
+// Comme ADD_EDGE, mais sans ajouter u à la liste de v
 #define ADD_ARC(G,u,v)           \
   do { G->L[u][G->d[u]++]=v; } while(false)
 
 
-/* graphe ou famille de graphes */
+// graphe ou famille de graphes
 typedef struct _graph graph;
 struct _graph {
   int id;     // numéro du graphe, utilisé pour les familles de graphes
@@ -46,22 +46,21 @@ struct _graph {
 };
 
 
-/* fonction de test sur un graphe */
-typedef int test(graph*);
+// fonction de test sur un graphe (-filter)
+typedef int ftest_t(graph* G);
 
 
-/* chemin simple d'un graphe G */
+// chemin simple d'un graphe G
 typedef struct {
-  int n;  /* nombre de sommets du chemin */
-  int *P; /* liste ordonnée des sommets du chemin */
+  int n;  // nombre de sommets du chemin
+  int *P; // liste ordonnée des sommets du chemin
   int *V; /* V[u]=i si le sommet u de G est le i-ème (i dans [0,G->n[)
-             sommet du chemin (V[P[i]]=i), V[u]=-1 si u n'est dans le
-             chemin  */
-  int **aux; /* tableau auxiliaire utilisé (et géré) par NextPath() */
+             sommet du chemin (V[P[i]]=i), V[u]=-1 si u n'est dans le chemin */
+  int **aux; // tableau auxiliaire utilisé (et géré) par NextPath()
 } path;
 
 
-/* token pour le type "list" */
+// token pour le type "list"
 enum {
   T_NODE,  // item est un sommet u
   T_EDGE,  // item est un sommet v connecté au précédent de la liste par une arête: u-v
@@ -78,7 +77,7 @@ enum {
 };
 
 
-/* code pour les fonctions de hachage */
+// code pour les fonctions de hachage
 enum {
   H_PRIME,
   H_SHUFFLE,
@@ -87,7 +86,7 @@ enum {
 };
 
 
-/* code pour les normes et graphes géométriques */
+// code pour les normes et graphes géométriques
 enum {
   NORM_FAIL,  // norme indéterminée
   NORM_L1,    // norme L1
@@ -105,20 +104,20 @@ enum {
   géométriques.
 */
 enum {
-  XY_NONE,    // ne pas modifier le paramètre
-  XY_FILE,    // points lus à partir d'un fichier
-  XY_UNIF,    // points selon une loi uniforme
-  XY_PLAW,    // points selon une loi en puissance
-  XY_PERM,    // points selon une permutation 𝜋, (i,𝜋(i))
-  XY_MESH,    // points sur une grille Xmesh x Ymesh
-  XY_CIRCLE,  // points aléatoires sur un cercle de rayon 1
-  XY_CYCLE,   // points réguliers sur un cercle de rayon 1
-  XY_RPOLY,   // points aléatoire dans un polygone convexe régulier
-  XY_DISK,    // points dans le disque unité triés selon l'angle
-  XY_HYPER,   // points selon une loi en puissance dans le disque unité
-  XY_CONVEX,  // points dans le disque en position convexe
-  XY_CONVEX2, // variante de XY_CONVEX
-  XY_USER,    // points définis par la fonction d'adjacence
+  XY_NONE = 0, // ne pas modifier le paramètre
+  XY_FILE,     // points lus à partir d'un fichier
+  XY_UNIF,     // points selon une loi uniforme
+  XY_PLAW,     // points selon une loi en puissance
+  XY_PERM,     // points selon une permutation 𝜋, (i,𝜋(i))
+  XY_MESH,     // points sur une grille Xmesh x Ymesh
+  XY_CIRCLE,   // points aléatoires sur un cercle de rayon 1
+  XY_CYCLE,    // points réguliers sur un cercle de rayon 1
+  XY_RPOLY,    // points aléatoire dans un polygone convexe régulier
+  XY_DISK,     // points dans le disque unité triés selon l'angle
+  XY_HYPER,    // points selon une loi en puissance dans le disque unité
+  XY_CONVEX,   // points dans le disque en position convexe
+  XY_CONVEX2,  // variante de XY_CONVEX
+  XY_USER,     // points définis par la fonction d'adjacence
 };
 
 
@@ -129,10 +128,10 @@ typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un l
 
 
 typedef struct {
-  int NF;          /* nb de sommets final du graphe (donc après suppression) */
-  int *V;          /* étiquette des sommets, en principe V[i]=i */
-  int *VF;         /* VF[j] est l'indice i du j-ème sommet non supprimé */
-  int *INC;        /* INC[i]=deg(i). Si =0, alors i est un sommet isolé */
+  int NF;    // nb de sommets final du graphe (donc après suppression)
+  int *V;    // étiquette des sommets, en principe V[i]=i
+  int *VF;   // VF[j] est l'indice i du j-ème sommet non supprimé
+  int *INC;  // INC[i]=deg(i). Si =0, alors i est un sommet isolé
 } main_graph_props;
 
 

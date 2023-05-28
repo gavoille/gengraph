@@ -96,7 +96,7 @@ void FatalError(int errorCode, ...) /* affiche l'erreur et termine avec exit() *
       "paramètre de -norm non reconnu.",
       "option définie seulement pour les graphes géométriques.",
       "signature incorrecte dans le paramètre de -xy surface.",
-      "l'entier doit être inférieur à INT_MAX.",
+      "l'entier ne doit pas dépasser INT_MAX.",
       "algorithme non implémenté.",
       "graphe vide ou dfs()/bfs() à partir d'un sommet non valide.",
       "paramètre de -dot non reconnu.",
@@ -186,7 +186,7 @@ string MakeCMD(string s, int deb, int fin)
 */
 {
   static cmd_string r;
-  if (s == NULL) { s = r; VIDE(s); }
+  if (s == NULL) { s = r; strclr(s); }
   int pos = strlen(s);
 
   for (int i = deb; i < fin; ++i) {
@@ -223,7 +223,7 @@ void Grep(int argNum)
   cstring args[CLI.argc];
   int newArgNum = 0;
   for (int prevArgNum = 0; prevArgNum <= argNum; ++prevArgNum) {
-    if (strcmp(CLI.argv[prevArgNum], "-") != 0) {
+    if (!streq(CLI.argv[prevArgNum], "-")) {
       args[newArgNum] = CLI.argv[prevArgNum];
       ++newArgNum;
     }
@@ -275,56 +275,35 @@ void Grep(int argNum)
   exit(EXIT_SUCCESS);
 }
 
-cstring GetArgInc(int *argNum)
-/*
-  Retourne CLI.argv[argNum], s'il existe, puis incrémente argNum. Si l'argument
-  n'existe pas ou si CLI.argv[argNum]="?", on affiche l'aide en ligne sur le
-  dernier argument demandé et l'on s'arrête.
-*/
-{
-  if((*argNum>=CLI.argc)||(strcmp(CLI.argv[*argNum],"?")==0)) Grep((*argNum)-1);
-  return CLI.argv[(*argNum)++];
-}
-
-void NextArg(int *argNum)
-/*
-  Vérifie si le prochain argument existe et incrémente argNum. S'il
-  n'existe pas ou si c'est "?", une aide sur le dernier argument est
-  affichée comme l'aurait fait GetArgInc(). Cette fonction devrait
-  être appelée chaque fois que le prochain argument doit être testé.
-  Si on ne le fait pas, alors il y a erreur de segmentation.
-*/
+cstring NextArg(int *argNum)
 {
   ++*argNum;
-  if((*argNum>=CLI.argc)||(strcmp(CLI.argv[*argNum],"?")==0)) Grep((*argNum)-1);
+  if (*argNum >= CLI.argc || streq(CLI.argv[*argNum], "?")) {
+    Grep(*argNum - 1);
+  }
+  return CLI.argv[*argNum];
 }
 
-void CheckHelp(int *argNum)
-/*
-  Incrémente argNum puis vérifie si l'argument est "?". Si tel est le cas,
-  une aide est affichée sur CLI.argv[argNum] (avant incrémentation).  Cette
-  fonction devrait être typiquement appelée lorsqu'on vérifie l'aide
-  pour un graphe sans paramètre. Sinon c'est fait par GetArgInc().
-*/
+void CheckHelp(int argNum)
 {
-  ++*argNum;
-  if((*argNum<CLI.argc)&&(strcmp(CLI.argv[*argNum],"?")==0)) Grep((*argNum)-1);
+  if (argNum < CLI.argc && streq(CLI.argv[argNum], "?")) {
+    Grep(argNum - 1);
+  }
 }
 
 
 void Help(int argNum)
 /*
   Affiche :
-  - soit l'aide complète si CLI.argv[argNum] est "-help" ou "?" ;
+  - soit l'aide complète si argNum >= CLI.argc ou CLI.argv[argNum] est "-help" ou "?" ;
   - soit les sections contenant CLI.argv[argNum].
 */
 {
-  ++argNum;
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb");
   CheckError(manual == NULL, 35);
   fclose(manual);
   SetPrintToLess();
-  if (argNum >= CLI.argc || CLI.argv[argNum][0] == '?') {
+  if (argNum >= CLI.argc || streq(CLI.argv[argNum], "?") || streq(CLI.argv[argNum], "-help")) {
     FILE * manual = fopen(GetDataFilePath("MANUAL.txt"), "rb"),
       * history = fopen(GetDataFilePath("CHANGELOG.txt"), "rb");
     CheckError(manual == NULL || history == NULL, 35);
@@ -466,8 +445,7 @@ void PipeDot(int j)
   commande et de lancer system(). Utilise la commande: dot.
 */
 {
-  CheckHelp(&j);j--; /* vérifie l'aide, ici CLI.argv[j]="dot<type>" */
-  cstring type=CLI.argv[j]+3; /* type=<type> */
+  cstring type = CLI.argv[j] + 3; /* type=<type> */
   CLI.argv[j] = "dot";
 
   /*
@@ -487,7 +465,6 @@ enum { CMD_VISU, CMD_VISUH, CMD_MAINCC };
 
 void ExtendCmd(int manner, int j)
 {
-  CheckHelp(&j); j--; // vérifie l'aide, CLI.argv[j]="-visu", "-visuh" ou "-maincc"
   CheckError((manner == CMD_VISU || manner == CMD_VISUH) && SETT.format == F_no, 24);
 
   cmd_string cmdBeg = "", cmdEnd = "", fullCmd;

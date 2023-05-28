@@ -48,9 +48,6 @@ inline list *Insert(list *p, int v, int t)
 }
 
 
-int gsub(string s, cstring t, cstring r);
-
-
 inline void CheckProba(double p)
 /* Vérifie que p est bien une probabilité */
 {

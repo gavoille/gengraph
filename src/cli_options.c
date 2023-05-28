@@ -8,180 +8,166 @@
 
 int ParseVariousOptions(query* Q, int argNum)
 {
-  /*****************/
-  // les aides et raccourcis
-  /*****************/
+  if (false) {
 
-  if EQUAL("-help"){ CheckHelp(&argNum); argNum--; }
-  if(EQUAL("-help")||EQUAL("?")) Help(argNum);
-  if EQUAL("-list"){ CheckHelp(&argNum); ListGraphs(); }
-  if EQUAL("-version"){ CheckHelp(&argNum); Version(); }
+  // Aide
+  } CASE_ARG_2("-help", "?") {
+    Help(argNum + 1);
+  } CASE_ARG("-list") {
+    ListGraphs();
+  } CASE_ARG("-version") {
+    Version();
 
-  if EQUAL("-visu") Visu(argNum);     // se termine par system() & exit()
-  if EQUAL("-visuh") Visuh(argNum);   // se termine par system() & exit()
-  if EQUAL("-maincc") MainCC(argNum); // se termine par system() & exit()
+  // Raccourcis
+  } CASE_ARG("-visu") {
+    Visu(argNum);
+  } CASE_ARG("-visuh") {
+    Visuh(argNum);
+  } CASE_ARG("-maincc") {
+    MainCC(argNum);
 
-  /***********************/
-  // les options -xxx...
-  /***********************/
-  if EQUAL("-not"){ Q->not=!Q->not; goto param0; }
-  if EQUAL("-permute"){ SETT.permute=true; goto param0; }
-  if EQUAL("-undirected"){ Q->directed=false; Q->loop=0; goto param0; }
-  if EQUAL("-directed")  { Q->directed=true; Q->loop=1; goto param0; }
-  if EQUAL("-header"){ SETT.header=1; goto param0; }
-  if EQUAL("-vsize"){ SETT.vSize=1; goto param0; }
-  if EQUAL("-fast"){ SETT.fast=true; goto param0; }
-  if EQUAL("-loop"){ argNum++;
-      Q->loop=atoi(GetArgInc(&argNum));
-      return argNum;
-    }
-  if EQUAL("-seed"){ argNum++;
-      srandom(SETT.seed=atoi(GetArgInc(&argNum)));
-      return argNum;
-    }
-  if EQUAL("-width"){ argNum++;
-      SETT.width=max(atoi(GetArgInc(&argNum)),0);
-      return argNum;
-    }
-  if EQUAL("-shift"){ argNum++;
-      SETT.shift=atoi(GetArgInc(&argNum));
-      if(SETT.shift<0) FatalError(6);
-      return argNum;
-    }
-  if EQUAL("-pos"){ argNum++;
-      SETT.pos=atoi(GetArgInc(&argNum));
-      return argNum;
-    }
-  if EQUAL("-label"){ argNum++;
-      SETT.label=atoi(GetArgInc(&argNum));
-      return argNum;
-    }
-  if EQUAL("-dot"){ NextArg(&argNum);
-      if EQUAL("len"){ argNum++;
-          LEN=atof(GetArgInc(&argNum));
-          return argNum;
-        }
-      if EQUAL("filter"){ argNum++;
-          SETT.dotfilter=GetArgInc(&argNum); // pointe sur le nom du filtre
-          return argNum;
-        }
-      if EQUAL("scale"){ argNum++;
-          SETT.dotscale=GetArgInc(&argNum); // pointe sur la/les valeurs
-          return argNum;
-        }
-      if EQUAL("dir"){ argNum++;
-          SETT.dotdirtype=GetArgInc(&argNum); // pointe sur le dirType
-          return argNum;
-        }
-      if EQUAL("attr"){ argNum++;
-          if(SETT.dotattr) FatalError(51); // une seule option possible
-          SETT.dotattr=GetArgInc(&argNum); // pointe sur l'attribut
-          return argNum;
-        }
+  // Paramètres divers
+  } CASE_ARG("-not") {
+    Q->not = !Q->not;
+  } CASE_ARG("-permute") {
+    SETT.permute = true;
+  } CASE_ARG("-undirected") {
+    Q->directed = false;
+    Q->loop = 0;
+  } CASE_ARG("-directed") {
+    Q->directed = true;
+    Q->loop = 1;
+  } CASE_ARG("-header") {
+    SETT.header = 1;
+  } CASE_ARG("-vsize") {
+    SETT.vSize = 1;
+  } CASE_ARG("-fast") {
+    SETT.fast = true;
+  } CASE_ARG("-loop") {
+    Q->loop = atoi(NextArg(&argNum));
+  } CASE_ARG("-seed") {
+    SETT.seed = atoi(NextArg(&argNum));
+    srandom(SETT.seed);
+  } CASE_ARG("-width") {
+    SETT.width = max(atoi(NextArg(&argNum)), 0);
+  } CASE_ARG("-shift") {
+    SETT.shift = atoi(NextArg(&argNum));
+    if (SETT.shift < 0) FatalError(6);
+  } CASE_ARG("-pos") {
+    SETT.pos = atoi(NextArg(&argNum));
+  } CASE_ARG("-label") {
+    SETT.label = atoi(NextArg(&argNum));
+
+  } CASE_ARG("-dot"){
+    NextArg(&argNum);
+    if (false) {
+    } CASE_ARG("len") {
+      LEN = atof(NextArg(&argNum));
+    } CASE_ARG("filter") {
+      SETT.dotfilter = NextArg(&argNum); // pointe sur le nom du filtre
+    } CASE_ARG("scale") {
+      SETT.dotscale = NextArg(&argNum); // pointe sur la/les valeurs
+    } CASE_ARG("dir") {
+      SETT.dotdirtype = NextArg(&argNum); // pointe sur le dirType
+    } CASE_ARG("attr") {
+      if (SETT.dotattr) FatalError(51); // une seule option possible
+      SETT.dotattr = NextArg(&argNum); // pointe sur l'attribut
+    } else {
       FatalError(49);
-      return argNum;
     }
-  if EQUAL("-norm"){ NextArg(&argNum);
-      SETT.norm=NORM_FAIL;
-      if EQUAL("L1")    SETT.norm=NORM_L1;
-      if EQUAL("L2")    SETT.norm=NORM_L2;
-      if EQUAL("Lmax")  SETT.norm=NORM_LMAX;
-      if EQUAL("Lmin")  SETT.norm=NORM_LMIN;
-      if EQUAL("hyper") SETT.norm=NORM_HYPER;
-      if EQUAL("poly"){ argNum++;
-          SETT.norm=NORM_POLY;
-          SETT.normPoly=atoi(GetArgInc(&argNum));
-          if(SETT.normPoly<3) SETT.norm=NORM_L2;
-          return argNum;
-        }
-      if(SETT.norm==NORM_FAIL) FatalError(43);
-      argNum++;
-      return argNum;
+
+  } CASE_ARG("-norm"){ NextArg(&argNum);
+    SETT.norm = STR_POS_IN(NextArg(&argNum), {
+        [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LMAX] = "Lmax", [NORM_LMIN] = "Lmin",
+        [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
+      });
+    if (SETT.norm < 0) {
+      FatalError(43);
+    } else if (SETT.norm == NORM_POLY) {
+      SETT.normPoly = atoi(NextArg(&argNum));
+      if (SETT.normPoly < 3) SETT.norm = NORM_L2;
     }
-  if EQUAL("-delv"){ argNum++;
-      SETT.delv=atof(GetArgInc(&argNum));
-      if(SETT.delv>1) SETT.delv=1;
-      return argNum;
+    ++argNum;
+
+  } CASE_ARG("-delv") {
+    SETT.delv = atof(NextArg(&argNum));
+    if (SETT.delv>1) SETT.delv = 1;
+  } CASE_ARG("-dele") {
+    CheckProba(SETT.dele = atof(NextArg(&argNum)));
+  } CASE_ARG("-redirect") {
+    CheckProba(SETT.redirect = atof(NextArg(&argNum)));
+
+  } CASE_ARG("-caption") {
+    cstring caption = NextArg(&argNum);
+    cmd_string buf;
+    string bufPtr = buf;
+    for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
+      if (HAS_PREFIX(capPtr, "%SEED")) {
+        bufPtr += sprintf(bufPtr, "%u", SETT.seed);
+        capPtr += 4;
+      } else {
+        *bufPtr = *capPtr;
+        ++bufPtr;
+      }
     }
-  if EQUAL("-dele"){ argNum++;
-      CheckProba(SETT.dele=atof(GetArgInc(&argNum)));
-      return argNum;
-    }
-  if EQUAL("-redirect"){ argNum++;
-      CheckProba(SETT.redirect=atof(GetArgInc(&argNum)));
-      return argNum;
-    }
-  if EQUAL("-caption"){ argNum++;
-      cstring c=GetArgInc(&argNum); // lecture de la légende
-      if(SETT.caption) free(SETT.caption);
-      SETT.caption=strdup(c);
-      char seedStr[16];
-      sprintf(seedStr,"%u",SETT.seed);
-      gsub(SETT.caption,"%SEED",seedStr);
-      return argNum;
-    }
-  if EQUAL("-variant"){ argNum++;
-      if(SETT.variant) FatalError(52); // présence d'une autre option -variant
-      SETT.variant=atoi(GetArgInc(&argNum));
-      return argNum;
-    }
-  if EQUAL("-vcolor"){ NextArg(&argNum);
-      /* bits 0-2: codage de la fonction de couleur=1,2,3,4,5
-         bit 3: "pal"
-         bit 4: "list" */
-      if EQUAL("deg"){ argNum++; SETT.vColor=SETT.vColor&~7; // efface les 3 derniers bits
-          SETT.vColor |= 1; return argNum; }
-      if EQUAL("degr"){ argNum++; SETT.vColor=SETT.vColor&~7;
-          SETT.vColor |= 2; return argNum; }
-      if EQUAL("degm"){ argNum++; SETT.vColor=SETT.vColor&~7;
-          SETT.vColor |= 3; SETT.check=max(SETT.check,CHECK_ON); return argNum; }
-      if EQUAL("randg"){ argNum++; SETT.vColor=SETT.vColor&~7;
-          SETT.vColor |= 4; SETT.check=max(SETT.check,CHECK_ON); return argNum; }
-      if EQUAL("kcolor"){ argNum++; SETT.vColor=SETT.vColor&~7;
-          SETT.vColor |= 5; SETT.check=max(SETT.check,CHECK_ON);
-          if(SETT.cParam==NULL) ALLOC(SETT.cParam,PARAMSIZE);
-          SETT.cParam->i[0]=atoi(GetArgInc(&argNum));
-          return argNum; }
-      if EQUAL("pal"){ NextArg(&argNum); // teste si arg après pal existe bien
-          SETT.vColor |= 0x8; // set bit-3
-          if(strlen(CLI.argv[argNum])>=(int)(sizeof(COLOR.paramPal)/sizeof(char))) FatalError(20);
-          strcpy(COLOR.paramPal,GetArgInc(&argNum)); // COLOR.paramPal=CLI.argv[argNum]
-          return argNum; }
-      if EQUAL("list"){ argNum++;
-          SETT.vColor |= 0x10;
-          SETT.check=max(SETT.check,CHECK_ON);
-          SETT.format = F_dot;
-          return argNum; }
+    *bufPtr = '\0';
+    if (SETT.caption) free(SETT.caption);
+    SETT.caption = strdup(buf);
+
+  } CASE_ARG("-variant") {
+    if (SETT.variant) FatalError(52); // présence d'une autre option -variant
+    SETT.variant = atoi(NextArg(&argNum));
+
+  } CASE_ARG("-vcolor") {
+    int vColor = STR_POS_IN(NextArg(&argNum), { NULL, "deg", "degr", "degm", "randg", "kcolor" });
+    if (vColor >= 0) {
+      SETT.vColor &= ~7; // efface les 3 derniers bits
+      SETT.vColor |= vColor;
+      if (vColor >= 3) {
+        SETT.check = max(SETT.check, CHECK_ON);
+      }
+      if (vColor == 5) {
+        if (SETT.cParam == NULL) ALLOC(SETT.cParam, PARAMSIZE);
+        SETT.cParam->i[0] = atoi(NextArg(&argNum));
+      }
+    } CASE_ARG("pal") {
+      SETT.vColor |= 8;
+      cstring paramPal = NextArg(&argNum);
+      if (strlen(paramPal) >= ARRAY_SIZE(COLOR.paramPal)) FatalError(20);
+      strcpy(COLOR.paramPal, paramPal);
+    } CASE_ARG("list") {
+      SETT.vColor |= 0x10;
+      SETT.check = max(SETT.check, CHECK_ON);
+      SETT.format = F_dot;
+    } else {
       FatalError(9);
     }
-  if EQUAL("-format"){ NextArg(&argNum);
-      SETT.format=-1; // sentiennelle pour savoir si on a trouvé le SETT.format
-      if EQUAL("standard") SETT.format=F_standard;
-      if EQUAL("xy")       SETT.format=F_xy;
-      if EQUAL("no")       SETT.format=F_no;
-      if EQUAL("userdot"){ SETT.format=F_userdot; SETT.width=1; }
-      if EQUAL("html")   { SETT.format=F_html; SETT.width=1; }
-      if EQUAL("matrix") { SETT.format=F_matrix; SETT.check=max(SETT.check,CHECK_ON);}
-      if EQUAL("smatrix"){ SETT.format=F_smatrix;SETT.check=max(SETT.check,CHECK_ON);}
-      if EQUAL("list")   { SETT.format=F_list;   SETT.check=max(SETT.check,CHECK_ON);}
-      if EQUAL("vertex"){ argNum++;
-          SETT.format=F_list;
-          SETT.check=max(SETT.check,CHECK_ON);
-          SETT.vertex0=atoi(GetArgInc(&argNum));
-          argNum--;
-        }
-      if (strncmp(CLI.argv[argNum], "dot", 3) == 0){ // si "dot" ou "dot<type>"
-          if EQUAL("dot") SETT.format=F_dot; // si "dot" seul
-          else PipeDot(argNum); // se termine par system() & exit()
-        }
-      if(SETT.format<0) FatalError(5); // le format n'a pas été trouvé
-      argNum++;
-      return argNum;
+
+  } CASE_ARG("-format") {
+    #define fmt(f) [F_##f] = #f
+    int format = STR_POS_IN(NextArg(&argNum),
+        { fmt(standard), fmt(xy), fmt(no), fmt(dot), fmt(userdot), fmt(html), fmt(matrix), fmt(smatrix), fmt(list) });
+    #undef fmt
+    if (format >= 0) {
+      SETT.format = format;
+      if (format == F_userdot || format == F_html) {
+        SETT.width = 1;
+      } else if (format == F_matrix || format == F_smatrix || format == F_list) {
+        SETT.check = max(SETT.check, CHECK_ON);
+      }
+    } else if (HAS_PREFIX(CLI.argv[argNum], "dot")) {
+      PipeDot(argNum);
+    } CASE_ARG("vertex") {
+      SETT.format = F_list;
+      SETT.check = max(SETT.check, CHECK_ON);
+      SETT.vertex0 = atoi(NextArg(&argNum));
+    } else {
+      FatalError(5); // le format n'a pas été trouvé
     }
 
-  return argNum;
+  } else {
+    return argNum - 1; // aucune option correspondante
+  }
 
-param0:
-  CheckHelp(&argNum); // CheckHelp() au lieu de argNum++ car aucun paramètre
   return argNum;
 }

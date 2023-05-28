@@ -5,8 +5,6 @@
 #include "graph.h"
 
 
-typedef int ftest_t(graph* G);
-
 ftest_t ftest_minus, ftest_minus_id, ftest_unique, ftest_minor, ftest_minor_inv,
   ftest_sub, ftest_sub_inv, ftest_isub, ftest_isub_inv, ftest_iso,
   ftest_id, ftest_vertex, ftest_edge, ftest_degmax, ftest_degmin, ftest_deg,

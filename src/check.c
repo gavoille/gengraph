@@ -510,7 +510,7 @@ void Check(query const* Q)
     printf("- parameter: %i\n",k); /* ici k>=1, toujours */
     if(k<1) FatalError(6); /* k=0: valeur impossible */
     if(SETT.variant) printf("- variant: %i\n",SETT.variant);
-    BARRE();
+    BAR();
 
     /* construit, teste, puis libère les tables */
     rs_cluster_tables *RT=rs_cluster(SETT.GF,k); /* construit */
@@ -528,7 +528,7 @@ void Check(query const* Q)
     printf("- parameter: %i\n",k); /* ici k>=1, toujours */
     if(k<1) FatalError(6); /* il faut k>0 */
     if(SETT.variant) printf("- variant: %i\n",SETT.variant);
-    BARRE();
+    BAR();
 
     /* construit, teste, puis libère les tables */
     rs_dcr_tables *RT=rs_dcr(SETT.GF,k);
@@ -546,7 +546,7 @@ void Check(query const* Q)
     if(k==-2) k=GRAPH.NF;
     printf("- parameter: %i\n",k); /* ici k>=1, toujours */
     if(k<1) FatalError(6); /* il faut k>0 */
-    BARRE();
+    BAR();
 
     /* construit, teste, puis libère les tables */
     rs_dcr_tables *RT=rs_dcr(SETT.GF,k);
@@ -562,7 +562,7 @@ void Check(query const* Q)
     if((SETT.variant<2)&&(0<t)&&(t<2)) FatalError(6); /* valeurs impossibles */
     if((SETT.variant==2)&&(t<1)) FatalError(6); /* valeurs impossibles */
     printf("- parameter: %g\n",t);
-    BARRE();
+    BAR();
 
     /* construit, teste, puis libère les tables */
     rs_tzrplg_tables *RT=rs_tzrplg(SETT.GF,t);
@@ -577,7 +577,7 @@ void Check(query const* Q)
     k=SETT.cParam->i[0]; /* k=paramètre */
     printf("- parameter: %i\n",k); /* ici k>=0, toujours */
     if(k<0) FatalError(6); /* k=0 est possible */
-    BARRE();
+    BAR();
 
     /* construit, teste, puis libère les tables */
     rs_bc_tables *RT=rs_bc(SETT.GF,k); /* construit */
@@ -594,7 +594,7 @@ void Check(query const* Q)
     k=min(k,GRAPH.NF); /* pas plus que le nombre de sommets */
     printf("- parameter: %i\n",k); /* ici k>=1, toujours */
     if(k<=0) FatalError(6); /* k<=0: valeur impossible */
-    BARRE();
+    BAR();
 
     /* construit, teste, puis libère les tables */
     rs_hdlbr_tables *RT=rs_hdlbr(SETT.GF,k);

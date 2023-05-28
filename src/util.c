@@ -5,29 +5,6 @@ extern inline list *new_list(void);
 extern inline list *Insert(list *p, int v, int t);
 
 
-int gsub(string s, cstring t, cstring r)
-/*
-  Remplace, dans la chaîne s, toutes les occurences de t par r et
-  renvoie le nombre de remplacements. La chaîne s est modifiée
-  directement. Il est nécessaire que s ait suffisamment de place.
-*/
-{
-  int const lr=strlen(r), lt=strlen(t), d=lt-lr;
-
-  string p=s+strlen(s)+1; // pointeur sur la fin de s avec son '\0'
-  int n=0; // nombre de remplacements effectués
-
-  while((s=strstr(s,t))){
-    n++; // une occurrence de plus
-    p -= d; // met à jour le pointeur de fin de s
-    memmove(s+lr,s+lt,p-s); // déplace la fin
-    memcpy(s,r,lr); // copie le remplacement
-  }
-
-  return n;
-}
-
-
 extern inline void CheckProba(double p);
 
 

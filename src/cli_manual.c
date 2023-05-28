@@ -44,7 +44,7 @@ string cli_preprocessor(string text)
   int delim_num;
   while ((delim_num = replace(&text_ptr, &buf_ptr, &delimiters)) >= 0) {
     ReplUnit * unit = &delimiters.units[delim_num];
-    if (unit->closing_dest != NULL && unit->closing_dest[0] == '\0') {
+    if (unit->closing_dest != NULL && strempty(unit->closing_dest)) {
       if (unit->opening_start_in_src != NULL) {
         assert(delims_stack_len < ARRAY_SIZE(delims_stack));
         sprintf(delims_stack[delims_stack_len], "%.*s", (int)(strlen(unit->dest) - 3), unit->dest + 2);
@@ -114,7 +114,7 @@ void print_heading(FILE * input_file, int level, parser_buf line)
       printf("%s", cli_preprocessor(line + prefix_len));
     }
     before_line = ftell(input_file);
-  } while (fgets(line, BUF_LEN, input_file) != NULL && has_prefix(line, prefix) && none_of(line[prefix_len], " ."));
+  } while (fgets(line, BUF_LEN, input_file) != NULL && HAS_PREFIX(line, prefix) && none_of(line[prefix_len], " ."));
   delims_stack_pop();
   fseek(input_file, before_line, SEEK_SET);
 }
@@ -190,7 +190,7 @@ void print_history(FILE * history)
       delims_stack_push("1");
       printf("%s", cli_preprocessor(line));
       delims_stack_pop();
-    } else if (has_prefix(line + indent, "- ")) {
+    } else if (HAS_PREFIX(line + indent, "- ")) {
       printf("%.*s\33[33m• \33[0m%s", indent, line, cli_preprocessor(line + indent + strlen("- ")));
     } else if (check_and_print_pre(history, indent, line)) {
     } else {

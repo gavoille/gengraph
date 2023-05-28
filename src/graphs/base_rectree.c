@@ -66,7 +66,7 @@ int rectree(query* Q)
   case QUERY_NAME: // nom du sommet i
     if(Q->i==0) strcpy(Q->name,"ε"); // pour la racine
     else{
-      VIDE(Q->name); // name=""
+      strclr(Q->name); // name=""
       int t=0; // taille du nom de i
       y=(d>10); // vrai ssi il faut des virgules pour name
       x=Q->i; // x = copie du sommet i

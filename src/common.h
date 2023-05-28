@@ -27,28 +27,48 @@
 #define better(op, x, y) \
   ({                     \
     typeof(x) _x = (x);  \
-    typeof(x) _y = (y);  \
+    typeof(y) _y = (y);  \
     (void)(&_x == &_y);  \
     _x op _y ? _x : _y;  \
   })
 #define min(x, y) better(<, x, y)
 #define max(x, y) better(>, x, y)
 
-#define SWAP(x, y)       \
-  do {                   \
-    typeof(x) _SWAP=(x); \
-    (x)=(y),(y)=_SWAP;   \
+#define SWAP(x, y)          \
+  do {                      \
+    typeof(x) _SWAP = (x);  \
+    (x) = (y), (y) = _SWAP; \
   } while(false)
 
-#define PLURIEL(n) ((n)>=2 ? "s" : "")
-#define BARRE() do { ruling("―", 80); printf("\n"); } while(false) // barre de séparation
+#define PLURAL(n) ((n) >= 2 ? "s" : "")
+#define BAR() do { ruling("―", 80); printf("\n"); } while(false) // barre de séparation
 
-#define VIDE(s)    ((void)(*s='\0')) // vide le tableau de caractères s
-#define ESTVIDE(s) (*s=='\0') // vrai ssi s est vide
+#define strclr(s) ((void)(s[0] = '\0'))
+#define strempty(s) (s[0] == '\0')
+#define streq(s1, s2) (strcmp(s1, s2) == 0)
 
-#define RAND01     ((double)random()/RAND_MAX) // réel aléatoire dans [0,1]
-#define RAND62     (random()*((int64_t)RAND_MAX+1)+random()) // entier aléatoire sur 62 bits
-#define RANDbit    (random()&1) // bit aléatoire
+#define HAS_PREFIX(str, prefix)                                     \
+  ({                                                                \
+    cstring _s = (str), _pf = (prefix);                             \
+    while (*_s != '\0' && *_pf != '\0' && *_s == *_pf) ++_s, ++_pf; \
+    *_pf == '\0';                                                   \
+  })
+#define STR_POS_IN(str, ...)                                    \
+  ({                                                            \
+    cstring _s = (str), strs[] = __VA_ARGS__;                   \
+    int found = -1;                                             \
+    for (int strNum = 0; strNum < ARRAY_SIZE(strs); ++strNum) { \
+      if (strs[strNum] != NULL && streq(strs[strNum], _s)) {    \
+        found = strNum;                                         \
+        break;                                                  \
+      }                                                         \
+    }                                                           \
+    found;                                                      \
+  })
+
+#define RAND01     ((double)random() / RAND_MAX) // réel aléatoire dans [0;1]
+#define RAND62     (random() * ((int64_t)RAND_MAX + 1) + random()) // entier aléatoire sur 62 bits
+#define RANDbit    (random() & 1) // bit aléatoire
 
 // permet l'expansion d'une macro. Ex : scanf("%"xstr(DMAX)"s",buffer);
 #define xstr(s) str(s)

@@ -54,7 +54,7 @@ int squashed(query* Q)
 
   case QUERY_NAME:
     if(k>NAMEMAX) FatalError(17);
-    VIDE(Q->name);
+    strclr(Q->name);
     t=0;
     while(k--)
       if(Q->rep[Q->i][k]==2) t += sprintf(Q->name+t,"%c",'*');

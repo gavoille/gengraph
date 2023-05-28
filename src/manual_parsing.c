@@ -16,7 +16,6 @@ InitReplacementData(remove_delimiters, (
 
 
 extern inline bool none_of(char crt, cstring searched_for);
-extern inline bool has_prefix(cstring str, cstring prefix);
 
 bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...)
 {
@@ -57,13 +56,13 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
   cstring src = *src_ptr;
   string dest = *dest_ptr;
   while (*src != '\0') {
-    if (data->escape_str != NULL && has_prefix(src, data->escape_str)) {
+    if (data->escape_str != NULL && HAS_PREFIX(src, data->escape_str)) {
       // La chaine d'échappement permet d'échapper n'importe quelle unité (qui a no_escape à false),
       // ainsi qu'elle-même bien qu'elle n'ait pas forcément besoin d'être échappée.
       int escape_len = strlen(data->escape_str);
       src += escape_len;
       int str_num = 0;
-      while (str_num < data->nb_units && (data->units[str_num].no_escape || !has_prefix(src, data->units[str_num].src))) {
+      while (str_num < data->nb_units && (data->units[str_num].no_escape || !HAS_PREFIX(src, data->units[str_num].src))) {
         ++str_num;
       }
       if (str_num < data->nb_units) {
@@ -71,14 +70,14 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
         src += strlen(unit->src);
         dest += sprintf(dest, "%s", unit->src);
       } else {
-        if (has_prefix(src, data->escape_str)) {
+        if (HAS_PREFIX(src, data->escape_str)) {
           src += escape_len;
         }
         dest += sprintf(dest, "%s", data->escape_str);
       }
     } else {
       int str_num = 0;
-      while (str_num < data->nb_units && !has_prefix(src, data->units[str_num].src)) {
+      while (str_num < data->nb_units && !HAS_PREFIX(src, data->units[str_num].src)) {
         ++str_num;
       }
       if (str_num < data->nb_units) {
@@ -171,10 +170,9 @@ string gen_id(string text)
       while (isspace(buf[pos_in + 1])) {
         ++pos_in;
       }
-    }
-    if (strchr("[<", buf[pos_in]) != NULL) {
+    } else if (strchr("[<", buf[pos_in]) != NULL) {
       ++depth;
-      if (pos_in > 0 && isspace(buf[pos_in - 1])) {
+      if (pos_in > 0 && isspace(buf[pos_out - 1])) {
         --pos_out;
       }
     }
