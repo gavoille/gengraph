@@ -14,37 +14,37 @@ typedef struct {
 } FilterParams;
 
 
-static int PutFilterParams(FilterParams par, int retCode, int argNum)
+static void PutFilterParams(FilterParams par, int retCode)
 {
   SETT.ftest = par.ftest;
 
   switch (par.paramsType) {
   case PARAMS_RANGE:
     if (par.range == NULL) {
-      ReadRange(NextArg(&argNum), SETT.fParam->i);
-      ApplyFilter(retCode, argNum - 1);
-      return argNum;
+      ReadRange(NextArg("valeur"), SETT.fParam->i);
+      ApplyFilter(retCode, CLI.curArgNum - 1);
+      return;
     }
     ReadRange(par.range, SETT.fParam->i);
     break;
 
   case PARAMS_GRAPH:
-    SETT.fParam->G = File2Graph(NextArg(&argNum), par.graphFlags);
+    SETT.fParam->G = File2Graph(NextArg("F2 ou H"), par.graphFlags);
     ApplyFilter(retCode, -1);
     free_graph(SETT.fParam->G);
-    return argNum;
+    return;
 
   case PARAMS_SPECIAL:
     if (false) {
     #define CASE_FILTER(theName) else if (streq(par.name, #theName))
     } CASE_FILTER(rename) {
-      SETT.shift = atoi(NextArg(&argNum));
+      SETT.shift = atoi(NextArg("décalage"));
       retCode = 0;
     } CASE_FILTER(ps1x) {
-      SETT.cParam->i[0] = atoi(NextArg(&argNum));
+      SETT.cParam->i[0] = atoi(NextArg("n"));
       for (int c = SETT.cParam->i[0]; c >= 1; --c) { // met les arguments à l'envers
-        SETT.cParam->i[2 * c - 1] = atoi(NextArg(&argNum));
-        SETT.cParam->i[2 * c] = atoi(NextArg(&argNum));
+        SETT.cParam->i[2 * c - 1] = atoi(NextArg("u_i"));
+        SETT.cParam->i[2 * c] = atoi(NextArg("u_i"));
       }
     } CASE_FILTER(unique) {
       SETT.fParam->i[0] = 0;
@@ -60,28 +60,26 @@ static int PutFilterParams(FilterParams par, int retCode, int argNum)
   }
 
   ApplyFilter(retCode, -1);
-
-  return argNum;
 }
 
 
-int ParseFilterArgs(int argNum)
+void ParseFilterArgs(void)
 {
-  SETT.family = File2Graph(NextArg(&argNum), 2); // lit une famille ou un graphe
+  SETT.family = File2Graph(NextArg("famille"), 2); // lit une famille ou un graphe
 
   if (SETT.fParam == NULL) ALLOC(SETT.fParam, PARAMSIZE);
 
   SETT.pvalue = 0; // par défaut, on n'affiche pas "value" mais les graphes
 
-  NextArg(&argNum);
-  CheckHelp(argNum + 1);
+  NextArg("test");
 
   int retCode = 0;
-  if (streq(CLI.argv[argNum], "not")) {
+  if (streq(CLI.curArg, "not")) {
     retCode = 1;
-    NextArg(&argNum);
-    CheckHelp(argNum + 1);
+    NextArg("test");
   }
+
+  CheckHelp(1);
 
   #define FILTER_ALIAS(name, filter, ...) { #name, ftest_##filter, __VA_ARGS__ }
   #define FILTER_PARAMS(name, ...) FILTER_ALIAS(name, name, __VA_ARGS__)
@@ -135,12 +133,14 @@ int ParseFilterArgs(int argNum)
   };
 
   for (int filterNum = 0; filterNum < ARRAY_SIZE(filterPar); ++filterNum) {
-    if (streq(CLI.argv[argNum], filterPar[filterNum].name)) {
-      while (filterPar[filterNum].ftest == 0) ++filterNum;
-      return PutFilterParams(filterPar[filterNum], retCode, argNum);
+    if (streq(CLI.curArg, filterPar[filterNum].name)) {
+      while (filterPar[filterNum].ftest == 0) {
+        ++filterNum;
+      }
+      PutFilterParams(filterPar[filterNum], retCode);
+      return;
     }
   }
 
   FatalError(14); // l'option après -filter n'a pas été trouvée
-  return argNum;
 }

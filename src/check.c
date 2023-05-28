@@ -461,7 +461,7 @@ void Check(query const* Q)
     }break;
 
   case CHECK_INFO:{
-    printf("- command: %s\n",MakeCMD(NULL,0,CLI.argc)); // ne pas libérer ce pointeur
+    printf("- command: %s\n",MakeCMD(0,CLI.argc).s);
     printf("- seed: %u\n",SETT.seed);
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
     int *R=SortGraph(SETT.GF,1);

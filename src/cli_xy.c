@@ -16,11 +16,12 @@ typedef union {
 typedef struct {
   int type;
   union { void * any; int * i; double * d; bool * b; cstring * s; };
+  cstring name;
   bool fixed;
   FixedValue val;
 } Param;
 
-#define PARAM(ptr) { TYPE_VALUE(*ptr), .any = ptr }
+#define PARAM(ptr, name_) { TYPE_VALUE(*ptr), .any = ptr, .name = name_ }
 #define PARAM_FIXED(ptr, value) { TYPE_VALUE(*ptr), .any = ptr, .fixed = true, .val = FIXED_VAL(value) }
 
 typedef struct {
@@ -32,7 +33,7 @@ typedef struct {
 } XYParams;
 
 
-static int PutXYParams(XYParams par, int argNum)
+static void PutXYParams(XYParams par)
 {
   if (par.XYtype != XY_NONE) {
     SETT.XYtype = par.XYtype;
@@ -42,16 +43,16 @@ static int PutXYParams(XYParams par, int argNum)
     Param prm = par.params[paramNum];
     switch (prm.type) {
     case TYPE_INT:
-      *prm.i = prm.fixed ? prm.val.i : atoi(NextArg(&argNum));
+      *prm.i = prm.fixed ? prm.val.i : atoi(NextArg(prm.name));
       break;
     case TYPE_BOOL:
       *prm.b = prm.val.b;
       break;
     case TYPE_DOUBLE:
-      *prm.d = atof(NextArg(&argNum));
+      *prm.d = prm.fixed ? prm.val.d : atof(NextArg(prm.name));
       break;
     case TYPE_STR:
-      *prm.s = NextArg(&argNum);
+      *prm.s = NextArg(prm.name);
       break;
     }
   }
@@ -92,38 +93,36 @@ static int PutXYParams(XYParams par, int argNum)
       );
     }
   }
-
-  return argNum;
 }
 
 
-int ParseXYArgs(int argNum)
+void ParseXYArgs(void)
 {
-  NextArg(&argNum);
-  CheckHelp(argNum + 1);
+  NextArg("option");
+  CheckHelp(1);
 
   SETT.pos = true;
 
   cstring surface;
 
   #define XY_PARAMS(name, params, ...) \
-    { #name, ARRAY_SIZE((Param[]){ va_args(params) }), (Param[]){ va_args(params) }, __VA_ARGS__ }
+    { #name, sizeof((Param[]){ va_args(params) }) / sizeof(Param), (Param[]){ va_args(params) }, __VA_ARGS__ }
 
   XYParams const xyPar[] = {
     XY_PARAMS(unif, (), XY_UNIF),
-    XY_PARAMS(load, (PARAM(&SETT.fileXY)), XY_FILE),
-    XY_PARAMS(noise, (PARAM(&SETT.XYnoiser), PARAM(&SETT.XYnoisep))),
-    XY_PARAMS(box, (PARAM(&SETT.boxX), PARAM(&SETT.boxY))),
-    XY_PARAMS(seed, (PARAM(&SETT.XYseedk), PARAM(&SETT.XYpower)), XY_PLAW),
-    XY_PARAMS(hyper, (PARAM(&SETT.XYpower)), XY_HYPER),
-    XY_PARAMS(round, (PARAM(&SETT.round)), .special = true), 
+    XY_PARAMS(load, (PARAM(&SETT.fileXY, "fichier")), XY_FILE),
+    XY_PARAMS(noise, (PARAM(&SETT.XYnoiser, "r"), PARAM(&SETT.XYnoisep, "p"))),
+    XY_PARAMS(box, (PARAM(&SETT.boxX, "a"), PARAM(&SETT.boxY, "b"))),
+    XY_PARAMS(seed, (PARAM(&SETT.XYseedk, "k"), PARAM(&SETT.XYpower, "p")), XY_PLAW),
+    XY_PARAMS(hyper, (PARAM(&SETT.XYpower, "p")), XY_HYPER),
+    XY_PARAMS(round, (PARAM(&SETT.round, "p")), .special = true), 
     XY_PARAMS(mesh, (PARAM_FIXED(&SETT.round, 0), // à priori coordonnées entières dans ce cas
-        PARAM(&SETT.Xmesh), PARAM(&SETT.Ymesh)), XY_MESH),
-    XY_PARAMS(grid, (PARAM(&SETT.XYgrid))),
-    XY_PARAMS(ratio, (PARAM(&SETT.XYratio))),
-    XY_PARAMS(vsize, (PARAM(&SETT.XYvsize))),
-    XY_PARAMS(polygon, (PARAM(&SETT.XYpoly)), XY_RPOLY),
-    XY_PARAMS(surface, (PARAM(&surface), PARAM_FIXED(&SETT.XYratio, 1.)), XY_RPOLY, .special = true),
+        PARAM(&SETT.Xmesh, "x"), PARAM(&SETT.Ymesh, "y")), XY_MESH),
+    XY_PARAMS(grid, (PARAM(&SETT.XYgrid, "p"))),
+    XY_PARAMS(ratio, (PARAM(&SETT.XYratio, "r"))),
+    XY_PARAMS(vsize, (PARAM(&SETT.XYvsize, "f"))),
+    XY_PARAMS(polygon, (PARAM(&SETT.XYpoly, "p")), XY_RPOLY),
+    XY_PARAMS(surface, (PARAM(&surface, "s"), PARAM_FIXED(&SETT.XYratio, 1.)), XY_RPOLY, .special = true),
     XY_PARAMS(zero, (PARAM_FIXED(&SETT.XYzero, true))),
     XY_PARAMS(border, (PARAM_FIXED(&SETT.XYborder, true))),
     XY_PARAMS(permutation, (PARAM_FIXED(&SETT.round, 0)), // à priori coordonnées entières dans ce cas
@@ -137,11 +136,11 @@ int ParseXYArgs(int argNum)
   };
 
   for (int xyNum = 0; xyNum < ARRAY_SIZE(xyPar); ++xyNum) {
-    if (streq(CLI.argv[argNum], xyPar[xyNum].name)) {
-      return PutXYParams(xyPar[xyNum], argNum);
+    if (streq(CLI.curArg, xyPar[xyNum].name)) {
+      PutXYParams(xyPar[xyNum]);
+      return;
     }
   }
 
   FatalError(1); // l'option après -xy n'a pas été trouvée
-  return argNum;
 }

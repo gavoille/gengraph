@@ -6,9 +6,9 @@ MANUAL = MANUAL.txt CHANGELOG.txt
 
 DEBUGGER = gdb -ex
 CWARNINGS = -Wall -Wwrite-strings -Wno-unknown-warning-option -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized
-CFLAGS = -std=gnu99 $(CWARNINGS) `pkg-config --cflags libbsd-overlay 2> /dev/null`
+CFLAGS = -std=gnu99 $(CWARNINGS)
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
-LDLIBS = -lm `pkg-config --libs libbsd-overlay 2> /dev/null`
+LDLIBS = -lm
 
 ifeq (backtrace,$(filter backtrace,$(MAKECMDGOALS)))
 	MAKECMDGOALS := debug $(MAKECMDGOALS)
@@ -182,9 +182,9 @@ uninstall:
 	if [ "$$DESTDIR" ]; then DESTDIR="$$DESTDIR"/; fi
 	echo
 	echo "Uninstallation configuration:"
-	echo "   Remove $$DESTDIR$(INSTALL_BINPATH)"
-	echo "   Remove directory $$DESTDIR$(INSTALL_DATAPATH)"
-	echo "   Remove directory $$DESTDIR$(INSTALL_DOCPATH)"
+	echo "   Remove $$DESTDIR$$INSTALL_BINPATH"
+	echo "   Remove directory $$DESTDIR$$INSTALL_DATAPATH"
+	echo "   Remove directory $$DESTDIR$$INSTALL_DOCPATH"
 	echo -n "Proceed [y/N]? "
 	read confirm
 	echo

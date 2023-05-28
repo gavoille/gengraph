@@ -4,7 +4,7 @@ Générateur de graphes – v5.4 – Février 2023 – © Cyril Gavoille
 
 USAGE
 
-         +'+%'%``gengraph [-<options>] <graph> [<parameters>]``%'%+'+
+         +'+%'%``gengraph [-<options>] <graphe> [<paramètres>]``%'%+'+
 
 
 DESCRIPTION
@@ -14,12 +14,14 @@ DESCRIPTION
          texte), mais d'autres formats sont possibles : liste
          d'adjacence, format DOT de Graphviz, Xfig ou PDF par exemple.
          En paramètre figure le nom du graphe ainsi que ses paramètres
-         éventuels, typiquement le nombre de sommets. La commande
-         appelée seule affiche l'aide sur les options du générateur. Si
-         les paramètres d'une option ou d'un graphe sont absents ou
-         remplacés par ``?``, ou si ``?`` suit une option sans paramètre,
-         une aide spécifique est affichée. Une console prenant en charge
-         l'UTF-8 et les codes d'échappement ANSI est préférable.
+         éventuels, typiquement le nombre de sommets.
+
+         La commande appelée seule affiche le manuel complet du générateur.
+         Une section précise de l'aide peut être affichée en donnant
+         le paramètre ``?`` après une option ou un graphe. L'aide est
+         également affichée si les paramètres sont manquants ou incorrects.
+         Une console prenant en charge l'UTF-8 et les codes d'échappement
+         ANSI est préférable.
 
          Ex : gengraph -help
               gengraph -list | grep "^ " | sort
@@ -157,17 +159,14 @@ DESCRIPTION
 
 OPTIONS
 
-....  ``-help [<word>]``
-....  ``? [<word>]``
-....  ``[-<option>|<graph>] ?``
+....  ``-help [<terme>]``
+....  ``? [<terme>]``
+....  ``[-<option>|<graphe>] ?``
 
          Affiche l'aide intégrée, lue depuis le fichier MANUAL.txt.
-         Si ``word`` est précisé, alors les options et noms de graphe
-         contenant ``word`` sont affichés. La variante ``[option|graph] ?``
+         Si ``terme`` est précisé, alors les options et noms de graphe
+         contenant ``terme`` sont affichés. La variante ``[option|graphe] ?``
          affiche une aide détaillée sur une option ou un graphe précis.
-
-         En l'absence de ``word``, ou si le graphe attend des paramètres,
-         alors il n'est pas nécessaire de fournir ``?``.
 
          Les deux premières variantes tentent de solliciter ``less``
          (plus précisément ``less -RS``) pour faciliter la visualisation
@@ -354,7 +353,7 @@ OPTIONS
          utiliser ``-header`` avec l'option ``[[-format]] no``.
          Voir aussi [[``-check info``]].
 
-....  ``-caption <title>``
+....  ``-caption <titre>``
 
          Permet d'ajouter une légende à un graphe. Cette option n'a
          d'effet qu'avec le format DOT et ses variantes. Il est possible
@@ -377,7 +376,7 @@ OPTIONS
          des deux types de génération peut être mesuré avec
          [[``-check info``]]. Voir aussi ``loadc`` (avec [[``load``]]).
 
-         Ex : gengraph load file -fast -delv 0.3 -check ncc
+         Ex : gengraph load fichier -fast -delv 0.3 -check ncc
 
          Cet exemple permet de calculer le nombre de composantes
          connexes sur un sous-graphe contenu dans un fichier, le tout en
@@ -397,7 +396,7 @@ OPTIONS
          ``cluster``. Seule la dernière occurrence de l'option
          ``-variant`` est prise en compte.
 
-....  ``-check <mode> [<parameters>]``
+....  ``-check <mode> [<paramètres>]``
 
          Stocke en mémoire le graphe généré sous la forme d'une liste
          d'adjacence, et lui applique un algorithme. Le graphe est
@@ -597,7 +596,7 @@ OPTIONS
 
             Ex : gengraph linial 4 2 | gengraph linialc 4 2 -check iso -
 
-            C'est exemple prend ~ 500 000 tests, soit 0"05 environ, pour
+            Cet exemple exécute ~500 000 tests, prenant environ 0"05, pour
             ce graphe 4-régulier avec 12 sommets.  Tester l'isomorphisme
             entre deux cycles de 8 sommets étiquetés aléatoirement prend
             environ 4 mille tests, et entre deux cycles de 12 sommets,
@@ -721,7 +720,7 @@ OPTIONS
 
             Ex : gengraph mesh 10 10 -delv .3 -check prune 1 | gengraph load - -visu
 
-....     ``-check routing [hash <h>] [scenario [nomem] <s>] <scheme> [<parameters>]``
+....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètres>]``
 
             Construit les tables de routage pour le graphe selon le
             schéma de routage ``scheme``, ce schéma pouvant comporter des
@@ -730,7 +729,7 @@ OPTIONS
             L'option ``scenario`` permet en plus de tester certains types
             de routage (s) sur le graphe et d'afficher des statistiques
             sur les longueurs de routes générées (dont l'étirement).
-            L'option ``hash`` permet de préciser la fonction de hashage
+            L'option ``hash`` permet de préciser la fonction de hachage
             (h) appliquée le cas échéant aux sommets souvent utilisés
             dans les schémas de type « name-independent ». Le graphe doit
             être connexe et comporter au moins une arête, propriétés qui
@@ -930,7 +929,7 @@ OPTIONS
                court chemin. Il est adapté aux Power-Law Random Graphs
                (voir plrg). Le principe est le suivant : on construit un
                arbre BFS (=T) enraciné dans un sommet (=r) de plus haut
-               degré. Le coeur (=C) est la boule de rayon k depuis r. On
+               degré. Le cœur (=C) est la boule de rayon k depuis r. On
                construit une liste (=L) de BFS couvrant G ainsi qu'une
                forêt (=H) de BFS de G comme suit. Au départ, L={T}, et H
                est la forêt T\C. Puis, pour chaque arête {u,v} de G\C\T, on
@@ -942,29 +941,29 @@ OPTIONS
                L'algorithme de routage de u à v consiste simplement à
                router dans l'arbre de L qui minimise la distance de u à v.
 
-....  ``-filter <family>[:<range>] [not] <test> [<parameters>]``
+....  ``-filter <famille>[:<intervalle>] [not] <test> [<paramètres>]``
 
          Affiche les graphes d'une famille pour lesquels le test est
          vrai (ou faux si "test" est précédé de "not"). Le paramètre
-         "family" est un nom de fichier ou "-" pour l'entrée standard.
+         "famille" est un nom de fichier ou "-" pour l'entrée standard.
          La lecture de la famille se fait en temps linéaire.  Il
          contient la famille de graphes (ou un graphe seul) au format
          standard. La première ligne affichée contient le nombre de
          graphe de la famille résultante.  L'affichage de chaque graphe
          est influencé par l'option -width qui doit être placée avant
-         -filter. La variante "family:range" permet de sélectionner les
+         -filter. La variante "famille:intervalle" permet de sélectionner les
          graphes de la famille dont les identifiants sont spécifiés par
-         "range", comme par exemple "family:5-8" qui sélectionne les
-         graphes d'identifiant 5,6,7,8. De manière générale, "range" est
-         un ensemble de valeurs selon le format "value" décrit ci-après
-         (voir aussi -filter F id value). La variante "-:range" est
+         "intervalle", comme par exemple "famille:5-8" qui sélectionne les
+         graphes d'identifiant 5,6,7,8. De manière générale, "intervalle" est
+         un ensemble de valeurs selon le format "valeur" décrit ci-après
+         (voir aussi -filter F id valeur). La variante "-:intervalle" est
          possible.
 
-         Dans la suite, la présence de "value" dans les paramètres d'une
+         Dans la suite, la présence de "valeur" dans les paramètres d'une
          option représente un ensemble de valeurs entières possibles.
          Par exemple, -filter F vertex '>5' filtre les graphes de la
          famille F comportant plus de 5 sommets. De manière générale,
-         "value" est une suite d'intervalles d'entiers séparés par des
+         "valeur" est une suite d'intervalles d'entiers séparés par des
          "," (interprétées comme "ou"), chaque intervalle étant codé
          comme suit :
 
@@ -991,9 +990,9 @@ OPTIONS
          graphes d'identifiant 5 et 7 de la famille F. L'exemple 5
          affiche le nombre de graphes de la famille (ce qui correspond à
          la première ligne de commentaires). Les deux derniers exemples
-         permettent d'avoir le maximum/minimum de "value".
+         permettent d'avoir le maximum/minimum de "valeur".
 
-         Si "value" contient le symbole > ou < il est alors préférable
+         Si "valeur" contient le symbole > ou < il est alors préférable
          de mettre des quotes ('>14' par exemple) pour que la commande
          soit correctement interprétée par le shell.
 
@@ -1007,27 +1006,27 @@ OPTIONS
          -filter c'est toujours à partir d'un fichier (ou de l'entrée
          standard), lu en temps linéaire.
 
-....     ``-filter <F> id <value>``
+....     ``-filter <F> id <valeur>``
 
             Filtre les graphes de F dont l'identifiant est déterminé par
-            value. Cela permet d'extraire un ou plusieurs graphes
-            donnés. C'est équivalent à "-filter F:value all".
+            ``valeur``. Cela permet d'extraire un ou plusieurs graphes
+            donnés. C'est équivalent à "-filter F:valeur all".
 
-....     ``-filter <F> rename <shift>``
+....     ``-filter <F> rename <décalage>``
 
             Affiche tous les graphes de la famille en renumérotant les
-            graphes à partir de l'entier "shift".
+            graphes à partir de l'entier "décalage".
 
-....     ``-filter <F> vertex <value>``
+....     ``-filter <F> vertex <valeur>``
 
             Filtre les graphes de F ayant un nombre de sommets déterminé
-            par value.
+            par ``valeur``.
 
-....     ``-filter <F> edge <value>``
-....     ``-filter <F> edges <value>``
+....     ``-filter <F> edge <valeur>``
+....     ``-filter <F> edges <valeur>``
 
             Filtre les graphes de F d'un nombre d'arêtes déterminé par
-            value.
+            ``valeur``.
 
 ....     ``-filter <F> all (= vertex t)``
 
@@ -1073,15 +1072,15 @@ OPTIONS
 
             Filtre les graphes de F isomorphes à H.
 
-....     ``-filter <F> degenerate <value>``
+....     ``-filter <F> degenerate <valeur>``
 
             Filtre les graphes de F de dégénérescence déterminée par
-            value.
+            ``valeur``.
 
-....     ``-filter <F> forest <value>``
+....     ``-filter <F> forest <valeur>``
 
             Filtre les graphes de F qui sont des forêts dont le nombre
-            d'arbres est déterminé par value.
+            d'arbres est déterminé par ``valeur``.
 
 ....     ``-filter <F> isforest (= forest t)``
 
@@ -1095,32 +1094,32 @@ OPTIONS
 
             Filtre les graphes de F contenant au moins un cycle.
 
-....     ``-filter <F> degmax|degmin <value>``
+....     ``-filter <F> degmax|degmin <valeur>``
 
             Filtre les graphes de F de degré maximum (ou minimum)
-            déterminé par value.
+            déterminé par ``valeur``.
 
-....     ``-filter <F> deg <value>``
+....     ``-filter <F> deg <valeur>``
 
             Filtre les graphes de F où tous les sommets ont un degré
-            déterminé par value. Ainsi -filter deg 4-7 filtre les
+            déterminé par ``valeur``. Ainsi -filter deg 4-7 filtre les
             graphes avec un degré minimum au moins 4 et un degré maximum
             au plus 7.
 
-....     ``-filter <F> gcolor <value>``
+....     ``-filter <F> gcolor <valeur>``
 
             Filtre les graphes de F dont le nombre de couleurs obtenu
             selon l'heuristique du degré minimum est déterminé par
-            value.
+            ``valeur``.
 
 ....     ``-filter <F> bipartite (= gcolor <3)``
 
             Filtre les graphes de F qui sont bipartis.
 
-....     ``-filter <F> component <value>``
+....     ``-filter <F> component <valeur>``
 
             Filtre les graphes de F dont le nombre de composantes
-            connexes est déterminé par value.
+            connexes est déterminé par ``valeur``.
 
 ....     ``-filter <F> connected (= component 1)``
 
@@ -1135,32 +1134,32 @@ OPTIONS
             d'articulation et a plus de 2 sommets. Les cliques de taille
             k+1 sont k-connexes.
 
-....     ``-filter <F> radius <value>``
+....     ``-filter <F> radius <valeur>``
 
             Filtre les graphes de F dont le rayon est déterminé par
-            value. Le rayon est la profondeur du plus petit arbre
+            ``valeur``. Le rayon est la profondeur du plus petit arbre
             couvrant le graphe. Il vaut -1 si le graphe n'est pas
             connexe.
 
-....     ``-filter <F> girth <value>``
+....     ``-filter <F> girth <valeur>``
 
             Filtre les graphes de F dont la maille est déterminée par
-            value. La maille est la taille du plus petit cycle. Elle
+            ``valeur``. La maille est la taille du plus petit cycle. Elle
             vaut -1 si le graphe n'a pas de cycle. Elle n'est définie
             que si les graphes sont orientés.
 
-....     ``-filter <F> diameter <value>``
+....     ``-filter <F> diameter <valeur>``
 
             Filtre les graphes de F dont le diamètre est déterminé par
-            value. Le diamètre vaut -1 si le graphe n'est pas connexe.
+            ``valeur``. Le diamètre vaut -1 si le graphe n'est pas connexe.
 
-....     ``-filter <F> cut-vertex <value>``
+....     ``-filter <F> cut-vertex <valeur>``
 
             Filtre les graphes de F dont le nombre de sommets
-            d'articulations est déterminé par value. Un sommet est un
+            d'articulations est déterminé par ``valeur``. Un sommet est un
             point d'articulation si sa suppression augmente le nombre de
             composante connexe. Les sommets de degré 1 ne sont pas des
-            point d'articulation. Le graphe est biconnexe ssi value<1 ou
+            point d'articulation. Le graphe est biconnexe ssi valeur<1 ou
             si le graphe est une clique avec au moins deux sommets. On
             peut tester si un graphe est une clique avec -filter degmin
             ou -filter deg.
@@ -1187,25 +1186,25 @@ OPTIONS
             arbres (toujours vrai), les cliques (vrai ssi n<5).
 
             La variante ps1b calcule et affiche de plus un graphe des
-            conflits (affichage modifiable par -width), chaque noeud de
+            conflits (affichage modifiable par -width), chaque nœud de
             ce graphe correspondant à un argument (C∪Q,Q) évalué à faux
-            par f. La valeur (ou code) d'un noeud est 0 (=lourd ou
+            par f. La valeur (ou code) d'un nœud est 0 (=lourd ou
             faux), 1 (=léger ou vrai) ou - (indéterminée). Suivant
             certaines règles, les valeurs 0 ou 1 sont propagées selon le
             type des arêtes du graphes des conflits.  Résoudre le graphe
             des conflits revient à trouver une affectation des valeurs 0
-            ou 1 aux noeuds qui respecte (sans contradiction) toutes les
+            ou 1 aux nœuds qui respecte (sans contradiction) toutes les
             règles.
 
             La fonction f(G,{}) est évaluée à vraie si le graphe des
             conflits n'a pas de solution, c'est-à-dire si une
             contradiction a été découverte ou si pour une paire de
-            sommets (x,y) tous ses noeuds sont à 1.
+            sommets (x,y) tous ses nœuds sont à 1.
 
-            On affiche le code d'un noeud (0,1,-) ainsi que les sommets
-            de sa composante (par ex : [237]).  Les noeuds du graphe des
+            On affiche le code d'un nœud (0,1,-) ainsi que les sommets
+            de sa composante (par ex : [237]).  Les nœuds du graphe des
             conflits sont reliées par des arêtes typées. Les voisins v
-            d'un noeud u sont listés avec le type de l'arête, si l'un
+            d'un nœud u sont listés avec le type de l'arête, si l'un
             des 4 cas suivants se produit (il n'y a pas d'arête entre u
             et v dans les autres cas) :
 
@@ -1214,7 +1213,7 @@ OPTIONS
             • v=  (les composantes de u et v sont les mêmes)
             • v|  (les composantes de u et v sont disjointes)
 
-            Parmi les règles on trouve par exemple : si deux noeuds du
+            Parmi les règles on trouve par exemple : si deux nœuds du
             graphe des conflits u=(C∪Q,Q) et v=(C'∪Q',Q') sont
             disjoints, c'est-à-dire C n'intersecte pas C', alors seule
             une des expressions f(C∪Q,Q) ou f(C'∪Q',Q') peut être
@@ -1228,16 +1227,16 @@ OPTIONS
             seul le test ps1 est appliqué, et pas ps1b. Le test ps1c est
             plus long que ps1 mais plus rapide que ps1b. La variante
             ps1x est similaire à ps1b sauf que les valeurs v_i sont
-            écrites dans le noeuds u_i du graphe des conflits principal
+            écrites dans le nœuds u_i du graphe des conflits principal
             (pas ceux générés lors des appels récursifs). Plus
-            précisément, v_1 (0 ou 1) est écrit dans le noeud u_1, puis
+            précisément, v_1 (0 ou 1) est écrit dans le nœud u_1, puis
             sa valeur est propagée. Ensuite v_2 est écrit puis propagée,
             etc.
 
             Dans tous les cas, si G n'est pas connexe, le résultat n'est
             pas déterminé.
 
-....     ``-filter <F> tw <value>``
+....     ``-filter <F> tw <valeur>``
 
             Filtre les graphes de F selon leur treewidth. L'algorithme
             pour le calcul de la treewidth est assez lent. Pour les
@@ -1259,7 +1258,7 @@ OPTIONS
             rapidement qu'avec -filter minor) les graphes sans mineur
             K₄.
 
-....     ``-filter <F> hyper <value>``
+....     ``-filter <F> hyper <valeur>``
 
             Filtre les graphes de F selon leur hyperbolicité. Il s'agit
             de la valeur (entière) maximum, sur tous les quadruplets de
@@ -1309,7 +1308,7 @@ OPTIONS
          taille raisonnable pour les sommets car sous DOT les sommets ont
          une taille fixe minimale.
 
-....  ``-vcolor <mode> [<parameters>]``
+....  ``-vcolor <mode> [<paramètres>]``
 
          Ces options permettent de modifier la couleur des sommets. Ces
          options n'ont d'effets qu'avec le format DOT (et ses variantes
@@ -1440,7 +1439,7 @@ OPTIONS
          -vsize ou -visu) ne devraient être placées qu'après cette
          option.
 
-....  ``-dot <option> [<parameters>]``
+....  ``-dot <option> [<paramètres>]``
 
          Cette option permet de contrôler la sortie au format DOT. Elle
          permet par exemple de modifier le filtre, la longueur des
@@ -1547,7 +1546,7 @@ OPTIONS
               gengraph gabriel 30 -pos 0 -label 1 -visu
               gengraph gabriel 30 -label -3 -dot scale 4 -xy round 2 -visu
 
-....  ``-norm <ℓ> [<parameters>]``
+....  ``-norm <ℓ> [<paramètres>]``
 
          Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
          distance entre deux points du plan) pour l'adjacence de
@@ -1575,7 +1574,7 @@ OPTIONS
          n'est définie que pour des points du disque ouvert unité centré
          en (0,0).
 
-....  ``-xy <option> [<parameters>]``
+....  ``-xy <option> [<paramètres>]``
 
          Cette option contrôle la façon dont sont générées les
          coordonnées des sommets d'un graphe géométrique. Par défaut les
@@ -1589,14 +1588,14 @@ OPTIONS
 
          Ex : gengraph path 20 -xy unique -visu
 
-....     ``-xy load <file>``
+....     ``-xy load <fichier>``
 
-            Charge les positions à partir du fichier "file" ou de
-            l'entrée standard si file=-. Cela permet de tester les
+            Charge les positions à partir du fichier "fichier" ou de
+            l'entrée standard si fichier=-. Cela permet de tester les
             adjacences d'un graphe géométrique à partir de positions
             pré-déterminées. Le format est celui de -format xy.
 
-            Ex : gengraph gabriel 10 -xy load file.pos
+            Ex : gengraph gabriel 10 -xy load fichier.pos
 
             Le nombre de sommets du graphe est déterminé par le fichier
             et non par les paramètres du graphe. Cette option n'a
@@ -1911,7 +1910,7 @@ GRAPHES
 
 ....  rarytree n b z
 
-         Arbre b-aire plan aléatoire uniforme à n noeuds internes. Il
+         Arbre b-aire plan aléatoire uniforme à n nœuds internes. Il
          faut b≥2. Il possède bn+1+z sommets, z étant un paramètre
          valant 0 ou 1. La racine est de degré b+z, les autres sommets
          sont de degré b+1 (soit b fils) ou 1 (=feuille). Les sommets
@@ -1924,7 +1923,7 @@ GRAPHES
 
 ....  ringarytree h k r p
 
-         Arbre de hauteur h où chaque noeud de profondeur < h à
+         Arbre de hauteur h où chaque nœud de profondeur < h à
          exactement k fils, sauf la racine qui en possède r. Lorsque
          p>0, un chemin (si p=1) ou un cycle (si p=2) est ajouté entre
          les sommets de même profondeur. Notez que "ringarytree h 1 r 0"
@@ -1934,7 +1933,7 @@ GRAPHES
 
 ....  rectree h f_1 f_2 ... f_d .
 
-         Arbre récursif de hauteur h où chaque noeud profondeur < h à
+         Arbre récursif de hauteur h où chaque nœud profondeur < h à
          exactement d fils, le i-ème fils étant la racine d'un arbre
          similaire de profondeur h-fᵢ. Il faut fᵢ>0. Ainsi "rectree h 1
          1 ." est un arbre binaire complet de hauteur h. Le graphe
@@ -1989,7 +1988,7 @@ GRAPHES
          k-arbre aléatoire à n sommets. Il faut n>k≥0. C'est un graphe
          chordal appelé aussi graphe triangulé (triangulated). Il est
          généré à partir d'un arbre enraciné aléatoire uniforme à n-k
-         noeuds de manière similaire à "tree n-k". Cela constitue les
+         nœuds de manière similaire à "tree n-k". Cela constitue les
          "sacs" que l'on remplit avec les n sommets comme suit : on met
          k+1 sommets dans le sac racine connecté en clique, puis, selon
          un parcours en profondeur de l'arbre, on met un sommet
@@ -2042,7 +2041,7 @@ GRAPHES
          récursivement un triangle en trois autres. Ils sont
          3-dégénérés, de treewidth 3, et de nombre chromatique 4. La
          distance moyenne est ϴ(logn). Ils sont en bijection avec les
-         arbres ternaires à n-3 noeuds internes. Pour n=5, il s'agit
+         arbres ternaires à n-3 nœuds internes. Pour n=5, il s'agit
          d'un K₅ moins une arête qu'on peut obtenir aussi avec "split 5
          3". L'option -directed permet d'obtenir une 3-orientation.
 
@@ -2052,7 +2051,7 @@ GRAPHES
          cotés. Ce sont aussi des graphes planaires-extérieurs maximaux
          aléatoires. Ils sont hamiltoniens, 2-dégénérés, de treewidth 2,
          et de nombre chromatique 3. Ils sont en bijection avec les
-         arbres binaires (complets) à n-2 noeuds internes ou encore les
+         arbres binaires (complets) à n-2 nœuds internes ou encore les
          mots de Dyck de longueur 2(n-2). La numérotation des sommets
          n'est pas cyclique le long du polygone. Ce graphe n'est pas un
          graphe géométrique contrairement à ses variantes utilisant -xy
@@ -2254,7 +2253,7 @@ GRAPHES
 
          Graphe des flips des triangulations d'un polygone convexe à n>2
          sommets. Les sommets, qui sont les triangulations, sont en
-         bijection avec des arbres binaires (complets) à m=n-2 noeuds
+         bijection avec des arbres binaires (complets) à m=n-2 nœuds
          internes qui sont codés par les mots de Dyck de longueur 2m
          (mots que l'on peut afficher avec ``-label 1``). Le nombre de
          sommets est donc C(m) = binom(2m,m)/(m+1), le nombre de Catalan
@@ -2510,7 +2509,8 @@ GRAPHES
              t-nonane ........... (= alkane t 9)
 
          Si t="normal", le préfixe peut être omis. Par exemple :
-         methane = (= alkane normal 1).
+         methane = (= alkane normal 1). Étant donné la contrainte
+         sur n ci-dessus, certains alias ne donnent aucun résultat.
 
 ....  icosahedron
 
@@ -3402,13 +3402,13 @@ GRAPHES
          copies de K₂. L'option -directed permet d'obtenir une
          1-orientation.
 
-....  load <file>[:<range>]
-....  loadc <file>[:<range>]
+....  load <fichier>[:<intervalle>]
+....  loadc <fichier>[:<intervalle>]
 
-         Graphe défini à partir du fichier "file" ou de l'entrée
-         standard si file vaut "-". Si "file" est une famille de
+         Graphe défini à partir du fichier "fichier" ou de l'entrée
+         standard si fichier vaut "-". Si "fichier" est une famille de
          graphes, alors il est possible d'utiliser la variante
-         "file:range" pour préciser l'identifiant du graphe souhaité
+         "fichier:intervalle" pour préciser l'identifiant du graphe souhaité
          (sinon c'est le premier graphe de la famille qui sera
          considéré). Le graphe (ou la famille) doit être au format
          standard, les sommets numérotés par des entiers positifs. Les
@@ -3416,7 +3416,7 @@ GRAPHES
          permet de mettre des commentaires.
 
          Le temps et l'espace nécessaire au chargement du graphe sont
-         linéaires en la taille du fichier (si "file" est une famille de
+         linéaires en la taille du fichier (si "fichier" est une famille de
          graphes, le fichier est entièrement lu).  Cependant, pour la
          génération à proprement parlée du graphe final, qui peut
          comprendre l'option -not par exemple, toutes les arêtes
@@ -3428,22 +3428,22 @@ GRAPHES
          l'étape du test de l'algorithme en sautant la phase de
          génération des arêtes. En contre-partie, le graphe n'est pas
          affiché et les options comme -not, -permute, -delv, -dele,
-         etc. n'ont plus d'effet. La variante "loadc file" est environ
-         20 % plus rapide que "load file -fast".
+         etc. n'ont plus d'effet. La variante "loadc <...>" est environ
+         20 % plus rapide que "load <...> -fast".
 
          Pour charger un graphe au format DOT, on peut utiliser le script
          dot2gen.awk en amont, comme dans l'exemple suivant :
 
-         !!! nop file.dot | awk -f dot2gen.awk | gengraph load -
+         !!! nop fichier.dot | awk -f dot2gen.awk | gengraph load -
 
          Le filtre nop de Graphviz, qui est recommandé mais pas
          nécessaire, permet de standardiser le format DOT initial. Il
          transforme par exemple les expressions du type "a--{b;c;}" en
          "a--b;a--c;".
 
-         Notez que la suite d'options ``load file -fast -format dot<type>``
-         permet de convertir ``file`` au format ``<type>`` souhaité. Ce graphe
-         active l'option [[``-directed``]] si ``file`` contient au moins un
+         Notez que la suite d'options ``load <fichier> -fast -format dot<type>``
+         permet de convertir ``fichier`` au format ``type`` souhaité. Ce graphe
+         active l'option [[``-directed``]] si ``fichier`` contient au moins un
          arc. Dans ce cas, l'option ``-undirected`` n'aura pas d'effet.
 
    GRAPHES ORIENTÉS
@@ -3974,13 +3974,13 @@ GRAPHES
 
 ....  arytree h k r (= ringarytree h k r 0)
 
-         Arbre complet de hauteur h où chaque noeud interne à exactement
+         Arbre complet de hauteur h où chaque nœud interne à exactement
          k fils, la racine étant de degré r.
 
 ....  rbinary n (= rarytree n 2 0)
 ....  rbinaryz n (= rarytree n 2 1)
 
-         Arbre binaire plan aléatoire uniforme à n noeuds internes. Il
+         Arbre binaire plan aléatoire uniforme à n nœuds internes. Il
          possède 2n-1 sommets (2n pour la variante rbinaryz) numérotés
          selon un parcours en profondeur modifié : tous les fils du
          sommet courant sont numérotés avant l'étape de récursivité. La

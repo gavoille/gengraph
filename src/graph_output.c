@@ -51,7 +51,7 @@ void Header(int code)
   if(code&1){
     printf("//\n");
     printf("// %s - seed=%u\n",DateHeure(),SETT.seed);
-    printf("// %s\n",MakeCMD(NULL,0,CLI.argc)); // ne pas libérer ce pointeur
+    printf("// %s\n",MakeCMD(0,CLI.argc).s);
     printf("// n=%i",GRAPH.NF);
   }
 
@@ -254,7 +254,7 @@ void Out(query* Q)
       printf("<html lang=\"fr\">\n");
       printf("<head>\n");
       printf("<meta charset=\"utf-8\" />\n");
-      printf("<title>%s</title>\n\n",MakeCMD(NULL,0,CLI.argc));
+      printf("<title>%s</title>\n\n",MakeCMD(0,CLI.argc).s);
       printf("<script>\n");
       printf("  function load_script(url){ document.write('<script src=\"'+url+'\"><\\/script>'); }\n");
       printf("  function load_style(url){\n");

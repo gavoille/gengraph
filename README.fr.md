@@ -35,8 +35,24 @@ pour valider automatiquement dans les scripts).
 
 Utilisez la cible `uninstall` pour désinstaller le programme.
 
-Ces cibles utilisent des fonctionnalités de GNU Bash; vous voudrez
-peut-être fournir `SHELL=bash` à Make pour l’installation.
+### Dépendances
+
+- Un environnement conforme au standard POSIX
+- Un compilateur prenant en charge les extensions GNU
+  (par ex. GCC ou Clang)
+- GNU Make
+- Graphviz *(facultatif)*
+
+Les cibles `install` et `uninstall` utilisent des fonctionnalités
+de GNU Bash. Vous devrez peut-être fournir `SHELL=bash` à Make
+en les invoquant.
+
+### Plateformes
+
+GenGraph a été testé sur des versions relativement récentes de :
+- macOS
+- GNU/Linux
+- Android avec [Termux](https://termux.dev/)
 
 ## Débogage
 

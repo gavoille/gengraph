@@ -1,10 +1,3 @@
-/***********************************
-
-       ROUTINES POUR LES
-        ROUTING SCHEMES
-
-***********************************/
-
 #include "routing_schemes.h"
 #include "settings.h"
 #include "cli.h"
@@ -29,7 +22,7 @@ void RS_Start(cstring nom, cstring type, graph* G)
   BAR();
   printf("- name: %s\n",nom);
   printf("- type: %s\n",type);
-  printf("- command: %s\n",MakeCMD(NULL,0,CLI.argc)); // ne pas libérer ce pointeur
+  printf("- command: %s\n",MakeCMD(0,CLI.argc).s);
   printf("- date: %s\n",DateHeure());
   printf("- seed: %u\n",SETT.seed);
   printf("- time for loading/generating the graph: %s\n",TopChrono(1));

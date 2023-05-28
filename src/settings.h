@@ -61,11 +61,11 @@ typedef struct {
   int vColor; // code pour la couleur les sommets
 
   union {
-    int i[1]; // on est obligé de mettre [1] pour pouvoir utiliser le champ comme tableau de taille variable
-    double d[1];
+    int i[PARAMSIZE]; // la vraie longueur de ces champs dépend en fait de l'allocation
+    double d[PARAMSIZE];
   } * cParam; // liste de paramètres pour -check
   union {
-    int i[1];
+    int i[PARAMSIZE];
     graph * G;
   } * fParam; // liste de paramètres (pointeur tout type, en octets) pour -filter
 } settings;

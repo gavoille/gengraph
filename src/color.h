@@ -8,7 +8,7 @@
 typedef struct { unsigned r : 8, g : 8, b : 8; } color;
 
 typedef struct {
-  char paramPal[64]; /* mot définissant le dégradé de couleur pour -vcolor pal */
+  char paramPal[64]; // mot définissant le dégradé de couleur pour -vcolor pal
 
   cstring const chars;
   color rgb[26];

@@ -9,24 +9,17 @@
 #include "settings.h"
 #include "util.h"
 #include "graph_output.h"
-#include "color.h"
 #include "check.h"
 #include "cli.h"
 
-#if !(defined(__APPLE__) && defined(__MACH__)) // Apple OSX and iOS (Darwin)
-  #include <bsd/stdlib.h> // pour arc4random() sous Linux
-#endif
 
+bool ParseVariousOptions(query* Q);
+void ParseXYArgs(void);
+void ParseFilterArgs(void);
+void ParseCheckArgs(void);
+bool ParseGraphArgs(query* Q);
 
 void GeneratorCore(query* Q);
-
-int ParseVariousOptions(query* Q, int argNum);
-
-int ParseXYArgs(int argNum);
-int ParseFilterArgs(int argNum);
-int ParseCheckArgs(int argNum);
-
-int ParseGraphArgs(query* Q, int argNum);
 
 
 settings SETT = {
@@ -63,7 +56,7 @@ int main(int argc, cstring argv[])
   CLI.argc = argc;
   CLI.argv = argv;
 
-  if (CLI.argc <= 1) Help(1);   // aide si aucun argument
+  if (CLI.argc <= 1) Help();
 
   TopChrono(0); // intialise tous les chronomètres internes
 
@@ -72,30 +65,23 @@ int main(int argc, cstring argv[])
 
   query *Q = new_query(); // pour les entrées/sorties d'une fonction d'adjacence
 
-  for (int argNum = 1; argNum < CLI.argc; ++argNum) {
-    CheckHelp(argNum + 1);
+  for (CLI.curArgNum = 1; CLI.curArgNum < CLI.argc; ++CLI.curArgNum) {
+    CLI.curArg = CLI.argv[CLI.curArgNum];
+    CheckHelp(0);
 
-    int newArgNum;
-    if ((newArgNum = ParseVariousOptions(Q, argNum)) >= argNum) {
-      argNum = newArgNum;
-
-    } CASE_ARG("-xy") {
-      argNum = ParseXYArgs(argNum);
-
-    } CASE_ARG("-filter") {
-      argNum = ParseFilterArgs(argNum);
-
-    } CASE_ARG("-check") {
-      argNum = ParseCheckArgs(argNum);
-
-    } else if (CLI.argv[argNum][0] == '-') {
-      FatalError(2, CLI.argv[argNum]); // option non trouvée
-
-    } else if ((newArgNum = ParseGraphArgs(Q, argNum)) > argNum) {
-      argNum = newArgNum;
-
-    } else {
-      FatalError(18, CLI.argv[argNum]); // graphe non trouvé
+    if (strchr("-?", CLI.curArg[0]) != NULL) {
+      if (ParseVariousOptions(Q)) {
+      } CASE_ARG("-xy") {
+        ParseXYArgs();
+      } CASE_ARG("-filter") {
+        ParseFilterArgs();
+      } CASE_ARG("-check") {
+        ParseCheckArgs();
+      } else {
+        FatalError(2, CLI.curArg); // option non reconnue
+      }
+    } else if (!ParseGraphArgs(Q)) {
+      FatalError(18, CLI.curArg); // nom de graphe non reconnu
     }
   }
 

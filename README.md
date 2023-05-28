@@ -33,8 +33,22 @@ installation directories (pipe `yes` to skip in installation scripts).
 
 Use the `uninstall` target to uninstall.
 
-These targets use features of GNU Bash; you may want to give
-`SHELL=bash` to Make when installing the program.
+### Dependencies
+
+- A POSIX-compliant environment
+- A compiler supporting GNU extensions (e.g. GCC or Clang)
+- GNU Make
+- Graphviz *(optional)*
+
+The `install` and `uninstall` targets use features of GNU Bash.
+You may need to give `SHELL=bash` to Make when invoking them.
+
+### Target platforms
+
+GenGraph has been tested on relatively recent versions of:
+- macOS
+- GNU/Linux
+- Android with [Termux](https://termux.dev/)
 
 ## Debug
 

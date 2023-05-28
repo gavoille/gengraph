@@ -13,28 +13,28 @@ typedef struct {
 } CheckParams;
 
 
-static int ParseRoutingArgs(int argNum)
+static void ParseRoutingArgs(void)
 {
-  NextArg(&argNum);
+  NextArg("schéma");
 
-  if (streq(CLI.argv[argNum], "hash")) {
-    SETT.hash = str_pos_in(NextArg(&argNum),
+  if (streq(CLI.curArg, "hash")) {
+    SETT.hash = str_pos_in(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
     if (SETT.hash < 0) {
       FatalError(40); // option après "hash" non trouvée
     }
-    NextArg(&argNum);
+    NextArg("schéma");
   }
 
   SCENARIO.mode = SC_NONE; // par défaut aucun scénario
   SCENARIO.dist = 1; // par défaut on stocke les distances
-  if (streq(CLI.argv[argNum], "scenario")) {
-    NextArg(&argNum);
-    if (streq(CLI.argv[argNum], "nomem")) {
+  if (streq(CLI.curArg, "scenario")) {
+    NextArg("s");
+    if (streq(CLI.curArg, "nomem")) {
       SCENARIO.dist = 0;
-      NextArg(&argNum);
+      NextArg("s");
     }
-    SCENARIO.mode = str_pos_in(CLI.argv[argNum], {
+    SCENARIO.mode = str_pos_in(CLI.curArg, {
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
         [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
       });
@@ -43,54 +43,52 @@ static int ParseRoutingArgs(int argNum)
     }
     switch (SCENARIO.mode) {
     case SC_ONE:
-      SCENARIO.u = atoi(NextArg(&argNum));
+      SCENARIO.u = atoi(NextArg("u"));
       break;
     case SC_UNTIL:
-      SCENARIO.stretch = atof(NextArg(&argNum));
+      SCENARIO.stretch = atof(NextArg("s"));
       break;
     case SC_PAIR: {
-      long p = atol(NextArg(&argNum));
+      long p = atol(NextArg("u"));
       SCENARIO.u = abs((int)p);
       if (p >= 0) {
-        SCENARIO.v = atoi(NextArg(&argNum));
+        SCENARIO.v = atoi(NextArg("v"));
         SCENARIO.mode = SC_UV;
       } else if (-p > (long)INT_MAX) {
         FatalError(46);
       }
     } break;
     }
-    NextArg(&argNum);
+    NextArg("s");
   }
 
-  CheckHelp(argNum + 1);
-  SETT.check = str_pos_in(CLI.argv[argNum], {
+  CheckHelp(2);
+  SETT.check = str_pos_in(CLI.curArg, {
       [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
       [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
     });
   if (SETT.check < 0) {
     FatalError(39);
   } else if (SETT.check == CHECK_RS_TZRPLG) {
-    SETT.cParam->d[0] = atof(NextArg(&argNum));
+    SETT.cParam->d[0] = atof(NextArg("t"));
   } else {
-    SETT.cParam->i[0] = atoi(NextArg(&argNum));
+    SETT.cParam->i[0] = atoi(NextArg("k"));
   }
-
-  return argNum;
 }
 
 
-static int PutCheckParams(CheckParams par, int argNum)
+static void PutCheckParams(CheckParams par)
 {
   SETT.check = par.value;
 
   int paramNum = 0;
   for (int intNum = 0; intNum < par.nbInts; ++intNum) {
-    SETT.cParam->i[paramNum] = atoi(NextArg(&argNum));
+    SETT.cParam->i[paramNum] = atoi(NextArg("k, n, x ou y"));
     ++paramNum;
   }
   for (int strNum = 0; strNum < par.nbStrs; ++strNum) {
-    NextArg(&argNum);
-    SETT.cParam->i[paramNum] = argNum;
+    NextArg("H");
+    SETT.cParam->i[paramNum] = CLI.curArgNum;
     ++paramNum;
   }
 
@@ -102,13 +100,13 @@ static int PutCheckParams(CheckParams par, int argNum)
     switch (par.value) {
     case CHECK_PS1x:
       for (int k = SETT.cParam->i[0]; k >= 1; --k) { // met les arguments à l'envers
-        SETT.cParam->i[2 * k - 1] = atoi(NextArg(&argNum));
-        SETT.cParam->i[2 * k] = atoi(NextArg(&argNum));
+        SETT.cParam->i[2 * k - 1] = atoi(NextArg("u_i"));
+        SETT.cParam->i[2 * k] = atoi(NextArg("u_i"));
       }
       break;
 
     case CHECK_RS:
-      argNum = ParseRoutingArgs(argNum);
+      ParseRoutingArgs();
       break;
 
     default:
@@ -117,15 +115,13 @@ static int PutCheckParams(CheckParams par, int argNum)
       );
     }
   }
-
-  return argNum;
 }
 
 
-int ParseCheckArgs(int argNum)
+void ParseCheckArgs(void)
 {
-  NextArg(&argNum);
-  CheckHelp(argNum + 1);
+  NextArg("mode");
+  CheckHelp(1);
 
   if (SETT.check > CHECK_ON) FatalError(27); // on ne devrait jamais avoir deux fois -check
 
@@ -172,12 +168,14 @@ int ParseCheckArgs(int argNum)
   };
 
   for (int checkNum = 0; checkNum < ARRAY_SIZE(checkPar); ++checkNum) {
-    if (streq(CLI.argv[argNum], checkPar[checkNum].name)) {
-      while (checkPar[checkNum].value == 0) ++checkNum;
-      return PutCheckParams(checkPar[checkNum], argNum);
+    if (streq(CLI.curArg, checkPar[checkNum].name)) {
+      while (checkPar[checkNum].value == 0) {
+        ++checkNum;
+      }
+      PutCheckParams(checkPar[checkNum]);
+      return;
     }
   }
 
   FatalError(12); // l'option après -check n'a pas été trouvée
-  return argNum;
 }

@@ -6,13 +6,17 @@
 #include "color.h"
 
 
-int ParseVariousOptions(query* Q, int argNum)
+bool ParseVariousOptions(query* Q)
 {
   if (false) {
 
   // Aide
   } CASE_ARG_2("-help", "?") {
-    Help(argNum + 1);
+    if (CLI.curArgNum + 1 < CLI.argc) {
+      HelpAPropos();
+    } else {
+      Help();
+    }
   } CASE_ARG("-list") {
     ListGraphs();
   } CASE_ARG("-version") {
@@ -20,11 +24,11 @@ int ParseVariousOptions(query* Q, int argNum)
 
   // Raccourcis
   } CASE_ARG("-visu") {
-    Visu(argNum);
+    Visu();
   } CASE_ARG("-visuh") {
-    Visuh(argNum);
+    Visuh();
   } CASE_ARG("-maincc") {
-    MainCC(argNum);
+    MainCC();
 
   // Paramètres divers
   } CASE_ARG("-not") {
@@ -44,63 +48,63 @@ int ParseVariousOptions(query* Q, int argNum)
   } CASE_ARG("-fast") {
     SETT.fast = true;
   } CASE_ARG("-loop") {
-    Q->loop = atoi(NextArg(&argNum));
+    Q->loop = atoi(NextArg("p"));
   } CASE_ARG("-seed") {
-    SETT.seed = atoi(NextArg(&argNum));
+    SETT.seed = atoi(NextArg("s"));
     srandom(SETT.seed);
   } CASE_ARG("-width") {
-    SETT.width = max(atoi(NextArg(&argNum)), 0);
+    SETT.width = max(atoi(NextArg("m")), 0);
   } CASE_ARG("-shift") {
-    SETT.shift = atoi(NextArg(&argNum));
+    SETT.shift = atoi(NextArg("s"));
     if (SETT.shift < 0) FatalError(6);
   } CASE_ARG("-pos") {
-    SETT.pos = atoi(NextArg(&argNum));
+    SETT.pos = atoi(NextArg("b"));
   } CASE_ARG("-label") {
-    SETT.label = atoi(NextArg(&argNum));
+    SETT.label = atoi(NextArg("b"));
 
   } CASE_ARG("-dot"){
-    NextArg(&argNum);
+    NextArg("option");
+    CheckHelp(1);
     if (false) {
     } CASE_ARG("len") {
-      LEN = atof(NextArg(&argNum));
+      LEN = atof(NextArg("p"));
     } CASE_ARG("filter") {
-      SETT.dotfilter = NextArg(&argNum); // pointe sur le nom du filtre
+      SETT.dotfilter = NextArg("f"); // pointe sur le nom du filtre
     } CASE_ARG("scale") {
-      SETT.dotscale = NextArg(&argNum); // pointe sur la/les valeurs
+      SETT.dotscale = NextArg("s"); // pointe sur la/les valeurs
     } CASE_ARG("dir") {
-      SETT.dotdirtype = NextArg(&argNum); // pointe sur le dirType
+      SETT.dotdirtype = NextArg("type"); // pointe sur le dirType
     } CASE_ARG("attr") {
       if (SETT.dotattr) FatalError(51); // une seule option possible
-      SETT.dotattr = NextArg(&argNum); // pointe sur l'attribut
+      SETT.dotattr = NextArg("s"); // pointe sur l'attribut
     } else {
       FatalError(49);
     }
 
-  } CASE_ARG("-norm"){ NextArg(&argNum);
-    SETT.norm = str_pos_in(NextArg(&argNum), {
+  } CASE_ARG("-norm") {
+    SETT.norm = str_pos_in(NextArg("ℓ"), {
         [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LMAX] = "Lmax", [NORM_LMIN] = "Lmin",
         [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
       });
     if (SETT.norm < 0) {
       FatalError(43);
     } else if (SETT.norm == NORM_POLY) {
-      SETT.normPoly = atoi(NextArg(&argNum));
+      SETT.normPoly = atoi(NextArg("p"));
       if (SETT.normPoly < 3) SETT.norm = NORM_L2;
     }
-    ++argNum;
 
   } CASE_ARG("-delv") {
-    SETT.delv = atof(NextArg(&argNum));
+    SETT.delv = atof(NextArg("p"));
     if (SETT.delv>1) SETT.delv = 1;
   } CASE_ARG("-dele") {
-    CheckProba(SETT.dele = atof(NextArg(&argNum)));
+    CheckProba(SETT.dele = atof(NextArg("p")));
   } CASE_ARG("-redirect") {
-    CheckProba(SETT.redirect = atof(NextArg(&argNum)));
+    CheckProba(SETT.redirect = atof(NextArg("p")));
 
   } CASE_ARG("-caption") {
-    cstring caption = NextArg(&argNum);
+    cstring caption = NextArg("titre");
     cmd_string buf;
-    string bufPtr = buf;
+    string bufPtr = buf.s;
     for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
       if (has_prefix(capPtr, "%SEED")) {
         bufPtr += sprintf(bufPtr, "%u", SETT.seed);
@@ -112,14 +116,16 @@ int ParseVariousOptions(query* Q, int argNum)
     }
     *bufPtr = '\0';
     if (SETT.caption) free(SETT.caption);
-    SETT.caption = strdup(buf);
+    SETT.caption = strdup(buf.s);
 
   } CASE_ARG("-variant") {
     if (SETT.variant) FatalError(52); // présence d'une autre option -variant
-    SETT.variant = atoi(NextArg(&argNum));
+    SETT.variant = atoi(NextArg("v"));
 
   } CASE_ARG("-vcolor") {
-    int vColor = str_pos_in(NextArg(&argNum), { NULL, "deg", "degr", "degm", "randg", "kcolor" });
+    NextArg("mode");
+    CheckHelp(1);
+    int vColor = str_pos_in(CLI.curArg, { NULL, "deg", "degr", "degm", "randg", "kcolor" });
     if (vColor >= 0) {
       SETT.vColor &= ~7; // efface les 3 derniers bits
       SETT.vColor |= vColor;
@@ -128,11 +134,11 @@ int ParseVariousOptions(query* Q, int argNum)
       }
       if (vColor == 5) {
         if (SETT.cParam == NULL) ALLOC(SETT.cParam, PARAMSIZE);
-        SETT.cParam->i[0] = atoi(NextArg(&argNum));
+        SETT.cParam->i[0] = atoi(NextArg("k"));
       }
     } CASE_ARG("pal") {
       SETT.vColor |= 8;
-      cstring paramPal = NextArg(&argNum);
+      cstring paramPal = NextArg("grad");
       if (strlen(paramPal) >= ARRAY_SIZE(COLOR.paramPal)) FatalError(20);
       strcpy(COLOR.paramPal, paramPal);
     } CASE_ARG("list") {
@@ -145,7 +151,7 @@ int ParseVariousOptions(query* Q, int argNum)
 
   } CASE_ARG("-format") {
     #define fmt(f) [F_##f] = #f
-    int format = str_pos_in(NextArg(&argNum),
+    int format = str_pos_in(NextArg("type"),
         { fmt(standard), fmt(xy), fmt(no), fmt(dot), fmt(userdot), fmt(html), fmt(matrix), fmt(smatrix), fmt(list) });
     #undef fmt
     if (format >= 0) {
@@ -155,19 +161,19 @@ int ParseVariousOptions(query* Q, int argNum)
       } else if (format == F_matrix || format == F_smatrix || format == F_list) {
         SETT.check = max(SETT.check, CHECK_ON);
       }
-    } else if (has_prefix(CLI.argv[argNum], "dot")) {
-      PipeDot(argNum);
+    } else if (has_prefix(CLI.curArg, "dot")) {
+      PipeDot();
     } CASE_ARG("vertex") {
       SETT.format = F_list;
       SETT.check = max(SETT.check, CHECK_ON);
-      SETT.vertex0 = atoi(NextArg(&argNum));
+      SETT.vertex0 = atoi(NextArg("i"));
     } else {
       FatalError(5); // le format n'a pas été trouvé
     }
 
   } else {
-    return argNum - 1; // aucune option correspondante
+    return false; // aucune option correspondante
   }
 
-  return argNum;
+  return true;
 }
