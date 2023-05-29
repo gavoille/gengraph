@@ -1,40 +1,36 @@
 #include "manual_parsing.h"
 
 
-string gen_html_id(string text);
+text_processor gen_html_id;
 
 
 static InitReplacementData(delimiters, (
     { "``", "<code>", "</code>" }, { "^^", "<sup>", "</sup>" }, { ",,", "<sub>", "</sub>" },
-    { "+'+", "<strong>", "</strong>" }, { "/'/", "<em>", "</em>" }, { "%'%", "<big>", "</big>" },
+    { "*'*", "<strong>", "</strong>" }, { "/'/", "<em>", "</em>" }, { "+'+", "<big>", "</big>" },
     { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" }, { "/!\\", "<span class=\"warning\">", "</span>" },
     { "[[[", "<a href=\"%s\">", "</a>", &same_text, true }, { "]]]", .no_escape = true },
     { "[[", "<a href=\"#%s\">", "</a>", &gen_html_id }, { "]]" },
   ), "\\");
 
-static parser_buf buf;
 
-
-string escape_html(string text)
+parser_buf escape_html(cstring text)
 {
   InitReplacementData(entities, ({ "&", "&amp;" }, { "<", "&lt;" }, { "\"", "&quot;" }));
-  parser_buf buf2;
-  strcpy(text, replace_all(text, buf2, &entities));
-  return text;
+  parser_buf buf;
+  replace_all(text, buf.s, &entities);
+  return buf;
 }
 
-string html_preprocessor(string text)
+parser_buf html_preprocessor(cstring text)
 {
-  cstring tmp = escape_html(text);
-  parser_buf buf2;
-  strcpy(buf2, tmp);
-  return replace_all(buf2, buf, &delimiters);
+  parser_buf buf1 = escape_html(text), buf2;
+  replace_all(buf1.s, buf2.s, &delimiters);
+  return buf2;
 }
 
-string gen_html_id(string text)
+parser_buf gen_html_id(cstring text)
 {
-  string id = gen_id(text);
-  return escape_html(id);
+  return escape_html(gen_id(text).s);
 }
 
 
@@ -56,13 +52,11 @@ void print_heading(FILE * input_file, int level, parser_buf line)
   cstring prefix = heading_prefixes[level];
   int prefix_len = heading_prefixes_len[level];
   long before_line = ftell(input_file);
-  trim_linefeed(line);
-  cstring id = gen_html_id(line + prefix_len);
-  printf("\n    <h%d id=\"%s\">\n      ", level, id);
-  printf("%s", html_preprocessor(line + prefix_len));
-  while (fgets(line, BUF_LEN, input_file) != NULL && has_prefix(line, prefix) && none_of(line[prefix_len], " .")) {
-    trim_linefeed(line);
-    printf("<br/>\n      %s", html_preprocessor(line + prefix_len));
+  trim_linefeed(line.s);
+  printf("\n    <h%d id=\"%s\">\n      %s", level, gen_html_id(line.s + prefix_len).s, html_preprocessor(line.s + prefix_len).s);
+  while (fgets(line.s, BUF_LEN, input_file) != NULL && has_prefix(line.s, prefix) && none_of(line.s[prefix_len], " .")) {
+    trim_linefeed(line.s);
+    printf("<br/>\n      %s", html_preprocessor(line.s + prefix_len).s);
     before_line = ftell(input_file);
   }
   printf("\n    </h%d>\n", level);
@@ -72,15 +66,15 @@ void print_heading(FILE * input_file, int level, parser_buf line)
 bool check_and_print_pre(FILE * input_file, int indent, parser_buf line)
 {
   int pos;
-  if (is_example_start(indent, line, &pos)) {
-    printf("    <pre>%.*s<span class=\"ex\">%.*s</span>", indent, line, pos, line + indent);
-  } else if (is_pre_start(indent, line, &pos)) {
-    printf("    <pre>%.*s%*s", indent, line, pos, "");
+  if (is_example_start(indent, line.s, &pos)) {
+    printf("    <pre>%.*s<span class=\"ex\">%.*s</span>", indent, line.s, pos, line.s + indent);
+  } else if (is_pre_start(indent, line.s, &pos)) {
+    printf("    <pre>%.*s%*s", indent, line.s, pos, "");
   } else {
     return false;
   }
-  printf("%s", escape_html(line + pos + indent));
-  print_indented(input_file, indent + 1, line, &escape_html);
+  printf("%s", escape_html(line.s + pos + indent).s);
+  print_indented(input_file, indent + 1, &escape_html);
   printf("</pre>\n");
   return true;
 }
@@ -89,8 +83,8 @@ bool check_and_print_pre(FILE * input_file, int indent, parser_buf line)
 void print_template_part(FILE * input_file)
 {
   parser_buf line;
-  while (fgets(line, BUF_LEN, input_file) != NULL && strcmp(line, "....\n") != 0) {
-    printf("%s", line);
+  while (fgets(line.s, BUF_LEN, input_file) != NULL && strcmp(line.s, "....\n") != 0) {
+    printf("%s", line.s);
   }
 }
 
@@ -99,9 +93,9 @@ void print_header(FILE * input_file)
 {
   parser_buf line;
   printf("    <address>\n");
-  while (fgets(line, BUF_LEN, input_file) != NULL && strcmp(line, "\n") != 0) {
-    trim_linefeed(line);
-    printf("      %s<br/>\n", html_preprocessor(line));
+  while (fgets(line.s, BUF_LEN, input_file) != NULL && strcmp(line.s, "\n") != 0) {
+    trim_linefeed(line.s);
+    printf("      %s<br/>\n", html_preprocessor(line.s).s);
   }
   printf("    </address>\n");
 }
@@ -113,8 +107,8 @@ void print_toc(FILE * manual, FILE * history)
   int levels_stack[10] = { 0 }, cur_level_index = -1;
   printf("    <nav class=\"toc\">\n");
   #define indent ((cur_level_index + 2) * 4), ""
-  while (fgets(line, BUF_LEN, manual) != NULL) {
-    int heading_level = get_heading_level(line);
+  while (fgets(line.s, BUF_LEN, manual) != NULL) {
+    int heading_level = get_heading_level(line.s);
     if (heading_level > 0) {
       int start_pos = heading_prefixes_len[heading_level];
       bool close_item = true;
@@ -133,17 +127,15 @@ void print_toc(FILE * manual, FILE * history)
       if (close_item) {
         printf("%*s</li>\n", indent);
       }
-      trim_linefeed(line);
-      string text = line + start_pos;
-      cstring id = gen_html_id(text);
-      printf("%*s<li\n%*s  ><a href=\"#%s\">", indent, indent, id);
-      printf("%s", html_preprocessor(text));
+      trim_linefeed(line.s);
+      cstring text = line.s + start_pos;
+      printf("%*s<li\n%*s  ><a href=\"#%s\">%s", indent, indent, gen_html_id(text).s, html_preprocessor(text).s);
       if (heading_level >= 3) {
         char prefix[start_pos + 1];
-        sprintf(prefix, "%.*s", start_pos, line);
-        while (fgets(line, BUF_LEN, manual) != NULL && has_prefix(line, prefix)) {
-          trim_linefeed(line);
-          printf(" | %s", html_preprocessor(line + start_pos));
+        sprintf(prefix, "%.*s", start_pos, line.s);
+        while (fgets(line.s, BUF_LEN, manual) != NULL && has_prefix(line.s, prefix)) {
+          trim_linefeed(line.s);
+          printf(" | %s", html_preprocessor(line.s + start_pos).s);
         }
       }
       printf("</a>\n");
@@ -155,11 +147,10 @@ void print_toc(FILE * manual, FILE * history)
     printf("%*s  </ul>\n", indent);
   }
   printf("%*s</li>\n", indent);
-  if (fgets(line, BUF_LEN, history) != NULL) {
-    trim_linefeed(line);
-    cstring id = gen_html_id(line);
-    printf("%*s<li\n%*s  ><a href=\"#%s\">", indent, indent, id);
-    printf("%s</a>\n%*s</li>\n", escape_html(line), indent);
+  if (fgets(line.s, BUF_LEN, history) != NULL) {
+    trim_linefeed(line.s);
+    printf("%*s<li\n%*s  ><a href=\"#%s\">%s</a>\n%*s</li>\n",
+      indent, indent, gen_html_id(line.s).s, escape_html(line.s).s, indent);
   }
   printf("      </ul>\n    </nav>\n");
   #undef indent
@@ -170,8 +161,8 @@ void print_manual(FILE * manual)
 {
   parser_buf line;
   bool in_par = false;
-  while (fgets(line, BUF_LEN, manual) != NULL) {
-    int indent = strspn(line, " "), heading_level = get_heading_level(line);
+  while (fgets(line.s, BUF_LEN, manual) != NULL) {
+    int indent = strspn(line.s, " "), heading_level = get_heading_level(line.s);
 
     if (heading_level > 0) {
       check_needs_close(&in_par, "p");
@@ -179,28 +170,28 @@ void print_manual(FILE * manual)
 
     } else if (check_and_print_pre(manual, indent, line)) {
 
-    } else if (is_ul_start(indent, line)) {
+    } else if (is_ul_start(indent, line.s)) {
       check_needs_close(&in_par, "p");
       int prefix_len = strlen("• ");
-      printf("    <ul>\n      <li>\n%.*s  %s", indent, line, html_preprocessor(line + indent + prefix_len));
+      printf("    <ul>\n      <li>\n%.*s  %s", indent, line.s, html_preprocessor(line.s + indent + prefix_len).s);
       char indent_and_prefix[indent + prefix_len + 1];
       sprintf(indent_and_prefix, "%*s• ", indent, "");
       long before_line;
       while (true) {
-        print_indented(manual, indent + 2, line, &html_preprocessor);
+        print_indented(manual, indent + 2, &html_preprocessor);
         before_line = ftell(manual);
-        if (fgets(line, BUF_LEN, manual) == NULL) {
+        if (fgets(line.s, BUF_LEN, manual) == NULL) {
           break;
-        } else if (line[0] == '\n') {
+        } else if (line.s[0] == '\n') {
           before_line = ftell(manual);
-          if (fgets(line, BUF_LEN, manual) != NULL && has_prefix(line, indent_and_prefix)) {
+          if (fgets(line.s, BUF_LEN, manual) != NULL && has_prefix(line.s, indent_and_prefix)) {
             printf("        <div class=\"space\"></div>\n      </li>\n      <li>\n%.*s  %s",
-              indent, line, html_preprocessor(line + indent + prefix_len));
+              indent, line.s, html_preprocessor(line.s + indent + prefix_len).s);
           } else {
             break;
           }
-        } else if (has_prefix(line, indent_and_prefix)) {
-          printf("      </li>\n      <li>\n%.*s  %s", indent, line, html_preprocessor(line + indent + prefix_len));
+        } else if (has_prefix(line.s, indent_and_prefix)) {
+          printf("      </li>\n      <li>\n%.*s  %s", indent, line.s, html_preprocessor(line.s + indent + prefix_len).s);
         } else {
           break;
         }
@@ -208,14 +199,14 @@ void print_manual(FILE * manual)
       printf("      </li>\n    </ul>\n");
       fseek(manual, before_line, SEEK_SET);
 
-    } else if (line[0] == '\n') {
+    } else if (line.s[0] == '\n') {
       check_needs_close(&in_par, "p");
     } else {
       if (!in_par) {
         in_par = true;
         printf("    <p>\n");
       }
-      printf("%s", html_preprocessor(line));
+      printf("%s", html_preprocessor(line.s).s);
     }
   }
   check_needs_close(&in_par, "p");
@@ -225,37 +216,37 @@ void print_manual(FILE * manual)
 void print_history(FILE * history)
 {
   parser_buf line;
-  if (fgets(line, BUF_LEN, history) != NULL) {
-    trim_linefeed(line);
+  if (fgets(line.s, BUF_LEN, history) != NULL) {
+    trim_linefeed(line.s);
     print_heading(history, 1, line);
   }
   bool in_par = false, in_ul = false;
-  while (fgets(line, BUF_LEN, history) != NULL) {
-    int indent = strspn(line, " ");
-    if (indent == heading_prefixes_len[2] && none_of(line[heading_prefixes_len[2]], " ")) {
+  while (fgets(line.s, BUF_LEN, history) != NULL) {
+    int indent = strspn(line.s, " ");
+    if (indent == heading_prefixes_len[2] && none_of(line.s[heading_prefixes_len[2]], " ")) {
       check_needs_close(&in_par, "p");
       check_needs_close(&in_ul, "li,ul");
-      string ending_colon = strstr(line, ":\n");
+      string ending_colon = strstr(line.s, ":\n");
       if (ending_colon == NULL) {
-        trim_linefeed(line);
+        trim_linefeed(line.s);
       } else {
         *ending_colon = '\0';
       }
-      printf("    <h3>%s</h3>\n", html_preprocessor(line + heading_prefixes_len[2]));
+      printf("    <h3>%s</h3>\n", html_preprocessor(line.s + heading_prefixes_len[2]).s);
     } else if (check_and_print_pre(history, indent, line)) {
-    } else if (has_prefix(line + indent, "- ")) {
+    } else if (has_prefix(line.s + indent, "- ")) {
       check_needs_close(&in_par, "p");
       if (!in_ul) {
         in_ul = true;
         printf("    <ul>\n");
       }
-      printf("      <li>\n        %s", html_preprocessor(line + indent + strlen("- ")));
-    } else if (line[0] != '\n') {
+      printf("      <li>\n        %s", html_preprocessor(line.s + indent + strlen("- ")).s);
+    } else if (line.s[0] != '\n') {
       if (!in_ul && !in_par) {
         in_par = true;
         printf("    <p>\n");
       }
-      printf("      %s", html_preprocessor(line));
+      printf("      %s", html_preprocessor(line.s).s);
     }
   }
   check_needs_close(&in_par, "p");
@@ -284,7 +275,7 @@ int main(int argc, cstring argv[])
 
   rewind(manual);
   parser_buf line;
-  while (fgets(line, BUF_LEN, manual) != NULL && strcmp(line, "\n") != 0) {}
+  while (fgets(line.s, BUF_LEN, manual) != NULL && strcmp(line.s, "\n") != 0) {}
   print_manual(manual);
 
   rewind(history);

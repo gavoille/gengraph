@@ -9,7 +9,7 @@ int heading_prefixes_len[] = { 0, 0, 3, 6, 9, 12 }, heading_levels_nb = ARRAY_SI
 InitReplacementData(remove_delimiters, (
     { "....", "" },
     { "``", "" }, { "^^", "" }, { ",,", "" },
-    { "+'+", "" }, { "/'/", "" }, { "%'%", "" }, { "_'_", "" }, { "~'~", "" }, { "/!\\", "" },
+    { "*'*", "" }, { "/'/", "" }, { "+'+", "" }, { "_'_", "" }, { "~'~", "" }, { "/!\\", "" },
     { "[[[", "", .no_escape = true }, { "]]]", "", .no_escape = true },
     { "[[", "" }, { "]]", "" },
   ), "\\");
@@ -97,7 +97,7 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
         cstring replacement = unit->dest;
         if (unit->closing_dest != NULL) {
           if (unit->opening_start_in_src == NULL) {
-            // Si aucune fonction de transformation n'est fournie, ces pointeurs servent comme booléen.
+            // Si aucune fonction de transformation n'est fournie, ces pointeurs servent comme booléen
             unit->opening_start_in_src = src;
             unit->opening_start_in_dest = dest;
             if (unit->callback != NULL) {
@@ -119,7 +119,7 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
               // Le contenu source est donné à la fonction de transformation.
               // La valeur de retour est donnée en paramètre au délimiteur d'ouverture.
               // Puis le contenu destination est réécrit (déplacé). Le délimiteur de fin est écrit juste après.
-              dest += sprintf(dest, unit->dest, unit->callback(src_content));
+              dest += sprintf(dest, unit->dest, unit->callback(src_content).s);
               dest += sprintf(dest, "%s", dest_content);
             }
             unit->opening_start_in_src = NULL;
@@ -159,40 +159,46 @@ string replace_all(cstring src, string dest, ReplacementData const * data)
 }
 
 
-string same_text(string text)
-{ return text; }
-
-string gen_id(string text)
+parser_buf same_text(cstring text)
 {
-  static string id = NULL;
-  if (id == NULL) {
-    id = (string)malloc(sizeof(parser_buf));
-  }
   parser_buf buf;
-  replace_all(text, buf, &remove_delimiters);
+  strcpy(buf.s, text);
+  return buf;
+}
+
+parser_buf gen_id(cstring text)
+{
+  parser_buf buf;
+  replace_all(text, buf.s, &remove_delimiters);
   int pos_out = 0, depth = 0;
-  for (int pos_in = 0; buf[pos_in] != '\0'; ++pos_in) {
-    if (isspace(buf[pos_in])) {
-      while (isspace(buf[pos_in + 1])) {
+  bool in_alternative = false;
+  // On supprime toutes les parties entre [] <> () ou après |
+  for (int pos_in = 0; buf.s[pos_in] != '\0'; ++pos_in) {
+    if (isspace(buf.s[pos_in])) {
+      in_alternative = false;
+      while (isspace(buf.s[pos_in + 1])) {
         ++pos_in;
       }
-    } else if (strchr("[<", buf[pos_in]) != NULL) {
+    } else if (strchr("[<(", buf.s[pos_in]) != NULL) {
       ++depth;
-      if (pos_in > 0 && isspace(buf[pos_out - 1])) {
+      if (pos_in > 0 && isspace(buf.s[pos_out - 1])) {
         --pos_out;
       }
+    } else if (depth <= 0 && buf.s[pos_in] == '|') {
+      in_alternative = true;
     }
-    if (depth <= 0) {
-      buf[pos_out] = buf[pos_in];
+    if (depth <= 0 && !in_alternative) {
+      buf.s[pos_out] = buf.s[pos_in];
       ++pos_out;
     }
-    if (strchr(")>]", buf[pos_in]) != NULL) {
+    if (strchr(")>]", buf.s[pos_in]) != NULL) {
       --depth;
     }
   }
-  buf[pos_out] = '\0';
+  buf.s[pos_out] = '\0';
   InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
-  replace_all(buf, id, &id_repl_data);
+  parser_buf id;
+  replace_all(buf.s, id.s, &id_repl_data);
   return id;
 }
 
@@ -206,11 +212,12 @@ void trim_linefeed(string line)
 }
 
 
-void _print_indented(FILE * input_file, int indent, char * line, text_processor processor)
+void print_indented(FILE * input_file, int indent, text_processor processor)
 {
+  parser_buf line;
   long before_line = ftell(input_file);
-  while (fgets(line, BUF_LEN, input_file) != NULL && strspn(line, " ") >= indent) {
-    printf("%s", processor != NULL ? processor(line) : line);
+  while (fgets(line.s, BUF_LEN, input_file) != NULL && strspn(line.s, " ") >= indent) {
+    printf("%s", processor != NULL ? processor(line.s).s : line.s);
     before_line = ftell(input_file);
   }
   fseek(input_file, before_line, SEEK_SET);

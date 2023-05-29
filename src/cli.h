@@ -29,14 +29,6 @@ typedef struct {
 
 cmd_string MakeCMD(int beg, int end);
 
-void CheckHelp(int level);
-cstring NextArg(cstring desc);
-
-void Help(void);
-void HelpAPropos(void);
-void ListGraphs(void);
-void Version(void);
-
 void PipeDot(void);
 void Visu(void);
 void Visuh(void);
@@ -45,6 +37,16 @@ void MainCC(void);
 string TopChrono(int i);
 
 string millier(long i);
+
+
+// cli_help.c
+void CheckHelp(int level);
+cstring NextArg(cstring desc);
+
+void Help(void);
+void HelpAPropos(void);
+void ListGraphs(void);
+void Version(void);
 
 
 extern cli_data CLI;

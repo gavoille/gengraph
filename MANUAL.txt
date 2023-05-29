@@ -4,7 +4,7 @@ Générateur de graphes – v5.4 – Février 2023 – © Cyril Gavoille
 
 USAGE
 
-         +'+%'%``gengraph [-<options>] <graphe> [<paramètres>]``%'%+'+
+         *'*+'+``gengraph [-<options>] <graphe> [<paramètres>]``+'+*'*
 
 
 DESCRIPTION
@@ -1096,7 +1096,7 @@ OPTIONS
 
 ....     ``-filter <F> degmax|degmin <valeur>``
 
-            Filtre les graphes de F de degré maximum (ou minimum)
+            Filtre les graphes de F de degré maximum ou minimum
             déterminé par ``valeur``.
 
 ....     ``-filter <F> deg <valeur>``

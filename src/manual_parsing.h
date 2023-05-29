@@ -3,18 +3,20 @@
 
 
 #include "common.h"
-#include "util.h"
 
 
-#define BUF_LEN 1024
+#define BUF_LEN 256
 
 
-typedef char parser_buf[BUF_LEN];
-typedef string (* text_processor)(string text);
+typedef struct {
+  char s[BUF_LEN];
+} parser_buf;
+
+typedef parser_buf text_processor(cstring text);
 
 typedef struct {
   cstring src, dest, closing_dest;
-  text_processor callback;
+  text_processor * callback;
   bool no_escape;
   cstring opening_start_in_src;
   string opening_start_in_dest;
@@ -59,15 +61,13 @@ inline bool is_ul_start(int indent, cstring line)
 int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data);
 string replace_all(cstring src, string dest, ReplacementData const * data);
 
-string same_text(string text);
-string gen_id(string text);
+parser_buf same_text(cstring text);
+parser_buf gen_id(cstring text);
 
 
 void trim_linefeed(string line);
 
-void _print_indented(FILE * input_file, int indent, char * line, text_processor processor);
-#define print_indented(input_file, indent, line, ...) \
-  _print_indented(input_file, indent, line, (text_processor[1]){ __VA_ARGS__ }[0])
+void print_indented(FILE * input_file, int indent, text_processor processor);
 
 
 extern cstring heading_prefixes[];

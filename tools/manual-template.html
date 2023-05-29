@@ -5,10 +5,10 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Manuel de GenGraph, le générateur de graphe libre"/>
   <title>GenGraph – Manuel</title>
-  <meta name="description" content="GenGraph, Graph Generator">
-  <link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,400italic,600,700,700italic">
-  <link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Patua+One">
+  <link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,400italic,600,700,700italic"/>
+  <link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Patua+One"/>
 
   <style>
     :root {
@@ -381,9 +381,9 @@
             container.scrollTop = last.offsetTop + last.offsetHeight - container.clientHeight;
           }
           tocHighlight.style.top = first.offsetTop + 'px';
-          tocHighlight.style.bottom = (mainBlock.clientHeight - (last.offsetTop + last.offsetHeight)) + 'px';
+          tocHighlight.style.height = (last.offsetTop + last.offsetHeight - first.offsetTop) + 'px';
         } else {
-          tocHighlight.style.top = tocHighlight.style.bottom = '0';
+          tocHighlight.style.top = tocHighlight.style.height = '0';
         }
 
         document.onclick = function(evt) {
@@ -395,6 +395,7 @@
         }
       }
       mainBlock.onscroll = updateAsideToc;
+      window.onresize = updateAsideToc;
       updateAsideToc();
       mainBlock.focus();
     };
