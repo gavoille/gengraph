@@ -26,7 +26,7 @@ typedef int adjacency_t(query*);
   Structure utilisée pour l'évaluation d'un graphe et aussi le rendu
   avec Out(). Tous les calculs, notamment les entrées/sorties,
   effectués par les fonctions d'adjacence ne devraient utiliser que
-  les éléments de cette structure. Ce n'est pas encore le cas à 100%.
+  les éléments de cette structure. Ce n'est pas encore le cas à 100 %.
 */
 struct _query {
   short code; // type de requête, voir enum{ QUERY_... }
@@ -35,7 +35,7 @@ struct _query {
   int i,j; // sommet i et sommet j
   bool directed; // graphe orienté ou non (non par défaut)
   int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
-  int not; // complément du graphe (=1) ou pas (=0 par défaut)
+  bool not; // complément du graphe (=1) ou pas (=0 par défaut)
   double *xpos,*ypos; // coordonnées des points pour les graphes géométriques
 
   // Les paramètres du graphes, param[] et dparam[], sont des tableaux
@@ -49,8 +49,8 @@ struct _query {
 
   /* utilisée pour une valeur de retour */
 
-  int n; // nombre de sommet du graphe
-  int a; // adjacence: est-ce que i est voisin de j ?
+  int n; // nombre de sommets du graphe
+  int a; // adjacence : est-ce que i est voisin de j ?
   char name[NAMEMAX]; // nom du sommet i
   int **rep; // pour la représentation implicite du graphe
   double **drep; // comme rep mais avec des doubles

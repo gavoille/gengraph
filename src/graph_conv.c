@@ -41,7 +41,7 @@ graph* List2Graph(list* L, int code)
   list* p;
 
   u=INT_MAX;
-  if(code&4){ /* si sous-graphe définit par (GRAPH.V,GRAPH.NF) */
+  if(code&4){ /* si sous-graphe défini par (GRAPH.V,GRAPH.NF) */
     p=L;
     while(p){
       p->item=GRAPH.V[p->item]-SETT.shift;

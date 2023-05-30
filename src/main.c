@@ -44,13 +44,13 @@ settings SETT = {
 int main(int argc, cstring argv[])
 {
   DEBUG(
-        // précaution utile car sinon on peut chercher longtemps une
-        // erreur alors qu'elle provient simplement d'effets de bord
-        // liés au débogage, potentiellement étranges dans certaines
-        // situations
-        fprintf(stderr,"//////////////////////////////////////\n");
-        fprintf(stderr,"//!!! WARNING !!! DEBUGGING MODE !!!//\n");
-        fprintf(stderr,"//////////////////////////////////////\n");
+    // précaution utile car sinon on peut chercher longtemps une
+    // erreur alors qu'elle provient simplement d'effets de bord
+    // liés au débogage, potentiellement étranges dans certaines
+    // situations
+    fprintf(stderr, "//////////////////////////////////////\n");
+    fprintf(stderr, "//!!! WARNING !!! DEBUGGING MODE !!!//\n");
+    fprintf(stderr, "//////////////////////////////////////\n");
   );
 
   CLI.argc = argc;

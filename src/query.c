@@ -6,27 +6,11 @@
 
 query *new_query(void)
 {
-  NALLOC(query,Q,1);
+  NALLOC(query, Q, 1);
+  *Q = (query){ .i = -1, .j = -1, .n = -1, .a = -1 };
 
-  Q->error=0; // par défaut tout est ok
-  Q->i=Q->j=-1;
-  Q->n=-1;
-  Q->a=-1;
-  Q->directed=0;
-  Q->loop=0;
-  Q->not=0;
-  Q->k=0;
-
-  Q->rep=NULL;
-  Q->xpos=Q->ypos=NULL;
-  Q->sparam=NULL;
-  Q->wrap=NULL;
-  Q->adj=NULL;
-  Q->G=NULL;
-  strclr(Q->name);
-
-  ALLOC(Q->param,PARMAX);
-  ALLOC(Q->dparam,PARMAX);
+  ALLOC(Q->param, PARMAX);
+  ALLOC(Q->dparam, PARMAX);
 
   return Q;
 }

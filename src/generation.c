@@ -135,9 +135,9 @@ void GeneratorCore(query* Q)
           if((GRAPH.V[j]>=0)&&((!Q->directed)||(i!=j)||(Q->loop))) // si j existe ...
             if(random()<=seuil_edge){
               Q->code=QUERY_ADJ; Q->i=i,Q->j=j; Q->adj(Q);
-              Q->a |= (Q->loop==2)&&(i==j); // si boucle forcée
-              if((Q->a)^(Q->not)){
-                /* ici l'arête i-j devrait être sortie */
+              Q->a |= (Q->loop==2)&&(i==j)? 1 : 0; // si boucle forcée
+              if((Q->a&1)!=(Q->not? 1 : 0)){
+                // ici l'arête i-j devrait être sortie
                 if(noredirect){ // si pas de redirection d'arête
                   GRAPH.INC[i]++; // un voisin de plus pour i
                   GRAPH.INC[j]++; // un voisin de plus pour j
@@ -165,12 +165,12 @@ void GeneratorCore(query* Q)
 
   }
 
-  /* affiche les sommets isolés */
+  // affiche les sommets isolés
   for(Q->i=0;Q->i<Q->n;Q->i++)
     if((GRAPH.V[Q->i]>=0)&&(!GRAPH.INC[Q->i])){ Q->code=QUERY_ISOL; Out(Q); }
 
-  /* fin de l'affichage, doit être fait avant adj() avec QUERY_END */
-  Q->code=QUERY_END; Out(Q); /* NB: calcule SETT.GF si SETT.check */
+  // fin de l'affichage, doit être fait avant adj() avec QUERY_END
+  Q->code=QUERY_END; Out(Q); // NB: calcule SETT.GF si SETT.check
 
   if((SETT.check)&&(SETT.pos)){ // mémorise Q->xpos,Q->ypos qui vont être supprimés par adj() avec QUERY_END
     ALLOCZ(SETT.GF->xpos,GRAPH.NF,Q->xpos[GRAPH.VF[_i]]);
@@ -181,7 +181,7 @@ void GeneratorCore(query* Q)
   free(GRAPH.VF);
   free(GRAPH.INC);
 
- /* termine la fonction Q->adj() */
+  // termine la fonction Q->adj()
   Q->code=QUERY_END;
   Q->adj(Q);
   Q->adj=NULL;

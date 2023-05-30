@@ -77,7 +77,8 @@ void HelpOnSection(void)
     posOut += sprintf(headingToFind.s + posOut, " %s", CLI.argv[CLI.argsStack[num]]);
   }
   parser_buf idToFind = gen_id(headingToFind.s); // on filtre les titres avec gen_id() avant de les comparer
-  int headingLevel = 2 + CLI.argsStackLen, prefixLen = heading_prefixes_len[headingLevel];
+  int idLen = strlen(idToFind.s),
+    headingLevel = 2 + CLI.argsStackLen, prefixLen = heading_prefixes_len[headingLevel];
 
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   CheckError(manual == NULL, 35);
@@ -89,7 +90,8 @@ void HelpOnSection(void)
         lastHeadingPos = lastPos;
       }
       trim_linefeed(line.s);
-      if (streq(gen_id(line.s + prefixLen).s, idToFind.s)) {
+      parser_buf lineId = gen_id(line.s + prefixLen);
+      if (has_prefix(lineId.s, idToFind.s) && (lineId.s[idLen] == '\0' || lineId.s[idLen] == '_')) {
         break;
       }
     } else {
