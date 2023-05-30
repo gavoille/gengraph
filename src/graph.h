@@ -130,14 +130,6 @@ typedef struct _list list;
 struct _list { int item, type; list *next; }; // liste chaînée
 
 
-typedef struct {
-  int NF;    // nb de sommets final du graphe (donc après suppression)
-  int *V;    // étiquette des sommets, en principe V[i]=i
-  int *VF;   // VF[j] est l'indice i du j-ème sommet non supprimé
-  int *INC;  // INC[i]=deg(i). Si =0, alors i est un sommet isolé
-} main_graph_props;
-
-
 graph* new_graph(int n);
 void free_graph(graph* G);
 
@@ -156,7 +148,7 @@ inline void degres_zero(graph* G)
 }
 
 int nb_edges(graph* G);
-int Degree(const graph* G, int max);
+int Degree(graph const* G, int max);
 
 void GraphRealloc(graph* G, int const* D);
 
@@ -217,9 +209,6 @@ int *SortGraph(graph* G, int code);
 void RemoveVertex(graph* G, int u);
 int *GreedyColor(graph* G, int* R);
 void HalfGraph(graph* G, int code);
-
-
-extern main_graph_props GRAPH;
 
 
 #endif

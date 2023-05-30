@@ -65,7 +65,7 @@ void FatalError(int errorCode, ...)
       "plage de valeurs incorrecte.",
       "nom ou identifiant de sommet trop grand.",
       "le mot « %s » ne correspond à aucun nom de graphe.",
-      "nom de graphe absent ou erreur dans les paramètres.",
+      "-check utilisé avant d'avoir un graphe.",
       "nombre de couleurs dans la palette trop important.",
     // 21
       "code inconnu dans la fonction SortInt().",
@@ -76,7 +76,7 @@ void FatalError(int errorCode, ...)
       "---- inutilisé ----",
       "plusieurs options -check sur la ligne de commande.",
       "mauvais format du fichier d'entrée.",
-      "loadc et -not/-permute sont incompatibles.",
+      "loadc est incompatible avec -not et avec -permute.",
       "loadc devrait être suivi d'une option -check.",
     // 31
       "le graphe doit être simple et non orienté, essayez -check info.",

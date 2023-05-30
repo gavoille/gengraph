@@ -16,4 +16,7 @@ ftest_t ftest_minus, ftest_minus_id, ftest_unique, ftest_minor, ftest_minor_inv,
 void ApplyFilter(int code, int index);
 
 
+extern graph* FAMILY; // graphe utilisé par les filtres
+
+
 #endif

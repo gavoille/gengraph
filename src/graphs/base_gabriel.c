@@ -47,13 +47,13 @@ int gabriel(query* Q)
 
 /*
   Une surface S de genre g orientée ou non, avec ou sans bord est
-  modélisée par un polygone convexe régulier P à p=4g cotés numérotés
+  modélisée par un polygone convexe régulier P à p=4g côtés numérotés
   de 0 à p-1 de manière alternée comme suit (on parle de polygone
   fondamental https://en.wikipedia.org/wiki/Fundamental_polygon). Le
-  coté 0 est positionné verticalement et le plus à droit. Une fois le
-  coté i positionné, le coté i+1 est, si i est pair, situé deux cotés
-  après le coté i en tournant dans le sens direct (le sens contraire
-  des aiguilles d'une montre), et si i est impair, situé deux cotés
+  côté 0 est positionné verticalement et le plus à droit. Une fois le
+  côté i positionné, le côté i+1 est, si i est pair, situé deux côtés
+  après le côté i en tournant dans le sens direct (le sens contraire
+  des aiguilles d'une montre), et si i est impair, situé deux côtés
   avant. Voir l'exemple suivant pour g=2.
 
                                    1
@@ -69,57 +69,57 @@ int gabriel(query* Q)
                                \_______/
                                    5
 
-  Les cotés sont appariés pour former les coutures de S. La surface S
+  Les côtés sont appariés pour former les coutures de S. La surface S
   possède donc 2g coutures. C'est la taille du tableau SETT.XYsurface
   codant la signature de S, c'est-à-dire la façon dont les coutures
   sont réalisées. Si l'on découpe S le long de ses coutures, alors on
-  obtient tout simplement P. Le coté i est apparié au coté i+1 si i
-  est pair, et au coté i-1 sinon. Dit autrement, le coté i est apparié
-  avec le coté i^1 (i xor 1 = inversion du bit de poids faible de
+  obtient tout simplement P. Le côté i est apparié au côté i+1 si i
+  est pair, et au côté i-1 sinon. Dit autrement, le côté i est apparié
+  avec le côté i^1 (i xor 1 = inversion du bit de poids faible de
   i). Les coutures sont numérotées de 0 à 2g-1, le numéro de la
-  couture du coté i étant simplement i>>1 (soit floor(i/2)). Les cotés
+  couture du côté i étant simplement i>>1 (soit floor(i/2)). Les côtés
   appariés doivent avoir la même longueur. Pour simplifier, on
-  supposera que tous les cotés de P sont de même longueur, soit
+  supposera que tous les côtés de P sont de même longueur, soit
   2sin(𝜋/p) en supposant que P est inscrit dans un cercle de rayon
   unité.
 
-  Chaque couture de numéro c correspond donc à l'appariement des cotés
+  Chaque couture de numéro c correspond donc à l'appariement des côtés
   2c et 2c+1. Elle possède une signature SETT.XYsurface[c] qui peut prendre
   trois valeurs (+1,-1,0) codant les trois façons de réaliser une
-  couture. La signature >0 signifie que les cotés 2c et 2c+1 sont
+  couture. La signature >0 signifie que les côtés 2c et 2c+1 sont
   recollés sans inversion (handle) comme dans une surface
-  orientable. La signature <0 signifie que les cotés 2c et 2c+1 sont
+  orientable. La signature <0 signifie que les côtés 2c et 2c+1 sont
   recollés avec une inversion (crosscap) comme dans une surface
-  non-orientable. Enfin, la signature =0 signifie que les cotés 2c et
+  non-orientable. Enfin, la signature =0 signifie que les côtés 2c et
   2c+1 forment un bord (ou trou) de la surface (border).
 
   On peut assembler des copies de P pour former un graphe de
   polygones. Ce graphe est a priori infini. Les sommets sont des
-  copies de P recollés par les cotés appariés (les coutures) après
+  copies de P recollés par les côtés appariés (les coutures) après
   rotation, translation voir renversement. Un polygone Q a autant de
-  voisins qu'il a de coté i qui ne correspond pas à un bord (il faut
+  voisins qu'il a de côté i qui ne correspond pas à un bord (il faut
   donc que SETT.XYsurface[i>>1] soit non nul). On va voir ci-après qu'on
   peut en fait limiter le graphe des polygones à un arbre d'environ
   g^O(g) polygones. Un chemin sur la surface correspond donc à un
   chemin dans le graphe des polygones, passant d'un polygone à un
   polygone voisin chaque fois qu'il tranverse une couture.
 
-  Pour obtenir le voisin R du coté i du polygone Q, on procède comme
+  Pour obtenir le voisin R du côté i du polygone Q, on procède comme
   suit (qui reste valide pour le disque hyperbolique):
 
   1) on fait une copie de Q, appelée R, qu'on supperpose à Q;
 
-  2) on fait une rotation de R correspondant à deux cotés du polygone
+  2) on fait une rotation de R correspondant à deux côtés du polygone
      (4𝜋/p) dans le sens direct si i est impair, et inverse si i est
-     pair, si bien que les cotés i de Q et i^1 de R sont confondus;
+     pair, si bien que les côtés i de Q et i^1 de R sont confondus;
 
-  3) on effectue une inversion de R autour du coté i de Q, soit une
-     symétrie par rapport au coté i. (Dans le cas hyperbolique, c'est
-     une inversion par rapport à le cercle représentant le coté i);
+  3) on effectue une inversion de R autour du côté i de Q, soit une
+     symétrie par rapport au côté i. (Dans le cas hyperbolique, c'est
+     une inversion par rapport à le cercle représentant le côté i);
 
   4) si la signature de la couture i>>1 est négative il faut de plus
      faire une symétrie axiale de R selon la perpendiculaire passant
-     par le coté i^1 (=renversement).
+     par le côté i^1 (=renversement).
 
   Sans avoir de preuve, on va supposer qu'une géodésique d'un point u
   à un point v sur la surface S correspond sur P (une fois S découpée)
@@ -130,16 +130,16 @@ int gabriel(query* Q)
   aussi supposer qu'une géodésique ne coupe jamais deux fois la même
   couture. Ainsi on peut restreindre le graphe des polygones à un
   arbre dont la racine est une copie de P et de profondeur <= 2g, avec
-  la restriction que polygone n'a pas de fils ni avec les cotés
+  la restriction que polygone n'a pas de fils ni avec les côtés
   correspondant avec une couture déjà utilisée par un de ces ancêtres
   (en particulier par son père si ce n'est pas la racine).
 
   Ainsi, chaque point u de P se retrouve copié dans chacun des
   polygones de l'arbre. On repère chaque copie par la suite des
-  numéros des cotés permettant de passer d'un polygone à son voisin,
+  numéros des côtés permettant de passer d'un polygone à son voisin,
   soit un chemin dans l'arbre des polygones. On supposera que les
-  chemins sont valides, c'est-à-dire qu'il ne contient pas de coté
-  correspondant à un bord et que deux cotés appariés ne se suivent
+  chemins sont valides, c'est-à-dire qu'il ne contient pas de côté
+  correspondant à un bord et que deux côtés appariés ne se suivent
   jamais.
 
   double surface_geodesic(point u,point v,int *C,point *D)
@@ -147,7 +147,7 @@ int gabriel(query* Q)
   // construit la géodésique allant du point u au point v(C). Renvoie
   // la longueur de la géodésique ou -1 si elle n'existe pas. Pour
   // qu'elle existe il faut que la droite entre u et v(C) traverse
-  // effectivement dans l'ordre les cotés indiqués par C. On renvoie
+  // effectivement dans l'ordre les côtés indiqués par C. On renvoie
   // également dans le tableau D (qui sera supposé de taille assez
   // grande) la liste des points d'intersections de u à v(C).
 
@@ -167,7 +167,7 @@ int surface_next(int *C)
   immédiatement après le chemin C, vu comme un compteur qu'on essaye
   d'incrémenter. Renvoie 1 si on a pu le faire, 0 sinon. Le chemin
   doit être valide en entrée. Le chemin C identifie la copie d'un
-  polygone en précisant la suite (terminée par -1) des cotés qu'il
+  polygone en précisant la suite (terminée par -1) des côtés qu'il
   faut traverser depuis le polygone racine pour y arriver.
 
   On utilise la fonction comme ceci:
@@ -194,7 +194,7 @@ int surface_next(int *C)
                                                C = 1 3 -1
 
   Comme on le voit, les chemins sont parcourus par longueur
-  croissante, puis par valeur (comme un entier écrit en base p=#coté
+  croissante, puis par valeur (comme un entier écrit en base p=#côté
   du polygone) lu de droit à gauche. Certains chemins générés peuvent
   mener au même polygone, comme [0 2] et [2 0] dans le cas d'un
   tore. Il y a donc 13 chemins valides, mais seulement 9 polygones
@@ -211,7 +211,7 @@ int surface_next(int *C)
   polynômes en g près. Comme il s'agit d'une permutation contrainte,
   on pourrait s'inspirer de l'algo de NextPermutation() qui serait
   bien plus efficace (en g! au lieu de g^g) et qui est le suivant: (il
-  faudrait en fait raisonner sur les coutures plutôt que les cotés)
+  faudrait en fait raisonner sur les coutures plutôt que les côtés)
 
   1. Trouver le plus grand index i tel que C[i] < C[i+1].
      S'il n'existe pas, la dernière permutation est atteinte.
@@ -226,16 +226,16 @@ int surface_next(int *C)
      0]. Il faudrait arriver à n'en prendre qu'un seul ou le rendre
      canonique.
 
-  2. Certaines successions de cotés ne peuvent correspondre à un plus
+  2. Certaines successions de côtés ne peuvent correspondre à un plus
      court chemin. La distance la plus grande dans un polygone inscrit
      dans un cercle de rayon 1 est 2. Cela interdit a priori des
-     successions de cotés, comme la succession de trois cotés
+     successions de côtés, comme la succession de trois côtés
      diamétralement opposés.
 */
 {
   static int F[SURFACEMAX]; // F[c]=fréquence des coutures de C[]
   static int ok=0; // ok=vrai ssi le chemin courant est valide
-  static int p; // p=nombre de cotés du polygone, p>=4
+  static int p; // p=nombre de côtés du polygone, p>=4
 
   int i,j,c,z;
 
@@ -249,7 +249,7 @@ int surface_next(int *C)
 
     // ici on suppose qu'on a pas réussit à incrémenter aucune des
     // valeurs d'indice < i, que F[] et ok sont à jour. On essaye
-    // d'incrémenter C[i] de sorte que le nouveau coté C[i] ne soit ni
+    // d'incrémenter C[i] de sorte que le nouveau côté C[i] ne soit ni
     // un bord ni corresponde à une couture déjà utilisée.
 
     if(C[i]<0){ // on arrive à la fin du chemin courant
@@ -257,21 +257,21 @@ int surface_next(int *C)
       C[i+1]=-1; // il reste à mettre à jour C[i] qui vaut ici -1
     }
 
-    // ici on cherche le plus petit coté après C[i] (modulo p) qui
-    // n'est pas un bord. On passe en revue tous les cotés possibles.
+    // ici on cherche le plus petit côté après C[i] (modulo p) qui
+    // n'est pas un bord. On passe en revue tous les côtés possibles.
     // Il faut répéter le for(j=...) p fois si C[i]=-1, sinon p-1 fois
     // pour ne pas retomber sur C[i]. NB: on entre toujours dans le
     // for(j=...) car p>1, et à la fin de la boucle, on a toujours
     // C[i]<>c.
 
     c=C[i]; // c=C[i] initial
-    z=1; // z=vrai si le coté trouvé est > c (sinon on est passé par 0)
+    z=1; // z=vrai si le côté trouvé est > c (sinon on est passé par 0)
     for(j=(C[i]>=0);j<p;j++){ // répète p ou p-1 fois
       C[i]++;
       if(C[i]==p) C[i]=z=0; // il faudra incrémenter C[i+1] (retenue)
-      if(SETT.XYsurface[C[i]/2]) break; // on a trouvé un coté qui n'est pas un bord
+      if(SETT.XYsurface[C[i]/2]) break; // on a trouvé un côté qui n'est pas un bord
     }
-    if(j==p) return ok=0; // on a pas trouvé de coté valide
+    if(j==p) return ok=0; // on a pas trouvé de côté valide
 
     // on met à jour F[] et ok car on a modifié C[i]
     if(c>=0){ // enlève la couture initiale, si elle existe
@@ -282,10 +282,10 @@ int surface_next(int *C)
     F[C[i]/2]++; // ajoute la nouvelle couture
     ok &= (F[C[i]/2]<=1); // met à jour ok qui peut rester constant ou passer à faux
 
-    if(z){ // on a trouvé le coté sans boucler (incrément sans retenue)
+    if(z){ // on a trouvé le côté sans boucler (incrément sans retenue)
       if(ok) return 1; // on a terminé
       i=0; // on aurait du finir ici, mais ok=0, donc on recommence
-    }else i++; // on a trouvé un coté mais il y a eut une retenue (-> i+1)
+    }else i++; // on a trouvé un côté mais il y a eut une retenue (-> i+1)
   }
 
 }
@@ -303,7 +303,7 @@ point surface_image(point u, int *C)
   Donne les coordonnées du point u(C) correspondant à la copie de u en
   suivant le chemin C dans l'arbre des polygones. C est une suite
   d'entiers terminée par -1 et supposé valide. En particulier elle ne
-  contient aucun coté qui est un bord. L'algorithme est en complexité
+  contient aucun côté qui est un bord. L'algorithme est en complexité
   O(|C|).
 
   Algorithme: On se déplace de polygone en polygone suivant le chemin
@@ -311,23 +311,23 @@ point surface_image(point u, int *C)
   courant est repéré par trois éléments:
 
     (1) son centre (x,y);
-    (2) son décalage d (d=numéro de coté du polygone le + à droit);
+    (2) son décalage d (d=numéro de côté du polygone le + à droit);
     (3) son orientation s (s=1 pour le sens direct, s=-1 sinon).
 
   Au départ, x=y=0, d=0, et s=1. L'objectif est donc de mettre à jour
   le centre, le décalage et l'orientation pour le polygone voisin en
-  traversant le coté i. Une fois le polygone final calculé (centre,
+  traversant le côté i. Une fois le polygone final calculé (centre,
   décalage, orientation), on calcule les coordonnées de v dans ce
   polygone là. Pour cela on effectue une rotation dont l'angle dépend
   du décalage d et dont le sens (direct ou non) dépend de
   l'orientation s.
 
-  Pour trouver de numéro de secteur j correspondant au coté de numéro
-  i, c'est-à-dire l'entier j de [0,2p[ tel que le coté i est la corde
+  Pour trouver de numéro de secteur j correspondant au côté de numéro
+  i, c'est-à-dire l'entier j de [0,2p[ tel que le côté i est la corde
   du cône d'angle compris entre j*2𝜋/p et (j+1)*2𝜋/p, il suffit
   d'échanger les deux derniers bits de i:
 
-                         coté    T   secteur
+                         côté    T   secteur
 
                          ...00  <->  ...00
                          ...01  <->  ...10
@@ -335,7 +335,7 @@ point surface_image(point u, int *C)
                          ...11  <->  ...11
 
   Et bien sûr la même transformation, notée T, permet de passer du
-  numéro de secteur j au numéro de coté i. On a donc i=T(T(i)).
+  numéro de secteur j au numéro de côté i. On a donc i=T(T(i)).
   L'échange des deux derniers bits de la variable i peut se faire
   ainsi:
 
@@ -343,23 +343,23 @@ point surface_image(point u, int *C)
      Méthode 2: int const T[]={0,-1,1,0}; j=i+T[i&3];
 
   Pour calculer le nouveau décalage d' du polygone P' voisin par le
-  coté i d'un polygone P de décalage courant d et d'orientation s, on
+  côté i d'un polygone P de décalage courant d et d'orientation s, on
   peut faire ainsi. On imagine qu'on se déplasse du centre de P au
-  centre de P' en traversant le coté i de P. On arrive alors par le
-  coté i'=i^1 de P'. Si j est un numéro de secteur, on note opp(j) le
+  centre de P' en traversant le côté i de P. On arrive alors par le
+  côté i'=i^1 de P'. Si j est un numéro de secteur, on note opp(j) le
   numéro de secteur opposé à j. Il ne dépend pas de l'orientation.
-  Bien sûr on a opp(j)=(j+p/2)%p où p est le nombre de cotés des
+  Bien sûr on a opp(j)=(j+p/2)%p où p est le nombre de côtés des
   polygones. Le secteur correspondant à d' vaut alors:
 
           ( opp(T(i')) + T(d)-T(i) + p/2 )%p  si s'=s
           ( opp(T(i')) + T(i)-T(d) + p/2 )%p  sinon
 
   Pour les décalages (d), on a donc a priori intérêt à travailler avec
-  les numéros de secteur plutôt que les numéros de coté.
+  les numéros de secteur plutôt que les numéros de côté.
 */
 {
-  static int const T[]={0,-1,1,0}; // transformation coté <-> secteur
-  int const p=2*SETT.XYsurfacesize; // p=nombre de coté du polygone
+  static int const T[]={0,-1,1,0}; // transformation côté <-> secteur
+  int const p=2*SETT.XYsurfacesize; // p=nombre de côté du polygone
   double const a0=M_2PI/p; // a0=angle du segment reliant deux centres de polygones voisins
   double const r0=2*cos(a0/2); // r0=distance entre deux centres de polygones voisins
 
@@ -368,12 +368,12 @@ point surface_image(point u, int *C)
 
   // configuration du polygone courant
   double x=0,y=0; // x,y=position du centre
-  int d=0; // d=numéro de coté vertical le plus à droite
+  int d=0; // d=numéro de côté vertical le plus à droite
   int s=1; // s=orientation
 
   // calcule la position du centre du polygone déterminé par le chemin C
-  for(t=0;C[t]>=0;t++){ // pour chaque coté C[t]
-    i=C[t]; // i=coté courant
+  for(t=0;C[t]>=0;t++){ // pour chaque côté C[t]
+    i=C[t]; // i=côté courant
     j=i+T[i&3]; // j=numéro de secteur
     a=s*a0*(j-d); // a=angle du segment reliant le centre courant au prochain
     x += r0*cos(a);

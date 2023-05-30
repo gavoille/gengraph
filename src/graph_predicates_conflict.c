@@ -2,6 +2,7 @@
 #include "settings.h"
 #include "graph_adjacency.h"
 #include "path_finding.h"
+#include "graph_output.h"
 
 
 #define LCONF 9  /* nb de bits pour coder un sommet dans le graphe des conflits */
@@ -535,7 +536,7 @@ int PS1(graph* G, path* P, int version)
         recLevel_debug=1;
         lineNum_debug=SETT.pos;
         int u,v;
-        if(G==SETT.GF) recLevel_debug=lineNum_debug=0;
+        if(G==GRAPH.GF) recLevel_debug=lineNum_debug=0;
         printf("\n");
         PRINTS;printf("version=%i G=%p n=%i ",version,G,G->n);PRINTT(P->P,P->n);
         PRINTS;printf("G=");
@@ -981,7 +982,7 @@ int PS1(graph* G, path* P, int version)
  fin_ps1: /* termine l'algo avec goodxy=0 ou 1 */
 
   if(version>0){ /* affichage et libération du graphe des conflits */
-    if((!goodxy)&&(G==SETT.GF)) PrintConflit(&c); /* G=SETT.GF => affiche que le 1er niveau de récurrence */
+    if((!goodxy)&&(G==GRAPH.GF)) PrintConflit(&c); /* G=GRAPH.GF => affiche que le 1er niveau de récurrence */
     /* efface la liste des composantes maximales */
     for(u=0;u<c.ncmax;u++) free(c.cmax[u]);
     /* efface le graphe des conflits */

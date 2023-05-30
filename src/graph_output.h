@@ -14,10 +14,6 @@
    valeur est élevée, plus les sommets paraissent petits et les arêtes
    fines et longues */
 
-extern double VSIZESTD, // taille standard des sommets
-  VSIZEXY, // taille des sommets pour les graphes géométriques
-  LEN; // longueur des arêtes avec dot neato
-
 
 /* codes pour les formats de sortie possibles */
 enum {
@@ -33,6 +29,26 @@ enum {
 };
 
 
+typedef struct {
+  int NF;    // nb de sommets du graphe final (donc après suppression)
+  int *V;    // étiquette des sommets, en principe V[i]=i
+  int *VF;   // VF[j] est l'indice i du j-ème sommet non supprimé
+  int *INC;  // INC[i]=deg(i). Si =0, alors i est un sommet isolé
+  graph *GF; // graphe pour l'option -check
+} main_graph_data;
+
+extern main_graph_data GRAPH;
+
+
+typedef struct {
+  double vSizeStd, // taille standard des sommets
+    vSizeXY, // taille des sommets pour les graphes géométriques
+    len; // longueur des arêtes avec dot neato
+} view_settings;
+
+extern view_settings VIEW;
+
+
 typedef struct { // pour définir une arête avec Out(i,j) sous le format F_userdot
   adjacency_t *adj; // nom de la fonction d'adjacence
   int i,j;          // dernière arête calculée par adj(i,j)
@@ -40,7 +56,6 @@ typedef struct { // pour définir une arête avec Out(i,j) sous le format F_user
 } userdot_data;
 
 extern userdot_data USERDOT;
-
 
 
 void Out(query* Q);

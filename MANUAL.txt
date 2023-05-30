@@ -268,14 +268,14 @@ OPTIONS
 
 ....  ``-redirect <p>``
 
-         Redirige chaque arête uniformément avec probabilité p. Plus
+         Redirige chaque arête uniformément avec probabilité ``p``. Plus
          précisément, si {i,j} est une arête du graphe original G, alors
          avec probabilité p l'arête affichée est {i,k} au lieu de {i,j}
          où k est un sommet choisi uniformément parmi les sommets du
          graphe G. Si l'arête {i,j} est supprimée par [[``-dele``]] ou si
          le sommet i est supprimé par [[``-delv``]], la redirection n'a
          pas lieu. Cette option est appliquée après l'option [[``-not``]].
-         Le graphe G tient donc compte de -not avant de rediriger ses
+         Le graphe G tient donc compte de ``-not`` avant de rediriger ses
          arêtes.
 
 ....  ``-star <n>``

@@ -85,14 +85,13 @@ enum {
 query *new_query(void);
 void free_query(query* Q);
 
-int InitXY(query* Q);
-int LoadXY(query* Q, cstring file);
-
-double PosAspect(query const* Q);
-void BoundingBox(query const* Q);
-
 void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d, cstring f);
 void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d);
+
+
+// Dans query_xy.c
+double PosAspect(query const* Q);
+int InitXY(query* Q);
 
 
 #endif

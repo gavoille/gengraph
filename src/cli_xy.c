@@ -84,7 +84,7 @@ static void PutXYParams(XYParams par)
       }
       if (g % 2 == 1) FatalError(45); // problème si g est impaire
       SETT.XYsurfacesize = g;
-      SETT.XYpoly = 2 * g; // nombre de cotés du polygone = genre
+      SETT.XYpoly = 2 * g; // nombre de côtés du polygone = genre
       SETT.XYratio = 1.; // polygone régulier
 
     } else {

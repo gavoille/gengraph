@@ -466,7 +466,7 @@ int wpsl(query* Q)
       // Parcourt chacun des 4 bords (i=0..3) de B selon les
       // coordonnées croissantes pour déterminer si c[i] existe ou pas
       // dans Z. Pour chaque coin rencontré on met à jour ses 2 blocs
-      // incidents coté B avec un certain bloc b[i']. Lorsqu'on
+      // incidents côté B avec un certain bloc b[i']. Lorsqu'on
       // atteint c[i], on met à jour aussi les 2 blocs externes à B si
       // c[i] est nouveau. Après c[i], on continue la mise à jour mais
       // avec un autre bloc b[i"]. On n'a pas à mettre à jour les
@@ -477,10 +477,10 @@ int wpsl(query* Q)
       // C[c1] = coin inférieur de B sur bord i
       // C[c2] = coin supérieur de B sur bord i
       // C[c3] = prochain coin sur bloc B[i2] sur bord i        j
-      // B[i0] = bloc coté B sur bord i avant C                 ^          B
+      // B[i0] = bloc côté B sur bord i avant C                 ^          B
       // B[i1] = bloc adjacent à B sur bord i avant C        i3 │ i2    i0 │ i3
       // B[i2] = bloc adjacent à B sur bord i après C       B ──C──      ──C──> j
-      // B[i3] = bloc coté B sur bord i après C              i0 │ i1    i1 │ i2
+      // B[i3] = bloc côté B sur bord i après C              i0 │ i1    i1 │ i2
       // b[b1] = bloc remplaçant B pour C si avant c[i]
       // b[b2] = bloc remplaçant B pour C si après c[i]
       // propriété: c3=(c1+2)&3, i1=b1=c1, i2=b2=c2, i3=c3 et i0=(i2+2)&3
@@ -597,7 +597,7 @@ int wpsl(query* Q)
          extrémité de i est au-dessous de la plus grande extrémité de
          i', soit i1<i1'<i2<i2'. Dans les autres cas, c'est B'->B.
 
-         Adjacence pour le coté 0 du bloc B:
+         Adjacence pour le côté 0 du bloc B:
 
          1: B -> B'   2: B -> B'   3: B -> B'   4: B <- B'   5: B <- B'
          +───++──+    +───++──+         +──+    +───+        +───++──+

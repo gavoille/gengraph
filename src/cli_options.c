@@ -42,7 +42,7 @@ bool ParseVariousOptions(query* Q)
     Q->directed = true;
     Q->loop = 1;
   } CASE_ARG("-header") {
-    SETT.header = 1;
+    SETT.header = true;
   } CASE_ARG("-vsize") {
     SETT.vSize = 1;
   } CASE_ARG("-fast") {
@@ -67,7 +67,7 @@ bool ParseVariousOptions(query* Q)
     CheckHelp(1);
     if (false) {
     } CASE_ARG("len") {
-      LEN = atof(NextArg("p"));
+      VIEW.len = atof(NextArg("p"));
     } CASE_ARG("filter") {
       SETT.dotfilter = NextArg("f"); // pointe sur le nom du filtre
     } CASE_ARG("scale") {

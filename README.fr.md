@@ -41,7 +41,8 @@ Utilisez la cible `uninstall` pour désinstaller le programme.
 - Un compilateur prenant en charge les extensions GNU
   (par ex. GCC ou Clang)
 - GNU Make
-- Graphviz *(facultatif)*
+- Graphviz *(optionnel)*
+- *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
 
 Les cibles `install` et `uninstall` utilisent des fonctionnalités
 de GNU Bash. Vous devrez peut-être fournir `SHELL=bash` à Make

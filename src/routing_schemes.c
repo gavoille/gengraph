@@ -1,7 +1,8 @@
 #include "routing_schemes.h"
 #include "settings.h"
-#include "cli.h"
 #include "graph_adjacency.h"
+#include "graph_output.h"
+#include "cli.h"
 
 
 #define FAIL_ROUTING -1000000 // constante suffisamment <0 pour provoquer un échec de routage
@@ -32,7 +33,7 @@ void RS_Start(cstring nom, cstring type, graph* G)
   free_param_dfs(X);
   if(c!=1) FatalError(11); // il doit être connexe
   printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
-  int *R=SortGraph(SETT.GF,1);
+  int *R=SortGraph(GRAPH.GF,1);
   printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
   printf("- #nodes: %i\n",G->n);
   printf("- #edges: %i\n",G->m); // G->m est a jour
@@ -456,7 +457,7 @@ int hash_prime(int u)
   premier (on pourrait aussi utiliser 2^61-1 qui est premier). Il faut
   0<=u<=p. Si u<0, alors les constantes A,B (qui accélèrent les
   calculs) sont initialisées et on renvoie -1.  On prend la fonction
-  de hashage de Carter & Wegman (1978) avec h(u)=(A*u+B) mod p (puis
+  de hachage de Carter & Wegman (1978) avec h(u)=(A*u+B) mod p (puis
   h(u)%k) où A,B sont dans [0,p[ et A impair. Il est important de
   faire les calculs en "unsigned long" car la valeur A*x+B dépasse 32
   bits en général. Sinon, le calcul de (A*x+B)%p est erroné (s'il est
@@ -942,7 +943,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
        distance à u. On s'en sert plus tard pour accélérer la
        suppression dans R[u] des sommets v déjà dans S[u] (lire
        commentaires sur le remplissage de R[u]). NB: si aucun sommet
-       n'est de hash = i (mauvaise fonction de hashage !), alors
+       n'est de hash = i (mauvaise fonction de hachage !), alors
        S[u]->vpd<0. */
     for(j=1;(j<X->n)&&(S[u]->n<t);j++){ /* pour chaque v du bfs(), v<>u */
       /* lorsque S[u] contient t sommets, on peut s'arrêter. */

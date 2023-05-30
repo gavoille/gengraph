@@ -60,6 +60,10 @@ int InitVertex(int n, double p)
 
 void GeneratorCore(query* Q)
 {
+  if (SETT.loadc) {
+    if (SETT.permute || Q->not) FatalError(29); // options incompatibles
+  }
+
   int i,j,k;
 
   /* initialisation du graphe, calcule Q->n avant la suppression
@@ -70,7 +74,14 @@ void GeneratorCore(query* Q)
   if(Q->adj(Q)&&(Q->error)) FatalError(Q->error); // exécute l'init, vérifie code erreur
   if(Q->n<0) Q->n=0; // ne devrait jamais arriver
 
-  if(SETT.loadc){ SETT.GF=Q->G; GRAPH.NF=Q->n; Q->adj=NULL; return; } // saute la génération d'arêtes
+  if(SETT.loadc){
+    /* Dans le cas SETT.loadc on ne fait pas adj(Q) avec QUERY_END,
+       c'est-à-dire load(Q) car sinon load(Q) va libérer le graphe
+       Q->G. Or on veut conserver GRAPH.GF=Q->G précisément. */
+    GRAPH.GF=Q->G; GRAPH.NF=Q->n;
+    Q->adj=NULL;
+    return; // saute la génération d'arêtes
+  }
   if(SETT.pos && Q->xpos==NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
   if(abs(SETT.label)==1) SETT.permute=0; // si on souhaite les labels d'origine, on ne permute rien
 
@@ -81,8 +92,8 @@ void GeneratorCore(query* Q)
   for(j=0;j<GRAPH.NF;j++) GRAPH.INC[GRAPH.VF[j]]=0; // au départ que des sommets isolés (=deg 0)
 
   /* constantes pour accélérer les tests de la boucle principale */
-  long const seuil_edge=(1.0-SETT.dele)*RAND_MAX; // dans [0,RAND_MAX]
-  long const seuil_redirect=(double)(SETT.redirect)*RAND_MAX; // dans [0,RAND_MAX]
+  long const edge_threshold=(1.-SETT.dele)*RAND_MAX, // dans [0,RAND_MAX]
+    redirect_threshold=(double)SETT.redirect*RAND_MAX; // dans [0,RAND_MAX]
 
   /*
     Génère les adjacences i-j en tenant compte des sommets isolés et
@@ -105,16 +116,14 @@ void GeneratorCore(query* Q)
 
     /* ne teste que les arêtes de Q->G en O(m+n) */
 
-    int const redirect=(SETT.redirect!=0);
-
     for(i=0;i<Q->n;i++) // pour tous les sommets
       if(GRAPH.V[i]>=0)       // si le sommet i existe
         for(int t=0,d=Q->G->d[i];t<d;t++){
           j=Q->G->L[i][t]; if((Q->G->sym)&&(j<i)) continue; // il faut i<j si Q->G symétrique
           if((GRAPH.V[j]>=0)&&((!Q->directed)||(i!=j)||(Q->loop))) // si j existe ...
-            if(random()<=seuil_edge){
-              if(redirect){ // si redirection
-                j=(random()<=seuil_redirect)? randomu(Q->n) : j;
+            if(random()<=edge_threshold){
+              if(SETT.redirect){ // si redirection
+                if(random()<=redirect_threshold) j=randomu(Q->n);
                 if((GRAPH.V[j]<0)||(j==i)) continue; // prochain voisin
               }
               GRAPH.INC[i]++; // un voisin de plus pour i
@@ -127,24 +136,22 @@ void GeneratorCore(query* Q)
 
     /* teste et affiche les O(n^2) arcs ou arêtes possibles */
 
-    int const noredirect=(SETT.redirect==0);
-
     for(i=0;i<Q->n;i++)    // pour tous les sommets
       if(GRAPH.V[i]>=0){         // si le sommet i existe
         for(j=(Q->directed)?0:i+(Q->loop==0);j<Q->n;j++) // pour tous les j>i
           if((GRAPH.V[j]>=0)&&((!Q->directed)||(i!=j)||(Q->loop))) // si j existe ...
-            if(random()<=seuil_edge){
+            if(random()<=edge_threshold){
               Q->code=QUERY_ADJ; Q->i=i,Q->j=j; Q->adj(Q);
               Q->a |= (Q->loop==2)&&(i==j)? 1 : 0; // si boucle forcée
               if((Q->a&1)!=(Q->not? 1 : 0)){
                 // ici l'arête i-j devrait être sortie
-                if(noredirect){ // si pas de redirection d'arête
+                if(!SETT.redirect){ // si pas de redirection d'arête
                   GRAPH.INC[i]++; // un voisin de plus pour i
                   GRAPH.INC[j]++; // un voisin de plus pour j
                   Q->i=i,Q->j=j; // ici Q->code=QUERY_ADJ
                   Out(Q); // sort l'arête i-j
                 }else{ // on redirige l'arête i-j vers i-k
-                  k=(random()<=seuil_redirect)? randomu(Q->n) : j;
+                  k=(random()<=redirect_threshold)? randomu(Q->n) : j;
                   if((GRAPH.V[k]>=0)&&(k!=i)){
                     /* on affiche l'arête que si k existe et si k<>i.
                        Attention ! il ne faut toucher ni à i ni à j */
@@ -170,11 +177,11 @@ void GeneratorCore(query* Q)
     if((GRAPH.V[Q->i]>=0)&&(!GRAPH.INC[Q->i])){ Q->code=QUERY_ISOL; Out(Q); }
 
   // fin de l'affichage, doit être fait avant adj() avec QUERY_END
-  Q->code=QUERY_END; Out(Q); // NB: calcule SETT.GF si SETT.check
+  Q->code=QUERY_END; Out(Q); // NB: calcule GRAPH.GF si SETT.check
 
   if((SETT.check)&&(SETT.pos)){ // mémorise Q->xpos,Q->ypos qui vont être supprimés par adj() avec QUERY_END
-    ALLOCZ(SETT.GF->xpos,GRAPH.NF,Q->xpos[GRAPH.VF[_i]]);
-    ALLOCZ(SETT.GF->ypos,GRAPH.NF,Q->ypos[GRAPH.VF[_i]]);
+    ALLOCZ(GRAPH.GF->xpos,GRAPH.NF,Q->xpos[GRAPH.VF[_i]]);
+    ALLOCZ(GRAPH.GF->ypos,GRAPH.NF,Q->ypos[GRAPH.VF[_i]]);
   }
 
   free(GRAPH.V);

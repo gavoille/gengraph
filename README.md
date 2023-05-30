@@ -39,6 +39,7 @@ Use the `uninstall` target to uninstall.
 - A compiler supporting GNU extensions (e.g. GCC or Clang)
 - GNU Make
 - Graphviz *(optional)*
+- *(On a GNU environment with glibc version < 2.36)* libbsd
 
 The `install` and `uninstall` targets use features of GNU Bash.
 You may need to give `SHELL=bash` to Make when invoking them.

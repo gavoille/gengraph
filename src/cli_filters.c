@@ -65,7 +65,7 @@ static void PutFilterParams(FilterParams par, int retCode)
 
 void ParseFilterArgs(void)
 {
-  SETT.family = File2Graph(NextArg("famille"), 2); // lit une famille ou un graphe
+  FAMILY = File2Graph(NextArg("famille"), 2); // lit une famille ou un graphe
 
   if (SETT.fParam == NULL) ALLOC(SETT.fParam, PARAMSIZE);
 
@@ -123,7 +123,7 @@ void ParseFilterArgs(void)
     FILTER_PARAMS(iso, PARAMS_GRAPH, 34),
     FILTER_PARAMS(minus, PARAMS_GRAPH, 2),
     FILTER_ALIAS(minus-id, minus_id, PARAMS_GRAPH, 10),
-    // alias
+    // Alias
     FILTER_ALIAS(connected, component, PARAMS_RANGE, .range = "1"),
     FILTER_ALIAS(bipartite, gcolor, PARAMS_RANGE, .range = "<3"),
     FILTER_ALIAS(isforest, forest, PARAMS_RANGE, .range = "t"),

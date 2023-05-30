@@ -64,7 +64,7 @@ _build/gengraph.html: _build/tools/generate-html-manual tools/manual-template.ht
 _build/tools/generate-html-manual: CFLAGS += -iquote src
 _build/tools/generate-html-manual: $(OBJDIR)/manual_parsing.o
 _build/tools/%: tools/%.c | _build/tools/
-	echo "Compiling $@..."
+	echo "Compiling $@... Command is: $(LINK.c) $^ $(LDLIBS) -o $@"
 	$(LINK.c) $^ $(LDLIBS) -o $@
 
 $(BINDIR)/ _build/tools/:

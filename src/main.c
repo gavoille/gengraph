@@ -58,7 +58,7 @@ int main(int argc, cstring argv[])
 
   if (CLI.argc <= 1) Help();
 
-  TopChrono(0); // intialise tous les chronomètres internes
+  TopChrono(0); // initialise tous les chronomètres internes
 
   SETT.seed = arc4random() & 0xFFFF; // initialisation vraiment aléatoire sur 16 bits
   srandom(SETT.seed); // graine sur 16 bits plus facile à recopier à la main
@@ -76,28 +76,21 @@ int main(int argc, cstring argv[])
       } CASE_ARG("-filter") {
         ParseFilterArgs();
       } CASE_ARG("-check") {
+        if (GRAPH.GF == NULL) {
+          FatalError(19); // pas de graphe à disposition
+        }
         ParseCheckArgs();
+        Check(Q);
+        SETT.check = CHECK_OFF;
       } else {
         FatalError(2, CLI.curArg); // option non reconnue
       }
-    } else if (!ParseGraphArgs(Q)) {
+    } else if (ParseGraphArgs(Q)) {
+      SETT.check = max(SETT.check, CHECK_ON); // FIXME : ceci est actuellement nécessaire pour que -check fonctionne
+      GeneratorCore(Q);
+    } else {
       FatalError(18, CLI.curArg); // nom de graphe non reconnu
     }
-  }
-
-  if (Q->adj == NULL && SETT.family == NULL) FatalError(19); // graphe non trouvé
-
-  if (SETT.family == NULL) { // dans le cas d'une option -filter, pas de génération à faire
-    if (SETT.loadc) {
-      if (SETT.permute || Q->not) FatalError(29); // options incompatibles
-      if (SETT.check <= CHECK_ON) FatalError(30); // manque -check
-    }
-
-    GeneratorCore(Q);
-  }
-
-  if (SETT.check) {
-    Check(Q);
   }
 
   free_query(Q), Q = NULL;

@@ -1,9 +1,6 @@
 #include "graph.h"
 
 
-main_graph_props GRAPH;
-
-
 graph* new_graph(int n)
 /*
   Renvoie un objet de type "graph". Les champs sont initialisés à
@@ -41,14 +38,14 @@ graph* new_graph(int n)
 void free_graph(graph* G)
 /*
   Libère G et tous ses tableaux. Dans le cas d'une famille G, chaque
-  graphe est aussi libéré (de manière récursive). Attention! il faut
-  que chaque G->L[u] et G->W[u] soit alloué s'ils sont non-nuls (à
+  graphe est aussi libéré (de manière récursive). Attention ! il faut
+  que chaque G->L[u] et G->W[u] soit alloué s'ils sont non nuls (à
   cause du FREE2).
 */
 {
   if(G==NULL) return;
 
-  /* Remarque: ce n'est pas grave de faire free() sur un ptr NULL */
+  /* Remarque : ce n'est pas grave de faire free() sur un ptr NULL */
 
   free(G->d);
   free(G->pint1);

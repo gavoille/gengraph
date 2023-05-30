@@ -95,23 +95,23 @@ inline double Norme_dxy(double dx, double dy)
 
   Principe pour le calcul de NORM_POLY: On considère un polygone
   convexe régulier centré sur l'origine de cercle inscrit de rayon
-  unité et orienté de sorte que son coté le plus à droit soit
-  vertical. Ce coté est numéroté 0, les autres successivement en
+  unité et orienté de sorte que son côté le plus à droit soit
+  vertical. Ce côté est numéroté 0, les autres successivement en
   tournant vers la gauche 1,2,...,(SETT.normPoly)-1. Notez que
-  SETT.normPoly>=3. Tout d'abord on cherche le numéro i du coté du
+  SETT.normPoly>=3. Tout d'abord on cherche le numéro i du côté du
   polygone qui est coupé par la demi-droite D partant de l'origine et
   passant par le point (x,y). Soit a l'angle de la droite D. L'angle
-  inférieur du coté i juste en dessous de D est i*p0-p0/2, où p0 est
+  inférieur du côté i juste en dessous de D est i*p0-p0/2, où p0 est
   l'angle entre deux coins consécutifs du polygone, c'est-à-dire
   i*p0-p0/2 <= a < i*p0+p0/2. On tourne (virtuellement) la figure à
-  droite de i cotés, soit d'un angle de i*p0, de sorte que coté i soit
+  droite de i côtés, soit d'un angle de i*p0, de sorte que côté i soit
   vertical.  Il intersecte alors la droite des abscisses en son milieu
   à l'abscisse 1 précisément. Le point d'intersection entre D et ce
-  coté est à distance h=1/cos(b) où b=a-i*p0 est l'angle entre D et le
-  milieu du coté i puisque h*cos(b)=1. La distance recherchée est
+  côté est à distance h=1/cos(b) où b=a-i*p0 est l'angle entre D et le
+  milieu du côté i puisque h*cos(b)=1. La distance recherchée est
   simplement hypot(x,y)/h = hypot(x,y)*cos(b). Notons qu'il n'est pas
   possible d'avoir cos(b)=0 puisque D ne peut être parallèle au i-ème
-  coté.
+  côté.
 
   La norme hyperbolique (NORM_HYPER) correspond à la distance
   hyperbolique par rapport à l'origine (0,0). Pour le calcul

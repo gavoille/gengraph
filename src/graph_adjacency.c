@@ -19,7 +19,7 @@ double distgone(query const* Q, int i, int p, int k, double w)
   Calcule la distance P_i(u,v) entre les points u=(Q->xpos[Q->i],
   Q->ypos[Q->i]) et v=(Q->xpos[Q->j], Q->ypos[Q->j]). Elle n'est pas
   symétrique en u et v. Il s'agit de la "distance p-gone" (un polygone
-  régulier à p cotés) relative à la direction i (axe d'angle i*2𝜋/k)
+  régulier à p côtés) relative à la direction i (axe d'angle i*2𝜋/k)
   entre les points d'indice u et v, restreint au cône de visibilité
   d'angle w*(p-2)*𝜋/p (d'angle w*𝜋 si p est infini, c'est-à-dire si
   p<3), avec w=0...1 (voir aussi la définition du thetagone dans
@@ -34,7 +34,7 @@ double distgone(query const* Q, int i, int p, int k, double w)
   sur un cercle de rayon unité. On remarque que l'angle (u,a_j) est
   indépendant du rayon du p-gone, il ne dépant que de j. En fait,
   l'angle (a_j,u,a_{j+1}) vaut la moitié de l'angle (a_j,c,a_{j+1}),
-  soit 𝜋/p. L'angle entre deux cotés consécutifs d'un p-gone vaut
+  soit 𝜋/p. L'angle entre deux côtés consécutifs d'un p-gone vaut
   (p-2)*𝜋/p.
 
   L'algorithme de calcul pour distgone(u,v) est le suivant:
