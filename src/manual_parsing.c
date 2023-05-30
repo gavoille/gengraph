@@ -57,10 +57,10 @@ extern inline bool is_pre_start(int indent, cstring line, int * pos);
 extern inline bool is_ul_start(int indent, cstring line);
 
 
-int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
+int replace(ReplacementState * state, ReplacementData const * data)
 {
-  cstring src = *src_ptr;
-  string dest = *dest_ptr;
+  cstring src = state->src;
+  string dest = state->dest;
   while (*src != '\0') {
     if (data->escape_str != NULL && has_prefix(src, data->escape_str)) {
       // La chaine d'échappement permet d'échapper n'importe quelle unité (qui a no_escape à false),
@@ -87,6 +87,10 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
         ++str_num;
       }
       if (str_num < data->nb_units) {
+        *dest = '\0';
+        if (data->plain_text_processor != NULL) {
+          dest = state->dest + sprintf(state->dest, "%s", data->plain_text_processor(state->dest).s);
+        }
         ReplUnit * unit = &data->units[str_num];
         int src_len = strlen(unit->src);
         while (unit->dest == NULL) {
@@ -128,8 +132,7 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
           }
         }
         dest += sprintf(dest, "%s", replacement);
-        *src_ptr = src;
-        *dest_ptr = dest;
+        *state = (ReplacementState){ .src = src, .dest = dest };
         return str_num;
       } else {
         *dest = *src;
@@ -139,32 +142,27 @@ int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data)
     }
   }
   *dest = '\0';
+  if (data->plain_text_processor != NULL) {
+    dest = state->dest + sprintf(state->dest, "%s", data->plain_text_processor(state->dest).s);
+  }
   for (int str_num = 0; str_num < data->nb_units; ++str_num) {
     ReplUnit * unit = &data->units[str_num];
     if (unit->callback != NULL) {
-      unit->opening_start_in_src = NULL;
-      unit->opening_start_in_dest = NULL;
+      unit->opening_start_in_src = NULL;  // Évite un plantage au cas où le contenu est réparti sur plusieurs lignes
+      unit->opening_start_in_dest = NULL; // TODO : gérer correctement les cas où le contenu est réparti sur plusieurs lignes
     }
   }
-  *src_ptr = src;
-  *dest_ptr = dest;
+  *state = (ReplacementState){ .src = src, .dest = dest };
   return -1;
 }
 
 string replace_all(cstring src, string dest, ReplacementData const * data)
 {
-  string initial_dest = dest;
-  while (replace(&src, &dest, data) >= 0) {}
-  return initial_dest;
+  ReplacementState state = { src, dest };
+  while (replace(&state, data) >= 0) {}
+  return dest;
 }
 
-
-parser_buf same_text(cstring text)
-{
-  parser_buf buf;
-  strcpy(buf.s, text);
-  return buf;
-}
 
 parser_buf gen_id(cstring text)
 {

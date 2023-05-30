@@ -1,16 +1,16 @@
 #include "manual_parsing.h"
 
 
-text_processor gen_html_id;
+text_processor escape_html, gen_html_id;
 
 
 static InitReplacementData(delimiters, (
     { "``", "<code>", "</code>" }, { "^^", "<sup>", "</sup>" }, { ",,", "<sub>", "</sub>" },
     { "*'*", "<strong>", "</strong>" }, { "/'/", "<em>", "</em>" }, { "+'+", "<big>", "</big>" },
     { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" }, { "/!\\", "<span class=\"warning\">", "</span>" },
-    { "[[[", "<a href=\"%s\">", "</a>", &same_text, true }, { "]]]", .no_escape = true },
+    { "[[[", "<a href=\"%s\">", "</a>", &escape_html, true }, { "]]]", .no_escape = true },
     { "[[", "<a href=\"#%s\">", "</a>", &gen_html_id }, { "]]" },
-  ), "\\");
+  ), "\\", &escape_html);
 
 
 parser_buf escape_html(cstring text)
@@ -23,9 +23,9 @@ parser_buf escape_html(cstring text)
 
 parser_buf html_preprocessor(cstring text)
 {
-  parser_buf buf1 = escape_html(text), buf2;
-  replace_all(buf1.s, buf2.s, &delimiters);
-  return buf2;
+  parser_buf buf;
+  replace_all(text, buf.s, &delimiters);
+  return buf;
 }
 
 parser_buf gen_html_id(cstring text)

@@ -38,11 +38,10 @@ int sprint_delims_stack(string buf)
 
 parser_buf cli_preprocessor(cstring text)
 {
-  cstring text_ptr = text;
   parser_buf buf;
-  string buf_ptr = buf.s + sprint_delims_stack(buf.s);
+  ReplacementState replState = { text, buf.s + sprint_delims_stack(buf.s) };
   int delim_num;
-  while ((delim_num = replace(&text_ptr, &buf_ptr, &delimiters)) >= 0) {
+  while ((delim_num = replace(&replState, &delimiters)) >= 0) {
     ReplUnit * unit = &delimiters.units[delim_num];
     if (unit->closing_dest != NULL && strempty(unit->closing_dest)) {
       if (unit->opening_start_in_src != NULL) {
@@ -51,14 +50,14 @@ parser_buf cli_preprocessor(cstring text)
         ++delims_stack_len;
       } else {
         delims_stack_pop();
-        buf_ptr += sprint_delims_stack(buf_ptr);
+        replState.dest += sprint_delims_stack(replState.dest);
       }
     }
   }
-  if (buf_ptr > buf.s && buf_ptr[-1] == '\n') {
-    sprintf(buf_ptr - 1, "\33[0m\n");
+  if (replState.dest > buf.s && replState.dest[-1] == '\n') {
+    sprintf(replState.dest - 1, "\33[0m\n");
   } else {
-    sprintf(buf_ptr, "\33[0m");
+    sprintf(replState.dest, "\33[0m");
   }
   return buf;
 }

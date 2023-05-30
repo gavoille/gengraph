@@ -26,6 +26,7 @@ typedef struct {
   int nb_units;
   ReplUnit * units;
   cstring escape_str;
+  text_processor * plain_text_processor;
 } ReplacementData;
 
 #define InitReplacementData(var_name, strs, ...) \
@@ -34,6 +35,11 @@ typedef struct {
     (ReplUnit[]){ va_args(strs) }, \
     __VA_ARGS__ \
   }
+
+typedef struct {
+  cstring src;
+  string dest;
+} ReplacementState;
 
 
 bool has_prefix(cstring str, cstring prefix);
@@ -58,10 +64,9 @@ inline bool is_ul_start(int indent, cstring line)
 { return indent >= 8 && has_prefix(line + indent, "• "); }
 
 
-int replace(cstring * src_ptr, string * dest_ptr, ReplacementData const * data);
+int replace(ReplacementState * state, ReplacementData const * data);
 string replace_all(cstring src, string dest, ReplacementData const * data);
 
-parser_buf same_text(cstring text);
 parser_buf gen_id(cstring text);
 
 
