@@ -49,9 +49,9 @@ clean:
 split: _build/tools/split-gengraph_c
 	./$<
 
-$(BINDIR)/gengraph: $(OBJ) | $(BINDIR)/
+$(BINDIR)/gengraph: $(OBJ) _build/tools/dependencies | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
-	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
+	$(LINK.o) `_build/tools/dependencies --libs` $(OBJ) $(LDLIBS) -o $@
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo "Copying $<..."
@@ -89,9 +89,9 @@ $(OBJDIR)/obj-start: | $(OBJDIR)/
 	touch $@
 .INTERMEDIATE: $(OBJDIR)/obj-start
 
-$(OBJDIR)/%.o: src/%.c | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps/%.dep) $(OBJDIR)/obj-start
+$(OBJDIR)/%.o: src/%.c _build/tools/dependencies | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps/%.dep) $(OBJDIR)/obj-start
 	echo "Compiling $<..."
-	$(COMPILE.c) $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
+	$(COMPILE.c) `_build/tools/dependencies --cflags` $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
 
 .ONESHELL:
 
