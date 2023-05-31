@@ -1,4 +1,4 @@
-#include "cli.h"
+#include "cli_options.h"
 #include "settings.h"
 #include "range.h"
 #include "filters.h"
@@ -16,22 +16,25 @@ typedef struct {
 
 static void PutFilterParams(FilterParams par, int retCode)
 {
-  SETT.ftest = par.ftest;
+  ALLOC(FQ.param, PARAMSIZE);
+  FQ.pvalue = false; // par défaut, on n'affiche pas la valeur mais les graphes
+
+  FQ.ftest = par.ftest;
 
   switch (par.paramsType) {
   case PARAMS_RANGE:
     if (par.range == NULL) {
-      ReadRange(NextArg("valeur"), SETT.fParam->i);
+      ReadRange(NextArg("valeur"), FQ.param->i);
       ApplyFilter(retCode, CLI.curArgNum - 1);
       return;
     }
-    ReadRange(par.range, SETT.fParam->i);
+    ReadRange(par.range, FQ.param->i);
     break;
 
   case PARAMS_GRAPH:
-    SETT.fParam->G = File2Graph(NextArg("F2 ou H"), par.graphFlags);
+    FQ.param->G = File2Graph(NextArg("F2 ou H"), par.graphFlags);
     ApplyFilter(retCode, -1);
-    free_graph(SETT.fParam->G);
+    free_graph(FQ.param->G);
     return;
 
   case PARAMS_SPECIAL:
@@ -47,10 +50,10 @@ static void PutFilterParams(FilterParams par, int retCode)
         SETT.cParam->i[2 * c] = atoi(NextArg("u_i"));
       }
     } CASE_FILTER(unique) {
-      SETT.fParam->i[0] = 0;
+      FQ.param->i[0] = 0;
     } CASE_FILTER(cycle) {
       retCode = 1 - retCode;
-      ReadRange(par.range, SETT.fParam->i);
+      ReadRange(par.range, FQ.param->i);
     } else {
       DEBUG(
         printf("[DEBUG] Le cas -filter %s est censé avoir des paramètres spéciaux…!!!\n", par.name);
@@ -60,16 +63,13 @@ static void PutFilterParams(FilterParams par, int retCode)
   }
 
   ApplyFilter(retCode, -1);
+  free(FQ.param), FQ.param=NULL;
 }
 
 
 void ParseFilterArgs(void)
 {
-  FAMILY = File2Graph(NextArg("famille"), 2); // lit une famille ou un graphe
-
-  if (SETT.fParam == NULL) ALLOC(SETT.fParam, PARAMSIZE);
-
-  SETT.pvalue = 0; // par défaut, on n'affiche pas "value" mais les graphes
+  FQ.family = File2Graph(NextArg("famille"), 2); // lit une famille ou un graphe
 
   NextArg("test");
 
@@ -83,7 +83,6 @@ void ParseFilterArgs(void)
 
   #define FILTER_ALIAS(name, filter, ...) { #name, ftest_##filter, __VA_ARGS__ }
   #define FILTER_PARAMS(name, ...) FILTER_ALIAS(name, name, __VA_ARGS__)
-  #define SAME_AS_NEXT(name) { #name }
 
   FilterParams const filterPar[] = {
     // Cas particuliers

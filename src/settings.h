@@ -5,13 +5,8 @@
 #include "graph.h"
 
 
-#define PARAMSIZE 1024 // taille mémoire des buffers fParam et cParam (en octets)
-
-
 typedef struct {
-  int pvalue;    // =1 ssi on affiche la valeur du paramètre dans -filter
-  ftest_t *ftest;// pour l'option -filter
-  double dele;   // proba de supprimer une arêtes
+  double dele;   // proba de supprimer une arête
   double delv;   // proba de supprimer un sommet
   double redirect; // proba de rediriger une arête
   int vertex0;   // voisinage du sommet à afficher pour -format vertex
@@ -19,7 +14,6 @@ typedef struct {
   bool permute;  // vrai ssi -permute
   bool pos;      // vrai ssi -pos
   bool fast;     // vrai ssi -fast
-  int check;     // option -check
   int variant;   // variante de l'option -variant
   int label;     // option -label : affichage des labels des sommets
   int norm;      // norme pour les graphes géométriques : L2 par défaut
@@ -27,18 +21,13 @@ typedef struct {
   int format;    // type de la sortie, par défaut le format standard
   bool header;   // par défaut pas de préambule
   int width;     // nb maximum d'arêtes ou de sommets isolés affichés par ligne
-  unsigned seed; // graîne du générateur aléatoire
-  cstring dotfilter; // nom du filtre "dot" par défaut
-  cstring dotscale; // facteur d'échelle des points et arêtes du graphe (dot)
-  cstring dotdirtype; // type d'orientation : forward, back, both, none (dot)
-  cstring dotattr; // attribut via -dot attr "..."
-  string caption; // légende du graphe (dot)
+  unsigned seed; // graine du générateur d'aléatoire
 
   cstring fileXY;   // nom du fichier des coordonnées (pointera sur un élément de argv)
   double boxX,boxY; // pour le redimensionement : <0 signifie pas de redim.
-  double xMin, yMin, xMax, yMax; // Bounding Box par défaut
+  double xMin, yMin, xMax, yMax; // boîte englobante par défaut
   int round; // arrondi de Q->xpos/Q->ypos à 10^-ROUND près
-  double XYnoiser,XYnoisep; // paramètres pour -xy noise : <0 signifie pas de "noise"
+  double XYnoiser, XYnoisep; // paramètres pour -xy noise : <0 signifie pas de "noise"
   int XYtype; // type de génération des points, uniforme par défaut
   bool XYunique; // vrai ssi on élimine les points doubles
   int XYgrid; // <>0 si on affiche une grille grisée
@@ -50,7 +39,7 @@ typedef struct {
   double XYvsize; // facteur d'échelle pour la taille des sommets dans F_dot
   int XYseedk;  // nombre de graînes pour génération des points
   double XYpower; // exposant pour la loi puissance de la génération des points
-  double *xSeed,*ySeed; // tableaux de doubles pour les graines
+  double *xSeed, *ySeed; // tableaux de doubles pour les graines
   int XYsurfacesize; // nombre de coutures de la surface pour les graphes géométriques
   int XYsurface[SURFACEMAX]; // signature de la surface
   bool loadc; // vrai ssi graphe "loadc file"
@@ -58,14 +47,11 @@ typedef struct {
   int vSize; // code pour la taille des sommets
   int vColor; // code pour la couleur les sommets
 
+  int check; // option -check
   union {
-    int i[PARAMSIZE]; // la vraie longueur de ces champs dépend en fait de l'allocation
-    double d[PARAMSIZE];
+    int i[PARAMSIZE];    // taille arbitraire pour éviter les avertissements
+    double d[PARAMSIZE]; // (la vraie taille dépend de l'allocation)
   } * cParam; // liste de paramètres pour -check
-  union {
-    int i[PARAMSIZE];
-    graph * G;
-  } * fParam; // liste de paramètres (pointeur tout type, en octets) pour -filter
 } settings;
 
 extern settings SETT;

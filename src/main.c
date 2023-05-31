@@ -10,14 +10,8 @@
 #include "util.h"
 #include "graph_output.h"
 #include "check.h"
-#include "cli.h"
+#include "cli_options.h"
 
-
-bool ParseVariousOptions(query* Q);
-void ParseXYArgs(void);
-void ParseFilterArgs(void);
-void ParseCheckArgs(void);
-bool ParseGraphArgs(query* Q);
 
 void GeneratorCore(query* Q);
 
@@ -28,7 +22,6 @@ settings SETT = {
     .normPoly = 3,
     .format = F_standard,
     .width = 12,
-    .dotfilter = "neato",
 
     .boxX = -1,
     .xMax = 1, .yMax = 1,
@@ -63,37 +56,40 @@ int main(int argc, cstring argv[])
   SETT.seed = arc4random() & 0xFFFF; // initialisation vraiment aléatoire sur 16 bits
   srandom(SETT.seed); // graine sur 16 bits plus facile à recopier à la main
 
-  query *Q = new_query(); // pour les entrées/sorties d'une fonction d'adjacence
+  query * Q = NULL; // pour les entrées/sorties d'une fonction d'adjacence
 
   for (CLI.curArgNum = 1; CLI.curArgNum < CLI.argc; ++CLI.curArgNum) {
     CLI.curArg = CLI.argv[CLI.curArgNum];
     CheckHelp(0);
 
     if (strchr("-?", CLI.curArg[0]) != NULL) {
-      if (ParseVariousOptions(Q)) {
+      if (ParseMiscOptions()) {
+      } else if (Q == NULL) {
+        FatalError(19, CLI.curArg); // pas de requête de graphe à disposition
+      } else if (ParseQueryMiscOptions(Q)) {
       } CASE_ARG("-xy") {
         ParseXYArgs();
       } CASE_ARG("-filter") {
         ParseFilterArgs();
       } CASE_ARG("-check") {
-        if (GRAPH.GF == NULL) {
-          FatalError(19); // pas de graphe à disposition
-        }
         ParseCheckArgs();
+        GeneratorCore(Q);
         Check(Q);
         SETT.check = CHECK_OFF;
+        free_query(Q), Q = NULL;
       } else {
         FatalError(2, CLI.curArg); // option non reconnue
       }
-    } else if (ParseGraphArgs(Q)) {
-      SETT.check = max(SETT.check, CHECK_ON); // FIXME : ceci est actuellement nécessaire pour que -check fonctionne
-      GeneratorCore(Q);
-    } else {
+    } else if ((Q = ParseGraphArgs()) == NULL) {
       FatalError(18, CLI.curArg); // nom de graphe non reconnu
     }
   }
 
-  free_query(Q), Q = NULL;
+  if (Q != NULL) {
+    if (SETT.loadc) FatalError(30); // manque -check
+    GeneratorCore(Q);
+    free_query(Q), Q = NULL;
+  }
 
   TopChrono(-1); // libère tous les chronos
 }

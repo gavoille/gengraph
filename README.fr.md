@@ -38,7 +38,7 @@ Utilisez la cible `uninstall` pour désinstaller le programme.
 ### Dépendances
 
 - Un environnement conforme au standard POSIX
-- Un compilateur prenant en charge les extensions GNU
+- Un compilateur prenant en charge C11 et les extensions GNU
   (par ex. GCC ou Clang)
 - GNU Make
 - Graphviz *(optionnel)*
@@ -50,10 +50,11 @@ en les invoquant.
 
 ### Plateformes
 
-GenGraph a été testé sur des versions relativement récentes de :
-- macOS
-- GNU/Linux
-- Android avec [Termux](https://termux.dev/)
+GenGraph a été testé sur :
+- macOS Ventura (ARM64)
+- GNU/Linux Debian Buster et Manjaro (x86_64)
+- Windows XP SP3 avec [Cygwin](https://cygwin.org/) (x86)
+- Android 10 avec [Termux](https://termux.dev/) (ARM32)
 
 ## Débogage
 

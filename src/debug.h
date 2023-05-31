@@ -17,17 +17,6 @@
   #define DEBUG(...)
 #endif
 
-/*
-  Permet de tester une condition C à la compilation sans rien ajouter
-  au code (static_assert). Si C est fausse, la compilation indique une
-  erreur contenant le numéro de ligne, du type :
-
-  gengraph.c:18162:3: error: array size is negative
-
-  Utiliser static_assert de C11 ?
-*/
-#define ASSERT(C) ((void)sizeof(int[-!(C)]))
-
 
 // Affiche une variable ou valeur en fonction de son type
 #define _PRINT(x, t, f)                                 \
@@ -113,7 +102,7 @@
   do {                                                           \
     printf("[ ");                                                \
     for(int _i=0;_i<n;_i++)                                      \
-      if((_i<K1)||(_i>n-K2-1)||(K1==n-K2-1)) printf("%i ",V);    \
+      if((_i<K1)||(_i>=n-K2)||(K1==n-K2-1)) printf("%i ",V);     \
       else if((_i>=K1)&&(_i<n-K2)){ printf("... "); _i=n-K2-1; } \
     printf("]\n");                                               \
   } while(false)

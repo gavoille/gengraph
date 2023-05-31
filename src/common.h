@@ -16,6 +16,9 @@
 #include <time.h>
 
 
+#define PARAMSIZE 1024 // taille mémoire (en octets) des paramètres pour -check et -filter
+
+
 /*
   Macros min/max qui provoquent un avertissement à la compilation si les
   valeurs ne sont pas du même type, ce qui évite les erreurs comme

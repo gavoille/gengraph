@@ -6,8 +6,7 @@
 #include "cli.h"
 
 
-int CVALUE;
-graph* FAMILY;
+filter_query FQ;
 
 
 /***********************************
@@ -20,7 +19,7 @@ int ftest_minus(graph* G)
   n'est isomorphe à aucun graphe de F.
 */
 {
-  graph* F=SETT.fParam->G;
+  graph* F=FQ.param->G;
   if(F==NULL) return (G==NULL);
 
   int i,*P;
@@ -41,7 +40,7 @@ int ftest_minus_id(graph* G)
   soit triée par ordre croissant des ID.
 */
 {
-  graph* F=SETT.fParam->G;
+  graph* F=FQ.param->G;
   if(F==NULL) return 0;
   return (BSEARCH(&G,F->G,F->f,fcmp_graphid)==NULL);
 }
@@ -50,16 +49,16 @@ int ftest_minus_id(graph* G)
 int ftest_unique(graph* G)
 /*
   Retourne VRAI ssi la sous-famille F allant des indices i+1 à F->f ne contient
-  pas G, où i=SETT.fParam->i[0].
+  pas G, où i=FQ.param->i[0].
 
-  Effet de bord: SETT.fParam->i[0] est incrémenté.
+  Effet de bord: FQ.param->i[0] est incrémenté.
 */
 {
-  int i = (SETT.fParam->i[0] += 1);
+  int i = (FQ.param->i[0] += 1);
   int *P;
 
-  for(;i<FAMILY->f;i++){
-    P=Isomorphism(G,FAMILY->G[i]);
+  for(;i<FQ.family->f;i++){
+    P=Isomorphism(G,FQ.family->G[i]);
     free(P);
     if(P!=NULL) return 0;
   }
@@ -73,7 +72,7 @@ int ftest_minor(graph* G)
   Retourne VRAI ssi H est mineur de G.
 */
 {
-  int *T=Minor(SETT.fParam->G,G);
+  int *T=Minor(FQ.param->G,G);
   if(T==NULL) return 0;
   free(T);
   return 1;
@@ -82,7 +81,7 @@ int ftest_minor(graph* G)
 
 int ftest_minor_inv(graph* G)
 {
-  int *T=Minor(G,SETT.fParam->G);
+  int *T=Minor(G,FQ.param->G);
   if(T==NULL) return 0;
   free(T);
   return 1;
@@ -94,7 +93,7 @@ int ftest_sub(graph* G)
   Retourne VRAI ssi H est sous-graphe de G avec même nb de sommets.
 */
 {
-  graph* C=Subgraph(SETT.fParam->G,G);
+  graph* C=Subgraph(FQ.param->G,G);
   if(C==NULL) return 0;
   free_graph(C);
   return 1;
@@ -103,7 +102,7 @@ int ftest_sub(graph* G)
 
 int ftest_sub_inv(graph* G)
 {
-  graph* C=Subgraph(G,SETT.fParam->G);
+  graph* C=Subgraph(G,FQ.param->G);
   if(C==NULL) return 0;
   free_graph(C);
   return 1;
@@ -115,7 +114,7 @@ int ftest_isub(graph* G)
   Retourne VRAI ssi H est sous-graphe induit de G.
 */
 {
-  int *C=InducedSubgraph(SETT.fParam->G,G);
+  int *C=InducedSubgraph(FQ.param->G,G);
   if(C==NULL) return 0;
   free(C);
   return 1;
@@ -124,7 +123,7 @@ int ftest_isub(graph* G)
 
 int ftest_isub_inv(graph* G)
 {
-  int *C=InducedSubgraph(G,SETT.fParam->G);
+  int *C=InducedSubgraph(G,FQ.param->G);
   if(C==NULL) return 0;
   free(C);
   return 1;
@@ -137,7 +136,7 @@ int ftest_iso(graph* G)
   programmer iso-inv.
 */
 {
-  int *T=Isomorphism(SETT.fParam->G,G);
+  int *T=Isomorphism(FQ.param->G,G);
   if(T==NULL) return 0;
   free(T);
   return 1;
@@ -145,28 +144,28 @@ int ftest_iso(graph* G)
 
 
 int ftest_id(graph* G)
-{ return InRange(G->id,SETT.fParam->i); }
+{ return InRange(G->id,FQ.param->i); }
 
 
 int ftest_vertex(graph* G)
-{ return InRange(G->n,SETT.fParam->i); }
+{ return InRange(G->n,FQ.param->i); }
 
 
 int ftest_edge(graph* G)
-{ return InRange(nb_edges(G),SETT.fParam->i); }
+{ return InRange(nb_edges(G),FQ.param->i); }
 
 
 int ftest_degmax(graph* G)
-{ return InRange(Degree(G,1),SETT.fParam->i); }
+{ return InRange(Degree(G,1),FQ.param->i); }
 
 
 int ftest_degmin(graph* G)
-{ return InRange(Degree(G,0),SETT.fParam->i); }
+{ return InRange(Degree(G,0),FQ.param->i); }
 
 
 int ftest_deg(graph* G)
 { int u,b=1,n=G->n;
-  for(u=0;(u<n)&&(b);u++) b=InRange(G->d[u],SETT.fParam->i);
+  for(u=0;(u<n)&&(b);u++) b=InRange(G->d[u],FQ.param->i);
   return b;
 }
 
@@ -175,7 +174,7 @@ int ftest_degenerate(graph* G)
 {
   int x;
   free(Prune(G,&x,0));
-  return InRange(x,SETT.fParam->i);
+  return InRange(x,FQ.param->i);
 }
 
 
@@ -185,7 +184,7 @@ int ftest_gcolor(graph* G)
   int *C=GreedyColor(G,T);
   free(T);
   free(C);
-  return InRange(1+G->int1,SETT.fParam->i);
+  return InRange(1+G->int1,FQ.param->i);
 }
 
 
@@ -194,7 +193,7 @@ int ftest_component(graph* G)
   param_dfs *p=dfs(G,0,NULL);
   int c=p->nc; /* nb de cc */
   free_param_dfs(p);
-  return InRange(c,SETT.fParam->i);
+  return InRange(c,FQ.param->i);
 }
 
 
@@ -203,7 +202,7 @@ int ftest_forest(graph* G)
   param_dfs *p=dfs(G,0,NULL);
   int c=p->nc; /* nb de cc */
   free_param_dfs(p);
-  return InRange(c,SETT.fParam->i)&&(nb_edges(G)==G->n-c);
+  return InRange(c,FQ.param->i)&&(nb_edges(G)==G->n-c);
 }
 
 
@@ -212,7 +211,7 @@ int ftest_cutvertex(graph* G)
   param_dfs *p=dfs(G,0,NULL);
   int x=p->na;
   free_param_dfs(p);
-  return InRange(x,SETT.fParam->i);
+  return InRange(x,FQ.param->i);
 }
 
 
@@ -253,7 +252,7 @@ int ftest_radius(graph* G)
     }
     free_param_bfs(p);
   }
-  return InRange(x,SETT.fParam->i);
+  return InRange(x,FQ.param->i);
 }
 
 
@@ -268,7 +267,7 @@ int ftest_girth(graph* G)
     free_param_bfs(p);
   }
   if(x>n) x=-1;
-  return InRange(x,SETT.fParam->i);
+  return InRange(x,FQ.param->i);
 }
 
 
@@ -282,7 +281,7 @@ int ftest_diameter(graph* G)
     if(p->n==n) x=max(x,p->radius);
     free_param_bfs(p);
   }
-  return InRange(x,SETT.fParam->i);
+  return InRange(x,FQ.param->i);
 }
 
 
@@ -320,12 +319,12 @@ int ftest_hyper(graph* G)
 
   FREE2(D,n); /* efface la matrice de distances */
   if(h==INT_MAX) h=-1; /* cela ne peut jamais arriver */
-  return InRange(h,SETT.fParam->i);
+  return InRange(h,FQ.param->i);
 }
 
 
 int ftest_tw(graph* G)
-{ return InRange(Treewidth(G,1),SETT.fParam->i); }
+{ return InRange(Treewidth(G,1),FQ.param->i); }
 
 
 int ftest_tw2(graph* G)
@@ -346,8 +345,8 @@ graph* Filter(graph const* F, ftest_t* f, int code)
   vraie (si code=0) ou faux (si code=1). Attention ! si on libère F,
   cela détruit la sous-famille renvoyée.
 
-  Effet de bord: si SETT.pvalue est vrai, alors dans les graphes filtrés
-  G on met dans G->int1 la valeur du paramètre, CVALUE.
+  Effet de bord: si FQ.pvalue est vrai, alors dans les graphes filtrés
+  G on met dans G->int1 la valeur du paramètre, FQ.cvalue.
 */
 {
   if((F==NULL)||(F->f==0)) return NULL;
@@ -359,7 +358,7 @@ graph* Filter(graph const* F, ftest_t* f, int code)
   for(i=j=0;i<n;i++){
     if(f(F->G[i])^code){
       R->G[j++]=F->G[i];
-      if(SETT.pvalue) F->G[i]->int1=CVALUE;
+      if(FQ.pvalue) F->G[i]->int1=FQ.cvalue;
     }
   }
 
@@ -371,31 +370,31 @@ graph* Filter(graph const* F, ftest_t* f, int code)
 
 void ApplyFilter(int code, int index)
 /*
-  Applique le filtre SETT.ftest (avec le code=0 ou 1) à la famille de
-  graphes FAMILY (pouvant consiter en un graphe seul), et affiche la
+  Applique le filtre FQ.ftest (avec le code=0 ou 1) à la famille de
+  graphes FQ.family (pouvant consiter en un graphe seul), et affiche la
   famille résultante. On affiche aussi le nombre de graphes obtenus et
   la ligne de commande (sous forme de commentaire). Si index>=0, alors
   CLI.argv[index] donne le paramètre.
 
-  Effet de bord: FAMILY est libérée.
+  Effet de bord: FQ.family est libérée.
 */
 {
   graph* R;
   int i;
 
-  if(FAMILY->f==0) FAMILY=Graph2Family(FAMILY); /* transforme en famille si graphe simple */
-  R=Filter(FAMILY,SETT.ftest,code); /* calcule la sous-famille */
+  if(FQ.family->f==0) FQ.family=Graph2Family(FQ.family); /* transforme en famille si graphe simple */
+  R=Filter(FQ.family,FQ.ftest,code); /* calcule la sous-famille */
 
   printf("// #graphs: %i\n// generated by:",(R==NULL)?0:R->f);
   for(i=0;i<CLI.argc;i++) printf(" %s",CLI.argv[i]);
   printf("\n");
-  if((index>=0)&&(SETT.pvalue)) /* on affiche la valeur de chaque graphe */
+  if((index>=0)&&(FQ.pvalue)) /* on affiche la valeur de chaque graphe */
     for(i=0;i<R->f;i++)
       printf("[%i] %s: %i\n",R->G[i]->id,CLI.argv[index],R->G[i]->int1);
   else PrintGraph(R); /* ou bien on affiche le graphe */
 
   /* ! aux free() de famille de graphes ! */
-  free_graph(FAMILY); /* libère en premier la famille */
+  free_graph(FQ.family); /* libère en premier la famille */
   free(R->G); /* libère la sous-famille */
   free(R);
   return;

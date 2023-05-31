@@ -5,16 +5,6 @@
 #include "query.h"
 
 
-#define GRAPH_PDF  "g.pdf"  // nom du graphe de sortie par défaut
-#define GRAPH_HTML "g.html" // nom du graphe de sortie HTML par défaut
-
-#define C32 32
-/* Coefficient par lequel sont multipliées les coordonnées des points
-   dans le cas des graphes géométriques et le format DOT. Plus la
-   valeur est élevée, plus les sommets paraissent petits et les arêtes
-   fines et longues */
-
-
 /* codes pour les formats de sortie possibles */
 enum {
   F_standard,
@@ -44,18 +34,23 @@ typedef struct {
   double vSizeStd, // taille standard des sommets
     vSizeXY, // taille des sommets pour les graphes géométriques
     len; // longueur des arêtes avec dot neato
+
+  string caption; // légende du graphe (dot)
+  struct {
+    cstring filter, // nom du filtre "dot" par défaut
+      scale,        // facteur d'échelle des points et arêtes du graphe (dot)
+      dirtype,      // type d'orientation : forward, back, both, none (dot)
+      attr;         // attribut via -dot attr "..."
+  } dot;
+
+  struct { // pour définir une arête avec Out(i,j) sous le format F_userdot
+    adjacency_t *adj; // nom de la fonction d'adjacence
+    int i, j;         // dernière arête calculée par adj(i,j)
+    void *ptr;        // informations permettant d'afficher le dessin de l'arête i-j
+  } userdot;
 } view_settings;
 
 extern view_settings VIEW;
-
-
-typedef struct { // pour définir une arête avec Out(i,j) sous le format F_userdot
-  adjacency_t *adj; // nom de la fonction d'adjacence
-  int i,j;          // dernière arête calculée par adj(i,j)
-  void *ptr;        // informations permettant d'afficher le dessin de l'arête i-j
-} userdot_data;
-
-extern userdot_data USERDOT;
 
 
 void Out(query* Q);

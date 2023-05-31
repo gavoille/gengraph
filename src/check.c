@@ -11,26 +11,26 @@ void Check(query const* Q)
 
   int i,j,k;
 
-  if(GRAPH.GF==NULL) FatalError(32); /* ne devrait jamais arriver */
+  if(GRAPH.GF==NULL) FatalError(32); // ne devrait jamais arriver
 
   switch(SETT.check){
 
   case CHECK_MAINCC:{
     param_dfs *p=dfs(GRAPH.GF,SETT.cParam->i[0],NULL);
     int d0,d1,n,c;
-    for(i=c=n=d0=d1=0;i<p->nc;i++){ /* détermine c=la plus grosse cc */
-      /* d1-d0=nb de sommets de la cc numéro i */
+    for(i=c=n=d0=d1=0;i<p->nc;i++){ // détermine c=la plus grosse cc
+      // d1-d0=nb de sommets de la cc numéro i
       d1=(i+1<p->nc)? p->d[p->R[i+1]] : GRAPH.GF->n;
-      if(d1-d0>n){ n=d1-d0; c=i; } /* n=nb de sommets de cc max */
+      if(d1-d0>n){ n=d1-d0; c=i; } // n=nb de sommets de cc max
       d0=d1;
     }
-    c=p->C[p->R[c]]; /* c=couleur de la composante max */
-    NALLOC(int,T,n); /* T=sommet de GRAPH.GF à garder */
+    c=p->C[p->R[c]]; // c=couleur de la composante max
+    NALLOC(int,T,n); // T=sommet de GRAPH.GF à garder
     for(i=j=0;i<GRAPH.GF->n;i++) if(p->C[i]==c) T[j++]=i;
-    free_param_dfs(p); /* p ne sert plus à rien */
-    graph* C=ExtractSubgraph(GRAPH.GF,T,n,1); /* construit la cc max */
-    free(T); /* T ne sert plus à rien */
-    SETT.check=CHECK_OFF; /* pour ne pas restocker le graphe */
+    free_param_dfs(p); // p ne sert plus à rien
+    graph* C=ExtractSubgraph(GRAPH.GF,T,n,1); // construit la cc max
+    free(T); // T ne sert plus à rien
+    SETT.check=CHECK_OFF; // pour ne pas restocker le graphe
     PrintGraph(C);
     free_graph(C);
   }break;
@@ -39,7 +39,7 @@ void Check(query const* Q)
     int n=SETT.cParam->i[0];
     if(n<0) n=-n*nb_edges(GRAPH.GF);
     graph* C=subdivision(GRAPH.GF,n,SETT.variant); // SETT.variant=0 par défaut
-    SETT.check=CHECK_OFF; /* pour ne pas restocker le graphe */
+    SETT.check=CHECK_OFF; // pour ne pas restocker le graphe
     PrintGraph(C);
     free_graph(C);
   }break;
@@ -300,7 +300,7 @@ void Check(query const* Q)
     int u,x=-1;
     for(u=0;u<GRAPH.GF->n;u++){
       p=bfs(GRAPH.GF,u,NULL);
-      if(p->n<GRAPH.GF->n) break; /* non connexe */
+      if(p->n<GRAPH.GF->n) break; // non connexe
       x=max(x,p->radius);
     }
     free_param_bfs(p);
@@ -336,7 +336,7 @@ void Check(query const* Q)
     p->clean=1;
     for(u=0;u<GRAPH.GF->n;u++){
       bfs(GRAPH.GF,u,p);
-      if(p->n<GRAPH.GF->n){ x=-1; break; } /* non connexe */
+      if(p->n<GRAPH.GF->n){ x=-1; break; } // non connexe
       x=min(x,p->radius);
     }
     free_param_bfs(p);
@@ -374,12 +374,12 @@ void Check(query const* Q)
     printf("girth: %i%s\n",x,(x<0)?" (undefined)":"");
   }break;
 
-  case CHECK_PATHS:{ /*  sort tous les chemins de x à y */
-    path *P=new_path(GRAPH.GF,NULL,GRAPH.GF->n); /* chemin vide d'au plus GRAPH.GF->n sommets */
-    P->P[0]=SETT.cParam->i[0]; /* sommet début */
-    P->P[1]=SETT.cParam->i[1]; /* sommet fin */
+  case CHECK_PATHS:{ //  sort tous les chemins de x à y
+    path *P=new_path(GRAPH.GF,NULL,GRAPH.GF->n); // chemin vide d'au plus GRAPH.GF->n sommets
+    P->P[0]=SETT.cParam->i[0]; // sommet début
+    P->P[1]=SETT.cParam->i[1]; // sommet fin
     if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=GRAPH.GF->n)||(P->P[1]>=GRAPH.GF->n)) FatalError(37);
-    int u,v=NextPath(GRAPH.GF,P,-1); /* initialise le premier chemin */
+    int u,v=NextPath(GRAPH.GF,P,-1); // initialise le premier chemin
     while(v){
       for(u=0;u<P->n;u++) printf("%i ",P->P[u]);
       printf("\n");
@@ -442,9 +442,9 @@ void Check(query const* Q)
     else{
       int c,u;
       printf("Model of H in G:\n");
-      for(c=0;c<H->n;c++){ /* pour chaque couleur c */
+      for(c=0;c<H->n;c++){ // pour chaque couleur c
         printf("%i -> {",c);
-        for(u=0;u<GRAPH.GF->n;u++) /* on affiche les sommets de la couleur c */
+        for(u=0;u<GRAPH.GF->n;u++) // on affiche les sommets de la couleur c
           if(C[u]==c) printf(" %i",u);
         printf(" }\n");
       }
@@ -496,34 +496,34 @@ void Check(query const* Q)
   case CHECK_RS_CLUSTER:
     RS_Start("cluster",RS_NI_FP,GRAPH.GF);
 
-    /* paramètre */
-    k=SETT.cParam->i[0]; /* k=paramètre */
-    if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); /* ici k>=1, toujours */
+    // paramètre
+    k=SETT.cParam->i[0]; // k=paramètre
+    if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
     if(k==-2) k=GRAPH.GF->n;
-    printf("- parameter: %i\n",k); /* ici k>=1, toujours */
-    if(k<1) FatalError(6); /* k=0: valeur impossible */
+    printf("- parameter: %i\n",k); // ici k>=1, toujours
+    if(k<1) FatalError(6); // k=0: valeur impossible
     if(SETT.variant) printf("- variant: %i\n",SETT.variant);
     BAR();
 
-    /* construit, teste, puis libère les tables */
-    rs_cluster_tables *RT=rs_cluster(GRAPH.GF,k); /* construit */
-    routing_test(GRAPH.GF,RT,(rt_length)rs_cluster_length,-1,NULL); /* teste */
-    free_rs_cluster_tables(RT); /* libère */
+    // construit, teste, puis libère les tables
+    rs_cluster_tables *RT=rs_cluster(GRAPH.GF,k); // construit
+    routing_test(GRAPH.GF,RT,(rt_length)rs_cluster_length,-1,NULL); // teste
+    free_rs_cluster_tables(RT); // libère
     break;
 
   case CHECK_RS_DCR:{
     RS_Start("dcr",RS_NI_FP,GRAPH.GF);
 
-    /* paramètre */
-    k=SETT.cParam->i[0]; /* k=paramètre */
-    if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); /* ici k>=1 */
+    // paramètre
+    k=SETT.cParam->i[0]; // k=paramètre
+    if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
-    printf("- parameter: %i\n",k); /* ici k>=1, toujours */
-    if(k<1) FatalError(6); /* il faut k>0 */
+    printf("- parameter: %i\n",k); // ici k>=1, toujours
+    if(k<1) FatalError(6); // il faut k>0
     if(SETT.variant) printf("- variant: %i\n",SETT.variant);
     BAR();
 
-    /* construit, teste, puis libère les tables */
+    // construit, teste, puis libère les tables
     rs_dcr_tables *RT=rs_dcr(GRAPH.GF,k);
     routing_test(GRAPH.GF,RT,(rt_length)rs_dcr_length,-1,RT->dist);
     free_rs_dcr_tables(RT);
@@ -532,16 +532,16 @@ void Check(query const* Q)
   case CHECK_RS_AGMNT:{
     RS_Start("agmnt",RS_NI_FP,GRAPH.GF);
 
-    /* paramètre */
+    // paramètre
     SETT.variant |= 4; // bit-2 a 1 ssi AGMNT
-    k=SETT.cParam->i[0]; /* k=paramètre */
-    if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); /* ici k>=1 */
+    k=SETT.cParam->i[0]; // k=paramètre
+    if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
-    printf("- parameter: %i\n",k); /* ici k>=1, toujours */
-    if(k<1) FatalError(6); /* il faut k>0 */
+    printf("- parameter: %i\n",k); // ici k>=1, toujours
+    if(k<1) FatalError(6); // il faut k>0
     BAR();
 
-    /* construit, teste, puis libère les tables */
+    // construit, teste, puis libère les tables
     rs_dcr_tables *RT=rs_dcr(GRAPH.GF,k);
     routing_test(GRAPH.GF,RT,(rt_length)rs_agmnt_length,-1,RT->dist);
     free_rs_dcr_tables(RT);
@@ -550,56 +550,55 @@ void Check(query const* Q)
   case CHECK_RS_TZRPLG:{
     RS_Start("tz rplg",RS_L_FP,GRAPH.GF);
 
-    /* paramètre */
-    double t=SETT.cParam->d[0]; /* t=paramètre (exposant du RPLG) */
-    if((SETT.variant<2)&&(0<t)&&(t<2)) FatalError(6); /* valeurs impossibles */
-    if((SETT.variant==2)&&(t<1)) FatalError(6); /* valeurs impossibles */
+    // paramètre
+    double t=SETT.cParam->d[0]; // t=paramètre (exposant du RPLG)
+    if((SETT.variant<2)&&(0<t)&&(t<2)) FatalError(6); // valeurs impossibles
+    if((SETT.variant==2)&&(t<1)) FatalError(6); // valeurs impossibles
     printf("- parameter: %g\n",t);
     BAR();
 
-    /* construit, teste, puis libère les tables */
+    // construit, teste, puis libère les tables
     rs_tzrplg_tables *RT=rs_tzrplg(GRAPH.GF,t);
-    routing_test(GRAPH.GF,RT,(rt_length)rs_tzrplg_length,-1,NULL); /* routage */
-    free_rs_tzrplg_tables(RT); /* libère les tables */
+    routing_test(GRAPH.GF,RT,(rt_length)rs_tzrplg_length,-1,NULL); // routage
+    free_rs_tzrplg_tables(RT); // libère les tables
   }break;
 
   case CHECK_RS_BC:{
     RS_Start("bc",RS_L_FP,GRAPH.GF);
 
-    /* paramètre */
-    k=SETT.cParam->i[0]; /* k=paramètre */
-    printf("- parameter: %i\n",k); /* ici k>=0, toujours */
-    if(k<0) FatalError(6); /* k=0 est possible */
+    // paramètre
+    k=SETT.cParam->i[0]; // k=paramètre
+    printf("- parameter: %i\n",k); // ici k>=0, toujours
+    if(k<0) FatalError(6); // k=0 est possible
     BAR();
 
-    /* construit, teste, puis libère les tables */
-    rs_bc_tables *RT=rs_bc(GRAPH.GF,k); /* construit */
-    routing_test(GRAPH.GF,RT,(rt_length)rs_bc_length,-1,RT->dist); /* teste */
-    free_rs_bc_tables(RT); /* libère les tables */
+    // construit, teste, puis libère les tables
+    rs_bc_tables *RT=rs_bc(GRAPH.GF,k); // construit
+    routing_test(GRAPH.GF,RT,(rt_length)rs_bc_length,-1,RT->dist); // teste
+    free_rs_bc_tables(RT); // libère les tables
   }break;
 
   case CHECK_RS_HDLBR:{
     RS_Start("hdlbr",RS_NI_FP,GRAPH.GF);
 
-    /* paramètre */
-    k=SETT.cParam->i[0]; /* k=paramètre */
-    if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); /* ici k>=1, toujours */
-    k=min(k,GRAPH.GF->n); /* pas plus que le nombre de sommets */
-    printf("- parameter: %i\n",k); /* ici k>=1, toujours */
-    if(k<=0) FatalError(6); /* k<=0: valeur impossible */
+    // paramètre
+    k=SETT.cParam->i[0]; // k=paramètre
+    if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
+    k=min(k,GRAPH.GF->n); // pas plus que le nombre de sommets
+    printf("- parameter: %i\n",k); // ici k>=1, toujours
+    if(k<=0) FatalError(6); // k<=0: valeur impossible
     BAR();
 
-    /* construit, teste, puis libère les tables */
+    // construit, teste, puis libère les tables
     rs_hdlbr_tables *RT=rs_hdlbr(GRAPH.GF,k);
-    routing_test(GRAPH.GF,RT,(rt_length)rs_hdlbr_length,-1,NULL); /* routage */
-    free_rs_hdlbr_tables(RT); /* libère les tables */
+    routing_test(GRAPH.GF,RT,(rt_length)rs_hdlbr_length,-1,NULL); // routage
+    free_rs_hdlbr_tables(RT); // libère les tables
   }break;
 
   default: if(SETT.check==CHECK_ON) break;
     FatalError(47); // on ne devrait jamais avoir cette erreur
   }// fin du switch(SETT.check)
 
-  free(SETT.cParam),SETT.cParam=NULL; /* supprime les paramètres pour SETT.check */
-  free(SETT.fParam),SETT.fParam=NULL; /* supprime les paramètres pour FILTER */
-  if(GRAPH.GF!=Q->G) free_graph(GRAPH.GF),GRAPH.GF=NULL; /* supprime le graphe (évite le double-free) */
+  free(SETT.cParam), SETT.cParam=NULL; // supprime les paramètres pour SETT.check
+  if(GRAPH.GF!=Q->G) free_graph(GRAPH.GF), GRAPH.GF=NULL; // supprime le graphe (évite le double-free)
 }

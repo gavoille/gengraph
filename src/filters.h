@@ -5,6 +5,10 @@
 #include "graph.h"
 
 
+// fonction de test sur un graphe
+typedef int ftest_t(graph* G);
+
+
 ftest_t ftest_minus, ftest_minus_id, ftest_unique, ftest_minor, ftest_minor_inv,
   ftest_sub, ftest_sub_inv, ftest_isub, ftest_isub_inv, ftest_iso,
   ftest_id, ftest_vertex, ftest_edge, ftest_degmax, ftest_degmin, ftest_deg,
@@ -16,7 +20,18 @@ ftest_t ftest_minus, ftest_minus_id, ftest_unique, ftest_minor, ftest_minor_inv,
 void ApplyFilter(int code, int index);
 
 
-extern graph* FAMILY; // graphe utilisé par les filtres
+typedef struct {
+  int cvalue;      // sert pour la valeur
+  bool pvalue;     // vrai ssi on doit afficher la valeur du paramètre
+  ftest_t * ftest; // fonction du filtre à appliquer
+  union {
+    int i[PARAMSIZE]; // taille arbitraire pour éviter les avertissements
+    graph * G;        // (la vraie taille dépend de l'allocation)
+  } * param;
+  graph * family;
+} filter_query;
+
+extern filter_query FQ;
 
 
 #endif

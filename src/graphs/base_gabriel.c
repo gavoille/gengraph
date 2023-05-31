@@ -407,7 +407,7 @@ int sgabriel(query* Q)
     return gabriel(Q);
 
   case QUERY_DOT:
-    USERDOT.adj=sgabriel;
+    VIEW.userdot.adj=sgabriel;
     return 0;
 
   case QUERY_ADJ:;
@@ -416,8 +416,8 @@ int sgabriel(query* Q)
     const point pi={Q->xpos[Q->i],Q->ypos[Q->i]}; // pi=point i
     const point pj={Q->xpos[Q->j],Q->ypos[Q->j]}; // pj=point j
 
-    //USERDOT.i=i;
-    //USERDOT.j=j;
+    //VIEW.userdot.i=i;
+    //VIEW.userdot.j=j;
 
     NALLOC(int,cj,SETT.XYsurfacesize+1);
     NALLOC(int,cz,SETT.XYsurfacesize+1);

@@ -36,20 +36,18 @@ int InitVertex(int n, double p)
     for(i=r=0;i<n;i++) // on remplit GRAPH.V et GRAPH.VF
       if(GRAPH.V[i]>=0) { GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
   }
-  else{ /* ici on supprime chacun des n sommets avec proba p */
+  else{ // ici on supprime chacun des n sommets avec proba p
     long const seuil=(double)p*(double)RAND_MAX;
     for(i=r=0;i<n;i++)
       if(random()<=seuil) GRAPH.V[i]=-1;
       else { GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
-  } /* dans les deux cas r = nombre de sommets restant */
+  } // dans les deux cas r = nombre de sommets restants
 
-  /* réajuste le tableau GRAPH.VF à la taille minimum */
-
+  // réajuste le tableau GRAPH.VF à la taille minimum
   REALLOC(GRAPH.VF,r);
   if(SETT.permute) Permute(GRAPH.V,n);
 
-  /* ne rien faire si SETT.shift=0 */
-
+  // ne rien faire si SETT.shift=0
   if(SETT.shift>0)
     for(i=0;i<r;i++)
       GRAPH.V[GRAPH.VF[i]] += SETT.shift;
@@ -60,9 +58,7 @@ int InitVertex(int n, double p)
 
 void GeneratorCore(query* Q)
 {
-  if (SETT.loadc) {
-    if (SETT.permute || Q->not) FatalError(29); // options incompatibles
-  }
+  if (SETT.loadc && (SETT.permute || Q->not)) FatalError(29); // options incompatibles
 
   int i,j,k;
 
@@ -169,7 +165,6 @@ void GeneratorCore(query* Q)
               }
             }
       }
-
   }
 
   // affiche les sommets isolés

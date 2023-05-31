@@ -46,10 +46,6 @@ struct _graph {
 };
 
 
-// fonction de test sur un graphe (-filter)
-typedef int ftest_t(graph* G);
-
-
 // chemin simple d'un graphe G
 typedef struct {
   int n;  // nombre de sommets du chemin

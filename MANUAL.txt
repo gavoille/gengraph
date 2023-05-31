@@ -1280,36 +1280,42 @@ OPTIONS
 ....  ``-format <type>``
 
          Spécifie le format de sortie. Il est préférable d'utiliser
-         cette option en dernier. Les valeurs possibles pour "type"
+         cette option en dernier. Les valeurs possibles pour ``type``
          sont :
 
-         • standard : format standard (liste d'arêtes), c'est le plus compact.
-         • list : liste d'adjacence.
-         • matrix : matrice d'adjacence.
-         • smatrix : matrice supérieure, diagonale comprise.
-         • vertex i : liste des voisins du sommet i.
-         • dot : format de Graphviz qui est très proche du format standard.
-         • dot<type> : dessine le graphe avec Graphviz et convertit au format <type>.
+         • standard : format standard (liste d'arêtes), c'est le plus compact ;
+         • list : liste d'adjacence ;
+         • matrix : matrice d'adjacence ;
+         • smatrix : matrice supérieure, diagonale comprise ;
+         • vertex i : liste des voisins du sommet i ;
+         • dot : format de Graphviz qui est très proche du format standard ;
+         • dot<type> : dessine le graphe avec Graphviz et convertit au format
+           ``type`` ;
          • html : dessin dynamique au format HTML utilisant vis.js
-           (cf. [[[http://visjs.org/]]]).
-         • xy : positions X,Y qui ont été utilisées pour le graphe géométrique.
-         • no : n'affiche rien, à utiliser en combinaison avec -header ou -check.
+           (cf. [[[http://visjs.org/]]]) ;
+         • xy : positions X,Y qui ont été utilisées pour le graphe
+           géométrique ;
+         • no : n'affiche rien, à utiliser en combinaison avec [[``-header``]]
+           ou [[``-check``]].
 
          Les formats matrix/smatrix/list/vertex nécessitent de stocker
-         le graphe en mémoire, donc nécessite un espace en O(n+m), alors
+         le graphe en mémoire, donc nécessitent un espace en O(n+m), alors
          que le graphe est généré à la volée pour les formats standard,
-         DOT ou HTML. Pour html, nécessite le script vis.min.js qui est
-         chargé soit localement s'il existe soit sur un dépôt externe
-         officiel sinon. Le script peut être lent pour le calcul des
-         coordonnées à partir d'une centaine de sommets. Les valeurs les
-         plus utilisées de ``<type>`` pour le format ``dot<type>`` sont :
+         DOT ou HTML.
+
+         Le format HTML requiert les fichiers vis.min.js et vis.min.css.
+         Ils sont cherchés dans le répertoire du document ainsi que dans un
+         dépôt officiel sur Internet. À partir d'une centaine de sommets,
+         le calcul des coordonnées peut paraître lent lent.
+
+         L'option ``-format dot<type>`` est équivalente à ``-format dot | dot
+         -T<type>``. Par conséquent, elle doit être utilisée en
+         dernier. Les valeurs les plus utilisées de ``type`` sont :
          ``pdf``, ``fig``, ``svg``, ``ps``, ``jpg``, ``gif`` et ``png``
          (voir ``man dot`` ou faire ``dot -T``.).
 
-         L'option ``-format dot<type>`` est équivalente à ``-format dot | dot
-         -T<type>``. Par conséquent, elle doit donc être utilisée en
-         dernier. Le filtre DOT utilisé pour dessiner le graphe peut
-         être spécifié par l'option ``-dot filter``. L'affichage des noms
+         Le filtre DOT utilisé pour dessiner le graphe peut être
+         spécifié par l'option [[``-dot filter``]]. L'affichage des noms
          de sommets est contrôlé par l'option [[``-label``]].
 
          Les positions affichées dans le format DOT (``[pos="…"]``)
@@ -1512,11 +1518,13 @@ OPTIONS
 ....     ``-dot attr <s>``
 
           Ajoute un ou plusieurs attributs lors de la génération du
-          graphe au format DOT. La chaîne de caractères s est
+          graphe au format DOT. La chaîne de caractères ``s`` est
           simplement ajoutée au corps du graphe avant la description
-          des arêtes et des sommets. On peut mettre dans s autant
-          d'attributs que l'on veut, mais on ne peut mettre qu'une
-          seule option -dot attr. /!\Attention :/!\ l'ajout d'attributs
+          des arêtes et des sommets. On peut mettre dans ``s`` autant
+          d'attributs que l'on veut. Chaque option ``-dot attr``
+          écrase la valeur précédente.
+
+          /!\Attention :/!\ l'ajout d'attributs
           d'arêtes peut provoquer la création de multi-arêtes.
 
           Ex : gengraph tree 20 -dot attr "0 [color=red]; 0--1 [color=blue];" -visu

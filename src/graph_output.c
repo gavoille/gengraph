@@ -8,11 +8,12 @@
 #define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
 
 
-view_settings VIEW = { .vSizeStd = .05, .vSizeXY = .12, .len = 1. };
+view_settings VIEW = {
+    .vSizeStd = .05, .vSizeXY = .12, .len = 1.,
+    .dot = { .filter = "neato" },
+  };
 
 main_graph_data GRAPH = {};
-
-userdot_data USERDOT = {};
 
 
 void ScanINC(int* dmax, int* dmin, int* m)
@@ -105,9 +106,9 @@ void Out(query* Q)
 
   Variables globales éventuellement modifiées :
   - GRAPH.GF, GRAPH.NF, GRAPH.VF
-  - SETT.caption, COLOR.npal, COLOR.palette
+  - VIEW.caption, COLOR.npal, COLOR.palette
   - SETT.vertex0
-  - USERDOT, SETT.round
+  - VIEW.userdot, SETT.round
 
   Autres variables globales utilisées :
   - SETT.check, SETT.format, SETT.width
@@ -155,22 +156,22 @@ void Out(query* Q)
       return;
 
     case F_userdot:
-      USERDOT.i=USERDOT.j=-1;
-      USERDOT.adj=NULL;
-      USERDOT.ptr=NULL;
+      VIEW.userdot.i=VIEW.userdot.j=-1;
+      VIEW.userdot.adj=NULL;
+      VIEW.userdot.ptr=NULL;
       // puis pareil que F_dot (attribut [[fallthrough]] de C23)
 
     case F_dot:
       if(SETT.header) Header(1);
       printf("%sgraph {\n",(Q->directed)?"di":"");
-      if(SETT.caption){
-        printf("\tgraph [label=\"%s\"];\n",SETT.caption);
-        free(SETT.caption);
-        SETT.caption=NULL;
+      if(VIEW.caption){
+        printf("\tgraph [label=\"%s\"];\n",VIEW.caption);
+        free(VIEW.caption);
+        VIEW.caption=NULL;
       }
-      if(SETT.dotscale){ // si "auto" on calcule une échelle en fontion de √n ou des BB
-        int b=(streq(SETT.dotscale,"auto")); // =1 ssi on fait un alloc()
-        cstring dotscale = SETT.dotscale;
+      if(VIEW.dot.scale){ // si "auto" on calcule une échelle en fontion de √n ou des BB
+        int b=(streq(VIEW.dot.scale,"auto")); // =1 ssi on fait un alloc()
+        cstring dotscale = VIEW.dot.scale;
         string dotscale_buf;
         if(b){
           ALLOC(dotscale_buf,20); // alloue de la place pour écrire le facteur
@@ -179,7 +180,7 @@ void Out(query* Q)
           dotscale = dotscale_buf;
         }
         printf("\tgraph [scale=\"%s\"];\n",dotscale);
-        if(b){ free(dotscale_buf); SETT.dotscale=NULL; }
+        if(b){ free(dotscale_buf); VIEW.dot.scale=NULL; }
       }
       if(SETT.vColor&0x10){ // "list"
         printf("\tgraph [layout=nop, splines=line];\n");
@@ -239,12 +240,12 @@ void Out(query* Q)
       if(SETT.label<=0) printf("label=\"\", shape=point, "); // sans label centré
       w=SETT.pos?VIEW.vSizeStd:VIEW.vSizeXY; // taille des sommets
       printf("height=%.2lf, width=%.2lf];\n",w,w);
-      if(streq(SETT.dotfilter,"neato")) printf("\tedge [len=%.2lf];\n",VIEW.len);
-      if(SETT.dotdirtype) printf("\tedge [dir=%s];\n",SETT.dotdirtype);
+      if(streq(VIEW.dot.filter,"neato")) printf("\tedge [len=%.2lf];\n",VIEW.len);
+      if(VIEW.dot.dirtype) printf("\tedge [dir=%s];\n",VIEW.dot.dirtype);
       sep1=";";
       sep2="; ";
       sepe=(Q->directed)?"->":"--";
-      if(SETT.dotattr) printf("\n// -dot attr\n%s\n\n",SETT.dotattr);
+      if(VIEW.dot.attr) printf("\n// -dot attr\n%s\n\n",VIEW.dot.attr);
       return; // fin du case F_dot:
 
     case F_html:
@@ -557,9 +558,9 @@ void Out(query* Q)
       if(j<0) printf("%s%s\n",ComputeName(Q,i),sep1); // sommet isolé
       else{
         Q->code=QUERY_DOT;
-        if((USERDOT.i!=i)||(USERDOT.j!=j)) USERDOT.adj(Q); // l'arête n'a pas été calculée
+        if((VIEW.userdot.i!=i)||(VIEW.userdot.j!=j)) VIEW.userdot.adj(Q); // l'arête n'a pas été calculée
         // ici l'arête i-j vient d'être calculée, il reste à la dessiner
-        USERDOT.adj(Q);
+        VIEW.userdot.adj(Q);
       }
       return;
 

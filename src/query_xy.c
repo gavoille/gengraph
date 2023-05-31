@@ -4,6 +4,13 @@
 #include "graph_output.h"
 
 
+#define C32 32
+/* Coefficient par lequel sont multipliées les coordonnées des points
+   dans le cas des graphes géométriques et le format DOT. Plus la
+   valeur est élevée, plus les sommets paraissent petits et les arêtes
+   fines et longues */
+
+
 double PosAspect(query const* Q)
 /*
   Donne le coefficient par lequel les positions Q->xpos/Q->ypos vont

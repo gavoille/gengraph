@@ -36,20 +36,21 @@ Use the `uninstall` target to uninstall.
 ### Dependencies
 
 - A POSIX-compliant environment
-- A compiler supporting GNU extensions (e.g. GCC or Clang)
+- A compiler supporting C11 and GNU extensions (e.g. GCC or Clang)
 - GNU Make
 - Graphviz *(optional)*
-- *(On a GNU environment with glibc version < 2.36)* libbsd
+- *(If compiling with glibc version < 2.36)* libbsd
 
 The `install` and `uninstall` targets use features of GNU Bash.
 You may need to give `SHELL=bash` to Make when invoking them.
 
 ### Target platforms
 
-GenGraph has been tested on relatively recent versions of:
-- macOS
-- GNU/Linux
-- Android with [Termux](https://termux.dev/)
+GenGraph has been tested on:
+- macOS Ventura (ARM64)
+- GNU/Linux Debian Buster and Manjaro (x86_64)
+- Windows XP SP3 with [Cygwin](https://cygwin.org/) (x86)
+- Android 10 with [Termux](https://termux.dev/) (ARM32)
 
 ## Debug
 

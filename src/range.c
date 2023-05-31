@@ -1,8 +1,6 @@
 #include "range.h"
 #include "settings.h"
-
-
-extern int CVALUE;
+#include "filters.h"
 
 
 int ReadRange(cstring s, int *R)
@@ -19,7 +17,7 @@ int ReadRange(cstring s, int *R)
   Ex: s="1,-3,5-7,>30,<50" (on interprète les "," comme des "ou")
   => R={12,R_EQ,1,R_EQ,-3,R_INT,5,7,R_SUP,30,R_INF,50} (12=taille(R))
 
-  La valeur des codes d'opérations (R_EQ, R_INF, ...) est donnée par
+  La valeur des codes d'opérations (R_EQ, R_INF...) est donnée par
   l'enum ci-dessus.
 */
 {
@@ -30,12 +28,14 @@ int ReadRange(cstring s, int *R)
   i=x=c=0;
   r=start=p=1;
 
-  /* r=indice de R[] */
-  /* i=indice de s[] */
-  /* x=valeur entière lue */
-  /* c=1 ssi le code d'opération a été détecté */
-  /* start=1 ssi on va commencer à lire un entier */
-  /* p=1 ou -1, signe de x */
+  /*
+    r=indice de R[]
+    i=indice de s[]
+    x=valeur entière lue
+    c=1 ssi le code d'opération a été détecté
+    start=1 ssi on va commencer à lire un entier
+    p=1 ou -1, signe de x
+  */
 
   while(s[i]!='\0'){
     if(s[i]=='='){ R[r++]=R_EQ; c=start=p=1; }
@@ -45,23 +45,23 @@ int ReadRange(cstring s, int *R)
       if(start) p=-p;
       else{ R[r++]=R_INT; R[r++]=x; c=start=p=1; }
     }
-    if(s[i]=='t'){ x=R_TRUE; c=r=1; break; } /* t=true, pour avoir false faire "not" et "t" */
-    if(s[i]=='p') SETT.pvalue=1; /* pas de code pour "p" */
+    if(s[i]=='t'){ x=R_TRUE; c=r=1; break; } // t=true, pour avoir false faire "not" et "t"
+    if(s[i]=='p') FQ.pvalue=true; // pas de code pour "p"
     if(s[i]==','){
-      if(c==0) R[r++]=R_EQ; /* code '=' par défaut */
+      if(c==0) R[r++]=R_EQ; // code '=' par défaut
       R[r++]=x; c=0; start=p=1;
     }
     if(('0'<=s[i])&&(s[i]<='9')){
       if(start) start=0;
-      x=x*10+p*(s[i]-'0'); /* on lit x en base 10 en tenant compte du signe p */
+      x=x*10+p*(s[i]-'0'); // on lit x en base 10 en tenant compte du signe p
     }
     if(start) x=0;
     i++;
   }
 
-  if(SETT.pvalue==i){ x=R_TRUE;c=1; } /* si s="p", alors comme "t" */
+  if(FQ.pvalue && i==1){ x=R_TRUE;c=1; } // si s="p", alors comme "t"
   if(c==0) R[r++]=R_EQ;
-  R[r++]=x; /* on ajoute le dernier opérande */
+  R[r++]=x; // on ajoute le dernier opérande
   R[0]=r;
   return r;
 }
@@ -74,18 +74,18 @@ int InRange(int x, int const* R)
 */
 {
   int i,n,t;
-  n=R[t=0]; /* n=taille(R) */
-  i=1; /* commence à lire R[1] */
-  CVALUE=x;
+  n=R[t=0]; // n=taille(R)
+  i=1; // commence à lire R[1]
+  FQ.cvalue=x;
 
   while(i<n){
-    switch(R[i++]){ /* lit le code d'opération */
+    switch(R[i++]){ // lit le code d'opération
     case R_EQ  : t=(x==R[i++]); break;
     case R_INF : t=(x<R[i++]); break;
     case R_SUP : t=(x>R[i++]); break;
     case R_INT : t=((R[i]<=x)&&(x<=R[i+1])); i+=2; break;
     case R_TRUE: return 1;
-    default: FatalError(16); /* ne devrait jamais se produire */
+    default: FatalError(16); // ne devrait jamais se produire
     }
     if(t) break;
   }

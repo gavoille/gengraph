@@ -5,6 +5,10 @@
 #include <sys/time.h>
 
 
+#define GRAPH_PDF  "g.pdf"  // nom du graphe de sortie par défaut
+#define GRAPH_HTML "g.html" // nom du graphe de sortie HTML par défaut
+
+
 cli_data CLI = {};
 
 
@@ -65,7 +69,7 @@ void FatalError(int errorCode, ...)
       "plage de valeurs incorrecte.",
       "nom ou identifiant de sommet trop grand.",
       "le mot « %s » ne correspond à aucun nom de graphe.",
-      "-check utilisé avant d'avoir un graphe.",
+      "l'option « %s » n'existe pas ou requiert un graphe précédent.",
       "nombre de couleurs dans la palette trop important.",
     // 21
       "code inconnu dans la fonction SortInt().",
@@ -166,7 +170,7 @@ void PipeDot(void)
   */
 
   cmd_string cmd = MakeCMD(0, CLI.argc);
-  sprintf(cmd.s + strlen(cmd.s), " | dot -T %s -K %s", type, SETT.dotfilter);
+  sprintf(cmd.s + strlen(cmd.s), " | dot -T %s -K %s", type, VIEW.dot.filter);
   system(cmd.s);
   exit(EXIT_SUCCESS);
 }
@@ -182,7 +186,7 @@ void ExtendCmd(int manner)
   switch (manner){
   case CMD_VISU:
     sprintf(fullCmd.s, "%s-format %sdot %s| dot -Tpdf -K %s -o %s",
-      cmdBeg.s, SETT.format==F_userdot ? "user" : "", cmdEnd.s, SETT.dotfilter, GRAPH_PDF);
+      cmdBeg.s, SETT.format==F_userdot ? "user" : "", cmdEnd.s, VIEW.dot.filter, GRAPH_PDF);
     break;
   case CMD_VISUH:
     sprintf(fullCmd.s, "%s-format html %s> %s", cmdBeg.s, cmdEnd.s, GRAPH_HTML);

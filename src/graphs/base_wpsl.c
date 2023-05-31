@@ -556,7 +556,7 @@ int wpsl(query* Q)
         b[2]->left=b[3];
         b[3]->left=b[3]->right=NULL;
         if(!unif){ // met à jour les sommes si besoin
-          // NB: assert(b[1]->sum==BB.sum);
+          assert(b[1]->sum == BB.sum);
           b[0]->sum=b[1]->sum+SURFACE(b[1]);
           b[3]->sum=b[0]->sum+SURFACE(b[0]);
           b[2]->sum=b[3]->sum+SURFACE(b[3]);

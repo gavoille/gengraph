@@ -1,4 +1,4 @@
-#include "cli.h"
+#include "cli_options.h"
 #include "settings.h"
 #include "util.h"
 #include "graphs/graphs.h"
@@ -28,8 +28,10 @@ typedef struct {
 } GraphParams;
 
 
-static void PutGraphParams(GraphParams par, query* Q)
+static query * PutGraphParams(GraphParams par)
 {
+  query * Q = new_query();
+
   Q->adj = par.adjFct;
   if (par.userIntsFirstIndex <= 0) {
     memcpy(Q->param + par.nbUserInts, par.iParams, sizeof(*Q->param) * par.nbFixedInts);
@@ -216,27 +218,30 @@ static void PutGraphParams(GraphParams par, query* Q)
       );
     }
   }
+
+  return Q;
 }
 
 
-static bool GraphParamsAlkane(query* Q)
+static query * GraphParamsAlkane(void)
 {
   int argLen = strlen(CLI.curArg);
 
   // on ne s'embête pas si on n'a pas le suffixe "ane"
   if (argLen < 3 || !streq(CLI.curArg + argLen - 3, "ane")) {
-    return false;
+    return NULL;
   }
 
   cstring typeArg, specArg = CLI.curArg;
   char typeArgBuf[argLen + 1], specArgBuf[argLen + 1];
+  int typeVal, nbAtoms;
   if (streq(specArg, "alkane")) {
     typeArg = NextArg("t");
   } else if (sscanf(CLI.curArg, "%[^-]-%s", typeArgBuf, specArgBuf) == 2) {
     typeArg = typeArgBuf;
     specArg = specArgBuf;
   } else {
-    Q->param[0] = ALK_NOR;
+    typeVal = ALK_NOR;
     goto alk1Done;
   }
   cstring const alkTypesStr[] = {
@@ -246,37 +251,39 @@ static bool GraphParamsAlkane(query* Q)
   int typeArgLen = strlen(typeArg);
   for (int alkType = 0; alkType < ARRAY_SIZE(alkTypesStr); ++alkType) {
     if (streq(typeArg, alkTypesStr[alkType]) || (typeArgLen == 2 && strncmp(typeArg, alkTypesStr[alkType], 2) == 0)) {
-      Q->param[0] = alkType;
+      typeVal = alkType;
       goto alk1Done;
     }
   }
   CheckError(!streq(typeArg, "n"), 6);
-  Q->param[0] = ALK_NOR;
+  typeVal = ALK_NOR;
 alk1Done:
 
   if (streq(specArg, "alkane")) {
-    Q->param[1] = atoi(NextArg("n"));
+    nbAtoms = atoi(NextArg("n"));
     goto alk2Done;
   }
-  Q->param[1] = str_pos_in(specArg,
+  nbAtoms = str_pos_in(specArg,
       { NULL, "methane", "ethane", "propane", "butane", "pentane", "hexane", "heptane", "octane", "nonane" });
-  if (Q->param[1] < 0) {
-    return false;
+  if (nbAtoms < 0) {
+    return NULL;
   }
-alk2Done:
+alk2Done: ;
 
+  query * Q = new_query();
   Q->adj = alkane;
+  Q->param[0] = typeVal;
+  Q->param[1] = nbAtoms;
   SETT.label = 1;
-  return true;
+  return Q;
 }
 
 
-bool ParseGraphArgs(query* Q)
+query * ParseGraphArgs(void)
 {
   #define GRAPH_ALIAS(name, adjFct, iParams, ...) \
     { #name, &adjFct, sizeof((int[]){ va_args(iParams) }) / sizeof(int), (int[]){ va_args(iParams) }, __VA_ARGS__ }
   #define GRAPH_PARAMS(name, ...) GRAPH_ALIAS(name, name, __VA_ARGS__)
-  #define SAME_AS_NEXT(name) { #name }
   #define D_PARAMS(...) \
     .nbFloats = sizeof((double[]){ __VA_ARGS__ }) / sizeof(double), (double[]){ __VA_ARGS__ }
 
@@ -606,8 +613,10 @@ bool ParseGraphArgs(query* Q)
     GRAPH_ALIAS(chvatal, cage, (13, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)),
   };
 
-  if (GraphParamsAlkane(Q)) {
-    return true;
+  query * Q;
+
+  if ((Q = GraphParamsAlkane()) != NULL) {
+    return Q;
   }
 
   for (int graphNum = 0; graphNum < ARRAY_SIZE(graphsPar); ++graphNum) {
@@ -615,10 +624,9 @@ bool ParseGraphArgs(query* Q)
       while (graphsPar[graphNum].adjFct == NULL) {
         ++graphNum;
       }
-      PutGraphParams(graphsPar[graphNum], Q);
-      return true;
+      return PutGraphParams(graphsPar[graphNum]);
     }
   }
 
-  return false; // aucun graphe correspondant
+  return NULL; // aucun graphe correspondant
 }

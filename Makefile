@@ -97,7 +97,7 @@ $(OBJDIR)/%.o: src/%.c _build/tools/dependencies | $$(dir $(OBJDIR)/%.o) $$(dir 
 
 run: bin
 	$(call shEsc,ARGS); if [ ! "$$ARGS" ]; then echo -n "Args: " && ARGS=`head -1`; fi
-	$(BINDIR)/gengraph $$ARGS
+	echo "$$ARGS" | xargs $(BINDIR)/gengraph
 
 backtrace: debug
 	$(call shEsc,ARGS); if [ ! "$$ARGS" ]; then echo -n "Args: " && ARGS=`head -1`; fi
@@ -167,12 +167,11 @@ install: all
 		cp _build/gengraph.html "$$DESTDIR$$INSTALL_DOCPATH/gengraph.html"
 		echo "Done."
 	else
-		echo "Please set the directories you want with a command such as:"
+		echo "Please set the directories you want with a command such as one of these:"
 		echo "   make install INSTALL_PREFIX=/usr"
-		echo "or:"
-		echo "   make install DESTDIR=gengraph_portable INSTALL_PREFIX=. INSTALL_USE_RELATIVE=yes_please"
-		echo "or:"
-		echo "   make install DESTDIR=gengraph_portable INSTALL_BINPATH=gengraph INSTALL_DATAPATH=. INSTALL_DOCPATH=. INSTALL_USE_RELATIVE=oh_yes_again"
+		echo "   make install DESTDIR=gengraph_portable INSTALL_USE_RELATIVE=yes_please INSTALL_PREFIX=."
+		echo "   make install DESTDIR=gengraph_portable INSTALL_USE_RELATIVE=oh_yes_again \\"
+		echo "      INSTALL_BINPATH=gengraph INSTALL_DATAPATH=. INSTALL_DOCPATH=."
 	fi
 	echo
 
