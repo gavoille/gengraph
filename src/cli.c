@@ -53,7 +53,8 @@ void FatalError(int errorCode, ...)
       "paramètre de -xy non reconnu.",
       "option « %s » non reconnue.",
       "espace mémoire insuffisant.",
-      "---- inutilisé ----",
+      "cette version de l'application ne prend pas en charge l'empilement de plus de %d requêtes\n"
+      "   (dépassement avec le paramètre n° %d « %s »).",
       "format de sortie inconnu.",
       "paramètre incorrect.",
       "ouverture du fichier « %s » impossible.",
@@ -77,8 +78,8 @@ void FatalError(int errorCode, ...)
       "code inconnu dans la fonction routing_test().",
       "option -visu incompatible avec -format no.",
       "la variante -fast n'est pas implémentée pour ce graphe.",
-      "---- inutilisé ----",
-      "plusieurs options -check sur la ligne de commande.",
+      "impossible de démarrer un autre programme (nécessaire pour « %s »).",
+      "impossible de lancer le programme « %s » (introuvable, accès non autorisé…).",
       "mauvais format du fichier d'entrée.",
       "loadc est incompatible avec -not et avec -permute.",
       "loadc devrait être suivi d'une option -check.",
@@ -105,8 +106,6 @@ void FatalError(int errorCode, ...)
       "paramètre de -dot non reconnu.",
       "la variante qui s'applique (option -variant v) n'est pas valide.",
     // 51
-      "plusieurs options -dot attr sur la ligne de commande.",
-      "plusieurs options -variant sur la ligne de commande.",
   };
   cstring msg = 1 <= errorCode && errorCode < ARRAY_SIZE(messages) ? // normalement toujours vrai
     messages[errorCode] : "?!code d'erreur inconnu!?";
@@ -154,25 +153,31 @@ cmd_string MakeCMD(int beg, int end)
 
 void PipeDot(void)
 /*
-  Gère l'option "-format dot<type>".
-
-  Rem: on pourrait utiliser popen() au lieu de réécrire la ligne de
-  commande et de lancer system(). Utilise la commande: dot.
+  Gère l'option "-format dot<type>". Utilise la commande : dot.
 */
 {
   cstring type = CLI.curArg + 3; // type=<type>
-  CLI.argv[CLI.curArgNum] = "dot";
 
-  /*
-    On réécrit la ligne de commande :
-    1. en remplaçant "-format dot<type>" par "-format dot"
-    2. puis en ajoutant à la fin : "| dot -T<type> -K <filter>"
-  */
-
-  cmd_string cmd = MakeCMD(0, CLI.argc);
-  sprintf(cmd.s + strlen(cmd.s), " | dot -T %s -K %s", type, VIEW.dot.filter);
-  system(cmd.s);
-  exit(EXIT_SUCCESS);
+  int pipeFd[2];
+  pipe(pipeFd);
+  pid_t childPid = fork();
+  if (childPid < 0) {
+    FatalError(26, "dot");
+  } else if (childPid > 0) {
+    // processus père, qui a la main sur le terminal
+    dup2(pipeFd[0], STDIN_FILENO);
+    close(pipeFd[0]);
+    close(pipeFd[1]);
+    execlp("dot", "dot", "-T", type, "-K", VIEW.dot.filter, NULL);
+    execl("dot", "dot", "-T", type, "-K", VIEW.dot.filter, NULL);
+    // si on arrive ici, c'est que dot n'a pas pu être exécuté
+    FatalError(27, "dot");
+  } else {
+    // processus fils
+    dup2(pipeFd[1], STDOUT_FILENO);
+    close(pipeFd[0]);
+    close(pipeFd[1]);
+  }
 }
 
 

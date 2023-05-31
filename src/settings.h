@@ -23,8 +23,8 @@ typedef struct {
   int width;     // nb maximum d'arêtes ou de sommets isolés affichés par ligne
   unsigned seed; // graine du générateur d'aléatoire
 
-  cstring fileXY;   // nom du fichier des coordonnées (pointera sur un élément de argv)
-  double boxX,boxY; // pour le redimensionement : <0 signifie pas de redim.
+  cstring fileXY; // nom du fichier des coordonnées (pointera sur un élément de argv)
+  double boxX, boxY; // pour le redimensionement : <0 signifie pas de redim.
   double xMin, yMin, xMax, yMax; // boîte englobante par défaut
   int round; // arrondi de Q->xpos/Q->ypos à 10^-ROUND près
   double XYnoiser, XYnoisep; // paramètres pour -xy noise : <0 signifie pas de "noise"
@@ -35,11 +35,11 @@ typedef struct {
   double XYratio; // ratio pour les options -xy polar, circle, convex
   bool XYzero; // vrai ssi il faut ajouter le point (0,0) en rouge pour le format dot
   bool XYborder; // vrai ssi il faut ajouter un bord pour le format dot
-  int Xmesh,Ymesh; // dimension de la grille pour l'option -xy mesh
+  int Xmesh, Ymesh; // dimension de la grille pour l'option -xy mesh
   double XYvsize; // facteur d'échelle pour la taille des sommets dans F_dot
   int XYseedk;  // nombre de graînes pour génération des points
   double XYpower; // exposant pour la loi puissance de la génération des points
-  double *xSeed, *ySeed; // tableaux de doubles pour les graines
+  double * xSeed, * ySeed; // tableaux de doubles pour les graines
   int XYsurfacesize; // nombre de coutures de la surface pour les graphes géométriques
   int XYsurface[SURFACEMAX]; // signature de la surface
   bool loadc; // vrai ssi graphe "loadc file"

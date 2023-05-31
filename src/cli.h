@@ -4,6 +4,8 @@
 
 #include "common.h"
 
+#include <unistd.h>
+
 
 #define CMDMAX    1024 // nb maximum de caractères dans une commande
 

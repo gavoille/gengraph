@@ -56,7 +56,8 @@ int main(int argc, cstring argv[])
   SETT.seed = arc4random() & 0xFFFF; // initialisation vraiment aléatoire sur 16 bits
   srandom(SETT.seed); // graine sur 16 bits plus facile à recopier à la main
 
-  query * Q = NULL; // pour les entrées/sorties d'une fonction d'adjacence
+  query * Qstack[32];
+  int Qcur = -1;
 
   for (CLI.curArgNum = 1; CLI.curArgNum < CLI.argc; ++CLI.curArgNum) {
     CLI.curArg = CLI.argv[CLI.curArgNum];
@@ -64,31 +65,47 @@ int main(int argc, cstring argv[])
 
     if (strchr("-?", CLI.curArg[0]) != NULL) {
       if (ParseMiscOptions()) {
-      } else if (Q == NULL) {
-        FatalError(19, CLI.curArg); // pas de requête de graphe à disposition
-      } else if (ParseQueryMiscOptions(Q)) {
-      } CASE_ARG("-xy") {
-        ParseXYArgs();
       } CASE_ARG("-filter") {
         ParseFilterArgs();
+      } else if (Qcur < 0) {
+        FatalError(19, CLI.curArg); // pas de requête de graphe à disposition
+      } else if (ParseQueryMiscOptions(Qstack[Qcur])) {
+      } CASE_ARG("-xy") {
+        ParseXYArgs();
       } CASE_ARG("-check") {
+        query * Q = Qstack[Qcur];
         ParseCheckArgs();
         GeneratorCore(Q);
         Check(Q);
         SETT.check = CHECK_OFF;
-        free_query(Q), Q = NULL;
+        free_query(Q), --Qcur;
+      } CASE_ARG("-discard") {
+        int n = atoi(NextArg("n"));
+        while (n > 0 && Qcur > 0) {
+          free_query(Qstack[Qcur]);
+          --n;
+          --Qcur;
+        }
       } else {
         FatalError(2, CLI.curArg); // option non reconnue
       }
-    } else if ((Q = ParseGraphArgs()) == NULL) {
-      FatalError(18, CLI.curArg); // nom de graphe non reconnu
+    } else {
+      ++Qcur;
+      if (Qcur >= ARRAY_SIZE(Qstack)) {
+        FatalError(4, ARRAY_SIZE(Qstack), CLI.curArgNum, CLI.curArg);
+      }
+      Qstack[Qcur] = ParseGraphArgs();
+      if (Qstack[Qcur] == NULL) {
+        FatalError(18, CLI.curArg); // nom de graphe non reconnu
+      }
     }
   }
 
-  if (Q != NULL) {
+  while (Qcur >= 0) {
+    query * Q = Qstack[Qcur];
     if (SETT.loadc) FatalError(30); // manque -check
     GeneratorCore(Q);
-    free_query(Q), Q = NULL;
+    free_query(Q), --Qcur;
   }
 
   TopChrono(-1); // libère tous les chronos

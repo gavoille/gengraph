@@ -55,13 +55,13 @@ bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...);
 int get_heading_level(cstring line);
 
 inline bool is_example_start(int indent, cstring line, int * pos)
-{ return indent >= 8 && matches_one_of(line + indent, 0, ("Ex :%n", "Ex :%n", "Ex%*[0-9] :%n", "Ex%*[0-9] :%n"), pos); }
+{ return indent >= 6 && matches_one_of(line + indent, 0, ("Ex :%n", "Ex :%n", "Ex%*[0-9] :%n", "Ex%*[0-9] :%n"), pos); }
 
 inline bool is_pre_start(int indent, cstring line, int * pos)
-{ return indent >= 8 && matches_one_of(line + indent, 0, ("!!!%n"), pos); }
+{ return indent >= 6 && matches_one_of(line + indent, 0, ("!!!%n"), pos); }
 
 inline bool is_ul_start(int indent, cstring line)
-{ return indent >= 8 && has_prefix(line + indent, "• "); }
+{ return indent >= 6 && has_prefix(line + indent, "• "); }
 
 
 int replace(ReplacementState * state, ReplacementData const * data);

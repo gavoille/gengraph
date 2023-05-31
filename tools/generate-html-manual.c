@@ -73,8 +73,8 @@ bool check_and_print_pre(FILE * input_file, int indent, parser_buf line)
   } else {
     return false;
   }
-  printf("%s", escape_html(line.s + pos + indent).s);
-  print_indented(input_file, indent + 1, &escape_html);
+  printf("%s", html_preprocessor(line.s + pos + indent).s);
+  print_indented(input_file, indent + 1, &html_preprocessor);
   printf("</pre>\n");
   return true;
 }

@@ -12,7 +12,10 @@ also available.
 ## Usage
 
 ```
-gengraph [-<options>] <graph> [<parameters>]
+gengraph [-help|?|-list]
+gengraph -help|? <word>
+gengraph <graph>|-<option> [<parameter>]... ?
+gengraph [<graph> [-<option> [<parameter>]...]...]...
 ```
 
 The command parses the file MANUAL.txt to provide help.

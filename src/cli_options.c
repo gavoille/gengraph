@@ -166,7 +166,6 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-redirect") {
     CheckProba(SETT.redirect = atof(NextArg("p")));
   } CASE_ARG("-variant") {
-    if (SETT.variant != 0) FatalError(52); // présence d'une autre option -variant
     SETT.variant = atoi(NextArg("v"));
 
   } CASE_ARG("-norm") {

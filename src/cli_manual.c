@@ -74,6 +74,11 @@ parser_buf surround_with_delims(cstring text)
   return buf;
 }
 
+parser_buf cli_preprocess_in_delims(cstring text)
+{
+  return surround_with_delims(cli_preprocessor(text).s);
+}
+
 
 void _print_between_patterns(cstring str, int nb_patterns, cstring seps_and_pats[][2], cstring end_str)
 {
@@ -126,8 +131,8 @@ bool check_and_print_pre(FILE * input_file, int indent, cstring line)
     return false;
   }
   delims_stack_push("37");
-  printf("%s", surround_with_delims(line + pos + indent).s);
-  print_indented(input_file, indent + 1, &surround_with_delims);
+  printf("%s", cli_preprocess_in_delims(line + pos + indent).s);
+  print_indented(input_file, indent + 1, &cli_preprocess_in_delims);
   delims_stack_pop();
   return true;
 }

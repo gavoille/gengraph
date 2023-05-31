@@ -13,7 +13,10 @@ utilisant [vis.js](http://visjs.org/).
 ## Utilisation
 
 ```
-gengraph [-<options>] <graphe> [<paramètres>]
+gengraph [-help|?|-list]
+gengraph -help|? <mot>
+gengraph <graphe>|-<option> [<paramètre>]... ?
+gengraph [<graphe> [-<option> [<paramètre>]...]...]...
 ```
 
 La commande lit le fichier MANUAL.txt pour fournir de l’aide.

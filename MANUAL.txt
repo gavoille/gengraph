@@ -4,24 +4,31 @@ Générateur de graphes – v5.4 – Février 2023 – © Cyril Gavoille
 
 USAGE
 
-         *'*+'+``gengraph [-<options>] <graphe> [<paramètres>]``+'+*'*
+      !!! +'+*'*``gengraph [-help|?|-list]``*'*+'+
+          +'+*'*``gengraph -help|? <mot>``*'*+'+
+          +'+*'*``gengraph <graphe>|-<option> [<paramètre>]... ?``*'*+'+
+          +'+*'*``gengraph [<graphe> [-<option> [<paramètre>]...]...]...``*'*+'+
 
 
 DESCRIPTION
 
-         Génère sur la sortie standard un graphe. Par défaut le graphe
-         est non orienté et affiché selon une liste d'arêtes (au format
-         texte), mais d'autres formats sont possibles : liste
-         d'adjacence, format DOT de Graphviz, Xfig ou PDF par exemple.
-         En paramètre figure le nom du graphe ainsi que ses paramètres
-         éventuels, typiquement le nombre de sommets.
+      Génère sur la sortie standard un graphe. Par défaut le graphe
+      est non orienté et affiché selon une liste d'arêtes (au format
+      texte), mais d'autres formats sont possibles : liste d'adjacence,
+      format DOT de Graphviz, Xfig, SVG, PNG ou PDF par exemple.
+      En paramètre figure le nom du graphe ainsi que ses paramètres
+      éventuels, typiquement le nombre de sommets.
 
-         La commande appelée seule affiche le manuel complet du générateur.
-         Une section précise de l'aide peut être affichée en donnant
-         le paramètre ``?`` après une option ou un graphe. L'aide est
-         également affichée si les paramètres sont manquants ou incorrects.
-         Une console prenant en charge l'UTF-8 et les codes d'échappement
-         ANSI est préférable.
+      La commande appelée seule affiche le manuel complet du générateur.
+      Une section précise de l'aide peut être affichée en donnant
+      le paramètre ``?`` après une option ou un graphe. L'aide est
+      également affichée si les paramètres sont manquants.
+      Une console prenant en charge l'UTF-8 et les codes d'échappement
+      ANSI est préférable.
+
+   FONCTIONNALITÉS
+
+         Aide intégrée.
 
          Ex : gengraph -help
               gengraph -list | grep "^ " | sort
@@ -29,10 +36,16 @@ DESCRIPTION
               gengraph -xy unique ?
               gengraph tree ?
               gengraph ? arbre
-              gengraph tutte
+
+         Génération de graphe dans un format texte simple.
+
+         Ex : gengraph tutte
               gengraph hypercube 8
               gengraph mesh 7 3 -not
-              gengraph mesh 50 50 -dele .5 -maincc -visu
+
+         Génération de graphe dans un format graphique.
+
+         Ex : gengraph mesh 50 50 -dele .5 -maincc -visu
               gengraph rdodecahedron -visu
               gengraph tree 100 -visu
               gengraph web 10 3 -visu
@@ -49,10 +62,13 @@ DESCRIPTION
               gengraph arboricity 100 2 -vcolor degr -visu
               gengraph prime 6 -directed -loop 0 -visu
               gengraph aqua 3 2 1 . -label 1 -dot filter dot -visu
-              echo "0->1->2->0" | gengraph load - -check bfs 0
-              gengraph tutte | gengraph -filter - diameter p
               gengraph rplg 300 3 -maincc -vcolor degr -vcolor pal wz -vsize -visu
               gengraph -xy box 15 15 -xy round 0 -xy grid 16 rng 30 -visu
+
+         Exécution d'algorithme sur un graphe.
+
+         Ex : echo "0->1->2->0" | gengraph load - -check bfs 0
+              gengraph tutte | gengraph -filter - diameter p
               gengraph linial 7 3 -check kcolorsat 3 | glucose -model
 
          Lien vers le site de Glucose (utilisé dans la dernière commande) :
@@ -151,7 +167,8 @@ DESCRIPTION
          l'aide en ligne de commande, dite aide intégrée. Toutefois,
          si son invocation échoue, l'aide sera quand même affichée.
          Dans les cas où ``less`` n’est pas invoqué, il est évidemment
-         possible de l’invoquer manuellement.
+         possible de l’invoquer manuellement. Dans les cas où il est invoqué,
+         cela n'empêche pas de rediriger la sortie.
 
          Ainsi GenGraph ne requiert normalement pas autre chose qu'un système
          Unix et un compilateur GCC ou Clang pour être compilé et fonctionner.
@@ -159,18 +176,17 @@ DESCRIPTION
 
 OPTIONS
 
-....  ``-help [<terme>]``
-....  ``? [<terme>]``
-....  ``[-<option>|<graphe>] ?``
+....  ``-help|? [<terme>]``
+....  ``[-<option>|<graphe>] [<paramètre>]... ?``
 
          Affiche l'aide intégrée, lue depuis le fichier MANUAL.txt.
          Si ``terme`` est précisé, alors les options et noms de graphe
          contenant ``terme`` sont affichés. La variante ``[option|graphe] ?``
          affiche une aide détaillée sur une option ou un graphe précis.
 
-         Les deux premières variantes tentent de solliciter ``less``
-         (plus précisément ``less -RS``) pour faciliter la visualisation
-         de leur résultat, mais dans tous les cas la sortie brute peut être
+         La première variante tente de solliciter ``less``
+         (plus précisément ``less -RS``) pour faciliter la visualisation,
+         mais dans tous les cas la sortie brute peut être
          récupérée en faisant un tube vers une commande telle que ``tee``.
 
          Ex : gengraph
@@ -1288,10 +1304,11 @@ OPTIONS
          • matrix : matrice d'adjacence ;
          • smatrix : matrice supérieure, diagonale comprise ;
          • vertex i : liste des voisins du sommet i ;
-         • dot : format de Graphviz qui est très proche du format standard ;
-         • dot<type> : dessine le graphe avec Graphviz et convertit au format
-           ``type`` ;
-         • html : dessin dynamique au format HTML utilisant vis.js
+         • dot : format de Graphviz, proche du format standard ;
+         • dot<type> : format ``type`` obtenu par génération du DOT
+           puis conversion avec le programme ``dot`` de Graphviz ;
+         • userdot : /'/à documenter/'/ ;
+         • html : document HTML dynamique utilisant vis.js
            (cf. [[[http://visjs.org/]]]) ;
          • xy : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
@@ -1301,18 +1318,18 @@ OPTIONS
          Les formats matrix/smatrix/list/vertex nécessitent de stocker
          le graphe en mémoire, donc nécessitent un espace en O(n+m), alors
          que le graphe est généré à la volée pour les formats standard,
-         DOT ou HTML.
+         DOT et HTML.
 
          Le format HTML requiert les fichiers vis.min.js et vis.min.css.
          Ils sont cherchés dans le répertoire du document ainsi que dans un
          dépôt officiel sur Internet. À partir d'une centaine de sommets,
-         le calcul des coordonnées peut paraître lent lent.
+         le calcul des coordonnées peut paraître lent.
 
          L'option ``-format dot<type>`` est équivalente à ``-format dot | dot
          -T<type>``. Par conséquent, elle doit être utilisée en
          dernier. Les valeurs les plus utilisées de ``type`` sont :
-         ``pdf``, ``fig``, ``svg``, ``ps``, ``jpg``, ``gif`` et ``png``
-         (voir ``man dot`` ou faire ``dot -T``.).
+         ``pdf``, ``ps``, ``fig``, ``svg``, ``jpg``, ``gif`` et ``png``
+         (voir ``man dot``).
 
          Le filtre DOT utilisé pour dessiner le graphe peut être
          spécifié par l'option [[``-dot filter``]]. L'affichage des noms
@@ -1874,17 +1891,24 @@ OPTIONS
             réalisé à l'aide d'un tri des points, l'ordre n'est donc pas
             préservé).
 
+....  ``-discard <n>``
+
+            Supprime ``n`` requêtes de génération de graphe au sommet
+            de la pile de requêtes. Aucun effet ne se produit si n≤0.
+            Si ``n`` est supérieur ou égal à la taille de la pile,
+            elle est complètement vidée.
+
 
 GRAPHES
 
-     Deux types de graphes sont possibles : les graphes de base et
-     les graphes composés. Ces derniers sont obtenus en paramétrant
-     un graphe de base. Une catégorie importante de graphes sont les
-     graphes géométriques (qui peuvent être composés ou de bases).
-     L'adjacence est déterminée par les coordonnées associées aux
-     sommets. De nombreuses options s'y réfèrent.  Ils activent tous
-     par défaut l'option -pos. Les graphes orientés activent quant à
-     eux tous l'option -directed.
+      Deux types de graphes sont possibles : les graphes de base et
+      les graphes composés. Ces derniers sont obtenus en paramétrant
+      automatiquement un graphe de base. Une catégorie importante est
+      celle des graphes géométriques (qui peuvent être composés ou de
+      base). L'adjacence est déterminée par les coordonnées associées
+      aux sommets. De nombreuses options s'y réfèrent. Ils activent
+      tous par défaut l'option [[``-pos``]]. Les graphes orientés
+      activent quant à eux tous l'option [[``-directed``]].
 
    GRAPHES DE BASE
 

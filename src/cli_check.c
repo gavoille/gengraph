@@ -123,8 +123,6 @@ void ParseCheckArgs(void)
   NextArg("mode");
   CheckHelp(1);
 
-  if (SETT.check > CHECK_ON) FatalError(27); // on ne devrait jamais avoir deux fois -check
-
   if (SETT.cParam == NULL) ALLOC(SETT.cParam, PARAMSIZE); // alloue les paramètres
 
   CheckParams const checkPar[] = {

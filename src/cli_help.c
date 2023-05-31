@@ -1,8 +1,6 @@
 #include "cli.h"
 #include "cli_manual.h"
 
-#include <unistd.h>
-
 
 cmd_string GetDataFilePath(cstring filename)
 /* Obtient le chemin vers un fichier de données du programme */
@@ -23,7 +21,7 @@ cmd_string GetDataFilePath(cstring filename)
     if (!alreadyWarned) {
       fprintf(stderr, "\33[33;1mAvertissement :\33[0m Le programme est compilé pour utiliser des chemins de dossiers relatifs\n"
         "   pour trouver ses fichiers de données, mais il est impossible de trouver\n"
-        "   dans quel dossier il se trouve lui-même.\n"
+        "   dans quel dossier il se trouve lui-même (aucun / ni \\ dans son chemin d'exécution).\n"
         "   Les fichiers seront cherchés dans « %s ».\n", DATA_PATH);
       alreadyWarned = true;
     }
@@ -41,7 +39,8 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 {
   int pipeFd[2];
   pipe(pipeFd);
-  if (fork() != 0) {
+  pid_t childPid = fork();
+  if (childPid > 0) {
     // processus père, qui a la main sur le terminal
     dup2(pipeFd[0], STDIN_FILENO);
     close(pipeFd[0]);
@@ -50,6 +49,7 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
       fclose(openFiles[fileNum]);
     }
     execlp("less", "less", "-RS", NULL);
+    execl("less", "less", "-RS", NULL);
     // si on arrive ici, c'est que less n'a pas pu être exécuté, alors on affiche la sortie nous-mêmes
     int c;
     while ((c = getchar()) != EOF) {
@@ -57,7 +57,9 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
     }
     exit(EXIT_SUCCESS);
   } else {
-    dup2(pipeFd[1], STDOUT_FILENO);
+    if (childPid == 0) { // redirection de la sortie si un processus a bien été créé
+      dup2(pipeFd[1], STDOUT_FILENO);
+    }
     close(pipeFd[0]);
     close(pipeFd[1]);
   }
