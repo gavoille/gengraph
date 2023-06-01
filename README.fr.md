@@ -13,7 +13,7 @@ utilisant [vis.js](http://visjs.org/).
 ## Utilisation
 
 ```
-gengraph [-help|?|-list]
+gengraph [-help|?|-list|-version]
 gengraph -help|? <mot>
 gengraph <graphe>|-<option> [<paramètre>]... ?
 gengraph [<graphe> [-<option> [<paramètre>]...]...]...
@@ -33,15 +33,17 @@ sudo make install
 ```
 
 La cible `install` vous proposera de changer les dossiers de
-destination de l’installation (il suffit de préfixer avec `yes |`
-pour valider automatiquement dans les scripts).
+destination de l’installation.
 
 Utilisez la cible `uninstall` pour désinstaller le programme.
+
+Sur macOS et les autres systèmes basés sur BSD, vous devrez
+probablement utiliser `gmake` à la place de `make`.
 
 ### Dépendances
 
 - Un environnement conforme au standard POSIX
-- Un compilateur prenant en charge C11 et les extensions GNU
+- Un compilateur prenant en charge C11 et quelques extensions GNU
   (par ex. GCC ou Clang)
 - GNU Make
 - Graphviz *(optionnel)*
@@ -54,7 +56,7 @@ en les invoquant.
 ### Plateformes
 
 GenGraph a été testé sur :
-- macOS Ventura (ARM64)
+- macOS Ventura avec [MacPorts](https://www.macports.org/) (ARM64)
 - GNU/Linux Debian Buster et Manjaro (x86_64)
 - Windows XP SP3 avec [Cygwin](https://cygwin.org/) (x86)
 - Android 10 avec [Termux](https://termux.dev/) (ARM32)

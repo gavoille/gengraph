@@ -234,8 +234,7 @@
         widows: 2;
         orphans: 2;
       }
-      main .toc > ul > li:nth-child(3) > ul,
-      main .toc > ul > li:not(:nth-child(3)) > ul > li > ul {
+      main .toc > ul > li > ul > li > ul {
         columns: 2;
       }
       main h1:first-of-type,
@@ -264,20 +263,18 @@
         counter-increment: h1;
         counter-reset: h2 h3;
       }
-      h2, main .toc > ul > li:not(:nth-child(3)) > ul > li {
+      h2, main .toc > ul > li > ul > li {
         counter-increment: h2;
       }
-      h3, main .toc > ul > li:nth-child(3) > ul > li,
-      main .toc > ul > li:not(:nth-child(3)) > ul > li > ul > li {
+      h3, main .toc > ul > li > ul > li > ul > li {
         counter-increment: h3;
         counter-reset: h4;
       }
-      h4, main .toc > ul > li:nth-child(3) > ul > li > ul > li,
-      main .toc > ul > li:not(:nth-child(3)) > ul > li > ul > li > ul > li {
+      h4, main .toc > ul > li > ul > li > ul > li > ul > li {
         counter-increment: h4;
         counter-reset: h5;
       }
-      h5, main .toc > ul > li:nth-child(3) > ul > li > ul > li > ul > li {
+      h5, main .toc > ul > li > ul > li > ul > li > ul > li > ul > li {
         counter-increment: h5;
       }
       h1::before, h2::before, h3::before, h4::before, h5::before {
@@ -287,18 +284,16 @@
       h1::before, main .toc > ul > li > a::before {
         content: counter(h1) ". ";
       }
-      h2::before, main .toc > ul > li:not(:nth-child(3)) > ul > li > a::before {
+      h2::before, main .toc > ul > li > ul > li > a::before {
         content: counter(h1) "." counter(h2, upper-alpha) ". ";
       }
-      h3::before, main .toc > ul > li:nth-child(3) > ul > li > a::before,
-      main .toc > ul > li:not(:nth-child(3)) > ul > li > ul > li > a::before {
+      h3::before, main .toc > ul > li > ul > li > ul > li > a::before {
         content: counter(h1) "." counter(h3) ". ";
       }
-      h4::before, main .toc > ul > li:nth-child(3) > ul > li > ul > li > a::before,
-      main .toc > ul > li:not(:nth-child(3)) > ul > li > ul > li > ul > li > a::before {
+      h4::before, main .toc > ul > li > ul > li > ul > li > ul > li > a::before {
         content: counter(h4) ". ";
       }
-      h5::before, main .toc > ul > li:nth-child(3) > ul > li > ul > li > ul > li > a::before {
+      h5::before, main .toc > ul > li > ul > li > ul > li > ul > li > ul > li > a::before {
         content: counter(h4) "." counter(h5) ". ";
       }
     }

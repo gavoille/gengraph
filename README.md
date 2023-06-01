@@ -12,7 +12,7 @@ also available.
 ## Usage
 
 ```
-gengraph [-help|?|-list]
+gengraph [-help|?|-list|-version]
 gengraph -help|? <word>
 gengraph <graph>|-<option> [<parameter>]... ?
 gengraph [<graph> [-<option> [<parameter>]...]...]...
@@ -32,9 +32,12 @@ sudo make install
 ```
 
 The `install` target will offer you the possibility to set the
-installation directories (pipe `yes` to skip in installation scripts).
+installation directories.
 
 Use the `uninstall` target to uninstall.
+
+On macOS and other BSD-based systems, you will probably have to use
+`gmake` instead of `make`.
 
 ### Dependencies
 
@@ -49,8 +52,8 @@ You may need to give `SHELL=bash` to Make when invoking them.
 
 ### Target platforms
 
-GenGraph has been tested on:
-- macOS Ventura (ARM64)
+GenGraph has been compiled and tested on:
+- macOS Ventura with [MacPorts](https://www.macports.org/) (ARM64)
 - GNU/Linux Debian Buster and Manjaro (x86_64)
 - Windows XP SP3 with [Cygwin](https://cygwin.org/) (x86)
 - Android 10 with [Termux](https://termux.dev/) (ARM32)

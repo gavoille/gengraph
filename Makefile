@@ -6,7 +6,7 @@ MANUAL = MANUAL.txt CHANGELOG.txt
 
 DEBUGGER = gdb -ex
 CWARNINGS = -Wall -Wwrite-strings -Wno-unknown-warning-option -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized
-CFLAGS = -std=gnu99 $(CWARNINGS)
+CFLAGS = -std=gnu11 $(CWARNINGS)
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS = -lm
 

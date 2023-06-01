@@ -4,7 +4,7 @@ Générateur de graphes – v5.4 – Février 2023 – © Cyril Gavoille
 
 USAGE
 
-      !!! +'+*'*``gengraph [-help|?|-list]``*'*+'+
+      !!! +'+*'*``gengraph [-help|?|-list|-version]``*'*+'+
           +'+*'*``gengraph -help|? <mot>``*'*+'+
           +'+*'*``gengraph <graphe>|-<option> [<paramètre>]... ?``*'*+'+
           +'+*'*``gengraph [<graphe> [-<option> [<paramètre>]...]...]...``*'*+'+
@@ -152,29 +152,29 @@ DESCRIPTION
          graphes cependant, comme les arbres aléatoires, les graphes
          géométriques ou certains graphes d'intersections, une structure
          de données en O(n) peut être utilisée. Pour les formats
-         d'affichage ``list``, ``matrix`` et ``smatrix``, une structure de données
-         de taille linéaire (en O(n+m) où m est le nombre d'arêtes) est
-         utilisée en interne. Pour la génération de très grand graphe,
-         le format standard ou DOT doit être privilégié.
+         d'affichage ``list``, ``matrix`` et ``smatrix``, une structure
+         de données de taille linéaire (en O(n+m) où m est le nombre
+         d'arêtes) est utilisée en interne. Pour la génération de très
+         grand graphe, le format standard ou DOT doit être privilégié.
 
    APPELS À DES PROGRAMMES EXTERNES
 
          L'application fait appel, pour certaines fonctions, au programme
-         ``dot``, qui doit donc être installé pour que ces fonctions
-         soient mises en œuvre.
+         ``dot`` de Graphviz ([[[https://graphviz.org/]]]), qui doit donc
+         être installé pour que ces fonctions soient mises en œuvre.
 
-         Le programme ``less`` est également sollicité pour l'affichage de
-         l'aide en ligne de commande, dite aide intégrée. Toutefois,
-         si son invocation échoue, l'aide sera quand même affichée.
-         Dans les cas où ``less`` n’est pas invoqué, il est évidemment
-         possible de l’invoquer manuellement. Dans les cas où il est invoqué,
-         cela n'empêche pas de rediriger la sortie.
+         Le programme ``less`` est parfois sollicité pour l'affichage de l'aide
+         en ligne de commande (dite aide intégrée), mais il n’est pas requis.
+         Dans tous les cas, il est possible de rediriger la sortie avec un tube
+         (``|``) dans la commande, vers ``less -RS``, ``tee`` ou autre.
 
-         Ainsi GenGraph ne requiert normalement pas autre chose qu'un système
-         Unix et un compilateur GCC ou Clang pour être compilé et fonctionner.
+         Ainsi GenGraph ne requiert normalement pas autre chose qu'un environnement
+         POSIX et un compilateur GCC ou Clang pour être compilé et fonctionner.
 
 
 OPTIONS
+
+   AIDE INTÉGRÉE
 
 ....  ``-help|? [<terme>]``
 ....  ``[-<option>|<graphe>] [<paramètre>]... ?``
@@ -222,6 +222,8 @@ OPTIONS
 
          Affiche la version actuelle du générateur, extraite du fichier
          MANUAL.txt.
+
+   REQUÊTES
 
 ....  ``-directed``
 ....  ``-undirected``
@@ -298,9 +300,9 @@ OPTIONS
 
          [Ne fonctionne plus depuis la v4.5. Sera rétabli ultérieurement.]
 
-         Ajoute n sommets pendant (degré 1) aux sommets du graphe. Si
-         n>0, alors n représente le nombre total de sommets ajoutés,
-         chacun des n sommets étant connectés aléatoirement uniformément
+         Ajoute n sommets pendants (c-à-d de degré 1) aux sommets du graphe.
+         Si n>0, alors ``n`` représente le nombre total de sommets ajoutés,
+         chacun des ``n`` sommets étant connecté aléatoirement uniformément
          aux sommets du graphe original. Si n<0, alors |n| sommets sont
          ajoutés à chacun des sommets du graphe.
 
@@ -308,40 +310,8 @@ OPTIONS
 
          [Ne fonctionne plus depuis la v4.5. Sera rétabli ultérieurement.]
 
-         Ajoute n sommets universels, donc connectés à tous les sommets
+         Ajoute ``n`` sommets universels c-à-d connectés à tous les sommets
          du graphe.
-
-....  ``-seed <s>``
-
-         Permet d'initialiser le générateur d'aléatoire avec la graine s,
-         ce qui donne la possibilité de retrouver une suite aléatoire.
-         Par défaut, la graine est initialisée avec une combinaison du
-         numéro de processus de la commande et le temps, de sorte que le
-         programme génère par défaut des suites différentes à chaque
-         lancement.
-
-         Le générateur est initialisé lorsque l'option est
-         lue sur la ligne de commande. Le comportement du programme peut
-         donc être affecté suivant son ordre d'apparition. Cependant le
-         graphe est généré après l'analyse de la ligne de commande.
-
-....  ``-width <m>``
-
-         Limite à m le nombre d'arêtes et de sommets isolés affichés par
-         ligne. Cette option n'a pas de signification particulière en
-         dehors des formats standard et DOT. Par exemple, ``-width 1``
-         affiche une arête (ou un sommet isolé) par ligne. L'option
-         ``-width 0`` affiche tout sur une seule ligne.
-         La valeur par défaut est 12.
-
-....  ``-shift <s>``
-
-         Permet de renuméroter les sommets à partir de l'entier positif
-         s. La valeur par défaut est 0. L'intérêt de cette option est de
-         pouvoir réaliser des unions de graphes simplement en
-         renumérotant les sommets et en concaténant les fichiers aux
-         formats standard ou list. Cette option n'a pas d'effet pour
-         les formats de sortie de type matrice.
 
 ....  ``-permute``
 
@@ -349,35 +319,9 @@ OPTIONS
          lorsqu'ils sont affichés (ou chargés en mémoire dans le cas
          d'options [[``-check``]]), et donc après la génération du graphe.
          Les numéros restent dans l'intervalle initial qui, sauf si l'option
-         [[``-shift``]] a été utilisée, est [0,n[ où n est le nombre de
+         [[``-shift``]] a été utilisée, est [0;n[ où n est le nombre de
          sommets du graphe réellement généré. Voir aussi l'option
          [[``-label``]].
-
-....  ``-header``
-
-         Affiche un préambule donnant certaines informations sur le
-         graphe, sous forme de commentaire à la C++ (``//``). Par défaut
-         aucun préambule n'est affiché. Les informations affichées sont :
-         • l'heure, la date et la graine du générateur aléatoire ;
-         • la ligne de commande qui a produit la génération du graphe ;
-         • le nombre de sommets, d'arêtes, les degrés maximum et minimum.
-
-         Pour les formats standard et DOT, le nombre d'arêtes (et les
-         degrés min et max) n'est pas déterminé avant l'affichage du
-         graphe. Pour cette raison, ces nombres ne sont affichés qu'après
-         le graphe. Pour n'avoir que les informations sur le graphe,
-         utiliser ``-header`` avec l'option ``[[-format]] no``.
-         Voir aussi [[``-check info``]].
-
-....  ``-caption <titre>``
-
-         Permet d'ajouter une légende à un graphe. Cette option n'a
-         d'effet qu'avec le format DOT et ses variantes. Il est possible
-         d'afficher la graine de l'aléatoire avec le code ``%SEED``.
-
-         Ex : gengraph gabriel 30 -caption ex1 -visu
-              gengraph gabriel 30 -caption "Exemple 2" -visu
-              gengraph gabriel 30 -caption "graph with seed=%SEED" -visu
 
 ....  ``-fast``
 
@@ -964,6 +908,72 @@ OPTIONS
                L'algorithme de routage de u à v consiste simplement à
                router dans l'arbre de L qui minimise la distance de u à v.
 
+....  ``-discard <n>``
+
+            Supprime ``n`` requêtes de génération de graphe au sommet
+            de la pile de requêtes. Aucun effet ne se produit si n≤0.
+            Si ``n`` est supérieur ou égal à la taille de la pile,
+            elle est complètement vidée.
+
+   RÉGLAGES COMMUNS
+
+....  ``-seed <s>``
+
+         Permet d'initialiser le générateur d'aléatoire avec la graine
+         ``s``, ce qui donne la possibilité de retrouver une suite aléatoire.
+         Par défaut, la graine est initialisée avec une combinaison du
+         numéro de processus de la commande et le temps, de sorte que le
+         programme génère en principe des suites différentes à chaque
+         lancement.
+
+         Le générateur est initialisé lorsque l'option est lue sur la ligne
+         de commande. Le comportement du programme peut donc être affecté
+         par sa position parmi les paramètres.
+
+....  ``-width <m>``
+
+         Limite à ``m`` le nombre d'arêtes et de sommets isolés affichés
+         par ligne. Cette option n'a pas de signification particulière en
+         dehors des formats standard et DOT. Par exemple, ``-width 1``
+         affiche une arête (ou un sommet isolé) par ligne. L'option
+         ``-width 0`` affiche tout sur une seule ligne.
+         La valeur par défaut est 12.
+
+....  ``-shift <s>``
+
+         Permet de renuméroter les sommets à partir de l'entier positif
+         ``s``. La valeur par défaut est 0. L'intérêt de cette option est
+         de pouvoir réaliser des unions de graphes simplement en
+         renumérotant les sommets et en concaténant les fichiers aux
+         formats standard ou list. Cette option n'a pas d'effet pour
+         les formats de sortie de type matrice.
+
+....  ``-header``
+
+         Affiche un préambule donnant certaines informations sur le
+         graphe, sous forme de commentaire à la C++ (``//``). Par défaut
+         aucun préambule n'est affiché. Les informations affichées sont :
+         • l'heure, la date et la graine du générateur d'aléatoire ;
+         • la ligne de commande qui a produit la génération du graphe ;
+         • le nombre de sommets, d'arêtes, les degrés maximum et minimum.
+
+         Pour les formats standard et DOT, le nombre d'arêtes (et les
+         degrés min et max) n'est pas déterminé avant l'affichage du
+         graphe. Pour cette raison, ces nombres ne sont affichés qu'après
+         le graphe. Pour n'avoir que les informations sur le graphe,
+         utiliser ``-header`` avec l'option ``[[-format]] no``.
+         Voir aussi [[``-check info``]].
+
+....  ``-caption <titre>``
+
+         Permet d'ajouter une légende à un graphe. Cette option n'a
+         d'effet qu'avec le format DOT et ses variantes. Il est possible
+         d'afficher la graine de l'aléatoire avec le code ``%SEED``.
+
+         Ex : gengraph gabriel 30 -caption ex1 -visu
+              gengraph gabriel 30 -caption "Exemple 2" -visu
+              gengraph gabriel 30 -caption "graph with seed=%SEED" -visu
+
 ....  ``-filter <famille>[:<sélecteur>] [not] <test> [<paramètres>]``
 
          Affiche les graphes d'une famille pour lesquels le test est
@@ -1344,8 +1354,8 @@ OPTIONS
 
 ....  ``-vcolor <mode> [<paramètres>]``
 
-         Ces options permettent de modifier la couleur des sommets. Ces
-         options n'ont d'effets qu'avec le format DOT (et ses variantes
+         Ces options permettent de modifier la couleur des sommets.
+         Elles n'ont d'effet qu'avec le format DOT (et ses variantes
          y compris -visu). Par défaut les sommets sont de couleur
          noire. Notez que les attributs par défaut des sommets
          (couleurs, formes, etc.) peuvent être modifiés directement par
@@ -1446,10 +1456,10 @@ OPTIONS
 
 ....  ``-vsize``
 
-         La taille des sommets est proportionnelle à son degré, alors
-         que par défaut elle est fixe. Cette option n'a d'effet qu'avec
-         le format DOT (et ses variantes). Elle peut être combinée avec
-         -vcolor.
+         Rend la taille des sommets proportionnelle à leur degré, alors
+         que par défaut elle est fixe (c-à-d identique pour tous les
+         sommets). Cette option n'a d'effet qu'avec le format DOT (et
+         ses variantes). Elle peut être combinée avec -vcolor.
 
 ....  ``-visu``
 ....  ``-visuh``
@@ -1890,13 +1900,6 @@ OPTIONS
             autres, notamment après -xy box et -xy round. Ceci est
             réalisé à l'aide d'un tri des points, l'ordre n'est donc pas
             préservé).
-
-....  ``-discard <n>``
-
-            Supprime ``n`` requêtes de génération de graphe au sommet
-            de la pile de requêtes. Aucun effet ne se produit si n≤0.
-            Si ``n`` est supérieur ou égal à la taille de la pile,
-            elle est complètement vidée.
 
 
 GRAPHES
