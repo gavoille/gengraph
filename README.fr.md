@@ -1,7 +1,5 @@
 # GenGraph — Générateur de graphes
 
-© Cyril Gavoille
-
 Petit programme libre en ligne de commande permettant de générer
 des graphes en texte brut ainsi qu’au format
 [DOT](https://graphviz.org/doc/info/lang.html) de Graphviz.

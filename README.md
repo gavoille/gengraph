@@ -1,7 +1,5 @@
 # GenGraph — Graph Generator
 
-© Cyril Gavoille
-
 A free/libre command-line program to generate graphs in plain text
 and Graphviz’s [DOT](https://graphviz.org/doc/info/lang.html) format.
 The latter gives the ability to get visual representations of graphs
