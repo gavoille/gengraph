@@ -9,14 +9,13 @@ as published on: <http://www.cecill.info/licences.en.html>
 The text is also provided below.
 
 To summarize:
-
-* GenGraph is endowed with
+- GenGraph is endowed with
   [copyleft](https://en.wikipedia.org/wiki/Copyleft), meaning that
   any modified version of GenGraph must provide the same rights
   to users, that is to access the source code;
-* nevertheless, GenGraph might be used as a component
+- nevertheless, GenGraph might be used as a component
   of projects having any license, as long as this component
-  remains a copyleft free software.
+  remains free software.
 
 
 ## CeCILL-C FREE SOFTWARE LICENSE AGREEMENT
@@ -193,18 +192,18 @@ The Licensee is authorized to use the Software, without any limitation
 as to its fields of application, with it being hereinafter specified
 that this comprises:
 
-1. permanent or temporary reproduction of all or part of the Software
-   by any or all means and in any or all form.
+ 1. permanent or temporary reproduction of all or part of the Software
+    by any or all means and in any or all form.
 
-2. loading, displaying, running, or storing the Software on any or
-   all medium.
+ 2. loading, displaying, running, or storing the Software on any or
+    all medium.
 
-3. entitlement to observe, study or test its operation so as to
-   determine the ideas and principles behind any or all constituent
-   elements of said Software. This shall apply when the Licensee
-   carries out any or all loading, displaying, running, transmission
-   or storage operation as regards the Software, that it is entitled
-   to carry out hereunder.
+ 3. entitlement to observe, study or test its operation so as to
+    determine the ideas and principles behind any or all constituent
+    elements of said Software. This shall apply when the Licensee
+    carries out any or all loading, displaying, running, transmission
+    or storage operation as regards the Software, that it is entitled
+    to carry out hereunder.
 
 #### 5.2 RIGHT OF MODIFICATION
 
@@ -235,10 +234,10 @@ The Licensee is authorized to distribute true copies of the Software in
 Source Code or Object Code form, provided that said distribution
 complies with all the provisions of the Agreement and is accompanied by:
 
-1. a copy of the Agreement,
+ 1. a copy of the Agreement,
 
-2. a notice relating to the limitation of both the Licensor's
-   warranty and liability as set forth in Articles 8 and 9,
+ 2. a notice relating to the limitation of both the Licensor's
+    warranty and liability as set forth in Articles 8 and 9,
 
 and that, in the event that only the Object Code of the Software is
 redistributed, the Licensee allows effective access to the full Source
@@ -257,10 +256,10 @@ The Licensee is authorized to distribute the Modified Software, in
 source code or object code form, provided that said distribution
 complies with all the provisions of the Agreement and is accompanied by:
 
-1. a copy of the Agreement,
+ 1. a copy of the Agreement,
 
-2. a notice relating to the limitation of both the Licensor's
-   warranty and liability as set forth in Articles 8 and 9,
+ 2. a notice relating to the limitation of both the Licensor's
+    warranty and liability as set forth in Articles 8 and 9,
 
 and that, in the event that only the object code of the Modified
 Software is redistributed, the Licensee allows effective access to the
@@ -278,16 +277,16 @@ concerning the rights over the Software as defined in Article 6.4.
 In the event the creation of the Derivative Software required modification 
 of the Source Code, the Licensee undertakes that:
 
-1. the resulting Modified Software will be governed by this Agreement,
-2. the Integrated Contributions in the resulting Modified Software
-   will be clearly identified and documented,
-3. the Licensee will allow effective access to the source code of the
-   Modified Software, at a minimum during the entire period of
-   distribution of the Derivative Software, such that such
-   modifications may be carried over in a subsequent version of the
-   Software; it being understood that the additional cost of
-   purchasing the source code of the Modified Software shall not
-   exceed the cost of transferring the data.
+ 1. the resulting Modified Software will be governed by this Agreement,
+ 2. the Integrated Contributions in the resulting Modified Software
+    will be clearly identified and documented,
+ 3. the Licensee will allow effective access to the source code of the
+    Modified Software, at a minimum during the entire period of
+    distribution of the Derivative Software, such that such
+    modifications may be carried over in a subsequent version of the
+    Software; it being understood that the additional cost of
+    purchasing the source code of the Modified Software shall not
+    exceed the cost of transferring the data.
 
 ##### 5.3.4 COMPATIBILITY WITH THE CeCILL LICENSE
 
@@ -326,16 +325,16 @@ govern its distribution under the conditions defined in Article 5.3.3.
 
 The Licensee expressly undertakes:
 
-1. not to remove, or modify, in any manner, the intellectual property
-   notices attached to the Software;
+ 1. not to remove, or modify, in any manner, the intellectual property
+    notices attached to the Software;
 
-2. to reproduce said notices, in an identical manner, in the copies
-   of the Software modified or not;
+ 2. to reproduce said notices, in an identical manner, in the copies
+    of the Software modified or not;
 
-3. to ensure that use of the Software, its intellectual property
-   notices and the fact that it is governed by the Agreement is
-   indicated in a text that is easily accessible, specifically from
-   the interface of any Derivative Software.
+ 3. to ensure that use of the Software, its intellectual property
+    notices and the fact that it is governed by the Agreement is
+    indicated in a text that is easily accessible, specifically from
+    the interface of any Derivative Software.
 
 The Licensee undertakes not to directly or indirectly infringe the
 intellectual property rights of the Holder and/or Contributors on the
