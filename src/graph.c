@@ -6,25 +6,11 @@ graph* new_graph(int n)
   Renvoie un objet de type "graph". Les champs sont initialisés à
   leurs valeurs par défaut. Si n>0, alors les tableaux ->d et ->L de
   taille n sont alloués, mais pas les n tableaux ->L[u]. Les tableaux
-  ->W, ->xpos et ->ypos ne sont pas alloués.
+  ->W, ->pos ne sont pas alloués.
 */
 {
   NALLOC(graph,G,1);
-  G->n=0;
-  G->m=-1;
-  G->sort=0;
-  G->id=-1;
-  G->d=NULL;
-  G->L=NULL;
-  G->W=NULL;
-  G->xpos=NULL;
-  G->ypos=NULL;
-  G->f=0;
-  G->sym=1;
-  G->G=NULL;
-
-  G->pint1=NULL;
-  G->int1=-1;
+  *G = (graph){ .m = -1, .id = -1, .sym = 1, .int1 = -1 };
 
   if(n>0){
     G->n=n;
@@ -49,8 +35,7 @@ void free_graph(graph* G)
 
   free(G->d);
   free(G->pint1);
-  free(G->xpos);
-  free(G->ypos);
+  free(G->pos);
   FREE2(G->L,G->n);
   FREE2(G->W,G->n);
   for(int i=0;i<G->f;i++) free_graph(G->G[i]);
@@ -69,8 +54,7 @@ long SizeOfGraph(graph const* G)
   int const n=G->n;
   long t=sizeof(*G) + 2*n*sizeof(int); // taille de G->L et G->d
   if(G->W) t += n*sizeof(*(G->W)); // ajoute G->W
-  if(G->xpos) t += n*sizeof(*(G->xpos)); // ajoute G->W
-  if(G->ypos) t += n*sizeof(*(G->ypos)); // ajoute G->W
+  if(G->pos!=NULL) t += n*sizeof(*G->pos); // ajoute G->W
   for(u=0;u<n;u++) t += G->d[u]*sizeof(int);
   if(G->f==0) return t; // cas d'un graphe simple
 

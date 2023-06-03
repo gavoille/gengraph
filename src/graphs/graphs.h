@@ -92,7 +92,7 @@
   encore utiliser la macro "TEST_n;" (le cas "Q->n=0" dans le
   "if(Q->n<1)" est important) permettant de générer le graphe vide
   sans rien faire d'autre surtout pour les graphes allouant de la
-  mémoire (Q->rep, Q->xpos, ...) et qui nécessitent que Q->n>0.
+  mémoire (Q->rep, Q->pos, ...) et qui nécessitent que Q->n>0.
 
   Les graphes utilisant le tableau Q->rep[u] (représentation
   implicite) pour chaque sommet u devraient se terminer par la
@@ -100,8 +100,8 @@
 
     case QUERY_END:
       return free_rep(Q),
-  De même, les graphes géométriques qui utilisent les tableaux Q->xpos et
-  Q->ypos devraient se terminer par leur libération comme ceci:
+  De même, les graphes géométriques qui utilisent le tableau Q->pos
+  devraient se terminer par leur libération comme ceci:
 
     case QUERY_END:
       return free_pos(Q),

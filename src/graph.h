@@ -23,6 +23,12 @@
   do { G->L[u][G->d[u]++]=v; } while(false)
 
 
+typedef struct { double x, y; } point; // un point du plan
+typedef struct { int u, v; double w; } edge; // une arête avec un poids
+typedef struct { int i, j; } couple; // un couple d'indices
+typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un long)
+
+
 // graphe ou famille de graphes
 typedef struct _graph graph;
 struct _graph {
@@ -34,7 +40,7 @@ struct _graph {
   int sort;   // vrai ssi les listes d'adjacences sont triées
   int sym;    // vrai ssi les listes d'adjacence du graphe sont symétriques
   double **W; // W[u][i]=poids du i-ème voisin du sommet u, i=0...d[u]-1
-  double *xpos,*ypos; // tableau de positions des sommets (graphe géométrique)
+  point *pos; // tableau de positions des sommets (graphe géométrique)
   int f;      // nombre de graphes de la famille, =0 si graphe normal
   graph **G;  // G[i]=i-ème graphe de la famille, i=0..f-1
 
@@ -56,32 +62,6 @@ typedef struct {
 } path;
 
 
-// token pour le type "list"
-enum {
-  T_NODE,  // item est un sommet u
-  T_EDGE,  // item est un sommet v connecté au précédent de la liste par une arête: u-v
-  T_ARC,   // item est un sommet v connecté au précédent de la liste par un arc: u->v
-  T_ID,    // item est l'identifiant d'un nouveau graphe d'une famille
-  T_NB,    // item est le nombre de graphes de la famille, item toujours en tête de liste
-  T_OPENE, // item est le premier sommet v d'un groupe arête: u-(v ...
-  T_OPENA, // item est le premier sommet v d'un groupe arc: u->(v ...
-
-  // tokens non encore gérés
-  T_UNIV,  // u-* = item est un sommet universel u-(0 ... n)
-  T_UNOUT, // u->* item est un sommet universel u->(0 ... n-1)
-  T_UNIN,  // *->u item est un sommet universel u<-(0 ... n-1)
-};
-
-
-// code pour les fonctions de hachage
-enum {
-  H_PRIME,
-  H_SHUFFLE,
-  H_MIX,
-  H_MOD,
-};
-
-
 // code pour les normes et graphes géométriques
 enum {
   NORM_FAIL,  // norme indéterminée
@@ -96,7 +76,7 @@ enum {
 
 /*
   Codes pour la variable XYtype indiquant le type de
-  distribution/génération des points (xpos,ypos) des graphes
+  distribution/génération des points (pos) des graphes
   géométriques.
 */
 enum {
@@ -117,10 +97,21 @@ enum {
 };
 
 
-typedef struct { double x, y; } point; // un point du plan
-typedef struct { int u, v; double w; } edge; // une arête avec un poids
-typedef struct { int i, j; } couple; // un couple d'indices
-typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un long)
+// token pour le type "list"
+enum {
+  T_NODE,  // item est un sommet u
+  T_EDGE,  // item est un sommet v connecté au précédent de la liste par une arête: u-v
+  T_ARC,   // item est un sommet v connecté au précédent de la liste par un arc: u->v
+  T_ID,    // item est l'identifiant d'un nouveau graphe d'une famille
+  T_NB,    // item est le nombre de graphes de la famille, item toujours en tête de liste
+  T_OPENE, // item est le premier sommet v d'un groupe arête: u-(v ...
+  T_OPENA, // item est le premier sommet v d'un groupe arc: u->(v ...
+
+  // tokens non encore gérés
+  T_UNIV,  // u-* = item est un sommet universel u-(0 ... n)
+  T_UNOUT, // u->* item est un sommet universel u->(0 ... n-1)
+  T_UNIN,  // *->u item est un sommet universel u<-(0 ... n-1)
+};
 
 typedef struct _list list;
 struct _list { int item, type; list *next; }; // liste chaînée

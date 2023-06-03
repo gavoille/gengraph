@@ -136,8 +136,8 @@ inline double Norme_dxy(double dx, double dy)
 
 inline double dist_ij(query const* Q)
 /*
-  Calcule la distance entre les points (Q->xpos[Q->i],Q->ypos[Q->i])
-  et (Q->xpos[Q->j],Q->ypos[Q->j]) selon la norme définie par SETT.norm
+  Calcule la distance entre les points (Q->pos[Q->i].x,Q->pos[Q->i].y)
+  et (Q->pos[Q->j].x,Q->pos[Q->j].y) selon la norme définie par SETT.norm
   (voir Norme_dxy).  Il faut faire attention que la norme n'est pas
   toujours symétrique en i et j, comme pour NORM_POLY avec p impair.
 
@@ -151,14 +151,14 @@ inline double dist_ij(query const* Q)
 {
   if(SETT.norm==NORM_HYPER){
     double const
-      u=Q->xpos[Q->i]*Q->xpos[Q->i]+Q->ypos[Q->i]*Q->ypos[Q->i],
-      v=Q->ypos[Q->j]*Q->xpos[Q->j]+Q->ypos[Q->j]*Q->ypos[Q->j],
-      dx=Q->xpos[Q->i]-Q->xpos[Q->j],
-      dy=Q->ypos[Q->i]-Q->ypos[Q->j];
+      u=Q->pos[Q->i].x*Q->pos[Q->i].x+Q->pos[Q->i].y*Q->pos[Q->i].y,
+      v=Q->pos[Q->j].y*Q->pos[Q->j].x+Q->pos[Q->j].y*Q->pos[Q->j].y,
+      dx=Q->pos[Q->i].x-Q->pos[Q->j].x,
+      dy=Q->pos[Q->i].y-Q->pos[Q->j].y;
     return acosh(1+2*(dx*dx+dy*dy)/(1-u*u)/(1-v*v));
   }
-  return Norme_dxy(fabs(Q->xpos[Q->i]-Q->xpos[Q->j]),
-                   fabs(Q->ypos[Q->i]-Q->ypos[Q->j]));
+  return Norme_dxy(fabs(Q->pos[Q->i].x-Q->pos[Q->j].x),
+                   fabs(Q->pos[Q->i].y-Q->pos[Q->j].y));
 }
 
 double distgone(query const* Q, int i, int p, int k, double w);

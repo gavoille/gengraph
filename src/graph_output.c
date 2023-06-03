@@ -75,7 +75,7 @@ static inline string ComputeName(query* Q, int i)
   volée du sommet i. On renvoie le nom du sommet à afficher dans
   Q->name. Par défaut c'est GRAPH.V[i]. Dans le cas du format standard on
   affiche le nom donné par Q->adj(Q) et QUERY_NAME, ou bien les
-  coordonnées Q->xpos,Q->ypos suivant le cas (|SETT.label|==3).
+  coordonnées Q->pos suivant le cas (|SETT.label|==3).
 
   NB: Dans le cas du format dot, il faut laisser les indices (donc
   GRAPH.V[i]) car les "label"s des sommets sont codés seulement à la fin
@@ -87,7 +87,7 @@ static inline string ComputeName(query* Q, int i)
   sprintf(Q->name,"%i",(GRAPH.V==NULL)?i:GRAPH.V[i]); // par défaut name="GRAPH.V[i]"
   if(SETT.format==F_standard){
     if(abs(SETT.label)==1){ Q->code=QUERY_NAME; Q->i=i; Q->adj(Q); }
-    if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[i],Q->ypos[i]);
+    if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->pos[i].x,Q->pos[i].y);
   }
   return Q->name;
 }
@@ -319,13 +319,13 @@ void Out(query* Q)
         }
 
         if(SETT.pos||SETT.label){ // affiche les labels des sommets (voir aussi ComputeName)
-          // NB: si SETT.pos=1, alors Q->xpos/Q->ypos existent forcément
+          // NB: si SETT.pos=1, alors Q->pos existe forcément
           w=PosAspect(Q);
           printf("\n");
           for(y=0;y<GRAPH.NF;y++){
             x=GRAPH.VF[y]; // le sommet x existe
             printf("%i [",GRAPH.V[x]);
-            if(SETT.pos) printf("pos=\"%lf,%lf\"",w*Q->xpos[x],w*Q->ypos[x]);
+            if(SETT.pos) printf("pos=\"%lf,%lf\"",w*Q->pos[x].x,w*Q->pos[x].y);
             if(SETT.label){
               strclr(Q->name);
               if(abs(SETT.label)==1){
@@ -333,7 +333,7 @@ void Out(query* Q)
                 Q->i=x;
                 Q->adj(Q); // calcule Q->name
               }
-              if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
+              if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->pos[x].x,Q->pos[x].y);
               printf("%s%slabel=\"%s\"",
                      SETT.pos?", ":"",
                      (SETT.label<0)? "x": "",
@@ -459,12 +459,12 @@ void Out(query* Q)
       return;
 
     case F_xy:;
-      char fmt[17]="%lf %lf\n"; // format d'affichage Q->xpos/Q->ypos par défaut, soit 6 digits
+      char fmt[17]="%lf %lf\n"; // format d'affichage Q->pos par défaut, soit 6 digits
       if(SETT.header) Header(3);
-      if((Q->xpos==NULL)||(Q->ypos==NULL)) FatalError(8);
+      if(Q->pos==NULL) FatalError(8);
       printf("%i\n",GRAPH.NF); // nombre de sommets final
       if(SETT.round>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
-        x=0; while(x<GRAPH.NF && Q->xpos[x]==floor(Q->xpos[x]) && Q->ypos[x]==floor(Q->ypos[x])) x++;
+        x=0; while(x<GRAPH.NF && Q->pos[x].x==floor(Q->pos[x].x) && Q->pos[x].y==floor(Q->pos[x].y)) x++;
         if(x==GRAPH.NF) SETT.round=0; // si que des coordonnées entières, on fait comme si SETT.round=0
       }
       if(SETT.round<DBL_DIG){ // construit le nouveau format
@@ -473,7 +473,7 @@ void Out(query* Q)
       }
       for(y=0;y<GRAPH.NF;y++){ // affiche les coordonnées au format fmt
         x=GRAPH.VF[y]; // le sommet x existe
-        printf(fmt,Q->xpos[x],Q->ypos[x]);
+        printf(fmt,Q->pos[x].x,Q->pos[x].y);
       }
       return;
 
@@ -489,7 +489,7 @@ void Out(query* Q)
             Q->i=x;
             Q->adj(Q); // calcule Q->name
           }
-          if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->xpos[x],Q->ypos[x]);
+          if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->pos[x].x,Q->pos[x].y);
         }
         if(strempty(Q->name)) sprintf(Q->name,"%i",x);
         printf("{ id: %i, %s: \"%s\" },\n",

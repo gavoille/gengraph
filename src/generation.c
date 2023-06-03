@@ -66,7 +66,7 @@ void GeneratorCore(query* Q)
 
   /* initialisation du graphe, calcule Q->n avant la suppression
      éventuelle de sommets, lit le graphe Q->G si adj=load, détermine
-     (Q->xpos,Q->ypos) si graphe géométrique */
+     Q->pos.(x,y) si graphe géométrique */
 
   Q->code=QUERY_INIT; Q->seed=SETT.seed; // seed au moment de l'initialisation du graphe
   if(Q->adj(Q)&&(Q->error)) FatalError(Q->error); // exécute l'init, vérifie code erreur
@@ -80,7 +80,7 @@ void GeneratorCore(query* Q)
     Q->adj=NULL;
     return; // saute la génération d'arêtes
   }
-  if(SETT.pos && Q->xpos==NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
+  if(SETT.pos && Q->pos==NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
   if(abs(SETT.label)==1) Q->permute=false; // si on souhaite les labels d'origine, on ne permute rien
 
   ALLOC(GRAPH.V,Q->n);       // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
@@ -176,9 +176,8 @@ void GeneratorCore(query* Q)
   // fin de l'affichage, doit être fait avant adj() avec QUERY_END
   Q->code=QUERY_END; Out(Q); // NB: calcule GRAPH.GF si CHECK.mode
 
-  if((CHECK.mode!=CHECK_OFF)&&(SETT.pos)){ // mémorise Q->xpos,Q->ypos qui vont être supprimés par adj() avec QUERY_END
-    ALLOCZ(GRAPH.GF->xpos,GRAPH.NF,Q->xpos[GRAPH.VF[_i]]);
-    ALLOCZ(GRAPH.GF->ypos,GRAPH.NF,Q->ypos[GRAPH.VF[_i]]);
+  if((CHECK.mode!=CHECK_OFF)&&(SETT.pos)){ // mémorise Q->pos qui va être supprimé par adj() avec QUERY_END
+    ALLOCZ(GRAPH.GF->pos,GRAPH.NF,Q->pos[GRAPH.VF[_i]]);
   }
 
   free(GRAPH.V);

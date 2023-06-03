@@ -307,8 +307,7 @@ int klein(query* Q)
   case QUERY_INIT:
     if((p<1)||(q<1)) FatalError(6);
     SET_n(p*q);
-    ALLOCZ(Q->xpos,Q->n,_i%q); // fixe les coordonnées X
-    ALLOCZ(Q->ypos,Q->n,_i/q); // fixe les coordonnées Y
+    ALLOCZ(Q->pos,Q->n,((point){_i%q,_i/q})); // fixe les coordonnées X et Y
     SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
 

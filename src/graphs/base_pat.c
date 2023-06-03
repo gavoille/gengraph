@@ -40,8 +40,7 @@ int pat(query* Q)
        grille pour z quelconque est z(z+1)/2. En fait, on utilise
        z*(z+1)/2.5 pour une meilleure lisibilité. */
 
-    ALLOC(Q->xpos,Q->n);
-    ALLOC(Q->ypos,Q->n);
+    ALLOC(Q->pos,Q->n);
     int u,x,y,z;
     double h;
 
@@ -50,8 +49,8 @@ int pat(query* Q)
       x=u%p;         // x=colonne
       y=(u%(pq))/p;  // y=ligne
       h=z*(z+1)/2.5; // h=décalage vers le haut de la grille z
-      Q->xpos[u]=(double)(x+z*p)/(double)max(p,q);
-      Q->ypos[u]=(double)(y+h*q)/(double)max(p,q);
+      Q->pos[u].x=(double)(x+z*p)/(double)max(p,q);
+      Q->pos[u].y=(double)(y+h*q)/(double)max(p,q);
     }
 
     SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur

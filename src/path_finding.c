@@ -371,7 +371,7 @@ int InitWeights(graph* G, int code)
 {
   if(G==NULL) return 0;
   if(code==IWPOS) code=(SETT.pos)? IW_GEO : IW_UNW;
-  if((code==IW_GEO)&&(G->xpos==NULL)) return 0;
+  if((code==IW_GEO)&&(G->pos==NULL)) return 0;
 
   int const n=G->n;
   int u,v,i,d;
@@ -385,7 +385,7 @@ int InitWeights(graph* G, int code)
     for(i=0;i<d;i++){
       v=G->L[u][i];
       switch(code){
-      case IW_GEO: G->W[u][i]=hypot(G->xpos[u]-G->xpos[v],G->ypos[u]-G->ypos[v]); break;
+      case IW_GEO: G->W[u][i]=hypot(G->pos[u].x-G->pos[v].x,G->pos[u].y-G->pos[v].y); break;
       case IW_UNW: G->W[u][i]=1; break;
       case IW_R01: G->W[u][i]=RAND01; break;
       default: return 0; // problème

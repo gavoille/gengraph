@@ -21,7 +21,7 @@ typedef struct {
   cstring fileXY; // nom du fichier des coordonnées (pointera sur un élément de argv)
   double boxX, boxY; // pour le redimensionement : <0 signifie pas de redim.
   double xMin, yMin, xMax, yMax; // boîte englobante par défaut
-  int round; // arrondi de Q->xpos/Q->ypos à 10^-ROUND près
+  int round; // arrondi de Q->pos.x/y à 10^-ROUND près
   double XYnoiser, XYnoisep; // paramètres pour -xy noise : <0 signifie pas de "noise"
   int XYtype; // type de génération des points, uniforme par défaut
   bool XYunique; // vrai ssi on élimine les points doubles

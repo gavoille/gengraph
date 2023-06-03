@@ -45,7 +45,7 @@ struct _query {
   double dele; // proba de supprimer une arête
   double delv; // proba de supprimer un sommet
   double redirect; // proba de rediriger une arête
-  double *xpos, *ypos; // coordonnées des points pour les graphes géométriques
+  point *pos; // coordonnées des points pour les graphes géométriques
 
   // Les paramètres du graphe, param[] et dparam[], sont des tableaux
   // de taille PARMAX sauf pour les graphes ayant un nombre de

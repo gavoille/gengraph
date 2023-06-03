@@ -23,10 +23,10 @@ int gabriel(query* Q)
   case QUERY_ADJ:;
     /* c=(xc,yc)=milieu du segment i-j */
     int const n=Q->param[0];
-    double const xc=(Q->xpos[Q->i]+Q->xpos[Q->j])/2;
-    double const yc=(Q->ypos[Q->i]+Q->ypos[Q->j])/2;
-    double const r=min(Norme_dxy(fabs(xc-Q->xpos[Q->i]),fabs(yc-Q->ypos[Q->i])),
-                       Norme_dxy(fabs(xc-Q->xpos[Q->j]),fabs(yc-Q->ypos[Q->j])));
+    double const xc=(Q->pos[Q->i].x+Q->pos[Q->j].x)/2;
+    double const yc=(Q->pos[Q->i].y+Q->pos[Q->j].y)/2;
+    double const r=min(Norme_dxy(fabs(xc-Q->pos[Q->i].x),fabs(yc-Q->pos[Q->i].y)),
+                       Norme_dxy(fabs(xc-Q->pos[Q->j].x),fabs(yc-Q->pos[Q->j].y)));
     /*
       r=dist(c,i)=rayon du disque centré au milieu de i-j. Attention !
       en général r<>dist(i,j)/2 car ce n'est pas forcément la norme
@@ -37,7 +37,7 @@ int gabriel(query* Q)
 
     int k;
     for(k=0;k<n;k++)
-      if(Norme_dxy(fabs(xc-Q->xpos[k]),fabs(yc-Q->ypos[k]))<r) RET_a(0);
+      if(Norme_dxy(fabs(xc-Q->pos[k].x),fabs(yc-Q->pos[k].y))<r) RET_a(0);
     RET_a(1);
   }
 
@@ -413,8 +413,8 @@ int sgabriel(query* Q)
   case QUERY_ADJ:;
     int const n=Q->param[0];
     double const dmax=Norme_dxy(2,2); // distance max dans la surface [-1,-1]x[+1,+1]
-    const point pi={Q->xpos[Q->i],Q->ypos[Q->i]}; // pi=point i
-    const point pj={Q->xpos[Q->j],Q->ypos[Q->j]}; // pj=point j
+    const point pi={Q->pos[Q->i].x,Q->pos[Q->i].y}; // pi=point i
+    const point pj={Q->pos[Q->j].x,Q->pos[Q->j].y}; // pj=point j
 
     //VIEW.userdot.i=i;
     //VIEW.userdot.j=j;
@@ -433,12 +433,12 @@ int sgabriel(query* Q)
       if(surface_geodesic(pi,pj,cj)<0) continue; // la géodésique n'existe pas
       m=surface_image(pj,cj); // m=pj(cj)
       m.x=(m.x+pi.x)/2, m.y=(m.y+pi.y)/2; // m=milieu entre pi et pj(cj)
-      r=Norme_dxy(fabs(m.x-Q->xpos[Q->i]),fabs(m.y-Q->ypos[Q->i])); // r=distance(pi,m)
+      r=Norme_dxy(fabs(m.x-Q->pos[Q->i].x),fabs(m.y-Q->pos[Q->i].y)); // r=distance(pi,m)
       // il faut vérifier qu'aucun sommet est dans le disque de rayon r autour de m
       for(;z<n;z++){ // NB: ici z=0
         if(z==Q->j) continue;
         // cherche la copie de z la plus proche de m
-        pz.x=Q->xpos[z], pz.y=Q->ypos[z]; // pz=point d'indice z, cz=chemin de z
+        pz.x=Q->pos[z].x, pz.y=Q->pos[z].y; // pz=point d'indice z, cz=chemin de z
         cz[0]=-1; // cz=chemin pour le copie de pz
         dz=dmax; // dz=distance entre le meilleur z et m
         do{

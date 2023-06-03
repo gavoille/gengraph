@@ -127,7 +127,7 @@ void Check(query const* Q)
       if(p->dist[k]==DBL_MAX) p->dist[k]=INFINITY; // p->dist[k]=inf
       printf("dist[%i]=%lf \tparent=%i",k,p->dist[k],p->parent[k]);
       if(SETT.pos){ // compare à distance euclienne si graphe géométrique
-        dk=hypot(GRAPH.GF->xpos[p->source]-GRAPH.GF->xpos[k],GRAPH.GF->ypos[p->source]-GRAPH.GF->ypos[k]);
+        dk=hypot(GRAPH.GF->pos[p->source].x-GRAPH.GF->pos[k].x,GRAPH.GF->pos[p->source].y-GRAPH.GF->pos[k].y);
         sk=(dk==0)? 1 : p->dist[k]/dk;
         if(sk>s) s=sk,u=k,d=dk; // vrai une fois car s=0 au départ
         printf(" \tstretch=%lf (=%lf/%lf)",sk,dk,p->dist[k]);
@@ -187,7 +187,7 @@ void Check(query const* Q)
         Bellman_Ford(GRAPH.GF,v,p);
         sv=0; // sv=stretch max pour la source v
         for(w=0;w<GRAPH.GF->n;w++){
-          dw=hypot(GRAPH.GF->xpos[v]-GRAPH.GF->xpos[w],GRAPH.GF->ypos[v]-GRAPH.GF->ypos[w]);
+          dw=hypot(GRAPH.GF->pos[v].x-GRAPH.GF->pos[w].x,GRAPH.GF->pos[v].y-GRAPH.GF->pos[w].y);
           if(p->dist[w]==DBL_MAX) p->dist[w]=INFINITY; // p->dist[w]=inf
           sw=(dw==0)? 1 : p->dist[w]/dw; // sw=stretch(w,v)
           if(sw>sv) sv=sw,u=w,dv=dw; // vrai une fois car sv=0 au départ
@@ -464,7 +464,7 @@ void Check(query const* Q)
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));
     if(R){
       printf("- simple and undirected: %s\n",R[6]?"yes":"no");
-      printf("- geometric (X,Y positions): %s\n",GRAPH.GF->xpos?"yes":"no");
+      printf("- geometric (X,Y positions): %s\n",GRAPH.GF->pos!=NULL?"yes":"no");
       printf("- edge-weights: %s\n",GRAPH.GF->W?"yes":"no");
       printf("- #nodes: %s\n",millier(GRAPH.GF->n));
       printf("- #arcs: %s\n",millier(R[2]));

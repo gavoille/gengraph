@@ -16,8 +16,8 @@ extern inline double dist_ij(query const* Q);
 
 double distgone(query const* Q, int i, int p, int k, double w)
 /*
-  Calcule la distance P_i(u,v) entre les points u=(Q->xpos[Q->i],
-  Q->ypos[Q->i]) et v=(Q->xpos[Q->j], Q->ypos[Q->j]). Elle n'est pas
+  Calcule la distance P_i(u,v) entre les points u=(Q->pos[Q->i].x,
+  Q->pos[Q->i].y) et v=(Q->pos[Q->j].x, Q->pos[Q->j].y). Elle n'est pas
   symétrique en u et v. Il s'agit de la "distance p-gone" (un polygone
   régulier à p côtés) relative à la direction i (axe d'angle i*2𝜋/k)
   entre les points d'indice u et v, restreint au cône de visibilité
@@ -57,8 +57,8 @@ double distgone(query const* Q, int i, int p, int k, double w)
   double yu,yv,dyc,dya,dyb,dyv;
   double hv,A,Ac,Aw;
 
-  xu=Q->xpos[Q->i],yu=Q->ypos[Q->i]; /* coordonnées de u */
-  xv=Q->xpos[Q->j],yv=Q->ypos[Q->j]; /* coordonnées de v */
+  xu=Q->pos[Q->i].x,yu=Q->pos[Q->i].y; /* coordonnées de u */
+  xv=Q->pos[Q->j].x,yv=Q->pos[Q->j].y; /* coordonnées de v */
   Ac=(double)i*M_2PI/k; /* angle (u,c), c=centre de P_i */
   dxc=cos(Ac),dyc=sin(Ac); /* coordonnées du centre c dans le repère u */
 
@@ -1191,16 +1191,17 @@ graph* subdivision(graph* H, int n, int code)
 
 int free_pos(query* Q)
 /*
-  Routine permettant de libérer les tableaux Q->xpos, SETT.xSeed, ...
+  Routine permettant de libérer les tableaux Q->pos, SETT.xSeed, ...
 
   La fonction devrait toujours être exécutée dans une fonction
   d'adjacence avec Q->code=QUERY_END. Renvoie 0 si tout s'est bien
   passé, 1 sinon.
 */
 {
-  free(Q->xpos), free(Q->ypos);
+  free(Q->pos);
   free(SETT.xSeed); free(SETT.ySeed);
-  Q->xpos=Q->ypos=SETT.xSeed=SETT.ySeed=NULL;
+  Q->pos=NULL;
+  SETT.xSeed=SETT.ySeed=NULL;
   return 0;
 }
 

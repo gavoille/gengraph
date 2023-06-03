@@ -225,11 +225,11 @@ int mikado(query* Q)
         - tester si det(C-A,D-A)=0 (sinon pas de problème)
       */
       for(i=1,i2=2;i<n;i++,i2+=2){ // pour chaque paires (i,j) de segments
-        point const A={Q->xpos[i2],Q->ypos[i2]};
-        point const B={Q->xpos[i2+1],Q->ypos[i2+1]};
+        point const A={Q->pos[i2].x,Q->pos[i2].y};
+        point const B={Q->pos[i2+1].x,Q->pos[i2+1].y};
         for(j=j2=0;j<i;j++,j2+=2){
-          point const C={Q->xpos[j2],Q->ypos[j2]};
-          point const D={Q->xpos[j2+1],Q->ypos[j2+1]};
+          point const C={Q->pos[j2].x,Q->pos[j2].y};
+          point const D={Q->pos[j2+1].x,Q->pos[j2+1].y};
           // voir seg_intersection();
           v=seg_intersection(A,B,C,D);
         }
@@ -237,8 +237,7 @@ int mikado(query* Q)
     }while(v);
     SET_n(n);
     int const m=(n+1)*(n+2)/2; // nombre maximum de points
-    REALLOC(Q->xpos,m);
-    REALLOC(Q->ypos,m);
+    REALLOC(Q->pos,m);
     return 1;
 
   case QUERY_ADJ:

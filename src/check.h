@@ -57,6 +57,16 @@ enum {
   CHECK_RS_HDLBR,
 };
 
+
+// code pour les fonctions de hachage
+enum {
+  H_PRIME,
+  H_SHUFFLE,
+  H_MIX,
+  H_MOD,
+};
+
+
 typedef struct {
   int mode;
   union {

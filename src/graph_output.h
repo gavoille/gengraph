@@ -21,7 +21,7 @@ enum {
 
 typedef struct {
   int NF;    // nb de sommets du graphe final (donc après suppression)
-  int *V;    // étiquette des sommets, en principe V[i]=i
+  int *V;    // étiquettes des sommets, en principe V[i]=i
   int *VF;   // VF[j] est l'indice i du j-ème sommet non supprimé
   int *INC;  // INC[i]=deg(i). Si =0, alors i est un sommet isolé
   graph *GF; // graphe pour l'option -check

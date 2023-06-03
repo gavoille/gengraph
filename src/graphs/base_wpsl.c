@@ -626,8 +626,8 @@ int wpsl(query* Q)
        */
 
       SET_n(tn); // = nombre de sommets dans ce cas
-      ALLOCZ(Q->xpos,Q->n,(double)(T[_i].C[0]->d[0]+T[_i].C[2]->d[0]));
-      ALLOCZ(Q->ypos,Q->n,(double)(T[_i].C[0]->d[1]+T[_i].C[2]->d[1]));
+      ALLOCZ(Q->pos,Q->n,
+        ((point){T[_i].C[0]->d[0]+T[_i].C[2]->d[0],T[_i].C[0]->d[1]+T[_i].C[2]->d[1]}));
       Q->k=4; // pour adjacency_rep()
       ALLOC2Z(Q->rep,Q->n,4,-1); // représentation implicite
       wpsl_bloc *Bu,*Bv; // Bu=B et Bv=B'
@@ -664,8 +664,7 @@ int wpsl(query* Q)
       */
 
       SET_n(zn); // = nombre de sommets dans ce cas
-      ALLOCZ(Q->xpos,Q->n,(double)Z[_i].d[0]);
-      ALLOCZ(Q->ypos,Q->n,(double)Z[_i].d[1]);
+      ALLOCZ(Q->pos,Q->n,((point){Z[_i].d[0],Z[_i].d[1]}));
       Q->k=2; // pour adjacency_rep()
       ALLOC2Z(Q->rep,Q->n,2,-1); // représentation implicite
 
