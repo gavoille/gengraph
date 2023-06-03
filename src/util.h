@@ -8,6 +8,24 @@
 #define M_2PI 6.28318530717958647692528676655900576839 // constante 2𝜋, souvent utilisée
 
 
+#define RAND01()     ((double)random() / RAND_MAX) // réel aléatoire dans [0;1]
+#define RAND62()     (random() * ((int64_t)RAND_MAX + 1) + random()) // entier aléatoire sur 62 bits
+#define RANDbit()    (random() & 1) // bit aléatoire
+
+
+/*
+  Pris de https://c-faq.com/misc/bitsets.html pour la manipulation de bits
+  dans un tableau de uint64_t avec 62 bits utilisés par case (en cohérence avec RAND62)
+*/
+#define BITMASK(b) ((uint64_t)1 << ((b) % 62))
+#define BITSLOT(b) ((b) / 62)
+#define BITSET(arr, b) ((void)((arr)[BITSLOT(b)] |= BITMASK(b)))
+#define BITCLEAR(arr, b) ((void)((arr)[BITSLOT(b)] &= ~BITMASK(b)))
+#define BITSETTO(arr, b, val) (val ? BITSET(arr, b) : BITCLEAR(arr, b))
+#define BITTEST(arr, b) (((arr)[BITSLOT(b)] & BITMASK(b)) != 0)
+#define BITNSLOTS(nb) ((nb + 61) / 62)
+
+
 /*
   Permute aléatoirement les n premiers éléments de T, et ceci
   indépendamment du type des éléments de T. Les paramètres sont
@@ -30,7 +48,7 @@ inline void CheckProba(double p)
 }
 
 
-long randomu(long k);
+int64_t randomu(int64_t k);
 
 
 /*

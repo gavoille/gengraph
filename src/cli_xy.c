@@ -2,6 +2,8 @@
 #include "settings.h"
 
 
+/* Utilisé en interne par les macros PARAM et PARAM_FIXED */
+
 enum { TYPE_INT, TYPE_DOUBLE, TYPE_BOOL, TYPE_STR };
 
 #define TYPE_VALUE(val) _Generic(val, int: TYPE_INT, double: TYPE_DOUBLE, bool: TYPE_BOOL, cstring: TYPE_STR)
@@ -21,30 +23,37 @@ typedef struct {
   FixedValue val;
 } Param;
 
-// Pour un paramètre à lire depuis la ligne de commande : le pointeur dans lequel mettre la valeur,
-// le nom du paramètre correspondant dans le manuel
+
+/* Pour un paramètre à lire depuis la ligne de commande :
+   - le pointeur dans lequel mettre la valeur,
+   - le nom du paramètre correspondant dans le manuel.
+*/
 #define PARAM(ptr, name_) { TYPE_VALUE(*ptr), .any = ptr, .name = name_ }
 
-// Pour une affectation de valeur fixe : le pointeur dans lequel mettre la valeur, et la valeur à y mettre
+/* Pour une affectation de valeur fixe :
+   - le pointeur dans lequel mettre la valeur,
+   - la valeur à y mettre.
+*/
 #define PARAM_FIXED(ptr, value) { TYPE_VALUE(*ptr), .any = ptr, .fixed = true, .val = FIXED_VAL(value) }
 
+// Configuration à appliquer pour une option -xy
 typedef struct {
   cstring name;
   int nbParams;
   Param * params;
   int XYtype;
   bool special; // sert surtout comme commentaire
-} XYParams;
+} XYConfig;
 
 
-static void PutXYParams(XYParams par)
+static void PutXYConfig(XYConfig conf)
 {
-  if (par.XYtype != XY_NONE) {
-    SETT.XYtype = par.XYtype;
+  if (conf.XYtype != XY_NONE) {
+    SETT.XYtype = conf.XYtype;
   }
 
-  for (int paramNum = 0; paramNum < par.nbParams; ++paramNum) {
-    Param prm = par.params[paramNum];
+  for (int paramNum = 0; paramNum < conf.nbParams; ++paramNum) {
+    Param prm = conf.params[paramNum];
     switch (prm.type) {
     case TYPE_INT:
       if (prm.fixed) *prm.i = prm.val.i;
@@ -63,12 +72,12 @@ static void PutXYParams(XYParams par)
     }
   }
 
-  if (par.special) {
-    if (streq(par.name, "round")) {
+  if (conf.special) {
+    if (streq(conf.name, "round")) {
       SETT.round = min(SETT.round, DBL_DIG);
 
-    } else if (streq(par.name, "surface")) {
-      cstring sig = *par.params[0].s; // sig = signature
+    } else if (streq(conf.name, "surface")) {
+      cstring sig = *conf.params[0].s; // sig = signature
       cstring const aliases[][2] = {
           { "square", "bb" }, { "plane", "bb" }, { "cylinder", "hb" }, { "mobius", "cb" },
           { "torus", "hh" }, { "klein", "ch" }, { "projective", "cc" },
@@ -95,7 +104,7 @@ static void PutXYParams(XYParams par)
 
     } else {
       DEBUG(
-        printf("[DEBUG] Le cas -xy %s est censé avoir des paramètres spéciaux…!!!\n", par.name);
+        printf("[DEBUG] Le cas -xy %s est censé avoir des paramètres spéciaux…!!!\n", conf.name);
       );
     }
   }
@@ -111,40 +120,40 @@ void ParseXYArgs(void)
 
   cstring surface;
 
-  #define XY_PARAMS(name, params, ...) \
+  #define XY_CONF(name, params, ...) \
     { #name, sizeof((Param[]){ va_args(params) }) / sizeof(Param), (Param[]){ va_args(params) }, __VA_ARGS__ }
 
-  XYParams const xyPar[] = {
+  XYConfig const xyConfs[] = {
     // mot-clé de la ligne de commande, liste de paramètres (voir PARAM ci-dessus), type XY correspondant
-    XY_PARAMS(unif, (), XY_UNIF),
-    XY_PARAMS(load, (PARAM(&SETT.fileXY, "fichier")), XY_FILE),
-    XY_PARAMS(noise, (PARAM(&SETT.XYnoiser, "r"), PARAM(&SETT.XYnoisep, "p"))),
-    XY_PARAMS(box, (PARAM(&SETT.boxX, "a"), PARAM(&SETT.boxY, "b"))),
-    XY_PARAMS(seed, (PARAM(&SETT.XYseedk, "k"), PARAM(&SETT.XYpower, "p")), XY_PLAW),
-    XY_PARAMS(hyper, (PARAM(&SETT.XYpower, "p")), XY_HYPER),
-    XY_PARAMS(round, (PARAM(&SETT.round, "p")), .special = true), 
-    XY_PARAMS(mesh, (PARAM_FIXED(&SETT.round, 0), // à priori coordonnées entières dans ce cas
+    XY_CONF(unif, (), XY_UNIF),
+    XY_CONF(load, (PARAM(&SETT.fileXY, "fichier")), XY_FILE),
+    XY_CONF(noise, (PARAM(&SETT.XYnoiser, "r"), PARAM(&SETT.XYnoisep, "p"))),
+    XY_CONF(box, (PARAM(&SETT.boxX, "a"), PARAM(&SETT.boxY, "b"))),
+    XY_CONF(seed, (PARAM(&SETT.XYseedk, "k"), PARAM(&SETT.XYpower, "p")), XY_PLAW),
+    XY_CONF(hyper, (PARAM(&SETT.XYpower, "p")), XY_HYPER),
+    XY_CONF(round, (PARAM(&SETT.round, "p")), .special = true), 
+    XY_CONF(mesh, (PARAM_FIXED(&SETT.round, 0), // à priori coordonnées entières dans ce cas
         PARAM(&SETT.Xmesh, "x"), PARAM(&SETT.Ymesh, "y")), XY_MESH),
-    XY_PARAMS(grid, (PARAM(&SETT.XYgrid, "p"))),
-    XY_PARAMS(ratio, (PARAM(&SETT.XYratio, "r"))),
-    XY_PARAMS(vsize, (PARAM(&SETT.XYvsize, "f"))),
-    XY_PARAMS(polygon, (PARAM(&SETT.XYpoly, "p")), XY_RPOLY),
-    XY_PARAMS(surface, (PARAM(&surface, "s"), PARAM_FIXED(&SETT.XYratio, 1.)), XY_RPOLY, .special = true),
-    XY_PARAMS(zero, (PARAM_FIXED(&SETT.XYzero, true))),
-    XY_PARAMS(border, (PARAM_FIXED(&SETT.XYborder, true))),
-    XY_PARAMS(permutation, (PARAM_FIXED(&SETT.round, 0)), // à priori coordonnées entières dans ce cas
+    XY_CONF(grid, (PARAM(&SETT.XYgrid, "p"))),
+    XY_CONF(ratio, (PARAM(&SETT.XYratio, "r"))),
+    XY_CONF(vsize, (PARAM(&SETT.XYvsize, "f"))),
+    XY_CONF(polygon, (PARAM(&SETT.XYpoly, "p")), XY_RPOLY),
+    XY_CONF(surface, (PARAM(&surface, "s"), PARAM_FIXED(&SETT.XYratio, 1.)), XY_RPOLY, .special = true),
+    XY_CONF(zero, (PARAM_FIXED(&SETT.XYzero, true))),
+    XY_CONF(border, (PARAM_FIXED(&SETT.XYborder, true))),
+    XY_CONF(permutation, (PARAM_FIXED(&SETT.round, 0)), // à priori coordonnées entières dans ce cas
         XY_PERM),
-    XY_PARAMS(circle, (), XY_CIRCLE),
-    XY_PARAMS(cycle, (), XY_CYCLE),
-    XY_PARAMS(disk, (), XY_DISK),
-    XY_PARAMS(convex, (), XY_CONVEX),
-    XY_PARAMS(convex2, (), XY_CONVEX2),
-    XY_PARAMS(unique, (PARAM_FIXED(&SETT.XYunique, true))),
+    XY_CONF(circle, (), XY_CIRCLE),
+    XY_CONF(cycle, (), XY_CYCLE),
+    XY_CONF(disk, (), XY_DISK),
+    XY_CONF(convex, (), XY_CONVEX),
+    XY_CONF(convex2, (), XY_CONVEX2),
+    XY_CONF(unique, (PARAM_FIXED(&SETT.XYunique, true))),
   };
 
-  for (int xyNum = 0; xyNum < ARRAY_SIZE(xyPar); ++xyNum) {
-    if (streq(CLI.curArg, xyPar[xyNum].name)) {
-      PutXYParams(xyPar[xyNum]);
+  for (int xyNum = 0; xyNum < ARRAY_SIZE(xyConfs); ++xyNum) {
+    if (streq(CLI.curArg, xyConfs[xyNum].name)) {
+      PutXYConfig(xyConfs[xyNum]);
       return;
     }
   }

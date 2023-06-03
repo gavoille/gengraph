@@ -355,7 +355,7 @@ int rplg(query* Q)
     return 0;
 
   case QUERY_ADJ:
-    RET_a( (RAND01 < (Q->drep[Q->i][0]*Q->drep[Q->j][0]/Q->dparam[1])) );
+    RET_a( (RAND01() < (Q->drep[Q->i][0]*Q->drep[Q->j][0]/Q->dparam[1])) );
 
   case QUERY_INIT:
     SET_n(Q->param[0]);
@@ -840,7 +840,7 @@ int cactus(query* Q)
         z=u-1; /* z=dernier sommet de la branche précédante */
         t=0; /* t=sommet de la branche vers lequel u va pointer */
         while(z!=T[u]){
-          if((t==0)&&RANDbit) t=z; /* u veut choisir z */
+          if((t==0)&&RANDbit()) t=z; /* u veut choisir z */
           if((t)&&(Q->rep[z][1]>0)) t=0; /* pas bon, z dessous t à déjà un voisin */
           z=T[z]; /* sommet suivant de la branche */
         }
@@ -1335,7 +1335,7 @@ int rig(query* Q)
     NALLOC(int,S,k+1); /* ensemble S[1...k] temporaire pour un sommet */
     ALLOC(Q->rep,Q->n);
     for(x=0;x<Q->n;x++){ /* pour chaque sommet x */
-      t=0; for(y=1;y<=k;y++) if(RAND01<p) S[++t]=y; /* t=taille de S */
+      t=0; for(y=1;y<=k;y++) if(RAND01()<p) S[++t]=y; /* t=taille de S */
       ALLOC(Q->rep[x],t+1); /* espace pour le sommet x */
       Q->rep[x][0]=t; /* écrit S dans Q->rep[x][1...t] */
       for(y=1;y<=t;y++) Q->rep[x][y]=S[y];
@@ -1388,7 +1388,7 @@ int kout(query* Q)
   case QUERY_GRAPH:
     return graph_rep(Q);
 
-  case QUERY_INIT:;
+  case QUERY_INIT:{
     int const n=Q->param[0];
     int const k=Q->param[1];
     if((k<1)||(k>=n)) FatalError(6); // paramètre incorrect
@@ -1414,6 +1414,7 @@ int kout(query* Q)
 
     free(T);
     return 0;
+  }
 
   }
 
@@ -1500,6 +1501,58 @@ int margulis(query* Q)
     if((u==x)&&(v==(y+x+1)%n))   RET_a(1);
     if((u==x)&&(v==(y-x+1+n)%n)) RET_a(1);
     RET_a(0);
+  }
+
+  return 1;
+}
+
+
+int caterpillar(query* Q)
+/*
+  Utilise Q->rep[i][0].
+*/
+{
+  switch(Q->code){
+
+  case QUERY_END:
+    free_graph(Q->G); Q->G=NULL;
+    return free_rep(Q);
+
+  case QUERY_ADJ:
+    return adjacency_rep(Q);
+
+  case QUERY_GRAPH:
+    return graph_rep(Q);
+
+  case QUERY_INIT:{
+    SET_n(Q->param[0]);
+    Q->k = 1;
+    ALLOC2(Q->rep, Q->n, Q->k);
+    NALLOC(uint64_t, inPathBits, BITNSLOTS(Q->n));
+    // bit à 1 : dans le chemin ; bit à 0 : pas dans le chemin
+    int i;
+    do {
+      for (size_t slotNum = 0; slotNum < BITNSLOTS(Q->n); ++slotNum) inPathBits[slotNum] = RAND62();
+      /*
+        Si deux listes de n-3 bits sont symétriques, alors elles génèreraient des graphes isomorphes.
+        Le graphe d'une liste symétrique avec elle-même apparaîtrait donc deux fois moins souvent que les autres.
+        Pour éviter cela, on n'accepte pas les listes de bits qui apparaissent après leur symétrique
+        dans l'ordre lexicographique.
+      */
+      i = 2;
+      while (i < Q->n - 1 && BITTEST(inPathBits, i) == BITTEST(inPathBits, Q->n - i)) ++i;
+    } while (i < Q->n - 1 && BITTEST(inPathBits, i) > BITTEST(inPathBits, Q->n - i));
+    BITSET(inPathBits, 0); // les valeurs des premier, deuxième et dernier sommet sont forcées
+    BITCLEAR(inPathBits, 1);
+    BITCLEAR(inPathBits, Q->n - 1);
+    int lastInPath = -1;
+    for (i = 0; i < Q->n; ++i) {
+      Q->rep[i][0] = lastInPath;
+      if (BITTEST(inPathBits, i)) lastInPath = i;
+    }
+    return 0;
+  }
+
   }
 
   return 1;

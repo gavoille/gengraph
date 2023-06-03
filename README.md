@@ -40,13 +40,12 @@ On macOS and other BSD-based systems, you will probably have to use
 ### Dependencies
 
 - A POSIX-compliant environment
-- A compiler supporting C11 and GNU extensions (e.g. GCC or Clang)
+- A compiler supporting C11 and a few GNU extensions (e.g. GCC or Clang)
 - GNU Make
 - Graphviz *(optional)*
 - *(If compiling with glibc version < 2.36)* libbsd
 
-The `install` and `uninstall` targets use features of GNU Bash.
-You may need to give `SHELL=bash` to Make when invoking them.
+The `install` target requires GNU Bash.
 
 ### Target platforms
 

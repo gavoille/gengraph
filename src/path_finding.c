@@ -1,5 +1,6 @@
 #include "path_finding.h"
 #include "settings.h"
+#include "util.h"
 
 
 param_bfs *new_param_bfs(void)
@@ -387,7 +388,7 @@ int InitWeights(graph* G, int code)
       switch(code){
       case IW_GEO: G->W[u][i]=hypot(G->pos[u].x-G->pos[v].x,G->pos[u].y-G->pos[v].y); break;
       case IW_UNW: G->W[u][i]=1; break;
-      case IW_R01: G->W[u][i]=RAND01; break;
+      case IW_R01: G->W[u][i]=RAND01(); break;
       default: return 0; // problème
       }
     }

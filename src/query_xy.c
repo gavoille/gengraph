@@ -107,8 +107,8 @@ int InitXY(query* Q)
       /* uniforme dans [0,1[ x [0,SETT.XYratio[ */
 
       for(i=0;i<Q->n;i++){
-        Q->pos[i].x=RAND01;
-        Q->pos[i].y=SETT.XYratio*RAND01;
+        Q->pos[i].x=RAND01();
+        Q->pos[i].y=SETT.XYratio*RAND01();
       }
       break;
 
@@ -121,8 +121,8 @@ int InitXY(query* Q)
       ALLOC(SETT.ySeed,SETT.XYseedk);
       double sx=0,sy=0; /* calcule (sx,sy), le barycentre des SETT.XYseedk graines */
       for(i=0;i<SETT.XYseedk;i++){
-        SETT.xSeed[i]=RAND01;         sx+=SETT.xSeed[i];
-        SETT.ySeed[i]=RAND01*SETT.XYratio; sy+=SETT.ySeed[i];
+        SETT.xSeed[i]=RAND01();         sx+=SETT.xSeed[i];
+        SETT.ySeed[i]=RAND01()*SETT.XYratio; sy+=SETT.ySeed[i];
       }
       sx /= SETT.XYseedk; sy /= SETT.XYseedk;
       sx -= 0.5; sy -= SETT.XYratio/2;
@@ -136,8 +136,8 @@ int InitXY(query* Q)
       int k;
       for(i=0;i<Q->n;i++){
         k=randomu(SETT.XYseedk);    /* on choisit la graine numéro k au hasard */
-        sx=M_2PI*RAND01;  /* angle aléatoire */
-        sy=r*pow(RAND01,SETT.XYpower); /* longueur aléatoire */
+        sx=M_2PI*RAND01();  /* angle aléatoire */
+        sy=r*pow(RAND01(),SETT.XYpower); /* longueur aléatoire */
         Q->pos[i].x=SETT.xSeed[k]+sy*cos(sx);
         Q->pos[i].y=SETT.ySeed[k]+sy*sin(sx)*SETT.XYratio;
       }
@@ -186,21 +186,21 @@ int InitXY(query* Q)
 
       /*
         Attention ! pour générer des points aléatoires uniformes sur
-        un disque unité, il faut faire: a=M_2PI*RAND01,
-        r=sqrt(RAND01), puis (x,y)=(r*cos(a),r*sin(a)). Si on utilise
-        seulement r=RAND01 (sans le sqrt) alors les points se
+        un disque unité, il faut faire: a=M_2PI*RAND01(),
+        r=sqrt(RAND01()), puis (x,y)=(r*cos(a),r*sin(a)). Si on utilise
+        seulement r=RAND01() (sans le sqrt) alors les points se
         retrouvent plus concentrés au centre du disque:
         http://mathworld.wolfram.com/DiskPointPicking.html
       */
-      NALLOCZ(double,A,Q->n,M_2PI*RAND01); // Q->n angles aléatoires de [0,2𝜋[
+      NALLOCZ(double,A,Q->n,M_2PI*RAND01()); // Q->n angles aléatoires de [0,2𝜋[
       QSORT(A,Q->n,fcmp_double); // trie les angles (ne tient pas compte de SETT.round ...)
       double r;
       for(i=0;i<Q->n;i++){ // transforme coordonnées polaires en cartésiennes
         switch(SETT.XYtype){
         case XY_CIRCLE: r=1; break;
-        case XY_DISK:   r=sqrt(RAND01); break;
-        case XY_HYPER:  r=exp(-RAND01*SETT.XYpower); break;
-        default:        r=RAND01;
+        case XY_DISK:   r=sqrt(RAND01()); break;
+        case XY_HYPER:  r=exp(-RAND01()*SETT.XYpower); break;
+        default:        r=RAND01();
         }
         Q->pos[i].x=r*cos(A[i]);
         Q->pos[i].y=r*sin(A[i])*SETT.XYratio;
@@ -246,7 +246,7 @@ int InitXY(query* Q)
       double a,r,sx,sy;
 
       for(i=0;i<Q->n;i++){ // indépendemment pour chaque point
-        a=RAND01,r=RAND01; // tire un point M uniformément dans le triangle
+        a=RAND01(),r=RAND01(); // tire un point M uniformément dans le triangle
         sx=c*(a+r),sy=s*(a-r); // M=(sx,sy) dans le parallélogramme
         if(sx>c) sx=2*c-sx,sy=-sy; // prend le symétrique de M par rapport à (c,0)
         r=hypot(sx,sy); // (a,r)=coordonnées polaires de la rotation de M
@@ -262,7 +262,7 @@ int InitXY(query* Q)
       /* points en position convexe, algorithme en n^2 */
 
       double sx,sy,tx,ty,mx,my,d,x,y,xa,ya,xb,yb,a1,b1,a2,b2,c2,h;
-      int t,j,k,b=RANDbit; // b=0 ou 1
+      int t,j,k,b=RANDbit(); // b=0 ou 1
 
       // on suppose que les points P(0) ... P(i-1) sont déjà en
       // position convexes, l'intérieur contenant l'origine (0,0), on
@@ -271,7 +271,7 @@ int InitXY(query* Q)
       for(i=0;i<Q->n;i++){
 
         // calcule tx=angle aléatoire du nouveau point Q
-        tx=M_2PI*RAND01;
+        tx=M_2PI*RAND01();
 
         // pour i=0,1,2, tx est réduit à l'un des trois secteurs non
         // adjacents d'angle 𝜋/3 (les 3 cônes positifs ou négatifs des
@@ -370,7 +370,7 @@ int InitXY(query* Q)
         // qui devient P(k). On met sqrt() pour être plus proche d'une
         // distribution uniforme sur un disque (donc plus souvent
         // proche du bord du cercle que du centre)
-        sx += (sy-sx)*sqrt(RAND01); // sx=point aléatoire dans S=[sx,sy[
+        sx += (sy-sx)*sqrt(RAND01()); // sx=point aléatoire dans S=[sx,sy[
         if(sx==0) sx=nextafter(0,1); // on force sx!=0 pour avoir P(k)≠(0,0)
         Q->pos[k].x=sx*cos(tx);
         Q->pos[k].y=sx*sin(tx);
@@ -401,7 +401,7 @@ int InitXY(query* Q)
         croissant donc).
       */
 
-      for(i=0;i<Q->n;i++) Q->pos[i].x=RAND01,Q->pos[i].y=RAND01; /* points aléatoires */
+      for(i=0;i<Q->n;i++) Q->pos[i].x=RAND01(),Q->pos[i].y=RAND01(); /* points aléatoires */
       if(Q->n>0){ /* NB: il faut Q->n>0 */
         double const x0=Q->pos[0].x, y0=Q->pos[0].y; // sauvegarde le 1er point
         for(i=0;i<Q->n-1;i++) Q->pos[i].x-=Q->pos[i+1].x,Q->pos[i].y-=Q->pos[i+1].y; // différences
@@ -426,8 +426,8 @@ int InitXY(query* Q)
 
   if(SETT.XYnoiser>0) /* "noise" doit être avant "box" */
     for(i=0;i<Q->n;i++){
-      sx=M_2PI*RAND01; /* angle aléatoire */
-      sy=SETT.XYnoiser*pow(RAND01,SETT.XYnoisep); /* longueur aléatoire */
+      sx=M_2PI*RAND01(); /* angle aléatoire */
+      sy=SETT.XYnoiser*pow(RAND01(),SETT.XYnoisep); /* longueur aléatoire */
       Q->pos[i].x += sy*cos(sx); /* décale x */
       Q->pos[i].y += sy*sin(sx); /* décale y */
     }

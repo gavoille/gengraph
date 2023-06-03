@@ -825,10 +825,10 @@ int* RandomIntPartition(int* S, int n)
      loi géométrique de paramètre p_i=1-exp(X)^i, donnant le nombre
      d'échecs avant le 1er succès de probabilité p_i. Pour générer une
      telle variable il suffit de faire Z_i = floor{ ln(U) / ln(1-p_i)
-     } = floor{ ln(U) / (i*X) } où U=RAND01. Poser Z_1 = n - ∑_{i=2}^n
+     } = floor{ ln(U) / (i*X) } où U=RAND01(). Poser Z_1 = n - ∑_{i=2}^n
      i*Z_i.
 
-  3. Si Z_1<0 ou ln(RAND01)>Z_1*X, recommencer en 2.
+  3. Si Z_1<0 ou ln(RAND01())>Z_1*X, recommencer en 2.
 
   D'après [AD15] le nombre de répétitions moyen est au plus
   2*𝜋*(6n)^(1/4) < 10*n^0.25. On peut faire O(1) répétitions, mais
@@ -856,11 +856,11 @@ int* RandomIntPartition(int* S, int n)
     s=n; i=1; p=x;
     while((s>=0)&&(i<n)){
       p += x; // au début p=2*x
-      S[i]=(int)(log(RAND01)/p); // S[i] = Z_{i+1} = ln(U)/((i+1)*x)
+      S[i]=(int)(log(RAND01())/p); // S[i] = Z_{i+1} = ln(U)/((i+1)*x)
       s -= (i+1)*S[i];
       i++;
     }
-  }while((s<0)||(log(RAND01)>x*s));
+  }while((s<0)||(log(RAND01())>x*s));
 
   S[0]=s;
   return S;

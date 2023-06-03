@@ -33,7 +33,7 @@ int main(void)
         FILE * output_file = fopen(filename, "rb");
         bool exists = false;
         size_t pos = 0;
-        char crt = ' ';
+        int crt = ' ';
         if (output_file != NULL) {
           exists = true;
           while ((crt = fgetc(output_file)) != EOF && pos < content_len && crt == content[pos]) {

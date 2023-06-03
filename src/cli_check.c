@@ -6,11 +6,13 @@
 #include "graph_output.h"
 
 
+// Configuration à appliquer pour un algorithme
 typedef struct {
   cstring name;
   int value, nbInts, nbStrs;
-  bool noFormat, special; // special sert surtout comme commentaire
-} CheckParams;
+  bool noFormat;
+  bool special; // sert surtout comme commentaire
+} CheckConfig;
 
 
 static void ParseRoutingArgs(void)
@@ -77,27 +79,27 @@ static void ParseRoutingArgs(void)
 }
 
 
-static void PutCheckParams(CheckParams par)
+static void PutCheckConfig(CheckConfig conf)
 {
-  CHECK.mode = par.value;
+  CHECK.mode = conf.value;
 
   int paramNum = 0;
-  for (int intNum = 0; intNum < par.nbInts; ++intNum) {
+  for (int intNum = 0; intNum < conf.nbInts; ++intNum) {
     NextArg("k, n, x ou y", "%d", &CHECK.param->i[paramNum]);
     ++paramNum;
   }
-  for (int strNum = 0; strNum < par.nbStrs; ++strNum) {
+  for (int strNum = 0; strNum < conf.nbStrs; ++strNum) {
     NextArg("H");
     CHECK.param->i[paramNum] = CLI.curArgNum;
     ++paramNum;
   }
 
-  if (par.noFormat) {
+  if (conf.noFormat) {
     SETT.format = F_no;
   }
 
-  if (par.special) {
-    switch (par.value) {
+  if (conf.special) {
+    switch (conf.value) {
     case CHECK_PS1x:
       for (int k = CHECK.param->i[0]; k >= 1; --k) { // met les arguments à l'envers
         NextArg("u_i", "%d", &CHECK.param->i[2 * k - 1]);
@@ -111,7 +113,7 @@ static void PutCheckParams(CheckParams par)
 
     default:
       DEBUG(
-        printf("[DEBUG] Le cas -check %s est censé avoir des paramètres spéciaux…!!!\n", par.name);
+        printf("[DEBUG] Le cas -check %s est censé avoir des paramètres spéciaux…!!!\n", conf.name);
       );
     }
   }
@@ -125,7 +127,7 @@ void ParseCheckArgs(void)
 
   if (CHECK.param == NULL) ALLOC(CHECK.param, PARAMSIZE); // alloue les paramètres
 
-  CheckParams const checkPar[] = {
+  CheckConfig const checksConfs[] = {
     // Cas particuliers
     { "paths", CHECK_PATHS, 2 },
     { "ps1x", CHECK_PS1x, 1, .special = true },
@@ -165,12 +167,12 @@ void ParseCheckArgs(void)
     { "radius", CHECK_RADIUS },
   };
 
-  for (int checkNum = 0; checkNum < ARRAY_SIZE(checkPar); ++checkNum) {
-    if (streq(CLI.curArg, checkPar[checkNum].name)) {
-      while (checkPar[checkNum].value == 0) {
+  for (int checkNum = 0; checkNum < ARRAY_SIZE(checksConfs); ++checkNum) {
+    if (streq(CLI.curArg, checksConfs[checkNum].name)) {
+      while (checksConfs[checkNum].value == 0) {
         ++checkNum;
       }
-      PutCheckParams(checkPar[checkNum]);
+      PutCheckConfig(checksConfs[checkNum]);
       return;
     }
   }

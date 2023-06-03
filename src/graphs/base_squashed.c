@@ -85,8 +85,8 @@ int squashed(query* Q)
     ALLOC2(Q->rep,Q->n,k);
     for(u=0;u<Q->n;u++) /* pour tous les sommets u du graphe */
       for(t=0;t<k;t++) /* pour toutes les lettres */
-        if(RAND01<p) Q->rep[u][t]=2; /* lettre '*' avec proba p */
-        else Q->rep[u][t]=(RAND01<0.5); /* sinon lettre 0 ou 1 */
+        if(RAND01()<p) Q->rep[u][t]=2; /* lettre '*' avec proba p */
+        else Q->rep[u][t]=(RAND01()<0.5); /* sinon lettre 0 ou 1 */
     return 0;
 
   case QUERY_ADJ:

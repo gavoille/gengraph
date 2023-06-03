@@ -47,9 +47,7 @@ probablement utiliser `gmake` à la place de `make`.
 - Graphviz *(optionnel)*
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
 
-Les cibles `install` et `uninstall` utilisent des fonctionnalités
-de GNU Bash. Vous devrez peut-être fournir `SHELL=bash` à Make
-en les invoquant.
+La cible `install` requiert GNU Bash.
 
 ### Plateformes
 

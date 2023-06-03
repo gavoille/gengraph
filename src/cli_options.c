@@ -32,6 +32,10 @@ bool ParseMiscOptions(void)
 
   // Autres
 
+  } CASE_ARG("-seed") {
+    NextArg("s", "%d", &SETT.seed);
+    srandom(SETT.seed);
+
   } CASE_ARG("-dot") {
     NextArg("option");
     CheckHelp(1);
@@ -146,9 +150,6 @@ bool ParseQueryMiscOptions(query * Q)
     Q->fast = true;
   } CASE_ARG("-loop") {
     NextArg("p", "%d", &Q->loop);
-  } CASE_ARG("-seed") {
-    NextArg("s", "%d", &SETT.seed);
-    srandom(SETT.seed);
   } CASE_ARG("-width") {
     NextArg("m", "%d", &SETT.width); SETT.width = max(0, SETT.width);
   } CASE_ARG("-shift") {

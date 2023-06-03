@@ -397,7 +397,7 @@ int wpsl(query* Q)
       C=B->C[0]; // C = coin C[0] de B
       rx=C->d[0], ry=C->d[1]; // par défaut (rx,ry)=coin C[0] de B
       if(diss){ // coupe en deux B
-        k=(by<2)||((bx>1)&&(unif?RANDbit:(int)randomu(bx+by)<bx)); // k = sens de la coupe
+        k=(by<2)||((bx>1)&&(unif?RANDbit():(int)randomu(bx+by)<bx)); // k = sens de la coupe
         if(k) rx += 1+randomu(bx-1); // k=1 -> coupe X (vertical)
         else  ry += 1+randomu(by-1); // k=0 -> coupe Y (horizontal)
       }else{ // coupe en quatre B
@@ -533,7 +533,7 @@ int wpsl(query* Q)
         // NB: Le bloc b[0] est rangé à l'adresse B dans T. Mais
         // attention! l'autre bloc rangé en T+tn, n'est pas b[1] mais
         // b[2]. Car si k=0, on a fait b[1]=b[0].
-        if(RANDbit){
+        if(RANDbit()){
           // Pour équilibrer l'arbre T, on met aléatoirement b[2] à
           // droite ou à gauche de b[0].
           b[0]->left=b[2];

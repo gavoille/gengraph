@@ -50,10 +50,6 @@
 #define strempty(s) (s[0] == '\0')
 #define streq(s1, s2) (strcmp(s1, s2) == 0)
 
-#define RAND01     ((double)random() / RAND_MAX) // réel aléatoire dans [0;1]
-#define RAND62     (random() * ((int64_t)RAND_MAX + 1) + random()) // entier aléatoire sur 62 bits
-#define RANDbit    (random() & 1) // bit aléatoire
-
 // permet l'expansion d'une macro. Ex : scanf("%"xstr(DMAX)"s",buffer);
 #define xstr(s) str(s)
 #define str(s) #s

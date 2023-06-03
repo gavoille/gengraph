@@ -76,7 +76,7 @@ int kpage(query* Q)
         if(t-T[t]>1){ /* ici t démarre une nouvelle branche */
           z=t-1; /* z=dernier sommet de la branche précédante */
           while(z!=T[t]){ /* z parcourt la branche précédante */
-            if(RANDbit) Q->rep[(z+c)%Q->n][q]=u; /* ajoute un voisin vers u si coloré */
+            if(RANDbit()) Q->rep[(z+c)%Q->n][q]=u; /* ajoute un voisin vers u si coloré */
             z=T[z]; /* z descend le long de la branche */
           }
         }

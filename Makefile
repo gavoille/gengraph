@@ -73,9 +73,9 @@ $(BINDIR)/ _build/tools/:
 $(OBJDIR)/ _build/obj/deps/:
 	echo "Creating directories $(OBJDIR)/ and _build/obj/deps/..."
 	mkdir -p $(OBJDIR)/ _build/obj/deps/
-$(OBJDIR)/%/ _build/obj/deps/%/:
-	echo "Creating directories $(OBJDIR)/$*/ and _build/obj/deps/$*/..."
-	mkdir -p $(OBJDIR)/$*/ _build/obj/deps/$*/
+$(OBJDIR)/graphs/ _build/obj/deps/graphs/:
+	echo "Creating directories $(OBJDIR)/graphs/ and _build/obj/deps/graphs/..."
+	mkdir -p $(OBJDIR)/graphs/ _build/obj/deps/graphs/
 .PRECIOUS: $(OBJDIR)/%/ _build/obj/deps/%/
 
 $(DEPFILES):
@@ -105,22 +105,24 @@ backtrace: debug
 	$(DEBUGGER) "run $$ARGS" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
 
 merge: src/*.h src/*.c $(MANUAL)
-	filename=gengraph.c
-	$(RM) "$$filename"
-	echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, $(MANUAL) into $$filename..."
+	echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, $(MANUAL) into gengraph.c..."
+	exec 3> gengraph.c
 	for file in src/*.h src/*.c src/*/*.h src/*/*.c; do
-		echo "/////-- $$file"$$'\n' >> "$$filename"
-		cat "$$file" >> "$$filename"
-		echo $$'\n' >> "$$filename"
+		(echo "/////-- $$file"; echo) >& 3
+		cat "$$file" >& 3
+		(echo; echo) >& 3
 	done
 	for file in $(MANUAL); do
-		echo "/*****-- $$file"$$'\n' >> "$$filename"
-		cat "$$file" >> "$$filename"
-		echo $$'\n' >> "$$filename"
+		echo "/*****-- $$file" >& 3
+		echo >& 3
+		cat "$$file" >& 3
+		(echo; echo) >& 3
 	done
-	echo "--*****/" >> "$$filename"
+	echo "--*****/" >& 3
+	exec 3>& -
 	echo "Done."
 
+install: SHELL = bash
 install: all
 	function confirm {
 		echo -n "$$1 [y/N] "
@@ -185,7 +187,7 @@ uninstall:
 	echo "   Remove directory $$DESTDIR$$INSTALL_DATAPATH"
 	echo "   Remove directory $$DESTDIR$$INSTALL_DOCPATH"
 	echo -n "Proceed [y/N]? "
-	read confirm
+	confirm=`head -1`
 	echo
 	if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
 		$(RM) "$$DESTDIR$$INSTALL_BINPATH"

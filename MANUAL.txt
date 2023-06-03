@@ -3456,7 +3456,25 @@ GRAPHES
 ....  caterpillar n
 
          Arbre à n sommets dont les sommets internes (de degré > 1)
-         induisent un chemin.
+         induisent un chemin. Autrement dit, graphe de k étoiles
+         formant un chemin, avec n sommets au total.
+
+         Pour le générer uniformément, on génère un bit aléatoire
+         pour chaque sommet. Un bit à 1 signifie que le sommet est
+         le prochain sommet interne, au centre d'une étoile ; un bit à
+         0 signifie que le sommet est sur l'étoile du sommet interne
+         précédent. Le premier sommet a forcément son bit à 1 ; le
+         deuxième et le dernier sommets ont forcément leur bit à 0.
+
+         Avec cette technique, un problème subsiste : considérant la
+         sous-liste des n-3 bits aléatoires, cette sous-liste retournée
+         génèrerait un graphe isomorphe. Si la sous-liste est identique
+         à sa forme retournée, alors elle n'a pas cet équivalent, et
+         le graphe qu'elle produit sera généré moins que les autres.
+         Pour éviter cela, tant que la sous-liste de n-3 bits est
+         lexicographiquement supérieure à sa forme retournée, elle
+         n'est pas acceptée et une nouvelle liste de bits aléatoire
+         est générée.
 
 ....  load <fichier>[:<intervalle>]
 ....  loadc <fichier>[:<intervalle>]

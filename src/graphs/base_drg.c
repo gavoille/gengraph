@@ -404,7 +404,7 @@ int fdrg(query* Q)
         i=randomu(e), vi=parent[list[i]];
         j=randomu(e), vj=parent[list[j]];
         if(noreg) // NB: si le graphe est régulier, on accèpte toujours vi,vj
-          if(M2*RAND01>M2-deg[vi]*deg[vj]) continue; // rejet ?
+          if(M2*RAND01()>M2-deg[vi]*deg[vj]) continue; // rejet ?
         NOT_GOOD_PAIR(vi,vj,t); // vi=vj ou si vi-vj ?
         if(t) continue; // recommence si pas bon
 
@@ -518,7 +518,7 @@ int fdrg(query* Q)
         // choisit une arête i-j de listh[] uniformément
         t=(randomu(nh)&pair); // position (paire) aléatoire
         vi=listh[t],vj=listh[t+1];
-        if(RAND01*ddmax>dfree[vi]*dfree[vj]) continue; // rejet ?
+        if(RAND01()*ddmax>dfree[vi]*dfree[vj]) continue; // rejet ?
 
         // ajoute l'arête vi-vj dans list[] et l'enlève de listh[]
         list[p++]=vi,list[p++]=vj;

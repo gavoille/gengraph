@@ -5,42 +5,45 @@
 #include "filters.h"
 
 
+// Types de paramètres attendus par les filtres
 enum { PARAMS_NONE, PARAMS_RANGE, PARAMS_GRAPH, PARAMS_SPECIAL };
 
+// Configuration à appliquer pour un filtre
 typedef struct {
   cstring name;
   ftest_t * ftest;
-  int paramsType, graphFlags;
+  int paramsType;
+  int graphFlags;
   cstring range;
-} FilterParams;
+} FilterConfig;
 
 
-static void PutFilterParams(FilterParams par, int retCode)
+static void PutFilterConfig(FilterConfig conf, int retCode)
 {
   ALLOC(FQ.param, PARAMSIZE);
   FQ.pvalue = false; // par défaut, on n'affiche pas la valeur mais les graphes
 
-  FQ.ftest = par.ftest;
+  FQ.ftest = conf.ftest;
 
-  switch (par.paramsType) {
+  switch (conf.paramsType) {
   case PARAMS_RANGE:
-    if (par.range == NULL) {
+    if (conf.range == NULL) {
       ReadRange(NextArg("valeur"), FQ.param->i);
       ApplyFilter(retCode, CLI.curArgNum - 1);
       return;
     }
-    ReadRange(par.range, FQ.param->i);
+    ReadRange(conf.range, FQ.param->i);
     break;
 
   case PARAMS_GRAPH:
-    FQ.param->G = File2Graph(NextArg("F2 ou H"), par.graphFlags);
+    FQ.param->G = File2Graph(NextArg("F2 ou H"), conf.graphFlags);
     ApplyFilter(retCode, -1);
     free_graph(FQ.param->G);
     return;
 
   case PARAMS_SPECIAL:
     if (false) {
-    #define CASE_FILTER(theName) else if (streq(par.name, #theName))
+    #define CASE_FILTER(theName) else if (streq(conf.name, #theName))
     } CASE_FILTER(rename) {
       NextArg("décalage", "%d", &SETT.shift);
       retCode = 0;
@@ -54,10 +57,10 @@ static void PutFilterParams(FilterParams par, int retCode)
       FQ.param->i[0] = 0;
     } CASE_FILTER(cycle) {
       retCode = 1 - retCode;
-      ReadRange(par.range, FQ.param->i);
+      ReadRange(conf.range, FQ.param->i);
     } else {
       DEBUG(
-        printf("[DEBUG] Le cas -filter %s est censé avoir des paramètres spéciaux…!!!\n", par.name);
+        printf("[DEBUG] Le cas -filter %s est censé avoir des paramètres spéciaux…!!!\n", conf.name);
       );
     }
     break;
@@ -83,45 +86,45 @@ void ParseFilterArgs(void)
   CheckHelp(1);
 
   #define FILTER_ALIAS(name, filter, ...) { #name, ftest_##filter, __VA_ARGS__ }
-  #define FILTER_PARAMS(name, ...) FILTER_ALIAS(name, name, __VA_ARGS__)
+  #define FILTER_CONF(name, ...) FILTER_ALIAS(name, name, __VA_ARGS__)
 
-  FilterParams const filterPar[] = {
+  FilterConfig const filtersConfs[] = {
     // Cas particuliers
-    FILTER_PARAMS(rename, PARAMS_SPECIAL),
-    FILTER_PARAMS(ps1x, PARAMS_SPECIAL),
+    FILTER_CONF(rename, PARAMS_SPECIAL),
+    FILTER_CONF(ps1x, PARAMS_SPECIAL),
     // Pas de paramètre
-    FILTER_PARAMS(biconnected),
-    FILTER_PARAMS(ps1),
-    FILTER_PARAMS(ps1b),
-    FILTER_PARAMS(ps1c),
-    FILTER_PARAMS(tw2),
-    FILTER_PARAMS(unique),
+    FILTER_CONF(biconnected),
+    FILTER_CONF(ps1),
+    FILTER_CONF(ps1b),
+    FILTER_CONF(ps1c),
+    FILTER_CONF(tw2),
+    FILTER_CONF(unique),
     // 1 intervalle en paramètre
-    FILTER_PARAMS(id, PARAMS_RANGE),
-    FILTER_PARAMS(vertex, PARAMS_RANGE),
-    SAME_AS_NEXT(edges), FILTER_PARAMS(edge, PARAMS_RANGE),
-    FILTER_PARAMS(deg, PARAMS_RANGE),
-    FILTER_PARAMS(degenerate, PARAMS_RANGE),
-    FILTER_PARAMS(degmax, PARAMS_RANGE),
-    FILTER_PARAMS(degmin, PARAMS_RANGE),
-    FILTER_PARAMS(gcolor, PARAMS_RANGE),
-    FILTER_PARAMS(component, PARAMS_RANGE),
+    FILTER_CONF(id, PARAMS_RANGE),
+    FILTER_CONF(vertex, PARAMS_RANGE),
+    SAME_AS_NEXT(edges), FILTER_CONF(edge, PARAMS_RANGE),
+    FILTER_CONF(deg, PARAMS_RANGE),
+    FILTER_CONF(degenerate, PARAMS_RANGE),
+    FILTER_CONF(degmax, PARAMS_RANGE),
+    FILTER_CONF(degmin, PARAMS_RANGE),
+    FILTER_CONF(gcolor, PARAMS_RANGE),
+    FILTER_CONF(component, PARAMS_RANGE),
     FILTER_ALIAS(cut-vertex, cutvertex, PARAMS_RANGE),
-    FILTER_PARAMS(radius, PARAMS_RANGE),
-    FILTER_PARAMS(girth, PARAMS_RANGE),
-    FILTER_PARAMS(diameter, PARAMS_RANGE),
-    FILTER_PARAMS(hyper, PARAMS_RANGE),
-    FILTER_PARAMS(tw, PARAMS_RANGE),
-    FILTER_PARAMS(forest, PARAMS_RANGE),
+    FILTER_CONF(radius, PARAMS_RANGE),
+    FILTER_CONF(girth, PARAMS_RANGE),
+    FILTER_CONF(diameter, PARAMS_RANGE),
+    FILTER_CONF(hyper, PARAMS_RANGE),
+    FILTER_CONF(tw, PARAMS_RANGE),
+    FILTER_CONF(forest, PARAMS_RANGE),
     // 1 graphe en paramètre
-    FILTER_PARAMS(minor, PARAMS_GRAPH, 34),
+    FILTER_CONF(minor, PARAMS_GRAPH, 34),
     FILTER_ALIAS(minor-inv, minor_inv, PARAMS_GRAPH, 34),
-    FILTER_PARAMS(sub, PARAMS_GRAPH, 34),
+    FILTER_CONF(sub, PARAMS_GRAPH, 34),
     FILTER_ALIAS(sub-inv, sub_inv, PARAMS_GRAPH, 34),
-    FILTER_PARAMS(isub, PARAMS_GRAPH, 34),
+    FILTER_CONF(isub, PARAMS_GRAPH, 34),
     FILTER_ALIAS(isub-inv, isub_inv, PARAMS_GRAPH, 34),
-    FILTER_PARAMS(iso, PARAMS_GRAPH, 34),
-    FILTER_PARAMS(minus, PARAMS_GRAPH, 2),
+    FILTER_CONF(iso, PARAMS_GRAPH, 34),
+    FILTER_CONF(minus, PARAMS_GRAPH, 2),
     FILTER_ALIAS(minus-id, minus_id, PARAMS_GRAPH, 10),
     // Alias
     FILTER_ALIAS(connected, component, PARAMS_RANGE, .range = "1"),
@@ -132,12 +135,12 @@ void ParseFilterArgs(void)
     FILTER_ALIAS(all, vertex, PARAMS_RANGE, .range = "t"),
   };
 
-  for (int filterNum = 0; filterNum < ARRAY_SIZE(filterPar); ++filterNum) {
-    if (streq(CLI.curArg, filterPar[filterNum].name)) {
-      while (filterPar[filterNum].ftest == 0) {
+  for (int filterNum = 0; filterNum < ARRAY_SIZE(filtersConfs); ++filterNum) {
+    if (streq(CLI.curArg, filtersConfs[filterNum].name)) {
+      while (filtersConfs[filterNum].ftest == 0) {
         ++filterNum;
       }
-      PutFilterParams(filterPar[filterNum], retCode);
+      PutFilterConfig(filtersConfs[filterNum], retCode);
       return;
     }
   }
