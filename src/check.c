@@ -5,18 +5,21 @@
 #include "cli.h"
 
 
+check_info CHECK = { .hash = H_PRIME };
+
+
 void Check(query const* Q)
 {
-  // Si on a SETT.check<>0 alors le graphe généré est dans GRAPH.GF
+  // Si on a CHECK.mode<>0 alors le graphe généré est dans GRAPH.GF
 
   int i,j,k;
 
   if(GRAPH.GF==NULL) FatalError(32); // ne devrait jamais arriver
 
-  switch(SETT.check){
+  switch(CHECK.mode){
 
   case CHECK_MAINCC:{
-    param_dfs *p=dfs(GRAPH.GF,SETT.cParam->i[0],NULL);
+    param_dfs *p=dfs(GRAPH.GF,CHECK.param->i[0],NULL);
     int d0,d1,n,c;
     for(i=c=n=d0=d1=0;i<p->nc;i++){ // détermine c=la plus grosse cc
       // d1-d0=nb de sommets de la cc numéro i
@@ -30,22 +33,22 @@ void Check(query const* Q)
     free_param_dfs(p); // p ne sert plus à rien
     graph* C=ExtractSubgraph(GRAPH.GF,T,n,1); // construit la cc max
     free(T); // T ne sert plus à rien
-    SETT.check=CHECK_OFF; // pour ne pas restocker le graphe
+    CHECK.mode=CHECK_OFF; // pour ne pas restocker le graphe
     PrintGraph(C);
     free_graph(C);
   }break;
 
   case CHECK_SUBDIV:{
-    int n=SETT.cParam->i[0];
+    int n=CHECK.param->i[0];
     if(n<0) n=-n*nb_edges(GRAPH.GF);
     graph* C=subdivision(GRAPH.GF,n,SETT.variant); // SETT.variant=0 par défaut
-    SETT.check=CHECK_OFF; // pour ne pas restocker le graphe
+    CHECK.mode=CHECK_OFF; // pour ne pas restocker le graphe
     PrintGraph(C);
     free_graph(C);
   }break;
 
   case CHECK_BFS:{
-    param_bfs *p=bfs(GRAPH.GF,SETT.cParam->i[0],NULL);
+    param_bfs *p=bfs(GRAPH.GF,CHECK.param->i[0],NULL);
     int t,c;
     printf("root=%i\n",p->root);
     printf("rad[%i]=%i\n",p->root,p->radius);
@@ -70,14 +73,14 @@ void Check(query const* Q)
   case CHECK_DFS:
   case CHECK_NCC:{
     if(GRAPH.GF->n<=0) printf("Empty graph\n");
-    int m,s=(SETT.check==CHECK_DFS)? SETT.cParam->i[0] : 0;
-    if(SETT.check==CHECK_DFS) printf("source: %i\n",s);
+    int m,s=(CHECK.mode==CHECK_DFS)? CHECK.param->i[0] : 0;
+    if(CHECK.mode==CHECK_DFS) printf("source: %i\n",s);
     param_dfs *p=dfs(GRAPH.GF,s,NULL);
     printf("#component: %i%s\n",p->nc,(p->nc==1)?" (connected)":"");
     printf("#cut-vertex: %i%s\n",p->na,
            ((p->nc==1)&&(p->na==0)&&(GRAPH.GF->n>2))?" (biconnected)":"");
     if(p->nc>1) PrintDistribution(p->C,GRAPH.GF->n,-2,"- composant");
-    if(SETT.check==CHECK_NCC) goto check_ncc;
+    if(CHECK.mode==CHECK_NCC) goto check_ncc;
 
     printf("root:");
     for(i=0;i<p->nc;i++) printf(" %i",p->R[i]);
@@ -118,7 +121,7 @@ void Check(query const* Q)
     if(!InitWeights(GRAPH.GF,IWPOS)) FatalError(6);
     int u;
     double dk,sk,d,t,s=0;
-    param_bellman *p=Bellman_Ford(GRAPH.GF,SETT.cParam->i[0],NULL);
+    param_bellman *p=Bellman_Ford(GRAPH.GF,CHECK.param->i[0],NULL);
     printf("source=%i\n",p->source);
     for(k=0;k<GRAPH.GF->n;k++){
       if(p->dist[k]==DBL_MAX) p->dist[k]=INFINITY; // p->dist[k]=inf
@@ -236,7 +239,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_PRUNE:{
-    k=SETT.cParam->i[0];
+    k=CHECK.param->i[0];
     int *T=Prune(GRAPH.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
     graph *S=ExtractSubgraph(GRAPH.GF,T,k,0);
     PrintGraph(S); // affiche le sous-graphe
@@ -254,7 +257,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_KCOLOR:{
-    int k=SETT.cParam->i[0];
+    int k=CHECK.param->i[0];
     int *C=kColor(GRAPH.GF,k);
     if(C==NULL) printf("There is no %i-coloration for this graph.\n",k);
     else{
@@ -265,11 +268,11 @@ void Check(query const* Q)
   }break;
 
   case CHECK_KCOLORSAT:
-    kColorSat(GRAPH.GF,SETT.cParam->i[0]);
+    kColorSat(GRAPH.GF,CHECK.param->i[0]);
     break;
 
   case CHECK_KINDEPSAT:
-    kIndepSat(GRAPH.GF,SETT.cParam->i[0]);
+    kIndepSat(GRAPH.GF,CHECK.param->i[0]);
     break;
 
   case CHECK_PS1:  k=0; goto check_ps;
@@ -348,7 +351,7 @@ void Check(query const* Q)
 
   case CHECK_BALL:{
     param_bfs *p=new_param_bfs();
-    p->hmax=SETT.cParam->i[0];
+    p->hmax=CHECK.param->i[0];
     p->clean=1; // pour effacer le bfs
     NALLOC(int,B,GRAPH.GF->n); // B[u]=|ball(u,r)|
     for(int u=0;u<GRAPH.GF->n;u++){
@@ -376,8 +379,8 @@ void Check(query const* Q)
 
   case CHECK_PATHS:{ //  sort tous les chemins de x à y
     path *P=new_path(GRAPH.GF,NULL,GRAPH.GF->n); // chemin vide d'au plus GRAPH.GF->n sommets
-    P->P[0]=SETT.cParam->i[0]; // sommet début
-    P->P[1]=SETT.cParam->i[1]; // sommet fin
+    P->P[0]=CHECK.param->i[0]; // sommet début
+    P->P[1]=CHECK.param->i[1]; // sommet fin
     if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=GRAPH.GF->n)||(P->P[1]>=GRAPH.GF->n)) FatalError(37);
     int u,v=NextPath(GRAPH.GF,P,-1); // initialise le premier chemin
     while(v){
@@ -389,7 +392,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_ISO:{
-    cstring s=CLI.argv[SETT.cParam->i[0]];
+    cstring s=CLI.argv[CHECK.param->i[0]];
     graph* H=File2Graph(s,34);
     int *P=Isomorphism(GRAPH.GF,H);
     printf("H: %s\n#tests: %i\n",s,H->int1);
@@ -402,7 +405,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_SUB:{
-    cstring s=CLI.argv[SETT.cParam->i[0]];
+    cstring s=CLI.argv[CHECK.param->i[0]];
     graph* H=File2Graph(s,34);
     graph* S=Subgraph(GRAPH.GF,H);
     printf("H: %s\n#tests: %i\n",s,H->int1);
@@ -417,7 +420,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_ISUB:{
-    cstring s=CLI.argv[SETT.cParam->i[0]];
+    cstring s=CLI.argv[CHECK.param->i[0]];
     graph* H=File2Graph(s,34);
     int *X=InducedSubgraph(H,GRAPH.GF);
     printf("H: %s\n#tests: %i\n",s,GRAPH.GF->int1);
@@ -434,7 +437,7 @@ void Check(query const* Q)
     }break;
 
   case CHECK_MINOR:{
-    cstring s=CLI.argv[SETT.cParam->i[0]];
+    cstring s=CLI.argv[CHECK.param->i[0]];
     graph* H=File2Graph(s,34);
     int *C=Minor(H,GRAPH.GF);
     printf("H: %s\n#tests: %i\n",s,H->int1);
@@ -497,7 +500,7 @@ void Check(query const* Q)
     RS_Start("cluster",RS_NI_FP,GRAPH.GF);
 
     // paramètre
-    k=SETT.cParam->i[0]; // k=paramètre
+    k=CHECK.param->i[0]; // k=paramètre
     if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %i\n",k); // ici k>=1, toujours
@@ -515,7 +518,7 @@ void Check(query const* Q)
     RS_Start("dcr",RS_NI_FP,GRAPH.GF);
 
     // paramètre
-    k=SETT.cParam->i[0]; // k=paramètre
+    k=CHECK.param->i[0]; // k=paramètre
     if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %i\n",k); // ici k>=1, toujours
@@ -534,7 +537,7 @@ void Check(query const* Q)
 
     // paramètre
     SETT.variant |= 4; // bit-2 a 1 ssi AGMNT
-    k=SETT.cParam->i[0]; // k=paramètre
+    k=CHECK.param->i[0]; // k=paramètre
     if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %i\n",k); // ici k>=1, toujours
@@ -551,7 +554,7 @@ void Check(query const* Q)
     RS_Start("tz rplg",RS_L_FP,GRAPH.GF);
 
     // paramètre
-    double t=SETT.cParam->d[0]; // t=paramètre (exposant du RPLG)
+    double t=CHECK.param->d[0]; // t=paramètre (exposant du RPLG)
     if((SETT.variant<2)&&(0<t)&&(t<2)) FatalError(6); // valeurs impossibles
     if((SETT.variant==2)&&(t<1)) FatalError(6); // valeurs impossibles
     printf("- parameter: %g\n",t);
@@ -567,7 +570,7 @@ void Check(query const* Q)
     RS_Start("bc",RS_L_FP,GRAPH.GF);
 
     // paramètre
-    k=SETT.cParam->i[0]; // k=paramètre
+    k=CHECK.param->i[0]; // k=paramètre
     printf("- parameter: %i\n",k); // ici k>=0, toujours
     if(k<0) FatalError(6); // k=0 est possible
     BAR();
@@ -582,7 +585,7 @@ void Check(query const* Q)
     RS_Start("hdlbr",RS_NI_FP,GRAPH.GF);
 
     // paramètre
-    k=SETT.cParam->i[0]; // k=paramètre
+    k=CHECK.param->i[0]; // k=paramètre
     if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
     k=min(k,GRAPH.GF->n); // pas plus que le nombre de sommets
     printf("- parameter: %i\n",k); // ici k>=1, toujours
@@ -595,10 +598,10 @@ void Check(query const* Q)
     free_rs_hdlbr_tables(RT); // libère les tables
   }break;
 
-  default: if(SETT.check==CHECK_ON) break;
+  default: if(CHECK.mode==CHECK_ON) break;
     FatalError(47); // on ne devrait jamais avoir cette erreur
-  }// fin du switch(SETT.check)
+  }// fin du switch(CHECK.mode)
 
-  free(SETT.cParam), SETT.cParam=NULL; // supprime les paramètres pour SETT.check
+  free(CHECK.param), CHECK.param=NULL; // supprime les paramètres pour CHECK.mode
   if(GRAPH.GF!=Q->G) free_graph(GRAPH.GF), GRAPH.GF=NULL; // supprime le graphe (évite le double-free)
 }

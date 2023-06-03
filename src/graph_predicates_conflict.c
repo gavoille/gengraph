@@ -2,6 +2,7 @@
 #include "settings.h"
 #include "graph_adjacency.h"
 #include "path_finding.h"
+#include "check.h"
 #include "graph_output.h"
 
 
@@ -938,11 +939,11 @@ int PS1(graph* G, path* P, int version)
 
     /* ps1x */
     if(version==3){ /* NB: si appel récursif, alors version!=3 */
-      i=SETT.cParam->i[0];
+      i=CHECK.param->i[0];
       if(i>0){ /* lit les valeurs à l'envers */
-        u=SETT.cParam->i[2*i-1];
-        v=SETT.cParam->i[2*i];
-        SETT.cParam->i[0]--;
+        u=CHECK.param->i[2*i-1];
+        v=CHECK.param->i[2*i];
+        CHECK.param->i[0]--;
         if(ps1_push(u,v,&c)){ goodxy=1; goto fin_ps1; } /* fin si contradiction */
       goto loop_ps1;
       }

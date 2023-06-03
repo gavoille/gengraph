@@ -1257,7 +1257,7 @@ int adjacency_rep(query* Q)
 int graph_rep(query* Q)
 /*
   Construit Q->G d'après la représentation implicite Q->rep, comme
-  utilisée dans adjacency_rep(Q). Renvoie 0 si tout c'est bien passé
+  utilisée dans adjacency_rep(Q). Renvoie 0 si tout s'est bien passé
   et 1 si Q->G existait déjà (non NULL). On recopie essentiellement
   Q->rep[u] dans Q->G->L[u] en sautant les valeurs <0 (père non
   existant).

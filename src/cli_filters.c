@@ -1,6 +1,7 @@
 #include "cli_options.h"
 #include "settings.h"
 #include "range.h"
+#include "check.h"
 #include "filters.h"
 
 
@@ -41,13 +42,13 @@ static void PutFilterParams(FilterParams par, int retCode)
     if (false) {
     #define CASE_FILTER(theName) else if (streq(par.name, #theName))
     } CASE_FILTER(rename) {
-      SETT.shift = atoi(NextArg("décalage"));
+      NextArg("décalage", "%d", &SETT.shift);
       retCode = 0;
     } CASE_FILTER(ps1x) {
-      SETT.cParam->i[0] = atoi(NextArg("n"));
-      for (int c = SETT.cParam->i[0]; c >= 1; --c) { // met les arguments à l'envers
-        SETT.cParam->i[2 * c - 1] = atoi(NextArg("u_i"));
-        SETT.cParam->i[2 * c] = atoi(NextArg("u_i"));
+      NextArg("n", "%d", &CHECK.param->i[0]);
+      for (int c = CHECK.param->i[0]; c >= 1; --c) { // met les arguments à l'envers
+        NextArg("u_i", "%d", &CHECK.param->i[2 * c - 1]);
+        NextArg("u_i", "%d", &CHECK.param->i[2 * c]);
       }
     } CASE_FILTER(unique) {
       FQ.param->i[0] = 0;
@@ -71,7 +72,7 @@ void ParseFilterArgs(void)
 {
   FQ.family = File2Graph(NextArg("famille"), 2); // lit une famille ou un graphe
 
-  NextArg("test");
+  NextArg("test"); // va sur le paramètre juste après -filter
 
   int retCode = 0;
   if (streq(CLI.curArg, "not")) {

@@ -29,13 +29,22 @@ typedef int adjacency_t(query*);
   les éléments de cette structure. Ce n'est pas encore le cas à 100 %.
 */
 struct _query {
-  short code; // code correspondant à l'énumération ci-dessous
   adjacency_t *adj; // fonction d'adjacence
-  unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
+  bool fast; // vrai ssi -fast
+
+  short code; // code correspondant à l'énumération ci-dessous
   int i, j; // sommet i et sommet j
+
+  unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
+
   bool directed; // graphe orienté ou non (non par défaut)
   int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
   bool not; // complément du graphe (=1) ou pas (=0 par défaut)
+  bool permute; // vrai ssi -permute
+  bool loadc; // vrai ssi graphe "loadc file"
+  double dele; // proba de supprimer une arête
+  double delv; // proba de supprimer un sommet
+  double redirect; // proba de rediriger une arête
   double *xpos, *ypos; // coordonnées des points pour les graphes géométriques
 
   // Les paramètres du graphe, param[] et dparam[], sont des tableaux
@@ -47,7 +56,7 @@ struct _query {
   double *dparam; // paramètres réels du graphes, alloués/libérés par new/free_query()
   string sparam; // paramètre chaîne de caractères, libéré par free_query()
 
-  /* utilisée pour une valeur de retour */
+  /* utilisés pour une valeur de retour */
 
   int n; // nombre de sommets du graphe
   int a; // adjacence : est-ce que i est voisin de j ?
@@ -57,12 +66,13 @@ struct _query {
   int k; // pour la taille maximum de rep[u] ou drep[u]
   int *wrap; // tableau annexe (cf. grid, rpartite, permutation,...)
   graph* G; // graphe complet ou partiel
+  int error; // code d'erreur, 0 si tout est ok, >0 sinon
 
-  /* pas encore utilisés */
+  /* pas encore utilisés
 
   int deg; // degré du sommet i
   int *list; // liste des voisins du sommet i
-  int error; // code d'erreur, 0 si tout est ok, >0 sinon
+  */
 };
 
 /* codes de requête/erreur pour les fonctions d'adjacence */
@@ -72,7 +82,7 @@ enum {
   QUERY_ADJ,   // résultat dans ->a
   QUERY_NAME,  // résultat dans ->name
   QUERY_ISOL,  // pour l'affichage de sommets isolés dans Out()
-  QUERY_GRAPH, // résultat dans ->G (pas forcément suporté)
+  QUERY_GRAPH, // résultat dans ->G (pas forcément supporté)
 
   // à finir...
   QUERY_DEG,   // résultat dans ->d[Q->i] ?

@@ -47,7 +47,7 @@ static query * PutGraphParams(GraphParams par)
   if (par.negate) Q->not = !Q->not;
 
   if (par.pos) SETT.pos = true;
-  if (par.delEdges != 0.) SETT.dele = par.delEdges;
+  if (par.delEdges != 0.) Q->dele = par.delEdges;
   if (par.XYtype != XY_NONE) SETT.XYtype = par.XYtype;
 
   switch (par.nbUserInts) {
@@ -57,12 +57,14 @@ static query * PutGraphParams(GraphParams par)
     int n = CLI.curArgNum - 1 - k;
     if (1 + n > PARMAX) REALLOC(Q->param, 1 + n);
     Q->param[0] = n;
+    CLI.curArgNum = k;
     for (int t = 1; t <= n; ++t) {
-      Q->param[t] = atoi(CLI.argv[k + t]);
+      NextArg("p_i", "%d", &Q->param[t]);
     }
+    NextArg(".");
   } break;
   case PARAMS_HYPERCUBE: {
-    int d = atoi(NextArg("d"));
+    int d; NextArg("d", "%d", &d);
     if (d + 1 > PARMAX) REALLOC(Q->param, d + 1);
     Q->param[0] = d;
     for (int k = 1; k <= d; ++k) Q->param[k] = 2;
@@ -73,7 +75,7 @@ static query * PutGraphParams(GraphParams par)
   default: {
     int endUserParams = par.userIntsFirstIndex + par.nbUserInts;
     for (int paramNum = par.userIntsFirstIndex; paramNum < endUserParams; ++paramNum) {
-      Q->param[paramNum] = atoi(NextArg(""));
+      NextArg("", "%d", &Q->param[paramNum]);
     }
   }
   }
@@ -84,7 +86,7 @@ static query * PutGraphParams(GraphParams par)
 
     // Graphes simples
     } CASE_GRAPH(udg) {
-      Q->dparam[0] = atof(NextArg(""));
+      NextArg("", "%lf", &Q->dparam[0]);
       if (Q->dparam[0] < 0.) {
         Q->dparam[0] = sqrt(log((double)Q->param[0]) / Q->param[0]);
       }
@@ -96,14 +98,14 @@ static query * PutGraphParams(GraphParams par)
        */
 
     } CASE_GRAPH(squashed) {
-      Q->dparam[0] = atof(NextArg(""));
+      NextArg("", "%lf", &Q->dparam[0]);
       if (Q->dparam[0] < 0) Q->dparam[0] = 1. / 3.; // proba par défaut
       CheckProba(Q->dparam[0]);
 
     } CASE_GRAPH(rig) {
       Q->param[0] = max(1, Q->param[0]); // n>0
       Q->param[1] = max(1, Q->param[1]); // k>0
-      Q->dparam[0] = atof(NextArg(""));
+      NextArg("", "%lf", &Q->dparam[0]);
       if (Q->dparam[0] < 0) {
         Q->dparam[0] = log((double)Q->param[0]) / Q->param[1];
         if (Q->param[1] > Q->param[0]) {
@@ -113,10 +115,11 @@ static query * PutGraphParams(GraphParams par)
       CheckProba(Q->dparam[0]);
 
     } CASE_GRAPH(rplg) {
-      Q->dparam[0] = atof(NextArg(""));
+      NextArg("", "%lf", &Q->dparam[0]);
 
     } CASE_GRAPH(thetagone) {
-      CheckProba(Q->dparam[0] = atof(NextArg("")));
+      NextArg("", "%lf", &Q->dparam[0]);
+      CheckProba(Q->dparam[0]);
 
     } CASE_GRAPH(deltohedron) {
       Q->param[0] /= 2;
@@ -126,7 +129,7 @@ static query * PutGraphParams(GraphParams par)
       Q->param[0] = strlen(Q->sparam) / 2 + 1;
       int t = Q->param[0] + 1;
       if (t > PARMAX) REALLOC(Q->param, t);
-      for (int k = 1; k <= Q->param[0]; ++k) Q->param[k] = atoi(NextArg(""));
+      for (int k = 1; k <= Q->param[0]; ++k) NextArg("", "%d", &Q->param[k]);
 
     } CASE_GRAPH(rlt) {
       SETT.round = 0;
@@ -134,20 +137,20 @@ static query * PutGraphParams(GraphParams par)
       SETT.Xmesh = Q->param[1]; // nb de lignes
 
     } CASE_GRAPH(loadc) {
-      SETT.loadc = true;
+      Q->loadc = true;
       SETT.format = F_no;
 
     // Graphes composés
     } CASE_GRAPH(theta) {
-      Q->param[2] = max(1, atoi(NextArg("")));
+      NextArg("", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
       Q->dparam[0] = 6. / Q->param[2];
 
     } CASE_GRAPH(dtheta) {
-      Q->param[2] = max(1, atoi(NextArg("")));
+      NextArg("", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
       Q->dparam[0] = 3. / Q->param[2];
 
     } CASE_GRAPH(yao) {
-      Q->param[2] = max(1, atoi(NextArg("")) / 2);
+      NextArg("", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
       Q->dparam[0] = 2. / Q->param[2];
 
     } CASE_GRAPH(torus) {
@@ -161,12 +164,12 @@ static query * PutGraphParams(GraphParams par)
       Q->param[2] = Q->param[1] - 2;
 
     } CASE_GRAPH(odd) {
-      int n = atoi(NextArg(""));
+      int n; NextArg("", "%d", &n);
       Q->param[0] = 2 * n - 1;
       Q->param[1] = n - 1;
 
     } CASE_GRAPH(random) {
-      SETT.dele = 1. - atof(NextArg(""));
+      Q->dele = 1. - atof(NextArg(""));
 
     } CASE_GRAPH(cylinder) {
       Q->param[2] *= -1;
@@ -182,31 +185,32 @@ static query * PutGraphParams(GraphParams par)
       Q->param[1] *= 2;
 
     } CASE_GRAPH(dragon) {
-      Q->param[0] = -atoi(NextArg(""));
-      Q->param[2] = atoi(NextArg(""));
+      NextArg("", "%d", &Q->param[0]); Q->param[0] *= -1;
+      NextArg("", "%d", &Q->param[2]);
 
     } CASE_GRAPH(pan) {
       Q->param[0] *= -1;
 
     } CASE_GRAPH(web) {
-      Q->param[2] = atoi(NextArg(""));
-      Q->param[0] = atoi(NextArg(""));
+      NextArg("", "%d", &Q->param[2]);
+      NextArg("", "%d", &Q->param[0]);
 
     } CASE_GRAPH(percolation) {
       SETT.round = 0;
-      SETT.Xmesh = atoi(NextArg(""));
-      SETT.Ymesh = atoi(NextArg(""));
+      NextArg("", "%d", &SETT.Xmesh);
+      NextArg("", "%d", &SETT.Ymesh);
       Q->param[0] = SETT.Xmesh * SETT.Ymesh; // nombre de sommets
-      CheckProba(SETT.dele = 1. - atof(NextArg(""))); // proba existence arête
+      CheckProba(Q->dele = 1. - atof(NextArg(""))); // proba existence arête
       SETT.norm = NORM_L1;
 
     } CASE_GRAPH(hudg) { // paramétrage à revoir
-      SETT.XYpower = Q->dparam[0] = atof(NextArg(""));
+      NextArg("", "%lf", &Q->dparam[0]);
+      SETT.XYpower = Q->dparam[0];
       SETT.norm = NORM_HYPER;
 
     } CASE_GRAPH(plrg) {
-      int n = atoi(NextArg(""));
-      double t = atof(NextArg(""));
+      int n; NextArg("", "%d", &n);
+      double t; NextArg("", "%lf", &t);
       free(Q->param);
       Q->param = power_law_seq(n, t, NULL);
       if (Q->param == NULL) FatalError(6);
@@ -260,7 +264,7 @@ static query * GraphParamsAlkane(void)
 alk1Done:
 
   if (streq(specArg, "alkane")) {
-    nbAtoms = atoi(NextArg("n"));
+    NextArg("n", "%d", &nbAtoms);
     goto alk2Done;
   }
   nbAtoms = str_pos_in(specArg,

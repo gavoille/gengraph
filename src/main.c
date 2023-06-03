@@ -12,6 +12,8 @@
 #include "check.h"
 #include "cli_options.h"
 
+#include <fcntl.h>
+
 
 void GeneratorCore(query* Q);
 
@@ -30,8 +32,19 @@ settings SETT = {
     .XYtype = XY_UNIF,
     .XYratio = 1,
     .XYvsize = 1,
-    .hash = H_PRIME,
   };
+
+
+void ExecQuery(query * Q)
+{
+  if (CHECK.mode <= CHECK_ON && Q->loadc) FatalError(30); // manque -check
+  GeneratorCore(Q);
+  if (CHECK.mode > CHECK_ON) {
+    Check(Q);
+    CHECK.mode = CHECK_OFF;
+  }
+  free_query(Q);
+}
 
 
 int main(int argc, cstring argv[])
@@ -73,19 +86,25 @@ int main(int argc, cstring argv[])
       } CASE_ARG("-xy") {
         ParseXYArgs();
       } CASE_ARG("-check") {
-        query * Q = Qstack[Qcur];
         ParseCheckArgs();
-        GeneratorCore(Q);
-        Check(Q);
-        SETT.check = CHECK_OFF;
-        free_query(Q), --Qcur;
+        ExecQuery(Qstack[Qcur]);
+        --Qcur;
       } CASE_ARG("-discard") {
-        int n = atoi(NextArg("n"));
-        while (n > 0 && Qcur > 0) {
+        int n; NextArg("n", "%d", &n);
+        while (n > 0 && Qcur >= 0) {
           free_query(Qstack[Qcur]);
           --n;
           --Qcur;
         }
+      } CASE_ARG("-output") {
+        cstring filename = NextArg("fichier");
+        int oldStdout = dup(STDOUT_FILENO), fd = creat(filename, 0644);
+        dup2(fd, STDOUT_FILENO); // la sortie standard est redirigée vers le chemin donné en paramètre
+        close(fd);
+        ExecQuery(Qstack[Qcur]);
+        --Qcur;
+        dup2(oldStdout, STDOUT_FILENO); // le fichier d'origine de la sortie standard reprend son rôle
+        close(oldStdout);
       } else {
         FatalError(2, CLI.curArg); // option non reconnue
       }
@@ -102,10 +121,8 @@ int main(int argc, cstring argv[])
   }
 
   while (Qcur >= 0) {
-    query * Q = Qstack[Qcur];
-    if (SETT.loadc) FatalError(30); // manque -check
-    GeneratorCore(Q);
-    free_query(Q), --Qcur;
+    ExecQuery(Qstack[Qcur]);
+    --Qcur;
   }
 
   TopChrono(-1); // libère tous les chronos

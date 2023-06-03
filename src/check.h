@@ -6,10 +6,10 @@
 
 
 /*
-  Codes pour les algorithmes via l'option -check. La variable SETT.check
-  vaut l'une de ces constantes. Par défaut, SETT.check=CHECK_OFF(=0). Si
-  SETT.check>0, alors le graphe sera stocké en mémoire. Si
-  SETT.check>1=CHECK_ON, alors en plus l'algorithme spécifique sera
+  Codes pour les algorithmes via l'option -check. La variable CHECK.mode
+  vaut l'une de ces constantes. Par défaut, CHECK.mode=CHECK_OFF(=0). Si
+  CHECK.mode>0, alors le graphe sera stocké en mémoire. Si
+  CHECK.mode>1=CHECK_ON, alors en plus l'algorithme spécifique sera
   appliqué au graphe de sortie.
 */
 enum {
@@ -56,6 +56,17 @@ enum {
   CHECK_RS_BC,
   CHECK_RS_HDLBR,
 };
+
+typedef struct {
+  int mode;
+  union {
+    int i[PARAMSIZE];    // taille arbitraire pour éviter les avertissements
+    double d[PARAMSIZE]; // (la vraie taille dépend de l'allocation)
+  } * param; // liste de paramètres pour -check
+  int hash; // fonction de hachage par défaut pour le routage
+} check_info;
+
+extern check_info CHECK;
 
 
 void Check(query const* Q);

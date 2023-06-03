@@ -19,7 +19,7 @@ cmd_string GetDataFilePath(cstring filename)
     }
     static bool alreadyWarned = false;
     if (!alreadyWarned) {
-      fprintf(stderr, "\33[33;1mAvertissement :\33[0m Le programme est compilé pour utiliser des chemins de dossiers relatifs\n"
+      CustomWarning("Le programme est compilé pour utiliser des chemins de dossiers relatifs\n"
         "   pour trouver ses fichiers de données, mais il est impossible de trouver\n"
         "   dans quel dossier il se trouve lui-même (aucun / ni \\ dans son chemin d'exécution).\n"
         "   Les fichiers seront cherchés dans « %s ».\n", DATA_PATH);
@@ -112,7 +112,7 @@ void HelpOnSection(void)
   fclose(manual);
 }
 
-cstring NextArg(cstring desc)
+cstring _NextArg(cstring desc, ScanfElem toScan)
 /*
   Fournit le prochain paramètre de la ligne de commande.
   S'il n'existe pas ou si c'est "?", on affiche un message d'erreur
@@ -120,10 +120,10 @@ cstring NextArg(cstring desc)
 */
 {
   ++CLI.curArgNum;
+  if (desc == NULL || strempty(desc)) desc = "(non précisé)";
   if (CLI.curArgNum >= CLI.argc || streq(CLI.argv[CLI.curArgNum], "?")) {
     if (CLI.curArgNum >= CLI.argc) {
-      CustomError("paramètre « %s » manquant. Voici l'aide correspondante.",
-        desc == NULL || strempty(desc) ? "(non précisé)" : desc);
+      CustomError("paramètre « %s » manquant. Voici l'aide correspondante.", desc);
     } else {
       CustomError("le paramètre « %s » n'a pas de section à son nom.\n"
         "   Voici l'aide d'une section supérieure.", CLI.curArg);
@@ -131,7 +131,21 @@ cstring NextArg(cstring desc)
     HelpOnSection();
     exit(EXIT_FAILURE);
   }
-  return CLI.curArg = CLI.argv[CLI.curArgNum];
+  CLI.curArg = CLI.argv[CLI.curArgNum];
+  if (toScan.ptr != NULL) {
+    char format[strlen(toScan.format) + 3];
+    int pos = -1;
+    sprintf(format, "%s%%n", toScan.format);
+    int nbRead = sscanf(CLI.curArg, format, toScan.ptr, &pos);
+    if (nbRead < 1) {
+      CustomError("valeur invalide « %s » pour le paramètre « %s ». Voici l'aide correspondante.", CLI.curArg, desc);
+      HelpOnSection();
+      exit(EXIT_FAILURE);
+    } else if (pos < strlen(CLI.curArg)) {
+      CustomWarning("seulement « %.*s » a été lu dans la valeur « %s » du paramètre « %s ».", pos, CLI.curArg, CLI.curArg, desc);
+    }
+  }
+  return CLI.curArg;
 }
 
 void CheckHelp(int level)

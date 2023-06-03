@@ -23,7 +23,7 @@ int GraphFromArray(query* Q, int const* T)
   T[k]=Q->i et T[k+1]=Q->j ou le contraire.  Cette fonction suppose
   que Q->i < Q->j. Les arêtes du graphe sont ainsi couvertes par des
   chemins éventuellement non élémentaires. La fonction renvoie
-  toujours 0 si tout c'est bien passé et 1 sinon, comme une fonction
+  toujours 0 si tout s'est bien passé et 1 sinon, comme une fonction
   d'ajacence standard.
 
   Les valeurs négatives du tableau ont des significations

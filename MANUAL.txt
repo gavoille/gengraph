@@ -908,6 +908,10 @@ OPTIONS
                L'algorithme de routage de u à v consiste simplement à
                router dans l'arbre de L qui minimise la distance de u à v.
 
+....  ``-output <fichier>``
+
+            Écrit le graphe dans ``fichier``.
+
 ....  ``-discard <n>``
 
             Supprime ``n`` requêtes de génération de graphe au sommet
@@ -3449,6 +3453,11 @@ GRAPHES
          copies de K₂. L'option -directed permet d'obtenir une
          1-orientation.
 
+....  caterpillar n
+
+         Arbre à n sommets dont les sommets internes (de degré > 1)
+         induisent un chemin.
+
 ....  load <fichier>[:<intervalle>]
 ....  loadc <fichier>[:<intervalle>]
 
@@ -3713,17 +3722,6 @@ GRAPHES
          Arbre plan enraciné aléatoire uniforme à n sommets. Les sommets
          sont numérotés selon un parcours en profondeur depuis la racine
          et le long de la face extérieure.
-
-....  caterpillar n (= grid n-r . -star r)
-
-         Arbre à n sommets dont les sommets internes (de degré > 1)
-         induisent un chemin. Il est obtenu à partir d'un chemin de
-         longueur n-r (où r est un nombre aléatoire entre 0 et n-1) et
-         en appliquant l'option -star r. Si l'option -seed est présente,
-         (pour intervenir sur la valeur "r"), il est important qu'elle
-         figure avant caterpillar.
-
-         [Ce graphe est désactivé, voir l'option [[``-star``]].]
 
 ....  outerplanar n (= kpage n 1)
 

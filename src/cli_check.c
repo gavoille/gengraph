@@ -18,9 +18,9 @@ static void ParseRoutingArgs(void)
   NextArg("schéma");
 
   if (streq(CLI.curArg, "hash")) {
-    SETT.hash = str_pos_in(NextArg("h"),
+    CHECK.hash = str_pos_in(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
-    if (SETT.hash < 0) {
+    if (CHECK.hash < 0) {
       FatalError(40); // option après "hash" non trouvée
     }
     NextArg("schéma");
@@ -43,16 +43,16 @@ static void ParseRoutingArgs(void)
     }
     switch (SCENARIO.mode) {
     case SC_ONE:
-      SCENARIO.u = atoi(NextArg("u"));
+      NextArg("u", "%d", &SCENARIO.u);
       break;
     case SC_UNTIL:
-      SCENARIO.stretch = atof(NextArg("s"));
+      NextArg("s", "%lf", &SCENARIO.stretch);
       break;
     case SC_PAIR: {
       long p = atol(NextArg("u"));
       SCENARIO.u = abs((int)p);
       if (p >= 0) {
-        SCENARIO.v = atoi(NextArg("v"));
+        NextArg("v", "%d", &SCENARIO.v);
         SCENARIO.mode = SC_UV;
       } else if (-p > (long)INT_MAX) {
         FatalError(46);
@@ -63,32 +63,32 @@ static void ParseRoutingArgs(void)
   }
 
   CheckHelp(2);
-  SETT.check = str_pos_in(CLI.curArg, {
+  CHECK.mode = str_pos_in(CLI.curArg, {
       [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
       [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
     });
-  if (SETT.check < 0) {
+  if (CHECK.mode < 0) {
     FatalError(39);
-  } else if (SETT.check == CHECK_RS_TZRPLG) {
-    SETT.cParam->d[0] = atof(NextArg("t"));
+  } else if (CHECK.mode == CHECK_RS_TZRPLG) {
+    NextArg("t", "%lf", &CHECK.param->d[0]);
   } else {
-    SETT.cParam->i[0] = atoi(NextArg("k"));
+    NextArg("k", "%d", &CHECK.param->i[0]);
   }
 }
 
 
 static void PutCheckParams(CheckParams par)
 {
-  SETT.check = par.value;
+  CHECK.mode = par.value;
 
   int paramNum = 0;
   for (int intNum = 0; intNum < par.nbInts; ++intNum) {
-    SETT.cParam->i[paramNum] = atoi(NextArg("k, n, x ou y"));
+    NextArg("k, n, x ou y", "%d", &CHECK.param->i[paramNum]);
     ++paramNum;
   }
   for (int strNum = 0; strNum < par.nbStrs; ++strNum) {
     NextArg("H");
-    SETT.cParam->i[paramNum] = CLI.curArgNum;
+    CHECK.param->i[paramNum] = CLI.curArgNum;
     ++paramNum;
   }
 
@@ -99,9 +99,9 @@ static void PutCheckParams(CheckParams par)
   if (par.special) {
     switch (par.value) {
     case CHECK_PS1x:
-      for (int k = SETT.cParam->i[0]; k >= 1; --k) { // met les arguments à l'envers
-        SETT.cParam->i[2 * k - 1] = atoi(NextArg("u_i"));
-        SETT.cParam->i[2 * k] = atoi(NextArg("u_i"));
+      for (int k = CHECK.param->i[0]; k >= 1; --k) { // met les arguments à l'envers
+        NextArg("u_i", "%d", &CHECK.param->i[2 * k - 1]);
+        NextArg("u_i", "%d", &CHECK.param->i[2 * k]);
       }
       break;
 
@@ -120,10 +120,10 @@ static void PutCheckParams(CheckParams par)
 
 void ParseCheckArgs(void)
 {
-  NextArg("mode");
+  NextArg("mode"); // va sur le paramètre juste après -check
   CheckHelp(1);
 
-  if (SETT.cParam == NULL) ALLOC(SETT.cParam, PARAMSIZE); // alloue les paramètres
+  if (CHECK.param == NULL) ALLOC(CHECK.param, PARAMSIZE); // alloue les paramètres
 
   CheckParams const checkPar[] = {
     // Cas particuliers

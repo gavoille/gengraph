@@ -7,7 +7,7 @@ enum { TYPE_INT, TYPE_DOUBLE, TYPE_BOOL, TYPE_STR };
 #define TYPE_VALUE(val) _Generic(val, int: TYPE_INT, double: TYPE_DOUBLE, bool: TYPE_BOOL, cstring: TYPE_STR)
 
 typedef union {
-  int i; double d; bool b;
+  int i; double d; bool b; cstring s;
 } FixedValue;
 
 #define FIXED_VAL(value) \
@@ -21,7 +21,11 @@ typedef struct {
   FixedValue val;
 } Param;
 
+// Pour un paramètre à lire depuis la ligne de commande : le pointeur dans lequel mettre la valeur,
+// le nom du paramètre correspondant dans le manuel
 #define PARAM(ptr, name_) { TYPE_VALUE(*ptr), .any = ptr, .name = name_ }
+
+// Pour une affectation de valeur fixe : le pointeur dans lequel mettre la valeur, et la valeur à y mettre
 #define PARAM_FIXED(ptr, value) { TYPE_VALUE(*ptr), .any = ptr, .fixed = true, .val = FIXED_VAL(value) }
 
 typedef struct {
@@ -43,16 +47,18 @@ static void PutXYParams(XYParams par)
     Param prm = par.params[paramNum];
     switch (prm.type) {
     case TYPE_INT:
-      *prm.i = prm.fixed ? prm.val.i : atoi(NextArg(prm.name));
+      if (prm.fixed) *prm.i = prm.val.i;
+      else NextArg(prm.name, "%d", prm.i);
       break;
     case TYPE_BOOL:
       *prm.b = prm.val.b;
       break;
     case TYPE_DOUBLE:
-      *prm.d = prm.fixed ? prm.val.d : atof(NextArg(prm.name));
+      if (prm.fixed) *prm.d = prm.val.d;
+      else NextArg(prm.name, "%lf", prm.d);
       break;
     case TYPE_STR:
-      *prm.s = NextArg(prm.name);
+      *prm.s = prm.fixed ? prm.val.s : NextArg(prm.name);
       break;
     }
   }
@@ -98,7 +104,7 @@ static void PutXYParams(XYParams par)
 
 void ParseXYArgs(void)
 {
-  NextArg("option");
+  NextArg("option"); // va sur le paramètre juste après -xy
   CheckHelp(1);
 
   SETT.pos = true;
@@ -109,6 +115,7 @@ void ParseXYArgs(void)
     { #name, sizeof((Param[]){ va_args(params) }) / sizeof(Param), (Param[]){ va_args(params) }, __VA_ARGS__ }
 
   XYParams const xyPar[] = {
+    // mot-clé de la ligne de commande, liste de paramètres (voir PARAM ci-dessus), type XY correspondant
     XY_PARAMS(unif, (), XY_UNIF),
     XY_PARAMS(load, (PARAM(&SETT.fileXY, "fichier")), XY_FILE),
     XY_PARAMS(noise, (PARAM(&SETT.XYnoiser, "r"), PARAM(&SETT.XYnoisep, "p"))),

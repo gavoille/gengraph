@@ -76,7 +76,7 @@ int InitXY(query* Q)
   éventuelles de -xy. Les variables suivantes, en plus de Q->xpos et
   Q->ypos, peuvent être mise à jour: Q->n, SETT.xMin,SETT.xMax,SETT.yMin,SETT.yMax
   (BoundingBox), VIEW.vSizeStd, VIEW.vSizeXY. La fonction renvoie 0 pour
-  indiquer que tout c'est bien passé.
+  indiquer que tout s'est bien passé.
 
   Il y a deux étapes:
    1. génération des points Q->xpos,Q->ypos selon SETT.XYtype

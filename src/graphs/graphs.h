@@ -23,7 +23,7 @@
   Toutes les fonctionalités ne sont pas forcément implémentées.
   Cependant, a minima, QUERY_INIT (pour déterminer Q->n) et QUERY_ADJ
   (pour déterminer Q->a) doivent être implémentées. La fonction doit
-  renvoyer 0 si tout c'est bien passée, et 1 sinon. Dans ce cas, il
+  renvoyer 0 si tout s'est bien passée, et 1 sinon. Dans ce cas, il
   est possible de renseigner Q->error. On s'aperçoit donc si une
   fonctionalité est codé en testant si le code retour est 0 ou 1.
 

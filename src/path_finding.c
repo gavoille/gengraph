@@ -366,7 +366,7 @@ int InitWeights(graph* G, int code)
 /*
   Initialise le poids des arcs du graphe G, c'est-à-dire le tableau
   G->W, qui est éventuellement alloué. L'initialisation dépend de code
-  (cf. l'enum IW_xxx). Retourne 1 ssi tout c'est bien passé, 0 sinon.
+  (cf. l'enum IW_xxx). Retourne 1 ssi tout s'est bien passé, 0 sinon.
 */
 {
   if(G==NULL) return 0;

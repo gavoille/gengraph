@@ -1,6 +1,7 @@
 #include "routing_schemes.h"
 #include "settings.h"
 #include "graph_adjacency.h"
+#include "check.h"
 #include "graph_output.h"
 #include "cli.h"
 
@@ -42,10 +43,10 @@ void RS_Start(cstring nom, cstring type, graph* G)
   cstring s;
   char t[128];
   s="?";
-  if(SETT.hash==H_MIX)     s="mix";
-  if(SETT.hash==H_PRIME)   s="prime";
-  if(SETT.hash==H_SHUFFLE) s="shuffle";
-  if(SETT.hash==H_MOD)     s="mod";
+  if(CHECK.hash==H_MIX)     s="mix";
+  if(CHECK.hash==H_PRIME)   s="prime";
+  if(CHECK.hash==H_SHUFFLE) s="shuffle";
+  if(CHECK.hash==H_MOD)     s="mod";
   printf("- hash: %s\n",s);
   s="?";
   if(SCENARIO.mode==SC_NONE)   s="none";
@@ -540,7 +541,7 @@ int hash_shuffle(int u, int n)
 int *MakeHash(int *H, int n, int k, int M)
 /*
   Calcule un hash h:[0,n[->[0,k[ avec k<=n selon la méthode M (voir la
-  variable SETT.hash). Remplit et renvoie le tableau H de taille n (ou bien
+  variable CHECK.hash). Remplit et renvoie le tableau H de taille n (ou bien
   un nouveau tableau alloué si H=NULL). Si M n'est pas une valeur
   reconnue, on fait comme si M=H_MOD. On renvoie NULL si n<=0. En
   général, il faut éviter de faire un modulo (%) qui est jusqu'à 200
@@ -716,7 +717,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   /* construit le hash H[u]=0..k-1 de chaque sommet u=0..n-1 */
   /* le sommet C[i] est en charge des sommets de hash i=0..k-1 */
 
-  MakeHash(H,n,k,SETT.hash);
+  MakeHash(H,n,k,CHECK.hash);
   FREQMINMAX(F,k,H,n,"the hash");
   DEBUG(PRINTT(H,n);PRINTT(F,k););
   printf("- time to compute stats and hash: %s\n",TopChrono(1));
@@ -1321,8 +1322,8 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   // C[u]=0..k-1, couleur du sommet u
   // u est landmark ssi C[u]=0
 
-  DEBUG(PRINT(SETT.hash););
-  int *H=MakeHash(NULL,n,k,SETT.hash);
+  DEBUG(PRINT(CHECK.hash););
+  int *H=MakeHash(NULL,n,k,CHECK.hash);
   NALLOC(int,C,n);
 
   if((SETT.variant&1)&&(k>1)){
@@ -2669,7 +2670,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   printf("- time to compute inverse ball sizes: %s\n",TopChrono(1));
 
   /* H[u]=0..k-1, hash du sommet u */
-  int *H=MakeHash(NULL,n,k,SETT.hash);
+  int *H=MakeHash(NULL,n,k,CHECK.hash);
 
   /*
     On ne construit pas la table couleur car elle n'est pas nécessaire
@@ -2881,7 +2882,7 @@ static long route_uv(graph const* G, int u, int v, int h, int hmax,
   stat[k][j]++; /* une route de longueur h=k+j de plus */
   M[k]=max(M[k],j); /* détour max pour la distance k */
 
-  return k; /* tout c'est bien passé */
+  return k; /* tout s'est bien passé */
 }
 
 

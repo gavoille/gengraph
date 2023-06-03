@@ -7,11 +7,16 @@
 #include <unistd.h>
 
 
-#define CMDMAX    1024 // nb maximum de caractères dans une commande
+#define CMDMAX    1024 // nb maximum de caractères acceptés dans une commande
 
 typedef struct {
   char s[CMDMAX];
 } cmd_string;
+
+typedef struct {
+  cstring format;
+  void * ptr;
+} ScanfElem;
 
 
 #define CASE_ARG(str) \
@@ -43,7 +48,8 @@ string millier(long i);
 
 // cli_help.c
 void CheckHelp(int level);
-cstring NextArg(cstring desc);
+cstring _NextArg(cstring desc, ScanfElem toScan);
+#define NextArg(desc, ...) _NextArg(desc, (ScanfElem){ __VA_ARGS__ })
 
 void Help(void);
 void HelpAPropos(void);

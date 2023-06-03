@@ -6,14 +6,9 @@
 
 
 typedef struct {
-  double dele;   // proba de supprimer une arête
-  double delv;   // proba de supprimer un sommet
-  double redirect; // proba de rediriger une arête
   int vertex0;   // voisinage du sommet à afficher pour -format vertex
   int shift;     // début de la numérotation des sommets
-  bool permute;  // vrai ssi -permute
   bool pos;      // vrai ssi -pos
-  bool fast;     // vrai ssi -fast
   int variant;   // variante de l'option -variant
   int label;     // option -label : affichage des labels des sommets
   int norm;      // norme pour les graphes géométriques : L2 par défaut
@@ -42,16 +37,8 @@ typedef struct {
   double * xSeed, * ySeed; // tableaux de doubles pour les graines
   int XYsurfacesize; // nombre de coutures de la surface pour les graphes géométriques
   int XYsurface[SURFACEMAX]; // signature de la surface
-  bool loadc; // vrai ssi graphe "loadc file"
-  int hash; // fonction de hachage par défaut
   int vSize; // code pour la taille des sommets
   int vColor; // code pour la couleur les sommets
-
-  int check; // option -check
-  union {
-    int i[PARAMSIZE];    // taille arbitraire pour éviter les avertissements
-    double d[PARAMSIZE]; // (la vraie taille dépend de l'allocation)
-  } * cParam; // liste de paramètres pour -check
 } settings;
 
 extern settings SETT;

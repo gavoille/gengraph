@@ -168,6 +168,8 @@ void FatalError(int errorCode, ...);
   do { if(check) FatalError(errorCode, ## __VA_ARGS__); } while(false)
 #define CustomError(format, ...) \
   fprintf(stderr, "\33[31;1mErreur :\33[0m " format "\n", ## __VA_ARGS__)
+#define CustomWarning(format, ...) \
+  fprintf(stderr, "\33[33;1mAvertissement :\33[0m " format "\n", ## __VA_ARGS__)
 
 inline void ruling(cstring s, int n)
 {

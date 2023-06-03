@@ -1,16 +1,17 @@
 #include "settings.h"
 #include "util.h"
+#include "check.h"
 #include "graph_output.h"
 
 
-int InitVertex(int n, double p)
+int InitVertex(query const* Q, double p)
 /*
   Remplit le tableau GRAPH.V[i] donnant l'étiquette finale du sommet i et
-  supprime certains des n sommets suivant la valeur p. Si p<0, alors
-  on supprime exactement |p| sommets. Utilise aussi SETT.shift.  Si SETT.permute
+  supprime certains des Q->n sommets suivant la valeur p. Si p<0, alors
+  on supprime exactement |p| sommets. Utilise aussi SETT.shift. Si Q->permute
   est vrai GRAPH.V[] est remplit d'une permutation aléatoire de
-  SETT.shift+[0,n[. Si GRAPH.V[i]=-1 cela signifie que i a été supprimé (p).  La
-  fonction retourne le nombre de sommets final du graphe, c'est-à-dire
+  SETT.shift+[0,n[. Si GRAPH.V[i]=-1 cela signifie que i a été supprimé (p). La
+  fonction retourne le nombre final de sommets du graphe, c'est-à-dire
   le nombre d'étiquettes >=0. Si k sommets ont été supprimés, alors
   les valeurs de GRAPH.V[] sont dans SETT.shift+[0,n-k[.
 
@@ -20,6 +21,7 @@ int InitVertex(int n, double p)
   redimensionne plus tard dans la fonction.
 */
 {
+  int const n = Q->n;
   int i,j,r; // r=n-(nb de sommets supprimés)
 
   /* supprime les sommets */
@@ -45,7 +47,7 @@ int InitVertex(int n, double p)
 
   // réajuste le tableau GRAPH.VF à la taille minimum
   REALLOC(GRAPH.VF,r);
-  if(SETT.permute) Permute(GRAPH.V,n);
+  if(Q->permute) Permute(GRAPH.V,n);
 
   // ne rien faire si SETT.shift=0
   if(SETT.shift>0)
@@ -58,7 +60,7 @@ int InitVertex(int n, double p)
 
 void GeneratorCore(query* Q)
 {
-  if (SETT.loadc && (SETT.permute || Q->not)) FatalError(29); // options incompatibles
+  if (Q->loadc && (Q->permute || Q->not)) FatalError(29); // options incompatibles
 
   int i,j,k;
 
@@ -70,8 +72,8 @@ void GeneratorCore(query* Q)
   if(Q->adj(Q)&&(Q->error)) FatalError(Q->error); // exécute l'init, vérifie code erreur
   if(Q->n<0) Q->n=0; // ne devrait jamais arriver
 
-  if(SETT.loadc){
-    /* Dans le cas SETT.loadc on ne fait pas adj(Q) avec QUERY_END,
+  if(Q->loadc){
+    /* Dans le cas Q->loadc on ne fait pas adj(Q) avec QUERY_END,
        c'est-à-dire load(Q) car sinon load(Q) va libérer le graphe
        Q->G. Or on veut conserver GRAPH.GF=Q->G précisément. */
     GRAPH.GF=Q->G; GRAPH.NF=Q->n;
@@ -79,23 +81,23 @@ void GeneratorCore(query* Q)
     return; // saute la génération d'arêtes
   }
   if(SETT.pos && Q->xpos==NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
-  if(abs(SETT.label)==1) SETT.permute=0; // si on souhaite les labels d'origine, on ne permute rien
+  if(abs(SETT.label)==1) Q->permute=false; // si on souhaite les labels d'origine, on ne permute rien
 
   ALLOC(GRAPH.V,Q->n);       // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
   ALLOC(GRAPH.VF,Q->n);      // GRAPH.VF[j]=indice du j-ème sommet non supprimé
-  GRAPH.NF=InitVertex(Q->n,SETT.delv); // initialise GRAPH.V[i], GRAPH.VF[i] et renvoie GRAPH.NF=#sommets final
+  GRAPH.NF=InitVertex(Q,Q->delv); // initialise GRAPH.V[i], GRAPH.VF[i] et renvoie GRAPH.NF=#sommets final
   ALLOC(GRAPH.INC,Q->n);     // GRAPH.INC[i]=1 ssi i possède un voisin, 0 si sommet isolé
   for(j=0;j<GRAPH.NF;j++) GRAPH.INC[GRAPH.VF[j]]=0; // au départ que des sommets isolés (=deg 0)
 
   /* constantes pour accélérer les tests de la boucle principale */
-  long const edge_threshold=(1.-SETT.dele)*RAND_MAX, // dans [0,RAND_MAX]
-    redirect_threshold=(double)SETT.redirect*RAND_MAX; // dans [0,RAND_MAX]
+  long const edge_threshold=(1.-Q->dele)*RAND_MAX, // dans [0,RAND_MAX]
+    redirect_threshold=(double)Q->redirect*RAND_MAX; // dans [0,RAND_MAX]
 
   /*
     Génère les adjacences i-j en tenant compte des sommets isolés et
     des sommets supprimés. Les sommets isolés sont affichés en dernier
     à cause de l'option -redirect. On a toujours i<j lorsque l'arête
-    i-j doit être sortie et que Q->directed=0. Si on a SETT.fast=1, alors
+    i-j doit être sortie et que Q->directed=0. Si on a Q->fast=1, alors
     on génère le graphe à partir de Q->G, s'il existe ou si on peut le
     générer rapidement.
   */
@@ -103,7 +105,7 @@ void GeneratorCore(query* Q)
   /* initialise le format d'affichage */
   Q->code=QUERY_INIT; Out(Q);
 
-  if(SETT.fast){ // si -fast et Q->G ou QUERY_GRAPH existe
+  if(Q->fast){ // si -fast et Q->G ou QUERY_GRAPH existe
 
     if(Q->G==NULL){ // si Q->G n'existe pas
       Q->code=QUERY_GRAPH; // essaye de génèrer le graphe
@@ -118,7 +120,7 @@ void GeneratorCore(query* Q)
           j=Q->G->L[i][t]; if((Q->G->sym)&&(j<i)) continue; // il faut i<j si Q->G symétrique
           if((GRAPH.V[j]>=0)&&((!Q->directed)||(i!=j)||(Q->loop))) // si j existe ...
             if(random()<=edge_threshold){
-              if(SETT.redirect){ // si redirection
+              if(Q->redirect){ // si redirection
                 if(random()<=redirect_threshold) j=randomu(Q->n);
                 if((GRAPH.V[j]<0)||(j==i)) continue; // prochain voisin
               }
@@ -141,7 +143,7 @@ void GeneratorCore(query* Q)
               Q->a |= (Q->loop==2)&&(i==j)? 1 : 0; // si boucle forcée
               if((Q->a&1)!=(Q->not? 1 : 0)){
                 // ici l'arête i-j devrait être sortie
-                if(!SETT.redirect){ // si pas de redirection d'arête
+                if(!Q->redirect){ // si pas de redirection d'arête
                   GRAPH.INC[i]++; // un voisin de plus pour i
                   GRAPH.INC[j]++; // un voisin de plus pour j
                   Q->i=i,Q->j=j; // ici Q->code=QUERY_ADJ
@@ -172,9 +174,9 @@ void GeneratorCore(query* Q)
     if((GRAPH.V[Q->i]>=0)&&(!GRAPH.INC[Q->i])){ Q->code=QUERY_ISOL; Out(Q); }
 
   // fin de l'affichage, doit être fait avant adj() avec QUERY_END
-  Q->code=QUERY_END; Out(Q); // NB: calcule GRAPH.GF si SETT.check
+  Q->code=QUERY_END; Out(Q); // NB: calcule GRAPH.GF si CHECK.mode
 
-  if((SETT.check)&&(SETT.pos)){ // mémorise Q->xpos,Q->ypos qui vont être supprimés par adj() avec QUERY_END
+  if((CHECK.mode!=CHECK_OFF)&&(SETT.pos)){ // mémorise Q->xpos,Q->ypos qui vont être supprimés par adj() avec QUERY_END
     ALLOCZ(GRAPH.GF->xpos,GRAPH.NF,Q->xpos[GRAPH.VF[_i]]);
     ALLOCZ(GRAPH.GF->ypos,GRAPH.NF,Q->ypos[GRAPH.VF[_i]]);
   }

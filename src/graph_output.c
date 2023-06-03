@@ -1,6 +1,7 @@
 #include "graph_output.h"
 #include "settings.h"
 #include "graph_adjacency.h"
+#include "check.h"
 #include "color.h"
 #include "cli.h"
 
@@ -99,7 +100,7 @@ void Out(query* Q)
 
   Si SETT.header=1, alors Out() doit se charger d'afficher un en-tête.
 
-  Si SETT.check>0 alors Out() doit se charger de créer et de remplir la
+  Si CHECK.mode>0 alors Out() doit se charger de créer et de remplir la
   liste d'adjacence du graphe GRAPH.GF et de déterminer son nombre de
   sommets GRAPH.NF. Pour cela une liste (type "list") est créée et
   progressivement remplie. À la fin, on calcule GRAPH.GF avec List2Graph().
@@ -111,12 +112,12 @@ void Out(query* Q)
   - VIEW.userdot, SETT.round
 
   Autres variables globales utilisées :
-  - SETT.check, SETT.format, SETT.width
+  - CHECK.mode, SETT.format, SETT.width
   - SETT.header, SETT.vColor
   - SETT.xMin, SETT.xMax, SETT.yMin, SETT.yMax
   - VIEW.vSizeStd, VIEW.vSizeXY
   - SETT.pos, SETT.label, VIEW.len
-  - COLOR.paramPal, SETT.cParam
+  - COLOR.paramPal, CHECK.param
   - COLOR.chars, COLOR.rgb
 */
 {
@@ -144,7 +145,7 @@ void Out(query* Q)
 
     cpt=0;
     last=-1;
-    if(SETT.check) L0=L1=L2=new_list(); // initialise la liste
+    if(CHECK.mode!=CHECK_OFF) L0=L1=L2=new_list(); // initialise la liste
 
     switch(SETT.format){
 
@@ -295,7 +296,7 @@ void Out(query* Q)
     // termine la fonction
     //----------------------------------
 
-    if(SETT.check){ // on crée GRAPH.GF en fonction de la liste L0
+    if(CHECK.mode!=CHECK_OFF){ // on crée GRAPH.GF en fonction de la liste L0
       free(L1); // supprime la sentinelle (dernier élément) de L0
       if(L0==L1) GRAPH.GF=new_graph(0); // si premier = dernier alors graphe vide
       else{
@@ -392,7 +393,7 @@ void Out(query* Q)
               free(T); // on a plus besoin de T
             }
             if((SETT.vColor&0x7)==5){ // si "kcolor"
-              y=SETT.cParam->i[0]; // y=nb de couleur
+              y=CHECK.param->i[0]; // y=nb de couleur
               D=kColor(GRAPH.GF,y);
               if(D==NULL){ ALLOCZ(D,GRAPH.NF,0); y=1; } // pas trouvé -> une seule couleur
             }
@@ -532,11 +533,11 @@ void Out(query* Q)
     // affichage à la volée: "i-j", "i" ou "-j"
     //-----------------------------------------
 
-    if(SETT.check){
+    if(CHECK.mode!=CHECK_OFF){
       L1=Insert(L2=L1,i,T_NODE); // on ajoute i
       if(j>=0) L1=Insert(L2=L1,j,(Q->directed)?T_ARC:T_EDGE); // on ajoute ->j ou -j
       if(SETT.vColor&0x10) return; /* ne rien faire d'autre si "-vcolor list".
-                                 NB: SETT.check>0 dans ce cas */
+                                 NB: CHECK.mode>0 dans ce cas */
     }
 
     switch(SETT.format){
