@@ -133,16 +133,14 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
   }
   CLI.curArg = CLI.argv[CLI.curArgNum];
   if (toScan.ptr != NULL) {
-    char format[strlen(toScan.format) + 3];
+    char format[strlen(toScan.format) + 4];
     int pos = -1;
-    sprintf(format, "%s%%n", toScan.format);
+    sprintf(format, "%s %%n", toScan.format);
     int nbRead = sscanf(CLI.curArg, format, toScan.ptr, &pos);
-    if (nbRead < 1) {
+    if (nbRead < 1 || pos < strlen(CLI.curArg)) {
       CustomError("valeur invalide « %s » pour le paramètre « %s ». Voici l'aide correspondante.", CLI.curArg, desc);
       HelpOnSection();
       exit(EXIT_FAILURE);
-    } else if (pos < strlen(CLI.curArg)) {
-      CustomWarning("seulement « %.*s » a été lu dans la valeur « %s » du paramètre « %s ».", pos, CLI.curArg, CLI.curArg, desc);
     }
   }
   return CLI.curArg;

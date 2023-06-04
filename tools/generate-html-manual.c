@@ -239,6 +239,8 @@ void print_history(FILE * history)
       if (!in_ul) {
         in_ul = true;
         printf("    <ul>\n");
+      } else {
+        printf("      </li>\n");
       }
       printf("      <li>\n        %s", html_preprocessor(line.s + indent + strlen("- ")).s);
     } else if (line.s[0] != '\n') {
@@ -246,7 +248,10 @@ void print_history(FILE * history)
         in_par = true;
         printf("    <p>\n");
       }
-      printf("      %s", html_preprocessor(line.s).s);
+      printf("%*c%s", in_ul ? 8 : 6, ' ', html_preprocessor(line.s + indent).s);
+    } else {
+      check_needs_close(&in_par, "p");
+      check_needs_close(&in_ul, "li,ul");
     }
   }
   check_needs_close(&in_par, "p");

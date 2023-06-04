@@ -3,77 +3,137 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include <dirent.h>
+
+
+typedef struct {
+  char filename[1024];
+  bool found;
+} SourceData;
+
+SourceData srcData[1024];
+int nbSrc = 0;
+
+
+void findSrcFiles(char const * dirPath)
+{
+  DIR * dir = opendir(dirPath);
+  if (dir == NULL) {
+    printf("Cannot read directory %s\n", dirPath);
+    return;
+  }
+  struct dirent * entry;
+  while ((entry = readdir(dir)) != NULL) {
+    if (entry->d_name[0] == '.') {
+    } else if (entry->d_type == DT_DIR) {
+      char subdirPath[1024];
+      sprintf(subdirPath, "%s/%s", dirPath, entry->d_name);
+      findSrcFiles(subdirPath);
+    } else {
+      sprintf(srcData[nbSrc].filename, "%s/%s", dirPath, entry->d_name);
+      ++nbSrc;
+    }
+  }
+  closedir(dir);
+}
+
 
 int main(void)
 {
-  FILE * input_file = fopen("gengraph.c", "rb");
-  if (input_file == NULL) {
+  findSrcFiles("src");
+  qsort(srcData, nbSrc, sizeof(*srcData), (int (* )(void const *, void const *))&strcmp);
+
+  FILE * inputFile = fopen("gengraph.c", "rb");
+  if (inputFile == NULL) {
     printf("Cannot read gengraph.c\n");
     exit(EXIT_FAILURE);
   }
   char line[1024], filename[1024] = "";
-  size_t content_alloc_len = 4096, content_len = 0;
-  char * content = (char *)malloc(sizeof(char[content_alloc_len]));
-  int nb_updated = 0;
+  size_t contentAllocLen = 4096, contentLen = 0;
+  char * content = (char *)malloc(sizeof(char[contentAllocLen]));
+  int nbUpdated = 0;
   content[0] = '\0';
   while (true) {
-    if (fscanf(input_file, "%1023[^\n]", line) != 1) {
-      if (feof(input_file)) {
+    if (fscanf(inputFile, "%1023[^\n]", line) != 1) {
+      if (feof(inputFile)) {
         break;
       }
       line[0] = '\0';
     }
-    fscanf(input_file, "%*1[\n]");
+    fscanf(inputFile, "%*1[\n]");
     if (strncmp(line, "/////-- ", 7) == 0 || strncmp(line, "/*****-- ", 8) == 0 || strcmp(line, "--*****/") == 0) {
       if (filename[0] != '\0') {
-        while (content_len > 2 && content[content_len - 2] == '\n') {
-          --content_len;
-          content[content_len] = '\0';
+        while (contentLen > 2 && content[contentLen - 2] == '\n') {
+          --contentLen;
+          content[contentLen] = '\0';
         }
-        FILE * output_file = fopen(filename, "rb");
+        FILE * outputFile = fopen(filename, "rb");
         bool exists = false;
         size_t pos = 0;
         int crt = ' ';
-        if (output_file != NULL) {
+        if (outputFile != NULL) {
           exists = true;
-          while ((crt = fgetc(output_file)) != EOF && pos < content_len && crt == content[pos]) {
+          while ((crt = fgetc(outputFile)) != EOF && pos < contentLen && (char)crt == content[pos]) {
             ++pos;
           }
-          fclose(output_file);
+          fclose(outputFile);
         }
-        if (crt != EOF || pos < content_len) {
-          output_file = fopen(filename, "wb");
-          if (output_file != NULL) {
-            fputs(content, output_file);
-            fclose(output_file);
+        if (crt != EOF || pos < contentLen) {
+          outputFile = fopen(filename, "wb");
+          if (outputFile != NULL) {
+            fputs(content, outputFile);
+            fclose(outputFile);
             printf("%s %s\n", filename, exists ? "updated" : "created");
+            ++nbUpdated;
           } else {
             printf("Cannot write into %s!!\n", filename);
           }
-          ++nb_updated;
         }
       }
       if (line[0] == '/') {
         strcpy(filename, strchr(line, ' ') + 1);
+        SourceData * src = bsearch(filename, srcData, nbSrc, sizeof(*srcData), (int (* )(void const *, void const *))&strcmp);
+        if (src != NULL) {
+          src->found = true;
+        }
       } else {
         filename[0] = '\0';
       }
-      fscanf(input_file, "%*[\n]");
+      fscanf(inputFile, "%*[\n]");
       content[0] = '\0';
-      content_len = 0;
+      contentLen = 0;
     } else {
-      size_t new_len = content_len + strlen(line) + 1;
-      if (new_len >= content_alloc_len) {
-        content_alloc_len = new_len > content_alloc_len * 2 ? new_len : content_alloc_len * 2;
-        content = (char *)realloc(content, sizeof(char[content_alloc_len]));
+      size_t newLen = contentLen + strlen(line) + 1;
+      if (newLen >= contentAllocLen) {
+        contentAllocLen = newLen > contentAllocLen * 2 ? newLen : contentAllocLen * 2;
+        content = (char *)realloc(content, sizeof(char[contentAllocLen]));
       }
-      sprintf(content + content_len, "%s\n", line);
-      content_len = new_len;
+      sprintf(content + contentLen, "%s\n", line);
+      contentLen = newLen;
     }
   }
   free(content);
-  fclose(input_file);
-  if (nb_updated == 0) {
+  fclose(inputFile);
+
+  for (int srcNum = 0; srcNum < nbSrc; ++srcNum) {
+    if (!srcData[srcNum].found) {
+      printf("Remove %s? [Y/n] ", srcData[srcNum].filename);
+      char answer;
+      scanf("%*[ \t]");
+      scanf("%c", &answer);
+      if (answer != '\n') {
+        scanf("%*[^\n]");
+        scanf("%*1[\n]");
+      }
+      if (answer == '\n' || answer == 'y' || answer == 'Y' || answer == 'o' || answer == 'O') {
+        remove(srcData[srcNum].filename);
+        printf("%s removed\n", srcData[srcNum].filename);
+        ++nbUpdated;
+      }
+    }
+  }
+
+  if (nbUpdated == 0) {
     printf("No file updated\n");
   }
 }

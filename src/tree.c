@@ -13,22 +13,7 @@ tree *new_tree(int n)
 */
 {
   NALLOC(tree,T,1);
-  T->n=max(n,0);
-  T->nroot=-1;
-  T->lroot=NULL;
-  T->height=NULL;
-  T->root=NULL;
-  T->parent=NULL;
-  T->nchild=NULL;
-  T->child=NULL;
-  T->dfs=NULL;
-  T->order=NULL;
-  T->post=NULL;
-  T->weight=NULL;
-  T->depth=NULL;
-  T->light=NULL;
-  T->apex=NULL;
-  T->heavy=NULL;
+  *T=(tree){.n=max(n,0), .nroot=-1};
 
   if(n>0){
     ALLOC(T->lroot,n);
@@ -80,7 +65,7 @@ void free_tree(tree* T)
 tree *MakeTree(int* P, int n, unsigned code)
 /*
 
-  NON UTILISEE, NON TESTEE
+  NON UTILISÉE, NON TESTÉE
 
   Construit une forêt enracinée (structure tree) à partir d'une
   relation de parentée P à n sommets (tableau d'entiers P[u]=père(u)

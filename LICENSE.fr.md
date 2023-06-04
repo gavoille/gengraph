@@ -6,7 +6,8 @@ Ce projet est un logiciel libre. Vous pouvez le redistribuer et
 le modifier sous les termes de la licence libre CeCILL-C,
 publiée sur : <http://www.cecill.info/licences.fr.html>
 
-Le texte est également fourni ci-dessous.
+Le texte est également fourni ci-dessous. Cette licence est
+semblable à la LGPL de GNU.
 
 En résumé :
 
@@ -17,7 +18,9 @@ En résumé :
   d'accéder au code source ;
 * néanmoins, GenGraph peut être utilisé comme composant d'un
   projet, quelle que soit la licence de celui-ci, tant que le
-  composant conserve sa qualité de logiciel libre.
+  composant conserve sa qualité de logiciel libre avec gauche
+  d'auteur.
+
 
 ## CONTRAT DE LICENCE DE LOGICIEL LIBRE CeCILL-C
 

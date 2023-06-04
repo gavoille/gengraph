@@ -6,7 +6,7 @@
 
 
 /* structure de données pour une forêt enracinée */
-typedef struct{
+typedef struct {
   int n;       /* nombre de sommets */
   int nroot;   /* nombre de racines, c'est-à-dire d'arbres de la forêt */
   int *lroot;  /* lroot[i]=i-ème racine de la forêt, i=0..nroot-1 */
@@ -26,7 +26,7 @@ typedef struct{
 } tree;
 
 
-enum{
+enum {
   TREE_PARENT_COPY = 0x0001, // duplique le tableau d'origine (sinon affecte le pointeur)
 
   TREE_NCHILD_FREE = 0x0002, // libère nchild[]

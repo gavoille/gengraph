@@ -1,6 +1,6 @@
 # GenGraph — Générateur de graphes
 
-Petit programme libre en ligne de commande permettant de générer
+Programme libre en ligne de commande permettant de générer
 des graphes en texte brut ainsi qu’au format
 [DOT](https://graphviz.org/doc/info/lang.html) de Graphviz.
 Grâce à ce dernier, il est possible d’obtenir des représentations
@@ -97,11 +97,6 @@ actuellement obsolète. Il pouvait être utilisé ainsi :
 make merge
 awk -f tools/manual-vs-source.awk gengraph.c
 ```
-
-## Licence
-
-Elle n’est pas encore choisie, mais il s’agira très certainement
-d’une licence de logiciels libres au moins assez permissive.
 
 ## Contributeurs
 

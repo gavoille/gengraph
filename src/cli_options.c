@@ -35,6 +35,19 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-seed") {
     NextArg("s", "%d", &SETT.seed);
     srandom(SETT.seed);
+  } CASE_ARG("-width") {
+    NextArg("m", "%d", &SETT.width); SETT.width = max(0, SETT.width);
+  } CASE_ARG("-shift") {
+    NextArg("s", "%d", &SETT.shift);
+    if (SETT.shift < 0) FatalError(6);
+  } CASE_ARG("-pos") {
+    NextArg("b", "%d", &SETT.pos);
+  } CASE_ARG("-label") {
+    NextArg("b", "%d", &SETT.label);
+  } CASE_ARG("-header") {
+    SETT.header = true;
+  } CASE_ARG("-vsize") {
+    SETT.vSize = 1;
 
   } CASE_ARG("-dot") {
     NextArg("option");
@@ -142,23 +155,10 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-directed") {
     Q->directed = true;
     Q->loop = 1;
-  } CASE_ARG("-header") {
-    SETT.header = true;
-  } CASE_ARG("-vsize") {
-    SETT.vSize = 1;
   } CASE_ARG("-fast") {
     Q->fast = true;
   } CASE_ARG("-loop") {
     NextArg("p", "%d", &Q->loop);
-  } CASE_ARG("-width") {
-    NextArg("m", "%d", &SETT.width); SETT.width = max(0, SETT.width);
-  } CASE_ARG("-shift") {
-    NextArg("s", "%d", &SETT.shift);
-    if (SETT.shift < 0) FatalError(6);
-  } CASE_ARG("-pos") {
-    NextArg("b", "%d", &SETT.pos);
-  } CASE_ARG("-label") {
-    NextArg("b", "%d", &SETT.label);
   } CASE_ARG("-delv") {
     NextArg("p", "%lf", &Q->delv);
     if (Q->delv > 1.) Q->delv = 1.;

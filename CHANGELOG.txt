@@ -247,7 +247,7 @@ HISTORIQUE
       - Correction d'un bug pour le graphe kpage (introduit à v3.7)
 
    v3.9, février 2016 :
-      - Renomage de l'option ``-xy scale`` en ``-xy box``.
+      - Renommage de l'option ``-xy scale`` en ``-xy box``.
       - Correction d'un bug dans rbinary (mauvais alias/définition).
       - Correction d'un bug (introduit à v3.6) dans la fonction
         ``max(double,double)`` au lieu de fmax() qui affectait certains
@@ -340,7 +340,7 @@ HISTORIQUE
 
    v5.0, août 2017 :
       - Nouveaux graphes : helm, haar.
-      - Nouveau format HTML.
+      - Nouveau format HTML utilisant vis.js.
 
    v5.1, août 2018 :
       - Redéfinition (plus simple) du graphe de Turán.
@@ -403,5 +403,36 @@ HISTORIQUE
       - Ajout de l'aide pour ``-check isub``.
 
    v6.0a, juin 2023 :
+      - Création d'un dépôt Git du projet.
+      - Découpage du code en de nombreux fichiers.
+      - Adoption d'une licence de logiciel libre : CeCILL-C.
       - Nouveau graphe : caterpillar. Il remplace l'ancien algorithme
         caterpillar (désactivé depuis la v4.5), qui n'était pas uniforme.
+
+      Compilation et installation :
+      - Ajout d'un Makefile pour compiler le projet et l'aide HTML.
+      - Création de tools/dependencies.c pour ajouter la dépendance
+        libbsd à la compilation si utilisation de glibc < 2.36.
+      - Ajout de cibles ``debug`` et ``backtrace`` pour faciliter le
+        débogage.
+      - Ajout de cibles ``merge`` et ``split`` dans le Makefile et de
+        tools/split-gengraph_c.c pour pouvoir travailler avec un
+        fichier combiné gengraph.c comme avant.
+      - Ajout de cibles ``install`` et ``uninstall`` dans le Makefile
+        permettant d'installer et de désinstaller GenGraph.
+      - Ajout de lisez-moi en anglais et en français expliquant comment
+        utiliser ces cibles.
+
+      Aide :
+      - Ajout de couleurs dans l'aide intégrée.
+      - L'aide intégrée ne fait plus appel à ``sed``, ``grep``, ``awk``,
+        ``sort`` et ``more``.
+      - L'aide intégrée tente d'invoquer ``less`` la plupart du temps,
+        sans le requérir.
+      - Si un paramètre est manquant ou n'a pas le bon format, cela est
+        signalé comme une erreur, le nom du paramètre dans l'aide est
+        indiqué, et la section correspondante de l'aide est affichée.
+      - Ajout d'un sommaire dans l'aide HTML.
+      - Ajout de formatage et de liens dans l'aide HTML.
+      - Ajout de règles dans l'aide HTML pour un meilleur rendu à
+        l'impression (vers PDF ou papier), avec les titres numérotés.

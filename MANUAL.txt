@@ -1,4 +1,4 @@
-Générateur de graphes – v5.4 – Février 2023 – © Cyril Gavoille
+GenGraph – v5.4 – Février 2023 – © Cyril Gavoille
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/sylchiron/gengraph]]]
 
 
@@ -349,7 +349,7 @@ OPTIONS
 
 ....  ``-variant <v>``
 
-         Permet de passer un entier v pour contrôler certaines
+         Permet de passer un entier ``v`` pour contrôler certaines
          fonctionnalités du générateur, la valeur par défaut étant
          v=0. Par exemple, ``-variant 1 [[-check routing cluster]] -1``
          permettra de calculer une variante du schéma de routage

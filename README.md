@@ -94,11 +94,6 @@ make merge
 awk -f tools/manual-vs-source.awk gengraph.c
 ```
 
-## License
-
-It has to be chosen, but it will be a rather permissive libre software
-license.
-
 ## Contributors
 
 - Cyril Gavoille: creator of the project, Professor at the University of Bordeaux

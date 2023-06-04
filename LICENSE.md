@@ -6,16 +6,18 @@ This project is free/libre software. You can redistribute it and
 modify it under the terms of the CeCILL-C Free Software License,
 as published on: <http://www.cecill.info/licences.en.html>
 
-The text is also provided below.
+The text is also provided below. This license is similar to the
+GNU LGPL.
 
 To summarize:
-- GenGraph is endowed with
+
+* GenGraph is endowed with
   [copyleft](https://en.wikipedia.org/wiki/Copyleft), meaning that
   any modified version of GenGraph must provide the same rights
   to users, that is to access the source code;
-- nevertheless, GenGraph might be used as a component
+* nevertheless, GenGraph might be used as a component
   of projects having any license, as long as this component
-  remains free software.
+  remains copylefted free software.
 
 
 ## CeCILL-C FREE SOFTWARE LICENSE AGREEMENT
