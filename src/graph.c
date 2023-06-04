@@ -63,47 +63,6 @@ long SizeOfGraph(graph const* G)
 }
 
 
-path *new_path(graph* G, int* L, int k)
-/*
-  Créer un chemin d'un graphe G, défini par une liste L de k sommets
-  de G. Attention, le champ P du chemin renvoyé est utilisé en
-  interne. Il ne faut pas détruire P après cet appel. P sera libéré
-  par free_path(). Si L=NULL, alors le champ P de taille k est
-  alloué, et le champ n=0. C'est une façon de créer un chemin vide
-  d'au plus k sommets. Le champ GRAPH.V, de taille G->n, est initialisé
-  suivant L (si L<>NULL), ou bien à -1 (si L=NULL).
-*/
-{
-  if(G==NULL) return NULL;
-
-  NALLOC(path,Q,1); // Q=nouveau chemin qui sera renvoyé
-  ALLOCZ(Q->V,G->n,-1);
-  Q->aux=NULL;
-
-  if(L){
-    int i;
-    for(i=0;i<k;i++) Q->V[L[i]]=i;
-    Q->P=L;
-    Q->n=k;
-  }
-  else{
-    ALLOC(Q->P,k);
-    Q->n=0;
-  }
-
-  return Q;
-}
-
-void free_path(path* const P)
-{
-  if(P==NULL) return;
-  free(P->P);
-  free(P->V);
-  free(P->aux);
-  free(P);
-}
-
-
 extern inline void degres_zero(graph* const G);
 
 

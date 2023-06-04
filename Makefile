@@ -61,26 +61,27 @@ _build/gengraph.html: _build/tools/generate-html-manual tools/manual-template.ht
 	echo "Generating $@..."
 	./$^ > $@
 
+_build/gengraph.pdf: _build/gengraph.html
+	echo "Generating $@..."
+	chromium --headless --disable-gpu --run-all-compositor-stages-before-draw --no-pdf-header-footer --print-to-pdf=$@ $< 2> /dev/null
+	echo "Compressing $@..."
+	gs -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -sOutputFile=$@.tmp $@ > /dev/null
+	mv -f $@.tmp $@
+
 _build/tools/generate-html-manual: CFLAGS += -iquote src
 _build/tools/generate-html-manual: $(OBJDIR)/manual_parsing.o
 _build/tools/%: tools/%.c | _build/tools/
 	echo "Compiling $@... Command is: $(LINK.c) $^ $(LDLIBS) -o $@"
 	$(LINK.c) $^ $(LDLIBS) -o $@
 
-$(BINDIR)/ _build/tools/:
+$(BINDIR)/ _build/tools/ $(OBJDIR)/ _build/obj/deps/ $(OBJDIR)/graphs/ _build/obj/deps/graphs/:
 	echo "Creating directory $@..."
 	mkdir -p $@
-$(OBJDIR)/ _build/obj/deps/:
-	echo "Creating directories $(OBJDIR)/ and _build/obj/deps/..."
-	mkdir -p $(OBJDIR)/ _build/obj/deps/
-$(OBJDIR)/graphs/ _build/obj/deps/graphs/:
-	echo "Creating directories $(OBJDIR)/graphs/ and _build/obj/deps/graphs/..."
-	mkdir -p $(OBJDIR)/graphs/ _build/obj/deps/graphs/
 .PRECIOUS: $(OBJDIR)/%/ _build/obj/deps/%/
 
 $(DEPFILES):
 
-include $(DEPFILES)
+include $(wildcard $(DEPFILES))
 
 .SECONDEXPANSION:
 

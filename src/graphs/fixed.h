@@ -6,6 +6,7 @@
 
 
 int GraphFromArray(query* Q, int const* T);
+
 #define GFA(name) \
   extern int const name ## _array[]; \
   inline int name(query* Q) { return GraphFromArray(Q, name ## _array); }
@@ -41,6 +42,7 @@ GFA(suzuki)
 GFA(bull)
 GFA(hgraph)
 GFA(rgraph)
+
 #undef GFA
 
 

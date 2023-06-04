@@ -2,6 +2,7 @@
 #include "settings.h"
 #include "util_graph.h"
 #include "range.h"
+#include "graph_path.h"
 #include "path_finding.h"
 #include "cli.h"
 

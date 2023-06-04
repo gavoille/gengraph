@@ -51,45 +51,6 @@ void PrintGraphMatrix(graph const* G)
 }
 
 
-void PrintPath(graph const* G, path const* P)
-/*
-  Affiche le chemin P d'un graphe G.
-  Sert pour le débugage.
-*/
-{
-  if((G==NULL)||(P==NULL))
-    printf("NULL\n");
-  else{
-    int i,j,u,d;
-    for(i=0;i<P->n;i++)
-      if(P->V[P->P[i]]!=i) break;
-    if(i<P->n) goto error;
-    for(u=0;u<G->n;u++)
-      if((P->V[u]>=0)&&(P->P[P->V[u]]!=u)) break;
-    if(u<G->n) goto error;
-    printf("P->aux:");
-    if(P->aux==NULL) printf(" NULL\n");
-    else{
-      printf("\n");
-      for(i=0;i<P->n;i++){
-        u=P->P[i];
-        d=P->aux[u][0];
-        printf("  %i:",u);
-        for(j=1;j<=d;j++){
-          printf(" %i",P->aux[u][j]);
-        }
-        printf("\n");
-      }
-    }
-  }
-  return;
-
- error:
-  printf("Chemin incohérent.\n");
-  return;
-}
-
-
 void PrintGraph(graph* G)
 /*
   Affiche un graphe ou une famille de graphes au format standard sous

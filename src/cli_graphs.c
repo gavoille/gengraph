@@ -287,39 +287,14 @@ query * ParseGraphArgs(void)
     .nbFloats = sizeof((double[]){ __VA_ARGS__ }) / sizeof(double), (double[]){ __VA_ARGS__ }
 
   GraphConfig const graphsConfs[] = {
-    // Graphes de base
-    GRAPH_CONF(tutte, (), 0),
-    GRAPH_CONF(prime, (), 1),
-    GRAPH_CONF(arboricity, (), 2),
-    GRAPH_CONF(sat, (), 3),
-    GRAPH_CONF(ringarytree, (), 4),
-    GRAPH_CONF(unok, (), 5, .pos = true),
-    GRAPH_CONF(grid, (), PARAMS_GRID),
-    GRAPH_ALIAS(hypercube, grid, (), PARAMS_HYPERCUBE),
-    GRAPH_CONF(udg, (), 1, .pos = true, .special = true),
-    GRAPH_CONF(squashed, (), 2, .special = true),
-    GRAPH_CONF(rig, (), 2, .special = true),
-    GRAPH_CONF(rplg, (), 1, .special = true),
-    GRAPH_CONF(thetagone, (), 3, .pos = true, .special = true),
-    SAME_AS_NEXT(trapezohedron),
-      GRAPH_CONF(deltohedron, (), 1, .special = true),
+    // Graphes externes
     GRAPH_CONF(load, (), PARAMS_LOAD),
-    GRAPH_CONF(ngon2, (), .pos = true, .special = true),
-    GRAPH_CONF(rlt, (), 3, .XYtype = XY_MESH, .special = true),
-      // Avec types de paramètres déjà rencontrés
-    GRAPH_CONF(clebsch, (), PARAMS_HYPERCUBE),
     GRAPH_ALIAS(loadc, load, (), PARAMS_LOAD),
-        // Grilles
-    GRAPH_CONF(ring, (), PARAMS_GRID),
-    GRAPH_CONF(cage, (), PARAMS_GRID),
-    GRAPH_CONF(bdrg, (), PARAMS_GRID),
-    GRAPH_CONF(fdrg, (), PARAMS_GRID),
-    GRAPH_CONF(ggosset, (), PARAMS_GRID),
-    GRAPH_CONF(rectree, (), PARAMS_GRID),
-    GRAPH_CONF(rpartite, (), PARAMS_GRID),
-    GRAPH_CONF(aqua, (), PARAMS_GRID, .directed = true),
-    GRAPH_CONF(collatz, (), PARAMS_GRID, .directed = true, .loop = 1),
+
+    // Graphes de base
       // 0 paramètre utilisateur
+    GRAPH_CONF(empty, ()),
+    GRAPH_CONF(tutte, ()),
     GRAPH_CONF(icosahedron, ()),
     GRAPH_CONF(rdodecahedron, ()),
     GRAPH_CONF(herschel, ()),
@@ -352,7 +327,9 @@ query * ParseGraphArgs(void)
     GRAPH_CONF(harborth, ()),
     GRAPH_CONF(doily, ()),
     GRAPH_CONF(schlafli, ()),
+    GRAPH_CONF(ngon2, (), .pos = true, .special = true),
       // 1
+    GRAPH_CONF(prime, (), 1),
     GRAPH_CONF(gear, (), 1),
     GRAPH_CONF(pstar, (2), 1),
     GRAPH_CONF(paley, (), 1),
@@ -390,7 +367,12 @@ query * ParseGraphArgs(void)
     GRAPH_CONF(biggs, (), 1),
     GRAPH_CONF(tree_fibo, (), 1, .directed = true),
     GRAPH_CONF(caterpillar, (), 1),
+    SAME_AS_NEXT(trapezohedron),
+      GRAPH_CONF(deltohedron, (), 1, .special = true),
+    GRAPH_CONF(udg, (), 1, .pos = true, .special = true),
+    GRAPH_CONF(rplg, (), 1, .special = true),
       // 2
+    GRAPH_CONF(arboricity, (), 2),
     GRAPH_CONF(kout, (), 2),
     GRAPH_CONF(ktree, (0), 2),
     GRAPH_CONF(gpetersen, (), 2),
@@ -415,7 +397,10 @@ query * ParseGraphArgs(void)
     GRAPH_CONF(knng, (), 2, .pos = true),
     GRAPH_CONF(tree_part, (), 2, .directed = true),
     GRAPH_CONF(tree_binom, (), 2, .directed = true),
+    GRAPH_CONF(squashed, (), 2, .special = true),
+    GRAPH_CONF(rig, (), 2, .special = true),
       // 3
+    GRAPH_CONF(sat, (), 3),
     GRAPH_CONF(rarytree, (), 3),
     GRAPH_CONF(barbell, (), 3),
     GRAPH_CONF(planar, (), 3),
@@ -424,7 +409,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONF(pat, (), 3, .pos = true),
     GRAPH_CONF(uno, (), 3, .pos = true),
     GRAPH_CONF(ngon, (), 3, .pos = true),
-    GRAPH_CONF(      wpsl, (0), 3, .pos = true),
+    GRAPH_CONF(        wpsl, (0), 3, .pos = true),
     GRAPH_ALIAS(wpsld, wpsl, (1), 3, .pos = true),
     GRAPH_ALIAS(upsl,  wpsl, (2), 3, .pos = true),
     GRAPH_ALIAS(upsld, wpsl, (3), 3, .pos = true),
@@ -432,8 +417,27 @@ query * ParseGraphArgs(void)
     GRAPH_ALIAS(wdisd, wpsl, (5), 3, .pos = true),
     GRAPH_ALIAS(udis,  wpsl, (6), 3, .pos = true),
     GRAPH_ALIAS(udisd, wpsl, (7), 3, .pos = true),
+    GRAPH_CONF(thetagone, (), 3, .pos = true, .special = true),
+    GRAPH_CONF(rlt, (), 3, .XYtype = XY_MESH, .special = true),
       // 4
+    GRAPH_CONF(ringarytree, (), 4),
     GRAPH_CONF(chess, (), 4),
+      // 5
+    GRAPH_CONF(unok, (), 5, .pos = true),
+      // Grilles
+    GRAPH_CONF(grid, (), PARAMS_GRID),
+    GRAPH_CONF(ring, (), PARAMS_GRID),
+    GRAPH_CONF(cage, (), PARAMS_GRID),
+    GRAPH_CONF(bdrg, (), PARAMS_GRID),
+    GRAPH_CONF(fdrg, (), PARAMS_GRID),
+    GRAPH_CONF(ggosset, (), PARAMS_GRID),
+    GRAPH_CONF(rectree, (), PARAMS_GRID),
+    GRAPH_CONF(rpartite, (), PARAMS_GRID),
+    GRAPH_CONF(aqua, (), PARAMS_GRID, .directed = true),
+    GRAPH_CONF(collatz, (), PARAMS_GRID, .directed = true, .loop = 1),
+      // Hypercubes
+    GRAPH_ALIAS(hypercube, grid, (), PARAMS_HYPERCUBE),
+    GRAPH_CONF(clebsch, (), PARAMS_HYPERCUBE),
 
     // Graphes composés
     GRAPH_ALIAS(theta, thetagone, (3), 1, .pos = true, .special = true),
@@ -530,8 +534,7 @@ query * ParseGraphArgs(void)
         18, 6, // 11    (3x+1)/2
       ), 1, 1, .directed = true, .loop = 1),
 
-      // Avec types de paramètres déjà rencontrés
-        // 1 paramètre utilisateur
+      // 1 paramètre utilisateur
     GRAPH_ALIAS(tree, arboricity, (1), 1),
     GRAPH_ALIAS(rbinary, rarytree, (2, 0), 1),
     GRAPH_ALIAS(rbinaryz, rarytree, (2, 1), 1),
@@ -543,7 +546,7 @@ query * ParseGraphArgs(void)
     GRAPH_ALIAS(biggs-smith, biggs, (17), 1),
     GRAPH_ALIAS(binary, ringarytree, (2, 2, 0), 1),
     GRAPH_ALIAS(td-delaunay, thetagone, (3, 3), 1, D_PARAMS(1.), .pos = true),
-        // 2
+      // 2
     GRAPH_ALIAS(kpath, ktree, (1), 2),
     GRAPH_ALIAS(kstar, ktree, (2), 2),
     GRAPH_ALIAS(tw, ktree, (0), 2, .delEdges = .5),
@@ -554,12 +557,12 @@ query * ParseGraphArgs(void)
     GRAPH_ALIAS(zebra, chess, (2, 3), 2),
     GRAPH_ALIAS(antelope, chess, (2, 4), 2),
     GRAPH_ALIAS(lollipop, barbell, (0), 2),
-        // 3
+      // 3
     GRAPH_ALIAS(arytree, ringarytree, (0), 3),
-        // 0
-          // 0 paramètre fixe
+      // 0
+        // 0 paramètre fixe
     GRAPH_ALIAS(parapluie, parachute, (), .negate = true),
-          // 1
+        // 1
     SAME_AS_NEXT(cube),
       GRAPH_ALIAS(hexahedron, crown, (4)),
     GRAPH_ALIAS(octahedron, antiprism, (3)),
@@ -568,7 +571,7 @@ query * ParseGraphArgs(void)
     GRAPH_ALIAS(tietze, flower_snark, (3)),
     GRAPH_ALIAS(grotzsch, mycielski, (4)),
     GRAPH_ALIAS(egraph, comb, (3)),
-          // 2
+        // 2
     GRAPH_ALIAS(nauru, pstar, (4, 2)),
     GRAPH_ALIAS(hajos, sierpinski, (2, 3)),
     GRAPH_ALIAS(netgraph, sierpinski, (2, 3), .negate = true),
@@ -585,7 +588,7 @@ query * ParseGraphArgs(void)
     GRAPH_ALIAS(ygraph, banana, (3, 1)),
     GRAPH_ALIAS(cuboctahedron, linial, (4, 2)),
     GRAPH_ALIAS(kite, banana, (1, 3), .negate = true),
-          // 3
+        // 3
     GRAPH_ALIAS(claw, rpartite, (2, 1, 3)),
     GRAPH_ALIAS(petersen, kneser, (5, 2, 0)),
     GRAPH_ALIAS(banner, barbell, (-4, 1, 1)),
@@ -594,21 +597,21 @@ query * ParseGraphArgs(void)
     GRAPH_ALIAS(utility, rpartite, (2, 3, 3)),
     GRAPH_ALIAS(domino, grid, (2, 2, 3)),
     GRAPH_ALIAS(hourglass, barbell, (3, 3, 0)),
-          // 4
+        // 4
     GRAPH_ALIAS(wagner, ring, (3, 8, 1, 4)),
     GRAPH_ALIAS(heawood, cage, (3, 14, 5, -5)),
     GRAPH_ALIAS(franklin, cage, (3, 12, 5, -5)),
-          // 5
+        // 5
     GRAPH_ALIAS(mcgee, cage, (4, 24, 12, 7, -7)),
     GRAPH_ALIAS(bidiakis, cage, (4, 12, -4, 6, 4)),
-          // 6
+        // 6
     GRAPH_ALIAS(dyck, cage, (5, 32, 5, 0, 13, -13)),
     GRAPH_ALIAS(gosset, ggosset, (5, 8, 2, 3, 6, -1)),
-          // 8
+        // 8
     GRAPH_ALIAS(pappus, cage, (7, 18, 5, 7, -7, 7, -7, -5)),
     GRAPH_ALIAS(tutte-coexter, cage, (7, 30, -7, 9, 13, -13, -9, 7)),
     GRAPH_ALIAS(gray, cage, (7, 54, 7, -7, 25, -25, 13, -13)),
-          // 14
+        // 14
     GRAPH_ALIAS(chvatal, cage, (13, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)),
   };
 

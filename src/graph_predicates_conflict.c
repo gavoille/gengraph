@@ -1,6 +1,7 @@
 #include "graph.h"
 #include "settings.h"
 #include "graph_adjacency.h"
+#include "graph_path.h"
 #include "path_finding.h"
 #include "check.h"
 #include "graph_output.h"

@@ -34,8 +34,8 @@ installation directories.
 
 Use the `uninstall` target to uninstall.
 
-On macOS and other BSD-based systems, you will probably have to use
-`gmake` instead of `make`.
+On BSD-based systems (notably macOS), use preferably `gmake`
+instead of `make`.
 
 ### Dependencies
 

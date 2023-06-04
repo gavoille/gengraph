@@ -70,7 +70,10 @@ int main(int argc, cstring argv[])
   srandom(SETT.seed); // graine sur 16 bits plus facile à recopier à la main
 
   query * Qstack[32];
-  int Qcur = -1;
+  int Qcur = 0;
+  Qstack[Qcur] = new_query();
+  adjacency_t empty;
+  Qstack[Qcur]->adj = &empty; // on initialise la pile avec un graphe vide, pour l'accès à l'aide
 
   for (CLI.curArgNum = 1; CLI.curArgNum < CLI.argc; ++CLI.curArgNum) {
     CLI.curArg = CLI.argv[CLI.curArgNum];

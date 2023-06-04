@@ -98,13 +98,13 @@ int GraphFromArray(query* Q, int const* T)
         n=T[++k];
         if((a<=i)&&(i<a+n)&&(j==i+1)) RET_a(1); /* suppose que i<j */
         k++;
-        continue;
+        break;
 
       case GFA_HAM:
         if(j==i+1) RET_a(1); /* suppose que i<j */
         if((i==0)&&(j==(Q->n-1))) RET_a(1);
         k++;
-        continue;
+        break;
 
       case GFA_STAR:
         a=T[k-1];
@@ -112,7 +112,7 @@ int GraphFromArray(query* Q, int const* T)
           if((i==a)&&(j==T[k])) RET_a(1);
           if((j==a)&&(i==T[k])) RET_a(1);
         }
-        continue;
+        break;
 
       case GFA_WHEEL:
         a=n=T[k-1];
@@ -121,7 +121,7 @@ int GraphFromArray(query* Q, int const* T)
           if(((j==a)||(j==n))&&(i==T[k])) RET_a(1);
           n=T[k];
         }
-        continue;
+        break;
 
       default:
         /* ici T[k+1] existe car T[k]<>GFA_END. Si T[k]<0 alors cela
@@ -130,7 +130,6 @@ int GraphFromArray(query* Q, int const* T)
         if((i==T[k])&&(j==T[k+1])) RET_a(1);
         if((j==T[k])&&(i==T[k+1])) RET_a(1);
         k++;
-        continue;
       }
     }
   }

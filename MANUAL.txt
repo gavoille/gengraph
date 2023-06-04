@@ -95,7 +95,7 @@ DESCRIPTION
          consécutives d'un chemin du graphe peuvent être regroupées en
          blocs ``i-j-k-…``. Par exemple, les deux arêtes ``3-5`` et ``5-8``
          peuvent être regroupées en ``3-5-8``. Mais ce n'est pas
-         obligatoire.  Également, les arêtes (ou arcs) d'une étoile
+         obligatoire. Également, les arêtes (ou arcs) d'une étoile
          peuvent être groupées avec ``i-(j k …)``. Par exemple, ``3-(5 7 8)``
          représente les arêtes 3-5, 3-7 et 3-8. Il n'est pas possible
          cependant de combiner chemins et étoiles, comme ``3-(5-7-8)`` ou
@@ -557,7 +557,7 @@ OPTIONS
             Ex : gengraph linial 4 2 | gengraph linialc 4 2 -check iso -
 
             Cet exemple exécute ~500 000 tests, prenant environ 0"05, pour
-            ce graphe 4-régulier avec 12 sommets.  Tester l'isomorphisme
+            ce graphe 4-régulier avec 12 sommets. Tester l'isomorphisme
             entre deux cycles de 8 sommets étiquetés aléatoirement prend
             environ 4 000 tests, et entre deux cycles de 12 sommets,
             30 millions de tests soit 9" environ. Pour deux arbres à 75
@@ -771,7 +771,7 @@ OPTIONS
                  minimum la taille moyenne des tables (2 en moyenne).
 
                • bit 2 : les tables des sommets voisins du cluster sont
-                 vides.  L'étirement devient ≤ 7 au lieu de 5 au maximum,
+                 vides. L'étirement devient ≤ 7 au lieu de 5 au maximum,
                  mais la taille des tables est réduite.
 
                • bit 3 : les tables des sommets voisins du cluster ne
@@ -796,7 +796,7 @@ OPTIONS
                représentée), les sommets du dernier niveau étant ordonnés
                par identifiant croissant. Le routage s→t s'effectue selon
                un plus court chemin si t est dans la boule de s ou si t est
-               un landmark.  Sinon, on route vers le sommet w de la boule
+               un landmark. Sinon, on route vers le sommet w de la boule
                de s dont la couleur est égale au hash de t, une valeur
                aussi dans [0,k[. Puis le routage w→t s'effectue dans
                l'arbre BFS enraciné dans le plus proche landmark de s ou de
@@ -815,7 +815,7 @@ OPTIONS
                plus hauts degrés sont coloriés 0 et les autres coloriés
                aléatoirement dans [1,k[. Dans cette variante, la borne sur
                l'étirement est toujours garantie mais plus sur le nombre
-               maximum d'entrées.  Cependant, pour certains graphes,
+               maximum d'entrées. Cependant, pour certains graphes,
                l'étirement moyen est amélioré.
 
 ....        ``-check routing agmnt <k>``
@@ -988,7 +988,7 @@ OPTIONS
          se fait en temps linéaire. Le fichier doit contenir la famille
          de graphes (ou un graphe seul) au format standard. La première
          ligne affichée contient le nombre de graphes de la famille
-         résultante.  L'affichage de chaque graphe est influencé par
+         résultante. L'affichage de chaque graphe est influencé par
          l'option [[``-width``]] qui doit être placée avant ``-filter``.
          La variante ``<famille>:<sélecteur>`` permet de sélectionner les
          graphes de la famille dont les identifiants sont spécifiés par
@@ -1232,7 +1232,7 @@ OPTIONS
             par f. La valeur (ou code) d'un nœud est 0 (=lourd ou
             faux), 1 (=léger ou vrai) ou - (indéterminée). Suivant
             certaines règles, les valeurs 0 ou 1 sont propagées selon le
-            type des arêtes du graphes des conflits.  Résoudre le graphe
+            type des arêtes du graphes des conflits. Résoudre le graphe
             des conflits revient à trouver une affectation des valeurs 0
             ou 1 aux nœuds qui respecte (sans contradiction) toutes les
             règles.
@@ -1243,7 +1243,7 @@ OPTIONS
             sommets (x,y) tous ses nœuds sont à 1.
 
             On affiche le code d'un nœud (0,1,-) ainsi que les sommets
-            de sa composante (par ex : [237]).  Les nœuds du graphe des
+            de sa composante (par ex : [237]). Les nœuds du graphe des
             conflits sont reliées par des arêtes typées. Les voisins v
             d'un nœud u sont listés avec le type de l'arête, si l'un
             des 4 cas suivants se produit (il n'y a pas d'arête entre u
@@ -1482,7 +1482,7 @@ OPTIONS
          load - -fast". (Voir aussi -check maincc.) Cet affichage est
          réalisé en temps linéaire grâce à l'option -fast. Les options
          placées avant -maincc affectent le graphe initial alors que
-         celles placées après affectent la composante principale.  Les
+         celles placées après affectent la composante principale. Les
          options ayant un effet pour les formats hors standard (comme
          -vsize ou -visu) ne devraient être placées qu'après cette
          option.
@@ -1713,7 +1713,7 @@ OPTIONS
             choisie aléatoirement uniformément, puis, selon cette
             direction, un décalage aléatoire est effectué selon une loi
             en puissance : si x est uniforme dans [0,1[, le décalage sera
-            d(x)=r·x^p.  Après cette opération, il est possible que les
+            d(x)=r·x^p. Après cette opération, il est possible que les
             points ne soient plus dans le rectangle d'origine, ce qui
             peut bien sûr être corrigé par -xy box.
 
@@ -1930,7 +1930,7 @@ GRAPHES
          Anneaux de cordes à n sommets chacun ayant k cordes de longueur
          c_1,…,c_k. Par exemple, "ring 10 1 ." donnera un cycle à 10
          sommets. Chaque cᵢ peut être positif ou négatif, mais il faut
-         cᵢ≥-n. Si k=0, il s'agit d'un stable à n sommets.  L'option
+         cᵢ≥-n. Si k=0, il s'agit d'un stable à n sommets. L'option
          -directed permet d'obtenir une k-orientation.
 
 ....  cage n c_1 … c_k .
@@ -2078,7 +2078,7 @@ GRAPHES
          d'avoir une arête entre u et v est donc Pₑ=1-(1-p²)^k, mais les
          arêtes ne sont pas indépendantes (Pr(uv|uw)>Pr(uv)). En
          général, pour ne pas avoir Pₑ qui tend vers 1, on choisit les
-         paramètres de façon à ce que kp²<cste.  Lorsque k≥n³, ce modèle
+         paramètres de façon à ce que kp²<cste. Lorsque k≥n³, ce modèle
          est équivalent au modèle des graphes aléatoires d'Erdös-Reny
          (voir random n p). Si p<0, alors p est fixée au seuil théorique
          de connectivité, à savoir p=√(ln(n)/(nk)) si k>n et p=ln(n)/k
@@ -2153,7 +2153,7 @@ GRAPHES
          graphe est d'hyperbolicté O(p). Pour paver le plan euclidien il
          faut prendre p=k=4 (grille carrée) ou p=3, k=6 (grille
          triangulaire) ou p=6, k=3 (grille hexagonale). Si k≤3 et p≤5,
-         alors le graphe existe que pour certaines valeurs de h≤3.  Le
+         alors le graphe existe que pour certaines valeurs de h≤3. Le
          cas k=3, p=4, h=2 correspond au cube, et k=3, p=5, h=3 est le
          graphe dodécahèdre ("dodecahedron"). Si k=2, alors h=1 et le
          graphe est un cycle à p sommets.
@@ -2210,7 +2210,7 @@ GRAPHES
 ....  gpetersen n r
 
          Graphe de Petersen généralisé P(n,r), 0≤r<n/2. Ce graphe
-         cubique possède 2n sommets qui sont u_1,…,u_n,v_1,…,v_n.  Les
+         cubique possède 2n sommets qui sont u_1,…,u_n,v_1,…,v_n. Les
          arêtes sont, pour tout i : u_i-u_{i+1}, u_i-v_i et v_i-v_{i+r}
          (indice modulo n). Il peut être dessiné tel que toute ses
          arêtes sont de même longueur (unit distance graph). Ce graphe
@@ -2346,7 +2346,7 @@ GRAPHES
          valeurs possibles pour n sont : 5, 9, 13, 17, 25, 29, 37, 41,
          49… Ces graphes sont hamiltoniens. Si n est simplement
          premier, alors ils sont de plus auto-complémentaires et
-         réguliers.  Paley 17 est le plus grand graphe G où ni G ni son
+         réguliers. Paley 17 est le plus grand graphe G où ni G ni son
          complémentaire ne contient K₄, d'où Ramsey(4)=18.
 
 ....  mycielski k
@@ -2385,7 +2385,7 @@ GRAPHES
          Vertex Cover. Le calcul d'un Vertex Cover de taille minimum
          pour ce graphe est donc difficile pour k>2. Soit F une formule
          de k-SAT avec n>0 variables x_i et m>0 clauses CNF de k>0
-         termes.  Le graphe généré par "sat n m k" possède un Vertex
+         termes. Le graphe généré par "sat n m k" possède un Vertex
          Cover de taille n+(k-1)m si et seulement si F est satisfiable.
 
          Ce graphe est composé d'une union de n arêtes indépendantes et
@@ -2402,7 +2402,7 @@ GRAPHES
 
          La formule F est construite en choisissant indépendamment et
          uniformément pour chacune des m clauses et chacun des k termes
-         une des variables parmi x_1,…,x_n,¬(x_1),…,¬(x_n).  Ainsi
+         une des variables parmi x_1,…,x_n,¬(x_1),…,¬(x_n). Ainsi
          chaque sommet d'une clique possède exactement un voisin (choisi
          aléatoirement uniforme) parmi les 2n extrémités d'arêtes.
 
@@ -2800,7 +2800,7 @@ GRAPHES
          distincts de [0,n[. Le sommet (x_1,…,x_t) est voisin des
          sommets (x_2,…,x_t,y) où y≠x_1 si n>t et y=x_1 si n=t. Le
          nombre chromatique de ce graphe est k ssi il existe un
-         algorithme distribué qui en temps t-1 (resp.  en temps (t-1)/2
+         algorithme distribué qui en temps t-1 (resp. en temps (t-1)/2
          avec t impair) peut colorier en k couleurs tout cycle orienté
          (resp. orienté symétrique) à n sommets ayant des identifiants
          uniques et entiers de [0,n[. C'est un sous-graphe induit de
@@ -2811,7 +2811,7 @@ GRAPHES
 
 ....  linialc m t
 
-         Neighborhood graph des cycles colorés.  Il s'agit d'une
+         Neighborhood graph des cycles colorés. Il s'agit d'une
          variante du graphe linial n t. La différence est que les
          sommets du cycle n'ont plus forcément des identités uniques,
          mais seulement une m-coloration avec m≤n. Il faut m≥t≥0 et
@@ -2919,7 +2919,7 @@ GRAPHES
          Graphe de Sierpiński généralisé, le graphe classique, le
          triangle Sierpiński qui est planaire, est obtenu avec b=3. Il a
          ((b-2)·b^n+b)/(b-1) sommets et est défini de manière récursive
-         comme suit.  Le niveau n est obtenu en faisant b copies du
+         comme suit. Le niveau n est obtenu en faisant b copies du
          niveau n-1 qui sont connectés comme un cycle, le niveau 1 étant
          un cycle de b sommets. Il faut b≥3 et n≥1. À la différence du
          graphe d'Hanoï, les arêtes du cycle sont contractées. Le graphe
@@ -3491,7 +3491,7 @@ GRAPHES
 
          Le temps et l'espace nécessaire au chargement du graphe sont
          linéaires en la taille du fichier (si "fichier" est une famille de
-         graphes, le fichier est entièrement lu).  Cependant, pour la
+         graphes, le fichier est entièrement lu). Cependant, pour la
          génération à proprement parlée du graphe final, qui peut
          comprendre l'option -not par exemple, toutes les arêtes
          potentielles, soit O(n²), sont passées en revue pour être
@@ -3557,7 +3557,7 @@ GRAPHES
          inverse depuis x=1, soit C⁻¹: x ↦ (k·x-bᵢ)/aᵢ pour chaque i tel
          que aᵢ divise k·x-bᵢ. Il est important que C(x) soit entier
          pour que C⁻¹ soit injective. Si n<0, la relation est itérée
-         depuis chaque entier x∈[1,|n|].  Dans le cas n>0, le graphe est
+         depuis chaque entier x∈[1,|n|]. Dans le cas n>0, le graphe est
          connexe et comprend au plus n sommets, alors que pour n<0, il
          peut ne pas être connexe et contenir plus de |n| sommets. Il
          s'agit de deux sous-graphes (n>0 et n<0) induit du même graphe
@@ -3673,7 +3673,7 @@ GRAPHES
          Octaèdre de dimension d : obtenu à partir d'un octaèdre de
          dimension d-1 auquel on ajoute deux sommets universels,
          l'octaèdre de dimension 1 étant composé d'un stable de deux
-         sommets.  L'octaèdre classique est obtenu avec d=3, pour d=2 il
+         sommets. L'octaèdre classique est obtenu avec d=3, pour d=2 il
          s'agit d'un carré.
 
 ....  tetrahedron (= -not ring 4 .)
@@ -4137,7 +4137,7 @@ GRAPHES
          défaut). La définition est similaire au Theta-graphe excepté
          que seul 1 secteur sur 2 est considéré. Il faut k pair. Pour
          k=2, il s'agit d'un arbre, pour k=4, le graphe est de faible
-         tree-width pas toujours connexe.  Pour k=6, ce graphe coïncide
+         tree-width pas toujours connexe. Pour k=6, ce graphe coïncide
          avec le graphe td-delaunay.
 
          Ex : gengraph dtheta 500 6 -visu
@@ -4239,7 +4239,7 @@ GRAPHES
          conjecturée en ln(n)/ln(4/3). La hauteur maximum atteinte à
          partir d'un entier de [1,n] est expérimentalement < n², avec
          seulement 7 exceptions pour n<10^18 (et dans ces cas là, la
-         hauteur est < 9n²).  Pour n=27, on obtient une hauteur record
+         hauteur est < 9n²). Pour n=27, on obtient une hauteur record
          de 4,616 ≃ 7n², le second record pour n<10^18. Selon les
          conjectures, les trajectoires de hauteur maximum pour n ont une
          forme générale qui consiste à une montée ≃ 8·ln(n) étapes pour

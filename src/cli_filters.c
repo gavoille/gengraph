@@ -92,13 +92,14 @@ void ParseFilterArgs(void)
     // Cas particuliers
     FILTER_CONF(rename, PARAMS_SPECIAL),
     FILTER_CONF(ps1x, PARAMS_SPECIAL),
+    FILTER_CONF(unique, PARAMS_SPECIAL),
+    FILTER_ALIAS(cycle, forest, PARAMS_SPECIAL, .range = "t"),
     // Pas de paramètre
     FILTER_CONF(biconnected),
     FILTER_CONF(ps1),
     FILTER_CONF(ps1b),
     FILTER_CONF(ps1c),
     FILTER_CONF(tw2),
-    FILTER_CONF(unique),
     // 1 intervalle en paramètre
     FILTER_CONF(id, PARAMS_RANGE),
     FILTER_CONF(vertex, PARAMS_RANGE),
@@ -131,7 +132,6 @@ void ParseFilterArgs(void)
     FILTER_ALIAS(bipartite, gcolor, PARAMS_RANGE, .range = "<3"),
     FILTER_ALIAS(isforest, forest, PARAMS_RANGE, .range = "t"),
     FILTER_ALIAS(istree, forest, PARAMS_RANGE, .range = "1"),
-    FILTER_ALIAS(cycle, forest, PARAMS_SPECIAL, .range = "t"),
     FILTER_ALIAS(all, vertex, PARAMS_RANGE, .range = "t"),
   };
 

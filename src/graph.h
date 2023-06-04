@@ -52,16 +52,6 @@ struct _graph {
 };
 
 
-// chemin simple d'un graphe G
-typedef struct {
-  int n;  // nombre de sommets du chemin
-  int *P; // liste ordonnée des sommets du chemin
-  int *V; /* V[u]=i si le sommet u de G est le i-ème (i dans [0,G->n[)
-             sommet du chemin (V[P[i]]=i), V[u]=-1 si u n'est dans le chemin */
-  int **aux; // tableau auxiliaire utilisé (et géré) par NextPath()
-} path;
-
-
 // code pour les normes et graphes géométriques
 enum {
   NORM_FAIL,  // norme indéterminée
@@ -107,10 +97,12 @@ enum {
   T_OPENE, // item est le premier sommet v d'un groupe arête: u-(v ...
   T_OPENA, // item est le premier sommet v d'un groupe arc: u->(v ...
 
+  /*
   // tokens non encore gérés
   T_UNIV,  // u-* = item est un sommet universel u-(0 ... n)
   T_UNOUT, // u->* item est un sommet universel u->(0 ... n-1)
   T_UNIN,  // *->u item est un sommet universel u<-(0 ... n-1)
+  */
 };
 
 typedef struct _list list;
@@ -121,9 +113,6 @@ graph* new_graph(int n);
 void free_graph(graph* G);
 
 long SizeOfGraph(graph const* G);
-
-path *new_path(graph* G, int* L, int k);
-void free_path(path* P);
 
 inline void degres_zero(graph* G)
 /*
@@ -164,7 +153,6 @@ graph* Graph2Family(graph* G);
 // Dans graph_print.c
 void PrintGraphList(const graph* const G);
 void PrintGraphMatrix(const graph* const G);
-void PrintPath(graph const* G, path const* P);
 void PrintGraph(graph* G);
 void PrintMorphism(cstring s, int const* P, int n);
 
@@ -175,11 +163,7 @@ graph* Subgraph(graph* G, graph* H);
 graph* GraphOfColor(graph const* G, int* col, int k);
 int *Minor(graph* H, graph* G);
 int *InducedSubgraph(graph* H, graph* G);
-int NextPath(graph* G, path* P, int j);
 int AdjGraph(graph const* G, int u, int v);
-
-// Dans graph_predicates_conflict.c
-int PS1(graph* G, path* P, int version);
 
 
 // Dans graph_props.c

@@ -35,8 +35,8 @@ destination de l’installation.
 
 Utilisez la cible `uninstall` pour désinstaller le programme.
 
-Sur macOS et les autres systèmes basés sur BSD, vous devrez
-probablement utiliser `gmake` à la place de `make`.
+Sur les systèmes basés sur BSD (dont macOS), utilisez de
+préférence `gmake` à la place de `make`.
 
 ### Dépendances
 
