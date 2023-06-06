@@ -7,12 +7,18 @@
 
 
 typedef struct {
-  char filename[1024];
+  char filename[256];
   bool found;
 } SourceData;
 
-SourceData srcData[1024];
+SourceData srcDataBase[1024], * srcDataPtr[1024];
 int nbSrc = 0;
+
+
+typedef int compareFunc(void const *, void const *);
+
+int compareSourceData(SourceData * const * sd1, SourceData * const * sd2)
+{ return strcmp((*sd1)->filename, (*sd2)->filename); }
 
 
 void findSrcFiles(char const * dirPath)
@@ -30,7 +36,8 @@ void findSrcFiles(char const * dirPath)
       sprintf(subdirPath, "%s/%s", dirPath, entry->d_name);
       findSrcFiles(subdirPath);
     } else {
-      sprintf(srcData[nbSrc].filename, "%s/%s", dirPath, entry->d_name);
+      sprintf(srcDataBase[nbSrc].filename, "%s/%s", dirPath, entry->d_name);
+      srcDataPtr[nbSrc] = &srcDataBase[nbSrc];
       ++nbSrc;
     }
   }
@@ -41,14 +48,15 @@ void findSrcFiles(char const * dirPath)
 int main(void)
 {
   findSrcFiles("src");
-  qsort(srcData, nbSrc, sizeof(*srcData), (int (* )(void const *, void const *))&strcmp);
+  qsort(srcDataPtr, nbSrc, sizeof(*srcDataPtr), (compareFunc *)&compareSourceData);
 
   FILE * inputFile = fopen("gengraph.c", "rb");
   if (inputFile == NULL) {
     printf("Cannot read gengraph.c\n");
     exit(EXIT_FAILURE);
   }
-  char line[1024], filename[1024] = "";
+  char line[1024];
+  SourceData curFile = {};
   size_t contentAllocLen = 4096, contentLen = 0;
   char * content = (char *)malloc(sizeof(char[contentAllocLen]));
   int nbUpdated = 0;
@@ -62,12 +70,12 @@ int main(void)
     }
     fscanf(inputFile, "%*1[\n]");
     if (strncmp(line, "/////-- ", 7) == 0 || strncmp(line, "/*****-- ", 8) == 0 || strcmp(line, "--*****/") == 0) {
-      if (filename[0] != '\0') {
+      if (curFile.filename[0] != '\0') {
         while (contentLen > 2 && content[contentLen - 2] == '\n') {
           --contentLen;
           content[contentLen] = '\0';
         }
-        FILE * outputFile = fopen(filename, "rb");
+        FILE * outputFile = fopen(curFile.filename, "rb");
         bool exists = false;
         size_t pos = 0;
         int crt = ' ';
@@ -79,25 +87,26 @@ int main(void)
           fclose(outputFile);
         }
         if (crt != EOF || pos < contentLen) {
-          outputFile = fopen(filename, "wb");
+          outputFile = fopen(curFile.filename, "wb");
           if (outputFile != NULL) {
             fputs(content, outputFile);
             fclose(outputFile);
-            printf("%s %s\n", filename, exists ? "updated" : "created");
+            printf("%s %s\n", curFile.filename, exists ? "updated" : "created");
             ++nbUpdated;
           } else {
-            printf("Cannot write into %s!!\n", filename);
+            printf("Cannot write into %s!!\n", curFile.filename);
           }
         }
       }
       if (line[0] == '/') {
-        strcpy(filename, strchr(line, ' ') + 1);
-        SourceData * src = bsearch(filename, srcData, nbSrc, sizeof(*srcData), (int (* )(void const *, void const *))&strcmp);
-        if (src != NULL) {
-          src->found = true;
+        strcpy(curFile.filename, strchr(line, ' ') + 1);
+        SourceData * curFilePtr = &curFile, * * srcPtr =
+            (SourceData * *)bsearch(&curFilePtr, srcDataPtr, nbSrc, sizeof(*srcDataPtr), (compareFunc *)&compareSourceData);
+        if (srcPtr != NULL) {
+          (*srcPtr)->found = true;
         }
       } else {
-        filename[0] = '\0';
+        curFile.filename[0] = '\0';
       }
       fscanf(inputFile, "%*[\n]");
       content[0] = '\0';
@@ -116,8 +125,8 @@ int main(void)
   fclose(inputFile);
 
   for (int srcNum = 0; srcNum < nbSrc; ++srcNum) {
-    if (!srcData[srcNum].found) {
-      printf("Remove %s? [Y/n] ", srcData[srcNum].filename);
+    if (!srcDataPtr[srcNum]->found) {
+      printf("Remove %s? [Y/n] ", srcDataPtr[srcNum]->filename);
       char answer;
       scanf("%*[ \t]");
       scanf("%c", &answer);
@@ -126,8 +135,8 @@ int main(void)
         scanf("%*1[\n]");
       }
       if (answer == '\n' || answer == 'y' || answer == 'Y' || answer == 'o' || answer == 'O') {
-        remove(srcData[srcNum].filename);
-        printf("%s removed\n", srcData[srcNum].filename);
+        remove(srcDataPtr[srcNum]->filename);
+        printf("%s removed\n", srcDataPtr[srcNum]->filename);
         ++nbUpdated;
       }
     }

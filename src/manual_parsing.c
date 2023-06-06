@@ -210,12 +210,12 @@ void trim_linefeed(string line)
 }
 
 
-void print_indented(FILE * input_file, int indent, text_processor processor)
+void print_indented(FILE * input_file, int indent, int indent_to_remove, text_processor processor)
 {
   parser_buf line;
   long before_line = ftell(input_file);
   while (fgets(line.s, BUF_LEN, input_file) != NULL && strspn(line.s, " ") >= indent) {
-    printf("%s", processor != NULL ? processor(line.s).s : line.s);
+    printf("%s", processor != NULL ? processor(line.s + indent_to_remove).s : line.s + indent_to_remove);
     before_line = ftell(input_file);
   }
   fseek(input_file, before_line, SEEK_SET);

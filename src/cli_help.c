@@ -277,19 +277,17 @@ void Version(void)
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   CheckError(manual == NULL, 35);
   parser_buf line;
-  cstring beforeVersionStr = " – v", beforeVersionPtr;
-  if (fgets(line.s, BUF_LEN, manual) == NULL || (beforeVersionPtr = strstr(line.s, beforeVersionStr)) == NULL) {
+  cstring beforeVersionStr = " v";
+  if (fgets(line.s, BUF_LEN, manual) == NULL || strstr(line.s, beforeVersionStr) == NULL) {
     fclose(manual);
     CustomError("impossible de trouver le numéro de version dans le manuel.\n   Veuillez réinstaller l'application.");
     exit(EXIT_FAILURE);
   }
-  cstring versionPtr = beforeVersionPtr + strlen(beforeVersionStr),
-    afterVersionPtr = strstr(versionPtr + 1, " – ");
-  if (afterVersionPtr == NULL) {
-    afterVersionPtr = versionPtr + strlen(versionPtr);
-  } else {
-    printf("%.*s\n", (int)(afterVersionPtr - versionPtr), versionPtr);
+  int len = strlen(line.s);
+  if (line.s[len - 1] == '\n') {
+    line.s[len - 1] = '\0';
   }
+  printf("%s\n", line.s);
   fclose(manual);
   exit(EXIT_SUCCESS);
 }

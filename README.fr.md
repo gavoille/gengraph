@@ -35,19 +35,19 @@ destination de l’installation.
 
 Utilisez la cible `uninstall` pour désinstaller le programme.
 
-Sur les systèmes basés sur BSD (dont macOS), utilisez de
-préférence `gmake` à la place de `make`.
+Sur macOS (et peut-être les autres systèmes basés sur BSD),
+utilisez de préférence `gmake` à la place de `make`.
 
 ### Dépendances
 
 - Un environnement conforme au standard POSIX
 - Un compilateur prenant en charge C11 et quelques extensions GNU
   (par ex. GCC ou Clang)
-- GNU Make
-- Graphviz *(optionnel)*
+- GNU Make ≥ 4
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
+- Graphviz *(optionnel)*
 
-La cible `install` requiert GNU Bash.
+La cible `install` requiert GNU Bash ou bien Zsh.
 
 ### Plateformes
 
@@ -70,7 +70,7 @@ make backtrace ARGS="ce qui fait planter" DEBUGGER="lldb -o"
 
 ```
 make merge
-make split all
+make split -j
 ```
 
 La première commande crée le fichier `gengraph.c` par concaténation de
@@ -78,16 +78,17 @@ tous les fichiers du dossier `src/`, ainsi que du manuel et de
 l’historique. Cela a été mis en place parce que le créateur de GenGraph
 aime travailler avec un seul fichier.
 
-La seconde ligne met à jour les fichiers de `src/` à partir de la
+La seconde commande met à jour les fichiers de `src/` à partir de la
 lecture de `gengraph.c` ; plus précisément, les fichiers dont le contenu
-n’est pas strictement identique sont *écrasés* (le script ne cherche pas
-à savoir quelle est la modification la plus récente). Puis le programme
-et la documentation sont compilés.
+n’est pas strictement identique sont *écrasés* (le programme ne cherche
+pas à savoir quelle est la modification la plus récente). Elle peut
+créer de nouveaux fichiers, et demandera confirmation avant d’effacer un
+fichier. Puis `make` est lancé pour compiler le programme et la
+documentation.
 
-Notez que le fichier `gengraph.c` n’est pas prévu pour être compilé
-directement. Ainsi, les numéros de ligne donnés lors de la compilation
-ne s’y rapportent pas (actuellement) : vous devez consulter les fichiers
-du dossier `src/` (ou faire un calcul) pour savoir quelle ligne est visée.
+Le fichier `gengraph.c` n’est absolument pas prévu pour être compilé
+directement. La sortie des compilateurs est filtrée par un programme qui
+y ajoute les numéros de ligne de `gengraph.c` visés par les messages.
 
 ### Comparer le code source avec les sections du manuel
 

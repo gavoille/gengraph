@@ -30,24 +30,29 @@ INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/gengraph/
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug doc bin clean run backtrace merge split install uninstall
+.PHONY: all release debug bin doc doc-html doc-pdf clean run backtrace merge split install uninstall
 
 .SILENT:
 
-all: release doc
+all: release doc-html
 
 release debug: bin
-
-doc: _build/gengraph.html
-
 bin: $(BINDIR)/gengraph $(MANUAL:%=$(BINDIR)/%)
+
+doc: doc-html doc-pdf
+doc-html: _build/gengraph.html
+doc-pdf: _build/gengraph.pdf
 
 clean:
 	echo "Removing directory _build/..."
 	$(RM) -r _build
 
-split: _build/tools/split-gengraph_c
-	./$<
+split: _build/tools/gengraph_c-split _build/tools/gengraph_c-compile
+	_build/tools/gengraph_c-split &&
+		_build/tools/gengraph_c-compile $(MAKE) -$(MAKEFLAGS) CC='$(CC) -fdiagnostics-color'
+split-debug: _build/tools/gengraph_c-split _build/tools/gengraph_c-compile
+	_build/tools/gengraph_c-split &&
+		_build/tools/gengraph_c-compile $(MAKE) -$(MAKEFLAGS) debug CC='$(CC) -fdiagnostics-color'
 
 $(BINDIR)/gengraph: $(OBJ) _build/tools/dependencies | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
@@ -61,12 +66,14 @@ _build/gengraph.html: _build/tools/generate-html-manual tools/manual-template.ht
 	echo "Generating $@..."
 	./$^ > $@
 
-_build/gengraph.pdf: _build/gengraph.html
-	echo "Generating $@..."
-	chromium --headless --disable-gpu --run-all-compositor-stages-before-draw --no-pdf-header-footer --print-to-pdf=$@ $< 2> /dev/null
-	echo "Compressing $@..."
-	gs -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -sOutputFile=$@.tmp $@ > /dev/null
-	mv -f $@.tmp $@
+_build/gengraph_base.pdf: _build/gengraph.html
+	echo "Generating $@ from $<..."
+	chromium --headless --disable-gpu --run-all-compositor-stages-before-draw --print-to-pdf-no-header --print-to-pdf=$@ $< 2> /dev/null ||
+		echo ">> Failed. Is Chromium installed?"
+_build/gengraph.pdf: _build/gengraph_base.pdf
+	echo "Compressing $< into $@..."
+	title=`head -1 MANUAL.txt` && title=$${title%% [–(]*}
+	gs -q -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -sOutputFile=$@ -c "[ /Title ($$title) /DOCINFO pdfmark" -f $<
 
 _build/tools/generate-html-manual: CFLAGS += -iquote src
 _build/tools/generate-html-manual: $(OBJDIR)/manual_parsing.o
@@ -155,19 +162,19 @@ install: all
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
 		mkdir -p "`dirname "$$DESTDIR$$INSTALL_BINPATH"`" &&
-		binDir=`dirname $$INSTALL_BINPATH` &&
-		pathToRoot=`realpath --relative-to="$$DESTDIR$$binDir" "$(if $(DESTDIR),$$DESTDIR,.)"` &&
-		ESC_PATHTOROOT=`cEsc "$$pathToRoot"` &&
-		ESC_BINPATH=`cEsc "$$INSTALL_BINPATH"` ESC_DATAPATH=`cEsc "$$INSTALL_DATAPATH"` ESC_DOCPATH=`cEsc "$$INSTALL_DOCPATH"` &&
-		echo "char const * PATH_TO_ROOT = \"$$ESC_PATHTOROOT\"," \
-			"* BIN_PATH = \"$$ESC_BINPATH\", * DATA_PATH = \"$$ESC_DATAPATH\", * DOC_PATH = \"$$ESC_DOCPATH\";" \
-			"_Bool PATHS_ARE_RELATIVE = $(if $(INSTALL_USE_RELATIVE),1,0);" |
-		$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LDLIBS) -o "$$DESTDIR$$INSTALL_BINPATH"
+			binDir=`dirname $$INSTALL_BINPATH` &&
+			pathToRoot=`realpath --relative-to="$$DESTDIR$$binDir" "$(if $(DESTDIR),$$DESTDIR,.)"` &&
+			ESC_PATHTOROOT=`cEsc "$$pathToRoot"` &&
+			ESC_BINPATH=`cEsc "$$INSTALL_BINPATH"` ESC_DATAPATH=`cEsc "$$INSTALL_DATAPATH"` ESC_DOCPATH=`cEsc "$$INSTALL_DOCPATH"` &&
+			echo "char const * PATH_TO_ROOT = \"$$ESC_PATHTOROOT\"," \
+				"* BIN_PATH = \"$$ESC_BINPATH\", * DATA_PATH = \"$$ESC_DATAPATH\", * DOC_PATH = \"$$ESC_DOCPATH\";" \
+				"_Bool PATHS_ARE_RELATIVE = $(if $(INSTALL_USE_RELATIVE),1,0);" |
+				$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LDLIBS) `_build/tools/dependencies --libs` -o "$$DESTDIR$$INSTALL_BINPATH"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$DESTDIR$$INSTALL_DATAPATH" &&
-		cp $(MANUAL) "$$DESTDIR$$INSTALL_DATAPATH"
+			cp $(MANUAL) "$$DESTDIR$$INSTALL_DATAPATH"
 		mkdir -p "$$DESTDIR$$INSTALL_DOCPATH" &&
-		cp _build/gengraph.html "$$DESTDIR$$INSTALL_DOCPATH/gengraph.html"
+			cp _build/gengraph.html "$$DESTDIR$$INSTALL_DOCPATH/gengraph.html"
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as one of these:"

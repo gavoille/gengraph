@@ -1,13 +1,13 @@
-GenGraph – v5.4 – Février 2023 – © Cyril Gavoille
+GenGraph v6.0a (juin 2023) – © Cyril Gavoille
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/sylchiron/gengraph]]]
 
 
 USAGE
 
-      !!! +'+*'*``gengraph [-help|?|-list|-version]``*'*+'+
-          +'+*'*``gengraph -help|? <mot>``*'*+'+
-          +'+*'*``gengraph <graphe>|-<option> [<paramètre>]... ?``*'*+'+
-          +'+*'*``gengraph [<graphe> [-<option> [<paramètre>]...]...]...``*'*+'+
+      !!! +'+*'*gengraph [-help|?|-list|-version]*'*+'+
+          +'+*'*gengraph -help|? <mot>*'*+'+
+          +'+*'*gengraph <graphe>|-<option> [<paramètre>]... ?*'*+'+
+          +'+*'*gengraph [<graphe> [-<option> [<paramètre>]...]...]...*'*+'+
 
 
 DESCRIPTION
@@ -159,17 +159,21 @@ DESCRIPTION
 
    APPELS À DES PROGRAMMES EXTERNES
 
-         L'application fait appel, pour certaines fonctions, au programme
-         ``dot`` de Graphviz ([[[https://graphviz.org/]]]), qui doit donc
-         être installé pour que ces fonctions soient mises en œuvre.
+         GenGraph est voulu léger et avec un minimum de dépendances.
+
+         Toutefois, pour la visualisation de graphes, l'application fait
+         appel au programme ``dot`` de Graphviz ([[[https://graphviz.org/]]]),
+         qui doit donc être installé pour que cette fonction soit mise
+         en œuvre.
 
          Le programme ``less`` est parfois sollicité pour l'affichage de l'aide
          en ligne de commande (dite aide intégrée), mais il n’est pas requis.
          Dans tous les cas, il est possible de rediriger la sortie avec un tube
          (``|``) dans la commande, vers ``less -RS``, ``tee`` ou autre.
 
-         Ainsi GenGraph ne requiert normalement pas autre chose qu'un environnement
-         POSIX et un compilateur GCC ou Clang pour être compilé et fonctionner.
+         GenGraph ne requiert normalement pas autre chose qu'un environnement
+         POSIX, un compilateur GCC ou Clang et GNU Make pour être compilé et
+         fonctionner.
 
 
 OPTIONS
@@ -194,7 +198,7 @@ OPTIONS
               gengraph ktree ?
               gengraph gabriel
               gengraph ? hedron | tee
-              gengraph ? planaire | sed "s,\x1B\[[0-9;]*[a-zA-Z],,g" > planaires.txt
+              gengraph ? planaire | sed "s,\x1B\[[0-9;]*[a-zA-Z]\,,g" > planaires.txt
 
          La dernière commande supprime les codes ANSI de formatage du manuel
          prévus pour le terminal, et enregistre le résultat dans un fichier.
@@ -722,7 +726,7 @@ OPTIONS
 
             Les fonctions de hachage h:[0,n[->[0,k[ possibles
             (``shuffle`` et ``mod`` atteignent le nombre de collisions minimum
-            de ⎡ n/k⎤) sont :
+            de ⎡n/k⎤) sont :
 
             • ``hash prime``   → h(x)=((a·x+b)%p)%k où 0<a,b<p sont aléatoires
                              et p=2^31-1 est premier (hachage par défaut)
@@ -750,7 +754,7 @@ OPTIONS
                voisinage. Les boules sont optimisées par l'usage d'un
                voisin par défaut.
 
-               Si k=-1, alors k est initialisé à ⎡ √n⎤. Si k=-2 il est
+               Si k=-1, alors k est initialisé à ⎡√n⎤. Si k=-2 il est
                initialisé à n si bien que le cluster est fixé à tout le
                voisinage du centre. Dans tous les cas, l'étirement est
                toujours ≤ 5. Il est même ≤ 3 si k=1. La taille des tables
@@ -811,7 +815,7 @@ OPTIONS
                alors d'un routage de plus courts chemins comme pour le cas
                k=n ou k=1. Il existe une variante ([[``-variant``]] 1) lorsque
                k>1 qui a pour effet de choisir les landmarks comme les sommets
-               de plus hauts degrés. Plus précisément, les ⎡ n/k⎤ sommets de
+               de plus hauts degrés. Plus précisément, les ⎡n/k⎤ sommets de
                plus hauts degrés sont coloriés 0 et les autres coloriés
                aléatoirement dans [1,k[. Dans cette variante, la borne sur
                l'étirement est toujours garantie mais plus sur le nombre
@@ -855,8 +859,8 @@ OPTIONS
                sommets de plus haut degré. Par défaut (``[[-variant]]`` 0),
                leur nombre vaut :
 
-                 • si t>1.5, ⎡ n^((t-2)/(2t-3))⎤
-                 • si t=0,   ⎡ √n⎤
+                 • si t>1.5, ⎡n^((t-2)/(2t-3))⎤
+                 • si t=0,   ⎡√n⎤
                  • si t<0,   |t|
 
                Avec ``-variant 1`` et t>1.5, alors les landmarks sont tous les
@@ -868,7 +872,7 @@ OPTIONS
 
                Schéma de routage name-independent HDLBR selon Tang et
                al. (2013) avec k>0 landmarks qui sont les sommets de plus
-               haut degré. Si k<0, alors k est initialisé à ⎡ √n⎤. Chaque
+               haut degré. Si k<0, alors k est initialisé à ⎡√n⎤. Chaque
                sommet qui n'est pas un landmark possède une boule dont le
                rayon est juste inférieur au plus proche landmark. Chaque
                sommet possède sa boule inverse (qui peut être vide),
@@ -1684,7 +1688,7 @@ OPTIONS
             Techniquement, on ajoute au format de sortie DOT un
             sous-graphe représentant la grille où les sommets et les
             arêtes sont de couleur grise. Si p<0, alors le paramètre est
-            initialisé à 1+⎣ √n⎦ ou bien à n si l'option "-xy
+            initialisé à 1+⌊√n⌋ ou bien à n si l'option "-xy
             permutation" est présente, n étant le nombre de sommets du
             graphe. Pour être visible, le nombre de lignes (et de
             colonnes) de la grille générée doit être au moins 2.
@@ -1982,13 +1986,13 @@ GRAPHES
          h. Numérotés selon un parcours en profondeur, le nom des
          sommets est un mot correspondant au chemin depuis la racine.
 
-....  rectree h f_1 f_2 ... f_d .
+....  rectree h f_1 f_2 … f_d .
 
          Arbre récursif de hauteur h où chaque nœud profondeur < h à
          exactement d fils, le i-ème fils étant la racine d'un arbre
          similaire de profondeur h-fᵢ. Il faut fᵢ>0. Ainsi "rectree h 1
          1 ." est un arbre binaire complet de hauteur h. Le graphe
-         "rectree h 1 1 ... 1 ." est un arbre complet de hauteur h
+         "rectree h 1 1 … 1 ." est un arbre complet de hauteur h
          identique à "ringarytree h d d 0". L'arbre est composé d'un
          seul sommet si d=0 ou h<=0. C'est une étoile si h>0 et d>=h. Le
          nombre de sommets est exponentiel en h dès que d≥2, plus
@@ -2864,7 +2868,7 @@ GRAPHES
          sont les permutations de {1,…,n}. Deux sommets sont adjacents
          si une permutation est obtenue en échangeant le premier élément
          avec un autre. Le graphe est (n-1)-régulier. Le graphe est
-         biparti et de diamètre ⎣ 3(n-1)/2)⎦. C'est un sous-graphe induit
+         biparti et de diamètre ⌊3(n-1)/2)⌋. C'est un sous-graphe induit
          d'un "gpstar n 1".
 
 ....  hexagon p q
@@ -2998,12 +3002,12 @@ GRAPHES
 ....  haar n
 
          Graphe de Haar H(n) pour l'entier n>0. C'est un graphe biparti
-         régulier possédant 2k sommets où k=1+⎣ log₂(n)⎦ est le nombre
+         régulier possédant 2k sommets où k=1+⌊log₂(n)⌋ est le nombre
          de bits dans l'écriture binaire de n. Ses sommets sont les u_i
          et v_i pour i=0,…,k-1. Le sommet u_i est adjacent à v_{i+j mod
          k} ssi le bit j de n vaut 1 (j=0,…,k-1). Si n est impair, H(n)
          est connexe et de maille 4 ou 6. La valeur maximale de n est
-         2^32-1 = 4,294,967,295 correspondant à un graphe de 64
+         2^32-1 = 4 294 967 295 correspondant à un graphe de 64
          sommets. On retrouve respectivement les graphes de Franklin
          (n=37), de Heawood (n=69) et de Möbius-Kantor (n=133). On a
          aussi que H(2^n-1) est le biparti K_{n,n}, H(2^n) est "matching
@@ -3014,12 +3018,12 @@ GRAPHES
 ....  turan n r
 
          Graphe de Turán à n sommets et r parts. Il s'agit d'un graphe
-         r-parti complet de n sommets avec r-(n mod r) parts de ⎣ n/r⎦
-         sommets et (n mod r) parts de ⎡ n/r⎤ sommets. Il faut n≥r>0. On
+         r-parti complet de n sommets avec r-(n mod r) parts de ⌊n/r⌋
+         sommets et (n mod r) parts de ⎡n/r⎤ sommets. Il faut n≥r>0. On
          peut aussi le définir comme le graphe ayant une arête entre i
          et j ssi |i-j| mod r ≠ 0. C'est la définition utilisée pour
          générer ce graphe. Il est régulier lorsque r divise n. Il
-         possède ⎣(r-1)n^2/(2r)⎦ arêtes et est de nombre chromatique
+         possède ⌊(r-1)n^2/(2r)⌋ arêtes et est de nombre chromatique
          r. C'est le graphe sans clique de taille r+1 ayant le plus
          grand nombre d'arêtes. Lorsque n=r, il s'agit d'une
          clique. Lorsque n=r+1, il s'agit d'une clique moins une
@@ -3193,7 +3197,7 @@ GRAPHES
          les coups suivants. Le score est le nombre total de positions
          jouées en r coups. Il s'agit de trouver le score maximum.
          Lorsque r=1, le score maximum vaut min(p,q). Lorsque p=q=n et
-         r=2, alors le score maximum vaut ⎣ 4n/3⎦. La question est
+         r=2, alors le score maximum vaut ⌊4n/3⌋. La question est
          ouverte lorsque r>2, c'est au moins n^1.516 pour r=n où la
          constante vaut log_9(28).
 
@@ -3394,7 +3398,7 @@ GRAPHES
          p=p(k) possible. Si p est plus petit que p(k), alors le degré
          sera moindre. Lorsque k=2, le degré est c! au lieu de 2·c!.
 
-         !!!           2·2!   2·3!    2·4!       2·5!
+         !!!          2·2!   2·3!    2·4!       2·5!
                degré    4     12      48        240
               ──────────────────────────────────────
                 p(2)    6    106   2,359     62,811
@@ -3467,14 +3471,19 @@ GRAPHES
          deuxième et le dernier sommets ont forcément leur bit à 0.
 
          Avec cette technique, un problème subsiste : considérant la
-         sous-liste des n-3 bits aléatoires, cette sous-liste retournée
-         génèrerait un graphe isomorphe. Si la sous-liste est identique
-         à sa forme retournée, alors elle n'a pas cet équivalent, et
-         le graphe qu'elle produit sera généré moins que les autres.
-         Pour éviter cela, tant que la sous-liste de n-3 bits est
-         lexicographiquement supérieure à sa forme retournée, elle
-         n'est pas acceptée et une nouvelle liste de bits aléatoire
-         est générée.
+         sous-liste des n-3 bits aléatoires, on aurait un graphe
+         isomorphe en ayant cette sous-liste retournée. Et si la
+         sous-liste est identique à sa forme retournée, alors elle n'a
+         pas cet équivalent, et le graphe qu'elle produit sera généré
+         moins que les autres. Pour éviter cela, tant que la
+         sous-liste de n-3 bits est lexicographiquement supérieure à
+         sa forme retournée, elle n'est pas acceptée et une nouvelle
+         liste de bits aléatoires est générée.
+
+         Il y a 2^(n-3) listes de bits possibles, et 2^⌈(n-3)/2⌉
+         sous-listes qui restent identiques si on les retourne, donc
+         au total (2^(n-3)-2^⌈(n-3)/2⌉)/2+2^⌈(n-3)/2⌉ =
+         2^(n-4)+2^⌊n/2-2⌋ graphes possibles pour n>3.
 
 ....  load <fichier>[:<intervalle>]
 ....  loadc <fichier>[:<intervalle>]
@@ -3545,7 +3554,7 @@ GRAPHES
          ↦ (aᵢ·x + bᵢ)/k, définie pour tout entiers x>0, où i = x%k et
          où aᵢ,bᵢ sont entiers (pas forcément positifs). Il faut aᵢ·i +
          bᵢ ≡ 0 (mod k) pour tout i pour que C(x) soit entier, sinon
-         ⎣C(x)⎦ est considérée et C⁻¹ n'est plus forcément injective.
+         ⌊C(x)⌋ est considérée et C⁻¹ n'est plus forcément injective.
          Les entiers générés forment les sommets du graphe, les arcs
          étant les relations x→C(x).
 
@@ -4130,7 +4139,7 @@ GRAPHES
          en général (sauf pour k<3), mais c'est un spanner du graphe
          complet euclidien si k≥6.
 
-....  dtheta n k (= thetagone n 3 ⎣ k/2⎦ 6/k)
+....  dtheta n k (= thetagone n 3 ⌊k/2⌋ 6/k)
 
          Demi-Theta-graphe à k≥2 secteurs réguliers défini à partir d'un
          ensemble de n points du carré [0,1[² (distribution par
@@ -4213,11 +4222,11 @@ GRAPHES
          proportionnelle à 1/i^t. Plus précisément, la distribution est
          la suivante :
 
-          • d_1=1, n_1=⎣ exp(𝛼)⎦ + n-s(𝛼)
-          • d_i=i, n_i=⎣ exp(𝛼)/i^t⎦ pour 2≤i≤p(𝛼)
+          • d_1=1, n_1=⌊exp(𝛼)⌋ + n-s(𝛼)
+          • d_i=i, n_i=⌊exp(𝛼)/i^t⌋ pour 2≤i≤p(𝛼)
 
-         où a est un réel minimisant |n-s(𝛼)| avec p(𝛼)=⎣ exp(𝛼/t)⎦ et
-         s(𝛼)=∑_{i=1}^{p(𝛼)} ⎣ exp(𝛼)/i^t⎦. Ce sont les mêmes graphes
+         où a est un réel minimisant |n-s(𝛼)| avec p(𝛼)=⌊exp(𝛼/t)⌋ et
+         s(𝛼)=∑_{i=1}^{p(𝛼)} ⌊exp(𝛼)/i^t⌋. Ce sont les mêmes graphes
          que ceux générés par Brady-Cowen'06 ou ceux étudiés par Lu'01.
 
 ....  syracuse n (= collatz n 1 0 3 1 .)

@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="description" content="Manuel de GenGraph, le générateur de graphe libre"/>
-  <title>GenGraph – Manuel</title>
+  <meta name="author" content="Cyril Gavoille et les contributeurs de GenGraph"/>
+....
   <link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,400italic,600,700,700italic"/>
   <link type="text/css" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Patua+One"/>
 
@@ -63,8 +63,10 @@
       margin-bottom: .1em;
     }
     pre {
-      font-size: .96em;
+      padding: .5em;
+      background: #80808010;
       overflow: auto;
+      font-size: .96em;
     }
     address {
       margin: 0 0 2rem -1rem;
@@ -84,10 +86,6 @@
       background: #80808010;
       white-space: nowrap;
       font-size: .9em;
-    }
-
-    .space {
-      height: .8em;
     }
 
     .toc ul {
@@ -153,7 +151,13 @@
       white-space: normal;
     }
 
-    .ex {
+    .space {
+      height: .8em;
+    }
+    pre.ex {
+      background: linear-gradient(to right, transparent 4em, #80808010 4em);
+    }
+    span.ex {
       color: #03659f;
     }
     .warning {
@@ -171,6 +175,9 @@
         background: #222;
       }
 
+      pre {
+        background: #80808030;
+      }
       a {
         color: #abf;
       }
@@ -189,7 +196,10 @@
         background: #80e08020;
       }
 
-      .ex {
+      pre.ex {
+        background: linear-gradient(to right, transparent 4em, #80808030 4em);
+      }
+      span.ex {
         color: #6cf;
       }
       .warning {

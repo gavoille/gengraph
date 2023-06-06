@@ -34,18 +34,19 @@ installation directories.
 
 Use the `uninstall` target to uninstall.
 
-On BSD-based systems (notably macOS), use preferably `gmake`
-instead of `make`.
+On macOS (and possibly other BSD-based systems),
+use preferably `gmake` instead of `make`.
 
 ### Dependencies
 
 - A POSIX-compliant environment
-- A compiler supporting C11 and a few GNU extensions (e.g. GCC or Clang)
-- GNU Make
-- Graphviz *(optional)*
+- A compiler supporting C11 and a few GNU extensions
+  (e.g. GCC or Clang)
+- GNU Make ≥ 4
 - *(If compiling with glibc version < 2.36)* libbsd
+- Graphviz *(optional)*
 
-The `install` target requires GNU Bash.
+The `install` target requires GNU Bash or Zsh.
 
 ### Target platforms
 
@@ -68,7 +69,7 @@ make backtrace ARGS="what makes it crash" DEBUGGER="lldb -o"
 
 ```
 make merge
-make split all
+make split -j
 ```
 
 The first command creates the file `gengraph.c` that gathers the contents
@@ -77,13 +78,13 @@ because the creator of GenGraph likes working with a single lonely file.
 
 The second command updates the files in `src/` according to changes in
 `gengraph.c`; more exactly, it *overwrites* the files if their content
-is different (the script does not check which is more recent).
-Then it compiles the program and the docs.
+is different (the program does not check which is more recent).
+It may create non-existing files and will ask before removing files.
+Then it launches `make` to compile the program and the docs.
 
-Note that this `gengraph.c` file is not meant at all to be compiled
-directly. Hence for compiler messages, you (currently) still need to
-check the files in `src/` to have the right line number (or you must
-calculate the equivalent).
+The `gengraph.c` file is not meant at all to be compiled directly.
+A program catches the output of compilers in order to show you the line
+numbers of `gengraph.c` which are targeted by the messages.
 
 ### Checking the source code against the manual sections
 

@@ -4,7 +4,7 @@
 static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans cli_preprocessor()
     { "``", "\33[35m", "" }, { "^^", "^(", ")" }, { ",,", "ˇ(", ")" },
-    { "*'*", "\33[1m", "" }, { "/'/", "\33[3m", "" }, { "+'+", "\33[33m", "" },
+    { "*'*", "\33[1m", "" }, { "/'/", "\33[3m", "" }, { "+'+", "\33[32m", "" },
     { "_'_", "\33[4m", "" }, { "~'~", "\33[9m", "" }, { "/!\\", "\33[31m", "" },
     { "[[[", "\33[34m", "", .no_escape = true }, { "]]]", .no_escape = true },
     { "[[", "" }, { "]]" },
@@ -132,7 +132,7 @@ bool check_and_print_pre(FILE * input_file, int indent, cstring line)
   }
   delims_stack_push("37");
   printf("%s", cli_preprocess_in_delims(line + pos + indent).s);
-  print_indented(input_file, indent + 1, &cli_preprocess_in_delims);
+  print_indented(input_file, indent + 1, 0, &cli_preprocess_in_delims);
   delims_stack_pop();
   return true;
 }

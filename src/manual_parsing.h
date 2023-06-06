@@ -72,7 +72,7 @@ parser_buf gen_id(cstring text);
 
 void trim_linefeed(string line);
 
-void print_indented(FILE * input_file, int indent, text_processor processor);
+void print_indented(FILE * input_file, int indent, int print_indented, text_processor processor);
 
 
 extern cstring heading_prefixes[];
