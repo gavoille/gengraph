@@ -30,8 +30,7 @@ int paley(query* Q)
   switch(Q->code){
   case QUERY_INIT: RET_n(n);
   case QUERY_ADJ:;
-    int const q=n/2;
-    int const r=abs(Q->i-Q->j);
+    int const q=n/2, r=abs(Q->i-Q->j);
     for(int k=1;k<=q;k++) if(r==((k*k)%n)) RET_a(1);
     RET_a(0);
   }
@@ -79,8 +78,8 @@ int mycielski(query* Q)
     RET_n((k<2)? 0 : 3*(1<<(k-2))-1);
 
   case QUERY_ADJ:
-    ki=ceil(log2((double)(Q->i+2)/3.));
-    kj=ceil(log2((double)(Q->j+2)/3.));
+    ki=ceil(log2((Q->i+2)/3.));
+    kj=ceil(log2((Q->j+2)/3.));
     k=3*(1<<kj)-2; /* rem: k est pair */
     b=(Q->j==k);
     if(ki==kj) RET_a(b);
@@ -128,8 +127,7 @@ int ring(query* Q)
   Q->param[2..k+2]=cordes c_i>=-n
 */
 {
-  int const t=Q->param[0]+1;
-  int const n=Q->param[1];
+  int const t=Q->param[0]+1, n=Q->param[1];
   int u;
 
   switch(Q->code){
@@ -159,8 +157,7 @@ int cage(query* Q)
   Q->param[2..k+2]=cordes c_i>=-n
 */
 {
-  int const k=Q->param[0]-1;
-  int const n=Q->param[1];
+  int const k=Q->param[0]-1, n=Q->param[1];
 
   switch(Q->code){
 
@@ -225,8 +222,7 @@ int fan(query* Q)
   On pourrait utiliser aussi: "grid 1 p -apex q"
 */
 {
-  int const p=Q->param[0];
-  int const q=Q->param[1];
+  int const p=Q->param[0], q=Q->param[1];
   switch(Q->code){
   case QUERY_INIT: RET_n(p+q);
   case QUERY_ADJ: RET_a(((Q->j==Q->i+1)&&(Q->j<p))||((Q->i<p)&&(Q->j>=p)));
@@ -273,8 +269,7 @@ int split(query* Q)
 
 int chess(query* Q)
 {
-  int const p=Q->param[0];
-  int const q=Q->param[1];
+  int const p=Q->param[0], q=Q->param[1];
 
   switch(Q->code){
 
@@ -285,12 +280,9 @@ int chess(query* Q)
   case QUERY_INIT: RET_n(p*q);
 
   case QUERY_ADJ:;
-    int const x=Q->param[2];
-    int const y=Q->param[3];
-    int const xi=Q->i%p;
-    int const yi=Q->i/p;
-    int const xj=Q->j%p;
-    int const yj=Q->j/p;
+    int const x=Q->param[2], y=Q->param[3],
+      xi=Q->i%p, yi=Q->i/p,
+      xj=Q->j%p, yj=Q->j/p;
     RET_a(((abs(xi-xj)==x)&&(abs(yi-yj)==y))||((abs(xi-xj)==y)&&(abs(yi-yj)==x)));
   }
 
@@ -303,8 +295,7 @@ int klein(query* Q)
   Positionne les points selon une grille p x q.
 */
 {
-  int const p=abs(Q->param[0]);
-  int const q=abs(Q->param[1]);
+  int const p=abs(Q->param[0]), q=abs(Q->param[1]);
 
   switch(Q->code){
 
@@ -324,18 +315,15 @@ int klein(query* Q)
     return 0;
 
   case QUERY_ADJ:;
-    int const xi=Q->i%q;
-    int const yi=Q->i/q;
-    int const xj=Q->j%q;
-    int const yj=Q->j/q;
+    int const xi=Q->i%q, yi=Q->i/q,
+      xj=Q->j%q, yj=Q->j/q;
     // adjacence grille
     if((xi==xj)&&(abs(yi-yj)==1)) RET_a(1);
     if((yi==yj)&&(abs(xi-xj)==1)) RET_a(1);
     // wrap ou twist
-    int const p1=p-1;
-    int const q1=q-1;
-    int const t0=Q->param[0]<0; // Q->param[0] twist ?
-    int const t1=Q->param[1]<0; // Q->param[1] twist ?
+    int const p1=p-1, q1=q-1,
+      t0=Q->param[0]<0, // Q->param[0] twist ?
+      t1=Q->param[1]<0; // Q->param[1] twist ?
     if( (((xi==0)&&(xj==q1))||((xi==q1)&&(xj==0)))&&
         ((t0&&(yi+yj==p1))||((!t0)&&(yi==yj))) ) RET_a(1);
     if( (((yi==0)&&(yj==p1))||((yi==p1)&&(yj==0)))&&
@@ -368,8 +356,7 @@ int rplg(query* Q)
     SET_n(Q->param[0]);
     int const t=Q->dparam[0];
     if(t<=1) FatalError(6); // paramètre incorrect
-    double const n=Q->n;
-    double const c=1.0/(t-1.0);
+    double const n=Q->n, c=1.0/(t-1.0);
     double s=0;
 
     ALLOC2(Q->drep,Q->n,1);
@@ -398,8 +385,8 @@ int butterfly(query* Q)
     return 0;
 
   case QUERY_ADJ:;
-    int x=Q->i/d;Q->i%=d; /* i -> (x,i) = (mot binaire,niveau) */
-    int y=Q->j/d;Q->j%=d; /* j -> (y,j) = (mot binaire,niveau) */
+    int x=Q->i/d; Q->i%=d; /* i -> (x,i) = (mot binaire,niveau) */
+    int y=Q->j/d; Q->j%=d; /* j -> (y,j) = (mot binaire,niveau) */
 
     if(Q->j==Q->i+1) RET_a((x==y)||((x^y)==(1<<Q->i)));
     if(Q->i==Q->j+1) RET_a((x==y)||((x^y)==(1<<Q->j)));
@@ -469,8 +456,7 @@ int thetagone(query* Q)
   Utilise gabriel().
 */
 {
-  int const p=Q->param[1];
-  int const k=Q->param[2];
+  int const p=Q->param[1], k=Q->param[2];
 
   switch(Q->code){
 
@@ -555,8 +541,7 @@ int hanoi(query* Q)
 */
 {
   int ri,rj,u,v,k;
-  int const n=Q->param[0];
-  int const b=Q->param[1];
+  int const n=Q->param[0], b=Q->param[1];
   switch(Q->code){
 
   case QUERY_NAME:
@@ -609,8 +594,7 @@ int banana(query* Q)
                      n-1
 */
 {
-  int const n=Q->param[0];
-  int const k=Q->param[1]+1; // Atention! c'est +1
+  int const n=Q->param[0], k=Q->param[1]+1; // Atention! c'est +1
   switch(Q->code){
 
   case QUERY_INIT:
@@ -685,9 +669,9 @@ int rpartite(query* Q)
 
 int flower_snark(query* Q)
 {
-  int i=Q->i,j=Q->j; // pour ne pas modifier Q->i et Q->j
-  int const u=(j>>2)-(i>>2); /* i<j, donc u>=0 */
-  int const k=Q->param[0];
+  int i=Q->i, j=Q->j; // pour ne pas modifier Q->i et Q->j
+  int const u=(j>>2)-(i>>2), // i<j, donc u>=0
+    k=Q->param[0];
   switch(Q->code){
 
   case QUERY_NAME:
@@ -743,8 +727,9 @@ int biggs(query* Q)
     RET_n(6*n);
 
   case QUERY_ADJ:;
-    int const x=Q->i/n; // numéro d'intervalle pour i
-    int const y=Q->j/n; // numéro d'intervalle pour j
+    int const
+      x=Q->i/n, // numéro d'intervalle pour i
+      y=Q->j/n; // numéro d'intervalle pour j
     // intervalle différent
     if(x<y){
       if(Q->i%n!=Q->j%n) RET_a(0); // sommets homologues ?
@@ -958,8 +943,7 @@ int ktree(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:; /* calcule Q->n et Q->rep[i][0..k[ */
-    int const n=Q->param[0];
-    int const k=Q->param[1];
+    int const n=Q->param[0], k=Q->param[1];
     if((k<0)||(n<=k)) RET_n(0);
     SET_n(n);
 
@@ -1051,7 +1035,7 @@ int interval(query* Q)
   case QUERY_INIT:
     SET_n(Q->param[0]);
     int const m=(Q->n<<1);
-    int k,x;
+    int k, x;
 
     /* génère un intervalle Q->rep[k] pour k, [a,b] dans [0,2n[ avec a<=b */
     ALLOC2(Q->rep,Q->n,2);
@@ -1064,10 +1048,10 @@ int interval(query* Q)
 
   case QUERY_ADJ:
     RET_a(
-          ((Q->rep[Q->i][0]<=Q->rep[Q->j][0])&&(Q->rep[Q->j][0]<=Q->rep[Q->i][1])) ||
-          ((Q->rep[Q->i][0]<=Q->rep[Q->j][1])&&(Q->rep[Q->j][1]<=Q->rep[Q->i][1])) ||
-          ((Q->rep[Q->j][0]<=Q->rep[Q->i][0])&&(Q->rep[Q->i][1]<=Q->rep[Q->j][1]))
-          );
+      ((Q->rep[Q->i][0]<=Q->rep[Q->j][0])&&(Q->rep[Q->j][0]<=Q->rep[Q->i][1])) ||
+      ((Q->rep[Q->i][0]<=Q->rep[Q->j][1])&&(Q->rep[Q->j][1]<=Q->rep[Q->i][1])) ||
+      ((Q->rep[Q->j][0]<=Q->rep[Q->i][0])&&(Q->rep[Q->i][1]<=Q->rep[Q->j][1]))
+    );
   }
 
   return 1;
@@ -1082,9 +1066,9 @@ int circle(query* Q)
 {
   if(Q->code==QUERY_ADJ)
     RET_a(
-          ((Q->rep[Q->i][0]<=Q->rep[Q->j][0])&&(Q->rep[Q->j][1]<=Q->rep[Q->i][1])) ||
-          ((Q->rep[Q->j][0]<=Q->rep[Q->i][0])&&(Q->rep[Q->i][1]<=Q->rep[Q->j][1]))
-          );
+      ((Q->rep[Q->i][0]<=Q->rep[Q->j][0])&&(Q->rep[Q->j][1]<=Q->rep[Q->i][1])) ||
+      ((Q->rep[Q->j][0]<=Q->rep[Q->i][0])&&(Q->rep[Q->i][1]<=Q->rep[Q->j][1]))
+    );
   return interval(Q);
 }
 
@@ -1272,9 +1256,7 @@ int kneser(query* Q)
 */
 {
   int v,x,y;
-  int const n=Q->param[0];
-  int const k=Q->param[1];
-  int const r=Q->param[2];
+  int const n=Q->param[0], k=Q->param[1], r=Q->param[2];
 
   switch(Q->code){
 
@@ -1396,8 +1378,7 @@ int kout(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:{
-    int const n=Q->param[0];
-    int const k=Q->param[1];
+    int const n=Q->param[0], k=Q->param[1];
     if((k<1)||(k>=n)) FatalError(6); // paramètre incorrect
     SET_n(n);
     Q->k=-k; // pour adjacency_rep()
@@ -1495,10 +1476,8 @@ int margulis(query* Q)
     return 0;
 
   case QUERY_ADJ:;
-    int const x=Q->i%n;
-    int const y=Q->i/n;
-    int const u=Q->j%n;
-    int const v=Q->j/n;
+    int const x=Q->i%n, y=Q->i/n,
+      u=Q->j%n, v=Q->j/n;
     if((u==(x+y)%n)  &&(v==y)) RET_a(1);
     if((u==(x-y+n)%n)&&(v==y)) RET_a(1);
     if((u==x)&&(v==(y+x)%n))   RET_a(1);

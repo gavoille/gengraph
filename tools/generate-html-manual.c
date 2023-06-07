@@ -248,7 +248,10 @@ void print_history(FILE * history)
     if (indent == heading_prefixes_len[2] && none_of(line.s[heading_prefixes_len[2]], " ")) {
       check_needs_close(&in_par, "p");
       check_needs_close(&in_ul, "li,ul");
-      string ending_colon = strstr(line.s, ":\n");
+      string ending_colon = strstr(line.s, " :\n");
+      if (ending_colon == NULL) {
+        ending_colon = strstr(line.s, ":\n");
+      }
       if (ending_colon == NULL) {
         trim_linefeed(line.s);
       } else {

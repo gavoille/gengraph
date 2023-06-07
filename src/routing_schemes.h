@@ -36,9 +36,9 @@ typedef struct {
   table **S; // les spanning trees depuis les landmarks
   table **R; // les sommets en charge des landmarks
   table **W; // tables des voisins dans le cluster
-  int *H; // hahs des sommets
+  int *H; // hashs des sommets
   int *C; // pour routage vers voisins de couleur i
-  int center; // centre du cluster (pour SETT.variant=1)
+  int center; // centre du cluster (pour CHECK.variant.i=1)
 } rs_cluster_tables;
 
 

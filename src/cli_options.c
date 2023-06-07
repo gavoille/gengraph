@@ -169,7 +169,9 @@ bool ParseQueryMiscOptions(query * Q)
     NextArg("p", "%lf", &Q->redirect);
     CheckProba(Q->redirect);
   } CASE_ARG("-variant") {
-    NextArg("v", "%d", &SETT.variant);
+    Q->variant.s = NextArg("v");
+  } CASE_ARG("-checkvariant") {
+    CHECK.variant.s = NextArg("v");
 
   } CASE_ARG("-norm") {
     SETT.norm = str_pos_in(NextArg("ℓ"), {

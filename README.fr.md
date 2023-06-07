@@ -60,7 +60,7 @@ GenGraph a été testé sur :
 ## Débogage
 
 ```
-make debug run ARGS="il est temps de faire une expérience"
+make debug -j5 run ARGS="il est temps de faire une expérience"
 make backtrace ARGS="ce qui fait planter" DEBUGGER="lldb -o"
 ```
 
@@ -84,7 +84,7 @@ n’est pas strictement identique sont *écrasés* (le programme ne cherche
 pas à savoir quelle est la modification la plus récente). Elle peut
 créer de nouveaux fichiers, et demandera confirmation avant d’effacer un
 fichier. Puis `make` est lancé pour compiler le programme et la
-documentation.
+documentation. La cible alternative `split-debug` lance `make debug`.
 
 Le fichier `gengraph.c` n’est absolument pas prévu pour être compilé
 directement. La sortie des compilateurs est filtrée par un programme qui

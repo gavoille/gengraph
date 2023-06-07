@@ -72,7 +72,11 @@ typedef struct {
   union {
     int i[PARAMSIZE];    // taille arbitraire pour éviter les avertissements
     double d[PARAMSIZE]; // (la vraie taille dépend de l'allocation)
-  } * param; // liste de paramètres pour -check
+  } * param; // liste de paramètres
+  union {
+    cstring s;
+    int i;
+  } variant; // valeur donnée à l'option -checkvariant
   int hash; // fonction de hachage par défaut pour le routage
 } check_info;
 

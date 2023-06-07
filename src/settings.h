@@ -9,7 +9,6 @@ typedef struct {
   int vertex0;   // voisinage du sommet à afficher pour -format vertex
   int shift;     // début de la numérotation des sommets
   bool pos;      // vrai ssi -pos
-  int variant;   // variante de l'option -variant
   int label;     // option -label : affichage des labels des sommets
   int norm;      // norme pour les graphes géométriques : L2 par défaut
   int normPoly;  // nombre de côtés de la norme polygonale

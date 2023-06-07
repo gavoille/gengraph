@@ -42,7 +42,7 @@ void Check(query const* Q)
   case CHECK_SUBDIV:{
     int n=CHECK.param->i[0];
     if(n<0) n=-n*nb_edges(GRAPH.GF);
-    graph* C=subdivision(GRAPH.GF,n,SETT.variant); // SETT.variant=0 par défaut
+    graph* C=subdivision(GRAPH.GF,n,CHECK.variant.i); // CHECK.variant.i=0 par défaut
     CHECK.mode=CHECK_OFF; // pour ne pas restocker le graphe
     PrintGraph(C);
     free_graph(C);
@@ -506,7 +506,7 @@ void Check(query const* Q)
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %i\n",k); // ici k>=1, toujours
     if(k<1) FatalError(6); // k=0: valeur impossible
-    if(SETT.variant) printf("- variant: %i\n",SETT.variant);
+    if(CHECK.variant.i) printf("- variant: %i\n",CHECK.variant.i);
     BAR();
 
     // construit, teste, puis libère les tables
@@ -524,7 +524,7 @@ void Check(query const* Q)
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %i\n",k); // ici k>=1, toujours
     if(k<1) FatalError(6); // il faut k>0
-    if(SETT.variant) printf("- variant: %i\n",SETT.variant);
+    if(CHECK.variant.i) printf("- variant: %i\n",CHECK.variant.i);
     BAR();
 
     // construit, teste, puis libère les tables
@@ -537,7 +537,7 @@ void Check(query const* Q)
     RS_Start("agmnt",RS_NI_FP,GRAPH.GF);
 
     // paramètre
-    SETT.variant |= 4; // bit-2 a 1 ssi AGMNT
+    CHECK.variant.i |= 4; // bit-2 a 1 ssi AGMNT
     k=CHECK.param->i[0]; // k=paramètre
     if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
@@ -556,8 +556,8 @@ void Check(query const* Q)
 
     // paramètre
     double t=CHECK.param->d[0]; // t=paramètre (exposant du RPLG)
-    if((SETT.variant<2)&&(0<t)&&(t<2)) FatalError(6); // valeurs impossibles
-    if((SETT.variant==2)&&(t<1)) FatalError(6); // valeurs impossibles
+    if((CHECK.variant.i<2)&&(0<t)&&(t<2)) FatalError(6); // valeurs impossibles
+    if((CHECK.variant.i==2)&&(t<1)) FatalError(6); // valeurs impossibles
     printf("- parameter: %g\n",t);
     BAR();
 

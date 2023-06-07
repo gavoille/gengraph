@@ -59,7 +59,7 @@ GenGraph has been compiled and tested on:
 ## Debug
 
 ```
-make debug run ARGS="let’s experiment"
+make debug -j5 run ARGS="let’s experiment"
 make backtrace ARGS="what makes it crash" DEBUGGER="lldb -o"
 ```
 
@@ -81,6 +81,7 @@ The second command updates the files in `src/` according to changes in
 is different (the program does not check which is more recent).
 It may create non-existing files and will ask before removing files.
 Then it launches `make` to compile the program and the docs.
+The alternative `split-debug` target launches `make debug`.
 
 The `gengraph.c` file is not meant at all to be compiled directly.
 A program catches the output of compilers in order to show you the line

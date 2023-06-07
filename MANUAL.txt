@@ -355,10 +355,17 @@ OPTIONS
 
          Permet de passer un entier ``v`` pour contrôler certaines
          fonctionnalités du générateur, la valeur par défaut étant
-         v=0. Par exemple, ``-variant 1 [[-check routing cluster]] -1``
+         v=0.
+
+....  ``-checkvariant <v>``
+
+         Permet de passer un entier ``v`` pour contrôler certaines
+         fonctionnalités des algorithmes lancés par l'option
+         [[``-check``]], la valeur par défaut étant v=0.
+         ``-checkvariant`` doit être passé avant l'option ``-check``.
+         Par exemple, ``-checkvariant 1 [[-check routing cluster]] -1``
          permettra de calculer une variante du schéma de routage
-         ``cluster``. Seule la dernière occurrence de l'option
-         ``-variant`` est prise en compte.
+         ``cluster``.
 
 ....  ``-check <mode> [<paramètres>]``
 
@@ -663,8 +670,8 @@ OPTIONS
             Affiche, dans le mode standard seulement, une subdivision
             uniforme du graphe telle que chaque arête possède ``n`` nouveaux
             sommets. Les variantes suivantes sont possibles,
-            sélectionnables via l'option ``[[-variant]] v``, m étant le nombre
-            d'arêtes du graphe initial :
+            sélectionnables via l'option [[``-checkvariant <v>``]], avec m
+            le nombre d'arêtes du graphe initial :
 
             • v=0 : subdivision uniforme, chaque arête comprenant ``n``
               nouveaux sommets. C'est la valeur par défaut.
@@ -733,8 +740,8 @@ OPTIONS
             • ``hash mix``     → h(x)=mix(a,b,x)%k où a,b sont aléatoires sur 32 bits
                              et mix() est la fonction mélange de Bob Jenkins (2006)
             • ``hash shuffle`` → h(x)=𝜋(x)%k où 𝜋(x) est une permutation de [0,n[
-                             basée sur deux entiers aléatoires de [0,n[.
-            • ``hash mod``     → h(x)=(x+a)%k où a est aléatoire dans [0,k[.
+                             basée sur deux entiers aléatoires de [0,n[
+            • ``hash mod``     → h(x)=(x+a)%k où a est aléatoire dans [0,k[
 
 ....        ``-check routing cluster <k>``
 
@@ -758,27 +765,29 @@ OPTIONS
                initialisé à n si bien que le cluster est fixé à tout le
                voisinage du centre. Dans tous les cas, l'étirement est
                toujours ≤ 5. Il est même ≤ 3 si k=1. La taille des tables
-               est réduit dans le cas de graphes power-law (comme RPLG). Il
-               existe plusieurs variantes (option ``[[-variant]] v``) où chacun
-               des bits de v mis à 1 est interprété comme suit
-               (en commençant par le bit de poids le plus faible) :
+               est réduite dans le cas de graphes power-law (comme RPLG).
 
-               • bit 0 : le routage est réalisé sans les boules de
+               Il existe plusieurs variantes (option [[``-checkvariant <v>``]])
+               où chacun des bits de v mis à 1 est interprété comme suit
+               (pour activer les bits désirés, il faut faire la somme
+               des valeurs entre parenthèses) :
+
+               • bit 0 (1) : le routage est réalisé sans les boules de
                  voisinage, ce qui réduit la taille moyenne mais augmente
                  l'étirement maximum.
 
-               • bit 1 : le routage dans le cluster est réalisé dans
+               • bit 1 (2) : le routage dans le cluster est réalisé dans
                  l'étoile couvrant le cluster, sans les autres arêtes du
                  cluster. Cela réduit la taille des tables sans modifier
                  l'étirement maximum. Si de plus k=1, le routage est alors
                  réalisé via la racine de l'arbre BFS ce qui réduit au
                  minimum la taille moyenne des tables (2 en moyenne).
 
-               • bit 2 : les tables des sommets voisins du cluster sont
+               • bit 2 (4) : les tables des sommets voisins du cluster sont
                  vides. L'étirement devient ≤ 7 au lieu de 5 au maximum,
                  mais la taille des tables est réduite.
 
-               • bit 3 : les tables des sommets voisins du cluster ne
+               • bit 3 (8) : les tables des sommets voisins du cluster ne
                  contiennent que des sommets qui ne sont pas dans le cluster.
                  L'étirement ≤ 5 est préservé, mais généralement la taille
                  maximum des tables est réduite, l'étirement moyen
@@ -813,10 +822,10 @@ OPTIONS
                entrées en moyenne. Si k=-2, le nombre de couleurs est
                initialisé à n. Les valeurs de k>n sont possibles, il s'agit
                alors d'un routage de plus courts chemins comme pour le cas
-               k=n ou k=1. Il existe une variante ([[``-variant``]] 1) lorsque
+               k=n ou k=1. Il existe une variante (``[[-checkvariant]] 1``) lorsque
                k>1 qui a pour effet de choisir les landmarks comme les sommets
-               de plus hauts degrés. Plus précisément, les ⎡n/k⎤ sommets de
-               plus hauts degrés sont coloriés 0 et les autres coloriés
+               de plus haut degré. Plus précisément, les ⎡n/k⎤ sommets de
+               plus haut degré sont coloriés 0 et les autres coloriés
                aléatoirement dans [1,k[. Dans cette variante, la borne sur
                l'étirement est toujours garantie mais plus sur le nombre
                maximum d'entrées. Cependant, pour certains graphes,
@@ -839,8 +848,8 @@ OPTIONS
                x-y »). L'étirement est toujours ≤ 3 et les tables ont le
                même nombre d'entrées que « dcr », bien que plus complexes.
                Le temps de calcul des tables est plus important que pour
-               « dcr ». Toutes les variantes de « dcr » ([[``-variant``]], k<0)
-               s'appliquent aussi à « agmnt ».
+               « dcr ». Toutes les variantes de « dcr » ([[``-checkvariant``]],
+               k<0) s'appliquent aussi à « agmnt ».
 
 ....        ``-check routing tzrplg <t>``
 
@@ -856,17 +865,18 @@ OPTIONS
                boules ou alors via le landmark le plus proche de la
                destination (sans raccourci), information précisée dans
                l'étiquette de la destination. Les landmarks sont les
-               sommets de plus haut degré. Par défaut (``[[-variant]]`` 0),
-               leur nombre vaut :
+               sommets de plus haut degré. Par défaut (``[[-checkvariant]]
+               0``), leur nombre vaut :
 
                  • si t>1.5, ⎡n^((t-2)/(2t-3))⎤
                  • si t=0,   ⎡√n⎤
                  • si t<0,   |t|
 
-               Avec ``-variant 1`` et t>1.5, alors les landmarks sont tous les
-               sommets de degré > n^1/(2t-3). Avec ``-variant 2`` et t>0, alors
-               les landmarks sont ``t`` sommets choisis aléatoirement.
-               L'étirement est ≤ 3 si un seul landmark est choisi.
+               Avec ``-checkvariant 1`` et t>1.5, alors les landmarks sont tous
+               les sommets de degré > n^1/(2t-3). Avec ``-checkvariant 2``
+               et t>0, alors les landmarks sont ``t`` sommets choisis
+               aléatoirement. L'étirement est ≤ 3 si un seul landmark est
+               choisi.
 
 ....        ``-check routing hdlbr <k>``
 
@@ -1588,7 +1598,7 @@ OPTIONS
          du nom original (s'il était défini). L'option ``-label 3`` permet,
          dans le cas de graphe géométrique (ou avec ``-pos 1``), d'afficher
          les coordonnées des points. Si b<0, alors l'effet est similaire
-         à ``-label |b|`` sauf que le nom du sommet est affiché à coté du
+         à ``-label |b|`` sauf que le nom du sommet est affiché à côté du
          sommet et non au centre. L'option ``-label 1`` annule l'option
          [[``-permute``]], mais ``-label 2`` ne le fait pas. Comme l'option
          ``-label`` influence ``-format dot<type>``, ``-label`` devrait être
@@ -1618,9 +1628,9 @@ OPTIONS
          Il s'agit de pseudo-norme (ou pseudo-distance) puisque par
          exemple la norme "Lmin" ne vérifie pas l'inégalité
          triangulaire. La norme polygonale est le rayon du cercle
-         inscrit dans le polygone régulier convexe à p cotés contenant
+         inscrit dans le polygone régulier convexe à p côtés contenant
          (x,y), le polygone étant centré en (0,0) et orienté de façon à
-         avoir son coté le plus à droit vertical. Ainsi "poly 4"
+         avoir son côté le plus à droit vertical. Ainsi "poly 4"
          correspond à la norme "Lmax". Une valeur de p<3 est interprétée
          comme p=+∞ ce qui correspond à la norme euclidienne.
 
@@ -1831,8 +1841,8 @@ OPTIONS
 ....     ``-xy polygon <p>``
 
             Génère des points aléatoires uniformément dans un polygone
-            convexe régulier à p≥3 cotés inscrit dans le cercle de
-            centre (0,0) et de rayon 1 de sorte qu'un des cotés du
+            convexe régulier à p≥3 côtés inscrit dans le cercle de
+            centre (0,0) et de rayon 1 de sorte qu'un des côtés du
             polygone soit vertical. Les sommets ne sont pas
             spécifiquement ordonnés. Pour une distribution uniforme dans
             un disque, soit lorsque p=+∞, utiliser -xy disk. L'option
@@ -1860,13 +1870,13 @@ OPTIONS
             construit le graphe géométrique. La surface peut-être
             orientable ou non, avec ou sans bord. Elle est représentée
             par un polygone convexe régulier inscrit dans un cercle de
-            rayon 1 et dont les 2|s| cotés sont appariés. Cette option
+            rayon 1 et dont les 2|s| côtés sont appariés. Cette option
             se charge également de générer des points aléatoirement
             uniformes sur la surface. La signature est un mot s sur
             l'alphabet {h,c,b} de longueur |s|=2g, où g est le genre de
-            la surface, indiquant comment sont appariés les 4g cotés du
-            polygone. Chaque coté est apparié avec le coté +2 (le
-            suivant du suivant) ou le coté -2 selon l'une des trois
+            la surface, indiquant comment sont appariés les 4g côtés du
+            polygone. Chaque côté est apparié avec le côté +2 (le
+            suivant du suivant) ou le côté -2 selon l'une des trois
             coutures suivantes :
 
             • h = handle   = couture orientée ou anse
@@ -2103,7 +2113,7 @@ GRAPHES
 ....  polygon n
 
          Triangulation aléatoire uniforme d'un polygone convexe à n≥3
-         cotés. Ce sont aussi des graphes planaires-extérieurs maximaux
+         côtés. Ce sont aussi des graphes planaires-extérieurs maximaux
          aléatoires. Ils sont hamiltoniens, 2-dégénérés, de treewidth 2,
          et de nombre chromatique 3. Ils sont en bijection avec les
          arbres binaires (complets) à n-2 nœuds internes ou encore les
@@ -2143,7 +2153,7 @@ GRAPHES
 ....  hyperbolic p k h
 
          Graphe issu du pavage du plan hyperbolique ou euclidien par des
-         polygones réguliers à p≥3 cotés où chaque sommets est de degré
+         polygones réguliers à p≥3 côtés où chaque sommet est de degré
          k≥2. Le graphe est construit par couches successives de
          polygones, le paramètre h≥1 représentant le nombre de couches.
          Lorsque h=1, il s'agit d'un seul polygone, un cycle à p sommets.
@@ -2240,7 +2250,7 @@ GRAPHES
          correspondant au même mot). En particulier, le graphe est
          biparti et la distance entre deux sommets est données par la
          distance de Hamming entre leur mot, sauf s'ils ont le même
-         mot. Si p=-1 alors p est fixée à l'équiprobabilité de chacune
+         mot. Si p<0 alors p est fixée à l'équiprobabilité de chacune
          des lettres, soit p=1/3.
 
 ....  antiprism n
@@ -2426,23 +2436,23 @@ GRAPHES
 ....  tree_part n k
 
          Arbre des appels pour la fonction récursive calculant le nombre
-         p(n,k) de partition de l'entier n>0 en 0<k≤n parts. Il est
+         p(n,k) de partitions de l'entier n>0 en 0<k≤n parts. Il est
          défini par la récurrence p(n,k) = 1 si k=1, p(n,k) = p(n-1,k-1)
          si n<2k, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon. L'arbre est
          orienté et le nombre de feuilles vaut précisément p(n,k), ce
          qui donne un moyen de le calculer en comptant les feuilles avec
-         -undirected -check deg.
+         ``[[-undirected]] [[-check deg]]``.
 
          Ex : gengraph tree_part 22 6 -label 1 -dot filter dot -visu
               gengraph tree_part 22 6 -undirected -format no -check deg
 
-         Il existe une variante (-variant 1), calculant également
+         Il existe une variante (``[[-variant]] 1``), calculant également
          p(n,k), avec une récurrence légèrement différente qui est :
          p(n,k) = 0 si n<k, p(n,k) = 1 si k=n ou k=1, et p(n,k) =
          p(n-1,k-1) + p(n-k,k) sinon. Dans ce cas l'arbre est binaire
          complet (chaque sommet a 0 ou 2 fils), mais le nombre de
          feuilles n'est plus p(n,k), il est plus grand. De plus il a
-         plus de sommets que la variante par défaut (-variant 0).
+         plus de sommets que la variante par défaut (``-variant 0``).
 
 ....  tree_binom n k
 
@@ -3149,16 +3159,16 @@ GRAPHES
          carré [0,1[² (distribution par défaut). En général le graphe
          est planaire et connexe avec des faces internes de longueur au
          plus p (pour k diviseur de p et w=1). On peut interpréter les
-         paramètres comme suit : p≥3 est le nombre de cotés d'un polygone
-         régulier, k≥1 le nombre d'axes (ou de direction), et w∈[0,1] le
+         paramètres comme suit : p≥3 est le nombre de côtés d'un polygone
+         régulier, k≥1 le nombre d'axes (ou de directions), et w∈[0,1] le
          cône de visibilité. Toute valeur de p<3 est interprétée comme
          une valeur infinie, et le polygone régulier correspondant
          interprété comme un cercle. L'adjacence entre une paire de
          sommets est déterminée en temps O(kn).
 
-         Plus formellement, pour tout point u et v, et entier i, on note
-         P_i(u,v) le plus petit p-gone (polygone convexe régulier à p
-         cotés) passant par u et v dont u est un sommet, et dont le
+         Plus formellement, pour tous points u et v, et tout entier i, on
+         note P_i(u,v) le plus petit p-gone (polygone convexe régulier à
+         p côtés) passant par u et v dont u est un sommet, et dont le
          vecteur allant de u vers son centre forme un angle de i·2𝜋/k
          avec l'axe des abscisses, intersecté avec un cône de sommet u
          et d'angle w·(p-2)·𝜋/p (w·𝜋 si p est infini) et dont la
@@ -3171,7 +3181,7 @@ GRAPHES
          Si w=1 (visibilité maximale), P_i est précisément un p-gone. Si
          w=0 (visibilité minimale), P_i se réduit à l'axe d'angle i·2𝜋/k
          pour un entier i. Si w=.5, P_i est un cône formant un angle
-         égale à 50 % de l'angle défini par deux cotés consécutifs du
+         égale à 50 % de l'angle défini par deux côtés consécutifs du
          p-gone, ce dernier angle valant (p-2)𝜋/p. Si w=2p/((p-2)k) (ou
          simplement 2/k si p est infini) alors la visibilité correspond
          à un cône d'angle 2𝜋/k, l'angle entre deux axes. Comme il faut
@@ -3327,8 +3337,8 @@ GRAPHES
          (wdis) soit uniformément (udis), que l'on le coupe en deux
          sous-blocs. Le sens de la découpe (verticalement ou
          horizontalement) est soit aléatoire uniforme (udis) soit selon
-         une probabilité proportionnelle à la longueur des cotés (wdis),
-         préférant découper le plus grand coté. Il possède au plus
+         une probabilité proportionnelle à la longueur des côtés (wdis),
+         préférant découper le plus grand côté. Il possède au plus
          min{2n+4,p·q} sommets : 4 de degré 2, presque tous les autres de
          degré 3 sauf quelqu'uns de degré 4. Le dual possède n+1
          sommets. Il partage un grand nombres de propriétés communes
@@ -3791,7 +3801,7 @@ GRAPHES
 
          Tournesol à n pétales. C'est un graphe planaire-extérieur à 2n
          sommets composé d'un cycle de longueur n≥3 où chaque arête
-         partage le coté d'un triangle. C'est le graphe "gear n" sans le
+         partage le côté d'un triangle. C'est le graphe "gear n" sans le
          sommet central. Pour n=3, c'est le graphe de Hajós.
 
 ....  gem (= fan 4 1)
@@ -4191,12 +4201,12 @@ GRAPHES
 
 ....  star-polygon n (= ring n 1 . -xy disk)
 
-         Polygone "star-shaped" aléatoire à n cotés contenu dans le
+         Polygone "star-shaped" aléatoire à n côtés contenu dans le
          disque unité (voir -xy ratio).
 
 ....  convex-polygon n (= ring n 1 . -xy convex)
 
-         Polygone convexe aléatoire à n cotés contenu dans le disque
+         Polygone convexe aléatoire à n côtés contenu dans le disque
          unité (voir -xy ratio). Voir aussi le graphe polygon n.
 
 

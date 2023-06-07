@@ -49,15 +49,20 @@ struct _query {
 
   // Les paramètres du graphe, param[] et dparam[], sont des tableaux
   // de taille PARMAX sauf pour les graphes ayant un nombre de
-  // paramètres variables (bdrg, ...). Dans ce cas ils sont
+  // paramètres variable (bdrg, ...). Dans ce cas ils sont
   // réalloués. Ils seront libérés dans le free_query() final.
 
   int *param; // paramètres entiers du graphes, alloués/libérés par new/free_query()
   double *dparam; // paramètres réels du graphes, alloués/libérés par new/free_query()
   string sparam; // paramètre chaîne de caractères, libéré par free_query()
+  union {
+    cstring s;
+    int i;
+  } variant; // paramètre obtenu par l'option -variant
 
   /* utilisés pour une valeur de retour */
 
+  int error; // code d'erreur, 0 si tout est ok, >0 sinon
   int n; // nombre de sommets du graphe
   int a; // adjacence : est-ce que i est voisin de j ?
   char name[NAMEMAX]; // nom du sommet i
@@ -66,7 +71,6 @@ struct _query {
   int k; // pour la taille maximum de rep[u] ou drep[u]
   int *wrap; // tableau annexe (cf. grid, rpartite, permutation,...)
   graph* G; // graphe complet ou partiel
-  int error; // code d'erreur, 0 si tout est ok, >0 sinon
 
   /* pas encore utilisés
 

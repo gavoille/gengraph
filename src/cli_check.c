@@ -76,6 +76,16 @@ static void ParseRoutingArgs(void)
   } else {
     NextArg("k", "%d", &CHECK.param->i[0]);
   }
+  switch (CHECK.mode) {
+  case CHECK_RS_CLUSTER:
+    sscanf(CHECK.variant.s, "%i", &CHECK.variant.i);
+    break;
+  case CHECK_RS_DCR:
+  case CHECK_RS_AGMNT:
+  case CHECK_RS_TZRPLG:
+    CHECK.variant.i = atoi(CHECK.variant.s);
+    break;
+  }
 }
 
 
@@ -111,6 +121,10 @@ static void PutCheckConfig(CheckConfig conf)
       ParseRoutingArgs();
       break;
 
+    case CHECK_SUBDIV:
+      CHECK.variant.i = atoi(CHECK.variant.s);
+      break;
+
     default:
       DEBUG(
         printf("[DEBUG] Le cas -check %s est censé avoir des paramètres spéciaux…!!!\n", conf.name);
@@ -129,6 +143,7 @@ void ParseCheckArgs(void)
 
   CheckConfig const checksConfs[] = {
     // Cas particuliers
+    { "subdiv", CHECK_SUBDIV, 1, .noFormat = true, .special = true },
     { "paths", CHECK_PATHS, 2 },
     { "ps1x", CHECK_PS1x, 1, .special = true },
     { "routing", CHECK_RS, .noFormat = true, .special = true },
@@ -140,7 +155,6 @@ void ParseCheckArgs(void)
     { "prune", CHECK_PRUNE, 1, .noFormat = true },
     { "kcolorsat", CHECK_KCOLORSAT, 1, .noFormat = true },
     { "kindepsat", CHECK_KINDEPSAT, 1, .noFormat = true },
-    { "subdiv", CHECK_SUBDIV, 1, .noFormat = true },
     { "ball", CHECK_BALL, 1 },
     // 1 texte en paramètre
     { "iso", CHECK_ISO, 0, 1 },

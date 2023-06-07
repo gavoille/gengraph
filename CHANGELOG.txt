@@ -366,7 +366,7 @@ HISTORIQUE
       - Bug corrigé pour ``-label b`` avec b<0 : affiche exclusif centré ou pas.
       - Bug corrigé pour ``-xy zero`` et ``-xy bord`` apparu à la v4.9.
       - Définitions des graphes oubliés mobius-kantor et dragon.
-      - Utilisation d'une version uniforme pour remplacer random()%k.
+      - Utilisation d'une version uniforme pour remplacer ``random()%k``.
       - Nouvelle option : ``-dot scale auto``.
 
    v5.2, juin 2019 :
@@ -405,7 +405,7 @@ HISTORIQUE
    v6.0a, juin 2023 :
       - Création d'un dépôt Git du projet.
       - Découpage du code en de nombreux fichiers.
-      - Adoption d'une licence de logiciel libre : CeCILL-C.
+      - Adoption explicite d'une licence de logiciel libre : CeCILL-C.
       - Nouveau graphe : caterpillar. Il remplace l'ancien algorithme
         caterpillar (désactivé depuis la v4.5), qui n'était pas uniforme.
 
@@ -416,14 +416,16 @@ HISTORIQUE
       - Ajout de cibles ``debug`` et ``backtrace`` pour faciliter le
         débogage.
       - Ajout de cibles ``merge`` et ``split`` dans le Makefile et de
-        tools/split-gengraph_c.c pour pouvoir travailler avec un
-        fichier combiné gengraph.c comme avant.
+        tools/gengraph_c-split.c et tools/gengraph_c-compile.c pour
+        pouvoir travailler avec un fichier combiné gengraph.c comme avant.
       - Ajout de cibles ``install`` et ``uninstall`` dans le Makefile
         permettant d'installer et de désinstaller GenGraph.
       - Ajout de lisez-moi en anglais et en français expliquant comment
         utiliser ces cibles.
 
       Aide :
+      - L'aide intégrée et l'aide HTML utilisent un noyau commun en
+        langage C pour l'analyse et le traitement.
       - Ajout de couleurs dans l'aide intégrée.
       - L'aide intégrée ne fait plus appel à ``sed``, ``grep``, ``awk``,
         ``sort`` et ``more``.
@@ -436,3 +438,5 @@ HISTORIQUE
       - Ajout de formatage et de liens dans l'aide HTML.
       - Ajout de règles dans l'aide HTML pour un meilleur rendu à
         l'impression (vers PDF ou papier), avec les titres numérotés.
+      - Ajout d'une cible ``doc-pdf`` Makefile pour générer
+        automatiquement une aide PDF à l'aide de Chromium et Ghostscript.
