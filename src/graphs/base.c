@@ -80,7 +80,7 @@ int mycielski(query* Q)
   case QUERY_ADJ:
     ki=ceil(log2((Q->i+2)/3.));
     kj=ceil(log2((Q->j+2)/3.));
-    k=3*(1<<kj)-2; /* rem: k est pair */
+    k=3*(1<<kj)-2; // rem: k est pair
     b=(Q->j==k);
     if(ki==kj) RET_a(b);
     if(b) RET_a(0);
@@ -375,18 +375,18 @@ int butterfly(query* Q)
   Modifie Q->i et Q->j.
 */
 {
-  int d=Q->param[0]+1; /* d=dim+1 */
+  int d=Q->param[0]+1; // d=dim+1
   switch(Q->code){
 
   case QUERY_INIT:
-    d--;         /* d=dim */
-    Q->n=(1<<d); /* n=2^dim */
-    Q->n *= d+1; /* n=(dim+1)*2^dim */
+    d--;         // d=dim
+    Q->n=(1<<d); // n=2^dim
+    Q->n *= d+1; // n=(dim+1)*2^dim
     return 0;
 
   case QUERY_ADJ:;
-    int x=Q->i/d; Q->i%=d; /* i -> (x,i) = (mot binaire,niveau) */
-    int y=Q->j/d; Q->j%=d; /* j -> (y,j) = (mot binaire,niveau) */
+    int x=Q->i/d; Q->i%=d; // i -> (x,i) = (mot binaire,niveau)
+    int y=Q->j/d; Q->j%=d; // j -> (y,j) = (mot binaire,niveau)
 
     if(Q->j==Q->i+1) RET_a((x==y)||((x^y)==(1<<Q->i)));
     if(Q->i==Q->j+1) RET_a((x==y)||((x^y)==(1<<Q->j)));
@@ -410,14 +410,14 @@ int barbell(query* Q)
 
   case QUERY_ADJ:
     if(Q->j<n1){
-      if(Q->param[0]<0) RET_a((Q->j==Q->i+1)||((Q->i==0)&&(Q->j==n1-1))); /* cycle 1 */
-      RET_a(1); /* clique 1 */
+      if(Q->param[0]<0) RET_a((Q->j==Q->i+1)||((Q->i==0)&&(Q->j==n1-1))); // cycle 1
+      RET_a(1); // clique 1
     }
     if(Q->i>=n1-1+p){
-      if(Q->param[1]<0) RET_a((Q->j==Q->i+1)||((Q->i==n1-1+p)&&(Q->j==n1+n2+p-2))); /* cycle 2 */
-      RET_a(1); /* clique 2 */
+      if(Q->param[1]<0) RET_a((Q->j==Q->i+1)||((Q->i==n1-1+p)&&(Q->j==n1+n2+p-2))); // cycle 2
+      RET_a(1); // clique 2
     }
-    if((n1-1<=Q->i)&&(Q->j<n1+p)) RET_a((Q->j-Q->i==1)); /* chemin */
+    if((n1-1<=Q->i)&&(Q->j<n1+p)) RET_a((Q->j-Q->i==1)); // chemin
     RET_a(0);
   }
 
@@ -464,7 +464,7 @@ int thetagone(query* Q)
     return free_pos(Q);
 
   case QUERY_INIT:
-    if(p<3) Q->param[1]=-1; /* p infini */
+    if(p<3) Q->param[1]=-1; // p infini
     if(k<1) RET_n(0);
     return gabriel(Q);
 
@@ -482,14 +482,14 @@ int thetagone(query* Q)
     int const n=Q->param[0];
     double const w=Q->dparam[0];
 
-    for(t=0;t<k;t++){ /* pour tous les axes t */
-      d=distgone(Q,t,p,k,w); /* calcule P_t(i,j) */
-      if(d<DBL_MAX){ /* si la distance d est finie */
+    for(t=0;t<k;t++){ // pour tous les axes t
+      d=distgone(Q,t,p,k,w); // calcule P_t(i,j)
+      if(d<DBL_MAX){ // si la distance d est finie
         j=Q->j; // sauvegarde Q->j
-        for(Q->j=0;Q->j<n;Q->j++) /* pour tous les autres sommets z (=Q->j), même supprimés ! */
-          if((Q->j!=Q->i)&&(distgone(Q,t,p,k,w)<d)) Q->j=n; /* z plus proche ? */
-        /* si oui, on arrête: P_t(i,j) contient z */
-        if(Q->j==n) RET_a(1); /* on a pas trouvé de sommet z plus proche que j */
+        for(Q->j=0;Q->j<n;Q->j++) // pour tous les autres sommets z (=Q->j), même supprimés !
+          if((Q->j!=Q->i)&&(distgone(Q,t,p,k,w)<d)) Q->j=n; // z plus proche ?
+        // si oui, on arrête: P_t(i,j) contient z
+        if(Q->j==n) RET_a(1); // on a pas trouvé de sommet z plus proche que j
         Q->j=j; // restaure Q->j
       }
     }
@@ -499,7 +499,7 @@ int thetagone(query* Q)
       cependant tester aussi entre j et i car la distance P_t(i,j)
       n'est pas symétrique.
     */
-    if(Q->i>Q->j) RET_a(0); /* pas d'arêtes i-j ni j-i */
+    if(Q->i>Q->j) RET_a(0); // pas d'arêtes i-j ni j-i
     SWAP(Q->i,Q->j);
     return thetagone(Q);
   }
@@ -551,24 +551,24 @@ int hanoi(query* Q)
 
   case QUERY_INIT:
     if(b<2) RET_n(0);
-    for(Q->n=k=1;k<=n;k++) Q->n *= b; /* #nombre de sommets = b^n */
+    for(Q->n=k=1;k<=n;k++) Q->n *= b; // #nombre de sommets = b^n
     return 0;
 
-  case QUERY_ADJ: /* on égraine les chiffres en base b */
+  case QUERY_ADJ: // on égraine les chiffres en base b
 
     for(ri=rj=k=0;k<n;k++){
-      if(ri!=rj) break; /* on s'arrête dès qu'on diffère, on garde k */
-      ri=Q->i%b; Q->i/=b; /* ri=dernier chiffre, i=i sans dernier chiffre */
-      rj=Q->j%b; Q->j/=b; /* rj=dernier chiffre, j=j sans dernier chiffre */
+      if(ri!=rj) break; // on s'arrête dès qu'on diffère, on garde k
+      ri=Q->i%b; Q->i/=b; // ri=dernier chiffre, i=i sans dernier chiffre
+      rj=Q->j%b; Q->j/=b; // rj=dernier chiffre, j=j sans dernier chiffre
     }
-    if((((ri+1)%b)!=rj)&&(((rj+1)%b)!=ri)) RET_a(0); /* alors pas voisin */
+    if((((ri+1)%b)!=rj)&&(((rj+1)%b)!=ri)) RET_a(0); // alors pas voisin
 
-    u=ri; v=rj; /* ici u et v sont consécutifs (mod b) */
+    u=ri; v=rj; // ici u et v sont consécutifs (mod b)
     for(;k<n;k++){
       ri=Q->i%b; Q->i/=b;
       rj=Q->j%b; Q->j/=b;
-      if(ri!=v) RET_a(0); /* pas bon */
-      if(rj!=u) RET_a(0); /* pas bon */
+      if(ri!=v) RET_a(0); // pas bon
+      if(rj!=u) RET_a(0); // pas bon
     }
     RET_a(1);
   }
@@ -646,21 +646,21 @@ int rpartite(query* Q)
       r=#parts.
     */
 
-    /* Cherche la part de i dans [s,r[: au départ c'est dans [0,r[ */
+    // Cherche la part de i dans [s,r[: au départ c'est dans [0,r[
     s=0;
     k=r/2;
     while(s<r){
       if(Q->i<Q->wrap[k]){
-        if(Q->j>=Q->wrap[k]) RET_a(1); /* i et j sont dans des parts <> */
-        r=k; /* ici i<j<wrap[k]: on cherche dans [s,k[ */
+        if(Q->j>=Q->wrap[k]) RET_a(1); // i et j sont dans des parts <>
+        r=k; // ici i<j<wrap[k]: on cherche dans [s,k[
         k=(s+k)>>1;
-      }else{ /* ici wrap[k]<=i<j */
-        if(Q->j<Q->wrap[k+1]) RET_a(0); /* i et j sont dans la part k */
-        s=k; /* ici wrap[k]<=i<j: on cherche dans [k,r] */
+      }else{ // ici wrap[k]<=i<j
+        if(Q->j<Q->wrap[k+1]) RET_a(0); // i et j sont dans la part k
+        s=k; // ici wrap[k]<=i<j: on cherche dans [k,r]
         k=(k+r)>>1;
       }
     }
-    RET_a((Q->j>=Q->wrap[k+1])); /* ici i est dans la part k. On vérifie si j aussi */
+    RET_a((Q->j>=Q->wrap[k+1])); // ici i est dans la part k. On vérifie si j aussi
   }
 
   return 1;
@@ -769,22 +769,22 @@ int arboricity(query* Q)
   case QUERY_GRAPH:
     return graph_rep(Q);
 
-  case QUERY_INIT: /* calcule Q->n et Q->rep[i][0..k-1] */
+  case QUERY_INIT: // calcule Q->n et Q->rep[i][0..k-1]
     SET_n(Q->param[0]);
     int const k=Q->param[1];
-    if(k<1) RET_n(0);       /* il faut k>0 */
+    if(k<1) RET_n(0);       // il faut k>0
     Q->k=k; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,k);  // rep=représentation finale
     NALLOCZ(int,P,Q->n,_i); // P=permutation aléatoire
     NALLOC(int,T,Q->n);     // T=arbre aléatoire
     int t,v;
 
-    for(t=0;t<k;){ /* pour chaque arbre */
-      Dyck(T,Q->n-1,1,DYCK_TREE); /* calcule un arbre aléatoire T */
-      T[0]=0; /* racine = 0 plutôt que -1, car P[-1] n'existe pas ! */
-      for(v=0;v<Q->n;v++) Q->rep[P[v]][t]=P[T[v]]; /* copie et permute le père */
-      Q->rep[P[0]][t]=-1; /* père de la racine = -1 */
-      if(++t<k) Permute(P,Q->n); /* si pas fini, on permute aléatoirement P */
+    for(t=0;t<k;){ // pour chaque arbre
+      Dyck(T,Q->n-1,1,DYCK_TREE); // calcule un arbre aléatoire T
+      T[0]=0; // racine = 0 plutôt que -1, car P[-1] n'existe pas !
+      for(v=0;v<Q->n;v++) Q->rep[P[v]][t]=P[T[v]]; // copie et permute le père
+      Q->rep[P[0]][t]=-1; // père de la racine = -1
+      if(++t<k) Permute(P,Q->n); // si pas fini, on permute aléatoirement P
     }
 
     free(T);
@@ -824,19 +824,19 @@ int cactus(query* Q)
     int u,z,t;
     Q->k=2; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,2);
-    NALLOC(int,T,Q->n); /* T=arbre DFS aléatoire */
-    Dyck(T,Q->n-1,1,DYCK_TREE); /* calcule un arbre DFS aléatoire T */
-    for(u=0;u<Q->n;u++) Q->rep[u][0]=T[u],Q->rep[u][1]=-1; /* père0 = T[u], père1 = -1 au départ */
-    for(u=1;u<Q->n;u++){ /* parcourt les sommets u de T selon le DFS, sauf la racine */
-      if(u-T[u]>1){ /* ici u démarre une nouvelle branche */
-        z=u-1; /* z=dernier sommet de la branche précédante */
-        t=0; /* t=sommet de la branche vers lequel u va pointer */
+    NALLOC(int,T,Q->n); // T=arbre DFS aléatoire
+    Dyck(T,Q->n-1,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
+    for(u=0;u<Q->n;u++) Q->rep[u][0]=T[u],Q->rep[u][1]=-1; // père0 = T[u], père1 = -1 au départ
+    for(u=1;u<Q->n;u++){ // parcourt les sommets u de T selon le DFS, sauf la racine
+      if(u-T[u]>1){ // ici u démarre une nouvelle branche
+        z=u-1; // z=dernier sommet de la branche précédante
+        t=0; // t=sommet de la branche vers lequel u va pointer
         while(z!=T[u]){
-          if((t==0)&&RANDbit()) t=z; /* u veut choisir z */
-          if((t)&&(Q->rep[z][1]>0)) t=0; /* pas bon, z dessous t à déjà un voisin */
-          z=T[z]; /* sommet suivant de la branche */
+          if((t==0)&&RANDbit()) t=z; // u veut choisir z
+          if((t)&&(Q->rep[z][1]>0)) t=0; // pas bon, z dessous t à déjà un voisin
+          z=T[z]; // sommet suivant de la branche
         }
-        if(t) Q->rep[u][1]=t; /* c'est bon, u peut choisir t */
+        if(t) Q->rep[u][1]=t; // c'est bon, u peut choisir t
       }
     }
     free(T);
@@ -942,24 +942,24 @@ int ktree(query* Q)
   case QUERY_GRAPH:
     return graph_rep(Q);
 
-  case QUERY_INIT:; /* calcule Q->n et Q->rep[i][0..k[ */
+  case QUERY_INIT:; // calcule Q->n et Q->rep[i][0..k[
     int const n=Q->param[0], k=Q->param[1];
     if((k<0)||(n<=k)) RET_n(0);
     SET_n(n);
 
     int t,p,w,x,y,*T;
-    if(Q->param[2]==0) T=Dyck(NULL,Q->n-k-1,1,DYCK_TREE); /* arbre de n-k noeuds */
-    if(Q->param[2]==1) ALLOCZ(T,Q->n-k,_i-1); /* chemin de n-k noeuds */
-    if(Q->param[2]==2) ALLOCZ(T,Q->n-k,0); /* une étoile à n-k noeuds */
+    if(Q->param[2]==0) T=Dyck(NULL,Q->n-k-1,1,DYCK_TREE); // arbre de n-k noeuds
+    if(Q->param[2]==1) ALLOCZ(T,Q->n-k,_i-1); // chemin de n-k noeuds
+    if(Q->param[2]==2) ALLOCZ(T,Q->n-k,0); // une étoile à n-k noeuds
     Q->k=k; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,k); // représentation implicite
 
     /* Chacun des k+1 sommets de la racine (numéros de 0 à k) ont pour
        pères tous les autres sommets (=> clique) */
 
-    for(t=0;t<=k;t++) /* pour les k+1 sommets */
-      for(p=0;p<k;p++) /* pour les k pères 0..k-1 */
-        Q->rep[t][p]=(t+p+1)%(k+1); /* il faut sauter t */
+    for(t=0;t<=k;t++) // pour les k+1 sommets
+      for(p=0;p<k;p++) // pour les k pères 0..k-1
+        Q->rep[t][p]=(t+p+1)%(k+1); // il faut sauter t
 
     /* On utilise le fait que les noeuds de T forment un DFS. En
        traitant les sommets dans l'ordre on est sûr que le père est
@@ -967,20 +967,19 @@ int ktree(query* Q)
 
     for(t=k+1;t<Q->n;t++){ /* on démarre à k+1, les k+1 sommets de la racine sont
                               déjà traités, tout sommet a donc une racine */
-      p=T[t-k]; /* p=noeud père du sommet t du graphe */
-      w=randomu(k+1); /* indice d'un des sommets du noeud père qui ne sera pas choisi */
-      p += k; /* p=nom réel du père dans le graphe */
-      Q->rep[t][0]=p; /* remplit avec le père lui-même */
-      x=0; /* x=indice des pères pour Q->rep[p], x=0..k-1 */
-      y=(w>0); /* y=prochain indice des pères pour Q->rep[t]. Si w=0 on
-                  saute le père */
+      p=T[t-k]; // p=noeud père du sommet t du graphe
+      w=randomu(k+1); // indice d'un des sommets du noeud père qui ne sera pas choisi
+      p += k; // p=nom réel du père dans le graphe
+      Q->rep[t][0]=p; // remplit avec le père lui-même
+      x=0; // x=indice des pères pour Q->rep[p], x=0..k-1
+      y=(w>0); // y=prochain indice des pères pour Q->rep[t]. Si w=0 on saute le père
       while(x<k){
         Q->rep[t][y++]=Q->rep[p][x++];
         if(w==x) y--;
       }
     }
 
-    free(T);  /* libère l'arbre */
+    free(T);  // libère l'arbre
     return 0;
   }
 
@@ -1003,7 +1002,7 @@ int permutation(query* Q)
     sprintf(Q->name,"(%i,%i)",Q->i,Q->wrap[Q->i]);
     return 0;
 
-  case QUERY_INIT: /* permutation aléatoire de [0,n[ dans Q->wrap */
+  case QUERY_INIT: // permutation aléatoire de [0,n[ dans Q->wrap
     SET_n(Q->param[0]);
     ALLOCZ(Q->wrap,Q->n,_i);
     Permute(Q->wrap,Q->n);
@@ -1037,7 +1036,7 @@ int interval(query* Q)
     int const m=(Q->n<<1);
     int k, x;
 
-    /* génère un intervalle Q->rep[k] pour k, [a,b] dans [0,2n[ avec a<=b */
+    // génère un intervalle Q->rep[k] pour k, [a,b] dans [0,2n[ avec a<=b
     ALLOC2(Q->rep,Q->n,2);
     for(k=0;k<Q->n;k++){
       x=randomu(m);
@@ -1103,9 +1102,9 @@ int sat(query* Q)
     return 0;
 
   case QUERY_ADJ:
-    if(Q->j<n2) RET_a(((Q->j==Q->i+1)&&(Q->j&1))); /* i-j et j impaire */
-    if(Q->i>=n2) RET_a((Q->j-Q->i<=k)); /* i et j dans la même clique ? */
-    RET_a((Q->rep[Q->j][0]==Q->i)); /* i dans le matching et j dans une clique */
+    if(Q->j<n2) RET_a(((Q->j==Q->i+1)&&(Q->j&1))); // i-j et j impaire
+    if(Q->i>=n2) RET_a((Q->j-Q->i<=k)); // i et j dans la même clique ?
+    RET_a((Q->rep[Q->j][0]==Q->i)); // i dans le matching et j dans une clique
   }
 
   return 1;
@@ -1130,17 +1129,17 @@ int gpetersen(query* Q)
       RET_n(2*n);
 
     case QUERY_ADJ:
-      /* u_i-v_i */
+      // u_i-v_i
       if(Q->j==Q->i+n) RET_a(1);
 
-      /* sinon, cas fréquent, pas d'arête entre u_i et v_j */
+      // sinon, cas fréquent, pas d'arête entre u_i et v_j
       if((Q->i<n)&&(n<=Q->j)) RET_a(0);
 
-      /* u_i-u_{i+1 mod n}, ici i<j<n */
+      // u_i-u_{i+1 mod n}, ici i<j<n
       if(Q->i<n) RET_a((Q->j==(Q->i+1)%n)||(Q->i==(Q->j+1)%n));
 
-      /* v_i-v_{i+r mod n} */
-      /* ici i,j<n mais j<i possible*/
+      // v_i-v_{i+r mod n}
+      // ici i,j<n mais j<i possible
       RET_a((Q->j-n==(Q->i+r)%n)||(Q->i-n==(Q->j+r)%n));
   }
 
@@ -1239,7 +1238,7 @@ int turan(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if((n<0)||(r<=0)||(n<r)) RET_error(6); /* il faut n>=r>0 */
+    if((n<0)||(r<=0)||(n<r)) RET_error(6); // il faut n>=r>0
     RET_n(n);
 
   case QUERY_ADJ:
@@ -1269,14 +1268,14 @@ int kneser(query* Q)
 
   case QUERY_INIT:
     if((n<0)||(k<0)||(k>n)) RET_n(0);
-    SET_n(Binom(n,k)); /* on a besoin de Q->n pour allouer Q->rep */
-    ALLOC2(Q->rep,Q->n,k); /* on connaît Q->n */
-    if(Q->n==1) return 0; /* si Q->n=1, fin: graphe à 1 sommet */
+    SET_n(Binom(n,k)); // on a besoin de Q->n pour allouer Q->rep
+    ALLOC2(Q->rep,Q->n,k); // on connaît Q->n
+    if(Q->n==1) return 0; // si Q->n=1, fin: graphe à 1 sommet
     NALLOC(int,S,k);
-    NextSet(S,-1,k); /* premier sous-ensemble */
-    for(x=0;x<Q->n;x++){ /* pour tous les sommets x du graphe */
-      for(y=0;y<k;y++) Q->rep[x][y]=S[y]; /* copie dans Q->rep[x] */
-      NextSet(S,n,k); /* sous-ensemble suivant */
+    NextSet(S,-1,k); // premier sous-ensemble
+    for(x=0;x<Q->n;x++){ // pour tous les sommets x du graphe
+      for(y=0;y<k;y++) Q->rep[x][y]=S[y]; // copie dans Q->rep[x]
+      NextSet(S,n,k); // sous-ensemble suivant
     }
     free(S);
     return 0;
@@ -1287,7 +1286,7 @@ int kneser(query* Q)
       L'algorithme ici est en O(k) en utilisant le fait que les
       éléments de Q->rep sont rangés dans l'ordre croissant.
     */
-    v=x=y=0; /* indices pour i et j, v=nb d'élements commun */
+    v=x=y=0; // indices pour i et j, v=nb d'élements commun
 
     while((x<k)&&(y<k)&&(v<=r))
       if(Q->rep[Q->i][x]==Q->rep[Q->j][y]) v++,x++,y++;
@@ -1321,12 +1320,12 @@ int rig(query* Q)
     SET_n(Q->param[0]);
     double const p=Q->dparam[0];
     k=Q->param[1];
-    NALLOC(int,S,k+1); /* ensemble S[1...k] temporaire pour un sommet */
+    NALLOC(int,S,k+1); // ensemble S[1...k] temporaire pour un sommet
     ALLOC(Q->rep,Q->n);
-    for(x=0;x<Q->n;x++){ /* pour chaque sommet x */
-      t=0; for(y=1;y<=k;y++) if(RAND01()<p) S[++t]=y; /* t=taille de S */
-      ALLOC(Q->rep[x],t+1); /* espace pour le sommet x */
-      Q->rep[x][0]=t; /* écrit S dans Q->rep[x][1...t] */
+    for(x=0;x<Q->n;x++){ // pour chaque sommet x
+      t=0; for(y=1;y<=k;y++) if(RAND01()<p) S[++t]=y; // t=taille de S
+      ALLOC(Q->rep[x],t+1); // espace pour le sommet x
+      Q->rep[x][0]=t; // écrit S dans Q->rep[x][1...t]
       for(y=1;y<=t;y++) Q->rep[x][y]=S[y];
     }
     free(S);
@@ -1339,9 +1338,9 @@ int rig(query* Q)
       que les éléments de Q->rep sont rangés dans un ordre croissant.
     */
 
-    x=y=1; /* indices pour les ensemble de i et j */
-    k=Q->rep[Q->i][0]; /* taille de l'ensemble de i */
-    t=Q->rep[Q->i][0]; /* taille de l'ensemble de j */
+    x=y=1; // indices pour les ensemble de i et j
+    k=Q->rep[Q->i][0]; // taille de l'ensemble de i
+    t=Q->rep[Q->i][0]; // taille de l'ensemble de j
 
     while((x<=k)&&(y<=t)){
       if(Q->rep[Q->i][x]==Q->rep[Q->j][y]) RET_a(1);
@@ -1441,16 +1440,16 @@ int expander(query* Q)
 
   case QUERY_INIT:
     SET_n(Q->param[0]);
-    int k=Q->param[1]; if(k<1) RET_n(0); /* k>0 */
+    int k=Q->param[1]; if(k<1) RET_n(0); // k>0
     Q->k=k; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,k);
-    NALLOCZ(int,T,Q->n,_i); /* tableau pour une permutation aléatoire */
+    NALLOCZ(int,T,Q->n,_i); // tableau pour une permutation aléatoire
 
     int c,t;
-    for(c=0;c<k;){ /* répète k fois, pour chaque cycle */
-      for(t=0;t<Q->n;t++) Q->rep[T[t]][c]=T[(t+1)%Q->n]; /* suit et copie le cycle c */
-      if(++c<k) Permute(T,Q->n-1); /* permutation aléatoire (inutile le dernier coup) */
-      /* seul Q->n-1 éléments ont besoin d'être permutés (permutation circulaire) */
+    for(c=0;c<k;){ // répète k fois, pour chaque cycle
+      for(t=0;t<Q->n;t++) Q->rep[T[t]][c]=T[(t+1)%Q->n]; // suit et copie le cycle c
+      if(++c<k) Permute(T,Q->n-1); // permutation aléatoire (inutile le dernier coup)
+      // seul Q->n-1 éléments ont besoin d'être permutés (permutation circulaire)
     }
 
     free(T);
@@ -1471,7 +1470,7 @@ int margulis(query* Q)
     return 0;
 
   case QUERY_INIT:;
-    if(n<1) RET_n(0); /* n>0 */
+    if(n<1) RET_n(0); // n>0
     SET_n(n*n);
     return 0;
 

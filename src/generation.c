@@ -4,16 +4,15 @@
 #include "graph_output.h"
 
 
-int InitVertex(query const* Q, double p)
+int GenVertices(query const* Q)
 /*
   Remplit le tableau GRAPH.V[i] donnant l'étiquette finale du sommet i et
-  supprime certains des Q->n sommets suivant la valeur p. Si p<0, alors
-  on supprime exactement |p| sommets. Utilise aussi SETT.shift. Si Q->permute
-  est vrai GRAPH.V[] est remplit d'une permutation aléatoire de
-  SETT.shift+[0,n[. Si GRAPH.V[i]=-1 cela signifie que i a été supprimé (p). La
-  fonction retourne le nombre final de sommets du graphe, c'est-à-dire
-  le nombre d'étiquettes >=0. Si k sommets ont été supprimés, alors
-  les valeurs de GRAPH.V[] sont dans SETT.shift+[0,n-k[.
+  supprime certains des Q->n sommets suivant les valeurs Q->delv et Q->delv_n.
+  Utilise aussi SETT.shift. Si Q->permute est vrai GRAPH.V[] est remplit d'une
+  permutation aléatoire de SETT.shift+[0,n[. Si GRAPH.V[i]=-1 cela signifie
+  que i a été supprimé (p). La fonction retourne le nombre final de sommets
+  du graphe, c'est-à-dire le nombre d'étiquettes >=0. Si k sommets ont été
+  supprimés, alors les valeurs de GRAPH.V[] sont dans SETT.shift+[0,n-k[.
 
   Initialise aussi le tableau GRAPH.VF[j], avec j=0...n-k, de sorte que
   GRAPH.VF[j]=i si GRAPH.VF[i] est le j-ème sommet non supprimé. Il est important
@@ -22,32 +21,33 @@ int InitVertex(query const* Q, double p)
 */
 {
   int const n = Q->n;
-  int i,j,r; // r=n-(nb de sommets supprimés)
+  int i,j,r=n; // r=n-(nb de sommets supprimés)
 
   /* supprime les sommets */
 
-  if(p<0){ // ici on en supprime exactement |p| sommets
+  if(Q->delv_n){ // on supprime exactement Q->delv_n sommets
     for(i=0;i<n;i++) GRAPH.VF[i]=i; // on va se servir temporairement de GRAPH.VF
-    r=-(int)p;  // les r premières valeurs de GRAPH.VF seront les sommets à supprimer
-    r=min(r,n); // r ne doit pas dépasser n
+    // les r premières valeurs de GRAPH.VF seront les sommets à supprimer
+    r=min(Q->delv_n,n); // r ne doit pas dépasser n
     for(i=0;i<r;i++){
       j=i+randomu(n-i); // ressemble à Permute() mais pas tout à fait !
       SWAP(GRAPH.VF[i],GRAPH.VF[j]);
     }
     for(i=0;i<r;i++) GRAPH.V[GRAPH.VF[i]]=-1; // on supprime ces r sommets
     for(i=r=0;i<n;i++) // on remplit GRAPH.V et GRAPH.VF
-      if(GRAPH.V[i]>=0) { GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
+      if(GRAPH.V[i]>=0){ GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
   }
-  else{ // ici on supprime chacun des n sommets avec proba p
-    long const seuil=(double)p*(double)RAND_MAX;
+  if(Q->delv>0.){ // on supprime chaque sommet avec proba Q->delv
+    long const seuil=Q->delv*RAND_MAX;
     for(i=r=0;i<n;i++)
-      if(random()<=seuil) GRAPH.V[i]=-1;
-      else { GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
-  } // dans les deux cas r = nombre de sommets restants
+      if(GRAPH.V[i]<0){}
+      else if(random()<=seuil) GRAPH.V[i]=-1;
+      else{ GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
+  }
 
   // réajuste le tableau GRAPH.VF à la taille minimum
-  REALLOC(GRAPH.VF,r);
-  if(Q->permute) Permute(GRAPH.V,n);
+  if(r!=n) REALLOC(GRAPH.VF,r);
+  if(Q->permute) Permute(GRAPH.V,Q->n);
 
   // ne rien faire si SETT.shift=0
   if(SETT.shift>0)
@@ -85,11 +85,14 @@ void GeneratorCore(query* Q)
 
   ALLOC(GRAPH.V,Q->n);       // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
   ALLOC(GRAPH.VF,Q->n);      // GRAPH.VF[j]=indice du j-ème sommet non supprimé
-  GRAPH.NF=InitVertex(Q,Q->delv); // initialise GRAPH.V[i], GRAPH.VF[i] et renvoie GRAPH.NF=#sommets final
+  GRAPH.NF=GenVertices(Q); // initialise GRAPH.V[i], GRAPH.VF[i] et renvoie GRAPH.NF=#sommets final
   ALLOC(GRAPH.INC,Q->n);     // GRAPH.INC[i]=1 ssi i possède un voisin, 0 si sommet isolé
   for(j=0;j<GRAPH.NF;j++) GRAPH.INC[GRAPH.VF[j]]=0; // au départ que des sommets isolés (=deg 0)
 
-  /* constantes pour accélérer les tests de la boucle principale */
+  // initialise le format d'affichage
+  Q->code=QUERY_INIT; Out(Q);
+
+  // constantes pour accélérer les tests de la boucle principale
   long const edge_threshold=(1.-Q->dele)*RAND_MAX, // dans [0,RAND_MAX]
     redirect_threshold=(double)Q->redirect*RAND_MAX; // dans [0,RAND_MAX]
 
@@ -97,13 +100,8 @@ void GeneratorCore(query* Q)
     Génère les adjacences i-j en tenant compte des sommets isolés et
     des sommets supprimés. Les sommets isolés sont affichés en dernier
     à cause de l'option -redirect. On a toujours i<j lorsque l'arête
-    i-j doit être sortie et que Q->directed=0. Si on a Q->fast=1, alors
-    on génère le graphe à partir de Q->G, s'il existe ou si on peut le
-    générer rapidement.
+    i-j doit être sortie et que !Q->directed.
   */
-
-  /* initialise le format d'affichage */
-  Q->code=QUERY_INIT; Out(Q);
 
   if(Q->fast){ // si -fast et Q->G ou QUERY_GRAPH existe
 
@@ -151,7 +149,7 @@ void GeneratorCore(query* Q)
                 }else{ // on redirige l'arête i-j vers i-k
                   k=(random()<=redirect_threshold)? randomu(Q->n) : j;
                   if((GRAPH.V[k]>=0)&&(k!=i)){
-                    /* on affiche l'arête que si k existe et si k<>i.
+                    /* on n'affiche l'arête que si k existe et si k<>i.
                        Attention ! il ne faut toucher ni à i ni à j */
                     GRAPH.INC[i]++; // un voisin de plus pour i
                     GRAPH.INC[k]++; // un voisin de plus pour k

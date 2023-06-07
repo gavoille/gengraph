@@ -160,10 +160,16 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-loop") {
     NextArg("p", "%d", &Q->loop);
   } CASE_ARG("-delv") {
-    NextArg("p", "%lf", &Q->delv);
-    if (Q->delv > 1.) Q->delv = 1.;
+    double p; NextArg("p", "%lf", &p);
+    if (p < 0) {
+      Q->delv_n += (int)-p;
+    } else {
+      Q->delv = 1. - (1. - Q->delv) * p;
+      CheckProba(Q->delv);
+    }
   } CASE_ARG("-dele") {
-    NextArg("p", "%lf", &Q->dele);
+    double p; NextArg("p", "%lf", &p);
+    Q->dele = 1. - (1. - Q->dele) * p;
     CheckProba(Q->dele);
   } CASE_ARG("-redirect") {
     NextArg("p", "%lf", &Q->redirect);

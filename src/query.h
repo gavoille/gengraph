@@ -44,6 +44,7 @@ struct _query {
   bool loadc; // vrai ssi graphe "loadc file"
   double dele; // proba de supprimer une arête
   double delv; // proba de supprimer un sommet
+  int delv_n; // nombre de sommets à supprimer
   double redirect; // proba de rediriger une arête
   point *pos; // coordonnées des points pour les graphes géométriques
 
