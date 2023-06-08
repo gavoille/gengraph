@@ -404,6 +404,14 @@
       window.onresize = updateAsideToc;
       updateAsideToc();
       mainBlock.focus();
+
+      if (location.hash == '#-html-list') {
+        const graphList = document.querySelector('main .toc a[href="#GRAPHES"]').closest('li');
+        for (const item of graphList.querySelectorAll('.collapsed')) {
+          item.classList.remove('collapsed');
+        }
+        mainBlock.scrollTop = graphList.offsetTop;
+      }
     };
   </script>
 </head>

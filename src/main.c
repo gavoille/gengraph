@@ -72,8 +72,9 @@ int main(int argc, cstring argv[])
   query * Qstack[32];
   int Qcur = 0;
   Qstack[Qcur] = new_query();
-  adjacency_t empty;
-  Qstack[Qcur]->adj = &empty; // on initialise la pile avec un graphe vide, pour l'accès à l'aide
+  adjacency_t ring;
+  Qstack[Qcur]->adj = &ring; // on initialise la pile avec un graphe vide, pour l'accès à l'aide
+  Qstack[Qcur]->param[0] = 0;
 
   for (CLI.curArgNum = 1; CLI.curArgNum < CLI.argc; ++CLI.curArgNum) {
     CLI.curArg = CLI.argv[CLI.curArgNum];

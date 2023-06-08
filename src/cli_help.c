@@ -291,6 +291,9 @@ void HelpAPropos(void)
 void ListGraphs(void)
 /* gengraph -list */
 {
+  if (SETT.htmlHelp) {
+    OpenHtmlHelp("-html-list");
+  }
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   CheckError(manual == NULL, 35);
   parser_buf line;

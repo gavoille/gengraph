@@ -34,16 +34,14 @@ int GenVertices(query const* Q)
       SWAP(GRAPH.VF[i],GRAPH.VF[j]);
     }
     for(i=0;i<r;i++) GRAPH.V[GRAPH.VF[i]]=-1; // on supprime ces r sommets
-    for(i=r=0;i<n;i++) // on remplit GRAPH.V et GRAPH.VF
-      if(GRAPH.V[i]>=0){ GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
   }
   if(Q->delv>0.){ // on supprime chaque sommet avec proba Q->delv
     long const seuil=Q->delv*RAND_MAX;
     for(i=r=0;i<n;i++)
-      if(GRAPH.V[i]<0){}
-      else if(random()<=seuil) GRAPH.V[i]=-1;
-      else{ GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
+      if(GRAPH.V[i]>=0 && random()<=seuil) GRAPH.V[i]=-1;
   }
+  for(i=r=0;i<n;i++) // on remplit GRAPH.V et GRAPH.VF
+    if(GRAPH.V[i]>=0){ GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
 
   // réajuste le tableau GRAPH.VF à la taille minimum
   if(r!=n) REALLOC(GRAPH.VF,r);

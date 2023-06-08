@@ -166,12 +166,12 @@ bool ParseQueryMiscOptions(query * Q)
     if (p < 0) {
       Q->delv_n += (int)-p;
     } else {
-      Q->delv = 1. - (1. - Q->delv) * p;
+      Q->delv = 1. - (1. - Q->delv) * (1. - p);
       CheckProba(Q->delv);
     }
   } CASE_ARG("-dele") {
     double p; NextArg("p", "%lf", &p);
-    Q->dele = 1. - (1. - Q->dele) * p;
+    Q->dele = 1. - (1. - Q->dele) * (1. - p);
     CheckProba(Q->dele);
   } CASE_ARG("-redirect") {
     NextArg("p", "%lf", &Q->redirect);

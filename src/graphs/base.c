@@ -2,13 +2,6 @@
 #include "../graph_adjacency.h"
 
 
-int empty(query* Q)
-{
-  if(Q->code==QUERY_INIT) RET_n(0);
-  return 1;
-}
-
-
 int prime(query* Q)
 {
   switch(Q->code){

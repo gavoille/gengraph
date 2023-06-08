@@ -296,7 +296,6 @@ query * ParseGraphArgs(void)
 
     // Graphes de base
       // 0 paramètre utilisateur
-    GRAPH_CONF(empty, ()),
     GRAPH_CONF(tutte, ()),
     GRAPH_CONF(icosahedron, ()),
     GRAPH_CONF(rdodecahedron, ()),

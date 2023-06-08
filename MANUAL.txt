@@ -151,6 +151,9 @@ DESCRIPTION
            fin du programme, ils sont générés et affichés sur la sortie
            standard (comme si la ligne de commande se terminait par des
            ``[[-output]] -``) ;
+         • la pile contient au départ un graphe vide (généré par
+           ``[[empty]] 0``), principalement pour permettre de demander
+           directement une section de l'aide ;
          • les effets des options de la section [[REQUÊTES]] ci-dessous
            s'appliquent aux graphes au sommet de la pile (généralement
            /'/le/'/ graphe au sommet, mais parfois plusieurs).
@@ -211,6 +214,7 @@ OPTIONS
          récupérée en faisant un tube vers une commande telle que ``tee``.
 
          Ex : gengraph
+              gengraph -html -help
               gengraph ? arbre
               gengraph ktree ?
               gengraph gabriel
@@ -243,6 +247,11 @@ OPTIONS
 
          Affiche la version actuelle du générateur, extraite du fichier
          MANUAL.txt.
+
+....  ``-html``
+
+         Utilise l'aide HTML plutôt que l'aide intégrée pour les options
+         ``-help|? [<terme>]``, ``-list`` et les paramètres incorrects.
 
    REQUÊTES
 
