@@ -101,13 +101,18 @@ int main(int argc, cstring argv[])
         }
       } CASE_ARG("-output") {
         cstring filename = NextArg("fichier");
-        int oldStdout = dup(STDOUT_FILENO), fd = creat(filename, 0644);
-        dup2(fd, STDOUT_FILENO); // la sortie standard est redirigée vers le chemin donné en paramètre
-        close(fd);
+        int oldStdout = streq(filename, "-") ? STDOUT_FILENO : dup(STDOUT_FILENO);
+        if (oldStdout != STDOUT_FILENO) {
+          int fd = creat(filename, 0644);
+          dup2(fd, STDOUT_FILENO); // la sortie standard est redirigée vers le chemin donné en paramètre
+          close(fd);
+        }
         ExecQuery(Qstack[Qcur]);
         --Qcur;
-        dup2(oldStdout, STDOUT_FILENO); // le fichier d'origine de la sortie standard reprend son rôle
-        close(oldStdout);
+        if (oldStdout != STDOUT_FILENO) {
+          dup2(oldStdout, STDOUT_FILENO); // le fichier d'origine de la sortie standard reprend son rôle
+          close(oldStdout);
+        }
       } else {
         FatalError(2, CLI.curArg); // option non reconnue
       }

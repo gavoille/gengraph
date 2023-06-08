@@ -10,7 +10,7 @@ also available.
 ## Usage
 
 ```
-gengraph [-help|?|-list|-version]
+gengraph [-html] [-help|?|-list|-version]
 gengraph -help|? <word>
 gengraph <graph>|-<option> [<parameter>]... ?
 gengraph [<graph> [-<option> [<parameter>]...]...]...
@@ -46,7 +46,9 @@ use preferably `gmake` instead of `make`.
 - *(If compiling with glibc version < 2.36)* libbsd
 - Graphviz *(optional)*
 
-The `install` target requires GNU Bash or Zsh.
+The `install` target requires GNU Bash or Zsh. Other targets
+should work with any other POSIX shell; please report a bug if
+it is not the case.
 
 ### Target platforms
 
@@ -69,12 +71,12 @@ make backtrace ARGS="what makes it crash" DEBUGGER="lldb -o"
 
 ```
 make merge
-make split -j
+make split-all -j
 ```
 
 The first command creates the file `gengraph.c` that gathers the contents
 of all files within `src/`, and the manual and changelog files. This is
-because the creator of GenGraph likes working with a single lonely file.
+because the creator of GenGraph likes working with a lonely file.
 
 The second command updates the files in `src/` according to changes in
 `gengraph.c`; more exactly, it *overwrites* the files if their content
@@ -96,7 +98,13 @@ make merge
 awk -f tools/manual-vs-source.awk gengraph.c
 ```
 
-## Contributors
+## Contributing
+
+GenGraph is CeCILL-C licensed, a French license with the same spirit as
+the famous GNU LGPL. You are welcome to report bugs and submit merge
+requests.
+
+### Contributors
 
 - Cyril Gavoille: creator of the project, Professor at the University of Bordeaux
 - Sylvain Chiron: student at the University of Bordeaux, did an internship

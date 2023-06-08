@@ -4,7 +4,7 @@ GenGraph v6.0a (juin 2023) – © Cyril Gavoille
 
 USAGE
 
-      !!! +'+*'*gengraph [-help|?|-list|-version]*'*+'+
+      !!! +'+*'*gengraph [-html] [-help|?|-list|-version]*'*+'+
           +'+*'*gengraph -help|? <mot>*'*+'+
           +'+*'*gengraph <graphe>|-<option> [<paramètre>]... ?*'*+'+
           +'+*'*gengraph [<graphe> [-<option> [<paramètre>]...]...]...*'*+'+
@@ -30,7 +30,7 @@ DESCRIPTION
 
          Aide intégrée.
 
-         Ex : gengraph -help
+         Ex : gengraph -html -help
               gengraph -list | grep "^ " | sort
               gengraph -not ?
               gengraph -xy unique ?
@@ -137,6 +137,23 @@ DESCRIPTION
          représente une famille composée de deux graphes : un chemin à
          deux sommets (d'identifiant 17) ainsi qu'un cycle orienté à
          trois sommets (d'identifiant 22).
+
+   LECTURE DE LA LIGNE DE COMMANDE
+
+         Les lignes de la section [[USAGE]] ci-dessus présentent de
+         manière simplifiée comment utiliser le logiciel. Mais, plus
+         généralement :
+
+         • les paramètres sont lus et traités les uns après les autres,
+           de sorte que chaque paramètre peut impacter le traitement des
+           suivants mais pas des précédents ;
+         • les graphes à construire sont empilés, et s'il en reste à la
+           fin du programme, ils sont générés et affichés sur la sortie
+           standard (comme si la ligne de commande se terminait par des
+           ``[[-output]] -``) ;
+         • les effets des options de la section [[REQUÊTES]] ci-dessous
+           s'appliquent aux graphes au sommet de la pile (généralement
+           /'/le/'/ graphe au sommet, mais parfois plusieurs).
 
    COMMENT FONCTIONNE LE GÉNÉRATEUR ?
 
@@ -371,8 +388,10 @@ OPTIONS
 
          Stocke en mémoire le graphe généré sous la forme d'une liste
          d'adjacence, et lui applique un algorithme. Le graphe est
-         généralement affiché, sauf pour certaines options comme
-         [[``-check maincc``]] ou [[``-check routing``]]. Utiliser
+         ensuite dépilé.
+
+         Le graphe est généralement affiché, sauf avec certaines options
+         comme [[``-check maincc``]] ou [[``-check routing``]]. Utiliser
          ``[[-format]] no`` pour ne pas afficher le graphe généré.
          Cette option nécessite un espace supplémentaire en O(n+m)
          pour le stockage du graphe avant application de l'algorithme.
@@ -924,7 +943,8 @@ OPTIONS
 
 ....  ``-output <fichier>``
 
-            Écrit le graphe dans ``fichier``.
+            Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
+            être ``-`` pour désigner la sortie standard.
 
 ....  ``-discard <n>``
 

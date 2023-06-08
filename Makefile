@@ -47,12 +47,12 @@ clean:
 	echo "Removing directory _build/..."
 	$(RM) -r _build
 
-split: _build/tools/gengraph_c-split _build/tools/gengraph_c-compile
-	_build/tools/gengraph_c-split &&
-		_build/tools/gengraph_c-compile $(MAKE) -$(MAKEFLAGS) CC='$(CC) -fdiagnostics-color'
-split-debug: _build/tools/gengraph_c-split _build/tools/gengraph_c-compile
-	_build/tools/gengraph_c-split &&
-		_build/tools/gengraph_c-compile $(MAKE) -$(MAKEFLAGS) debug CC='$(CC) -fdiagnostics-color'
+split: _build/tools/gengraph_c-split
+	./$<
+split-all: _build/tools/gengraph_c-compile split
+	./$< $(MAKE) -$(MAKEFLAGS) CC='$(CC) -fdiagnostics-color'
+split-debug: _build/tools/gengraph_c-compile split
+	./$< $(MAKE) -$(MAKEFLAGS) debug CC='$(CC) -fdiagnostics-color'
 
 $(BINDIR)/gengraph: $(OBJ) _build/tools/dependencies | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
@@ -144,7 +144,7 @@ install: all
 	}
 	$(call shEsc,INSTALL_BINPATH) $(call shEsc,INSTALL_DATAPATH) $(call shEsc,INSTALL_DOCPATH)
 	$(call shEsc,DESTDIR) PWD='$(subst ','\'',$(CURDIR))'
-	if [ "$$DESTDIR" ]; then DESTDIR="$$DESTDIR"/; fi
+	[ "$$DESTDIR" ] && DESTDIR="$$DESTDIR"/
 	echo
 	if [ ! "$(if $(INSTALL_USE_RELATIVE),y,)" -a \( "$${INSTALL_BINPATH:0:1}" != / -o "$${INSTALL_DATAPATH:0:1}" != / -o "$${INSTALL_DOCPATH:0:1}" != / \) ]; then
 		echo "Some of your installation paths seem not to be absolute."
@@ -154,10 +154,19 @@ install: all
 			[ "$${INSTALL_DOCPATH:0:1}" = "/" ] || INSTALL_DOCPATH="$$PWD/$$INSTALL_DOCPATH"
 		fi
 	fi
+	LANG=$${LANG%%_*}
+	DOC_FILES=_build/gengraph.html
+	for file in README.md LICENSE.md; do
+		if [ -f "$${file%.*}.$$LANG.$${file##*.}" ]; then
+			DOC_FILES="$$DOC_FILES $${file%.*}.$$LANG.$${file##*.}"
+		else
+			DOC_FILES="$$DOC_FILES $$file"
+		fi
+	done
 	echo "Installation configuration:"
 	echo "   _build/gengraph --> $$DESTDIR$$INSTALL_BINPATH"
 	echo "   Data ($(MANUAL)) --> $$DESTDIR$$INSTALL_DATAPATH"
-	echo "   Documentation (gengraph.html) --> $$DESTDIR$$INSTALL_DOCPATH"
+	echo "   Documentation ($$DOC_FILES) --> $$DESTDIR$$INSTALL_DOCPATH"
 	echo "   Use relative paths from program: $(if $(INSTALL_USE_RELATIVE),yes,no)"
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
@@ -174,7 +183,7 @@ install: all
 		mkdir -p "$$DESTDIR$$INSTALL_DATAPATH" &&
 			cp $(MANUAL) "$$DESTDIR$$INSTALL_DATAPATH"
 		mkdir -p "$$DESTDIR$$INSTALL_DOCPATH" &&
-			cp _build/gengraph.html "$$DESTDIR$$INSTALL_DOCPATH/gengraph.html"
+			cp $$DOC_FILES "$$DESTDIR$$INSTALL_DOCPATH"
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as one of these:"
@@ -182,13 +191,14 @@ install: all
 		echo "   make install DESTDIR=gengraph_portable INSTALL_USE_RELATIVE=yes_please INSTALL_PREFIX=."
 		echo "   make install DESTDIR=gengraph_portable INSTALL_USE_RELATIVE=oh_yes_again \\"
 		echo "      INSTALL_BINPATH=gengraph INSTALL_DATAPATH=. INSTALL_DOCPATH=."
+		echo "   make install DESTDIR=some_other_root"
 	fi
 	echo
 
 uninstall:
 	$(call shEsc,INSTALL_BINPATH) $(call shEsc,INSTALL_DATAPATH) $(call shEsc,INSTALL_DOCPATH)
 	$(call shEsc,DESTDIR)
-	if [ "$$DESTDIR" ]; then DESTDIR="$$DESTDIR"/; fi
+	[ "$$DESTDIR" ] && DESTDIR="$$DESTDIR"/
 	echo
 	echo "Uninstallation configuration:"
 	echo "   Remove $$DESTDIR$$INSTALL_BINPATH"

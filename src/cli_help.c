@@ -1,20 +1,26 @@
 #include "cli.h"
+#include "settings.h"
 #include "cli_manual.h"
 
 
-cmd_string GetDataFilePath(cstring filename)
-/* Obtient le chemin vers un fichier de données du programme */
+cmd_string GetFilePath(cstring filename, cstring folder)
+/* Obtient le chemin vers un fichier du programme */
 {
-  extern cstring PATH_TO_ROOT, DATA_PATH;
+  extern cstring PATH_TO_ROOT;
   extern bool PATHS_ARE_RELATIVE;
-  cmd_string filePath;
+  cmd_string filePath, folder2;
+  int len = strlen(folder);
+  if (len > 0 && folder[len - 1] == '/') {
+    --len;
+  }
+  sprintf(folder2.s, "%.*s", len, folder);
   if (PATHS_ARE_RELATIVE) {
     cstring lastSep = strrchr(CLI.argv[0], '/');
     if (lastSep == NULL) {
       lastSep = strrchr(CLI.argv[0], '\\');
     }
     if (lastSep != NULL) {
-      snprintf(filePath.s, CMDMAX, "%.*s/%s/%s/%s", (int)(lastSep - CLI.argv[0]), CLI.argv[0], PATH_TO_ROOT, DATA_PATH, filename);
+      snprintf(filePath.s, CMDMAX, "%.*s/%s/%s/%s", (int)(lastSep - CLI.argv[0]), CLI.argv[0], PATH_TO_ROOT, folder2.s, filename);
       return filePath;
     }
     static bool alreadyWarned = false;
@@ -22,12 +28,38 @@ cmd_string GetDataFilePath(cstring filename)
       CustomWarning("Le programme est compilé pour utiliser des chemins de dossiers relatifs\n"
         "   pour trouver ses fichiers de données, mais il est impossible de trouver\n"
         "   dans quel dossier il se trouve lui-même (aucun / ni \\ dans son chemin d'exécution).\n"
-        "   Les fichiers seront cherchés dans « %s ».\n", DATA_PATH);
+        "   Les fichiers seront cherchés dans « %s ».\n", folder);
       alreadyWarned = true;
     }
   }
-  snprintf(filePath.s, CMDMAX, "%s/%s", DATA_PATH, filename);
+  snprintf(filePath.s, CMDMAX, "%s/%s", folder2.s, filename);
   return filePath;
+}
+
+cmd_string GetDataFilePath(cstring filename)
+/* Obtient le chemin vers un fichier de données du programme */
+{
+  extern cstring DATA_PATH;
+  return GetFilePath(filename, DATA_PATH);
+}
+
+cmd_string GetDocFilePath(cstring filename)
+/* Obtient le chemin vers un fichier de documentation du programme */
+{
+  extern cstring DOC_PATH;
+  return GetFilePath(filename, DOC_PATH);
+}
+
+cmd_string PathToUrl(cstring path)
+{
+  cstring wd = getenv("PWD");
+  cmd_string url;
+  if (path[0] == '/' || path[1] == ':' || wd == NULL) {
+    sprintf(url.s, "file://%s", path);
+  } else {
+    sprintf(url.s, "file://%s/%s", wd, path);
+  }
+  return url;
 }
 
 
@@ -66,6 +98,25 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 }
 #define SetPrintToLess(...) _SetPrintToLess(ARRAY_SIZE((FILE * []){ __VA_ARGS__ }), (FILE * []){ __VA_ARGS__ })
 
+void OpenHtmlHelp(cstring anchor)
+/* Tente d'ouvrir l'aide HTML à l'ancre spécifiée */
+{
+  cmd_string url = PathToUrl(GetDocFilePath("gengraph.html").s);
+  if (anchor != NULL) {
+    sprintf(url.s + strlen(url.s), "#%s", anchor);
+  }
+  cstring dflOpener = getenv("URL_OPENER");
+  if (dflOpener != NULL) {
+    execlp(dflOpener, dflOpener, url.s, NULL);
+    execl(dflOpener, dflOpener, url.s, NULL);
+  }
+  cstring const urlOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
+  for (int num = 0; num < ARRAY_SIZE(urlOpeners); ++num) { // on en essaie plein
+    execlp(urlOpeners[num], urlOpeners[num], url.s, NULL);
+  }
+  FatalError(10);
+}
+
 
 void HelpOnSection(void)
 /*
@@ -79,6 +130,9 @@ void HelpOnSection(void)
     posOut += sprintf(headingToFind.s + posOut, " %s", CLI.argv[CLI.argsStack[num]]);
   }
   parser_buf idToFind = gen_id(headingToFind.s); // on filtre les titres avec gen_id() avant de les comparer
+  if (SETT.htmlHelp) {
+    OpenHtmlHelp(idToFind.s);
+  }
   int idLen = strlen(idToFind.s),
     headingLevel = 2 + CLI.argsStackLen, prefixLen = heading_prefixes_len[headingLevel];
 
@@ -167,6 +221,9 @@ void CheckHelp(int level)
 void Help(void)
 /* Affiche l'aide complète. */
 {
+  if (SETT.htmlHelp) {
+    OpenHtmlHelp(NULL);
+  }
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb"),
     * history = fopen(GetDataFilePath("CHANGELOG.txt").s, "rb");
   CheckError(manual == NULL || history == NULL, 35);

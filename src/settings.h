@@ -38,6 +38,8 @@ typedef struct {
   int XYsurface[SURFACEMAX]; // signature de la surface
   int vSize; // code pour la taille des sommets
   int vColor; // code pour la couleur les sommets
+
+  bool htmlHelp; // -html
 } settings;
 
 extern settings SETT;

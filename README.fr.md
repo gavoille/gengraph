@@ -11,7 +11,7 @@ utilisant [vis.js](http://visjs.org/).
 ## Utilisation
 
 ```
-gengraph [-help|?|-list|-version]
+gengraph [-html] [-help|?|-list|-version]
 gengraph -help|? <mot>
 gengraph <graphe>|-<option> [<paramètre>]... ?
 gengraph [<graphe> [-<option> [<paramètre>]...]...]...
@@ -35,7 +35,7 @@ destination de l’installation.
 
 Utilisez la cible `uninstall` pour désinstaller le programme.
 
-Sur macOS (et peut-être les autres systèmes basés sur BSD),
+Sur macOS (et éventuellement les autres systèmes basés sur BSD),
 utilisez de préférence `gmake` à la place de `make`.
 
 ### Dépendances
@@ -47,7 +47,9 @@ utilisez de préférence `gmake` à la place de `make`.
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
 - Graphviz *(optionnel)*
 
-La cible `install` requiert GNU Bash ou bien Zsh.
+La cible `install` requiert GNU Bash ou bien Zsh. Les autres
+cibles sont censées fonctionner avec n’importe quel shell POSIX ;
+si ce n’est pas le cas, ouvrez un ticket pour signaler le bogue.
 
 ### Plateformes
 
@@ -70,7 +72,7 @@ make backtrace ARGS="ce qui fait planter" DEBUGGER="lldb -o"
 
 ```
 make merge
-make split -j
+make split-all -j
 ```
 
 La première commande crée le fichier `gengraph.c` par concaténation de
@@ -99,7 +101,13 @@ make merge
 awk -f tools/manual-vs-source.awk gengraph.c
 ```
 
-## Contributeurs
+## Contribuer
+
+GenGraph est sous licence CeCILL-C, une licence française dans le même
+esprit que la célèbre GNU LGPL. Les rapports de bogue et demandes de
+fusion sont les bienvenus.
+
+### Contributeurs
 
 - Cyril Gavoille : créateur du projet, Professeur au LaBRI, Université de Bordeaux
 - Sylvain Chiron : étudiant à l’Université de Bordeaux, a fait un stage

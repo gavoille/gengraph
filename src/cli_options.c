@@ -21,6 +21,8 @@ bool ParseMiscOptions(void)
     ListGraphs();
   } CASE_ARG("-version") {
     Version();
+  } CASE_ARG("-html") {
+    SETT.htmlHelp = true;
 
   // Raccourcis
   } CASE_ARG("-visu") {

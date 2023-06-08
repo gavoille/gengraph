@@ -64,7 +64,7 @@ void FatalError(int errorCode, ...)
       "ouverture du fichier « %s » impossible.",
       "tableau de coordonnées inexistant.",
       "paramètre de -vcolor non reconnu.",
-      "---- inutilisé ----",
+      "impossible d'ouvrir le navigateur, veuillez indiquer la commande dans la variable d'environnement URL_OPENER.",
     // 11
       "le graphe doit être connexe.",
       "paramètre de -check non reconnu.",
