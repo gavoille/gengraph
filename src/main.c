@@ -8,6 +8,7 @@
 
 #include "settings.h"
 #include "util.h"
+#include "graphs/graphs.h"
 #include "graph_output.h"
 #include "check.h"
 #include "cli_options.h"
@@ -69,11 +70,11 @@ int main(int argc, cstring argv[])
   SETT.seed = arc4random() & 0xFFFF; // initialisation vraiment aléatoire sur 16 bits
   srandom(SETT.seed); // graine sur 16 bits plus facile à recopier à la main
 
-  query * Qstack[32];
-  int Qcur = 0;
-  Qstack[Qcur] = new_query();
-  adjacency_t ring;
-  Qstack[Qcur]->adj = &ring; // on initialise la pile avec un graphe vide, pour l'accès à l'aide
+  query * Qstack[32]; // pile des graphes
+  int Qcur = 0, // indice de l’élément actuel de la pile
+    Qbottom = 1; // par défaut, on envisage de ne pas traiter le graphe vide initialisé ci-dessous
+  Qstack[Qcur] = new_query(); // on initialise la pile avec un graphe vide, pour l'accès à l'aide
+  Qstack[Qcur]->adj = &ring;
   Qstack[Qcur]->param[0] = 0;
 
   for (CLI.curArgNum = 1; CLI.curArgNum < CLI.argc; ++CLI.curArgNum) {
@@ -104,6 +105,7 @@ int main(int argc, cstring argv[])
         cstring filename = NextArg("fichier");
         int oldStdout = streq(filename, "-") ? STDOUT_FILENO : dup(STDOUT_FILENO);
         if (oldStdout != STDOUT_FILENO) {
+          fflush(stdout);
           int fd = creat(filename, 0644);
           dup2(fd, STDOUT_FILENO); // la sortie standard est redirigée vers le chemin donné en paramètre
           close(fd);
@@ -111,6 +113,7 @@ int main(int argc, cstring argv[])
         ExecQuery(Qstack[Qcur]);
         --Qcur;
         if (oldStdout != STDOUT_FILENO) {
+          fflush(stdout);
           dup2(oldStdout, STDOUT_FILENO); // le fichier d'origine de la sortie standard reprend son rôle
           close(oldStdout);
         }
@@ -118,6 +121,7 @@ int main(int argc, cstring argv[])
         FatalError(2, CLI.curArg); // option non reconnue
       }
     } else {
+      if (Qcur < 0) Qbottom = 0; // le graphe vide initial a été dépilé
       ++Qcur;
       if (Qcur >= ARRAY_SIZE(Qstack)) {
         FatalError(4, ARRAY_SIZE(Qstack), CLI.curArgNum, CLI.curArg);
@@ -129,7 +133,7 @@ int main(int argc, cstring argv[])
     }
   }
 
-  while (Qcur >= 0) {
+  while (Qcur >= Qbottom) {
     ExecQuery(Qstack[Qcur]);
     --Qcur;
   }

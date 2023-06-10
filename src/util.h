@@ -15,15 +15,22 @@
 
 /*
   Pris de https://c-faq.com/misc/bitsets.html pour la manipulation de bits
-  dans un tableau de uint64_t avec 62 bits utilisés par case (en cohérence avec RAND62)
+  dans un tableau d'entiers.
 */
-#define BITMASK(b) ((uint64_t)1 << ((b) % 62))
-#define BITSLOT(b) ((b) / 62)
+#define BITMASK(b) ((bits_t)1 << ((b) % BITS_PER_SLOT))
+#define BITSLOT(b) ((b) / BITS_PER_SLOT)
 #define BITSET(arr, b) ((void)((arr)[BITSLOT(b)] |= BITMASK(b)))
 #define BITCLEAR(arr, b) ((void)((arr)[BITSLOT(b)] &= ~BITMASK(b)))
 #define BITSETTO(arr, b, val) (val ? BITSET(arr, b) : BITCLEAR(arr, b))
 #define BITTEST(arr, b) (((arr)[BITSLOT(b)] & BITMASK(b)) != 0)
-#define BITNSLOTS(nb) ((nb + 61) / 62)
+#define BITNSLOTS(nb) (((nb) + (BITS_PER_SLOT - 1)) / BITS_PER_SLOT)
+
+/*
+  Par défaut, on utilise 31 bits (en cohérence avec random()) dans des cases de uint32_t.
+  Cela peut être outrepassé localement avec #undef, #define et typedef.
+*/
+#define BITS_PER_SLOT 31
+typedef uint32_t bits_t;
 
 
 /*

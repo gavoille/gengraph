@@ -151,12 +151,20 @@ DESCRIPTION
            fin du programme, ils sont générés et affichés sur la sortie
            standard (comme si la ligne de commande se terminait par des
            ``[[-output]] -``) ;
-         • la pile contient au départ un graphe vide (généré par
-           ``[[empty]] 0``), principalement pour permettre de demander
-           directement une section de l'aide ;
          • les effets des options de la section [[REQUÊTES]] ci-dessous
-           s'appliquent aux graphes au sommet de la pile (généralement
+           s'appliquent aux graphes au sommet de la pile (principalement
            /'/le/'/ graphe au sommet, mais parfois plusieurs).
+
+         Il y a une subtilité susceptible de rendre certaines erreurs
+         plus difficiles à comprendre : la pile contient au départ un
+         graphe vide (généré par ``[[empty]] 0``). Cela sert
+         principalement à permettre de demander directement l'aide sur
+         une option sans avoir à entrer un nom de graphe (ainsi, par
+         exemple, ``gengraph [[-discard]] 1 [[-check routing]] ?`` ne
+         fonctionne pas). Cependant, ce graphe n'est par défaut pas
+         consommé (c'est important si le dernier format activé est un
+         autre format que celui par défaut). Les scripts ne devraient
+         jamais utiliser ce graphe vide.
 
    COMMENT FONCTIONNE LE GÉNÉRATEUR ?
 
@@ -187,7 +195,7 @@ DESCRIPTION
          en œuvre.
 
          Le programme ``less`` est parfois sollicité pour l'affichage de l'aide
-         en ligne de commande (dite aide intégrée), mais il n’est pas requis.
+         en ligne de commande (dite aide intégrée), mais il n'est pas requis.
          Dans tous les cas, il est possible de rediriger la sortie avec un tube
          (``|``) dans la commande, vers ``less -RS``, ``tee`` ou autre.
 
