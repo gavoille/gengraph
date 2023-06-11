@@ -25,7 +25,7 @@ An HTML-generated version is also available, built as
 ## Compile and install
 
 ```
-make -j5
+make -j9
 sudo make install
 ```
 
@@ -61,7 +61,7 @@ GenGraph has been compiled and tested on:
 ## Debug
 
 ```
-make debug -j5 run ARGS="let’s experiment"
+make debug -j9 run ARGS="let’s experiment"
 make backtrace ARGS="what makes it crash" DEBUGGER="lldb -o"
 ```
 
@@ -101,9 +101,8 @@ awk -f tools/manual-vs-source.awk gengraph.c
 
 ## Contributing
 
-GenGraph is CeCILL-C licensed, a French license with the same spirit as
-the famous GNU LGPL. You are welcome to report bugs and submit merge
-requests.
+GenGraph is licensed under CeCILL-C, a French license with the same spirit
+as the GNU LGPL. You are welcome to report bugs and submit merge requests.
 
 ### Contributors
 

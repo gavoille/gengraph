@@ -5,6 +5,8 @@
 #include "check.h"
 #include "color.h"
 
+#include <ctype.h>
+
 
 bool ParseMiscOptions(void)
 {
@@ -23,14 +25,6 @@ bool ParseMiscOptions(void)
     Version();
   } CASE_ARG("-html") {
     SETT.htmlHelp = true;
-
-  // Raccourcis
-  } CASE_ARG("-visu") {
-    Visu();
-  } CASE_ARG("-visuh") {
-    Visuh();
-  } CASE_ARG("-maincc") {
-    MainCC();
 
   // Autres
 
@@ -116,7 +110,7 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-format") {
     #define fmt(f) [F_##f] = #f
     int format = str_pos_in(NextArg("type"),
-        { fmt(standard), fmt(xy), fmt(no), fmt(dot), fmt(userdot), fmt(html), fmt(matrix), fmt(smatrix), fmt(list) });
+        { fmt(simple), fmt(xy), fmt(no), fmt(dot), fmt(userdot), fmt(html), fmt(matrix), fmt(smatrix), fmt(list) });
     #undef fmt
     if (format >= 0) {
       SETT.format = format;
@@ -125,6 +119,8 @@ bool ParseMiscOptions(void)
       } else if (format == F_matrix || format == F_smatrix || format == F_list) {
         CHECK.mode = max(CHECK.mode, CHECK_ON);
       }
+    } CASE_ARG_2("simple", "default") {
+      SETT.format = F_simple;
     } else if (has_prefix(CLI.curArg, "dot-")) {
       SETT.format = F_dot;
       VIEW.dot.format = CLI.curArg + strlen("dot-");
@@ -193,6 +189,100 @@ bool ParseQueryMiscOptions(query * Q)
       NextArg("p", "%d", &SETT.normPoly);
       if (SETT.normPoly < 3) SETT.norm = NORM_L2;
     }
+
+  } else {
+    return false; // aucune option correspondante
+  }
+
+  return true;
+}
+
+
+void ExecQueryWrapped(query * Qstack[], int * Qcur, cstring filename)
+{
+  int oldStdout = streq(filename, "-") ? STDOUT_FILENO : dup(STDOUT_FILENO);
+  if (oldStdout != STDOUT_FILENO) {
+    fflush(stdout);
+    int fd = creat(filename, 0644);
+    dup2(fd, STDOUT_FILENO); // la sortie standard est redirigée vers le chemin donné en paramètre
+    close(fd);
+  }
+  ExecQuery(Qstack[*Qcur]);
+  --*Qcur;
+  if (oldStdout != STDOUT_FILENO) {
+    fflush(stdout);
+    dup2(oldStdout, STDOUT_FILENO); // le fichier d'origine de la sortie standard reprend son rôle
+    close(oldStdout);
+  }
+}
+
+void OpenFile(cstring filePath)
+{
+  cstring dflOpener = getenv("FILE_OPENER");
+  if (dflOpener != NULL) {
+    execlp(dflOpener, dflOpener, filePath, NULL);
+    execl(dflOpener, dflOpener, filePath, NULL);
+  }
+  cstring const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
+  for (int num = 0; num < ARRAY_SIZE(fileOpeners); ++num) { // on en essaie plein
+    execlp(fileOpeners[num], fileOpeners[num], filePath, NULL);
+  }
+  FatalError(24);
+}
+
+bool ParseStackOptions(query * Qstack[], int * Qcur)
+{
+  if (false) {
+
+  // Manipulation de la pile
+  } CASE_ARG("-discard") {
+    int n; NextArg("n", "%d", &n);
+    while (n > 0 && *Qcur >= 0) {
+      free_query(Qstack[*Qcur]);
+      --n;
+      --*Qcur;
+    }
+  } CASE_ARG("-dup") {
+    ++*Qcur;
+    if (*Qcur >= Q_STACK_LEN) {
+      FatalError(4, Q_STACK_LEN, CLI.curArgNum, CLI.curArg);
+    }
+    Qstack[*Qcur] = clone_query(Qstack[*Qcur - 1]);
+
+  // Exécution de requête
+  } CASE_ARG("-output") {
+    ExecQueryWrapped(Qstack, Qcur, NextArg("fichier"));
+
+  // Raccourcis causant la fin du programme
+  } CASE_ARG("-visu") { // -format dot-pdf -output g.pdf && open g.pdf
+    if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après -visu ne sont pas traités.");
+    if (SETT.format != F_userdot) SETT.format = F_dot;
+    VIEW.dot.format = "pdf";
+    ExecQueryWrapped(Qstack, Qcur, "g.pdf");
+    OpenFile("g.pdf");
+  } CASE_ARG("-visuh") { // -format html -output g.html && open g.html
+    if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après -visuh ne sont pas traités.");
+    SETT.format = F_html;
+    ExecQueryWrapped(Qstack, Qcur, "g.html");
+    OpenFile("g.html");
+  } CASE_ARG("-visu2") { // -format dot-<ext> -output <fichier>.<ext> && open g.pdf
+    cstring filename = NextArg("fichier"), lastDot = strrchr(filename, '.');
+    if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après « -visu2 %s » ne sont pas traités.", filename);
+    char ext[strlen(filename) + 1];
+    strcpy(ext, lastDot == NULL ? filename : lastDot + 1);
+    for (int i = 0; ext[i]; ++i) ext[i] = tolower(ext[i]);
+    if (streq(ext, "html") || streq(ext, "htm")) SETT.format = F_html;
+    else {
+      if (SETT.format != F_userdot) SETT.format = F_dot;
+      VIEW.dot.format = streq(ext, "dot") ? NULL : ext;
+    }
+    ExecQueryWrapped(Qstack, Qcur, filename);
+    OpenFile(filename);
+    VIEW.dot.format = NULL;
+
+  // Autres raccourcis
+  } CASE_ARG("-maincc") { // -check maincc | load - -fast
+    MainCC();
 
   } else {
     return false; // aucune option correspondante

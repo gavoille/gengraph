@@ -64,7 +64,7 @@ void FatalError(int errorCode, ...)
       "ouverture du fichier « %s » impossible.",
       "tableau de coordonnées inexistant.",
       "paramètre de -vcolor non reconnu.",
-      "impossible d'ouvrir le navigateur, veuillez indiquer la commande dans la variable d'environnement URL_OPENER.",
+      "impossible d'ouvrir le lien, veuillez indiquer la commande dans la variable d'environnement URL_OPENER.",
     // 11
       "le graphe doit être connexe.",
       "paramètre de -check non reconnu.",
@@ -80,7 +80,7 @@ void FatalError(int errorCode, ...)
       "code inconnu dans la fonction SortInt().",
       "sommet de valeur négative dans le format standard.",
       "code inconnu dans la fonction routing_test().",
-      "option -visu incompatible avec -format no.",
+      "impossible d'ouvrir le fichier, veuillez indiquer la commande dans la variable d'environnement FILE_OPENER.",
       "la variante -fast n'est pas implémentée pour ce graphe.",
       "impossible de démarrer un autre programme (nécessaire pour « %s »).",
       "impossible de lancer le programme « %s » (introuvable, accès non autorisé…).",
@@ -91,7 +91,7 @@ void FatalError(int errorCode, ...)
       "le graphe doit être simple et non orienté, essayez -check info.",
       "problème dans la génération du graphe.",
       "dépassement arithmétique.",
-      "---- inutilisé ----",
+      "processus enfant « %s » terminé avec le code d'erreur %d.",
       "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",
       "le graphe doit comporter au moins une arête.",
       "sommet n'appartenant pas au graphe.",
@@ -155,21 +155,12 @@ cmd_string MakeCMD(int beg, int end)
 }
 
 
-enum { CMD_VISU, CMD_VISUH, CMD_MAINCC };
+enum { CMD_MAINCC };
 
 void ExtendCmd(int manner)
 {
-  CheckError((manner == CMD_VISU || manner == CMD_VISUH) && SETT.format == F_no, 24);
-
   cmd_string cmdBeg = MakeCMD(0, CLI.curArgNum), cmdEnd = MakeCMD(CLI.curArgNum + 1, CLI.argc), fullCmd;
   switch (manner){
-  case CMD_VISU:
-    sprintf(fullCmd.s, "%s-format %sdot %s| dot -Tpdf -K %s -o %s",
-      cmdBeg.s, SETT.format==F_userdot ? "user" : "", cmdEnd.s, VIEW.dot.filter, GRAPH_PDF);
-    break;
-  case CMD_VISUH:
-    sprintf(fullCmd.s, "%s-format html %s> %s", cmdBeg.s, cmdEnd.s, GRAPH_HTML);
-    break;
   case CMD_MAINCC:
     sprintf(fullCmd.s, "%s-check maincc | %s load - -fast %s", cmdBeg.s, CLI.argv[0], cmdEnd.s);
     break;
@@ -179,39 +170,6 @@ void ExtendCmd(int manner)
   printf("%s\n", fullCmd.s);
   system(fullCmd.s);
   exit(EXIT_SUCCESS);
-}
-
-void Visu(void)
-/*
-  Gère l'option "-visu". Utilise la commande: dot.
-
-  On réécrit la ligne de commande:
-  1. en remplaçant "-visu" par "-format userdot" si le SETT.format
-     est "userdot" et par "-format dot" sinon
-  2. puis en ajoutant à la fin: "| dot -Tpdf -K <filter> -o g.pdf"
-
-  Si le SETT.format est F_no (c'est le cas si l'on a fait "-check maincc"
-  ou "loadc" par exemple), alors il y a un problème puisqu'il faut
-  qu'un graphe soit généré.
-*/
-{
-  ExtendCmd(CMD_VISU);
-}
-
-void Visuh(void)
-/*
-  Gère l'option "-visuh", de manière similaire à "-visu".
-
-  On réécrit la ligne de commande:
-  1. en remplaçant "-visu" par "-format html"
-  2. puis en ajoutant à la fin: "> g.html"
-
-  Si le SETT.format est F_no (c'est le cas si l'on a fait "-check maincc"
-  ou "loadc" par exemple), alors il y a un problème puisqu'il faut
-  qu'un graphe soit généré.
-*/
-{
-  ExtendCmd(CMD_VISUH);
 }
 
 void MainCC(void)

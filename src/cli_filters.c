@@ -73,9 +73,11 @@ static void PutFilterConfig(FilterConfig conf, int retCode)
 
 void ParseFilterArgs(void)
 {
-  FQ.family = File2Graph(NextArg("famille"), 2); // lit une famille ou un graphe
+  cstring familyPath = NextArg("famille");
+  CheckHelp(1); // on autorise à demander directement l'aide sur un filtre au lieu d'exiger préalablement une famille
+  FQ.family = File2Graph(familyPath, 2); // lit une famille ou un graphe
 
-  NextArg("test"); // va sur le paramètre juste après -filter
+  NextArg("test"); // va sur le paramètre <test> (dans -filter <F> <test>)
 
   int retCode = 0;
   if (streq(CLI.curArg, "not")) {

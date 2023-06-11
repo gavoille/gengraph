@@ -19,11 +19,6 @@ typedef struct {
 } ScanfElem;
 
 
-#define CASE_ARG(str) \
-  else if (streq(CLI.curArg, str))
-#define CASE_ARG_2(str1, str2) \
-  else if (streq(CLI.curArg, str1) || streq(CLI.curArg, str2))
-
 typedef struct {
   int argc; // accès global à argc et argv
   cstring * argv;
@@ -36,8 +31,6 @@ typedef struct {
 
 cmd_string MakeCMD(int beg, int end);
 
-void Visu(void);
-void Visuh(void);
 void MainCC(void);
 
 string TopChrono(int i);

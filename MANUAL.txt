@@ -12,12 +12,11 @@ USAGE
 
 DESCRIPTION
 
-      Génère sur la sortie standard un graphe. Par défaut le graphe
-      est non orienté et affiché selon une liste d'arêtes (au format
-      texte), mais d'autres formats sont possibles : liste d'adjacence,
-      format DOT de Graphviz, Xfig, SVG, PNG ou PDF par exemple.
-      En paramètre figure le nom du graphe ainsi que ses paramètres
-      éventuels, typiquement le nombre de sommets.
+      Génère et traite des graphes. Ceux-ci sont conçus à partir du nom
+      d'une famille de graphes adjoint d'éventuels paramètres
+      (typiquement le nombre de sommets ; voir la section [[GRAPHES]]),
+      et peuvent subir diverses opérations et être écrits dans des
+      fichiers (ou la sortie standard).
 
       La commande appelée seule affiche le manuel complet du générateur.
       Une section précise de l'aide peut être affichée en donnant
@@ -30,7 +29,8 @@ DESCRIPTION
 
          Aide intégrée.
 
-         Ex : gengraph -html -help
+         Ex : gengraph
+              gengraph -html -help
               gengraph -list | grep "^ " | sort
               gengraph -not ?
               gengraph -xy unique ?
@@ -74,16 +74,18 @@ DESCRIPTION
          Lien vers le site de Glucose (utilisé dans la dernière commande) :
          [[[https://www.labri.fr/perso/lsimon/fr/research/glucose/]]]
 
-   LE FORMAT STANDARD
+   LE FORMAT PAR DÉFAUT
 
          Se reporter à l'option [[``-format``]] pour voir les autres
          formats de sortie possibles.
 
-         Le format par défaut (ou standard) est une liste d'arêtes ou de
-         chemins écrits au format texte. Ce format minimaliste est très
-         proche de celui du format DOT de Graphviz. Les sommets sont
-         numérotés consécutivement de 0 à n-1 où n est le nombre de
-         sommets présents dans le graphe
+         Le *'*format par défaut*'*, dit aussi *'*format standard*'*,
+         *'*format simple*'* ou encore /'/format simple de GenGraph/'/,
+         est une liste d'arêtes ou de chemins écrits au format texte.
+
+         Ce format minimaliste est relativement proche de celui du format
+         DOT de Graphviz. Les sommets sont numérotés consécutivement de 0
+         à n-1 où n est le nombre de sommets présents dans le graphe
          (cela peut être changé avec l'option [[``-shift``]]).
          Une arête entre i et j est représentée par ``i-j``, un arc de i
          vers j par ``i->j``. Les sommets isolés sont simplement représentés
@@ -97,15 +99,15 @@ DESCRIPTION
          peuvent être regroupées en ``3-5-8``. Mais ce n'est pas
          obligatoire. Également, les arêtes (ou arcs) d'une étoile
          peuvent être groupées avec ``i-(j k …)``. Par exemple, ``3-(5 7 8)``
-         représente les arêtes 3-5, 3-7 et 3-8. Il n'est pas possible
+         représente les arêtes ``3-5``, ``3-7`` et ``3-8``. Il n'est pas possible
          cependant de combiner chemins et étoiles, comme ``3-(5-7-8)`` ou
          ``3-(5-(7 8))``. Toutefois ``3-5-(7 …)`` est correct, mais pas ``3-(5
-         6)-7`` ni ``(3 5)-6``. Les sommets isolés et les arêtes (ou les blocs
-         d'arêtes) sont séparés par des espaces ou des sauts de ligne.
-         Une boucle sur un sommet i est codée par ``i-i``. Les arêtes
-         multiples sont codées par la répétition d'une même arête, comme
-         par exemple ``i-j i-j``, ou encore ``i-j-i`` (même convention pour les
-         arcs ``i->j->i``).
+         6)-7`` ni même ``(3 5)-6``. Les sommets isolés et les arêtes (ou les
+         blocs d'arêtes) sont séparés par des espaces ou des sauts de
+         ligne. Une boucle sur un sommet ``i`` est codée par ``i-i``. Les
+         arêtes multiples sont codées par la répétition d'une même arête,
+         comme par exemple ``i-j i-j``, ou encore ``i-j-i`` (même convention
+         pour les arcs ``i->j->i``).
 
          Ex : 0 1-2-3-1           0   1
                                      / \
@@ -155,6 +157,43 @@ DESCRIPTION
            s'appliquent aux graphes au sommet de la pile (principalement
            /'/le/'/ graphe au sommet, mais parfois plusieurs).
 
+         Ex : gengraph -format dot-svg caterpillar 50 -output caterpillar.svg \
+                -label 2 path 30 -permute -output path.svg \
+                -format simple stable 100
+
+         Dans cette commande d'exemple :
+
+         • l'option ``[[-format]] dot-svg`` définit le format de sortie
+           à utiliser désormais ;
+         • ``[[caterpillar]] 50`` empile le graphe ``caterpillar`` à
+           50 sommets (sans le générer) ;
+         • ``-output caterpillar.svg`` génère le graphe, l'enregistre
+           dans ``caterpillar.svg`` (au format ``dot-svg`` précédemment
+           spécifié) et le dépile ;
+         • ``[[-label]] 2`` définit le mode d'étiquetage à utiliser
+           désormais ;
+         • ``[[path]] 30`` empile un chemin à 30 sommets (sans le
+           générer) ;
+         • ``[[-permute]]`` programme la permutation du graphe ``path 30``
+           qui vient d'être empilé ;
+         • ``-output path.svg`` génère le graphe, l'enregistre dans
+           ``path.svg`` (toujours au format ``dot-svg``) et le dépile ;
+         • ``-format simple`` définit le format de sortie à utiliser
+           désormais ;
+         • ``[[stable]] 100`` empile un stable à 100 sommets.
+
+         Il reste alors sur la pile le stable à 100 sommets. Il est donc
+         généré puis affiché, au format simple comme défini à la fin,
+         et avec l'étiquetage défini par ``-label 2`` (mais qui, avec
+         le format simple, a le même effet que la valeur par défaut).
+         Notez que ce ``stable 100`` aurait pu être placé n'importe où
+         ailleurs sur la ligne de commande, sauf entre l'empilement
+         d'un graphe et le dépilement correspondant avec ``-output``,
+         sans que cela change le résultat ; le stable serait alors
+         resté au fond de la pile sans être modifié, jusqu'à être généré
+         et affiché à la fin, en utilisant les réglages en vigueur à ce
+         moment-là (``-label 2 -format simple``).
+
          Il y a une subtilité susceptible de rendre certaines erreurs
          plus difficiles à comprendre : la pile contient au départ un
          graphe vide (généré par ``[[empty]] 0``). Cela sert
@@ -183,7 +222,7 @@ DESCRIPTION
          d'affichage ``list``, ``matrix`` et ``smatrix``, une structure
          de données de taille linéaire (en O(n+m) où m est le nombre
          d'arêtes) est utilisée en interne. Pour la génération de très
-         grand graphe, le format standard ou DOT doit être privilégié.
+         grand graphe, le format simple ou DOT doit être privilégié.
 
    APPELS À DES PROGRAMMES EXTERNES
 
@@ -207,6 +246,10 @@ DESCRIPTION
 OPTIONS
 
    AIDE INTÉGRÉE
+
+         Actuellement, l'ouverture de l'aide cause l'arrêt du programme,
+         c'est-à-dire que les paramètres suivant celui qui a causé
+         l'ouverture de l'aide ne sont pas traités.
 
 ....  ``-help|? [<terme>]``
 ....  ``[-<option>|<graphe>] [<paramètre>]... ?``
@@ -244,7 +287,7 @@ OPTIONS
          leurs paramètres, avec les catégories. La liste est extraite
          du fichier MANUAL.txt.
 
-         Tout comme pour l'option précédente, ``less`` est sollicité.
+         Tout comme pour [[``-help``]], ``less`` est sollicité.
 
          Ex : gengraph -list | grep "^ " | sort
 
@@ -259,7 +302,10 @@ OPTIONS
 ....  ``-html``
 
          Utilise l'aide HTML plutôt que l'aide intégrée pour les options
-         ``-help|? [<terme>]``, ``-list`` et les paramètres incorrects.
+         ``-help|? [<terme>]``, ``-list`` et les paramètres incorrects
+         (la variable d'environnement ``URL_OPENER`` peut être définie
+         pour déterminer le programme auquel fournir le chemin vers le
+         fichier).
 
    REQUÊTES
 
@@ -270,7 +316,7 @@ OPTIONS
          arcs possibles, l'option ``-undirected`` permettant de revenir à la
          situation par défaut, soit en testant les n(n-1)/2 paires de
          sommets. Les boucles peuvent être testées ou pas grâce à
-         l'option [[``-loop``]]. En format standard ou DOT, un arc apparaît
+         l'option [[``-loop``]]. En format simple ou DOT, un arc apparaît
          comme ``i->j`` au lieu de ``i-j`` ou ``i--j`` pour une arête. Tous
          les graphes ne sont pas forcément définis pour fonctionner comme
          espéré avec l'option [[``-directed``]] car certaines fonctions
@@ -372,7 +418,7 @@ OPTIONS
          graphe en temps O(n+m) au lieu de O(n²) au détriment d'un
          espace mémoire O(m+n) supplémentaire. Le temps pris par chacun
          des deux types de génération peut être mesuré avec
-         [[``-check info``]]. Voir aussi ``loadc`` (avec [[``load``]]).
+         [[``-check info``]]. Voir aussi [[loadc]].
 
          Ex : gengraph load fichier -fast -delv 0.3 -check ncc
 
@@ -428,8 +474,8 @@ OPTIONS
             Permet de simplifier un graphe en supprimant les boucles et
             multi-arêtes, ceci par un simple parcours du graphe après un
             tri de ses listes d'adjacences. Les arêtes sont affichées au
-            format standard une par ligne, comme avec ``[[-width]] 1
-            [[-format]] standard``. Cette option est un moyen rapide de
+            format simple une par ligne, comme avec ``[[-width]] 1
+            [[-format]] simple``. Cette option est un moyen rapide de
             sortir un graphe au « bon » format. Elle est insensible aux
             options d'affichage, en particulier ``-format``. Il est
             possible de ne pas supprimer les boucles en utilisant
@@ -593,7 +639,7 @@ OPTIONS
 ....     ``-check iso <H>``
 
             Teste si le graphe généré G est isomorphe à H. Ici H est un
-            fichier de graphe au format standard ou bien ``-`` pour l'entrée
+            fichier de graphe au format simple ou bien ``-`` pour l'entrée
             standard. Si oui, l'isomorphisme de G à H est donné. Le
             nombre de tests affichés est le nombre de fois où les
             graphes sont comparés, la comparaison prenant un temps
@@ -618,7 +664,7 @@ OPTIONS
 
             Teste si le graphe généré G est un sous-graphe couvrant de H
             (donc avec le même nombre de sommets). Ici H est un fichier
-            de graphe au format standard ou bien ``-`` pour l'entrée
+            de graphe au format simple ou bien ``-`` pour l'entrée
             standard. S'ils ont le même nombre d'arêtes, le test est
             équivalent à l'isomorphisme. Le nombre de tests est le
             nombre total de fois où deux graphes sont comparés. On peut
@@ -633,12 +679,12 @@ OPTIONS
             Teste si le graphe généré G est un sous-graphe induit de
             H. Contrairement à l'option [[``-check sub``]], G et H n'ont pas
             forcément le même nombre de sommets. Ici H est un fichier de
-            graphe au format standard ou bien ``-`` pour l'entrée standard.
+            graphe au format simple ou bien ``-`` pour l'entrée standard.
 
 ....     ``-check minor <H>``
 
             Teste si le graphe G généré contient H comme mineur. Ici H
-            est un fichier de graphe au format standard ou bien ``-`` pour
+            est un fichier de graphe au format simple ou bien ``-`` pour
             l'entrée standard. Les graphes peuvent être non connexes.
             S'ils ont le même nombre de sommets, le test est équivalent à
             celui du sous-graphe (voir [[``-check sub``]]). Dans le cas positif,
@@ -965,10 +1011,20 @@ OPTIONS
 
 ....  ``-discard <n>``
 
-            Supprime ``n`` requêtes de génération de graphe au sommet
-            de la pile de requêtes. Aucun effet ne se produit si n≤0.
-            Si ``n`` est supérieur ou égal à la taille de la pile,
-            elle est complètement vidée.
+            Supprime ``n`` graphes du sommet de la pile. Aucun effet ne
+            se produit si n≤0. Si ``n`` est supérieur ou égal à la
+            taille de la pile, elle est complètement vidée.
+
+....  ``-dup``
+
+            Duplique le graphe au sommet de la pile.
+
+            NB : le graphe n'étant normalement pas encore généré,
+            c'est une requête qui est dupliquée. Les graphes finaux
+            peuvent être différents selon la génération aléatoire
+            (l'utilisation du paramètre [[``-seed``]] au moment
+            de la génération peut permettre d'éviter cette
+            différence).
 
    RÉGLAGES COMMUNS
 
@@ -989,7 +1045,7 @@ OPTIONS
 
          Limite à ``m`` le nombre d'arêtes et de sommets isolés affichés
          par ligne. Cette option n'a pas de signification particulière en
-         dehors des formats standard et DOT. Par exemple, ``-width 1``
+         dehors des formats simple et DOT. Par exemple, ``-width 1``
          affiche une arête (ou un sommet isolé) par ligne. L'option
          ``-width 0`` affiche tout sur une seule ligne.
          La valeur par défaut est 12.
@@ -1000,7 +1056,7 @@ OPTIONS
          ``s``. La valeur par défaut est 0. L'intérêt de cette option est
          de pouvoir réaliser des unions de graphes simplement en
          renumérotant les sommets et en concaténant les fichiers aux
-         formats standard ou list. Cette option n'a pas d'effet pour
+         formats simple ou list. Cette option n'a pas d'effet pour
          les formats de sortie de type matrice.
 
 ....  ``-header``
@@ -1012,7 +1068,7 @@ OPTIONS
          • la ligne de commande qui a produit la génération du graphe ;
          • le nombre de sommets, d'arêtes, les degrés maximum et minimum.
 
-         Pour les formats standard et DOT, le nombre d'arêtes (et les
+         Pour les formats simple et DOT, le nombre d'arêtes (et les
          degrés min et max) n'est pas déterminé avant l'affichage du
          graphe. Pour cette raison, ces nombres ne sont affichés qu'après
          le graphe. Pour n'avoir que les informations sur le graphe,
@@ -1037,7 +1093,7 @@ OPTIONS
          Le paramètre ``famille`` est un nom de fichier
          ou ``-`` pour l'entrée standard. La lecture de la famille
          se fait en temps linéaire. Le fichier doit contenir la famille
-         de graphes (ou un graphe seul) au format standard. La première
+         de graphes (ou un graphe seul) au format simple. La première
          ligne affichée contient le nombre de graphes de la famille
          résultante. L'affichage de chaque graphe est influencé par
          l'option [[``-width``]] qui doit être placée avant ``-filter``.
@@ -1364,12 +1420,14 @@ OPTIONS
          cette option en dernier. Les valeurs possibles pour ``type``
          sont :
 
-         • ``standard`` : format standard (liste d'arêtes), c'est le plus compact ;
+         • ``simple``, ``standard`` ou ``default`` : format par défaut
+           (voir la section [[LE FORMAT PAR DÉFAUT]]), c'est en principe
+           le plus compact ;
          • ``list`` : liste d'adjacence ;
          • ``matrix`` : matrice d'adjacence ;
          • ``smatrix`` : matrice supérieure, diagonale comprise ;
-         • ``vertex`` i : liste des voisins du sommet i ;
-         • ``dot`` : format de Graphviz, proche du format standard ;
+         • ``vertex <i>`` : liste des voisins du sommet ``i`` ;
+         • ``dot`` : format de Graphviz, proche du format simple ;
          • ``dot-<type>`` : format ``type`` obtenu par génération du DOT
            puis conversion avec le programme ``dot`` de Graphviz ;
          • ``userdot`` : /'/à documenter/'/ ;
@@ -1377,12 +1435,12 @@ OPTIONS
            (cf. [[[http://visjs.org/]]]) ;
          • ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
-         • ``no`` : n'affiche rien, à utiliser en combinaison avec [[``-header``]]
-           ou [[``-check``]].
+         • ``no`` : ne rien afficher, à utiliser en combinaison avec
+           [[``-header``]] ou [[``-check``]].
 
          Les formats matrix/smatrix/list/vertex nécessitent de stocker
          le graphe en mémoire, donc nécessitent un espace en O(n+m), alors
-         que le graphe est généré à la volée pour les formats standard,
+         que le graphe est généré à la volée pour les formats simple,
          DOT et HTML.
 
          Le format HTML requiert les fichiers vis.min.js et vis.min.css.
@@ -1390,10 +1448,10 @@ OPTIONS
          dépôt officiel sur Internet. À partir d'une centaine de sommets,
          le calcul des coordonnées peut paraître lent.
 
-         L'option ``-format dot-<type>`` est équivalente à ``-format dot | dot
-         -T<type>``. Les valeurs les plus utilisées de ``type`` sont :
-         ``pdf``, ``ps``, ``fig``, ``svg``, ``jpg``, ``gif`` et ``png``
-         (voir ``man dot``).
+         L'option ``-format dot-<type>`` en fin de commande est équivalente
+         à ``-format dot | dot -T<type>``. Les valeurs les plus utilisées
+         de ``type`` sont : ``pdf``, ``ps``, ``fig``, ``svg``, ``jpg``, ``gif``
+         et ``png`` (voir ``man dot``).
 
          Le filtre DOT utilisé pour dessiner le graphe peut être
          spécifié par l'option [[``-dot filter``]]. L'affichage des noms
@@ -1518,24 +1576,45 @@ OPTIONS
 ....  ``-visu``
 ....  ``-visuh``
 
-         Crée un fichier "g.pdf" (ou "g.html" pour -visuh) permettant de
-         visualiser le graphe. Il s'agit d'un raccourci de l'option
-         "-format dot-pdf" ("-format html") qui rajoute également la
-         redirection "> g.pdf" ("> g.html") en fin de la ligne de
-         commande.
+         Raccourcis pour ``[[-format]] dot-pdf [[-output]] g.pdf`` et
+         ``-format html -output g.html``.
+
+         De plus, le fichier est ouvert (la variable d'environnement
+         ``FILE_OPENER`` peut être définie pour déterminer le programme
+         auquel fournir le chemin vers le fichier), et les paramètres
+         suivants sur la ligne de commande ne sont pas traités.
+
+         /!\Note :/!\ Ces deux options sont destinées à être supplantées
+         par [[``-visu2``]].
+
+....  ``-visu2 <fichier>``
+
+         Enregistre le graphe dans ``fichier``, en utilisant l'extension
+         pour déterminer le format à utiliser, qui peut être soit
+         ``html``, soit ``dot``, soit un dérivé de ``dot``
+         (voir [[``-format``]]).
+
+         De plus, le fichier est ouvert (la variable d'environnement
+         ``FILE_OPENER`` peut être définie pour déterminer le programme
+         auquel fournir le chemin vers le fichier), et les paramètres
+         suivants sur la ligne de commande ne sont pas traités.
+
+         /!\Note :/!\ Cette option est destinée à être renommée en ``-visu``
+         et à supplanter les options [[``-visu``]] et ``-visuh``
+         existantes.
 
 ....  ``-maincc``
 
          Affiche la composante connexe principale du graphe, les sommets
          étant éventuellement renumérotés si le graphe n'est pas
-         connexe. C'est un raccourci pour "-check maincc | gengraph
-         load - -fast". (Voir aussi -check maincc.) Cet affichage est
-         réalisé en temps linéaire grâce à l'option -fast. Les options
-         placées avant -maincc affectent le graphe initial alors que
+         connexe. C'est un raccourci pour ``[[-check maincc]] | gengraph
+         [[load]] - [[-fast]]``. Cet affichage est réalisé en temps
+         linéaire grâce à l'option ``-fast``. Les options
+         placées avant ``-maincc`` affectent le graphe initial alors que
          celles placées après affectent la composante principale. Les
-         options ayant un effet pour les formats hors standard (comme
-         -vsize ou -visu) ne devraient être placées qu'après cette
-         option.
+         options ayant un effet pour les formats hors simple (comme
+         [[``-vsize``]] ou [[``-visu``]]) ne devraient être placées
+         qu'après cette option.
 
 ....  ``-dot <option> [<paramètres>]``
 
@@ -1615,30 +1694,30 @@ OPTIONS
          Active (b=1) ou désactive (b=0) la génération des positions des
          sommets pour le format DOT. Cela sert à indiquer à l'algorithme
          de dessin DOT de respecter (b=1) ou pas (b=0) les coordonnées
-         des sommets. L'option par défaut est -pos 0, mais cette option
-         est activée pour tous les graphes géométriques (udg, gabriel,
-         thetagone, …).
+         des sommets. L'option par défaut est ``-pos 0``, mais cette option
+         est activée pour tous les graphes géométriques ([[udg]], [[gabriel]],
+         [[thetagone]]…).
 
 ....  ``-label <b>``
 
-         Active (b≠0) ou désactive (b=0) l'affichage du nom des sommets
-         pour les formats DOT et standard. Les valeurs possibles de
-         l'entier b sont b∈[-3,3]. Si b=1, il s'agit du nom original du
-         sommet, par exemple un mot binaire pour l'hypercube. Cette
-         fonctionnalité n'est pas implémentée pour tous les graphes, le
-         nom par défaut étant les entiers de [0,n[ où n est le nombre de
-         sommets du graphe généré. L'option ``-label 1 -visu`` permet alors
-         d'afficher sur le dessin du graphe le nom des sommets. Ils ne
-         le sont pas par défaut (b=0). L'option ``-label 2 -visu`` force
-         l'affichage des noms sous forme d'entiers de [0,n[ et non pas
-         du nom original (s'il était défini). L'option ``-label 3`` permet,
-         dans le cas de graphe géométrique (ou avec ``-pos 1``), d'afficher
-         les coordonnées des points. Si b<0, alors l'effet est similaire
-         à ``-label |b|`` sauf que le nom du sommet est affiché à côté du
-         sommet et non au centre. L'option ``-label 1`` annule l'option
-         [[``-permute``]], mais ``-label 2`` ne le fait pas. Comme l'option
-         ``-label`` influence ``-format dot-<type>``, ``-label`` devrait être
-         placée avant ``-format``.
+         Active (b≠0) ou désactive (b=0, valeur par défaut) l'affichage
+         du nom des sommets pour les formats simple et DOT. Les valeurs
+         possibles de l'entier ``b`` sont b∈[-3,3].
+
+         • Si b=1, les noms seront déterminés par le graphe. Par exemple,
+           pour un [[hypercube]], ce sont des mots binaires. Les graphes
+           ne donnant pas de noms à leurs sommets utilisent simplement
+           les entiers de [0,n[ où n est le nombre de sommets du graphe
+           généré.
+         • Si b=2, les noms seront sous forme d'entiers de [0,n[, sans
+           contrecarrer l'effet de [[``-permute``]] contrairement au cas
+           où b=1. Avec le format simple, c'est identique à b=0.
+         • Si b=3, les noms seront les coordonnées des points
+           lorsqu'elles existent (voir [[``-pos``]]) ; sinon, l'effet est
+           identique à b=2.
+
+         Si b<0, alors l'effet est identique à ``-label |b|``, sauf que
+         le nom du sommet est affiché à côté du sommet et non au centre.
 
          Ex : gengraph petersen -label 1 -width 1
               gengraph petersen -label 1 -format dot | grep label
@@ -1958,14 +2037,21 @@ OPTIONS
 
 GRAPHES
 
-      Deux types de graphes sont possibles : les graphes de base et
-      les graphes composés. Ces derniers sont obtenus en paramétrant
-      automatiquement un graphe de base. Une catégorie importante est
-      celle des graphes géométriques (qui peuvent être composés ou de
-      base). L'adjacence est déterminée par les coordonnées associées
-      aux sommets. De nombreuses options s'y réfèrent. Ils activent
-      tous par défaut l'option [[``-pos``]]. Les graphes orientés
-      activent quant à eux tous l'option [[``-directed``]].
+      Essentiellement deux séries de familles de graphes sont
+      prises en charge : les graphes de base et les graphes composés.
+      Ces derniers sont obtenus en paramétrant automatiquement un graphe
+      de base.
+
+      Une catégorie importante est celle des graphes géométriques (qui
+      peuvent être composés ou de base). L'adjacence est déterminée par
+      les coordonnées associées aux sommets. De nombreuses options s'y
+      réfèrent. Ils activent tous par défaut l'option [[``-pos``]].
+
+      Les graphes orientés quant à eux activent tous l'option [[``-directed``]].
+
+      Familles de graphe sur Wikipédia :
+      [[[https://fr.wikipedia.org/wiki/Cat%C3%A9gorie:Famille_de_graphes]]].
+      L'équivalent anglophone est plus complet.
 
    GRAPHES DE BASE
 
@@ -2411,11 +2497,11 @@ GRAPHES
          Graphe composé de n cycles de longueur trois ayant un sommet
          commun.
 
-....  barbell n1 n2 p
+....  barbell n_1 n_2 p
 
          Graphe des haltères (Barbell Graph) composé de deux cliques de
-         n1 et n2 sommets reliées par un chemin de longueur p. Il
-         possède n1+n2+p-1 sommets. Si p=0 (p=-1), le graphe est composé
+         n_1 et n_2 sommets reliées par un chemin de longueur p. Il
+         possède n_1+n_2+p-1 sommets. Si p=0 (p=-1), le graphe est composé
          de deux cliques ayant un sommet (une arête) en commun. Plus
          généralement, si p≤0, le graphe est composé de deux cliques
          s'intersectant sur 1-p sommets.
@@ -3540,7 +3626,7 @@ GRAPHES
          "fichier:intervalle" pour préciser l'identifiant du graphe souhaité
          (sinon c'est le premier graphe de la famille qui sera
          considéré). Le graphe (ou la famille) doit être au format
-         standard, les sommets numérotés par des entiers positifs. Les
+         simple, les sommets numérotés par des entiers positifs. Les
          caractères situés sur une ligne après "//" sont ignorés, ce qui
          permet de mettre des commentaires.
 

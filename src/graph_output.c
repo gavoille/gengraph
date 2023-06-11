@@ -5,6 +5,8 @@
 #include "color.h"
 #include "cli.h"
 
+#include <sys/wait.h>
+
 
 #define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
 
@@ -69,9 +71,15 @@ void Header(int code)
 }
 
 
-int PipeDot(void)
+typedef struct {
+  int oldStdout;
+  pid_t childPid;
+  cstring program;
+} pipe_info;
+
+pipe_info PipeDot(void)
 /*
-  Redirige la sortie vers dot pour l'option "-format dot<type>".
+  Redirige la sortie vers dot pour l'option "-format dot-<type>".
   Utilise la commande : dot.
   Renvoie le numéro d'un descripteur de fichier qui est une copie de
   l'ancienne sortie standard, pour que celle-ci puisse être restaurée.
@@ -89,7 +97,7 @@ int PipeDot(void)
     dup2(pipeFd[1], STDOUT_FILENO);
     close(pipeFd[0]);
     close(pipeFd[1]);
-    return oldStdout;
+    return (pipe_info){ oldStdout, childPid, "dot" };
   } else {
     // processus fils
     dup2(pipeFd[0], STDIN_FILENO);
@@ -100,14 +108,17 @@ int PipeDot(void)
     // si on arrive ici, c'est que dot n'a pas pu être exécuté
     FatalError(27, "dot");
   }
-  return -1;
+  return (pipe_info){ -1 };
 }
 
-void RestoreStdout(int fd)
+void ClosePipe(pipe_info info)
 {
   fflush(stdout);
-  dup2(fd, STDOUT_FILENO);
-  close(fd);
+  dup2(info.oldStdout, STDOUT_FILENO); // ferme la redirection et reprend l'ancien stdout
+  close(info.oldStdout);
+  int wstatus;
+  waitpid(info.childPid, &wstatus, 0); // attend la fin du processus enfant (utile surtout pour -visu)
+  if (wstatus != 0) FatalError(34, info.program, wstatus); // erreur du processus enfant
 }
 
 
@@ -127,7 +138,7 @@ static inline string ComputeName(query* Q, int i)
 */
 {
   sprintf(Q->name,"%d",(GRAPH.V==NULL)?i:GRAPH.V[i]); // par défaut name="GRAPH.V[i]"
-  if(SETT.format==F_standard){
+  if(SETT.format==F_simple){
     if(abs(SETT.label)==1){ Q->code=QUERY_NAME; Q->i=i; Q->adj(Q); }
     if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->pos[i].x,Q->pos[i].y);
   }
@@ -173,7 +184,7 @@ void Out(query* Q)
   static cstring sep1, // séparateur d'arête: "" (pour standard) ou ";" (dot)
     sep2, // autre séparateur
     sepe; // caractère pour une arête: "-" (pour standard) ou "--" (dot)
-  static int oldStdout = -1; // pour réinitialiser la sortie standard avec -format dot<type>
+  static pipe_info pipeInfo = { -1 }; // pour réinitialiser la sortie standard avec -format dot-<type>
 
   int const i=Q->i;
   int j=Q->j;
@@ -192,7 +203,7 @@ void Out(query* Q)
 
     switch(SETT.format){
 
-    case F_standard:
+    case F_simple:
       if(SETT.header) Header(1);
       sep1="";
       sep2=" ";
@@ -206,7 +217,7 @@ void Out(query* Q)
       // puis pareil que F_dot (attribut [[fallthrough]] de C23)
 
     case F_dot:
-      if (SETT.format==F_dot && VIEW.dot.format!=NULL) oldStdout=PipeDot();
+      if (VIEW.dot.format!=NULL) pipeInfo=PipeDot();
       if(SETT.header) Header(1);
       printf("%sgraph {\n",(Q->directed)?"di":"");
       if(VIEW.caption){
@@ -352,7 +363,7 @@ void Out(query* Q)
 
     switch(SETT.format){
 
-    case F_standard:
+    case F_simple:
       if(cpt>0) printf("%s\n",sep1); // newline si fini avant la fin de ligne
       if(SETT.header) Header(2);
       return;
@@ -485,7 +496,7 @@ void Out(query* Q)
 
       printf("}\n"); // si F_dot on ferme le "}"
       if(SETT.header) Header(2); // affiche les arêtes
-      if (SETT.format==F_dot && VIEW.dot.format!=NULL) RestoreStdout(oldStdout);
+      if (VIEW.dot.format!=NULL) ClosePipe(pipeInfo);
       return;
 
     case F_no:
@@ -584,7 +595,7 @@ void Out(query* Q)
 
     switch(SETT.format){
 
-    case F_standard:
+    case F_simple:
     case F_dot:
       if(j<0) last=-1; // sommet isolé, donc last sera différent de i
       if(i!=last) printf("%s%s",(cpt==0)?"":sep2,ComputeName(Q,i));

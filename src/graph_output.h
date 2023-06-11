@@ -7,7 +7,7 @@
 
 /* codes pour les formats de sortie possibles */
 enum {
-  F_standard,
+  F_simple,
   F_list,
   F_matrix,
   F_smatrix,
@@ -41,7 +41,7 @@ typedef struct {
       scale,        // facteur d'échelle des points et arêtes du graphe (dot)
       dirtype,      // type d'orientation : forward, back, both, none (dot)
       attr,         // attribut via -dot attr "..."
-      format;       // type dans -format dot<type>
+      format;       // type dans -format dot-<type>
   } dot;
 
   struct { // pour définir une arête avec Out(i,j) sous le format F_userdot
@@ -54,7 +54,9 @@ typedef struct {
 extern view_settings VIEW;
 
 
-void Out(query* Q);
+void ExecQuery(query * Q);
+
+void Out(query * Q);
 
 
 #endif

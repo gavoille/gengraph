@@ -1182,7 +1182,7 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
     return 0;
   }
 
-  DEBUG(printf("  \nu=%i v=%i: ",u,v););
+  DEBUG(printf("\nu=%i v=%i: ",u,v););
 
   // on est arrivé
   if(u==v){ DEBUG(printf("u=v\n");); return 0; }
@@ -1862,7 +1862,7 @@ static int rs_dcr_length_rec(int u, int v, int w, int a, rs_dcr_tables *X)
   - a=nca(u,v) dans l'arbre du landmark w (a<0 par défaut)
 */
 {
-  DEBUG(printf("  \nu=%i v=%i: ",u,v););
+  DEBUG(printf("\nu=%i v=%i: ",u,v););
 
   // on est arrivé
   if(u==v){ DEBUG(printf("u=v\n");); return 0; }
@@ -1974,7 +1974,7 @@ static int rs_agmnt_length_rec(int u, int v, int s, int w, rs_dcr_tables *X)
   Le point 3 nécessite la gestion d'un en-tête.
 */
 {
-  DEBUG(printf("  \nu=%i v=%i: ",u,v););
+  DEBUG(printf("\nu=%i v=%i: ",u,v););
 
   // on est arrivé
   if(u==v){ DEBUG(printf("u=v\n");); return 0; }
@@ -2254,7 +2254,7 @@ int rs_tzrplg_length(int u, int v, rs_tzrplg_tables *X)
     return 0;
   }
 
-  DEBUG(printf("  \nu=%i v=%i: ",u,v););
+  DEBUG(printf("\nu=%i v=%i: ",u,v););
 
   // on est arrivé
   if(u==v){ DEBUG(printf("u=v\n");); return 0; }
@@ -2290,7 +2290,7 @@ int rs_tzrplg_length(int u, int v, rs_tzrplg_tables *X)
   }
 
   // y'a un problème, pas d'entrée pour v
-  DEBUG(printf("fail: no route found when routing from %i to %i \n",u,v););
+  DEBUG(printf("fail: no route found when routing from %i to %i\n",u,v););
   return FAIL_ROUTING;
 }
 
@@ -2749,7 +2749,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
     5) sinon, router vers le landmark de v (lv)
 */
 {
-  DEBUG(printf("Routing from %i to %i \n", u,v););
+  DEBUG(printf("Routing from %i to %i\n", u,v););
 
   // 1) on est arrivé
   if(u==v) return 0;
@@ -2760,7 +2760,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
     int i=SetSearch(v,X->B[u]->node,X->B[u]->n,1);
     // si v dans B[u]: u -> v
     if(i>=0) {
-      DEBUG(printf("\t - Direct routing %i in B[%i] (distance %i) \n", v, u,X->B[u]->dist[i]););
+      DEBUG(printf("\t - Direct routing %i in B[%i] (distance %i)\n", v, u,X->B[u]->dist[i]););
       return X->B[u]->dist[i];
     }
   }
@@ -2769,7 +2769,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
     int i=SetSearch(u,X->B[v]->node,X->B[v]->n,1);
     // si u dans B[v]: u -> v
     if(i>=0) {
-      DEBUG(printf("\t - Direct routing %i in C[%i] (distance %i) \n", v, u,X->B[v]->dist[i]););
+      DEBUG(printf("\t - Direct routing %i in C[%i] (distance %i)\n", v, u,X->B[v]->dist[i]););
       return X->B[v]->dist[i];
     }
   }
@@ -2777,7 +2777,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
   if(X->L[u]){
     int i=SetSearch(v,X->Core,X->core_size,1);
     if (i>=0) {
-      DEBUG(printf("\t - Direct routing %i is a landmark (distance %i)  \n", v, X->L[u]->dist[i]););
+      DEBUG(printf("\t - Direct routing %i is a landmark (distance %i)\n", v, X->L[u]->dist[i]););
       return X->L[u]->dist[i];
     }
   }
@@ -2789,22 +2789,22 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
     int hv = X->Core[hash]; // landmark responsable de v
     // si on est arrivé en h(v), routage vers le plus proche landmark de v
     if(u==hv) {
-      DEBUG(printf("\t - Manager hv=%i reached, now going toward lv=%i \n", hv, X->Core[X->L[v]->vpd]););
+      DEBUG(printf("\t - Manager hv=%i reached, now going toward lv=%i\n", hv, X->Core[X->L[v]->vpd]););
       return rs_hdlbr_length_rec(u, v, X, X->L[v]->vpd);
     }
 
-    DEBUG(printf("\t - Routing toward v's manager (hv=%i) \n", hv););
+    DEBUG(printf("\t - Routing toward v's manager (hv=%i)\n", hv););
     // sinon on monte vers le père de u dans l'arbre de racine h(v)
     return 1 + rs_hdlbr_length_rec(X->L[u]->node[hash],v,X,-1);
   }
 
   // 4) routage via le plus proche landmark de v
   if(lv>=0){
-    DEBUG(printf("\t - Routing toward lv=%i \n", X->Core[lv]););
+    DEBUG(printf("\t - Routing toward lv=%i\n", X->Core[lv]););
     return 1 + rs_hdlbr_length_rec(X->L[u]->node[lv],v,X,lv);
   }
   // y'a un problème, pas d'entrée pour v
-  DEBUG(printf("fail: no route found when routing from %i to %i \n",u,v););
+  DEBUG(printf("fail: no route found when routing from %i to %i\n",u,v););
   return FAIL_ROUTING;
 }
 
@@ -3108,7 +3108,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     x=(double)F[i]/(double)p;
     printf("    %i \t%02i%% ",i,(int)(100.0*x));
     RULING(x);
-    printf(" [× %li] \n",F[i]);
+    printf(" [× %li]\n",F[i]);
   }
   printf("- average route length: %.02lf ± %.02lf (%li/%li)\n",s/(double)p,ECARTYPE(s,s2,p),s,p);
   printf("- maximum route length: %i\n",lmax);
@@ -3130,7 +3130,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     x=F[i]/(double)p;
     printf("    %i \t%02i%% ",i,(int)(100.0*x));
     RULING(x);
-    printf(" [× %li] \n",F[i]);
+    printf(" [× %li]\n",F[i]);
   }
   printf("- average distance: %.02lf ± %.02lf (%li/%li)\n",s/(double)p,ECARTYPE(s,s2,p),s,p);
   printf("- maximum distance: %i\n",dmax);
@@ -3178,7 +3178,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     printf("  %0.3lf (%i/%i)",1.0+(double)P[i].x/(double)P[i].y,P[i].x+P[i].y,P[i].y);
     printf("\t%02i%% ",(int)(100.0*x));
     RULING(x);
-    printf(" [× %li] \n",P[i].z);
+    printf(" [× %li]\n",P[i].z);
   }
   free(P);
 

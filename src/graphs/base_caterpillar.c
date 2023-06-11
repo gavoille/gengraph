@@ -36,14 +36,14 @@ int caterpillar(query* Q)
       int nextIRandom = 0, nextJRandom = j - j % BITS_PER_SLOT + BITS_PER_SLOT - 1;
       do {
         if (i >= nextIRandom) {
-          inPathBits[i / BITS_PER_SLOT] = random(); // on ne génère les bits aléatoires qu'au besoin
-          nextIRandom += BITS_PER_SLOT;             // (malheureusement, cette idée complexifie énormément le code)
+          inPathBits[BITSLOT(i)] = random(); // on ne génère les bits aléatoires qu'au besoin
+          nextIRandom += BITS_PER_SLOT;      // (malheureusement, cette idée complexifie énormément le code)
         }
         if (j <= nextJRandom) {
-          if (j >= nextIRandom) inPathBits[j / BITS_PER_SLOT] = random();
+          if (j >= nextIRandom) inPathBits[BITSLOT(j)] = random();
           nextJRandom -= BITS_PER_SLOT;
         }
-        // on s'arrête pour un besoin de génération aléatoire ainsi qu'au centre
+        // on s'arrête soit au prochain besoin de génération aléatoire soit au centre
         int endI = i + min(min(nextIRandom - i, j - nextJRandom), (j - i + 1) / 2);
         while (i < endI) {
           if (BITTEST(inPathBits, i) != BITTEST(inPathBits, j)) goto symmetry_end;
@@ -52,10 +52,10 @@ int caterpillar(query* Q)
       } while (i < j);
       symmetry_end: ; // on arrive généralement très vite ici
     } while (i < j && BITTEST(inPathBits, i) > BITTEST(inPathBits, j));
-    for (int slotNum = i / BITS_PER_SLOT + 1, endSlotNum = (j - 1) / BITS_PER_SLOT; slotNum < endSlotNum; ++slotNum) {
-      inPathBits[slotNum] = random();
+    for (int slotNum = BITSLOT(i) + 1, endSlotNum = BITSLOT(j); slotNum < endSlotNum; ++slotNum) {
+      inPathBits[slotNum] = random(); // on finit de générer les valeurs aléatoires
     }
-    BITSET(inPathBits, 0); // les valeurs des premier, deuxième et dernier sommet sont forcées
+    BITSET(inPathBits, 0); // les valeurs des premier, deuxième et dernier sommets sont forcées
     BITCLEAR(inPathBits, 1);
     BITCLEAR(inPathBits, Q->n - 1);
     int lastInPath = -1;

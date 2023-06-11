@@ -4,7 +4,11 @@
 query *new_query(void)
 {
   NALLOC(query, Q, 1);
-  *Q = (query){ .i = -1, .j = -1, .n = -1, .a = -1 };
+  *Q = (query){
+    .i = -1, .j = -1,
+    .paramLen = PARMAX,
+    .n = -1, .a = -1,
+  };
 
   ALLOC(Q->param, PARMAX);
   ALLOC(Q->dparam, PARMAX);
@@ -12,6 +16,19 @@ query *new_query(void)
   return Q;
 }
 
+query *clone_query(query const *Q)
+/* Clone une requête (avant qu'elle ait commencée à être traitée. */
+{
+  NALLOC(query, Q2, 1);
+  *Q2 = *Q;
+
+  ALLOC(Q2->param, Q2->paramLen);
+  memcpy(Q2->param, Q->param, Q2->paramLen * sizeof(*Q2->param));
+  ALLOC(Q2->dparam, PARMAX);
+  memcpy(Q2->dparam, Q->dparam, PARMAX * sizeof(*Q2->dparam));
+
+  return Q2;
+}
 
 void free_query(query* Q)
 {

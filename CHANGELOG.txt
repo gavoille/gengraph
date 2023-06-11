@@ -409,7 +409,8 @@ HISTORIQUE
       - Distinction entre ``-variant`` et ``-checkvariant``.
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois.
-      - Nouvelles options : ``-discard``, ``-output``.
+      - Nouvelles options : ``-discard``, ``-dup``, ``-output``.
+      - L'option ``-visu2`` va supplanter ``-visu`` et ``-visuh``.
 
       Dépôt :
       - Création d'un dépôt Git du projet.
@@ -442,7 +443,7 @@ HISTORIQUE
       - Si un paramètre est manquant ou n'a pas le bon format, cela est
         signalé comme une erreur, le nom du paramètre dans l'aide est
         indiqué, et la section correspondante de l'aide est affichée.
-      - La nouvelle option ``-html`` cause l'utilisation de l'aide en HTML
+      - La nouvelle option ``-html`` permet d'invoquer l'aide HTML
         au lieu de l'aide intégrée.
       - Ajout d'un sommaire dans l'aide HTML.
       - Ajout de formatage et de liens dans l'aide HTML.

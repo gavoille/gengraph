@@ -57,7 +57,7 @@ static query * PutGraphConfig(GraphConfig conf)
     int k = CLI.curArgNum;
     while (!streq(NextArg("."), "."));
     int n = CLI.curArgNum - 1 - k;
-    if (1 + n > PARMAX) REALLOC(Q->param, 1 + n);
+    if (1 + n > PARMAX) REALLOC(Q->param, Q->paramLen = 1 + n);
     Q->param[0] = n;
     CLI.curArgNum = k;
     for (int t = 1; t <= n; ++t) {
@@ -67,7 +67,7 @@ static query * PutGraphConfig(GraphConfig conf)
   } break;
   case PARAMS_HYPERCUBE: {
     int d; NextArg("d", "%d", &d);
-    if (d + 1 > PARMAX) REALLOC(Q->param, d + 1);
+    if (d + 1 > PARMAX) REALLOC(Q->param, Q->paramLen = d + 1);
     Q->param[0] = d;
     for (int k = 1; k <= d; ++k) Q->param[k] = 2;
   } break;
@@ -133,7 +133,7 @@ static query * PutGraphConfig(GraphConfig conf)
       Q->sparam = strdup(NextArg(""));
       Q->param[0] = strlen(Q->sparam) / 2 + 1;
       int t = Q->param[0] + 1;
-      if (t > PARMAX) REALLOC(Q->param, t);
+      if (t > PARMAX) REALLOC(Q->param, Q->paramLen = t);
       for (int k = 1; k <= Q->param[0]; ++k) NextArg("", "%d", &Q->param[k]);
 
     } CASE_GRAPH(rlt) {

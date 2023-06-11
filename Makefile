@@ -5,7 +5,7 @@ DEPFILES = $(SRC:src/%.c=_build/obj/deps/%.dep)
 MANUAL = MANUAL.txt CHANGELOG.txt
 
 DEBUGGER = gdb -ex
-CWARNINGS = -Wall -Wwrite-strings -Wno-unknown-warning-option -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized
+CWARNINGS = -Wall -Wwrite-strings -Wno-unknown-warning-option -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
 CFLAGS = -std=gnu11 $(CWARNINGS)
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS = -lm

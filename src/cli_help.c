@@ -4,7 +4,7 @@
 
 
 cmd_string GetFilePath(cstring filename, cstring folder)
-/* Obtient le chemin vers un fichier du programme */
+/* Obtient le chemin vers un fichier du programme. */
 {
   extern cstring PATH_TO_ROOT;
   extern bool PATHS_ARE_RELATIVE;
@@ -37,14 +37,14 @@ cmd_string GetFilePath(cstring filename, cstring folder)
 }
 
 cmd_string GetDataFilePath(cstring filename)
-/* Obtient le chemin vers un fichier de données du programme */
+/* Obtient le chemin vers un fichier de données du programme. */
 {
   extern cstring DATA_PATH;
   return GetFilePath(filename, DATA_PATH);
 }
 
 cmd_string GetDocFilePath(cstring filename)
-/* Obtient le chemin vers un fichier de documentation du programme */
+/* Obtient le chemin vers un fichier de documentation du programme. */
 {
   extern cstring DOC_PATH;
   return GetFilePath(filename, DOC_PATH);
@@ -99,7 +99,7 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 #define SetPrintToLess(...) _SetPrintToLess(ARRAY_SIZE((FILE * []){ __VA_ARGS__ }), (FILE * []){ __VA_ARGS__ })
 
 void OpenHtmlHelp(cstring anchor)
-/* Tente d'ouvrir l'aide HTML à l'ancre spécifiée */
+/* Tente d'ouvrir l'aide HTML à l'ancre spécifiée. */
 {
   cmd_string url = PathToUrl(GetDocFilePath("gengraph.html").s);
   if (anchor != NULL) {

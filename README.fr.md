@@ -26,7 +26,7 @@ Un manuel au format HTML est également généré, sous le nom
 ## Compilation et installation
 
 ```
-make -j5
+make -j9
 sudo make install
 ```
 
@@ -63,7 +63,7 @@ GenGraph a été testé sur :
 ## Débogage
 
 ```
-make debug -j5 run ARGS="il est temps de faire une expérience"
+make debug -j9 run ARGS="il est temps de faire une expérience"
 make backtrace ARGS="ce qui fait planter" DEBUGGER="lldb -o"
 ```
 
@@ -106,8 +106,8 @@ awk -f tools/manual-vs-source.awk gengraph.c
 ## Contribuer
 
 GenGraph est sous licence CeCILL-C, une licence française dans le même
-esprit que la célèbre GNU LGPL. Les rapports de bogue et demandes de
-fusion sont les bienvenus.
+esprit que la GNU LGPL. Les rapports de bogue et demandes de fusion sont
+les bienvenus.
 
 ### Contributeurs
 

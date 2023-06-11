@@ -185,3 +185,12 @@ void GeneratorCore(query* Q)
   Q->adj(Q);
   Q->adj=NULL;
 }
+
+
+void ExecQuery(query * Q)
+{
+  if (CHECK.mode <= CHECK_ON && Q->loadc) FatalError(30); // manque -check
+  GeneratorCore(Q);
+  if (CHECK.mode > CHECK_ON) Check(Q);
+  free_query(Q);
+}

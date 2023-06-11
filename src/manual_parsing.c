@@ -178,6 +178,12 @@ parser_buf gen_id(cstring text)
       while (isspace(buf.s[pos_in + 1])) {
         ++pos_in;
       }
+      // On considère les « n » ou « n_i » comme des paramètres à ne pas mettre dans l'identifiant,
+      // ni ce qui les suit, sauf si le texte commence par « - »
+      if (depth <= 0 && buf.s[pos_in] == ' ' && islower(buf.s[pos_in + 1]) &&
+          (strchr(" _\n", buf.s[pos_in + 2]) != NULL || buf.s[pos_in + 2] == '\0') && buf.s[0] != '-') {
+        ++depth;
+      }
     } else if (strchr("[<(", buf.s[pos_in]) != NULL) {
       ++depth;
       if (pos_in > 0 && isspace(buf.s[pos_out - 1])) {

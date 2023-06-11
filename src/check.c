@@ -603,6 +603,7 @@ void Check(query const* Q)
     FatalError(47); // on ne devrait jamais avoir cette erreur
   }// fin du switch(CHECK.mode)
 
-  free(CHECK.param), CHECK.param=NULL; // supprime les paramètres pour CHECK.mode
+  free(CHECK.param);
+  CHECK = (check_info){ .hash = H_PRIME }; // réinitialise les paramètres pour une éventuelle prochaine sollicitation
   if(GRAPH.GF!=Q->G) free_graph(GRAPH.GF), GRAPH.GF=NULL; // supprime le graphe (évite le double-free)
 }

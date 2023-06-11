@@ -20,18 +20,13 @@
 
 
 /*
-  Macros min/max qui provoquent un avertissement à la compilation si les
-  valeurs ne sont pas du même type, ce qui évite les erreurs comme
-  "(2.3<=2.1)" évalué à vrai si jamais les arguments sont convertis en
-  int comme le ferait une fonction inline. Les paramètres sont évalués
-  une seule fois (si __auto_type existe) comme une fonction inline. Le
-  résultat est du même type que les arguments.
+  Macros min/max. Les paramètres sont évalués une seule fois comme une fonction inline.
+  Le résultat est l'une des deux valeurs fournies.
 */
 #define better(op, x, y) \
   ({                     \
     typeof(x) _x = (x);  \
     typeof(y) _y = (y);  \
-    (void)(&_x == &_y);  \
     _x op _y ? _x : _y;  \
   })
 #define min(x, y) better(<, x, y)
@@ -59,6 +54,12 @@
 #define flatten_va_args(...) __VA_ARGS__
 
 
+/*
+  Donne la taille d'un tableau lorsqu'elle est connue à la compilation.
+  Par exemple, après « int tab[32] », on a ARRAY_SIZE(tab)==32.
+  Utiliser __VA_ARGS__ permet d'éviter d'avoir à mettre des parenthèses
+  autour de littéraux composés comme (int[]){ 1, 2, 3 }, utilisés par des macros.
+*/
 #define ARRAY_SIZE(...) (sizeof(__VA_ARGS__) / sizeof(*(__VA_ARGS__)))
 
 /*

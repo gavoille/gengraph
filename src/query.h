@@ -50,10 +50,11 @@ struct _query {
 
   // Les paramètres du graphe, param[] et dparam[], sont des tableaux
   // de taille PARMAX sauf pour les graphes ayant un nombre de
-  // paramètres variable (bdrg, ...). Dans ce cas ils sont
+  // paramètres variable (tels bdrg). Dans ce cas, ils sont
   // réalloués. Ils seront libérés dans le free_query() final.
 
   int *param; // paramètres entiers du graphes, alloués/libérés par new/free_query()
+  size_t paramLen; // nombre d'entiers alloués dans param (sert au clonage de requête)
   double *dparam; // paramètres réels du graphes, alloués/libérés par new/free_query()
   string sparam; // paramètre chaîne de caractères, libéré par free_query()
   union {
@@ -98,6 +99,7 @@ enum {
 
 
 query *new_query(void);
+query *clone_query(query const *Q);
 void free_query(query* Q);
 
 void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d, cstring f);
