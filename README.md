@@ -34,8 +34,8 @@ installation directories.
 
 Use the `uninstall` target to uninstall.
 
-On macOS (and possibly other BSD-based systems),
-use preferably `gmake` instead of `make`.
+On macOS (and possibly other BSD-based systems), use preferably
+`gmake` instead of `make`.
 
 ### Dependencies
 
@@ -46,9 +46,9 @@ use preferably `gmake` instead of `make`.
 - *(If compiling with glibc version < 2.36)* libbsd
 - Graphviz *(optional)*
 
-The `install` target requires GNU Bash or Zsh. Other targets
-should work with any other POSIX shell; please report a bug if
-it is not the case.
+The `install` target requires GNU Bash or Zsh; you may have to
+set the `SHELL` variable accordingly. Other targets	should work
+with any POSIX shell.
 
 ### Target platforms
 
@@ -83,7 +83,8 @@ The second command updates the files in `src/` according to changes in
 is different (the program does not check which is more recent).
 It may create non-existing files and will ask before removing files.
 Then it launches `make` to compile the program and the docs.
-The alternative `split-debug` target launches `make debug`.
+The alternative `split-debug` target launches `make debug`. There is also
+a `split` target.
 
 The `gengraph.c` file is not meant at all to be compiled directly.
 A program catches the output of compilers in order to show you the line

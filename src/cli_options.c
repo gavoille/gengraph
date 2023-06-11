@@ -125,8 +125,9 @@ bool ParseMiscOptions(void)
       } else if (format == F_matrix || format == F_smatrix || format == F_list) {
         CHECK.mode = max(CHECK.mode, CHECK_ON);
       }
-    } else if (has_prefix(CLI.curArg, "dot")) {
-      PipeDot();
+    } else if (has_prefix(CLI.curArg, "dot-")) {
+      SETT.format = F_dot;
+      VIEW.dot.format = CLI.curArg + strlen("dot-");
     } CASE_ARG("vertex") {
       SETT.format = F_list;
       CHECK.mode = max(CHECK.mode, CHECK_ON);

@@ -387,13 +387,13 @@ OPTIONS
 
 ....  ``-variant <v>``
 
-         Permet de passer un entier ``v`` pour contrôler certaines
+         Permet de passer un paramètre ``v`` pour contrôler certaines
          fonctionnalités du générateur, la valeur par défaut étant
          v=0.
 
 ....  ``-checkvariant <v>``
 
-         Permet de passer un entier ``v`` pour contrôler certaines
+         Permet de passer un paramètre ``v`` pour contrôler certaines
          fonctionnalités des algorithmes lancés par l'option
          [[``-check``]], la valeur par défaut étant v=0.
          ``-checkvariant`` doit être passé avant l'option ``-check``.
@@ -1364,20 +1364,20 @@ OPTIONS
          cette option en dernier. Les valeurs possibles pour ``type``
          sont :
 
-         • standard : format standard (liste d'arêtes), c'est le plus compact ;
-         • list : liste d'adjacence ;
-         • matrix : matrice d'adjacence ;
-         • smatrix : matrice supérieure, diagonale comprise ;
-         • vertex i : liste des voisins du sommet i ;
-         • dot : format de Graphviz, proche du format standard ;
-         • dot<type> : format ``type`` obtenu par génération du DOT
+         • ``standard`` : format standard (liste d'arêtes), c'est le plus compact ;
+         • ``list`` : liste d'adjacence ;
+         • ``matrix`` : matrice d'adjacence ;
+         • ``smatrix`` : matrice supérieure, diagonale comprise ;
+         • ``vertex`` i : liste des voisins du sommet i ;
+         • ``dot`` : format de Graphviz, proche du format standard ;
+         • ``dot-<type>`` : format ``type`` obtenu par génération du DOT
            puis conversion avec le programme ``dot`` de Graphviz ;
-         • userdot : /'/à documenter/'/ ;
-         • html : document HTML dynamique utilisant vis.js
+         • ``userdot`` : /'/à documenter/'/ ;
+         • ``html`` : document HTML dynamique utilisant vis.js
            (cf. [[[http://visjs.org/]]]) ;
-         • xy : positions X,Y qui ont été utilisées pour le graphe
+         • ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
-         • no : n'affiche rien, à utiliser en combinaison avec [[``-header``]]
+         • ``no`` : n'affiche rien, à utiliser en combinaison avec [[``-header``]]
            ou [[``-check``]].
 
          Les formats matrix/smatrix/list/vertex nécessitent de stocker
@@ -1390,9 +1390,8 @@ OPTIONS
          dépôt officiel sur Internet. À partir d'une centaine de sommets,
          le calcul des coordonnées peut paraître lent.
 
-         L'option ``-format dot<type>`` est équivalente à ``-format dot | dot
-         -T<type>``. Par conséquent, elle doit être utilisée en
-         dernier. Les valeurs les plus utilisées de ``type`` sont :
+         L'option ``-format dot-<type>`` est équivalente à ``-format dot | dot
+         -T<type>``. Les valeurs les plus utilisées de ``type`` sont :
          ``pdf``, ``ps``, ``fig``, ``svg``, ``jpg``, ``gif`` et ``png``
          (voir ``man dot``).
 
@@ -1521,7 +1520,7 @@ OPTIONS
 
          Crée un fichier "g.pdf" (ou "g.html" pour -visuh) permettant de
          visualiser le graphe. Il s'agit d'un raccourci de l'option
-         "-format dotpdf" ("-format html") qui rajoute également la
+         "-format dot-pdf" ("-format html") qui rajoute également la
          redirection "> g.pdf" ("> g.html") en fin de la ligne de
          commande.
 
@@ -1638,7 +1637,7 @@ OPTIONS
          à ``-label |b|`` sauf que le nom du sommet est affiché à côté du
          sommet et non au centre. L'option ``-label 1`` annule l'option
          [[``-permute``]], mais ``-label 2`` ne le fait pas. Comme l'option
-         ``-label`` influence ``-format dot<type>``, ``-label`` devrait être
+         ``-label`` influence ``-format dot-<type>``, ``-label`` devrait être
          placée avant ``-format``.
 
          Ex : gengraph petersen -label 1 -width 1
@@ -3571,7 +3570,7 @@ GRAPHES
          transforme par exemple les expressions du type "a--{b;c;}" en
          "a--b;a--c;".
 
-         Notez que la suite d'options ``load <fichier> -fast -format dot<type>``
+         Notez que la suite d'options ``load <fichier> -fast -format dot-<type>``
          permet de convertir ``fichier`` au format ``type`` souhaité. Ce graphe
          active l'option [[``-directed``]] si ``fichier`` contient au moins un
          arc. Dans ce cas, l'option ``-undirected`` n'aura pas d'effet.

@@ -36,7 +36,6 @@ typedef struct {
 
 cmd_string MakeCMD(int beg, int end);
 
-void PipeDot(void);
 void Visu(void);
 void Visuh(void);
 void MainCC(void);

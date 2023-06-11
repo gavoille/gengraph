@@ -135,6 +135,7 @@ int main(int argc, cstring argv[])
 
   while (Qcur >= Qbottom) {
     ExecQuery(Qstack[Qcur]);
+    if (Qcur > Qbottom) printf("\n");
     --Qcur;
   }
 

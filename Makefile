@@ -130,7 +130,7 @@ merge: src/*.h src/*.c $(MANUAL)
 	exec 3>& -
 	echo "Done."
 
-install: SHELL = bash
+install: SHELL := bash
 install: all
 	function confirm {
 		echo -n "$$1 [y/N] "

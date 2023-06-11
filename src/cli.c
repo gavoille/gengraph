@@ -155,36 +155,6 @@ cmd_string MakeCMD(int beg, int end)
 }
 
 
-void PipeDot(void)
-/*
-  Gère l'option "-format dot<type>". Utilise la commande : dot.
-*/
-{
-  cstring type = CLI.curArg + 3; // type=<type>
-
-  int pipeFd[2];
-  pipe(pipeFd);
-  pid_t childPid = fork();
-  if (childPid < 0) {
-    FatalError(26, "dot");
-  } else if (childPid > 0) {
-    // processus père, qui a la main sur le terminal
-    dup2(pipeFd[0], STDIN_FILENO);
-    close(pipeFd[0]);
-    close(pipeFd[1]);
-    execlp("dot", "dot", "-T", type, "-K", VIEW.dot.filter, NULL);
-    execl("dot", "dot", "-T", type, "-K", VIEW.dot.filter, NULL);
-    // si on arrive ici, c'est que dot n'a pas pu être exécuté
-    FatalError(27, "dot");
-  } else {
-    // processus fils
-    dup2(pipeFd[1], STDOUT_FILENO);
-    close(pipeFd[0]);
-    close(pipeFd[1]);
-  }
-}
-
-
 enum { CMD_VISU, CMD_VISUH, CMD_MAINCC };
 
 void ExtendCmd(int manner)

@@ -23,9 +23,7 @@ int caterpillar(query* Q)
     SET_n(Q->param[0]);
     Q->k = 1;
     ALLOC2(Q->rep, Q->n, Q->k);
-    NALLOCZ(bits_t, inPathBits, BITNSLOTS(Q->n), 0);
-    // bit à 1 : dans le chemin ; bit à 0 : pas dans le chemin
-    inPathBits[0] = random(); // pour caterpillar 4
+    NALLOCZ(bits_t, inPathBits, BITNSLOTS(Q->n), 0); // bit à 1 : dans le chemin ; bit à 0 : pas dans le chemin
     int i, j;
     do {
       /*
@@ -36,24 +34,23 @@ int caterpillar(query* Q)
       */
       i = 2, j = Q->n - 2;
       int nextIRandom = 0, nextJRandom = j - j % BITS_PER_SLOT + BITS_PER_SLOT - 1;
-      bool isSymmetric = true;
-      while (i < j && isSymmetric) {
+      do {
         if (i >= nextIRandom) {
           inPathBits[i / BITS_PER_SLOT] = random(); // on ne génère les bits aléatoires qu'au besoin
-          nextIRandom += BITS_PER_SLOT;             // on aura rarement besoin de plus d'un tour de cette boucle
+          nextIRandom += BITS_PER_SLOT;             // (malheureusement, cette idée complexifie énormément le code)
         }
         if (j <= nextJRandom) {
-          inPathBits[j / BITS_PER_SLOT] = random();
+          if (j >= nextIRandom) inPathBits[j / BITS_PER_SLOT] = random();
           nextJRandom -= BITS_PER_SLOT;
         }
-        while (i < nextIRandom && j > nextJRandom && i < j) {
-          if (BITTEST(inPathBits, i) != BITTEST(inPathBits, j)) {
-            isSymmetric = false;
-            break;
-          }
+        // on s'arrête pour un besoin de génération aléatoire ainsi qu'au centre
+        int endI = i + min(min(nextIRandom - i, j - nextJRandom), (j - i + 1) / 2);
+        while (i < endI) {
+          if (BITTEST(inPathBits, i) != BITTEST(inPathBits, j)) goto symmetry_end;
           ++i, --j;
         }
-      }
+      } while (i < j);
+      symmetry_end: ; // on arrive généralement très vite ici
     } while (i < j && BITTEST(inPathBits, i) > BITTEST(inPathBits, j));
     for (int slotNum = i / BITS_PER_SLOT + 1, endSlotNum = (j - 1) / BITS_PER_SLOT; slotNum < endSlotNum; ++slotNum) {
       inPathBits[slotNum] = random();

@@ -40,7 +40,8 @@ typedef struct {
     cstring filter, // nom du filtre "dot" par défaut
       scale,        // facteur d'échelle des points et arêtes du graphe (dot)
       dirtype,      // type d'orientation : forward, back, both, none (dot)
-      attr;         // attribut via -dot attr "..."
+      attr,         // attribut via -dot attr "..."
+      format;       // type dans -format dot<type>
   } dot;
 
   struct { // pour définir une arête avec Out(i,j) sous le format F_userdot

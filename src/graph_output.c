@@ -52,7 +52,7 @@ void Header(int code)
     printf("//\n");
     printf("// %s - seed=%u\n",DateHeure(),SETT.seed);
     printf("// %s\n",MakeCMD(0,CLI.argc).s);
-    printf("// n=%i",GRAPH.NF);
+    printf("// n=%d",GRAPH.NF);
   }
 
   // affichage du nombre d'arêtes, maxdeg et mindeg
@@ -60,12 +60,54 @@ void Header(int code)
     int maxdeg,mindeg,nbedges;
     ScanINC(&maxdeg,&mindeg,&nbedges);
     if(!(code&1)) printf("//\n//");
-    printf(" m=%i",nbedges);
-    printf(" maxdeg=%i",maxdeg);
-    printf(" mindeg=%i",mindeg);
+    printf(" m=%d",nbedges);
+    printf(" maxdeg=%d",maxdeg);
+    printf(" mindeg=%d",mindeg);
   }
 
   if(code) printf("\n//\n");
+}
+
+
+int PipeDot(void)
+/*
+  Redirige la sortie vers dot pour l'option "-format dot<type>".
+  Utilise la commande : dot.
+  Renvoie le numéro d'un descripteur de fichier qui est une copie de
+  l'ancienne sortie standard, pour que celle-ci puisse être restaurée.
+*/
+{
+  int pipeFd[2];
+  pipe(pipeFd);
+  pid_t childPid = fork();
+  if (childPid < 0) {
+    FatalError(26, "dot");
+  } else if (childPid > 0) {
+    // processus père
+    fflush(stdout);
+    int oldStdout = dup(STDOUT_FILENO);
+    dup2(pipeFd[1], STDOUT_FILENO);
+    close(pipeFd[0]);
+    close(pipeFd[1]);
+    return oldStdout;
+  } else {
+    // processus fils
+    dup2(pipeFd[0], STDIN_FILENO);
+    close(pipeFd[0]);
+    close(pipeFd[1]);
+    execlp("dot", "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL);
+    execl("dot", "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL);
+    // si on arrive ici, c'est que dot n'a pas pu être exécuté
+    FatalError(27, "dot");
+  }
+  return -1;
+}
+
+void RestoreStdout(int fd)
+{
+  fflush(stdout);
+  dup2(fd, STDOUT_FILENO);
+  close(fd);
 }
 
 
@@ -84,7 +126,7 @@ static inline string ComputeName(query* Q, int i)
   Modifie: Q->i, Q->code, Q->name
 */
 {
-  sprintf(Q->name,"%i",(GRAPH.V==NULL)?i:GRAPH.V[i]); // par défaut name="GRAPH.V[i]"
+  sprintf(Q->name,"%d",(GRAPH.V==NULL)?i:GRAPH.V[i]); // par défaut name="GRAPH.V[i]"
   if(SETT.format==F_standard){
     if(abs(SETT.label)==1){ Q->code=QUERY_NAME; Q->i=i; Q->adj(Q); }
     if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->pos[i].x,Q->pos[i].y);
@@ -131,6 +173,7 @@ void Out(query* Q)
   static cstring sep1, // séparateur d'arête: "" (pour standard) ou ";" (dot)
     sep2, // autre séparateur
     sepe; // caractère pour une arête: "-" (pour standard) ou "--" (dot)
+  static int oldStdout = -1; // pour réinitialiser la sortie standard avec -format dot<type>
 
   int const i=Q->i;
   int j=Q->j;
@@ -163,6 +206,7 @@ void Out(query* Q)
       // puis pareil que F_dot (attribut [[fallthrough]] de C23)
 
     case F_dot:
+      if (SETT.format==F_dot && VIEW.dot.format!=NULL) oldStdout=PipeDot();
       if(SETT.header) Header(1);
       printf("%sgraph {\n",(Q->directed)?"di":"");
       if(VIEW.caption){
@@ -212,11 +256,11 @@ void Out(query* Q)
                 /* affiche le sommet courant (x,y) ainsi que deux
                    arêtes incidentes vers les voisins (x+1,y) et
                    (x,y+1), s'ils existent */
-                printf("\n\t\t%i [pos=\"%lf,%lf\"];",z,
+                printf("\n\t\t%d [pos=\"%lf,%lf\"];",z,
                        w*(SETT.xMin+(double)x*rx),
                        w*(SETT.yMin+(double)y*ry));
-                if(x+1<SETT.XYgrid) printf("\t%i--%i;",z,z+1); // arête vers (x+1,y)
-                if(y+1<SETT.XYgrid) printf("\t%i--%i;",z,z+SETT.XYgrid); // arête vers (x,y+1)
+                if(x+1<SETT.XYgrid) printf("\t%d--%d;",z,z+1); // arête vers (x+1,y)
+                if(y+1<SETT.XYgrid) printf("\t%d--%d;",z,z+SETT.XYgrid); // arête vers (x,y+1)
                 z++; // prochain sommet
               }
             }
@@ -309,14 +353,14 @@ void Out(query* Q)
     switch(SETT.format){
 
     case F_standard:
+      if(cpt>0) printf("%s\n",sep1); // newline si fini avant la fin de ligne
+      if(SETT.header) Header(2);
+      return;
+
     case F_userdot:
     case F_dot:
       if((SETT.vColor&0x10)==0){ // court-circuite l'affichage du graphe si "-vcolor list"
         if(cpt>0) printf("%s\n",sep1); // newline si fini avant la fin de ligne
-        if(SETT.format==F_standard){ // fin si format standard
-          if(SETT.header) Header(2);
-          return;
-        }
 
         if(SETT.pos||SETT.label){ // affiche les labels des sommets (voir aussi ComputeName)
           // NB: si SETT.pos=1, alors Q->pos existe forcément
@@ -324,7 +368,7 @@ void Out(query* Q)
           printf("\n");
           for(y=0;y<GRAPH.NF;y++){
             x=GRAPH.VF[y]; // le sommet x existe
-            printf("%i [",GRAPH.V[x]);
+            printf("%d [",GRAPH.V[x]);
             if(SETT.pos) printf("pos=\"%lf,%lf\"",w*Q->pos[x].x,w*Q->pos[x].y);
             if(SETT.label){
               strclr(Q->name);
@@ -352,7 +396,7 @@ void Out(query* Q)
           for(y=0;y<GRAPH.NF;y++){
             x=GRAPH.VF[y]; // le sommet x existe
             w=smin + alpha*(GRAPH.INC[x]-z);
-            printf("%i [height=%.2lf, width=%.2lf];\n",GRAPH.V[x],w,w);
+            printf("%d [height=%.2lf, width=%.2lf];\n",GRAPH.V[x],w,w);
           }
         }
       } // fin du if((SETT.vColor&0x10)==0) ...
@@ -417,14 +461,14 @@ void Out(query* Q)
               c=P[x];
               for(z=0;z<COLOR.nb;z++) // on cherche c dans COLOR.rgb
                 if((COLOR.rgb[z].r==c.r)&&(COLOR.rgb[z].g==c.g)&&(COLOR.rgb[z].b==c.b)) break;
-              printf("\t%i [pos=\"%i,0\", color=\"#%.02x%.02x%.02x\", label=\"%c\", fontcolor=%s];\n",
+              printf("\t%d [pos=\"%d,0\", color=\"#%.02x%.02x%.02x\", label=\"%c\", fontcolor=%s];\n",
                      x,10+28*x,c.r,c.g,c.b,(z<COLOR.nb)?COLOR.chars[z]:' ',
                      (c.r+c.g+c.b<150)?"white":"black");
             }
           }else{ // si pas "-vcolor list"
             for(x=0;x<GRAPH.NF;x++){
               c=P[D[x]]; // c=couleur du degré (ou du rang) de x
-              printf("%i [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",GRAPH.V[GRAPH.VF[x]],c.r,c.g,c.b);
+              printf("%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",GRAPH.V[GRAPH.VF[x]],c.r,c.g,c.b);
             }
           }
 
@@ -441,6 +485,7 @@ void Out(query* Q)
 
       printf("}\n"); // si F_dot on ferme le "}"
       if(SETT.header) Header(2); // affiche les arêtes
+      if (SETT.format==F_dot && VIEW.dot.format!=NULL) RestoreStdout(oldStdout);
       return;
 
     case F_no:
@@ -462,7 +507,7 @@ void Out(query* Q)
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->pos par défaut, soit 6 digits
       if(SETT.header) Header(3);
       if(Q->pos==NULL) FatalError(8);
-      printf("%i\n",GRAPH.NF); // nombre de sommets final
+      printf("%d\n",GRAPH.NF); // nombre de sommets final
       if(SETT.round>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
         x=0; while(x<GRAPH.NF && Q->pos[x].x==floor(Q->pos[x].x) && Q->pos[x].y==floor(Q->pos[x].y)) x++;
         if(x==GRAPH.NF) SETT.round=0; // si que des coordonnées entières, on fait comme si SETT.round=0
@@ -491,11 +536,8 @@ void Out(query* Q)
           }
           if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->pos[x].x,Q->pos[x].y);
         }
-        if(strempty(Q->name)) sprintf(Q->name,"%i",x);
-        printf("{ id: %i, %s: \"%s\" },\n",
-               x,
-               (SETT.label)?"label":"title",
-               Q->name);
+        if(strempty(Q->name)) sprintf(Q->name,"%d",x);
+        printf("  { id: %d, %s: \"%s\" },\n",x,(SETT.label)?"label":"title",Q->name);
       }
       printf("]);\n\n");
       printf("var container = document.getElementById('G');\n");
@@ -566,7 +608,7 @@ void Out(query* Q)
       return;
 
     case F_html: // NB: ici on suppose que SETT.width=1
-      printf("{ from: %i, to: %i },\n",i,j);
+      printf("  { from: %d, to: %d },\n",i,j);
       return;
 
     }

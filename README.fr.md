@@ -47,9 +47,10 @@ utilisez de préférence `gmake` à la place de `make`.
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
 - Graphviz *(optionnel)*
 
-La cible `install` requiert GNU Bash ou bien Zsh. Les autres
-cibles sont censées fonctionner avec n’importe quel shell POSIX ;
-si ce n’est pas le cas, ouvrez un ticket pour signaler le bogue.
+La cible `install` requiert GNU Bash ou bien Zsh ; définissez
+éventuellement la valeur de la variable `SHELL`. Les autres
+cibles sont censées fonctionner avec n’importe quel interpréteur
+de commandes POSIX.
 
 ### Plateformes
 
@@ -87,6 +88,7 @@ pas à savoir quelle est la modification la plus récente). Elle peut
 créer de nouveaux fichiers, et demandera confirmation avant d’effacer un
 fichier. Puis `make` est lancé pour compiler le programme et la
 documentation. La cible alternative `split-debug` lance `make debug`.
+Il y a aussi une cible `split`.
 
 Le fichier `gengraph.c` n’est absolument pas prévu pour être compilé
 directement. La sortie des compilateurs est filtrée par un programme qui
