@@ -292,7 +292,7 @@ query * ParseGraphArgs(void)
   GraphConfig const graphsConfs[] = {
     // Graphes externes
     GRAPH_CONF(load, (), PARAMS_LOAD),
-    GRAPH_ALIAS(loadc, load, (), PARAMS_LOAD),
+    GRAPH_ALIAS(loadc, load, (), PARAMS_LOAD, .special = true),
 
     // Graphes de base
       // 0 paramètre utilisateur

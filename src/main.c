@@ -51,7 +51,7 @@ int main(int argc, cstring argv[])
   TopChrono(0); // initialise tous les chronomètres internes
 
   SETT.seed = arc4random() & 0xFFFF; // initialisation vraiment aléatoire sur 16 bits
-  srandom(SETT.seed); // graine sur 16 bits plus facile à recopier à la main
+  srandom(SETT.seed); // graine sur 16 bits (plus facile à recopier à la main)
 
   query * Qstack[Q_STACK_LEN]; // pile des graphes
   int Qcur = 0, // indice de l’élément actuel de la pile

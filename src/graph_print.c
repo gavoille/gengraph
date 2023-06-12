@@ -75,14 +75,15 @@ void PrintOneGraph(graph* G)
     while((v<u)&&(P[u]<G->d[u])) v=G->L[u][P[u]++];
     if(v<u){ // on n'a pas trouvé v => fin d'un chemin
       if(G->d[u]==0){ // cas des sommets isolés
-        printf(" %d",u);
+        printf(ligne==0? "%d" : " %d",u);
         if(++ligne==SETT.width){ printf("\n"); ligne=0; }
       }
       u=(i+=(u==i));
       v=-1;
     }
     else{ // u a un voisin v>u
-      if((u==i)||(ligne==0)) printf(" %d",u); // on affiche la tête
+      if(ligne==0) printf("%d",u);
+      else if(u==i) printf(" %d",u); // on affiche la tête
       printf("-%s%d",(G->sym)?"":">",v); // on affiche -v ou ->v
       if(++ligne==SETT.width){ printf("\n"); ligne=0; }
       u=v; // on continue avec v

@@ -23,9 +23,8 @@ int GenVertices(query const* Q)
   int const n = Q->n;
   int i,j,r=n; // r=n-(nb de sommets supprimés)
 
-  /* supprime les sommets */
-
-  if(Q->delv_n){ // on supprime exactement Q->delv_n sommets
+  // suppression de sommets
+  if(Q->delv_n>0){ // on supprime exactement Q->delv_n sommets
     for(i=0;i<n;i++) GRAPH.VF[i]=i; // on va se servir temporairement de GRAPH.VF
     // les r premières valeurs de GRAPH.VF seront les sommets à supprimer
     r=min(Q->delv_n,n); // r ne doit pas dépasser n
@@ -81,10 +80,10 @@ void GeneratorCore(query* Q)
   if(SETT.pos && Q->pos==NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
   if(abs(SETT.label)==1) Q->permute=false; // si on souhaite les labels d'origine, on ne permute rien
 
-  ALLOC(GRAPH.V,Q->n);       // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
-  ALLOC(GRAPH.VF,Q->n);      // GRAPH.VF[j]=indice du j-ème sommet non supprimé
+  ALLOCZ(GRAPH.V,Q->n,0);  // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
+  ALLOC(GRAPH.VF,Q->n);    // GRAPH.VF[j]=indice du j-ème sommet non supprimé
   GRAPH.NF=GenVertices(Q); // initialise GRAPH.V[i], GRAPH.VF[i] et renvoie GRAPH.NF=#sommets final
-  ALLOC(GRAPH.INC,Q->n);     // GRAPH.INC[i]=1 ssi i possède un voisin, 0 si sommet isolé
+  ALLOC(GRAPH.INC,Q->n);   // GRAPH.INC[i]=1 ssi i possède un voisin, 0 si sommet isolé
   for(j=0;j<GRAPH.NF;j++) GRAPH.INC[GRAPH.VF[j]]=0; // au départ que des sommets isolés (=deg 0)
 
   // initialise le format d'affichage
@@ -92,7 +91,8 @@ void GeneratorCore(query* Q)
 
   // constantes pour accélérer les tests de la boucle principale
   long const edge_threshold=(1.-Q->dele)*RAND_MAX, // dans [0,RAND_MAX]
-    redirect_threshold=(double)Q->redirect*RAND_MAX; // dans [0,RAND_MAX]
+    redirect_threshold=Q->redirect*RAND_MAX; // dans [0,RAND_MAX]
+  bool const no_loop_tests = (!Q->directed)||(Q->loop!=0);
 
   /*
     Génère les adjacences i-j en tenant compte des sommets isolés et
@@ -110,30 +110,30 @@ void GeneratorCore(query* Q)
 
     /* ne teste que les arêtes de Q->G en O(m+n) */
 
-    for(i=0;i<Q->n;i++) // pour tous les sommets
-      if(GRAPH.V[i]>=0)       // si le sommet i existe
-        for(int t=0,d=Q->G->d[i];t<d;t++){
-          j=Q->G->L[i][t]; if((Q->G->sym)&&(j<i)) continue; // il faut i<j si Q->G symétrique
-          if((GRAPH.V[j]>=0)&&((i!=j)||(!Q->directed)||(Q->loop!=0))) // si j existe ...
-            if(random()<=edge_threshold){
-              if(Q->redirect){ // si redirection
-                if(random()<=redirect_threshold) j=randomu(Q->n);
-                if((GRAPH.V[j]<0)||(j==i)) continue; // prochain voisin
-              }
-              GRAPH.INC[i]++; // un voisin de plus pour i
-              GRAPH.INC[j]++; // un voisin de plus pour j
-              Q->code=QUERY_ADJ; Q->i=i,Q->j=j;
-              Out(Q); // sort l'arête i-j avec i<j
-            }
+    for(i=0;i<Q->n;i++) if(GRAPH.V[i]>=0){ // pour tous les sommets existants
+      for(int t=0,d=Q->G->d[i];t<d;t++){
+        j=Q->G->L[i][t]; if((Q->G->sym)&&(j<i)) continue; // il faut i<j si Q->G symétrique
+        if((GRAPH.V[j]>=0)&&(no_loop_tests||(i!=j))&& // si j existe ...
+            (!Q->dele||random()<=edge_threshold)){
+          if(Q->redirect){ // si redirection
+            if(random()<=redirect_threshold) j=randomu(Q->n);
+            if((GRAPH.V[j]<0)||(j==i)) continue; // prochain voisin
+          }
+          GRAPH.INC[i]++; // un voisin de plus pour i
+          GRAPH.INC[j]++; // un voisin de plus pour j
+          Q->code=QUERY_ADJ; Q->i=i,Q->j=j;
+          Out(Q); // sort l'arête i-j avec i<j
         }
+      }
+    }
   }else{
 
     /* teste et affiche les O(n^2) arcs ou arêtes possibles */
 
     for(i=0;i<Q->n;i++) if(GRAPH.V[i]>=0){ // pour tous les sommets existants
-      for(j=(Q->directed)?0:i+(Q->loop==0? 1 : 0);j<Q->n;j++) // pour tous les autres sommets (supérieurs si non orienté)
-        if((GRAPH.V[j]>=0)&&((i!=j)||(!Q->directed)||(Q->loop!=0))&& // si j existe ...
-            (random()<=edge_threshold)){
+      for(j=(Q->directed)?0:i+(Q->loop==0? 1 : 0);j<Q->n;j++){ // pour tous les autres sommets (supérieurs si non orienté)
+        if((GRAPH.V[j]>=0)&&(no_loop_tests||(i!=j))&& // si j existe ...
+            (!Q->dele||random()<=edge_threshold)){
           Q->code=QUERY_ADJ; Q->i=i,Q->j=j; Q->adj(Q);
           Q->a |= (Q->loop==2)&&(i==j)? 1 : 0; // si boucle forcée
           if((Q->a&1)!=(Q->not? 1 : 0)){
@@ -153,6 +153,7 @@ void GeneratorCore(query* Q)
             Out(Q); // sort l'arête i-j
           }
         }
+      }
     }
   }
 
