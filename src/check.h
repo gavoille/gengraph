@@ -58,6 +58,13 @@ enum {
 };
 
 
+// code du type de résultat
+enum {
+  RESULT_PRINT, // cas par défaut : affichage
+  RESULT_GRAPH,
+};
+
+
 // code pour les fonctions de hachage
 enum {
   H_PRIME,
@@ -68,16 +75,21 @@ enum {
 
 
 typedef struct {
-  int mode;
+  int mode; // une des valeurs ci-dessus
   union {
     int i[PARAMSIZE];    // taille arbitraire pour éviter les avertissements
     double d[PARAMSIZE]; // (la vraie taille dépend de l'allocation)
   } * param; // liste de paramètres
+
   union {
     cstring s;
     int i;
   } variant; // valeur donnée à l'option -checkvariant
+
   int hash; // fonction de hachage par défaut pour le routage
+
+  int resultType;
+  graph * G; // graphe résultant de l'algorithme, le cas échéant
 } check_info;
 
 extern check_info CHECK;

@@ -79,6 +79,8 @@ void GeneratorCore(query* Q)
     adjacency_t load;
     Q->adj=&load;
     assert(Q->G!=NULL);
+    Q->n = Q->G->n;
+    assert(Q->n>=0);
   }
 
   if(Q->loadc){

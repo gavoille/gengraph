@@ -125,10 +125,7 @@ static void PutCheckConfig(CheckConfig conf)
       CHECK.variant.i = atoi(CHECK.variant.s);
       break;
 
-    default:
-      DEBUG(
-        printf("[DEBUG] Le cas -check %s est censé avoir des paramètres spéciaux…!!!\n", conf.name);
-      );
+    default: assert(false);
     }
   }
 }
@@ -139,7 +136,10 @@ void ParseCheckArgs(void)
   NextArg("mode"); // va sur le paramètre juste après -check
   CheckHelp(1);
 
-  if (CHECK.param == NULL) ALLOC(CHECK.param, PARAMSIZE); // alloue les paramètres
+  if (CHECK.param == NULL) {
+    ALLOC(CHECK.param, PARAMSIZE); // alloue les paramètres
+    memset(CHECK.param, 0, PARAMSIZE);
+  }
 
   CheckConfig const checksConfs[] = {
     // Cas particuliers

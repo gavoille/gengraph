@@ -16,6 +16,7 @@ void Check(query const* Q)
   int i,j,k;
 
   assert(GRAPH.GF!=NULL);
+  CHECK.G=NULL;
 
   switch(CHECK.mode){
 
@@ -32,20 +33,16 @@ void Check(query const* Q)
     NALLOC(int,T,n); // T=sommet de GRAPH.GF à garder
     for(i=j=0;i<GRAPH.GF->n;i++) if(p->C[i]==c) T[j++]=i;
     free_param_dfs(p); // p ne sert plus à rien
-    graph* C=ExtractSubgraph(GRAPH.GF,T,n,1); // construit la cc max
+    CHECK.G=ExtractSubgraph(GRAPH.GF,T,n,1); // construit la cc max
     free(T); // T ne sert plus à rien
     CHECK.mode=CHECK_OFF; // pour ne pas restocker le graphe
-    PrintGraph(C);
-    free_graph(C);
   }break;
 
   case CHECK_SUBDIV:{
     int n=CHECK.param->i[0];
     if(n<0) n=-n*nb_edges(GRAPH.GF);
-    graph* C=subdivision(GRAPH.GF,n,CHECK.variant.i); // CHECK.variant.i=0 par défaut
+    CHECK.G=subdivision(GRAPH.GF,n,CHECK.variant.i); // CHECK.variant.i=0 par défaut
     CHECK.mode=CHECK_OFF; // pour ne pas restocker le graphe
-    PrintGraph(C);
-    free_graph(C);
   }break;
 
   case CHECK_BFS:{
@@ -242,9 +239,7 @@ void Check(query const* Q)
   case CHECK_PRUNE:{
     k=CHECK.param->i[0];
     int *T=Prune(GRAPH.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
-    graph *S=ExtractSubgraph(GRAPH.GF,T,k,0);
-    PrintGraph(S); // affiche le sous-graphe
-    free_graph(S);
+    CHECK.G=ExtractSubgraph(GRAPH.GF,T,k,0);
     free(T);
   }break;
 
@@ -599,11 +594,22 @@ void Check(query const* Q)
     free_rs_hdlbr_tables(RT); // libère les tables
   }break;
 
-  default: if(CHECK.mode==CHECK_ON) break;
-    FatalError(47); // on ne devrait jamais avoir cette erreur
-  }// fin du switch(CHECK.mode)
+  case CHECK_ON: break;
+
+  default: assert(false);
+  } // fin du switch(CHECK.mode)
+
+  graph * resG = CHECK.G; // graphe à fournir en résultat
+  if (CHECK.G != NULL && CHECK.resultType == RESULT_PRINT) {
+    PrintGraph(CHECK.G);
+    free_graph(CHECK.G);
+    resG = NULL;
+  }
 
   free(CHECK.param);
-  CHECK = (check_info){ .hash = H_PRIME }; // réinitialise les paramètres pour une éventuelle prochaine sollicitation
+  CHECK = (check_info){ // réinitialise les paramètres pour une éventuelle prochaine sollicitation
+    .hash = H_PRIME,
+    .G = resG, // met à disposition le graphe résultat éventuel
+  };
   if(GRAPH.GF!=Q->G) free_graph(GRAPH.GF), GRAPH.GF=NULL; // supprime le graphe (évite le double-free)
 }

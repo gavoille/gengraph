@@ -31,8 +31,6 @@ typedef struct {
 
 cmd_string MakeCMD(int beg, int end);
 
-void MainCC(void);
-
 string TopChrono(int i);
 
 string millier(long i);

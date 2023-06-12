@@ -76,7 +76,14 @@ int main(int argc, cstring argv[])
       } CASE_ARG("-check") {
         ParseCheckArgs();
         ExecQuery(Qstack[Qcur]);
-        --Qcur;
+        if (CHECK.G != NULL) { // un graphe a été fourni
+          Qstack[Qcur] = new_query();
+          Qstack[Qcur]->G = CHECK.G;
+          Qstack[Qcur]->fast = true;
+          CHECK.G = NULL;
+        } else {
+          --Qcur;
+        }
       } else if (ParseStackOptions(Qstack, &Qcur)) {
       } else {
         FatalError(2, CLI.curArg); // option non reconnue

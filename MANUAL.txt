@@ -454,17 +454,28 @@ OPTIONS
          permettra de calculer une variante du schéma de routage
          ``cluster``.
 
+....  ``-checkalgo``
+
+         Permet d'ajouter le graphe résultant de certains algorithmes sur
+         la pile au lieu de l'afficher au format simple. Concerne :
+         [[``-check maincc``]], [[``-check subdiv``]], [[``-check prune``]].
+
 ....  ``-check <mode> [<paramètres>]``
 
-         Stocke en mémoire le graphe généré sous la forme d'une liste
-         d'adjacence, et lui applique un algorithme. Le graphe est
-         ensuite dépilé.
+         Génère le graphe en le stockant sous la forme d'une liste
+         d'adjacence, et lui applique un algorithme. En général,
+         le résultat de l'algorithme est affiché et le graphe est dépilé.
+         Mais avec l'option [[``-checkalgo``]], rien n'est affiché et le
+         résultat est mis sur la pile (à la place du graphe d'origine).
 
-         Le graphe est généralement affiché, sauf avec certaines options
-         comme [[``-check maincc``]] ou [[``-check routing``]]. Utiliser
-         ``[[-format]] no`` pour ne pas afficher le graphe généré.
          Cette option nécessite un espace supplémentaire en O(n+m)
          pour le stockage du graphe avant application de l'algorithme.
+
+         Lors de la génération du graphe qui précède l'exécution de
+         l'algorithme, le graphe est normalement affiché, ce qui peut
+         être évité avec ``[[-format]] no``. Pour certains algorithmes
+         (entre autres [[``-check maincc``]] et [[``-check routing``]]),
+         ``-format no`` est activé automatiquement.
 
 ....     ``-check info``
 
@@ -746,13 +757,9 @@ OPTIONS
             sensible qu'à l'option [[``-width``]]. En particulier, il
             n'est pas possible d'afficher la composante dans un autre format
             ([[``-format``]]) ou avec les noms originaux ([[``-label``]]).
-            Cependant, avec ``-check maincc | gengraph [[load]] -``,
+            Cependant, avec ``[[-checkalgo]] -check maincc``,
             on peut afficher le graphe dans le format souhaité, ou ajouter
-            [[``-visu``]]. (Voir aussi le raccourci [[``-maincc``]].)
-
-            Notez que ``-check maincc -visu`` provoque une erreur, car
-            ``-visu`` applique l'option ``-format dot`` incompatible avec
-            ``-check maincc``.
+            [[``-visu``]]. Voir aussi le raccourci [[``-maincc``]].
 
 ....     ``-check subdiv <n>``
 
@@ -1033,6 +1040,17 @@ OPTIONS
             Lance la génération du graphe. Par la suite, il peut être
             traité comme s'il venait d'être chargé avec [[load]].
 
+....  ``-maincc``
+
+         Génère le graphe et ne conserve que sa composante connexe
+         principale, laissant le résultat sur la pile (comme avec
+         [[``-gen``]]). Les sommets sont éventuellement renumérotés si le
+         graphe n'est pas connexe.
+
+         C'est un raccourci pour ``[[-checkalgo]] [[-check maincc]]``,
+         qui de plus rétablit le format (de [[``-format``]]) initialement
+         défini (alors que ``-check maincc`` active ``-format no``).
+
 ....  ``-output <fichier>``
 
             Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
@@ -1066,19 +1084,6 @@ OPTIONS
 
          /!\Note :/!\ Cette option est destinée à être renommée en ``-visu``
          et à supplanter les options [[``-visu``]] et ``-visuh`` existantes.
-
-....  ``-maincc``
-
-         Affiche la composante connexe principale du graphe, les sommets
-         étant éventuellement renumérotés si le graphe n'est pas
-         connexe. C'est un raccourci pour ``[[-check maincc]] | gengraph
-         [[load]] - [[-fast]]``. Cet affichage est réalisé en temps
-         linéaire grâce à l'option ``-fast``. Les options
-         placées avant ``-maincc`` affectent le graphe initial alors que
-         celles placées après affectent la composante principale. Les
-         options ayant un effet pour les formats hors simple (comme
-         [[``-vsize``]] ou [[``-visu``]]) ne devraient être placées
-         qu'après cette option.
 
    RÉGLAGES COMMUNS
 

@@ -59,9 +59,7 @@ static void PutFilterConfig(FilterConfig conf, int retCode)
       retCode = 1 - retCode;
       ReadRange(conf.range, FQ.param->i);
     } else {
-      DEBUG(
-        printf("[DEBUG] Le cas -filter %s est censé avoir des paramètres spéciaux…!!!\n", conf.name);
-      );
+      assert(false);
     }
     break;
   }

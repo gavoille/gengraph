@@ -215,9 +215,7 @@ static query * PutGraphConfig(GraphConfig conf)
       if (Q->param[0] + 1 < PARMAX) REALLOC(Q->param, PARMAX);
 
     } else {
-      DEBUG(
-        printf("[DEBUG] Le graphe %s est censé avoir des paramètres spéciaux…!!!\n", conf.name);
-      );
+      assert(false);
     }
   }
 

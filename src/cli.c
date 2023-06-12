@@ -101,7 +101,7 @@ void FatalError(int errorCode, ...)
       "option définie seulement pour les graphes géométriques.",
       "signature incorrecte dans le paramètre de -xy surface.",
       "l'entier ne doit pas dépasser INT_MAX.",
-      "algorithme non implémenté.",
+      "---- inutilisé ----",
       "graphe vide ou dfs()/bfs() à partir d'un sommet non valide.",
       "paramètre de -dot non reconnu.",
       "la variante qui s'applique (option -variant v) n'est pas valide.",
@@ -148,35 +148,6 @@ cmd_string MakeCMD(int beg, int end)
     }
   }
   return cmd;
-}
-
-
-enum { CMD_MAINCC };
-
-void ExtendCmd(int manner)
-{
-  cmd_string cmdBeg = MakeCMD(0, CLI.curArgNum), cmdEnd = MakeCMD(CLI.curArgNum + 1, CLI.argc), fullCmd;
-  switch (manner){
-  case CMD_MAINCC:
-    sprintf(fullCmd.s, "%s-check maincc | %s load - -fast %s", cmdBeg.s, CLI.argv[0], cmdEnd.s);
-    break;
-  default:
-    FatalError(2, CLI.curArg);
-  }
-  fprintf(stderr, "%s\n", fullCmd.s);
-  system(fullCmd.s);
-  exit(EXIT_SUCCESS);
-}
-
-void MainCC(void)
-/*
-  Gère l'option "-maincc".
-
-  On réécrit la ligne de commande en remplaçant "-maincc" par "-check
-  maincc | ./gengraph load - -fast". Utilise la commande: gengraph.
-*/
-{
-  ExtendCmd(CMD_MAINCC);
 }
 
 

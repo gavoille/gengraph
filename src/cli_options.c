@@ -177,6 +177,8 @@ bool ParseQueryMiscOptions(query * Q)
     Q->variant.s = NextArg("v");
   } CASE_ARG("-checkvariant") {
     CHECK.variant.s = NextArg("v");
+  } CASE_ARG("-checkalgo") {
+    CHECK.resultType = RESULT_GRAPH;
 
   } CASE_ARG("-norm") {
     SETT.norm = str_pos_in(NextArg("ℓ"), {
@@ -291,8 +293,21 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     VIEW.dot.format = NULL;
 
   // Autres raccourcis
-  } CASE_ARG("-maincc") { // -check maincc | load - -fast
-    MainCC();
+  } CASE_ARG("-maincc") { // -checkalgo -check maincc
+    CHECK.mode = CHECK_MAINCC;
+    CHECK.resultType = RESULT_GRAPH;
+    ALLOC(CHECK.param, PARAMSIZE);
+    memset(CHECK.param, 0, PARAMSIZE);
+
+    int oldFormat = SETT.format;
+    SETT.format = F_no;
+    ExecQuery(Qstack[*Qcur]);
+    assert(CHECK.G != NULL);
+    Qstack[*Qcur] = new_query();
+    Qstack[*Qcur]->G = CHECK.G;
+    Qstack[*Qcur]->fast = true;
+    CHECK.G = NULL;
+    SETT.format = oldFormat;
 
   } else {
     return false; // aucune option correspondante
