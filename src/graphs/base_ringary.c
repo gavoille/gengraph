@@ -36,43 +36,43 @@ int ringarytree(query* Q)
 
   switch(Q->code){
 
-  case QUERY_INIT: /* calcule Q->n */
+  case QUERY_INIT: // calcule Q->n
     if((h<0)||(k<0)||(r<0)) RET_n(0);
     if((h==0)||(r==0)){ Q->n=1; return 0; }
-    if(k==0) Q->param[0]=h=1; /* si k=0 et h>0, alors la hauteur est 1 */
+    if(k==0) Q->param[0]=h=1; // si k=0 et h>0, alors la hauteur est 1
     if(k<=1) Q->n=1+r*h;
-    else{ /* ici k>1, h>0 et r>0 */
-      int t; /* taille sous-arbre = 1+r+r^2+...+r^{h-1} = (r^h-1)/(k-1) */
-      for(t=0,Q->n=1;t<h;t++) Q->n *= k; /* après cette boucle, Q->n=r^h */
-      Q->n=1+r*(Q->n-1)/(k-1); /* Q->n=racine + r x (taille sous-arbre) */
+    else{ // ici k>1, h>0 et r>0
+      int t; // taille sous-arbre = 1+r+r^2+...+r^{h-1} = (r^h-1)/(k-1)
+      for(t=0,Q->n=1;t<h;t++) Q->n *= k; // après cette boucle, Q->n=r^h
+      Q->n=1+r*(Q->n-1)/(k-1); // Q->n=racine + r x (taille sous-arbre)
     }
     return 0;
 
   case QUERY_NAME:
     if(Q->i==0) strcpy(Q->name,"ε"); // pour la racine
     else{
-      int d=r;    /* d=nombre de fils de la racine de T, d=r puis d=k */
-      int t=Q->n; /* t=taille des fils */
-      int p=0;    /* nombre de caractères écrit dans Q->name */
-      int const v=(max(k,r)>10); /* vrai ssi il faut une virgule */
+      int d=r;    // d=nombre de fils de la racine de T, d=r puis d=k
+      int t=Q->n; // t=taille des fils
+      int p=0;    // nombre de caractères écrit dans Q->name
+      int const v=(max(k,r)>10); // vrai ssi il faut une virgule
       strclr(Q->name);
       while(Q->i>0){
         Q->i--;t--;t/=d;
-        p+=sprintf(Q->name+p,"%i",Q->i/t); /* écrit le numéro du fils f=i/t */
+        p+=sprintf(Q->name+p,"%i",Q->i/t); // écrit le numéro du fils f=i/t
         if(p>NAMEMAX) FatalError(17);
         Q->i%=t;
-        d=k; /* maintenant d=k */
-        if((v)&&(Q->i>0)) p+=sprintf(Q->name+p,","); /* ajoute une "," */
+        d=k; // maintenant d=k
+        if((v)&&(Q->i>0)) p+=sprintf(Q->name+p,","); // ajoute une ","
       }
     }
     return 0;
 
   case QUERY_ADJ:;
-    /* calcule le préfixe commun de P(i) et P(j) */
-    int const p=Q->param[3]; /* p=0,1,2 */
-    int x=Q->i,y=Q->j;/* copies de i et j, NB: x<y */
-    int t=Q->n; /* t=taille de T, l'arbre où x et y sont */
-    int d=r;    /* d=nombre de fils de la racine de T, d=r puis d=k */
+    // calcule le préfixe commun de P(i) et P(j)
+    int const p=Q->param[3]; // p=0,1,2
+    int x=Q->i,y=Q->j;// copies de i et j, NB: x<y
+    int t=Q->n; // t=taille de T, l'arbre où x et y sont
+    int d=r;    // d=nombre de fils de la racine de T, d=r puis d=k
     int fx,fy;
 
     /* ici x et y sont dans un arbre T de taille t ayant d fils. La
@@ -88,11 +88,11 @@ int ringarytree(query* Q)
        ainsi que le suffixe de x et y dans ce nouveau T. */
 
     while((fx==fy)&&(x>0)&&(y>0)){
-      x--,y--,t--; /* on enlève la racine de T */
-      t/=d; /* t=taille des fils de T */
-      fx=x/t,fy=y/t; /* fils des sous-arbres de x et de y */
-      x%=t,y%=t; /* suppression du préfixe de x et de y */
-      d=k; /* maintenant d=k */
+      x--,y--,t--; // on enlève la racine de T
+      t/=d; // t=taille des fils de T
+      fx=x/t,fy=y/t; // fils des sous-arbres de x et de y
+      x%=t,y%=t; // suppression du préfixe de x et de y
+      d=k; // maintenant d=k
     }
 
     /*
@@ -110,27 +110,27 @@ int ringarytree(query* Q)
 
     */
 
-    /* fx=fy: x et y sont dans le même arbre T */
-    if(fx==fy) RET_a(((y-1)%((t-1)/d)==0)); /* y fils de x ? */
+    // fx=fy: x et y sont dans le même arbre T
+    if(fx==fy) RET_a(((y-1)%((t-1)/d)==0)); // y fils de x ?
     if(p<=0) RET_a(0);
 
-    /* fx<>fy: x et y sont dans des sous-arbres différents */
+    // fx<>fy: x et y sont dans des sous-arbres différents
 
-    /* si 1er et dernier sous-arbres (voisins dans le cycle), on échange x et y */
+    // si 1er et dernier sous-arbres (voisins dans le cycle), on échange x et y
     if((p==2)&&(fx==0)){
-      int const b=(t==(Q->n-1)/r)? r:k; /* fx,fy fils de niveau 1 ou > 1 ? */
+      int const b=(t==(Q->n-1)/r)? r:k; // fx,fy fils de niveau 1 ou > 1 ?
       if(fy==b-1){ SWAP(x,y); fy=1; }
     }
 
-    if(fy-fx>1) RET_a(0); /* sous-arbres qui ne sont pas voisins */
+    if(fy-fx>1) RET_a(0); // sous-arbres qui ne sont pas voisins
 
-    /* x et y sont dans des sous-arbres voisins, chacun de taille t */
+    // x et y sont dans des sous-arbres voisins, chacun de taille t
 
     for(;;){
-      if((x==0)&&(y==0)) RET_a(1); /* racines voisines */
-      if((x==0)||(y==0)) RET_a(0); /* pas même niveau */
-      x--,y--,t--,t/=k,fx=x/t,fy=y/t,x%=t,y%=t; /* met à jour x,y,t,fx,fy */
-      if((fx!=0)&&(fy!=k-1)) RET_a(0); /* il faut x fils 0 et y fils d-1 */
+      if((x==0)&&(y==0)) RET_a(1); // racines voisines
+      if((x==0)||(y==0)) RET_a(0); // pas même niveau
+      x--,y--,t--,t/=k,fx=x/t,fy=y/t,x%=t,y%=t; // met à jour x,y,t,fx,fy
+      if((fx!=0)&&(fy!=k-1)) RET_a(0); // il faut x fils 0 et y fils d-1
     }
     return 0;
   }

@@ -40,7 +40,7 @@ int behrend(query* Q)
 
     int const s0=iceil(p,k-1); // NB: s<p/(k-1) => s<Ceil(p/(k-1))
 
-    /* cherche a et b */
+    // cherche a et b
     i=a=1,s=0,b=k+1; // NB: b=a*k+1, w=b^i, s=sum i*b^i=max{X}
     while(s<s0)
       if(i==a) a++, b+=k, w=1, i=s=0;
@@ -48,7 +48,7 @@ int behrend(query* Q)
 
     a--, b-=k; // ici a et b vérifient 1),2),3)
 
-    /* crée l'ensemble X */
+    // crée l'ensemble X
     NALLOCZ(int,P,a,_i); // P = permutation sur [0,a[
     ALLOC(Q->wrap,p); // Q->wrap = ensemble X de taille <= p
 
@@ -60,10 +60,10 @@ int behrend(query* Q)
     }
     while(NextPermutation(P,a,NULL));
     free(P);
-    REALLOC(Q->wrap,s); /* ici s=a!+1, s<=p */
+    REALLOC(Q->wrap,s); // ici s=a!+1, s<=p
     Q->wrap[0]=--s; // wrap[0]=s=|X|, wrap[1..s]=X
 
-    /* trie X pour test d'adjacence plus rapide, en log(s) */
+    // trie X pour test d'adjacence plus rapide, en log(s)
     QSORT(Q->wrap+1,s,fcmp_int); // ordre croissant
     return 0;
 

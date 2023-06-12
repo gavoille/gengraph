@@ -58,7 +58,7 @@ int rectree(query* Q)
 
   switch(Q->code){
 
-  case QUERY_INIT: /* calcule Q->n */
+  case QUERY_INIT: // calcule Q->n
     if((h<0)||(d<0)) RET_error(6); // il faut h>=0 et d>=0
     for(i=0;i<d;i++) if(f[i]<=0) RET_error(6); // il faut f[i]>0
     RET_n(n_rectree(h,f,d));
@@ -89,8 +89,8 @@ int rectree(query* Q)
     return 0;
 
   case QUERY_ADJ:;
-    /* calcule le préfixe commun de P(i) et P(j) */
-    x=Q->i, y=Q->j;/* copies de i et j, NB: x<y */
+    // calcule le préfixe commun de P(i) et P(j)
+    x=Q->i, y=Q->j;// copies de i et j, NB: x<y
 
     for(;;){ // p = profondeur de l'arbre
       y--; // y est dans l'un des sous-arbres

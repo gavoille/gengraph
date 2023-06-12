@@ -20,11 +20,11 @@ int apollonian(query* Q)
   case QUERY_GRAPH:
     return graph_rep(Q);
 
-  case QUERY_INIT: /* calcule Q->n et Q->rep[i][0..2] */
-    Q->n=Q->param[0]; if(Q->n<4) RET_n(0); /* il faut au moins 4 sommets */
-    int const n=Q->n-3; /* n=nombre de sommets internes */
-    int const m=3*n+1; /* nombre de sommets de l'arbre ternaire */
-    int *P=Dyck(NULL,n,2,DYCK_KTREE); /* arbre ternaire à n sommets internes */
+  case QUERY_INIT: // calcule Q->n et Q->rep[i][0..2]
+    Q->n=Q->param[0]; if(Q->n<4) RET_n(0); // il faut au moins 4 sommets
+    int const n=Q->n-3; // n=nombre de sommets internes
+    int const m=3*n+1; // nombre de sommets de l'arbre ternaire
+    int *P=Dyck(NULL,n,2,DYCK_KTREE); // arbre ternaire à n sommets internes
 
     /*
       Principe de la construction. On part d'un arbre ternaire à n
@@ -50,31 +50,31 @@ int apollonian(query* Q)
     */
 
     Q->k=3; // pour adjacency_rep()
-    ALLOC2(Q->rep,Q->n,3); /* représentation implicite */
+    ALLOC2(Q->rep,Q->n,3); // représentation implicite
     int u,p,c;
 
     /* calcule C[u]=numéro du centre du triangle ou 0 si feuille, pour
        tout noeud u de l'arbre */
 
     NALLOC(int,C,m);
-    for(u=1;u<m;u++) C[u]=0,C[P[u]]=1; /* par défaut u est une feuille, et son père non */
-    C[0]=c=3; /* racine = centre 3 */
-    for(u=1;u<m;u++) if(C[u]) C[u]=++c; /* met le numéro de centre */
+    for(u=1;u<m;u++) C[u]=0,C[P[u]]=1; // par défaut u est une feuille, et son père non
+    C[0]=c=3; // racine = centre 3
+    for(u=1;u<m;u++) if(C[u]) C[u]=++c; // met le numéro de centre
 
-    for(u=0;u<4;u++)   /* pour le premier tirangle */
-      for(c=0;c<3;c++) /* pour les 3 fils de chaque sommet du K_4 */
+    for(u=0;u<4;u++)   // pour le premier tirangle
+      for(c=0;c<3;c++) // pour les 3 fils de chaque sommet du K_4
         Q->rep[u][c]=(u+c+1)%4;
 
     /* on calcule le triangle Q->rep[c], pour chaque centre c=3...N.
        Q->rep[c][0..2] représente le triangle dont le centre est c */
 
-    for(u=1;u<m;u++){ /* on parcourt les noeuds de l'arbre */
+    for(u=1;u<m;u++){ // on parcourt les noeuds de l'arbre
       c=C[u];
-      if(c){ /* si u est un noeud interne */
-        p=C[P[u]]; /* p=centre du père de u dans l'arbre */
-        Q->rep[c][0]=p; /* un sommet du triangle est le centre */
-        Q->rep[c][1]=Q->rep[p][u%3]; /* on en prend deux autres parmis le triangle du père */
-        Q->rep[c][2]=Q->rep[p][(u+1)%3]; /* en fonction du numéro du fils -> u%3 */
+      if(c){ // si u est un noeud interne
+        p=C[P[u]]; // p=centre du père de u dans l'arbre
+        Q->rep[c][0]=p; // un sommet du triangle est le centre
+        Q->rep[c][1]=Q->rep[p][u%3]; // on en prend deux autres parmis le triangle du père
+        Q->rep[c][2]=Q->rep[p][(u+1)%3]; // en fonction du numéro du fils -> u%3
       }
     }
 
@@ -112,14 +112,14 @@ int polygon(query* Q)
   case QUERY_GRAPH:
     return graph_rep(Q);
 
-  case QUERY_INIT: /* calcule Q->n et Q->rep[i][0..1] */
+  case QUERY_INIT: // calcule Q->n et Q->rep[i][0..1]
     Q->n=Q->param[0]; if(Q->n<3) RET_n(0);
     Q->k=2; // pour adjacency_rep()
-    ALLOC2(Q->rep,Q->n,2); /* chaque sommet a deux pères */
+    ALLOC2(Q->rep,Q->n,2); // chaque sommet a deux pères
     int u,c,p;
-    int const n=Q->n-2; /* n=nombre de sommets internes de l'arbre binaire */
-    int const m=2*n+1; /* m=nombre total de sommets de l'arbre */
-    int *T=Dyck(NULL,n,1,DYCK_KTREE); /* calcule un arbre binaire aléatoire T */
+    int const n=Q->n-2; // n=nombre de sommets internes de l'arbre binaire
+    int const m=2*n+1; // m=nombre total de sommets de l'arbre
+    int *T=Dyck(NULL,n,1,DYCK_KTREE); // calcule un arbre binaire aléatoire T
 
     /* Principe: on parcourt T selon un parcours en profondeur
        modifié, on pose les deux fils avant la récursion.
@@ -152,18 +152,18 @@ int polygon(query* Q)
     */
 
     NALLOC(int,C,m);
-    for(u=1;u<m;u++) C[u]=0,C[T[u]]=1; /* par défaut u est une feuille, et son père non */
-    C[0]=c=2; /* dernier sommet du triangle de la racine */
-    for(u=1;u<m;u++) if(C[u]) C[u]=++c; /* met le numéro de centre */
+    for(u=1;u<m;u++) C[u]=0,C[T[u]]=1; // par défaut u est une feuille, et son père non
+    C[0]=c=2; // dernier sommet du triangle de la racine
+    for(u=1;u<m;u++) if(C[u]) C[u]=++c; // met le numéro de centre
 
-    Q->rep[0][0]=Q->rep[0][1]=0;    /* le sommet 0 n'a aucun père */
-    Q->rep[1][0]=-1,Q->rep[1][1]=0; /* le sommet 1 a un seul père, 0 */
-    Q->rep[2][0]=0,Q->rep[2][1]=1;  /* le sommet 2 a pour pères 0 et 1 */
+    Q->rep[0][0]=Q->rep[0][1]=0;    // le sommet 0 n'a aucun père
+    Q->rep[1][0]=-1,Q->rep[1][1]=0; // le sommet 1 a un seul père, 0
+    Q->rep[2][0]=0,Q->rep[2][1]=1;  // le sommet 2 a pour pères 0 et 1
 
-    for(u=1;u<m;u++){ /* on parcourt les noeuds de l'arbre */
+    for(u=1;u<m;u++){ // on parcourt les noeuds de l'arbre
       c=C[u];
-      if(c){ /* si u est un noeud interne */
-        p=C[T[u]]; /* p=centre du père de u dans l'arbre */
+      if(c){ // si u est un noeud interne
+        p=C[T[u]]; // p=centre du père de u dans l'arbre
         Q->rep[c][0]=p;
         Q->rep[c][1]=Q->rep[p][u%2];
       }

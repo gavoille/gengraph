@@ -4,7 +4,7 @@
 
 int *SortGraph(graph* G, int code)
 /*
-  Force le tri (même si G->sort=1) des listes d'adjacence d'un graphe
+  Force le tri (même si G->sort vrai) des listes d'adjacence d'un graphe
   G, c'est-à-dire pour chaque sommet u, G->L[u] est une liste
   d'entiers triés par ordre croissant. Le champ G->sort est mis à
   jour. L'algorithme effectue un simple appel à qsort(). Sa
@@ -22,7 +22,7 @@ int *SortGraph(graph* G, int code)
     S[0]=nombre de boucles
     S[1]=nombre de multi-arcs
     S[2]=nombre d'arcs (avec multi-arcs et boucles)
-    S[3]=nombre d'adjacence non-symétriques
+    S[3]=nombre d'adjacences non symétriques
     S[4]=nombre de voisins d'ID < 0
     S[5]=nombre de voisins d'ID ≥ n
     S[6]=1 ssi G est simple et non-orienté
@@ -37,37 +37,37 @@ int *SortGraph(graph* G, int code)
   int const n=G->n;
   int u;
 
-  /* trie G */
+  // trie G
   for(u=0;u<n;u++)
     QSORT(G->L[u],G->d[u],fcmp_int);
 
-  G->sort=1;
+  G->sort=true;
   if((code==0)||(n==0)) return NULL;
 
-  /* statistiques sur G */
-  static int S[10]; /* static est important, car on fait return S */
+  // statistiques sur G
+  static int S[10]; // static est important, car on fait return S
   int v,i,d,w;
 
-  memset(S,0,sizeof(S)); /* initialise les stats à 0, NB: sizeof(S)=40 */
-  S[7]=S[8]=G->d[0]; /* il faut G->d<>NULL */
+  memset(S,0,sizeof(S)); // initialise les stats à 0, NB: sizeof(S)=40
+  S[7]=S[8]=G->d[0]; // il faut G->d<>NULL
 
-  for(u=0;u<n;u++){ /* parcourt le graphe */
+  for(u=0;u<n;u++){ // parcourt le graphe
     d=G->d[u]; S[7]=max(S[7],d); S[8]=min(S[8],d);
-    S[9] += (d==0); /* un sommet isolé */
-    S[2]+=d; /* ajoute le nombre de voisins */
-    w=-1; /* w=voisin précédant le voisin courant v */
-    for(i=0;i<d;i++){ /* pour chaque voisin */
+    S[9] += (d==0); // un sommet isolé
+    S[2]+=d; // ajoute le nombre de voisins
+    w=-1; // w=voisin précédant le voisin courant v
+    for(i=0;i<d;i++){ // pour chaque voisin
       v=G->L[u][i];
-      if(u==v) S[0]++; /* une boucle */
-      if(v==w) S[1]++; /* une multi-arête */
-      w=v; /* mémorise le dernier voisin rencontré */
-      if(v<0){ S[4]++; continue; } /* un voisin négatif */
-      if(v>=n){ S[5]++; continue; } /* un voisin trop grand */
-      if(BSEARCH(&u,G->L[v],G->d[v],fcmp_int)==NULL) S[3]++; /* un arc asymétrique */
+      if(u==v) S[0]++; // une boucle
+      if(v==w) S[1]++; // une multi-arête
+      w=v; // mémorise le dernier voisin rencontré
+      if(v<0){ S[4]++; continue; } // un voisin négatif
+      if(v>=n){ S[5]++; continue; } // un voisin trop grand
+      if(BSEARCH(&u,G->L[v],G->d[v],fcmp_int)==NULL) S[3]++; // un arc asymétrique
     }
   }
 
-  S[6]=((S[0]+S[1]+S[3]+S[4]+S[5])==0); /* vrai ssi G simple et non orienté */
+  S[6]=((S[0]+S[1]+S[3]+S[4]+S[5])==0); // vrai ssi G simple et non orienté
   G->sym=(S[3]==0);
   return S;
 }
@@ -95,7 +95,7 @@ void RemoveVertex(graph* G, int u)
       if(G->L[v][j]==u) G->L[v][j]=G->L[v][--dv];
     G->d[v]=dv;
   }
-  G->sort=0;
+  G->sort=false;
 }
 
 
@@ -133,26 +133,26 @@ int *GreedyColor(graph* G, int* R)
   i=n-1;
   NALLOC(int,L,i);
 
-  for(;i>=0;i--){ /* en partant de la fin */
+  for(;i>=0;i--){ // en partant de la fin
     u=(R==NULL)? i : R[i];
-    d=G->d[u]; /* d = deg(u) */
+    d=G->d[u]; // d = deg(u)
 
-    /* on liste dans L et M les couleurs rencontrées */
-    for(j=l=0;j<d;j++){ /* pour chaque voisin v de u */
-      c=C[G->L[u][j]]; /* c=couleur du voisin v */
-      if(c>=0){ /* voisin déjà colorié ? */
-        L[l++]=c; /* on ajoute la couleur c à la liste */
-        M[c]=1; /* la couleur c n'est pas à prendre */
+    // on liste dans L et M les couleurs rencontrées
+    for(j=l=0;j<d;j++){ // pour chaque voisin v de u
+      c=C[G->L[u][j]]; // c=couleur du voisin v
+      if(c>=0){ // voisin déjà colorié ?
+        L[l++]=c; // on ajoute la couleur c à la liste
+        M[c]=1; // la couleur c n'est pas à prendre
       }
     }
 
-    /* on cherche la 1ère couleur à 1 (=non-rencontrée) */
-    j=0; while(M[j]) j++; /* s'arrête toujours à cause de la sentiennelle */
-    C[u]=j; /* j est la couleur recherchée pour u */
-    G->int1=max(G->int1,j); /* couleur maximum rencontrée */
+    // on cherche la 1re couleur à 1 (=non-rencontrée)
+    j=0; while(M[j]) j++; // s'arrête toujours à cause de la sentiennelle
+    C[u]=j; // j est la couleur recherchée pour u
+    G->int1=max(G->int1,j); // couleur maximum rencontrée
 
-    /* il faut réinitialiser rapidement M */
-    for(j=0;j<l;j++) M[L[j]]=0; /* on efface les 1 qu'on à mis dans M */
+    // il faut réinitialiser rapidement M
+    for(j=0;j<l;j++) M[L[j]]=0; // on efface les 1 qu'on a mis dans M
   }
 
   free(L);
@@ -163,10 +163,10 @@ int *GreedyColor(graph* G, int* R)
 
 void HalfGraph(graph* G, int code)
 /*
-  Transforme G en un graphe asymétrique (avec G->sym=1) en graphe
-  symétrique en ne gardant que les arcs u->v tels que v<u si code=0 ou
+  Transforme G en un graphe asymétrique (si G->sym)
+  en ne gardant que les arcs u->v tels que v<u si code=0 ou
   bien tels que u<v si code=1. En particulier les boucles sont
-  supprimés. Les listes d'adjacence sont aussi triées par ordre
+  supprimées. Les listes d'adjacence sont aussi triées par ordre
   croissant et les tables raccourcies (realloc). Cela permet de faire
   des parcours de graphe deux fois plus rapidement, par exemple, pour
   vérifier qu'une coloration est propre. Le champ ->sym est mis à
@@ -195,5 +195,5 @@ void HalfGraph(graph* G, int code)
 
   GraphRealloc(G,D); // modifie toutes les listes d'adjacence
   free(D);
-  G->sym=0; // G est désormais asymétrique
+  G->sym=false; // G est désormais asymétrique
 }

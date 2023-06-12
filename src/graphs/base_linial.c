@@ -22,13 +22,13 @@ int linial(query* Q)
     return 0;
 
   case QUERY_INIT:
-    if((m<t)||(t<1)||(m<2)) RET_n(0); /* il faut m>=t>=1 et m>=2*/
-    for(Q->n=1,k=m-t+1;k<=m;k++) Q->n *= k; /* calcul Q->n */
+    if((m<t)||(t<1)||(m<2)) RET_n(0); // il faut m>=t>=1 et m>=2
+    for(Q->n=1,k=m-t+1;k<=m;k++) Q->n *= k; // calcul Q->n
     ALLOC2(Q->rep,Q->n,t);
     NALLOC(int,S,t);
     NALLOC(int,P,t);
-    NextArrangement(S,P,-1,t); /* initialisation de S et P */
-    for(u=0;u<Q->n;u++){ /* génère tous les arrangements */
+    NextArrangement(S,P,-1,t); // initialisation de S et P
+    for(u=0;u<Q->n;u++){ // génère tous les arrangements
       for(k=0;k<t;k++) Q->rep[u][k]=S[P[k]];
       NextArrangement(S,P,m,t);
     }
@@ -58,17 +58,17 @@ int linialc(query* Q)
     int const m=Q->param[0];
     int const t=Q->param[1];
     int const m1=m-1;
-    if((m<t)||(t<0)||(m<2)) RET_n(0); /* il faut m>=t>=0 et m>=2*/
+    if((m<t)||(t<0)||(m<2)) RET_n(0); // il faut m>=t>=0 et m>=2
     int u,k,v,x,y;
-    for(Q->n=m,k=1;k<t;k++) Q->n *= m1; /* calcule Q->n=m*(m-1)^t */
+    for(Q->n=m,k=1;k<t;k++) Q->n *= m1; // calcule Q->n=m*(m-1)^t
     ALLOC2(Q->rep,Q->n,t);
-    /* on transforme u en (x0,x1,...x_t) avec x0 in [0,m[ et x_i in [0,m-1[ */
+    // on transforme u en (x0,x1,...x_t) avec x0 in [0,m[ et x_i in [0,m-1[
     for(u=0;u<Q->n;u++){
       x=Q->rep[u][0]=(u%m);
       for(v=u/m,k=1;k<t;k++){
-        y = v%m1; /* y in [0,m-1[ */
+        y = v%m1; // y in [0,m-1[
         v /= m1;
-        x=Q->rep[u][k]=y+(y>=x); /* si x=y, on incrémente y */
+        x=Q->rep[u][k]=y+(y>=x); // si x=y, on incrémente y
       }
     }
     return 0;

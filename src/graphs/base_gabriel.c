@@ -21,7 +21,7 @@ int gabriel(query* Q)
     return InitXY(Q);
 
   case QUERY_ADJ:;
-    /* c=(xc,yc)=milieu du segment i-j */
+    // c=(xc,yc)=milieu du segment i-j
     int const n=Q->param[0];
     double const xc=(Q->pos[Q->i].x+Q->pos[Q->j].x)/2;
     double const yc=(Q->pos[Q->i].y+Q->pos[Q->j].y)/2;

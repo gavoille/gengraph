@@ -49,7 +49,7 @@ cli_data CLI = {};
 
 
 void FatalError(int errorCode, ...)
-/* Affiche l'erreur et termine avec exit() */
+/* Affiche l'erreur et termine avec exit(). */
 {
   static cstring const messages[] = {
       NULL,
@@ -226,65 +226,64 @@ string TopChrono(int i)
 {
   CheckError(i>=CHRONOMAX,26);
 
-  /* variables globales, locale à la fonction */
-  static int first=1; /* =1 ssi c'est la 1ère fois qu'on exécute la fonction */
+  static bool first=true; // vrai ssi c'est la 1re fois qu'on exécute la fonction
   static string str[CHRONOMAX];
   static struct timeval last[CHRONOMAX];
   struct timeval tv;
   int j;
 
-  if(i<0){ /* libère les pointeurs */
-    if(!first) /* on a déjà alloué les chronomètres */
+  if(i<0){ // libère les pointeurs
+    if(!first) // on a déjà alloué les chronomètres
       for(j=0;j<CHRONOMAX;j++)
         free(str[j]);
-    first=1;
+    first=true;
     return NULL;
   }
 
-  /* tv=temps courant */
+  // tv=temps courant
   int err=gettimeofday(&tv,NULL);
 
-  if(first){ /* première fois, on alloue puis on renvoie TopChrono(i) */
-    first=0;
+  if(first){ // première fois, on alloue puis on renvoie TopChrono(i)
+    first=false;
     for(j=0;j<CHRONOMAX;j++){
       str[j]=malloc(10); // assez grand pour "--error--", "99d99h99'" ou "23h59'59""
       last[j]=tv;
     }
   }
 
-  /* t=temps en 1/1000" écoulé depuis le dernier appel à TopChrono(i) */
+  // t=temps en 1/1000" écoulé depuis le dernier appel à TopChrono(i)
   int64_t t=(int64_t)(tv.tv_sec-last[i].tv_sec)*1000 + (tv.tv_usec-last[i].tv_usec)/1000;
-  last[i]=tv; /* met à jour le chrono interne i */
-  if((t<0)||(err)) t=LONG_MAX; /* temps erroné */
+  last[i]=tv; // met à jour le chrono interne i
+  if((t<0)||(err)) t=LONG_MAX; // temps erroné
 
-  /* écrit le résultat dans str[i] */
-  for(;;){ /* pour faire un break */
-    /* ici t est en millième de seconde */
-    if(t<1000){ /* t<1" */
+  // écrit le résultat dans str[i]
+  for(;;){ // pour faire un break
+    // ici t est en millième de seconde
+    if(t<1000){ // t<1"
       sprintf(str[i],"0\"%03"PRId64,t);
       break;
     }
-    t /= 10; /* t en centième de seconde */
-    if(t<6000){ /* t<60" */
+    t /= 10; // t en centième de seconde
+    if(t<6000){ // t<60"
       sprintf(str[i],"%"PRId64"\"%02"PRId64,t/100,t%100);
       break;
     }
-    t /= 10; /* t en dixième de seconde */
-    if(t<36000){ /* t<1h */
+    t /= 10; // t en dixième de seconde
+    if(t<36000){ // t<1h
       sprintf(str[i],"%"PRId64"'%02"PRId64"\"%"PRId64,t/360,(t/10)%60,t%10);
       break;
     }
-    t /= 10; /* t en seconde */
-    if(t<86400){ /* t<24h */
+    t /= 10; // t en seconde
+    if(t<86400){ // t<24h
       sprintf(str[i],"%"PRId64"h%02"PRId64"'%02"PRId64"\"",t/3600,(t/60)%60,t%60);
       break;
     }
-    t /= 60; /* t en minute */
-    if(t<144000){ /* t<100 jours */
+    t /= 60; // t en minute
+    if(t<144000){ // t<100 jours
       sprintf(str[i],"%"PRId64"d%02"PRId64"h%02"PRId64"'",t/1440,(t/60)%24L,t%60);
       break;
     }
-    /* error ... */
+    // error ...
     sprintf(str[i],"--error--");
   }
 
@@ -306,20 +305,20 @@ string millier(long i)
 */
 {
   static char r[64];
-  string p,s=r; /* r=résultat final, s=r ou r+1 si i<0 */
+  string p,s=r; // r=résultat final, s=r ou r+1 si i<0
   int n;
 
-  snprintf(r,ARRAY_SIZE(r),"%li",i); /* écrit i dans r */
-  if(i<0) s++; /* si i<0, r="-123..." */
-  n=strlen(s); /* n=longueur(r) sans le signe */
+  snprintf(r,ARRAY_SIZE(r),"%li",i); // écrit i dans r
+  if(i<0) s++; // si i<0, r="-123..."
+  n=strlen(s); // n=longueur(r) sans le signe
   p=s+n-3;
-  n=4; /* 3 derniers chiffres et caractère nul de fin */
+  n=4; // 3 derniers chiffres et caractère nul de fin
 
   while(p>s){
     memmove(p+1,p,n*sizeof(*p));
     *p=',';
-    n+=4; /* 3 chiffres et le séparateur */
-    p-=3; /* paquet de 3 chiffres */
+    n+=4; // 3 chiffres et le séparateur
+    p-=3; // paquet de 3 chiffres
   }
 
   return r;

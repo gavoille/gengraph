@@ -9,7 +9,7 @@ int treep(query* Q)
   p.
 */
 {
-  int *P=Q->wrap; /* raccourci pour Q->wrap */
+  int *P=Q->wrap; // raccourci pour Q->wrap
   switch(Q->code){
 
   case QUERY_END:
@@ -17,9 +17,9 @@ int treep(query* Q)
     return 0;
 
   case QUERY_INIT:;
-    int const p=Q->param[0]; /* p=#feuilles */
+    int const p=Q->param[0]; // p=#feuilles
     if(p<3) RET_n(0);
-    ALLOC(P,(p<<1)-1); /* wrap[] = 1 tableau d'au plus 2p-2 entiers */
+    ALLOC(P,(p<<1)-1); // wrap[] = 1 tableau d'au plus 2p-2 entiers
 
     /*
       Principe du calcul d'un arbre aléatoire à p feuilles et sans
@@ -67,26 +67,26 @@ int treep(query* Q)
     */
 
     int t;
-    NALLOCZ(int,A,p,_i); /* tableau des sommets actifs */
-    NALLOC(int,R,p); /* tableau des valeurs random */
-    int u; /* u=indice dans A du prochain sommet actif */
-    int q; /* q=indice dans A du prochain nouveau sommet actif, q<=u */
-    int k; /* k=indice dans R, k>=u */
-    int a; /* a=taille de A, a<=p */
-    Q->n=a=p; /* Q->n=nb courant de sommets dans le graphe, Q->n>=p */
+    NALLOCZ(int,A,p,_i); // tableau des sommets actifs
+    NALLOC(int,R,p); // tableau des valeurs random
+    int u; // u=indice dans A du prochain sommet actif
+    int q; // q=indice dans A du prochain nouveau sommet actif, q<=u
+    int k; // k=indice dans R, k>=u
+    int a; // a=taille de A, a<=p
+    Q->n=a=p; // Q->n=nb courant de sommets dans le graphe, Q->n>=p
 
     while(a>2){
-      for(k=0;k<a;R[k++]=0); /* tableau R à zéro */
-      R[randomu(a)]=2; /* met un "2" quelque part */
-      for(k=2;k<a;k++) R[randomu(a)]++; /* incrémente a-2 fois des positions de R */
-      for(k=u=q=0;k<a;k++){ /* parcourt les valeurs de R */
+      for(k=0;k<a;R[k++]=0); // tableau R à zéro
+      R[randomu(a)]=2; // met un "2" quelque part
+      for(k=2;k<a;k++) R[randomu(a)]++; // incrémente a-2 fois des positions de R
+      for(k=u=q=0;k<a;k++){ // parcourt les valeurs de R
         if(R[k]==0) continue;
         if(R[k]==1) { A[q++]=A[u++]; continue; }
-        t=u+R[k]; /* ici t>=2 */
-        for(;u<t;u++) P[A[u]]=Q->n; /* P[A[u]]=père de A[u]=nouveau sommet */
-        A[q++]=Q->n++; /* un sommet de plus, et un nouveau actif de plus */
+        t=u+R[k]; // ici t>=2
+        for(;u<t;u++) P[A[u]]=Q->n; // P[A[u]]=père de A[u]=nouveau sommet
+        A[q++]=Q->n++; // un sommet de plus, et un nouveau actif de plus
       }
-      a=q; /* nouvelle taille de A=nb de nouveaux sommets actifs */
+      a=q; // nouvelle taille de A=nb de nouveaux sommets actifs
     }
 
     P[A[0]]=-1;
@@ -94,12 +94,12 @@ int treep(query* Q)
 
     free(A);
     free(R);
-    REALLOC(P,Q->n); /* recalibrage du tableau */
-    Q->wrap=P; /* met à jour Q->wrap */
+    REALLOC(P,Q->n); // recalibrage du tableau
+    Q->wrap=P; // met à jour Q->wrap
     return 0;
 
   case QUERY_ADJ:
-    RET_a(((P[Q->i]==Q->j)||(P[Q->j]==Q->i))); /* arbre */
+    RET_a(((P[Q->i]==Q->j)||(P[Q->j]==Q->i))); // arbre
     return 0;
   }
 
@@ -112,9 +112,9 @@ int halin(query* Q)
   Utilise treep().
 */
 {
-  int const p=Q->param[0]; /* p=#feuilles */
-  if((Q->code==QUERY_ADJ)&&(Q->i<p)&&(Q->j<p)) /* cycle */
+  int const p=Q->param[0]; // p=#feuilles
+  if((Q->code==QUERY_ADJ)&&(Q->i<p)&&(Q->j<p)) // cycle
     RET_a(((Q->j==((Q->i+1)%p))||(Q->i==((Q->j+1)%p))));
 
-  return treep(Q); /* arbre */
+  return treep(Q); // arbre
 }

@@ -76,12 +76,12 @@ int graphical(int const* S, int k)
 
   int i,j,m,v;
   for(i=0;i<2*k;i++)
-    if(S[i]<0) return -1; /* une valeur <0 => pas graphique */
+    if(S[i]<0) return -1; // une valeur <0 => pas graphique
 
-  /* range les valeurs de S dans n[i] et d[i] */
-  NALLOCZ(int,n,k,S[2*_i]);   /* n[0] ... n[k-1]: les n_i */
-  NALLOCZ(int,d,k,S[2*_i+1]); /* d[0] ... d[k-1]: les d_i */
-  QSORT2(d,n,k,fcmp_int_inv); /* trie les valeurs par ordre décroissant */
+  // range les valeurs de S dans n[i] et d[i]
+  NALLOCZ(int,n,k,S[2*_i]);   // n[0] ... n[k-1]: les n_i
+  NALLOCZ(int,d,k,S[2*_i+1]); // d[0] ... d[k-1]: les d_i
+  QSORT2(d,n,k,fcmp_int_inv); // trie les valeurs par ordre décroissant
 
   DEBUG(
         PRINT(k);
@@ -111,9 +111,9 @@ int graphical(int const* S, int k)
     v += n[i];
   }
 
-  if(m&1) v=-1; /* somme de degré impaire => pas graphique */
-  else{ /* somme des degrés paire */
-    /* on doit vérifier, pour chaque j=0..k-2, que: S1 <= P + S2 */
+  if(m&1) v=-1; // somme de degré impaire => pas graphique
+  else{ // somme des degrés paire
+    // on doit vérifier, pour chaque j=0..k-2, que: S1 <= P + S2
     int rj=0; // rj = ∑_{i=0}^j n[i]
     int S1=0; // S1 = ∑_{i=0}^j n[i]*d[i]
     int S2,P; // S2 = ∑_{i=j+1}^k n[i]*min{r_j,d[i]}, P = r_j*(r_j-1)
@@ -171,35 +171,35 @@ int bdrg(query* Q)
 
   case QUERY_INIT:;
     int c,u,u0,v,k,p;
-    c=Q->param[0]; /* c=2*t=nombre de valeurs dans param[] sans le premier */
-    if(c&1) RET_n(0); /* il faut un nombre paires de valeurs */
-    for(Q->n=0,k=1;k<=c;k+=2) Q->n+=Q->param[k]; /* Q->n=nombre de sommets */
+    c=Q->param[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
+    if(c&1) RET_n(0); // il faut un nombre paires de valeurs
+    for(Q->n=0,k=1;k<=c;k+=2) Q->n+=Q->param[k]; // Q->n=nombre de sommets
     TEST_n(); // fin si graphe vide
-    Q->G=new_graph(Q->n); /* crée le graphe (non vide) */
-    for(k=u=0;k<c;k+=2){ /* alloue les listes */
-      if(Q->param[k+2]>0) u0=u; /* mémorise un sommet avec un degré d_i>0 */
+    Q->G=new_graph(Q->n); // crée le graphe (non vide)
+    for(k=u=0;k<c;k+=2){ // alloue les listes
+      if(Q->param[k+2]>0) u0=u; // mémorise un sommet avec un degré d_i>0
       for(p=0;p<Q->param[k+1];p++,u++){
-        Q->G->d[u]=Q->param[k+2]; /* degré du sommet u */
-        ALLOC(Q->G->L[u],Q->G->d[u]); /* liste d'adjacence de u */
+        Q->G->d[u]=Q->param[k+2]; // degré du sommet u
+        ALLOC(Q->G->L[u],Q->G->d[u]); // liste d'adjacence de u
       }
     }
-    for(v=k=0;k<c;k+=2) v+=Q->param[k+1]*Q->param[k+2]; /* v=∑ d_i*n_i=2*|E| */
-    if(v&1){ /* si la somme est impaire, on enlève une demi-arête au sommet u0 */
-      Q->G->d[u0]--; /* u0 est nécessairement défini si la somme était impaire */
-      REALLOC(Q->G->L[u0],Q->G->d[u0]); /* raccourcie la liste de u0 */
-      v--; /* une demi-arête de moins */
+    for(v=k=0;k<c;k+=2) v+=Q->param[k+1]*Q->param[k+2]; // v=∑ d_i*n_i=2*|E|
+    if(v&1){ // si la somme est impaire, on enlève une demi-arête au sommet u0
+      Q->G->d[u0]--; // u0 est nécessairement défini si la somme était impaire
+      REALLOC(Q->G->L[u0],Q->G->d[u0]); // raccourcie la liste de u0
+      v--; // une demi-arête de moins
     }
-    c=v; /* c=nombre de demi-arêtes */
-    NALLOC(int,T,c); /* T=tableau des demi-arêtes */
-    for(u=k=0;u<Q->n;u++) /* parcourt tous les arcs et remplit T */
+    c=v; // c=nombre de demi-arêtes
+    NALLOC(int,T,c); // T=tableau des demi-arêtes
+    for(u=k=0;u<Q->n;u++) // parcourt tous les arcs et remplit T
       for(p=0;p<Q->G->d[u];p++) T[k++]=u;
-    Permute(T,c); /* mélange aléatoire les demi-arêtes */
-    degres_zero(Q->G); /* pour ADD_EDGE */
-    for(p=0;p<c;){ /* parcourt T et ajoute les arêtes simples */
-      u=T[p++]; v=T[p++]; if(u==v) continue; /* pas de boucle */
-      if(Q->G->d[u]>Q->G->d[v]) SWAP(u,v); /* pour une recherche plus rapide */
-      if(SetSearch(v,Q->G->L[u],Q->G->d[u],0)<0) /* v dans Q->G->L[u] ? */
-        ADD_EDGE(Q->G,u,v); /* non: ajoute u-v et met à jour la taille des listes */
+    Permute(T,c); // mélange aléatoire les demi-arêtes
+    degres_zero(Q->G); // pour ADD_EDGE
+    for(p=0;p<c;){ // parcourt T et ajoute les arêtes simples
+      u=T[p++]; v=T[p++]; if(u==v) continue; // pas de boucle
+      if(Q->G->d[u]>Q->G->d[v]) SWAP(u,v); // pour une recherche plus rapide
+      if(SetSearch(v,Q->G->L[u],Q->G->d[u],0)<0) // v dans Q->G->L[u] ?
+        ADD_EDGE(Q->G,u,v); // non: ajoute u-v et met à jour la taille des listes
     }
     free(T);
     GraphRealloc(Q->G,Q->G->d);
@@ -329,7 +329,7 @@ int fdrg(query* Q)
     TEST_n(); // fin si graphe vide (si n=0)
     int u,v,i,j,k,t,d,vi,vj,ui,uj,e,p,nv,nh;
 
-    /* calcule le nombre M de mini-sommets, pour les ALLOC() suivants */
+    // calcule le nombre M de mini-sommets, pour les ALLOC() suivants
     for(t=0,i=1;i<=c;i+=2) t+=Q->param[i]*Q->param[i+1];
     int const M=t; // M=nombre total de mini-sommets=∑d_i
 

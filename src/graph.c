@@ -10,7 +10,7 @@ graph* new_graph(int n)
 */
 {
   NALLOC(graph,G,1);
-  *G = (graph){ .m = -1, .id = -1, .sym = 1, .int1 = -1 };
+  *G = (graph){ .m = -1, .id = -1, .sym = true, .int1 = -1 };
 
   if(n>0){
     G->n=n;
@@ -31,7 +31,7 @@ void free_graph(graph* G)
 {
   if(G==NULL) return;
 
-  /* Remarque : ce n'est pas grave de faire free() sur un ptr NULL */
+  // Remarque : ce n'est pas grave de faire free() sur un ptr NULL
 
   free(G->d);
   free(G->pint1);
@@ -132,7 +132,7 @@ void GraphRealloc(graph* G, int const* D)
 
   REALLOC(G->d,n);
   REALLOC(G->L,n);
-  G->m=-1; /* le nombre d'arêtes n'est plus à jour */
+  G->m=-1; // le nombre d'arêtes n'est plus à jour
   return;
 }
 
@@ -204,7 +204,7 @@ graph* ExtractSubgraph(graph const* G, int const* T, int k, int code)
   S->pint1[u]=0 si u est un sommet abscent de S et S->pint1[u]=d>0 si
   u est numéroté d-1>=0 dans S. Le nombre d'arêtes S->m du graphe S
   renvoyé est à jour. L'ordre relatif des listes de G est préservé. En
-  particulier, si G->sort>0, alors le sous-graphe sera aussi
+  particulier, si G->sort, alors le sous-graphe sera aussi
   trié. G->sym est aussi copié.
 */
 {
@@ -216,24 +216,24 @@ graph* ExtractSubgraph(graph const* G, int const* T, int k, int code)
   for(u=1-code,i=0;i<n;i++) X[i]=u;
   if(T) for(i=0;i<k;i++) X[T[i]] ^= 1;
   for(i=d=0;i<n;i++) if(X[i]) X[i]=++d;
-  /* ici X[i]=0 si i est un sommet à supprimer */
-  /* ici X[i]=d (>0) si i doit être renuméroté en d-1>=0 */
+  // ici X[i]=0 si i est un sommet à supprimer
+  // ici X[i]=d (>0) si i doit être renuméroté en d-1>=0
 
   ns=(code)?k:n-k;
   if(ns<=0) return NULL;
   graph* S=new_fullgraph(ns);
 
   for(s=u=m=0;u<n;u++)
-    if(X[u]){ /* si u existe, s=X[u]-1 */
+    if(X[u]){ // si u existe, s=X[u]-1
       d=G->d[u];
       for(i=0;i<d;i++){
         v=G->L[u][i];
-        if(X[v]){ m++; ADD_ARC(S,s,X[v]-1); } /* si v existe */
+        if(X[v]){ m++; ADD_ARC(S,s,X[v]-1); } // si v existe
       }
       s++;
     }
 
-  /* réduit la taille des listes */
+  // réduit la taille des listes
   GraphRealloc(S,S->d);
 
   S->pint1=X;

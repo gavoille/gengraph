@@ -63,7 +63,7 @@ int squashed(query* Q)
 
   case QUERY_INIT:
     SET_n(Q->param[0]);
-    double p=Q->dparam[0]; /* proba d'avoir '*' */
+    double p=Q->dparam[0]; // proba d'avoir '*'
     if(k<0){ // valeur par défaut pour k
       if((p==0)||(p==1)) RET_n(0); // il faut 0<p<1
       double q=(1-p)/2; q=2*q*q; // on veut: q = 2*((1-p)/2)^2;
@@ -83,21 +83,21 @@ int squashed(query* Q)
     }
     if((k<1)||(k>=Q->n)||(Q->n<2)) RET_n(0);
     ALLOC2(Q->rep,Q->n,k);
-    for(u=0;u<Q->n;u++) /* pour tous les sommets u du graphe */
-      for(t=0;t<k;t++) /* pour toutes les lettres */
-        if(RAND01()<p) Q->rep[u][t]=2; /* lettre '*' avec proba p */
-        else Q->rep[u][t]=(RAND01()<0.5); /* sinon lettre 0 ou 1 */
+    for(u=0;u<Q->n;u++) // pour tous les sommets u du graphe
+      for(t=0;t<k;t++) // pour toutes les lettres
+        if(RAND01()<p) Q->rep[u][t]=2; // lettre '*' avec proba p
+        else Q->rep[u][t]=(RAND01()<0.5); // sinon lettre 0 ou 1
     return 0;
 
   case QUERY_ADJ:
-    /* est-ce que la distance de Hamming entre rep[i] et rep[j] vaut 1 ? */
+    // est-ce que la distance de Hamming entre rep[i] et rep[j] vaut 1 ?
     Q->a=0;
     while(k--)
       if(Q->rep[Q->i][k]==1-Q->rep[Q->j][k]){
         Q->a++;
-        if(Q->a>1) RET_a(0); /* pas adjacent */
+        if(Q->a>1) RET_a(0); // pas adjacent
       }
-    return 0; /* ici Q->a=0 ou 1 */
+    return 0; // ici Q->a=0 ou 1
   }
 
   return 1;

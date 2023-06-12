@@ -51,8 +51,8 @@ int knng(query* Q)
        sommets strictement plus proche (en comptant i à distance 0 <
        r). */
 
-    for(Q->j=0;Q->j<n;Q->j++) /* teste même les sommets supprimés */
-      if(dist_ij(Q)<r){ if(c==k) Q->j=n; else c++; } /* alors d(k,i)<d(i,j) */
+    for(Q->j=0;Q->j<n;Q->j++) // teste même les sommets supprimés
+      if(dist_ij(Q)<r){ if(c==k) Q->j=n; else c++; } // alors d(k,i)<d(i,j)
 
     if(Q->j==n) RET_a(1); // ici j est parmi les k plus proches de i
 

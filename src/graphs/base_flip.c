@@ -45,7 +45,7 @@ int NextDyck(int *X, int n)
       }
     }else y++;
 
-  return 1; /* dernier mot atteint */
+  return 1; // dernier mot atteint
 }
 
 
@@ -102,18 +102,18 @@ int flip(query* Q)
 
   case QUERY_INIT:;
     int n,t,u;
-    /* calcule Q->n = Catalan(n), n+2 sommets */
+    // calcule Q->n = Catalan(n), n+2 sommets
     n=Q->param[0]-2;
     if(n<=0) RET_n(0);
-    t=(n<<1); /* t=2n */
+    t=(n<<1); // t=2n
     SET_n(Binom(t,n)/(n+1));
     ALLOC2(Q->rep,Q->n,t);
     NALLOC(int,X,t);
-    NextDyck(X,-n); /* initialise le 1er mot */
+    NextDyck(X,-n); // initialise le 1er mot
     t *= sizeof(int);
     for(u=0;u<Q->n;u++){
-      memcpy(Q->rep[u],X,t); /* copie le mot de Dyck courrant vers Q->rep[u] */
-      NextDyck(X,n); /* calcule le mot suivant */
+      memcpy(Q->rep[u],X,t); // copie le mot de Dyck courrant vers Q->rep[u]
+      NextDyck(X,n); // calcule le mot suivant
     }
     free(X);
     return 0;
@@ -121,20 +121,20 @@ int flip(query* Q)
   case QUERY_ADJ:;
     int* U=Q->rep[Q->i];
     int* V=Q->rep[Q->j];
-    int h=1; /* hauteur de [ ... 1 A 0 ... ] */
-    int k=2*(Q->param[0]-2)-1; /* k=dernière position de U ou V */
+    int h=1; // hauteur de [ ... 1 A 0 ... ]
+    int k=2*(Q->param[0]-2)-1; // k=dernière position de U ou V
 
-    /* calcule suffixe */
+    // calcule suffixe
     while(U[k]==V[k]) k--;
-    if(V[k]) SWAP(U,V); /* échange U et V */
+    if(V[k]) SWAP(U,V); // échange U et V
 
-    /* k=position du 0 dans V */
+    // k=position du 0 dans V
     while((V[k]==U[k-1])&&(h>0)) h += 1-2*V[--k];
 
-    /* problème ? */
+    // problème ?
     if((V[--k]==0)||(h>0)) RET_a(0);
 
-    /* préfixe */
+    // préfixe
     while((k>=0)&&(U[k]==V[k])) k--;
     RET_a((k<0));
   }

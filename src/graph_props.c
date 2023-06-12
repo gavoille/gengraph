@@ -36,15 +36,15 @@ int Treewidth(graph* H, int code)
     ...
    */
 
-  NALLOCZ(int,P,n,_i); /* permutation initiales des sommets */
+  NALLOCZ(int,P,n,_i); // permutation initiales des sommets
   NALLOCZ(int,D,n,n1);
 
   do{
-    G=GraphCopy(H); /* on copie H */
-    GraphRealloc(G,D); /* plonge G dans le graphe complet */
-    k=0; /* tw par défaut si G sans d'arêtes */
+    G=GraphCopy(H); // on copie H
+    GraphRealloc(G,D); // plonge G dans le graphe complet
+    k=0; // tw par défaut si G sans d'arêtes
 
-    for(j=0;j<n1;j++){ /* n-1 fois */
+    for(j=0;j<n1;j++){ // n-1 fois
 
       H->int1++;
       u0=P[i0=j];
@@ -53,19 +53,19 @@ int Treewidth(graph* H, int code)
         for(i=j;i<n1;i++){
           u=P[i]; d=G->d[u];
           if(d<=d0){
-            /* calcule r=nb d'arêtes dans N(u) */
+            // calcule r=nb d'arêtes dans N(u)
             for(r=l=0;l<d;l++)
               for(t=l+1;t<d;t++)
                 r += AdjGraph(G,G->L[u][l],G->L[u][t]);
             if((d<d0)||(r<r0)){ d0=d;r0=r;i0=i;u0=u; }
           }
-        } /* fin for(i=...) */
-        P[i0]=P[j]; /* décale P[i], que si code=0 */
+        } // fin for(i=...)
+        P[i0]=P[j]; // décale P[i], que si code=0
       }
-      k=max(k,d0); /* met à jour tw */
-      if(k>=tw) goto nextP; /* on ne fera pas moins */
-      RemoveVertex(G,u0); /* supprime u */
-      /* remplace N(u) par une clique */
+      k=max(k,d0); // met à jour tw
+      if(k>=tw) goto nextP; // on ne fera pas moins
+      RemoveVertex(G,u0); // supprime u
+      // remplace N(u) par une clique
       for(i=0;i<d0;i++){
         u=G->L[u0][i];
         for(t=i+1;t<d0;t++){
@@ -74,7 +74,7 @@ int Treewidth(graph* H, int code)
         }
       }
 
-    } /* fin for(j=...) */
+    } // fin for(j=...)
 
     tw=min(tw,k);
   nextP:
@@ -210,15 +210,15 @@ void kColorSat(graph* G, int k)
     {i,j}.
   */
 
-  /* liste chaque sommet */
+  // liste chaque sommet
   for(u=0;u<n;u++){
     for(c=0;c<k;c++) printf("%i ",1+u*k+c);
     printf("0\n");
   }
 
-  HalfGraph(G,0); /* enlève la moitié des arcs */
+  HalfGraph(G,0); // enlève la moitié des arcs
 
-  /* liste chaque arc */
+  // liste chaque arc
   for(u=0;u<n;u++){
     d=G->d[u];
     for(i=0;i<d;i++)
@@ -272,7 +272,7 @@ void kIndepSat(graph* G, int k)
 #define X(i)   ((i)+1)             // numéro de la variable X(i)
 #define Y(t,b) (n+1+(t)*(k+1)+(b)) // numéro de la variable Y(t,b)
 
-  HalfGraph(G,0); /* rend le graphe simple et asymétrique */
+  HalfGraph(G,0); // rend le graphe simple et asymétrique
 
   // pour chaque arêtes i-j: -X(i) v -X(j)
   // #clauses: m
@@ -345,28 +345,28 @@ int* kColor(graph* G, int k)
 {
   int c,i,d,u,v,b,*T;
   if((G==NULL)||(k<1)) return NULL;
-  HalfGraph(G,0); /* enlève la moitié des arêtes */
+  HalfGraph(G,0); // enlève la moitié des arêtes
   int const n=G->n;
 
-  NALLOCZ(int,C,n,0); /* C[u]=couleur du sommet u */
-  C[n-1]=k-1; /* on peut supposer que le sommet n-1 a une couleur fixée */
-  if(n<2) goto fin_kcolor; /* s'il y a un seul sommet */
-  b=1; /* b=vrai ssi la dernière arête coloriée est propre */
+  NALLOCZ(int,C,n,0); // C[u]=couleur du sommet u
+  C[n-1]=k-1; // on peut supposer que le sommet n-1 a une couleur fixée
+  if(n<2) goto fin_kcolor; // s'il y a un seul sommet
+  b=1; // b=vrai ssi la dernière arête coloriée est propre
 
   do{
-    /* vérifie si C est une coloration propre */
-    if(b){ /* on le fait que si b est vrai */
-      for(u=0;u<n;u++){ /* pour chaque sommet */
-        c=C[u]; d=G->d[u]; /* degré et couleur de u */
-        for(i=0;i<d;i++) /* pour chaque voisin de i */
-          if(c==C[G->L[u][i]]) break; /* coloration pas propre */
-        if(i<d) break; /* coloration pas propre */
+    // vérifie si C est une coloration propre
+    if(b){ // on le fait que si b est vrai
+      for(u=0;u<n;u++){ // pour chaque sommet
+        c=C[u]; d=G->d[u]; // degré et couleur de u
+        for(i=0;i<d;i++) // pour chaque voisin de i
+          if(c==C[G->L[u][i]]) break; // coloration pas propre
+        if(i<d) break; // coloration pas propre
       }
-      if(u==n) goto fin_kcolor; /* la coloration est propre */
+      if(u==n) goto fin_kcolor; // la coloration est propre
     }
-    /* ici l'arête (u,i) n'est pas correctement coloriée */
+    // ici l'arête (u,i) n'est pas correctement coloriée
 
-    /* on change C en incrémentant le compteur */
+    // on change C en incrémentant le compteur
     v=0;
   loop_kcolor:
     C[v]++;
@@ -378,16 +378,16 @@ int* kColor(graph* G, int k)
 
     /* est-ce que l'arête (u,i) est toujours mal coloriée ?
        si oui, pas la peine de vérifier tout le graphe */
-    b=(C[u]!=C[G->L[u][i]]); /* b=vrai ssi (u,i) est propre */
+    b=(C[u]!=C[G->L[u][i]]); // b=vrai ssi (u,i) est propre
 
   }while(v<n);
 
-  /* aucune coloration trouvée */
+  // aucune coloration trouvée
   free(C);
   return NULL;
 
  fin_kcolor:
-  /* on a trouvé une coloration propre */
+  // on a trouvé une coloration propre
   /* on réduit l'espace des couleurs utilisées.  NB: ici on a encore
      C[n-1]=k-1 */
 
@@ -396,11 +396,11 @@ int* kColor(graph* G, int k)
      été rencontrée, alors i=-1 */
 
   for(i=u=0;u<n;u++){
-    if(T[C[u]]<0) T[C[u]]=i++; /* la couleur C[u] n'a pas jamais été vue */
-    C[u]=T[C[u]]; /* ici la couleur C[u] a déjà été vue */
+    if(T[C[u]]<0) T[C[u]]=i++; // la couleur C[u] n'a pas jamais été vue
+    C[u]=T[C[u]]; // ici la couleur C[u] a déjà été vue
   }
 
-  free(T); /* plus besoin de T */
-  G->int1=i-1; /* couleur max utilisée */
+  free(T); // plus besoin de T
+  G->int1=i-1; // couleur max utilisée
   return C;
 }

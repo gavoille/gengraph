@@ -54,11 +54,11 @@ int kautz(query* Q)
       x *= b;
     }
     TEST_n(); // fin si n<0
-    Q->param[2]=x;    /* #sommets de De Bruijn */
-    Q->param[3]=Q->n; /* #sommets de Kautz */
+    Q->param[2]=x;    // #sommets de De Bruijn
+    Q->param[3]=Q->n; // #sommets de Kautz
     ALLOC2(Q->rep,Q->n,1);
 
-    for(u=0;u<Q->n;u++){ /* pour tous les sommets faire .. */
+    for(u=0;u<Q->n;u++){ // pour tous les sommets faire ..
       /* On voit un sommet u comme (r,s2...sd) avec r dans [0,b[ et
          s_i de [0,b-1[. On le convertit en (x1,...,xd) avec xd=r et
          x_(d-1)=s2 ou s2+1 suivant si s2<r ou pas, etc. */
@@ -76,11 +76,11 @@ int kautz(query* Q)
     return 0;
 
   case QUERY_ADJ:
-    Q->n=Q->param[2]; /* modifie le nb de sommets */
+    Q->n=Q->param[2]; // modifie le nb de sommets
     Q->i=Q->rep[Q->i][0];
     Q->j=Q->rep[Q->j][0];
-    debruijn(Q); /* adjacence écrite dans Q->a */
-    Q->n=Q->param[3]; /* rétablit le nb de sommets */
+    debruijn(Q); // adjacence écrite dans Q->a
+    Q->n=Q->param[3]; // rétablit le nb de sommets
     return 0;
   }
 

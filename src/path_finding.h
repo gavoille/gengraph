@@ -7,8 +7,8 @@
 
 /* Structure de données pour le BFS */
 typedef struct {
-  int root;  /* racine ou source du BFS. */
-  int radius;/* eccentricité du sommet source. */
+  int root;  // racine ou source du BFS.
+  int radius;// excentricité du sommet source.
   int *D;    /* D[u]=distance entre u et root. Les sommets u avec
                 D[u]=-1 sont à une distance infinie de root (situation
                 initiale par défaut). En entrée, les sommets avec
@@ -50,8 +50,8 @@ typedef struct {
                 défaut cont=0. Après le 1er bfs() où cont=1, cont
                 passe à 2. Cela sert à augmenter progressivement la
                 hauteur jusqu'à obtenir une certaine condition. */
-  int vmax;  /* arrête le parcours lorsque vmax sommets on été parcourus */
-  int hmax;  /* arrête le parcours lorsqu'un sommet de hauteur > hmax est atteint */
+  int vmax;  // arrête le parcours lorsque vmax sommets on été parcourus
+  int hmax;  // arrête le parcours lorsqu'un sommet de hauteur > hmax est atteint
 } param_bfs;
 
 param_bfs *new_param_bfs(void);

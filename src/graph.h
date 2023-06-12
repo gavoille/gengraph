@@ -19,8 +19,7 @@
   do { ADD_ARC(G,u,v); ADD_ARC(G,v,u); } while(false)
 
 // Comme ADD_EDGE, mais sans ajouter u à la liste de v
-#define ADD_ARC(G,u,v)           \
-  do { G->L[u][G->d[u]++]=v; } while(false)
+#define ADD_ARC(G,u,v) ((void)(G->L[u][G->d[u]++]=v))
 
 
 typedef struct { double x, y; } point; // un point du plan
@@ -32,13 +31,13 @@ typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un l
 // graphe ou famille de graphes
 typedef struct _graph graph;
 struct _graph {
-  int id;     // numéro du graphe, utilisé pour les familles de graphes
+  int id;     // numéro du graphe, utilisé dans les familles de graphes
   int n;      // nb de sommets, <0 si non défini
   int m;      // nb d'arêtes, <0 si non défini
   int *d;     // d[u]=degré du sommet u
   int **L;    // L[u][i]=i-ème voisin du sommet u, i=0...d[u]-1
-  int sort;   // vrai ssi les listes d'adjacences sont triées
-  int sym;    // vrai ssi les listes d'adjacence du graphe sont symétriques
+  bool sort;  // vrai ssi les listes d'adjacences sont triées
+  bool sym;   // vrai ssi les listes d'adjacence du graphe sont symétriques
   double **W; // W[u][i]=poids du i-ème voisin du sommet u, i=0...d[u]-1
   point *pos; // tableau de positions des sommets (graphe géométrique)
   int f;      // nombre de graphes de la famille, =0 si graphe normal
@@ -47,8 +46,8 @@ struct _graph {
   // les champs suivants sont utilisés pour communiquer des valeurs
   // ou des résultats à travers les appels de fonctions
 
-  int int1;   // paramètre: entier
-  int* pint1; // paramètre: tableau d'entiers
+  int int1;   // paramètre : entier
+  int* pint1; // paramètre : tableau d'entiers
 };
 
 
@@ -90,12 +89,12 @@ enum {
 // token pour le type "list"
 enum {
   T_NODE,  // item est un sommet u
-  T_EDGE,  // item est un sommet v connecté au précédent de la liste par une arête: u-v
-  T_ARC,   // item est un sommet v connecté au précédent de la liste par un arc: u->v
+  T_EDGE,  // item est un sommet v connecté au précédent de la liste par une arête : u-v
+  T_ARC,   // item est un sommet v connecté au précédent de la liste par un arc : u->v
   T_ID,    // item est l'identifiant d'un nouveau graphe d'une famille
   T_NB,    // item est le nombre de graphes de la famille, item toujours en tête de liste
-  T_OPENE, // item est le premier sommet v d'un groupe arête: u-(v ...
-  T_OPENA, // item est le premier sommet v d'un groupe arc: u->(v ...
+  T_OPENE, // item est le premier sommet v d'un groupe arête : u-(v ...
+  T_OPENA, // item est le premier sommet v d'un groupe arc : u->(v ...
 
   /*
   // tokens non encore gérés
@@ -134,7 +133,7 @@ graph* new_fullgraph(int n);
 graph* ExtractSubgraph(graph const* G, int const* T, int k, int code);
 
 inline graph* GraphCopy(graph const* H)
-/* Renvoie une copie du graphe H */
+/* Renvoie une copie du graphe H. */
 {
   return ExtractSubgraph(H,NULL,0,0);
 }

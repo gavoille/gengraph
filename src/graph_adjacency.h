@@ -28,14 +28,14 @@
 
 /* codes pour la fonction SortInt() */
 enum {
-  SORT_INC,     /* tri croissant selon les valeurs */
-  SORT_DEC,     /* tri décroissant selon les valeurs */
-  SORT_INC_RANK,/* donne le rang des valeurs de T dans l'ordre croissant */
-  SORT_DEC_RANK,/* donne le rang des valeurs de T dans l'ordre décroissant */
-  SORT_FREQv,   /* donne la fréquence des valeurs de T */
-  SORT_FREQe,   /* donne la fréquence des éléments de T */
-  SORT_INDEXi,  /* donne l'indice des éléments de T dans l'ordre croissant */
-  SORT_INDEXe   /* donne les éléments de T dans l'ordre croissant */
+  SORT_INC,     // tri croissant selon les valeurs
+  SORT_DEC,     // tri décroissant selon les valeurs
+  SORT_INC_RANK,// donne le rang des valeurs de T dans l'ordre croissant
+  SORT_DEC_RANK,// donne le rang des valeurs de T dans l'ordre décroissant
+  SORT_FREQv,   // donne la fréquence des valeurs de T
+  SORT_FREQe,   // donne la fréquence des éléments de T
+  SORT_INDEXi,  // donne l'indice des éléments de T dans l'ordre croissant
+  SORT_INDEXe   // donne les éléments de T dans l'ordre croissant
 };
 
 enum {
@@ -121,16 +121,16 @@ inline double Norme_dxy(double dx, double dy)
 */
 {
   switch(SETT.norm){
-  case NORM_L1:   return (dx+dy);       /* norme L1 */
-  case NORM_L2:   return hypot(dx,dy);  /* norme L2 */
-  case NORM_LMAX: return max(dx,dy);   /* norme Lmax */
-  case NORM_LMIN: return min(dx,dy);   /* norme Lmin */
-  case NORM_POLY:;                      /* norme polygonale */
-    double const p0=M_2PI/SETT.normPoly;    /* NB: ici SETT.normPoly>=3 */
+  case NORM_L1:   return (dx+dy);       // norme L1
+  case NORM_L2:   return hypot(dx,dy);  // norme L2
+  case NORM_LMAX: return max(dx,dy);    // norme Lmax
+  case NORM_LMIN: return min(dx,dy);    // norme Lmin
+  case NORM_POLY:;                      // norme polygonale
+    double const p0=M_2PI/SETT.normPoly;    // NB: ici SETT.normPoly>=3
     double const a=angle(dx,dy);
     return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
-  case NORM_HYPER: return 2*atanh(hypot(dx,dy)); /* norme hyperbolique */
-  default: return NORM_FAIL;            /* norme indéterminée */
+  case NORM_HYPER: return 2*atanh(hypot(dx,dy)); // norme hyperbolique
+  default: return NORM_FAIL;            // norme indéterminée
   }
 }
 

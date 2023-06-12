@@ -39,7 +39,7 @@ void RS_Start(cstring nom, cstring type, graph* G)
   printf("- #nodes: %i\n",G->n);
   printf("- #edges: %i\n",G->m); // G->m est a jour
   printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
-  if(!R[6]) FatalError(31); /* le graphe doit être simple */
+  if(!R[6]) FatalError(31); // le graphe doit être simple
   cstring s;
   char t[128];
   s="?";
@@ -74,10 +74,10 @@ int nca_bfs(int u, int v, param_bfs const *X)
 {
   if(X->D[u]<X->D[v]) SWAP(u,v);
 
-  /* ici u est plus profond que v (ou à même profondeur) */
+  // ici u est plus profond que v (ou à même profondeur)
   while(X->D[u]!=X->D[v]) u=X->P[u];
 
-  /* ici u et v sont à la même profondeur */
+  // ici u et v sont à la même profondeur
   while(u!=v) u=X->P[u],v=X->P[v];
 
   return u;
@@ -290,9 +290,9 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X)
     if(_cpt==0) _m0=_m1=0;                                              \
     double _avg=_cpt?(double)_sum/(double)_cpt:0;                       \
     if(strncmp(str,_r,2)) _b=0; else _b=2,_r="";                        \
-    printf("%sminimum %s: %i%s\n",_r,(string)str+_b,_m0,_cpt?"":" (undefined)"); \
-    printf("%smaximum %s: %i%s\n",_r,(string)str+_b,_m1,_cpt?"":" (undefined)"); \
-    printf("%saverage %s: %.2lf",_r,(string)str+_b,_avg);               \
+    printf("%sminimum %s: %i%s\n",_r,(cstring)str+_b,_m0,_cpt?"":" (undefined)"); \
+    printf("%smaximum %s: %i%s\n",_r,(cstring)str+_b,_m1,_cpt?"":" (undefined)"); \
+    printf("%saverage %s: %.2lf",_r,(cstring)str+_b,_avg);               \
     if(_cpt) printf(" ± %.2lf (%li/%i)\n",ECARTYPE(_sum,_sum2,_cpt),_sum,_cpt); \
     else printf(" (undefined)\n");                                      \
   }while(0)
@@ -318,12 +318,12 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X)
     for(_u=_v=F[_i=0];_i<k;_i++) _u=min(_u,F[_i]), _v=max(_v,F[_i]);    \
     if(strncmp(str,_r,2)) _b=0; else _b=2,_r="";                        \
     printf("%sbalance ratio of the frequency %s: %.0lf%% (ceil{n/k}=%i max=%i min=%i)\n", \
-           _r,(string)str+_b,100.0*_u/(double)_v,iceil((n),k),_v,_u);   \
+           _r,(cstring)str+_b,100.0*_u/(double)_v,iceil((n),k),_v,_u);   \
   }while(0)
 
 
-#define STR_DISTRIB "▪" /* caractère pour affichage des distributions */
-#define LEN_DISTRIB (60.0) /* longueur max pour l'affichage des distributions */
+#define STR_DISTRIB "▪" // caractère pour affichage des distributions
+#define LEN_DISTRIB (60.0) // longueur max pour l'affichage des distributions
 #define RULING(x) ruling(STR_DISTRIB,min((int)(LEN_DISTRIB*x),(int)LEN_DISTRIB-5))
 
 
@@ -357,26 +357,26 @@ void PrintDistribution(int const* Z, int n, int r, cstring message)
 */
 {
   if((n<=0)||(Z==NULL)){ printf("- empty distribution\n"); return; }
-  int i,j,k,m0,m1; /* calcule m0=min_i{Z[i]} et m1=max_i{Z[i]} */
+  int i,j,k,m0,m1; // calcule m0=min_i{Z[i]} et m1=max_i{Z[i]}
   int const b0=(r==-2);
   int const b1=(r<0);
   if(b1) r=n;
 
   m0=m1=Z[0];
   for(i=1;i<n;i++) m0=min(m0,Z[i]),m1=max(m1,Z[i]);
-  int d=(++m1)-m0; /* d=|[m0,m1[| = plage des valeurs de Z, d>=1 */
-  r=min(r,d); /* r=nombre d'intervalles maximum, ne peut dépasser d */
+  int d=(++m1)-m0; // d=|[m0,m1[| = plage des valeurs de Z, d>=1
+  r=min(r,d); // r=nombre d'intervalles maximum, ne peut dépasser d
   d=iceil(d,r); /* d=ceil(d/r)=taille des intervalles sauf le dernier
                    qui est plus court. NB: d>=1 car d>=r>=1 */
 
   /* calcule la distribution F de Z */
 
-  NALLOCZ(int,F,r,0); /* initialise F */
-  for(i=0;i<n;i++) F[(Z[i]-m0)/d]++; /* compte les valeurs de chaque intervalle */
-  for(i=k=0;i<r;k++,i=j){ /* k=nombre d'intervalles (ou valeurs) qui vont être affichés */
+  NALLOCZ(int,F,r,0); // initialise F
+  for(i=0;i<n;i++) F[(Z[i]-m0)/d]++; // compte les valeurs de chaque intervalle
+  for(i=k=0;i<r;k++,i=j){ // k=nombre d'intervalles (ou valeurs) qui vont être affichés
     j=i+1;
     if(F[i]==0){
-      while((j<r)&&(F[j]==0)) j++; /* j=prochain intervalle */
+      while((j<r)&&(F[j]==0)) j++; // j=prochain intervalle
       if(j==r) break;
     }
   }
@@ -393,7 +393,7 @@ void PrintDistribution(int const* Z, int n, int r, cstring message)
   for(i=0;i<r;){
     j=i+1;
     if(F[i]==0){
-      while((j<r)&&(F[j]==0)) j++; /* j=prochain intervalle */
+      while((j<r)&&(F[j]==0)) j++; // j=prochain intervalle
       if(j==r) break;
     }
     x=(double)F[i]/(double)n;
@@ -402,12 +402,12 @@ void PrintDistribution(int const* Z, int n, int r, cstring message)
     printf("%02i%% ",(int)(100*x));
     RULING(x);
     printf(" [× %i]\n",F[i]);
-    i=j; /* ici j>=i+1 */
+    i=j; // ici j>=i+1
   }
-  free(F); /* ne sert plus à rien */
+  free(F); // ne sert plus à rien
   if(b0) return;
 
-  /* affichage min/max/moy écart type pour Z */
+  // affichage min/max/moy écart type pour Z
   MINMAXMOY(Z[_i],n,1,message);
   return;
 }
@@ -509,12 +509,9 @@ int hash_shuffle(int u, int n)
   p(u), peut valoir n'importe quelle valeur entre [0,n[.
 */
 {
-  /* variables globales / locales */
-  static int R1=0;
-  static int R2=0;
-  static int N0=0;
-  static int N1=0;
-  static int K=0;
+  // variables globales / locales
+  static int R1=0, R2=0,
+    N0=0, N1=0, K=0;
 
   if(u<0){
     R1=randomu(n); // R1 contient au moins k bits aléatoires
@@ -525,7 +522,7 @@ int hash_shuffle(int u, int n)
     return -1;
   }
 
-  /* calcule u=p(u) */
+  // calcule u=p(u)
   int i,b,r=R1;
   for(i=0;i<K;i++){
     b=(r&1); // lit un bit b de R1 et applique P0 ou P1
@@ -533,7 +530,7 @@ int hash_shuffle(int u, int n)
     r>>=1; // supprime le bit lu
   }
 
-  /* inverse et décalage aléatoire */
+  // inverse et décalage aléatoire
   return (n+R2-u)%n;
 }
 
@@ -562,17 +559,17 @@ int *MakeHash(int *H, int n, int k, int M)
   switch(M){
 
   case H_PRIME:
-    hash_prime(-1); /* initialisation */
+    hash_prime(-1); // initialisation
     for(u=0;u<n;u++) H[u]=hash_prime(u)%k;
     break;
 
   case H_SHUFFLE:
-    hash_shuffle(-1,n); /* initialisation */
+    hash_shuffle(-1,n); // initialisation
     for(u=0;u<n;u++) H[u]=hash_shuffle(u,n)%k;
     break;
 
   case H_MIX:
-    hash_mix(-1); /* initialisation */
+    hash_mix(-1); // initialisation
     for(u=0;u<n;u++) H[u]=hash_mix(u)%k;
     break;
 
@@ -608,15 +605,15 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   printf("\nCLUSTER\n");
   BAR();
 
-  TopChrono(1); /* reset du chrono tmp */
-  TopChrono(2); /* reset du chrono total */
+  TopChrono(1); // reset du chrono tmp
+  TopChrono(2); // reset du chrono total
 
-  /* trouve un sommet center de degré max, v=deg(center) */
+  // trouve un sommet center de degré max, v=deg(center)
   for(u=v=center=0;u<n;u++)
     if(G->d[u]>v) v=G->d[center=u];
 
   if((CHECK.variant.i&2)&&(k<v+1)) FatalError(6); // paramètres incohérents
-  k=min(k,v+1); /* k=taille effective du cluster=#colors */
+  k=min(k,v+1); // k=taille effective du cluster=#colors
   printf("- cluster size: %i",k);
   printf(" (ceil{√n}=%i)\n",(int)ceil(sqrt(n)));
   printf("- degree of the center: %i (id:%i)\n",v,center);
@@ -624,24 +621,24 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   /* construit le cluster C de taille k à partir des k-1 sommets de
      plus haut degré voisins du center */
 
-  /* construit une table H des degrés des voisins de center */
-  /* on en profite pour calculer le degré min pour optimiser SortInt() */
-  u=v; /* u=futur degré min, v=deg(center) */
-  NALLOCZ(int,H,v,G->d[G->L[center][_i]]); /* H[i]=degré du i-ème voisin du center */
-  for(i=0;i<v;i++) u=min(u,H[i]); /* u=voisin de center de deg min */
+  // construit une table H des degrés des voisins de center
+  // on en profite pour calculer le degré min pour optimiser SortInt()
+  u=v; // u=futur degré min, v=deg(center)
+  NALLOCZ(int,H,v,G->d[G->L[center][_i]]); // H[i]=degré du i-ème voisin du center
+  for(i=0;i<v;i++) u=min(u,H[i]); // u=voisin de center de deg min
 
-  /* trie selon les listes des degrés H: Z[i]=indice dans H du degré de rank i */
-  r=v-u+1; /* H[i] valeur dans [u,v]=[u,u+r[ */
-  Z=SortInt(H,NULL,v,u,&r,SORT_INDEXi); /* H[Z[v-1]]=+grand degré parmi les v voisins du center */
-  free(H); /* H ne sert plus à rien, seul Z sert encore */
+  // trie selon les listes des degrés H: Z[i]=indice dans H du degré de rank i
+  r=v-u+1; // H[i] valeur dans [u,v]=[u,u+r[
+  Z=SortInt(H,NULL,v,u,&r,SORT_INDEXi); // H[Z[v-1]]=+grand degré parmi les v voisins du center
+  free(H); // H ne sert plus à rien, seul Z sert encore
 
-  /* remplit C selon les degrés décroissant */
+  // remplit C selon les degrés décroissant
   NALLOC(int,C,k);
-  C[0]=center; /* met le center dans C, forcément de plus haut degré */
-  for(i=1;i<k;i++) C[i]=G->L[center][Z[--v]]; /* les k-1 voisins de + haut degré */
-  free(Z); /* Z ne sert plus à rien */
+  C[0]=center; // met le center dans C, forcément de plus haut degré
+  for(i=1;i<k;i++) C[i]=G->L[center][Z[--v]]; // les k-1 voisins de + haut degré
+  free(Z); // Z ne sert plus à rien
 
-  /* affiche un aperçu des degrés du cluster */
+  // affiche un aperçu des degrés du cluster
   printf("- cluster degree: ");
   APERCU(G->d[C[_i]],k,10,2);
 
@@ -650,7 +647,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
      couleur du center n'est pas forcément 0. */
   QSORT(C,k,fcmp_int);
 
-  X0=bfs(G,center,NULL); /* calcule un BFS depuis center */
+  X0=bfs(G,center,NULL); // calcule un BFS depuis center
   printf("- eccentricity of the center: %i\n",X0->radius);
   printf("- time to construct the cluster with its BFS: %s\n",TopChrono(1));
 
@@ -676,19 +673,19 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   for(i=0;i<k;H[C[i++]]=1);
   for(u=0;u<n;u++){
     v=u;
-    while(H[v]<0){ /* v n'est pas marqué */
-      H[v]=0; /* on marque v */
-      v=X0->P[v]; /* v=parent(v) */
+    while(H[v]<0){ // v n'est pas marqué
+      H[v]=0; // on marque v
+      v=X0->P[v]; // v=parent(v)
     }
     if(H[v]>0) H[v]++;
     }
-  j=0; /* cherche u de C avec H[u] maximum */
+  j=0; // cherche u de C avec H[u] maximum
   for(i=1;i<k;i++) if(H[C[i]]>H[C[j]]) j=i;
   printf("- maximum number of cluster direct descendants: %i (id: %i)\n",H[C[j]],C[j]);
   free(H);
 
-  /* efface les pères des sommets de C pour test d'appartenance rapide */
-  for(i=0;i<k;i++) X0->P[C[i]]=-2; /* si -2 alors dans C */
+  // efface les pères des sommets de C pour test d'appartenance rapide
+  for(i=0;i<k;i++) X0->P[C[i]]=-2; // si -2 alors dans C
 
   DEBUG(PRINTT(C,k););
 
@@ -696,14 +693,14 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   /* calcule des stats / hash */
   /****************************/
 
-  /* calcule le nombre d'arêtes intra et extra C, de voisins de C */
+  // calcule le nombre d'arêtes intra et extra C, de voisins de C
   TopChrono(1);
   ALLOCZ(H,n,0);
   t=r=0;
   for(i=0;i<k;i++){
     u=C[i]; // u=i-ème sommet de C
-    for(j=0;j<G->d[u];j++){ /* pour chaque voisin de u */
-      v=G->L[u][j]; /* v=j-ème voisin de u */
+    for(j=0;j<G->d[u];j++){ // pour chaque voisin de u
+      v=G->L[u][j]; // v=j-ème voisin de u
       if(X0->P[v]==-2) t++; // arête dans C
       else{ r++; H[v]=1; } // arête hors C; marque les sommets
     }
@@ -714,8 +711,8 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   printf("- #neighbors of the cluster: %i\n",t);
   printf("- their average #neighbors in the cluster: %.2lf (%i/%i)\n",(double)r/(double)t,r,t);
 
-  /* construit le hash H[u]=0..k-1 de chaque sommet u=0..n-1 */
-  /* le sommet C[i] est en charge des sommets de hash i=0..k-1 */
+  // construit le hash H[u]=0..k-1 de chaque sommet u=0..n-1
+  // le sommet C[i] est en charge des sommets de hash i=0..k-1
 
   MakeHash(H,n,k,CHECK.hash);
   FREQMINMAX(F,k,H,n,"the hash");
@@ -743,14 +740,14 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   */
 
   TopChrono(1);
-  ALLOCZ(B,n,NULL); /* tableau de n tables B (vides au départ) */
-  X=new_param_bfs(); /* pour ne pas le faire à chaque sommet u */
-  X->clean=1; /* initialisation complète de X->D, puis partielle */
+  ALLOCZ(B,n,NULL); // tableau de n tables B (vides au départ)
+  X=new_param_bfs(); // pour ne pas le faire à chaque sommet u
+  X->clean=1; // initialisation complète de X->D, puis partielle
 
-  int bmax,bsum; /* stat pour les "vraie" boules */
+  int bmax,bsum; // stat pour les "vraie" boules
   bmax=bsum=0;
 
-  for(u=0;u<n;u++){ /* pour chaque sommet u du graphe */
+  for(u=0;u<n;u++){ // pour chaque sommet u du graphe
 
     /* Cherche d'abord le rayon r de B[u] pour calculer ensuite plus
        rapidement B[u] avec un BFS de profondeur r. Pour cela on
@@ -764,14 +761,14 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
 
     if(CHECK.variant.i&1){ // variante "boules vides"
       if(X0->P[u]==-2) continue; // on ne fait rien si u est dans C
-      B[u]=new_table(0); /* on crée une table B[u] vide, NB: B[u]->n=0 */
+      B[u]=new_table(0); // on crée une table B[u] vide, NB: B[u]->n=0
       B[u]->vpd=X0->P[u]; // voisin par défaut est le père de u
       continue;
     }
 
     t=v=u; r=-1;
-    while(X0->P[v]!=-2){ /* si v pas dans C */
-      v=X0->P[t=v]; /* t=v et v=parent(t) dans l'arbre X0->P */
+    while(X0->P[v]!=-2){ // si v pas dans C
+      v=X0->P[t=v]; // t=v et v=parent(t) dans l'arbre X0->P
       r++;
     }
     /* Ici:
@@ -779,24 +776,24 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
        t=dernier sommet de B[u] avant C (=fils de v dans tree(center))
        r=dist(u,t)=dist(u,v)-1
     */
-    if(r<0) continue; /* rien à faire, on était parti d'un sommet de C */
+    if(r<0) continue; // rien à faire, on était parti d'un sommet de C
 
-    B[u]=new_table(0); /* on crée la table B[u] vide, NB: B[u]->n=0 */
+    B[u]=new_table(0); // on crée la table B[u] vide, NB: B[u]->n=0
 
-    if(r>0){ /* ne rien faire ici si r=0 (=si u voisin de C) */
-      X->hmax=r; bfs(G,u,X); /* calcule un BFS depuis u de profondeur r */
-      i=B[u]->n=(X->n)-1; /* taille de B[u] sans u, si r est correct */
-      if(v==center){ /* il faut vérifier si u n'a pas de sommet v dans C à distance r */
-        /* on part des sommets i les plus éloignés de u, donc à distance r */
-        /* NB: il y a toujours dans X->D au moins un sommet à distance < r, c'est u */
+    if(r>0){ // ne rien faire ici si r=0 (=si u voisin de C)
+      X->hmax=r; bfs(G,u,X); // calcule un BFS depuis u de profondeur r
+      i=B[u]->n=(X->n)-1; // taille de B[u] sans u, si r est correct
+      if(v==center){ // il faut vérifier si u n'a pas de sommet v dans C à distance r
+        // on part des sommets i les plus éloignés de u, donc à distance r
+        // NB: il y a toujours dans X->D au moins un sommet à distance < r, c'est u
         while((X->D[X->file[i]]==r)&&(X0->P[X->file[i]]!=-2)) i--;
-        if(X0->P[X->file[i]]==-2){ /* on a trouvé un sommet dans C à distance r */
-          v=X->file[i]; /* v=sommet dans C le plus proche de u */
-          t=X->P[v]; /* t=dernier sommet de B[u] avant C (=père de v dans le BFS de u) */
-          X0->P[t]=v; /* modifie le père de t dans tree(center) pour accélérér les tests suivants */
-          while(X->D[X->file[i]]==r) i--; /* on peut effacer les sommets de i+1 à X->n-1 */
-          B[u]->n=i; /* la taille de B[u] est i+1 avec u, donc i sans u */
-          r--; /* r=dist(u,v)-1=dist(u,t) */
+        if(X0->P[X->file[i]]==-2){ // on a trouvé un sommet dans C à distance r
+          v=X->file[i]; // v=sommet dans C le plus proche de u
+          t=X->P[v]; // t=dernier sommet de B[u] avant C (=père de v dans le BFS de u)
+          X0->P[t]=v; // modifie le père de t dans tree(center) pour accélérér les tests suivants
+          while(X->D[X->file[i]]==r) i--; // on peut effacer les sommets de i+1 à X->n-1
+          B[u]->n=i; // la taille de B[u] est i+1 avec u, donc i sans u
+          r--; // r=dist(u,v)-1=dist(u,t)
         }
       }
     }
@@ -808,18 +805,18 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
        B[u]->n=(taille de boule de rayon r sans u)-1
      */
 
-    /* pour les stats avant ajoût des voisins et optimisation */
+    // pour les stats avant ajoût des voisins et optimisation
     bmax=max(bmax,1+B[u]->n);
     bsum += (1+B[u]->n);
 
-    if(r==0){ /* si u voisin de C, alors B[u] contient certains voisins de u mais pas u */
-      B[u]->vpd=v; /* v=voisin de u dans C */
-      if(CHECK.variant.i&4){ /* alors B[u] = boule vide (sans u) */
+    if(r==0){ // si u voisin de C, alors B[u] contient certains voisins de u mais pas u
+      B[u]->vpd=v; // v=voisin de u dans C
+      if(CHECK.variant.i&4){ // alors B[u] = boule vide (sans u)
         B[u]->n=B[u]->radius=0; // NB: B[u]->node et B[u]->dist sont à NULL par new_table(0)
         continue;
       }
-      if(CHECK.variant.i&8){ /* alors B[u] = voisins de u pas dans C */
-        ALLOC(B[u]->node,G->d[u]); /* taille deg(u) pour avoir suffisamment de place */
+      if(CHECK.variant.i&8){ // alors B[u] = voisins de u pas dans C
+        ALLOC(B[u]->node,G->d[u]); // taille deg(u) pour avoir suffisamment de place
         B[u]->n=0; // sert d'indice pour B[u]->node
         for(i=0;i<G->d[u];i++){
           v=G->L[u][i]; // v=voisin de u
@@ -829,26 +826,26 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
         REALLOC(B[u]->node,B[u]->n); // redimensionne B[u]
       }
       else{
-        B[u]->n=G->d[u]; /* |B[u]|=deg(u) */
-        B[u]->radius=1; /* rayon de B[u], car deg(u)>0 */
-        ALLOCZ(B[u]->node,B[u]->n,G->L[u][_i]); /* copie tous les voisins de u dans B[u]->node */
+        B[u]->n=G->d[u]; // |B[u]|=deg(u)
+        B[u]->radius=1; // rayon de B[u], car deg(u)>0
+        ALLOCZ(B[u]->node,B[u]->n,G->L[u][_i]); // copie tous les voisins de u dans B[u]->node
       }
-      ALLOCZ(B[u]->dist,B[u]->n,1); /* les sommets de B[u] sont tous à distance 1 */
-      continue; /* on passe au sommet u suivant */
+      ALLOCZ(B[u]->dist,B[u]->n,1); // les sommets de B[u] sont tous à distance 1
+      continue; // on passe au sommet u suivant
     }
 
-    /* ici r>0, et donc B[u]->n>0, et t<>u */
+    // ici r>0, et donc B[u]->n>0, et t<>u
     /* on cherche le voisin par défaut de u, cad le fils de u dans
        BFS(u) qui mène à t. Là, on pourrait tester le père dans X0
        pour éventuellement le corriger et éviter les problèmes de
        correction de r en r-1 comme plus haut. */
     while(X->P[t]!=u) t=X->P[t];
-    B[u]->vpd=t; /* voisin de u par défaut, ne peut pas être dans C */
-    B[u]->radius=r; /* rayon de la boule */
+    B[u]->vpd=t; // voisin de u par défaut, ne peut pas être dans C
+    B[u]->radius=r; // rayon de la boule
 
-    /* copie les sommets (et leur distance) du BFS couvrant B[u] en supprimant u */
-    ALLOCZ(B[u]->node,B[u]->n,X->file[_i+1]); /* B[u]->node[i]=i-ème sommet de B[u] */
-    ALLOCZ(B[u]->dist,B[u]->n,X->D[B[u]->node[_i]]); /* B[u]->dist[i]=distance du i-ème à u */
+    // copie les sommets (et leur distance) du BFS couvrant B[u] en supprimant u
+    ALLOCZ(B[u]->node,B[u]->n,X->file[_i+1]); // B[u]->node[i]=i-ème sommet de B[u]
+    ALLOCZ(B[u]->dist,B[u]->n,X->D[B[u]->node[_i]]); // B[u]->dist[i]=distance du i-ème à u
   }
   printf("- time to construct tables B: %s\n",TopChrono(1));
   printf("- maximum non-cluster ball size: %i\n",bmax);
@@ -870,22 +867,22 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
     du bfs(), donc non triées.
   */
 
-  X->clean=1; /* initialisation complète de X->D, puis partielle */
+  X->clean=1; // initialisation complète de X->D, puis partielle
   for(u=0;u<n;u++){
-    if(B[u]){ /* il faut que la table B[u] existe */
-      /* si deg[u]<=1 */
+    if(B[u]){ // il faut que la table B[u] existe
+      // si deg[u]<=1
       if(G->d[u]<2) t=0;
       else{
-        /* si deg(u)>1 */
-        v=B[u]->vpd; /* v=voisin par défaut */
+        // si deg(u)>1
+        v=B[u]->vpd; // v=voisin par défaut
         X->hmax=(B[u]->radius)-1;
-        bfs(G,v,X); /* calcule un BFS depuis v de profondeur rayon de B[u] -1 */
-        for(i=0;i<X->n;i++){ /* passe en revue les sommets du bfs(v...) */
-          t=X->file[i]; /* t=sommet du bfs(v,...) */
-          r=SetSearch(t,B[u]->node,B[u]->n,0); /* r=indice tq B[u]->node[r]=t */
-          if((r>=0)&&(B[u]->dist[r]==1+X->D[t])) B[u]->node[r]=-1; /* supprime t */
+        bfs(G,v,X); // calcule un BFS depuis v de profondeur rayon de B[u] -1
+        for(i=0;i<X->n;i++){ // passe en revue les sommets du bfs(v...)
+          t=X->file[i]; // t=sommet du bfs(v,...)
+          r=SetSearch(t,B[u]->node,B[u]->n,0); // r=indice tq B[u]->node[r]=t
+          if((r>=0)&&(B[u]->dist[r]==1+X->D[t])) B[u]->node[r]=-1; // supprime t
         }
-        /* supprime les -1 de B[u] en décalant B[u]->node et B[u]->dist */
+        // supprime les -1 de B[u] en décalant B[u]->node et B[u]->dist
         for(i=t=0;i<B[u]->n;i++)
           if(B[u]->node[i]>=0){
             B[u]->node[t]=B[u]->node[i];
@@ -893,7 +890,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
             t++;
           }
       }
-      /* redimensionne les tables à t = nouvelle taille de B[u] */
+      // redimensionne les tables à t = nouvelle taille de B[u]
       B[u]->n=t;
       REALLOC(B[u]->node,t);
       REALLOC(B[u]->dist,t);
@@ -923,18 +920,18 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
 
   r=max(2,lg(n));
   r=ceil((double)r/(double)lg(r));
-  int const depthS=max(2,r); /* peut-être > hauteur(tree(center)) */
+  int const depthS=max(2,r); // peut-être > hauteur(tree(center))
 
-  ALLOCZ(S,n,NULL); /* tableau de n tables S (vides au départ) */
-  X->hmax=depthS; /* profondeur max du BFS */
-  X->clean=1; /* initialisation complète de X->D, puis partielle */
+  ALLOCZ(S,n,NULL); // tableau de n tables S (vides au départ)
+  X->hmax=depthS; // profondeur max du BFS
+  X->clean=1; // initialisation complète de X->D, puis partielle
 
-  for(i=0;i<k;i++){ /* pour chaque sommet u du cluster sauf center */
+  for(i=0;i<k;i++){ // pour chaque sommet u du cluster sauf center
     u=C[i]; if(u==center) continue;
-    bfs(G,u,X); /* calcule un BFS depuis u<>center de profondeur depthS */
-    t=min(X->n-1,F[i]-(H[u]==i)-(H[center]==i)); /* t=nombre max de sommets dans S[u] */
-    S[u]=new_table(t); /* table S pour u */
-    S[u]->n=0; /* on se sert de S[u]->n comme indice */
+    bfs(G,u,X); // calcule un BFS depuis u<>center de profondeur depthS
+    t=min(X->n-1,F[i]-(H[u]==i)-(H[center]==i)); // t=nombre max de sommets dans S[u]
+    S[u]=new_table(t); // table S pour u
+    S[u]->n=0; // on se sert de S[u]->n comme indice
     /* on va parcourir les sommets du bfs() de profondeur <= depthS et
        ne garder que ceux de hash = i (ici i = hash(u) = hash(C[i]) */
     S[u]->vpd=-1;
@@ -946,26 +943,26 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
        commentaires sur le remplissage de R[u]). NB: si aucun sommet
        n'est de hash = i (mauvaise fonction de hachage !), alors
        S[u]->vpd<0. */
-    for(j=1;(j<X->n)&&(S[u]->n<t);j++){ /* pour chaque v du bfs(), v<>u */
-      /* lorsque S[u] contient t sommets, on peut s'arrêter. */
-      v=X->file[j]; /* v=j-ème sommet de la file, v<>u */
-      if((H[v]==i)&&(v!=center)){ /* v a le bon hash et v<>center */
+    for(j=1;(j<X->n)&&(S[u]->n<t);j++){ // pour chaque v du bfs(), v<>u
+      // lorsque S[u] contient t sommets, on peut s'arrêter.
+      v=X->file[j]; // v=j-ème sommet de la file, v<>u
+      if((H[v]==i)&&(v!=center)){ // v a le bon hash et v<>center
         S[u]->node[S[u]->n]=v;
         S[u]->dist[S[u]->n]=X->D[v];
         if((X->D[v]>=depthS-1)&&(S[u]->vpd<0))
-          S[u]->vpd=S[u]->n; /* 1er sommet de hash i à distance >= depthS-1 */
-        S[u]->n++; /* un sommet de plus dans S[u] */
+          S[u]->vpd=S[u]->n; // 1er sommet de hash i à distance >= depthS-1
+        S[u]->n++; // un sommet de plus dans S[u]
       }
     }
-    if(S[u]->n){ /* redimensionne les tables de S[u] pour pas gaspiller */
+    if(S[u]->n){ // redimensionne les tables de S[u] pour pas gaspiller
       REALLOC(S[u]->node,S[u]->n);
       REALLOC(S[u]->dist,S[u]->n);
-    }else{ /* si aucun sommet dans S[u], on efface S[u] */
+    }else{ // si aucun sommet dans S[u], on efface S[u]
       free_table(S[u]);
       S[u]=NULL;
     }
   }
-  free_param_bfs(X); /* plus de BFS à faire, X ne sert plus à rien */
+  free_param_bfs(X); // plus de BFS à faire, X ne sert plus à rien
   printf("- time to construct tables S: %s (radius %i)\n",TopChrono(1),r);
 
   DEBUG(
@@ -1008,50 +1005,50 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
     stocke la distance réalisée dans l'arbre pour faire u->v.
   */
 
-  ALLOCZ(R,n,NULL); /* tableau de tables R (vides au départ) */
-  for(i=0;i<k;i++){ /* seulement pour les k sommets u de C */
-    u=C[i]; /* u=sommet de C */
-    t=F[i]-(H[u]==i); /* t=#sommets à mettre dans R[u] (moins éventuellement u) */
-    if((u!=center)&&(H[center]==i)) t--; /* enlève u et aussi center si H[center]=i */
-    if(S[u]) t-=S[u]->n; /* on enlève ceux déjà dans S[u] */
-    if(t>0){ /* si table pas vide */
-      R[u]=new_table(t); /* table R pour u */
-      R[u]->n=0; /* on se sert de R[u]->n comme indice */
+  ALLOCZ(R,n,NULL); // tableau de tables R (vides au départ)
+  for(i=0;i<k;i++){ // seulement pour les k sommets u de C
+    u=C[i]; // u=sommet de C
+    t=F[i]-(H[u]==i); // t=#sommets à mettre dans R[u] (moins éventuellement u)
+    if((u!=center)&&(H[center]==i)) t--; // enlève u et aussi center si H[center]=i
+    if(S[u]) t-=S[u]->n; // on enlève ceux déjà dans S[u]
+    if(t>0){ // si table pas vide
+      R[u]=new_table(t); // table R pour u
+      R[u]->n=0; // on se sert de R[u]->n comme indice
     }
   }
-  free(F); /* ne sert plus à rien */
-  /* on remplit les tables R[u]->node et R[u]->dist */
-  /* R[u]->dist[i]=dist. dans tree(center) entre u et le i-ème sommet de R[u] */
-  for(v=0;v<n;v++){ /* écrit chaque sommet v dans la bonne table R[u] */
-    u=C[H[v]]; /* u=sommet de C en charge du hash de v (donc de couleur H[v]) */
-    if((u==v)||(v==center)) continue; /* on ne met ni u ni center dans R[u] */
-    if((X0->D[v]<depthS)&&(u!=center)) continue; /* seulement pour v à dist > depthS-1 de center */
+  free(F); // ne sert plus à rien
+  // on remplit les tables R[u]->node et R[u]->dist
+  // R[u]->dist[i]=dist. dans tree(center) entre u et le i-ème sommet de R[u]
+  for(v=0;v<n;v++){ // écrit chaque sommet v dans la bonne table R[u]
+    u=C[H[v]]; // u=sommet de C en charge du hash de v (donc de couleur H[v])
+    if((u==v)||(v==center)) continue; // on ne met ni u ni center dans R[u]
+    if((X0->D[v]<depthS)&&(u!=center)) continue; // seulement pour v à dist > depthS-1 de center
     /* On cherche si v n'est pas déjà dans S[u]. Il suffit de chercher
        des sommets v à distance >= depthS-1 de u */
-    if(S[u]){ /* cherche v dans S[u], si elle n'est pas vide bien sûr */
-      j=S[u]->vpd; /* 1er sommet à distance >= depthS-1 de u */
-      if(j<0) j=S[u]->n; /* ne rien faire si pas de 1er sommet (est-ce nécessaire ?) */
-      for(;j<S[u]->n;j++) if(S[u]->node[j]==v) break; /* v est dans S[u] */
+    if(S[u]){ // cherche v dans S[u], si elle n'est pas vide bien sûr
+      j=S[u]->vpd; // 1er sommet à distance >= depthS-1 de u
+      if(j<0) j=S[u]->n; // ne rien faire si pas de 1er sommet (est-ce nécessaire ?)
+      for(;j<S[u]->n;j++) if(S[u]->node[j]==v) break; // v est dans S[u]
     }
-    if((S[u]==NULL)||(j==S[u]->n)){ /* v n'a pas été trouvé dans S[u] */
-      R[u]->node[R[u]->n]=v; /* ajoute v à R[u] */
+    if((S[u]==NULL)||(j==S[u]->n)){ // v n'a pas été trouvé dans S[u]
+      R[u]->node[R[u]->n]=v; // ajoute v à R[u]
       // Calcule R[u]->dist: on remonte de v jusqu'au cluster et on
       // voit si l'on passe par u ou pas. La distance d de v à u dans
       // tree(center) est la suivante:
       //   si u=center, alors          d=X0->D[v]
       //   si u<>center et t=u, alors  d=X0->D[v]-1
       //   si u<>center et t<>u, alors d=X0->D[v]+1
-      if(u==center) /* remontée inutile si u est le center */
+      if(u==center) // remontée inutile si u est le center
         R[u]->dist[R[u]->n]=X0->D[v];
-      else{ /* on remonte à partir de v jusqu'à t=sommet dans C */
-        t=v; while(X0->P[t]!=-2) t=X0->P[t]; /* si t pas dans C, t=parent(t) */
+      else{ // on remonte à partir de v jusqu'à t=sommet dans C
+        t=v; while(X0->P[t]!=-2) t=X0->P[t]; // si t pas dans C, t=parent(t)
         R[u]->dist[R[u]->n]=X0->D[v]+((t==u)?-1:1);
       }
-      R[u]->n++; /* un sommet de plus dans R[u] */
+      R[u]->n++; // un sommet de plus dans R[u]
     }
   }
   printf("- time to construct tables R: %s\n",TopChrono(1));
-  free_param_bfs(X0); /* ne sert plus à rien */
+  free_param_bfs(X0); // ne sert plus à rien
 
   DEBUG(
         for(i=0;i<k;i++){
@@ -1077,19 +1074,19 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
     sans table pour le center et les feuilles).
   */
 
-  ALLOCZ(W,n,NULL); /* tableau des tables W (vides au départ) */
-  for(i=0;i<k;i++){ /* seulement pour les sommets u de C, y compris center */
-    u=C[i]; /* u=sommet de C de couleur i */
-    W[u]=new_table(0); /* table W pour u, NB: W[u]->n=0 */
-    ALLOC(W[u]->node,k-1); /* au plus k-1 voisins */
-    W[u]->vpd=center; /* voisin par défaut = center */
-    if(CHECK.variant.i&2) continue; /* toutes les tables W seront vides */
-    for(j=0;j<G->d[u];j++){ /* pour chaque voisin de u */
-      v=G->L[u][j]; /* v=j-ème voisin de u */
-      if(B[v]||(v==center)) continue; /* on veut v dans C et v<>center */
-      W[u]->node[W[u]->n++]=SetSearch(v,C,k,1); /* ajoute la couleur de v à W[u]->node */
+  ALLOCZ(W,n,NULL); // tableau des tables W (vides au départ)
+  for(i=0;i<k;i++){ // seulement pour les sommets u de C, y compris center
+    u=C[i]; // u=sommet de C de couleur i
+    W[u]=new_table(0); // table W pour u, NB: W[u]->n=0
+    ALLOC(W[u]->node,k-1); // au plus k-1 voisins
+    W[u]->vpd=center; // voisin par défaut = center
+    if(CHECK.variant.i&2) continue; // toutes les tables W seront vides
+    for(j=0;j<G->d[u];j++){ // pour chaque voisin de u
+      v=G->L[u][j]; // v=j-ème voisin de u
+      if(B[v]||(v==center)) continue; // on veut v dans C et v<>center
+      W[u]->node[W[u]->n++]=SetSearch(v,C,k,1); // ajoute la couleur de v à W[u]->node
     }
-    if(W[u]->n) /* réajuste la taille */
+    if(W[u]->n) // réajuste la taille
       REALLOC(W[u]->node,W[u]->n);
   }
   printf("- time to construct tables W: %s\n",TopChrono(1));
@@ -1114,27 +1111,27 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   printf("- time to sort tables B,R,S,W: %s\n",TopChrono(1));
   BAR();
 
-  /* calcule de la taille Z[u] des tables de chaque sommet u */
-  ALLOCZ(Z,n,1); /* taille=1 au moins pour chaque sommet u */
-  for(u=0;u<n;u++){ /* pour chaque sommet u */
+  // calcule de la taille Z[u] des tables de chaque sommet u
+  ALLOCZ(Z,n,1); // taille=1 au moins pour chaque sommet u
+  for(u=0;u<n;u++){ // pour chaque sommet u
     if(B[u]) Z[u] += B[u]->n;
     if(S[u]) Z[u] += S[u]->n;
     if(R[u]) Z[u] += R[u]->n;
     if(W[u]) Z[u] += W[u]->n;
   }
 
-  /* affiche taille min/max et moyenne/écart type des différentes tables */
+  // affiche taille min/max et moyenne/écart type des différentes tables
   MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
   MINMAXMOY(S[C[_i]]->n,k,S[C[_i]],"table S size");
   MINMAXMOY(R[C[_i]]->n,k,R[C[_i]],"table R size");
   MINMAXMOY(W[C[_i]]->n,k,W[C[_i]],"table W size");
 
-  /* affiche la distribution des tailles de table */
+  // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
-  free(Z); /* ne sert plus à rien */
+  free(Z); // ne sert plus à rien
   BAR();
 
-  /* assemble les tables en une seule pour le retour */
+  // assemble les tables en une seule pour le retour
   NALLOC(rs_cluster_tables,RT,1);
   RT->B=B;
   RT->S=S;
@@ -1221,7 +1218,7 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
   // si v n'est pas ni dans R ni dans S
   // H[v] dans W[u] ?
 
-  if(X->W[u]){ /* ne peut pas être vide */
+  if(X->W[u]){ // ne peut pas être vide
     i=SetSearch(X->H[v],X->W[u]->node,X->W[u]->n,1);
     // si H[v] est dans W[u]: u -> C[H[v]] -> v
     // si H[v] pas dans W[u]: u -> center -> v
@@ -1309,8 +1306,8 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   printf("\n%s\n",agmnt? "AGMNT" : "DCR");
   BAR();
 
-  TopChrono(1); /* reset du chrono tmp */
-  TopChrono(2); /* reset du chrono total */
+  TopChrono(1); // reset du chrono tmp
+  TopChrono(2); // reset du chrono total
 
   printf("- wanted number of colors: %i\n",k);
 
@@ -1341,19 +1338,19 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
 
   DEBUG(PRINTT(C,n);PRINTT(H,n););
 
-  /* affichage de stats sur H & C */
+  // affichage de stats sur H & C
   /* calcule:
      nl=nombre de landmarks
      nc=nombre de couleurs
      F[c]=nombre de sommets de hash c
   */
   int *F;
-  FREQMINMAX(F,k,C,n,"the colors"); /* fréquence des couleurs (ne sert qu'à l'affichage) */
-  nl=F[0]; /* nl=nombre de landmarks, ceux de couleurs 0 */
-  for(i=nc=0;i<k;i++) nc += (F[i]>0); /* nc=nombre de couleurs différentes, nc<=k */
-  free(F); /* nécessaire car réalloué par le prochain FREQMINMAX */
-  FREQMINMAX(F,k,H,n,"the hash"); /* fréquence des hashs (sert pour taille des tables) */
-  for(i=u=0;i<k;i++) u += (F[i]>0); /* u=nombre de hashs différents, u<=k */
+  FREQMINMAX(F,k,C,n,"the colors"); // fréquence des couleurs (ne sert qu'à l'affichage)
+  nl=F[0]; // nl=nombre de landmarks, ceux de couleurs 0
+  for(i=nc=0;i<k;i++) nc += (F[i]>0); // nc=nombre de couleurs différentes, nc<=k
+  free(F); // nécessaire car réalloué par le prochain FREQMINMAX
+  FREQMINMAX(F,k,H,n,"the hash"); // fréquence des hashs (sert pour taille des tables)
+  for(i=u=0;i<k;i++) u += (F[i]>0); // u=nombre de hashs différents, u<=k
 
   printf("- real number of colors: %i\n",nc);
   printf("- real number of hashs: %i\n",u);
@@ -1372,8 +1369,8 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
     if(C[u]) S[u]=NULL; // C[u]=0 ssi u landmark
     else{
       S[u]=bfs(G,u,NULL);
-      free(S[u]->file); /* libère les pointeurs inutilisés */
-      S[u]->file=NULL;  /* important pour le free_param_bfs() plus tard */
+      free(S[u]->file); // libère les pointeurs inutilisés
+      S[u]->file=NULL;  // important pour le free_param_bfs() plus tard
     }
   printf("- time to construct landmark bfs (array S): %s\n",TopChrono(1));
 
@@ -1435,23 +1432,23 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   NALLOCZ(table*,B,n,NULL);  // B=tableau de n tables B (vides au départ)
   NALLOCZ(table*,W,n,NULL);  // W=tableau de n tables W (vides au départ)
   param_bfs *X=new_param_bfs(); // X=le résultat du bfs() depuis u
-  NALLOC(int,T,n); /* T=tableau pour la dernière couche de sommets */
-  int *K; if(agmnt) ALLOCZ(K,n,0); /* K=taille des boules inverses */
-  X->clean=1; /* initialisation complète des distances, puis partielle */
+  NALLOC(int,T,n); // T=tableau pour la dernière couche de sommets
+  int *K; if(agmnt) ALLOCZ(K,n,0); // K=taille des boules inverses
+  X->clean=1; // initialisation complète des distances, puis partielle
 
-  for(u=0;u<n;u++){ /* calcule B[u] & W[u] pour chaque u */
-    c=0; /* c=nombre de couleurs (différentes) déjà rencontrées */
-    X->cont=1; /* évite de recalculer le début de l'arbre */
-    X->hmax=-1; /* au départ on visite seulement u */
-    W[u]=new_table(0); /* W[u]->node[c]=-1 si la couleur c n'a pas été visitée */
-    ALLOCZ(W[u]->node,k,-1); /* NB: on n'utilise pas ->dist */
-    W[u]->n=k; /* taille de W[u] */
+  for(u=0;u<n;u++){ // calcule B[u] & W[u] pour chaque u
+    c=0; // c=nombre de couleurs (différentes) déjà rencontrées
+    X->cont=1; // évite de recalculer le début de l'arbre
+    X->hmax=-1; // au départ on visite seulement u
+    W[u]=new_table(0); // W[u]->node[c]=-1 si la couleur c n'a pas été visitée
+    ALLOCZ(W[u]->node,k,-1); // NB: on n'utilise pas ->dist
+    W[u]->n=k; // taille de W[u]
     do{
 
-      X->hmax++; /* couche suivante (au départ hmax=0) */
-      bfs(G,u,X); /* on parcourt tous les sommets jusqu'à distance (incluse) hmax de u */
-      for(j=0,i=X->tf;i<X->n;i++) T[j++]=X->file[i]; /* copie la dernière couche dans T */
-      if((c+j>=k)||(X->n>=n)) QSORT(T,j,fcmp_int); /* trie la dernière couche (=T), obligé à cause de W[u] */
+      X->hmax++; // couche suivante (au départ hmax=0)
+      bfs(G,u,X); // on parcourt tous les sommets jusqu'à distance (incluse) hmax de u
+      for(j=0,i=X->tf;i<X->n;i++) T[j++]=X->file[i]; // copie la dernière couche dans T
+      if((c+j>=k)||(X->n>=n)) QSORT(T,j,fcmp_int); // trie la dernière couche (=T), obligé à cause de W[u]
       /* on ne trie T que si on a le potentiel pour avoir terminé:
          avoir toutes les couleurs ou avoir visité tout le graphe.  Si
          le nombre de sommets de la dernière couche (=j) + le nombre
@@ -1464,17 +1461,17 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
             //printf("\n");
             );
 
-      /* remplit W en parcourant les sommets de la dernière couche */
-      /* le +proche landmark de u, lorsque rencontré, est stocké dans t */
+      // remplit W en parcourant les sommets de la dernière couche
+      // le +proche landmark de u, lorsque rencontré, est stocké dans t
       for(i=0;(i<j)&&(c<k);i++){
-        v=T[i]; /* v=i-ème sommet de la dernière couche */
-        if(W[u]->node[C[v]]>=0) continue; /* couleur déjà rencontrée */
-        /* ici la couleur C[v] n'a jamais été rencontrée */
-        w=v; /* NB: si v=u, alors il faut effacer le -1 dans W[u] */
-        if(v!=u) while(X->P[w]!=u) w=X->P[w]; /* cherche le next-hop w depuis u vers v */
-        W[u]->node[C[v]]=w; /* met le next-hop dans W[u], ou bien v si u=v */
-        if(C[v]==0) t=v; /* si v est un landmark, alors c'est le +proche de u */
-        c++; /* une couleur de plus */
+        v=T[i]; // v=i-ème sommet de la dernière couche
+        if(W[u]->node[C[v]]>=0) continue; // couleur déjà rencontrée
+        // ici la couleur C[v] n'a jamais été rencontrée
+        w=v; // NB: si v=u, alors il faut effacer le -1 dans W[u]
+        if(v!=u) while(X->P[w]!=u) w=X->P[w]; // cherche le next-hop w depuis u vers v
+        W[u]->node[C[v]]=w; // met le next-hop dans W[u], ou bien v si u=v
+        if(C[v]==0) t=v; // si v est un landmark, alors c'est le +proche de u
+        c++; // une couleur de plus
       }
 
       /* On sort de la boucle si: soit on a toutes les couleurs (=k)
@@ -1485,20 +1482,20 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
 
     }while((c<k)&&(X->n<n));
 
-    /* on construit B[u] à partir de X->file et de T */
+    // on construit B[u] à partir de X->file et de T
     B[u]=new_table(X->tf+i); // table de B[u]
     B[u]->vpd=t; // t=+proche landmark de u=W[u]->node[0]
     B[u]->radius=X->hmax; // rayon de B[u], ne sert à rien pour DCR
 
-    /* construit B[u] */
-    /* j=indice pour B[u]->node[] */
-    /* t=indice pour X->file[] */
-    for(j=t=0;t<X->tf;j++){ /* copie X->file sauf la dernière couche */
+    // construit B[u]
+    // j=indice pour B[u]->node[]
+    // t=indice pour X->file[]
+    for(j=t=0;t<X->tf;j++){ // copie X->file sauf la dernière couche
       v=X->file[t++];
       B[u]->node[j]=v; if(agmnt) K[v]++; // car v dans B[u]
       B[u]->dist[j]=X->D[v];
     }
-    for(t=0;t<i;j++){ /* copie la partie traitée de la dernière couche */
+    for(t=0;t<i;j++){ // copie la partie traitée de la dernière couche
       v=T[t++];
       B[u]->node[j]=v; if(agmnt) K[v]++; // car v dans B[u]
       B[u]->dist[j]=X->D[v];
@@ -1506,11 +1503,11 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   }
   printf("- time to construct tables B & W: %s\n",TopChrono(1));
   free_param_bfs(X);
-  free(T); /* ne sert plus à rien */
+  free(T); // ne sert plus à rien
 
-  /* tri des tables B */
-  /* c'est important pour le routage et pour optimiser AGMNT */
-  /* NB: B[u]->n>0, car u est toujours dans B[u] */
+  // tri des tables B
+  // c'est important pour le routage et pour optimiser AGMNT
+  // NB: B[u]->n>0, car u est toujours dans B[u]
   for(u=0;u<n;u++) QSORT2(B[u]->node,B[u]->dist,B[u]->n,fcmp_int);
   printf("- time to sort tables B: %s\n",TopChrono(1));
   BAR();
@@ -1561,8 +1558,8 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
             printf("\n");
           }
           );
-    /* trie les boules inverses selon la distance à u */
-    /* NB: B[u] contient u, alors I[u] est de taille K[u]>0 */
+    // trie les boules inverses selon la distance à u
+    // NB: B[u] contient u, alors I[u] est de taille K[u]>0
     for(u=0;u<n;u++) QSORT2(D[u],I[u],K[u],fcmp_int); // trie I[u] selon D[u]
     FREE2(D,n); // ne sert plus à rien
     printf("- time to sort inverse balls: %s\n",TopChrono(1));
@@ -1799,30 +1796,30 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
      de B1[u] et celle des landmarks.
   */
 
-  NALLOCZ(int,Z,n,1); /* taille de la table de u, au moins 1 pour chaque u */
-  NALLOCZ(int,Z1,n,nl); /* taille de la table des landmarks qui ne sont pas dans B[u] */
-  NALLOCZ(int,Z2,n,F[C[_i]]); /* taille de la table des hash = C[u] hors de B[u] */
+  NALLOCZ(int,Z,n,1); // taille de la table de u, au moins 1 pour chaque u
+  NALLOCZ(int,Z1,n,nl); // taille de la table des landmarks qui ne sont pas dans B[u]
+  NALLOCZ(int,Z2,n,F[C[_i]]); // taille de la table des hash = C[u] hors de B[u]
 
-  for(u=0;u<n;u++){ /* pour chaque sommet u */
+  for(u=0;u<n;u++){ // pour chaque sommet u
     for(i=0;i<B[u]->n;i++){ // calcule Z1[u] et Z2[u]
       v=B[u]->node[i]; // v dans B[u]
-      Z1[u] -= (C[v]==0); /* enlève les landmarks v qui sont dans B[u] */
-      Z2[u] -= (H[v]==C[u]); /* enlève les hashs C[u] qui sont dans B[u] */
+      Z1[u] -= (C[v]==0); // enlève les landmarks v qui sont dans B[u]
+      Z2[u] -= (H[v]==C[u]); // enlève les hashs C[u] qui sont dans B[u]
     }
-    Z[u] += B[u]->n-1; /* taille de B[u] moins le sommet u */
-    Z[u] += Z1[u];     /* table des landmarks hors B[u] */
-    Z[u] += k-1;       /* taille de W (rien pour la couleur 0) */
-    Z[u] += Z2[u];     /* table des sommets dont le hash est la couleur de u hors de B[u] */
+    Z[u] += B[u]->n-1; // taille de B[u] moins le sommet u
+    Z[u] += Z1[u];     // table des landmarks hors B[u]
+    Z[u] += k-1;       // taille de W (rien pour la couleur 0)
+    Z[u] += Z2[u];     // table des sommets dont le hash est la couleur de u hors de B[u]
   }
 
-  /* affiche taille min/max et moyenne/écart type des différentes tables */
-  MINMAXMOY(B[_i]->n-1,n,1,"table B size"); /* on retire u de B[u] pour le routage */
+  // affiche taille min/max et moyenne/écart type des différentes tables
+  MINMAXMOY(B[_i]->n-1,n,1,"table B size"); // on retire u de B[u] pour le routage
   if(agmnt) MINMAXMOY(K[_i],n,1,"inverse table B size");
   MINMAXMOY(Z1[_i],n,1,"landmark table size");
   MINMAXMOY(k-1,n,1,"table W size");
   MINMAXMOY(Z2[_i],n,1,"own color/hash table size");
 
-  /* pointeurs qui ne servent plus à rien */
+  // pointeurs qui ne servent plus à rien
   free(Z1);
   free(Z2);
   if(agmnt) free(K);
@@ -1831,13 +1828,13 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
     F=NULL;
   }
 
-  /* affiche la distribution des tailles de table */
+  // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
-  free(Z); /* ne sert plus à rien */
+  free(Z); // ne sert plus à rien
   printf("- theoretical average: 2√(n*ln(n*ln(n))) = %i\n",(int)(2*sqrt(n*log(n*log(n)))));
   BAR();
 
-  /* assemble les tables en une seule pour le retour */
+  // assemble les tables en une seule pour le retour
   NALLOC(rs_dcr_tables,RT,1);
   RT->B=B;
   RT->W=W;
@@ -1847,7 +1844,7 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   RT->n=n;
   RT->CONT=CONT; // pour AGMNT seulement, NULL sinon
   RT->F=F; // pour AGMNT seulement, NULL sinon
-  ALLOCZ(RT->dist,n,S[_i]?S[_i]->D:NULL); /* distances partielles */
+  ALLOCZ(RT->dist,n,S[_i]?S[_i]->D:NULL); // distances partielles
 
   printf("total time: %s\n",TopChrono(2));
   return RT;
@@ -2088,16 +2085,16 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
   printf("\nTZ RPLG\n");
   BAR();
 
-  TopChrono(1); /* reset du chrono tmp */
-  TopChrono(2); /* reset du chrono total */
+  TopChrono(1); // reset du chrono tmp
+  TopChrono(2); // reset du chrono total
 
   int const n=G->n;
-  double gamma; /* gamma = paramètre fonction de t */
-  int core_size; /* core_size = nombre de landmarks */
+  double gamma; // gamma = paramètre fonction de t
+  int core_size; // core_size = nombre de landmarks
   int i,u;
 
   /*** Calcul des landmarks ***/
-  /* C[i]=liste des landmarks, i=0..core_size-1 */
+  // C[i]=liste des landmarks, i=0..core_size-1
 
   // calcule D = liste triée (ordre croissant) des degrés des sommets
   // ou permutation aléatoire des sommets (si CHECK.variant.i=2)
@@ -2136,7 +2133,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
   for(i=u=0;i<core_size;i++) u += G->d[C[i]];
   printf("- core degree: ");
   APERCU(G->d[D[n-_i-1]],core_size,10,2);
-  free(D); /* ne sert plus à rien */
+  free(D); // ne sert plus à rien
   printf("- core size: %i",core_size);
   if((CHECK.variant.i==0)&&(t>1.5)) printf(" (n^%g)",gamma);
   if((CHECK.variant.i==1)&&(t>1.5)) printf(" (deg>n^%g)",gamma);
@@ -2168,7 +2165,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
       L[u]->dist[i]=X->D[u];  // dist(u,l)
       if(X->D[u]<lmin[u]){ // landmark plus proche ?
         lmin[u]=X->D[u]; // NB: le rayon de B[u] sera lmin[u]-1
-        label[u]=i; /* NB: L[u]->node[label[u]]=landmark le plus proche de u */
+        label[u]=i; // NB: L[u]->node[label[u]]=landmark le plus proche de u
       }
     }
     free_param_bfs(X);
@@ -2182,8 +2179,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
   X=new_param_bfs(); // pour bfs() depuis u
   X->clean=1; // initialisation complète des distances, puis partielle
 
-  /* construit la boule B[u] de rayon lmin[u]-1 avec bfs(u,.) */
-
+  // construit la boule B[u] de rayon lmin[u]-1 avec bfs(u,.)
   for(u=0;u<n;u++){
     X->hmax=max(0,lmin[u]-1); // la boule contient les sommets
                               // strictement plus proche que le coeur
@@ -2192,40 +2188,40 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
     if(X->hmax){
       bfs(G,u,X);
       B[u]->n=(X->n)-1; // taille de B[u] (sans u)
-      /* copie les sommets (et leur distance) du bfs() en supprimant u */
-      ALLOCZ(B[u]->node,B[u]->n,X->file[_i+1]); /* =i-ème sommet de B[u] */
-      ALLOCZ(B[u]->dist,B[u]->n,X->D[B[u]->node[_i]]); /* =distance du i-ème à u */
+      // copie les sommets (et leur distance) du bfs() en supprimant u
+      ALLOCZ(B[u]->node,B[u]->n,X->file[_i+1]); // =i-ème sommet de B[u]
+      ALLOCZ(B[u]->dist,B[u]->n,X->D[B[u]->node[_i]]); // =distance du i-ème à u
     }
     // si B est vide alors:
     else B[u]->n=0;
   }
   free_param_bfs(X);
-  free(lmin); /* ne sert plus à rien */
+  free(lmin); // ne sert plus à rien
 
   printf("- time to construct tables B: %s\n",TopChrono(1));
 
-  /* tri des tables B */
+  // tri des tables B
   for(u=0;u<n;u++) if(B[u]) QSORT2(B[u]->node,B[u]->dist,B[u]->n,fcmp_int);
   printf("- time to sort tables B: %s\n",TopChrono(1));
   BAR();
 
-  /* taille totale des tables */
-  NALLOCZ(int,Z,n,1); /* taille=1 au moins pour chaque sommet u */
-  for(u=0;u<n;u++){ /* pour chaque sommet u */
+  // taille totale des tables
+  NALLOCZ(int,Z,n,1); // taille=1 au moins pour chaque sommet u
+  for(u=0;u<n;u++){ // pour chaque sommet u
     if(B[u]) Z[u] += B[u]->n;
     if(L[u]) Z[u] += L[u]->n;
   }
 
-  /* affiche taille min/max et moyenne/écart type des différentes tables */
+  // affiche taille min/max et moyenne/écart type des différentes tables
   MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
   MINMAXMOY(L[_i]->n,n,L[_i],"table L size");
 
-  /* affiche la distribution des tailles de table */
+  // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
-  free(Z); /* ne sert plus à rien */
+  free(Z); // ne sert plus à rien
   BAR();
 
-  /* assemble les tables en une seule pour le retour */
+  // assemble les tables en une seule pour le retour
   NALLOC(rs_tzrplg_tables,RT,1);
   RT->B=B;
   RT->L=L;
@@ -2327,14 +2323,14 @@ rs_bc_tables *rs_bc(graph* G, int k)
   printf("\nBRADY-COWEN\n");
   BAR();
 
-  TopChrono(1); /* reset du chrono tmp */
-  TopChrono(2); /* reset du chrono total */
+  TopChrono(1); // reset du chrono tmp
+  TopChrono(2); // reset du chrono total
 
-  /* trouve un sommet center de degré max, v=deg(center) */
+  // trouve un sommet center de degré max, v=deg(center)
   for(u=v=center=0;u<n;u++) if(G->d[u]>v) v=G->d[center=u];
   printf("- degree of the center: %i (id:%i)\n",v,center);
 
-  /* calcule l'arbre T (bfs) */
+  // calcule l'arbre T (bfs)
 
   // on construit l'arbre en deux temps, d'abord on récupère le coeur
   // de rayon k, puis on poursuit en couvrant tout le graphe
@@ -2361,7 +2357,6 @@ rs_bc_tables *rs_bc(graph* G, int k)
   free(C);
 
   /* calcule le graphe H */
-
   // au début H=T\C, ajoute à H les arête de T
   graph* H=new_subgraph(G); // on créer un graphe vide H de la taille de G
   for(u=0;u<n;u++){
@@ -2456,16 +2451,16 @@ rs_bc_tables *rs_bc(graph* G, int k)
   free_graph(H);
   BAR();
 
-  /* taille totale des tables */
-  NALLOC(int,Z,n); /* Z[u]=taille de la table de u, doit être au moins 1 */
-  for(u=0;u<n;u++){ /* pour chaque sommet u */
+  // taille totale des tables
+  NALLOC(int,Z,n); // Z[u]=taille de la table de u, doit être au moins 1
+  for(u=0;u<n;u++){ // pour chaque sommet u
     Z[u]=nbfs+1; // doit être au moins 1
     if(S[u]!=-2) Z[u]++; // si pas dans le coeur (à cause de H)
   }
 
-  /* affiche la distribution des tailles de table */
+  // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
-  free(Z); /* ne sert plus à rien */
+  free(Z); // ne sert plus à rien
   BAR();
 
   /* transforme H en véritable forêt couvrante (les champs ->P et ->D
@@ -2486,7 +2481,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   }
   REALLOC(L,nbfs); // réduit L
 
-  /* assemble les tables en une seule pour le retour */
+  // assemble les tables en une seule pour le retour
   NALLOC(rs_bc_tables,RT,1);
   RT->L=L;
   RT->Lu=L_bfs;
@@ -2559,8 +2554,8 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   printf("\nHDLBR\n");
   BAR();
 
-  TopChrono(1); /* reset du chrono tmp */
-  TopChrono(2); /* reset du chrono total */
+  TopChrono(1); // reset du chrono tmp
+  TopChrono(2); // reset du chrono total
 
   int const n=G->n;
   int i,u,v;
@@ -2569,7 +2564,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   // Core=liste des landmarks, les k sommets de plus haut degré
 
   // récupère la liste des identifiants des noeuds triée par degré
-  int *D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi); /* D=liste triée par degrés croissant des noeuds */
+  int *D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi); // D=liste triée par degrés croissant des noeuds
 
   // Core=liste des landmarks=liste des sommets de plus haut degré
   NALLOCZ(int,Core,k,D[n-_i-1]);
@@ -2669,7 +2664,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
 
   printf("- time to compute inverse ball sizes: %s\n",TopChrono(1));
 
-  /* H[u]=0..k-1, hash du sommet u */
+  // H[u]=0..k-1, hash du sommet u
   int *H=MakeHash(NULL,n,k,CHECK.hash);
 
   /*
@@ -2681,26 +2676,26 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   */
 
   int *F;
-  FREQMINMAX(F,k,H,n,"the hash"); /* fréquence des hashs (sert pour taille des tables) */
+  FREQMINMAX(F,k,H,n,"the hash"); // fréquence des hashs (sert pour taille des tables)
   printf("- time to compute hash values: %s\n",TopChrono(1));
 
-  /* tri des tables B */
+  // tri des tables B
   for(u=0;u<n;u++)
     if(B[u]) QSORT2(B[u]->node,B[u]->dist,B[u]->n,fcmp_int);
   printf("- time to sort tables B: %s\n",TopChrono(1));
   BAR();
 
-  /* taille totale des tables */
-  NALLOCZ(int,Z,n,1); /* taille=1 au moins pour chaque sommet u */
-  for(u=0;u<n;u++){ /* pour chaque sommet u */
-    if(B[u]) Z[u] += B[u]->n-1; /* -1 car le landmark l(u) est toujours dans B[u] */
+  // taille totale des tables
+  NALLOCZ(int,Z,n,1); // taille=1 au moins pour chaque sommet u
+  for(u=0;u<n;u++){ // pour chaque sommet u
+    if(B[u]) Z[u] += B[u]->n-1; // -1 car le landmark l(u) est toujours dans B[u]
     if(L[u]) Z[u] += L[u]->n;
-    Z[u] += D[u]; /* vraie taille des boules inverses */
+    Z[u] += D[u]; // vraie taille des boules inverses
     i=L[u]->vpd;
     if(Core[i]==u) Z[u] += F[i]; // si u est un landmark
   }
 
-  /* affiche taille min/max et moyenne/écart type des différentes tables */
+  // affiche taille min/max et moyenne/écart type des différentes tables
   MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
   MINMAXMOY(D[_i],n,1,"inverse ball size");
   MINMAXMOY(L[_i]->n,n,L[_i],"table L size");
@@ -2708,12 +2703,12 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   free(D);
   free(F);
 
-  /* affiche la distribution des tailles de table */
+  // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
-  free(Z); /* ne sert plus à rien */
+  free(Z); // ne sert plus à rien
   BAR();
 
-  /* assemble les tables en une seule pour le retour */
+  // assemble les tables en une seule pour le retour
   NALLOC(rs_hdlbr_tables,RT,1);
   RT->B=B;
   RT->L=L;
@@ -2842,47 +2837,47 @@ static long route_uv(graph const* G, int u, int v, int h, int hmax,
 {
   if((h<0)||(h>hmax)){
     DEBUG(printf("FAIL !!!  %i->%i: #hop=%i\n",u,v,h););
-    return -1; /* y'a un problème, sommet suivant */
+    return -1; // y'a un problème, sommet suivant
   }
 
   int j,k,l,t;
 
-  /* calcule k=dist(u,v) */
-  if(SCENARIO.mode==SC_EDGES) k=1; /* pas de bfs() dans ce cas */
-  else{ /* est-ce que dist(u,v) est déjà connue ? */
+  // calcule k=dist(u,v)
+  if(SCENARIO.mode==SC_EDGES) k=1; // pas de bfs() dans ce cas
+  else{ // est-ce que dist(u,v) est déjà connue ?
     if((dist[u]==NULL)&&(dist[v]==NULL)){
-      if(SCENARIO.dist){ /* on calcule et stocke dist[u] */
+      if(SCENARIO.dist){ // on calcule et stocke dist[u]
         bfs(G,u,X);
-        ALLOCZ(dist[u],G->n,X->D[_i]); /* alloue dist[u] et y copie X->D[] */
-      }else{ /* ici on ne stocke pas dist[u] */
-        X->hmax=h; /* borne sup sur la distance de u à v */
+        ALLOCZ(dist[u],G->n,X->D[_i]); // alloue dist[u] et y copie X->D[]
+      }else{ // ici on ne stocke pas dist[u]
+        X->hmax=h; // borne sup sur la distance de u à v
         bfs(G,u,X);
       }
-      k=X->D[v]; /* k=dist(u,v) */
+      k=X->D[v]; // k=dist(u,v)
     }
-    else k=dist[u]? dist[u][v] : dist[v][u]; /* k=dist(u,v) */
+    else k=dist[u]? dist[u][v] : dist[v][u]; // k=dist(u,v)
   }
 
   if(h<k){
     DEBUG(printf("FAIL !!!  %i->%i: #hop=%i dist(u,v)=%i\n",u,v,h,k););
-    return -1; /* il y'a un problème, trop court */
+    return -1; // il y'a un problème, trop court
   }
 
-  /* ici il faut faire +1 dans stat[k][j] où j=h-k */
+  // ici il faut faire +1 dans stat[k][j] où j=h-k
   j=h-k;
-  if(j>=L[k]){ /* tableau stat[k] n'est pas assez grand */
-    l=L[k]; /* sauvegarde L[k] */
-    L[k]=max(j+1,l)<<1; /* on double la taille courante ou de h-k+1 */
-    if(stat[k]==NULL) ALLOCZ(stat[k],L[k],0L); /* première fois */
+  if(j>=L[k]){ // tableau stat[k] n'est pas assez grand
+    l=L[k]; // sauvegarde L[k]
+    L[k]=max(j+1,l)<<1; // on double la taille courante ou de h-k+1
+    if(stat[k]==NULL) ALLOCZ(stat[k],L[k],0L); // première fois
     else{
-      REALLOC(stat[k],L[k]); /* aggrandit stat[k] */
-      for(t=l;t<L[k];t++) stat[k][t]=0L; /* initialise la fin du tableau */
+      REALLOC(stat[k],L[k]); // aggrandit stat[k]
+      for(t=l;t<L[k];t++) stat[k][t]=0L; // initialise la fin du tableau
     }
   }
-  stat[k][j]++; /* une route de longueur h=k+j de plus */
-  M[k]=max(M[k],j); /* détour max pour la distance k */
+  stat[k][j]++; // une route de longueur h=k+j de plus
+  M[k]=max(M[k],j); // détour max pour la distance k
 
-  return k; /* tout s'est bien passé */
+  return k; // tout s'est bien passé
 }
 
 
@@ -2926,39 +2921,39 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   printf("\nROUTING TEST\n");
   BAR();
 
-  /* vérification de la table T */
+  // vérification de la table T
   if(length(-1,0,T)) return 1;
 
   int const n=G->n;
   int u,v,i,j,k,t,h;
-  int dmax; /* plus longue distance */
-  int lmax; /* plus longue route */
-  double x; /* pour les affichage de distributions */
+  int dmax; // plus longue distance
+  int lmax; // plus longue route
+  double x; // pour les affichage de distributions
 
-  /* type "long" pour le comptage */
+  // type "long" pour le comptage
   long p,s,s2;
-  long err=0L; /* nb de routage erronés */
+  long err=0L; // nb de routage erronés
 
-  param_bfs *X=new_param_bfs(); /* pour le calcul de la distance */
-  X->clean=1; /* pour appels multiples */
+  param_bfs *X=new_param_bfs(); // pour le calcul de la distance
+  X->clean=1; // pour appels multiples
 
-  /* dist[u][v]=distance entre u et v=0..n-1, n valeurs différentes au plus */
-  /* on a dist[u]=NULL si on a pas encore calculé de bfs(u,...) */
-  NALLOCZ(int*,dist,n,distp?distp[_i]:NULL); /* dist[u]=distp[u] ou NULL */
+  // dist[u][v]=distance entre u et v=0..n-1, n valeurs différentes au plus
+  // on a dist[u]=NULL si on a pas encore calculé de bfs(u,...)
+  NALLOCZ(int*,dist,n,distp?distp[_i]:NULL); // dist[u]=distp[u] ou NULL
 
-  /* stat[k][j]=#routage entre sommets à distance k et de longueur de k+j (j=détour) */
-  NALLOCZ(long*,stat,n,NULL); /* stat[k]=NULL si pas encore eut de stat pour dist k */
-  /* L[k]=taille du tableau stat[k] */
-  NALLOCZ(int,L,n,0); /* taille nulle par défaut */
-  /* M[k]=détour maximum (=longueur-k) rencontrée pour la distance k, M[k]<= L[k] */
-  NALLOCZ(int,M,n,-1); /* par défaut M[k]<0 */
+  // stat[k][j]=#routage entre sommets à distance k et de longueur de k+j (j=détour)
+  NALLOCZ(long*,stat,n,NULL); // stat[k]=NULL si pas encore eut de stat pour dist k
+  // L[k]=taille du tableau stat[k]
+  NALLOCZ(int,L,n,0); // taille nulle par défaut
+  // M[k]=détour maximum (=longueur-k) rencontrée pour la distance k, M[k]<= L[k]
+  NALLOCZ(int,M,n,-1); // par défaut M[k]<0
   if(hmax<0) hmax=n<<1;
 
   switch(SCENARIO.mode){
 
   case SC_ALL:
-    p=(long)n*(long)(n-1); /* cast "(long)" important */
-    if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(33); /* dépassement arithmétique, p est trop grand */
+    p=(long)n*(long)(n-1); // cast "(long)" important
+    if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(33); // dépassement arithmétique, p est trop grand
     printf("- all-to-all pairs: %s pairs ...",millier(p));
     fflush(stdout);
     for(u=0;u<n;u++)
@@ -2967,8 +2962,8 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     break;
 
   case SC_UNTIL:
-    p=s=(long)n*(long)(n-1); /* cast "(long)" important */
-    if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(33); /* dépassement arithmétique, p est trop grand */
+    p=s=(long)n*(long)(n-1); // cast "(long)" important
+    if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(33); // dépassement arithmétique, p est trop grand
     printf("- all pairs until stretch ≥ %g ...",SCENARIO.stretch);
     fflush(stdout);
     t=randomu(n);
@@ -2977,11 +2972,11 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
         if(i==j) continue;
         u=(i+t)%n,v=(j+t)%n;
         h=length(u,v,T);
-        k=route_uv(G,u,v,h,hmax,dist,stat,L,M,X); /* k=dist(u,v) */
+        k=route_uv(G,u,v,h,hmax,dist,stat,L,M,X); // k=dist(u,v)
         if(k<0){ err++; continue; }
-        if(h>=(k*SCENARIO.stretch)){ /* stop: stretch max atteint */
-          s=(long)i*(long)(n-1)+(long)(j+(j<i)); /* s=#paires testées */
-          i=j=n; /* pour arrêter les deux boucles. NB: après i>n */
+        if(h>=(k*SCENARIO.stretch)){ // stop: stretch max atteint
+          s=(long)i*(long)(n-1)+(long)(j+(j<i)); // s=#paires testées
+          i=j=n; // pour arrêter les deux boucles. NB: après i>n
         }
       }
     break;
@@ -3044,14 +3039,14 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     printf("- #tested routings: %s",millier(s));
     if(s==p) printf(" (all the pairs)");
     printf("\n");
-    p=s; /* maintenant p=nombre de paires testées */
+    p=s; // maintenant p=nombre de paires testées
   }
 
-  /* libère les tableaux devenus inutiles: X et L */
+  // libère les tableaux devenus inutiles: X et L
   free_param_bfs(X);
   free(L);
 
-  /* on ne libère que les distances calculées par routing_test() */
+  // on ne libère que les distances calculées par routing_test()
   for(u=0;u<n;u++) if((distp==NULL)||(distp[u]==NULL)) free(dist[u]);
   free(dist);
 
@@ -3062,7 +3057,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     - des stretch.
   */
 
-  /* détermine dmax (=distance max) et lmax (=longueur routage max) */
+  // détermine dmax (=distance max) et lmax (=longueur routage max)
   dmax=lmax=0;
   for(k=0;k<n;k++)
     if(stat[k]){
@@ -3070,12 +3065,12 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
       lmax=max(lmax,k+M[k]);
   }
 
-  /* pour un petit gain mémoire: réajuste les tableaux dépendant de la distance k */
-  /* NB: le tableau L n'existe plus */
-  REALLOC(stat,dmax+1); /* stat[0..dmax] */
-  REALLOC(M,dmax+1);    /*    M[0..dmax] */
+  // pour un petit gain mémoire: réajuste les tableaux dépendant de la distance k
+  // NB: le tableau L n'existe plus
+  REALLOC(stat,dmax+1); // stat[0..dmax]
+  REALLOC(M,dmax+1);    //    M[0..dmax]
 
-  /* calcule le nombre p de routages corrects (non erronés) */
+  // calcule le nombre p de routages corrects (non erronés)
   for(k=0,p=0L;k<=dmax;k++)
     if(stat[k])
       for(j=0;j<=M[k];j++)
@@ -3088,19 +3083,19 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     printf("  all routings failed!\n");
     goto fin_routing_test;
   }
-  /* NB: ici p>0 */
+  // NB: ici p>0
 
   BAR();
   printf("- route length distribution:\n");
 
-  /* calcule F[i]=nombre de routages de longueur i */
+  // calcule F[i]=nombre de routages de longueur i
   NALLOCZ(long,F,lmax+1,0L);
   for(k=0;k<=dmax;k++)
     if(stat[k])
       for(j=0;j<=M[k];j++)
         F[k+j] += stat[k][j];
 
-  /* s=somme totale des longueurs, s2=somme du carré des longueurs */
+  // s=somme totale des longueurs, s2=somme du carré des longueurs
   for(i=0,s=s2=0L;i<=lmax;i++) s+=((long)i)*F[i],s2+=((long)i)*((long)i)*F[i];
 
   for(i=0;i<=lmax;i++){
@@ -3116,13 +3111,13 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   BAR();
   printf("- distance distribution:\n");
-  ALLOCZ(F,dmax+1,0L); /* F[k]=nombre de distances de longueur k */
+  ALLOCZ(F,dmax+1,0L); // F[k]=nombre de distances de longueur k
   for(k=0;k<=dmax;k++)
     if(stat[k])
       for(j=0;j<=M[k];j++)
         F[k] += stat[k][j];
 
-  /* s=somme totale des distances, s2=somme du carré des distances */
+  // s=somme totale des distances, s2=somme du carré des distances
   for(i=0,s=s2=0L;i<=dmax;i++) s+=((long)i)*F[i],s2+=((long)i)*((long)i)*F[i];
 
   for(i=0;i<=dmax;i++){
@@ -3139,16 +3134,16 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   BAR();
   printf("- stretch distribution:\n");
 
-  /* t=borne sup sur le nombre de stretch différents */
+  // t=borne sup sur le nombre de stretch différents
   for(k=t=0;k<=dmax;k++)
     if(stat[k]) t += M[k]+1;
 
   triplet *ptr;
-  triplet e={0,0,0L}; /* triplet nul */
-  NALLOCZ(triplet,P,t,e); /* P=tableau de triplets (j,k,stat[k][j]) */
+  triplet e={0,0,0L}; // triplet nul
+  NALLOCZ(triplet,P,t,e); // P=tableau de triplets (j,k,stat[k][j])
 
-  /* on construit P */
-  /* t=nombre de triplets ajoutés à P */
+  // on construit P
+  // t=nombre de triplets ajoutés à P
 
   /* TODO: t pourrait être très grand ≃ n^2 et donc il faudrait qu'il
      soit de type long. Ensuite, si t est très grand, il ne faut pas
@@ -3162,17 +3157,17 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
       for(j=0;j<=M[k];j++)
         if(stat[k][j]){
           if(k){ u=pgcd(k,j); e.x=j/u; e.y=k/u; }
-          else{ e.x=0; e.y=1; } /* pour dist=0, le stretch est 1+0 */
+          else{ e.x=0; e.y=1; } // pour dist=0, le stretch est 1+0
           e.z=stat[k][j];
           ptr=BSEARCH(&e,P,t,fcmp_stretch);
-          if(ptr) P[(int)(ptr-P)].z += e.z;  /* e est déjà dans P, ajoute e.z */
+          if(ptr) P[(int)(ptr-P)].z += e.z;  // e est déjà dans P, ajoute e.z
           else{
-            P[t++]=e; /* on ajoute une nouvelle entrée e à P */
-            QSORT(P,t,fcmp_stretch); /* trie le nouveau tableau */
+            P[t++]=e; // on ajoute une nouvelle entrée e à P
+            QSORT(P,t,fcmp_stretch); // trie le nouveau tableau
           }
         }
 
-  /* affiche les stretchs contenus dans P */
+  // affiche les stretchs contenus dans P
   for(i=0;i<t;i++){
     x=(double)(P[i].z)/(double)p;
     printf("  %0.3lf (%i/%i)",1.0+(double)P[i].x/(double)P[i].y,P[i].x+P[i].y,P[i].y);
@@ -3182,19 +3177,19 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   }
   free(P);
 
-  /* stretch moyen, écart type et stretch max */
+  // stretch moyen, écart type et stretch max
   /* on pourrait l'avoir directement avec P[], mais l'avantage avec
      stat[][] est qu'on peut aussi avoir la distance max qui atteint
      le stretch max. On perd l'info dans P[] à cause du pgcd). */
 
-  double r=0,r2=0; /* r=somme total des stretch, r2=somme du carré des stretch */
-  double smax=1; /* smax=stretch max */
+  double r=0,r2=0; // r=somme total des stretch, r2=somme du carré des stretch
+  double smax=1; // smax=stretch max
 
-  u=v=1; /* v=distance et u=déviation pour le stretch max */
+  u=v=1; // v=distance et u=déviation pour le stretch max
   for(k=0;k<=dmax;k++)
     if(stat[k])
       for(j=0;j<=M[k];j++){
-        x=1; if(k) x += (double)j/(double)k; /* x=stretch, x=1.0 si k=0 */
+        x=1; if(k) x += (double)j/(double)k; // x=stretch, x=1.0 si k=0
         r += (double)stat[k][j]*x; r2 += (double)stat[k][j]*x*x;
         if(x>=smax) smax=x,u=j,v=k;
       }

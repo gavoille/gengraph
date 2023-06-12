@@ -364,7 +364,7 @@ int wpsl(query* Q)
     wpsl_bloc *B;
     wpsl_coin *C;
 
-/* largeur (i=0) ou hauteur (i=1) du bloc B */
+// largeur (i=0) ou hauteur (i=1) du bloc B
 #define DELTA(i,B) ((B)->C[2]->d[i] - (B)->C[0]->d[i])
 #define SURFACE(B) ((long)DELTA(0,B)*(long)DELTA(1,B))
 
@@ -571,7 +571,7 @@ int wpsl(query* Q)
     // ici les tableaux T et Z ont été construits //
     ////////////////////////////////////////////////
 
-    /* calcul de Q->rep[..] */
+    // calcul de Q->rep[..]
 
     if(dual){
 
@@ -633,9 +633,9 @@ int wpsl(query* Q)
       wpsl_bloc *Bu,*Bv; // Bu=B et Bv=B'
       int i1,i2,i3,i4;
 
-#define ADJ ((i1<=i3 && i3<i2)||(i3<=i1 && i1<i4)) /* i3∈[i1,i2[ ou i1∈[i3,i4[ */
-#define CAS12 (i3<=i1 && i2<=i4)        /* [i1,i2] inclus dans [i3,i4] */
-#define CAS3  (i1<i3 && i3<i2 && i2<i4) /* [i1,i2] chevauche inférieurement [i3,i4] */
+#define ADJ ((i1<=i3 && i3<i2)||(i3<=i1 && i1<i4)) // i3∈[i1,i2[ ou i1∈[i3,i4[
+#define CAS12 (i3<=i1 && i2<=i4)        // [i1,i2] inclus dans [i3,i4]
+#define CAS3  (i1<i3 && i3<i2 && i2<i4) // [i1,i2] chevauche inférieurement [i3,i4]
 
       for(u=0,Bu=T;u<tn;u++,Bu++){ // pour chaque sommet u, i.e. chaque bloc Bu=T[u] de T
         for(i=j=0;i<2;i++){ // d'abord pour le bord i=0, puis le bord i=1

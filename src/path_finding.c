@@ -116,63 +116,63 @@ param_bfs *bfs(graph const* G, int source, param_bfs* X)
   if((source<0)||(source>=n)) FatalError(48); // au cas où
   int i,u,v,d,ff,tf,h;
 
-  if(X==NULL) X=new_param_bfs(); /* NB: X->n=X->clean=0, X->P=X->file=NULL */
-  if(X->P==NULL) ALLOC(X->P,n); /* alloue tableau si P==NULL */
-  if(X->file==NULL) ALLOC(X->file,n); /* alloue la file */
+  if(X==NULL) X=new_param_bfs(); // NB: X->n=X->clean=0, X->P=X->file=NULL
+  if(X->P==NULL) ALLOC(X->P,n); // alloue tableau si P==NULL
+  if(X->file==NULL) ALLOC(X->file,n); // alloue la file
 
-  if(X->D==NULL) ALLOCZ(X->D,n,-1); /* alloue et initialise D en O(n) */
-  else{ /* initialisation partielle ou pas de D */
+  if(X->D==NULL) ALLOCZ(X->D,n,-1); // alloue et initialise D en O(n)
+  else{ // initialisation partielle ou pas de D
     if(X->cont<2){
-      if(X->clean==1) for(u=0;u<n;u++) X->D[u]=-1; /* initialisation complète, et les -2 ??? */
-      if(X->clean==2) for(i=0;i<X->n;i++) X->D[X->file[i]]=-1; /* initialisation partielle */
+      if(X->clean==1) for(u=0;u<n;u++) X->D[u]=-1; // initialisation complète, et les -2 ???
+      if(X->clean==2) for(i=0;i<X->n;i++) X->D[X->file[i]]=-1; // initialisation partielle
     }
   }
-  if(X->clean==1) X->clean=2; /* la prochaine fois, initialisation partielle de X->D */
+  if(X->clean==1) X->clean=2; // la prochaine fois, initialisation partielle de X->D
 
   if(X->cont==2){
     tf=X->tf;
     ff=X->n;
   }else{
-    tf=0; /* tf=tête de file, pointe sur la tête */
-    ff=0; /* ff=fin de file, pointe sur prochain élément libre */
-    if(X->cont==1) X->cont=2; /* la prochaine fois on continue */
-    X->root=source; /* la racine est la source */
-    X->P[source]=-1; /* pas de père pour la source */
-    X->D[source]=0; /* distance=0 pour la source */
-    X->file[ff++]=source; /* enfile le 1er sommet (=source), même s'il est supprimé */
-    X->cycle=(G->sym)? n+1 : 0; /* X->cycle non défini (=0) si G orienté */
+    tf=0; // tf=tête de file, pointe sur la tête
+    ff=0; // ff=fin de file, pointe sur prochain élément libre
+    if(X->cont==1) X->cont=2; // la prochaine fois on continue
+    X->root=source; // la racine est la source
+    X->P[source]=-1; // pas de père pour la source
+    X->D[source]=0; // distance=0 pour la source
+    X->file[ff++]=source; // enfile le 1er sommet (=source), même s'il est supprimé
+    X->cycle=(G->sym)? n+1 : 0; // X->cycle non défini (=0) si G orienté
   }
 
-  int const hmax=(X->hmax==-1)? n : X->hmax; /* si X->hmax non défini */
-  int const vmax=(X->vmax==-1)? n : X->vmax; /* si X->vmax non défini */
+  int const hmax=(X->hmax==-1)? n : X->hmax; // si X->hmax non défini
+  int const vmax=(X->vmax==-1)? n : X->vmax; // si X->vmax non défini
   h=(G->sym)? 1+(X->cycle/2) : 0;  /* h=hauteur à partir de laquelle le plus court
                                         cycle ne peut plus apparaître */
 
   while(tf<ff){
-    u=X->file[tf]; /* défile la tête de file */
+    u=X->file[tf]; // défile la tête de file
     if(X->D[u]>=hmax) break; /* fin si on a atteint une hauteur >=
                                 hmax. Dans ce cas, tous ceux de
                                 hauteur <= hmax on été enfilés. */
     tf++;
-    for(i=0,d=G->d[u];i<d;i++){ /* pour tout voisin v de u */
+    for(i=0,d=G->d[u];i<d;i++){ // pour tout voisin v de u
       v=G->L[u][i];
-      if(X->D[v]==-1){ /* si v voisin non marqué, si =-2 on saute le sommet */
-        X->P[v]=u; /* le père de v est u */
-        X->D[v]=X->D[u]+1; /* hauteur(v)=1+hauteur(père(v)) */
-        X->file[ff++]=v; /* enfile v */
-        if(ff>vmax){ tf=ff; i=d; } /* fin si parcouru vmax sommets */
-      }else /* si v a déjà été visité ou s'il doit ne pas être visité (=-2) */
-        if((X->D[u]<h)&&(v!=X->P[u])&&(X->D[v]!=-2)){ /* sinon X->cycle ne peut plus être améliorée */
-          h=X->D[u]+1; /* pas au delà de X->D[u] */
+      if(X->D[v]==-1){ // si v voisin non marqué, si =-2 on saute le sommet
+        X->P[v]=u; // le père de v est u
+        X->D[v]=X->D[u]+1; // hauteur(v)=1+hauteur(père(v))
+        X->file[ff++]=v; // enfile v
+        if(ff>vmax){ tf=ff; i=d; } // fin si parcouru vmax sommets
+      }else // si v a déjà été visité ou s'il doit ne pas être visité (=-2)
+        if((X->D[u]<h)&&(v!=X->P[u])&&(X->D[v]!=-2)){ // sinon X->cycle ne peut plus être améliorée
+          h=X->D[u]+1; // pas au delà de X->D[u]
           X->cycle=min(X->cycle,h+X->D[v]);
         }
     }
   }
 
-  if(X->cycle>n) X->cycle=-1; /* si > n, alors pas trouvé de cycle -> -1 */
-  X->n=ff;  /* nb de sommets parcourus */
-  X->tf=tf; /* nb de sommets parcourus dont les voisins ont été enfilés */
-  X->radius=X->D[u]; /* hauteur du dernier sommet défilé (le plus éloigné) */
+  if(X->cycle>n) X->cycle=-1; // si > n, alors pas trouvé de cycle -> -1
+  X->n=ff;  // nb de sommets parcourus
+  X->tf=tf; // nb de sommets parcourus dont les voisins ont été enfilés
+  X->radius=X->D[u]; // hauteur du dernier sommet défilé (le plus éloigné)
 
   /* c'est une mauvaise idée de faire ici un REALLOC(X->file,ff)
      car lors d'appels suivants avec la même structure, X->file n'aura
@@ -262,7 +262,7 @@ param_dfs *dfs(graph const* G, int source, param_dfs *X)
 {
   if(G==NULL) return NULL;
   int const n=G->n;
-  if((source<0)||(source>=n)) FatalError(48); /* au cas où */
+  if((source<0)||(source>=n)) FatalError(48); // au cas où
 
   int u,i,d,v,k,t,r=0;
   int tete,nc,na,b;
@@ -272,52 +272,52 @@ param_dfs *dfs(graph const* G, int source, param_dfs *X)
   for(i=0;i<n;i++) X->A[i]=0;
 
   nc=na=0;
-  NALLOC(int,pile,n);  /* pile */
-  NALLOC(int,next,n);  /* next[u]=prochain voisin de u à visiter */
-  NALLOC(int,level,n); /* level[u]=... */
+  NALLOC(int,pile,n);  // pile
+  NALLOC(int,next,n);  // next[u]=prochain voisin de u à visiter
+  NALLOC(int,level,n); // level[u]=...
   t=tete=-1;
 
   for(k=0;k<n;k++,source=(source+1)%n)
-    /* on essaye tous les sommets à partir de source */
-    if(X->C[source]==-1){ /* si ==-2 ou >=0 alors on saute le sommet */
+    // on essaye tous les sommets à partir de source
+    if(X->C[source]==-1){ // si ==-2 ou >=0 alors on saute le sommet
       pile[++tete]=source;
-      next[source]=0; /* premier voisin à visiter */
+      next[source]=0; // premier voisin à visiter
       X->P[source]=-1;
       X->H[source]=0;
       X->R[nc]=source;
 
-      while(tete>=0){ /* tant que la pile n'est pas vide */
-        u=pile[tete]; /* u=sommet courant */
-        i=next[u]; /* indice du prochain voisin de u à visiter */
+      while(tete>=0){ // tant que la pile n'est pas vide
+        u=pile[tete]; // u=sommet courant
+        i=next[u]; // indice du prochain voisin de u à visiter
         if(i==0){
-          X->C[u]=nc; /* couleur de la composante courante */
-          level[u]=X->d[u]=++t; /* date de début de visite */
+          X->C[u]=nc; // couleur de la composante courante
+          level[u]=X->d[u]=++t; // date de début de visite
         }
-        d=G->d[u]; /* degré de u */
-        b=1; /* sentiennelle pour savoir si on a trouvé un v */
-        while(i<d){ /* on cherche le prochain voisin v de u non visité */
-          v=G->L[u][i++]; /* pour tous les voisins v de u */
-          if(X->C[v]==-1){ /* si v n'a jamais été visité */
-            if((u==source)&&(t>X->d[u])&&(!X->A[u])) na++,X->A[u]=1; /* u=cut-vertex */
-            X->P[v]=u; /* père(v)=u */
-            X->H[v]=X->H[u]+1; /* mise à jour de la profondeur */
-            pile[++tete]=v; /* on empile v */
-            next[v]=b=0; /* le prochain voisin de v à visiter */
-            next[u]=i; /* le prochain voisin de u à visiter */
+        d=G->d[u]; // degré de u
+        b=1; // sentiennelle pour savoir si on a trouvé un v
+        while(i<d){ // on cherche le prochain voisin v de u non visité
+          v=G->L[u][i++]; // pour tous les voisins v de u
+          if(X->C[v]==-1){ // si v n'a jamais été visité
+            if((u==source)&&(t>X->d[u])&&(!X->A[u])) na++,X->A[u]=1; // u=cut-vertex
+            X->P[v]=u; // père(v)=u
+            X->H[v]=X->H[u]+1; // mise à jour de la profondeur
+            pile[++tete]=v; // on empile v
+            next[v]=b=0; // le prochain voisin de v à visiter
+            next[u]=i; // le prochain voisin de u à visiter
             break;
-          } else /* v existe et a déjà été visité */
-            if((X->C[v]>=0)&&(v!=X->P[u])) /* si (u,v) est un arc de retour */
+          } else // v existe et a déjà été visité
+            if((X->C[v]>=0)&&(v!=X->P[u])) // si (u,v) est un arc de retour
               level[u]=min(level[u],X->d[v]);
         }
-        if(b){ --tete; /* il n'y a plus de voisin v: on dépile u pour toujours */
-          if((v=(X->P[u]))>=0){ /* si u n'est pas une racine, il a un père v */
-            level[v]=min(level[v],level[u]); /* met à jour level du père de u */
-            if((v!=source)&&(level[u]>=X->d[v])&&(!X->A[v])) na++,X->A[v]=1; /* v=cut-vertex */
+        if(b){ --tete; // il n'y a plus de voisin v: on dépile u pour toujours
+          if((v=(X->P[u]))>=0){ // si u n'est pas une racine, il a un père v
+            level[v]=min(level[v],level[u]); // met à jour level du père de u
+            if((v!=source)&&(level[u]>=X->d[v])&&(!X->A[v])) na++,X->A[v]=1; // v=cut-vertex
           }
         }
-      } /* fin du while(i<d) */
+      } // fin du while(i<d)
 
-      nc++; /* ici nc=nb de composantes visitées */
+      nc++; // ici nc=nb de composantes visitées
     }
 
   X->nc=nc;
@@ -556,9 +556,9 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
 
   if(p->multiple<2){ // initialisations standard
     for(u=0;u<n;u++){
-      p->dist[u]=INFINITY; /* +∞ */
-      p->parent[u]=-1; /* pères non définis, y compris pour la source */
-      p->mark[u]=1; /* mark[u]=0 ssi u est dans la file */
+      p->dist[u]=INFINITY; // +∞
+      p->parent[u]=-1; // pères non définis, y compris pour la source
+      p->mark[u]=1; // mark[u]=0 ssi u est dans la file
     }
     if(p->multiple==1){ // si appels multiples
       p->multiple=2; // pour les appels suivants
@@ -566,10 +566,10 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
     }
   }else{ // initialisations pour appels multiples
     if(source==p->source) return p; // ne devrait pas arriver
-    /* mise à jour des distances en tenant compte de la nouvelle racine */
+    // mise à jour des distances en tenant compte de la nouvelle racine
     w=p->dist[source]+p->wmin; // distance entre ancienne et nouvelle source + wmin
     for(u=0;u<n;u++) p->dist[u] += w; // borne sup sur la distance
-    /* changement de racine de l'arbre: p->source vers source */
+    // changement de racine de l'arbre: p->source vers source
     u=source; // source<>p->source
     v=p->parent[u]; // donc ici v<>-1
     w *= 2; // voir explications ci-dessus
@@ -582,28 +582,28 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
     }
   }
 
-  p->source=source; /* mémorise la source */
-  p->dist[source]=0; /* distance nulle pour la source */
-  p->parent[source]=-1; /* la source n'a pas de parent */
-  if(n==1) return p; /* fin dans ce cas, p->mark est correct */
+  p->source=source; // mémorise la source
+  p->dist[source]=0; // distance nulle pour la source
+  p->parent[source]=-1; // la source n'a pas de parent
+  if(n==1) return p; // fin dans ce cas, p->mark est correct
 
-  front=back=0; /* indices pour la file: front=lecture, back=écriture */
-  p->file[back++]=source; /* empile la source dans la file. NB: n>1=back */
-  p->mark[source]=0; /* source est dans la file */
+  front=back=0; // indices pour la file: front=lecture, back=écriture
+  p->file[back++]=source; // empile la source dans la file. NB: n>1=back
+  p->mark[source]=0; // source est dans la file
 
-  while(front!=back){ /* tant qu'il y a des sommets à traiter */
-    u=p->file[front++]; if(front==n) front=0; /* défile u */
-    p->mark[u]=1; /* u n'est plus dans la file */
-    d=G->d[u]; /* d=degré de u */
-    for(i=0;i<d;i++){ /* pour tous les voisins v de u */
-      v=G->L[u][i]; /* ici: si v est éteint, il faut le sauter */
+  while(front!=back){ // tant qu'il y a des sommets à traiter
+    u=p->file[front++]; if(front==n) front=0; // défile u
+    p->mark[u]=1; // u n'est plus dans la file
+    d=G->d[u]; // d=degré de u
+    for(i=0;i<d;i++){ // pour tous les voisins v de u
+      v=G->L[u][i]; // ici: si v est éteint, il faut le sauter
       w=p->dist[u]+G->W[u][i];
-      if(w<p->dist[v]){ /* relax(u,v) */
+      if(w<p->dist[v]){ // relax(u,v)
         p->parent[v]=u;
         p->dist[v]=w;
-        if(p->mark[v]){ /* enfiler v s'il n'y est pas */
+        if(p->mark[v]){ // enfiler v s'il n'y est pas
           p->file[back++]=v; if(back==n) back=0;
-          p->mark[v]=0; /* v est dans la file */
+          p->mark[v]=0; // v est dans la file
         }
       }
     }

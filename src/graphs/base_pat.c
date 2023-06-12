@@ -61,7 +61,7 @@ int pat(query* Q)
     int const zi = Q->i/pq;
     int const zj = Q->j/pq;
 
-    /* ici: zi<=zj car i<j */
+    // ici: zi<=zj car i<j
 
     // x=colonne
     int const xi = Q->i%p;
@@ -72,7 +72,7 @@ int pat(query* Q)
     int const yj = (Q->j%pq)/p;
 
     if(zj==zi) RET_a( ((xj>=xi)&&(yj<=yi)) || ((xj<=xi)&&(yj>=yi)) );
-    /* ici: zj>zi */
+    // ici: zj>zi
 
     RET_a( ((xj>=xi)&&(yj==yi)) || ((xj==xi)&&(yj>=yi)) );
   }

@@ -202,25 +202,25 @@ void qsort2(void* T1, int w1, void* T2, int w2, int n, int (*fcmp)(void const*, 
 
 */
 {
-  if(n<2) return; /* ne rien faire si pas au moins 2 éléments */
+  if(n<2) return; // ne rien faire si pas au moins 2 éléments
 
-  int const w=w1+w2; /* taille en octets d'une paire <T1[i],T2[i]> */
-  void *T=malloc(n*w); /* taille en octets de T */
-  if(T==NULL) FatalError(3); /* si problème mémoire */
+  int const w=w1+w2; // taille en octets d'une paire <T1[i],T2[i]>
+  void *T=malloc(n*w); // taille en octets de T
+  if(T==NULL) FatalError(3); // si problème mémoire
   void *t,*t1,*t2;
   int i;
 
-  /* fusionne T1 et T2 dans T */
+  // fusionne T1 et T2 dans T
   t=T; t1=T1; t2=T2;
   for(i=0;i<n;i++,t+=w){
     memcpy(t,   t1,w1); t1 += w1;
     memcpy(t+w1,t2,w2); t2 += w2;
   }
 
-  /* trie T */
+  // trie T
   qsort(T,n,w,fcmp);
 
-  /* sépare T en T1 et T2 */
+  // sépare T en T1 et T2
   t=T; t1=T1; t2=T2;
   for(i=0;i<n;i++,t+=w){
     memcpy(t1,t,   w1); t1 += w1;
@@ -301,15 +301,14 @@ int* power_law_seq(int n, double t, int *T)
     if(s>n) a1=a; // on est après n
   }while(cont);
 
-  /* ici on a calculé b, le meilleur a */
+  // ici on a calculé b, le meilleur a
 
   e=exp(b);
   p=(int)exp(b/t); // nombre de paires
   if(T==NULL) ALLOC(T,2*p+1);
   T[0]=2*p; // taille du tableau
 
-  /* écrit la distribution dans T */
-
+  // écrit la distribution dans T
   for(j=i=1;i<=p;i++){
     T[j++]=(int)(e/pow(i,t)); // NB: si i=1, T[1]=floor(exp(b))
     T[j++]=i;

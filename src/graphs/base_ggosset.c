@@ -42,7 +42,7 @@ int ggosset(query* Q)
     return 0;
 
   case QUERY_ADJ:
-    /* calcule le produit scalaire de Q->rep[i] et Q->rep[j] */
+    // calcule le produit scalaire de Q->rep[i] et Q->rep[j]
     d=Q->param[1+Q->param[0]]; // d=sum_i d_i
     for(p=t=0;t<d;t++) p += Q->rep[Q->i][t]*Q->rep[Q->j][t];
     RET_a( (p==Q->param[1]) );
@@ -51,14 +51,14 @@ int ggosset(query* Q)
     int const k=Q->param[0]>>1;
     if(k<=0) RET_n(0);
 
-    /* calcule d=∑_i d_i pour accélérer l'adjacence */
+    // calcule d=∑_i d_i pour accélérer l'adjacence
     for(d=t=0;t<k;t++){
       p=Q->param[2+2*t]; if(p<1) FatalError(6); // paramètre incorrect
       d+=p;
     }
     Q->param[1+Q->param[0]]=d; // écrit la somme à la fin des paramètres
 
-    /* calcule Q->n = 2*∏_i binomial(d-(∑_{j<i} d_i),d_i) */
+    // calcule Q->n = 2*∏_i binomial(d-(∑_{j<i} d_i),d_i)
     m=d; Q->n=2;
     for(t=2;m>0;t += 2){
       p=Q->param[t]; // p=d_i
@@ -89,46 +89,46 @@ int ggosset(query* Q)
            - puis on ajoute S[2]:  P={2,0,1,0,2}
       */
 
-      /* Calcule P */
-      for(t=0;t<d;t++) P[t]=-1; /* tableau vide au départ */
-      for(t=0;t<k;t++){ /* pour chaque sous-ensemble S[t] */
+      // Calcule P
+      for(t=0;t<d;t++) P[t]=-1; // tableau vide au départ
+      for(t=0;t<k;t++){ // pour chaque sous-ensemble S[t]
         m=-1;
-        z=Q->param[2+2*t]; /* z=d_t */
-        for(p=v=0;p<z;p++){ /* on parcourt S[t] */
-          /* mettre t dans la S[t][p]-ème case vide de P à partir de l'indice v */
-          /* utilise le fait que dans S[t] les nombres sont croissant */
-          /* v=position courante de P où l'on va essayer d'écrire t */
-          /* c=combien de cases vides de P à partir de v faut-il encore sauter ? */
-          /* si P[v]=-1 et c=0 alors on écrit P[v]=t */
+        z=Q->param[2+2*t]; // z=d_t
+        for(p=v=0;p<z;p++){ // on parcourt S[t]
+          // mettre t dans la S[t][p]-ème case vide de P à partir de l'indice v
+          // utilise le fait que dans S[t] les nombres sont croissant
+          // v=position courante de P où l'on va essayer d'écrire t
+          // c=combien de cases vides de P à partir de v faut-il encore sauter ?
+          // si P[v]=-1 et c=0 alors on écrit P[v]=t
           c=S[t][p]-m;
-          m=S[t][p]; /* mémorise l'ancienne valeur de S[t][p] */
+          m=S[t][p]; // mémorise l'ancienne valeur de S[t][p]
           while(c>0){
             if(P[v]<0){
               c--;
-              if(c==0) P[v]=t; /* écrit t et passe à la case suivante */
+              if(c==0) P[v]=t; // écrit t et passe à la case suivante
             }
             v++;
           }
         }
       }
 
-      /* Remplit rep[u] et rep[u+1] grâce au tableau P (et incrémenter u) */
+      // Remplit rep[u] et rep[u+1] grâce au tableau P (et incrémenter u)
       for(t=0;t<d;t++){
-        v=Q->param[3+2*P[t]]; /* valeur v_t à écrire */
+        v=Q->param[3+2*P[t]]; // valeur v_t à écrire
         Q->rep[u][t]=v;
         Q->rep[u+1][t]=-v;
       }
 
-      /* Incrémente S[0]...S[k-1] grâce à NextSet() */
-      t=0; /* on commence avec S[0] */
-      m=d; /* S[t] dans {0...d-2} */
-      v=2; /* Q->param[v] = taille de S[t] */
+      // Incrémente S[0]...S[k-1] grâce à NextSet()
+      t=0; // on commence avec S[0]
+      m=d; // S[t] dans {0...d-2}
+      v=2; // Q->param[v] = taille de S[t]
       while((t<k)&&(!NextSet(S[t],m,Q->param[v]))){
-        t++; /* si S[t] fini on passe à S[t+1] */
+        t++; // si S[t] fini on passe à S[t+1]
         m -= Q->param[v];
         v += 2;
       }
-      /* si t=k alors on a atteint le dernier sommet */
+      // si t=k alors on a atteint le dernier sommet
     }
 
     free(P);
@@ -178,7 +178,7 @@ int schlafli(query* Q)
     return ggosset(Q);
 
   case QUERY_INIT:
-    /* paramètres identiques à gosset */
+    // paramètres identiques à gosset
     Q->param[0]=5; Q->param[1]=8;
     Q->param[2]=2; Q->param[3]=3; Q->param[4]=6; Q->param[5]=-1;
     ggosset(Q); // calcule Q->rep[0..Q->n[, avec Q->n=56

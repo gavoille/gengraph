@@ -7,8 +7,8 @@ int *Isomorphism(graph* G, graph* H)
 /*
   Renvoie un tableau P <> NULL ssi G est isomorphe à H. Si tel est le
   cas, le tableau P indique le morphisme de H vers G. Après l'appel,
-  le graphe H est modifié: ses listes sont triées si H->sort=0 est
-  faux (sauf si G=H - même pointeur). Le graphe G n'est par contre pas
+  le graphe H est modifié: ses listes sont triées si H->sort (sauf si
+  G=H - même pointeur). Le graphe G n'est par contre pas
   modifié. Dans H->int1 est retourné le nombre de tests effectués.
   Moins le graphe possède de symétrie, plus faible est le nombre de
   tests (et rapide est la fonction).
@@ -43,60 +43,60 @@ int *Isomorphism(graph* G, graph* H)
   sommets selon celui-ci.
 */
 {
-  if(H) H->int1=0; /* par défaut, 0 tests */
+  if(H) H->int1=0; // par défaut, 0 tests
   if((G==NULL)||(H==NULL)) return NULL;
   if(G->n!=H->n) return NULL;
 
-  int *P; /* isomorphisme final */
+  int *P; // isomorphisme final
   int const n=G->n;
 
-  if(G==H){ /* isomorphisme trivial si même emplacement mémoire */
+  if(G==H){ // isomorphisme trivial si même emplacement mémoire
     ALLOCZ(P,n,_i);
     return P;
   }
 
-  param_bfs *param=new_param_bfs(); /* pour le BFS */
+  param_bfs *param=new_param_bfs(); // pour le BFS
   int **profile,**profileG=NULL,**profileH;
-  int *R,*C; /* permutation et contraintes (sur les rangs) */
+  int *R,*C; // permutation et contraintes (sur les rangs)
   int u,v,t,r,i;
   graph* M;
 
-  for(M=G;;){ /* on fait la même chose pour M=G puis M=H */
-    ALLOC(profile,n); /* profile[u] */
-    for(u=0;u<n;u++){ /* faire un BFS pour tous les sommets u */
-      bfs(M,u,param); /* le premier BFS va allouer param->D et param->P */
-      t=3+param->radius; /* taille du tableau profile[u] */
-      ALLOCZ(profile[u],t,0); /* initialise le profile */
+  for(M=G;;){ // on fait la même chose pour M=G puis M=H
+    ALLOC(profile,n); // profile[u]
+    for(u=0;u<n;u++){ // faire un BFS pour tous les sommets u
+      bfs(M,u,param); // le premier BFS va allouer param->D et param->P
+      t=3+param->radius; // taille du tableau profile[u]
+      ALLOCZ(profile[u],t,0); // initialise le profile
       for(v=0;v<n;v++){
         i=param->D[v];
-        if(i>0) profile[u][i+2]++; /* compte les sommets à distance i>0 de v */
-        param->D[v]=-1; /* réinitialise les distances pour les BFS suivants */
+        if(i>0) profile[u][i+2]++; // compte les sommets à distance i>0 de v
+        param->D[v]=-1; // réinitialise les distances pour les BFS suivants
       }
-      profile[u][0]=t; /* taille du profile */
-      profile[u][1]=u; /* nom du sommet, pour qsort() */
-      profile[u][2]=param->cycle; /* maille */
+      profile[u][0]=t; // taille du profile
+      profile[u][1]=u; // nom du sommet, pour qsort()
+      profile[u][2]=param->cycle; // maille
     }
-    QSORT(profile,n,fcmp_profile); /* trie les profiles */
+    QSORT(profile,n,fcmp_profile); // trie les profiles
 
-    if(M==H){ profileH=profile; break; } /* on s'arête si M=H */
-    profileG=profile; /* on refait la boucle pour H */
+    if(M==H){ profileH=profile; break; } // on s'arête si M=H
+    profileG=profile; // on refait la boucle pour H
     M=H;
   }
   free_param_bfs(param);
 
-  /* on verifie que profileG "=" profileH */
+  // on verifie que profileG "=" profileH
   for(u=0;u<n;u++)
     if(fcmp_profile(profileG+u,profileH+u)){
       P=NULL;
       goto fin_noniso;
     }
 
-  /* calcule les contraintes */
-  /* ici les profiles de G et H sont identiques */
+  // calcule les contraintes
+  // ici les profiles de G et H sont identiques
   ALLOC(C,n);
-  R=profile[0]; /* R=profile du premier sommet. NB: profile=profileH. */
+  R=profile[0]; // R=profile du premier sommet. NB: profile=profileH.
   for(u=t=0;u<n;u++){
-    if(fcmp_profile(&R,profile+u)){ /* si profiles différent */
+    if(fcmp_profile(&R,profile+u)){ // si profiles différent
       R=profile[u];
       C[t++]=u;
     }
@@ -104,30 +104,29 @@ int *Isomorphism(graph* G, graph* H)
   C[t]=n;
 
   ALLOC(P,n);
-  ALLOCZ(R,n,_i); /* initialise l'isomorphisme sur les rangs des profiles */
-  if(!H->sort) SortGraph(H,0); /* on trie H pour la recherche dichotomique */
-  H->int1=0; /* compte le nb de tests */
+  ALLOCZ(R,n,_i); // initialise l'isomorphisme sur les rangs des profiles
+  if(!H->sort) SortGraph(H,0); // on trie H pour la recherche dichotomique
+  H->int1=0; // compte le nb de tests
 
-  /* vérifie, pour chaque permutation P, que P(G)=H */
-
+  // vérifie, pour chaque permutation P, que P(G)=H
   do{
     H->int1++;
 
-    /* calcule P en fonction de R */
+    // calcule P en fonction de R
     for(r=0;r<n;r++) P[profileG[r][1]]=profileH[R[r]][1];
-    for(r=0;r<n;r++){ /* on commence par les profiles longs: r=0,1,2, ... */
-      u=profileG[r][1]; /* v=P[u] est le sommet correspondant à u dans H */
-      for(i=0,t=G->d[u];i<t;i++) /* on regarde si chaque voisin de u est dans H->L[v] */
+    for(r=0;r<n;r++){ // on commence par les profiles longs: r=0,1,2, ...
+      u=profileG[r][1]; // v=P[u] est le sommet correspondant à u dans H
+      for(i=0,t=G->d[u];i<t;i++) // on regarde si chaque voisin de u est dans H->L[v]
         if(BSEARCH(P+(G->L[u][i]),H->L[P[u]],t,fcmp_int)==NULL){
-          /* alors élément non trouvé */
-          i=t;r=n; /* prochaine permutation à tester */
+          // alors élément non trouvé
+          i=t;r=n; // prochaine permutation à tester
         }
-    } /* ici r=n (trouvé) ou n+1 (pas encore trouvé) */
-    if(r==n) goto fin_iso; /* on a trouvé un isomorphisme P */
+    } // ici r=n (trouvé) ou n+1 (pas encore trouvé)
+    if(r==n) goto fin_iso; // on a trouvé un isomorphisme P
   }
   while(NextPermutation(R,n,C));
 
-  /* si on arrive ici, c'est qu'on a pas trouvé l'isomorphisme */
+  // si on arrive ici, c'est qu'on n'a pas trouvé l'isomorphisme
   free(P);
   P=NULL;
 
@@ -172,7 +171,7 @@ graph* Subgraph(graph* G, graph* H)
   et H n'ont pas le même nombre de sommets.
 
   Effets de bord:
-  - les listes de G sont triées et donc G->sort=1,
+  - les listes de G sont triées et donc G->sort vrai,
   - H->int1 contient le nombre total de tests effectués,
   - S->pint1 contient l'isomorphisme de S vers G, et donc de H vers G.
 
@@ -184,56 +183,56 @@ graph* Subgraph(graph* G, graph* H)
 */
 {
   int const n=H->n;
-  H->int1=0; /* nb de tests = 0 par défaut */
-  if(n!=G->n) return NULL; /* pas le même nombre de sommets */
+  H->int1=0; // nb de tests = 0 par défaut
+  if(n!=G->n) return NULL; // pas le même nombre de sommets
 
-  /* on trie en O(n) les deux listes */
+  // on trie en O(n) les deux listes
   int* const Eh=SortInt(H->d,NULL,n,0,NULL,SORT_INC);
   int* const Eg=SortInt(G->d,NULL,n,0,NULL,SORT_INC);
   int i;
 
-  /* on s'arrête si, pour un rang i donné, degH(i)<degG(i) */
+  // on s'arrête si, pour un rang i donné, degH(i)<degG(i)
   for(i=0;i<n;i++) if(Eh[i]<Eg[i]) break;
   free(Eh);
   free(Eg);
-  if(i<n) return NULL; /* G ne peut pas être un sous-graphe de H */
+  if(i<n) return NULL; // G ne peut pas être un sous-graphe de H
 
   int mg=nb_edges(G);
   int mh=nb_edges(H);
-  graph* S=new_subgraph(H); /* S=sous-graphe de H, alloue S->L et dimensionne S->d */
-  edge* const E=ListEdges(H); /* liste des arêtes de H: e_j=(u,v) -> E[j].u=u et E[j].v=v */
-  int *B; /* les arêtes de S, sous-ensemble d'indices d'arêtes de H */
-  int *P; /* isomorphisme S->G */
+  graph* S=new_subgraph(H); // S=sous-graphe de H, alloue S->L et dimensionne S->d
+  edge* const E=ListEdges(H); // liste des arêtes de H: e_j=(u,v) -> E[j].u=u et E[j].v=v
+  int *B; // les arêtes de S, sous-ensemble d'indices d'arêtes de H
+  int *P; // isomorphisme S->G
   int u,v,j,d;
 
-  /* initialise le sous-ensemble d'arêtes B de H avec mg arêtes */
+  // initialise le sous-ensemble d'arêtes B de H avec mg arêtes
   ALLOC(B,mg);
   NextSet(B,-1,mg);
-  d=0; /* d=compteur pour le nombre total de tests */
+  d=0; // d=compteur pour le nombre total de tests
 
   do{
 
-    /* remplit S avec les arêtes de B */
-    degres_zero(S); /* position libre pour le sommet u de S */
-    for(i=0;i<mg;i++){ j=B[i]; /* j=numéro de la i-ème arête de B */
-      u=E[j].u; v=E[j].v; /* l'arête j de E est (u,v) */
-      ADD_EDGE(S,u,v); /* ajoute l'arête u,v */
+    // remplit S avec les arêtes de B
+    degres_zero(S); // position libre pour le sommet u de S
+    for(i=0;i<mg;i++){ j=B[i]; // j=numéro de la i-ème arête de B
+      u=E[j].u; v=E[j].v; // l'arête j de E est (u,v)
+      ADD_EDGE(S,u,v); // ajoute l'arête u,v
     }
 
     /* il vaut mieux que G soit le 2e paramètre, car il va être trié
        la première fois par Isomorphism(), puis plus jamais grâce au
        test de G->sort, alors que S serait trié à chaque appel */
     P=Isomorphism(S,G);
-    d += 1+G->int1; /* on ajoute 1 pour donner le nombre d'ensembles testés */
+    d += 1+G->int1; // on ajoute 1 pour donner le nombre d'ensembles testés
   }while((P==NULL)&&(NextSet(B,mh,mg)));
 
-  H->int1=d; /* nombre total de tests */
+  H->int1=d; // nombre total de tests
 
-  if(P==NULL){ /* on a pas trouvé de sous-graphe de H isomorphe à G */
+  if(P==NULL){ // on n'a pas trouvé de sous-graphe de H isomorphe à G
     free_graph(S);
     S=NULL;
   }
-  else S->pint1=P; /* S isomorphe à G, sous-graphe de H */
+  else S->pint1=P; // S isomorphe à G, sous-graphe de H
 
   free(E);
   free(B);
@@ -246,7 +245,7 @@ graph* MatrixToGraph(int **M, int n)
 /*
   Renvoie le graphe correspondant à la matrice d'adjacence n x n où
   seule la partie inférieure est utilisée. Les listes du graphe de
-  retour sont triées et les champs ->m et ->sort sont mise à jour.
+  retour sont triées et les champs ->m et ->sort sont mis à jour.
 */
   if((M==NULL)||(n<=0)) return NULL;
   int u,v,m;
@@ -255,15 +254,15 @@ graph* MatrixToGraph(int **M, int n)
   for(u=m=0;u<n;u++)
     for(v=0;v<u;v++)
       if(M[u][v]){
-        ADD_EDGE(G,u,v); /* ajoute u-v et v-u */
-        m++; /* une arête de plus */
+        ADD_EDGE(G,u,v); // ajoute u-v et v-u
+        m++; // une arête de plus
       }
 
-  /* réduit les listes */
+  // réduit les listes
   GraphRealloc(G,G->d);
 
   G->m=m;
-  G->sort=1;
+  G->sort=true;
   return G;
 }
 
@@ -274,23 +273,23 @@ graph* GraphOfColor(graph const* G, int* col, int k)
   valeurs du tableau col[] qui doit avoir une taille G->n) et les
   arêtes les paires uv telle qu'il existe une arête xy de G avec
   col[x]=u et col[y]=v. La valeur C->m est mise à jour, et les listes
-  de C sont triées (C->sort=1).
+  de C sont triées (C->sort vrai).
 */
   if((k<0)||(col==NULL)||(G==NULL)) return NULL;
 
   int const n=G->n;
   int u,v,cu,cv,i,d;
-  graph* C; /* le graphe des couleurs renvoyé */
+  graph* C; // le graphe des couleurs renvoyé
 
-  /* matrice d'adjacence inférieure à 0 */
-  NALLOC2(int,M,k,k-1); /* matrice d'adjacence du graphe des couleurs */
+  // matrice d'adjacence inférieure à 0
+  NALLOC2(int,M,k,k-1); // matrice d'adjacence du graphe des couleurs
   for(u=0;u<k;u++)
     for(v=0;v<u;M[u][v++]=0);
 
-  for(u=0;u<n;u++) /* parcourt G et remplit la partie inférieure de M */
+  for(u=0;u<n;u++) // parcourt G et remplit la partie inférieure de M
     for(i=0,d=G->d[u];i<d;i++){
       v=G->L[u][i];
-      if(u<v){ /* si cu=cv, on ne fait rien */
+      if(u<v){ // si cu=cv, on ne fait rien
         cu=col[u];
         cv=col[v];
         if(cu>cv) M[cu][cv]=1;
@@ -317,32 +316,32 @@ int *Minor(graph* H, graph* G)
   sommets que H, un test de sous-graphe grâce à Subgraph().
 */
 {
-  graph* C; /* graphe des couleurs = graphe contracté */
-  graph* S=NULL; /* sous-graphe éventuellement isomorphe à C */
-  int *B; /* sous-ensemble (d'indices) d'arêtes de G à contracter */
-  int *couleur; /* les sommets de même couleurs seront contractés */
-  int *rang; /* pour union-find rapide */
+  graph* C; // graphe des couleurs = graphe contracté
+  graph* S=NULL; // sous-graphe éventuellement isomorphe à C
+  int *B; // sous-ensemble (d'indices) d'arêtes de G à contracter
+  int *couleur; // les sommets de même couleurs seront contractés
+  int *rang; // pour union-find rapide
   edge e;
 
   int nh=H->n;
   int ng=G->n;
-  int c=ng-nh; /* c=nb de contractions à effectuer */
+  int c=ng-nh; // c=nb de contractions à effectuer
   int t;
-  H->int1=t=0; /* initialise le nb de tests */
-  if(c<0) return NULL; /* pas de mineur */
+  H->int1=t=0; // initialise le nb de tests
+  if(c<0) return NULL; // pas de mineur
 
-  edge *E=ListEdges(G); /* E=liste des arêtes de G, met à jour G->m */
+  edge *E=ListEdges(G); // E=liste des arêtes de G, met à jour G->m
   int mg=G->m;
-  if(c>mg){ /* fini s'il faut contracter plus d'arêtes qu'il y a dans G */
+  if(c>mg){ // fini s'il faut contracter plus d'arêtes qu'il y a dans G
     free(E);
     return NULL;
   }
 
   int i,u,v,x,y;
-  int test=((c<<1)<ng); /* vrai ssi on liste suivant les arêtes ou suivant les sommets */
-  ALLOC(B,c); NextSet(B,-1,c); /* B=premier sous-ensemble de c arêtes de E */
-  ALLOC(couleur,ng); /* couleur des sommets */
-  ALLOC(rang,ng); /* rang des sommets, sert pour UNION-FIND */
+  int test=((c<<1)<ng); // vrai ssi on liste suivant les arêtes ou suivant les sommets
+  ALLOC(B,c); NextSet(B,-1,c); // B=premier sous-ensemble de c arêtes de E
+  ALLOC(couleur,ng); // couleur des sommets
+  ALLOC(rang,ng); // rang des sommets, sert pour UNION-FIND
 
   /*
     On pourrait générer des sous-ensembles acycliques d'arêtes
@@ -351,44 +350,44 @@ int *Minor(graph* H, graph* G)
 
   do{
 
-    t++; /* on compte 1 test par ensemble B testés */
+    t++; // on compte 1 test par ensemble B testés
 
-    /* initialise la couleur et le rang des sommets */
+    // initialise la couleur et le rang des sommets
     for(u=0;u<ng;u++){ couleur[u]=u; rang[u]=0; }
 
-    /* on teste rapidement (avec UNION-FIND) si B contient un cycle */
-    for(i=0;i<c;i++){ e=E[B[i]]; /* e=i-ème arête de B */
+    // on teste rapidement (avec UNION-FIND) si B contient un cycle
+    for(i=0;i<c;i++){ e=E[B[i]]; // e=i-ème arête de B
       u=e.u; x=UF_Find(u,couleur);
       v=e.v; y=UF_Find(v,couleur);
-      if(x==y) break; /* y'a un cycle, sinon on fait UNION */
+      if(x==y) break; // il y a un cycle, sinon on fait UNION
       UF_Union(x,y,couleur,rang);
     }
 
-    if(i==c){ /* si B est acyclique, on fait un test de sous-graphe */
+    if(i==c){ // si B est acyclique, on fait un test de sous-graphe
       if(test)
         /* on met à jour la couleur de chaque sommet. Suivant les
            valeurs respectives de c et ng (test) on met à jour soit
            suivant les arêtes ou suivant les sommets. */
         for(i=0;i<c;i++){
-          e=E[B[i]]; /* e=i-ème arête de B */
+          e=E[B[i]]; // e=i-ème arête de B
           UF_Find(e.u,couleur); // couleur[u]=UF_Find(u,...)
           UF_Find(e.v,couleur); // couleur[v]=UF_Find(v,...)
         }
       else
         for(u=0;u<ng;u++) UF_Find(u,couleur);
 
-      /* on recadre les couleurs dans [0,c[. Complexité: 4ng */
+      // on recadre les couleurs dans [0,c[. Complexité: 4ng
       for(i=0;i<ng;rang[i++]=0);
-      for(i=0;i<ng;i++) rang[couleur[i]]++; /* rang=fréquence */
-      for(i=u=0;i<ng;i++) /* repère les couleurs manquantes */
+      for(i=0;i<ng;i++) rang[couleur[i]]++; // rang=fréquence
+      for(i=u=0;i<ng;i++) // repère les couleurs manquantes
         if(rang[i]==0) u++; else rang[i]=u;
-      /* ici rang[i]=nb de zéros (=valeurs manquantes) dans rang[0..i[ */
+      // ici rang[i]=nb de zéros (=valeurs manquantes) dans rang[0..i[
       for(i=0;i<ng;i++) couleur[i] -= rang[couleur[i]];
 
       C=GraphOfColor(G,couleur,nh);
-      S=Subgraph(H,C); /* avant l'appel, S=NULL nécessairement */
+      S=Subgraph(H,C); // avant l'appel, S=NULL nécessairement
       t += C->int1;
-      free_graph(C); /* on a plus besoin du graphe des couleurs */
+      free_graph(C); // on n'a plus besoin du graphe des couleurs
     }
 
   }while((S==NULL)&&(NextSet(B,mg,c)));
@@ -397,14 +396,14 @@ int *Minor(graph* H, graph* G)
   free(B);
   free(E);
 
-  /* on a rien trouvé */
+  // on n'a rien trouvé
   if(S==NULL){
     free(couleur);
     free(rang);
     return NULL;
   }
 
-  /* on a trouvé un mineur, on construit le modèle dans rang[] */
+  // on a trouvé un mineur, on construit le modèle dans rang[]
   for(u=0;u<ng;u++) rang[u]=S->pint1[couleur[u]];
   free_graph(S);
   free(couleur);
@@ -430,7 +429,7 @@ int *InducedSubgraph(graph* H, graph* G)
   graph* S;
   int *P,t=0;
   NALLOC(int,X,nh);
-  NextSet(X,-1,nh); /* premier sous-ensemble */
+  NextSet(X,-1,nh); // premier sous-ensemble
 
   do{
     t++;
@@ -441,7 +440,7 @@ int *InducedSubgraph(graph* H, graph* G)
   }while((P==NULL)&&(NextSet(X,ng,nh)));
 
   G->int1=t;
-  free(G->pint1); /* pour éviter les fuites mémoires */
+  free(G->pint1); // pour éviter les fuites mémoires
   G->pint1=P;
   if(P==NULL){ free(X); X=NULL; }
   return X;
@@ -456,13 +455,13 @@ int AdjGraph(graph const* G, int u, int v)
   c'est un parcours séquentiel (en deg(u)).
 */
 {
-  /* recherche dichotomique si le graphe est trié */
+  // recherche dichotomique si le graphe est trié
   if(G->sort)
     return (BSEARCH(&v,G->L[u],G->d[u],fcmp_int)!=NULL);
 
-  /* sinon, recherche séquentielle */
+  // sinon, recherche séquentielle
   int i;
   for(i=G->d[u];i>0;)
-    if(G->L[u][--i]==v) return 1; /* on a trouvé v dans la liste de u */
+    if(G->L[u][--i]==v) return 1; // on a trouvé v dans la liste de u
   return 0;
 }

@@ -13,7 +13,7 @@ int grid(query* Q)
   switch(Q->code){
 
   case QUERY_NAME:
-    z=1; /* z=vrai ssi toutes les dimensions sont < 10 */
+    z=1; // z=vrai ssi toutes les dimensions sont < 10
     int R[DIMAX];
     for(k=0;k<d;k++){
       b=Q->param[k+1];
@@ -65,6 +65,6 @@ int grid(query* Q)
 int clebsch(query* Q)
 {
   if((Q->code==QUERY_ADJ)&&((Q->i|Q->j)==Q->n-1)&&((Q->i&Q->j)==0)) RET_a(1);
-  /* sommets opposés */
+  // sommets opposés
   return grid(Q);
 }

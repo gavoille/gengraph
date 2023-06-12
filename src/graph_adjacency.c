@@ -57,14 +57,14 @@ double distgone(query const* Q, int i, int p, int k, double w)
   double yu,yv,dyc,dya,dyb,dyv;
   double hv,A,Ac,Aw;
 
-  xu=Q->pos[Q->i].x,yu=Q->pos[Q->i].y; /* coordonnées de u */
-  xv=Q->pos[Q->j].x,yv=Q->pos[Q->j].y; /* coordonnées de v */
-  Ac=(double)i*M_2PI/k; /* angle (u,c), c=centre de P_i */
-  dxc=cos(Ac),dyc=sin(Ac); /* coordonnées du centre c dans le repère u */
+  xu=Q->pos[Q->i].x,yu=Q->pos[Q->i].y; // coordonnées de u
+  xv=Q->pos[Q->j].x,yv=Q->pos[Q->j].y; // coordonnées de v
+  Ac=(double)i*M_2PI/k; // angle (u,c), c=centre de P_i
+  dxc=cos(Ac),dyc=sin(Ac); // coordonnées du centre c dans le repère u
 
-  dxv=xv-xu;dyv=yv-yu; /* coordonnées de v dans repère u */
-  hv=hypot(dxv,dyv); /* |v-u|=dist(u,v) */
-  if(hv==0) return 0; /* si u,v ont les mêmes coordonnées */
+  dxv=xv-xu;dyv=yv-yu; // coordonnées de v dans repère u
+  hv=hypot(dxv,dyv); // |v-u|=dist(u,v)
+  if(hv==0) return 0; // si u,v ont les mêmes coordonnées
 
   /*
     Rappel: Si a et b sont deux vecteurs, alors le produit scalaire
@@ -78,9 +78,9 @@ double distgone(query const* Q, int i, int p, int k, double w)
     det(xa,ya,xb,yb).
   */
 
-  /* Aw=demi-angle du cône de visibilité */
-  Aw=w*M_PI_2; /* si p infini */
-  if(p>2) Aw *= (double)(p-2)/p; /* si p est fini */
+  // Aw=demi-angle du cône de visibilité
+  Aw=w*M_PI_2; // si p infini
+  if(p>2) Aw *= (double)(p-2)/p; // si p est fini
 
   /*
     Il faut bien sûr que (u,v) soit dans le cône de visibilité. La
@@ -91,20 +91,20 @@ double distgone(query const* Q, int i, int p, int k, double w)
     il n'existe pas de j (et donc on retourne une distance infinie).
   */
 
-  A=Ac-Aw; /* A=angle (c,w1) */
-  dxa=cos(A);dya=sin(A); /* coordonnées de w1 relatif à u */
-  if(det(dxa,dya,dxv,dyv)<0) return DBL_MAX; /* v avant w1 */
+  A=Ac-Aw; // A=angle (c,w1)
+  dxa=cos(A);dya=sin(A); // coordonnées de w1 relatif à u
+  if(det(dxa,dya,dxv,dyv)<0) return DBL_MAX; // v avant w1
 
-  A=Ac+Aw; /* A=angle (c,w2) */
-  dxa=cos(A);dya=sin(A); /* coordonnées de w2 relatif à u */
-  if(det(dxa,dya,dxv,dyv)>=0) return DBL_MAX; /* v après ou sur w2 */
+  A=Ac+Aw; // A=angle (c,w2)
+  dxa=cos(A);dya=sin(A); // coordonnées de w2 relatif à u
+  if(det(dxa,dya,dxv,dyv)>=0) return DBL_MAX; // v après ou sur w2
 
   /*
     Ici v est dans le cône de visibilité et donc la droite (uv)
     intersecte P_i en un point v'.
   */
 
-  Ac -= M_PI; /* Ac=Ac-𝜋 */
+  Ac -= M_PI; // Ac=Ac-𝜋
 
   /* Cas p infini */
   if(p<3){
@@ -128,17 +128,17 @@ double distgone(query const* Q, int i, int p, int k, double w)
     angle(a_1,u,a_j) < j*𝜋/p. Et donc, j=1+floor{acos(a_1,u,v)/(𝜋/p)}.
   */
 
-  double const Ap=M_2PI/p; /* valeur souvent utilisée */
-  A=Ac+Ap; /* angle (c,a_1) */
-  dxa=dxc+cos(A);dya=dyc+sin(A); /* coordonnées de a_1 relatif à u */
+  double const Ap=M_2PI/p; // valeur souvent utilisée
+  A=Ac+Ap; // angle (c,a_1)
+  dxa=dxc+cos(A);dya=dyc+sin(A); // coordonnées de a_1 relatif à u
 
-  /* Aw=cos(a_1,u,v) = (a_1-u).(v-u) / dist(a_1,u)*dist(u,v) */
+  // Aw=cos(a_1,u,v) = (a_1-u).(v-u) / dist(a_1,u)*dist(u,v)
   Aw=det(dxa,-dya,dyv,dxv)/(hypot(dxa,dya)*hv);
-  j=(int)((acos(Aw)*(double)p)/M_PI); /* en fait, la variable j vaut "j-1" */
-  A += Ap*j; /* angle (c,a_j): on part de a_1, donc on décale de j-1 cônes */
-  dxa=dxc+cos(A);dya=dyc+sin(A); /* coordonnées de a_j relatif à u */
-  A += Ap; /* angle (c,a_{j+1}) */
-  dxb=dxc+cos(A)-dxa;dyb=dyc+sin(A)-dya; /* vecteur (a_j,a_{j+1}) */
+  j=(int)((acos(Aw)*(double)p)/M_PI); // en fait, la variable j vaut "j-1"
+  A += Ap*j; // angle (c,a_j): on part de a_1, donc on décale de j-1 cônes
+  dxa=dxc+cos(A);dya=dyc+sin(A); // coordonnées de a_j relatif à u
+  A += Ap; // angle (c,a_{j+1})
+  dxb=dxc+cos(A)-dxa;dyb=dyc+sin(A)-dya; // vecteur (a_j,a_{j+1})
 
   /*
     Calcule l'unique intersection entre la droite Dv définie par le
@@ -170,7 +170,7 @@ double func1(double k, void const* n)
   0.5*sqrt(2n/ln(n/ln(n)) ce qui est toujours dans l'intervalle [1,n].
 */
 {
-  return 2.0*(*((int*)n))/k + (k-1.0) * (log(k) + EULER_MASCHERONI + 0.5/k + 1.0);
+  return 2.*(*((int const*)n))/k + (k-1.) * (log(k) + EULER_MASCHERONI + .5/k + 1.);
 }
 
 
@@ -213,15 +213,15 @@ double Minimize(double (*f)(double, void const*), void *info, double ax, double 
   double a,b,d,e,p,q,r,u,v,w,x;
   double fu,fv,fw,fx,xm,tol1,tol2,tol3;
 
-  static double eps=-1; /* on calcule eps qu'une seul fois */
-  if(eps<0) eps=sqrt(nextafter(0,1)); /* racine carrée du plus petit double > 0 */
-  if(tol<=0) tol=1E-10; /* en dessous, cela ne marche pas toujours !?! */
+  static double eps=-1; // on ne calcule eps qu'une seule fois
+  if(eps<0) eps=sqrt(nextafter(0,1)); // racine carrée du plus petit double > 0
+  if(tol<=0) tol=1E-10; // en dessous, cela ne marche pas toujours !?!
 
   a=ax,b=bx;
   w=v=x=fma(K_MINIMUM,b-a,a); // K*(b-a)+a
   fw=fv=fx=f(x,info);
 
-  tol1=nextafter(1,2); /* le plus petit double > 1 */
+  tol1=nextafter(1,2); // le plus petit double > 1
   tol3=tol/3;
   d=e=0;
 
@@ -230,11 +230,11 @@ double Minimize(double (*f)(double, void const*), void *info, double ax, double 
     tol1=eps*fabs(x)+tol3;
     tol2=2*tol1;
 
-    /* critère d'arrêt */
+    // critère d'arrêt
     if(fabs(x-xm)<=tol2-(b-a)/2) break;
 
     p=q=r=0;
-    if(fabs(e)>tol1){ /* fit parabola */
+    if(fabs(e)>tol1){ // fit parabola
       r=(x-w)*(fx-fv);
       q=(x-v)*(fx-fw);
       p=(x-v)*q-(x-w)*r;
@@ -245,24 +245,24 @@ double Minimize(double (*f)(double, void const*), void *info, double ax, double 
     }
 
     if((fabs(p)>=fabs(q*r/2))||(p<=q*(a-x))||(p>=q*(b-x))){
-      /* étape: recherche nombre d'or */
+      // étape: recherche nombre d'or
       e=(x<xm)? b-x : a-x;
       d=K_MINIMUM*e;
     }
-    else{ /* étape: interpolation quadratique */
+    else{ // étape: interpolation quadratique
       d=p/q;
       u=x+d;
-      /* u ne doit pas trop près de a ou b */
+      // u ne doit pas trop près de a ou b
       if((u-a<tol2)||(b-u<tol2)){ d=tol1; if(x>=xm) d=-d; }
     }
 
-    /* on va évaluer f en u, qui ne doit pas être trop près de x */
+    // on va évaluer f en u, qui ne doit pas être trop près de x
     if(fabs(d)<tol1) u=(d>0)? x+tol1 : x-tol1;
     else u=x+d;
 
     fu=f(u,info); // calcul de f(u)
 
-    /* met à jour a,b,v,w,x puis recommence */
+    // met à jour a,b,v,w,x puis recommence
     if(fu<=fx){
       if(u<x) b=x; else a=x;
       v=w; fv=fw;
@@ -432,8 +432,8 @@ int* Dyck(int* R, int n, int k, int code)
   }
   if((code==DYCK_BINOM)||(code==DYCK_WALK)) return R; // NB: ici R=B
 
-  /* cherche la position r dans B de la hauteur minimum */
-  /* commun à DYCK_WORD, DYCK_TREE et DYCK_KTREE */
+  // cherche la position r dans B de la hauteur minimum
+  // commun à DYCK_WORD, DYCK_TREE et DYCK_KTREE
 
   r=-1;
   int h=0;
@@ -444,34 +444,31 @@ int* Dyck(int* R, int n, int k, int code)
   }
   r=(r+1)%m; // r = position recherchée
 
-  /* DYCK_WORD: décale le mot de B et le met dans R */
-
+  // DYCK_WORD: décale le mot de B et le met dans R
   if(code==DYCK_WORD){
     for(i=0;i<m;i++) R[i]=B[(i+r)%m];
     goto fin_dyck;
   }
 
-  /* DYCK_TREE: décale et construit un arbre DFS, R[v]=parent du sommet v */
-  /* Si k>1, on fait comme si on avait k pas de 1 */
-
+  // DYCK_TREE: décale et construit un arbre DFS, R[v]=parent du sommet v
+  // Si k>1, on fait comme si on avait k pas de 1
   if(code==DYCK_TREE){
-    int u=0; /* u=dernier sommet visité (=racine) */
-    int v=1; /* v=prochain sommet à visiter (=sommet 1) */
-    R[0]=-1; /* père de la racine */
+    int u=0; // u=dernier sommet visité (=racine)
+    int v=1; // v=prochain sommet à visiter (=sommet 1)
+    R[0]=-1; // père de la racine
 
-    for(i=0;i<m;i++) /* parcourt toutes les valeurs de B */
+    for(i=0;i<m;i++) // parcourt toutes les valeurs de B
       if(B[t=(i+r)%m])
-        while(B[t]){ /* tantque c'est > 0, on monte */
-          R[v]=u; /* père de v=dernier sommet visité */
-          u=v++; /* met à jour le dernier sommet visité */
+        while(B[t]){ // tantque c'est > 0, on monte
+          R[v]=u; // père de v=dernier sommet visité
+          u=v++; // met à jour le dernier sommet visité
           B[t]--;
         }
-      else u=R[u]; /* si c'est un 0, on descend */
+      else u=R[u]; // si c'est un 0, on descend
     goto fin_dyck;
   }
 
-  /* DYCK_KTREE: on a n noeuds internes de degré k+1 */
-
+  // DYCK_KTREE: on a n nœuds internes de degré k+1
   if(code==DYCK_KTREE){
     int u=0,s=1; // u=sommet courant, indexe dans R
     R[0]=-1;     // père de la racine
@@ -570,29 +567,29 @@ int NextPermutation(int* P, int n, int const *C)
 
 */
 {
-  int const T[]={n}; /* sert si C=NULL */
-  if(C==NULL) C=T; /* C[0]={n} */
+  int const T[]={n}; // sert si C=NULL
+  if(C==NULL) C=T; // C[0]={n}
 
   int i,j,a,b,c;
-  b=C[a=j=0]; /* j=indice de la prochaine valeur à lire dans C */
+  b=C[a=j=0]; // j=indice de la prochaine valeur à lire dans C
 
-  /* étape 1: on cherche le plus grand i∈[a,b-1[ tq P[i]<P[i+1] */
-  for(i=-1;;){ /* sentinelle */
+  // étape 1: on cherche le plus grand i∈[a,b-1[ tq P[i]<P[i+1]
+  for(i=-1;;){ // sentinelle
     for(c=a;c<b-1;c++) if(P[c]<P[c+1]) i=c;
-    if(i>=0) break; /* ici on a trouvé un i tq P[i]<P[i+1] */
-    for(c=a;c<b;c++) P[c]=c; /* on réinitialise P[a]...P[b-1] */
+    if(i>=0) break; // ici on a trouvé un i tq P[i]<P[i+1]
+    for(c=a;c<b;c++) P[c]=c; // on réinitialise P[a]...P[b-1]
     // qsort(P+a,b-a,sizeof(*P),fcmp_int);
-    if(b==n) return 0; /* alors on a fini d'examiner C */
-    a=b, b=C[++j]; /* [a,b[=nouvel intervalle */
+    if(b==n) return 0; // alors on a fini d'examiner C
+    a=b, b=C[++j]; // [a,b[=nouvel intervalle
   }
 
-  /* étape 2: on cherche le plus grand j∈[i+1,b[ tq P[i]<P[j] */
+  // étape 2: on cherche le plus grand j∈[i+1,b[ tq P[i]<P[j]
   for(j=c=i+1;c<b;c++) if(P[i]<P[c]) j=c;
 
-  /* étape 3: échange P[i] et P[j] */
+  // étape 3: échange P[i] et P[j]
   SWAP(P[i],P[j]);
 
-  /* étape 4: renverse P[i+1]...P[b-1] */
+  // étape 4: renverse P[i+1]...P[b-1]
   for(++i,--b;i<b;i++,b--) SWAP(P[i],P[b]);
 
   return 1;
@@ -734,16 +731,16 @@ int* NextPart(int* S, int n, int s, int* C)
   if(r) ALLOC(S,n);
   else i=n-1;
 
-  /* calcule le plus grand indice i tq S[i]>0 */
+  // calcule le plus grand indice i tq S[i]>0
   while((i>0)&&(S[i]==0)) i--;
-  x=S[i--]; /* rem: si i=0, alors i -> -1 */
+  x=S[i--]; // rem: si i=0, alors i -> -1
 
-  /* calcule le plus grand indice j<i tq S[j] peut être augmenté */
+  // calcule le plus grand indice j<i tq S[j] peut être augmenté
   while((i>=0)&&(S[i]==C[i])) x += S[i--];
 
-  if(i>=0){ S[i]++; s=x-1; } /* si cet indice n'existe pas i<0 => FIN */
+  if(i>=0){ S[i]++; s=x-1; } // si cet indice n'existe pas i<0 => FIN
 
-  /* écrit la première suite de somme s dans S[i+1]...S[n-1] */
+  // écrit la première suite de somme s dans S[i+1]...S[n-1]
   for(j=n-1;j>i;j--){
     x=max(s,0);
     x=min(C[j],x);
@@ -751,7 +748,7 @@ int* NextPart(int* S, int n, int s, int* C)
     s -= x;
   }
 
-  /* on retourne S sauf si i<0 et r=0 (<=> FIN ) */
+  // on retourne S sauf si i<0 et r=0 (<=> FIN )
   return ((i<0)&&(!r))? NULL : S;
 }
 
@@ -884,32 +881,32 @@ int SetCmp(int *T1, int *T2, int n1, int n2)
 {
   if(n1==0) return (n2==0)? 2:4;
   if(n2==0) return 8;
-  /* ici T1 et T2 contiennent au moins 1 élément */
+  // ici T1 et T2 contiennent au moins 1 élément
 
-  if((T1[n1-1]<T2[0])||(T2[n2-1]<T1[0])) return 0; /* cas trivial de disjonction */
+  if((T1[n1-1]<T2[0])||(T2[n2-1]<T1[0])) return 0; // cas trivial de disjonction
 
   int i1,i2,r;
   i1=i2=0;
-  r=14; /* tous les bits à 1 sauf b0 */
+  r=14; // tous les bits à 1 sauf b0
 
   while((i1<n1)&&(i2<n2)){
     if(T1[i1]==T2[i2]){
-      i1++; i2++; /* T1 et T2 ont un élément en commun */
-      r |= 1; continue; /* met b0 */
+      i1++; i2++; // T1 et T2 ont un élément en commun
+      r |= 1; continue; // met b0
     }
-    r &= 13; /* annule b1 (15-2) car T1<>T2 */
+    r &= 13; // annule b1 (15-2) car T1<>T2
     if(T1[i1]<T2[i2]){
-      i1++; /* T1 contient des éléments qui ne sont pas dans T2 */
-      r &= 11; /* annule b2 (15-4) car T1 ne peux pas contenir T1 */
+      i1++; // T1 contient des éléments qui ne sont pas dans T2
+      r &= 11; // annule b2 (15-4) car T1 ne peux pas contenir T1
     }else{
-      i2++; /* T2 contient des éléments qui ne sont pas dans T1 */
-      r &= 7; /* annule b3 (15-8) car T2 ne peux pas contenir T1 */
+      i2++; // T2 contient des éléments qui ne sont pas dans T1
+      r &= 7; // annule b3 (15-8) car T2 ne peux pas contenir T1
     }
   }
 
-  if(i1<n1) r &= 9; /* annule b2 et b1 (15-4-2) */
-  if(i2<n2) r &= 5; /* annule b3 et b1 (15-8-2) */
-  if(r&2)   r &= 3; /* annule b3 et b2 (15-8-4) */
+  if(i1<n1) r &= 9; // annule b2 et b1 (15-4-2)
+  if(i2<n2) r &= 5; // annule b3 et b1 (15-8-2)
+  if(r&2)   r &= 3; // annule b3 et b2 (15-8-4)
 
   return r;
 }
@@ -923,11 +920,11 @@ int SetSearch(int u, int const* T, int n, int sort)
   sinon la recherche est linéaire.
 */
 {
-  if(sort){ /* recherche dichotomique */
+  if(sort){ // recherche dichotomique
     int *t=BSEARCH(&u,T,n,fcmp_int);
     return t? (int)(t-T) : -1;
   }
-  /* recherche linéaire */
+  // recherche linéaire
   int i;
   for(i=0;i<n;i++) if(u==T[i]) return i;
   return -1;
@@ -1038,29 +1035,29 @@ int *SortInt(int* T, int* R, int n, int a, int* m, int code)
   int i,r,t;
   int k=(m==NULL)? n:*m;
 
-  /* initialise F[0..m[ */
-  NALLOCZ(int,F,k,0); /* coût: m */
+  // initialise F[0..m[
+  NALLOCZ(int,F,k,0); // coût: m
 
-  /* calcule F[i]=fréquence de la valeur v=i+a dans T */
-  for(i=0;i<n;i++) F[T[i]-a]++; /* coût: n */
+  // calcule F[i]=fréquence de la valeur v=i+a dans T
+  for(i=0;i<n;i++) F[T[i]-a]++; // coût: n
 
   if(code==SORT_FREQv) return F;
 
-  /* alloue R, si nécessaire */
+  // alloue R, si nécessaire
   if(R==NULL) ALLOC(R,n);
 
   if(code==SORT_FREQe){
-    for(i=0;i<n;i++) R[i]=F[T[i]-a]; /* coût: n */
+    for(i=0;i<n;i++) R[i]=F[T[i]-a]; // coût: n
     free(F); return R;
   }
 
-  if(code==SORT_INC){ /* R=tableau T trié, ordre croissant */
-    for(i=r=0;i<k;i++) for(t=F[i];t>0;t--) R[r++]=i+a; /* coût: m+n */
+  if(code==SORT_INC){ // R=tableau T trié, ordre croissant
+    for(i=r=0;i<k;i++) for(t=F[i];t>0;t--) R[r++]=i+a; // coût: m+n
     free(F); return R;
   }
 
-  if(code==SORT_DEC){ /* R=tableau T trié, ordre décroissant */
-    for(i=0,r=n;i<k;i++) for(t=F[i];t>0;t--) R[--r]=i+a; /* coût: m+n */
+  if(code==SORT_DEC){ // R=tableau T trié, ordre décroissant
+    for(i=0,r=n;i<k;i++) for(t=F[i];t>0;t--) R[--r]=i+a; // coût: m+n
     free(F); return R;
   }
 
@@ -1068,34 +1065,34 @@ int *SortInt(int* T, int* R, int n, int a, int* m, int code)
      Ex:  T = [2 1 2 3 2 8 5]  avec n=7, m=9, a=0
           F = [0 0 1 4 5 5 6 6 6]
   */
-  for(i=r=0;i<k;i++){ t=F[i]; F[i]=r; r += t; } /* coût: m */
+  for(i=r=0;i<k;i++){ t=F[i]; F[i]=r; r += t; } // coût: m
 
   if(code==SORT_INDEXi){
-  for(i=0;i<n;i++) R[F[T[i]-a]++]=i; /* coût: n */
+  for(i=0;i<n;i++) R[F[T[i]-a]++]=i; // coût: n
     free(F); return R;
   }
 
   if(code==SORT_INDEXe){
-    for(i=0;i<n;i++) R[i]=F[T[i]-a]++; /* coût: n */
+    for(i=0;i<n;i++) R[i]=F[T[i]-a]++; // coût: n
     free(F); return R;
   }
 
-  /* pour SORT_INC_RANK ou SORT_DEC_RANK */
-  /* calcule dans F[i] le rang dans [0,d[ du nb de valeurs < i+a */
+  // pour SORT_INC_RANK ou SORT_DEC_RANK
+  // calcule dans F[i] le rang dans [0,d[ du nb de valeurs < i+a
 
-  for(t=r=-1,i=0;i<k;i++){ /* coût: m */
+  for(t=r=-1,i=0;i<k;i++){ // coût: m
     if(F[i]!=t) { t=F[i]; r++; }
     F[i]=r;
   }
-  if(m!=NULL) *m=r+1; /* m=nb de valeurs différentes de T */
+  if(m!=NULL) *m=r+1; // m=nb de valeurs différentes de T
 
   if(code==SORT_INC_RANK){
-    for(i=0;i<n;i++) R[i]=F[T[i]-a]; /* coût: n */
+    for(i=0;i<n;i++) R[i]=F[T[i]-a]; // coût: n
     free(F); return R;
   }
 
   if(code==SORT_DEC_RANK){
-    for(i=0;i<n;i++) R[i]=r-F[T[i]-a]; /* coût: n */
+    for(i=0;i<n;i++) R[i]=r-F[T[i]-a]; // coût: n
     free(F); return R;
   }
 
@@ -1271,7 +1268,7 @@ int graph_rep(query* Q)
 
   if(Q->G) return 1; // il y a déjà un graphe
   Q->G=new_graph(n);
-  Q->G->sym=0; // les listes de G ne sont pas a priori symétrique
+  Q->G->sym=false; // les listes de G ne sont pas a priori symétrique
 
   for(int u=0;u<n;u++){ // pour chaque sommet
 

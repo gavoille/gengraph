@@ -41,7 +41,7 @@ int planar(query* Q)
     NALLOC(int,T,k);     // pour mettre à jour C
     NALLOCZ(int,D,k,2);  // D[u]=degré du sommet u, 2 par défaut
 
-    /* initialisation de la 1ère face = 1ère face extérieure */
+    // initialisation de la 1ère face = 1ère face extérieure
     int fr=(w)? 3+randomu(f-2) : f; // fr=taille de la 1ère face
     for(Q->n=0;Q->n<fr;Q->n++){
       A[Q->n]=(Q->n+1)%fr; // père vers le prochain du cycle
@@ -50,8 +50,8 @@ int planar(query* Q)
     int c=Q->n; // c=|C|=nombre de sommets de la face extérieure */
     int a,b,t,s,p,u;
 
-    /* ajoute les n-1 autres faces */
-    /* ici Q->n est le nouveau sommet courant */
+    // ajoute les n-1 autres faces
+    // ici Q->n est le nouveau sommet courant
 
     while((--n)>0){ // tant qu'il reste une face à faire
       fr=(w)? 3+randomu(f-2) : f; // fr=taille de la nouvelle face
@@ -67,12 +67,12 @@ int planar(query* Q)
       p=min(fr-2,c/2); // p=nombre maximum de sommets de part et
                         // d'autre de C[k] dont il faut tester le degré
 
-      /* teste les successeurs de C[k] sur C: C[k+1]...C[k+p] */
+      // teste les successeurs de C[k] sur C: C[k+1]...C[k+p]
       for(a=1;a<=p;a++) if(D[C[(k+a)%c]]<d) break;
       if(a>p) a--;
       // ici on peut se connecter à n'importe quel sommet entre C[k+1]..C[k+a]
 
-      /* teste les prédécesseurs de C[k] sur C: C[k-1]...C[k-p] */
+      // teste les prédécesseurs de C[k] sur C: C[k-1]...C[k-p]
       for(b=1;b<=p;b++) if(D[C[(k-b+c)%c]]<d) break;
       if(b>p) b--;
       // ici on peut se connecter à n'importe quel sommet entre C[k-1]..C[k-b]
@@ -99,7 +99,7 @@ int planar(query* Q)
       */
       for(u=1,k+=c;u<=t;u++) C[(k+u*s)%c]=-1; // supprime des sommets de C
 
-      /* créer la nouvelle face extérieure T, a=|T| */
+      // créer la nouvelle face extérieure T, a=|T|
       for(u=a=0;u<=p;u++) T[a++]=Q->n++; // commence par les p+1 nouveaux sommets
       for(u=0,b+=c;u<c;u++) // le reste de l'ancienne face extérieure
         if(C[(b+u*s)%c]>=0) T[a++]=C[(b+u*s)%c];
@@ -112,7 +112,7 @@ int planar(query* Q)
     free(C);
     free(D);
 
-    /* recopie A,B dans Q->rep */
+    // recopie A,B dans Q->rep
     Q->k=2; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,2);
     for(u=0;u<Q->n;u++){

@@ -21,11 +21,11 @@ typedef int (*rt_length)(int, int, void*);
 
 /* structure de données pour la table de routage d'un sommet */
 typedef struct {
-  int n;      /* taille des listes */
-  int *node;  /* liste de sommets */
-  int *dist;  /* distances */
-  int radius; /* rayon d'une boule */
-  int vpd;    /* voisin par défaut */
+  int n;      // taille des listes
+  int *node;  // liste de sommets
+  int *dist;  // distances
+  int radius; // rayon d'une boule
+  int vpd;    // voisin par défaut
 } table;
 
 

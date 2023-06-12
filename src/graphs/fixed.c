@@ -91,17 +91,17 @@ int GraphFromArray(query* Q, int const* T)
       switch(T[k]){
 
       case GFA_END:
-        RET_a(0); /* adjacence non trouvée */
+        RET_a(0); // adjacence non trouvée
 
       case GFA_PATH:
         a=T[k-1];
         n=T[++k];
-        if((a<=i)&&(i<a+n)&&(j==i+1)) RET_a(1); /* suppose que i<j */
+        if((a<=i)&&(i<a+n)&&(j==i+1)) RET_a(1); // suppose que i<j
         k++;
         break;
 
       case GFA_HAM:
-        if(j==i+1) RET_a(1); /* suppose que i<j */
+        if(j==i+1) RET_a(1); // suppose que i<j
         if((i==0)&&(j==(Q->n-1))) RET_a(1);
         k++;
         break;
@@ -183,7 +183,7 @@ GFA(goldner_harary, {
     8,9,7,GFA_END})
 
 
-  /* proche d'un flower_snark 3 */
+  // proche d'un flower_snark 3
 GFA(triplex, {
     0,GFA_PATH,8,8,0,
     9,GFA_STAR,0,3,6,GFA_CUT,
@@ -196,7 +196,7 @@ GFA(jaws, {
     19,18,GFA_CUT,16,17,GFA_END})
 
 
-  /* proche d'un flower_snark 5 */
+  // proche d'un flower_snark 5
 GFA(starfish, {
     0,1,2,3,4,0,GFA_CUT,
     5,6,7,8,9,5,GFA_CUT,

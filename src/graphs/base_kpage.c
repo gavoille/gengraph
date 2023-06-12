@@ -37,29 +37,29 @@ int kpage(query* Q)
   case QUERY_INIT:
     SET_n(Q->param[0]);
     int u,p,q,t,z,k,c;
-    k=Q->param[1]; /* k=nombre de pages <= ceil{n/2} */
-    if(k<1) RET_n(0); /* il faut k>0 */
+    k=Q->param[1]; // k=nombre de pages <= ceil{n/2}
+    if(k<1) RET_n(0); // il faut k>0
     Q->k=(k<<1); // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,Q->k);
-    NALLOC(int,T,Q->n); /* T=arbre aléatoire */
+    NALLOC(int,T,Q->n); // T=arbre aléatoire
     /*
       On veut, pour chaque page p:
       rep[u][2p+0]=père1 de u
       rep[u][2p+1]=père2 de u
     */
 
-    for(p=q=0;p<k;p++,q++){ /* pour chaque page p=0...k-1. Attention! q=2*p */
-      Dyck(T,Q->n-1,1,DYCK_TREE); /* calcule un arbre DFS aléatoire T */
+    for(p=q=0;p<k;p++,q++){ // pour chaque page p=0...k-1. Attention! q=2*p
+      Dyck(T,Q->n-1,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
 
-      /* c=permutation circulaire aléatoire pour les noms de sommets */
-      if(p) c=randomu(Q->n); else c=0; /* aucune permutation pour p=0 */
+      // c=permutation circulaire aléatoire pour les noms de sommets
+      if(p) c=randomu(Q->n); else c=0; // aucune permutation pour p=0
 
-      /* calcule le père1 des sommets, le père dans T */
-      Q->rep[c][q]=-1; /* la racine n'a pas de père */
-      for(t=1;t<Q->n;t++) /* parcourt les sommets t de T selon le DFS, sauf la racine */
+      // calcule le père1 des sommets, le père dans T
+      Q->rep[c][q]=-1; // la racine n'a pas de père
+      for(t=1;t<Q->n;t++) // parcourt les sommets t de T selon le DFS, sauf la racine
         Q->rep[(t+c)%Q->n][q]=(T[t]+c)%Q->n;
 
-      /* calcule le père2 des sommets */
+      // calcule le père2 des sommets
 
       /* Principe: le sommet courant est t. Chaque fois qu'on démarre
          une nouvelle branche (t-T[t]>1), alors on parcourt les
@@ -68,16 +68,16 @@ int kpage(query* Q)
          est donc le prochain non-related de u). NB: On ne parcourt
          qu'au plus deux fois chacun des sommets. */
 
-      q++; /* pour le père2 */
-      Q->rep[c][q]=-1; /* la racine n'a pas de père */
-      for(t=1;t<Q->n;t++){ /* parcourt les sommets t de T selon le DFS, sauf la racine */
-        u=(t+c)%Q->n; /* u=sommet du graphe correspondant à t */
-        Q->rep[u][q]=-1; /* par défaut, pas de père2 */
-        if(t-T[t]>1){ /* ici t démarre une nouvelle branche */
-          z=t-1; /* z=dernier sommet de la branche précédante */
-          while(z!=T[t]){ /* z parcourt la branche précédante */
-            if(RANDbit()) Q->rep[(z+c)%Q->n][q]=u; /* ajoute un voisin vers u si coloré */
-            z=T[z]; /* z descend le long de la branche */
+      q++; // pour le père2
+      Q->rep[c][q]=-1; // la racine n'a pas de père
+      for(t=1;t<Q->n;t++){ // parcourt les sommets t de T selon le DFS, sauf la racine
+        u=(t+c)%Q->n; // u=sommet du graphe correspondant à t
+        Q->rep[u][q]=-1; // par défaut, pas de père2
+        if(t-T[t]>1){ // ici t démarre une nouvelle branche
+          z=t-1; // z=dernier sommet de la branche précédante
+          while(z!=T[t]){ // z parcourt la branche précédante
+            if(RANDbit()) Q->rep[(z+c)%Q->n][q]=u; // ajoute un voisin vers u si coloré
+            z=T[z]; // z descend le long de la branche
           }
         }
       }

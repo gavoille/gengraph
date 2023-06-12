@@ -17,7 +17,7 @@ enum {
 
 
 // Fonctions utilisées par plusieurs autres.
-// Elles devraient être supprimées : la factorisation doit être faite autrement.
+// Ce serait mieux de factoriser autrement.
 int load(query* Q);
 int gabriel(query* Q);
 

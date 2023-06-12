@@ -69,13 +69,13 @@ int sierpinski(query* Q)
     return 0;
 
   case QUERY_INIT:
-    if((b<3)||(n<1)) RET_n(0); /* graphe vide, graphe non défini */
+    if((b<3)||(n<1)) RET_n(0); // graphe vide, graphe non défini
     for(Q->n=b,k=2;k<=n;k++) Q->n=b*Q->n-b;
-    ALLOC2(Q->rep,Q->n,n+1); /* rep[t][k]=k-ème lettre du sommet t */
-    for(t=0;t<Q->n;t++){ /* calcule les noms */
+    ALLOC2(Q->rep,Q->n,n+1); // rep[t][k]=k-ème lettre du sommet t
+    for(t=0;t<Q->n;t++){ // calcule les noms
       x=t;
       k=r=0;
-      if(x<b) Q->rep[t][0]=x; /* un des b sommets du 1er cycle ? */
+      if(x<b) Q->rep[t][0]=x; // un des b sommets du 1er cycle ?
       else{
         x -= b;
         for(;;){
@@ -84,43 +84,43 @@ int sierpinski(query* Q)
           x -= b; r=x%b; x /= b;
         }
       }
-      Q->rep[t][n]=k+1-(n==0); /* longueur du mot, corrige si n=0 */
+      Q->rep[t][n]=k+1-(n==0); // longueur du mot, corrige si n=0
     }
     return 0;
 
   case QUERY_ADJ:
-    li=Q->rep[Q->i][n]; /* longueur de i */
-    lj=Q->rep[Q->j][n]; /* longueur de j */
-    /* propriété: si i<j, alors li<=lj */
+    li=Q->rep[Q->i][n]; // longueur de i
+    lj=Q->rep[Q->j][n]; // longueur de j
+    // propriété: si i<j, alors li<=lj
     if(lj<n) RET_a(0);
 
-    /* CAS 1 */
+    // CAS 1
     if((li==1)&&(n>1)&&(Q->rep[Q->j][0]==0)){
       x=Q->rep[Q->i][0];
       for(c=t=1;t<=n-2;t++) if(Q->rep[Q->j][t]!=x) { c=0; break; }
-      if(c){ /* c=vrai ssi j=0x^(n-2) */
+      if(c){ // c=vrai ssi j=0x^(n-2)
         if(Q->rep[Q->j][n-1]==x) RET_a(1);
         if(Q->rep[Q->j][n-1]==((x-1+b)%b)) RET_a(1);
       }
     }
 
-    /* calcule k=longueur du préfixe commun */
+    // calcule k=longueur du préfixe commun
     for(k=0;(k<li)&&(k<lj)&&(k<n);k++)
       if(Q->rep[Q->j][k]!=Q->rep[Q->i][k]) break;
 
-    /* CAS 2 */
+    // CAS 2
     if((li==n)&&(k==n-1)){
       x=Q->rep[Q->i][k];
       if(Q->rep[Q->j][k]==((x+1)%b)) RET_a(1);
       if(Q->rep[Q->j][k]==((x-1+b)%b)) RET_a(1);
     }
 
-    /* CAS 3 */
+    // CAS 3
     if((li==1)||(li==n)) RET_a(0);
     x=Q->rep[Q->i][li-1];
-    /* ici on a 1<|i|<n, |j|=n, et x=dernière lettre de i */
+    // ici on a 1<|i|<n, |j|=n, et x=dernière lettre de i
 
-  /* CAS 3.1 */
+  // CAS 3.1
   if(k==li){
     for(t=k;t<=n-2;t++) if(Q->rep[Q->j][t]!=((x+1)%b)) break;
     if(t>n-2){
@@ -129,7 +129,7 @@ int sierpinski(query* Q)
     }
   }
 
-  /* CAS 3.2 */
+  // CAS 3.2
   if((k==li-1)&&(Q->rep[Q->j][k]==((x+1)%b))){
     for(t=k+1;t<=n-2;t++) if(Q->rep[Q->j][t]!=x) break;
     if(t>n-2){
@@ -138,7 +138,7 @@ int sierpinski(query* Q)
     }
   }
 
-  RET_a(0); /* si i>j, alors on ne fait rien */
+  RET_a(0); // si i>j, alors on ne fait rien
   }
 
   return 1;

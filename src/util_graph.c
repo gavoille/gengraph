@@ -26,7 +26,7 @@ int fcmp_profile(int *const *P, int *const *Q)
 
   if(*A>*B) return -1; // si longueur(A)>longueur(B), alors A<B
   if(*A<*B) return 1; // si longueur(A)<longueur(B), alors A>B
-  /* ici, profils de même longueur n=A[0] */
+  // ici, profils de même longueur n=A[0]
 
   int n=*A; // surtout ne pas utiliser A[1]
 
