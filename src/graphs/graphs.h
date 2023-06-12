@@ -27,19 +27,19 @@
   est possible de renseigner Q->error. On s'aperçoit donc si une
   fonctionalité est codé en testant si le code retour est 0 ou 1.
 
-  Rem1: Plutôt que d'utiliser "return 0" à la fin de chaque "case", on
+  Rem1 : Plutôt que d'utiliser "return 0" à la fin de chaque "case", on
   pourrait mettre un "break" puis un "return 0" en dehors du "switch"
   avec aussi un "default: return 1". Cependant un "return" direct est
   plus rapide, ce qui peut être important pour QUERY_ADJ et QUERY_NAME
   par exemple.
 
-  Rem2: Attention aux subtilités de l'instruction "switch". Les
+  Rem2 : Attention aux subtilités de l'instruction "switch". Les
   différents "case" correspondent à des étiquettes comme un "goto". En
   particulier, les déclarations avec initialisation ne sont pas
-  valides juste après un "case". Une solution est de déplacer (plus
-  loin) la déclaration ou d'inserer une instruction (éventuellement
+  valides juste après un "case" (avant C23). Une solution est de déplacer
+  (plus loin) la déclaration ou d'inserer une instruction (éventuellement
   vide ";") entre le "case" et la déclaration, ou encore de créer un
-  block. Voici un résumé:
+  block. Voici un résumé :
 
     (incorrect)        (correct)          (correct)           (correct)
 
@@ -48,20 +48,20 @@
     ...;               k=42;              ...;                  ...;
                        ...;                                     }
 
-  Rem3: Il faut éviter de traiter l'erreur directement dans QUERY_INIT
+  Rem3 : Il faut éviter de traiter l'erreur directement dans QUERY_INIT
   avec FatalError(...) car les fonctions peuvent s'appeler en cascade, et
   on peut ne plus comprendre d'où vient l'erreur. C'est à l'appelant
   de gérer l'erreur (en récupérant le code d'erreur et en prenant la
   décision qui s'impose. Dans la plupart des cas on peut se contenter
   de renvoyer le graphe vide avec RET_n(0) si les paramètres sont
   incorrects. Si l'on souhaite renvoyer une erreur particulière on
-  peut (devrait) faire:
+  peut (devrait) faire :
 
     case QUERY_INIT:
       ...;
       if(...) RET_error(42);
       ...,
-  Les différentes fonctionnalités sont (pour Q->code):
+  Les différentes fonctionnalités sont (pour Q->code) :
 
     QUERY_INIT: détermine Q->n, initialise la fonction
     QUERY_END: termine la fonction
@@ -92,28 +92,31 @@
   encore utiliser la macro "TEST_n;" (le cas "Q->n=0" dans le
   "if(Q->n<1)" est important) permettant de générer le graphe vide
   sans rien faire d'autre surtout pour les graphes allouant de la
-  mémoire (Q->rep, Q->pos, ...) et qui nécessitent que Q->n>0.
+  mémoire (Q->rep, Q->pos...) et qui nécessitent que Q->n>0.
 
   Les graphes utilisant le tableau Q->rep[u] (représentation
   implicite) pour chaque sommet u devraient se terminer par la
-  libération des tableaux comme ceci:
+  libération des tableaux comme ceci :
 
     case QUERY_END:
-      return free_rep(Q),
+      return free_rep(Q);
+
   De même, les graphes géométriques qui utilisent le tableau Q->pos
-  devraient se terminer par leur libération comme ceci:
+  devraient se terminer par leur libération comme ceci :
 
     case QUERY_END:
-      return free_pos(Q),
-  Et si la fonction utilise les types de tableaux:
+      return free_pos(Q);
+
+  Et si la fonction utilise les types de tableaux :
 
     case QUERY_END:
-      return free_rep(Q)||free_pos(Q),
+      return free_rep(Q)||free_pos(Q);
+
   Pour les graphes géométriques, ce n'est pas la peine de définir
   QUERY_NAME. Les coordonnées des sommets pouvent être affichées par
   l'option -label -3.
 
-  Pour les graphes supportant l'option -fast, on devrait ajouter:
+  Pour les graphes supportant l'option -fast, on devrait ajouter :
 
   case QUERY_END:
       free_graph(Q->G); Q->G=NULL;

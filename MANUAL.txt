@@ -104,7 +104,7 @@ DESCRIPTION
          ``3-(5-(7 8))``. Toutefois ``3-5-(7 …)`` est correct, mais pas ``3-(5
          6)-7`` ni même ``(3 5)-6``. Les sommets isolés et les arêtes (ou les
          blocs d'arêtes) sont séparés par des espaces ou des sauts de
-         ligne. Une boucle sur un sommet ``i`` est codée par ``i-i``. Les
+         ligne. Une boucle sur un sommet i est codée par ``i-i``. Les
          arêtes multiples sont codées par la répétition d'une même arête,
          comme par exemple ``i-j i-j``, ou encore ``i-j-i`` (même convention
          pour les arcs ``i->j->i``).
@@ -131,8 +131,8 @@ DESCRIPTION
                 5   3
 
          Plus généralement, une famille de graphes peut être définie en
-         précédant chaque graphe par ``[n]`` où n est un entier unique
-         représentant l'identifiant du graphe.
+         précédant chaque graphe par ``[n]`` où ``n`` est un entier unique
+         déterminant l'identifiant du graphe.
 
          Ex : [17] 0-1 [22] 0->1->2->0
 
@@ -155,7 +155,15 @@ DESCRIPTION
            ``[[-output]] -``) ;
          • les effets des options de la section [[REQUÊTES]] ci-dessous
            s'appliquent aux graphes au sommet de la pile (principalement
-           /'/le/'/ graphe au sommet, mais parfois plusieurs).
+           /'/le/'/ graphe au sommet, mais parfois plusieurs) ;
+         • les options de la section [[RÉGLAGES COMMUNS]] plus bas
+           affectent les générations de graphes suivantes, et sont
+           écrasées par une nouvelle occurrence de la même option.
+
+         NB : on parle d'une pile de graphes, mais il s'agit en fait
+         d'une pile de requêtes, les graphes n'étant générés que
+         lorsque la requête est consommée par une opération telle que
+         [[``-check``]] ou ``-output``.
 
          Ex : gengraph -format dot-svg caterpillar 50 -output caterpillar.svg \
                 -label 2 path 30 -permute -output path.svg \
@@ -268,9 +276,8 @@ OPTIONS
               gengraph -html -help
               gengraph ? arbre
               gengraph ktree ?
-              gengraph gabriel
               gengraph ? hedron | tee
-              gengraph ? planaire | sed "s,\x1B\[[0-9;]*[a-zA-Z]\,,g" > planaires.txt
+              gengraph ? planaire | sed "s,\x1B\\[[0-9;]*[a-zA-Z]\,,g" > planaires.txt
 
          La dernière commande supprime les codes ANSI de formatage du manuel
          prévus pour le terminal, et enregistre le résultat dans un fichier.
@@ -1004,11 +1011,6 @@ OPTIONS
                L'algorithme de routage de u à v consiste simplement à
                router dans l'arbre de L qui minimise la distance de u à v.
 
-....  ``-output <fichier>``
-
-            Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
-            être ``-`` pour désigner la sortie standard.
-
 ....  ``-discard <n>``
 
             Supprime ``n`` graphes du sommet de la pile. Aucun effet ne
@@ -1019,12 +1021,64 @@ OPTIONS
 
             Duplique le graphe au sommet de la pile.
 
-            NB : le graphe n'étant normalement pas encore généré,
-            c'est une requête qui est dupliquée. Les graphes finaux
-            peuvent être différents selon la génération aléatoire
-            (l'utilisation du paramètre [[``-seed``]] au moment
-            de la génération peut permettre d'éviter cette
-            différence).
+            NB : le graphe n'étant le plus souvent pas encore généré, c'est
+            généralement juste une requête qui est dupliquée. Les graphes
+            finaux peuvent être différents selon la génération aléatoire.
+            L'utilisation de l'option [[``-seed``]] au moment de la
+            génération, ou de l'option [[``-gen``]] avant ``-dup``, peuvent
+            permettre d'éviter cette différence.
+
+....  ``-gen``
+
+            Lance la génération du graphe. Par la suite, il peut être
+            traité comme s'il venait d'être chargé avec [[load]].
+
+....  ``-output <fichier>``
+
+            Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
+            être ``-`` pour désigner la sortie standard.
+
+....  ``-visu``
+....  ``-visuh``
+
+         Raccourcis pour ``[[-format]] dot-pdf [[-output]] g.pdf`` et
+         ``-format html -output g.html``.
+
+         De plus, le fichier est ouvert (la variable d'environnement
+         ``FILE_OPENER`` peut être définie pour déterminer le programme
+         auquel fournir le chemin vers le fichier), et les paramètres
+         suivants sur la ligne de commande ne sont pas traités.
+
+         /!\Note :/!\ Ces deux options sont destinées à être supplantées
+         par [[``-visu2``]].
+
+....  ``-visu2 <fichier>``
+
+         Enregistre le graphe dans ``fichier``, en utilisant l'extension
+         pour déterminer le format à utiliser, qui peut être soit
+         ``html``, soit ``dot``, soit un dérivé de ``dot``
+         (voir [[``-format``]]).
+
+         De plus, le fichier est ouvert (la variable d'environnement
+         ``FILE_OPENER`` peut être définie pour déterminer le programme
+         auquel fournir le chemin vers le fichier), et les paramètres
+         suivants sur la ligne de commande ne sont pas traités.
+
+         /!\Note :/!\ Cette option est destinée à être renommée en ``-visu``
+         et à supplanter les options [[``-visu``]] et ``-visuh`` existantes.
+
+....  ``-maincc``
+
+         Affiche la composante connexe principale du graphe, les sommets
+         étant éventuellement renumérotés si le graphe n'est pas
+         connexe. C'est un raccourci pour ``[[-check maincc]] | gengraph
+         [[load]] - [[-fast]]``. Cet affichage est réalisé en temps
+         linéaire grâce à l'option ``-fast``. Les options
+         placées avant ``-maincc`` affectent le graphe initial alors que
+         celles placées après affectent la composante principale. Les
+         options ayant un effet pour les formats hors simple (comme
+         [[``-vsize``]] ou [[``-visu``]]) ne devraient être placées
+         qu'après cette option.
 
    RÉGLAGES COMMUNS
 
@@ -1549,13 +1603,12 @@ OPTIONS
 
             Produit l'affichage de la palette des couleurs utilisées
             pour un graphe plutôt que le graphe lui-même. Cela permet en
-            particulier de savoir combien de couleur ont été utilisées.
+            particulier de savoir combien de couleurs ont été utilisées.
             La palette est générée en affichant au format DOT un graphe
             particulier où les sommets (représentés par un rectangle)
             sont les couleurs utilisées. Utilisez -visu pour visualiser
-            la palette sous forme pdf. Le nom des sommets correspond à
-            la lettre de la couleur de base comme spécifié par -vcolor
-            pal.
+            la palette. Le nom des sommets correspond à la lettre de la
+            couleur de base comme spécifié par -vcolor pal.
 
             Ex1 : gengraph gabriel 50 -vcolor degm -vcolor list
             (génère la palette utilisée pour ce graphe de Gabriel)
@@ -1572,49 +1625,6 @@ OPTIONS
          que par défaut elle est fixe (c-à-d identique pour tous les
          sommets). Cette option n'a d'effet qu'avec le format DOT (et
          ses variantes). Elle peut être combinée avec -vcolor.
-
-....  ``-visu``
-....  ``-visuh``
-
-         Raccourcis pour ``[[-format]] dot-pdf [[-output]] g.pdf`` et
-         ``-format html -output g.html``.
-
-         De plus, le fichier est ouvert (la variable d'environnement
-         ``FILE_OPENER`` peut être définie pour déterminer le programme
-         auquel fournir le chemin vers le fichier), et les paramètres
-         suivants sur la ligne de commande ne sont pas traités.
-
-         /!\Note :/!\ Ces deux options sont destinées à être supplantées
-         par [[``-visu2``]].
-
-....  ``-visu2 <fichier>``
-
-         Enregistre le graphe dans ``fichier``, en utilisant l'extension
-         pour déterminer le format à utiliser, qui peut être soit
-         ``html``, soit ``dot``, soit un dérivé de ``dot``
-         (voir [[``-format``]]).
-
-         De plus, le fichier est ouvert (la variable d'environnement
-         ``FILE_OPENER`` peut être définie pour déterminer le programme
-         auquel fournir le chemin vers le fichier), et les paramètres
-         suivants sur la ligne de commande ne sont pas traités.
-
-         /!\Note :/!\ Cette option est destinée à être renommée en ``-visu``
-         et à supplanter les options [[``-visu``]] et ``-visuh``
-         existantes.
-
-....  ``-maincc``
-
-         Affiche la composante connexe principale du graphe, les sommets
-         étant éventuellement renumérotés si le graphe n'est pas
-         connexe. C'est un raccourci pour ``[[-check maincc]] | gengraph
-         [[load]] - [[-fast]]``. Cet affichage est réalisé en temps
-         linéaire grâce à l'option ``-fast``. Les options
-         placées avant ``-maincc`` affectent le graphe initial alors que
-         celles placées après affectent la composante principale. Les
-         options ayant un effet pour les formats hors simple (comme
-         [[``-vsize``]] ou [[``-visu``]]) ne devraient être placées
-         qu'après cette option.
 
 ....  ``-dot <option> [<paramètres>]``
 
@@ -1684,8 +1694,8 @@ OPTIONS
           d'attributs que l'on veut. Chaque option ``-dot attr``
           écrase la valeur précédente.
 
-          /!\Attention :/!\ l'ajout d'attributs
-          d'arêtes peut provoquer la création de multi-arêtes.
+          /!\Attention :/!\ l'ajout d'attributs d'arêtes peut provoquer
+          la création de multi-arêtes.
 
           Ex : gengraph tree 20 -dot attr "0 [color=red]; 0--1 [color=blue];" -visu
 
@@ -3620,43 +3630,43 @@ GRAPHES
 ....  load <fichier>[:<intervalle>]
 ....  loadc <fichier>[:<intervalle>]
 
-         Graphe défini à partir du fichier "fichier" ou de l'entrée
-         standard si fichier vaut "-". Si "fichier" est une famille de
-         graphes, alors il est possible d'utiliser la variante
-         "fichier:intervalle" pour préciser l'identifiant du graphe souhaité
+         Graphe défini à partir du fichier ``fichier`` ou de l'entrée
+         standard si ``fichier`` vaut ``-``. Si le fichier contient une famille
+         de graphes, alors il est possible d'utiliser la variante
+         ``fichier:intervalle`` pour préciser l'identifiant du graphe souhaité
          (sinon c'est le premier graphe de la famille qui sera
          considéré). Le graphe (ou la famille) doit être au format
          simple, les sommets numérotés par des entiers positifs. Les
-         caractères situés sur une ligne après "//" sont ignorés, ce qui
+         caractères situés sur une ligne après ``//`` sont ignorés, ce qui
          permet de mettre des commentaires.
 
-         Le temps et l'espace nécessaire au chargement du graphe sont
-         linéaires en la taille du fichier (si "fichier" est une famille de
-         graphes, le fichier est entièrement lu). Cependant, pour la
-         génération à proprement parlée du graphe final, qui peut
-         comprendre l'option -not par exemple, toutes les arêtes
+         Le temps et l'espace nécessaires au chargement du graphe sont
+         linéaires en la taille du fichier (si le fichier contient une
+         famille de graphes, il est entièrement lu). Cependant, pour la
+         génération à proprement parler du graphe final, qui peut
+         comprendre l'option [[``-not``]] par exemple, toutes les arêtes
          potentielles, soit O(n²), sont passées en revue pour être
-         testées. La variante "loadc" (pour "load & check") permet une
-         génération plus rapide lorsqu'utilisée avec -check (ou les
-         alias utilisant -check, comme -maincc par exemple). Elle permet
+         testées. La variante loadc (pour « load & check ») permet une
+         génération plus rapide lorsqu'utilisée avec [[``-check``]] (ou les
+         alias utilisant ``-check``, comme [[``-maincc``]] par exemple). Elle permet
          de passer directement de l'étape de chargement du graphe à
          l'étape du test de l'algorithme en sautant la phase de
          génération des arêtes. En contre-partie, le graphe n'est pas
-         affiché et les options comme -not, -permute, -delv, -dele,
-         etc. n'ont plus d'effet. La variante "loadc <...>" est environ
-         20 % plus rapide que "load <...> -fast".
+         affiché et les options comme ``-not``, [[``-permute``]], [[``-delv``]], [[``-dele``]],
+         etc. n'ont plus d'effet. La variante loadc est environ
+         20 % plus rapide que ``load <...> [[-fast]]``.
 
          Pour charger un graphe au format DOT, on peut utiliser le script
-         dot2gen.awk en amont, comme dans l'exemple suivant :
+         ``dot2gen.awk`` en amont, comme dans l'exemple suivant :
 
          !!! nop fichier.dot | awk -f dot2gen.awk | gengraph load -
 
-         Le filtre nop de Graphviz, qui est recommandé mais pas
+         Le filtre ``nop`` de Graphviz, qui est recommandé mais pas
          nécessaire, permet de standardiser le format DOT initial. Il
-         transforme par exemple les expressions du type "a--{b;c;}" en
-         "a--b;a--c;".
+         transforme par exemple les expressions du type ``a--{b;c;}`` en
+         ``a--b;a--c;``.
 
-         Notez que la suite d'options ``load <fichier> -fast -format dot-<type>``
+         Notez que la suite d'options ``load <fichier> -fast [[-format]] dot-<type>``
          permet de convertir ``fichier`` au format ``type`` souhaité. Ce graphe
          active l'option [[``-directed``]] si ``fichier`` contient au moins un
          arc. Dans ce cas, l'option ``-undirected`` n'aura pas d'effet.

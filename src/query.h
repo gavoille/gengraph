@@ -64,15 +64,15 @@ struct _query {
 
   /* utilisés pour une valeur de retour */
 
-  int error; // code d'erreur, 0 si tout est ok, >0 sinon
+  graph* G; // graphe complet ou partiel
   int n; // nombre de sommets du graphe
   int a; // adjacence : est-ce que i est voisin de j ?
   char name[NAMEMAX]; // nom du sommet i
   int **rep; // pour la représentation implicite du graphe
   double **drep; // comme rep mais avec des doubles
   int k; // pour la taille maximum de rep[u] ou drep[u]
-  int *wrap; // tableau annexe (cf. grid, rpartite, permutation,...)
-  graph* G; // graphe complet ou partiel
+  int *wrap; // tableau annexe (cf. grid, rpartite, permutation...)
+  int error; // code d'erreur, 0 si tout est ok, >0 sinon
 
   /* pas encore utilisés
 

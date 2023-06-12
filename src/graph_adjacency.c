@@ -1195,9 +1195,8 @@ int free_pos(query* Q)
   passé, 1 sinon.
 */
 {
-  free(Q->pos);
+  free(Q->pos), Q->pos=NULL;
   free(SETT.xSeed); free(SETT.ySeed);
-  Q->pos=NULL;
   SETT.xSeed=SETT.ySeed=NULL;
   return 0;
 }

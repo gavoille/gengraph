@@ -190,6 +190,16 @@ bool ParseQueryMiscOptions(query * Q)
       if (SETT.normPoly < 3) SETT.norm = NORM_L2;
     }
 
+  } CASE_ARG("-gen") {
+    int oldFormat = SETT.format;
+    SETT.format = F_no;
+    CHECK.mode = CHECK_ON;
+    GeneratorCore(Q);
+    Q->G = GRAPH.GF;
+    Q->fast = true;
+    SETT.format = oldFormat;
+    CHECK.mode = CHECK_OFF;
+
   } else {
     return false; // aucune option correspondante
   }

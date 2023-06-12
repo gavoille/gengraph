@@ -5,10 +5,6 @@
 #include <sys/time.h>
 
 
-#define GRAPH_PDF  "g.pdf"  // nom du graphe de sortie par défaut
-#define GRAPH_HTML "g.html" // nom du graphe de sortie HTML par défaut
-
-
 cli_data CLI = {};
 
 
@@ -57,8 +53,8 @@ void FatalError(int errorCode, ...)
       "paramètre de -xy non reconnu.",
       "option « %s » non reconnue.",
       "espace mémoire insuffisant.",
-      "cette version de l'application ne prend pas en charge l'empilement de plus de %d requêtes\n"
-      "   (dépassement avec le paramètre n° %d « %s »).",
+      "cette version de l'application ne prend pas en charge l'empilement de plus de\n"
+      "   %d requêtes de graphes (dépassement avec le paramètre n° %d « %s »).",
       "format de sortie inconnu.",
       "paramètre incorrect.",
       "ouverture du fichier « %s » impossible.",
@@ -89,7 +85,7 @@ void FatalError(int errorCode, ...)
       "loadc devrait être suivi d'une option -check.",
     // 31
       "le graphe doit être simple et non orienté, essayez -check info.",
-      "problème dans la génération du graphe.",
+      "---- inutilisé ----",
       "dépassement arithmétique.",
       "processus enfant « %s » terminé avec le code d'erreur %d.",
       "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",

@@ -17,15 +17,19 @@ query *new_query(void)
 }
 
 query *clone_query(query const *Q)
-/* Clone une requête (avant qu'elle ait commencée à être traitée. */
+/* Clone une requête (avant qu'elle ait commencé à être traitée). */
 {
   NALLOC(query, Q2, 1);
   *Q2 = *Q;
+
+  if (Q->pos != NULL) ALLOCZ(Q2->pos, Q2->n, Q->pos[_i]);
 
   ALLOC(Q2->param, Q2->paramLen);
   memcpy(Q2->param, Q->param, Q2->paramLen * sizeof(*Q2->param));
   ALLOC(Q2->dparam, PARMAX);
   memcpy(Q2->dparam, Q->dparam, PARMAX * sizeof(*Q2->dparam));
+
+  if (Q->G != NULL) Q2->G = GraphCopy(Q->G);
 
   return Q2;
 }
@@ -33,6 +37,7 @@ query *clone_query(query const *Q)
 void free_query(query* Q)
 {
   if(Q==NULL) return;
+  free(Q->pos);
   free(Q->param);
   free(Q->dparam);
   free(Q->sparam);

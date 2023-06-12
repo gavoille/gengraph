@@ -237,7 +237,7 @@ int mikado(query* Q)
     }while(v);
     SET_n(n);
     int const m=(n+1)*(n+2)/2; // nombre maximum de points
-    REALLOC(Q->pos,m);
+    ALLOC(Q->pos,m);
     return 1;
 
   case QUERY_ADJ:

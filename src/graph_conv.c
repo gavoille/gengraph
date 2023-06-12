@@ -241,41 +241,35 @@ list *File2List(cstring file)
   FILE *f;
   int range[CMDMAX]={2,R_TRUE}; // par défaut : range toujours vrai
 
-  /* TODO : si file commence par " ", alors file représente le graphe
-     lui-même (pour future option -add/-del). Par exemple, file="
-     5-6,7-8-0". Dans ce cas on écrit un fichier temporaire avec "5-6
-     7-8-0" et on continue normalement. On détruit ensuite ce
+  /* si file commence par "\0", alors ce qui suit représente le graphe
+     lui-même (pour future option -add/-del). Par exemple,
+     file="\05-6 7-8-0". Dans ce cas on écrit un fichier temporaire avec
+     "5-6 7-8-0" et on continue normalement. On détruit ensuite ce
      fichier. NB : le contenu de file est modifié. */
-  /*
-    string s;
-    if(file[0]==' '){
-    for(v=0; v<strlen(file); v++) if(file[v]==',') file[v]=' ';
-    s=strdup("/tmp");
-    f=fopen(s,"rw");
-    fputs(f,file);
-    rewind(f); // pas la peine de fermer le fichier
-    file=s;
-  }
-  */
-
-  // ouverture du fichier : file ou file:range
-
-  f=strcmp(file,"-")? fopen(file,"r"):stdin;
-  if(f==NULL){ // on n'a pas réussi à ouvrir file
-    cstring r=strchr(file,':');
-    if(r==NULL) FatalError(7,file); // est-ce file:range ?
-    char file2[r-file+1];
-    sprintf(file2,"%.*s",(int)(r-file),file);
-    f=strcmp(file2,"-")? fopen(file2,"r"):stdin;
-    if(f==NULL) FatalError(7,file); // on n'a pas réussi à ouvrir file
-    ReadRange(r+1,range); // lecture du range
-  }
-
-  if(f==stdin){ // stdin est non-seekable, à la place on utilise un fichier temporaire
+  if(file[0]=='\0'){
     f=tmpfile();
-    int c;
-    while ((c=fgetc(stdin))!=EOF) fputc(c,f);
+    fputs(file+1,f);
     rewind(f);
+
+  }else{
+    // ouverture du fichier : file ou file:range
+    f=strcmp(file,"-")? fopen(file,"r"):stdin;
+    if(f==NULL){ // on n'a pas réussi à ouvrir file
+      cstring r=strchr(file,':');
+      if(r==NULL) FatalError(7,file); // est-ce file:range ?
+      char file2[r-file+1];
+      sprintf(file2,"%.*s",(int)(r-file),file);
+      f=strcmp(file2,"-")? fopen(file2,"r"):stdin;
+      if(f==NULL) FatalError(7,file); // on n'a pas réussi à ouvrir file
+      ReadRange(r+1,range); // lecture du range
+    }
+
+    if(f==stdin){ // stdin est non-seekable, à la place on utilise un fichier temporaire
+      f=tmpfile();
+      int c;
+      while ((c=fgetc(stdin))!=EOF) fputc(c,f);
+      rewind(f);
+    }
   }
 
   list *T; // tête de la liste
@@ -287,46 +281,48 @@ list *File2List(cstring file)
   // lecture du fichier
 
   char c2[2];
-  unsigned v; // valeur lue
+  int v; // valeur lue ; %u accepte les valeurs négatives, on les proscrit
   long p; // position dans le fichier f
   int n=0; // nb de graphes dans la famille
-  int t=-1; // t<0 si on n'est pas dans un groupe
+  int t=-1; // t<0 si on n'est pas dans un groupe, t=-2 si on vient de sortir d'un groupe
   bool read=true; // pour InRange(), par défaut on lit tout
 
   #define fscanf_from(f,p,...) (fseek(f,p,SEEK_SET), fscanf(f,__VA_ARGS__))
   fscanf(f," ");
   while(!feof(f)){
     p=ftell(f);
-    ; // saute les "//"
     if(fscanf(f,"//%*[^\n] "), ftell(f)>=p+2){ // on a lu au moins 2 caractères -> commentaire
-    }else if(fscanf_from(f,p,"[%u ]",&v)>0){ // remarque : devant %u, les espaces sont déjà sautées
+    }else if(fscanf_from(f,p,"[%d ]",&v)>0 && v>=0){ // remarque : devant %d, les espaces sont déjà sautées
       read=InRange(v,range);
       if(read){ L=Insert(P=L,v,T_ID); n++; }
     }else if(!read){
       fscanf_from(f,p," %*c"); // lit au moins un caractère
-    }else if(t<0 && fscanf_from(f,p,"-%u",&v)>0) L=Insert(P=L,v,T_EDGE);
-    else if(t<0 && fscanf_from(f,p,"->%u",&v)>0) L=Insert(P=L,v,T_ARC);
-    else if(t<0 && fscanf_from(f,p,"- (%u",&v)>0){
+    }else if(t==-1 && fscanf_from(f,p,"-%d",&v)>0 && v>=0) L=Insert(P=L,v,T_EDGE);
+    else if(t==-1 && fscanf_from(f,p,"->%d",&v)>0 && v>=0) L=Insert(P=L,v,T_ARC);
+    else if(t==-1 && fscanf_from(f,p,"- (%d",&v)>0 && v>=0){
       L=Insert(P=L,v,T_OPENE);
       p=ftell(f);
-      if(fscanf(f," %1[)]",c2)>0) t=-1;
+      if(fscanf(f," %1[)]",c2)>0) t=-2;
       else{ t=T_EDGE; fseek(f,p,SEEK_SET); }
-    }else if(t<0 && fscanf_from(f,p,"-> (%u",&v)>0){
+    }else if(t==-1 && fscanf_from(f,p,"-> (%d",&v)>0 && v>=0){
       L=Insert(P=L,v,T_OPENA);
       p=ftell(f);
-      if(fscanf(f," %1[)]",c2)>0) t=-1;
+      if(fscanf(f," %1[)]",c2)>0) t=-2;
       else{ t=T_ARC; fseek(f,p,SEEK_SET); }
-    }else if(fscanf_from(f,p,"%u",&v)>0){
+    }else if(fscanf_from(f,p,"%d",&v)>0 && v>=0){
       p=ftell(f);
-      if(t>=0 && fscanf(f," %1[)]",c2)>0){ L=Insert(P=L,v,t); t=-1; }
-      else{ L=Insert(P=L,v,(t<0)?T_NODE:t); fseek(f,p,SEEK_SET); }
+      if(t>=0 && fscanf(f," %1[)]",c2)>0){
+        L=Insert(P=L,v,t); t=-2;
+      }else{
+        L=Insert(P=L,v,(t<0)?T_NODE:t);
+        fseek(f,p,SEEK_SET);
+        if(t<-1) t=-1;
+      }
     }else{
-      // on n'a rien trouvé : est-ce une erreur de format ?
-      fscanf_from(f,p," ");
-      if(feof(f)) continue; // ok si ' ' ou '\n'
+      // on n'a rien trouvé : mauvais format
       cmd_string word;
       fscanf_from(f,p,"%s",word.s);
-      FatalError(28,p,word.s); // mauvais format sinon
+      FatalError(28,p,word.s);
     }
     fscanf(f," ");
   }

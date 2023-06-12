@@ -23,6 +23,9 @@ int GenVertices(query const* Q)
   int const n = Q->n;
   int i,j,r=n; // r=n-(nb de sommets supprimés)
 
+  ALLOCZ(GRAPH.V,n,0);  // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
+  ALLOC(GRAPH.VF,n);    // GRAPH.VF[j]=indice du j-ème sommet non supprimé
+
   // suppression de sommets
   if(Q->delv_n>0){ // on supprime exactement Q->delv_n sommets
     for(i=0;i<n;i++) GRAPH.VF[i]=i; // on va se servir temporairement de GRAPH.VF
@@ -44,7 +47,9 @@ int GenVertices(query const* Q)
 
   // réajuste le tableau GRAPH.VF à la taille minimum
   if(r!=n) REALLOC(GRAPH.VF,r);
-  if(Q->permute) Permute(GRAPH.V,Q->n);
+
+  // si on souhaite les labels d'origine, on ne permute rien
+  if(Q->permute && abs(SETT.label)!=1) Permute(GRAPH.V,n);
 
   // ne rien faire si SETT.shift=0
   if(SETT.shift>0)
@@ -65,9 +70,16 @@ void GeneratorCore(query* Q)
      éventuelle de sommets, lit le graphe Q->G si adj=load, détermine
      Q->pos.(x,y) si graphe géométrique */
 
-  Q->code=QUERY_INIT; Q->seed=SETT.seed; // seed au moment de l'initialisation du graphe
-  if(Q->adj(Q)&&(Q->error)) FatalError(Q->error); // exécute l'init, vérifie code erreur
-  if(Q->n<0) Q->n=0; // ne devrait jamais arriver
+  if(Q->adj!=NULL){
+    Q->code=QUERY_INIT; Q->seed=SETT.seed; // seed au moment de l'initialisation du graphe
+    if(Q->adj(Q)&&(Q->error)) FatalError(Q->error); // exécute l'init, vérifie code erreur
+    assert(Q->n>=0);
+
+  }else{ // cas d'un graphe déjà chargé : on saute l'initialisation puis on utilise load
+    adjacency_t load;
+    Q->adj=&load;
+    assert(Q->G!=NULL);
+  }
 
   if(Q->loadc){
     /* Dans le cas Q->loadc on ne fait pas adj(Q) avec QUERY_END,
@@ -78,10 +90,7 @@ void GeneratorCore(query* Q)
     return; // saute la génération d'arêtes
   }
   if(SETT.pos && Q->pos==NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
-  if(abs(SETT.label)==1) Q->permute=false; // si on souhaite les labels d'origine, on ne permute rien
 
-  ALLOCZ(GRAPH.V,Q->n,0);  // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
-  ALLOC(GRAPH.VF,Q->n);    // GRAPH.VF[j]=indice du j-ème sommet non supprimé
   GRAPH.NF=GenVertices(Q); // initialise GRAPH.V[i], GRAPH.VF[i] et renvoie GRAPH.NF=#sommets final
   ALLOC(GRAPH.INC,Q->n);   // GRAPH.INC[i]=1 ssi i possède un voisin, 0 si sommet isolé
   for(j=0;j<GRAPH.NF;j++) GRAPH.INC[GRAPH.VF[j]]=0; // au départ que des sommets isolés (=deg 0)

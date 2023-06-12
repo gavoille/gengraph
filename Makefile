@@ -154,11 +154,15 @@ install: all
 			[ "$${INSTALL_DOCPATH:0:1}" = "/" ] || INSTALL_DOCPATH="$$PWD/$$INSTALL_DOCPATH"
 		fi
 	fi
-	LANG=$${LANG%%_*}
+	LANG_1=$${LANG%%.*} LANG_2=$${LANG%%_*}
 	DOC_FILES=_build/gengraph.html
 	for file in README.md LICENSE.md; do
-		if [ -f "$${file%.*}.$$LANG.$${file##*.}" ]; then
-			DOC_FILES="$$DOC_FILES $${file%.*}.$$LANG.$${file##*.}"
+		file1="$${file%.*}.$$LANG_1.$${file##*.}"
+		file2="$${file%.*}.$$LANG_2.$${file##*.}"
+		if [ -f "$$file1" ]; then
+			DOC_FILES="$$DOC_FILES $$file1"
+		elif [ -f "$$file2" ]; then
+			DOC_FILES="$$DOC_FILES $$file2"
 		else
 			DOC_FILES="$$DOC_FILES $$file"
 		fi

@@ -1,168 +1,170 @@
 HISTORIQUE
 
    v1.2, octobre 2007 :
-      - Première version.
+      - Voici GenGraph.
 
    v1.3, octobre 2008 :
-      - Options : ``-shift``, ``-width``.
-      - Correction d'un bug pour les graphes de permutation.
+      - Options : [[``-shift``]], [[``-width``]].
+      - Correction d'un bug pour les graphes de [[permutation]].
       - Accélération du test d'ajacence pour les arbres, de O(n) à O(1),
         grâce à la représentation implicite.
-      - Nouveaux graphes : outerplanar, sat.
+      - Nouveaux graphes : [[outerplanar]], [[sat]].
 
    v1.4, novembre 2008 :
       - Nouveaux formats de sortie : matrix, smatrix, list.
-      - Nouveau graphe : kout.
-      - Correction d'un bug dans l'option ``-width``.
-      - Correction d'un bug dans la combinaison ``-format -shift -delv``.
+      - Nouveau graphe : [[kout]].
+      - Correction d'un bug dans l'option [[``-width``]].
+      - Correction d'un bug dans la combinaison ``[[-format]] [[-shift]] [[-delv]]``.
 
    v1.5, décembre 2008 :
-      - Correction d'un bug dans tree lorsque n=1.
+      - Correction d'un bug dans [[tree]] lorsque n=1.
 
    v1.6, décembre 2009 :
-      - Nouveaux graphes : rpartite, bipartite.
+      - Nouveaux graphes : [[rpartite]], [[bipartite]].
 
    v1.7, janvier 2010 :
       - Nouveaux graphes : icosa, dodeca, rdodeca, cubocta, geo,
-        wheel, cage, headwood, pappus, mcgee, levi, butterfly,
-        hexagon, whexagone, arytree, binary, ktree, tw, kpath,
-        pw, arboricity, wagner, mobius, tutte-coexter, paley.
-      - Nouveau format de sortie : ``-format dot``.
-      - Nouvelles options : ``-header``, ``-h``, ``-redirect``, ``-dotpdf``.
-      - Correction d'un bug dans kout, et dans tree lorsque n=0.
-      - Tree devient un cas particulier d'arboricity.
+        [[wheel]], [[cage]], headwood, [[pappus]], [[mcgee]], levi, [[butterfly]],
+        [[hexagon]], [[whexagon]], [[arytree]], [[binary]], [[ktree]], [[tw]], [[kpath]],
+        [[pw]], [[arboricity]], [[wagner]], [[mobius]], [[tutte-coexter]], [[paley]].
+      - Nouveau format de sortie : ``[[-format]] dot``.
+      - Nouvelles options : [[``-header``]], ``-h``, [[``-redirect``]], ``-dotpdf``.
+      - Correction d'un bug dans [[kout]], et dans [[tree]] lorsque n=0.
+      - tree devient un cas particulier d'[[arboricity]].
       - Aide intégrée pour les paramètres des graphes.
 
    v1.8, juillet 2010 :
-      - Nouveaux graphes : chvatal, grotzsch, debruijn, kautz
-        gpstar, pstar, pancake, nauru, star, udg, gpetersen,
-        mobius-kantor, desargues, durer, prism, franklin,
-        gabriel, thetagone, td-delaunay, yao, theta, dtheta.
-      - Suppression du graphe geo (remplacé par udg).
-      - Nouvelles options : ``-pos``, ``-norm``, ``-label``, ``-dotfilter``.
-      - Nouvelle famille d'options : ``-xy file/noise/scale/seed``
-      - Définition plus compacte dodeca (non explicite).
+      - Nouveaux graphes : [[chvatal]], [[grotzsch]], [[debruijn]], [[kautz]],
+        [[gpstar]], [[pstar]], [[pancake]], [[nauru]], [[star]], [[udg]], [[gpetersen]],
+        [[mobius-kantor]], [[desargues]], [[durer]], [[prism]], [[franklin]],
+        [[gabriel]], [[thetagone]], [[td-delaunay]], [[yao]], [[theta]], [[dtheta]].
+      - Suppression du graphe geo (remplacé par [[udg]]).
+      - Nouvelles options : [[``-pos``]], [[``-norm``]], [[``-label``]], ``-dotfilter``.
+      - Nouvelle famille d'options : ``[[-xy]] file/noise/scale/seed``.
+      - Définition plus compacte de dodeca (non explicite).
       - Utilisation du générateur ``random()`` plutôt que ``rand()``,
         pour garantir une meilleure génération de valeurs aléatoires.
-      - Correction d'un bug dans ``-format standard`` qui provoquait une erreur.
+      - Correction d'un bug dans ``[[-format]] standard`` qui provoquait une erreur.
       - Correction d'un bug dans kneser pour k=0, n=0 ou k>n/2.
       - Nouveaux formats : ``-format dot<type>``, ``-format xy``.
       - Suppression de ``-dotpdf`` (qui est maintenant : ``-format dotpdf``).
-      - Labeling pour : gpetersen, gpstar, pstar, pancake, interval,
-        permutation.
+      - Labeling pour : gpetersen, gpstar, pstar, pancake, [[interval]],
+        [[permutation]].
 
    v1.9, août 2010 :
-      - Renommage de ``-h`` en ``-list``.
-      - Renommage de ``-xy file`` en ``-xy load``.
-      - Centrage des positions sur le barycentre des graines (``-xy seed``).
-      - Nouvelles options : ``-star``, ``-visu``, ``-xy round``.
+      - Renommage de ``-h`` en [[``-list``]].
+      - Renommage de ``-xy file`` en [[``-xy load``]].
+      - Centrage des positions sur le barycentre des graines ([[``-xy seed``]]).
+      - Nouvelles options : [[``-star``]], [[``-visu``]], [[``-xy round``]].
       - Les graphes peuvent être stockés en mémoire, sous la forme d'une liste
-        d'adjacence grâce à l'option ``-check``.
-      - Généralisation de ``-delv p`` avec p<0.
-      - Nouveaux graphes : caterpillar, hajos, hanoi, sierpinski, sunlet, load.
+        d'adjacence grâce à l'option [[``-check``]].
+      - Généralisation de [[``-delv <p>``]] avec p<0.
+      - Nouveaux graphes : [[caterpillar]], [[hajos]], [[hanoi]], [[sierpinski]], [[sunlet]], [[load]].
       - Labeling pour : hanoi, sierpinski.
       - Aide sur toutes les options (nécessitant au moins un paramètre)
         et non plus seulement pour les graphes.
-      - Nouvelle famille d'options : ``-vcolor deg/degr/pal``.
+      - Nouvelle famille d'options : ``[[-vcolor]] deg/degr/pal``.
       - Correction d'un bug pour l'aide dans le cas de commande
         préfixe (ex : pal & paley).
 
    v2.0, septembre 2010 :
-      - Nouvelles options : ``-vcolor degm/list/randg``, ``-xy unique/permutation``,
-        ``-check bfs``, ``-algo iso/sub``.
-      - L'option ``-xy round p`` admet des valeurs négatives pour p.
-      - Les options "load file" et ``-xy load file`` permettent la
-        lecture à partir de l'entrée standard en mettant
-        file="-", la lecture de famille de graphes, et supporte les commentaires.
-      - Les formats list/matrix/smatrix utilisent un espace
-        linéaire O(n+m) contre O(n²) auparavant.
+      - Nouvelles options : ``[[-vcolor]] degm/list/randg``, ``[[-xy]] unique/permutation``,
+        [[``-check bfs``]], ``-algo iso/sub``.
+      - L'option [[``-xy round <p>``]] admet des valeurs négatives pour p.
+      - Le graphe ``[[load]] <fichier>`` et l'option ``[[-xy load]] <fichier>``
+        prennent en charge la lecture à partir de l'entrée standard (en
+        donnant ``-`` comme nom de fichier), la lecture de famille de graphes,
+        et les commentaires.
+      - Les formats list/matrix/smatrix utilisent un espace linéaire O(n+m)
+        contre O(n²) auparavant.
       - Les sommets sur le bord (graphes géométriques) ne sont plus coupés
-        (bounding-box (bb) plus grandes).
-      - Nouveaux graphes : kpage, outerplanar n (=kpage n 1), rng, nng
-        fritsch, soifer, gray, hajos (qui avait été défini mais non
-        implémenté !), crown, moser, tietze, flower_snark, markstrom,
-        clebsch, robertson, kittell, rarytree, rbinary, poussin, errera
-      - Les graphes de gabriel (et rng, nng) dépendent maintenant de ``-norm``.
-      - "wheel n" a maintenant n+1 sommets, et non plus n.
+        (boîtes englobantes plus grandes).
+      - Nouveaux graphes : [[kpage]], [[outerplanar n]] (=kpage n 1), [[rng]], [[nng]]
+        [[fritsch]], [[soifer]], [[gray]], [[hajos]] (qui avait été défini mais pas
+        implémenté !), [[crown]], [[moser]], [[tietze]], [[flower_snark]], [[markstrom]],
+        [[clebsch]], [[robertson]], [[kittell]], [[rarytree]], [[rbinary]], [[poussin]], [[errera]].
+      - Les graphes de [[gabriel]] (ainsi que rng et nng) dépendent maintenant de [[``-norm``]].
+      - [[wheel n]] a maintenant n+1 sommets, et non plus n.
       - Aide intégrée améliorée avec ``?``.
-        Ex : gengraph tutte ? / -visu ?
+        Ex : gengraph tutte ? ; gengraph -visu ?
       - Les options ``-help`` et ``?`` permettent la recherche d'un mot clef.
-        Ex : gengraph -help planaire / ? arbre
-      - Description plus compacte de tutte (et des graphes à partir d'un tableau).
-      - Correction d'un bug pour rpartite (qui ne marchait pas).
+        Ex : gengraph -help planaire ; gengraph ? arbre
+      - Description plus compacte de [[tutte]] (et des graphes à partir d'un tableau).
+      - Correction d'un bug pour [[rpartite]] (qui ne marchait pas).
 
    v2.1, octobre 2010 :
       - Nouvelles options :
-        ``-check degenerate/gcolor/edge/dfs/ps1/paths/paths2/iso/sub/minor/isub``,
-        ``-filter minor/sub/iso/vertex/edge/degenerate/ps1``,
+        ``[[-check]] degenerate/gcolor/edge/dfs/ps1/paths/paths2/iso/sub/minor/isub``,
+        ``[[-filter]] minor/sub/iso/vertex/edge/degenerate/ps1``,
         ``-filter degmax/degmin/deg/gcolor/component/radius/girth/diameter``,
         ``-filter cut-vertex/biconnected/isub/all/minor-inv/isub-inv/sub-inv``.
       - Suppression de ``-algo iso/sub`` : l'option ``-algo`` est réservée à la mise
         au point de ``-check``.
-      - Extension de ``-label b`` à b=2 qui force l'affiche des noms
-        sous forme d'entiers même avec ``-permute``.
-      - Correction d'un bug pour house (qui ne marchait pas).
-      - Nouveau graphe : windmill.
+      - Extension de [[``-label <b>``]] à b=2 qui force l'affiche des noms
+        sous forme d'entiers, même avec [[``-permute``]].
+      - Correction d'un bug pour [[house]] (qui ne marchait pas).
+      - Nouveau graphe : [[windmill]].
 
    v2.2, novembre 2010 :
       - Gestion des graphes orientés : lecture d'un fichier de
         graphe (ou d'une famille avec arcs et arêtes).
-      - Nouvelles options : ``-(un)directed``, ``-(no)loop``, ``-check twdeg/tw``,
-        ``-filter tw/id/hyperbol/rename``.
-      - Permet l'affichage de la "value" (p) dans l'option ``-filter``.
-      - Nouveau graphe : aqua.
-      - Correction du graphe tutte-coexter et suppression du
+      - Nouvelles options : [[``-[un]directed``]], [[``-[no]loop``]], ``[[-check]] twdeg/tw``,
+        ``[[-filter]] tw/id/hyperbol/rename``.
+      - Permet l'affichage de la valeur (``p``) dans l'option ``-filter``.
+      - Nouveau graphe : [[aqua]].
+      - Correction du graphe [[tutte-coexter]] et suppression du
         graphe levi (qui en fait était le graphe de tutte-coexter).
-      - Généralisation de l'option "load" à "load :id family".
+      - Généralisation du graphe [[load]] à ``load :<id> <famille>``.
 
    v2.3, décembre 2010 :
-      - Nouvelles options : ``-check ps1bis/edge``, ``-filter ps1bis/tw2``
-        ``-filter minus/minus-id/unique/connected/bipartite/forest``
-        ``-check ps1ter``
+      - Nouvelles options : ``[[-check]] ps1bis/edge``, ``[[-filter]] ps1bis/tw2``,
+        ``-filter minus/minus-id/unique/connected/bipartite/forest``,
+        ``-check ps1ter``.
       - Remplacement de ``LONG_MAX`` par ``RAND_MAX`` (=2^31-1) dans les
-        expressions faisant intervenir ``random()`` qui est de type
+        expressions faisant intervenir ``random()`` (qui est de type
         ``long`` mais qui est toujours dans [0,2^31[, même si
-        ``sizeof(long)``>4. Il y avait un bug pour les architectures
-        avec ``sizeof(long)``=8.
-      - Nouveau graphe : cylinder.
-      - Suppression de la variante "load :id" au profit de la
-        forme plus générale "file :range" valable pour load, ``-filter``, etc.
+        ``sizeof(long)``>4). Il y avait un bug pour les architectures
+        avec ``sizeof(long)``>4.
+      - Nouveau graphe : [[cylinder]].
+      - Suppression de la variante ``[[load]] :<id>`` au profit de la
+        forme plus générale ``<fichier> :<intervalle>`` valable pour load,
+        ``-filter``, etc.
 
    v2.4, janvier 2011 :
-      - Correction d'un bug dans ``-filter minus-id``.
-      - Correction d'un bug dans rpartite (incorrect à partir de r>5 parts).
-      - Correction d'un bug dans whexagon (nb de sommets incorrects).
-      - Nouvelles options : ``-check ps1x/girth``, ``-filter ps1c/ps1x``.
+      - Correction d'un bug dans ``[[-filter minus-id]]``.
+      - Correction d'un bug dans [[rpartite]] (incorrect à partir de r>5 parts).
+      - Correction d'un bug dans [[whexagon]] (nombre de sommets incorrect).
+      - Nouvelles options : ``[[-check]] ps1x/girth``, ``-filter ps1c/ps1x``.
       - Renommages : ps1bis -> ps1b, ps1ter -> ps1c.
-      - Nouveau graphe : mycielski.
-      - La graphe grotzsch est maintenant défini à partir du graphe
-        mycielski (la définition précédante était fausse).
-      - Bug détecté : ``td-delaunay 500 -check gcolor -format no -seed
-        7 | grep '>6'`` qui donne jusqu'à 7 couleurs ; le nb de
-        couleurs affichées dans ``-check gcolor`` est erroné.
+      - Nouveau graphe : [[mycielski]].
+      - La graphe [[grotzsch]] est maintenant défini à partir du graphe
+        mycielski (la définition précédente était fausse).
+      - Bug détecté : ``[[td-delaunay]] 500 [[-check gcolor]] [[-format]] no
+        [[-seed]] 7 | grep '>6'`` qui donne jusqu'à 7 couleurs ; le nombre
+        de couleurs affichées dans [[``-check gcolor``]] est erroné.
 
    v2.5, mars 2011 :
-      - Nouveaux graphes : line-graph, claw.
+      - Nouveaux graphes : [[line-graph]], [[claw]].
 
    v2.6, juin 2011 :
-      - Amélioration du test ``-filter ps1`` : détection de cliques et d'arbres.
+      - Amélioration du test [[``-filter ps1``]] : détection de cliques et d'arbres.
 
    v2.7, octobre 2011 :
-      - Nouvelle option : ``-check bellman`` (pour les géométriques seulement).
-      - Ajout des champs xpos,ypos à la structure "graph".
-      - Nouveaux graphes : linial, linialc, cube, diamond, theta0.
+      - Nouvelle option : [[``-check bellman``]] (pour les géométriques seulement).
+      - Ajout des champs ``xpos,ypos`` à la structure ``graph``.
+      - Nouveaux graphes : [[linial]], [[linialc]], [[cube]], [[diamond]], [[theta0]].
 
    v2.8, novembre 2011 :
-      - Nouveaux graphes : ggosset, gosset, rplg, wiener-araya, headwood4
-      - Correction d'un bug pour ``-xy seed k n`` lorsque k=1.
-      - Nouvelles options : ``-check maincc``, ``-maincc`` (non documentée).
+      - Nouveaux graphes : [[ggosset]], [[gosset]], [[rplg]], [[wiener-araya]], headwood4.
+      - Correction d'un bug pour [[``-xy seed <k> <n>``]] lorsque k=1.
+      - Nouvelles options : [[``-check maincc``]], [[``-maincc``]] (non documentée).
 
    v2.9, février 2013 :
-      - Nouveau graphe : frucht, halin.
-      - Correction d'un bug pour ``-check gcolor`` qui ne
-        renvoyait pas le nombre correct de couleurs, et qui de
-        plus n'utilisait pas l'heuristique du degré minimum.
-      - Correction d'un bug pour ``permutation -label 1``
+      - Nouveau graphe : [[frucht]], [[halin]].
+      - Correction d'un bug pour [[``-check gcolor``]] qui ne renvoyait pas
+        le nombre correct de couleurs, et qui de plus n'utilisait pas
+        l'heuristique du degré minimum.
+      - Correction d'un bug affectant ``[[permutation]] [[-label]] 1``.
 
    v3.0, octobre 2013 :
       - Nouveaux graphes : rig, barbell, lollipop.
@@ -403,14 +405,16 @@ HISTORIQUE
       - Ajout de l'aide pour ``-check isub``.
 
    v6.0a, juin 2023 :
-      - Nouveau graphe : caterpillar. Il remplace l'ancien algorithme
+      - Nouveau graphe : [[caterpillar]]. Il remplace l'ancien algorithme
         caterpillar (désactivé depuis la v4.5), qui n'était pas uniforme.
-      - Option ``-format dot<type>`` renommée en ``-format dot-<type>``.
-      - Distinction entre ``-variant`` et ``-checkvariant``.
+      - Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
+      - Le format standard est maintenant plutôt appelé format simple
+        (voir [[LE FORMAT PAR DÉFAUT]]).
+      - Une partie de [[``-variant``]] est léguée à [[``-checkvariant``]].
       - L'application peut désormais générer et gérer plusieurs graphes à
-        la fois.
-      - Nouvelles options : ``-discard``, ``-dup``, ``-output``.
-      - L'option ``-visu2`` va supplanter ``-visu`` et ``-visuh``.
+        la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
+      - Nouvelles options : [[``-discard``]], [[``-dup``]], [[``-gen``]], [[``-output``]].
+      - L'option [[``-visu2``]] va supplanter ``-visu`` et ``-visuh``.
 
       Dépôt :
       - Création d'un dépôt Git du projet.
@@ -443,7 +447,7 @@ HISTORIQUE
       - Si un paramètre est manquant ou n'a pas le bon format, cela est
         signalé comme une erreur, le nom du paramètre dans l'aide est
         indiqué, et la section correspondante de l'aide est affichée.
-      - La nouvelle option ``-html`` permet d'invoquer l'aide HTML
+      - La nouvelle option [[``-html``]] permet d'invoquer l'aide HTML
         au lieu de l'aide intégrée.
       - Ajout d'un sommaire dans l'aide HTML.
       - Ajout de formatage et de liens dans l'aide HTML.
