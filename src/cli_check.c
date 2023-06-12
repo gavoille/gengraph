@@ -78,12 +78,16 @@ static void ParseRoutingArgs(void)
   }
   switch (CHECK.mode) {
   case CHECK_RS_CLUSTER:
-    sscanf(CHECK.variant.s, "%i", &CHECK.variant.i);
+    if (CHECK.variant.s != NULL) {
+      sscanf(CHECK.variant.s, "%i", &CHECK.variant.i);
+    } // %i permet d'accepter les valeurs hexadécimales préfixées par 0x
     break;
   case CHECK_RS_DCR:
   case CHECK_RS_AGMNT:
   case CHECK_RS_TZRPLG:
-    CHECK.variant.i = atoi(CHECK.variant.s);
+    if (CHECK.variant.s != NULL) {
+      CHECK.variant.i = atoi(CHECK.variant.s);
+    }
     break;
   }
 }
@@ -122,7 +126,9 @@ static void PutCheckConfig(CheckConfig conf)
       break;
 
     case CHECK_SUBDIV:
-      CHECK.variant.i = atoi(CHECK.variant.s);
+      if (CHECK.variant.s != NULL) {
+        CHECK.variant.i = atoi(CHECK.variant.s);
+      }
       break;
 
     default: assert(false);

@@ -505,7 +505,7 @@ OPTIONS
             La différence avec ``gengraph load G > H``, qui produit aussi
             une sortie valide, est qu'avec ``gengraph loadc G -check
             simplify > H`` le graphe G est lu et affiché en temps
-            quasi-linéaire sans la (re)génération de ses arêtes en temps
+            quasi linéaire sans la (re)génération de ses arêtes en temps
             O(n²).
 
 ....     ``-check bfs <s>``
@@ -530,8 +530,8 @@ OPTIONS
 
 ....     ``-check stretch``
 
-            Calcule, comme ``[[-check bellman]] s``, l'étirement d'un graphe
-            géométrique depuis chaque source s. On affiche une source
+            Calcule, comme [[``-check bellman <s>``]], l'étirement d'un graphe
+            géométrique depuis chaque source ``s``. On affiche une source
             atteignant l'étirement maximum, mais aussi une source
             atteignant l'étirement minimum, ainsi qu'un chemin réalisant
             ces étirements. Utilisez l'option ``[[-format]] no`` pour ne pas
@@ -662,20 +662,21 @@ OPTIONS
             nombre de tests affichés est le nombre de fois où les
             graphes sont comparés, la comparaison prenant un temps
             linéaire en la taille des graphes. Plus les graphes sont
-            symétriques (comme un cycle ou un hypercube), plus le nombre
+            symétriques (comme un [[cycle]] ou un [[hypercube]]), plus le nombre
             de tests sera important.
 
-            Ex : gengraph linial 4 2 | gengraph linialc 4 2 -check iso -
+            Ex : gengraph [[linial]] 4 2 -check iso -
+                 gengraph [[linialc]] 4 2 -check iso -
 
-            Cet exemple exécute ~500 000 tests, prenant environ 0"05, pour
-            ce graphe 4-régulier avec 12 sommets. Tester l'isomorphisme
-            entre deux cycles de 8 sommets étiquetés aléatoirement prend
-            environ 4 000 tests, et entre deux cycles de 12 sommets,
-            30 millions de tests soit 9" environ. Pour deux arbres à 75
-            sommets (aléatoires mais isomorphes), moins de 20 tests
-            suffisent. En revanche, le test pour des graphes arêtes et
-            sommets transitifs à 16 sommets, comme ``gpetersen 8 3`` et
-            ``haar 133``, est hors de portée.
+            Chacun de ces deux exemples exécute ~500 000 tests, prenant
+            environ 0"05, pour un graphe 4-régulier avec 12 sommets.
+            Tester l'isomorphisme entre deux cycles de 8 sommets étiquetés
+            aléatoirement prend environ 4 000 tests, et entre deux cycles
+            de 12 sommets, 30 millions de tests soit 9" environ. Pour deux
+            arbres à 75 sommets (aléatoires mais isomorphes), moins de 20
+            tests suffisent. En revanche, le test pour des graphes arêtes
+            et sommets transitifs à 16 sommets, comme ``[[gpetersen]] 8 3``
+            et ``[[haar]] 133``, est hors de portée.
 
 ....     ``-check sub <H>``
 ....     ``-check span <H>``
@@ -747,7 +748,7 @@ OPTIONS
 
 ....     ``-check maincc``
 
-            Affiche, dans le mode standard seulement, le graphe
+            Affiche, au format simple seulement, le graphe
             correspondant à la composante connexe ayant le plus grand
             nombre de sommets. Le graphe initial n'est pas affiché. Les
             sommets sont renumérotés si le graphe initial n'était pas
@@ -763,7 +764,7 @@ OPTIONS
 
 ....     ``-check subdiv <n>``
 
-            Affiche, dans le mode standard seulement, une subdivision
+            Affiche, au format simple seulement, une subdivision
             uniforme du graphe telle que chaque arête possède ``n`` nouveaux
             sommets. Les variantes suivantes sont possibles,
             sélectionnables via l'option [[``-checkvariant <v>``]], avec m
@@ -782,15 +783,15 @@ OPTIONS
             erreur, car ``-visu`` applique l'option ``[[-format]] dot``
             incompatible avec ``-check subdiv``.
 
-            Ex : gengraph clique 4 -check subdiv -30 | gengraph load - -visu
+            Ex : gengraph clique 4 -checkalgo -check subdiv -30 -visu
 
 ....     ``-check prune <d>``
 
-            Affiche, dans le mode standard seulement, le sous-graphe
+            Affiche, au format simple seulement, le sous-graphe
             obtenu en supprimant récursivement tous les sommets de
             degrés ≤ ``d``.
 
-            Ex : gengraph mesh 10 10 -delv .3 -check prune 1 | gengraph load - -visu
+            Ex : gengraph mesh 10 10 -delv .3 -checkalgo -check prune 1 -visu
 
 ....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètres>]``
 
@@ -1020,25 +1021,26 @@ OPTIONS
 
 ....  ``-discard <n>``
 
-            Supprime ``n`` graphes du sommet de la pile. Aucun effet ne
-            se produit si n≤0. Si ``n`` est supérieur ou égal à la
-            taille de la pile, elle est complètement vidée.
+         Supprime ``n`` graphes du sommet de la pile. Aucun effet ne
+         se produit si n≤0. Si ``n`` est supérieur ou égal à la
+         taille de la pile, elle est complètement vidée.
 
 ....  ``-dup``
 
-            Duplique le graphe au sommet de la pile.
+         Duplique le graphe au sommet de la pile.
 
-            NB : le graphe n'étant le plus souvent pas encore généré, c'est
-            généralement juste une requête qui est dupliquée. Les graphes
-            finaux peuvent être différents selon la génération aléatoire.
-            L'utilisation de l'option [[``-seed``]] au moment de la
-            génération, ou de l'option [[``-gen``]] avant ``-dup``, peuvent
-            permettre d'éviter cette différence.
+         NB : le graphe n'étant le plus souvent pas encore généré, c'est
+         généralement juste une requête qui est dupliquée. Les graphes
+         finaux peuvent être différents selon la génération aléatoire.
+         L'utilisation de l'option [[``-seed``]] au moment de la
+         génération, ou de l'option [[``-gen``]] avant ``-dup``, peuvent
+         permettre d'éviter cette différence.
 
 ....  ``-gen``
 
-            Lance la génération du graphe. Par la suite, il peut être
-            traité comme s'il venait d'être chargé avec [[load]].
+         Lance la génération du graphe. Sa liste d'adjacence est alors
+         stockée en mémoire, et il est remplacé sur la pile par un
+         graphe [[load]] déjà chargé et avec [[``-fast``]] activé.
 
 ....  ``-maincc``
 
@@ -1053,8 +1055,8 @@ OPTIONS
 
 ....  ``-output <fichier>``
 
-            Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
-            être ``-`` pour désigner la sortie standard.
+         Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
+         être ``-`` pour désigner la sortie standard.
 
 ....  ``-visu``
 ....  ``-visuh``
@@ -1185,10 +1187,10 @@ OPTIONS
               gengraph -filter F edge p
               gengraph -filter F id 5,7
               gengraph -filter F vertex p | head -1
-              gengraph -filter … p | grep '^\[' | sort -rnk 3 | head
-              gengraph -filter … p | grep '^\[' | sort -nk 3 | head
+              gengraph -filter … p | grep '^\\[' | sort -rnk 3 | head
+              gengraph -filter … p | grep '^\\[' | sort -nk 3 | head
 
-         Le premier exemple filtre les graphes de la famille F ayant un
+         Le premier exemple filtre les graphes de la famille ``F`` ayant un
          nombre de sommets n vérifiant soit n=5, soit 7 ≤ n ≤ 13,
          soit n>100. L'exemple 2 affiche le nombre de sommets des
          graphes ayant entre 5 et 10 sommets. L'exemple 3 affiche le
@@ -1198,12 +1200,12 @@ OPTIONS
          la première ligne de commentaires). Les deux derniers exemples
          permettent d'avoir le maximum/minimum de ``valeur``.
 
-         Si ``valeur`` contient le symbole > ou <, il est alors préférable
-         de mettre d'échapper le paramètre (par exemple avec des guillemets
-         comme dans ``'>14'``), pour éviter que l'interpréteur de commandes
-         s'en serve autrement.
+         Si ``valeur`` contient le symbole ``>`` ou ``<``, il est nécessaire
+         d'échapper le paramètre (par exemple avec des guillemets comme
+         dans ``'>14'``), avec les interpréteurs de commandes les plus
+         courants.
 
-         La différence principale avec ``-check`` est que le résultat de
+         La différence principale avec [[``-check``]] est que le résultat de
          ``-filter`` est non verbeux, alors que ``-check``, qui ne s'applique
          pas a priori sur des familles de graphes mais sur un graphe seul,
          peut donner des explications sur l'exécution de l'algorithme
@@ -1475,8 +1477,7 @@ OPTIONS
 
 ....  ``-format <type>``
 
-         Spécifie le format de sortie. Il est préférable d'utiliser
-         cette option en dernier. Les valeurs possibles pour ``type``
+         Spécifie le format de sortie. Les valeurs possibles pour ``type``
          sont :
 
          • ``simple``, ``standard`` ou ``default`` : format par défaut
@@ -1507,21 +1508,24 @@ OPTIONS
          dépôt officiel sur Internet. À partir d'une centaine de sommets,
          le calcul des coordonnées peut paraître lent.
 
-         L'option ``-format dot-<type>`` en fin de commande est équivalente
-         à ``-format dot | dot -T<type>``. Les valeurs les plus utilisées
-         de ``type`` sont : ``pdf``, ``ps``, ``fig``, ``svg``, ``jpg``, ``gif``
-         et ``png`` (voir ``man dot``).
+         À propos du format DOT :
+         • L'option ``-format dot-<type>`` en fin de commande est équivalente
+           à ``-format dot | dot -T<type>``. Les valeurs les plus utilisées
+           de ``type`` sont : ``pdf``, ``ps``, ``fig``, ``svg``, ``jpg``, ``gif``
+           et ``png`` (voir ``man dot``).
+         • Le filtre DOT utilisé pour dessiner le graphe peut être
+           spécifié par l'option [[``-dot filter``]]. L'affichage des noms
+           de sommets est contrôlé par l'option [[``-label``]].
+         • Les positions affichées dans le format DOT (``[pos="…"]``)
+           diffèrent d'un facteur proportionnel à √n par rapport aux
+           positions originales du graphe (qui peuvent être affichées par
+           ``-format xy`` ou ``-label -3``). Ce facteur permet de garder une
+           taille raisonnable pour les sommets car sous DOT les sommets ont
+           une taille fixe minimale.
 
-         Le filtre DOT utilisé pour dessiner le graphe peut être
-         spécifié par l'option [[``-dot filter``]]. L'affichage des noms
-         de sommets est contrôlé par l'option [[``-label``]].
-
-         Les positions affichées dans le format DOT (``[pos="…"]``)
-         diffèrent d'un facteur proportionnel à √n par rapport aux
-         positions originales du graphe (qui peuvent être affichées par
-         ``-format xy`` ou ``-label -3``). Ce facteur permet de garder une
-         taille raisonnable pour les sommets car sous DOT les sommets ont
-         une taille fixe minimale.
+         Certaines options [[``-check``]] activent (et forcent) ``-format no``.
+         Après elles, il est donc nécessaire d'utiliser l'option ``-format``
+         pour obtenir un rendu de graphe.
 
 ....  ``-vcolor <mode> [<paramètres>]``
 

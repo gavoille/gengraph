@@ -8,7 +8,7 @@ static InitReplacementData(delimiters, (
     { "_'_", "\33[4m", "" }, { "~'~", "\33[9m", "" },
     { "/!\\", "\33[33m", "" }, { "(!)", "\33[31m", "" },
     { "[[[", "\33[34m", "", .no_escape = true }, { "]]]", .no_escape = true },
-    { "[[", "" }, { "]]" },
+    { "[[", "", .no_escape = true }, { "]]", "", .no_escape = true }, { "[", "[" }, { "]", "]" },
   ), "\\");
 static char delims_stack[12][8];
 static int delims_stack_len = 0;

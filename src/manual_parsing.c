@@ -12,7 +12,7 @@ InitReplacementData(remove_delimiters, (
     { "*'*", "" }, { "/'/", "" }, { "+'+", "" }, { "_'_", "" }, { "~'~", "" },
     { "/!\\", "" }, { "(!)", "" },
     { "[[[", "", .no_escape = true }, { "]]]", "", .no_escape = true },
-    { "[[", "" }, { "]]", "" },
+    { "[[", "", .no_escape = true }, { "]]", "", .no_escape = true }, { "[", "[" }, { "]", "]" },
   ), "\\");
 
 
@@ -169,28 +169,43 @@ parser_buf gen_id(cstring text)
 {
   parser_buf buf;
   replace_all(text, buf.s, &remove_delimiters);
-  int pos_out = 0, depth = 0;
+  int pos_out = 0, depth = 0, last_open_pos;
   bool in_alternative = false;
-  // On supprime toutes les parties entre [] <> () ou après |
+  // On supprime toutes les parties entre [] <> () ou après |.
+  // On écrit en place dans buf.s.
   for (int pos_in = 0; buf.s[pos_in] != '\0'; ++pos_in) {
     if (isspace(buf.s[pos_in])) {
       in_alternative = false;
       while (isspace(buf.s[pos_in + 1])) {
         ++pos_in;
       }
-      // On considère les « n » ou « n_i » comme des paramètres à ne pas mettre dans l'identifiant,
-      // ni ce qui les suit, sauf si le texte commence par « - »
-      if (depth <= 0 && buf.s[pos_in] == ' ' && islower(buf.s[pos_in + 1]) &&
-          (strchr(" _\n", buf.s[pos_in + 2]) != NULL || buf.s[pos_in + 2] == '\0') && buf.s[0] != '-') {
-        ++depth;
+      // On s'arrête si on a un « n » ou « n_i », que l'on considère comme des paramètres
+      // à ne pas mettre dans l'identifiant, sauf si le texte commence par « - »
+      if (depth <= 0 && buf.s[0] != '-' && islower(buf.s[pos_in + 1]) &&
+          (strchr(" _\n", buf.s[pos_in + 2]) != NULL || buf.s[pos_in + 2] == '\0')) {
+        break;
       }
     } else if (strchr("[<(", buf.s[pos_in]) != NULL) {
       ++depth;
+      last_open_pos = pos_in;
       if (pos_in > 0 && isspace(buf.s[pos_out - 1])) {
         --pos_out;
       }
-    } else if (depth <= 0 && buf.s[pos_in] == '|') {
-      in_alternative = true;
+    } else if (buf.s[pos_in] == '|') {
+      if (depth <= 0) {
+        in_alternative = true;
+      } else if (last_open_pos >= 0) {
+        // Dans « [a|b] », on prend « a »
+        if (last_open_pos > 0 && isspace(buf.s[last_open_pos - 1])) {
+          ++pos_out;
+        }
+        int len = pos_in - last_open_pos - 1;
+        char buf2[len + 1];
+        sprintf(buf2, "%.*s", len, buf.s + last_open_pos + 1);
+        strcpy(buf.s + pos_out, buf2);
+        pos_out += len;
+        last_open_pos = -1;
+      }
     }
     if (depth <= 0 && !in_alternative) {
       buf.s[pos_out] = buf.s[pos_in];
@@ -198,6 +213,7 @@ parser_buf gen_id(cstring text)
     }
     if (strchr(")>]", buf.s[pos_in]) != NULL) {
       --depth;
+      last_open_pos = -1;
     }
   }
   buf.s[pos_out] = '\0';

@@ -334,82 +334,85 @@ HISTORIQUE
       - Correction d'un bug pour l'option ``-xy box`` et amélioration
         du dessin de la grille pour ``-xy grid``.
       - Généralisation de ``-check bellman`` aux graphes non valués.
-      - Renommage des options : ``-dotfilter`` -> ``-dot filter``,
-        ``-len`` -> ``-dot len``, ``-filter hyperbol`` -> ``-filter hyper``.
+      - Renommage des options : ``-dotfilter`` → ``-dot filter``,
+        ``-len`` → ``-dot len``, ``-filter hyperbol`` → ``-filter hyper``.
       - Nouvelles options : ``-norm hyper``, ``-xy hyper``, ``-dot scale``,
         ``-label b`` pour b=3 et b<0, ``-check volm``.
       - Nouveaux graphes : hudg, hyperbolic.
 
    v5.0, août 2017 :
-      - Nouveaux graphes : helm, haar.
-      - Nouveau format HTML utilisant vis.js.
+      - Nouveaux graphes : [[helm]], [[haar]].
+      - Nouveau format HTML utilisant vis.js (voir [[``-format``]]).
 
    v5.1, août 2018 :
-      - Redéfinition (plus simple) du graphe de Turán.
-      - Redéfinition de bidiakis comme graphe cage.
-      - Redéfinition de centipede comme graphe comb (et sans ``-star``).
-      - Simplification de bellman avec optimisation pour
-        utilisation multiples comme dans ``-check stretch``.
+      - Redéfinition (plus simple) du graphe [[turan]].
+      - Redéfinition de [[bidiakis]] comme graphe [[cage]].
+      - Redéfinition de [[centipede]] comme graphe [[comb]] (et sans [[``-star``]]).
+      - Simplification de [[``-check bellman``]] avec optimisation pour
+        utilisations multiples comme dans [[``-check stretch``]].
       - Amélioration de détails dans l'aide HTML (blocs ``!!!`` et ``Ex :``).
       - Changement des paramètres (maintenant avec un ``.`` final)
-        pour : grid, aqua, rpartite, cage, ring, ggosset.
-      - Orientation corrigée avec ``-directed`` pour les graphes (et
+        pour : [[grid]], [[aqua]], [[rpartite]], cage, [[ring]], [[ggosset]].
+      - Orientation corrigée avec [[``-directed``]] pour les graphes (et
         leurs composés) utilisant une représentation implicite :
-        kout, ktree, kpath, kpage, hyperbolic, cactus, planar,
-        rarytree, apollonian, expander, polygon.
+        [[kout]], [[ktree]], [[kpath]], [[kpage]], [[hyperbolic]], [[cactus]],
+        [[planar]], [[rarytree]], [[apollonian]], [[expander]], [[polygon]].
       - Orientation supportée pour cage et ring (possibilité de cordes<0).
-      - Nouveaux graphes : margulis, collatz, syracuse, mst, farkas,
-        kakutami_[3|5|7]x+1 (3 graphes), [w|u][psl|dis][d] (8 graphes).
-      - Redéfinition de l'option ``-loop`` avec suppression de ``-noloop``.
-      - Inversion des lignes/colonnes dans uno et unok.
-      - Redéfinition du cuboctahedron à partir de linial.
-      - Aide sur le graphe chvatal qui était absente.
-      - ``-format xy`` : affichage de coordonnées entières si elles le sont.
-      - Bug corrigé pour ``-label b`` avec b<0 : affiche exclusif centré ou pas.
-      - Bug corrigé pour ``-xy zero`` et ``-xy bord`` apparu à la v4.9.
-      - Définitions des graphes oubliés mobius-kantor et dragon.
+      - Nouveaux graphes : [[margulis]], [[collatz]], [[syracuse]], [[mst]],
+        [[farkas]], [[kakutami_[3|5|7]x+1]] (3 graphes),
+        [[\[w|u][psl|dis][d\]]] (8 graphes).
+      - Redéfinition de l'option [[``-loop``]] avec suppression de ``-noloop``.
+      - Inversion des lignes/colonnes dans [[uno]] et [[unok]].
+      - Redéfinition du [[cuboctahedron]] à partir de [[linial]].
+      - Aide sur le graphe [[chvatal]] qui était absente.
+      - ``[[-format]] xy`` : affichage de coordonnées entières si elles le sont.
+      - Bug corrigé pour [[``-label <b>``]] avec b<0 : affiche exclusif centré ou pas.
+      - Bug corrigé pour [[``-xy zero``]] et ``-xy bord`` apparu à la [[v4.9]].
+      - Définitions des graphes oubliés [[mobius-kantor]] et [[dragon]].
       - Utilisation d'une version uniforme pour remplacer ``random()%k``.
-      - Nouvelle option : ``-dot scale auto``.
+      - Nouvelle option : ``[[-dot scale]] auto``.
 
    v5.2, juin 2019 :
-      - Nouveaux graphes : dart, kite, domino, hourglass, antenna,
-        parachute, parapluie, klein.
-      - Nouvelles abréviations pour les graphes alkane et option
-        ``-label 1`` activée par défaut, correction d'un bug pour le
-        graphe methane.
+      - Nouveaux graphes : [[dart]], [[kite]], [[domino]], [[hourglass]],
+        [[antenna]], [[parachute]], [[parapluie]], [[klein]].
+      - Graphes [[alkane]] : nouvelles abréviations, option ``[[-label]] 1``
+        activée par défaut, correction d'un bug pour le graphe methane.
       - Chargement conditionnel des scripts JS dans le format HTML.
-      - Nouvelles options : ``-visuh``, ``-check subdiv``.
-      - Correction d'un bug pour unok, introduit à la version v5.1.
-      - Correction d'un bug pour ``-check stretch`` (Bellman-Ford
+      - Nouvelles options : ``-visuh``, [[``-check subdiv``]].
+      - Correction d'un bug pour [[unok]], introduit à la version [[v5.1]].
+      - Correction d'un bug pour [[``-check stretch``]] (Bellman-Ford
         avec appels multiples).
-      - Correction d'un bug pour ``nb_edges()`` introduit à la
-        version v5.1, et qui affectait par exemple ``-check edges``.
+      - Correction d'un bug dans ``nb_edges()`` introduit à la
+        version v5.1, et qui affectait par exemple [[``-check edges``]].
       - Correction bug dans la détection de séquence graphique
-        qui pouvait affecter fdrg, regular et cubic.
+        qui pouvait affecter [[fdrg]] et ses composés [[regular]] et [[cubic]].
 
    v5.3, janvier 2021 :
-      - Nouveaux graphes : knng, rectree, odd, biggs, biggs-smith.
-      - Redéfinition de nng à partir de knng.
-      - Renommage de headwood et headwood4 en heawood et heawood4.
-      - Nouvelles options : ``-check prune``, ``-dot dir``.
+      - Nouveaux graphes : [[knng]], [[rectree]], [[odd]], [[biggs]],
+        [[biggs-smith]].
+      - Redéfinition de [[nng]] à partir de knng.
+      - Renommage de headwood et headwood4 en [[heawood]] et [[heawood4]].
+      - Nouvelles options : [[``-check prune``]], [[``-dot dir``]].
 
    v5.4, février 2023 :
-      - Nouveaux graphes : tree_fibo, tree_part, tree_binom.
-      - Nouvelles options : ``-dot attr``, ``-check ball``.
-      - Génération rapide (``-fast``) pour tous les graphes basés
+      - Nouveaux graphes : [[tree_fibo]], [[tree_part]], [[tree_binom]].
+      - Nouvelles options : [[``-dot attr``]], [[``-check ball``]].
+      - Génération rapide ([[``-fast``]]) pour tous les graphes basés
         sur une k-orientation et unification pour ceux basés sur
-        load (soit au total +15 graphes).
-      - Correction d'un bug pour arboricity n k, introduit à la
-        version v5.1, qui fixait k=1.
-      - Ajout du synonyme ``-check span`` pour ``-check sub``.
-      - Ajout de l'aide pour ``-check isub``.
+        [[load]] (soit au total +15 graphes).
+      - Correction d'un bug pour [[arboricity n k]], introduit à la
+        version [[v5.1]], qui fixait k=1.
+      - Ajout du synonyme ``-check span`` pour [[``-check sub``]].
+      - Ajout de l'aide pour [[``-check isub``]].
 
    v6.0a, juin 2023 :
-      - Nouveau graphe : [[caterpillar]]. Il remplace l'ancien algorithme
-        caterpillar (désactivé depuis la v4.5), qui n'était pas uniforme.
+      - Un nouveau graphe [[caterpillar]] remplace l'ancien algorithme
+        caterpillar (désactivé depuis la [[v4.5]]), qui n'était pas uniforme.
+      - Correction du graphe [[parapluie]] qui n'acceptait aucun paramètre.
       - Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
       - Le format standard est maintenant plutôt appelé format simple
-        (voir [[LE FORMAT PAR DÉFAUT]]).
+        (voir [[LE FORMAT PAR DÉFAUT]]). Il a deux nouveaux alias :
+        ``simple`` et ``default``.
       - Une partie de [[``-variant``]] est léguée à [[``-checkvariant``]].
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].

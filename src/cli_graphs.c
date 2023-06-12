@@ -100,7 +100,9 @@ static query * PutGraphConfig(GraphConfig conf)
        */
 
     } CASE_GRAPH(tree_part) {
-      Q->variant.i = atoi(Q->variant.s);
+      if (Q->variant.s != NULL) {
+        Q->variant.i = atoi(Q->variant.s);
+      }
 
     } CASE_GRAPH(squashed) {
       NextArg("p", "%lf", &Q->dparam[0]);
@@ -546,6 +548,7 @@ query * ParseGraphArgs(void)
     GRAPH_ALIAS(biggs-smith, biggs, (17), 1),
     GRAPH_ALIAS(binary, ringarytree, (2, 2, 0), 1),
     GRAPH_ALIAS(td-delaunay, thetagone, (3, 3), 1, D_PARAMS(1.), .pos = true),
+    GRAPH_ALIAS(parapluie, parachute, (), 1, .negate = true),
       // 2
     GRAPH_ALIAS(kpath, ktree, (1), 2),
     GRAPH_ALIAS(kstar, ktree, (2), 2),
@@ -560,9 +563,7 @@ query * ParseGraphArgs(void)
       // 3
     GRAPH_ALIAS(arytree, ringarytree, (0), 3),
       // 0
-        // 0 paramètre fixe
-    GRAPH_ALIAS(parapluie, parachute, (), .negate = true),
-        // 1
+        // 1 paramètre fixe
     SAME_AS_NEXT(cube),
       GRAPH_ALIAS(hexahedron, crown, (4)),
     GRAPH_ALIAS(octahedron, antiprism, (3)),

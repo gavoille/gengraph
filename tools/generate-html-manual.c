@@ -10,7 +10,8 @@ static InitReplacementData(delimiters, (
     { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" },
     { "/!\\", "<span class=\"warning\">", "</span>" }, { "(!)" },
     { "[[[", "<a href=\"%s\">", "</a>", &escape_html, true }, { "]]]", .no_escape = true },
-    { "[[", "<a href=\"#%s\">", "</a>", &gen_html_id }, { "]]" },
+    { "[[", "<a href=\"#%s\">", "</a>", &gen_html_id, .no_escape = true }, { "]]", .no_escape = true },
+    { "[", "[" }, { "]", "]" },
   ), "\\", &escape_html);
 
 
@@ -258,7 +259,10 @@ void print_history(FILE * history)
       } else {
         *ending_colon = '\0';
       }
-      printf("    <h3>%s</h3>\n", html_preprocessor(line.s + heading_prefixes_len[2]).s);
+      parser_buf stripped_line, id_part = { "" };
+      replace_all(line.s + indent, stripped_line.s, &remove_delimiters);
+      sscanf(stripped_line.s, "%[^,;: \t]", id_part.s);
+      printf("    <h3 id=\"%s\">%s</h3>\n", gen_html_id(id_part.s).s, html_preprocessor(line.s + indent).s);
     } else if (check_and_print_pre(history, indent, line)) {
     } else if (has_prefix(line.s + indent, "- ")) {
       check_needs_close(&in_par, "p");
