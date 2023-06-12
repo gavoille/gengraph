@@ -66,18 +66,19 @@ int ReadRange(cstring s, int *R)
 }
 
 
-int InRange(int x, int const* R)
+bool InRange(int x, int const* R)
 /*
   Détermine si x appartient aux valeurs décrites par le "range" R.
   R[0] est la taille de R, R[0] compris.
 */
 {
-  int i,n,t;
+  int i,n;
+  bool t=false;
   n=R[t=0]; // n=taille(R)
   i=1; // commence à lire R[1]
   FQ.cvalue=x;
 
-  while(i<n){
+  while(i<n && !t){
     switch(R[i++]){ // lit le code d'opération
     case R_EQ  : t=(x==R[i++]); break;
     case R_INF : t=(x<R[i++]); break;
@@ -86,7 +87,6 @@ int InRange(int x, int const* R)
     case R_TRUE: return 1;
     default: FatalError(16); // ne devrait jamais se produire
     }
-    if(t) break;
   }
   return t;
 }

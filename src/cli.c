@@ -84,7 +84,7 @@ void FatalError(int errorCode, ...)
       "la variante -fast n'est pas implémentée pour ce graphe.",
       "impossible de démarrer un autre programme (nécessaire pour « %s »).",
       "impossible de lancer le programme « %s » (introuvable, accès non autorisé…).",
-      "mauvais format du fichier d'entrée.",
+      "mauvais format du fichier d'entrée, à la position %ld : « %s ».",
       "loadc est incompatible avec -not et avec -permute.",
       "loadc devrait être suivi d'une option -check.",
     // 31
@@ -167,7 +167,7 @@ void ExtendCmd(int manner)
   default:
     FatalError(2, CLI.curArg);
   }
-  printf("%s\n", fullCmd.s);
+  fprintf(stderr, "%s\n", fullCmd.s);
   system(fullCmd.s);
   exit(EXIT_SUCCESS);
 }

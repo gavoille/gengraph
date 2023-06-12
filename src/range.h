@@ -16,7 +16,7 @@ enum {
 
 int ReadRange(cstring s, int *R);
 
-int InRange(int x, int const* R);
+bool InRange(int x, int const* R);
 
 
 #endif

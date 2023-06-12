@@ -11,27 +11,27 @@ graph* List2Graph(list* L, int code)
   Retourne un graphe G simple à partir d'un graphe défini par une
   liste L de codes (voir File2List() pour le codage précis du type
   "list"). Certaines opérations sont effectuées sur L en fonction de
-  la valeur binaire de code:
+  la valeur binaire de code :
 
-  - code&1 =1: optimisation des listes du graphe (tri par ordre croissant)
-           =0: sans optimisation
-  - code&2 =1: auto-détection du shift dans L (pour "load file")
-           =0: pas d'auto-détection du shift
-  - code&4 =1: gestion d'un sous-graphe (GRAPH.V,GRAPH.NF) => code&2=0
-           =0: pas de sous-graphe
+  - (code&1 )!=0 : optimisation des listes du graphe (tri par ordre croissant)
+              =0 : sans optimisation
+  - (code&2 )!=0 : auto-détection du shift dans L (pour "load file")
+              =0 : pas d'auto-détection du shift
+  - (code&4 )!=0 : gestion d'un sous-graphe (GRAPH.V,GRAPH.NF) => code&2=0
+              =0 : pas de sous-graphe
 
-  Les codes suivants servent à List2Family():
+  Les codes suivants servent à List2Family() :
 
-  - code&8 =1: tri de la famille suivant les identifiants (sert pour List2Family)
-           =0: pas de tri de la famille
-  - code&16=1: ne libère pas la liste L (sert pour List2Family)
-           =0: libère la liste L
-  - code&32=1: renvoie toujours un graphe, le 1er si c'est une famille
-           =0: renvoie une famille si c'est une famille
+  - (code&8 )!=0 : tri de la famille suivant les identifiants (sert pour List2Family)
+              =0 : pas de tri de la famille
+  - (code&16)!=0 : ne libère pas la liste L (sert pour List2Family)
+              =0 : libère la liste L
+  - (code&32)!=0 : renvoie toujours un graphe, le 1er si c'est une famille
+              =0 : renvoie une famille si c'est une famille
 
   Pour calculer le graphe (et sa liste d'adjacence) on effectue
-  plusieurs passes sur L: une passe pour déterminer n; une autre pour
-  calculer les degrés des sommets; et une 3e pour remplir G et pour
+  plusieurs passes sur L : une passe pour déterminer n; une autre pour
+  calculer les degrés des sommets ; et une 3e pour remplir G et pour
   éventuellement libérer la liste L.
 */
 {
@@ -75,7 +75,7 @@ graph* List2Graph(list* L, int code)
   ALLOCZ(D,n,0);
 
   /* on lit les degrés (sortant) des sommets, et les met dans le
-     tableau D. NB: la variable u n'est pas initialisé, car on passe
+     tableau D. NB : la variable u n'est pas initialisé, car on passe
      toujours d'abord par un item de type T_NODE */
 
   p=L; x=1; // x=1 ssi on n'est PAS dans un groupe
@@ -139,7 +139,7 @@ graph* List2Family(list *L, int code)
   List2Family() généralise List2Graph(). On utilise List2Graph() comme
   sous-routine. Pour "code" voir List2Graph().
 
-  Effet de bord:
+  Effet de bord :
   - la famille est triée par ID croissant si code&8=1
   - la liste L est libérée si code&16=0
   - on retourne un graphe si code&32=1 (plutôt qu'une famille)
@@ -167,7 +167,7 @@ graph* List2Family(list *L, int code)
   list* P;
 
   F->f=n;
-  ALLOC(F->G,n); // F->G[0..n[: tableau de n pointeurs de graphes
+  ALLOC(F->G,n); // F->G[0..n[ : tableau de n pointeurs de graphes
   T=L; L=L->next;
   if(!(code&16)) free(T); // on libère l'élément (n,T_NB)
 
@@ -207,7 +207,7 @@ list *File2List(cstring file)
   standard, orientés ou non, et retourne le contenu dans une liste.
   Tient compte de -shift mais pas des noms originaux (-label 1). Dans
   le cas d'une famille de graphes, il est possible de spécifier un
-  "range" pour "file" avec la forme: "file:range" où "range" est une
+  "range" pour "file" avec la forme : "file:range" où "range" est une
   liste de valeurs ayant la même signification que pour "-filter F id
   value". Par exemple, "file:5" spécifie le graphe d'identifiant 5, et
   "file:5-8" est la famille contenant les graphes d'identifiant
@@ -227,7 +227,7 @@ list *File2List(cstring file)
   (6,T_OPENA), (7,T_ARC) }. Autrement dit, T_OPENE ou T_OPENA décrive
   un groupe d'arêtes ou d'arcs.
 
-  NB: "i-j-(k ...)" est correct mais pas "i-(j ...)-k".
+  NB : "i-j-(k ...)" est correct mais pas "i-(j ...)-k".
 
   La fonction est généralisée à la lecture d'une famille de graphes.
   Si le fichier contient "[5] 0-1 [8] 0->2-1" alors la liste
@@ -237,26 +237,15 @@ list *File2List(cstring file)
   signifie que u est l'identifiant du graphe à venir.
 */
 {
+
   FILE *f;
-  list *T; // tête de la liste
-  list *L; // élément courant
-  list *P; // sauvegarde le dernier élément (sentinelle qui faudra supprimer)
-  int read=1; // pour InRange(), par défaut on lit tout
-  string r=NULL,s;
-  char c[2];
-  int range[CMDMAX]={2,R_TRUE}; // par défaut: range toujours vrai
-  unsigned v; // valeur lue
-  long p; // position dans le fichier f
-  int n=0; // nb de graphes dans la famille
-  int t=-1; // t<0 si on est pas dans un groupe
+  int range[CMDMAX]={2,R_TRUE}; // par défaut : range toujours vrai
 
-  T=P=L=new_list(); // crée la liste
-
-  /* TODO: si file commence par " ", alors file représente le graphe
+  /* TODO : si file commence par " ", alors file représente le graphe
      lui-même (pour future option -add/-del). Par exemple, file="
      5-6,7-8-0". Dans ce cas on écrit un fichier temporaire avec "5-6
      7-8-0" et on continue normalement. On détruit ensuite ce
-     fichier. NB: le contenu de file est modifié. */
+     fichier. NB : le contenu de file est modifié. */
   /*
     string s;
     if(file[0]==' '){
@@ -269,68 +258,79 @@ list *File2List(cstring file)
   }
   */
 
-  // ouverture du fichier: file ou file:range
+  // ouverture du fichier : file ou file:range
 
   f=strcmp(file,"-")? fopen(file,"r"):stdin;
   if(f==NULL){ // on n'a pas réussi à ouvrir file
-    if((r=strchr(file,':'))==NULL) FatalError(7,file); // est-ce file:range ?
-    *r='\0'; // coupe file en (préfixe,r=range)
-    f=strcmp(file,"-")? fopen(file,"r"):stdin;
+    cstring r=strchr(file,':');
+    if(r==NULL) FatalError(7,file); // est-ce file:range ?
+    char file2[r-file+1];
+    sprintf(file2,"%.*s",(int)(r-file),file);
+    f=strcmp(file2,"-")? fopen(file2,"r"):stdin;
     if(f==NULL) FatalError(7,file); // on n'a pas réussi à ouvrir file
-    *r++ = ':'; // rétablit le nom de fichier original de file
-    ReadRange(r,range); // lecture du range
+    ReadRange(r+1,range); // lecture du range
   }
+
+  if(f==stdin){ // stdin est non-seekable, à la place on utilise un fichier temporaire
+    f=tmpfile();
+    int c;
+    while ((c=fgetc(stdin))!=EOF) fputc(c,f);
+    rewind(f);
+  }
+
+  list *T; // tête de la liste
+  list *L; // élément actuel
+  list *P; // sauvegarde le dernier élément (sentinelle qu'il faudra supprimer)
+
+  T=P=L=new_list(); // crée la liste
 
   // lecture du fichier
 
+  char c2[2];
+  unsigned v; // valeur lue
+  long p; // position dans le fichier f
+  int n=0; // nb de graphes dans la famille
+  int t=-1; // t<0 si on n'est pas dans un groupe
+  bool read=true; // pour InRange(), par défaut on lit tout
+
+  #define fscanf_from(f,p,...) (fseek(f,p,SEEK_SET), fscanf(f,__VA_ARGS__))
+  fscanf(f," ");
   while(!feof(f)){
-    p=ftell(f); // ftell() vaut toujours -1 si f=stdin (non seekable)
-    fscanf(f,"//%*[^\n]\n"); // essaye de lire "//"
-    if(ftell(f)>=p+2) continue; // on a lu au moins 2 caractères -> commentaire
-    fseek(f,p,SEEK_SET);
-    if(fscanf(f," [%u]",&v)>0){
+    p=ftell(f);
+    ; // saute les "//"
+    if(fscanf(f,"//%*[^\n] "), ftell(f)>=p+2){ // on a lu au moins 2 caractères -> commentaire
+    }else if(fscanf_from(f,p,"[%u ]",&v)>0){ // remarque : devant %u, les espaces sont déjà sautées
       read=InRange(v,range);
       if(read){ L=Insert(P=L,v,T_ID); n++; }
-      continue;
+    }else if(!read){
+      fscanf_from(f,p," %*c"); // lit au moins un caractère
+    }else if(t<0 && fscanf_from(f,p,"-%u",&v)>0) L=Insert(P=L,v,T_EDGE);
+    else if(t<0 && fscanf_from(f,p,"->%u",&v)>0) L=Insert(P=L,v,T_ARC);
+    else if(t<0 && fscanf_from(f,p,"- (%u",&v)>0){
+      L=Insert(P=L,v,T_OPENE);
+      p=ftell(f);
+      if(fscanf(f," %1[)]",c2)>0) t=-1;
+      else{ t=T_EDGE; fseek(f,p,SEEK_SET); }
+    }else if(t<0 && fscanf_from(f,p,"-> (%u",&v)>0){
+      L=Insert(P=L,v,T_OPENA);
+      p=ftell(f);
+      if(fscanf(f," %1[)]",c2)>0) t=-1;
+      else{ t=T_ARC; fseek(f,p,SEEK_SET); }
+    }else if(fscanf_from(f,p,"%u",&v)>0){
+      p=ftell(f);
+      if(t>=0 && fscanf(f," %1[)]",c2)>0){ L=Insert(P=L,v,t); t=-1; }
+      else{ L=Insert(P=L,v,(t<0)?T_NODE:t); fseek(f,p,SEEK_SET); }
+    }else{
+      // on n'a rien trouvé : est-ce une erreur de format ?
+      fscanf_from(f,p," ");
+      if(feof(f)) continue; // ok si ' ' ou '\n'
+      cmd_string word;
+      fscanf_from(f,p,"%s",word.s);
+      FatalError(28,p,word.s); // mauvais format sinon
     }
-    if(read){
-      fseek(f,p,SEEK_SET);
-      if(fscanf(f,"-%u",&v)>0){ L=Insert(P=L,v,T_EDGE); continue; }
-      fseek(f,p,SEEK_SET);
-      if(fscanf(f,">%u",&v)>0){ L=Insert(P=L,v,T_ARC); continue; }
-      fseek(f,p,SEEK_SET);
-      if(fscanf(f,"-( %u",&v)>0){ L=Insert(P=L,v,T_OPENE);
-        p=ftell(f);
-        if(fscanf(f," %1[)]c",c)>0) t=-1;
-        else{ t=T_EDGE; fseek(f,p,SEEK_SET); }
-        continue;
-      }
-      fseek(f,p,SEEK_SET);
-      if(fscanf(f,">( %u",&v)>0){ L=Insert(P=L,v,T_OPENA);
-        p=ftell(f);
-        if(fscanf(f," %1[)]c",c)>0) t=-1;
-        else{ t=T_ARC; fseek(f,p,SEEK_SET); }
-        continue;
-      }
-      fseek(f,p,SEEK_SET);
-      if(fscanf(f," %u",&v)>0){
-        p=ftell(f);
-        if(fscanf(f," %1[)]c",c)>0){ L=Insert(P=L,v,t); t=-1; }
-        else{ L=Insert(P=L,v,(t<0)?T_NODE:t); fseek(f,p,SEEK_SET); }
-        continue;
-      }
-
-      // ici on n'a rien trouvé: est-ce une erreur de format ?
-      fseek(f,p,SEEK_SET);
-      s=fgets(c,2,f); // lit au plus un caractère
-      if((s==NULL)||(c[0]==' ')||(c[0]=='\n')) continue; // ok si ' ' ou '\n'
-      FatalError(28); // mauvais format sinon
-    }
-
-    // ici on n'a rien trouvé, mais read est faux
-    fseek(f,p,SEEK_SET); // on a rien trouvé
-    fscanf(f," %*c"); // lit au moins un caractère
+    fscanf(f," ");
   }
+  #undef fscanf_from
 
   fclose(f); // on ferme le fichier
   free(L); // supprime le dernier élément (la sentinelle)
@@ -366,7 +366,7 @@ graph* File2Graph(cstring file, int code)
 graph* Graph2Family(graph* G)
 /*
   Renvoie une famille composée d'un seul graphe G.
-  Effet de bord: met G->id=0.
+  Effet de bord : met G->id=0.
 */
 {
   graph* const F=new_graph(0);
