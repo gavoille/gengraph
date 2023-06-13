@@ -149,21 +149,24 @@ DESCRIPTION
          • les paramètres sont lus et traités les uns après les autres,
            de sorte que chaque paramètre peut impacter le traitement des
            suivants mais pas des précédents ;
-         • les graphes à construire sont empilés, et s'il en reste à la
-           fin du programme, ils sont générés et affichés sur la sortie
-           standard (comme si la ligne de commande se terminait par des
-           ``[[-output]] -``) ;
+         • chaque graphe à construire est placé au sommet d'une /'/pile
+           de requêtes/'/, traitée en notation polonaise inversée (façon
+           Forth) ;
          • les effets des options de la section [[REQUÊTES]] ci-dessous
            s'appliquent aux graphes au sommet de la pile (principalement
            /'/le/'/ graphe au sommet, mais parfois plusieurs) ;
          • les options de la section [[RÉGLAGES COMMUNS]] plus bas
            affectent les générations de graphes suivantes, et sont
-           écrasées par une nouvelle occurrence de la même option.
+           écrasées par une nouvelle occurrence de la même option ;
+         • si la pile de requêtes n'est pas vide à la fin du programme,
+           les graphes correspondants sont générés et affichés sur la
+           sortie standard (comme si la ligne de commande se terminait
+           par des ``[[-output]] -``).
 
-         NB : on parle d'une pile de graphes, mais il s'agit en fait
-         d'une pile de requêtes, les graphes n'étant générés que
-         lorsque la requête est consommée par une opération telle que
-         [[``-check``]] ou ``-output``.
+         NB : on parle indifféremment de pile de graphes ou de pile de
+         requêtes, les graphes n'étant généralement générés que lorsque
+         la requête est consommée par une opération telle que
+         [[``-check``]], [[``-gen``]] ou ``-output``.
 
          Ex : gengraph -format dot-svg caterpillar 50 -output caterpillar.svg \
                 -label 2 path 30 -permute -output path.svg \
@@ -3781,7 +3784,7 @@ GRAPHES
 
          Stable à n sommets.
 
-....  clique n (= -not ring n .)
+....  clique n (= ring n . -not)
 
          Graphe complet à n sommets.
 
@@ -3800,13 +3803,13 @@ GRAPHES
          Graphe planaire à 6 sommets composé de deux carrés partageant
          une arête.
 
-....  kite (= -not banana 1 3)
+....  kite (= banana 1 3 -not)
 
          Kite Graph, graphe à cinq sommets composé de deux triangles
          partageant une arête et d'un sommet pendant (degré 1) attaché à
          un sommet de degré deux. C'est aussi un "parachute 2".
 
-....  parapluie n (= -not parachute n)
+....  parapluie n (= parachute n -not)
 
          Graphe planaire à n+3 sommets, complémentaire du parachute. Le
          graphe "parapluie" classique correspond à n=4.
@@ -3828,7 +3831,7 @@ GRAPHES
          triangulaires. Il s'agit de deux pyramides dont la base à 4
          sommets est commune. C'est aussi le graphe de Johnson J(4,2).
 
-....  d-octahedron d (= -not matching d)
+....  d-octahedron d (= matching d -not)
 
          Octaèdre de dimension d : obtenu à partir d'un octaèdre de
          dimension d-1 auquel on ajoute deux sommets universels,
@@ -3836,7 +3839,7 @@ GRAPHES
          sommets. L'octaèdre classique est obtenu avec d=3, pour d=2 il
          s'agit d'un carré.
 
-....  tetrahedron (= -not ring 4 .)
+....  tetrahedron (= ring 4 . -not)
 
          Tétraèdre : pyramide composée de 4 faces triangulaires. C'est
          aussi une clique à 4 sommets.
@@ -3853,7 +3856,7 @@ GRAPHES
          Associaèdre (3D) : graphe planaire cubique à 14 sommets composé
          de 3 faces carrées et 6 faces pentagonales.
 
-....  johnson n k (= -not kneser n k k-2)
+....  johnson n k (= kneser n k k-2 -not)
 
          Graphe de Johnson J(n,k). Les sommets sont tous les
          sous-ensembles à k éléments de [0,n[ (il faut donc 0≤k≤n). Deux
@@ -3925,7 +3928,7 @@ GRAPHES
          médian, appartenant à un plus court chemin u-v, de v-w et de
          u-w. L'option -directed permet d'obtenir une 2-orientation.
 
-....  random n p (= -not ring n . -dele 1-p)
+....  random n p (= ring n . -dele 1-p -not)
 
          Graphe aléatoire à n sommets et dont la probabilité d'avoir une
          arête entre chaque paire de sommets est p. L'option -dele étant
@@ -4136,7 +4139,7 @@ GRAPHES
          complémentaire d'un "sunlet 3", complémentaire du "netgraph",
          un "sunflower 3" ou encore "cage 6 2 0 .".
 
-....  house (= -not grid 5 .)
+....  house (= grid 5 . -not)
 
          Graphe planaire à 5 sommets en forme de maison. C'est le
          complémentaire d'un chemin à 5 sommets.
@@ -4161,7 +4164,7 @@ GRAPHES
 
 ....  ladder n (= grid 2 n .)
 
-         Graphe échelle à n barreaux, soit une grille à 2 x n sommets.
+         Graphe échelle à n barreaux, soit une grille à 2 × n sommets.
 
 ....  diamond (= fan 2 2)
 

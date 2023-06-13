@@ -5,6 +5,10 @@
 #include "query.h"
 
 
+#define QueryCall(Q, step) (Q->code = QUERY_##step, Q->adj(Q))
+#define QueryOut(Q, step) (Q->code = QUERY_##step, Out(Q))
+
+
 /* codes pour les formats de sortie possibles */
 enum {
   F_simple,

@@ -167,49 +167,55 @@ HISTORIQUE
       - Correction d'un bug affectant ``[[permutation]] [[-label]] 1``.
 
    v3.0, octobre 2013 :
-      - Nouveaux graphes : rig, barbell, lollipop.
-      - Généralisation de l'option ``-filter forest``.
-      - Nouvelles options : ``-apex``, ``-filter isforest``, ``-filter istree``,
-        ``-filter cycle``.
-      - Correction d'un bug dans ``-filter vertex``.
+      - Nouveaux graphes : [[rig]], [[barbell]], [[lollipop]].
+      - Généralisation de l'option [[``-filter forest``]].
+      - Nouvelles options : [[``-apex``]], [[``-filter isforest``]],
+        [[``-filter istree``]], [[``-filter cycle``]].
+      - Correction d'un bug dans [[``-filter vertex``]].
       - Amélioration de l'aide lors d'erreurs de paramètre comme :
-        ``-filter F vertex`` au lieu de ``-filter F vertex n``.
-      - Amélioration de l'option ``-header``.
+        ``-filter <F> vertex`` au lieu de [[``-filter <F> vertex <n>``]].
+      - Amélioration de l'option [[``-header``]].
 
    v3.1, décembre 2013 :
-      - Nouveau graphe : bpancake.
-      - Légère modification des labels des sommets des graphes pancake,
-        gpstar et pstar.
-      - Nouvelles options : ``-xy grid``, ``-xy vsize``.
-      - Modification de la taille des sommets pour dot permettant de tenir
+      - Nouveau graphe : [[bpancake]].
+      - Légère modification des labels des sommets des graphes [[pancake]],
+        [[gpstar]] et [[pstar]].
+      - Nouvelles options : [[``-xy grid``]], [[``-xy vsize``]].
+      - Modification de la taille des sommets pour ``dot`` permettant de tenir
         compte de ``-xy scale``.
 
    v3.2, mai 2014 :
-      - Amélioration du test ps1b (ajout de règle et réduction
+      - Amélioration du test de [[``-check ps1b``]] (ajout de règle et réduction
         du nombre d'indéterminées dans graphes des conflits).
 
    v3.3, juillet 2014 :
-      - Modification importante du code pour ``-check ps1``.
-      - Modification des graphes linial et linialc.
-      - Nouvelles options : ``-check kcolor``, ``-vcolor kcolor``, ``-len``, ``-check kcolorsat``.
+      - Modification importante du code pour [[``-check ps1``]].
+      - Modification des graphes [[linial]] et [[linialc]].
+      - Nouvelles options : [[``-check kcolor``]], [[``-vcolor kcolor``]],
+        ``-len``, [[``-check kcolorsat``]].
 
    v3.4, février 2015 :
-      - Documentation et mise au point de l'option ``-maincc``.
-      - Correction d'un bug lors de la combinaison de ``load file`` et de ``-vcolor pal grad``.
-      - Correction d'un bug dans la fonction ``SortInt()`` qui affectait ``-vcolor deg``.
-      - Correction d'un bug avec l'option ``-label 1`` pour certains graphes (outerplanar...).
-      - Création du script dot2gen.awk pour convertir le format DOT en format standard.
-      - Nouvelles options : ``-fast``, ``-caption``.
-      - Introduction du groupement d'arêtes/arcs ``i-(j k ...)`` dans le format standard
+      - Documentation et mise au point de l'option [[``-maincc``]].
+      - Correction d'un bug lors de la combinaison de ``load <fichier>``
+        et de [[``-vcolor pal <grad>``]].
+      - Correction d'un bug dans la fonction ``SortInt()`` qui affectait [[``-vcolor deg``]].
+      - Correction d'un bug avec l'option ``[[-label]] 1`` pour certains graphes
+        ([[outerplanar]]…).
+      - Création du script ``dot2gen.awk`` pour convertir le format DOT en format standard
+        (voir [[load]]).
+      - Nouvelles options : [[``-fast``]], [[``-caption``]].
+      - Introduction du groupement d'arêtes/arcs ``i-(j k …)`` dans le format standard
         (il reste un bug si ce format est lu depuis l'entrée standard).
 
    v3.5, mars 2015 :
-      - Correction d'un bug pour le dégradé de couleurs avec ``-vcolor pal grad``.
-      - Nouvelles options : ``-check ncc/connected``, ``-check routing scenario [...] cluster``.
-      - Nouvelle variante de graphe : loadc file.
-      - Nouveaux graphes : octahedron, turan, hexahedron, tetrahedron, deltohedron,
-        trapezohedron, antiprism, flip, associahedron, shuffle.
-      - Changements de nom (ajout du suffixe "hedron") pour : isoca, dodeca, cubocta,
+      - Correction d'un bug pour le dégradé de couleurs avec [[``-vcolor pal <grad>``]].
+      - Nouvelles options : ``[[-check]] ncc/connected``,
+        ``[[-check routing]] scenario […] cluster``.
+      - Nouvelle variante de graphe : [[loadc <fichier>]].
+      - Nouveaux graphes : [[octahedron]], [[turan]], [[hexahedron]], [[tetrahedron]],
+        [[deltohedron]],
+        [[trapezohedron]], [[antiprism]], [[flip]], [[associahedron]], [[shuffle]].
+      - Changements de nom (ajout du suffixe « hedron ») pour : isoca, dodeca, cubocta,
         rdodeca.
 
    v3.6, juin 2015 :
@@ -225,7 +231,7 @@ HISTORIQUE
       - L'option ``-check maincc`` n'affiche plus le graphe initial.
       - Description du format des familles de graphes dans l'aide.
       - Affiche plus de messages d'erreurs : lecture d'un graphe au mauvais
-        format, mauvaise combinaison d'options...
+        format, mauvaise combinaison d'options…
 
    v3.7, juillet 2015 :
       - Nouvelle implémentation des mots de Dyck, qui sont
@@ -253,7 +259,7 @@ HISTORIQUE
       - Correction d'un bug dans rbinary (mauvais alias/définition).
       - Correction d'un bug (introduit à v3.6) dans la fonction
         ``max(double,double)`` au lieu de fmax() qui affectait certains
-        graphes et options géométriques (rng, ``-xy grid``, percolation...).
+        graphes et options géométriques (rng, ``-xy grid``, percolation…).
       - Correction d'un bug concernant rarytree lorsque b>2.
       - Correction d'un bug dans les statistiques pour ``-check routing``.
       - Généralisation du graphe rarytree (augmentation du degré de la racine).
@@ -409,6 +415,11 @@ HISTORIQUE
       - Un nouveau graphe [[caterpillar]] remplace l'ancien algorithme
         caterpillar (désactivé depuis la [[v4.5]]), qui n'était pas uniforme.
       - Correction du graphe [[parapluie]] qui n'acceptait aucun paramètre.
+      - [[load]] lit maintenant correctement les graphes sur l'entrée
+        standard. De plus, il accepte un paramètre directement au format
+        simple s'il commence par une espace.
+        Ex : echo '0-1-(2 3)' | gengraph load -
+             gengraph load ' 0-1-(2 3)'
       - Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
       - Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a deux nouveaux alias :

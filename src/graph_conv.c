@@ -241,12 +241,11 @@ list *File2List(cstring file)
   FILE *f;
   int range[CMDMAX]={2,R_TRUE}; // par défaut : range toujours vrai
 
-  /* si file commence par "\0", alors ce qui suit représente le graphe
+  /* si file commence par une espace, alors ce qui suit représente le graphe
      lui-même (pour future option -add/-del). Par exemple,
-     file="\05-6 7-8-0". Dans ce cas on écrit un fichier temporaire avec
-     "5-6 7-8-0" et on continue normalement. On détruit ensuite ce
-     fichier. NB : le contenu de file est modifié. */
-  if(file[0]=='\0'){
+     file=" 5-6 7-8-0". Dans ce cas on écrit un fichier temporaire avec
+     "5-6 7-8-0" et on continue normalement. */
+  if(file[0]==' '){
     f=tmpfile();
     fputs(file+1,f);
     rewind(f);
@@ -264,10 +263,10 @@ list *File2List(cstring file)
       ReadRange(r+1,range); // lecture du range
     }
 
-    if(f==stdin){ // stdin est non-seekable, à la place on utilise un fichier temporaire
+    if(f==stdin){ // stdin est non-seekable, pour le gérer on utilise un fichier temporaire
       f=tmpfile();
       int c;
-      while ((c=fgetc(stdin))!=EOF) fputc(c,f);
+      while((c=fgetc(stdin))!=EOF) fputc(c,f);
       rewind(f);
     }
   }
@@ -281,7 +280,7 @@ list *File2List(cstring file)
   // lecture du fichier
 
   char c2[2];
-  int v; // valeur lue ; %u accepte les valeurs négatives, on les proscrit
+  int v; // valeur lue ; remarque : %u ne suffit pas à empêcher les valeurs négatives
   long p; // position dans le fichier f
   int n=0; // nb de graphes dans la famille
   int t=-1; // t<0 si on n'est pas dans un groupe, t=-2 si on vient de sortir d'un groupe

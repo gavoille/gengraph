@@ -139,7 +139,7 @@ static inline string ComputeName(query* Q, int i)
 {
   sprintf(Q->name,"%d",(GRAPH.V==NULL)?i:GRAPH.V[i]); // par défaut name="GRAPH.V[i]"
   if(SETT.format==F_simple){
-    if(abs(SETT.label)==1){ Q->code=QUERY_NAME; Q->i=i; Q->adj(Q); }
+    if(abs(SETT.label)==1){ Q->i=i; QueryCall(Q,NAME); }
     if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->pos[i].x,Q->pos[i].y);
   }
   return Q->name;
@@ -148,8 +148,7 @@ static inline string ComputeName(query* Q, int i)
 
 void Out(query* Q)
 /*
-  Affiche l'arête i-j suivant le format SETT.format.  Attention ! Il est
-  possible que Q->code soit modifié (en QUERY_NAME).
+  Affiche l'arête i-j suivant le format SETT.format.
 
   Si SETT.header=1, alors Out() doit se charger d'afficher un en-tête.
 
@@ -384,9 +383,8 @@ void Out(query* Q)
             if(SETT.label){
               strclr(Q->name);
               if(abs(SETT.label)==1){
-                Q->code=QUERY_NAME;
                 Q->i=x;
-                Q->adj(Q); // calcule Q->name
+                QueryCall(Q,NAME); // calcule Q->name
               }
               if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->pos[x].x,Q->pos[x].y);
               printf("%s%slabel=\"%s\"",
@@ -541,9 +539,8 @@ void Out(query* Q)
         strclr(Q->name);
         if(SETT.label){
           if(abs(SETT.label)==1){
-            Q->code=QUERY_NAME;
             Q->i=x;
-            Q->adj(Q); // calcule Q->name
+            QueryCall(Q,NAME); // calcule Q->name
           }
           if(SETT.pos && abs(SETT.label)==3) sprintf(Q->name,"(%g,%g)",Q->pos[x].x,Q->pos[x].y);
         }
