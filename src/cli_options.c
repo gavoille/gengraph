@@ -142,6 +142,9 @@ bool ParseMiscOptions(void)
 
 bool ParseQueryMiscOptions(query * Q)
 {
+  cstring arg = CLI.curArg;
+  bool nothing = false;
+
   if (false) {
 
   } CASE_ARG("-not") {
@@ -175,10 +178,6 @@ bool ParseQueryMiscOptions(query * Q)
     CheckProba(Q->redirect);
   } CASE_ARG("-variant") {
     Q->variant.s = NextArg("v");
-  } CASE_ARG("-checkvariant") {
-    CHECK.variant.s = NextArg("v");
-  } CASE_ARG("-checkalgo") {
-    CHECK.resultType = RESULT_GRAPH;
 
   } CASE_ARG("-norm") {
     SETT.norm = str_pos_in(NextArg("ℓ"), {
@@ -192,15 +191,18 @@ bool ParseQueryMiscOptions(query * Q)
       if (SETT.normPoly < 3) SETT.norm = NORM_L2;
     }
 
-  } CASE_ARG("-gen") {
-    int oldFormat = SETT.format;
-    SETT.format = F_no;
-    CHECK.mode = CHECK_ON;
-    GeneratorCore(Q);
-    Q->G = GRAPH.GF;
-    Q->fast = true;
-    SETT.format = oldFormat;
-    CHECK.mode = CHECK_OFF;
+  } else {
+    nothing = true;
+  }
+  if (!nothing) {
+    if (Q->checkonly) {
+      FatalError(29, arg); // option trouvée incompatible avec checkonly
+    }
+
+  } CASE_ARG("-checkvariant") {
+    CHECK.variant.s = NextArg("v");
+  } CASE_ARG("-checkalgo") {
+    CHECK.resultType = RESULT_GRAPH;
 
   } else {
     return false; // aucune option correspondante
@@ -262,6 +264,26 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     Qstack[*Qcur] = clone_query(Qstack[*Qcur - 1]);
 
   // Exécution de requête
+  } CASE_ARG_2("-gen", "-genc") {
+    query * Q = Qstack[*Qcur];
+    int oldFormat = SETT.format;
+    SETT.format = F_no;
+    CHECK.mode = CHECK_ON;
+    GeneratorCore(Q);
+    if (Q->G == GRAPH.GF) {
+      Q->G = NULL;
+    }
+    free_query(Q);
+    Q = new_query();
+    Q->G = GRAPH.GF;
+    if (streq(CLI.curArg, "-genc")) {
+      Q->checkonly = true;
+    } else {
+      Q->fast = true;
+    }
+    Qstack[*Qcur] = Q;
+    SETT.format = oldFormat;
+    CHECK.mode = CHECK_OFF;
   } CASE_ARG("-output") {
     ExecQueryWrapped(Qstack, Qcur, NextArg("fichier"));
 
@@ -293,19 +315,21 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     VIEW.dot.format = NULL;
 
   // Autres raccourcis
-  } CASE_ARG("-maincc") { // -checkalgo -check maincc
+  } CASE_ARG("-maincc") { // -checkalgo -check maincc -fast
     CHECK.mode = CHECK_MAINCC;
     CHECK.resultType = RESULT_GRAPH;
     ALLOC(CHECK.param, PARAMSIZE);
     memset(CHECK.param, 0, PARAMSIZE);
 
+    query * Q = Qstack[*Qcur];
     int oldFormat = SETT.format;
     SETT.format = F_no;
-    ExecQuery(Qstack[*Qcur]);
+    ExecQuery(Q);
     assert(CHECK.G != NULL);
-    Qstack[*Qcur] = new_query();
-    Qstack[*Qcur]->G = CHECK.G;
-    Qstack[*Qcur]->fast = true;
+    Q = new_query();
+    Q->G = CHECK.G;
+    Q->fast = true;
+    Q = Qstack[*Qcur];
     CHECK.G = NULL;
     SETT.format = oldFormat;
 

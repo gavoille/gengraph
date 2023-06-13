@@ -144,7 +144,7 @@ static query * PutGraphConfig(GraphConfig conf)
       SETT.Xmesh = Q->param[1]; // nb de lignes
 
     } CASE_GRAPH(loadc) {
-      Q->loadc = true;
+      Q->checkonly = true;
       SETT.format = F_no;
 
     // Graphes composés

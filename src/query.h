@@ -41,7 +41,7 @@ struct _query {
   int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
   bool not; // complément du graphe (=1) ou pas (=0 par défaut)
   bool permute; // vrai ssi -permute
-  bool loadc; // vrai ssi graphe "loadc file"
+  bool checkonly; // pour loadc et -genc, se contente de l'initialisation lors de la génération
   double dele; // proba de supprimer une arête
   double delv; // proba de supprimer un sommet
   int delv_n; // nombre de sommets à supprimer

@@ -4,7 +4,7 @@
 #include "graph_output.h"
 
 
-int GenVertices(query const* Q)
+void GenVertices(query const * Q)
 /*
   Remplit le tableau GRAPH.V[i] donnant l'étiquette finale du sommet i et
   supprime certains des Q->n sommets suivant les valeurs Q->delv et Q->delv_n.
@@ -21,89 +21,164 @@ int GenVertices(query const* Q)
 */
 {
   int const n = Q->n;
-  int i,j,r=n; // r=n-(nb de sommets supprimés)
 
-  ALLOCZ(GRAPH.V,n,0);  // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
-  ALLOC(GRAPH.VF,n);    // GRAPH.VF[j]=indice du j-ème sommet non supprimé
+  ALLOCZ(GRAPH.V, n, 0); // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
+  ALLOC(GRAPH.VF, n);    // GRAPH.VF[j]=indice du j-ème sommet non supprimé
 
   // suppression de sommets
-  if(Q->delv_n>0){ // on supprime exactement Q->delv_n sommets
-    for(i=0;i<n;i++) GRAPH.VF[i]=i; // on va se servir temporairement de GRAPH.VF
+  if (Q->delv_n > 0){ // on supprime exactement Q->delv_n sommets
+    for (int i = 0; i < n; ++i) GRAPH.VF[i] = i; // on va se servir temporairement de GRAPH.VF
     // les r premières valeurs de GRAPH.VF seront les sommets à supprimer
-    r=min(Q->delv_n,n); // r ne doit pas dépasser n
-    for(i=0;i<r;i++){
-      j=i+randomu(n-i); // ressemble à Permute() mais pas tout à fait !
-      SWAP(GRAPH.VF[i],GRAPH.VF[j]);
+    int r = min(Q->delv_n, n); // r ne doit pas dépasser n
+    for (int i = 0; i < r; ++i){
+      int j = i + randomu(n - i); // ressemble à Permute() mais pas tout à fait !
+      SWAP(GRAPH.VF[i], GRAPH.VF[j]);
     }
-    for(i=0;i<r;i++) GRAPH.V[GRAPH.VF[i]]=-1; // on supprime ces r sommets
+    for (int i = 0; i < r; ++i) GRAPH.V[GRAPH.VF[i]] = -1; // on supprime ces r sommets
   }
-  if(Q->delv>0.){ // on supprime chaque sommet avec proba Q->delv
-    long const seuil=Q->delv*RAND_MAX;
-    for(i=r=0;i<n;i++)
-      if(GRAPH.V[i]>=0 && random()<=seuil) GRAPH.V[i]=-1;
+  if (Q->delv > 0.) { // on supprime chaque sommet avec proba Q->delv
+    long const seuil = Q->delv * RAND_MAX;
+    for (int i = 0; i < n; ++i) {
+      if (GRAPH.V[i] >= 0 && random() <= seuil) GRAPH.V[i] = -1;
+    }
   }
-  for(i=r=0;i<n;i++) // on remplit GRAPH.V et GRAPH.VF
-    if(GRAPH.V[i]>=0){ GRAPH.VF[r]=i; GRAPH.V[i]=r++; }
+  int r = 0; // r=n-(nb de sommets supprimés)
+  for (int i = 0; i < n; ++i) { // on remplit GRAPH.V et GRAPH.VF
+    if (GRAPH.V[i]>=0) {
+      GRAPH.VF[r] = i;
+      GRAPH.V[i] = r;
+      ++r;
+    }
+  }
 
-  // réajuste le tableau GRAPH.VF à la taille minimum
-  if(r!=n) REALLOC(GRAPH.VF,r);
+  // libère l'espace devenu inutile
+  if (r != n) REALLOC(GRAPH.VF, r);
 
   // si on souhaite les labels d'origine, on ne permute rien
-  if(Q->permute && abs(SETT.label)!=1) Permute(GRAPH.V,n);
+  if (Q->permute && abs(SETT.label) != 1) Permute(GRAPH.V, n);
 
   // ne rien faire si SETT.shift=0
-  if(SETT.shift>0)
-    for(i=0;i<r;i++)
+  if(SETT.shift > 0) {
+    for (int i = 0; i < r; ++i) {
       GRAPH.V[GRAPH.VF[i]] += SETT.shift;
+    }
+  }
 
-  return r;
+  GRAPH.NF = r;
 }
 
 
-void GeneratorCore(query* Q)
+// constantes pour accélérer la boucle de génération des arêtes
+typedef struct {
+  long edgeThresh, redirThresh; // seuils dans [0 ; RAND_MAX]
+  bool noLoopTest;
+} GenData;
+
+GenData genData;
+
+
+void GenEdgesFast(query * Q)
+/* Ne teste que les arêtes de Q->G en O(m+n). */
 {
-  if (Q->loadc && (Q->permute || Q->not)) FatalError(29); // options incompatibles
-
-  int i,j,k;
-
-  /* initialisation du graphe, calcule Q->n avant la suppression
-     éventuelle de sommets, lit le graphe Q->G si adj=load, détermine
-     Q->pos.(x,y) si graphe géométrique */
-
-  if(Q->adj!=NULL){ // QueryCall appelle Q->adj
-    Q->seed=SETT.seed; // seed au moment de l'initialisation du graphe
-    if(QueryCall(Q,INIT)&&(Q->error)) FatalError(Q->error); // exécute l'init, vérifie code erreur
-    assert(Q->n>=0);
-
-  }else{ // cas d'un graphe déjà chargé : on saute l'initialisation puis on utilise load
-    adjacency_t load;
-    Q->adj=&load;
-    assert(Q->G!=NULL);
-    Q->n = Q->G->n;
-    assert(Q->n>=0);
+  if ((Q->G == NULL) && (QueryCall(Q, GRAPH) || Q->G == NULL)) {
+    FatalError(25); // pb : -fast sans fonction QUERY_GRAPH
   }
 
-  if(Q->loadc){
-    /* Dans le cas Q->loadc on ne fait pas adj(Q) avec QUERY_END,
-       c'est-à-dire load(Q) car sinon load(Q) va libérer le graphe
-       Q->G. Or on veut conserver GRAPH.GF=Q->G précisément. */
-    GRAPH.GF=Q->G; GRAPH.NF=Q->n;
-    Q->adj=NULL;
+  for (int i = 0; i < Q->n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
+    for (int t = 0, deg = Q->G->d[i]; t < deg; ++t) {
+      int j = Q->G->L[i][t];
+      if ((!Q->G->sym || i < j) && // si Q->G symétrique il faut i<j
+          GRAPH.V[j] >= 0 && (genData.noLoopTest || i != j) && // si j existe ...
+          (!Q->dele || random() <= genData.edgeThresh)) {
+        if (Q->redirect) { // si redirection
+          if (random() <= genData.redirThresh) j = randomu(Q->n);
+          if (GRAPH.V[j] < 0 || j == i) continue; // prochain voisin
+        }
+        ++GRAPH.INC[i]; // un voisin de plus pour i
+        ++GRAPH.INC[j]; // un voisin de plus pour j
+        Q->i = i, Q->j = j;
+        QueryOut(Q, ADJ); // sort l'arête i-j avec i<j
+      }
+    }
+  }
+}
+
+void GenEdges(query * Q)
+/* Teste et affiche les O(n²) arcs ou arêtes possibles. */
+{
+  // dans le cas non orienté avec boucles supprimées, on saute l'itération de la boucle
+  int const skip = Q->loop == 0 ? 1 : 0;
+  for (int i = 0; i < Q->n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
+    for (int j = Q->directed ? 0 : i + skip; j < Q->n; ++j) { // pour tous les autres sommets (supérieurs si non orienté)
+      if (GRAPH.V[j] >= 0 && (genData.noLoopTest || i != j) && // si j existe ...
+          (!Q->dele || random() <= genData.edgeThresh)) {
+        Q->i = i, Q->j = j;
+        QueryCall(Q, ADJ);
+        // Q->a devrait être changé en booléen…
+        if ((Q->loop == 2 && i == j) || // si boucle forcée
+            (Q->a != 0) != Q->not) {
+          // ici l'arête i-j devrait être sortie
+          if (Q->redirect) { // on redirige l'arête i-j vers i-k
+            int k = random() <= genData.redirThresh ? randomu(Q->n) : j;
+            // on n'affiche l'arête que si k existe et si k<>i
+            if (GRAPH.V[k] < 0 || k == i) continue;
+            if (k < i) Q->i = k, Q->j = i; // il faut avoir i<j
+            else Q->i = i, Q->j = k;
+          }
+          ++GRAPH.INC[Q->i]; // un voisin de plus pour i
+          ++GRAPH.INC[Q->j]; // un voisin de plus pour j
+          QueryOut(Q, ADJ); // sort l'arête i-j
+        }
+      }
+    }
+  }
+}
+
+
+void GeneratorCore(query * Q)
+/*
+  Initialisation du graphe. Calcule Q->n avant la suppression
+  éventuelle de sommets, lit le graphe Q->G si Q->fast, détermine
+  Q->pos.(x,y) si graphe géométrique.
+*/
+{
+  if (Q->adj != NULL) { // QueryCall appelle Q->adj
+    Q->seed = SETT.seed; // seed au moment de l'initialisation du graphe
+    if (QueryCall(Q, INIT) && Q->error) FatalError(Q->error); // exécute l'init, vérifie code erreur
+    assert(Q->n >= 0);
+
+  } else { // cas d'un graphe déjà chargé : on saute l'initialisation puis on utilise load
+    adjacency_t load;
+    Q->adj = &load;
+    assert(Q->G != NULL);
+    Q->n = Q->G->n;
+    assert(Q->n >= 0);
+  }
+
+  if (Q->checkonly) {
+    /* Dans le cas Q->checkonly, on s'arrête là.
+       On ne fait pas QueryCall(Q, END) car cela risquerait de libérer le graphe Q->G.
+       Or on veut conserver GRAPH.GF=Q->G précisément. */
+    GRAPH.GF = Q->G; GRAPH.NF = Q->n;
+    Q->adj = NULL;
     return; // saute la génération d'arêtes
   }
-  if(SETT.pos && Q->pos==NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
 
-  GRAPH.NF=GenVertices(Q); // initialise GRAPH.V[i], GRAPH.VF[i] et renvoie GRAPH.NF=#sommets final
-  ALLOC(GRAPH.INC,Q->n);   // GRAPH.INC[i]=1 ssi i possède un voisin, 0 si sommet isolé
-  for(j=0;j<GRAPH.NF;j++) GRAPH.INC[GRAPH.VF[j]]=0; // au départ que des sommets isolés (=deg 0)
+  if (SETT.pos && Q->pos == NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
+
+  GenVertices(Q); // initialise GRAPH.V[i], GRAPH.VF[i] et GRAPH.NF=#sommets final
+  ALLOC(GRAPH.INC, Q->n);
+  for (int j = 0; j < GRAPH.NF; ++j) GRAPH.INC[GRAPH.VF[j]] = 0; // au départ, que des sommets isolés (=deg 0)
 
   // initialise le format d'affichage
-  QueryOut(Q,INIT);
+  QueryOut(Q, INIT);
 
   // constantes pour accélérer les tests de la boucle principale
-  long const edge_threshold=(1.-Q->dele)*RAND_MAX, // dans [0,RAND_MAX]
-    redirect_threshold=Q->redirect*RAND_MAX; // dans [0,RAND_MAX]
-  bool const no_loop_tests = (!Q->directed)||(Q->loop!=0);
+  genData = (GenData){
+      .edgeThresh = (1. - Q->dele) * RAND_MAX,
+      .redirThresh = Q->redirect * RAND_MAX,
+      .noLoopTest = !Q->directed || Q->loop != 0,
+    }; // il faut faire un test pour éviter les boucles seulement dans le cas orienté avec boucles supprimées
 
   /*
     Génère les adjacences i-j en tenant compte des sommets isolés et
@@ -111,85 +186,35 @@ void GeneratorCore(query* Q)
     à cause de l'option -redirect. On a toujours i<j lorsque l'arête
     i-j doit être sortie et que !Q->directed.
   */
-
-  if(Q->fast){ // si -fast et Q->G ou QUERY_GRAPH existe
-
-    if((Q->G==NULL) && (QueryCall(Q,GRAPH) || Q->G==NULL)) FatalError(25); // pb: -fast sans fonction QUERY_GRAPH
-
-    /* ne teste que les arêtes de Q->G en O(m+n) */
-
-    for(i=0;i<Q->n;i++) if(GRAPH.V[i]>=0){ // pour tous les sommets existants
-      for(int t=0,d=Q->G->d[i];t<d;t++){
-        j=Q->G->L[i][t]; if((Q->G->sym)&&(j<i)) continue; // il faut i<j si Q->G symétrique
-        if((GRAPH.V[j]>=0)&&(no_loop_tests||(i!=j))&& // si j existe ...
-            (!Q->dele||random()<=edge_threshold)){
-          if(Q->redirect){ // si redirection
-            if(random()<=redirect_threshold) j=randomu(Q->n);
-            if((GRAPH.V[j]<0)||(j==i)) continue; // prochain voisin
-          }
-          GRAPH.INC[i]++; // un voisin de plus pour i
-          GRAPH.INC[j]++; // un voisin de plus pour j
-          Q->i=i,Q->j=j;
-          QueryOut(Q,ADJ); // sort l'arête i-j avec i<j
-        }
-      }
-    }
-  }else{
-
-    /* teste et affiche les O(n^2) arcs ou arêtes possibles */
-
-    for(i=0;i<Q->n;i++) if(GRAPH.V[i]>=0){ // pour tous les sommets existants
-      for(j=(Q->directed)?0:i+(Q->loop==0? 1 : 0);j<Q->n;j++){ // pour tous les autres sommets (supérieurs si non orienté)
-        if((GRAPH.V[j]>=0)&&(no_loop_tests||(i!=j))&& // si j existe ...
-            (!Q->dele||random()<=edge_threshold)){
-          Q->i=i,Q->j=j; QueryCall(Q,ADJ);
-          Q->a |= (Q->loop==2)&&(i==j)? 1 : 0; // si boucle forcée
-          if((Q->a&1)!=(Q->not? 1 : 0)){
-            // ici l'arête i-j devrait être sortie
-            if(!Q->redirect){ // si pas de redirection d'arête
-              Q->i=i,Q->j=j;
-            }else{ // on redirige l'arête i-j vers i-k
-              k=(random()<=redirect_threshold)? randomu(Q->n) : j;
-              /* on n'affiche l'arête que si k existe et si k<>i.
-                 Attention ! il ne faut toucher ni à i ni à j */
-              if((GRAPH.V[k]<0)||(k==i)) continue;
-              if(k<i) Q->i=k,Q->j=i; // il faut avoir i<j
-              else Q->i=i,Q->j=k;
-            }
-            GRAPH.INC[Q->i]++; // un voisin de plus pour i
-            GRAPH.INC[Q->j]++; // un voisin de plus pour j
-            QueryOut(Q,ADJ); // sort l'arête i-j
-          }
-        }
-      }
-    }
-  }
+  (Q->fast ? GenEdgesFast : GenEdges)(Q);
 
   // affiche les sommets isolés
-  for(Q->i=0;Q->i<Q->n;Q->i++)
-    if((GRAPH.V[Q->i]>=0)&&(!GRAPH.INC[Q->i])){ QueryOut(Q,ISOL); }
+  for (int i = 0; i < Q->n; ++i) {
+    if (GRAPH.V[i] >= 0 && GRAPH.INC[i] == 0) QueryOut(Q, ISOL);
+  }
 
   // fin de l'affichage, doit être fait avant adj() avec QUERY_END
-  QueryOut(Q,END); // NB: calcule GRAPH.GF si CHECK.mode != CHECK_OFF
+  QueryOut(Q, END); // calcule GRAPH.GF si CHECK.mode != CHECK_OFF
 
-  if((CHECK.mode!=CHECK_OFF)&&(SETT.pos)){ // mémorise Q->pos qui va être supprimé par adj() avec QUERY_END
-    ALLOCZ(GRAPH.GF->pos,GRAPH.NF,Q->pos[GRAPH.VF[_i]]);
+  if (CHECK.mode != CHECK_OFF && SETT.pos) { // mémorise Q->pos qui va être supprimé par adj() avec QUERY_END
+    ALLOCZ(GRAPH.GF->pos, GRAPH.NF, Q->pos[GRAPH.VF[_i]]);
   }
 
   free(GRAPH.V);
   free(GRAPH.VF);
   free(GRAPH.INC);
 
-  // termine la fonction Q->adj()
-  QueryCall(Q,END);
-  Q->adj=NULL;
+  QueryCall(Q, END); // termine la fonction Q->adj()
+  Q->adj = NULL;
 }
 
 
 void ExecQuery(query * Q)
 {
-  if (CHECK.mode <= CHECK_ON && Q->loadc) FatalError(30); // manque -check
+  if (Q->checkonly && CHECK.mode <= CHECK_ON) FatalError(30); // manque -check
   GeneratorCore(Q);
-  if (CHECK.mode > CHECK_ON) Check(Q);
+  if (CHECK.mode > CHECK_ON) {
+    Check(Q);
+  }
   free_query(Q);
 }

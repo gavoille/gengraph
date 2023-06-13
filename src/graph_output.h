@@ -25,10 +25,10 @@ enum {
 
 typedef struct {
   int NF;    // nb de sommets du graphe final (donc après suppression)
-  int *V;    // étiquettes des sommets, en principe V[i]=i
-  int *VF;   // VF[j] est l'indice i du j-ème sommet non supprimé
-  int *INC;  // INC[i]=deg(i). Si =0, alors i est un sommet isolé
-  graph *GF; // graphe pour l'option -check
+  int * V;    // étiquettes des sommets, en principe V[i]=i
+  int * VF;   // VF[j] est l'indice i du j-ème sommet non supprimé
+  int * INC;  // INC[i]=deg(i). Si =0, alors i est un sommet isolé
+  graph * GF; // graphe pour l'option -check
 } main_graph_data;
 
 extern main_graph_data GRAPH;
@@ -49,9 +49,9 @@ typedef struct {
   } dot;
 
   struct { // pour définir une arête avec Out(i,j) sous le format F_userdot
-    adjacency_t *adj; // nom de la fonction d'adjacence
-    int i, j;         // dernière arête calculée par adj(i,j)
-    void *ptr;        // informations permettant d'afficher le dessin de l'arête i-j
+    adjacency_t * adj; // nom de la fonction d'adjacence
+    int i, j;          // dernière arête calculée par adj(i,j)
+    void * ptr;        // informations permettant d'afficher le dessin de l'arête i-j
   } userdot;
 } view_settings;
 

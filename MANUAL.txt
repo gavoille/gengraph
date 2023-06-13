@@ -422,13 +422,13 @@ OPTIONS
          Génère le graphe sans tester les O(n²) arêtes possibles, mais
          en utilisant directement la liste d'adjacence du graphe
          préalablement générée lors de l'initialisation du graphe, comme
-         c'est le cas pour les graphes basés sur load (load, mst,
-         bdrg…) ou sur une k-orientation (arboricity, kpage,
-         planar, expander…). Le résultat est une génération du
+         c'est le cas pour les graphes basés sur [[load]] (load, [[mst]],
+         [[bdrg]]…) ou sur une k-orientation ([[arboricity]], [[kpage]],
+         [[planar]], [[expander]]…). Le résultat est une génération du
          graphe en temps O(n+m) au lieu de O(n²) au détriment d'un
          espace mémoire O(m+n) supplémentaire. Le temps pris par chacun
          des deux types de génération peut être mesuré avec
-         [[``-check info``]]. Voir aussi [[loadc]].
+         [[``-check info``]].
 
          Ex : gengraph load fichier -fast -delv 0.3 -check ncc
 
@@ -440,6 +440,8 @@ OPTIONS
          et ``[[-loop]] 2``, n'ont plus d'effet en présence de ``-fast``.
          Cependant, [[``-permute``]], [[``-delv``]], [[``-dele``]]
          et d'autres fonctionnent normalement.
+
+         Voir aussi [[loadc]] et [[``-genc``]].
 
 ....  ``-variant <v>``
 
@@ -1040,10 +1042,16 @@ OPTIONS
          permettre d'éviter cette différence.
 
 ....  ``-gen``
+....  ``-genc``
 
          Lance la génération du graphe. Sa liste d'adjacence est alors
          stockée en mémoire, et il est remplacé sur la pile par un
-         graphe [[load]] déjà chargé et avec [[``-fast``]] activé.
+         graphe [[load]] déjà chargé.
+
+         Avec [[``-genc``]], le graphe est mis en mode « checkonly »
+         comme avec [[loadc]]. ``-gen``, au contraire, peut être
+         appliqué sur un graphe « checkonly », le débarrassant de
+         cette contrainte.
 
 ....  ``-maincc``
 
@@ -1052,7 +1060,7 @@ OPTIONS
          [[``-gen``]]). Les sommets sont éventuellement renumérotés si le
          graphe n'est pas connexe.
 
-         C'est un raccourci pour ``[[-checkalgo]] [[-check maincc]]``,
+         C'est un raccourci pour ``[[-checkalgo]] [[-check maincc]] [[-fast]]``,
          qui de plus rétablit le format (de [[``-format``]]) initialement
          défini (alors que ``-check maincc`` active ``-format no``).
 
@@ -3658,9 +3666,12 @@ GRAPHES
          génération à proprement parler du graphe final, qui peut
          comprendre l'option [[``-not``]] par exemple, toutes les arêtes
          potentielles, soit O(n²), sont passées en revue pour être
-         testées. La variante loadc (pour « load & check ») permet une
-         génération plus rapide lorsqu'utilisée avec [[``-check``]] (ou les
-         alias utilisant ``-check``, comme [[``-maincc``]] par exemple). Elle permet
+         testées.
+
+         La variante loadc (pour « load & check ») permet un chargement
+         plus rapide réservé à une utilisation avec [[``-check``]] (ou les
+         alias utilisant ``-check``, comme [[``-maincc``]]) : c'est le
+         mode « checkonly » activé également par [[``-genc``]]. Cela permet
          de passer directement de l'étape de chargement du graphe à
          l'étape du test de l'algorithme en sautant la phase de
          génération des arêtes. En contre-partie, le graphe n'est pas

@@ -81,8 +81,8 @@ void FatalError(int errorCode, ...)
       "impossible de démarrer un autre programme (nécessaire pour « %s »).",
       "impossible de lancer le programme « %s » (introuvable, accès non autorisé…).",
       "mauvais format du fichier d'entrée, à la position %ld : « %s ».",
-      "loadc est incompatible avec -not et avec -permute.",
-      "loadc devrait être suivi d'une option -check.",
+      "l'option « %s » ne peut pas être appliquée à un graphe « checkonly ».",
+      "tentative de consommer un graphe « checkonly » autrement qu'avec une option -check.",
     // 31
       "le graphe doit être simple et non orienté, essayez -check info.",
       "---- inutilisé ----",

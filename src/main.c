@@ -79,7 +79,6 @@ int main(int argc, cstring argv[])
         if (CHECK.G != NULL) { // un graphe a été fourni
           Qstack[Qcur] = new_query();
           Qstack[Qcur]->G = CHECK.G;
-          Qstack[Qcur]->fast = true;
           CHECK.G = NULL;
         } else {
           --Qcur;

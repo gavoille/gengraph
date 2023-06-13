@@ -428,7 +428,7 @@ HISTORIQUE
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       - Nouvelles options : [[``-checkalgo``]], [[``-discard``]], [[``-dup``]],
-        [[``-gen``]], [[``-output``]].
+        [[``-gen[c]``]], [[``-output``]].
       - L'option [[``-visu2``]] va supplanter ``-visu`` et ``-visuh``.
 
       Dépôt :

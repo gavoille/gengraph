@@ -36,7 +36,7 @@ query *clone_query(query const *Q)
 
 void free_query(query* Q)
 {
-  if(Q==NULL) return;
+  if (Q == NULL) return;
   free(Q->pos);
   free(Q->param);
   free(Q->dparam);
