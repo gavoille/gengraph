@@ -2726,7 +2726,7 @@ GRAPHES
              t-nonane ........... (= alkane t 9)
 
          Si t="normal", le préfixe peut être omis. Par exemple :
-         methane = (= alkane normal 1). Étant donné la contrainte
+         methane (= alkane normal 1). Étant donné la contrainte
          sur n ci-dessus, certains alias ne donnent aucun résultat.
 
 ....  icosahedron

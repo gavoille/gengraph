@@ -184,24 +184,20 @@ graph* new_fullgraph(int n)
 }
 
 
-graph* ExtractSubgraph(graph const* G, int const* T, int k, int code)
+graph* ExtractSubgraph(graph const* G, int const* T, int k, bool inclusive)
 /*
   Construit, à partir d'un graphe G et d'une liste T de k sommets, un
   nouveau graphe S, renvoyé par la fonction, correspondant au
-  sous-graphe de G induit par les sommets de T (si code=1) ou de G\T
-  (si code=0). Les sommets du graphe S sont dans [0,k[ (ou [0,n-k[ si
-  code=0). Renvoie NULL si le graphe résultant est vide. Mettre T=NULL
-  pour une liste vide.
+  sous-graphe de G induit par les sommets de T (si inclusive) ou de G\T
+  (si !inclusive). Les sommets du graphe S sont dans [0,k[ (ou [0,n-k[ si
+  !inclusive). Renvoie NULL si le graphe résultant est vide.
 
-  On peut ainsi faire une copie C du graphe G simplement en faisant
-  (voir aussi la fonction GraphCopy):
-
-    graph* C=ExtractSubgraph(G,NULL,0,0);
+  La fonction GraphCopy utilise cette fonction.
 
   Effet de bord: S->pint1 est alloué si T<>NULL. Dans ce cas on
   renvoie dans S->pint1 un tableau X de taille G->n indiquant la
   renumérotation de G: pour tout sommet u de G (u dans [0,G->n[)
-  S->pint1[u]=0 si u est un sommet abscent de S et S->pint1[u]=d>0 si
+  S->pint1[u]=0 si u est un sommet absent de S et S->pint1[u]=d>0 si
   u est numéroté d-1>=0 dans S. Le nombre d'arêtes S->m du graphe S
   renvoyé est à jour. L'ordre relatif des listes de G est préservé. En
   particulier, si G->sort, alors le sous-graphe sera aussi
@@ -213,13 +209,13 @@ graph* ExtractSubgraph(graph const* G, int const* T, int k, int code)
   int u,v,d,i,s,ns,m;
 
   NALLOC(int,X,n);
-  for(u=1-code,i=0;i<n;i++) X[i]=u;
+  for(u=inclusive?0:1,i=0;i<n;i++) X[i]=u;
   if(T) for(i=0;i<k;i++) X[T[i]] ^= 1;
   for(i=d=0;i<n;i++) if(X[i]) X[i]=++d;
   // ici X[i]=0 si i est un sommet à supprimer
   // ici X[i]=d (>0) si i doit être renuméroté en d-1>=0
 
-  ns=(code)?k:n-k;
+  ns=inclusive?k:n-k;
   if(ns<=0) return NULL;
   graph* S=new_fullgraph(ns);
 

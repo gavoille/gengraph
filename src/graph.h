@@ -36,10 +36,11 @@ struct _graph {
   int m;      // nb d'arêtes, <0 si non défini
   int *d;     // d[u]=degré du sommet u
   int **L;    // L[u][i]=i-ème voisin du sommet u, i=0...d[u]-1
-  bool sort;  // vrai ssi les listes d'adjacences sont triées
+  bool sort;  // vrai ssi les listes d'adjacence sont triées
   bool sym;   // vrai ssi les listes d'adjacence du graphe sont symétriques
   double **W; // W[u][i]=poids du i-ème voisin du sommet u, i=0...d[u]-1
   point *pos; // tableau de positions des sommets (graphe géométrique)
+
   int f;      // nombre de graphes de la famille, =0 si graphe normal
   graph **G;  // G[i]=i-ème graphe de la famille, i=0..f-1
 
@@ -130,12 +131,12 @@ void GraphRealloc(graph* G, int const* D);
 graph* new_subgraph(graph const* G);
 graph* new_fullgraph(int n);
 
-graph* ExtractSubgraph(graph const* G, int const* T, int k, int code);
+graph* ExtractSubgraph(graph const* G, int const* T, int k, bool inclusive);
 
 inline graph* GraphCopy(graph const* H)
 /* Renvoie une copie du graphe H. */
 {
-  return ExtractSubgraph(H,NULL,0,0);
+  return ExtractSubgraph(H,NULL,0,false);
 }
 
 

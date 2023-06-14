@@ -1,7 +1,7 @@
 HISTORIQUE
 
    v1.2, octobre 2007 :
-      - Voici GenGraph.
+      - Première version disponible.
 
    v1.3, octobre 2008 :
       - Options : [[``-shift``]], [[``-width``]].
@@ -135,7 +135,7 @@ HISTORIQUE
       - Correction d'un bug dans [[rpartite]] (incorrect à partir de r>5 parts).
       - Correction d'un bug dans [[whexagon]] (nombre de sommets incorrect).
       - Nouvelles options : ``[[-check]] ps1x/girth``, ``-filter ps1c/ps1x``.
-      - Renommages : ps1bis -> ps1b, ps1ter -> ps1c.
+      - Renommages : ps1bis → ps1b, ps1ter → ps1c.
       - Nouveau graphe : [[mycielski]].
       - La graphe [[grotzsch]] est maintenant défini à partir du graphe
         mycielski (la définition précédente était fausse).
@@ -198,11 +198,12 @@ HISTORIQUE
       - Documentation et mise au point de l'option [[``-maincc``]].
       - Correction d'un bug lors de la combinaison de ``load <fichier>``
         et de [[``-vcolor pal <grad>``]].
-      - Correction d'un bug dans la fonction ``SortInt()`` qui affectait [[``-vcolor deg``]].
+      - Correction d'un bug dans la fonction ``SortInt()`` qui affectait
+        [[``-vcolor deg``]].
       - Correction d'un bug avec l'option ``[[-label]] 1`` pour certains graphes
         ([[outerplanar]]…).
-      - Création du script ``dot2gen.awk`` pour convertir le format DOT en format standard
-        (voir [[load]]).
+      - Création du script ``dot2gen.awk`` pour convertir le format DOT en
+        format standard (voir [[load]]).
       - Nouvelles options : [[``-fast``]], [[``-caption``]].
       - Introduction du groupement d'arêtes/arcs ``i-(j k …)`` dans le format standard
         (il reste un bug si ce format est lu depuis l'entrée standard).
@@ -219,16 +220,17 @@ HISTORIQUE
         rdodeca.
 
    v3.6, juin 2015 :
-      - Nouvelles options : ``-version``, ``-variant``, ``-check info``, ``-xy mesh``,
-        ``-check routing tzrplg``, ``-check routing dcr``.
-      - Nouveaux graphes : percolation, hgraph, cricket, moth, bull, expander.
-      - Correction de bug dans ``-help ?``, dans ``-check girth`` qui donnait -1 pour
-        un cycle de taille n, dans butterfly (mauvais nombre de paramètres).
-      - Vérification que le nombre de sommets n'est pas négatif
-        pour plusieurs graphes dont tree, kout, etc. ce qui
-        pouvait provoquer des erreurs.
-      - Vérification du format d'entrée pour load/loadc.
-      - L'option ``-check maincc`` n'affiche plus le graphe initial.
+      - Nouvelles options : [[``-version``]], [[``-variant``]], [[``-check info``]],
+        [[``-xy mesh``]], [[``-check routing tzrplg``]], [[``-check routing dcr``]].
+      - Nouveaux graphes : [[percolation]], [[hgraph]], [[cricket]], [[moth]], [[bull]],
+        [[expander]].
+      - Correction de bug dans ``-help ?``, dans [[``-check girth``]] (qui donnait -1
+        pour un cycle de taille n), dans [[butterfly]] (mauvais nombre de paramètres).
+      - Vérification que le nombre de sommets n'est pas négatif pour
+        plusieurs graphes dont [[tree]], [[kout]], etc., ce qui pouvait
+        provoquer des erreurs.
+      - Vérification du format d'entrée pour [[load]]/loadc.
+      - L'option [[``-check maincc``]] n'affiche plus le graphe initial.
       - Description du format des familles de graphes dans l'aide.
       - Affiche plus de messages d'erreurs : lecture d'un graphe au mauvais
         format, mauvaise combinaison d'options…
@@ -236,115 +238,122 @@ HISTORIQUE
    v3.7, juillet 2015 :
       - Nouvelle implémentation des mots de Dyck, qui sont
         maintenant uniformes. En conséquence les graphes
-        aléatoires tree, arboricity, rarytree, rbinary, outerplanar,
-        kpage… sont générés de manière uniforme.
-      - Nouveaux graphes : treep (et simplification de halin),
-        ygraph, ringarytree (et simplification de arytree,
-        binary, wheel), netgraph, egraph, rgraph (=fish),
-        généralisation de barbell, tadpole (=dragon), pan,
-        banner, paw, theta0 (redéfinition), fan, gem, chess,
-        knight, antelope, camel, giraffe, zebra, utility,
-        zamfirescu, hatzel, web, bdrg, fdrg, regular, cubic, plrg
-      - Nouvelles options : ``-check radius``, ``-check diameter``.
-      - Correction d'un bug si combinaison d'options ``-check ncc -format list``
+        aléatoires [[tree]], [[arboricity]], [[rarytree]], [[rbinary]], [[outerplanar]],
+        [[kpage]]… sont générés de manière uniforme.
+      - Nouveaux graphes : [[treep]] (et simplification de [[halin]]),
+        [[ygraph]], [[ringarytree]] (et simplification de [[arytree]],
+        [[binary]], [[wheel]]), [[netgraph]], [[egraph]], [[rgraph]] (= fish),
+        généralisation de [[barbell]], [[tadpole]] (= dragon), [[pan]],
+        [[banner]], [[paw]], [[theta0]] (redéfinition), [[fan]], [[gem]], [[chess]],
+        [[knight]], [[antelope]], [[camel]], [[giraffe]], [[zebra]], [[utility]],
+        [[zamfirescu]], [[hatzel]], [[web]], [[bdrg]], [[fdrg]], [[regular]],
+        [[cubic]], [[plrg]].
+      - Nouvelles options : [[``-check radius``]], [[``-check diameter``]].
+      - Correction d'un bug si combinaison d'options ``[[-check ncc]] [[-format]] list``
         (mauvaise gestion de la variable ``CHECK``).
       - Introduction de caractères UTF-8 mathématiques dans l'aide.
 
    v3.8, novembre 2015 :
-      - Nouveaux graphes : ladder, matching, d-octahedron, johnson
-      - Correction d'un bug pour le graphe kpage (introduit à v3.7)
+      - Nouveaux graphes : [[ladder]], [[matching]], [[d-octahedron]], [[johnson]].
+      - Correction d'un bug pour le graphe [[kpage]] (introduit à la [[v3.7]]).
 
    v3.9, février 2016 :
-      - Renommage de l'option ``-xy scale`` en ``-xy box``.
-      - Correction d'un bug dans rbinary (mauvais alias/définition).
-      - Correction d'un bug (introduit à v3.6) dans la fonction
-        ``max(double,double)`` au lieu de fmax() qui affectait certains
-        graphes et options géométriques (rng, ``-xy grid``, percolation…).
-      - Correction d'un bug concernant rarytree lorsque b>2.
-      - Correction d'un bug dans les statistiques pour ``-check routing``.
+      - Renommage de l'option ``-xy scale`` en [[``-xy box``]].
+      - Correction d'un bug dans [[rbinary]] (mauvais alias/définition).
+      - Correction d'un bug (introduit à la [[v3.6]]) dans la fonction
+        ``max(double,double)`` au lieu de ``fmax()`` qui affectait certains
+        graphes et options géométriques ([[rng]], [[``-xy grid``]], [[percolation]]…).
+      - Correction d'un bug concernant [[rarytree]] lorsque b>2.
+      - Correction d'un bug dans les statistiques pour [[``-check routing``]].
       - Généralisation du graphe rarytree (augmentation du degré de la racine).
-      - Nouveaux graphes : herschel, goldner-harary, rbinaryz,
-        point, empty, apollonian, dyck, cross, tgraph, bidiakis, gear,
-        centipede, harborth, sunflower, planar, squaregraph, polygon.
-      - Modification de certains graphes (cage, ring, gabriel,
-        nng, rng) afin que le test d'adjacence ne dépende plus de N
-        mais de PARAM[0] par exemple.
-      - Introduction du format ``%SEED`` pour l'option ``-caption``.
+      - Nouveaux graphes : [[herschel]], [[goldner-harary]], [[rbinaryz]],
+        [[point]], [[empty]], [[apollonian]], [[dyck]], [[cross]], [[tgraph]],
+        [[bidiakis]], [[gear]], [[centipede]], [[harborth]], [[sunflower]],
+        [[planar]], [[squaregraph]], [[polygon]].
+      - Modification de certains graphes ([[cage]], [[ring]], [[gabriel]],
+        [[nng]], rng) afin que le test d'adjacence ne dépende plus de ``N``
+        mais de ``PARAM[0]`` par exemple.
+      - Introduction du format ``%SEED`` pour l'option [[``-caption``]].
 
    v4.0, mars 2016 :
-      - Nouveaux graphes : pat, star-polygon, convex-polygon.
-      - Nouvelles options : ``-check kindepsat``, ``-xy circle``, ``-xy polar``,
-      ``-xy unif``, ``-xy convex``, ``-xy ratio``, ``-xy zero``.
-      - Aide permettant les préfixes comme dans ``-check routing cluster``.
+      - Nouveaux graphes : [[pat]], [[star-polygon]], [[convex-polygon]].
+      - Nouvelles options : [[``-check kindepsat``]], [[``-xy circle``]],
+        ``-xy polar``, [[``-xy unif``]], [[``-xy convex``]], [[``-xy ratio``]],
+        [[``-xy zero``]].
+      - Aide permettant les préfixes comme dans [[``-check routing cluster``]].
 
    v4.1, avril 2016 :
-      - Nouvelles options : ``-xy convex2``, ``-check routing hdlbr/bc``.
-      - Nouveaux graphes : kstar, split, cactus, squashed.
-      - Suppression de ``-check paths2`` qui donnait toujours comme ``-check paths``.
-      - Option ``-check bellman`` apparaît dans l'aide.
+      - Nouvelles options : [[``-xy convex2``]], ``[[-check routing hdlbr]]/bc``.
+      - Nouveaux graphes : [[kstar]], [[split]], [[cactus]], [[squashed]].
+      - Suppression de ``-check paths2`` qui donnait toujours comme
+        [[``-check paths``]].
+      - Option [[``-check bellman``]] apparaît dans l'aide.
 
    v4.2, mai 2016 :
-      - Nouvelles options : ``-check routing agmnt``, ``-format vertex``,
-        ``-check routing hash mix``, ``-xy unif``, ``-xy polygon``.
-      - Amélioration de l'option ``-check info``.
-      - Prise en compte de ``-xy ratio`` dans ``-xy unif`` et ``-xy seed``.
-      - Affichage de l'écart type dans les stats affiché par ``-check routing``.
-      - Affichage des erreurs sur stderr plutôt que stdout.
-      - Nouveau graphe : suzuki.
+      - Nouvelles options : [[``-check routing agmnt``]], ``[[-format]] vertex``,
+        ``[[-check routing]] hash mix``, [[``-xy unif``]], [[``-xy polygon``]].
+      - Amélioration de l'option [[``-check info``]].
+      - Prise en compte de [[``-xy ratio``]] dans [[``-xy unif``]] et [[``-xy seed``]].
+      - Affichage de l'écart type dans les stats affichées par ``-check routing``.
+      - Affichage des erreurs sur ``stderr`` plutôt que ``stdout``.
+      - Nouveau graphe : [[suzuki]].
 
    v4.3, juin 2016 :
-      - Nouveaux graphes : triplex, jaws, starfish.
-      - Suppression d'un bug (Abort trap: 6) pour ``-format dot<type>``.
+      - Nouveaux graphes : [[triplex]], [[jaws]], [[starfish]].
+      - Suppression d'un bug (Abort trap: 6) pour ``[[-format]] dot<type>``.
       - Modification de l'initialisation du générateur aléatoire qui pouvait
-        faire comme ``-seed 0`` sur certains systèmes où ``clock()`` est toujours nulle.
-      - Ajout de variantes pour ``-check routing cluster``
-      - Nouvelles options : ``-xy cycle``, ``-xy disk``, ``-check stretch``, ``-xy surface``.
-      - Modification de l'option ``-norm`` (``-norm 2`` -> ``-norm L2``, etc.).
-      - Renommage de ``-xy polar`` en ``-xy disk``.
+        faire comme ``[[-seed]] 0`` sur certains systèmes où ``clock()`` est
+        toujours nulle.
+      - Ajout de variantes pour [[``-check routing cluster``]].
+      - Nouvelles options : [[``-xy cycle``]], [[``-xy disk``]],
+        [[``-check stretch``]], [[``-xy surface``]].
+      - Modification de l'option [[``-norm``]] (``-norm 2`` → ``-norm L2``, etc.).
+      - Renommage de ``-xy polar`` en [[``-xy disk``]].
 
    v4.4, juillet 2016 :
-      - Nouvelle option : ``-check simplify``.
-      - Nouveaux graphes : schlafli, doily, fork (= tgraph).
-      - Suppression d'un bug pour gosset (mauvais paramétrage).
+      - Nouvelle option : [[``-check simplify``]].
+      - Nouveaux graphes : [[schlafli]], [[doily]], [[fork]] (= tgraph).
+      - Suppression d'un bug pour [[gosset]] (mauvais paramétrage).
 
    v4.5, août 2016 :
-      - Modification du terminateur de séquence pour bdrg et fdrg : -1 devient ``.``.
-      - Refonte du prototype des fonctions d'adjacence : ``adj(i,j)`` -> ``adj(Q)``.
-      - Désactivation des options ``-apex``, ``-star`` (et donc de caterpillar).
-      - Finalisation de l'implémentation de fdrg (et donc de regular et cubic).
-      - Redéfinition des graphes : netgraph, egraph, sunlet, cross, tgraph, ygraph.
-      - Nouveaux graphes : comb, alkane (et ses nombreuses variantes), banana
-        rlt, circle.
-      - L'option ``-fast`` est effective pour fdrg et bdrg.
-      - Suppression d'un bug pour ``-xy`` mesh.
-      - Correction du graphe "interval" qui renvoyait en fait un "circle".
-      - Génération d'une aide HTML à partir du source : gengraph.html.
-      - Nouvelle option : ``-norm poly p``.
+      - Modification du terminateur de séquence pour [[bdrg]] et [[fdrg]] : ``-1``
+        devient ``.``.
+      - Refonte du prototype des fonctions d'adjacence : ``adj(i,j)`` → ``adj(Q)``.
+      - Désactivation des options [[``-apex``]], [[``-star``]] (et donc de [[caterpillar]]).
+      - Finalisation de l'implémentation de fdrg (et donc de [[regular]] et [[cubic]]).
+      - Redéfinition des graphes : [[netgraph]], [[egraph]], [[sunlet]], [[cross]], [[tgraph]], [[ygraph]].
+      - Nouveaux graphes : [[comb]], [[alkane]] (et ses nombreuses variantes), [[banana]],
+        [[rlt]], [[circle]].
+      - L'option [[``-fast``]] est effective pour fdrg et bdrg.
+      - Suppression d'un bug affectant [[``-xy mesh``]].
+      - Correction du graphe [[interval]] qui renvoyait en fait un [[circle]].
+      - Génération d'une aide HTML à partir du source : ``gengraph.html``.
+      - Nouvelle option : ``[[-norm]] poly <p>``.
 
    v4.6, septembre 2016 :
-      - Nouvelle option : ``-check routing scenario until s``.
-      - Nouveaux graphes : uno, unok, behrend.
+      - Nouvelle option : ``[[-check routing]] scenario until <s>``.
+      - Nouveaux graphes : [[uno]], [[unok]], [[behrend]].
 
    v4.7, janvier 2017 :
-      - Dans ``-check dfs/bfs``, détection d'une source invalide.
-      - Dans ``-check dfs``, calcule et affichage la hauteur des sommets.
-      - Ajout d'un paramètre pour unok.
+      - Dans ``[[-check bfs]]/dfs``, détection d'une source invalide.
+      - Dans [[``-check dfs``]], calcul et affichage de la hauteur des sommets.
+      - Ajout d'un paramètre pour [[unok]].
 
    v4.8, mars 2017 :
-      - Calcul dans ``-check stretch`` du stretch max. minimum.
-      - Correction d'un bug dans ``-xy convex`` qui pouvait produire des ensembles
+      - Calcul dans [[``-check stretch``]] du stretch max. minimum.
+      - Correction d'un bug dans [[``-xy convex``]] qui pouvait produire des ensembles
         non convexes et des points en dehors du cercle de rayon 1.
-      - Nouveaux graphes : ngon.
+      - Nouveau graphe : [[ngon]].
 
    v4.9, juin 2017 :
-      - Correction d'un bug pour l'option ``-xy box`` et amélioration
-        du dessin de la grille pour ``-xy grid``.
-      - Généralisation de ``-check bellman`` aux graphes non valués.
-      - Renommage des options : ``-dotfilter`` → ``-dot filter``,
-        ``-len`` → ``-dot len``, ``-filter hyperbol`` → ``-filter hyper``.
-      - Nouvelles options : ``-norm hyper``, ``-xy hyper``, ``-dot scale``,
-        ``-label b`` pour b=3 et b<0, ``-check volm``.
-      - Nouveaux graphes : hudg, hyperbolic.
+      - Correction d'un bug pour l'option [[``-xy box``]] et amélioration
+        du dessin de la grille pour [[``-xy grid``]].
+      - Généralisation de [[``-check bellman``]] aux graphes non valués.
+      - Renommage des options : ``-dotfilter`` → [[``-dot filter``]],
+        ``-len`` → [[``-dot len``]], ``-filter hyperbol`` → [[``-filter hyper``]].
+      - Nouvelles options : ``-norm hyper``, [[``-xy hyper``]], [[``-dot scale``]],
+        [[``-label <b>``]] avec b=3 et b<0, [[``-check volm``]].
+      - Nouveaux graphes : [[hudg]], [[hyperbolic]].
 
    v5.0, août 2017 :
       - Nouveaux graphes : [[helm]], [[haar]].

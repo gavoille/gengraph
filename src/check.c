@@ -33,7 +33,7 @@ void Check(query const* Q)
     NALLOC(int,T,n); // T=sommet de GRAPH.GF à garder
     for(i=j=0;i<GRAPH.GF->n;i++) if(p->C[i]==c) T[j++]=i;
     free_param_dfs(p); // p ne sert plus à rien
-    CHECK.G=ExtractSubgraph(GRAPH.GF,T,n,1); // construit la cc max
+    CHECK.G=ExtractSubgraph(GRAPH.GF,T,n,true); // construit la cc max
     free(T); // T ne sert plus à rien
     CHECK.mode=CHECK_OFF; // pour ne pas restocker le graphe
   }break;
@@ -239,7 +239,7 @@ void Check(query const* Q)
   case CHECK_PRUNE:{
     k=CHECK.param->i[0];
     int *T=Prune(GRAPH.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
-    CHECK.G=ExtractSubgraph(GRAPH.GF,T,k,0);
+    CHECK.G=ExtractSubgraph(GRAPH.GF,T,k,false);
     free(T);
   }break;
 

@@ -968,7 +968,7 @@ int *SortInt(int* T, int* R, int n, int a, int* m, int code)
   La complexité en temps est O(n+m), ce qui est mieux que qsort(). Le
   tableau T n'est pas modifié. Le résultat est rangé dans le tableau R
   qui doit être de taille au moins n, et est aussi renvoyé par la
-  fonction. Il R=NULL, alors R est alloué et retourné par la
+  fonction. Si R=NULL, alors R est alloué et retourné par la
   fonction. Pour être compétitif avec qsort() pour m=n il faut,
   théoriquement, n>32.
 

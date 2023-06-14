@@ -165,7 +165,7 @@ edge *ListEdges(graph* G)
 
 graph* Subgraph(graph* G, graph* H)
 /*
-  Détermine si G est un sous-graphe de H dans le cas où ils ont même
+  Détermine si G est un sous-graphe de H dans le cas où ils ont le même
   nombre de sommets. On renvoie un sous-graphe S de H isomorphe à G,
   et on renvoie NULL si H ne possède pas G comme sous-graphe ou si G
   et H n'ont pas le même nombre de sommets.
@@ -211,7 +211,6 @@ graph* Subgraph(graph* G, graph* H)
   d=0; // d=compteur pour le nombre total de tests
 
   do{
-
     // remplit S avec les arêtes de B
     degres_zero(S); // position libre pour le sommet u de S
     for(i=0;i<mg;i++){ j=B[i]; // j=numéro de la i-ème arête de B
@@ -433,7 +432,7 @@ int *InducedSubgraph(graph* H, graph* G)
 
   do{
     t++;
-    S=ExtractSubgraph(G,X,nh,1);
+    S=ExtractSubgraph(G,X,nh,true);
     P=Isomorphism(S,H);
     t += H->int1;
     free_graph(S);

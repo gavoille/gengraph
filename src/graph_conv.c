@@ -241,10 +241,10 @@ list *File2List(cstring file)
   FILE *f;
   int range[CMDMAX]={2,R_TRUE}; // par défaut : range toujours vrai
 
-  /* si file commence par une espace, alors ce qui suit représente le graphe
-     lui-même (pour future option -add/-del). Par exemple,
-     file=" 5-6 7-8-0". Dans ce cas on écrit un fichier temporaire avec
-     "5-6 7-8-0" et on continue normalement. */
+  /* si file commence par une espace, alors ce qui suit représente
+     directement le contenu à analyser (pour future option -add/-del).
+     Par exemple, file=" 5-6 7-8-0". Dans ce cas on écrit un fichier
+     temporaire avec "5-6 7-8-0" et on continue normalement. */
   if(file[0]==' '){
     f=tmpfile();
     fputs(file+1,f);
@@ -265,8 +265,7 @@ list *File2List(cstring file)
 
     if(f==stdin){ // stdin est non-seekable, pour le gérer on utilise un fichier temporaire
       f=tmpfile();
-      int c;
-      while((c=fgetc(stdin))!=EOF) fputc(c,f);
+      for(int c;(c=fgetc(stdin))!=EOF;) fputc(c,f);
       rewind(f);
     }
   }
