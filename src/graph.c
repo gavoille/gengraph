@@ -21,6 +21,73 @@ graph* new_graph(int n)
   return G;
 }
 
+graph* new_subgraph(graph const* G)
+/*
+  Renvoie un nouveau graphe R vide de manière similaire à
+  R=new_graph(G->n), mais en plus dimensionne chaque R->L[u] à
+  G->d[u]. On initialise aussi R->d[u] à 0. Le graphe renvoyé est donc
+  un sous-graphe couvrant de G sans aucune arête.
+*/
+{
+  if((G==NULL)||(G->n<0)) return NULL;
+
+  const int n=G->n;
+  graph* R=new_graph(n);
+  for(int u=0;u<n;u++) ALLOC(R->L[u],G->d[u]);
+  degres_zero(R);
+
+  return R;
+}
+
+graph* new_fullgraph(int n)
+/*
+  Renvoie un graphe G comme new_graph(n), mais en plus alloue G->L[u]
+  de taille max{n-1,1}, et initialise G->d[u]=0 pour tous les sommets
+  u. Une fois le graphe construit, on peut redimensionner le graphe
+  grâce à GraphRealloc, comme dans l'exemple:
+
+    graph* G=new_fullgraph(n);
+      ...
+      ADD_EDGE(G,u1,v1);
+      ADD_EDGE(G,u2,v2);
+      ...
+    GraphRealloc(G,G->d);
+      ...
+    free_graph(G);
+*/
+{
+  if(n<1) return NULL;
+  graph* const G=new_graph(n);
+  int const n1=max(n-1,1);
+  for(int u=0;u<n;u++) ALLOC(G->L[u],n1);
+  degres_zero(G);
+  return G;
+}
+
+graph* new_graph_from_edges(int nbNodes, int nbEdges, couple const* edges)
+/* Crée un graphe à partir d'une liste d'arêtes non orientées. */
+{
+  graph * G = new_graph(nbNodes);
+  degres_zero(G);
+  for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
+    ++G->d[edges[edgeNum].i];
+    ++G->d[edges[edgeNum].j];
+  }
+  for (int v = 0; v < nbNodes; ++v) {
+    ALLOC(G->L[v], G->d[v]);
+  }
+  degres_zero(G);
+  for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
+    couple edge = edges[edgeNum];
+    G->L[edge.i][G->d[edge.i]] = edge.j;
+    G->L[edge.j][G->d[edge.j]] = edge.i;
+    ++G->d[edge.i];
+    ++G->d[edge.j];
+  }
+  G->m = nbEdges;
+  return G;
+}
+
 void free_graph(graph* G)
 /*
   Libère G et tous ses tableaux. Dans le cas d'une famille G, chaque
@@ -101,7 +168,7 @@ int Degree(graph const* G, int max)
 
 void GraphRealloc(graph* G, int const* D)
 /*
-  Redimensionne le graphe G à G->n sommets suivant le tableau de degré
+  Redimensionne le graphe G à G->n sommets suivant le tableau de degrés
   D. On réajuste en premier les tableaux G->d et G->L pour qu'ils
   aient une taille G->n, puis on réajuste les listes d'adjacences des
   sommets de G suivant le tableau des degrés D (qui doit être de
@@ -134,53 +201,6 @@ void GraphRealloc(graph* G, int const* D)
   REALLOC(G->L,n);
   G->m=-1; // le nombre d'arêtes n'est plus à jour
   return;
-}
-
-
-graph* new_subgraph(graph const* G)
-/*
-  Renvoie un nouveau graphe R vide de manière similaire à
-  R=new_graph(G->n), mais en plus dimensionne chaque R->L[u] à
-  G->d[u]. On initialise aussi R->d[u] à 0. Le graphe renvoyé est donc
-  un sous-graphe couvrant de G sans aucune arête.
-*/
-{
-  if((G==NULL)||(G->n<0)) return NULL;
-
-  const int n=G->n;
-  graph* R=new_graph(n);
-  int u;
-
-  for(u=0;u<n;u++) ALLOC(R->L[u],G->d[u]);
-  degres_zero(R);
-
-  return R;
-}
-
-
-graph* new_fullgraph(int n)
-/*
-  Renvoie un graphe G comme new_graph(n), mais en plus alloue G->L[u]
-  de taille max{n-1,1}, et initialise G->d[u]=0 pour tous les sommets
-  u. Une fois le graphe construit, on peut rédimensionner le graphe
-  grâce à GraphRealloc, comme dans l'exemple:
-
-    graph* G=new_fullgraph(n);
-      ...
-      ADD_EDGE(G,u1,v1);
-      ADD_EDGE(G,u2,v2);
-      ...
-    GraphRealloc(G,G->d);
-      ...
-    free_graph(G);
-*/
-{
-  if(n<1) return NULL;
-  graph* const G=new_graph(n);
-  int const n1=max(n-1,1);
-  for(int u=0;u<n;u++) ALLOC(G->L[u],n1);
-  degres_zero(G);
-  return G;
 }
 
 

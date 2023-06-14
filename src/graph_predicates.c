@@ -239,69 +239,6 @@ graph* Subgraph(graph* G, graph* H)
 }
 
 
-graph* MatrixToGraph(int **M, int n)
-{
-/*
-  Renvoie le graphe correspondant à la matrice d'adjacence n x n où
-  seule la partie inférieure est utilisée. Les listes du graphe de
-  retour sont triées et les champs ->m et ->sort sont mis à jour.
-*/
-  if((M==NULL)||(n<=0)) return NULL;
-  int u,v,m;
-  graph* G=new_fullgraph(n);
-
-  for(u=m=0;u<n;u++)
-    for(v=0;v<u;v++)
-      if(M[u][v]){
-        ADD_EDGE(G,u,v); // ajoute u-v et v-u
-        m++; // une arête de plus
-      }
-
-  // réduit les listes
-  GraphRealloc(G,G->d);
-
-  G->m=m;
-  G->sort=true;
-  return G;
-}
-
-graph* GraphOfColor(graph const* G, int* col, int k)
-{
-/*
-  Renvoie un graphe C dont les sommets sont les entiers de [0,k[ (les
-  valeurs du tableau col[] qui doit avoir une taille G->n) et les
-  arêtes les paires uv telle qu'il existe une arête xy de G avec
-  col[x]=u et col[y]=v. La valeur C->m est mise à jour, et les listes
-  de C sont triées (C->sort vrai).
-*/
-  if((k<0)||(col==NULL)||(G==NULL)) return NULL;
-
-  int const n=G->n;
-  int u,v,cu,cv,i,d;
-  graph* C; // le graphe des couleurs renvoyé
-
-  // matrice d'adjacence inférieure à 0
-  NALLOC2(int,M,k,k-1); // matrice d'adjacence du graphe des couleurs
-  for(u=0;u<k;u++)
-    for(v=0;v<u;M[u][v++]=0);
-
-  for(u=0;u<n;u++) // parcourt G et remplit la partie inférieure de M
-    for(i=0,d=G->d[u];i<d;i++){
-      v=G->L[u][i];
-      if(u<v){ // si cu=cv, on ne fait rien
-        cu=col[u];
-        cv=col[v];
-        if(cu>cv) M[cu][cv]=1;
-        if(cv>cu) M[cv][cu]=1;
-      }
-    }
-
-  C=MatrixToGraph(M,k);
-  free(M);
-  return C;
-}
-
-
 int *Minor(graph* H, graph* G)
 /*
   Détermine si H est un mineur de G. Si c'est le cas, un tableau T est

@@ -139,6 +139,8 @@
 #define NALLOC2(t, T, n, s)     t** T; ALLOC2(T,n,s);
 #define NALLOC2Z(t, T, n, s, z) t** T; ALLOC2Z(T,n,s,z);
 
+#define NEQUIV2(t, T, n, s, buf) t(* T)[s]=(t(*)[s])buf;
+
 /*
   Libère un tableau T de n pointeurs. On ne peut pas faire de
   fonction, car le type de T n'étant pas pré-déterminé on ne peut

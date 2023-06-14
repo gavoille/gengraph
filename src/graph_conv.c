@@ -6,6 +6,34 @@
 #include "cli.h"
 
 
+graph* MatrixToGraph(int *Mptr, int n)
+{
+/*
+  Renvoie le graphe correspondant à la matrice d'adjacence n × n où
+  seule la partie inférieure est utilisée. Les listes du graphe de
+  retour sont triées et les champs ->m et ->sort sont mis à jour.
+*/
+  if((Mptr==NULL)||(n<=0)) return NULL;
+  NEQUIV2(int, M, n, n, Mptr);
+  int u,v,m;
+  graph* G=new_fullgraph(n);
+
+  for(u=m=0;u<n;u++)
+    for(v=0;v<u;v++)
+      if(M[u][v]){
+        ADD_EDGE(G,u,v); // ajoute u-v et v-u
+        m++; // une arête de plus
+      }
+
+  // réduit les listes
+  GraphRealloc(G,G->d);
+
+  G->m=m;
+  G->sort=true;
+  return G;
+}
+
+
 graph* List2Graph(list* L, int code)
 /*
   Retourne un graphe G simple à partir d'un graphe défini par une

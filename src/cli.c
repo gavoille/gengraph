@@ -82,7 +82,7 @@ void FatalError(int errorCode, ...)
       "impossible de lancer le programme « %s » (introuvable, accès non autorisé…).",
       "mauvais format du fichier d'entrée, à la position %ld : « %s ».",
       "l'option « %s » ne peut pas être appliquée à un graphe « checkonly ».",
-      "tentative de consommer un graphe « checkonly » autrement qu'avec une option -check.",
+      "tentative de consommer un graphe « checkonly » autrement qu'avec une option -check ou -gen.",
     // 31
       "le graphe doit être simple et non orienté, essayez -check info.",
       "---- inutilisé ----",

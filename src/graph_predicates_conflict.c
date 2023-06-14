@@ -1002,9 +1002,3 @@ int PS1(graph* G, path* P, int version)
   DEBUG(recLevel_debug--;);
   return goodxy;
 }
-#undef LCONF
-#undef CONFMAX
-#undef CONFMASK
-#undef CONFC
-#undef NCMAX
-#undef PRINTS

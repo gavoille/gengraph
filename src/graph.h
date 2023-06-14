@@ -110,6 +110,9 @@ struct _list { int item, type; list *next; }; // liste chaînée
 
 
 graph* new_graph(int n);
+graph* new_subgraph(graph const* G);
+graph* new_fullgraph(int n);
+graph* new_graph_from_edges(int nbNodes, int nbEdges, couple const* edges);
 void free_graph(graph* G);
 
 long SizeOfGraph(graph const* G);
@@ -120,16 +123,13 @@ inline void degres_zero(graph* G)
   servir par exemple des macros ADD_EDGE() et ADD_ARC().
 */
 {
-  memset(G->d,0,G->n*sizeof(int));
+  memset(G->d,0,G->n*sizeof(*G->d));
 }
 
 int nb_edges(graph* G);
 int Degree(graph const* G, int max);
 
 void GraphRealloc(graph* G, int const* D);
-
-graph* new_subgraph(graph const* G);
-graph* new_fullgraph(int n);
 
 graph* ExtractSubgraph(graph const* G, int const* T, int k, bool inclusive);
 
@@ -140,7 +140,17 @@ inline graph* GraphCopy(graph const* H)
 }
 
 
+// Dans graph_ops.c
+int *SortGraph(graph* G, int code);
+void RemoveVertex(graph* G, int u);
+void HalfGraph(graph* G, int code);
+int *GreedyColor(graph* G, int* R);
+graph* GraphOfColor(graph const* G, int* col, int k);
+
+
 // Dans graph_conv.c
+graph* MatrixToGraph(int *Mptr, int n);
+
 graph* List2Graph(list* L, int code);
 graph* List2Family(list *L, int code);
 
@@ -160,7 +170,6 @@ void PrintMorphism(cstring s, int const* P, int n);
 // Dans graph_predicates.c
 int *Isomorphism(graph* G, graph* H);
 graph* Subgraph(graph* G, graph* H);
-graph* GraphOfColor(graph const* G, int* col, int k);
 int *Minor(graph* H, graph* G);
 int *InducedSubgraph(graph* H, graph* G);
 int AdjGraph(graph const* G, int u, int v);
@@ -173,13 +182,6 @@ int *Prune(graph const* G, int *z, int code);
 void kColorSat(graph* G, int k);
 void kIndepSat(graph* G, int k);
 int* kColor(graph* G, int k);
-
-
-// Dans graph_ops.c
-int *SortGraph(graph* G, int code);
-void RemoveVertex(graph* G, int u);
-int *GreedyColor(graph* G, int* R);
-void HalfGraph(graph* G, int code);
 
 
 #endif

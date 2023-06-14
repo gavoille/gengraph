@@ -145,7 +145,6 @@ static query * PutGraphConfig(GraphConfig conf)
 
     } CASE_GRAPH(loadc) {
       Q->checkonly = true;
-      SETT.format = F_no;
 
     // Graphes composés
     } CASE_GRAPH(theta) {

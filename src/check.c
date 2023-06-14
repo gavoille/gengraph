@@ -35,14 +35,12 @@ void Check(query const* Q)
     free_param_dfs(p); // p ne sert plus à rien
     CHECK.G=ExtractSubgraph(GRAPH.GF,T,n,true); // construit la cc max
     free(T); // T ne sert plus à rien
-    CHECK.mode=CHECK_OFF; // pour ne pas restocker le graphe
   }break;
 
   case CHECK_SUBDIV:{
     int n=CHECK.param->i[0];
     if(n<0) n=-n*nb_edges(GRAPH.GF);
     CHECK.G=subdivision(GRAPH.GF,n,CHECK.variant.i); // CHECK.variant.i=0 par défaut
-    CHECK.mode=CHECK_OFF; // pour ne pas restocker le graphe
   }break;
 
   case CHECK_BFS:{
@@ -430,7 +428,7 @@ void Check(query const* Q)
       free(X);
     }
     free_graph(H);
-    }break;
+  }break;
 
   case CHECK_MINOR:{
     cstring s=CLI.argv[CHECK.param->i[0]];
@@ -450,7 +448,7 @@ void Check(query const* Q)
       free(C);
     }
     free_graph(H);
-    }break;
+  }break;
 
   case CHECK_INFO:{
     printf("- command: %s\n",MakeCMD(0,CLI.argc).s);
@@ -487,7 +485,168 @@ void Check(query const* Q)
            ((i==0)||(v!=GRAPH.GF->L[u][i-1]))) printf("%d-%d\n",u,v);
       }
     }
-    }break;
+  }break;
+
+  case CHECK_LINEGRAPH: {
+    if (!GRAPH.GF->sym) {
+      CustomError("opération -check linegraph non supportée pour un graphe non symétrique.");
+      exit(EXIT_FAILURE);
+    }
+    nb_edges(GRAPH.GF);
+    CHECK.G = new_graph(GRAPH.GF->m);
+    NALLOC(couple, edges, GRAPH.GF->m);
+    int edgeNum = 0;
+    for (int i = 0; i < GRAPH.GF->n; ++i) {
+      for (int neig = 0; neig < GRAPH.GF->d[i]; ++neig) {
+        int j = GRAPH.GF->L[i][neig];
+        if (i < j) {
+          CHECK.G->d[edgeNum] = GRAPH.GF->d[i] + GRAPH.GF->d[j] - 2;
+          ALLOC(CHECK.G->L[edgeNum], CHECK.G->d[edgeNum]);
+          edges[edgeNum] = (couple){ i, j };
+          ++edgeNum;
+        }
+      }
+    }
+    for (int edge1 = 0; edge1 < CHECK.G->n; ++edge1) {
+      int num = 0;
+      for (int edge2 = 0; edge2 < CHECK.G->n; ++edge2) {
+        if (edges[edge1].i == edges[edge2].j || (edge1 != edge2 &&
+            (edges[edge1].i == edges[edge2].i || edges[edge1].j == edges[edge2].i || edges[edge1].j == edges[edge2].j))) {
+          CHECK.G->L[edge1][num] = edge2;
+          ++num;
+        }
+      }
+    }
+    free(edges);
+  } break;
+
+  case CHECK_INVLINEGRAPH: {
+    graph H = *GRAPH.GF;
+    if (!H.sym) {
+      CustomError("opération -check invlinegraph non supportée pour un graphe non symétrique.");
+      exit(EXIT_FAILURE);
+    }
+    if (H.n <= 0) goto invlg_fail;
+    int const nbSlots = BITNSLOTS(H.n);
+    bits_t N_w_b[nbSlots], N_h_b[nbSlots];
+    memset(N_w_b, 0xFF, sizeof(N_w_b));
+    memset(N_h_b, 0, sizeof(N_h_b));
+    int N_h[H.n], N_h_ln[H.n], N_h_len = 0;
+    #define N_h_add(node, node_ln) (BITSET(N_h_b, node), N_h[N_h_len] = node, ++N_h_len, N_h_ln[node] = node_ln)
+    int const node1 = 0;
+    if (H.d[node1] <= 0) {
+      CHECK.G = new_graph_from_edges(2, 1, (couple[]){ { 0, 1 } });
+      goto invlg_fail;
+    }
+    int const node2 = H.L[node1][0];
+    int nbNodes = 2, nbLinks = 1;
+    couple links[H.n];
+    links[0] = (couple){ 0, 1 };
+    BITCLEAR(N_w_b, node1);
+    N_h_add(node2, 0);
+    BITCLEAR(N_w_b, node2);
+    bits_t N_neig_b[nbSlots], N_j_b[nbSlots];
+    memset(N_neig_b, 0, sizeof(N_neig_b));
+    memset(N_j_b, 0, sizeof(N_j_b));
+    int N_j[H.n], N_j_len = 0;
+    for (int neig = 0; neig < H.d[node2]; ++neig) {
+      BITSET(N_neig_b, H.L[node2][neig]);
+    }
+    for (int neig = 0; neig < H.d[node1]; ++neig) {
+      int node = H.L[node1][neig];
+      if (BITTEST(N_neig_b, node)) {
+        BITSET(N_j_b, node);
+        N_j[N_j_len] = node;
+        ++N_j_len;
+      } else {
+        N_h_add(node, 1);
+        BITCLEAR(N_w_b, node);
+        BITSET(N_neig_b, node);
+      }
+    }
+    if (N_j_len >= 1) {
+      int i_n_u = N_j_len;
+      if (N_j_len <= 2) {
+        for (i_n_u = 0; i_n_u < N_j_len; ++i_n_u) {
+          int n_u = N_j[i_n_u], nbNeig = H.d[n_u];
+          for (int neig = 0; neig < H.d[n_u]; ++neig) {
+            int n_u_2 = H.L[n_u][neig];
+            if (!BITTEST(N_neig_b, n_u_2)) {
+              goto not_included;
+            }
+            if (n_u_2 == node1 || n_u_2 == node2) {
+              --nbNeig;
+            }
+          }
+          if (nbNeig >= 3) break;
+        not_included: ;
+        }
+        if (i_n_u >= N_j_len) {
+          // InitSpecCases(H, node1, node2, n_u);
+        }
+      } else {
+        for (i_n_u = 0; i_n_u < N_j_len; ++i_n_u) {
+          int n_u = N_j[i_n_u];
+          for (int neig = 0; neig < H.d[n_u]; ++neig) {
+            if (BITTEST(N_j_b, H.L[n_u][neig])) {
+              goto not_isolated;
+            }
+          }
+          break;
+        not_isolated: ;
+        }
+      }
+      if (i_n_u < N_j_len) {
+        int n_u = N_j[i_n_u];
+        N_h_add(n_u, 1);
+        BITCLEAR(N_w_b, n_u);
+        SWAP(N_j[i_n_u], N_j[N_j_len]);
+        --N_j_len;
+      }
+    }
+    for (int i = 0; i < N_j_len; ++i) {
+      N_h_add(N_j[i], 0);
+      BITCLEAR(N_w_b, N_j[i]);
+    }
+    if (false /* N_j non vide et non clique, voisins de node1 sans J non vide et non clique */) {
+      goto invlg_fail;
+    }
+    while (N_h_len > 0) {
+      --N_h_len;
+      int const node = N_h[N_h_len], nbNeig = H.d[node], node_nl = N_h_ln[node], v = nbNodes;
+      BITCLEAR(N_h_b, node);
+      ++nbNodes;
+      links[nbLinks] = (couple){ v, node_nl };
+      ++nbLinks;
+      /*int N_c[nbNeig], N_c_len = 0;
+      bits_t N_c_b[nbSlots];
+      memset(N_c_b, 0, sizeof(N_c_b));*/
+      for (int i = 0; i < nbNeig; ++i) {
+        int n_r = H.L[node][i];
+        if (BITTEST(N_h_b, n_r) && node_nl != N_h_ln[n_r]) {
+          links[nbLinks] = (couple){ N_h_ln[n_r], v };
+          ++nbLinks;
+          BITCLEAR(N_h_b, n_r);
+          --N_h_len;
+          SWAP(N_h[n_r], N_h[N_h_len]);
+        } else if (BITTEST(N_w_b, n_r)) {
+          N_h_add(n_r, v);
+          BITCLEAR(N_w_b, n_r);
+        } else {
+          continue;
+        }
+        /*BITSET(N_c_b, n_r);
+        N_c[N_c_len] = n_r;
+        ++N_c_len;*/
+      }
+      if (false /* N_c non vide et non clique */) {
+        goto invlg_fail;
+      }
+    }
+    CHECK.G = new_graph_from_edges(nbNodes, nbLinks, links);
+  }
+  invlg_fail: ;
+    break;
 
   #define RS_NI_FP "name-independent, fixed-port model"
   #define RS_L_FP  "labeled, fixed-port model"
@@ -609,7 +768,7 @@ void Check(query const* Q)
   free(CHECK.param);
   CHECK = (check_info){ // réinitialise les paramètres pour une éventuelle prochaine sollicitation
     .hash = H_PRIME,
-    .G = resG, // met à disposition le graphe résultat éventuel
+    .G = resG, // laisse à disposition le graphe résultat éventuel
   };
   if(GRAPH.GF!=Q->G) free_graph(GRAPH.GF), GRAPH.GF=NULL; // supprime le graphe (évite le double-free)
 }

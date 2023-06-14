@@ -25,7 +25,7 @@ int *SortGraph(graph* G, int code)
     S[3]=nombre d'adjacences non symétriques
     S[4]=nombre de voisins d'ID < 0
     S[5]=nombre de voisins d'ID ≥ n
-    S[6]=1 ssi G est simple et non-orienté
+    S[6]=1 ssi G est simple et non orienté
     S[7]=degré maximum
     S[8]=degré minimum
     S[9]=nombre de sommets isolés
@@ -99,6 +99,44 @@ void RemoveVertex(graph* G, int u)
 }
 
 
+void HalfGraph(graph* G, int code)
+/*
+  Transforme G en un graphe asymétrique (si G->sym)
+  en ne gardant que les arcs u->v tels que v<u si code=0 ou
+  bien tels que u<v si code=1. En particulier les boucles sont
+  supprimées. Les listes d'adjacence sont aussi triées par ordre
+  croissant et les tables raccourcies (realloc). Cela permet de faire
+  des parcours de graphe deux fois plus rapidement, par exemple, pour
+  vérifier qu'une coloration est propre. Le champ ->sym est mis à
+  jour. L'exécution est plus rapide si code=0.
+*/
+{
+  if(G==NULL || !G->sym) return;
+
+  int const n=G->n;
+  int i,u,d;
+  NALLOC(int,D,n); // tableau des nouveaux degrés
+
+  SortGraph(G,0); // tri par ordre croissant les listes
+
+  for(u=0;u<n;u++){
+    d=G->d[u];
+    for(i=0;i<d;i++)
+      if(G->L[u][i]>=u) break;
+    if(code){ // il faut v>u
+      while((i<d)&&(G->L[u][i]==u)) i++; // les boucles
+      memmove(G->L[u],G->L[u]+i,(G->d[u]-i)*sizeof(int));
+      i=G->d[u]-i;
+    }
+    D[u]=i; // coupe la liste à i
+  }
+
+  GraphRealloc(G,D); // modifie toutes les listes d'adjacence
+  free(D);
+  G->sym=false; // G est désormais asymétrique
+}
+
+
 int *GreedyColor(graph* G, int* R)
 /*
   Algorithme permettant de colorier de manière gloutonne un graphe G à
@@ -161,39 +199,38 @@ int *GreedyColor(graph* G, int* R)
 }
 
 
-void HalfGraph(graph* G, int code)
-/*
-  Transforme G en un graphe asymétrique (si G->sym)
-  en ne gardant que les arcs u->v tels que v<u si code=0 ou
-  bien tels que u<v si code=1. En particulier les boucles sont
-  supprimées. Les listes d'adjacence sont aussi triées par ordre
-  croissant et les tables raccourcies (realloc). Cela permet de faire
-  des parcours de graphe deux fois plus rapidement, par exemple, pour
-  vérifier qu'une coloration est propre. Le champ ->sym est mis à
-  jour. L'exécution est plus rapide si code=0.
-*/
+graph* GraphOfColor(graph const* G, int* col, int k)
 {
-  if(G==NULL || !G->sym) return;
+/*
+  Renvoie un graphe C dont les sommets sont les entiers de [0,k[ (les
+  valeurs du tableau col[] qui doit avoir une taille G->n) et les
+  arêtes les paires uv telle qu'il existe une arête xy de G avec
+  col[x]=u et col[y]=v. La valeur C->m est mise à jour, et les listes
+  de C sont triées (C->sort vrai).
+*/
+  if((k<0)||(col==NULL)||(G==NULL)) return NULL;
 
   int const n=G->n;
-  int i,u,d;
-  NALLOC(int,D,n); // tableau des nouveaux degrés
+  int u,v,cu,cv,i,d;
 
-  SortGraph(G,0); // tri par ordre croissant les listes
+  // matrice d'adjacence inférieure à 0
+  NALLOC(int,Mptr,k*k); // matrice d'adjacence du graphe des couleurs
+  NEQUIV2(int,M,k,k,Mptr);
+  for(u=0;u<k;u++)
+    for(v=0;v<u;M[u][v++]=0);
 
-  for(u=0;u<n;u++){
-    d=G->d[u];
-    for(i=0;i<d;i++)
-      if(G->L[u][i]>=u) break;
-    if(code){ // il faut v>u
-      while((i<d)&&(G->L[u][i]==u)) i++; // les boucles
-      memmove(G->L[u],G->L[u]+i,(G->d[u]-i)*sizeof(int));
-      i=G->d[u]-i;
+  for(u=0;u<n;u++) // parcourt G et remplit la partie inférieure de M
+    for(i=0,d=G->d[u];i<d;i++){
+      v=G->L[u][i];
+      if(u<v){ // si cu=cv, on ne fait rien
+        cu=col[u];
+        cv=col[v];
+        if(cu>cv) M[cu][cv]=1;
+        if(cv>cu) M[cv][cu]=1;
+      }
     }
-    D[u]=i; // coupe la liste à i
-  }
 
-  GraphRealloc(G,D); // modifie toutes les listes d'adjacence
-  free(D);
-  G->sym=false; // G est désormais asymétrique
+  graph* C=MatrixToGraph(Mptr,k);
+  free(Mptr);
+  return C;
 }

@@ -185,6 +185,8 @@ void ParseCheckArgs(void)
     { "diameter", CHECK_DIAMETER },
     { "volm", CHECK_VOLM },
     { "radius", CHECK_RADIUS },
+    { "linegraph", CHECK_LINEGRAPH },
+    { "invlinegraph", CHECK_INVLINEGRAPH },
   };
 
   for (int checkNum = 0; checkNum < ARRAY_SIZE(checksConfs); ++checkNum) {

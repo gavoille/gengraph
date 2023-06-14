@@ -594,8 +594,7 @@ void Out(query* Q)
 
     case F_simple:
     case F_dot:
-      if(j<0) last=-1; // sommet isolé, donc last sera différent de i
-      if(i!=last) printf("%s%s",(cpt==0)?"":sep2,ComputeName(Q,i));
+      if(j<0 || i!=last) printf("%s%s",(cpt==0)?"":sep2,ComputeName(Q,i));
       last=j; // si i=last, alors affiche -j ou ->j. Si j<0 alors last<0
       if(j>=0) printf("%s%s",sepe,ComputeName(Q,j));
       if(++cpt==SETT.width){
