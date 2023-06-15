@@ -137,7 +137,7 @@ void HelpOnSection(void)
     headingLevel = 2 + CLI.argsStackLen, prefixLen = heading_prefixes_len[headingLevel];
 
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
-  CheckError(manual == NULL, 35);
+  if (manual == NULL) FatalError(35);
   long lastPos = 0, lastHeadingPos = -1;
   parser_buf line;
   while (fgets(line.s, BUF_LEN, manual) != NULL) {
@@ -226,7 +226,7 @@ void Help(void)
   }
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb"),
     * history = fopen(GetDataFilePath("CHANGELOG.txt").s, "rb");
-  CheckError(manual == NULL || history == NULL, 35);
+  if (manual == NULL || history == NULL) FatalError(35);
   SetPrintToLess(manual, history);
   print_full_manual(manual, history);
   fclose(manual);
@@ -239,7 +239,7 @@ void HelpAPropos(void)
 {
   NextArg(NULL);
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
-  CheckError(manual == NULL, 35);
+  if (manual == NULL) FatalError(35);
   SetPrintToLess(manual);
   long lastPos = 0, lastHeadingPos[heading_levels_nb + 1];
   bool alreadyShown[heading_levels_nb + 1];
@@ -295,7 +295,7 @@ void ListGraphs(void)
     OpenHtmlHelp("-html-list");
   }
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
-  CheckError(manual == NULL, 35);
+  if (manual == NULL) FatalError(35);
   parser_buf line;
   long sectionStartPos = -1;
   int nbGraphs = 0;
@@ -335,7 +335,7 @@ void Version(void)
 /* gengraph -version */
 {
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
-  CheckError(manual == NULL, 35);
+  if (manual == NULL) FatalError(35);
   parser_buf line;
   cstring beforeVersionStr = " v";
   if (fgets(line.s, BUF_LEN, manual) == NULL || strstr(line.s, beforeVersionStr) == NULL) {

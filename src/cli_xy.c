@@ -158,5 +158,5 @@ void ParseXYArgs(void)
     }
   }
 
-  FatalError(1); // l'option après -xy n'a pas été trouvée
+  FatalError(1, "-xy", CLI.curArg); // l'option après -xy n'a pas été trouvée
 }

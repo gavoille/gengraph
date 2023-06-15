@@ -488,10 +488,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_LINEGRAPH: {
-    if (!GRAPH.GF->sym) {
-      CustomError("opération -check linegraph non supportée pour un graphe non symétrique.");
-      exit(EXIT_FAILURE);
-    }
+    if (!GRAPH.GF->sym) FatalError(32, "-check linegraph");
     nb_edges(GRAPH.GF);
     CHECK.G = new_graph(GRAPH.GF->m);
     NALLOC(couple, edges, GRAPH.GF->m);
@@ -522,10 +519,7 @@ void Check(query const* Q)
 
   case CHECK_INVLINEGRAPH: {
     graph H = *GRAPH.GF;
-    if (!H.sym) {
-      CustomError("opération -check invlinegraph non supportée pour un graphe non symétrique.");
-      exit(EXIT_FAILURE);
-    }
+    if (!H.sym) FatalError(32, "-check invlinegraph");
     if (H.n <= 0) goto invlg_fail;
     int const nbSlots = BITNSLOTS(H.n);
     bits_t N_w_b[nbSlots], N_h_b[nbSlots];
@@ -535,7 +529,7 @@ void Check(query const* Q)
     #define N_h_add(node, node_ln) (BITSET(N_h_b, node), N_h[N_h_len] = node, ++N_h_len, N_h_ln[node] = node_ln)
     int const node1 = 0;
     if (H.d[node1] <= 0) {
-      CHECK.G = new_graph_from_edges(2, 1, (couple[]){ { 0, 1 } });
+      CHECK.G = Edges2Graph(2, 1, (couple[]){ { 0, 1 } });
       goto invlg_fail;
     }
     int const node2 = H.L[node1][0];
@@ -643,7 +637,7 @@ void Check(query const* Q)
         goto invlg_fail;
       }
     }
-    CHECK.G = new_graph_from_edges(nbNodes, nbLinks, links);
+    CHECK.G = Edges2Graph(nbNodes, nbLinks, links);
   }
   invlg_fail: ;
     break;

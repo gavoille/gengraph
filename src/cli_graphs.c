@@ -256,7 +256,7 @@ static query * GraphConfigAlkane(void)
       goto alk1Done;
     }
   }
-  CheckError(!streq(typeArg, "n"), 6);
+  if (!streq(typeArg, "n")) FatalError(6);
   typeVal = ALK_NOR;
 alk1Done:
 

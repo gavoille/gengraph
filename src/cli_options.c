@@ -60,7 +60,7 @@ bool ParseMiscOptions(void)
     } CASE_ARG("attr") {
       VIEW.dot.attr = NextArg("s");
     } else {
-      FatalError(49);
+      FatalError(1, "-dot", CLI.curArg);
     }
 
   } CASE_ARG("-caption") {
@@ -104,7 +104,7 @@ bool ParseMiscOptions(void)
       CHECK.mode = max(CHECK.mode, CHECK_ON);
       SETT.format = F_dot;
     } else {
-      FatalError(9);
+      FatalError(1, "-vcolor", CLI.curArg);
     }
 
   } CASE_ARG("-format") {
@@ -129,7 +129,7 @@ bool ParseMiscOptions(void)
       CHECK.mode = max(CHECK.mode, CHECK_ON);
       NextArg("i", "%d", &SETT.vertex0);
     } else {
-      FatalError(5); // le format n'a pas été trouvé
+      FatalError(1, "-format", CLI.curArg); // le format n'a pas été trouvé
     }
 
   } else {
@@ -185,7 +185,7 @@ bool ParseQueryMiscOptions(query * Q)
         [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
       });
     if (SETT.norm < 0) {
-      FatalError(43);
+      FatalError(1, "-norm", CLI.curArg);
     } else if (SETT.norm == NORM_POLY) {
       NextArg("p", "%d", &SETT.normPoly);
       if (SETT.normPoly < 3) SETT.norm = NORM_L2;

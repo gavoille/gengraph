@@ -3031,7 +3031,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     break;
 
   default:
-    FatalError(23);
+    FatalError(21, "routing_test()");
   }
 
   printf(" %s (%s)\n",((SCENARIO.mode==SC_UNTIL)&&(i==n))?"not found":"Ok",TopChrono(1));

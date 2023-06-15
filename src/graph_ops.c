@@ -230,7 +230,7 @@ graph* GraphOfColor(graph const* G, int* col, int k)
       }
     }
 
-  graph* C=MatrixToGraph(Mptr,k);
+  graph* C=Matrix2Graph(Mptr,k);
   free(Mptr);
   return C;
 }

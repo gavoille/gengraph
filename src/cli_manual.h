@@ -5,6 +5,9 @@
 #include "manual_parsing.h"
 
 
+parser_buf cli_preprocessor(cstring text);
+
+
 void _print_between_patterns(cstring str, int nb_patterns, cstring seps_and_pats[][2], cstring end_str);
 #define print_between_patterns(str, seps_and_pats, end_str) \
   _print_between_patterns(str, \

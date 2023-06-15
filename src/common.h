@@ -3,6 +3,7 @@
 
 
 #include "debug.h"
+#include "errors.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -156,20 +157,11 @@
   } while(false)
 
 
-typedef char * string; // chaînes de caractères terminées par 0
+typedef char * string; // chaînes de caractères terminées par '\0'
 typedef char const * cstring;
 
 
-/* Quelques fonctions de cli.c utilisées un peu partout */
-
-void FatalError(int errorCode, ...);
-#define CheckError(check, errorCode, ...) \
-  do { if(check) FatalError(errorCode, ## __VA_ARGS__); } while(false)
-#define CustomError(format, ...) \
-  fprintf(stderr, "\33[31;1mErreur :\33[0m " format "\n", ## __VA_ARGS__)
-#define CustomWarning(format, ...) \
-  fprintf(stderr, "\33[33;1mAvertissement :\33[0m " format "\n", ## __VA_ARGS__)
-
+// Dans cli.c
 inline void ruling(cstring s, int n)
 {
   for (int i = 0; i < n; ++i) {

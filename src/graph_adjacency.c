@@ -1098,7 +1098,7 @@ int *SortInt(int* T, int* R, int n, int a, int* m, int code)
 
   free(F);
   free(R);
-  FatalError(21);
+  FatalError(21, "SortInt()");
   return NULL;
 }
 

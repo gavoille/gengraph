@@ -112,7 +112,6 @@ struct _list { int item, type; list *next; }; // liste chaînée
 graph* new_graph(int n);
 graph* new_subgraph(graph const* G);
 graph* new_fullgraph(int n);
-graph* new_graph_from_edges(int nbNodes, int nbEdges, couple const* edges);
 void free_graph(graph* G);
 
 long SizeOfGraph(graph const* G);
@@ -149,7 +148,8 @@ graph* GraphOfColor(graph const* G, int* col, int k);
 
 
 // Dans graph_conv.c
-graph* MatrixToGraph(int *Mptr, int n);
+graph* Matrix2Graph(int *Mptr, int n);
+graph* Edges2Graph(int nbNodes, int nbEdges, couple const* edges);
 
 graph* List2Graph(list* L, int code);
 graph* List2Family(list *L, int code);

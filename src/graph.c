@@ -64,30 +64,6 @@ graph* new_fullgraph(int n)
   return G;
 }
 
-graph* new_graph_from_edges(int nbNodes, int nbEdges, couple const* edges)
-/* Crée un graphe à partir d'une liste d'arêtes non orientées. */
-{
-  graph * G = new_graph(nbNodes);
-  degres_zero(G);
-  for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
-    ++G->d[edges[edgeNum].i];
-    ++G->d[edges[edgeNum].j];
-  }
-  for (int v = 0; v < nbNodes; ++v) {
-    ALLOC(G->L[v], G->d[v]);
-  }
-  degres_zero(G);
-  for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
-    couple edge = edges[edgeNum];
-    G->L[edge.i][G->d[edge.i]] = edge.j;
-    G->L[edge.j][G->d[edge.j]] = edge.i;
-    ++G->d[edge.i];
-    ++G->d[edge.j];
-  }
-  G->m = nbEdges;
-  return G;
-}
-
 void free_graph(graph* G)
 /*
   Libère G et tous ses tableaux. Dans le cas d'une famille G, chaque

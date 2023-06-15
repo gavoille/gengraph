@@ -23,7 +23,7 @@ static void ParseRoutingArgs(void)
     CHECK.hash = str_pos_in(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
     if (CHECK.hash < 0) {
-      FatalError(40); // option après "hash" non trouvée
+      FatalError(40, CLI.curArg); // option après "hash" non trouvée
     }
     NextArg("schéma");
   }
@@ -41,7 +41,7 @@ static void ParseRoutingArgs(void)
         [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
       });
     if (SCENARIO.mode < 0) {
-      FatalError(41);
+      FatalError(41, CLI.curArg);
     }
     switch (SCENARIO.mode) {
     case SC_ONE:
@@ -56,8 +56,8 @@ static void ParseRoutingArgs(void)
       if (p >= 0) {
         NextArg("v", "%d", &SCENARIO.v);
         SCENARIO.mode = SC_UV;
-      } else if (-p > (long)INT_MAX) {
-        FatalError(46);
+      } else if (-p > INT_MAX) {
+        FatalError(46, CLI.curArg);
       }
     } break;
     }
@@ -70,7 +70,7 @@ static void ParseRoutingArgs(void)
       [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
     });
   if (CHECK.mode < 0) {
-    FatalError(39);
+    FatalError(39, CLI.curArg);
   } else if (CHECK.mode == CHECK_RS_TZRPLG) {
     NextArg("t", "%lf", &CHECK.param->d[0]);
   } else {
@@ -199,5 +199,5 @@ void ParseCheckArgs(void)
     }
   }
 
-  FatalError(12); // l'option après -check n'a pas été trouvée
+  FatalError(1, "-check", CLI.curArg); // l'option après -check n'a pas été trouvée
 }

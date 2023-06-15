@@ -8,117 +8,6 @@
 cli_data CLI = {};
 
 
-/*
-  Pour le formatage
-  -----------------
-  En C, \e ne marche pas, il faut utiliser \33.
-
-  Effacer :
-    \ec   -> réinitialiser (effacer) complètement la console (comme clear)
-    \e[2J -> écrire un écran de lignes vides
-    \e[K  -> effacer la fin de la ligne
-
-  Déplacer le curseur :
-    \e[H        -> tout en haut à gauche
-    \e[<n><dir> -> de n cases dans la direction dir
-    Directions : A -> haut ; B -> bas ; C -> droite ; D -> gauche
-
-  Mise en forme :
-    \e[<1>;<2>;...;<n>m
-    Possibilités : <mode> entre 0 et 9 ; <cible><couleur> avec couleur entre 0 et 7
-    Cibles : 3 -> texte ; 4 -> fond
-    Commandes Bash pour tout voir :
-      for i in `seq 0 9`; do
-        echo -ne '\\e['$i'm -> \e['$i'mHello, World!\e[0m\t\t'
-        echo -ne '\\e[33;40;'$i'm -> \e[33;40;'$i'mHello, World!\e[0m\n'
-      done
-      for i in `seq 0 7`; do
-        echo -ne '\\e[3'$i'm -> \e[3'$i'mHello, World!\e[0m\t\t'
-        echo -ne '\\e[4'$i'm -> \e[4'$i'mHello, World!\e[0m\n'
-      done
-
-  Tableaux :
-    ┌┬┬─┐
-    ├┼┤ │
-    └┴┴─┘
-*/
-
-
-void FatalError(int errorCode, ...)
-/* Affiche l'erreur et termine avec exit(). */
-{
-  static cstring const messages[] = {
-      NULL,
-    // 1
-      "paramètre de -xy non reconnu.",
-      "option « %s » non reconnue.",
-      "espace mémoire insuffisant.",
-      "cette version de l'application ne prend pas en charge l'empilement de plus de\n"
-      "   %d requêtes de graphes (dépassement avec le paramètre n° %d « %s »).",
-      "format de sortie inconnu.",
-      "paramètre incorrect.",
-      "ouverture du fichier « %s » impossible.",
-      "tableau de coordonnées inexistant.",
-      "paramètre de -vcolor non reconnu.",
-      "impossible d'ouvrir le lien, veuillez indiquer la commande dans la variable d'environnement URL_OPENER.",
-    // 11
-      "le graphe doit être connexe.",
-      "paramètre de -check non reconnu.",
-      "format de famille de graphes invalide.",
-      "paramètre de -filter non reconnu.",
-      "graphe(s) non trouvé(s).",
-      "plage de valeurs incorrecte.",
-      "nom ou identifiant de sommet trop grand.",
-      "le mot « %s » ne correspond à aucun nom de graphe.",
-      "l'option « %s » n'existe pas ou requiert un graphe précédent.",
-      "nombre de couleurs dans la palette trop important.",
-    // 21
-      "code inconnu dans la fonction SortInt().",
-      "sommet de valeur négative dans le format standard.",
-      "code inconnu dans la fonction routing_test().",
-      "impossible d'ouvrir le fichier, veuillez indiquer la commande dans la variable d'environnement FILE_OPENER.",
-      "la variante -fast n'est pas implémentée pour ce graphe.",
-      "impossible de démarrer un autre programme (nécessaire pour « %s »).",
-      "impossible de lancer le programme « %s » (introuvable, accès non autorisé…).",
-      "mauvais format du fichier d'entrée, à la position %ld : « %s ».",
-      "l'option « %s » ne peut pas être appliquée à un graphe « checkonly ».",
-      "tentative de consommer un graphe « checkonly » autrement qu'avec une option -check ou -gen.",
-    // 31
-      "le graphe doit être simple et non orienté, essayez -check info.",
-      "---- inutilisé ----",
-      "dépassement arithmétique.",
-      "processus enfant « %s » terminé avec le code d'erreur %d.",
-      "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",
-      "le graphe doit comporter au moins une arête.",
-      "sommet n'appartenant pas au graphe.",
-      "la probabilité devrait être dans l'intervalle [0,1].",
-      "schéma de routage non reconnu.",
-      "fonction de hachage non reconnue.",
-    // 41
-      "scénario non reconnu.",
-      "nombre de côtés du polygone incorrect.",
-      "paramètre de -norm non reconnu.",
-      "option définie seulement pour les graphes géométriques.",
-      "signature incorrecte dans le paramètre de -xy surface.",
-      "l'entier ne doit pas dépasser INT_MAX.",
-      "---- inutilisé ----",
-      "graphe vide ou dfs()/bfs() à partir d'un sommet non valide.",
-      "paramètre de -dot non reconnu.",
-      "la variante qui s'applique (option -variant v) n'est pas valide.",
-    // 51
-  };
-  cstring msg = 1 <= errorCode && errorCode < ARRAY_SIZE(messages) ? // normalement toujours vrai
-    messages[errorCode] : "?!code d'erreur inconnu!?";
-  fprintf(stderr, "\33[31;1mErreur :\33[0m ");
-  va_list argPtr;
-  va_start(argPtr, errorCode);
-  vfprintf(stderr, msg, argPtr);
-  va_end(argPtr);
-  fprintf(stderr, "\n");
-  exit(EXIT_FAILURE);
-}
-
-
 cmd_string MakeCMD(int beg, int end)
 /*
   Routine permettant de recomposer la ligne de commande, en
@@ -191,7 +80,7 @@ string TopChrono(int i)
   int64_t t = (int64_t)(t1.tv_sec-t0.tv_sec)*1000000 + t1.tv_usec-t0.tv_usec;
 */
 {
-  CheckError(i>=CHRONOMAX,26);
+  if (i>=CHRONOMAX) FatalError(26);
 
   static bool first=true; // vrai ssi c'est la 1re fois qu'on exécute la fonction
   static string str[CHRONOMAX];

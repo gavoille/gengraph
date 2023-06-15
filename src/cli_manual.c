@@ -1,6 +1,42 @@
 #include "cli_manual.h"
 
 
+/*
+  Pour le formatage
+  -----------------
+  En C, \e ne marche pas, il faut utiliser \33.
+
+  Effacer :
+    \ec   -> réinitialiser (effacer) complètement la console (comme clear)
+    \e[2J -> écrire un écran de lignes vides
+    \e[K  -> effacer la fin de la ligne
+
+  Déplacer le curseur :
+    \e[H        -> tout en haut à gauche
+    \e[<n><dir> -> de n cases dans la direction dir
+    Directions : A -> haut ; B -> bas ; C -> droite ; D -> gauche
+
+  Mise en forme :
+    \e[<1>;<2>;...;<n>m
+    Possibilités : <mode> entre 0 et 9 ; <cible><couleur> avec couleur entre 0 et 7
+    Cibles : 3 -> texte ; 4 -> fond
+    Commandes Bash pour tout voir :
+      for i in `seq 0 9`; do
+        echo -ne '\\e['$i'm -> \e['$i'mHello, World!\e[0m\t\t'
+        echo -ne '\\e[33;40;'$i'm -> \e[33;40;'$i'mHello, World!\e[0m\n'
+      done
+      for i in `seq 0 7`; do
+        echo -ne '\\e[3'$i'm -> \e[3'$i'mHello, World!\e[0m\t\t'
+        echo -ne '\\e[4'$i'm -> \e[4'$i'mHello, World!\e[0m\n'
+      done
+
+  Tableaux :
+    ┌┬┬─┐
+    ├┼┤ │
+    └┴┴─┘
+*/
+
+
 static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans cli_preprocessor()
     { "``", "\33[35m", "" }, { "^^", "^(", ")" }, { ",,", "ˇ(", ")" },
