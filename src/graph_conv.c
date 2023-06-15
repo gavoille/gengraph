@@ -38,7 +38,7 @@ graph* Edges2Graph(int nbNodes, int nbEdges, couple const* edges)
 /* Crée un graphe à partir d'une liste d'arêtes non orientées. */
 {
   graph * G = new_graph(nbNodes);
-  degres_zero(G);
+  DegresZero(G);
   for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
     ++G->d[edges[edgeNum].i];
     ++G->d[edges[edgeNum].j];
@@ -46,7 +46,7 @@ graph* Edges2Graph(int nbNodes, int nbEdges, couple const* edges)
   for (int v = 0; v < nbNodes; ++v) {
     ALLOC(G->L[v], G->d[v]);
   }
-  degres_zero(G);
+  DegresZero(G);
   for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
     couple edge = edges[edgeNum];
     G->L[edge.i][G->d[edge.i]] = edge.j;
@@ -120,7 +120,7 @@ graph* List2Graph(list* L, int code)
       }
       n=v+1-u;
     }else{
-      if((u<0)||(v<0)) FatalError(22); // il ne devrait pas y avoir ici de valeur < 0
+      if((u<0)||(v<0)) FatalError(GGERR_NEGATIVE_VERTEX_ID); // il ne devrait pas y avoir ici de valeur < 0
       n=v+1;
     }
   }
@@ -227,7 +227,7 @@ graph* List2Family(list *L, int code)
   // ici L=début du 1er graphe de la famille
   for(i=0;i<n;i++){ // pour chaque graphe
     // ici L pointe sur un élément (id,T_ID)
-    if((L==NULL)||(L->type!=T_ID)) FatalError(13);
+    if((L==NULL)||(L->type!=T_ID)) FatalError(GGERR_INVALID_GRAPH_GROUP_FORMAT);
     id=L->item; // identifiant du graph i
     T=L->next;
     if((code&16)==0) free(L); // on libère l'élément (id,T_ID)
@@ -308,11 +308,11 @@ list *File2List(cstring file)
     f=strcmp(file,"-")? fopen(file,"r"):stdin;
     if(f==NULL){ // on n'a pas réussi à ouvrir file
       cstring r=strchr(file,':');
-      if(r==NULL) FatalError(7,file); // est-ce file:range ?
+      if(r==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,file); // est-ce file:range ?
       char file2[r-file+1];
       sprintf(file2,"%.*s",(int)(r-file),file);
       f=strcmp(file2,"-")? fopen(file2,"r"):stdin;
-      if(f==NULL) FatalError(7,file); // on n'a pas réussi à ouvrir file
+      if(f==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,file); // on n'a pas réussi à ouvrir file
       ReadRange(r+1,range); // lecture du range
     }
 
@@ -373,7 +373,7 @@ list *File2List(cstring file)
       // on n'a rien trouvé : mauvais format
       cmd_string word;
       fscanf_from(f,p,"%s",word.s);
-      FatalError(28,p,word.s);
+      FatalError(GGERR_WRONG_INPUT_FORMAT_AT,p,word.s);
     }
     fscanf(f," ");
   }
@@ -405,7 +405,7 @@ graph* File2Graph(cstring file, int code)
 */
 {
   graph* G=List2Family(File2List(file),code&~0x10); // annule le bit-4
-  if(G==NULL) FatalError(15);
+  if(G==NULL) FatalError(GGERR_NO_GRAPH_FOUND);
   return G;
 }
 

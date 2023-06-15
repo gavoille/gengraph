@@ -1,5 +1,6 @@
 #include "cli_options.h"
 #include "settings.h"
+#include "query_xy.h"
 
 
 /* Utilisé en interne par les macros PARAM et PARAM_FIXED */
@@ -90,14 +91,14 @@ static void PutXYConfig(XYConfig conf)
       }
       int g, v; // g = taille de la signature
       for (g = 0; sig[g] != '\0'; ++g) {
-        if (g >= SURFACEMAX) FatalError(45); // trop grand
+        if (g >= SURFACEMAX) FatalError(GGERR_INVALID_XY_SURFACE); // trop grand
         else if (sig[g] == 'b') v = 0;  // border
         else if (sig[g] == 'h') v = 1;  // handle
         else if (sig[g] == 'c') v = -1; // crosscap
-        else FatalError(45); // caractère non reconnu
+        else FatalError(GGERR_INVALID_XY_SURFACE); // caractère non reconnu
         SETT.XYsurface[g] = v;
       }
-      if (g % 2 == 1) FatalError(45); // problème si g est impaire
+      if (g % 2 == 1) FatalError(GGERR_INVALID_XY_SURFACE); // problème si g est impaire
       SETT.XYsurfacesize = g;
       SETT.XYpoly = 2 * g; // nombre de côtés du polygone = genre
       SETT.XYratio = 1.; // polygone régulier
@@ -158,5 +159,5 @@ void ParseXYArgs(void)
     }
   }
 
-  FatalError(1, "-xy", CLI.curArg); // l'option après -xy n'a pas été trouvée
+  FatalError(GGERR_UNKNOWN_PARAMETER, "-xy", CLI.curArg); // l'option après -xy n'a pas été trouvée
 }

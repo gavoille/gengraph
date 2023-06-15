@@ -8,6 +8,7 @@
 
 #include "settings.h"
 #include "util.h"
+#include "query_xy.h"
 #include "graphs/graphs.h"
 #include "graph_output.h"
 #include "check.h"
@@ -69,7 +70,7 @@ int main(int argc, cstring argv[])
       } CASE_ARG("-filter") {
         ParseFilterArgs();
       } else if (Qcur < 0) {
-        FatalError(19, CLI.curArg); // pas de requête de graphe à disposition
+        FatalError(GGERR_UNKNOWN_OPTION_WITHOUT_GRAPH, CLI.curArg); // pas de requête de graphe à disposition
       } else if (ParseQueryMiscOptions(Qstack[Qcur])) {
       } CASE_ARG("-xy") {
         ParseXYArgs();
@@ -85,17 +86,17 @@ int main(int argc, cstring argv[])
         }
       } else if (ParseStackOptions(Qstack, &Qcur)) {
       } else {
-        FatalError(2, CLI.curArg); // option non reconnue
+        FatalError(GGERR_UNKNOWN_OPTION, CLI.curArg); // option non reconnue
       }
     } else {
       if (Qcur < 0) Qbottom = 0; // le graphe vide initial a été dépilé
       ++Qcur;
       if (Qcur >= Q_STACK_LEN) {
-        FatalError(4, Q_STACK_LEN, CLI.curArgNum, CLI.curArg);
+        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, CLI.curArgNum, CLI.curArg);
       }
       Qstack[Qcur] = ParseGraphArgs();
       if (Qstack[Qcur] == NULL) {
-        FatalError(18, CLI.curArg); // nom de graphe non reconnu
+        FatalError(GGERR_UNKNOWN_GRAPH_FAMILY, CLI.curArg); // nom de graphe non reconnu
       }
     }
   }

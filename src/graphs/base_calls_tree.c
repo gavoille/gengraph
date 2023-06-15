@@ -213,7 +213,7 @@ int tree_part(query* Q)
     return 0;
 
   case QUERY_INIT:
-    if(Q->variant.i<0||Q->variant.i>1) FatalError(50, Q->variant.i);
+    if(Q->variant.i<0||Q->variant.i>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant.i);
     int const n=Q->param[0];
     int const k=Q->param[1];
     if(n<=0||k<=0||k>n) RET_n(0);
@@ -288,7 +288,7 @@ int tree_binom(query* Q)
     return 0;
 
   case QUERY_INIT:
-    if(Q->variant.i<0||Q->variant.i>1) FatalError(50, Q->variant.i);
+    if(Q->variant.i<0||Q->variant.i>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant.i);
     int const n=Q->param[0];
     int const k=Q->param[1];
     if(n<1||k<0||k>n) RET_n(0);

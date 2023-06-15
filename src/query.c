@@ -77,7 +77,7 @@ void name_vector(string S, int const* R, int n, cstring sep, cstring par, int d,
   strclr(S); // vide la chaîne S
   while(i!=b){
     p+=sprintf(S+p,f,R[i]);
-    if (p>NAMEMAX) FatalError(17);
+    if (p>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     i += c;
     if(i!=b) p+=sprintf(S+p,"%s",sep);
   }

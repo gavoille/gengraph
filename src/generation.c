@@ -81,7 +81,7 @@ void GenEdgesFast(query * Q)
 /* Ne teste que les arêtes de Q->G en O(m+n). */
 {
   if ((Q->G == NULL) && (QueryCall(Q, GRAPH) || Q->G == NULL)) {
-    FatalError(25); // pb : -fast sans fonction QUERY_GRAPH
+    FatalError(GGERR_NO_FAST_VARIANT); // pb : -fast sans fonction QUERY_GRAPH
   }
 
   for (int i = 0; i < Q->n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
@@ -211,7 +211,7 @@ void GeneratorCore(query * Q)
 
 void ExecQuery(query * Q)
 {
-  if (Q->checkonly && CHECK.mode <= CHECK_ON) FatalError(30); // manque -check
+  if (Q->checkonly && CHECK.mode <= CHECK_ON) FatalError(GGERR_CHECKONLY_WRONG_CONSUMPTION); // manque -check
   GeneratorCore(Q);
   if (CHECK.mode > CHECK_ON) {
     Check(Q);

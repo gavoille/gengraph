@@ -194,7 +194,7 @@ int bdrg(query* Q)
     for(u=k=0;u<Q->n;u++) // parcourt tous les arcs et remplit T
       for(p=0;p<Q->G->d[u];p++) T[k++]=u;
     Permute(T,c); // mélange aléatoire les demi-arêtes
-    degres_zero(Q->G); // pour ADD_EDGE
+    DegresZero(Q->G); // pour ADD_EDGE
     for(p=0;p<c;){ // parcourt T et ajoute les arêtes simples
       u=T[p++]; v=T[p++]; if(u==v) continue; // pas de boucle
       if(Q->G->d[u]>Q->G->d[v]) SWAP(u,v); // pour une recherche plus rapide
@@ -323,9 +323,9 @@ int fdrg(query* Q)
 
   case QUERY_INIT:;
     int c=Q->param[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
-    if((c&1)||(c<0)) RET_error(6); // il faut un nombre paires de valeurs
+    if((c&1)||(c<0)) RET_error(GGERR_INVALID_PARAMETER); // il faut un nombre paires de valeurs
     Q->n=graphical(Q->param+1,c/2); // Q->n=nombre de sommets
-    if(Q->n<0) RET_error(34); // erreur: séquence non graphique
+    if(Q->n<0) RET_error(GGERR_NONGRAPHICAL_DEGREES_SEQ); // erreur: séquence non graphique
     TEST_n(); // fin si graphe vide (si n=0)
     int u,v,i,j,k,t,d,vi,vj,ui,uj,e,p,nv,nh;
 
@@ -552,7 +552,7 @@ int fdrg(query* Q)
 
     // on écrit les arêtes de list[] dans Q->G, le codage des arêtes
     // n'est pas le même avant et après la position e
-    degres_zero(Q->G); // pour ADD_EDGE(Q->G,...)
+    DegresZero(Q->G); // pour ADD_EDGE(Q->G,...)
     for(i=0;i<e;i+=2) ADD_EDGE(Q->G,list[i],list[i+1]);
     for(;i<M;i+=2) ADD_EDGE(Q->G,parent[list[i]],parent[list[i+1]]);
 

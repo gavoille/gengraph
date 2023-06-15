@@ -34,7 +34,7 @@ graph* new_subgraph(graph const* G)
   const int n=G->n;
   graph* R=new_graph(n);
   for(int u=0;u<n;u++) ALLOC(R->L[u],G->d[u]);
-  degres_zero(R);
+  DegresZero(R);
 
   return R;
 }
@@ -60,7 +60,7 @@ graph* new_fullgraph(int n)
   graph* const G=new_graph(n);
   int const n1=max(n-1,1);
   for(int u=0;u<n;u++) ALLOC(G->L[u],n1);
-  degres_zero(G);
+  DegresZero(G);
   return G;
 }
 
@@ -106,10 +106,10 @@ long SizeOfGraph(graph const* G)
 }
 
 
-extern inline void degres_zero(graph* const G);
+extern inline void DegresZero(graph* const G);
 
 
-int nb_edges(graph* G)
+int CountEdges(graph* G)
 /*
   Retourne le nombre d'arêtes d'un graphe symétrique G ou bien le
   champ G->m s'il est positif. Si G->m<0, alors G->m est mis à jour à

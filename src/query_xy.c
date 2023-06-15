@@ -1,4 +1,4 @@
-#include "query.h"
+#include "query_xy.h"
 #include "settings.h"
 #include "util_graph.h"
 #include "graph_output.h"
@@ -56,7 +56,7 @@ int LoadXY(query* Q, cstring file)
   int n,i;
 
   if(strcmp(file,"-")) f=fopen(file,"r"); // ouvre en lecture
-  if(f==NULL) FatalError(7,file);
+  if(f==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,file);
   i=fscanf(f,"%i",&n); // lit n
   if((n<0)||(i<0)) n=0;
   ALLOC(Q->pos,n);
@@ -95,7 +95,7 @@ int InitXY(query* Q)
       LoadXY(Q,SETT.fileXY);
       break;
     }
-    if(SETT.XYratio<=0) FatalError(6); // paramètre incorrect
+    if(SETT.XYratio<=0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     if(Q->n<0) Q->n=0;
     ALLOC(Q->pos,Q->n);
     // ici Q->pos existe
@@ -116,7 +116,7 @@ int InitXY(query* Q)
     case XY_PLAW:{
       // loi puissance autour des graines choisies dans [0,1[
 
-      if(SETT.XYseedk<=0) FatalError(6); // paramètre incorrect
+      if(SETT.XYseedk<=0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
       ALLOC(SETT.xSeed,SETT.XYseedk);
       ALLOC(SETT.ySeed,SETT.XYseedk);
       double sx=0,sy=0; // calcule (sx,sy), le barycentre des SETT.XYseedk graines
@@ -159,7 +159,7 @@ int InitXY(query* Q)
     case XY_MESH:
       // grille de paramètre SETT.Xmesh x SETT.Ymesh
 
-      if((SETT.Xmesh<=0)||(SETT.Ymesh<=0)) FatalError(6);
+      if((SETT.Xmesh<=0)||(SETT.Ymesh<=0)) FatalError(GGERR_INVALID_PARAMETER);
       for(i=0;i<Q->n;i++) Q->pos[i].x=(double)(i%SETT.Xmesh),Q->pos[i].y=(double)(i/SETT.Xmesh);
       break;
 
@@ -212,7 +212,7 @@ int InitXY(query* Q)
     case XY_RPOLY:{
       // points dans un polygone convexe régulier
 
-      if(SETT.XYpoly<3) FatalError(42);
+      if(SETT.XYpoly<3) FatalError(GGERR_INVALID_POLYGON_SIDES);
       /*
         Principe:
 
@@ -421,7 +421,7 @@ int InitXY(query* Q)
     2. Application des options
   *************************************/
 
-  if(Q->pos==NULL) FatalError(8);
+  if(Q->pos==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
   double sx,sy;
 
   if(SETT.XYnoiser>0) // "noise" doit être avant "box"

@@ -89,7 +89,7 @@ pipe_info PipeDot(void)
   pipe(pipeFd);
   pid_t childPid = fork();
   if (childPid < 0) {
-    FatalError(26, "dot");
+    FatalError(GGERR_CANNOT_FORK_PROCESS, "dot");
   } else if (childPid > 0) {
     // processus père
     fflush(stdout);
@@ -106,7 +106,7 @@ pipe_info PipeDot(void)
     execlp("dot", "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL);
     execl("dot", "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL);
     // si on arrive ici, c'est que dot n'a pas pu être exécuté
-    FatalError(27, "dot");
+    FatalError(GGERR_CANNOT_LAUNCH_PROGRAM, "dot");
   }
   return (pipe_info){ -1 };
 }
@@ -118,7 +118,7 @@ void ClosePipe(pipe_info info)
   close(info.oldStdout);
   int wstatus;
   waitpid(info.childPid, &wstatus, 0); // attend la fin du processus enfant (utile surtout pour -visu)
-  if (wstatus != 0) FatalError(34, info.program, wstatus); // erreur du processus enfant
+  if (wstatus != 0) FatalError(GGERR_PROCESS_RETURN_CODE, info.program, wstatus); // erreur du processus enfant
 }
 
 
@@ -515,7 +515,7 @@ void Out(query* Q)
     case F_xy:;
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->pos par défaut, soit 6 digits
       if(SETT.header) Header(3);
-      if(Q->pos==NULL) FatalError(8);
+      if(Q->pos==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
       printf("%d\n",GRAPH.NF); // nombre de sommets final
       if(SETT.round>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
         x=0; while(x<GRAPH.NF && Q->pos[x].x==floor(Q->pos[x].x) && Q->pos[x].y==floor(Q->pos[x].y)) x++;
@@ -571,7 +571,7 @@ void Out(query* Q)
       printf("</html>\n");
       return;
 
-    default: FatalError(5); // normalement sert à rien
+    default: assert(false);
 
     }
     return; // termine QUERY_END

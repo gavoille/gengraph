@@ -569,9 +569,9 @@ int PS1(graph* G, path* P, int version)
 
   /* lors d'un appel récursif, le nombre d'arêtes G->m est déjà mis à
      jour car G provient alors du résultat de ExtractSubgraph(). Donc
-     nb_edges(G) est calculé en temps constant dès le 2e appel. */
+     CountEdges(G) est calculé en temps constant dès le 2e appel. */
 
-  if((!P->n)&&(n<6)&&(nb_edges(G)<10)){
+  if((!P->n)&&(n<6)&&(CountEdges(G)<10)){
     DEBUG(PRINTS;printf("-> |P|=0 et n<6 et pas K₅\n"););
     DEBUG(recLevel_debug--;);
     return 1;
@@ -581,7 +581,7 @@ int PS1(graph* G, path* P, int version)
      vide. Alors, comme P contient au moins deux somemts, cela fait
      que G possède au moins 5 sommets. */
 
-  if(nb_edges(G)==((n*(n-1))>>1)){
+  if(CountEdges(G)==((n*(n-1))>>1)){
     DEBUG(PRINTS;printf("-> clique avec > 2 sommets hors P\n"););
     DEBUG(recLevel_debug--;);
     return 0;
@@ -592,7 +592,7 @@ int PS1(graph* G, path* P, int version)
      clique G avec n sommets donne PS1(G,P)=VRAI s'il y a 0, 1 ou 2
      sommets dans G\P. */
 
-  if(nb_edges(G)<=n){
+  if(CountEdges(G)<=n){
     DEBUG(PRINTS;printf("-> m<=n\n"););
     DEBUG(recLevel_debug--;);
     return 1;

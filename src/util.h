@@ -51,7 +51,7 @@ typedef uint32_t bits_t;
 inline void CheckProba(double p)
 /* Vérifie que p est bien une probabilité. */
 {
-  if((p<0.)||(p>1.)) FatalError(38);
+  if((p<0.)||(p>1.)) FatalError(GGERR_INVALID_PROBA);
 }
 
 

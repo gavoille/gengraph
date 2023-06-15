@@ -106,9 +106,4 @@ void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d,
 void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d);
 
 
-// Dans query_xy.c
-double PosAspect(query const* Q);
-int InitXY(query* Q);
-
-
 #endif

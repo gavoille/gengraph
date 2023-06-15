@@ -5,7 +5,7 @@
 void Error(int errorCode, ...)
 /* Affiche l'erreur et termine avec exit(). */
 {
-  static cstring const messages2[] = {
+  static cstring const messages[] = {
     [GGERR_UNKNOWN_OPTION] =
       "option ``%s`` non reconnue.",
     [GGERR_UNKNOWN_OPTION_WITHOUT_GRAPH] =
@@ -14,6 +14,8 @@ void Error(int errorCode, ...)
       "paramètre de ``%s`` non reconnu : ``%s``.",
     [GGERR_UNKNOWN_GRAPH_FAMILY] =
       "le terme ``%s`` ne correspond à aucun nom de graphe.",
+    [GGERR_INVALID_PARAMETER] =
+      "paramètre incorrect.",
     [GGERR_INVALID_RANGE] =
       "plage de valeurs incorrecte.",
     [GGERR_INVALID_PROBA] =
@@ -26,8 +28,22 @@ void Error(int errorCode, ...)
       "scénario non reconnu : ``%s``.",
     [GGERR_INVALID_POLYGON_SIDES] =
       "nombre de côtés du polygone incorrect.",
-    [GGERR_INVALID_VARIANT] =
-      "numéro de variante (option ``-variant <v>``) incorrect : %d.",
+    [GGERR_INVALID_VARIANT_NUM] =
+      "numéro de variante (option ``%s``) incorrect : %d.",
+    [GGERR_INVALID_XY_SURFACE] =
+      "signature incorrecte dans le paramètre de ``-xy surface``.",
+    [GGERR_INVALID_CHRONO_NUM] =
+      "numéro de chronomètre incorrect.",
+    [GGERR_TOO_MANY_PARAMETERS] =
+      "nombre de paramètres trop grand.",
+    [GGERR_INT_ABOVE_INT_MAX] =
+      "l'entier ne doit pas dépasser ``INT_MAX`` (%s fourni).",
+    [GGERR_NONGRAPHICAL_DEGREES_SEQ] =
+      "la séquence de degrés n'est pas graphique.",
+    [GGERR_VERTEX_NAME_OR_ID_TOO_BIG] =
+      "nom ou identifiant de sommet trop grand.",
+    [GGERR_NONINJECTIVE_REL_C] =
+      "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
 
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",
@@ -47,7 +63,7 @@ void Error(int errorCode, ...)
       "opération ``%s`` non supportée pour un graphe non symétrique.",
     [GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH] =
       "le graphe doit être simple et non orienté, essayez ``-check info``.",
-    [GGERR_NOT_GEOMETRIX_GRAPH] =
+    [GGERR_NOT_GEOMETRIC_GRAPH] =
       "option définie seulement pour les graphes géométriques.",
     [GGERR_NO_COORDINATES_IN_GRAPH] =
       "tableau de coordonnées inexistant.",
@@ -72,8 +88,6 @@ void Error(int errorCode, ...)
       "format de famille de graphes invalide.",
     [GGERR_NO_GRAPH_FOUND] =
       "graphe(s) non trouvé(s).",
-    [GGERR_VERTEX_NAME_OR_ID_TOO_BIG] =
-      "nom ou identifiant de sommet trop grand.",
     [GGERR_NEGATIVE_VERTEX_ID] =
       "sommet de valeur négative dans le format simple.",
 
@@ -91,67 +105,7 @@ void Error(int errorCode, ...)
     [GGERR_CANNOT_ACCESS_MANUAL] =
       "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",
   };
-  static cstring const messages[] = {
-    // 0
-      NULL,
-      "paramètre de ``%s`` non reconnu : ``%s``.",
-      "option ``%s`` non reconnue.",
-      "espace mémoire insuffisant.",
-      "cette version de l'application ne prend pas en charge l'empilement de plus de\n"
-      "   %d requêtes de graphes (dépassement avec le paramètre n° %d « ``%s`` »).",
-      "---- inutilisé ----",
-      "---- inutilisé ----",
-      "ouverture du fichier « %s » impossible.",
-      "tableau de coordonnées inexistant.",
-      "---- inutilisé ----",
-    // 10
-      "impossible d'ouvrir le lien, veuillez indiquer la commande dans la variable d'environnement ``URL_OPENER``.",
-      "le graphe doit être connexe.",
-      "---- inutilisé ----",
-      "format de famille de graphes invalide.",
-      "---- inutilisé ----",
-      "graphe(s) non trouvé(s).",
-      "plage de valeurs incorrecte.",
-      "nom ou identifiant de sommet trop grand.",
-      "le terme ``%s`` ne correspond à aucun nom de graphe.",
-      "l'option ``%s`` n'existe pas ou requiert un graphe précédent.",
-    // 20
-      "nombre de couleurs dans la palette trop important.",
-      "code inconnu dans la fonction ``%s``.",
-      "sommet de valeur négative dans le format simple.",
-      "---- inutilisé ----",
-      "impossible d'ouvrir le fichier, veuillez indiquer la commande dans la variable d'environnement ``FILE_OPENER``.",
-      "la variante ``-fast`` n'est pas implémentée pour ce graphe.",
-      "impossible de démarrer un autre programme (nécessaire pour ``%s``).",
-      "impossible de lancer le programme ``%s`` (introuvable, accès non autorisé…).",
-      "mauvais format du fichier d'entrée, à la position %ld : ``%s``.",
-      "l'option ``%s`` ne peut pas être appliquée à un graphe « checkonly ».",
-    // 30
-      "tentative de consommer un graphe « checkonly » autrement qu'avec une option ``-check`` ou ``-gen``.",
-      "le graphe doit être simple et non orienté, essayez ``-check info``.",
-      "opération ``%s`` non supportée pour un graphe non symétrique.",
-      "dépassement arithmétique.",
-      "processus enfant ``%s`` terminé avec le code d'erreur %d.",
-      "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",
-      "le graphe doit comporter au moins une arête.",
-      "sommet n'appartenant pas au graphe.",
-      "la probabilité devrait être dans l'intervalle [0 ; 1].",
-      "schéma de routage non reconnu : ``%s``.",
-    // 40
-      "fonction de hachage non reconnue : ``%s``.",
-      "scénario non reconnu : ``%s``.",
-      "nombre de côtés du polygone incorrect.",
-      "---- inutilisé ----",
-      "option définie seulement pour les graphes géométriques.",
-      "signature incorrecte dans le paramètre de ``-xy surface``.",
-      "l'entier ne doit pas dépasser ``INT_MAX`` (%s fourni).",
-      "---- inutilisé ----",
-      "graphe vide ou DFS/BFS à partir d'un sommet non valide.",
-      "---- inutilisé ----",
-    // 50
-      "numéro de variante (option ``-variant <v>``) incorrect : %d.",
-  };
-  assert(1 <= errorCode && errorCode < ARRAY_SIZE(messages));
+  assert(errorCode < ARRAY_SIZE(messages) && messages[errorCode] != NULL);
   parser_buf buf;
   int pos = 0;
   pos += sprintf(buf.s + pos, "(!)*'*Erreur :*'*(!) ");

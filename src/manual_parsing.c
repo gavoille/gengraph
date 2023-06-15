@@ -194,7 +194,7 @@ parser_buf gen_id(cstring text)
     } else if (buf.s[pos_in] == '|') {
       if (depth <= 0) {
         in_alternative = true;
-      } else if (last_open_pos >= 0) {
+      } else if (depth == 1 && last_open_pos >= 0 && buf.s[last_open_pos] == '[') {
         // Dans « [a|b] », on prend « a »
         if (last_open_pos > 0 && isspace(buf.s[last_open_pos - 1])) {
           ++pos_out;

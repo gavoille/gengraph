@@ -39,7 +39,7 @@ void Check(query const* Q)
 
   case CHECK_SUBDIV:{
     int n=CHECK.param->i[0];
-    if(n<0) n=-n*nb_edges(GRAPH.GF);
+    if(n<0) n=-n*CountEdges(GRAPH.GF);
     CHECK.G=subdivision(GRAPH.GF,n,CHECK.variant.i); // CHECK.variant.i=0 par défaut
   }break;
 
@@ -114,7 +114,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_BELLMAN:{
-    if(!InitWeights(GRAPH.GF,IWPOS)) FatalError(6);
+    if(!InitWeights(GRAPH.GF,IWPOS)) FatalError(GGERR_INVALID_PARAMETER);
     int u;
     double dk,sk,d,t,s=0;
     param_bellman *p=Bellman_Ford(GRAPH.GF,CHECK.param->i[0],NULL);
@@ -162,7 +162,7 @@ void Check(query const* Q)
        n=20; sm=1.97; s=0; i=0; while [[ $(echo "$s <= $sm" | bc) -eq 1 ]]; do s=$(./gengraph dtheta $n 6 -format no -seed $i -check stretch | grep -e "maximum stretch:" | awk '{print $3}'); echo "n=$n, stretch=$s, seed=$i"; i=$((i+1)); done
 
     */
-    if(!InitWeights(GRAPH.GF,IW_GEO)) FatalError(44);
+    if(!InitWeights(GRAPH.GF,IW_GEO)) FatalError(GGERR_NOT_GEOMETRIC_GRAPH);
     else{
       //TopChrono(0);
       int u,v,w,a,b,x,um,vm,z;
@@ -222,7 +222,7 @@ void Check(query const* Q)
     break;
 
   case CHECK_DEG:
-    printf("#edges: %d\n",nb_edges(GRAPH.GF));
+    printf("#edges: %d\n",CountEdges(GRAPH.GF));
     PrintDistribution(GRAPH.GF->d,GRAPH.GF->n,-1,"- degree");
     break;
 
@@ -311,7 +311,7 @@ void Check(query const* Q)
     // on supprime tous les arcs décroissant
     // on aurait pu ensuite faire un simple DFS
     param_bellman *p=new_param_bellman(GRAPH.GF->n);
-    if(!InitWeights(GRAPH.GF,IWPOS)) FatalError(6);
+    if(!InitWeights(GRAPH.GF,IWPOS)) FatalError(GGERR_INVALID_PARAMETER);
     HalfGraph(GRAPH.GF,1); // u->v avec u<v, attention! GRAPH.GF est modifié
     NALLOC(int,M,GRAPH.GF->n); // M[u]=volume monotone de u
     int u,v;
@@ -375,7 +375,7 @@ void Check(query const* Q)
     path *P=new_path(GRAPH.GF,NULL,GRAPH.GF->n); // chemin vide d'au plus GRAPH.GF->n sommets
     P->P[0]=CHECK.param->i[0]; // sommet début
     P->P[1]=CHECK.param->i[1]; // sommet fin
-    if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=GRAPH.GF->n)||(P->P[1]>=GRAPH.GF->n)) FatalError(37);
+    if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=GRAPH.GF->n)||(P->P[1]>=GRAPH.GF->n)) FatalError(GGERR_NONEXISTING_VERTEX);
     int u,v=NextPath(GRAPH.GF,P,-1); // initialise le premier chemin
     while(v){
       for(u=0;u<P->n;u++) printf("%d ",P->P[u]);
@@ -488,8 +488,8 @@ void Check(query const* Q)
   }break;
 
   case CHECK_LINEGRAPH: {
-    if (!GRAPH.GF->sym) FatalError(32, "-check linegraph");
-    nb_edges(GRAPH.GF);
+    if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, "-check linegraph");
+    CountEdges(GRAPH.GF);
     CHECK.G = new_graph(GRAPH.GF->m);
     NALLOC(couple, edges, GRAPH.GF->m);
     int edgeNum = 0;
@@ -519,7 +519,7 @@ void Check(query const* Q)
 
   case CHECK_INVLINEGRAPH: {
     graph H = *GRAPH.GF;
-    if (!H.sym) FatalError(32, "-check invlinegraph");
+    if (!H.sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, "-check invlinegraph");
     if (H.n <= 0) goto invlg_fail;
     int const nbSlots = BITNSLOTS(H.n);
     bits_t N_w_b[nbSlots], N_h_b[nbSlots];
@@ -653,7 +653,7 @@ void Check(query const* Q)
     if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
-    if(k<1) FatalError(6); // k=0: valeur impossible
+    if(k<1) FatalError(GGERR_INVALID_PARAMETER); // k=0: valeur impossible
     if(CHECK.variant.i) printf("- variant: %d\n",CHECK.variant.i);
     BAR();
 
@@ -671,7 +671,7 @@ void Check(query const* Q)
     if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
-    if(k<1) FatalError(6); // il faut k>0
+    if(k<1) FatalError(GGERR_INVALID_PARAMETER); // il faut k>0
     if(CHECK.variant.i) printf("- variant: %d\n",CHECK.variant.i);
     BAR();
 
@@ -690,7 +690,7 @@ void Check(query const* Q)
     if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
-    if(k<1) FatalError(6); // il faut k>0
+    if(k<1) FatalError(GGERR_INVALID_PARAMETER); // il faut k>0
     BAR();
 
     // construit, teste, puis libère les tables
@@ -704,8 +704,8 @@ void Check(query const* Q)
 
     // paramètre
     double t=CHECK.param->d[0]; // t=paramètre (exposant du RPLG)
-    if((CHECK.variant.i<2)&&(0<t)&&(t<2)) FatalError(6); // valeurs impossibles
-    if((CHECK.variant.i==2)&&(t<1)) FatalError(6); // valeurs impossibles
+    if((CHECK.variant.i<2)&&(0<t)&&(t<2)) FatalError(GGERR_INVALID_PARAMETER); // valeurs impossibles
+    if((CHECK.variant.i==2)&&(t<1)) FatalError(GGERR_INVALID_PARAMETER); // valeurs impossibles
     printf("- parameter: %g\n",t);
     BAR();
 
@@ -721,7 +721,7 @@ void Check(query const* Q)
     // paramètre
     k=CHECK.param->i[0]; // k=paramètre
     printf("- parameter: %d\n",k); // ici k>=0, toujours
-    if(k<0) FatalError(6); // k=0 est possible
+    if(k<0) FatalError(GGERR_INVALID_PARAMETER); // k=0 est possible
     BAR();
 
     // construit, teste, puis libère les tables
@@ -738,7 +738,7 @@ void Check(query const* Q)
     if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
     k=min(k,GRAPH.GF->n); // pas plus que le nombre de sommets
     printf("- parameter: %d\n",k); // ici k>=1, toujours
-    if(k<=0) FatalError(6); // k<=0: valeur impossible
+    if(k<=0) FatalError(GGERR_INVALID_PARAMETER); // k<=0: valeur impossible
     BAR();
 
     // construit, teste, puis libère les tables

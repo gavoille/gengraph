@@ -60,7 +60,7 @@ int collatz(query* Q)
   case QUERY_INIT:
     Q->k=1; // pour adjacency_rep()
     int u=Q->param[0]; // il faut u impair >= 3
-    if((u<3)||((u&1)==0)) FatalError(6); // paramètre incorrect
+    if((u<3)||((u&1)==0)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     int const k=(u>>1); // k=nombre de paramètres a_i,b_i
     int n=Q->param[1],b=(n>=0),i,t,tmax,s,w,m;
     if(n==0) RET_n(0); // graphe vide
@@ -74,9 +74,9 @@ int collatz(query* Q)
       s=1;
       t=tmax=n;
       for(i=0;i<k;i++) // vérifie que les a_i sont tous non-nuls
-        if(Q->param[2+(i<<1)]==0) FatalError(6); // paramètre incorrect
+        if(Q->param[2+(i<<1)]==0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
       for(i=0;i<k;i++) // vérifie que aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i
-        if((Q->param[2+(i<<1)]*i+Q->param[3+(i<<1)])%k) FatalError(18);
+        if((Q->param[2+(i<<1)]*i+Q->param[3+(i<<1)])%k) FatalError(GGERR_NONINJECTIVE_REL_C);
     }else{
       s=-n;
       t=s<<1; // taille de wrap = 2|n| au départ

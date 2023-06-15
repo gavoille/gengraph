@@ -80,7 +80,7 @@ string TopChrono(int i)
   int64_t t = (int64_t)(t1.tv_sec-t0.tv_sec)*1000000 + t1.tv_usec-t0.tv_usec;
 */
 {
-  if (i>=CHRONOMAX) FatalError(26);
+  if (i>=CHRONOMAX) FatalError(GGERR_INVALID_CHRONO_NUM);
 
   static bool first=true; // vrai ssi c'est la 1re fois qu'on exécute la fonction
   static string str[CHRONOMAX];

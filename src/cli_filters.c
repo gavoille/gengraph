@@ -145,5 +145,5 @@ void ParseFilterArgs(void)
     }
   }
 
-  FatalError(1, "-filter", CLI.curArg); // l'option après -filter n'a pas été trouvée
+  FatalError(GGERR_UNKNOWN_PARAMETER, "-filter", CLI.curArg); // l'option après -filter n'a pas été trouvée
 }

@@ -28,18 +28,18 @@ void RS_Start(cstring nom, cstring type, graph* G)
   printf("- date: %s\n",DateHeure());
   printf("- seed: %u\n",SETT.seed);
   printf("- time for loading/generating the graph: %s\n",TopChrono(1));
-  if(nb_edges(G)<1) FatalError(36); // il faut au moins 1 arête
+  if(CountEdges(G)<1) FatalError(GGERR_NO_EDGE_IN_GRAPH); // il faut au moins 1 arête
   param_dfs *X=dfs(G,0,NULL);
   int c=X->nc;
   free_param_dfs(X);
-  if(c!=1) FatalError(11); // il doit être connexe
+  if(c!=1) FatalError(GGERR_NOT_CONNECTED_GRAPH); // il doit être connexe
   printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
   int *R=SortGraph(GRAPH.GF,1);
   printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
   printf("- #nodes: %i\n",G->n);
   printf("- #edges: %i\n",G->m); // G->m est a jour
   printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
-  if(!R[6]) FatalError(31); // le graphe doit être simple
+  if(!R[6]) FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH); // le graphe doit être simple
   cstring s;
   char t[128];
   s="?";
@@ -612,7 +612,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   for(u=v=center=0;u<n;u++)
     if(G->d[u]>v) v=G->d[center=u];
 
-  if((CHECK.variant.i&2)&&(k<v+1)) FatalError(6); // paramètres incohérents
+  if((CHECK.variant.i&2)&&(k<v+1)) FatalError(GGERR_INVALID_PARAMETER); // paramètres incohérents
   k=min(k,v+1); // k=taille effective du cluster=#colors
   printf("- cluster size: %i",k);
   printf(" (ceil{√n}=%i)\n",(int)ceil(sqrt(n)));
@@ -2423,7 +2423,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
 
   free(rang);
   x=no_cycle+nbfs-1; // x=nb d'arêtes dans G\C\T
-  printf("- #edges in C: %i\n",nb_edges(G)-x-n+core_size);
+  printf("- #edges in C: %i\n",CountEdges(G)-x-n+core_size);
   printf("- #edges in G\\C\\T: %i\n",x);
   printf("- #edges added to T\\C to make H: %i\n",no_cycle);
   printf("- #bfs trees computed from edges not in H: %i\n",nbfs-1);
@@ -2953,7 +2953,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   case SC_ALL:
     p=(long)n*(long)(n-1); // cast "(long)" important
-    if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(33); // dépassement arithmétique, p est trop grand
+    if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(GGERR_ARITHMETIC_OVERFLOW); // dépassement arithmétique, p est trop grand
     printf("- all-to-all pairs: %s pairs ...",millier(p));
     fflush(stdout);
     for(u=0;u<n;u++)
@@ -2963,7 +2963,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   case SC_UNTIL:
     p=s=(long)n*(long)(n-1); // cast "(long)" important
-    if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(33); // dépassement arithmétique, p est trop grand
+    if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(GGERR_ARITHMETIC_OVERFLOW); // dépassement arithmétique, p est trop grand
     printf("- all pairs until stretch ≥ %g ...",SCENARIO.stretch);
     fflush(stdout);
     t=randomu(n);
@@ -2996,7 +2996,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     break;
 
   case SC_EDGES:
-    p=nb_edges(G)<<1;
+    p=CountEdges(G)<<1;
     printf("- all neighbor pairs: %s pair%s ...",millier(p),PLURAL(p));
     fflush(stdout);
     for(u=0;u<n;u++){
@@ -3010,7 +3010,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   case SC_ONE:
     u=SCENARIO.u;
-    if(u>=n) FatalError(17);
+    if(u>=n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     p=n-1;
     if(u<0) u=randomu(n);
     printf("- one-to-all pairs from %i: %s pair%s ...",u,millier(p),PLURAL(p));
@@ -3022,7 +3022,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   case SC_UV:
     u=SCENARIO.u;
     v=SCENARIO.v;
-    if((u>=n)||(v>=n)) FatalError(17);
+    if((u>=n)||(v>=n)) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     if(u<0) u=randomu(n);
     if(v<0) v=randomu(n);
     printf("- routing from %i to %i: 1 pair ...",u,v);
@@ -3031,7 +3031,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     break;
 
   default:
-    FatalError(21, "routing_test()");
+    FatalError(GGERR_INVALID_FUNCTION_CODE, "routing_test()");
   }
 
   printf(" %s (%s)\n",((SCENARIO.mode==SC_UNTIL)&&(i==n))?"not found":"Ok",TopChrono(1));

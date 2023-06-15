@@ -25,8 +25,8 @@ int grid(query* Q)
     return 0;
 
   case QUERY_INIT:
-    if(d<0) FatalError(6); // paramètre incorrect
-    if(d>DIMAX) FatalError(4);
+    if(d<0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
+    if(d>DIMAX) FatalError(GGERR_TOO_MANY_PARAMETERS);
     free(Q->wrap); ALLOC(Q->wrap,d);
     for(Q->n=1,k=0;k<d;k++){
       p=Q->param[k+1];

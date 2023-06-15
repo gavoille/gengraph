@@ -53,7 +53,7 @@ int ggosset(query* Q)
 
     // calcule d=∑_i d_i pour accélérer l'adjacence
     for(d=t=0;t<k;t++){
-      p=Q->param[2+2*t]; if(p<1) FatalError(6); // paramètre incorrect
+      p=Q->param[2+2*t]; if(p<1) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
       d+=p;
     }
     Q->param[1+Q->param[0]]=d; // écrit la somme à la fin des paramètres

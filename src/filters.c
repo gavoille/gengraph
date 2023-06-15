@@ -153,7 +153,7 @@ int ftest_vertex(graph* G)
 
 
 int ftest_edge(graph* G)
-{ return InRange(nb_edges(G),FQ.param->i); }
+{ return InRange(CountEdges(G),FQ.param->i); }
 
 
 int ftest_degmax(graph* G)
@@ -203,7 +203,7 @@ int ftest_forest(graph* G)
   param_dfs *p=dfs(G,0,NULL);
   int c=p->nc; // nb de cc
   free_param_dfs(p);
-  return InRange(c,FQ.param->i)&&(nb_edges(G)==G->n-c);
+  return InRange(c,FQ.param->i)&&(CountEdges(G)==G->n-c);
 }
 
 

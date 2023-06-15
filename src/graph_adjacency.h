@@ -4,7 +4,7 @@
 
 #include "settings.h"
 #include "util_graph.h"
-#include "query.h"
+#include "query_xy.h"
 
 
 #define EULER_MASCHERONI 0.5772156649015328606 // sert pour func1()
@@ -26,7 +26,7 @@
 */
 
 
-/* codes pour la fonction SortInt() */
+// codes pour la fonction SortInt()
 enum {
   SORT_INC,     // tri croissant selon les valeurs
   SORT_DEC,     // tri décroissant selon les valeurs
@@ -38,6 +38,7 @@ enum {
   SORT_INDEXe   // donne les éléments de T dans l'ordre croissant
 };
 
+// codes pour Dyck()
 enum {
   DYCK_BINOM,
   DYCK_WALK,
@@ -46,6 +47,7 @@ enum {
   DYCK_KTREE,
 };
 
+// codes pour subdivision()
 enum {
   SUBDIV_UNIF,
   SUBDIV_RAND,
@@ -195,11 +197,9 @@ graph* subdivision(graph* H, int n, int code);
 
 
 int free_pos(query* Q);
-
 int free_rep(query* Q);
 
 int adjacency_rep(query* Q);
-
 int graph_rep(query* Q);
 
 

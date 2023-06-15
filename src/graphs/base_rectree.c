@@ -59,8 +59,8 @@ int rectree(query* Q)
   switch(Q->code){
 
   case QUERY_INIT: // calcule Q->n
-    if((h<0)||(d<0)) RET_error(6); // il faut h>=0 et d>=0
-    for(i=0;i<d;i++) if(f[i]<=0) RET_error(6); // il faut f[i]>0
+    if((h<0)||(d<0)) RET_error(GGERR_INVALID_PARAMETER); // il faut h>=0 et d>=0
+    for(i=0;i<d;i++) if(f[i]<=0) RET_error(GGERR_INVALID_PARAMETER); // il faut f[i]>0
     RET_n(n_rectree(h,f,d));
 
   case QUERY_NAME: // nom du sommet i
@@ -76,7 +76,7 @@ int rectree(query* Q)
           n=n_rectree(p-f[i],f,d); // taille du fils i
           if((s<=x)&&(x<s+n)){ // x est dans le le fils i
             t += sprintf(Q->name+t,"%i",i); // écrit le numéro du fils i
-            if(t>NAMEMAX) FatalError(17); // nom trop long
+            if(t>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG); // nom trop long
             x -= s;
             p -= f[i]; // hauteur du fils i
             if((y)&&(x>0)) t += sprintf(Q->name+t,","); // ajoute une ","

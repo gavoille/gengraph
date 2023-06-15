@@ -19,7 +19,7 @@ int Treewidth(graph* H, int code)
   H->int1=0;
   n=H->n;
   n1=n-1;
-  tw=(code==1)? Treewidth(H,0) : min(n1,nb_edges(H));
+  tw=(code==1)? Treewidth(H,0) : min(n1,CountEdges(H));
 
   /* tw=upper bound sur tw. On a intérêt d'avoir la valeur la plus
      faible possible, car on va alors éliminer les mauvais ordres
@@ -192,7 +192,7 @@ void kColorSat(graph* G, int k)
 {
   if(G==NULL) return;
   int const n=G->n;
-  int const m=nb_edges(G);
+  int const m=CountEdges(G);
   int c,u,i,d;
 
   printf("p cnf %i %i\n",n*k,n+m*k);
@@ -260,7 +260,7 @@ void kIndepSat(graph* G, int k)
   if(G==NULL) return;
 
   int const n=G->n;
-  int const m=nb_edges(G);
+  int const m=CountEdges(G);
   int i,j,t,d,b;
 
   // il faut entrer le nombre exactes de variables et de clauses

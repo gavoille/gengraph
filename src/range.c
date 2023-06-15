@@ -85,7 +85,7 @@ bool InRange(int x, int const* R)
     case R_SUP : t=(x>R[i++]); break;
     case R_INT : t=((R[i]<=x)&&(x<=R[i+1])); i+=2; break;
     case R_TRUE: return 1;
-    default: FatalError(16); // ne devrait jamais se produire
+    default: FatalError(GGERR_INVALID_RANGE); // ne devrait jamais se produire
     }
   }
   return t;

@@ -206,7 +206,7 @@ void qsort2(void* T1, int w1, void* T2, int w2, int n, int (*fcmp)(void const*, 
 
   int const w=w1+w2; // taille en octets d'une paire <T1[i],T2[i]>
   void *T=malloc(n*w); // taille en octets de T
-  if(T==NULL) FatalError(3); // si problème mémoire
+  if(T==NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY); // si problème mémoire
   void *t,*t1,*t2;
   int i;
 

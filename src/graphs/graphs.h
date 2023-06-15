@@ -51,7 +51,7 @@
   Rem3 : Il faut éviter de traiter l'erreur directement dans QUERY_INIT
   avec FatalError(...) car les fonctions peuvent s'appeler en cascade, et
   on peut ne plus comprendre d'où vient l'erreur. C'est à l'appelant
-  de gérer l'erreur (en récupérant le code d'erreur et en prenant la
+  de gérer l'erreur en récupérant le code d'erreur et en prenant la
   décision qui s'impose. Dans la plupart des cas on peut se contenter
   de renvoyer le graphe vide avec RET_n(0) si les paramètres sont
   incorrects. Si l'on souhaite renvoyer une erreur particulière on
@@ -59,7 +59,7 @@
 
     case QUERY_INIT:
       ...;
-      if(...) RET_error(42);
+      if(...) RET_error(GGERR_*);
       ...,
   Les différentes fonctionnalités sont (pour Q->code) :
 

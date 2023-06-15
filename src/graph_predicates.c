@@ -149,7 +149,7 @@ edge *ListEdges(graph* G)
   mis à jour.
 */
 {
-  int const m=nb_edges(G);
+  int const m=CountEdges(G);
   int const n=G->n;
   int u,v,i,j,d;
 
@@ -197,8 +197,8 @@ graph* Subgraph(graph* G, graph* H)
   free(Eg);
   if(i<n) return NULL; // G ne peut pas être un sous-graphe de H
 
-  int mg=nb_edges(G);
-  int mh=nb_edges(H);
+  int mg=CountEdges(G);
+  int mh=CountEdges(H);
   graph* S=new_subgraph(H); // S=sous-graphe de H, alloue S->L et dimensionne S->d
   edge* const E=ListEdges(H); // liste des arêtes de H: e_j=(u,v) -> E[j].u=u et E[j].v=v
   int *B; // les arêtes de S, sous-ensemble d'indices d'arêtes de H
@@ -212,7 +212,7 @@ graph* Subgraph(graph* G, graph* H)
 
   do{
     // remplit S avec les arêtes de B
-    degres_zero(S); // position libre pour le sommet u de S
+    DegresZero(S); // position libre pour le sommet u de S
     for(i=0;i<mg;i++){ j=B[i]; // j=numéro de la i-ème arête de B
       u=E[j].u; v=E[j].v; // l'arête j de E est (u,v)
       ADD_EDGE(S,u,v); // ajoute l'arête u,v

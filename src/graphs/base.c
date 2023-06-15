@@ -126,7 +126,7 @@ int ring(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    for(u=2;u<t;u++) if(Q->param[u]<-n) FatalError(6); // paramètre incorrect
+    for(u=2;u<t;u++) if(Q->param[u]<-n) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     RET_n(n);
 
   case QUERY_ADJ:;
@@ -155,8 +155,8 @@ int cage(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if(k<1) FatalError(6); // paramètre incorrect
-    for(int i=0;i<k;i++) if(Q->param[i+2]<-n) FatalError(6); // paramètre incorrect
+    if(k<1) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
+    for(int i=0;i<k;i++) if(Q->param[i+2]<-n) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     RET_n(n);
 
   case QUERY_ADJ:
@@ -296,7 +296,7 @@ int klein(query* Q)
     return free_pos(Q);
 
   case QUERY_INIT:
-    if((p<1)||(q<1)) FatalError(6);
+    if((p<1)||(q<1)) FatalError(GGERR_INVALID_PARAMETER);
     SET_n(p*q);
     ALLOCZ(Q->pos,Q->n,((point){_i%q,_i/q})); // fixe les coordonnées X et Y
     SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
@@ -348,7 +348,7 @@ int rplg(query* Q)
   case QUERY_INIT:
     SET_n(Q->param[0]);
     int const t=Q->dparam[0];
-    if(t<=1) FatalError(6); // paramètre incorrect
+    if(t<=1) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     double const n=Q->n, c=1.0/(t-1.0);
     double s=0;
 
@@ -1231,7 +1231,7 @@ int turan(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if((n<0)||(r<=0)||(n<r)) RET_error(6); // il faut n>=r>0
+    if((n<0)||(r<=0)||(n<r)) RET_error(GGERR_INVALID_PARAMETER); // il faut n>=r>0
     RET_n(n);
 
   case QUERY_ADJ:
@@ -1371,7 +1371,7 @@ int kout(query* Q)
 
   case QUERY_INIT:{
     int const n=Q->param[0], k=Q->param[1];
-    if((k<1)||(k>=n)) FatalError(6); // paramètre incorrect
+    if((k<1)||(k>=n)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     SET_n(n);
     Q->k=-k; // pour adjacency_rep()
     ALLOC2(Q->rep,n,k);

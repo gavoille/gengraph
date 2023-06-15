@@ -148,7 +148,7 @@ int rlt(query* Q)
 
     // copie les arêtes de E dans Q->G
     for(u=0;u<Q->G->n;u++) ALLOC(Q->G->L[u],Q->G->d[u]); // alloue les listes
-    degres_zero(Q->G); // pour ADD_EDGE()
+    DegresZero(Q->G); // pour ADD_EDGE()
     for(k=0;k<nE;k+=4){
       u=(E[k+0]/2)*q + (E[k+1]/2); // u=numéro du sommet de A
       v=(E[k+2]/2)*q + (E[k+3]/2); // v=numéro du sommet de B

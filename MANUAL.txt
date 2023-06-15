@@ -798,6 +798,32 @@ OPTIONS
 
             Ex : gengraph mesh 10 10 -delv .3 -checkalgo -check prune 1 -visu
 
+....     ``-check linegraph``
+
+            Affiche, au format simple seulement, le graphe adjoint
+            (/'/line graph/'/), c'est-à-dire que les arêtes deviennent les
+            sommets, et sont connectées aux arêtes avec lesquelles elles
+            avaient une extrémité en commun. Cette opération ne marche que
+            sur les graphes symétriques.
+
+            L'algorithme est pour l'instant en O(m²), où m est le nombre
+            d'arêtes du graphe à traiter.
+
+....     ``-check invlinegraph``
+
+            /!\[À FINIR]/!\
+
+            Affiche, au format simple seulement, le graphe racine (/'/root
+            graph/'/) dont le graphe est adjoint, s'il y en a un et un
+            seul. Le graphe complet à trois sommets K₃ est le seul graphe
+            adjoint à avoir plusieurs graphes racines : lui-même et
+            l'étoile à 3 branches (aussi appelée graphe biparti complet
+            K₁,₃).
+
+            Le programme utilise l'algorithme Iligra, en O(n+m) où n est
+            le nombre de sommets du graphe à traiter et m est son nombre
+            d'arêtes.
+
 ....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètres>]``
 
             Construit les tables de routage pour le graphe selon le

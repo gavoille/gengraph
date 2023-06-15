@@ -1,6 +1,7 @@
 #include "cli_options.h"
 #include "settings.h"
 #include "util.h"
+#include "query_xy.h"
 #include "graphs/graphs.h"
 #include "graph_output.h"
 
@@ -212,7 +213,7 @@ static query * PutGraphConfig(GraphConfig conf)
       double t; NextArg("t", "%lf", &t);
       free(Q->param);
       Q->param = power_law_seq(n, t, NULL);
-      if (Q->param == NULL) FatalError(6);
+      if (Q->param == NULL) FatalError(GGERR_INVALID_PARAMETER);
       if (Q->param[0] + 1 < PARMAX) REALLOC(Q->param, PARMAX);
 
     } else {
@@ -256,7 +257,7 @@ static query * GraphConfigAlkane(void)
       goto alk1Done;
     }
   }
-  if (!streq(typeArg, "n")) FatalError(6);
+  if (!streq(typeArg, "n")) FatalError(GGERR_INVALID_PARAMETER);
   typeVal = ALK_NOR;
 alk1Done:
 

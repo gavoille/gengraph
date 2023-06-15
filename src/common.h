@@ -69,7 +69,7 @@
   est modifié et alloué à une zone de sorte que free(T) ne fera pas
   d'erreur.
 */
-#define ALLOC(T, n) do { T=malloc((n)*sizeof(*T)); if(T==NULL) FatalError(3); } while(false)
+#define ALLOC(T, n) do { T=malloc((n)*sizeof(*T)); if(T==NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY); } while(false)
 
 /*
   Comme ALLOC(T,n) mais initialise en plus le tableau T avec le terme
@@ -98,7 +98,7 @@
   do {                                                          \
     size_t _n=(n),_s=(s),_i=0; typeof(*T) _p;                   \
     T=malloc(_n*sizeof(*T)+(_n*_s)*sizeof(**T));                \
-    if(T==NULL) FatalError(3);                                  \
+    if(T==NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);            \
     for(_p=(typeof(*T))(T+_n);_i<_n;_i++,_p+=_s) T[_i]=_p;      \
   } while(false)
 

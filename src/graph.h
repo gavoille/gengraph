@@ -52,41 +52,6 @@ struct _graph {
 };
 
 
-// code pour les normes et graphes géométriques
-enum {
-  NORM_FAIL,  // norme indéterminée
-  NORM_L1,    // norme L1
-  NORM_L2,    // norme L2
-  NORM_LMAX,  // norme Lmax
-  NORM_LMIN,  // norme Lmin
-  NORM_POLY,  // norme polygonale
-  NORM_HYPER, // norme hyperbolique
-};
-
-
-/*
-  Codes pour la variable XYtype indiquant le type de
-  distribution/génération des points (pos) des graphes
-  géométriques.
-*/
-enum {
-  XY_NONE = 0, // ne pas modifier le paramètre
-  XY_FILE,     // points lus à partir d'un fichier
-  XY_UNIF,     // points selon une loi uniforme
-  XY_PLAW,     // points selon une loi en puissance
-  XY_PERM,     // points selon une permutation 𝜋, (i,𝜋(i))
-  XY_MESH,     // points sur une grille Xmesh x Ymesh
-  XY_CIRCLE,   // points aléatoires sur un cercle de rayon 1
-  XY_CYCLE,    // points réguliers sur un cercle de rayon 1
-  XY_RPOLY,    // points aléatoire dans un polygone convexe régulier
-  XY_DISK,     // points dans le disque unité triés selon l'angle
-  XY_HYPER,    // points selon une loi en puissance dans le disque unité
-  XY_CONVEX,   // points dans le disque en position convexe
-  XY_CONVEX2,  // variante de XY_CONVEX
-  XY_USER,     // points définis par la fonction d'adjacence
-};
-
-
 // token pour le type "list"
 enum {
   T_NODE,  // item est un sommet u
@@ -116,16 +81,11 @@ void free_graph(graph* G);
 
 long SizeOfGraph(graph const* G);
 
-inline void degres_zero(graph* G)
-/*
-  Met à zéro tous les degrés d'un graphe. C'est très utile pour se
-  servir par exemple des macros ADD_EDGE() et ADD_ARC().
-*/
-{
-  memset(G->d,0,G->n*sizeof(*G->d));
-}
+inline void DegresZero(graph* G)
+/* Met à zéro tous les degrés d'un graphe. */
+{ memset(G->d,0,G->n*sizeof(*G->d)); }
 
-int nb_edges(graph* G);
+int CountEdges(graph* G);
 int Degree(graph const* G, int max);
 
 void GraphRealloc(graph* G, int const* D);

@@ -53,7 +53,7 @@ int squashed(query* Q)
     return free_rep(Q);
 
   case QUERY_NAME:
-    if(k>NAMEMAX) FatalError(17);
+    if(k>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     strclr(Q->name);
     t=0;
     while(k--)

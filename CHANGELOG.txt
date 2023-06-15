@@ -397,7 +397,7 @@ HISTORIQUE
       - Correction d'un bug pour [[unok]], introduit à la version [[v5.1]].
       - Correction d'un bug pour [[``-check stretch``]] (Bellman-Ford
         avec appels multiples).
-      - Correction d'un bug dans ``nb_edges()`` introduit à la
+      - Correction d'un bug dans ``CountEdges()`` introduit à la
         version v5.1, et qui affectait par exemple [[``-check edges``]].
       - Correction bug dans la détection de séquence graphique
         qui pouvait affecter [[fdrg]] et ses composés [[regular]] et [[cubic]].

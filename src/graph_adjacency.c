@@ -494,7 +494,7 @@ int NextPermutation(int* P, int n, int const *C)
 /*
   Génère, à partir d'une permutation P de [0,n[, la prochaine
   permutation dans l'ordre lexicographique suivant les contraintes
-  (intervalles de positions) définies par le tableau C. On permute les
+  (intervalles de positions) définies par le tableau C. On ne permute les
   éléments de P que si leurs positions sont dans l'intervalle
   [C[t-1],C[t][ pour un certain indice t, en posant C[-1]=0 par
   convention. Mettre C=NULL s'il n'y a pas de contrainte
@@ -535,7 +535,7 @@ int NextPermutation(int* P, int n, int const *C)
                   {b,a,c,d,e}
                   {b,a,c,e,d}
 
-  Attention! la permutation doit être initialement compatible avec C,
+  Attention ! la permutation doit être initialement compatible avec C,
   c'est-à-dire une permutation qui peut être obtenue à partir de la
   plus petite P[i]=i. Sinon le résultat peut ne plus être une
   permutation. Par exemple, si P={3,2,1,0,4} et C={3,5}, alors
@@ -547,7 +547,7 @@ int NextPermutation(int* P, int n, int const *C)
   même longueur, alors le nombre de permutations sera de (n/k)!^k au
   lieu de n!. Le rapport des deux nombres est d'environ k^n.
 
-  Concrêtement, pour:
+  Concrêtement, pour :
   - n=9 et k=3, on a 216 permutations au lieu de 362.880 (k^n=19.683)
   - n=12 et k=3, on a 13.824 permutations au lieu de 479.001.600 (k^n=531.441)
 
@@ -1098,7 +1098,7 @@ int *SortInt(int* T, int* R, int n, int a, int* m, int code)
 
   free(F);
   free(R);
-  FatalError(21, "SortInt()");
+  FatalError(GGERR_INVALID_FUNCTION_CODE, "SortInt()");
   return NULL;
 }
 
@@ -1118,7 +1118,7 @@ graph* subdivision(graph* H, int n, int code)
   un nouveau sommet, il faut donc n>=H->m.
 */
 {
-  int const m=nb_edges(H); // calcule le nombre d'arêtes de H
+  int const m=CountEdges(H); // calcule le nombre d'arêtes de H
   if(m<1) return GraphCopy(H); // rien à faire
 
   int i,j,e,u,v,s,t;
@@ -1149,7 +1149,7 @@ graph* subdivision(graph* H, int n, int code)
     t=-1; // sentinelle
     if(code==SUBDIV_RAND)   t=n+m-1,s=1;
     if(code==SUBDIV_RAND1){ t=n, s=0; if(n<m) return GraphCopy(H); }
-    if(t<0) FatalError(50); // y'a un problème
+    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, "-checkvariant", code); // y'a un problème
 
     R=Dyck(NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
     for(e=i=j=0;i<t;i++) // calcule la longueur des blocs
@@ -1201,7 +1201,6 @@ int free_pos(query* Q)
   return 0;
 }
 
-
 int free_rep(query* Q)
 /*
   Routine permettant de libérer le tableau Q->rep. Renvoie 0 si tout
@@ -1249,7 +1248,6 @@ int adjacency_rep(query* Q)
   }
   RET_a(0);
 }
-
 
 int graph_rep(query* Q)
 /*

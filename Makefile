@@ -5,7 +5,10 @@ DEPFILES = $(SRC:src/%.c=_build/obj/deps/%.dep)
 MANUAL = MANUAL.txt CHANGELOG.txt
 
 DEBUGGER = gdb -ex
-CWARNINGS = -Wall -Wwrite-strings -Wcast-qual -Wcast-function-type -Wno-cast-function-type-strict -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than -Wno-unknown-warning-option
+CWARNINGS = -Wall -Wwrite-strings -Wcast-qual -Wcast-function-type -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
+ifeq ($(CC),clang)
+	CWARNINGS += -Wno-cast-function-type-strict -Wno-unknown-warning-option
+endif
 CFLAGS = -std=gnu11 $(CWARNINGS)
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS = -lm
@@ -112,7 +115,7 @@ backtrace: debug
 	echo 'Debugging command: $(DEBUGGER) "run '"$$ARGS"'" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null'
 	$(DEBUGGER) "run $$ARGS" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
 
-merge: src/*.h src/*.c $(MANUAL)
+merge:
 	echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, $(MANUAL) into gengraph.c..."
 	exec 3> gengraph.c
 	for file in src/*.h src/*.c src/*/*.h src/*/*.c; do

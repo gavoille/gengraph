@@ -1,6 +1,7 @@
 #include "cli_options.h"
 #include "settings.h"
 #include "util.h"
+#include "query_xy.h"
 #include "graph_output.h"
 #include "check.h"
 #include "color.h"
@@ -35,7 +36,7 @@ bool ParseMiscOptions(void)
     NextArg("m", "%d", &SETT.width); SETT.width = max(0, SETT.width);
   } CASE_ARG("-shift") {
     NextArg("s", "%d", &SETT.shift);
-    if (SETT.shift < 0) FatalError(6);
+    if (SETT.shift < 0) FatalError(GGERR_INVALID_PARAMETER);
   } CASE_ARG("-pos") {
     NextArg("b", "%d", &SETT.pos);
   } CASE_ARG("-label") {
@@ -60,7 +61,7 @@ bool ParseMiscOptions(void)
     } CASE_ARG("attr") {
       VIEW.dot.attr = NextArg("s");
     } else {
-      FatalError(1, "-dot", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_PARAMETER, "-dot", CLI.curArg);
     }
 
   } CASE_ARG("-caption") {
@@ -97,14 +98,14 @@ bool ParseMiscOptions(void)
     } CASE_ARG("pal") {
       SETT.vColor |= 8;
       cstring paramPal = NextArg("grad");
-      if (strlen(paramPal) >= ARRAY_SIZE(COLOR.paramPal)) FatalError(20);
+      if (strlen(paramPal) >= ARRAY_SIZE(COLOR.paramPal)) FatalError(GGERR_PALETTE_TOO_LONG);
       strcpy(COLOR.paramPal, paramPal);
     } CASE_ARG("list") {
       SETT.vColor |= 0x10;
       CHECK.mode = max(CHECK.mode, CHECK_ON);
       SETT.format = F_dot;
     } else {
-      FatalError(1, "-vcolor", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_PARAMETER, "-vcolor", CLI.curArg);
     }
 
   } CASE_ARG("-format") {
@@ -129,7 +130,7 @@ bool ParseMiscOptions(void)
       CHECK.mode = max(CHECK.mode, CHECK_ON);
       NextArg("i", "%d", &SETT.vertex0);
     } else {
-      FatalError(1, "-format", CLI.curArg); // le format n'a pas été trouvé
+      FatalError(GGERR_UNKNOWN_PARAMETER, "-format", CLI.curArg); // le format n'a pas été trouvé
     }
 
   } else {
@@ -185,7 +186,7 @@ bool ParseQueryMiscOptions(query * Q)
         [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
       });
     if (SETT.norm < 0) {
-      FatalError(1, "-norm", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_PARAMETER, "-norm", CLI.curArg);
     } else if (SETT.norm == NORM_POLY) {
       NextArg("p", "%d", &SETT.normPoly);
       if (SETT.normPoly < 3) SETT.norm = NORM_L2;
@@ -196,7 +197,7 @@ bool ParseQueryMiscOptions(query * Q)
   }
   if (!nothing) {
     if (Q->checkonly) {
-      FatalError(29, arg); // option trouvée incompatible avec checkonly
+      FatalError(GGERR_CHECKONLY_WRONG_OPTION, arg); // option trouvée incompatible avec checkonly
     }
 
   } CASE_ARG("-checkvariant") {
@@ -241,7 +242,7 @@ void OpenFile(cstring filePath)
   for (int num = 0; num < ARRAY_SIZE(fileOpeners); ++num) { // on en essaie plein
     execlp(fileOpeners[num], fileOpeners[num], filePath, NULL);
   }
-  FatalError(24);
+  FatalError(GGERR_CANNOT_OPEN_FILE);
 }
 
 bool ParseStackOptions(query * Qstack[], int * Qcur)
@@ -259,7 +260,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
   } CASE_ARG("-dup") {
     ++*Qcur;
     if (*Qcur >= Q_STACK_LEN) {
-      FatalError(4, Q_STACK_LEN, CLI.curArgNum, CLI.curArg);
+      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, CLI.curArgNum, CLI.curArg);
     }
     Qstack[*Qcur] = clone_query(Qstack[*Qcur - 1]);
 
