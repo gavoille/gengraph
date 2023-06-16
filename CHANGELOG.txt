@@ -421,6 +421,18 @@ HISTORIQUE
       - Ajout de l'aide pour [[``-check isub``]].
 
    v6.0a, juin 2023 :
+      Cette version est le fruit du travail conséquent d'un étudiant en
+      stage (Sylvain Chiron). L'étudiant a souhaité travailler sur le
+      caractère convivial du projet, aussi bien pour les utilisateurs que
+      pour les développeurs. Cela se manifeste par la création d'un dépôt
+      (lien en haut du manuel) avec de nombreux fichiers, des procédures
+      automatisées pour la compilation, le débogage et l'installation,
+      et l'amélioration du format de l'aide. De plus, le code a été
+      réorganisé pour qu'une seule invocation de GenGraph permette de
+      générer tous les graphes que l'on souhaite et appliquer directement
+      des traitements dessus. En outre, quelques nouveaux algorithmes de
+      graphes sont disponibles.
+
       Graphes et options :
       - Un nouveau graphe [[caterpillar]] remplace l'ancien algorithme
         caterpillar (désactivé depuis la [[v4.5]]), qui n'était pas uniforme.
@@ -430,6 +442,8 @@ HISTORIQUE
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       - Nouvelles options : [[``-checkalgo``]], [[``-discard``]], [[``-dup``]],
         [[``-gen[c]``]], [[``-output``]].
+      - Nouveaux algorithmes : [[``-check linegraph``]],
+        [[``-check invlinegraph``]].
 
       Formats :
       - [[load]] lit maintenant correctement les graphes sur l'entrée

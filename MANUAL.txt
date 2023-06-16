@@ -463,7 +463,8 @@ OPTIONS
 
          Permet d'ajouter le graphe résultant de certains algorithmes sur
          la pile au lieu de l'afficher au format simple. Concerne :
-         [[``-check maincc``]], [[``-check subdiv``]], [[``-check prune``]].
+         [[``-check maincc``]], [[``-check subdiv``]], [[``-check prune``]],
+         [[``-check linegraph``]], [[``-check invlinegraph``]].
 
 ....  ``-check <mode> [<paramètres>]``
 
@@ -3693,14 +3694,15 @@ GRAPHES
          génération à proprement parler du graphe final, qui peut
          comprendre l'option [[``-not``]] par exemple, toutes les arêtes
          potentielles, soit O(n²), sont passées en revue pour être
-         testées.
+         testées. L'option [[``-fast``]] permet de se limiter à un
+         parcours de la liste d'adjacence, en O(n+m).
 
          La variante loadc (pour « load & check ») permet un chargement
-         plus rapide réservé à une utilisation avec [[``-check``]] (ou les
-         alias utilisant ``-check``, comme [[``-maincc``]]) : c'est le
+         encore plus rapide réservé à une utilisation avec [[``-check``]]
+         (ou les alias utilisant ``-check``, comme [[``-maincc``]]) : c'est le
          mode « checkonly » activé également par [[``-genc``]]. Cela permet
          de passer directement de l'étape de chargement du graphe à
-         l'étape du test de l'algorithme en sautant la phase de
+         l'étape du test de l'algorithme, en sautant la phase de
          génération des arêtes. En contre-partie, le graphe n'est pas
          affiché et les options comme ``-not``, [[``-permute``]], [[``-delv``]], [[``-dele``]],
          etc. n'ont plus d'effet. La variante loadc est environ
