@@ -492,29 +492,45 @@ void Check(query const* Q)
     CountEdges(GRAPH.GF);
     CHECK.G = new_graph(GRAPH.GF->m);
     NALLOC(couple, edges, GRAPH.GF->m);
+    NALLOC(struct { int nbEdges; int * edges; }, incident, GRAPH.GF->n);
+    for (int i = 0; i < GRAPH.GF->n; ++i) {
+      incident[i].nbEdges = 0;
+      ALLOC(incident[i].edges, GRAPH.GF->d[i]);
+    }
     int edgeNum = 0;
     for (int i = 0; i < GRAPH.GF->n; ++i) {
       for (int neig = 0; neig < GRAPH.GF->d[i]; ++neig) {
         int j = GRAPH.GF->L[i][neig];
-        if (i < j) {
-          CHECK.G->d[edgeNum] = GRAPH.GF->d[i] + GRAPH.GF->d[j] - 2;
+        if (i <= j) {
+          CHECK.G->d[edgeNum] = GRAPH.GF->d[i] + GRAPH.GF->d[j] - 2; // arêtes incidentes moins soi-même
           ALLOC(CHECK.G->L[edgeNum], CHECK.G->d[edgeNum]);
           edges[edgeNum] = (couple){ i, j };
+          incident[i].edges[incident[i].nbEdges] = edgeNum;
+          ++incident[i].nbEdges;
+          incident[j].edges[incident[j].nbEdges] = edgeNum;
+          ++incident[j].nbEdges;
           ++edgeNum;
         }
       }
     }
-    for (int edge1 = 0; edge1 < CHECK.G->n; ++edge1) {
-      int num = 0;
-      for (int edge2 = 0; edge2 < CHECK.G->n; ++edge2) {
-        if (edges[edge1].i == edges[edge2].j || (edge1 != edge2 &&
-            (edges[edge1].i == edges[edge2].i || edges[edge1].j == edges[edge2].i || edges[edge1].j == edges[edge2].j))) {
-          CHECK.G->L[edge1][num] = edge2;
-          ++num;
+    for (edgeNum = 0; edgeNum < CHECK.G->n; ++edgeNum) {
+      int const vertices[] = { edges[edgeNum].i, edges[edgeNum].j };
+      int neigNum = 0;
+      for (int vNum = 0; vNum < ARRAY_SIZE(vertices); ++vNum) {
+        bool foundSelf = false;
+        for (int incid = 0; incid < incident[vertices[vNum]].nbEdges; ++incid) {
+          if (incident[vertices[vNum]].edges[incid] == edgeNum && !foundSelf) {
+            foundSelf = true; // on se saute une fois, pas deux : les boucles obtiennent des boucles
+          } else {
+            CHECK.G->L[edgeNum][neigNum] = incident[vertices[vNum]].edges[incid];
+            ++neigNum;
+          }
         }
       }
     }
     free(edges);
+    for (int i = 0; i < GRAPH.GF->n; ++i) free(incident[i].edges);
+    free(incident);
   } break;
 
   case CHECK_INVLINEGRAPH: {

@@ -1,5 +1,6 @@
 #include "settings.h"
 #include "util.h"
+#include "query_xy.h"
 #include "check.h"
 #include "graph_output.h"
 
@@ -88,10 +89,11 @@ void GenEdgesFast(query * Q)
     for (int t = 0, deg = Q->G->d[i]; t < deg; ++t) {
       int j = Q->G->L[i][t];
       if ((!Q->G->sym || i < j) && // si Q->G symétrique il faut i<j
-          GRAPH.V[j] >= 0 && (genData.noLoopTest || i != j) && // si j existe ...
+          GRAPH.V[j] >= 0 && // si j existe ...
+          (genData.noLoopTest || i != j) &&
           (!Q->dele || random() <= genData.edgeThresh)) {
-        if (Q->redirect) { // si redirection
-          if (random() <= genData.redirThresh) j = randomu(Q->n);
+        if (Q->redirect && random() <= genData.redirThresh) { // si redirection
+          j = randomu(Q->n);
           if (GRAPH.V[j] < 0 || j == i) continue; // prochain voisin
         }
         ++GRAPH.INC[i]; // un voisin de plus pour i
@@ -110,20 +112,19 @@ void GenEdges(query * Q)
   int const skip = Q->loop == 0 ? 1 : 0;
   for (int i = 0; i < Q->n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
     for (int j = Q->directed ? 0 : i + skip; j < Q->n; ++j) { // pour tous les autres sommets (supérieurs si non orienté)
-      if (GRAPH.V[j] >= 0 && (genData.noLoopTest || i != j) && // si j existe ...
-          (!Q->dele || random() <= genData.edgeThresh)) {
+      if (GRAPH.V[j] >= 0 && // si j existe ...
+          (genData.noLoopTest || i != j)) {
         Q->i = i, Q->j = j;
         QueryCall(Q, ADJ);
-        // Q->a devrait être changé en booléen…
-        if ((Q->loop == 2 && i == j) || // si boucle forcée
-            (Q->a != 0) != Q->not) {
+        if (((Q->loop == 2 && i == j) || // si boucle forcée
+              (Q->a != 0) != Q->not) && // Q->a devrait être changé en booléen...
+            (!Q->dele || random() <= genData.edgeThresh)) {
           // ici l'arête i-j devrait être sortie
-          if (Q->redirect) { // on redirige l'arête i-j vers i-k
-            int k = random() <= genData.redirThresh ? randomu(Q->n) : j;
+          if (Q->redirect && random() <= genData.redirThresh) {
+            int k = randomu(Q->n); // on redirige l'arête i-j vers i-k
             // on n'affiche l'arête que si k existe et si k<>i
             if (GRAPH.V[k] < 0 || k == i) continue;
-            if (k < i) Q->i = k, Q->j = i; // il faut avoir i<j
-            else Q->i = i, Q->j = k;
+            Q->i = min(i, k), Q->j = max(i, k); // il faut avoir i<j
           }
           ++GRAPH.INC[Q->i]; // un voisin de plus pour i
           ++GRAPH.INC[Q->j]; // un voisin de plus pour j

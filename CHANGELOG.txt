@@ -421,9 +421,17 @@ HISTORIQUE
       - Ajout de l'aide pour [[``-check isub``]].
 
    v6.0a, juin 2023 :
+      Graphes et options :
       - Un nouveau graphe [[caterpillar]] remplace l'ancien algorithme
         caterpillar (désactivé depuis la [[v4.5]]), qui n'était pas uniforme.
       - Correction du graphe [[parapluie]] qui n'acceptait aucun paramètre.
+      - Une partie de [[``-variant``]] est léguée à [[``-checkvariant``]].
+      - L'application peut désormais générer et gérer plusieurs graphes à
+        la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
+      - Nouvelles options : [[``-checkalgo``]], [[``-discard``]], [[``-dup``]],
+        [[``-gen[c]``]], [[``-output``]].
+
+      Formats :
       - [[load]] lit maintenant correctement les graphes sur l'entrée
         standard. De plus, il accepte un paramètre directement au format
         simple s'il commence par une espace.
@@ -433,11 +441,6 @@ HISTORIQUE
       - Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a deux nouveaux alias :
         ``simple`` et ``default``.
-      - Une partie de [[``-variant``]] est léguée à [[``-checkvariant``]].
-      - L'application peut désormais générer et gérer plusieurs graphes à
-        la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
-      - Nouvelles options : [[``-checkalgo``]], [[``-discard``]], [[``-dup``]],
-        [[``-gen[c]``]], [[``-output``]].
       - L'option [[``-visu2``]] va supplanter ``-visu`` et ``-visuh``.
 
       Dépôt :

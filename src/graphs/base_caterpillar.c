@@ -63,6 +63,7 @@ int caterpillar(query* Q)
       Q->rep[i][0] = lastInPath;
       if (BITTEST(inPathBits, i)) lastInPath = i;
     }
+    free(inPathBits);
     return 0;
   }
 

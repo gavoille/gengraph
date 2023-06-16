@@ -806,8 +806,9 @@ OPTIONS
             avaient une extrémité en commun. Cette opération ne marche que
             sur les graphes symétriques.
 
-            L'algorithme est pour l'instant en O(m²), où m est le nombre
-            d'arêtes du graphe à traiter.
+            L'algorithme utilisé est en O(n+m×d), avec n, m et d
+            respectivement le nombre de sommets, le nombre d'arêtes et le
+            degré maximum du graphe à traiter.
 
 ....     ``-check invlinegraph``
 

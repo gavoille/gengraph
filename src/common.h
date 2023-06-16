@@ -56,7 +56,7 @@
 
 
 /*
-  Donne la taille d'un tableau lorsqu'elle est connue à la compilation.
+  Donne la taille d'un tableau lorsqu'elle est dans sa déclaration.
   Par exemple, après « int tab[32] », on a ARRAY_SIZE(tab)==32.
   Utiliser __VA_ARGS__ permet d'éviter d'avoir à mettre des parenthèses
   autour de littéraux composés comme (int[]){ 1, 2, 3 }, utilisés par des macros.
@@ -82,8 +82,6 @@
     for(size_t _i=0;_i<_n;_i++) T[_i]=(z);      \
   } while(false)
 
-/* Un realloc() qui évite de faire un free() non souhaité à un
-   pointeur si n=0, et donc qui évite les erreurs "double free". */
 #define REALLOC(P, n) ((void)(P=realloc(P,max(n,1)*sizeof(*P))))
 
 /*
@@ -93,6 +91,9 @@
   rapide. Pour le libérer, un seul et simple free(T) suffit. Les
   éléments sont stockés à la suite, si bien qu'on peut accéder à tous
   les éléments soit par T[0..n[[0..s[ soit par (*T)[0..n*s[.
+  Faille : ceci risque d'échouer si les (**T) ne peuvent pas s'aligner
+  sur les mêmes adresses que (*T), il faudrait corriger en utilisant
+  alignof...
 */
 #define ALLOC2(T, n, s)                                         \
   do {                                                          \
@@ -121,19 +122,7 @@
        ALLOC(T,n);
 
    Attention de ne pas mettre ces macros dans un bloc { ... }, car
-   sinon la portée de T se limitera à ce block. Les variantes NALLOC
-   ne peuvent pas remplacer des ALLOC qui sont dans les configurations
-   suivantes:
-
-   - la déclaration et le malloc() ne sont pas dans le même bloc, comme :
-     int *T;
-     if(...)
-       ALLOC(T,...);
-
-   - la déclaration est après l'étiquette d'un goto ou d'un case, comme :
-     label:
-       int *T;
-       ALLOC(T,...);
+   sinon la portée de T se limitera à ce bloc.
 */
 #define NALLOC(t, T, n)         t*  T; ALLOC(T,n);
 #define NALLOCZ(t, T, n, z)     t*  T; ALLOCZ(T,n,z);
