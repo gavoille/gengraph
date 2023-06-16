@@ -234,3 +234,187 @@ graph* GraphOfColor(graph const* G, int* col, int k)
   free(Mptr);
   return C;
 }
+
+
+graph * LineGraph(graph * G)
+/* Renvoie le graphe adjoint (line graph) d'un graphe symétrique. */
+{
+  assert(G != NULL && G->sym);
+  CountEdges(G);
+  graph * H = new_graph(G->m);
+  NALLOC(couple, edges, G->m);
+  NALLOC(struct { int nbEdges; int * edges; }, incident, G->n);
+  for (int i = 0; i < G->n; ++i) {
+    incident[i].nbEdges = 0;
+    ALLOC(incident[i].edges, G->d[i]);
+  }
+  int edgeNum = 0;
+  for (int i = 0; i < G->n; ++i) {
+    for (int neig = 0; neig < G->d[i]; ++neig) {
+      int j = G->L[i][neig];
+      if (i <= j) {
+        H->d[edgeNum] = G->d[i] + G->d[j] - 2; // arêtes incidentes moins soi-même
+        ALLOC(H->L[edgeNum], H->d[edgeNum]);
+        edges[edgeNum] = (couple){ i, j };
+        incident[i].edges[incident[i].nbEdges] = edgeNum;
+        ++incident[i].nbEdges;
+        incident[j].edges[incident[j].nbEdges] = edgeNum;
+        ++incident[j].nbEdges;
+        ++edgeNum;
+      }
+    }
+  }
+  for (edgeNum = 0; edgeNum < H->n; ++edgeNum) {
+    int const vertices[] = { edges[edgeNum].i, edges[edgeNum].j };
+    int neigNum = 0;
+    for (int vNum = 0; vNum < ARRAY_SIZE(vertices); ++vNum) {
+      bool foundSelf = false;
+      for (int incid = 0; incid < incident[vertices[vNum]].nbEdges; ++incid) {
+        if (incident[vertices[vNum]].edges[incid] == edgeNum && !foundSelf) {
+          foundSelf = true; // on se saute une fois, pas deux : les boucles obtiennent des boucles
+        } else {
+          H->L[edgeNum][neigNum] = incident[vertices[vNum]].edges[incid];
+          ++neigNum;
+        }
+      }
+    }
+  }
+  free(edges);
+  for (int i = 0; i < G->n; ++i) free(incident[i].edges);
+  free(incident);
+  return H;
+}
+
+graph * RootOfLineGraph(graph * Hptr)
+/* Renvoie le graphe racine d'un graphe adjoint, s'il en existe un et un seul. */
+{
+  assert(Hptr != NULL && Hptr->sym);
+  graph H = *Hptr;
+  if (H.n <= 0) return NULL;
+  int const nbSlots = BITNSLOTS(H.n);
+  NALLOC(bits_t, bits, nbSlots * 4); // pour plus de simplicité, on alloue une fois pour tous les tableaux de bits
+  bits_t * N_w_b = bits, * N_h_b = bits + nbSlots;
+  memset(N_w_b, 0xFF, nbSlots * sizeof(*N_w_b));
+  memset(N_h_b, 0, nbSlots * sizeof(*N_h_b));
+  int N_h_len = 0;
+  NALLOC(int, N_h, H.n);
+  NALLOC(int, N_h_ln, H.n);
+  #define N_h_add(node, node_ln) (BITSET(N_h_b, node), N_h[N_h_len] = node, ++N_h_len, N_h_ln[node] = node_ln)
+  int const node1 = 0;
+  if (H.d[node1] <= 0) {
+    return Edges2Graph(2, 1, (couple[]){ { 0, 1 } });
+  }
+  int const node2 = H.L[node1][0];
+  int nbNodes = 2, nbLinks = 1;
+  NALLOC(couple, links, H.n);
+  links[0] = (couple){ 0, 1 };
+  BITCLEAR(N_w_b, node1);
+  N_h_add(node2, 0);
+  BITCLEAR(N_w_b, node2);
+  bits_t * N_neig_b = bits + nbSlots * 2, * N_j_b = bits + nbSlots * 3;
+  memset(N_neig_b, 0, nbSlots * sizeof(*N_neig_b));
+  memset(N_j_b, 0, nbSlots * sizeof(*N_j_b));
+  int N_j_len = 0;
+  NALLOC(int, N_j, H.n);
+  for (int neig = 0; neig < H.d[node2]; ++neig) {
+    BITSET(N_neig_b, H.L[node2][neig]);
+  }
+  for (int neig = 0; neig < H.d[node1]; ++neig) {
+    int node = H.L[node1][neig];
+    if (BITTEST(N_neig_b, node)) {
+      BITSET(N_j_b, node);
+      N_j[N_j_len] = node;
+      ++N_j_len;
+    } else {
+      N_h_add(node, 1);
+      BITCLEAR(N_w_b, node);
+      BITSET(N_neig_b, node);
+    }
+  }
+  if (N_j_len >= 1) {
+    int i_n_u = N_j_len;
+    if (N_j_len <= 2) {
+      for (i_n_u = 0; i_n_u < N_j_len; ++i_n_u) {
+        int n_u = N_j[i_n_u], nbNeig = H.d[n_u];
+        for (int neig = 0; neig < H.d[n_u]; ++neig) {
+          int n_u_2 = H.L[n_u][neig];
+          if (!BITTEST(N_neig_b, n_u_2)) {
+            goto not_included;
+          }
+          if (n_u_2 == node1 || n_u_2 == node2) {
+            --nbNeig;
+          }
+        }
+        if (nbNeig >= 3) break;
+      not_included: ;
+      }
+      if (i_n_u >= N_j_len) {
+        // InitSpecCases(H, node1, node2, n_u);
+      }
+    } else {
+      for (i_n_u = 0; i_n_u < N_j_len; ++i_n_u) { // n'a pas la bonne complexité
+        int n_u = N_j[i_n_u];
+        for (int neig = 0; neig < H.d[n_u]; ++neig) {
+          if (BITTEST(N_j_b, H.L[n_u][neig])) {
+            goto not_isolated;
+          }
+        }
+        break;
+      not_isolated: ;
+      }
+    }
+    if (i_n_u < N_j_len) {
+      int n_u = N_j[i_n_u];
+      N_h_add(n_u, 1);
+      BITCLEAR(N_w_b, n_u);
+      SWAP(N_j[i_n_u], N_j[N_j_len]);
+      --N_j_len;
+    }
+  }
+  for (int i = 0; i < N_j_len; ++i) {
+    N_h_add(N_j[i], 0);
+    BITCLEAR(N_w_b, N_j[i]);
+  }
+  if (false /* N_j non vide et non clique, voisins de node1 sans J non vide et non clique */) {
+    return NULL;
+  }
+  free(N_j);
+  while (N_h_len > 0) {
+    --N_h_len;
+    int const node = N_h[N_h_len], nbNeig = H.d[node], node_nl = N_h_ln[node], v = nbNodes;
+    BITCLEAR(N_h_b, node);
+    ++nbNodes;
+    links[nbLinks] = (couple){ v, node_nl };
+    ++nbLinks;
+    /*int N_c[nbNeig], N_c_len = 0;
+    bits_t N_c_b[nbSlots];
+    memset(N_c_b, 0, sizeof(N_c_b));*/
+    for (int i = 0; i < nbNeig; ++i) {
+      int n_r = H.L[node][i];
+      if (BITTEST(N_h_b, n_r) && node_nl != N_h_ln[n_r]) {
+        links[nbLinks] = (couple){ N_h_ln[n_r], v };
+        ++nbLinks;
+        BITCLEAR(N_h_b, n_r);
+        --N_h_len;
+        SWAP(N_h[n_r], N_h[N_h_len]);
+      } else if (BITTEST(N_w_b, n_r)) {
+        N_h_add(n_r, v);
+        BITCLEAR(N_w_b, n_r);
+      } else {
+        continue;
+      }
+      /*BITSET(N_c_b, n_r);
+      N_c[N_c_len] = n_r;
+      ++N_c_len;*/
+    }
+    if (false /* N_c non vide et non clique */) {
+      return NULL;
+    }
+  }
+  free(bits);
+  free(N_h);
+  free(N_h_ln);
+  graph * G = Edges2Graph(nbNodes, nbLinks, links);
+  free(links);
+  return G;
+}

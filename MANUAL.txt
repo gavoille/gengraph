@@ -900,24 +900,24 @@ OPTIONS
                Il existe plusieurs variantes (option [[``-checkvariant <v>``]])
                où chacun des bits de v mis à 1 est interprété comme suit
                (pour activer les bits désirés, il faut faire la somme
-               des valeurs entre parenthèses) :
+               des valeurs entre crochets) :
 
-               • bit 0 (1) : le routage est réalisé sans les boules de
+               • bit 0 [1] : le routage est réalisé sans les boules de
                  voisinage, ce qui réduit la taille moyenne mais augmente
                  l'étirement maximum.
 
-               • bit 1 (2) : le routage dans le cluster est réalisé dans
+               • bit 1 [2] : le routage dans le cluster est réalisé dans
                  l'étoile couvrant le cluster, sans les autres arêtes du
                  cluster. Cela réduit la taille des tables sans modifier
                  l'étirement maximum. Si de plus k=1, le routage est alors
                  réalisé via la racine de l'arbre BFS ce qui réduit au
                  minimum la taille moyenne des tables (2 en moyenne).
 
-               • bit 2 (4) : les tables des sommets voisins du cluster sont
+               • bit 2 [4] : les tables des sommets voisins du cluster sont
                  vides. L'étirement devient ≤ 7 au lieu de 5 au maximum,
                  mais la taille des tables est réduite.
 
-               • bit 3 (8) : les tables des sommets voisins du cluster ne
+               • bit 3 [8] : les tables des sommets voisins du cluster ne
                  contiennent que des sommets qui ne sont pas dans le cluster.
                  L'étirement ≤ 5 est préservé, mais généralement la taille
                  maximum des tables est réduite, l'étirement moyen
