@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <string.h>
 #include <math.h>
 #include <float.h>
@@ -69,7 +70,8 @@
   est modifié et alloué à une zone de sorte que free(T) ne fera pas
   d'erreur.
 */
-#define ALLOC(T, n) do { T=malloc((n)*sizeof(*T)); if(T==NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY); } while(false)
+#define ALLOC(T, n) \
+  do { T=malloc((n)*sizeof(*T)); if(T==NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY); } while(false)
 
 /*
   Comme ALLOC(T,n) mais initialise en plus le tableau T avec le terme
@@ -87,20 +89,23 @@
 /*
   Alloue à la variable T la place pour une matrice de n × s valeurs,
   c'est-à-dire un tableau de n tableaux de s valeurs du type de
-  T[][]. On utilise un seul malloc(), ce qui est souvent beaucoup plus
-  rapide. Pour le libérer, un seul et simple free(T) suffit. Les
-  éléments sont stockés à la suite, si bien qu'on peut accéder à tous
+  T[][]. On utilise un seul malloc() pour simplifier les choses :
+  pour le libérer, un seul et simple free(T) suffit. Les éléments
+  sont stockés à la suite, si bien qu'on peut accéder à tous
   les éléments soit par T[0..n[[0..s[ soit par (*T)[0..n*s[.
-  Faille : ceci risque d'échouer si les (**T) ne peuvent pas s'aligner
-  sur les mêmes adresses que (*T), il faudrait corriger en utilisant
-  alignof...
+  Si sizeof(**T)>sizeof(max_align_t), on décale la première adresse
+  pour être sûr qu'elle soit à un alignement correct (ce n'est
+  normalement nécessaire que pour le type long double).
 */
-#define ALLOC2(T, n, s)                                         \
-  do {                                                          \
-    size_t _n=(n),_s=(s),_i=0; typeof(*T) _p;                   \
-    T=malloc(_n*sizeof(*T)+(_n*_s)*sizeof(**T));                \
-    if(T==NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);            \
-    for(_p=(typeof(*T))(T+_n);_i<_n;_i++,_p+=_s) T[_i]=_p;      \
+#define ALLOC2(T, n, s)                                          \
+  do {                                                           \
+    size_t _n=(n),_s=(s),_i=0,                                   \
+      _padding=sizeof(**T)>sizeof(max_align_t)? sizeof(max_align_t)-sizeof(**T)%sizeof(max_align_t):0; \
+    typeof(*T) _p;                                               \
+    T=malloc(_n*sizeof(*T)+_padding+(_n*_s)*sizeof(**T));        \
+    if(T==NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);             \
+    for(_p=(typeof(*T))((char*)(T+_n)+_padding);                 \
+      _i<_n;_i++,_p+=_s) T[_i]=_p;                               \
   } while(false)
 
 /*
@@ -124,12 +129,15 @@
    Attention de ne pas mettre ces macros dans un bloc { ... }, car
    sinon la portée de T se limitera à ce bloc.
 */
-#define NALLOC(t, T, n)         t*  T; ALLOC(T,n);
-#define NALLOCZ(t, T, n, z)     t*  T; ALLOCZ(T,n,z);
-#define NALLOC2(t, T, n, s)     t** T; ALLOC2(T,n,s);
-#define NALLOC2Z(t, T, n, s, z) t** T; ALLOC2Z(T,n,s,z);
+#define NALLOC(t, T, n)         t*  T; ALLOC(T,n)
+#define NALLOCZ(t, T, n, z)     t*  T; ALLOCZ(T,n,z)
+#define NALLOC2(t, T, n, s)     t** T; ALLOC2(T,n,s)
+#define NALLOC2Z(t, T, n, s, z) t** T; ALLOC2Z(T,n,s,z)
 
-#define NEQUIV2(t, T, n, s, buf) t(* T)[s]=(t(*)[s])buf;
+/* Permet d'indexer un tableau 1D comme un tableau 2D,
+   en créant pour buf[0..n*s] le synonyme T[0..n][0..s].
+*/
+#define NEQUIV2(t, T, n, s, buf) t(* T)[s]=((t(*)[s])(buf))
 
 /*
   Libère un tableau T de n pointeurs. On ne peut pas faire de

@@ -6,7 +6,7 @@ MANUAL = MANUAL.txt CHANGELOG.txt
 
 DEBUGGER = gdb -ex
 CWARNINGS = -Wall -Wwrite-strings -Wcast-qual -Wcast-function-type -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
-ifeq ($(CC),clang)
+ifeq ($(firstword $(shell $(CC) -v 2>& 1)),clang)
 	CWARNINGS += -Wno-cast-function-type-strict -Wno-unknown-warning-option
 endif
 CFLAGS = -std=gnu11 $(CWARNINGS)

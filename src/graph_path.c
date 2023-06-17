@@ -15,22 +15,22 @@ path *new_path(graph* G, int* L, int k)
 {
   if(G==NULL) return NULL;
 
-  NALLOC(path,Q,1); // Q=nouveau chemin qui sera renvoyé
-  ALLOCZ(Q->V,G->n,-1);
-  Q->aux=NULL;
+  NALLOC(path,P,1); // P=nouveau chemin qui sera renvoyé
+  ALLOCZ(P->V,G->n,-1);
+  P->aux=NULL;
 
   if(L){
     int i;
-    for(i=0;i<k;i++) Q->V[L[i]]=i;
-    Q->P=L;
-    Q->n=k;
+    for(i=0;i<k;i++) P->V[L[i]]=i;
+    P->P=L;
+    P->n=k;
   }
   else{
-    ALLOC(Q->P,k);
-    Q->n=0;
+    ALLOC(P->P,k);
+    P->n=0;
   }
 
-  return Q;
+  return P;
 }
 
 void free_path(path* const P)
@@ -135,7 +135,7 @@ int NextPath(graph* G, path* P, int j)
   i=-1;
 
   while((P->aux[u][0])&&(i<0)){ // tant qu'il y a encore des voisins de u non testés
-    v=P->aux[u][(P->aux[u][0])--]; // lit et enlève le dernier voisin dispo
+    v=P->aux[u][P->aux[u][0]--]; // lit et enlève le dernier voisin dispo
     if(P->V[v]>=0) continue; // si le voisin est dans P[0] ... P[j] on le saute
 
     // initialise p->D: on doit le faire à chaque appel
@@ -199,11 +199,9 @@ void PrintPath(graph const* G, path const* P)
   else{
     int i,j,u,d;
     for(i=0;i<P->n;i++)
-      if(P->V[P->P[i]]!=i) break;
-    if(i<P->n) goto error;
+      if(P->V[P->P[i]]!=i) goto error;
     for(u=0;u<G->n;u++)
-      if((P->V[u]>=0)&&(P->P[P->V[u]]!=u)) break;
-    if(u<G->n) goto error;
+      if((P->V[u]>=0)&&(P->P[P->V[u]]!=u)) goto error;
     printf("P->aux:");
     if(P->aux==NULL) printf(" NULL\n");
     else{
@@ -223,5 +221,4 @@ void PrintPath(graph const* G, path const* P)
 
  error:
   printf("Chemin incohérent.\n");
-  return;
 }
