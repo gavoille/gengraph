@@ -18,6 +18,8 @@ enum {
   GGERR_UNKNOWN_OPTION_WITHOUT_GRAPH,
   GGERR_UNKNOWN_PARAMETER,
   GGERR_UNKNOWN_GRAPH_FAMILY,
+  GGERR_MISSING_PARAMETER_SEE_HELP,
+  GGERR_INVALID_VALUE_SEE_HELP,
   GGERR_INVALID_PARAMETER,
   GGERR_INVALID_RANGE,
   GGERR_INVALID_PROBA,
@@ -70,6 +72,10 @@ enum {
 
   // concernant l'aide
   GGERR_CANNOT_ACCESS_MANUAL,
+  GGERR_HELP_SECTION_NOT_FOUND,
+  GGERR_PARAMETER_HAS_NO_HELP_SECTION,
+  GGERR_NO_GRAPH_IN_MANUAL,
+  GGERR_MANUAL_HAS_NO_VERSION_INFO,
 };
 
 
@@ -77,9 +83,6 @@ void Error(int errorCode, ...);
 
 #define FatalError(...) \
   do { Error(__VA_ARGS__); exit(EXIT_FAILURE); } while (false)
-
-#define CustomError(format, ...) \
-  fprintf(stderr, "\33[31;1mErreur :\33[0m " format "\n", ## __VA_ARGS__)
 
 #define CustomWarning(format, ...) \
   fprintf(stderr, "\33[33;1mAvertissement :\33[0m " format "\n", ## __VA_ARGS__)

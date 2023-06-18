@@ -213,7 +213,11 @@ bool ParseQueryMiscOptions(query * Q)
 }
 
 
-void ExecQueryWrapped(query * Qstack[], int * Qcur, cstring filename)
+void ExecQueryWrapped(query * Qstack[], int * Qcur, cstring filename, void (* execQueryFunc)(query * Qstack[], int * Qcur))
+/*
+  Lance ExecQuery() ou une fonction fournie en redirigeant temporairement la sortie standard,
+  sauf si le chemin de destination est « - ».
+*/
 {
   int oldStdout = streq(filename, "-") ? STDOUT_FILENO : dup(STDOUT_FILENO);
   if (oldStdout != STDOUT_FILENO) {
@@ -222,8 +226,12 @@ void ExecQueryWrapped(query * Qstack[], int * Qcur, cstring filename)
     dup2(fd, STDOUT_FILENO); // la sortie standard est redirigée vers le chemin donné en paramètre
     close(fd);
   }
-  ExecQuery(Qstack[*Qcur]);
-  --*Qcur;
+  if (execQueryFunc == NULL) {
+    ExecQuery(Qstack[*Qcur]);
+    --*Qcur;
+  } else {
+    (*execQueryFunc)(Qstack, Qcur);
+  }
   if (oldStdout != STDOUT_FILENO) {
     fflush(stdout);
     dup2(oldStdout, STDOUT_FILENO); // le fichier d'origine de la sortie standard reprend son rôle
@@ -231,7 +239,21 @@ void ExecQueryWrapped(query * Qstack[], int * Qcur, cstring filename)
   }
 }
 
+void ExecQueriesShift(query * Qstack[], int * Qcur)
+/*
+  Exécute toutes les requêtes en décalant chaque fois les numéros de sommets
+  pour obtenir une union de graphes.
+*/
+{
+  while (*Qcur >= 0) {
+    ExecQuery(Qstack[*Qcur]);
+    --*Qcur;
+    SETT.shift += GRAPH.NF;
+  }
+}
+
 void OpenFile(cstring filePath)
+/* Essaie d'ouvrir un fichier avec le logiciel configuré par l'utilisateur. */
 {
   cstring dflOpener = getenv("FILE_OPENER");
   if (dflOpener != NULL) {
@@ -286,19 +308,27 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     SETT.format = oldFormat;
     CHECK.mode = CHECK_OFF;
   } CASE_ARG("-output") {
-    ExecQueryWrapped(Qstack, Qcur, NextArg("fichier"));
+    ExecQueryWrapped(Qstack, Qcur, NextArg("fichier"), NULL);
+  } CASE_ARG("-output-several") {
+    int nb; NextArg("n", "%d", &nb);
+    cstring filename = NextArg("fichier");
+    int oldShift = SETT.shift, remainingQ = max(0, *Qcur - nb + 1);
+    *Qcur -= remainingQ;
+    ExecQueryWrapped(Qstack + remainingQ, Qcur, filename, &ExecQueriesShift);
+    *Qcur = remainingQ - 1;
+    SETT.shift = oldShift;
 
   // Raccourcis causant la fin du programme
   } CASE_ARG("-visu") { // -format dot-pdf -output g.pdf && open g.pdf
     if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après -visu ne sont pas traités.");
     if (SETT.format != F_userdot) SETT.format = F_dot;
     VIEW.dot.format = "pdf";
-    ExecQueryWrapped(Qstack, Qcur, "g.pdf");
+    ExecQueryWrapped(Qstack, Qcur, "g.pdf", NULL);
     OpenFile("g.pdf");
   } CASE_ARG("-visuh") { // -format html -output g.html && open g.html
     if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après -visuh ne sont pas traités.");
     SETT.format = F_html;
-    ExecQueryWrapped(Qstack, Qcur, "g.html");
+    ExecQueryWrapped(Qstack, Qcur, "g.html", NULL);
     OpenFile("g.html");
   } CASE_ARG("-visu2") { // -format dot-<ext> -output <fichier>.<ext> && open g.pdf
     cstring filename = NextArg("fichier"), lastDot = strrchr(filename, '.');
@@ -311,7 +341,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
       if (SETT.format != F_userdot) SETT.format = F_dot;
       VIEW.dot.format = streq(ext, "dot") ? NULL : ext;
     }
-    ExecQueryWrapped(Qstack, Qcur, filename);
+    ExecQueryWrapped(Qstack, Qcur, filename, NULL);
     OpenFile(filename);
     VIEW.dot.format = NULL;
 

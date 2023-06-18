@@ -157,7 +157,7 @@ void HelpOnSection(void)
   }
   if (lastHeadingPos < 0) {
     fclose(manual);
-    CustomError("argument incorrect. Aide sur « %s » non trouvée.", headingToFind.s);
+    Error(GGERR_HELP_SECTION_NOT_FOUND, headingToFind.s);
     exit(EXIT_FAILURE);
   }
   printf("\n");
@@ -177,10 +177,9 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
   if (desc == NULL || strempty(desc)) desc = "(non précisé)";
   if (CLI.curArgNum >= CLI.argc || streq(CLI.argv[CLI.curArgNum], "?")) {
     if (CLI.curArgNum >= CLI.argc) {
-      CustomError("paramètre « %s » manquant. Voici l'aide correspondante.", desc);
+      Error(GGERR_MISSING_PARAMETER_SEE_HELP, desc);
     } else {
-      CustomError("le paramètre « %s » n'a pas de section à son nom.\n"
-        "   Voici l'aide d'une section supérieure.", CLI.curArg);
+      Error(GGERR_PARAMETER_HAS_NO_HELP_SECTION, CLI.curArg);
     }
     HelpOnSection();
     exit(EXIT_FAILURE);
@@ -192,7 +191,7 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
     sprintf(format, "%s %%n", toScan.format);
     int nbRead = sscanf(CLI.curArg, format, toScan.ptr, &pos);
     if (nbRead < 1 || pos < strlen(CLI.curArg)) {
-      CustomError("valeur invalide « %s » pour le paramètre « %s ». Voici l'aide correspondante.", CLI.curArg, desc);
+      Error(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, desc);
       HelpOnSection();
       exit(EXIT_FAILURE);
     }
@@ -309,7 +308,7 @@ void ListGraphs(void)
   }
   if (nbGraphs == 0) {
     fclose(manual);
-    CustomError("aucun graphe n'a été trouvé dans le manuel.\n   Veuillez réinstaller l'application.");
+    Error(GGERR_NO_GRAPH_IN_MANUAL);
     exit(EXIT_FAILURE);
   }
   SetPrintToLess(manual);
@@ -340,7 +339,7 @@ void Version(void)
   cstring beforeVersionStr = " v";
   if (fgets(line.s, BUF_LEN, manual) == NULL || strstr(line.s, beforeVersionStr) == NULL) {
     fclose(manual);
-    CustomError("impossible de trouver le numéro de version dans le manuel.\n   Veuillez réinstaller l'application.");
+    Error(GGERR_MANUAL_HAS_NO_VERSION_INFO);
     exit(EXIT_FAILURE);
   }
   int len = strlen(line.s);

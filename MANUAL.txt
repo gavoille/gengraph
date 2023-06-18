@@ -280,7 +280,7 @@ OPTIONS
               gengraph ? arbre
               gengraph ktree ?
               gengraph ? hedron | tee
-              gengraph ? planaire | sed "s,\x1B\\[[0-9;]*[a-zA-Z]\,,g" > planaires.txt
+              gengraph ? planaire | sed "s,\x1B\\\[[0-9;]*[a-zA-Z]\,,g" > planaires.txt
 
          La dernière commande supprime les codes ANSI de formatage du manuel
          prévus pour le terminal, et enregistre le résultat dans un fichier.
@@ -1076,7 +1076,7 @@ OPTIONS
          stockée en mémoire, et il est remplacé sur la pile par un
          graphe [[load]] déjà chargé.
 
-         Avec [[``-genc``]], le graphe est mis en mode « checkonly »
+         Avec ``-genc``, le graphe est mis en mode « checkonly »
          comme avec [[loadc]]. ``-gen``, au contraire, peut être
          appliqué sur un graphe « checkonly », le débarrassant de
          cette contrainte.
@@ -1096,6 +1096,17 @@ OPTIONS
 
          Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
          être ``-`` pour désigner la sortie standard.
+
+....  ``-output-several <n> <fichier>``
+
+         Écrit ``n`` graphes dans ``fichier`` (au maximum, c'est-à-dire
+         au moins zéro et au plus le nombre de graphes de la pile),
+         en décalant chaque fois les numéros de sommets de sorte à
+         obtenir une union de graphes. Cela n'a d'intérêt qu'avec les
+         formats simple et list (voir [[``-format``]]).
+
+         Cette option vient remplacer l'option [[``-shift``]] qui exigeait
+         d'indiquer manuellement le décalage à faire après chaque graphe.
 
 ....  ``-visu``
 ....  ``-visuh``
@@ -1158,6 +1169,10 @@ OPTIONS
          renumérotant les sommets et en concaténant les fichiers aux
          formats simple ou list. Cette option n'a pas d'effet pour
          les formats de sortie de type matrice.
+
+         Cette option est /!\dépréciée/!\ en faveur de la nouvelle option
+         [[``-output-several``]] qui permet de réaliser le même objectif
+         plus facilement.
 
 ....  ``-header``
 

@@ -91,8 +91,8 @@ void GenEdgesFast(query * Q)
       if ((!Q->G->sym || i < j) && // si Q->G symétrique il faut i<j
           GRAPH.V[j] >= 0 && // si j existe ...
           (genData.noLoopTest || i != j) &&
-          (!Q->dele || random() <= genData.edgeThresh)) {
-        if (Q->redirect && random() <= genData.redirThresh) { // si redirection
+          (Q->dele == 0. || random() <= genData.edgeThresh)) {
+        if (Q->redirect != 0. && random() <= genData.redirThresh) { // si redirection
           j = randomu(Q->n);
           if (GRAPH.V[j] < 0 || j == i) continue; // prochain voisin
         }
@@ -118,13 +118,15 @@ void GenEdges(query * Q)
         QueryCall(Q, ADJ);
         if (((Q->loop == 2 && i == j) || // si boucle forcée
               (Q->a != 0) != Q->not) && // Q->a devrait être changé en booléen...
-            (!Q->dele || random() <= genData.edgeThresh)) {
+            (Q->dele == 0. || random() <= genData.edgeThresh)) {
           // ici l'arête i-j devrait être sortie
-          if (Q->redirect && random() <= genData.redirThresh) {
+          if (Q->redirect != 0. && random() <= genData.redirThresh) {
             int k = randomu(Q->n); // on redirige l'arête i-j vers i-k
             // on n'affiche l'arête que si k existe et si k<>i
             if (GRAPH.V[k] < 0 || k == i) continue;
             Q->i = min(i, k), Q->j = max(i, k); // il faut avoir i<j
+          } else {
+            Q->i = i, Q->j = j;
           }
           ++GRAPH.INC[Q->i]; // un voisin de plus pour i
           ++GRAPH.INC[Q->j]; // un voisin de plus pour j
@@ -191,7 +193,10 @@ void GeneratorCore(query * Q)
 
   // affiche les sommets isolés
   for (int i = 0; i < Q->n; ++i) {
-    if (GRAPH.V[i] >= 0 && GRAPH.INC[i] == 0) QueryOut(Q, ISOL);
+    if (GRAPH.V[i] >= 0 && GRAPH.INC[i] == 0) {
+      Q->i = i;
+      QueryOut(Q, ISOL);
+    }
   }
 
   // fin de l'affichage, doit être fait avant adj() avec QUERY_END

@@ -441,7 +441,7 @@ HISTORIQUE
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       - Nouvelles options : [[``-checkalgo``]], [[``-discard``]], [[``-dup``]],
-        [[``-gen[c]``]], [[``-output``]].
+        [[``-gen[c]``]], [[``-output``]], [[``-output-several``]].
       - Nouveaux algorithmes : [[``-check linegraph``]],
         [[``-check invlinegraph``]].
 
@@ -485,9 +485,10 @@ HISTORIQUE
         ``sort`` et ``more``.
       - L'aide intégrée tente d'invoquer ``less`` la plupart du temps,
         sans le requérir.
-      - Si un paramètre est manquant ou n'a pas le bon format, cela est
-        signalé comme une erreur, le nom du paramètre dans l'aide est
-        indiqué, et la section correspondante de l'aide est affichée.
+      - Si un paramètre est manquant ou n'a pas le format (en particulier
+        lorsqu'un nombre est attendu), cela est signalé comme une erreur,
+        le nom du paramètre dans l'aide est indiqué, et la section
+        correspondante de l'aide est affichée.
       - La nouvelle option [[``-html``]] permet d'invoquer l'aide HTML
         au lieu de l'aide intégrée.
       - Ajout d'un sommaire dans l'aide HTML.

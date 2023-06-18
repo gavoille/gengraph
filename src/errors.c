@@ -14,6 +14,10 @@ void Error(int errorCode, ...)
       "paramètre de ``%s`` non reconnu : ``%s``.",
     [GGERR_UNKNOWN_GRAPH_FAMILY] =
       "le terme ``%s`` ne correspond à aucun nom de graphe.",
+    [GGERR_MISSING_PARAMETER_SEE_HELP] =
+      "paramètre ``%s`` manquant. Voici l'aide correspondante.",
+    [GGERR_INVALID_VALUE_SEE_HELP] =
+      "valeur invalide ``%s`` pour le paramètre ``%s``. Voici l'aide correspondante.",
     [GGERR_INVALID_PARAMETER] =
       "paramètre incorrect.",
     [GGERR_INVALID_RANGE] =
@@ -104,6 +108,14 @@ void Error(int errorCode, ...)
 
     [GGERR_CANNOT_ACCESS_MANUAL] =
       "impossible d'ouvrir le manuel, veuillez réinstaller l'application.",
+    [GGERR_HELP_SECTION_NOT_FOUND] =
+      "argument incorrect. Aide sur ``%s`` non trouvée.",
+    [GGERR_PARAMETER_HAS_NO_HELP_SECTION] =
+      "le paramètre ``%s`` n'a pas de section à son nom.\n   Voici l'aide d'une section supérieure.",
+    [GGERR_NO_GRAPH_IN_MANUAL] =
+      "aucun graphe n'a été trouvé dans le manuel.\n   Veuillez réinstaller l'application.",
+    [GGERR_MANUAL_HAS_NO_VERSION_INFO] =
+      "impossible de trouver le numéro de version dans le manuel.\n   Veuillez réinstaller l'application.",
   };
   assert(errorCode < ARRAY_SIZE(messages) && messages[errorCode] != NULL);
   parser_buf buf;

@@ -586,8 +586,7 @@ void Out(query* Q)
     if(CHECK.mode!=CHECK_OFF){
       L1=Insert(L2=L1,i,T_NODE); // on ajoute i
       if(j>=0) L1=Insert(L2=L1,j,(Q->directed)?T_ARC:T_EDGE); // on ajoute ->j ou -j
-      if(SETT.vColor&0x10) return; /* ne rien faire d'autre si "-vcolor list".
-                                 NB: CHECK.mode>0 dans ce cas */
+      if(SETT.vColor&0x10) return; // ne rien faire d'autre si "-vcolor list". NB: CHECK.mode>0 dans ce cas
     }
 
     switch(SETT.format){
