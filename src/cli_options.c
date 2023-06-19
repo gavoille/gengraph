@@ -34,9 +34,6 @@ bool ParseMiscOptions(void)
     srandom(SETT.seed);
   } CASE_ARG("-width") {
     NextArg("m", "%d", &SETT.width); SETT.width = max(0, SETT.width);
-  } CASE_ARG("-shift") {
-    NextArg("s", "%d", &SETT.shift);
-    if (SETT.shift < 0) FatalError(GGERR_INVALID_PARAMETER);
   } CASE_ARG("-pos") {
     NextArg("b", "%d", &SETT.pos);
   } CASE_ARG("-label") {
@@ -309,14 +306,14 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     CHECK.mode = CHECK_OFF;
   } CASE_ARG("-output") {
     ExecQueryWrapped(Qstack, Qcur, NextArg("fichier"), NULL);
-  } CASE_ARG("-output-several") {
+  } CASE_ARG("-output-union") {
     int nb; NextArg("n", "%d", &nb);
     cstring filename = NextArg("fichier");
-    int oldShift = SETT.shift, remainingQ = max(0, *Qcur - nb + 1);
+    int remainingQ = max(0, *Qcur - nb + 1);
     *Qcur -= remainingQ;
-    ExecQueryWrapped(Qstack + remainingQ, Qcur, filename, &ExecQueriesShift);
-    *Qcur = remainingQ - 1;
-    SETT.shift = oldShift;
+    ExecQueryWrapped(Qstack + remainingQ, Qcur, filename, &ExecQueriesShift); // modifie SETT.shift
+    *Qcur = remainingQ - 1; // *Qcur est tombé à -1
+    SETT.shift = 0;
 
   // Raccourcis causant la fin du programme
   } CASE_ARG("-visu") { // -format dot-pdf -output g.pdf && open g.pdf

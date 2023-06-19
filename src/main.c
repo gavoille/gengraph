@@ -106,7 +106,7 @@ int main(int argc, cstring argv[])
     --Qcur;
     if (Qcur >= Qbottom) printf("\n");
   }
-  while (Qcur >= Qbottom) {
+  while (Qcur >= 0) {
     free_query(Qstack[Qcur]);
     --Qcur;
   }

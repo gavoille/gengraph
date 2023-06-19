@@ -285,7 +285,8 @@ graph * LineGraph(graph * G)
   return H;
 }
 
-graph * RootOfLineGraph(graph * Hptr)
+
+graph * RootOfLineGraph(graph * Hptr, bool checkIsLineGraph)
 /*
   Renvoie le graphe racine d'un graphe adjoint s'il en existe un et un seul.
   Le graphe adjoint doit être simple, symétrique et connexe.
@@ -298,28 +299,37 @@ graph * RootOfLineGraph(graph * Hptr)
 {
   assert(Hptr != NULL && Hptr->sym);
   graph H = *Hptr;
+  bool isLineGraph = false;
   if (H.n <= 0) return NULL;
-  int const nbSlots = BITNSLOTS(H.n);
-  NALLOC(bits_t, bits, nbSlots * 4); // pour plus de simplicité, on alloue 4 tableaux de bits d'un coup
-  bits_t * N_w_b = bits, * N_h_b = bits + nbSlots;
-  memset(N_w_b, 0xFF, nbSlots * sizeof(*N_w_b)); // nœuds non situé dans le graphe racine
-  memset(N_h_b, 0, nbSlots * sizeof(*N_h_b)); // nœuds dont une extrémité sur deux est identifiée dans le graphe racine
-  int N_h_len = 0;
-  NALLOC(int, N_h, H.n);
-  NALLOC(int, N_h_v, H.n); // numéro de l'extrémité identifiée, pour chaque nœud
-  #define N_h_add(node, node_ln) (BITSET(N_h_b, node), N_h[N_h_len] = node, ++N_h_len, N_h_v[node] = node_ln)
   int const node1 = 0;
   if (H.d[node1] <= 0) {
     return Edges2Graph(2, 1, (couple[]){ { 0, 1 } });
   }
   int const node2 = H.L[node1][0]; // node2 est un voisin de node1
-  int nbNodes = 2, nbLinks = 1;
-  NALLOC(couple, links, H.n);
+  int const nbSlots = BITNSLOTS(H.n);
+  NALLOC(bits_t, bits, nbSlots * 3); // pour plus de simplicité, on alloue 3 tableaux de bits d'un coup
+  bits_t * N_w_b = bits;
+  memset(N_w_b, 0xFF, nbSlots * sizeof(*N_w_b)); // nœuds non situés dans le graphe racine
+  int N_h_len = 0, N_h_allocLen = 4;
+  NALLOC(bits_t, N_h_b, BITNSLOTS(N_h_allocLen)); // nœuds dont une extrémité sur deux est identifiée dans le graphe racine
+  NALLOC(int, N_h, N_h_allocLen);
+  NALLOC(int, N_h_v, H.n); // numéro de l'extrémité identifiée, pour chaque nœud
+  memset(N_h_b, 0, BITNSLOTS(N_h_allocLen) * sizeof(*N_h_b));
+  #define N_h_add(node, node_ln) \
+    do { \
+      if (N_h_len >= N_h_allocLen) { \
+        N_h_allocLen *= 2, REALLOC(N_h_b, BITNSLOTS(N_h_allocLen)), REALLOC(N_h, N_h_allocLen); \
+        memset(N_h_b + N_h_len, 0, BITNSLOTS(N_h_len) * sizeof(*N_h_b)); \
+      } \
+      BITSET(N_h_b, node), N_h[N_h_len] = node, ++N_h_len, N_h_v[node] = node_ln; \
+    } while (false)
+  int nbNodes = 2, nbLinks = 1, nbAllocLinks = 4;
+  NALLOC(couple, links, nbAllocLinks);
   links[0] = (couple){ 0, 1 }; // lien correspondant à node1
   BITCLEAR(N_w_b, node1);
   N_h_add(node2, 0); // on connait une seule extrémité de node2
   BITCLEAR(N_w_b, node2);
-  bits_t * N_neig_b = bits + nbSlots * 2, * N_j_b = bits + nbSlots * 3;
+  bits_t * N_neig_b = bits + nbSlots, * N_j_b = bits + nbSlots * 2;
   memset(N_neig_b, 0, nbSlots * sizeof(*N_neig_b)); // union des voisins de node1 et de node2
   memset(N_j_b, 0, nbSlots * sizeof(*N_j_b)); // voisins de node1 sans les voisins de node2
   int N_j_len = 0;
@@ -343,8 +353,9 @@ graph * RootOfLineGraph(graph * Hptr)
     int i_n_u = N_j_len;
     if (N_j_len <= 2) {
       for (i_n_u = 0; i_n_u < N_j_len; ++i_n_u) {
-        if (H.d[n_u] < 3) goto not_included;
-        int n_u = N_j[i_n_u], nbNeig = H.d[n_u], stopAt = min(nbNeig, 5);
+        int n_u = N_j[i_n_u], nbNeig = H.d[n_u];
+        if (nbNeig < 3) goto not_included;
+        int stopAt = min(nbNeig, 5);
         for (int neig = 0; neig < stopAt; ++neig) {
           int n_u_2 = H.L[n_u][neig];
           if (!BITTEST(N_neig_b, n_u_2)) {
@@ -358,6 +369,7 @@ graph * RootOfLineGraph(graph * Hptr)
       not_included: ;
       }
       if (i_n_u >= N_j_len) {
+        printf("(-check invlinegraph : cas non traité)\n");
         // InitSpecCases(H, node1, node2, n_u);
       }
     } else {
@@ -384,23 +396,26 @@ graph * RootOfLineGraph(graph * Hptr)
     N_h_add(N_j[i], 0);
     BITCLEAR(N_w_b, N_j[i]);
   }
-  if (false /* N_j non vide et non clique, voisins de node1 sans J non vide et non clique */) {
-    return NULL;
+  if (checkIsLineGraph && false /* N_j non vide et non clique, voisins de node1 sans J non vide et non clique */) {
+    goto let_it_free;
   }
-  free(N_j);
   while (N_h_len > 0) {
     --N_h_len;
     int const node = N_h[N_h_len], nbNeig = H.d[node], node_nl = N_h_v[node], v = nbNodes;
     BITCLEAR(N_h_b, node);
     ++nbNodes;
+    if (nbLinks >= nbAllocLinks) REALLOC(links, nbAllocLinks *= 2);
     links[nbLinks] = (couple){ v, node_nl };
     ++nbLinks;
     /*int N_c[nbNeig], N_c_len = 0;
-    bits_t N_c_b[nbSlots];
-    memset(N_c_b, 0, sizeof(N_c_b));*/
+    if (checkIsLineGraph) {
+      bits_t N_c_b[nbSlots];
+      memset(N_c_b, 0, sizeof(N_c_b));
+    }*/
     for (int i = 0; i < nbNeig; ++i) {
       int n_r = H.L[node][i];
       if (BITTEST(N_h_b, n_r) && node_nl != N_h_v[n_r]) {
+        if (nbLinks >= nbAllocLinks) REALLOC(links, nbAllocLinks *= 2);
         links[nbLinks] = (couple){ N_h_v[n_r], v };
         ++nbLinks;
         BITCLEAR(N_h_b, n_r);
@@ -412,18 +427,23 @@ graph * RootOfLineGraph(graph * Hptr)
       } else {
         continue;
       }
-      /*BITSET(N_c_b, n_r);
-      N_c[N_c_len] = n_r;
-      ++N_c_len;*/
+      /*if (checkIsLineGraph) {
+        BITSET(N_c_b, n_r);
+        N_c[N_c_len] = n_r;
+        ++N_c_len;
+      }*/
     }
-    if (false /* N_c non vide et non clique */) {
-      return NULL;
+    if (checkIsLineGraph && false /* N_c non vide et non clique */) {
+      goto let_it_free;
     }
   }
+  isLineGraph = true;
+let_it_free:
+  free(N_j);
   free(bits);
   free(N_h);
   free(N_h_v);
-  graph * G = Edges2Graph(nbNodes, nbLinks, links);
+  graph * G = isLineGraph ? Edges2Graph(nbNodes, nbLinks, links) : NULL;
   free(links);
   return G;
 }

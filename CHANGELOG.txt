@@ -4,7 +4,7 @@ HISTORIQUE
       - Première version disponible.
 
    v1.3, octobre 2008 :
-      - Options : [[``-shift``]], [[``-width``]].
+      - Options : ``-shift``, [[``-width``]].
       - Correction d'un bug pour les graphes de [[permutation]].
       - Accélération du test d'ajacence pour les arbres, de O(n) à O(1),
         grâce à la représentation implicite.
@@ -14,7 +14,7 @@ HISTORIQUE
       - Nouveaux formats de sortie : matrix, smatrix, list.
       - Nouveau graphe : [[kout]].
       - Correction d'un bug dans l'option [[``-width``]].
-      - Correction d'un bug dans la combinaison ``[[-format]] [[-shift]] [[-delv]]``.
+      - Correction d'un bug dans la combinaison ``[[-format]] -shift [[-delv]]``.
 
    v1.5, décembre 2008 :
       - Correction d'un bug dans [[tree]] lorsque n=1.
@@ -442,15 +442,19 @@ HISTORIQUE
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       - Nouvelles options : [[``-checkalgo``]], [[``-discard``]], [[``-dup``]],
         [[``-gen[c]``]], [[``-output``]], [[``-output-several``]].
+      - Suppression de l'option ``-shift`` (rendue obsolète par
+        ``-output-several``).
       - Nouveaux algorithmes : [[``-check linegraph``]],
         [[``-check invlinegraph``]].
 
       Formats :
       - [[load]] lit maintenant correctement les graphes sur l'entrée
         standard. De plus, il accepte un paramètre directement au format
-        simple s'il commence par une espace.
-        Ex : echo '0-1-(2 3)' | gengraph load -
-             gengraph load ' 0-1-(2 3)'
+        simple s'il commence par un deux-points, et des virgules peuvent
+        être utilisées pour séparer les numéros de sommets (plutôt que
+        des espaces).
+        Ex : echo 0-1-(2,3) | gengraph load -
+             gengraph load :0-1-(2,3)
       - Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
       - Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a deux nouveaux alias :

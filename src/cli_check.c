@@ -10,7 +10,7 @@
 typedef struct {
   cstring name;
   int value, nbInts, nbStrs;
-  bool noFormat;
+  bool formatToNo;
   bool special; // sert surtout comme commentaire
 } CheckConfig;
 
@@ -51,7 +51,7 @@ static void ParseRoutingArgs(void)
       NextArg("s", "%lf", &SCENARIO.stretch);
       break;
     case SC_PAIR: {
-      long p = atol(NextArg("u"));
+      long p = atol(NextArg("u ou p"));
       SCENARIO.u = abs((int)p);
       if (p >= 0) {
         NextArg("v", "%d", &SCENARIO.v);
@@ -79,8 +79,9 @@ static void ParseRoutingArgs(void)
   switch (CHECK.mode) {
   case CHECK_RS_CLUSTER:
     if (CHECK.variant.s != NULL) {
-      sscanf(CHECK.variant.s, "%i", &CHECK.variant.i);
-    } // %i permet d'accepter les valeurs hexadécimales préfixées par 0x
+      int i; sscanf(CHECK.variant.s, "%i", &i); // %i permet d'accepter les valeurs hexadécimales préfixées par 0x
+      CHECK.variant.i = i; // on ne fait pas sscanf directement dessus parce que c'est une union
+    }
     break;
   case CHECK_RS_DCR:
   case CHECK_RS_AGMNT:
@@ -108,7 +109,7 @@ static void PutCheckConfig(CheckConfig conf)
     ++paramNum;
   }
 
-  if (conf.noFormat) {
+  if (conf.formatToNo) {
     SETT.format = F_no;
   }
 
@@ -121,14 +122,15 @@ static void PutCheckConfig(CheckConfig conf)
       }
       break;
 
-    case CHECK_RS:
-      ParseRoutingArgs();
-      break;
-
     case CHECK_SUBDIV:
+    case CHECK_INVLINEGRAPH:
       if (CHECK.variant.s != NULL) {
         CHECK.variant.i = atoi(CHECK.variant.s);
       }
+      break;
+
+    case CHECK_RS:
+      ParseRoutingArgs();
       break;
 
     default: assert(false);
@@ -149,18 +151,19 @@ void ParseCheckArgs(void)
 
   CheckConfig const checksConfs[] = {
     // Cas particuliers
-    { "subdiv", CHECK_SUBDIV, 1, .noFormat = true, .special = true },
+    { "subdiv", CHECK_SUBDIV, 1, .formatToNo = true, .special = true },
     { "paths", CHECK_PATHS, 2 },
     { "ps1x", CHECK_PS1x, 1, .special = true },
-    { "routing", CHECK_RS, .noFormat = true, .special = true },
+    { "invlinegraph", CHECK_INVLINEGRAPH, .formatToNo = true, .special = true },
+    { "routing", CHECK_RS, .formatToNo = true, .special = true },
     // 1 entier en paramètre
     { "bfs", CHECK_BFS, 1 },
     { "dfs", CHECK_DFS, 1 },
     { "bellman", CHECK_BELLMAN, 1 },
     { "kcolor", CHECK_KCOLOR, 1 },
-    { "prune", CHECK_PRUNE, 1, .noFormat = true },
-    { "kcolorsat", CHECK_KCOLORSAT, 1, .noFormat = true },
-    { "kindepsat", CHECK_KINDEPSAT, 1, .noFormat = true },
+    { "prune", CHECK_PRUNE, 1, .formatToNo = true },
+    { "kcolorsat", CHECK_KCOLORSAT, 1, .formatToNo = true },
+    { "kindepsat", CHECK_KINDEPSAT, 1, .formatToNo = true },
     { "ball", CHECK_BALL, 1 },
     // 1 texte en paramètre
     { "iso", CHECK_ISO, 0, 1 },
@@ -177,16 +180,15 @@ void ParseCheckArgs(void)
     { "twdeg", CHECK_TWDEG },
     { "tw", CHECK_TW },
     { "girth", CHECK_GIRTH },
-    { "info", CHECK_INFO, .noFormat = true },
-    { "simplify", CHECK_SIMPLIFY, .noFormat = true },
+    { "info", CHECK_INFO, .formatToNo = true },
+    { "simplify", CHECK_SIMPLIFY, .formatToNo = true },
     { "stretch", CHECK_STRETCH },
-    { "maincc", CHECK_MAINCC, .noFormat = true },
+    { "maincc", CHECK_MAINCC, .formatToNo = true },
     { "ncc" }, { "connected", CHECK_NCC },
     { "diameter", CHECK_DIAMETER },
     { "volm", CHECK_VOLM },
     { "radius", CHECK_RADIUS },
-    { "linegraph", CHECK_LINEGRAPH },
-    { "invlinegraph", CHECK_INVLINEGRAPH },
+    { "linegraph", CHECK_LINEGRAPH, .formatToNo = true },
   };
 
   for (int checkNum = 0; checkNum < ARRAY_SIZE(checksConfs); ++checkNum) {

@@ -294,11 +294,11 @@ list *File2List(cstring file)
   FILE *f;
   int range[CMDMAX]={2,R_TRUE}; // par défaut : range toujours vrai
 
-  /* si file commence par une espace, alors ce qui suit représente
+  /* si file commence par un deux-points, alors ce qui suit représente
      directement le contenu à analyser (pour future option -add/-del).
-     Par exemple, file=" 5-6 7-8-0". Dans ce cas on écrit un fichier
-     temporaire avec "5-6 7-8-0" et on continue normalement. */
-  if(file[0]==' '){
+     Par exemple, file=":5-6,7-8-0". Dans ce cas on écrit un fichier
+     temporaire avec "5-6,7-8-0" et on continue normalement. */
+  if(file[0]==':'){
     f=tmpfile();
     fputs(file+1,f);
     rewind(f);
@@ -316,8 +316,8 @@ list *File2List(cstring file)
       ReadRange(r+1,range); // lecture du range
     }
 
-    if(f==stdin){ // stdin est non-seekable, pour le gérer on utilise un fichier temporaire
-      f=tmpfile();
+    if(fseek(f,0,SEEK_CUR)!=0){ // si fseek ne fonctionne pas (cas des tubes, notamment l'entrée standard),
+      f=tmpfile();              // on utilise un fichier temporaire
       for(int c;(c=fgetc(stdin))!=EOF;) fputc(c,f);
       rewind(f);
     }
@@ -360,7 +360,7 @@ list *File2List(cstring file)
       p=ftell(f);
       if(fscanf(f," %1[)]",c2)>0) t=-2;
       else{ t=T_ARC; fseek(f,p,SEEK_SET); }
-    }else if(fscanf_from(f,p,"%d",&v)>0 && v>=0){
+    }else if((fscanf_from(f,p,"%d",&v)>0 || fscanf_from(f,p," ,%d",&v)>0) && v>=0){
       p=ftell(f);
       if(t>=0 && fscanf(f," %1[)]",c2)>0){
         L=Insert(P=L,v,t); t=-2;

@@ -13,7 +13,7 @@ USAGE
 DESCRIPTION
 
       Génère et traite des graphes. Ceux-ci sont conçus à partir du nom
-      d'une famille de graphes adjoint d'éventuels paramètres
+      d'une classe de graphes adjointe d'éventuels paramètres
       (typiquement le nombre de sommets ; voir la section [[GRAPHES]]),
       et peuvent subir diverses opérations et être écrits dans des
       fichiers (ou la sortie standard).
@@ -85,8 +85,7 @@ DESCRIPTION
 
          Ce format minimaliste est relativement proche de celui du format
          DOT de Graphviz. Les sommets sont numérotés consécutivement de 0
-         à n-1 où n est le nombre de sommets présents dans le graphe
-         (cela peut être changé avec l'option [[``-shift``]]).
+         à n-1 où n est le nombre de sommets présents dans le graphe.
          Une arête entre i et j est représentée par ``i-j``, un arc de i
          vers j par ``i->j``. Les sommets isolés sont simplement représentés
          par le numéro du sommet suivi d'un espace ou d'un retour à la
@@ -130,13 +129,13 @@ DESCRIPTION
                  / \ /
                 5   3
 
-         Plus généralement, une famille de graphes peut être définie en
-         précédant chaque graphe par ``[n]`` où ``n`` est un entier unique
-         déterminant l'identifiant du graphe.
+         Plus généralement, un groupe de graphes peut être défini en
+         précédant chaque graphe par ``[n]`` où ``n`` est un entier
+         naturel unique déterminant l'identifiant du graphe.
 
          Ex : [17] 0-1 [22] 0->1->2->0
 
-         représente une famille composée de deux graphes : un chemin à
+         représente un groupe composé de deux graphes : un chemin à
          deux sommets (d'identifiant 17) ainsi qu'un cycle orienté à
          trois sommets (d'identifiant 22).
 
@@ -363,20 +362,24 @@ OPTIONS
 ....  ``-dele <p>``
 
          Permet de supprimer chaque arête du graphe généré avec
-         probabilité p.
+         probabilité ``p``.
 
 ....  ``-delv <p>``
 
-         Similaire à ``-dele p`` mais concerne les sommets. Chaque sommet,
-         avec ses arêtes incidentes, est alors supprimé avec probabilité
-         p. Si p est un entier <0, alors exactement |p| sommets sont
-         supprimés uniformément aléatoirement. Dans tous les cas, si k
-         sommets sont supprimés, alors le nom des sommets restants est
-         dans l'intervalle [0;n-k[ où n est le nombre initial de sommets
-         du graphe. Les noms des sommets sont donc éventuellement
-         renumérotés. Voir aussi les options [[``-permute``]] et
-         [[``-shift``]]. Bien sûr, la fonction d'adjacence est appliquée
-         sur les noms (i,j) originaux.
+         Similaire à [[``-dele <p>``]] mais concerne les sommets. Chaque
+         sommet, avec ses arêtes incidentes, est alors supprimé avec
+         probabilité ``p``. Si ``p`` est un entier <0, alors exactement
+         |p| sommets sont supprimés uniformément aléatoirement.
+
+         La suppression des sommets emporte avec elle la suppression des
+         arêtes qui y sont incidentes. Au moment de la génération du
+         graphe, les tests concernant les sommets supprimés ne sont pas
+         effectués, ce qui rend la génération plus rapide.
+
+         Soit k le nombre de sommets supprimés, alors le numéro des sommets
+         restants est placé dans l'intervalle [0;n-k[ où n est le nombre
+         initial de sommets du graphe. Les sommets sont donc généralement
+         renumérotés. Voir aussi l'option [[``-permute``]].
 
 ....  ``-redirect <p>``
 
@@ -410,12 +413,9 @@ OPTIONS
 ....  ``-permute``
 
          Permute aléatoirement uniformément le nom des sommets
-         lorsqu'ils sont affichés (ou chargés en mémoire dans le cas
-         d'options [[``-check``]]), et donc après la génération du graphe.
-         Les numéros restent dans l'intervalle initial qui, sauf si l'option
-         [[``-shift``]] a été utilisée, est [0;n[ où n est le nombre de
-         sommets du graphe réellement généré. Voir aussi l'option
-         [[``-label``]].
+         lorsqu'ils sont générés. Les numéros restent dans l'intervalle
+         initial, qui est [0;n[ où n est le nombre de sommets du graphe.
+         Voir aussi l'option [[``-label``]].
 
 ....  ``-fast``
 
@@ -805,7 +805,7 @@ OPTIONS
             (/'/line graph/'/), c'est-à-dire que les arêtes deviennent les
             sommets, et sont connectées aux arêtes avec lesquelles elles
             avaient une extrémité en commun. Cette opération ne marche que
-            sur les graphes symétriques.
+            sur les graphes symétriques (/!\à corriger/!\).
 
             L'algorithme utilisé est en O(n+m×d), avec n, m et d
             respectivement le nombre de sommets, le nombre d'arêtes et le
@@ -820,11 +820,17 @@ OPTIONS
             seul. Le graphe complet à trois sommets K₃ est le seul graphe
             adjoint à avoir plusieurs graphes racines : lui-même et
             l'étoile à 3 branches (aussi appelée graphe biparti complet
-            K₁,₃).
+            K₁,₃ /!\ou encore « cloe » (à vérifier)/!\).
 
-            Le programme utilise l'algorithme Iligra, en O(n+m) où n est
+            La fonction utilise l'algorithme Iligra, en O(n+m) où n est
             le nombre de sommets du graphe à traiter et m est son nombre
             d'arêtes.
+
+            Une variante (``[[-checkvariant]] 1``) permet d'exécuter la
+            fonction sans vérifier que le graphe a bien un et un seul
+            graphe racine, ce qui la rend beaucoup plus rapide : O(n).
+            Un graphe sera alors fourni en sortie dans tous les cas, même
+            si le graphe d'entrée n'est pas un graphe adjoint.
 
 ....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètres>]``
 
@@ -1097,16 +1103,13 @@ OPTIONS
          Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
          être ``-`` pour désigner la sortie standard.
 
-....  ``-output-several <n> <fichier>``
+....  ``-output-union <n> <fichier>``
 
          Écrit ``n`` graphes dans ``fichier`` (au maximum, c'est-à-dire
          au moins zéro et au plus le nombre de graphes de la pile),
-         en décalant chaque fois les numéros de sommets de sorte à
+         en augmentant chaque fois les numéros de sommets de sorte à
          obtenir une union de graphes. Cela n'a d'intérêt qu'avec les
          formats simple et list (voir [[``-format``]]).
-
-         Cette option vient remplacer l'option [[``-shift``]] qui exigeait
-         d'indiquer manuellement le décalage à faire après chaque graphe.
 
 ....  ``-visu``
 ....  ``-visuh``
@@ -1161,19 +1164,6 @@ OPTIONS
          ``-width 0`` affiche tout sur une seule ligne.
          La valeur par défaut est 12.
 
-....  ``-shift <s>``
-
-         Permet de renuméroter les sommets à partir de l'entier positif
-         ``s``. La valeur par défaut est 0. L'intérêt de cette option est
-         de pouvoir réaliser des unions de graphes simplement en
-         renumérotant les sommets et en concaténant les fichiers aux
-         formats simple ou list. Cette option n'a pas d'effet pour
-         les formats de sortie de type matrice.
-
-         Cette option est /!\dépréciée/!\ en faveur de la nouvelle option
-         [[``-output-several``]] qui permet de réaliser le même objectif
-         plus facilement.
-
 ....  ``-header``
 
          Affiche un préambule donnant certaines informations sur le
@@ -1200,9 +1190,9 @@ OPTIONS
               gengraph gabriel 30 -caption "Exemple 2" -visu
               gengraph gabriel 30 -caption "graph with seed=%SEED" -visu
 
-....  ``-filter <famille>[:<sélecteur>] [not] <test> [<paramètres>]``
+....  ``-filter <fichier>[:<sélecteur>] [not] <test> [<paramètres>]``
 
-         Affiche les graphes d'une famille pour lesquels le test est
+         Affiche les graphes d'un groupe pour lesquels le test est
          vrai (ou faux si ``test`` est précédé de ``not``).
 
          Le paramètre ``famille`` est un nom de fichier
@@ -2110,7 +2100,7 @@ OPTIONS
 
 GRAPHES
 
-      Essentiellement deux séries de familles de graphes sont
+      Essentiellement deux séries de classes de graphes sont
       prises en charge : les graphes de base et les graphes composés.
       Ces derniers sont obtenus en paramétrant automatiquement un graphe
       de base.
@@ -2122,7 +2112,7 @@ GRAPHES
 
       Les graphes orientés quant à eux activent tous l'option [[``-directed``]].
 
-      Familles de graphe sur Wikipédia :
+      Classes de graphe sur Wikipédia :
       [[[https://fr.wikipedia.org/wiki/Cat%C3%A9gorie:Famille_de_graphes]]].
       L'équivalent anglophone est plus complet.
 
@@ -3690,27 +3680,25 @@ GRAPHES
          au total (2^(n-3)-2^⌈(n-3)/2⌉)/2+2^⌈(n-3)/2⌉ =
          2^(n-4)+2^⌊n/2-2⌋ graphes possibles pour n>3.
 
-....  load <fichier>[:<intervalle>]
-....  loadc <fichier>[:<intervalle>]
+....  load <fichier>[:<sélecteur>]
+....  loadc <fichier>[:<sélecteur>]
 
          Graphe défini à partir du fichier ``fichier`` ou de l'entrée
-         standard si ``fichier`` vaut ``-``. Si le fichier contient une famille
-         de graphes, alors il est possible d'utiliser la variante
-         ``fichier:intervalle`` pour préciser l'identifiant du graphe souhaité
-         (sinon c'est le premier graphe de la famille qui sera
-         considéré). Le graphe (ou la famille) doit être au format
-         simple, les sommets numérotés par des entiers positifs. Les
-         caractères situés sur une ligne après ``//`` sont ignorés, ce qui
-         permet de mettre des commentaires.
+         standard si ``fichier`` vaut ``-``. Si le fichier contient un
+         groupe de graphes, alors il est possible d'utiliser la variante
+         ``<fichier>:<sélecteur>`` pour ne charger que les graphes
+         correspondants. Seul le premier graphe chargé est conservé.
+         Le fichier doit être au format simple, et les sommets numérotés
+         par des entiers positifs. Les caractères situés sur une ligne
+         après ``//`` sont ignorés, ce qui permet de mettre des
+         commentaires.
 
-         Le temps et l'espace nécessaires au chargement du graphe sont
-         linéaires en la taille du fichier (si le fichier contient une
-         famille de graphes, il est entièrement lu). Cependant, pour la
-         génération à proprement parler du graphe final, qui peut
-         comprendre l'option [[``-not``]] par exemple, toutes les arêtes
-         potentielles, soit O(n²), sont passées en revue pour être
-         testées. L'option [[``-fast``]] permet de se limiter à un
-         parcours de la liste d'adjacence, en O(n+m).
+         Le temps et l'espace nécessaires au chargement des graphes sont
+         linéaires. Cependant, pour la génération à proprement parler du
+         graphe final, qui peut comprendre l'option [[``-not``]] par
+         exemple, toutes les arêtes potentielles, soit O(n²), sont passées
+         en revue pour être testées. L'option [[``-fast``]] permet de se
+         limiter à un parcours de la liste d'adjacence, en O(n+m).
 
          La variante loadc (pour « load & check ») permet un chargement
          encore plus rapide réservé à une utilisation avec [[``-check``]]

@@ -106,7 +106,7 @@ void HalfGraph(graph* G, int code);
 int *GreedyColor(graph* G, int* R);
 graph* GraphOfColor(graph const* G, int* col, int k);
 graph * LineGraph(graph * G);
-graph * RootOfLineGraph(graph * Hptr);
+graph * RootOfLineGraph(graph * Hptr, bool checkIsLineGraph);
 
 
 // Dans graph_conv.c

@@ -494,7 +494,7 @@ void Check(query const* Q)
 
   case CHECK_INVLINEGRAPH: {
     if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, "-check invlinegraph");
-    CHECK.G = RootOfLineGraph(GRAPH.GF);
+    CHECK.G = RootOfLineGraph(GRAPH.GF, !(CHECK.variant.i & 1));
   } break;
 
   #define RS_NI_FP "name-independent, fixed-port model"
@@ -619,5 +619,5 @@ void Check(query const* Q)
     .hash = H_PRIME,
     .G = resG, // laisse à disposition le graphe résultat éventuel
   };
-  if(GRAPH.GF!=Q->G) free_graph(GRAPH.GF), GRAPH.GF=NULL; // supprime le graphe (évite le double-free)
+  if (GRAPH.GF != Q->G) free_graph(GRAPH.GF), GRAPH.GF = NULL;
 }
