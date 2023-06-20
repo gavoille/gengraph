@@ -11,7 +11,8 @@ parser_buf cli_preprocessor(cstring text);
 void _print_between_patterns(cstring str, int nb_patterns, cstring seps_and_pats[][2], cstring end_str);
 #define print_between_patterns(str, seps_and_pats, end_str) \
   _print_between_patterns(str, \
-    ARRAY_SIZE((cstring[]){ va_args(seps_and_pats) }) / 2, (cstring(*)[2])(cstring[]){ va_args(seps_and_pats) }, end_str)
+    ARRAY_SIZE((cstring[]){ va_args(seps_and_pats) }) / 2, \
+    (cstring (* )[2])(cstring[]){ va_args(seps_and_pats) }, end_str)
 
 void print_heading(FILE * input_file, int level, parser_buf line);
 

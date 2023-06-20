@@ -2,6 +2,10 @@
 #include "../graph_adjacency.h"
 
 
+#undef BITS_PER_SLOT
+#define BITS_PER_SLOT 31 // random() renvoie 31 bits aléatoires
+
+
 int caterpillar(query* Q)
 /*
   Utilise Q->rep[i][0].

@@ -105,8 +105,8 @@ void RemoveVertex(graph* G, int u);
 void HalfGraph(graph* G, int code);
 int *GreedyColor(graph* G, int* R);
 graph* GraphOfColor(graph const* G, int* col, int k);
-graph * LineGraph(graph * G);
-graph * RootOfLineGraph(graph * Hptr, bool checkIsLineGraph);
+graph * LineGraph(graph const * rootG);
+graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
 
 
 // Dans graph_conv.c

@@ -26,11 +26,11 @@
 #define BITNSLOTS(nb) (((nb) + (BITS_PER_SLOT - 1)) / BITS_PER_SLOT)
 
 /*
-  Par défaut, on utilise 31 bits (en cohérence avec random()) dans des cases de uint32_t.
-  Cela peut être outrepassé localement avec #undef, #define et typedef.
+  Par défaut, on utilise des cases de uint32_t et tous les bits du type.
+  Cela peut être outrepassé localement avec typedef, et/ou #undef et #define.
 */
-#define BITS_PER_SLOT 31
 typedef uint32_t bits_t;
+#define BITS_PER_SLOT (sizeof(bits_t) * CHAR_BIT)
 
 
 /*

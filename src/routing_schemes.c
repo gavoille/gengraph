@@ -640,7 +640,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
 
   // affiche un aperçu des degrés du cluster
   printf("- cluster degree: ");
-  APERCU(G->d[C[_i]],k,10,2);
+  SHOW_SEQ("%d",G->d[C[_i]],k,10,2);
 
   /* on trie C pour déterminer la couleur de u dans C rapidement. La
      couleur de u dans C est alors i=SetSort(C,k,1). Attention ! la
@@ -2132,7 +2132,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
   // affiche C et sa densité
   for(i=u=0;i<core_size;i++) u += G->d[C[i]];
   printf("- core degree: ");
-  APERCU(G->d[D[n-_i-1]],core_size,10,2);
+  SHOW_SEQ("%d",G->d[D[n-_i-1]],core_size,10,2);
   free(D); // ne sert plus à rien
   printf("- core size: %i",core_size);
   if((CHECK.variant.i==0)&&(t>1.5)) printf(" (n^%g)",gamma);
@@ -2341,7 +2341,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   bfs(G,center,T_bfs);
   int core_size=T_bfs->n; // taille du coeur
   NALLOCZ(int,C,core_size,T_bfs->file[_i]); // C=liste des sommets du coeur
-  printf("- core: "); APERCU(C[_i],T_bfs->n,10,2);
+  printf("- core: "); SHOW_SEQ("%d",C[_i],T_bfs->n,10,2);
   printf("- core size: %i\n",core_size);
 
   // on finit la construction de T
@@ -2579,9 +2579,9 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   printf("- #landmarks: %i",k);
   printf(" (ceil{√n}=%i)\n",(int)ceil(sqrt(n)));
   printf("- landmark list: ");
-  APERCU(Core[_i],k,10,2);
+  SHOW_SEQ("%d",Core[_i],k,10,2);
   printf("- landmark degrees: ");
-  APERCU(G->d[Core[_i]],k,10,2);
+  SHOW_SEQ("%d",G->d[Core[_i]],k,10,2);
   for(i=u=0;i<k;i++) u += G->d[Core[i]]; // somme des degrés des landmarks
   printf("- average landmark's degree: %.2lf\n",(double)u/(double)n);
   printf("- time to construct landmarks: %s\n",TopChrono(1));

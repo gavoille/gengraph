@@ -804,10 +804,9 @@ OPTIONS
             Affiche, au format simple seulement, le graphe adjoint
             (/'/line graph/'/), c'est-à-dire que les arêtes deviennent les
             sommets, et sont connectées aux arêtes avec lesquelles elles
-            avaient une extrémité en commun. Cette opération ne marche que
-            sur les graphes symétriques (/!\à corriger/!\).
+            avaient une extrémité en commun.
 
-            L'algorithme utilisé est en O(n+m×d), avec n, m et d
+            L'algorithme utilisé est en O((n+m)×d), avec n, m et d
             respectivement le nombre de sommets, le nombre d'arêtes et le
             degré maximum du graphe à traiter.
 

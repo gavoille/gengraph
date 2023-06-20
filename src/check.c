@@ -488,7 +488,6 @@ void Check(query const* Q)
   }break;
 
   case CHECK_LINEGRAPH: {
-    if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, "-check linegraph");
     CHECK.G = LineGraph(GRAPH.GF);
   } break;
 

@@ -1265,7 +1265,7 @@ int graph_rep(query* Q)
 
   if(Q->G) return 1; // il y a déjà un graphe
   Q->G=new_graph(n);
-  Q->G->sym=false; // les listes de G ne sont pas a priori symétrique
+  Q->G->sym=false; // les listes de G ne sont pas a priori symétriques
 
   for(int u=0;u<n;u++){ // pour chaque sommet
 

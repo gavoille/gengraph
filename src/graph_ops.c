@@ -117,7 +117,7 @@ void HalfGraph(graph* G, int code)
   int i,u,d;
   NALLOC(int,D,n); // tableau des nouveaux degrés
 
-  SortGraph(G,0); // tri par ordre croissant les listes
+  SortGraph(G,0); // trie par ordre croissant les listes
 
   for(u=0;u<n;u++){
     d=G->d[u];
@@ -236,57 +236,96 @@ graph* GraphOfColor(graph const* G, int* col, int k)
 }
 
 
-graph * LineGraph(graph * G)
-/* Renvoie le graphe adjoint (line graph) d'un graphe symétrique. */
+graph * LineGraph(graph const * rootG)
+/* Renvoie le graphe adjoint (line graph) d'un graphe, en O((n+m)×d) avec d degré maximum. */
 {
-  assert(G != NULL && G->sym);
-  CountEdges(G);
-  graph * H = new_graph(G->m);
-  NALLOC(couple, edges, G->m);
-  NALLOC(struct { int nbEdges; int * edges; }, incident, G->n);
-  for (int i = 0; i < G->n; ++i) {
-    incident[i].nbEdges = 0;
-    ALLOC(incident[i].edges, G->d[i]);
+  assert(rootG != NULL);
+
+  // on va stocker les numéros des arcs entrants et sortants à chaque sommet, on commence par compter leur nombre
+  int nbEdges = 0;
+  typedef struct { int nb; int * vals; } int_list; // nombre d'arcs, numéros de ces arcs
+  NALLOC(arg_with_comma(struct { int_list in, out; }), incident, rootG->n); // in : arcs entrants ; out : arcs sortants
+  for (int i = 0; i < rootG->n; ++i) {
+    incident[i].in.nb = 0;
+    incident[i].out.nb = rootG->d[i];
   }
+  for (int i = 0; i < rootG->n; ++i) {
+    for (int neig = 0; neig < rootG->d[i]; ++neig) {
+      ++incident[rootG->L[i][neig]].in.nb;
+    }
+  }
+  for (int i = 0; i < rootG->n; ++i) {
+    ALLOC(incident[i].in.vals, incident[i].in.nb);
+    ALLOC(incident[i].out.vals, incident[i].out.nb);
+    nbEdges += incident[i].in.nb + incident[i].out.nb;
+    incident[i].in.nb = incident[i].out.nb = 0;
+  }
+  nbEdges /= rootG->sym ? 4 : 2;
+
+  NALLOC(couple, edges, nbEdges); // associe à chaque numéro d'arc ses extrémités
   int edgeNum = 0;
-  for (int i = 0; i < G->n; ++i) {
-    for (int neig = 0; neig < G->d[i]; ++neig) {
-      int j = G->L[i][neig];
-      if (i <= j) {
-        H->d[edgeNum] = G->d[i] + G->d[j] - 2; // arêtes incidentes moins soi-même
-        ALLOC(H->L[edgeNum], H->d[edgeNum]);
+  for (int i = 0; i < rootG->n; ++i) {
+    bool oddLoop = false; // dans le cas symétrique, on prend une boucle sur deux
+    for (int neig = 0; neig < rootG->d[i]; ++neig) {
+      int j = rootG->L[i][neig];
+      if (!rootG->sym || i < j || (i == j && (oddLoop = !oddLoop))) {
         edges[edgeNum] = (couple){ i, j };
-        incident[i].edges[incident[i].nbEdges] = edgeNum;
-        ++incident[i].nbEdges;
-        incident[j].edges[incident[j].nbEdges] = edgeNum;
-        ++incident[j].nbEdges;
+        incident[i].in.vals[incident[i].in.nb] = edgeNum;
+        incident[j].out.vals[incident[j].out.nb] = edgeNum;
+        ++incident[i].in.nb;
+        ++incident[j].out.nb;
         ++edgeNum;
       }
     }
   }
-  for (edgeNum = 0; edgeNum < H->n; ++edgeNum) {
-    int const vertices[] = { edges[edgeNum].i, edges[edgeNum].j };
+  assert(edgeNum == nbEdges);
+  DEBUG(
+    for (int i = 0; i < rootG->n; ++i) {
+      assert(incident[i].in.nb == incident[i].out.nb);
+    }
+  );
+
+  graph * lineG = new_graph(nbEdges);
+  lineG->sym = rootG->sym;
+  int realEdgeNum = 0;
+  for (edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
+    couple edge = edges[edgeNum];
+    bool countIn = lineG->sym && edge.i != edge.j;
+    lineG->d[realEdgeNum] = (countIn ? incident[edge.i].in.nb + incident[edge.j].in.nb : 0) +
+      incident[edge.i].out.nb + incident[edge.j].out.nb;
+    ALLOC(lineG->L[realEdgeNum], lineG->d[realEdgeNum]);
     int neigNum = 0;
+    int const vertices[] = { edge.i, edge.j };
+    printf("[%d : %d %d]", edgeNum, edge.i, edge.j);
     for (int vNum = 0; vNum < ARRAY_SIZE(vertices); ++vNum) {
-      bool foundSelf = false;
-      for (int incid = 0; incid < incident[vertices[vNum]].nbEdges; ++incid) {
-        if (incident[vertices[vNum]].edges[incid] == edgeNum && !foundSelf) {
-          foundSelf = true; // on se saute une fois, pas deux : les boucles obtiennent des boucles
-        } else {
-          H->L[edgeNum][neigNum] = incident[vertices[vNum]].edges[incid];
+      int v = vertices[vNum];
+      int_list * edges = countIn ? (int_list[]){ incident[v].in, incident[v].out } : (int_list[]){ incident[v].out };
+      int nbLists = countIn ? 2 : 1;
+      for (int lNum = 0; lNum < nbLists; ++lNum) {
+        for (int incid = 0; incid < edges[lNum].nb; ++incid) {
+          printf(" %d", edges[lNum].vals[incid]);
+          lineG->L[realEdgeNum][neigNum] = edges[lNum].vals[incid];
           ++neigNum;
         }
+        printf(" |");
       }
     }
+    printf("\n");
+    ++realEdgeNum;
   }
+
   free(edges);
-  for (int i = 0; i < G->n; ++i) free(incident[i].edges);
+  for (int i = 0; i < rootG->n; ++i) {
+    free(incident[i].in.vals);
+    free(incident[i].out.vals);
+  }
   free(incident);
-  return H;
+
+  return lineG;
 }
 
 
-graph * RootOfLineGraph(graph * Hptr, bool checkIsLineGraph)
+graph * RootOfLineGraph(graph const * Hptr, bool checkIsLineGraph)
 /*
   Renvoie le graphe racine d'un graphe adjoint s'il en existe un et un seul.
   Le graphe adjoint doit être simple, symétrique et connexe.
@@ -298,7 +337,7 @@ graph * RootOfLineGraph(graph * Hptr, bool checkIsLineGraph)
 */
 {
   assert(Hptr != NULL && Hptr->sym);
-  graph H = *Hptr;
+  graph const H = *Hptr;
   bool isLineGraph = false;
   if (H.n <= 0) return NULL;
   int const node1 = 0;
@@ -312,20 +351,24 @@ graph * RootOfLineGraph(graph * Hptr, bool checkIsLineGraph)
   memset(N_w_b, 0xFF, nbSlots * sizeof(*N_w_b)); // nœuds non situés dans le graphe racine
   int N_h_len = 0, N_h_allocLen = 4;
   NALLOC(bits_t, N_h_b, BITNSLOTS(N_h_allocLen)); // nœuds dont une extrémité sur deux est identifiée dans le graphe racine
-  NALLOC(int, N_h, N_h_allocLen);
-  NALLOC(int, N_h_v, H.n); // numéro de l'extrémité identifiée, pour chaque nœud
+  NALLOC(struct { int n; int v; }, N_h, N_h_allocLen); // .v : numéro de l'extrémité identifiée, pour chaque nœud
   memset(N_h_b, 0, BITNSLOTS(N_h_allocLen) * sizeof(*N_h_b));
-  #define N_h_add(node, node_ln) \
+  #define N_h_add(node, node_v) \
     do { \
       if (N_h_len >= N_h_allocLen) { \
         N_h_allocLen *= 2, REALLOC(N_h_b, BITNSLOTS(N_h_allocLen)), REALLOC(N_h, N_h_allocLen); \
         memset(N_h_b + N_h_len, 0, BITNSLOTS(N_h_len) * sizeof(*N_h_b)); \
       } \
-      BITSET(N_h_b, node), N_h[N_h_len] = node, ++N_h_len, N_h_v[node] = node_ln; \
+      BITSET(N_h_b, node), N_h[N_h_len].n = node, ++N_h_len, N_h[node].v = node_v; \
     } while (false)
-  int nbNodes = 2, nbLinks = 1, nbAllocLinks = 4;
+  int nbNodes = 2, nbLinks = 0, nbAllocLinks = 4;
   NALLOC(couple, links, nbAllocLinks);
-  links[0] = (couple){ 0, 1 }; // lien correspondant à node1
+  #define add_link(i, j) \
+    do { \
+      if (nbLinks >= nbAllocLinks) nbAllocLinks *= 2, REALLOC(links, nbAllocLinks); \
+      links[nbLinks] = (couple){ i, j }; ++nbLinks; \
+    } while (false)
+  add_link(0, 1); // lien correspondant à node1
   BITCLEAR(N_w_b, node1);
   N_h_add(node2, 0); // on connait une seule extrémité de node2
   BITCLEAR(N_w_b, node2);
@@ -401,12 +444,10 @@ graph * RootOfLineGraph(graph * Hptr, bool checkIsLineGraph)
   }
   while (N_h_len > 0) {
     --N_h_len;
-    int const node = N_h[N_h_len], nbNeig = H.d[node], node_nl = N_h_v[node], v = nbNodes;
+    int const node = N_h[N_h_len].n, nbNeig = H.d[node], node_v = N_h[node].v, v = nbNodes;
     BITCLEAR(N_h_b, node);
     ++nbNodes;
-    if (nbLinks >= nbAllocLinks) REALLOC(links, nbAllocLinks *= 2);
-    links[nbLinks] = (couple){ v, node_nl };
-    ++nbLinks;
+    add_link(v, node_v);
     /*int N_c[nbNeig], N_c_len = 0;
     if (checkIsLineGraph) {
       bits_t N_c_b[nbSlots];
@@ -414,10 +455,8 @@ graph * RootOfLineGraph(graph * Hptr, bool checkIsLineGraph)
     }*/
     for (int i = 0; i < nbNeig; ++i) {
       int n_r = H.L[node][i];
-      if (BITTEST(N_h_b, n_r) && node_nl != N_h_v[n_r]) {
-        if (nbLinks >= nbAllocLinks) REALLOC(links, nbAllocLinks *= 2);
-        links[nbLinks] = (couple){ N_h_v[n_r], v };
-        ++nbLinks;
+      if (BITTEST(N_h_b, n_r) && node_v != N_h[n_r].v) {
+        add_link(N_h[n_r].v, v);
         BITCLEAR(N_h_b, n_r);
         --N_h_len;
         SWAP(N_h[n_r], N_h[N_h_len]);
@@ -441,8 +480,8 @@ graph * RootOfLineGraph(graph * Hptr, bool checkIsLineGraph)
 let_it_free:
   free(N_j);
   free(bits);
+  free(N_h_b);
   free(N_h);
-  free(N_h_v);
   graph * G = isLineGraph ? Edges2Graph(nbNodes, nbLinks, links) : NULL;
   free(links);
   return G;

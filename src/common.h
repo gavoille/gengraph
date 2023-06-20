@@ -52,8 +52,8 @@
 #define str(s) #s
 
 // permet de transformer un seul paramètre de macro en plusieurs
-#define va_args(args) flatten_va_args args
-#define flatten_va_args(...) __VA_ARGS__
+#define va_args(args) arg_with_comma args
+#define arg_with_comma(...) __VA_ARGS__
 
 
 /*
@@ -165,6 +165,28 @@ inline void ruling(cstring s, int n)
     printf("%s", s);
   }
 }
+
+/* Affiche un aperçu d'une suite de n valeurs V(_i), les
+   indices étant dans _i=0..n. On affiche les K1 premières valeurs et
+   les K2 dernières valeurs. La complexité est O(min(n, K1+K2)).
+
+   Ex : SHOW_SEQ("%d", _i * _i, 10, 3, 2) affichera "[ 0 1 2 ... 64 81 ]".
+*/
+#define SHOW_SEQ(f, V, n, K1, K2)         \
+  do {                                    \
+    printf("[ ");                         \
+    if (n > K1 + K2 + 1) {                \
+      for (int _i = 0; _i < K1; ++_i)     \
+        printf(f " ", V);                 \
+      printf("... ");                     \
+      for (int _i = n - K2; _i < n; ++_i) \
+        printf(f " ", V);                 \
+    } else {                              \
+      for (int _i = 0; _i < n; ++_i)      \
+        printf(f " ", V);                 \
+    }                                     \
+    printf("]\n");                        \
+  } while (false)
 
 
 #endif
