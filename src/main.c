@@ -81,6 +81,7 @@ int main(int argc, cstring argv[])
           Qstack[Qcur] = new_query();
           Qstack[Qcur]->G = CHECK.G;
           Qstack[Qcur]->directed = !CHECK.G->sym;
+          Qstack[Qcur]->loop = 1;
           CHECK.G = NULL;
         } else {
           --Qcur;

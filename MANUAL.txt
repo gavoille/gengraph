@@ -465,6 +465,8 @@ OPTIONS
          la pile au lieu de l'afficher au format simple. Concerne :
          [[``-check maincc``]], [[``-check subdiv``]], [[``-check prune``]],
          [[``-check linegraph``]], [[``-check invlinegraph``]].
+         Le graphe obtenu peut être orienté pour non, et dans tous les
+         cas les boucles y sont autorisées (``[[-loop]] 1``).
 
 ....  ``-check <mode> [<paramètres>]``
 
@@ -804,11 +806,20 @@ OPTIONS
             Affiche, au format simple seulement, le graphe adjoint
             (/'/line graph/'/), c'est-à-dire que les arêtes deviennent les
             sommets, et sont connectées aux arêtes avec lesquelles elles
-            avaient une extrémité en commun.
+            avaient une extrémité en commun. Le graphe adjoint conserve
+            certaines propriétés du graphe racine : orienté ou non,
+            boucles ou non, multi-arcs ou non. Dans le graphe adjoint d'un
+            graphe orienté, les arcs devenus sommets ont des arcs sortants
+            vers les arcs sortants de leur sommet destination, c'est-à-dire
+            qu'on obtient la transformation suivante :
 
-            L'algorithme utilisé est en O((n+m)×d), avec n, m et d
+            !!! (1) ----> (2) ----> (3)
+
+            !!! (1,2) ----> (2,3)
+
+            L'algorithme utilisé est en O(n+m×d), avec n, m et d
             respectivement le nombre de sommets, le nombre d'arêtes et le
-            degré maximum du graphe à traiter.
+            degré sortant maximum du graphe à traiter.
 
 ....     ``-check invlinegraph``
 

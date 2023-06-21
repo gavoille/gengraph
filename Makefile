@@ -1,8 +1,9 @@
-BINDIR = _build
-SRC = $(wildcard src/*.c src/*/*.c)
+BINDIR := _build
+SRC := $(shell find src/ -name '*.c' | sort)
+SRCSUBDIRS := $(shell find src/ -type d -printf '%P\n')
+MANUAL := MANUAL.txt CHANGELOG.txt
 OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
-DEPFILES = $(SRC:src/%.c=_build/obj/deps/%.dep)
-MANUAL = MANUAL.txt CHANGELOG.txt
+DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
 
 DEBUGGER = gdb -ex
 CWARNINGS = -Wall -Wwrite-strings -Wcast-qual -Wcast-function-type -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
@@ -84,12 +85,10 @@ _build/tools/%: tools/%.c | _build/tools/
 	echo "Compiling $@... Command is: $(LINK.c) $^ $(LDLIBS) -o $@"
 	$(LINK.c) $^ $(LDLIBS) -o $@
 
-$(BINDIR)/ _build/tools/ $(OBJDIR)/ _build/obj/deps/ $(OBJDIR)/graphs/ _build/obj/deps/graphs/:
+$(BINDIR)/ _build/tools/ $(OBJDIR)/ _build/obj/deps/ $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/):
 	echo "Creating directory $@..."
 	mkdir -p $@
 .PRECIOUS: $(OBJDIR)/%/ _build/obj/deps/%/
-
-$(DEPFILES):
 
 include $(wildcard $(DEPFILES))
 
@@ -107,13 +106,13 @@ $(OBJDIR)/%.o: src/%.c _build/tools/dependencies | $$(dir $(OBJDIR)/%.o) $$(dir 
 .ONESHELL:
 
 run: bin
-	$(call shEsc,ARGS); if [ ! "$$ARGS" ]; then echo -n "Args: " && ARGS=`head -1`; fi
-	echo "$$ARGS" | xargs $(BINDIR)/gengraph
+	$(call shEsc,args); if [ ! "$$args" ]; then echo -n "Args: " && args=`head -1`; fi
+	echo "$$args" | xargs $(BINDIR)/gengraph
 
 backtrace: debug
-	$(call shEsc,ARGS); if [ ! "$$ARGS" ]; then echo -n "Args: " && ARGS=`head -1`; fi
-	echo 'Debugging command: $(DEBUGGER) "run '"$$ARGS"'" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null'
-	$(DEBUGGER) "run $$ARGS" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
+	$(call shEsc,args); if [ ! "$$args" ]; then echo -n "Args: " && args=`head -1`; fi
+	echo 'Debugging command: $(DEBUGGER) "run '"$$args"'" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null'
+	$(DEBUGGER) "run $$args" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
 
 merge:
 	echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, $(MANUAL) into gengraph.c..."

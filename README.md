@@ -61,8 +61,8 @@ GenGraph has been compiled and tested on:
 ## Debug
 
 ```
-make debug -j9 run ARGS="let’s experiment"
-make backtrace ARGS="what makes it crash" DEBUGGER="lldb -o"
+make debug -j9 run args="let’s experiment"
+make backtrace args="what makes it crash" DEBUGGER="lldb -o"
 ```
 
 ## Various tools

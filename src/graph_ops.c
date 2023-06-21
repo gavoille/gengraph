@@ -237,31 +237,20 @@ graph* GraphOfColor(graph const* G, int* col, int k)
 
 
 graph * LineGraph(graph const * rootG)
-/* Renvoie le graphe adjoint (line graph) d'un graphe, en O((n+m)×d) avec d degré maximum. */
+/* Renvoie le graphe adjoint (line graph) d'un graphe, en O(n+m×d) avec d le degré sortant maximum. */
 {
   assert(rootG != NULL);
 
-  // on va stocker les numéros des arcs entrants et sortants à chaque sommet, on commence par compter leur nombre
-  int nbEdges = 0;
-  typedef struct { int nb; int * vals; } int_list; // nombre d'arcs, numéros de ces arcs
-  NALLOC(arg_with_comma(struct { int_list in, out; }), incident, rootG->n); // in : arcs entrants ; out : arcs sortants
+  int nbEdges = 0; // on compte le nombre d'arcs
+  NALLOC(struct { int nbEdges; int * edges; }, incident, rootG->n);
   for (int i = 0; i < rootG->n; ++i) {
-    incident[i].in.nb = 0;
-    incident[i].out.nb = rootG->d[i];
+    nbEdges += rootG->d[i];
+    ALLOC(incident[i].edges, rootG->d[i]); // numéros des arcs sortants (ou non orientés) du sommet i
+    incident[i].nbEdges = 0;
   }
-  for (int i = 0; i < rootG->n; ++i) {
-    for (int neig = 0; neig < rootG->d[i]; ++neig) {
-      ++incident[rootG->L[i][neig]].in.nb;
-    }
+  if (rootG->sym) {
+    nbEdges /= 2;
   }
-  for (int i = 0; i < rootG->n; ++i) {
-    ALLOC(incident[i].in.vals, incident[i].in.nb);
-    ALLOC(incident[i].out.vals, incident[i].out.nb);
-    nbEdges += incident[i].in.nb + incident[i].out.nb;
-    incident[i].in.nb = incident[i].out.nb = 0;
-  }
-  nbEdges /= rootG->sym ? 4 : 2;
-
   NALLOC(couple, edges, nbEdges); // associe à chaque numéro d'arc ses extrémités
   int edgeNum = 0;
   for (int i = 0; i < rootG->n; ++i) {
@@ -270,54 +259,48 @@ graph * LineGraph(graph const * rootG)
       int j = rootG->L[i][neig];
       if (!rootG->sym || i < j || (i == j && (oddLoop = !oddLoop))) {
         edges[edgeNum] = (couple){ i, j };
-        incident[i].in.vals[incident[i].in.nb] = edgeNum;
-        incident[j].out.vals[incident[j].out.nb] = edgeNum;
-        ++incident[i].in.nb;
-        ++incident[j].out.nb;
+        if (rootG->sym) { // si la symétrie n'est pas parfaite (graphe non simple), il y aura surement un plantage
+          assert(incident[i].nbEdges < rootG->d[i]);
+          incident[i].edges[incident[i].nbEdges] = edgeNum;
+          ++incident[i].nbEdges;
+        }
+        assert(incident[j].nbEdges < rootG->d[j]);
+        incident[j].edges[incident[j].nbEdges] = edgeNum;
+        ++incident[j].nbEdges;
         ++edgeNum;
       }
     }
   }
   assert(edgeNum == nbEdges);
-  DEBUG(
-    for (int i = 0; i < rootG->n; ++i) {
-      assert(incident[i].in.nb == incident[i].out.nb);
-    }
-  );
 
   graph * lineG = new_graph(nbEdges);
   lineG->sym = rootG->sym;
-  int realEdgeNum = 0;
   for (edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
     couple edge = edges[edgeNum];
-    bool countIn = lineG->sym && edge.i != edge.j;
-    lineG->d[realEdgeNum] = (countIn ? incident[edge.i].in.nb + incident[edge.j].in.nb : 0) +
-      incident[edge.i].out.nb + incident[edge.j].out.nb;
-    ALLOC(lineG->L[realEdgeNum], lineG->d[realEdgeNum]);
+    int skipSelf = lineG->sym ? (edge.i != edge.j ? 2 : 1) : 0;
+    bool countBoth = skipSelf == 2;
+    lineG->d[edgeNum] = (countBoth ? incident[edge.i].nbEdges : 0) + incident[edge.j].nbEdges - skipSelf;
+    ALLOC(lineG->L[edgeNum], lineG->d[edgeNum]);
     int neigNum = 0;
-    int const vertices[] = { edge.i, edge.j };
-    printf("[%d : %d %d]", edgeNum, edge.i, edge.j);
+    int const vertices[] = { countBoth ? edge.i : -1, edge.j };
     for (int vNum = 0; vNum < ARRAY_SIZE(vertices); ++vNum) {
       int v = vertices[vNum];
-      int_list * edges = countIn ? (int_list[]){ incident[v].in, incident[v].out } : (int_list[]){ incident[v].out };
-      int nbLists = countIn ? 2 : 1;
-      for (int lNum = 0; lNum < nbLists; ++lNum) {
-        for (int incid = 0; incid < edges[lNum].nb; ++incid) {
-          printf(" %d", edges[lNum].vals[incid]);
-          lineG->L[realEdgeNum][neigNum] = edges[lNum].vals[incid];
-          ++neigNum;
+      if (v >= 0) {
+        for (int incid = 0; incid < incident[v].nbEdges; ++incid) {
+          if (incident[v].edges[incid] == edgeNum && skipSelf > 0) {
+            --skipSelf; // les boucles obtiennent des boucles : dans le cas non orienté, elles sont sautées une fois, pas plus
+          } else {
+            lineG->L[edgeNum][neigNum] = incident[v].edges[incid];
+            ++neigNum;
+          }
         }
-        printf(" |");
       }
     }
-    printf("\n");
-    ++realEdgeNum;
   }
 
   free(edges);
   for (int i = 0; i < rootG->n; ++i) {
-    free(incident[i].in.vals);
-    free(incident[i].out.vals);
+    free(incident[i].edges);
   }
   free(incident);
 
