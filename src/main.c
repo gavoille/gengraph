@@ -42,6 +42,9 @@ int main(int argc, cstring argv[])
     fprintf(stderr, "//////////////////////////////////////\n");
     fprintf(stderr, "//!!! WARNING !!! DEBUGGING MODE !!!//\n");
     fprintf(stderr, "//////////////////////////////////////\n");
+    // devrait peut-être être supprimé maintenant que l'exécutable
+    // pour le débogage est bien séparé et qu'on a une cible
+    // différente avec make ?
   );
 
   CLI.argc = argc;

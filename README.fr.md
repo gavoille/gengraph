@@ -65,6 +65,7 @@ GenGraph a été testé sur :
 ```
 make debug -j9 run args="il est temps de faire une expérience"
 make backtrace args="ce qui fait planter" DEBUGGER="lldb -o"
+make valgrind args="test d’une gestion suspecte de la mémoire"
 ```
 
 ## Autres outils

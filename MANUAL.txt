@@ -465,8 +465,8 @@ OPTIONS
          la pile au lieu de l'afficher au format simple. Concerne :
          [[``-check maincc``]], [[``-check subdiv``]], [[``-check prune``]],
          [[``-check linegraph``]], [[``-check invlinegraph``]].
-         Le graphe obtenu peut être orienté pour non, et dans tous les
-         cas les boucles y sont autorisées (``[[-loop]] 1``).
+         Le graphe obtenu peut être orienté pour non, et les boucles y
+         sont autorisées par défaut (``[[-loop]] 1``).
 
 ....  ``-check <mode> [<paramètres>]``
 

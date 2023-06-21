@@ -14,9 +14,7 @@ CFLAGS = -std=gnu11 $(CWARNINGS)
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS = -lm
 
-ifeq (backtrace,$(filter backtrace,$(MAKECMDGOALS)))
-	MAKECMDGOALS := debug $(MAKECMDGOALS)
-endif
+MAKECMDGOALS := $(if $(filter backtrace valgrind,$(MAKECMDGOALS)),debug) $(MAKECMDGOALS)
 ifneq (debug,$(filter debug,$(MAKECMDGOALS)))
 	OBJDIR = _build/obj/release
 	CPPFLAGS += -D NDEBUG
@@ -34,7 +32,7 @@ INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/gengraph/
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug bin doc doc-html doc-pdf clean run backtrace merge split install uninstall
+.PHONY: all release debug bin doc doc-html doc-pdf clean run backtrace valgrind merge split install uninstall
 
 .SILENT:
 
@@ -88,7 +86,6 @@ _build/tools/%: tools/%.c | _build/tools/
 $(BINDIR)/ _build/tools/ $(OBJDIR)/ _build/obj/deps/ $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/):
 	echo "Creating directory $@..."
 	mkdir -p $@
-.PRECIOUS: $(OBJDIR)/%/ _build/obj/deps/%/
 
 include $(wildcard $(DEPFILES))
 
@@ -113,6 +110,10 @@ backtrace: debug
 	$(call shEsc,args); if [ ! "$$args" ]; then echo -n "Args: " && args=`head -1`; fi
 	echo 'Debugging command: $(DEBUGGER) "run '"$$args"'" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null'
 	$(DEBUGGER) "run $$args" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
+
+valgrind: debug
+	$(call shEsc,args); if [ ! "$$args" ]; then echo -n "Args: " && args=`head -1`; fi
+	echo "$$args" | xargs valgrind $(BINDIR)/gengraph
 
 merge:
 	echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, $(MANUAL) into gengraph.c..."

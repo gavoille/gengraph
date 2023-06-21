@@ -63,6 +63,7 @@ GenGraph has been compiled and tested on:
 ```
 make debug -j9 run args="let’s experiment"
 make backtrace args="what makes it crash" DEBUGGER="lldb -o"
+make valgrind args="triggering suspicious memory management"
 ```
 
 ## Various tools

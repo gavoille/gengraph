@@ -18,7 +18,9 @@
 #else
   #define DEBUG(...) do { __VA_ARGS__ } while (false)
   #define AT_n(T, i, n) /* permet d'accéder à un élément d'un tableau en vérifiant si l'indice est trop grand */ \
-    (*(i >= n ? (void)fprintf(stderr, "Bad access: " #T "[%zu] when size is %zu\n", (size_t)(i), (size_t)(n)) : (void)0, &(T)[i]))
+    (*((i) >= (n) || (i) < 0 ? \
+      (void)fprintf(stderr, "Bad access: " #T "[%ld] when size is %ld\n", (long)(i), (long)(n)) : (void)0, \
+    &(T)[i]))
 #endif
 #define AT(T, i) AT_n(T, i, sizeof(T) / sizeof(*T))
 
