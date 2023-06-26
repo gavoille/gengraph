@@ -142,27 +142,6 @@ int *Isomorphism(graph* G, graph* H)
 }
 
 
-edge *ListEdges(graph* G)
-/*
-  Construit la liste des arêtes de G, chaque arête uv ne figure qu'une
-  seule fois. On a, pour tout i, E[i].u < E[i].v. Le champ G->m est
-  mis à jour.
-*/
-{
-  int const m=CountEdges(G);
-  int const n=G->n;
-  int u,v,i,j,d;
-
-  NALLOC(edge,E,m);
-  for(u=j=0;u<n;u++){
-    for(i=0,d=G->d[u];i<d;i++){
-      v=G->L[u][i];
-      if(u<v) E[j].u=u, E[j].v=v, j++;
-    }
-  }
-  return E;
-}
-
 graph* Subgraph(graph* G, graph* H)
 /*
   Détermine si G est un sous-graphe de H dans le cas où ils ont le même
@@ -200,7 +179,7 @@ graph* Subgraph(graph* G, graph* H)
   int mg=CountEdges(G);
   int mh=CountEdges(H);
   graph* S=new_subgraph(H); // S=sous-graphe de H, alloue S->L et dimensionne S->d
-  edge* const E=ListEdges(H); // liste des arêtes de H: e_j=(u,v) -> E[j].u=u et E[j].v=v
+  couple* const E=Graph2Edges(H); // liste des arêtes de H: e_j=(u,v) -> E[j].u=u et E[j].v=v
   int *B; // les arêtes de S, sous-ensemble d'indices d'arêtes de H
   int *P; // isomorphisme S->G
   int u,v,j,d;
@@ -214,7 +193,7 @@ graph* Subgraph(graph* G, graph* H)
     // remplit S avec les arêtes de B
     DegresZero(S); // position libre pour le sommet u de S
     for(i=0;i<mg;i++){ j=B[i]; // j=numéro de la i-ème arête de B
-      u=E[j].u; v=E[j].v; // l'arête j de E est (u,v)
+      u=E[j].i; v=E[j].j; // l'arête j de E est (u,v)
       ADD_EDGE(S,u,v); // ajoute l'arête u,v
     }
 
@@ -257,7 +236,7 @@ int *Minor(graph* H, graph* G)
   int *B; // sous-ensemble (d'indices) d'arêtes de G à contracter
   int *couleur; // les sommets de même couleurs seront contractés
   int *rang; // pour union-find rapide
-  edge e;
+  couple e;
 
   int nh=H->n;
   int ng=G->n;
@@ -266,7 +245,7 @@ int *Minor(graph* H, graph* G)
   H->int1=t=0; // initialise le nb de tests
   if(c<0) return NULL; // pas de mineur
 
-  edge *E=ListEdges(G); // E=liste des arêtes de G, met à jour G->m
+  couple *E=Graph2Edges(G); // E=liste des arêtes de G, met à jour G->m
   int mg=G->m;
   if(c>mg){ // fini s'il faut contracter plus d'arêtes qu'il y a dans G
     free(E);
@@ -293,8 +272,8 @@ int *Minor(graph* H, graph* G)
 
     // on teste rapidement (avec UNION-FIND) si B contient un cycle
     for(i=0;i<c;i++){ e=E[B[i]]; // e=i-ème arête de B
-      u=e.u; x=UF_Find(u,couleur);
-      v=e.v; y=UF_Find(v,couleur);
+      u=e.i; x=UF_Find(u,couleur);
+      v=e.j; y=UF_Find(v,couleur);
       if(x==y) break; // il y a un cycle, sinon on fait UNION
       UF_Union(x,y,couleur,rang);
     }
@@ -306,8 +285,8 @@ int *Minor(graph* H, graph* G)
            suivant les arêtes ou suivant les sommets. */
         for(i=0;i<c;i++){
           e=E[B[i]]; // e=i-ème arête de B
-          UF_Find(e.u,couleur); // couleur[u]=UF_Find(u,...)
-          UF_Find(e.v,couleur); // couleur[v]=UF_Find(v,...)
+          UF_Find(e.i,couleur); // couleur[u]=UF_Find(u,...)
+          UF_Find(e.j,couleur); // couleur[v]=UF_Find(v,...)
         }
       else
         for(u=0;u<ng;u++) UF_Find(u,couleur);
@@ -400,4 +379,36 @@ int AdjGraph(graph const* G, int u, int v)
   for(i=G->d[u];i>0;)
     if(G->L[u][--i]==v) return 1; // on a trouvé v dans la liste de u
   return 0;
+}
+
+
+bool IsClique(graph const * G, int subV[], int subVLen)
+/*
+  Indique si les nœuds de subV forment une clique dans G (boucles non requises).
+  Technique : pour chaque nœud, on crée l'ensemble de ses voisins sous la forme
+  d'un tableau de bits. Si un élément de subV n'est pas dans l'ensemble,
+  alors on renvoie faux.
+*/
+{
+  if (subVLen == 0) {
+    return true;
+  }
+  int const nbSlots = BITNSLOTS(G->n);
+  NALLOC(bits_t, marked, nbSlots);
+  for (int vNum = 0; vNum < subVLen; ++vNum) {
+    int v = subV[vNum], deg = G->d[v];
+    memset(marked, 0, nbSlots * sizeof(*marked));
+    BITSET(marked, v);
+    for (int adjNum = 0; adjNum < deg; ++adjNum) {
+      BITSET(marked, G->L[v][adjNum]);
+    }
+    for (int vNum2 = 0; vNum2 < subVLen; ++vNum2) {
+      if (!BITTEST(marked, subV[vNum2])) {
+        free(marked);
+        return false;
+      }
+    }
+  }
+  free(marked);
+  return true;
 }

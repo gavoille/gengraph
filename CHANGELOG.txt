@@ -450,11 +450,9 @@ HISTORIQUE
       Formats :
       - [[load]] lit maintenant correctement les graphes sur l'entrée
         standard. De plus, il accepte un paramètre directement au format
-        simple s'il commence par un deux-points, et des virgules peuvent
-        être utilisées pour séparer les numéros de sommets (plutôt que
-        des espaces).
-        Ex : echo 0-1-(2,3) | gengraph load -
-             gengraph load :0-1-(2,3)
+        simple s'il commence par un deux-points.
+        Ex : echo "0-1-(2 3)" | gengraph load -
+             gengraph load ":0-1-(2 3)"
       - Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
       - Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a deux nouveaux alias :

@@ -58,6 +58,26 @@ graph* Edges2Graph(int nbNodes, int nbEdges, couple const* edges)
   return G;
 }
 
+couple* Graph2Edges(graph* G)
+/*
+  Construit la liste des arêtes de G, chaque arête uv ne figure qu'une
+  seule fois. On a, pour tout i, E[i].i < E[i].j. Le champ G->m est
+  mis à jour.
+*/
+{
+  int const m = CountEdges(G), n = G->n;
+  int j = 0;
+  NALLOC(couple, E, m);
+  for (int u = 0; u < n; ++u){
+    int d = G->d[u];
+    for (int i = 0; i < d; ++i) {
+      int v = G->L[u][i];
+      if (u < v) E[j] = (couple){ u, v }, ++j;
+    }
+  }
+  return E;
+}
+
 
 graph* List2Graph(list* L, int code)
 /*
@@ -294,10 +314,10 @@ list *File2List(cstring file)
   FILE *f;
   int range[CMDMAX]={2,R_TRUE}; // par défaut : range toujours vrai
 
-  /* si file commence par un deux-points, alors ce qui suit représente
+  /* Si "file" commence par un deux-points, alors ce qui suit représente
      directement le contenu à analyser (pour future option -add/-del).
-     Par exemple, file=":5-6,7-8-0". Dans ce cas on écrit un fichier
-     temporaire avec "5-6,7-8-0" et on continue normalement. */
+     Par exemple, file=":5-6 7-8-0". Dans ce cas, on écrit un fichier
+     temporaire avec "5-6 7-8-0" qu'on utilise pour continuer. */
   if(file[0]==':'){
     f=tmpfile();
     fputs(file+1,f);
@@ -360,7 +380,7 @@ list *File2List(cstring file)
       p=ftell(f);
       if(fscanf(f," %1[)]",c2)>0) t=-2;
       else{ t=T_ARC; fseek(f,p,SEEK_SET); }
-    }else if((fscanf_from(f,p,"%d",&v)>0 || fscanf_from(f,p," ,%d",&v)>0) && v>=0){
+    }else if(fscanf_from(f,p,"%d",&v)>0 && v>=0){
       p=ftell(f);
       if(t>=0 && fscanf(f," %1[)]",c2)>0){
         L=Insert(P=L,v,t); t=-2;

@@ -112,6 +112,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
 // Dans graph_conv.c
 graph* Matrix2Graph(int *Mptr, int n);
 graph* Edges2Graph(int nbNodes, int nbEdges, couple const* edges);
+couple* Graph2Edges(graph* G);
 
 graph* List2Graph(list* L, int code);
 graph* List2Family(list *L, int code);
@@ -135,6 +136,7 @@ graph* Subgraph(graph* G, graph* H);
 int *Minor(graph* H, graph* G);
 int *InducedSubgraph(graph* H, graph* G);
 int AdjGraph(graph const* G, int u, int v);
+bool IsClique(graph const* G, int subV[], int subVLen);
 
 
 // Dans graph_props.c
