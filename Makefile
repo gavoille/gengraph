@@ -171,7 +171,7 @@ install: all
 			echo "char const * PATH_TO_ROOT = \"$$ESC_PATHTOROOT\"," \
 				"* BIN_PATH = \"$$ESC_BINPATH\", * DATA_PATH = \"$$ESC_DATAPATH\", * DOC_PATH = \"$$ESC_DOCPATH\";" \
 				"_Bool PATHS_ARE_RELATIVE = $(if $(INSTALL_USE_RELATIVE),1,0);" |
-				$(LINK.c) $(filter-out $(OBJDIR)/stdpaths.o,$(OBJ)) -x c - $(LDLIBS) `_build/tools/dependencies --libs` -o "$$DESTDIR$$INSTALL_BINPATH"
+				$(LINK.c) $(filter-out $(OBJDIR)/config.o,$(OBJ)) -x c - $(LDLIBS) `_build/tools/dependencies --libs` -o "$$DESTDIR$$INSTALL_BINPATH"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$DESTDIR$$INSTALL_DATAPATH" &&
 			cp $(MANUAL) "$$DESTDIR$$INSTALL_DATAPATH"

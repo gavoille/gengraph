@@ -441,9 +441,9 @@ HISTORIQUE
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       - Nouvelles options : [[``-checkalgo``]], [[``-discard``]], [[``-dup``]],
-        [[``-gen[c]``]], [[``-output``]], [[``-output-several``]].
+        [[``-gen[c]``]], [[``-output``]], [[``-output-union``]], [[``-quit``]].
       - Suppression de l'option ``-shift`` (rendue obsolète par
-        ``-output-several``).
+        ``-output-union``).
       - Nouveaux algorithmes : [[``-check linegraph``]],
         [[``-check invlinegraph``]].
 
@@ -451,13 +451,17 @@ HISTORIQUE
       - [[load]] lit maintenant correctement les graphes sur l'entrée
         standard. De plus, il accepte un paramètre directement au format
         simple s'il commence par un deux-points.
-        Ex : echo "0-1-(2 3)" | gengraph load -
-             gengraph load ":0-1-(2 3)"
+        Ex : echo "0-1-(2 3) 4-5" | gengraph load -
+             gengraph load - <<< "0-1-(2 3) 4-5"
+             gengraph load ":0-1-(2 3) 4-5"
       - Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
       - Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a deux nouveaux alias :
-        ``simple`` et ``default``.
-      - L'option [[``-visu2``]] va supplanter ``-visu`` et ``-visuh``.
+        ``simple``, ``default``.
+      - Les options ``-visu`` et ``-visuh`` sont supplantées par l'option
+        [[``-visu <fichier>``]], qui ouvre automatiquement le fichier généré.
+        Utiliser ``-visu g.pdf`` et ``-visu g.html`` pour obtenir les mêmes
+        fichiers qu'auparavant.
 
       Dépôt :
       - Création d'un dépôt Git du projet.

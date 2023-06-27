@@ -29,6 +29,10 @@ bool ParseMiscOptions(void)
 
   // Autres
 
+  } CASE_ARG("-quit") {
+    CustomWarning("arrêt brutal causé par l'option -quit.");
+    exit(EXIT_SUCCESS);
+
   } CASE_ARG("-seed") {
     NextArg("s", "%d", &SETT.seed);
     srandom(SETT.seed);
@@ -315,21 +319,10 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     *Qcur = remainingQ - 1; // *Qcur est tombé à -1
     SETT.shift = 0;
 
-  // Raccourcis causant la fin du programme
-  } CASE_ARG("-visu") { // -format dot-pdf -output g.pdf && open g.pdf
-    if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après -visu ne sont pas traités.");
-    if (SETT.format != F_userdot) SETT.format = F_dot;
-    VIEW.dot.format = "pdf";
-    ExecQueryWrapped(Qstack, Qcur, "g.pdf", NULL);
-    OpenFile("g.pdf");
-  } CASE_ARG("-visuh") { // -format html -output g.html && open g.html
-    if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après -visuh ne sont pas traités.");
-    SETT.format = F_html;
-    ExecQueryWrapped(Qstack, Qcur, "g.html", NULL);
-    OpenFile("g.html");
-  } CASE_ARG("-visu2") { // -format dot-<ext> -output <fichier>.<ext> && open g.pdf
+  // Raccourcis
+  } CASE_ARG("-visu") { // -format dot-<ext> -output <fichier>.<ext> && open <fichier>.<ext>
     cstring filename = NextArg("fichier"), lastDot = strrchr(filename, '.');
-    if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après « -visu2 %s » ne sont pas traités.", filename);
+    if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après « -visu %s » ne sont pas traités.", filename);
     char ext[strlen(filename) + 1];
     strcpy(ext, lastDot == NULL ? filename : lastDot + 1);
     for (int i = 0; ext[i]; ++i) ext[i] = tolower(ext[i]);
@@ -342,7 +335,6 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     OpenFile(filename);
     VIEW.dot.format = NULL;
 
-  // Autres raccourcis
   } CASE_ARG("-maincc") { // -checkalgo -check maincc -fast
     CHECK.mode = CHECK_MAINCC;
     CHECK.resultType = RESULT_GRAPH;

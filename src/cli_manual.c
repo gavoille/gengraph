@@ -253,6 +253,8 @@ void print_full_manual(FILE * manual, FILE * history)
 {
   print_header(manual);
   print_manual(manual, 0);
-  printf("\n\n");
-  print_history(history);
+  if (history != NULL) {
+    printf("\n\n");
+    print_history(history);
+  }
 }

@@ -6,9 +6,6 @@
 #include <stdlib.h>
 
 
-      //"signature incorrecte dans le paramètre de ``-xy surface``.",
-      //"l'entier ne doit pas dépasser ``INT_MAX`` (%s fourni).",
-
 // Erreurs concernant GenGraph
 enum {
   GGERR_NOTHING,

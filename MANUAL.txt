@@ -45,25 +45,25 @@ DESCRIPTION
 
          Génération de graphe dans un format graphique.
 
-         Ex : gengraph mesh 50 50 -dele .5 -maincc -visu
-              gengraph rdodecahedron -visu
-              gengraph tree 100 -visu
-              gengraph web 10 3 -visu
-              gengraph gabriel 50 -caption "Gabriel with n=50" -visu
-              gengraph gabriel 2000 -xy seed 1 0.15 -visu
-              gengraph gabriel 700 -xy seed 1 -0.3 -visu
-              gengraph sierpinski 7 3 -visu
-              gengraph udg 400 .1 -visu
-              gengraph udg 400 .1 -xy seed 3 1.5 -visu
-              gengraph udg 400 -1 -vsize -vcolor deg -visu
-              gengraph arytree 6 3 3 -dot filter circo -visu
-              gengraph dyck -dot filter circo -visu
-              gengraph ringarytree 4 2 3 0 -label 1 -visu
-              gengraph arboricity 100 2 -vcolor degr -visu
-              gengraph prime 6 -directed -loop 0 -visu
-              gengraph aqua 3 2 1 . -label 1 -dot filter dot -visu
-              gengraph rplg 300 3 -maincc -vcolor degr -vcolor pal wz -vsize -visu
-              gengraph -xy box 15 15 -xy round 0 -xy grid 16 rng 30 -visu
+         Ex : gengraph mesh 50 50 -dele .5 -maincc -visu g.pdf
+              gengraph rdodecahedron -visu g.pdf
+              gengraph tree 100 -visu g.pdf
+              gengraph web 10 3 -visu g.pdf
+              gengraph gabriel 50 -caption "Gabriel with n=50" -visu g.pdf
+              gengraph gabriel 2000 -xy seed 1 0.15 -visu g.pdf
+              gengraph gabriel 700 -xy seed 1 -0.3 -visu g.pdf
+              gengraph sierpinski 7 3 -visu g.pdf
+              gengraph udg 400 .1 -visu g.pdf
+              gengraph udg 400 .1 -xy seed 3 1.5 -visu g.pdf
+              gengraph udg 400 -1 -vsize -vcolor deg -visu g.pdf
+              gengraph arytree 6 3 3 -dot filter circo -visu g.pdf
+              gengraph dyck -dot filter circo -visu g.pdf
+              gengraph ringarytree 4 2 3 0 -label 1 -visu g.pdf
+              gengraph arboricity 100 2 -vcolor degr -visu g.pdf
+              gengraph prime 6 -directed -loop 0 -visu g.pdf
+              gengraph aqua 3 2 1 . -label 1 -dot filter dot -visu g.pdf
+              gengraph rplg 300 3 -maincc -vcolor degr -vcolor pal wz -vsize -visu g.pdf
+              gengraph -xy box 15 15 -xy round 0 -xy grid 16 rng 30 -visu g.pdf
 
          Exécution d'algorithme sur un graphe.
 
@@ -1121,21 +1121,7 @@ OPTIONS
          obtenir une union de graphes. Cela n'a d'intérêt qu'avec les
          formats simple et list (voir [[``-format``]]).
 
-....  ``-visu``
-....  ``-visuh``
-
-         Raccourcis pour ``[[-format]] dot-pdf [[-output]] g.pdf`` et
-         ``-format html -output g.html``.
-
-         De plus, le fichier est ouvert (la variable d'environnement
-         ``FILE_OPENER`` peut être définie pour déterminer le programme
-         auquel fournir le chemin vers le fichier), et les paramètres
-         suivants sur la ligne de commande ne sont pas traités.
-
-         /!\Note :/!\ Ces deux options sont destinées à être supplantées
-         par [[``-visu2``]].
-
-....  ``-visu2 <fichier>``
+....  ``-visu <fichier>``
 
          Enregistre le graphe dans ``fichier``, en utilisant l'extension
          pour déterminer le format à utiliser, qui peut être soit
@@ -1146,9 +1132,6 @@ OPTIONS
          ``FILE_OPENER`` peut être définie pour déterminer le programme
          auquel fournir le chemin vers le fichier), et les paramètres
          suivants sur la ligne de commande ne sont pas traités.
-
-         /!\Note :/!\ Cette option est destinée à être renommée en ``-visu``
-         et à supplanter les options [[``-visu``]] et ``-visuh`` existantes.
 
    RÉGLAGES COMMUNS
 
@@ -2107,6 +2090,14 @@ OPTIONS
             réalisé à l'aide d'un tri des points, l'ordre n'est donc pas
             préservé).
 
+....  ``-quit``
+
+            Termine brutalement le programme, sans traiter les paramètres
+            suivants et sans vider la pile. Cela peut servir à éviter
+            d'exécuter la fin d'une longue liste de paramètres sans avoir
+            à l'effacer, par exemple pour mieux comprendre le rôle de
+            chaque paramètre et déboguer.
+
 
 GRAPHES
 
@@ -2124,7 +2115,7 @@ GRAPHES
 
       Classes de graphe sur Wikipédia :
       [[[https://fr.wikipedia.org/wiki/Cat%C3%A9gorie:Famille_de_graphes]]].
-      L'équivalent anglophone est plus complet.
+      Notez que l'équivalent anglophone est plus complet.
 
    GRAPHES DE BASE
 
