@@ -180,11 +180,11 @@ install: all
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as one of these:"
-		echo "   make install INSTALL_PREFIX=/usr"
-		echo "   make install DESTDIR=gengraph_portable INSTALL_USE_RELATIVE=yes_please INSTALL_PREFIX=."
-		echo "   make install DESTDIR=gengraph_portable INSTALL_USE_RELATIVE=oh_yes_again \\"
+		echo "   $(MAKE) install INSTALL_PREFIX=/usr"
+		echo "   $(MAKE) install DESTDIR=gengraph_portable INSTALL_USE_RELATIVE=yes_please INSTALL_PREFIX=."
+		echo "   $(MAKE) install DESTDIR=gengraph_portable INSTALL_USE_RELATIVE=oh_yes_again \\"
 		echo "      INSTALL_BINPATH=gengraph INSTALL_DATAPATH=. INSTALL_DOCPATH=."
-		echo "   make install DESTDIR=some_other_root"
+		echo "   $(MAKE) install DESTDIR=some_other_root"
 	fi
 	echo
 
@@ -207,6 +207,6 @@ uninstall:
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"
-		echo "   make uninstall INSTALL_PREFIX=/usr"
+		echo "   $(MAKE) uninstall INSTALL_PREFIX=/usr"
 	fi
 	echo
