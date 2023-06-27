@@ -6,8 +6,7 @@ This project is free/libre software. You can redistribute it and
 modify it under the terms of the CeCILL-C Free Software License,
 as published on: <http://www.cecill.info/licences.en.html>
 
-The text is also provided below. This license is similar to the
-GNU LGPL.
+The text is also provided below. It is a weak copyleft license.
 
 To summarize:
 

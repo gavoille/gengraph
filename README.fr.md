@@ -23,6 +23,12 @@ Un manuel au format HTML est également généré, sous le nom
 
 *À l’heure actuelle, l’aide n’est disponible qu’en français.*
 
+Le projet peut être rapidement compilé et exécuté à l’aide du
+script `gengraph.sh` :
+```
+./gengraph.sh ...
+```
+
 ## Compilation et installation
 
 ```
@@ -63,9 +69,10 @@ GenGraph a été testé sur :
 ## Débogage
 
 ```
-make debug -j9 run args="il est temps de faire une expérience"
-make backtrace args="ce qui fait planter" DEBUGGER="lldb -o"
-make valgrind args="test d’une gestion suspecte de la mémoire"
+make debug -j9
+./gengraph.sh debug <il est temps de faire une expérience>...
+DEBUGGER="lldb -o" ./gengraph.sh backtrace <ce qui fait planter>...
+./gengraph.sh valgrind <test d’une gestion suspecte de la mémoire>...
 ```
 
 ## Autres outils
@@ -88,8 +95,11 @@ n’est pas strictement identique sont *écrasés* (le programme ne cherche
 pas à savoir quelle est la modification la plus récente). Elle peut
 créer de nouveaux fichiers, et demandera confirmation avant d’effacer un
 fichier. Puis `make` est lancé pour compiler le programme et la
-documentation. La cible alternative `split-debug` lance `make debug`.
-Il y a aussi une cible `split`.
+documentation.
+
+La cible alternative `split-debug` lance `make debug`. Les cibles
+`split-all` et `split-debug` dépendent toutes les deux de la cible
+`split` qui peut en fait être invoquée indépendamment.
 
 Le fichier `gengraph.c` n’est absolument pas prévu pour être compilé
 directement. La sortie des compilateurs est filtrée par un programme qui
@@ -104,14 +114,15 @@ make merge
 awk -f tools/manual-vs-source.awk gengraph.c
 ```
 
-## Contribuer
+## Contributions
 
-GenGraph est sous licence CeCILL-C, une licence française dans le même
-esprit que la GNU LGPL. Les rapports de bogue et demandes de fusion sont
-les bienvenus.
+GenGraph est sous licence CeCILL-C, une licence française à gauche
+d'auteur faible (tout comme la GNU LGPL). Les rapports de bogue et
+demandes de fusion sont les bienvenus.
 
 ### Contributeurs
 
-- Cyril Gavoille : créateur du projet, Professeur au LaBRI, Université de Bordeaux
+- Cyril Gavoille : créateur du projet, Professeur au LaBRI, Université de
+  Bordeaux
 - Sylvain Chiron : étudiant à l’Université de Bordeaux, a fait un stage
   sous la tutelle de Cyril au printemps 2023

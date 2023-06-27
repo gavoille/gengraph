@@ -5,7 +5,6 @@ MANUAL := MANUAL.txt CHANGELOG.txt
 OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
 DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
 
-DEBUGGER = gdb -ex
 CWARNINGS = -Wall -Wwrite-strings -Wcast-qual -Wcast-function-type -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
 ifeq ($(firstword $(shell $(CC) -v 2>& 1)),clang)
 	CWARNINGS += -Wno-cast-function-type-strict -Wno-unknown-warning-option
@@ -14,7 +13,6 @@ CFLAGS = -std=gnu11 $(CWARNINGS)
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS = -lm
 
-MAKECMDGOALS := $(if $(filter backtrace valgrind,$(MAKECMDGOALS)),debug) $(MAKECMDGOALS)
 ifneq (debug,$(filter debug,$(MAKECMDGOALS)))
 	OBJDIR = _build/obj/release
 	CPPFLAGS += -D NDEBUG
@@ -32,7 +30,7 @@ INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/gengraph/
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug bin doc doc-html doc-pdf clean run backtrace valgrind merge split install uninstall
+.PHONY: all release debug bin doc doc-html doc-pdf clean merge split split-all split-debug install uninstall
 
 .SILENT:
 
@@ -49,6 +47,7 @@ clean:
 	echo "Removing directory _build/..."
 	$(RM) -r _build
 
+merge: gengraph.c
 split: _build/tools/gengraph_c-split
 	./$<
 split-all: _build/tools/gengraph_c-compile split
@@ -102,20 +101,7 @@ $(OBJDIR)/%.o: src/%.c _build/tools/dependencies | $$(dir $(OBJDIR)/%.o) $$(dir 
 
 .ONESHELL:
 
-run: bin
-	$(call shEsc,args); if [ ! "$$args" ]; then echo -n "Args: " && args=`head -1`; fi
-	echo "$$args" | xargs $(BINDIR)/gengraph
-
-backtrace: debug
-	$(call shEsc,args); if [ ! "$$args" ]; then echo -n "Args: " && args=`head -1`; fi
-	echo 'Debugging command: $(DEBUGGER) "run '"$$args"'" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null'
-	$(DEBUGGER) "run $$args" $(lastword $(DEBUGGER)) bt $(BINDIR)/gengraph < /dev/null
-
-valgrind: debug
-	$(call shEsc,args); if [ ! "$$args" ]; then echo -n "Args: " && args=`head -1`; fi
-	echo "$$args" | xargs valgrind $(BINDIR)/gengraph
-
-merge:
+gengraph.c: $(SRC)
 	echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, $(MANUAL) into gengraph.c..."
 	exec 3> gengraph.c
 	for file in src/*.h src/*.c src/*/*.h src/*/*.c; do

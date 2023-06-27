@@ -22,6 +22,12 @@ An HTML-generated version is also available, built as
 
 *For the moment, help is in French only.*
 
+You can quickly compile and run the project using the `gengraph.sh`
+script:
+```
+./gengraph.sh ...
+```
+
 ## Compile and install
 
 ```
@@ -61,9 +67,10 @@ GenGraph has been compiled and tested on:
 ## Debug
 
 ```
-make debug -j9 run args="let’s experiment"
-make backtrace args="what makes it crash" DEBUGGER="lldb -o"
-make valgrind args="triggering suspicious memory management"
+make debug -j9
+./gengraph.sh debug <let’s experiment>...
+DEBUGGER="lldb -o" ./gengraph.sh backtrace <what makes it crash>...
+./gengraph.sh valgrind <triggering suspicious memory management>...
 ```
 
 ## Various tools
@@ -84,8 +91,10 @@ The second command updates the files in `src/` according to changes in
 is different (the program does not check which is more recent).
 It may create non-existing files and will ask before removing files.
 Then it launches `make` to compile the program and the docs.
-The alternative `split-debug` target launches `make debug`. There is also
-a `split` target.
+
+The alternative `split-debug` target launches `make debug`. Both
+`split-all` and `split-debug` depend on the `split` target which can be
+invoked independently.
 
 The `gengraph.c` file is not meant at all to be compiled directly.
 A program catches the output of compilers in order to show you the line
@@ -102,11 +111,13 @@ awk -f tools/manual-vs-source.awk gengraph.c
 
 ## Contributing
 
-GenGraph is licensed under CeCILL-C, a French license with the same spirit
-as the GNU LGPL. You are welcome to report bugs and submit merge requests.
+GenGraph is licensed under CeCILL-C, a French license with weak copyleft
+(like the GNU LGPL). You are welcome to report bugs and submit merge
+requests.
 
 ### Contributors
 
-- Cyril Gavoille: creator of the project, Professor at the University of Bordeaux
-- Sylvain Chiron: student at the University of Bordeaux, did an internship
-  with Cyril in spring 2023
+- Cyril Gavoille: creator of the project, Professor at LaBRI, University
+  of Bordeaux
+- Sylvain Chiron: as a student at the University of Bordeaux, did an
+  internship with Cyril in spring 2023
