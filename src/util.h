@@ -5,10 +5,11 @@
 #include "common.h"
 
 
-#define M_2PI 6.28318530717958647692528676655900576839 // constante 2𝜋, souvent utilisée
+// constante 2𝜋, souvent utilisée (à ne pas confondre avec M_2_PI qui vaut 2/𝜋)
+#define M_2xPI 6.28318530717958647692528676655900576839
 
 
-#define RAND01()     ((double)random() / RAND_MAX) // réel aléatoire dans [0;1]
+#define RAND01()     ((double)random() / RAND_MAX) // réel aléatoire dans [0 ; 1]
 #define RAND62()     (random() * ((int64_t)RAND_MAX + 1) + random()) // entier aléatoire sur 62 bits
 #define RANDbit()    (random() & 1) // bit aléatoire
 
@@ -33,29 +34,21 @@ typedef uint32_t bits_t;
 #define BITS_PER_SLOT (sizeof(bits_t) * CHAR_BIT)
 
 
-/*
-  Permute aléatoirement les n premiers éléments de T, et ceci
-  indépendamment du type des éléments de T. Les paramètres sont
-  évalués une seule fois comme une fonction inline.
-*/
-#define Permute(T,n)        \
-  do {                      \
-    int _i,_j,_n=(n);       \
-    for(_i=0;_i<_n;_i++) {  \
-      _j=_i+randomu(_n-_i); \
-      SWAP(T[_i],T[_j]);    \
-    }                       \
-  } while(false)
-
-
-inline void CheckProba(double p)
-/* Vérifie que p est bien une probabilité. */
-{
-  if((p<0.)||(p>1.)) FatalError(GGERR_INVALID_PROBA);
-}
-
-
 int64_t randomu(int64_t k);
+
+
+inline void _Permute(void * T, int n, int sz)
+/* Permute aléatoirement les n premiers éléments de T. */
+{
+  char swapper[sz];
+  for (int i = 0; i < n; ++i) {
+    int j = i + randomu(n - i);
+    memcpy(swapper, (char *)T + i * sz, sz);
+    memcpy((char *)T + i * sz, (char *)T + j * sz, sz);
+    memcpy((char *)T + j * sz, swapper, sz);
+  }
+}
+#define Permute(T, n) _Permute(T, n, sizeof(*(T)))
 
 
 /*
@@ -67,31 +60,11 @@ inline int iceil(int x, int y) { return x/y + (((x<0)^(y>0))&&(x%y)); }
 
 inline double angle(double x, double y)
 /*
-  Renvoie l'angle de [0,2𝜋[ en radian du point de coordonnées
-  cartésiennes (x,y) par rapport à l'axe des abscisses (1,0). NB:
-  atan(y/x) donne un angle [-𝜋/2,+𝜋/2] ce qui n'est pas ce que l'on
-  veut. On renvoie 0 si (x,y)=(0,0).
+  Renvoie l'angle de [0,2𝜋[ en radians du point de coordonnées
+  cartésiennes (x,y) par rapport à l'axe des abscisses (1,0).
+  atan2(y, x) donne un angle dans ]-𝜋,+𝜋]
 */
-{
-  if(x==0){
-    if(y>0) return M_PI_2;
-    if(y<0) return M_PI_2+M_PI;
-    return 0;
-  }
-
-  // atan(y/x) renvoie un angle entre -𝜋/2 et +𝜋/2
-  // l'angle est correct si x>0 et y>0
-  // si x,y de signe contraire alors atan(y/x)=-atan(y/x)
-
-  double const a=atan(y/x);
-
-  if(x>0){
-    if(y>0) return a;
-    return a+M_2PI;
-  }
-
-  return a+M_PI;
-}
+{ return fmod(atan2(y, x) + M_2xPI, M_2xPI); }
 
 inline double det(double a1, double a2, double b1, double b2)
 /*
@@ -102,22 +75,19 @@ inline double det(double a1, double a2, double b1, double b2)
   alors le point B est au-dessus de la droite (OA), si det(A,B)<0 il
   est en dessous, et si det(A,B)=0, alors il est sur la droite (OA).
 */
-{
-  return (a1*b2)-(a2*b1);
-}
-
+{ return a1 * b2 - a2 * b1; }
 
 /*
-  Rappels de géométrie 2D:
+  Rappels de géométrie 2D :
   (voir aussi distgone() et rlt())
 
-  1. Equation cartésienne d'une droite
+  1. Équation cartésienne d'une droite
 
      D = { (x,y) : a*x + b*y = c }
          avec (a,b) != (0,0)
          mais a=0 ou b=0 possible
 
-  2. Equation cartésienne d'une droite D passant par deux points
+  2. Équation cartésienne d'une droite D passant par deux points
      A=(xa,ya) et B=(xb,yb)
 
      D: (yb-ya)*x - (xb-xa)*y = xa*yb - ya*xb = det(A,B)
@@ -152,9 +122,7 @@ inline double det(double a1, double a2, double b1, double b2)
 int UF_Find(int x, int* parent);
 
 inline void UF_Union(int x, int y, int* parent, int* height)
-/*
-  Routine UNION pour UNION-FIND, avec l'heuristique du "rang".
-*/
+/* Routine UNION pour UNION-FIND, avec l'heuristique du "rang". */
 {
   if(height[x]>height[y]) parent[y]=x;
   else{
@@ -167,8 +135,40 @@ inline void UF_Union(int x, int y, int* parent, int* height)
 int pgcd(int a, int b);
 
 
+/* Outils pour les tris et la recherche dichotomique */
+
 typedef int (*fcmp_t)(void const* P, void const* Q);
 typedef int (*fcmp_int_t)(int const* P, int const* Q);
+
+/*
+  Remarques sur la technique à utiliser :
+  - `return p - q;` est proscrit car peut provoquer un dépassement de capacité.
+    Dans le cas des flottants, (int)(p - q) serait pire puisque ne gère pas
+    les cas où |p - q| < 1.
+  - `return (p>q) - (q<p);` marche toujours, mais est sémantiquement peu agréable
+    (les comparaisons, qui devraient être vues comme des valeurs booléennes,
+    sont utilisées comme des valeurs arithmétiques).
+  - `return p<q ? -1 : p>q ? 1 : 0;` s'avère être la solution la plus efficace,
+    du moins sur les processeurs modernes. Il y a une instruction processeur
+    qui permet de faire une affectation sous condition, donc aucun saut.
+    Les autres solutions telles que p==q ? 0 : p<q ? -1 : 1 sont légèrement
+    moins efficaces (similaires à (p>q) - (q<p)).
+
+  Pour offrir une syntaxe concise générique, on a deux fonctions inline.
+  Elles acceptent une valeur par défaut pour le cas d'égalité, ce qui permet
+  d'imbriquer des appels, pour des comparaisons sur plusieurs paramètres.
+  En l'absence d'optimisations, cela conduirait au calcul de la valeur par défaut
+  même si elle n'est pas finalement utilisée — on y échappe grâce aux
+  optimisations. Deux macros permettent d'omettre le troisième paramètre si c'est
+  simplement zéro — la technique un peu biscornue est également optimisée.
+*/
+inline int _intcmp(int p, int q, int dfl)
+{ return p < q ? -1 : p > q ? 1 : dfl; }
+#define intcmp(p, q, ...) _intcmp(p, q, (int[1]){ __VA_ARGS__ }[0])
+
+inline int _dblcmp(double p, double q, int dfl)
+{ return p < q ? -1 : p > q ? 1 : dfl; }
+#define dblcmp(p, q, ...) _dblcmp(p, q, (int[1]){ __VA_ARGS__ }[0])
 
 int fcmp_int(int const *P, int const *Q);
 int fcmp_int_inv(int const *P, int const *Q);

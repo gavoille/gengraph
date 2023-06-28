@@ -24,6 +24,7 @@
 /*
   Macros min/max. Les paramètres sont évalués une seule fois comme une fonction inline.
   Le résultat est l'une des deux valeurs fournies.
+  Cela utilise une extension GNU (expression contenant des instructions entre accolades).
 */
 #define better(op, x, y) \
   ({                     \
@@ -41,7 +42,6 @@
   } while(false)
 
 #define PLURAL(n) ((n) >= 2 ? "s" : "")
-#define BAR() do { ruling("―", 80); printf("\n"); } while(false) // barre de séparation
 
 #define strclr(s) ((void)(s[0] = '\0'))
 #define strempty(s) (s[0] == '\0')
@@ -165,6 +165,10 @@ inline void ruling(cstring s, int n)
     printf("%s", s);
   }
 }
+
+inline void bar(void) // barre de séparation
+{ ruling("―", 80); printf("\n"); }
+
 
 /* Affiche un aperçu d'une suite de n valeurs V(_i), les
    indices étant dans _i=0..n. On affiche les K1 premières valeurs et

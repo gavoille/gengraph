@@ -5,23 +5,16 @@ extern inline list *new_list(void);
 extern inline list *Insert(list *p, int v, int t);
 
 
-/* Fonctions de comparaisons pour les tris, voir la section correspondante dans util.c */
+/* Fonctions de comparaisons pour les tris (voir le section correspondante dans util.h et util.c) */
 
 int fcmp_point(point const *P, point const *Q)
-/* Compare deux points, pour qsort(). */
-{
-  if(P->x < Q->x) return -1;
-  if(P->x > Q->x) return 1;
-  if(P->y < Q->y) return -1;
-  if(P->y > Q->y) return 1;
-  return 0;
-}
+/* Compare deux points (paire de deux flottants) selon x, puis selon y en cas d'égalité. */
+{ return dblcmp(P->x, Q->x, dblcmp(P->y, Q->y)); }
 
 int fcmp_profile(int *const *P, int *const *Q)
 /*
-  Compare deux profils, pour qsort(). Les profils de plus grande
-  longueur sont classés avant les plus courts, ceux-ci étant plus
-  discriminants.
+  Compare deux profils. Les profils de plus grande longueur sont classés
+  avant les plus courts, ceux-ci étant plus discriminants.
 */
 {
   int *A=*P, *B=*Q;
@@ -41,28 +34,16 @@ int fcmp_profile(int *const *P, int *const *Q)
 }
 
 int fcmp_graphid(graph *const *P, graph *const *Q)
-/*
-  Compare les identifiants de deux graphes. Sert pour qsort() et
-  bsearch(). Ici, P et Q sont des pointeurs de (graph*).
-*/
-{
-  int const p=(*P)->id, q=(*Q)->id;
-  return p<q ? -1 : p>q ? 1 : 0;
-}
+/* Compare les identifiants de deux graphes. */
+{ return intcmp((*P)->id, (*Q)->id); }
 
 int fcmp_stretch(triplet const *P, triplet const *Q)
 /*
   Compare les ratios P.x/P.y et Q.x/Q.y, dans le cas de ratios
   irréductibles. Sert pour routing_test().
 */
-{
-  int const p=P->x*Q->y, q=P->y*Q->x;
-  return p<q ? -1 : p>q ? 1 : 0;
-}
+{ return intcmp(P->x * Q->y, P->y * Q->x); }
 
 int fcmp_edge(edge const *e1, edge const *e2)
-/* Comparaison du poids de deux arêtes pour qsort(). */
-{
-  double const x = e1->w, y = e2->w;
-  return x<y ? -1 : x>y ? 1 : 0;
-}
+/* Compare les poids de deux arêtes. */
+{ return dblcmp(e1->w, e2->w); }

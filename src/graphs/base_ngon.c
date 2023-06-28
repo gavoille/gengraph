@@ -41,7 +41,7 @@ int ngon(query* Q)
 
     // donne des coordonnées aux points
     ALLOC(Q->pos,Q->n);
-    double const t=M_2PI/Q->n;
+    double const t=M_2xPI/Q->n;
     double a=0;
     for(int i=0;i<Q->n;i++){
       Q->pos[i].x=cos(a);
@@ -155,7 +155,7 @@ int ngon2(query* Q)
 
     // donne des coordonnées aux points
     ALLOC(Q->pos,Q->n);
-    double const t=M_2PI/Q->n;
+    double const t=M_2xPI/Q->n;
     double a=0;
     for(i=0;i<Q->n;i++){
       Q->pos[i].x=cos(a);

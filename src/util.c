@@ -1,9 +1,6 @@
 #include "util.h"
 
 
-extern inline void CheckProba(double p);
-
-
 int64_t randomu(int64_t k)
 /*
   Renvoie un entier aléatoire uniforme dans [0,k[ où k peut être sur
@@ -33,6 +30,9 @@ int64_t randomu(int64_t k)
   do r=RAND62(); while(r<m); // r = random() uniforme sur 62 bits
   return r%k;
 }
+
+
+extern inline void _Permute(void * T, int n, int sz);
 
 
 extern inline int iceil(int x, int y);
@@ -94,97 +94,69 @@ int pgcd(int a, int b)
 }
 
 
-/*****************************************************
-
-      Fonctions de comparaison pour les tris
-
-  Remarques :
-  - return p - q; est proscrit car peut provoquer un dépassement de capacité.
-    Dans le cas des flottants, (int)(p - q) serait pire puisque ne gère pas
-    les cas où |p - q| < 1.
-  - (p>q) - (q<p) marche toujours, mais est sémantiquement peu agréable
-    (les comparaisons, qui devraient être vues comme des valeurs booléennes,
-    sont utilisées comme des valeurs arithmétiques).
-  - return p<q ? -1 : p>q ? 1 : 0; s'avère être la solution la plus efficace,
-    du moins sur les processeurs modernes. Il y a une instruction processeur
-    qui permet de faire une affectation sous condition, donc aucun saut.
-    Les autres solutions telles que p==q ? 0 : p<q ? -1 : 1 sont légèrement
-    moins efficaces (similaires à (p>q) - (q<p)).
+/*
+  Outils pour les tris
 
   Quelques autres fonctions de comparaison sont dans util_graph.c
   et routing_schemes.c.
+*/
 
-*****************************************************/
+extern inline int _intcmp(int p, int q, int dfl);
+extern inline int _dblcmp(double p, double q, int dfl);
+
 
 int fcmp_int(int const *P, int const *Q)
-/* Compare deux entiers, pour qsort(). */
-{
-  int p=*P, q=*Q;
-  return p<q ? -1 : p>q ? 1 : 0;
-}
+{ return intcmp(*P, *Q); }
 
 int fcmp_int_inv(int const *P, int const *Q)
-/* Comme fcmp_int(), mais dans l'ordre inverse. */
-{
-  return fcmp_int(Q,P);
-}
+{ return intcmp(*Q, *P); }
 
 int fcmp_double(double const *P, double const *Q)
-/* Compare deux doubles, pour qsort(). */
-{
-  double p=*P, q=*Q;
-  return p<q ? -1 : p>q ? 1 : 0;
-}
+{ return dblcmp(*P, *Q); }
 
 int fcmp_angle(double const *P, double const *Q)
 /* Compare deux angles <XP,YP> et <XQ,YQ> pour qsort2(). */
-{
-  double const p=angle(P[0],P[1]), q=angle(Q[0],Q[1]);
-  return p<q ? -1 : p>q ? 1 : 0;
-}
+{ return dblcmp(angle(P[0], P[1]), angle(Q[0], Q[1])); }
 
 
-static int const *T_for_fcmp; // tableau global pour les comparaisons
+static union {
+  int const * i;
+} fcmp_T; // tableau global pour les comparaisons
 
 static int fcmp_tabint_internal(int const *P, int const *Q)
 /*
-  Compare T[*P] avec T[*Q] où T est un tableau d'entiers qui doit être
-  initialisé lors d'un premier appel avec fcmp_tabint(NULL,T).
-  Attention ! les valeurs du tableau initial à trier (*P et *Q) doivent
+  Compare T[*P] avec T[*Q] (avec T = fcmp_T.i).
+  Les valeurs du tableau initial à trier (*P et *Q) doivent
   être des indices dans T, donc dans [0,|T|[.
 */
-{
-  int const p=T_for_fcmp[*P], q=T_for_fcmp[*Q];
-  return p<q ? -1 : p>q ? 1 : 0;
-}
+{ return intcmp(fcmp_T.i[*P], fcmp_T.i[*Q]); }
 
 static int fcmp_tabinteq_internal(int const *P, int const *Q)
 /*
-  Comme fcmp_tabint(P,Q) sauf qu'en cas d'égalité (soit si *P==*Q) on
-  renvoie la comparaison entre *P et *Q et non 0. Donc le tri
-  s'effectue d'abord selon T[], puis selon les indices de T en cas
-  d'égalité.
+  Comme fcmp_tabint(P,Q) mais rajoute un tri selon les indices
+  *P et *Q en cas d'égalité.
 */
-{
-  int p=*P, q=*Q;
-  if(T_for_fcmp[p]==T_for_fcmp[q]) return p<q ? -1 : p>q ? 1 : 0;
-  return T_for_fcmp[p]<T_for_fcmp[q] ? -1 : 1;
-}
+{ return intcmp(fcmp_T.i[*P], fcmp_T.i[*Q], intcmp(*P, *Q)); }
 
 fcmp_int_t fcmp_tabint(int const *T)
+/*
+  Fournit la fonction pour trier un tableau d'indices sur un tableau d'entiers.
+  Le tableau est enregistré dans une simple variable statique, par conséquent
+  on ne peut pas espérer trier plusieurs tableaux d'indices simultanément.
+*/
 {
-  T_for_fcmp = T;
+  fcmp_T.i = T;
   return fcmp_tabint_internal;
 }
 
 fcmp_int_t fcmp_tabinteq(int const *T)
 {
-  T_for_fcmp = T;
+  fcmp_T.i = T;
   return fcmp_tabinteq_internal;
 }
 
 
-void qsort2(void* T1, int w1, void* T2, int w2, int n, int (*fcmp)(void const*, void const*))
+void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp)
 /*
   Trie simultanément deux tableaux T1 et T2 non NULL chacun de n
   éléments selon la fonction de comparaison fcmp(). Ici w1 (resp. w2)
@@ -241,11 +213,7 @@ void qsort2(void* T1, int w1, void* T2, int w2, int n, int (*fcmp)(void const*, 
   return;
 }
 
-/*****************************************************
-
-      Fin fonctions de comparaison et tri
-
-*****************************************************/
+/* Fin outils pour les tris */
 
 
 int* power_law_seq(int n, double t, int *T)

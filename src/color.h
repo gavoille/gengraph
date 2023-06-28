@@ -5,14 +5,14 @@
 #include "common.h"
 
 
-typedef struct { unsigned r : 8, g : 8, b : 8; } color;
+typedef struct { uint8_t r, g, b; } color;
 
 typedef struct {
   char paramPal[64]; // mot définissant le dégradé de couleur pour -vcolor pal
 
   cstring const chars;
   color rgb[26];
-  int const nb;
+  int const nb; // 26
   color *palette;
   int npal;
 } graph_color_props;

@@ -29,7 +29,11 @@ typedef struct {
 } cli_data;
 
 
-cmd_string MakeCMD(int beg, int end);
+inline void CheckProba(double p)
+/* Vérifie que p est bien une probabilité. */
+{ if (p < 0. || p > 1.) FatalError(GGERR_INVALID_PROBA); }
+
+cmd_string GetInvocationCmd(void);
 
 string TopChrono(int i);
 

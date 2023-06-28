@@ -53,7 +53,7 @@ void Header(int code)
   if(code&1){
     printf("//\n");
     printf("// %s - seed=%u\n",DateHeure(),SETT.seed);
-    printf("// %s\n",MakeCMD(0,CLI.argc).s);
+    printf("// %s\n",GetInvocationCmd().s);
     printf("// n=%d",GRAPH.NF);
   }
 
@@ -312,7 +312,7 @@ void Out(query* Q)
       printf("<html lang=\"fr\">\n");
       printf("<head>\n");
       printf("<meta charset=\"utf-8\" />\n");
-      printf("<title>%s</title>\n\n",MakeCMD(0,CLI.argc).s);
+      printf("<title>%s</title>\n\n",GetInvocationCmd().s);
       printf("<script>\n");
       printf("  function load_script(url) {\n");
       printf("    var elem=document.createElement('script');\n");
@@ -469,7 +469,7 @@ void Out(query* Q)
             for(x=0;x<y;x++){
               c=P[x];
               for(z=0;z<COLOR.nb;z++) // on cherche c dans COLOR.rgb
-                if((COLOR.rgb[z].r==c.r)&&(COLOR.rgb[z].g==c.g)&&(COLOR.rgb[z].b==c.b)) break;
+                if(memcmp(&COLOR.rgb[z], &c, sizeof(c)) == 0) break;
               printf("\t%d [pos=\"%d,0\", color=\"#%.02x%.02x%.02x\", label=\"%c\", fontcolor=%s];\n",
                      x,10+28*x,c.r,c.g,c.b,(z<COLOR.nb)?COLOR.chars[z]:' ',
                      (c.r+c.g+c.b<150)?"white":"black");

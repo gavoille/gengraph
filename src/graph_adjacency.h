@@ -11,7 +11,7 @@
 
 
 /* code souvent utilisé dans les fonctions d'adjacence */
-#define TEST_n()     do { if(Q->n<1){ Q->n=0; return 0; }} while(false)
+#define TEST_n()     do { if(Q->n<1){ Q->n=0; return 0; } } while(false)
 #define SET_n(X)     do { Q->n=(X); TEST_n(); } while(false)
 #define RET_n(X)     do { Q->n=(X); if(Q->n<1) Q->n=0; return 0; } while(false)
 #define RET_a(X)     do { Q->a=(X); return 0; } while(false)
@@ -20,8 +20,8 @@
 /*
 #include <boost/preprocessor/control/if.hpp>
 #define RET_n(X)     BOOST_PP_IF(0,                                     \
-                                 do{ return Q->n=0; }while(0),          \
-                                 do{ Q->n=(X); if(Q->n<1) Q->n=0; return 0; }while(0) \
+                                 do { return Q->n=0; } while(false),          \
+                                 do { Q->n=(X); if(Q->n<1) Q->n=0; return 0; } while (false) \
                                  )
 */
 
@@ -35,7 +35,7 @@ enum {
   SORT_FREQv,   // donne la fréquence des valeurs de T
   SORT_FREQe,   // donne la fréquence des éléments de T
   SORT_INDEXi,  // donne l'indice des éléments de T dans l'ordre croissant
-  SORT_INDEXe   // donne les éléments de T dans l'ordre croissant
+  SORT_INDEXe,  // donne les éléments de T dans l'ordre croissant
 };
 
 // codes pour Dyck()
@@ -128,8 +128,8 @@ inline double Norme_dxy(double dx, double dy)
   case NORM_LMAX: return max(dx,dy);    // norme Lmax
   case NORM_LMIN: return min(dx,dy);    // norme Lmin
   case NORM_POLY:;                      // norme polygonale
-    double const p0=M_2PI/SETT.normPoly;    // NB: ici SETT.normPoly>=3
-    double const a=angle(dx,dy);
+    double const p0=M_2xPI/SETT.normPoly;    // NB: ici SETT.normPoly>=3
+    double const a=atan2(dy,dx);
     return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
   case NORM_HYPER: return 2*atanh(hypot(dx,dy)); // norme hyperbolique
   default: return NORM_FAIL;            // norme indéterminée

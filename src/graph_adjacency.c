@@ -59,7 +59,7 @@ double distgone(query const* Q, int i, int p, int k, double w)
 
   xu=Q->pos[Q->i].x,yu=Q->pos[Q->i].y; // coordonnées de u
   xv=Q->pos[Q->j].x,yv=Q->pos[Q->j].y; // coordonnées de v
-  Ac=(double)i*M_2PI/k; // angle (u,c), c=centre de P_i
+  Ac=(double)i*M_2xPI/k; // angle (u,c), c=centre de P_i
   dxc=cos(Ac),dyc=sin(Ac); // coordonnées du centre c dans le repère u
 
   dxv=xv-xu;dyv=yv-yu; // coordonnées de v dans repère u
@@ -128,7 +128,7 @@ double distgone(query const* Q, int i, int p, int k, double w)
     angle(a_1,u,a_j) < j*𝜋/p. Et donc, j=1+floor{acos(a_1,u,v)/(𝜋/p)}.
   */
 
-  double const Ap=M_2PI/p; // valeur souvent utilisée
+  double const Ap=M_2xPI/p; // valeur souvent utilisée
   A=Ac+Ap; // angle (c,a_1)
   dxa=dxc+cos(A);dya=dyc+sin(A); // coordonnées de a_1 relatif à u
 

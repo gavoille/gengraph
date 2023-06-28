@@ -8,32 +8,23 @@
 cli_data CLI = {};
 
 
-cmd_string MakeCMD(int beg, int end)
-/*
-  Routine permettant de recomposer la ligne de commande, en
-  particulier pour obtenir le nom du graphe généré (avec les
-  options). On met dans une chaîne les arguments CLI.argv[i]
-  pour i∈[beg;end[.
+extern inline void CheckProba(double p);
 
-  Si un argument comprend au moins une espace, il est alors échappé
-  avec des apostrophes de façon à être interprété comme un seul argument.
-  Les arguments sont séparés par une espace. Le dernier argument est
-  toujours suivi d'une espace, éventuellement inutile.
+
+cmd_string GetInvocationCmd(void)
+/*
+  Fournit la commande qui a appelé le programme.
+  Les paramètres contenant des espaces sont mis entre apostrophes.
 */
 {
   cmd_string cmd = { "" };
   int pos = 0;
-  for (int argNum = beg; argNum < end; ++argNum) {
-    if (strchr(CLI.argv[argNum], ' ') != NULL) {
-      cstring argEnd = CLI.argv[argNum], prevArgEnd;
-      pos += sprintf(cmd.s + pos, "'");
-      while (prevArgEnd = argEnd, (argEnd = strchr(argEnd, '\'')) != NULL) {
-        pos += sprintf(cmd.s + pos, "%.*s'\\''", (int)(argEnd - prevArgEnd), prevArgEnd);
-        ++argEnd;
-      }
-      pos += sprintf(cmd.s + pos, "%s' ", prevArgEnd);
+  for (int argNum = 0; argNum < CLI.argc; ++argNum) {
+    cstring arg = CLI.argv[argNum];
+    if (strchr(arg, ' ') != NULL) {
+      pos += sprintf(cmd.s + pos, "'%s' ", arg);
     } else {
-      pos += sprintf(cmd.s + pos, "%s ", CLI.argv[argNum]);
+      pos += sprintf(cmd.s + pos, "%s ", arg);
     }
   }
   return cmd;
@@ -148,6 +139,7 @@ string TopChrono(int i)
 
 
 extern inline void ruling(cstring s, int n);
+extern inline void bar(void);
 
 
 string millier(long i)

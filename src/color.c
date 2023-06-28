@@ -3,7 +3,7 @@
 
 graph_color_props COLOR = {
   .chars = "redjykugfocatbhsqvmpinzxlw",
-  .rgb = { // palette des couleurs de base, l'ordre doit être celui de .chars ci-dessus
+  .rgb = { // palette des couleurs de base, l'ordre doit être le même que celui de .chars
                    // Noms HTML
     {255,  0,  0}, // r=red
     {210,105, 30}, // e=chocolate

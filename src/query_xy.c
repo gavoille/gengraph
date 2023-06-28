@@ -136,7 +136,7 @@ int InitXY(query* Q)
       int k;
       for(i=0;i<Q->n;i++){
         k=randomu(SETT.XYseedk);    // on choisit la graine numéro k au hasard
-        sx=M_2PI*RAND01();  // angle aléatoire
+        sx=M_2xPI*RAND01();  // angle aléatoire
         sy=r*pow(RAND01(),SETT.XYpower); // longueur aléatoire
         Q->pos[i].x=SETT.xSeed[k]+sy*cos(sx);
         Q->pos[i].y=SETT.ySeed[k]+sy*sin(sx)*SETT.XYratio;
@@ -168,7 +168,7 @@ int InitXY(query* Q)
       // cycle de rayon 1 et de centre (0,0)
 
       double t=0;
-      double const a=M_2PI/Q->n;
+      double const a=M_2xPI/Q->n;
       for(i=0;i<Q->n;i++){
         Q->pos[i].x=cos(t);
         Q->pos[i].y=sin(t)*SETT.XYratio;
@@ -186,13 +186,13 @@ int InitXY(query* Q)
 
       /*
         Attention ! pour générer des points aléatoires uniformes sur
-        un disque unité, il faut faire: a=M_2PI*RAND01(),
+        un disque unité, il faut faire: a=M_2xPI*RAND01(),
         r=sqrt(RAND01()), puis (x,y)=(r*cos(a),r*sin(a)). Si on utilise
         seulement r=RAND01() (sans le sqrt) alors les points se
         retrouvent plus concentrés au centre du disque:
         http://mathworld.wolfram.com/DiskPointPicking.html
       */
-      NALLOCZ(double,A,Q->n,M_2PI*RAND01()); // Q->n angles aléatoires de [0,2𝜋[
+      NALLOCZ(double,A,Q->n,M_2xPI*RAND01()); // Q->n angles aléatoires de [0,2𝜋[
       QSORT(A,Q->n,fcmp_double); // trie les angles (ne tient pas compte de SETT.round ...)
       double r;
       for(i=0;i<Q->n;i++){ // transforme coordonnées polaires en cartésiennes
@@ -240,7 +240,7 @@ int InitXY(query* Q)
         dans le triangle si x(M)<=X(V1)=X(V2)=cos(ϴ/2). Sinon, on
         change M en son symétrique par rapport au point (cos(ϴ/2),0).
       */
-      double const t=M_2PI/SETT.XYpoly; // t=ϴ=angle défini par un côté du polygone
+      double const t=M_2xPI/SETT.XYpoly; // t=ϴ=angle défini par un côté du polygone
       double const c=cos(t/2); // c=abscisse du côté vertical
       double const s=sin(t/2); // s=demi-hauteur du côté vertical
       double a,r,sx,sy;
@@ -250,7 +250,7 @@ int InitXY(query* Q)
         sx=c*(a+r),sy=s*(a-r); // M=(sx,sy) dans le parallélogramme
         if(sx>c) sx=2*c-sx,sy=-sy; // prend le symétrique de M par rapport à (c,0)
         r=hypot(sx,sy); // (a,r)=coordonnées polaires de la rotation de M
-        a=angle(sx,sy)+t*randomu(SETT.XYpoly); // a=angle avec rotation aléatoire
+        a=atan2(sy,sx)+t*randomu(SETT.XYpoly); // a=angle avec rotation aléatoire
         Q->pos[i].x=r*cos(a);
         Q->pos[i].y=r*sin(a)*SETT.XYratio;
       }
@@ -271,7 +271,7 @@ int InitXY(query* Q)
       for(i=0;i<Q->n;i++){
 
         // calcule tx=angle aléatoire du nouveau point Q
-        tx=M_2PI*RAND01();
+        tx=M_2xPI*RAND01();
 
         // pour i=0,1,2, tx est réduit à l'un des trois secteurs non
         // adjacents d'angle 𝜋/3 (les 3 cônes positifs ou négatifs des
@@ -280,9 +280,9 @@ int InitXY(query* Q)
         // pourrait penser à recentrer les points selon leur
         // barycentre, mais cela produit des erreurs car les points
         // peuvent maintenant être en dehors du cercle de rayon 1.
-        if(i<3) tx=(2*i+b)*M_2PI/6 + fmod(tx,M_2PI/6);
+        if(i<3) tx=(2*i+b)*M_2xPI/6 + fmod(tx,M_2xPI/6);
 
-        DEBUG(printf("tx=%.02lf %03.0lf\n",tx,360*tx/M_2PI););
+        DEBUG(printf("tx=%.02lf %03.0lf\n",tx,360*tx/M_2xPI););
 
         // cherche k dans [0,i] tq P(k-1) < Q < P(k). Si Q est le plus
         // grand des points, alors k=i. Si c'est le plus petit, k=0.
@@ -380,7 +380,7 @@ int InitXY(query* Q)
               for(t=0;t<=i;t++)
                 printf("point %i: %+.02lf %+.02lf \t%+.02lf %03.lf\n",
                        t,Q->pos[t].x,Q->pos[t].y,angle(Q->pos[t].x,Q->pos[t].y),
-                       360*angle(Q->pos[t].x,Q->pos[t].y)/M_2PI);printf("\n");
+                       360*angle(Q->pos[t].x,Q->pos[t].y)/M_2xPI);printf("\n");
               );
       }
       break;
@@ -426,7 +426,7 @@ int InitXY(query* Q)
 
   if(SETT.XYnoiser>0) // "noise" doit être avant "box"
     for(i=0;i<Q->n;i++){
-      sx=M_2PI*RAND01(); // angle aléatoire
+      sx=M_2xPI*RAND01(); // angle aléatoire
       sy=SETT.XYnoiser*pow(RAND01(),SETT.XYnoisep); // longueur aléatoire
       Q->pos[i].x += sy*cos(sx); // décale x
       Q->pos[i].y += sy*sin(sx); // décale y

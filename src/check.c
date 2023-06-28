@@ -451,7 +451,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_INFO:{
-    printf("- command: %s\n",MakeCMD(0,CLI.argc).s);
+    printf("- command: %s\n",GetInvocationCmd().s);
     printf("- seed: %u\n",SETT.seed);
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
     int *R=SortGraph(GRAPH.GF,1);
@@ -509,7 +509,7 @@ void Check(query const* Q)
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) FatalError(GGERR_INVALID_PARAMETER); // k=0: valeur impossible
     if(CHECK.variant.i) printf("- variant: %d\n",CHECK.variant.i);
-    BAR();
+    bar();
 
     // construit, teste, puis libère les tables
     rs_cluster_tables *RT=rs_cluster(GRAPH.GF,k); // construit
@@ -527,7 +527,7 @@ void Check(query const* Q)
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) FatalError(GGERR_INVALID_PARAMETER); // il faut k>0
     if(CHECK.variant.i) printf("- variant: %d\n",CHECK.variant.i);
-    BAR();
+    bar();
 
     // construit, teste, puis libère les tables
     rs_dcr_tables *RT=rs_dcr(GRAPH.GF,k);
@@ -545,7 +545,7 @@ void Check(query const* Q)
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) FatalError(GGERR_INVALID_PARAMETER); // il faut k>0
-    BAR();
+    bar();
 
     // construit, teste, puis libère les tables
     rs_dcr_tables *RT=rs_dcr(GRAPH.GF,k);
@@ -561,7 +561,7 @@ void Check(query const* Q)
     if((CHECK.variant.i<2)&&(0<t)&&(t<2)) FatalError(GGERR_INVALID_PARAMETER); // valeurs impossibles
     if((CHECK.variant.i==2)&&(t<1)) FatalError(GGERR_INVALID_PARAMETER); // valeurs impossibles
     printf("- parameter: %g\n",t);
-    BAR();
+    bar();
 
     // construit, teste, puis libère les tables
     rs_tzrplg_tables *RT=rs_tzrplg(GRAPH.GF,t);
@@ -576,7 +576,7 @@ void Check(query const* Q)
     k=CHECK.param->i[0]; // k=paramètre
     printf("- parameter: %d\n",k); // ici k>=0, toujours
     if(k<0) FatalError(GGERR_INVALID_PARAMETER); // k=0 est possible
-    BAR();
+    bar();
 
     // construit, teste, puis libère les tables
     rs_bc_tables *RT=rs_bc(GRAPH.GF,k); // construit
@@ -593,7 +593,7 @@ void Check(query const* Q)
     k=min(k,GRAPH.GF->n); // pas plus que le nombre de sommets
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<=0) FatalError(GGERR_INVALID_PARAMETER); // k<=0: valeur impossible
-    BAR();
+    bar();
 
     // construit, teste, puis libère les tables
     rs_hdlbr_tables *RT=rs_hdlbr(GRAPH.GF,k);
