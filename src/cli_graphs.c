@@ -133,11 +133,11 @@ static query * PutGraphConfig(GraphConfig conf)
       Q->param[0] /= 2;
 
     } CASE_GRAPH(ngon2) {
-      Q->sparam = strdup(NextArg(""));
+      Q->sparam = strdup(NextArg("s"));
       Q->param[0] = strlen(Q->sparam) / 2 + 1;
       int t = Q->param[0] + 1;
       if (t > PARMAX) REALLOC(Q->param, Q->paramLen = t);
-      for (int k = 1; k <= Q->param[0]; ++k) NextArg("", "%d", &Q->param[k]);
+      for (int k = 1; k <= Q->param[0]; ++k) NextArg("l_i", "%d", &Q->param[k]);
 
     } CASE_GRAPH(rlt) {
       SETT.round = 0;

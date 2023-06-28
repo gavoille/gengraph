@@ -96,13 +96,23 @@ int pgcd(int a, int b)
 
 /*****************************************************
 
-      Fonctions de comparaisons pour les tris
+      Fonctions de comparaison pour les tris
 
-  Attention ! return x-y; ne marche pas toujours, même pour comparer
-  des entiers. Par exemple, x=INT_MAX et y=INT_MIN provoque un
-  dépassement avec x-y. Il est préférable d'utiliser return (x>y) -
-  (x<y); qui marche toujours. Pour les double/float, (int)(x-y) ne
-  marche pas si x,y ∈ [-1,+1].
+  Remarques :
+  - return p - q; est proscrit car peut provoquer un dépassement de capacité.
+    Dans le cas des flottants, (int)(p - q) serait pire puisque ne gère pas
+    les cas où |p - q| < 1.
+  - (p>q) - (q<p) marche toujours, mais est sémantiquement peu agréable
+    (les comparaisons, qui devraient être vues comme des valeurs booléennes,
+    sont utilisées comme des valeurs arithmétiques).
+  - return p<q ? -1 : p>q ? 1 : 0; s'avère être la solution la plus efficace,
+    du moins sur les processeurs modernes. Il y a une instruction processeur
+    qui permet de faire une affectation sous condition, donc aucun saut.
+    Les autres solutions telles que p==q ? 0 : p<q ? -1 : 1 sont légèrement
+    moins efficaces (similaires à (p>q) - (q<p)).
+
+  Quelques autres fonctions de comparaison sont dans util_graph.c
+  et routing_schemes.c.
 
 *****************************************************/
 
@@ -110,7 +120,7 @@ int fcmp_int(int const *P, int const *Q)
 /* Compare deux entiers, pour qsort(). */
 {
   int p=*P, q=*Q;
-  return (p>q) - (p<q);
+  return p<q ? -1 : p>q ? 1 : 0;
 }
 
 int fcmp_int_inv(int const *P, int const *Q)
@@ -123,14 +133,14 @@ int fcmp_double(double const *P, double const *Q)
 /* Compare deux doubles, pour qsort(). */
 {
   double p=*P, q=*Q;
-  return (p>q) - (p<q);
+  return p<q ? -1 : p>q ? 1 : 0;
 }
 
 int fcmp_angle(double const *P, double const *Q)
 /* Compare deux angles <XP,YP> et <XQ,YQ> pour qsort2(). */
 {
   double const p=angle(P[0],P[1]), q=angle(Q[0],Q[1]);
-  return (p>q) - (p<q);
+  return p<q ? -1 : p>q ? 1 : 0;
 }
 
 
@@ -145,7 +155,7 @@ static int fcmp_tabint_internal(int const *P, int const *Q)
 */
 {
   int const p=T_for_fcmp[*P], q=T_for_fcmp[*Q];
-  return (p>q) - (p<q);
+  return p<q ? -1 : p>q ? 1 : 0;
 }
 
 static int fcmp_tabinteq_internal(int const *P, int const *Q)
@@ -157,7 +167,7 @@ static int fcmp_tabinteq_internal(int const *P, int const *Q)
 */
 {
   int p=*P, q=*Q;
-  if(T_for_fcmp[p]==T_for_fcmp[q]) return p-q;
+  if(T_for_fcmp[p]==T_for_fcmp[q]) return p<q ? -1 : p>q ? 1 : 0;
   return T_for_fcmp[p]<T_for_fcmp[q] ? -1 : 1;
 }
 

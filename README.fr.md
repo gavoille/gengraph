@@ -39,10 +39,11 @@ sudo make install
 La cible `install` vous proposera de changer les dossiers de
 destination de l’installation.
 
-Utilisez la cible `uninstall` pour désinstaller le programme.
+La cible `uninstall` permet de désinstaller le programme.
 
-Sur macOS (et éventuellement les autres systèmes basés sur BSD),
-utilisez de préférence `gmake` à la place de `make`.
+Sur macOS et les autres systèmes basés sur BSD, vous obtiendrez
+peut-être de meilleurs résultats en utilisant `gmake` plutôt que
+`make`.
 
 ### Dépendances
 
@@ -61,8 +62,9 @@ de commandes POSIX.
 ### Plateformes
 
 GenGraph a été testé sur :
-- macOS Ventura avec [MacPorts](https://www.macports.org/) (ARM64)
-- GNU/Linux Debian Buster et Manjaro (x86_64)
+- macOS 13 (Ventura) avec [MacPorts](https://www.macports.org/) (ARM64)
+- GNU/Linux Debian 10 (Buster) (x86_64)
+- GNU/Linux Manjaro (x86_64)
 - Windows XP SP3 avec [Cygwin](https://cygwin.org/) (x86)
 - Android 10 avec [Termux](https://termux.dev/) (ARM32)
 

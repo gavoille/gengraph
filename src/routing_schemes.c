@@ -163,11 +163,10 @@ void free_rs_cluster_tables(rs_cluster_tables *X)
 
 
 int fcmp_contigue(contigue const *P, contigue const *Q)
-/*
-  Compare les champs .v d'une structure "contigue" (pour AGMNT).
-*/
+/* Compare les champs .v d'une structure "contigue" (pour AGMNT). */
 {
-  return (P->v>Q->v) - (P->v<Q->v);
+  int p = P->v, q = Q->v;
+  return p<q ? -1 : p>q ? 1 : 0;
 }
 
 

@@ -125,10 +125,12 @@ int ngon(query* Q)
 
 int ngon2(query* Q)
 /*
+  Non documenté dans le manuel, donc potentiellement à finir (TODO).
+
   Utilise i<j.
 
   paramètres:
-  Q->param[0] = s = nombre de segments
+  Q->param[0] = s = nombre de segments, ex: 3
   Q->sparam = mot binaire de longueur 2(s-1), ex: "1100"
   Q->param[i] = nombre d'arêtes du segment entre les points C_{i-1} et C_i, i=1..s
     si >=0, étoile dans le segment i depuis C_{i-1}

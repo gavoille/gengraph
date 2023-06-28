@@ -40,8 +40,8 @@ installation directories.
 
 Use the `uninstall` target to uninstall.
 
-On macOS (and possibly other BSD-based systems), use preferably
-`gmake` instead of `make`.
+On macOS and other BSD-based systems, you may get better results
+using `gmake` instead of `make`.
 
 ### Dependencies
 
@@ -59,8 +59,9 @@ with any POSIX shell.
 ### Target platforms
 
 GenGraph has been compiled and tested on:
-- macOS Ventura with [MacPorts](https://www.macports.org/) (ARM64)
-- GNU/Linux Debian Buster and Manjaro (x86_64)
+- macOS 13 (Ventura) with [MacPorts](https://www.macports.org/) (ARM64)
+- GNU/Linux Debian 10 (Buster) (x86_64)
+- GNU/Linux Manjaro (x86_64)
 - Windows XP SP3 with [Cygwin](https://cygwin.org/) (x86)
 - Android 10 with [Termux](https://termux.dev/) (ARM32)
 

@@ -308,9 +308,14 @@ graph * LineGraph(graph const * rootG)
 }
 
 
-/*static void LineGraphSpecCases(void)
+static void LineComponentSpecCase(graph const * lineG, int lineNode1, int lineNode2, int nbNeighOfBoth, int neighOfBoth[])
+/*
+  Gère les cas particuliers de l'algorithme ILIGRA.
+  Non encore implémenté...
+*/
 {
-}*/
+  printf("(-check invlinegraph : cas non traité)\n");
+}
 
 static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGraph,
     int nbDecEnds[], couple linesEnds[], int * nbRootNodes, int nodesBufs[][lineG->n], bits_t bitsBufs[][BITNSLOTS(lineG->n)],
@@ -358,51 +363,61 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
       BITSET(isNeighOfBoth, lineNode3);
       neighOfBoth[nbNeighOfBoth] = lineNode3;
       ++nbNeighOfBoth;
-    } else if (lineNode3 != lineNode2) { // nœud voisin de lineNode1 mais pas de lineNode2
+    } else { // nœud voisin de lineNode1 mais pas de lineNode2
       BITSET(isNeighOfOne, lineNode3);
-      firstEndFound(lineNode3, rootNode2);
+      if (lineNode3 != lineNode2) {
+        firstEndFound(lineNode3, rootNode2);
+      }
     }
   }
 
   if (nbNeighOfBoth >= 1) {
-    int neigh; // indice dans neighOfBoth d'un nœud-ligne qui serait incident à rootNode2 (plutôt qu'à rootNode1)
+    int neigh = nbNeighOfBoth; // indice dans neighOfBoth d'un nœud-ligne qui serait incident à rootNode2 (plutôt qu'à rootNode1)
     if (nbNeighOfBoth <= 2) {
-      // s'il n'y en a que deux, il doit avoir plus de trois voisins tous voisins de lineNode1 ou lineNode2
+      // s'il n'y en a que deux, il a au moins 5 voisins et ils sont tous également voisins de lineNode1 ou lineNode2
       for (neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
         int lineNode3 = neighOfBoth[neigh], nbNeigh = lineG->d[lineNode3];
+        if (nbNeigh < 5) goto not_between_both1;
         for (int neigh2 = 0; neigh2 < lineG->d[lineNode3]; ++neigh2) {
           int lineNode4 = lineG->L[lineNode3][neigh2];
           if (!BITTEST(isNeighOfOne, lineNode4)) {
             goto not_between_both1;
           }
-          if (lineNode4 == lineNode1 || lineNode4 == lineNode2) {
-            --nbNeigh;
-          }
-        }
-        if (nbNeigh >= 3) break; // trouvé
-      not_between_both1: ;
-      }
-      if (neigh >= nbNeighOfBoth) {
-        printf("(-check invlinegraph : cas non traité)\n");
-        //LineGraphSpecCases(H, node1, node2, lineNode3);
-      }
-    } else {
-      // s'il y en a au moins trois, il doit n'avoir aucun voisin commun avec à la fois lineNode1 et lineNode2
-      for (neigh = 0; neigh < nbNeighOfBoth; ++neigh) { // n'a pas la bonne complexité !!!!
-        int lineNode3 = neighOfBoth[neigh];
-        for (int neigh2 = 0; neigh2 < lineG->d[lineNode3]; ++neigh2) {
-          if (BITTEST(isNeighOfBoth, lineG->L[lineNode3][neigh2])) {
-            goto not_between_both2;
-          }
         }
         break; // trouvé
-      not_between_both2: ;
+      not_between_both1: ;
+      }
+      if (neigh >= nbNeighOfBoth) { // non trouvé : cas particulier
+        LineComponentSpecCase(lineG, lineNode1, lineNode2, nbNeighOfBoth, neighOfBoth);
+      }
+    } else {
+      // s'il y en a au moins trois, il n'est connecté à aucun des autres voisins communs à lineNode1 et lineNode2,
+      // qui forment une clique
+      bits_t * isInClique = bitsBufs[2];
+      memset(isInClique, 0, sizeof(*bitsBufs));
+      int lineNode3 = neighOfBoth[0]; // on commence par étudier le premier
+      bool firstIsInClique = false;
+      for (int neigh2 = 0; neigh2 < lineG->d[lineNode3]; ++neigh2) {
+        int lineNode4 = lineG->L[lineNode3][neigh2];
+        if (BITTEST(isNeighOfBoth, lineNode4)) {
+          firstIsInClique = true; // il est connecté à un autre voisin : il est dans la clique
+          BITSET(isInClique, lineNode4); // on marque tous les nœuds de la clique
+        }
+      }
+      if (!firstIsInClique) {
+        neigh = 0; // trouvé
+      } else {
+        for (neigh = 1; neigh < nbNeighOfBoth; ++neigh) {
+          if (!BITTEST(isInClique, neighOfBoth[neigh])) {
+            break; // trouvé
+          }
+        }
       }
     }
     if (neigh < nbNeighOfBoth) { // trouvé
       int lineNode3 = neighOfBoth[neigh];
       firstEndFound(lineNode3, rootNode2);
-      BITCLEAR(isNeighOfBoth, lineNode3);
+      BITCLEAR(isNeighOfBoth, lineNode3); // on retire le nœud de l'ensemble pour ne garder que la clique
       --nbNeighOfBoth;
       SWAP(neighOfBoth[neigh], neighOfBoth[nbNeighOfBoth]);
     }
@@ -474,7 +489,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   typedef int int_for_nodes[lineG->n];
   typedef bits_t bit_for_nodes[BITNSLOTS(lineG->n)];
   NALLOC(int_for_nodes, nodesBufs, checkIsLineGraph ? 4 : 3);
-  NALLOC(bit_for_nodes, bitsBufs, 2); // pour plus de simplicité, on alloue plusieurs tableaux d'un coup
+  NALLOC(bit_for_nodes, bitsBufs, 3); // pour plus de simplicité, on alloue plusieurs tableaux d'un coup
   graph * rootG = NULL;
   int nbRootNodes = 0;
   int * nbDecEnds = nodesBufs[0]; // nombre d'extrémités identifiées (décidées) dans le graphe racine

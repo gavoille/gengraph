@@ -5,6 +5,8 @@ extern inline list *new_list(void);
 extern inline list *Insert(list *p, int v, int t);
 
 
+/* Fonctions de comparaisons pour les tris, voir la section correspondante dans util.c */
+
 int fcmp_point(point const *P, point const *Q)
 /* Compare deux points, pour qsort(). */
 {
@@ -45,7 +47,7 @@ int fcmp_graphid(graph *const *P, graph *const *Q)
 */
 {
   int const p=(*P)->id, q=(*Q)->id;
-  return (p>q) - (p<q);
+  return p<q ? -1 : p>q ? 1 : 0;
 }
 
 int fcmp_stretch(triplet const *P, triplet const *Q)
@@ -55,12 +57,12 @@ int fcmp_stretch(triplet const *P, triplet const *Q)
 */
 {
   int const p=P->x*Q->y, q=P->y*Q->x;
-  return (p>q) - (p<q);
+  return p<q ? -1 : p>q ? 1 : 0;
 }
 
 int fcmp_edge(edge const *e1, edge const *e2)
 /* Comparaison du poids de deux arêtes pour qsort(). */
 {
   double const x = e1->w, y = e2->w;
-  return (x>y) - (x<y);
+  return x<y ? -1 : x>y ? 1 : 0;
 }
