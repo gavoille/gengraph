@@ -827,10 +827,8 @@ OPTIONS
 
             Affiche, au format simple seulement, le graphe racine (/'/root
             graph/'/) dont le graphe est adjoint, s'il y en a un et un
-            seul. Le graphe complet à trois sommets K₃ est le seul graphe
-            adjoint à avoir plusieurs graphes racines : lui-même et
-            l'étoile à 3 branches (aussi appelée graphe biparti complet
-            K₁,₃ /!\ou encore « cloe » (à vérifier)/!\).
+            seul. Le graphe en entrée doit être simple et non orienté
+            (et le graphe en sortie le sera donc aussi).
 
             La fonction utilise l'algorithme Iligra, en O(n+m) où n est
             le nombre de sommets du graphe à traiter et m est son nombre
@@ -841,6 +839,15 @@ OPTIONS
             graphe racine, ce qui la rend beaucoup plus rapide : O(n).
             Un graphe sera alors fourni en sortie dans tous les cas, même
             si le graphe d'entrée n'est pas un graphe adjoint.
+
+            Le triangle (graphe complet K₃, cycle C₃) est le seul graphe
+            adjoint à avoir plusieurs graphes racines : lui-même et la
+            griffe (/'/claw/'/, étoile à 3 branches, aussi appelée graphe
+            biparti complet K₁,₃). Les graphes ayant un seul graphe racine
+            ont notamment la propriété de ne pas contenir la griffe comme
+            graphe induit.
+
+            Voir aussi le graphe [[line-graph]].
 
 ....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètres>]``
 

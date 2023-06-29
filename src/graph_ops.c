@@ -259,14 +259,14 @@ graph * LineGraph(graph const * rootG)
       int j = rootG->L[i][neigh2];
       if (!rootG->sym || i < j || (i == j && (oddLoop = !oddLoop))) {
         edges[edgeNum] = (couple){ i, j };
+        assert(incident[i].nbEdges < rootG->d[i]);
+        incident[i].edges[incident[i].nbEdges] = edgeNum;
+        ++incident[i].nbEdges;
         if (rootG->sym) { // si la symétrie n'est pas parfaite (graphe non simple), il y aura surement un plantage…
-          assert(incident[i].nbEdges < rootG->d[i]);
-          incident[i].edges[incident[i].nbEdges] = edgeNum;
-          ++incident[i].nbEdges;
+          assert(incident[j].nbEdges < rootG->d[j]);
+          incident[j].edges[incident[j].nbEdges] = edgeNum;
+          ++incident[j].nbEdges;
         }
-        assert(incident[j].nbEdges < rootG->d[j]);
-        incident[j].edges[incident[j].nbEdges] = edgeNum;
-        ++incident[j].nbEdges;
         ++edgeNum;
       }
     }

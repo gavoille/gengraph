@@ -19,14 +19,18 @@ enum {
 typedef struct {
   cstring name;
   adjacency_t * adjFct;
-  int nbFixedInts; int * iParams;
-  int nbUserInts, userIntsFirstIndex;
-  int nbFloats; double * dParams;
+
+  int nbFixedInts; int * iParams; // valeurs fixes déterminées par une liste entre parenthèses « (1, 2, 3, ...) » pour Q->param
+  int nbUserInts, userIntsFirstIndex; // nombre d'entiers à prendre sur la ligne de commande, et leur position dans Q->param
+  int nbFloats; double * dParams; // valeurs fixes fournies par « D_PARAMS(1.2, 3.4, ...) » pour Q->dparam
+
+  // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
   bool directed;
   int loop;
   bool negate, pos;
   double delEdges;
   int XYtype;
+
   bool special; // sert surtout comme commentaire
 } GraphConfig;
 
@@ -40,7 +44,7 @@ static query * PutGraphConfig(GraphConfig conf)
     memcpy(Q->param + conf.nbUserInts, conf.iParams, sizeof(*Q->param) * conf.nbFixedInts);
   } else {
     memcpy(Q->param, conf.iParams, sizeof(*Q->param) * conf.userIntsFirstIndex);
-    memcpy(Q->param + conf.userIntsFirstIndex + conf.nbUserInts, conf.iParams,
+    memcpy(Q->param + conf.userIntsFirstIndex + conf.nbUserInts, conf.iParams + conf.userIntsFirstIndex,
       sizeof(*Q->param) * (conf.nbFixedInts - conf.userIntsFirstIndex));
   }
   if (conf.nbFloats > 0) memcpy(Q->dparam, conf.dParams, sizeof(*Q->dparam) * conf.nbFloats);
@@ -283,6 +287,8 @@ alk2Done: ;
 
 query * ParseGraphArgs(void)
 {
+  // Ces macros permettent de décrire facilement les GraphConfig voulues, la structure étant documentée plus haut
+
   #define GRAPH_ALIAS(name, adjFct, iParams, ...) \
     { #name, &adjFct, sizeof((int[]){ va_args(iParams) }) / sizeof(int), (int[]){ va_args(iParams) }, __VA_ARGS__ }
   #define GRAPH_CONF(name, ...) GRAPH_ALIAS(name, name, __VA_ARGS__)
