@@ -827,8 +827,9 @@ OPTIONS
 
             Affiche, au format simple seulement, le graphe racine (/'/root
             graph/'/) dont le graphe est adjoint, s'il y en a un et un
-            seul. Le graphe en entrée doit être simple et non orienté
-            (et le graphe en sortie le sera donc aussi).
+            seul (dans le cas contraire, avec [[``-checkalgo``]], un graphe
+            vide est néanmoins ajouté sur la pile). L'algorithme ne prend
+            en charge que les graphes simples non orientés.
 
             La fonction utilise l'algorithme Iligra, en O(n+m) où n est
             le nombre de sommets du graphe à traiter et m est son nombre

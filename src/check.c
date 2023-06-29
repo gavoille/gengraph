@@ -494,6 +494,7 @@ void Check(query const* Q)
   case CHECK_INVLINEGRAPH: {
     if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, "-check invlinegraph");
     CHECK.G = RootOfLineGraph(GRAPH.GF, !(CHECK.variant.i & 1));
+    if (CHECK.G == NULL) CHECK.G = new_graph(0);
   } break;
 
   #define RS_NI_FP "name-independent, fixed-port model"
