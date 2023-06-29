@@ -3575,7 +3575,7 @@ GRAPHES
          𝛼 = 231/512 ≃ 45 %. Le stretch maximum est environ 1.455 réalisé
          entre les sommets u=p+30 % et v=3p-20 %.
 
-....  ngon2 s l_1 ... l_k
+....  ngon2 s l_1 … l_k
 
          Triangulation d'un n-gon régulier ayant des demi-lunes
          périphériques de longueurs l_1,...,l_k. Le paramètre s est un

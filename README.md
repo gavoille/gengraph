@@ -76,6 +76,20 @@ DEBUGGER="lldb -o" ./gengraph.sh backtrace <what makes it crash>...
 
 ## Various tools
 
+### Bash completion
+
+A program is provided to get basic completion (graph names, as well
+as first-level and second-level options) with Bash. This feature can
+be enabled with the following command:
+```
+. tools/bash-completion.sh _build/ [<gengraph>]
+```
+
+`_build/` may be replaced with another folder name where the program
+`tools/bash-completion` is located. The second parameter may be
+given to specify which command the completion should be invoked for,
+`gengraph` being the default.
+
 ### Working with a single source file
 
 ```

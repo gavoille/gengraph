@@ -34,7 +34,7 @@ shEsc = $(1)='$(subst ','\'',$($(1)))'
 
 .SILENT:
 
-all: release doc-html
+all: release doc-html _build/tools/bash-completion
 
 release debug: bin
 bin: $(BINDIR)/gengraph $(MANUAL:%=$(BINDIR)/%)
@@ -76,8 +76,8 @@ _build/gengraph.pdf: _build/gengraph_base.pdf
 	title=`head -1 MANUAL.txt` && title=$${title%% [–(]*}
 	gs -q -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -sOutputFile=$@ -c "[ /Title ($$title) /DOCINFO pdfmark" -f $<
 
-_build/tools/generate-html-manual: CFLAGS += -iquote src
-_build/tools/generate-html-manual: $(OBJDIR)/manual_parsing.o
+_build/tools/generate-html-manual _build/tools/bash-completion: CFLAGS += -iquote src
+_build/tools/generate-html-manual _build/tools/bash-completion: $(OBJDIR)/manual_parsing.o
 _build/tools/%: tools/%.c | _build/tools/
 	echo "Compiling $@... Command is: $(LINK.c) $^ $(LDLIBS) -o $@"
 	$(LINK.c) $^ $(LDLIBS) -o $@
