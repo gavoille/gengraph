@@ -69,7 +69,7 @@ inline bool is_ul_start(int indent, cstring line)
 
 
 int replace(ReplacementState * state, ReplacementData const * data);
-string replace_all(cstring src, string dest, ReplacementData const * data);
+parser_buf replace_all(cstring text, ReplacementData const * data);
 
 parser_buf gen_id(cstring text);
 

@@ -262,8 +262,7 @@ void HelpAPropos(void)
       }
       isInHeading = false;
     }
-    parser_buf strippedText;
-    replace_all(line.s, strippedText.s, &remove_delimiters);
+    parser_buf strippedText = replace_all(line.s, &remove_delimiters);
     if (strstr(strippedText.s, CLI.curArg) != NULL && lastHeadingPos[3] >= 0) {
       for (headingLevel = 3; headingLevel < heading_levels_nb && lastHeadingPos[headingLevel + 1] >= 0; ++headingLevel) {
         if (!alreadyShown[headingLevel]) {

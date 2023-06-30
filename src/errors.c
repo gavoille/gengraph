@@ -3,7 +3,10 @@
 
 
 void Error(int errorCode, ...)
-/* Affiche l'erreur et termine avec exit(). */
+/*
+  Affiche l'erreur avec fprintf(stderr, texte, ...).
+  Les bons paramètres doivent être fournis.
+*/
 {
   static cstring const messages[] = {
     [GGERR_UNKNOWN_OPTION] =

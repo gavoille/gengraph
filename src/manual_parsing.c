@@ -157,18 +157,18 @@ int replace(ReplacementState * state, ReplacementData const * data)
   return -1;
 }
 
-string replace_all(cstring src, string dest, ReplacementData const * data)
+parser_buf replace_all(cstring text, ReplacementData const * data)
 {
-  ReplacementState state = { src, dest };
+  parser_buf buf;
+  ReplacementState state = { text, buf.s };
   while (replace(&state, data) >= 0) {}
-  return dest;
+  return buf;
 }
 
 
 parser_buf gen_id(cstring text)
 {
-  parser_buf buf;
-  replace_all(text, buf.s, &remove_delimiters);
+  parser_buf buf = replace_all(text, &remove_delimiters);
   int pos_out = 0, depth = 0, last_open_pos;
   bool in_alternative = false;
   // On supprime toutes les parties entre [] <> () ou après |.
@@ -218,9 +218,7 @@ parser_buf gen_id(cstring text)
   }
   buf.s[pos_out] = '\0';
   InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
-  parser_buf id;
-  replace_all(buf.s, id.s, &id_repl_data);
-  return id;
+  return replace_all(buf.s, &id_repl_data);
 }
 
 

@@ -18,16 +18,12 @@ static InitReplacementData(delimiters, (
 parser_buf escape_html(cstring text)
 {
   InitReplacementData(entities, ({ "&", "&amp;" }, { "<", "&lt;" }, { "\"", "&quot;" }));
-  parser_buf buf;
-  replace_all(text, buf.s, &entities);
-  return buf;
+  return replace_all(text, &entities);
 }
 
 parser_buf html_preprocessor(cstring text)
 {
-  parser_buf buf;
-  replace_all(text, buf.s, &delimiters);
-  return buf;
+  return replace_all(text, &delimiters);
 }
 
 parser_buf gen_html_id(cstring text)
@@ -259,8 +255,7 @@ void print_history(FILE * history)
       } else {
         *ending_colon = '\0';
       }
-      parser_buf stripped_line, id_part = { "" };
-      replace_all(line.s + indent, stripped_line.s, &remove_delimiters);
+      parser_buf stripped_line = replace_all(line.s + indent, &remove_delimiters), id_part = {};
       sscanf(stripped_line.s, "%[^,;: \t]", id_part.s);
       printf("    <h3 id=\"%s\">%s</h3>\n", gen_html_id(id_part.s).s, html_preprocessor(line.s + indent).s);
     } else if (check_and_print_pre(history, indent, line)) {

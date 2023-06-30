@@ -82,13 +82,19 @@ A program is provided to get basic completion (graph names, as well
 as first-level and second-level options) with Bash. This feature can
 be enabled with the following command:
 ```
-. tools/bash-completion.sh _build/ [<gengraph>]
+source tools/bash-completion.sh _build/ [gengraph]
 ```
 
 `_build/` may be replaced with another folder name where the program
-`tools/bash-completion` is located. The second parameter may be
-given to specify which command the completion should be invoked for,
-`gengraph` being the default.
+`tools/bash-completion` is located. It will search for `MANUAL.txt`
+in its parent directory. The second parameter may be given to specify
+which command the completion should be invoked for, `gengraph` being
+the default.
+
+There is no official procedure to install the feature (because it is
+not mature enough). The correct folder to put it in would be
+`$prefix/share/bash-completion` (subfolders: `completions` for the
+script and `helpers` for the program).
 
 ### Working with a single source file
 

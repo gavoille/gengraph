@@ -85,13 +85,19 @@ Un programme est fourni pour avoir une complétion basique (noms de
 graphes, options de premier niveau et de deuxième niveau) avec Bash.
 Cette complétion peut être activée avec la commande suivante :
 ```
-. tools/bash-completion.sh _build/ [<gengraph>]
+source tools/bash-completion.sh _build/ [gengraph]
 ```
 
 `_build/` peut être remplacé par un autre nom de dossier où trouver le
-programme `tools/bash-completion`. Le deuxième paramètre, facultatif,
-est le nom de la commande pour laquelle cette complétion doit être
-invoquée, par défaut `gengraph`.
+programme `tools/bash-completion`. Celui-ci cherchera le fichier
+`MANUAL.txt` dans son dossier parent. Le deuxième paramètre,
+facultatif, est le nom de la commande pour laquelle cette complétion
+doit être invoquée, par défaut `gengraph`.
+
+Il n’y a pas de procédure officielle pour installer la fonctionnalité
+(parce qu’elle n’est pas mature). Le bon dossier où la placer serait
+`$prefix/share/bash-completion` (sous-dossiers `completions` pour le
+script et `helpers` pour le programme).
 
 ### Travailler avec un seul fichier source
 

@@ -23,10 +23,15 @@ else
 	CFLAGS += -Og -g
 endif
 
-INSTALL_PREFIX = /usr/local
-INSTALL_BINPATH = $(INSTALL_PREFIX)/bin/gengraph
-INSTALL_DATAPATH = $(INSTALL_PREFIX)/share/gengraph/
-INSTALL_DOCPATH = $(INSTALL_PREFIX)/share/doc/gengraph/
+# GNU standard variables
+prefix = /usr/local
+bindir = $(prefix)/bin
+datarootdir = $(prefix)/share
+datadir = $(datarootdir)
+docdir = $(datarootdir)/doc/gengraph/
+# Non-standard
+binpath = $(bindir)/gengraph
+ourdatadir = $(datadir)/gengraph/
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
@@ -131,82 +136,83 @@ install: all
 		str="$${1//\\/\\\\}"
 		echo "$${str//\"/\\\"}"
 	}
-	$(call shEsc,INSTALL_BINPATH) $(call shEsc,INSTALL_DATAPATH) $(call shEsc,INSTALL_DOCPATH)
+	$(call shEsc,binpath) $(call shEsc,ourdatadir) $(call shEsc,docdir)
 	$(call shEsc,DESTDIR) PWD='$(subst ','\'',$(CURDIR))'
 	[ "$$DESTDIR" ] && DESTDIR="$$DESTDIR"/
 	echo
-	if [ ! "$(if $(INSTALL_USE_RELATIVE),y,)" -a \( "$${INSTALL_BINPATH:0:1}" != / -o "$${INSTALL_DATAPATH:0:1}" != / -o "$${INSTALL_DOCPATH:0:1}" != / \) ]; then
+	if [ ! "$(if $(portable_install),y,)" -a \( "$${binpath:0:1}" != / -o "$${ourdatadir:0:1}" != / -o "$${docdir:0:1}" != / \) ]; then
 		echo "Some of your installation paths seem not to be absolute."
 		if confirm "Do you want them to be prepended with \$$PWD?"; then
-			[ "$${INSTALL_BINPATH:0:1}" = "/" ] || INSTALL_BINPATH="$$PWD/$$INSTALL_BINPATH"
-			[ "$${INSTALL_DATAPATH:0:1}" = "/" ] || INSTALL_DATAPATH="$$PWD/$$INSTALL_DATAPATH"
-			[ "$${INSTALL_DOCPATH:0:1}" = "/" ] || INSTALL_DOCPATH="$$PWD/$$INSTALL_DOCPATH"
+			[ "$${binpath:0:1}" = "/" ] || binpath="$$PWD/$$binpath"
+			[ "$${ourdatadir:0:1}" = "/" ] || ourdatadir="$$PWD/$$ourdatadir"
+			[ "$${docdir:0:1}" = "/" ] || docdir="$$PWD/$$docdir"
 		fi
 	fi
-	LANG_1=$${LANG%%.*} LANG_2=$${LANG%%_*}
-	DOC_FILES=_build/gengraph.html
+	lang1=$${LANG%%.*} lang2=$${LANG%%_*} # With LANG=fr_FR.utf8 then lang1=fr_FR and lang2=fr
+	docFiles=_build/gengraph.html
 	for file in README.md LICENSE.md; do
-		file1="$${file%.*}.$$LANG_1.$${file##*.}"
-		file2="$${file%.*}.$$LANG_2.$${file##*.}"
+		file1="$${file%.*}.$$lang1.$${file##*.}"
+		file2="$${file%.*}.$$lang2.$${file##*.}"
 		if [ -f "$$file1" ]; then
-			DOC_FILES="$$DOC_FILES $$file1"
+			docFiles="$$docFiles $$file1"
 		elif [ -f "$$file2" ]; then
-			DOC_FILES="$$DOC_FILES $$file2"
+			docFiles="$$docFiles $$file2"
 		else
-			DOC_FILES="$$DOC_FILES $$file"
+			docFiles="$$docFiles $$file"
 		fi
 	done
 	echo "Installation configuration:"
-	echo "   _build/gengraph --> $$DESTDIR$$INSTALL_BINPATH"
-	echo "   Data ($(MANUAL)) --> $$DESTDIR$$INSTALL_DATAPATH"
-	echo "   Documentation ($$DOC_FILES) --> $$DESTDIR$$INSTALL_DOCPATH"
-	echo "   Use relative paths from program: $(if $(INSTALL_USE_RELATIVE),yes,no)"
+	echo "   _build/gengraph --> $$DESTDIR$$binpath"
+	echo "   Data ($(MANUAL)) --> $$DESTDIR$$ourdatadir"
+	echo "   Documentation ($$docFiles) --> $$DESTDIR$$docdir"
+	echo "   Use relative paths from program: $(if $(portable_install),yes,no)"
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
-		mkdir -p "`dirname "$$DESTDIR$$INSTALL_BINPATH"`" &&
-			binDir=`dirname $$INSTALL_BINPATH` &&
-			pathToRoot=`realpath --relative-to="$$DESTDIR$$binDir" "$(if $(DESTDIR),$$DESTDIR,.)"` &&
-			ESC_PATHTOROOT=`cEsc "$$pathToRoot"` &&
-			ESC_BINPATH=`cEsc "$$INSTALL_BINPATH"` ESC_DATAPATH=`cEsc "$$INSTALL_DATAPATH"` ESC_DOCPATH=`cEsc "$$INSTALL_DOCPATH"` &&
-			echo "char const * PATH_TO_ROOT = \"$$ESC_PATHTOROOT\"," \
-				"* BIN_PATH = \"$$ESC_BINPATH\", * DATA_PATH = \"$$ESC_DATAPATH\", * DOC_PATH = \"$$ESC_DOCPATH\";" \
-				"_Bool PATHS_ARE_RELATIVE = $(if $(INSTALL_USE_RELATIVE),1,0);" |
-				$(LINK.c) $(filter-out $(OBJDIR)/config.o,$(OBJ)) -x c - $(LDLIBS) `_build/tools/dependencies --libs` -o "$$DESTDIR$$INSTALL_BINPATH"
+		mkdir -p "`dirname "$$DESTDIR$$binpath"`" &&
+			bindir=`dirname "$$binpath"` &&
+			pathToRoot=`realpath --relative-to="$$DESTDIR$$bindir" "$(if $(DESTDIR),$$DESTDIR,.)"` &&
+			esc_pathToRoot=`cEsc "$$pathToRoot"` &&
+			esc_binPath=`cEsc "$$binpath"` esc_dataPath=`cEsc "$$ourdatadir"` esc_docPath=`cEsc "$$docdir"` &&
+			echo "#include <stdbool.h>"$$'\n' \
+				"char const * PATH_TO_ROOT = \"$$esc_pathToRoot\", " \
+				"* BIN_PATH = \"$$esc_binPath\", * DATA_PATH = \"$$esc_dataPath\", * DOC_PATH = \"$$esc_docPath\";"$$'\n' \
+				"bool PATHS_ARE_RELATIVE = $(if $(portable_install),true,false);" |
+				$(LINK.c) $(filter-out $(OBJDIR)/config.o,$(OBJ)) -x c - $(LDLIBS) `_build/tools/dependencies --libs` -o "$$DESTDIR$$binpath"
 		echo "Creating directories and copying files..."
-		mkdir -p "$$DESTDIR$$INSTALL_DATAPATH" &&
-			cp $(MANUAL) "$$DESTDIR$$INSTALL_DATAPATH"
-		mkdir -p "$$DESTDIR$$INSTALL_DOCPATH" &&
-			cp $$DOC_FILES "$$DESTDIR$$INSTALL_DOCPATH"
+		mkdir -p "$$DESTDIR$$ourdatadir" &&
+			cp $(MANUAL) "$$DESTDIR$$ourdatadir"
+		mkdir -p "$$DESTDIR$$docdir" &&
+			cp $$docFiles "$$DESTDIR$$docdir"
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as one of these:"
-		echo "   $(MAKE) install INSTALL_PREFIX=/usr"
-		echo "   $(MAKE) install DESTDIR=gengraph_portable INSTALL_USE_RELATIVE=yes_please INSTALL_PREFIX=."
-		echo "   $(MAKE) install DESTDIR=gengraph_portable INSTALL_USE_RELATIVE=oh_yes_again \\"
-		echo "      INSTALL_BINPATH=gengraph INSTALL_DATAPATH=. INSTALL_DOCPATH=."
+		echo "   $(MAKE) install prefix=~/.local"
+		echo "   $(MAKE) install DESTDIR=gengraph_portable portable_install=yes_please prefix=."
+		echo "   $(MAKE) install DESTDIR=gengraph_portable portable_install=oh_yes_again \\"
+		echo "      binpath=gengraph ourdatadir=. docdir=."
 		echo "   $(MAKE) install DESTDIR=some_other_root"
 	fi
 	echo
 
 uninstall:
-	$(call shEsc,INSTALL_BINPATH) $(call shEsc,INSTALL_DATAPATH) $(call shEsc,INSTALL_DOCPATH)
+	$(call shEsc,binpath) $(call shEsc,ourdatadir) $(call shEsc,docdir)
 	$(call shEsc,DESTDIR)
 	[ "$$DESTDIR" ] && DESTDIR="$$DESTDIR"/
 	echo
 	echo "Uninstallation configuration:"
-	echo "   Remove $$DESTDIR$$INSTALL_BINPATH"
-	echo "   Remove directory $$DESTDIR$$INSTALL_DATAPATH"
-	echo "   Remove directory $$DESTDIR$$INSTALL_DOCPATH"
+	echo "   Remove $$DESTDIR$$binpath"
+	echo "   Remove directory $$DESTDIR$$ourdatadir"
+	echo "   Remove directory $$DESTDIR$$docdir"
 	echo -n "Proceed [y/N]? "
 	confirm=`head -1`
 	echo
 	if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
-		$(RM) "$$DESTDIR$$INSTALL_BINPATH"
-		$(RM) -r "$$DESTDIR$$INSTALL_DATAPATH"
-		$(RM) -r "$$DESTDIR$$INSTALL_DOCPATH"
+		$(RM) "$$DESTDIR$$binpath"
+		$(RM) -r "$$DESTDIR$$ourdatadir"
+		$(RM) -r "$$DESTDIR$$docdir"
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"
-		echo "   $(MAKE) uninstall INSTALL_PREFIX=/usr"
+		echo "   $(MAKE) uninstall prefix=~/.local"
 	fi
 	echo
