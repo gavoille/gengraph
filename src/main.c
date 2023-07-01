@@ -127,6 +127,4 @@ int main(int argc, cstring argv[])
     free_query(Qstack[Qcur]);
     --Qcur;
   }
-
-  TopChrono(-1); // libère tous les chronos
 }

@@ -449,7 +449,7 @@ HISTORIQUE
       - [[``-variant <v>``]] n'affecte plus que les fonctions d'adjacence des
         classes de graphes. Pour les algorithmes, il faut utiliser les
         écritures ``-algo variant <v>`` et ``-check variant <v>``.
-      - Nouveaux algorithmes : [[``-algo linegraph``]], [[``-algo invlinegraph``]].
+      - Nouvel algorithme : [[``-algo linegraph``]].
 
       Formats :
       - [[load]] lit maintenant correctement les graphes sur l'entrée
@@ -487,7 +487,7 @@ HISTORIQUE
       - Ajout de cibles ``install`` et ``uninstall`` dans le ``Makefile``
         permettant d'installer et de désinstaller GenGraph.
 
-      Aide :
+      Aide et interactivité :
       - L'aide intégrée et l'aide HTML utilisent un noyau commun en
         langage C pour l'analyse et le traitement.
       - Ajout de couleurs dans l'aide intégrée.

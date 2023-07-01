@@ -81,10 +81,11 @@ void Error(int errorCode, ...)
       "le graphe doit comporter au moins une arête.",
     [GGERR_NO_FAST_VARIANT] =
       "la variante ``-fast`` n'est pas implémentée pour le graphe ''%s''.",
-    [GGERR_CHECKONLY_WRONG_OPTION] =
-      "l'option ``%s`` ne peut pas être appliquée à un graphe « checkonly ».",
-    [GGERR_CHECKONLY_WRONG_CONSUMPTION] =
-      "tentative de consommer un graphe « checkonly » autrement qu'avec une option ``-algo``, ``-check`` ou ``-gen``.",
+    [GGERR_INITONLY_WRONG_OPTION] =
+      "l'option ``%s`` ne peut pas être appliquée à un graphe en mode « initialisation seulement ».",
+    [GGERR_INITONLY_WRONG_CONSUMPTION] =
+      "tentative de consommer un graphe en mode « initialisation seulement »\n"
+      "   autrement qu'avec une option ``-algo``, ``-check`` ou ``-gen``.",
     [GGERR_NONEXISTING_VERTEX] =
       "sommet n'appartenant pas au graphe.",
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =
@@ -108,7 +109,7 @@ void Error(int errorCode, ...)
     [GGERR_CANNOT_FORK_PROCESS] =
       "impossible de démarrer un autre programme (nécessaire pour ``%s``).",
     [GGERR_CANNOT_LAUNCH_PROGRAM] =
-      "impossible de lancer le programme ``%s`` (introuvable, accès non autorisé…).",
+      "impossible de lancer le programme ``%s`` (causes possibles : introuvable, accès non autorisé…).",
     [GGERR_PROCESS_RETURN_CODE] =
       "processus enfant ``%s`` terminé avec le code d'erreur %d.",
 

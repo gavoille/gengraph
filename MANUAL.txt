@@ -1,4 +1,4 @@
-GenGraph v6.0a (juin 2023) – © Cyril Gavoille
+GenGraph v6.0a (juin 2023) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/sylchiron/gengraph]]]
 
 
@@ -263,7 +263,7 @@ OPTIONS
 ....  ``-help|? [<terme>]``
 ....  ``[-<option>|<graphe>] [<paramètre>]... ?``
 
-         Affiche l'aide intégrée, lue depuis le fichier MANUAL.txt.
+         Affiche l'aide intégrée, lue depuis le fichier ``MANUAL.txt``.
          Si ``terme`` est précisé, alors les options et noms de graphe
          contenant ``terme`` sont affichés. La variante ``[option|graphe] ?``
          affiche une aide détaillée sur une option ou un graphe précis.
@@ -293,7 +293,7 @@ OPTIONS
 
          Affiche la liste des graphes qu'il est possible de générer et
          leurs paramètres, avec les catégories. La liste est extraite
-         du fichier MANUAL.txt.
+         du fichier ``MANUAL.txt``.
 
          Tout comme pour [[``-help``]], ``less`` est sollicité.
 
@@ -304,16 +304,16 @@ OPTIONS
 
 ....  ``-version``
 
-         Affiche la version actuelle du générateur, extraite du fichier
-         MANUAL.txt.
+         Affiche des informations sur la version de GenGraph installée,
+         extraites du fichier ``MANUAL.txt``.
 
 ....  ``-html``
 
          Utilise l'aide HTML plutôt que l'aide intégrée pour les options
-         ``-help|? [<terme>]``, ``-list`` et les paramètres incorrects
-         (la variable d'environnement ``URL_OPENER`` peut être définie
+         ``-help|? [<terme>]``, ``-list`` et les paramètres incorrects.
+         La variable d'environnement ``URL_OPENER`` peut être définie
          pour déterminer le programme auquel fournir le chemin vers le
-         fichier).
+         fichier.
 
    REQUÊTES
 
@@ -394,7 +394,7 @@ OPTIONS
 
 ....  ``-star <n>``
 
-         [Ne fonctionne plus depuis la v4.5. Sera rétabli ultérieurement.]
+         /!\[Ne fonctionne plus depuis la v4.5. Sera rétabli ultérieurement.]/!\
 
          Ajoute n sommets pendants (c-à-d de degré 1) aux sommets du graphe.
          Si n>0, alors ``n`` représente le nombre total de sommets ajoutés,
@@ -404,7 +404,7 @@ OPTIONS
 
 ....  ``-apex <n>``
 
-         [Ne fonctionne plus depuis la v4.5. Sera rétabli ultérieurement.]
+         /!\[Ne fonctionne plus depuis la v4.5. Sera rétabli ultérieurement.]/!\
 
          Ajoute ``n`` sommets universels c-à-d connectés à tous les sommets
          du graphe.
@@ -420,11 +420,11 @@ OPTIONS
 
          Génère le graphe sans tester les O(n²) arêtes possibles, mais
          en utilisant directement la liste d'adjacence du graphe
-         préalablement générée lors de l'initialisation du graphe, comme
-         c'est le cas pour les graphes basés sur [[load]] (load, [[mst]],
+         préalablement générée lors de l'initialisation du graphe, ce
+         qui s'applique aux graphes basés sur [[load]] (load, [[mst]],
          [[bdrg]]…) ou sur une k-orientation ([[arboricity]], [[kpage]],
          [[planar]], [[expander]]…). Le résultat est une génération du
-         graphe en temps O(n+m) au lieu de O(n²) au détriment d'un
+         graphe en temps O(n+m) au lieu de O(n²), au détriment d'un
          espace mémoire O(m+n) supplémentaire. Le temps pris par chacun
          des deux types de génération peut être mesuré avec
          [[``-check info``]].
@@ -440,7 +440,18 @@ OPTIONS
          Cependant, [[``-permute``]], [[``-delv``]], [[``-dele``]]
          et d'autres fonctionnent normalement.
 
-         Voir aussi [[loadc]] et [[``-genc``]].
+         Le graphe [[loadc]] l'option [[``-genc``]] activent un autre
+         mode de génération. GenGraph propose ainsi trois modes de
+         génération :
+
+         • par matrice (mode par défaut) : le générateur parcourt la
+           matrice d'adjacence du graphe pour déterminer si une arête
+           existe ou pas ;
+         • par liste (mode de ``-fast``) : le générateur se base sur une
+           liste d'adjacence pour déterminer les arêtes ;
+         • par initialisation seulement (mode de loadc et ``-genc``) :
+           le générateur initialise une fonction d'initialisation et
+           c'est tout.
 
 ....  ``-variant <v>``
 
@@ -1075,29 +1086,28 @@ OPTIONS
          stockée en mémoire, et il est remplacé sur la pile par un
          graphe [[load]] déjà chargé.
 
-         Avec ``-genc``, le graphe est mis en mode « checkonly »
-         comme avec [[loadc]]. Le mode « checkonly » permet de lancer
-         un algorithme avec [[``-check``]] ou [[``-algo``]] à partir
-         d'un graphe chargé en mémoire, en sautant la phase de
-         génération du graphe, de sorte que de nombreuses options
-         sont désactivées (entre autres [[``-not``]], [[``-permute``]],
-         [[``-dele``]], [[``-delv``]]) et même l'affichage n'est plus
-         possible. Laisser un graphe « checkonly » sur la pile à la fin
-         du programme est une erreur fatale.
+         Avec ``-genc``, le graphe produit est mis en mode « initialisation
+         seulement », comme avec [[loadc]]. Cela permet par la suite de
+         lancer un algorithme dessus avec [[``-check``]] ou [[``-algo``]],
+         sans repasser par la phase de génération du graphe. De nombreuses
+         options (entre autres [[``-not``]], [[``-permute``]], [[``-dele``]],
+         [[``-delv``]]) sont alors indisponibles pour le graphe. Même son
+         affichage n'est plus possible, au point que laisser un graphe en
+         mode « initialisation seulement » sur la pile à la fin du
+         programme est une erreur fatale.
 
-         ``-gen`` peut être appliqué sur un graphe « checkonly » pour
-         permettre à celui-ci d'être réutilisé normalement.
+         ``-gen`` peut être appliqué sur un graphe « initialisation seulement »
+         pour permettre à celui-ci d'être réutilisé normalement.
 
-         Ex : gengraph random 50 .02 -genc -dup -gen -fast -output - -maincc
+         Ex : gengraph random 50 .02 -genc [[-dup]] -gen [[-fast]] [[-output]] - [[-maincc]]
 
-         Cet exemple (montrant peut-être un peu comme la syntaxe actuelle
-         des paramètres peut être complexe) génère un graphe aléatoire à
-         50 sommets. Il est généré une fois, puis dupliqué. Sa première
-         instance est consommée par un affichage sur la sortie standard
-         (``[[-output]] -``), sa seconde instance est consommée par
-         l'algorithme [[``-maincc``]] qui extrait la principale composante
-         connexe du graphe. À la fin du programme, cette instance est
-         encore sur la pile et est donc affichée sur la sortie standard.
+         Cet exemple génère un graphe aléatoire à 50 sommets. Il est généré
+         une fois, puis dupliqué en deux instances. La première de ces
+         instances est consommée par un affichage sur la sortie standard
+         (``-output -``), la seconde est consommée par l'algorithme
+         ``-maincc`` qui extrait la principale composante connexe du
+         graphe. À la fin du programme, cette instance est encore sur la
+         pile et est donc affichée sur la sortie standard.
          De cette manière, la matrice d'adjacence du graphe d'origine
          n'est parcourue entièrement qu'une seule fois : au moment de la
          génération avec ``-genc``, les autres parcours (causés par
@@ -3720,10 +3730,10 @@ GRAPHES
 
          La variante loadc (pour « load & check ») permet un chargement
          encore plus rapide réservé à une utilisation avec [[``-check``]]
-         ou [[``-algo``]] : c'est le mode « checkonly » activé également
-         par [[``-genc``]]. Cela permet de passer directement de l'étape
-         de chargement du graphe à l'étape du test de l'algorithme, en
-         sautant la phase de génération des arêtes. ``loadc fichier``
+         ou [[``-algo``]] : c'est le mode « initialisation seulement »
+         activé également par [[``-genc``]]. Cela permet de passer directement
+         de l'étape de chargement du graphe à l'étape du test de l'algorithme,
+         en sautant la phase de génération des arêtes. ``loadc fichier``
          est ainsi environ 20 % plus rapide que ``load <...> [[-fast]]``.
 
          Pour charger un graphe au format DOT, on peut utiliser le script

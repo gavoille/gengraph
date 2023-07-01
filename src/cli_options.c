@@ -167,14 +167,14 @@ bool ParseQueryMiscOptions(query * Q)
     Q->not = !Q->not;
   } CASE_ARG("-permute") {
     Q->permute = true;
-  } CASE_ARG("-undirected") {
-    Q->directed = false;
-    Q->loop = 0;
   } CASE_ARG("-directed") {
     Q->directed = true;
     Q->loop = 1;
+  } CASE_ARG("-undirected") {
+    Q->directed = false;
+    Q->loop = 0;
   } CASE_ARG("-fast") {
-    Q->fast = true;
+    Q->genMode = GENMODE_LIST;
   } CASE_ARG("-loop") {
     NextArg("p", "%d", &Q->loop);
   } CASE_ARG("-delv") {
@@ -211,8 +211,8 @@ bool ParseQueryMiscOptions(query * Q)
     nothing = true;
   }
   if (!nothing) {
-    if (Q->checkonly) {
-      FatalError(GGERR_CHECKONLY_WRONG_OPTION, arg); // option trouvée incompatible avec checkonly
+    if (Q->genMode == GENMODE_INITONLY) {
+      FatalError(GGERR_INITONLY_WRONG_OPTION, arg); // option trouvée incompatible avec le mode INITONLY
     }
 
   } else {
@@ -309,9 +309,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     Q = new_query();
     Q->G = GRAPH.GF;
     if (streq(CLI.curArg, "-genc")) {
-      Q->checkonly = true;
-    } else {
-      Q->fast = true;
+      Q->genMode = GENMODE_INITONLY;
     }
     Qstack[*Qcur] = Q;
   } CASE_ARG("-output") {
@@ -352,7 +350,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     assert(CHECK.G != NULL);
     Q = new_query();
     Q->G = CHECK.G;
-    Q->fast = true;
+    Q->genMode = GENMODE_LIST;
     Qstack[*Qcur] = Q;
     CHECK.G = NULL;
 

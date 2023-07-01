@@ -150,12 +150,12 @@ void GeneratorCore(query * Q)
   au milieu de celui de GeneratorCore() au lieu de créer des fonctions séparées.
 */
 {
-  if (Q->adj != NULL) { // QueryCall appelle Q->adj
+  if (Q->adj != NULL) { // QueryCall() appelle Q->adj(Q)
     Q->seed = SETT.seed; // seed au moment de l'initialisation du graphe
-    if (QueryCall(Q, INIT) && Q->error) FatalError(Q->error); // exécute l'init, vérifie code erreur
+    if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) FatalError(Q->error); // exécute l'init, vérifie code erreur
     assert(Q->n >= 0);
 
-  } else { // cas d'un graphe déjà chargé : on saute l'initialisation puis on utilise load
+  } else { // cas d'un graphe déjà chargé : pas d'init, puis on utilise load
     adjacency_t load;
     Q->adj = &load;
     assert(Q->G != NULL);
@@ -163,8 +163,8 @@ void GeneratorCore(query * Q)
     assert(Q->n >= 0);
   }
 
-  if (Q->checkonly) {
-    /* Dans le cas Q->checkonly, on s'arrête là.
+  if (Q->genMode == GENMODE_INITONLY) {
+    /* Génération par initialisation seulement : on s'arrête là.
        On ne fait pas QueryCall(Q, END) car cela risquerait de libérer le graphe Q->G.
        Or on veut conserver GRAPH.GF=Q->G précisément. */
     GRAPH.GF = Q->G; GRAPH.NF = Q->n;
@@ -177,7 +177,8 @@ void GeneratorCore(query * Q)
 
   if (SETT.pos && Q->pos == NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
 
-  GenVertices(Q); // initialise GRAPH.V[i], GRAPH.VF[i] et GRAPH.NF=#sommets final
+  GenVertices(Q); // initialise GRAPH.V, GRAPH.VF et GRAPH.NF=#sommets final
+
   ALLOC(GRAPH.INC, Q->n);
   for (int j = 0; j < GRAPH.NF; ++j) GRAPH.INC[GRAPH.VF[j]] = 0; // au départ, que des sommets isolés (=deg 0)
 
@@ -186,10 +187,10 @@ void GeneratorCore(query * Q)
 
   // constantes pour accélérer les tests de la boucle principale
   genData = (GenData){
-      .edgeThresh = (1. - Q->dele) * RAND_MAX,
-      .redirThresh = Q->redirect * RAND_MAX,
-      .noLoopTest = !Q->directed || Q->loop != 0,
-    }; // il faut faire un test pour éviter les boucles seulement dans le cas orienté avec boucles supprimées
+    .edgeThresh = (1. - Q->dele) * RAND_MAX,
+    .redirThresh = Q->redirect * RAND_MAX,
+    .noLoopTest = !Q->directed || Q->loop != 0,
+  }; // il faut faire un test pour éviter les boucles seulement dans le cas orienté avec boucles supprimées
 
   /*
     Génère les adjacences i-j en tenant compte des sommets isolés et
@@ -197,7 +198,7 @@ void GeneratorCore(query * Q)
     pour l'option -redirect. On a toujours i<j lorsque l'arête
     i-j doit être sortie et que Q->directed=false.
   */
-  (Q->fast ? GenEdgesFast : GenEdges)(Q);
+  (Q->genMode == GENMODE_LIST ? GenEdgesFast : GenEdges)(Q);
 
   // affiche les sommets isolés
   for (int i = 0; i < Q->n; ++i) {
@@ -227,7 +228,8 @@ void GeneratorCore(query * Q)
 
 void ExecQuery(query * Q)
 {
-  if (Q->checkonly && CHECK.mode <= CHECK_ON) FatalError(GGERR_CHECKONLY_WRONG_CONSUMPTION);
+  if (Q->genMode == GENMODE_INITONLY && CHECK.mode <= CHECK_ON) FatalError(GGERR_INITONLY_WRONG_CONSUMPTION);
+  TopChrono(0); // utile notamment pour -check info
   GeneratorCore(Q);
   if (CHECK.mode >= CHECK_ON) {
     Check(Q);

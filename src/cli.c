@@ -2,8 +2,6 @@
 #include "settings.h"
 #include "graph_output.h"
 
-#include <sys/time.h>
-
 
 cli_data CLI = {};
 
@@ -26,10 +24,10 @@ cmd_string GetInvocationCmd(void)
 
 #define CHRONOMAX 5 // nombre maximum de chronomètres
 
-string TopChrono(int i)
+cstring TopChrono(int i)
 /*
   Met à jour le chronomètre interne numéro i (i=0..CHRONOMAX-1) et
-  renvoie sous forme de string (=char*) le temps écoulé depuis le
+  renvoie un texte représentant le temps écoulé depuis le
   dernier appel à la fonction pour le même chronomètre. La précision
   dépend du temps mesuré. Elle varie entre la minute et le 1/1000e de
   seconde. Plus précisément le format est le suivant:
@@ -42,8 +40,7 @@ string TopChrono(int i)
 
   Pour initialiser et mettre à jour tous les chronomètres (dont le
   nombre vaut CHRONOMAX), il suffit d'appeler une fois la fonction,
-  par exemple avec TopChrono(0). Si i<0, alors les pointeurs alloués
-  par l'initialisation sont désalloués. La durée maximale est limitée
+  par exemple avec TopChrono(0). La durée maximale est limitée
   à 100 jours. Si une erreur se produit (durée supérieure ou erreur
   dans l'obtention du temps), alors on renvoie la chaîne "--error--".
 
@@ -52,82 +49,58 @@ string TopChrono(int i)
     TopChrono(0); // initialise le chrono numéro 0
     x=f(y);       // appel à une fonction
     printf("time=%s\n",TopChrono(0)); // affiche le temps écoulé
-    TopChrono(-1); // libère les pointeurs alloués
 
   clock() est limité à 72 minutes sur les systèmes 32 bits. Pour des durées
-  en microsecondes mais plus beaucoup plus longues, il faut utiliser
-  gettimeofday() comme ceci:
-
-  gettimeofday(&t0,NULL);
-  ...
-  gettimeofday(&t1,NULL);
-  int64_t t = (int64_t)(t1.tv_sec-t0.tv_sec)*1000000 + t1.tv_usec-t0.tv_usec;
+  en microsecondes mais plus beaucoup plus longues, on utilise clock_gettime()
+  et le type int64_t. La macro PRId64 fournit le format pour printf (par exemple "lld").
 */
 {
-  if (i>=CHRONOMAX) FatalError(GGERR_INVALID_CHRONO_NUM);
+  if (i >= CHRONOMAX) FatalError(GGERR_INVALID_CHRONO_NUM);
 
-  static bool first=true; // vrai ssi c'est la 1re fois qu'on exécute la fonction
-  static string str[CHRONOMAX];
-  static struct timeval last[CHRONOMAX];
-  struct timeval tv;
-  int j;
+  static bool first = true;
+  static char str[CHRONOMAX][10];
+  static struct timespec last[CHRONOMAX];
 
-  if(i<0){ // libère les pointeurs
-    if(!first) // on a déjà alloué les chronomètres
-      for(j=0;j<CHRONOMAX;j++)
-        free(str[j]);
-    first=true;
-    return NULL;
+  struct timespec now;
+  int err = clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &now);
+
+  if (first) { // première fois
+    for (int j = 0; j < CHRONOMAX; ++j) {
+      last[j] = now;
+    }
+    first = false;
   }
 
-  // tv=temps courant
-  int err=gettimeofday(&tv,NULL);
+  // t=temps en ms écoulé depuis le dernier appel à TopChrono(i)
+  int64_t t = (int64_t)(now.tv_sec - last[i].tv_sec) * 1000 + (now.tv_nsec - last[i].tv_nsec) / 1000000;
+  last[i] = now; // met à jour le chrono interne i
+  if (t < 0 || err != 0) t = LONG_MAX; // temps erroné
 
-  if(first){ // première fois, on alloue puis on renvoie TopChrono(i)
-    first=false;
-    for(j=0;j<CHRONOMAX;j++){
-      str[j]=malloc(10); // assez grand pour "--error--", "99d99h99'" ou "23h59'59""
-      last[j]=tv;
-    }
+  string s = str[i];
+  if (t < 1000) { // t<1"
+    sprintf(s, "0\"%03" PRId64, t);
+
+  } else if (t < 60 * 1000) { // t<60"
+    t /= 10; // centièmes de seconde
+    sprintf(s, "%" PRId64 "\"%02" PRId64, t / 100, t % 100);
+
+  } else if (t < 3600 * 1000) { // t<1h
+    t /= 100; // dixièmes de seconde
+    sprintf(s, "%" PRId64 "'%02" PRId64 "\"%" PRId64, t / 360, (t / 10) % 60, t % 10);
+
+  } else if (t < 86400 * 1000) { // t<24h
+    t /= 1000; // secondes (")
+    sprintf(s, "%" PRId64 "h%02" PRId64 "'%02" PRId64 "\"", t / 3600, (t / 60) % 60, t % 60);
+
+  } else if (t < (int64_t)144000 * 60000) { // t<100 jours
+    t /= 60000; // minutes (')
+    sprintf(s, "%" PRId64 "d%02" PRId64 "h%02" PRId64 "'", t / 1440, (t / 60) % 24, t % 60);
+
+  } else {
+    return "--error--";
   }
 
-  // t=temps en 1/1000" écoulé depuis le dernier appel à TopChrono(i)
-  int64_t t=(int64_t)(tv.tv_sec-last[i].tv_sec)*1000 + (tv.tv_usec-last[i].tv_usec)/1000;
-  last[i]=tv; // met à jour le chrono interne i
-  if((t<0)||(err)) t=LONG_MAX; // temps erroné
-
-  // écrit le résultat dans str[i]
-  for(;;){ // pour faire un break
-    // ici t est en millième de seconde
-    if(t<1000){ // t<1"
-      sprintf(str[i],"0\"%03"PRId64,t);
-      break;
-    }
-    t /= 10; // t en centième de seconde
-    if(t<6000){ // t<60"
-      sprintf(str[i],"%"PRId64"\"%02"PRId64,t/100,t%100);
-      break;
-    }
-    t /= 10; // t en dixième de seconde
-    if(t<36000){ // t<1h
-      sprintf(str[i],"%"PRId64"'%02"PRId64"\"%"PRId64,t/360,(t/10)%60,t%10);
-      break;
-    }
-    t /= 10; // t en seconde
-    if(t<86400){ // t<24h
-      sprintf(str[i],"%"PRId64"h%02"PRId64"'%02"PRId64"\"",t/3600,(t/60)%60,t%60);
-      break;
-    }
-    t /= 60; // t en minute
-    if(t<144000){ // t<100 jours
-      sprintf(str[i],"%"PRId64"d%02"PRId64"h%02"PRId64"'",t/1440,(t/60)%24L,t%60);
-      break;
-    }
-    // error ...
-    sprintf(str[i],"--error--");
-  }
-
-  return str[i];
+  return s;
 }
 
 
@@ -135,7 +108,7 @@ extern inline void ruling(cstring s, int n);
 extern inline void bar(void);
 
 
-string millier(long i)
+cstring millier(long i)
 /*
   Renvoie une chaîne de caractères correspondant à l'entier long i
   écrit avec le séparateur des milliers ','. Ne pas faire de free()

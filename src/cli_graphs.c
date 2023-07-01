@@ -190,7 +190,7 @@ query * ParseGraphArgs(void)
   // Graphes externes
   GRAPH_CONF(load, ((), PARAMS_LOAD))
   GRAPH_ALIAS(loadc, load, ((), PARAMS_LOAD), {
-      Q->checkonly = true;
+      Q->genMode = GENMODE_INITONLY;
     })
 
   // Graphes de base

@@ -323,8 +323,10 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
 /*
   Appelée par RootOfLineGraph pour une composante connexe.
   N'alloue rien sur le tas. Renvoie faux si le graphe ne peut pas être un graphe adjoint.
-  La grosse partie consiste à traiter complètement le nœud-ligne donné en paramètre.
-  Ensuite, une boucle traite le reste de la composante connexe avec une sorte de parcours en largeur.
+  La grosse partie consiste à traiter complètement le nœud-ligne donné en paramètre (lineNode1).
+  Traiter un nœud-ligne consiste à déterminer quelle est son extrémité commune avec chacun de ses voisins.
+  Ensuite, une boucle traite le reste de la composante connexe,
+  car il est alors facile de traiter un nœud-ligne dont une extrémité est déjà décidée.
 */
 {
   int nodesBufNum = 0;
@@ -471,6 +473,9 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
     }
   }
   return true;
+
+  #undef firstEndFound
+  #undef secondEndFound
 }
 
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
@@ -478,18 +483,18 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   Renvoie le graphe racine d'un graphe adjoint s'il en existe un et un seul.
   Le graphe adjoint doit être simple et complètement symétrique.
   Définition du graphe racine :
-  - Chaque nœud de lineG devient une arête dans le graphe rootG renvoyé et réciproquement.
+  - Chaque nœud (dit nœud-ligne) de lineG devient une arête dans le graphe rootG renvoyé et réciproquement.
   - Chaque nœud voisin dans lineG devient une arête ayant une extrémité en commun dans rootG et réciproquement.
   - Il n'y a pas de nœud isolé.
   L'algorithme utilisé est ILIGRA (Inverse LIne GRaph Algorithm).
-  O(n) s'il n'est pas nécessaire de vérifier que le graphe est un graphe adjoint, sinon O(m).
+  Complexité temporelle : O(n) s'il n'est pas nécessaire de vérifier que le graphe est un graphe adjoint, sinon O(m).
 */
 {
   assert(lineG != NULL && lineG->sym);
   typedef int int_for_nodes[lineG->n];
   typedef bits_t bit_for_nodes[BITNSLOTS(lineG->n)];
   NALLOC(int_for_nodes, nodesBufs, checkIsLineGraph ? 4 : 3);
-  NALLOC(bit_for_nodes, bitsBufs, 3); // pour plus de simplicité, on alloue plusieurs tableaux d'un coup
+  NALLOC(bit_for_nodes, bitsBufs, 3); // pour plus de simplicité, on alloue tous les tableaux d'un coup
   graph * rootG = NULL;
   int nbRootNodes = 0;
   int * nbDecEnds = nodesBufs[0]; // nombre d'extrémités identifiées (décidées) dans le graphe racine

@@ -30,8 +30,7 @@ typedef int adjacency_t(query*);
 */
 struct _query {
   adjacency_t *adj; // fonction d'adjacence
-  bool fast; // vrai ssi -fast
-  bool checkonly; // pour loadc et -genc, se contente de l'initialisation lors de la génération
+  int genMode; // une valeur GENMODE_*
   bool noOutput; // définir temporairement SETT.format=F_no au moment de la génération de ce graphe
 
   cstring gName; // nom du graphe donné sur la ligne de commande
@@ -47,8 +46,8 @@ struct _query {
   double redirect; // proba de rediriger une arête
   point *pos; // coordonnées des points pour les graphes géométriques
 
-  short code; // code correspondant à l'énumération ci-dessous
-  int i, j; // sommet i et sommet j
+  int code; // code QUERY_* correspondant à l'énumération ci-dessous
+  int i, j; // paire/couple de sommets interrogé
 
   // Les paramètres du graphe, param[] et dparam[], sont des tableaux
   // de taille PARMAX sauf pour les graphes ayant un nombre de
@@ -68,7 +67,7 @@ struct _query {
 
   graph* G; // graphe complet ou partiel
   int n; // nombre de sommets du graphe
-  int a; // adjacence : est-ce que i est voisin de j ?
+  int a; // adjacence : est-ce que i a un arc vers j ?
   char name[NAMEMAX]; // nom du sommet i
   int **rep; // pour la représentation implicite du graphe
   double **drep; // comme rep mais avec des doubles
@@ -83,7 +82,14 @@ struct _query {
   */
 };
 
-/* codes de requête/erreur pour les fonctions d'adjacence */
+// Modes de génération (du plus lent et plus complet au plus rapide et plus restreint)
+enum {
+  GENMODE_MATRIX,   // valeur par défaut : parcours de la matrice d'adjacence
+  GENMODE_LIST,     // parcours de la liste d'adjacence (-fast)
+  GENMODE_INITONLY, // initialisation seulement (loadc, -genc)
+};
+
+// Codes de requête donnés aux fonctions d'adjacence ainsi qu'à Out()
 enum {
   QUERY_INIT,  // résultat dans ->n, initialise la fonction
   QUERY_END,   // termine la fonction

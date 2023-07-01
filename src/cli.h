@@ -33,9 +33,9 @@ typedef struct {
 
 cmd_string GetInvocationCmd(void);
 
-string TopChrono(int i);
+cstring TopChrono(int i);
 
-string millier(long i);
+cstring millier(long i);
 
 
 // cli_help.c
