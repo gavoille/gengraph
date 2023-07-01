@@ -8,17 +8,23 @@
 #include <fcntl.h>
 
 
-#define Q_STACK_LEN 32
+#define Q_STACK_LEN 256
 
 #define CASE_ARG(str) \
   else if (streq(CLI.curArg, str))
 #define CASE_ARG_IN(...) \
   else if (strIsAmong(CLI.curArg, ARRAY_SIZE((char const *[]){ __VA_ARGS__ }), (char const *[]){ __VA_ARGS__ }))
 
-#define SAME_AS_NEXT(name) { #name }
+// Quelques explications sur les macros et structures utilisées sont données dans cli_graphs.c
+#define HEAD_ARG(head, ...) head
+#define TAIL_ARGS(head, ...) __VA_ARGS__
 
 
 bool strIsAmong(cstring str, int listLen, cstring strList[]);
+
+inline void CheckProba(double p)
+/* Vérifie que p est bien une probabilité. */
+{ if (p < 0. || p > 1.) FatalError(GGERR_INVALID_PROBA); }
 
 bool ParseMiscOptions();
 bool ParseQueryMiscOptions(query * Q);

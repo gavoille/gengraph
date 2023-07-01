@@ -20,6 +20,9 @@ bool strIsAmong(cstring str, int listLen, cstring strList[])
 }
 
 
+extern inline void CheckProba(double p);
+
+
 bool ParseMiscOptions(void)
 {
   if (false) {
@@ -292,7 +295,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
   } CASE_ARG("-dup") {
     ++*Qcur;
     if (*Qcur >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, CLI.curArgNum, CLI.curArg);
+      FatalError(GGERR_QUERY_STACK_FULL, CLI.curArgNum, CLI.curArg);
     }
     Qstack[*Qcur] = clone_query(Qstack[*Qcur - 1]);
 

@@ -86,7 +86,7 @@ typedef struct {
   union {
     cstring s;
     int i;
-  } variant; // valeur donnée à l'option -checkvariant
+  } variant; // valeur donnée dans la syntaxe « -check variant <v> »
 
   int hash; // fonction de hachage par défaut pour le routage
 

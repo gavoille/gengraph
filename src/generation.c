@@ -5,7 +5,7 @@
 #include "graph_output.h"
 
 
-void GenVertices(query const * Q)
+static void GenVertices(query const * Q)
 /*
   Remplit le tableau GRAPH.V[i] donnant l'étiquette finale du sommet i et
   supprime certains des Q->n sommets suivant les valeurs Q->delv et Q->delv_n.
@@ -75,10 +75,10 @@ typedef struct {
   bool noLoopTest;
 } GenData;
 
-GenData genData;
+static GenData genData;
 
 
-void GenEdgesFast(query * Q)
+static void GenEdgesFast(query * Q)
 /* Ne teste que les arêtes de Q->G en O(m+n). */
 {
   if ((Q->G == NULL) && (QueryCall(Q, GRAPH) || Q->G == NULL)) {
@@ -105,7 +105,7 @@ void GenEdgesFast(query * Q)
   }
 }
 
-void GenEdges(query * Q)
+static void GenEdges(query * Q)
 /* Teste et affiche les O(n²) arcs ou arêtes possibles. */
 {
   // dans le cas non orienté avec boucles supprimées, on saute l'itération de la boucle
@@ -143,6 +143,10 @@ void GeneratorCore(query * Q)
   Initialisation du graphe. Calcule Q->n avant la suppression
   éventuelle de sommets, lit le graphe Q->G si Q->fast, détermine
   Q->pos.(x,y) si graphe géométrique.
+
+  Les fonctions (GenVertices, GenEdges...) appelées une seule fois sont statiques
+  de sorte que le compilateur va probablement placer leur contenu directement
+  au milieu de celui de GeneratorCore() au lieu de créer des fonctions séparées.
 */
 {
   if (Q->adj != NULL) { // QueryCall appelle Q->adj

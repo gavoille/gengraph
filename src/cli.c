@@ -8,24 +8,17 @@
 cli_data CLI = {};
 
 
-extern inline void CheckProba(double p);
-
-
 cmd_string GetInvocationCmd(void)
 /*
   Fournit la commande qui a appelé le programme.
   Les paramètres contenant des espaces sont mis entre apostrophes.
 */
 {
-  cmd_string cmd = { "" };
-  int pos = 0;
-  for (int argNum = 0; argNum < CLI.argc; ++argNum) {
+  cmd_string cmd;
+  int pos = sprintf(cmd.s, strchr(CLI.argv[0], ' ') != NULL ? "'%s'" : "%s", CLI.argv[0]);
+  for (int argNum = 1; argNum < CLI.argc; ++argNum) {
     cstring arg = CLI.argv[argNum];
-    if (strchr(arg, ' ') != NULL) {
-      pos += sprintf(cmd.s + pos, "'%s' ", arg);
-    } else {
-      pos += sprintf(cmd.s + pos, "%s ", arg);
-    }
+    pos += sprintf(cmd.s + pos, strchr(arg, ' ') != NULL ? " '%s'" : " %s", arg);
   }
   return cmd;
 }

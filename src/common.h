@@ -47,9 +47,9 @@
 #define strempty(s) (s[0] == '\0')
 #define streq(s1, s2) (strcmp(s1, s2) == 0)
 
-// permet l'expansion d'une macro. Ex : scanf("%"xstr(DMAX)"s",buffer);
-#define xstr(s) str(s)
-#define str(s) #s
+// permet l'expansion d'une macro. Ex : scanf("%"xstr(DMAX)"s", buffer);
+#define xstr(s) _xstr(s)
+#define _xstr(s) #s
 
 // permet de transformer un seul paramètre de macro en plusieurs
 #define va_args(args) arg_with_comma args

@@ -56,7 +56,7 @@ void Error(int errorCode, ...)
       "espace mémoire insuffisant.",
     [GGERR_QUERY_STACK_FULL] =
       "cette version de l'application ne prend pas en charge l'empilement de plus de\n"
-      "   %d requêtes de graphes (dépassement avec le paramètre n° %d « ``%s`` »).",
+      "   " xstr(Q_STACK_LEN) " requêtes de graphes (dépassement avec le paramètre n° %d « ``%s`` »).",
     [GGERR_PALETTE_TOO_LONG] =
       "nombre de couleurs dans la palette trop important.",
     [GGERR_ARITHMETIC_OVERFLOW] =

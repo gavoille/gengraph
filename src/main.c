@@ -97,7 +97,7 @@ int main(int argc, cstring argv[])
       if (Qcur < 0) Qbottom = 0; // le graphe vide initial a été dépilé
       ++Qcur;
       if (Qcur >= Q_STACK_LEN) {
-        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, CLI.curArgNum, CLI.curArg);
+        FatalError(GGERR_QUERY_STACK_FULL, CLI.curArgNum, CLI.curArg);
       }
       Qstack[Qcur] = ParseGraphArgs();
       if (Qstack[Qcur] == NULL) {

@@ -108,7 +108,7 @@ void PrintGraph(graph* G)
     PrintOneGraph(G);
   }else{
     for(int k=0;k<G->f;k++){
-      printf("[%i]",G->G[k]->id);
+      printf("[%i] ",G->G[k]->id);
       PrintOneGraph(G->G[k]);
     }
     G->sort=true; // effet de bord

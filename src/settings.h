@@ -7,7 +7,7 @@
 
 typedef struct {
   int vertex0;   // voisinage du sommet à afficher pour -format vertex
-  int shift;     // début de la numérotation des sommets
+  int shift;     // début de la numérotation des sommets (utilisé en interne par -output-union et par -filter rename)
   bool pos;      // vrai ssi -pos
   int label;     // option -label : affichage des labels des sommets
   int norm;      // norme pour les graphes géométriques : L2 par défaut

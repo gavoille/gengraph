@@ -6,7 +6,7 @@
 #include "graph_output.h"
 
 
-// Configuration à appliquer pour un algorithme
+// Configuration de base à appliquer pour un algorithme (similaire à GraphConfig dans cli_graphs.c)
 typedef struct {
   int value, nbInts, nbStrs;
   bool formatToNo;
@@ -129,14 +129,14 @@ void ParseCheckArgs(void)
     memset(CHECK.param, 0, PARAMSIZE);
   }
 
-  #define CHECK_CONF(name, mode, other, ...) \
+  #define CHECK_CONF(name, mode, confFields, ...) \
     CASE_ARG(name) { \
-      PutCheckConfig((CheckConfig){ CHECK_ ## mode, va_args(other) }); \
+      PutCheckConfig((CheckConfig){ CHECK_ ## mode, va_args(confFields) }); \
       __VA_ARGS__ \
     }
-  #define CHECK_CONF_SEVERAL(names, mode, other, ...) \
+  #define CHECK_CONF_SEVERAL(names, mode, confFields, ...) \
     CASE_ARG_IN(va_args(names)) { \
-      PutCheckConfig((CheckConfig){ CHECK_ ## mode, va_args(other) }); \
+      PutCheckConfig((CheckConfig){ CHECK_ ## mode, va_args(confFields) }); \
       __VA_ARGS__ \
     }
 

@@ -22,7 +22,7 @@ void ApplyFilter(int code, int index);
 
 typedef struct {
   int cvalue;      // sert pour la valeur
-  bool pvalue;     // vrai ssi on doit afficher la valeur du paramètre
+  bool printVal;   // vrai ssi on doit afficher la valeur du paramètre
   ftest_t * ftest; // fonction du filtre à appliquer
   union {
     int i[PARAMSIZE]; // taille arbitraire pour éviter les avertissements
@@ -31,7 +31,7 @@ typedef struct {
   graph * family;
 } filter_query;
 
-extern filter_query FQ;
+extern filter_query FILTER;
 
 
 #endif
