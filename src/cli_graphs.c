@@ -17,7 +17,6 @@ enum {
 
 // Configuration à appliquer pour un graphe
 typedef struct {
-  cstring name;
   adjacency_t * adjFct;
 
   int nbFixedInts; int * iParams; // valeurs fixes déterminées par une liste entre parenthèses « (1, 2, 3, ...) » pour Q->param
@@ -28,10 +27,7 @@ typedef struct {
   bool directed;
   int loop;
   bool negate, pos;
-  double delEdges;
   int XYtype;
-
-  bool special; // sert surtout comme commentaire
 } GraphConfig;
 
 
@@ -54,7 +50,6 @@ static query * PutGraphConfig(GraphConfig conf)
   if (conf.negate) Q->not = !Q->not;
 
   if (conf.pos) SETT.pos = true;
-  if (conf.delEdges != 0.) Q->dele = conf.delEdges;
   if (conf.XYtype != XY_NONE) SETT.XYtype = conf.XYtype;
 
   switch (conf.nbUserInts) {
@@ -87,144 +82,6 @@ static query * PutGraphConfig(GraphConfig conf)
   }
   }
 
-  if (conf.special) {
-    if (false) {
-    #define CASE_GRAPH(theName) else if (streq(conf.name, #theName))
-
-    // Graphes simples
-    } CASE_GRAPH(udg) {
-      NextArg("r", "%lf", &Q->dparam[0]);
-      if (Q->dparam[0] < 0.) {
-        Q->dparam[0] = sqrt(log((double)Q->param[0]) / Q->param[0]);
-      }
-      /* Seuil théorique rc (cf. [EMY07], Theorem 6 avec d=p=2) :
-         pour n=10,    rc=0.4798
-         pour n=100,   rc=0.2145
-         pour n=1000,  rc=0.08311
-         pour n=10000, rc=0.03034
-       */
-
-    } CASE_GRAPH(tree_part) {
-      if (Q->variant.s != NULL) {
-        Q->variant.i = atoi(Q->variant.s);
-      }
-
-    } CASE_GRAPH(squashed) {
-      NextArg("p", "%lf", &Q->dparam[0]);
-      if (Q->dparam[0] < 0) Q->dparam[0] = 1. / 3.; // proba par défaut
-      CheckProba(Q->dparam[0]);
-
-    } CASE_GRAPH(rig) {
-      Q->param[0] = max(1, Q->param[0]); // n>0
-      Q->param[1] = max(1, Q->param[1]); // k>0
-      NextArg("p", "%lf", &Q->dparam[0]);
-      if (Q->dparam[0] < 0) {
-        Q->dparam[0] = log((double)Q->param[0]) / Q->param[1];
-        if (Q->param[1] > Q->param[0]) {
-          Q->dparam[0] = sqrt(Q->dparam[0] / Q->param[0]);
-        }
-      }
-      CheckProba(Q->dparam[0]);
-
-    } CASE_GRAPH(rplg) {
-      NextArg("t", "%lf", &Q->dparam[0]);
-
-    } CASE_GRAPH(thetagone) {
-      NextArg("w", "%lf", &Q->dparam[0]);
-      CheckProba(Q->dparam[0]);
-
-    } CASE_GRAPH(deltohedron) {
-      Q->param[0] /= 2;
-
-    } CASE_GRAPH(ngon2) {
-      Q->sparam = strdup(NextArg("s"));
-      Q->param[0] = strlen(Q->sparam) / 2 + 1;
-      int t = Q->param[0] + 1;
-      if (t > PARMAX) REALLOC(Q->param, Q->paramLen = t);
-      for (int k = 1; k <= Q->param[0]; ++k) NextArg("l_i", "%d", &Q->param[k]);
-
-    } CASE_GRAPH(rlt) {
-      SETT.round = 0;
-      SETT.Ymesh = Q->param[0]; // nb de colonnes
-      SETT.Xmesh = Q->param[1]; // nb de lignes
-
-    } CASE_GRAPH(loadc) {
-      Q->checkonly = true;
-
-    // Graphes composés
-    } CASE_GRAPH(theta) {
-      NextArg("k", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
-      Q->dparam[0] = 6. / Q->param[2];
-
-    } CASE_GRAPH(dtheta) {
-      NextArg("k", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
-      Q->dparam[0] = 3. / Q->param[2];
-
-    } CASE_GRAPH(yao) {
-      NextArg("k", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
-      Q->dparam[0] = 2. / Q->param[2];
-
-    } CASE_GRAPH(torus) {
-      Q->param[1] *= -1;
-      Q->param[2] *= -1;
-
-    } CASE_GRAPH(mobius) {
-      Q->param[3] = Q->param[1] / 2;
-
-    } CASE_GRAPH(johnson) {
-      Q->param[2] = Q->param[1] - 2;
-
-    } CASE_GRAPH(odd) {
-      int n; NextArg("n", "%d", &n);
-      Q->param[0] = 2 * n - 1;
-      Q->param[1] = n - 1;
-
-    } CASE_GRAPH(random) {
-      CheckProba(Q->dele = 1. - atof(NextArg("p")));
-
-    } CASE_GRAPH(cylinder) {
-      Q->param[2] *= -1;
-
-    } CASE_GRAPH(sunflower) {
-      Q->param[1] *= 2;
-
-    } CASE_GRAPH(dragon) {
-      NextArg("n", "%d", &Q->param[0]); Q->param[0] *= -1;
-      NextArg("p", "%d", &Q->param[2]);
-
-    } CASE_GRAPH(pan) {
-      Q->param[0] *= -1;
-
-    } CASE_GRAPH(web) {
-      NextArg("n", "%d", &Q->param[2]);
-      NextArg("r", "%d", &Q->param[0]);
-
-    } CASE_GRAPH(percolation) {
-      SETT.round = 0;
-      NextArg("a", "%d", &SETT.Xmesh);
-      NextArg("b", "%d", &SETT.Ymesh);
-      Q->param[0] = SETT.Xmesh * SETT.Ymesh; // nombre de sommets
-      CheckProba(Q->dele = 1. - atof(NextArg("p"))); // proba existence arête
-      SETT.norm = NORM_L1;
-
-    } CASE_GRAPH(hudg) { // paramétrage à revoir
-      NextArg("r", "%lf", &Q->dparam[0]);
-      SETT.XYpower = Q->dparam[0];
-      SETT.norm = NORM_HYPER;
-
-    } CASE_GRAPH(plrg) {
-      int n; NextArg("n", "%d", &n);
-      double t; NextArg("t", "%lf", &t);
-      free(Q->param);
-      Q->param = power_law_seq(n, t, NULL);
-      if (Q->param == NULL) FatalError(GGERR_INVALID_PARAMETER);
-      if (Q->param[0] + 1 < PARMAX) REALLOC(Q->param, PARMAX);
-
-    } else {
-      assert(false);
-    }
-  }
-
   return Q;
 }
 
@@ -243,7 +100,7 @@ static query * GraphConfigAlkane(void)
   int typeVal, nbAtoms;
   if (streq(specArg, "alkane")) {
     typeArg = NextArg("t");
-  } else if (sscanf(CLI.curArg, "%[^-]-%s", typeArgBuf, specArgBuf) == 2) {
+  } else if (sscanf(CLI.curArg, "%[^-]-%[^\n]", typeArgBuf, specArgBuf) == 2) {
     typeArg = typeArgBuf;
     specArg = specArgBuf;
   } else {
@@ -287,354 +144,459 @@ alk2Done: ;
 
 query * ParseGraphArgs(void)
 {
-  // Ces macros permettent de décrire facilement les GraphConfig voulues, la structure étant documentée plus haut
-
-  #define GRAPH_ALIAS(name, adjFct, iParams, ...) \
-    { #name, &adjFct, sizeof((int[]){ va_args(iParams) }) / sizeof(int), (int[]){ va_args(iParams) }, __VA_ARGS__ }
-  #define GRAPH_CONF(name, ...) GRAPH_ALIAS(name, name, __VA_ARGS__)
-  #define D_PARAMS(...) \
-    .nbFloats = sizeof((double[]){ __VA_ARGS__ }) / sizeof(double), (double[]){ __VA_ARGS__ }
-
-  GraphConfig const graphsConfs[] = {
-    // Graphes externes
-    GRAPH_CONF(load, (), PARAMS_LOAD),
-    GRAPH_ALIAS(loadc, load, (), PARAMS_LOAD, .special = true),
-
-    // Graphes de base
-      // 0 paramètre utilisateur
-    GRAPH_CONF(tutte, ()),
-    GRAPH_CONF(icosahedron, ()),
-    GRAPH_CONF(rdodecahedron, ()),
-    GRAPH_CONF(herschel, ()),
-    GRAPH_ALIAS(goldner-harary, goldner_harary, ()),
-    GRAPH_CONF(triplex, ()),
-    GRAPH_CONF(jaws, ()),
-    GRAPH_CONF(starfish, ()),
-    GRAPH_CONF(fritsch, ()),
-    GRAPH_CONF(zamfirescu, ()),
-    GRAPH_CONF(hatzel, ()),
-    GRAPH_CONF(soifer, ()),
-    GRAPH_CONF(poussin, ()),
-    GRAPH_CONF(errera, ()),
-    GRAPH_CONF(kittell, ()),
-    GRAPH_CONF(frucht, ()),
-    GRAPH_CONF(moser, ()),
-    GRAPH_CONF(markstrom, ()),
-    GRAPH_CONF(robertson, ()),
-    GRAPH_CONF(heawood4, ()),
-    GRAPH_ALIAS(wiener-araya, wiener_araya, ()),
-    GRAPH_CONF(hgraph, ()),
-    SAME_AS_NEXT(fish),
-      GRAPH_CONF(rgraph, ()),
-    GRAPH_CONF(cricket, ()),
-    GRAPH_CONF(moth, ()),
-    GRAPH_CONF(dart, ()),
-    GRAPH_CONF(antenna, ()),
-    GRAPH_CONF(suzuki, ()),
-    GRAPH_CONF(bull, ()),
-    GRAPH_CONF(harborth, ()),
-    GRAPH_CONF(doily, ()),
-    GRAPH_CONF(schlafli, ()),
-    GRAPH_CONF(ngon2, (), .pos = true, .special = true),
-      // 1
-    GRAPH_CONF(prime, (), 1),
-    GRAPH_CONF(gear, (), 1),
-    GRAPH_CONF(pstar, (2), 1),
-    GRAPH_CONF(paley, (), 1),
-    SAME_AS_NEXT(centipede),
-      GRAPH_CONF(comb, (), 1),
-    GRAPH_CONF(sunlet, (), 1),
-    GRAPH_CONF(mycielski, (), 1),
-    GRAPH_CONF(treep, (), 1),
-    GRAPH_CONF(halin, (), 1),
-    GRAPH_CONF(windmill, (), 1),
-    GRAPH_CONF(interval, (), 1),
-    GRAPH_CONF(circle, (), 1),
-    GRAPH_CONF(permutation, (), 1),
-    GRAPH_CONF(pancake, (), 1),
-    GRAPH_CONF(bpancake, (), 1),
-    GRAPH_CONF(crown, (), 1),
-    GRAPH_CONF(shuffle, (), 1),
-    GRAPH_CONF(flip, (), 1),
-    GRAPH_CONF(apollonian, (), 1),
-    GRAPH_CONF(flower_snark, (), 1),
-    GRAPH_CONF(gabriel, (), 1, .pos = true),
-    GRAPH_CONF(sgabriel, (), 1, .pos = true),
-    GRAPH_CONF(rng, (), 1, .pos = true),
-    GRAPH_CONF(mst, (), 1, .pos = true),
-    GRAPH_CONF(mikado, (), 1, .pos = true),
-    GRAPH_CONF(antiprism, (1), 1),
-    GRAPH_CONF(butterfly, (), 1),
-    GRAPH_CONF(matching, (), 1),
-    GRAPH_CONF(polygon, (), 1),
-    GRAPH_CONF(cactus, (), 1),
-    GRAPH_CONF(helm, (), 1),
-    GRAPH_CONF(haar, (), 1),
-    GRAPH_CONF(margulis, (), 1),
-    GRAPH_CONF(parachute, (), 1),
-    GRAPH_CONF(biggs, (), 1),
-    GRAPH_CONF(tree_fibo, (), 1, .directed = true),
-    GRAPH_CONF(caterpillar, (), 1),
-    SAME_AS_NEXT(trapezohedron),
-      GRAPH_CONF(deltohedron, (), 1, .special = true),
-    GRAPH_CONF(udg, (), 1, .pos = true, .special = true),
-    GRAPH_CONF(rplg, (), 1, .special = true),
-      // 2
-    GRAPH_CONF(arboricity, (), 2),
-    GRAPH_CONF(kout, (), 2),
-    GRAPH_CONF(ktree, (0), 2),
-    GRAPH_CONF(gpetersen, (), 2),
-    GRAPH_CONF(debruijn, (), 2),
-    GRAPH_CONF(kautz, (), 2),
-    GRAPH_CONF(gpstar, (), 2),
-    GRAPH_CONF(hexagon, (), 2),
-    GRAPH_CONF(whexagon, (), 2),
-    GRAPH_CONF(hanoi, (), 2),
-    GRAPH_CONF(sierpinski, (), 2),
-    GRAPH_CONF(banana, (), 2),
-    GRAPH_CONF(kpage, (), 2),
-    GRAPH_ALIAS(line-graph, linegraph, (), 2),
-    GRAPH_CONF(linial, (), 2),
-    GRAPH_CONF(linialc, (), 2),
-    GRAPH_CONF(expander, (), 2),
-    GRAPH_CONF(fan, (), 2),
-    GRAPH_CONF(split, (), 2),
-    GRAPH_CONF(behrend, (), 2),
-    GRAPH_CONF(turan, (), 2),
-    GRAPH_CONF(klein, (), 2, .pos = true),
-    GRAPH_CONF(knng, (), 2, .pos = true),
-    GRAPH_CONF(tree_part, (), 2, .directed = true, .special = true),
-    GRAPH_CONF(tree_binom, (), 2, .directed = true),
-    GRAPH_CONF(squashed, (), 2, .special = true),
-    GRAPH_CONF(rig, (), 2, .special = true),
-      // 3
-    GRAPH_CONF(sat, (), 3),
-    GRAPH_CONF(rarytree, (), 3),
-    GRAPH_CONF(barbell, (), 3),
-    GRAPH_CONF(planar, (), 3),
-    GRAPH_CONF(hyperbolic, (), 3),
-    GRAPH_CONF(kneser, (), 3),
-    GRAPH_CONF(pat, (), 3, .pos = true),
-    GRAPH_CONF(uno, (), 3, .pos = true),
-    GRAPH_CONF(ngon, (), 3, .pos = true),
-    GRAPH_CONF(        wpsl, (0), 3, .pos = true),
-    GRAPH_ALIAS(wpsld, wpsl, (1), 3, .pos = true),
-    GRAPH_ALIAS(upsl,  wpsl, (2), 3, .pos = true),
-    GRAPH_ALIAS(upsld, wpsl, (3), 3, .pos = true),
-    GRAPH_ALIAS(wdis,  wpsl, (4), 3, .pos = true),
-    GRAPH_ALIAS(wdisd, wpsl, (5), 3, .pos = true),
-    GRAPH_ALIAS(udis,  wpsl, (6), 3, .pos = true),
-    GRAPH_ALIAS(udisd, wpsl, (7), 3, .pos = true),
-    GRAPH_CONF(thetagone, (), 3, .pos = true, .special = true),
-    GRAPH_CONF(rlt, (), 3, .XYtype = XY_MESH, .special = true),
-      // 4
-    GRAPH_CONF(ringarytree, (), 4),
-    GRAPH_CONF(chess, (), 4),
-      // 5
-    GRAPH_CONF(unok, (), 5, .pos = true),
-      // Grilles
-    GRAPH_CONF(grid, (), PARAMS_GRID),
-    GRAPH_CONF(ring, (), PARAMS_GRID),
-    GRAPH_CONF(cage, (), PARAMS_GRID),
-    GRAPH_CONF(bdrg, (), PARAMS_GRID),
-    GRAPH_CONF(fdrg, (), PARAMS_GRID),
-    GRAPH_CONF(ggosset, (), PARAMS_GRID),
-    GRAPH_CONF(rectree, (), PARAMS_GRID),
-    GRAPH_CONF(rpartite, (), PARAMS_GRID),
-    GRAPH_CONF(aqua, (), PARAMS_GRID, .directed = true),
-    GRAPH_CONF(collatz, (), PARAMS_GRID, .directed = true, .loop = 1),
-      // Hypercubes
-    GRAPH_ALIAS(hypercube, grid, (), PARAMS_HYPERCUBE),
-    GRAPH_CONF(clebsch, (), PARAMS_HYPERCUBE),
-
-    // Graphes composés
-    GRAPH_ALIAS(theta, thetagone, (3), 1, .pos = true, .special = true),
-    GRAPH_ALIAS(dtheta, thetagone, (3), 1, .pos = true, .special = true),
-    GRAPH_ALIAS(yao, thetagone, (0), 1, .pos = true, .special = true),
-    GRAPH_ALIAS(path, grid, (1), 1, 1),
-    GRAPH_ALIAS(torus, grid, (2), 2, 1, .special = true),
-    GRAPH_ALIAS(mesh, grid, (2), 2, 1),
-    GRAPH_ALIAS(mobius, ring, (3, 1), 1, 1, .special = true),
-    GRAPH_ALIAS(ladder, grid, (0, 2), 1, 2),
-    GRAPH_ALIAS(johnson, kneser, (), 2, .negate = true, .special = true),
-    GRAPH_ALIAS(odd, kneser, ([2] = 0), .special = true),
-    GRAPH_ALIAS(star, rpartite, (2, 1), 1, 2),
-    GRAPH_ALIAS(bipartite, rpartite, (2), 2, 1),
-    GRAPH_ALIAS(clique, ring, (1), 1, 1, .negate = true),
-    GRAPH_ALIAS(cycle, ring, (2, 1), 1, 1),
-    GRAPH_ALIAS(star-polygon, ring, (2, 1), 1, 1, .pos = true, .XYtype = XY_DISK),
-    GRAPH_ALIAS(convex-polygon, ring, (2, 1), 1, 1, .pos = true, .XYtype = XY_CONVEX),
-    SAME_AS_NEXT(stable),
-      GRAPH_ALIAS(empty, ring, (1), 1, 1),
-    GRAPH_ALIAS(point, ring, (1), 1, 1, .pos = true),
-    GRAPH_ALIAS(random, ring, (1), 1, 1, .negate = true, .special = true),
-    GRAPH_ALIAS(cylinder, grid, (2), 2, 1, .special = true),
-    GRAPH_ALIAS(sunflower, cage, (3, 2, 0), 1, 1, .special = true),
-    GRAPH_ALIAS(wheel, ringarytree, (1, 0, 2), 1, 2),
-    SAME_AS_NEXT(tadpole),
-      GRAPH_ALIAS(dragon, barbell, ([1] = 1), .special = true),
-    GRAPH_ALIAS(pan, barbell, (1, 1), 1, .special = true),
-    GRAPH_ALIAS(web, ringarytree, ([1] = 1, [3] = 2), .special = true),
-    GRAPH_ALIAS(percolation, udg, (), D_PARAMS(1.), .pos = true, .XYtype = XY_MESH, .special = true),
-    GRAPH_ALIAS(hudg, udg, (), 1, .pos = true, .XYtype = XY_HYPER, .special = true),
-    GRAPH_ALIAS(plrg, bdrg, (), .special = true),
-    GRAPH_ALIAS(cubic, fdrg, (2, 3), 1, 1),
-    GRAPH_ALIAS(regular, fdrg, (2), 2, 1),
-    GRAPH_ALIAS(syracuse, collatz, (5, 1, 0, 3, 1), 1, 1, .directed = true, .loop = 1),
-
-      // Kakutami
-    GRAPH_ALIAS(kakutami_3x+1, collatz, (5, 1, 0, 6, 2), 1, 1, .directed = true, .loop = 1),
-    GRAPH_ALIAS(kakutami_5x+1, collatz, (13,
-        //       mod6  relation
-         3, 0, //  0    div2
-        30, 6, //  1    5x+1
-         3, 0, //  2    div2
-         2, 0, //  3    div3
-         3, 0, //  4    div2
-        30, 6, //  5    5x+1
-      ), 1, 1, .directed = true, .loop = 1),
-    GRAPH_ALIAS(kakutami_7x+1, collatz, (61,
-        //         mod30  relation
-         15,  0, //  0     div2
-        210, 30, //  1     7x+1
-         15,  0, //  2     div2
-         10,  0, //  3     div3
-         15,  0, //  4     div2
-          6,  0, //  5     div5
-         15,  0, //  6     div2
-        210, 30, //  7     7x+1
-         15,  0, //  8     div2
-         10,  0, //  9     div3
-         15,  0, // 10     div2
-        210, 30, // 11     7x+1
-         15,  0, // 12     div2
-        210, 30, // 13     7x+1
-         15,  0, // 14     div2
-         10,  0, // 15     div3
-         15,  0, // 16     div2
-        210, 30, // 17     7x+1
-         15,  0, // 18     div2
-        210, 30, // 19     7x+1
-         15,  0, // 20     div2
-         10,  0, // 21     div3
-         15,  0, // 22     div2
-        210, 30, // 23     7x+1
-         15,  0, // 24     div2
-          6,  0, // 25     div5
-         15,  0, // 26     div2
-         10,  0, // 27     div3
-         15,  0, // 28     div2
-        210, 30, // 29     7x+1
-      ), 1, 1, .directed = true, .loop = 1),
-    GRAPH_ALIAS(farkas, collatz, (25,
-        //       mod12 relation
-         6, 0, //  0    div2
-         6, 6, //  1    (x+1)/2
-         6, 0, //  2    div2
-         4, 0, //  3    div3
-         6, 0, //  4    div2
-         6, 6, //  5    (x+1)/2
-         6, 0, //  6    div2
-        18, 6, //  7    (3x+1)/2
-         6, 0, //  8    div2
-         4, 0, //  9    div3
-         6, 0, // 10    div2
-        18, 6, // 11    (3x+1)/2
-      ), 1, 1, .directed = true, .loop = 1),
-
-      // 1 paramètre utilisateur
-    GRAPH_ALIAS(tree, arboricity, (1), 1),
-    GRAPH_ALIAS(rbinary, rarytree, (2, 0), 1),
-    GRAPH_ALIAS(rbinaryz, rarytree, (2, 1), 1),
-    GRAPH_ALIAS(outerplanar, kpage, (1), 1),
-    GRAPH_ALIAS(squaregraph, planar, (4, 4), 1),
-    GRAPH_ALIAS(prism, gpetersen, (1), 1),
-    GRAPH_ALIAS(d-octahedron, matching, (), 1, .negate = true),
-    GRAPH_ALIAS(nng, knng, (1), 1, .pos = true),
-    GRAPH_ALIAS(biggs-smith, biggs, (17), 1),
-    GRAPH_ALIAS(binary, ringarytree, (2, 2, 0), 1),
-    GRAPH_ALIAS(td-delaunay, thetagone, (3, 3), 1, D_PARAMS(1.), .pos = true),
-    GRAPH_ALIAS(parapluie, parachute, (), 1, .negate = true),
-      // 2
-    GRAPH_ALIAS(kpath, ktree, (1), 2),
-    GRAPH_ALIAS(kstar, ktree, (2), 2),
-    GRAPH_ALIAS(tw, ktree, (0), 2, .delEdges = .5),
-    GRAPH_ALIAS(pw, ktree, (1), 2, .delEdges = .5),
-    GRAPH_ALIAS(knight, chess, (1, 2), 2),
-    GRAPH_ALIAS(camel, chess, (1, 3), 2),
-    GRAPH_ALIAS(giraffe, chess, (1, 4), 2),
-    GRAPH_ALIAS(zebra, chess, (2, 3), 2),
-    GRAPH_ALIAS(antelope, chess, (2, 4), 2),
-    GRAPH_ALIAS(lollipop, barbell, (0), 2),
-      // 3
-    GRAPH_ALIAS(arytree, ringarytree, (0), 3),
-      // 0
-        // 1 paramètre fixe
-    SAME_AS_NEXT(cube),
-      GRAPH_ALIAS(hexahedron, crown, (4)),
-    GRAPH_ALIAS(octahedron, antiprism, (3)),
-    GRAPH_ALIAS(dodecahedron, gpetersen, (10, 2)),
-    GRAPH_ALIAS(associahedron, flip, (6)),
-    GRAPH_ALIAS(tietze, flower_snark, (3)),
-    GRAPH_ALIAS(grotzsch, mycielski, (4)),
-    GRAPH_ALIAS(egraph, comb, (3)),
-        // 2
-    GRAPH_ALIAS(nauru, pstar, (4, 2)),
-    GRAPH_ALIAS(hajos, sierpinski, (2, 3)),
-    GRAPH_ALIAS(netgraph, sierpinski, (2, 3), .negate = true),
-    GRAPH_ALIAS(house, grid, (1, 5), .negate = true),
-    GRAPH_ALIAS(tetrahedron, ring, (4, 0), .negate = true),
-    GRAPH_ALIAS(desargues, gpetersen, (10, 3)),
-    GRAPH_ALIAS(durer, gpetersen, (6, 2)),
-    GRAPH_ALIAS(mobius-kantor, gpetersen, (8, 3)),
-    GRAPH_ALIAS(gem, fan, (4, 1)),
-    GRAPH_ALIAS(diamond, fan, (2, 2)),
-    GRAPH_ALIAS(cross, banana, (1, 4)),
-    SAME_AS_NEXT(tgraph),
-      GRAPH_ALIAS(fork, banana, (1, 3)),
-    GRAPH_ALIAS(ygraph, banana, (3, 1)),
-    GRAPH_ALIAS(cuboctahedron, linial, (4, 2)),
-    GRAPH_ALIAS(kite, banana, (1, 3), .negate = true),
-        // 3
-    GRAPH_ALIAS(claw, rpartite, (2, 1, 3)),
-    GRAPH_ALIAS(petersen, kneser, (5, 2, 0)),
-    GRAPH_ALIAS(banner, barbell, (-4, 1, 1)),
-    GRAPH_ALIAS(paw, barbell, (-3, 1, 1)),
-    GRAPH_ALIAS(theta0, barbell, (-5, -5, -2)),
-    GRAPH_ALIAS(utility, rpartite, (2, 3, 3)),
-    GRAPH_ALIAS(domino, grid, (2, 2, 3)),
-    GRAPH_ALIAS(hourglass, barbell, (3, 3, 0)),
-        // 4
-    GRAPH_ALIAS(wagner, ring, (3, 8, 1, 4)),
-    GRAPH_ALIAS(heawood, cage, (3, 14, 5, -5)),
-    GRAPH_ALIAS(franklin, cage, (3, 12, 5, -5)),
-        // 5
-    GRAPH_ALIAS(mcgee, cage, (4, 24, 12, 7, -7)),
-    GRAPH_ALIAS(bidiakis, cage, (4, 12, -4, 6, 4)),
-        // 6
-    GRAPH_ALIAS(dyck, cage, (5, 32, 5, 0, 13, -13)),
-    GRAPH_ALIAS(gosset, ggosset, (5, 8, 2, 3, 6, -1)),
-        // 8
-    GRAPH_ALIAS(pappus, cage, (7, 18, 5, 7, -7, 7, -7, -5)),
-    GRAPH_ALIAS(tutte-coexter, cage, (7, 30, -7, 9, 13, -13, -9, 7)),
-    GRAPH_ALIAS(gray, cage, (7, 54, 7, -7, 25, -25, 13, -13)),
-        // 14
-    GRAPH_ALIAS(chvatal, cage, (13, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)),
-  };
-
-  query * Q;
+  query * Q = NULL;
 
   Q = GraphConfigAlkane();
   if (Q != NULL) return Q;
 
-  for (int graphNum = 0; graphNum < ARRAY_SIZE(graphsConfs); ++graphNum) {
-    if (streq(CLI.curArg, graphsConfs[graphNum].name)) {
-      while (graphsConfs[graphNum].adjFct == NULL) {
-        ++graphNum;
-      }
-      return PutGraphConfig(graphsConfs[graphNum]);
-    }
-  }
+  // Génère une instance de GraphConfig (structure documentée plus haut) pour PutGraphConfig()
+  #define PUT_GRAPH_CONFIG(adjFct, iParams, ...) \
+    PutGraphConfig((GraphConfig){ \
+      &adjFct, \
+      sizeof((int[]){ va_args(iParams) }) / sizeof(int), (int[]){ va_args(iParams) }, \
+      __VA_ARGS__ \
+    })
+  #define D_PARAMS(...) \
+    .nbFloats = sizeof((double[]){ __VA_ARGS__ }) / sizeof(double), (double[]){ __VA_ARGS__ }
 
-  return NULL; // aucun graphe correspondant
+  // Si le graphe demandé est « name », ces macros appellent PUT_GRAPH_CONFIG(), éventuellement suivi d'autres instructions
+  #define GRAPH_ALIAS(name, adjFct, iParams, other, ...) \
+    CASE_ARG(#name) { \
+      Q = PUT_GRAPH_CONFIG(adjFct, iParams, va_args(other)); \
+      __VA_ARGS__ \
+    }
+  #define GRAPH_ALIAS_2(name1, name2, adjFct, iParams, other, ...) \
+    CASE_ARG_IN(#name1, #name2) { \
+      Q = PUT_GRAPH_CONFIG(adjFct, iParams, va_args(other)); \
+      __VA_ARGS__ \
+    }
+  #define GRAPH_CONF(name, ...) GRAPH_ALIAS(name, name, __VA_ARGS__)
+  #define GRAPH_CONF_2(name, altName, ...) GRAPH_ALIAS_2(name, altName, name, __VA_ARGS__)
+
+  if (false);
+
+  // Graphes externes
+  GRAPH_CONF(load, (), (PARAMS_LOAD))
+  GRAPH_ALIAS(loadc, load, (), (PARAMS_LOAD), {
+      Q->checkonly = true;
+    })
+
+  // Graphes de base
+    // 0 paramètre utilisateur
+  GRAPH_CONF(tutte, (), ())
+  GRAPH_CONF(icosahedron, (), ())
+  GRAPH_CONF(rdodecahedron, (), ())
+  GRAPH_CONF(herschel, (), ())
+  GRAPH_ALIAS(goldner-harary, goldner_harary, (), ())
+  GRAPH_CONF(triplex, (), ())
+  GRAPH_CONF(jaws, (), ())
+  GRAPH_CONF(starfish, (), ())
+  GRAPH_CONF(fritsch, (), ())
+  GRAPH_CONF(zamfirescu, (), ())
+  GRAPH_CONF(hatzel, (), ())
+  GRAPH_CONF(soifer, (), ())
+  GRAPH_CONF(poussin, (), ())
+  GRAPH_CONF(errera, (), ())
+  GRAPH_CONF(kittell, (), ())
+  GRAPH_CONF(frucht, (), ())
+  GRAPH_CONF(moser, (), ())
+  GRAPH_CONF(markstrom, (), ())
+  GRAPH_CONF(robertson, (), ())
+  GRAPH_CONF(heawood4, (), ())
+  GRAPH_ALIAS(wiener-araya, wiener_araya, (), ())
+  GRAPH_CONF(hgraph, (), ())
+  GRAPH_CONF_2(rgraph, fish, (), ())
+  GRAPH_CONF(cricket, (), ())
+  GRAPH_CONF(moth, (), ())
+  GRAPH_CONF(dart, (), ())
+  GRAPH_CONF(antenna, (), ())
+  GRAPH_CONF(suzuki, (), ())
+  GRAPH_CONF(bull, (), ())
+  GRAPH_CONF(harborth, (), ())
+  GRAPH_CONF(doily, (), ())
+  GRAPH_CONF(schlafli, (), ())
+  GRAPH_CONF(ngon2, (), (.pos = true), {
+      Q->sparam = strdup(NextArg("s"));
+      Q->param[0] = strlen(Q->sparam) / 2 + 1;
+      int t = Q->param[0] + 1;
+      if (t > PARMAX) REALLOC(Q->param, Q->paramLen = t);
+      for (int k = 1; k <= Q->param[0]; ++k) NextArg("l_i", "%d", &Q->param[k]);
+    })
+    // 1
+  GRAPH_CONF(prime, (), (1))
+  GRAPH_CONF(gear, (), (1))
+  GRAPH_CONF(pstar, (2), (1))
+  GRAPH_CONF(paley, (), (1))
+  GRAPH_CONF_2(comb, centipede, (), (1))
+  GRAPH_CONF(sunlet, (), (1))
+  GRAPH_CONF(mycielski, (), (1))
+  GRAPH_CONF(treep, (), (1))
+  GRAPH_CONF(halin, (), (1))
+  GRAPH_CONF(windmill, (), (1))
+  GRAPH_CONF(interval, (), (1))
+  GRAPH_CONF(circle, (), (1))
+  GRAPH_CONF(permutation, (), (1))
+  GRAPH_CONF(pancake, (), (1))
+  GRAPH_CONF(bpancake, (), (1))
+  GRAPH_CONF(crown, (), (1))
+  GRAPH_CONF(shuffle, (), (1))
+  GRAPH_CONF(flip, (), (1))
+  GRAPH_CONF(apollonian, (), (1))
+  GRAPH_CONF(flower_snark, (), (1))
+  GRAPH_CONF(gabriel, (), (1, .pos = true))
+  GRAPH_CONF(sgabriel, (), (1, .pos = true))
+  GRAPH_CONF(rng, (), (1, .pos = true))
+  GRAPH_CONF(mst, (), (1, .pos = true))
+  GRAPH_CONF(mikado, (), (1, .pos = true))
+  GRAPH_CONF(antiprism, (1), (1))
+  GRAPH_CONF(butterfly, (), (1))
+  GRAPH_CONF(matching, (), (1))
+  GRAPH_CONF(polygon, (), (1))
+  GRAPH_CONF(cactus, (), (1))
+  GRAPH_CONF(helm, (), (1))
+  GRAPH_CONF(haar, (), (1))
+  GRAPH_CONF(margulis, (), (1))
+  GRAPH_CONF(parachute, (), (1))
+  GRAPH_CONF(biggs, (), (1))
+  GRAPH_CONF(tree_fibo, (), (1, .directed = true))
+  GRAPH_CONF(caterpillar, (), (1))
+  GRAPH_CONF_2(deltohedron, trapezohedron, (), (1), {
+      Q->param[0] /= 2;
+    })
+  GRAPH_CONF(udg, (), (1, .pos = true), {
+      NextArg("r", "%lf", &Q->dparam[0]);
+      if (Q->dparam[0] < 0.) {
+        Q->dparam[0] = sqrt(log(Q->param[0]) / Q->param[0]);
+      }
+      /* Seuil théorique rc (cf. [EMY07], Theorem 6 avec d=p=2) :
+         pour n=10,    rc=0.4798
+         pour n=100,   rc=0.2145
+         pour n=1000,  rc=0.08311
+         pour n=10000, rc=0.03034
+      */
+    })
+  GRAPH_CONF(rplg, (), (1), {
+      NextArg("t", "%lf", &Q->dparam[0]);
+    })
+    // 2
+  GRAPH_CONF(arboricity, (), (2))
+  GRAPH_CONF(kout, (), (2))
+  GRAPH_CONF(ktree, (0), (2))
+  GRAPH_CONF(gpetersen, (), (2))
+  GRAPH_CONF(debruijn, (), (2))
+  GRAPH_CONF(kautz, (), (2))
+  GRAPH_CONF(gpstar, (), (2))
+  GRAPH_CONF(hexagon, (), (2))
+  GRAPH_CONF(whexagon, (), (2))
+  GRAPH_CONF(hanoi, (), (2))
+  GRAPH_CONF(sierpinski, (), (2))
+  GRAPH_CONF(banana, (), (2))
+  GRAPH_CONF(kpage, (), (2))
+  GRAPH_ALIAS(line-graph, linegraph, (), (2))
+  GRAPH_CONF(linial, (), (2))
+  GRAPH_CONF(linialc, (), (2))
+  GRAPH_CONF(expander, (), (2))
+  GRAPH_CONF(fan, (), (2))
+  GRAPH_CONF(split, (), (2))
+  GRAPH_CONF(behrend, (), (2))
+  GRAPH_CONF(turan, (), (2))
+  GRAPH_CONF(klein, (), (2, .pos = true))
+  GRAPH_CONF(knng, (), (2, .pos = true))
+  GRAPH_CONF(tree_part, (), (2, .directed = true), {
+      if (Q->variant.s != NULL) {
+        Q->variant.i = atoi(Q->variant.s);
+      }
+    })
+  GRAPH_CONF(tree_binom, (), (2, .directed = true))
+  GRAPH_CONF(squashed, (), (2), {
+      NextArg("p", "%lf", &Q->dparam[0]);
+      if (Q->dparam[0] < 0) Q->dparam[0] = 1. / 3.; // proba par défaut
+      CheckProba(Q->dparam[0]);
+    })
+  GRAPH_CONF(rig, (), (2), {
+      Q->param[0] = max(1, Q->param[0]); // n>0
+      Q->param[1] = max(1, Q->param[1]); // k>0
+      NextArg("p", "%lf", &Q->dparam[0]);
+      if (Q->dparam[0] < 0) {
+        Q->dparam[0] = log((double)Q->param[0]) / Q->param[1];
+        if (Q->param[1] > Q->param[0]) {
+          Q->dparam[0] = sqrt(Q->dparam[0] / Q->param[0]);
+        }
+      }
+      CheckProba(Q->dparam[0]);
+    })
+    // 3
+  GRAPH_CONF(sat, (), (3))
+  GRAPH_CONF(rarytree, (), (3))
+  GRAPH_CONF(barbell, (), (3))
+  GRAPH_CONF(planar, (), (3))
+  GRAPH_CONF(hyperbolic, (), (3))
+  GRAPH_CONF(kneser, (), (3))
+  GRAPH_CONF(pat, (), (3, .pos = true))
+  GRAPH_CONF(uno, (), (3, .pos = true))
+  GRAPH_CONF(ngon, (), (3, .pos = true))
+  GRAPH_CONF(        wpsl, (0), (3, .pos = true))
+  GRAPH_ALIAS(wpsld, wpsl, (1), (3, .pos = true))
+  GRAPH_ALIAS(upsl,  wpsl, (2), (3, .pos = true))
+  GRAPH_ALIAS(upsld, wpsl, (3), (3, .pos = true))
+  GRAPH_ALIAS(wdis,  wpsl, (4), (3, .pos = true))
+  GRAPH_ALIAS(wdisd, wpsl, (5), (3, .pos = true))
+  GRAPH_ALIAS(udis,  wpsl, (6), (3, .pos = true))
+  GRAPH_ALIAS(udisd, wpsl, (7), (3, .pos = true))
+  GRAPH_CONF(thetagone, (), (3, .pos = true), {
+      NextArg("w", "%lf", &Q->dparam[0]);
+      CheckProba(Q->dparam[0]);
+    })
+  GRAPH_CONF(rlt, (), (3, .XYtype = XY_MESH), {
+      SETT.round = 0;
+      SETT.Ymesh = Q->param[0]; // nb de colonnes
+      SETT.Xmesh = Q->param[1]; // nb de lignes
+    })
+    // 4
+  GRAPH_CONF(ringarytree, (), (4))
+  GRAPH_CONF(chess, (), (4))
+    // 5
+  GRAPH_CONF(unok, (), (5, .pos = true))
+    // Grilles
+  GRAPH_CONF(grid, (), (PARAMS_GRID))
+  GRAPH_CONF(ring, (), (PARAMS_GRID))
+  GRAPH_CONF(cage, (), (PARAMS_GRID))
+  GRAPH_CONF(bdrg, (), (PARAMS_GRID))
+  GRAPH_CONF(fdrg, (), (PARAMS_GRID))
+  GRAPH_CONF(ggosset, (), (PARAMS_GRID))
+  GRAPH_CONF(rectree, (), (PARAMS_GRID))
+  GRAPH_CONF(rpartite, (), (PARAMS_GRID))
+  GRAPH_CONF(aqua, (), (PARAMS_GRID, .directed = true))
+  GRAPH_CONF(collatz, (), (PARAMS_GRID, .directed = true, .loop = 1))
+    // Hypercubes
+  GRAPH_ALIAS(hypercube, grid, (), (PARAMS_HYPERCUBE))
+  GRAPH_CONF(clebsch, (), (PARAMS_HYPERCUBE))
+
+  // Graphes composés
+  GRAPH_ALIAS(theta, thetagone, (3), (1, .pos = true), {
+      NextArg("k", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
+      Q->dparam[0] = 6. / Q->param[2];
+    })
+  GRAPH_ALIAS(dtheta, thetagone, (3), (1, .pos = true), {
+      NextArg("k", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
+      Q->dparam[0] = 3. / Q->param[2];
+    })
+  GRAPH_ALIAS(yao, thetagone, (0), (1, .pos = true), {
+      NextArg("k", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
+      Q->dparam[0] = 2. / Q->param[2];
+    })
+  GRAPH_ALIAS(path, grid, (1), (1, 1))
+  GRAPH_ALIAS(torus, grid, (2), (2, 1), {
+      Q->param[1] *= -1;
+      Q->param[2] *= -1;
+    })
+  GRAPH_ALIAS(mesh, grid, (2), (2, 1))
+  GRAPH_ALIAS(mobius, ring, (3, 1), (1, 1), {
+      Q->param[3] = Q->param[1] / 2;
+    })
+  GRAPH_ALIAS(ladder, grid, (0, 2), (1, 2))
+  GRAPH_ALIAS(johnson, kneser, (), (2, .negate = true), {
+      Q->param[2] = Q->param[1] - 2;
+    })
+  GRAPH_ALIAS(odd, kneser, ([2] = 0), (), {
+      int n; NextArg("n", "%d", &n);
+      Q->param[0] = 2 * n - 1;
+      Q->param[1] = n - 1;
+    })
+  GRAPH_ALIAS(star, rpartite, (2, 1), (1, 2))
+  GRAPH_ALIAS(bipartite, rpartite, (2), (2, 1))
+  GRAPH_ALIAS(clique, ring, (1), (1, 1, .negate = true))
+  GRAPH_ALIAS(cycle, ring, (2, 1), (1, 1))
+  GRAPH_ALIAS(star-polygon, ring, (2, 1), (1, 1, .pos = true, .XYtype = XY_DISK))
+  GRAPH_ALIAS(convex-polygon, ring, (2, 1), (1, 1, .pos = true, .XYtype = XY_CONVEX))
+  GRAPH_ALIAS_2(stable, empty, ring, (1), (1, 1))
+  GRAPH_ALIAS(point, ring, (1), (1, 1, .pos = true))
+  GRAPH_ALIAS(random, ring, (1), (1, 1, .negate = true), {
+      CheckProba(Q->dele = 1. - atof(NextArg("p")));
+    })
+  GRAPH_ALIAS(cylinder, grid, (2), (2, 1), {
+      Q->param[2] *= -1;
+    })
+  GRAPH_ALIAS(sunflower, cage, (3, 2, 0), (1, 1), {
+      Q->param[1] *= 2;
+    })
+  GRAPH_ALIAS(wheel, ringarytree, (1, 0, 2), (1, 2))
+  GRAPH_ALIAS_2(tadpole, dragon, barbell, ([1] = 1), (), {
+      NextArg("n", "%d", &Q->param[0]); Q->param[0] *= -1;
+      NextArg("p", "%d", &Q->param[2]);
+    })
+  GRAPH_ALIAS(pan, barbell, (1, 1), (1), {
+      Q->param[0] *= -1;
+    })
+  GRAPH_ALIAS(web, ringarytree, ([1] = 1, [3] = 2), (), {
+      NextArg("n", "%d", &Q->param[2]);
+      NextArg("r", "%d", &Q->param[0]);
+    })
+  GRAPH_ALIAS(percolation, udg, (), (D_PARAMS(1.), .pos = true, .XYtype = XY_MESH), {
+      SETT.round = 0;
+      NextArg("a", "%d", &SETT.Xmesh);
+      NextArg("b", "%d", &SETT.Ymesh);
+      Q->param[0] = SETT.Xmesh * SETT.Ymesh; // nombre de sommets
+      CheckProba(Q->dele = 1. - atof(NextArg("p"))); // proba existence arête
+      SETT.norm = NORM_L1;
+    })
+  GRAPH_ALIAS(hudg, udg, (), (1, .pos = true, .XYtype = XY_HYPER), { // paramétrage à revoir
+      NextArg("r", "%lf", &Q->dparam[0]);
+      SETT.XYpower = Q->dparam[0];
+      SETT.norm = NORM_HYPER;
+    })
+  GRAPH_ALIAS(plrg, bdrg, (), (), {
+      int n; NextArg("n", "%d", &n);
+      double t; NextArg("t", "%lf", &t);
+      free(Q->param);
+      Q->param = power_law_seq(n, t, NULL);
+      if (Q->param == NULL) FatalError(GGERR_INVALID_PARAMETER);
+      if (Q->param[0] + 1 < PARMAX) REALLOC(Q->param, PARMAX);
+    })
+  GRAPH_ALIAS(cubic, fdrg, (2, 3), (1, 1))
+  GRAPH_ALIAS(regular, fdrg, (2), (2, 1))
+  GRAPH_ALIAS(syracuse, collatz, (5, 1, 0, 3, 1), (1, 1, .directed = true, .loop = 1))
+
+    // Kakutami
+  GRAPH_ALIAS(kakutami_3x+1, collatz, (5, 1, 0, 6, 2), (1, 1, .directed = true, .loop = 1))
+  GRAPH_ALIAS(kakutami_5x+1, collatz, (13,
+      //       mod6  relation
+       3, 0, //  0    div2
+      30, 6, //  1    5x+1
+       3, 0, //  2    div2
+       2, 0, //  3    div3
+       3, 0, //  4    div2
+      30, 6, //  5    5x+1
+    ), (1, 1, .directed = true, .loop = 1))
+  GRAPH_ALIAS(kakutami_7x+1, collatz, (61,
+      //         mod30  relation
+       15,  0, //  0     div2
+      210, 30, //  1     7x+1
+       15,  0, //  2     div2
+       10,  0, //  3     div3
+       15,  0, //  4     div2
+        6,  0, //  5     div5
+       15,  0, //  6     div2
+      210, 30, //  7     7x+1
+       15,  0, //  8     div2
+       10,  0, //  9     div3
+       15,  0, // 10     div2
+      210, 30, // 11     7x+1
+       15,  0, // 12     div2
+      210, 30, // 13     7x+1
+       15,  0, // 14     div2
+       10,  0, // 15     div3
+       15,  0, // 16     div2
+      210, 30, // 17     7x+1
+       15,  0, // 18     div2
+      210, 30, // 19     7x+1
+       15,  0, // 20     div2
+       10,  0, // 21     div3
+       15,  0, // 22     div2
+      210, 30, // 23     7x+1
+       15,  0, // 24     div2
+        6,  0, // 25     div5
+       15,  0, // 26     div2
+       10,  0, // 27     div3
+       15,  0, // 28     div2
+      210, 30, // 29     7x+1
+    ), (1, 1, .directed = true, .loop = 1))
+  GRAPH_ALIAS(farkas, collatz, (25,
+      //       mod12 relation
+       6, 0, //  0    div2
+       6, 6, //  1    (x+1)/2
+       6, 0, //  2    div2
+       4, 0, //  3    div3
+       6, 0, //  4    div2
+       6, 6, //  5    (x+1)/2
+       6, 0, //  6    div2
+      18, 6, //  7    (3x+1)/2
+       6, 0, //  8    div2
+       4, 0, //  9    div3
+       6, 0, // 10    div2
+      18, 6, // 11    (3x+1)/2
+    ), (1, 1, .directed = true, .loop = 1))
+
+    // 1 paramètre utilisateur
+  GRAPH_ALIAS(tree, arboricity, (1), (1))
+  GRAPH_ALIAS(rbinary, rarytree, (2, 0), (1))
+  GRAPH_ALIAS(rbinaryz, rarytree, (2, 1), (1))
+  GRAPH_ALIAS(outerplanar, kpage, (1), (1))
+  GRAPH_ALIAS(squaregraph, planar, (4, 4), (1))
+  GRAPH_ALIAS(prism, gpetersen, (1), (1))
+  GRAPH_ALIAS(d-octahedron, matching, (), (1, .negate = true))
+  GRAPH_ALIAS(nng, knng, (1), (1, .pos = true))
+  GRAPH_ALIAS(biggs-smith, biggs, (17), (1))
+  GRAPH_ALIAS(binary, ringarytree, (2, 2, 0), (1))
+  GRAPH_ALIAS(td-delaunay, thetagone, (3, 3), (1, D_PARAMS(1.), .pos = true))
+  GRAPH_ALIAS(parapluie, parachute, (), (1, .negate = true))
+    // 2
+  GRAPH_ALIAS(kpath, ktree, (1), (2))
+  GRAPH_ALIAS(kstar, ktree, (2), (2))
+  GRAPH_ALIAS(tw, ktree, (0), (2), {
+      Q->dele = .5;
+    })
+  GRAPH_ALIAS(pw, ktree, (1), (2), {
+      Q->dele = .5;
+    })
+  GRAPH_ALIAS(knight, chess, (1, 2), (2))
+  GRAPH_ALIAS(camel, chess, (1, 3), (2))
+  GRAPH_ALIAS(giraffe, chess, (1, 4), (2))
+  GRAPH_ALIAS(zebra, chess, (2, 3), (2))
+  GRAPH_ALIAS(antelope, chess, (2, 4), (2))
+  GRAPH_ALIAS(lollipop, barbell, (0), (2))
+    // 3
+  GRAPH_ALIAS(arytree, ringarytree, (0), (3))
+    // 0
+      // 1 paramètre fixe
+  GRAPH_ALIAS_2(cube, hexahedron, crown, (4), ())
+  GRAPH_ALIAS(octahedron, antiprism, (3), ())
+  GRAPH_ALIAS(dodecahedron, gpetersen, (10, 2), ())
+  GRAPH_ALIAS(associahedron, flip, (6), ())
+  GRAPH_ALIAS(tietze, flower_snark, (3), ())
+  GRAPH_ALIAS(grotzsch, mycielski, (4), ())
+  GRAPH_ALIAS(egraph, comb, (3), ())
+      // 2
+  GRAPH_ALIAS(nauru, pstar, (4, 2), ())
+  GRAPH_ALIAS(hajos, sierpinski, (2, 3), ())
+  GRAPH_ALIAS(netgraph, sierpinski, (2, 3), (.negate = true))
+  GRAPH_ALIAS(house, grid, (1, 5), (.negate = true))
+  GRAPH_ALIAS(tetrahedron, ring, (4, 0), (.negate = true))
+  GRAPH_ALIAS(desargues, gpetersen, (10, 3), ())
+  GRAPH_ALIAS(durer, gpetersen, (6, 2), ())
+  GRAPH_ALIAS(mobius-kantor, gpetersen, (8, 3), ())
+  GRAPH_ALIAS(gem, fan, (4, 1), ())
+  GRAPH_ALIAS(diamond, fan, (2, 2), ())
+  GRAPH_ALIAS(cross, banana, (1, 4), ())
+  GRAPH_ALIAS_2(tgraph, fork, banana, (1, 3), ())
+  GRAPH_ALIAS(ygraph, banana, (3, 1), ())
+  GRAPH_ALIAS(cuboctahedron, linial, (4, 2), ())
+  GRAPH_ALIAS(kite, banana, (1, 3), (.negate = true))
+      // 3
+  GRAPH_ALIAS(claw, rpartite, (2, 1, 3), ())
+  GRAPH_ALIAS(petersen, kneser, (5, 2, 0), ())
+  GRAPH_ALIAS(banner, barbell, (-4, 1, 1), ())
+  GRAPH_ALIAS(paw, barbell, (-3, 1, 1), ())
+  GRAPH_ALIAS(theta0, barbell, (-5, -5, -2), ())
+  GRAPH_ALIAS(utility, rpartite, (2, 3, 3), ())
+  GRAPH_ALIAS(domino, grid, (2, 2, 3), ())
+  GRAPH_ALIAS(hourglass, barbell, (3, 3, 0), ())
+      // 4
+  GRAPH_ALIAS(wagner, ring, (3, 8, 1, 4), ())
+  GRAPH_ALIAS(heawood, cage, (3, 14, 5, -5), ())
+  GRAPH_ALIAS(franklin, cage, (3, 12, 5, -5), ())
+      // 5
+  GRAPH_ALIAS(mcgee, cage, (4, 24, 12, 7, -7), ())
+  GRAPH_ALIAS(bidiakis, cage, (4, 12, -4, 6, 4), ())
+      // 6
+  GRAPH_ALIAS(dyck, cage, (5, 32, 5, 0, 13, -13), ())
+  GRAPH_ALIAS(gosset, ggosset, (5, 8, 2, 3, 6, -1), ())
+      // 8
+  GRAPH_ALIAS(pappus, cage, (7, 18, 5, 7, -7, 7, -7, -5), ())
+  GRAPH_ALIAS(tutte-coexter, cage, (7, 30, -7, 9, 13, -13, -9, 7), ())
+  GRAPH_ALIAS(gray, cage, (7, 54, 7, -7, 25, -25, 13, -13), ())
+      // 14
+  GRAPH_ALIAS(chvatal, cage, (13, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3), ())
+
+  return Q;
 }

@@ -437,7 +437,8 @@ HISTORIQUE
       - Un nouveau graphe [[caterpillar]] remplace l'ancien algorithme
         caterpillar (désactivé depuis la [[v4.5]]), qui n'était pas uniforme.
       - Correction du graphe [[parapluie]] qui n'acceptait aucun paramètre.
-      - Une partie de [[``-variant``]] est léguée à [[``-checkvariant``]].
+      - [[``-variant <v>``]] n'affecte plus [[``-check``]], il faut à la place
+        écrire ``-check variant <v>``.
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       - Nouvelles options : [[``-checkalgo``]], [[``-discard``]], [[``-dup``]],
@@ -456,8 +457,8 @@ HISTORIQUE
              gengraph load ":0-1-(2 3) 4-5"
       - Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
       - Le format standard est maintenant plutôt appelé format simple
-        (voir [[LE FORMAT PAR DÉFAUT]]). Il a deux nouveaux alias :
-        ``simple``, ``default``.
+        (voir [[LE FORMAT PAR DÉFAUT]]). Il a de nouveaux alias :
+        ``simple``, ``default``, ``classic`` et ``edges``.
       - Les options ``-visu`` et ``-visuh`` sont supplantées par l'option
         [[``-visu <fichier>``]], qui ouvre automatiquement le fichier généré.
         Utiliser ``-visu g.pdf`` et ``-visu g.html`` pour obtenir les mêmes

@@ -9,12 +9,23 @@
 #include <ctype.h>
 
 
+bool strIsAmong(cstring str, int listLen, cstring strList[])
+{
+  for (int i = 0; i < listLen; ++i) {
+    if (streq(str, strList[i])) {
+      return true;
+    }
+  }
+  return false;
+}
+
+
 bool ParseMiscOptions(void)
 {
   if (false) {
 
   // Aide
-  } CASE_ARG_2("-help", "?") {
+  } CASE_ARG_IN("-help", "?") {
     if (CLI.curArgNum + 1 < CLI.argc) {
       HelpAPropos();
     } else {
@@ -121,7 +132,7 @@ bool ParseMiscOptions(void)
       } else if (format == F_matrix || format == F_smatrix || format == F_list) {
         CHECK.mode = max(CHECK.mode, CHECK_ON);
       }
-    } CASE_ARG_2("simple", "default") {
+    } CASE_ARG_IN("simple", "default", "classic", "edges") {
       SETT.format = F_simple;
     } else if (has_prefix(CLI.curArg, "dot-")) {
       SETT.format = F_dot;
@@ -201,8 +212,6 @@ bool ParseQueryMiscOptions(query * Q)
       FatalError(GGERR_CHECKONLY_WRONG_OPTION, arg); // option trouvée incompatible avec checkonly
     }
 
-  } CASE_ARG("-checkvariant") {
-    CHECK.variant.s = NextArg("v");
   } CASE_ARG("-checkalgo") {
     CHECK.resultType = RESULT_GRAPH;
 
@@ -288,7 +297,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     Qstack[*Qcur] = clone_query(Qstack[*Qcur - 1]);
 
   // Exécution de requête
-  } CASE_ARG_2("-gen", "-genc") {
+  } CASE_ARG_IN("-gen", "-genc") {
     query * Q = Qstack[*Qcur];
     int oldFormat = SETT.format;
     SETT.format = F_no;

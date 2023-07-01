@@ -248,7 +248,7 @@ graph * LineGraph(graph const * rootG)
     ALLOC(incident[i].edges, rootG->d[i]); // numéros des arcs sortants (ou non orientés) du sommet i
     incident[i].nbEdges = 0;
   }
-  if (rootG->sym) {
+  if (rootG->sym) { // on confond symétrie et non-orientation, ce qui risque en fait de causer des plantages
     nbEdges /= 2;
   }
   NALLOC(couple, edges, nbEdges); // associe à chaque numéro d'arc ses extrémités
@@ -262,7 +262,7 @@ graph * LineGraph(graph const * rootG)
         assert(incident[i].nbEdges < rootG->d[i]);
         incident[i].edges[incident[i].nbEdges] = edgeNum;
         ++incident[i].nbEdges;
-        if (rootG->sym) { // si la symétrie n'est pas parfaite (graphe non simple), il y aura surement un plantage…
+        if (rootG->sym) {
           assert(incident[j].nbEdges < rootG->d[j]);
           incident[j].edges[incident[j].nbEdges] = edgeNum;
           ++incident[j].nbEdges;

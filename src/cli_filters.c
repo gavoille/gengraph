@@ -65,7 +65,7 @@ static void PutFilterConfig(FilterConfig conf, int retCode)
   }
 
   ApplyFilter(retCode, -1);
-  free(FQ.param), FQ.param=NULL;
+  free(FQ.param), FQ.param = NULL;
 }
 
 

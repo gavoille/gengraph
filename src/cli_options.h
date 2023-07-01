@@ -12,11 +12,13 @@
 
 #define CASE_ARG(str) \
   else if (streq(CLI.curArg, str))
-#define CASE_ARG_2(str1, str2) \
-  else if (streq(CLI.curArg, str1) || streq(CLI.curArg, str2))
+#define CASE_ARG_IN(...) \
+  else if (strIsAmong(CLI.curArg, ARRAY_SIZE((char const *[]){ __VA_ARGS__ }), (char const *[]){ __VA_ARGS__ }))
 
 #define SAME_AS_NEXT(name) { #name }
 
+
+bool strIsAmong(cstring str, int listLen, cstring strList[]);
 
 bool ParseMiscOptions();
 bool ParseQueryMiscOptions(query * Q);
