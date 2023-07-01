@@ -8,7 +8,7 @@ int heading_prefixes_len[] = { 0, 0, 3, 6, 9, 12 }, heading_levels_nb = ARRAY_SI
 
 InitReplacementData(remove_delimiters, (
     { "....", "" },
-    { "``", "" }, { "^^", "" }, { ",,", "" },
+    { "``", "" }, { "''", "" }, { "^^", "" }, { ",,", "" },
     { "*'*", "" }, { "/'/", "" }, { "+'+", "" }, { "_'_", "" }, { "~'~", "" },
     { "/!\\", "" }, { "(!)", "" },
     { "[[[", "", .no_escape = true }, { "]]]", "", .no_escape = true },

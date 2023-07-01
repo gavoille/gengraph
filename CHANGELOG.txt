@@ -157,7 +157,7 @@ HISTORIQUE
    v2.8, novembre 2011 :
       - Nouveaux graphes : [[ggosset]], [[gosset]], [[rplg]], [[wiener-araya]], headwood4.
       - Correction d'un bug pour [[``-xy seed <k> <n>``]] lorsque k=1.
-      - Nouvelles options : [[``-check maincc``]], [[``-maincc``]] (non documentée).
+      - Nouvelles options : ``-check maincc``, [[``-maincc``]] (non documentée).
 
    v2.9, février 2013 :
       - Nouveau graphe : [[frucht]], [[halin]].
@@ -230,7 +230,7 @@ HISTORIQUE
         plusieurs graphes dont [[tree]], [[kout]], etc., ce qui pouvait
         provoquer des erreurs.
       - Vérification du format d'entrée pour [[load]]/loadc.
-      - L'option [[``-check maincc``]] n'affiche plus le graphe initial.
+      - L'option ``-check maincc`` n'affiche plus le graphe initial.
       - Description du format des familles de graphes dans l'aide.
       - Affiche plus de messages d'erreurs : lecture d'un graphe au mauvais
         format, mauvaise combinaison d'options…
@@ -393,7 +393,7 @@ HISTORIQUE
       - Graphes [[alkane]] : nouvelles abréviations, option ``[[-label]] 1``
         activée par défaut, correction d'un bug pour le graphe methane.
       - Chargement conditionnel des scripts JS dans le format HTML.
-      - Nouvelles options : ``-visuh``, [[``-check subdiv``]].
+      - Nouvelles options : ``-visuh``, ``-check subdiv``.
       - Correction d'un bug pour [[unok]], introduit à la version [[v5.1]].
       - Correction d'un bug pour [[``-check stretch``]] (Bellman-Ford
         avec appels multiples).
@@ -407,7 +407,7 @@ HISTORIQUE
         [[biggs-smith]].
       - Redéfinition de [[nng]] à partir de knng.
       - Renommage de headwood et headwood4 en [[heawood]] et [[heawood4]].
-      - Nouvelles options : [[``-check prune``]], [[``-dot dir``]].
+      - Nouvelles options : ``-check prune``, [[``-dot dir``]].
 
    v5.4, février 2023 :
       - Nouveaux graphes : [[tree_fibo]], [[tree_part]], [[tree_binom]].
@@ -437,16 +437,19 @@ HISTORIQUE
       - Un nouveau graphe [[caterpillar]] remplace l'ancien algorithme
         caterpillar (désactivé depuis la [[v4.5]]), qui n'était pas uniforme.
       - Correction du graphe [[parapluie]] qui n'acceptait aucun paramètre.
-      - [[``-variant <v>``]] n'affecte plus [[``-check``]], il faut à la place
-        écrire ``-check variant <v>``.
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
-      - Nouvelles options : [[``-checkalgo``]], [[``-discard``]], [[``-dup``]],
+      - Nouvelles options : [[``-algo``]], [[``-discard``]], [[``-dup``]],
         [[``-gen[c]``]], [[``-output``]], [[``-output-union``]], [[``-quit``]].
       - Suppression de l'option ``-shift`` (rendue obsolète par
         ``-output-union``).
-      - Nouveaux algorithmes : [[``-check linegraph``]],
-        [[``-check invlinegraph``]].
+      - [[``-algo maincc``]], [[``-algo subdiv``]] et [[``-algo prune``]]
+        supplantent les options de [[``-check``]] du même nom pour plus de
+        fonctionnalités (il demeure possible de les utiliser avec ``-check``).
+      - [[``-variant <v>``]] n'affecte plus que les fonctions d'adjacence des
+        classes de graphes. Pour les algorithmes, il faut utiliser les
+        écritures ``-algo variant <v>`` et ``-check variant <v>``.
+      - Nouveaux algorithmes : [[``-algo linegraph``]], [[``-algo invlinegraph``]].
 
       Formats :
       - [[load]] lit maintenant correctement les graphes sur l'entrée
@@ -504,3 +507,5 @@ HISTORIQUE
         l'impression (vers PDF ou papier), avec les titres numérotés.
       - Ajout d'une cible ``doc-pdf`` dans le ``Makefile`` pour générer
         automatiquement une aide PDF à l'aide de Chromium et Ghostscript.
+      - Un petit programme permet d'obtenir la complétion des noms de
+        graphes et des options de premier et deuxième niveau avec Bash.

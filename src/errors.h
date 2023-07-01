@@ -32,6 +32,7 @@ enum {
   GGERR_NONGRAPHICAL_DEGREES_SEQ,
   GGERR_VERTEX_NAME_OR_ID_TOO_BIG,
   GGERR_NONINJECTIVE_REL_C,
+  GGERR_FOR_CHECK_NOT_FOR_ALGO,
 
   // concernant la mémoire ou d'autres problèmes divers
   GGERR_NOT_ENOUGH_MEMORY,

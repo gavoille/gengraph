@@ -3,6 +3,7 @@
 #include "query_xy.h"
 #include "check.h"
 #include "graph_output.h"
+#include "cli.h"
 
 
 static void GenVertices(query const * Q)
@@ -82,7 +83,7 @@ static void GenEdgesFast(query * Q)
 /* Ne teste que les arêtes de Q->G en O(m+n). */
 {
   if ((Q->G == NULL) && (QueryCall(Q, GRAPH) || Q->G == NULL)) {
-    FatalError(GGERR_NO_FAST_VARIANT); // pb : -fast sans fonction QUERY_GRAPH
+    FatalError(GGERR_NO_FAST_VARIANT, Q->gName); // pb : -fast sans fonction QUERY_GRAPH
   }
 
   for (int i = 0; i < Q->n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
@@ -171,6 +172,9 @@ void GeneratorCore(query * Q)
     return; // saute la génération d'arêtes
   }
 
+  int initialFormat = SETT.format;
+  if (Q->noOutput) SETT.format = F_no;
+
   if (SETT.pos && Q->pos == NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
 
   GenVertices(Q); // initialise GRAPH.V[i], GRAPH.VF[i] et GRAPH.NF=#sommets final
@@ -190,8 +194,8 @@ void GeneratorCore(query * Q)
   /*
     Génère les adjacences i-j en tenant compte des sommets isolés et
     des sommets supprimés. Les sommets isolés sont affichés en dernier
-    à cause de l'option -redirect. On a toujours i<j lorsque l'arête
-    i-j doit être sortie et que !Q->directed.
+    pour l'option -redirect. On a toujours i<j lorsque l'arête
+    i-j doit être sortie et que Q->directed=false.
   */
   (Q->fast ? GenEdgesFast : GenEdges)(Q);
 
@@ -216,14 +220,16 @@ void GeneratorCore(query * Q)
 
   QueryCall(Q, END); // termine la fonction Q->adj()
   Q->adj = NULL;
+
+  SETT.format = initialFormat;
 }
 
 
 void ExecQuery(query * Q)
 {
-  if (Q->checkonly && CHECK.mode <= CHECK_ON) FatalError(GGERR_CHECKONLY_WRONG_CONSUMPTION); // manque -check
+  if (Q->checkonly && CHECK.mode <= CHECK_ON) FatalError(GGERR_CHECKONLY_WRONG_CONSUMPTION);
   GeneratorCore(Q);
-  if (CHECK.mode > CHECK_ON) {
+  if (CHECK.mode >= CHECK_ON) {
     Check(Q);
   }
   free_query(Q);

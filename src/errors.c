@@ -1,4 +1,5 @@
 #include "common.h"
+#include "cli.h"
 #include "cli_manual.h"
 
 
@@ -51,6 +52,8 @@ void Error(int errorCode, ...)
       "nom ou identifiant de sommet trop grand.",
     [GGERR_NONINJECTIVE_REL_C] =
       "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
+    [GGERR_FOR_CHECK_NOT_FOR_ALGO] =
+      "``-algo %s`` n'existe pas, cet algorithme ne peut être exécuté qu'avec ``-check``.",
 
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",
@@ -77,11 +80,11 @@ void Error(int errorCode, ...)
     [GGERR_NO_EDGE_IN_GRAPH] =
       "le graphe doit comporter au moins une arête.",
     [GGERR_NO_FAST_VARIANT] =
-      "la variante ``-fast`` n'est pas implémentée pour ce graphe.",
+      "la variante ``-fast`` n'est pas implémentée pour le graphe ''%s''.",
     [GGERR_CHECKONLY_WRONG_OPTION] =
       "l'option ``%s`` ne peut pas être appliquée à un graphe « checkonly ».",
     [GGERR_CHECKONLY_WRONG_CONSUMPTION] =
-      "tentative de consommer un graphe « checkonly » autrement qu'avec une option ``-check`` ou ``-gen``.",
+      "tentative de consommer un graphe « checkonly » autrement qu'avec une option ``-algo``, ``-check`` ou ``-gen``.",
     [GGERR_NONEXISTING_VERTEX] =
       "sommet n'appartenant pas au graphe.",
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =

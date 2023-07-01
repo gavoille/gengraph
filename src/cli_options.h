@@ -8,8 +8,6 @@
 #include <fcntl.h>
 
 
-#define Q_STACK_LEN 256
-
 #define CASE_ARG(str) \
   else if (streq(CLI.curArg, str))
 #define CASE_ARG_IN(...) \
@@ -37,7 +35,7 @@ void ParseXYArgs(void);
 void ParseFilterArgs(void);
 
 // cli_check.c
-void ParseCheckArgs(void);
+void ParseCheckArgs(query * Q);
 
 // cli_graphs.c
 query * ParseGraphArgs(void);

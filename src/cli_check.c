@@ -9,7 +9,7 @@
 // Configuration de base à appliquer pour un algorithme (similaire à GraphConfig dans cli_graphs.c)
 typedef struct {
   int value, nbInts, nbStrs;
-  bool formatToNo;
+  bool noOutput;
 } CheckConfig;
 
 
@@ -92,7 +92,7 @@ static void ParseRoutingArgs(void)
 }
 
 
-static void PutCheckConfig(CheckConfig conf)
+static void PutCheckConfig(CheckConfig conf, query * Q)
 {
   CHECK.mode = conf.value;
 
@@ -107,15 +107,15 @@ static void PutCheckConfig(CheckConfig conf)
     ++paramNum;
   }
 
-  if (conf.formatToNo) {
-    SETT.format = F_no;
+  if (conf.noOutput || conf.value > CHECK_ALGO_SEPARATOR) {
+    Q->noOutput = true;
   }
 }
 
 
-void ParseCheckArgs(void)
+void ParseCheckArgs(query * Q)
 {
-  NextArg("mode"); // va sur le paramètre juste après -check
+  NextArg("mode"); // va sur le paramètre juste après -check ou -algo
 
   if (streq(CLI.curArg, "variant")) {
     CHECK.variant.s = NextArg("v");
@@ -131,34 +131,34 @@ void ParseCheckArgs(void)
 
   #define CHECK_CONF(name, mode, confFields, ...) \
     CASE_ARG(name) { \
-      PutCheckConfig((CheckConfig){ CHECK_ ## mode, va_args(confFields) }); \
+      PutCheckConfig((CheckConfig){ CHECK_ ## mode, va_args(confFields) }, Q); \
       __VA_ARGS__ \
     }
   #define CHECK_CONF_SEVERAL(names, mode, confFields, ...) \
     CASE_ARG_IN(va_args(names)) { \
-      PutCheckConfig((CheckConfig){ CHECK_ ## mode, va_args(confFields) }); \
+      PutCheckConfig((CheckConfig){ CHECK_ ## mode, va_args(confFields) }, Q); \
       __VA_ARGS__ \
     }
 
   if (false);
 
-  // 1 entier en paramètre
+  // -check seulement
+    // 1 entier en paramètre
   CHECK_CONF("bfs", BFS, (1))
   CHECK_CONF("dfs", DFS, (1))
   CHECK_CONF("bellman", BELLMAN, (1))
   CHECK_CONF("kcolor", KCOLOR, (1))
-  CHECK_CONF("prune", PRUNE, (1, .formatToNo = true))
-  CHECK_CONF("kcolorsat", KCOLORSAT, (1, .formatToNo = true))
-  CHECK_CONF("kindepsat", KINDEPSAT, (1, .formatToNo = true))
+  CHECK_CONF("kcolorsat", KCOLORSAT, (1, .noOutput = true))
+  CHECK_CONF("kindepsat", KINDEPSAT, (1, .noOutput = true))
   CHECK_CONF("ball", BALL, (1))
-  // 2 entiers
+    // 2 entiers
   CHECK_CONF("paths", PATHS, (2))
-  // 1 texte en paramètre
+    // 1 texte en paramètre
   CHECK_CONF("iso", ISO, (0, 1))
   CHECK_CONF_SEVERAL(("sub", "span"), SUB, (0, 1))
   CHECK_CONF("isub", ISUB, (0, 1))
   CHECK_CONF("minor", MINOR, (0, 1))
-  // Pas de paramètre
+    // Pas de paramètre
   CHECK_CONF_SEVERAL(("deg", "edge", "edges"), DEG, ())
   CHECK_CONF("degenerate", DEGENERATE, ())
   CHECK_CONF("gcolor", GCOLOR, ())
@@ -168,35 +168,40 @@ void ParseCheckArgs(void)
   CHECK_CONF("twdeg", TWDEG, ())
   CHECK_CONF("tw", TW, ())
   CHECK_CONF("girth", GIRTH, ())
-  CHECK_CONF("info", INFO, (.formatToNo = true))
-  CHECK_CONF("simplify", SIMPLIFY, (.formatToNo = true))
+  CHECK_CONF("info", INFO, (.noOutput = true))
+  CHECK_CONF("simplify", SIMPLIFY, (.noOutput = true))
   CHECK_CONF("stretch", STRETCH, ())
-  CHECK_CONF("maincc", MAINCC, (.formatToNo = true))
   CHECK_CONF_SEVERAL(("ncc", "connected"), NCC, ())
   CHECK_CONF("diameter", DIAMETER, ())
   CHECK_CONF("volm", VOLM, ())
   CHECK_CONF("radius", RADIUS, ())
-  CHECK_CONF("subdiv", SUBDIV, (1, .formatToNo = true), {
-      if (CHECK.variant.s != NULL) {
-        CHECK.variant.i = atoi(CHECK.variant.s);
-      }
-    })
-  CHECK_CONF("linegraph", LINEGRAPH, (.formatToNo = true))
-  CHECK_CONF("invlinegraph", INVLINEGRAPH, (.formatToNo = true), {
-      if (CHECK.variant.s != NULL) {
-        CHECK.variant.i = atoi(CHECK.variant.s);
-      }
-    })
-  // Cas particuliers
+    // Cas particuliers
   CHECK_CONF("ps1x", PS1x, (1), {
       for (int k = CHECK.param->i[0]; k >= 1; --k) { // met les arguments à l'envers
         NextArg("u_i", "%d", &CHECK.param->i[2 * k - 1]);
         NextArg("u_i", "%d", &CHECK.param->i[2 * k]);
       }
     })
-  CHECK_CONF("routing", RS, (.formatToNo = true), {
+  CHECK_CONF("routing", RS, (.noOutput = true), {
       ParseRoutingArgs();
     })
+
+  // -check ou -algo
+    // Pas de paramètre
+  CHECK_CONF("maincc", MAINCC, ())
+  CHECK_CONF("linegraph", LINEGRAPH, ())
+  CHECK_CONF("invlinegraph", INVLINEGRAPH, (), {
+      if (CHECK.variant.s != NULL) {
+        CHECK.variant.i = atoi(CHECK.variant.s);
+      }
+    })
+    // 1 entier en paramètre
+  CHECK_CONF("subdiv", SUBDIV, (1), {
+      if (CHECK.variant.s != NULL) {
+        CHECK.variant.i = atoi(CHECK.variant.s);
+      }
+    })
+  CHECK_CONF("prune", PRUNE, (1))
 
   else {
     FatalError(GGERR_UNKNOWN_PARAMETER, "-check", CLI.curArg); // l'option après -check n'a pas été trouvée

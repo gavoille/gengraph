@@ -6,23 +6,22 @@
 
 
 /*
-  Codes pour les algorithmes via l'option -check. La variable CHECK.mode
-  vaut l'une de ces constantes. Par défaut, CHECK.mode=CHECK_OFF(=0). Si
-  CHECK.mode>0, alors le graphe sera stocké en mémoire. Si
-  CHECK.mode>1=CHECK_ON, alors en plus l'algorithme spécifique sera
-  appliqué au graphe de sortie.
+  Codes pour les algorithmes via les options -check et -algo, enregistrés dans CHECK.mode.
+  Si CHECK.mode!=CHECK_OFF alors le générateur enregistre le graphe dans Q->G
+  (cela n'est pas utilisé que par -check et -algo).
+  L'option historique est -check, on souhaite qu'-algo lui succède autant que possible.
 */
 enum {
-  CHECK_OFF = 0, // valeur par défaut
-  CHECK_ON,      // graphe chargé en mémoire
-  // liste des algorithmes
+  CHECK_OFF,
+  CHECK_ON, // permet d'enregistrer le graphe dans Q->G sans exécuter un algorithme
+
+  // -check
   CHECK_BFS,
   CHECK_DFS,
   CHECK_NCC,
   CHECK_BELLMAN,
   CHECK_STRETCH,
   CHECK_DEGENERATE,
-  CHECK_PRUNE,
   CHECK_GCOLOR,
   CHECK_DEG,
   CHECK_ISO,
@@ -41,22 +40,27 @@ enum {
   CHECK_DIAMETER,
   CHECK_VOLM,
   CHECK_PATHS,
-  CHECK_MAINCC,
-  CHECK_SUBDIV,
   CHECK_KCOLOR,
   CHECK_KCOLORSAT,
   CHECK_KINDEPSAT,
   CHECK_INFO,
   CHECK_SIMPLIFY,
+  CHECK_RS,
+    CHECK_RS_CLUSTER,
+    CHECK_RS_DCR,
+    CHECK_RS_AGMNT,
+    CHECK_RS_TZRPLG,
+    CHECK_RS_BC,
+    CHECK_RS_HDLBR,
+
+  CHECK_ALGO_SEPARATOR,
+
+  // -algo
+  CHECK_MAINCC,
+  CHECK_SUBDIV,
+  CHECK_PRUNE,
   CHECK_LINEGRAPH,
   CHECK_INVLINEGRAPH,
-  CHECK_RS,
-  CHECK_RS_CLUSTER,
-  CHECK_RS_DCR,
-  CHECK_RS_AGMNT,
-  CHECK_RS_TZRPLG,
-  CHECK_RS_BC,
-  CHECK_RS_HDLBR,
 };
 
 
@@ -91,13 +95,15 @@ typedef struct {
   int hash; // fonction de hachage par défaut pour le routage
 
   int resultType;
-  graph * G; // graphe résultant de l'algorithme, le cas échéant
+  graph * G; // graphe résultant de l'algorithme (-algo)
 } check_info;
 
 extern check_info CHECK;
 
 
-void Check(query const* Q);
+void Check(query const * Q);
+
+void CheckAlgo(query const * Q);
 
 
 #endif

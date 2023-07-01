@@ -103,10 +103,10 @@ bool ParseMiscOptions(void)
     if (vColor >= 0) {
       SETT.vColor &= ~7; // efface les 3 derniers bits
       SETT.vColor |= vColor;
-      if (vColor >= 3) {
+      if (vColor >= 3) { // degm et suivants
         CHECK.mode = max(CHECK.mode, CHECK_ON);
       }
-      if (vColor == 5) {
+      if (vColor == 5) { // kcolor
         if (CHECK.param == NULL) ALLOC(CHECK.param, PARAMSIZE);
         NextArg("k", "%d", &CHECK.param->i[0]);
       }
@@ -215,9 +215,6 @@ bool ParseQueryMiscOptions(query * Q)
       FatalError(GGERR_CHECKONLY_WRONG_OPTION, arg); // option trouvée incompatible avec checkonly
     }
 
-  } CASE_ARG("-checkalgo") {
-    CHECK.resultType = RESULT_GRAPH;
-
   } else {
     return false; // aucune option correspondante
   }
@@ -302,8 +299,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
   // Exécution de requête
   } CASE_ARG_IN("-gen", "-genc") {
     query * Q = Qstack[*Qcur];
-    int oldFormat = SETT.format;
-    SETT.format = F_no;
+    Q->noOutput = true;
     CHECK.mode = CHECK_ON;
     GeneratorCore(Q);
     if (Q->G == GRAPH.GF) {
@@ -318,8 +314,6 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
       Q->fast = true;
     }
     Qstack[*Qcur] = Q;
-    SETT.format = oldFormat;
-    CHECK.mode = CHECK_OFF;
   } CASE_ARG("-output") {
     ExecQueryWrapped(Qstack, Qcur, NextArg("fichier"), NULL);
   } CASE_ARG("-output-union") {
@@ -332,7 +326,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     SETT.shift = 0;
 
   // Raccourcis
-  } CASE_ARG("-visu") { // -format dot-<ext> -output <fichier>.<ext> && open <fichier>.<ext>
+  } CASE_ARG("-visu") { // -format dot-<ext> -output <fichier>.<ext> -quit && open <fichier>.<ext>
     cstring filename = NextArg("fichier"), lastDot = strrchr(filename, '.');
     if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après « -visu %s » ne sont pas traités.", filename);
     char ext[strlen(filename) + 1];
@@ -347,23 +341,20 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     OpenFile(filename);
     VIEW.dot.format = NULL;
 
-  } CASE_ARG("-maincc") { // -checkalgo -check maincc -fast
+  } CASE_ARG("-maincc") { // -algo maincc -fast
     CHECK.mode = CHECK_MAINCC;
-    CHECK.resultType = RESULT_GRAPH;
     ALLOC(CHECK.param, PARAMSIZE);
     memset(CHECK.param, 0, PARAMSIZE);
 
     query * Q = Qstack[*Qcur];
-    int oldFormat = SETT.format;
-    SETT.format = F_no;
+    Q->noOutput = true;
     ExecQuery(Q);
     assert(CHECK.G != NULL);
     Q = new_query();
     Q->G = CHECK.G;
     Q->fast = true;
-    Q = Qstack[*Qcur];
+    Qstack[*Qcur] = Q;
     CHECK.G = NULL;
-    SETT.format = oldFormat;
 
   } else {
     return false; // aucune option correspondante

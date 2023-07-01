@@ -23,30 +23,32 @@ typedef struct _query query;
 typedef int adjacency_t(query*);
 
 /*
-  Structure utilisée pour l'évaluation d'un graphe et aussi le rendu
-  avec Out(). Tous les calculs, notamment les entrées/sorties,
-  effectués par les fonctions d'adjacence ne devraient utiliser que
-  les éléments de cette structure. Ce n'est pas encore le cas à 100 %.
+  Paramètres d'une requête de la pile de requêtes. Utilisés par le générateur
+  et le rendu avec Out().
+  Ailleurs, il y a des paramètres globaux (settings.h) ou spécifiques à une option
+  (check.h, filters.h).
 */
 struct _query {
   adjacency_t *adj; // fonction d'adjacence
   bool fast; // vrai ssi -fast
+  bool checkonly; // pour loadc et -genc, se contente de l'initialisation lors de la génération
+  bool noOutput; // définir temporairement SETT.format=F_no au moment de la génération de ce graphe
 
-  short code; // code correspondant à l'énumération ci-dessous
-  int i, j; // sommet i et sommet j
-
+  cstring gName; // nom du graphe donné sur la ligne de commande
   unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
 
   bool directed; // graphe orienté ou non (non par défaut)
   int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
   bool not; // complément du graphe (=1) ou pas (=0 par défaut)
   bool permute; // vrai ssi -permute
-  bool checkonly; // pour loadc et -genc, se contente de l'initialisation lors de la génération
   double dele; // proba de supprimer une arête
   double delv; // proba de supprimer un sommet
   int delv_n; // nombre de sommets à supprimer
   double redirect; // proba de rediriger une arête
   point *pos; // coordonnées des points pour les graphes géométriques
+
+  short code; // code correspondant à l'énumération ci-dessous
+  int i, j; // sommet i et sommet j
 
   // Les paramètres du graphe, param[] et dparam[], sont des tableaux
   // de taille PARMAX sauf pour les graphes ayant un nombre de

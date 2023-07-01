@@ -235,7 +235,7 @@ void Help(void)
 }
 
 void HelpAPropos(void)
-/* Affiche l'aide sur les sections contenant le texte du paramètre suivant. */
+/* Affiche l'aide sur les sections contenant le texte du paramètre suivant (semblablement à la commande apropos). */
 {
   NextArg(NULL);
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
@@ -291,7 +291,7 @@ void ListGraphs(void)
 /* gengraph -list */
 {
   if (SETT.htmlHelp) {
-    OpenHtmlHelp("-html-list");
+    OpenHtmlHelp("-html-list"); // identifiant spécial appréhendé en JavaScript
   }
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);

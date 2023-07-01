@@ -35,16 +35,14 @@ settings SETT = {
 int main(int argc, cstring argv[])
 {
   DEBUG(
-    // précaution utile car sinon on peut chercher longtemps une
-    // erreur alors qu'elle provient simplement d'effets de bord
-    // liés au débogage, potentiellement étranges dans certaines
-    // situations
+    // précaution utile car sinon on peut chercher longtemps une erreur
+    // alors qu'elle provient simplement d'effets de bord liés au débogage,
+    // potentiellement étranges dans certaines situations
     fprintf(stderr, "//////////////////////////////////////\n");
     fprintf(stderr, "//!!! WARNING !!! DEBUGGING MODE !!!//\n");
     fprintf(stderr, "//////////////////////////////////////\n");
-    // devrait peut-être être supprimé maintenant que l'exécutable
-    // pour le débogage est bien séparé et qu'on a une cible
-    // différente avec make ?
+    // devrait peut-être être supprimé maintenant que l'exécutable pour le débogage
+    // est bien séparé et qu'on a une cible différente avec make ?
   );
 
   CLI.argc = argc;
@@ -68,7 +66,7 @@ int main(int argc, cstring argv[])
     CLI.curArg = CLI.argv[CLI.curArgNum];
     CheckHelp(0);
 
-    if (strchr("-?", CLI.curArg[0]) != NULL) {
+    if (strchr("-?", CLI.curArg[0]) != NULL) { // option ou aide
       if (ParseMiscOptions()) {
       } CASE_ARG("-filter") {
         ParseFilterArgs();
@@ -78,13 +76,25 @@ int main(int argc, cstring argv[])
       } CASE_ARG("-xy") {
         ParseXYArgs();
       } CASE_ARG("-check") {
-        ParseCheckArgs();
-        ExecQuery(Qstack[Qcur]);
+        query * Q = Qstack[Qcur];
+        ParseCheckArgs(Q);
+        ExecQuery(Q);
         if (CHECK.G != NULL) { // un graphe a été fourni
-          Qstack[Qcur] = new_query();
-          Qstack[Qcur]->G = CHECK.G;
-          Qstack[Qcur]->directed = !CHECK.G->sym;
-          Qstack[Qcur]->loop = 1;
+          PrintGraph(CHECK.G);
+          free_graph(CHECK.G);
+        }
+        --Qcur;
+      } CASE_ARG("-algo") {
+        query * Q = Qstack[Qcur];
+        ParseCheckArgs(Q);
+        if (CHECK.mode < CHECK_ALGO_SEPARATOR) FatalError(GGERR_FOR_CHECK_NOT_FOR_ALGO, CLI.argv[CLI.argsStack[1]]);
+        ExecQuery(Q);
+        if (CHECK.G != NULL) { // un graphe a été fourni
+          Q = new_query();
+          Q->G = CHECK.G;
+          Q->directed = !CHECK.G->sym; // approximatif, douteux
+          Q->loop = 1;
+          Qstack[Qcur] = Q;
           CHECK.G = NULL;
         } else {
           --Qcur;
@@ -93,16 +103,18 @@ int main(int argc, cstring argv[])
       } else {
         FatalError(GGERR_UNKNOWN_OPTION, CLI.curArg); // option non reconnue
       }
-    } else {
+    } else { // nom de graphe
       if (Qcur < 0) Qbottom = 0; // le graphe vide initial a été dépilé
       ++Qcur;
       if (Qcur >= Q_STACK_LEN) {
         FatalError(GGERR_QUERY_STACK_FULL, CLI.curArgNum, CLI.curArg);
       }
+      cstring gName = CLI.curArg;
       Qstack[Qcur] = ParseGraphArgs();
       if (Qstack[Qcur] == NULL) {
-        FatalError(GGERR_UNKNOWN_GRAPH_FAMILY, CLI.curArg); // nom de graphe non reconnu
+        FatalError(GGERR_UNKNOWN_GRAPH_FAMILY, gName); // nom de graphe non reconnu
       }
+      Qstack[Qcur]->gName = gName;
     }
   }
 

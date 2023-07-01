@@ -5,7 +5,8 @@ text_processor escape_html, gen_html_id;
 
 
 static InitReplacementData(delimiters, (
-    { "``", "<code>", "</code>" }, { "^^", "<sup>", "</sup>" }, { ",,", "<sub>", "</sub>" },
+    { "``", "<code>", "</code>" }, { "''", "<span class=\"graphName\">", "</span>" },
+    { "^^", "<sup>", "</sup>" }, { ",,", "<sub>", "</sub>" },
     { "*'*", "<strong>", "</strong>" }, { "/'/", "<em>", "</em>" }, { "+'+", "<big>", "</big>" },
     { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" },
     { "/!\\", "<span class=\"warning\">", "</span>" }, { "(!)" },

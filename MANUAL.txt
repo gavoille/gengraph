@@ -238,10 +238,9 @@ DESCRIPTION
 
          GenGraph est voulu léger et avec un minimum de dépendances.
 
-         Toutefois, pour la visualisation de graphes, l'application fait
-         appel au programme ``dot`` de Graphviz ([[[https://graphviz.org/]]]),
-         qui doit donc être installé pour que cette fonction soit mise
-         en œuvre.
+         Pour la visualisation de graphes, l'application fait appel au
+         programme ``dot`` de Graphviz ([[[https://graphviz.org/]]]), qui
+         doit donc être installé pour que cette fonction soit mise en œuvre.
 
          Le programme ``less`` est parfois sollicité pour l'affichage de l'aide
          en ligne de commande (dite aide intégrée), mais il n'est pas requis.
@@ -449,36 +448,114 @@ OPTIONS
          est utilisé par certaines classes de graphes, par exemple
          [[tree_part]]. La valeur par défaut est v=0.
 
-....  ``-checkalgo``
+....  ``-algo [variant <v>] <mode> [<paramètres>]``
 
-         Permet d'ajouter le graphe résultant de certains algorithmes sur
-         la pile au lieu de l'afficher au format simple. Concerne :
-         [[``-check maincc``]], [[``-check subdiv``]], [[``-check prune``]],
-         [[``-check linegraph``]], [[``-check invlinegraph``]].
-         Le graphe obtenu peut être orienté pour non, et les boucles y
-         sont autorisées par défaut (``[[-loop]] 1``).
+         Génère le graphe en le stockant sous la forme d'une liste
+         d'adjacence (requiert un espace en O(n+m)), et lui applique un
+         algorithme afin de produire un autre graphe. Le graphe obtenu
+         prend la place du graphe d'origine sur la pile. Pour conserver
+         le graphe d'origine, il faut utiliser par exemple ``[[-genc]]
+         [[-dup]]`` avant ``-algo``. Le graphe obtenu peut être orienté
+         ou non, et les boucles y sont autorisées par défaut
+         (``[[-loop]] 1``).
+
+         Le paramètre ``v`` permet de contrôler certaines fonctionnalités
+         des algorithmes, la valeur par défaut étant v=0.
+
+....     ``-algo maincc``
+
+            Composante connexe ayant le plus grand nombre de sommets.
+
+....     ``-algo subdiv <n>``
+
+            Subdivision uniforme du graphe telle que chaque arête possède
+            ``n`` nouveaux sommets. Les variantes suivantes sont possibles
+            (``[[-algo]] variant <v> subdiv <n>``), avec m le nombre d'arêtes
+            du graphe initial :
+
+            • v=0 : subdivision uniforme, chaque arête comprenant ``n``
+              nouveaux sommets. C'est la valeur par défaut.
+            • v=1 : subdivision comprenant un total de ``n`` nouveaux sommets
+              répartis aléatoirement uniformément sur les m arêtes du
+              graphe.
+            • v=2 : comme ci-dessus sauf que chaque arête est subdivisée
+              au moins une fois (il faut donc que n≥m).
+
+            Si n<0, alors c'est équivalent à mettre |n·m| comme paramètre.
+
+            Ex : gengraph clique 4 -algo subdiv -30 -visu g.pdf
+
+....     ``-algo prune <d>``
+
+            Sous-graphe obtenu après suppression récursive de tous les
+            sommets de degré ≤ ``d``.
+
+            Ex : gengraph mesh 10 10 -delv .3 -algo prune 1 -visu g.pdf
+
+....     ``-algo linegraph``
+
+            Graphe adjoint (/'/line graph/'/). Les arêtes deviennent les
+            sommets, et sont connectées aux arêtes avec lesquelles elles
+            avaient une extrémité en commun. Le graphe adjoint conserve
+            certaines propriétés du graphe racine : orienté ou non,
+            boucles ou non, multi-arcs ou non. Dans le graphe adjoint d'un
+            graphe orienté, les arcs devenus sommets ont des arcs sortants
+            vers les arcs sortants de leur sommet destination, c'est-à-dire
+            qu'on obtient la transformation suivante :
+
+            !!! (1) ----> (2) ----> (3)
+
+            !!! (1,2) ----> (2,3)
+
+            L'algorithme utilisé est en O(n+m×d), avec n, m et d
+            respectivement le nombre de sommets, le nombre d'arêtes et le
+            degré sortant maximum du graphe à traiter.
+
+            Voir aussi le graphe [[line-graph]].
+
+....     ``-algo invlinegraph``
+
+            /!\[À FINIR]/!\
+
+            Graphe racine (/'/root graph/'/) dont le graphe est adjoint
+            (voir [[``-algo linegraph``]]), s'il y en a un et un seul —
+            sans quoi la sortie sera un graphe vide. L'algorithme ne prend
+            en charge que les graphes simples non orientés.
+
+            La fonction utilise l'algorithme Iligra, en O(n+m) où n est
+            le nombre de sommets du graphe à traiter et m est son nombre
+            d'arêtes.
+
+            Une variante (``[[-algo]] variant 1``) permet d'exécuter la
+            fonction sans vérifier que le graphe a bien un et un seul
+            graphe racine, ce qui la rend beaucoup plus rapide : O(n).
+            Un graphe sera alors fourni en sortie dans tous les cas (et
+            donc même si le graphe en entrée n'est pas un graphe adjoint).
+
+            Le triangle (graphe complet K₃, cycle C₃) est le seul graphe
+            adjoint à avoir plusieurs graphes racines : lui-même et la
+            griffe (/'/claw/'/, étoile à 3 branches, aussi appelée graphe
+            biparti complet K₁,₃). Les graphes ayant un seul graphe racine
+            ont notamment la propriété de ne pas contenir la griffe comme
+            graphe induit.
 
 ....  ``-check [variant <v>] <mode> [<paramètres>]``
 
          Génère le graphe en le stockant sous la forme d'une liste
-         d'adjacence, et lui applique un algorithme. En général,
-         le résultat de l'algorithme est affiché et le graphe est dépilé.
-         Mais avec l'option [[``-checkalgo``]], rien n'est affiché et le
-         résultat est mis sur la pile (à la place du graphe d'origine).
-
-         Cette option nécessite un espace supplémentaire en O(n+m)
-         pour le stockage du graphe avant application de l'algorithme.
-
-         Lors de la génération du graphe qui précède l'exécution de
-         l'algorithme, le graphe est normalement affiché, ce qui peut
-         être évité avec ``[[-format]] no``. Pour certains algorithmes
-         (entre autres [[``-check maincc``]] et [[``-check routing``]]),
-         ``-format no`` est activé automatiquement.
+         d'adjacence (requiert un espace en O(n+m)), et lui applique un
+         algorithme. Certaines options désactivent l'affichage conjoint
+         à la génération du graphe ; pour les autres, cet affichage
+         peut être évité avec ``[[-format]] no``.
 
          Le paramètre ``v`` permet de contrôler certaines fonctionnalités
          des algorithmes, la valeur par défaut étant v=0. Par exemple,
          ``-check variant 1 routing cluster -1`` permettra de calculer une
          variante du schéma de routage ``cluster``.
+
+         Avant GenGraph v6.0, les options de [[``-algo``]] étaient
+         implémentées comme des options de ``-check``, affichant le
+         résultat au format simple sans prendre en compte d'autre option
+         que [[``-width``]]. Cette fonctionnalité demeure disponible.
 
 ....     ``-check info``
 
@@ -749,102 +826,6 @@ OPTIONS
             d'élimination déjà bon permet d'éliminer rapidement beaucoup
             d'ordres possibles.
 
-....     ``-check maincc``
-
-            Affiche, au format simple seulement, le graphe
-            correspondant à la composante connexe ayant le plus grand
-            nombre de sommets. Le graphe initial n'est pas affiché. Les
-            sommets sont renumérotés si le graphe initial n'était pas
-            connexe.
-
-            /!\Attention :/!\ L'affichage de la composante n'est
-            sensible qu'à l'option [[``-width``]]. En particulier, il
-            n'est pas possible d'afficher la composante dans un autre format
-            ([[``-format``]]) ou avec les noms originaux ([[``-label``]]).
-            Cependant, avec ``[[-checkalgo]] -check maincc``,
-            on peut afficher le graphe dans le format souhaité, ou ajouter
-            [[``-visu``]]. Voir aussi le raccourci [[``-maincc``]].
-
-....     ``-check subdiv <n>``
-
-            Affiche, au format simple seulement, une subdivision
-            uniforme du graphe telle que chaque arête possède ``n`` nouveaux
-            sommets. Les variantes suivantes sont possibles
-            (``[[-check]] variant <v> subdiv <n>``), avec m le nombre d'arêtes
-            du graphe initial :
-
-            • v=0 : subdivision uniforme, chaque arête comprenant ``n``
-              nouveaux sommets. C'est la valeur par défaut.
-            • v=1 : subdivision comprenant un total de ``n`` nouveaux sommets
-              répartis aléatoirement uniformément sur les m arêtes du
-              graphe.
-            • v=2 : comme ci-dessus sauf que chaque arête est subdivisée
-              au moins une fois (il faut donc que n≥m).
-
-            Si n<0, alors c'est équivalent à mettre |n·m| comme
-            paramètre. Notez que ``-check subdiv n [[-visu]]`` provoque une
-            erreur, car ``-visu`` applique l'option ``[[-format]] dot``
-            incompatible avec ``-check subdiv``.
-
-            Ex : gengraph clique 4 -checkalgo -check subdiv -30 -visu
-
-....     ``-check prune <d>``
-
-            Affiche, au format simple seulement, le sous-graphe
-            obtenu en supprimant récursivement tous les sommets de
-            degrés ≤ ``d``.
-
-            Ex : gengraph mesh 10 10 -delv .3 -checkalgo -check prune 1 -visu
-
-....     ``-check linegraph``
-
-            Affiche, au format simple seulement, le graphe adjoint
-            (/'/line graph/'/), c'est-à-dire que les arêtes deviennent les
-            sommets, et sont connectées aux arêtes avec lesquelles elles
-            avaient une extrémité en commun. Le graphe adjoint conserve
-            certaines propriétés du graphe racine : orienté ou non,
-            boucles ou non, multi-arcs ou non. Dans le graphe adjoint d'un
-            graphe orienté, les arcs devenus sommets ont des arcs sortants
-            vers les arcs sortants de leur sommet destination, c'est-à-dire
-            qu'on obtient la transformation suivante :
-
-            !!! (1) ----> (2) ----> (3)
-
-            !!! (1,2) ----> (2,3)
-
-            L'algorithme utilisé est en O(n+m×d), avec n, m et d
-            respectivement le nombre de sommets, le nombre d'arêtes et le
-            degré sortant maximum du graphe à traiter.
-
-....     ``-check invlinegraph``
-
-            /!\[À FINIR]/!\
-
-            Affiche, au format simple seulement, le graphe racine (/'/root
-            graph/'/) dont le graphe est adjoint, s'il y en a un et un
-            seul (dans le cas contraire, avec [[``-checkalgo``]], un graphe
-            vide est néanmoins ajouté sur la pile). L'algorithme ne prend
-            en charge que les graphes simples non orientés.
-
-            La fonction utilise l'algorithme Iligra, en O(n+m) où n est
-            le nombre de sommets du graphe à traiter et m est son nombre
-            d'arêtes.
-
-            Une variante (``[[-check]] variant 1``) permet d'exécuter la
-            fonction sans vérifier que le graphe a bien un et un seul
-            graphe racine, ce qui la rend beaucoup plus rapide : O(n).
-            Un graphe sera alors fourni en sortie dans tous les cas (et
-            donc même si le graphe d'entrée n'est pas un graphe adjoint).
-
-            Le triangle (graphe complet K₃, cycle C₃) est le seul graphe
-            adjoint à avoir plusieurs graphes racines : lui-même et la
-            griffe (/'/claw/'/, étoile à 3 branches, aussi appelée graphe
-            biparti complet K₁,₃). Les graphes ayant un seul graphe racine
-            ont notamment la propriété de ne pas contenir la griffe comme
-            graphe induit.
-
-            Voir aussi le graphe [[line-graph]].
-
 ....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètres>]``
 
             Construit les tables de routage pour le graphe selon le
@@ -1095,20 +1076,37 @@ OPTIONS
          graphe [[load]] déjà chargé.
 
          Avec ``-genc``, le graphe est mis en mode « checkonly »
-         comme avec [[loadc]]. ``-gen``, au contraire, peut être
-         appliqué sur un graphe « checkonly », le débarrassant de
-         cette contrainte.
+         comme avec [[loadc]]. Le mode « checkonly » permet de lancer
+         un algorithme avec [[``-check``]] ou [[``-algo``]] à partir
+         d'un graphe chargé en mémoire, en sautant la phase de
+         génération du graphe, de sorte que de nombreuses options
+         sont désactivées (entre autres [[``-not``]], [[``-permute``]],
+         [[``-dele``]], [[``-delv``]]) et même l'affichage n'est plus
+         possible. Laisser un graphe « checkonly » sur la pile à la fin
+         du programme est une erreur fatale.
+
+         ``-gen`` peut être appliqué sur un graphe « checkonly » pour
+         permettre à celui-ci d'être réutilisé normalement.
+
+         Ex : gengraph random 50 .02 -genc -dup -gen -fast -output - -maincc
+
+         Cet exemple (montrant peut-être un peu comme la syntaxe actuelle
+         des paramètres peut être complexe) génère un graphe aléatoire à
+         50 sommets. Il est généré une fois, puis dupliqué. Sa première
+         instance est consommée par un affichage sur la sortie standard
+         (``[[-output]] -``), sa seconde instance est consommée par
+         l'algorithme [[``-maincc``]] qui extrait la principale composante
+         connexe du graphe. À la fin du programme, cette instance est
+         encore sur la pile et est donc affichée sur la sortie standard.
+         De cette manière, la matrice d'adjacence du graphe d'origine
+         n'est parcourue entièrement qu'une seule fois : au moment de la
+         génération avec ``-genc``, les autres parcours (causés par
+         ``-dup``, ``-output``, ``-maincc`` et l'affichage final)
+         travaillant tous sur la liste d'adjacence.
 
 ....  ``-maincc``
 
-         Génère le graphe et ne conserve que sa composante connexe
-         principale, laissant le résultat sur la pile (comme avec
-         [[``-gen``]]). Les sommets sont éventuellement renumérotés si le
-         graphe n'est pas connexe.
-
-         C'est un raccourci pour ``[[-checkalgo]] [[-check maincc]] [[-fast]]``,
-         qui de plus rétablit le format (de [[``-format``]]) initialement
-         défini (alors que ``-check maincc`` active ``-format no``).
+         Raccourci pour ``[[-algo maincc]] [[-fast]]``.
 
 ....  ``-output <fichier>``
 
@@ -1120,8 +1118,8 @@ OPTIONS
          Écrit ``n`` graphes dans ``fichier`` (au maximum, c'est-à-dire
          au moins zéro et au plus le nombre de graphes de la pile),
          en augmentant chaque fois les numéros de sommets de sorte à
-         obtenir une union de graphes. Cela n'a d'intérêt qu'avec les
-         formats simple et list (voir [[``-format``]]).
+         obtenir une union de graphes. Pour l'instant, cela n'a d'intérêt
+         qu'avec les formats simple et list (voir [[``-format``]]).
 
 ....  ``-visu <fichier>``
 
@@ -1181,9 +1179,9 @@ OPTIONS
          d'effet qu'avec le format DOT et ses variantes. Il est possible
          d'afficher la graine de l'aléatoire avec le code ``%SEED``.
 
-         Ex : gengraph gabriel 30 -caption ex1 -visu
-              gengraph gabriel 30 -caption "Exemple 2" -visu
-              gengraph gabriel 30 -caption "graph with seed=%SEED" -visu
+         Ex : gengraph gabriel 30 -caption ex1 -visu g.pdf
+              gengraph gabriel 30 -caption "Exemple 2" -visu g.pdf
+              gengraph gabriel 30 -caption "graph with seed=%SEED" -visu g.pdf
 
 ....  ``-filter <fichier>[:<sélecteur>] [not] <test> [<paramètres>]``
 
@@ -3722,14 +3720,11 @@ GRAPHES
 
          La variante loadc (pour « load & check ») permet un chargement
          encore plus rapide réservé à une utilisation avec [[``-check``]]
-         (ou les alias utilisant ``-check``, comme [[``-maincc``]]) : c'est le
-         mode « checkonly » activé également par [[``-genc``]]. Cela permet
-         de passer directement de l'étape de chargement du graphe à
-         l'étape du test de l'algorithme, en sautant la phase de
-         génération des arêtes. En contre-partie, le graphe n'est pas
-         affiché et les options comme ``-not``, [[``-permute``]], [[``-delv``]], [[``-dele``]],
-         etc. n'ont plus d'effet. La variante loadc est environ
-         20 % plus rapide que ``load <...> [[-fast]]``.
+         ou [[``-algo``]] : c'est le mode « checkonly » activé également
+         par [[``-genc``]]. Cela permet de passer directement de l'étape
+         de chargement du graphe à l'étape du test de l'algorithme, en
+         sautant la phase de génération des arêtes. ``loadc fichier``
+         est ainsi environ 20 % plus rapide que ``load <...> [[-fast]]``.
 
          Pour charger un graphe au format DOT, on peut utiliser le script
          ``dot2gen.awk`` en amont, comme dans l'exemple suivant :

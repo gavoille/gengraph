@@ -11,14 +11,15 @@ check_info CHECK = { .hash = H_PRIME };
 
 void Check(query const* Q)
 {
-  // Si on a CHECK.mode<>0 alors le graphe généré est dans GRAPH.GF
+  assert(GRAPH.GF!=NULL);
 
   int i,j,k;
 
-  assert(GRAPH.GF!=NULL);
   CHECK.G=NULL;
 
   switch(CHECK.mode){
+
+  /* supportés par -algo */
 
   case CHECK_MAINCC:{
     param_dfs *p=dfs(GRAPH.GF,CHECK.param->i[0],NULL);
@@ -42,6 +43,25 @@ void Check(query const* Q)
     if(n<0) n=-n*CountEdges(GRAPH.GF);
     CHECK.G=subdivision(GRAPH.GF,n,CHECK.variant.i); // CHECK.variant.i=0 par défaut
   }break;
+
+  case CHECK_PRUNE:{
+    k=CHECK.param->i[0];
+    int *T=Prune(GRAPH.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
+    CHECK.G=ExtractSubgraph(GRAPH.GF,T,k,false);
+    free(T);
+  }break;
+
+  case CHECK_LINEGRAPH: {
+    CHECK.G = LineGraph(GRAPH.GF);
+  } break;
+
+  case CHECK_INVLINEGRAPH: {
+    if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, "-check invlinegraph");
+    CHECK.G = RootOfLineGraph(GRAPH.GF, !(CHECK.variant.i & 1));
+    if (CHECK.G == NULL) CHECK.G = new_graph(0);
+  } break;
+
+  /* non supportés par -algo */
 
   case CHECK_BFS:{
     param_bfs *p=bfs(GRAPH.GF,CHECK.param->i[0],NULL);
@@ -231,13 +251,6 @@ void Check(query const* Q)
     printf("Degenerate: %d\n",k);
     for(k=0;k<GRAPH.GF->n;k++) printf("%d ",T[k]);
     printf("\n");
-    free(T);
-  }break;
-
-  case CHECK_PRUNE:{
-    k=CHECK.param->i[0];
-    int *T=Prune(GRAPH.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
-    CHECK.G=ExtractSubgraph(GRAPH.GF,T,k,false);
     free(T);
   }break;
 
@@ -487,16 +500,6 @@ void Check(query const* Q)
     }
   }break;
 
-  case CHECK_LINEGRAPH: {
-    CHECK.G = LineGraph(GRAPH.GF);
-  } break;
-
-  case CHECK_INVLINEGRAPH: {
-    if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, "-check invlinegraph");
-    CHECK.G = RootOfLineGraph(GRAPH.GF, !(CHECK.variant.i & 1));
-    if (CHECK.G == NULL) CHECK.G = new_graph(0);
-  } break;
-
   #define RS_NI_FP "name-independent, fixed-port model"
   #define RS_L_FP  "labeled, fixed-port model"
 
@@ -605,19 +608,14 @@ void Check(query const* Q)
   case CHECK_ON: break;
 
   default: assert(false);
-  } // fin du switch(CHECK.mode)
-
-  graph * resG = CHECK.G; // graphe à fournir en résultat
-  if (CHECK.G != NULL && CHECK.resultType == RESULT_PRINT) {
-    PrintGraph(CHECK.G);
-    free_graph(CHECK.G);
-    resG = NULL;
   }
 
   free(CHECK.param);
+
+  if (GRAPH.GF != Q->G) free_graph(GRAPH.GF), GRAPH.GF = NULL;
+
   CHECK = (check_info){ // réinitialise les paramètres pour une éventuelle prochaine sollicitation
     .hash = H_PRIME,
-    .G = resG, // laisse à disposition le graphe résultat éventuel
+    .G = CHECK.G, // laisse à disposition le graphe résultat éventuel
   };
-  if (GRAPH.GF != Q->G) free_graph(GRAPH.GF), GRAPH.GF = NULL;
 }
