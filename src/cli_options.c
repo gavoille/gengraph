@@ -47,9 +47,15 @@ bool ParseMiscOptions(void)
     CustomWarning("arrêt brutal causé par l'option -quit.");
     exit(EXIT_SUCCESS);
 
+  } CASE_ARG("-chrono-reset") {
+    TopChrono(4);
+  } CASE_ARG("-chrono") {
+    printf("Valeur du chronomètre : %s\n", TopChrono(-4));
+
   } CASE_ARG("-seed") {
     NextArg("s", "%d", &SETT.seed);
     srandom(SETT.seed);
+
   } CASE_ARG("-width") {
     NextArg("m", "%d", &SETT.width); SETT.width = max(0, SETT.width);
   } CASE_ARG("-pos") {

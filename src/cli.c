@@ -30,7 +30,7 @@ cstring TopChrono(int i)
   renvoie un texte représentant le temps écoulé depuis le
   dernier appel à la fonction pour le même chronomètre. La précision
   dépend du temps mesuré. Elle varie entre la minute et le 1/1000e de
-  seconde. Plus précisément le format est le suivant:
+  seconde. Plus précisément le format est le suivant :
 
   1d00h00'  si le temps est > 24h (précision: 1')
   1h00'00"  si le temps est > 60' (précision: 1s)
@@ -38,13 +38,13 @@ cstring TopChrono(int i)
   1"00      si le temps est > 1"  (précision: 1/100s)
   0"000     si le temps est < 1"  (précision: 1/1000s)
 
-  Pour initialiser et mettre à jour tous les chronomètres (dont le
-  nombre vaut CHRONOMAX), il suffit d'appeler une fois la fonction,
-  par exemple avec TopChrono(0). La durée maximale est limitée
-  à 100 jours. Si une erreur se produit (durée supérieure ou erreur
-  dans l'obtention du temps), alors on renvoie la chaîne "--error--".
+  Pour initialiser tous les chronomètres (dont le nombre vaut CHRONOMAX),
+  il suffit d'appeler une fois la fonction, par exemple avec TopChrono(0).
+  La durée maximale est limitée à 100 jours. Si une erreur se produit
+  (durée supérieure ou erreur dans l'obtention du temps), alors on renvoie
+  la chaîne "--error--".
 
-  Exemple d'usage:
+  Exemple d'usage :
 
     TopChrono(0); // initialise le chrono numéro 0
     x=f(y);       // appel à une fonction
@@ -53,8 +53,12 @@ cstring TopChrono(int i)
   clock() est limité à 72 minutes sur les systèmes 32 bits. Pour des durées
   en microsecondes mais plus beaucoup plus longues, on utilise clock_gettime()
   et le type int64_t. La macro PRId64 fournit le format pour printf (par exemple "lld").
+
+  Si i<0, alors on utilise -i, et le chronomètre n'est pas réinitialisé.
 */
 {
+  bool reset = i >= 0;
+  i = abs(i);
   if (i >= CHRONOMAX) FatalError(GGERR_INVALID_CHRONO_NUM);
 
   static bool first = true;
@@ -73,8 +77,9 @@ cstring TopChrono(int i)
 
   // t=temps en ms écoulé depuis le dernier appel à TopChrono(i)
   int64_t t = (int64_t)(now.tv_sec - last[i].tv_sec) * 1000 + (now.tv_nsec - last[i].tv_nsec) / 1000000;
-  last[i] = now; // met à jour le chrono interne i
   if (t < 0 || err != 0) t = LONG_MAX; // temps erroné
+
+  if (reset) last[i] = now; // met à jour le chrono interne i, pour le prochain appel
 
   string s = str[i];
   if (t < 1000) { // t<1"

@@ -2102,6 +2102,16 @@ OPTIONS
             réalisé à l'aide d'un tri des points, l'ordre n'est donc pas
             préservé).
 
+....  ``-chrono``
+
+            Affiche la valeur du chronomètre interne, indiquant le temps
+            processeur utilisé par l'application.
+
+....  ``-chrono-reset``
+
+            Remet à zéro le chronomètre interne, dont la valeur peut être
+            affichée avec l'option [[``-chrono``]].
+
 ....  ``-quit``
 
             Termine brutalement le programme, sans traiter les paramètres

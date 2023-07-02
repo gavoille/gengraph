@@ -440,7 +440,8 @@ HISTORIQUE
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       - Nouvelles options : [[``-algo``]], [[``-discard``]], [[``-dup``]],
-        [[``-gen[c]``]], [[``-output``]], [[``-output-union``]], [[``-quit``]].
+        [[``-gen[c]``]], [[``-output``]], [[``-output-union``]], [[``-quit``]],
+        [[``-chrono``]], [[``-chrono-reset``]].
       - Suppression de l'option ``-shift`` (rendue obsolète par
         ``-output-union``).
       - [[``-algo maincc``]], [[``-algo subdiv``]] et [[``-algo prune``]]

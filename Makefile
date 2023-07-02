@@ -5,13 +5,11 @@ MANUAL := MANUAL.txt CHANGELOG.txt
 OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
 DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
 
-CWARNINGS = -Wall -Wwrite-strings -Wcast-qual -Wcast-function-type -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
-ifeq ($(firstword $(shell $(CC) -v 2>& 1)),clang)
-	CWARNINGS += -Wno-cast-function-type-strict -Wno-unknown-warning-option
-endif
-CFLAGS = -std=gnu11 $(CWARNINGS)
+DEPPROG = _build/tools/dependencies
+CWARNINGS = -Wall -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
+CFLAGS = -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags`
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
-LDLIBS = -lm
+LDLIBS = -lm `$(DEPPROG) --libs`
 
 ifneq (debug,$(filter debug,$(MAKECMDGOALS)))
 	OBJDIR := _build/obj/release
@@ -65,9 +63,9 @@ split-all: _build/tools/gengraph_c-compile split
 split-debug: _build/tools/gengraph_c-compile split
 	./$< $(MAKE) -$(MAKEFLAGS) debug CC='$(CC) -fdiagnostics-color'
 
-$(BINDIR)/gengraph: $(OBJ) _build/tools/dependencies | $(BINDIR)/
+$(BINDIR)/gengraph: $(OBJ) $(DEPPROG) | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
-	$(LINK.o) `_build/tools/dependencies --libs` $(OBJ) $(LDLIBS) -o $@
+	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo "Copying $<..."
@@ -86,6 +84,8 @@ _build/gengraph.pdf: _build/gengraph_base.pdf
 	title=`head -1 MANUAL.txt` && title=$${title%% [–(]*}
 	gs -q -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -sOutputFile=$@ -c "[ /Title ($$title) /DOCINFO pdfmark" -f $<
 
+$(DEPPROG): CFLAGS := -std=gnu11 -O2 -Wall
+$(DEPPROG): LDLIBS :=
 _build/tools/generate-html-manual _build/tools/bash-completion: CFLAGS += -iquote src
 _build/tools/generate-html-manual _build/tools/bash-completion: $(OBJDIR)/manual_parsing.o
 _build/tools/%: tools/%.c | _build/tools/
@@ -105,9 +105,9 @@ $(OBJDIR)/obj-start: | $(OBJDIR)/
 	touch $@
 .INTERMEDIATE: $(OBJDIR)/obj-start
 
-$(OBJDIR)/%.o: src/%.c _build/tools/dependencies | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps/%.dep) $(OBJDIR)/obj-start
+$(OBJDIR)/%.o: src/%.c $(DEPPROG) | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps/%.dep) $(OBJDIR)/obj-start
 	echo "Compiling $<..."
-	$(COMPILE.c) `_build/tools/dependencies --cflags` $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
+	$(COMPILE.c) $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
 
 .ONESHELL:
 
@@ -164,7 +164,7 @@ install: all
 				"char const * PATH_TO_ROOT = \"$$esc_pathToRoot\", " \
 				"* BIN_PATH = \"$$esc_binPath\", * DATA_PATH = \"$$esc_dataPath\", * DOC_PATH = \"$$esc_docPath\";"$$'\n' \
 				"bool PATHS_ARE_RELATIVE = $(if $(portable_install),true,false);" |
-				$(LINK.c) $(filter-out $(OBJDIR)/config.o,$(OBJ)) -x c - $(LDLIBS) `_build/tools/dependencies --libs` -o "$$DESTDIR$$binpath"
+				$(LINK.c) $(filter-out $(OBJDIR)/config.o,$(OBJ)) -x c - $(LDLIBS) -o "$$DESTDIR$$binpath"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$DESTDIR$$ourdatadir" &&
 			cp $(MANUAL) "$$DESTDIR$$ourdatadir"
@@ -185,12 +185,12 @@ install: all
 uninstall:
 	$(call shEsc,binpath) $(call shEsc,ourdatadir) $(call shEsc,docdir)
 	$(call shEsc,DESTDIR)
-	[ "$$DESTDIR" ] && DESTDIR="$$DESTDIR"/
 	echo
 	echo "Uninstallation configuration:"
-	echo "   Remove $$DESTDIR$$binpath"
-	echo "   Remove directory $$DESTDIR$$ourdatadir"
-	echo "   Remove directory $$DESTDIR$$docdir"
+	[ "$$DESTDIR" ] && echo "   Actual root: $$DESTDIR" && DESTDIR="$$DESTDIR"/
+	echo "   Remove $$binpath"
+	echo "   Remove directory $$ourdatadir"
+	echo "   Remove directory $$docdir"
 	echo -n "Proceed [y/N]? "
 	confirm=`head -1`
 	echo

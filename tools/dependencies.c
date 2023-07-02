@@ -5,15 +5,24 @@
 
 int main(int argc, char * argv[])
 {
+  bool cflags = false, libs = false;
+  (void)cflags, (void)libs;
+  for (int argNum = 1; argNum < argc; ++argNum) {
+    if (strcmp(argv[argNum], "--cflags") == 0) cflags = true;
+    if (strcmp(argv[argNum], "--libs") == 0) libs = true;
+  }
+
 #ifdef __GLIBC__
   if (__GLIBC__ < 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ < 36)) {
-    bool cflags = false, libs = false;
-    for (int argNum = 1; argNum < argc; ++argNum) {
-      if (strcmp(argv[argNum], "--cflags") == 0) cflags = true;
-      if (strcmp(argv[argNum], "--libs") == 0) libs = true;
-    }
     if (cflags) printf("-isystem /usr/include/bsd -DLIBBSD_OVERLAY\n");
     if (libs) printf("-lbsd\n");
   }
+#endif
+
+#if defined __GNUC__ && __GNUC__ >= 8
+  if (cflags) printf("-Wcast-function-type\n");
+#endif
+#ifdef __clang__
+  if (cflags) printf("-Wcast-function-type -Wno-cast-function-type-strict -Wno-unknown-warning-option\n");
 #endif
 }
