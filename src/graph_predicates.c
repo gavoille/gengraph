@@ -384,10 +384,14 @@ int AdjGraph(graph const* G, int u, int v)
 
 bool IsClique(graph const * G, int subV[], int subVLen)
 /*
-  Indique si les nœuds de subV forment une clique dans G (boucles non requises).
+  Indique si les nœuds de subV forment une clique dans G. On cherche une
+  clique orientée : chaque sommet doit avoir un arc vers chaque autre sommet.
   Technique : pour chaque nœud, on crée l'ensemble de ses voisins sous la forme
   d'un tableau de bits. Si un élément de subV n'est pas dans l'ensemble,
   alors on renvoie faux.
+  Complexité en temps : O(n + |subE|) où subE est l'ensemble des arcs
+  incidents à au moins un sommet de subV.
+  Complexité en mémoire : O(n).
 */
 {
   if (subVLen == 0) {
@@ -395,9 +399,9 @@ bool IsClique(graph const * G, int subV[], int subVLen)
   }
   int const nbSlots = BITNSLOTS(G->n);
   NALLOC(bits_t, marked, nbSlots);
+  memset(marked, 0, nbSlots * sizeof(*marked));
   for (int vNum = 0; vNum < subVLen; ++vNum) {
     int v = subV[vNum], deg = G->d[v];
-    memset(marked, 0, nbSlots * sizeof(*marked));
     BITSET(marked, v);
     for (int adjNum = 0; adjNum < deg; ++adjNum) {
       BITSET(marked, G->L[v][adjNum]);
@@ -407,6 +411,10 @@ bool IsClique(graph const * G, int subV[], int subVLen)
         free(marked);
         return false;
       }
+    }
+    BITCLEAR(marked, v); // on ne refait pas un memset() complet : ça augmenterait la complexité
+    for (int adjNum = 0; adjNum < deg; ++adjNum) {
+      BITCLEAR(marked, G->L[v][adjNum]);
     }
   }
   free(marked);

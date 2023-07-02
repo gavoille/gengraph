@@ -16,14 +16,13 @@ DESCRIPTION
       d'une classe de graphes adjointe d'éventuels paramètres
       (typiquement le nombre de sommets ; voir la section [[GRAPHES]]),
       et peuvent subir diverses opérations et être écrits dans des
-      fichiers (ou la sortie standard).
+      fichiers (ou la sortie standard) dans un format texte simple ou
+      un format graphique.
 
-      La commande appelée seule affiche le manuel complet du générateur.
-      Une section précise de l'aide peut être affichée en donnant
-      le paramètre ``?`` après une option ou un graphe. L'aide est
-      également affichée si les paramètres sont manquants.
-      Une console prenant en charge l'UTF-8 et les codes d'échappement
-      ANSI est préférable.
+      Grâce au formatage de son manuel, la commande met à disposition un
+      système d'aide assez complet. Celui-ci utilise UTF-8 pour les
+      caractères spéciaux et les codes d'échappement ANSI pour la couleur,
+      que le terminal doit donc prendre en charge.
 
    FONCTIONNALITÉS
 
@@ -45,17 +44,17 @@ DESCRIPTION
 
          Génération de graphe dans un format graphique.
 
-         Ex : gengraph mesh 50 50 -dele .5 -maincc -visu g.pdf
-              gengraph rdodecahedron -visu g.pdf
-              gengraph tree 100 -visu g.pdf
-              gengraph web 10 3 -visu g.pdf
+         Ex : gengraph mesh 50 50 -dele .5 -maincc [[-visu]] g.pdf
+              gengraph rdodecahedron -visu g.html
+              gengraph tree 80 -visu g.html
+              gengraph web 10 3 -visu g.html
               gengraph gabriel 50 -caption "Gabriel with n=50" -visu g.pdf
               gengraph gabriel 2000 -xy seed 1 0.15 -visu g.pdf
               gengraph gabriel 700 -xy seed 1 -0.3 -visu g.pdf
               gengraph sierpinski 7 3 -visu g.pdf
-              gengraph udg 400 .1 -visu g.pdf
-              gengraph udg 400 .1 -xy seed 3 1.5 -visu g.pdf
-              gengraph udg 400 -1 -vsize -vcolor deg -visu g.pdf
+              gengraph udg 400 .1 -visu g.svg
+              gengraph udg 400 .1 -xy seed 3 1.5 -visu g.svg
+              gengraph udg 400 -1 -vsize -vcolor deg -visu g.svg
               gengraph arytree 6 3 3 -dot filter circo -visu g.pdf
               gengraph dyck -dot filter circo -visu g.pdf
               gengraph ringarytree 4 2 3 0 -label 1 -visu g.pdf
@@ -71,8 +70,10 @@ DESCRIPTION
               gengraph tutte | gengraph -filter - diameter p
               gengraph linial 7 3 -check kcolorsat 3 | glucose -model
 
-         Lien vers le site de Glucose (utilisé dans la dernière commande) :
-         [[[https://www.labri.fr/perso/lsimon/fr/research/glucose/]]]
+         Certains algorithmes produisent un résultat au format Dimacs CNF
+         compatible avec des solveurs SAT comme Glucose et MiniSat :
+         • [[[https://www.labri.fr/perso/lsimon/fr/research/glucose/]]]
+         • [[[http://minisat.se/]]]
 
    LE FORMAT PAR DÉFAUT
 
@@ -440,7 +441,7 @@ OPTIONS
          Cependant, [[``-permute``]], [[``-delv``]], [[``-dele``]]
          et d'autres fonctionnent normalement.
 
-         Le graphe [[loadc]] l'option [[``-genc``]] activent un autre
+         Le graphe [[loadc]] et l'option [[``-genc``]] activent un autre
          mode de génération. GenGraph propose ainsi trois modes de
          génération :
 
@@ -450,8 +451,8 @@ OPTIONS
          • par liste (mode de ``-fast``) : le générateur se base sur une
            liste d'adjacence pour déterminer les arêtes ;
          • par initialisation seulement (mode de loadc et ``-genc``) :
-           le générateur initialise une fonction d'initialisation et
-           c'est tout.
+           le générateur appelle une fonction d'initialisation qui
+           génère une liste d'adjacence et c'est tout.
 
 ....  ``-variant <v>``
 
@@ -533,7 +534,7 @@ OPTIONS
             sans quoi la sortie sera un graphe vide. L'algorithme ne prend
             en charge que les graphes simples non orientés.
 
-            La fonction utilise l'algorithme Iligra, en O(n+m) où n est
+            La fonction utilise l'algorithme ILIGRA, en O(n+m) où n est
             le nombre de sommets du graphe à traiter et m est son nombre
             d'arêtes.
 
@@ -1099,7 +1100,7 @@ OPTIONS
          ``-gen`` peut être appliqué sur un graphe « initialisation seulement »
          pour permettre à celui-ci d'être réutilisé normalement.
 
-         Ex : gengraph random 50 .02 -genc [[-dup]] -gen [[-fast]] [[-output]] - [[-maincc]]
+         Ex : gengraph [[random]] 50 .02 -genc [[-dup]] -gen [[-fast]] [[-output]] - [[-maincc]]
 
          Cet exemple génère un graphe aléatoire à 50 sommets. Il est généré
          une fois, puis dupliqué en deux instances. La première de ces
@@ -1550,10 +1551,11 @@ OPTIONS
          que le graphe est généré à la volée pour les formats simple,
          DOT et HTML.
 
-         Le format HTML requiert les fichiers vis.min.js et vis.min.css.
+         Le format HTML requiert les fichiers ``vis.min.js`` et ``vis.min.css``.
          Ils sont cherchés dans le répertoire du document ainsi que dans un
-         dépôt officiel sur Internet. À partir d'une centaine de sommets,
-         le calcul des coordonnées peut paraître lent.
+         dépôt officiel sur Internet. L'initialisation du document dans le
+         navigateur commence à devenir longue dès qu'il y a plus d'une
+         centaine de sommets.
 
          À propos du format DOT :
          • L'option ``-format dot-<type>`` en fin de commande est équivalente
@@ -2210,8 +2212,8 @@ GRAPHES
 
 ....  kpage n k
 
-         Graphe k-pages connexe aléatoire. Un graphe k-page peut être
-         représenter en plaçant les sommets le long d'un cercle, en
+         Graphe k-page connexe aléatoire. Un graphe k-page peut être
+         représenté en plaçant les sommets le long d'un cercle, en
          dessinant les arêtes comme des segments de droites, et en
          coloriant les arêtes en k>0 couleurs de façon à ce que les
          arêtes de chaque couleur induisent le dessin d'un graphe
@@ -3298,7 +3300,7 @@ GRAPHES
          points du carré [0,1[² (distribution par défaut). Deux sommets
          sont adjacents si leurs points sont à distance ≤ r. Il s'agit
          de la distance selon la norme L2 (par défaut), mais cela peut
-         être changée par l'option -norm. Le graphe devient connexe avec
+         être changé par l'option -norm. Le graphe devient connexe avec
          grande probabilité lorsque r=rc ~ √(ln(n)/n). Si r<0, alors le
          rayon est initialisé à rc. Un UDG (unit disk graph) est
          normalement un graphe d'intersection de disques fermés de rayon

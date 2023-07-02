@@ -53,8 +53,7 @@ void ParseFilterArgs(void)
 
   NextArg("test"); // va sur le paramètre <test> (dans -filter <F> <test>)
 
-  bool mustFreeGraph = false;
-  int retCode = 0, argIndex = -1;
+  int retCode = 0;
   if (streq(CLI.curArg, "not")) {
     retCode = 1;
     NextArg("test");
@@ -62,19 +61,18 @@ void ParseFilterArgs(void)
 
   CheckHelp(1);
 
+  FilterConfig conf;
+
   #define PUT_FILTER_CONFIG(filter, ...) \
-    FilterConfig conf = { ftest_##filter, __VA_ARGS__ }; \
-    argIndex = PutFilterConfig(conf); \
-    mustFreeGraph = conf.paramsType == PARAMS_GRAPH;
 
   #define FILTER_ALIAS(name, filter, confFields, ...) \
     CASE_ARG(#name) { \
-      PUT_FILTER_CONFIG(filter, va_args(confFields)); \
+      conf = (FilterConfig){ ftest_##filter, va_args(confFields) }; \
       __VA_ARGS__ \
     }
   #define FILTER_ALIAS_2(name1, name2, filter, confFields, ...) \
     CASE_ARG_IN(#name1, #name2) { \
-      PUT_FILTER_CONFIG(filter, va_args(confFields)); \
+      conf = (FilterConfig){ ftest_##filter, va_args(confFields) }; \
       __VA_ARGS__ \
     }
   #define FILTER_CONF(name, ...) FILTER_ALIAS(name, name, __VA_ARGS__)
@@ -144,8 +142,10 @@ void ParseFilterArgs(void)
     FatalError(GGERR_UNKNOWN_PARAMETER, "-filter", CLI.curArg); // l'option après -filter n'a pas été trouvée
   }
 
+  int argIndex = PutFilterConfig(conf);
   ApplyFilter(retCode, argIndex);
-  if (mustFreeGraph) free_graph(FILTER.param->G);
+
+  if (conf.paramsType == PARAMS_GRAPH) free_graph(FILTER.param->G);
   free(FILTER.param), FILTER.param = NULL;
 
   SETT.shift = 0;

@@ -31,7 +31,7 @@ typedef int adjacency_t(query*);
 struct _query {
   adjacency_t *adj; // fonction d'adjacence
   int genMode; // une valeur GENMODE_*
-  bool noOutput; // définir temporairement SETT.format=F_no au moment de la génération de ce graphe
+  int genProd; // union de valeurs GENPROD_*
 
   cstring gName; // nom du graphe donné sur la ligne de commande
   unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
@@ -82,11 +82,17 @@ struct _query {
   */
 };
 
-// Modes de génération (du plus lent et plus complet au plus rapide et plus restreint)
+// Modes de génération (du plus lent et plus complet au plus rapide et plus limité)
 enum {
   GENMODE_MATRIX,   // valeur par défaut : parcours de la matrice d'adjacence
   GENMODE_LIST,     // parcours de la liste d'adjacence (-fast)
   GENMODE_INITONLY, // initialisation seulement (loadc, -genc)
+};
+
+// Produits de la génération
+enum {
+  GENPROD_OUTPUT = 1, // valeur par défaut : écriture du graphe sur la sortie
+  GENPROD_MEM = 2,    // stockage du graphe en mémoire, dans Q->G (notamment pour -check, -algo et -gen)
 };
 
 // Codes de requête donnés aux fonctions d'adjacence ainsi qu'à Out()

@@ -36,7 +36,6 @@ void ScanINC(int* dmax, int* dmin, int* m)
     *m += d;
   }
   *m >>= 1;
-  return;
 }
 
 
@@ -152,7 +151,7 @@ void Out(query* Q)
 
   Si SETT.header=1, alors Out() doit se charger d'afficher un en-tête.
 
-  Si CHECK.mode>0 alors Out() doit se charger de créer et de remplir la
+  Si (Q->genProd & GENPROD_MEM) != 0 alors Out() doit se charger de créer et de remplir la
   liste d'adjacence du graphe GRAPH.GF et de déterminer son nombre de
   sommets GRAPH.NF. Pour cela une liste (type "list") est créée et
   progressivement remplie. À la fin, on calcule GRAPH.GF avec List2Graph().
@@ -196,9 +195,15 @@ void Out(query* Q)
     // initialise la fonction
     //------------------------------------
 
+    if (SETT.format == F_matrix || SETT.format == F_smatrix || SETT.format == F_list ||
+          // ces formats ont besoin que le graphe soit stocké en mémoire
+        (SETT.vColor & VCOLOR_FUNCS) >= VCOLOR_DEGM || SETT.vColor == VCOLOR_LIST) {
+      Q->genProd |= GENPROD_MEM;
+    }
+
     cpt=0;
     last=-1;
-    if(CHECK.mode!=CHECK_OFF) L0=L1=L2=new_list(); // initialise la liste
+    if((Q->genProd & GENPROD_MEM)!=0) L0=L1=L2=new_list(); // initialise la liste
 
     switch(SETT.format){
 
@@ -207,7 +212,7 @@ void Out(query* Q)
       sep1="";
       sep2=" ";
       sepe=(Q->directed)?"->":"-";
-      return;
+      break;
 
     case F_userdot:
       VIEW.userdot.i=VIEW.userdot.j=-1;
@@ -237,10 +242,10 @@ void Out(query* Q)
         printf("\tgraph [scale=\"%s\"];\n",dotscale);
         if(b){ free(dotscale_buf); VIEW.dot.scale=NULL; }
       }
-      if(SETT.vColor&0x10){ // "list"
+      if(SETT.vColor&VCOLOR_LIST){
         printf("\tgraph [layout=nop, splines=line];\n");
         printf("\tnode [height=1.0, width=0.4, style=filled, shape=rectangle];\n");
-        return;
+        break;
       }
       if(SETT.pos){
         w=PosAspect(Q);
@@ -301,7 +306,7 @@ void Out(query* Q)
       sep2="; ";
       sepe=(Q->directed)?"->":"--";
       if(VIEW.dot.attr) printf("\n// -dot attr\n%s\n\n",VIEW.dot.attr);
-      return; // fin du case F_dot:
+      break; // fin du case F_dot:
 
     case F_html:
       #define URL_vis_js1  "vis.min.js"
@@ -339,10 +344,10 @@ void Out(query* Q)
       printf("<div id=\"G\"></div>\n");
       printf("<script>\nwindow.onload = function() {\n\n");
       printf("var E = new vis.DataSet([\n"); // pour les arêtes
-      return; // fin du case F_html:
+      break; // fin du case F_html:
 
     }
-    return; // termine QUERY_INIT
+    break; // termine QUERY_INIT
 
 
   case QUERY_END:
@@ -350,7 +355,7 @@ void Out(query* Q)
     // termine la fonction
     //----------------------------------
 
-    if(CHECK.mode!=CHECK_OFF){ // on crée GRAPH.GF en fonction de la liste L0
+    if((Q->genProd & GENPROD_MEM)!=0){ // on crée GRAPH.GF en fonction de la liste L0
       free(L1); // supprime la sentinelle (dernier élément) de L0
       if(L0==L1) GRAPH.GF=new_graph(0); // si premier = dernier alors graphe vide
       else{
@@ -365,11 +370,11 @@ void Out(query* Q)
     case F_simple:
       if(cpt>0) printf("%s\n",sep1); // newline si fini avant la fin de ligne
       if(SETT.header) Header(2);
-      return;
+      break;
 
     case F_userdot:
     case F_dot:
-      if((SETT.vColor&0x10)==0){ // court-circuite l'affichage du graphe si "-vcolor list"
+      if((SETT.vColor&VCOLOR_LIST)==0){ // court-circuite l'affichage du graphe si "-vcolor list"
         if(cpt>0) printf("%s\n",sep1); // newline si fini avant la fin de ligne
 
         if(SETT.pos||SETT.label){ // affiche les labels des sommets (voir aussi ComputeName)
@@ -408,14 +413,14 @@ void Out(query* Q)
             printf("%d [height=%.2lf, width=%.2lf];\n",GRAPH.V[x],w,w);
           }
         }
-      } // fin du if((SETT.vColor&0x10)==0) ...
+      }
 
-      if(SETT.vColor&&(GRAPH.NF>0)){ // couleur des sommets
+      if(SETT.vColor!=0 && GRAPH.NF>0){ // couleur des sommets
         color c={0,0,0},*P; // couleur noire par défaut
         int *D;
 
-        if(SETT.vColor&0x8){ // option "pal" on initialise la COLOR.palette
-          COLOR.npal=(int)strlen(COLOR.paramPal);
+        if(SETT.vColor&VCOLOR_PAL){ // option "pal" on initialise la COLOR.palette
+          COLOR.npal=strlen(COLOR.paramPal);
           if(COLOR.npal==1) { // COLOR.paramPal="x" alors COLOR.paramPal="xx"
             COLOR.paramPal[1]=COLOR.paramPal[0];
             COLOR.paramPal[COLOR.npal=2]='\0';
@@ -430,42 +435,42 @@ void Out(query* Q)
           COLOR.npal=z; // COLOR.npal=nb de couleurs trouvées
         }
 
-        if(SETT.vColor&0x17){ // fonction de couleur: 1,2,3,4,5 ou "-vcolor list"
-          if((SETT.vColor&0x7)>2){ // si 3="degm", 4="randg"  ou 5="kcolor"
-            if((SETT.vColor&0x7)==3){ // si "degm"
-              int *T=Prune(GRAPH.GF,NULL,0);
-              D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
-              y=1+GRAPH.GF->int1; // y=nb de couleurs
-              free(T); // on a plus besoin de T
-            }
-            if((SETT.vColor&0x7)==4){ // si "randg"
-              NALLOCZ(int,T,GRAPH.NF,_i);
-              Permute(T,GRAPH.NF); // T=permutation aléatoire
-              D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
-              y=1+GRAPH.GF->int1; // y=nb de couleurs
-              free(T); // on a plus besoin de T
-            }
-            if((SETT.vColor&0x7)==5){ // si "kcolor"
-              y=CHECK.param->i[0]; // y=nb de couleur
-              D=kColor(GRAPH.GF,y);
-              if(D==NULL){ ALLOCZ(D,GRAPH.NF,0); y=1; } // pas trouvé -> une seule couleur
-            }
-          }
-          else{ // si 1="deg" ou 2="degr"
+        if(SETT.vColor&VCOLOR_FUNCS || SETT.vColor&VCOLOR_LIST){ // fonction de couleur: 1,2,3,4,5 ou "-vcolor list"
+          switch(SETT.vColor&VCOLOR_FUNCS){
+          case VCOLOR_DEGM:{
+            int *T=Prune(GRAPH.GF,NULL,0);
+            D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
+            y=1+GRAPH.GF->int1; // y=nb de couleurs
+            free(T); // on n'a plus besoin de T
+          } break;
+          case VCOLOR_RANDG:{
+            NALLOCZ(int,T,GRAPH.NF,_i);
+            Permute(T,GRAPH.NF); // T=permutation aléatoire
+            D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
+            y=1+GRAPH.GF->int1; // y=nb de couleurs
+            free(T); // on n'a plus besoin de T
+          } break;
+          case VCOLOR_KCOLOR:{
+            y=CHECK.param->i[0]; // y=nb de couleur
+            D=kColor(GRAPH.GF,y);
+            if(D==NULL){ ALLOCZ(D,GRAPH.NF,0); y=1; } // pas trouvé -> une seule couleur
+          } break;
+          default:{ // si 1="deg" ou 2="degr", ou 10="list" et aucune fonction
             ScanINC(&x,&z,&y); // calcule x=degmax, z=degmin
             y=x-z+1; // y=nb a priori de couleurs nécessaires
             ALLOCZ(D,GRAPH.NF,GRAPH.INC[GRAPH.VF[_i]]-z);
-            if((SETT.vColor&0x7)==2){ // si "degr"
+            if((SETT.vColor&VCOLOR_FUNCS)==VCOLOR_DEGR){
               int *R=SortInt(D,NULL,Q->n,0,&y,SORT_INC_RANK);
               // après SortInt(), y=nb de degré différents
               free(D);
               D=R; // on substitue R à D
             }
           }
+          }
           // ici D[x]=indice de la couleur du sommet x, et y=nb de couleurs
           P=GradColor(COLOR.palette,COLOR.npal,y); // calcule une palette P de y couleurs. NB: ici COLOR.npal>1
           printf("\n");
-          if(SETT.vColor&0x10){ // si "-vcolor list"
+          if(SETT.vColor&VCOLOR_LIST){
             for(x=0;x<y;x++){
               c=P[x];
               for(z=0;z<COLOR.nb;z++) // on cherche c dans COLOR.rgb
@@ -485,7 +490,7 @@ void Out(query* Q)
           free(P);
         }
 
-        if(SETT.vColor&0x8){
+        if(SETT.vColor&VCOLOR_PAL){
           free(COLOR.palette); // la COLOR.palette ne sert plus à rien
           COLOR.palette=COLOR.rgb; // remet à la valeur par défaut, au cas où
           COLOR.npal=COLOR.nb; // taille de la palette par défaut
@@ -495,22 +500,22 @@ void Out(query* Q)
       printf("}\n"); // si F_dot on ferme le "}"
       if(SETT.header) Header(2); // affiche les arêtes
       if (VIEW.dot.format!=NULL) ClosePipe(pipeInfo);
-      return;
+      break;
 
     case F_no:
       if(SETT.header) Header(3);
-      return;
+      break;
 
     case F_list:
       if(SETT.header) Header(3);
       PrintGraphList(GRAPH.GF);
-      return;
+      break;
 
     case F_matrix:
     case F_smatrix:
       if(SETT.header) Header(3);
       PrintGraphMatrix(GRAPH.GF);
-      return;
+      break;
 
     case F_xy:;
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->pos par défaut, soit 6 digits
@@ -529,7 +534,7 @@ void Out(query* Q)
         x=GRAPH.VF[y]; // le sommet x existe
         printf(fmt,Q->pos[x].x,Q->pos[x].y);
       }
-      return;
+      break;
 
     case F_html:
       printf("]);\n\n"); // fin de E = {...}
@@ -569,12 +574,12 @@ void Out(query* Q)
       printf("\n};\n</script>\n");
       printf("</body>\n");
       printf("</html>\n");
-      return;
+      break;
 
     default: assert(false);
 
     }
-    return; // termine QUERY_END
+    break; // termine QUERY_END
 
 
   case QUERY_ISOL: j=-1;
@@ -583,10 +588,10 @@ void Out(query* Q)
     // affichage à la volée: "i-j", "i" ou "-j"
     //-----------------------------------------
 
-    if(CHECK.mode!=CHECK_OFF){
+    if((Q->genProd & GENPROD_MEM)!=0){
       L1=Insert(L2=L1,i,T_NODE); // on ajoute i
       if(j>=0) L1=Insert(L2=L1,j,(Q->directed)?T_ARC:T_EDGE); // on ajoute ->j ou -j
-      if(SETT.vColor&0x10) return; // ne rien faire d'autre si "-vcolor list". NB: CHECK.mode>0 dans ce cas
+      if(SETT.vColor&VCOLOR_LIST) break; // ne rien faire d'autre si "-vcolor list".
     }
 
     switch(SETT.format){
@@ -600,7 +605,7 @@ void Out(query* Q)
         cpt=0; last=-1;
         printf("%s\n",sep1);
       }
-      return;
+      break;
       // si format matrix, smatrix etc., ne rien faire, c'est fait par QUERY_END
 
     case F_userdot: // NB: ici on suppose que SETT.width=1
@@ -611,14 +616,14 @@ void Out(query* Q)
         // ici l'arête i-j vient d'être calculée, il reste à la dessiner
         VIEW.userdot.adj(Q);
       }
-      return;
+      break;
 
     case F_html: // NB: ici on suppose que SETT.width=1
       printf("  { from: %d, to: %d },\n",i,j);
-      return;
+      break;
 
     }
-    return; // termine QUERY_ADJ
+    break; // termine QUERY_ADJ
 
   }
 }

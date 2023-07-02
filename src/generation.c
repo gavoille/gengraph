@@ -153,15 +153,15 @@ void GeneratorCore(query * Q)
   if (Q->adj != NULL) { // QueryCall() appelle Q->adj(Q)
     Q->seed = SETT.seed; // seed au moment de l'initialisation du graphe
     if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) FatalError(Q->error); // exécute l'init, vérifie code erreur
-    assert(Q->n >= 0);
 
   } else { // cas d'un graphe déjà chargé : pas d'init, puis on utilise load
     adjacency_t load;
     Q->adj = &load;
     assert(Q->G != NULL);
     Q->n = Q->G->n;
-    assert(Q->n >= 0);
   }
+
+  assert(Q->n >= 0);
 
   if (Q->genMode == GENMODE_INITONLY) {
     /* Génération par initialisation seulement : on s'arrête là.
@@ -173,7 +173,7 @@ void GeneratorCore(query * Q)
   }
 
   int initialFormat = SETT.format;
-  if (Q->noOutput) SETT.format = F_no;
+  if ((Q->genProd & GENPROD_OUTPUT) == 0) SETT.format = F_no;
 
   if (SETT.pos && Q->pos == NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
 
@@ -209,9 +209,9 @@ void GeneratorCore(query * Q)
   }
 
   // fin de l'affichage, doit être fait avant adj() avec QUERY_END
-  QueryOut(Q, END); // calcule GRAPH.GF si CHECK.mode != CHECK_OFF
+  QueryOut(Q, END); // calcule GRAPH.GF si CHECK.mode != CHECK_NONE
 
-  if (CHECK.mode != CHECK_OFF && SETT.pos) { // mémorise Q->pos qui va être supprimé par adj() avec QUERY_END
+  if (CHECK.mode != CHECK_NONE && SETT.pos) { // mémorise Q->pos qui va être supprimé par adj() avec QUERY_END
     ALLOCZ(GRAPH.GF->pos, GRAPH.NF, Q->pos[GRAPH.VF[_i]]);
   }
 
@@ -228,10 +228,14 @@ void GeneratorCore(query * Q)
 
 void ExecQuery(query * Q)
 {
-  if (Q->genMode == GENMODE_INITONLY && CHECK.mode <= CHECK_ON) FatalError(GGERR_INITONLY_WRONG_CONSUMPTION);
-  TopChrono(0); // utile notamment pour -check info
+  if (Q->genMode == GENMODE_INITONLY && CHECK.mode == CHECK_NONE) {
+    FatalError(GGERR_INITONLY_WRONG_CONSUMPTION);
+  }
+  if (CHECK.mode == CHECK_INFO) {
+    TopChrono(0);
+  }
   GeneratorCore(Q);
-  if (CHECK.mode >= CHECK_ON) {
+  if (CHECK.mode != CHECK_NONE) {
     Check(Q);
   }
   free_query(Q);

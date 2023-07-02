@@ -94,6 +94,9 @@ static void ParseRoutingArgs(void)
 
 static void PutCheckConfig(CheckConfig conf, query * Q)
 {
+  ALLOC(CHECK.param, PARAMSIZE); // alloue les paramètres
+  memset(CHECK.param, 0, PARAMSIZE);
+
   CHECK.mode = conf.value;
 
   int paramNum = 0;
@@ -107,8 +110,9 @@ static void PutCheckConfig(CheckConfig conf, query * Q)
     ++paramNum;
   }
 
+  Q->genProd |= GENPROD_MEM;
   if (conf.noOutput || conf.value > CHECK_ALGO_SEPARATOR) {
-    Q->noOutput = true;
+    Q->genProd &= ~GENPROD_OUTPUT;
   }
 }
 
@@ -123,11 +127,6 @@ void ParseCheckArgs(query * Q)
   }
 
   CheckHelp(1);
-
-  if (CHECK.param == NULL) {
-    ALLOC(CHECK.param, PARAMSIZE); // alloue les paramètres
-    memset(CHECK.param, 0, PARAMSIZE);
-  }
 
   #define CHECK_CONF(name, mode, confFields, ...) \
     CASE_ARG(name) { \

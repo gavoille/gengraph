@@ -99,25 +99,21 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-vcolor") {
     NextArg("mode");
     CheckHelp(1);
-    int vColor = str_pos_in(CLI.curArg, { NULL, "deg", "degr", "degm", "randg", "kcolor" });
+    int vColor = str_pos_in(CLI.curArg, { NULL, "deg", "degr", "degm", "randg", "kcolor" }); // les fonctions de couleur
     if (vColor >= 0) {
-      SETT.vColor &= ~7; // efface les 3 derniers bits
+      SETT.vColor = (SETT.vColor & ~VCOLOR_FUNCS) | vColor; // remplace la fonction précédente
       SETT.vColor |= vColor;
-      if (vColor >= 3) { // degm et suivants
-        CHECK.mode = max(CHECK.mode, CHECK_ON);
-      }
-      if (vColor == 5) { // kcolor
+      if (vColor == VCOLOR_KCOLOR) { // kcolor
         if (CHECK.param == NULL) ALLOC(CHECK.param, PARAMSIZE);
         NextArg("k", "%d", &CHECK.param->i[0]);
       }
     } CASE_ARG("pal") {
-      SETT.vColor |= 8;
+      SETT.vColor |= VCOLOR_PAL;
       cstring paramPal = NextArg("grad");
       if (strlen(paramPal) >= ARRAY_SIZE(COLOR.paramPal)) FatalError(GGERR_PALETTE_TOO_LONG);
       strcpy(COLOR.paramPal, paramPal);
     } CASE_ARG("list") {
-      SETT.vColor |= 0x10;
-      CHECK.mode = max(CHECK.mode, CHECK_ON);
+      SETT.vColor |= VCOLOR_LIST;
       SETT.format = F_dot;
     } else {
       FatalError(GGERR_UNKNOWN_PARAMETER, "-vcolor", CLI.curArg);
@@ -132,8 +128,6 @@ bool ParseMiscOptions(void)
       SETT.format = format;
       if (format == F_userdot || format == F_html) {
         SETT.width = 1;
-      } else if (format == F_matrix || format == F_smatrix || format == F_list) {
-        CHECK.mode = max(CHECK.mode, CHECK_ON);
       }
     } CASE_ARG_IN("simple", "default", "classic", "edges") {
       SETT.format = F_simple;
@@ -142,7 +136,6 @@ bool ParseMiscOptions(void)
       VIEW.dot.format = CLI.curArg + strlen("dot-");
     } CASE_ARG("vertex") {
       SETT.format = F_list;
-      CHECK.mode = max(CHECK.mode, CHECK_ON);
       NextArg("i", "%d", &SETT.vertex0);
     } else {
       FatalError(GGERR_UNKNOWN_PARAMETER, "-format", CLI.curArg); // le format n'a pas été trouvé
@@ -299,14 +292,15 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
   // Exécution de requête
   } CASE_ARG_IN("-gen", "-genc") {
     query * Q = Qstack[*Qcur];
-    Q->noOutput = true;
-    CHECK.mode = CHECK_ON;
+    Q->genProd = GENPROD_MEM;
     GeneratorCore(Q);
     if (Q->G == GRAPH.GF) {
       Q->G = NULL;
     }
+    cstring gName = Q->gName;
     free_query(Q);
     Q = new_query();
+    Q->gName = gName;
     Q->G = GRAPH.GF;
     if (streq(CLI.curArg, "-genc")) {
       Q->genMode = GENMODE_INITONLY;
@@ -343,10 +337,10 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     CHECK.mode = CHECK_MAINCC;
     ALLOC(CHECK.param, PARAMSIZE);
     memset(CHECK.param, 0, PARAMSIZE);
-
     query * Q = Qstack[*Qcur];
-    Q->noOutput = true;
+    Q->genProd = GENPROD_MEM;
     ExecQuery(Q);
+
     assert(CHECK.G != NULL);
     Q = new_query();
     Q->G = CHECK.G;

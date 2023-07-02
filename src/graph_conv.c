@@ -7,12 +7,12 @@
 
 
 graph* Matrix2Graph(int *Mptr, int n)
-{
 /*
   Renvoie le graphe correspondant à la matrice d'adjacence n × n où
   seule la partie inférieure est utilisée. Les listes du graphe de
   retour sont triées et les champs ->m et ->sort sont mis à jour.
 */
+{
   if((Mptr==NULL)||(n<=0)) return NULL;
   NEQUIV2(int, M, n, n, Mptr);
   int u,v,m;

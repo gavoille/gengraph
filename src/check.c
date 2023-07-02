@@ -494,7 +494,7 @@ void Check(query const* Q)
       d=GRAPH.GF->d[u];
       for(i=0;i<d;i++){
         v=GRAPH.GF->L[u][i];
-        if(((v>u)||((Q->loop)&&(v==u)))&&
+        if(((v>u)||((Q->loop!=0)&&(v==u)))&&
            ((i==0)||(v!=GRAPH.GF->L[u][i-1]))) printf("%d-%d\n",u,v);
       }
     }
@@ -604,8 +604,6 @@ void Check(query const* Q)
     routing_test(GRAPH.GF,RT,(rt_length)rs_hdlbr_length,-1,NULL); // routage
     free_rs_hdlbr_tables(RT); // libère les tables
   }break;
-
-  case CHECK_ON: break;
 
   default: assert(false);
   }

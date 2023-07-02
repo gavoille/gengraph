@@ -7,13 +7,10 @@
 
 /*
   Codes pour les algorithmes via les options -check et -algo, enregistrés dans CHECK.mode.
-  Si CHECK.mode!=CHECK_OFF alors le générateur enregistre le graphe dans Q->G
-  (cela n'est pas utilisé que par -check et -algo).
   L'option historique est -check, on souhaite qu'-algo lui succède autant que possible.
 */
 enum {
-  CHECK_OFF,
-  CHECK_ON, // permet d'enregistrer le graphe dans Q->G sans exécuter un algorithme
+  CHECK_NONE,
 
   // -check
   CHECK_BFS,
@@ -64,14 +61,7 @@ enum {
 };
 
 
-// code du type de résultat
-enum {
-  RESULT_PRINT, // cas par défaut : affichage
-  RESULT_GRAPH,
-};
-
-
-// code pour les fonctions de hachage
+// code pour les fonctions de hachage (-check routing hash)
 enum {
   H_PRIME,
   H_SHUFFLE,

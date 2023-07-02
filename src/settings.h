@@ -37,7 +37,7 @@ typedef struct {
   int XYsurfacesize; // nombre de coutures de la surface pour les graphes géométriques
   int XYsurface[SURFACEMAX]; // signature de la surface
   int vSize; // code pour la taille des sommets
-  int vColor; // code pour la couleur les sommets
+  int vColor; // code pour la couleur les sommets (union de valeurs VCOLOR_* de color.h)
 
   bool htmlHelp; // -html
 } settings;

@@ -5,6 +5,7 @@ query *new_query(void)
 {
   NALLOC(query, Q, 1);
   *Q = (query){
+    .genProd = GENPROD_OUTPUT,
     .i = -1, .j = -1,
     .paramLen = PARMAX,
     .n = -1, .a = -1,

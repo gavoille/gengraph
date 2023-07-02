@@ -376,7 +376,8 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
   if (nbNeighOfBoth >= 1) {
     int neigh = nbNeighOfBoth; // indice dans neighOfBoth d'un nœud-ligne qui serait incident à rootNode2 (plutôt qu'à rootNode1)
     if (nbNeighOfBoth <= 2) {
-      // s'il n'y en a que deux, il a au moins 5 voisins et ils sont tous également voisins de lineNode1 ou lineNode2
+      // s'il n'y a que deux voisins communs, il aurait au moins 5 voisins
+      // et ils sont tous également voisins de lineNode1 ou lineNode2
       for (neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
         int lineNode3 = neighOfBoth[neigh], nbNeigh = lineG->d[lineNode3];
         if (nbNeigh < 5) goto not_between_both1;
@@ -393,8 +394,8 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
         LineComponentSpecCase(lineG, lineNode1, lineNode2, nbNeighOfBoth, neighOfBoth);
       }
     } else {
-      // s'il y en a au moins trois, il n'est connecté à aucun des autres voisins communs à lineNode1 et lineNode2,
-      // qui forment une clique
+      // s'il y a au moins trois voisins communs, il ne serait connecté à aucun des autres voisins
+      // communs à lineNode1 et lineNode2, qui forment une clique
       bits_t * isInClique = bitsBufs[2];
       memset(isInClique, 0, sizeof(*bitsBufs));
       int lineNode3 = neighOfBoth[0]; // on commence par étudier le premier
