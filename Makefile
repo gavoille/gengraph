@@ -14,24 +14,25 @@ DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS = -lm
 
 ifneq (debug,$(filter debug,$(MAKECMDGOALS)))
-	OBJDIR = _build/obj/release
+	OBJDIR := _build/obj/release
 	CPPFLAGS += -D NDEBUG
 	CFLAGS += -O2
 else
-	BINDIR = _build/debug
-	OBJDIR = _build/obj/debug
+	BINDIR := _build/debug
+	OBJDIR := _build/obj/debug
 	CFLAGS += -Og -g
 endif
 
+PREFIX := /usr
 # GNU standard variables
-prefix = /usr/local
-bindir = $(prefix)/bin
-datarootdir = $(prefix)/share
-datadir = $(datarootdir)
-docdir = $(datarootdir)/doc/gengraph/
+prefix := $(PREFIX)/local
+bindir := $(prefix)/bin
+datarootdir := $(prefix)/share
+datadir := $(datarootdir)
+docdir := $(datarootdir)/doc/gengraph/
 # Non-standard
-binpath = $(bindir)/gengraph
-ourdatadir = $(datadir)/gengraph/
+binpath := $(bindir)/gengraph
+ourdatadir := $(datadir)/gengraph/
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
@@ -191,6 +192,7 @@ install: all
 		echo "   $(MAKE) install DESTDIR=gengraph_portable portable_install=oh_yes_again \\"
 		echo "      binpath=gengraph ourdatadir=. docdir=."
 		echo "   $(MAKE) install DESTDIR=some_other_root"
+		echo "   $(MAKE) install -e"
 	fi
 	echo
 
@@ -214,5 +216,6 @@ uninstall:
 	else
 		echo "Please set the directories you want with a command such as:"
 		echo "   $(MAKE) uninstall prefix=~/.local"
+		echo "   $(MAKE) uninstall -e"
 	fi
 	echo
