@@ -4,28 +4,51 @@ cd `dirname "$0"`
 MAKE=make
 command -v gmake > /dev/null && MAKE=gmake
 
-if [ "$1" = debug ]; then
-  $MAKE debug -j9 || exit
-  shift
-  [ "$1" = -- ] && shift
-  _build/debug/gengraph "$@"
+case "$1" in
+  merge)
+	  echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, MANUAL.txt, CHANGELOG.txt, into gengraph.c..."
+	  exec 3> gengraph.c
+	  for file in src/*.h src/*.c src/*/*.h src/*/*.c; do
+		  (echo "/////-- $file"; echo) >& 3
+		  cat "$file" >& 3
+		  (echo; echo) >& 3
+	  done
+	  for file in MANUAL.txt CHANGELOG.txt; do
+		  echo "/*****-- $file" >& 3
+		  echo >& 3
+		  cat "$file" >& 3
+		  (echo; echo) >& 3
+	  done
+	  echo "--*****/" >& 3
+	  exec 3>& -
+	  echo "Done."
+	  ;;
 
-elif [ "$1" = backtrace ]; then
-  $MAKE debug -j9 || exit
-  shift
-  [ "$1" = -- ] && shift
-  [ "$DEBUGGER" ] || DEBUGGER="gdb -ex"
-  echo "Debugging command: $DEBUGGER \"run ${*@Q}\" ${DEBUGGER##* } bt _build/debug/gengraph < /dev/null"
-  $DEBUGGER "run ${*@Q}" ${DEBUGGER##* } bt _build/debug/gengraph < /dev/null
+  debug)
+    $MAKE debug -j9 || exit
+    shift
+    [ "$1" = -- ] && shift
+    _build/debug/gengraph "$@"
+    ;;
 
-elif [ "$1" = valgrind ]; then
-  $MAKE debug -j9 || exit
-  shift
-  [ "$1" = -- ] && shift
-  valgrind _build/debug/gengraph "$@"
+  backtrace)
+    $MAKE debug -j9 || exit
+    shift
+    [ "$1" = -- ] && shift
+    [ "$DEBUGGER" ] || DEBUGGER="gdb -ex"
+    echo "Debugging command: $DEBUGGER \"run ${*@Q}\" ${DEBUGGER##* } bt _build/debug/gengraph < /dev/null"
+    $DEBUGGER "run ${*@Q}" ${DEBUGGER##* } bt _build/debug/gengraph < /dev/null
+    ;;
 
-else
-  $MAKE -j9 || exit
-  [ "$1" = -- ] && shift
-  _build/gengraph "$@"
-fi
+  valgrind)
+    $MAKE debug -j9 || exit
+    shift
+    [ "$1" = -- ] && shift
+    valgrind _build/debug/gengraph "$@"
+    ;;
+
+  *)
+    $MAKE -j9 || exit
+    [ "$1" = -- ] && shift
+    _build/gengraph "$@"
+esac

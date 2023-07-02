@@ -24,15 +24,16 @@ else
 endif
 
 PREFIX := /usr
+pkgname := gengraph
 # GNU standard variables
 prefix := $(PREFIX)/local
 bindir := $(prefix)/bin
 datarootdir := $(prefix)/share
 datadir := $(datarootdir)
-docdir := $(datarootdir)/doc/gengraph/
+docdir := $(datarootdir)/doc/$(pkgname)/
 # Non-standard
-binpath := $(bindir)/gengraph
-ourdatadir := $(datadir)/gengraph/
+binpath := $(bindir)/$(pkgname)
+ourdatadir := $(datadir)/$(pkgname)/
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
@@ -54,6 +55,9 @@ clean:
 	$(RM) -r _build
 
 merge: gengraph.c
+gengraph.c: $(SRC)
+	./gengraph.sh merge
+
 split: _build/tools/gengraph_c-split
 	./$<
 split-all: _build/tools/gengraph_c-compile split
@@ -107,24 +111,6 @@ $(OBJDIR)/%.o: src/%.c _build/tools/dependencies | $$(dir $(OBJDIR)/%.o) $$(dir 
 
 .ONESHELL:
 
-gengraph.c: $(SRC)
-	echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, $(MANUAL) into gengraph.c..."
-	exec 3> gengraph.c
-	for file in src/*.h src/*.c src/*/*.h src/*/*.c; do
-		(echo "/////-- $$file"; echo) >& 3
-		cat "$$file" >& 3
-		(echo; echo) >& 3
-	done
-	for file in $(MANUAL); do
-		echo "/*****-- $$file" >& 3
-		echo >& 3
-		cat "$$file" >& 3
-		(echo; echo) >& 3
-	done
-	echo "--*****/" >& 3
-	exec 3>& -
-	echo "Done."
-
 install: SHELL := bash
 install: all
 	function confirm {
@@ -139,7 +125,6 @@ install: all
 	}
 	$(call shEsc,binpath) $(call shEsc,ourdatadir) $(call shEsc,docdir)
 	$(call shEsc,DESTDIR) PWD='$(subst ','\'',$(CURDIR))'
-	[ "$$DESTDIR" ] && DESTDIR="$$DESTDIR"/
 	echo
 	if [ ! "$(if $(portable_install),y,)" -a \( "$${binpath:0:1}" != / -o "$${ourdatadir:0:1}" != / -o "$${docdir:0:1}" != / \) ]; then
 		echo "Some of your installation paths seem not to be absolute."
@@ -163,9 +148,10 @@ install: all
 		fi
 	done
 	echo "Installation configuration:"
-	echo "   _build/gengraph --> $$DESTDIR$$binpath"
-	echo "   Data ($(MANUAL)) --> $$DESTDIR$$ourdatadir"
-	echo "   Documentation ($$docFiles) --> $$DESTDIR$$docdir"
+	[ "$$DESTDIR" ] && echo "   Actual root: $$DESTDIR" && DESTDIR="$$DESTDIR"/
+	echo "   _build/gengraph --> $$binpath"
+	echo "   Data ($(MANUAL)) --> $$ourdatadir"
+	echo "   Documentation ($$docFiles) --> $$docdir"
 	echo "   Use relative paths from program: $(if $(portable_install),yes,no)"
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."

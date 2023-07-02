@@ -1,0 +1,20 @@
+# Maintainer: Sylvain Chiron <chironsylvain@orange.fr>
+
+pkgname=gengraph
+pkgver=master
+pkgrel=1
+pkgdesc='Graph Generator coded in C: graph classes, graph algorithms and output formats'
+arch=('x86_64' 'i686')
+pkgmaintainer=sylchiron
+url="https://gitub.u-bordeaux.fr/${pkgmaintainer}/${pkgname}"
+license=('custom:CeCILL-C')
+
+source=("${url}/-/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  make -C "${pkgname}-${pkgver}" -j9
+}
+package() {
+  yes | make -C "${pkgname}-${pkgver}" install DESTDIR="$pkgdir" prefix=/usr
+}
