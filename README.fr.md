@@ -54,11 +54,6 @@ peut-être de meilleurs résultats en utilisant `gmake` plutôt que
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
 - Graphviz *(optionnel)*
 
-La cible `install` requiert GNU Bash ou bien Zsh ; définissez
-éventuellement la valeur de la variable `SHELL`. Les autres
-cibles sont censées fonctionner avec n’importe quel interpréteur
-de commandes POSIX.
-
 ### Plateformes
 
 GenGraph a été testé sur :

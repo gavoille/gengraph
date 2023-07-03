@@ -111,27 +111,31 @@ $(OBJDIR)/%.o: src/%.c $(DEPPROG) | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps
 
 .ONESHELL:
 
-install: SHELL := bash
 install: all
-	function confirm {
+	confirm() {
 		echo -n "$$1 [y/N] "
 		answer=`head -1`
 		echo
 		[ "$$answer" = y -o "$$answer" = Y -o "$$answer" = o -o "$$answer" = O ]
 	}
-	function cEsc {
-		str="$${1//\\/\\\\}"
-		echo "$${str//\"/\\\"}"
+	cEsc() {
+		echo -n "$$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
 	}
 	$(call shEsc,binpath) $(call shEsc,ourdatadir) $(call shEsc,docdir)
 	$(call shEsc,DESTDIR) PWD='$(subst ','\'',$(CURDIR))'
 	echo
-	if [ ! "$(if $(portable_install),y,)" -a \( "$${binpath:0:1}" != / -o "$${ourdatadir:0:1}" != / -o "$${docdir:0:1}" != / \) ]; then
-		echo "Some of your installation paths seem not to be absolute."
-		if confirm "Do you want them to be prepended with \$$PWD?"; then
-			[ "$${binpath:0:1}" = "/" ] || binpath="$$PWD/$$binpath"
-			[ "$${ourdatadir:0:1}" = "/" ] || ourdatadir="$$PWD/$$ourdatadir"
-			[ "$${docdir:0:1}" = "/" ] || docdir="$$PWD/$$docdir"
+	if [ ! "$(if $(portable_install),y,)" -a "`printf '%.1s%.1s%.1s' "$$binpath" "$$ourdatadir" "$$docdir"`" != /// ]; then
+		if [ "$$DESTDIR" ]; then
+			echo "Error: DESTDIR is specified and portable_install is not,"
+			echo "but not all installation paths are absolute."
+			exit 1
+		else
+			echo "Some of your installation paths seem not to be absolute."
+			if confirm "Do you want them to be prepended with \$$PWD?"; then
+				[ "`printf '%.1s' "$$binpath"`" = / ] || binpath="$$PWD/$$binpath"
+				[ "`printf '%.1s' "$$ourdatadir"`" = / ] || ourdatadir="$$PWD/$$ourdatadir"
+				[ "`printf '%.1s' "$$docdir"`" = / ] || docdir="$$PWD/$$docdir"
+			fi
 		fi
 	fi
 	lang1=$${LANG%%.*} lang2=$${LANG%%_*} # With LANG=fr_FR.utf8 then lang1=fr_FR and lang2=fr
@@ -152,7 +156,7 @@ install: all
 	echo "   _build/gengraph --> $$binpath"
 	echo "   Data ($(MANUAL)) --> $$ourdatadir"
 	echo "   Documentation ($$docFiles) --> $$docdir"
-	echo "   Use relative paths from program: $(if $(portable_install),yes,no)"
+	echo "   Use relative paths from program (portable install): $(if $(portable_install),yes,no)"
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
 		mkdir -p "`dirname "$$DESTDIR$$binpath"`" &&
@@ -160,10 +164,10 @@ install: all
 			pathToRoot=`realpath --relative-to="$$DESTDIR$$bindir" "$(if $(DESTDIR),$$DESTDIR,.)"` &&
 			esc_pathToRoot=`cEsc "$$pathToRoot"` &&
 			esc_binPath=`cEsc "$$binpath"` esc_dataPath=`cEsc "$$ourdatadir"` esc_docPath=`cEsc "$$docdir"` &&
-			echo "#include <stdbool.h>"$$'\n' \
-				"char const * PATH_TO_ROOT = \"$$esc_pathToRoot\", " \
-				"* BIN_PATH = \"$$esc_binPath\", * DATA_PATH = \"$$esc_dataPath\", * DOC_PATH = \"$$esc_docPath\";"$$'\n' \
-				"bool PATHS_ARE_RELATIVE = $(if $(portable_install),true,false);" |
+			echo "#include <stdbool.h>
+				char const * PATH_TO_ROOT = \"$$esc_pathToRoot\",
+				* BIN_PATH = \"$$esc_binPath\", * DATA_PATH = \"$$esc_dataPath\", * DOC_PATH = \"$$esc_docPath\";
+				bool PATHS_ARE_RELATIVE = $(if $(portable_install),true,false);" |
 				$(LINK.c) $(filter-out $(OBJDIR)/config.o,$(OBJ)) -x c - $(LDLIBS) -o "$$DESTDIR$$binpath"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$DESTDIR$$ourdatadir" &&

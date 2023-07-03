@@ -52,10 +52,6 @@ using `gmake` instead of `make`.
 - *(If compiling with glibc version < 2.36)* libbsd
 - Graphviz *(optional)*
 
-The `install` target requires GNU Bash or Zsh; you may have to
-set the `SHELL` variable accordingly. Other targets	should work
-with any POSIX shell.
-
 ### Target platforms
 
 GenGraph has been compiled and tested on:
