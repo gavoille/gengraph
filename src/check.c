@@ -13,18 +13,33 @@ void Check(query const* Q)
 {
   assert(GRAPH.GF!=NULL);
 
-  int i,j,k;
-
   CHECK.G=NULL;
 
   switch(CHECK.mode){
 
   /* supportés par -algo */
 
+  case CHECK_SIMPLIFY:{
+    SortGraph(GRAPH.GF,0);
+    CHECK.G=new_subgraph(GRAPH.GF);
+    for(int u=0;u<GRAPH.GF->n;u++){
+      int d=GRAPH.GF->d[u];
+      for(int i=0;i<d;i++){
+        int v=GRAPH.GF->L[u][i];
+        if((i==0 || v!=GRAPH.GF->L[u][i-1])&& // pas d'arc parallèle
+            (u!=v || Q->loop!=0)){ // pas de boucle ou boucles autorisées
+          AddArc(CHECK.G, u, v);
+        }
+      }
+    }
+    GraphRealloc(CHECK.G, CHECK.G->d);
+  }break;
+
   case CHECK_MAINCC:{
     param_dfs *p=dfs(GRAPH.GF,CHECK.param->i[0],NULL);
     int d0,d1,n,c;
-    for(i=c=n=d0=d1=0;i<p->nc;i++){ // détermine c=la plus grosse cc
+    c=n=d0=d1=0;
+    for(int i=0;i<p->nc;i++){ // détermine c=la plus grosse cc
       // d1-d0=nb de sommets de la cc numéro i
       d1=(i+1<p->nc)? p->d[p->R[i+1]] : GRAPH.GF->n;
       if(d1-d0>n){ n=d1-d0; c=i; } // n=nb de sommets de cc max
@@ -32,7 +47,7 @@ void Check(query const* Q)
     }
     c=p->C[p->R[c]]; // c=couleur de la composante max
     NALLOC(int,T,n); // T=sommet de GRAPH.GF à garder
-    for(i=j=0;i<GRAPH.GF->n;i++) if(p->C[i]==c) T[j++]=i;
+    for(int i=0,j=0;i<GRAPH.GF->n;i++) if(p->C[i]==c) T[j++]=i;
     free_param_dfs(p); // p ne sert plus à rien
     CHECK.G=ExtractSubgraph(GRAPH.GF,T,n,true); // construit la cc max
     free(T); // T ne sert plus à rien
@@ -41,11 +56,11 @@ void Check(query const* Q)
   case CHECK_SUBDIV:{
     int n=CHECK.param->i[0];
     if(n<0) n=-n*CountEdges(GRAPH.GF);
-    CHECK.G=subdivision(GRAPH.GF,n,CHECK.variant.i); // CHECK.variant.i=0 par défaut
+    CHECK.G=Subdivision(GRAPH.GF,n,CHECK.variant.i); // CHECK.variant.i=0 par défaut
   }break;
 
   case CHECK_PRUNE:{
-    k=CHECK.param->i[0];
+    int k=CHECK.param->i[0];
     int *T=Prune(GRAPH.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
     CHECK.G=ExtractSubgraph(GRAPH.GF,T,k,false);
     free(T);
@@ -71,7 +86,7 @@ void Check(query const* Q)
     printf("cycle[%d]=%d%s\n",p->root,p->cycle,(p->cycle<0)?" (undefined)":"");
     printf("#vertices traversed=%d\n",p->n);
     printf("distance:\n");
-    for(k=0;k<=p->radius;k++){
+    for(int k=0;k<=p->radius;k++){
       printf(" d=%d:",k);
       for(c=t=0;t<GRAPH.GF->n;t++) if(p->D[t]==k){ c++; printf(" %d",t); }
       printf("  (×%d)\n",c);
@@ -81,7 +96,7 @@ void Check(query const* Q)
     if(c==0) printf(" none\n");
     else printf("  (×%d)\n",c);
     printf("parent:");
-    for(k=0;k<GRAPH.GF->n;k++) printf(" %d",p->P[k]);
+    for(int k=0;k<GRAPH.GF->n;k++) printf(" %d",p->P[k]);
     printf("\n");
     free_param_bfs(p);
   }break;
@@ -89,7 +104,7 @@ void Check(query const* Q)
   case CHECK_DFS:
   case CHECK_NCC:{
     if(GRAPH.GF->n<=0) printf("Empty graph\n");
-    int m,s=(CHECK.mode==CHECK_DFS)? CHECK.param->i[0] : 0;
+    int s=CHECK.mode==CHECK_DFS ? CHECK.param->i[0] : 0;
     if(CHECK.mode==CHECK_DFS) printf("source: %d\n",s);
     param_dfs *p=dfs(GRAPH.GF,s,NULL);
     printf("#component: %d%s\n",p->nc,(p->nc==1)?" (connected)":"");
@@ -99,16 +114,17 @@ void Check(query const* Q)
     if(CHECK.mode==CHECK_NCC) goto check_ncc;
 
     printf("root:");
-    for(i=0;i<p->nc;i++) printf(" %d",p->R[i]);
+    for(int i=0;i<p->nc;i++) printf(" %d",p->R[i]);
     if(p->na) printf("\ncut-vertex:");
-    for(i=0;i<GRAPH.GF->n;i++) if(p->A[i]) printf(" %d",i);
+    for(int i=0;i<GRAPH.GF->n;i++) if(p->A[i]) printf(" %d",i);
     if(p->nc>1){
       printf("\ncomponent:");
-      for(i=0;i<GRAPH.GF->n;i++) printf(" %d",p->C[i]);
+      for(int i=0;i<GRAPH.GF->n;i++) printf(" %d",p->C[i]);
     }
 
     printf("\nparent:");
-    for(i=m=0;i<GRAPH.GF->n;i++){
+    int m=0;
+    for(int i=0;i<GRAPH.GF->n;i++){
       if(p->P[i]<0) printf(" -");
       else printf(" %d",p->P[i]);
       m=max(m,p->H[i]); // max depth
@@ -139,7 +155,7 @@ void Check(query const* Q)
     double dk,sk,d,t,s=0;
     param_bellman *p=Bellman_Ford(GRAPH.GF,CHECK.param->i[0],NULL);
     printf("source=%d\n",p->source);
-    for(k=0;k<GRAPH.GF->n;k++){
+    for(int k=0;k<GRAPH.GF->n;k++){
       if(p->dist[k]==DBL_MAX) p->dist[k]=INFINITY; // p->dist[k]=inf
       printf("dist[%d]=%lf \tparent=%d",k,p->dist[k],p->parent[k]);
       if(SETT.pos){ // compare à distance euclienne si graphe géométrique
@@ -247,9 +263,10 @@ void Check(query const* Q)
     break;
 
   case CHECK_DEGENERATE:{
+    int k;
     int *T=Prune(GRAPH.GF,&k,0);
     printf("Degenerate: %d\n",k);
-    for(k=0;k<GRAPH.GF->n;k++) printf("%d ",T[k]);
+    for(int i=0;i<GRAPH.GF->n;i++) printf("%d ",T[i]);
     printf("\n");
     free(T);
   }break;
@@ -282,18 +299,22 @@ void Check(query const* Q)
     kIndepSat(GRAPH.GF,CHECK.param->i[0]);
     break;
 
-  case CHECK_PS1:  k=0; goto check_ps;
-  case CHECK_PS1b: k=1; goto check_ps;
-  case CHECK_PS1c: k=2; goto check_ps;
-  case CHECK_PS1x: k=3;
-  check_ps:;
+  {
+    int k;
+    while (false) {
+      case CHECK_PS1:  k=0; break;
+      case CHECK_PS1b: k=1; break;
+      case CHECK_PS1c: k=2; break;
+      case CHECK_PS1x: k=3; break;
+    }
     path *P=new_path(GRAPH.GF,NULL,GRAPH.GF->n);
     int v=PS1(GRAPH.GF,P,k);
     printf("#tests: %d\nPS1: %s\n",GRAPH.GF->int1,v?"yes (PS1 for sure)":"no (probably not PS1)");
     free_path(P);
-    break;
+  }break;
 
   case CHECK_TWDEG:{
+    int k;
     int *T=Prune(GRAPH.GF,&k,0);
     printf("treewidth <= %d\n",Treewidth(GRAPH.GF,0));
     printf("treewidth >= %d\n",k);
@@ -301,7 +322,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_TW:
-    k=Treewidth(GRAPH.GF,1);
+    int k=Treewidth(GRAPH.GF,1);
     printf("#tests: %d\ntreewidth: %d\n",GRAPH.GF->int1,k);
     break;
 
@@ -327,8 +348,8 @@ void Check(query const* Q)
     if(!InitWeights(GRAPH.GF,IWPOS)) FatalError(GGERR_INVALID_PARAMETER);
     HalfGraph(GRAPH.GF,1); // u->v avec u<v, attention! GRAPH.GF est modifié
     NALLOC(int,M,GRAPH.GF->n); // M[u]=volume monotone de u
-    int u,v;
-    for(u=0;u<GRAPH.GF->n;u++){
+    int v;
+    for(int u=0;u<GRAPH.GF->n;u++){
       Bellman_Ford(GRAPH.GF,u,p);
       // calcule la densité (nombre d'arcs) de la boule couverte
       // par l'arbre de racine u
@@ -485,19 +506,6 @@ void Check(query const* Q)
       printf("- #isolated nodes: %s\n",millier(R[9]));
     }else printf("- empty graph\n");
     printf("- memory space: %s bytes\n",millier(SizeOfGraph(GRAPH.GF)));
-  }break;
-
-  case CHECK_SIMPLIFY:{
-    int u,v,d,i;
-    SortGraph(GRAPH.GF,0);
-    for(u=0;u<GRAPH.GF->n;u++){
-      d=GRAPH.GF->d[u];
-      for(i=0;i<d;i++){
-        v=GRAPH.GF->L[u][i];
-        if(((v>u)||((Q->loop!=0)&&(v==u)))&&
-           ((i==0)||(v!=GRAPH.GF->L[u][i-1]))) printf("%d-%d\n",u,v);
-      }
-    }
   }break;
 
   #define RS_NI_FP "name-independent, fixed-port model"

@@ -193,7 +193,7 @@ int Binom(int n, int k);
 
 int *SortInt(int* T, int* R, int n, int a, int* m, int code);
 
-graph* subdivision(graph* H, int n, int code);
+graph* Subdivision(graph* H, int n, int code);
 
 
 int free_pos(query* Q);

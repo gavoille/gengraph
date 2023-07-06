@@ -91,6 +91,7 @@ int main(int argc, cstring argv[])
         ExecQuery(Q);
         if (CHECK.G != NULL) { // un graphe a été fourni
           Q = new_query();
+          Q->genMode = GENMODE_INITONLY;
           Q->G = CHECK.G;
           Q->directed = !CHECK.G->sym; // approximatif, douteux
           Q->loop = 1;

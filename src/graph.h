@@ -9,19 +9,6 @@
 #define SURFACEMAX 256 // nombre maximum de coutures d'une surface
 
 
-/*
-  Ajoute une arête uv au graphe G à la fin des listes de u et de v, en
-  supposant qu'il y a assez de place. Attention ! seuls les champs
-  G->d et G->L sont mis à jour. La cohérence éventuelle de champs comme
-  G->m, G->sort n'est pas conservée.
-*/
-#define ADD_EDGE(G,u,v)         \
-  do { ADD_ARC(G,u,v); ADD_ARC(G,v,u); } while(false)
-
-// Comme ADD_EDGE, mais sans ajouter u à la liste de v
-#define ADD_ARC(G,u,v) ((void)(G->L[u][G->d[u]++]=v))
-
-
 typedef struct { double x, y; } point; // un point du plan
 typedef struct { int u, v; double w; } edge; // une arête avec un poids
 typedef struct { int i, j; } couple; // un couple d'indices
@@ -78,6 +65,18 @@ graph* new_graph(int n);
 graph* new_subgraph(graph const* G);
 graph* new_fullgraph(int n);
 void free_graph(graph* G);
+
+/*
+  Ajoute un arc ou une arête uv au graphe G à la fin des listes de u et de v, en
+  supposant qu'il y a assez de place. Attention : seuls les champs
+  G->d et G->L sont mis à jour ; la cohérence éventuelle de champs comme
+  G->m, G->sort n'est pas conservée.
+*/
+inline void AddArc(graph * G, int u, int v)
+{ G->L[u][G->d[u]++]=v; }
+
+inline void AddEdge(graph * G, int u, int v)
+{ AddArc(G,u,v); AddArc(G,v,u); }
 
 long SizeOfGraph(graph const* G);
 

@@ -311,7 +311,7 @@ HISTORIQUE
       - Renommage de ``-xy polar`` en [[``-xy disk``]].
 
    v4.4, juillet 2016 :
-      - Nouvelle option : [[``-check simplify``]].
+      - Nouvelle option : ``-check simplify``.
       - Nouveaux graphes : [[schlafli]], [[doily]], [[fork]] (= tgraph).
       - Suppression d'un bug pour [[gosset]] (mauvais paramétrage).
 
@@ -444,16 +444,17 @@ HISTORIQUE
         [[``-chrono``]], [[``-chrono-reset``]].
       - Suppression de l'option ``-shift`` (rendue obsolète par
         ``-output-union``).
-      - [[``-algo maincc``]], [[``-algo subdiv``]] et [[``-algo prune``]]
-        supplantent les options de [[``-check``]] du même nom pour plus de
-        fonctionnalités (il demeure possible de les utiliser avec ``-check``).
+      - [[``-algo simplify``]], [[``-algo maincc``]], [[``-algo subdiv``]] et
+        [[``-algo prune``]] supplantent les options de [[``-check``]] du même
+        nom pour plus de fonctionnalités (il demeure possible de les utiliser
+        avec ``-check``).
       - [[``-variant <v>``]] n'affecte plus que les fonctions d'adjacence des
         classes de graphes. Pour les algorithmes, il faut utiliser les
         écritures ``-algo variant <v>`` et ``-check variant <v>``.
       - Nouvel algorithme : [[``-algo linegraph``]].
 
       Formats :
-      - [[load]] lit maintenant correctement les graphes sur l'entrée
+      - [[load]] lit maintenant correctement tous les graphes sur l'entrée
         standard. De plus, il accepte un paramètre directement au format
         simple s'il commence par un deux-points.
         Ex : echo "0-1-(2 3) 4-5" | gengraph load -

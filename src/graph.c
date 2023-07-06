@@ -33,6 +33,7 @@ graph* new_subgraph(graph const* G)
 
   const int n=G->n;
   graph* R=new_graph(n);
+  R->sym=G->sym;
   for(int u=0;u<n;u++) ALLOC(R->L[u],G->d[u]);
   DegresZero(R);
 
@@ -48,8 +49,8 @@ graph* new_fullgraph(int n)
 
     graph* G=new_fullgraph(n);
       ...
-      ADD_EDGE(G,u1,v1);
-      ADD_EDGE(G,u2,v2);
+      AddEdge(G,u1,v1);
+      AddEdge(G,u2,v2);
       ...
     GraphRealloc(G,G->d);
       ...
@@ -85,6 +86,10 @@ void free_graph(graph* G)
   free(G->G);
   free(G);
 }
+
+
+extern inline void AddArc(graph * G, int u, int v);
+extern inline void AddEdge(graph * G, int u, int v);
 
 
 long SizeOfGraph(graph const* G)
@@ -145,17 +150,20 @@ int Degree(graph const* G, int max)
 void GraphRealloc(graph* G, int const* D)
 /*
   Redimensionne le graphe G à G->n sommets suivant le tableau de degrés
-  D. On réajuste en premier les tableaux G->d et G->L pour qu'ils
-  aient une taille G->n, puis on réajuste les listes d'adjacences des
+  D. On commence par réajuster les listes d'adjacences des
   sommets de G suivant le tableau des degrés D (qui doit être de
   taille au moins G->n). Si D[u] est plus petit que G->d[u], alors la
   liste G->L[u] est tronquée. Si D[u] est plus grand que G->d[u],
   alors G->L[u] est réajusté. Le degré G->d[u] est initialisé au
-  minimum de G->d[u] et D[u]. NB: le nombre d'arêtes G->m, qui a pu
-  changer, est réinitialisé à -1. G->sort n'est pas changé car l'ordre
-  des listes G->L n'est pas modifié.
+  minimum de G->d[u] et D[u].
 
-  Pour plonger G dans un graphe complet faire:
+  À la fin, on réajuste les tableaux G->d et G->L pour qu'ils aient une
+  taille G->n.
+
+  NB : le nombre d'arêtes G->m, qui a pu changer, est réinitialisé à -1.
+  G->sort n'est pas changé car l'ordre des listes G->L n'est pas modifié.
+
+  Pour plonger G dans un graphe complet faire :
     NALLOCZ(int,D,G->n,G->n-1);
     GraphRealloc(G,D);
     free(D);
@@ -176,7 +184,6 @@ void GraphRealloc(graph* G, int const* D)
   REALLOC(G->d,n);
   REALLOC(G->L,n);
   G->m=-1; // le nombre d'arêtes n'est plus à jour
-  return;
 }
 
 
@@ -220,7 +227,7 @@ graph* ExtractSubgraph(graph const* G, int const* T, int k, bool inclusive)
       d=G->d[u];
       for(i=0;i<d;i++){
         v=G->L[u][i];
-        if(X[v]){ m++; ADD_ARC(S,s,X[v]-1); } // si v existe
+        if(X[v]){ m++; AddArc(S,s,X[v]-1); } // si v existe
       }
       s++;
     }

@@ -194,12 +194,12 @@ int bdrg(query* Q)
     for(u=k=0;u<Q->n;u++) // parcourt tous les arcs et remplit T
       for(p=0;p<Q->G->d[u];p++) T[k++]=u;
     Permute(T,c); // mélange aléatoire les demi-arêtes
-    DegresZero(Q->G); // pour ADD_EDGE
+    DegresZero(Q->G); // pour AddEdge
     for(p=0;p<c;){ // parcourt T et ajoute les arêtes simples
       u=T[p++]; v=T[p++]; if(u==v) continue; // pas de boucle
       if(Q->G->d[u]>Q->G->d[v]) SWAP(u,v); // pour une recherche plus rapide
       if(SetSearch(v,Q->G->L[u],Q->G->d[u],0)<0) // v dans Q->G->L[u] ?
-        ADD_EDGE(Q->G,u,v); // non: ajoute u-v et met à jour la taille des listes
+        AddEdge(Q->G,u,v); // non: ajoute u-v et met à jour la taille des listes
     }
     free(T);
     GraphRealloc(Q->G,Q->G->d);
@@ -552,9 +552,9 @@ int fdrg(query* Q)
 
     // on écrit les arêtes de list[] dans Q->G, le codage des arêtes
     // n'est pas le même avant et après la position e
-    DegresZero(Q->G); // pour ADD_EDGE(Q->G,...)
-    for(i=0;i<e;i+=2) ADD_EDGE(Q->G,list[i],list[i+1]);
-    for(;i<M;i+=2) ADD_EDGE(Q->G,parent[list[i]],parent[list[i+1]]);
+    DegresZero(Q->G); // pour AddEdge(Q->G,...)
+    for(i=0;i<e;i+=2) AddEdge(Q->G,list[i],list[i+1]);
+    for(;i<M;i+=2) AddEdge(Q->G,parent[list[i]],parent[list[i+1]]);
 
     free(list);
     free(pos);

@@ -2358,7 +2358,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   for(u=0;u<n;u++){
     x=T_bfs->P[u]; // x=père de u dans T
     // ajoute {u,x} à H si u et son père x ne sont pas dans le coeur
-    if((x>=0)&&(S[x]!=-2)&&(S[u]!=-2)) ADD_EDGE(H,u,x);
+    if((x>=0)&&(S[x]!=-2)&&(S[u]!=-2)) AddEdge(H,u,x);
   }
 
   /* calcule les composantes connexes de H, via un DFS */
@@ -2410,7 +2410,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
         L[nbfs++]=L_bfs[x]=bfs(G,x,NULL); // met à jour L et L_bfs
       }
       else{ // si pas même couleur alors pas de cycle
-        ADD_EDGE(H,u,v);
+        AddEdge(H,u,v);
         no_cycle++;
         UF_Union(x,y,couleur,rang); // fusion pour UF_Find()
       }

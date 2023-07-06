@@ -469,10 +469,29 @@ OPTIONS
          le graphe d'origine, il faut utiliser par exemple ``[[-genc]]
          [[-dup]]`` avant ``-algo``. Le graphe obtenu peut être orienté
          ou non, et les boucles y sont autorisées par défaut
-         (``[[-loop]] 1``).
+         (``[[-loop]] 1``). Il est mis en mode « initialisation seulement »
+         comme avec ``-genc`` (utiliser ``-gen`` pour repasser en mode
+         normal).
 
          Le paramètre ``v`` permet de contrôler certaines fonctionnalités
          des algorithmes, la valeur par défaut étant v=0.
+
+....     ``-algo simplify``
+
+            Graphe simplifié, c'est-à-dire dans lequel on a fusionné les
+            arêtes parallèles (arêtes reliant le même couple de sommets).
+            La suppression des boucles dépend du paramètre [[``-loop``]]
+            (suppression par défaut avec un graphe non orienté, sinon il
+            faut utiliser ``-loop 0``).
+
+            Bien entendu, cet algorithme n'a pas d'intérêt avec le mode de
+            génération par matrice qui est le mode par défaut (voir
+            [[``-fast``]]) puisque celui-ci ne peut pas générer d'arêtes
+            parallèles. Cet algorithme est à combiner avec les autres
+            modes.
+
+            Le procédé consiste à parcourir le graphe après avoir
+            trié ses listes d'adjacence.
 
 ....     ``-algo maincc``
 
@@ -485,24 +504,25 @@ OPTIONS
             (``[[-algo]] variant <v> subdiv <n>``), avec m le nombre d'arêtes
             du graphe initial :
 
-            • v=0 : subdivision uniforme, chaque arête comprenant ``n``
-              nouveaux sommets. C'est la valeur par défaut.
+            • v=0 (valeur par défaut) : subdivision uniforme, chaque arête
+              étant remplacée par un chemin comprenant ``n`` sommets internes.
             • v=1 : subdivision comprenant un total de ``n`` nouveaux sommets
               répartis aléatoirement uniformément sur les m arêtes du
               graphe.
-            • v=2 : comme ci-dessus sauf que chaque arête est subdivisée
+            • v=2 : comme v=1 sauf que chaque arête est subdivisée
               au moins une fois (il faut donc que n≥m).
 
             Si n<0, alors c'est équivalent à mettre |n·m| comme paramètre.
 
-            Ex : gengraph clique 4 -algo subdiv -30 -visu g.pdf
+            Ex : gengraph clique 4 -algo subdiv 30 -gen -visu g.pdf
+                 gengraph binary 4 -algo variant 2 subdiv -2 -gen -visu.pdf
 
 ....     ``-algo prune <d>``
 
             Sous-graphe obtenu après suppression récursive de tous les
             sommets de degré ≤ ``d``.
 
-            Ex : gengraph mesh 10 10 -delv .3 -algo prune 1 -visu g.pdf
+            Ex : gengraph mesh 10 10 -delv .3 -algo prune 1 -gen -visu g.pdf
 
 ....     ``-algo linegraph``
 
@@ -531,7 +551,7 @@ OPTIONS
 
             Graphe racine (/'/root graph/'/) dont le graphe est adjoint
             (voir [[``-algo linegraph``]]), s'il y en a un et un seul —
-            sans quoi la sortie sera un graphe vide. L'algorithme ne prend
+            sans quoi un graphe vide sera remis. L'algorithme ne prend
             en charge que les graphes simples non orientés.
 
             La fonction utilise l'algorithme ILIGRA, en O(n+m) où n est
@@ -568,6 +588,7 @@ OPTIONS
          implémentées comme des options de ``-check``, affichant le
          résultat au format simple sans prendre en compte d'autre option
          que [[``-width``]]. Cette fonctionnalité demeure disponible.
+         Elle affiche parfois des sommets isolés en trop.
 
 ....     ``-check info``
 
@@ -578,27 +599,6 @@ OPTIONS
             etc. Le graphe lui-même n'est pas affiché. Indique aussi
             l'occupation mémoire du graphe, le temps de génération ou
             de chargement et le temps de parcours.
-
-....     ``-check simplify``
-
-            Permet de simplifier un graphe en supprimant les boucles et
-            multi-arêtes, ceci par un simple parcours du graphe après un
-            tri de ses listes d'adjacences. Les arêtes sont affichées au
-            format simple une par ligne, comme avec ``[[-width]] 1
-            [[-format]] simple``. Cette option est un moyen rapide de
-            sortir un graphe au « bon » format. Elle est insensible aux
-            options d'affichage, en particulier ``-format``. Il est
-            possible de ne pas supprimer les boucles en utilisant
-            ``[[-loop]] 0``.
-
-            Ex : gengraph loadc G -check simplify > H
-                 gengraph load G -fast -permute -check simplify > H
-
-            La différence avec ``gengraph load G > H``, qui produit aussi
-            une sortie valide, est qu'avec ``gengraph loadc G -check
-            simplify > H`` le graphe G est lu et affiché en temps
-            quasi linéaire sans la (re)génération de ses arêtes en temps
-            O(n²).
 
 ....     ``-check bfs <s>``
 
@@ -815,20 +815,22 @@ OPTIONS
 
 ....     ``-check twdeg``
 
-            Donne une borne supérieure et inférieure sur la treewidth du
-            graphe. Pour la borne supérieure, on utilise l'heuristique
-            du sommet de degré minimum que l'on supprime et dont on
-            complète le voisinage par une clique. En cas d'égalité (même
-            degré) on sélectionne le sommet dont il faut rajouter le
-            moins d'arêtes. La borne inférieure qui est donnée provient
-            de la dégénérescence. La treewidth est exacte si 0,1 ou 2
-            est retourné. L'algorithme est en O(n²).
+            Donne une borne supérieure et inférieure sur la largeur
+            arborescente (/'/treewidth/'/) du graphe. Pour la borne
+            supérieure, on utilise l'heuristique du sommet de degré
+            minimum que l'on supprime et dont on complète le voisinage par
+            une clique. En cas d'égalité (même degré), on sélectionne le
+            sommet auquel il faut rajouter le moins d'arêtes. La borne
+            inférieure qui est donnée provient de la dégénérescence. La
+            treewidth est exacte si 0, 1 ou 2 est retourné. L'algorithme
+            est en O(n²).
 
 ....     ``-check tw``
 
-            Calcule la treewidth du graphe en analysant tous les ordres
-            d'éliminations. La complexité est donc en n!. Il ne faut
-            l'utiliser que si le nombre de sommets est < 12.
+            Calcule la largeur arborescente (/'/treewidth/'/) du graphe
+            en analysant tous les ordres d'éliminations. La complexité
+            est donc en n!. Il ne faut l'utiliser que si le nombre de
+            sommets est < 12.
 
             Ex : gengraph random 12 .5 -check tw
 
@@ -1085,7 +1087,8 @@ OPTIONS
 
          Lance la génération du graphe. Sa liste d'adjacence est alors
          stockée en mémoire, et il est remplacé sur la pile par un
-         graphe [[load]] déjà chargé.
+         graphe [[load]] déjà chargé. Les attributs [[``-directed``]] et
+         [[``-loop``]] sont conservés dans la nouvelle requête.
 
          Avec ``-genc``, le graphe produit est mis en mode « initialisation
          seulement », comme avec [[loadc]]. Cela permet par la suite de

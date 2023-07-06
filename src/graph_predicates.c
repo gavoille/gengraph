@@ -194,7 +194,7 @@ graph* Subgraph(graph* G, graph* H)
     DegresZero(S); // position libre pour le sommet u de S
     for(i=0;i<mg;i++){ j=B[i]; // j=numéro de la i-ème arête de B
       u=E[j].i; v=E[j].j; // l'arête j de E est (u,v)
-      ADD_EDGE(S,u,v); // ajoute l'arête u,v
+      AddEdge(S,u,v); // ajoute l'arête u,v
     }
 
     /* il vaut mieux que G soit le 2e paramètre, car il va être trié

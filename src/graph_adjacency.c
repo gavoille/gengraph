@@ -1103,7 +1103,7 @@ int *SortInt(int* T, int* R, int n, int a, int* m, int code)
 }
 
 
-graph* subdivision(graph* H, int n, int code)
+graph* Subdivision(graph* H, int n, int code)
 /*
   Renvoie une subdivision G du graphe H. La subdivision dépend de la
   valeur du code. On renvoie une copie de H si H est sans arête.
@@ -1149,16 +1149,16 @@ graph* subdivision(graph* H, int n, int code)
     t=-1; // sentinelle
     if(code==SUBDIV_RAND)   t=n+m-1,s=1;
     if(code==SUBDIV_RAND1){ t=n, s=0; if(n<m) return GraphCopy(H); }
-    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, "-checkvariant", code); // y'a un problème
+    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, "-check|-algo", code);
 
     R=Dyck(NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
     for(e=i=j=0;i<t;i++) // calcule la longueur des blocs
       if(R[i]) R[j++]=i-e,e=i+s; // un bloc à chaque 1 trouvé
-    R[j]=i-e; // pour le dernier bloc (comme s'il y avait eut un 1)
+    R[j]=i-e; // pour le dernier bloc (comme s'il y avait eu un 1)
     u=H->n+n; // // nombre de sommets du graphe final G
   }
 
-  // Etant donné le tableau R, construit une subdivision de H où
+  // Étant donné le tableau R, construit une subdivision de H où
   // l'arête i est subdivisée R[i] fois.
 
   graph* G=new_fullgraph(u); // le graphe final
@@ -1173,10 +1173,10 @@ graph* subdivision(graph* H, int n, int code)
       if(u>=v) continue; // pour garantir que u<v
       s=u; // sommet d'origine
       for(j=0;j<R[e];j++,t++){ // pour chaque nouveau sommet
-        ADD_EDGE(G,s,t);
+        AddEdge(G,s,t);
         s=t;
       }
-      ADD_EDGE(G,s,v); // connexion à v
+      AddEdge(G,s,v); // connexion à v
       e++; // arête suivante
     }
   }

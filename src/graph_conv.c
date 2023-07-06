@@ -21,7 +21,7 @@ graph* Matrix2Graph(int *Mptr, int n)
   for(u=m=0;u<n;u++)
     for(v=0;v<u;v++)
       if(M[u][v]){
-        ADD_EDGE(G,u,v); // ajoute u-v et v-u
+        AddEdge(G,u,v); // ajoute u-v et v-u
         m++; // une arête de plus
       }
 

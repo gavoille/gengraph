@@ -47,7 +47,7 @@ int mst(query* Q)
     NALLOCZ(int,parent,n,_i); // pour UNION-FIND
     NALLOCZ(int,rang,n,0);
 
-    Q->G=new_fullgraph(n); // graphe complet avec G->d[u]=0 pour ADD_EDGE
+    Q->G=new_fullgraph(n); // graphe complet avec G->d[u]=0 pour AddEdge
     n--; // = nombre d'arêtes qui restent à ajouter à T
     t=0; // indice dans E
 
@@ -56,7 +56,7 @@ int mst(query* Q)
       y=UF_Find(E[t].v,parent);
       if(x!=y){
         UF_Union(x,y,parent,rang);
-        ADD_EDGE(Q->G,E[t].u,E[t].v); // ajoute u-v et met à jour la taille des listes
+        AddEdge(Q->G,E[t].u,E[t].v); // ajoute u-v et met à jour la taille des listes
         n--;
       }
       t++;

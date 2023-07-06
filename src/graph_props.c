@@ -70,7 +70,7 @@ int Treewidth(graph* H, int code)
         u=G->L[u0][i];
         for(t=i+1;t<d0;t++){
           v=G->L[u0][t];
-          if(!AdjGraph(G,u,v)) ADD_EDGE(G,u,v);
+          if(!AdjGraph(G,u,v)) AddEdge(G,u,v);
         }
       }
 

@@ -303,15 +303,16 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     if (Q->G == GRAPH.GF) {
       Q->G = NULL;
     }
-    cstring gName = Q->gName;
+    query * Q2 = new_query();
+    Q2->gName = Q->gName;
+    Q2->directed = Q->directed;
+    Q2->loop = Q->loop;
     free_query(Q);
-    Q = new_query();
-    Q->gName = gName;
-    Q->G = GRAPH.GF;
+    Q2->G = GRAPH.GF;
     if (streq(CLI.curArg, "-genc")) {
-      Q->genMode = GENMODE_INITONLY;
+      Q2->genMode = GENMODE_INITONLY;
     }
-    Qstack[*Qcur] = Q;
+    Qstack[*Qcur] = Q2;
   } CASE_ARG("-output") {
     ExecQueryWrapped(Qstack, Qcur, NextArg("fichier"), NULL);
   } CASE_ARG("-output-union") {

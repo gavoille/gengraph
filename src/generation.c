@@ -73,7 +73,6 @@ static void GenVertices(query const * Q)
 // constantes pour accélérer la boucle de génération des arêtes
 typedef struct {
   long edgeThresh, redirThresh; // seuils dans [0 ; RAND_MAX]
-  bool noLoopTest;
 } GenData;
 
 static GenData genData;
@@ -87,11 +86,12 @@ static void GenEdgesFast(query * Q)
   }
 
   for (int i = 0; i < Q->n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
+    bool oddLoop = false; // dans un graphe symétrique, on prend une boucle sur deux
     for (int t = 0, deg = Q->G->d[i]; t < deg; ++t) {
       int j = Q->G->L[i][t];
-      if ((!Q->G->sym || i < j) && // si Q->G symétrique il faut i<j
+      if ((!Q->G->sym || i <= j) && // si Q->G symétrique il faut i<=j
           GRAPH.V[j] >= 0 && // si j existe ...
-          (genData.noLoopTest || i != j) &&
+          (i != j || (Q->loop != 0 && (!Q->G->sym || (oddLoop = !oddLoop)))) &&
           (Q->dele == 0. || random() <= genData.edgeThresh)) {
         if (Q->redirect != 0. && random() <= genData.redirThresh) { // si redirection
           j = randomu(Q->n);
@@ -109,12 +109,14 @@ static void GenEdgesFast(query * Q)
 static void GenEdges(query * Q)
 /* Teste et affiche les O(n²) arcs ou arêtes possibles. */
 {
-  // dans le cas non orienté avec boucles supprimées, on saute l'itération de la boucle
+  // dans le cas orienté avec boucles supprimées, il est nécessaire pour chaque arc de vérifier si ce n'est pas une boucle
+  bool noLoopTest = !Q->directed || Q->loop != 0;
+  // dans le cas non orienté avec boucles supprimées, on saute l'itération de la boucle (arête i-i)
   int const skip = Q->loop == 0 ? 1 : 0;
   for (int i = 0; i < Q->n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
-    for (int j = Q->directed ? 0 : i + skip; j < Q->n; ++j) { // pour tous les autres sommets (supérieurs si non orienté)
+    for (int j = Q->directed ? 0 : i + skip; j < Q->n; ++j) { // pour tous les voisins possibles (supérieurs si non orienté)
       if (GRAPH.V[j] >= 0 && // si j existe ...
-          (genData.noLoopTest || i != j)) {
+          (noLoopTest || i != j)) {
         Q->i = i, Q->j = j;
         QueryCall(Q, ADJ);
         if (((Q->loop == 2 && i == j) || // si boucle forcée
@@ -189,8 +191,7 @@ void GeneratorCore(query * Q)
   genData = (GenData){
     .edgeThresh = (1. - Q->dele) * RAND_MAX,
     .redirThresh = Q->redirect * RAND_MAX,
-    .noLoopTest = !Q->directed || Q->loop != 0,
-  }; // il faut faire un test pour éviter les boucles seulement dans le cas orienté avec boucles supprimées
+  };
 
   /*
     Génère les adjacences i-j en tenant compte des sommets isolés et

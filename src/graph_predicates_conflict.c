@@ -823,9 +823,9 @@ int PS1(graph* G, path* P, int version)
             // après: v: 0=disjoint, 1=égalité, 2=T1 sub T2, 3=T2 sub T1
           } // si v<0, alors pas d'arête
           if(v>=0){ // ajoute les arcs u->w et w->u
-            ADD_ARC(c.G,u,(v<<LCONF)|w); // u->w
+            AddArc(c.G,u,(v<<LCONF)|w); // u->w
             if(v>1) v ^= 1; // si v=2, alors v->3, et si v=3, alors v->2
-            ADD_ARC(c.G,w,(v<<LCONF)|u); // w->u (asymétrie pour v=2,3)
+            AddArc(c.G,w,(v<<LCONF)|u); // w->u (asymétrie pour v=2,3)
           }
         } // fin du for(u=...)
 
