@@ -466,10 +466,11 @@ HISTORIQUE
       - Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a de nouveaux alias :
         ``simple``, ``default``, ``classic`` et ``edges``.
-      - Les options ``-visu`` et ``-visuh`` sont supplantées par l'option
-        [[``-visu <fichier>``]], qui ouvre automatiquement le fichier généré.
-        Utiliser ``-visu g.pdf`` et ``-visu g.html`` pour obtenir les mêmes
-        fichiers qu'auparavant.
+      - L'option [[``-visu``]] ouvre automatiquement le fichier généré, et
+        utilise une variable d'environnement pour déterminer son nom.
+        L'option ``[[-visu-as]] <fichier>`` permet de définir ce nom plus
+        facilement. L'option ``-visuh`` est supprimée ; utiliser
+        ``[[-visu-as]] g.html`` à la place.
 
       Dépôt :
       - Création d'un dépôt Git du projet.

@@ -329,9 +329,13 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     SETT.shift = 0;
 
   // Raccourcis
-  } CASE_ARG("-visu") { // -format dot-<ext> -output <fichier>.<ext> -quit && open <fichier>.<ext>
-    cstring filename = NextArg("fichier"), lastDot = strrchr(filename, '.');
-    if (CLI.curArgNum + 1 < CLI.argc) CustomWarning("les paramètres après « -visu %s » ne sont pas traités.", filename);
+  } CASE_ARG_IN("-visu", "-visu-as") { // -format dot-<ext> -output <fichier>.<ext> -quit && open <fichier>.<ext>
+    cstring filename = streq(CLI.curArg, "-visu") ? getenv("GENGRAPH_VISU") : NextArg("fichier");
+    if (filename == NULL) filename = "g.pdf";
+    if (CLI.curArgNum + 1 < CLI.argc) {
+      CustomWarning("les paramètres après « -visu » ou « -visu-as <fichier> » ne sont pas traités.");
+    }
+    cstring lastDot = strrchr(filename, '.');
     char ext[strlen(filename) + 1];
     strcpy(ext, lastDot == NULL ? filename : lastDot + 1);
     for (int i = 0; ext[i]; ++i) ext[i] = tolower(ext[i]);

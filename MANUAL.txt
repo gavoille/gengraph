@@ -44,29 +44,29 @@ DESCRIPTION
 
          Génération de graphe dans un format graphique.
 
-         Ex : gengraph mesh 50 50 -dele .5 -maincc [[-visu]] g.pdf
-              gengraph rdodecahedron -visu g.html
-              gengraph tree 80 -visu g.html
-              gengraph web 10 3 -visu g.html
-              gengraph gabriel 50 -caption "Gabriel with n=50" -visu g.pdf
-              gengraph gabriel 2000 -xy seed 1 0.15 -visu g.pdf
-              gengraph gabriel 700 -xy seed 1 -0.3 -visu g.pdf
-              gengraph sierpinski 7 3 -visu g.pdf
-              gengraph udg 400 .1 -visu g.svg
-              gengraph udg 400 .1 -xy seed 3 1.5 -visu g.svg
-              gengraph udg 400 -1 -vsize -vcolor deg -visu g.svg
-              gengraph arytree 6 3 3 -dot filter circo -visu g.pdf
-              gengraph dyck -dot filter circo -visu g.pdf
-              gengraph ringarytree 4 2 3 0 -label 1 -visu g.pdf
-              gengraph arboricity 100 2 -vcolor degr -visu g.pdf
-              gengraph prime 6 -directed -loop 0 -visu g.pdf
-              gengraph aqua 3 2 1 . -label 1 -dot filter dot -visu g.pdf
-              gengraph rplg 300 3 -maincc -vcolor degr -vcolor pal wz -vsize -visu g.pdf
-              gengraph -xy box 15 15 -xy round 0 -xy grid 16 rng 30 -visu g.pdf
+         Ex : gengraph mesh 50 50 -dele .5 -maincc [[-visu]]
+              gengraph rdodecahedron -visu-as g.html
+              gengraph tree 80 -visu-as g.html
+              gengraph web 10 3 -visu-as g.html
+              gengraph gabriel 50 -caption "Gabriel with n=50" -visu
+              gengraph gabriel 2000 -xy seed 1 0.15 -visu
+              gengraph gabriel 700 -xy seed 1 -0.3 -visu
+              gengraph sierpinski 7 3 -visu
+              gengraph udg 400 .1 -visu-as g.svg
+              gengraph udg 400 .1 -xy seed 3 1.5 -visu-as g.svg
+              gengraph udg 400 -1 -vsize -vcolor deg -visu-as g.svg
+              gengraph arytree 6 3 3 -dot filter circo -visu
+              gengraph dyck -dot filter circo -visu
+              gengraph ringarytree 4 2 3 0 -label 1 -visu
+              gengraph arboricity 100 2 -vcolor degr -visu
+              gengraph prime 6 -directed -loop 0 -visu
+              gengraph aqua 3 2 1 . -label 1 -dot filter dot -visu
+              gengraph rplg 300 3 -maincc -vcolor degr -vcolor pal wz -vsize -visu
+              gengraph -xy box 15 15 -xy round 0 -xy grid 16 rng 30 -visu
 
          Exécution d'algorithme sur un graphe.
 
-         Ex : echo "0->1->2->0" | gengraph load - -check bfs 0
+         Ex : gengraph load-str "0->1->2->0" -check bfs 0
               gengraph tutte | gengraph -filter - diameter p
               gengraph linial 7 3 -check kcolorsat 3 | glucose -model
 
@@ -89,33 +89,32 @@ DESCRIPTION
          à n-1 où n est le nombre de sommets présents dans le graphe.
          Une arête entre i et j est représentée par ``i-j``, un arc de i
          vers j par ``i->j``. Les sommets isolés sont simplement représentés
-         par le numéro du sommet suivi d'un espace ou d'un retour à la
-         ligne. Le nombre de sommets du graphe est l'entier le plus
-         grand plus un.
+         par le numéro du sommet tout seul.
 
          Pour une représentation plus compacte, les arêtes (ou arcs)
          consécutives d'un chemin du graphe peuvent être regroupées en
          blocs ``i-j-k-…``. Par exemple, les deux arêtes ``3-5`` et ``5-8``
-         peuvent être regroupées en ``3-5-8``. Mais ce n'est pas
-         obligatoire. Également, les arêtes (ou arcs) d'une étoile
-         peuvent être groupées avec ``i-(j k …)``. Par exemple, ``3-(5 7 8)``
-         représente les arêtes ``3-5``, ``3-7`` et ``3-8``. Il n'est pas possible
-         cependant de combiner chemins et étoiles, comme ``3-(5-7-8)`` ou
-         ``3-(5-(7 8))``. Toutefois ``3-5-(7 …)`` est correct, mais pas ``3-(5
-         6)-7`` ni même ``(3 5)-6``. Les sommets isolés et les arêtes (ou les
-         blocs d'arêtes) sont séparés par des espaces ou des sauts de
-         ligne. Une boucle sur un sommet i est codée par ``i-i``. Les
-         arêtes multiples sont codées par la répétition d'une même arête,
-         comme par exemple ``i-j i-j``, ou encore ``i-j-i`` (même convention
-         pour les arcs ``i->j->i``).
+         peuvent être regroupées en ``3-5-8``. Également, les arêtes (ou
+         arcs) d'une étoile peuvent être groupées avec ``i-(j k …)``. Par
+         exemple, ``3-(5 7 8)`` représente les arêtes ``3-5``, ``3-7`` et
+         ``3-8``. Il n'est pas possible cependant de combiner chemins et
+         étoiles, comme ``3-(5-7-8)`` ou ``3-(5-(7 8))``. Toutefois,
+         ``3-5-(7 …)`` est correct, mais pas ``3-(5 6)-7`` ni même
+         ``(3 5)-6``.
+
+         Les sommets isolés et les arêtes (ou les blocs d'arêtes) sont
+         séparés par des espaces ou des sauts de ligne. Une boucle sur un
+         sommet i est codée par ``i-i``. Les arêtes multiples sont codées
+         par la répétition d'une même arête, comme par exemple ``i-j i-j``,
+         ou encore ``i-j-i`` (même convention pour les arcs ``i->j->i``).
 
          Ex : 0 1-2-3-1           0   1
                                      / \
                                     3───2
 
          représente un graphe à 4 sommets, composé d'un sommet isolé (0)
-         et d'un cycle à trois sommets (1, 2, 3). Une représentation
-         graphique possible est donnée à droite.
+         et d'un cycle à trois sommets (1, 2, 3). À droite est donnée une
+         représentation graphique possible.
 
          Ex : 4-2-1-0-3-2-5
 
@@ -528,7 +527,7 @@ OPTIONS
 
             Si n<0, alors c'est équivalent à mettre |n·m| comme paramètre.
 
-            Ex : gengraph clique 4 -algo subdiv 30 -gen -visu g.pdf
+            Ex : gengraph clique 4 -algo subdiv 30 -gen -visu
                  gengraph binary 4 -algo variant 2 subdiv -2 -gen -visu.pdf
 
 ....     ``-algo prune <d>``
@@ -536,7 +535,7 @@ OPTIONS
             Sous-graphe obtenu après suppression récursive de tous les
             sommets de degré ≤ ``d``.
 
-            Ex : gengraph mesh 10 10 -delv .3 -algo prune 1 -gen -visu g.pdf
+            Ex : gengraph mesh 10 10 -delv .3 -algo prune 1 -gen -visu
 
 ....     ``-algo linegraph``
 
@@ -1149,7 +1148,8 @@ OPTIONS
          obtenir une union de graphes. Pour l'instant, cela n'a d'intérêt
          qu'avec les formats simple et list (voir [[``-format``]]).
 
-....  ``-visu <fichier>``
+....  ``-visu-as <fichier>``
+....  ``-visu``
 
          Enregistre le graphe dans ``fichier``, en utilisant l'extension
          pour déterminer le format à utiliser, qui peut être soit
@@ -1160,6 +1160,9 @@ OPTIONS
          ``FILE_OPENER`` peut être définie pour déterminer le programme
          auquel fournir le chemin vers le fichier), et les paramètres
          suivants sur la ligne de commande ne sont pas traités.
+
+         Avec ``-visu``, le nom du fichier est déterminé par la variable
+         d'environnement ``GENGRAPH_VISU``, par défaut ``g.pdf``.
 
    RÉGLAGES COMMUNS
 
@@ -1207,9 +1210,9 @@ OPTIONS
          d'effet qu'avec le format DOT et ses variantes. Il est possible
          d'afficher la graine de l'aléatoire avec le code ``%SEED``.
 
-         Ex : gengraph gabriel 30 -caption ex1 -visu g.pdf
-              gengraph gabriel 30 -caption "Exemple 2" -visu g.pdf
-              gengraph gabriel 30 -caption "graph with seed=%SEED" -visu g.pdf
+         Ex : gengraph gabriel 30 -caption ex1 -visu
+              gengraph gabriel 30 -caption "Exemple 2" -visu
+              gengraph gabriel 30 -caption "graph with seed=%SEED" -visu
 
 ....  ``-filter <fichier>[:<sélecteur>] [not] <test> [<paramètres>]``
 
@@ -1668,7 +1671,7 @@ OPTIONS
             sommets, poser "grad" égale à w. Par exemple, pour avoir
             tous les sommets blancs, on peut faire :
 
-            !!! gengraph gabriel 30 -vcolor deg -vcolor pal w -visu g.pdf
+            !!! gengraph gabriel 30 -vcolor deg -vcolor pal w -visu
 
             La palette par défaut correspond au mot "grad" suivant :
             redjykugfocatbhsqvmpinzxlw. On peut visualiser la palette
@@ -1719,7 +1722,7 @@ OPTIONS
             facteur d'échelle (symétrique en X et Y) qui vaut 1/√n ou
             1/max(ΔX,ΔY) dans le cas de graphes géométriques.
 
-            Ex : gengraph gabriel 10 -label -3 -dot scale 3,2 -visu g.pdf
+            Ex : gengraph gabriel 10 -label -3 -dot scale 3,2 -visu
 
 ....     ``-dot len <p>``
 
@@ -1750,7 +1753,7 @@ OPTIONS
             L'exemple ci-après affiche un arbre avec une orientation
             vers ses fils (au lieu de son père comme par défaut).
 
-            Ex : gengraph tree 15 -label 1 -directed -dot dir back -visu g.pdf
+            Ex : gengraph tree 15 -label 1 -directed -dot dir back -visu
 
 ....     ``-dot filter <f>``
 
@@ -1772,7 +1775,7 @@ OPTIONS
           /!\Attention :/!\ l'ajout d'attributs d'arêtes peut provoquer
           la création de multi-arêtes.
 
-          Ex : gengraph tree 20 -dot attr "0 [color=red]; 0--1 [color=blue];" -visu g.pdf
+          Ex : gengraph tree 20 -dot attr "0 [color=red]; 0--1 [color=blue];" -visu
 
 ....  ``-pos <b>``
 
@@ -1806,9 +1809,9 @@ OPTIONS
 
          Ex : gengraph petersen -label 1 -width 1
               gengraph petersen -label 1 -format dot | grep label
-              gengraph petersen -label 1 -dot len 2 -visu g.pdf
-              gengraph gabriel 30 -pos 0 -label 1 -visu g.pdf
-              gengraph gabriel 30 -label -3 -dot scale 4 -xy round 2 -visu g.pdf
+              gengraph petersen -label 1 -dot len 2 -visu
+              gengraph gabriel 30 -pos 0 -label 1 -visu
+              gengraph gabriel 30 -label -3 -dot scale 4 -xy round 2 -visu
 
 ....  ``-norm <ℓ> [<paramètres>]``
 
@@ -1851,7 +1854,7 @@ OPTIONS
          "point n"). La présence d'une option -xy active l'option -pos
          et rend le graphe géométrique comme :
 
-         Ex : gengraph path 20 -xy unique -visu g.pdf
+         Ex : gengraph path 20 -xy unique -visu
 
 ....     ``-xy load <fichier>``
 
@@ -1964,7 +1967,7 @@ OPTIONS
             de centre (0,0) et de rayon 1. Les points sont ordonnées
             selon l'angle de leurs coordonnées polaires.
 
-            Ex : gengraph cycle 10 -xy cycle -visu g.pdf
+            Ex : gengraph cycle 10 -xy cycle -visu
 
 ....     ``-xy unif``
 
@@ -1986,7 +1989,7 @@ OPTIONS
             similaire à l'option "-xy seed 1 0.5" sauf que les points
             sont ordonnées.
 
-            Ex : gengraph cycle 25 -xy disk -visu g.pdf
+            Ex : gengraph cycle 25 -xy disk -visu
 
             Remarque : les points sont générés avant l'application des
             options comme -xy round, -xy noise, ou -xy unique qui
@@ -2032,8 +2035,8 @@ OPTIONS
             proches d'un cercle, chaque angle et chaque longueur entre
             deux points consécutifs suivant une loi normale.
 
-            Ex : gengraph cycle 25 -xy convex -visu g.pdf
-                 gengraph dtheta 100 6 -xy convex -visu g.pdf
+            Ex : gengraph cycle 25 -xy convex -visu
+                 gengraph dtheta 100 6 -xy convex -visu
 
             L'ordre des sommets peut être modifié par certaines options
             (voir la remarque de l'option -xy disk).
@@ -2347,8 +2350,8 @@ GRAPHES
          graphe géométrique contrairement à ses variantes utilisant -xy
          convex comme dans l'exemple ci-après.
 
-         Ex : gengraph polygon 20 -dot filter circo -visu g.pdf
-              gengraph td-delaunay 20 -xy convex2 -visu g.pdf
+         Ex : gengraph polygon 20 -dot filter circo -visu
+              gengraph td-delaunay 20 -xy convex2 -visu
 
 ....  planar n f d
 
@@ -2411,7 +2414,7 @@ GRAPHES
          on obtient un stable. Si p=1 ou q=1 (et d≠0), on obtient un
          chemin.
 
-         Ex : gengraph rlt 8 14 2 -dot scale 0.1 -visu g.pdf
+         Ex : gengraph rlt 8 14 2 -dot scale 0.1 -visu
 
          Il est difficile de générer de telles grilles aléatoirement
          uniformément. Il faut pour cela utiliser une technique de flips
@@ -2655,7 +2658,7 @@ GRAPHES
          f(n), ce qui donne un moyen de le calculer en comptant les
          feuilles avec -undirected -check deg.
 
-         Ex : gengraph tree_fibo 10 -label 1 -dot filter dot -visu g.pdf
+         Ex : gengraph tree_fibo 10 -label 1 -dot filter dot -visu
               gengraph tree_fibo 10 -undirected -format no -check deg
 
 ....  tree_part n k
@@ -2668,7 +2671,7 @@ GRAPHES
          qui donne un moyen de le calculer en comptant les feuilles avec
          ``[[-undirected]] [[-check deg]]``.
 
-         Ex : gengraph tree_part 22 6 -label 1 -dot filter dot -visu g.pdf
+         Ex : gengraph tree_part 22 6 -label 1 -dot filter dot -visu
               gengraph tree_part 22 6 -undirected -format no -check deg
 
          Il existe une variante (``[[-variant]] 1``), calculant également
@@ -2690,7 +2693,7 @@ GRAPHES
          calculer ce nombre en comptant les feuilles avec -undirected
          -check deg.
 
-         Ex : gengraph tree_binom 5 2 -label 1 -dot filter dot -visu g.pdf
+         Ex : gengraph tree_binom 5 2 -label 1 -dot filter dot -visu
               gengraph tree_binom 5 2 -undirected -format no -check deg
 
 ....  kout n k
@@ -2704,7 +2707,7 @@ GRAPHES
          connexe, et pour k=1, il s'agit d'un arbre. L'option -directed
          permet d'obtenir une k-orientation.
 
-         Ex : gengraph kout 50 2 -directed -vcolor deg -vcolor pal wbn -vsize -visu g.pdf
+         Ex : gengraph kout 50 2 -directed -vcolor deg -vcolor pal wbn -vsize -visu
 
 ....  expander n k
 
@@ -3115,7 +3118,7 @@ GRAPHES
          longueur 6. Il possède (p+1)·(2p+2)-2 sommets et est de degré
          maximum 3. Sont dual est le graphe whexagon.
 
-         Ex : gengraph hexagon 20 20 -dele 0.2 -maincc -visu g.pdf
+         Ex : gengraph hexagon 20 20 -dele 0.2 -maincc -visu
 
 ....  whexagon p q
 
@@ -3284,7 +3287,7 @@ GRAPHES
          sans K₃). Par défaut, les sommets sont dessinés selon une
          grille |p|×|q|.
 
-         Ex : gengraph klein -3 -4 -label -1 -xy noise .3 .7 -dot len 1 -visu g.pdf
+         Ex : gengraph klein -3 -4 -label -1 -xy noise .3 .7 -dot len 1 -visu
 
 ....  flower_snark n
 
@@ -3376,7 +3379,7 @@ GRAPHES
          par défaut). Par défaut la distance est la norme L2 (voir
          -norm).
 
-         Ex : gengraph mst 2000 -xy seed 1 .3 -visu g.pdf
+         Ex : gengraph mst 2000 -xy seed 1 .3 -visu
 
 ....  thetagone n p k w
 
@@ -3494,7 +3497,7 @@ GRAPHES
          ou k_q=1, le graphe est une union de cliques, et si k_p=k_q=2
          et n=2p=2q, c'est une union de cycles.
 
-         Ex : gengraph unok 200 100 100 3 2 -visu g.pdf
+         Ex : gengraph unok 200 100 100 3 2 -visu
 
 ....  wpsl  n p q
 ....  upsl  n p q
@@ -3519,10 +3522,10 @@ GRAPHES
          planaire. L'option -directed permet d'obtenir une 2-orientation
          et une 4-orientation pour le dual.
 
-         Ex : gengraph -seed 0 wpsl 100 400 500 -dot scale auto -visu g.pdf
-              gengraph -seed 0 wpsld 100 400 500 -dot scale auto -visu g.pdf
-              gengraph wpsl 2500 70000 70000 -dot scale auto -visu g.pdf
-              gengraph wpsl 2 10 10 -dot scale auto -xy grid 10 -visu g.pdf
+         Ex : gengraph -seed 0 wpsl 100 400 500 -dot scale auto -visu
+              gengraph -seed 0 wpsld 100 400 500 -dot scale auto -visu
+              gengraph wpsl 2500 70000 70000 -dot scale auto -visu
+              gengraph wpsl 2 10 10 -dot scale auto -xy grid 10 -visu
 
          Le graphe est construit en n étapes. Au départ il y a un seul
          bloc contenant toutes les cases d'une grille p×q. Le bord de ce
@@ -3805,7 +3808,7 @@ GRAPHES
          binom{n+c_1}{n}. Le graphe peut être connexe mais non fortement
          connexe comme "aqua 2 2 .".
 
-         Ex : gengraph aqua 3 2 1 . -label 1 -dot filter dot -visu g.pdf
+         Ex : gengraph aqua 3 2 1 . -label 1 -dot filter dot -visu
 
 ....  collatz n a_0 b_0 … a_{k-1} b_{k-1} .
 
@@ -3834,7 +3837,7 @@ GRAPHES
          et peut contenir des cycles dont des boucles et des arcs
          symétriques.
 
-         Ex : gengraph collatz -65 1 0 5 -1 5 1 3 1 . -label 1 -visu g.pdf
+         Ex : gengraph collatz -65 1 0 5 -1 5 1 3 1 . -label 1 -visu
 
          La fameuse conjecture de Collatz pour le problème "3x+1"
          affirme que le graphe "collatz n 1 0 3 1 ." est connexe quel
@@ -4408,9 +4411,9 @@ GRAPHES
          tree-width pas toujours connexe. Pour k=6, ce graphe coïncide
          avec le graphe td-delaunay.
 
-         Ex : gengraph dtheta 500 6 -visu g.pdf
-              gengraph dtheta 500 4 -pos 0 -visu g.pdf
-              gengraph dtheta 500 2 -pos 0 -visu g.pdf
+         Ex : gengraph dtheta 500 6 -visu
+              gengraph dtheta 500 4 -pos 0 -visu
+              gengraph dtheta 500 2 -pos 0 -visu
 
 ....  yao n k (= thetagone n 0 k 2/k)
 
@@ -4444,9 +4447,9 @@ GRAPHES
          distribution des points, par défaut uniforme sur [0,1[², mais
          qui peut être modifiée avec l'option -xy.
 
-         Ex : gengraph point 500 -xy seed 3 2.1 -visu g.pdf
-              gengraph point 1000 -xy seed 3 -0.1 -visu g.pdf
-              gengraph point 1000 -xy disk -visu g.pdf
+         Ex : gengraph point 500 -xy seed 3 2.1 -visu
+              gengraph point 1000 -xy seed 3 -0.1 -visu
+              gengraph point 1000 -xy disk -visu
 
 ....  star-polygon n (= ring n 1 . -xy disk)
 
@@ -4498,8 +4501,8 @@ GRAPHES
          précisément n sommets. Si n<0, la relation est itérée pour tous
          les entiers de [1,|n|] dans la limite de n² sommets.
 
-         Ex : gengraph syracuse 18 -label 1 -visu g.pdf
-              gengraph syracuse -18 -label 1 -visu g.pdf
+         Ex : gengraph syracuse 18 -label 1 -visu
+              gengraph syracuse -18 -label 1 -visu
 
          Le rayon de la boule de volume n (excluant les valeurs
          multiples de 3 qui n'ont toujours qu'un seul prédécesseur) est
@@ -4530,7 +4533,7 @@ GRAPHES
          considérant 2×3=6 paires de coefficients. Comme le graphe de
          Collatz, il est possible d'avoir n<0.
 
-         Ex : gengraph kakutami_5x+1 91 -undirected -visu g.pdf
+         Ex : gengraph kakutami_5x+1 91 -undirected -visu
 
 ....  kakutami_7x+1 n (= collatz n 15 0 210 30 15 0 10 0 … 210 30 .)
 
@@ -4553,4 +4556,4 @@ GRAPHES
          un graphe de Collatz en considérant 12 paires de coefficients.
          Comme le graphe de Collatz, il est possible d'avoir n<0.
 
-         Ex : gengraph farkas -34 -label 1 -visu g.pdf
+         Ex : gengraph farkas -34 -label 1 -visu
