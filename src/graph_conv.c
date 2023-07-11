@@ -116,12 +116,11 @@ graph* List2Graph(list* L, int code)
 
   u=INT_MAX;
   if(code&4){ // si sous-graphe défini par (GRAPH.V,GRAPH.NF)
-    p=L;
-    while(p){
-      p->item=GRAPH.V[p->item]-SETT.shift;
+    for (list * p = L; p != NULL; p = p->next) {
+      p->item = p->item < GRAPH.extraFirst ? GRAPH.V[p->item] - SETT.shift : p->item - GRAPH.extraFirst + GRAPH.NF;
       p=p->next;
     }
-    n=GRAPH.NF; // on connaît n
+    n = GRAPH.NF + GRAPH.NEXTRA; // on connaît n
   }
   else{ /* sinon, on calcule n, et on lit les valeurs min (=u) et
            valeur max (=v) de L */
@@ -147,8 +146,8 @@ graph* List2Graph(list* L, int code)
 
   ALLOCZ(D,n,0);
 
-  /* on lit les degrés (sortant) des sommets, et les met dans le
-     tableau D. NB : la variable u n'est pas initialisé, car on passe
+  /* on lit les degrés (sortants) des sommets, et les met dans le
+     tableau D. NB : la variable u n'est pas initialisée, car on passe
      toujours d'abord par un item de type T_NODE */
 
   p=L; x=1; // x=1 ssi on n'est PAS dans un groupe

@@ -11,7 +11,7 @@ url="https://gitub.u-bordeaux.fr/${pkgmaintainer}/${pkgname}"
 license=('custom:CeCILL-C')
 
 optdepends=(
-  'less: paginated help within the terminal'
+  'less: pager for help within the terminal'
   'graphviz: visualization of graphs'
 )
 

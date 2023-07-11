@@ -6,16 +6,12 @@
 
 
 #define PARMAX      64
-/* C'est le nombre maximum de paramètres (dans param et dparam)
+/* Nombre maximum de paramètres (dans param et dparam)
    pour un graphe ayant un nombre de paramètres fixés.
-   Le plus grand nombre de paramètres pour un tel graphe
-   est de 62 (graphe kakutami_7x+1). */
+   À ce jour, le graphe kakutami_7x+1 a 62 paramètres. */
 
+// nombre maximum de caractères pour un nom de sommet (y compris le '\0' terminal)
 #define NAMEMAX    256
-/* C'est le nombre maximum de caractères pour un nom de sommet
-   y compris le "\0" terminal. Il faut que cela soit suffisament grand
-   pour contenir un double, un entier ou des caractères simples ;
-   en pratique, 20 caractères suffisent. */
 
 
 typedef struct _query query;
@@ -44,6 +40,7 @@ struct _query {
   double delv; // proba de supprimer un sommet
   int delv_n; // nombre de sommets à supprimer
   double redirect; // proba de rediriger une arête
+  int star, apex; // paramètres de -star et -apex
   point *pos; // coordonnées des points pour les graphes géométriques
 
   int code; // code QUERY_* correspondant à l'énumération ci-dessous

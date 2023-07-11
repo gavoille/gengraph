@@ -395,20 +395,33 @@ OPTIONS
 
 ....  ``-star <n>``
 
-         /!\[Ne fonctionne plus depuis la v4.5. Sera rétabli ultérieurement.]/!\
+         Ajoute des sommets pendants (c-à-d de degré 1) aux sommets du graphe.
+         Si le graphe est orienté, ces sommets recevront un arc entrant
+         seulement.
 
-         Ajoute n sommets pendants (c-à-d de degré 1) aux sommets du graphe.
-         Si n>0, alors ``n`` représente le nombre total de sommets ajoutés,
-         chacun des ``n`` sommets étant connecté aléatoirement uniformément
-         aux sommets du graphe original. Si n<0, alors |n| sommets sont
-         ajoutés à chacun des sommets du graphe.
+         • Si n>0, alors ``n`` représente le nombre total de sommets ajoutés,
+           chacun des ``n`` sommets étant connecté aléatoirement uniformément
+           aux sommets du graphe original.
+         • Si n<0, alors |n| sommets sont ajoutés à chacun des sommets du
+           graphe.
+
+         Avec ``[[-label]] 1``, un « + » sera ajouté devant le numéro de
+         chaque sommet. Cependant, les sommets ajoutés ne sont pas affectés
+         par les options affectant la sortie au format DOT, ce qui peut être
+         réglé en utilisant [[``-gen``]].
 
 ....  ``-apex <n>``
 
-         /!\[Ne fonctionne plus depuis la v4.5. Sera rétabli ultérieurement.]/!\
+         Ajoute |n| sommets universels c-à-d connectés à tous les sommets
+         du graphe. Si n>0, les sommets ajoutés formeront une clique, sinon
+         ils seront disjoints.
 
-         Ajoute ``n`` sommets universels c-à-d connectés à tous les sommets
-         du graphe.
+         Si le graphe est orienté, les sommets ajoutés recevront des arcs
+         entrants seulement. Si n>0, ils sont connectés entre eux dans les
+         deux sens.
+
+         Les sommets ajoutés sont formatés de la même manière qu'avec
+         [[``-star``]].
 
 ....  ``-permute``
 
@@ -3698,8 +3711,9 @@ GRAPHES
 ....  caterpillar n
 
          Arbre à n sommets dont les sommets internes (de degré > 1)
-         induisent un chemin. Autrement dit, graphe de k étoiles
-         formant un chemin, avec n sommets au total.
+         induisent un chemin. Autrement dit : graphe de k étoiles
+         formant un chemin, avec n sommets au total. Ou encore : chemin
+         de longueur k avec n-k sommets pendants.
 
          Pour le générer uniformément, on génère un bit aléatoire
          pour chaque sommet. Un bit à 1 signifie que le sommet est

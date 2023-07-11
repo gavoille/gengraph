@@ -11,7 +11,7 @@
 
 /* codes pour les formats de sortie possibles */
 enum {
-  F_simple,
+  F_simple, // format par défaut, dit aussi standard ou simple (liste d'arêtes)
   F_list,
   F_matrix,
   F_smatrix,
@@ -24,7 +24,9 @@ enum {
 
 
 typedef struct {
-  int NF;    // nb de sommets du graphe final (donc après suppression)
+  int NF;     // nb de sommets du graphe final (donc après suppression)
+  int NEXTRA, // nb de sommets rajoutés (-star, -apex) et leur premier indice
+    extraFirst;   // FIXME : c'est bancal, voir generation.c
   int * V;    // étiquettes des sommets, en principe V[i]=i
   int * VF;   // VF[j] est l'indice i du j-ème sommet non supprimé
   int * INC;  // INC[i]=deg(i). Si =0, alors i est un sommet isolé

@@ -1,35 +1,7 @@
 #include "util.h"
 
 
-int64_t randomu(int64_t k)
-/*
-  Renvoie un entier aléatoire uniforme dans [0,k[ où k peut être sur
-  62 bits. La solution "random()%k" possède un biais (sauf si k est
-  une puissance de deux) et n'est que sur 31 bits. La fonction
-  arc4random_uniform() évite le biais et est sur 32 bits mais ne
-  permet pas d'initialiser le générateur comme srandom(). Le code est
-  inspiré de l'implémentation open-source de arc4random_uniform().
-
-  L'idée est de choisir un nombre aléatoire uniforme r dans un
-  intervalle de longueur multiple de k puis de renvoyer r%k, ce qui
-  est uniforme. On choisit donc un intervalle de la bonne longueur
-  avec [m,2^62[ où m=(2^62)%k. Pour choisir r uniformément dans
-  [m,2^62[ on tire r dans [0,2^62[ grâce à un double random(), RAND62(),
-  jusqu'à obtenir r>=m. On remarque que si n>=k, alors n%k<n/2, et
-  bien sûr n%k<k. Donc m<2^61 et il y a un peu moins d'une chance sur
-  2 d'avoir r<m. Donc en moyenne il y a un rejet.
-
-  Bien sûr, si k est une puissance de deux constante assez petite,
-  alors random()&(k-1) est la solution la plus efficace. Par exemple
-  random()&3 sera est plus efficace que randomu(4).
-*/
-{
-  int64_t const DEUXp62 = (int64_t)1 << 62; // 2^62 = 18446744071562067968 ou 0x4000000000000000
-  if(k<2) return 0;
-  int64_t r; int64_t const m=DEUXp62%k; // ici k>0 et m<min(k,n/2)<2^62
-  do r=RAND62(); while(r<m); // r = random() uniforme sur 62 bits
-  return r%k;
-}
+extern inline int64_t randomu(int64_t k);
 
 
 extern inline void _Permute(void * T, int n, int sz);

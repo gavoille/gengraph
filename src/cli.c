@@ -66,7 +66,7 @@ cstring TopChrono(int i)
   static struct timespec last[CHRONOMAX];
 
   struct timespec now;
-  int err = clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &now);
+  int err = clock_gettime(CLOCK_MONOTONIC, &now);
 
   if (first) { // première fois
     for (int j = 0; j < CHRONOMAX; ++j) {
@@ -82,22 +82,22 @@ cstring TopChrono(int i)
   if (reset) last[i] = now; // met à jour le chrono interne i, pour le prochain appel
 
   string s = str[i];
-  if (t < 1000) { // t<1"
+  if (t < 1000) { // 1"
     sprintf(s, "0\"%03" PRId64, t);
 
-  } else if (t < 60 * 1000) { // t<60"
+  } else if (t < 60 * 1000) { // 1 min
     t /= 10; // centièmes de seconde
     sprintf(s, "%" PRId64 "\"%02" PRId64, t / 100, t % 100);
 
-  } else if (t < 3600 * 1000) { // t<1h
+  } else if (t < 3600 * 1000) { // 1 h
     t /= 100; // dixièmes de seconde
     sprintf(s, "%" PRId64 "'%02" PRId64 "\"%" PRId64, t / 360, (t / 10) % 60, t % 10);
 
-  } else if (t < 86400 * 1000) { // t<24h
+  } else if (t < 86400 * 1000) { // 24 h
     t /= 1000; // secondes (")
     sprintf(s, "%" PRId64 "h%02" PRId64 "'%02" PRId64 "\"", t / 3600, (t / 60) % 60, t % 60);
 
-  } else if (t < (int64_t)144000 * 60000) { // t<100 jours
+  } else if (t < (int64_t)144000 * 60000) { // 100 jours
     t /= 60000; // minutes (')
     sprintf(s, "%" PRId64 "d%02" PRId64 "h%02" PRId64 "'", t / 1440, (t / 60) % 24, t % 60);
 

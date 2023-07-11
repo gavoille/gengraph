@@ -191,6 +191,10 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-redirect") {
     NextArg("p", "%lf", &Q->redirect);
     CheckProba(Q->redirect);
+  } CASE_ARG("-star") {
+    NextArg("n", "%d", &Q->star);
+  } CASE_ARG("-apex") {
+    NextArg("n", "%d", &Q->apex);
   } CASE_ARG("-variant") {
     Q->variant.s = NextArg("v");
 
