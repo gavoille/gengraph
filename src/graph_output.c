@@ -123,7 +123,7 @@ static string VertexName(query* Q, int i, bool asLabel)
   Routine servant plusieurs fois dans Out(Q) pour l'affichage à la
   volée du sommet i. On renvoie le nom du sommet à afficher dans
   Q->name. Par défaut c'est GRAPH.V[i]. Dans le cas où on veut un
-  libellé (asLabel), ou format standard, on affiche le nom donné
+  libellé (asLabel), ou au format standard, on affiche le nom donné
   par Q->adj(Q) et QUERY_NAME, ou bien les coordonnées Q->pos
   suivant le cas (|SETT.label|==3).
 

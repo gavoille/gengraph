@@ -398,7 +398,10 @@
           const link = evt.target.closest('a');
           if (link && link.getAttribute('href').charAt(0) == '#') {
             evt.preventDefault();
-            mainBlock.scrollTop = document.getElementById(link.getAttribute('href').substr(1)).offsetTop;
+            const elem = document.getElementById(link.getAttribute('href').substr(1));
+            if (elem != null) {
+              mainBlock.scrollTop = elem.offsetTop;
+            }
           }
         }
       }

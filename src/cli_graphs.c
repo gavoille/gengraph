@@ -42,7 +42,7 @@ static query * PutGraphConfig(GraphConfig conf)
 
   Q->adj = conf.adjFct;
   if (conf.userIntsFirstIndex <= 0) {
-    memcpy(Q->param + conf.nbUserInts, conf.iParams, sizeof(*Q->param) * conf.nbFixedInts);
+    memcpy(Q->param + max(0, conf.nbUserInts), conf.iParams, sizeof(*Q->param) * conf.nbFixedInts);
   } else {
     memcpy(Q->param, conf.iParams, sizeof(*Q->param) * conf.userIntsFirstIndex);
     memcpy(Q->param + conf.userIntsFirstIndex + conf.nbUserInts, conf.iParams + conf.userIntsFirstIndex,
@@ -188,10 +188,11 @@ query * ParseGraphArgs(void)
   if (false);
 
   // Graphes externes
-  GRAPH_CONF(load, ((), PARAMS_LOAD))
-  GRAPH_ALIAS(loadc, load, ((), PARAMS_LOAD), {
+  GRAPH_CONF(load, ((0), PARAMS_LOAD))
+  GRAPH_ALIAS(loadc, load, ((0), PARAMS_LOAD), {
       Q->genMode = GENMODE_INITONLY;
     })
+  GRAPH_ALIAS(load-str, load, ((1), PARAMS_LOAD))
 
   // Graphes de base
     // 0 paramètre utilisateur

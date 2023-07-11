@@ -406,9 +406,10 @@ OPTIONS
            graphe.
 
          Avec ``[[-label]] 1``, un « + » sera ajouté devant le numéro de
-         chaque sommet. Cependant, les sommets ajoutés ne sont pas affectés
+         chaque sommet ajouté. Cependant, ces sommets ne sont pas affectés
          par les options affectant la sortie au format DOT, ce qui peut être
-         réglé en utilisant [[``-gen``]].
+         réglé en utilisant [[``-gen``]]. Au format simple, les arêtes
+         incidentes aux sommets ajoutés sont données après toutes les autres.
 
 ....  ``-apex <n>``
 
@@ -3740,7 +3741,7 @@ GRAPHES
 ....  load <fichier>[:<sélecteur>]
 ....  loadc <fichier>[:<sélecteur>]
 
-         Graphe défini à partir du fichier ``fichier`` ou de l'entrée
+         Graphe défini à partir du fichier ``fichier``, ou de l'entrée
          standard si ``fichier`` vaut ``-``. Si le fichier contient un
          groupe de graphes, alors il est possible d'utiliser la variante
          ``<fichier>:<sélecteur>`` pour ne charger que les graphes
@@ -3762,7 +3763,7 @@ GRAPHES
          ou [[``-algo``]] : c'est le mode « initialisation seulement »
          activé également par [[``-genc``]]. Cela permet de passer directement
          de l'étape de chargement du graphe à l'étape du test de l'algorithme,
-         en sautant la phase de génération des arêtes. ``loadc fichier``
+         en sautant la phase de génération des arêtes. ``loadc <...>``
          est ainsi environ 20 % plus rapide que ``load <...> [[-fast]]``.
 
          Pour charger un graphe au format DOT, on peut utiliser le script
@@ -3771,14 +3772,21 @@ GRAPHES
          !!! nop fichier.dot | awk -f dot2gen.awk | gengraph load -
 
          Le filtre ``nop`` de Graphviz, qui est recommandé mais pas
-         nécessaire, permet de standardiser le format DOT initial. Il
-         transforme par exemple les expressions du type ``a--{b;c;}`` en
+         forcément nécessaire, permet de normaliser le format DOT initial.
+         Il transforme par exemple les expressions du type ``a--{b;c;}`` en
          ``a--b;a--c;``.
 
          Notez que la suite d'options ``load <fichier> -fast [[-format]] dot-<type>``
          permet de convertir ``fichier`` au format ``type`` souhaité. Ce graphe
          active l'option [[``-directed``]] si ``fichier`` contient au moins un
          arc. Dans ce cas, l'option ``-undirected`` n'aura pas d'effet.
+
+....  load-str <description>
+
+         Graphe défini par sa description au format simple (qui doit bien sûr
+         être échappée avec des guillemets sur la ligne de commande).
+
+         Ex : gengraph load-str "0-1-(2 3 4) 0-5-4-4-6 7 8" -loop 1
 
    GRAPHES ORIENTÉS
 

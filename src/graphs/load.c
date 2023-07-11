@@ -21,7 +21,7 @@ int load(query* Q)
     return 0;
 
   case QUERY_INIT:
-    Q->G=File2Graph(Q->sparam,2); // remplit Q->G à partir du fichier
+    Q->G=(Q->param[0]==1? String2Graph : Path2Graph)(Q->sparam,2); // remplit Q->G à partir du fichier
     if(Q->G->f>0){ // si c'est une famille, on sélectionne le premier graphe
       graph* G=GraphCopy(Q->G->G[0]); // copie le premier graphe
       free_graph(Q->G); // libère complètement la famille Q->G

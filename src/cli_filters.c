@@ -37,7 +37,7 @@ static int PutFilterConfig(FilterConfig conf)
     break;
 
   case PARAMS_GRAPH:
-    FILTER.param->G = File2Graph(NextArg("F2 ou H"), conf.graphFlags);
+    FILTER.param->G = Path2Graph(NextArg("F2 ou H"), conf.graphFlags);
     break;
   }
 
@@ -49,7 +49,7 @@ void ParseFilterArgs(void)
 {
   cstring familyPath = NextArg("famille");
   CheckHelp(1); // on autorise à demander directement l'aide sur un filtre au lieu d'exiger préalablement une famille
-  FILTER.family = File2Graph(familyPath, 2); // lit une famille ou un graphe
+  FILTER.family = Path2Graph(familyPath, 2); // lit une famille ou un graphe
 
   NextArg("test"); // va sur le paramètre <test> (dans -filter <F> <test>)
 

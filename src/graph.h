@@ -116,15 +116,16 @@ couple* Graph2Edges(graph* G);
 graph* List2Graph(list* L, int code);
 graph* List2Family(list *L, int code);
 
-list *File2List(cstring file);
-graph* File2Graph(cstring file, int code);
+list *File2List(FILE *f, int *range);
+graph* Path2Graph(cstring path, int code);
+graph* String2Graph(cstring str, int code);
 
 graph* Graph2Family(graph* G);
 
 
 // Dans graph_print.c
-void PrintGraphList(const graph* const G);
-void PrintGraphMatrix(const graph* const G);
+void PrintGraphList(graph const* G);
+void PrintGraphMatrix(graph const* G);
 void PrintGraph(graph* G);
 void PrintMorphism(cstring s, int const* P, int n);
 

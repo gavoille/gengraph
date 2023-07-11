@@ -421,7 +421,7 @@ void Check(query const* Q)
 
   case CHECK_ISO:{
     cstring s=CLI.argv[CHECK.param->i[0]];
-    graph* H=File2Graph(s,34);
+    graph* H=Path2Graph(s,34);
     int *P=Isomorphism(GRAPH.GF,H);
     printf("H: %s\n#tests: %d\n",s,H->int1);
     if(P==NULL) printf("Non-isomorphic.\n");
@@ -434,7 +434,7 @@ void Check(query const* Q)
 
   case CHECK_SUB:{
     cstring s=CLI.argv[CHECK.param->i[0]];
-    graph* H=File2Graph(s,34);
+    graph* H=Path2Graph(s,34);
     graph* S=Subgraph(GRAPH.GF,H);
     printf("H: %s\n#tests: %d\n",s,H->int1);
     if(S==NULL) printf("G is not a subgraph of H.\n");
@@ -449,7 +449,7 @@ void Check(query const* Q)
 
   case CHECK_ISUB:{
     cstring s=CLI.argv[CHECK.param->i[0]];
-    graph* H=File2Graph(s,34);
+    graph* H=Path2Graph(s,34);
     int *X=InducedSubgraph(H,GRAPH.GF);
     printf("H: %s\n#tests: %d\n",s,GRAPH.GF->int1);
     if(X==NULL) printf("H is not an induced subgraph of G.\n");
@@ -466,7 +466,7 @@ void Check(query const* Q)
 
   case CHECK_MINOR:{
     cstring s=CLI.argv[CHECK.param->i[0]];
-    graph* H=File2Graph(s,34);
+    graph* H=Path2Graph(s,34);
     int *C=Minor(H,GRAPH.GF);
     printf("H: %s\n#tests: %d\n",s,H->int1);
     if(C==NULL) printf("H is not a minor of G.\n");

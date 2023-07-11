@@ -122,8 +122,7 @@ graph* List2Graph(list* L, int code)
     }
     n = GRAPH.NF + GRAPH.NEXTRA; // on connaît n
   }
-  else{ /* sinon, on calcule n, et on lit les valeurs min (=u) et
-           valeur max (=v) de L */
+  else{ // sinon, on calcule n, et on lit les valeurs min (=u) et valeur max (=v) de L
     p=L; v=0;
     while(p){
       x=p->item;
@@ -273,18 +272,11 @@ graph* List2Family(list *L, int code)
 }
 
 
-list *File2List(cstring file)
+list *File2List(FILE *f, int *range)
 /*
-  Lit le fichier "file" contenant un graphe (ou une famille) au format
-  standard, orientés ou non, et retourne le contenu dans une liste.
-  Tient compte de -shift mais pas des noms originaux (-label 1). Dans
-  le cas d'une famille de graphes, il est possible de spécifier un
-  "range" pour "file" avec la forme : "file:range" où "range" est une
-  liste de valeurs ayant la même signification que pour "-filter F id
-  value". Par exemple, "file:5" spécifie le graphe d'identifiant 5, et
-  "file:5-8" est la famille contenant les graphes d'identifiant
-  5,6,7,8. Notez que "-:5" est le graphe d'identifiant 5 de la famille
-  lue depuis l'entrée standard.
+  Lit le fichier "f" contenant un graphe (ou une famille) au format
+  standard, orienté ou non, et retourne le contenu dans une liste.
+  Tient compte de -shift mais pas des noms originaux (-label 1).
 
   Chaque élément de la liste est une paire d'entiers (item,type) où
   "type" précise le rôle joué par l'entier "item". Voir l'enum pour
@@ -296,7 +288,7 @@ list *File2List(cstring file)
 
   Si le graphe est "0-(2 3) 4 5->(6 7)" alors la liste retournée sera
   { (0,T_NODE), (2,T_OPENE), (3,T_OPENE), (4,T_NODE), (5,T_NODE),
-  (6,T_OPENA), (7,T_ARC) }. Autrement dit, T_OPENE ou T_OPENA décrive
+  (6,T_OPENA), (7,T_ARC) }. Autrement dit, T_OPENE et T_OPENA décrivent
   un groupe d'arêtes ou d'arcs.
 
   NB : "i-j-(k ...)" est correct mais pas "i-(j ...)-k".
@@ -309,38 +301,8 @@ list *File2List(cstring file)
   signifie que u est l'identifiant du graphe à venir.
 */
 {
-
-  FILE *f;
-  int range[CMDMAX]={2,R_TRUE}; // par défaut : range toujours vrai
-
-  /* Si "file" commence par un deux-points, alors ce qui suit représente
-     directement le contenu à analyser (pour future option -add/-del).
-     Par exemple, file=":5-6 7-8-0". Dans ce cas, on écrit un fichier
-     temporaire avec "5-6 7-8-0" qu'on utilise pour continuer. */
-  if(file[0]==':'){
-    f=tmpfile();
-    fputs(file+1,f);
-    rewind(f);
-
-  }else{
-    // ouverture du fichier : file ou file:range
-    f=strcmp(file,"-")? fopen(file,"r"):stdin;
-    if(f==NULL){ // on n'a pas réussi à ouvrir file
-      cstring r=strchr(file,':');
-      if(r==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,file); // est-ce file:range ?
-      char file2[r-file+1];
-      sprintf(file2,"%.*s",(int)(r-file),file);
-      f=strcmp(file2,"-")? fopen(file2,"r"):stdin;
-      if(f==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,file); // on n'a pas réussi à ouvrir file
-      ReadRange(r+1,range); // lecture du range
-    }
-
-    if(fseek(f,0,SEEK_CUR)!=0){ // si fseek ne fonctionne pas (cas des tubes, notamment l'entrée standard),
-      f=tmpfile();              // on utilise un fichier temporaire
-      for(int c;(c=fgetc(stdin))!=EOF;) fputc(c,f);
-      rewind(f);
-    }
-  }
+  int defaultRange[]={2,R_TRUE};
+  if(range==NULL) range=defaultRange;
 
   list *T; // tête de la liste
   list *L; // élément actuel
@@ -398,7 +360,6 @@ list *File2List(cstring file)
   }
   #undef fscanf_from
 
-  fclose(f); // on ferme le fichier
   free(L); // supprime le dernier élément (la sentinelle)
   if(L==T) return NULL; // si on a lu aucun élément
   P->next=NULL;
@@ -416,15 +377,59 @@ list *File2List(cstring file)
   return T; // on retourne la tête
 }
 
-graph* File2Graph(cstring file, int code)
+graph* Path2Graph(cstring path, int code)
 /*
-  Renvoie un graphe (ou une famille) à partir d'un fichier. Pour
-  "code" voir List2Graph() & List2Family(). La liste intermédiaire
-  calculée par File2List() est toujours libérée.
+  Renvoie un graphe ou une famille à partir d'un chemin :
+  soit <fichier> soit <fichier>:<sélecteur>.
+  Le code est utilisé par List2Family et surtout List2Graph().
 */
 {
-  graph* G=List2Family(File2List(file),code&~0x10); // annule le bit-4
+  int range[CMDMAX]={2,R_TRUE}; // par défaut : range toujours vrai
+
+  FILE *f=strcmp(path,"-")? fopen(path,"r"):stdin;
+  if(f==NULL){ // on n'a pas réussi à ouvrir path
+    cstring r=strchr(path,':'); // est-ce <fichier>:<sélecteur> ?
+    if(r==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,path);
+    char path2[r-path+1];
+    sprintf(path2,"%.*s",(int)(r-path),path);
+    f=strcmp(path2,"-")? fopen(path2,"r"):stdin;
+    if(f==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,path); // on n'a pas réussi à ouvrir path
+    ReadRange(r+1,range); // lecture du sélecteur
+  }
+
+  if(fseek(f,0,SEEK_CUR)!=0){ // si fseek() ne fonctionne pas (cas des tubes, notamment l'entrée standard),
+    FILE *f2=tmpfile();       // on utilise un fichier temporaire
+    int c;
+    while((c=fgetc(f))!=EOF) fputc(c,f2);
+    rewind(f2);
+    if(f!=stdin) fclose(f);
+    f=f2;
+  }
+
+  graph* G=List2Family(File2List(f,range),code&~0x10); // efface le bit-4
   if(G==NULL) FatalError(GGERR_NO_GRAPH_FOUND);
+
+  fclose(f);
+
+  return G;
+}
+
+graph* String2Graph(cstring str, int code)
+/*
+  Renvoie un graphe ou une famille à partir d'une description
+  directe au format standard.
+  Le code est utilisé par List2Family et surtout List2Graph().
+*/
+{
+  FILE *f=tmpfile();
+  fputs(str,f);
+  rewind(f);
+
+  graph* G=List2Family(File2List(f,NULL),code&~0x10); // efface le bit-4
+  if(G==NULL) FatalError(GGERR_NO_GRAPH_FOUND);
+
+  fclose(f);
+
   return G;
 }
 

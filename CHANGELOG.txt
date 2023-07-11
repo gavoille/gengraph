@@ -457,11 +457,11 @@ HISTORIQUE
 
       Formats :
       - [[load]] lit maintenant correctement tous les graphes sur l'entrée
-        standard. De plus, il accepte un paramètre directement au format
-        simple s'il commence par un deux-points.
+        standard. De plus, le nouveau graphe [[load-str]] permet de charger
+        un graphe depuis sa description au format simple donnée directement
+        en paramètre.
         Ex : echo "0-1-(2 3) 4-5" | gengraph load -
-             gengraph load - <<< "0-1-(2 3) 4-5"
-             gengraph load ":0-1-(2 3) 4-5"
+             gengraph load-str "0-1-(2 3) 4-5"
       - Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
       - Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a de nouveaux alias :
