@@ -105,7 +105,7 @@ int *Isomorphism(graph* G, graph* H)
 
   ALLOC(P,n);
   ALLOCZ(R,n,_i); // initialise l'isomorphisme sur les rangs des profiles
-  if(!H->sort) SortGraph(H,0); // on trie H pour la recherche dichotomique
+  if(!H->sort) SortGraph(H); // on trie H pour la recherche dichotomique
   H->int1=0; // compte le nb de tests
 
   // vérifie, pour chaque permutation P, que P(G)=H
@@ -362,7 +362,7 @@ int *InducedSubgraph(graph* H, graph* G)
 }
 
 
-int AdjGraph(graph const* G, int u, int v)
+bool GraphHasArc(graph const* G, int u, int v)
 /*
   Renvoie 1 ssi dans le graphe G le sommet v apparaît dans la liste
   d'adjacence de u. Si les listes du graphe G sont triées (G->sort est

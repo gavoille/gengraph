@@ -2,6 +2,45 @@
 #include "graph_adjacency.h"
 
 
+graph_info GraphMainInfo(graph* G)
+/*
+  Analyse le graphe trié G afin de renvoyer la structure graph_info complétée.
+  L'analyse est toujours faite comme si le graphe était orienté.
+  Le temps de l'analyse est semblable à celui du tri fait par SortGraph().
+  À l'issue de la vérification, G->sym est mise à jour.
+*/
+{
+  if(!G->sort) SortGraph(G);
+
+  int const n=G->n;
+  graph_info info={};
+
+  info.degMax=info.degMin=G->n<=0 ? 0 : G->d[0];
+
+  for(int u=0;u<n;u++){ // parcourt le graphe
+    int d=G->d[u];
+    info.degMax=max(info.degMax,d);
+    info.degMin=min(info.degMin,d);
+    if(d==0) info.nbIsol++;
+    info.nbEdges+=d;
+    int w=-1; // w=voisin précédant le voisin courant v
+    for(int i=0;i<d;i++){ // pour chaque voisin
+      int v=G->L[u][i];
+      if(u==v) info.nbLoops++;
+      if(v==w) info.nbMulti++;
+      w=v; // mémorise le dernier voisin rencontré
+      if(v<0) info.nbNegIds++;
+      else if(v>=n) info.nbOverIds++;
+      else if(BSEARCH(&u,G->L[v],G->d[v],fcmp_int)==NULL) info.nbAsym++;
+    }
+  }
+
+  info.simpleUndir=((info.nbLoops+info.nbMulti+info.nbAsym+info.nbNegIds+info.nbOverIds)==0);
+  G->sym=!info.nbAsym;
+  return info;
+}
+
+
 int Treewidth(graph* H, int code)
 /*
   Calcul approché ou exact de la treewidth de H. Si code=0, on
@@ -56,7 +95,7 @@ int Treewidth(graph* H, int code)
             // calcule r=nb d'arêtes dans N(u)
             for(r=l=0;l<d;l++)
               for(t=l+1;t<d;t++)
-                r += AdjGraph(G,G->L[u][l],G->L[u][t]);
+                r += GraphHasArc(G,G->L[u][l],G->L[u][t]);
             if((d<d0)||(r<r0)){ d0=d;r0=r;i0=i;u0=u; }
           }
         } // fin for(i=...)
@@ -70,7 +109,7 @@ int Treewidth(graph* H, int code)
         u=G->L[u0][i];
         for(t=i+1;t<d0;t++){
           v=G->L[u0][t];
-          if(!AdjGraph(G,u,v)) AddEdge(G,u,v);
+          if(!GraphHasArc(G,u,v)) AddEdge(G,u,v);
         }
       }
 

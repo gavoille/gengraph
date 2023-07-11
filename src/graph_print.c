@@ -26,7 +26,7 @@ void PrintGraphList(graph const* G)
 void PrintGraphMatrix(graph const* G)
 /*
   Affiche le graphe G sous la forme d'une matrice d'adjacence complète
-  ou triangulaire supérieure (en tennant compte du SETT.format, smatrix ou
+  ou triangulaire supérieure (en tenant compte du SETT.format : smatrix ou
   matrix). La complexité en espace est seulement de O(n).
 */
 {
@@ -64,7 +64,7 @@ void PrintOneGraph(graph* G)
 {
   if((G==NULL)||(G->n<=0)) return; // ne rien faire si le graphe est vide
 
-  SortGraph(G,0); // ordre croissant
+  SortGraph(G); // ordre croissant
   int n=G->n;
   NALLOCZ(int,P,n,0); // P[u]=0
   int i,u,v,ligne;

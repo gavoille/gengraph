@@ -11,6 +11,7 @@ enum {
   PARAMS_GRID = -100,
   PARAMS_HYPERCUBE,
   PARAMS_LOAD,
+  PARAMS_QUERIES,
   PARAMS_NONE = 0,
   // un entier positif représente une quantité de paramètres utilisateur entiers
 };
@@ -34,6 +35,19 @@ typedef struct {
   bool negate, pos;
   int XYtype;
 } GraphConfig;
+
+
+static void PutQueriesInQuery(query * Q, int n)
+{
+  if (n > CLI_Q.cur) FatalError(GGERR_REQUIRES_MORE_GRAPHS, CLI.argv[CLI.argsStack[0]], n, CLI_Q.cur);
+  ALLOC(Q->Qparam, n);
+  int firstQ = CLI_Q.cur - n + 1;
+  for (int i = 0; i < n; ++i) {
+    Q->Qparam[i] = CLI_Q.stack[firstQ + i];
+  }
+  Q->QparamLen = n;
+  CLI_Q.cur = firstQ - 1;
+}
 
 
 static query * PutGraphConfig(GraphConfig conf)
@@ -79,6 +93,10 @@ static query * PutGraphConfig(GraphConfig conf)
   case PARAMS_LOAD:
     Q->sparam = strdup(NextArg("fichier"));
     break;
+  case PARAMS_QUERIES: {
+    int n; NextArg("n", "%d", &n);
+    PutQueriesInQuery(Q, n);
+  } break;
   default: {
     int endUserParams = conf.userIntsFirstIndex + conf.nbUserInts;
     for (int paramNum = conf.userIntsFirstIndex; paramNum < endUserParams; ++paramNum) {
@@ -157,7 +175,7 @@ query * ParseGraphArgs(void)
   // Génère une instance de GraphConfig (structure documentée plus haut) pour PutGraphConfig()
   #define PUT_GRAPH_CONFIG(adjFct, ...) \
     PutGraphConfig((GraphConfig){ \
-      &adjFct, \
+      adjFct, \
       sizeof((int[]){ va_args(HEAD_ARG(__VA_ARGS__)) }) / sizeof(int), (int[]){ va_args(HEAD_ARG(__VA_ARGS__)) }, \
       TAIL_ARGS(__VA_ARGS__) \
     })
@@ -173,17 +191,21 @@ query * ParseGraphArgs(void)
     La macro D_PARAMS() permet d'avoir la même chose pour les paramètres flottants fixes.
   */
   #define GRAPH_ALIAS(name, adjFct, confFields, ...) \
-    CASE_ARG(#name) { \
-      Q = PUT_GRAPH_CONFIG(adjFct, va_args(confFields)); \
+    CASE_ARG(GRAPH_FORMAT(name)) { \
+      Q = PUT_GRAPH_CONFIG(GRAPH_FCT(adjFct), va_args(confFields)); \
       __VA_ARGS__ \
     }
   #define GRAPH_ALIAS_2(name1, name2, adjFct, confFields, ...) \
-    CASE_ARG_IN(#name1, #name2) { \
-      Q = PUT_GRAPH_CONFIG(adjFct, va_args(confFields)); \
+    CASE_ARG_IN(GRAPH_FORMAT(name1), GRAPH_FORMAT(name2)) { \
+      Q = PUT_GRAPH_CONFIG(GRAPH_FCT(adjFct), va_args(confFields)); \
       __VA_ARGS__ \
     }
   #define GRAPH_CONF(name, ...) GRAPH_ALIAS(name, name, __VA_ARGS__)
   #define GRAPH_CONF_2(name, altName, ...) GRAPH_ALIAS_2(name, altName, name, __VA_ARGS__)
+
+  // deux macros pouvant être redéfinies pour modifier le format du nom et de la fonction
+  #define GRAPH_FORMAT(name) #name
+  #define GRAPH_FCT(adjFct) &adjFct
 
   if (false);
 
@@ -469,7 +491,6 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(cubic, fdrg, ((2, 3), 1, 1))
   GRAPH_ALIAS(regular, fdrg, ((2), 2, 1))
   GRAPH_ALIAS(syracuse, collatz, ((5, 1, 0, 3, 1), 1, 1, .directed = true, .loop = 1))
-
     // Kakutami
   GRAPH_ALIAS(kakutami_3x+1, collatz, ((5, 1, 0, 6, 2), 1, 1, .directed = true, .loop = 1))
   GRAPH_ALIAS(kakutami_5x+1, collatz, ((13,
@@ -529,7 +550,6 @@ query * ParseGraphArgs(void)
        6, 0, // 10    div2
       18, 6, // 11    (3x+1)/2
     ), 1, 1, .directed = true, .loop = 1))
-
     // 1 paramètre utilisateur
   GRAPH_ALIAS(tree, arboricity, ((1), 1))
   GRAPH_ALIAS(rbinary, rarytree, ((2, 0), 1))
@@ -610,6 +630,14 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(gray, cage, ((7, 54, 7, -7, 25, -25, 13, -13)))
       // 14
   GRAPH_ALIAS(chvatal, cage, ((13, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)))
+
+  // Graphes opérations
+  #undef GRAPH_FORMAT
+  #undef GRAPH_FCT
+  #define GRAPH_FORMAT(name) #name "*"
+  #define GRAPH_FCT(adjFct) graphop_ ## adjFct
+  GRAPH_CONF(sum, ((), PARAMS_QUERIES))
+  GRAPH_CONF(union, ((), PARAMS_QUERIES))
 
   return Q;
 }

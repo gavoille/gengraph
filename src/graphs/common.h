@@ -16,7 +16,7 @@ enum {
 };
 
 
-// Fonctions utilisées par plusieurs autres.
+// Fonctions d'adjacence utilisées de façon éparpillée par plusieurs autres.
 // Ce serait mieux de factoriser autrement.
 int load(query* Q);
 int gabriel(query* Q);

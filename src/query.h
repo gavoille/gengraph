@@ -14,7 +14,11 @@
 #define NAMEMAX    256
 
 
-typedef struct _query query;
+// pour exécuter facilement une étape d'une requête
+#define QueryCall(Q, step) (Q->code = QUERY_##step, Q->adj(Q))
+
+
+typedef struct query query;
 
 typedef int adjacency_t(query*);
 
@@ -24,7 +28,7 @@ typedef int adjacency_t(query*);
   Ailleurs, il y a des paramètres globaux (settings.h) ou spécifiques à une option
   (check.h, filters.h).
 */
-struct _query {
+struct query {
   adjacency_t *adj; // fonction d'adjacence
   int genMode; // une valeur GENMODE_*
   int genProd; // union de valeurs GENPROD_*
@@ -51,10 +55,11 @@ struct _query {
   // paramètres variable (tels bdrg). Dans ce cas, ils sont
   // réalloués. Ils seront libérés dans le free_query() final.
 
-  int *param; // paramètres entiers du graphes, alloués/libérés par new/free_query()
+  int *param; // paramètres entiers du graphe, alloués/libérés par new/free_query()
   size_t paramLen; // nombre d'entiers alloués dans param (sert au clonage de requête)
-  double *dparam; // paramètres réels du graphes, alloués/libérés par new/free_query()
+  double *dparam; // paramètres flottants du graphe, alloués/libérés par new/free_query()
   string sparam; // paramètre chaîne de caractères, libéré par free_query()
+  query **Qparam; int QparamLen; // paramètres requêtes et leur nombre
   union {
     cstring s;
     int i;
@@ -98,8 +103,9 @@ enum {
   QUERY_END,   // termine la fonction
   QUERY_ADJ,   // résultat dans ->a
   QUERY_NAME,  // résultat dans ->name
-  QUERY_ISOL,  // pour l'affichage de sommets isolés dans Out()
   QUERY_GRAPH, // résultat dans ->G (pas forcément supporté)
+
+  QUERY_ISOL,  // pour l'affichage de sommets isolés dans Out()
 
   // à finir...
   QUERY_DEG,   // résultat dans ->d[Q->i] ?

@@ -42,6 +42,8 @@ void free_query(query* Q)
   free(Q->param);
   free(Q->dparam);
   free(Q->sparam);
+  for (int i = 0; i < Q->QparamLen; ++i) free_query(Q->Qparam[i]);
+  free(Q->Qparam);
   free_graph(Q->G);
   free(Q);
   return;

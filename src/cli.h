@@ -18,7 +18,7 @@ typedef struct {
 typedef struct {
   cstring format;
   void * ptr;
-} ScanfElem;
+} ScanfElem; // pour NextArg() : permet de rendre les paramètres facultatifs
 
 
 typedef struct {

@@ -6,12 +6,12 @@
 #define BITS_PER_SLOT 31 // random() renvoie 31 bits aléatoires
 
 
-int caterpillar(query* Q)
+int caterpillar(query * Q)
 /*
   Utilise Q->rep[i][0].
 */
 {
-  switch(Q->code){
+  switch (Q->code) {
 
   case QUERY_END:
     free_graph(Q->G); Q->G=NULL;
@@ -23,7 +23,7 @@ int caterpillar(query* Q)
   case QUERY_GRAPH:
     return graph_rep(Q);
 
-  case QUERY_INIT:{
+  case QUERY_INIT: {
     SET_n(Q->param[0]);
     Q->k = 1;
     ALLOC2(Q->rep, Q->n, Q->k);

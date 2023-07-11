@@ -9,6 +9,9 @@
 #include <ctype.h>
 
 
+cli_queries_data CLI_Q = { .cur = -1 };
+
+
 bool strIsAmong(cstring str, int listLen, cstring strList[])
 {
   for (int i = 0; i < listLen; ++i) {
@@ -226,12 +229,15 @@ bool ParseQueryMiscOptions(query * Q)
 }
 
 
-void ExecQueryWrapped(query * Qstack[], int * Qcur, cstring filename, void (* execQueryFunc)(query * Qstack[], int * Qcur))
+void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void * arg)
 /*
   Lance ExecQuery() ou une fonction fournie en redirigeant temporairement la sortie standard,
   sauf si le chemin de destination est « - ».
 */
 {
+  if (CLI_Q.cur < 1) { // avant d'écrire dans un fichier, on vérifie qu'on a vraiment un graphe
+    FatalError(GGERR_REQUIRES_GRAPH, CLI.argv[CLI.argsStack[0]]);
+  }
   int oldStdout = streq(filename, "-") ? STDOUT_FILENO : dup(STDOUT_FILENO);
   if (oldStdout != STDOUT_FILENO) {
     fflush(stdout);
@@ -240,10 +246,10 @@ void ExecQueryWrapped(query * Qstack[], int * Qcur, cstring filename, void (* ex
     close(fd);
   }
   if (execQueryFunc == NULL) {
-    ExecQuery(Qstack[*Qcur]);
-    --*Qcur;
+    ExecQuery(CLI_Q.stack[CLI_Q.cur]);
+    --CLI_Q.cur;
   } else {
-    (*execQueryFunc)(Qstack, Qcur);
+    (*execQueryFunc)(arg);
   }
   if (oldStdout != STDOUT_FILENO) {
     fflush(stdout);
@@ -252,17 +258,18 @@ void ExecQueryWrapped(query * Qstack[], int * Qcur, cstring filename, void (* ex
   }
 }
 
-void ExecQueriesShift(query * Qstack[], int * Qcur)
+void ExecQueriesShift(void * arg)
 /*
-  Exécute toutes les requêtes en décalant chaque fois les numéros de sommets
-  pour obtenir une union de graphes.
+  Exécute les requêtes à partir de l'entier fourni jusqu'au sommet de la pile,
+  en décalant chaque fois les numéros de sommets pour obtenir une union de graphes.
 */
 {
-  while (*Qcur >= 0) {
-    ExecQuery(Qstack[*Qcur]);
-    --*Qcur;
+  int firstQ = *(int *)arg, lastQ = CLI_Q.cur;
+  for (CLI_Q.cur = firstQ; CLI_Q.cur <= lastQ; ++CLI_Q.cur) {
+    ExecQuery(CLI_Q.stack[CLI_Q.cur]);
     SETT.shift += GRAPH.NF;
   }
+  CLI_Q.cur = firstQ - 1;
 }
 
 void OpenFile(cstring filePath)
@@ -280,28 +287,28 @@ void OpenFile(cstring filePath)
   FatalError(GGERR_CANNOT_OPEN_FILE);
 }
 
-bool ParseStackOptions(query * Qstack[], int * Qcur)
+bool ParseStackOptions(void)
 {
   if (false) {
 
   // Manipulation de la pile
   } CASE_ARG("-discard") {
     int n; NextArg("n", "%d", &n);
-    while (n > 0 && *Qcur >= 0) {
-      free_query(Qstack[*Qcur]);
+    while (n > 0 && CLI_Q.cur >= 0) {
+      free_query(CLI_Q.stack[CLI_Q.cur]);
       --n;
-      --*Qcur;
+      --CLI_Q.cur;
     }
   } CASE_ARG("-dup") {
-    ++*Qcur;
-    if (*Qcur >= Q_STACK_LEN) {
+    ++CLI_Q.cur;
+    if (CLI_Q.cur >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, CLI.curArgNum, CLI.curArg);
     }
-    Qstack[*Qcur] = clone_query(Qstack[*Qcur - 1]);
+    CLI_Q.stack[CLI_Q.cur] = clone_query(CLI_Q.stack[CLI_Q.cur - 1]);
 
   // Exécution de requête
   } CASE_ARG_IN("-gen", "-genc") {
-    query * Q = Qstack[*Qcur];
+    query * Q = CLI_Q.stack[CLI_Q.cur];
     Q->genProd = GENPROD_MEM;
     GeneratorCore(Q);
     if (Q->G == GRAPH.GF) {
@@ -316,16 +323,14 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     if (streq(CLI.curArg, "-genc")) {
       Q2->genMode = GENMODE_INITONLY;
     }
-    Qstack[*Qcur] = Q2;
+    CLI_Q.stack[CLI_Q.cur] = Q2;
   } CASE_ARG("-output") {
-    ExecQueryWrapped(Qstack, Qcur, NextArg("fichier"), NULL);
-  } CASE_ARG("-output-union") {
+    ExecQueryWrapped(NextArg("fichier"), NULL, NULL);
+  } CASE_ARG("-output-sum") {
     int nb; NextArg("n", "%d", &nb);
     cstring filename = NextArg("fichier");
-    int remainingQ = max(0, *Qcur - nb + 1);
-    *Qcur -= remainingQ;
-    ExecQueryWrapped(Qstack + remainingQ, Qcur, filename, &ExecQueriesShift); // modifie SETT.shift
-    *Qcur = remainingQ - 1; // *Qcur est tombé à -1
+    int firstQ = max(1, CLI_Q.cur - nb + 1); // de cet indice jusqu'au sommet
+    ExecQueryWrapped(filename, &ExecQueriesShift, &firstQ); // modifie SETT.shift
     SETT.shift = 0;
 
   // Raccourcis
@@ -344,7 +349,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
       if (SETT.format != F_userdot) SETT.format = F_dot;
       VIEW.dot.format = streq(ext, "dot") ? NULL : ext;
     }
-    ExecQueryWrapped(Qstack, Qcur, filename, NULL);
+    ExecQueryWrapped(filename, NULL, NULL);
     OpenFile(filename);
     VIEW.dot.format = NULL;
 
@@ -352,7 +357,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     CHECK.mode = CHECK_MAINCC;
     ALLOC(CHECK.param, PARAMSIZE);
     memset(CHECK.param, 0, PARAMSIZE);
-    query * Q = Qstack[*Qcur];
+    query * Q = CLI_Q.stack[CLI_Q.cur];
     Q->genProd = GENPROD_MEM;
     ExecQuery(Q);
 
@@ -360,7 +365,7 @@ bool ParseStackOptions(query * Qstack[], int * Qcur)
     Q = new_query();
     Q->G = CHECK.G;
     Q->genMode = GENMODE_LIST;
-    Qstack[*Qcur] = Q;
+    CLI_Q.stack[CLI_Q.cur] = Q;
     CHECK.G = NULL;
 
   } else {

@@ -1140,7 +1140,7 @@ OPTIONS
          Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
          être ``-`` pour désigner la sortie standard.
 
-....  ``-output-union <n> <fichier>``
+....  ``-output-sum <n> <fichier>``
 
          Écrit ``n`` graphes dans ``fichier`` (au maximum, c'est-à-dire
          au moins zéro et au plus le nombre de graphes de la pile),
@@ -3343,7 +3343,7 @@ GRAPHES
          défaut). Les points i et j sont adjacents ssi le plus petit
          disque (voir -norm) passant par i et j ne contient aucun autre
          point. Ce graphe est connexe et planaire à condition toutefois
-         qu'ils n'existe pas 4 points co-cycliques et par paires
+         qu'il n'existe pas 4 points co-cycliques et par paires
          diamétralement opposées (dans ce cas une clique et des
          croisements d'arêtes apparaissent). C'est un sous-graphe du
          graphe de Delaunay. Son étirement est non borné.
@@ -3740,56 +3740,6 @@ GRAPHES
          sous-listes qui restent identiques si on les retourne, donc
          au total (2^(n-3)-2^⌈(n-3)/2⌉)/2+2^⌈(n-3)/2⌉ =
          2^(n-4)+2^⌊n/2-2⌋ graphes possibles pour n>3.
-
-....  load <fichier>[:<sélecteur>]
-....  loadc <fichier>[:<sélecteur>]
-
-         Graphe défini à partir du fichier ``fichier``, ou de l'entrée
-         standard si ``fichier`` vaut ``-``. Si le fichier contient un
-         groupe de graphes, alors il est possible d'utiliser la variante
-         ``<fichier>:<sélecteur>`` pour ne charger que les graphes
-         correspondants. Seul le premier graphe chargé est conservé.
-         Le fichier doit être au format simple, et les sommets numérotés
-         par des entiers positifs. Les caractères situés sur une ligne
-         après ``//`` sont ignorés, ce qui permet de mettre des
-         commentaires.
-
-         Le temps et l'espace nécessaires au chargement des graphes sont
-         linéaires. Cependant, pour la génération à proprement parler du
-         graphe final, qui peut comprendre l'option [[``-not``]] par
-         exemple, toutes les arêtes potentielles, soit O(n²), sont passées
-         en revue pour être testées. L'option [[``-fast``]] permet de se
-         limiter à un parcours de la liste d'adjacence, en O(n+m).
-
-         La variante loadc (pour « load & check ») permet un chargement
-         encore plus rapide réservé à une utilisation avec [[``-check``]]
-         ou [[``-algo``]] : c'est le mode « initialisation seulement »
-         activé également par [[``-genc``]]. Cela permet de passer directement
-         de l'étape de chargement du graphe à l'étape du test de l'algorithme,
-         en sautant la phase de génération des arêtes. ``loadc <...>``
-         est ainsi environ 20 % plus rapide que ``load <...> [[-fast]]``.
-
-         Pour charger un graphe au format DOT, on peut utiliser le script
-         ``dot2gen.awk`` en amont, comme dans l'exemple suivant :
-
-         !!! nop fichier.dot | awk -f dot2gen.awk | gengraph load -
-
-         Le filtre ``nop`` de Graphviz, qui est recommandé mais pas
-         forcément nécessaire, permet de normaliser le format DOT initial.
-         Il transforme par exemple les expressions du type ``a--{b;c;}`` en
-         ``a--b;a--c;``.
-
-         Notez que la suite d'options ``load <fichier> -fast [[-format]] dot-<type>``
-         permet de convertir ``fichier`` au format ``type`` souhaité. Ce graphe
-         active l'option [[``-directed``]] si ``fichier`` contient au moins un
-         arc. Dans ce cas, l'option ``-undirected`` n'aura pas d'effet.
-
-....  load-str <description>
-
-         Graphe défini par sa description au format simple (qui doit bien sûr
-         être échappée avec des guillemets sur la ligne de commande).
-
-         Ex : gengraph load-str "0-1-(2 3 4) 0-5-4-4-6 7 8" -loop 1
 
    GRAPHES ORIENTÉS
 
@@ -4557,3 +4507,101 @@ GRAPHES
          Comme le graphe de Collatz, il est possible d'avoir n<0.
 
          Ex : gengraph farkas -34 -label 1 -visu
+
+   GRAPHES PAR DESCRIPTION
+
+....  load <fichier>[:<sélecteur>]
+....  loadc <fichier>[:<sélecteur>]
+
+         Graphe défini à partir du fichier ``fichier``, ou de l'entrée
+         standard si ``fichier`` vaut ``-``. Si le fichier contient un
+         groupe de graphes, alors il est possible d'utiliser la variante
+         ``<fichier>:<sélecteur>`` pour ne charger que les graphes
+         correspondants. Seul le premier graphe chargé est conservé.
+         Le fichier doit être au format simple, et les sommets numérotés
+         par des entiers positifs. Les caractères situés sur une ligne
+         après ``//`` sont ignorés, ce qui permet de mettre des
+         commentaires.
+
+         Le temps et l'espace nécessaires au chargement des graphes sont
+         linéaires. Cependant, pour la génération à proprement parler du
+         graphe final, qui peut comprendre l'option [[``-not``]] par
+         exemple, toutes les arêtes potentielles, soit O(n²), sont passées
+         en revue pour être testées. L'option [[``-fast``]] permet de se
+         limiter à un parcours de la liste d'adjacence, en O(n+m).
+
+         La variante loadc (pour « load & check ») permet un chargement
+         encore plus rapide réservé à une utilisation avec [[``-check``]]
+         ou [[``-algo``]] : c'est le mode « initialisation seulement »
+         activé également par [[``-genc``]]. Cela permet de passer directement
+         de l'étape de chargement du graphe à l'étape du test de l'algorithme,
+         en sautant la phase de génération des arêtes. ``loadc <...>``
+         est ainsi environ 20 % plus rapide que ``load <...> [[-fast]]``.
+
+         Pour charger un graphe au format DOT, on peut utiliser le script
+         ``dot2gen.awk`` en amont, comme dans l'exemple suivant :
+
+         !!! nop fichier.dot | awk -f dot2gen.awk | gengraph load -
+
+         Le filtre ``nop`` de Graphviz, qui est recommandé mais pas
+         forcément nécessaire, permet de normaliser le format DOT initial.
+         Il transforme par exemple les expressions du type ``a--{b;c;}`` en
+         ``a--b;a--c;``.
+
+         Notez que la suite d'options ``load <fichier> -fast [[-format]] dot-<type>``
+         permet de convertir ``fichier`` au format ``type`` souhaité. Ce graphe
+         active l'option [[``-directed``]] si ``fichier`` contient au moins un
+         arc. Dans ce cas, l'option ``-undirected`` n'aura pas d'effet.
+
+....  load-str <description>
+
+         Graphe défini par sa description au format simple (qui doit bien sûr
+         être échappée avec des guillemets sur la ligne de commande).
+
+         Ex : gengraph load-str "0-1-(2 3 4) 0-5-4-4-6 7 8" -loop 1
+
+   GRAPHES OPÉRATIONS
+
+      Ces graphes sont générés à partir des graphes au sommet de la pile.
+      Les graphes en entrée sont extraits de la pile pour devenir les
+      paramètres du graphe opération. La fonction d'adjacence du graphe
+      opération se base sur les fonctions d'adjacence de ces paramètres.
+      Tous les paramètres ayant été appliqués aux graphes en entrée sont
+      ignorés (comme s'ils avaient été générés en mode « initialisation
+      seulement », voir [[``-fast``]]).
+
+      Ces graphes ont des variantes ``-fast`` à condition que les graphes
+      en entrée en aient tous aussi. [[``-gen``]] peut être utilisé
+      sur les graphes n'ayant pas de variante ``-fast`` pour profiter
+      de la variante ``-fast`` du graphe opération.
+
+      Ces noms de graphes se reconnaissent de par leur suffixe ``*``,
+      qu’il peut être nécessaire d'échapper sur la ligne de commande (en
+      écrivant par exemple ``\*``) pour éviter qu'il soit traité comme
+      un métacaractère.
+
+      /!\Attention :/!\ ces graphes ne sont pas tout à fait au point. Il
+      peut leur arriver de générer des résultats incorrects, parfois la
+      génération par liste fonctionne et pas la génération par matrice, et
+      la combinaison de certains graphes avec d'autres peut provoquer la
+      duplication des arêtes (créant des paires d'arêtes parallèles).
+
+....  sum* n
+
+         Somme de ``n`` graphes, comme avec [[``-output-sum``]].
+         Les graphes en entrée demeurent complètement disjoints dans
+         le graphe en sortie.
+
+         Dans les cas où elle convient, ``-output-sum`` est plus
+         efficace, car :
+         • en mode de génération par matrice : sum* parcourt la matrice
+           d'adjacence du graphe final ;
+         • en mode de génération par liste : sum* va utiliser l'espace
+           mémoire nécessaire pour le graphe final.
+
+....  union* n
+
+         Union de ``n`` graphes, c'est-à-dire que les sommets sont fusionnés
+         de sorte que le graphe en sortie a autant de sommets que le graphe
+         en entrée qui a le plus de sommets, et il y a une adjacence entre
+         deux sommets si elle existe dans au moins un des graphes en entrée.

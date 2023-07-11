@@ -5,8 +5,7 @@
 #include "query.h"
 
 
-#define QueryCall(Q, step) (Q->code = QUERY_##step, Q->adj(Q))
-#define QueryOut(Q, step) (Q->code = QUERY_##step, Out(Q))
+#define QueryOut(Q, step) (Q->code = QUERY_##step, Out(Q)) // semblable à QueryCall()
 
 
 /* codes pour les formats de sortie possibles */

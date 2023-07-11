@@ -2,74 +2,35 @@
 #include "util.h"
 
 
-int *SortGraph(graph* G, int code)
+void SortGraph(graph* G)
 /*
   Force le tri (même si G->sort vrai) des listes d'adjacence d'un graphe
   G, c'est-à-dire pour chaque sommet u, G->L[u] est une liste
-  d'entiers triés par ordre croissant. Le champ G->sort est mis à
-  jour. L'algorithme effectue un simple appel à qsort(). Sa
-  complexité est à peu près en O(n+m*log(m/n)).
+  d'entiers triés par ordre croissant.
 
-  Si code=0, on s'arrête après l'étape du tri. Sinon, on lance une
-  étape de vérification du graphe: présence de multi-arêtes, de
-  boucles, etc.
-
-  Le temps de la vérification est comparable à celui du tri. Le
-  résultat de la vérification est un tableau de statistiques S de
-  taille fixe (déclaré en static qui ne doit pas être libéré par
-  l'appelant), ayant la signification suivante:
-
-    S[0]=nombre de boucles
-    S[1]=nombre de multi-arcs
-    S[2]=nombre d'arcs (avec multi-arcs et boucles)
-    S[3]=nombre d'adjacences non symétriques
-    S[4]=nombre de voisins d'ID < 0
-    S[5]=nombre de voisins d'ID ≥ n
-    S[6]=1 ssi G est simple et non orienté
-    S[7]=degré maximum
-    S[8]=degré minimum
-    S[9]=nombre de sommets isolés
-
-  À l'issue de la vérification, G->sym est mise à jour.
+  La complexité est à peu près en O(n+m*log(m/n)).
 */
 {
-  if(G==NULL) return NULL;
-  int const n=G->n;
-  int u;
-
-  // trie G
-  for(u=0;u<n;u++)
+  if(G==NULL) return;
+  for(int u=0;u<G->n;u++)
     QSORT(G->L[u],G->d[u],fcmp_int);
-
   G->sort=true;
-  if((code==0)||(n==0)) return NULL;
+}
 
-  // statistiques sur G
-  static int S[10]; // static est important, car on fait return S
-  int v,i,d,w;
-
-  memset(S,0,sizeof(S)); // initialise les stats à 0, NB: sizeof(S)=40
-  S[7]=S[8]=G->d[0]; // il faut G->d<>NULL
-
-  for(u=0;u<n;u++){ // parcourt le graphe
-    d=G->d[u]; S[7]=max(S[7],d); S[8]=min(S[8],d);
-    S[9] += (d==0); // un sommet isolé
-    S[2]+=d; // ajoute le nombre de voisins
-    w=-1; // w=voisin précédant le voisin courant v
-    for(i=0;i<d;i++){ // pour chaque voisin
-      v=G->L[u][i];
-      if(u==v) S[0]++; // une boucle
-      if(v==w) S[1]++; // une multi-arête
-      w=v; // mémorise le dernier voisin rencontré
-      if(v<0){ S[4]++; continue; } // un voisin négatif
-      if(v>=n){ S[5]++; continue; } // un voisin trop grand
-      if(BSEARCH(&u,G->L[v],G->d[v],fcmp_int)==NULL) S[3]++; // un arc asymétrique
-    }
-  }
-
-  S[6]=((S[0]+S[1]+S[3]+S[4]+S[5])==0); // vrai ssi G simple et non orienté
-  G->sym=(S[3]==0);
-  return S;
+void SortGraphIfNeeded(graph* G)
+/*
+  Trie un graphe en commençant par vérifier si c'est nécessaire.
+  Pour cela, la fonction fait carrément un premier parcours du graphe en O(n+m).
+*/
+{
+  if(G==NULL || G->sort) return;
+  for(int u=0;u<G->n;u++)
+    for(int i=1;i<G->d[u];i++)
+      if(G->L[u][i-1]>G->L[u][i]){
+        SortGraph(G);
+        return;
+      }
+  G->sort=true;
 }
 
 
@@ -117,7 +78,7 @@ void HalfGraph(graph* G, int code)
   int i,u,d;
   NALLOC(int,D,n); // tableau des nouveaux degrés
 
-  SortGraph(G,0); // trie par ordre croissant les listes
+  SortGraph(G); // trie par ordre croissant les listes
 
   for(u=0;u<n;u++){
     d=G->d[u];
@@ -148,7 +109,8 @@ int *GreedyColor(graph* G, int* R)
   sommets situé après u dans R (on commence donc avec R[n-1]). Si
   R=NULL, alors l'ordre R[i]=i est utilisé. On renvoie dans G->int1 la
   couleur maximum utilisée (donc le nb de couleurs-1). Cette valeur
-  vaut -1 si n<1.  */
+  vaut -1 si n<1.
+*/
 {
   int const n=G->n;
   int i,j,u,d,l,c;
@@ -161,7 +123,6 @@ int *GreedyColor(graph* G, int* R)
     M[0..n-1[, M[i]=1 ssi la couleur i est utilisée par un voisin du
     sommet courant, au départ =0. On met une sentiennelle à M si bien
     que toujours on M[n-1]=0.
-
   */
 
   G->int1=-1;
@@ -200,7 +161,6 @@ int *GreedyColor(graph* G, int* R)
 
 
 graph* GraphOfColor(graph const* G, int* col, int k)
-{
 /*
   Renvoie un graphe C dont les sommets sont les entiers de [0,k[ (les
   valeurs du tableau col[] qui doit avoir une taille G->n) et les
@@ -208,16 +168,15 @@ graph* GraphOfColor(graph const* G, int* col, int k)
   col[x]=u et col[y]=v. La valeur C->m est mise à jour, et les listes
   de C sont triées (C->sort vrai).
 */
+{
   if((k<0)||(col==NULL)||(G==NULL)) return NULL;
 
   int const n=G->n;
   int u,v,cu,cv,i,d;
 
   // matrice d'adjacence inférieure à 0
-  NALLOC(int,Mptr,k*k); // matrice d'adjacence du graphe des couleurs
-  NEQUIV2(int,M,k,k,Mptr);
-  for(u=0;u<k;u++)
-    for(v=0;v<u;M[u][v++]=0);
+  NALLOC2B(bool,M,k,k); // matrice d'adjacence du graphe des couleurs
+  memset(M,0,k*sizeof(*M));
 
   for(u=0;u<n;u++) // parcourt G et remplit la partie inférieure de M
     for(i=0,d=G->d[u];i<d;i++){
@@ -225,13 +184,13 @@ graph* GraphOfColor(graph const* G, int* col, int k)
       if(u<v){ // si cu=cv, on ne fait rien
         cu=col[u];
         cv=col[v];
-        if(cu>cv) M[cu][cv]=1;
-        if(cv>cu) M[cv][cu]=1;
+        if(cu>cv) M[cu][cv]=true;
+        if(cv>cu) M[cv][cu]=true;
       }
     }
 
-  graph* C=Matrix2Graph(Mptr,k);
-  free(Mptr);
+  graph* C=Matrix2Graph(k,M);
+  free(M);
   return C;
 }
 
@@ -248,7 +207,7 @@ graph * LineGraph(graph const * rootG)
     ALLOC(incident[i].edges, rootG->d[i]); // numéros des arcs sortants (ou non orientés) du sommet i
     incident[i].nbEdges = 0;
   }
-  if (rootG->sym) { // on confond symétrie et non-orientation, ce qui risque en fait de causer des plantages
+  if (rootG->sym) { // on confond symétrie et absence d'orientation, ce qui risque en fait de causer des plantages
     nbEdges /= 2;
   }
   NALLOC(couple, edges, nbEdges); // associe à chaque numéro d'arc ses extrémités
@@ -321,7 +280,7 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
     int nbDecEnds[], couple linesEnds[], int * nbRootNodes, int nodesBufs[][lineG->n], bits_t bitsBufs[][BITNSLOTS(lineG->n)],
     int const lineNode1)
 /*
-  Appelée par RootOfLineGraph pour une composante connexe.
+  Appelée par RootOfLineGraph() pour une composante connexe.
   N'alloue rien sur le tas. Renvoie faux si le graphe ne peut pas être un graphe adjoint.
   La grosse partie consiste à traiter complètement le nœud-ligne donné en paramètre (lineNode1).
   Traiter un nœud-ligne consiste à déterminer quelle est son extrémité commune avec chacun de ses voisins.
@@ -482,7 +441,7 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
 /*
   Renvoie le graphe racine d'un graphe adjoint s'il en existe un et un seul.
-  Le graphe adjoint doit être simple et complètement symétrique.
+  Le graphe adjoint doit être simple et non orienté, sinon le résultat est imprévu (plantage possible).
   Définition du graphe racine :
   - Chaque nœud (dit nœud-ligne) de lineG devient une arête dans le graphe rootG renvoyé et réciproquement.
   - Chaque nœud voisin dans lineG devient une arête ayant une extrémité en commun dans rootG et réciproquement.

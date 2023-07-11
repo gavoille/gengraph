@@ -20,7 +20,7 @@ void Check(query const* Q)
   /* supportés par -algo */
 
   case CHECK_SIMPLIFY:{
-    SortGraph(GRAPH.GF,0);
+    SortGraph(GRAPH.GF);
     CHECK.G=new_subgraph(GRAPH.GF);
     for(int u=0;u<GRAPH.GF->n;u++){
       int d=GRAPH.GF->d[u];
@@ -189,7 +189,7 @@ void Check(query const* Q)
        de façon à minimiser les distances entre le sommet visité au
        temps t et t+1. Le gain est d'environ 20% pour un graphe
        géométrique à n=2000. TODO: Il faudrait plutôt faire un
-       premier BFS puis de transformer parent[] en un tableau
+       premier BFS puis transformer parent[] en un tableau
        order[] de visite grâce à MakeTree().
 
        Pour trouver un exemple de graphe (géométrique aléatoire) à n
@@ -488,22 +488,22 @@ void Check(query const* Q)
     printf("- command: %s\n",GetInvocationCmd().s);
     printf("- seed: %u\n",SETT.seed);
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
-    int *R=SortGraph(GRAPH.GF,1);
+    graph_info info=GraphMainInfo(GRAPH.GF);
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));
-    if(R){
-      printf("- simple and undirected: %s\n",R[6]?"yes":"no");
+    if(GRAPH.GF->n>0){
+      printf("- simple and undirected: %s\n",info.simpleUndir?"yes":"no");
       printf("- geometric (X,Y positions): %s\n",GRAPH.GF->pos!=NULL?"yes":"no");
       printf("- edge-weights: %s\n",GRAPH.GF->W?"yes":"no");
       printf("- #nodes: %s\n",millier(GRAPH.GF->n));
-      printf("- #arcs: %s\n",millier(R[2]));
-      printf("- #self-loops: %s\n",millier(R[0]));
-      printf("- #multi-arcs: %s\n",millier(R[1]));
-      printf("- #asymmetric relations: %s\n",millier(R[3]));
-      printf("- #node IDs < 0: %s\n",millier(R[4]));
-      printf("- #node IDs ≥ n: %s\n",millier(R[5]));
-      printf("- maximum degree: %s\n",millier(R[7]));
-      printf("- minimum degree: %s\n",millier(R[8]));
-      printf("- #isolated nodes: %s\n",millier(R[9]));
+      printf("- #arcs: %s\n",millier(info.nbEdges));
+      printf("- #self-loops: %s\n",millier(info.nbLoops));
+      printf("- #multi-arcs: %s\n",millier(info.nbMulti));
+      printf("- #asymmetric relations: %s\n",millier(info.nbAsym));
+      printf("- #node IDs < 0: %s\n",millier(info.nbNegIds));
+      printf("- #node IDs ≥ n: %s\n",millier(info.nbOverIds));
+      printf("- maximum degree: %s\n",millier(info.degMax));
+      printf("- minimum degree: %s\n",millier(info.degMin));
+      printf("- #isolated nodes: %s\n",millier(info.nbIsol));
     }else printf("- empty graph\n");
     printf("- memory space: %s bytes\n",millier(SizeOfGraph(GRAPH.GF)));
   }break;

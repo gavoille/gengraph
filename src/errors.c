@@ -12,12 +12,14 @@ void Error(int errorCode, ...)
   static cstring const messages[] = {
     [GGERR_UNKNOWN_OPTION] =
       "option ``%s`` non reconnue.",
-    [GGERR_UNKNOWN_OPTION_WITHOUT_GRAPH] =
-      "l'option ``%s`` n'existe pas ou requiert un graphe précédent.",
     [GGERR_UNKNOWN_PARAMETER] =
       "paramètre de ``%s`` non reconnu : ``%s``.",
     [GGERR_UNKNOWN_GRAPH_FAMILY] =
       "le terme ``%s`` ne correspond à aucun nom de graphe.",
+    [GGERR_REQUIRES_GRAPH] =
+      "``%s`` requiert un graphe précédent.",
+    [GGERR_REQUIRES_MORE_GRAPHS] =
+      "il n'y a pas assez de graphes sur la pile pour ``%s`` (%d > %d).",
     [GGERR_MISSING_PARAMETER_SEE_HELP] =
       "paramètre ``%s`` manquant. Voici l'aide correspondante.",
     [GGERR_INVALID_VALUE_SEE_HELP] =

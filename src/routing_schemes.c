@@ -34,12 +34,12 @@ void RS_Start(cstring nom, cstring type, graph* G)
   free_param_dfs(X);
   if(c!=1) FatalError(GGERR_NOT_CONNECTED_GRAPH); // il doit être connexe
   printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
-  int *R=SortGraph(GRAPH.GF,1);
+  graph_info info=GraphMainInfo(GRAPH.GF);
   printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
   printf("- #nodes: %i\n",G->n);
   printf("- #edges: %i\n",G->m); // G->m est a jour
   printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
-  if(!R[6]) FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH); // le graphe doit être simple
+  if(!info.simpleUndir) FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH); // le graphe doit être simple
   cstring s;
   char t[128];
   s="?";

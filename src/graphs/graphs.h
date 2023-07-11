@@ -176,4 +176,9 @@ adjacency_t
   aqua;
 
 
+// Graphes opérations
+adjacency_t
+  graphop_sum, graphop_union;
+
+
 #endif

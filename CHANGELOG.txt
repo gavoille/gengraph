@@ -439,13 +439,15 @@ HISTORIQUE
       - Correction du graphe [[parapluie]] qui n'acceptait aucun paramètre.
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
+      - Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]],
+        contenant [[sum*]] et [[union*]].
       - Nouvelles options : [[``-algo``]], [[``-discard``]], [[``-dup``]],
-        [[``-gen[c]``]], [[``-output``]], [[``-output-union``]], [[``-quit``]],
+        [[``-gen[c]``]], [[``-output``]], [[``-output-sum``]], [[``-quit``]],
         [[``-chrono``]], [[``-chrono-reset``]].
       - Restauration des options [[``-star``]] et [[``-apex``]] désactivées
         depuis la v4.5.
       - Suppression de l'option ``-shift`` (rendue obsolète par
-        ``-output-union``).
+        ``-output-sum``).
       - [[``-algo simplify``]], [[``-algo maincc``]], [[``-algo subdiv``]] et
         [[``-algo prune``]] supplantent les options de [[``-check``]] du même
         nom pour plus de fonctionnalités (il demeure possible de les utiliser

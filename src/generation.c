@@ -77,34 +77,6 @@ typedef struct {
 static GenData genData;
 
 
-static void GenEdgesFast(query * Q)
-/* Ne teste que les arêtes de Q->G en O(m+n). */
-{
-  if ((Q->G == NULL) && (QueryCall(Q, GRAPH) || Q->G == NULL)) {
-    FatalError(GGERR_NO_FAST_VARIANT, Q->gName); // pb : -fast sans fonction QUERY_GRAPH
-  }
-
-  for (int i = 0; i < Q->n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
-    bool oddLoop = false; // dans un graphe symétrique, on prend une boucle sur deux
-    for (int t = 0, deg = Q->G->d[i]; t < deg; ++t) {
-      int j = Q->G->L[i][t];
-      if ((!Q->G->sym || i <= j) && // si Q->G symétrique il faut i<=j
-          GRAPH.V[j] >= 0 && // si j existe ...
-          (i != j || (Q->loop != 0 && (!Q->G->sym || (oddLoop = !oddLoop)))) &&
-          (Q->dele == 0. || random() <= genData.edgeThresh)) {
-        if (Q->redirect != 0. && random() <= genData.redirThresh) { // si redirection
-          j = randomu(Q->n);
-          if (GRAPH.V[j] < 0 || j == i) continue; // prochain voisin
-        }
-        ++GRAPH.INC[i]; // un voisin de plus pour i
-        ++GRAPH.INC[j]; // un voisin de plus pour j
-        Q->i = i, Q->j = j;
-        QueryOut(Q, ADJ); // sort l'arête i-j avec i<j
-      }
-    }
-  }
-}
-
 static void GenEdges(query * Q)
 /* Teste et affiche les O(n²) arcs ou arêtes possibles. */
 {
@@ -119,7 +91,7 @@ static void GenEdges(query * Q)
         Q->i = i, Q->j = j;
         QueryCall(Q, ADJ);
         if (((Q->loop == 2 && i == j) || // si boucle forcée
-              (Q->a != 0) != Q->not) && // Q->a devrait être changé en booléen...
+              (bool)Q->a != Q->not) && // Q->a devrait être changé en booléen...
             (Q->dele == 0. || random() <= genData.edgeThresh)) {
           // ici l'arête i-j devrait être sortie
           if (Q->redirect != 0. && random() <= genData.redirThresh) {
@@ -134,6 +106,35 @@ static void GenEdges(query * Q)
           ++GRAPH.INC[Q->j]; // un voisin de plus pour j
           QueryOut(Q, ADJ); // sort l'arête i-j
         }
+      }
+    }
+  }
+}
+
+static void GenEdgesFast(query * Q)
+/* Ne teste que les arêtes de Q->G en O(m+n). */
+{
+  if (Q->G == NULL && (QueryCall(Q, GRAPH) || Q->G == NULL)) {
+    FatalError(GGERR_NO_FAST_VARIANT, Q->gName); // pb : -fast sans fonction QUERY_GRAPH
+  }
+
+  for (int i = 0; i < Q->n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
+    bool oddLoop = false; // dans un graphe symétrique, on prend une boucle sur deux
+    int deg = Q->G->d[i];
+    for (int t = 0; t < deg; ++t) {
+      int j = Q->G->L[i][t];
+      if ((!Q->G->sym || i <= j) && // si Q->G symétrique il faut i<=j
+          GRAPH.V[j] >= 0 && // si j existe ...
+          (i != j || (Q->loop != 0 && (!Q->G->sym || (oddLoop = !oddLoop)))) &&
+          (Q->dele == 0. || random() <= genData.edgeThresh)) {
+        if (Q->redirect != 0. && random() <= genData.redirThresh) { // si redirection
+          j = randomu(Q->n);
+          if (GRAPH.V[j] < 0 || j == i) continue; // prochain voisin
+        }
+        ++GRAPH.INC[i]; // un voisin de plus pour i
+        ++GRAPH.INC[j]; // un voisin de plus pour j
+        Q->i = i, Q->j = j;
+        QueryOut(Q, ADJ); // sort l'arête i-j avec i<j
       }
     }
   }
@@ -227,7 +228,7 @@ void GeneratorCore(query * Q)
        Or on veut conserver GRAPH.GF=Q->G précisément. */
     GRAPH.GF = Q->G; GRAPH.NF = Q->n;
     Q->adj = NULL;
-    return; // saute la génération d'arêtes
+    return;
   }
 
   int initialFormat = SETT.format;

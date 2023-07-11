@@ -1263,7 +1263,7 @@ int graph_rep(query* Q)
   int const n=Q->n;      // nombre de sommets
   int d,c,v;
 
-  if(Q->G) return 1; // il y a déjà un graphe
+  if(Q->G!=NULL) return 1; // il y a déjà un graphe
   Q->G=new_graph(n);
   Q->G->sym=false; // les listes de G ne sont pas a priori symétriques
 
@@ -1279,18 +1279,14 @@ int graph_rep(query* Q)
 
     c=0; // compte le degré sans les valeurs <0
     for(int j=0;j<d;j++){
-      v=Q->rep[u][j]; // v=j-ième voisin
-      if(v<0) continue; // saute les voisins <0
-      else Q->G->L[u][c++]=v; // ajoute le voisin v
+      v=Q->rep[u][j]; // v=j-ième voisin ; les voisins <0 sont sautés
+      if(v>=0) Q->G->L[u][c++]=v; // ajoute le voisin v
     }
-    if(c<d){ // si rencontré des voisins <0, alors réduit la liste
+    if(c<d){ // si rencontrés des voisins <0, alors réduit la liste
       Q->G->d[u]=c; // mise à jour du degré
       REALLOC(Q->G->L[u],c); // réallocation
     }
-
-    //PRINTT(Q->G->L[u],c);
   }
-  //PrintGraph(Q->G);
 
   return 0;
 }

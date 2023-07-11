@@ -385,9 +385,84 @@ static void OutDotEnd(query* Q)
 }
 
 
+static void OutHtmlInit(query* Q)
+{
+  #define VISJS_JS "vis.min.js"
+  #define VISJS_CSS "vis.min.css"
+  #define VISJS_CDN_URL "https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/"
+  printf("<!DOCTYPE html>\n");
+  printf("<html lang=\"fr\">\n");
+  printf("<head>\n");
+  printf("<meta charset=\"utf-8\" />\n");
+  printf("<title>%s</title>\n\n",GetInvocationCmd().s);
+  printf("<script>\n");
+  printf("  function load_script(url) {\n");
+  printf("    var elem=document.createElement('script');\n");
+  printf("    elem.src=url;\n");
+  printf("    document.head.appendChild(elem);\n");
+  printf("  }\n");
+  printf("  function load_style(url) {\n");
+  printf("    var elem=document.createElement('link');\n");
+  printf("    elem.rel='stylesheet';\n");
+  printf("    elem.href=url;\n");
+  printf("    document.head.appendChild(elem);\n");
+  printf("  }\n");
+  printf("</script>\n\n");
+  printf("<script src=\"" VISJS_JS "\"");
+  printf("  onerror=\"load_script('" VISJS_CDN_URL VISJS_JS "');\"></script>\n\n");
+  printf("<link href=\"" VISJS_JS "\" rel=\"stylesheet\" type=\"text/css\"");
+  printf("  onerror=\"load_style('" VISJS_CDN_URL VISJS_CSS "');\" />\n\n");
+  printf("<style type=\"text/css\">\n");
+  printf("  html, body { padding: 0; margin: 0; width: 100%%; height: 100%%; }\n");
+  printf("  #G { width: 100%%; height: 100%%; }\n");
+  printf("</style>\n");
+  printf("</head>\n\n");
+  printf("<body>\n");
+  printf("<div id=\"G\"></div>\n");
+  printf("<script>\nwindow.onload = function() {\n\n");
+  printf("var E = new vis.DataSet([\n"); // pour les arêtes
+}
+
+static void OutHtmlEnd(query* Q)
+{
+  printf("]);\n\n"); // fin de E = [...]
+  printf("var V = new vis.DataSet([\n");
+  for(int y=0;y<GRAPH.NF;y++){
+    int x=GRAPH.VF[y];
+    printf("  { id: %d, %s: \"%s\" },\n",x,SETT.label!=0?"label":"title",VertexName(Q,x,true));
+  }
+  for(int y=0;y<GRAPH.NEXTRA;y++){
+    int x=y+Q->n;
+    printf("  { id: %d, %s: \"%s\" },\n",x,SETT.label!=0?"label":"title",VertexName(Q,x,true));
+  }
+  printf("]);\n\n");
+  printf("var container = document.getElementById('G');\n");
+  printf("var data = { nodes: V, edges: E };\n");
+  printf("var options = {\n");
+  printf("  interaction: { hover: true, multiselect: true, selectable: true },\n");
+  printf("  manipulation: { enabled: true },\n"); // pour l'edition
+  printf("  layout: { randomSeed: %u },\n",SETT.seed); // pour un dessin dépendant de la seed de gengraph
+  printf("  nodes: {\n");
+  printf("    shape: '%s',\n",(SETT.label>0)?"ellipse":"dot");
+  printf("    size: 11,\n"); // taille si pas de label interne
+  printf("    color: {\n");
+  printf("      border: 'black', background: '%s',\n",(SETT.label>0)?"#dddddd":"black");
+  printf("      highlight: { border: 'red', background: '#ff7f7f' },\n");
+  printf("      hover: { border: 'blue', background: 'lightblue' }\n");
+  printf("    }\n");
+  printf("  },\n");
+  printf("  edges: { width: 2, color: { color: 'black', highlight: 'red', hover: 'blue' } }\n");
+  printf("};\n");
+  printf("new vis.Network(container, data, options);\n");
+  printf("\n};\n</script>\n");
+  printf("</body>\n");
+  printf("</html>\n");
+}
+
+
 void Out(query* Q)
 /*
-  Affiche l'arête i-j suivant le format SETT.format.
+  Produit la sortie suivant le format SETT.format.
 
   Si SETT.header=1, alors Out() doit se charger d'afficher un en-tête.
 
@@ -405,14 +480,13 @@ void Out(query* Q)
 
   switch(Q->code){
 
-
   case QUERY_INIT:
     //------------------------------------
-    // initialise la fonction
+    // initialise la procédure de sortie
     //------------------------------------
 
     if (SETT.format == F_matrix || SETT.format == F_smatrix || SETT.format == F_list ||
-          // ces formats ont besoin que le graphe soit stocké en mémoire
+          // ces trois formats ont besoin que le graphe soit stocké en mémoire
         (SETT.vColor & VCOLOR_FUNCS) >= VCOLOR_DEGM || SETT.vColor == VCOLOR_LIST) {
       Q->genProd |= GENPROD_MEM;
     }
@@ -422,7 +496,6 @@ void Out(query* Q)
     if((Q->genProd & GENPROD_MEM)!=0) L0=L1=L2=new_list(); // initialise la liste
 
     switch(SETT.format){
-
     case F_simple:
       if(SETT.header) Header(1);
       out.sep1="";
@@ -441,49 +514,15 @@ void Out(query* Q)
       break;
 
     case F_html:
-      #define VISJS_JS "vis.min.js"
-      #define VISJS_CSS "vis.min.css"
-      #define VISJS_CDN_URL "https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/"
-      printf("<!DOCTYPE html>\n");
-      printf("<html lang=\"fr\">\n");
-      printf("<head>\n");
-      printf("<meta charset=\"utf-8\" />\n");
-      printf("<title>%s</title>\n\n",GetInvocationCmd().s);
-      printf("<script>\n");
-      printf("  function load_script(url) {\n");
-      printf("    var elem=document.createElement('script');\n");
-      printf("    elem.src=url;\n");
-      printf("    document.head.appendChild(elem);\n");
-      printf("  }\n");
-      printf("  function load_style(url) {\n");
-      printf("    var elem=document.createElement('link');\n");
-      printf("    elem.rel='stylesheet';\n");
-      printf("    elem.href=url;\n");
-      printf("    document.head.appendChild(elem);\n");
-      printf("  }\n");
-      printf("</script>\n\n");
-      printf("<script src=\"" VISJS_JS "\"");
-      printf("  onerror=\"load_script('" VISJS_CDN_URL VISJS_JS "');\"></script>\n\n");
-      printf("<link href=\"" VISJS_JS "\" rel=\"stylesheet\" type=\"text/css\"");
-      printf("  onerror=\"load_style('" VISJS_CDN_URL VISJS_CSS "');\" />\n\n");
-      printf("<style type=\"text/css\">\n");
-      printf("  html, body { padding: 0; margin: 0; width: 100%%; height: 100%%; }\n");
-      printf("  #G { width: 100%%; height: 100%%; }\n");
-      printf("</style>\n");
-      printf("</head>\n\n");
-      printf("<body>\n");
-      printf("<div id=\"G\"></div>\n");
-      printf("<script>\nwindow.onload = function() {\n\n");
-      printf("var E = new vis.DataSet([\n"); // pour les arêtes
-      break; // fin du case F_html:
-
+      OutHtmlInit(Q);
+      break;
     }
-    break; // termine QUERY_INIT
+    break;
 
 
   case QUERY_END:
     //----------------------------------
-    // termine la procédure de sortie
+    // termine (et déinitialise) la procédure de sortie
     //----------------------------------
 
     if((Q->genProd & GENPROD_MEM)!=0){ // on crée GRAPH.GF en fonction de la liste L0
@@ -497,7 +536,6 @@ void Out(query* Q)
     }
 
     switch(SETT.format){
-
     case F_simple:
       if(out.cpt>0) printf("%s\n",out.sep1); // newline si fini avant la fin de ligne
       if(SETT.header) Header(2);
@@ -523,7 +561,7 @@ void Out(query* Q)
       PrintGraphMatrix(GRAPH.GF);
       break;
 
-    case F_xy:;
+    case F_xy:{
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->pos par défaut, soit 6 digits
       if(SETT.header) Header(3);
       if(Q->pos==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
@@ -540,45 +578,13 @@ void Out(query* Q)
         x=GRAPH.VF[y]; // le sommet x existe
         printf(fmt,Q->pos[x].x,Q->pos[x].y);
       }
-      break;
+    } break;
 
     case F_html:
-      printf("]);\n\n"); // fin de E = {...}
-      printf("var V = new vis.DataSet([\n");
-      for(y=0;y<GRAPH.NF;y++){
-        x=GRAPH.VF[y]; // le sommet x existe
-        printf("  { id: %d, %s: \"%s\" },\n",x,(SETT.label)?"label":"title",VertexName(Q,x,true));
-      }
-      for(y=0;y<GRAPH.NEXTRA;y++){
-        x=y+Q->n; // le sommet x existe
-        printf("  { id: %d, %s: \"%s\" },\n",x,(SETT.label)?"label":"title",VertexName(Q,x,true));
-      }
-      printf("]);\n\n");
-      printf("var container = document.getElementById('G');\n");
-      printf("var data = { nodes: V, edges: E };\n");
-      printf("var options = {\n");
-      printf("  interaction: { hover: true, multiselect: true, selectable: true },\n");
-      printf("  manipulation: { enabled: true },\n"); // pour l'edition
-      printf("  layout: { randomSeed: %u },\n",SETT.seed); // pour un dessin dépendant de la seed de gengraph
-      printf("  nodes: {\n");
-      printf("    shape: '%s',\n",(SETT.label>0)?"ellipse":"dot");
-      printf("    size: 11,\n"); // taille si pas de label interne
-      printf("    color: {\n");
-      printf("      border: 'black', background: '%s',\n",(SETT.label>0)?"#dddddd":"black");
-      printf("      highlight: { border: 'red', background: '#ff7f7f' },\n");
-      printf("      hover: { border: 'blue', background: 'lightblue' }\n");
-      printf("    }\n");
-      printf("  },\n");
-      printf("  edges: { width: 2, color: { color: 'black', highlight: 'red', hover: 'blue' } }\n");
-      printf("};\n");
-      printf("new vis.Network(container, data, options);\n");
-      printf("\n};\n</script>\n");
-      printf("</body>\n");
-      printf("</html>\n");
+      OutHtmlEnd(Q);
       break;
 
-    default: assert(false);
-
+    default: assert(false); // aucun format n'échappe à QUERY_END
     }
 
     GRAPH.NF += GRAPH.NEXTRA;
@@ -590,7 +596,7 @@ void Out(query* Q)
   case QUERY_ISOL: j=-1;
   case QUERY_ADJ:
     //-----------------------------------------
-    // affichage à la volée: "i-j", "i" ou "-j"
+    // affichage à la volée : "i-j", "i" ou "-j"
     //-----------------------------------------
 
     if((Q->genProd & GENPROD_MEM)!=0){

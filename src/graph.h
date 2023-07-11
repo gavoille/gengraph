@@ -16,8 +16,8 @@ typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un l
 
 
 // graphe ou famille de graphes
-typedef struct _graph graph;
-struct _graph {
+typedef struct graph graph;
+struct graph {
   int id;     // numéro du graphe, utilisé dans les familles de graphes
   int n;      // nb de sommets, <0 si non défini
   int m;      // nb d'arêtes, <0 si non défini
@@ -57,8 +57,22 @@ enum {
   */
 };
 
-typedef struct _list list;
-struct _list { int item, type; list *next; }; // liste chaînée
+// liste chaînée décrivant un graphe, utilisée par List2Graph() et cie
+typedef struct list list;
+struct list {
+  int item, type;
+  list *next;
+};
+
+
+// informations sur un graphe fournies par GraphMainInfo()
+typedef struct {
+  int nbLoops, nbMulti, // nombre de boucles et de multi-arcs
+    nbEdges, nbAsym; // nombre d'arcs (tout compris) et d'adjacences sans symétrique
+  int nbNegIds, nbOverIds; // nombre de voisins d'ID < 0 et ≥ n
+  bool simpleUndir; // graphe simple et non orienté
+  int degMax, degMin, nbIsol; // degré maximum, degré minimum et nombre de sommets isolés
+} graph_info;
 
 
 graph* new_graph(int n);
@@ -99,17 +113,21 @@ inline graph* GraphCopy(graph const* H)
 
 
 // Dans graph_ops.c
-int *SortGraph(graph* G, int code);
+void SortGraph(graph* G);
+void SortGraphIfNeeded(graph* G);
+
 void RemoveVertex(graph* G, int u);
 void HalfGraph(graph* G, int code);
+
 int *GreedyColor(graph* G, int* R);
 graph* GraphOfColor(graph const* G, int* col, int k);
+
 graph * LineGraph(graph const * rootG);
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
 
 
 // Dans graph_conv.c
-graph* Matrix2Graph(int *Mptr, int n);
+graph* Matrix2Graph(int n, bool (*M)[n]);
 graph* Edges2Graph(int nbNodes, int nbEdges, couple const* edges);
 couple* Graph2Edges(graph* G);
 
@@ -135,11 +153,13 @@ int *Isomorphism(graph* G, graph* H);
 graph* Subgraph(graph* G, graph* H);
 int *Minor(graph* H, graph* G);
 int *InducedSubgraph(graph* H, graph* G);
-int AdjGraph(graph const* G, int u, int v);
+bool GraphHasArc(graph const* G, int u, int v);
 bool IsClique(graph const* G, int subV[], int subVLen);
 
 
 // Dans graph_props.c
+graph_info GraphMainInfo(graph* G);
+
 int Treewidth(graph* H, int code);
 int *Prune(graph const* G, int *z, int code);
 

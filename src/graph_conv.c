@@ -6,15 +6,14 @@
 #include "cli.h"
 
 
-graph* Matrix2Graph(int *Mptr, int n)
+graph* Matrix2Graph(int n, bool (*M)[n])
 /*
   Renvoie le graphe correspondant à la matrice d'adjacence n × n où
   seule la partie inférieure est utilisée. Les listes du graphe de
   retour sont triées et les champs ->m et ->sort sont mis à jour.
 */
 {
-  if((Mptr==NULL)||(n<=0)) return NULL;
-  NEQUIV2(int, M, n, n, Mptr);
+  if((M==NULL)||(n<=0)) return NULL;
   int u,v,m;
   graph* G=new_fullgraph(n);
 
@@ -198,7 +197,7 @@ graph* List2Graph(list* L, int code)
   }
 
   free(D); // plus besoin de D
-  if(code&1) SortGraph(G,0);
+  if(code&1) SortGraph(G);
   return G;
 }
 
