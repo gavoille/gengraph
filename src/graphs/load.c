@@ -46,7 +46,7 @@ int loaded(query * Q)
     return 0;
 
   case QUERY_END:
-    free_graph(Q->G), Q->G = NULL; // TODO : utile ?
+    free_graph(Q->G), Q->G = NULL; // TODO : vraiment utile ?
     return 0;
   }
 

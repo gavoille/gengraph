@@ -20,7 +20,7 @@ void Check(query const* Q)
   /* supportés par -algo */
 
   case CHECK_SIMPLIFY:{
-    SortGraph(GRAPH.GF);
+    SortGraphIfNeeded(GRAPH.GF);
     CHECK.G=new_subgraph(GRAPH.GF);
     for(int u=0;u<GRAPH.GF->n;u++){
       int d=GRAPH.GF->d[u];

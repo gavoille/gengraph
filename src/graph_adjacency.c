@@ -1221,7 +1221,7 @@ int adjacency_rep(query* Q)
 
   Le résultat, renvoyé dans Q->a, dépend de Q->directed: si le graphe
   est symétrique (Q->directed est faux), alors on fait un double
-  test. La fonction modifie Q->a et renvoie toujours 0. On arrête le
+  test. La fonction modifie Q->a et renvoie toujours 0. On n'arrête le
   parcours de Q->rep[Q->i][t] que lorsque t=Q->k-1. Si Q->k<0, on
   arrête le parcours à la première valeur <0 rencontrée ou si
   t=|Q->k|-1.
@@ -1255,33 +1255,34 @@ int graph_rep(query* Q)
   existant).
 */
 {
+  if(Q->G!=NULL) return 1; // il y a déjà un graphe
+
   bool const b=(Q->k<0);  // vrai si mode "-1"
   int const k=abs(Q->k); // taille de Q->rep[u]
   int const n=Q->n;      // nombre de sommets
-  int d,c,v;
 
-  if(Q->G!=NULL) return 1; // il y a déjà un graphe
   Q->G=new_graph(n);
   Q->G->sym=false; // les listes de G ne sont pas a priori symétriques
 
   for(int u=0;u<n;u++){ // pour chaque sommet
-
-    // calcule le degré a priori de u
-    if(b) for(d=0; d<k && Q->rep[u][d]>=0; d++);
-    else d=Q->k;
+    // détermine le degré de u (d) et la taille de sa liste « rep » (c)
+    int c,d;
+    if(b){
+      for(c=0; c<k && Q->rep[u][c]>=0; c++);
+      d=c;
+    }else{
+      d=0;
+      for(c=0; c<k; c++) if(Q->rep[u][c]>=0) d++;
+    }
     Q->G->d[u]=d;
 
     // alloue G->L[u]
     ALLOC(Q->G->L[u],d);
 
-    c=0; // compte le degré sans les valeurs <0
-    for(int j=0;j<d;j++){
-      v=Q->rep[u][j]; // v=j-ième voisin ; les voisins <0 sont sautés
-      if(v>=0) Q->G->L[u][c++]=v; // ajoute le voisin v
-    }
-    if(c<d){ // si rencontrés des voisins <0, alors réduit la liste
-      Q->G->d[u]=c; // mise à jour du degré
-      REALLOC(Q->G->L[u],c); // réallocation
+    int i=0;
+    for(int j=0;j<c;j++){
+      int v=Q->rep[u][j]; // v=j-ième voisin ; les voisins <0 sont sautés
+      if(v>=0) Q->G->L[u][i++]=v; // ajoute le voisin v
     }
   }
 

@@ -7,29 +7,30 @@ int grid(query* Q)
   Modifie Q->i et Q->j.
 */
 {
-  int x,y,k,z,p,h,b;
   int const d=Q->param[0];
 
   switch(Q->code){
 
-  case QUERY_NAME:
-    z=1; // z=vrai ssi toutes les dimensions sont < 10
+  case QUERY_NAME:{
+    int z=1; // z=vrai ssi toutes les dimensions sont < 10
     int R[DIMAX];
-    for(k=0;k<d;k++){
-      b=Q->param[k+1];
+    for(int k=0;k<d;k++){
+      int b=Q->param[k+1];
       R[k]=Q->i%b;
       Q->i /= b;
       z &= (b<11);
     }
     name_vector(Q->name,R,d,(z?"":","),(z?"":"()"),0,"%i");
     return 0;
+  }
 
   case QUERY_INIT:
     if(d<0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     if(d>DIMAX) FatalError(GGERR_TOO_MANY_PARAMETERS);
     free(Q->wrap); ALLOC(Q->wrap,d);
-    for(Q->n=1,k=0;k<d;k++){
-      p=Q->param[k+1];
+    Q->n=1;
+    for(int k=0;k<d;k++){
+      int p=Q->param[k+1];
       Q->wrap[k]=(p<0);
       p=abs(p);
       Q->param[k+1]=p;
@@ -41,13 +42,13 @@ int grid(query* Q)
     free(Q->wrap); Q->wrap=NULL;
     return 0;
 
-  case QUERY_ADJ:
+  case QUERY_ADJ:{
+    int z,h,k,b;
     z=h=k=b=0;
     while((k<d)&&(b<2)&&(h<2)){
-      p=Q->param[k+1];
-      x=Q->i%p;
-      y=Q->j%p;
-      h=abs(x-y);
+      int p=Q->param[k+1];
+      int x=Q->i%p, y=Q->j%p;
+      int h=abs(x-y);
       if(h==0) z++;
       if((h>1)&&(Q->wrap[k])&&(((x==0)&&(y==p-1))||((y==0)&&(x==p-1)))) h=1;
       if(h==1) b++;
@@ -56,6 +57,28 @@ int grid(query* Q)
       k++;
     }
     RET_a((b==1)&&(z==(d-1)));
+  }
+
+  case QUERY_GRAPH: {
+    Q->k = d;
+    ALLOC2(Q->rep, Q->n, d);
+    int i = 0;
+    for (i = 0; i < Q->n; ++i) {
+      int jmp = 1;
+      for (int k = 0; k < d; ++k) {
+        int mul = jmp * Q->param[k + 1];
+        if (i % mul < jmp) {
+          Q->rep[i][k] = Q->wrap[k] ? i + mul - jmp : -1;
+        } else {
+          Q->rep[i][k] = i - jmp;
+        }
+        jmp = mul;
+      }
+    }
+    graph_rep(Q);
+    free_rep(Q);
+    return 0;
+  }
   }
 
   return 1;

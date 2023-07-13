@@ -121,21 +121,33 @@ int ring(query* Q)
 */
 {
   int const t=Q->param[0]+1, n=Q->param[1];
-  int u;
 
   switch(Q->code){
 
   case QUERY_INIT:
-    for(u=2;u<t;u++) if(Q->param[u]<-n) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
+    for(int u=2;u<t;u++) Q->param[u]=(Q->param[u]%n+n)%n; // première valeur positive
     RET_n(n);
 
-  case QUERY_ADJ:;
-    int const b=!(Q->directed);
-    for(u=2;u<t;u++){
-      if(Q->j==((Q->i+Q->param[u]+n)%n)) RET_a(1);
-      if(b && (Q->i==((Q->j+Q->param[u]+n)%n))) RET_a(1);
+  case QUERY_ADJ:{
+    bool const b=!Q->directed;
+    for(int u=2;u<t;u++){
+      if(Q->j==((Q->i+Q->param[u])%n)) RET_a(1);
+      if(b && (Q->i==((Q->j+Q->param[u])%n))) RET_a(1);
     }
     RET_a(0);
+  }
+
+  case QUERY_GRAPH:{
+    Q->G=new_graph(n);
+    Q->G->sym=false;
+    for(int i=0;i<n;i++){
+      ALLOC(Q->G->L[i], Q->G->d[i]=t-2);
+      for(int u=2;u<t;u++){
+        Q->G->L[i][u-2]=(i+Q->param[u])%n;
+      }
+    }
+    return 0;
+  }
   }
 
   return 1;
