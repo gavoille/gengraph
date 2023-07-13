@@ -124,12 +124,15 @@
 */
 
 
-// Graphes chargés depuis un fichier
+// Graphes par description
 adjacency_t load;
 
 
-// Graphes fixes, sans paramètres
-#include "fixed.h"
+// Graphes fixes
+adjacency_t
+  tutte, icosahedron, rdodecahedron, herschel, goldner_harary, triplex, jaws, starfish, fritsch, soifer, poussin, errera, kittell,
+  frucht, moser, markstrom, robertson, heawood4, wiener_araya, zamfirescu, hatzel, harborth, doily, cricket, moth, dart, antenna,
+  suzuki, bull, hgraph, rgraph;
 
 
 // Graphes de base
@@ -163,8 +166,7 @@ adjacency_t
   rectree,
   apollonian, polygon,
   treep, halin,
-  bdrg,
-  fdrg,
+  bdrg, fdrg,
   tree_fibo, tree_part, tree_binom,
   rlt, mikado,
   caterpillar;
@@ -178,7 +180,8 @@ adjacency_t
 
 // Graphes opérations
 adjacency_t
-  graphop_sum, graphop_union;
+  graphop_not, graphop_sum,
+  graphop_union;
 
 
 #endif

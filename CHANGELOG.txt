@@ -65,7 +65,7 @@ HISTORIQUE
         et non plus seulement pour les graphes.
       - Nouvelle famille d'options : ``[[-vcolor]] deg/degr/pal``.
       - Correction d'un bug pour l'aide dans le cas de commande
-        préfixe (ex : pal & paley).
+        préfixe (ex : pal & [[paley]]).
 
    v2.0, septembre 2010 :
       - Nouvelles options : ``[[-vcolor]] degm/list/randg``, ``[[-xy]] unique/permutation``,
@@ -440,7 +440,7 @@ HISTORIQUE
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       - Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]],
-        contenant [[sum*]] et [[union*]].
+        contenant [[not*]], [[sum*]] et [[union*]].
       - Nouvelles options : [[``-algo``]], [[``-discard``]], [[``-dup``]],
         [[``-gen[c]``]], [[``-output``]], [[``-output-sum``]], [[``-quit``]],
         [[``-chrono``]], [[``-chrono-reset``]].

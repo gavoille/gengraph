@@ -16,10 +16,18 @@ enum {
 };
 
 
-// Fonctions d'adjacence utilisées de façon éparpillée par plusieurs autres.
-// Ce serait mieux de factoriser autrement.
-int load(query* Q);
-int gabriel(query* Q);
+// Permet d'initialiser les structures utilisées pour optimiser les appels successifs à QUERY_ADJ
+#define INIT_OPTIM(...) \
+  NALLOC(struct optim, optim, 1); \
+  *optim = (struct optim){ __VA_ARGS__ }; \
+  Q->data = optim;
+
+
+int graphopaux(query * Q);
+
+
+// Fonctions d'adjacence utilisées par plusieurs autres.
+adjacency_t loaded, gabriel;
 
 
 #endif

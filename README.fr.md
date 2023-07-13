@@ -122,7 +122,7 @@ Le fichier `gengraph.c` n’est absolument pas prévu pour être compilé
 directement. La sortie des compilateurs est filtrée par un programme qui
 y ajoute les numéros de ligne de `gengraph.c` visés par les messages.
 
-### Comparer le code source avec les sections du manuel
+### Vérifier la correspondance entre le code source avec les sections du manuel
 
 Le script `manual-vs-source.awk` est prévu pour cela, mais il est
 actuellement obsolète. Il pouvait être utilisé ainsi :

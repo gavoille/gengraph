@@ -25,9 +25,8 @@ int caterpillar(query * Q)
 
   case QUERY_INIT: {
     SET_n(Q->param[0]);
-    Q->k = 1;
-    ALLOC2(Q->rep, Q->n, Q->k);
-    NALLOCZ(bits_t, inPathBits, BITNSLOTS(Q->n), 0); // bit à 1 : dans le chemin ; bit à 0 : pas dans le chemin
+    ALLOC2(Q->rep, Q->n, Q->k = 1);
+    NALLOC(bits_t, inPathBits, BITNSLOTS(Q->n)); // bit à 1 : dans le chemin ; bit à 0 : pas dans le chemin
     int i, j;
     do {
       /*

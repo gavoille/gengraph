@@ -6,9 +6,6 @@
 #include "graph_adjacency.h"
 
 
-extern inline int lg(unsigned long n);
-
-
 extern inline double Norme_dxy(double dx, double dy);
 
 extern inline double dist_ij(query const* Q);
@@ -1230,21 +1227,21 @@ int adjacency_rep(query* Q)
   t=|Q->k|-1.
 */
 {
-  int const b=(Q->k<0);
+  bool const b=(Q->k<0);
   int const k=abs(Q->k);
   int t;
 
   // cherche j dans rep[i]
   for(t=0;t<k;t++){
-    if(Q->rep[Q->i][t]<0){ if(b) break; else continue; }
-    if(Q->rep[Q->i][t]==Q->j) RET_a(1);
+    if(Q->rep[Q->i][t]<0){ if(b) break; }
+    else if(Q->rep[Q->i][t]==Q->j) RET_a(1);
   }
   if(Q->directed) RET_a(0); // on s'arrête là si orienté
 
   // cherche i dans rep[j] si non orienté
   for(t=0;t<k;t++){
-    if(Q->rep[Q->j][t]<0){ if(b) break; else continue; }
-    if(Q->rep[Q->j][t]==Q->i) RET_a(1);
+    if(Q->rep[Q->j][t]<0){ if(b) break; }
+    else if(Q->rep[Q->j][t]==Q->i) RET_a(1);
   }
   RET_a(0);
 }
@@ -1258,7 +1255,7 @@ int graph_rep(query* Q)
   existant).
 */
 {
-  int const b=(Q->k<0);  // vrai si mode "-1"
+  bool const b=(Q->k<0);  // vrai si mode "-1"
   int const k=abs(Q->k); // taille de Q->rep[u]
   int const n=Q->n;      // nombre de sommets
   int d,c,v;

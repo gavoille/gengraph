@@ -26,7 +26,7 @@ extern inline bool none_of(char crt, cstring searched_for);
 
 bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...)
 {
-  ++nb_fields;
+  ++nb_fields; // Pour le champ rajouté par la macro, dans lequel on capture une espace en fin
   for (int patNum = 0; patterns[patNum] != NULL; ++patNum) {
     va_list ap;
     va_start(ap, patterns);

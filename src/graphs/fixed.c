@@ -1,4 +1,4 @@
-#include "fixed.h"
+#include "common.h"
 #include "../graph_adjacency.h"
 
 
@@ -12,7 +12,7 @@ enum {
 };
 
 
-int GraphFromArray(query* Q, int const* T)
+static int GraphFromArray(query* Q, int const* T)
 /*
   Fonction d'adjacence générique pour des graphes de petite
   taille et sans paramètre. Plutôt que d'utiliser une matrice ou une
@@ -139,8 +139,7 @@ int GraphFromArray(query* Q, int const* T)
 
 
 #define GFA(name, ...) \
-  extern inline int name(query* Q); \
-  int const name ## _array[] = __VA_ARGS__;
+  int name(query* Q) { return GraphFromArray(Q, (int[])__VA_ARGS__); }
 
 GFA(tutte, {
     0,GFA_PATH,8,

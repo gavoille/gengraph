@@ -40,7 +40,7 @@ int seg_intersection(point p1, point q1, point p2, point q2)
 
 int rlt(query* Q)
 /*
-  Utilise load().
+  Utilise loaded().
 
   Pour simplifier, on prend V = [0,2p[ x [0,2q[ comme ensemble de
   points de la grille, c'est-à-dire les couples (i,j) avec i et j
@@ -57,14 +57,11 @@ int rlt(query* Q)
 {
   switch(Q->code){
 
-  case QUERY_ADJ:
-  case QUERY_GRAPH:
-    return load(Q);
-
   case QUERY_END:
-    return free_pos(Q)||load(Q);
+    free_pos(Q);
+    break;
 
-  case QUERY_INIT:;
+  case QUERY_INIT:{
     int const p=Q->param[0];
     int const q=Q->param[1];
     if((p<=0)||(q<=0)) RET_n(0);
@@ -159,10 +156,11 @@ int rlt(query* Q)
     free(M);
     free(E);
     free(L);
-    return 0;
+    break;
+  }
   }
 
-  return 1;
+  return loaded(Q);
 }
 
 

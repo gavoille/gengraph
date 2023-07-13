@@ -4,7 +4,7 @@
 
 int mst(query* Q)
 /*
-  Utilise load().
+  Utilise loaded().
   Génère directement un graphe Q->G (qui est l'arbre T).
 
   Algorithme pour calculer l'arbre T (=Q->G):
@@ -21,14 +21,11 @@ int mst(query* Q)
 {
   switch(Q->code){
 
-  case QUERY_ADJ:
-  case QUERY_GRAPH:
-    return load(Q);
-
   case QUERY_END:
-    return free_pos(Q)||load(Q);
+    free_pos(Q);
+    break;
 
-  case QUERY_INIT:;
+  case QUERY_INIT:{
     int n=Q->param[0];
     SET_n(n);
     InitXY(Q); // génère les points
@@ -68,8 +65,9 @@ int mst(query* Q)
     free(E);
     GraphRealloc(Q->G,Q->G->d);
 
-    return 0;
+    break;
+  }
   }
 
-  return 1;
+  return loaded(Q);
 }

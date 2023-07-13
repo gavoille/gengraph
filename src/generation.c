@@ -209,16 +209,8 @@ void GeneratorCore(query * Q)
   au milieu de celui de GeneratorCore() au lieu de créer des fonctions séparées.
 */
 {
-  if (Q->adj != NULL) { // QueryCall() appelle Q->adj(Q)
-    Q->seed = SETT.seed; // seed au moment de l'initialisation du graphe
-    if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) FatalError(Q->error); // exécute l'init, vérifie code erreur
-
-  } else { // cas d'un graphe déjà chargé : pas d'init, puis on utilise load
-    adjacency_t load;
-    Q->adj = &load;
-    assert(Q->G != NULL);
-    Q->n = Q->G->n;
-  }
+  Q->seed = SETT.seed; // seed au moment de l'initialisation du graphe
+  if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) FatalError(Q->error); // exécute l'init, vérifie code erreur
 
   assert(Q->n >= 0);
 

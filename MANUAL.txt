@@ -340,7 +340,7 @@ OPTIONS
 
          Inverse la fonction d'adjacence, et donc affiche le complément
          du graphe. Cette option est prioritaire sur l'option
-         [[``-redirect``]].
+         [[``-redirect``]]. Voir aussi [[not*]].
 
 ....  ``-loop <p>``
 
@@ -4565,26 +4565,29 @@ GRAPHES
       Ces graphes sont générés à partir des graphes au sommet de la pile.
       Les graphes en entrée sont extraits de la pile pour devenir les
       paramètres du graphe opération. La fonction d'adjacence du graphe
-      opération se base sur les fonctions d'adjacence de ces paramètres.
-      Tous les paramètres ayant été appliqués aux graphes en entrée sont
+      opération appelle les fonctions d'adjacence de ces graphes. Tous
+      les paramètres ayant été appliqués aux graphes en entrée sont
       ignorés (comme s'ils avaient été générés en mode « initialisation
-      seulement », voir [[``-fast``]]).
+      seulement », voir [[``-fast``]]), y compris s'ils ont été mis en
+      place par le choix d'un graphe composé. Par exemple, pour [[clique]],
+      [[``-not``]] ne sera pas pris en compte et donc le graphe ne sera pas
+      une clique mais un stable ! Pour régler le problème, il faut commencer
+      par générer le graphe paramètre avec [[``-gen``]].
 
-      Ces graphes ont des variantes ``-fast`` à condition que les graphes
-      en entrée en aient tous aussi. [[``-gen``]] peut être utilisé
-      sur les graphes n'ayant pas de variante ``-fast`` pour profiter
-      de la variante ``-fast`` du graphe opération.
+      Certains de ces graphes ont des variantes ``-fast``, qui ne
+      fonctionneront que si les graphes en entrée en ont tous également.
+      ``-gen`` peut être utilisé sur les graphes n'ayant pas de
+      variante ``-fast`` pour profiter de la variante ``-fast`` du graphe
+      opération.
 
       Ces noms de graphes se reconnaissent de par leur suffixe ``*``,
       qu’il peut être nécessaire d'échapper sur la ligne de commande (en
       écrivant par exemple ``\*``) pour éviter qu'il soit traité comme
       un métacaractère.
 
-      /!\Attention :/!\ ces graphes ne sont pas tout à fait au point. Il
-      peut leur arriver de générer des résultats incorrects, parfois la
-      génération par liste fonctionne et pas la génération par matrice, et
-      la combinaison de certains graphes avec d'autres peut provoquer la
-      duplication des arêtes (créant des paires d'arêtes parallèles).
+....  not*
+
+         Complémentaire, comme avec [[``-not``]]. 1 seul graphe en entrée.
 
 ....  sum* n
 

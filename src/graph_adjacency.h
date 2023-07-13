@@ -10,7 +10,7 @@
 #define EULER_MASCHERONI 0.5772156649015328606 // sert pour func1()
 
 
-/* code souvent utilisé dans les fonctions d'adjacence */
+// souvent utilisé dans les fonctions d'adjacence
 #define TEST_n()     do { if(Q->n<1){ Q->n=0; return 0; } } while(false)
 #define SET_n(X)     do { Q->n=(X); TEST_n(); } while(false)
 #define RET_n(X)     do { Q->n=(X); if(Q->n<1) Q->n=0; return 0; } while(false)
@@ -53,40 +53,6 @@ enum {
   SUBDIV_RAND,
   SUBDIV_RAND1,
 };
-
-
-inline int lg(unsigned long n)
-/*
-  Renvoie le plus petit entier k tel que n < 2^k. Autrement dit k est
-  tel que 2^{k-1} <= n < 2^k. D'où:
-
-             / 1+floor{log_2(n)} si n>0     n  │ 0 1 2 3 4 5 6 7 8 9 ...
-   lg(n) := {                             ─────┼─────────────────────────
-             \ 0 sinon (n=0)              lg(n)│ 0 1 2 2 3 3 3 3 4 4 ...
-
-  Lorsque n>0, c'est aussi le nombre de bits dans l'écriture binaire
-  de n, et c'est également un de plus que la position du bit de poids
-  fort.
-
-  NB: on peut calculer lg(lg(...(lg(n))...)) sans erreur, car lg(n)≥0
-  est défini pour tout entier n≥0. Il s'agit aussi de la fonction
-  fls(n) (ou flsl() ou flsll()) que l'on peut implémenter comme ceci:
-
-       int k=0;
-       while(n>0) n>>=1, k++;
-       return k;
-
-  On peut aussi utiliser __builtin_clzl(n) qui est une macro qui
-  compte le nombre de zéros à gauche (Count Leading Zeros) pour un
-  unsigned long n. Mais cela donne 63 pour n=0 (au lieu de 64).
-*/
-{
-#if defined(__APPLE__) && defined(__MACH__) // Apple OSX and iOS (Darwin)
-  return flsl(n);
-#else
-  return 64-__builtin_clzl(n)-(n==0);
-#endif
-}
 
 
 inline double Norme_dxy(double dx, double dy)

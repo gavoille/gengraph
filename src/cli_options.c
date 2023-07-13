@@ -1,6 +1,5 @@
 #include "cli_options.h"
 #include "settings.h"
-#include "util.h"
 #include "query_xy.h"
 #include "graph_output.h"
 #include "check.h"
@@ -10,17 +9,6 @@
 
 
 cli_queries_data CLI_Q = { .cur = -1 };
-
-
-bool strIsAmong(cstring str, int listLen, cstring strList[])
-{
-  for (int i = 0; i < listLen; ++i) {
-    if (streq(str, strList[i])) {
-      return true;
-    }
-  }
-  return false;
-}
 
 
 extern inline void CheckProba(double p);
@@ -315,6 +303,8 @@ bool ParseStackOptions(void)
       Q->G = NULL;
     }
     query * Q2 = new_query();
+    adjacency_t loaded;
+    Q2->adj = loaded;
     Q2->gName = Q->gName;
     Q2->directed = Q->directed;
     Q2->loop = Q->loop;

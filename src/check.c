@@ -321,10 +321,10 @@ void Check(query const* Q)
     free(T);
   }break;
 
-  case CHECK_TW:
+  case CHECK_TW:{
     int k=Treewidth(GRAPH.GF,1);
     printf("#tests: %d\ntreewidth: %d\n",GRAPH.GF->int1,k);
-    break;
+  }break;
 
   case CHECK_DIAMETER:{
     param_bfs *p;
@@ -511,11 +511,11 @@ void Check(query const* Q)
   #define RS_NI_FP "name-independent, fixed-port model"
   #define RS_L_FP  "labeled, fixed-port model"
 
-  case CHECK_RS_CLUSTER:
+  case CHECK_RS_CLUSTER:{
     RS_Start("cluster",RS_NI_FP,GRAPH.GF);
 
     // paramètre
-    k=CHECK.param->i[0]; // k=paramètre
+    int k=CHECK.param->i[0]; // k=paramètre
     if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
@@ -527,13 +527,13 @@ void Check(query const* Q)
     rs_cluster_tables *RT=rs_cluster(GRAPH.GF,k); // construit
     routing_test(GRAPH.GF,RT,(rt_length)rs_cluster_length,-1,NULL); // teste
     free_rs_cluster_tables(RT); // libère
-    break;
+  }break;
 
   case CHECK_RS_DCR:{
     RS_Start("dcr",RS_NI_FP,GRAPH.GF);
 
     // paramètre
-    k=CHECK.param->i[0]; // k=paramètre
+    int k=CHECK.param->i[0]; // k=paramètre
     if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
@@ -552,7 +552,7 @@ void Check(query const* Q)
 
     // paramètre
     CHECK.variant.i |= 4; // bit-2 a 1 ssi AGMNT
-    k=CHECK.param->i[0]; // k=paramètre
+    int k=CHECK.param->i[0]; // k=paramètre
     if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
@@ -585,7 +585,7 @@ void Check(query const* Q)
     RS_Start("bc",RS_L_FP,GRAPH.GF);
 
     // paramètre
-    k=CHECK.param->i[0]; // k=paramètre
+    int k=CHECK.param->i[0]; // k=paramètre
     printf("- parameter: %d\n",k); // ici k>=0, toujours
     if(k<0) FatalError(GGERR_INVALID_PARAMETER); // k=0 est possible
     bar();
@@ -600,7 +600,7 @@ void Check(query const* Q)
     RS_Start("hdlbr",RS_NI_FP,GRAPH.GF);
 
     // paramètre
-    k=CHECK.param->i[0]; // k=paramètre
+    int k=CHECK.param->i[0]; // k=paramètre
     if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
     k=min(k,GRAPH.GF->n); // pas plus que le nombre de sommets
     printf("- parameter: %d\n",k); // ici k>=1, toujours

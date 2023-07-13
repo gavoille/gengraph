@@ -4,6 +4,9 @@
 extern inline int64_t randomu(int64_t k);
 
 
+extern inline int lg(unsigned long n);
+
+
 extern inline void _Permute(void * T, int n, int sz);
 
 

@@ -136,7 +136,7 @@ int graphical(int const* S, int k)
 
 int bdrg(query* Q)
 /*
-  Utilise load().
+  Utilise loaded().
 
   param[]={2t,n_1,d_1, ... n_t,d_t}, donc param[0]=|param|-1.  Crée
   dans Q->G un graphe dont la distribution des degrés est donnés par
@@ -162,14 +162,7 @@ int bdrg(query* Q)
     => arêtes simples: 2-3, 2-0, 3-1
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-  case QUERY_ADJ:
-  case QUERY_GRAPH:
-    return load(Q);
-
-  case QUERY_INIT:;
+  if(Q->code==QUERY_INIT){
     int c,u,u0,v,k,p;
     c=Q->param[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
     if(c&1) RET_n(0); // il faut un nombre paires de valeurs
@@ -206,7 +199,7 @@ int bdrg(query* Q)
     return 0;
   }
 
-  return 1;
+  return loaded(Q);
 }
 
 
@@ -239,7 +232,7 @@ int bdrg(query* Q)
 
 int fdrg(query* Q)
 /*
-  Utilise load().
+  Utilise loaded().
 
   param[] = {2t, n_1,d_1,..,n_t,d_t}.  Crée dans Q->G un graphe dont
   la distribution des degrés est donnés par param[]. La construction
@@ -314,14 +307,7 @@ int fdrg(query* Q)
 
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-  case QUERY_ADJ:
-  case QUERY_GRAPH:
-    return load(Q);
-
-  case QUERY_INIT:;
+  if(Q->code==QUERY_INIT){
     int c=Q->param[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
     if((c&1)||(c<0)) RET_error(GGERR_INVALID_PARAMETER); // il faut un nombre paires de valeurs
     Q->n=graphical(Q->param+1,c/2); // Q->n=nombre de sommets
@@ -563,9 +549,7 @@ int fdrg(query* Q)
     free(listv);
     free(listh);
     free(dfree);
-
-    return 0;
   }
 
-  return 1;
+  return loaded(Q);
 }

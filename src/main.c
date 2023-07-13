@@ -7,7 +7,6 @@
 
 
 #include "settings.h"
-#include "util.h"
 #include "query_xy.h"
 #include "graphs/graphs.h"
 #include "graph_output.h"
@@ -93,6 +92,7 @@ int main(int argc, cstring argv[])
           ExecQuery(Q);
           if (CHECK.G != NULL) { // un graphe a été fourni
             Q = new_query();
+            Q->adj = loaded;
             Q->genMode = GENMODE_INITONLY;
             Q->G = CHECK.G;
             Q->directed = !CHECK.G->sym; // approximatif

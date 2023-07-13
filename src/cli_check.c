@@ -1,6 +1,5 @@
 #include "cli_options.h"
 #include "settings.h"
-#include "util.h"
 #include "check.h"
 #include "routing_schemes.h"
 #include "graph_output.h"

@@ -1,6 +1,5 @@
 #include "cli_options.h"
 #include "settings.h"
-#include "util.h"
 #include "query_xy.h"
 #include "graphs/graphs.h"
 #include "graph_output.h"
@@ -28,6 +27,7 @@ typedef struct {
   int nbFixedInts; int * iParams; // valeurs fixes déterminées par une liste entre parenthèses « (1, 2, 3, ...) » pour Q->param
   int nbUserInts, userIntsFirstIndex; // nombre d'entiers à prendre sur la ligne de commande, et leur position dans Q->param
   int nbFloats; double * dParams; // valeurs fixes fournies par « D_PARAMS(1.2, 3.4, ...) » pour Q->dparam
+  int nbQueries; // nombre de requêtes précédentes à mettre dans Q->Qparam
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
   bool directed;
@@ -55,21 +55,17 @@ static query * PutGraphConfig(GraphConfig conf)
   query * Q = new_query();
 
   Q->adj = conf.adjFct;
-  if (conf.userIntsFirstIndex <= 0) {
-    memcpy(Q->param + max(0, conf.nbUserInts), conf.iParams, sizeof(*Q->param) * conf.nbFixedInts);
-  } else {
-    memcpy(Q->param, conf.iParams, sizeof(*Q->param) * conf.userIntsFirstIndex);
-    memcpy(Q->param + conf.userIntsFirstIndex + conf.nbUserInts, conf.iParams + conf.userIntsFirstIndex,
-      sizeof(*Q->param) * (conf.nbFixedInts - conf.userIntsFirstIndex));
+  if (conf.nbFixedInts > 0) {
+    if (conf.userIntsFirstIndex <= 0) { // cas peut-être un peu superflu
+      memcpy(Q->param + max(0, conf.nbUserInts), conf.iParams, sizeof(*Q->param) * conf.nbFixedInts);
+    } else {
+      memcpy(Q->param, conf.iParams, sizeof(*Q->param) * conf.userIntsFirstIndex);
+      memcpy(Q->param + conf.userIntsFirstIndex + conf.nbUserInts, conf.iParams + conf.userIntsFirstIndex,
+        sizeof(*Q->param) * (conf.nbFixedInts - conf.userIntsFirstIndex));
+    }
   }
   if (conf.nbFloats > 0) memcpy(Q->dparam, conf.dParams, sizeof(*Q->dparam) * conf.nbFloats);
-
-  if (conf.directed) Q->directed = true;
-  if (conf.loop != 0) Q->loop = conf.loop;
-  if (conf.negate) Q->not = !Q->not;
-
-  if (conf.pos) SETT.pos = true;
-  if (conf.XYtype != XY_NONE) SETT.XYtype = conf.XYtype;
+  if (conf.nbQueries > 0 && conf.nbUserInts != PARAMS_QUERIES) PutQueriesInQuery(Q, conf.nbQueries);
 
   switch (conf.nbUserInts) {
   case PARAMS_GRID: { // "n p_1 ... p_n ."
@@ -95,6 +91,7 @@ static query * PutGraphConfig(GraphConfig conf)
     break;
   case PARAMS_QUERIES: {
     int n; NextArg("n", "%d", &n);
+    n += conf.nbQueries;
     PutQueriesInQuery(Q, n);
   } break;
   default: {
@@ -104,6 +101,13 @@ static query * PutGraphConfig(GraphConfig conf)
     }
   }
   }
+
+  if (conf.directed) Q->directed = true;
+  if (conf.loop != 0) Q->loop = conf.loop;
+  if (conf.negate) Q->not = !Q->not;
+
+  if (conf.pos) SETT.pos = true;
+  if (conf.XYtype != XY_NONE) SETT.XYtype = conf.XYtype;
 
   return Q;
 }
@@ -205,7 +209,7 @@ query * ParseGraphArgs(void)
 
   // deux macros pouvant être redéfinies pour modifier le format du nom et de la fonction
   #define GRAPH_FORMAT(name) #name
-  #define GRAPH_FCT(adjFct) &adjFct
+  #define GRAPH_FCT(adjFct) adjFct
 
   if (false);
 
@@ -636,6 +640,7 @@ query * ParseGraphArgs(void)
   #undef GRAPH_FCT
   #define GRAPH_FORMAT(name) #name "*"
   #define GRAPH_FCT(adjFct) graphop_ ## adjFct
+  GRAPH_CONF(not, ((), .nbQueries = 1))
   GRAPH_CONF(sum, ((), PARAMS_QUERIES))
   GRAPH_CONF(union, ((), PARAMS_QUERIES))
 

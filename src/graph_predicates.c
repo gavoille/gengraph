@@ -364,7 +364,7 @@ int *InducedSubgraph(graph* H, graph* G)
 
 bool GraphHasArc(graph const* G, int u, int v)
 /*
-  Renvoie 1 ssi dans le graphe G le sommet v apparaît dans la liste
+  Renvoie vrai ssi dans le graphe G le sommet v apparaît dans la liste
   d'adjacence de u. Si les listes du graphe G sont triées (G->sort est
   vrai), une dichotomie est effectuée (donc en log(deg(u))) sinon
   c'est un parcours séquentiel (en deg(u)).

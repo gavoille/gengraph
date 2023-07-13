@@ -342,10 +342,7 @@ void Version(void)
     Error(GGERR_MANUAL_HAS_NO_VERSION_INFO);
     exit(EXIT_FAILURE);
   }
-  int len = strlen(line.s);
-  if (line.s[len - 1] == '\n') {
-    line.s[len - 1] = '\0';
-  }
+  trim_linefeed(line.s);
   printf("%s\n", line.s);
   fclose(manual);
   exit(EXIT_SUCCESS);

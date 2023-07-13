@@ -23,20 +23,25 @@ typedef struct query query;
 typedef int adjacency_t(query*);
 
 /*
-  Paramètres d'une requête de la pile de requêtes. Utilisés par le générateur
-  et le rendu avec Out().
+  Paramètres d'une requête de la pile de requêtes.
   Ailleurs, il y a des paramètres globaux (settings.h) ou spécifiques à une option
   (check.h, filters.h).
 */
 struct query {
+  // éléments principaux pour le générateur
   adjacency_t *adj; // fonction d'adjacence
   int genMode; // une valeur GENMODE_*
   int genProd; // union de valeurs GENPROD_*
 
+  // informations accessoires, pour l'interface
   cstring gName; // nom du graphe donné sur la ligne de commande
   unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
 
+  // utilisé par les fonctions d'adjacence et le générateur
   bool directed; // graphe orienté ou non (non par défaut)
+  point *pos; // coordonnées des points pour les graphes géométriques
+
+  // utilisé seulement par le générateur
   int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
   bool not; // complément du graphe (=1) ou pas (=0 par défaut)
   bool permute; // vrai ssi -permute
@@ -45,16 +50,17 @@ struct query {
   int delv_n; // nombre de sommets à supprimer
   double redirect; // proba de rediriger une arête
   int star, apex; // paramètres de -star et -apex
-  point *pos; // coordonnées des points pour les graphes géométriques
 
+  // pour un appel particulier
   int code; // code QUERY_* correspondant à l'énumération ci-dessous
   int i, j; // paire/couple de sommets interrogé
 
-  // Les paramètres du graphe, param[] et dparam[], sont des tableaux
-  // de taille PARMAX sauf pour les graphes ayant un nombre de
-  // paramètres variable (tels bdrg). Dans ce cas, ils sont
-  // réalloués. Ils seront libérés dans le free_query() final.
-
+  // utilisé seulement par les fonctions d'adjacence
+  /*
+    Les paramètres du graphe, param[] et dparam[], sont des tableaux de taille PARMAX,
+    sauf pour les graphes ayant un nombre de paramètres variable (tels bdrg), auquel cas
+    ils sont réalloués. Ils seront libérés dans le free_query() final.
+  */
   int *param; // paramètres entiers du graphe, alloués/libérés par new/free_query()
   size_t paramLen; // nombre d'entiers alloués dans param (sert au clonage de requête)
   double *dparam; // paramètres flottants du graphe, alloués/libérés par new/free_query()
@@ -65,20 +71,21 @@ struct query {
     int i;
   } variant; // paramètre obtenu par l'option -variant
 
-  /* utilisés pour une valeur de retour */
-
-  graph* G; // graphe complet ou partiel
+  // données en retour des fonctions d'adjacence
+  int error; // code d'erreur, 0 si tout est ok, >0 sinon
   int n; // nombre de sommets du graphe
   int a; // adjacence : est-ce que i a un arc vers j ?
+  graph* G; // graphe complet ou partiel
   char name[NAMEMAX]; // nom du sommet i
+
+  // données internes des fonctions d'adjacence
   int **rep; // pour la représentation implicite du graphe
   double **drep; // comme rep mais avec des doubles
   int k; // pour la taille maximum de rep[u] ou drep[u]
   int *wrap; // tableau annexe (cf. grid, rpartite, permutation...)
-  int error; // code d'erreur, 0 si tout est ok, >0 sinon
+  void *data; // données arbitraires de la fonction d'adjacence, libérées par free_query()
 
-  /* pas encore utilisés
-
+  /* // pas encore utilisé
   int deg; // degré du sommet i
   int *list; // liste des voisins du sommet i
   */
