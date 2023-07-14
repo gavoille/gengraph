@@ -61,9 +61,9 @@ void name_vector(string S, int const* R, int n, cstring sep, cstring par, int d,
   écrits dans le sens croissant des indices (vers la droite), sinon
   c'est dans le sens des indices décroissant (sens normal des
   nombres). La chaîne f indique le format d'affichage (avec printf) de
-  l'entier R[i]. En général, il s'agit de "%i".
+  l'entier R[i]. En général, il s'agit de "%d".
 
-  Ex: R={3,6,1}, n=3, f="%i".
+  Ex: R={3,6,1}, n=3, f="%d".
    si d=1, sep="," et par="{}" alors S="{3,6,1}"
    si d=1, sep="-" et par=""   alors S="3-6-1"
    si d=1, sep=""  et par=""   alors S="361"
@@ -71,14 +71,14 @@ void name_vector(string S, int const* R, int n, cstring sep, cstring par, int d,
 */
 {
   int i,b,c;
-  int p=!strempty(par); // p=0 ou 1=nombre de caractères écrits dans S
+  int p=(par[0]!='\0')? 1:0; // p=0 ou 1=nombre de caractères écrits dans S
 
   if(d>0) c=1,i=0,b=n;
   else c=-1,i=n-1,b=-1;
 
   // parcourt R dans un sens ou l'autre
-  strclr(S); // vide la chaîne S
-  while(i!=b){
+  S[0]='\0'; // vide la chaîne S
+  while(i<b){
     p+=sprintf(S+p,f,R[i]);
     if (p>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     i += c;
@@ -86,7 +86,7 @@ void name_vector(string S, int const* R, int n, cstring sep, cstring par, int d,
   }
 
   // met les parenthèses ?
-  if(!strempty(par)){
+  if(par[0]!='\0'){
     S[0]=par[0];
     S[p]=par[1];
     S[p+1]='\0';
@@ -95,7 +95,7 @@ void name_vector(string S, int const* R, int n, cstring sep, cstring par, int d,
 
 void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d)
 /*
-  Comme name_vector(...,n,sep,par,d,"%i") sauf que S est l'écriture de
+  Comme name_vector(...,n,sep,par,d,"%d") sauf que S est l'écriture de
   l'entier u écrit en base b. Si n<=0, alors on calcule n comme étant
   le nombre chiffres pour écrire u en base b. Autrement dit, u sera
   écrit dans ce cas sur un nombre variable de chiffres.
@@ -112,5 +112,5 @@ void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d)
   do R[i++]=u%b, u/=b; while(u>0); // écrit au moins un chiffre
   if(n<=0) n=i; // n=i=nombre chiffres écrits dans R
   else for(;i<n;i++) R[i]=0; // sinon remplit le reste avec des 0
-  name_vector(S,R,n,sep,par,d,"%i");
+  name_vector(S,R,n,sep,par,d,"%d");
 }

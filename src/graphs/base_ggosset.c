@@ -38,7 +38,7 @@ int ggosset(query* Q)
     return free_rep(Q);
 
   case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i],Q->param[1+Q->param[0]],",","[]",1,"%i");
+    name_vector(Q->name,Q->rep[Q->i],Q->param[1+Q->param[0]],",","[]",1,"%d");
     return 0;
 
   case QUERY_ADJ:

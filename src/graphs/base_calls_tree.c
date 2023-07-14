@@ -117,7 +117,7 @@ int tree_fibo(query* Q)
     return graph_rep(Q);
 
   case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i]+2,1,",","()",1,"%i");
+    name_vector(Q->name,Q->rep[Q->i]+2,1,",","()",1,"%d");
     return 0;
 
   case QUERY_INIT:;
@@ -209,7 +209,7 @@ int tree_part(query* Q)
     return graph_rep(Q);
 
   case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i]+2,2,",","()",1,"%i");
+    name_vector(Q->name,Q->rep[Q->i]+2,2,",","()",1,"%d");
     return 0;
 
   case QUERY_INIT:
@@ -284,7 +284,7 @@ int tree_binom(query* Q)
     return graph_rep(Q);
 
   case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i]+2,2,",","()",1,"%i");
+    name_vector(Q->name,Q->rep[Q->i]+2,2,",","()",1,"%d");
     return 0;
 
   case QUERY_INIT:

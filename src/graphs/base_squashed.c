@@ -54,11 +54,11 @@ int squashed(query* Q)
 
   case QUERY_NAME:
     if(k>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
-    strclr(Q->name);
+    Q->name[0]='\0';
     t=0;
     while(k--)
       if(Q->rep[Q->i][k]==2) t += sprintf(Q->name+t,"%c",'*');
-      else t += sprintf(Q->name+t,"%i",Q->rep[Q->i][k]);
+      else t += sprintf(Q->name+t,"%d",Q->rep[Q->i][k]);
     return 0;
 
   case QUERY_INIT:
@@ -79,7 +79,7 @@ int squashed(query* Q)
         x /= log(1-q); // x=W(x)/ln(1-q)
       }
       Q->param[1]=k=floor(1+x); // pour avoir k > x
-      //printf("k=%i p=%lf q=%lf\n",k,p,q);
+      //printf("k=%d p=%lf q=%lf\n",k,p,q);
     }
     if((k<1)||(k>=Q->n)||(Q->n<2)) RET_n(0);
     ALLOC2(Q->rep,Q->n,k);

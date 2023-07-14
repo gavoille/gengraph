@@ -209,9 +209,9 @@ void PrintPath(graph const* G, path const* P)
       for(i=0;i<P->n;i++){
         u=P->P[i];
         d=P->aux[u][0];
-        printf("  %i:",u);
+        printf("  %d:",u);
         for(j=1;j<=d;j++){
-          printf(" %i",P->aux[u][j]);
+          printf(" %d",P->aux[u][j]);
         }
         printf("\n");
       }

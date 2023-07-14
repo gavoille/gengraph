@@ -642,6 +642,7 @@ query * ParseGraphArgs(void)
   #define GRAPH_FORMAT(name) #name "*"
   #define GRAPH_FCT(adjFct) graphop_ ## adjFct
   GRAPH_CONF(not, ((), .nbQueries = 1))
+  GRAPH_ALIAS(not-wl, not_wl, ((), .nbQueries = 1))
   GRAPH_CONF(sum, ((), PARAMS_QUERIES))
   GRAPH_CONF(union, ((), PARAMS_QUERIES))
 

@@ -63,13 +63,7 @@ int load(query * Q)
 */
 {
   if (Q->code == QUERY_INIT) {
-    Q->G = (Q->param[0] == 1 ? String2Graph : Path2Graph)(Q->sparam, 2); // remplit Q->G à partir du fichier ou du texte
-    if (Q->G->f > 0) { // si c'est une famille, on sélectionne le premier graphe
-      graph * G = Q->G->G[0];
-      Q->G->f--; Q->G->G[0] = Q->G->G[Q->G->f];
-      free_graph(Q->G); // libère complètement la famille Q->G
-      Q->G = G;
-    }
+    Q->G = (Q->param[0] == 1 ? String2Graph : Path2Graph)(Q->sparam, 34); // remplit Q->G à partir du fichier ou du texte
     if (!Q->G->sym) Q->directed = true; // si le graphe est asymétrique
   }
 

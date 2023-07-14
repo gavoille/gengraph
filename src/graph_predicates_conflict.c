@@ -68,13 +68,13 @@ void PrintConflit(conflit const* c)
     }
     printf(" %c ",T2[t+1]);
     if(c->paire[u]==u)
-      printf("(%i,%i) [",c->x[u],c->y[u]);
+      printf("(%d,%d) [",c->x[u],c->y[u]);
     else printf("\t [");
     for(v=0;v<c->tcomp[u];v++){
-      printf("%i",c->comp[u][v]);
+      printf("%d",c->comp[u][v]);
       if((c->n>9)&&(v<c->tcomp[u]-1)) printf(",");
     }
-    printf("]\t%s%i",(v<5)?"\t":"",u);
+    printf("]\t%s%d",(v<5)?"\t":"",u);
     if(u>c->path[u]) printf("%c \t:",T3[1]); else{
       printf("%c",T3[0]);
       if(u>c->paire[u]) printf("%c\t:",T3[1]); else{
@@ -84,20 +84,20 @@ void PrintConflit(conflit const* c)
     for(i=0,d=min(c->G->d[u],SETT.width);i<d;i++){
       v=c->G->L[u][i];
       t=(v>>LCONF);
-      printf(" %i%c",v&CONFMASK,T1[t]);
+      printf(" %d%c",v&CONFMASK,T1[t]);
     }
     if(c->G->d[u]>SETT.width) printf("...");
     printf("\n");
   }
-  printf("#nodes in conflict graph: %i\n",c->G->n);
-  printf("#heavy indep. components: %i\n",c->nbzi);
-  printf("#unspecified values: %i\n",c->nbi);
+  printf("#nodes in conflict graph: %d\n",c->G->n);
+  printf("#heavy indep. components: %d\n",c->nbzi);
+  printf("#unspecified values: %d\n",c->nbi);
   if(c->outmem){
     printf("!!! Out of Memory !!!\n");
     if(c->ncmax>=NCMAX)
-      printf("#nodes in conflit graph exceeded (%i)\n",CONFMAX);
+      printf("#nodes in conflit graph exceeded (%d)\n",CONFMAX);
     else
-      printf("#maximal components exceeded (%i)\n",NCMAX);
+      printf("#maximal components exceeded (%d)\n",NCMAX);
   }
   return;
 }
@@ -540,12 +540,12 @@ int PS1(graph* G, path* P, int version)
         int u,v;
         if(G==GRAPH.GF) recLevel_debug=lineNum_debug=0;
         printf("\n");
-        PRINTS;printf("version=%i G=%p n=%i ",version,G,G->n);PRINTT(P->P,P->n);
+        PRINTS;printf("version=%d G=%p n=%d ",version,G,G->n);PRINTT(P->P,P->n);
         PRINTS;printf("G=");
         for(u=0;u<G->n;u++){
-          printf("%i:[",u);
+          printf("%d:[",u);
           for(v=0;v<G->d[u];v++){
-            printf("%i",G->L[u][v]);
+            printf("%d",G->L[u][v]);
             if(v<(G->d[u])-1) printf(" ");
           } printf("] ");
         } printf("\n");
@@ -658,7 +658,7 @@ int PS1(graph* G, path* P, int version)
         c.ncmax=0;
       }
 
-      DEBUG(PRINTS;printf("Paire (%i,%i) G=%p n=%i\n",x,y,G,n););
+      DEBUG(PRINTS;printf("Paire (%d,%d) G=%p n=%d\n",x,y,G,n););
 
       do{ // pour tous les chemins Q entre x et y
         (G->int1)++; // +1 pour chaque sommet testé
@@ -694,7 +694,7 @@ int PS1(graph* G, path* P, int version)
         for(u=0;u<n;u++) // initialise le dfs
           if((P->V[u]<0)&&(Q->V[u]<0)) p->C[u]=-1; else p->C[u]=-2;
         dfs(G,0,p); // calcule les composantes de G\(QuP)
-        DEBUG(PRINTS;printf("#composantes dans G\\(QuP) à tester: %i\n",p->nc););
+        DEBUG(PRINTS;printf("#composantes dans G\\(QuP) à tester: %d\n",p->nc););
         /* si aucune composante inutile de tester récursivement ce
            chemin, G\(QuP) est vide. On peut passer au prochain chemin */
         if(p->nc==0) goto nextQ;
@@ -714,7 +714,7 @@ int PS1(graph* G, path* P, int version)
           // T[0..d[=sommets de Q, T[d..v[=sommets de la composante
           // NB: les sommets de T[d..v[ sont dans l'ordre croissant
 
-          DEBUG(PRINTS;printf("C\\Q=CC(%i) = ",i);PRINTT(T+d,v-d););
+          DEBUG(PRINTS;printf("C\\Q=CC(%d) = ",i);PRINTT(T+d,v-d););
 
           C=ExtractSubgraph(G,T,v,true); // crée C=G[T] avec v=|T| sommets
           /* Attention! Q n'est pas un chemin de C, mais de G. On crée
@@ -735,7 +735,7 @@ int PS1(graph* G, path* P, int version)
           */
           u=PS1(C,R,version%2);
 
-          DEBUG(PRINTS;printf("PS1(CuQ,Q)=%i\n",u););
+          DEBUG(PRINTS;printf("PS1(CuQ,Q)=%d\n",u););
           DEBUG(if(c.outmem){PRINTS;printf("PROBLEME MEMOIRE !\n");});
 
           G->int1 += C->int1; // met à jour le nombre de tests (ajoute au moins 1)
@@ -798,7 +798,7 @@ int PS1(graph* G, path* P, int version)
 
         // initialise le nouveau noeud w
 
-        DEBUG(PRINTS;printf("Ajoût du noeud %i dans le graphe des conflits\n",w););
+        DEBUG(PRINTS;printf("Ajout du nœud %d dans le graphe des conflits\n",w););
 
         c.x[w]=x; c.y[w]=y; // mémorise la paire x,y (pour l'affichage)
         c.path[w]=npath; c.paire[w]=npaire; // w rattaché à npath et à npaire

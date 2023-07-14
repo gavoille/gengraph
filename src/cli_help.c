@@ -174,7 +174,7 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
 */
 {
   ++CLI.curArgNum;
-  if (desc == NULL || strempty(desc)) desc = "(non précisé)";
+  if (desc == NULL || desc[0] == '\0') desc = "(non précisé)";
   if (CLI.curArgNum >= CLI.argc || streq(CLI.argv[CLI.curArgNum], "?")) {
     if (CLI.curArgNum >= CLI.argc) {
       Error(GGERR_MISSING_PARAMETER_SEE_HELP, desc);

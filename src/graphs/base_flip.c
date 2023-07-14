@@ -97,7 +97,7 @@ int flip(query* Q)
     return free_rep(Q);
 
   case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i],2*(Q->param[0]-2),"","",1,"%i");
+    name_vector(Q->name,Q->rep[Q->i],2*(Q->param[0]-2),"","",1,"%d");
     return 0;
 
   case QUERY_INIT:;

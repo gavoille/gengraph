@@ -9,6 +9,29 @@
 #define FAIL_ROUTING -1000000 // constante suffisamment <0 pour provoquer un échec de routage
 
 
+#define PLURAL(n) ((n) >= 2 ? "s" : "")
+
+/*
+  Affiche un format utilisant _i dans [0 ; n[. On affiche les K1 premières valeurs
+  et les K2 dernières valeurs. La complexité est O(min(n, K1+K2)).
+
+  Ex : SHOW_SEQ(10, 3, 2, "%d", _i * _i) affichera "[ 0 1 2 ... 64 81 ]".
+*/
+#define SHOW_SEQ(n, K1, K2, ...)             \
+  do {                                       \
+    int _n = n, _K1 = K1, _K2 = K2;          \
+    printf("[");                             \
+    for (int _i = 0; _i < _n; ++_i) {        \
+      if (_i == _K1 && _n > _K1 + _K2 + 1) { \
+        printf(" ...");                      \
+        _i = _n - _K2;                       \
+      }                                      \
+      printf(" " __VA_ARGS__);               \
+    }                                        \
+    printf(" ]\n");                          \
+  } while (false)
+
+
 routing_scenario SCENARIO;
 
 
@@ -36,8 +59,8 @@ void RS_Start(cstring nom, cstring type, graph* G)
   printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
   graph_info info=GraphMainInfo(GRAPH.GF);
   printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
-  printf("- #nodes: %i\n",G->n);
-  printf("- #edges: %i\n",G->m); // G->m est a jour
+  printf("- #nodes: %d\n",G->n);
+  printf("- #edges: %d\n",G->m); // G->m est a jour
   printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
   if(!info.simpleUndir) FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH); // le graphe doit être simple
   cstring s;
@@ -286,10 +309,10 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X)
     if(_cpt==0) _m0=_m1=0;                                              \
     double _avg=_cpt?(double)_sum/(double)_cpt:0;                       \
     if(strncmp(str,_r,2)) _b=0; else _b=2,_r="";                        \
-    printf("%sminimum %s: %i%s\n",_r,(cstring)str+_b,_m0,_cpt?"":" (undefined)"); \
-    printf("%smaximum %s: %i%s\n",_r,(cstring)str+_b,_m1,_cpt?"":" (undefined)"); \
+    printf("%sminimum %s: %d%s\n",_r,(cstring)str+_b,_m0,_cpt?"":" (undefined)"); \
+    printf("%smaximum %s: %d%s\n",_r,(cstring)str+_b,_m1,_cpt?"":" (undefined)"); \
     printf("%saverage %s: %.2lf",_r,(cstring)str+_b,_avg);               \
-    if(_cpt) printf(" ± %.2lf (%li/%i)\n",ECARTYPE(_sum,_sum2,_cpt),_sum,_cpt); \
+    if(_cpt) printf(" ± %.2lf (%ld/%d)\n",ECARTYPE(_sum,_sum2,_cpt),_sum,_cpt); \
     else printf(" (undefined)\n");                                      \
   }while(0)
 
@@ -313,7 +336,7 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X)
     F=SortInt(T,NULL,(n),0,&k,SORT_FREQv);                              \
     for(_u=_v=F[_i=0];_i<k;_i++) _u=min(_u,F[_i]), _v=max(_v,F[_i]);    \
     if(strncmp(str,_r,2)) _b=0; else _b=2,_r="";                        \
-    printf("%sbalance ratio of the frequency %s: %.0lf%% (ceil{n/k}=%i max=%i min=%i)\n", \
+    printf("%sbalance ratio of the frequency %s: %.0lf%% (ceil{n/k}=%d max=%d min=%d)\n", \
            _r,(cstring)str+_b,100.0*_u/(double)_v,iceil((n),k),_v,_u);   \
   }while(0)
 
@@ -379,7 +402,7 @@ void PrintDistribution(int const* Z, int n, int r, cstring message)
   int b3=2;
   cstring tiret="- ";
   if(strncmp(message,tiret,2)) b3=0; else tiret=""; // *tiret=0 -> Bus error: 10
-  printf("%s%s distribution: %i %s%s\n",
+  printf("%s%s distribution: %d %s%s\n",
          tiret,message+b3,k,b1?"value":"range",PLURAL(k));
 
   /* affichage des intervalles (ou valeurs) de F, éventuellement en
@@ -393,11 +416,11 @@ void PrintDistribution(int const* Z, int n, int r, cstring message)
       if(j==r) break;
     }
     x=(double)F[i]/(double)n;
-    if(b1){ if(F[i]) printf("  %i: \t",m0+i*d); }
-    else printf("  [%i,%i[ \t",m0+i*d,min(m0+j*d,m1));
+    if(b1){ if(F[i]) printf("  %d: \t",m0+i*d); }
+    else printf("  [%d,%d[ \t",m0+i*d,min(m0+j*d,m1));
     printf("%02i%% ",(int)(100*x));
     RULING(x);
-    printf(" [× %i]\n",F[i]);
+    printf(" [× %d]\n",F[i]);
     i=j; // ici j>=i+1
   }
   free(F); // ne sert plus à rien
@@ -610,9 +633,9 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
 
   if((CHECK.variant.i&2)&&(k<v+1)) FatalError(GGERR_INVALID_PARAMETER); // paramètres incohérents
   k=min(k,v+1); // k=taille effective du cluster=#colors
-  printf("- cluster size: %i",k);
-  printf(" (ceil{√n}=%i)\n",(int)ceil(sqrt(n)));
-  printf("- degree of the center: %i (id:%i)\n",v,center);
+  printf("- cluster size: %d",k);
+  printf(" (ceil{√n}=%d)\n",(int)ceil(sqrt(n)));
+  printf("- degree of the center: %d (id:%d)\n",v,center);
 
   /* construit le cluster C de taille k à partir des k-1 sommets de
      plus haut degré voisins du center */
@@ -636,7 +659,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
 
   // affiche un aperçu des degrés du cluster
   printf("- cluster degree: ");
-  SHOW_SEQ("%d",G->d[C[_i]],k,10,2);
+  SHOW_SEQ(k,10,2,"%d",G->d[C[_i]]);
 
   /* on trie C pour déterminer la couleur de u dans C rapidement. La
      couleur de u dans C est alors i=SetSort(C,k,1). Attention ! la
@@ -644,7 +667,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   QSORT(C,k,fcmp_int);
 
   X0=bfs(G,center,NULL); // calcule un BFS depuis center
-  printf("- eccentricity of the center: %i\n",X0->radius);
+  printf("- eccentricity of the center: %d\n",X0->radius);
   printf("- time to construct the cluster with its BFS: %s\n",TopChrono(1));
 
   /*
@@ -677,7 +700,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
     }
   j=0; // cherche u de C avec H[u] maximum
   for(i=1;i<k;i++) if(H[C[i]]>H[C[j]]) j=i;
-  printf("- maximum number of cluster direct descendants: %i (id: %i)\n",H[C[j]],C[j]);
+  printf("- maximum number of cluster direct descendants: %d (id: %d)\n",H[C[j]],C[j]);
   free(H);
 
   // efface les pères des sommets de C pour test d'appartenance rapide
@@ -701,11 +724,11 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
       else{ r++; H[v]=1; } // arête hors C; marque les sommets
     }
   }
-  printf("- #edges inside the cluster: %i\n",t/2);
-  printf("- #edges outgoing the cluster: %i\n",r);
+  printf("- #edges inside the cluster: %d\n",t/2);
+  printf("- #edges outgoing the cluster: %d\n",r);
   for(u=t=0;u<n;u++) t+=H[u];
-  printf("- #neighbors of the cluster: %i\n",t);
-  printf("- their average #neighbors in the cluster: %.2lf (%i/%i)\n",(double)r/(double)t,r,t);
+  printf("- #neighbors of the cluster: %d\n",t);
+  printf("- their average #neighbors in the cluster: %.2lf (%d/%d)\n",(double)r/(double)t,r,t);
 
   // construit le hash H[u]=0..k-1 de chaque sommet u=0..n-1
   // le sommet C[i] est en charge des sommets de hash i=0..k-1
@@ -801,7 +824,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
        B[u]->n=(taille de boule de rayon r sans u)-1
      */
 
-    // pour les stats avant ajoût des voisins et optimisation
+    // pour les stats avant ajout des voisins et optimisation
     bmax=max(bmax,1+B[u]->n);
     bsum += (1+B[u]->n);
 
@@ -844,8 +867,8 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
     ALLOCZ(B[u]->dist,B[u]->n,X->D[B[u]->node[_i]]); // B[u]->dist[i]=distance du i-ème à u
   }
   printf("- time to construct tables B: %s\n",TopChrono(1));
-  printf("- maximum non-cluster ball size: %i\n",bmax);
-  printf("- average non-cluster ball size: %.2lf (%i/%i)\n",
+  printf("- maximum non-cluster ball size: %d\n",bmax);
+  printf("- average non-cluster ball size: %.2lf (%d/%d)\n",
          (double)bsum/(double)n,bsum,n);
   MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
 
@@ -897,7 +920,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
 
   DEBUG(for(u=0;u<n;u++)
           if(B[u]){
-            printf("u=%i B[u]->vpd=%i B[u]->radius=%i ",u,B[u]->vpd,B[u]->radius);
+            printf("u=%d B[u]->vpd=%d B[u]->radius=%d ",u,B[u]->vpd,B[u]->radius);
             if(B[u]) PRINTT(B[u]->node,B[u]->n);
           });
 
@@ -959,12 +982,12 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
     }
   }
   free_param_bfs(X); // plus de BFS à faire, X ne sert plus à rien
-  printf("- time to construct tables S: %s (radius %i)\n",TopChrono(1),r);
+  printf("- time to construct tables S: %s (radius %d)\n",TopChrono(1),r);
 
   DEBUG(
         for(i=0;i<k;i++){
           u=C[i];
-          printf("u=%i hash=%i |S[u]|=%i depth=%i\n",u,i,S[u]?S[u]->n:0,depthS);
+          printf("u=%d hash=%d |S[u]|=%d depth=%d\n",u,i,S[u]?S[u]->n:0,depthS);
           if(S[u]){
             PRINTT(S[u]->node,S[u]->n);
             PRINTT(S[u]->dist,S[u]->n);
@@ -1049,7 +1072,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   DEBUG(
         for(i=0;i<k;i++){
           u=C[i];
-          printf("u=%i hash=%i |R[u]|=%i\n",u,i,R[u]?R[u]->n:0);
+          printf("u=%d hash=%d |R[u]|=%d\n",u,i,R[u]?R[u]->n:0);
           if(R[u]) PRINTT(R[u]->node,R[u]->n);
           if(R[u]) PRINTT(R[u]->dist,R[u]->n);
         }
@@ -1090,7 +1113,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   DEBUG(
         for(i=0;i<k;i++){
           u=C[i];
-          printf("u=%i hash=%i |W[u]|=%i\n",u,i,W[u]?W[u]->n:0);
+          printf("u=%d hash=%d |W[u]|=%d\n",u,i,W[u]?W[u]->n:0);
           if(W[u]) PRINTT(W[u]->node,W[u]->n);
         }
         );
@@ -1175,7 +1198,7 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
     return 0;
   }
 
-  DEBUG(printf("\nu=%i v=%i: ",u,v););
+  DEBUG(printf("\nu=%d v=%d: ",u,v););
 
   // on est arrivé
   if(u==v){ DEBUG(printf("u=v\n");); return 0; }
@@ -1189,7 +1212,7 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
     // si v dans B[u]:u -> v
     if(i>=0){ DEBUG(printf("in B[u]\n");); return X->B[u]->dist[i];}
     // si v pas dans B[u]: u -> B[u]->vpd -> v
-    DEBUG(printf("via B[u]->vpd=%i\n",X->B[u]->vpd););
+    DEBUG(printf("via B[u]->vpd=%d\n",X->B[u]->vpd););
     return 1 + rs_cluster_length(X->B[u]->vpd,v,X);
   }
 
@@ -1222,9 +1245,9 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
     else u=X->W[u]->vpd;
     DEBUG(
           if(u==X->C[X->H[v]])
-            printf("%s: u -> C[H[v]]=%i\n",(CHECK.variant.i&2)?"sans tables W":"H[v] in W[u]",u);
+            printf("%s: u -> C[H[v]]=%d\n",(CHECK.variant.i&2)?"sans tables W":"H[v] in W[u]",u);
           else
-            printf("%s: u -> W[u]->vpd=%i\n",(CHECK.variant.i&2)?"sans tables W":"H[v] not in W[u]",u);
+            printf("%s: u -> W[u]->vpd=%d\n",(CHECK.variant.i&2)?"sans tables W":"H[v] not in W[u]",u);
           );
     return 1 + rs_cluster_length(u,v,X);
   }
@@ -1305,7 +1328,7 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   TopChrono(1); // reset du chrono tmp
   TopChrono(2); // reset du chrono total
 
-  printf("- wanted number of colors: %i\n",k);
+  printf("- wanted number of colors: %d\n",k);
 
   /**********************************/
   /* calcule H & C, hash et couleur */
@@ -1348,9 +1371,9 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   FREQMINMAX(F,k,H,n,"the hash"); // fréquence des hashs (sert pour taille des tables)
   for(i=u=0;i<k;i++) u += (F[i]>0); // u=nombre de hashs différents, u<=k
 
-  printf("- real number of colors: %i\n",nc);
-  printf("- real number of hashs: %i\n",u);
-  printf("- number of landmarks: %i\n",nl);
+  printf("- real number of colors: %d\n",nc);
+  printf("- real number of hashs: %d\n",u);
+  printf("- number of landmarks: %d\n",nl);
   printf("- time to compute hash, color & stats: %s\n",TopChrono(1));
   bar();
 
@@ -1751,12 +1774,12 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
         }
         if(agmnt){
           for(u=0;u<n;u++){
-            printf("\nCONT[%i].v = ",u);for(i=0;i<F[C[u]];i++) printf("%i ",CONT[u][i].v);
-            printf("\nCONT[%i].s = ",u);for(i=0;i<F[C[u]];i++) printf("%i ",CONT[u][i].s);
-            printf("\nCONT[%i].d = ",u);for(i=0;i<F[C[u]];i++) printf("%i ",CONT[u][i].d);
-            printf("\nCONT[%i].w = ",u);for(i=0;i<F[C[u]];i++)
+            printf("\nCONT[%d].v = ",u);for(i=0;i<F[C[u]];i++) printf("%d ",CONT[u][i].v);
+            printf("\nCONT[%d].s = ",u);for(i=0;i<F[C[u]];i++) printf("%d ",CONT[u][i].s);
+            printf("\nCONT[%d].d = ",u);for(i=0;i<F[C[u]];i++) printf("%d ",CONT[u][i].d);
+            printf("\nCONT[%d].w = ",u);for(i=0;i<F[C[u]];i++)
                                           if(CONT[u][i].s<0) printf("- ");
-                                          else printf("%i ",CONT[u][i].w);
+                                          else printf("%d ",CONT[u][i].w);
             printf("\n");
           }
         }
@@ -1827,7 +1850,7 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
   // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); // ne sert plus à rien
-  printf("- theoretical average: 2√(n*ln(n*ln(n))) = %i\n",(int)(2*sqrt(n*log(n*log(n)))));
+  printf("- theoretical average: 2√(n*ln(n*ln(n))) = %d\n",(int)(2*sqrt(n*log(n*log(n)))));
   bar();
 
   // assemble les tables en une seule pour le retour
@@ -1855,7 +1878,7 @@ static int rs_dcr_length_rec(int u, int v, int w, int a, rs_dcr_tables *X)
   - a=nca(u,v) dans l'arbre du landmark w (a<0 par défaut)
 */
 {
-  DEBUG(printf("\nu=%i v=%i: ",u,v););
+  DEBUG(printf("\nu=%d v=%d: ",u,v););
 
   // on est arrivé
   if(u==v){ DEBUG(printf("u=v\n");); return 0; }
@@ -1871,7 +1894,7 @@ static int rs_dcr_length_rec(int u, int v, int w, int a, rs_dcr_tables *X)
   // est-ce que v est dans la table des landmarks ?
 
   if(X->C[v]==0){ // 0=couleur des landmarks
-    DEBUG(printf("%i is a landmark\n",v););
+    DEBUG(printf("%d is a landmark\n",v););
     return X->S[v]->D[u]; // dist(u,v), v=landmark
   }
 
@@ -1880,7 +1903,7 @@ static int rs_dcr_length_rec(int u, int v, int w, int a, rs_dcr_tables *X)
 
   if((a<0)&&(X->C[u]!=X->H[v])){ // si pas encore au responsable
     u=X->W[u]->node[X->H[v]]; // next-hop de u vers le responsable de v
-    DEBUG(printf("go to %i the closest node of color %i, the hash of %i (a=%i and w=%i)",u,X->H[v],v,a,w););
+    DEBUG(printf("go to %d the closest node of color %d, the hash of %d (a=%d and w=%d)",u,X->H[v],v,a,w););
     return 1 + rs_dcr_length_rec(u,v,w,a,X);
   }
 
@@ -1904,8 +1927,8 @@ static int rs_dcr_length_rec(int u, int v, int w, int a, rs_dcr_tables *X)
     if((d1==d2)&&(Y1->D[u]-Y1->D[a1]>=Y2->D[u]-Y2->D[a2])) w=w1,a=a1;
 
     DEBUG(
-          printf("node in charge of %i reached\n",v);
-          printf("go to a=%i, the nca of %i and %i in the tree of landmark w=%i\n",a,u,v,w);
+          printf("node in charge of %d reached\n",v);
+          printf("go to a=%d, the nca of %d and %d in the tree of landmark w=%d\n",a,u,v,w);
           );
   }
 
@@ -1913,7 +1936,7 @@ static int rs_dcr_length_rec(int u, int v, int w, int a, rs_dcr_tables *X)
   //  w=landmark intermédiaire (landmark de s ou de t)
   //  a=ancêtre commun entre u et v dans l'arbre de w
   if(u==a){ // si u est arrivé au bon ancêtre
-    DEBUG(printf("ancestor a=%i reached\n",a););
+    DEBUG(printf("ancestor a=%d reached\n",a););
     return X->S[w]->D[v] - X->S[w]->D[a];
   }
 
@@ -1921,7 +1944,7 @@ static int rs_dcr_length_rec(int u, int v, int w, int a, rs_dcr_tables *X)
   // dans l'arbre de w (stockés dans l'étiquette de v) est dans B[u]
 
   u=X->S[w]->P[u]; // on remonte dans l'arbre de w
-  DEBUG(printf("go up to a=%i in the tree of landmark w=%i",a,w););
+  DEBUG(printf("go up to a=%d in the tree of landmark w=%d",a,w););
   return 1 + rs_dcr_length_rec(u,v,w,a,X);
 }
 
@@ -1967,7 +1990,7 @@ static int rs_agmnt_length_rec(int u, int v, int s, int w, rs_dcr_tables *X)
   Le point 3 nécessite la gestion d'un en-tête.
 */
 {
-  DEBUG(printf("\nu=%i v=%i: ",u,v););
+  DEBUG(printf("\nu=%d v=%d: ",u,v););
 
   // on est arrivé
   if(u==v){ DEBUG(printf("u=v\n");); return 0; }
@@ -1983,7 +2006,7 @@ static int rs_agmnt_length_rec(int u, int v, int s, int w, rs_dcr_tables *X)
   // est-ce que v est un landmark ? (dans la table des landmarks)
 
   if(X->C[v]==0){ // 0=couleur des landmarks
-    DEBUG(printf("%i is a landmark\n",v););
+    DEBUG(printf("%d is a landmark\n",v););
     return X->S[v]->D[u]; // dist(u,v), v=landmark
   }
 
@@ -1993,7 +2016,7 @@ static int rs_agmnt_length_rec(int u, int v, int s, int w, rs_dcr_tables *X)
   if((s<0)&&(X->C[u]!=X->H[v])){ // si pas encore au responsable
     u=X->W[u]->node[X->H[v]]; // next-hop de u vers le responsable de v
     DEBUG(
-          printf("go to %i the next-hop to the closest node of color %i, the hash of %i",
+          printf("go to %d the next-hop to the closest node of color %d, the hash of %d",
                  u,X->H[v],v);
           );
     return 1 + rs_agmnt_length_rec(u,v,s,w,X);
@@ -2012,22 +2035,22 @@ static int rs_agmnt_length_rec(int u, int v, int s, int w, rs_dcr_tables *X)
           );
     cont=*p; // ici cont.v=v
     if(cont.s<0){
-      DEBUG(printf("routage via contigue-ball, d=%i\n",cont.d););
+      DEBUG(printf("routage via contigue-ball, d=%d\n",cont.d););
       return cont.d; // routage via boule contiguë
     }
     // routage via landmark s et nca w
-    DEBUG(printf("routage via landmark %i and nca %i",cont.s,cont.w););
+    DEBUG(printf("routage via landmark %d and nca %d",cont.s,cont.w););
     return rs_agmnt_length_rec(u,v,cont.s,cont.w,X);
   }
 
   // on est passé par le responsable de v
   // on monte vers le père du landmark, sauf si on arrive au nca w
   if(u==w){ // w=s est possible
-    DEBUG(printf("arrive at nca %i of landmark tree %i\n",w,s););
+    DEBUG(printf("arrive at nca %d of landmark tree %d\n",w,s););
     return X->S[s]->D[v] - X->S[s]->D[w]; // distance entre w et v dans T_s
   }
   u=X->S[s]->P[u]; // u=père(u), NB: u<>root car u<>w=nca
-  DEBUG(printf("routing to the parent of u in the landmark tree %i",s););
+  DEBUG(printf("routing to the parent of u in the landmark tree %d",s););
   return 1 + rs_agmnt_length_rec(u,v,s,w,X);
 }
 
@@ -2128,14 +2151,14 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
   // affiche C et sa densité
   for(i=u=0;i<core_size;i++) u += G->d[C[i]];
   printf("- core degree: ");
-  SHOW_SEQ("%d",G->d[D[n-_i-1]],core_size,10,2);
+  SHOW_SEQ(core_size,10,2,"%d",G->d[D[n-_i-1]]);
   free(D); // ne sert plus à rien
-  printf("- core size: %i",core_size);
+  printf("- core size: %d",core_size);
   if((CHECK.variant.i==0)&&(t>1.5)) printf(" (n^%g)",gamma);
   if((CHECK.variant.i==1)&&(t>1.5)) printf(" (deg>n^%g)",gamma);
   if(t==0) printf(" (sqrt(n))");
   printf("\n");
-  printf("- sum of cluster's degrees: %i",u);
+  printf("- sum of cluster's degrees: %d",u);
   if(u*100>n) printf(" (%.2lfn)",(double)u/(double)n);
   printf("\n- time to construct core: %s\n",TopChrono(1));
 
@@ -2246,7 +2269,7 @@ int rs_tzrplg_length(int u, int v, rs_tzrplg_tables *X)
     return 0;
   }
 
-  DEBUG(printf("\nu=%i v=%i: ",u,v););
+  DEBUG(printf("\nu=%d v=%d: ",u,v););
 
   // on est arrivé
   if(u==v){ DEBUG(printf("u=v\n");); return 0; }
@@ -2259,10 +2282,10 @@ int rs_tzrplg_length(int u, int v, rs_tzrplg_tables *X)
     // si v dans B[u]: u -> v
     if(i>=0){
       DEBUG(
-            printf("in B[u], distance %i: (", X->B[u]->dist[i]);
+            printf("in B[u], distance %d: (", X->B[u]->dist[i]);
             int _v;
             for(_v=0;_v<X->B[u]->n;_v++)
-              printf("%i,", X->B[u]->node[_v]);
+              printf("%d,", X->B[u]->node[_v]);
             printf(")\n");
             );
       return X->B[u]->dist[i];
@@ -2282,7 +2305,7 @@ int rs_tzrplg_length(int u, int v, rs_tzrplg_tables *X)
   }
 
   // y'a un problème, pas d'entrée pour v
-  DEBUG(printf("fail: no route found when routing from %i to %i\n",u,v););
+  DEBUG(printf("fail: no route found when routing from %d to %d\n",u,v););
   return FAIL_ROUTING;
 }
 
@@ -2299,7 +2322,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
 
   On construit une liste (=L) de BFS couvrant G ainsi qu'une forêt
   (=H) de BFS de G comme suit. Au départ, L={T}, et H est la forêt
-  T\C. Puis, pour chaque arête {u,v} de G\C\T, on vérifie si l'ajoût
+  T\C. Puis, pour chaque arête {u,v} de G\C\T, on vérifie si l'ajout
   de {u,v} à H crée un cycle ou pas. Si on ne crée pas de cycle, on
   met à jour la forêt H en lui ajoutant {u,v}. Si on crée un cycle, on
   calcule un BFS de G de racine u (ou v) qu'on ajoute à L (on favorise
@@ -2324,7 +2347,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
 
   // trouve un sommet center de degré max, v=deg(center)
   for(u=v=center=0;u<n;u++) if(G->d[u]>v) v=G->d[center=u];
-  printf("- degree of the center: %i (id:%i)\n",v,center);
+  printf("- degree of the center: %d (id:%d)\n",v,center);
 
   // calcule l'arbre T (bfs)
 
@@ -2337,14 +2360,14 @@ rs_bc_tables *rs_bc(graph* G, int k)
   bfs(G,center,T_bfs);
   int core_size=T_bfs->n; // taille du coeur
   NALLOCZ(int,C,core_size,T_bfs->file[_i]); // C=liste des sommets du coeur
-  printf("- core: "); SHOW_SEQ("%d",C[_i],T_bfs->n,10,2);
-  printf("- core size: %i\n",core_size);
+  printf("- core: "); SHOW_SEQ(T_bfs->n,10,2,"%d",C[_i]);
+  printf("- core size: %d\n",core_size);
 
   // on finit la construction de T
   T_bfs->cont=1;
   T_bfs->hmax=-1; // le bfs() va jusqu'au bout
   bfs(G,center,T_bfs); // T_bfs=bfs() de tout G
-  printf("- excentricity of the center: %i\n",T_bfs->radius);
+  printf("- excentricity of the center: %d\n",T_bfs->radius);
   printf("- time to construct the core and T: %s\n",TopChrono(1));
 
   // S[u]=-2 ssi u est dans le coeur, -1 sinon
@@ -2419,10 +2442,10 @@ rs_bc_tables *rs_bc(graph* G, int k)
 
   free(rang);
   x=no_cycle+nbfs-1; // x=nb d'arêtes dans G\C\T
-  printf("- #edges in C: %i\n",CountEdges(G)-x-n+core_size);
-  printf("- #edges in G\\C\\T: %i\n",x);
-  printf("- #edges added to T\\C to make H: %i\n",no_cycle);
-  printf("- #bfs trees computed from edges not in H: %i\n",nbfs-1);
+  printf("- #edges in C: %d\n",CountEdges(G)-x-n+core_size);
+  printf("- #edges in G\\C\\T: %d\n",x);
+  printf("- #edges added to T\\C to make H: %d\n",no_cycle);
+  printf("- #bfs trees computed from edges not in H: %d\n",nbfs-1);
   printf("- time to construct H and these bfs trees: %s\n",TopChrono(1));
 
   /*** calcule un BFS pour chaque composante de H ***/
@@ -2440,8 +2463,8 @@ rs_bc_tables *rs_bc(graph* G, int k)
       x++;
     }
   }
-  printf("- #components of T\\C: %i\n",nc);
-  printf("- #components of H: %i\n",x);
+  printf("- #components of T\\C: %d\n",nc);
+  printf("- #components of H: %d\n",x);
   printf("- time to construct the bfs forest for H: %s\n",TopChrono(1));
   free_param_dfs(H_dfs);
   free_graph(H);
@@ -2508,7 +2531,7 @@ int rs_bc_length(int u, int v, rs_bc_tables *X)
     return 0;
   }
 
-  DEBUG(printf("Routing from %i to %i\n",u,v););
+  DEBUG(printf("Routing from %d to %d\n",u,v););
 
   // 1) on est arrivé
   if(u==v) return 0;
@@ -2572,12 +2595,12 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
 
   free(D);
 
-  printf("- #landmarks: %i",k);
-  printf(" (ceil{√n}=%i)\n",(int)ceil(sqrt(n)));
+  printf("- #landmarks: %d",k);
+  printf(" (ceil{√n}=%d)\n",(int)ceil(sqrt(n)));
   printf("- landmark list: ");
-  SHOW_SEQ("%d",Core[_i],k,10,2);
+  SHOW_SEQ(k,10,2,"%d",Core[_i]);
   printf("- landmark degrees: ");
-  SHOW_SEQ("%d",G->d[Core[_i]],k,10,2);
+  SHOW_SEQ(k,10,2,"%d",G->d[Core[_i]]);
   for(i=u=0;i<k;i++) u += G->d[Core[i]]; // somme des degrés des landmarks
   printf("- average landmark's degree: %.2lf\n",(double)u/(double)n);
   printf("- time to construct landmarks: %s\n",TopChrono(1));
@@ -2614,7 +2637,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   for(i=u=0;u<k;u++) // i=distance inter-landmark
     for(v=u+1;v<k;v++)
       i=max(i,L[Core[u]]->dist[v]);
-  printf("- inter-landmark distance: %i\n",i);
+  printf("- inter-landmark distance: %d\n",i);
   printf("- time to compute this distance: %s\n",TopChrono(1));
 
 
@@ -2740,7 +2763,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
     5) sinon, router vers le landmark de v (lv)
 */
 {
-  DEBUG(printf("Routing from %i to %i\n", u,v););
+  DEBUG(printf("Routing from %d to %d\n", u,v););
 
   // 1) on est arrivé
   if(u==v) return 0;
@@ -2751,7 +2774,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
     int i=SetSearch(v,X->B[u]->node,X->B[u]->n,1);
     // si v dans B[u]: u -> v
     if(i>=0) {
-      DEBUG(printf("\t - Direct routing %i in B[%i] (distance %i)\n", v, u,X->B[u]->dist[i]););
+      DEBUG(printf("\t - Direct routing %d in B[%d] (distance %d)\n", v, u,X->B[u]->dist[i]););
       return X->B[u]->dist[i];
     }
   }
@@ -2760,7 +2783,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
     int i=SetSearch(u,X->B[v]->node,X->B[v]->n,1);
     // si u dans B[v]: u -> v
     if(i>=0) {
-      DEBUG(printf("\t - Direct routing %i in C[%i] (distance %i)\n", v, u,X->B[v]->dist[i]););
+      DEBUG(printf("\t - Direct routing %d in C[%d] (distance %d)\n", v, u,X->B[v]->dist[i]););
       return X->B[v]->dist[i];
     }
   }
@@ -2768,7 +2791,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
   if(X->L[u]){
     int i=SetSearch(v,X->Core,X->core_size,1);
     if (i>=0) {
-      DEBUG(printf("\t - Direct routing %i is a landmark (distance %i)\n", v, X->L[u]->dist[i]););
+      DEBUG(printf("\t - Direct routing %d is a landmark (distance %d)\n", v, X->L[u]->dist[i]););
       return X->L[u]->dist[i];
     }
   }
@@ -2780,22 +2803,22 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
     int hv = X->Core[hash]; // landmark responsable de v
     // si on est arrivé en h(v), routage vers le plus proche landmark de v
     if(u==hv) {
-      DEBUG(printf("\t - Manager hv=%i reached, now going toward lv=%i\n", hv, X->Core[X->L[v]->vpd]););
+      DEBUG(printf("\t - Manager hv=%d reached, now going toward lv=%d\n", hv, X->Core[X->L[v]->vpd]););
       return rs_hdlbr_length_rec(u, v, X, X->L[v]->vpd);
     }
 
-    DEBUG(printf("\t - Routing toward v's manager (hv=%i)\n", hv););
+    DEBUG(printf("\t - Routing toward v's manager (hv=%d)\n", hv););
     // sinon on monte vers le père de u dans l'arbre de racine h(v)
     return 1 + rs_hdlbr_length_rec(X->L[u]->node[hash],v,X,-1);
   }
 
   // 4) routage via le plus proche landmark de v
   if(lv>=0){
-    DEBUG(printf("\t - Routing toward lv=%i\n", X->Core[lv]););
+    DEBUG(printf("\t - Routing toward lv=%d\n", X->Core[lv]););
     return 1 + rs_hdlbr_length_rec(X->L[u]->node[lv],v,X,lv);
   }
   // y'a un problème, pas d'entrée pour v
-  DEBUG(printf("fail: no route found when routing from %i to %i\n",u,v););
+  DEBUG(printf("fail: no route found when routing from %d to %d\n",u,v););
   return FAIL_ROUTING;
 }
 
@@ -2832,7 +2855,7 @@ static long route_uv(graph const* G, int u, int v, int h, int hmax,
 */
 {
   if((h<0)||(h>hmax)){
-    DEBUG(printf("FAIL !!!  %i->%i: #hop=%i\n",u,v,h););
+    DEBUG(printf("FAIL !!!  %d->%d: #hop=%d\n",u,v,h););
     return -1; // y'a un problème, sommet suivant
   }
 
@@ -2855,7 +2878,7 @@ static long route_uv(graph const* G, int u, int v, int h, int hmax,
   }
 
   if(h<k){
-    DEBUG(printf("FAIL !!!  %i->%i: #hop=%i dist(u,v)=%i\n",u,v,h,k););
+    DEBUG(printf("FAIL !!!  %d->%d: #hop=%d dist(u,v)=%d\n",u,v,h,k););
     return -1; // il y'a un problème, trop court
   }
 
@@ -3009,7 +3032,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     if(u>=n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     p=n-1;
     if(u<0) u=randomu(n);
-    printf("- one-to-all pairs from %i: %s pair%s ...",u,millier(p),PLURAL(p));
+    printf("- one-to-all pairs from %d: %s pair%s ...",u,millier(p),PLURAL(p));
     fflush(stdout);
     for(v=0;v<n;v++)
       if(u!=v) err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
@@ -3021,7 +3044,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     if((u>=n)||(v>=n)) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     if(u<0) u=randomu(n);
     if(v<0) v=randomu(n);
-    printf("- routing from %i to %i: 1 pair ...",u,v);
+    printf("- routing from %d to %d: 1 pair ...",u,v);
     fflush(stdout);
     err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
     break;
@@ -3073,7 +3096,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
         p += stat[k][j];
 
   printf("- #failed routings: %s",millier(err));
-  if(err) printf(" (%i%%)",p?(int)ceil((100.0*err)/(double)(p+err)):100);
+  if(err) printf(" (%d%%)",p?(int)ceil((100.0*err)/(double)(p+err)):100);
   printf("\n");
   if(p==0L){
     printf("  all routings failed!\n");
@@ -3097,12 +3120,12 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   for(i=0;i<=lmax;i++){
     if(F[i]==0L) continue;
     x=(double)F[i]/(double)p;
-    printf("    %i \t%02i%% ",i,(int)(100.0*x));
+    printf("    %d \t%02i%% ",i,(int)(100.0*x));
     RULING(x);
-    printf(" [× %li]\n",F[i]);
+    printf(" [× %ld]\n",F[i]);
   }
-  printf("- average route length: %.02lf ± %.02lf (%li/%li)\n",s/(double)p,ECARTYPE(s,s2,p),s,p);
-  printf("- maximum route length: %i\n",lmax);
+  printf("- average route length: %.02lf ± %.02lf (%ld/%ld)\n",s/(double)p,ECARTYPE(s,s2,p),s,p);
+  printf("- maximum route length: %d\n",lmax);
   free(F);
 
   bar();
@@ -3119,12 +3142,12 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   for(i=0;i<=dmax;i++){
     if(F[i]==0) continue;
     x=F[i]/(double)p;
-    printf("    %i \t%02i%% ",i,(int)(100.0*x));
+    printf("    %d \t%02i%% ",i,(int)(100.0*x));
     RULING(x);
-    printf(" [× %li]\n",F[i]);
+    printf(" [× %ld]\n",F[i]);
   }
-  printf("- average distance: %.02lf ± %.02lf (%li/%li)\n",s/(double)p,ECARTYPE(s,s2,p),s,p);
-  printf("- maximum distance: %i\n",dmax);
+  printf("- average distance: %.02lf ± %.02lf (%ld/%ld)\n",s/(double)p,ECARTYPE(s,s2,p),s,p);
+  printf("- maximum distance: %d\n",dmax);
   free(F);
 
   bar();
@@ -3166,10 +3189,10 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   // affiche les stretchs contenus dans P
   for(i=0;i<t;i++){
     x=(double)(P[i].z)/(double)p;
-    printf("  %0.3lf (%i/%i)",1.0+(double)P[i].x/(double)P[i].y,P[i].x+P[i].y,P[i].y);
+    printf("  %0.3lf (%d/%d)",1.0+(double)P[i].x/(double)P[i].y,P[i].x+P[i].y,P[i].y);
     printf("\t%02i%% ",(int)(100.0*x));
     RULING(x);
-    printf(" [× %li]\n",P[i].z);
+    printf(" [× %ld]\n",P[i].z);
   }
   free(P);
 
@@ -3189,8 +3212,8 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
         r += (double)stat[k][j]*x; r2 += (double)stat[k][j]*x*x;
         if(x>=smax) smax=x,u=j,v=k;
       }
-  printf("- average stretch: %.03lf ± %.03lf (%.02lf/%li)\n",(double)r/(double)p,ECARTYPE(r,r2,p),r,p);
-  printf("- maximum stretch: %.02lf (%i/%i)\n",1.0+(double)u/(double)v,u+v,v);
+  printf("- average stretch: %.03lf ± %.03lf (%.02lf/%ld)\n",(double)r/(double)p,ECARTYPE(r,r2,p),r,p);
+  printf("- maximum stretch: %.02lf (%d/%d)\n",1.0+(double)u/(double)v,u+v,v);
 
   if(err){
     bar();

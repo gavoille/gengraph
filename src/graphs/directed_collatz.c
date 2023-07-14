@@ -106,7 +106,7 @@ int collatz(query* Q)
       }
       if(w<=0) continue; // on saute les valeurs négatives (out of range)
       for(u=0;(u<s)&&(w!=wrap[u]);u++); // cherche w dans wrap[0..s[, u=position
-      if(u==s){ // w n'est pas dans wrap -> ajoûte le sommet u à wrap
+      if(u==s){ // w n'est pas dans wrap -> ajoute le sommet u à wrap
         if(s==tmax) break; // nombre max de sommets attend
         if(s==t){ // s=taille de wrap -> double wrap (et succ)
           t <<= 1;

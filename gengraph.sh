@@ -36,7 +36,7 @@ case "$1" in
     shift
     [ "$1" = -- ] && shift
     [ "$DEBUGGER" ] || DEBUGGER="gdb -ex"
-    echo "Debugging command: $DEBUGGER \"run ${*@Q}\" ${DEBUGGER##* } bt _build/debug/gengraph < /dev/null"
+    echo "Debugging command: $DEBUGGER \"run ${*@Q}\; bt\" ${DEBUGGER##* } _build/debug/gengraph < /dev/null"
     $DEBUGGER "run ${*@Q}" ${DEBUGGER##* } bt _build/debug/gengraph < /dev/null
     ;;
 

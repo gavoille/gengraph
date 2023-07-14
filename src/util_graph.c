@@ -1,11 +1,10 @@
 #include "util_graph.h"
 
 
-extern inline list *new_list(void);
-extern inline list *Insert(list *p, int v, int t);
+extern inline list * * Insert(list * * l, int v, int t);
 
 
-/* Fonctions de comparaisons pour les tris (voir le section correspondante dans util.h et util.c) */
+/* Fonctions de comparaisons pour les tris (voir la section correspondante dans util.h et util.c) */
 
 int fcmp_point(point const *P, point const *Q)
 /* Compare deux points (paire de deux flottants) selon x, puis selon y en cas d'égalité. */

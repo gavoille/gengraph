@@ -10,11 +10,11 @@
   do{                                                                   \
     int e,u,v,i,j,c1,c2,s0,s1;                                          \
     cstring s="/!\\ impossible /!\\";                                   \
-    printf("COINS: %i\n",zn);                                           \
+    printf("COINS: %d\n",zn);                                           \
     for(u=e=0;u<zn;u++){                                                \
-      printf("%i. (%i,%i) ",u,Z[u].d[0],Z[u].d[1]);                     \
+      printf("%d. (%d,%d) ",u,Z[u].d[0],Z[u].d[1]);                     \
       for(i=k=e=0;i<4;i++){                                             \
-        if(Z[u].B[i]) printf("%i ",(int)(Z[u].B[i]-T));                 \
+        if(Z[u].B[i]) printf("%d ",(int)(Z[u].B[i]-T));                 \
         else printf("N "),e++;                                          \
       }                                                                 \
       if(e==4) printf("%s\n",s);                                        \
@@ -36,21 +36,21 @@
               ((s1*Z[u].B[i]->C[i^2]->d[1]>=s1*Z[u].d[1])&&             \
                (Z[u].B[i]->C[i^2]->d[0]==Z[u].d[0])) )) e=3;            \
         if(s1*Z[u].B[i]->C[i^2]->d[1-j]<s1*Z[u].d[1-j]) e=4;            \
-        if(e) printf("i=%i, j=%i, e=%i: %s\n",i,j,e,s);                 \
+        if(e) printf("i=%d, j=%d, e=%d: %s\n",i,j,e,s);                 \
       }                                                                 \
     }                                                                   \
-    printf("BLOCS: %i\n",tn);                                           \
+    printf("BLOCS: %d\n",tn);                                           \
     for(u=0;u<tn;u++){                                                  \
-      printf("%i. sum=%lu ",u,T[u].sum);                                \
+      printf("%d. sum=%lu ",u,T[u].sum);                                \
       printf("left=");                                                  \
-      if(T[u].left) printf("%i ", (int)(T[u].left-T));                  \
+      if(T[u].left) printf("%d ", (int)(T[u].left-T));                  \
       else printf("N ");                                                \
       printf("right=");                                                 \
-      if(T[u].right) printf("%i ",(int)(T[u].right-T));                 \
+      if(T[u].right) printf("%d ",(int)(T[u].right-T));                 \
       else printf("N ");                                                \
       for(i=0,e=1,j=1;i<4;i++,j=1-j){                                   \
         if(T[u].C[i]==NULL){ printf("N "),e=0;continue; }               \
-        printf("(%i,%i) ",T[u].C[i]->d[0],T[u].C[i]->d[1]);             \
+        printf("(%d,%d) ",T[u].C[i]->d[0],T[u].C[i]->d[1]);             \
         c1=(i+1)&3, c2=(i+2)&3; if(i%3) SWAP(c1,c2);                    \
         e=e&&(T[u].C[c1]->d[j]<T[u].C[c2]->d[j]);                       \
         e=e&&(T[u].C[c1]->d[1-j]==T[u].C[c2]->d[1-j]);                  \

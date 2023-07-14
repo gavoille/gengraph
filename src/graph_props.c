@@ -36,7 +36,7 @@ graph_info GraphMainInfo(graph* G)
   }
 
   info.simpleUndir=((info.nbLoops+info.nbMulti+info.nbAsym+info.nbNegIds+info.nbOverIds)==0);
-  G->sym=!info.nbAsym;
+  G->sym=(info.nbAsym==0);
   return info;
 }
 
@@ -234,7 +234,7 @@ void kColorSat(graph* G, int k)
   int const m=CountEdges(G);
   int c,u,i,d;
 
-  printf("p cnf %i %i\n",n*k,n+m*k);
+  printf("p cnf %d %d\n",n*k,n+m*k);
 
   /*
     Variables: chaque sommet i a k variables numérotés x(i,c) avec
@@ -251,7 +251,7 @@ void kColorSat(graph* G, int k)
 
   // liste chaque sommet
   for(u=0;u<n;u++){
-    for(c=0;c<k;c++) printf("%i ",1+u*k+c);
+    for(c=0;c<k;c++) printf("%d ",1+u*k+c);
     printf("0\n");
   }
 
@@ -262,7 +262,7 @@ void kColorSat(graph* G, int k)
     d=G->d[u];
     for(i=0;i<d;i++)
       for(c=0;c<k;c++)
-        printf("-%i -%i 0\n",1+u*k+c,1+G->L[u][i]*k+c);
+        printf("-%d -%d 0\n",1+u*k+c,1+G->L[u][i]*k+c);
   }
 }
 
@@ -303,7 +303,7 @@ void kIndepSat(graph* G, int k)
   int i,j,t,d,b;
 
   // il faut entrer le nombre exactes de variables et de clauses
-  printf("p cnf %i %i\n",n+(n+1)*(k+1),m+n+2+k*(k+1)/2+k*(2*n+1-k));
+  printf("p cnf %d %d\n",n+(n+1)*(k+1),m+n+2+k*(k+1)/2+k*(2*n+1-k));
 
   /* numéros des variables: attention de ne surtout pas utiliser la
      variable numéro 0 qui signifie "fin de ligne" */
@@ -318,29 +318,29 @@ void kIndepSat(graph* G, int k)
   for(i=0;i<n;i++){
     d=G->d[i];
     for(j=0;j<d;j++)
-      printf("-%i -%i 0\n",X(i),X(G->L[i][j]));
+      printf("-%d -%d 0\n",X(i),X(G->L[i][j]));
   }
 
   // Y(n,k)=1
   // #clause: 1
-  printf("%i 0\n",Y(n,k));
+  printf("%d 0\n",Y(n,k));
 
   // cas b=0 et t>=0: Y(t,0)=1
   // #clauses: n+1
-  for(t=0;t<=n;t++) printf("%i 0\n",Y(t,0));
+  for(t=0;t<=n;t++) printf("%d 0\n",Y(t,0));
 
   // cas b>=1 et 0<=t<b: Y(t,b)=0
   // #clauses: 1+2+3+...+k = k*(k+1)/2
   for(b=1;b<=k;b++)
     for(t=0;t<b;t++)
-      printf("-%i 0\n",Y(t,b));
+      printf("-%d 0\n",Y(t,b));
 
   // cas b>=1 et t>=b: récurrence
   // #clauses: 2*∑_{b=1}^k (n-b+1) = 2*(n+1)*k - k(k+1) = k*(2*n+1-k)
   for(b=1;b<=k;b++)
     for(t=b;t<=n;t++){
-      printf("-%i %i %i 0\n",Y(t,b),Y(t-1,b),Y(t-1,b-1));
-      printf("-%i %i %i 0\n",Y(t,b),Y(t-1,b),X(t-1));
+      printf("-%d %d %d 0\n",Y(t,b),Y(t-1,b),Y(t-1,b-1));
+      printf("-%d %d %d 0\n",Y(t,b),Y(t-1,b),X(t-1));
     }
 
 #undef X

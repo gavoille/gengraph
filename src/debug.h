@@ -8,21 +8,17 @@
 
 
 /*
-  gcc gengraph.c -Wall -S -O2 --> génère le code assembleur gengraph.s
-  gcc gengraph.c -Wall -E -P --> génère l'expansion des macros
+  Pour un fichier source.c :
+    gcc source.c -S -O2 --> génère le code assembleur source.s
+    gcc source.c -E -P --> génère l'expansion des macros (sur la sortie standard par défaut)
 */
+
 
 #ifdef NDEBUG // Macro utilisée par assert (man 3 assert)
   #define DEBUG(...)
-  #define AT_n(T, i, n) (T)[i]
 #else
   #define DEBUG(...) do { __VA_ARGS__ } while (false)
-  #define AT_n(T, i, n) /* permet d'accéder à un élément d'un tableau en vérifiant si l'indice est trop grand */ \
-    (*((i) >= (n) || (i) < 0 ? \
-      (void)fprintf(stderr, "Bad access: " #T "[%ld] when size is %ld\n", (long)(i), (long)(n)) : (void)0, \
-    &(T)[i]))
 #endif
-#define AT(T, i) AT_n(T, i, sizeof(T) / sizeof(*T))
 
 
 // Affiche une variable ou valeur en fonction de son type
@@ -42,7 +38,7 @@
         _PRINT(uint64_t, "%" PRIu64), \
         _PRINT(float, "%f"),          \
         _PRINT(double, "%lf"),        \
-        _PRINT(long double, "%lf"),   \
+        _PRINT(long double, "%Lf"),   \
         default: "%s = %p (any *)\n"  \
       );                              \
     printf(_f, #x, x);                \

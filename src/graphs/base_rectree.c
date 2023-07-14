@@ -66,7 +66,7 @@ int rectree(query* Q)
   case QUERY_NAME: // nom du sommet i
     if(Q->i==0) strcpy(Q->name,"ε"); // pour la racine
     else{
-      strclr(Q->name); // name=""
+      Q->name[0]='\0'; // name=""
       int t=0; // taille du nom de i
       y=(d>10); // vrai ssi il faut des virgules pour name
       x=Q->i; // x = copie du sommet i
@@ -75,7 +75,7 @@ int rectree(query* Q)
         for(i=s=0;i<d;i++){ // parcourt les fils
           n=n_rectree(p-f[i],f,d); // taille du fils i
           if((s<=x)&&(x<s+n)){ // x est dans le le fils i
-            t += sprintf(Q->name+t,"%i",i); // écrit le numéro du fils i
+            t += sprintf(Q->name+t,"%d",i); // écrit le numéro du fils i
             if(t>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG); // nom trop long
             x -= s;
             p -= f[i]; // hauteur du fils i

@@ -85,12 +85,12 @@ int kpage(query* Q)
 
     DEBUG(
           for(p=0;p<k;p++){
-            ruling("―",10);printf("\n");
-            printf("page %i:\n",p);
+            printf("――――――――――\n");
+            printf("page %d:\n",p);
             for(u=0;u<Q->n;u++)
-              printf("%i: %i %i\n",u,Q->rep[u][2*p],Q->rep[u][2*p+1]);
+              printf("%d: %d %d\n",u,Q->rep[u][2*p],Q->rep[u][2*p+1]);
           }
-          ruling("―",10);printf("\n");
+          printf("――――――――――\n");
           );
 
     free(T);

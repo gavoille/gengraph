@@ -80,7 +80,7 @@ int unok(query* Q)
        change pour l'algorithme classique.
     */
 
-    // partie commune aux deux algorithmes: ajoût du point(i,j) dans
+    // partie commune aux deux algorithmes: ajout du point(i,j) dans
     // la grille avec la mise à jour des positions Q->pos.x (=j), Q->pos.y
     // (=i), de z, des vecteurs A et B. Les instructions I1 et I2
     // servent à la mise à jour de l'estimation du temps pour

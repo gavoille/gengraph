@@ -80,7 +80,7 @@ parser_buf cli_preprocessor(cstring text)
   int delim_num;
   while ((delim_num = replace(&replState, &delimiters)) >= 0) {
     ReplUnit * unit = &delimiters.units[delim_num];
-    if (unit->closing_dest != NULL && strempty(unit->closing_dest)) {
+    if (unit->closing_dest != NULL && unit->closing_dest[0] == '\0') {
       if (unit->opening_start_in_src != NULL) {
         assert(delims_stack_len < ARRAY_SIZE(delims_stack));
         sprintf(delims_stack[delims_stack_len], "%.*s", (int)(strlen(unit->dest) - 3), unit->dest + 2);

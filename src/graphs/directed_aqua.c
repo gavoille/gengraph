@@ -17,7 +17,7 @@ int aqua(query* Q)
     return free_rep(Q);
 
   case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i],n,",","",1,"%i");
+    name_vector(Q->name,Q->rep[Q->i],n,",","",1,"%d");
     return 0;
 
   case QUERY_INIT:

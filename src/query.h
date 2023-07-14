@@ -5,13 +5,18 @@
 #include "graph.h"
 
 
-#define PARMAX      64
-/* Nombre maximum de paramètres (dans param et dparam)
-   pour un graphe ayant un nombre de paramètres fixés.
-   À ce jour, le graphe kakutami_7x+1 a 62 paramètres. */
+/*
+  Nombre maximum de paramètres (dans param et dparam) pour un graphe
+  ayant un nombre de paramètres fixés.
+  À ce jour, le graphe kakutami_7x+1 a 62 paramètres.
+
+  TODO : maintenant que le code est factorisé, on ne devrait plus
+  avoir besoin de cette constante.
+*/
+#define PARMAX 64
 
 // nombre maximum de caractères pour un nom de sommet (y compris le '\0' terminal)
-#define NAMEMAX    256
+#define NAMEMAX 256
 
 
 // pour exécuter facilement une étape d'une requête
@@ -29,6 +34,7 @@ typedef int adjacency_t(query*);
 */
 struct query {
   // éléments principaux pour le générateur
+  // TODO : peut-être mettre adj directement dans G ? Voir graph.h.
   adjacency_t *adj; // fonction d'adjacence
   int genMode; // une valeur GENMODE_*
   int genProd; // union de valeurs GENPROD_*
@@ -42,6 +48,7 @@ struct query {
   point *pos; // coordonnées des points pour les graphes géométriques
 
   // utilisé seulement par le générateur
+  // TODO : se débarrasser de tout ça et utiliser plutôt des graphes opérations ?
   int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
   bool not; // complément du graphe (=1) ou pas (=0 par défaut)
   bool permute; // vrai ssi -permute
@@ -54,12 +61,16 @@ struct query {
   // pour un appel particulier
   int code; // code QUERY_* correspondant à l'énumération ci-dessous
   int i, j; // paire/couple de sommets interrogé
+    // TODO : utiliser plutôt une structure telle que « couple »
+    /* TODO : i et j sont parfois modifiés par les fonctions pour faire un autre appel, c'est déroutant,
+       au lieu de ça on devrait carrément copier rapidement la requête */
 
   // utilisé seulement par les fonctions d'adjacence
   /*
     Les paramètres du graphe, param[] et dparam[], sont des tableaux de taille PARMAX,
     sauf pour les graphes ayant un nombre de paramètres variable (tels bdrg), auquel cas
     ils sont réalloués. Ils seront libérés dans le free_query() final.
+    TODO : remplacer tous les « param » par un seul tableau « param » d'un type union ?
   */
   int *param; // paramètres entiers du graphe, alloués/libérés par new/free_query()
   size_t paramLen; // nombre d'entiers alloués dans param (sert au clonage de requête)
@@ -72,6 +83,12 @@ struct query {
   } variant; // paramètre obtenu par l'option -variant
 
   // données en retour des fonctions d'adjacence
+  /* TODO : mettre cela dans une structure, et adopter la mode du « query const * ».
+     Deux possibilités : soit la structure est mutable (pointeur vers non constant),
+     soit on a une structure enveloppe (peu recommandable), soit on définit un type union
+     séparé que les fonctions utiliseront pour renvoyer leurs valeurs au lieu de mettre
+     leurs réponses là-dedans.
+  */
   int error; // code d'erreur, 0 si tout est ok, >0 sinon
   int n; // nombre de sommets du graphe
   int a; // adjacence : est-ce que i a un arc vers j ?
@@ -79,6 +96,7 @@ struct query {
   char name[NAMEMAX]; // nom du sommet i
 
   // données internes des fonctions d'adjacence
+  // TODO : on ne devrait avoir que « data » de type void *
   int **rep; // pour la représentation implicite du graphe
   double **drep; // comme rep mais avec des doubles
   int k; // pour la taille maximum de rep[u] ou drep[u]

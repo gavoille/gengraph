@@ -4576,16 +4576,19 @@ GRAPHES
    GRAPHES OPÉRATIONS
 
       Ces graphes sont générés à partir des graphes au sommet de la pile.
-      Les graphes en entrée sont extraits de la pile pour devenir les
-      paramètres du graphe opération. La fonction d'adjacence du graphe
-      opération appelle les fonctions d'adjacence de ces graphes. Tous
-      les paramètres ayant été appliqués aux graphes en entrée sont
+      Le nombre de graphes ainsi pris en entrée, s'il n'est pas indiqué
+      dans la description du graphe opération, est de 1. Ces graphes sont
+      extraits de la pile pour devenir les paramètres du graphe opération.
+      La fonction d'adjacence du graphe opération utilise les fonctions
+      d'adjacence de ces graphes.
+
+      Tous les paramètres ayant été appliqués aux graphes en entrée sont
       ignorés (comme s'ils avaient été générés en mode « initialisation
       seulement », voir [[``-fast``]]), y compris s'ils ont été mis en
       place par le choix d'un graphe composé. Par exemple, pour [[clique]],
       [[``-not``]] ne sera pas pris en compte et donc le graphe ne sera pas
-      une clique mais un stable ! Pour régler le problème, il faut commencer
-      par générer le graphe paramètre avec [[``-gen``]].
+      une clique mais un stable ! Pour régler le problème, il faut
+      commencer par générer le graphe paramètre avec [[``-gen``]].
 
       Certains de ces graphes ont des variantes ``-fast``, qui ne
       fonctionneront que si les graphes en entrée en ont tous également.
@@ -4593,14 +4596,24 @@ GRAPHES
       variante ``-fast`` pour profiter de la variante ``-fast`` du graphe
       opération.
 
-      Ces noms de graphes se reconnaissent de par leur suffixe ``*``,
-      qu’il peut être nécessaire d'échapper sur la ligne de commande (en
-      écrivant par exemple ``\*``) pour éviter qu'il soit traité comme
-      un métacaractère.
+      Ces noms de graphes se reconnaissent par leur suffixe ``*``, qu’il
+      peut être nécessaire d'échapper sur la ligne de commande (en écrivant
+      par exemple ``\*``) pour éviter qu'il soit traité comme un
+      métacaractère.
 
 ....  not*
 
-         Complémentaire, comme avec [[``-not``]]. 1 seul graphe en entrée.
+         Complémentaire simple (c-à-d sans boucles), comme avec
+         ``[[-not]] [[-loop 0]]``.
+
+....  not-wl*
+
+         Complémentaire autorisant les boucles, comme avec ``[[-not]]``.
+         En particulier, si le graphe en entrée n'a aucune boucle, chaque
+         sommet du graphe en sortie en aura une. Avec un graphe non
+         orienté, on ne les verra qu'en utilisant [[``-loop 1``]].
+
+         « wl » dans le nom signifie « with loops ».
 
 ....  sum* n
 
@@ -4621,3 +4634,6 @@ GRAPHES
          de sorte que le graphe en sortie a autant de sommets que le graphe
          en entrée qui a le plus de sommets, et il y a une adjacence entre
          deux sommets si elle existe dans au moins un des graphes en entrée.
+
+         Les noms des sommets ([[``-label``]]) sont ceux du premier graphe
+         en entrée qui a le plus de sommets.

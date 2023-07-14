@@ -16,8 +16,8 @@ int gpstar(query* Q)
     return free_rep(Q);
 
   case QUERY_NAME:
-    if(n<10) name_vector(Q->name,Q->rep[Q->i],n,"","",1,"%i");
-    else name_vector(Q->name,Q->rep[Q->i],n,",","()",1,"%i");
+    if(n<10) name_vector(Q->name,Q->rep[Q->i],n,"","",1,"%d");
+    else name_vector(Q->name,Q->rep[Q->i],n,",","()",1,"%d");
     return 0;
 
   case QUERY_INIT:
@@ -75,7 +75,7 @@ int pancake(query* Q)
     return free_rep(Q);
 
   case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i],Q->param[0]," ","",1,(Q->param[1]<0)?"%+i":"%i");
+    name_vector(Q->name,Q->rep[Q->i],Q->param[0]," ","",1,(Q->param[1]<0)?"%+d":"%d");
     return 0;
 
   case QUERY_INIT:

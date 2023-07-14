@@ -57,7 +57,7 @@ int LoadXY(query* Q, cstring file)
 
   if(strcmp(file,"-")) f=fopen(file,"r"); // ouvre en lecture
   if(f==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,file);
-  i=fscanf(f,"%i",&n); // lit n
+  i=fscanf(f,"%d",&n); // lit n
   if((n<0)||(i<0)) n=0;
   ALLOC(Q->pos,n);
   for(i=0;(i<n)&&(!feof(f));i++){
@@ -355,7 +355,7 @@ int InitXY(query* Q)
               h=hypot(x,y);
               if(t) sy=min(sy,h); // t=-1 ou +1
               else sx=max(sx,h);  // t=0
-              DEBUG(printf("sx=%lf sy=%lf h=%lf t=%i\n",sx,sy,h,t););
+              DEBUG(printf("sx=%lf sy=%lf h=%lf t=%d\n",sx,sy,h,t););
             }
           }
           // ici sx<sy sinon les points ne sont pas en position convexe
@@ -378,7 +378,7 @@ int InitXY(query* Q)
         DEBUG(
               PRINT(i);
               for(t=0;t<=i;t++)
-                printf("point %i: %+.02lf %+.02lf \t%+.02lf %03.lf\n",
+                printf("point %d: %+.02lf %+.02lf \t%+.02lf %03.lf\n",
                        t,Q->pos[t].x,Q->pos[t].y,angle(Q->pos[t].x,Q->pos[t].y),
                        360*angle(Q->pos[t].x,Q->pos[t].y)/M_2xPI);printf("\n");
               );

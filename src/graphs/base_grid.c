@@ -20,7 +20,7 @@ int grid(query* Q)
       Q->i /= b;
       z &= (b<11);
     }
-    name_vector(Q->name,R,d,(z?"":","),(z?"":"()"),0,"%i");
+    name_vector(Q->name,R,d,(z?"":","),(z?"":"()"),0,"%d");
     return 0;
   }
 

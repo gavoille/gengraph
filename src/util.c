@@ -1,6 +1,42 @@
 #include "util.h"
 
 
+extern inline void * CheckRealloc(void * buf, size_t sz);
+
+void * CheckRealloc2(void * * buf, size_t dim1, size_t dim2, size_t membSz, size_t align)
+/*
+  Utilisé par ALLOC2().
+
+  Si _n*sizeof(*T) n'est pas un multiple d'alignof(typeof(**T)), on
+  décale la première adresse *T pour qu'elle soit correctement
+  alignée (sur un système 64 bits, ce n'est normalement utile que
+  pour le type long double ; sur 32 bits, c'est utile pour double
+  et int64_t).
+*/
+{
+  size_t const over = (dim1 * sizeof(*buf)) % align,
+    pad = over != 0 ? align - over : 0,
+    beg = dim1 * sizeof(*buf) + pad,
+    rowSz = dim2 * membSz;
+  buf = CheckRealloc(buf, beg + dim1 * rowSz);
+  char * ptr = (char *)buf + beg;
+  for (int i = 0; i < dim1; ++i) {
+    buf[i] = ptr;
+    ptr += rowSz;
+  }
+  return buf;
+}
+
+void Free2(void * * buf, size_t dim1)
+/* Utilisé par FREE2(). */
+{
+  if (buf != NULL) {
+    for (int i = 0; i < dim1; ++i) free(buf[i]);
+    free(buf);
+  }
+}
+
+
 extern inline int64_t randomu(int64_t k);
 
 

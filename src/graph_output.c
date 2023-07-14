@@ -471,14 +471,12 @@ void Out(query* Q)
   progressivement remplie. À la fin, on calcule GRAPH.GF avec List2Graph().
 */
 {
-  static list *L0,*L1,*L2; // pour la génération de GRAPH.GF : tête, dernier, avant-dernier
+  static list * GL, * * GL_next; // pour la génération de GRAPH.GF : tête, prochain
 
-  int x,y;
+  int const i = Q->i;
+  int j = Q->j;
 
-  int const i=Q->i;
-  int j=Q->j;
-
-  switch(Q->code){
+  switch (Q->code) {
 
   case QUERY_INIT:
     //------------------------------------
@@ -491,22 +489,25 @@ void Out(query* Q)
       Q->genProd |= GENPROD_MEM;
     }
 
-    out.cpt=0;
-    out.last=-1;
-    if((Q->genProd & GENPROD_MEM)!=0) L0=L1=L2=new_list(); // initialise la liste
+    out.cpt = 0;
+    out.last = -1;
+    if ((Q->genProd & GENPROD_MEM) != 0) {
+      GL = NULL;
+      GL_next = &GL;
+    }
 
-    switch(SETT.format){
+    switch (SETT.format) {
     case F_simple:
       if(SETT.header) Header(1);
-      out.sep1="";
-      out.sep2=" ";
-      out.sepe=(Q->directed)?"->":"-";
+      out.sep1 = "";
+      out.sep2 = " ";
+      out.sepe = Q->directed ? "->" : "-";
       break;
 
     case F_userdot:
-      VIEW.userdot.i=VIEW.userdot.j=-1;
-      VIEW.userdot.adj=NULL;
-      VIEW.userdot.ptr=NULL;
+      VIEW.userdot.i = VIEW.userdot.j=-1;
+      VIEW.userdot.adj = NULL;
+      VIEW.userdot.ptr = NULL;
       // puis pareil que F_dot (attribut [[fallthrough]] de C23)
 
     case F_dot:
@@ -525,14 +526,9 @@ void Out(query* Q)
     // termine (et déinitialise) la procédure de sortie
     //----------------------------------
 
-    if((Q->genProd & GENPROD_MEM)!=0){ // on crée GRAPH.GF en fonction de la liste L0
-      free(L1); // supprime la sentinelle (dernier élément) de L0
+    if ((Q->genProd & GENPROD_MEM) != 0){ // on crée GRAPH.GF en fonction de la liste GL
       GRAPH.extraFirst = Q->n;
-      if(L0==L1) GRAPH.GF=new_graph(0); // si premier = dernier alors graphe vide
-      else{
-        L2->next=NULL; // coupe la liste à l'avant-dernier élément qui a été supprimé
-        GRAPH.GF=List2Graph(L0,4); // initialise GRAPH.GF
-      }
+      GRAPH.GF = List2Graph(GL, 4); // initialise GRAPH.GF
     }
 
     switch(SETT.format){
@@ -567,15 +563,15 @@ void Out(query* Q)
       if(Q->pos==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
       printf("%d\n",GRAPH.NF); // nombre de sommets final
       if(SETT.round>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
-        x=0; while(x<GRAPH.NF && Q->pos[x].x==floor(Q->pos[x].x) && Q->pos[x].y==floor(Q->pos[x].y)) x++;
+        int x=0; while(x<GRAPH.NF && Q->pos[x].x==floor(Q->pos[x].x) && Q->pos[x].y==floor(Q->pos[x].y)) x++;
         if(x==GRAPH.NF) SETT.round=0; // si que des coordonnées entières, on fait comme si SETT.round=0
       }
       if(SETT.round<DBL_DIG){ // construit le nouveau format
         int r=max(SETT.round,0); // si SETT.round<0 -> 0
         sprintf(fmt,"%%.%dlf %%.%dlf\n",r,r);
       }
-      for(y=0;y<GRAPH.NF;y++){ // affiche les coordonnées au format fmt
-        x=GRAPH.VF[y]; // le sommet x existe
+      for(int y=0;y<GRAPH.NF;y++){ // affiche les coordonnées au format fmt
+        int x=GRAPH.VF[y]; // le sommet x existe
         printf(fmt,Q->pos[x].x,Q->pos[x].y);
       }
     } break;
@@ -593,16 +589,16 @@ void Out(query* Q)
     break; // QUERY_END
 
 
-  case QUERY_ISOL: j=-1;
+  case QUERY_ISOL: j = -1;
   case QUERY_ADJ:
     //-----------------------------------------
     // affichage à la volée : "i-j", "i" ou "-j"
     //-----------------------------------------
 
-    if((Q->genProd & GENPROD_MEM)!=0){
-      L1=Insert(L2=L1,i,T_NODE); // on ajoute i
-      if(j>=0) L1=Insert(L2=L1,j,(Q->directed)?T_ARC:T_EDGE); // on ajoute ->j ou -j
-      if(SETT.vColor&VCOLOR_LIST) break; // ne rien faire d'autre si "-vcolor list".
+    if ((Q->genProd & GENPROD_MEM) != 0) {
+      GL_next = Insert(GL_next, i, T_NODE); // on ajoute i
+      if (j >= 0) GL_next = Insert(GL_next, j, Q->directed ? T_ARC : T_EDGE); // on ajoute ->j ou -j
+      if (SETT.vColor & VCOLOR_LIST) break; // ne rien faire d'autre si "-vcolor list".
     }
 
     switch(SETT.format){

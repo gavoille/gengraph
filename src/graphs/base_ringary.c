@@ -55,10 +55,10 @@ int ringarytree(query* Q)
       int t=Q->n; // t=taille des fils
       int p=0;    // nombre de caractères écrit dans Q->name
       int const v=(max(k,r)>10); // vrai ssi il faut une virgule
-      strclr(Q->name);
+      Q->name[0]='\0';
       while(Q->i>0){
         Q->i--;t--;t/=d;
-        p+=sprintf(Q->name+p,"%i",Q->i/t); // écrit le numéro du fils f=i/t
+        p+=sprintf(Q->name+p,"%d",Q->i/t); // écrit le numéro du fils f=i/t
         if(p>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
         Q->i%=t;
         d=k; // maintenant d=k

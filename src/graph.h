@@ -9,25 +9,30 @@
 #define SURFACEMAX 256 // nombre maximum de coutures d'une surface
 
 
-typedef struct { double x, y; } point; // un point du plan
+typedef struct { double x, y; } point; // coordonnées 2D
 typedef struct { int u, v; double w; } edge; // une arête avec un poids
 typedef struct { int i, j; } couple; // un couple d'indices
 typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un long)
 
 
 // graphe ou famille de graphes
+/* TODO : en vue de faire de GenGraph une bibliothèque, cette structure
+   devrait être la plus légère possible et proposer différentes manières de lire
+   le graphe : fonction, listes d'adjacence, matrice d'adjacence, autres données... */
 typedef struct graph graph;
 struct graph {
-  int id;     // numéro du graphe, utilisé dans les familles de graphes
+  int id;     // numéro du graphe, utilisé dans les familles de graphes ; TODO : déplacer dans query
   int n;      // nb de sommets, <0 si non défini
-  int m;      // nb d'arêtes, <0 si non défini
+  int m;      // nb d'arêtes (calculé à quelques endroits), <0 si non défini
   int *d;     // d[u]=degré du sommet u
   int **L;    // L[u][i]=i-ème voisin du sommet u, i=0...d[u]-1
   bool sort;  // vrai ssi les listes d'adjacence sont triées
-  bool sym;   // vrai ssi les listes d'adjacence du graphe sont symétriques
+  bool sym;   // vrai ssi les listes d'adjacence du graphe sont symétriques (voir GraphMainInfo())
   double **W; // W[u][i]=poids du i-ème voisin du sommet u, i=0...d[u]-1
   point *pos; // tableau de positions des sommets (graphe géométrique)
 
+  // pour les familles de graphes
+  // TODO : utiliser à la place une structure séparée contenant des requêtes
   int f;      // nombre de graphes de la famille, =0 si graphe normal
   graph **G;  // G[i]=i-ème graphe de la famille, i=0..f-1
 

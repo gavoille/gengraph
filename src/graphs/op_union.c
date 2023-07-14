@@ -4,13 +4,21 @@
 
 int graphop_union(query * Q)
 {
+  struct optim {
+    int firstFull; // numéro du premier graphe ayant le plus de sommets
+  };
+
   switch (Q->code) {
   case QUERY_INIT: {
     int ret = graphopaux(Q);
     if (ret != 0) return ret;
+    INIT_OPTIM();
     Q->n = 0;
     for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      Q->n = max(Q->n, Q->Qparam[Qnum]->n);
+      if (Q->n < Q->Qparam[Qnum]->n) {
+        Q->n = Q->Qparam[Qnum]->n;
+        optim->firstFull = Qnum;
+      }
     }
   } return 0;
 
@@ -77,6 +85,11 @@ int graphop_union(query * Q)
       }
     }
     RET_a(0);
+  }
+
+  case QUERY_NAME: {
+    struct optim * optim = Q->data;
+    return QueryCall(Q->Qparam[optim->firstFull], NAME);
   }
 
   case QUERY_END:

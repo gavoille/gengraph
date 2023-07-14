@@ -94,11 +94,11 @@ graph* List2Graph(list* L, int code)
 
   Les codes suivants servent à List2Family() :
 
-  - (code&8 )!=0 : tri de la famille suivant les identifiants (sert pour List2Family)
+  - (code&8 )!=0 : tri de la famille suivant les identifiants
               =0 : pas de tri de la famille
-  - (code&16)!=0 : ne libère pas la liste L (sert pour List2Family)
+  - (code&16)!=0 : ne libère pas la liste L (également utilisé par List2Graph)
               =0 : libère la liste L
-  - (code&32)!=0 : renvoie toujours un graphe, le 1er si c'est une famille
+  - (code&32)!=0 : renvoie toujours un seul graphe, le 1er si c'est une famille
               =0 : renvoie une famille si c'est une famille
 
   Pour calculer le graphe (et sa liste d'adjacence) on effectue
@@ -107,24 +107,26 @@ graph* List2Graph(list* L, int code)
   éventuellement libérer la liste L.
 */
 {
-  if(L==NULL) return NULL; // si pas de cellule, ne rien faire
-
-  int u,v,x,n,*D;
+  int n,*D;
   graph* G;
   list* p;
 
-  u=INT_MAX;
+  int u=INT_MAX;
   if(code&4){ // si sous-graphe défini par (GRAPH.V,GRAPH.NF)
     for (list * p = L; p != NULL; p = p->next) {
-      p->item = p->item < GRAPH.extraFirst ? GRAPH.V[p->item] - SETT.shift : p->item - GRAPH.extraFirst + GRAPH.NF;
-      p=p->next;
+      if (p->item < GRAPH.extraFirst) {
+        p->item = GRAPH.V[p->item] - SETT.shift;
+      } else {
+        p->item -= GRAPH.extraFirst + GRAPH.NF;
+      }
     }
     n = GRAPH.NF + GRAPH.NEXTRA; // on connaît n
   }
   else{ // sinon, on calcule n, et on lit les valeurs min (=u) et valeur max (=v) de L
-    p=L; v=0;
+    p=L;
+    int v=0;
     while(p){
-      x=p->item;
+      int x=p->item;
       if(x<u) u=x;
       if(x>v) v=x;
       p=p->next;
@@ -135,7 +137,7 @@ graph* List2Graph(list* L, int code)
         p->item -= u;
         p=p->next;
       }
-      n=v+1-u;
+      n=(L==NULL)? 0:v+1-u;
     }else{
       if((u<0)||(v<0)) FatalError(GGERR_NEGATIVE_VERTEX_ID); // il ne devrait pas y avoir ici de valeur < 0
       n=v+1;
@@ -146,16 +148,17 @@ graph* List2Graph(list* L, int code)
 
   /* on lit les degrés (sortants) des sommets, et les met dans le
      tableau D. NB : la variable u n'est pas initialisée, car on passe
-     toujours d'abord par un item de type T_NODE */
+     toujours d'abord par un item de type T_NODE. */
 
-  p=L; x=1; // x=1 ssi on n'est PAS dans un groupe
+  p=L;
+  bool x=true; // x vrai ssi on n'est PAS dans un groupe
   while(p){
-    v=p->item;
-    if(p->type==T_NODE) x=1;
-    else if(p->type==T_EDGE) { D[u]++; D[v]++; }      // u-v
-    else if(p->type==T_OPENE){ D[u]++; D[v]++; x=0; } // u-(v
-    else if(p->type==T_ARC)    D[u]++;                // u->v
-    else if(p->type==T_OPENA){ D[u]++; x=0; }         // u->(v
+    int v=p->item;
+    if(p->type==T_NODE) x=true;
+    else if(p->type==T_EDGE) { D[u]++; D[v]++; }          // u-v
+    else if(p->type==T_OPENE){ D[u]++; D[v]++; x=false; } // u-(v
+    else if(p->type==T_ARC)    D[u]++;                    // u->v
+    else if(p->type==T_OPENA){ D[u]++; x=false; }         // u->(v
     if(x) u=v;
     p=p->next;
   }
@@ -174,14 +177,14 @@ graph* List2Graph(list* L, int code)
      pourrait tester à la volée si les listes sont triées et mettre à
      jour G->sort. */
 
-  p=L; x=1; // x=1 ssi on n'est PAS dans un groupe
+  p=L; x=true; // x=1 ssi on n'est PAS dans un groupe
   while(p){
-    v=p->item;
-    if(p->type==T_NODE) x=1;
-    else if(p->type==T_EDGE) { G->L[u][D[u]++]=v; G->L[v][D[v]++]=u; }      // u-v
-    else if(p->type==T_OPENE){ G->L[u][D[u]++]=v; G->L[v][D[v]++]=u; x=0; } // u-(v
-    else if(p->type==T_ARC)  { G->L[u][D[u]++]=v; G->sym=false; }           // u->v
-    else if(p->type==T_OPENA){ G->L[u][D[u]++]=v; G->sym=false; x=0; }      // u->(v
+    int v=p->item;
+    if(p->type==T_NODE) x=true;
+    else if(p->type==T_EDGE) { G->L[u][D[u]++]=v; G->L[v][D[v]++]=u; }          // u-v
+    else if(p->type==T_OPENE){ G->L[u][D[u]++]=v; G->L[v][D[v]++]=u; x=false; } // u-(v
+    else if(p->type==T_ARC)  { G->L[u][D[u]++]=v; G->sym=false; }               // u->v
+    else if(p->type==T_OPENA){ G->L[u][D[u]++]=v; G->sym=false; x=false; }      // u->(v
     if(x) u=v;
     p=p->next;
   }
@@ -215,8 +218,7 @@ graph* List2Family(list *L, int code)
   - on retourne un graphe si code&32=1 (plutôt qu'une famille)
 */
 {
-  if(L==NULL) return NULL; // liste vide
-  if(L->type!=T_NB) return List2Graph(L,code); // si graphe
+  if(L==NULL || L->type!=T_NB) return List2Graph(L,code); // si graphe
 
   // ici on a donc une famille
   int n=L->item; // nb de graphes dans la liste
@@ -234,7 +236,6 @@ graph* List2Family(list *L, int code)
 
   int i,id;
   graph* F=new_graph(0);
-  list* P;
 
   F->f=n;
   ALLOC(F->G,n); // F->G[0..n[ : tableau de n pointeurs de graphes
@@ -247,22 +248,24 @@ graph* List2Family(list *L, int code)
     if((L==NULL)||(L->type!=T_ID)) FatalError(GGERR_INVALID_GRAPH_GROUP_FORMAT);
     id=L->item; // identifiant du graph i
     T=L->next;
-    if((code&16)==0) free(L); // on libère l'élément (id,T_ID)
-    P=L=T; // P=L=T=tête courante du graphe i
-    while((L)&&(L->type!=T_ID)){ P=L; L=L->next; } // cherche la fin du graphe i
-    // ici le graphe i va de T à P
-    P->next=NULL; // on coupe la liste
+    list **P=&L->next;
+    if((code&16)==0) { free(L); P=&T; } // on libère l'élément (id,T_ID)
+    L=T; // *P=L=T=tête courante du graphe i
+    while((L)&&(L->type!=T_ID)){ P=&L->next; L=L->next; } // cherche la fin du graphe i
+    // ici le graphe i va de T à *P=L non inclus
+    *P=NULL; // on tronque la liste
     F->G[i]=List2Graph(T,code); // T=liste du graphe i
-    F->G[i]->id=id; // Attention! F->G[i] n'existe qu'après l'appel à List2Graph()
-    if(code&16) P->next=L; // recolle la liste si on ne souhaite pas la libérer
-    }
+    F->G[i]->id=id; // Attention ! F->G[i] n'existe qu'après l'appel à List2Graph()
+    if(code&16) *P=L; // recolle la liste si on ne souhaite pas la libérer
+  }
 
   // éventuellement trie la famille suivant les IDs
   if(code&8) QSORT(F->G,F->f,fcmp_graphid);
 
   // extrait le premier graphe
   if(code&32){
-    graph* G=GraphCopy(F->G[0]); // copie le premier graphe
+    graph* G=F->G[0];
+    F->f--; F->G[0]=F->G[F->f];
     free_graph(F); // libère complètement la famille F
     F=G; // F=premier graphe
   }
@@ -303,84 +306,70 @@ list *File2List(FILE *f, int *range)
   int defaultRange[]={2,R_TRUE};
   if(range==NULL) range=defaultRange;
 
-  list *T; // tête de la liste
-  list *L; // élément actuel
-  list *P; // sauvegarde le dernier élément (sentinelle qu'il faudra supprimer)
+  list * GL = NULL, * * GL_next = &GL; // tête de la liste, et prochain élément
 
-  T=P=L=new_list(); // crée la liste
-
-  // lecture du fichier
-
-  char c2[2];
+  char c2[2]; // sentinelle pour fscanf()
   int v; // valeur lue ; remarque : %u ne suffit pas à empêcher les valeurs négatives
-  long p; // position dans le fichier f
-  int n=0; // nb de graphes dans la famille
-  int t=-1; // t<0 si on n'est pas dans un groupe, t=-2 si on vient de sortir d'un groupe
-  bool read=true; // pour InRange(), par défaut on lit tout
+  int n = 0; // nb de graphes dans la famille
+  int t = -1; // type d'élement ; t<0 si on n'est pas dans un groupe, t=-2 si on vient de sortir d'un groupe
+  bool read = true; // pour InRange(), par défaut on lit tout
 
-  #define fscanf_from(f,p,...) (fseek(f,p,SEEK_SET), fscanf(f,__VA_ARGS__))
-  fscanf(f," ");
-  while(!feof(f)){
-    p=ftell(f);
-    if(fscanf(f,"//%*[^\n] "), ftell(f)>=p+2){ // on a lu au moins 2 caractères -> commentaire
-    }else if(fscanf_from(f,p,"[%d ]",&v)>0 && v>=0){ // remarque : devant %d, les espaces sont déjà sautées
-      read=InRange(v,range);
-      if(read){ L=Insert(P=L,v,T_ID); n++; }
-    }else if(!read){
-      fscanf_from(f,p," %*c"); // lit au moins un caractère
-    }else if(t==-1 && fscanf_from(f,p,"-%d",&v)>0 && v>=0) L=Insert(P=L,v,T_EDGE);
-    else if(t==-1 && fscanf_from(f,p,"->%d",&v)>0 && v>=0) L=Insert(P=L,v,T_ARC);
-    else if(t==-1 && fscanf_from(f,p,"- (%d",&v)>0 && v>=0){
-      L=Insert(P=L,v,T_OPENE);
-      p=ftell(f);
-      if(fscanf(f," %1[)]",c2)>0) t=-2;
-      else{ t=T_EDGE; fseek(f,p,SEEK_SET); }
-    }else if(t==-1 && fscanf_from(f,p,"-> (%d",&v)>0 && v>=0){
-      L=Insert(P=L,v,T_OPENA);
-      p=ftell(f);
-      if(fscanf(f," %1[)]",c2)>0) t=-2;
-      else{ t=T_ARC; fseek(f,p,SEEK_SET); }
-    }else if(fscanf_from(f,p,"%d",&v)>0 && v>=0){
-      p=ftell(f);
-      if(t>=0 && fscanf(f," %1[)]",c2)>0){
-        L=Insert(P=L,v,t); t=-2;
-      }else{
-        L=Insert(P=L,v,(t<0)?T_NODE:t);
-        fseek(f,p,SEEK_SET);
-        if(t<-1) t=-1;
+  #define fscanf_from(f, p, ...) (fseek(f, p, SEEK_SET), fscanf(f,__VA_ARGS__))
+  fscanf(f, " ");
+  while (!feof(f)) {
+    long p = ftell(f);
+    if (fscanf(f, "//%*[^\n] "), ftell(f) >= p + 2) { // on a lu au moins 2 caractères -> commentaire
+    } else if (fscanf_from(f, p, "[%d ]", &v) > 0 && v >= 0) { // remarque : devant %d, les espaces sont déjà sautées
+      read = InRange(v, range);
+      if (read) { GL_next = Insert(GL_next, v, T_ID); ++n; }
+    } else if (!read) {
+      fscanf_from(f, p, " %*c"); // lit au moins un caractère
+    } else if (t == -1 && fscanf_from(f, p, "-%d", &v) > 0 && v >= 0) {
+      GL_next = Insert(GL_next, v, T_EDGE);
+    } else if (t == -1 && fscanf_from(f, p, "->%d", &v) > 0 && v >= 0) {
+      GL_next = Insert(GL_next, v, T_ARC);
+    } else if (t == -1 && fscanf_from(f, p, "- (%d", &v) > 0 && v >= 0) {
+      GL_next = Insert(GL_next, v, T_OPENE);
+      p = ftell(f);
+      if (fscanf(f, " %1[)]", c2) > 0) t = -2;
+      else { t = T_EDGE; fseek(f, p, SEEK_SET); }
+    } else if (t == -1 && fscanf_from(f, p, "-> (%d", &v) > 0 && v >= 0) {
+      GL_next = Insert(GL_next, v, T_OPENA);
+      p = ftell(f);
+      if (fscanf(f, " %1[)]", c2) > 0) t = -2;
+      else { t = T_ARC; fseek(f, p, SEEK_SET); }
+    } else if (fscanf_from(f, p, "%d", &v) > 0 && v >= 0) {
+      p = ftell(f);
+      if (t >= 0 && fscanf(f, " %1[)]", c2) > 0) {
+        GL_next = Insert(GL_next, v, t); t = -2;
+      } else {
+        GL_next = Insert(GL_next, v, t < 0 ? T_NODE : t);
+        fseek(f, p, SEEK_SET);
+        if (t < -1) t = -1;
       }
-    }else{
+    } else {
       // on n'a rien trouvé : mauvais format
       cmd_string word;
-      fscanf_from(f,p,"%s",word.s);
-      FatalError(GGERR_WRONG_INPUT_FORMAT_AT,p,word.s);
+      fscanf_from(f, p, "%s", word.s);
+      FatalError(GGERR_WRONG_INPUT_FORMAT_AT, p, word.s);
     }
-    fscanf(f," ");
+    fscanf(f, " ");
   }
   #undef fscanf_from
 
-  free(L); // supprime le dernier élément (la sentinelle)
-  if(L==T) return NULL; // si on a lu aucun élément
-  P->next=NULL;
-
-  if(n>0){ // il s'agit d'une famille
-    /* on ajoute un nouvel élément en tête de la liste indiquant le
-       nombre de graphes de la famille */
-    L=new_list();
-    L->item=n; // nombre de graphes de la famille
-    L->type=T_NB;
-    L->next=T;
-    T=L; // nouvelle tête de liste
+  if (n > 0) { // il s'agit d'une famille
+    // on ajoute en tête de la liste un nouvel élément indiquant le nombre de graphes de la famille
+    Insert(&GL, n, T_NB);
   }
 
-  return T; // on retourne la tête
+  return GL; // on retourne la tête
 }
 
 graph* Path2Graph(cstring path, int code)
 /*
   Renvoie un graphe ou une famille à partir d'un chemin :
   soit <fichier> soit <fichier>:<sélecteur>.
-  Le code est utilisé par List2Family et surtout List2Graph().
+  Le code est utilisé par List2Family() et surtout List2Graph().
 */
 {
   int range[CMDMAX]={2,R_TRUE}; // par défaut : range toujours vrai
@@ -415,9 +404,9 @@ graph* Path2Graph(cstring path, int code)
 
 graph* String2Graph(cstring str, int code)
 /*
-  Renvoie un graphe ou une famille à partir d'une description
-  directe au format standard.
-  Le code est utilisé par List2Family et surtout List2Graph().
+  Renvoie un graphe ou une famille à partir d'une description au format standard
+  donnée directement en paramètre.
+  Le code est utilisé par List2Family() et surtout List2Graph().
 */
 {
   FILE *f=tmpfile();
@@ -434,10 +423,7 @@ graph* String2Graph(cstring str, int code)
 
 
 graph* Graph2Family(graph* G)
-/*
-  Renvoie une famille composée d'un seul graphe G.
-  Effet de bord : met G->id=0.
-*/
+/* Renvoie une famille composée d'un seul graphe G d'id 0. */
 {
   graph* const F=new_graph(0);
   ALLOC(F->G,1);

@@ -64,8 +64,8 @@ int sierpinski(query* Q)
     return free_rep(Q);
 
   case QUERY_NAME:
-    if(b<10) name_vector(Q->name,Q->rep[Q->i],Q->rep[Q->i][n],"","",1,"%i");
-    else name_vector(Q->name,Q->rep[Q->i],Q->rep[Q->i][n],",","()",1,"%i");
+    if(b<10) name_vector(Q->name,Q->rep[Q->i],Q->rep[Q->i][n],"","",1,"%d");
+    else name_vector(Q->name,Q->rep[Q->i],Q->rep[Q->i][n],",","()",1,"%d");
     return 0;
 
   case QUERY_INIT:

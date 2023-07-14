@@ -316,7 +316,7 @@ int klein(query* Q)
 
   case QUERY_NAME:;
     int R[]={ Q->i%q, Q->i/q };
-    name_vector(Q->name,R,2,",","()",0,"%i");
+    name_vector(Q->name,R,2,",","()",0,"%d");
     return 0;
 
   case QUERY_ADJ:;
@@ -680,7 +680,7 @@ int flower_snark(query* Q)
   switch(Q->code){
 
   case QUERY_NAME:
-    sprintf(Q->name,"%c%i",((i&3)==0)? 'c' : 't'+(i&3),i>>2);
+    sprintf(Q->name,"%c%d",((i&3)==0)? 'c' : 't'+(i&3),i>>2);
     return 0;
 
   case QUERY_INIT:
@@ -863,7 +863,7 @@ int linegraph(query* Q)
   switch(Q->code){
 
   case QUERY_NAME:
-    sprintf(Q->name,"(%i,%i)",Q->rep[Q->i][0],Q->rep[Q->j][1]);
+    sprintf(Q->name,"(%d,%d)",Q->rep[Q->i][0],Q->rep[Q->j][1]);
     return 0;
 
   case QUERY_END:
@@ -1004,7 +1004,7 @@ int permutation(query* Q)
     return 0;
 
   case QUERY_NAME:
-    sprintf(Q->name,"(%i,%i)",Q->i,Q->wrap[Q->i]);
+    sprintf(Q->name,"(%d,%d)",Q->i,Q->wrap[Q->i]);
     return 0;
 
   case QUERY_INIT: // permutation aléatoire de [0,n[ dans Q->wrap
@@ -1033,7 +1033,7 @@ int interval(query* Q)
     return free_rep(Q);
 
   case QUERY_NAME:
-    sprintf(Q->name,"[%i,%i]",Q->rep[Q->i][0],Q->rep[Q->i][1]);
+    sprintf(Q->name,"[%d,%d]",Q->rep[Q->i][0],Q->rep[Q->i][1]);
     return 0;
 
   case QUERY_INIT:
@@ -1127,7 +1127,7 @@ int gpetersen(query* Q)
   switch(Q->code){
 
     case QUERY_NAME:
-      sprintf(Q->name,"%c%i",(Q->i<n)?'u':'v',Q->i%n);
+      sprintf(Q->name,"%c%d",(Q->i<n)?'u':'v',Q->i%n);
       return 0;
 
     case QUERY_INIT:
@@ -1268,7 +1268,7 @@ int kneser(query* Q)
     return free_rep(Q);
 
   case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i],k,",","{}",1,"%i");
+    name_vector(Q->name,Q->rep[Q->i],k,",","{}",1,"%d");
     return 0;
 
   case QUERY_INIT:
@@ -1318,7 +1318,7 @@ int rig(query* Q)
     return 0;
 
   case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i]+1,Q->rep[Q->i][0],",","{}",1,"%i");
+    name_vector(Q->name,Q->rep[Q->i]+1,Q->rep[Q->i][0],",","{}",1,"%d");
     return 0;
 
   case QUERY_INIT:

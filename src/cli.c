@@ -127,7 +127,7 @@ cstring millier(long i)
   string p,s=r; // r=résultat final, s=r ou r+1 si i<0
   int n;
 
-  snprintf(r,ARRAY_SIZE(r),"%li",i); // écrit i dans r
+  snprintf(r,ARRAY_SIZE(r),"%ld",i); // écrit i dans r
   if(i<0) s++; // si i<0, r="-123..."
   n=strlen(s); // n=longueur(r) sans le signe
   p=s+n-3;

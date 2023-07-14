@@ -40,7 +40,7 @@ int graphopaux(query * Q)
 }
 
 
-int graphop_not(query * Q)
+int graphop_not_wl(query * Q)
 {
   switch (Q->code) {
   case QUERY_INIT: {
@@ -53,14 +53,25 @@ int graphop_not(query * Q)
     query * subQ = Q->Qparam[0];
     subQ->i = Q->i, subQ->j = Q->j;
     QueryCall(subQ, ADJ);
-    RET_a(!subQ->a);
+    RET_a(subQ->a == 0 ? 1 : 0);
   }
+
+  case QUERY_NAME:
+    return QueryCall(Q->Qparam[0], NAME);
 
   case QUERY_END:
     return graphopaux(Q);
   }
 
   return 1;
+}
+
+int graphop_not(query * Q)
+{
+  if (Q->code == QUERY_ADJ && Q->i == Q->j) {
+    RET_a(0);
+  }
+  return graphop_not_wl(Q);
 }
 
 

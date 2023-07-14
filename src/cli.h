@@ -35,6 +35,16 @@ cmd_string GetInvocationCmd(void);
 
 cstring TopChrono(int i);
 
+inline void ruling(cstring s, int n)
+{
+  for (int i = 0; i < n; ++i) {
+    printf("%s", s);
+  }
+}
+
+inline void bar(void) // barre de séparation
+{ ruling("―", 80); printf("\n"); }
+
 cstring millier(long i);
 
 

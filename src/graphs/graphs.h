@@ -180,7 +180,7 @@ adjacency_t
 
 // Graphes opérations
 adjacency_t
-  graphop_not, graphop_sum,
+  graphop_not, graphop_not_wl, graphop_sum,
   graphop_union;
 
 

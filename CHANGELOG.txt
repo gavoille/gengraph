@@ -437,10 +437,11 @@ HISTORIQUE
       - Un nouveau graphe [[caterpillar]] remplace l'ancien algorithme
         caterpillar (désactivé depuis la [[v4.5]]), qui n'était pas uniforme.
       - Correction du graphe [[parapluie]] qui n'acceptait aucun paramètre.
+      - Ajout du graphe [[triangle]].
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       - Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]],
-        contenant [[not*]], [[sum*]] et [[union*]].
+        contenant [[not*]], [[not-wl*]], [[sum*]] et [[union*]].
       - Nouvelles options : [[``-algo``]], [[``-discard``]], [[``-dup``]],
         [[``-gen[c]``]], [[``-output``]], [[``-output-sum``]], [[``-quit``]],
         [[``-chrono``]], [[``-chrono-reset``]].

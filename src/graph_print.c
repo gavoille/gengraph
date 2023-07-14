@@ -13,9 +13,9 @@ void PrintGraphList(graph const* G)
   int u,d,i;
 
   for(u=(SETT.vertex0<0)?0:SETT.vertex0;u<n;u++){
-    printf("%i:",u+SETT.shift);
+    printf("%d:",u+SETT.shift);
     for(i=0,d=G->d[u];i<d;i++){
-      printf(" %i",G->L[u][i]+SETT.shift);
+      printf(" %d",G->L[u][i]+SETT.shift);
     }
     printf("\n");
   }
@@ -108,7 +108,7 @@ void PrintGraph(graph* G)
     PrintOneGraph(G);
   }else{
     for(int k=0;k<G->f;k++){
-      printf("[%i] ",G->G[k]->id);
+      printf("[%d] ",G->G[k]->id);
       PrintOneGraph(G->G[k]);
     }
     G->sort=true; // effet de bord
@@ -128,5 +128,5 @@ void PrintMorphism(cstring s, int const* P, int n)
   int const k=8; // nombre de "->" affichés par ligne
   printf("%s",s);
   for(int i=0;i<n;i++)
-    printf("%i->%i%s",i,P[i],(((i%k)<(k-1))&&(i<n-1))?"\t":"\n");
+    printf("%d->%d%s",i,P[i],(((i%k)<(k-1))&&(i<n-1))?"\t":"\n");
 }
