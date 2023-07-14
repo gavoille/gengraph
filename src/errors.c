@@ -96,13 +96,15 @@ void Error(int errorCode, ...)
     [GGERR_CANNOT_ACCESS_FILE] =
       "ouverture du fichier « %s » impossible.",
     [GGERR_WRONG_INPUT_FORMAT_AT] =
-      "mauvais format du fichier d'entrée, à la position %ld : ``%s``.",
+      "mauvais format de la description, à la position %ld : ``%s``.",
+    [GGERR_WRONG_INPUT_AT_END] =
+      "mauvais format de la description : un délimiteur n'est pas fermé à la fin.",
     [GGERR_INVALID_GRAPH_GROUP_FORMAT] =
       "format de famille de graphes invalide.",
     [GGERR_NO_GRAPH_FOUND] =
       "graphe(s) non trouvé(s).",
-    [GGERR_NEGATIVE_VERTEX_ID] =
-      "sommet de valeur négative dans le format simple.",
+    [GGERR_NON_ASCII_PRINTABLE_DATA] =
+      "la description contient un caractère non ASCII ou non imprimable à la position %ld (``\\x%02X``).",
 
     [GGERR_CANNOT_OPEN_FILE] =
       "impossible d'ouvrir le fichier, veuillez indiquer la commande dans la variable d'environnement ``FILE_OPENER``.",

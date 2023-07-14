@@ -1,9 +1,12 @@
-#include "graph.h"
+#include "graph_conv.h"
 #include "settings.h"
 #include "util_graph.h"
 #include "range.h"
 #include "graph_output.h"
 #include "cli.h"
+
+
+extern inline gdesc_t * * GDesc_Insert(gdesc_t * * l, int v, int t);
 
 
 graph* Matrix2Graph(int n, bool (*M)[n])
@@ -78,11 +81,11 @@ couple* Graph2Edges(graph* G)
 }
 
 
-graph* List2Graph(list* L, int code)
+graph* List2Graph(gdesc_t* L, int code)
 /*
   Retourne un graphe G simple à partir d'un graphe défini par une
   liste L de codes (voir File2List() pour le codage précis du type
-  "list"). Certaines opérations sont effectuées sur L en fonction de
+  "gdesc_t"). Certaines opérations sont effectuées sur L en fonction de
   la valeur binaire de code :
 
   - (code&1 )!=0 : optimisation des listes du graphe (tri par ordre croissant)
@@ -96,7 +99,7 @@ graph* List2Graph(list* L, int code)
 
   - (code&8 )!=0 : tri de la famille suivant les identifiants
               =0 : pas de tri de la famille
-  - (code&16)!=0 : ne libère pas la liste L (également utilisé par List2Graph)
+  - (code&16)!=0 : ne libère pas la liste L (également utilisé par List2Graph())
               =0 : libère la liste L
   - (code&32)!=0 : renvoie toujours un seul graphe, le 1er si c'est une famille
               =0 : renvoie une famille si c'est une famille
@@ -107,13 +110,10 @@ graph* List2Graph(list* L, int code)
   éventuellement libérer la liste L.
 */
 {
-  int n,*D;
-  graph* G;
-  list* p;
+  int n;
 
-  int u=INT_MAX;
-  if(code&4){ // si sous-graphe défini par (GRAPH.V,GRAPH.NF)
-    for (list * p = L; p != NULL; p = p->next) {
+  if (code & 4) { // si sous-graphe défini par (GRAPH.V,GRAPH.NF)
+    for (gdesc_t * p = L; p != NULL; p = p->next) {
       if (p->item < GRAPH.extraFirst) {
         p->item = GRAPH.V[p->item] - SETT.shift;
       } else {
@@ -121,92 +121,108 @@ graph* List2Graph(list* L, int code)
       }
     }
     n = GRAPH.NF + GRAPH.NEXTRA; // on connaît n
-  }
-  else{ // sinon, on calcule n, et on lit les valeurs min (=u) et valeur max (=v) de L
-    p=L;
-    int v=0;
-    while(p){
-      int x=p->item;
-      if(x<u) u=x;
-      if(x>v) v=x;
-      p=p->next;
-    }
-    if(code&2){ // on décale les valeurs dans [0,n[
-      p=L;
-      while(p){
-        p->item -= u;
-        p=p->next;
+
+  } else { // sinon, on calcule n, et on lit les valeurs min (=u) et valeur max (=v) de L
+    int u = INT_MAX, v = 0;
+    for (gdesc_t * p = L; p != NULL; p = p->next) {
+      int x = p->item;
+      if (x >= 0) {
+        if (x < u) u = x;
+        if (x > v) v = x;
       }
-      n=(L==NULL)? 0:v+1-u;
-    }else{
-      if((u<0)||(v<0)) FatalError(GGERR_NEGATIVE_VERTEX_ID); // il ne devrait pas y avoir ici de valeur < 0
-      n=v+1;
+    }
+    if (code & 2) { // on décale les valeurs dans [0,n[
+      for (gdesc_t * p = L; p != NULL; p = p->next) {
+        p->item -= u;
+      }
+      n = L == NULL ? 0 : v + 1 - u;
+    } else {
+      assert(u >= 0 && v >= 0);
+      n = v + 1;
     }
   }
 
-  ALLOCZ(D,n,0);
+  NALLOCZ(int, D, n, 0);
 
-  /* on lit les degrés (sortants) des sommets, et les met dans le
-     tableau D. NB : la variable u n'est pas initialisée, car on passe
-     toujours d'abord par un item de type T_NODE. */
-
-  p=L;
-  bool x=true; // x vrai ssi on n'est PAS dans un groupe
-  while(p){
-    int v=p->item;
-    if(p->type==T_NODE) x=true;
-    else if(p->type==T_EDGE) { D[u]++; D[v]++; }          // u-v
-    else if(p->type==T_OPENE){ D[u]++; D[v]++; x=false; } // u-(v
-    else if(p->type==T_ARC)    D[u]++;                    // u->v
-    else if(p->type==T_OPENA){ D[u]++; x=false; }         // u->(v
-    if(x) u=v;
-    p=p->next;
+  /* lit les degrés (sortants) des sommets, et les met dans le tableau D.
+     NB : la variable u n'est pas initialisée, car on passe toujours d'abord
+     par un item de type T_NODE. */
+  int u; assert(L == NULL || L->type == T_NODE);
+  bool x = true; // x vrai ssi on n'est PAS dans un groupe
+  for (gdesc_t * p = L; p != NULL; p = p->next) {
+    int v = p->item;
+    switch (p->type) {
+      case T_NODE:  x = true; break;
+      case T_EDGE:  ++D[u]; ++D[v]; break;            // u-v
+      case T_ARC:   ++D[u]; break;                    // u->v
+      case T_OPENE: ++D[u]; ++D[v]; x = false; break; // u-(v
+      case T_OPENA: ++D[u]; x = false; break;         // u->(v
+      case T_UNIV:                                    // u-*
+        D[u] += n - 2;
+        for (v = 0; v < n; ++v) ++D[v];
+        break;
+      case T_UNOUT: D[u] += n - 1; break;             // u->*
+      case T_UNIN:                                    // *->u
+        x = true; u = v;
+        for (v = 0; v < n; ++v) ++D[v];
+        --D[u];
+        break;
+      default: assert(false);
+    }
+    if (x) u = v;
   }
 
-  /* initialise la liste d'adjacence G. On se sert plus tard de D[u]
-     pour indiquer la prochaine position libre dans G[u][]. */
-
-  G=new_graph(n); // G->n=n, alloue G->d et G->L
-  for(u=0;u<n;u++){
-    ALLOC(G->L[u],D[u]); // alloue une liste pour chaque sommet
-    G->d[u]=D[u]; // G->d[u]=deg(u)
-    D[u]=0; // prochaine position libre dans G[u]
+  graph * G = new_graph(n); // graphe renvoyé
+  for (int u = 0; u < n; ++u) {
+    ALLOC(G->L[u], D[u]);
+    G->d[u] = 0;
   }
 
-  /* Remplit G. On met aussi à jour G->sym (orienté ou pas). On
-     pourrait tester à la volée si les listes sont triées et mettre à
-     jour G->sort. */
-
-  p=L; x=true; // x=1 ssi on n'est PAS dans un groupe
-  while(p){
-    int v=p->item;
-    if(p->type==T_NODE) x=true;
-    else if(p->type==T_EDGE) { G->L[u][D[u]++]=v; G->L[v][D[v]++]=u; }          // u-v
-    else if(p->type==T_OPENE){ G->L[u][D[u]++]=v; G->L[v][D[v]++]=u; x=false; } // u-(v
-    else if(p->type==T_ARC)  { G->L[u][D[u]++]=v; G->sym=false; }               // u->v
-    else if(p->type==T_OPENA){ G->L[u][D[u]++]=v; G->sym=false; x=false; }      // u->(v
-    if(x) u=v;
-    p=p->next;
+  // remplit G
+  x = true; // x vrai ssi on n'est PAS dans un groupe
+  for (gdesc_t * p = L; p != NULL; p = p->next) {
+    int v = p->item;
+    switch (p->type) {
+      case T_NODE:  x = true; break;
+      case T_EDGE:  AddEdge(G, u, v); break;
+      case T_ARC:   AddArc(G, u, v); G->sym = false; break;
+      case T_OPENE: AddEdge(G, u, v); x = false; break;
+      case T_OPENA: AddArc(G, u, v); G->sym = false; x = false; break;
+      case T_UNIV:
+        for (v = 0; v < n; ++v) if (v != u) AddEdge(G, u, v);
+        break;
+      case T_UNOUT:
+        for (v = 0; v < n; ++v) if (v != u) AddArc(G, u, v);
+        G->sym = false;
+        break;
+      case T_UNIN:
+        x = true; u = v;
+        for (v = 0; v < n; ++v) if (v != u) AddArc(G, v, u);
+        G->sym = false;
+        break;
+      default: assert(false);
+    }
+    if (x) u = v;
   }
 
   // libère L si bit-4 à 1
-  if(!(code&16)){
-    p=L;
-    while(p){
-      L=p;
-      p=p->next;
+  if (!(code&16)) {
+    gdesc_t * p = L;
+    while (p) {
+      L = p;
+      p = p->next;
       free(L);
     }
   }
 
-  free(D); // plus besoin de D
-  if(code&1) SortGraph(G);
+  free(D);
+  if (code & 1) SortGraphIfNeeded(G);
   return G;
 }
 
-graph* List2Family(list *L, int code)
+graph* List2Family(gdesc_t *L, int code)
 /*
-  Transforme une liste en famille de graphes.  Si L représente un
+  Transforme une liste en famille de graphes. Si L représente un
   graphe simple (pas de type T_NB ou T_ID), alors un graphe simple est
   retournée (plutôt qu'une famille à un seul élément). Donc,
   List2Family() généralise List2Graph(). On utilise List2Graph() comme
@@ -222,7 +238,7 @@ graph* List2Family(list *L, int code)
 
   // ici on a donc une famille
   int n=L->item; // nb de graphes dans la liste
-  list *T;
+  gdesc_t *T;
 
   if(n<=0){ // famille vide
     if(code&16) // libère éventuellement L
@@ -248,7 +264,7 @@ graph* List2Family(list *L, int code)
     if((L==NULL)||(L->type!=T_ID)) FatalError(GGERR_INVALID_GRAPH_GROUP_FORMAT);
     id=L->item; // identifiant du graph i
     T=L->next;
-    list **P=&L->next;
+    gdesc_t **P=&L->next;
     if((code&16)==0) { free(L); P=&T; } // on libère l'élément (id,T_ID)
     L=T; // *P=L=T=tête courante du graphe i
     while((L)&&(L->type!=T_ID)){ P=&L->next; L=L->next; } // cherche la fin du graphe i
@@ -274,7 +290,7 @@ graph* List2Family(list *L, int code)
 }
 
 
-list *File2List(FILE *f, int *range)
+gdesc_t *File2List(FILE *f, int *range)
 /*
   Lit le fichier "f" contenant un graphe (ou une famille) au format
   standard, orienté ou non, et retourne le contenu dans une liste.
@@ -306,60 +322,83 @@ list *File2List(FILE *f, int *range)
   int defaultRange[]={2,R_TRUE};
   if(range==NULL) range=defaultRange;
 
-  list * GL = NULL, * * GL_next = &GL; // tête de la liste, et prochain élément
+  gdesc_t * GL = NULL, * * GL_next = &GL; // tête de la liste, et prochain élément
 
   char c2[2]; // sentinelle pour fscanf()
-  int v; // valeur lue ; remarque : %u ne suffit pas à empêcher les valeurs négatives
+  int v; // valeur lue
   int n = 0; // nb de graphes dans la famille
-  int t = -1; // type d'élement ; t<0 si on n'est pas dans un groupe, t=-2 si on vient de sortir d'un groupe
-  bool read = true; // pour InRange(), par défaut on lit tout
+  int t = -2; // t=T_EDGE/T_ARC si dans un groupe, t=-1 si on peut en lire, t=-2 si on ne peut pas en lire
+  bool skip = false; // pour InRange(), par défaut on lit tout
+  bool error = false;
 
-  #define fscanf_from(f, p, ...) (fseek(f, p, SEEK_SET), fscanf(f,__VA_ARGS__))
+  #define fscanf_from(f, p, ...) (fseek(f, p, SEEK_SET), fscanf(f, __VA_ARGS__))
   fscanf(f, " ");
   while (!feof(f)) {
     long p = ftell(f);
+
     if (fscanf(f, "//%*[^\n] "), ftell(f) >= p + 2) { // on a lu au moins 2 caractères -> commentaire
+
     } else if (fscanf_from(f, p, "[%d ]", &v) > 0 && v >= 0) { // remarque : devant %d, les espaces sont déjà sautées
-      read = InRange(v, range);
-      if (read) { GL_next = Insert(GL_next, v, T_ID); ++n; }
-    } else if (!read) {
+      skip = !InRange(v, range);
+      if (!skip) { GL_next = GDesc_Insert(GL_next, v, T_ID); ++n; }
+    } else if (skip) {
       fscanf_from(f, p, " %*c"); // lit au moins un caractère
-    } else if (t == -1 && fscanf_from(f, p, "-%d", &v) > 0 && v >= 0) {
-      GL_next = Insert(GL_next, v, T_EDGE);
-    } else if (t == -1 && fscanf_from(f, p, "->%d", &v) > 0 && v >= 0) {
-      GL_next = Insert(GL_next, v, T_ARC);
-    } else if (t == -1 && fscanf_from(f, p, "- (%d", &v) > 0 && v >= 0) {
-      GL_next = Insert(GL_next, v, T_OPENE);
-      p = ftell(f);
-      if (fscanf(f, " %1[)]", c2) > 0) t = -2;
-      else { t = T_EDGE; fseek(f, p, SEEK_SET); }
-    } else if (t == -1 && fscanf_from(f, p, "-> (%d", &v) > 0 && v >= 0) {
-      GL_next = Insert(GL_next, v, T_OPENA);
-      p = ftell(f);
-      if (fscanf(f, " %1[)]", c2) > 0) t = -2;
-      else { t = T_ARC; fseek(f, p, SEEK_SET); }
-    } else if (fscanf_from(f, p, "%d", &v) > 0 && v >= 0) {
-      p = ftell(f);
+
+    // remarque : %u ne suffit pas à empêcher les valeurs négatives, donc on vérifie chaque fois si v>=0
+    } else if (fscanf_from(f, p, " %1[-]", c2) <= 0 && fscanf_from(f, p, "%d", &v) > 0 && v >= 0) {
       if (t >= 0 && fscanf(f, " %1[)]", c2) > 0) {
-        GL_next = Insert(GL_next, v, t); t = -2;
+        GL_next = GDesc_Insert(GL_next, v, t); t = -2;
       } else {
-        GL_next = Insert(GL_next, v, t < 0 ? T_NODE : t);
-        fseek(f, p, SEEK_SET);
+        GL_next = GDesc_Insert(GL_next, v, t < 0 ? T_NODE : t);
         if (t < -1) t = -1;
       }
+    } else if (t < 0 && fscanf_from(f, p, "* ->%d", &v) > 0 && v >= 0) {
+      GL_next = GDesc_Insert(GL_next, v, T_UNIN); t = -1;
+    } else if (t == -1) {
+      if (fscanf_from(f, p, "-%d", &v) > 0 && v >= 0) {
+        GL_next = GDesc_Insert(GL_next, v, T_EDGE);
+      } else if (fscanf_from(f, p, "->%d", &v) > 0 && v >= 0) {
+        GL_next = GDesc_Insert(GL_next, v, T_ARC);
+      } else if (fscanf_from(f, p, "- (%d", &v) > 0 && v >= 0) {
+        GL_next = GDesc_Insert(GL_next, v, T_OPENE);
+        p = ftell(f);
+        if (fscanf(f, " %1[)]", c2) > 0) t = -2;
+        else { t = T_EDGE; fseek(f, p, SEEK_SET); }
+      } else if (fscanf_from(f, p, "-> (%d", &v) > 0 && v >= 0) {
+        GL_next = GDesc_Insert(GL_next, v, T_OPENA);
+        p = ftell(f);
+        if (fscanf(f, " %1[)]", c2) > 0) t = -2;
+        else { t = T_ARC; fseek(f, p, SEEK_SET); }
+      } else if (fscanf_from(f, p, "- %1[*]", c2) > 0) {
+        GL_next = GDesc_Insert(GL_next, -1, T_UNIV);
+        t = -2;
+      } else if (fscanf_from(f, p, "-> %1[*]", c2) > 0) {
+        GL_next = GDesc_Insert(GL_next, -1, T_UNOUT);
+        t = -2;
+      } else {
+        error = true;
+      }
     } else {
-      // on n'a rien trouvé : mauvais format
-      cmd_string word;
-      fscanf_from(f, p, "%s", word.s);
-      FatalError(GGERR_WRONG_INPUT_FORMAT_AT, p, word.s);
+      error = true;
     }
+
+    if (error) {
+      // rien d'adéquat
+      cmd_string word = { "" };
+      fscanf_from(f, p, "%16" xstr(CMDMAX) "[!-~]", word.s);
+      if (word.s[0] == '\0') FatalError(GGERR_NON_ASCII_PRINTABLE_DATA, p, fgetc(f));
+      else FatalError(GGERR_WRONG_INPUT_FORMAT_AT, p, word.s);
+    }
+
     fscanf(f, " ");
   }
   #undef fscanf_from
 
+  if (t >= 0) FatalError(GGERR_WRONG_INPUT_AT_END);
+
   if (n > 0) { // il s'agit d'une famille
     // on ajoute en tête de la liste un nouvel élément indiquant le nombre de graphes de la famille
-    Insert(&GL, n, T_NB);
+    GDesc_Insert(&GL, n, T_NB);
   }
 
   return GL; // on retourne la tête

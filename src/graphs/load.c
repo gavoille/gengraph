@@ -1,5 +1,6 @@
 #include "common.h"
 #include "../graph_adjacency.h"
+#include "../graph_conv.h"
 
 
 int loaded(query * Q)

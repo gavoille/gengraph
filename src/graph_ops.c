@@ -1,5 +1,6 @@
 #include "graph.h"
 #include "util.h"
+#include "graph_conv.h"
 
 
 void SortGraph(graph* G)

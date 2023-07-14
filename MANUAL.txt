@@ -129,9 +129,13 @@ DESCRIPTION
                  / \ /
                 5   3
 
-         Plus généralement, un groupe de graphes peut être défini en
-         précédant chaque graphe par ``[n]`` où ``n`` est un entier
-         naturel unique déterminant l'identifiant du graphe.
+         Il y a également des sucres pour les sommets universels : écrire
+         ``i-*``, ``i->*`` ou ``*->i`` permet de connecter le sommet i à
+         tous les autres sommets du graphe. ``*-i`` et ``i->*->j`` sont
+         invalides.
+
+         Plusieurs graphes au sein d'une même description peuvent être
+         identifiés par un entier naturel unique à placer entre crochets.
 
          Ex : [17] 0-1 [22] 0->1->2->0
 

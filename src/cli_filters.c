@@ -1,5 +1,6 @@
 #include "cli_options.h"
 #include "settings.h"
+#include "graph_conv.h"
 #include "range.h"
 #include "check.h"
 #include "filters.h"

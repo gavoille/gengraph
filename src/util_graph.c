@@ -1,9 +1,6 @@
 #include "util_graph.h"
 
 
-extern inline list * * Insert(list * * l, int v, int t);
-
-
 /* Fonctions de comparaisons pour les tris (voir la section correspondante dans util.h et util.c) */
 
 int fcmp_point(point const *P, point const *Q)

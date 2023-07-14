@@ -1,6 +1,7 @@
 #include "graph_output.h"
 #include "settings.h"
 #include "graph_adjacency.h"
+#include "graph_conv.h"
 #include "check.h"
 #include "color.h"
 #include "cli.h"
@@ -467,11 +468,11 @@ void Out(query* Q)
   Si SETT.header=1, alors Out() doit se charger d'afficher un en-tête.
 
   Si (Q->genProd & GENPROD_MEM) != 0 alors Out() doit se charger de créer et de remplir la
-  liste d'adjacence du graphe GRAPH.GF. Pour cela une liste (type "list") est créée et
+  liste d'adjacence du graphe GRAPH.GF. Pour cela une liste (type "gdesc_t") est créée et
   progressivement remplie. À la fin, on calcule GRAPH.GF avec List2Graph().
 */
 {
-  static list * GL, * * GL_next; // pour la génération de GRAPH.GF : tête, prochain
+  static gdesc_t * GL, * * GL_next; // pour la génération de GRAPH.GF : tête, prochain
 
   int const i = Q->i;
   int j = Q->j;
@@ -596,8 +597,8 @@ void Out(query* Q)
     //-----------------------------------------
 
     if ((Q->genProd & GENPROD_MEM) != 0) {
-      GL_next = Insert(GL_next, i, T_NODE); // on ajoute i
-      if (j >= 0) GL_next = Insert(GL_next, j, Q->directed ? T_ARC : T_EDGE); // on ajoute ->j ou -j
+      GL_next = GDesc_Insert(GL_next, i, T_NODE); // on ajoute i
+      if (j >= 0) GL_next = GDesc_Insert(GL_next, j, Q->directed ? T_ARC : T_EDGE); // on ajoute ->j ou -j
       if (SETT.vColor & VCOLOR_LIST) break; // ne rien faire d'autre si "-vcolor list".
     }
 

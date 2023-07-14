@@ -16,9 +16,9 @@ typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un l
 
 
 // graphe ou famille de graphes
-/* TODO : en vue de faire de GenGraph une bibliothèque, cette structure
-   devrait être la plus légère possible et proposer différentes manières de lire
-   le graphe : fonction, listes d'adjacence, matrice d'adjacence, autres données... */
+/* TODO : en vue de faire de GenGraph une bibliothèque, cette structure devrait être
+   la plus légère possible et proposer différentes manières de lire le graphe :
+   fonction f(i, j), fonction f(nextArc), listes d'adjacence, matrice d'adjacence, autres données... */
 typedef struct graph graph;
 struct graph {
   int id;     // numéro du graphe, utilisé dans les familles de graphes ; TODO : déplacer dans query
@@ -44,32 +44,6 @@ struct graph {
 };
 
 
-// token pour le type "list"
-enum {
-  T_NODE,  // item est un sommet u
-  T_EDGE,  // item est un sommet v connecté au précédent de la liste par une arête : u-v
-  T_ARC,   // item est un sommet v connecté au précédent de la liste par un arc : u->v
-  T_ID,    // item est l'identifiant d'un nouveau graphe d'une famille
-  T_NB,    // item est le nombre de graphes de la famille, item toujours en tête de liste
-  T_OPENE, // item est le premier sommet v d'un groupe arête : u-(v ...
-  T_OPENA, // item est le premier sommet v d'un groupe arc : u->(v ...
-
-  /*
-  // tokens non encore gérés
-  T_UNIV,  // u-* = item est un sommet universel u-(0 ... n)
-  T_UNOUT, // u->* item est un sommet universel u->(0 ... n-1)
-  T_UNIN,  // *->u item est un sommet universel u<-(0 ... n-1)
-  */
-};
-
-// liste chaînée décrivant un graphe, utilisée par List2Graph() et cie
-typedef struct list list;
-struct list {
-  int item, type;
-  list *next;
-};
-
-
 // informations sur un graphe fournies par GraphMainInfo()
 typedef struct {
   int nbLoops, nbMulti, // nombre de boucles et de multi-arcs
@@ -92,10 +66,10 @@ void free_graph(graph* G);
   G->m, G->sort n'est pas conservée.
 */
 inline void AddArc(graph * G, int u, int v)
-{ G->L[u][G->d[u]++]=v; }
+{ G->L[u][G->d[u]++] = v; }
 
 inline void AddEdge(graph * G, int u, int v)
-{ AddArc(G,u,v); AddArc(G,v,u); }
+{ AddArc(G, u, v); AddArc(G, v, u); }
 
 long SizeOfGraph(graph const* G);
 
@@ -112,9 +86,7 @@ graph* ExtractSubgraph(graph const* G, int const* T, int k, bool inclusive);
 
 inline graph* GraphCopy(graph const* H)
 /* Renvoie une copie du graphe H. */
-{
-  return ExtractSubgraph(H,NULL,0,false);
-}
+{ return ExtractSubgraph(H,NULL,0,false); }
 
 
 // Dans graph_ops.c
@@ -129,21 +101,6 @@ graph* GraphOfColor(graph const* G, int* col, int k);
 
 graph * LineGraph(graph const * rootG);
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
-
-
-// Dans graph_conv.c
-graph* Matrix2Graph(int n, bool (*M)[n]);
-graph* Edges2Graph(int nbNodes, int nbEdges, couple const* edges);
-couple* Graph2Edges(graph* G);
-
-graph* List2Graph(list* L, int code);
-graph* List2Family(list *L, int code);
-
-list *File2List(FILE *f, int *range);
-graph* Path2Graph(cstring path, int code);
-graph* String2Graph(cstring str, int code);
-
-graph* Graph2Family(graph* G);
 
 
 // Dans graph_print.c

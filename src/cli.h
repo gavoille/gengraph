@@ -7,9 +7,9 @@
 #include <unistd.h>
 
 
-#define Q_STACK_LEN 256 // taille maximale de la pile de requêtes (allouée statiquement)
+#define Q_STACK_LEN  256 // taille maximale de la pile de requêtes (allouée statiquement)
 
-#define CMDMAX    1024 // nb maximum de caractères acceptés dans une commande
+#define CMDMAX      1024 // taille du tampon pour les outils interactifs
 
 typedef struct {
   char s[CMDMAX];
