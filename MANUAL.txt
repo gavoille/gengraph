@@ -3859,6 +3859,7 @@ GRAPHES
          Stable à n sommets.
 
 ....  clique n (= ring n . -not)
+....  complete n (= ring n . -not)
 
          Graphe complet à n sommets.
 
