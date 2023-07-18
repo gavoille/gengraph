@@ -119,7 +119,7 @@ static void GenEdges(query * Q)
             Q->i = i, Q->j = j;
           }
           ++GRAPH.INC[Q->i]; // un voisin de plus pour i
-          if (!Q->directed) ++GRAPH.INC[Q->j]; // un voisin de plus pour j
+          ++GRAPH.INC[Q->j]; // un voisin de plus pour j
           QueryOut(Q, ADJ); // sort l'arête i-j
         }
       }
@@ -145,7 +145,7 @@ static void GenEdgesFast(query * Q)
           if (GRAPH.V[j] < 0 || j == i) continue; // prochain voisin
         }
         ++GRAPH.INC[i]; // un voisin de plus pour i
-        if (!Q->directed) ++GRAPH.INC[j]; // un voisin de plus pour j
+        ++GRAPH.INC[j]; // un voisin de plus pour j
         Q->i = i, Q->j = j;
         QueryOut(Q, ADJ); // sort l'arête i-j avec i<j
       }
@@ -167,6 +167,7 @@ static void GenEvenMore(query * Q)
       if (GRAPH.NF > 0) {
         Q->i = GRAPH.VF[randomu(GRAPH.NF)], Q->j = vNum;
         ++GRAPH.INC[Q->i]; // un voisin de plus
+        ++GRAPH.INC[Q->j];
         QueryOut(Q, ADJ);
       } else {
         Q->i = vNum;
@@ -180,6 +181,7 @@ static void GenEvenMore(query * Q)
       for (int j = 0; j < nbLeafs; ++j) {
         Q->i = GRAPH.VF[i], Q->j = vNum;
         ++GRAPH.INC[Q->i]; // un voisin de plus
+        ++GRAPH.INC[Q->j];
         QueryOut(Q, ADJ);
         ++vNum;
       }
@@ -190,6 +192,7 @@ static void GenEvenMore(query * Q)
     for (int j = 0; j < GRAPH.NF; ++j) {
       Q->i = GRAPH.VF[j], Q->j = vNum;
       ++GRAPH.INC[Q->i]; // un voisin de plus
+      ++GRAPH.INC[Q->j];
       QueryOut(Q, ADJ);
     }
     ++vNum;

@@ -164,6 +164,7 @@ void ParseCheckArgs(void)
   CHECK_CONF("stretch", STRETCH, ())
   CHECK_CONF_SEVERAL(("ncc", "connected"), NCC, ())
   CHECK_CONF("volm", VOLM, ())
+  CHECK_CONF("clique", CLIQUE, ())
     // 1 entier en paramètre
   CHECK_CONF("bfs", BFS, (1))
   CHECK_CONF("dfs", DFS, (1))

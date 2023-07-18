@@ -6,6 +6,25 @@
 #include "cli.h"
 
 
+typedef struct {
+  cstring initialFmt, finalFmt;
+  int n;
+} print_array_data;
+
+void PrintArray(void * arg, int z, int const T[])
+{
+  if (z <= 0) return;
+  print_array_data * data = arg;
+  printf(data->initialFmt, z);
+  for (int i = 0; i < z; ++i) {
+    printf(i == 0 ? "%d" : " %d", T[i]);
+  }
+  printf(data->finalFmt, z);
+  printf("\n");
+  ++data->n;
+}
+
+
 check_info CHECK = { .hash = H_PRIME };
 
 
@@ -435,6 +454,15 @@ void Check(query const* Q)
     }
     free_graph(H);
   }break;
+
+  case CHECK_CLIQUE: {
+    MakeGraphSym(GRAPH.GF);
+    SortGraph(GRAPH.GF);
+    printf("All maximal cliques:\n");
+    print_array_data printData = { "- ", " (%d vertices)" };
+    MaximalCliques(GRAPH.GF, &PrintArray, &printData);
+    printf("%d in total\n", printData.n);
+  } break;
 
   case CHECK_INFO:{
     printf("- command: %s\n",GetInvocationCmd().s);

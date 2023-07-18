@@ -176,10 +176,20 @@ static int qprop_tw(query * Q)
 }
 
 
+static int qprop_clique(query * Q)
+{
+  GenQueryGraph(Q);
+  int * C = MaximumClique(Q->G), z = 0;
+  while (C[z] >= 0) ++z;
+  free(C);
+  return z;
+}
+
+
 #define PROP(prop) { #prop, &qprop_##prop }
 
 qprop_t const QPROPS[] = {
     PROP(stack), PROP(id), PROP(order), PROP(size), PROP(cc), PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter),
-    PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &qprop_cutvertex }, PROP(tw), PROP(hyper),
+    PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &qprop_cutvertex }, PROP(tw), PROP(hyper), PROP(clique),
     {} // élément vide pour détecter la fin
   };

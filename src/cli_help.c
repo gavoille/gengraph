@@ -388,7 +388,7 @@ void Version(void)
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   parser_buf line;
-  cstring beforeVersionStr = " v";
+  cstring beforeVersionStr = "GenGraph v";
   if (fgets(line.s, BUF_LEN, manual) == NULL || strstr(line.s, beforeVersionStr) == NULL) {
     fclose(manual);
     FatalError(GGERR_MANUAL_HAS_NO_VERSION_INFO);

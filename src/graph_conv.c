@@ -59,6 +59,22 @@ graph * Matrix2Graph(int n, bool M[n][n])
   return G;
 }
 
+bool * Graph2Matrix(graph const * G)
+/*
+  Renvoie la matrice d'adjacence de G.
+  Il faut ensuite la convertir en pointeur sur tableaux, comme suit :
+    bool (* M)[G->n] = (void *)Graph2Matrix(G);
+*/
+{
+  NALLOC2B0(bool, M, G->n, G->n);
+  for (int u = 0; u < G->n; ++u) {
+    for (int a = 0; a < G->d[u]; ++a) {
+      M[u][G->L[u][a]] = true;
+    }
+  }
+  return (bool *)M;
+}
+
 
 graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges)
 /* Crée un graphe à partir d'une liste d'arêtes non orientées. */

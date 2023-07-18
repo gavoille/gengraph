@@ -496,8 +496,9 @@ HISTORIQUE
         paramètre (``-check iso/sub/isub/minor``) tirent maintenant ce
         dernier de la pile.
       • ``-check radius/diameter/girth`` deviennent des synonymes de la
-        combinaison ``-prop ... -print-prop`` équivalente.
-      • Nouvel algorithme : [[``-algo linegraph``]].
+        combinaison ``-prop ... -print-prop -output -`` équivalente.
+      • Nouveaux algorithmes : [[``-algo linegraph``]], [[``-check clique``]],
+        [[``-prop clique``]].
       • Les « intervalles » de ``-test`` sont maintenant appelés
         « sélecteurs ». Le code ``t`` est remplacé par ``+``, et les
         nouveaux codes ``%x``, ``%x=y`` et ``x^`` ont été ajoutés.

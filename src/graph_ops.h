@@ -53,5 +53,8 @@ void kColorSat(graph* G, int k);
 void kIndepSat(graph* G, int k);
 int* kColor(graph* G, int k);
 
+void MaximalCliques(graph * G, void (* callback)(void * arg, int Rz, int const * R), void * callbackArg);
+int * MaximumClique(graph const * G);
+
 
 #endif

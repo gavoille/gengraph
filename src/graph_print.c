@@ -21,7 +21,6 @@ void PrintGraphList(graph const* G)
     }
     printf("\n");
   }
-  return;
 }
 
 
@@ -49,7 +48,6 @@ void PrintGraphMatrix(graph const* G)
   }
 
   free(M);
-  return;
 }
 
 

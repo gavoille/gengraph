@@ -73,6 +73,7 @@ inline gdesc_t * * GDesc_Insert(gdesc_t * * l, int v, int t)
 void GDesc_Free(gdesc_t * l);
 
 graph * Matrix2Graph(int n, bool M[n][n]);
+bool * Graph2Matrix(graph const * G);
 graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges);
 couple * Graph2Edges(graph* G);
 

@@ -231,8 +231,8 @@ DESCRIPTION
          indique si les sommets i et j (entiers entre 0 et n-1) sont
          adjacents en renvoyant un booléen. Le graphe est affiché en
          générant toutes les paires {i,j} possibles (ou tous les couples
-         (i,j) possibles dans le cas orienté), ce qui revient à
-         parcourir la matrice d'adjacence du graphe (seulement le triangle
+         (i,j) possibles dans le cas orienté), ce qui revient à parcourir
+         la matrice d'adjacence du graphe (seulement le triangle
          supérieur dans le cas non orienté), et en appelant adj(i,j). Les
          graphes sont ainsi générés de manière paresseuse : les arêtes du
          graphe ne sont pas stockées en mémoire, mais affichées à la
@@ -580,7 +580,7 @@ OPTIONS
             arêtes parallèles (arêtes reliant le même couple de sommets).
             La suppression des boucles dépend du paramètre [[``-loop``]]
             (suppression par défaut avec un graphe non orienté, sinon il
-            faut utiliser ``-loop 0``).
+            faut utiliser ``-loop 0``). Aussi, les arêtes sont triées.
 
             Bien entendu, cet algorithme n'a pas d'intérêt avec le mode de
             génération par matrice qui est le mode par défaut (voir
@@ -588,8 +588,8 @@ OPTIONS
             parallèles. Cet algorithme est à combiner avec les autres
             modes.
 
-            Le procédé consiste à parcourir le graphe après avoir
-            trié sa liste d'adjacence.
+            Le procédé consiste à parcourir la liste d'adjacence triée du
+            graphe.
 
 ....     ``-algo maincc``
 
@@ -646,14 +646,14 @@ OPTIONS
 
             Une variante (``[[-algo]] variant 1``) permet d'exécuter la
             fonction sans vérifier que le graphe a bien un et un seul
-            graphe racine, ce qui la rend beaucoup plus rapide : O(n).
+            graphe racine, ce qui permet de baisser sa complexité à O(n).
             Un graphe sera alors fourni en sortie dans tous les cas (et
             donc même si le graphe en entrée n'est pas un graphe adjoint).
 
             Le ''triangle'' est le seul graphe adjoint à avoir plusieurs
             graphes racines : lui-même et la griffe (''claw''). Les
             graphes ayant un seul graphe racine ont notamment la propriété
-            de ne pas contenir la griffe comme graphe induit.
+            de ne pas contenir la griffe comme sous-graphe induit.
 
             /!\À FINIR :/!\ pour l'heure, la fonctionnalité traite
             correctement un certain nombre de cas. Pour d'autres, elle
@@ -662,7 +662,7 @@ OPTIONS
             charge.
 
 ....  ``-check [variant <v>] <mode> [<paramètre>]...``
-....  -check [variant <v>] [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kinddepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw] ....
+....  -check [variant <v>] [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kinddepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] ....
 ....  -check [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
 ....  -check [radius|diameter|girth] ....
 
@@ -694,8 +694,8 @@ OPTIONS
          davantage d'informations, par exemple le nombre de tests
          effectués. Aussi, lorsqu'il n'y a pas d'option ``-check`` de
          même nom, ``-check <propriété>`` est un alias pour ``-prop
-         <propriété> -print-prop``, afin de conserver certaines options
-         ``-check`` datant d'avant GenGraph v6.0.
+         <propriété> -print-prop -output -``, afin de conserver certaines
+         options ``-check`` datant d'avant GenGraph v6.0.
 
 ....     ``-check info``
 
@@ -854,7 +854,7 @@ OPTIONS
 
             Tester l'isomorphisme entre deux cycles de 8 sommets étiquetés
             aléatoirement prend environ 4 000 tests, et entre deux cycles
-            de 12 sommets, 30 millions de tests soit 9" environ. Pour deux
+            de 12 sommets, 30 millions de tests soit 1" environ. Pour deux
             arbres à 75 sommets (aléatoires mais isomorphes), moins de 20
             tests suffisent. En revanche, le test pour des graphes arêtes
             et sommets transitifs à 16 sommets, comme ``''gpetersen'' 8 3``
@@ -927,6 +927,16 @@ OPTIONS
             Parfois, l'utilisation de [[``-permute``]] peut accélérer le
             traitement, car partir d'un ordre d'élimination déjà bon
             permet d'éliminer rapidement beaucoup d'ordres possibles.
+
+....     ``-check clique``
+
+            Liste toutes les cliques maximales en utilisant l'algorithme
+            de Bron–Kerbosch.
+
+            Une clique est maximale lorsqu'elle n'est pas incluse dans
+            une clique plus grande. [[``-prop clique``]] donne
+            directement la taille de la plus grande clique (dite clique
+            maxim_'_um_'_).
 
 ....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètre>]...``
 ....     -check [variant <v>] routing [hash [prime|mix|shuffle|mod\]] [scenario [nomem] [none|all|edges|npairs|one <u>|pair <u v/-p>|until <s>\]] [cluster <k>|dcr <k>|agmnt <k>|tzrplg <t>|hdlbr <k>|bc <k>] ....
@@ -1467,6 +1477,11 @@ OPTIONS
             maximum, sur tous les quadruplets de sommets {u,v,x,y}, de la
             différence des deux plus grandes sommes parmi les sommes de
             distances : uv+xy, ux+vy et uy+vx. La complexité est en O(n⁴).
+
+....     ``-prop clique``
+
+            Ordre de la plus grande clique du graphe. Voir aussi
+            [[``-check clique``]].
 
 ....  ``-test <test> [<paramètre>]...``
 

@@ -40,7 +40,12 @@ static void PutQueriesInQuery(query * Q, int n)
   ALLOC(Q->Qparam, n);
   int firstQ = CLI.Qcur - n + 1;
   for (int i = 0; i < n; ++i) {
-    Q->Qparam[i] = CLI.Qstack[firstQ + i];
+    query * subQ = CLI.Qstack[firstQ + i];
+    Q->Qparam[i] = subQ;
+    if (subQ->not || subQ->permute || subQ->dele != 0. || subQ->delv != 0. || subQ->delv_n != 0 || subQ->redirect != 0. ||
+        subQ->star != 0 || subQ->apex != 0) {
+      CustomWarning("le graphe « %s » absorbé a au moins une option ignorée.", subQ->gName);
+    }
   }
   Q->QparamLen = n;
   CLI.Qcur = firstQ - 1;
