@@ -385,7 +385,7 @@ gdesc_t *File2List(FILE *f, int *range)
     if (error) {
       // rien d'adéquat
       cmd_string word = { "" };
-      fscanf_from(f, p, "%16" xstr(CMDMAX) "[!-~]", word.s);
+      fscanf_from(f, p, "%16[!-~]", word.s);
       if (word.s[0] == '\0') FatalError(GGERR_NON_ASCII_PRINTABLE_DATA, p, fgetc(f));
       else FatalError(GGERR_WRONG_INPUT_FORMAT_AT, p, word.s);
     }

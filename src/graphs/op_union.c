@@ -12,14 +12,15 @@ int graphop_union(query * Q)
   case QUERY_INIT: {
     int ret = graphopaux(Q);
     if (ret != 0) return ret;
-    INIT_OPTIM();
     Q->n = 0;
+    int firstFull = 0;
     for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
       if (Q->n < Q->Qparam[Qnum]->n) {
         Q->n = Q->Qparam[Qnum]->n;
-        optim->firstFull = Qnum;
+        firstFull = Qnum;
       }
     }
+    INIT_OPTIM(firstFull);
   } return 0;
 
   case QUERY_GRAPH: {

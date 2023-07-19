@@ -445,9 +445,9 @@ HISTORIQUE
         contenant [[not*]], [[not-wl*]], [[sum*]] et [[union*]].
 
       Options :
-      - Nouvelles options : [[``-algo``]], [[``-discard``]], [[``-dup``]],
-        [[``-gen[c]``]], [[``-output``]], [[``-output-sum``]], [[``-quit``]],
-        [[``-chrono``]], [[``-chrono-reset``]].
+      - Nouvelles options : [[``-algo``]], [[``-chrono``]], [[``-chrono-reset``]],
+        [[``-discard``]], [[``-dup``]], [[``-gen[c]``]], [[``-n-times``]],
+        [[``-output``]], [[``-output-sum``]], [[``-quit``]].
       - Restauration des options [[``-star``]] et [[``-apex``]] désactivées
         depuis la v4.5.
       - Suppression de l'option ``-shift`` (rendue obsolète par ``sum*`` et

@@ -164,7 +164,7 @@ DESCRIPTION
          • si la pile de requêtes n'est pas vide à la fin du programme,
            les graphes correspondants sont générés et affichés sur la
            sortie standard (comme si la ligne de commande se terminait
-           par des ``[[-output]] -``).
+           par ``[[-output]] - [[-n-times]] - -``).
 
          NB : on parle indifféremment de pile de graphes ou de pile de
          requêtes, les graphes n'étant généralement générés que lorsque
@@ -1086,11 +1086,9 @@ OPTIONS
                L'algorithme de routage de u à v consiste simplement à
                router dans l'arbre de L qui minimise la distance de u à v.
 
-....  ``-discard <n>``
+....  ``-discard``
 
-         Supprime ``n`` graphes du sommet de la pile. Aucun effet ne
-         se produit si n≤0. Si ``n`` est supérieur ou égal à la
-         taille de la pile, elle est complètement vidée.
+         Supprime le graphe au sommet de la pile.
 
 ....  ``-dup``
 
@@ -2139,6 +2137,29 @@ OPTIONS
 
             Remet à zéro le chronomètre interne, dont la valeur peut être
             affichée avec l'option [[``-chrono``]].
+
+....  ``-n-times <étiquette> <n>``
+
+            Répète n-1 fois l’exécution à partir de l’étiquette indiquée,
+            de sorte que l’exécution soit faite n fois au total. Si n<1,
+            cette option est sans effet.
+
+            Les étiquettes peuvent être placées au sein de la liste des
+            paramètres avec le symbole ``@``, et ne peuvent être que des
+            entiers strictement positifs. L'étiquette ``0`` est
+            prédéfinie : elle est implicitement placée au début de la
+            liste des paramètres (et donc peut être utilisée pour répéter
+            l'exécution depuis le début). Il y a également une étiquette
+            spéciale ``-`` qui est à la position de l'instruction
+            précédente.
+
+            Plutôt qu'un entier, ``n`` peut valoir ``-``, auquel cas la
+            répétition ne s'arrêtera que lorsque la pile sera vide (ce
+            qui permet donc de consommer tous les graphes sur la pile).
+
+            Ex : gengraph cycle 10 stable 9 @1 \
+                   -id 1 -dup cycle 10 sum* 2 -extract 1 stable 9 sum* 2 \
+                   -n-times 1 9 -discard union* 10
 
 ....  ``-quit``
 

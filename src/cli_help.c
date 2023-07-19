@@ -118,17 +118,24 @@ void OpenHtmlHelp(cstring anchor)
 }
 
 
+cmd_string GetCliSectionStr(void)
+/* Renvoie la concaténation des paramètres pointés par CLI.argsStack. */
+{
+  cmd_string str;
+  int pos = sprintf(str.s, "%s", CLI.argv[CLI.argsStack[0]]);
+  for (int num = 1; num < CLI.argsStackLen; ++num) {
+    pos += sprintf(str.s + pos, " %s", CLI.argv[CLI.argsStack[num]]);
+  }
+  return str;
+}
+
 void HelpOnSection(void)
 /*
   Cherche dans le manuel la section enregistrée dans CLI.argsStack,
   qui doit contenir au moins un élément.
 */
 {
-  parser_buf headingToFind;
-  int posOut = sprintf(headingToFind.s, "%s", CLI.argv[CLI.argsStack[0]]);
-  for (int num = 1; num < CLI.argsStackLen; ++num) {
-    posOut += sprintf(headingToFind.s + posOut, " %s", CLI.argv[CLI.argsStack[num]]);
-  }
+  cmd_string headingToFind = GetCliSectionStr();
   parser_buf idToFind = gen_id(headingToFind.s); // on filtre les titres avec gen_id() avant de les comparer
   if (SETT.htmlHelp) {
     OpenHtmlHelp(idToFind.s);
@@ -175,14 +182,10 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
 {
   ++CLI.curArgNum;
   if (desc == NULL || desc[0] == '\0') desc = "(non précisé)";
-  if (CLI.curArgNum >= CLI.argc || streq(CLI.argv[CLI.curArgNum], "?")) {
-    if (CLI.curArgNum >= CLI.argc) {
-      Error(GGERR_MISSING_PARAMETER_SEE_HELP, desc);
-    } else {
-      Error(GGERR_PARAMETER_HAS_NO_HELP_SECTION, CLI.curArg);
-    }
-    HelpOnSection();
-    exit(EXIT_FAILURE);
+  if (CLI.curArgNum >= CLI.argc) {
+    FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, desc);
+  } else if (streq(CLI.argv[CLI.curArgNum], "?")) {
+    FatalErrorSeeHelp(GGERR_PARAMETER_HAS_NO_HELP_SECTION, CLI.curArg);
   }
   CLI.curArg = CLI.argv[CLI.curArgNum];
   if (toScan.ptr != NULL) {
@@ -191,9 +194,7 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
     sprintf(format, "%s %%n", toScan.format);
     int nbRead = sscanf(CLI.curArg, format, toScan.ptr, &pos);
     if (nbRead < 1 || pos < strlen(CLI.curArg)) {
-      Error(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, desc);
-      HelpOnSection();
-      exit(EXIT_FAILURE);
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, desc);
     }
   }
   return CLI.curArg;

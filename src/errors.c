@@ -24,6 +24,8 @@ void Error(int errorCode, ...)
       "paramètre ``%s`` manquant. Voici l'aide correspondante.",
     [GGERR_INVALID_VALUE_SEE_HELP] =
       "valeur invalide ``%s`` pour le paramètre ``%s``. Voici l'aide correspondante.",
+    [GGERR_INVALID_VALUES_SEE_HELP] =
+      "valeurs invalides ``%s`` pour les paramètres ``%s``. Voici l'aide correspondante.",
     [GGERR_INVALID_PARAMETER] =
       "paramètre incorrect.",
     [GGERR_INVALID_RANGE] =
@@ -44,8 +46,12 @@ void Error(int errorCode, ...)
       "signature incorrecte dans le paramètre de ``-xy surface``.",
     [GGERR_INVALID_CHRONO_NUM] =
       "numéro de chronomètre incorrect.",
+    [GGERR_INVALID_LABEL] =
+      "nom d'étiquette ``%s`` invalide, doit être un entier entre 1 et %d.",
+    [GGERR_UNDEFINED_LABEL] =
+      "étiquette ``@%d`` non définie.",
     [GGERR_TOO_MANY_PARAMETERS] =
-      "nombre de paramètres trop grand.",
+      "nombre de paramètres trop grand pour ``%s``.",
     [GGERR_INT_ABOVE_INT_MAX] =
       "l'entier ne doit pas dépasser ``INT_MAX`` (%s fourni).",
     [GGERR_NONGRAPHICAL_DEGREES_SEQ] =
@@ -56,6 +62,10 @@ void Error(int errorCode, ...)
       "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
     [GGERR_FOR_CHECK_NOT_FOR_ALGO] =
       "``-algo %s`` n'existe pas, cet algorithme ne peut être exécuté qu'avec ``-check``.",
+    [GGERR_NEGATIVE_ID] =
+      "les identifiants doivent être des entiers positifs (``%d`` fourni).",
+    [GGERR_NONEXISTENT_ID] =
+      "identifiant ``%d`` demandé, mais aucune requête ne le porte.",
 
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",
@@ -76,7 +86,7 @@ void Error(int errorCode, ...)
     [GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH] =
       "le graphe doit être simple et non orienté, essayez ``-check info``.",
     [GGERR_NOT_GEOMETRIC_GRAPH] =
-      "option définie seulement pour les graphes géométriques.",
+      "option ``%s`` définie seulement pour les graphes géométriques.",
     [GGERR_NO_COORDINATES_IN_GRAPH] =
       "tableau de coordonnées inexistant.",
     [GGERR_NO_EDGE_IN_GRAPH] =

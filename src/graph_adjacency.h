@@ -17,14 +17,6 @@
 #define RET_a(X)     do { Q->a=(X); return 0; } while(false)
 #define RET_error(X) do { Q->error=(X); return 1; } while (false)
 
-/*
-#include <boost/preprocessor/control/if.hpp>
-#define RET_n(X)     BOOST_PP_IF(0,                                     \
-                                 do { return Q->n=0; } while(false),          \
-                                 do { Q->n=(X); if(Q->n<1) Q->n=0; return 0; } while (false) \
-                                 )
-*/
-
 
 // codes pour la fonction SortInt()
 enum {
@@ -130,43 +122,31 @@ inline double dist_ij(query const* Q)
 }
 
 double distgone(query const* Q, int i, int p, int k, double w);
-
 double func1(double k, void const* n);
-
 double Minimize(double (*f)(double, void const*), void *info, double ax, double bx, double tol);
 
-
 int* Dyck(int* R, int n, int k, int code);
-
 int NextPermutation(int* P, int n, int const *C);
-
 int NextSet(int* S, int n, int k);
-
 int NextArrangement(int* S, int* P, int n, int k);
-
 int* NextPart(int* S, int n, int s, int* C);
-
 int* NextIntPartition(int* S, int n, int* t);
-
 int* RandomIntPartition(int* S, int n);
 
-
 int SetCmp(int *T1, int *T2, int n1, int n2);
-
 int SetSearch(int u, int const* T, int n, int sort);
-
 int Binom(int n, int k);
-
 int *SortInt(int* T, int* R, int n, int a, int* m, int code);
-
 graph* Subdivision(graph* H, int n, int code);
 
-
 int free_pos(query* Q);
-int free_rep(query* Q);
 
 int adjacency_rep(query* Q);
 int graph_rep(query* Q);
+int free_rep(query* Q);
+
+void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d, cstring f);
+void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d);
 
 
 #endif

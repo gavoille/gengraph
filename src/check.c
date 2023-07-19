@@ -72,7 +72,7 @@ void Check(query const* Q)
   } break;
 
   case CHECK_INVLINEGRAPH: {
-    if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, "-check invlinegraph");
+    if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, GetCliSectionStr().s);
     CHECK.G = RootOfLineGraph(GRAPH.GF, !(CHECK.variant.i & 1));
     if (CHECK.G == NULL) CHECK.G = new_graph(0);
   } break;
@@ -201,7 +201,6 @@ void Check(query const* Q)
     */
     if(!InitWeights(GRAPH.GF,IW_GEO)) FatalError(GGERR_NOT_GEOMETRIC_GRAPH);
     else{
-      //TopChrono(0);
       int u,v,w,a,b,x,um,vm,z;
       double sv,sw,dw,dv,tv,t,d,s=0;
       double dm,tm,sm=-1;
@@ -236,7 +235,6 @@ void Check(query const* Q)
         }
       }
       free(order);
-      //printf("%s\n",TopChrono(0));
       free_param_bellman(p);
 
       printf("maximum stretch: %lf",s);
@@ -520,8 +518,11 @@ void Check(query const* Q)
     if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
-    if(k<1) FatalError(GGERR_INVALID_PARAMETER); // k=0: valeur impossible
-    if(CHECK.variant.i) printf("- variant: %d\n",CHECK.variant.i);
+    if(k<1) { // k=0: valeur impossible
+      cmd_string kStr; sprintf(kStr.s, "%d", k);
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
+    }
+    if(CHECK.variant.i!=0) printf("- variant: %d\n",CHECK.variant.i);
     bar();
 
     // construit, teste, puis libère les tables
@@ -538,8 +539,11 @@ void Check(query const* Q)
     if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
-    if(k<1) FatalError(GGERR_INVALID_PARAMETER); // il faut k>0
-    if(CHECK.variant.i) printf("- variant: %d\n",CHECK.variant.i);
+    if(k<1) { // il faut k>0
+      cmd_string kStr; sprintf(kStr.s, "%d", k);
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
+    }
+    if(CHECK.variant.i!=0) printf("- variant: %d\n",CHECK.variant.i);
     bar();
 
     // construit, teste, puis libère les tables
@@ -557,7 +561,10 @@ void Check(query const* Q)
     if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
-    if(k<1) FatalError(GGERR_INVALID_PARAMETER); // il faut k>0
+    if(k<1) { // il faut k>0
+      cmd_string kStr; sprintf(kStr.s, "%d", k);
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
+    }
     bar();
 
     // construit, teste, puis libère les tables
@@ -571,8 +578,11 @@ void Check(query const* Q)
 
     // paramètre
     double t=CHECK.param->d[0]; // t=paramètre (exposant du RPLG)
-    if((CHECK.variant.i<2)&&(0<t)&&(t<2)) FatalError(GGERR_INVALID_PARAMETER); // valeurs impossibles
-    if((CHECK.variant.i==2)&&(t<1)) FatalError(GGERR_INVALID_PARAMETER); // valeurs impossibles
+    if(((CHECK.variant.i<2)&&(0<t)&&(t<2)) || // valeurs impossibles
+        ((CHECK.variant.i==2)&&(t<1))) {
+      cmd_string valsStr; sprintf(valsStr.s, "%d %lg", CHECK.variant.i, t);
+      FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, valsStr.s, "v t"); // valeurs impossibles
+    }
     printf("- parameter: %g\n",t);
     bar();
 
@@ -588,7 +598,10 @@ void Check(query const* Q)
     // paramètre
     int k=CHECK.param->i[0]; // k=paramètre
     printf("- parameter: %d\n",k); // ici k>=0, toujours
-    if(k<0) FatalError(GGERR_INVALID_PARAMETER); // k=0 est possible
+    if(k<0) { // k=0 est possible
+      cmd_string kStr; sprintf(kStr.s, "%d", k);
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
+    }
     bar();
 
     // construit, teste, puis libère les tables
@@ -605,7 +618,10 @@ void Check(query const* Q)
     if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
     k=min(k,GRAPH.GF->n); // pas plus que le nombre de sommets
     printf("- parameter: %d\n",k); // ici k>=1, toujours
-    if(k<=0) FatalError(GGERR_INVALID_PARAMETER); // k<=0: valeur impossible
+    if(k<1) { // k<=0: valeur impossible
+      cmd_string kStr; sprintf(kStr.s, "%d", k);
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
+    }
     bar();
 
     // construit, teste, puis libère les tables
@@ -619,7 +635,9 @@ void Check(query const* Q)
 
   free(CHECK.param);
 
-  if (GRAPH.GF != Q->G) free_graph(GRAPH.GF), GRAPH.GF = NULL;
+  if (GRAPH.GF != Q->G) {
+    free_graph(GRAPH.GF), GRAPH.GF = NULL;
+  }
 
   CHECK = (check_info){ // réinitialise les paramètres pour une éventuelle prochaine sollicitation
     .hash = H_PRIME,

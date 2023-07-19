@@ -18,15 +18,17 @@ enum {
 
 // Permet d'initialiser les structures utilisées pour optimiser les appels successifs à QUERY_ADJ
 #define INIT_OPTIM(...) \
-  NALLOC(struct optim, optim, 1); \
-  *optim = (struct optim){ __VA_ARGS__ }; \
-  Q->data = optim;
+  do { \
+    NALLOC(struct optim, optim, 1); \
+    *optim = (struct optim){ __VA_ARGS__ }; \
+    Q->data = optim; \
+  } while (false)
 
 
 int graphopaux(query * Q);
 
 
-// Fonctions d'adjacence utilisées par plusieurs autres.
+// Fonctions d'adjacence utilisées par plusieurs autres
 adjacency_t loaded, gabriel;
 
 

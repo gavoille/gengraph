@@ -5,7 +5,7 @@
 #include "graph.h"
 
 
-/* Structure de données pour le BFS */
+// Structure de données pour le BFS
 typedef struct {
   int root;  // racine ou source du BFS.
   int radius;// excentricité du sommet source.
@@ -59,7 +59,7 @@ void free_param_bfs(param_bfs* X);
 param_bfs *bfs(graph const* G, int source, param_bfs* X);
 
 
-/* Structure de données pour le DFS */
+// Structure de données pour le DFS
 typedef struct{
   int nc; // nc=nombre de composantes connexes du graphe
   int na; // na=nombre de sommets d'articulation (ou cut-vertex)
@@ -76,7 +76,7 @@ void free_param_dfs(param_dfs* X);
 param_dfs *dfs(graph const* G, int source, param_dfs *X);
 
 
-/* Pour Bellman-Ford */
+// Pour Bellman-Ford
 typedef struct param_bellman {
   int n;        // nombre de sommets du graphe
   int source;   // source
@@ -90,15 +90,16 @@ typedef struct param_bellman {
   double wmin; // pour appels multiples, poids minimum > 0
 } param_bellman;
 
-// Pour la génération des poids des arêtes. On pourrait faire un
-// RANDOM dans [a,b]. Si le graphe est géométrique, on pourrait de
-// manière générale prendre toutes les façons de générer des points en
-// 2D produites par par -xy et prendre la norme entre les extrémités
-// des arêtes.
+/*
+  Pour la génération des poids des arêtes. On pourrait faire un RANDOM dans [a,b].
+  Si le graphe est géométrique, on pourrait de manière générale prendre toutes les
+  façons de générer des points en 2D produites par par -xy et prendre la norme
+  entre les extrémités des arêtes.
+*/
 enum {
   IW_UNW,  // graphe valué uniformément
   IW_GEO,  // graphe euclidien
-  IWPOS,  // IW_UNW ou IW_GEO suivant la valeur de SETT.pos
+  IWPOS,   // IW_UNW ou IW_GEO suivant la valeur de SETT.pos
   IW_R01,  // valuation aléatoires dans [0,1]
 };
 

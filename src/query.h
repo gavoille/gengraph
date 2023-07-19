@@ -34,7 +34,6 @@ typedef int adjacency_t(query*);
 */
 struct query {
   // éléments principaux pour le générateur
-  // TODO : peut-être mettre adj directement dans G ? Voir graph.h.
   adjacency_t *adj; // fonction d'adjacence
   int genMode; // une valeur GENMODE_*
   int genProd; // union de valeurs GENPROD_*
@@ -42,6 +41,9 @@ struct query {
   // informations accessoires, pour l'interface
   cstring gName; // nom du graphe donné sur la ligne de commande
   unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
+
+  // pour identifier la requête au sein de la pile
+  int id;
 
   // utilisé par les fonctions d'adjacence et le générateur
   bool directed; // graphe orienté ou non (non par défaut)
@@ -140,12 +142,9 @@ enum {
 };
 
 
-query *new_query(void);
-query *clone_query(query const *Q);
-void free_query(query* Q);
-
-void name_vector(string S, const int* R, int n, cstring sep, cstring par, int d, cstring f);
-void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d);
+query * new_query(void);
+query * clone_query(query const * Q);
+void free_query(query * Q);
 
 
 #endif

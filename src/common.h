@@ -69,6 +69,12 @@
 */
 #define ARRAY_SIZE(...) (sizeof(__VA_ARGS__) / sizeof(*(__VA_ARGS__)))
 
+/*
+  Permet d'éviter d'écrire à la main la longueur de chaines de caractères
+  constantes. Par exemple, STRING_LEN("texte") vaut 5.
+*/
+#define STRING_LEN(str) (sizeof(str) / sizeof(*(str)) - 1)
+
 
 /*
   Alloue à la variable T un tableau de n>=0 valeurs du type de

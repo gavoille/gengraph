@@ -309,7 +309,7 @@ int fdrg(query* Q)
 {
   if(Q->code==QUERY_INIT){
     int c=Q->param[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
-    if((c&1)||(c<0)) RET_error(GGERR_INVALID_PARAMETER); // il faut un nombre paires de valeurs
+    if((c&1)||(c<0)) RET_error(GGERR_INVALID_PARAMETER); // il faut un nombre pair de valeurs
     Q->n=graphical(Q->param+1,c/2); // Q->n=nombre de sommets
     if(Q->n<0) RET_error(GGERR_NONGRAPHICAL_DEGREES_SEQ); // erreur: séquence non graphique
     TEST_n(); // fin si graphe vide (si n=0)

@@ -145,7 +145,7 @@ static query * GraphConfigAlkane(void)
       goto alk1Done;
     }
   }
-  if (!streq(typeArg, "n")) FatalError(GGERR_INVALID_PARAMETER);
+  if (!streq(typeArg, "n")) FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, "n");
   typeVal = ALK_NOR;
 alk1Done:
 
@@ -489,7 +489,12 @@ query * ParseGraphArgs(void)
       double t; NextArg("t", "%lf", &t);
       free(Q->param);
       Q->param = power_law_seq(n, t, NULL);
-      if (Q->param == NULL) FatalError(GGERR_INVALID_PARAMETER);
+      if (Q->param == NULL) {
+        cstring prevArg = CLI.argv[CLI.curArgNum - 1];
+        char vals[strlen(prevArg) + strlen(CLI.curArg) + 2];
+        sprintf(vals, "%s %s", prevArg, CLI.curArg);
+        FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, vals, "n t");
+      }
       if (Q->param[0] + 1 < PARMAX) REALLOC(Q->param, PARMAX);
     })
   GRAPH_ALIAS(cubic, fdrg, ((2, 3), 1, 1))

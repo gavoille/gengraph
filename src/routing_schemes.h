@@ -5,7 +5,7 @@
 #include "path_finding.h"
 
 
-/* scénario pour l'option "-check routing" */
+// scénario pour l'option "-check routing"
 typedef struct {
   int mode,u,v,dist;
   double stretch;
@@ -19,7 +19,7 @@ extern routing_scenario SCENARIO;
 typedef int (*rt_length)(int, int, void*);
 
 
-/* structure de données pour la table de routage d'un sommet */
+// structure de données pour la table de routage d'un sommet
 typedef struct {
   int n;      // taille des listes
   int *node;  // liste de sommets
@@ -29,7 +29,7 @@ typedef struct {
 } table;
 
 
-/* tables de routage globales pour rs_cluster() */
+// tables de routage globales pour rs_cluster()
 typedef struct {
   int n; // pour libérer les n tables
   table **B; // les boules
@@ -42,7 +42,7 @@ typedef struct {
 } rs_cluster_tables;
 
 
-/* tables de routage globales pour rs_dcr() */
+// tables de routage globales pour rs_dcr()
 
 typedef struct { // structure "boule-contiguë" spécifique au schéma AGMNT
   int d;    // distance entre u et v
@@ -65,7 +65,7 @@ typedef struct {
 } rs_dcr_tables;
 
 
-/* tables de routage pour rs_tzrplg() */
+// tables de routage pour rs_tzrplg()
 typedef struct {
   table **B; // boules
   table **L; // landmarks
@@ -74,7 +74,7 @@ typedef struct {
 } rs_tzrplg_tables;
 
 
-/* tables de routage pour rs_bc() */
+// tables de routage pour rs_bc()
 typedef struct {
   int nbfs; // taille de L
   param_bfs **L; // liste des BFS;
@@ -83,7 +83,7 @@ typedef struct {
 } rs_bc_tables;
 
 
-/* tables de routage pour rs_hdlbr() */
+// tables de routage pour rs_hdlbr()
 typedef struct {
   table **B; // boules
   table **L; // landmarks

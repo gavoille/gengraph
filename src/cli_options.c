@@ -32,25 +32,54 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-html") {
     SETT.htmlHelp = true;
 
-  // Autres
-
+  // Contrôle du flux d'instructions
+  } CASE_ARG("-n-times") {
+    int pos = CLI.curArgNum;
+    cstring label = NextArg("label");
+    int beg = CLI.lastInstrPos, labelNum = -1, posInArg = -1;
+    sscanf(label, "%d %n", &labelNum, &posInArg);
+    if (posInArg >= strlen(label) && 0 <= labelNum && labelNum <= ARRAY_SIZE(CLI.labelsPos)) {
+      beg = labelNum == 0 ? 1 : CLI.labelsPos[labelNum - 1];
+      if (beg <= 0) {
+        FatalError(GGERR_UNDEFINED_LABEL, labelNum);
+      }
+    } else if (!streq(label, "-")) {
+      FatalError(GGERR_INVALID_LABEL, label, ARRAY_SIZE(CLI.labelsPos));
+    }
+    void ParseArgs(int begin, int end);
+    if (streq(NextArg("n"), "-")) {
+      while (CLI_Q.cur > 0) {
+        ParseArgs(beg, CLI.curArgNum);
+      }
+    } else {
+      --CLI.curArgNum;
+      int n; NextArg("n", "%d", &n);
+      for (int i = 1; i < n; ++i) {
+        ParseArgs(beg, pos);
+      }
+    }
+    CLI.curArgNum = pos + 2;
   } CASE_ARG("-quit") {
     CustomWarning("arrêt brutal causé par l'option -quit.");
     exit(EXIT_SUCCESS);
 
+  // Gestion du temps
   } CASE_ARG("-chrono-reset") {
     TopChrono(4);
   } CASE_ARG("-chrono") {
     printf("Valeur du chronomètre : %s\n", TopChrono(-4));
 
+  // Réglages pour la génération des graphes
   } CASE_ARG("-seed") {
     NextArg("s", "%d", &SETT.seed);
     srandom(SETT.seed);
+  } CASE_ARG("-pos") {
+    NextArg("b", "%d", &SETT.pos);
+
+  // Options de rendu
 
   } CASE_ARG("-width") {
     NextArg("m", "%d", &SETT.width); SETT.width = max(0, SETT.width);
-  } CASE_ARG("-pos") {
-    NextArg("b", "%d", &SETT.pos);
   } CASE_ARG("-label") {
     NextArg("b", "%d", &SETT.label);
   } CASE_ARG("-header") {
@@ -153,20 +182,26 @@ bool ParseQueryMiscOptions(query * Q)
 
   if (false) {
 
-  } CASE_ARG("-not") {
-    Q->not = !Q->not;
-  } CASE_ARG("-permute") {
-    Q->permute = true;
+  } CASE_ARG("-variant") {
+    Q->variant.s = NextArg("v");
+  } CASE_ARG("-id") {
+    NextArg("id", "%d", &Q->id);
+    if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
+  } CASE_ARG("-fast") {
+    Q->genMode = GENMODE_LIST;
   } CASE_ARG("-directed") {
     Q->directed = true;
     Q->loop = 1;
   } CASE_ARG("-undirected") {
     Q->directed = false;
     Q->loop = 0;
-  } CASE_ARG("-fast") {
-    Q->genMode = GENMODE_LIST;
+
   } CASE_ARG("-loop") {
     NextArg("p", "%d", &Q->loop);
+  } CASE_ARG("-not") {
+    Q->not = !Q->not;
+  } CASE_ARG("-permute") {
+    Q->permute = true;
   } CASE_ARG("-delv") {
     double p; NextArg("p", "%lf", &p);
     if (p < 0) {
@@ -186,8 +221,6 @@ bool ParseQueryMiscOptions(query * Q)
     NextArg("n", "%d", &Q->star);
   } CASE_ARG("-apex") {
     NextArg("n", "%d", &Q->apex);
-  } CASE_ARG("-variant") {
-    Q->variant.s = NextArg("v");
 
   } CASE_ARG("-norm") {
     SETT.norm = str_pos_in(NextArg("ℓ"), {
@@ -281,18 +314,28 @@ bool ParseStackOptions(void)
 
   // Manipulation de la pile
   } CASE_ARG("-discard") {
-    int n; NextArg("n", "%d", &n);
-    while (n > 0 && CLI_Q.cur >= 0) {
-      free_query(CLI_Q.stack[CLI_Q.cur]);
-      --n;
-      --CLI_Q.cur;
-    }
+    free_query(CLI_Q.stack[CLI_Q.cur]);
+    --CLI_Q.cur;
   } CASE_ARG("-dup") {
     ++CLI_Q.cur;
     if (CLI_Q.cur >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, CLI.curArgNum, CLI.curArg);
     }
     CLI_Q.stack[CLI_Q.cur] = clone_query(CLI_Q.stack[CLI_Q.cur - 1]);
+    CLI_Q.stack[CLI_Q.cur]->id = -1;
+  } CASE_ARG("-extract") {
+    int id; NextArg("id", "%d", &id);
+    if (id < 0) FatalError(GGERR_NEGATIVE_ID, id);
+    int i = CLI_Q.cur;
+    while (CLI_Q.stack[i]->id != id) {
+      --i;
+      if (i <= 0) FatalError(GGERR_NONEXISTENT_ID, id);
+    }
+    query * Q = CLI_Q.stack[i];
+    for (; i < CLI_Q.cur; ++i) {
+      CLI_Q.stack[i] = CLI_Q.stack[i + 1];
+    }
+    CLI_Q.stack[CLI_Q.cur] = Q;
 
   // Exécution de requête
   } CASE_ARG_IN("-gen", "-genc") {
@@ -306,11 +349,13 @@ bool ParseStackOptions(void)
     adjacency_t loaded;
     Q2->adj = loaded;
     Q2->gName = Q->gName;
+    Q2->seed = Q->seed;
+    Q2->id = Q->id;
     Q2->directed = Q->directed;
     Q2->loop = Q->loop;
     free_query(Q);
     Q2->G = GRAPH.GF;
-    if (streq(CLI.curArg, "-genc")) {
+    if (streq(CLI.curArg + STRING_LEN("-gen"), "c")) {
       Q2->genMode = GENMODE_INITONLY;
     }
     CLI_Q.stack[CLI_Q.cur] = Q2;

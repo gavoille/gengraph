@@ -145,9 +145,7 @@ static void GenEvenMore(query * Q)
   Génère les sommets et arêtes supplémentaires demandés par les options -star et -apex.
   FIXME : Le système est bancal pour les sommets : ils ne sont pas ajoutés aux champs
   généraux de GRAPH mais seulement dans un champ NEXTRA.
-  Une solution plus maintenable serait d’avoir des graphes stars* et apex* prenant en
-  entrée la fonction d’adjacence du graphe précédent et rajoutant les sommets et arêtes
-  voulus (comme pour union* et cie).
+  Une solution plus maintenable serait d’avoir des graphes opérations star* et apex*.
 */
 {
   int vNum = Q->n;
