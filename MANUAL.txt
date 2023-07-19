@@ -1,4 +1,4 @@
-GenGraph v6.0a (juin 2023) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.0a (juillet 2023) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/sylchiron/gengraph]]]
 
 
@@ -30,7 +30,7 @@ DESCRIPTION
 
          Ex : gengraph
               gengraph -html -help
-              gengraph -list | grep "^ " | sort
+              gengraph -list | grep '^ ' | sort
               gengraph -not ?
               gengraph -xy unique ?
               gengraph tree ?
@@ -66,7 +66,7 @@ DESCRIPTION
 
          Exécution d'algorithme sur un graphe.
 
-         Ex : gengraph load-str "0->1->2->0" -check bfs 0
+         Ex : gengraph load-str '0->1->2->0' -check bfs 0
               gengraph tutte | gengraph -filter - diameter p
               gengraph linial 7 3 -check kcolorsat 3 | glucose -model
 
@@ -149,12 +149,17 @@ DESCRIPTION
          manière simplifiée comment utiliser le logiciel. Mais, plus
          généralement :
 
-         • les paramètres sont lus et traités les uns après les autres,
-           de sorte que chaque paramètre peut impacter le traitement des
-           suivants mais pas des précédents ;
-         • chaque graphe à construire est placé au sommet d'une /'/pile
-           de requêtes/'/, traitée en notation polonaise inversée (façon
-           Forth) ;
+         • chaque paramètre donné à GenGraph sur la ligne de commande est
+           soit un début d'instruction soit un paramètre de
+           l'instruction ;
+         • une instruction est soit un type de graphe à construire (nom
+           et paramètres), soit une option (commençant par ``-``) ;
+         • ces instructions sont lues et traitées l'une après l'autre,
+           ainsi chacune peut impacter le traitement des suivants mais
+           pas celui des précédents ;
+         • chaque instruction de graphe à construire est placée au sommet
+           d'une /'/pile de requêtes/'/, traitée en notation polonaise
+           inversée (façon Forth) ;
          • les effets des options de la section [[REQUÊTES]] ci-dessous
            s'appliquent aux graphes au sommet de la pile (principalement
            /'/le/'/ graphe au sommet, mais parfois plusieurs) ;
@@ -280,7 +285,7 @@ OPTIONS
               gengraph ? arbre
               gengraph ktree ?
               gengraph ? hedron | tee
-              gengraph ? planaire | sed "s,\x1B\\\[[0-9;]*[a-zA-Z]\,,g" > planaires.txt
+              gengraph ? planaire | sed 's,\x1B\\\[[0-9;]*[a-zA-Z]\,,g' > planaires.txt
 
          La dernière commande supprime les codes ANSI de formatage du manuel
          prévus pour le terminal, et enregistre le résultat dans un fichier.
@@ -299,7 +304,7 @@ OPTIONS
 
          Tout comme pour [[``-help``]], ``less`` est sollicité.
 
-         Ex : gengraph -list | grep "^ " | sort
+         Ex : gengraph -list | grep '^ ' | sort
 
          Cette commande fournit la liste de tous les graphes disponibles,
          triés par ordre alphabétique.
@@ -586,11 +591,10 @@ OPTIONS
             Un graphe sera alors fourni en sortie dans tous les cas (et
             donc même si le graphe en entrée n'est pas un graphe adjoint).
 
-            Le triangle (graphe complet K₃, cycle C₃) est le seul graphe
-            adjoint à avoir plusieurs graphes racines : lui-même et la
-            griffe ([[claw]]). Les graphes ayant un seul graphe racine
-            ont notamment la propriété de ne pas contenir la griffe comme
-            graphe induit.
+            Le [[triangle]] est le seul graphe adjoint à avoir plusieurs
+            graphes racines : lui-même et la griffe ([[claw]]). Les
+            graphes ayant un seul graphe racine ont notamment la propriété
+            de ne pas contenir la griffe comme graphe induit.
 
 ....  ``-check [variant <v>] <mode> [<paramètres>]``
 
@@ -1086,6 +1090,23 @@ OPTIONS
                L'algorithme de routage de u à v consiste simplement à
                router dans l'arbre de L qui minimise la distance de u à v.
 
+....  ``-maincc``
+
+         Raccourci pour ``[[-algo maincc]] [[-fast]]``.
+
+....  ``-id <id>``
+
+         Donne au graphe l'identifiant ``id``, qui doit être un entier
+         positif. Plusieurs graphes peuvent avoir le même identifiant,
+         mais alors il est impossible de les distinguer, ou bien le
+         graphe le plus proche du sommet de la pile masque les autres.
+
+....  ``-extract <id>``
+
+         Va chercher dans la pile le premier graphe ayant l'identifiant
+         ``id`` (voir [[``-id``]]), et le pousse jusqu'au sommet de la
+         pile.
+
 ....  ``-discard``
 
          Supprime le graphe au sommet de la pile.
@@ -1137,10 +1158,6 @@ OPTIONS
          ``-dup``, ``-output``, ``-maincc`` et l'affichage final)
          travaillant tous sur la liste d'adjacence.
 
-....  ``-maincc``
-
-         Raccourci pour ``[[-algo maincc]] [[-fast]]``.
-
 ....  ``-output <fichier>``
 
          Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
@@ -1168,7 +1185,7 @@ OPTIONS
          suivants sur la ligne de commande ne sont pas traités.
 
          Avec ``-visu``, le nom du fichier est déterminé par la variable
-         d'environnement ``GENGRAPH_VISU``, par défaut ``g.pdf``.
+         d'environnement ``GENGRAPH_VISU``, ou par défaut ``g.pdf``.
 
    RÉGLAGES COMMUNS
 
@@ -1460,7 +1477,7 @@ OPTIONS
             fonction f(G,P) est vraie ssi G est vide (en pratique
             |G|-|P|<3 suffit) ou s'il existe deux sommets x,y de G où y
             n'est pas dans P tels que pour tout chemin Q entre x et y
-            dans G "compatible" avec P (c'est-à-dire P et Q
+            dans G « compatible » avec P (c'est-à-dire P et Q
             s'intersectent en exactement un segment) on a les deux
             conditions suivantes : (1) il n'y a pas d'arête entre les
             sommets de P\Q et de G\(Q∪P) ; et (2) pour toute composante
@@ -1501,7 +1518,7 @@ OPTIONS
             disjoints, c'est-à-dire C n'intersecte pas C', alors seule
             une des expressions f(C∪Q,Q) ou f(C'∪Q',Q') peut être
             fausse, pas les deux. Dit autrement, les composantes de u et
-            v ne peuvent pas être "lourdes" (=0) toutes les deux en même
+            v ne peuvent pas être « lourdes » (=0) toutes les deux en même
             temps. Et donc, si le code de u est 0, celui de v est
             1. Notons que le code de u et v égale à 1 est compatible
             avec cette règle.
@@ -1528,11 +1545,11 @@ OPTIONS
             treewidth 3 il suffit de savoir si G contient l'un des 4
             mineurs suivants :
 
-            !!! echo "[0]"  > F; ./gengraph clique 5 >> F
-                echo "[1]" >> F; ./gengraph wagner >> F
-                echo "[2]" >> F; ./gengraph prism 5 >> F
-                echo "[3]" >> F; ./gengraph hajos >> F; echo "0-1-2-0" >> F
-                cat G |./gengraph -filter F minor-inv - -format no
+            !!! echo '[0]'  > F; gengraph clique 5 >> F
+                echo '[1]' >> F; gengraph wagner >> F
+                echo '[2]' >> F; gengraph prism 5 >> F
+                echo '[3]' >> F; gengraph hajos >> F; echo '0-1-2-0' >> F
+                cat G | gengraph -filter F minor-inv - -format no
 
 ....     ``-filter <F> tw2``
 
@@ -1781,7 +1798,7 @@ OPTIONS
           /!\Attention :/!\ l'ajout d'attributs d'arêtes peut provoquer
           la création de multi-arêtes.
 
-          Ex : gengraph tree 20 -dot attr "0 [color=red]; 0--1 [color=blue];" -visu
+          Ex : gengraph tree 20 -dot attr '0 [color=red]; 0--1 [color=blue];' -visu
 
 ....  ``-pos <b>``
 
@@ -2151,14 +2168,25 @@ OPTIONS
             liste des paramètres (et donc peut être utilisée pour répéter
             l'exécution depuis le début). Il y a également une étiquette
             spéciale ``-`` qui est à la position de l'instruction
-            précédente.
+            précédente et permet donc de répéter seulement celle-ci.
 
             Plutôt qu'un entier, ``n`` peut valoir ``-``, auquel cas la
             répétition ne s'arrêtera que lorsque la pile sera vide (ce
             qui permet donc de consommer tous les graphes sur la pile).
 
-            Ex : gengraph cycle 10 stable 9 @1 \
-                   -id 1 -dup cycle 10 sum* 2 -extract 1 stable 9 sum* 2 \
+            Ex : gengraph cycle 10 -n-times - 10 sum* 10 -visu
+                 gengraph cycle 10 stable 9 @1 \
+                     -id 1 -dup cycle 10 sum* 2 -extract 1 stable 9 sum* 2 \
+                   -n-times 1 9 -discard union* 10
+                 gengraph cycle 10 stable 5 @1 \
+                     -id 1 -dup -id 2 -dup load-str 0-10 sum* 2 \
+                     -extract 2 stable 5 cycle 10 sum* 3 union* 2 \
+                     -extract 1 stable 10 sum* 2 \
+                   -n-times 1 9 -discard union* 10
+                 gengraph cycle 10 stable 5 @1 \
+                     -id 1 -dup -id 2 -dup load-str 5-0-13 sum* 2 \
+                     -extract 2 stable 5 path 9 sum* 3 union* 2 \
+                     -extract 1 stable 9 sum* 2 \
                    -n-times 1 9 -discard union* 10
 
 ....  ``-quit``
@@ -3864,25 +3892,26 @@ GRAPHES
 
 ....  cycle n (= ring n 1 .)
 
-         Cycle à n sommets.
+         Cycle à n sommets C_{n}.
 
 ....  triangle (= ring 3 1 .)
 
-         Graphe complet K₃, cycle à 3 sommets.
+         Graphe complet K₃ ([[complete]]), [[cycle]] C₃.
 
 ....  torus p q (= grid -p -q .)
 
-         Tore à p x q sommets.
+         Tore à p × q sommets.
 
 ....  stable n (= ring n .)
 ....  empty n (= ring n .)
 
-         Stable à n sommets.
+         Stable, graphe vide à n sommets.
 
 ....  clique n (= ring n . -not)
 ....  complete n (= ring n . -not)
 
-         Graphe complet à n sommets.
+         Graphe complet à n sommets K_{n}, c'est-à-dire dont tous les
+         sommets sont universels, connectés deux à deux.
 
 ....  bipartite p q (= rpartite p q .)
 

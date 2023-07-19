@@ -24,12 +24,18 @@ query * clone_query(query const * Q)
   NALLOC(query, Q2, 1);
   *Q2 = *Q;
 
-  if (Q->pos != NULL) ALLOCZ(Q2->pos, Q2->n, Q->pos[_i]);
+  if (Q->pos != NULL) {
+    ALLOC(Q2->pos, Q2->n);
+    memcpy(Q2->pos, Q->pos, Q2->n * sizeof(*Q2->pos));
+  }
 
   ALLOC(Q2->param, Q2->paramLen);
   memcpy(Q2->param, Q->param, Q2->paramLen * sizeof(*Q2->param));
   ALLOC(Q2->dparam, PARMAX);
   memcpy(Q2->dparam, Q->dparam, PARMAX * sizeof(*Q2->dparam));
+  if (Q->QparamLen > 0) {
+    ALLOCZ(Q2->Qparam, Q2->QparamLen, clone_query(Q->Qparam[_i]));
+  }
 
   if (Q->G != NULL) Q2->G = GraphCopy(Q->G);
 
