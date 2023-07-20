@@ -477,12 +477,12 @@ query * ParseGraphArgs(void)
       NextArg("b", "%d", &SETT.Ymesh);
       Q->param[0] = SETT.Xmesh * SETT.Ymesh; // nombre de sommets
       CheckProba(Q->dele = 1. - atof(NextArg("p"))); // proba existence arête
-      SETT.norm = NORM_L1;
+      Q->norm = NORM_L1;
     })
   GRAPH_ALIAS(hudg, udg, ((), 1, .pos = true, .XYtype = XY_HYPER), { // paramétrage à revoir
       NextArg("r", "%lf", &Q->dparam[0]);
       SETT.XYpower = Q->dparam[0];
-      SETT.norm = NORM_HYPER;
+      Q->norm = NORM_HYPER;
     })
   GRAPH_ALIAS(plrg, bdrg, (()), {
       int n; NextArg("n", "%d", &n);

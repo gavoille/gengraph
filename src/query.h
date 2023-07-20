@@ -10,8 +10,8 @@
   ayant un nombre de paramètres fixés.
   À ce jour, le graphe kakutami_7x+1 a 62 paramètres.
 
-  TODO : maintenant que le code est factorisé, on ne devrait plus
-  avoir besoin de cette constante.
+  TODO : maintenant que le code est factorisé, on ne devrait plus avoir
+  besoin de cette constante et on devrait simplement allouer au besoin.
 */
 #define PARMAX 64
 
@@ -60,13 +60,6 @@ struct query {
   double redirect; // proba de rediriger une arête
   int star, apex; // paramètres de -star et -apex
 
-  // pour un appel particulier
-  int code; // code QUERY_* correspondant à l'énumération ci-dessous
-  int i, j; // paire/couple de sommets interrogé
-    // TODO : utiliser plutôt une structure telle que « couple »
-    /* TODO : i et j sont parfois modifiés par les fonctions pour faire un autre appel, c'est déroutant,
-       au lieu de ça on devrait carrément copier rapidement la requête */
-
   // utilisé seulement par les fonctions d'adjacence
   /*
     Les paramètres du graphe, param[] et dparam[], sont des tableaux de taille PARMAX,
@@ -83,8 +76,16 @@ struct query {
     cstring s;
     int i;
   } variant; // paramètre obtenu par l'option -variant
+  int norm, normPoly; // norme pour les graphes géométriques ; nombre de côtés pour une norme polygonale
 
-  // données en retour des fonctions d'adjacence
+  // pour un appel particulier
+  int code; // code QUERY_* correspondant à l'énumération ci-dessous
+  int i, j; // paire/couple de sommets interrogé
+    // TODO : utiliser plutôt une structure telle que « couple »
+    /* TODO : i et j sont parfois modifiés par les fonctions pour faire un autre appel (« effet de bord »),
+       c'est déroutant, au lieu de ça on devrait carrément copier rapidement la requête */
+
+  // données remises par les fonctions d'adjacence
   /* TODO : mettre cela dans une structure, et adopter la mode du « query const * ».
      Deux possibilités : soit la structure est mutable (pointeur vers non constant),
      soit on a une structure enveloppe (peu recommandable), soit on définit un type union

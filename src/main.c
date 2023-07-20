@@ -16,8 +16,6 @@
 
 settings SETT = {
     .vertex0 = -1,
-    .norm = NORM_L2,
-    .normPoly = 3,
     .format = F_simple,
     .width = 12,
 

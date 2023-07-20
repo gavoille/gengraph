@@ -290,11 +290,11 @@ OPTIONS
          La dernière commande supprime les codes ANSI de formatage du manuel
          prévus pour le terminal, et enregistre le résultat dans un fichier.
 
-         /!\Attention :/!\ Le caractère ``?`` est un méta-caractère
+         /!\Attention :/!\ Le caractère ``?`` est un métacaractère
          pour la plupart des interpréteurs de commandes. Il risque d'être
          remplacé par des noms de fichiers d'un seul caractère s'il y en a
          dans le répertoire en cours. Pour éviter cela, il faut échapper
-         le méta-caractère en écrivant ``\?`` ou ``'?'``.
+         le métacaractère en écrivant ``\?`` ou ``'?'``.
 
 ....  ``-list``
 
@@ -486,6 +486,35 @@ OPTIONS
          Demande la variante ``v`` du graphe à générer. Ce paramètre
          est utilisé par certaines classes de graphes, par exemple
          [[tree_part]]. La valeur par défaut est v=0.
+
+....  ``-norm <ℓ> [<paramètres>]``
+
+         Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
+         distance entre deux points du plan) pour l'adjacence de
+         certains graphes géométriques (dont udg, gabriel, rng, nng…).
+         Par défaut, c'est la norme euclidienne qui est utilisée. Les
+         valeurs possibles pour ℓ sont :
+
+          • L1      →  |x|+|y|, distance de Manhattan
+          • L2      →  √(x²+y²), norme euclidienne
+          • Lmax    →  max{|x|,|y|}
+          • Lmin    →  min{|x|,|y|}
+          • poly p  →  distance polygonale de paramètre p
+          • hyper   →  distance hyperbolique
+
+         Il s'agit de pseudo-norme (ou pseudo-distance) puisque par
+         exemple la norme "Lmin" ne vérifie pas l'inégalité
+         triangulaire. La norme polygonale est le rayon du cercle
+         inscrit dans le polygone régulier convexe à p côtés contenant
+         (x,y), le polygone étant centré en (0,0) et orienté de façon à
+         avoir son côté le plus à droit vertical. Ainsi "poly 4"
+         correspond à la norme "Lmax". Une valeur de p<3 est interprétée
+         comme p=+∞ ce qui correspond à la norme euclidienne.
+
+         /!\Attention :/!\ La norme "poly p" n'est pas toujours symétrique,
+         lorsque p est impair par exemple. La norme (ou distance) hyperbolique
+         n'est définie que pour des points du disque ouvert unité centré
+         en (0,0).
 
 ....  ``-algo [variant <v>] <mode> [<paramètres>]``
 
@@ -1835,35 +1864,6 @@ OPTIONS
               gengraph petersen -label 1 -dot len 2 -visu
               gengraph gabriel 30 -pos 0 -label 1 -visu
               gengraph gabriel 30 -label -3 -dot scale 4 -xy round 2 -visu
-
-....  ``-norm <ℓ> [<paramètres>]``
-
-         Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
-         distance entre deux points du plan) pour l'adjacence de
-         certains graphes géométriques (dont udg, gabriel, rng, nng…).
-         Par défaut, c'est la norme euclidienne qui est utilisée. Les
-         valeurs possibles pour ℓ sont :
-
-          • L1      →  |x|+|y|, distance de Manhattan
-          • L2      →  √(x²+y²), norme euclidienne
-          • Lmax    →  max{|x|,|y|}
-          • Lmin    →  min{|x|,|y|}
-          • poly p  →  distance polygonale de paramètre p
-          • hyper   →  distance hyperbolique
-
-         Il s'agit de pseudo-norme (ou pseudo-distance) puisque par
-         exemple la norme "Lmin" ne vérifie pas l'inégalité
-         triangulaire. La norme polygonale est le rayon du cercle
-         inscrit dans le polygone régulier convexe à p côtés contenant
-         (x,y), le polygone étant centré en (0,0) et orienté de façon à
-         avoir son côté le plus à droit vertical. Ainsi "poly 4"
-         correspond à la norme "Lmax". Une valeur de p<3 est interprétée
-         comme p=+∞ ce qui correspond à la norme euclidienne.
-
-         /!\Attention :/!\ La norme "poly p" n'est pas toujours symétrique,
-         lorsque p est impair par exemple. La norme (ou distance) hyperbolique
-         n'est définie que pour des points du disque ouvert unité centré
-         en (0,0).
 
 ....  ``-xy <option> [<paramètres>]``
 

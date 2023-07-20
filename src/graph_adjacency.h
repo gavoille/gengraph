@@ -47,18 +47,18 @@ enum {
 };
 
 
-inline double Norme_dxy(double dx, double dy)
+inline double Norme_dxy(query const* Q, double dx, double dy)
 /*
   Calcule la longueur du vecteur de coordonnées (dx,dy) selon la norme
-  définie par SETT.norm. Renvoie NORM_FAIL si aucune norme n'a été trouvée
+  définie par Q->norm. Renvoie NORM_FAIL si aucune norme n'a été trouvée
   (ce qui en principe ne devrait jamais arriver).
 
   Principe pour le calcul de NORM_POLY: On considère un polygone
   convexe régulier centré sur l'origine de cercle inscrit de rayon
   unité et orienté de sorte que son côté le plus à droit soit
   vertical. Ce côté est numéroté 0, les autres successivement en
-  tournant vers la gauche 1,2,...,(SETT.normPoly)-1. Notez que
-  SETT.normPoly>=3. Tout d'abord on cherche le numéro i du côté du
+  tournant vers la gauche 1,2,...,(Q->normPoly)-1. Notez que
+  Q->normPoly>=3. Tout d'abord on cherche le numéro i du côté du
   polygone qui est coupé par la demi-droite D partant de l'origine et
   passant par le point (x,y). Soit a l'angle de la droite D. L'angle
   inférieur du côté i juste en dessous de D est i*p0-p0/2, où p0 est
@@ -80,13 +80,13 @@ inline double Norme_dxy(double dx, double dy)
   la différence des points.
 */
 {
-  switch(SETT.norm){
+  switch(Q->norm){
   case NORM_L1:   return (dx+dy);       // norme L1
   case NORM_L2:   return hypot(dx,dy);  // norme L2
   case NORM_LMAX: return max(dx,dy);    // norme Lmax
   case NORM_LMIN: return min(dx,dy);    // norme Lmin
   case NORM_POLY:;                      // norme polygonale
-    double const p0=M_2xPI/SETT.normPoly;    // NB: ici SETT.normPoly>=3
+    double const p0=M_2xPI/Q->normPoly;    // NB: ici Q->normPoly>=3
     double const a=atan2(dy,dx);
     return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
   case NORM_HYPER: return 2*atanh(hypot(dx,dy)); // norme hyperbolique
@@ -97,7 +97,7 @@ inline double Norme_dxy(double dx, double dy)
 inline double dist_ij(query const* Q)
 /*
   Calcule la distance entre les points (Q->pos[Q->i].x,Q->pos[Q->i].y)
-  et (Q->pos[Q->j].x,Q->pos[Q->j].y) selon la norme définie par SETT.norm
+  et (Q->pos[Q->j].x,Q->pos[Q->j].y) selon la norme définie par Q->norm
   (voir Norme_dxy).  Il faut faire attention que la norme n'est pas
   toujours symétrique en i et j, comme pour NORM_POLY avec p impair.
 
@@ -109,7 +109,7 @@ inline double dist_ij(query const* Q)
   valeur renvoyée peut-être négative.
 */
 {
-  if(SETT.norm==NORM_HYPER){
+  if(Q->norm==NORM_HYPER){
     double const
       u=Q->pos[Q->i].x*Q->pos[Q->i].x+Q->pos[Q->i].y*Q->pos[Q->i].y,
       v=Q->pos[Q->j].y*Q->pos[Q->j].x+Q->pos[Q->j].y*Q->pos[Q->j].y,
@@ -117,8 +117,8 @@ inline double dist_ij(query const* Q)
       dy=Q->pos[Q->i].y-Q->pos[Q->j].y;
     return acosh(1+2*(dx*dx+dy*dy)/(1-u*u)/(1-v*v));
   }
-  return Norme_dxy(fabs(Q->pos[Q->i].x-Q->pos[Q->j].x),
-                   fabs(Q->pos[Q->i].y-Q->pos[Q->j].y));
+  return Norme_dxy(Q,fabs(Q->pos[Q->i].x-Q->pos[Q->j].x),
+                     fabs(Q->pos[Q->i].y-Q->pos[Q->j].y));
 }
 
 double distgone(query const* Q, int i, int p, int k, double w);

@@ -3,7 +3,7 @@
 #include "query_xy.h"
 
 
-/* Utilisé en interne par les macros PARAM et PARAM_FIXED */
+// Utilisé en interne par les macros PARAM et PARAM_FIXED
 
 enum { TYPE_INT, TYPE_DOUBLE, TYPE_BOOL, TYPE_STR };
 
@@ -66,7 +66,7 @@ void ParseXYArgs(void)
   /*
     - name = mot-clé de la ligne de commande
     - type = type XY correspondant (éventuellement rien)
-    - params = liste de paramètres (voir PARAM ci-dessus)
+    - params = liste de paramètres (voir PARAM() ci-dessus)
     - ... = instructions supplémentaires
   */
   #define XY_CONF(name, type, params, ...) \

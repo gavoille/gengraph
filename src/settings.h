@@ -11,8 +11,6 @@ typedef struct {
   int shift;     // début de la numérotation des sommets (utilisé en interne par -output-sum et par -filter rename)
   bool pos;      // vrai ssi -pos
   int label;     // option -label : affichage des labels des sommets
-  int norm;      // norme pour les graphes géométriques : L2 par défaut
-  int normPoly;  // nombre de côtés de la norme polygonale
   int format;    // type de la sortie, par défaut le format standard
   bool header;   // par défaut pas de préambule
   int width;     // nb maximum d'arêtes ou de sommets isolés affichés par ligne

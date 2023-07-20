@@ -223,15 +223,15 @@ bool ParseQueryMiscOptions(query * Q)
     NextArg("n", "%d", &Q->apex);
 
   } CASE_ARG("-norm") {
-    SETT.norm = str_pos_in(NextArg("ℓ"), {
+    Q->norm = str_pos_in(NextArg("ℓ"), {
         [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LMAX] = "Lmax", [NORM_LMIN] = "Lmin",
         [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
       });
-    if (SETT.norm < 0) {
+    if (Q->norm < 0) {
       FatalError(GGERR_UNKNOWN_PARAMETER, "-norm", CLI.curArg);
-    } else if (SETT.norm == NORM_POLY) {
-      NextArg("p", "%d", &SETT.normPoly);
-      if (SETT.normPoly < 3) SETT.norm = NORM_L2;
+    } else if (Q->norm == NORM_POLY) {
+      NextArg("p", "%d", &Q->normPoly);
+      if (Q->normPoly < 3) Q->norm = NORM_L2;
     }
 
   } else {

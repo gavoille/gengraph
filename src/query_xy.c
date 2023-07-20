@@ -15,7 +15,7 @@ double PosAspect(query const* Q)
 /*
   Donne le coefficient par lequel les positions Q->pos vont
   être multipliées pour le format dot pour permettre une taille de
-  sommets raisonable par rapport à la longueur des arêtes. On tient
+  sommets raisonnable par rapport à la longueur des arêtes. On tient
   compte de Q->n et de SETT.boxX et SETT.boxY.
 */
 {

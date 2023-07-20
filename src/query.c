@@ -1,4 +1,5 @@
 #include "query.h"
+#include "query_xy.h"
 
 
 query * new_query(void)
@@ -7,8 +8,9 @@ query * new_query(void)
   *Q = (query){
     .genProd = GENPROD_OUTPUT,
     .id = -1,
-    .i = -1, .j = -1,
     .paramLen = PARMAX,
+    .norm = NORM_L2, .normPoly = 3,
+    .i = -1, .j = -1,
     .n = -1, .a = -1,
   };
 
