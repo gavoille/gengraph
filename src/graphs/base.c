@@ -120,25 +120,21 @@ int ring(query* Q)
   Q->param[2..k+2]=cordes c_i
 */
 {
-  struct optim {
-    bool * chords;
-  };
-
   int const t=Q->param[0]+1, n=Q->param[1];
 
   switch(Q->code){
 
-  case QUERY_INIT: {
-    NALLOC(bool, chords, n);
-    memset(chords, 0, n*sizeof(*chords));
-    for(int u=2;u<t;u++) chords[(Q->param[u]%n+n)%n]=true;
-    INIT_OPTIM(chords);
+  case QUERY_INIT:
+    for(int u=2;u<t;u++) Q->param[u]=(Q->param[u]%n+n)%n; // première valeur positive
     RET_n(n);
-  }
 
-  case QUERY_ADJ: {
-    struct optim * optim = Q->data;
-    RET_a( optim->chords[((Q->j-Q->i)%n+n)%n] || (!Q->directed && optim->chords[((Q->i-Q->j)%n+n)%n])? 1 : 0 );
+  case QUERY_ADJ:{
+    bool const b=!Q->directed;
+    for(int u=2;u<t;u++){
+      if(Q->j==((Q->i+Q->param[u])%n)) RET_a(1);
+      if(b && (Q->i==((Q->j+Q->param[u])%n))) RET_a(1);
+    }
+    RET_a(0);
   }
 
   case QUERY_GRAPH:{

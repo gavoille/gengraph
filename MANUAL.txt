@@ -13,11 +13,10 @@ USAGE
 DESCRIPTION
 
       Génère et traite des graphes. Ceux-ci sont conçus à partir du nom
-      d'une classe de graphes adjointe d'éventuels paramètres
-      (typiquement le nombre de sommets ; voir la section [[GRAPHES]]),
-      et peuvent subir diverses opérations et être écrits dans des
-      fichiers (ou la sortie standard) dans un format texte simple ou
-      un format graphique.
+      d'une classe de graphes le plus souvent adjointe de paramètres
+      (typiquement le nombre de sommets), et peuvent subir diverses
+      opérations et être écrits dans des fichiers (ou la sortie standard)
+      dans un format texte simple ou un format graphique.
 
       Grâce au formatage de son manuel, la commande met à disposition un
       système d'aide assez complet. Celui-ci utilise UTF-8 pour les
@@ -2158,8 +2157,8 @@ OPTIONS
 ....  ``-n-times <étiquette> <n>``
 
             Répète n-1 fois l’exécution à partir de l’étiquette indiquée,
-            de sorte que l’exécution soit faite n fois au total. Si n<1,
-            cette option est sans effet.
+            de sorte que l’exécution soit faite n fois au total. Si n<2,
+            cette option n'a pas d'effet.
 
             Les étiquettes peuvent être placées au sein de la liste des
             paramètres avec le symbole ``@``, et ne peuvent être que des
@@ -4659,14 +4658,14 @@ GRAPHES
 ....  not*
 
          Complémentaire simple (c-à-d sans boucles), comme avec
-         ``[[-not]] [[-loop 0]]``.
+         ``[[-not]] [[-loop]] 0``.
 
 ....  not-wl*
 
          Complémentaire autorisant les boucles, comme avec ``[[-not]]``.
          En particulier, si le graphe en entrée n'a aucune boucle, chaque
          sommet du graphe en sortie en aura une. Avec un graphe non
-         orienté, on ne les verra qu'en utilisant [[``-loop 1``]].
+         orienté, on ne les verra qu'en utilisant ``[[-loop]] 1``.
 
          « wl » dans le nom signifie « with loops ».
 
