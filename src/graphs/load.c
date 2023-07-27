@@ -13,7 +13,7 @@ int loaded(query * Q)
   switch (Q->code) {
   case QUERY_INIT: {
     assert(Q->G != NULL);
-    SortGraphIfNeeded(Q->G); // tri pour que GraphHasArc() utilise la recherche dichotomique
+    SortGraphIfNeeded(Q->G); // pour optimisation de QUERY_ADJ
     INIT_OPTIM();
     RET_n(Q->G->n);
   }
@@ -47,7 +47,7 @@ int loaded(query * Q)
     return 0;
 
   case QUERY_END:
-    free_graph(Q->G), Q->G = NULL; // TODO : vraiment utile ?
+    free_graph(Q->G), Q->G = NULL;
     return 0;
   }
 
@@ -64,9 +64,26 @@ int load(query * Q)
 */
 {
   if (Q->code == QUERY_INIT) {
-    Q->G = (Q->param[0] == 1 ? String2Graph : Path2Graph)(Q->sparam, 34); // remplit Q->G à partir du fichier ou du texte
+    Q->G = (Q->param[0] == 1 ? String2Group : Path2Group)(Q->sparam, GCONV_AUTO_SHIFT | GCONV_SINGLE_GRAPH).G;
     if (!Q->G->sym) Q->directed = true; // si le graphe est asymétrique
   }
 
   return loaded(Q);
+}
+
+
+int graphgroup_load(query * Q)
+{
+  graph_group GG = (Q->param[0] == 1 ? String2Group : Path2Group)(Q->sparam, GCONV_AUTO_SHIFT).GG;
+  Q->QparamLen = GG.n;
+  ALLOC(Q->Qparam, GG.n);
+  for (int i = 0; i < GG.n; ++i) {
+    query * subQ = new_query();
+    subQ->adj = &loaded;
+    subQ->gName = Q->gName;
+    subQ->id = GG.g[i].id;
+    subQ->G = GG.g[i].G;
+    Q->Qparam[i] = subQ;
+  }
+  return 0;
 }

@@ -2,11 +2,12 @@
 #define GENGRAPH_FILTERS_H
 
 
-#include "graph.h"
+#include "graph_conv.h"
+#include "query.h"
 
 
 // fonction de test sur un graphe
-typedef int ftest_t(graph* G);
+typedef bool ftest_t(query * Q);
 
 
 ftest_t ftest_minus, ftest_minus_id, ftest_unique, ftest_minor, ftest_minor_inv,
@@ -17,7 +18,7 @@ ftest_t ftest_minus, ftest_minus_id, ftest_unique, ftest_minor, ftest_minor_inv,
   ftest_radius, ftest_girth, ftest_diameter,
   ftest_hyper, ftest_tw, ftest_tw2, ftest_rename;
 
-void ApplyFilter(int code, int index);
+void ApplyFilter(bool invert, int index);
 
 
 typedef struct {
@@ -25,10 +26,11 @@ typedef struct {
   bool printVal;   // vrai ssi on doit afficher la valeur du paramètre
   ftest_t * ftest; // fonction du filtre à appliquer
   union {
-    int i[PARAMSIZE]; // taille arbitraire pour éviter les avertissements
-    graph * G;        // (la vraie taille dépend de l'allocation)
+    int i[PARAMSIZE]; // taille arbitraire pour éviter les avertissements (la vraie taille dépend de l'allocation)
+    graph * G;
+    graph_group GG;
   } * param;
-  graph * family;
+  graph_group GG;
 } filter_query;
 
 extern filter_query FILTER;

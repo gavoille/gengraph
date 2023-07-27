@@ -10,7 +10,7 @@ graph* new_graph(int n)
 */
 {
   NALLOC(graph,G,1);
-  *G = (graph){ .m = -1, .id = -1, .sym = true, .int1 = -1 };
+  *G = (graph){ .m = -1, .sym = true, .int1 = -1 };
 
   if(n>0){
     G->n=n;
@@ -67,10 +67,8 @@ graph* new_fullgraph(int n)
 
 void free_graph(graph* G)
 /*
-  Libère G et tous ses tableaux. Dans le cas d'une famille G, chaque
-  graphe est aussi libéré (de manière récursive). Attention ! il faut
-  que chaque G->L[u] et G->W[u] soit alloué s'ils sont non nuls (à
-  cause du FREE2).
+  Libère G et tous ses tableaux. Attention ! il faut que chaque
+  G->L[u] et G->W[u] soit alloué ou à NULL (à cause du FREE2).
 */
 {
   if(G==NULL) return;
@@ -82,8 +80,6 @@ void free_graph(graph* G)
   free(G->pos);
   FREE2(G->L,G->n);
   FREE2(G->W,G->n);
-  for(int i=0;i<G->f;i++) free_graph(G->G[i]);
-  free(G->G);
   free(G);
 }
 
@@ -93,20 +89,13 @@ extern inline void AddEdge(graph * G, int u, int v);
 
 
 long SizeOfGraph(graph const* G)
-/*
-  Donne la taille mémoire (nombre d'octets) utilisé par le graphe G
-  (ou une famille de graphe).
-*/
+/* Donne la taille mémoire (nombre d'octets) utilisé par le graphe G. */
 {
-  int u;
   int const n=G->n;
-  long t=sizeof(*G) + 2*n*sizeof(int); // taille de G->L et G->d
-  if(G->W) t += n*sizeof(*(G->W)); // ajoute G->W
-  if(G->pos!=NULL) t += n*sizeof(*G->pos); // ajoute G->W
-  for(u=0;u<n;u++) t += G->d[u]*sizeof(int);
-  if(G->f==0) return t; // cas d'un graphe simple
-
-  for(u=0;u<G->f;u++) t += SizeOfGraph(G->G[u]);
+  long t=sizeof(*G) + n*sizeof(*G->d) + n*sizeof(*G->L);
+  if(G->W!=NULL) t += n*sizeof(*G->W);
+  if(G->pos!=NULL) t += n*sizeof(*G->pos);
+  for(int u=0;u<n;u++) t += G->d[u]*sizeof(**G->L);
   return t;
 }
 
@@ -123,22 +112,22 @@ int CountEdges(graph* G)
 {
   int m=G->m;
   if(m<0){
-    int i;
+    assert(G->sym);
     int const n=G->n;
-    for(i=m=0;i<n;i++) m += G->d[i];
+    m=0;
+    for(int i=0;i<n;i++) m += G->d[i];
     G->m=(m>>=1);
   }
   return m;
 }
 
-int Degree(graph const* G, int max)
+int ExtremeDegree(graph const* G, bool max)
 /*
-  Renvoie le degré maximum (si max=1) ou minimum (si max=0) d'un
-  graphe G. On renvoie -1 si G est NULL, n'a pas de sommet ou est une
-  famille de graphes.
+  Renvoie le degré maximum (si max vrai) ou minimum (sinon) d'un
+  graphe G. On renvoie -1 si G est NULL ou n'a pas de sommet.
 */
 {
-  if((G==NULL)||(G->n<=0)||(G->f>0)) return -1;
+  if((G==NULL)||(G->n<=0)) return -1;
   int const n=G->n;
   int i=1,d=G->d[0];
   if(max) for(;i<n;i++) d=max(d,G->d[i]);

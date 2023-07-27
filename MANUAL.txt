@@ -2147,7 +2147,8 @@ OPTIONS
 ....  ``-chrono``
 
             Affiche la valeur du chronomètre interne, indiquant le temps
-            processeur utilisé par l'application.
+            écoulé depuis le lancement de l'application ou la dernière
+            instruction [[``-chrono-reset``]].
 
 ....  ``-chrono-reset``
 
@@ -4575,20 +4576,25 @@ GRAPHES
 
          Ex : gengraph farkas -34 -label 1 -visu
 
-   GRAPHES PAR DESCRIPTION
+   GRAPHES DEPUIS FICHIER
 
 ....  load <fichier>[:<sélecteur>]
 ....  loadc <fichier>[:<sélecteur>]
 
          Graphe défini à partir du fichier ``fichier``, ou de l'entrée
          standard si ``fichier`` vaut ``-``. Si le fichier contient un
-         groupe de graphes, alors il est possible d'utiliser la variante
-         ``<fichier>:<sélecteur>`` pour ne charger que les graphes
-         correspondants. Seul le premier graphe chargé est conservé.
-         Le fichier doit être au format simple, et les sommets numérotés
+         groupe de graphes, alors seul le premier est chargé, et son
+         identifiant n'est pas conservé. Si un sélecteur est spécifié
+         (voir [[``-filter``]] pour le format) et que le fichier contient
+         un groupe de graphes, le graphe chargé est le premier du fichier
+         qui fait partie de la sélection.
+
+         Le fichier doit être au format simple, avec les sommets numérotés
          par des entiers positifs. Les caractères situés sur une ligne
          après ``//`` sont ignorés, ce qui permet de mettre des
-         commentaires.
+         commentaires. Ce graphe active l'option [[``-directed``]] si
+         ``fichier`` contient au moins un arc, auquel cas l'option
+         ``-undirected`` n'aura pas d'effet.
 
          Le temps et l'espace nécessaires au chargement des graphes sont
          linéaires. Cependant, pour la génération à proprement parler du
@@ -4616,16 +4622,28 @@ GRAPHES
          ``a--b;a--c;``.
 
          Notez que la suite d'options ``load <fichier> -fast [[-format]] dot-<type>``
-         permet de convertir ``fichier`` au format ``type`` souhaité. Ce graphe
-         active l'option [[``-directed``]] si ``fichier`` contient au moins un
-         arc. Dans ce cas, l'option ``-undirected`` n'aura pas d'effet.
+         permet de convertir ``fichier`` au format ``type`` souhaité.
 
 ....  load-str <description>
 
          Graphe défini par sa description au format simple (qui doit bien sûr
-         être échappée avec des guillemets sur la ligne de commande).
+         être échappée avec des guillemets sur la ligne de commande), comme
+         avec [[load]].
 
          Ex : gengraph load-str "0-1-(2 3 4) 0-5-4-4-6 7 8" -loop 1
+
+....  load+ <fichier>[:<sélecteur>]
+
+         Graphes de ``fichier``, éventuellement filtrés par ``sélecteur``.
+         Tous les graphes du fichier sont chargés en mémoire et placés sur
+         la pile. Voir [[load]] pour plus d'informations. Contrairement à
+         ce qui se produit avec load, les identifiants des graphes sont
+         repris.
+
+....  load-str+ <description>
+
+         Comme [[load+]], mais à partir d'une description fournie en
+         paramètre comme avec [[load-str]].
 
    GRAPHES OPÉRATIONS
 

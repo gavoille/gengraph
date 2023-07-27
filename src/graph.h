@@ -15,13 +15,12 @@ typedef struct { int i, j; } couple; // un couple d'indices
 typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un long)
 
 
-// graphe ou famille de graphes
+// graphe
 /* TODO : en vue de faire de GenGraph une bibliothèque, cette structure devrait être
    la plus légère possible et proposer différentes manières de lire le graphe :
    fonction isAdj(i, j, data), fonction nextArc(data), listes d'adjacence, matrice d'adjacence, autres données... */
 typedef struct graph graph;
 struct graph {
-  int id;     // numéro du graphe, utilisé dans les familles de graphes ; TODO : utiliser celui de query
   int n;      // nb de sommets, <0 si non défini
   int m;      // nb d'arêtes (calculé à quelques endroits), <0 si non défini
   int *d;     // d[u]=degré du sommet u
@@ -30,11 +29,6 @@ struct graph {
   bool sym;   // vrai ssi les listes d'adjacence du graphe sont symétriques (voir GraphMainInfo())
   double **W; // W[u][i]=poids du i-ème voisin du sommet u, i=0...d[u]-1
   point *pos; // tableau de positions des sommets (graphe géométrique)
-
-  // pour les familles de graphes
-  // TODO : utiliser à la place une structure séparée contenant des requêtes
-  int f;      // nombre de graphes de la famille, =0 si graphe normal
-  graph **G;  // G[i]=i-ème graphe de la famille, i=0..f-1
 
   // les champs suivants sont utilisés pour communiquer des valeurs
   // ou des résultats à travers les appels de fonctions
@@ -78,7 +72,7 @@ inline void DegresZero(graph* G)
 { memset(G->d,0,G->n*sizeof(*G->d)); }
 
 int CountEdges(graph* G);
-int Degree(graph const* G, int max);
+int ExtremeDegree(graph const* G, bool max);
 
 void GraphRealloc(graph* G, int const* D);
 

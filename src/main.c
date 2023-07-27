@@ -70,7 +70,6 @@ void ParseOperationArgs(void)
 void ParseArgs(int begin, int end)
 {
   for (CLI.curArgNum = begin; CLI.curArgNum < end; ++CLI.curArgNum) {
-    int initialPos = CLI.curArgNum;
     CLI.curArg = CLI.argv[CLI.curArgNum];
     CheckHelp(0);
 
@@ -104,19 +103,31 @@ void ParseArgs(int begin, int end)
       CLI.labelsPos[labelNum - 1] = CLI.curArgNum;
 
     } else { // nom de graphe
-      if (CLI_Q.cur + 1 >= Q_STACK_LEN) {
-        FatalError(GGERR_QUERY_STACK_FULL, CLI.curArgNum, CLI.curArg);
-      }
       query * Q = ParseGraphArgs();
       if (Q == NULL) {
-        FatalError(GGERR_UNKNOWN_GRAPH_FAMILY, CLI.argv[CLI.argsStack[0]]); // nom de graphe non reconnu
+        FatalError(GGERR_UNKNOWN_GRAPH_CLASS, CLI.argv[CLI.argsStack[0]]); // nom de graphe non reconnu
       }
       Q->gName = CLI.argv[CLI.argsStack[0]];
-      ++CLI_Q.cur;
-      CLI_Q.stack[CLI_Q.cur] = Q;
+      if (!Q->isGroup) {
+        if (CLI_Q.cur + 1 >= Q_STACK_LEN) {
+          FatalError(GGERR_QUERY_STACK_FULL, CLI.argsStack[0], CLI.argv[CLI.argsStack[0]]);
+        }
+        ++CLI_Q.cur;
+        CLI_Q.stack[CLI_Q.cur] = Q;
+      } else {
+        Q->adj(Q);
+        if (CLI_Q.cur + Q->QparamLen >= Q_STACK_LEN) {
+          FatalError(GGERR_QUERY_STACK_FULL, CLI.argsStack[0], CLI.argv[CLI.argsStack[0]]);
+        }
+        memcpy(CLI_Q.stack + CLI_Q.cur + 1, Q->Qparam, Q->QparamLen * sizeof(*CLI_Q.stack));
+        CLI_Q.cur += Q->QparamLen;
+        free(Q->Qparam), Q->Qparam = NULL;
+        Q->QparamLen = 0;
+        free_query(Q);
+      }
     }
 
-    CLI.lastInstrPos = initialPos;
+    CLI.lastInstrPos = CLI.argsStack[0];
   }
 }
 

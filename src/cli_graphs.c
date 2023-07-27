@@ -34,6 +34,7 @@ typedef struct {
   int loop;
   bool negate, pos;
   int XYtype;
+  bool isGroup;
 } GraphConfig;
 
 
@@ -102,9 +103,10 @@ static query * PutGraphConfig(GraphConfig conf)
   }
   }
 
-  if (conf.directed) Q->directed = true;
-  if (conf.loop != 0) Q->loop = conf.loop;
-  if (conf.negate) Q->not = !Q->not;
+  Q->directed = conf.directed;
+  Q->loop = conf.loop;
+  Q->not = conf.negate;
+  Q->isGroup = conf.isGroup;
 
   if (conf.pos) SETT.pos = true;
   if (conf.XYtype != XY_NONE) SETT.XYtype = conf.XYtype;
@@ -213,12 +215,14 @@ query * ParseGraphArgs(void)
 
   if (false);
 
-  // Graphes externes
+  // Graphes depuis fichier
   GRAPH_CONF(load, ((0), PARAMS_LOAD))
   GRAPH_ALIAS(loadc, load, ((0), PARAMS_LOAD), {
       Q->genMode = GENMODE_INITONLY;
     })
   GRAPH_ALIAS(load-str, load, ((1), PARAMS_LOAD))
+  GRAPH_ALIAS(load+, graphgroup_load, ((0), PARAMS_LOAD, .isGroup = true))
+  GRAPH_ALIAS(load-str+, graphgroup_load, ((1), PARAMS_LOAD, .isGroup = true))
 
   // Graphes de base
     // 0 paramètre utilisateur

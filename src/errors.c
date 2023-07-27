@@ -14,7 +14,7 @@ void Error(int errorCode, ...)
       "option ``%s`` non reconnue.",
     [GGERR_UNKNOWN_PARAMETER] =
       "paramètre de ``%s`` non reconnu : ``%s``.",
-    [GGERR_UNKNOWN_GRAPH_FAMILY] =
+    [GGERR_UNKNOWN_GRAPH_CLASS] =
       "le terme ``%s`` ne correspond à aucun nom de graphe.",
     [GGERR_REQUIRES_GRAPH] =
       "``%s`` requiert un graphe précédent.",
@@ -110,7 +110,7 @@ void Error(int errorCode, ...)
     [GGERR_WRONG_INPUT_AT_END] =
       "mauvais format de la description : un délimiteur n'est pas fermé à la fin.",
     [GGERR_INVALID_GRAPH_GROUP_FORMAT] =
-      "format de famille de graphes invalide.",
+      "format de groupe de graphes invalide.",
     [GGERR_NO_GRAPH_FOUND] =
       "graphe(s) non trouvé(s).",
     [GGERR_NON_ASCII_PRINTABLE_DATA] =

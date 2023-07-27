@@ -29,10 +29,6 @@ int fcmp_profile(int *const *P, int *const *Q)
   return 0;
 }
 
-int fcmp_graphid(graph *const *P, graph *const *Q)
-/* Compare les identifiants de deux graphes. */
-{ return intcmp((*P)->id, (*Q)->id); }
-
 int fcmp_stretch(triplet const *P, triplet const *Q)
 /*
   Compare les ratios P.x/P.y et Q.x/Q.y, dans le cas de ratios

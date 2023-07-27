@@ -38,7 +38,9 @@ static int PutFilterConfig(FilterConfig conf)
     break;
 
   case PARAMS_GRAPH:
-    FILTER.param->G = Path2Graph(NextArg("F2 ou H"), conf.graphFlags);
+    graph_or_group_t GorGG = Path2Group(NextArg("F2 ou H"), conf.graphFlags);
+    if (conf.graphFlags & GCONV_SINGLE_GRAPH) FILTER.param->G = GorGG.G;
+    else FILTER.param->GG = GorGG.GG;
     break;
   }
 
@@ -48,9 +50,9 @@ static int PutFilterConfig(FilterConfig conf)
 
 void ParseFilterArgs(void)
 {
-  cstring familyPath = NextArg("famille");
-  CheckHelp(1); // on autorise à demander directement l'aide sur un filtre au lieu d'exiger préalablement une famille
-  FILTER.family = Path2Graph(familyPath, 2); // lit une famille ou un graphe
+  cstring groupPath = NextArg("group");
+  CheckHelp(1); // on autorise à demander directement l'aide sur un filtre au lieu d'exiger préalablement un groupe
+  FILTER.GG = Path2Group(groupPath, GCONV_AUTO_SHIFT).GG;
 
   NextArg("test"); // va sur le paramètre <test> (dans -filter <F> <test>)
 
@@ -146,7 +148,10 @@ void ParseFilterArgs(void)
   int argIndex = PutFilterConfig(conf);
   ApplyFilter(retCode, argIndex);
 
-  if (conf.paramsType == PARAMS_GRAPH) free_graph(FILTER.param->G);
+  if (conf.paramsType == PARAMS_GRAPH) {
+    if (conf.graphFlags & GCONV_SINGLE_GRAPH) free_graph(FILTER.param->G);
+    else free_graph_group(FILTER.param->GG);
+  }
   free(FILTER.param), FILTER.param = NULL;
 
   SETT.shift = 0;

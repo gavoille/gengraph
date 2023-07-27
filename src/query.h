@@ -34,7 +34,7 @@ typedef int adjacency_t(query*);
 */
 struct query {
   // éléments principaux pour le générateur
-  adjacency_t *adj; // fonction d'adjacence
+  adjacency_t * adj; // fonction d'adjacence
   int genMode; // une valeur GENMODE_*
   int genProd; // union de valeurs GENPROD_*
 
@@ -44,6 +44,7 @@ struct query {
 
   // pour identifier la requête au sein de la pile
   int id;
+  bool isGroup; // adj n'est pas une fonction d'adjacence mais génère un groupe de graphes
 
   // utilisé par les fonctions d'adjacence et le générateur
   bool directed; // graphe orienté ou non (non par défaut)

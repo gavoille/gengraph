@@ -4,7 +4,7 @@
 
 int ReadRange(cstring s, int *R)
 /*
-  Lit une chaîne de caractères décrivant un intervalle de valeurs
+  Lit une chaîne de caractères décrivant une sélection de valeurs
   entières, et renvoie dans le tableau d'entiers R les valeurs et les
   codes correspondant pour que la fonction InRange(x,R) puisse
   fonctionner. En quelque sorte cette fonction prépare la fonction
@@ -15,9 +15,6 @@ int ReadRange(cstring s, int *R)
 
   Ex: s="1,-3,5-7,>30,<50" (on interprète les "," comme des "ou")
   => R={12,R_EQ,1,R_EQ,-3,R_INT,5,7,R_SUP,30,R_INF,50} (12=taille(R))
-
-  La valeur des codes d'opérations (R_EQ, R_INF...) est donnée par
-  l'enum ci-dessus.
 */
 {
   if(R==NULL) return 0;

@@ -20,12 +20,12 @@
     return 1;
   }
 
-  Toutes les fonctionalités ne sont pas forcément implémentées.
-  Cependant, a minima, QUERY_INIT (pour déterminer Q->n) et QUERY_ADJ
+  Toutes les fonctionnalités ne sont pas forcément disponibles.
+  A minima, QUERY_INIT (pour déterminer Q->n) et QUERY_ADJ
   (pour déterminer Q->a) doivent être implémentées. La fonction doit
-  renvoyer 0 si tout s'est bien passée, et 1 sinon. Dans ce cas, il
+  renvoyer 0 si tout s'est bien passé, et 1 sinon. Dans ce cas, il
   est possible de renseigner Q->error. On s'aperçoit donc si une
-  fonctionalité est codé en testant si le code retour est 0 ou 1.
+  fonctionnalité est codée en testant si le code de retour est 0 ou 1.
 
   Rem1 : Plutôt que d'utiliser "return 0" à la fin de chaque "case", on
   pourrait mettre un "break" puis un "return 0" en dehors du "switch"
@@ -33,6 +33,7 @@
   plus rapide, ce qui peut être important pour QUERY_ADJ et QUERY_NAME
   par exemple.
 
+  (TODO : Chaque "case" contenant des déclarations doit avoir son bloc.)
   Rem2 : Attention aux subtilités de l'instruction "switch". Les
   différents "case" correspondent à des étiquettes comme un "goto". En
   particulier, les déclarations avec initialisation ne sont pas
@@ -48,6 +49,7 @@
     ...;               k=42;              ...;                  ...;
                        ...;                                     }
 
+  (TODO : Vraiment utile ? On a le débogueur pour savoir d'où vient l'erreur.)
   Rem3 : Il faut éviter de traiter l'erreur directement dans QUERY_INIT
   avec FatalError(...) car les fonctions peuvent s'appeler en cascade, et
   on peut ne plus comprendre d'où vient l'erreur. C'est à l'appelant
@@ -58,9 +60,10 @@
   peut (devrait) faire :
 
     case QUERY_INIT:
-      ...;
-      if(...) RET_error(GGERR_*);
-      ...,
+      ...
+      if (...) RET_error(GGERR_*);
+      ...
+
   Les différentes fonctionnalités sont (pour Q->code) :
 
     QUERY_INIT: détermine Q->n, initialise la fonction
@@ -77,20 +80,20 @@
     QUERY_LNAME: pour la liste des noms des sommets
 
   Certaines fonctions d'adjacence supposent Q->i < Q->j. Cela signifie
-  que le résultat peut ne pas être correct, voir produire une erreur
+  que le résultat peut ne pas être correct, voire produire une erreur
   grave, si l'option -directed est présente.
 
-  C'est une mauvaise idée que d'utiliser des variables statiques dans
-  les fonctions d'ajacence car elles peuvent s'appeler entre elles
-  pour factoriser des codes qui sont proches. Si les pré-calculs sont
-  les bienvenus dans QUERY_INIT pour optimiser QUERY_ADJ, il faut
-  impérativement stocker leurs résultats dans les champs de la
-  variable Q.
+  (TODO : Utiliser Q->data uniquement.)
+  Les fonctions d'adjacence ne doivent pas utiliser de variables
+  statiques, elles doivent être « réentrantes » pour le bon fonctionnement
+  du système de requêtes. Si les pré-calculs sont les bienvenus dans
+  QUERY_INIT pour optimiser QUERY_ADJ, il faut impérativement stocker
+  leurs résultats dans les champs de la variable Q.
 
   On devrait systématiquement, lors de l'initialisation avec
   QUERY_INIT, avoir le test "if(Q->n<1){ Q->n=0; return 0; }" ou
   encore utiliser la macro "TEST_n;" (le cas "Q->n=0" dans le
-  "if(Q->n<1)" est important) permettant de générer le graphe vide
+  "if(Q->n<1)" est important) permettant de générer le graphe nul
   sans rien faire d'autre surtout pour les graphes allouant de la
   mémoire (Q->rep, Q->pos...) et qui nécessitent que Q->n>0.
 
@@ -116,6 +119,7 @@
   QUERY_NAME. Les coordonnées des sommets pouvent être affichées par
   l'option -label -3.
 
+  (TODO : Pourquoi ? free_query() s'en occupe…)
   Pour les graphes supportant l'option -fast, on devrait ajouter :
 
   case QUERY_END:
@@ -124,8 +128,8 @@
 */
 
 
-// Graphes par description
-adjacency_t load;
+// Graphes depuis fichier
+adjacency_t load, graphgroup_load;
 
 
 // Graphes fixes

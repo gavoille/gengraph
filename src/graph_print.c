@@ -1,4 +1,5 @@
 #include "settings.h"
+#include "graph_conv.h"
 #include "graph_output.h"
 
 
@@ -51,10 +52,9 @@ void PrintGraphMatrix(graph const* G)
 }
 
 
-void PrintOneGraph(graph* G)
+void PrintGraph(graph* G)
 /*
   Affiche un graphe au format standard sous forme compacte.
-  Utilisé par PrintGraph ci-dessous.
   N'affiche rien si le graphe est vide ou si G=NULL. Utilise SETT.width.
   Effet de bord : le graphe est trié par ordre croissant, et donc
   G->sort vrai en sortie.
@@ -95,23 +95,14 @@ void PrintOneGraph(graph* G)
   free(P);
 }
 
-void PrintGraph(graph* G)
+void PrintGroup(graph_group GG)
 /*
-  Affiche un graphe ou une famille de graphes au format standard sous
-  forme compacte, en utilisant PrintOneGraph().
-  Effet de bord : le graphe est trié par ordre croissant, et donc
-  G->sort vrai en sortie.
+  Affiche un groupe de graphes au format standard en utilisant PrintGraph().
 */
 {
-  if(G==NULL) return;
-  if(G->f<=0){
-    PrintOneGraph(G);
-  }else{
-    for(int k=0;k<G->f;k++){
-      printf("[%d] ",G->G[k]->id);
-      PrintOneGraph(G->G[k]);
-    }
-    G->sort=true; // effet de bord
+  for(int k=0;k<GG.n;k++){
+    printf("[%d] ",GG.g[k].id);
+    PrintGraph(GG.g[k].G);
   }
 }
 
