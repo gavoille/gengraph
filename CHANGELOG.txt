@@ -447,9 +447,9 @@ HISTORIQUE
 
       Options :
       - Nouvelles options : [[``-algo``]], [[``-chrono``]], [[``-chrono-reset``]],
-        [[``-discard``]], [[``-dup``]], [[``-extract``]], [[``-gen[c]``]],
-        [[``-id``]], [[``-n-times``]], [[``-output``]], [[``-output-group``]],
-        [[``-output-sum``]], [[``-quit``]].
+        [[``-discard``]], [[``-dup``]], [[``-extract``]], [[``-forget-ids``]],
+        [[``-gen[c]``]], [[``-id``]], [[``-n-times``]], [[``-output``]],
+        [[``-output-group``]], [[``-output-sum``]], [[``-quit``]].
       - Restauration des options [[``-star``]] et [[``-apex``]] désactivées
         depuis la v4.5.
       - Suppression de l'option ``-shift`` (rendue obsolète par ``sum*`` et

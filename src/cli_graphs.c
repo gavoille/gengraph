@@ -221,8 +221,10 @@ query * ParseGraphArgs(void)
       Q->genMode = GENMODE_INITONLY;
     })
   GRAPH_ALIAS(load-str, load, ((1), PARAMS_LOAD))
-  GRAPH_ALIAS(load+, graphgroup_load, ((0), PARAMS_LOAD, .isGroup = true))
-  GRAPH_ALIAS(load-str+, graphgroup_load, ((1), PARAMS_LOAD, .isGroup = true))
+  GRAPH_ALIAS(load+, graphgroup_load, ((0), PARAMS_LOAD, .isGroup = true), {
+      NextArg("delta-id", "%d", &Q->param[1]);
+    })
+  GRAPH_ALIAS(load-str+, graphgroup_load, ((1, 0), PARAMS_LOAD, .isGroup = true))
 
   // Graphes de base
     // 0 paramètre utilisateur

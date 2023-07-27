@@ -20,34 +20,33 @@ int loaded(query * Q)
 
   case QUERY_ADJ: {
     struct optim * optim = Q->data;
-    if (optim->prevI < Q->i) {
-      *optim = (struct optim){ Q->i }; // changement de sommet, remise de curN à zéro
-    } else if (optim->prevI > Q->i) {
+    register int i = Q->i, j = Q->j;
+    if (optim->prevI < i) {
+      *optim = (struct optim){ i }; // changement de sommet, remise de curN à zéro
+    } else if (optim->prevI > i) {
       goto not_in_order;
     }
     int curN = optim->curN;
-    if (curN > 0 && Q->G->L[Q->i][curN - 1] >= Q->j) {
+    if ((curN > 0 && Q->G->L[i][curN - 1] >= j) || (curN < Q->G->d[i] && Q->G->L[i][curN] + 1 < j)) {
       goto not_in_order;
     }
-    while (curN < Q->G->d[Q->i] && Q->G->L[Q->i][curN] < Q->j) {
-      ++curN; // normalement exécuté au plus une fois, sauf pour les arêtes parallèles
+    while (curN < Q->G->d[i] && Q->G->L[i][curN] < j) {
+      ++curN; // exécuté au plus une fois, sauf pour les arêtes parallèles
     }
     optim->curN = curN;
-    RET_a(curN < Q->G->d[Q->i] && Q->G->L[Q->i][curN] == Q->j);
+    RET_a(curN < Q->G->d[i] && Q->G->L[i][curN] == j);
 
   not_in_order:
     // zut, les adjacences ne sont pas demandées dans l'ordre, on n'a plus qu'à faire une recherche dichotomique
     RET_a(
-      !Q->directed && Q->G->d[Q->i] > Q->G->d[Q->j] ? // en non orienté, on cherche dans la liste d'adjacence la plus courte
-        GraphHasArc(Q->G, Q->j, Q->i) : GraphHasArc(Q->G, Q->i, Q->j)
+      // si le graphe est symétrique, on cherche dans la liste d'adjacence la plus courte
+      Q->G->sym && Q->G->d[i] > Q->G->d[j] ?
+        GraphHasArc(Q->G, j, i) : GraphHasArc(Q->G, i, j)
     );
   }
 
   case QUERY_GRAPH:
-    return 0;
-
   case QUERY_END:
-    free_graph(Q->G), Q->G = NULL;
     return 0;
   }
 
@@ -81,7 +80,7 @@ int graphgroup_load(query * Q)
     query * subQ = new_query();
     subQ->adj = &loaded;
     subQ->gName = Q->gName;
-    subQ->id = GG.g[i].id;
+    subQ->id = GG.g[i].id + Q->param[1];
     subQ->G = GG.g[i].G;
     Q->Qparam[i] = subQ;
   }

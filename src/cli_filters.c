@@ -126,10 +126,6 @@ void ParseFilterArgs(void)
       retCode = 1 - retCode;
     })
   // Cas particuliers
-  FILTER_CONF(rename, (), {
-      NextArg("décalage", "%d", &SETT.shift);
-      retCode = 0;
-    })
   FILTER_CONF(ps1x, (), {
       NextArg("n", "%d", &CHECK.param->i[0]);
       for (int c = CHECK.param->i[0]; c >= 1; --c) { // met les arguments à l'envers

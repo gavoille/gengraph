@@ -16,7 +16,7 @@ ftest_t ftest_minus, ftest_minus_id, ftest_unique, ftest_minor, ftest_minor_inv,
   ftest_degenerate, ftest_gcolor, ftest_component, ftest_forest, ftest_cutvertex, ftest_biconnected,
   ftest_ps1, ftest_ps1b, ftest_ps1c, ftest_ps1x,
   ftest_radius, ftest_girth, ftest_diameter,
-  ftest_hyper, ftest_tw, ftest_tw2, ftest_rename;
+  ftest_hyper, ftest_tw, ftest_tw2;
 
 void ApplyFilter(bool invert, int index);
 

@@ -14,7 +14,7 @@ utilisant [vis.js](http://visjs.org/).
 gengraph [-html] [-help|?|-list|-version]
 gengraph -help|? <mot>
 gengraph <graphe>|-<option> [<paramètre>]... ?
-gengraph [<graphe> [-<option> [<paramètre>]...]...]...
+gengraph [<graphe> [<paramètre>]... [-<option> [<paramètre>]...]...]...
 ```
 
 La commande lit le fichier MANUAL.txt pour fournir de l’aide.

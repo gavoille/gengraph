@@ -179,6 +179,7 @@ parser_buf gen_id(cstring text)
       while (isspace(buf.s[pos_in + 1])) {
         ++pos_in;
       }
+      buf.s[pos_in] = ' '; // On remplace les suites d'espacements par une seule espace
       // On s'arrête si on a un « n » ou « n_i », que l'on considère comme des paramètres
       // à ne pas mettre dans l'identifiant, sauf si le texte commence par « - »
       if (depth <= 0 && buf.s[0] != '-' && islower(buf.s[pos_in + 1]) &&
@@ -206,6 +207,8 @@ parser_buf gen_id(cstring text)
         pos_out += len;
         last_open_pos = -1;
       }
+    } else if (!in_alternative && has_prefix(buf.s + pos_in, "...")) {
+      break; // On s'arrête si on a un « ... » extérieur
     }
     if (depth <= 0 && !in_alternative) {
       buf.s[pos_out] = buf.s[pos_in];

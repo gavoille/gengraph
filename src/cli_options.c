@@ -296,11 +296,24 @@ void ExecQueriesShift(void * arg)
 void ExecQueriesGroup(void * arg)
 /*
   Exécute les requêtes à partir de l'entier fourni jusqu'au sommet de la pile,
-  en affichant les identifiants de graphes.
+  en affichant les identifiants de graphes. Les identifiants non définis sont
+  remplacés par le premier identifiant libre dans le groupe.
 */
 {
-  int firstQ = *(int *)arg, lastQ = CLI_Q.cur;
+  int firstQ = *(int *)arg, lastQ = CLI_Q.cur, nbQ = lastQ - firstQ + 1;
+  bool usedIds[nbQ];
+  memset(usedIds, 0, sizeof(usedIds));
   for (CLI_Q.cur = firstQ; CLI_Q.cur <= lastQ; ++CLI_Q.cur) {
+    int id = CLI_Q.stack[CLI_Q.cur]->id;
+    if (0 <= id && id < nbQ) usedIds[id] = true;
+  }
+  int id = 0;
+  for (CLI_Q.cur = firstQ; CLI_Q.cur <= lastQ; ++CLI_Q.cur) {
+    if (CLI_Q.stack[CLI_Q.cur]->id < 0) {
+      while (usedIds[id]) ++id;
+      CLI_Q.stack[CLI_Q.cur]->id = id;
+      ++id;
+    }
     printf("[%d] ", CLI_Q.stack[CLI_Q.cur]->id);
     ExecQuery(CLI_Q.stack[CLI_Q.cur]);
   }
@@ -352,6 +365,10 @@ bool ParseStackOptions(void)
       CLI_Q.stack[i] = CLI_Q.stack[i + 1];
     }
     CLI_Q.stack[CLI_Q.cur] = Q;
+  } CASE_ARG("-forget-ids") {
+    for (int i = 1; i <= CLI_Q.cur; ++i) {
+      CLI_Q.stack[i]->id = -1;
+    }
 
   // Exécution de requête
   } CASE_ARG_IN("-gen", "-genc") {
@@ -368,7 +385,7 @@ bool ParseStackOptions(void)
     Q2->seed = Q->seed;
     Q2->id = Q->id;
     Q2->directed = Q->directed;
-    Q2->loop = Q->loop;
+    Q2->loop = 1;
     free_query(Q);
     Q2->G = GRAPH.GF;
     if (streq(CLI.curArg + STRING_LEN("-gen"), "c")) {

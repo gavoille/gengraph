@@ -7,7 +7,7 @@ USAGE
       !!! +'+*'*gengraph [-html] [-help|?|-list|-version]*'*+'+
           +'+*'*gengraph -help|? <mot>*'*+'+
           +'+*'*gengraph <graphe>|-<option> [<paramètre>]... ?*'*+'+
-          +'+*'*gengraph [<graphe> [-<option> [<paramètre>]...]...]...*'*+'+
+          +'+*'*gengraph [<graphe> [<paramètre>]... [-<option> [<paramètre>]...]...]...*'*+'+
 
 
 DESCRIPTION
@@ -66,7 +66,7 @@ DESCRIPTION
          Exécution d'algorithme sur un graphe.
 
          Ex : gengraph load-str '0->1->2->0' -check bfs 0
-              gengraph tutte | gengraph -filter - diameter p
+              gengraph tutte -prop diameter -print-prop -discard
               gengraph linial 7 3 -check kcolorsat 3 | glucose -model
 
          Certains algorithmes produisent un résultat au format Dimacs CNF
@@ -154,11 +154,11 @@ DESCRIPTION
          • une instruction est soit un type de graphe à construire (nom
            et paramètres), soit une option (commençant par ``-``) ;
          • ces instructions sont lues et traitées l'une après l'autre,
-           ainsi chacune peut impacter le traitement des suivants mais
-           pas celui des précédents ;
-         • chaque instruction de graphe à construire est placée au sommet
-           d'une /'/pile de requêtes/'/, traitée en notation polonaise
-           inversée (façon Forth) ;
+           ainsi chacune peut impacter le traitement des suivantes mais
+           pas celui des précédentes ;
+         • chaque graphe à construire est placé au sommet d'une /'/pile
+           de requêtes/'/, traitée en notation polonaise inversée (façon
+           Forth) ;
          • les effets des options de la section [[REQUÊTES]] ci-dessous
            s'appliquent aux graphes au sommet de la pile (principalement
            /'/le/'/ graphe au sommet, mais parfois plusieurs) ;
@@ -167,10 +167,14 @@ DESCRIPTION
            écrasées par une nouvelle occurrence de la même option ;
          • si la pile de requêtes n'est pas vide à la fin du programme,
            les graphes correspondants sont générés et affichés sur la
-           sortie standard, en commençant par le plus profond (comme avec
-           [[``-output-group``]] s'il y a plusieurs graphes et que le
-           format simple est actif, sinon comme avec ``[[-output]] -
-           [[-n-times]] - -``, mais à l’envers et avec des sauts de ligne).
+           sortie standard, en commençant par le plus profond.
+
+         L'affichage final est équivalent à [[``-output-group``]] s'il y
+         a plusieurs graphes et que le format simple est actif, sinon il
+         ressemble à ``[[-test-prop]] stack '>0' [[-output]] - [[-while]]
+         -``, avec la différence que les requêtes sont parcourues dans
+         l'autre sens et que chaque sortie de graphe est séparée par une
+         ligne vide.
 
          NB : on parle indifféremment de pile de graphes ou de pile de
          requêtes, les graphes n'étant généralement générés que lorsque
@@ -488,7 +492,7 @@ OPTIONS
          est utilisé par certaines classes de graphes, par exemple
          [[tree_part]]. La valeur par défaut est v=0.
 
-....  ``-norm <ℓ> [<paramètres>]``
+....  ``-norm <ℓ> [<paramètre>]...``
 
          Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
          distance entre deux points du plan) pour l'adjacence de
@@ -517,7 +521,20 @@ OPTIONS
          n'est définie que pour des points du disque ouvert unité centré
          en (0,0).
 
-....  ``-algo [variant <v>] <mode> [<paramètres>]``
+....  ``-id <id>``
+
+         Donne au graphe l'identifiant ``id``, qui doit être un entier
+         positif. Plusieurs graphes peuvent avoir le même identifiant,
+         mais alors il est impossible de les distinguer, ou bien le
+         graphe le plus proche du sommet de la pile masque les autres.
+
+....  ``-forget-ids``
+
+         Supprime les identifiants de tous les graphes de la pile, de
+         sorte qu'ils soient regénérés à partir de zéro lors d'un
+         affichage de groupe ([[``-output-group``]]).
+
+....  ``-algo [variant <v>] <mode> [<paramètre>]...``
 
          Génère le graphe en le stockant sous la forme d'une liste
          d'adjacence (requiert un espace en O(n+m)), et lui applique un
@@ -626,7 +643,7 @@ OPTIONS
             graphes ayant un seul graphe racine ont notamment la propriété
             de ne pas contenir la griffe comme graphe induit.
 
-....  ``-check [variant <v>] <mode> [<paramètres>]``
+....  ``-check [variant <v>] <mode> [<paramètre>]...``
 
          Génère le graphe en le stockant sous la forme d'une liste
          d'adjacence (requiert un espace en O(n+m)), et lui applique un
@@ -790,7 +807,7 @@ OPTIONS
 ....     ``-check ps1x <n> <u_1> <v_1> … <u_n> <v_n>``
 
             Applique le test ps1 ou l'une de ses variantes (voir
-            ``[[-filter ps1]]`` pour plus de détails sur ce test).
+            ``[[-test ps1]]`` pour plus de détails sur ce test).
             Affiche aussi le nombre de tests réalisés (nombre de
             paires de sommets et de chemins testés).
 
@@ -895,7 +912,7 @@ OPTIONS
             d'élimination déjà bon permet d'éliminer rapidement beaucoup
             d'ordres possibles.
 
-....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètres>]``
+....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètre>]...``
 
             Construit les tables de routage pour le graphe selon le
             schéma de routage ``scheme``, ce schéma pouvant comporter des
@@ -1124,34 +1141,6 @@ OPTIONS
 
          Raccourci pour ``[[-algo maincc]] [[-fast]]``.
 
-....  ``-id <id>``
-
-         Donne au graphe l'identifiant ``id``, qui doit être un entier
-         positif. Plusieurs graphes peuvent avoir le même identifiant,
-         mais alors il est impossible de les distinguer, ou bien le
-         graphe le plus proche du sommet de la pile masque les autres.
-
-....  ``-extract <id>``
-
-         Va chercher dans la pile le premier graphe ayant l'identifiant
-         ``id`` (voir [[``-id``]]), et le pousse jusqu'au sommet de la
-         pile.
-
-....  ``-discard``
-
-         Supprime le graphe au sommet de la pile.
-
-....  ``-dup``
-
-         Duplique le graphe au sommet de la pile.
-
-         NB : le graphe n'étant le plus souvent pas encore généré, c'est
-         généralement juste une requête qui est dupliquée. Les graphes
-         finaux peuvent être différents selon la génération aléatoire.
-         L'utilisation de l'option [[``-seed``]] au moment de la
-         génération, ou de l'option [[``-gen``]] avant ``-dup``, peuvent
-         permettre d'éviter cette différence.
-
 ....  ``-gen``
 ....  ``-genc``
 
@@ -1188,6 +1177,60 @@ OPTIONS
          ``-dup``, ``-output``, ``-maincc`` et l'affichage final)
          travaillant tous sur la liste d'adjacence.
 
+....  ``-print-prop``
+
+         Affiche la valeur définie préalablement avec [[``-prop``]] pour
+         le graphe au sommet de la pile, sans le dépiler. Le graphe est
+         préalablement généré si nécessaire (comme avec [[``-gen``]]).
+         Le nom de la propriété est affiché, ainsi que l'identifiant du
+         graphe ([[``-id``]]) s'il en a un.
+
+         Ex : gengraph … @1 -prop edge -print-prop -discard -test-prop stack '>0' -while 1
+              gengraph … -prop … -sort @1 -print-prop -discard -n-times 1 10
+
+         Le premier exemple affiche le nombre d'arêtes de chaque graphe.
+         Le second exemple permet d'avoir les dix valeurs maximum pour
+         la propriété, en sondant tous les graphes de la pile.
+
+....  ``-discard``
+
+         Supprime le graphe au sommet de la pile.
+
+....  ``-dup``
+
+         Duplique le graphe au sommet de la pile.
+
+         NB : le graphe n'étant le plus souvent pas encore généré, c'est
+         généralement juste une requête qui est dupliquée. Les graphes
+         finaux peuvent être différents selon la génération aléatoire.
+         L'utilisation de l'option [[``-seed``]] au moment de la
+         génération, ou de l'option [[``-gen``]] avant ``-dup``, peuvent
+         permettre d'éviter cette différence.
+
+....  ``-extract``
+
+         Place au sommet de la pile le premier graphe pour lequel le test
+         défini avec [[``-test``]] est vrai, en commençant l'analyse à
+         partir du sommet de la pile.
+
+....  ``-extract-all``
+
+         Place au fond de la pile tous les graphes pour lesquels le test
+         défini avec [[``-test``]] est faux, en préservant l'ordre
+         relatif des graphes dans les deux sous-ensembles ainsi obtenus.
+
+....  ``-filter``
+
+         Supprime tous les graphes de la pile pour lesquels le test
+         défini avec [[``-test``]] est faux.
+
+....  ``-sort[-inv]``
+
+         Trie les graphes selon la valeur préalablement définie avec
+         [[``-prop``]]. Au sommet de la pile se trouvera le graphe ayant
+         la plus grande valeur (``-sort``) ou la plus petite
+         (``-sort-inv``).
+
 ....  ``-output <fichier>``
 
          Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
@@ -1208,7 +1251,9 @@ OPTIONS
          la forme d'un groupe, c'est-à-dire précédés de leur identifiant
          entre crochets. Cela est utile pour enregistrer un groupe de
          graphes au format simple dans un fichier, afin de les charger
-         par la suite avec [[load]] ou [[load+]].
+         par la suite avec [[load]] ou [[load+]]. Les identifiants non
+         définis sont remplacés par le premier identifiant libre dans le
+         groupe.
 
 ....  ``-visu-as <fichier>``
 ....  ``-visu``
@@ -1276,241 +1321,227 @@ OPTIONS
               gengraph gabriel 30 -caption "Exemple 2" -visu
               gengraph gabriel 30 -caption "graph with seed=%SEED" -visu
 
-....  ``-filter <fichier>[:<sélecteur>] [not] <test> [<paramètres>]``
+....  ``-prop <propriété>``
 
-         Affiche les graphes d'un groupe pour lesquels le test est
-         vrai (ou faux si ``test`` est précédé de ``not``).
+         Définit la propriété utilisée pour les options
+         [[``-print-prop``]], [[``-sort``]] et [[``-test prop``]]. À
+         l'heure actuelle, ces propriétés sont toutes des nombres
+         entiers.
 
-         Le paramètre ``famille`` est un nom de fichier
-         ou ``-`` pour l'entrée standard. La lecture de la famille
-         se fait en temps linéaire. Le fichier doit contenir la famille
-         de graphes (ou un graphe seul) au format simple. La première
-         ligne affichée contient le nombre de graphes de la famille
-         résultante. L'affichage de chaque graphe est influencé par
-         l'option [[``-width``]] qui doit être placée avant ``-filter``.
-         La variante ``<famille>:<sélecteur>`` permet de sélectionner les
-         graphes de la famille dont les identifiants sont spécifiés par
-         ``sélecteur`` ; par exemple ``famille:5-8`` sélectionne les
-         graphes d'identifiant 5, 6, 7 ou 8. De manière générale,
-         ``sélecteur`` est un ensemble de valeurs selon le format ``valeur``
-         décrit ci-après (voir aussi [[``-filter <F> id <valeur>``]]).
-         Sélectionner depuis l'entrée standard (``-:<sélecteur>``) est
-         possible. Ci-après, ce paramètre est dénommé ``F``.
+         Certaines propriétés requièrent que le graphe soit chargé en
+         mémoire pour être calculées, auquel cas la génération implicite
+         du graphe (comme avec [[``-gen``]]) peut être déclenchée.
 
-         Dans la suite, la présence de ``valeur`` dans les paramètres d'une
-         option représente un ensemble de valeurs entières possibles.
-         Par exemple, ``-filter F vertex '>5'`` filtre les graphes de la
-         famille ``F`` comportant plus de 5 sommets. De manière générale,
-         ``valeur`` est une suite d'intervalles d'entiers séparés par des
-         ``,`` (interprétées comme « ou »), chaque intervalle étant codé
-         comme suit :
+....     ``-prop stack``
 
-            • <x       →  valeur inférieure à l'entier x
-            • >x       →  valeur supérieure à l'entier x
-            • x ou =x  →  valeur égale à l'entier x
-            • x-y      →  valeur dans l'ensemble d'entiers {x,…,y}
-            • t        →  toujours vrai (intervalle infini)
-            • p        →  affiche la valeur plutôt que le graphe
+            Taille de la pile (propriété par défaut).
 
-         Ex : gengraph -filter F vertex '5,7-13,>100'
-              gengraph -filter F vertex '5-10,p'
-              gengraph -filter F edge p
-              gengraph -filter F id 5,7
-              gengraph -filter F vertex p | head -1
-              gengraph -filter … p | grep '^\\[' | sort -rnk 3 | head
-              gengraph -filter … p | grep '^\\[' | sort -nk 3 | head
+....     ``-prop id``
 
-         Le premier exemple filtre les graphes de la famille ``F`` ayant un
-         nombre de sommets n vérifiant soit n=5, soit 7 ≤ n ≤ 13,
-         soit n>100. L'exemple 2 affiche le nombre de sommets des
-         graphes ayant entre 5 et 10 sommets. L'exemple 3 affiche le
-         nombre d'arêtes de chaque graphe. L'exemple 4 affiche les
-         graphes d'identifiant 5 et 7 de la famille ``F``. L'exemple 5
-         affiche le nombre de graphes de la famille (ce qui correspond à
-         la première ligne de commentaires). Les deux derniers exemples
-         permettent d'avoir le maximum/minimum de ``valeur``.
+            Identifiant du graphe (voir [[``-id``]]).
 
-         Si ``valeur`` contient le symbole ``>`` ou ``<``, il est nécessaire
-         d'échapper le paramètre (par exemple avec des guillemets comme
-         dans ``'>14'``), avec les interpréteurs de commandes les plus
-         courants.
+....     ``-prop order``
 
-         La différence principale avec [[``-check``]] est que le résultat de
-         ``-filter`` est non verbeux, alors que ``-check``, qui ne s'applique
-         pas a priori sur des familles de graphes mais sur un graphe seul,
-         peut donner des explications sur l'exécution de l'algorithme
-         dont la sortie n'est pas forcément un graphe ou une liste de
-         graphes. Aussi, avec ``-check`` l'algorithme s'applique au graphe
-         généré, donc après un temps a priori en O(n²), alors qu'avec
-         ``-filter`` c'est toujours à partir d'un fichier (ou de l'entrée
-         standard), lu en temps linéaire.
+            Ordre du graphe, c'est-à-dire son nombre n de sommets.
 
-....     ``-filter <F> id <valeur>``
+....     ``-prop size``
 
-            Filtre les graphes de F dont l'identifiant est déterminé par
-            ``valeur``. Cela permet d'extraire un ou plusieurs graphes
-            donnés. C'est équivalent à [[``-filter <Ff:Fs,valeur> all``]].
+            Taille du graphe, c'est-à-dire son nombre m d'arêtes.
 
-....     ``-filter <F> rename <décalage>``
+....     ``-prop cc``
 
-            Affiche tous les graphes de la famille en renumérotant les
-            graphes à partir de l'entier ``décalage``.
+            Nombre de composantes connexes du graphe.
 
-....     ``-filter <F> vertex <valeur>``
+....     ``-prop deg[min|max]``
 
-            Filtre les graphes de F ayant un nombre de sommets déterminé
-            par ``valeur``.
+            Degré minimum ou maximum du graphe.
 
-....     ``-filter <F> edge <valeur>``
-....     ``-filter <F> edges <valeur>``
+....     ``-prop degenerate``
 
-            Filtre les graphes de F d'un nombre d'arêtes déterminé par
-            ``valeur``.
+            Dégénérécence du graphe.
 
-....     ``-filter <F> all (= vertex t)``
+....     ``-prop tw``
 
-            Affiche tous les graphes de F ce qui permet en particulier
-            de savoir combien il y en a en examinant la première ligne
-            affichée.
+            Largeur arborescente (/'/treewidth/'/) du graphe.
 
-....     ``-filter <F1> minus <F2>``
+            Son calcul, lorsqu'il a lieu, est assez lent. Pour les
+            petites valeurs de ``tw``, des alternatives sont possibles
+            (voir [[``-check tw``]] et [[``-test tw2``]]). Pour savoir
+            si un graphe G a une largeur arborescente de 3, il suffit de
+            savoir si G contient l'un des 4 mineurs suivants :
 
-            Affiche F1\F2, c'est-à-dire tous les graphes de F1 qui ne
-            sont pas isomorphes à F2 (si F2 est un graphe) ou à l'un des
-            graphes de F2 (dans le cas d'une famille).
+            !!! gengraph [[clique]] 5 [[wagner]] [[prism]] 5 \
+                    [[hajos]] [[cycle]] 3 [[union*]] 2 \
+                  [[load]] G [[-test minor-inv]] [[-filter]]
 
-....     ``-filter <F1> minus-id <F2>``
+....     ``-prop hyper``
 
-            Comme "minus" mais concerne les identifiants : supprime de F1
-            les graphes dont l'identifiant existe dans F2 (qui peut être
-            un graphe ou une famille de graphes). La complexité est
-            environ (|F1|+|F2|)·log|F2|, alors que pour "minus" elle est
-            en |F1|·|F2|·T où T est le temps pour décider si deux
-            graphes pris dans F1 et F2 sont isomorphes.
+            Hyperbolicité du graphe. Il s'agit de la valeur (entière)
+            maximum, sur tous les quadruplets de sommets {u,v,x,y}, de la
+            différence des deux plus grandes sommes parmi les sommes de
+            distances : uv+xy, ux+vy et uy+vx. La complexité est en O(n⁴).
 
-....     ``-filter <F> minor[-inv] <H>``
+....     ``-prop gcolor``
 
-            Filtre les graphes de F contenant H comme mineur. La
-            variante minor-inv filtre les graphes de F qui sont mineurs
-            de H. Si H=K₄, il est préférable d'utiliser -filter tw2.
+            Nombre de couleurs obtenu selon l'heuristique du degré
+            minimum.
 
-....     ``-filter <F> sub[-inv] <H>``
+....     ``-prop radius``
 
-            Filtre les graphes de F contenant H comme sous-graphe,
-            chaque graphe de F devant avoir le même nombre de sommets
-            que H. La variante sub-inv filtre les graphes de F qui sont
-            un sur-graphe de H.
-
-....     ``-filter <F> isub[-inv] <H>``
-
-            Filtre les graphes de F contenant H comme sous-graphe
-            induit. La variante isub-inv filtre les graphes de F qui
-            sont sous-graphes induits de H.
-
-....     ``-filter <F> iso <H>``
-
-            Filtre les graphes de F isomorphes à H.
-
-....     ``-filter <F> degenerate <valeur>``
-
-            Filtre les graphes de F de dégénérescence déterminée par
-            ``valeur``.
-
-....     ``-filter <F> forest <valeur>``
-
-            Filtre les graphes de F qui sont des forêts dont le nombre
-            d'arbres est déterminé par ``valeur``.
-
-....     ``-filter <F> isforest (= forest t)``
-
-            Filtre les graphes de F qui sont des forêts.
-
-....     ``-filter <F> istree (= forest '=1')``
-
-            Filtre les graphes de F qui sont des arbres.
-
-....     ``-filter <F> cycle (= not forest t)``
-
-            Filtre les graphes de F contenant au moins un cycle.
-
-....     ``-filter <F> degmax|degmin <valeur>``
-
-            Filtre les graphes de F de degré maximum ou minimum
-            déterminé par ``valeur``.
-
-....     ``-filter <F> deg <valeur>``
-
-            Filtre les graphes de F où tous les sommets ont un degré
-            déterminé par ``valeur``. Ainsi -filter deg 4-7 filtre les
-            graphes avec un degré minimum au moins 4 et un degré maximum
-            au plus 7.
-
-....     ``-filter <F> gcolor <valeur>``
-
-            Filtre les graphes de F dont le nombre de couleurs obtenu
-            selon l'heuristique du degré minimum est déterminé par
-            ``valeur``.
-
-....     ``-filter <F> bipartite (= gcolor <3)``
-
-            Filtre les graphes de F qui sont bipartis.
-
-....     ``-filter <F> component <valeur>``
-
-            Filtre les graphes de F dont le nombre de composantes
-            connexes est déterminé par ``valeur``.
-
-....     ``-filter <F> connected (= component 1)``
-
-            Filtre les graphes de F qui sont connexes.
-
-....     ``-filter <F> biconnected``
-
-            Filtre les graphes de F qui sont 2-connexes. Un graphe G est
-            k-connexe s'il n'y a pas d'ensemble avec <k sommets qui
-            déconnecte G ou laisse G avec 1 sommet. Un graphe est
-            2-connexe s'il est connexe, ne possède pas de sommet
-            d'articulation et a plus de 2 sommets. Les cliques de taille
-            k+1 sont k-connexes.
-
-....     ``-filter <F> radius <valeur>``
-
-            Filtre les graphes de F dont le rayon est déterminé par
-            ``valeur``. Le rayon est la profondeur du plus petit arbre
-            couvrant le graphe. Il vaut -1 si le graphe n'est pas
+            Rayon du graphe. Le rayon est la profondeur du plus petit
+            arbre couvrant le graphe, et vaut -1 si le graphe n'est pas
             connexe.
 
-....     ``-filter <F> girth <valeur>``
+....     ``-prop girth``
 
-            Filtre les graphes de F dont la maille est déterminée par
-            ``valeur``. La maille est la taille du plus petit cycle. Elle
-            vaut -1 si le graphe n'a pas de cycle. Elle n'est définie
-            que si les graphes sont orientés.
+            Maille du graphe, c'est-à-dire taille de son plus petit
+            cycle, ou -1 si le graphe n'a pas de cycle. Elle n'est
+            définie que pour les graphes orientés.
 
-....     ``-filter <F> diameter <valeur>``
+....     ``-prop diameter``
 
-            Filtre les graphes de F dont le diamètre est déterminé par
-            ``valeur``. Le diamètre vaut -1 si le graphe n'est pas connexe.
+            Diamètre du graphe, qui vaut -1 si le graphe n'est pas
+            connexe.
 
-....     ``-filter <F> cut-vertex <valeur>``
+....     ``-prop cut-vertex``
 
-            Filtre les graphes de F dont le nombre de sommets
-            d'articulations est déterminé par ``valeur``. Un sommet est un
+            Nombre de points d'articulation du graphe. Un sommet est un
             point d'articulation si sa suppression augmente le nombre de
-            composante connexe. Les sommets de degré 1 ne sont pas des
-            point d'articulation. Le graphe est biconnexe ssi valeur<1 ou
-            si le graphe est une clique avec au moins deux sommets. On
-            peut tester si un graphe est une clique avec -filter degmin
-            ou -filter deg.
+            composantes connexes.
 
-....     ``-filter <F> ps1``
-....     ``-filter <F> ps1b``
-....     ``-filter <F> ps1c``
-....     ``-filter <F> ps1x <n> <u_1> <v_1> … <u_n> <v_n>``
+....  ``-test <test> [<paramètre>]...``
 
-            Filtre les graphes G de la famille F dont le test ps1 est
-            vrai, c'est-à-dire si l'évaluation de la fonction f(G,{})
-            décrite ci-après est vraie.
+         Définit le test à utiliser pour les options [[``-filter``]],
+         [[``-extract``]], [[``-extract-all``]] et [[``-while``]]. Chaque
+         test est une fonction booléenne prenant en paramètre une requête
+         de graphe. Il peut être inversé avec [[``-test not``]].
+
+         Certains tests requièrent que le graphe soit préalablement
+         chargé ou généré (par exemple avec [[``-gen[c]``]]). Ainsi, si
+         un graphe à tester n'est pas encore généré, alors il est généré
+         comme si on lui avait appliqué l'option ``-gen``.
+
+         Certains tests absorbent les graphes au sommet de la pile afin
+         de les utiliser comme paramètres.
+
+         Certains tests demandent en paramètre un sélecteur de nombres
+         entiers, notamment ``[[-test prop]]``. Par exemple,
+         ``[[-prop id]] -test prop 5-8 [[-filter]]`` conduit à ne garder
+         sur la pile que les graphes dont l'identifiant se situe entre 5
+         et 8. De manière générale, un sélecteur est une suite
+         d'intervalles d'entiers séparés par des ``,`` (interprétées
+         comme « ou »), chaque intervalle étant codé comme suit :
+
+            • ``t``        →  toujours vrai (intervalle infini)
+            • ``<x``       →  valeur inférieure à l'entier x
+            • ``>x``       →  valeur supérieure à l'entier x
+            • ``x`` ou ``=x``  →  valeur égale à l'entier x
+            • ``x-y``      →  valeur dans l'ensemble d'entiers {x,…,y}
+
+         Ex : gengraph … -test-prop order '5,7-13,>100 -filter'
+              gengraph … -test-prop vertex 5-10 -filter @1 \
+                -prop vertex -print-prop -test-prop stack '>0' -while 1
+              gengraph … -test-prop id 5,7 -filter
+
+         Le premier exemple conserve les graphes ayant un ordre n
+         vérifiant soit n=5, soit 7 ≤ n ≤ 13, soit n>100. L'exemple 2
+         affiche le nombre de sommets des graphes ayant entre 5 et 10
+         sommets. Le dernier exemple ne conserve que les graphes
+         d'identifiant 5 ou 7.
+
+         Si le symbole ``>`` ou ``<`` est utilisé dans le sélecteur, il
+         est nécessaire de l'échapper (par exemple avec des guillemets
+         comme dans ``'>14'``) avec les interpréteurs de commandes les
+         plus courants.
+
+....     ``-test true``
+
+            Toujours vrai (test par défaut).
+
+....     ``-test not``
+
+            Contraire du test précédemment défini.
+
+....     ``-test prop <sélecteur>``
+
+            Présence, dans ``sélecteur``, de la valeur de la propriété
+            choisie avec [[``-prop``]]. Voir aussi le raccourci
+            [[``-test-prop``]].
+
+....     ``-test iso <n>``
+
+            Existence d'un isomorphisme à un des ``n`` graphes absorbés.
+            Ce test est très lent, voir [[``-check iso``]].
+
+....     ``-test same-id <n>``
+
+            Égalité entre l'identifiant du graphe et celui d'un des ``n``
+            graphes absorbés.
+
+....     ``-test minor[-inv]``
+
+            Présence du graphe absorbé comme mineur du graphe
+            (``-minor``), ou au contraire, présence du graphe comme
+            mineur du graphe absorbé (``-minor-inv``).
+
+            Si le graphe absorbé est ``[[clique]] 4``, il est préférable
+            d'utiliser [[``-test tw2``]].
+
+....     ``-test sub[-inv]``
+
+            Pour chaque graphe ayant le même nombre de sommets que le
+            graphe absorbé, présence de ce dernier comme sous-graphe du
+            graphe (``-sub``), ou au contraire, comme sur-graphe
+            (``-sub-inv``). Pour un nombre de sommets différent, toujours
+            faux.
+
+....     ``-test isub[-inv]``
+
+            Présence du graphe absorbé comme sous-graphe induit du graphe
+            (``-isub``), ou au contraire, présence du graphe comme
+            sous-graphe induit du graphe absorbé (``-isub-inv``).
+
+....     ``-test forest <sélecteur>``
+
+            Si le graphe est une forêt dont le nombre d'arbres est
+            dans l'ensemble déterminé par ``sélecteur``. Utiliser
+            ``-test forest t`` pour avoir toutes les forêts, et ``-test
+            forest 1`` pour n'avoir que les arbres.
+
+....     ``-test cycle (= -test forest t -test not)``
+
+            Présence d'un cycle dans le graphe.
+
+....     ``-test deg <sélecteur>``
+
+            Si tous les degrés du graphe sont compris dans l'ensemble
+            déterminé par ``sélecteur``. Ainsi, ``-test deg 4-7`` est
+            vrai pour tous les graphes avec un degré minimum d'au moins 4
+            et un degré maximum d'au plus 7.
+
+....     ``-test bipartite (= -prop gcolor -test prop <3)``
+
+            Si le graphe est biparti.
+
+....     ``-test connected (= -prop cc -test prop 1)``
+
+            Connexité du graphe.
+
+....     ``-test biconnected``
+
+            2-connexité du graphe. Un graphe G est k-connexe s'il
+            n'y a pas d'ensemble avec <k sommets qui déconnecte G ou
+            laisse G avec 1 sommet. Un graphe est 2-connexe s'il est
+            connexe, ne possède pas de sommet d'articulation et a plus
+            de 2 sommets. Les cliques de taille k+1 sont k-connexes.
+
+....     ``-test ps1``
+....     ``-test ps1b``
+....     ``-test ps1c``
+....     ``-test ps1x <n> <u_1> <v_1> … <u_n> <v_n>``
+
+            Test ps1, correspondant à la fonction f(G,{}) décrite
+            ci-après est vraie.
 
             Soit P un chemin d'un graphe G tel que G\P est connexe. La
             fonction f(G,P) est vraie ssi G est vide (en pratique
@@ -1575,35 +1606,16 @@ OPTIONS
             Dans tous les cas, si G n'est pas connexe, le résultat n'est
             pas déterminé.
 
-....     ``-filter <F> tw <valeur>``
+....     ``-test tw2``
 
-            Filtre les graphes de F selon leur treewidth. L'algorithme
-            pour le calcul de la treewidth est assez lent. Pour les
-            petites valeurs de tw, des alternatives sont possibles (voir
-            -check tw et -filter tw2). Pour savoir si un graphe G est de
-            treewidth 3 il suffit de savoir si G contient l'un des 4
-            mineurs suivants :
-
-            !!! echo '[0]'  > F; gengraph clique 5 >> F
-                echo '[1]' >> F; gengraph wagner >> F
-                echo '[2]' >> F; gengraph prism 5 >> F
-                echo '[3]' >> F; gengraph hajos >> F; echo '0-1-2-0' >> F
-                cat G | gengraph -filter F minor-inv - -format no
-
-....     ``-filter <F> tw2``
-
-            Affiche les graphes de F de treewidth ≤ 2. L'algorithme est
+            Si la largeur arborescente du graphe est ≤ 2. L'algorithme est
             en O(n²). Ce test peut être utilisé pour tester (plus
-            rapidement qu'avec -filter minor) les graphes sans mineur
-            K₄.
+            rapidement qu'avec [[``test minor``]]) les graphes sans mineur
+            K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
 
-....     ``-filter <F> hyper <valeur>``
+....  ``-test-prop <propriété> <test> <sélecteur>``
 
-            Filtre les graphes de F selon leur hyperbolicité. Il s'agit
-            de la valeur (entière) maximum, sur tous les quadruplets de
-            sommets {u,v,x,y}, de la différence des deux plus grandes
-            sommes parmi les sommes de distance : uv+xy, ux+vy et
-            uy+vx. La complexité est en O(n⁴).
+         Raccourci pour ``[[-prop]] propriété [[-test prop]] sélecteur``.
 
 ....  ``-format <type>``
 
@@ -1658,7 +1670,7 @@ OPTIONS
          Après elles, il est donc nécessaire d'utiliser l'option ``-format``
          pour obtenir un rendu de graphe.
 
-....  ``-vcolor <mode> [<paramètres>]``
+....  ``-vcolor <mode> [<paramètre>]...``
 
          Ces options permettent de modifier la couleur des sommets.
          Elles n'ont d'effet qu'avec le format DOT (et ses variantes
@@ -1766,7 +1778,7 @@ OPTIONS
          sommets). Cette option n'a d'effet qu'avec le format DOT (et
          ses variantes). Elle peut être combinée avec -vcolor.
 
-....  ``-dot <option> [<paramètres>]``
+....  ``-dot <option> [<paramètre>]...``
 
          Cette option permet de contrôler la sortie au format DOT. Elle
          permet par exemple de modifier le filtre, la longueur des
@@ -1875,7 +1887,7 @@ OPTIONS
               gengraph gabriel 30 -pos 0 -label 1 -visu
               gengraph gabriel 30 -label -3 -dot scale 4 -xy round 2 -visu
 
-....  ``-xy <option> [<paramètres>]``
+....  ``-xy <option> [<paramètre>]...``
 
          Cette option contrôle la façon dont sont générées les
          coordonnées des sommets d'un graphe géométrique. Par défaut les
@@ -2166,6 +2178,12 @@ OPTIONS
             Remet à zéro le chronomètre interne, dont la valeur peut être
             affichée avec l'option [[``-chrono``]].
 
+....  ``-while <étiquette>``
+
+         Relance l'exécution à partir de l’étiquette fournie tant que le
+         test défini avec [[``-test``]] est vrai pour le graphe au sommet
+         de la pile.
+
 ....  ``-n-times <étiquette> <n>``
 
             Répète n-1 fois l’exécution à partir de l’étiquette indiquée,
@@ -2187,17 +2205,17 @@ OPTIONS
 
             Ex : gengraph cycle 10 -n-times - 10 sum* 10 -visu
                  gengraph cycle 10 stable 9 @1 \
-                     -id 1 -dup cycle 10 sum* 2 -extract 1 stable 9 sum* 2 \
+                     -id 1 -dup cycle 10 sum* 2 -test-prop id 1 -extract stable 9 sum* 2 \
                    -n-times 1 9 -discard union* 10
                  gengraph cycle 10 stable 5 @1 \
                      -id 1 -dup -id 2 -dup load-str 0-10 sum* 2 \
-                     -extract 2 stable 5 cycle 10 sum* 3 union* 2 \
-                     -extract 1 stable 10 sum* 2 \
+                     -test-prop id 2 -extract stable 5 cycle 10 sum* 3 union* 2 \
+                     -test-prop id 1 -extract stable 10 sum* 2 \
                    -n-times 1 9 -discard union* 10
                  gengraph cycle 10 stable 5 @1 \
                      -id 1 -dup -id 2 -dup load-str 5-0-13 sum* 2 \
-                     -extract 2 stable 5 path 9 sum* 3 union* 2 \
-                     -extract 1 stable 9 sum* 2 \
+                     -test-prop id 2 -extract stable 5 path 9 sum* 3 union* 2 \
+                     -test-prop id 1 -extract stable 9 sum* 2 \
                    -n-times 1 9 -discard union* 10
 
 ....  ``-quit``
@@ -4643,29 +4661,33 @@ GRAPHES
 
          Ex : gengraph load-str "0-1-(2 3 4) 0-5-4-4-6 7 8" -loop 1
 
-....  load+ <fichier>[:<sélecteur>]
+....  load+ <fichier>[:<sélecteur>] <delta-id>
 
          Graphes de ``fichier``, éventuellement filtrés par ``sélecteur``.
          Tous les graphes du fichier sont chargés en mémoire et placés sur
          la pile. Voir [[load]] pour plus d'informations. Contrairement à
          ce qui se produit avec load, les identifiants des graphes sont
-         repris.
+         repris. La valeur ``delta-id`` leur est ajoutée ; elle doit donc
+         valoir 0 pour que les identifiants d'origine soient conservés,
+         et permet sinon d'éviter des conflits d'identifiants avec
+         d'autres graphes.
 
 ....  load-str+ <description>
 
          Comme [[load+]], mais à partir d'une description fournie en
-         paramètre comme avec [[load-str]].
+         paramètre comme avec [[load-str]] (et sans ``delta-id``).
 
    GRAPHES OPÉRATIONS
 
-      Ces graphes sont générés à partir des graphes au sommet de la pile.
-      Le nombre de graphes ainsi pris en entrée, s'il n'est pas indiqué
-      dans la description du graphe opération, est de 1. Ces graphes sont
-      extraits de la pile pour devenir les paramètres du graphe opération.
-      La fonction d'adjacence du graphe opération utilise les fonctions
-      d'adjacence de ces graphes.
+      Ces graphes sont générés à partir des graphes au sommet de la pile,
+      qui sont dits absorbés par le graphe opération. Le nombre de
+      graphes absorbés, s'il n'est pas indiqué explicitement dans la
+      description du graphe opération, est de 1. Ces graphes sont
+      tout bonnement extraits de la pile pour devenir les paramètres du
+      graphe opération. La fonction d'adjacence du graphe opération
+      utilise les fonctions d'adjacence de ces graphes.
 
-      Tous les paramètres ayant été appliqués aux graphes en entrée sont
+      Tous les paramètres ayant été appliqués aux graphes absorbés sont
       ignorés (comme s'ils avaient été générés en mode « initialisation
       seulement », voir [[``-fast``]]), y compris s'ils ont été mis en
       place par le choix d'un graphe composé. Par exemple, pour [[clique]],
@@ -4674,7 +4696,7 @@ GRAPHES
       commencer par générer le graphe paramètre avec [[``-gen``]].
 
       Certains de ces graphes ont des variantes ``-fast``, qui ne
-      fonctionneront que si les graphes en entrée en ont tous également.
+      fonctionneront que si les graphes absorbés en ont tous également.
       ``-gen`` peut être utilisé sur les graphes n'ayant pas de
       variante ``-fast`` pour profiter de la variante ``-fast`` du graphe
       opération.
@@ -4692,17 +4714,16 @@ GRAPHES
 ....  not-wl*
 
          Complémentaire autorisant les boucles, comme avec ``[[-not]]``.
-         En particulier, si le graphe en entrée n'a aucune boucle, chaque
-         sommet du graphe en sortie en aura une. Avec un graphe non
-         orienté, on ne les verra qu'en utilisant ``[[-loop]] 1``.
+         En particulier, si le graphe absorbé n'a aucune boucle, chaque
+         sommet du graphe en aura une. Avec un graphe non orienté, on ne
+         les verra qu'en utilisant ``[[-loop]] 1``.
 
          « wl » dans le nom signifie « with loops ».
 
 ....  sum* n
 
          Somme de ``n`` graphes, comme avec [[``-output-sum``]].
-         Les graphes en entrée demeurent complètement disjoints dans
-         le graphe en sortie.
+         Les graphes absorbés demeurent complètement disjoints..
 
          Dans les cas où elle convient, ``-output-sum`` est plus
          efficace, car :
@@ -4714,9 +4735,9 @@ GRAPHES
 ....  union* n
 
          Union de ``n`` graphes, c'est-à-dire que les sommets sont fusionnés
-         de sorte que le graphe en sortie a autant de sommets que le graphe
-         en entrée qui a le plus de sommets, et il y a une adjacence entre
-         deux sommets si elle existe dans au moins un des graphes en entrée.
+         de sorte que le graphe a autant de sommets que le graphe absorbé
+         qui a le plus de sommets, et il y a une adjacence entre deux
+         sommets si elle existe dans au moins un des graphes absorbés.
 
          Les noms des sommets ([[``-label``]]) sont ceux du premier graphe
-         en entrée qui a le plus de sommets.
+         absorbé qui a le plus de sommets.

@@ -152,10 +152,10 @@ bool ftest_degmin(query * Q)
 
 bool ftest_deg(query * Q)
 {
-  int u,n=Q->G->n;
-  bool b=true;
-  for(u=0;u<n && b;u++) b=InRange(Q->G->d[u],FILTER.param->i);
-  return b;
+  int n=Q->G->n;
+  for(int u=0;u<n;u++)
+    if(!InRange(Q->G->d[u],FILTER.param->i)) return false;
+  return true;
 }
 
 
@@ -320,14 +320,6 @@ bool ftest_tw2(query * Q)
 { return Treewidth(Q->G,0)<=2; }
 
 
-bool ftest_rename(query * Q)
-{
-  Q->id=SETT.shift;
-  ++SETT.shift;
-  return true;
-}
-
-
 static graph_group Filter(graph_group GG, ftest_t * f, bool invert)
 /*
   Renvoie GG filtré par f. Dans le sous-groupe sGG renvoyé, il faudra libérer
@@ -342,7 +334,6 @@ static graph_group Filter(graph_group GG, ftest_t * f, bool invert)
   for (int i = 0; i < GG.n; ++i) {
     query Q = { .id = GG.g[i].id, .G = GG.g[i].G };
     if (f(&Q) != invert) {
-      GG.g[i].id = Q.id; // pour ftest_rename()
       if (FILTER.printVal) GG.g[i].G->int1 = FILTER.cvalue;
       sGG.g[sGG.n] = GG.g[i];
       ++sGG.n;

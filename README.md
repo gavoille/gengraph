@@ -13,7 +13,7 @@ also available.
 gengraph [-html] [-help|?|-list|-version]
 gengraph -help|? <word>
 gengraph <graph>|-<option> [<parameter>]... ?
-gengraph [<graph> [-<option> [<parameter>]...]...]...
+gengraph [<graph> [<parameter>]... [-<option> [<parameter>]...]...]...
 ```
 
 The command parses the file MANUAL.txt to provide help.
