@@ -167,9 +167,14 @@ int main(int argc, cstring argv[])
 
   ParseArgs(1, CLI.argc);
 
-  while (CLI_Q.cur >= 0) {
+  if (CLI_Q.cur == 1) {
     ExecQuery(CLI_Q.stack[CLI_Q.cur]);
-    --CLI_Q.cur;
-    if (CLI_Q.cur >= 0 && (CLI_Q.stack[CLI_Q.cur]->genProd & GENPROD_OUTPUT) != 0) printf("\n");
+  } else {
+    for (int i = 1; i <= CLI_Q.cur; ++i) {
+      if (SETT.format == F_simple) printf("[%d] ", CLI_Q.stack[i]->id);
+      else if (i > 1) printf("\n");
+      ExecQuery(CLI_Q.stack[i]);
+    }
   }
+  free_query(CLI_Q.stack[0]);
 }

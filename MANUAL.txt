@@ -167,8 +167,10 @@ DESCRIPTION
            écrasées par une nouvelle occurrence de la même option ;
          • si la pile de requêtes n'est pas vide à la fin du programme,
            les graphes correspondants sont générés et affichés sur la
-           sortie standard (comme si la ligne de commande se terminait
-           par ``[[-output]] - [[-n-times]] - -``).
+           sortie standard, en commençant par le plus profond (comme avec
+           [[``-output-group``]] s'il y a plusieurs graphes et que le
+           format simple est actif, sinon comme avec ``[[-output]] -
+           [[-n-times]] - -``, mais à l’envers et avec des sauts de ligne).
 
          NB : on parle indifféremment de pile de graphes ou de pile de
          requêtes, les graphes n'étant généralement générés que lorsque
@@ -1193,11 +1195,20 @@ OPTIONS
 
 ....  ``-output-sum <n> <fichier>``
 
-         Écrit ``n`` graphes dans ``fichier`` (au maximum, c'est-à-dire
-         au moins zéro et au plus le nombre de graphes de la pile),
-         en augmentant chaque fois les numéros de sommets de sorte à
+         Écrit ``n`` graphes (au maximum, c'est-à-dire au moins zéro et
+         au plus le nombre de graphes de la pile) dans ``fichier``, en
+         augmentant chaque fois les numéros de sommets de sorte à
          obtenir une union de graphes. Pour l'instant, cela n'a d'intérêt
          qu'avec les formats simple et list (voir [[``-format``]]).
+
+....  ``-output-group <n> <fichier>``
+
+         Écrit ``n`` graphes (au maximum, c'est-à-dire au moins zéro et
+         au plus le nombre de graphes de la pile) dans ``fichier`` sous
+         la forme d'un groupe, c'est-à-dire précédés de leur identifiant
+         entre crochets. Cela est utile pour enregistrer un groupe de
+         graphes au format simple dans un fichier, afin de les charger
+         par la suite avec [[load]] ou [[load+]].
 
 ....  ``-visu-as <fichier>``
 ....  ``-visu``

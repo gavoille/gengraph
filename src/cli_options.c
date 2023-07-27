@@ -282,7 +282,7 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void
 void ExecQueriesShift(void * arg)
 /*
   Exécute les requêtes à partir de l'entier fourni jusqu'au sommet de la pile,
-  en décalant chaque fois les numéros de sommets pour obtenir une union de graphes.
+  en décalant chaque fois les numéros de sommets pour obtenir une somme de graphes.
 */
 {
   int firstQ = *(int *)arg, lastQ = CLI_Q.cur;
@@ -292,6 +292,21 @@ void ExecQueriesShift(void * arg)
   }
   CLI_Q.cur = firstQ - 1;
 }
+
+void ExecQueriesGroup(void * arg)
+/*
+  Exécute les requêtes à partir de l'entier fourni jusqu'au sommet de la pile,
+  en affichant les identifiants de graphes.
+*/
+{
+  int firstQ = *(int *)arg, lastQ = CLI_Q.cur;
+  for (CLI_Q.cur = firstQ; CLI_Q.cur <= lastQ; ++CLI_Q.cur) {
+    printf("[%d] ", CLI_Q.stack[CLI_Q.cur]->id);
+    ExecQuery(CLI_Q.stack[CLI_Q.cur]);
+  }
+  CLI_Q.cur = firstQ - 1;
+}
+
 
 void OpenFile(cstring filePath)
 /* Essaie d'ouvrir un fichier avec le logiciel configuré par l'utilisateur. */
@@ -307,6 +322,7 @@ void OpenFile(cstring filePath)
   }
   FatalError(GGERR_CANNOT_OPEN_FILE);
 }
+
 
 bool ParseStackOptions(void)
 {
@@ -367,6 +383,11 @@ bool ParseStackOptions(void)
     int firstQ = max(1, CLI_Q.cur - nb + 1); // de cet indice jusqu'au sommet
     ExecQueryWrapped(filename, &ExecQueriesShift, &firstQ); // modifie SETT.shift
     SETT.shift = 0;
+  } CASE_ARG("-output-group") {
+    int nb; NextArg("n", "%d", &nb);
+    cstring filename = NextArg("fichier");
+    int firstQ = max(1, CLI_Q.cur - nb + 1); // de cet indice jusqu'au sommet
+    ExecQueryWrapped(filename, &ExecQueriesGroup, &firstQ);
 
   // Raccourcis
   } CASE_ARG_IN("-visu", "-visu-as") { // -format dot-<ext> -output <fichier>.<ext> -quit && open <fichier>.<ext>
