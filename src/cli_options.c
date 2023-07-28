@@ -46,17 +46,9 @@ bool ParseMiscOptions(void)
     } else if (!streq(label, "-")) {
       FatalError(GGERR_INVALID_LABEL, label, ARRAY_SIZE(CLI.labelsPos));
     }
-    void ParseArgs(int begin, int end);
-    if (streq(NextArg("n"), "-")) {
-      while (CLI_Q.cur > 0) {
-        ParseArgs(beg, CLI.curArgNum);
-      }
-    } else {
-      --CLI.curArgNum;
-      int n; NextArg("n", "%d", &n);
-      for (int i = 1; i < n; ++i) {
-        ParseArgs(beg, pos);
-      }
+    int n; NextArg("n", "%d", &n);
+    for (int i = 1; i < n; ++i) {
+      ParseArgs(beg, pos);
     }
     CLI.curArgNum = pos + 2;
   } CASE_ARG("-quit") {

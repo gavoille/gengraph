@@ -10,8 +10,7 @@ int graphop_union(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    int ret = graphopaux(Q);
-    if (ret != 0) return ret;
+    if (graphopaux(Q) != 0) return 1;
     Q->n = 0;
     int firstFull = 0;
     for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
@@ -24,8 +23,7 @@ int graphop_union(query * Q)
   } return 0;
 
   case QUERY_GRAPH: {
-    int ret = graphopaux(Q);
-    if (ret != 0) return ret;
+    if (graphopaux(Q) != 0) return 1;
     Q->G = new_graph(Q->n);
     int nbSub = Q->QparamLen;
     for (int Qnum = 0; Qnum < nbSub; ++Qnum) {

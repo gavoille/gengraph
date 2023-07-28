@@ -78,9 +78,7 @@
 
 /*
   Alloue à la variable T un tableau de n>=0 valeurs du type de
-  T[]. Sort une erreur en cas de dépassement mémoire. Si n=0, alors T
-  est modifié et alloué à une zone de sorte que free(T) ne fera pas
-  d'erreur.
+  T[]. Sort une erreur en cas de dépassement mémoire.
 */
 #define ALLOC(T, n) ((void)(T = CheckRealloc(NULL, (n) * sizeof(*T))))
 
@@ -95,7 +93,7 @@
     for (size_t _i = 0; _i < _n; ++_i) T[_i] = (z); \
   } while (false)
 
-#define REALLOC(T, n) ((void)(T = CheckRealloc(T, max(1, n) * sizeof(*T))))
+#define REALLOC(T, n) ((void)(T = CheckRealloc(T, (n) * sizeof(*T))))
 
 /*
   Alloue à la variable T la place pour une matrice de n × s valeurs,
@@ -138,6 +136,7 @@
 #define NALLOC2(t, T, n, s)     t * * T; ALLOC2(T, n, s)
 #define NALLOC2Z(t, T, n, s, z) t * * T; ALLOC2Z(T, n, s, z)
 #define NALLOC2B(t, T, n, s)    t (* T)[s]; ALLOC(T, n) // « B » pour « block »
+#define NALLOCO(t, o, ...)      t * o; ALLOC(o, 1); *o = (t)__VA_ARGS__ // « O » pour « object »
 
 /*
   Libère un tableau T de n pointeurs. Attention : ALLOC2() et

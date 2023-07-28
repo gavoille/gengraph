@@ -443,7 +443,8 @@ HISTORIQUE
       - Ajout du synonyme [[complete]] pour [[clique]].
       - Ajout des groupes de graphes [[load+]] et [[load-str+]].
       - Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]],
-        contenant [[not*]], [[not-wl*]], [[sum*]] et [[union*]].
+        contenant [[not*]], [[not-wl*]], [[transpose*]], [[sum*]] et
+        [[union*]].
 
       Options :
       - Nouvelles options : [[``-algo``]], [[``-chrono``]], [[``-chrono-reset``]],

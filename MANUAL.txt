@@ -2169,14 +2169,14 @@ OPTIONS
 
 ....  ``-chrono``
 
-            Affiche la valeur du chronomètre interne, indiquant le temps
-            écoulé depuis le lancement de l'application ou la dernière
-            instruction [[``-chrono-reset``]].
+         Affiche la valeur du chronomètre interne, indiquant le temps
+         écoulé depuis le lancement de l'application ou la dernière
+         instruction [[``-chrono-reset``]].
 
 ....  ``-chrono-reset``
 
-            Remet à zéro le chronomètre interne, dont la valeur peut être
-            affichée avec l'option [[``-chrono``]].
+         Remet à zéro le chronomètre interne, dont la valeur peut être
+         affichée avec l'option [[``-chrono``]].
 
 ....  ``-while <étiquette>``
 
@@ -2186,45 +2186,41 @@ OPTIONS
 
 ....  ``-n-times <étiquette> <n>``
 
-            Répète n-1 fois l’exécution à partir de l’étiquette indiquée,
-            de sorte que l’exécution soit faite n fois au total. Si n<2,
-            cette option n'a pas d'effet.
+         Répète n-1 fois l’exécution à partir de l’étiquette indiquée,
+         de sorte que l’exécution soit faite n fois au total. Si n<2,
+         cette option n'a pas d'effet.
 
-            Les étiquettes peuvent être placées au sein de la liste des
-            paramètres avec le symbole ``@``, et ne peuvent être que des
-            entiers strictement positifs. L'étiquette ``0`` est
-            prédéfinie : elle est implicitement placée au début de la
-            liste des paramètres (et donc peut être utilisée pour répéter
-            l'exécution depuis le début). Il y a également une étiquette
-            spéciale ``-`` qui est à la position de l'instruction
-            précédente et permet donc de répéter seulement celle-ci.
+         Les étiquettes peuvent être placées au sein de la liste des
+         paramètres avec le symbole ``@``, et ne peuvent être que des
+         entiers strictement positifs. L'étiquette ``0`` est
+         prédéfinie : elle est implicitement placée au début de la
+         liste des paramètres (et donc peut être utilisée pour répéter
+         l'exécution depuis le début). Il y a également une étiquette
+         spéciale ``-`` qui est à la position de l'instruction
+         précédente et permet donc de répéter seulement celle-ci.
 
-            Plutôt qu'un entier, ``n`` peut valoir ``-``, auquel cas la
-            répétition ne s'arrêtera que lorsque la pile sera vide (ce
-            qui permet donc de consommer tous les graphes sur la pile).
-
-            Ex : gengraph cycle 10 -n-times - 10 sum* 10 -visu
-                 gengraph cycle 10 stable 9 @1 \
-                     -id 1 -dup cycle 10 sum* 2 -test-prop id 1 -extract stable 9 sum* 2 \
-                   -n-times 1 9 -discard union* 10
-                 gengraph cycle 10 stable 5 @1 \
-                     -id 1 -dup -id 2 -dup load-str 0-10 sum* 2 \
-                     -test-prop id 2 -extract stable 5 cycle 10 sum* 3 union* 2 \
-                     -test-prop id 1 -extract stable 10 sum* 2 \
-                   -n-times 1 9 -discard union* 10
-                 gengraph cycle 10 stable 5 @1 \
-                     -id 1 -dup -id 2 -dup load-str 5-0-13 sum* 2 \
-                     -test-prop id 2 -extract stable 5 path 9 sum* 3 union* 2 \
-                     -test-prop id 1 -extract stable 9 sum* 2 \
-                   -n-times 1 9 -discard union* 10
+         Ex : gengraph cycle 10 -n-times - 10 sum* 10 -visu
+              gengraph cycle 10 stable 9 @1 \
+                  -id 1 -dup cycle 10 sum* 2 -test-prop id 1 -extract stable 9 sum* 2 \
+                -n-times 1 9 -discard union* 10
+              gengraph cycle 10 stable 5 @1 \
+                  -id 1 -dup -id 2 -dup load-str 0-10 sum* 2 \
+                  -test-prop id 2 -extract stable 5 cycle 10 sum* 3 union* 2 \
+                  -test-prop id 1 -extract stable 10 sum* 2 \
+                -n-times 1 9 -discard union* 10
+              gengraph cycle 10 stable 5 @1 \
+                  -id 1 -dup -id 2 -dup load-str 5-0-13 sum* 2 \
+                  -test-prop id 2 -extract stable 5 path 9 sum* 3 union* 2 \
+                  -test-prop id 1 -extract stable 9 sum* 2 \
+                -n-times 1 9 -discard union* 10
 
 ....  ``-quit``
 
-            Termine brutalement le programme, sans traiter les paramètres
-            suivants et sans vider la pile. Cela peut servir à éviter
-            d'exécuter la fin d'une longue liste de paramètres sans avoir
-            à l'effacer, par exemple pour mieux comprendre le rôle de
-            chaque paramètre et déboguer.
+         Termine brutalement le programme, sans traiter les paramètres
+         suivants et sans vider la pile. Cela peut servir à éviter
+         d'exécuter la fin d'une longue liste de paramètres sans avoir
+         à l'effacer, par exemple pour mieux comprendre le rôle de
+         chaque paramètre et déboguer.
 
 
 GRAPHES
@@ -4719,6 +4715,13 @@ GRAPHES
          les verra qu'en utilisant ``[[-loop]] 1``.
 
          « wl » dans le nom signifie « with loops ».
+
+....  transpose*
+
+         Graphe transposé, c'est-à-dire avec le sens de tous les arcs
+         inversé. Cela n'est bien entendu utile qu'avec les graphes
+         orientés, c'est pourquoi ce graphe active [[``-directed``]]
+         automatiquement.
 
 ....  sum* n
 

@@ -4,15 +4,14 @@
 
 query * new_query(void)
 {
-  NALLOC(query, Q, 1);
-  *Q = (query){
+  NALLOCO(query, Q, {
     .genProd = GENPROD_OUTPUT,
     .id = -1,
     .paramLen = PARMAX,
     .norm = NORM_L2, .normPoly = 3,
     .i = -1, .j = -1,
     .n = -1, .a = -1,
-  };
+  });
 
   ALLOC(Q->param, PARMAX);
   ALLOC(Q->dparam, PARMAX);

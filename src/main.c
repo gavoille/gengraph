@@ -170,7 +170,6 @@ int main(int argc, cstring argv[])
   if (CLI_Q.cur == 1) {
     ExecQuery(CLI_Q.stack[CLI_Q.cur]);
   } else if (SETT.format == F_simple) {
-    void ExecQueriesGroup(void * arg);
     ExecQueriesGroup((int[]){ 1 });
   } else {
     for (int i = 1; i <= CLI_Q.cur; ++i) {

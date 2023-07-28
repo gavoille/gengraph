@@ -1,6 +1,8 @@
 #include "util.h"
 
 
+/*** Déclaré dans common.h ***/
+
 extern inline void * CheckRealloc(void * buf, size_t sz);
 
 void * CheckRealloc2(void * * buf, size_t dim1, size_t dim2, size_t membSz, size_t align)

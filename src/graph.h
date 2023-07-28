@@ -65,11 +65,11 @@ inline void AddArc(graph * G, int u, int v)
 inline void AddEdge(graph * G, int u, int v)
 { AddArc(G, u, v); AddArc(G, v, u); }
 
-long SizeOfGraph(graph const* G);
-
-inline void DegresZero(graph* G)
+inline void DegreesZero(graph * G)
 /* Met à zéro tous les degrés d'un graphe. */
-{ memset(G->d,0,G->n*sizeof(*G->d)); }
+{ memset(G->d, 0, G->n * sizeof(*G->d)); }
+
+long SizeOfGraph(graph const * G);
 
 int CountEdges(graph* G);
 int ExtremeDegree(graph const* G, bool max);

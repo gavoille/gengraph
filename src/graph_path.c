@@ -15,19 +15,16 @@ path *new_path(graph* G, int* L, int k)
 {
   if(G==NULL) return NULL;
 
-  NALLOC(path,P,1); // P=nouveau chemin qui sera renvoyé
+  NALLOCO(path,P,{}); // P=nouveau chemin qui sera renvoyé
   ALLOCZ(P->V,G->n,-1);
-  P->aux=NULL;
 
   if(L){
-    int i;
-    for(i=0;i<k;i++) P->V[L[i]]=i;
+    for(int i=0;i<k;i++) P->V[L[i]]=i;
     P->P=L;
     P->n=k;
   }
   else{
     ALLOC(P->P,k);
-    P->n=0;
   }
 
   return P;
@@ -219,6 +216,6 @@ void PrintPath(graph const* G, path const* P)
   }
   return;
 
- error:
+error:
   printf("Chemin incohérent.\n");
 }

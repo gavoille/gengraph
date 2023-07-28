@@ -187,7 +187,7 @@ int bdrg(query* Q)
     for(u=k=0;u<Q->n;u++) // parcourt tous les arcs et remplit T
       for(p=0;p<Q->G->d[u];p++) T[k++]=u;
     Permute(T,c); // mélange aléatoire les demi-arêtes
-    DegresZero(Q->G); // pour AddEdge
+    DegreesZero(Q->G); // pour AddEdge
     for(p=0;p<c;){ // parcourt T et ajoute les arêtes simples
       u=T[p++]; v=T[p++]; if(u==v) continue; // pas de boucle
       if(Q->G->d[u]>Q->G->d[v]) SWAP(u,v); // pour une recherche plus rapide
@@ -538,7 +538,7 @@ int fdrg(query* Q)
 
     // on écrit les arêtes de list[] dans Q->G, le codage des arêtes
     // n'est pas le même avant et après la position e
-    DegresZero(Q->G); // pour AddEdge(Q->G,...)
+    DegreesZero(Q->G); // pour AddEdge(Q->G,...)
     for(i=0;i<e;i+=2) AddEdge(Q->G,list[i],list[i+1]);
     for(;i<M;i+=2) AddEdge(Q->G,parent[list[i]],parent[list[i+1]]);
 

@@ -10,10 +10,6 @@
 filter_query FILTER;
 
 
-/***********************************
-         Fonctions de test
-***********************************/
-
 bool ftest_minus(query * Q)
 /*
   Retourne VRAI ssi G n'est pas dans le groupe GG, c'est-à-dire G

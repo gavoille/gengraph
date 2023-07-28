@@ -12,8 +12,7 @@ tree *new_tree(int n)
   tableaux comme child.
 */
 {
-  NALLOC(tree,T,1);
-  *T=(tree){.n=max(n,0), .nroot=-1};
+  NALLOCO(tree,T,{.n=max(n,0), .nroot=-1});
 
   if(n>0){
     ALLOC(T->lroot,n);

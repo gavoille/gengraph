@@ -28,8 +28,6 @@ typedef struct {
 extern cli_queries_data CLI_Q;
 
 
-bool strIsAmong(cstring str, int listLen, cstring strList[]);
-
 inline void CheckProba(double p)
 /* Vérifie que p est bien une probabilité. */
 { if (p < 0. || p > 1.) FatalError(GGERR_INVALID_PROBA); }
@@ -37,6 +35,11 @@ inline void CheckProba(double p)
 bool ParseMiscOptions(void);
 bool ParseQueryMiscOptions(query * Q);
 bool ParseStackOptions(void);
+
+void ExecQueriesGroup(void * arg);
+
+// main.c
+void ParseArgs(int begin, int end);
 
 // cli_xy.c
 void ParseXYArgs(void);

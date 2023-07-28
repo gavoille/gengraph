@@ -56,7 +56,7 @@ enum {
 typedef struct gdesc_t gdesc_t;
 struct gdesc_t {
   int item, type;
-  gdesc_t *next;
+  gdesc_t * next;
 };
 
 
@@ -69,8 +69,7 @@ inline gdesc_t * * GDesc_Insert(gdesc_t * * l, int v, int t)
   Renvoie un pointeur sur le nouvel élément ->next.
 */
 {
-  NALLOC(gdesc_t, elem, 1);
-  *elem = (gdesc_t){ .item = v, .type = t, .next = *l };
+  NALLOCO(gdesc_t, elem, { .item = v, .type = t, .next = *l });
   *l = elem;
   return &elem->next;
 }

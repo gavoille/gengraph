@@ -3,7 +3,7 @@
 
 
 int graphopaux(query * Q)
-/* Fonction auxiliaire pour les graphes graphop. */
+/* Fonction auxiliaire pour les graphes opérations (graphop). */
 {
   switch (Q->code) {
   case QUERY_INIT: // initialise tous les sous-graphes
@@ -39,21 +39,13 @@ int graphopaux(query * Q)
   return 1;
 }
 
-
-int graphop_not_wl(query * Q)
+int graphopaux_unary_samev(query * Q)
+/* Fonction auxiliaire pour les graphes opérations ne modifiant pas les sommets. */
 {
   switch (Q->code) {
   case QUERY_INIT: {
-    int ret = graphopaux(Q);
-    if (ret != 0) return ret;
+    if (graphopaux(Q) != 0) return 1;
     RET_n(Q->Qparam[0]->n);
-  }
-
-  case QUERY_ADJ: {
-    query * subQ = Q->Qparam[0];
-    subQ->i = Q->i, subQ->j = Q->j;
-    QueryCall(subQ, ADJ);
-    RET_a(subQ->a == 0 ? 1 : 0);
   }
 
   case QUERY_NAME:
@@ -66,12 +58,68 @@ int graphop_not_wl(query * Q)
   return 1;
 }
 
+
+int graphop_not_wl(query * Q)
+{
+  if (Q->code == QUERY_ADJ) {
+    query * subQ = Q->Qparam[0];
+    subQ->i = Q->i, subQ->j = Q->j;
+    QueryCall(subQ, ADJ);
+    RET_a(subQ->a == 0 ? 1 : 0);
+  }
+  return graphopaux_unary_samev(Q);
+}
+
 int graphop_not(query * Q)
 {
   if (Q->code == QUERY_ADJ && Q->i == Q->j) {
     RET_a(0);
   }
   return graphop_not_wl(Q);
+}
+
+
+int graphop_transpose(query * Q)
+{
+  query * subQ = Q->Qparam[0];
+
+  switch (Q->code) {
+  case QUERY_ADJ: {
+    subQ->i = Q->j, subQ->j = Q->i;
+    QueryCall(subQ, ADJ);
+    RET_a(subQ->a);
+  }
+
+  case QUERY_GRAPH: {
+    if (graphopaux(Q) != 0) return 1;
+    int const n = subQ->G->n;
+    graph * G = new_graph(n);
+    G->sym = subQ->G->sym;
+    DegreesZero(G);
+    for (int i = 0; i < n; ++i) {
+      for (int a = 0; a < subQ->G->d[i]; ++a) {
+        int j = subQ->G->L[i][a];
+        ++G->d[j];
+      }
+    }
+    for (int i = 0; i < n; ++i) {
+      ALLOC(G->L[i], G->d[i]);
+      G->d[i] = 0;
+    }
+    for (int i = 0; i < n; ++i) {
+      for (int a = 0; a < subQ->G->d[i]; ++a) {
+        int j = subQ->G->L[i][a];
+        G->L[j][G->d[j]] = i;
+        ++G->d[j];
+      }
+    }
+    free_graph(subQ->G), subQ->G = NULL;
+    Q->G = G;
+    return 0;
+  }
+  }
+
+  return graphopaux_unary_samev(Q);
 }
 
 
@@ -83,8 +131,7 @@ int graphop_sum(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    int ret = graphopaux(Q);
-    if (ret != 0) return ret;
+    if (graphopaux(Q) != 0) return 1;
     Q->n = 0;
     for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
       Q->n += Q->Qparam[Qnum]->n;

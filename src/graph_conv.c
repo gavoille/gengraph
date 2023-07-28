@@ -64,7 +64,7 @@ graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges)
 /* Crée un graphe à partir d'une liste d'arêtes non orientées. */
 {
   graph * G = new_graph(nbNodes);
-  DegresZero(G);
+  DegreesZero(G);
   for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
     ++G->d[edges[edgeNum].i];
     ++G->d[edges[edgeNum].j];
@@ -72,7 +72,7 @@ graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges)
   for (int v = 0; v < nbNodes; ++v) {
     ALLOC(G->L[v], G->d[v]);
   }
-  DegresZero(G);
+  DegreesZero(G);
   for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
     couple edge = edges[edgeNum];
     G->L[edge.i][G->d[edge.i]] = edge.j;

@@ -9,15 +9,12 @@ graph* new_graph(int n)
   ->W, ->pos ne sont pas alloués.
 */
 {
-  NALLOC(graph,G,1);
-  *G = (graph){ .m = -1, .sym = true, .int1 = -1 };
-
+  NALLOCO(graph, G, { .m = -1, .sym = true, .int1 = -1 });
   if(n>0){
     G->n=n;
     ALLOC(G->d,n);
     ALLOC(G->L,n);
   }
-
   return G;
 }
 
@@ -30,12 +27,11 @@ graph* new_subgraph(graph const* G)
 */
 {
   if((G==NULL)||(G->n<0)) return NULL;
-
   const int n=G->n;
   graph* R=new_graph(n);
   R->sym=G->sym;
   for(int u=0;u<n;u++) ALLOC(R->L[u],G->d[u]);
-  DegresZero(R);
+  DegreesZero(R);
 
   return R;
 }
@@ -61,7 +57,7 @@ graph* new_fullgraph(int n)
   graph* const G=new_graph(n);
   int const n1=max(n-1,1);
   for(int u=0;u<n;u++) ALLOC(G->L[u],n1);
-  DegresZero(G);
+  DegreesZero(G);
   return G;
 }
 
@@ -72,9 +68,6 @@ void free_graph(graph* G)
 */
 {
   if(G==NULL) return;
-
-  // Remarque : ce n'est pas grave de faire free() sur un ptr NULL
-
   free(G->d);
   free(G->pint1);
   free(G->pos);
@@ -86,9 +79,10 @@ void free_graph(graph* G)
 
 extern inline void AddArc(graph * G, int u, int v);
 extern inline void AddEdge(graph * G, int u, int v);
+extern inline void DegreesZero(graph * const G);
 
 
-long SizeOfGraph(graph const* G)
+long SizeOfGraph(graph const * G)
 /* Donne la taille mémoire (nombre d'octets) utilisé par le graphe G. */
 {
   int const n=G->n;
@@ -98,9 +92,6 @@ long SizeOfGraph(graph const* G)
   for(int u=0;u<n;u++) t += G->d[u]*sizeof(**G->L);
   return t;
 }
-
-
-extern inline void DegresZero(graph* const G);
 
 
 int CountEdges(graph* G)
@@ -139,7 +130,7 @@ int ExtremeDegree(graph const* G, bool max)
 void GraphRealloc(graph* G, int const* D)
 /*
   Redimensionne le graphe G à G->n sommets suivant le tableau de degrés
-  D. On commence par réajuster les listes d'adjacences des
+  D. On commence par réajuster les listes d'adjacence des
   sommets de G suivant le tableau des degrés D (qui doit être de
   taille au moins G->n). Si D[u] est plus petit que G->d[u], alors la
   liste G->L[u] est tronquée. Si D[u] est plus grand que G->d[u],
