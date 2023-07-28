@@ -1,4 +1,4 @@
-# À sourcer avec :
-#   source tools/bash-completion.sh _build
+# À exécuter avec :
+#   source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt
 
-complete -o default -C `realpath "$1"/tools/bash-completion` "${2:-gengraph}"
+complete -o default -C "$1 $2" "${3:-gengraph}"

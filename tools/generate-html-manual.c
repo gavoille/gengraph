@@ -55,7 +55,10 @@ void print_heading(FILE * input_file, int level, long pos_in_file)
   fgets(line.s, BUF_LEN, input_file);
   while (fgets(line.s, BUF_LEN, input_file) != NULL && has_prefix(line.s, prefix) && none_of(line.s[prefix_len], " .")) {
     trim_linefeed(line.s);
-    printf("\n    <div id=\"%s\"></div>", gen_html_id(line.s + prefix_len).s);
+    parser_buf id = gen_html_id(line.s + prefix_len);
+    if (id.s[0] != '\0') {
+      printf("\n    <div id=\"%s\"></div>", id.s);
+    }
   }
   fseek(input_file, pos_in_file, SEEK_SET);
   fgets(line.s, BUF_LEN, input_file);

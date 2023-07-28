@@ -78,14 +78,11 @@ A program is provided to get basic completion (graph names, as well
 as first-level and second-level options) with Bash. This feature can
 be enabled with the following command:
 ```
-source tools/bash-completion.sh _build/ [gengraph]
+source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt gengraph
 ```
 
-`_build/` may be replaced with another folder name where the program
-`tools/bash-completion` is located. It will search for `MANUAL.txt`
-in its parent directory. The second parameter may be given to specify
-which command the completion should be invoked for, `gengraph` being
-the default.
+The last parameter is actually optional: it specifies which command the
+completion should be invoked for, `gengraph` being the default.
 
 There is no official procedure to install the feature (because it is
 not mature enough). The correct folder to put it in would be
@@ -116,15 +113,6 @@ invoked independently.
 The `gengraph.c` file is not meant at all to be compiled directly.
 A program catches the output of compilers in order to show you the line
 numbers of `gengraph.c` which are targeted by the messages.
-
-### Checking the source code against the manual sections
-
-The script `manual-vs-source.awk` is meant for that, but it is currently
-obsolete. Previously, it could be used like this:
-```
-make merge
-awk -f tools/manual-vs-source.awk gengraph.c
-```
 
 ## Contributing
 

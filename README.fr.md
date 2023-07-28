@@ -80,14 +80,12 @@ Un programme est fourni pour avoir une complétion basique (noms de
 graphes, options de premier niveau et de deuxième niveau) avec Bash.
 Cette complétion peut être activée avec la commande suivante :
 ```
-source tools/bash-completion.sh _build/ [gengraph]
+source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt gengraph
 ```
 
-`_build/` peut être remplacé par un autre nom de dossier où trouver le
-programme `tools/bash-completion`. Celui-ci cherchera le fichier
-`MANUAL.txt` dans son dossier parent. Le deuxième paramètre,
-facultatif, est le nom de la commande pour laquelle cette complétion
-doit être invoquée, par défaut `gengraph`.
+Le dernier paramètre est en fait facultatif : il indique le nom de la
+commande pour laquelle cette complétion doit être invoquée, par défaut
+`gengraph`.
 
 Il n’y a pas de procédure officielle pour installer la fonctionnalité
 (parce qu’elle n’est pas mature). Le bon dossier où la placer serait
@@ -121,15 +119,6 @@ La cible alternative `split-debug` lance `make debug`. Les cibles
 Le fichier `gengraph.c` n’est absolument pas prévu pour être compilé
 directement. La sortie des compilateurs est filtrée par un programme qui
 y ajoute les numéros de ligne de `gengraph.c` visés par les messages.
-
-### Vérifier la correspondance entre le code source avec les sections du manuel
-
-Le script `manual-vs-source.awk` est prévu pour cela, mais il est
-actuellement obsolète. Il pouvait être utilisé ainsi :
-```
-make merge
-awk -f tools/manual-vs-source.awk gengraph.c
-```
 
 ## Contributions
 

@@ -40,7 +40,7 @@ int graphopaux(query * Q)
 }
 
 int graphopaux_unary_samev(query * Q)
-/* Fonction auxiliaire pour les graphes opérations ne modifiant pas les sommets. */
+/* Fonction auxiliaire pour les graphes opérations unaires ne modifiant pas les sommets. */
 {
   switch (Q->code) {
   case QUERY_INIT: {

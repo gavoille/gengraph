@@ -150,7 +150,7 @@ int replace(ReplacementState * state, ReplacementData const * data)
     ReplUnit * unit = &data->units[str_num];
     if (unit->callback != NULL) {
       unit->opening_start_in_src = NULL;  // Évite un plantage au cas où le contenu est réparti sur plusieurs lignes
-      unit->opening_start_in_dest = NULL; // TODO : gérer correctement les cas où le contenu est réparti sur plusieurs lignes
+      unit->opening_start_in_dest = NULL; // TODO : la lecture devrait être faite paragraphe par paragraphe et non ligne par ligne
     }
   }
   *state = (ReplacementState){ .src = src, .dest = dest };
@@ -166,12 +166,13 @@ parser_buf replace_all(cstring text, ReplacementData const * data)
 }
 
 
-parser_buf gen_id(cstring text)
+parser_buf canonicalize_option(cstring text, bool remove_vals)
 {
   parser_buf buf = replace_all(text, &remove_delimiters);
   int pos_out = 0, depth = 0, last_open_pos;
   bool in_alternative = false;
-  // On supprime toutes les parties entre [] <> () ou après |.
+  cstring const opening_par = remove_vals ? "[(<" : "[(", closing_par = remove_vals ? ">)]" : ")]";
+  // On supprime toutes les parties entre [] () <> ou après |.
   // On écrit en place dans buf.s.
   for (int pos_in = 0; buf.s[pos_in] != '\0'; ++pos_in) {
     if (isspace(buf.s[pos_in])) {
@@ -186,7 +187,7 @@ parser_buf gen_id(cstring text)
           (strchr(" _\n", buf.s[pos_in + 2]) != NULL || buf.s[pos_in + 2] == '\0')) {
         break;
       }
-    } else if (strchr("[<(", buf.s[pos_in]) != NULL) {
+    } else if (strchr(opening_par, buf.s[pos_in]) != NULL) {
       ++depth;
       last_open_pos = pos_in;
       if (pos_in > 0 && isspace(buf.s[pos_out - 1])) {
@@ -214,12 +215,18 @@ parser_buf gen_id(cstring text)
       buf.s[pos_out] = buf.s[pos_in];
       ++pos_out;
     }
-    if (strchr(")>]", buf.s[pos_in]) != NULL) {
+    if (strchr(closing_par, buf.s[pos_in]) != NULL) {
       --depth;
       last_open_pos = -1;
     }
   }
   buf.s[pos_out] = '\0';
+  return buf;
+}
+
+parser_buf gen_id(cstring text)
+{
+  parser_buf buf = canonicalize_option(text, true);
   InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
   return replace_all(buf.s, &id_repl_data);
 }

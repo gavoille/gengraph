@@ -492,8 +492,7 @@ HISTORIQUE
       - Ajout d'un ``Makefile`` pour compiler le projet et l'aide HTML.
       - Création de ``tools/dependencies.c`` pour ajouter la dépendance
         libbsd à la compilation si utilisation de glibc < 2.36.
-      - Ajout de cibles ``debug`` et ``backtrace`` pour faciliter le
-        débogage.
+      - Ajout de la cible ``debug`` pour faciliter le débogage.
       - Ajout de cibles ``merge`` et ``split`` (ainsi que ``split-all``
         et ``split-debug``) dans le ``Makefile``, et de
         ``tools/gengraph_c-split.c`` et ``tools/gengraph_c-compile.c`` pour

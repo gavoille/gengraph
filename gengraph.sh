@@ -6,9 +6,9 @@ command -v gmake > /dev/null && MAKE=gmake
 
 case "$1" in
   merge)
-	  echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, MANUAL.txt, CHANGELOG.txt, into gengraph.c..."
+	  echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, tools/*.c, MANUAL.txt, CHANGELOG.txt, into gengraph.c..."
 	  exec 3> gengraph.c
-	  for file in src/*.h src/*.c src/*/*.h src/*/*.c; do
+	  for file in src/*.h src/*.c src/*/*.h src/*/*.c tools/bash-completion.c tools/generate-html-manual.c; do
 		  (echo "/////-- $file"; echo) >& 3
 		  cat "$file" >& 3
 		  (echo; echo) >& 3
