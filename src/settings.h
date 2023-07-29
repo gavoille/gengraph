@@ -3,7 +3,7 @@
 
 
 #include "graph.h"
-#include "prop.h"
+#include "query_test.h"
 
 
 // Réglages indépendants d'une requête spécifique
@@ -20,12 +20,13 @@ typedef struct {
 
   // informations
   unsigned seed; // dernière graine du générateur d'aléatoire (soit la première, soit définie avec -seed)
-  prop_t prop;   // propriété définie par -prop
+  query_prop_t prop;   // propriété définie par -prop
+  query_test_t * test; // test défini par -test
 
   // pour les graphes géométriques
   bool pos; // vrai ssi -pos
   cstring fileXY; // nom du fichier des coordonnées (pointera sur un élément de argv)
-  double boxX, boxY; // pour le redimensionement : <0 signifie pas de redim.
+  double boxX, boxY; // pour le redimensionement : <0 signifie pas de redim
   double xMin, yMin, xMax, yMax; // boîte englobante par défaut
   int round; // arrondi de Q->pos.x/y à 10^-ROUND près
   double XYnoiser, XYnoisep; // paramètres pour -xy noise : <0 signifie pas de "noise"

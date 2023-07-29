@@ -124,7 +124,7 @@ int main(int argc, cstring argv[])
   CLI.argc = argc;
   CLI.argv = argv;
 
-  SETT.prop = PROPS[0];
+  SETT.prop = QPROPS[0];
 
   if (CLI.argc <= 1) Help();
 

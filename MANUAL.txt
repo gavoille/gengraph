@@ -1480,21 +1480,30 @@ OPTIONS
 
             Contraire du test précédemment défini.
 
+....     ``-test random``
+
+            Booléen aléatoire.
+
 ....     ``-test prop <sélecteur>``
 
             Présence, dans ``sélecteur``, de la valeur de la propriété
-            choisie avec [[``-prop``]]. Voir aussi le raccourci
-            [[``-test-prop``]].
+            choisie avec [[``-prop``]] au moment de la mise en place du
+            test. Voir aussi le raccourci [[``-test-prop``]].
+
+....     ``-test same-id <n>``
+
+            Égalité entre l'identifiant du graphe et celui d'un des ``n``
+            graphes absorbés.
 
 ....     ``-test iso <n>``
 
             Existence d'un isomorphisme à un des ``n`` graphes absorbés.
             Ce test est très lent, voir [[``-check iso``]].
 
-....     ``-test same-id <n>``
+....     ``-test unique``
 
-            Égalité entre l'identifiant du graphe et celui d'un des ``n``
-            graphes absorbés.
+            Existence d'un isomorphisme à un des graphes plus bas dans la
+            pile. Ce test est très lent, voir [[``-check iso``]].
 
 ....     ``-test has-minor``
 ....     ``-test is-minor``

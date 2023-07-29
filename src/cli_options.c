@@ -84,11 +84,11 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-prop") {
     cstring propName = NextArg("propriété");
     int i = 0;
-    while (PROPS[i].name != NULL && !streq(PROPS[i].name, propName)) ++i;
-    if (PROPS[i].name == NULL) {
+    while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, propName)) ++i;
+    if (QPROPS[i].name == NULL) {
       FatalError(GGERR_UNKNOWN_PROPERTY, propName);
     }
-    SETT.prop = PROPS[i];
+    SETT.prop = QPROPS[i];
   } CASE_ARG("-test") {
     // TODO
 
@@ -262,7 +262,7 @@ bool ParseQueryMiscOptions(query * Q)
     if (Q->id >= 0) {
       printf("[%d] ", Q->id);
     }
-    printf("%s: %d\n", SETT.prop.name, SETT.prop.generator(Q));
+    printf("%s: %d\n", SETT.prop.name, SETT.prop.prop(Q));
 
   } else {
     return false; // aucune option correspondante
@@ -380,7 +380,7 @@ bool ParseStackOptions(void)
   } CASE_ARG_IN("-sort", "-sort-inv") {
     struct query_val_t { int val; int index; } vals[CLI_Q.cur];
     for (int i = 1; i <= CLI_Q.cur; ++i) {
-      vals[i - 1] = (struct query_val_t){ SETT.prop.generator(CLI_Q.stack[i]), i };
+      vals[i - 1] = (struct query_val_t){ SETT.prop.prop(CLI_Q.stack[i]), i };
     }
     QSORT(vals, ARRAY_SIZE(vals), CLI.curArg[STRING_LEN("-sort")] == '\0' ? fcmp_int : fcmp_int_inv);
     query * stack[CLI_Q.cur];
