@@ -61,8 +61,8 @@ inline int64_t randomu(int64_t k)
   int64_t const twoPow62 = (int64_t)1 << 62; // 2^62 = 18446744071562067968 ou 0x4000000000000000
   if (k <= 1) return 0;
   else if (k > twoPow62) return RAND62();
-  int64_t const m = twoPow62 % k; // 2^62 = 18446744071562067968 ou 0x4000000000000000
-  int64_t r; // m<min(k,n/2)<2^62
+  int64_t const m = twoPow62 % k;
+  int64_t r; // m < min(k,n/2) < 2^62
   do r = RAND62(); while (r < m); // r = random() uniforme sur 62 bits
   return r % k;
 }
@@ -247,9 +247,9 @@ fcmp_int_t fcmp_tabinteq(int const *T);
 void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp);
 
 // Appel de qsort, qsort2 et bsearch avec la bonne taille d'élément
-#define QSORT(T, n, f) qsort(T,n,sizeof(*(T)),(fcmp_t)f)
-#define QSORT2(T1, T2, n, f) qsort2(T1,sizeof(*(T1)),T2,sizeof(*(T2)),n,(fcmp_t)f)
-#define BSEARCH(v, T, n, f) bsearch(v,T,n,sizeof(*(v)),(fcmp_t)f)
+#define QSORT(T, n, f) qsort(T,n,sizeof(*(T)),(fcmp_t)(f))
+#define QSORT2(T1, T2, n, f) qsort2(T1,sizeof(*(T1)),T2,sizeof(*(T2)),n,(fcmp_t)(f))
+#define BSEARCH(v, T, n, f) bsearch(v,T,n,sizeof(*(v)),(fcmp_t)(f))
 
 
 int* power_law_seq(int n, double t, int *T);

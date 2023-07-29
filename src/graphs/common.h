@@ -28,8 +28,8 @@ int graphopaux(query * Q);
 int graphopaux_unary_samev(query * Q);
 
 
-// Fonctions d'adjacence utilisées par plusieurs autres
-adjacency_t loaded, gabriel;
+// Fonction d'adjacence utilisée par plusieurs autres (TODO : devrait être factorisé autrement)
+adjacency_t gabriel;
 
 
 #endif

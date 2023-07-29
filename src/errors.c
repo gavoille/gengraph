@@ -16,6 +16,8 @@ void Error(int errorCode, ...)
       "paramètre de ``%s`` non reconnu : ``%s``.",
     [GGERR_UNKNOWN_GRAPH_CLASS] =
       "le terme ``%s`` ne correspond à aucun nom de graphe.",
+    [GGERR_UNKNOWN_PROPERTY] =
+      "propriété ``%s`` inconnue.",
     [GGERR_REQUIRES_GRAPH] =
       "``%s`` requiert un graphe précédent.",
     [GGERR_REQUIRES_MORE_GRAPHS] =
@@ -95,9 +97,6 @@ void Error(int errorCode, ...)
       "la variante ``-fast`` n'est pas implémentée pour le graphe ''%s''.",
     [GGERR_INITONLY_WRONG_OPTION] =
       "l'option ``%s`` ne peut pas être appliquée à un graphe en mode « initialisation seulement ».",
-    [GGERR_INITONLY_WRONG_CONSUMPTION] =
-      "tentative de consommer un graphe en mode « initialisation seulement »\n"
-      "   autrement qu'avec une option ``-algo``, ``-check`` ou ``-gen``.",
     [GGERR_NONEXISTING_VERTEX] =
       "sommet n'appartenant pas au graphe.",
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =
@@ -117,9 +116,9 @@ void Error(int errorCode, ...)
       "la description contient un caractère non ASCII ou non imprimable à la position %ld (``\\x%02X``).",
 
     [GGERR_CANNOT_OPEN_FILE] =
-      "impossible d'ouvrir le fichier, veuillez indiquer la commande dans la variable d'environnement ``FILE_OPENER``.",
+      "impossible d'ouvrir le fichier, veuillez indiquer la commande à utiliser dans la variable d'environnement ``FILE_OPENER``.",
     [GGERR_CANNOT_OPEN_URL] =
-      "impossible d'ouvrir le lien, veuillez indiquer la commande dans la variable d'environnement ``URL_OPENER``.",
+      "impossible d'ouvrir le lien, veuillez indiquer la commande à utiliser dans la variable d'environnement ``URL_OPENER``.",
     [GGERR_CANNOT_FORK_PROCESS] =
       "impossible de démarrer un autre programme (nécessaire pour ``%s``).",
     [GGERR_CANNOT_LAUNCH_PROGRAM] =

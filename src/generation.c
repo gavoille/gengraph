@@ -279,14 +279,33 @@ void GeneratorCore(query * Q)
 void ExecQuery(query * Q)
 {
   if (Q->genMode == GENMODE_INITONLY && CHECK.mode == CHECK_NONE) {
-    FatalError(GGERR_INITONLY_WRONG_CONSUMPTION);
-  }
-  if (CHECK.mode == CHECK_INFO) {
-    TopChrono(0);
+    Q->genMode = GENMODE_LIST;
   }
   GeneratorCore(Q);
   if (CHECK.mode != CHECK_NONE) {
     Check(Q);
   }
   free_query(Q);
+}
+
+
+void GenQueryGraph(query * Q)
+/* Génère le graphe et le stocke dans Q->G, notamment pour -genc et -prop. */
+{
+  Q->genProd = GENPROD_MEM;
+  GeneratorCore(Q);
+  if (Q->G == GRAPH.GF) {
+    Q->G = NULL;
+  }
+  query * Q2 = new_query();
+  Q2->gName = Q->gName;
+  Q2->seed = Q->seed;
+  Q2->id = Q->id;
+  Q2->directed = Q->directed;
+  Q2->loop = 1;
+  SWAP(*Q, *Q2);
+  free_query(Q2);
+  Q->adj = loaded;
+  Q->G = GRAPH.GF;
+  Q->genMode = GENMODE_INITONLY;
 }

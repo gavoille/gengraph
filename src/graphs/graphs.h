@@ -128,8 +128,8 @@
 */
 
 
-// Graphes depuis fichier
-adjacency_t load, graphgroup_load;
+// Graphes externes
+adjacency_t loaded, load, graphgroup_load;
 
 
 // Graphes fixes

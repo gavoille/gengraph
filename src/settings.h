@@ -3,19 +3,27 @@
 
 
 #include "graph.h"
+#include "prop.h"
 
 
 // Réglages indépendants d'une requête spécifique
 typedef struct {
+  // format de la sortie
+  int format;    // type de la sortie défini par -format
   int vertex0;   // voisinage du sommet à afficher pour -format vertex
-  int shift;     // début de la numérotation des sommets (utilisé en interne par -output-sum et par -filter rename)
-  bool pos;      // vrai ssi -pos
-  int label;     // option -label : affichage des labels des sommets
-  int format;    // type de la sortie, par défaut le format standard
-  bool header;   // par défaut pas de préambule
-  int width;     // nb maximum d'arêtes ou de sommets isolés affichés par ligne
-  unsigned seed; // graine du générateur d'aléatoire
+  int label;     // -label : affichage des labels des sommets
+  bool header;   // -header
+  int width;     // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne
+  int shift;     // début de la numérotation des sommets (utilisé en interne par -output-sum)
+  int vSize;     // code pour la taille des sommets (actuellement, soit 0 soit 1)
+  int vColor;    // code pour la couleur les sommets (union de valeurs VCOLOR_* de color.h)
 
+  // informations
+  unsigned seed; // dernière graine du générateur d'aléatoire (soit la première, soit définie avec -seed)
+  prop_t prop;   // propriété définie par -prop
+
+  // pour les graphes géométriques
+  bool pos; // vrai ssi -pos
   cstring fileXY; // nom du fichier des coordonnées (pointera sur un élément de argv)
   double boxX, boxY; // pour le redimensionement : <0 signifie pas de redim.
   double xMin, yMin, xMax, yMax; // boîte englobante par défaut
@@ -35,9 +43,8 @@ typedef struct {
   double * xSeed, * ySeed; // tableaux de doubles pour les graines
   int XYsurfacesize; // nombre de coutures de la surface pour les graphes géométriques
   int XYsurface[SURFACEMAX]; // signature de la surface
-  int vSize; // code pour la taille des sommets
-  int vColor; // code pour la couleur les sommets (union de valeurs VCOLOR_* de color.h)
 
+  // aide
   bool htmlHelp; // -html
 } settings;
 

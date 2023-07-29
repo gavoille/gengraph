@@ -444,13 +444,14 @@ OPTIONS
 
 ....  ``-fast``
 
-         Génère le graphe sans tester les O(n²) arêtes possibles, mais
-         en utilisant les listes d'adjacence du graphe préalablement
-         générées. Cette fonctionnalité n'est pas disponible pour tous
-         les graphes ; elle concerne notamment ceux qui sont basés sur
-         [[load]] (load, [[mst]], [[bdrg]]…) ou sur une k-orientation
-         ([[arboricity]], [[kpage]], [[planar]], [[expander]]…). Le
-         résultat est une génération du graphe en temps O(n+m) au lieu
+         Programme la génération rapide du graphe à l'aide de listes
+         d'adjacence stockées en mémoire. Cette fonctionnalité n'est pas
+         disponible pour tous les graphes ; elle l'est notamment pour
+         [[load]], [[ring]], [[grid]], [[mst]], [[bdrg]], ainsi que les
+         graphes basés sur une k-orientation ([[arboricity]], [[kpage]],
+         [[planar]], [[expander]]…).
+
+         Le résultat est une génération du graphe en temps O(n+m) au lieu
          de O(n²), au détriment d'un espace mémoire O(m+n)
          supplémentaire. Le temps pris par chacun des deux types de
          génération peut être mesuré avec [[``-check info``]] ou
@@ -480,11 +481,11 @@ OPTIONS
          • par matrice (mode par défaut) : le générateur parcourt la
            matrice d'adjacence du graphe pour déterminer si une arête
            existe ou pas ;
-         • par liste (mode de ``-fast``) : le générateur se base sur une
-           liste d'adjacence pour déterminer les arêtes ;
+         • par liste (mode de ``-fast``) : le générateur se base sur les
+           listes d'adjacence pour déterminer les arêtes ;
          • par initialisation seulement (mode de loadc et ``-genc``) :
            le générateur appelle une fonction d'initialisation qui
-           génère une liste d'adjacence et c'est tout.
+           génère les listes d'adjacence et c'est tout.
 
 ....  ``-variant <v>``
 
@@ -1154,20 +1155,20 @@ OPTIONS
          lancer un algorithme dessus avec [[``-check``]] ou [[``-algo``]],
          sans repasser par la phase de génération du graphe. De nombreuses
          options (entre autres [[``-not``]], [[``-permute``]], [[``-dele``]],
-         [[``-delv``]]) sont alors indisponibles pour le graphe. Même son
-         affichage n'est plus possible, au point que laisser un graphe en
-         mode « initialisation seulement » sur la pile à la fin du
-         programme est une erreur fatale.
+         [[``-delv``]]) sont alors indisponibles pour le graphe. Cependant,
+         s'il est consommé par une instruction de rendu (telle que
+         [[``-output``]]) ou par la fin du programme, il est mis en mode
+         « génération par liste » comme avec ``-gen [[-fast]]``.
 
-         ``-gen`` peut être appliqué sur un graphe « initialisation seulement »
-         pour permettre à celui-ci d'être réutilisé normalement.
+         ``-gen`` peut être appliqué sur un graphe en mode
+         « initialisation seulement » pour permettre à celui-ci d'être
+         réutilisé normalement.
 
-         Ex : gengraph [[random]] 50 .02 -genc [[-dup]] -gen [[-fast]] [[-output]] - [[-maincc]]
+         Ex : gengraph [[random]] 50 .02 -genc [[-dup]] [[-maincc]]
 
-         Cet exemple génère un graphe aléatoire à 50 sommets. Il est généré
-         une fois, puis dupliqué en deux instances. La première de ces
-         instances est consommée par un affichage sur la sortie standard
-         (``-output -``), la seconde est consommée par l'algorithme
+         Cet exemple génère un graphe aléatoire à 50 sommets. Il est
+         généré une fois, puis dupliqué de sorte qu'il en existe deux
+         instances. La seconde instance est consommée par l'algorithme
          ``-maincc`` qui extrait la principale composante connexe du
          graphe. À la fin du programme, cette instance est encore sur la
          pile et est donc affichée sur la sortie standard.
@@ -1181,11 +1182,11 @@ OPTIONS
 
          Affiche la valeur définie préalablement avec [[``-prop``]] pour
          le graphe au sommet de la pile, sans le dépiler. Le graphe est
-         préalablement généré si nécessaire (comme avec [[``-gen``]]).
+         préalablement généré si nécessaire, comme avec [[``-genc``]].
          Le nom de la propriété est affiché, ainsi que l'identifiant du
          graphe ([[``-id``]]) s'il en a un.
 
-         Ex : gengraph … @1 -prop edge -print-prop -discard -test-prop stack '>0' -while 1
+         Ex : gengraph … @1 -prop size -print-prop -discard -test-prop stack '>0' -while 1
               gengraph … -prop … -sort @1 -print-prop -discard -n-times 1 10
 
          Le premier exemple affiche le nombre d'arêtes de chaque graphe.
@@ -1275,16 +1276,25 @@ OPTIONS
 
 ....  ``-seed <s>``
 
-         Permet d'initialiser le générateur d'aléatoire avec la graine
-         ``s``, ce qui donne la possibilité de retrouver une suite aléatoire.
-         Par défaut, la graine est initialisée avec une combinaison du
-         numéro de processus de la commande et le temps, de sorte que le
-         programme génère en principe des suites différentes à chaque
-         lancement.
+         Réinitialiser le générateur d'aléatoire avec la graine ``s``,
+         qui doit être un nombre entier positif. Cela donne la
+         possibilité de retrouver une suite aléatoire.
 
-         Le générateur est initialisé lorsque l'option est lue sur la ligne
-         de commande. Le comportement du programme peut donc être affecté
-         par sa position parmi les paramètres.
+         Au lancement, GenGraph initialise son générateur avec une graine
+         aléatoire produite par la technologie ``arc4random``, en ne
+         gardant que les 16 derniers bits afin d'obtenir une valeur
+         (toujours inférieure à 65536) facile à recopier. Cette graine
+         peut être affichée avec les options [[``-header``]] et
+         [[``-caption``]].
+
+         Si ``s`` est négatif, alors une graine aléatoire est générée à
+         l'aide d'``arc4random``, et au maximum |s| bits de cette graine
+         sont conservés. Si ``s`` vaut seulement ``-``, tous les bits
+         sont conservés.
+
+         Le générateur est réinitialisé lorsque l'option est lue sur la
+         ligne de commande. Le comportement du programme peut donc être
+         affecté par sa position parmi les paramètres.
 
 ....  ``-width <m>``
 
@@ -1329,12 +1339,19 @@ OPTIONS
          entiers.
 
          Certaines propriétés requièrent que le graphe soit chargé en
-         mémoire pour être calculées, auquel cas la génération implicite
-         du graphe (comme avec [[``-gen``]]) peut être déclenchée.
+         mémoire pour être calculées, auquel cas la génération du graphe
+         est implicitement déclenché, comme avec [[``-genc``]]. Le graphe
+         est alors placé en mode « initialisation seulement », ce qui
+         implique qu'il ne peut même plus être affiché, à moins
+         de lui appliquer l'option ``-gen``.
 
 ....     ``-prop stack``
 
             Taille de la pile (propriété par défaut).
+
+            Plus précisément, il s'agit du numéro du graphe sur la pile
+            (à partir de 1), ce qui est équivalent à la taille de la
+            pile, sauf avec [[``-extract``]] et [[``-extract-all``]].
 
 ....     ``-prop id``
 
@@ -1356,9 +1373,38 @@ OPTIONS
 
             Degré minimum ou maximum du graphe.
 
+....     ``-prop radius``
+
+            Rayon du graphe, ou -1 si le graphe n'est pas connexe. Le
+            rayon est la profondeur du plus petit arbre couvrant le
+            graphe.
+
+....     ``-prop diameter``
+
+            Diamètre du graphe, ou -1 si le graphe n'est pas connexe. Le
+            diamètre est la profondeur du plus grand arbre couvrant le
+            graphe.
+
 ....     ``-prop degenerate``
 
             Dégénérécence du graphe.
+
+....     ``-prop gcolor``
+
+            Nombre de couleurs obtenu selon l'heuristique du degré
+            minimum.
+
+....     ``-prop girth``
+
+            Maille du graphe, c'est-à-dire taille de son plus petit
+            cycle, ou -1 si le graphe n'a pas de cycle. Elle n'est
+            définie que pour les graphes orientés.
+
+....     ``-prop cut-vertex``
+
+            Nombre de points d'articulation du graphe. Un sommet est un
+            point d'articulation si sa suppression augmente le nombre de
+            composantes connexes.
 
 ....     ``-prop tw``
 
@@ -1380,34 +1426,6 @@ OPTIONS
             maximum, sur tous les quadruplets de sommets {u,v,x,y}, de la
             différence des deux plus grandes sommes parmi les sommes de
             distances : uv+xy, ux+vy et uy+vx. La complexité est en O(n⁴).
-
-....     ``-prop gcolor``
-
-            Nombre de couleurs obtenu selon l'heuristique du degré
-            minimum.
-
-....     ``-prop radius``
-
-            Rayon du graphe. Le rayon est la profondeur du plus petit
-            arbre couvrant le graphe, et vaut -1 si le graphe n'est pas
-            connexe.
-
-....     ``-prop girth``
-
-            Maille du graphe, c'est-à-dire taille de son plus petit
-            cycle, ou -1 si le graphe n'a pas de cycle. Elle n'est
-            définie que pour les graphes orientés.
-
-....     ``-prop diameter``
-
-            Diamètre du graphe, qui vaut -1 si le graphe n'est pas
-            connexe.
-
-....     ``-prop cut-vertex``
-
-            Nombre de points d'articulation du graphe. Un sommet est un
-            point d'articulation si sa suppression augmente le nombre de
-            composantes connexes.
 
 ....  ``-test <test> [<paramètre>]...``
 
@@ -1478,28 +1496,31 @@ OPTIONS
             Égalité entre l'identifiant du graphe et celui d'un des ``n``
             graphes absorbés.
 
-....     ``-test minor[-inv]``
+....     ``-test has-minor``
+....     ``-test is-minor``
 
             Présence du graphe absorbé comme mineur du graphe
-            (``-minor``), ou au contraire, présence du graphe comme
-            mineur du graphe absorbé (``-minor-inv``).
+            (``has-minor``), ou au contraire, présence du graphe comme
+            mineur du graphe absorbé (``-is-minor``).
 
             Si le graphe absorbé est ``[[clique]] 4``, il est préférable
             d'utiliser [[``-test tw2``]].
 
-....     ``-test sub[-inv]``
+....     ``-test has-sub``
+....     ``-test is-sub``
 
-            Pour chaque graphe ayant le même nombre de sommets que le
-            graphe absorbé, présence de ce dernier comme sous-graphe du
-            graphe (``-sub``), ou au contraire, comme sur-graphe
-            (``-sub-inv``). Pour un nombre de sommets différent, toujours
+            Si le graphe a le même nombre de sommets que le graphe
+            absorbé, présence de ce dernier comme sous-graphe du graphe
+            (``has-sub``), ou au contraire, comme sur-graphe
+            (``is-sub``). Avec un nombre de sommets différent, toujours
             faux.
 
-....     ``-test isub[-inv]``
+....     ``-test has-isub``
+....     ``-test is-isub``
 
             Présence du graphe absorbé comme sous-graphe induit du graphe
-            (``-isub``), ou au contraire, présence du graphe comme
-            sous-graphe induit du graphe absorbé (``-isub-inv``).
+            (``has-isub``), ou au contraire, présence du graphe comme
+            sous-graphe induit du graphe absorbé (``is-isub``).
 
 ....     ``-test forest <sélecteur>``
 
@@ -4601,7 +4622,7 @@ GRAPHES
 
          Ex : gengraph farkas -34 -label 1 -visu
 
-   GRAPHES DEPUIS FICHIER
+   GRAPHES EXTERNES
 
 ....  load <fichier>[:<sélecteur>]
 ....  loadc <fichier>[:<sélecteur>]
@@ -4629,12 +4650,13 @@ GRAPHES
          limiter à un parcours de la liste d'adjacence, en O(n+m).
 
          La variante loadc (pour « load & check ») permet un chargement
-         encore plus rapide réservé à une utilisation avec [[``-check``]]
-         ou [[``-algo``]] : c'est le mode « initialisation seulement »
-         activé également par [[``-genc``]]. Cela permet de passer directement
-         de l'étape de chargement du graphe à l'étape du test de l'algorithme,
-         en sautant la phase de génération des arêtes. ``loadc <...>``
-         est ainsi environ 20 % plus rapide que ``load <...> [[-fast]]``.
+         encore plus rapide réservé à une utilisation avec [[``-check``]],
+         [[``-algo``]], [[``-prop``]] ou [[``-test``]] : c'est le mode
+         « initialisation seulement » activé également par [[``-genc``]].
+         Cela permet de passer directement de l'étape de chargement du
+         graphe à l'étape du test de l'algorithme, en sautant la phase de
+         génération des arêtes. ``loadc G`` est ainsi environ 20 %
+         plus rapide que ``load G [[-fast]]``.
 
          Pour charger un graphe au format DOT, on peut utiliser le script
          ``dot2gen.awk`` en amont, comme dans l'exemple suivant :
@@ -4646,8 +4668,9 @@ GRAPHES
          Il transforme par exemple les expressions du type ``a--{b;c;}`` en
          ``a--b;a--c;``.
 
-         Notez que la suite d'options ``load <fichier> -fast [[-format]] dot-<type>``
-         permet de convertir ``fichier`` au format ``type`` souhaité.
+         Notez que la suite d'options ``load <fichier> -fast [[-format]]
+         dot-<type>`` permet de convertir ``fichier`` au format ``type``
+         souhaité.
 
 ....  load-str <description>
 

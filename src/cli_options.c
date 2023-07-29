@@ -63,10 +63,34 @@ bool ParseMiscOptions(void)
 
   // Réglages pour la génération des graphes
   } CASE_ARG("-seed") {
-    NextArg("s", "%d", &SETT.seed);
+    if (streq(NextArg("s"), "-")) {
+      SETT.seed = arc4random();
+    } else {
+      --CLI.curArgNum;
+      int64_t seed; NextArg("s", "%" SCNd64, &seed);
+      if (seed < 0) {
+        int const maxBits = sizeof(unsigned) * CHAR_BIT;
+        int takenBits = min(-seed, maxBits);
+        SETT.seed = arc4random() & (UINT_MAX >> (maxBits - takenBits));
+      } else {
+        SETT.seed = seed;
+      }
+    }
     srandom(SETT.seed);
   } CASE_ARG("-pos") {
     NextArg("b", "%d", &SETT.pos);
+
+  // Affectations de variables
+  } CASE_ARG("-prop") {
+    cstring propName = NextArg("propriété");
+    int i = 0;
+    while (PROPS[i].name != NULL && !streq(PROPS[i].name, propName)) ++i;
+    if (PROPS[i].name == NULL) {
+      FatalError(GGERR_UNKNOWN_PROPERTY, propName);
+    }
+    SETT.prop = PROPS[i];
+  } CASE_ARG("-test") {
+    // TODO
 
   // Options de rendu
 
@@ -234,6 +258,12 @@ bool ParseQueryMiscOptions(query * Q)
       FatalError(GGERR_INITONLY_WRONG_OPTION, arg); // option trouvée incompatible avec le mode INITONLY
     }
 
+  } CASE_ARG("-print-prop") {
+    if (Q->id >= 0) {
+      printf("[%d] ", Q->id);
+    }
+    printf("%s: %d\n", SETT.prop.name, SETT.prop.generator(Q));
+
   } else {
     return false; // aucune option correspondante
   }
@@ -301,6 +331,9 @@ void ExecQueriesGroup(void * arg)
   }
   int id = 0;
   for (CLI_Q.cur = firstQ; CLI_Q.cur <= lastQ; ++CLI_Q.cur) {
+    if (CLI_Q.cur > firstQ) {
+      printf("\n");
+    }
     if (CLI_Q.stack[CLI_Q.cur]->id < 0) {
       while (usedIds[id]) ++id;
       CLI_Q.stack[CLI_Q.cur]->id = id;
@@ -344,6 +377,17 @@ bool ParseStackOptions(void)
     }
     CLI_Q.stack[CLI_Q.cur] = clone_query(CLI_Q.stack[CLI_Q.cur - 1]);
     CLI_Q.stack[CLI_Q.cur]->id = -1;
+  } CASE_ARG_IN("-sort", "-sort-inv") {
+    struct query_val_t { int val; int index; } vals[CLI_Q.cur];
+    for (int i = 1; i <= CLI_Q.cur; ++i) {
+      vals[i - 1] = (struct query_val_t){ SETT.prop.generator(CLI_Q.stack[i]), i };
+    }
+    QSORT(vals, ARRAY_SIZE(vals), CLI.curArg[STRING_LEN("-sort")] == '\0' ? fcmp_int : fcmp_int_inv);
+    query * stack[CLI_Q.cur];
+    memcpy(stack, CLI_Q.stack + 1, sizeof(stack));
+    for (int i = 0; i < ARRAY_SIZE(vals); ++i) {
+      CLI_Q.stack[i + 1] = stack[vals[i].index - 1];
+    }
   } CASE_ARG("-extract") {
     int id; NextArg("id", "%d", &id);
     if (id < 0) FatalError(GGERR_NEGATIVE_ID, id);
@@ -363,27 +407,11 @@ bool ParseStackOptions(void)
     }
 
   // Exécution de requête
-  } CASE_ARG_IN("-gen", "-genc") {
-    query * Q = CLI_Q.stack[CLI_Q.cur];
-    Q->genProd = GENPROD_MEM;
-    GeneratorCore(Q);
-    if (Q->G == GRAPH.GF) {
-      Q->G = NULL;
-    }
-    query * Q2 = new_query();
-    adjacency_t loaded;
-    Q2->adj = loaded;
-    Q2->gName = Q->gName;
-    Q2->seed = Q->seed;
-    Q2->id = Q->id;
-    Q2->directed = Q->directed;
-    Q2->loop = 1;
-    free_query(Q);
-    Q2->G = GRAPH.GF;
-    if (streq(CLI.curArg + STRING_LEN("-gen"), "c")) {
-      Q2->genMode = GENMODE_INITONLY;
-    }
-    CLI_Q.stack[CLI_Q.cur] = Q2;
+  } CASE_ARG("-gen") {
+    GenQueryGraph(CLI_Q.stack[CLI_Q.cur]);
+    CLI_Q.stack[CLI_Q.cur]->genMode = GENMODE_MATRIX;
+  } CASE_ARG("-genc") {
+    GenQueryGraph(CLI_Q.stack[CLI_Q.cur]);
   } CASE_ARG("-output") {
     ExecQueryWrapped(NextArg("fichier"), NULL, NULL);
   } CASE_ARG("-output-sum") {
@@ -400,7 +428,7 @@ bool ParseStackOptions(void)
 
   // Raccourcis
   } CASE_ARG_IN("-visu", "-visu-as") { // -format dot-<ext> -output <fichier>.<ext> -quit && open <fichier>.<ext>
-    cstring filename = streq(CLI.curArg, "-visu") ? getenv("GENGRAPH_VISU") : NextArg("fichier");
+    cstring filename = CLI.curArg[STRING_LEN("-visu")] == '\0' ? getenv("GENGRAPH_VISU") : NextArg("fichier");
     if (filename == NULL) filename = "g.pdf";
     if (CLI.curArgNum + 1 < CLI.argc) {
       CustomWarning("les paramètres après « -visu » ou « -visu-as <fichier> » ne sont pas traités.");
@@ -424,14 +452,9 @@ bool ParseStackOptions(void)
     memset(CHECK.param, 0, PARAMSIZE);
     query * Q = CLI_Q.stack[CLI_Q.cur];
     Q->genProd = GENPROD_MEM;
-    ExecQuery(Q);
-
-    assert(CHECK.G != NULL);
-    Q = new_query();
-    Q->G = CHECK.G;
+    Q = ExecCheckAndGetGraph(Q);
     Q->genMode = GENMODE_LIST;
     CLI_Q.stack[CLI_Q.cur] = Q;
-    CHECK.G = NULL;
 
   } else {
     return false; // aucune option correspondante

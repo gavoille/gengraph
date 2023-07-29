@@ -1,0 +1,181 @@
+#include "prop.h"
+#include "path_finding.h"
+#include "graph_output.h"
+#include "cli_options.h"
+
+
+int prop_stack(query * Q)
+{ return CLI_Q.cur; }
+
+
+int prop_id(query * Q)
+{ return Q->id; }
+
+
+int prop_order(query * Q)
+{
+  GenQueryGraph(Q);
+  return Q->G->n;
+}
+
+
+int prop_size(query * Q)
+{
+  GenQueryGraph(Q);
+  return CountEdges(Q->G);
+}
+
+
+int prop_cc(query * Q)
+{
+  GenQueryGraph(Q);
+  param_dfs * p = dfs(Q->G, 0, NULL);
+  int nbCC = p->nc;
+  free_param_dfs(p);
+  return nbCC;
+}
+
+
+int prop_degmin(query * Q)
+{
+  GenQueryGraph(Q);
+  return ExtremeDegree(Q->G, false);
+}
+
+
+int prop_degmax(query * Q)
+{
+  GenQueryGraph(Q);
+  return ExtremeDegree(Q->G, true);
+}
+
+
+int prop_radius(query * Q)
+{
+  GenQueryGraph(Q);
+  int const n = Q->G->n;
+  int x = n;
+  for (int u = 0; u < n; ++u) {
+    param_bfs * p = bfs(Q->G, u, NULL); // FIXME : ça a l'air sous-optimisé (O(n²) au lieu de O(n))
+    x = min(x, p->radius);
+    int pn = p->n;
+    free_param_bfs(p);
+    if (pn < n) return -1; // le graphe n'est pas connexe
+  }
+  return x;
+}
+
+
+int prop_diameter(query * Q)
+{
+  GenQueryGraph(Q);
+  int const n = Q->G->n;
+  int x = -1;
+  for (int u = 0; u < n; ++u) {
+    param_bfs * p = bfs(Q->G, u, NULL);
+    x = max(x, p->radius);
+    int pn = p->n;
+    free_param_bfs(p);
+    if (pn < n) return -1; // le graphe n'est pas connexe
+  }
+  return x;
+}
+
+
+int prop_degenerate(query * Q)
+{
+  GenQueryGraph(Q);
+  int x;
+  free(Prune(Q->G, &x, 0));
+  return x;
+}
+
+
+int prop_gcolor(query * Q)
+{
+  GenQueryGraph(Q);
+  int * T = Prune(Q->G, NULL, 0);
+  int * C = GreedyColor(Q->G, T);
+  free(T);
+  free(C);
+  return 1 + Q->G->int1;
+}
+
+
+int prop_cutvertex(query * Q)
+{
+  GenQueryGraph(Q);
+  param_dfs * p = dfs(Q->G, 0, NULL);
+  int x = p->na;
+  free_param_dfs(p);
+  return x;
+}
+
+
+int prop_girth(query * Q)
+{
+  GenQueryGraph(Q);
+  int const n = Q->G->n;
+  int x = 1 + n;
+  for (int u = 0; u < n; ++u) {
+    param_bfs * p = bfs(Q->G, u, NULL);
+    if (p->cycle > 0) x = min(x, p->cycle);
+    free_param_bfs(p);
+  }
+  if (x > n) x = -1; // aucun cycle trouvé
+  return x;
+}
+
+
+int prop_hyper(query * Q)
+{
+  GenQueryGraph(Q);
+  int const n=Q->G->n;
+  NALLOC(int*,D,n);
+
+  // calcule la matrice de distance D[][]
+  for(int u=0;u<n;u++){
+    param_bfs *p=bfs(Q->G,u,NULL); // Dijkstra
+    if(p->n<n){ // remplace -1 par +∞
+      for(int v=0;v<n;v++) if(p->D[v]<0) p->D[v]=INT_MAX;
+    }
+    D[u]=p->D;
+    p->D=NULL; // évite la désallocation
+    free_param_bfs(p);
+  }
+
+  int h=0;
+  // pour tous les quadruplets {u,v,x,y}
+  for(int u=0;u<n;u++)
+    for(int v=u+1;v<n;v++)
+      for(int x=v+1;x<n;x++)
+        for(int y=x+1;y<n;y++){
+          int d1=D[u][v]+D[x][y],
+            d2=D[u][x]+D[v][y],
+            d3=D[u][y]+D[v][x];
+          if(d1<d2) SWAP(d1,d2);
+          if(d1<d3) SWAP(d1,d3);
+          if(d2<d3) d2=d3; // on se fiche de d3
+          if(d1-d2>h) h=d1-d2;
+        }
+
+  FREE2(D,n); // efface la matrice de distances
+  if(h==INT_MAX) h=-1; // cela ne peut jamais arriver
+  return h;
+}
+
+
+int prop_tw(query * Q)
+{
+  GenQueryGraph(Q);
+  return Treewidth(Q->G, 1);
+}
+
+
+#define PROP(prop) { #prop, &prop_ ## prop }
+
+prop_t const PROPS[] = {
+    PROP(stack), PROP(id), PROP(order), PROP(size), PROP(cc), PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter),
+    PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &prop_cutvertex }, PROP(tw), PROP(hyper),
+    {} // élément vide pour détecter la fin
+  };

@@ -49,6 +49,7 @@ void ParseFilterArgs(void);
 
 // cli_check.c
 void ParseCheckArgs(query * Q);
+query * ExecCheckAndGetGraph(query * Q);
 
 // cli_graphs.c
 query * ParseGraphArgs(void);

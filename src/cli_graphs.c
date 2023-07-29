@@ -215,7 +215,7 @@ query * ParseGraphArgs(void)
 
   if (false);
 
-  // Graphes depuis fichier
+  // Graphes externes
   GRAPH_CONF(load, ((0), PARAMS_LOAD))
   GRAPH_ALIAS(loadc, load, ((0), PARAMS_LOAD), {
       Q->genMode = GENMODE_INITONLY;

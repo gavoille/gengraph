@@ -8,7 +8,7 @@
 #define QueryOut(Q, step) (Q->code = QUERY_##step, Out(Q)) // semblable à QueryCall()
 
 
-/* codes pour les formats de sortie possibles */
+// codes pour les formats de sortie possibles
 enum {
   F_simple, // format par défaut, dit aussi standard ou simple (liste d'arêtes)
   F_list,
@@ -61,6 +61,7 @@ extern view_settings VIEW;
 
 void GeneratorCore(query * Q);
 void ExecQuery(query * Q);
+void GenQueryGraph(query * Q);
 
 void Out(query * Q);
 

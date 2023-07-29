@@ -15,8 +15,8 @@
 
 
 settings SETT = {
-    .vertex0 = -1,
     .format = F_simple,
+    .vertex0 = -1,
     .width = 12,
 
     .boxX = -1,
@@ -27,44 +27,6 @@ settings SETT = {
     .XYratio = 1,
     .XYvsize = 1,
   };
-
-
-void ParseOperationArgs(void)
-{
-  bool const algoMode = streq(CLI.curArg, "-algo");
-  query * Q = CLI_Q.stack[CLI_Q.cur], Qcopy;
-  ParseCheckArgs(Q);
-  if (algoMode) {
-    if (CHECK.mode < CHECK_ALGO_SEPARATOR) {
-      FatalError(GGERR_FOR_CHECK_NOT_FOR_ALGO, CLI.argv[CLI.argsStack[1]]);
-    }
-    Qcopy = *Q;
-  }
-  ExecQuery(Q);
-  if (algoMode) {
-    if (CHECK.G != NULL) { // un graphe a été fourni
-      Q = new_query();
-      Q->adj = loaded;
-      Q->genMode = GENMODE_INITONLY;
-      Q->gName = Qcopy.gName;
-      Q->seed = Qcopy.seed;
-      Q->id = Qcopy.id;
-      Q->G = CHECK.G;
-      Q->directed = !CHECK.G->sym; // approximatif
-      Q->loop = 1;
-      CLI_Q.stack[CLI_Q.cur] = Q;
-      CHECK.G = NULL;
-    } else {
-      --CLI_Q.cur;
-    }
-  } else {
-    if (CHECK.G != NULL) { // un graphe a été fourni
-      PrintGraph(CHECK.G);
-      free_graph(CHECK.G), CHECK.G = NULL;
-    }
-    --CLI_Q.cur;
-  }
-}
 
 
 void ParseArgs(int begin, int end)
@@ -82,8 +44,21 @@ void ParseArgs(int begin, int end)
         if (ParseQueryMiscOptions(CLI_Q.stack[CLI_Q.cur])) {
         } CASE_ARG("-xy") {
           ParseXYArgs();
-        } CASE_ARG_IN("-check", "-algo") {
-          ParseOperationArgs();
+        } CASE_ARG("-check") {
+          ParseCheckArgs(CLI_Q.stack[CLI_Q.cur]);
+          ExecQuery(CLI_Q.stack[CLI_Q.cur]);
+          if (CHECK.G != NULL) { // un graphe a été fourni
+            PrintGraph(CHECK.G);
+            free_graph(CHECK.G), CHECK.G = NULL;
+          }
+          --CLI_Q.cur;
+        } CASE_ARG("-algo") {
+          ParseCheckArgs(CLI_Q.stack[CLI_Q.cur]);
+          if (CHECK.mode < CHECK_ALGO_SEPARATOR) {
+            FatalError(GGERR_FOR_CHECK_NOT_FOR_ALGO, CLI.argv[CLI.argsStack[1]]);
+          }
+          CLI_Q.stack[CLI_Q.cur] = ExecCheckAndGetGraph(CLI_Q.stack[CLI_Q.cur]);
+
         } else if (ParseStackOptions()) {
         } else {
           FatalError(GGERR_UNKNOWN_OPTION, CLI.curArg); // option non reconnue
@@ -148,6 +123,8 @@ int main(int argc, cstring argv[])
 
   CLI.argc = argc;
   CLI.argv = argv;
+
+  SETT.prop = PROPS[0];
 
   if (CLI.argc <= 1) Help();
 

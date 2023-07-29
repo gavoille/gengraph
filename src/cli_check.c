@@ -166,7 +166,9 @@ void ParseCheckArgs(query * Q)
   CHECK_CONF("twdeg", TWDEG, ())
   CHECK_CONF("tw", TW, ())
   CHECK_CONF("girth", GIRTH, ())
-  CHECK_CONF("info", INFO, (.noOutput = true))
+  CHECK_CONF("info", INFO, (.noOutput = true), {
+      TopChrono(0);
+    })
   CHECK_CONF("simplify", SIMPLIFY, (.noOutput = true))
   CHECK_CONF("stretch", STRETCH, ())
   CHECK_CONF_SEVERAL(("ncc", "connected"), NCC, ())
@@ -204,4 +206,23 @@ void ParseCheckArgs(query * Q)
   else {
     FatalError(GGERR_UNKNOWN_PARAMETER, "-check", CLI.curArg); // l'option après -check n'a pas été trouvée
   }
+}
+
+
+query * ExecCheckAndGetGraph(query * Q)
+{
+  query Qcopy = *Q;
+  ExecQuery(Q);
+  assert(CHECK.G != NULL);
+  Q = new_query();
+  Q->adj = loaded;
+  Q->genMode = GENMODE_INITONLY;
+  Q->gName = Qcopy.gName;
+  Q->seed = Qcopy.seed;
+  Q->id = Qcopy.id;
+  Q->G = CHECK.G;
+  Q->directed = !CHECK.G->sym; // approximatif
+  Q->loop = 1;
+  CHECK.G = NULL;
+  return Q;
 }
