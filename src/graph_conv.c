@@ -1,7 +1,7 @@
 #include "graph_conv.h"
 #include "settings.h"
 #include "util_graph.h"
-#include "range.h"
+#include "selectors.h"
 #include "graph_output.h"
 #include "cli.h"
 
@@ -106,7 +106,7 @@ couple * Graph2Edges(graph* G)
 }
 
 
-gdesc_t * File2List(FILE * f, int const * range)
+gdesc_t * File2List(FILE * f, intsel_t const * idSel)
 /*
   Lit le fichier "f" contenant un graphe (ou un groupe) au format
   standard, orienté ou non, et retourne le contenu dans une liste.
@@ -135,14 +135,11 @@ gdesc_t * File2List(FILE * f, int const * range)
   signifie que u est l'identifiant du graphe à venir.
 */
 {
-  int const defaultRange[] = { 2, R_TRUE };
-  if (range == NULL) range = defaultRange;
-
   gdesc_t * GL = NULL, * * GL_next = &GL; // tête de la liste, et prochain élément
 
   int n = 0; // nb de graphes dans le groupe
   int t = -2; // t=T_EDGE/T_ARC si dans une étoile -(), t=-1 si on peut en ouvrir, t=-2 sinon
-  bool skip = false; // pour InRange(), par défaut on lit tout
+  bool skip = false; // on saute les graphes d'id pas dans idSel
 
   #define fscanf_from(f, p, ...) (fseek(f, p, SEEK_SET), fscanf(f, __VA_ARGS__))
   fscanf(f, " ");
@@ -155,7 +152,7 @@ gdesc_t * File2List(FILE * f, int const * range)
     if (fscanf(f, "//%*[^\n] "), ftell(f) >= p + 2) { // on a lu au moins 2 caractères -> commentaire
 
     } else if (fscanf_from(f, p, "[%d ]", &v) > 0 && v >= 0) { // remarque : devant %d, les espaces sont déjà sautées
-      skip = !InRange(v, range);
+      skip = !IntSelMatch(idSel, v);
       if (!skip) { GL_next = GDesc_Insert(GL_next, v, T_ID); ++n; }
     } else if (skip) {
       fscanf_from(f, p, " %*c"); // lit au moins un caractère
@@ -392,7 +389,7 @@ graph_or_group_t Path2Group(cstring path, int flags)
   soit <fichier> soit <fichier>:<sélecteur>.
 */
 {
-  int range[CMDMAX] = { 2, R_TRUE }; // par défaut : range toujours vrai
+  intsel_t * idSel = NULL;
 
   FILE * f = strcmp(path, "-") ? fopen(path, "r") : stdin;
   if (f == NULL) {
@@ -402,7 +399,7 @@ graph_or_group_t Path2Group(cstring path, int flags)
     sprintf(path2, "%.*s", (int)(r - path), path);
     f = strcmp(path2, "-") ? fopen(path2, "r") : stdin;
     if (f == NULL) FatalError(GGERR_CANNOT_ACCESS_FILE, path2);
-    ReadRange(r + 1, range);
+    idSel = new_intsel(r + 1);
   }
 
   if (fseek(f, 0, SEEK_CUR) != 0) {
@@ -415,8 +412,9 @@ graph_or_group_t Path2Group(cstring path, int flags)
     f = f2;
   }
 
-  graph_or_group_t GG = List2Group(File2List(f, range), flags);
+  graph_or_group_t GG = List2Group(File2List(f, idSel), flags);
   fclose(f);
+  free_intsel(idSel);
   return GG;
 }
 

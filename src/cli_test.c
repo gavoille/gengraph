@@ -1,7 +1,7 @@
 #include "cli_options.h"
 #include "settings.h"
 #include "graph_conv.h"
-#include "range.h"
+#include "selectors.h"
 #include "graph_output.h"
 
 
@@ -25,13 +25,13 @@ typedef struct {
 
 typedef struct {
   qprop_t prop;
-  int * sel;
+  intsel_t * sel;
 } PropAndSel;
 
 
 static void free_prop_and_sel(PropAndSel * data)
 {
-  free(data->sel);
+  free_intsel(data->sel);
   free(data);
 }
 
@@ -80,15 +80,11 @@ static void PutTestConfig(TestConfig conf)
       NALLOCO(int, val, conf.intVal);
       ASSIGN_DATA(val, &free);
     } break;
-    case PARAMS_INTSEL: {
-      NALLOC(int, sel, CMDMAX);
-      ReadRange(NextArg("sélecteur"), sel);
-      ASSIGN_DATA(sel, &free);
-    } break;
+    case PARAMS_INTSEL:
+      ASSIGN_DATA(new_intsel(NextArg("sélecteur")), &free_intsel);
+      break;
     case PARAMS_INTSEL_CONST: {
-      NALLOC(int, sel, CMDMAX);
-      ReadRange(conf.sel, sel);
-      ASSIGN_DATA(sel, &free);
+      ASSIGN_DATA(new_intsel(conf.sel), &free_intsel);
     } break;
     case PARAMS_GRAPH: {
       if (1 > CLI_Q.cur) {
@@ -153,17 +149,18 @@ void ParseTestArgs(void)
 
   if (false);
 
-  CASE_ARG("true") { // erreur si on utilise TEST_CONF() : « true » se transforme en « 1 » !!
+  CASE_ARG("true") { // erreur si on utilise TEST_CONF() : « true » se transforme en « 1 » !
       PUT_TEST_CONFIG(true);
     }
   TEST_CONF(not, (PARAMS_TEST))
   TEST_CONF(random, (), {
       double p; NextArg("p", "%lf", &p);
-      NALLOCO(long, thresh, (long)(p * RAND_MAX) - 1);
+      CheckProba(p);
+      NALLOCO(long, thresh, (long)(p * (RAND_MAX + 1.) - 1.));
       ASSIGN_DATA(thresh, &free);
     })
   TEST_CONF(prop, (PARAMS_INTSEL), {
-      NALLOCO(PropAndSel, data, { SETT.prop, (int *)SETT.test.data });
+      NALLOCO(PropAndSel, data, { SETT.prop, SETT.test.data });
       ASSIGN_DATA(data, &free_prop_and_sel);
     })
   TEST_ALIAS(same-id, same_id, (PARAMS_GRAPHS))
@@ -186,14 +183,14 @@ void ParseTestArgs(void)
       PUT_TEST_CONFIG(prop, PARAMS_INTSEL_CONST, .sel = "<3");
       int i = 0;
       while (!streq(QPROPS[i].name, "gcolor")) ++i;
-      NALLOCO(PropAndSel, data, { QPROPS[i], (int *)SETT.test.data });
+      NALLOCO(PropAndSel, data, { QPROPS[i], SETT.test.data });
       ASSIGN_DATA(data, &free_prop_and_sel);
     }
   CASE_ARG("connected") {
       PUT_TEST_CONFIG(prop, PARAMS_INTSEL_CONST, .sel = "1");
       int i = 0;
       while (!streq(QPROPS[i].name, "cc")) ++i;
-      NALLOCO(PropAndSel, data, { QPROPS[i], (int *)SETT.test.data });
+      NALLOCO(PropAndSel, data, { QPROPS[i], SETT.test.data });
       ASSIGN_DATA(data, &free_prop_and_sel);
     }
   TEST_CONF(biconnected, ())
@@ -208,7 +205,7 @@ void ParseTestArgs(void)
     while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, CLI.curArg)) ++i;
     if (QPROPS[i].name != NULL) {
       PUT_TEST_CONFIG(prop, PARAMS_INTSEL);
-      NALLOCO(PropAndSel, data, { QPROPS[i], (int *)SETT.test.data });
+      NALLOCO(PropAndSel, data, { QPROPS[i], SETT.test.data });
       ASSIGN_DATA(data, &free_prop_and_sel);
 
     } else {

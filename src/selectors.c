@@ -1,0 +1,106 @@
+#include "selectors.h"
+
+
+enum {
+  SEL_EQ,    // =x
+  SEL_LT,    // <x
+  SEL_GT,    // >x
+  SEL_RANGE, // x-y
+  SEL_CONGR, // %x=y
+};
+
+typedef struct {
+  int type;
+  int vals[2]; // x et y
+} intsel_comp_t;
+
+struct intsel {
+  int nb;
+  intsel_comp_t * comp; // composants
+};
+
+
+intsel_t * new_intsel(cstring desc)
+/* Construit le sélecteur d'entiers à partir de sa description textuelle. */
+{
+  NALLOCO(intsel_t, sel, {});
+  if (streq(desc, "+")) {
+    sel->nb = -1;
+    return sel;
+  } else if (desc[0] == '\0') {
+    return sel;
+  }
+  ++sel->nb;
+  for (int pos = 0; desc[pos] != '\0'; ++pos) {
+    if (desc[pos] == ',') {
+      ++sel->nb;
+    }
+  }
+  ALLOC(sel->comp, sel->nb);
+  int pos = 0;
+  for (int compNum = 0; compNum < sel->nb; ++compNum) {
+    intsel_comp_t * comp = &sel->comp[compNum];
+    int * vals = comp->vals;
+    cstring compDesc = desc + pos;
+    int const compLen = compNum + 1 == sel->nb ? strlen(compDesc) : strchr(compDesc, ',') - compDesc;
+    int subPos;
+    bool noMatch = false;
+    #define TEST(format, type_, vals, ...) \
+      else if (sscanf(compDesc, " " format " %n", va_args(vals), &subPos) == ARRAY_SIZE((int *[]){ va_args(vals) }) && \
+          subPos == compLen) { \
+        comp->type = SEL_ ## type_; \
+        __VA_ARGS__ \
+      }
+    #define TEST1(format, type, ...) TEST(format, type, (&vals[0]), __VA_ARGS__)
+    #define TEST2(format, type, ...) TEST(format, type, (&vals[0], &vals[1]), __VA_ARGS__)
+    if (false);
+    TEST1("=%d", EQ)
+    TEST1("<%d", LT)
+    TEST1(">%d", GT)
+    TEST2("%d -%d", RANGE)
+    TEST2("%%%d=%d", CONGR, { if (vals[0] != 0) vals[1] = (vals[1] % vals[0] + vals[0]) % vals[0]; })
+    TEST1("%%%d", CONGR, { vals[1] = 0; })
+    TEST1("%d", EQ)
+    else noMatch = true;
+    if (noMatch || (comp->type == SEL_CONGR && vals[0] == 0)) {
+      char compDesc2[compLen + 1];
+      sprintf(compDesc2, "%.*s", compLen, compDesc);
+      FatalError(GGERR_INVALID_INTSEL_COMP, compNum + 1, compDesc2);
+    }
+    #undef TEST
+    #undef TEST1
+    #undef TEST2
+    pos += subPos + 1;
+  }
+  return sel;
+}
+
+void free_intsel(intsel_t * sel)
+{
+  if (sel != NULL) {
+    free(sel->comp);
+    free(sel);
+  }
+}
+
+
+bool IntSelMatch(intsel_t const * sel, int nb)
+/* Indique si nb est dans sel. */
+{
+  if (sel == NULL) {
+    return true;
+  }
+  for (int compNum = 0; compNum < sel->nb; ++compNum) {
+    intsel_comp_t * comp = &sel->comp[compNum];
+    switch (comp->type) {
+    #define MATCH(type, test) case SEL_ ## type: if (test) { return true; } break;
+    MATCH(EQ, nb == comp->vals[0])
+    MATCH(LT, nb < comp->vals[0])
+    MATCH(GT, nb > comp->vals[0])
+    MATCH(RANGE, comp->vals[0] <= nb && nb <= comp->vals[1])
+    MATCH(CONGR, nb % comp->vals[0] == comp->vals[1])
+    #undef MATCH
+    }
+  }
+  return false;
+}

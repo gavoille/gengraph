@@ -205,7 +205,7 @@ DESCRIPTION
            désormais ;
          • ``[[stable]] 100`` empile un stable à 100 sommets.
 
-         Il reste alors sur la pile le stable à 100 sommets. Il est donc
+         Il reste alors dans la pile le stable à 100 sommets. Il est donc
          généré puis affiché, au format simple comme défini à la fin,
          et avec l'étiquetage défini par ``-label 2`` (mais qui, avec
          le format simple, a le même effet que la valeur par défaut).
@@ -539,7 +539,7 @@ OPTIONS
          Génère le graphe en le stockant sous la forme d'une liste
          d'adjacence (requiert un espace en O(n+m)), et lui applique un
          algorithme afin de produire un autre graphe. Le graphe obtenu
-         prend la place du graphe d'origine sur la pile. Pour conserver
+         prend la place du graphe d'origine dans la pile. Pour conserver
          le graphe d'origine, il faut utiliser par exemple ``[[-genc]]
          [[-dup]]`` avant ``-algo``. Le graphe obtenu peut être orienté
          ou non, et les boucles y sont autorisées par défaut
@@ -1145,7 +1145,7 @@ OPTIONS
 ....  ``-genc``
 
          Lance la génération du graphe. Sa liste d'adjacence est alors
-         stockée en mémoire, et il est remplacé sur la pile par un
+         stockée en mémoire, et il est remplacé dans la pile par un
          graphe [[load]] déjà chargé. Les attributs [[``-directed``]] et
          [[``-loop``]] sont conservés dans la nouvelle requête.
 
@@ -1169,10 +1169,10 @@ OPTIONS
          généré une fois, puis dupliqué de sorte qu'il en existe deux
          instances. La seconde instance est consommée par l'algorithme
          ``-maincc`` qui extrait la principale composante connexe du
-         graphe. À la fin du programme, cette instance est encore sur la
-         pile et est donc affichée sur la sortie standard.
-         De cette manière, la matrice d'adjacence du graphe d'origine
-         n'est parcourue entièrement qu'une seule fois : au moment de la
+         graphe. À la fin du programme, cette instance est encore dans la
+         pile et est donc affichée sur la sortie standard. De cette
+         manière, la matrice d'adjacence du graphe d'origine n'est
+         parcourue entièrement qu'une seule fois : au moment de la
          génération avec ``-genc``, les autres parcours (causés par
          ``-dup``, ``-output``, ``-maincc`` et l'affichage final)
          travaillant tous sur la liste d'adjacence.
@@ -1355,8 +1355,8 @@ OPTIONS
 
             Taille de la pile (propriété par défaut).
 
-            Plus précisément, il s'agit du numéro du graphe sur la pile
-            (à partir de 1), ce qui est équivalent à la taille de la
+            Plus précisément, il s'agit de la position du graphe dans la
+            pile (à partir de 1), ce qui est équivalent à la taille de la
             pile, sauf avec [[``-extract``]] et [[``-extract-all``]].
 
 ....     ``-prop prop``
@@ -1461,16 +1461,18 @@ OPTIONS
          Certains tests demandent en paramètre un sélecteur de nombres
          entiers, notamment [[``-test prop``]] et ``-test <propriété>``.
          Par exemple, ``-test id 5-8 [[-filter]]`` conduit à ne garder
-         sur la pile que les graphes dont l'identifiant se situe entre 5
-         et 8. De manière générale, un sélecteur est une suite
-         d'intervalles d'entiers séparés par des ``,`` (interprétées
-         comme « ou »), chaque intervalle étant codé comme suit :
+         dans la pile que les graphes dont l'identifiant se situe entre 5
+         et 8. De manière générale, un sélecteur est soit ``+`` pour
+         accepter toutes les valeurs, soit une suite de codes séparés par
+         des ``,`` (interprétées comme « ou »), respectant l'un de ces
+         formats (avec ``x`` et ``y`` entiers) :
 
-            • ``t``        →  toujours vrai (intervalle infini)
-            • ``<x``       →  valeur inférieure à l'entier x
-            • ``>x``       →  valeur supérieure à l'entier x
-            • ``x`` ou ``=x``  →  valeur égale à l'entier x
-            • ``x-y``      →  valeur dans l'ensemble d'entiers {x,…,y}
+            • ``<x``       →  inférieur à x
+            • ``>x``       →  supérieur à x
+            • ``x`` ou ``=x``  →  égal à x
+            • ``x-y``      →  dans l'intervalle [x ; y]
+            • ``%x``       →  divisible par x
+            • ``%x=y``     →  congru à y modulo x
 
          Ex : gengraph … -test order '5,7-13,>100 -filter'
               gengraph … -test vertex 5-10 -filter @1 \
@@ -1565,10 +1567,10 @@ OPTIONS
 
             Si le graphe est une forêt dont le nombre d'arbres est
             dans l'ensemble déterminé par ``sélecteur``. Utiliser
-            ``-test forest t`` pour avoir toutes les forêts, et ``-test
+            ``-test forest +`` pour avoir toutes les forêts, et ``-test
             forest 1`` pour n'avoir que les arbres.
 
-....     ``-test cycle (= -test forest t -test not)``
+....     ``-test cycle (= -test forest + -test not)``
 
             Présence d'un cycle dans le graphe.
 
@@ -2249,7 +2251,8 @@ OPTIONS
 
          Si la pile est vide, le test n'est pas exécuté et est considéré
          comme faux. ``[[-test true]] -while étiquette`` permet donc de
-         répéter des traitements tant qu'il reste des graphes sur la pile.
+         répéter des traitements tant qu'il reste des graphes dans la
+         pile.
 
 ....  ``-n-times <étiquette> <n>``
 
@@ -2275,10 +2278,10 @@ OPTIONS
 ....  ``-quit``
 
          Termine brutalement le programme, sans traiter les instructions
-         suivantes et en ignorant ce qui se trouve sur la pile.
+         suivantes et en ignorant ce qui se trouve encore dans la pile.
 
          En fin de liste d'instructions, cela peut servir à éviter de
-         générer et afficher les graphes encore sur la pile. ``-quit``
+         générer et afficher les graphes encore dans la pile. ``-quit``
          peut également être utile au milieu d'une longue liste
          d'instructions, afin de l'étudier ou de la déboguer.
 
@@ -4670,7 +4673,7 @@ GRAPHES
          standard si ``fichier`` vaut ``-``. Si le fichier contient un
          groupe de graphes, alors seul le premier est chargé, et son
          identifiant n'est pas conservé. Si un sélecteur est spécifié
-         (voir [[``-filter``]] pour le format) et que le fichier contient
+         (voir [[``-test``]] pour le format) et que le fichier contient
          un groupe de graphes, le graphe chargé est le premier du fichier
          qui fait partie de la sélection.
 
@@ -4713,18 +4716,18 @@ GRAPHES
 
 ....  load-str <description>
 
-         Graphe défini par sa description au format simple (qui doit bien sûr
-         être échappée avec des guillemets sur la ligne de commande), comme
-         avec [[load]].
+         Graphe défini par sa description au format simple (qui doit bien
+         sûr être échappée avec des guillemets sur la ligne de commande),
+         comme avec [[load]].
 
          Ex : gengraph load-str "0-1-(2 3 4) 0-5-4-4-6 7 8" -loop 1
 
 ....  load+ <fichier>[:<sélecteur>] <delta-id>
 
          Graphes de ``fichier``, éventuellement filtrés par ``sélecteur``.
-         Tous les graphes du fichier sont chargés en mémoire et placés sur
-         la pile. Voir [[load]] pour plus d'informations. Contrairement à
-         ce qui se produit avec load, les identifiants des graphes sont
+         Tous les graphes du fichier sont chargés en mémoire et placés
+         dans la pile. Voir [[load]] pour plus d'informations. Contrairement
+         à ce qui se produit avec load, les identifiants des graphes sont
          repris. La valeur ``delta-id`` leur est ajoutée ; elle doit donc
          valoir 0 pour que les identifiants d'origine soient conservés,
          et permet sinon d'éviter des conflits d'identifiants avec

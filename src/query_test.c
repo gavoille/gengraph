@@ -1,7 +1,6 @@
 #include "query_test.h"
 #include "graph_conv.h"
-#include "query.h"
-#include "range.h"
+#include "selectors.h"
 #include "graph_path.h"
 #include "path_finding.h"
 #include "graph_output.h"
@@ -42,9 +41,9 @@ bool qtest_prop(query * Q, void * data)
 {
   struct test_data {
     qprop_t prop;
-    int * sel;
+    intsel_t * sel;
   } * test_data = (struct test_data *)data;
-  return InRange(test_data->prop.prop(Q), test_data->sel);
+  return IntSelMatch(test_data->sel, test_data->prop.prop(Q));
 }
 
 
@@ -121,7 +120,7 @@ bool qtest_deg(query * Q, void * data)
   GenQueryGraph(Q);
   int n = Q->G->n;
   for (int u = 0; u < n; ++u) {
-    if (!InRange(Q->G->d[u], (int *)data)) {
+    if (!IntSelMatch((intsel_t *)data, Q->G->d[u])) {
       return false;
     }
   }
@@ -135,7 +134,7 @@ bool qtest_forest(query * Q, void * data)
   param_dfs * p = dfs(Q->G, 0, NULL);
   int c = p->nc; // nb de cc
   free_param_dfs(p);
-  return InRange(c, (int *)data) && CountEdges(Q->G) == Q->G->n - c;
+  return IntSelMatch((intsel_t *)data, c) && CountEdges(Q->G) == Q->G->n - c;
 }
 
 

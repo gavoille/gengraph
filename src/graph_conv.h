@@ -81,7 +81,6 @@ graph * Matrix2Graph(int n, bool M[n][n]);
 graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges);
 couple * Graph2Edges(graph* G);
 
-gdesc_t * File2List(FILE * f, int const * range);
 graph * List2Graph(gdesc_t * L, int flags);
 graph_or_group_t List2Group(gdesc_t * L, int flags);
 graph_or_group_t Path2Group(cstring path, int flags);

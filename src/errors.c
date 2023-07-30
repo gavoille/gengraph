@@ -28,8 +28,8 @@ void Error(int errorCode, ...)
       "valeurs invalides ``%s`` pour les paramètres ``%s``. Voici l'aide correspondante.",
     [GGERR_INVALID_PARAMETER] =
       "paramètre incorrect.",
-    [GGERR_INVALID_RANGE] =
-      "plage de valeurs incorrecte.",
+    [GGERR_INVALID_INTSEL_COMP] =
+      "composant n° %d « ``%s`` » invalide dans le sélecteur d'entiers.",
     [GGERR_INVALID_PROBA] =
       "la probabilité devrait être dans l'intervalle [0 ; 1].",
     [GGERR_INVALID_ROUTING_SCHEME] =
