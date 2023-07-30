@@ -10,9 +10,8 @@ static InitReplacementData(delimiters, (
     { "*'*", "<strong>", "</strong>" }, { "/'/", "<em>", "</em>" }, { "+'+", "<big>", "</big>" },
     { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" },
     { "/!\\", "<span class=\"warning\">", "</span>" }, { "(!)" },
-    { "[[[", "<a href=\"%s\">", "</a>", &escape_html, true }, { "]]]", .no_escape = true },
-    { "[[", "<a href=\"#%s\">", "</a>", &gen_html_id, .no_escape = true }, { "]]", .no_escape = true },
-    { "[", "[" }, { "]", "]" },
+    { "[[[", "<a href=\"%s\">", "</a>", &escape_html }, { "]]]" },
+    { "[[", "<a href=\"#%s\">", "</a>", &gen_html_id }, { "]]" },
   ), "\\", &escape_html);
 
 

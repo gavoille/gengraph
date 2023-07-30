@@ -5,11 +5,11 @@ MANUAL := MANUAL.txt CHANGELOG.txt
 OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
 DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
 
-DEPPROG = _build/tools/dependencies
-CWARNINGS = -Wall -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
-CFLAGS = -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags`
+DEPPROG := _build/tools/dependencies
+CWARNINGS := -Wall -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
+CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags`
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
-LDLIBS = -lm `$(DEPPROG) --libs`
+LDLIBS := -lm `$(DEPPROG) --libs`
 
 ifneq (debug,$(filter debug,$(MAKECMDGOALS)))
 	OBJDIR := _build/obj/release

@@ -5,6 +5,7 @@
 #include "cli.h"
 #include "util.h"
 #include "query.h"
+#include "query_test.h"
 
 #include <fcntl.h>
 
@@ -41,18 +42,19 @@ void ExecQueriesGroup(void * arg);
 // main.c
 void ParseArgs(int begin, int end);
 
-// cli_xy.c
-void ParseXYArgs(void);
-
-// cli_filters.c
-void ParseFilterArgs(void);
-
 // cli_check.c
 void ParseCheckArgs(query * Q);
 query * ExecCheckAndGetGraph(query * Q);
 
 // cli_graphs.c
 query * ParseGraphArgs(void);
+
+// cli_test.c
+void ParseTestArgs(void);
+cmd_string GetTestName(qtest_t test);
+
+// cli_xy.c
+void ParseXYArgs(void);
 
 
 #endif

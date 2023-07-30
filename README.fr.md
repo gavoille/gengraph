@@ -87,6 +87,13 @@ Le dernier paramètre est en fait facultatif : il indique le nom de la
 commande pour laquelle cette complétion doit être invoquée, par défaut
 `gengraph`.
 
+Avec Zsh, les commandes suivantes devraient permettre au script de
+fonctionner :
+```
+autoload -U bashcompinit
+bashcompinit
+```
+
 Il n’y a pas de procédure officielle pour installer la fonctionnalité
 (parce qu’elle n’est pas mature). Le bon dossier où la placer serait
 `$prefix/share/bash-completion` (sous-dossiers `completions` pour le

@@ -5,12 +5,19 @@
 #include "query_prop.h"
 
 
+typedef bool fqtest_t(query * Q, void * data);
+
+fqtest_t qtest_true, qtest_not, qtest_random, qtest_prop, qtest_same_id, qtest_iso, qtest_unique, qtest_minor, qtest_sub,
+  qtest_isub, qtest_deg, qtest_forest, qtest_biconnected, qtest_ps1, qtest_tw2;
+
+
 typedef struct {
   cstring name;
-  bool (* test)(query * Q, void * data);
+  fqtest_t * test;
   void * data;
   void (* free_data)(void * data);
-} query_test_t;
+} qtest_t;
+
 
 
 #endif

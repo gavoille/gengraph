@@ -20,8 +20,8 @@ typedef struct {
 
   // informations
   unsigned seed; // dernière graine du générateur d'aléatoire (soit la première, soit définie avec -seed)
-  query_prop_t prop;   // propriété définie par -prop
-  query_test_t * test; // test défini par -test
+  qprop_t prop; // propriété définie par -prop
+  qtest_t test; // test défini par -test
 
   // pour les graphes géométriques
   bool pos; // vrai ssi -pos

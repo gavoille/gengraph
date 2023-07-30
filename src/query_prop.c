@@ -4,29 +4,29 @@
 #include "cli_options.h"
 
 
-static int prop_stack(query * Q)
+static int qprop_stack(query * Q)
 { return CLI_Q.cur; }
 
 
-static int prop_id(query * Q)
+static int qprop_id(query * Q)
 { return Q->id; }
 
 
-static int prop_order(query * Q)
+static int qprop_order(query * Q)
 {
   GenQueryGraph(Q);
   return Q->G->n;
 }
 
 
-static int prop_size(query * Q)
+static int qprop_size(query * Q)
 {
   GenQueryGraph(Q);
   return CountEdges(Q->G);
 }
 
 
-static int prop_cc(query * Q)
+static int qprop_cc(query * Q)
 {
   GenQueryGraph(Q);
   param_dfs * p = dfs(Q->G, 0, NULL);
@@ -36,21 +36,21 @@ static int prop_cc(query * Q)
 }
 
 
-static int prop_degmin(query * Q)
+static int qprop_degmin(query * Q)
 {
   GenQueryGraph(Q);
   return ExtremeDegree(Q->G, false);
 }
 
 
-static int prop_degmax(query * Q)
+static int qprop_degmax(query * Q)
 {
   GenQueryGraph(Q);
   return ExtremeDegree(Q->G, true);
 }
 
 
-static int prop_radius(query * Q)
+static int qprop_radius(query * Q)
 {
   GenQueryGraph(Q);
   int const n = Q->G->n;
@@ -66,7 +66,7 @@ static int prop_radius(query * Q)
 }
 
 
-static int prop_diameter(query * Q)
+static int qprop_diameter(query * Q)
 {
   GenQueryGraph(Q);
   int const n = Q->G->n;
@@ -82,7 +82,7 @@ static int prop_diameter(query * Q)
 }
 
 
-static int prop_degenerate(query * Q)
+static int qprop_degenerate(query * Q)
 {
   GenQueryGraph(Q);
   int x;
@@ -91,7 +91,7 @@ static int prop_degenerate(query * Q)
 }
 
 
-static int prop_gcolor(query * Q)
+static int qprop_gcolor(query * Q)
 {
   GenQueryGraph(Q);
   int * T = Prune(Q->G, NULL, 0);
@@ -102,7 +102,7 @@ static int prop_gcolor(query * Q)
 }
 
 
-static int prop_cutvertex(query * Q)
+static int qprop_cutvertex(query * Q)
 {
   GenQueryGraph(Q);
   param_dfs * p = dfs(Q->G, 0, NULL);
@@ -112,7 +112,7 @@ static int prop_cutvertex(query * Q)
 }
 
 
-static int prop_girth(query * Q)
+static int qprop_girth(query * Q)
 {
   GenQueryGraph(Q);
   int const n = Q->G->n;
@@ -127,7 +127,7 @@ static int prop_girth(query * Q)
 }
 
 
-static int prop_hyper(query * Q)
+static int qprop_hyper(query * Q)
 {
   GenQueryGraph(Q);
   int const n=Q->G->n;
@@ -160,22 +160,22 @@ static int prop_hyper(query * Q)
         }
 
   FREE2(D,n); // efface la matrice de distances
-  if(h==INT_MAX) h=-1; // cela ne peut jamais arriver
+  if(h==INT_MAX) h=-1; // cela ne peut jamais arriver (TODO : pas clair, assert() ?)
   return h;
 }
 
 
-static int prop_tw(query * Q)
+static int qprop_tw(query * Q)
 {
   GenQueryGraph(Q);
   return Treewidth(Q->G, 1);
 }
 
 
-#define PROP(prop) { #prop, &prop_ ## prop }
+#define PROP(prop) { #prop, &qprop_ ## prop }
 
-query_prop_t const QPROPS[] = {
+qprop_t const QPROPS[] = {
     PROP(stack), PROP(id), PROP(order), PROP(size), PROP(cc), PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter),
-    PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &prop_cutvertex }, PROP(tw), PROP(hyper),
+    PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &qprop_cutvertex }, PROP(tw), PROP(hyper),
     {} // élément vide pour détecter la fin
   };

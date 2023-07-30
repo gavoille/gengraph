@@ -11,8 +11,7 @@ InitReplacementData(remove_delimiters, (
     { "``", "" }, { "''", "" }, { "^^", "" }, { ",,", "" },
     { "*'*", "" }, { "/'/", "" }, { "+'+", "" }, { "_'_", "" }, { "~'~", "" },
     { "/!\\", "" }, { "(!)", "" },
-    { "[[[", "", .no_escape = true }, { "]]]", "", .no_escape = true },
-    { "[[", "", .no_escape = true }, { "]]", "", .no_escape = true }, { "[", "[" }, { "]", "]" },
+    { "[[[", "" }, { "]]]", "" }, { "[[", "" }, { "]]", "" },
   ), "\\");
 
 
@@ -64,23 +63,16 @@ int replace(ReplacementState * state, ReplacementData const * data)
   string dest = state->dest;
   while (*src != '\0') {
     if (data->escape_str != NULL && has_prefix(src, data->escape_str)) {
-      // La chaine d'échappement permet d'échapper n'importe quelle unité (qui a no_escape à false),
-      // ainsi qu'elle-même bien qu'elle n'ait pas forcément besoin d'être échappée.
+      // La chaine d'échappement permet d'échapper le premier caractère de n'importe quelle unité,
+      // ainsi que son premier caractère bien qu'elle n'ait pas forcément besoin d'être échappée.
       int escape_len = strlen(data->escape_str);
       src += escape_len;
       int str_num = 0;
-      while (str_num < data->nb_units && (data->units[str_num].no_escape || !has_prefix(src, data->units[str_num].src))) {
+      while (str_num < data->nb_units && !has_prefix(src, data->units[str_num].src)) {
         ++str_num;
       }
-      if (str_num < data->nb_units) {
-        ReplUnit * unit = &data->units[str_num];
-        src += strlen(unit->src);
-        dest += sprintf(dest, "%s", unit->src);
-      } else {
-        if (has_prefix(src, data->escape_str)) {
-          src += escape_len;
-        }
-        dest += sprintf(dest, "%s", data->escape_str);
+      if (str_num >= data->nb_units && !has_prefix(src, data->escape_str)) {
+        src -= escape_len;
       }
     } else {
       int str_num = 0;
@@ -135,12 +127,11 @@ int replace(ReplacementState * state, ReplacementData const * data)
         dest += sprintf(dest, "%s", replacement);
         *state = (ReplacementState){ .src = src, .dest = dest };
         return str_num;
-      } else {
-        *dest = *src;
-        ++src;
-        ++dest;
       }
     }
+    *dest = *src;
+    ++src;
+    ++dest;
   }
   *dest = '\0';
   if (data->plain_text_processor != NULL) {

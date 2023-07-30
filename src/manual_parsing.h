@@ -17,7 +17,6 @@ typedef parser_buf text_processor(cstring text);
 typedef struct {
   cstring src, dest, closing_dest;
   text_processor * callback;
-  bool no_escape;
   cstring opening_start_in_src;
   string opening_start_in_dest;
 } ReplUnit;

@@ -171,10 +171,9 @@ DESCRIPTION
 
          L'affichage final est équivalent à [[``-output-group``]] s'il y
          a plusieurs graphes et que le format simple est actif, sinon il
-         ressemble à ``[[-test-prop]] stack '>0' [[-output]] - [[-while]]
-         -``, avec la différence que les requêtes sont parcourues dans
-         l'autre sens et que chaque sortie de graphe est séparée par une
-         ligne vide.
+         ressemble à ``[[-test true]] [[-output]] - [[-while]] -``, avec
+         la différence que les requêtes sont parcourues dans l'autre sens
+         et que chaque sortie de graphe est séparée par une ligne vide.
 
          NB : on parle indifféremment de pile de graphes ou de pile de
          requêtes, les graphes n'étant généralement générés que lorsque
@@ -1186,12 +1185,17 @@ OPTIONS
          Le nom de la propriété est affiché, ainsi que l'identifiant du
          graphe ([[``-id``]]) s'il en a un.
 
-         Ex : gengraph … @1 -prop size -print-prop -discard -test-prop stack '>0' -while 1
+         Ex : gengraph … @1 -prop size -print-prop -discard -test true -while 1
               gengraph … -prop … -sort @1 -print-prop -discard -n-times 1 10
 
          Le premier exemple affiche le nombre d'arêtes de chaque graphe.
          Le second exemple permet d'avoir les dix valeurs maximum pour
          la propriété, en sondant tous les graphes de la pile.
+
+....  ``-print-test``
+
+         Affiche le résultat du test préalablement défini avec
+         [[``-test``]], dans le même style que [[``-print-prop``]].
 
 ....  ``-discard``
 
@@ -1212,13 +1216,15 @@ OPTIONS
 
          Place au sommet de la pile le premier graphe pour lequel le test
          défini avec [[``-test``]] est vrai, en commençant l'analyse à
-         partir du sommet de la pile.
+         partir du sommet de la pile. Si aucun graphe ne correspond,
+         c'est une erreur fatale.
 
 ....  ``-extract-all``
 
          Place au fond de la pile tous les graphes pour lesquels le test
          défini avec [[``-test``]] est faux, en préservant l'ordre
-         relatif des graphes dans les deux sous-ensembles ainsi obtenus.
+         relatif des graphes dans les deux sous-ensembles déterminés par
+         leur rapport au test.
 
 ....  ``-filter``
 
@@ -1353,6 +1359,13 @@ OPTIONS
             (à partir de 1), ce qui est équivalent à la taille de la
             pile, sauf avec [[``-extract``]] et [[``-extract-all``]].
 
+....     ``-prop prop``
+
+            Propriété actuelle, définie avec [[``-prop``]]. Ainsi, une
+            instruction ``-prop prop`` est sans effet ; mais
+            l'instruction [[``-test prop``]] permet d'utiliser la
+            propriété actuelle.
+
 ....     ``-prop id``
 
             Identifiant du graphe (voir [[``-id``]]).
@@ -1414,11 +1427,11 @@ OPTIONS
             petites valeurs de ``tw``, des alternatives sont possibles
             (voir [[``-check tw``]] et [[``-test tw2``]]). Pour savoir
             si un graphe G a une largeur arborescente de 3, il suffit de
-            savoir si G contient l'un des 4 mineurs suivants :
+            vérifier si G contient l'un des 4 mineurs suivants :
 
             !!! gengraph [[clique]] 5 [[wagner]] [[prism]] 5 \
                     [[hajos]] [[cycle]] 3 [[union*]] 2 \
-                  [[load]] G [[-test minor-inv]] [[-filter]]
+                  [[load]] G [[-test is-minor]] [[-filter]]
 
 ....     ``-prop hyper``
 
@@ -1430,21 +1443,24 @@ OPTIONS
 ....  ``-test <test> [<paramètre>]...``
 
          Définit le test à utiliser pour les options [[``-filter``]],
-         [[``-extract``]], [[``-extract-all``]] et [[``-while``]]. Chaque
-         test est une fonction booléenne prenant en paramètre une requête
-         de graphe. Il peut être inversé avec [[``-test not``]].
+         [[``-extract``]], [[``-extract-all``]], [[``-while``]] et
+         [[``-print-test``]]. Chaque test est une fonction booléenne
+         prenant en paramètre une requête de graphe. Il peut être inversé
+         avec [[``-test not``]].
 
          Certains tests requièrent que le graphe soit préalablement
          chargé ou généré (par exemple avec [[``-gen[c]``]]). Ainsi, si
          un graphe à tester n'est pas encore généré, alors il est généré
-         comme si on lui avait appliqué l'option ``-gen``.
+         comme si on lui avait appliqué l'option ``-genc``.
 
          Certains tests absorbent les graphes au sommet de la pile afin
-         de les utiliser comme paramètres.
+         de les utiliser comme paramètres. Au moment de la création du
+         test, chacun de ces graphes est généré comme si on lui avait
+         appliqué l'option ``-gen``.
 
          Certains tests demandent en paramètre un sélecteur de nombres
-         entiers, notamment ``[[-test prop]]``. Par exemple,
-         ``[[-prop id]] -test prop 5-8 [[-filter]]`` conduit à ne garder
+         entiers, notamment [[``-test prop``]] et ``-test <propriété>``.
+         Par exemple, ``-test id 5-8 [[-filter]]`` conduit à ne garder
          sur la pile que les graphes dont l'identifiant se situe entre 5
          et 8. De manière générale, un sélecteur est une suite
          d'intervalles d'entiers séparés par des ``,`` (interprétées
@@ -1456,10 +1472,10 @@ OPTIONS
             • ``x`` ou ``=x``  →  valeur égale à l'entier x
             • ``x-y``      →  valeur dans l'ensemble d'entiers {x,…,y}
 
-         Ex : gengraph … -test-prop order '5,7-13,>100 -filter'
-              gengraph … -test-prop vertex 5-10 -filter @1 \
-                -prop vertex -print-prop -test-prop stack '>0' -while 1
-              gengraph … -test-prop id 5,7 -filter
+         Ex : gengraph … -test order '5,7-13,>100 -filter'
+              gengraph … -test vertex 5-10 -filter @1 \
+                -prop vertex -print-prop -test true -while 1
+              gengraph … -test id 5,7 -filter
 
          Le premier exemple conserve les graphes ayant un ordre n
          vérifiant soit n=5, soit 7 ≤ n ≤ 13, soit n>100. L'exemple 2
@@ -1474,21 +1490,28 @@ OPTIONS
 
 ....     ``-test true``
 
-            Toujours vrai (test par défaut).
+            Toujours vrai (test par défaut). Avec [[``-while``]], cela
+            sert aussi à faire le saut tant qu'il reste des graphes dans
+            la pile.
 
 ....     ``-test not``
 
             Contraire du test précédemment défini.
 
-....     ``-test random``
+....     ``-test random <p>``
 
-            Booléen aléatoire.
+            Vrai avec une probabilité ``p`` (entre 0 et 1).
 
 ....     ``-test prop <sélecteur>``
+....     ``-test <propriété> <sélecteur>``
 
-            Présence, dans ``sélecteur``, de la valeur de la propriété
-            choisie avec [[``-prop``]] au moment de la mise en place du
-            test. Voir aussi le raccourci [[``-test-prop``]].
+            Présence, dans ``sélecteur``, de la valeur de la propriété.
+
+            ``-test prop`` utilise la propriété qui a été définie
+            précédemment avec [[``-prop``]], en vigueur au moment de la
+            mise en place du test. La deuxième variante permet de
+            tester directement n'importe quelle propriété acceptée
+            également par ``-prop``.
 
 ....     ``-test same-id <n>``
 
@@ -1531,6 +1554,13 @@ OPTIONS
             (``has-isub``), ou au contraire, présence du graphe comme
             sous-graphe induit du graphe absorbé (``is-isub``).
 
+....     ``-test deg <sélecteur>``
+
+            Si tous les degrés du graphe sont compris dans l'ensemble
+            déterminé par ``sélecteur``. Ainsi, ``-test deg 4-7`` est
+            vrai pour tous les graphes avec un degré minimum d'au moins 4
+            et un degré maximum d'au plus 7.
+
 ....     ``-test forest <sélecteur>``
 
             Si le graphe est une forêt dont le nombre d'arbres est
@@ -1542,18 +1572,11 @@ OPTIONS
 
             Présence d'un cycle dans le graphe.
 
-....     ``-test deg <sélecteur>``
-
-            Si tous les degrés du graphe sont compris dans l'ensemble
-            déterminé par ``sélecteur``. Ainsi, ``-test deg 4-7`` est
-            vrai pour tous les graphes avec un degré minimum d'au moins 4
-            et un degré maximum d'au plus 7.
-
-....     ``-test bipartite (= -prop gcolor -test prop <3)``
+....     ``-test bipartite (= -test gcolor <3)``
 
             Si le graphe est biparti.
 
-....     ``-test connected (= -prop cc -test prop 1)``
+....     ``-test connected (= -test cc 1)``
 
             Connexité du graphe.
 
@@ -1639,13 +1662,9 @@ OPTIONS
 ....     ``-test tw2``
 
             Si la largeur arborescente du graphe est ≤ 2. L'algorithme est
-            en O(n²). Ce test peut être utilisé pour tester (plus
-            rapidement qu'avec [[``test minor``]]) les graphes sans mineur
+            en O(n²). Ce test peut être utilisé pour relever (plus
+            rapidement qu'avec [[``-test has-minor``]]) les graphes sans mineur
             K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
-
-....  ``-test-prop <propriété> <test> <sélecteur>``
-
-         Raccourci pour ``[[-prop]] propriété [[-test prop]] sélecteur``.
 
 ....  ``-format <type>``
 
@@ -2208,49 +2227,60 @@ OPTIONS
          Remet à zéro le chronomètre interne, dont la valeur peut être
          affichée avec l'option [[``-chrono``]].
 
+   CONTRÔLE DU FLUX D'INSTRUCTIONS
+
+      Afin de recommencer l'exécution des instructions à partir d'une
+      certaine position, il est possible de placer des étiquettes dans la
+      liste des instructions. Elles doivent être préfixées avec le
+      symbole ``@``, et ne peuvent être que des (petits) entiers
+      strictement positifs. Pour donner une étiquette en paramètre à une
+      instruction, il faut donner son numéro (sans le symbole ``@``).
+      L'étiquette ``0`` est prédéfinie : elle est implicitement placée au
+      début de la liste des paramètres (et donc peut être utilisée pour
+      répéter l'exécution depuis le début). Il y a également une
+      étiquette spéciale ``-`` qui est à la position de l'instruction
+      précédente et permet donc de répéter seulement celle-ci.
+
 ....  ``-while <étiquette>``
 
          Relance l'exécution à partir de l’étiquette fournie tant que le
          test défini avec [[``-test``]] est vrai pour le graphe au sommet
          de la pile.
 
+         Si la pile est vide, le test n'est pas exécuté et est considéré
+         comme faux. ``[[-test true]] -while étiquette`` permet donc de
+         répéter des traitements tant qu'il reste des graphes sur la pile.
+
 ....  ``-n-times <étiquette> <n>``
 
          Répète n-1 fois l’exécution à partir de l’étiquette indiquée,
          de sorte que l’exécution soit faite n fois au total. Si n<2,
-         cette option n'a pas d'effet.
-
-         Les étiquettes peuvent être placées au sein de la liste des
-         paramètres avec le symbole ``@``, et ne peuvent être que des
-         entiers strictement positifs. L'étiquette ``0`` est
-         prédéfinie : elle est implicitement placée au début de la
-         liste des paramètres (et donc peut être utilisée pour répéter
-         l'exécution depuis le début). Il y a également une étiquette
-         spéciale ``-`` qui est à la position de l'instruction
-         précédente et permet donc de répéter seulement celle-ci.
+         cette instruction n'a pas d'effet.
 
          Ex : gengraph cycle 10 -n-times - 10 sum* 10 -visu
               gengraph cycle 10 stable 9 @1 \
-                  -id 1 -dup cycle 10 sum* 2 -test-prop id 1 -extract stable 9 sum* 2 \
+                  -id 1 -dup cycle 10 sum* 2 -test id 1 -extract stable 9 sum* 2 \
                 -n-times 1 9 -discard union* 10
               gengraph cycle 10 stable 5 @1 \
                   -id 1 -dup -id 2 -dup load-str 0-10 sum* 2 \
-                  -test-prop id 2 -extract stable 5 cycle 10 sum* 3 union* 2 \
-                  -test-prop id 1 -extract stable 10 sum* 2 \
+                  -test id 2 -extract stable 5 cycle 10 sum* 3 union* 2 \
+                  -test id 1 -extract stable 10 sum* 2 \
                 -n-times 1 9 -discard union* 10
               gengraph cycle 10 stable 5 @1 \
                   -id 1 -dup -id 2 -dup load-str 5-0-13 sum* 2 \
-                  -test-prop id 2 -extract stable 5 path 9 sum* 3 union* 2 \
-                  -test-prop id 1 -extract stable 9 sum* 2 \
+                  -test id 2 -extract stable 5 path 9 sum* 3 union* 2 \
+                  -test id 1 -extract stable 9 sum* 2 \
                 -n-times 1 9 -discard union* 10
 
 ....  ``-quit``
 
-         Termine brutalement le programme, sans traiter les paramètres
-         suivants et sans vider la pile. Cela peut servir à éviter
-         d'exécuter la fin d'une longue liste de paramètres sans avoir
-         à l'effacer, par exemple pour mieux comprendre le rôle de
-         chaque paramètre et déboguer.
+         Termine brutalement le programme, sans traiter les instructions
+         suivantes et en ignorant ce qui se trouve sur la pile.
+
+         En fin de liste d'instructions, cela peut servir à éviter de
+         générer et afficher les graphes encore sur la pile. ``-quit``
+         peut également être utile au milieu d'une longue liste
+         d'instructions, afin de l'étudier ou de la déboguer.
 
 
 GRAPHES

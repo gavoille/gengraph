@@ -131,7 +131,7 @@ HISTORIQUE
         ``-filter``, etc.
 
    v2.4, janvier 2011 :
-      - Correction d'un bug dans ``[[-filter minus-id]]``.
+      - Correction d'un bug dans ``[[-filter]] minus-id``.
       - Correction d'un bug dans [[rpartite]] (incorrect à partir de r>5 parts).
       - Correction d'un bug dans [[whexagon]] (nombre de sommets incorrect).
       - Nouvelles options : ``[[-check]] ps1x/girth``, ``-filter ps1c/ps1x``.
@@ -147,7 +147,7 @@ HISTORIQUE
       - Nouveaux graphes : [[line-graph]], [[claw]].
 
    v2.6, juin 2011 :
-      - Amélioration du test [[``-filter ps1``]] : détection de cliques et d'arbres.
+      - Amélioration du test ``[[-filter]] ps1`` : détection de cliques et d'arbres.
 
    v2.7, octobre 2011 :
       - Nouvelle option : [[``-check bellman``]] (pour les géométriques seulement).
@@ -168,10 +168,10 @@ HISTORIQUE
 
    v3.0, octobre 2013 :
       - Nouveaux graphes : [[rig]], [[barbell]], [[lollipop]].
-      - Généralisation de l'option [[``-filter forest``]].
-      - Nouvelles options : [[``-apex``]], [[``-filter isforest``]],
-        [[``-filter istree``]], [[``-filter cycle``]].
-      - Correction d'un bug dans [[``-filter vertex``]].
+      - Généralisation de l'option ``[[-filter]] forest``.
+      - Nouvelles options : [[``-apex``]], ``-filter isforest``,
+        ``-filter istree``, ``-filter cycle``.
+      - Correction d'un bug dans ``-filter vertex``.
       - Amélioration de l'aide lors d'erreurs de paramètre comme :
         ``-filter <F> vertex`` au lieu de [[``-filter <F> vertex <n>``]].
       - Amélioration de l'option [[``-header``]].
@@ -350,7 +350,7 @@ HISTORIQUE
         du dessin de la grille pour [[``-xy grid``]].
       - Généralisation de [[``-check bellman``]] aux graphes non valués.
       - Renommage des options : ``-dotfilter`` → [[``-dot filter``]],
-        ``-len`` → [[``-dot len``]], ``-filter hyperbol`` → [[``-filter hyper``]].
+        ``-len`` → [[``-dot len``]], ``[[-filter]] hyperbol`` → ``-filter hyper``.
       - Nouvelles options : ``-norm hyper``, [[``-xy hyper``]], [[``-dot scale``]],
         [[``-label <b>``]] avec b=3 et b<0, [[``-check volm``]].
       - Nouveaux graphes : [[hudg]], [[hyperbolic]].
@@ -433,14 +433,13 @@ HISTORIQUE
       des traitements dessus. En outre, quelques nouveaux algorithmes de
       graphes sont disponibles.
 
-      Graphes et options :
+      Graphes :
       - L'application peut désormais générer et gérer plusieurs graphes à
         la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       - Un nouveau graphe [[caterpillar]] remplace l'ancien algorithme
         caterpillar (désactivé depuis la [[v4.5]]), qui n'était pas uniforme.
       - Correction du graphe [[parapluie]] qui n'acceptait aucun paramètre.
-      - Ajout du graphe [[triangle]].
-      - Ajout du synonyme [[complete]] pour [[clique]].
+      - Ajout du graphe [[triangle]] et du synonyme [[complete]] (clique).
       - Ajout des groupes de graphes [[load+]] et [[load-str+]].
       - Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]],
         contenant [[not*]], [[not-wl*]], [[transpose*]], [[sum*]] et
@@ -448,10 +447,15 @@ HISTORIQUE
 
       Options :
       - Nouvelles options : [[``-algo``]], [[``-chrono``]], [[``-chrono-reset``]],
-        [[``-discard``]], [[``-dup``]], [[``-extract``]], [[``-forget-ids``]],
-        [[``-gen[c]``]], [[``-id``]], [[``-n-times``]], [[``-output``]],
-        [[``-output-group``]], [[``-output-sum``]], [[``-print-prop``]],
-        [[``-prop``]], [[``-quit``]], [[``-sort[-inv]``]].
+        [[``-discard``]], [[``-dup``]], [[``-extract``]], [[``-extract-all``]],
+        [[``-forget-ids``]], [[``-gen[c]``]], [[``-id``]], [[``-n-times``]],
+        [[``-output``]], [[``-output-group``]], [[``-output-sum``]],
+        [[``-print-prop``]], [[``-print-test``]], [[``-prop``]], [[``-quit``]],
+        [[``-sort[-inv]``]], [[``-test``]], [[``-while``]].
+      - L'option [[``-filter``]] est modifiée pour utiliser et affecter la
+        nouvelle pile, et reposer sur les options génériques [[``-test``]]
+        et [[``-prop``]]. Elle ne permet plus d'afficher les valeurs, ce qui
+        est maintenant le rôle de l'option [[``-print-prop``]].
       - Restauration des options [[``-star``]] et [[``-apex``]] désactivées
         depuis la v4.5.
       - Suppression de l'option ``-shift`` (rendue obsolète par ``sum*`` et

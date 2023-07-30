@@ -292,6 +292,9 @@ void ExecQuery(query * Q)
 void GenQueryGraph(query * Q)
 /* Génère le graphe et le stocke dans Q->G, notamment pour -genc et -prop. */
 {
+  if (Q->genMode == GENMODE_INITONLY && Q->G != NULL) { // graphe déjà présent
+    return;
+  }
   Q->genProd = GENPROD_MEM;
   GeneratorCore(Q);
   if (Q->G == GRAPH.GF) {

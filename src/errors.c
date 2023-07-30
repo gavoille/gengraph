@@ -16,8 +16,6 @@ void Error(int errorCode, ...)
       "paramètre de ``%s`` non reconnu : ``%s``.",
     [GGERR_UNKNOWN_GRAPH_CLASS] =
       "le terme ``%s`` ne correspond à aucun nom de graphe.",
-    [GGERR_UNKNOWN_PROPERTY] =
-      "propriété ``%s`` inconnue.",
     [GGERR_REQUIRES_GRAPH] =
       "``%s`` requiert un graphe précédent.",
     [GGERR_REQUIRES_MORE_GRAPHS] =
@@ -66,8 +64,8 @@ void Error(int errorCode, ...)
       "``-algo %s`` n'existe pas, cet algorithme ne peut être exécuté qu'avec ``-check``.",
     [GGERR_NEGATIVE_ID] =
       "les identifiants doivent être des entiers positifs (``%d`` fourni).",
-    [GGERR_NONEXISTENT_ID] =
-      "identifiant ``%d`` demandé, mais aucune requête ne le porte.",
+    [GGERR_NO_MATCHING_QUERY] =
+      "aucune requête ne correspond, pour l'instruction ``%s`` (paramètre n° %d) et le test ``%s``.",
 
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",

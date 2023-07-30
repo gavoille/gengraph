@@ -11,9 +11,9 @@ typedef struct query query;
 typedef struct {
   cstring name;
   int (* prop)(query * Q);
-} query_prop_t;
+} qprop_t;
 
-extern query_prop_t const QPROPS[];
+extern qprop_t const QPROPS[];
 
 
 #endif

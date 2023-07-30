@@ -1,5 +1,4 @@
 #include "range.h"
-#include "filters.h"
 
 
 int ReadRange(cstring s, int *R)
@@ -42,7 +41,6 @@ int ReadRange(cstring s, int *R)
       else{ R[r++]=R_INT; R[r++]=x; c=start=p=1; }
     }
     if(s[i]=='t'){ x=R_TRUE; c=r=1; break; } // t=true, pour avoir false faire "not" et "t"
-    if(s[i]=='p') FILTER.printVal=true; // pas de code pour "p"
     if(s[i]==','){
       if(c==0) R[r++]=R_EQ; // code '=' par défaut
       R[r++]=x; c=0; start=p=1;
@@ -55,7 +53,6 @@ int ReadRange(cstring s, int *R)
     i++;
   }
 
-  if(FILTER.printVal && i==1){ x=R_TRUE;c=1; } // si s="p", alors comme "t"
   if(c==0) R[r++]=R_EQ;
   R[r++]=x; // on ajoute le dernier opérande
   R[0]=r;
@@ -73,7 +70,6 @@ bool InRange(int x, int const* R)
   bool t=false;
   n=R[t=0]; // n=taille(R)
   i=1; // commence à lire R[1]
-  FILTER.cvalue=x;
 
   while(i<n && !t){
     switch(R[i++]){ // lit le code d'opération

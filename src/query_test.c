@@ -4,6 +4,7 @@
 #include "range.h"
 #include "graph_path.h"
 #include "path_finding.h"
+#include "graph_output.h"
 #include "cli_options.h"
 
 
@@ -13,6 +14,7 @@ typedef struct graph_pair {
 
 static graph_pair_t GetGraphPair(query * Q, void * data)
 {
+  GenQueryGraph(Q);
   struct test_data {
     graph * G;
     bool has;
@@ -21,32 +23,32 @@ static graph_pair_t GetGraphPair(query * Q, void * data)
 }
 
 
-bool test_true(query * Q, void * data)
+bool qtest_true(query * Q, void * data)
 { return true; }
 
 
-bool test_not(query * Q, void * data)
+bool qtest_not(query * Q, void * data)
 {
-  query_test_t * subTest = (query_test_t *)data;
+  qtest_t * subTest = (qtest_t *)data;
   return !subTest->test(Q, subTest->data);
 }
 
 
-bool test_random(query * Q, void * data)
-{ return RANDbit(); }
+bool qtest_random(query * Q, void * data)
+{ return random() <= *(long *)data; }
 
 
-bool test_prop(query * Q, void * data)
+bool qtest_prop(query * Q, void * data)
 {
   struct test_data {
-    query_prop_t prop;
-    int * range;
+    qprop_t prop;
+    int * sel;
   } * test_data = (struct test_data *)data;
-  return InRange(test_data->prop.prop(Q), test_data->range);
+  return InRange(test_data->prop.prop(Q), test_data->sel);
 }
 
 
-bool test_same_id(query * Q, void * data)
+bool qtest_same_id(query * Q, void * data)
 {
   struct test_data {
     int nbIds;
@@ -56,8 +58,9 @@ bool test_same_id(query * Q, void * data)
 }
 
 
-bool test_iso(query * Q, void * data)
+bool qtest_iso(query * Q, void * data)
 {
+  GenQueryGraph(Q);
   graph_group * GG = (graph_group *)data;
   for (int i = 0; i < GG->n; ++i) {
     int * P = Isomorphism(Q->G, GG->g[i].G);
@@ -70,11 +73,9 @@ bool test_iso(query * Q, void * data)
 }
 
 
-bool test_unique(query * Q, void * data)
+bool qtest_unique(query * Q, void * data)
 {
-  int i = Q == CLI_Q.stack[CLI_Q.cur] ? CLI_Q.cur : *(int *)data - 1;
-  *(int *)data = i;
-  for (++i; i <= CLI_Q.cur; ++i) {
+  for (int i = 1; i <= CLI_Q.cur && CLI_Q.stack[i] != Q; ++i) {
     int * P = Isomorphism(Q->G, CLI_Q.stack[i]->G);
     if (P != NULL) {
       free(P);
@@ -85,7 +86,7 @@ bool test_unique(query * Q, void * data)
 }
 
 
-bool test_minor(query * Q, void * data)
+bool qtest_minor(query * Q, void * data)
 {
   graph_pair_t G = GetGraphPair(Q, data);
   int * T = Minor(G.G1, G.G2);
@@ -95,7 +96,7 @@ bool test_minor(query * Q, void * data)
 }
 
 
-bool test_sub(query * Q, void * data)
+bool qtest_sub(query * Q, void * data)
 {
   graph_pair_t G = GetGraphPair(Q, data);
   graph * C = Subgraph(G.G1, G.G2);
@@ -105,7 +106,7 @@ bool test_sub(query * Q, void * data)
 }
 
 
-bool test_isub(query * Q, void * data)
+bool qtest_isub(query * Q, void * data)
 {
   graph_pair_t G = GetGraphPair(Q, data);
   int * C = InducedSubgraph(G.G1, G.G2);
@@ -115,8 +116,9 @@ bool test_isub(query * Q, void * data)
 }
 
 
-bool test_deg(query * Q, void * data)
+bool qtest_deg(query * Q, void * data)
 {
+  GenQueryGraph(Q);
   int n = Q->G->n;
   for (int u = 0; u < n; ++u) {
     if (!InRange(Q->G->d[u], (int *)data)) {
@@ -127,8 +129,9 @@ bool test_deg(query * Q, void * data)
 }
 
 
-bool test_forest(query * Q, void * data)
+bool qtest_forest(query * Q, void * data)
 {
+  GenQueryGraph(Q);
   param_dfs * p = dfs(Q->G, 0, NULL);
   int c = p->nc; // nb de cc
   free_param_dfs(p);
@@ -136,8 +139,9 @@ bool test_forest(query * Q, void * data)
 }
 
 
-bool test_biconnected(query * Q, void * data)
+bool qtest_biconnected(query * Q, void * data)
 {
+  GenQueryGraph(Q);
   param_dfs * p = dfs(Q->G, 0, NULL);
   int b = p->nc == 1 && p->na == 0 && Q->G->n > 2;
   free_param_dfs(p);
@@ -145,8 +149,9 @@ bool test_biconnected(query * Q, void * data)
 }
 
 
-bool test_ps1(query * Q, void * data)
+bool qtest_ps1(query * Q, void * data)
 {
+  GenQueryGraph(Q);
   path * P = new_path(Q->G, NULL, Q->G->n);
   int v = PS1(Q->G, P, *(int *)data);
   free_path(P);
@@ -154,5 +159,8 @@ bool test_ps1(query * Q, void * data)
 }
 
 
-bool test_tw2(query * Q, void * data)
-{ return Treewidth(Q->G, 0) <= 2; }
+bool qtest_tw2(query * Q, void * data)
+{
+  GenQueryGraph(Q);
+  return Treewidth(Q->G, 0) <= 2;
+}

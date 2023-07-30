@@ -84,6 +84,12 @@ source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt g
 The last parameter is actually optional: it specifies which command the
 completion should be invoked for, `gengraph` being the default.
 
+With Zsh, you shall enter the following commands first to make it work:
+```
+autoload -U bashcompinit
+bashcompinit
+```
+
 There is no official procedure to install the feature (because it is
 not mature enough). The correct folder to put it in would be
 `$prefix/share/bash-completion` (subfolders: `completions` for the

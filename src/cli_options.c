@@ -14,6 +14,22 @@ cli_queries_data CLI_Q = { .cur = -1 };
 extern inline void CheckProba(double p);
 
 
+int GetLabelPos(cstring label)
+{
+  int labelPos = CLI.lastInstrPos, labelNum = -1, posInArg = -1;
+  sscanf(label, "%d %n", &labelNum, &posInArg);
+  if (posInArg >= strlen(label) && 0 <= labelNum && labelNum <= ARRAY_SIZE(CLI.labelsPos)) {
+    labelPos = labelNum == 0 ? 1 : CLI.labelsPos[labelNum - 1];
+    if (labelPos <= 0) {
+      FatalError(GGERR_UNDEFINED_LABEL, labelNum);
+    }
+  } else if (!streq(label, "-")) {
+    FatalError(GGERR_INVALID_LABEL, label, ARRAY_SIZE(CLI.labelsPos));
+  }
+  return labelPos;
+}
+
+
 bool ParseMiscOptions(void)
 {
   if (false) {
@@ -33,26 +49,23 @@ bool ParseMiscOptions(void)
     SETT.htmlHelp = true;
 
   // Contrôle du flux d'instructions
-  } CASE_ARG("-n-times") {
-    int pos = CLI.curArgNum;
+  } CASE_ARG("-while") {
     cstring label = NextArg("label");
-    int beg = CLI.lastInstrPos, labelNum = -1, posInArg = -1;
-    sscanf(label, "%d %n", &labelNum, &posInArg);
-    if (posInArg >= strlen(label) && 0 <= labelNum && labelNum <= ARRAY_SIZE(CLI.labelsPos)) {
-      beg = labelNum == 0 ? 1 : CLI.labelsPos[labelNum - 1];
-      if (beg <= 0) {
-        FatalError(GGERR_UNDEFINED_LABEL, labelNum);
-      }
-    } else if (!streq(label, "-")) {
-      FatalError(GGERR_INVALID_LABEL, label, ARRAY_SIZE(CLI.labelsPos));
+    if (CLI_Q.cur > 0 && SETT.test.test(CLI_Q.stack[CLI_Q.cur], SETT.test.data)) {
+      CLI.curArgNum = GetLabelPos(label) - 1;
     }
+  } CASE_ARG("-n-times") {
+    int pos = CLI.curArgNum,
+      labelPos = GetLabelPos(NextArg("label"));
     int n; NextArg("n", "%d", &n);
     for (int i = 1; i < n; ++i) {
-      ParseArgs(beg, pos);
+      ParseArgs(labelPos, pos);
     }
     CLI.curArgNum = pos + 2;
   } CASE_ARG("-quit") {
-    CustomWarning("arrêt brutal causé par l'option -quit.");
+    if (CLI.curArgNum + 1 < CLI.argc) {
+      CustomWarning("arrêt brutal causé par l'option -quit.");
+    }
     exit(EXIT_SUCCESS);
 
   // Gestion du temps
@@ -80,17 +93,17 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-pos") {
     NextArg("b", "%d", &SETT.pos);
 
-  // Affectations de variables
+  // Réglages pour l'analyse des graphes
   } CASE_ARG("-prop") {
     cstring propName = NextArg("propriété");
-    int i = 0;
-    while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, propName)) ++i;
-    if (QPROPS[i].name == NULL) {
-      FatalError(GGERR_UNKNOWN_PROPERTY, propName);
+    if (!streq(propName, "prop")) {
+      int i = 0;
+      while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, propName)) ++i;
+      if (QPROPS[i].name == NULL) {
+        FatalError(GGERR_UNKNOWN_PARAMETER, "-prop", propName);
+      }
+      SETT.prop = QPROPS[i];
     }
-    SETT.prop = QPROPS[i];
-  } CASE_ARG("-test") {
-    // TODO
 
   // Options de rendu
 
@@ -258,11 +271,22 @@ bool ParseQueryMiscOptions(query * Q)
       FatalError(GGERR_INITONLY_WRONG_OPTION, arg); // option trouvée incompatible avec le mode INITONLY
     }
 
+  } CASE_ARG("-gen") {
+    GenQueryGraph(Q);
+    Q->genMode = GENMODE_MATRIX;
+  } CASE_ARG("-genc") {
+    GenQueryGraph(Q);
+
   } CASE_ARG("-print-prop") {
     if (Q->id >= 0) {
       printf("[%d] ", Q->id);
     }
     printf("%s: %d\n", SETT.prop.name, SETT.prop.prop(Q));
+  } CASE_ARG("-print-test") {
+    if (Q->id >= 0) {
+      printf("[%d] ", Q->id);
+    }
+    printf("%s: %s\n", GetTestName(SETT.test).s, SETT.test.test(Q, SETT.test.data) ? "yes" : "no");
 
   } else {
     return false; // aucune option correspondante
@@ -334,13 +358,14 @@ void ExecQueriesGroup(void * arg)
     if (CLI_Q.cur > firstQ) {
       printf("\n");
     }
-    if (CLI_Q.stack[CLI_Q.cur]->id < 0) {
+    query * Q = CLI_Q.stack[CLI_Q.cur];
+    if (Q->id < 0) {
       while (usedIds[id]) ++id;
-      CLI_Q.stack[CLI_Q.cur]->id = id;
+      Q->id = id;
       ++id;
     }
-    printf("[%d] ", CLI_Q.stack[CLI_Q.cur]->id);
-    ExecQuery(CLI_Q.stack[CLI_Q.cur]);
+    printf("[%d] ", Q->id);
+    ExecQuery(Q);
   }
   CLI_Q.cur = firstQ - 1;
 }
@@ -367,6 +392,10 @@ bool ParseStackOptions(void)
   if (false) {
 
   // Manipulation de la pile
+  } CASE_ARG("-forget-ids") {
+    for (int i = 1; i <= CLI_Q.cur; ++i) {
+      CLI_Q.stack[i]->id = -1;
+    }
   } CASE_ARG("-discard") {
     free_query(CLI_Q.stack[CLI_Q.cur]);
     --CLI_Q.cur;
@@ -378,9 +407,9 @@ bool ParseStackOptions(void)
     CLI_Q.stack[CLI_Q.cur] = clone_query(CLI_Q.stack[CLI_Q.cur - 1]);
     CLI_Q.stack[CLI_Q.cur]->id = -1;
   } CASE_ARG_IN("-sort", "-sort-inv") {
-    struct query_val_t { int val; int index; } vals[CLI_Q.cur];
+    struct qval { int val; int index; } vals[CLI_Q.cur];
     for (int i = 1; i <= CLI_Q.cur; ++i) {
-      vals[i - 1] = (struct query_val_t){ SETT.prop.prop(CLI_Q.stack[i]), i };
+      vals[i - 1] = (struct qval){ SETT.prop.prop(CLI_Q.stack[i]), i };
     }
     QSORT(vals, ARRAY_SIZE(vals), CLI.curArg[STRING_LEN("-sort")] == '\0' ? fcmp_int : fcmp_int_inv);
     query * stack[CLI_Q.cur];
@@ -389,29 +418,41 @@ bool ParseStackOptions(void)
       CLI_Q.stack[i + 1] = stack[vals[i].index - 1];
     }
   } CASE_ARG("-extract") {
-    int id; NextArg("id", "%d", &id);
-    if (id < 0) FatalError(GGERR_NEGATIVE_ID, id);
     int i = CLI_Q.cur;
-    while (CLI_Q.stack[i]->id != id) {
+    while (!SETT.test.test(CLI_Q.stack[i], SETT.test.data)) {
       --i;
-      if (i <= 0) FatalError(GGERR_NONEXISTENT_ID, id);
+      if (i <= 0) FatalError(GGERR_NO_MATCHING_QUERY, "-extract", CLI.curArgNum, SETT.test.name);
     }
     query * Q = CLI_Q.stack[i];
     for (; i < CLI_Q.cur; ++i) {
       CLI_Q.stack[i] = CLI_Q.stack[i + 1];
     }
     CLI_Q.stack[CLI_Q.cur] = Q;
-  } CASE_ARG("-forget-ids") {
+  } CASE_ARG("-extract-all") {
+    query * winners[CLI_Q.cur];
+    int j = 0;
     for (int i = 1; i <= CLI_Q.cur; ++i) {
-      CLI_Q.stack[i]->id = -1;
+      if (SETT.test.test(CLI_Q.stack[i], SETT.test.data)) {
+        winners[i - j - 1] = CLI_Q.stack[i];
+      } else {
+        ++j;
+        CLI_Q.stack[j] = CLI_Q.stack[i];
+      }
     }
+    for (int i = j + 1; i <= CLI_Q.cur; ++i) {
+      CLI_Q.stack[i] = winners[i - j - 1];
+    }
+  } CASE_ARG("-filter") {
+    int j = 0;
+    for (int i = 1; i <= CLI_Q.cur; ++i) {
+      if (SETT.test.test(CLI_Q.stack[i], SETT.test.data)) {
+        ++j;
+        CLI_Q.stack[j] = CLI_Q.stack[i];
+      }
+    }
+    CLI_Q.cur = j;
 
   // Exécution de requête
-  } CASE_ARG("-gen") {
-    GenQueryGraph(CLI_Q.stack[CLI_Q.cur]);
-    CLI_Q.stack[CLI_Q.cur]->genMode = GENMODE_MATRIX;
-  } CASE_ARG("-genc") {
-    GenQueryGraph(CLI_Q.stack[CLI_Q.cur]);
   } CASE_ARG("-output") {
     ExecQueryWrapped(NextArg("fichier"), NULL, NULL);
   } CASE_ARG("-output-sum") {

@@ -35,15 +35,15 @@ void ParseArgs(int begin, int end)
     CLI.curArg = CLI.argv[CLI.curArgNum];
     CheckHelp(0);
 
-    if (strchr("-?", CLI.curArg[0]) != NULL) { // option ou aide
+    if (strchr("-?", CLI.curArg[0]) != NULL) { // option
       if (ParseMiscOptions()) {
-      } CASE_ARG("-filter") {
-        ParseFilterArgs();
+      } CASE_ARG("-test") {
+        ParseTestArgs();
+      } CASE_ARG("-xy") {
+        ParseXYArgs();
       } else { // options qui requièrent un graphe sur la pile
         bool hasGraph = CLI_Q.cur >= 1;
         if (ParseQueryMiscOptions(CLI_Q.stack[CLI_Q.cur])) {
-        } CASE_ARG("-xy") {
-          ParseXYArgs();
         } CASE_ARG("-check") {
           ParseCheckArgs(CLI_Q.stack[CLI_Q.cur]);
           ExecQuery(CLI_Q.stack[CLI_Q.cur]);
@@ -125,6 +125,7 @@ int main(int argc, cstring argv[])
   CLI.argv = argv;
 
   SETT.prop = QPROPS[0];
+  SETT.test = (qtest_t){ "true", &qtest_true };
 
   if (CLI.argc <= 1) Help();
 
