@@ -1,5 +1,4 @@
 #include "cli_options.h"
-#include "settings.h"
 #include "query_xy.h"
 #include "graph_output.h"
 #include "check.h"
@@ -51,7 +50,7 @@ bool ParseMiscOptions(void)
   // Contrôle du flux d'instructions
   } CASE_ARG("-while") {
     cstring label = NextArg("label");
-    if (CLI_Q.cur > 0 && SETT.test.test(CLI_Q.stack[CLI_Q.cur], SETT.test.data)) {
+    if (CLI_Q.cur > 0 && CallCurTest(CLI_Q.stack[CLI_Q.cur])) {
       CLI.curArgNum = GetLabelPos(label) - 1;
     }
   } CASE_ARG("-n-times") {
@@ -286,7 +285,7 @@ bool ParseQueryMiscOptions(query * Q)
     if (Q->id >= 0) {
       printf("[%d] ", Q->id);
     }
-    printf("%s: %s\n", GetTestName(SETT.test).s, SETT.test.test(Q, SETT.test.data) ? "yes" : "no");
+    printf("%s: %s\n", GetTestName(SETT.tests[SETT.curTest]).s, CallCurTest(Q) ? "yes" : "no");
 
   } else {
     return false; // aucune option correspondante
@@ -419,9 +418,9 @@ bool ParseStackOptions(void)
     }
   } CASE_ARG("-extract") {
     int i = CLI_Q.cur;
-    while (!SETT.test.test(CLI_Q.stack[i], SETT.test.data)) {
+    while (!CallCurTest(CLI_Q.stack[i])) {
       --i;
-      if (i <= 0) FatalError(GGERR_NO_MATCHING_QUERY, "-extract", CLI.curArgNum, SETT.test.name);
+      if (i <= 0) FatalError(GGERR_NO_MATCHING_QUERY, "-extract", CLI.curArgNum, SETT.tests[SETT.curTest].name);
     }
     query * Q = CLI_Q.stack[i];
     for (; i < CLI_Q.cur; ++i) {
@@ -432,7 +431,7 @@ bool ParseStackOptions(void)
     query * winners[CLI_Q.cur];
     int j = 0;
     for (int i = 1; i <= CLI_Q.cur; ++i) {
-      if (SETT.test.test(CLI_Q.stack[i], SETT.test.data)) {
+      if (CallCurTest(CLI_Q.stack[i])) {
         winners[i - j - 1] = CLI_Q.stack[i];
       } else {
         ++j;
@@ -445,7 +444,7 @@ bool ParseStackOptions(void)
   } CASE_ARG("-filter") {
     int j = 0;
     for (int i = 1; i <= CLI_Q.cur; ++i) {
-      if (SETT.test.test(CLI_Q.stack[i], SETT.test.data)) {
+      if (CallCurTest(CLI_Q.stack[i])) {
         ++j;
         CLI_Q.stack[j] = CLI_Q.stack[i];
       }

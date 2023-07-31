@@ -66,7 +66,7 @@ DESCRIPTION
          Exécution d'algorithme sur un graphe.
 
          Ex : gengraph load-str '0->1->2->0' -check bfs 0
-              gengraph tutte -prop diameter -print-prop -discard
+              gengraph tutte -prop diameter -print-prop
               gengraph linial 7 3 -check kcolorsat 3 | glucose -model
 
          Certains algorithmes produisent un résultat au format Dimacs CNF
@@ -1353,11 +1353,9 @@ OPTIONS
 
 ....     ``-prop stack``
 
-            Taille de la pile (propriété par défaut).
-
-            Plus précisément, il s'agit de la position du graphe dans la
-            pile (à partir de 1), ce qui est équivalent à la taille de la
-            pile, sauf avec [[``-extract``]] et [[``-extract-all``]].
+            Position du graphe dans la pile (à partir de 1). Pour le
+            graphe au sommet de la pile, il s'agit aussi de la taille de
+            la pile. C'est la propriété par défaut.
 
 ....     ``-prop prop``
 
@@ -1454,9 +1452,8 @@ OPTIONS
          comme si on lui avait appliqué l'option ``-genc``.
 
          Certains tests absorbent les graphes au sommet de la pile afin
-         de les utiliser comme paramètres. Au moment de la création du
-         test, chacun de ces graphes est généré comme si on lui avait
-         appliqué l'option ``-gen``.
+         de les utiliser comme paramètres. Chaque graphe absorbé est
+         immédiatement généré.
 
          Certains tests demandent en paramètre un sélecteur de nombres
          entiers, notamment [[``-test prop``]] et ``-test <propriété>``.
@@ -1467,14 +1464,14 @@ OPTIONS
          des ``,`` (interprétées comme « ou »), respectant l'un de ces
          formats (avec ``x`` et ``y`` entiers) :
 
+            • ``=x`` ou ``x``  →  égal à x
             • ``<x``       →  inférieur à x
             • ``>x``       →  supérieur à x
-            • ``x`` ou ``=x``  →  égal à x
             • ``x-y``      →  dans l'intervalle [x ; y]
             • ``%x``       →  divisible par x
             • ``%x=y``     →  congru à y modulo x
 
-         Ex : gengraph … -test order '5,7-13,>100 -filter'
+         Ex : gengraph … -test order '5,7-13,>100' -filter
               gengraph … -test vertex 5-10 -filter @1 \
                 -prop vertex -print-prop -test true -while 1
               gengraph … -test id 5,7 -filter
@@ -1483,12 +1480,15 @@ OPTIONS
          vérifiant soit n=5, soit 7 ≤ n ≤ 13, soit n>100. L'exemple 2
          affiche le nombre de sommets des graphes ayant entre 5 et 10
          sommets. Le dernier exemple ne conserve que les graphes
-         d'identifiant 5 ou 7.
+         d'identifiant 5 ou 7. Notez que les symboles ``<`` et ``>``
+         doivent être échappés (par exemple avec des guillemets comme
+         dans ``'>14'``) avec les interpréteurs de commandes les plus
+         courants.
 
-         Si le symbole ``>`` ou ``<`` est utilisé dans le sélecteur, il
-         est nécessaire de l'échapper (par exemple avec des guillemets
-         comme dans ``'>14'``) avec les interpréteurs de commandes les
-         plus courants.
+         Il est possible de combiner plusieurs tests en notation
+         polonaise inversée, à l'aide de [[``-test and``]] par exemple.
+         À cette fin, une (petite) pile de tests est maintenue, ses
+         éléments étant libérés lorsqu'elle déborde.
 
 ....     ``-test true``
 
@@ -1499,6 +1499,20 @@ OPTIONS
 ....     ``-test not``
 
             Contraire du test précédemment défini.
+
+....     ``-test and``
+
+            Si les deux tests précédemment définis sont vrais.
+
+....     ``-test or``
+
+            Si au moins l'un des deux tests précédemment définis est
+            vrai.
+
+....     ``-test xor``
+
+            Si exactement un des deux tests précédemment définis est
+            vrai.
 
 ....     ``-test random <p>``
 
@@ -2237,11 +2251,10 @@ OPTIONS
       symbole ``@``, et ne peuvent être que des (petits) entiers
       strictement positifs. Pour donner une étiquette en paramètre à une
       instruction, il faut donner son numéro (sans le symbole ``@``).
-      L'étiquette ``0`` est prédéfinie : elle est implicitement placée au
-      début de la liste des paramètres (et donc peut être utilisée pour
-      répéter l'exécution depuis le début). Il y a également une
-      étiquette spéciale ``-`` qui est à la position de l'instruction
-      précédente et permet donc de répéter seulement celle-ci.
+      La même étiquette peut être redéfinie plusieurs fois. Il y a deux
+      étiquettes spéciales, prédéfinies :
+      • ``0`` : le début de la liste des instructions ;
+      • ``-`` : l’instruction précédente.
 
 ....  ``-while <étiquette>``
 

@@ -108,31 +108,23 @@ couple * Graph2Edges(graph* G)
 
 gdesc_t * File2List(FILE * f, intsel_t const * idSel)
 /*
-  Lit le fichier "f" contenant un graphe (ou un groupe) au format
-  standard, orienté ou non, et retourne le contenu dans une liste.
-  Tient compte de -shift mais pas des noms originaux (-label 1).
+  Lit le fichier "f" contenant un graphe ou un groupe de graphes
+  au format standard, et retourne le contenu dans une liste.
 
-  Chaque élément de la liste est une paire d'entiers (item,type) où
-  "type" précise le rôle joué par l'entier "item". Voir l'enum pour
-  une description des types.
-
-  Si, par exemple, le graphe est "0-1 2 1-2-3 5->4" alors la liste
-  retournée sera { (0,T_NODE), (1,T_EDGE), (2,T_NODE), (1,T_NODE),
-  (2,T_EDGE), (3,T_EDGE), (5,T_NODE), (4,T_ARC) }.
-
-  Si le graphe est "0-(2 3) 4 5->(6 7)" alors la liste retournée sera
-  { (0,T_NODE), (2,T_OPENE), (3,T_OPENE), (4,T_NODE), (5,T_NODE),
-  (6,T_OPENA), (7,T_ARC) }. Autrement dit, T_OPENE et T_OPENA décrivent
-  un groupe d'arêtes ou d'arcs.
-
-  NB : "i-j-(k ...)" est correct mais pas "i-(j ...)-k".
-
-  La fonction est généralisée à la lecture d'un groupe de graphes.
-  Si le fichier contient "[5] 0-1 [8] 0->2-1" alors la liste
-  contiendra { (2,T_NB), (5,T_ID), (0,T_NODE), (1,T_EDGE), (8,T_ID),
-  (0,T_NODE), (2,T_ARC), (1,T_EDGE) }, où le premier élément (n,T_NB)
-  signifie qu'il s'agit d'un groupe de n graphes, et où (u,T_ID)
-  signifie que u est l'identifiant du graphe à venir.
+  Exemple pour le fichier :
+    [0] 0-1 2 1-2-3 5->4
+    [1] 0-(2 3) 4 5->(6 7)
+    [5] 0-1
+    [8] 0->2-1
+  La liste retournée sera : {
+    (T_NB, 4),
+    (T_ID, 0), (T_NODE, 0), (T_EDGE, 1), (T_NODE, 2), (T_NODE, 1),
+      (T_EDGE, 2), (T_EDGE, 3), (T_NODE, 5), (T_ARC, 4),
+    (T_ID, 1), (T_NODE, 0), (T_OPENE, 2), (T_EDGE, 3), (T_NODE, 4),
+      (T_NODE, 5), (T_OPENA, 6), (T_ARC, 7)
+    (T_ID, 5), (T_NODE, 0), (T_EDGE, 1),
+    (T_ID, 8), (T_NODE, 0), (T_ARC, 2), (T_EDGE, 1)
+  }
 */
 {
   gdesc_t * GL = NULL, * * GL_next = &GL; // tête de la liste, et prochain élément
@@ -232,7 +224,7 @@ graph * List2Graph(gdesc_t * L, int flags)
 {
   int n;
 
-  if (flags & GCONV_USE_GLOBAL_SUBGRAPH) { // si sous-graphe défini par (GRAPH.V, GRAPH.NF)
+  if (flags & GCONV_USE_GLOBAL_SUBGRAPH) { // sous-graphe défini par (GRAPH.V, GRAPH.NF)
     for (gdesc_t * p = L; p != NULL; p = p->next) {
       if (p->item < GRAPH.extraFirst) {
         p->item = GRAPH.V[p->item] - SETT.shift;
@@ -325,7 +317,6 @@ graph * List2Graph(gdesc_t * L, int flags)
   if (!(flags & GCONV_DONT_FREE)) GDesc_Free(L);
 
   free(D);
-  if (flags & GCONV_SORT_LISTS) SortGraphIfNeeded(G);
   return G;
 }
 
@@ -364,11 +355,6 @@ graph_or_group_t List2Group(gdesc_t * L, int flags)
     *dEnd = NULL; // tronque
     GG.g[i].G = List2Graph(dStart, flags | GCONV_DONT_FREE);
     *dEnd = L; // recolle
-  }
-
-  if (flags & GCONV_SORT_IDS) {
-    static_assert((char const *)&GG.g[0].id == (char const *)&GG.g[0]); // id doit être le premier champ
-    QSORT(GG.g, GG.n, fcmp_int);
   }
 
   if (!(flags & GCONV_DONT_FREE)) GDesc_Free(L);

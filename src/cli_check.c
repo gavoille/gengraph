@@ -1,5 +1,4 @@
 #include "cli_options.h"
-#include "settings.h"
 #include "check.h"
 #include "routing_schemes.h"
 #include "graph_output.h"
@@ -129,12 +128,12 @@ void ParseCheckArgs(query * Q)
 
   #define CHECK_CONF(name, mode, confFields, ...) \
     CASE_ARG(name) { \
-      PutCheckConfig((CheckConfig){ CHECK_ ## mode, va_args(confFields) }, Q); \
+      PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }, Q); \
       __VA_ARGS__ \
     }
   #define CHECK_CONF_SEVERAL(names, mode, confFields, ...) \
     CASE_ARG_IN(va_args(names)) { \
-      PutCheckConfig((CheckConfig){ CHECK_ ## mode, va_args(confFields) }, Q); \
+      PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }, Q); \
       __VA_ARGS__ \
     }
 

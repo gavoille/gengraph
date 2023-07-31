@@ -1,5 +1,4 @@
 #include "cli_options.h"
-#include "settings.h"
 #include "graph_conv.h"
 #include "selectors.h"
 #include "graph_output.h"
@@ -7,7 +6,7 @@
 
 enum {
   PARAMS_NONE,
-  PARAMS_TEST, // le test précédent
+  PARAMS_TESTS, // les tests précédents
   PARAMS_INT, // une valeur entière
   PARAMS_INTSEL, // un sélecteur d'entiers
   PARAMS_INTSEL_CONST, // un sélecteur d'entiers fixe
@@ -18,15 +17,26 @@ enum {
 typedef struct {
   fqtest_t * test;
   int paramsType;
-  int intVal; // valeur de PARAMS_INT
+  int intVal; // valeur de PARAMS_INT, ou nombre de tests à prendre avec PARAMS_TESTS
   cstring sel; // sélecteur de PARAMS_INTSEL_CONST
   bool has; // relation « a G comme » ou « est G de »
 } TestConfig;
 
+
+// structure de -test prop
 typedef struct {
   qprop_t prop;
   intsel_t * sel;
 } PropAndSel;
+
+// structure des tests utilisant PARAMS_TESTS
+typedef struct {
+  qtest_t * tests;
+  int nbTests;
+} TestsArray;
+
+
+extern inline bool CallCurTest(query * Q);
 
 
 static void free_prop_and_sel(PropAndSel * data)
@@ -47,49 +57,53 @@ static void free_graph_group_ptr(graph_group * GG)
   free(GG);
 }
 
-static void free_qtest(qtest_t * test)
+static void free_tests(TestsArray * tArr)
 {
-  if (test->free_data != NULL) {
-    test->free_data(test->data);
+  for (int i = 0; i < tArr->nbTests; ++i) {
+    if (tArr->tests[i].free_data != NULL) {
+      tArr->tests[i].free_data(tArr->tests[i].data);
+    }
   }
-  free(test);
+  free(tArr->tests);
+  free(tArr);
 }
 
 
-#define ASSIGN_DATA(dat, free) \
+#define ASSIGN_DATA(test, data_, free) \
   do { \
-    SETT.test.data = dat; \
-    SETT.test.free_data = (void (* )(void * data))(free); \
+    (test)->data = data_; \
+    (test)->free_data = (void (* )(void * data))(free); \
   } while (false);
 
 static void PutTestConfig(TestConfig conf)
 {
-  qtest_t oldTest = SETT.test;
-  if (conf.paramsType != PARAMS_TEST && oldTest.free_data != NULL) {
-    oldTest.free_data(oldTest.data);
-  }
-
-  SETT.test = (qtest_t){ CLI.curArg, conf.test };
+  qtest_t test = { CLI.curArg, conf.test };
 
   switch (conf.paramsType) {
-    case PARAMS_TEST: {
-      NALLOCO(qtest_t, test, oldTest);
-      ASSIGN_DATA(test, &free_qtest);
+    case PARAMS_TESTS: {
+      if (SETT.curTest + 1 < conf.intVal) {
+        FatalError(GGERR_REQUIRES_MORE_TESTS, test.name, conf.intVal, SETT.curTest + 1);
+      }
+      NALLOCO(TestsArray, subTests, { .nbTests = conf.intVal });
+      ALLOC(subTests->tests, conf.intVal);
+      memcpy(subTests->tests, SETT.tests + (SETT.curTest + 1 - conf.intVal), conf.intVal * sizeof(*subTests->tests));
+      ASSIGN_DATA(&test, subTests, &free_tests);
+      SETT.curTest -= conf.intVal;
     } break;
     case PARAMS_INT: {
       NALLOCO(int, val, conf.intVal);
-      ASSIGN_DATA(val, &free);
+      ASSIGN_DATA(&test, val, &free);
     } break;
     case PARAMS_INTSEL:
-      ASSIGN_DATA(new_intsel(NextArg("sélecteur")), &free_intsel);
+      ASSIGN_DATA(&test, new_intsel(NextArg("sélecteur")), &free_intsel);
       break;
-    case PARAMS_INTSEL_CONST: {
-      ASSIGN_DATA(new_intsel(conf.sel), &free_intsel);
-    } break;
+    case PARAMS_INTSEL_CONST:
+      ASSIGN_DATA(&test, new_intsel(conf.sel), &free_intsel);
+      break;
     case PARAMS_GRAPH: {
       if (1 > CLI_Q.cur) {
-        char optName[STRING_LEN("-test ") + strlen(SETT.test.name) + 1];
-        sprintf(optName, "-test %s", SETT.test.name);
+        char optName[STRING_LEN("-test ") + strlen(test.name) + 1];
+        sprintf(optName, "-test %s", test.name);
         FatalError(GGERR_REQUIRES_MORE_GRAPHS, optName, 1, CLI_Q.cur);
       }
       struct test_data {
@@ -102,13 +116,13 @@ static void PutTestConfig(TestConfig conf)
       Q->G = NULL;
       free_query(Q);
       --CLI_Q.cur;
-      ASSIGN_DATA(data, &free_one_graph);
+      ASSIGN_DATA(&test, data, &free_one_graph);
     } break;
     case PARAMS_GRAPHS: {
       int n; NextArg("n", "%d", &n);
       if (n > CLI_Q.cur) {
-        char optName[STRING_LEN("-test ") + strlen(SETT.test.name) + 1];
-        sprintf(optName, "-test %s", SETT.test.name);
+        char optName[STRING_LEN("-test ") + strlen(test.name) + 1];
+        sprintf(optName, "-test %s", test.name);
         FatalError(GGERR_REQUIRES_MORE_GRAPHS, optName, n, CLI_Q.cur);
       }
       NALLOCO(graph_group, GG, { .n = n });
@@ -123,9 +137,19 @@ static void PutTestConfig(TestConfig conf)
         free_query(Q);
       }
       CLI_Q.cur -= n;
-      ASSIGN_DATA(GG, &free_graph_group_ptr);
+      ASSIGN_DATA(&test, GG, &free_graph_group_ptr);
     } break;
   }
+
+  ++SETT.curTest;
+  if (SETT.curTest >= ARRAY_SIZE(SETT.tests)) {
+    if (SETT.tests[0].free_data != NULL) {
+      SETT.tests[0].free_data(SETT.tests[0].data);
+    }
+    memmove(SETT.tests, SETT.tests + 1, (ARRAY_SIZE(SETT.tests) - 1) * sizeof(*SETT.tests));
+    SETT.curTest = ARRAY_SIZE(SETT.tests) - 1;
+  }
+  SETT.tests[SETT.curTest] = test;
 }
 
 
@@ -135,7 +159,7 @@ void ParseTestArgs(void)
   CheckHelp(1);
 
   #define PUT_TEST_CONFIG(test, ...) \
-    PutTestConfig((TestConfig){ &qtest_ ## test, __VA_ARGS__ })
+    PutTestConfig((TestConfig){ &qtest_##test, __VA_ARGS__ })
 
   #define TEST_ALIAS(name, test, confFields, ...) \
     CASE_ARG(#name) { \
@@ -150,18 +174,21 @@ void ParseTestArgs(void)
   if (false);
 
   CASE_ARG("true") { // erreur si on utilise TEST_CONF() : « true » se transforme en « 1 » !
-      PUT_TEST_CONFIG(true);
-    }
-  TEST_CONF(not, (PARAMS_TEST))
+    PUT_TEST_CONFIG(true);
+  }
+  TEST_CONF(not, (PARAMS_TESTS, 1))
+  TEST_CONF(and, (PARAMS_TESTS, 2))
+  TEST_CONF(or, (PARAMS_TESTS, 2))
+  TEST_CONF(xor, (PARAMS_TESTS, 2))
   TEST_CONF(random, (), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
       NALLOCO(long, thresh, (long)(p * (RAND_MAX + 1.) - 1.));
-      ASSIGN_DATA(thresh, &free);
+      ASSIGN_DATA(&SETT.tests[SETT.curTest], thresh, &free);
     })
   TEST_CONF(prop, (PARAMS_INTSEL), {
-      NALLOCO(PropAndSel, data, { SETT.prop, SETT.test.data });
-      ASSIGN_DATA(data, &free_prop_and_sel);
+      NALLOCO(PropAndSel, data, { SETT.prop, SETT.tests[SETT.curTest].data });
+      ASSIGN_DATA(&SETT.tests[SETT.curTest], data, &free_prop_and_sel);
     })
   TEST_ALIAS(same-id, same_id, (PARAMS_GRAPHS))
   TEST_CONF(iso, (PARAMS_GRAPHS))
@@ -176,23 +203,23 @@ void ParseTestArgs(void)
   TEST_CONF(deg, (PARAMS_INTSEL))
   TEST_CONF(forest, (PARAMS_INTSEL))
   CASE_ARG("cycle") {
-      PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "t");
-      PUT_TEST_CONFIG(not, PARAMS_TEST);
-    }
+    PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "+");
+    PUT_TEST_CONFIG(not, PARAMS_TESTS, 1);
+  }
   CASE_ARG("bipartite") {
-      PUT_TEST_CONFIG(prop, PARAMS_INTSEL_CONST, .sel = "<3");
-      int i = 0;
-      while (!streq(QPROPS[i].name, "gcolor")) ++i;
-      NALLOCO(PropAndSel, data, { QPROPS[i], SETT.test.data });
-      ASSIGN_DATA(data, &free_prop_and_sel);
-    }
+    PUT_TEST_CONFIG(prop, PARAMS_INTSEL_CONST, .sel = "<3");
+    int i = 0;
+    while (!streq(QPROPS[i].name, "gcolor")) ++i;
+    NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
+    ASSIGN_DATA(&SETT.tests[SETT.curTest], data, &free_prop_and_sel);
+  }
   CASE_ARG("connected") {
-      PUT_TEST_CONFIG(prop, PARAMS_INTSEL_CONST, .sel = "1");
-      int i = 0;
-      while (!streq(QPROPS[i].name, "cc")) ++i;
-      NALLOCO(PropAndSel, data, { QPROPS[i], SETT.test.data });
-      ASSIGN_DATA(data, &free_prop_and_sel);
-    }
+    PUT_TEST_CONFIG(prop, PARAMS_INTSEL_CONST, .sel = "1");
+    int i = 0;
+    while (!streq(QPROPS[i].name, "cc")) ++i;
+    NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
+    ASSIGN_DATA(&SETT.tests[SETT.curTest], data, &free_prop_and_sel);
+  }
   TEST_CONF(biconnected, ())
   TEST_CONF(ps1, (PARAMS_INT, 0))
   TEST_ALIAS(ps1b, ps1, (PARAMS_INT, 1))
@@ -205,8 +232,10 @@ void ParseTestArgs(void)
     while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, CLI.curArg)) ++i;
     if (QPROPS[i].name != NULL) {
       PUT_TEST_CONFIG(prop, PARAMS_INTSEL);
-      NALLOCO(PropAndSel, data, { QPROPS[i], SETT.test.data });
-      ASSIGN_DATA(data, &free_prop_and_sel);
+      qtest_t * test = &SETT.tests[SETT.curTest];
+      test->name = "prop";
+      NALLOCO(PropAndSel, data, { QPROPS[i], test->data });
+      ASSIGN_DATA(test, data, &free_prop_and_sel);
 
     } else {
       FatalError(GGERR_UNKNOWN_PARAMETER, "-test", CLI.curArg);
@@ -218,10 +247,17 @@ void ParseTestArgs(void)
 cmd_string GetTestName(qtest_t test)
 {
   cmd_string name;
-  if (streq(test.name, "not")) {
-    sprintf(name.s, "not %s", GetTestName(*(qtest_t *)SETT.test.data).s);
+  if (test.free_data == (void (* )(void * data))&free_tests) {
+    TestsArray * subTests = (TestsArray *)test.data;
+    if (subTests->nbTests == 1) {
+      sprintf(name.s, "%s (%s)", test.name, GetTestName(subTests->tests[0]).s);
+    } else {
+      sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);
+    }
   } else if (streq(test.name, "prop")) {
-    strcpy(name.s, ((PropAndSel *)test.data)->prop.name);
+    PropAndSel * test_data = (PropAndSel *)test.data;
+    int len = sprintf(name.s, "%s ", test_data->prop.name);
+    IntSelWriteDesc(test_data->sel, name.s + len);
   } else {
     strcpy(name.s, test.name);
   }

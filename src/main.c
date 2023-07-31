@@ -6,7 +6,6 @@
  */
 
 
-#include "settings.h"
 #include "query_xy.h"
 #include "graphs/graphs.h"
 #include "graph_output.h"
@@ -125,7 +124,7 @@ int main(int argc, cstring argv[])
   CLI.argv = argv;
 
   SETT.prop = QPROPS[0];
-  SETT.test = (qtest_t){ "true", &qtest_true };
+  SETT.tests[0] = (qtest_t){ "true", &qtest_true };
 
   if (CLI.argc <= 1) Help();
 

@@ -19,9 +19,10 @@ typedef struct {
   int vColor;    // code pour la couleur les sommets (union de valeurs VCOLOR_* de color.h)
 
   // informations
-  unsigned seed; // dernière graine du générateur d'aléatoire (soit la première, soit définie avec -seed)
-  qprop_t prop; // propriété définie par -prop
-  qtest_t test; // test défini par -test
+  unsigned seed;    // dernière graine du générateur d'aléatoire (soit la première, soit définie avec -seed)
+  qprop_t prop;     // propriété définie par -prop
+  qtest_t tests[8]; // pile de tests définis par -test
+  int curTest;      // indice du dernier test défini
 
   // pour les graphes géométriques
   bool pos; // vrai ssi -pos

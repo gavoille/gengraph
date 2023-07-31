@@ -48,7 +48,7 @@ intsel_t * new_intsel(cstring desc)
     #define TEST(format, type_, vals, ...) \
       else if (sscanf(compDesc, " " format " %n", va_args(vals), &subPos) == ARRAY_SIZE((int *[]){ va_args(vals) }) && \
           subPos == compLen) { \
-        comp->type = SEL_ ## type_; \
+        comp->type = SEL_##type_; \
         __VA_ARGS__ \
       }
     #define TEST1(format, type, ...) TEST(format, type, (&vals[0]), __VA_ARGS__)
@@ -91,16 +91,43 @@ bool IntSelMatch(intsel_t const * sel, int nb)
     return true;
   }
   for (int compNum = 0; compNum < sel->nb; ++compNum) {
-    intsel_comp_t * comp = &sel->comp[compNum];
+    intsel_comp_t const * comp = &sel->comp[compNum];
+    int const * vals = comp->vals;
     switch (comp->type) {
-    #define MATCH(type, test) case SEL_ ## type: if (test) { return true; } break;
-    MATCH(EQ, nb == comp->vals[0])
-    MATCH(LT, nb < comp->vals[0])
-    MATCH(GT, nb > comp->vals[0])
-    MATCH(RANGE, comp->vals[0] <= nb && nb <= comp->vals[1])
-    MATCH(CONGR, nb % comp->vals[0] == comp->vals[1])
+    #define MATCH(type, test) case SEL_##type: if (test) { return true; } break;
+    MATCH(EQ, nb == vals[0])
+    MATCH(LT, nb < vals[0])
+    MATCH(GT, nb > vals[0])
+    MATCH(RANGE, vals[0] <= nb && nb <= vals[1])
+    MATCH(CONGR, nb % vals[0] == vals[1])
     #undef MATCH
     }
   }
   return false;
+}
+
+
+void IntSelWriteDesc(intsel_t const * sel, string buf)
+/* Écrit dans buf la description textuelle de sel (inverse de new_intsel()). */
+{
+  if (sel == NULL) {
+    strcpy(buf, "+");
+  } else {
+    for (int compNum = 0; compNum < sel->nb; ++compNum) {
+      if (compNum > 0) {
+        buf += sprintf(buf, ",");
+      }
+      intsel_comp_t const * comp = &sel->comp[compNum];
+      int const * vals = comp->vals;
+      switch (comp->type) {
+      #define CASE(type, format) case SEL_##type: buf += sprintf(buf, format, vals[0], vals[1]); break;
+      CASE(EQ, "=%d")
+      CASE(LT, "<%d")
+      CASE(GT, ">%d")
+      CASE(RANGE, "%d-%d")
+      CASE(CONGR, vals[1] == 0 ? "%%%d" : "%%%d=%d")
+      #undef CASE
+      }
+    }
+  }
 }

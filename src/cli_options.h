@@ -4,6 +4,7 @@
 
 #include "cli.h"
 #include "util.h"
+#include "settings.h"
 #include "query.h"
 #include "query_test.h"
 
@@ -50,6 +51,11 @@ query * ExecCheckAndGetGraph(query * Q);
 query * ParseGraphArgs(void);
 
 // cli_test.c
+inline bool CallCurTest(query * Q)
+{
+  qtest_t * test = &SETT.tests[SETT.curTest];
+  return test->test(Q, test->data);
+}
 void ParseTestArgs(void);
 cmd_string GetTestName(qtest_t test);
 

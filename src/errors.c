@@ -20,6 +20,8 @@ void Error(int errorCode, ...)
       "``%s`` requiert un graphe précédent.",
     [GGERR_REQUIRES_MORE_GRAPHS] =
       "il n'y a pas assez de graphes sur la pile pour ``%s`` (%d > %d).",
+    [GGERR_REQUIRES_MORE_TESTS] =
+      "trop peu de tests ont été définis pour le test ``%s`` (%d > %d).",
     [GGERR_MISSING_PARAMETER_SEE_HELP] =
       "paramètre ``%s`` manquant. Voici l'aide correspondante.",
     [GGERR_INVALID_VALUE_SEE_HELP] =

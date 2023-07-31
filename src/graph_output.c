@@ -529,7 +529,7 @@ void Out(query* Q)
 
     if ((Q->genProd & GENPROD_MEM) != 0){ // on crée GRAPH.GF en fonction de la liste GL
       GRAPH.extraFirst = Q->n;
-      GRAPH.GF = List2Graph(GL, 4); // initialise GRAPH.GF
+      GRAPH.GF = List2Graph(GL, GCONV_USE_GLOBAL_SUBGRAPH); // initialise GRAPH.GF
     }
 
     switch(SETT.format){

@@ -1,5 +1,4 @@
 #include "cli_options.h"
-#include "settings.h"
 #include "query_xy.h"
 
 

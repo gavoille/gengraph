@@ -28,8 +28,29 @@ bool qtest_true(query * Q, void * data)
 
 bool qtest_not(query * Q, void * data)
 {
-  qtest_t * subTest = (qtest_t *)data;
+  qtest_t * subTest = *(qtest_t * *)data;
   return !subTest->test(Q, subTest->data);
+}
+
+
+bool qtest_and(query * Q, void * data)
+{
+  qtest_t * tests = *(qtest_t * *)data;
+  return tests[0].test(Q, tests[0].data) && tests[1].test(Q, tests[1].data);
+}
+
+
+bool qtest_or(query * Q, void * data)
+{
+  qtest_t * tests = *(qtest_t * *)data;
+  return tests[0].test(Q, tests[0].data) || tests[1].test(Q, tests[1].data);
+}
+
+
+bool qtest_xor(query * Q, void * data)
+{
+  qtest_t * tests = *(qtest_t * *)data;
+  return tests[0].test(Q, tests[0].data) != tests[1].test(Q, tests[1].data);
 }
 
 

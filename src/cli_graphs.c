@@ -1,5 +1,4 @@
 #include "cli_options.h"
-#include "settings.h"
 #include "query_xy.h"
 #include "graphs/graphs.h"
 #include "graph_output.h"
@@ -651,7 +650,7 @@ query * ParseGraphArgs(void)
   #undef GRAPH_FORMAT
   #undef GRAPH_FCT
   #define GRAPH_FORMAT(name) #name "*"
-  #define GRAPH_FCT(adjFct) graphop_ ## adjFct
+  #define GRAPH_FCT(adjFct) graphop_##adjFct
   GRAPH_CONF(not, ((), .nbQueries = 1))
   GRAPH_ALIAS(not-wl, not_wl, ((), .nbQueries = 1))
   GRAPH_CONF(transpose, ((), .directed = true, .nbQueries = 1))

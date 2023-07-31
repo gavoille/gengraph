@@ -7,12 +7,10 @@
 
 // drapeaux modifiant le comportement des fonctions de chargement de graphe
 enum {
-  GCONV_SORT_LISTS = 1,          // trier les listes d'adjacence du résultat
-  GCONV_AUTO_SHIFT = 2,          // décaler automatiquement des numéros de sommet s'il n'y a pas de sommet 0
-  GCONV_USE_GLOBAL_SUBGRAPH = 4, // utiliser le sous-graphe défini par GRAPH.V et GRAPH.NF
-  GCONV_SORT_IDS = 8,            // trier les identifiants du groupe de graphes
-  GCONV_DONT_FREE = 0x10,        // ne pas libérer la liste à la fin
-  GCONV_SINGLE_GRAPH = 0x20,     // premier graphe seulement
+  GCONV_AUTO_SHIFT = 1,          // décaler automatiquement des numéros de sommet s'il n'y a pas de sommet 0
+  GCONV_USE_GLOBAL_SUBGRAPH = 2, // utiliser le sous-graphe défini par GRAPH.V et GRAPH.NF
+  GCONV_SINGLE_GRAPH = 4,        // premier graphe seulement
+  GCONV_DONT_FREE = 8,           // ne pas libérer la liste à la fin
 };
 
 
@@ -33,7 +31,7 @@ typedef union {
 } graph_or_group_t;
 
 
-// token pour le type gdesc_t
+// types pour gdesc_t
 enum {
   // fondamentaux
   T_NODE,  // u : item est un sommet u
@@ -45,7 +43,7 @@ enum {
   T_OPENA, // ->(v ... : item est le premier sommet v d'un groupe d'arcs
   T_UNIV,  // -* : le sommet précédent est universel u-(0 ... n-1) sauf u-u
   T_UNOUT, // ->* : le sommet précédent est universel u->(0 ... n-1) sauf u->u
-  T_UNIN,  // *->u : item est un sommet universel u<-(0 ... n-1)
+  T_UNIN,  // *->u : item est un sommet universel (0 ... n-1)-> sauf u->u
 
   // pour les groupes
   T_ID,    // [i] : item est l'identifiant d'un nouveau graphe d'un groupe
@@ -55,7 +53,7 @@ enum {
 // liste chaînée décrivant un graphe ou un groupe de graphes, conçue pour correspondre au format standard
 typedef struct gdesc_t gdesc_t;
 struct gdesc_t {
-  int item, type;
+  int type, item;
   gdesc_t * next;
 };
 
@@ -73,9 +71,7 @@ inline gdesc_t * * GDesc_Insert(gdesc_t * * l, int v, int t)
   *l = elem;
   return &elem->next;
 }
-
 void GDesc_Free(gdesc_t * l);
-
 
 graph * Matrix2Graph(int n, bool M[n][n]);
 graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges);

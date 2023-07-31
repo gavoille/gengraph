@@ -172,7 +172,7 @@ static int qprop_tw(query * Q)
 }
 
 
-#define PROP(prop) { #prop, &qprop_ ## prop }
+#define PROP(prop) { #prop, &qprop_##prop }
 
 qprop_t const QPROPS[] = {
     PROP(stack), PROP(id), PROP(order), PROP(size), PROP(cc), PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter),

@@ -300,12 +300,11 @@ void Check(query const* Q)
 
   {
     int k;
-    while (false) {
-      case CHECK_PS1:  k=0; break;
-      case CHECK_PS1b: k=1; break;
-      case CHECK_PS1c: k=2; break;
-      case CHECK_PS1x: k=3; break;
-    }
+    case CHECK_PS1:  k=0; goto ps1;
+    case CHECK_PS1b: k=1; goto ps1;
+    case CHECK_PS1c: k=2; goto ps1;
+    case CHECK_PS1x: k=3; goto ps1;
+  ps1:
     path *P=new_path(GRAPH.GF,NULL,GRAPH.GF->n);
     int v=PS1(GRAPH.GF,P,k);
     printf("#tests: %d\nPS1: %s\n",GRAPH.GF->int1,v?"yes (PS1 for sure)":"no (probably not PS1)");
