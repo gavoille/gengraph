@@ -52,7 +52,8 @@ void print_heading(FILE * input_file, int level, long pos_in_file)
   parser_buf line;
   fseek(input_file, pos_in_file, SEEK_SET);
   fgets(line.s, BUF_LEN, input_file);
-  while (fgets(line.s, BUF_LEN, input_file) != NULL && has_prefix(line.s, prefix) && none_of(line.s[prefix_len], " .")) {
+  while (fgets(line.s, BUF_LEN, input_file) != NULL && has_prefix(line.s, prefix) && none_of(line.s[prefix_len], " .") &&
+      *get_hint_suffix(line.s) == '\0') {
     trim_linefeed(line.s);
     parser_buf id = gen_html_id(line.s + prefix_len);
     if (id.s[0] != '\0') {
@@ -65,8 +66,10 @@ void print_heading(FILE * input_file, int level, long pos_in_file)
   printf("\n    <h%d id=\"%s\">\n      %s", level, gen_html_id(line.s + prefix_len).s, html_preprocessor(line.s + prefix_len).s);
   long before_line = ftell(input_file);
   while (fgets(line.s, BUF_LEN, input_file) != NULL && has_prefix(line.s, prefix) && none_of(line.s[prefix_len], " .")) {
-    trim_linefeed(line.s);
-    printf("<br/>\n      %s", html_preprocessor(line.s + prefix_len).s);
+    if (*get_hint_suffix(line.s) == '\0') {
+      trim_linefeed(line.s);
+      printf("<br/>\n      %s", html_preprocessor(line.s + prefix_len).s);
+    }
     before_line = ftell(input_file);
   }
   printf("\n    </h%d>\n", level);
@@ -134,7 +137,6 @@ void print_toc(FILE * manual, FILE * history)
   while (fgets(line.s, BUF_LEN, manual) != NULL) {
     int heading_level = get_heading_level(line.s);
     if (heading_level > 0) {
-      int start_pos = heading_prefixes_len[heading_level];
       bool close_item = true;
       if (cur_level_index < 0 || levels_stack[cur_level_index] < heading_level) {
         printf("%*s  <ul>\n", indent);
@@ -152,14 +154,16 @@ void print_toc(FILE * manual, FILE * history)
         printf("%*s</li>\n", indent);
       }
       trim_linefeed(line.s);
-      cstring text = line.s + start_pos;
+      int prefix_len = heading_prefixes_len[heading_level];
+      cstring text = line.s + prefix_len;
       printf("%*s<li\n%*s  ><a href=\"#%s\">%s", indent, indent, gen_html_id(text).s, html_preprocessor(text).s);
       if (heading_level >= 3) {
-        char prefix[start_pos + 1];
-        sprintf(prefix, "%.*s", start_pos, line.s);
-        while (fgets(line.s, BUF_LEN, manual) != NULL && has_prefix(line.s, prefix)) {
-          trim_linefeed(line.s);
-          printf(" | %s", html_preprocessor(line.s + start_pos).s);
+        while (fgets(line.s, BUF_LEN, manual) != NULL && has_prefix(line.s, heading_prefixes[heading_level]) &&
+            none_of(line.s[prefix_len], " .")) {
+          if (*get_hint_suffix(line.s) == '\0') {
+            trim_linefeed(line.s);
+            printf(" | %s", html_preprocessor(line.s + prefix_len).s);
+          }
         }
       }
       printf("</a>\n");

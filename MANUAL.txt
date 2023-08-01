@@ -493,6 +493,7 @@ OPTIONS
          [[tree_part]]. La valeur par défaut est v=0.
 
 ....  ``-norm <ℓ> [<paramètre>]...``
+....  -norm [L1|L2|Lmax|Lmin|poly <p>|hyper] ....
 
          Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
          distance entre deux points du plan) pour l'adjacence de
@@ -500,12 +501,12 @@ OPTIONS
          Par défaut, c'est la norme euclidienne qui est utilisée. Les
          valeurs possibles pour ℓ sont :
 
-          • L1      →  |x|+|y|, distance de Manhattan
-          • L2      →  √(x²+y²), norme euclidienne
-          • Lmax    →  max{|x|,|y|}
-          • Lmin    →  min{|x|,|y|}
-          • poly p  →  distance polygonale de paramètre p
-          • hyper   →  distance hyperbolique
+          • ``L1``        →  |x|+|y|, distance de Manhattan
+          • ``L2``        →  √(x²+y²), norme euclidienne
+          • ``Lmax``      →  max{|x|,|y|}
+          • ``Lmin``      →  min{|x|,|y|}
+          • ``poly <p>``  →  distance polygonale de paramètre p
+          • ``hyper``     →  distance hyperbolique
 
          Il s'agit de pseudo-norme (ou pseudo-distance) puisque par
          exemple la norme "Lmin" ne vérifie pas l'inégalité
@@ -1691,6 +1692,7 @@ OPTIONS
             K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
 
 ....  ``-format <type>``
+....  -format [simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-[pdf|ps|fig|svg|jpg|gif|png]|userdot|html|xy|no] ....
 
          Spécifie le format de sortie. Les valeurs possibles pour ``type``
          sont :
@@ -1796,10 +1798,9 @@ OPTIONS
 ....     ``-vcolor pal <grad>``
 
             Permet de fixer la palette de couleurs utilisée par les
-            sommets. Le paramètre "grad" est un mot sur l'alphabet [a-z]
-            (sans les guillemets). Les caractères en dehors de cet
-            alphabet sont ignorés. Chaque lettre correspond à une
-            couleur de base :
+            sommets. Le paramètre "grad" est un mot sur l'alphabet [a-z].
+            Les caractères en dehors de cet alphabet sont ignorés. Chaque
+            lettre correspond à une couleur de base :
 
           !!! a=aquamarine     h=hotpink      o=olive         v=violet
               b=blue           i=indigo       p=purple        w=white
@@ -1849,7 +1850,7 @@ OPTIONS
          Rend la taille des sommets proportionnelle à leur degré, alors
          que par défaut elle est fixe (c-à-d identique pour tous les
          sommets). Cette option n'a d'effet qu'avec le format DOT (et
-         ses variantes). Elle peut être combinée avec -vcolor.
+         ses variantes), et peut être combinée avec -vcolor.
 
 ....  ``-dot <option> [<paramètre>]...``
 
@@ -1903,6 +1904,7 @@ OPTIONS
             Ex : gengraph tree 15 -label 1 -directed -dot dir back -visu
 
 ....     ``-dot filter <f>``
+....     -dot filter [circo|dot|fdp|neato|nop|nop1|nop2|osage|patchwork|sfdp|twopi] ....
 
           Spécifie le filtre de Graphviz, c'est-à-dire l'algorithme de
           dessin utilisé par dot. Par défaut, le filtre est
@@ -2922,6 +2924,7 @@ GRAPHES
          complémentaire du graphe parapluie n.
 
 ....  alkane <type> n
+....  alkane [normal|cyclo|iso|neo|sec|tret] n ....
 
          Graphe planaire dont les sommets sont de degré 1 ou 4
          représentant la structure moléculaire d'hydrocarbure alkalin à

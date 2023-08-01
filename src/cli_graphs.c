@@ -127,7 +127,7 @@ static query * GraphConfigAlkane(void)
   char typeArgBuf[argLen + 1], specArgBuf[argLen + 1];
   int typeVal, nbAtoms;
   if (streq(specArg, "alkane")) {
-    typeArg = NextArg("t");
+    typeArg = NextArg("type");
   } else if (sscanf(CLI.curArg, "%[^-]-%[^\n]", typeArgBuf, specArgBuf) == 2) {
     typeArg = typeArgBuf;
     specArg = specArgBuf;
@@ -146,7 +146,7 @@ static query * GraphConfigAlkane(void)
       goto alk1Done;
     }
   }
-  if (!streq(typeArg, "n")) FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, "n");
+  if (!streq(typeArg, "n")) FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, "type");
   typeVal = ALK_NOR;
 alk1Done:
 

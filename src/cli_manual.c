@@ -142,13 +142,15 @@ void print_heading(FILE * input_file, int level, parser_buf line)
   long before_line = ftell(input_file);
   delims_stack_push(level <= 1 ? "1;33" : level <= 2 ? "1;32" : "1");
   do {
-    printf("%*s", prefix_len, "");
-    if (level == 3 && none_of(line.s[prefix_len], "-?[`")) {
-      print_between_patterns(line.s + prefix_len,
-        ("\33[33;1m", "%*s", "\33[0;1m", "%*[^(\n]", "\33[2;3m", "(= ", "\33[33m", "%*[^ )\n]", "\33[0;1;2;3m", "%*[^\n]"),
-        "\33[0m\n");
-    } else {
-      printf("%s", cli_preprocessor(line.s + prefix_len).s);
+    if (*get_hint_suffix(line.s) == '\0') {
+      printf("%*s", prefix_len, "");
+      if (level == 3 && none_of(line.s[prefix_len], "-?[`")) {
+        print_between_patterns(line.s + prefix_len,
+          ("\33[33;1m", "%*s", "\33[0;1m", "%*[^(\n]", "\33[2;3m", "(= ", "\33[33m", "%*[^ )\n]", "\33[0;1;2;3m", "%*[^\n]"),
+          "\33[0m\n");
+      } else {
+        printf("%s", cli_preprocessor(line.s + prefix_len).s);
+      }
     }
     before_line = ftell(input_file);
   } while (fgets(line.s, BUF_LEN, input_file) != NULL && has_prefix(line.s, prefix) && none_of(line.s[prefix_len], " ."));

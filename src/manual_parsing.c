@@ -51,6 +51,12 @@ int get_heading_level(cstring line)
   return 0;
 }
 
+string get_hint_suffix(string line)
+{
+  int line_len = strlen(line), suffix_pos = line_len - STRING_LEN(" ....") - (line_len > 0 && line[line_len - 1] == '\n' ? 1 : 0);
+  return line + (suffix_pos > 0 && has_prefix(line + suffix_pos, " ....") ? suffix_pos : line_len);
+}
+
 extern inline bool is_example_start(int indent, cstring line, int * pos);
 extern inline bool is_pre_start(int indent, cstring line, int * pos);
 extern inline bool is_ul_start(int indent, cstring line);
@@ -159,10 +165,7 @@ parser_buf replace_all(cstring text, ReplacementData const * data)
 parser_buf canonicalize_option(cstring text, bool remove_vals)
 {
   parser_buf buf = replace_all(text, &remove_delimiters);
-  int buf_len = strlen(buf.s), suffix_pos = buf_len - STRING_LEN(" ....");
-  if (suffix_pos > 0 && streq(buf.s + suffix_pos, " ....")) {
-    buf.s[suffix_pos] = '\0';
-  }
+  *get_hint_suffix(buf.s) = '\0';
   int pos_out = 0, depth = 0, last_open_pos;
   bool in_alternative = false;
   cstring const opening_par = remove_vals ? "[(<" : "[(", closing_par = remove_vals ? ">)]" : ")]";

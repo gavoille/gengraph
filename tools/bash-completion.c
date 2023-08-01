@@ -73,16 +73,12 @@ int main(int argc, cstring argv[])
               (words[nbEq].s[0] == '<' && words[nbEq].s[strlen(words[nbEq].s) - 1] == '>'))) {
             ++nbEq;
           }
-          if (false && streq(words[0].s, "alkane")) {
-            fprintf(stderr, ":%d %d %s:\n", nbEq, nbRead, option.s);
-          }
           if (nbEq == depth) {
             done = true;
             if (has_prefix(words[depth].s, "<fichier>")) {
               // Par exemple après « load » ou « -output », on n'a pas une option mais un nom de fichier,
               // donc on n'affiche rien (complétion par défaut)
-            } else if ((depth == 0 || words[0].s[0] == '-') && has_prefix(words[depth].s, cmdWords[0]) &&
-                strchr(words[depth].s, '<') == NULL) {
+            } else if (has_prefix(words[depth].s, cmdWords[0]) && strchr(words[depth].s, '<') == NULL) {
               // Option ou nom de graphe trouvé
               printf("%s\n", words[depth].s);
             }

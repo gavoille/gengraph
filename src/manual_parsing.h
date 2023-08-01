@@ -51,6 +51,7 @@ bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...);
   _matches_one_of(str, nb_fields, (cstring[]){ va_args(patterns), NULL }, __VA_ARGS__, (char[2]){})
 
 int get_heading_level(cstring line);
+string get_hint_suffix(string line);
 
 inline bool is_example_start(int indent, cstring line, int * pos)
 {
