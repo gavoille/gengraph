@@ -118,15 +118,48 @@ void OpenHtmlHelp(cstring anchor)
 }
 
 
-cmd_string GetCliSectionStr(void)
-/* Renvoie la concaténation des paramètres pointés par CLI.argsStack. */
+void CheckHelp(int level)
+/*
+  Met à jour CLI.argsStack, puis vérifie si l'aide est demandée par un point
+  d'interrogation dans le paramètre suivant sur la ligne de commande.
+
+  Le paramètre level doit valoir 0 pour une option de premier niveau (-check),
+  1 ou 2 pour un niveau supérieur (-check routing, -check routing cluster).
+*/
 {
-  cmd_string str;
-  int pos = sprintf(str.s, "%s", CLI.argv[CLI.argsStack[0]]);
-  for (int num = 1; num < CLI.argsStackLen; ++num) {
-    pos += sprintf(str.s + pos, " %s", CLI.argv[CLI.argsStack[num]]);
+  CLI.argsStack[level] = CLI.curArgNum;
+  CLI.argsStackLen = level + 1;
+  if (CLI.curArgNum + 1 < CLI.argc && streq(CLI.argv[CLI.curArgNum + 1], "?")) {
+    HelpOnSection();
+    exit(EXIT_SUCCESS);
   }
-  return str;
+}
+
+cstring _NextArg(cstring desc, ScanfElem toScan)
+/*
+  Fournit le prochain paramètre de la ligne de commande.
+  S'il n'existe pas ou si c'est "?", on affiche un message d'erreur
+  et la section de l'aide qui convient.
+*/
+{
+  ++CLI.curArgNum;
+  if (desc == NULL || desc[0] == '\0') desc = "(non précisé)";
+  if (CLI.curArgNum >= CLI.argc) {
+    FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, desc);
+  } else if (streq(CLI.argv[CLI.curArgNum], "?")) {
+    FatalErrorSeeHelp(GGERR_PARAMETER_HAS_NO_HELP_SECTION, CLI.curArg);
+  }
+  CLI.curArg = CLI.argv[CLI.curArgNum];
+  if (toScan.ptr != NULL) {
+    char format[strlen(toScan.format) + 4];
+    int pos = -1;
+    sprintf(format, "%s %%n", toScan.format);
+    int nbRead = sscanf(CLI.curArg, format, toScan.ptr, &pos);
+    if (nbRead < 1 || pos < strlen(CLI.curArg)) {
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, desc);
+    }
+  }
+  return CLI.curArg;
 }
 
 void HelpOnSection(void)
@@ -135,7 +168,7 @@ void HelpOnSection(void)
   qui doit contenir au moins un élément.
 */
 {
-  cmd_string headingToFind = GetCliSectionStr();
+  cmd_string headingToFind = GetCurInstrStr();
   parser_buf idToFind = gen_id(headingToFind.s); // on filtre les titres avec gen_id() avant de les comparer
   if (SETT.htmlHelp) {
     OpenHtmlHelp(idToFind.s);
@@ -173,48 +206,18 @@ void HelpOnSection(void)
   fclose(manual);
 }
 
-cstring _NextArg(cstring desc, ScanfElem toScan)
+cmd_string GetCurInstrStr(void)
 /*
-  Fournit le prochain paramètre de la ligne de commande.
-  S'il n'existe pas ou si c'est "?", on affiche un message d'erreur
-  et la section de l'aide qui convient.
+  Renvoie le texte de l'instruction actuelle, correspondant à la
+  concaténation des paramètres pointés par CLI.argsStack.
 */
 {
-  ++CLI.curArgNum;
-  if (desc == NULL || desc[0] == '\0') desc = "(non précisé)";
-  if (CLI.curArgNum >= CLI.argc) {
-    FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, desc);
-  } else if (streq(CLI.argv[CLI.curArgNum], "?")) {
-    FatalErrorSeeHelp(GGERR_PARAMETER_HAS_NO_HELP_SECTION, CLI.curArg);
+  cmd_string str;
+  int pos = sprintf(str.s, "%s", CLI.argv[CLI.argsStack[0]]);
+  for (int level = 1; level < CLI.argsStackLen; ++level) {
+    pos += sprintf(str.s + pos, " %s", CLI.argv[CLI.argsStack[level]]);
   }
-  CLI.curArg = CLI.argv[CLI.curArgNum];
-  if (toScan.ptr != NULL) {
-    char format[strlen(toScan.format) + 4];
-    int pos = -1;
-    sprintf(format, "%s %%n", toScan.format);
-    int nbRead = sscanf(CLI.curArg, format, toScan.ptr, &pos);
-    if (nbRead < 1 || pos < strlen(CLI.curArg)) {
-      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, desc);
-    }
-  }
-  return CLI.curArg;
-}
-
-void CheckHelp(int level)
-/*
-  Vérifie si l'aide est demandée par un point d'interrogation dans le paramètre
-  suivant sur la ligne de commande.
-
-  Le paramètre level doit valoir 0 pour une option de premier niveau (-check),
-  1 ou 2 pour un niveau supérieur (-check routing, -check routing cluster).
-*/
-{
-  CLI.argsStack[level] = CLI.curArgNum;
-  CLI.argsStackLen = level + 1;
-  if (CLI.curArgNum + 1 < CLI.argc && streq(CLI.argv[CLI.curArgNum + 1], "?")) {
-    HelpOnSection();
-    exit(EXIT_SUCCESS);
-  }
+  return str;
 }
 
 

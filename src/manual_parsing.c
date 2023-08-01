@@ -7,7 +7,6 @@ cstring heading_prefixes[] = { NULL, "", "   ", "....  ", "....     ", "....    
 int heading_prefixes_len[] = { 0, 0, 3, 6, 9, 12 }, heading_levels_nb = ARRAY_SIZE(heading_prefixes) - 1;
 
 InitReplacementData(remove_delimiters, (
-    { "....", "" },
     { "``", "" }, { "''", "" }, { "^^", "" }, { ",,", "" },
     { "*'*", "" }, { "/'/", "" }, { "+'+", "" }, { "_'_", "" }, { "~'~", "" },
     { "/!\\", "" }, { "(!)", "" },
@@ -160,6 +159,10 @@ parser_buf replace_all(cstring text, ReplacementData const * data)
 parser_buf canonicalize_option(cstring text, bool remove_vals)
 {
   parser_buf buf = replace_all(text, &remove_delimiters);
+  int buf_len = strlen(buf.s), suffix_pos = buf_len - STRING_LEN(" ....");
+  if (suffix_pos > 0 && streq(buf.s + suffix_pos, " ....")) {
+    buf.s[suffix_pos] = '\0';
+  }
   int pos_out = 0, depth = 0, last_open_pos;
   bool in_alternative = false;
   cstring const opening_par = remove_vals ? "[(<" : "[(", closing_par = remove_vals ? ">)]" : ")]";

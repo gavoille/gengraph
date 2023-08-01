@@ -31,7 +31,7 @@ typedef struct {
   int argc; // accès global à argc et argv
   cstring * argv;
 
-  int argsStackLen, argsStack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement
+  int argsStackLen, argsStack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
   int curArgNum; // paramètre en cours de traitement
   cstring curArg;
 
@@ -60,12 +60,11 @@ cstring millier(long i);
 
 
 // cli_help.c
-cmd_string GetCliSectionStr(void);
-void HelpOnSection(void);
-
 void CheckHelp(int level);
 cstring _NextArg(cstring desc, ScanfElem toScan);
 #define NextArg(desc, ...) _NextArg(desc, (ScanfElem){ __VA_ARGS__ })
+void HelpOnSection(void);
+cmd_string GetCurInstrStr(void);
 
 void Help(void);
 void HelpAPropos(void);

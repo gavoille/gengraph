@@ -58,28 +58,33 @@ void PrintGraph(graph* G)
   N'affiche rien si le graphe est vide ou si G=NULL. Utilise SETT.width.
   Effet de bord : le graphe est trié par ordre croissant, et donc
   G->sort vrai en sortie.
-  Si le graphe est asymétrique, des sommets peuvent être affichés comme
-  sommets isolés alors qu'ils ne le sont pas.
 */
 {
   if((G==NULL)||(G->n<=0)) return; // ne rien faire si le graphe est vide
 
   SortGraph(G); // ordre croissant
-  int n=G->n;
+  int const n=G->n;
   NALLOCZ(int,P,n,0); // P[u]=0
-  int i,u,v,ligne;
+  bool *isol=NULL;
+  if(!G->sym){
+    ALLOCZ(isol,n,true);
+    for(int i=0;i<n;++i)
+      for(int a=0;a<G->d[i];++a)
+        isol[G->L[i][a]]=false; // marque les sommets en bout d'arc
+  }
+  int i,u,ligne;
   i=u=ligne=0;
-  v=-1;
   while(i<n){
-    // si u==i, alors u=tête d'un nouveau chemin
+    // si u=i, alors u=tête d'un nouveau chemin
+    int v=-1;
     while((v<u)&&(P[u]<G->d[u])) v=G->L[u][P[u]++];
     if(v<u){ // on n'a pas trouvé v => fin d'un chemin
-      if(G->d[u]==0){ // cas des sommets isolés
+      if(G->d[u]==0 && (G->sym || isol[u])){ // cas des sommets isolés
         printf(ligne==0? "%d" : " %d",u);
         if(++ligne==SETT.width){ printf("\n"); ligne=0; }
       }
-      u=(i+=(u==i));
-      v=-1;
+      if(u==i) ++i;
+      u=i;
     }
     else{ // u a un voisin v>u
       if(ligne==0) printf("%d",u);
@@ -87,16 +92,17 @@ void PrintGraph(graph* G)
       printf("-%s%d",(G->sym)?"":">",v); // on affiche -v ou ->v
       if(++ligne==SETT.width){ printf("\n"); ligne=0; }
       u=v; // on continue avec v
-      v=-1;
     }
   }
 
   if(ligne>0) printf("\n"); // newline si fini avant la fin de ligne
   free(P);
+  free(isol);
 }
 
 void PrintGroup(graph_group GG)
 /*
+  (Fonction non utilisée)
   Affiche un groupe de graphes au format standard en utilisant PrintGraph().
 */
 {

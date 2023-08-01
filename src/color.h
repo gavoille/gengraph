@@ -23,12 +23,13 @@ enum {
 
 typedef struct {
   char paramPal[64]; // mot définissant le dégradé de couleurs pour -vcolor pal
+  int paramK; // paramètre de -vcolor kcolor
 
   cstring const chars;
   color rgb[26];
-  int const nb; // 26
-  color *palette;
-  int npal;
+  int const nb; // 26 (taille de rgb)
+  color * palette;
+  int npal; // taille de la palette
 } graph_color_props;
 
 extern graph_color_props COLOR;

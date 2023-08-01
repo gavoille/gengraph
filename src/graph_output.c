@@ -17,18 +17,17 @@ view_settings VIEW = {
 main_graph_data GRAPH = {};
 
 
-void ScanINC(int* dmax, int* dmin, int* m)
+static void ScanINC(int* dmax, int* dmin, int* m)
 /*
   Calcule, en fonction des tableaux GRAPH.INC[] et GRAPH.VF[], le degré max, le
   degré min et le nombre d'arêtes du graphe final.
 */
 {
-  int d,i;
   *m=*dmax=0;
   *dmin=INT_MAX;
   if(GRAPH.NF<1) *dmin=0;
-  for(i=0;i<GRAPH.NF;i++){
-    d=GRAPH.INC[GRAPH.VF[i]]; // d=degré du i-ème sommet existant
+  for(int i=0;i<GRAPH.NF;i++){
+    int d=GRAPH.INC[GRAPH.VF[i]]; // d=degré du i-ème sommet existant
     *dmax=max(*dmax,d);
     *dmin=min(*dmin,d);
     *m += d;
@@ -37,17 +36,17 @@ void ScanINC(int* dmax, int* dmin, int* m)
 }
 
 
-void Header(int code)
-/*
-  Affiche et calcule un préambule (date, nom du graphe, nombre de
-  sommets). Suivant la valeur de code, le nombre d'arêtes est donnée.
-  Si le bit-0 de code est à 1, alors l'en-tête de base est affichée.
-  Si le bit-1 de code est à 1, alors on affiche le nombre d'arêtes, le
-  degré min et max.
-*/
+// drapeaux pour Header()
+enum {
+  HEADER_BASE = 1, // en-tête de base : date, nom du graphe, nombre de sommets
+  HEADER_EDGES = 2, // nombre d'arêtes, degrés min et max
+};
+
+static void Header(int flags)
+/* Affiche et calcule un préambule, dont les éléments sont déterminés par flags. */
 {
   // affichage de la date, nom du graphe, ligne de commande et de n
-  if(code&1){
+  if(flags&HEADER_BASE){
     printf("//\n");
     printf("// %s - seed=%u\n",DateHeure(),SETT.seed);
     printf("// %s\n",GetInvocationCmd().s);
@@ -55,16 +54,16 @@ void Header(int code)
   }
 
   // affichage du nombre d'arêtes, maxdeg et mindeg
-  if(code&2){
+  if(flags&HEADER_EDGES){
     int maxdeg,mindeg,nbedges;
     ScanINC(&maxdeg,&mindeg,&nbedges);
-    if(!(code&1)) printf("//\n//");
+    if(!(flags&HEADER_BASE)) printf("//\n//");
     printf(" m=%d",nbedges);
     printf(" maxdeg=%d",maxdeg);
     printf(" mindeg=%d",mindeg);
   }
 
-  if(code) printf("\n//\n");
+  if(flags!=0) printf("\n//\n");
 }
 
 
@@ -163,11 +162,8 @@ static struct {
 
 static void OutDotInit(query* Q)
 {
-  int x,y,z;
-  double w;
-
   if (VIEW.dot.format!=NULL) out.pipeInfo=PipeDot();
-  if(SETT.header) Header(1);
+  if(SETT.header) Header(HEADER_BASE);
   printf("%sgraph {\n",(Q->directed)?"di":"");
   if(VIEW.caption){
     printf("\tgraph [label=\"%s\"];\n",VIEW.caption);
@@ -193,7 +189,7 @@ static void OutDotInit(query* Q)
     return;
   }
   if(SETT.pos){
-    w=PosAspect(Q);
+    double w=PosAspect(Q);
     // layout=nop: pour dire à dot de ne pas re-calculer les positions
     printf("\tgraph [layout=nop, splines=line, bb=\"%.2lf,%.2lf,%.2lf,%.2lf\"];\n",
            w*SETT.xMin-2*VSIZEK*VIEW.vSizeXY,w*SETT.yMin-2*VSIZEK*VIEW.vSizeXY,
@@ -203,7 +199,7 @@ static void OutDotInit(query* Q)
     /* affiche éventuellement une sous-grille carrée, avant le
        graphe pour qu'elle apparaisse en arrière-plan. Le nombre
        de points vaut SETT.XYgrid, Q->n ou sqrt(Q->n) */
-    z=Q->n; // 1er sommet disponible après ceux de G
+    int z=Q->n; // 1er sommet disponible après ceux de G
     if(SETT.XYgrid<0) SETT.XYgrid=(SETT.XYtype==XY_PERM)? Q->n : 1+(int)(sqrt(Q->n));
     if(SETT.XYgrid>1){ // il faut au moins deux lignes et colonnes
       printf("\n\tsubgraph {\n");
@@ -211,19 +207,19 @@ static void OutDotInit(query* Q)
       printf("\t\tedge [color=gray, penwidth=0.6];");
       double const rx=(double)(SETT.xMax-SETT.xMin)/(SETT.XYgrid-1); // pas de la grille en X
       double const ry=(double)(SETT.yMax-SETT.yMin)/(SETT.XYgrid-1); // pas de la grille en Y
-      for(y=0;y<SETT.XYgrid;y++){
-          for(x=0;x<SETT.XYgrid;x++){
-            /* affiche le sommet courant (x,y) ainsi que deux
-               arêtes incidentes vers les voisins (x+1,y) et
-               (x,y+1), s'ils existent */
-            printf("\n\t\t%d [pos=\"%lf,%lf\"];",z,
-                   w*(SETT.xMin+(double)x*rx),
-                   w*(SETT.yMin+(double)y*ry));
-            if(x+1<SETT.XYgrid) printf("\t%d--%d;",z,z+1); // arête vers (x+1,y)
-            if(y+1<SETT.XYgrid) printf("\t%d--%d;",z,z+SETT.XYgrid); // arête vers (x,y+1)
-            z++; // prochain sommet
-          }
+      for(int y=0;y<SETT.XYgrid;y++){
+        for(int x=0;x<SETT.XYgrid;x++){
+          /* affiche le sommet courant (x,y) ainsi que deux
+             arêtes incidentes vers les voisins (x+1,y) et
+             (x,y+1), s'ils existent */
+          printf("\n\t\t%d [pos=\"%lf,%lf\"];",z,
+                 w*(SETT.xMin+(double)x*rx),
+                 w*(SETT.yMin+(double)y*ry));
+          if(x+1<SETT.XYgrid) printf("\t%d--%d;",z,z+1); // arête vers (x+1,y)
+          if(y+1<SETT.XYgrid) printf("\t%d--%d;",z,z+SETT.XYgrid); // arête vers (x,y+1)
+          z++; // prochain sommet
         }
+      }
       printf("\n\t}\n\n");
     }
     if(SETT.XYzero){ // ajoute l'origine (0,0)
@@ -243,7 +239,7 @@ static void OutDotInit(query* Q)
   }
   printf("\tnode [");
   if(SETT.label<=0) printf("label=\"\", shape=point, "); // sans label centré
-  w=SETT.pos?VIEW.vSizeStd:VIEW.vSizeXY; // taille des sommets
+  double w=SETT.pos?VIEW.vSizeStd:VIEW.vSizeXY; // taille des sommets
   printf("height=%.2lf, width=%.2lf];\n",w,w);
   if(streq(VIEW.dot.filter,"neato")) printf("\tedge [len=%.2lf];\n",VIEW.len);
   if(VIEW.dot.dirtype) printf("\tedge [dir=%s];\n",VIEW.dot.dirtype);
@@ -255,19 +251,16 @@ static void OutDotInit(query* Q)
 
 static void OutDotEnd(query* Q)
 {
-  int x,y,z;
-  double w;
-
   if((SETT.vColor&VCOLOR_LIST)==0){ // court-circuite l'affichage du graphe si "-vcolor list"
     if(out.cpt>0) printf("%s\n",out.sep1); // newline si fini avant la fin de ligne
 
     if(SETT.pos || SETT.label!=0){ // affiche les labels des sommets
       // NB: si SETT.pos=1, alors Q->pos existe forcément
-      w=PosAspect(Q);
+      double w=PosAspect(Q);
       printf("\n");
       bool useName = abs(SETT.label) == 1 || (abs(SETT.label == 3) && SETT.pos);
-      for(y=0;y<GRAPH.NF;y++){
-        x=GRAPH.VF[y]; // le sommet x existe
+      for(int y=0;y<GRAPH.NF;y++){
+        int x=GRAPH.VF[y]; // le sommet x existe
         printf("%d [",GRAPH.V[x]);
         if(SETT.pos) printf("pos=\"%lf,%lf\"",w*Q->pos[x].x,w*Q->pos[x].y);
         if(SETT.pos && SETT.label!=0) printf(", ");
@@ -277,8 +270,8 @@ static void OutDotEnd(query* Q)
         printf("];\n");
       }
       if (SETT.label!=0){
-        for(y=0;y<GRAPH.NEXTRA;y++){
-          x=y+GRAPH.NF;
+        for(int y=0;y<GRAPH.NEXTRA;y++){
+          int x=y+GRAPH.NF;
           printf("%d [%slabel=\"%s\"];\n",x+SETT.shift, (SETT.label<0)? "x": "", useName? VertexName(Q,x,true) : "\\N");
         }
       }
@@ -286,13 +279,14 @@ static void OutDotEnd(query* Q)
 
     if(SETT.vSize&&(GRAPH.NF>0)){ // taille en fonction du degré
       double alpha,smin;
+      int x,y,z;
       ScanINC(&x,&z,&y); // x=degmax, z=degmin
       smin=SETT.pos?VIEW.vSizeStd:VIEW.vSizeXY;
       alpha=(x==z)? 0 : smin*(VSIZEK-1)/((double)(x-z));
       printf("\n");
       for(y=0;y<GRAPH.NF;y++){
         x=GRAPH.VF[y]; // le sommet x existe
-        w=smin + alpha*(GRAPH.INC[x]-z);
+        double w=smin + alpha*(GRAPH.INC[x]-z);
         printf("%d [height=%.2lf, width=%.2lf];\n",GRAPH.V[x],w,w);
       }
     }
@@ -309,8 +303,9 @@ static void OutDotEnd(query* Q)
         COLOR.paramPal[COLOR.npal=2]='\0';
       }
       ALLOC(COLOR.palette,COLOR.npal); // COLOR.palette = tableau de COLOR.npal "color"
-      for(y=z=0;y<COLOR.npal;y++){ // z=prochaine entrée libre dans COLOR.palette
-        x=(int)(strchr(COLOR.chars,COLOR.paramPal[y])-COLOR.chars); // x=index de la couleur
+      int z=0;
+      for(int y=0;y<COLOR.npal;y++){ // z=prochaine entrée libre dans COLOR.palette
+        int x=(int)(strchr(COLOR.chars,COLOR.paramPal[y])-COLOR.chars); // x=index de la couleur
         x/=sizeof(*COLOR.chars); // normalement inutile
         if((0<=x)&&(x<COLOR.nb)) COLOR.palette[z++]=COLOR.rgb[x]; // on a trouvé la couleur
       }
@@ -319,6 +314,7 @@ static void OutDotEnd(query* Q)
     }
 
     if(SETT.vColor&VCOLOR_FUNCS || SETT.vColor&VCOLOR_LIST){ // fonction de couleur: 1,2,3,4,5 ou "-vcolor list"
+      int y;
       switch(SETT.vColor&VCOLOR_FUNCS){
       case VCOLOR_DEGM:{
         int *T=Prune(GRAPH.GF,NULL,0);
@@ -334,11 +330,12 @@ static void OutDotEnd(query* Q)
         free(T); // on n'a plus besoin de T
       } break;
       case VCOLOR_KCOLOR:{
-        y=CHECK.param->i[0]; // y=nb de couleur
+        y=COLOR.paramK; // y=nb de couleurs
         D=kColor(GRAPH.GF,y);
         if(D==NULL){ ALLOCZ(D,GRAPH.NF,0); y=1; } // pas trouvé -> une seule couleur
       } break;
       default:{ // si 1="deg" ou 2="degr", ou 10="list" et aucune fonction
+        int x,z;
         ScanINC(&x,&z,&y); // calcule x=degmax, z=degmin
         y=x-z+1; // y=nb a priori de couleurs nécessaires
         ALLOCZ(D,GRAPH.NF,GRAPH.INC[GRAPH.VF[_i]]-z);
@@ -354,8 +351,9 @@ static void OutDotEnd(query* Q)
       P=GradColor(COLOR.palette,COLOR.npal,y); // calcule une palette P de y couleurs. NB: ici COLOR.npal>1
       printf("\n");
       if(SETT.vColor&VCOLOR_LIST){
-        for(x=0;x<y;x++){
+        for(int x=0;x<y;x++){
           c=P[x];
+          int z=0;
           for(z=0;z<COLOR.nb;z++) // on cherche c dans COLOR.rgb
             if(memcmp(&COLOR.rgb[z], &c, sizeof(c)) == 0) break;
           printf("\t%d [pos=\"%d,0\", color=\"#%.02x%.02x%.02x\", label=\"%c\", fontcolor=%s];\n",
@@ -363,7 +361,7 @@ static void OutDotEnd(query* Q)
                  (c.r+c.g+c.b<150)?"white":"black");
         }
       }else{ // si pas "-vcolor list"
-        for(x=0;x<GRAPH.NF;x++){
+        for(int x=0;x<GRAPH.NF;x++){
           c=P[D[x]]; // c=couleur du degré (ou du rang) de x
           printf("%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",GRAPH.V[GRAPH.VF[x]],c.r,c.g,c.b);
         }
@@ -381,7 +379,7 @@ static void OutDotEnd(query* Q)
   }
 
   printf("}\n"); // si F_dot on ferme le "}"
-  if(SETT.header) Header(2); // affiche les arêtes
+  if(SETT.header) Header(HEADER_EDGES); // affiche les arêtes
   if (VIEW.dot.format!=NULL) ClosePipe(out.pipeInfo);
 }
 
@@ -499,7 +497,7 @@ void Out(query* Q)
 
     switch (SETT.format) {
     case F_simple:
-      if(SETT.header) Header(1);
+      if(SETT.header) Header(HEADER_BASE);
       out.sep1 = "";
       out.sep2 = " ";
       out.sepe = Q->directed ? "->" : "-";
@@ -535,7 +533,7 @@ void Out(query* Q)
     switch(SETT.format){
     case F_simple:
       if(out.cpt>0) printf("%s\n",out.sep1); // newline si fini avant la fin de ligne
-      if(SETT.header) Header(2);
+      if(SETT.header) Header(HEADER_EDGES);
       break;
 
     case F_userdot:
@@ -544,23 +542,23 @@ void Out(query* Q)
       break;
 
     case F_no:
-      if(SETT.header) Header(3);
+      if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
       break;
 
     case F_list:
-      if(SETT.header) Header(3);
+      if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
       PrintGraphList(GRAPH.GF);
       break;
 
     case F_matrix:
     case F_smatrix:
-      if(SETT.header) Header(3);
+      if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
       PrintGraphMatrix(GRAPH.GF);
       break;
 
     case F_xy:{
+      if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->pos par défaut, soit 6 digits
-      if(SETT.header) Header(3);
       if(Q->pos==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
       printf("%d\n",GRAPH.NF); // nombre de sommets final
       if(SETT.round>=DBL_DIG){ // par défaut vérifie si que coordonnées entières

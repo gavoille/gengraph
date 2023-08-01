@@ -7,7 +7,7 @@
 #include <ctype.h>
 
 
-cli_queries_data CLI_Q = { .cur = -1 };
+cli_queries_data CLI_Q = { .cur = -1 }; // cur est en fait mis à 0 au début de main()
 
 
 extern inline void CheckProba(double p);
@@ -158,8 +158,7 @@ bool ParseMiscOptions(void)
       SETT.vColor = (SETT.vColor & ~VCOLOR_FUNCS) | vColor; // remplace la fonction précédente
       SETT.vColor |= vColor;
       if (vColor == VCOLOR_KCOLOR) { // kcolor
-        if (CHECK.param == NULL) ALLOC(CHECK.param, PARAMSIZE);
-        NextArg("k", "%d", &CHECK.param->i[0]);
+        NextArg("k", "%d", &COLOR.paramK);
       }
     } CASE_ARG("pal") {
       SETT.vColor |= VCOLOR_PAL;
@@ -302,7 +301,7 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void
 */
 {
   if (CLI_Q.cur < 1) { // avant d'écrire dans un fichier, on vérifie qu'on a vraiment un graphe
-    FatalError(GGERR_REQUIRES_GRAPH, CLI.argv[CLI.argsStack[0]]);
+    FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
   }
   int oldStdout = streq(filename, "-") ? STDOUT_FILENO : dup(STDOUT_FILENO);
   if (oldStdout != STDOUT_FILENO) {
@@ -488,8 +487,6 @@ bool ParseStackOptions(void)
 
   } CASE_ARG("-maincc") { // -algo maincc -fast
     CHECK.mode = CHECK_MAINCC;
-    ALLOC(CHECK.param, PARAMSIZE);
-    memset(CHECK.param, 0, PARAMSIZE);
     query * Q = CLI_Q.stack[CLI_Q.cur];
     Q->genProd = GENPROD_MEM;
     Q = ExecCheckAndGetGraph(Q);

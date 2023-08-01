@@ -15,8 +15,8 @@ DESCRIPTION
       Génère et traite des graphes. Ceux-ci sont conçus à partir du nom
       d'une classe de graphes le plus souvent adjointe de paramètres
       (typiquement le nombre de sommets), et peuvent subir diverses
-      opérations et être écrits dans des fichiers (ou la sortie standard)
-      dans un format texte simple ou un format graphique.
+      opérations, être analysés et être écrits dans des fichiers (ou la
+      sortie standard) dans un format texte simple ou un format graphique.
 
       Grâce au formatage de son manuel, la commande met à disposition un
       système d'aide assez complet. Celui-ci utilise UTF-8 pour les
@@ -240,10 +240,10 @@ DESCRIPTION
          grand graphe, le format simple ou DOT doit être privilégié.
 
          L'option [[``-fast``]] permet de passer à un mode de génération
-         qui se contente de parcourir des listes d'adjacence au lieu de
+         qui se contente de parcourir la liste d'adjacence au lieu de
          la matrice complète. Cependant, elle ne fonctionne pas pour tous
          les graphes, rend nul l'effet de certaines options, et stocke
-         préalablement les listes d'adjacence en O(n+m).
+         préalablement la liste d'adjacence en O(n+m).
 
    APPELS À DES PROGRAMMES EXTERNES
 
@@ -443,9 +443,9 @@ OPTIONS
 
 ....  ``-fast``
 
-         Programme la génération rapide du graphe à l'aide de listes
-         d'adjacence stockées en mémoire. Cette fonctionnalité n'est pas
-         disponible pour tous les graphes ; elle l'est notamment pour
+         Programme la génération rapide du graphe en passant par une
+         liste d'adjacence stockée en mémoire. Cette fonctionnalité n'est
+         pas disponible pour tous les graphes ; elle l'est notamment pour
          [[load]], [[ring]], [[grid]], [[mst]], [[bdrg]], ainsi que les
          graphes basés sur une k-orientation ([[arboricity]], [[kpage]],
          [[planar]], [[expander]]…).
@@ -480,11 +480,11 @@ OPTIONS
          • par matrice (mode par défaut) : le générateur parcourt la
            matrice d'adjacence du graphe pour déterminer si une arête
            existe ou pas ;
-         • par liste (mode de ``-fast``) : le générateur se base sur les
-           listes d'adjacence pour déterminer les arêtes ;
+         • par liste (mode de ``-fast``) : le générateur se base sur la
+           liste d'adjacence pour déterminer les arêtes ;
          • par initialisation seulement (mode de loadc et ``-genc``) :
            le générateur appelle une fonction d'initialisation qui
-           génère les listes d'adjacence et c'est tout.
+           génère la liste d'adjacence et c'est tout.
 
 ....  ``-variant <v>``
 
@@ -537,15 +537,14 @@ OPTIONS
 ....  ``-algo [variant <v>] <mode> [<paramètre>]...``
 
          Génère le graphe en le stockant sous la forme d'une liste
-         d'adjacence (requiert un espace en O(n+m)), et lui applique un
+         d'adjacence (comme avec [[``-gen``]]), et lui applique un
          algorithme afin de produire un autre graphe. Le graphe obtenu
          prend la place du graphe d'origine dans la pile. Pour conserver
-         le graphe d'origine, il faut utiliser par exemple ``[[-genc]]
+         le graphe d'origine, il faut utiliser par exemple ``-genc
          [[-dup]]`` avant ``-algo``. Le graphe obtenu peut être orienté
-         ou non, et les boucles y sont autorisées par défaut
-         (``[[-loop]] 1``). Il est mis en mode « initialisation seulement »
-         comme avec ``-genc`` (utiliser ``-gen`` pour repasser en mode
-         normal).
+         ou non, et les boucles y sont autorisées par défaut (``[[-loop]]
+         1``). Il est mis en mode « initialisation seulement » comme avec
+         ``-genc`` (utiliser ``-gen`` pour repasser en mode normal).
 
          Le paramètre ``v`` permet de contrôler certaines fonctionnalités
          des algorithmes, la valeur par défaut étant v=0.
@@ -565,11 +564,12 @@ OPTIONS
             modes.
 
             Le procédé consiste à parcourir le graphe après avoir
-            trié ses listes d'adjacence.
+            trié sa liste d'adjacence.
 
 ....     ``-algo maincc``
 
-            Composante connexe ayant le plus grand nombre de sommets.
+            Composante connexe ayant le plus grand nombre de sommets. Ne
+            fonctionne que pour les graphes non orientés.
 
 ....     ``-algo subdiv <n>``
 
@@ -646,36 +646,45 @@ OPTIONS
 ....  ``-check [variant <v>] <mode> [<paramètre>]...``
 
          Génère le graphe en le stockant sous la forme d'une liste
-         d'adjacence (requiert un espace en O(n+m)), et lui applique un
-         algorithme. Certaines options désactivent l'affichage conjoint
-         à la génération du graphe ; pour les autres, cet affichage
-         peut être évité avec ``[[-format]] no``.
+         d'adjacence (comme avec [[``-gen``]]), et lui applique un
+         algorithme. Avec la plupart des options de cette section, le
+         graphe est affiché sur la sortie standard au moment de sa
+         génération, ce qui peut être évité avec ``[[-format]] no``.
+         Cette option consomme le graphe ; pour le conserver, il faut
+         utiliser ``-genc [[-dup]]`` au préalable.
 
          Le paramètre ``v`` permet de contrôler certaines fonctionnalités
          des algorithmes, la valeur par défaut étant v=0. Par exemple,
-         ``-check variant 1 routing cluster -1`` permettra de calculer une
-         variante du schéma de routage ``cluster``.
+         ``-check variant 1 routing cluster -1`` calcule une variante du
+         schéma de routage ``cluster``.
+
+         Certaines options absorbent le graphe au sommet de la pile afin
+         de s'en servir comme paramètre. Il est alors lui aussi généré
+         (sans jamais être affiché), et l'algorithme est appliqué sur le
+         graphe qui se trouvait en dessous.
 
          Avant GenGraph v6.0, les options de [[``-algo``]] étaient
          implémentées comme des options de ``-check``, affichant le
          résultat au format simple sans prendre en compte d'autre option
          que [[``-width``]]. Cette fonctionnalité demeure disponible.
-         Elle affiche parfois des sommets isolés en trop.
+
+         Certaines options ``-check`` font redondance avec la
+         combinaison ``[[-prop]] ... [[-print-prop]]``, mais affichent
+         davantage d'informations.
 
 ....     ``-check info``
 
             Affiche quelques caractéristiques du graphe, après avoir
-            effectué un tri puis un simple parcours de ses listes
-            d'adjacences. Indique, par exemple, si le graphe est
-            orienté, s'il contient des boucles, des multi-arêtes,
-            etc. Le graphe lui-même n'est pas affiché. Indique aussi
-            l'occupation mémoire du graphe, le temps de génération ou
-            de chargement et le temps de parcours.
+            effectué un tri puis un parcours de sa liste d'adjacence.
+            Indique, par exemple, si le graphe est orienté, s'il contient
+            des boucles, des multi-arêtes, etc. Le graphe lui-même n'est
+            pas affiché. Indique aussi l'occupation mémoire du graphe, le
+            temps de génération ou de chargement et le temps de parcours.
 
 ....     ``-check bfs <s>``
 
-            Effectue un parcours en largeur d'abord sur le graphe généré
-            depuis le sommet s. La distribution des distances depuis s
+            Effectue un parcours en largeur d'abord sur le graphe depuis
+            le sommet ``s``. La distribution des distances depuis ``s``
             est affichée, ainsi que l'arborescence (-1 indique que le
             sommet n'a pas de père). La longueur du plus petit cycle
             passant par s est aussi donnée. Elle vaut -1 s'il n'existe
@@ -683,12 +692,12 @@ OPTIONS
 
 ....     ``-check bellman <s>``
 
-            Calcule les plus courts chemins depuis le sommet s par
+            Calcule les plus courts chemins depuis le sommet ``s`` par
             l'algorithme de Bellman-Ford. Si le graphe est géométrique,
             le poids de chaque arête correspond à la distance
             euclidienne entre ses extrémités, sinon il vaut 1 et le
             résultat sera similaire à un BFS. Dans le cas géométrique,
-            l'étirement maximum depuis s est calculé, ainsi qu'un chemin
+            l'étirement maximum depuis ``s`` est calculé, ainsi qu'un chemin
             le réalisant. L'implémentation à l'aide d'une file prend un
             temps linéaire en pratique.
 
@@ -721,9 +730,9 @@ OPTIONS
 ....     ``-check connected``
 
             Donne le nombre de composantes connexes, leur taille s'il y
-            en a plusieurs, ainsi que le nombre de sommets
-            d'articulations (cut-vertex) du graphe. Ces informations
-            sont aussi affichées avec ``[[-check dfs]] 0``.
+            en a plusieurs, ainsi que le nombre de points d'articulation
+            du graphe. Ces informations sont aussi affichées avec
+            ``[[-check dfs]] 0``.
 
 ....     ``-check dfs <s>``
 
@@ -744,22 +753,6 @@ OPTIONS
 
             Donne la dégénérescence du graphe, ainsi que l'ordre
             d'élimination correspondant des sommets.
-
-....     ``-check girth``
-
-            Donne la maille du graphe dans le cas non orienté. La valeur
-            -1 est renvoyée si le graphe est acyclique, et la valeur 0
-            dans le cas orienté.
-
-....     ``-check diameter``
-
-            Calcule le diamètre du graphe généré. Affiche +∞ pour un
-            graphe non connexe.
-
-....     ``-check radius``
-
-            Calcule le rayon du graphe généré, soit la hauteur minimum
-            d'un arbre couvrant. Affiche +∞ pour un graphe non connexe.
 
 ....     ``-check gcolor``
 
@@ -818,22 +811,23 @@ OPTIONS
             L'ordre est défini suivant le premier plus court chemin dans
             l'ordre des sommets depuis le sommet ``x``.
 
-....     ``-check iso <H>``
+....     ``-check iso``
 
-            Teste si le graphe généré G est isomorphe à H. Ici H est un
-            fichier de graphe au format simple ou bien ``-`` pour l'entrée
-            standard. Si oui, l'isomorphisme de G à H est donné. Le
-            nombre de tests affichés est le nombre de fois où les
-            graphes sont comparés, la comparaison prenant un temps
-            linéaire en la taille des graphes. Plus les graphes sont
-            symétriques (comme un [[cycle]] ou un [[hypercube]]), plus le nombre
-            de tests sera important.
+            Absorbe un graphe H et cherche si le graphe G est isomorphe à
+            H. Si oui, l'isomorphisme de G à H est donné. Le nombre de
+            tests affiché est le nombre de fois où les graphes ont été
+            comparés, la comparaison prenant un temps linéaire en la
+            taille des graphes. Plus les graphes sont symétriques (comme
+            un [[cycle]] ou un [[hypercube]]), plus le nombre de tests
+            sera important.
 
-            Ex : gengraph [[linial]] 4 2 -check iso -
-                 gengraph [[linialc]] 4 2 -check iso -
+            Ex : gengraph [[linialc]] 4 2 [[linial]] 4 2 -check iso
 
-            Chacun de ces deux exemples exécute ~500 000 tests, prenant
-            environ 0"05, pour un graphe 4-régulier avec 12 sommets.
+            Cet exemple exécute exactement 524 209 tests (ce qui se fait
+            en moins de 0"05), pour un graphe 4-régulier avec 12 sommets.
+            Le nombre de tests monte à 731 767 si on inverse l'ordre des
+            deux graphes.
+
             Tester l'isomorphisme entre deux cycles de 8 sommets étiquetés
             aléatoirement prend environ 4 000 tests, et entre deux cycles
             de 12 sommets, 30 millions de tests soit 9" environ. Pour deux
@@ -842,40 +836,39 @@ OPTIONS
             et sommets transitifs à 16 sommets, comme ``[[gpetersen]] 8 3``
             et ``[[haar]] 133``, est hors de portée.
 
-....     ``-check sub <H>``
-....     ``-check span <H>``
+....     ``-check sub``
+....     ``-check span``
 
-            Teste si le graphe généré G est un sous-graphe couvrant de H
-            (donc avec le même nombre de sommets). Ici H est un fichier
-            de graphe au format simple ou bien ``-`` pour l'entrée
-            standard. S'ils ont le même nombre d'arêtes, le test est
-            équivalent à l'isomorphisme. Le nombre de tests est le
-            nombre total de fois où deux graphes sont comparés. On peut
-            tester si H est hamiltonien en prenant pour G un cycle.
+            Absorbe un graphe H et cherche si le graphe G est un
+            sous-graphe couvrant de H (donc avec le même nombre de
+            sommets). S'ils ont le même nombre d'arêtes, le test est
+            équivalent à l'isomorphisme ([[``-check iso``]]). Le nombre
+            de tests est le nombre total de fois où deux graphes sont
+            comparés. On peut tester si H est hamiltonien en prenant pour
+            G un cycle.
 
-            Tester un cycle de longueur 12 dans une grille 3x4 prend
+            Tester un cycle de longueur 12 dans une grille 3×4 prend
             jusqu'à environ 32 millions de tests (parfois bien moins),
             soit au plus 10".
 
-....     ``-check isub <H>``
+....     ``-check isub``
 
-            Teste si le graphe généré G est un sous-graphe induit de
-            H. Contrairement à l'option [[``-check sub``]], G et H n'ont pas
-            forcément le même nombre de sommets. Ici H est un fichier de
-            graphe au format simple ou bien ``-`` pour l'entrée standard.
+            Absorbe un graphe H et cherche si le graphe G est un
+            sous-graphe induit de H. Contrairement à l'option
+            [[``-check sub``]], G et H n'ont pas forcément le même nombre
+            de sommets.
 
-....     ``-check minor <H>``
+....     ``-check minor``
 
-            Teste si le graphe G généré contient H comme mineur. Ici H
-            est un fichier de graphe au format simple ou bien ``-`` pour
-            l'entrée standard. Les graphes peuvent être non connexes.
-            S'ils ont le même nombre de sommets, le test est équivalent à
-            celui du sous-graphe (voir [[``-check sub``]]). Dans le cas positif,
-            un modèle de H dans G est fourni. Ci-dessous l'exemple teste
-            si le graphe H = cube est un mineur de G = K_{3,7}. La
-            réponse est non, après 2 729 118 tests en 16" environ.
+            Absorbe un graphe H et cherche si le graphe G contient H
+            comme mineur. Les graphes peuvent être non connexes. S'ils
+            ont le même nombre de sommets, le test est équivalent à celui
+            du sous-graphe ([[``-check sub``]]). Dans le cas positif, un
+            modèle de H dans G est fourni. L'exemple ci-dessous teste si
+            le graphe H = cube est un mineur de G = K_{3,7}. La réponse
+            est non, après 2 729 118 tests en 16" environ.
 
-            Ex : gengraph cube | gengraph bipartite 3 7 -check minor -
+            Ex : gengraph bipartite 3 7 cube
 
             Le principe consiste à contracter des arêtes de G, de toutes
             les manières possibles, et à tester si H est un sous-graphe
@@ -958,6 +951,8 @@ OPTIONS
             • ``hash shuffle`` → h(x)=𝜋(x)%k où 𝜋(x) est une permutation de [0,n[
                              basée sur deux entiers aléatoires de [0,n[
             • ``hash mod``     → h(x)=(x+a)%k où a est aléatoire dans [0,k[
+
+            Le graphe n'est pas affiché avec ces options.
 
 ....        ``-check routing cluster <k>``
 
@@ -1145,9 +1140,10 @@ OPTIONS
 ....  ``-genc``
 
          Lance la génération du graphe. Sa liste d'adjacence est alors
-         stockée en mémoire, et il est remplacé dans la pile par un
-         graphe [[load]] déjà chargé. Les attributs [[``-directed``]] et
-         [[``-loop``]] sont conservés dans la nouvelle requête.
+         stockée en mémoire (requiert un espace en O(n+m), et il est
+         remplacé dans la pile par un graphe [[load]] déjà chargé. Les
+         attributs [[``-directed``]] et [[``-loop``]] sont conservés dans
+         la nouvelle requête.
 
          Avec ``-genc``, le graphe produit est mis en mode « initialisation
          seulement », comme avec [[loadc]]. Cela permet par la suite de
@@ -1156,8 +1152,9 @@ OPTIONS
          options (entre autres [[``-not``]], [[``-permute``]], [[``-dele``]],
          [[``-delv``]]) sont alors indisponibles pour le graphe. Cependant,
          s'il est consommé par une instruction de rendu (telle que
-         [[``-output``]]) ou par la fin du programme, il est mis en mode
-         « génération par liste » comme avec ``-gen [[-fast]]``.
+         [[``-output``]]), y compris la fin du programme, alors le mode
+         « génération par liste » est activé (comme avec ``-gen
+         [[-fast]]``).
 
          ``-gen`` peut être appliqué sur un graphe en mode
          « initialisation seulement » pour permettre à celui-ci d'être
@@ -1169,13 +1166,13 @@ OPTIONS
          généré une fois, puis dupliqué de sorte qu'il en existe deux
          instances. La seconde instance est consommée par l'algorithme
          ``-maincc`` qui extrait la principale composante connexe du
-         graphe. À la fin du programme, cette instance est encore dans la
-         pile et est donc affichée sur la sortie standard. De cette
-         manière, la matrice d'adjacence du graphe d'origine n'est
-         parcourue entièrement qu'une seule fois : au moment de la
-         génération avec ``-genc``, les autres parcours (causés par
-         ``-dup``, ``-output``, ``-maincc`` et l'affichage final)
-         travaillant tous sur la liste d'adjacence.
+         graphe. À la fin, se trouvent dans la pile cette composante
+         connexe ainsi que le graphe d'origine, qui sont donc affichés
+         comme un groupe sur la sortie standard. De cette manière, la
+         matrice d'adjacence du graphe d'origine n'est parcourue
+         entièrement qu'une seule fois : au moment de la génération avec
+         ``-genc``, les autres parcours (causés par ``-dup``, ``-maincc``
+         et l'affichage final) travaillant tous sur la liste d'adjacence.
 
 ....  ``-print-prop``
 
@@ -1248,8 +1245,14 @@ OPTIONS
          Écrit ``n`` graphes (au maximum, c'est-à-dire au moins zéro et
          au plus le nombre de graphes de la pile) dans ``fichier``, en
          augmentant chaque fois les numéros de sommets de sorte à
-         obtenir une union de graphes. Pour l'instant, cela n'a d'intérêt
+         obtenir une somme de graphes. Pour l'instant, cela n'a d'intérêt
          qu'avec les formats simple et list (voir [[``-format``]]).
+
+         Le même résultat peut être obtenu avec ``[[sum*]] n -output
+         fichier``, cependant ``-output-sum`` a l'avantage de ne générer
+         qu'un seul graphe à la fois avant de s'en débarrasser, ce qui
+         est plus économe en mémoire, et surtout beaucoup plus économe en
+         temps si le mode de génération par matrice est utilisé.
 
 ....  ``-output-group <n> <fichier>``
 
@@ -1346,10 +1349,10 @@ OPTIONS
 
          Certaines propriétés requièrent que le graphe soit chargé en
          mémoire pour être calculées, auquel cas la génération du graphe
-         est implicitement déclenché, comme avec [[``-genc``]]. Le graphe
+         est implicitement déclenchée, comme avec [[``-genc``]]. Le graphe
          est alors placé en mode « initialisation seulement », ce qui
-         implique qu'il ne peut même plus être affiché, à moins
-         de lui appliquer l'option ``-gen``.
+         implique qui empêche de lui appliquer la plupart des options, à
+         moins de lui appliquer l'option ``-gen``.
 
 ....     ``-prop stack``
 
@@ -1378,32 +1381,36 @@ OPTIONS
 
 ....     ``-prop cc``
 
-            Nombre de composantes connexes du graphe.
+            Nombre de composantes connexes du graphe. Voir aussi
+            [[``-check ncc``]].
 
 ....     ``-prop deg[min|max]``
 
-            Degré minimum ou maximum du graphe.
+            Degré minimum ou maximum du graphe. Voir aussi
+            [[``-check deg``]].
 
 ....     ``-prop radius``
 
             Rayon du graphe, ou -1 si le graphe n'est pas connexe. Le
             rayon est la profondeur du plus petit arbre couvrant le
-            graphe.
+            graphe, c’est-à-dire la plus petite distance à laquelle se
+            trouve un sommet de tous les autres.
 
 ....     ``-prop diameter``
 
             Diamètre du graphe, ou -1 si le graphe n'est pas connexe. Le
             diamètre est la profondeur du plus grand arbre couvrant le
-            graphe.
+            graphe obtenu par un parcours en largeur, c’est-à-dire la
+            plus grande distance entre deux de ses sommets.
 
 ....     ``-prop degenerate``
 
-            Dégénérécence du graphe.
+            Dégénérécence du graphe. Voir aussi [[``-check degenerate``]].
 
 ....     ``-prop gcolor``
 
             Nombre de couleurs obtenu selon l'heuristique du degré
-            minimum.
+            minimum. Voir aussi [[``-check gcolor``]].
 
 ....     ``-prop girth``
 
@@ -1558,10 +1565,11 @@ OPTIONS
 ....     ``-test is-sub``
 
             Si le graphe a le même nombre de sommets que le graphe
-            absorbé, présence de ce dernier comme sous-graphe du graphe
-            (``has-sub``), ou au contraire, comme sur-graphe
-            (``is-sub``). Avec un nombre de sommets différent, toujours
-            faux.
+            absorbé, présence de ce dernier comme sous-graphe couvrant
+            du graphe (``has-sub``), ou au contraire, comme sur-graphe
+            couvert (``is-sub``) par le graphe. Un graphe G est couvert
+            par un sous-graphe H s'ils ont le même nombre de sommets et
+            si chaque arête de H se retrouve dans G.
 
 ....     ``-test has-isub``
 ....     ``-test is-isub``
@@ -2913,7 +2921,7 @@ GRAPHES
          sommet pendant. Le graphe classique correspond à n=4. C'est le
          complémentaire du graphe parapluie n.
 
-....  alkane t n
+....  alkane <type> n
 
          Graphe planaire dont les sommets sont de degré 1 ou 4
          représentant la structure moléculaire d'hydrocarbure alkalin à

@@ -25,14 +25,14 @@ case "$1" in
 	  ;;
 
   debug)
-    $MAKE debug -j9 || exit
+    $MAKE debug -j9 >& 2 || exit
     shift
     [ "$1" = -- ] && shift
     _build/debug/gengraph "$@"
     ;;
 
   backtrace)
-    $MAKE debug -j9 || exit
+    $MAKE debug -j9 >& 2 || exit
     shift
     [ "$1" = -- ] && shift
     [ "$DEBUGGER" ] || DEBUGGER="gdb -ex"
@@ -41,14 +41,14 @@ case "$1" in
     ;;
 
   valgrind)
-    $MAKE debug -j9 || exit
+    $MAKE debug -j9 >& 2 || exit
     shift
     [ "$1" = -- ] && shift
     valgrind _build/debug/gengraph "$@"
     ;;
 
   *)
-    $MAKE -j9 || exit
+    $MAKE -j9 >& 2 || exit
     [ "$1" = -- ] && shift
     _build/gengraph "$@"
 esac

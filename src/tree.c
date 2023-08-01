@@ -15,6 +15,7 @@ tree *new_tree(int n)
   NALLOCO(tree,T,{.n=max(n,0), .nroot=-1});
 
   if(n>0){
+    // TODO : on devrait sans doute n'avoir qu'un seul ALLOC(), voir tree.h
     ALLOC(T->lroot,n);
     ALLOC(T->height,n);
     ALLOC(T->root,n);
@@ -202,7 +203,7 @@ tree *MakeTree(int* P, int n, unsigned code)
     ;
   }
 
-  // libérations si nécesaire
+  // libérations si nécessaire
 
   if(!(code&TREE_DFS))   { free(T->dfs);      T->dfs   =NULL; }
   if(!(code&TREE_ORDER)) { free(T->order);    T->order =NULL; }
@@ -216,7 +217,7 @@ tree *MakeTree(int* P, int n, unsigned code)
 
  maketree_fin:
 
-  // libérations si nécesaire
+  // libérations si nécessaire
 
   if(code&TREE_NCHILD_FREE){ free(T->nchild);   T->nchild=NULL; }
   if(code&TREE_CHILD_FREE) { FREE2(T->child,n); T->child =NULL; }

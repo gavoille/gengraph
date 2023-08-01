@@ -6,7 +6,7 @@
 
 // Configuration de base à appliquer pour un algorithme (similaire à GraphConfig dans cli_graphs.c)
 typedef struct {
-  int value, nbInts, nbStrs;
+  int value, nbInts, nbGraphs;
   bool noOutput;
 } CheckConfig;
 
@@ -61,6 +61,7 @@ static void ParseRoutingArgs(void)
   }
 
   CheckHelp(2);
+  ALLOC(CHECK.param, 1);
   CHECK.mode = str_pos_in(CLI.curArg, {
       [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
       [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
@@ -68,9 +69,9 @@ static void ParseRoutingArgs(void)
   if (CHECK.mode < 0) {
     FatalError(GGERR_INVALID_ROUTING_SCHEME, CLI.curArg);
   } else if (CHECK.mode == CHECK_RS_TZRPLG) {
-    NextArg("t", "%lf", &CHECK.param->d[0]);
+    NextArg("t", "%lf", &CHECK.param[0].d);
   } else {
-    NextArg("k", "%d", &CHECK.param->i[0]);
+    NextArg("k", "%d", &CHECK.param[0].i);
   }
   switch (CHECK.mode) {
   case CHECK_RS_CLUSTER:
@@ -90,24 +91,32 @@ static void ParseRoutingArgs(void)
 }
 
 
-static void PutCheckConfig(CheckConfig conf, query * Q)
+static void PutCheckConfig(CheckConfig conf)
 {
-  ALLOC(CHECK.param, PARAMSIZE); // alloue les paramètres
-  memset(CHECK.param, 0, PARAMSIZE);
+  if (conf.nbGraphs > 0 && conf.nbGraphs >= CLI_Q.cur) {
+    // si conf.nbGraphs vaut 0, c'est peut-être « -check routing cluster ? » par exemple, qui est toujours valide
+    FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, conf.nbGraphs + 1, CLI_Q.cur);
+  }
 
   CHECK.mode = conf.value;
 
+  ALLOC(CHECK.param, conf.nbInts + conf.nbGraphs);
   int paramNum = 0;
   for (int intNum = 0; intNum < conf.nbInts; ++intNum) {
-    NextArg("k, n, x ou y", "%d", &CHECK.param->i[paramNum]);
+    NextArg("k, n, x ou y", "%d", &CHECK.param[paramNum].i);
     ++paramNum;
   }
-  for (int strNum = 0; strNum < conf.nbStrs; ++strNum) {
-    NextArg("H");
-    CHECK.param->i[paramNum] = CLI.curArgNum;
+  for (int graphNum = 0; graphNum < conf.nbGraphs; ++graphNum) {
+    query * Q = CLI_Q.stack[CLI_Q.cur];
+    GenQueryGraph(Q);
+    CHECK.param[paramNum].G = Q->G;
+    Q->G = NULL;
+    free_query(Q);
+    --CLI_Q.cur;
     ++paramNum;
   }
 
+  query * Q = CLI_Q.stack[CLI_Q.cur];
   Q->genProd |= GENPROD_MEM;
   if (conf.noOutput || conf.value > CHECK_ALGO_SEPARATOR) {
     Q->genProd &= ~GENPROD_OUTPUT;
@@ -115,7 +124,7 @@ static void PutCheckConfig(CheckConfig conf, query * Q)
 }
 
 
-void ParseCheckArgs(query * Q)
+void ParseCheckArgs(void)
 {
   NextArg("mode"); // va sur le paramètre juste après -check ou -algo
 
@@ -128,18 +137,33 @@ void ParseCheckArgs(query * Q)
 
   #define CHECK_CONF(name, mode, confFields, ...) \
     CASE_ARG(name) { \
-      PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }, Q); \
+      PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }); \
       __VA_ARGS__ \
     }
   #define CHECK_CONF_SEVERAL(names, mode, confFields, ...) \
     CASE_ARG_IN(va_args(names)) { \
-      PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }, Q); \
+      PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }); \
       __VA_ARGS__ \
     }
 
   if (false);
 
   // -check seulement
+    // Pas de paramètre
+  CHECK_CONF("info", INFO, (.noOutput = true), {
+      TopChrono(0);
+    })
+  CHECK_CONF_SEVERAL(("deg", "edge", "edges"), DEG, ())
+  CHECK_CONF("degenerate", DEGENERATE, ())
+  CHECK_CONF("gcolor", GCOLOR, ())
+  CHECK_CONF("ps1", PS1, ())
+  CHECK_CONF("ps1b", PS1b, ())
+  CHECK_CONF("ps1c", PS1c, ())
+  CHECK_CONF("twdeg", TWDEG, ())
+  CHECK_CONF("tw", TW, ())
+  CHECK_CONF("stretch", STRETCH, ())
+  CHECK_CONF_SEVERAL(("ncc", "connected"), NCC, ())
+  CHECK_CONF("volm", VOLM, ())
     // 1 entier en paramètre
   CHECK_CONF("bfs", BFS, (1))
   CHECK_CONF("dfs", DFS, (1))
@@ -150,35 +174,16 @@ void ParseCheckArgs(query * Q)
   CHECK_CONF("ball", BALL, (1))
     // 2 entiers
   CHECK_CONF("paths", PATHS, (2))
-    // 1 texte en paramètre
+    // 1 graphe en paramètre
   CHECK_CONF("iso", ISO, (0, 1))
   CHECK_CONF_SEVERAL(("sub", "span"), SUB, (0, 1))
   CHECK_CONF("isub", ISUB, (0, 1))
   CHECK_CONF("minor", MINOR, (0, 1))
-    // Pas de paramètre
-  CHECK_CONF_SEVERAL(("deg", "edge", "edges"), DEG, ())
-  CHECK_CONF("degenerate", DEGENERATE, ())
-  CHECK_CONF("gcolor", GCOLOR, ())
-  CHECK_CONF("ps1", PS1, ())
-  CHECK_CONF("ps1b", PS1b, ())
-  CHECK_CONF("ps1c", PS1c, ())
-  CHECK_CONF("twdeg", TWDEG, ())
-  CHECK_CONF("tw", TW, ())
-  CHECK_CONF("girth", GIRTH, ())
-  CHECK_CONF("info", INFO, (.noOutput = true), {
-      TopChrono(0);
-    })
-  CHECK_CONF("simplify", SIMPLIFY, (.noOutput = true))
-  CHECK_CONF("stretch", STRETCH, ())
-  CHECK_CONF_SEVERAL(("ncc", "connected"), NCC, ())
-  CHECK_CONF("diameter", DIAMETER, ())
-  CHECK_CONF("volm", VOLM, ())
-  CHECK_CONF("radius", RADIUS, ())
     // Cas particuliers
   CHECK_CONF("ps1x", PS1x, (1), {
-      for (int k = CHECK.param->i[0]; k >= 1; --k) { // met les arguments à l'envers
-        NextArg("u_i", "%d", &CHECK.param->i[2 * k - 1]);
-        NextArg("u_i", "%d", &CHECK.param->i[2 * k]);
+      for (int k = CHECK.param[0].i; k >= 1; --k) { // met les paires d'arguments à l'envers
+        NextArg("u_i", "%d", &CHECK.param[2 * k - 1].i);
+        NextArg("u_i", "%d", &CHECK.param[2 * k].i);
       }
     })
   CHECK_CONF("routing", RS, (.noOutput = true), {
@@ -187,6 +192,7 @@ void ParseCheckArgs(query * Q)
 
   // -check ou -algo
     // Pas de paramètre
+  CHECK_CONF("simplify", SIMPLIFY, ())
   CHECK_CONF("maincc", MAINCC, ())
   CHECK_CONF("linegraph", LINEGRAPH, ())
   CHECK_CONF("invlinegraph", INVLINEGRAPH, (), {

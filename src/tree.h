@@ -5,7 +5,11 @@
 /***** MODULE PAS ENCORE UTILISÉ *****/
 
 
-/* structure de données pour une forêt enracinée */
+/*
+  Structure de données pour une forêt enracinée
+  TODO : il vaut probablement mieux mettre les paramètres des sommets dans une sous-structure,
+  et offrir une fonctionnalité pour obtenir le tableau qu'on veut.
+*/
 typedef struct {
   int n;       // nombre de sommets
   int nroot;   // nombre de racines, c'est-à-dire d'arbres de la forêt

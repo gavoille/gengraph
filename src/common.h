@@ -20,14 +20,6 @@
 
 
 /*
-  Taille mémoire (en octets) des paramètres pour -check et -filter.
-  TODO : maintenant que le code est factorisé, on peut songer à utiliser plutôt
-  de l'allocation dynamique.
-*/
-#define PARAMSIZE 1024
-
-
-/*
   Macros min/max. Les paramètres sont évalués une seule fois comme une fonction inline.
   Le résultat est l'une des deux valeurs fournies.
   Cela utilise une extension GNU (expression contenant des instructions entre accolades).

@@ -44,7 +44,7 @@ void ExecQueriesGroup(void * arg);
 void ParseArgs(int begin, int end);
 
 // cli_check.c
-void ParseCheckArgs(query * Q);
+void ParseCheckArgs(void);
 query * ExecCheckAndGetGraph(query * Q);
 
 // cli_graphs.c

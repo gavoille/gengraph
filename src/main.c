@@ -44,7 +44,7 @@ void ParseArgs(int begin, int end)
         bool hasGraph = CLI_Q.cur >= 1;
         if (ParseQueryMiscOptions(CLI_Q.stack[CLI_Q.cur])) {
         } CASE_ARG("-check") {
-          ParseCheckArgs(CLI_Q.stack[CLI_Q.cur]);
+          ParseCheckArgs();
           ExecQuery(CLI_Q.stack[CLI_Q.cur]);
           if (CHECK.G != NULL) { // un graphe a été fourni
             PrintGraph(CHECK.G);
@@ -52,7 +52,7 @@ void ParseArgs(int begin, int end)
           }
           --CLI_Q.cur;
         } CASE_ARG("-algo") {
-          ParseCheckArgs(CLI_Q.stack[CLI_Q.cur]);
+          ParseCheckArgs();
           if (CHECK.mode < CHECK_ALGO_SEPARATOR) {
             FatalError(GGERR_FOR_CHECK_NOT_FOR_ALGO, CLI.argv[CLI.argsStack[1]]);
           }

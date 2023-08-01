@@ -224,7 +224,7 @@ HISTORIQUE
         [[``-xy mesh``]], [[``-check routing tzrplg``]], [[``-check routing dcr``]].
       - Nouveaux graphes : [[percolation]], [[hgraph]], [[cricket]], [[moth]], [[bull]],
         [[expander]].
-      - Correction de bug dans ``-help ?``, dans [[``-check girth``]] (qui donnait -1
+      - Correction de bug dans ``-help ?``, dans ``-check girth`` (qui donnait -1
         pour un cycle de taille n), dans [[butterfly]] (mauvais nombre de paramètres).
       - Vérification que le nombre de sommets n'est pas négatif pour
         plusieurs graphes dont [[tree]], [[kout]], etc., ce qui pouvait
@@ -248,7 +248,7 @@ HISTORIQUE
         [[knight]], [[antelope]], [[camel]], [[giraffe]], [[zebra]], [[utility]],
         [[zamfirescu]], [[hatzel]], [[web]], [[bdrg]], [[fdrg]], [[regular]],
         [[cubic]], [[plrg]].
-      - Nouvelles options : [[``-check radius``]], [[``-check diameter``]].
+      - Nouvelles options : ``-check radius``, ``-check diameter``.
       - Correction d'un bug si combinaison d'options ``[[-check ncc]] [[-format]] list``
         (mauvaise gestion de la variable ``CHECK``).
       - Introduction de caractères UTF-8 mathématiques dans l'aide.
@@ -467,6 +467,11 @@ HISTORIQUE
       - [[``-variant <v>``]] n'affecte plus que les fonctions d'adjacence des
         classes de graphes. Pour les algorithmes, il faut utiliser les
         écritures ``-algo variant <v>`` et ``-check variant <v>``.
+      - Les options ``-check`` qui prenaient un fichier de graphe en
+        paramètre (``-check iso/sub/isub/minor``) tirent maintenant ce
+        dernier de la pile.
+      - Suppression de ``-check radius/diameter/girth`` qui n'apportent rien
+        par rapport à la combinaison ``-prop ... -print-prop`` équivalente.
       - Nouvel algorithme : [[``-algo linegraph``]].
 
       Formats :

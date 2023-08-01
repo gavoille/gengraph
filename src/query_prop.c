@@ -54,14 +54,15 @@ static int qprop_radius(query * Q)
 {
   GenQueryGraph(Q);
   int const n = Q->G->n;
-  int x = n;
+  int x = n - 1;
+  param_bfs * p = new_param_bfs();
+  p->clean = 1;
   for (int u = 0; u < n; ++u) {
-    param_bfs * p = bfs(Q->G, u, NULL); // FIXME : ça a l'air sous-optimisé (O(n²) au lieu de O(n))
+    bfs(Q->G, u, p);
+    if (p->n < n) { x = -1; break; } // non connexe
     x = min(x, p->radius);
-    int pn = p->n;
-    free_param_bfs(p);
-    if (pn < n) return -1; // le graphe n'est pas connexe
   }
+  free_param_bfs(p);
   return x;
 }
 
@@ -71,12 +72,13 @@ static int qprop_diameter(query * Q)
   GenQueryGraph(Q);
   int const n = Q->G->n;
   int x = -1;
+  // FIXME : peut-on faire pareil que radius et girth avec clean ?
   for (int u = 0; u < n; ++u) {
     param_bfs * p = bfs(Q->G, u, NULL);
     x = max(x, p->radius);
     int pn = p->n;
     free_param_bfs(p);
-    if (pn < n) return -1; // le graphe n'est pas connexe
+    if (pn < n) return -1; // non connexe
   }
   return x;
 }
@@ -117,11 +119,13 @@ static int qprop_girth(query * Q)
   GenQueryGraph(Q);
   int const n = Q->G->n;
   int x = 1 + n;
+  param_bfs * p = new_param_bfs();
+  p->clean = 1;
   for (int u = 0; u < n; ++u) {
-    param_bfs * p = bfs(Q->G, u, NULL);
+    bfs(Q->G, u, p);
     if (p->cycle > 0) x = min(x, p->cycle);
-    free_param_bfs(p);
   }
+  free_param_bfs(p);
   if (x > n) x = -1; // aucun cycle trouvé
   return x;
 }

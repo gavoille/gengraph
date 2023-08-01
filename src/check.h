@@ -31,10 +31,7 @@ enum {
   CHECK_PS1b,
   CHECK_PS1c,
   CHECK_PS1x,
-  CHECK_GIRTH,
-  CHECK_RADIUS,
   CHECK_BALL,
-  CHECK_DIAMETER,
   CHECK_VOLM,
   CHECK_PATHS,
   CHECK_KCOLOR,
@@ -73,9 +70,10 @@ enum {
 typedef struct {
   int mode; // une des valeurs ci-dessus
   union {
-    int i[PARAMSIZE];    // taille arbitraire pour éviter les avertissements
-    double d[PARAMSIZE]; // (la vraie taille dépend de l'allocation)
-  } * param; // liste de paramètres
+    int i;
+    double d;
+    graph * G;
+  } * param; // liste de paramètres ; par ex. CHECK.param[0].i est la valeur du premier paramètre s'il est de type entier
 
   union {
     cstring s;

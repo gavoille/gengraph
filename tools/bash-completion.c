@@ -32,6 +32,9 @@ int main(int argc, cstring argv[])
   while (sscanf(allBeforePos + pos, "%s%n", cmdWordsBufs[nbRead % maxNbLevels], &subPos) == 1) {
     ++nbRead;
     pos += subPos;
+    if (allBeforePos[pos] == '\0') {
+      break;
+    }
     subPos = -1;
   }
   if (subPos < 0) {
@@ -41,7 +44,7 @@ int main(int argc, cstring argv[])
   cstring cmdWords[maxNbLevels];
   for (int wordNum = 0; wordNum < maxNbLevels; ++wordNum) {
     --nbRead;
-    cmdWords[wordNum] = nbRead < 0 ? "" : cmdWordsBufs[nbRead % maxNbLevels];
+    cmdWords[wordNum] = nbRead < 1 ? "" : cmdWordsBufs[nbRead % maxNbLevels];
   }
 
   parser_buf line;
@@ -70,16 +73,18 @@ int main(int argc, cstring argv[])
               (words[nbEq].s[0] == '<' && words[nbEq].s[strlen(words[nbEq].s) - 1] == '>'))) {
             ++nbEq;
           }
+          if (false && streq(words[0].s, "alkane")) {
+            fprintf(stderr, ":%d %d %s:\n", nbEq, nbRead, option.s);
+          }
           if (nbEq == depth) {
+            done = true;
             if (has_prefix(words[depth].s, "<fichier>")) {
               // Par exemple après « load » ou « -output », on n'a pas une option mais un nom de fichier,
               // donc on n'affiche rien (complétion par défaut)
-              done = true;
             } else if ((depth == 0 || words[0].s[0] == '-') && has_prefix(words[depth].s, cmdWords[0]) &&
                 strchr(words[depth].s, '<') == NULL) {
               // Option ou nom de graphe trouvé
               printf("%s\n", words[depth].s);
-              done = true;
             }
           }
         }

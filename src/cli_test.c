@@ -102,9 +102,7 @@ static void PutTestConfig(TestConfig conf)
       break;
     case PARAMS_GRAPH: {
       if (1 > CLI_Q.cur) {
-        char optName[STRING_LEN("-test ") + strlen(test.name) + 1];
-        sprintf(optName, "-test %s", test.name);
-        FatalError(GGERR_REQUIRES_MORE_GRAPHS, optName, 1, CLI_Q.cur);
+        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 1, CLI_Q.cur);
       }
       struct test_data {
         graph * G;
@@ -121,9 +119,7 @@ static void PutTestConfig(TestConfig conf)
     case PARAMS_GRAPHS: {
       int n; NextArg("n", "%d", &n);
       if (n > CLI_Q.cur) {
-        char optName[STRING_LEN("-test ") + strlen(test.name) + 1];
-        sprintf(optName, "-test %s", test.name);
-        FatalError(GGERR_REQUIRES_MORE_GRAPHS, optName, n, CLI_Q.cur);
+        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, n, CLI_Q.cur);
       }
       NALLOCO(graph_group, GG, { .n = n });
       ALLOC(GG->g, n);
@@ -168,8 +164,8 @@ void ParseTestArgs(void)
     }
   #define TEST_CONF(name, ...) TEST_ALIAS(name, name, __VA_ARGS__)
   #define TEST_HAS_IS(name) \
-    TEST_ALIAS("has-" #name, name, (PARAMS_GRAPH, .has = true)) \
-    TEST_ALIAS("is-" #name, name, (PARAMS_GRAPH, .has = false))
+    TEST_ALIAS(has-name, name, (PARAMS_GRAPH, .has = true)) \
+    TEST_ALIAS(is-name, name, (PARAMS_GRAPH, .has = false))
 
   if (false);
 
