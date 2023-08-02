@@ -38,7 +38,7 @@ query * clone_query(query const * Q)
     ALLOCZ(Q2->Qparam, Q2->QparamLen, clone_query(Q->Qparam[_i]));
   }
 
-  if (Q->G != NULL) Q2->G = GraphCopy(Q->G);
+  if (Q->G != NULL) Q2->G = clone_graph(Q->G);
 
   return Q2;
 }

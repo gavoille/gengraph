@@ -716,11 +716,11 @@ int PS1(graph* G, path* P, int version)
 
           DEBUG(PRINTS;printf("C\\Q=CC(%d) = ",i);PRINTT(T+d,v-d););
 
-          C=ExtractSubgraph(G,T,v,true); // crée C=G[T] avec v=|T| sommets
+          C=ExtractSubgraph(G,T,v,GRAPH_KEEP_TABLE); // crée C=G[T] avec v=|T| sommets
           /* Attention! Q n'est pas un chemin de C, mais de G. On crée
              donc un nouveau chemin R dans C qui est équivalent à Q */
           for(u=0;u<v;u++) R->V[u]=-1; // Attention! boucle avec v=C->n sommets
-          for(u=0;u<d;u++) R->P[u]=C->pint1[Q->P[u]]-1;
+          for(u=0;u<d;u++) R->P[u]=C->pint1[Q->P[u]];
           for(u=0;u<d;u++) R->V[R->P[u]]=u;
 
           DEBUG(PRINTS;printf("Q = ");PRINTT(R->P,R->n););

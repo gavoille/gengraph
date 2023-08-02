@@ -349,7 +349,7 @@ int *InducedSubgraph(graph* H, graph* G)
 
   do{
     t++;
-    S=ExtractSubgraph(G,X,nh,true);
+    S=ExtractSubgraph(G,X,nh,0);
     P=Isomorphism(S,H);
     t += H->int1;
     free_graph(S);
@@ -373,7 +373,7 @@ bool GraphHasArc(graph const* G, int u, int v)
 {
   // recherche dichotomique si le graphe est trié
   if(G->sort)
-    return (BSEARCH(&v,G->L[u],G->d[u],fcmp_int)!=NULL);
+    return BSEARCH(&v,G->L[u],G->d[u],fcmp_int)!=NULL;
 
   // sinon, recherche séquentielle
   int i;
@@ -399,8 +399,7 @@ bool IsClique(graph const * G, int subV[], int subVLen)
     return true;
   }
   int const nbSlots = BITNSLOTS(G->n);
-  NALLOC(bits_t, marked, nbSlots);
-  memset(marked, 0, nbSlots * sizeof(*marked));
+  NALLOC0(bits_t, marked, nbSlots);
   for (int vNum = 0; vNum < subVLen; ++vNum) {
     int v = subV[vNum], deg = G->d[v];
     BITSET(marked, v);
@@ -413,7 +412,7 @@ bool IsClique(graph const * G, int subV[], int subVLen)
         return false;
       }
     }
-    BITCLEAR(marked, v); // on ne refait pas un memset() complet : ça augmenterait la complexité
+    BITCLEAR(marked, v); // un memset() complet augmenterait la complexité
     for (int adjNum = 0; adjNum < deg; ++adjNum) {
       BITCLEAR(marked, G->L[v][adjNum]);
     }

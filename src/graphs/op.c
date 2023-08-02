@@ -109,9 +109,7 @@ int graphop_transpose(query * Q)
     }
     for (int i = 0; i < n; ++i) {
       for (int a = 0; a < subQ->G->d[i]; ++a) {
-        int j = subQ->G->L[i][a];
-        G->L[j][G->d[j]] = i;
-        ++G->d[j];
+        AddArc(G, subQ->G->L[i][a], i);
       }
     }
     Q->G = G;

@@ -71,8 +71,10 @@
 /*
   Alloue à la variable T un tableau de n>=0 valeurs du type de
   T[]. Sort une erreur en cas de dépassement mémoire.
+  calloc() est plus efficace que malloc() + memset().
 */
-#define ALLOC(T, n) ((void)(T = CheckRealloc(NULL, (n) * sizeof(*T))))
+#define ALLOC(T, n) ((void)(T = ReallocChecked(NULL, n, sizeof(*T))))
+#define ALLOC0(T, n) ((void)(T = CallocChecked(n, sizeof(*T))))
 
 /*
   Comme ALLOC(T, n) mais initialise en plus le tableau T avec le terme
@@ -85,7 +87,7 @@
     for (size_t _i = 0; _i < _n; ++_i) T[_i] = (z); \
   } while (false)
 
-#define REALLOC(T, n) ((void)(T = CheckRealloc(T, (n) * sizeof(*T))))
+#define REALLOC(T, n) ((void)(T = ReallocChecked(T, n, sizeof(*T))))
 
 /*
   Alloue à la variable T la place pour une matrice de n × s valeurs,
@@ -104,7 +106,7 @@
   il vaut mieux utiliser NALLOC2B(), ou ALLOC() sur un simple pointeur
   que l'on convertit en pointeur sur tableaux.
 */
-#define ALLOC2(T, n, s) ((void)(T = CheckRealloc2(NULL, n, s, sizeof(**T), alignof(typeof(**T)))))
+#define ALLOC2(T, n, s) ((void)(T = Malloc2Checked(NULL, n, s, sizeof(**T), alignof(typeof(**T)))))
 
 /*
   Comme ALLOC2(T, n, s) mais initialise en plus le tableau avec le terme
@@ -124,6 +126,7 @@
   valeurs de type t avant de faire un ALLOC.
 */
 #define NALLOC(t, T, n)         t * T; ALLOC(T, n)
+#define NALLOC0(t, T, n)        t * T; ALLOC0(T, n)
 #define NALLOCZ(t, T, n, z)     t * T; ALLOCZ(T, n, z)
 #define NALLOC2(t, T, n, s)     t * * T; ALLOC2(T, n, s)
 #define NALLOC2Z(t, T, n, s, z) t * * T; ALLOC2Z(T, n, s, z)
@@ -142,14 +145,21 @@ typedef char const * cstring;
 
 
 // Dans util.c
-inline void * CheckRealloc(void * buf, size_t sz)
+// Ces fonctions sont utilisées par ALLOC() et cie
+inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz)
 {
-  buf = realloc(buf, sz);
-  if (buf == NULL && sz != 0) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  if (nMemb > 1 && INTPTR_MAX / nMemb < membSz) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  buf = realloc(buf, nMemb * membSz);
+  if (buf == NULL && membSz != 0) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   return buf;
 }
-
-void * CheckRealloc2(void * * buf, size_t dim1, size_t dim2, size_t membSz, size_t align);
+inline void * CallocChecked(size_t nMemb, size_t membSz)
+{
+  void * buf = calloc(nMemb, membSz);
+  if (buf == NULL && membSz != 0) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  return buf;
+}
+void * Malloc2Checked(void * * buf, size_t dim1, size_t dim2, size_t membSz, size_t align);
 void Free2(void * * buf, size_t dim1);
 
 

@@ -79,7 +79,7 @@ int Treewidth(graph* H, int code)
   NALLOCZ(int,D,n,n1);
 
   do{
-    G=GraphCopy(H); // on copie H
+    G=clone_graph(H); // on copie H
     GraphRealloc(G,D); // plonge G dans le graphe complet
     k=0; // tw par défaut si G sans d'arêtes
 

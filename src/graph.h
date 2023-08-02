@@ -48,20 +48,26 @@ typedef struct {
 } graph_info;
 
 
+// drapeaux pour ExtractSubgraph()
+enum {
+  GRAPH_EXCLUSIVE = 1, // inverser la liste de sommets
+  GRAPH_KEEP_TABLE = 2, // conserver le tableau paramètre dans pint1
+};
+
+
 graph* new_graph(int n);
 graph* new_subgraph(graph const* G);
 graph* new_fullgraph(int n);
+graph* clone_graph(graph const* G);
 void free_graph(graph* G);
 
 /*
   Ajoute un arc ou une arête uv au graphe G à la fin des listes de u et de v, en
-  supposant qu'il y a assez de place. Attention : seuls les champs
-  G->d et G->L sont mis à jour ; la cohérence éventuelle de champs comme
-  G->m, G->sort n'est pas conservée.
+  supposant qu'il y a assez de place. (Note : la cohérence éventuelle de champs
+  comme G->m, G->sort n'est pas conservée.)
 */
 inline void AddArc(graph * G, int u, int v)
-{ G->L[u][G->d[u]++] = v; }
-
+{ G->L[u][G->d[u]] = v; ++G->d[u]; }
 inline void AddEdge(graph * G, int u, int v)
 { AddArc(G, u, v); AddArc(G, v, u); }
 
@@ -76,12 +82,6 @@ int ExtremeDegree(graph const* G, bool max);
 
 void GraphRealloc(graph* G, int const* D);
 
-graph* ExtractSubgraph(graph const* G, int const* T, int k, bool inclusive);
-
-inline graph* GraphCopy(graph const* H)
-/* Renvoie une copie du graphe H. */
-{ return ExtractSubgraph(H,NULL,0,false); }
-
 
 // Dans graph_ops.c
 void SortGraph(graph* G);
@@ -89,6 +89,8 @@ void SortGraphIfNeeded(graph* G);
 
 void RemoveVertex(graph* G, int u);
 void HalfGraph(graph* G, int code);
+void MakeGraphSym(graph * G);
+graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
 
 int *GreedyColor(graph* G, int* R);
 graph* GraphOfColor(graph const* G, int* col, int k);

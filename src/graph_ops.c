@@ -17,8 +17,7 @@ void SortGraph(graph* G)
 */
 {
   if (G == NULL) return;
-  NALLOC(int, counts, G->n);
-  memset(counts, 0, G->n * sizeof(*counts));
+  NALLOC0(int, counts, G->n);
   for (int u = 0; u < G->n; ++u) {
     if (G->d[u] * lg(G->d[u]) < G->n) { // petit degré : tri rapide
       QSORT(G->L[u], G->d[u], fcmp_int);
@@ -119,6 +118,100 @@ void HalfGraph(graph* G, int code)
   GraphRealloc(G,D); // modifie toutes les listes d'adjacence
   free(D);
   G->sym=false; // G est désormais asymétrique
+}
+
+void MakeGraphSym(graph * G)
+/*
+  Contraire de HalfGraph() : duplique les arcs de G pour en faire un graphe symétrique.
+  Utile pour faire une exploration en non orienté (Q->directed && !G->sym).
+*/
+{
+  if (G == NULL || G->sym) return;
+  NALLOC0(int, d, G->n);
+  for (int u = 0; u < G->n; ++u) {
+    for (int a = 0; a < G->d[u]; ++a) {
+      ++d[G->L[u][a]];
+    }
+  }
+  for (int u = 0; u < G->n; ++u) {
+    REALLOC(G->L[u], G->d[u] + d[u]);
+  }
+  free(d);
+  for (int u = 0; u < G->n; ++u) {
+    for (int a = 0; a < G->d[u]; ++a) {
+      int v = G->L[u][a];
+      G->L[v][G->d[v]] = u;
+      ++G->d[v];
+    }
+  }
+  G->sym = true;
+}
+
+
+graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags)
+/*
+  Construit, à partir d'un graphe G et d'une liste T de k sommets, un
+  nouveau graphe S, renvoyé par la fonction, correspondant au
+  sous-graphe de G induit par les sommets de T (si inclusive) ou de G\T
+  (si !inclusive). Les sommets du graphe S sont dans [0,k[ (ou [0,n-k[ si
+  !inclusive). Renvoie NULL si le graphe résultant est vide.
+
+  Effet de bord: S->pint1 est alloué si T<>NULL. Dans ce cas on
+  renvoie dans S->pint1 un tableau X de taille G->n indiquant la
+  renumérotation de G: pour tout sommet u de G (u dans [0,G->n[)
+  S->pint1[u]=0 si u est un sommet absent de S et S->pint1[u]=d>0 si
+  u est numéroté d-1>=0 dans S. Le nombre d'arêtes S->m du graphe S
+  renvoyé est à jour. L'ordre relatif des listes de G est préservé. En
+  particulier, si G->sort, alors le sous-graphe sera aussi
+  trié. G->sym est aussi copié.
+*/
+{
+  if (G == NULL) return NULL;
+  int const n = G->n;
+  bool const inclusive = !(flags & GRAPH_EXCLUSIVE);
+  int ns = inclusive ? k : n - k;
+  if (ns <= 0) return NULL;
+
+  NALLOC(int, X, n);
+  for (int i = 0; i < n; ++i) X[i] = inclusive ? -1 : 0;
+  if (T != NULL) for (int i = 0; i < k; ++i) X[T[i]] = inclusive ? 0 : -1;
+  int d = 0;
+  for (int i = 0; i < n; ++i) {
+    if (X[i] == 0) {
+      X[i] = d;
+      ++d;
+    }
+  }
+  // ici X[i]<0 si i est un sommet à supprimer
+  // ici X[i]=d (>=0) si i doit être renuméroté en d
+
+  graph * S = new_graph(ns);
+  DegreesZero(S);
+  S->sort = G->sort;
+  S->sym = G->sym;
+
+  int s = 0, m = 0;
+  for (int u = 0; u < n; ++u) {
+    if (X[u] >= 0) {
+      int d = G->d[u], ds = 0;
+      for (int i = 0; i < d; ++i) {
+        int v = G->L[u][i];
+        if (X[v] >= 0) ++ds;
+      }
+      m += ds;
+      ALLOC(S->L[s], ds);
+      for (int i = 0; i < d; ++i) {
+        int v = G->L[u][i];
+        if (X[v] >= 0) AddArc(S, s, X[v]);
+      }
+      ++s;
+    }
+  }
+
+  if (flags & GRAPH_KEEP_TABLE) S->pint1 = X;
+  else free(X);
+  S->m = S->sym ? m >> 1 : m;
+  return S;
 }
 
 
@@ -482,8 +575,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   graph * rootG = NULL;
   int nbRootNodes = 0;
   int * nbDecEnds = nodesBufs[0]; // nombre d'extrémités identifiées (décidées) dans le graphe racine
-  NALLOC(couple, linesEnds, lineG->n); // identifiants des extrémités
-  memset(nbDecEnds, 0, lineG->n * sizeof(*nbDecEnds));
+  NALLOC0(couple, linesEnds, lineG->n); // identifiants des extrémités
   for (int lineNode = 0; lineNode < lineG->n; ++lineNode) {
     if (nbDecEnds[lineNode] >= 2) { // nœud-ligne déjà traité
     } else if (lineG->d[lineNode] <= 0) { // nœud-ligne isolé

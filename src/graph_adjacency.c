@@ -4,6 +4,7 @@
 ***********************************/
 
 #include "graph_adjacency.h"
+#include "cli.h"
 
 
 extern inline double Norme_dxy(query const* Q, double dx, double dy);
@@ -1116,7 +1117,7 @@ graph* Subdivision(graph* H, int n, int code)
 */
 {
   int const m=CountEdges(H); // calcule le nombre d'arêtes de H
-  if(m<1) return GraphCopy(H); // rien à faire
+  if(m<1) return clone_graph(H); // rien à faire
 
   int i,j,e,u,v,s,t;
   int* R;
@@ -1145,8 +1146,8 @@ graph* Subdivision(graph* H, int n, int code)
 
     t=-1; // sentinelle
     if(code==SUBDIV_RAND)   t=n+m-1,s=1;
-    if(code==SUBDIV_RAND1){ t=n, s=0; if(n<m) return GraphCopy(H); }
-    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, "-check|-algo", code);
+    if(code==SUBDIV_RAND1){ t=n, s=0; if(n<m) return clone_graph(H); }
+    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, GetCurInstrStr().s, code);
 
     R=Dyck(NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
     for(e=i=j=0;i<t;i++) // calcule la longueur des blocs

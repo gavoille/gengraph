@@ -32,7 +32,6 @@ graph* new_subgraph(graph const* G)
   R->sym=G->sym;
   for(int u=0;u<n;u++) ALLOC(R->L[u],G->d[u]);
   DegreesZero(R);
-
   return R;
 }
 
@@ -61,10 +60,39 @@ graph* new_fullgraph(int n)
   return G;
 }
 
+graph * clone_graph(graph const * H)
+/*
+  Clone complètement H. Comme avec free_graph(), les tableaux doivent être
+  alloués ou à NULL.
+*/
+{
+  NALLOCO(graph, G, *H);
+  int const n = G->n;
+  ALLOC(G->d, n);
+  memcpy(G->d, H->d, n * sizeof(*G->d));
+  ALLOC(G->L, n);
+  for (int u = 0; u < n; ++u) {
+    ALLOC(G->L[u], G->d[u]);
+    memcpy(G->L[u], H->L[u], G->d[u] * sizeof(*G->L[u]));
+  }
+  if (H->W != NULL) {
+    ALLOC(G->W, n);
+    for (int u = 0; u < n; ++u) {
+      ALLOC(G->W[u], G->d[u]);
+      memcpy(G->W[u], H->W[u], G->d[u] * sizeof(*G->W[u]));
+    }
+  }
+  if (H->pos != NULL) {
+    ALLOC(G->pos, G->n);
+    memcpy(G->pos, H->pos, G->n * sizeof(*G->pos));
+  }
+  return G;
+}
+
 void free_graph(graph* G)
 /*
-  Libère G et tous ses tableaux. Attention ! il faut que chaque
-  G->L[u] et G->W[u] soit alloué ou à NULL (à cause du FREE2).
+  Libère G et tous ses tableaux. Attention : il faut que chaque
+  G->L[u] et G->W[u] soit alloué ou à NULL.
 */
 {
   if(G==NULL) return;
@@ -129,18 +157,8 @@ int ExtremeDegree(graph const* G, bool max)
 
 void GraphRealloc(graph* G, int const* D)
 /*
-  Redimensionne le graphe G à G->n sommets suivant le tableau de degrés
-  D. On commence par réajuster les listes d'adjacence des
-  sommets de G suivant le tableau des degrés D (qui doit être de
-  taille au moins G->n). Si D[u] est plus petit que G->d[u], alors la
-  liste G->L[u] est tronquée. Si D[u] est plus grand que G->d[u],
-  alors G->L[u] est réajusté. Le degré G->d[u] est initialisé au
-  minimum de G->d[u] et D[u].
-
-  À la fin, on réajuste les tableaux G->d et G->L pour qu'ils aient une
-  taille G->n.
-
-  NB : le nombre d'arêtes G->m, qui a pu changer, est réinitialisé à -1.
+  Redimensionne le graphe G à G->n sommets suivant le tableau de degrés D.
+  Le degré G->d[u] est initialisé au minimum de G->d[u] et D[u].
   G->sort n'est pas changé car l'ordre des listes G->L n'est pas modifié.
 
   Pour plonger G dans un graphe complet faire :
@@ -150,76 +168,14 @@ void GraphRealloc(graph* G, int const* D)
 */
 {
   int const n=G->n;
-  int u,d;
-  for(u=0;u<n;u++){
-    d=D[u];
+  int const* oldGd=G->d;
+  REALLOC(G->d,n);
+  REALLOC(G->L,n);
+  if(D==oldGd) D=G->d;
+  for(int u=0;u<n;u++){
+    int d=D[u];
     REALLOC(G->L[u],d);
     G->d[u]=min(G->d[u],d);
   }
-
-  /* Il ne faut pas réajuster G->d et G->L avant la boucle for(u=...)
-     car potentiellement on libère G->d et G->L. Or il est possible
-     d'avoir D=G->d. */
-
-  REALLOC(G->d,n);
-  REALLOC(G->L,n);
   G->m=-1; // le nombre d'arêtes n'est plus à jour
 }
-
-
-graph* ExtractSubgraph(graph const* G, int const* T, int k, bool inclusive)
-/*
-  Construit, à partir d'un graphe G et d'une liste T de k sommets, un
-  nouveau graphe S, renvoyé par la fonction, correspondant au
-  sous-graphe de G induit par les sommets de T (si inclusive) ou de G\T
-  (si !inclusive). Les sommets du graphe S sont dans [0,k[ (ou [0,n-k[ si
-  !inclusive). Renvoie NULL si le graphe résultant est vide.
-
-  La fonction GraphCopy utilise cette fonction.
-
-  Effet de bord: S->pint1 est alloué si T<>NULL. Dans ce cas on
-  renvoie dans S->pint1 un tableau X de taille G->n indiquant la
-  renumérotation de G: pour tout sommet u de G (u dans [0,G->n[)
-  S->pint1[u]=0 si u est un sommet absent de S et S->pint1[u]=d>0 si
-  u est numéroté d-1>=0 dans S. Le nombre d'arêtes S->m du graphe S
-  renvoyé est à jour. L'ordre relatif des listes de G est préservé. En
-  particulier, si G->sort, alors le sous-graphe sera aussi
-  trié. G->sym est aussi copié.
-*/
-{
-  if(G==NULL) return NULL;
-  int const n=G->n;
-  int u,v,d,i,s,ns,m;
-
-  NALLOC(int,X,n);
-  for(u=inclusive?0:1,i=0;i<n;i++) X[i]=u;
-  if(T) for(i=0;i<k;i++) X[T[i]] ^= 1;
-  for(i=d=0;i<n;i++) if(X[i]) X[i]=++d;
-  // ici X[i]=0 si i est un sommet à supprimer
-  // ici X[i]=d (>0) si i doit être renuméroté en d-1>=0
-
-  ns=inclusive?k:n-k;
-  if(ns<=0) return NULL;
-  graph* S=new_fullgraph(ns);
-
-  for(s=u=m=0;u<n;u++)
-    if(X[u]){ // si u existe, s=X[u]-1
-      d=G->d[u];
-      for(i=0;i<d;i++){
-        v=G->L[u][i];
-        if(X[v]){ m++; AddArc(S,s,X[v]-1); } // si v existe
-      }
-      s++;
-    }
-
-  // réduit la taille des listes
-  GraphRealloc(S,S->d);
-
-  S->pint1=X;
-  S->sort=G->sort;
-  S->sym=G->sym;
-  S->m=(m>>1);
-  return S;
-}
-
-extern inline graph* GraphCopy(graph const* H);

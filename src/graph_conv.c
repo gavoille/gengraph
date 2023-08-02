@@ -74,11 +74,7 @@ graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges)
   }
   DegreesZero(G);
   for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
-    couple edge = edges[edgeNum];
-    G->L[edge.i][G->d[edge.i]] = edge.j;
-    G->L[edge.j][G->d[edge.j]] = edge.i;
-    ++G->d[edge.i];
-    ++G->d[edge.j];
+    AddEdge(G, edges[edgeNum].i, edges[edgeNum].j);
   }
   G->m = nbEdges;
   return G;

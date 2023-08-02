@@ -228,8 +228,7 @@ void GeneratorCore(query * Q)
 
   GenVertices(Q); // initialise GRAPH.V, GRAPH.VF et GRAPH.NF=#sommets final
 
-  ALLOC(GRAPH.INC, Q->n);
-  memset(GRAPH.INC, 0, Q->n * sizeof(*GRAPH.INC)); // au départ, que des sommets isolés (=deg 0)
+  ALLOC0(GRAPH.INC, Q->n); // au départ, que des sommets isolés (=deg 0)
 
   // initialise le format d'affichage
   QueryOut(Q, INIT);

@@ -48,10 +48,10 @@ void Check(query const* Q)
       d0=d1;
     }
     c=p->C[p->R[c]]; // c=couleur de la composante max
-    NALLOC(int,T,n); // T=sommet de GRAPH.GF à garder
+    NALLOC(int,T,n); // T=sommets de GRAPH.GF à garder
     for(int i=0,j=0;i<GRAPH.GF->n;i++) if(p->C[i]==c) T[j++]=i;
     free_param_dfs(p); // p ne sert plus à rien
-    CHECK.G=ExtractSubgraph(GRAPH.GF,T,n,true); // construit la cc max
+    CHECK.G=ExtractSubgraph(GRAPH.GF,T,n,0); // construit la cc max
     free(T); // T ne sert plus à rien
   }break;
 
@@ -64,7 +64,7 @@ void Check(query const* Q)
   case CHECK_PRUNE:{
     int k=CHECK.param[0].i;
     int *T=Prune(GRAPH.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
-    CHECK.G=ExtractSubgraph(GRAPH.GF,T,k,false);
+    CHECK.G=ExtractSubgraph(GRAPH.GF,T,k,GRAPH_EXCLUSIVE);
     free(T);
   }break;
 
