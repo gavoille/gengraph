@@ -78,7 +78,7 @@ inline void DegreesZero(graph * G)
 long SizeOfGraph(graph const * G);
 
 int CountEdges(graph* G);
-int ExtremeDegree(graph const* G, bool max);
+int ExtremeDegree(graph const* G, bool wantsMax);
 
 void GraphRealloc(graph* G, int const* D);
 

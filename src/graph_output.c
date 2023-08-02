@@ -176,7 +176,7 @@ static void OutDotInit(query* Q)
     string dotscale_buf;
     if(b){
       ALLOC(dotscale_buf,20); // alloue de la place pour écrire le facteur
-      if(SETT.pos) sprintf(dotscale_buf,"%g",1.0/(1+max(SETT.xMax-SETT.xMin,SETT.yMax-SETT.yMin)));
+      if(SETT.pos) sprintf(dotscale_buf,"%g",1.0/(1+fmax(SETT.xMax-SETT.xMin,SETT.yMax-SETT.yMin)));
       else sprintf(dotscale_buf,"%g",1.0/(1+(int)(sqrt(Q->n))));
       dotscale = dotscale_buf;
     }

@@ -19,7 +19,7 @@ int rng(query* Q)
     for(Q->j=0;Q->j<n;Q->j++){ // teste même les sommets supprimés
       Q->i=i; d1=dist_ij(Q); // d1=dist(i,k)
       Q->i=j; d2=dist_ij(Q); // d2=dist(j,k)
-      if(max(d1,d2)<r){
+      if(fmax(d1,d2)<r){
         if(i>j) RET_a(0); // norme pas forcément symétrique
         Q->i=j,Q->j=i; // inverse Q->i et Q->j
         return rng(Q);

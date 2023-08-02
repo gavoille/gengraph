@@ -83,8 +83,8 @@ inline double Norme_dxy(query const* Q, double dx, double dy)
   switch(Q->norm){
   case NORM_L1:   return (dx+dy);       // norme L1
   case NORM_L2:   return hypot(dx,dy);  // norme L2
-  case NORM_LMAX: return max(dx,dy);    // norme Lmax
-  case NORM_LMIN: return min(dx,dy);    // norme Lmin
+  case NORM_LMAX: return fmax(dx,dy);   // norme Lmax
+  case NORM_LMIN: return fmin(dx,dy);   // norme Lmin
   case NORM_POLY:;                      // norme polygonale
     double const p0=M_2xPI/Q->normPoly;    // NB: ici Q->normPoly>=3
     double const a=atan2(dy,dx);

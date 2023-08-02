@@ -85,9 +85,11 @@ bool ParseMiscOptions(void)
       --CLI.curArgNum;
       int64_t seed; NextArg("s", "%" SCNd64, &seed);
       if (seed < 0) {
+        SETT.seed = arc4random();
         int const maxBits = sizeof(unsigned) * CHAR_BIT;
-        int takenBits = min(-seed, maxBits);
-        SETT.seed = arc4random() & (UINT_MAX >> (maxBits - takenBits));
+        if (-seed < maxBits) {
+          SETT.seed &= UINT_MAX >> (maxBits + seed);
+        }
       } else {
         SETT.seed = seed;
       }

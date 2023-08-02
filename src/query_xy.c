@@ -20,7 +20,7 @@ double PosAspect(query const* Q)
 */
 {
   double w=C32*sqrt(Q->n); // la largeur est en sqrt(n)
-  if((SETT.boxX>0)&&(SETT.boxY>0)) w /= min(SETT.boxX,SETT.boxY);
+  if((SETT.boxX>0)&&(SETT.boxY>0)) w /= fmin(SETT.boxX,SETT.boxY);
   if(SETT.label>0) w *= 3; // augmente l'aspect si besoin des SETT.LABELs (et SETT.pos)
   return w;
 }
@@ -35,10 +35,10 @@ void BoundingBox(query const* Q)
   SETT.xMin=SETT.xMax=Q->pos[0].x;
   SETT.yMin=SETT.yMax=Q->pos[0].y;
   for(int i=1;i<Q->n;i++){
-    SETT.xMin=min(SETT.xMin,Q->pos[i].x);
-    SETT.yMin=min(SETT.yMin,Q->pos[i].y);
-    SETT.xMax=max(SETT.xMax,Q->pos[i].x);
-    SETT.yMax=max(SETT.yMax,Q->pos[i].y);
+    SETT.xMin=fmin(SETT.xMin,Q->pos[i].x);
+    SETT.yMin=fmin(SETT.yMin,Q->pos[i].y);
+    SETT.xMax=fmax(SETT.xMax,Q->pos[i].x);
+    SETT.yMax=fmax(SETT.yMax,Q->pos[i].y);
   }
 }
 
@@ -353,8 +353,8 @@ int InitXY(query* Q)
             if((b1*x>0)&&(a1*y>0)){ // si même sens, on modifie sx ou sy
               DEBUG(printf("sx=%lf sy=%lf -> ",sx,sy););
               h=hypot(x,y);
-              if(t) sy=min(sy,h); // t=-1 ou +1
-              else sx=max(sx,h);  // t=0
+              if(t) sy=fmin(sy,h); // t=-1 ou +1
+              else sx=fmax(sx,h);  // t=0
               DEBUG(printf("sx=%lf sy=%lf h=%lf t=%d\n",sx,sy,h,t););
             }
           }

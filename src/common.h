@@ -19,20 +19,6 @@
 #include <time.h>
 
 
-/*
-  Macros min/max. Les paramètres sont évalués une seule fois comme une fonction inline.
-  Le résultat est l'une des deux valeurs fournies.
-  Cela utilise une extension GNU (expression contenant des instructions entre accolades).
-*/
-#define better(op, x, y) \
-  ({                     \
-    typeof(x) _x = (x);  \
-    typeof(y) _y = (y);  \
-    _x op _y ? _x : _y;  \
-  })
-#define min(x, y) better(<, x, y)
-#define max(x, y) better(>, x, y)
-
 #define SWAP(x, y)         \
   do {                     \
     typeof(x) _inv = (x);  \
@@ -145,7 +131,11 @@ typedef char const * cstring;
 
 
 // Dans util.c
-// Ces fonctions sont utilisées par ALLOC() et cie
+
+inline int min(int x, int y) { return x < y ? x : y; }
+inline int max(int x, int y) { return x > y ? x : y; }
+
+// Utilisé par ALLOC() et cie
 inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz)
 {
   if (nMemb > 1 && INTPTR_MAX / nMemb < membSz) FatalError(GGERR_NOT_ENOUGH_MEMORY);

@@ -140,16 +140,16 @@ int CountEdges(graph* G)
   return m;
 }
 
-int ExtremeDegree(graph const* G, bool max)
+int ExtremeDegree(graph const* G, bool wantsMax)
 /*
-  Renvoie le degré maximum (si max vrai) ou minimum (sinon) d'un
+  Renvoie le degré maximum (si wantsMax vrai) ou minimum (sinon) d'un
   graphe G. On renvoie -1 si G est NULL ou n'a pas de sommet.
 */
 {
   if((G==NULL)||(G->n<=0)) return -1;
   int const n=G->n;
   int i=1,d=G->d[0];
-  if(max) for(;i<n;i++) d=max(d,G->d[i]);
+  if(wantsMax) for(;i<n;i++) d=max(d,G->d[i]);
   else for(;i<n;i++) d=min(d,G->d[i]);
   return d;
 }

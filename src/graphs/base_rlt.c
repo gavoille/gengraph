@@ -25,8 +25,8 @@ int seg_intersection(point p1, point q1, point p2, point q2)
 
 // est-ce que C est dans ]AB[ ?
 #define IS_IN(C,A,B)                            \
-  ( (min(A.x,B.x)<C.x)&&(C.x<max(A.x,B.x))&&    \
-    (min(A.y,B.y)<C.y)&&(C.y<max(A.y,B.y)) )
+  ( (fmin(A.x,B.x)<C.x)&&(C.x<fmax(A.x,B.x))&&    \
+    (fmin(A.y,B.y)<C.y)&&(C.y<fmax(A.y,B.y)) )
 
   if((dp2==0)&&(IS_IN(p2,p1,q1))) return 1; // p2 dans ]p1q1[
   if((dq2==0)&&(IS_IN(q2,p1,q1))) return 1; // q2 dans ]p1q1[
