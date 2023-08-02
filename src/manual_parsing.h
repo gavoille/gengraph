@@ -40,6 +40,16 @@ typedef struct {
   string dest;
 } ReplacementState;
 
+typedef struct { int in, out, depth; } OptionCasesStatePos;
+
+typedef struct {
+  cstring in_text;
+  string out_text;
+  bool remove_vals, spaces2us;
+  OptionCasesStatePos next_pos_stack[10];
+  int stack_len;
+} OptionCasesState;
+
 
 bool has_prefix(cstring str, cstring prefix);
 
@@ -70,7 +80,7 @@ inline bool is_ul_start(int indent, cstring line)
 int replace(ReplacementState * state, ReplacementData const * data);
 parser_buf replace_all(cstring text, ReplacementData const * data);
 
-parser_buf canonicalize_option(cstring text, bool remove_vals);
+bool get_option_case(OptionCasesState * state);
 parser_buf gen_id(cstring text);
 
 

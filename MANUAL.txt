@@ -906,6 +906,7 @@ OPTIONS
             d'ordres possibles.
 
 ....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètre>]...``
+....     -check routing [hash [prime|mix|shuffle|mod\]] [scenario [nomem] [none|all|edges|npairs|one <u>|pair <u v/-p>|until <s>\]] <schéma> <k/t> ....
 
             Construit les tables de routage pour le graphe selon le
             schéma de routage ``scheme``, ce schéma pouvant comporter des
@@ -1691,7 +1692,7 @@ OPTIONS
             K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
 
 ....  ``-format <type>``
-....  -format [simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-[pdf|ps|fig|svg|jpg|gif|png]|userdot|html|xy|no] ....
+....  -format [simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|userdot|html|xy|no] ....
 
          Spécifie le format de sortie. Les valeurs possibles pour ``type``
          sont :
