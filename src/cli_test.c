@@ -244,14 +244,14 @@ cmd_string GetTestName(qtest_t test)
 {
   cmd_string name;
   if (test.free_data == (void (* )(void * data))&free_tests) {
-    TestsArray * subTests = (TestsArray *)test.data;
+    TestsArray * subTests = test.data;
     if (subTests->nbTests == 1) {
       sprintf(name.s, "%s (%s)", test.name, GetTestName(subTests->tests[0]).s);
     } else {
       sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);
     }
   } else if (streq(test.name, "prop")) {
-    PropAndSel * test_data = (PropAndSel *)test.data;
+    PropAndSel * test_data = test.data;
     int len = sprintf(name.s, "%s ", test_data->prop.name);
     IntSelWriteDesc(test_data->sel, name.s + len);
   } else {

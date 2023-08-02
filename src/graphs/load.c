@@ -7,22 +7,24 @@ int loaded(query * Q)
 /* À utiliser lorsque le graphe est déjà chargé dans Q->G. */
 {
   struct optim {
-    int prevI, curN; // Q->i précédent, voisin en cours (N pour « neighbor »)
+    struct loaded_optim optim;
   };
 
   switch (Q->code) {
   case QUERY_INIT: {
     assert(Q->G != NULL);
     SortGraphIfNeeded(Q->G); // pour optimisation de QUERY_ADJ
-    INIT_OPTIM();
+    if (Q->data == NULL) { // les fonctions d'adjacence utilisant loaded() peuvent avoir leur propre « optim »
+      INIT_OPTIM();
+    }
     RET_n(Q->G->n);
   }
 
   case QUERY_ADJ: {
-    struct optim * optim = Q->data;
+    struct loaded_optim * optim = Q->data;
     register int i = Q->i, j = Q->j;
     if (optim->prevI < i) {
-      *optim = (struct optim){ i }; // changement de sommet, remise de curN à zéro
+      *optim = (struct loaded_optim){ i }; // changement de sommet, remise de curN à zéro
     } else if (optim->prevI > i) {
       goto not_in_order;
     }

@@ -343,8 +343,7 @@ void Version(void)
   cstring beforeVersionStr = " v";
   if (fgets(line.s, BUF_LEN, manual) == NULL || strstr(line.s, beforeVersionStr) == NULL) {
     fclose(manual);
-    Error(GGERR_MANUAL_HAS_NO_VERSION_INFO);
-    exit(EXIT_FAILURE);
+    FatalError(GGERR_MANUAL_HAS_NO_VERSION_INFO);
   }
   trim_linefeed(line.s);
   printf("%s\n", line.s);

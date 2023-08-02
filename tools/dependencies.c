@@ -12,6 +12,10 @@ int main(int argc, char * argv[])
     if (strcmp(argv[argNum], "--libs") == 0) libs = true;
   }
 
+  if (!cflags && !libs) {
+    fprintf(stderr, "%s: Dependencies for GenGraph\n   Only --cflags and --libs options are recognized.\n", argv[0]);
+  }
+
 #ifdef __GLIBC__
   if (__GLIBC__ < 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ < 36)) {
     if (cflags) printf("-isystem /usr/include/bsd -DLIBBSD_OVERLAY\n");

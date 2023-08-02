@@ -442,16 +442,16 @@ HISTORIQUE
       - Ajout du graphe [[triangle]] et du synonyme [[complete]] (clique).
       - Ajout des groupes de graphes [[load+]] et [[load-str+]].
       - Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]],
-        contenant [[not*]], [[not-wl*]], [[transpose*]], [[sum*]] et
-        [[union*]].
+        contenant [[accessible*]], [[not*]], [[not-wl*]], [[transpose*]],
+        [[sum*]] et [[union*]].
 
       Options :
       - Nouvelles options : [[``-algo``]], [[``-chrono``]], [[``-chrono-reset``]],
         [[``-discard``]], [[``-dup``]], [[``-extract``]], [[``-extract-all``]],
         [[``-forget-ids``]], [[``-gen[c]``]], [[``-id``]], [[``-n-times``]],
         [[``-output``]], [[``-output-group``]], [[``-output-sum``]],
-        [[``-print-prop``]], [[``-print-test``]], [[``-prop``]], [[``-quit``]],
-        [[``-sort[-inv]``]], [[``-test``]], [[``-while``]].
+        [[``-print``]], [[``-print-prop``]], [[``-print-test``]], [[``-prop``]],
+        [[``-quit``]], [[``-sort[-inv]``]], [[``-test``]], [[``-while``]].
       - L'option [[``-filter``]] est modifiée pour utiliser et affecter la
         nouvelle pile, et reposer sur les options génériques [[``-test``]]
         et [[``-prop``]]. Elle ne permet plus d'afficher les valeurs, ce qui

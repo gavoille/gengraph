@@ -49,6 +49,7 @@ int graphopaux_unary_samev(query * Q)
   }
 
   case QUERY_NAME:
+    Q->Qparam[0]->i = Q->i;
     return QueryCall(Q->Qparam[0], NAME);
 
   case QUERY_END:
@@ -113,7 +114,6 @@ int graphop_transpose(query * Q)
         ++G->d[j];
       }
     }
-    free_graph(subQ->G), subQ->G = NULL;
     Q->G = G;
     return 0;
   }
@@ -126,7 +126,7 @@ int graphop_transpose(query * Q)
 int graphop_sum(query * Q)
 {
   struct optim {
-    int Qnum, firstI;
+    int Qnum, firstI; // numéro de la requête en cours, numéro de son premier sommet
   };
 
   switch (Q->code) {

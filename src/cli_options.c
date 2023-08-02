@@ -49,13 +49,13 @@ bool ParseMiscOptions(void)
 
   // Contrôle du flux d'instructions
   } CASE_ARG("-while") {
-    cstring label = NextArg("label");
+    cstring label = NextArg("étiquette");
     if (CLI_Q.cur > 0 && CallCurTest(CLI_Q.stack[CLI_Q.cur])) {
       CLI.curArgNum = GetLabelPos(label) - 1;
     }
   } CASE_ARG("-n-times") {
     int pos = CLI.curArgNum,
-      labelPos = GetLabelPos(NextArg("label"));
+      labelPos = GetLabelPos(NextArg("étiquette"));
     int n; NextArg("n", "%d", &n);
     for (int i = 1; i < n; ++i) {
       ParseArgs(labelPos, pos);
@@ -72,6 +72,10 @@ bool ParseMiscOptions(void)
     TopChrono(4);
   } CASE_ARG("-chrono") {
     printf("Valeur du chronomètre : %s\n", TopChrono(-4));
+
+  // Affichage d'informations
+  } CASE_ARG("-print") {
+    printf("%s\n", NextArg("texte"));
 
   // Réglages pour la génération des graphes
   } CASE_ARG("-seed") {

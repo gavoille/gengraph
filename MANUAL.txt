@@ -171,9 +171,8 @@ DESCRIPTION
 
          L'affichage final est équivalent à [[``-output-group``]] s'il y
          a plusieurs graphes et que le format simple est actif, sinon il
-         ressemble à ``[[-test true]] [[-output]] - [[-while]] -``, avec
-         la différence que les requêtes sont parcourues dans l'autre sens
-         et que chaque sortie de graphe est séparée par une ligne vide.
+         ressemble à ``[[-output]] - [[-print]] \'' [[-test true]]
+         [[-while]] -``, en affichant les graphes dans le sens inverse.
 
          NB : on parle indifféremment de pile de graphes ou de pile de
          requêtes, les graphes n'étant généralement générés que lorsque
@@ -2241,6 +2240,12 @@ OPTIONS
             autres, notamment après -xy box et -xy round. Ceci est
             réalisé à l'aide d'un tri des points, l'ordre n'est donc pas
             préservé).
+
+....  ``-print <texte>``
+
+         Affiche ``texte`` sur la sortie standard, et revient à la ligne.
+
+         Ex : gengraph -print 'Voici un cycle à 10 sommets.' cycle 10 -visu
 
 ....  ``-chrono``
 
@@ -4812,6 +4817,17 @@ GRAPHES
          orientés, c'est pourquoi ce graphe active [[``-directed``]]
          automatiquement.
 
+....  accessible* u_1 … u_n .
+
+         Sous-graphe accessible depuis au moins un des sommets dont
+         l'identifiant se trouve dans l'ensemble {u_1,…,u_n}. Dans un
+         graphe non orienté, il s'agit des composantes connexes
+         contenant ces sommets.
+
+         Si le graphe absorbé ne nomme pas lui-même ses sommets
+         (``[[-label]] 2``), ce graphe leur donne comme nom leur
+         identifiant dans le graphe absorbé.
+
 ....  sum* n
 
          Somme de ``n`` graphes, comme avec [[``-output-sum``]].
@@ -4831,5 +4847,5 @@ GRAPHES
          qui a le plus de sommets, et il y a une adjacence entre deux
          sommets si elle existe dans au moins un des graphes absorbés.
 
-         Les noms des sommets ([[``-label``]]) sont ceux du premier graphe
+         Les noms des sommets (``[[-label]] 2``) sont ceux du premier graphe
          absorbé qui a le plus de sommets.

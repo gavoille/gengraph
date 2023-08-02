@@ -14,10 +14,10 @@ typedef struct graph_pair {
 static graph_pair_t GetGraphPair(query * Q, void * data)
 {
   GenQueryGraph(Q);
-  struct test_data {
+  struct {
     graph * G;
     bool has;
-  } * test_data = (struct test_data *)data;
+  } * test_data = data;
   return test_data->has ? (graph_pair_t){ test_data->G, Q->G } : (graph_pair_t){ Q->G, test_data->G };
 }
 
@@ -60,20 +60,20 @@ bool qtest_random(query * Q, void * data)
 
 bool qtest_prop(query * Q, void * data)
 {
-  struct test_data {
+  struct {
     qprop_t prop;
     intsel_t * sel;
-  } * test_data = (struct test_data *)data;
+  } * test_data = data;
   return IntSelMatch(test_data->sel, test_data->prop.prop(Q));
 }
 
 
 bool qtest_same_id(query * Q, void * data)
 {
-  struct test_data {
+  struct {
     int nbIds;
     int * ids;
-  } * test_data = (struct test_data *)data;
+  } * test_data = data;
   return BSEARCH(&Q->id, test_data->ids, test_data->nbIds, fcmp_int) != NULL;
 }
 
@@ -81,7 +81,7 @@ bool qtest_same_id(query * Q, void * data)
 bool qtest_iso(query * Q, void * data)
 {
   GenQueryGraph(Q);
-  graph_group * GG = (graph_group *)data;
+  graph_group * GG = data;
   for (int i = 0; i < GG->n; ++i) {
     int * P = Isomorphism(Q->G, GG->g[i].G);
     if (P != NULL) {
@@ -141,7 +141,7 @@ bool qtest_deg(query * Q, void * data)
   GenQueryGraph(Q);
   int n = Q->G->n;
   for (int u = 0; u < n; ++u) {
-    if (!IntSelMatch((intsel_t *)data, Q->G->d[u])) {
+    if (!IntSelMatch(data, Q->G->d[u])) {
       return false;
     }
   }
@@ -155,7 +155,7 @@ bool qtest_forest(query * Q, void * data)
   param_dfs * p = dfs(Q->G, 0, NULL);
   int c = p->nc; // nb de cc
   free_param_dfs(p);
-  return IntSelMatch((intsel_t *)data, c) && CountEdges(Q->G) == Q->G->n - c;
+  return IntSelMatch(data, c) && CountEdges(Q->G) == Q->G->n - c;
 }
 
 
