@@ -27,21 +27,6 @@ typedef struct {
 } ScanfElem; // pour NextArg() : permet de rendre les paramètres facultatifs
 
 
-typedef struct {
-  int argc; // accès global à argc et argv
-  cstring * argv;
-
-  int argsStackLen, argsStack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
-  int curArgNum; // paramètre en cours de traitement
-  cstring curArg;
-
-  int lastInstrPos; // position de la dernière instruction
-  int labelsPos[32]; // positions des étiquettes dans argv, pour -n-times
-} cli_data;
-
-extern cli_data CLI;
-
-
 cmd_string GetInvocationCmd(void);
 
 cstring TopChrono(int i);

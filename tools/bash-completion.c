@@ -1,16 +1,3 @@
-/*
-  Ce programme affiche des possibilités de complétion pour Bash.
-
-  Il se révèle assez satisfaisant, bien que basique, ayant les défauts
-  suivants.
-  - La ligne de commande est obtenue de façon brute, et ni la complexité de la
-  syntaxe de Bash, ni même celle des simples interpréteurs POSIX (notamment
-  l'échappement des paramètres) n'est prise en charge.
-  - Les mots optionnels ou à choix multiples ne sont pas pris en charge.
-  - L'analyse de la ligne de commande n'est pas faite à partir du début mais
-  seulement sur les derniers mots.
-*/
-
 #include "manual_parsing.h"
 
 
@@ -24,21 +11,34 @@ int main(int argc, cstring argv[])
   cstring cmd = getenv("COMP_LINE"), cursorPosStr = getenv("COMP_POINT");
   int cursorPos = cursorPosStr == NULL ? strlen(cmd) : atoi(cursorPosStr);
   int const maxNbLevels = 10;
-  char allBeforePos[cursorPos + 1], cmdWordsBufs[maxNbLevels][cursorPos + 1];
-  sprintf(allBeforePos, "%.*s", cursorPos, cmd);
-  int nbRead = 0, pos = 0, subPos = -1;
-  while (sscanf(allBeforePos + pos, "%s%n", cmdWordsBufs[nbRead % maxNbLevels], &subPos) == 1) {
-    ++nbRead;
-    pos += subPos;
-    if (allBeforePos[pos] == '\0') {
-      break;
+  char cmdWordsBufs[maxNbLevels][cursorPos + 1];
+  int nbRead = 0, posInWord = 0;
+  char prevCrt = ' ', delim = ' ';
+  for (int pos = 0; pos < cursorPos; ++pos) {
+    char crt = cmd[pos];
+    if (prevCrt == '\\' && delim != '\'') {
+      cmdWordsBufs[nbRead % maxNbLevels][posInWord - 1] = crt;
+    } else if (delim == '\'' || delim == '"') {
+      if (crt == delim) {
+        delim = ' ';
+      } else {
+        cmdWordsBufs[nbRead % maxNbLevels][posInWord] = crt;
+        ++posInWord;
+      }
+    } else if (crt == ' ') {
+      if (posInWord > 0 || prevCrt != ' ') {
+        cmdWordsBufs[nbRead % maxNbLevels][posInWord] = '\0';
+        ++nbRead;
+        posInWord = 0;
+      }
+    } else {
+      cmdWordsBufs[nbRead % maxNbLevels][posInWord] = crt;
+      ++posInWord;
     }
-    subPos = -1;
+    prevCrt = crt;
   }
-  if (subPos < 0) {
-    cmdWordsBufs[nbRead % maxNbLevels][0] = '\0';
-    ++nbRead;
-  }
+  cmdWordsBufs[nbRead % maxNbLevels][posInWord] = '\0';
+  ++nbRead;
   cstring cmdWords[maxNbLevels];
   for (int wordNum = 0; wordNum < maxNbLevels; ++wordNum) {
     --nbRead;
@@ -73,14 +73,14 @@ int main(int argc, cstring argv[])
           if (nbRead > depth) {
             int nbEq = 0;
             while (nbEq < depth && (streq(words[nbEq].s, cmdWords[depth - nbEq]) ||
-                (words[nbEq].s[0] == '<' && words[nbEq].s[strlen(words[nbEq].s) - 1] == '>'))) {
+                (nbEq > 0 && words[nbEq].s[0] == '<' && words[nbEq].s[strlen(words[nbEq].s) - 1] == '>'))) {
               ++nbEq;
             }
             if (nbEq == depth) {
               done = true;
-              if (has_prefix(words[depth].s, "<fichier>")) {
-                // Par exemple après « load » ou « -output », on n'a pas une option mais un nom de fichier,
-                // donc on n'affiche rien (complétion par défaut)
+              if (streq(words[depth].s, "<fichier>")) {
+                // Par exemple après « load » ou « -output », on n'a pas une option mais un nom de fichier
+                printf("- %s\n", cmdWords[0]);
               } else if (has_prefix(words[depth].s, cmdWords[0]) && strchr(words[depth].s, '<') == NULL) {
                 // Option ou nom de graphe trouvé
                 printf("%s\n", words[depth].s);

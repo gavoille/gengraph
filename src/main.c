@@ -41,22 +41,22 @@ void ParseArgs(int begin, int end)
       } CASE_ARG("-xy") {
         ParseXYArgs();
       } else { // options qui requièrent un graphe sur la pile
-        bool hasGraph = CLI_Q.cur >= 1;
-        if (ParseQueryMiscOptions(CLI_Q.stack[CLI_Q.cur])) {
+        bool hasGraph = CLI.Qcur >= 1;
+        if (ParseQueryMiscOptions(CLI.Qstack[CLI.Qcur])) {
         } CASE_ARG("-check") {
           ParseCheckArgs();
-          ExecQuery(CLI_Q.stack[CLI_Q.cur]);
+          ExecQuery(CLI.Qstack[CLI.Qcur]);
           if (CHECK.G != NULL) { // un graphe a été fourni
             PrintGraph(CHECK.G);
             free_graph(CHECK.G), CHECK.G = NULL;
           }
-          --CLI_Q.cur;
+          --CLI.Qcur;
         } CASE_ARG("-algo") {
           ParseCheckArgs();
           if (CHECK.mode < CHECK_ALGO_SEPARATOR) {
             FatalError(GGERR_FOR_CHECK_NOT_FOR_ALGO, CLI.argv[CLI.argsStack[1]]);
           }
-          CLI_Q.stack[CLI_Q.cur] = ExecCheckAndGetGraph(CLI_Q.stack[CLI_Q.cur]);
+          CLI.Qstack[CLI.Qcur] = ExecCheckAndGetGraph(CLI.Qstack[CLI.Qcur]);
 
         } else if (ParseStackOptions()) {
         } else {
@@ -83,18 +83,18 @@ void ParseArgs(int begin, int end)
       }
       Q->gName = CLI.argv[CLI.argsStack[0]];
       if (!Q->isGroup) {
-        if (CLI_Q.cur + 1 >= Q_STACK_LEN) {
+        if (CLI.Qcur + 1 >= Q_STACK_LEN) {
           FatalError(GGERR_QUERY_STACK_FULL, CLI.argsStack[0], CLI.argv[CLI.argsStack[0]]);
         }
-        ++CLI_Q.cur;
-        CLI_Q.stack[CLI_Q.cur] = Q;
+        ++CLI.Qcur;
+        CLI.Qstack[CLI.Qcur] = Q;
       } else {
         Q->adj(Q);
-        if (CLI_Q.cur + Q->QparamLen >= Q_STACK_LEN) {
+        if (CLI.Qcur + Q->QparamLen >= Q_STACK_LEN) {
           FatalError(GGERR_QUERY_STACK_FULL, CLI.argsStack[0], CLI.argv[CLI.argsStack[0]]);
         }
-        memcpy(CLI_Q.stack + CLI_Q.cur + 1, Q->Qparam, Q->QparamLen * sizeof(*CLI_Q.stack));
-        CLI_Q.cur += Q->QparamLen;
+        memcpy(CLI.Qstack + CLI.Qcur + 1, Q->Qparam, Q->QparamLen * sizeof(*CLI.Qstack));
+        CLI.Qcur += Q->QparamLen;
         free(Q->Qparam), Q->Qparam = NULL;
         Q->QparamLen = 0;
         free_query(Q);
@@ -138,21 +138,21 @@ int main(int argc, cstring argv[])
     Q->adj = &ring;
     Q->param[0] = Q->param[1] = 0;
     Q->genProd = 0;
-    CLI_Q.cur = 0;
-    CLI_Q.stack[CLI_Q.cur] = Q;
+    CLI.Qcur = 0;
+    CLI.Qstack[CLI.Qcur] = Q;
   }
 
   ParseArgs(1, CLI.argc);
 
-  if (CLI_Q.cur == 1) {
-    ExecQuery(CLI_Q.stack[CLI_Q.cur]);
+  if (CLI.Qcur == 1) {
+    ExecQuery(CLI.Qstack[CLI.Qcur]);
   } else if (SETT.format == F_simple) {
     ExecQueriesGroup((int[]){ 1 });
   } else {
-    for (int i = 1; i <= CLI_Q.cur; ++i) {
+    for (int i = 1; i <= CLI.Qcur; ++i) {
       if (i > 1) printf("\n");
-      ExecQuery(CLI_Q.stack[i]);
+      ExecQuery(CLI.Qstack[i]);
     }
   }
-  free_query(CLI_Q.stack[0]);
+  free_query(CLI.Qstack[0]);
 }

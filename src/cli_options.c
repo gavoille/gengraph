@@ -3,11 +3,12 @@
 #include "graph_output.h"
 #include "check.h"
 #include "color.h"
+#include "cli_manual.h"
 
 #include <ctype.h>
 
 
-cli_queries_data CLI_Q = { .cur = -1 }; // cur est en fait mis à 0 au début de main()
+cli_data CLI = { .Qcur = -1 }; // Qcur est en fait mis à 0 au début de main()
 
 
 extern inline void CheckProba(double p);
@@ -50,7 +51,7 @@ bool ParseMiscOptions(void)
   // Contrôle du flux d'instructions
   } CASE_ARG("-while") {
     cstring label = NextArg("étiquette");
-    if (CLI_Q.cur > 0 && CallCurTest(CLI_Q.stack[CLI_Q.cur])) {
+    if (CLI.Qcur > 0 && CallCurTest(CLI.Qstack[CLI.Qcur])) {
       CLI.curArgNum = GetLabelPos(label) - 1;
     }
   } CASE_ARG("-n-times") {
@@ -75,7 +76,7 @@ bool ParseMiscOptions(void)
 
   // Affichage d'informations
   } CASE_ARG("-print") {
-    printf("%s\n", NextArg("texte"));
+    printf("%s\n", cli_preprocessor(NextArg("texte")).s);
 
   // Réglages pour la génération des graphes
   } CASE_ARG("-seed") {
@@ -101,6 +102,7 @@ bool ParseMiscOptions(void)
   // Réglages pour l'analyse des graphes
   } CASE_ARG("-prop") {
     cstring propName = NextArg("propriété");
+    CheckHelp(1);
     if (!streq(propName, "prop")) {
       int i = 0;
       while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, propName)) ++i;
@@ -306,7 +308,7 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void
   sauf si le chemin de destination est « - ».
 */
 {
-  if (CLI_Q.cur < 1) { // avant d'écrire dans un fichier, on vérifie qu'on a vraiment un graphe
+  if (CLI.Qcur < 1) { // avant d'écrire dans un fichier, on vérifie qu'on a vraiment un graphe
     FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
   }
   int oldStdout = streq(filename, "-") ? STDOUT_FILENO : dup(STDOUT_FILENO);
@@ -317,8 +319,8 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void
     close(fd);
   }
   if (execQueryFunc == NULL) {
-    ExecQuery(CLI_Q.stack[CLI_Q.cur]);
-    --CLI_Q.cur;
+    ExecQuery(CLI.Qstack[CLI.Qcur]);
+    --CLI.Qcur;
   } else {
     (*execQueryFunc)(arg);
   }
@@ -335,12 +337,12 @@ void ExecQueriesShift(void * arg)
   en décalant chaque fois les numéros de sommets pour obtenir une somme de graphes.
 */
 {
-  int firstQ = *(int *)arg, lastQ = CLI_Q.cur;
-  for (CLI_Q.cur = firstQ; CLI_Q.cur <= lastQ; ++CLI_Q.cur) {
-    ExecQuery(CLI_Q.stack[CLI_Q.cur]);
+  int firstQ = *(int *)arg, lastQ = CLI.Qcur;
+  for (CLI.Qcur = firstQ; CLI.Qcur <= lastQ; ++CLI.Qcur) {
+    ExecQuery(CLI.Qstack[CLI.Qcur]);
     SETT.shift += GRAPH.NF;
   }
-  CLI_Q.cur = firstQ - 1;
+  CLI.Qcur = firstQ - 1;
 }
 
 void ExecQueriesGroup(void * arg)
@@ -350,19 +352,19 @@ void ExecQueriesGroup(void * arg)
   remplacés par le premier identifiant libre dans le groupe.
 */
 {
-  int firstQ = *(int *)arg, lastQ = CLI_Q.cur, nbQ = lastQ - firstQ + 1;
+  int firstQ = *(int *)arg, lastQ = CLI.Qcur, nbQ = lastQ - firstQ + 1;
   bool usedIds[nbQ];
   memset(usedIds, 0, sizeof(usedIds));
-  for (CLI_Q.cur = firstQ; CLI_Q.cur <= lastQ; ++CLI_Q.cur) {
-    int id = CLI_Q.stack[CLI_Q.cur]->id;
+  for (CLI.Qcur = firstQ; CLI.Qcur <= lastQ; ++CLI.Qcur) {
+    int id = CLI.Qstack[CLI.Qcur]->id;
     if (0 <= id && id < nbQ) usedIds[id] = true;
   }
   int id = 0;
-  for (CLI_Q.cur = firstQ; CLI_Q.cur <= lastQ; ++CLI_Q.cur) {
-    if (CLI_Q.cur > firstQ) {
+  for (CLI.Qcur = firstQ; CLI.Qcur <= lastQ; ++CLI.Qcur) {
+    if (CLI.Qcur > firstQ) {
       printf("\n");
     }
-    query * Q = CLI_Q.stack[CLI_Q.cur];
+    query * Q = CLI.Qstack[CLI.Qcur];
     if (Q->id < 0) {
       while (usedIds[id]) ++id;
       Q->id = id;
@@ -371,7 +373,7 @@ void ExecQueriesGroup(void * arg)
     printf("[%d] ", Q->id);
     ExecQuery(Q);
   }
-  CLI_Q.cur = firstQ - 1;
+  CLI.Qcur = firstQ - 1;
 }
 
 
@@ -397,64 +399,64 @@ bool ParseStackOptions(void)
 
   // Manipulation de la pile
   } CASE_ARG("-forget-ids") {
-    for (int i = 1; i <= CLI_Q.cur; ++i) {
-      CLI_Q.stack[i]->id = -1;
+    for (int i = 1; i <= CLI.Qcur; ++i) {
+      CLI.Qstack[i]->id = -1;
     }
   } CASE_ARG("-discard") {
-    free_query(CLI_Q.stack[CLI_Q.cur]);
-    --CLI_Q.cur;
+    free_query(CLI.Qstack[CLI.Qcur]);
+    --CLI.Qcur;
   } CASE_ARG("-dup") {
-    ++CLI_Q.cur;
-    if (CLI_Q.cur >= Q_STACK_LEN) {
+    ++CLI.Qcur;
+    if (CLI.Qcur >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, CLI.curArgNum, CLI.curArg);
     }
-    CLI_Q.stack[CLI_Q.cur] = clone_query(CLI_Q.stack[CLI_Q.cur - 1]);
-    CLI_Q.stack[CLI_Q.cur]->id = -1;
+    CLI.Qstack[CLI.Qcur] = clone_query(CLI.Qstack[CLI.Qcur - 1]);
+    CLI.Qstack[CLI.Qcur]->id = -1;
   } CASE_ARG_IN("-sort", "-sort-inv") {
-    struct qval { int val; int index; } vals[CLI_Q.cur];
-    for (int i = 1; i <= CLI_Q.cur; ++i) {
-      vals[i - 1] = (struct qval){ SETT.prop.prop(CLI_Q.stack[i]), i };
+    struct qval { int val; int index; } vals[CLI.Qcur];
+    for (int i = 1; i <= CLI.Qcur; ++i) {
+      vals[i - 1] = (struct qval){ SETT.prop.prop(CLI.Qstack[i]), i };
     }
     QSORT(vals, ARRAY_SIZE(vals), CLI.curArg[STRING_LEN("-sort")] == '\0' ? fcmp_int : fcmp_int_inv);
-    query * stack[CLI_Q.cur];
-    memcpy(stack, CLI_Q.stack + 1, sizeof(stack));
+    query * stack[CLI.Qcur];
+    memcpy(stack, CLI.Qstack + 1, sizeof(stack));
     for (int i = 0; i < ARRAY_SIZE(vals); ++i) {
-      CLI_Q.stack[i + 1] = stack[vals[i].index - 1];
+      CLI.Qstack[i + 1] = stack[vals[i].index - 1];
     }
   } CASE_ARG("-extract") {
-    int i = CLI_Q.cur;
-    while (!CallCurTest(CLI_Q.stack[i])) {
+    int i = CLI.Qcur;
+    while (!CallCurTest(CLI.Qstack[i])) {
       --i;
       if (i <= 0) FatalError(GGERR_NO_MATCHING_QUERY, "-extract", CLI.curArgNum, SETT.tests[SETT.curTest].name);
     }
-    query * Q = CLI_Q.stack[i];
-    for (; i < CLI_Q.cur; ++i) {
-      CLI_Q.stack[i] = CLI_Q.stack[i + 1];
+    query * Q = CLI.Qstack[i];
+    for (; i < CLI.Qcur; ++i) {
+      CLI.Qstack[i] = CLI.Qstack[i + 1];
     }
-    CLI_Q.stack[CLI_Q.cur] = Q;
+    CLI.Qstack[CLI.Qcur] = Q;
   } CASE_ARG("-extract-all") {
-    query * winners[CLI_Q.cur];
+    query * winners[CLI.Qcur];
     int j = 0;
-    for (int i = 1; i <= CLI_Q.cur; ++i) {
-      if (CallCurTest(CLI_Q.stack[i])) {
-        winners[i - j - 1] = CLI_Q.stack[i];
+    for (int i = 1; i <= CLI.Qcur; ++i) {
+      if (CallCurTest(CLI.Qstack[i])) {
+        winners[i - j - 1] = CLI.Qstack[i];
       } else {
         ++j;
-        CLI_Q.stack[j] = CLI_Q.stack[i];
+        CLI.Qstack[j] = CLI.Qstack[i];
       }
     }
-    for (int i = j + 1; i <= CLI_Q.cur; ++i) {
-      CLI_Q.stack[i] = winners[i - j - 1];
+    for (int i = j + 1; i <= CLI.Qcur; ++i) {
+      CLI.Qstack[i] = winners[i - j - 1];
     }
   } CASE_ARG("-filter") {
     int j = 0;
-    for (int i = 1; i <= CLI_Q.cur; ++i) {
-      if (CallCurTest(CLI_Q.stack[i])) {
+    for (int i = 1; i <= CLI.Qcur; ++i) {
+      if (CallCurTest(CLI.Qstack[i])) {
         ++j;
-        CLI_Q.stack[j] = CLI_Q.stack[i];
+        CLI.Qstack[j] = CLI.Qstack[i];
       }
     }
-    CLI_Q.cur = j;
+    CLI.Qcur = j;
 
   // Exécution de requête
   } CASE_ARG("-output") {
@@ -462,13 +464,13 @@ bool ParseStackOptions(void)
   } CASE_ARG("-output-sum") {
     int nb; NextArg("n", "%d", &nb);
     cstring filename = NextArg("fichier");
-    int firstQ = max(1, CLI_Q.cur - nb + 1); // de cet indice jusqu'au sommet
+    int firstQ = max(1, CLI.Qcur - nb + 1); // de cet indice jusqu'au sommet
     ExecQueryWrapped(filename, &ExecQueriesShift, &firstQ); // modifie SETT.shift
     SETT.shift = 0;
   } CASE_ARG("-output-group") {
     int nb; NextArg("n", "%d", &nb);
     cstring filename = NextArg("fichier");
-    int firstQ = max(1, CLI_Q.cur - nb + 1); // de cet indice jusqu'au sommet
+    int firstQ = max(1, CLI.Qcur - nb + 1); // de cet indice jusqu'au sommet
     ExecQueryWrapped(filename, &ExecQueriesGroup, &firstQ);
 
   // Raccourcis
@@ -493,11 +495,11 @@ bool ParseStackOptions(void)
 
   } CASE_ARG("-maincc") { // -algo maincc -fast
     CHECK.mode = CHECK_MAINCC;
-    query * Q = CLI_Q.stack[CLI_Q.cur];
+    query * Q = CLI.Qstack[CLI.Qcur];
     Q->genProd = GENPROD_MEM;
     Q = ExecCheckAndGetGraph(Q);
     Q->genMode = GENMODE_LIST;
-    CLI_Q.stack[CLI_Q.cur] = Q;
+    CLI.Qstack[CLI.Qcur] = Q;
 
   } else {
     return false; // aucune option correspondante

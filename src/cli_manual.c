@@ -4,7 +4,7 @@
 /*
   Pour le formatage
   -----------------
-  En C, \e ne marche pas, il faut utiliser \33.
+  En C, \e n'est pas standard, il faut utiliser \33.
 
   Effacer :
     \ec   -> réinitialiser (effacer) complètement la console (comme clear)

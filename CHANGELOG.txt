@@ -71,7 +71,7 @@ HISTORIQUE
       - Nouvelles options : ``[[-vcolor]] degm/list/randg``, ``[[-xy]] unique/permutation``,
         [[``-check bfs``]], ``-algo iso/sub``.
       - L'option [[``-xy round <p>``]] admet des valeurs négatives pour p.
-      - Le graphe ``[[load]] <fichier>`` et l'option ``[[-xy load]] <fichier>``
+      - Le graphe [[``load <fichier>``]] et l'option [[``-xy load <fichier>``]]
         prennent en charge la lecture à partir de l'entrée standard (en
         donnant ``-`` comme nom de fichier), la lecture de famille de graphes,
         et les commentaires.

@@ -95,8 +95,8 @@ bool qtest_iso(query * Q, void * data)
 
 bool qtest_unique(query * Q, void * data)
 {
-  for (int i = 1; i <= CLI_Q.cur && CLI_Q.stack[i] != Q; ++i) {
-    int * P = Isomorphism(Q->G, CLI_Q.stack[i]->G);
+  for (int i = 1; i <= CLI.Qcur && CLI.Qstack[i] != Q; ++i) {
+    int * P = Isomorphism(Q->G, CLI.Qstack[i]->G);
     if (P != NULL) {
       free(P);
       return false;

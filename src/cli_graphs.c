@@ -39,14 +39,14 @@ typedef struct {
 
 static void PutQueriesInQuery(query * Q, int n)
 {
-  if (n > CLI_Q.cur) FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, n, CLI_Q.cur);
+  if (n > CLI.Qcur) FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, n, CLI.Qcur);
   ALLOC(Q->Qparam, n);
-  int firstQ = CLI_Q.cur - n + 1;
+  int firstQ = CLI.Qcur - n + 1;
   for (int i = 0; i < n; ++i) {
-    Q->Qparam[i] = CLI_Q.stack[firstQ + i];
+    Q->Qparam[i] = CLI.Qstack[firstQ + i];
   }
   Q->QparamLen = n;
-  CLI_Q.cur = firstQ - 1;
+  CLI.Qcur = firstQ - 1;
 }
 
 

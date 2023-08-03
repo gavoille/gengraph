@@ -25,12 +25,13 @@ int graphop_accessible(query * Q)
   switch (Q->code) {
   case QUERY_INIT: {
     int k = Q->param[0];
+    if (graphopaux(Q) != 0) return 1;
+    if (QueryCall(subQ, GRAPH) != 0) {
+      if (Q->error != GGERR_NOTHING) return 1;
+      FatalError(GGERR_NO_FAST_VARIANT, subQ->gName);
+    }
     for (int pi = 1; pi <= k; ++pi) {
       if (Q->param[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param[0]);
-    }
-    if (graphopaux(Q) != 0) return 1;
-    if (QueryCall(subQ, GRAPH) != 0) return 1;
-    for (int pi = 1; pi <= k; ++pi) {
       if (Q->param[pi] >= subQ->n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
     if (!Q->directed) MakeGraphSym(subQ->G);

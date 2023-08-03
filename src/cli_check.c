@@ -93,9 +93,9 @@ static void ParseRoutingArgs(void)
 
 static void PutCheckConfig(CheckConfig conf)
 {
-  if (conf.nbGraphs > 0 && conf.nbGraphs >= CLI_Q.cur) {
+  if (conf.nbGraphs > 0 && conf.nbGraphs >= CLI.Qcur) {
     // si conf.nbGraphs vaut 0, c'est peut-être « -check routing cluster ? » par exemple, qui est toujours valide
-    FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, conf.nbGraphs + 1, CLI_Q.cur);
+    FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, conf.nbGraphs + 1, CLI.Qcur);
   }
 
   CHECK.mode = conf.value;
@@ -103,20 +103,20 @@ static void PutCheckConfig(CheckConfig conf)
   ALLOC(CHECK.param, conf.nbInts + conf.nbGraphs);
   int paramNum = 0;
   for (int intNum = 0; intNum < conf.nbInts; ++intNum) {
-    NextArg("k, n, x ou y", "%d", &CHECK.param[paramNum].i);
+    NextArg("entier", "%d", &CHECK.param[paramNum].i);
     ++paramNum;
   }
   for (int graphNum = 0; graphNum < conf.nbGraphs; ++graphNum) {
-    query * Q = CLI_Q.stack[CLI_Q.cur];
+    query * Q = CLI.Qstack[CLI.Qcur];
     GenQueryGraph(Q);
     CHECK.param[paramNum].G = Q->G;
     Q->G = NULL;
     free_query(Q);
-    --CLI_Q.cur;
+    --CLI.Qcur;
     ++paramNum;
   }
 
-  query * Q = CLI_Q.stack[CLI_Q.cur];
+  query * Q = CLI.Qstack[CLI.Qcur];
   Q->genProd |= GENPROD_MEM;
   if (conf.noOutput || conf.value > CHECK_ALGO_SEPARATOR) {
     Q->genProd &= ~GENPROD_OUTPUT;

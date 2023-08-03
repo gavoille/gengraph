@@ -174,13 +174,10 @@ bool get_option_case(OptionCasesState * state)
   OptionCasesStatePos * initial_pos = &state->next_pos_stack[state->stack_len];
   int initial_depth = initial_pos->depth, depth = initial_depth, taken_depth = depth,
     pos_out = initial_pos->out;
-  if (state->stack_len == 0) {
-    initial_pos->depth = -1;
-  }
   if (pos_out > 0 && out_text[pos_out - 1] == '\0') {
     out_text[pos_out - 1] = ' ';
   }
-  cstring const opening_par = state->remove_vals ? "[(<" : "[(", closing_par = state->remove_vals ? ">)]" : ")]";
+  cstring const * brackets = state->canonical ? (cstring const[]){ "[(<", ">)]" } : (cstring const[]){ "[(", ")]" };
   for (int pos_in = initial_pos->in; in_text[pos_in] != '\0'; ++pos_in) {
     char in_crt = in_text[pos_in];
     if (isspace(in_crt)) {
@@ -202,12 +199,13 @@ bool get_option_case(OptionCasesState * state)
         out_text[pos_out] = ' ';
         ++pos_out;
       }
-    } else if (strchr(opening_par, in_crt) != NULL) {
+    // Ce qui suit est un fouillis qui ne gère même pas bien tous les cas
+    } else if (strchr(brackets[0], in_crt) != NULL) {
       if (taken_depth == depth) {
         if (in_crt == '[') {
           OptionCasesStatePos * next_pos = &state->next_pos_stack[state->stack_len];
           next_pos[1] = *next_pos;
-          next_pos->in = pos_in + 1;
+          next_pos->in = pos_in + 1; // Prépare pour [a], mais continue comme si [a|b]
           next_pos->out = pos_out;
           next_pos->depth = depth + 1;
           ++state->stack_len;
@@ -217,16 +215,20 @@ bool get_option_case(OptionCasesState * state)
         }
       }
       ++depth;
-    } else if (strchr(closing_par, in_crt) != NULL) {
+    } else if (strchr(brackets[1], in_crt) != NULL) {
       --depth;
-      if (taken_depth > depth) {
+      if (taken_depth > depth) { // Cas [a] (par opposition à [a|b])
         if (taken_depth > initial_depth) {
           while (state->next_pos_stack[state->stack_len - 1].depth > taken_depth) {
             --state->stack_len;
           }
           OptionCasesStatePos * next_pos = &state->next_pos_stack[state->stack_len - 1];
-          pos_out = next_pos->out - (next_pos->out > 0 && out_text[next_pos->out - 1] == ' ' ? 1 : 0);
+          bool space_before = out_text[next_pos->out - 1] == ' ';
+          pos_out = next_pos->out - (next_pos->out > 0 && space_before ? 1 : 0);
           next_pos->depth = depth + 1;
+          if (state->canonical && space_before) {
+            --state->stack_len;
+          }
         } else {
           --initial_depth;
         }
@@ -241,19 +243,18 @@ bool get_option_case(OptionCasesState * state)
         next_pos->in = pos_in + 1;
         next_pos->depth = depth;
         if (state->stack_len > 0 && next_pos[-1].out > next_pos->out) {
+          // Essaie de limiter les mauvais résultats avec les imbrications du style [a|b-[c|d]|e]
           OptionCasesStatePos next_pos2 = next_pos[-1];
           next_pos[-1] = *next_pos;
           *next_pos = next_pos2;
         }
         ++state->stack_len;
         --taken_depth;
-      } else if (has_prefix(in_text + pos_in, "...")) {
+      } else if (has_prefix(in_text + pos_in, "...") || has_prefix(in_text + pos_in, "…")) {
         if (pos_out > 0 && out_text[pos_out - 1] == ' ') {
           --pos_out;
-          break;
-        } else {
-          return get_option_case(state);
         }
+        break;
       } else {
         out_text[pos_out] = in_crt;
         ++pos_out;
@@ -261,20 +262,15 @@ bool get_option_case(OptionCasesState * state)
     }
   }
   out_text[pos_out] = '\0';
+  if (state->stack_len == 0) {
+    initial_pos->depth = -1;
+  }
   if (state->spaces2us) {
     InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
     parser_buf out_buf = replace_all(out_text, &id_repl_data);
     strcpy(out_text, out_buf.s);
   }
   return true;
-}
-
-parser_buf gen_id(cstring text)
-{
-  parser_buf in_buf = replace_all(text, &remove_delimiters), out_buf;
-  OptionCasesState state = { in_buf.s, out_buf.s, .remove_vals = true, .spaces2us = true };
-  get_option_case(&state);
-  return out_buf;
 }
 
 

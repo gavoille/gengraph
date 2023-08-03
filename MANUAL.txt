@@ -743,8 +743,7 @@ OPTIONS
             distribution de profondeur des sommets.
 
 ....     ``-check deg``
-....     ``-check edge``
-....     ``-check edges``
+....     ``-check edge[s]``
 
             Affiche la distribution des degrés et le nombre d'arêtes du
             graphe.
@@ -2245,8 +2244,9 @@ OPTIONS
 ....  ``-print <texte>``
 
          Affiche ``texte`` sur la sortie standard, et revient à la ligne.
+         Le même formatage que dans le manuel peut être utilisé.
 
-         Ex : gengraph -print 'Voici un cycle à 10 sommets.' cycle 10 -visu
+         Ex : gengraph -print 'Voici un cycle à 10 sommets (``cycle 10``).' cycle 10 -visu
 
 ....  ``-chrono``
 
@@ -4824,6 +4824,10 @@ GRAPHES
          l'identifiant se trouve dans l'ensemble {u_1,…,u_n}. Dans un
          graphe non orienté, il s'agit des composantes connexes
          contenant ces sommets.
+
+         Ce graphe est obtenu en parcourant la liste d'adjacence du
+         graphe absorbé. Ce dernier doit donc disposer d'une variante
+         [[``-fast``]] ou, à défaut, être généré avec [[``-gen``]].
 
          Si le graphe absorbé ne nomme pas lui-même ses sommets
          (``[[-label]] 2``), ce graphe leur donne comme nom leur

@@ -45,7 +45,7 @@ typedef struct { int in, out, depth; } OptionCasesStatePos;
 typedef struct {
   cstring in_text;
   string out_text;
-  bool remove_vals, spaces2us;
+  bool canonical, spaces2us;
   OptionCasesStatePos next_pos_stack[10];
   int stack_len;
 } OptionCasesState;
@@ -81,7 +81,6 @@ int replace(ReplacementState * state, ReplacementData const * data);
 parser_buf replace_all(cstring text, ReplacementData const * data);
 
 bool get_option_case(OptionCasesState * state);
-parser_buf gen_id(cstring text);
 
 
 void trim_linefeed(string line);

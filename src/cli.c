@@ -1,9 +1,7 @@
 #include "cli.h"
 #include "settings.h"
 #include "graph_output.h"
-
-
-cli_data CLI = {};
+#include "cli_options.h"
 
 
 cmd_string GetInvocationCmd(void)

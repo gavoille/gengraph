@@ -1,4 +1,4 @@
-#include "cli.h"
+#include "cli_options.h"
 #include "settings.h"
 #include "cli_manual.h"
 
@@ -169,7 +169,8 @@ void HelpOnSection(void)
 */
 {
   cmd_string headingToFind = GetCurInstrStr();
-  parser_buf idToFind = gen_id(headingToFind.s); // on filtre les titres avec gen_id() avant de les comparer
+  parser_buf idToFind;
+  get_option_case(&(OptionCasesState){ headingToFind.s, idToFind.s, .canonical = true, .spaces2us = SETT.htmlHelp });
   if (SETT.htmlHelp) {
     OpenHtmlHelp(idToFind.s);
   }
@@ -181,25 +182,27 @@ void HelpOnSection(void)
   long lastPos = 0, lastHeadingPos = -1;
   parser_buf line;
   while (fgets(line.s, BUF_LEN, manual) != NULL) {
-    if (has_prefix(line.s, heading_prefixes[headingLevel])) {
+    if (get_heading_level(line.s) == headingLevel && *get_hint_suffix(line.s) == '\0') {
       if (lastHeadingPos < 0) {
         lastHeadingPos = lastPos;
       }
       trim_linefeed(line.s);
-      parser_buf lineId = gen_id(line.s + prefixLen);
-      if (has_prefix(lineId.s, idToFind.s) && (lineId.s[idLen] == '\0' || lineId.s[idLen] == '_')) {
-        break;
+      parser_buf cleanLine = replace_all(line.s + prefixLen, &remove_delimiters), lineId;
+      OptionCasesState state = { cleanLine.s, lineId.s, .canonical = true };
+      while (get_option_case(&state)) {
+        if (has_prefix(lineId.s, idToFind.s) && (lineId.s[idLen] == '\0' || lineId.s[idLen] == ' ')) {
+          goto found;
+        }
       }
     } else {
       lastHeadingPos = -1;
     }
     lastPos = ftell(manual);
   }
-  if (lastHeadingPos < 0) {
-    fclose(manual);
-    Error(GGERR_HELP_SECTION_NOT_FOUND, headingToFind.s);
-    exit(EXIT_FAILURE);
-  }
+  fclose(manual);
+  FatalError(GGERR_HELP_SECTION_NOT_FOUND, headingToFind.s);
+
+found:
   printf("\n");
   print_manual_section(manual, lastHeadingPos);
   printf("\n");
@@ -312,8 +315,7 @@ void ListGraphs(void)
   }
   if (nbGraphs == 0) {
     fclose(manual);
-    Error(GGERR_NO_GRAPH_IN_MANUAL);
-    exit(EXIT_FAILURE);
+    FatalError(GGERR_NO_GRAPH_IN_MANUAL);
   }
   SetPrintToLess(manual);
   printf("%d graphes disponibles.\n", nbGraphs);

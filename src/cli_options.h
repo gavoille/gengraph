@@ -23,11 +23,21 @@
 
 
 typedef struct {
-  query * stack[Q_STACK_LEN]; // pile des graphes (ou des requêtes de graphes)
-  int cur; // numéro de l'élément actuel
-} cli_queries_data;
+  int argc; // accès global à argc et argv
+  cstring * argv;
 
-extern cli_queries_data CLI_Q;
+  int argsStackLen, argsStack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
+  int curArgNum; // paramètre en cours de traitement
+  cstring curArg;
+
+  int lastInstrPos; // position de la dernière instruction
+  int labelsPos[32]; // positions des étiquettes dans argv, pour -n-times
+
+  query * Qstack[Q_STACK_LEN]; // pile des graphes (ou des requêtes de graphes)
+  int Qcur; // numéro de l'élément actuel
+} cli_data;
+
+extern cli_data CLI;
 
 
 inline void CheckProba(double p)

@@ -101,38 +101,38 @@ static void PutTestConfig(TestConfig conf)
       ASSIGN_DATA(&test, new_intsel(conf.sel), &free_intsel);
       break;
     case PARAMS_GRAPH: {
-      if (1 > CLI_Q.cur) {
-        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 1, CLI_Q.cur);
+      if (1 > CLI.Qcur) {
+        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 1, CLI.Qcur);
       }
       struct test_data {
         graph * G;
         bool has;
       };
-      query * Q = CLI_Q.stack[CLI_Q.cur];
+      query * Q = CLI.Qstack[CLI.Qcur];
       GenQueryGraph(Q);
       NALLOCO(struct test_data, data, { Q->G, conf.has });
       Q->G = NULL;
       free_query(Q);
-      --CLI_Q.cur;
+      --CLI.Qcur;
       ASSIGN_DATA(&test, data, &free_one_graph);
     } break;
     case PARAMS_GRAPHS: {
       int n; NextArg("n", "%d", &n);
-      if (n > CLI_Q.cur) {
-        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, n, CLI_Q.cur);
+      if (n > CLI.Qcur) {
+        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, n, CLI.Qcur);
       }
       NALLOCO(graph_group, GG, { .n = n });
       ALLOC(GG->g, n);
-      int firstQ = CLI_Q.cur - n + 1;
+      int firstQ = CLI.Qcur - n + 1;
       for (int i = 0; i < n; ++i) {
-        query * Q = CLI_Q.stack[firstQ + i];
+        query * Q = CLI.Qstack[firstQ + i];
         GenQueryGraph(Q);
         GG->g[i].id = Q->id;
         GG->g[i].G = Q->G;
         Q->G = NULL;
         free_query(Q);
       }
-      CLI_Q.cur -= n;
+      CLI.Qcur -= n;
       ASSIGN_DATA(&test, GG, &free_graph_group_ptr);
     } break;
   }
@@ -189,8 +189,8 @@ void ParseTestArgs(void)
   TEST_ALIAS(same-id, same_id, (PARAMS_GRAPHS))
   TEST_CONF(iso, (PARAMS_GRAPHS))
   TEST_CONF(unique, (), {
-      for (int i = 1; i <= CLI_Q.cur; ++i) {
-        GenQueryGraph(CLI_Q.stack[i]);
+      for (int i = 1; i <= CLI.Qcur; ++i) {
+        GenQueryGraph(CLI.Qstack[i]);
       }
     })
   TEST_HAS_IS(minor)

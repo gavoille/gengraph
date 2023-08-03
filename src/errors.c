@@ -1,5 +1,4 @@
 #include "common.h"
-#include "cli.h"
 #include "cli_manual.h"
 
 
@@ -94,7 +93,7 @@ void Error(int errorCode, ...)
     [GGERR_NO_EDGE_IN_GRAPH] =
       "le graphe doit comporter au moins une arête.",
     [GGERR_NO_FAST_VARIANT] =
-      "la variante ``-fast`` n'est pas implémentée pour le graphe ''%s''.",
+      "le graphe ''%s'' n'a pas de variante ``-fast``.",
     [GGERR_INITONLY_WRONG_OPTION] =
       "l'option ``%s`` ne peut pas être appliquée à un graphe en mode « initialisation seulement ».",
     [GGERR_NONEXISTING_VERTEX] =

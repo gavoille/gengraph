@@ -28,7 +28,9 @@ parser_buf html_preprocessor(cstring text)
 
 parser_buf gen_html_id(cstring text)
 {
-  return escape_html(gen_id(text).s);
+  parser_buf buf1 = replace_all(text, &remove_delimiters), buf2;
+  get_option_case(&(OptionCasesState){ buf1.s, buf2.s, .canonical = true, .spaces2us = true });
+  return escape_html(buf2.s);
 }
 
 
@@ -45,19 +47,25 @@ void check_needs_close(bool * is_opened, cstring tag)
   }
 }
 
-void print_heading(FILE * input_file, int level, long pos_in_file)
+void print_heading(FILE * input_file, int level, long pos_in_file, cstring base_id)
 {
   cstring prefix = heading_prefixes[level];
   int prefix_len = heading_prefixes_len[level];
+  bool first_case = true;
   parser_buf line;
   fseek(input_file, pos_in_file, SEEK_SET);
-  fgets(line.s, BUF_LEN, input_file);
   while (fgets(line.s, BUF_LEN, input_file) != NULL && has_prefix(line.s, prefix) && none_of(line.s[prefix_len], " .") &&
       *get_hint_suffix(line.s) == '\0') {
     trim_linefeed(line.s);
-    parser_buf id = gen_html_id(line.s + prefix_len);
-    if (id.s[0] != '\0') {
-      printf("\n    <div id=\"%s\"></div>", id.s);
+    parser_buf id_in_buf = replace_all(line.s + prefix_len, &remove_delimiters), id_out_buf;
+    OptionCasesState state = { id_in_buf.s, id_out_buf.s, .canonical = true, .spaces2us = true };
+    while (get_option_case(&state)) {
+      parser_buf id = escape_html(id_out_buf.s);
+      if (first_case) {
+        first_case = false;
+      } else if (id.s[0] != '\0' && (base_id == NULL || !streq(id.s, base_id))) {
+        printf("\n    <div id=\"%s\"></div>", id.s);
+      }
     }
   }
   fseek(input_file, pos_in_file, SEEK_SET);
@@ -187,6 +195,9 @@ void print_toc(FILE * manual, FILE * history)
 
 void print_manual(FILE * manual)
 {
+  parser_buf ids_stack[heading_levels_nb + 1];
+  int ids_stack_len = 1;
+  ids_stack[0].s[0] = '\0';
   parser_buf line;
   bool in_par = false;
   long before_line = ftell(manual);
@@ -195,7 +206,13 @@ void print_manual(FILE * manual)
 
     if (heading_level > 0) {
       check_needs_close(&in_par, "p");
-      print_heading(manual, heading_level, before_line);
+      while (ids_stack_len < heading_level) {
+        ids_stack[ids_stack_len].s[0] = '\0';
+        ++ids_stack_len;
+      }
+      ids_stack[heading_level] = gen_html_id(line.s + heading_prefixes_len[heading_level]);
+      ids_stack_len = heading_level + 1;
+      print_heading(manual, heading_level, before_line, ids_stack[heading_level - 1].s);
 
     } else if (check_and_print_pre(manual, indent, line)) {
 
@@ -245,7 +262,7 @@ void print_manual(FILE * manual)
 
 void print_history(FILE * history)
 {
-  print_heading(history, 1, ftell(history));
+  print_heading(history, 1, ftell(history), NULL);
   parser_buf line;
   bool in_par = false, in_ul = false;
   while (fgets(line.s, BUF_LEN, history) != NULL) {

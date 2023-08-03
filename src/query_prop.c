@@ -5,7 +5,7 @@
 
 
 static int qprop_stack(query * Q)
-{ return CLI_Q.cur; }
+{ return CLI.Qcur; }
 
 
 static int qprop_id(query * Q)
