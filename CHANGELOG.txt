@@ -444,7 +444,6 @@ HISTORIQUE
         uniforme.
       • Correction du graphe ''parapluie'' qui n'acceptait aucun paramètre.
       • Ajout du graphe ''triangle'' et du synonyme ''complete (= clique)''.
-      • Ajout des groupes de graphes ''load+'' et ''load-str+''.
       • Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]],
         contenant ''accessible*'', ''not*'', ''not-wl*'', ''transpose*'',
         ''sum*'' et ''union*''. Ils sont destinés à remplacer les options
@@ -452,21 +451,14 @@ HISTORIQUE
       • Ajout de variantes [[``-fast``]] pour les graphes ''ring'' et
         ''grid''.
 
-      Options :
-      • Nouvelles options : [[``-algo``]], [[``-chrono``]], [[``-chrono-reset``]],
-        [[``-discard``]], [[``-dup``]], [[``-extract``]], [[``-extract-all``]],
-        [[``-forget-ids``]], [[``-gen[c]``]], [[``-id``]], [[``-n-times``]],
-        [[``-output``]], [[``-output-group``]], [[``-output-sum``]],
-        [[``-print``]], [[``-print-prop``]], [[``-print-test``]], [[``-prop``]],
-        [[``-quit``]], [[``-sort[-inv]``]], [[``-test``]], [[``-while``]].
+      Algorithmes :
+      • Nouvelles options : [[``-algo``]],  [[``-extract``]],
+        [[``-extract-all``]],  [[``-print-prop``]], [[``-print-test``]],
+        [[``-prop``]], [[``-sort[-inv]``]], [[``-test``]], [[``-while``]].
       • L'option [[``-filter``]] est modifiée pour utiliser et affecter la
         nouvelle pile, et reposer sur les options génériques [[``-test``]]
         et [[``-prop``]]. Elle ne permet plus d'afficher les valeurs, ce qui
         est maintenant le rôle de l'option [[``-print-prop``]].
-      • Restauration des options [[``-star``]] et [[``-apex``]] désactivées
-        depuis la v4.5.
-      • Suppression de l'option ``-shift`` (rendue obsolète par ``sum*`` et
-        ``-output-sum``).
       • [[``-algo simplify``]], [[``-algo maincc``]], [[``-algo subdiv``]] et
         [[``-algo prune``]] supplantent les options de [[``-check``]] du même
         nom pour plus de fonctionnalités (il demeure possible de les utiliser
@@ -480,9 +472,18 @@ HISTORIQUE
       • Suppression de ``-check radius/diameter/girth`` qui n'apportent rien
         par rapport à la combinaison ``-prop ... -print-prop`` équivalente.
       • Nouvel algorithme : [[``-algo linegraph``]].
-      • L'option [[``-list``]] affiche maintenant aussi les options, mais
-        est complétée par les options [[``-list-options``]] et
-        [[``-list-graphs``]].
+      • Les « intervalles » de ``-test`` sont maintenant appelés
+        « sélecteurs ». Le code ``t`` est remplacé par ``+``, et les
+        nouveaux codes ``%x``, ``%x=y`` et ``x^`` ont été ajoutés.
+
+      Options diverses :
+      • Nouvelles options : [[``-chrono``]], [[``-chrono-reset``]],
+        [[``-discard``]], [[``-dup``]], [[``-forget-ids``]], [[``-gen[c]``]],
+        [[``-id``]], [[``-n-times``]], [[``-print``]], [[``-quit``]],
+      • Restauration des options [[``-star``]] et [[``-apex``]] désactivées
+        depuis la v4.5.
+      • Suppression de l'option ``-shift`` (rendue obsolète par ''sum*'' et
+        ``-output-sum``).
 
       Formats :
       • ''load'' lit maintenant correctement tous les graphes sur l'entrée
@@ -491,6 +492,10 @@ HISTORIQUE
         en paramètre.
         Ex : echo "0-1-(2 3) 4-5" | gengraph load -
              gengraph load-str "0-1-(2 3) 4-5"
+      • Des groupes de graphes peuvent être directement chargés avec
+        ''load+'' et ''load-str+''.
+      • Nouvelles options pour l'écriture de graphes : [[``-output``]],
+        [[``-output-group``]], [[``-output-sum``]].
       • Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
       • Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a de nouveaux alias :
@@ -524,15 +529,18 @@ HISTORIQUE
       • L'aide intégrée et l'aide HTML utilisent un noyau commun en
         langage C pour l'analyse et le traitement.
       • Ajout de couleurs dans l'aide intégrée.
-      • L'aide intégrée ne fait plus appel à ``sed``, ``grep``, ``awk``,
-        ``sort`` et ``more``.
-      • L'aide intégrée tente d'invoquer ``less`` la plupart du temps,
-        sans le requérir.
-      • Si un paramètre est manquant ou n'a pas le format (en particulier
-        lorsqu'un nombre est attendu), cela est signalé comme une erreur,
-        le nom du paramètre dans l'aide est indiqué, et la section
-        correspondante de l'aide est affichée.
-      • La nouvelle option [[``-html``]] permet d'invoquer l'aide HTML
+      • L'aide intégrée ne fait plus appel aux programmes ``sed``,
+        ``grep``, ``awk``, ``sort`` et ``more``.
+      • L'aide intégrée tente d'invoquer le programme ``less`` la plupart
+        du temps, sans le requérir.
+      • L'option [[``-list``]] affiche maintenant aussi les options, mais
+        est complétée par les options [[``-list-options``]] et
+        [[``-list-graphs``]].
+      • Si un paramètre est manquant ou n'a pas le bon format (en
+        particulier lorsqu'un nombre est attendu), cela est signalé comme
+        une erreur, le nom du paramètre dans l'aide est indiqué, et la
+        section correspondante de l'aide est affichée.
+      • La nouvelle option [[``-html``]] permet de solliciter l'aide HTML
         au lieu de l'aide intégrée.
       • Ajout d'un sommaire dans l'aide HTML.
       • Ajout de formatage et de liens dans l'aide HTML.

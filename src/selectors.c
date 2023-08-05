@@ -7,6 +7,7 @@ enum {
   SEL_GT,    // >x
   SEL_RANGE, // x-y
   SEL_CONGR, // %x=y
+  SEL_POWER, // x^
 };
 
 typedef struct {
@@ -54,13 +55,14 @@ intsel_t * new_intsel(cstring desc)
     #define TEST1(format, type, ...) TEST(format, type, (&vals[0]), __VA_ARGS__)
     #define TEST2(format, type, ...) TEST(format, type, (&vals[0], &vals[1]), __VA_ARGS__)
     if (false);
+    TEST1("%d", EQ)
     TEST1("=%d", EQ)
     TEST1("<%d", LT)
     TEST1(">%d", GT)
     TEST2("%d -%d", RANGE)
     TEST2("%%%d=%d", CONGR, { if (vals[0] != 0) vals[1] = (vals[1] % vals[0] + vals[0]) % vals[0]; })
     TEST1("%%%d", CONGR, { vals[1] = 0; })
-    TEST1("%d", EQ)
+    TEST1("%d^", POWER)
     else noMatch = true;
     if (noMatch || (comp->type == SEL_CONGR && vals[0] == 0)) {
       char compDesc2[compLen + 1];
@@ -100,6 +102,12 @@ bool IntSelMatch(intsel_t const * sel, int nb)
     MATCH(GT, nb > vals[0])
     MATCH(RANGE, vals[0] <= nb && nb <= vals[1])
     MATCH(CONGR, nb % vals[0] == vals[1])
+    case SEL_POWER: {
+      int const base = vals[0], limit = INT_MAX / base;
+      int power = 1;
+      while (power < nb && power <= limit) power *= base;
+      if (nb == power) return true;
+    } break;
     #undef MATCH
     }
   }
@@ -126,6 +134,7 @@ void IntSelWriteDesc(intsel_t const * sel, string buf)
       CASE(GT, ">%d")
       CASE(RANGE, "%d-%d")
       CASE(CONGR, vals[1] == 0 ? "%%%d" : "%%%d=%d")
+      CASE(POWER, "%d^")
       #undef CASE
       }
     }

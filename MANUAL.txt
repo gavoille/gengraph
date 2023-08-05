@@ -1480,12 +1480,13 @@ OPTIONS
          des ``,`` (interprétées comme « ou »), respectant l'un de ces
          formats (avec ``x`` et ``y`` entiers) :
 
-            • ``=x`` ou ``x``  →  égal à x
+            • ``x`` ou ``=x``  →  égal à x
             • ``<x``       →  inférieur à x
             • ``>x``       →  supérieur à x
             • ``x-y``      →  dans l'intervalle [x ; y]
             • ``%x``       →  divisible par x
             • ``%x=y``     →  congru à y modulo x
+            • ``x^``       →  égal à une puissance de x
 
          Ex : gengraph … -test order '5,7-13,>100' -filter
               gengraph … -test vertex 5-10 -filter @1 \
@@ -4460,7 +4461,7 @@ GRAPHES
 
 ....  ''arytree h k r (= ringarytree h k r 0)''
 
-         Arbre complet de hauteur h où chaque nœud interne à exactement
+         Arbre complet de hauteur h où chaque nœud interne a exactement
          k fils, la racine étant de degré r.
 
 ....  ''rbinary n (= rarytree n 2 0)''
