@@ -5,7 +5,7 @@ text_processor escape_html, gen_html_id;
 
 
 static InitReplacementData(delimiters, (
-    { "``", "<code>", "</code>" }, { "''", "<span class=\"graphName\">", "</span>" },
+    { "``", "<code>", "</code>" }, { "''", "", "" },
     { "^^", "<sup>", "</sup>" }, { ",,", "<sub>", "</sub>" },
     { "*'*", "<strong>", "</strong>" }, { "/'/", "<em>", "</em>" }, { "+'+", "<big>", "</big>" },
     { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" },
@@ -14,6 +14,8 @@ static InitReplacementData(delimiters, (
     { "[[", "<a href=\"#%s\">", "</a>", &gen_html_id }, { "]]" },
   ), "\\", &escape_html);
 
+static bool links_in_queries = true;
+
 
 parser_buf escape_html(cstring text)
 {
@@ -21,16 +23,63 @@ parser_buf escape_html(cstring text)
   return replace_all(text, &entities);
 }
 
-parser_buf html_preprocessor(cstring text)
-{
-  return replace_all(text, &delimiters);
-}
-
 parser_buf gen_html_id(cstring text)
 {
   parser_buf buf1 = replace_all(text, &remove_delimiters), buf2;
   get_option_case(&(OptionCasesState){ buf1.s, buf2.s, .canonical = true, .spaces2us = true });
   return escape_html(buf2.s);
+}
+
+parser_buf format_query(cstring text)
+{
+  parser_buf buf, word, id;
+  cstring word_end = strchr(text, ' ');
+  if (word_end == NULL) {
+    strcpy(word.s, text);
+  } else {
+    sprintf(word.s, "%.*s", (int)(word_end - text), text);
+  }
+  int pos;
+  if (links_in_queries) {
+    get_option_case(&(OptionCasesState){ word.s, id.s, .canonical = true, .spaces2us = true });
+    pos = sprintf(buf.s, "<span class=\"query\"><a href=\"#%s\">%s</a>", id.s, word.s);
+  } else {
+    pos = sprintf(buf.s, "<span class=\"query\"><span>%s</span>", word.s);
+  }
+  if (word_end != NULL) {
+    cstring params_end = strstr(word_end, " (= ");
+    if (params_end == NULL) {
+      pos += sprintf(buf.s + pos, "%s", word_end);
+    } else {
+      pos += sprintf(buf.s + pos, "%.*s<span class=\"equiv\"> (= ", (int)(params_end - word_end), word_end);
+      cstring equiv = params_end + STRING_LEN(" (= ");
+      word_end = strpbrk(equiv, " )");
+      sprintf(word.s, "%.*s", (int)(word_end - equiv), equiv);
+      if (links_in_queries) {
+        get_option_case(&(OptionCasesState){ word.s, id.s, .canonical = true, .spaces2us = true });
+        pos += sprintf(buf.s + pos, "<a href=\"#%s\">%s</a>", id.s, word.s);
+      } else {
+        pos += sprintf(buf.s + pos, "<span>%s</span>", word.s);
+      }
+      pos += sprintf(buf.s + pos, "%s</span>", word_end);
+    }
+  }
+  sprintf(buf.s + pos, "</span>");
+  return buf;
+}
+
+parser_buf html_preprocessor(cstring text)
+{
+  parser_buf buf;
+  ReplacementState replState = { text, buf.s };
+  ReplUnit * unit;
+  while ((unit = replace(&replState, &delimiters)) != NULL) {
+    if (streq(unit->src, "''") && !unit->is_open) {
+      string query = unit->opening_start_in_dest;
+      replState.dest = query + sprintf(query, "%s", format_query(query).s);
+    }
+  }
+  return buf;
 }
 
 
@@ -140,25 +189,22 @@ void print_toc(FILE * manual, FILE * history)
 {
   parser_buf line;
   int levels_stack[10] = {}, cur_level_index = -1;
-  printf("    <nav class=\"toc\">\n");
+  links_in_queries = false;
   #define indent ((cur_level_index + 2) * 4), ""
+  printf("    <nav class=\"toc\">\n");
   while (fgets(line.s, BUF_LEN, manual) != NULL) {
     int heading_level = get_heading_level(line.s);
     if (heading_level > 0) {
-      bool close_item = true;
       if (cur_level_index < 0 || levels_stack[cur_level_index] < heading_level) {
         printf("%*s  <ul>\n", indent);
         ++cur_level_index;
         levels_stack[cur_level_index] = heading_level;
-        close_item = false;
       } else {
         while (levels_stack[cur_level_index] > heading_level) {
           printf("%*s</li>\n", indent);
           --cur_level_index;
           printf("%*s  </ul>\n", indent);
         }
-      }
-      if (close_item) {
         printf("%*s</li>\n", indent);
       }
       trim_linefeed(line.s);
@@ -190,6 +236,7 @@ void print_toc(FILE * manual, FILE * history)
   }
   printf("      </ul>\n    </nav>\n");
   #undef indent
+  links_in_queries = true;
 }
 
 

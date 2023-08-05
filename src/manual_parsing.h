@@ -21,6 +21,7 @@ typedef struct {
   text_processor * callback;
   cstring opening_start_in_src;
   string opening_start_in_dest;
+  bool is_open;
 } ReplUnit;
 
 typedef struct {
@@ -79,7 +80,7 @@ inline bool is_ul_start(int indent, cstring line)
 { return indent >= 6 && has_prefix(line + indent, "• "); }
 
 
-int replace(ReplacementState * state, ReplacementData const * data);
+ReplUnit * replace(ReplacementState * state, ReplacementData const * data);
 parser_buf replace_all(cstring text, ReplacementData const * data);
 
 bool get_option_case(OptionCasesState * state);

@@ -1208,8 +1208,8 @@ int adjacency_rep(query* Q)
   k=|Q->k|. Cette k-orientation peut comprendre des boucles et des
   arcs symétriques.
 
-  Le résultat, renvoyé dans Q->a, dépend de Q->directed: si le graphe
-  est symétrique (Q->directed est faux), alors on fait un double
+  Le résultat, renvoyé dans Q->a, dépend de Q->directed : si le graphe
+  doit être non orienté (Q->directed faux), alors on fait un double
   test. La fonction modifie Q->a et renvoie toujours 0. On n'arrête le
   parcours de Q->rep[Q->i][t] que lorsque t=Q->k-1. Si Q->k<0, on
   arrête le parcours à la première valeur <0 rencontrée ou si
@@ -1218,17 +1218,16 @@ int adjacency_rep(query* Q)
 {
   bool const b=(Q->k<0);
   int const k=abs(Q->k);
-  int t;
 
   // cherche j dans rep[i]
-  for(t=0;t<k;t++){
+  for(int t=0;t<k;t++){
     if(Q->rep[Q->i][t]<0){ if(b) break; }
     else if(Q->rep[Q->i][t]==Q->j) RET_a(1);
   }
   if(Q->directed) RET_a(0); // on s'arrête là si orienté
 
   // cherche i dans rep[j] si non orienté
-  for(t=0;t<k;t++){
+  for(int t=0;t<k;t++){
     if(Q->rep[Q->j][t]<0){ if(b) break; }
     else if(Q->rep[Q->j][t]==Q->i) RET_a(1);
   }

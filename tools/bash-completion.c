@@ -22,7 +22,7 @@ int main(int argc, cstring argv[])
   bool skipArg = false;
   for (int pos = 0; pos < cursorPos; ++pos) {
     char crt = cmd[pos];
-    if (prevCrt == '\\' && delim != '\'' && (delim != '"' || strchr("\\\"$", crt) != NULL)) {
+    if (prevCrt == '\\' && delim != '\'' && (delim != '"' || strchr("\\\"$`", crt) != NULL)) {
       cmdArgsBufs[nbReadCmd % maxNbLevels][posInArg - 1] = crt;
     } else if (delim == '\'' || delim == '"') {
       if (crt == delim) {

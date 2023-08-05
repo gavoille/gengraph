@@ -289,15 +289,21 @@ void HelpAPropos(void)
   }
   printf("\n");
   if (nbFound <= 0) {
-    printf("   \33[31;1mAucune entrée contenant le terme « %s » trouvée.\33[0m\n\n", CLI.curArg);
+    parser_buf error;
+    sprintf(error.s, "(!)*'*Aucune entrée contenant le terme « %s » trouvée.*'*(!)", CLI.curArg);
+    printf("   %s\n\n", cli_preprocess_with_wrap(error.s).s);
   }
   fclose(manual);
   exit(EXIT_SUCCESS);
 }
 
 
-void ListGraphs(void)
-/* gengraph -list */
+void ListInstructions(int mode)
+/*
+  gengraph -list : mode=0
+  gengraph -list-options : mode=1
+  gengraph -list-graphs : mode=2
+*/
 {
   if (SETT.htmlHelp) {
     OpenHtmlHelp("-html-list"); // identifiant spécial appréhendé en JavaScript
@@ -305,33 +311,58 @@ void ListGraphs(void)
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   parser_buf line;
-  long sectionStartPos = -1;
-  int nbGraphs = 0;
+  long pos = 0, optionsStartPos = -1, graphsStartPos = -1, endPos = -1;
+  int nbOptions = 0, nbGraphs = 0;
   while (fgets(line.s, BUF_LEN, manual) != NULL) {
     int headingLevel = get_heading_level(line.s);
-    if (headingLevel == 1 && nbGraphs == 0) {
-      sectionStartPos = ftell(manual);
-    } else if (headingLevel == 3 && none_of(line.s[heading_prefixes_len[3]], "-?[`")) {
-      ++nbGraphs;
+    if (headingLevel == 1) {
+      if (nbOptions == 0) {
+        optionsStartPos = pos;
+      } else if (nbGraphs == 0) {
+        graphsStartPos = pos;
+      } else {
+        endPos = pos;
+      }
+    } else if (headingLevel == 3) {
+      if (none_of(line.s[heading_prefixes_len[3]], "-?[`")) {
+        ++nbGraphs;
+      } else {
+        ++nbOptions;
+      }
     }
+    pos = ftell(manual);
   }
   if (nbGraphs == 0) {
     fclose(manual);
     FatalError(GGERR_NO_GRAPH_IN_MANUAL);
   }
+  long startPos = mode < 2 ? optionsStartPos : graphsStartPos;
+  if (mode == 1) {
+    endPos = graphsStartPos;
+  }
+  if (endPos < 0) {
+    endPos = ftell(manual);
+  }
   SetPrintToLess(manual);
-  printf("%d graphes disponibles.\n", nbGraphs);
   rewind(manual);
+  print_header(manual);
+  pos = ftell(manual);
   while (fgets(line.s, BUF_LEN, manual) != NULL) {
     trim_linefeed(line.s);
     int headingLevel = get_heading_level(line.s);
-    if (headingLevel == 2 && ftell(manual) >= sectionStartPos) {
-      printf("\n\33[32;1m%s\33[0m\n", line.s + heading_prefixes_len[2]);
-    } else if (headingLevel == 3 && none_of(line.s[heading_prefixes_len[3]], "-?[`")) {
-      print_between_patterns(line.s + heading_prefixes_len[3],
-        ("   \33[33;1m", "%*s", "\33[0m", "%*[^(\n]", "\33[2;3m", "(= ", "\33[33m", "%*[^ )\n]", "\33[0;2;3m", "%*[^\n]"),
-        "\33[0m\n");
+    if (headingLevel <= 0 || pos < startPos || endPos <= pos) {
+    } else if (headingLevel <= 2) {
+      printf(headingLevel == 1 ? "\n\n" : "\n");
+      print_heading(manual, headingLevel, line.s);
+      if (pos == optionsStartPos) {
+        printf("\n   %d options (de premier niveau).\n", nbOptions);
+      } else if (pos == graphsStartPos) {
+        printf("\n   %d classes de graphes.\n", nbGraphs);
+      }
+    } else {
+      print_heading(manual, headingLevel, line.s);
     }
+    pos = ftell(manual);
   }
   fclose(manual);
   exit(EXIT_SUCCESS);

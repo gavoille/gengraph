@@ -60,7 +60,7 @@ extern inline bool is_pre_start(int indent, cstring line, int * pos);
 extern inline bool is_ul_start(int indent, cstring line);
 
 
-int replace(ReplacementState * state, ReplacementData const * data)
+ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
 {
   cstring src = state->src;
   string dest = state->dest;
@@ -96,10 +96,10 @@ int replace(ReplacementState * state, ReplacementData const * data)
         src += src_len;
         cstring replacement = unit->dest;
         if (unit->closing_dest != NULL) {
-          if (unit->opening_start_in_src == NULL) {
-            // Si aucune fonction de transformation n'est fournie, ces pointeurs servent comme booléen
+          if (!unit->is_open) {
             unit->opening_start_in_src = src;
             unit->opening_start_in_dest = dest;
+            unit->is_open = true;
             if (unit->callback != NULL) {
               replacement = "";
             }
@@ -107,7 +107,7 @@ int replace(ReplacementState * state, ReplacementData const * data)
             if (unit->callback != NULL) {
               // Si une fonction de transformation est fournie, le délimiteur d'ouverture n'a pas été ajouté dans dest.
               // Ici, on a atteint le délimiteur de fermeture dans src.
-              // On commence par sauvegarder le contenu entre les délimiteurs.
+              // On commence par sauvegarder le contenu qui se trouve entre les délimiteurs.
               size_t src_content_len = src - src_len - unit->opening_start_in_src,
                 dest_content_len = dest - unit->opening_start_in_dest;
               char src_content[src_content_len + 1], dest_content[dest_content_len + 1];
@@ -118,18 +118,17 @@ int replace(ReplacementState * state, ReplacementData const * data)
               dest = unit->opening_start_in_dest;
               // Le contenu source est donné à la fonction de transformation.
               // La valeur de retour est donnée en paramètre au délimiteur d'ouverture.
-              // Puis le contenu destination est réécrit (déplacé). Le délimiteur de fin est écrit juste après.
+              // Puis le contenu destination est réécrit (déplacé). Le délimiteur de fin sera écrit juste après.
               dest += sprintf(dest, unit->dest, unit->callback(src_content).s);
               dest += sprintf(dest, "%s", dest_content);
             }
-            unit->opening_start_in_src = NULL;
-            unit->opening_start_in_dest = NULL;
+            unit->is_open = false;
             replacement = unit->closing_dest;
           }
         }
         dest += sprintf(dest, "%s", replacement);
         *state = (ReplacementState){ .src = src, .dest = dest };
-        return str_num;
+        return unit;
       }
     }
     *dest = *src;
@@ -148,14 +147,14 @@ int replace(ReplacementState * state, ReplacementData const * data)
     }
   }
   *state = (ReplacementState){ .src = src, .dest = dest };
-  return -1;
+  return NULL;
 }
 
 parser_buf replace_all(cstring text, ReplacementData const * data)
 {
   parser_buf buf;
   ReplacementState state = { text, buf.s };
-  while (replace(&state, data) >= 0) {}
+  while (replace(&state, data) != NULL) {}
   return buf;
 }
 
@@ -186,12 +185,22 @@ bool get_option_case(OptionCasesState * state)
         ++pos_in;
       }
       if (depth == 0) {
-        if (in_text[0] != '-' && islower(in_text[pos_in + 1]) &&
-            (strchr(" _\n", in_text[pos_in + 2]) != NULL || in_text[pos_in + 2] == '\0')) {
-          break;
-        } else {
-          state->next_pos_stack[state->stack_len].out = pos_out + 1;
+        if (islower(in_text[pos_in + 1]) && (strchr(" _\n", in_text[pos_in + 2]) != NULL || in_text[pos_in + 2] == '\0')) {
+          if (state->canonical) {
+            break; // Stoppe sur lettre seule ou lettre avec indice
+          } else {
+            ++pos_in;
+            cstring word_end = strchr(in_text + pos_in, ' ');
+            if (word_end == NULL) {
+              word_end = in_text + pos_in + strlen(in_text + pos_in);
+            }
+            int word_len = word_end - (in_text + pos_in);
+            pos_out += sprintf(out_text + pos_out, " <%.*s>", word_len, in_text + pos_in);
+            pos_in += word_len - 1;
+            continue;
+          }
         }
+        state->next_pos_stack[state->stack_len].out = pos_out + 1;
       }
       if (depth <= taken_depth) {
         out_text[pos_out] = ' ';
@@ -295,6 +304,9 @@ void print_indented(FILE * input_file, int indent, int indent_to_remove, text_pr
 void get_indented(FILE * input_file, string buf, int indent)
 {
   trim_linefeed(buf);
+  if (indent <= 0) {
+    return;
+  }
   parser_buf line;
   long before_line = ftell(input_file);
   int pos = strlen(buf), line_indent;

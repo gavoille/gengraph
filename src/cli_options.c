@@ -40,7 +40,11 @@ bool ParseMiscOptions(void)
       Help();
     }
   } CASE_ARG("-list") {
-    ListGraphs();
+    ListInstructions(0);
+  } CASE_ARG("-list-options") {
+    ListInstructions(1);
+  } CASE_ARG("-list-graphs") {
+    ListInstructions(2);
   } CASE_ARG("-version") {
     Version();
   } CASE_ARG("-html") {
@@ -74,7 +78,7 @@ bool ParseMiscOptions(void)
 
   // Affichage d'informations
   } CASE_ARG("-print") {
-    printf("%s\n", cli_preprocessor(NextArg("texte")).s);
+    printf("%s\n", cli_preprocess_with_wrap(NextArg("texte")).s);
 
   // Réglages pour la génération des graphes
   } CASE_ARG("-seed") {

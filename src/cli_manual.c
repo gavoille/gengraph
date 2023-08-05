@@ -1,8 +1,5 @@
 #include "cli_manual.h"
 
-#include <unistd.h>
-#include <sys/ioctl.h>
-
 
 /*
   Pour le formatage
@@ -40,11 +37,14 @@
 */
 
 
-struct winsize win_size = { 30, 80 };
+text_processor format_query;
+
+
+struct winsize win_size = { .ws_row = 40, .ws_col = 120 };
 
 static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans cli_preprocessor()
-    { "``", "\33[35m", "" }, { "''", "\33[35m", "" }, { "^^", "^(", ")" }, { ",,", "_(", ")" },
+    { "``", "\33[35m", "" }, { "''", "", "" }, { "^^", "^(", ")" }, { ",,", "_(", ")" },
     { "*'*", "\33[1m", "" }, { "/'/", "\33[3m", "" }, { "+'+", "\33[32m", "" },
     { "_'_", "\33[4m", "" }, { "~'~", "\33[9m", "" },
     { "/!\\", "\33[33m", "" }, { "(!)", "\33[31m", "" },
@@ -77,15 +77,53 @@ static inline int sprint_delims_stack(string buf)
   return pos;
 }
 
+parser_buf format_query(cstring text)
+{
+  parser_buf buf;
+  cstring word_end = strchr(text, ' ');
+  if (word_end == NULL) {
+    int pos = sprintf(buf.s, "\33[33m%s", text);
+    sprint_delims_stack(buf.s + pos);
+  } else {
+    int pos = sprintf(buf.s, "\33[33m%.*s", (int)(word_end - text), text);
+    pos += sprint_delims_stack(buf.s + pos);
+    cstring params_end = strstr(word_end, " (= ");
+    if (params_end == NULL) {
+      strcpy(buf.s + pos, word_end);
+    } else {
+      pos += sprintf(buf.s + pos, "%.*s\33[2;3m (= \33[33m", (int)(params_end - word_end), word_end);
+      cstring equiv = params_end + STRING_LEN(" (= ");
+      word_end = strpbrk(equiv, " )");
+      if (word_end == NULL) {
+        strcpy(buf.s + pos, equiv);
+      } else {
+        delims_stack_push("2");
+        delims_stack_push("3");
+        pos += sprintf(buf.s + pos, "%.*s", (int)(word_end - equiv), equiv);
+        pos += sprint_delims_stack(buf.s + pos);
+        pos += sprintf(buf.s + pos, "%s", word_end);
+        delims_stack_pop();
+        delims_stack_pop();
+      }
+      sprint_delims_stack(buf.s + pos);
+    }
+  }
+  return buf;
+}
+
 parser_buf cli_preprocessor(cstring text)
 {
   parser_buf buf;
-  ReplacementState replState = { text, buf.s + sprint_delims_stack(buf.s) };
-  int delim_num;
-  while ((delim_num = replace(&replState, &delimiters)) >= 0) {
-    ReplUnit * unit = &delimiters.units[delim_num];
+  ReplacementState replState = { text, buf.s };
+  ReplUnit * unit;
+  while ((unit = replace(&replState, &delimiters)) != NULL) {
     if (unit->closing_dest != NULL && unit->closing_dest[0] == '\0') {
-      if (unit->opening_start_in_src != NULL) {
+      if (streq(unit->src, "''")) {
+        if (!unit->is_open) {
+          string query = unit->opening_start_in_dest;
+          replState.dest = query + sprintf(query, "%s", format_query(query).s);
+        }
+      } else if (unit->is_open) {
         char delim[ARRAY_SIZE(*delims_stack)];
         sprintf(delim, "%.*s", (int)(strlen(unit->dest) - 3), unit->dest + 2);
         delims_stack_push(delim);
@@ -106,7 +144,7 @@ parser_buf cli_preprocess_with_delims(cstring text)
     --len;
   }
   sprintf(buf_out.s + pos, "%.*s\33[0m\n", len, buf_in.s);
-  return buf_in;
+  return buf_out;
 }
 
 parser_buf cli_preprocess_with_wrap(cstring text)
@@ -159,44 +197,19 @@ parser_buf cli_preprocess_with_wrap(cstring text)
 }
 
 
-void _print_between_patterns(cstring str, int nb_patterns, cstring seps_and_pats[][2], cstring end_str)
-{
-  for (int pat_num = 0; pat_num < nb_patterns; ++pat_num) {
-    printf("%s", seps_and_pats[pat_num][0]);
-    char pattern[strlen(seps_and_pats[pat_num][1]) + 3];
-    sprintf(pattern, "%s%%n", seps_and_pats[pat_num][1]);
-    int len = -1;
-    sscanf(str, pattern, &len);
-    // On arrête de mettre les délimiteurs dès qu’on a un motif qui ne correspond pas
-    if (len < 0) {
-      break;
-    }
-    printf("%.*s", len, str);
-    str += len;
-  }
-  printf("%s", end_str);
-}
-
-
-void print_heading(FILE * input_file, int level, parser_buf line)
+void print_heading(FILE * input_file, int level, string line)
 {
   cstring prefix = heading_prefixes[level];
   int prefix_len = heading_prefixes_len[level];
   long before_line = ftell(input_file);
   delims_stack_push(level <= 1 ? "1;33" : level <= 2 ? "1;32" : "1");
   do {
-    if (*get_hint_suffix(line.s) == '\0') {
-      printf("%*s", prefix_len, "");
-      if (level == 3 && none_of(line.s[prefix_len], "-?[`")) {
-        print_between_patterns(line.s + prefix_len,
-          ("\33[33;1m", "%*s", "\33[0;1m", "%*[^(\n]", "\33[2;3m", "(= ", "\33[33m", "%*[^ )\n]", "\33[0;1;2;3m", "%*[^\n]"),
-          "\33[0m\n");
-      } else {
-        printf("%s\n", cli_preprocess_with_wrap(line.s + prefix_len).s);
-      }
+    if (*get_hint_suffix(line) == '\0') {
+      memset(line, ' ', prefix_len);
+      printf("%s\n", cli_preprocess_with_wrap(line).s);
     }
     before_line = ftell(input_file);
-  } while (fgets(line.s, BUF_LEN, input_file) != NULL && has_prefix(line.s, prefix) && none_of(line.s[prefix_len], " ."));
+  } while (fgets(line, BUF_LEN, input_file) != NULL && has_prefix(line, prefix) && none_of(line[prefix_len], " ."));
   delims_stack_pop();
   fseek(input_file, before_line, SEEK_SET);
 }
@@ -221,10 +234,10 @@ bool check_and_print_pre(FILE * input_file, int indent, cstring line)
 
 void print_header(FILE * input_file)
 {
-  parser_buf line;
+  parser_buf line = { "   " };
   cli_preprocessor("/'/");
-  while (fgets(line.s, BUF_LEN, input_file) != NULL && !streq(line.s, "\n")) {
-    printf("   %s\n", cli_preprocess_with_wrap(line.s).s);
+  while (fgets(line.s + 3, BUF_LEN - 3, input_file) != NULL && !streq(line.s + 3, "\n")) {
+    printf("%s\n", cli_preprocess_with_wrap(line.s).s);
   }
   cli_preprocessor("/'/");
 }
@@ -246,7 +259,7 @@ void print_manual(FILE * manual, int min_indent)
         --nb_empty_lines;
       }
       if (heading_level > 0) {
-        print_heading(manual, heading_level, line);
+        print_heading(manual, heading_level, line.s);
       } else if (check_and_print_pre(manual, indent, line.s)) {
       } else {
         get_indented(manual, line.s, indent);
@@ -261,17 +274,18 @@ void print_manual(FILE * manual, int min_indent)
 void print_history(FILE * history)
 {
   parser_buf line;
-  if (fgets(line.s, BUF_LEN, history) != NULL) {
-    print_heading(history, 1, line);
-  }
   while (fgets(line.s, BUF_LEN, history) != NULL) {
-    int indent = strspn(line.s, " ");
+    int indent = strspn(line.s, " "), heading_level = get_heading_level(line.s);
     if (line.s[0] == '\n') {
       printf("\n");
-    } else if (indent == heading_prefixes_len[2] && none_of(line.s[heading_prefixes_len[2]], " ")) {
-      delims_stack_push("1");
-      printf("%s\n", cli_preprocess_with_wrap(line.s).s);
-      delims_stack_pop();
+    } else if (heading_level > 0) {
+      if (heading_level == 1) {
+        print_heading(history, 1, line.s);
+      } else {
+        delims_stack_push("1");
+        printf("%s\n", cli_preprocess_with_wrap(line.s).s);
+        delims_stack_pop();
+      }
     } else if (check_and_print_pre(history, indent, line.s)) {
     } else {
       get_indented(history, line.s, indent);
@@ -287,7 +301,7 @@ void _print_manual_section(FILE * manual, long section_pos, bool only_heading)
   fseek(manual, section_pos, SEEK_SET);
   fgets(line.s, BUF_LEN, manual);
   int heading_level = get_heading_level(line.s);
-  print_heading(manual, heading_level, line);
+  print_heading(manual, heading_level, line.s);
   if (!only_heading) {
     print_manual(manual, heading_prefixes_len[heading_level] + 1);
   }

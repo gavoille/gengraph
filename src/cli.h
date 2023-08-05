@@ -53,7 +53,7 @@ cmd_string GetCurInstrStr(void);
 
 void Help(void);
 void HelpAPropos(void);
-void ListGraphs(void);
+void ListInstructions(int mode);
 void Version(void);
 
 

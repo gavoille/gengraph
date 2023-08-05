@@ -18,10 +18,8 @@ DESCRIPTION
       opérations, être analysés et être écrits dans des fichiers (ou la
       sortie standard) dans un format texte simple ou un format graphique.
 
-      Grâce au formatage de son manuel, la commande met à disposition un
-      système d'aide assez complet. Celui-ci utilise UTF-8 pour les
-      caractères spéciaux et les codes d'échappement ANSI pour la couleur,
-      que le terminal doit donc prendre en charge.
+      Le programme inclut un système d'aide très complet qui tire parti
+      du formatage de son manuel.
 
    FONCTIONNALITÉS
 
@@ -169,15 +167,15 @@ DESCRIPTION
            les graphes correspondants sont générés et affichés sur la
            sortie standard, en commençant par le plus profond.
 
-         L'affichage final est équivalent à [[``-output-group``]] s'il y
-         a plusieurs graphes et que le format simple est actif, sinon il
-         ressemble à ``[[-output]] - [[-print]] \'' [[-test true]]
-         [[-while]] -``, en affichant les graphes dans le sens inverse.
-
          NB : on parle indifféremment de pile de graphes ou de pile de
          requêtes, les graphes n'étant généralement générés que lorsque
          la requête est consommée par une opération telle que
          [[``-check``]], [[``-gen``]] ou ``-output``.
+
+         L'affichage final est équivalent à [[``-output-group``]] s'il y
+         a plusieurs graphes et que le format simple est actif, sinon il
+         ressemble à ``[[-output]] - [[-print]] \'' [[-test true]]
+         [[-while]] -``, en affichant les graphes dans le sens inverse.
 
          Ex : gengraph -format dot-svg caterpillar 50 -output caterpillar.svg \
                 -label 2 path 30 -permute -output path.svg \
@@ -187,14 +185,14 @@ DESCRIPTION
 
          • l'option ``[[-format]] dot-svg`` définit le format de sortie
            à utiliser désormais ;
-         • ``[[caterpillar]] 50`` empile le graphe ``caterpillar`` à
-           50 sommets (sans le générer) ;
+         • ``''caterpillar'' 50`` empile un graphe chenille à 50 sommets
+           (sans le générer) ;
          • ``-output caterpillar.svg`` génère le graphe, l'enregistre
            dans ``caterpillar.svg`` (au format ``dot-svg`` précédemment
            spécifié) et le dépile ;
          • ``[[-label]] 2`` définit le mode d'étiquetage à utiliser
            désormais ;
-         • ``[[path]] 30`` empile un chemin à 30 sommets (sans le
+         • ``''path'' 30`` empile un chemin à 30 sommets (sans le
            générer) ;
          • ``[[-permute]]`` programme la permutation du graphe ``path 30``
            qui vient d'être empilé ;
@@ -202,7 +200,7 @@ DESCRIPTION
            ``path.svg`` (toujours au format ``dot-svg``) et le dépile ;
          • ``-format simple`` définit le format de sortie à utiliser
            désormais ;
-         • ``[[stable]] 100`` empile un stable à 100 sommets.
+         • ``''stable'' 100`` empile un stable à 100 sommets.
 
          Il reste alors dans la pile le stable à 100 sommets. Il est donc
          généré puis affiché, au format simple comme défini à la fin,
@@ -266,22 +264,27 @@ OPTIONS
 
    AIDE INTÉGRÉE
 
+         Le système d'aide utilise l'encodage de caractères UTF-8 et les
+         codes d'échappement ANSI pour la couleur, que le terminal doit
+         donc prendre en charge.
+
          Actuellement, l'ouverture de l'aide cause l'arrêt du programme,
          c'est-à-dire que les paramètres suivant celui qui a causé
          l'ouverture de l'aide ne sont pas traités.
 
 ....  ``-help|? [<terme>]``
-....  ``[-<option>|<graphe>] [<paramètre>]... ?``
+....  ``-<option>|<graphe> [<paramètre>]... ?``
 
          Affiche l'aide intégrée, lue depuis le fichier ``MANUAL.txt``.
          Si ``terme`` est précisé, alors les options et noms de graphe
-         contenant ``terme`` sont affichés. La variante ``[option|graphe] ?``
-         affiche une aide détaillée sur une option ou un graphe précis.
+         contenant ``terme`` sont affichés. La variante
+         ``-<option>|<graphe> ?`` affiche une aide détaillée sur une
+         option ou un graphe précis.
 
-         La première variante tente de solliciter ``less``
-         (plus précisément ``less -RS``) pour faciliter la visualisation,
-         mais dans tous les cas la sortie brute peut être
-         récupérée en faisant un tube vers une commande telle que ``tee``.
+         La première variante tente de solliciter ``less`` (plus
+         précisément ``less -RS``) pour faciliter la visualisation, mais
+         dans tous les cas la sortie brute peut être récupérée en faisant
+         un tube vers une commande telle que ``tee``.
 
          Ex : gengraph
               gengraph -html -help
@@ -300,14 +303,18 @@ OPTIONS
          le métacaractère en écrivant ``\?`` ou ``'?'``.
 
 ....  ``-list``
+....  ``-list-options``
+....  ``-list-graphs``
 
-         Affiche la liste des graphes qu'il est possible de générer et
-         leurs paramètres, avec les catégories. La liste est extraite
-         du fichier ``MANUAL.txt``.
+         Affiche un sommaire de la liste des instructions, c'est-à-dire
+         tous les titres de section contenus dans les sections [[OPTIONS]]
+         et [[GRAPHES]] du manuel (fichier ``MANUAL.txt``).
+         ``-list-options`` et ``list-graphs`` permettent de demander
+         seulement l'une ou l'autre section.
 
-         Tout comme pour [[``-help``]], ``less`` est sollicité.
+         Tout comme avec [[``-help``]], ``less`` est sollicité si présent.
 
-         Ex : gengraph -list | grep '^ ' | sort
+         Ex : gengraph -list-graphs | grep -P '^ {6}' | sort
 
          Cette commande fournit la liste de tous les graphes disponibles,
          triés par ordre alphabétique.
@@ -315,7 +322,7 @@ OPTIONS
 ....  ``-version``
 
          Affiche des informations sur la version de GenGraph installée,
-         extraites du fichier ``MANUAL.txt``.
+         extraites du manuel (fichier ``MANUAL.txt``).
 
 ....  ``-html``
 
@@ -350,7 +357,7 @@ OPTIONS
 
          Inverse la fonction d'adjacence, et donc affiche le complément
          du graphe. Cette option est prioritaire sur l'option
-         [[``-redirect``]]. Voir aussi [[not*]].
+         [[``-redirect``]]. Voir aussi ''not*''.
 
 ....  ``-loop <p>``
 
@@ -445,9 +452,9 @@ OPTIONS
          Programme la génération rapide du graphe en passant par une
          liste d'adjacence stockée en mémoire. Cette fonctionnalité n'est
          pas disponible pour tous les graphes ; elle l'est notamment pour
-         [[load]], [[ring]], [[grid]], [[mst]], [[bdrg]], ainsi que les
-         graphes basés sur une k-orientation ([[arboricity]], [[kpage]],
-         [[planar]], [[expander]]…).
+         ''load'', ''ring'', ''grid'', ''mst'', ''bdrg'', ainsi que les
+         graphes basés sur une k-orientation (''arboricity'', ''kpage'',
+         ''planar'', ''expander''…).
 
          Le résultat est une génération du graphe en temps O(n+m) au lieu
          de O(n²), au détriment d'un espace mémoire O(m+n)
@@ -472,7 +479,7 @@ OPTIONS
          Cependant, [[``-permute``]], [[``-delv``]], [[``-dele``]]
          et d'autres fonctionnent normalement.
 
-         Le graphe [[loadc]] et l'option [[``-genc``]] activent un autre
+         Le graphe ''loadc'' et l'option [[``-genc``]] activent un autre
          mode de génération. GenGraph propose ainsi trois modes de
          génération :
 
@@ -489,16 +496,16 @@ OPTIONS
 
          Demande la variante ``v`` du graphe à générer. Ce paramètre
          est utilisé par certaines classes de graphes, par exemple
-         [[tree_part]]. La valeur par défaut est v=0.
+         ''tree_part''. La valeur par défaut est v=0.
 
 ....  ``-norm <ℓ> [<paramètre>]...``
 ....  -norm [L1|L2|Lmax|Lmin|poly <p>|hyper] ....
 
          Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
          distance entre deux points du plan) pour l'adjacence de
-         certains graphes géométriques (dont udg, gabriel, rng, nng…).
-         Par défaut, c'est la norme euclidienne qui est utilisée. Les
-         valeurs possibles pour ℓ sont :
+         certains graphes géométriques (dont ''udg'', ''gabriel'',
+         ''rng'', ''nng''…). Par défaut, c'est la norme euclidienne qui
+         est utilisée. Les valeurs possibles pour ℓ sont :
 
           • ``L1``        →  |x|+|y|, distance de Manhattan
           • ``L2``        →  √(x²+y²), norme euclidienne
@@ -508,18 +515,18 @@ OPTIONS
           • ``hyper``     →  distance hyperbolique
 
          Il s'agit de pseudo-norme (ou pseudo-distance) puisque par
-         exemple la norme "Lmin" ne vérifie pas l'inégalité
+         exemple la norme ``Lmin`` ne vérifie pas l'inégalité
          triangulaire. La norme polygonale est le rayon du cercle
-         inscrit dans le polygone régulier convexe à p côtés contenant
-         (x,y), le polygone étant centré en (0,0) et orienté de façon à
-         avoir son côté le plus à droit vertical. Ainsi "poly 4"
-         correspond à la norme "Lmax". Une valeur de p<3 est interprétée
-         comme p=+∞ ce qui correspond à la norme euclidienne.
+         inscrit dans le polygone régulier convexe à ``p`` côtés
+         contenant (x,y), le polygone étant centré en (0,0) et orienté
+         de façon à avoir vertical son côté le plus à droite. Ainsi,
+         ``poly 4`` correspond à la norme ``Lmax``. Une valeur de p<3 est
+         interprétée comme p=+∞ ce qui correspond à la norme euclidienne.
 
-         /!\Attention :/!\ La norme "poly p" n'est pas toujours symétrique,
-         lorsque p est impair par exemple. La norme (ou distance) hyperbolique
-         n'est définie que pour des points du disque ouvert unité centré
-         en (0,0).
+         /!\Attention :/!\ La norme ``poly <p>`` n'est pas toujours
+         symétrique, lorsque p est impair par exemple. La norme (ou
+         distance) hyperbolique n'est définie que pour des points du
+         disque ouvert unité centré en (0,0).
 
 ....  ``-id <id>``
 
@@ -618,7 +625,7 @@ OPTIONS
             respectivement le nombre de sommets, le nombre d'arêtes et le
             degré sortant maximum du graphe à traiter.
 
-            Voir aussi le graphe [[line-graph]].
+            Voir aussi le graphe ''line-graph''.
 
 ....     ``-algo invlinegraph``
 
@@ -639,8 +646,8 @@ OPTIONS
             Un graphe sera alors fourni en sortie dans tous les cas (et
             donc même si le graphe en entrée n'est pas un graphe adjoint).
 
-            Le [[triangle]] est le seul graphe adjoint à avoir plusieurs
-            graphes racines : lui-même et la griffe ([[claw]]). Les
+            Le ''triangle'' est le seul graphe adjoint à avoir plusieurs
+            graphes racines : lui-même et la griffe (''claw''). Les
             graphes ayant un seul graphe racine ont notamment la propriété
             de ne pas contenir la griffe comme graphe induit.
 
@@ -819,10 +826,10 @@ OPTIONS
             tests affiché est le nombre de fois où les graphes ont été
             comparés, la comparaison prenant un temps linéaire en la
             taille des graphes. Plus les graphes sont symétriques (comme
-            un [[cycle]] ou un [[hypercube]]), plus le nombre de tests
+            un ''cycle'' ou un ''hypercube''), plus le nombre de tests
             sera important.
 
-            Ex : gengraph [[linialc]] 4 2 [[linial]] 4 2 -check iso
+            Ex : gengraph ''linialc'' 4 2 ''linial'' 4 2 -check iso
 
             Cet exemple exécute exactement 524 209 tests (ce qui se fait
             en moins de 0"05), pour un graphe 4-régulier avec 12 sommets.
@@ -834,8 +841,8 @@ OPTIONS
             de 12 sommets, 30 millions de tests soit 9" environ. Pour deux
             arbres à 75 sommets (aléatoires mais isomorphes), moins de 20
             tests suffisent. En revanche, le test pour des graphes arêtes
-            et sommets transitifs à 16 sommets, comme ``[[gpetersen]] 8 3``
-            et ``[[haar]] 133``, est hors de portée.
+            et sommets transitifs à 16 sommets, comme ``''gpetersen'' 8 3``
+            et ``''haar'' 133``, est hors de portée.
 
 ....     ``-check sub``
 ....     ``-check span``
@@ -910,7 +917,7 @@ OPTIONS
 ....     -check [variant <v>] routing [hash [prime|mix|shuffle|mod\]] [scenario [nomem] [none|all|edges|npairs|one <u>|pair <u v/-p>|until <s>\]] [cluster <k>|dcr <k>|agmnt <k>|tzrplg <t>|hdlbr <k>|bc <k>] ....
 
             Construit les tables de routage pour le graphe selon le
-            schéma de routage ``scheme``, ce schéma pouvant comporter des
+            schéma de routage ``schéma``, ce schéma pouvant comporter des
             paramètres spécifiques. La sortie consiste en statistiques
             sur les tables (taille, temps de calcul) et le graphe.
             L'option ``scenario`` permet en plus de tester certains types
@@ -1143,12 +1150,12 @@ OPTIONS
 
          Lance la génération du graphe. Sa liste d'adjacence est alors
          stockée en mémoire (requiert un espace en O(n+m), et il est
-         remplacé dans la pile par un graphe [[load]] déjà chargé. Les
+         remplacé dans la pile par un graphe ''load'' déjà chargé. Les
          attributs [[``-directed``]] et [[``-loop``]] sont conservés dans
          la nouvelle requête.
 
          Avec ``-genc``, le graphe produit est mis en mode « initialisation
-         seulement », comme avec [[loadc]]. Cela permet par la suite de
+         seulement », comme avec ''loadc''. Cela permet par la suite de
          lancer un algorithme dessus avec [[``-check``]] ou [[``-algo``]],
          sans repasser par la phase de génération du graphe. De nombreuses
          options (entre autres [[``-not``]], [[``-permute``]], [[``-dele``]],
@@ -1162,7 +1169,7 @@ OPTIONS
          « initialisation seulement » pour permettre à celui-ci d'être
          réutilisé normalement.
 
-         Ex : gengraph [[random]] 50 .02 -genc [[-dup]] [[-maincc]]
+         Ex : gengraph ''random'' 50 .02 -genc [[-dup]] [[-maincc]]
 
          Cet exemple génère un graphe aléatoire à 50 sommets. Il est
          généré une fois, puis dupliqué de sorte qu'il en existe deux
@@ -1250,7 +1257,7 @@ OPTIONS
          obtenir une somme de graphes. Pour l'instant, cela n'a d'intérêt
          qu'avec les formats simple et list (voir [[``-format``]]).
 
-         Le même résultat peut être obtenu avec ``[[sum*]] n -output
+         Le même résultat peut être obtenu avec ``''sum*'' n -output
          fichier``, cependant ``-output-sum`` a l'avantage de ne générer
          qu'un seul graphe à la fois avant de s'en débarrasser, ce qui
          est plus économe en mémoire, et surtout beaucoup plus économe en
@@ -1263,7 +1270,7 @@ OPTIONS
          la forme d'un groupe, c'est-à-dire précédés de leur identifiant
          entre crochets. Cela est utile pour enregistrer un groupe de
          graphes au format simple dans un fichier, afin de les charger
-         par la suite avec [[load]] ou [[load+]]. Les identifiants non
+         par la suite avec ''load'' ou ''load+''. Les identifiants non
          définis sont remplacés par le premier identifiant libre dans le
          groupe.
 
@@ -1436,9 +1443,9 @@ OPTIONS
             si un graphe G a une largeur arborescente de 3, il suffit de
             vérifier si G contient l'un des 4 mineurs suivants :
 
-            !!! gengraph [[clique]] 5 [[wagner]] [[prism]] 5 \
-                    [[hajos]] [[cycle]] 3 [[union*]] 2 \
-                  [[load]] G [[-test is-minor]] [[-filter]]
+            !!! gengraph ''clique'' 5 ''wagner'' ''prism'' 5 \
+                    ''hajos'' ''cycle'' 3 ''union*'' 2 \
+                  ''load'' G [[-test is-minor]] [[-filter]]
 
 ....     ``-prop hyper``
 
@@ -1561,7 +1568,7 @@ OPTIONS
             (``has-minor``), ou au contraire, présence du graphe comme
             mineur du graphe absorbé (``-is-minor``).
 
-            Si le graphe absorbé est ``[[clique]] 4``, il est préférable
+            Si le graphe absorbé est ``''clique'' 4``, il est préférable
             d'utiliser [[``-test tw2``]].
 
 ....     ``-test has-sub``
@@ -1694,7 +1701,7 @@ OPTIONS
             K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
 
 ....  ``-format <type>``
-....  -format [simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|userdot|html|xy|no] ....
+....  -format simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|userdot|html|xy|no ....
 
          Spécifie le format de sortie. Les valeurs possibles pour ``type``
          sont :
@@ -1906,7 +1913,7 @@ OPTIONS
             Ex : gengraph tree 15 -label 1 -directed -dot dir back -visu
 
 ....     ``-dot filter <f>``
-....     -dot filter [circo|dot|fdp|neato|nop|nop1|nop2|osage|patchwork|sfdp|twopi] ....
+....     -dot filter circo|dot|fdp|neato|nop|nop1|nop2|osage|patchwork|sfdp|twopi ....
 
           Spécifie le filtre de Graphviz, c'est-à-dire l'algorithme de
           dessin utilisé par dot. Par défaut, le filtre est
@@ -1934,8 +1941,8 @@ OPTIONS
          sommets pour le format DOT. Cela sert à indiquer à l'algorithme
          de dessin DOT de respecter (b=1) ou pas (b=0) les coordonnées
          des sommets. L'option par défaut est ``-pos 0``, mais cette option
-         est activée pour tous les graphes géométriques ([[udg]], [[gabriel]],
-         [[thetagone]]…).
+         est activée pour tous les graphes géométriques (''udg'', ''gabriel'',
+         ''thetagone''…).
 
 ....  ``-label <b>``
 
@@ -1944,7 +1951,7 @@ OPTIONS
          possibles de l'entier ``b`` sont b∈[-3,3].
 
          • Si b=1, les noms seront déterminés par le graphe. Par exemple,
-           pour un [[hypercube]], ce sont des mots binaires. Les graphes
+           pour un ''hypercube'', ce sont des mots binaires. Les graphes
            ne donnant pas de noms à leurs sommets utilisent simplement
            les entiers de [0,n[ où n est le nombre de sommets du graphe
            généré.
@@ -2247,7 +2254,9 @@ OPTIONS
 ....  ``-print <texte>``
 
          Affiche ``texte`` sur la sortie standard, et revient à la ligne.
-         Le même formatage que dans le manuel peut être utilisé.
+         Le texte est formaté comme le contenu du manuel : les codes de
+         formatage sont transformés en codes ANSI et les lignes sont
+         coupées pour ne pas déborder dans le terminal.
 
          Ex : gengraph -print 'Voici un cycle à 10 sommets (``cycle 10``).' cycle 10 -visu
 
@@ -2320,31 +2329,31 @@ OPTIONS
 
 GRAPHES
 
-      Essentiellement deux séries de classes de graphes sont
-      prises en charge : les graphes de base et les graphes composés.
-      Ces derniers sont obtenus en paramétrant automatiquement un graphe
-      de base.
+      Principalement deux séries de classes de graphes sont prises en
+      charge : graphes de base et graphes composés. Ces derniers sont
+      obtenus en paramétrant automatiquement un graphe de base.
 
       Une catégorie importante est celle des graphes géométriques (qui
       peuvent être composés ou de base). L'adjacence est déterminée par
       les coordonnées associées aux sommets. De nombreuses options s'y
       réfèrent. Ils activent tous par défaut l'option [[``-pos``]].
 
-      Les graphes orientés quant à eux activent tous l'option [[``-directed``]].
+      Les graphes orientés quant à eux activent tous l'option
+      [[``-directed``]].
 
-      Classes de graphe sur Wikipédia :
+      Classes de graphes sur Wikipédia :
       [[[https://fr.wikipedia.org/wiki/Cat%C3%A9gorie:Famille_de_graphes]]].
       Notez que l'équivalent anglophone est plus complet.
 
    GRAPHES DE BASE
 
-....  grid n_1 … n_k .
+....  ''grid n_1 … n_k .''
 
          Grille à k dimensions de taille n_1 × ⋯ × n_k. Si la taille n_i
          est négative, alors cette dimension est cyclique. Par exemple,
          ``grid -10 .`` donnera un cycle à 10 sommets.
 
-....  ring n c_1 … c_k .
+....  ''ring n c_1 … c_k .''
 
          Anneaux de cordes à n sommets chacun ayant k cordes de longueur
          c_1,…,c_k. C'est-à-dire que chaque sommet de numéro u est
@@ -2356,7 +2365,7 @@ GRAPHES
          Chaque cᵢ peut être positif ou négatif. L'option -directed
          permet d'obtenir une k-orientation.
 
-....  cage n c_1 … c_k .
+....  ''cage n c_1 … c_k .''
 
          Graphe pouvant servir à la construction de graphes n-cage,
          c'est-à-dire aux plus petits graphes cubiques à n sommets de
@@ -2371,7 +2380,7 @@ GRAPHES
          "cage 8 0 2 .", le graphe de Chvátal, ou avec des sommets de
          degré 2 comme "cage 4 2 0 .".
 
-....  arboricity n k
+....  ''arboricity n k''
 
          Graphe d'arboricité k à n sommets aléatoire. Ce graphe est
          composé de l'union de k>0 arbres aléatoires. Il est donc
@@ -2382,7 +2391,7 @@ GRAPHES
          possèdent au plus k·(n-1) arêtes, et pour k=1 il s'agit d'un
          arbre. L'option -directed permet d'obtenir une k-orientation.
 
-....  rarytree n b z
+....  ''rarytree n b z''
 
          Arbre b-aire plan aléatoire uniforme à n nœuds internes. Il
          faut b≥2. Il possède bn+1+z sommets, z étant un paramètre
@@ -2395,7 +2404,7 @@ GRAPHES
          plongement de l'arbre. L'option -directed permet d'obtenir une
          1-orientation.
 
-....  ringarytree h k r p
+....  ''ringarytree h k r p''
 
          Arbre de hauteur h où chaque nœud de profondeur < h à
          exactement k fils, sauf la racine qui en possède r. Lorsque
@@ -2405,7 +2414,7 @@ GRAPHES
          h. Numérotés selon un parcours en profondeur, le nom des
          sommets est un mot correspondant au chemin depuis la racine.
 
-....  rectree h f_1 f_2 … f_d .
+....  ''rectree h f_1 f_2 … f_d .''
 
          Arbre récursif de hauteur h où chaque nœud profondeur < h à
          exactement d fils, le i-ème fils étant la racine d'un arbre
@@ -2421,7 +2430,7 @@ GRAPHES
          Numérotés selon un parcours en profondeur, le nom des sommets
          est un mot correspondant au chemin depuis la racine.
 
-....  kpage n k
+....  ''kpage n k''
 
          Graphe k-page connexe aléatoire. Un graphe k-page peut être
          représenté en plaçant les sommets le long d'un cercle, en
@@ -2447,7 +2456,7 @@ GRAPHES
          correspond à une permutation circulaire des sommets sur la face
          extérieure.
 
-....  cactus n
+....  ''cactus n''
 
          Graphe cactus aléatoire à n sommets. Il s'agit d'arbres de
          cycles, c'est-à-dire de graphes connexes où chaque arête
@@ -2457,7 +2466,7 @@ GRAPHES
          cordes) des composantes biconnexes ont été supprimés. L'option
          -directed permet d'obtenir une 2-orientation.
 
-....  ktree n k
+....  ''ktree n k''
 
          k-arbre aléatoire à n sommets. Il faut n>k≥0. C'est un graphe
          chordal appelé aussi graphe triangulé (triangulated). Il est
@@ -2472,7 +2481,7 @@ GRAPHES
          arbre, et lorsque k=0, c'est un stable. L'option -directed
          permet d'obtenir une k-orientation.
 
-....  kpath n k
+....  ''kpath n k''
 
          k-chemin aléatoire à n sommets. La construction est similaire à
          celle utilisée pour ktree, sauf que l'arbre est un chemin. Ces
@@ -2480,7 +2489,7 @@ GRAPHES
          "interval n"). L'option -directed permet d'obtenir une
          k-orientation.
 
-....  kstar n k
+....  ''kstar n k''
 
          k-star aléatoire à n sommets. La construction est similaire à
          celle utilisée pour ktree, sauf que l'arbre est une étoile. Ces
@@ -2491,7 +2500,7 @@ GRAPHES
          clique tirés aléatoires sont toujours les mêmes. L'option
          -directed permet d'obtenir une k-orientation.
 
-....  rig n k p
+....  ''rig n k p''
 
          Graphe d'intersections aléatoire (Uniform Random Intersection
          Graph). Il possède n sommets, chaque sommet u étant représenté
@@ -2507,7 +2516,7 @@ GRAPHES
          de connectivité, à savoir p=√(ln(n)/(nk)) si k>n et p=ln(n)/k
          sinon.
 
-....  apollonian n
+....  ''apollonian n''
 
          Graphe Apollonien aléatoire uniforme à n≥4 sommets. Les graphes
          Apolloniens sont les 3-arbres planaires ou encore les graphes
@@ -2519,7 +2528,7 @@ GRAPHES
          d'un K₅ moins une arête qu'on peut obtenir aussi avec "split 5
          3". L'option -directed permet d'obtenir une 3-orientation.
 
-....  polygon n
+....  ''polygon n''
 
          Triangulation aléatoire uniforme d'un polygone convexe à n≥3
          côtés. Ce sont aussi des graphes planaires-extérieurs maximaux
@@ -2534,7 +2543,7 @@ GRAPHES
          Ex : gengraph polygon 20 -dot filter circo -visu
               gengraph td-delaunay 20 -xy convex2 -visu
 
-....  planar n f d
+....  ''planar n f d''
 
          Graphe planaire aléatoire composé de n faces internes de
          longueur f≥3, les sommets internes étant de degré au moins d et
@@ -2559,7 +2568,7 @@ GRAPHES
          d'un "squaregraph". Les valeurs d=0,1,2 sont équivalentes.
          L'option -directed permet d'obtenir une 2-orientation.
 
-....  hyperbolic p k h
+....  ''hyperbolic p k h''
 
          Graphe issu du pavage du plan hyperbolique ou euclidien par des
          polygones réguliers à p≥3 côtés où chaque sommet est de degré
@@ -2581,7 +2590,7 @@ GRAPHES
          graphe dodécahèdre ("dodecahedron"). Si k=2, alors h=1 et le
          graphe est un cycle à p sommets.
 
-....  rlt p q d
+....  ''rlt p q d''
 
          Random Lattice Triangulation. Il s'agit d'un graphe planaire
          aléatoire construit à partir d'une triangulation de la grille p
@@ -2619,7 +2628,7 @@ GRAPHES
             (respectant la planarité et le critère de longueur)
          3. choisir uniformément une arête de L et l'ajouter au graphe
 
-....  kneser n k r
+....  ''kneser n k r''
 
          Graphe de Kneser généralisé. Le graphe de Kneser K(n,k)
          classique est obtenu avec r=0. Les sommets sont tous les
@@ -2630,7 +2639,7 @@ GRAPHES
          graphe de Petersen est le graphe K(5,2). Ils ont un lien avec
          les graphes de Johnson J(n,k) et les odd graphs.
 
-....  gpetersen n r
+....  ''gpetersen n r''
 
          Graphe de Petersen généralisé P(n,r), 0≤r<n/2. Ce graphe
          cubique possède 2n sommets qui sont u_1,…,u_n,v_1,…,v_n. Les
@@ -2645,7 +2654,7 @@ GRAPHES
          dodécaèdre, P(10,3) le graphe de Desargues, P(12,5) le graphe
          de Nauru, P(n,1) un prisme.
 
-....  squashed n k p
+....  ''squashed n k p''
 
          Squashed Cube aléatoire à n sommets. Il faut 0<k<n et p∈[0,1].
          Les sommets sont des mots aléatoires de k lettres sur {0,1,'*'}
@@ -2662,7 +2671,7 @@ GRAPHES
          mot. Si p<0 alors p est fixée à l'équiprobabilité de chacune
          des lettres, soit p=1/3.
 
-....  antiprism n
+....  ''antiprism n''
 
          Graphe composé de deux cycles à n sommets connectés par 2n
          triangles. Le prisme est similaire sauf que pour ce dernier les
@@ -2670,7 +2679,7 @@ GRAPHES
          planaire, 4-régulier, possède 2n sommets et 4n arêtes. C'est
          aussi le dual du trapézoèdre n-gonal.
 
-....  rpartite a_1 … a_k .
+....  ''rpartite a_1 … a_k .''
 
          Graphe k-parti complet K_{a_1,…,a_k}. Ce graphe possède a_1 + ⋯
          + a_k sommets partitionnés en k parts. La i-ème part contient
@@ -2678,7 +2687,7 @@ GRAPHES
          ⋯ + a_{i-1}, a_1 + ⋯ + a_i [. Les sommets i et j sont adjacents
          ssi i et j appartiennent à des parts différentes.
 
-....  ggosset p d_1 v_1 … d_k v_k .
+....  ''ggosset p d_1 v_1 … d_k v_k .''
 
          Graphe de Gosset généralisé. Les sommets sont tous les vecteurs
          entiers (et leurs opposés) de dimension d = d_1 + ⋯ + d_k dont
@@ -2690,7 +2699,7 @@ GRAPHES
          "ggosset 1 2 -1 2 0 ."  ou "ggosset 8 2 3 6 -1 ."  (le graphe
          de Gosset).
 
-....  schlafli
+....  ''schlafli''
 
          Graphe de Schläfli. Il s'agit du sous-graphe induit par les
          voisins d'un quelconque sommet du graphe de Gosset. Il possède
@@ -2698,14 +2707,14 @@ GRAPHES
          hamiltonien, de diamètre 2, de maille 3 et de nombre
          chromatique 9.
 
-....  crown n
+....  ''crown n''
 
          Graphe biparti régulier à 2n sommets où le i-ème sommet de la
          première partie de taille n est voisin au j-ème sommet de la
          seconde partie ssi i≠j. Pour n=3, il s'agit du cycle à 6
          sommets, pour n=4, il s'agit du cube (à 8 sommets).
 
-....  split n k
+....  ''split n k''
 
          Graphe split (ou fendu) à n sommets et de clique maximum k. Il
          s'agit d'un graphe à n sommets composé d'une clique à k sommets
@@ -2717,13 +2726,13 @@ GRAPHES
          et si k=n-2, il s'agit d'une clique moins une arête. Si k=1 il
          s'agit d'une étoile à n-1 branches.
 
-....  fan p q
+....  ''fan p q''
 
          Graphe de p+q sommets : un chemin de p sommets, tous connectés
          à chacun des q autres sommets. Le graphe classique "fan n"
          correspond à p=n et q=1.
 
-....  flip n
+....  ''flip n''
 
          Graphe des flips des triangulations d'un polygone convexe à n>2
          sommets. Les sommets, qui sont les triangulations, sont en
@@ -2736,13 +2745,13 @@ GRAPHES
          chromatique n'est pas connu. On sait pas s'il est constant ou
          pas. Il vaut 3 pour n=5..9, et 4 pour n=10 et 11.
 
-....  interval n
+....  ''interval n''
 
          Graphe d'intersection de n intervalles d'entiers aléatoires
          uniformes pris dans [0,2n[. Des graphes d'intervalles peuvent
          aussi être générés par "kpath n k".
 
-....  circle n
+....  ''circle n''
 
          Graphe d'intersection de n cordes aléatoires d'un cercle. Il
          est réalisé par le graphe d'inclusion de n intervalles
@@ -2750,17 +2759,17 @@ GRAPHES
          permutation et les planaires extérieurs sont des exemples de
          circle graphs.
 
-....  permutation n
+....  ''permutation n''
 
          Graphe de permutation sur une permutation aléatoire uniforme
          des entiers de [0,n[.
 
-....  prime n
+....  ''prime n''
 
          Graphe à n sommets tel que i est adjacent à j ssi i>1 et j
          divisible par i.
 
-....  paley n
+....  ''paley n''
 
          Graphe de Paley à n sommets. Deux sommets sont adjacents ssi
          leur différence est un carré modulo n. Il faut que n soit la
@@ -2772,19 +2781,19 @@ GRAPHES
          réguliers. Paley 17 est le plus grand graphe G où ni G ni son
          complémentaire ne contient K₄, d'où Ramsey(4)=18.
 
-....  mycielski k
+....  ''mycielski k''
 
          Graphe de Mycielski de paramètre (nombre chromatique) k. C'est
          un graphe sans triangle, k-1 (sommets) connexe, et de nombre
          chromatique k. Le premier graphe de la série est M2 = K2, puis
          on trouve M3=C5, M4 est le graphe de Grötzsch à 11 sommets.
 
-....  windmill n
+....  ''windmill n''
 
          Graphe composé de n cycles de longueur trois ayant un sommet
          commun.
 
-....  barbell n_1 n_2 p
+....  ''barbell n_1 n_2 p''
 
          Graphe des haltères (Barbell Graph) composé de deux cliques de
          n_1 et n_2 sommets reliées par un chemin de longueur p. Il
@@ -2793,7 +2802,7 @@ GRAPHES
          généralement, si p≤0, le graphe est composé de deux cliques
          s'intersectant sur 1-p sommets.
 
-....  chess p q x y
+....  ''chess p q x y''
 
          Graphe composé de p × q sommets représentant les cases d'un
          échiquier p × q, deux cases étant connectées s'il existe un
@@ -2802,7 +2811,7 @@ GRAPHES
          est donc un "chess 8 8 2 3", et "chess n 2 1 0" correspond à
          "ladder n".
 
-....  sat n m k
+....  ''sat n m k''
 
          Graphe aléatoire issu de la réduction du problème k-SAT à
          Vertex Cover. Le calcul d'un Vertex Cover de taille minimum
@@ -2829,7 +2838,7 @@ GRAPHES
          chaque sommet d'une clique possède exactement un voisin (choisi
          aléatoirement uniforme) parmi les 2n extrémités d'arêtes.
 
-....  tree_fibo n
+....  ''tree_fibo n''
 
          Arbre des appels pour la fonction récursive calculant le
          (n+1)-ième nombre f(n) de la suite de Fibonacci pour tout
@@ -2842,7 +2851,7 @@ GRAPHES
          Ex : gengraph tree_fibo 10 -label 1 -dot filter dot -visu
               gengraph tree_fibo 10 -undirected -format no -check deg
 
-....  tree_part n k
+....  ''tree_part n k''
 
          Arbre des appels pour la fonction récursive calculant le nombre
          p(n,k) de partitions de l'entier n>0 en 0<k≤n parts. Il est
@@ -2863,7 +2872,7 @@ GRAPHES
          feuilles n'est plus p(n,k), il est plus grand. De plus il a
          plus de sommets que la variante par défaut (``-variant 0``).
 
-....  tree_binom n k
+....  ''tree_binom n k''
 
          Arbre des appels pour la fonction récursive calculant le
          coefficient binomial binom(n,k) pour tout entiers n≥1 et
@@ -2877,7 +2886,7 @@ GRAPHES
          Ex : gengraph tree_binom 5 2 -label 1 -dot filter dot -visu
               gengraph tree_binom 5 2 -undirected -format no -check deg
 
-....  kout n k
+....  ''kout n k''
 
          Graphe à n sommets k-dégénéré crée par le processus aléatoire
          suivant : les sommets sont ajoutés dans l'ordre croissant de
@@ -2890,7 +2899,7 @@ GRAPHES
 
          Ex : gengraph kout 50 2 -directed -vcolor deg -vcolor pal wbn -vsize -visu
 
-....  expander n k
+....  ''expander n k''
 
          Graphe à n sommets composé de k>0 cycles hamiltoniens
          aléatoires. Le degré des sommets varie entre 2 et 2k pour
@@ -2904,7 +2913,7 @@ GRAPHES
          propre de la matrice d'adjacence de G. L'option -directed
          permet d'obtenir une k-orientation.
 
-....  margulis n
+....  ''margulis n''
 
          Graphe de Margulis à n^2 sommets. Il s'agit d'un expandeur avec
          λ₂ ≤ 5√2 (cf. graphe "expander n k") de degré maximum 8 et de
@@ -2913,27 +2922,27 @@ GRAPHES
          (x-y,y), (x,y+x), (x,y-x), (x+y+1,y), (x−y+1,y), (x,y+x+1) et
          (x,y−x+1), toutes ces opérations étant modulo n.
 
-....  comb n
-....  centipede n
+....  ''comb n''
+....  ''centipede n''
 
          Arbre de 2n sommets en forme de peigne, composé d'un chemin à n
          sommets avec un sommet pendant à chacun d'eux. On peut
          l'obtenir en supprimant une arête d'un sunlet n.
 
-....  sunlet n
+....  ''sunlet n''
 
          Cycle à n sommets avec un sommet pendant à chacun d'eux. Un
          sunlet 3 est parfois appelé netgraph.
 
-....  parachute n
+....  ''parachute n''
 
          Graphe Parachute. Il est planaire à n+3 sommets composés du
          graphe "fan n 2" dont un des deux sommets de degré n possède un
          sommet pendant. Le graphe classique correspond à n=4. C'est le
          complémentaire du graphe parapluie n.
 
-....  alkane <type> n
-....  alkane [normal|cyclo|iso|neo|sec|tret] n ....
+....  ''alkane <type> n''
+....  alkane normal|cyclo|iso|neo|sec|tret n ....
 
          Graphe planaire dont les sommets sont de degré 1 ou 4
          représentant la structure moléculaire d'hydrocarbure alkalin à
@@ -2987,20 +2996,20 @@ GRAPHES
          methane (= alkane normal 1). Étant donné la contrainte
          sur n ci-dessus, certains alias ne donnent aucun résultat.
 
-....  icosahedron
+....  ''icosahedron''
 
          Isocahèdre : graphe planaire 5-régulier à 12 sommets. Il possède
          30 arêtes et 20 faces qui sont des triangles. C'est le dual du
          dodécahèdre.
 
-....  rdodecahedron
+....  ''rdodecahedron''
 
          Rhombic-dodécaèdre : graphe planaire à 14 sommets avec des
          sommets de degré 3 ou 4. Il possède 21 arêtes et 12 faces qui
          sont des carrés. C'est le dual du cuboctaèdre.
 
-....  deltohedron n
-....  trapezohedron n
+....  ''deltohedron n''
+....  ''trapezohedron n''
 
          Deltoèdre ou trapézoèdre n-gonal : graphe composé de 2n faces en
          forme de cerf-volant (deltoïdes) décalées symétriquement. C'est
@@ -3008,46 +3017,46 @@ GRAPHES
          faces sont des carrés. C'est aussi le dual de l'antiprisme
          n-gonal. Il s'agit d'un cube si n=3.
 
-....  tutte
+....  ''tutte''
 
          Graphe de Tutte. C'est un graphe planaire cubique 3-connexe à
          46 sommets qui n'est pas hamiltonien.
 
-....  hgraph
+....  ''hgraph''
 
          Arbre à six sommets dont quatre feuilles en forme de H.
 
-....  rgraph
-....  fish
+....  ''rgraph''
+....  ''fish''
 
          Fish Graph, graphe à six sommets en forme de R ou de
          poisson. Il est composé d'un cycle à quatre sommets dont un
          ayant deux sommets pendants.
 
-....  cricket
+....  ''cricket''
 
          Cricket Graph, graphe à cinq sommets composé d'un triangle où à
          l'un des sommets est attaché deux sommets pendant (de degré 1).
 
-....  moth
+....  ''moth''
 
          Moth Graph, graphe à six sommets composé de deux triangles
          partageant une arête et de deux sommets pendant (degré 1)
          attachés à un sommet de degré trois.
 
-....  dart
+....  ''dart''
 
          Dart Graph, graphe à cinq sommets composé de deux triangles
          partageant une arête et d'un sommet pendant (degré 1) attaché à
          un sommet de degré trois. Il peut être obtenu à partir du
          graphe moth en supprimant un sommet pendant.
 
-....  bull
+....  ''bull''
 
          Bull Graph, graphe à cinq sommets auto-complémentaire en forme
          de A.
 
-....  antenna
+....  ''antenna''
 
          Antenna Graph, graphe planaire à six sommets formé du graphe
          house et d'un sommet pendant attaché à son toit. Plus
@@ -3057,40 +3066,40 @@ GRAPHES
          carré et de deux triangles partageant deux arêtes consécutive
          du carré.
 
-....  suzuki
+....  ''suzuki''
 
          Graphe de Suzuki (2010). C'est l'unique graphe 1-planaire à
          n=11 sommets et ayant le nombre optimal d'arêtes, soit 4n-8
          arêtes (ici 36 donc).
 
-....  harborth
+....  ''harborth''
 
          Graphe de Harborth. C'est un graphe planaire 4-régulier à 52
          sommets qui est distance unitaire aussi appelé graphe allumette
          (voir theta0 et diamond). Il peut ainsi être dessiné sans
          croisement d'arête qui ont toutes la même longueur.
 
-....  doily
+....  ''doily''
 
          Graphe Doily (de Payne). C'est un graphe de 15 sommets qui est
          un carré généralisé pouvant être représenté par 15 points et 15
          lignes, avec 3 points par ligne et 3 lignes par point, et sans
          triangle.
 
-....  herschel
+....  ''herschel''
 
          Graphe de Herschel. C'est le plus petit graphe planaire
          3-connexe qui ne soit pas hamiltonien. Il est biparti, possède
          11 sommets et 18 arêtes.
 
-....  goldner-harary
+....  ''goldner-harary''
 
          Graphe de Goldner-Haray. C'est le plus petit graphe planaire
          maximal qui ne soit pas hamiltonien. Il possède 11 sommets et
          donc 27 arêtes (voir aussi Herchel). C'est un 3-arbre planaire
          (voir apollonian).
 
-....  fritsch
+....  ''fritsch''
 
          Graphe de Fritsch. Il est planaire maximal à 9 sommets qui peut
          être vu comme un graphe de Hajós dans un triangle. C'est, avec
@@ -3098,14 +3107,14 @@ GRAPHES
          procédure de coloration de Kempe. C'est le plus petit graphe où
          l'heuristique de degré minimum donne cinq couleurs.
 
-....  triplex
+....  ''triplex''
 
          Graphe cubique de maille 5 à 12 sommets 1-planaire pouvant être
          dessiné avec seulement deux croisements d'arête. Un des cinq
          graphes (avec le Petersen) a être cycliquement-5-connexe
          (McCuaig 1992).
 
-....  jaws
+....  ''jaws''
 
          Graphe cubique de maille 5 à 20 sommets qui est un doublecross,
          c'est-à-dire dessinable sur le plan avec deux paires d'arêtes
@@ -3113,7 +3122,7 @@ GRAPHES
          Tout graphe theta-connecté sans Petersen mais avec Jaws comme
          mineur est un doublecross.
 
-....  starfish
+....  ''starfish''
 
          Graphe cubique de maille 5 à 20 sommets non planaire, mais
          peut-être dessiné comme une étoile à cinq branches avec une
@@ -3123,48 +3132,48 @@ GRAPHES
          c'est un graphe apex (planaire plus un sommet), un doublecross
          (voir jaws) ou un starfish.
 
-....  soifer
+....  ''soifer''
 
          Graphe de Soifer. Il est planaire maximal à 9 sommets. C'est,
          avec le graphe de Fritsch, le plus petit contre-exemple à la
          procédure de coloration de Kempe. C'est le plus petit graphe où
          l'heuristique de degré minimum donne cinq couleurs.
 
-....  poussin
+....  ''poussin''
 
          Graphe de Poussin. Il est planaire maximal à 15 sommets. C'est
          un contre-exemple à la procédure de coloration de Kempe.
 
-....  heawood4
+....  ''heawood4''
 
          Graphe de Heawood pour la conjecture des 4 couleurs,
          contre-exemple de la preuve de Kempe. Il est planaire maximal
          avec 25 sommets, est de nombre chromatique 4, de diamètre 5, de
          rayon 3 et hamiltonien.
 
-....  errera
+....  ''errera''
 
          Graphe d'Errera. Il est planaire maximal à 17 sommets. C'est un
          contre-exemple à la procédure de coloration de Kempe.
 
-....  kittell
+....  ''kittell''
 
          Graphe de Kittell. Il est planaire maximal à 23 sommets. C'est
          un contre-exemple à la procédure de coloration de Kempe.
 
-....  frucht
+....  ''frucht''
 
          Graphe de Frucht. Il est planaire cubique à 12 sommets. Il n'a
          pas de symétrie non triviale. C'est un graphe de Halin de
          nombre chromatique 3, de diamètre 4 et de rayon 3.
 
-....  treep p
+....  ''treep p''
 
          Arbre aléatoire à p>2 feuilles sans sommets internes de degré
          deux. Il possède entre p+1 et 2p-2 sommets. Ce graphe est à la
          base de la construction des graphes de Halin.
 
-....  halin p
+....  ''halin p''
 
          Graphe de Halin aléatoire basé sur un arbre à p>2 feuilles. Il
          possède entre p+1 et 2p-2 sommets. Il est constitué d'un arbre
@@ -3176,7 +3185,7 @@ GRAPHES
          mineur). Ils contiennent toujours au moins trois triangles et
          sont de nombre chromatique 3 ou 4.
 
-....  butterfly d
+....  ''butterfly d''
 
          Graphe Butterfly de dimension d. Les sommets sont les paires
          (x,i) où x est un mot binaire de d bits et i un entier de
@@ -3188,14 +3197,14 @@ GRAPHES
          (d+1)·2^d sommets et d·2^(d+1) arêtes, les sommets de niveau 0
          et d étant de degré 2 les autres de degré 4.
 
-....  shuffle d
+....  ''shuffle d''
 
          Graphe Shuffle-Exchange de dimension d. Les sommets sont les
          mots binaires de d lettres. Le sommet w et w' sont voisins si w
          et w' diffèrent du dernier bit, ou bien si w' peut être obtenu
          par décalage cyclique à droite ou à gauche de w.
 
-....  debruijn d b
+....  ''debruijn d b''
 
          Graphe de De Bruijn de dimension d≥0 et de base b>0. Il a b^d
          sommets qui sont tous les mots de d lettres sur un alphabet de
@@ -3204,7 +3213,7 @@ GRAPHES
          degré de chaque sommet est 2b, 2b-1 ou 2b-2. Pour d=3 et b=2,
          le graphe est planaire.
 
-....  kautz d b
+....  ''kautz d b''
 
          Graphe de Kautz de dimension d>0 et de base b>1. Il a
          b·(b-1)^(d-1) sommets qui sont tous les mots de d lettres sur
@@ -3215,7 +3224,7 @@ GRAPHES
          degré de chaque sommet est 2b-2 ou 2b-3. Pour d=b=3 le graphe
          est planaire.
 
-....  linial n t
+....  ''linial n t''
 
          Neighborhood graph des cycles introduit par Linial. C'est le
          graphe de voisinage des vues de taille t d'un cycle orienté
@@ -3233,7 +3242,7 @@ GRAPHES
          Certaines propriétés se déduisent du graphe linialc n t. Pour
          n=4 et t=2, il s'agit du cuboctaèdre.
 
-....  linialc m t
+....  ''linialc m t''
 
          Neighborhood graph des cycles colorés. Il s'agit d'une
          variante du graphe linial n t. La différence est que les
@@ -3250,7 +3259,7 @@ GRAPHES
          au plus 5, la valeur exacte n'étant pas connue. Tout comme
          "linial 4 2", pour m=4 et t=2, il s'agit du cuboctaèdre.
 
-....  pancake n
+....  ''pancake n''
 
          Graphe "pancake" de dimension n. Il a n! sommets qui sont les
          permutations de {1,…,n} et (n-1)-régulier. Une permutation,
@@ -3263,7 +3272,7 @@ GRAPHES
          sont : 0, 1, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18,
          19. Donc les diamètres 2,6,12 n'existent pas.
 
-....  bpancake n
+....  ''bpancake n''
 
          Graphe "burn pancake" de dimension n. Il a n!·2^n sommets qui
          sont les permutations signées de {1,…,n}. Les sommets
@@ -3275,14 +3284,14 @@ GRAPHES
          (+5,+1,-2,+4). Comme le graphe pancake, c'est un graphe
          (n-1)-régulier de diamètre linéaire en n.
 
-....  gpstar n d
+....  ''gpstar n d''
 
          Graphe "permutation star" généralisé de dimension n. Il a n!
          sommets qui sont les permutations de {1,…,n}. Deux sommets sont
          adjacents si leurs permutations diffèrent par d positions. Si
          d<2, il s'agit d'un stable. C'est un graphe régulier.
 
-....  pstar n
+....  ''pstar n''
 
          Graphe "permutation star" de dimension n. Il a n! sommets qui
          sont les permutations de {1,…,n}. Deux sommets sont adjacents
@@ -3291,7 +3300,7 @@ GRAPHES
          biparti et de diamètre ⌊3(n-1)/2)⌋. C'est un sous-graphe induit
          d'un "gpstar n 1".
 
-....  hexagon p q
+....  ''hexagon p q''
 
          Grille hexagonale p x q. C'est un planaire composé de p rangées
          de q hexagones, le tout arrangé comme un nid d'abeille. Ce
@@ -3302,14 +3311,14 @@ GRAPHES
 
          Ex : gengraph hexagon 20 20 -dele 0.2 -maincc -visu
 
-....  whexagon p q
+....  ''whexagon p q''
 
          Comme le graphe hexagon p q sauf que chaque hexagone est
          remplacé par une roue de taille 6 (chaque hexagone possède un
          sommet connecté à ses 6 sommets). C'est le dual de l'hexagone.
          Il possède p·q sommets de plus que l'hexagone p q.
 
-....  hanoi n b
+....  ''hanoi n b''
 
          Graphe de Hanoï généralisé, le graphe de de Hanoï classique est
          obtenu avec b=3. Le paramètre n correspond au nombre de disques
@@ -3338,7 +3347,7 @@ GRAPHES
          b≥2 et n≥0. Lorsque n=2, on obtient un sorte de fleur, pour n=1
          c'est un cycle et pour b=2 il s'agit d'un chemin.
 
-....  sierpinski n b
+....  ''sierpinski n b''
 
          Graphe de Sierpiński généralisé, le graphe classique, le
          triangle Sierpiński qui est planaire, est obtenu avec b=3. Il a
@@ -3350,13 +3359,13 @@ GRAPHES
          de Hajós est obtenu avec n=2 et b=3. Pour n=1 il s'agit d'un
          cycle.
 
-....  banana n k
+....  ''banana n k''
 
          Arbre à n·(k+1)+1 sommets composés de n>0 copies d'étoiles à k
          branches connectées, par une feuille, à un unique sommet. Si
          k=0, il s'agit d'un stable à k+1 sommets.
 
-....  moser
+....  ''moser''
 
          Graphe "Moser spindle" découvert par les frères Moser. C'est un
          "unit distance graph" du plan (deux points sont adjacents s'ils
@@ -3366,17 +3375,17 @@ GRAPHES
          aussi le complémentaire du graphe K_{3,3} dont une arête a été
          subdivisée.
 
-....  markstrom
+....  ''markstrom''
 
          Graphe de Markström. Il est cubique planaire à 24 sommets. Il
          n'a pas de cycle de longueur 4 et 8.
 
-....  robertson
+....  ''robertson''
 
          Graphe de Robertson. C'est le plus petit graphe 4-régulier de
          maille 5. Il a 19 sommets, est 3-coloriable et de diamètre 3.
 
-....  wiener-araya
+....  ''wiener-araya''
 
          Graphe découvert en 2009 par Wiener & Araya. C'est le plus
          petit graphe hypo-hamiltonien planaire connu, c'est-à-dire
@@ -3384,20 +3393,20 @@ GRAPHES
          n'importe quel sommet le rend hamiltonien. Il possède 42
          sommets, 67 arêtes, et est de diamètre 7.
 
-....  zamfirescu
+....  ''zamfirescu''
 
          Graphe de Zamfirescu à 48 sommets découvert en 2007. Il est
          planaire et hypo-hamiltonien. C'est le second plus petit (voir
          wiener-araya). Il possède 76 arêtes et a un diamètre de 7.
 
-....  hatzel
+....  ''hatzel''
 
          Graphe de Hatzel. Il est planaire, de diamètre 8, possède 57
          sommets et 88 arêtes, et est hypo-hamiltonien (voir
          wiener-araya). C'était le plus petit planaire hypo-hamiltonien
          connu avant le graphe de Zamfirescu.
 
-....  clebsch n
+....  ''clebsch n''
 
          Graphe de Clebsch d'ordre n. Il est construit à partir d'un
          hypercube de dimension n en ajoutant une arête entre chaque
@@ -3405,7 +3414,7 @@ GRAPHES
          classique de Clebsch est réalisé pour n=4 dont le diamètre est
          deux.
 
-....  gear n
+....  ''gear n''
 
          Graphe planaire à 2n+1 sommets composé d'une roue à n rayons
          ("wheel n") et de n sommets chacun connectés deux sommets
@@ -3413,13 +3422,13 @@ GRAPHES
          partir du graphe "cage 2n 2 0 ." auquel on ajoute un sommet
          central. Pour n=3, c'est le complémentaire de "helm 3".
 
-....  helm n
+....  ''helm n''
 
          Graphe planaire à 2n+1 sommets composé d'une roue à n≥3 rayons
          ("wheel n") et de n sommets pendants connectés au bord de la
          roue. Pour n=3, c'est le complémentaire de "gear 3".
 
-....  haar n
+....  ''haar n''
 
          Graphe de Haar H(n) pour l'entier n>0. C'est un graphe biparti
          régulier possédant 2k sommets où k=1+⌊log₂(n)⌋ est le nombre
@@ -3435,7 +3444,7 @@ GRAPHES
          "mobius n+1" si n est pair et le "prism n+1" si n est impair,
          et H(3·2^n-1) est le "crown n+2".
 
-....  turan n r
+....  ''turan n r''
 
          Graphe de Turán à n sommets et r parts. Il s'agit d'un graphe
          r-parti complet de n sommets avec r-(n mod r) parts de ⌊n/r⌋
@@ -3453,7 +3462,7 @@ GRAPHES
          nombre de cliques maximales (soit 3^(n/3)). Lorsque n=6 et r=3,
          c'est l'octaèdre.
 
-....  klein p q
+....  ''klein p q''
 
          Maillage quadrangulaire de genre un, incluant le tore, la
          bouteille de Klein et le plan projectif. C'est un graphe
@@ -3471,7 +3480,7 @@ GRAPHES
 
          Ex : gengraph klein -3 -4 -label -1 -xy noise .3 .7 -dot len 1 -visu
 
-....  flower_snark n
+....  ''flower_snark n''
 
          Graphe cubique à 4n sommets construit de la manière suivante :
          1) on part de n étoiles disjointes à 3 feuilles, la i-ème ayant
@@ -3481,7 +3490,7 @@ GRAPHES
          sont non planaires, non hamiltoniens, 3-coloriables et de
          maille au plus 6. Pour n=1, il s'agit d'un K_{1,3} (claw).
 
-....  biggs n
+....  ''biggs n''
 
          Graphe de Biggs-Smith généralisé. Il est cubique sauf pour
          n=1,2,4,8,16 où son degré maximum est 3. Il possède 6n sommets
@@ -3506,7 +3515,7 @@ GRAPHES
          adjacents si leurs différences modulo n vaut c. Sinon, ils ne
          sont pas adjacents.
 
-....  udg n r
+....  ''udg n r''
 
          Graphe géométrique aléatoire (random geometric graph) sur n
          points du carré [0,1[² (distribution par défaut). Deux sommets
@@ -3518,7 +3527,7 @@ GRAPHES
          normalement un graphe d'intersection de disques fermés de rayon
          1.
 
-....  gabriel n
+....  ''gabriel n''
 
          Graphe de Gabriel. Graphe géométrique défini à partir d'un
          ensemble de n points du carré [0,1[² (distribution par
@@ -3530,7 +3539,7 @@ GRAPHES
          croisements d'arêtes apparaissent). C'est un sous-graphe du
          graphe de Delaunay. Son étirement est non borné.
 
-....  rng n
+....  ''rng n''
 
          Graphe du proche voisinage (Relative Neighborhood Graph).
          Graphe géométrique défini à partir d'un ensemble de n points du
@@ -3540,7 +3549,7 @@ GRAPHES
          définie par i et j doit être vide. Ce graphe est planaire et
          connexe. C'est un sous-graphe du graphe de Gabriel.
 
-....  knng n k
+....  ''knng n k''
 
          Graphe des k plus proches voisins (k-Nearest Neighbor
          Graph). Graphe géométrique défini à partir d'un ensemble de n
@@ -3553,7 +3562,7 @@ GRAPHES
          pour t≤78k^2-6k (cf. [DMW19]). À partir de k=3 apparaît une
          composante connexe de taille linéaire.
 
-....  mst n
+....  ''mst n''
 
          Graphe aléatoire géométrique définissant un arbre couvrant de
          poids minimum du graphe complet euclidien sur n points tirés
@@ -3563,7 +3572,7 @@ GRAPHES
 
          Ex : gengraph mst 2000 -xy seed 1 .3 -visu
 
-....  thetagone n p k w
+....  ''thetagone n p k w''
 
          Graphe géométrique défini à partir d'un ensemble de n points du
          carré [0,1[² (distribution par défaut). En général le graphe
@@ -3604,7 +3613,7 @@ GRAPHES
          Yao_k, pour cela il faudrait que u soit le centre du polygone
          (c'est-à-dire du cercle).
 
-....  pat p q r
+....  ''pat p q r''
 
          Graphe possédant pqr sommets, issu d'un jeu à un joueur proposé
          par Pat Morin (Barbade, mars 2016). Le jeu se déroule sur une
@@ -3630,7 +3639,7 @@ GRAPHES
 
          Ex : gengraph pat 4 4 4 -check kindepsat 8 | glucose -model
 
-....  line-graph n k
+....  ''line-graph n k''
 
          Graphe ligne aléatoire à n sommets et de paramètre k>0 entier.
          Plus k est petit, plus le graphe est dense, le nombre d'arêtes
@@ -3647,7 +3656,7 @@ GRAPHES
          arêtes correspondantes dans H sont incidentes. On parle parfois
          de graphe adjoint.
 
-....  uno n p q
+....  ''uno n p q''
 
          Graphe ligne aléatoire à n sommets issu d'un graphe biparti de
          parts de taille p>0 et q>0. Plus précisément, les sommets sont
@@ -3661,7 +3670,7 @@ GRAPHES
          une autre. Le graphe "uno n k k" est un sous-graphe de
          "line-graph n k".
 
-....  unok n p q k_p k_q
+....  ''unok n p q k_p k_q''
 
          Graphe "uno n p q" particulier où les n points correspondant
          aux sommets sont pris uniformément parmi les ensembles de n
@@ -3681,10 +3690,10 @@ GRAPHES
 
          Ex : gengraph unok 200 100 100 3 2 -visu
 
-....  wpsl  n p q
-....  upsl  n p q
-....  wpsld n p q
-....  upsld n p q
+....  ''wpsl  n p q''
+....  ''upsl  n p q''
+....  ''wpsld n p q''
+....  ''upsld n p q''
 
          Weighted/Uniform Planar Stochastic Lattice. Graphe planaire
          aléatoire connexe dont les sommets correspondent à certains
@@ -3732,10 +3741,10 @@ GRAPHES
          qui peuvent être donc relativement grandes. Ensuite, le test
          d'adjacence, lié à sa k-orientation, est constant.
 
-....  wdis  n p q
-....  udis  n p q
-....  wdisd n p q
-....  udisd n p q
+....  ''wdis  n p q''
+....  ''udis  n p q''
+....  ''wdisd n p q''
+....  ''udisd n p q''
 
          Rectangular Dissection. Graphe planaire aléatoire connexe dont
          les sommets correspondent à certains points d'une grille p×q et
@@ -3755,7 +3764,7 @@ GRAPHES
          avec wpsl, en particulier l'orientation. Tous les graphes wpsl
          peuvent être générés par un wdis.
 
-....  ngon p c x
+....  ''ngon p c x''
 
          Triangulation particulière d'un polygone régulier. Plusieurs
          types de triangulations sont produites suivant la valeur des
@@ -3792,7 +3801,7 @@ GRAPHES
          𝛼 = 231/512 ≃ 45 %. Le stretch maximum est environ 1.455 réalisé
          entre les sommets u=p+30 % et v=3p-20 %.
 
-....  ngon2 s l_1 … l_k
+....  ''ngon2 s l_1 … l_k''
 
          Triangulation d'un n-gon régulier ayant des demi-lunes
          périphériques de longueurs l_1,...,l_k. Le paramètre s est un
@@ -3806,10 +3815,10 @@ GRAPHES
          précédent si l_i<0. Le nombre total de sommets est la somme des
          |l_i|.
 
-         Ce graphe est plus général que [[ngon]] et c'est un graphe
+         Ce graphe est plus général que ''ngon'' et c'est un graphe
          géométrique.
 
-....  behrend p k
+....  ''behrend p k''
 
          Graphe régulier de p·k sommets possédant un très grands nombre
          de cycles de longueur k arête-disjoints où p,k ≥ 2. Si p est
@@ -3847,7 +3856,7 @@ GRAPHES
          qu'il est difficile de déterminer si un graphe dense possède ou
          pas un cycle de longueur k.
 
-....  rplg n t
+....  ''rplg n t''
 
          Random Power-Law Graph. Graphe aléatoire à n sommets où les
          degrés des sommets suivent une loi de puissance d'exposant t>1
@@ -3856,7 +3865,7 @@ GRAPHES
          l'arête i-j est min{w_i·w_j/S,1} avec S=∑_k w_k. La valeur
          communément observée pour le réseau Internet étant t=2.1.
 
-....  bdrg n_1 d_1 … n_k d_k .
+....  ''bdrg n_1 d_1 … n_k d_k .''
 
          Bounded Degree Random Graph. Graphe aléatoire dont la
          distribution des degrés des sommets est fixée par les paires
@@ -3872,7 +3881,7 @@ GRAPHES
          est diminué d'un. (C'est un sommet avec dᵢ>0 avec le plus grand
          i qui est choisi.)
 
-....  fdrg n_1 d_1 … n_k d_k .
+....  ''fdrg n_1 d_1 … n_k d_k .''
 
          Fixed Degree Random Graph. Graphe aléatoire asymptotiquement
          uniforme dont les degrés des sommets sont fixées par les paires
@@ -3888,13 +3897,13 @@ GRAPHES
          Δ=o(m^¼) ou Δ=o(√n) pour les graphes réguliers (tous les dᵢ
          égaux ou k=1).
 
-....  matching n
+....  ''matching n''
 
          Graphe composé de n arêtes indépendantes, c'est-à-dire de n
          copies de K₂. L'option -directed permet d'obtenir une
          1-orientation.
 
-....  caterpillar n
+....  ''caterpillar n''
 
          Arbre à n sommets dont les sommets internes (de degré > 1)
          induisent un chemin. Autrement dit : graphe de k étoiles
@@ -3925,7 +3934,7 @@ GRAPHES
 
    GRAPHES ORIENTÉS
 
-....  aqua c_1 … c_n .
+....  ''aqua c_1 … c_n .''
 
          Graphe orienté dont les sommets sont les suites de n entiers
          positifs dont la somme fait c_1 et dont le i-ème élément est au
@@ -3942,7 +3951,7 @@ GRAPHES
 
          Ex : gengraph aqua 3 2 1 . -label 1 -dot filter dot -visu
 
-....  collatz n a_0 b_0 … a_{k-1} b_{k-1} .
+....  ''collatz n a_0 b_0 … a_{k-1} b_{k-1} .''
 
          Graphe de Collatz généralisé. Il est basé sur la relation C : x
          ↦ (aᵢ·x + bᵢ)/k, définie pour tout entiers x>0, où i = x%k et
@@ -3999,85 +4008,89 @@ GRAPHES
 
    GRAPHES COMPOSÉS
 
-....  mesh p q (= grid p q .)
+         Les graphes de cette section n'ont pas leur propre fonction
+         d'adjacence : leur invocation construit une requête pour un
+         autre graphe, avec les paramètres indiqués entre parenthèses.
+
+....  ''mesh p q (= grid p q .)''
 
          Grille 2D de p x q sommets.
 
-....  hypercube d (= grid 2 … 2 .)
+....  ''hypercube d (= grid 2 … 2 .)''
 
          Hypercube de dimension d.
 
-....  path n (= grid n .)
+....  ''path n (= grid n .)''
 
          Chemin à n sommets.
 
-....  cycle n (= ring n 1 .)
+....  ''cycle n (= ring n 1 .)''
 
          Cycle à n sommets C_{n}.
 
-....  triangle (= ring 3 1 .)
+....  ''triangle (= ring 3 1 .)''
 
-         Graphe complet K₃ ([[complete]]), [[cycle]] C₃.
+         Graphe complet K₃ (''complete''), ''cycle'' C₃.
 
-....  torus p q (= grid -p -q .)
+....  ''torus p q (= grid -p -q .)''
 
          Tore à p × q sommets.
 
-....  stable n (= ring n .)
-....  empty n (= ring n .)
+....  ''stable n (= ring n .)''
+....  ''empty n (= ring n .)''
 
          Stable, graphe vide à n sommets.
 
-....  clique n (= ring n . -not)
-....  complete n (= ring n . -not)
+....  ''clique n (= ring n . -not)''
+....  ''complete n (= ring n . -not)''
 
          Graphe complet à n sommets K_{n}, c'est-à-dire dont tous les
          sommets sont universels, connectés deux à deux.
 
-....  bipartite p q (= rpartite p q .)
+....  ''bipartite p q (= rpartite p q .)''
 
          Graphe biparti complet K_{p,q}.
 
-....  utility (= rpartite 3 3 .)
+....  ''utility (= rpartite 3 3 .)''
 
          Graphe biparti complet K_{3,3} qui doit son nom au problème de
          la connexion planaire de trois maisons à trois stations (eau,
          gaz, électricité). C'est aussi le graphe de Haar H(7).
 
-....  domino (= grid 2 3 .)
+....  ''domino (= grid 2 3 .)''
 
          Graphe planaire à 6 sommets composé de deux carrés partageant
          une arête.
 
-....  kite (= banana 1 3 -not)
+....  ''kite (= banana 1 3 -not)''
 
          Kite Graph, graphe à cinq sommets composé de deux triangles
          partageant une arête et d'un sommet pendant (degré 1) attaché à
          un sommet de degré deux. C'est aussi un "parachute 2".
 
-....  parapluie n (= parachute n -not)
+....  ''parapluie n (= parachute n -not)''
 
          Graphe planaire à n+3 sommets, complémentaire du parachute. Le
          graphe "parapluie" classique correspond à n=4.
 
-....  hourglass (= barbell 3 3 0)
+....  ''hourglass (= barbell 3 3 0)''
 
          Graphe Papillon ou encore Butterfly. Il a 5 sommets et est
          composé de deux triangles partageant un sommet.
 
-....  cuboctahedron (= linial 4 2)
+....  ''cuboctahedron (= linial 4 2)''
 
          Cuboctaèdre : graphe planaire 4-régulier à 12 sommets. Il
          possède 24 arêtes et 14 faces qui sont des triangles ou des
          carrés. C'est le dual du rhombic-dodécaèdre.
 
-....  octahedron (= antiprism 3)
+....  ''octahedron (= antiprism 3)''
 
          Octaèdre : graphe 4-régulier planaire à 6 sommets ayant 8 faces
          triangulaires. Il s'agit de deux pyramides dont la base à 4
          sommets est commune. C'est aussi le graphe de Johnson J(4,2).
 
-....  d-octahedron d (= matching d -not)
+....  ''d-octahedron d (= matching d -not)''
 
          Octaèdre de dimension d : obtenu à partir d'un octaèdre de
          dimension d-1 auquel on ajoute deux sommets universels,
@@ -4085,24 +4098,24 @@ GRAPHES
          sommets. L'octaèdre classique est obtenu avec d=3, pour d=2 il
          s'agit d'un carré.
 
-....  tetrahedron (= ring 4 . -not)
+....  ''tetrahedron (= ring 4 . -not)''
 
          Tétraèdre : pyramide composée de 4 faces triangulaires. C'est
          aussi une clique à 4 sommets.
 
-....  cube (= crown 4)
-....  hexahedron (= crown 4)
+....  ''cube (= crown 4)''
+....  ''hexahedron (= crown 4)''
 
          Hypercube de dimension 3, graphe planaire cubique à 8 sommets
          où toutes les faces sont des rectangles. C'est aussi un
          hexaèdre (6 faces carrées) ou encore le graphe de Haar H(11).
 
-....  associahedron (= flip 6)
+....  ''associahedron (= flip 6)''
 
          Associaèdre (3D) : graphe planaire cubique à 14 sommets composé
          de 3 faces carrées et 6 faces pentagonales.
 
-....  johnson n k (= kneser n k k-2 -not)
+....  ''johnson n k (= kneser n k k-2 -not)''
 
          Graphe de Johnson J(n,k). Les sommets sont tous les
          sous-ensembles à k éléments de [0,n[ (il faut donc 0≤k≤n). Deux
@@ -4116,7 +4129,7 @@ GRAPHES
          sous-graphe induit de J(n,2) est un graphe ligne. J(4,2) est
          l'octaèdre, J(5,2) le complément du graphe de Petersen.
 
-....  odd n (= kneser 2n-1 n-1 0)
+....  ''odd n (= kneser 2n-1 n-1 0)''
 
          Odd graph de paramètre n>0. Il s'agit du graphe de Kneser
          K(2n-1,n-1) dont les sommets correspondent aux binom(2n-1,n-1)
@@ -4129,29 +4142,29 @@ GRAPHES
          s'agit de K₃ et pour n=3 du graphe de Petersen (et donc non
          hamiltonien).
 
-....  biggs-smith (= biggs 17)
+....  ''biggs-smith (= biggs 17)''
 
          Graphe de Biggs-Smith. Il est cubique, possède 102 sommets, et
          est distance-régulier. Il n'existe que 13 graphes cubiques
          distance-réguliers. De nombre chromatique 3, son diamètre est
          7, comme son rayon, alors que sa maille est 9.
 
-....  claw (= rpartite 1 3 .)
+....  ''claw (= rpartite 1 3 .)''
 
          Graphe biparti complet K_{1,3} dit griffe. C'est aussi une
-         étoile ([[star]]) à 3 branches.
+         étoile (''star'') à 3 branches.
 
-....  star n (= rpartite 1 n .)
+....  ''star n (= rpartite 1 n .)''
 
          Arbre (étoile) à n feuilles et de hauteur 1.
 
-....  tree n (= arboricity n 1)
+....  ''tree n (= arboricity n 1)''
 
          Arbre plan enraciné aléatoire uniforme à n sommets. Les sommets
          sont numérotés selon un parcours en profondeur depuis la racine
          et le long de la face extérieure.
 
-....  outerplanar n (= kpage n 1)
+....  ''outerplanar n (= kpage n 1)''
 
          Graphe planaire-extérieur aléatoire connexe à n sommets (plan
          et enraciné). Ils sont en bijection avec les arbres plans
@@ -4164,7 +4177,7 @@ GRAPHES
          avec "planar n f -1" ou "polygon n". L'option -directed permet
          d'obtenir une 2-orientation.
 
-....  squaregraph n (= planar n 4 4)
+....  ''squaregraph n (= planar n 4 4)''
 
          Squaregraph aléatoire à n faces. Ce sont des graphes planaires
          2-connexes dont toutes les faces (sauf l'extérieure) sont des
@@ -4175,84 +4188,84 @@ GRAPHES
          médian, appartenant à un plus court chemin u-v, de v-w et de
          u-w. L'option -directed permet d'obtenir une 2-orientation.
 
-....  random n p (= ring n . -dele 1-p -not)
+....  ''random n p (= ring n . -dele 1-p -not)''
 
          Graphe aléatoire à n sommets et dont la probabilité d'avoir une
          arête entre chaque paire de sommets est p. L'option -dele étant
          déjà présente, il n'est pas conseillé de la réutiliser pour ce
          graphe.
 
-....  netgraph (= sierpinski 2 3 -not)
+....  ''netgraph (= sierpinski 2 3 -not)''
 
          Graphe à 6 sommets composé d'un triangle avec un sommet pendant
          à chacun d'eux. C'est le complémentaire du graphe de Hajós. On
          peut aussi le générer en utilisant "fdrg 3 3 3 1 .".
 
-....  sunflower n (= cage 2n 2 2 .)
+....  ''sunflower n (= cage 2n 2 2 .)''
 
          Tournesol à n pétales. C'est un graphe planaire-extérieur à 2n
          sommets composé d'un cycle de longueur n≥3 où chaque arête
          partage le côté d'un triangle. C'est le graphe "gear n" sans le
          sommet central. Pour n=3, c'est le graphe de Hajós.
 
-....  gem (= fan 4 1)
+....  ''gem (= fan 4 1)''
 
          Graphe à 5 sommets composé d'un chemin et d'un sommet universel.
 
-....  egraph (= comb 3)
+....  ''egraph (= comb 3)''
 
          Arbre à 6 sommets et 3 feuilles en forme de E.
 
-....  tgraph (= banana 1 3)
-....  fork (= banana 1 3)
+....  ''tgraph (= banana 1 3)''
+....  ''fork (= banana 1 3)''
 
          Fork Graph, arbre en forme de T à 5 sommets dont 3 feuilles.
 
-....  ygraph (= banana 3 1)
+....  ''ygraph (= banana 3 1)''
 
          Arbre à 7 sommets composé d'une étoile à trois branches.
 
-....  cross (= banana 1 4)
+....  ''cross (= banana 1 4)''
 
          Cross Graph, arbre à six sommets en forme de croix chrétienne.
 
-....  knight p q (= chess p q 1 2)
+....  ''knight p q (= chess p q 1 2)''
 
          Graphe des déplacements possible du chevalier dans un échiquier
          p q.
 
-....  antelope p q (= chess p q 3 4)
+....  ''antelope p q (= chess p q 3 4)''
 
          Graphe des déplacements possible d'une antilope dans un
          échiquier p q, une antilope étant une pièce hypothétique se
          déplaçant de 3 cases selon un axe et de 4 selon l'autre.
 
-....  camel p q (= chess p q 1 3)
+....  ''camel p q (= chess p q 1 3)''
 
          Graphe des déplacements possible d'un chameau dans un échiquier
          p q, un chameau étant une pièce hypothétique se déplaçant de 1
          case selon un axe et 3 de selon l'autre.
 
-....  giraffe p q (= chess p q 1 4)
+....  ''giraffe p q (= chess p q 1 4)''
 
          Graphe des déplacements possible d'une giraffe dans un
          échiquier p q, une giraffe étant une pièce hypothétique se
          déplaçant de 1 case selon un axe et de 4 selon l'autre.
 
-....  zebra p q (= chess p q 2 3)
+....  ''zebra p q (= chess p q 2 3)''
 
          Graphe des déplacements possible d'un zèbre dans un échiquier p
          q, un zèbre étant une pièce hypothétique se déplaçant de 2
          cases selon un axe et de 3 selon l'autre.
 
-....  petersen (= kneser 5 2 0)
+....  ''petersen (= kneser 5 2 0)''
 
          Graphe de Kneser particulier. Il est cubique et possède 10
          sommets. Il n'est pas hamiltonien et c'est le plus petit graphe
          dont le nombre de croisements (crossing number) est 2. C'est le
          complément du graphe ligne de K₅.
 
-....  tietze (= flower_snark 3)
+....  ''tietze (= flower_snark 3)''
 
          Graphe de Tietze. Il est cubique avec 12 sommets. Il possède un
          chemin hamiltonien, mais pas de cycle. Il peut être plongé sur
@@ -4260,50 +4273,50 @@ GRAPHES
          être obtenu à partir du graphe de Petersen en appliquant une
          opération Y-Delta.
 
-....  mobius-kantor (= gpetersen 8 3)
+....  ''mobius-kantor (= gpetersen 8 3)''
 
          Graphe de Möbius-Kantor. Graphe cubique à 16 sommets de genre
          1. Il est hamiltonien, de diamètre 4 et de maille 6. C'est
          aussi le graphe de Haar H(133).
 
-....  dodecahedron (= gpetersen 10 2)
+....  ''dodecahedron (= gpetersen 10 2)''
 
          Dodécaèdre : graphe planaire cubique à 20 sommets. Il possède 30
          arêtes et 12 faces qui sont des pentagones. C'est le dual de
          l'icosaèdre.
 
-....  desargues (= gpetersen 10 3)
+....  ''desargues (= gpetersen 10 3)''
 
          Graphe de Desargues. Il est cubique à 20 sommets. Il est
          hamiltonien, de diamètre 5 et de maille 6.
 
-....  durer (= gpetersen 6 2)
+....  ''durer (= gpetersen 6 2)''
 
          Graphe de Dürer. Graphe cubique planaire à 12 sommets de
          diamètre 4 et de maille 3. Il peut être vu comme un cube avec
          deux sommets opposés tronqués (remplacés par un cycle de
          longueur 3).
 
-....  prism n (= gpetersen n 1)
+....  ''prism n (= gpetersen n 1)''
 
          Prisme, c'est-à-dire le produit cartésien d'un cycle à n
          sommets et d'un chemin à deux sommets. Pour n=3, c'est un
          graphe de Halin et aussi le complémentaire d'un cycle de
          longueur 6, et pour n=4 il s'agit du cube.
 
-....  cylinder p q (= grid p -q .)
+....  ''cylinder p q (= grid p -q .)''
 
          Produit cartésien d'un chemin à p sommets et d'un cycle à q
          sommets. Cela généralise le prisme (prism n = cylinder n 3). Un
          cube est un "cylinder 2 4".
 
-....  nauru (= pstar 4)
+....  ''nauru (= pstar 4)''
 
          Graphe de Nauru. C'est un graphe cubique à 24 sommets. Il
          s'agit d'un graphe "permutation star" de dimension 4. C'est
          aussi un graphe de Petersen généralisé P(12,5).
 
-....  heawood (= cage 14 5 -5 .)
+....  ''heawood (= cage 14 5 -5 .)''
 
          Graphe de Heawood. C'est un graphe cubique bipartis à 14
          sommets, de maille 6 et de diamètre 3. C'est le graphe
@@ -4312,17 +4325,17 @@ GRAPHES
          croisements (crossing number) est 3. C'est aussi le graphe de
          Haar H(69).
 
-....  franklin (= cage 12 5 -5 .)
+....  ''franklin (= cage 12 5 -5 .)''
 
          Graphe de Franklin. C'est un graphe cubique à 12 sommets, de
          maille 4 et de diamètre 3. C'est aussi le graphe de Haar H(37).
 
-....  mcgee (= cage 24 12 7 -7 .)
+....  ''mcgee (= cage 24 12 7 -7 .)''
 
          Graphe de McGee. C'est un graphe cubique à 24 sommets, de
          maille 7 et de diamètre 4.
 
-....  bidiakis (= cage 12 -4 6 4 .)
+....  ''bidiakis (= cage 12 -4 6 4 .)''
 
          Graphe ou cube de Bidiakis. C'est un graphe planaire cubique à
          12 sommets. Il est hamiltonien et son nombre chromatique est
@@ -4332,19 +4345,19 @@ GRAPHES
          avec 3 colonnes et 3 lignes parallèles joignant des sommets
          opposés (comme une raquette de tennis).
 
-....  dyck (= cage 32 5 0 13 -13 .)
+....  ''dyck (= cage 32 5 0 13 -13 .)''
 
          Graphe de Dyck. C'est un graphe cubique 3-connexe biparti à 32
          sommets. C'est le seul graphe cubique à 32 sommets à être
          symétrique, c'est-à-dire qui est à la fois arête et sommet
          transitif. Il est aussi torique, c'est-à-dire de genre 1.
 
-....  pappus (= cage 18 5 7 -7 7 -7 5 .)
+....  ''pappus (= cage 18 5 7 -7 7 -7 5 .)''
 
          Graphe de Pappus. C'est un graphe cubique à 18 sommets, de
          maille 6 et de diamètre 4.
 
-....  tutte-coexter (= cage 30 -7 9 13 -13 -9 7 .)
+....  ''tutte-coexter (= cage 30 -7 9 13 -13 -9 7 .)''
 
          Graphe de Tutte-Coexter appelé aussi 8-cage de Tutte. C'est un
          graphe cubique à 30 sommets, de maille 8 et de diamètre 4.
@@ -4353,7 +4366,7 @@ GRAPHES
          de sommets est 1+d·S(d,k) (si d impair) ou 2·S(d,k) (si d pair)
          avec S(d,k)=∑_{i=0}^{k-1} (d-1)^i.
 
-....  gray (= cage 54 7 -7 25 -25 13 -13 .)
+....  ''gray (= cage 54 7 -7 25 -25 13 -13 .)''
 
          Graphe de Gray. C'est un graphe cubique à 54 sommets qui peut
          être vu comme le graphe d'incidence entre les sommets d'une
@@ -4361,14 +4374,14 @@ GRAPHES
          hamiltonien, de diamètre 6, de maille 8, et de genre 7. Il est
          arête-transitif et régulier sans être sommet-transitif.
 
-....  chvatal (= cage 12 3 6 3 6 6 3 6 -3 3 -3 3 3 .)
+....  ''chvatal (= cage 12 3 6 3 6 6 3 6 -3 3 -3 3 3 .)''
 
          Graphe de Chvátal (1970). C'est le plus petit graphe régulier
          sans triangle de nombre chromatique 4. Il est 4-régulier,
          possède 12 sommets, est non planaire, hamiltonien et de
          diamètre 2.
 
-....  grotzsch (= mycielski 4)
+....  ''grotzsch (= mycielski 4)''
 
          Graphe de Grötzsch. C'est le plus petit graphe sans triangle de
          nombre chromatique 4 (sans être régulier contrairement au
@@ -4377,7 +4390,7 @@ GRAPHES
          maille 4 et hamiltonien. C'est le graphe de Mycielskian du
          cycle à 5 sommets.
 
-....  hajos (= sierpinski 2 3)
+....  ''hajos (= sierpinski 2 3)''
 
          Graphe de Hajós. Il est composé de trois triangles deux à deux
          partageant un sommet distinct. On peut le dessiner comme un
@@ -4386,19 +4399,19 @@ GRAPHES
          complémentaire d'un "sunlet 3", complémentaire du "netgraph",
          un "sunflower 3" ou encore "cage 6 2 0 .".
 
-....  house (= grid 5 . -not)
+....  ''house (= grid 5 . -not)''
 
          Graphe planaire à 5 sommets en forme de maison. C'est le
          complémentaire d'un chemin à 5 sommets.
 
-....  wagner (= ring 8 1 4 .)
+....  ''wagner (= ring 8 1 4 .)''
 
          Graphe de Wagner appelé aussi graphe W₈, un cycle à 8 sommets
          où les sommets antipodaux sont adjacents. C'est un graphe
          cubique à 8 sommets qui n'est pas planaire mais sans K₅. C'est
          aussi une échelle de Möbius.
 
-....  mobius n (= ring n 1 n/2 .)
+....  ''mobius n (= ring n 1 n/2 .)''
 
          Échelle de Möbius, graphe cubique à n sommets obtenu à partir
          d'un cycle à n sommets dont les sommets opposés sont
@@ -4409,16 +4422,16 @@ GRAPHES
          n≥5, le graphe n'est plus planaire, et pour n=8, il s'agit du
          graphe de Wagner.
 
-....  ladder n (= grid 2 n .)
+....  ''ladder n (= grid 2 n .)''
 
          Graphe échelle à n barreaux, soit une grille à 2 × n sommets.
 
-....  diamond (= fan 2 2)
+....  ''diamond (= fan 2 2)''
 
          Clique à quatre sommets moins une arête. C'est un graphe
          allumette, c'est-à-dire planaire et distance unitaire.
 
-....  gosset (= ggosset 8 2 3 6 -1 .)
+....  ''gosset (= ggosset 8 2 3 6 -1 .)''
 
          Graphe de Gosset. Il est 27-régulier avec 56 sommets et 756
          arêtes, de diamètre, de rayon et de maille 3. Il est
@@ -4428,30 +4441,30 @@ GRAPHES
          graphe de Schläfli, qui est lui-même localement un graphe de
          Clebsch.
 
-....  wheel n (= ringarytree 1 0 n 2)
+....  ''wheel n (= ringarytree 1 0 n 2)''
 
          Roue à n rayons. Graphe planaire à n+1 sommets composé d'un
          cycle à n sommets et d'un sommet universel, donc connecté à
          tous les autres.
 
-....  web n r (= ringarytree r 1 n 2)
+....  ''web n r (= ringarytree r 1 n 2)''
 
          Graphe planaire à 1+n·r sommets composé d'une étoile à n
          branches de longueur r, les sommets de même niveau étant
          connectés par un cycle. Il généralise "wheel n" (r=1).
 
-....  binary h (= ringarytree h 2 2 0)
+....  ''binary h (= ringarytree h 2 2 0)''
 
          Arbre binaire complet de hauteur h. Il possède 2^(h+1)-1
          sommets et la racine est de degré deux.
 
-....  arytree h k r (= ringarytree h k r 0)
+....  ''arytree h k r (= ringarytree h k r 0)''
 
          Arbre complet de hauteur h où chaque nœud interne à exactement
          k fils, la racine étant de degré r.
 
-....  rbinary n (= rarytree n 2 0)
-....  rbinaryz n (= rarytree n 2 1)
+....  ''rbinary n (= rarytree n 2 0)''
+....  ''rbinaryz n (= rarytree n 2 1)''
 
          Arbre binaire plan aléatoire uniforme à n nœuds internes. Il
          possède 2n-1 sommets (2n pour la variante rbinaryz) numérotés
@@ -4461,7 +4474,7 @@ GRAPHES
          avec ``dot`` (``-visu``) ne respecte pas le plongement de l'arbre.
          L'option [[``-directed``]] permet d'obtenir une 1-orientation.
 
-....  tw n k (= ktree n k -dele .5)
+....  ''tw n k (= ktree n k -dele .5)''
 
          Graphe de largeur arborescente au plus k aléatoire à n
          sommets. Il s'agit d'un k-arbre partiel aléatoire dont la
@@ -4469,44 +4482,44 @@ GRAPHES
          déjà présente, il n'est pas conseillé de la réutiliser pour ce
          graphe. L'option -directed permet d'obtenir une k-orientation.
 
-....  pw n k (= kpath n k -dele .5)
+....  ''pw n k (= kpath n k -dele .5)''
 
          Graphe de pathwidth au plus k, aléatoire et avec n sommets.
 
-....  tadpole n p (= barbell -n 1 p)
-....  dragon n p (= barbell -n 1 p)
+....  ''tadpole n p (= barbell -n 1 p)''
+....  ''dragon n p (= barbell -n 1 p)''
 
          Graphe à n+p sommets composé d'un cycle à n sommets relié à un
          chemin à p sommets.
 
-....  lollipop n p (= barbell n p 0)
+....  ''lollipop n p (= barbell n p 0)''
 
          Graphe "tapette à mouches" (Lollipop Graph) composé d'une
          clique à n sommets reliée à un chemin de longueur p. Il a n+p
          sommets.
 
-....  pan n (= barbell -n 1 1)
+....  ''pan n (= barbell -n 1 1)''
 
          Graphe à n+1 sommets composé d'un cycle à n sommets et d'un
          seul sommet pendant.
 
-....  banner (= barbell -4 1 1)
+....  ''banner (= barbell -4 1 1)''
 
          Graphe à 5 sommets composé d'un carré et d'un sommet pendant.
 
-....  paw (= barbell -3 1 1)
+....  ''paw (= barbell -3 1 1)''
 
          Graphe à 4 sommets composé d'un triangle et d'un sommet
          pendant.
 
-....  theta0 (= barbell -5 -5 -2)
+....  ''theta0 (= barbell -5 -5 -2)''
 
          Graphe Theta_0. C'est un graphe à 7 sommets série-parallèle
          obtenu à partir d'un cycle de longueur 6 et en connectant deux
          sommets antipodaux par un chemin de longueur 2. C'est un graphe
          allumette, c'est-à-dire planaire et distance unitaire.
 
-....  nng n (= knng n 1)
+....  ''nng n (= knng n 1)''
 
          Graphe du plus proche voisin (Nearest Neighbor Graph). Graphe
          géométrique défini à partir d'un ensemble de n points du carré
@@ -4515,7 +4528,7 @@ GRAPHES
          -norm). Ce graphe est une forêt couvrante du graphe rng de
          degré au plus 6 (si la norme est L2).
 
-....  td-delaunay n (= thetagone n 3 3 1)
+....  ''td-delaunay n (= thetagone n 3 3 1)''
 
          Triangulation de Delaunay utilisant la distance triangulaire
          (TD=Triangular Distance). Ce n'est malheureusement pas toujours
@@ -4531,7 +4544,7 @@ GRAPHES
          qu'une seule bissectrice de cône dirigée vers la droite, alors
          qu'il y en a deux obliques vers la gauche.
 
-....  theta n k (= thetagone n 3 k 6/k)
+....  ''theta n k (= thetagone n 3 k 6/k)''
 
          Theta-graphe à k>0 secteurs réguliers défini à partir d'un
          ensemble de n points du carré [0,1[². Les sommets u et v sont
@@ -4540,7 +4553,7 @@ GRAPHES
          en général (sauf pour k<3), mais c'est un spanner du graphe
          complet euclidien si k≥6.
 
-....  dtheta n k (= thetagone n 3 ⌊k/2⌋ 6/k)
+....  ''dtheta n k (= thetagone n 3 ⌊k/2⌋ 6/k)''
 
          Demi-Theta-graphe à k≥2 secteurs réguliers défini à partir d'un
          ensemble de n points du carré [0,1[² (distribution par
@@ -4554,7 +4567,7 @@ GRAPHES
               gengraph dtheta 500 4 -pos 0 -visu
               gengraph dtheta 500 2 -pos 0 -visu
 
-....  yao n k (= thetagone n 0 k 2/k)
+....  ''yao n k (= thetagone n 0 k 2/k)''
 
          Graphe de Yao à k>0 secteurs réguliers défini à partir d'un
          ensemble de n points du carré [0,1[² (distribution par
@@ -4565,7 +4578,7 @@ GRAPHES
          seulement si k≥2. En fait, ce n'est pas tout à fait le graphe
          de Yao (voir thetagone).
 
-....  percolation a b p (= udg a·b 1 -norm L1 -xy mesh a b -dele 1-p)
+....  ''percolation a b p (= udg a·b 1 -norm L1 -xy mesh a b -dele 1-p)''
 
          Grille de percolation à coordonnées entières (i,j) de [0,a[ ×
          [0,b[ où p représente la probabilité d'existence de chaque
@@ -4573,13 +4586,13 @@ GRAPHES
          qu'ici le graphe est géométrique, donc dessiné selon une grille
          si l'option -visu est ajoutée.
 
-....  hudg n r (= udg n r -norm hyper -xy hyper r)
+....  ''hudg n r (= udg n r -norm hyper -xy hyper r)''
 
          Graphe géométrique aléatoire hyperbolique sur n points du
          disque unité. Deux sommets sont adjacents si leurs points sont
          à distance hyperbolique ≤ r. /!\[À FINIR]/!\
 
-....  point n (= ring n . -pos 1)
+....  ''point n (= ring n . -pos 1)''
 
          Graphe géométrique composé de n points du plan mais sans aucune
          arête (voir "stable"). Ce graphe permet de visualiser la
@@ -4590,18 +4603,18 @@ GRAPHES
               gengraph point 1000 -xy seed 3 -0.1 -visu
               gengraph point 1000 -xy disk -visu
 
-....  star-polygon n (= ring n 1 . -xy disk)
+....  ''star-polygon n (= ring n 1 . -xy disk)''
 
          Polygone "star-shaped" aléatoire à n côtés contenu dans le
          disque unité (voir -xy ratio).
 
-....  convex-polygon n (= ring n 1 . -xy convex)
+....  ''convex-polygon n (= ring n 1 . -xy convex)''
 
          Polygone convexe aléatoire à n côtés contenu dans le disque
          unité (voir -xy ratio). Voir aussi le graphe polygon n.
 
 
-....  regular n d (= fdrg n d .)
+....  ''regular n d (= fdrg n d .)''
 
          Graphe d-régulier aléatoire à n sommets asymptotiquement
          uniforme. Il faut que nd soit pair. L'algorithme est de
@@ -4609,12 +4622,12 @@ GRAPHES
          faut d=o(√n). On obtient nécessairement un matching si d=1, un
          stable si d=0, un cycle si d=2 et n<6.
 
-....  cubic n (= fdrg n 3 .)
+....  ''cubic n (= fdrg n 3 .)''
 
          Graphe cubique aléatoire à n sommets asymptotiquement
          uniforme. Il faut que n soit pair.
 
-....  plrg n t (= bdrg n_1 d_1 … n_k d_k .)
+....  ''plrg n t (= bdrg n_1 d_1 … n_k d_k .)''
 
          Power-Law Random Graph (ou scale-free graph). Graphe aléatoire
          à n sommets dont la distribution des degrés suit une loi en
@@ -4630,7 +4643,7 @@ GRAPHES
          s(𝛼)=∑_{i=1}^{p(𝛼)} ⌊exp(𝛼)/i^t⌋. Ce sont les mêmes graphes
          que ceux générés par Brady-Cowen'06 ou ceux étudiés par Lu'01.
 
-....  syracuse n (= collatz n 1 0 3 1 .)
+....  ''syracuse n (= collatz n 1 0 3 1 .)''
 
          Graphe orienté issu du problème "3x+1" de Collatz. D'après la
          conjecture, il s'agit d'un graphe connexe. Les arcs sont
@@ -4656,13 +4669,13 @@ GRAPHES
          atteindre le maximum, puis une descente ≃ 24·ln(n) étapes, et
          les trajectoires extrêmes ont ≃ 42·ln(n) étapes.
 
-....  kakutami_3x+1 n (= collatz n 1 0 6 2 .)
+....  ''kakutami_3x+1 n (= collatz n 1 0 6 2 .)''
 
          Variante de syracuse « non compressée » qui est définie par la
          relation x↦x/2 si x est pair et et x↦3x+1 sinon. Comme le
          graphe de Collatz, il est possible d'avoir n<0.
 
-....  kakutami_5x+1 n (= collatz n 3 0 30 6 3 0 2 0 3 0 30 6 .)
+....  ''kakutami_5x+1 n (= collatz n 3 0 30 6 3 0 2 0 3 0 30 6 .)''
 
          Graphe orienté issu du problème "5x+1" de Kakutami
          (cf. syracuse) défini par la relation x↦x/2 si x est pair,
@@ -4674,7 +4687,7 @@ GRAPHES
 
          Ex : gengraph kakutami_5x+1 91 -undirected -visu
 
-....  kakutami_7x+1 n (= collatz n 15 0 210 30 15 0 10 0 … 210 30 .)
+....  ''kakutami_7x+1 n (= collatz n 15 0 210 30 15 0 10 0 … 210 30 .)''
 
          Graphe orienté issu du problème "7x+1" de Kakutami
          (cf. syracuse) défini par la relation x↦x/2 si x est pair,
@@ -4685,7 +4698,7 @@ GRAPHES
          considérant 2×3×5=30 paires de coefficients. Comme le graphe de
          Collatz, il est possible d'avoir n<0.
 
-....  farkas n (= collatz n 6 0 6 6 6 0 4 0 6 0 … 18 6 .)
+....  ''farkas n (= collatz n 6 0 6 6 6 0 4 0 6 0 … 18 6 .)''
 
          Graphe orienté issu de la relation introduite par Farkas en
          2005 qui a prouvé qu'elle définissait un arbre de racine 1.
@@ -4699,8 +4712,8 @@ GRAPHES
 
    GRAPHES EXTERNES
 
-....  load <fichier>[:<sélecteur>]
-....  loadc <fichier>[:<sélecteur>]
+....  ''load <fichier>[:<sélecteur>]''
+....  ''loadc <fichier>[:<sélecteur>]''
 
          Graphe défini à partir du fichier ``fichier``, ou de l'entrée
          standard si ``fichier`` vaut ``-``. Si le fichier contient un
@@ -4747,29 +4760,29 @@ GRAPHES
          dot-<type>`` permet de convertir ``fichier`` au format ``type``
          souhaité.
 
-....  load-str <description>
+....  ''load-str <description>''
 
          Graphe défini par sa description au format simple (qui doit bien
          sûr être échappée avec des guillemets sur la ligne de commande),
-         comme avec [[load]].
+         comme avec ''load''.
 
          Ex : gengraph load-str "0-1-(2 3 4) 0-5-4-4-6 7 8" -loop 1
 
-....  load+ <fichier>[:<sélecteur>] <delta-id>
+....  ''load+ <fichier>[:<sélecteur>] <delta-id>''
 
          Graphes de ``fichier``, éventuellement filtrés par ``sélecteur``.
          Tous les graphes du fichier sont chargés en mémoire et placés
-         dans la pile. Voir [[load]] pour plus d'informations. Contrairement
+         dans la pile. Voir ''load'' pour plus d'informations. Contrairement
          à ce qui se produit avec load, les identifiants des graphes sont
          repris. La valeur ``delta-id`` leur est ajoutée ; elle doit donc
          valoir 0 pour que les identifiants d'origine soient conservés,
          et permet sinon d'éviter des conflits d'identifiants avec
          d'autres graphes.
 
-....  load-str+ <description>
+....  ''load-str+ <description>''
 
-         Comme [[load+]], mais à partir d'une description fournie en
-         paramètre comme avec [[load-str]] (et sans ``delta-id``).
+         Comme ''load+'', mais à partir d'une description fournie en
+         paramètre comme avec ''load-str'' (et sans ``delta-id``).
 
    GRAPHES OPÉRATIONS
 
@@ -4784,7 +4797,7 @@ GRAPHES
       Tous les paramètres ayant été appliqués aux graphes absorbés sont
       ignorés (comme s'ils avaient été générés en mode « initialisation
       seulement », voir [[``-fast``]]), y compris s'ils ont été mis en
-      place par le choix d'un graphe composé. Par exemple, pour [[clique]],
+      place par le choix d'un graphe composé. Par exemple, pour ''clique'',
       [[``-not``]] ne sera pas pris en compte et donc le graphe ne sera pas
       une clique mais un stable ! Pour régler le problème, il faut
       commencer par générer le graphe paramètre avec [[``-gen``]].
@@ -4800,12 +4813,12 @@ GRAPHES
       par exemple ``\*``) pour éviter qu'il soit traité comme un
       métacaractère.
 
-....  not*
+....  ''not*''
 
          Complémentaire simple (c-à-d sans boucles), comme avec
          ``[[-not]] [[-loop]] 0``.
 
-....  not-wl*
+....  ''not-wl*''
 
          Complémentaire autorisant les boucles, comme avec ``[[-not]]``.
          En particulier, si le graphe absorbé n'a aucune boucle, chaque
@@ -4814,14 +4827,14 @@ GRAPHES
 
          « wl » dans le nom signifie « with loops ».
 
-....  transpose*
+....  ''transpose*''
 
          Graphe transposé, c'est-à-dire avec le sens de tous les arcs
          inversé. Cela n'est bien entendu utile qu'avec les graphes
          orientés, c'est pourquoi ce graphe active [[``-directed``]]
          automatiquement.
 
-....  accessible* u_1 … u_n .
+....  ''accessible* u_1 … u_n .''
 
          Sous-graphe accessible depuis au moins un des sommets dont
          l'identifiant se trouve dans l'ensemble {u_1,…,u_n}. Dans un
@@ -4836,7 +4849,7 @@ GRAPHES
          (``[[-label]] 2``), ce graphe leur donne comme nom leur
          identifiant dans le graphe absorbé.
 
-....  sum* n
+....  ''sum* n''
 
          Somme de ``n`` graphes, comme avec [[``-output-sum``]].
          Les graphes absorbés demeurent complètement disjoints..
@@ -4848,7 +4861,7 @@ GRAPHES
          • en mode de génération par liste : sum* va utiliser l'espace
            mémoire nécessaire pour le graphe final.
 
-....  union* n
+....  ''union* n''
 
          Union de ``n`` graphes, c'est-à-dire que les sommets sont fusionnés
          de sorte que le graphe a autant de sommets que le graphe absorbé

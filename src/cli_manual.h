@@ -4,17 +4,14 @@
 
 #include "manual_parsing.h"
 
+#include <sys/ioctl.h>
 
-parser_buf cli_preprocessor(cstring text);
 
-void _print_between_patterns(cstring str, int nb_patterns, cstring seps_and_pats[][2], cstring end_str);
-#define print_between_patterns(str, seps_and_pats, end_str) \
-  _print_between_patterns(str, \
-    ARRAY_SIZE((cstring[]){ va_args(seps_and_pats) }) / 2, \
-    (cstring (* )[2])(cstring[]){ va_args(seps_and_pats) }, end_str)
+parser_buf cli_preprocess_with_wrap(cstring text);
 
-void print_heading(FILE * input_file, int level, parser_buf line);
+void print_heading(FILE * input_file, int level, string line);
 
+void print_header(FILE * input_file);
 void print_manual(FILE * manual, int min_indent);
 void print_history(FILE * history);
 

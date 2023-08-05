@@ -9,7 +9,6 @@
 #include "query_test.h"
 
 #include <fcntl.h>
-#include <sys/ioctl.h>
 
 
 // Teste le paramètre actuel sur une ou plusieurs chaines de caractères
