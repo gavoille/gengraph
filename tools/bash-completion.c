@@ -1,9 +1,14 @@
 #include "manual_parsing.h"
 
+#include <ctype.h>
+
 
 int main(int argc, cstring argv[])
 {
-  if (getenv("COMP_LINE") == NULL) exit(EXIT_FAILURE);
+  if (getenv("COMP_LINE") == NULL || argc <= 1) {
+    fprintf(stderr, "Usage: COMP_LINE='gengraph ...' %s <path-to-manual>\n", argv[0]);
+    exit(EXIT_FAILURE);
+  }
 
   FILE * manual = fopen(argv[1], "rb");
   if (manual == NULL) exit(EXIT_FAILURE);
@@ -11,49 +16,63 @@ int main(int argc, cstring argv[])
   cstring cmd = getenv("COMP_LINE"), cursorPosStr = getenv("COMP_POINT");
   int cursorPos = cursorPosStr == NULL ? strlen(cmd) : atoi(cursorPosStr);
   int const maxNbLevels = 10;
-  char cmdWordsBufs[maxNbLevels][cursorPos + 1];
-  int nbRead = 0, posInWord = 0;
+  char cmdArgsBufs[maxNbLevels][cursorPos + 1];
+  int nbReadCmd = 0, posInArg = 0;
   char prevCrt = ' ', delim = ' ';
+  bool skipArg = false;
   for (int pos = 0; pos < cursorPos; ++pos) {
     char crt = cmd[pos];
-    if (prevCrt == '\\' && delim != '\'') {
-      cmdWordsBufs[nbRead % maxNbLevels][posInWord - 1] = crt;
+    if (prevCrt == '\\' && delim != '\'' && (delim != '"' || strchr("\\\"$", crt) != NULL)) {
+      cmdArgsBufs[nbReadCmd % maxNbLevels][posInArg - 1] = crt;
     } else if (delim == '\'' || delim == '"') {
       if (crt == delim) {
         delim = ' ';
       } else {
-        cmdWordsBufs[nbRead % maxNbLevels][posInWord] = crt;
-        ++posInWord;
+        cmdArgsBufs[nbReadCmd % maxNbLevels][posInArg] = crt;
+        ++posInArg;
       }
-    } else if (crt == ' ') {
-      if (posInWord > 0 || prevCrt != ' ') {
-        cmdWordsBufs[nbRead % maxNbLevels][posInWord] = '\0';
-        ++nbRead;
-        posInWord = 0;
+    } else if (crt == '\'' || crt == '"') {
+      delim = crt;
+    } else if (crt == '<' || crt == '>') {
+      skipArg = true;
+      if (cmd[pos + 1] == '&') {
+        ++pos;
+      }
+      while (isspace(cmd[pos + 1])) {
+        ++pos;
+      }
+      if (posInArg > 0) {
+        ++nbReadCmd;
+        posInArg = 0;
+      }
+    } else if (isspace(crt)) {
+      if (skipArg) {
+        posInArg = 0;
+      } else if (posInArg > 0 || !isspace(prevCrt)) {
+        cmdArgsBufs[nbReadCmd % maxNbLevels][posInArg] = '\0';
+        ++nbReadCmd;
+        posInArg = 0;
       }
     } else {
-      cmdWordsBufs[nbRead % maxNbLevels][posInWord] = crt;
-      ++posInWord;
+      cmdArgsBufs[nbReadCmd % maxNbLevels][posInArg] = crt;
+      ++posInArg;
     }
     prevCrt = crt;
   }
-  cmdWordsBufs[nbRead % maxNbLevels][posInWord] = '\0';
-  ++nbRead;
-  cstring cmdWords[maxNbLevels];
+  cmdArgsBufs[nbReadCmd % maxNbLevels][posInArg] = '\0';
+  cstring cmdArgs[maxNbLevels];
   for (int wordNum = 0; wordNum < maxNbLevels; ++wordNum) {
-    --nbRead;
-    cmdWords[wordNum] = nbRead < 1 ? "" : cmdWordsBufs[nbRead % maxNbLevels];
+    cmdArgs[wordNum] = nbReadCmd - wordNum < 1 ? "" : cmdArgsBufs[(nbReadCmd - wordNum) % maxNbLevels];
+  }
+  if (skipArg) {
+    // Probablement une redirection de descripteur de fichier
+    printf("- %.*s\n", posInArg, cmdArgsBufs[nbReadCmd % maxNbLevels]);
+    goto the_end;
   }
 
   parser_buf line;
   bool done = false;
-
-  int prevLen = strlen(cmdWords[1]);
-  if ((prevLen >= 1 && strchr("<>&", cmdWords[1][prevLen - 1]) != NULL) || cmdWords[0][0] == '<') {
-    // Probablement une redirection de descripteur de fichier, et on n'a rien à proposer pour ça
-    done = true;
-  }
-
+  parser_buf foundVar = { "" };
   for (int depth = maxNbLevels - 1; !done && depth >= 0; --depth) {
     rewind(manual);
     while (fgets(line.s, BUF_LEN, manual) != NULL) {
@@ -66,22 +85,28 @@ int main(int argc, cstring argv[])
         while (get_option_case(&state)) {
           parser_buf words[depth + 1];
           int nbRead = 0, pos = 0, subPos;
-          while (nbRead <= depth && sscanf(option.s + pos, "%s%n", words[nbRead].s, &subPos) == 1) {
+          while (nbRead <= depth && nbRead < nbReadCmd && sscanf(option.s + pos, "%s%n", words[nbRead].s, &subPos) == 1) {
+            string varPos = strchr(words[nbRead].s, '<');
+            if (varPos != NULL && nbRead < depth) {
+              *varPos = '\0';
+            }
             ++nbRead;
             pos += subPos;
           }
           if (nbRead > depth) {
             int nbEq = 0;
-            while (nbEq < depth && (streq(words[nbEq].s, cmdWords[depth - nbEq]) ||
-                (nbEq > 0 && words[nbEq].s[0] == '<' && words[nbEq].s[strlen(words[nbEq].s) - 1] == '>'))) {
+            while (nbEq < depth && (words[nbEq].s[0] == '\0' || streq(words[nbEq].s, cmdArgs[depth - nbEq]))) {
               ++nbEq;
             }
             if (nbEq == depth) {
               done = true;
+              foundVar.s[0] = '\0';
               if (streq(words[depth].s, "<fichier>")) {
                 // Par exemple après « load » ou « -output », on n'a pas une option mais un nom de fichier
-                printf("- %s\n", cmdWords[0]);
-              } else if (has_prefix(words[depth].s, cmdWords[0]) && strchr(words[depth].s, '<') == NULL) {
+                printf("- %s\n", cmdArgs[0]);
+              } else if (words[depth].s[0] == '<') {
+                strcpy(foundVar.s, words[depth].s);
+              } else if (words[depth].s[0] != '\0' && has_prefix(words[depth].s, cmdArgs[0])) {
                 // Option ou nom de graphe trouvé
                 printf("%s\n", words[depth].s);
               }
@@ -92,5 +117,13 @@ int main(int argc, cstring argv[])
     }
   }
 
+  if (cmdArgs[0][0] == '\0' && foundVar.s[0] != '\0') {
+    printf("%s\n", foundVar.s);
+  }
+  if (has_prefix("?", cmdArgs[0])) {
+    printf("?\n");
+  }
+
+the_end:
   fclose(manual);
 }

@@ -5,8 +5,6 @@
 #include "color.h"
 #include "cli_manual.h"
 
-#include <ctype.h>
-
 
 cli_data CLI = { .Qcur = -1 }; // Qcur est en fait mis à 0 au début de main()
 
@@ -194,7 +192,7 @@ bool ParseMiscOptions(void)
       SETT.format = F_simple;
     } else if (has_prefix(CLI.curArg, "dot-")) {
       SETT.format = F_dot;
-      VIEW.dot.format = CLI.curArg + strlen("dot-");
+      VIEW.dot.format = CLI.curArg + STRING_LEN("dot-");
     } CASE_ARG("vertex") {
       SETT.format = F_list;
       NextArg("i", "%d", &SETT.vertex0);

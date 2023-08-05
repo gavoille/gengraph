@@ -69,6 +69,7 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
   Ferme les fichiers fournis dans le processus qui exécute less.
 */
 {
+  ioctl(STDOUT_FILENO, TIOCGWINSZ, &win_size);
   int pipeFd[2];
   pipe(pipeFd);
   pid_t childPid = fork();
@@ -203,6 +204,7 @@ void HelpOnSection(void)
   FatalError(GGERR_HELP_SECTION_NOT_FOUND, headingToFind.s);
 
 found:
+  ioctl(STDOUT_FILENO, TIOCGWINSZ, &win_size);
   printf("\n");
   print_manual_section(manual, lastHeadingPos);
   printf("\n");

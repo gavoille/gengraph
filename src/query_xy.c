@@ -55,7 +55,7 @@ int LoadXY(query* Q, cstring file)
   FILE *f=stdin;
   int n,i;
 
-  if(strcmp(file,"-")) f=fopen(file,"r"); // ouvre en lecture
+  if(!streq(file,"-")) f=fopen(file,"r"); // ouvre en lecture
   if(f==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,file);
   i=fscanf(f,"%d",&n); // lit n
   if((n<0)||(i<0)) n=0;

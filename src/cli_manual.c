@@ -1,5 +1,8 @@
 #include "cli_manual.h"
 
+#include <unistd.h>
+#include <sys/ioctl.h>
+
 
 /*
   Pour le formatage
@@ -18,7 +21,7 @@
 
   Mise en forme :
     \e[<1>;<2>;...;<n>m
-    Possibilités : <mode> entre 0 et 9 ; <cible><couleur> avec couleur entre 0 et 7
+    Possibilités : soit <mode> entre 0 et 9 ; soit <cible><couleur> avec couleur entre 0 et 7
     Cibles : 3 -> texte ; 4 -> fond
     Commandes Bash pour tout voir :
       for i in `seq 0 9`; do
@@ -37,9 +40,11 @@
 */
 
 
+struct winsize win_size = { 30, 80 };
+
 static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans cli_preprocessor()
-    { "``", "\33[35m", "" }, { "''", "\33[35m", "" }, { "^^", "^(", ")" }, { ",,", "ˇ(", ")" },
+    { "``", "\33[35m", "" }, { "''", "\33[35m", "" }, { "^^", "^(", ")" }, { ",,", "_(", ")" },
     { "*'*", "\33[1m", "" }, { "/'/", "\33[3m", "" }, { "+'+", "\33[32m", "" },
     { "_'_", "\33[4m", "" }, { "~'~", "\33[9m", "" },
     { "/!\\", "\33[33m", "" }, { "(!)", "\33[31m", "" },
@@ -49,24 +54,24 @@ static char delims_stack[12][8];
 static int delims_stack_len = 0;
 
 
-void delims_stack_push(cstring formatting_code)
+static inline void delims_stack_push(cstring formatting_code)
 {
   assert(delims_stack_len < ARRAY_SIZE(delims_stack));
   sprintf(delims_stack[delims_stack_len], "%.*s", (int)(ARRAY_SIZE(*delims_stack) - 1), formatting_code);
   ++delims_stack_len;
 }
 
-void delims_stack_pop()
+static inline void delims_stack_pop()
 {
   assert(delims_stack_len > 0);
   --delims_stack_len;
 }
 
-int sprint_delims_stack(string buf)
+static inline int sprint_delims_stack(string buf)
 {
   int pos = sprintf(buf, "\33[0");
-  for (int i = 0; i < delims_stack_len; ++i) {
-    pos += sprintf(buf + pos, ";%s", delims_stack[i]);
+  for (int delim_num = 0; delim_num < delims_stack_len; ++delim_num) {
+    pos += sprintf(buf + pos, ";%s", delims_stack[delim_num]);
   }
   pos += sprintf(buf + pos, "m");
   return pos;
@@ -81,38 +86,76 @@ parser_buf cli_preprocessor(cstring text)
     ReplUnit * unit = &delimiters.units[delim_num];
     if (unit->closing_dest != NULL && unit->closing_dest[0] == '\0') {
       if (unit->opening_start_in_src != NULL) {
-        assert(delims_stack_len < ARRAY_SIZE(delims_stack));
-        sprintf(delims_stack[delims_stack_len], "%.*s", (int)(strlen(unit->dest) - 3), unit->dest + 2);
-        ++delims_stack_len;
+        char delim[ARRAY_SIZE(*delims_stack)];
+        sprintf(delim, "%.*s", (int)(strlen(unit->dest) - 3), unit->dest + 2);
+        delims_stack_push(delim);
       } else {
         delims_stack_pop();
         replState.dest += sprint_delims_stack(replState.dest);
       }
     }
   }
-  if (replState.dest > buf.s && replState.dest[-1] == '\n') {
-    sprintf(replState.dest - 1, "\33[0m\n");
-  } else {
-    sprintf(replState.dest, "\33[0m");
-  }
   return buf;
 }
 
-parser_buf surround_with_delims(cstring text)
+parser_buf cli_preprocess_with_delims(cstring text)
 {
-  parser_buf buf;
-  int pos = sprint_delims_stack(buf.s), len = strlen(text);
-  if (len > 0 && text[len - 1] == '\n') {
-    sprintf(buf.s + pos, "%.*s\33[0m\n", len - 1, text);
-  } else {
-    sprintf(buf.s + pos, "%s\33[0m", text);
+  parser_buf buf_in = cli_preprocessor(text), buf_out;
+  int pos = sprint_delims_stack(buf_out.s), len = strlen(buf_in.s);
+  if (len > 0 && buf_in.s[len - 1] == '\n') {
+    --len;
   }
-  return buf;
+  sprintf(buf_out.s + pos, "%.*s\33[0m\n", len, buf_in.s);
+  return buf_in;
 }
 
-parser_buf cli_preprocess_in_delims(cstring text)
+parser_buf cli_preprocess_with_wrap(cstring text)
 {
-  return surround_with_delims(cli_preprocessor(text).s);
+  int indent = strspn(text, " ");
+  parser_buf buf_in;
+  int pos_in = sprint_delims_stack(buf_in.s);
+  if (is_ul_start(indent, text)) {
+    pos_in += sprintf(buf_in.s + pos_in, "%*s\33[33m• ", indent, "");
+    pos_in += sprint_delims_stack(buf_in.s + pos_in);
+    strcpy(buf_in.s + pos_in, cli_preprocessor(text + indent + STRING_LEN("• ")).s);
+    indent += 2;
+  } else {
+    strcpy(buf_in.s + pos_in, cli_preprocessor(text).s);
+  }
+  parser_buf buf_out;
+  int pos_out = 0, cur_col = 0, last_space_pos_out = -1, last_space_col = -1;
+  bool in_code = false;
+  for (pos_in = 0; buf_in.s[pos_in] != '\0'; ++pos_in) {
+    if (cur_col + 1 >= win_size.ws_col && last_space_col > 0) {
+      char next_line_beg[pos_out - last_space_pos_out];
+      sprintf(next_line_beg, "%.*s", pos_out - (last_space_pos_out + 1), buf_out.s + last_space_pos_out + 1);
+      pos_out = last_space_pos_out + sprintf(buf_out.s + last_space_pos_out, "\33[0m\n");
+      pos_out += sprint_delims_stack(buf_out.s + pos_out);
+      pos_out += sprintf(buf_out.s + pos_out, "%*s%s", indent, "", next_line_beg);
+      cur_col = cur_col - (last_space_col + 1) + indent;
+      last_space_col = 0;
+    }
+    if (has_prefix(buf_in.s + pos_in, "\33[")) {
+      in_code = true;
+    } else if (!in_code) {
+      if ((buf_in.s[pos_in] & 0xC0) != 0x80) {
+        ++cur_col;
+      }
+      if (isspace(buf_in.s[pos_in])) {
+        last_space_pos_out = pos_out;
+        last_space_col = cur_col;
+      }
+    } else if (buf_in.s[pos_in] == 'm') {
+      in_code = false;
+    }
+    buf_out.s[pos_out] = buf_in.s[pos_in];
+    ++pos_out;
+  }
+  if (pos_out > 0 && buf_out.s[pos_out - 1] == '\n') {
+    --pos_out;
+  }
+  sprintf(buf_out.s + pos_out, "\33[0m");
+  return buf_out;
 }
 
 
@@ -149,7 +192,7 @@ void print_heading(FILE * input_file, int level, parser_buf line)
           ("\33[33;1m", "%*s", "\33[0;1m", "%*[^(\n]", "\33[2;3m", "(= ", "\33[33m", "%*[^ )\n]", "\33[0;1;2;3m", "%*[^\n]"),
           "\33[0m\n");
       } else {
-        printf("%s", cli_preprocessor(line.s + prefix_len).s);
+        printf("%s\n", cli_preprocess_with_wrap(line.s + prefix_len).s);
       }
     }
     before_line = ftell(input_file);
@@ -169,8 +212,8 @@ bool check_and_print_pre(FILE * input_file, int indent, cstring line)
     return false;
   }
   delims_stack_push("37");
-  printf("%s", cli_preprocess_in_delims(line + pos + indent).s);
-  print_indented(input_file, indent + 1, 0, &cli_preprocess_in_delims);
+  printf("%s", cli_preprocess_with_delims(line + pos + indent).s);
+  print_indented(input_file, indent + 1, 0, &cli_preprocess_with_delims);
   delims_stack_pop();
   return true;
 }
@@ -179,11 +222,11 @@ bool check_and_print_pre(FILE * input_file, int indent, cstring line)
 void print_header(FILE * input_file)
 {
   parser_buf line;
-  printf("%s", cli_preprocessor("/'/").s);
-  while (fgets(line.s, BUF_LEN, input_file) != NULL && strcmp(line.s, "\n") != 0) {
-    printf("   %s", cli_preprocessor(line.s).s);
+  cli_preprocessor("/'/");
+  while (fgets(line.s, BUF_LEN, input_file) != NULL && !streq(line.s, "\n")) {
+    printf("   %s\n", cli_preprocess_with_wrap(line.s).s);
   }
-  printf("\n%s", cli_preprocessor("/'/").s);
+  cli_preprocessor("/'/");
 }
 
 
@@ -205,10 +248,9 @@ void print_manual(FILE * manual, int min_indent)
       if (heading_level > 0) {
         print_heading(manual, heading_level, line);
       } else if (check_and_print_pre(manual, indent, line.s)) {
-      } else if (is_ul_start(indent, line.s)) {
-        printf("%.*s\33[33m• \33[0m%s", indent, line.s, cli_preprocessor(line.s + indent + strlen("• ")).s);
       } else {
-        printf("%s", cli_preprocessor(line.s).s);
+        get_indented(manual, line.s, indent);
+        printf("%s\n", cli_preprocess_with_wrap(line.s).s);
       }
     }
   }
@@ -224,15 +266,16 @@ void print_history(FILE * history)
   }
   while (fgets(line.s, BUF_LEN, history) != NULL) {
     int indent = strspn(line.s, " ");
-    if (indent == heading_prefixes_len[2] && none_of(line.s[heading_prefixes_len[2]], " ")) {
+    if (line.s[0] == '\n') {
+      printf("\n");
+    } else if (indent == heading_prefixes_len[2] && none_of(line.s[heading_prefixes_len[2]], " ")) {
       delims_stack_push("1");
-      printf("%s", cli_preprocessor(line.s).s);
+      printf("%s\n", cli_preprocess_with_wrap(line.s).s);
       delims_stack_pop();
-    } else if (has_prefix(line.s + indent, "- ")) {
-      printf("%.*s\33[33m• \33[0m%s", indent, line.s, cli_preprocessor(line.s + indent + strlen("- ")).s);
     } else if (check_and_print_pre(history, indent, line.s)) {
     } else {
-      printf("%s", cli_preprocessor(line.s).s);
+      get_indented(history, line.s, indent);
+      printf("%s\n", cli_preprocess_with_wrap(line.s).s);
     }
   }
 }

@@ -373,13 +373,13 @@ graph_or_group_t Path2Group(cstring path, int flags)
 {
   intsel_t * idSel = NULL;
 
-  FILE * f = strcmp(path, "-") ? fopen(path, "r") : stdin;
+  FILE * f = streq(path, "-") ? stdin : fopen(path, "r");
   if (f == NULL) {
     cstring r = strchr(path, ':'); // est-ce <fichier>:<sélecteur> ?
     if (r == NULL) FatalError(GGERR_CANNOT_ACCESS_FILE, path);
     char path2[r - path + 1];
     sprintf(path2, "%.*s", (int)(r - path), path);
-    f = strcmp(path2, "-") ? fopen(path2, "r") : stdin;
+    f = streq(path2, "-") ? stdin : fopen(path2, "r");
     if (f == NULL) FatalError(GGERR_CANNOT_ACCESS_FILE, path2);
     idSel = new_intsel(r + 1);
   }

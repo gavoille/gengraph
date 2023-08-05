@@ -4,8 +4,10 @@
 
 #include "common.h"
 
+#include <ctype.h>
 
-#define BUF_LEN 256
+
+#define BUF_LEN 4096
 
 
 typedef struct {
@@ -86,6 +88,7 @@ bool get_option_case(OptionCasesState * state);
 void trim_linefeed(string line);
 
 void print_indented(FILE * input_file, int indent, int print_indented, text_processor processor);
+void get_indented(FILE * input_file, string buf, int indent);
 
 
 extern cstring heading_prefixes[];

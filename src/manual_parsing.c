@@ -1,7 +1,5 @@
 #include "manual_parsing.h"
 
-#include <ctype.h>
-
 
 cstring heading_prefixes[] = { NULL, "", "   ", "....  ", "....     ", "....        " };
 int heading_prefixes_len[] = { 0, 0, 3, 6, 9, 12 }, heading_levels_nb = ARRAY_SIZE(heading_prefixes) - 1;
@@ -145,8 +143,8 @@ int replace(ReplacementState * state, ReplacementData const * data)
   for (int str_num = 0; str_num < data->nb_units; ++str_num) {
     ReplUnit * unit = &data->units[str_num];
     if (unit->callback != NULL) {
-      unit->opening_start_in_src = NULL;  // Évite un plantage au cas où le contenu est réparti sur plusieurs lignes
-      unit->opening_start_in_dest = NULL; // TODO : la lecture devrait être faite paragraphe par paragraphe et non ligne par ligne
+      unit->opening_start_in_src = NULL; // Nettoie en cas de délimiteur non fermé
+      unit->opening_start_in_dest = NULL;
     }
   }
   *state = (ReplacementState){ .src = src, .dest = dest };
@@ -289,6 +287,21 @@ void print_indented(FILE * input_file, int indent, int indent_to_remove, text_pr
   long before_line = ftell(input_file);
   while (fgets(line.s, BUF_LEN, input_file) != NULL && strspn(line.s, " ") >= indent) {
     printf("%s", processor != NULL ? processor(line.s + indent_to_remove).s : line.s + indent_to_remove);
+    before_line = ftell(input_file);
+  }
+  fseek(input_file, before_line, SEEK_SET);
+}
+
+void get_indented(FILE * input_file, string buf, int indent)
+{
+  trim_linefeed(buf);
+  parser_buf line;
+  long before_line = ftell(input_file);
+  int pos = strlen(buf), line_indent;
+  while (fgets(line.s, BUF_LEN, input_file) != NULL && (line_indent = strspn(line.s, " ")) >= indent &&
+      !is_ul_start(indent, line.s)) {
+    trim_linefeed(line.s);
+    pos += sprintf(buf + pos, " %s", line.s + line_indent);
     before_line = ftell(input_file);
   }
   fseek(input_file, before_line, SEEK_SET);

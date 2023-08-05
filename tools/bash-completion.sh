@@ -5,13 +5,12 @@ GENGRAPH_COMPLETION_HELPER="$1 $2"
 
 gengraph_completion() {
   export COMP_LINE COMP_POINT
-  reply=$($GENGRAPH_COMPLETION_HELPER)
-  if [[ "${reply::2}" = "- " ]]; then
-    readarray -t COMPREPLY < <(compgen -o default "${reply:2}")
-    readarray -t COMPREPLY < <(printf "%q\n" "${COMPREPLY[@]}")
-  else
-    COMPREPLY=($reply)
+  readarray -t COMPREPLY < <($GENGRAPH_COMPLETION_HELPER)
+  if [[ "${COMPREPLY[0]::2}" = "- " ]]; then
+    curArgBeg=${COMPREPLY[0]:2}
+    unset COMPREPLY[0]
+    readarray -t COMPREPLY -O ${#COMPREPLY[@]} < <(compgen -o default "$curArgBeg")
   fi
 }
 
-complete -o bashdefault -F gengraph_completion "${3:-gengraph}"
+complete -o filenames -o bashdefault -F gengraph_completion "${3:-gengraph}"

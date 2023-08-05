@@ -7,7 +7,6 @@
 
 parser_buf cli_preprocessor(cstring text);
 
-
 void _print_between_patterns(cstring str, int nb_patterns, cstring seps_and_pats[][2], cstring end_str);
 #define print_between_patterns(str, seps_and_pats, end_str) \
   _print_between_patterns(str, \
@@ -23,6 +22,9 @@ void _print_manual_section(FILE * manual, long section_pos, bool only_heading);
 #define print_manual_section(manual, section_pos, ...) \
   _print_manual_section(manual, section_pos, (bool[1]){ __VA_ARGS__ }[0])
 void print_full_manual(FILE * manual, FILE * history);
+
+
+extern struct winsize win_size;
 
 
 #endif
