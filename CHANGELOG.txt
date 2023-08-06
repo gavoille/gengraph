@@ -116,7 +116,7 @@ HISTORIQUE
       • Permet l'affichage de la valeur (``p``) dans l'option ``-filter``.
       • Nouveau graphe : ''aqua''.
       • Correction du graphe ''tutte-coexter'' et suppression du
-        graphe levi (qui en fait était le graphe de tutte-coexter).
+        graphe ``levi`` (qui en fait était le graphe de Tutte-Coexter).
       • Généralisation du graphe ''load'' à ``load :<id> <famille>``.
 
    v2.3, décembre 2010 :
@@ -130,7 +130,7 @@ HISTORIQUE
         avec ``sizeof(long)``>4.
       • Nouveau graphe : ''cylinder''.
       • Suppression de la variante ``''load'' :<id>`` au profit de la
-        forme plus générale ``<fichier> :<intervalle>`` valable pour ''load'',
+        forme plus générale ``<fichier>:<intervalle>`` valable pour ''load'',
         ``-filter``, etc.
 
    v2.4, janvier 2011 :
@@ -141,7 +141,7 @@ HISTORIQUE
       • Renommages : ``ps1bis`` → ``ps1b``, ``ps1ter`` → ``ps1c``.
       • Nouveau graphe : ''mycielski''.
       • La graphe ''grotzsch'' est maintenant défini à partir du graphe
-        mycielski (la définition précédente était fausse).
+        ''mycielski'' (la définition précédente était fausse).
       • Bug détecté : ``''td-delaunay'' 500 [[-check gcolor]] [[-format]] no
         [[-seed]] 7 | grep '>6'`` qui donne jusqu'à 7 couleurs ; le nombre
         de couleurs affichées dans [[``-check gcolor``]] est erroné.
@@ -217,8 +217,8 @@ HISTORIQUE
         ``[[-check routing]] scenario […] cluster``.
       • Nouvelle variante de graphe : ''loadc <fichier>''.
       • Nouveaux graphes : ''octahedron'', ''turan'', ''hexahedron'', ''tetrahedron'',
-        ''deltohedron'',
-        ''trapezohedron'', ''antiprism'', ''flip'', ''associahedron'', ''shuffle''.
+        ''deltohedron''=''trapezohedron'', ''antiprism'', ''flip'', ''associahedron'',
+        ''shuffle''.
       • Changements de nom (ajout du suffixe « hedron ») pour : isoca, dodeca, cubocta,
         rdodeca.
 
@@ -245,8 +245,8 @@ HISTORIQUE
         ''kpage''… sont générés de manière uniforme.
       • Nouveaux graphes : ''treep'' (et simplification de ''halin''),
         ''ygraph'', ''ringarytree'' (et simplification de ''arytree'',
-        ''binary'', ''wheel''), ''netgraph'', ''egraph'', ''rgraph (= fish)'',
-        généralisation de ''barbell'', ''tadpole (= dragon)'', ''pan'',
+        ''binary'', ''wheel''), ''netgraph'', ''egraph'', ''rgraph''=''fish'',
+        généralisation de ''barbell'', ''tadpole''=''dragon'', ''pan'',
         ''banner'', ''paw'', ''theta0'' (redéfinition), ''fan'', ''gem'', ''chess'',
         ''knight'', ''antelope'', ''camel'', ''giraffe'', ''zebra'', ''utility'',
         ''zamfirescu'', ''hatzel'', ''web'', ''bdrg'', ''fdrg'', ''regular'',
@@ -445,9 +445,9 @@ HISTORIQUE
       • Correction du graphe ''parapluie'' qui n'acceptait aucun paramètre.
       • Ajout du graphe ''triangle'' et du synonyme ''complete (= clique)''.
       • Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]],
-        contenant ''accessible*'', ''not*'', ''not-wl*'', ''transpose*'',
-        ''sum*'' et ''union*''. Ils sont destinés à remplacer les options
-        [[``-not``]], [[``-dele``]] et cie.
+        contenant ''accessible*'', ''not*'', ''not-wl*'', ''half*'',
+        ''transpose*'', ''sum*'' et ''union*''. Ils sont destinés à
+        remplacer les options [[``-not``]], [[``-dele``]] et cie.
       • Ajout de variantes [[``-fast``]] pour les graphes ''ring'' et
         ''grid''.
 

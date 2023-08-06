@@ -49,6 +49,11 @@ int graphopaux_unary_samev(query * Q)
     if (graphopaux(Q) != 0) return 1;
     RET_n(subQ->n);
 
+  case QUERY_ADJ:
+    subQ->i = Q->i, subQ->j = Q->j;
+    QueryCall(subQ, ADJ);
+    RET_a(subQ->a);
+
   case QUERY_NAME:
     subQ->i = Q->i;
     if (QueryCall(subQ, NAME) == 0) {
@@ -68,10 +73,8 @@ int graphopaux_unary_samev(query * Q)
 int graphop_not_wl(query * Q)
 {
   if (Q->code == QUERY_ADJ) {
-    query * subQ = Q->Qparam[0];
-    subQ->i = Q->i, subQ->j = Q->j;
-    QueryCall(subQ, ADJ);
-    RET_a(subQ->a == 0 ? 1 : 0);
+    graphopaux_unary_samev(Q);
+    RET_a(Q->a == 0 ? 1 : 0);
   }
   return graphopaux_unary_samev(Q);
 }
@@ -82,6 +85,47 @@ int graphop_not(query * Q)
     RET_a(0);
   }
   return graphop_not_wl(Q);
+}
+
+
+int graphop_half(query * Q)
+{
+  switch (Q->code) {
+  case QUERY_ADJ:
+    if (Q->i > Q->j) {
+      RET_a(0);
+    }
+    break;
+  case QUERY_GRAPH:
+    if (graphopaux(Q) != 0) return 1;
+    Q->G = Q->Qparam[0]->G;
+    Q->G->sym = false;
+    for (int i = 0; i < Q->G->n; ++i) {
+      int d = 0;
+      for (int a = 0; a < Q->G->d[i]; ++a) {
+        if (Q->G->L[i][a] >= i) {
+          ++d;
+        }
+      }
+      NALLOC(int, L, d);
+      d = 0;
+      for (int a = 0; a < Q->G->d[i]; ++a) {
+        int j = Q->G->L[i][a];
+        if (j >= i) {
+          L[d] = j;
+          ++d;
+        }
+      }
+      free(Q->G->L[i]);
+      Q->G->L[i] = L;
+      Q->G->d[i] = d;
+    }
+    return 0;
+  case QUERY_END:
+    Q->Qparam[0]->G = NULL;
+    break;
+  }
+  return graphopaux_unary_samev(Q);
 }
 
 

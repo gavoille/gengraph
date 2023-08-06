@@ -98,13 +98,12 @@ void HalfGraph(graph* G, int code)
   if(G==NULL || !G->sym) return;
 
   int const n=G->n;
-  int i,u,d;
   NALLOC(int,D,n); // tableau des nouveaux degrés
 
   SortGraph(G); // trie par ordre croissant les listes
 
-  for(u=0;u<n;u++){
-    d=G->d[u];
+  for(int u=0;u<n;u++){
+    int d=G->d[u], i;
     for(i=0;i<d;i++)
       if(G->L[u][i]>=u) break;
     if(code){ // il faut v>u

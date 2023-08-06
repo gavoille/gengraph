@@ -8,7 +8,7 @@
 /*
   Nombre maximum de paramètres (dans param et dparam) pour un graphe
   ayant un nombre de paramètres fixés.
-  À ce jour, le graphe kakutami_7x+1 a 62 paramètres.
+  À ce jour, le graphe kakutami_7x+1 a 61 paramètres.
 
   TODO : maintenant que le code est factorisé, on ne devrait plus avoir
   besoin de cette constante et on devrait simplement allouer au besoin.
