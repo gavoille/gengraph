@@ -11,8 +11,8 @@ void Error(int errorCode, ...)
 {
   static cstring const messages[] = {
     [GGERR_UNKNOWN_OPTION] =
-      "option ``%s`` non reconnue.",
-    [GGERR_UNKNOWN_PARAMETER] =
+      "option ``%s`` non reconnue. Utilisez ``-list`` pour avoir la liste.",
+    [GGERR_UNKNOWN_SUBOPTION] =
       "paramètre de ``%s`` non reconnu : ``%s``.",
     [GGERR_UNKNOWN_GRAPH_CLASS] =
       "le terme ``%s`` ne correspond à aucun nom de graphe.",

@@ -55,10 +55,12 @@ int graphop_accessible(query * Q)
   }
 
   case QUERY_NAME: {
+    int * vMap = ((struct optim *)Q->data)->vMap;
+    subQ->i = vMap[Q->i];
     if (QueryCall(subQ, NAME) != 0) {
-      struct optim * optim = Q->data;
-      sprintf(Q->name, "%d", optim->vMap[Q->i]);
+      sprintf(Q->name, "%d", vMap[Q->i]);
     }
+    strcpy(Q->name, subQ->name);
     return 0;
   }
 

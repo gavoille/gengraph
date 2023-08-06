@@ -109,7 +109,7 @@ bool ParseMiscOptions(void)
       int i = 0;
       while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, propName)) ++i;
       if (QPROPS[i].name == NULL) {
-        FatalError(GGERR_UNKNOWN_PARAMETER, "-prop", propName);
+        FatalError(GGERR_UNKNOWN_SUBOPTION, "-prop", propName);
       }
       SETT.prop = QPROPS[i];
     }
@@ -140,7 +140,7 @@ bool ParseMiscOptions(void)
     } CASE_ARG("attr") {
       VIEW.dot.attr = NextArg("s");
     } else {
-      FatalError(GGERR_UNKNOWN_PARAMETER, "-dot", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-dot", CLI.curArg);
     }
 
   } CASE_ARG("-caption") {
@@ -179,7 +179,7 @@ bool ParseMiscOptions(void)
       SETT.vColor |= VCOLOR_LIST;
       SETT.format = F_dot;
     } else {
-      FatalError(GGERR_UNKNOWN_PARAMETER, "-vcolor", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-vcolor", CLI.curArg);
     }
 
   } CASE_ARG("-format") {
@@ -201,7 +201,7 @@ bool ParseMiscOptions(void)
       SETT.format = F_list;
       NextArg("i", "%d", &SETT.vertex0);
     } else {
-      FatalError(GGERR_UNKNOWN_PARAMETER, "-format", CLI.curArg); // le format n'a pas été trouvé
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-format", CLI.curArg); // le format n'a pas été trouvé
     }
 
   } else {
@@ -265,7 +265,7 @@ bool ParseQueryMiscOptions(query * Q)
         [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
       });
     if (Q->norm < 0) {
-      FatalError(GGERR_UNKNOWN_PARAMETER, "-norm", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-norm", CLI.curArg);
     } else if (Q->norm == NORM_POLY) {
       NextArg("p", "%d", &Q->normPoly);
       if (Q->normPoly < 3) Q->norm = NORM_L2;

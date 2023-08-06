@@ -146,7 +146,7 @@ gdesc_t * File2List(FILE * f, intsel_t const * idSel)
       fscanf_from(f, p, " %*c"); // lit au moins un caractère
 
     // remarque : %u ne suffit pas à empêcher les valeurs négatives, donc on vérifie chaque fois si v>=0
-    } else if (fscanf_from(f, p, " %1[-]", c2) <= 0 && fscanf_from(f, p, "%d", &v) > 0 && v >= 0) {
+    } else if (fscanf_from(f, p, "%d", &v) > 0 && v >= 0) {
       if (t >= 0 && fscanf(f, " %1[)]", c2) > 0) {
         GL_next = GDesc_Insert(GL_next, v, t); t = -2;
       } else {
@@ -234,9 +234,10 @@ graph * List2Graph(gdesc_t * L, int flags)
     int u = INT_MAX, v = -1;
     for (gdesc_t * p = L; p != NULL; p = p->next) {
       int x = p->item;
-      assert(x >= 0);
-      if (x < u) u = x;
-      if (x > v) v = x;
+      if (x >= 0) {
+        if (x < u) u = x;
+        if (x > v) v = x;
+      }
     }
     if (L == NULL) u = 0;
     if (flags & GCONV_AUTO_SHIFT) { // on décale les valeurs dans [0,n[
@@ -264,17 +265,17 @@ graph * List2Graph(gdesc_t * L, int flags)
       case T_OPENA: ++D[u]; x = false; break;         // u->(v
       case T_UNIV:                                    // u-*
         D[u] += n - 2;
-        for (v = 0; v < n; ++v) ++D[v];
+        for (int w = 0; w < n; ++w) ++D[w];
         break;
       case T_UNOUT: D[u] += n - 1; break;             // u->*
       case T_UNIN:                                    // *->u
-        x = true; u = v;
-        for (v = 0; v < n; ++v) ++D[v];
-        --D[u];
+        x = true;
+        for (int w = 0; w < n; ++w) ++D[w];
+        --D[v];
         break;
       default: assert(false);
     }
-    if (x) u = v;
+    if (x && v >= 0) u = v;
   }
 
   graph * G = new_graph(n); // graphe renvoyé
@@ -294,20 +295,20 @@ graph * List2Graph(gdesc_t * L, int flags)
       case T_OPENE: AddEdge(G, u, v); x = false; break;
       case T_OPENA: AddArc(G, u, v); G->sym = false; x = false; break;
       case T_UNIV:
-        for (v = 0; v < n; ++v) if (v != u) AddEdge(G, u, v);
+        for (int w = 0; w < n; ++w) if (w != u) AddEdge(G, u, w);
         break;
       case T_UNOUT:
-        for (v = 0; v < n; ++v) if (v != u) AddArc(G, u, v);
+        for (int w = 0; w < n; ++w) if (w != u) AddArc(G, u, w);
         G->sym = false;
         break;
       case T_UNIN:
-        x = true; u = v;
-        for (v = 0; v < n; ++v) if (v != u) AddArc(G, v, u);
+        x = true;
+        for (int w = 0; w < n; ++w) if (w != v) AddArc(G, w, v);
         G->sym = false;
         break;
       default: assert(false);
     }
-    if (x) u = v;
+    if (x && v >= 0) u = v;
   }
 
   if (!(flags & GCONV_DONT_FREE)) GDesc_Free(L);

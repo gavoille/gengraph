@@ -136,6 +136,6 @@ void ParseXYArgs(void)
   XY_CONF(unique, , (), { SETT.XYunique = true; })
 
   else {
-    FatalError(GGERR_UNKNOWN_PARAMETER, "-xy", CLI.curArg); // l'option après -xy n'a pas été trouvée
+    FatalError(GGERR_UNKNOWN_SUBOPTION, "-xy", CLI.curArg); // l'option après -xy n'a pas été trouvée
   }
 }

@@ -12,7 +12,7 @@ enum {
 
   // concernant la validité des paramètres donnés au programme
   GGERR_UNKNOWN_OPTION,
-  GGERR_UNKNOWN_PARAMETER,
+  GGERR_UNKNOWN_SUBOPTION,
   GGERR_UNKNOWN_GRAPH_CLASS,
   GGERR_REQUIRES_GRAPH,
   GGERR_REQUIRES_MORE_GRAPHS,

@@ -500,6 +500,8 @@ HISTORIQUE
       • Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a de nouveaux alias :
         ``simple``, ``default``, ``classic`` et ``edges``.
+      • De nouveaux sucres sont pris en charge pour la lecture de graphes
+        au format simple (``i-*``, ``i->*`` et ``*->i``).
       • L'option [[``-visu``]] ouvre automatiquement le fichier généré, et
         utilise une variable d'environnement pour déterminer son nom.
         L'option ``[[-visu-as]] <fichier>`` permet de définir ce nom plus

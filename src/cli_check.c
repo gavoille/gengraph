@@ -209,7 +209,7 @@ void ParseCheckArgs(void)
   CHECK_CONF("prune", PRUNE, (1))
 
   else {
-    FatalError(GGERR_UNKNOWN_PARAMETER, "-check", CLI.curArg); // l'option après -check n'a pas été trouvée
+    FatalError(GGERR_UNKNOWN_SUBOPTION, "-check", CLI.curArg); // l'option après -check n'a pas été trouvée
   }
 }
 

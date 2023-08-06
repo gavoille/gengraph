@@ -235,11 +235,11 @@ bool check_and_print_pre(FILE * input_file, int indent, cstring line)
 void print_header(FILE * input_file)
 {
   parser_buf line = { "   " };
-  cli_preprocessor("/'/");
+  delims_stack_push("3");
   while (fgets(line.s + 3, BUF_LEN - 3, input_file) != NULL && !streq(line.s + 3, "\n")) {
     printf("%s\n", cli_preprocess_with_wrap(line.s).s);
   }
-  cli_preprocessor("/'/");
+  delims_stack_pop();
 }
 
 

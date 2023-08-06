@@ -6,7 +6,7 @@ int prime(query* Q)
 {
   switch(Q->code){
   case QUERY_INIT: RET_n(Q->param[0]);
-  case QUERY_ADJ: RET_a( (Q->i>0)&&(Q->j>1)&&(Q->i%Q->j==0) );
+  case QUERY_ADJ: RET_a( (Q->i>1)&&(Q->j>0)&&(Q->j%Q->i==0) );
   }
   return 1;
 }

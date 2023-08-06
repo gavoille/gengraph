@@ -86,7 +86,11 @@ int graphop_union(query * Q)
   case QUERY_NAME: {
     query * firstFullQ = Q->data;
     firstFullQ->i = Q->i;
-    return QueryCall(firstFullQ, NAME);
+    if (QueryCall(firstFullQ, NAME) == 0) {
+      strcpy(Q->name, firstFullQ->name);
+      return 0;
+    }
+    return 1;
   }
 
   case QUERY_END:

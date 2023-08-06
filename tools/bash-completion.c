@@ -87,8 +87,8 @@ int main(int argc, cstring argv[])
           int nbRead = 0, pos = 0, subPos;
           while (nbRead <= depth && nbRead < nbReadCmd && sscanf(option.s + pos, "%s%n", words[nbRead].s, &subPos) == 1) {
             string varPos = strchr(words[nbRead].s, '<');
-            if (varPos != NULL && nbRead < depth) {
-              *varPos = '\0';
+            if (varPos != NULL && nbRead < depth && (nbRead > 0 || varPos > words[nbRead].s)) {
+              *varPos = '\0'; // Supprime purement les variables <...> (pas idéal)
             }
             ++nbRead;
             pos += subPos;

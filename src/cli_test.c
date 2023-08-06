@@ -234,7 +234,7 @@ void ParseTestArgs(void)
       ASSIGN_DATA(test, data, &free_prop_and_sel);
 
     } else {
-      FatalError(GGERR_UNKNOWN_PARAMETER, "-test", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-test", CLI.curArg);
     }
   }
 }

@@ -41,8 +41,8 @@ enum {
   // sucres
   T_OPENE, // -(v ... : item est le premier sommet v d'un groupe d'arêtes
   T_OPENA, // ->(v ... : item est le premier sommet v d'un groupe d'arcs
-  T_UNIV,  // -* : le sommet précédent est universel u-(0 ... n-1) sauf u-u
-  T_UNOUT, // ->* : le sommet précédent est universel u->(0 ... n-1) sauf u->u
+  T_UNIV,  // -* : item=-1 et le sommet précédent est universel u-(0 ... n-1) sauf u-u
+  T_UNOUT, // ->* : item=-1 et le sommet précédent est universel u->(0 ... n-1) sauf u->u
   T_UNIN,  // *->u : item est un sommet universel (0 ... n-1)-> sauf u->u
 
   // pour les groupes

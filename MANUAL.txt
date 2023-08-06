@@ -26,46 +26,46 @@ DESCRIPTION
          Aide intégrée.
 
          Ex : gengraph
-              gengraph -html -help
-              gengraph -list | grep '^ ' | sort
-              gengraph -not ?
-              gengraph -xy unique ?
-              gengraph tree ?
+              gengraph [[-html]] [[-help]]
+              gengraph [[-list-graphs]] | grep -P '^ {6}' | sort
+              gengraph [[-not]] ?
+              gengraph [[-xy unique]] ?
+              gengraph ''tree'' ?
               gengraph ? arbre
 
          Génération de graphe dans un format texte simple.
 
-         Ex : gengraph tutte
-              gengraph hypercube 8
-              gengraph mesh 7 3 -not
+         Ex : gengraph ''tutte''
+              gengraph ''hypercube'' 8
+              gengraph ''mesh'' 7 3 -not
 
          Génération de graphe dans un format graphique.
 
-         Ex : gengraph mesh 50 50 -dele .5 -maincc [[-visu]]
-              gengraph rdodecahedron -visu-as g.html
-              gengraph tree 80 -visu-as g.html
-              gengraph web 10 3 -visu-as g.html
-              gengraph gabriel 50 -caption "Gabriel with n=50" -visu
-              gengraph gabriel 2000 -xy seed 1 0.15 -visu
-              gengraph gabriel 700 -xy seed 1 -0.3 -visu
-              gengraph sierpinski 7 3 -visu
-              gengraph udg 400 .1 -visu-as g.svg
-              gengraph udg 400 .1 -xy seed 3 1.5 -visu-as g.svg
-              gengraph udg 400 -1 -vsize -vcolor deg -visu-as g.svg
-              gengraph arytree 6 3 3 -dot filter circo -visu
-              gengraph dyck -dot filter circo -visu
-              gengraph ringarytree 4 2 3 0 -label 1 -visu
-              gengraph arboricity 100 2 -vcolor degr -visu
-              gengraph prime 6 -directed -loop 0 -visu
-              gengraph aqua 3 2 1 . -label 1 -dot filter dot -visu
-              gengraph rplg 300 3 -maincc -vcolor degr -vcolor pal wz -vsize -visu
-              gengraph -xy box 15 15 -xy round 0 -xy grid 16 rng 30 -visu
+         Ex : gengraph ''mesh'' 50 50 [[-dele]] .5 [[-maincc]] [[-visu]]
+              gengraph ''rdodecahedron'' -visu-as g.html
+              gengraph ''tree'' 80 -visu-as g.html
+              gengraph ''web'' 10 3 -visu-as g.html
+              gengraph ''gabriel'' 50 [[-caption]] "Gabriel with n=50" -visu
+              gengraph ''gabriel'' 2000 [[-xy seed]] 1 0.15 -visu
+              gengraph ''gabriel'' 700 -xy seed 1 -0.3 -visu
+              gengraph ''sierpinski'' 7 3 -visu
+              gengraph ''udg'' 400 .1 -visu-as g.svg
+              gengraph ''udg'' 400 .1 -xy seed 3 1.5 -visu-as g.svg
+              gengraph ''udg'' 400 -1 [[-vsize]] [[-vcolor deg]] -visu-as g.svg
+              gengraph ''arytree'' 6 3 3 [[-dot filter]] circo -visu
+              gengraph ''dyck'' -dot filter circo -visu
+              gengraph ''ringarytree'' 4 2 3 0 -label 1 -visu
+              gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
+              gengraph ''prime'' 6 [[-directed]] [[-loop]] 0 -visu
+              gengraph ''aqua'' 3 2 1 . [[-label]] 1 -dot filter dot -visu
+              gengraph ''rplg'' 300 3 -maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
+              gengraph [[-xy box]] 15 15 [[-xy round]] 0 [[-xy grid]] 16 ''rng'' 30 -visu
 
          Exécution d'algorithme sur un graphe.
 
-         Ex : gengraph load-str '0->1->2->0' -check bfs 0
-              gengraph tutte -prop diameter -print-prop
-              gengraph linial 7 3 -check kcolorsat 3 | glucose -model
+         Ex : gengraph ''load-str'' '0->1->2->0' [[-check bfs]] 0
+              gengraph ''tutte'' [[-prop diameter]] [[-print-prop]]
+              gengraph ''linial'' 7 3 [[-check kcolorsat]] 3 | glucose -model
 
          Certains algorithmes produisent un résultat au format Dimacs CNF
          compatible avec des solveurs SAT comme Glucose et MiniSat :
@@ -177,9 +177,9 @@ DESCRIPTION
          ressemble à ``[[-output]] - [[-print]] \'' [[-test true]]
          [[-while]] -``, en affichant les graphes dans le sens inverse.
 
-         Ex : gengraph -format dot-svg caterpillar 50 -output caterpillar.svg \
-                -label 2 path 30 -permute -output path.svg \
-                -format simple stable 100
+         Ex : gengraph -format dot-svg ''caterpillar'' 50 -output caterpillar.svg \
+                -label 2 ''path'' 30 -permute -output path.svg \
+                -format simple ''stable'' 100
 
          Dans cette commande d'exemple :
 
@@ -194,7 +194,7 @@ DESCRIPTION
            désormais ;
          • ``''path'' 30`` empile un chemin à 30 sommets (sans le
            générer) ;
-         • ``[[-permute]]`` programme la permutation du graphe ``path 30``
+         • ``[[-permute]]`` programme la permutation du graphe ''path 30''
            qui vient d'être empilé ;
          • ``-output path.svg`` génère le graphe, l'enregistre dans
            ``path.svg`` (toujours au format ``dot-svg``) et le dépile ;
@@ -287,11 +287,11 @@ OPTIONS
          un tube vers une commande telle que ``tee``.
 
          Ex : gengraph
-              gengraph -html -help
-              gengraph ? arbre
-              gengraph ktree ?
-              gengraph ? hedron | tee
-              gengraph ? planaire | sed 's,\x1B\\\[[0-9;]*[a-zA-Z]\,,g' > planaires.txt
+              gengraph [[-html]] *'*-help*'*
+              gengraph *'*?*'* arbre
+              gengraph ''ktree'' ?
+              gengraph *'*?*'* hedron | tee
+              gengraph *'*?*'* planaire | sed 's,\x1B\\\[[0-9;]*[a-zA-Z]\,,g' > planaires.txt
 
          La dernière commande supprime les codes ANSI de formatage du manuel
          prévus pour le terminal, et enregistre le résultat dans un fichier.
@@ -314,7 +314,7 @@ OPTIONS
 
          Tout comme avec [[``-help``]], ``less`` est sollicité si présent.
 
-         Ex : gengraph -list-graphs | grep -P '^ {6}' | sort
+         Ex : gengraph *'*-list-graphs*'* | grep -P '^ {6}' | sort
 
          Cette commande fournit la liste de tous les graphes disponibles,
          triés par ordre alphabétique.
@@ -327,31 +327,34 @@ OPTIONS
 ....  ``-html``
 
          Utilise l'aide HTML plutôt que l'aide intégrée pour les options
-         ``-help|? [<terme>]``, ``-list`` et les paramètres incorrects.
-         La variable d'environnement ``URL_OPENER`` peut être définie
-         pour déterminer le programme auquel fournir le chemin vers le
-         fichier.
+         [[``-help|? [<terme>]``]], [[``-list``]] et les paramètres
+         incorrects. La variable d'environnement ``URL_OPENER`` peut être
+         définie pour déterminer le programme auquel fournir le chemin
+         vers le fichier.
 
    REQUÊTES
 
 ....  ``-directed``
 ....  ``-undirected``
 
-         L'option ``-directed`` produit le graphe orienté en testant les n²
-         arcs possibles, l'option ``-undirected`` permettant de revenir à la
-         situation par défaut, soit en testant les n(n-1)/2 paires de
-         sommets. Les boucles peuvent être testées ou pas grâce à
-         l'option [[``-loop``]]. En format simple ou DOT, un arc apparaît
-         comme ``i->j`` au lieu de ``i-j`` ou ``i--j`` pour une arête. Tous
-         les graphes ne sont pas forcément définis pour fonctionner comme
-         espéré avec l'option [[``-directed``]] car certaines fonctions
-         d'adjacence supposent que i<j et l'option par défaut
-         (``-undirected``). Avec ``-directed``, la plupart des graphes vont
-         apparaître comme orientés symétriques. L'option ``-directed``
-         active l'option ``-loop 1``.
+         L'option ``-directed`` passe le graphe en mode orienté. Lors de
+         sa génération, les n² arcs possibles seront testés. En format
+         simple ou DOT, un arc apparaît comme ``i->j``, au lieu de
+         ``i-j`` ou ``i--j`` pour une arête.
 
-         Ex : gengraph clique 5 -directed
-              gengraph cycle 5 -directed
+         L'option ``-undirected`` permet de revenir à la situation par
+         défaut, qui conduit à tester n(n-1)/2 paires de sommets lors de
+         la génération. Selon l'option [[``-loop``]], les boucles sont
+         ou non testées.
+
+         Tous les graphes ne sont pas prévus pour fonctionner avec
+         l'option [[``-directed``]] : certaines fonctions d'adjacence
+         supposent i<j et ``-undirected``. Avec ``-directed``, la plupart
+         des graphes vont apparaître comme orientés symétriques. L'option
+         ``-directed`` active l'option ``-loop 1``.
+
+         Ex : gengraph ''clique'' 5 *'*-directed*'*
+              gengraph ''cycle'' 5 *'*-directed*'*
 
 ....  ``-not``
 
@@ -368,12 +371,13 @@ OPTIONS
          graphe définisse l'adjacence ``i-i`` ou ``i->i``. Pour p=2, une
          boucle à chaque sommet sera générée, même si le graphe ne définit
          pas cette adjacence. L'option ``-loop`` étant modifiée par
-         [[``-directed``]] et ``-undirected``, elle doit être placée après
-         pour avoir un effet.
+         [[``-[un]directed``]], elle doit être placée après pour avoir un
+         effet.
 
-         Ex : gengraph cycle 5 -loop 2
-              gengraph cycle 5 -directed -loop 1
-              gengraph cycle 5 -directed -loop 2
+         Ex : gengraph ''cycle'' 5 *'*-loop 2*'*
+              gengraph ''cycle'' 5 -directed *'*-loop 2*'*
+              gengraph ''clique'' 5 *'*-loop 1*'*
+              gengraph ''clique'' 5 -directed *'*-loop 0*'*
 
 ....  ``-dele <p>``
 
@@ -427,6 +431,8 @@ OPTIONS
          réglé en utilisant [[``-gen``]]. Au format simple, les arêtes
          incidentes aux sommets ajoutés sont données après toutes les autres.
 
+         Voir aussi ''star''.
+
 ....  ``-apex <n>``
 
          Ajoute |n| sommets universels c-à-d connectés à tous les sommets
@@ -468,7 +474,7 @@ OPTIONS
          autre ordre. [[``-algo simplify``]] permet d'obtenir le même
          résultat qu'avec le mode de génération par défaut.
 
-         Ex : gengraph load fichier -fast -delv 0.3 -check ncc
+         Ex : gengraph ''load'' fichier *'*-fast*'* [[-delv]] 0.3 [[-check ncc]]
 
          Cet exemple permet de calculer le nombre de composantes
          connexes sur un sous-graphe contenu dans un fichier, le tout en
@@ -488,7 +494,7 @@ OPTIONS
            existe ou pas ;
          • par liste (mode de ``-fast``) : le générateur se base sur la
            liste d'adjacence pour déterminer les arêtes ;
-         • par initialisation seulement (mode de loadc et ``-genc``) :
+         • par initialisation seulement (mode de ''loadc'' et ``-genc``) :
            le générateur appelle une fonction d'initialisation qui
            génère la liste d'adjacence et c'est tout.
 
@@ -511,7 +517,7 @@ OPTIONS
           • ``L2``        →  √(x²+y²), norme euclidienne
           • ``Lmax``      →  max{|x|,|y|}
           • ``Lmin``      →  min{|x|,|y|}
-          • ``poly <p>``  →  distance polygonale de paramètre p
+          • ``poly <p>``  →  distance polygonale de paramètre ``p``
           • ``hyper``     →  distance hyperbolique
 
          Il s'agit de pseudo-norme (ou pseudo-distance) puisque par
@@ -545,7 +551,7 @@ OPTIONS
 ....  -algo [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
 
          Génère le graphe en le stockant sous la forme d'une liste
-         d'adjacence (comme avec [[``-gen``]]), et lui applique un
+         d'adjacence (comme avec [[``-gen[c]``]]), et lui applique un
          algorithme afin de produire un autre graphe. Le graphe obtenu
          prend la place du graphe d'origine dans la pile. Pour conserver
          le graphe d'origine, il faut utiliser par exemple ``-genc
@@ -587,24 +593,25 @@ OPTIONS
             du graphe initial :
 
             • v=0 (valeur par défaut) : subdivision uniforme, chaque arête
-              étant remplacée par un chemin comprenant ``n`` sommets internes.
+              étant remplacée par un chemin comprenant ``n`` sommets
+              internes ;
             • v=1 : subdivision comprenant un total de ``n`` nouveaux sommets
               répartis aléatoirement uniformément sur les m arêtes du
-              graphe.
-            • v=2 : comme v=1 sauf que chaque arête est subdivisée
-              au moins une fois (il faut donc que n≥m).
+              graphe ;
+            • v=2 : comme v=1 sauf que chaque arête est subdivisée au moins
+              une fois (il faut donc que n≥m).
 
             Si n<0, alors c'est équivalent à mettre |n·m| comme paramètre.
 
-            Ex : gengraph clique 4 -algo subdiv 30 -gen -visu
-                 gengraph binary 4 -algo variant 2 subdiv -2 -gen -visu.pdf
+            Ex : gengraph ''clique'' 4 *'*-algo subdiv 30*'* -visu
+                 gengraph ''binary'' 4 *'*-algo variant 2 subdiv -2*'* -visu
 
 ....     ``-algo prune <d>``
 
             Sous-graphe obtenu après suppression récursive de tous les
             sommets de degré ≤ ``d``.
 
-            Ex : gengraph mesh 10 10 -delv .3 -algo prune 1 -gen -visu
+            Ex : gengraph ''mesh'' 10 10 [[-delv]] .3 *'*-algo prune 1*'* -visu
 
 ....     ``-algo linegraph``
 
@@ -617,9 +624,9 @@ OPTIONS
             vers les arcs sortants de leur sommet destination, c'est-à-dire
             qu'on obtient la transformation suivante :
 
-            !!! (1) ----> (2) ----> (3)
+            !!! 1->2->3
 
-            !!! (1,2) ----> (2,3)
+            !!! (1,2)->(2,3)
 
             L'algorithme utilisé est en O(n+m×d), avec n, m et d
             respectivement le nombre de sommets, le nombre d'arêtes et le
@@ -655,7 +662,7 @@ OPTIONS
 ....  -check [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph|info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kinddepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw] ....
 
          Génère le graphe en le stockant sous la forme d'une liste
-         d'adjacence (comme avec [[``-gen``]]), et lui applique un
+         d'adjacence (comme avec [[``-gen[c]``]]), et lui applique un
          algorithme. Avec la plupart des options de cette section, le
          graphe est affiché sur la sortie standard au moment de sa
          génération, ce qui peut être évité avec ``[[-format]] no``.
@@ -679,7 +686,8 @@ OPTIONS
 
          Certaines options ``-check`` font redondance avec la
          combinaison ``[[-prop]] ... [[-print-prop]]``, mais affichent
-         davantage d'informations.
+         davantage d'informations, par exemple le nombre de tests
+         effectués.
 
 ....     ``-check info``
 
@@ -696,7 +704,7 @@ OPTIONS
             le sommet ``s``. La distribution des distances depuis ``s``
             est affichée, ainsi que l'arborescence (-1 indique que le
             sommet n'a pas de père). La longueur du plus petit cycle
-            passant par s est aussi donnée. Elle vaut -1 s'il n'existe
+            passant par ``s`` est aussi donnée. Elle vaut -1 s'il n'existe
             pas.
 
 ....     ``-check bellman <s>``
@@ -733,7 +741,7 @@ OPTIONS
             Calcule la distribution du nombre de sommets des boules
             fermées de rayon ``r`` des sommets.
 
-            Ex : gengraph tree 1000 -format no -check ball 3
+            Ex : gengraph ''tree'' 1000 [[-format]] no *'*-check ball 3*'*
 
 ....     ``-check ncc``
 ....     ``-check connected``
@@ -784,7 +792,7 @@ OPTIONS
             solveur SAT comme MiniSat ou Glucose. Le graphe n'est pas
             affiché, et donc ``[[-format]] no`` n'est pas nécessaire.
 
-            Ex : gengraph linial 6 3 -check kcolorsat 3 | glucose -model
+            Ex : gengraph ''linial'' 6 3 *'*-check kcolorsat 3*'* | glucose -model
 
 ....     ``-check kindepsat <k>``
 
@@ -829,7 +837,7 @@ OPTIONS
             un ''cycle'' ou un ''hypercube''), plus le nombre de tests
             sera important.
 
-            Ex : gengraph ''linialc'' 4 2 ''linial'' 4 2 -check iso
+            Ex : gengraph ''linialc'' 4 2 ''linial'' 4 2 *'*-check iso*'*
 
             Cet exemple exécute exactement 524 209 tests (ce qui se fait
             en moins de 0"05), pour un graphe 4-régulier avec 12 sommets.
@@ -903,9 +911,9 @@ OPTIONS
             Calcule la largeur arborescente (/'/treewidth/'/) du graphe
             en analysant tous les ordres d'éliminations. La complexité
             est donc en n!. Il ne faut l'utiliser que si le nombre de
-            sommets est < 12.
+            sommets est < 13.
 
-            Ex : gengraph random 12 .5 -check tw
+            Ex : gengraph ''random'' 12 .5 *'*-check tw*'* [[-chrono]]
 
             Cet exemple donne 5 en environ 750 millions de tests.
             Parfois, l'utilisation de [[``-permute``]]
@@ -929,8 +937,7 @@ OPTIONS
             être connexe et comporter au moins une arête, propriétés qui
             sont toujours testées.
 
-            Ex : gengraph -permute rplg 200 2.3 -maincc > G1
-                 gengraph loadc G1 -check routing scenario all cluster -1
+            Ex : gengraph [[-permute]] ''rplg'' 200 2.3 [[-algo maincc]] -check routing scenario all cluster -1
 
             L'option ``nomem`` après ``scenario`` permet d'optimiser la
             mémoire en ne stockant pas les distances calculées pour
@@ -965,9 +972,9 @@ OPTIONS
 
 ....        ``-check routing cluster <k>``
 
-               Schéma de routage name-independent ``cluster`` de paramètre ``k``.
-               Un sommet de degré maximum est choisi comme « centre », puis
-               k-1 de ses voisins de plus hauts degrés sont choisis pour
+               Schéma de routage name-independent ``cluster`` de paramètre
+               ``k``. Un sommet de degré maximum est choisi comme « centre »,
+               puis k-1 de ses voisins de plus hauts degrés sont choisis pour
                former un cluster de taille au plus k. Un arbre BFS est
                enraciné depuis le centre. Chaque sommet possède une boule
                par rayon croissant qui s'arrête avant de toucher un sommet
@@ -988,9 +995,9 @@ OPTIONS
                est réduite dans le cas de graphes power-law (comme RPLG).
 
                Il existe plusieurs variantes (``[[-check]] variant <v>``)
-               où chacun des bits de v mis à 1 est interprété comme suit
-               (pour activer les bits désirés, il faut faire la somme des
-               valeurs entre crochets) :
+               où chacun des bits de ``v`` mis à 1 est interprété comme
+               suit (pour activer les bits désirés, il faut faire la somme
+               des valeurs entre crochets) :
 
                • bit 0 [1] : le routage est réalisé sans les boules de
                  voisinage, ce qui réduit la taille moyenne mais augmente
@@ -1025,15 +1032,15 @@ OPTIONS
                les sommets landmarks étant ceux de couleur 0. Les boules de
                voisinage des sommets sont définies par volume comme la
                plus petite boule contenant au moins chacune des couleurs
-               (ou tous les sommets si une couleur n'est pas
-               représentée), les sommets du dernier niveau étant ordonnés
-               par identifiant croissant. Le routage s→t s'effectue selon
-               un plus court chemin si t est dans la boule de s ou si t est
-               un landmark. Sinon, on route vers le sommet w de la boule
-               de s dont la couleur est égale au hash de t, une valeur
-               aussi dans [0,k[. Puis le routage w→t s'effectue dans
-               l'arbre BFS enraciné dans le plus proche landmark de s ou de
-               t, celui minimisant la distance de w à t.
+               (ou tous les sommets si une couleur n'est pas représentée),
+               les sommets du dernier niveau étant ordonnés par identifiant
+               croissant. Le routage s→t s'effectue selon un plus court
+               chemin si t est dans la boule de s ou si t est un landmark.
+               Sinon, on route vers le sommet w de la boule de s dont la
+               couleur est égale au hash de t, une valeur aussi dans [0,k[.
+               Puis le routage w→t s'effectue dans l'arbre BFS enraciné dans
+               le plus proche landmark de s ou de t, celui minimisant la
+               distance de w à t.
 
                Si k=-1, alors k est initialisé à sa valeur optimale
                théorique, celle qui minimise le nombre moyen d'entrées
@@ -1073,11 +1080,11 @@ OPTIONS
 
 ....        ``-check routing tzrplg <t>``
 
-               Schéma de routage étiqueté inspiré de celui de Thorup &
-               Zwick (2001) optimisé pour les Random Power-Law Graphs (voir
-               prlg) de paramètre réel ``t`` (power-law exponent) et proposé
-               par Sommer et al. (2012). L'étirement est toujours ≤ 5. Les
-               valeurs de t entre ]0,1.5] sont interdites. Le schéma
+               Schéma de routage étiqueté inspiré de celui de Thorup & Zwick
+               (2001) optimisé pour les Random Power-Law Graphs (voir
+               ''prlg'') de paramètre réel ``t`` (power-law exponent) et
+               proposé par Sommer et al. (2012). L'étirement est toujours ≤ 5.
+               Les valeurs de t entre ]0,1.5] sont interdites. Le schéma
                utilise des sommets landmarks où des arbres BFS sont
                enracinés, ainsi que des boules (de voisinage) définies par
                rayon croissant qui s'arrête avant de toucher un
@@ -1092,10 +1099,10 @@ OPTIONS
                • si t<0,   |t|
 
                Avec ``[[-check]] variant 1`` et t>1.5, alors les landmarks
-               sont tous les sommets de degré > n^1/(2t-3). Avec
-               ``-check variant 2`` et t>0, alors les landmarks sont ``t``
-               sommets choisis aléatoirement. L'étirement est ≤ 3 si un
-               seul landmark est choisi.
+               sont tous les sommets de degré > n^1/(2t-3). Avec ``-check
+               variant 2`` et t>0, alors les landmarks sont ``t`` sommets
+               choisis aléatoirement. L'étirement est ≤ 3 si un seul
+               landmark est choisi.
 
 ....        ``-check routing hdlbr <k>``
 
@@ -1119,7 +1126,7 @@ OPTIONS
                route entre u et v est au plus 2d(u,v)+2r, où r est la
                distance maximum entre deux landmarks. La valeur de r est
                bornée par une constante pour k ≃ √n et pour les Random
-               Power-Law Graphs (voir rplg).
+               Power-Law Graphs (voir ''rplg'').
 
 ....        ``-check routing bc <k>``
 
@@ -1149,7 +1156,7 @@ OPTIONS
 ....  ``-genc``
 
          Lance la génération du graphe. Sa liste d'adjacence est alors
-         stockée en mémoire (requiert un espace en O(n+m), et il est
+         stockée en mémoire (requiert un espace en O(n+m)), et il est
          remplacé dans la pile par un graphe ''load'' déjà chargé. Les
          attributs [[``-directed``]] et [[``-loop``]] sont conservés dans
          la nouvelle requête.
@@ -1169,7 +1176,7 @@ OPTIONS
          « initialisation seulement » pour permettre à celui-ci d'être
          réutilisé normalement.
 
-         Ex : gengraph ''random'' 50 .02 -genc [[-dup]] [[-maincc]]
+         Ex : gengraph ''random'' 50 .02 *'*-genc*'* [[-dup]] [[-maincc]]
 
          Cet exemple génère un graphe aléatoire à 50 sommets. Il est
          généré une fois, puis dupliqué de sorte qu'il en existe deux
@@ -1191,8 +1198,8 @@ OPTIONS
          Le nom de la propriété est affiché, ainsi que l'identifiant du
          graphe ([[``-id``]]) s'il en a un.
 
-         Ex : gengraph … @1 -prop size -print-prop -discard -test true -while 1
-              gengraph … -prop … -sort @1 -print-prop -discard -n-times 1 10
+         Ex : gengraph … @1 [[-prop size]] *'*-print-prop*'* [[-discard]] -test true -while 1
+              gengraph … -prop … [[-sort]] @1 *'*-print-prop*'* -discard [[-n-times]] 1 10
 
          Le premier exemple affiche le nombre d'arêtes de chaque graphe.
          Le second exemple permet d'avoir les dix valeurs maximum pour
@@ -1257,7 +1264,7 @@ OPTIONS
          obtenir une somme de graphes. Pour l'instant, cela n'a d'intérêt
          qu'avec les formats simple et list (voir [[``-format``]]).
 
-         Le même résultat peut être obtenu avec ``''sum*'' n -output
+         Le même résultat peut être obtenu avec ``''sum*'' n [[-output]]
          fichier``, cependant ``-output-sum`` a l'avantage de ne générer
          qu'un seul graphe à la fois avant de s'en débarrasser, ce qui
          est plus économe en mémoire, et surtout beaucoup plus économe en
@@ -1279,8 +1286,8 @@ OPTIONS
 
          Enregistre le graphe dans ``fichier``, en utilisant l'extension
          pour déterminer le format à utiliser, qui peut être soit
-         ``html``, soit ``dot``, soit un dérivé de ``dot``
-         (voir [[``-format``]]).
+         ``html``, soit ``dot``, soit un dérivé de ``dot`` (voir
+         [[``-format``]]).
 
          De plus, le fichier est ouvert (la variable d'environnement
          ``FILE_OPENER`` peut être définie pour déterminer le programme
@@ -1345,9 +1352,9 @@ OPTIONS
          d'effet qu'avec le format DOT et ses variantes. Il est possible
          d'afficher la graine de l'aléatoire avec le code ``%SEED``.
 
-         Ex : gengraph gabriel 30 -caption ex1 -visu
-              gengraph gabriel 30 -caption "Exemple 2" -visu
-              gengraph gabriel 30 -caption "graph with seed=%SEED" -visu
+         Ex : gengraph ''gabriel'' 30 *'*-caption ex1*'* [[-visu]]
+              gengraph ''gabriel'' 30 *'*-caption "Exemple 2"*'* -visu
+              gengraph ''gabriel'' 30 *'*-caption "graph with seed=%SEED"*'* -visu
 
 ....  ``-prop <propriété>``
 
@@ -1488,15 +1495,15 @@ OPTIONS
             • ``%x=y``     →  congru à y modulo x
             • ``x^``       →  égal à une puissance de x
 
-         Ex : gengraph … -test order '5,7-13,>100' -filter
-              gengraph … -test vertex 5-10 -filter @1 \
-                -prop vertex -print-prop -test true -while 1
-              gengraph … -test id 5,7 -filter
+         Ex : gengraph … *'*[[-test order]] '5,7-13,>100'*'* -filter
+              gengraph … *'*-test order 5-10*'* -filter @1 \
+                -prop order -print-prop *'*-test true*'* -while 1
+              gengraph … *'*-test id 5,7*'* -filter
 
          Le premier exemple conserve les graphes ayant un ordre n
-         vérifiant soit n=5, soit 7 ≤ n ≤ 13, soit n>100. L'exemple 2
-         affiche le nombre de sommets des graphes ayant entre 5 et 10
-         sommets. Le dernier exemple ne conserve que les graphes
+         vérifiant soit n=5, soit 7 ≤ n ≤ 13, soit n>100. Le deuxième
+         exemple affiche le nombre de sommets des graphes ayant entre 5
+         et 10 sommets. Le dernier exemple ne conserve que les graphes
          d'identifiant 5 ou 7. Notez que les symboles ``<`` et ``>``
          doivent être échappés (par exemple avec des guillemets comme
          dans ``'>14'``) avec les interpréteurs de commandes les plus
@@ -1751,26 +1758,22 @@ OPTIONS
            taille raisonnable pour les sommets car sous DOT les sommets ont
            une taille fixe minimale.
 
-         Certaines options [[``-check``]] activent (et forcent) ``-format no``.
-         Après elles, il est donc nécessaire d'utiliser l'option ``-format``
-         pour obtenir un rendu de graphe.
-
 ....  ``-vcolor <mode> [<paramètre>]...``
 
-         Ces options permettent de modifier la couleur des sommets.
-         Elles n'ont d'effet qu'avec le format DOT (et ses variantes
-         y compris -visu). Par défaut les sommets sont de couleur
+         Ces options permettent de modifier la couleur des sommets. Elles
+         n'ont d'effet qu'avec le format DOT (et ses variantes y compris
+         [[``-visu``]]). Par défaut les sommets sont de couleur
          noire. Notez que les attributs par défaut des sommets
          (couleurs, formes, etc.) peuvent être modifiés directement par
          DOT (voir l'option ``-N`` de ``dot``). Cependant l'option ``-vcolor``
          permet d'individualiser la couleur d'un sommet, en fonction de
          son degré par exemple. Ici le degré est le degré non orienté.
-         Il peut y avoir plusieurs options -vcolor dans une même commande.
+         Plusieurs options ``-vcolor`` peuvent être combinées.
 
 ....     ``-vcolor deg[r]``
 
-            La couleur dépend du degré du sommet (deg) ou du rang du
-            degré du sommet (degr). Ainsi, les sommets de plus petit
+            La couleur dépend du degré du sommet (``deg``) ou du rang du
+            degré du sommet (``degr``). Ainsi, les sommets de plus petit
             degré obtiennent la première couleur de la palette, les
             sommets de plus grand degré la dernière couleur de la
             palette, et les autres sommets une couleur intermédiaire de
@@ -1784,11 +1787,11 @@ OPTIONS
             minimum : récursivement, le sommet de degré minimum obtient
             la plus petite couleur qui n'est pas utilisée par ses
             voisins. Cela donne des colorations avec assez peu de
-            couleurs pour les graphes de faible arboricité (planaire,
-            tw, pw, kout, expander, …) ou de faible degré. Avec cette
-            technique, les graphes bipartis (tree, crown, …) sont
-            coloriés avec deux couleurs. Cette option nécessite un
-            espace et un temps en O(n+m).
+            couleurs pour les graphes de faible arboricité (''planar'',
+            ''tw'', ''pw'', ''kout'', ''expander'') ou de faible degré.
+            Avec cette technique, les graphes bipartis (''tree'',
+            ''crown'') sont coloriés avec deux couleurs. Cette option
+            nécessite un espace et un temps en O(n+m).
 
 ....     ``-vcolor randg``
 
@@ -1803,37 +1806,37 @@ OPTIONS
             Effectue une k-coloration propre du graphe, si c'est
             possible. Si cela n'est pas possible, la première couleur
             est appliquée à tous les sommets. L'algorithme (exponentiel)
-            est le même que celui utilisé pour -check kcolor.
+            est le même que celui utilisé par [[``-check kcolor``]].
 
 ....     ``-vcolor pal <grad>``
 
             Permet de fixer la palette de couleurs utilisée par les
-            sommets. Le paramètre "grad" est un mot sur l'alphabet [a-z].
-            Les caractères en dehors de cet alphabet sont ignorés. Chaque
-            lettre correspond à une couleur de base :
+            sommets. Le paramètre ``grad`` est un mot sur l'alphabet
+            [a-z]. Les caractères en dehors de cet alphabet sont ignorés.
+            Chaque lettre correspond à une couleur de base :
 
-          !!! a=aquamarine     h=hotpink      o=olive         v=violet
-              b=blue           i=indigo       p=purple        w=white
-              c=cyan           j=orange       q=pink          x=gray
-              d=darkorange     k=khaki        r=red           y=yellow
-              e=chocolate      l=lavender     s=salmon        z=black
-              f=forestgreen    m=magenta      t=teal
-              g=green (lime)   n=navy         u=yellowgreen
+            !!! a=aquamarine     h=hotpink    o=olive      v=violet
+                b=blue           i=indigo     p=purple     w=white
+                c=cyan           j=orange     q=pink       x=gray
+                d=darkorange     k=khaki      r=red        y=yellow
+                e=chocolate      l=lavender   s=salmon     z=black
+                f=forestgreen    m=magenta    t=teal
+                g=green (lime)   n=navy       u=yellowgreen
 
             La palette est calculée selon une interpolation linéaire
-            entre les points définis par le mot "grad". Par exemple, si
-            "grad" vaut rb, la palette sera composée d'un dégradé allant
-            du rouge (r) au bleu (b). Si "grad" vaut rgbr, le dégradé
-            ira du rouge au vert puis au bleu et enfin au rouge. Pour
-            avoir une couleur (de base) unique, disons w, sur tous les
-            sommets, poser "grad" égale à w. Par exemple, pour avoir
-            tous les sommets blancs, on peut faire :
+            entre les points définis par le mot ``grad``. Par exemple, si
+            ``grad`` vaut ``rb``, la palette sera composée d'un dégradé
+            allant du rouge (``r``) au bleu (``b``). Si ``grad`` vaut
+            ``rgbr``, le dégradé ira du rouge au vert puis au bleu et
+            enfin au rouge. Pour avoir une couleur (de base) unique,
+            disons ``w``, sur tous les sommets, poser ``grad``=``w``. Par
+            exemple, pour avoir tous les sommets blancs, on peut faire :
 
-            !!! gengraph gabriel 30 -vcolor deg -vcolor pal w -visu
+            !!! gengraph gabriel 30 [[-vcolor deg]] *'*-vcolor pal w*'* [[-visu]]
 
-            La palette par défaut correspond au mot "grad" suivant :
-            redjykugfocatbhsqvmpinzxlw. On peut visualiser la palette
-            avec l'option "-vcolor list".
+            La palette par défaut correspond au mot ``grad`` suivant :
+            ``redjykugfocatbhsqvmpinzxlw``. On peut visualiser la palette
+            avec l'option [[``-vcolor list``]].
 
 ....     ``-vcolor list``
 
@@ -1842,17 +1845,18 @@ OPTIONS
             particulier de savoir combien de couleurs ont été utilisées.
             La palette est générée en affichant au format DOT un graphe
             particulier où les sommets (représentés par un rectangle)
-            sont les couleurs utilisées. Utilisez -visu pour visualiser
-            la palette. Le nom des sommets correspond à la lettre de la
-            couleur de base comme spécifié par -vcolor pal.
+            sont les couleurs utilisées. Utiliser [[``-visu``]] pour
+            visualiser la palette. Le nom des sommets correspond à la
+            lettre de la couleur de base comme spécifié par
+            [[``-vcolor pal``]].
 
-            Ex1 : gengraph gabriel 50 -vcolor degm -vcolor list
+            Ex1 : gengraph ''gabriel'' 50 [[-vcolor degm]] *'*-vcolor list*'*
             (génère la palette utilisée pour ce graphe de Gabriel)
 
-            Ex2 : gengraph prime 53 -vcolor list
+            Ex2 : gengraph ''prime'' 53 *'*-vcolor list*'*
             (un moyen simple de générer la palette par défaut)
 
-            Ex3 : gengraph clique 100 -vcolor degm -vcolor pal rb -vcolor list
+            Ex3 : gengraph ''clique'' 100 -vcolor degm -vcolor pal rb *'*-vcolor list*'*
             (génère un dégradé de 100 couleurs allant du rouge au bleu)
 
 ....  ``-vsize``
@@ -1860,7 +1864,7 @@ OPTIONS
          Rend la taille des sommets proportionnelle à leur degré, alors
          que par défaut elle est fixe (c-à-d identique pour tous les
          sommets). Cette option n'a d'effet qu'avec le format DOT (et
-         ses variantes), et peut être combinée avec -vcolor.
+         ses variantes), et peut être combinée avec [[``-vcolor``]].
 
 ....  ``-dot <option> [<paramètre>]...``
 
@@ -1870,71 +1874,73 @@ OPTIONS
 
 ....     ``-dot scale <s>``
 
-            Spécifie le facteur d'échelle pour le format DOT. Cela
-            affecte les coordonnées des sommets et des arêtes, pas des
-            étiquettes (sommets ou arêtes). Cela permet d'écarter les
-            sommets les uns des autres si nécessaires. Le format pour s
-            prend plusieurs formes : x ou x,y pour un facteur d'échelle
-            identique ou pas en X et Y. La valeur par défaut est s=1. On
-            peut aussi mettre "auto" qui calcule automatiquement un
-            facteur d'échelle (symétrique en X et Y) qui vaut 1/√n ou
-            1/max(ΔX,ΔY) dans le cas de graphes géométriques.
+            Spécifie le facteur d'échelle pour le format DOT. Cela permet
+            d'écarter les sommets les uns des autres. Les formats
+            acceptés pour ``s`` sont : soit ``x`` soit ``x,y``, pour un
+            facteur d'échelle identique ou pas en X et Y. La valeur par
+            défaut est s=1. On peut aussi mettre ``auto`` qui calcule
+            automatiquement un facteur d'échelle (symétrique en X et Y)
+            qui vaut 1/√n, ou 1/max(ΔX,ΔY) dans le cas d'un graphe
+            géométrique.
 
-            Ex : gengraph gabriel 10 -label -3 -dot scale 3,2 -visu
+            Ex : gengraph ''gabriel'' 10 [[-label]] -3 *'*-dot scale 3,2*'* [[-visu]]
 
 ....     ``-dot len <p>``
 
             Spécifie la longueur des arêtes pour le format DOT et le
-            filtre "neato". La valeur par défaut est 1, et une valeur
+            filtre ``neato``. La valeur par défaut est 1, et une valeur
             plus grande (comme 2.5 ou 3) allonge les arêtes et permet
             dans certains cas de mieux visualiser le graphe. C'est
             parfois nécessaire pour éviter l'intersection des sommets
-            lorsqu'on utilise ``-label 1``. On peut obtenir le même genre
-            d'effet avec ``-dot scale``.
+            lorsqu'on utilise ``[[-label]] 1``. On peut obtenir le même
+            genre d'effet avec [[``-dot scale``]].
 
 ....     ``-dot dir <type>``
+....     -dot dir forward|back|both|none ....
 
             Spécifie le type d'orientation et l'affichage d'une arête
             pour le format DOT. Cela revient à mettre l'attribut
-            dir=type pour les arêtes. Il faut que "type" soit l'un des
-            mots clés suivants : forward, back, both, none. L'effet est
-            de modifier le rendu d'un arc A->B, voir d'une arête A--B,
-            présent dans le .dot. Cela n'affecte pas les autres
-            format. Pour type=back, c'est l'arc inverse qui sera
-            affiché, comme si on avait mis B->A (car en DOT A<-B n'est
-            pas autorisé). C'est très utile en combinaison avec l'option
-            -directed. Pour type=both, c'est A<->B qui sera affiché.
-            Pour type=none, c'est A--B qu'on affiche (cas non orienté
-            par défaut) et pour type=forward, c'est A->B (cas orienté
-            par défaut).
+            ``dir=type`` pour les arêtes. L'effet est de modifier le
+            rendu d'un arc ``A->B``, voire d'une arête ``A--B``, présent
+            dans le code DOT. ``type`` doit être l'un des mots clés
+            suivants :
+            • ``back`` : l'arc inverse sera affiché, comme si on avait
+              mis ``B->A`` (note : en DOT, ``A<-B`` n'est pas
+              autorisé). C'est très utile en combinaison avec l'option
+              [[``-directed``]]. Voir aussi le graphe ''transpose*''.
+            • ``both`` : ``A<->B`` sera affiché.
+            • ``none`` : ``A--B`` sera affiché (cas non orienté par
+              défaut).
+            • ``forward`` : ``A->B`` sera affiché (cas orienté par
+              défaut).
 
             L'exemple ci-après affiche un arbre avec une orientation
             vers ses fils (au lieu de son père comme par défaut).
 
-            Ex : gengraph tree 15 -label 1 -directed -dot dir back -visu
+            Ex : gengraph ''tree'' 15 [[-label]] 1 -directed *'*-dot dir back*'* [[-visu]]
 
 ....     ``-dot filter <f>``
 ....     -dot filter circo|dot|fdp|neato|nop|nop1|nop2|osage|patchwork|sfdp|twopi ....
 
-          Spécifie le filtre de Graphviz, c'est-à-dire l'algorithme de
-          dessin utilisé par dot. Par défaut, le filtre est
-          "neato". Les filtres principaux sont : dot, neato, twopi,
-          circo, fdp et sfdp. Faire "dot -K ." pour afficher les
-          filtres disponibles.
+            Spécifie le filtre de Graphviz, c'est-à-dire l'algorithme de
+            dessin utilisé par ``dot``. Par défaut, le filtre est
+            ``neato``. Les filtres principaux sont : ``dot``, ``neato``,
+            ``twopi``, ``circo``, ``fdp`` et ``sfdp``. La commande
+            ``dot -K .`` permet d'afficher les filtres disponibles.
 
 ....     ``-dot attr <s>``
 
-          Ajoute un ou plusieurs attributs lors de la génération du
-          graphe au format DOT. La chaîne de caractères ``s`` est
-          simplement ajoutée au corps du graphe avant la description
-          des arêtes et des sommets. On peut mettre dans ``s`` autant
-          d'attributs que l'on veut. Chaque option ``-dot attr``
-          écrase la valeur précédente.
+            Ajoute un ou plusieurs attributs lors de la génération du
+            graphe au format DOT. La chaîne de caractères ``s`` est
+            simplement ajoutée au corps du graphe, avant la description
+            des arêtes et des sommets. On peut mettre dans ``s`` autant
+            d'attributs que l'on veut. Chaque option ``-dot attr``
+            écrase la valeur précédente.
 
-          /!\Attention :/!\ l'ajout d'attributs d'arêtes peut provoquer
-          la création de multi-arêtes.
+            /!\Attention :/!\ l'ajout d'attributs d'arêtes peut provoquer
+            la création de multi-arêtes.
 
-          Ex : gengraph tree 20 -dot attr '0 [color=red]; 0--1 [color=blue];' -visu
+            Ex : gengraph ''tree'' 20 *'*-dot attr '0 [color=red]; 0--1 [color=blue];'*'* [[-visu]]
 
 ....  ``-pos <b>``
 
@@ -1949,51 +1955,50 @@ OPTIONS
 
          Active (b≠0) ou désactive (b=0, valeur par défaut) l'affichage
          du nom des sommets pour les formats simple et DOT. Les valeurs
-         possibles de l'entier ``b`` sont b∈[-3,3].
+         possibles de l'entier ``b`` sont b∈[-3,3]. Le signe de ``b`` ne
+         détermine que la position des étiquettes dans les formats
+         graphiques : au centre si b>0, à côté du sommet sinon.
 
-         • Si b=1, les noms seront déterminés par le graphe. Par exemple,
+         • Si |b|=1, les noms seront déterminés par le graphe. Par exemple,
            pour un ''hypercube'', ce sont des mots binaires. Les graphes
            ne donnant pas de noms à leurs sommets utilisent simplement
            les entiers de [0,n[ où n est le nombre de sommets du graphe
            généré.
-         • Si b=2, les noms seront sous forme d'entiers de [0,n[, sans
+         • Si |b|=2, les noms seront sous forme d'entiers de [0,n[, sans
            contrecarrer l'effet de [[``-permute``]] contrairement au cas
-           où b=1. Avec le format simple, c'est identique à b=0.
-         • Si b=3, les noms seront les coordonnées des points
+           où |b|=1. Avec le format simple, c'est identique à b=0.
+         • Si |b|=3, les noms seront les coordonnées des points
            lorsqu'elles existent (voir [[``-pos``]]) ; sinon, l'effet est
-           identique à b=2.
+           identique à |b|=2.
 
-         Si b<0, alors l'effet est identique à ``-label |b|``, sauf que
-         le nom du sommet est affiché à côté du sommet et non au centre.
-
-         Ex : gengraph petersen -label 1 -width 1
-              gengraph petersen -label 1 -format dot | grep label
-              gengraph petersen -label 1 -dot len 2 -visu
-              gengraph gabriel 30 -pos 0 -label 1 -visu
-              gengraph gabriel 30 -label -3 -dot scale 4 -xy round 2 -visu
+         Ex : gengraph ''petersen'' *'*-label 1*'* [[-width]] 1
+              gengraph ''petersen'' *'*-label 1*'* [[-format]] dot | grep label
+              gengraph ''petersen'' *'*-label 1*'* [[-dot len]] 2 [[-visu]]
+              gengraph ''gabriel'' 30 [[-pos]] 0 *'*-label 1*'* -visu
+              gengraph ''gabriel'' 30 *'*-label -3*'* [[-dot scale]] 4 [[-xy round]] 2 -visu
 
 ....  ``-xy <option> [<paramètre>]...``
 
          Cette option contrôle la façon dont sont générées les
-         coordonnées des sommets d'un graphe géométrique. Par défaut les
+         coordonnées des sommets d'un graphe géométrique. Par défaut, les
          positions sont tirées aléatoirement uniformément dans le carré
-         [0,1[², mais cela peut être changé grâce à -xy. Notez bien
+         [0,1[², mais cela peut être changé grâce à ``-xy``. Notez bien
          que, même si c'est improbable, deux sommets peuvent avoir les
-         mêmes positions (voir l'option -xy unique). Il est possible de
-         visualiser les points issus des options -xy (voir le graphe
-         "point n"). La présence d'une option -xy active l'option -pos
-         et rend le graphe géométrique comme :
+         mêmes positions (voir l'option [[``-xy unique``]]). Il est
+         possible de visualiser les points issus des options ``-xy``
+         (voir le graphe ''point n''). L'option ``-xy`` implique
+         ``-pos 1`` et rend le graphe géométrique.
 
-         Ex : gengraph path 20 -xy unique -visu
+         Ex : gengraph ''path'' 20 -xy unique [[-visu]]
 
 ....     ``-xy load <fichier>``
 
-            Charge les positions à partir du fichier "fichier" ou de
-            l'entrée standard si fichier=-. Cela permet de tester les
-            adjacences d'un graphe géométrique à partir de positions
-            pré-déterminées. Le format est celui de -format xy.
+            Charge les positions à partir du fichier ``fichier``, ou de
+            l'entrée standard si fichier est ``-``. Cela permet de tester
+            les adjacences d'un graphe géométrique à partir de positions
+            prédéterminées. Le format est celui de ``[[-format]] xy``.
 
-            Ex : gengraph gabriel 10 -xy load fichier.pos
+            Ex : gengraph ''gabriel'' 10 *'*-xy load fichier.pos*'*
 
             Le nombre de sommets du graphe est déterminé par le fichier
             et non par les paramètres du graphe. Cette option n'a
@@ -2008,12 +2013,12 @@ OPTIONS
 
             où n est le nombre de positions. Les positions x_i y_i ne
             sont pas forcément dans l'intervalle [0,1[. Notez qu'avec
-            l'option -format xy, il est possible d'effectuer la
+            l'option ``-format xy``, il est possible d'effectuer la
             transformation d'un fichier de positions. L'exemple suivant
-            normalise les coordonnées du fichier g.pos dans le carré
+            normalise les coordonnées du fichier ``g.pos`` dans le carré
             unité :
 
-            Ex : gengraph -xy load g.pos -xy box 1 1 -format xy
+            Ex : gengraph *'*-xy load g.pos*'* [[-xy box]] 1 1 -format xy
 
 ....     ``-xy box <a> <b>``
 
@@ -2021,20 +2026,21 @@ OPTIONS
             se situent dans le rectangle [0,a[ × [0,b[. En prenant
             a=b=1, les coordonnées seront renormalisées dans le carré
             [0,1[². Cette opération est effectuée juste avant la
-            génération des arêtes, mais après avoir effectué l'opération
-            -xy noise (voir ci-après) et/ou -xy load.
+            génération des arêtes, mais après avoir effectué les
+            opérations [[``-xy noise``]] et [[``-xy load``]]
+            éventuellement programmées.
 
 ....     ``-xy grid <p>``
 
-            Ajoute une grille p × p au graphe généré, ce qui est utile
+            Ajoute une grille p × p au graphe généré, ce qui est utile
             lorsque les coordonnées des points sont entiers.
             Techniquement, on ajoute au format de sortie DOT un
             sous-graphe représentant la grille où les sommets et les
             arêtes sont de couleur grise. Si p<0, alors le paramètre est
-            initialisé à 1+⌊√n⌋ ou bien à n si l'option "-xy
-            permutation" est présente, n étant le nombre de sommets du
-            graphe. Pour être visible, le nombre de lignes (et de
-            colonnes) de la grille générée doit être au moins 2.
+            initialisé à 1+⌊√n⌋ ou bien à n si l'option [[``-xy
+            permutation``]] est présente, n étant le nombre de sommets du
+            graphe. Pour être visible, la grille générée doit comporter
+            au moins 2 lignes et 2 colonnes.
 
 ....     ``-xy zero``
 
@@ -2050,19 +2056,20 @@ OPTIONS
 
             Effectue une perturbation aléatoire sur les positions des
             sommets. Le déplacement de chaque sommet est effectué dans
-            sa boule de rayon r (pour p>0) selon une loi en puissance de
-            paramètre p. Prendre p=0.5 pour une perturbation uniforme
-            dans cette boule, p>0.5 pour une concentration des valeurs
-            vers le centre et p<0.5 pour un écartement du centre. Les
-            valeurs <0 de p donne des écartements au delà du rayon r.
+            sa boule de rayon ``r`` (pour p>0) selon une loi en puissance
+            de paramètre ``p``. Prendre p=0.5 pour une perturbation
+            uniforme dans cette boule, p>0.5 pour une concentration des
+            valeurs vers le centre et p<0.5 pour un écartement du centre.
+            Les valeurs <0 de ``p`` donnent des écartements au-delà du
+            rayon ``r``.
 
-            Plus précisément, une direction (angle de 0 à 2𝜋) est
+            Plus précisément, une direction (angle dans [0;2𝜋[) est
             choisie aléatoirement uniformément, puis, selon cette
             direction, un décalage aléatoire est effectué selon une loi
             en puissance : si x est uniforme dans [0,1[, le décalage sera
             d(x)=r·x^p. Après cette opération, il est possible que les
             points ne soient plus dans le rectangle d'origine, ce qui
-            peut bien sûr être corrigé par -xy box.
+            peut bien sûr être corrigé par [[``-xy box``]].
 
 ....     ``-xy seed <k> <p>``
 
@@ -2070,26 +2077,26 @@ OPTIONS
             graines sont choisies uniformément dans le carré [0,1[² puis
             centrées par rapport à leur barycentre. Chaque point est
             alors tiré aléatoirement autour d'une des graines et à une
-            distance variant selon une loi en puissance (voir -xy noise)
-            de paramètre p et de rayon r ≃ √(ln(k+1)/k). Ce rayon
-            correspond au seuil de connectivité pour un Unit Disk Graph
-            à k sommets dans le carré [0,1[² (voir udg n r). On peut
-            obtenir une distribution uniforme dans un disque avec -xy
-            seed 1 0.5 (voir aussi -xy disk) sauf que le centre est en
-            (1/2,1/2) au lieu de (0,0) comme avec -xy disk.
+            distance variant selon une loi en puissance (voir [[``-xy
+            noise``]]) de paramètre ``p`` et de rayon r ≃ √(ln(k+1)/k).
+            Ce rayon correspond au seuil de connectivité pour un Unit
+            Disk Graph à ``k`` sommets dans le carré [0,1[² (voir ''udg
+            n r''). On peut obtenir une distribution uniforme dans un
+            disque avec ``[[-xy seed]] 1 0.5``, le centre étant alors
+            en (1/2,1/2), alors qu'avec [[``-xy disk``]] il est en (0,0).
 
-            Ex : gengraph point 1000 -xy seed 1 1
-                 gengraph point 1000 -xy seed 1 0.5
+            Ex : gengraph ''point'' 1000 *'*-xy seed*'* 1 1
+                 gengraph ''point'' 1000 *'*-xy seed*'* 1 0.5
 
 ....     ``-xy permutation``
 
-            Génère les points correspondant à une permutation 𝜋
-            aléatoire uniforme. Le point i aura pour position (i,𝜋(i)).
+            Génère les points correspondant à une permutation 𝜋 aléatoire
+            uniforme. Le point i aura pour position (i,𝜋(i)).
 
 ....     ``-xy mesh <x> <y>``
 
             Génère tous les points de coordonnées entières correspondant
-            aux sommets d'une grille de x colonnes et de y lignes.
+            aux sommets d'une grille de ``x`` colonnes et de ``y`` lignes.
 
 ....     ``-xy cycle``
 
@@ -2097,7 +2104,7 @@ OPTIONS
             de centre (0,0) et de rayon 1. Les points sont ordonnées
             selon l'angle de leurs coordonnées polaires.
 
-            Ex : gengraph cycle 10 -xy cycle -visu
+            Ex : gengraph ''cycle'' 10 *'*-xy cycle*'*  [[-visu]]
 
 ....     ``-xy unif``
 
@@ -2112,24 +2119,25 @@ OPTIONS
 
 ....     ``-xy disk``
 
-            Génère les points aléatoirement uniforme dans le disque
+            Génère les points aléatoirement uniformément dans le disque
             unité de centre (0,0) triés selon l'angle de leurs
             coordonnées polaires. Cette distribution permet de générer,
-            par exemple, un polygone "star-shaped". La distribution est
-            similaire à l'option "-xy seed 1 0.5" sauf que les points
-            sont ordonnées.
+            par exemple, un polygone /'/star-shaped/'/ (''star-polygon'').
+            La distribution est similaire à l'option ``[[-xy seed]] 1
+            0.5`` sauf que les points sont ordonnées.
 
-            Ex : gengraph cycle 25 -xy disk -visu
+            Ex : gengraph ''cycle'' 25 *'*-xy disk*'* [[-visu]]
 
             Remarque : les points sont générés avant l'application des
-            options comme -xy round, -xy noise, ou -xy unique qui
-            modifient les coordonnées et qui peuvent donc produire des
-            croisements avec le graphe cycle par exemple.
+            options comme [[``-xy round``]], [[``-xy noise``]], ou
+            [[``-xy unique``]] qui modifient les coordonnées et qui
+            peuvent donc produire des croisements avec le graphe cycle
+            par exemple.
 
 ....     ``-xy hyper <p>``
 
             Génère les points aléatoires selon une loi exponentielle de
-            paramètre p dans le disque unité de centre (0,0), chaque
+            paramètre ``p`` dans le disque unité de centre (0,0), chaque
             point étant placé à une distance exp(-p·u) du centre où u
             est uniforme dans [0,1]. Les points sont triés selon l'angle
             de leurs coordonnées polaires.
@@ -2139,9 +2147,9 @@ OPTIONS
 
             Génère les points aléatoirement en position convexe à
             l'intérieur d'un cercle de rayon 1 et de centre (0,0), ce
-            qui peut être modifié par -xy ratio. Ils sont numérotés
-            consécutivement selon le parcours de l'enveloppe convexe. On
-            les génère comme suit, n étant le nombre points à
+            qui peut être modifié par [[``-xy ratio``]]. Ils sont
+            numérotés consécutivement selon le parcours de l'enveloppe
+            convexe. On les génère comme suit, n étant le nombre points à
             générer. Inductivement, une fois que n-1 points en position
             convexe ont été générés, on choisit un angle 𝛼 aléatoire du
             cercle de rayon 1 et de centre (0,0) supposé à l'intérieur
@@ -2154,7 +2162,7 @@ OPTIONS
             adjacents d'angle 𝜋/3 si bien que l'origine est toujours à
             l'intérieur de l'ensemble convexe.
 
-            La variante -xy convex2 génère également des points
+            La variante ``-xy convex2`` génère également des points
             aléatoires en position convexe, selon la méthode suivante.
             On génère n points aléatoires u_i du carré [0,1[² puis on
             calcule les vecteurs différences v_i ≡ u_{i+1}-u_i (mod
@@ -2165,11 +2173,11 @@ OPTIONS
             proches d'un cercle, chaque angle et chaque longueur entre
             deux points consécutifs suivant une loi normale.
 
-            Ex : gengraph cycle 25 -xy convex -visu
-                 gengraph dtheta 100 6 -xy convex -visu
+            Ex : gengraph ''cycle'' 25 *'*-xy convex*'* [[-visu]]
+                 gengraph ''dtheta'' 100 6 *'*-xy convex*'* [[-visu]]
 
             L'ordre des sommets peut être modifié par certaines options
-            (voir la remarque de l'option -xy disk).
+            (voir la remarque à propos de [[``-xy disk``]]).
 
 ....     ``-xy polygon <p>``
 
@@ -2178,48 +2186,50 @@ OPTIONS
             centre (0,0) et de rayon 1 de sorte qu'un des côtés du
             polygone soit vertical. Les sommets ne sont pas
             spécifiquement ordonnés. Pour une distribution uniforme dans
-            un disque, soit lorsque p=+∞, utiliser -xy disk. L'option
-            pour p=4 est similaire à -xy unif, sauf que pour p=4 la
-            distribution est dans le carré [-c,+c[ × [-c,+c[ où c =
-            cos(𝜋/4) = ½√2 ≃ 0.707… au lieu du carré [0,1[².
+            un disque, soit lorsque p=+∞, utiliser [[``-xy disk``]].
+            L'option pour p=4 est similaire à [[``-xy unif``]], mais
+            fait la distribution est dans le carré [-c,+c[ × [-c,+c[ où
+            c = cos(𝜋/4) = ½√2 ≃ 0.707… au lieu du carré [0,1[².
 
 ....     ``-xy ratio <r>``
 
             Modifie les distributions de points faisant intervenir une
-            forme de largeur 1 et de hauteur r, comme : -xy unif, -xy
-            circle, -xy cycle, -xy convex, -xy disk, -xy seed. La valeur
+            forme de largeur 1 et de hauteur ``r``, comme : [[``-xy
+            unif``]], [[``-xy circle``]], [[``-xy cycle``]], [[``-xy
+            convex``]], [[``-xy disk``]], [[``-xy seed``]]. La valeur
             par défaut est r=1. Le réel r>0 est donc le ratio de la
             hauteur par la largeur de la forme. Par exemple, pour la
-            distribution par défaut (-xy unif), les points seront
+            distribution par défaut (``-xy unif``), les points seront
             aléatoires uniformes dans le rectangle [0,1[ × [0,r[. Si la
-            forme est un cercle (-xy circle ou -xy disk), alors la forme
-            devient une ellipse dont le rayon horizontal est 1 et celui
-            vertical r. Dans le cas de -xy seed, les graines sont alors
-            générés dans le rectangle [0,1[ × [0,r[.
+            forme est un cercle (``-xy circle`` ou ``-xy disk``), alors
+            la forme devient une ellipse dont le rayon horizontal est 1
+            et le vertical ``r``. Dans le cas de ``-xy seed``, les
+            graines sont alors générées dans le rectangle [0,1[ × [0,r[.
 
 ....     ``-xy surface <s>``
 
-            Définit la signature s de la surface sur laquelle va être
-            construit le graphe géométrique. La surface peut-être
+            Définit la signature ``s`` de la surface sur laquelle va être
+            construit le graphe géométrique. La surface peut être
             orientable ou non, avec ou sans bord. Elle est représentée
             par un polygone convexe régulier inscrit dans un cercle de
             rayon 1 et dont les 2|s| côtés sont appariés. Cette option
             se charge également de générer des points aléatoirement
-            uniformes sur la surface. La signature est un mot s sur
+            uniformes sur la surface. La signature est un mot ``s`` sur
             l'alphabet {h,c,b} de longueur |s|=2g, où g est le genre de
             la surface, indiquant comment sont appariés les 4g côtés du
             polygone. Chaque côté est apparié avec le côté +2 (le
             suivant du suivant) ou le côté -2 selon l'une des trois
             coutures suivantes :
 
-            • h = handle   = couture orientée ou anse
-            • c = crosscap = couture non orientée
-            • b = border   = aucune couture
+            • ``h`` (handle)   = couture orientée ou anse
+            • ``c`` (crosscap) = couture non orientée
+            • ``b`` (border)   = aucune couture
 
             La caractéristique d'Euler de la surface (ou sa courbure)
-            vaut 2-|s| = 2-2g. Certaines signatures ont des synonymes.
-            Par exemple, "-xy surface torus" est synonyme de "-xy
-            surface hh" (voir ci-dessous leurs listes).
+            vaut 2-|s| = 2-2g. Certaines signatures ont des synonymes :
+            par exemple, ``-xy surface torus`` est synonyme de ``-xy
+            surface hh``. Les synonymes sont listés dans les exemples
+            ci-dessous.
 
             Ex : -xy surface bb (ou plane ou square)  → plan réel
                  -xy surface hb (ou cylinder) ....... → cylindre
@@ -2229,28 +2239,29 @@ OPTIONS
                  -xy surface cc (ou projective) ..... → plan projectif
                  -xy surface hhhh ................... → double tore
 
-            Cette option active également -xy polygon 4g et -xy ratio 1
-            pour générer des points aléatoires uniformément sur la
-            surface.
+            Cette option active également ``[[-xy polygon]] 4g`` et
+            ``[[-xy ratio]] 1`` pour générer des points aléatoires
+            uniformément sur la surface.
 
 ....     ``-xy round <p>``
 
-            Arrondit les coordonnées à 10^-p près. Il faut que p soit un
-            entier < DBL_DIG, soit p<15 en général. Donc p=0 arrondi à
-            l'entier le plus proche. Cet opérateur est appliqué après
-            -xy box. Il sert aussi à préciser le nombre de décimales à
-            afficher pour l'option -format xy (par défaut p=6). Par
-            exemple, la combinaison -xy box 100 100 -xy round -1 permet
+            Arrondit les coordonnées à 10^-p près. Il faut que ``p`` soit
+            un entier < ``DBL_DIG`` (la précision du type ``double`` en
+            C), soit p<15 en général. Donc p=0 arrondi à l'entier le plus
+            proche. Cet opérateur est appliqué après [[``-xy box``]]. Il
+            sert aussi à préciser le nombre de décimales à afficher pour
+            l'option ``[[-format]] xy`` (par défaut p=6). Par exemple, la
+            combinaison ``-xy box 100 100 -xy round -1`` permet
             d'avoir des coordonnées multiples de 10.
 
 ....     ``-xy unique``
 
             Supprime les sommets en double, correspondant aux mêmes
-            positions. Cela peut être utile lorsqu'on utilise -xy round
-            par exemple. Cette opération est appliquée après toutes les
-            autres, notamment après -xy box et -xy round. Ceci est
-            réalisé à l'aide d'un tri des points, l'ordre n'est donc pas
-            préservé).
+            positions. Cela peut être utile lorsqu'on utilise [[``-xy
+            round``]] par exemple. Cette opération est appliquée après
+            toutes les autres, notamment après [[``-xy box``]] et ``-xy
+            round``. Ceci est réalisé à l'aide d'un tri des points,
+            l'ordre n'est donc pas préservé.
 
 ....  ``-print <texte>``
 
@@ -2259,7 +2270,7 @@ OPTIONS
          formatage sont transformés en codes ANSI et les lignes sont
          coupées pour ne pas déborder dans le terminal.
 
-         Ex : gengraph -print 'Voici un cycle à 10 sommets (``cycle 10``).' cycle 10 -visu
+         Ex : gengraph *'*-print 'Voici un cycle à 10 sommets (\``cycle 10\``).'*'* ''cycle 10'' [[-visu]]
 
 ....  ``-chrono``
 
@@ -2292,9 +2303,9 @@ OPTIONS
          de la pile.
 
          Si la pile est vide, le test n'est pas exécuté et est considéré
-         comme faux. ``[[-test true]] -while étiquette`` permet donc de
-         répéter des traitements tant qu'il reste des graphes dans la
-         pile.
+         comme faux. ``[[-test true]] *'*-while étiquette*'*`` permet
+         donc de répéter des traitements tant qu'il reste des graphes
+         dans la pile.
 
 ....  ``-n-times <étiquette> <n>``
 
@@ -2302,20 +2313,21 @@ OPTIONS
          de sorte que l’exécution soit faite n fois au total. Si n<2,
          cette instruction n'a pas d'effet.
 
-         Ex : gengraph cycle 10 -n-times - 10 sum* 10 -visu
-              gengraph cycle 10 stable 9 @1 \
-                  -id 1 -dup cycle 10 sum* 2 -test id 1 -extract stable 9 sum* 2 \
-                -n-times 1 9 -discard union* 10
-              gengraph cycle 10 stable 5 @1 \
-                  -id 1 -dup -id 2 -dup load-str 0-10 sum* 2 \
-                  -test id 2 -extract stable 5 cycle 10 sum* 3 union* 2 \
-                  -test id 1 -extract stable 10 sum* 2 \
-                -n-times 1 9 -discard union* 10
-              gengraph cycle 10 stable 5 @1 \
-                  -id 1 -dup -id 2 -dup load-str 5-0-13 sum* 2 \
-                  -test id 2 -extract stable 5 path 9 sum* 3 union* 2 \
-                  -test id 1 -extract stable 9 sum* 2 \
-                -n-times 1 9 -discard union* 10
+         Ex : gengraph ''cycle'' 10 *'*-n-times - 10*'* ''sum*'' 10 [[-visu]]
+              gengraph ''cycle'' 10 ''stable'' 9 @1 \
+                  [[-id]] 1 [[-dup]] ''cycle'' 10 ''sum*'' 2 [[-test]] id 1 [[-extract]] ''stable'' 9 ''sum*'' 2 \
+                *'*-n-times 1 9*'* [[-discard]] ''union*'' 10 -visu
+              gengraph ''cycle'' 10 ''stable'' 5 @1 \
+                  -id 1 -dup -id 2 -dup ''load-str'' 0-10 ''sum*'' 2 \
+                  -test id 2 -extract ''stable'' 5 ''cycle'' 10 ''sum*'' 3 ''union*'' 2 \
+                  -test id 1 -extract ''stable'' 10 ''sum*'' 2 \
+                *'*-n-times 1 9*'* -discard ''load-str'' '0 5-95' ''union*'' 10 -visu
+              gengraph ''cycle'' 10 ''stable'' 5 @1 \
+                  -id 1 -dup -id 2 -dup ''load-str'' 5-0-13 ''sum*'' 2 \
+                  -test id 2 -extract ''stable'' 5 ''path'' 9 ''sum*'' 3 ''union*'' 2 \
+                  -test id 1 -extract ''stable'' 9 ''sum*'' 2 \
+                *'*-n-times 1 9*'* -discard ''union*'' 10 -visu
+              gengraph ''path'' 11 [[-output]] - *'*-n-times 0 2*'* | gengraph ''loadc'' - [[-algo subdiv]] 4 -visu
 
 ....  ``-quit``
 
@@ -3042,7 +3054,7 @@ GRAPHES
 ....  ''moth''
 
          Moth Graph, graphe à six sommets composé de deux triangles
-         partageant une arête et de deux sommets pendant (degré 1)
+         partageant une arête et de deux sommets pendants (degré 1)
          attachés à un sommet de degré trois.
 
 ....  ''dart''
@@ -3304,7 +3316,7 @@ GRAPHES
 ....  ''hexagon p q''
 
          Grille hexagonale p x q. C'est un planaire composé de p rangées
-         de q hexagones, le tout arrangé comme un nid d'abeille. Ce
+         de q hexagones, le tout arrangé comme un nid d'abeilles. Ce
          graphe peut aussi être vu comme un mur de p rangées de q
          briques, chaque brique étant représentée par un cycle de
          longueur 6. Il possède (p+1)·(2p+2)-2 sommets et est de degré
@@ -3917,21 +3929,26 @@ GRAPHES
          0 signifie que le sommet est sur l'étoile du sommet interne
          précédent. Le premier sommet a forcément son bit à 1 ; le
          deuxième et le dernier sommets ont forcément leur bit à 0.
+         Chaque sous-liste de n-3 bits fournissant le même graphe que
+         sa forme retournée, les sous-listes lexicographiquement
+         supérieures à leur forme retournée sont rejetées (afin d'éviter
+         que ces graphes soient générés plus souvent que ceux des
+         sous-listes qui sont leur propre forme retournée).
 
-         Avec cette technique, un problème subsiste : considérant la
-         sous-liste des n-3 bits aléatoires, on aurait un graphe
-         isomorphe en ayant cette sous-liste retournée. Et si la
-         sous-liste est identique à sa forme retournée, alors elle n'a
-         pas cet équivalent, et le graphe qu'elle produit sera généré
-         moins que les autres. Pour éviter cela, tant que la
-         sous-liste de n-3 bits est lexicographiquement supérieure à
-         sa forme retournée, elle n'est pas acceptée et une nouvelle
-         liste de bits aléatoires est générée.
+         Par exemple, la suite de bits ci-dessous correspond aux
+         adjacences suivantes pour un ''caterpillar 10'' (seuls les bits
+         soulignés sont aléatoires) :
+
+         !!! 10_'_0111001_'_0
+             
+             0-1 0-2 0-3-4-5-6 5-7 5-8-9
 
          Il y a 2^(n-3) listes de bits possibles, et 2^⌈(n-3)/2⌉
          sous-listes qui restent identiques si on les retourne, donc
          au total (2^(n-3)-2^⌈(n-3)/2⌉)/2+2^⌈(n-3)/2⌉ =
          2^(n-4)+2^⌊n/2-2⌋ graphes possibles pour n>3.
+
+         L'option [[``-directed``]] permet d'obtenir une 1-orientation.
 
    GRAPHES ORIENTÉS
 
@@ -4801,7 +4818,7 @@ GRAPHES
       place par le choix d'un graphe composé. Par exemple, pour ''clique'',
       [[``-not``]] ne sera pas pris en compte et donc le graphe ne sera pas
       une clique mais un stable ! Pour régler le problème, il faut
-      commencer par générer le graphe paramètre avec [[``-gen``]].
+      commencer par générer le graphe à absorber avec [[``-gen``]].
 
       Certains de ces graphes ont des variantes ``-fast``, qui ne
       fonctionneront que si les graphes absorbés en ont tous également.
@@ -4847,19 +4864,19 @@ GRAPHES
          [[``-fast``]] ou, à défaut, être généré avec [[``-gen``]].
 
          Si le graphe absorbé ne nomme pas lui-même ses sommets
-         (``[[-label]] 2``), ce graphe leur donne comme nom leur
+         (``[[-label]] 1``), ce graphe leur donne comme nom leur
          identifiant dans le graphe absorbé.
 
 ....  ''sum* n''
 
          Somme de ``n`` graphes, comme avec [[``-output-sum``]].
-         Les graphes absorbés demeurent complètement disjoints..
+         Les graphes absorbés demeurent complètement disjoints.
 
          Dans les cas où elle convient, ``-output-sum`` est plus
          efficace, car :
-         • en mode de génération par matrice : sum* parcourt la matrice
+         • en mode de génération par matrice : ''sum* parcourt la matrice
            d'adjacence du graphe final ;
-         • en mode de génération par liste : sum* va utiliser l'espace
+         • en mode de génération par liste : ''sum*'' va utiliser l'espace
            mémoire nécessaire pour le graphe final.
 
 ....  ''union* n''
@@ -4869,5 +4886,5 @@ GRAPHES
          qui a le plus de sommets, et il y a une adjacence entre deux
          sommets si elle existe dans au moins un des graphes absorbés.
 
-         Les noms des sommets (``[[-label]] 2``) sont ceux du premier graphe
+         Les noms des sommets (``[[-label]] 1``) sont ceux du premier graphe
          absorbé qui a le plus de sommets.

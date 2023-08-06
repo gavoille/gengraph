@@ -42,15 +42,20 @@ int graphopaux(query * Q)
 int graphopaux_unary_samev(query * Q)
 /* Fonction auxiliaire pour les graphes opérations unaires ne modifiant pas les sommets. */
 {
+  query * subQ = Q->Qparam[0];
+
   switch (Q->code) {
-  case QUERY_INIT: {
+  case QUERY_INIT:
     if (graphopaux(Q) != 0) return 1;
-    RET_n(Q->Qparam[0]->n);
-  }
+    RET_n(subQ->n);
 
   case QUERY_NAME:
-    Q->Qparam[0]->i = Q->i;
-    return QueryCall(Q->Qparam[0], NAME);
+    subQ->i = Q->i;
+    if (QueryCall(subQ, NAME) == 0) {
+      strcpy(Q->name, subQ->name);
+      return 0;
+    }
+    break;
 
   case QUERY_END:
     return graphopaux(Q);

@@ -140,11 +140,7 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
     dest = state->dest + sprintf(state->dest, "%s", data->plain_text_processor(state->dest).s);
   }
   for (int str_num = 0; str_num < data->nb_units; ++str_num) {
-    ReplUnit * unit = &data->units[str_num];
-    if (unit->callback != NULL) {
-      unit->opening_start_in_src = NULL; // Nettoie en cas de délimiteur non fermé
-      unit->opening_start_in_dest = NULL;
-    }
+    data->units[str_num].is_open = false; // Nettoie en cas de délimiteur non fermé
   }
   *state = (ReplacementState){ .src = src, .dest = dest };
   return NULL;
@@ -309,8 +305,9 @@ void get_indented(FILE * input_file, string buf, int indent)
   }
   parser_buf line;
   long before_line = ftell(input_file);
-  int pos = strlen(buf), line_indent;
+  int pos = strlen(buf), line_indent, useless;
   while (fgets(line.s, BUF_LEN, input_file) != NULL && (line_indent = strspn(line.s, " ")) >= indent &&
+      !is_pre_start(line_indent, line.s, &useless) && !is_example_start(line_indent, line.s, &useless) &&
       !is_ul_start(indent, line.s)) {
     trim_linefeed(line.s);
     pos += sprintf(buf + pos, " %s", line.s + line_indent);
