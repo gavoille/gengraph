@@ -2613,7 +2613,7 @@ GRAPHES
          triangulaire), ou p=6 et k=3 (grille hexagonale). Si k≤3 et p≤5,
          alors le graphe n'existe que pour certaines valeurs de h≤3. Le
          cas k=3, p=4, h=2 correspond au ''cube'', et k=3, p=5, h=3 est
-         le graphe dodécahèdre (''dodecahedron''). Si k=2, alors h=1 et
+         le graphe dodécaèdre (''dodecahedron''). Si k=2, alors h=1 et
          le graphe est un cycle à p sommets.
 
 ....  ''rlt p q d''
@@ -2922,10 +2922,10 @@ GRAPHES
          qui sont pris aléatoirement uniformément parmi les sommets dont
          le numéro est < i. La valeur d est choisie aléatoirement
          uniformément entre 1 et min{i,k}. Il faut 0<k<n. Le graphe est
-         connexe, et pour k=1, il s'agit d'un arbre. L'option [[``-directed``]]
-         permet d'obtenir une k-orientation.
+         connexe, et pour k=1, il s'agit d'un arbre. L'option
+         [[``-directed``]] permet d'obtenir une k-orientation.
 
-         Ex : gengraph kout 50 2 -directed [[-vcolor deg]] [[-vcolor pal]] wbn [[-vsize]] [[-visu]]
+         Ex : gengraph ''kout'' 50 2 -directed [[-vcolor deg]] [[-vcolor pal]] wbn [[-vsize]] [[-visu]]
 
 ....  ''expander n k''
 
@@ -2938,8 +2938,8 @@ GRAPHES
          constante d'expansion, isopérimétrique, ou de Cheeger, h(G)
          d'un graphe d-régulier G est toujours comprise entre (d-λ₂)/2 ≤
          h(G) ≤ √(2d(d-λ₂)) où λ₂ est la deuxième plus grande valeur
-         propre de la matrice d'adjacence de G. L'option [[``-directed``]]
-         permet d'obtenir une k-orientation.
+         propre de la matrice d'adjacence de G. L'option
+         [[``-directed``]] permet d'obtenir une k-orientation.
 
 ....  ''margulis n''
 
@@ -2955,19 +2955,19 @@ GRAPHES
 
          Arbre de 2n sommets en forme de peigne, composé d'un chemin à n
          sommets avec un sommet pendant à chacun d'eux. On peut
-         l'obtenir en supprimant une arête d'un sunlet n.
+         l'obtenir en supprimant une arête d'un ''sunlet n''.
 
 ....  ''sunlet n''
 
          Cycle à n sommets avec un sommet pendant à chacun d'eux. Un
-         sunlet 3 est parfois appelé netgraph.
+         ''sunlet 3'' est parfois appelé ''netgraph''.
 
 ....  ''parachute n''
 
          Graphe Parachute. Il est planaire à n+3 sommets composés du
-         graphe "fan n 2" dont un des deux sommets de degré n possède un
-         sommet pendant. Le graphe classique correspond à n=4. C'est le
-         complémentaire du graphe parapluie n.
+         graphe ''fan n 2'' dont un des deux sommets de degré n possède
+         un sommet pendant. Le graphe classique correspond à n=4. C'est
+         le complémentaire du graphe ''parapluie n''.
 
 ....  ''alkane <type> n''
 ....  alkane normal|cyclo|iso|neo|sec|tret n ....
@@ -3020,21 +3020,22 @@ GRAPHES
              t-octane ........... (= alkane t 8)
              t-nonane ........... (= alkane t 9)
 
-         Si t="normal", le préfixe peut être omis. Par exemple :
-         methane (= alkane normal 1). Étant donné la contrainte
+         Si t=``normal``, le préfixe peut être omis. Par exemple :
+         methane (= ''alkane normal 1''). Étant donné la contrainte
          sur n ci-dessus, certains alias ne donnent aucun résultat.
 
 ....  ''icosahedron''
 
-         Isocahèdre : graphe planaire 5-régulier à 12 sommets. Il possède
+         Icosaèdre : graphe planaire 5-régulier à 12 sommets. Il possède
          30 arêtes et 20 faces qui sont des triangles. C'est le dual du
-         dodécahèdre.
+         dodécaèdre (''dodecahedron'').
 
 ....  ''rdodecahedron''
 
          Rhombic-dodécaèdre : graphe planaire à 14 sommets avec des
          sommets de degré 3 ou 4. Il possède 21 arêtes et 12 faces qui
-         sont des carrés. C'est le dual du cuboctaèdre.
+         sont des carrés. C'est le dual du cuboctaèdre
+         (''cuboctahedron'').
 
 ....  ''deltohedron n''
 ....  ''trapezohedron n''
@@ -3043,7 +3044,7 @@ GRAPHES
          forme de cerf-volant (deltoïdes) décalées symétriquement. C'est
          un graphe planaire de 2n+2 sommets et 4n arêtes où toutes les
          faces sont des carrés. C'est aussi le dual de l'antiprisme
-         n-gonal. Il s'agit d'un cube si n=3.
+         n-gonal (''antiprism''). Il s'agit d'un ''cube'' si n=3.
 
 ....  ''tutte''
 
@@ -3077,7 +3078,7 @@ GRAPHES
          Dart Graph, graphe à cinq sommets composé de deux triangles
          partageant une arête et d'un sommet pendant (degré 1) attaché à
          un sommet de degré trois. Il peut être obtenu à partir du
-         graphe moth en supprimant un sommet pendant.
+         graphe ''moth'' en supprimant un sommet pendant.
 
 ....  ''bull''
 
@@ -3103,9 +3104,9 @@ GRAPHES
 ....  ''harborth''
 
          Graphe de Harborth. C'est un graphe planaire 4-régulier à 52
-         sommets qui est distance unitaire aussi appelé graphe allumette
-         (voir theta0 et diamond). Il peut ainsi être dessiné sans
-         croisement d'arête qui ont toutes la même longueur.
+         sommets qui est distance unitaire, aussi appelé graphe allumette
+         (voir ''theta0'' et ''diamond''). Il peut ainsi être dessiné
+         sans croisement d'arêtes qui ont toutes la même longueur.
 
 ....  ''doily''
 
@@ -3125,30 +3126,22 @@ GRAPHES
          Graphe de Goldner-Haray. C'est le plus petit graphe planaire
          maximal qui ne soit pas hamiltonien. Il possède 11 sommets et
          donc 27 arêtes (voir aussi Herchel). C'est un 3-arbre planaire
-         (voir apollonian).
-
-....  ''fritsch''
-
-         Graphe de Fritsch. Il est planaire maximal à 9 sommets qui peut
-         être vu comme un graphe de Hajós dans un triangle. C'est, avec
-         le graphe de Soifer, le plus petit contre-exemple à la
-         procédure de coloration de Kempe. C'est le plus petit graphe où
-         l'heuristique de degré minimum donne cinq couleurs.
+         (voir ''apollonian'').
 
 ....  ''triplex''
 
          Graphe cubique de maille 5 à 12 sommets 1-planaire pouvant être
          dessiné avec seulement deux croisements d'arête. Un des cinq
-         graphes (avec le Petersen) a être cycliquement-5-connexe
+         graphes (avec le ''petersen'') à être cycliquement-5-connexe
          (McCuaig 1992).
 
 ....  ''jaws''
 
-         Graphe cubique de maille 5 à 20 sommets qui est un doublecross,
-         c'est-à-dire dessinable sur le plan avec deux paires d'arêtes
-         se croisant sur la face extérieure. Il est donc 1-planaire.
-         Tout graphe theta-connecté sans Petersen mais avec Jaws comme
-         mineur est un doublecross.
+         Graphe cubique de maille 5 à 20 sommets qui est un
+         /'/doublecross/'/, c'est-à-dire dessinable sur le plan avec deux
+         paires d'arêtes se croisant sur la face extérieure. Il est donc
+         1-planaire. Tout graphe theta-connecté sans ''petersen'' mais
+         avec Jaws comme mineur est un doublecross.
 
 ....  ''starfish''
 
@@ -3156,14 +3149,22 @@ GRAPHES
          peut-être dessiné comme une étoile à cinq branches avec une
          couronne centrale à 15 sommets formant un circulant avec une
          corde de longueur 3. Un graphe theta-connecté (cf. Seymour et
-         al. 2015) ssi il ne contient pas de Petersen comme mineur, si
-         c'est un graphe apex (planaire plus un sommet), un doublecross
-         (voir jaws) ou un starfish.
+         al. 2015) ssi il ne contient pas de ''petersen'' comme mineur,
+         si c'est un graphe apex (planaire plus un sommet), un
+         /'/doublecross/'/ (voir ''jaws'') ou un ''starfish''.
+
+....  ''fritsch''
+
+         Graphe de Fritsch. Il est planaire maximal à 9 sommets qui peut
+         être vu comme un graphe ''hajos'' dans un triangle. C'est, avec
+         le graphe ''soifer'', le plus petit contre-exemple à la
+         procédure de coloration de Kempe. C'est le plus petit graphe où
+         l'heuristique de degré minimum donne cinq couleurs.
 
 ....  ''soifer''
 
          Graphe de Soifer. Il est planaire maximal à 9 sommets. C'est,
-         avec le graphe de Fritsch, le plus petit contre-exemple à la
+         avec le graphe ''fritsch'', le plus petit contre-exemple à la
          procédure de coloration de Kempe. C'est le plus petit graphe où
          l'heuristique de degré minimum donne cinq couleurs.
 
@@ -3192,14 +3193,14 @@ GRAPHES
 ....  ''frucht''
 
          Graphe de Frucht. Il est planaire cubique à 12 sommets. Il n'a
-         pas de symétrie non triviale. C'est un graphe de Halin de
+         pas de symétrie non triviale. C'est un graphe ''halin'' de
          nombre chromatique 3, de diamètre 4 et de rayon 3.
 
 ....  ''treep p''
 
          Arbre aléatoire à p>2 feuilles sans sommets internes de degré
          deux. Il possède entre p+1 et 2p-2 sommets. Ce graphe est à la
-         base de la construction des graphes de Halin.
+         base de la construction des graphes ''halin''.
 
 ....  ''halin p''
 
@@ -3228,8 +3229,8 @@ GRAPHES
 ....  ''shuffle d''
 
          Graphe Shuffle-Exchange de dimension d. Les sommets sont les
-         mots binaires de d lettres. Le sommet w et w' sont voisins si w
-         et w' diffèrent du dernier bit, ou bien si w' peut être obtenu
+         mots binaires de d lettres. Les sommets w et w' sont voisins si
+         w et w' diffèrent du dernier bit, ou bien si w' peut être obtenu
          par décalage cyclique à droite ou à gauche de w.
 
 ....  ''debruijn d b''
@@ -3248,8 +3249,8 @@ GRAPHES
          un alphabet de b lettres avec la contrainte que deux lettres
          consécutives doivent être différentes. L'adjacence est celle du
          graphe de De Bruijn. C'est donc un sous-graphe induit de De
-         Bruijn (debruijn d b). Il est hamiltonien, de diamètre d et le
-         degré de chaque sommet est 2b-2 ou 2b-3. Pour d=b=3 le graphe
+         Bruijn (''debruijn d b''). Il est hamiltonien, de diamètre d et
+         le degré de chaque sommet est 2b-2 ou 2b-3. Pour d=b=3 le graphe
          est planaire.
 
 ....  ''linial n t''
@@ -3265,31 +3266,33 @@ GRAPHES
          avec t impair) peut colorier en k couleurs tout cycle orienté
          (resp. orienté symétrique) à n sommets ayant des identifiants
          uniques et entiers de [0,n[. C'est un sous-graphe induit de
-         "linialc n t", et donc du graphe de Kautz (kautz t n) et de De
-         Bruijn (debruijn t). Le nombre de sommets est n·(n-1)┅(n-t+1).
-         Certaines propriétés se déduisent du graphe linialc n t. Pour
-         n=4 et t=2, il s'agit du cuboctaèdre.
+         ''linialc n t'', et donc du graphe de Kautz (''kautz t n'') et
+         de De Bruijn (''debruijn t''). Le nombre de sommets est
+         n·(n-1)┅(n-t+1). Certaines propriétés se déduisent du graphe
+         ''linialc n t''. Pour n=4 et t=2, il s'agit du cuboctaèdre
+         (''cuboctahedron'').
 
 ....  ''linialc m t''
 
          Neighborhood graph des cycles colorés. Il s'agit d'une
-         variante du graphe linial n t. La différence est que les
+         variante du graphe ''linial n t''. La différence est que les
          sommets du cycle n'ont plus forcément des identités uniques,
          mais seulement une m-coloration avec m≤n. Il faut m≥t≥0 et
          m≥2. L'adjacence est identique, mais les sommets sont les
          t-uplets (x_1,…,x_t) d'entiers de [0,m[ tels que x_i≠x_{i+1}.
-         Il s'agit donc d'un sous-graphe induit de linialc m t, lui-même
-         sous-graphe induit du graphe de Kautz (kautz t m) et donc de De
-         Bruijn (debruijn t m). Le nombre de sommets est m·(m-1)^{t-1}
-         et son degré est ≤ 2·(m-1). La taille de la clique maximum est
-         3 si m>2 et t>1. Le nombre chromatique de ce graphe pour t=3
-         est 3 pour m=4, 4 pour 5≤m≤24. Pour 25≤m≤70 c'est au moins 4 et
-         au plus 5, la valeur exacte n'étant pas connue. Tout comme
-         "linial 4 2", pour m=4 et t=2, il s'agit du cuboctaèdre.
+         Il s'agit donc d'un sous-graphe induit de ''linialc m t'',
+         lui-même sous-graphe induit du graphe de Kautz (''kautz t m'')
+         et donc de De Bruijn (''debruijn t m''). Le nombre de sommets
+         est m·(m-1)^{t-1} et son degré est ≤ 2·(m-1). La taille de la
+         clique maximum est 3 si m>2 et t>1. Le nombre chromatique de ce
+         graphe pour t=3 est 3 pour m=4, 4 pour 5≤m≤24. Pour 25≤m≤70,
+         c'est au moins 4 et au plus 5, la valeur exacte n'étant pas
+         connue. Tout comme ''linial 4 2'', pour m=4 et t=2, il s'agit du
+         cuboctaèdre (''cuboctahedron'').
 
 ....  ''pancake n''
 
-         Graphe "pancake" de dimension n. Il a n! sommets qui sont les
+         Graphe « pancake » de dimension n. Il a n! sommets qui sont les
          permutations de {1,…,n} et (n-1)-régulier. Une permutation,
          c'est-à-dire un sommet, est voisine de toutes celles obtenues
          en retournant un de ces préfixes. Plus précisément, les sommets
@@ -3302,104 +3305,104 @@ GRAPHES
 
 ....  ''bpancake n''
 
-         Graphe "burn pancake" de dimension n. Il a n!·2^n sommets qui
+         Graphe « burn pancake » de dimension n. Il a n!·2^n sommets qui
          sont les permutations signées de {1,…,n}. Les sommets
          x=(x_1,…,x_n) et y=(y_1,…,y_n) sont adjacents s'il existe
          un indice k tel que y_i=x_i pour tout i>k et y_i=-x_{k-i}
          sinon. Dit autrement la permutation de y doit être obtenue en
          retournant un préfixe de x et en inversant les signes. Par
          exemple, le sommet (+2,-1,-5,+4) est voisin du sommet
-         (+5,+1,-2,+4). Comme le graphe pancake, c'est un graphe
+         (+5,+1,-2,+4). Comme le graphe ''pancake'', c'est un graphe
          (n-1)-régulier de diamètre linéaire en n.
 
 ....  ''gpstar n d''
 
-         Graphe "permutation star" généralisé de dimension n. Il a n!
+         Graphe « permutation star » généralisé de dimension n. Il a n!
          sommets qui sont les permutations de {1,…,n}. Deux sommets sont
          adjacents si leurs permutations diffèrent par d positions. Si
-         d<2, il s'agit d'un stable. C'est un graphe régulier.
+         d<2, il s'agit d'un ''stable''. C'est un graphe régulier.
 
 ....  ''pstar n''
 
-         Graphe "permutation star" de dimension n. Il a n! sommets qui
+         Graphe « permutation star » de dimension n. Il a n! sommets qui
          sont les permutations de {1,…,n}. Deux sommets sont adjacents
          si une permutation est obtenue en échangeant le premier élément
          avec un autre. Le graphe est (n-1)-régulier. Le graphe est
          biparti et de diamètre ⌊3(n-1)/2)⌋. C'est un sous-graphe induit
-         d'un "gpstar n 1".
+         d'un ''gpstar n 1''.
 
 ....  ''hexagon p q''
 
-         Grille hexagonale p x q. C'est un planaire composé de p rangées
+         Grille hexagonale p × q. C'est un planaire composé de p rangées
          de q hexagones, le tout arrangé comme un nid d'abeilles. Ce
          graphe peut aussi être vu comme un mur de p rangées de q
          briques, chaque brique étant représentée par un cycle de
          longueur 6. Il possède (p+1)·(2p+2)-2 sommets et est de degré
          maximum 3. Sont dual est le graphe whexagon.
 
-         Ex : gengraph hexagon 20 20 -dele 0.2 -algo maincc -visu
+         Ex : gengraph ''hexagon'' 20 20 [[-dele]] 0.2 [[-algo maincc]] [[-visu]]
 
 ....  ''whexagon p q''
 
-         Comme le graphe hexagon p q sauf que chaque hexagone est
+         Comme le graphe ''hexagon p q'' sauf que chaque hexagone est
          remplacé par une roue de taille 6 (chaque hexagone possède un
          sommet connecté à ses 6 sommets). C'est le dual de l'hexagone.
-         Il possède p·q sommets de plus que l'hexagone p q.
+         Il possède p·q sommets de plus que l\'''hexagon p q''.
 
 ....  ''hanoi n b''
+
+         /!\[Ce graphe est à revoir, ce n'est plus le graphe Hanoï au-delà
+         de b>3. Voir p. 257 du livre [HKP18] où il y a la description
+         du graphe de Hanoï pour n et b quelconque.]/!\
 
          Graphe de Hanoï généralisé, le graphe de de Hanoï classique est
          obtenu avec b=3. Le paramètre n correspond au nombre de disques
          et b au nombre de piquets. La numérotation des sommets (avec
          ``-label 1``) correspond aux mots de n lettres choisies parmi
          l'alphabet [0,b[, indiquant sur quel piquet est chacun des
-         disque. Par exemple, si n=4, alors "2010" indique que le disque
+         disque. Par exemple, si n=4, alors « 2010 » indique que le disque
          1 est sur le piquet 2, le disque 2 et le disque 4 sur le piquet
          0 et le disque 3 sur le piquet 1. Sur un piquet donné, les
          disques sont ordonnés selon leur taille croissante. Une arête
-         correspond à un mouvement possible. Par exemple "2010" est
-         voisin de "2012". Pour b=3, il est 3-coloriable et hamiltonien.
-         Résoudre le problème de la tour de Hanoï revient à cherche un
-         chemin de "00...0" à "22...2". Le plus court d'entre eux est de
-         longueur ≤ 2^n - 1 (c'est égale si b=3).
-
-         [Ce graphe est à revoir, ce n'est plus le graphe Hanoï au-delà
-         de b>3. Voir p. 257 du livre [HKP18] où il y a la description
-         du graphe de Hanoi pour n et b quelconque.]
+         correspond à un mouvement possible. Par exemple « 2010 » est
+         voisin de « 2012 ». Pour b=3, il est 3-coloriable et hamiltonien.
+         Résoudre le problème de la tour de Hanoï revient à chercher un
+         chemin de « 00...0 » à « 22...2 ». Le plus court d'entre eux est
+         de longueur ≤ 2^n - 1 (c'est égal si b=3).
 
          Il est planaire avec b^n sommets et peut être défini de manière
          récursive comme suit. Le niveau n>0 est obtenu en faisant b
          copies du niveau n-1 qui sont connectés comme un cycle par une
          arête, le niveau 0 étant le graphe à un sommet. On obtient le
-         graphe de sierpinski n b en contractant ces arêtes là. Il faut
-         b≥2 et n≥0. Lorsque n=2, on obtient un sorte de fleur, pour n=1
-         c'est un cycle et pour b=2 il s'agit d'un chemin.
+         graphe de ''sierpinski n b'' en contractant ces arêtes-là. Il
+         faut b≥2 et n≥0. Lorsque n=2, on obtient un sorte de fleur, pour
+         n=1 c'est un cycle et pour b=2 il s'agit d'un chemin.
 
 ....  ''sierpinski n b''
 
-         Graphe de Sierpiński généralisé, le graphe classique, le
+         Graphe de Sierpiński généralisé. Le graphe classique, le
          triangle Sierpiński qui est planaire, est obtenu avec b=3. Il a
          ((b-2)·b^n+b)/(b-1) sommets et est défini de manière récursive
          comme suit. Le niveau n est obtenu en faisant b copies du
          niveau n-1 qui sont connectés comme un cycle, le niveau 1 étant
          un cycle de b sommets. Il faut b≥3 et n≥1. À la différence du
-         graphe d'Hanoï, les arêtes du cycle sont contractées. Le graphe
-         de Hajós est obtenu avec n=2 et b=3. Pour n=1 il s'agit d'un
-         cycle.
+         graphe ''hanoi'', les arêtes du cycle sont contractées. Le graphe
+         ''hajos'' est obtenu avec n=2 et b=3. Pour n=1 il s'agit d'un
+         ''cycle''.
 
 ....  ''banana n k''
 
          Arbre à n·(k+1)+1 sommets composés de n>0 copies d'étoiles à k
          branches connectées, par une feuille, à un unique sommet. Si
-         k=0, il s'agit d'un stable à k+1 sommets.
+         k=0, il s'agit d'un ''stable'' à k+1 sommets.
 
 ....  ''moser''
 
-         Graphe "Moser spindle" découvert par les frères Moser. C'est un
-         "unit distance graph" du plan (deux points sont adjacents s'ils
+         Graphe « Moser spindle » découvert par les frères Moser. C'est un
+         « unit distance graph » du plan (deux points sont adjacents s'ils
          sont à distance exactement 1) de nombre chromatique 4. Il est
          planaire et possède 7 sommets. On ne connaît pas d'unit
-         distance graphe avec un nombre chromatique supérieur. C'est
+         distance graph avec un nombre chromatique supérieur. C'est
          aussi le complémentaire du graphe K_{3,3} dont une arête a été
          subdivisée.
 
@@ -3425,19 +3428,19 @@ GRAPHES
 
          Graphe de Zamfirescu à 48 sommets découvert en 2007. Il est
          planaire et hypo-hamiltonien. C'est le second plus petit (voir
-         wiener-araya). Il possède 76 arêtes et a un diamètre de 7.
+         ''wiener-araya''). Il possède 76 arêtes et a un diamètre de 7.
 
 ....  ''hatzel''
 
          Graphe de Hatzel. Il est planaire, de diamètre 8, possède 57
          sommets et 88 arêtes, et est hypo-hamiltonien (voir
-         wiener-araya). C'était le plus petit planaire hypo-hamiltonien
-         connu avant le graphe de Zamfirescu.
+         ''wiener-araya''). C'était le plus petit planaire
+         hypo-hamiltonien connu avant le graphe de Zamfirescu.
 
 ....  ''clebsch n''
 
          Graphe de Clebsch d'ordre n. Il est construit à partir d'un
-         hypercube de dimension n en ajoutant une arête entre chaque
+         ''hypercube'' de dimension n en ajoutant une arête entre chaque
          paire de sommets opposés, c'est-à-dire à distance n. Le graphe
          classique de Clebsch est réalisé pour n=4 dont le diamètre est
          deux.
@@ -3445,16 +3448,16 @@ GRAPHES
 ....  ''gear n''
 
          Graphe planaire à 2n+1 sommets composé d'une roue à n rayons
-         ("wheel n") et de n sommets chacun connectés deux sommets
+         (''wheel n'') et de n sommets chacun connecté à deux sommets
          voisins consécutifs du bord de la roue. Il est construit à
-         partir du graphe "cage 2n 2 0 ." auquel on ajoute un sommet
-         central. Pour n=3, c'est le complémentaire de "helm 3".
+         partir du graphe ''cage 2n 2 0 .'' auquel on ajoute un sommet
+         central. Pour n=3, c'est le complémentaire de ''helm 3''.
 
 ....  ''helm n''
 
          Graphe planaire à 2n+1 sommets composé d'une roue à n≥3 rayons
-         ("wheel n") et de n sommets pendants connectés au bord de la
-         roue. Pour n=3, c'est le complémentaire de "gear 3".
+         (''wheel n'') et de n sommets pendants connectés au bord de la
+         roue. Pour n=3, c'est le complémentaire de ''gear 3''.
 
 ....  ''haar n''
 
@@ -3469,8 +3472,8 @@ GRAPHES
          (n=37), de Heawood (n=69) et de Möbius-Kantor (n=133). On a
          aussi que H(2^n-1) est le biparti K_{n,n}, H(2^n) est "matching
          n+1", H(2^n+1) est un cycle à n+1 sommets, H(2^n+3) est le
-         "mobius n+1" si n est pair et le "prism n+1" si n est impair,
-         et H(3·2^n-1) est le "crown n+2".
+         ''mobius n+1'' si n est pair et le ''prism n+1'' si n est impair,
+         et H(3·2^n-1) est le ''crown n+2''.
 
 ....  ''turan n r''
 
@@ -3484,11 +3487,11 @@ GRAPHES
          r. C'est le graphe sans clique de taille r+1 ayant le plus
          grand nombre d'arêtes. Lorsque n=r, il s'agit d'une
          clique. Lorsque n=r+1, il s'agit d'une clique moins une
-         arête. Lorsque n=2r, il s'agit du "cocktail party graph" et
+         arête. Lorsque n=2r, il s'agit du « cocktail party graph » et
          pour n=8 et r=4 le graphe est 1-planar. Lorsque n=3r, il s'agit
          du graphe de Moon-Moser, le graphe possédant le plus grand
          nombre de cliques maximales (soit 3^(n/3)). Lorsque n=6 et r=3,
-         c'est l'octaèdre.
+         c'est l'octaèdre (''octahedron'').
 
 ....  ''klein p q''
 
@@ -3498,15 +3501,15 @@ GRAPHES
          connectant les bords opposés. La connexion est torique ou en
          twist suivant le signe de chaque dimension (>0 pour torique et
          <0 pour twist). Pour la bouteille de Klein, il faut p·q<0, et
-         pour le plan projectif il faut p<0 et q<0. Le nombre
-         chromatique est 4 si |p|≠1 et |q|≠1 (cas d'un cycle) et qu'il y
-         a une dimension <0 impaire, ou que p·q=-4 (K₄). Sinon il est <
-         4. Les plus petits exemples avec un nombre chromatique 4, à
-         part K₄, sont "klein 3 -3" et "klein -3 -3" (qui de plus est
-         sans K₃). Par défaut, les sommets sont dessinés selon une
-         grille |p|×|q|.
+         pour le plan projectif il faut p<0 et q<0. Le nombre chromatique
+         est 4 si |p|≠1 et |q|≠1 (cas d'un cycle) et qu'il y a une
+         dimension <0 impaire, ou que p·q=-4 (K₄). Sinon il est < 4. Les
+         plus petits exemples avec un nombre chromatique 4, à part K₄,
+         sont ''klein 3 -3'' et ''klein -3 -3'' (qui de plus est sans
+         K₃). Par défaut, les sommets sont dessinés selon une grille
+         |p|×|q|.
 
-         Ex : gengraph klein -3 -4 -label -1 -xy noise .3 .7 -dot len 1 -visu
+         Ex : gengraph ''klein'' -3 -4 [[-label]] -1 [[-xy noise]] .3 .7 [[-dot len]] 1 [[-visu]]
 
 ....  ''flower_snark n''
 
@@ -3516,7 +3519,7 @@ GRAPHES
          chaque x∈{u,v,w}, x_1-⋯-x_n induit un chemin ; et enfin 3) sont
          adjacents : u_0-u_n, v_0-w_n et w_0-v_n. Pour n>1, ces graphes
          sont non planaires, non hamiltoniens, 3-coloriables et de
-         maille au plus 6. Pour n=1, il s'agit d'un K_{1,3} (claw).
+         maille au plus 6. Pour n=1, il s'agit d'un K_{1,3} (''claw'').
 
 ....  ''biggs n''
 
@@ -3560,16 +3563,12 @@ GRAPHES
          Graphe de Gabriel. Graphe géométrique défini à partir d'un
          ensemble de n points du carré [0,1[² (distribution par
          défaut). Les points i et j sont adjacents ssi le plus petit
-         disque (voir -norm) passant par i et j ne contient aucun autre
-         point. Ce graphe est connexe et planaire à condition toutefois
-         qu'il n'existe pas 4 points co-cycliques et par paires
+         disque (voir [[``-norm``]]) passant par i et j ne contient aucun
+         autre point. Ce graphe est connexe et planaire à condition
+         toutefois qu'il n'existe pas 4 points co-cycliques et par paires
          diamétralement opposées (dans ce cas une clique et des
          croisements d'arêtes apparaissent). C'est un sous-graphe du
          graphe de Delaunay. Son étirement est non borné.
-
-....  ''sgabriel n''
-
-         /'/À documenter./'/
 
 ....  ''rng n''
 
@@ -3577,9 +3576,9 @@ GRAPHES
          Graphe géométrique défini à partir d'un ensemble de n points du
          carré [0,1[². Les points i et j sont adjacents ssi il n'existe
          aucun point k tel que max{d(k,i),d(k,j)} < d(i,j) où d est la
-         distance (L2 par défaut, voir -norm). Dit autrement, la "lune"
-         définie par i et j doit être vide. Ce graphe est planaire et
-         connexe. C'est un sous-graphe du graphe ''gabriel''.
+         distance (L2 par défaut, voir [[``-norm``]]). Dit autrement, la
+         « lune » définie par i et j doit être vide. Ce graphe est
+         planaire et connexe. C'est un sous-graphe du graphe ''gabriel''.
 
 ....  ''knng n k''
 
@@ -3587,8 +3586,8 @@ GRAPHES
          Graph). Graphe géométrique défini à partir d'un ensemble de n
          points du carré [0,1[² (distribution par défaut). Chaque point
          i est connecté aux k plus proches autres points (par défaut
-         selon la norme L2, voir -norm). Si la norme est L2, le degré
-         des sommets est ≤ 6k. Il peut comporter des croisements
+         selon la norme L2, voir [[``-norm``]]). Si la norme est L2, le
+         degré des sommets est ≤ 6k. Il peut comporter des croisements
          d'arêtes dès que k>1. Cependant, chaque arête ne peut être
          coupée que O(k²) fois. Plus précisément, c'est un t-planaire
          pour t≤78k^2-6k (cf. [DMW19]). À partir de k=3 apparaît une
@@ -3600,9 +3599,9 @@ GRAPHES
          poids minimum du graphe complet euclidien sur n points tirés
          aléatoirement uniformément dans le carré [0,1[² (distribution
          par défaut). Par défaut la distance est la norme L2 (voir
-         -norm).
+         [[``-norm``]]).
 
-         Ex : gengraph mst 2000 -xy seed 1 .3 -visu
+         Ex : gengraph ''mst'' 2000 [[-xy seed]] 1 .3 [[-visu]]
 
 ....  ''thetagone n p k w''
 
@@ -3640,10 +3639,10 @@ GRAPHES
          retrouve le Theta_k-Graph pour chaque k≥6 en prenant p=3 et
          w=6/k, le demi-Theta-Graph pour tout k≥3 en prenant p=3 et
          w=3/k, le Yao_k-Graph pour chaque k≥2 en prenant p=0 (infini)
-         et w=2/k, et la triangulation de Delaunay si p=0 (infini), k
-         très grand et w=1. En fait, ce n'est pas tout-à-fait le graphe
-         Yao_k, pour cela il faudrait que u soit le centre du polygone
-         (c'est-à-dire du cercle).
+         et w=2/k, et la triangulation de Delaunay (''td-delaunay'') si
+         p=0 (infini), k très grand et w=1. En fait, ce n'est pas tout à
+         fait le graphe Yao_k, pour cela il faudrait que u soit le centre
+         du polygone (c'est-à-dire du cercle).
 
 ....  ''pat p q r''
 
@@ -3666,27 +3665,29 @@ GRAPHES
          p×q et deux sommets sont adjacents les positions sont en
          conflits. Le score du jeu est alors un ensemble indépendant du
          graphe. Si r=1, le graphe est une grille p×q. Ce graphe active
-         l'option -pos car un dessin de ce graphe (sous forme de
+         l'option [[``-pos``]] car un dessin de ce graphe (sous forme de
          grilles) est proposé.
 
-         Ex : gengraph pat 4 4 4 -check kindepsat 8 | glucose -model
+         Ex : gengraph ''pat'' 4 4 4 [[-check kindepsat]] 8 | glucose -model
 
 ....  ''line-graph n k''
 
          Graphe ligne aléatoire à n sommets et de paramètre k>0 entier.
          Plus k est petit, plus le graphe est dense, le nombre d'arêtes
-         étant proportionnel à (n/k)². Si k=1, il s'agit d'une clique à
-         n sommets. Ces graphes sont obtenus en choisissant, pour chaque
-         sommet, deux couleurs de [0,k[. Deux sommets sont adjacents ssi
-         ils possèdent la même couleur. Il contient le graphe "uno n k
-         k" comme sous-graphe. Ces graphes sont claw-free (c'est-à-dire
-         sans K_{1,3} induit). Tout graphe ligne est claw-free, et les
-         graphes ligne connexes avec un nombre pair de sommets possèdent
-         toujours un couplage parfait. On rappelle qu'un graphe G est le
-         graphe ligne d'un graphe H si les sommets de G correspondent
-         aux arêtes de H et où deux sommets de G sont adjacents ssi les
-         arêtes correspondantes dans H sont incidentes. On parle parfois
-         de graphe adjoint.
+         étant proportionnel à (n/k)². Si k=1, il s'agit d'une ''clique''
+         à n sommets. Ces graphes sont obtenus en choisissant, pour
+         chaque sommet, deux couleurs de [0,k[. Deux sommets sont
+         adjacents ssi ils possèdent la même couleur. Il contient le
+         graphe ''uno n k k'' comme sous-graphe. Ces graphes sont
+         sans griffe (c'est-à-dire sans ''claw'' induit). Tout graphe
+         ligne est claw-free, et les graphes lignes connexes avec un
+         nombre pair de sommets possèdent toujours un couplage parfait.
+
+         On rappelle qu'un graphe G est le graphe ligne d'un graphe H si
+         les sommets de G correspondent aux arêtes de H et où deux
+         sommets de G sont adjacents ssi les arêtes correspondantes dans
+         H sont incidentes. On parle parfois de graphe adjoint. Voir
+         aussi [[``-algo linegraph``]].
 
 ....  ''uno n p q''
 
@@ -3699,20 +3700,20 @@ GRAPHES
          géométrique, les sommets étant des points de la grille p×q. Les
          sommets représentent aussi des cartes du jeu de UNO et les
          arêtes indiquent si un carte peut être jouée consécutivement à
-         une autre. Le graphe "uno n k k" est un sous-graphe de
-         "line-graph n k".
+         une autre. Le graphe ''uno n k k'' est un sous-graphe de
+         ''line-graph n k''.
 
 ....  ''unok n p q k_p k_q''
 
-         Graphe "uno n p q" particulier où les n points correspondant
+         Graphe ''uno n p q'' particulier où les n points correspondant
          aux sommets sont pris uniformément parmi les ensembles de n
          points distincts de [0,p[ × [0,q[ ayant au plus k_p sommets par
          ligne et k_q par colonne. Il faut n ≤ min{p·k_p,q·k_q} et p, q,
          k_p, k_q>0. Si k_p<0, alors on fait comme si k_p=p, de même
-         pour k_q=q si k_q<0. Contrairement à uno, deux sommets ont
+         pour k_q=q si k_q<0. Contrairement à ''uno'', deux sommets ont
          toujours des coordonnées distinctes. Le graphe résultant est de
          degré au plus k_p+k_q-2, et est de path-width (et aussi de
-         tree-width) au plus celle du produit de clique K_{k_p} ×
+         tree-width) au plus celle du produit de ''clique'' K_{k_p} ×
          K_{k_q} soit environ k_p·k_q/2. Le temps de génération des n
          points est en O(npq) contre O(n) pour uno, mais une
          optimisation (algorithme par rejets) fait qu'il est très
@@ -3720,7 +3721,7 @@ GRAPHES
          ou k_q=1, le graphe est une union de cliques, et si k_p=k_q=2
          et n=2p=2q, c'est une union de cycles.
 
-         Ex : gengraph unok 200 100 100 3 2 -visu
+         Ex : gengraph ''unok'' 200 100 100 3 2 [[-visu]]
 
 ....  ''wpsl  n p q''
 ....  ''upsl  n p q''
@@ -3736,35 +3737,35 @@ GRAPHES
          forment une partition des cases de la grille p×q. C'est un
          graphe 2-dégénéré qui possède au plus min{5n+4,p·q} sommets
          dont 4 sont de degré 2, les autres étant de degré 3 ou 4 selon
-         une répartition moyenne 80 %–20 %. La variante wpsld (ou upsld)
-         représente le graphe dual qui est 4-dégénéré et connexe. Les
-         sommets (au plus 3n+1) correspondent aux blocs (positionnés en
-         leurs centres), deux blocs étant adjacents s'ils ont un bord en
-         commun. Pour le dual les coordonnées des centres des blocs sont
-         doublées pour être entières, et le dessin n'est pas forcément
-         planaire. L'option [[``-directed``]] permet d'obtenir une 2-orientation
-         et une 4-orientation pour le dual.
+         une répartition moyenne 80 %–20 %. La variante ''wpsld'' (ou
+         ''upsld'') représente le graphe dual qui est 4-dégénéré et
+         connexe. Les sommets (au plus 3n+1) correspondent aux blocs
+         (positionnés en leurs centres), deux blocs étant adjacents s'ils
+         ont un bord en commun. Pour le dual les coordonnées des centres
+         des blocs sont doublées pour être entières, et le dessin n'est
+         pas forcément planaire. L'option [[``-directed``]] permet
+         d'obtenir une 2-orientation et une 4-orientation pour le dual.
 
-         Ex : gengraph -seed 0 wpsl 100 400 500 -dot scale auto -visu
-              gengraph -seed 0 wpsld 100 400 500 -dot scale auto -visu
-              gengraph wpsl 2500 70000 70000 -dot scale auto -visu
-              gengraph wpsl 2 10 10 -dot scale auto -xy grid 10 -visu
+         Ex : gengraph [[-seed]] 0 ''wpsl'' 100 400 500 [[-dot scale]] auto [[-visu]]
+              gengraph -seed 0 ''wpsld'' 100 400 500 -dot scale auto -visu
+              gengraph ''wpsl'' 2500 70000 70000 -dot scale auto -visu
+              gengraph ''wpsl'' 2 10 10 -dot scale auto [[-xy grid]] 10 -visu
 
          Le graphe est construit en n étapes. Au départ il y a un seul
          bloc contenant toutes les cases d'une grille p×q. Le bord de ce
          bloc correspond aux 4 coins de la grille et forme un cycle de
          longueur 4. À chacune des n étapes ont sélectionne un bloc B
-         parmi ceux déjà construits selon une probabilité
-         proportionnelle de sa surface (pour wpsl) ou uniformément parmi
-         tous les blocs (pour upsl). Ici la surface d'un bloc est le
-         nombre de cases -- et non de points -- de la grille qu'il
+         parmi ceux déjà construits selon une probabilité proportionnelle
+         de sa surface (pour ''wpsl'') ou uniformément parmi tous les
+         blocs (pour ''upsl''). Ici la surface d'un bloc est le
+         nombre de cases — et non de points — de la grille qu'il
          contient. Puis B est découpé selon une croix dont le centre est
          un point de la grille interne de B (pas sur un bord) choisi
          aléatoirement uniformément. (La variante consistant à découper
-         un bloc en deux correspond au graphe wdis et ses variantes.) Le
-         bloc n'est pas découpé s'il ne contient pas de points de la
-         grille. Une autre façon de concevoir le processus pour wpsl est
-         de choisir n points de la grille p×q aléatoirement et
+         un bloc en deux correspond au graphe ''wdis'' et ses variantes.)
+         Le bloc n'est pas découpé s'il ne contient pas de points de la
+         grille. Une autre façon de concevoir le processus pour ''wpsl''
+         est de choisir n points de la grille p×q aléatoirement et
          uniformément. Puis, depuis chaque point et dans un ordre
          quelconque, faire pousser une croix jusqu'à atteindre un bord
          ou une croix précédente, les points se trouvant sur le passage
@@ -3781,20 +3782,20 @@ GRAPHES
          Rectangular Dissection. Graphe planaire aléatoire connexe dont
          les sommets correspondent à certains points d'une grille p×q et
          les arêtes à des lignes horizontales ou verticales. Il est
-         généré selon un processus en n≥0 étapes similaires à wpsl (et
-         ses variantes). Les variantes wdisd et udisd correspondent au
-         graphe dual. À chaque étape du processus on sélectionne
-         aléatoirement un bloc, soit proportionnellement à sa surface
-         (wdis) soit uniformément (udis), que l'on le coupe en deux
-         sous-blocs. Le sens de la découpe (verticalement ou
-         horizontalement) est soit aléatoire uniforme (udis) soit selon
-         une probabilité proportionnelle à la longueur des côtés (wdis),
-         préférant découper le plus grand côté. Il possède au plus
-         min{2n+4,p·q} sommets : 4 de degré 2, presque tous les autres de
-         degré 3 sauf quelqu'uns de degré 4. Le dual possède n+1
-         sommets. Il partage un grand nombres de propriétés communes
-         avec wpsl, en particulier l'orientation. Tous les graphes wpsl
-         peuvent être générés par un wdis.
+         généré selon un processus en n≥0 étapes similaires à ''wpsl''
+         (et ses variantes). Les variantes ''wdisd'' et ''udisd''
+         correspondent au graphe dual. À chaque étape du processus on
+         sélectionne aléatoirement un bloc, soit proportionnellement à sa
+         surface (''wdis'') soit uniformément (''udis''), que l'on le
+         coupe en deux sous-blocs. Le sens de la découpe (verticalement
+         ou horizontalement) est soit aléatoire uniforme (''udis'') soit
+         selon une probabilité proportionnelle à la longueur des côtés
+         (''wdis''), préférant découper le plus grand côté. Il possède au
+         plus min{2n+4,p·q} sommets : 4 de degré 2, presque tous les
+         autres de degré 3 sauf quelques-uns de degré 4. Le dual possède
+         n+1 sommets. Il partage un grand nombre de propriétés communes
+         avec ''wpsl'', en particulier l'orientation. Tous les graphes
+         ''wpsl'' peuvent être générés par un ''wdis''.
 
 ....  ''ngon p c x''
 
@@ -3838,7 +3839,7 @@ GRAPHES
 
 ....  ''behrend p k''
 
-         Graphe régulier de p·k sommets possédant un très grands nombre
+         Graphe régulier de p·k sommets possédant un très grand nombre
          de cycles de longueur k arête-disjoints où p,k ≥ 2. Si p est
          premier, il en possède exactement p·c! = p^{2-o(1)} où c ~
          log(p)/loglog(p). Son degré est 2c! si k>2 ou c! si k=2. Le
@@ -3870,7 +3871,7 @@ GRAPHES
                 p(4)   28  1,054  46,003  2,419,831
               ──────────────────────────────────────
 
-         Ces graphes sont utilisés en "property testing" pour montrer
+         Ces graphes sont utilisés en « property testing » pour montrer
          qu'il est difficile de déterminer si un graphe dense possède ou
          pas un cycle de longueur k.
 
@@ -3888,16 +3889,16 @@ GRAPHES
          Bounded Degree Random Graph. Graphe aléatoire dont la
          distribution des degrés des sommets est fixée par les paires
          (nᵢ,dᵢ) signifiant qu'il y a nᵢ sommets de degré au plus
-         dᵢ. Ainsi "bdrg n 3 ." génère un graphe sous-cubique aléatoire
-         à n sommets, si n est pair. Les sommets sont dupliqués selon
-         leur distribution de degré puis un couplage aléatoire détermine
-         les arêtes. Les boucles et les arêtes multiples sont supprimer.
-         Il suit que le degré des sommets ne dépasse pas dᵢ. Ils peuvent
-         cependant être inférieurs. Le nombre de sommets est n=∑ᵢ nᵢ et
-         le nombre d'arêtes au plus m = ½∑ᵢ (nᵢ·dᵢ). Si cette somme
-         n'est pas entière, alors le degré d'un des sommets ayant dᵢ>0
-         est diminué d'un. (C'est un sommet avec dᵢ>0 avec le plus grand
-         i qui est choisi.)
+         dᵢ. Ainsi ``''bdrg'' n 3 .`` génère un graphe sous-cubique
+         aléatoire à n sommets, si n est pair. Les sommets sont dupliqués
+         selon leur distribution de degré puis un couplage aléatoire
+         détermine les arêtes. Les boucles et les arêtes multiples sont
+         supprimées. Il suit que le degré des sommets ne dépasse pas dᵢ.
+         Il peut cependant être inférieur. Le nombre de sommets est
+         n=∑ᵢ nᵢ et le nombre d'arêtes au plus m = ½∑ᵢ (nᵢ·dᵢ). Si cette
+         somme n'est pas entière, alors le degré d'un des sommets ayant
+         dᵢ>0 est diminué d'un. (C'est un sommet avec dᵢ>0 avec le plus
+         grand i qui est choisi.)
 
 ....  ''fdrg n_1 d_1 … n_k d_k .''
 
@@ -3906,10 +3907,10 @@ GRAPHES
          (nᵢ,dᵢ) signifiant qu'il y a nᵢ sommets de degré dᵢ. La suite
          des degrés doit être graphique, à savoir qu'il existe au moins
          un graphe simple ayant ces degrés (sinon une erreur est
-         affichée). Ainsi "fdrg n 3 ." génère un graphe cubique
+         affichée). Ainsi ``''fdrg'' n 3 .`` génère un graphe cubique
          aléatoire asymptotiquement uniforme, à condition que n soit
-         pair. Il est possible d'obtenir des graphes non connexe, comme
-         avec "fdrg 3 2 1 0 ." composé d'un triangle et d'un sommet
+         pair. Il est possible d'obtenir des graphes non connexes, comme
+         avec ``''fdrg'' 3 2 1 0 .`` composé d'un triangle et d'un sommet
          isolé. La complexité est en moyenne O(mΔ+Δ⁴) où m=∑ nᵢdᵢ et
          Δ=max{dᵢ}, et pour être asymptotiquement uniforme, il faut
          Δ=o(m^¼) ou Δ=o(√n) pour les graphes réguliers (tous les dᵢ
@@ -3962,17 +3963,17 @@ GRAPHES
          Graphe orienté dont les sommets sont les suites de n entiers
          positifs dont la somme fait c_1 et dont le i-ème élément est au
          plus c_i. Ils représentent les façons de répartir une quantité
-         c_1 de liquide dans n récipients de capacité c_1 …  c_n. Il y a
-         un arc u->v s'ils existent i et j tels que v est le résultat du
+         c_1 de liquide dans n récipients de capacité c_1 … c_n. Il y a
+         un arc u->v s'il existe i et j tels que v est le résultat du
          versement du récipient c_i vers le récipient c_j. Le graphe est
          isomorphe au graphe où les c_i=0 ont été supprimés, les c_i ont
          été triés par ordre décroissant et où c_1 a été remplacé par
-         min{c_1,c_2+…+c_n}. Par exemple, "aqua 4 1 0 2 ." est isomorphe
-         à "aqua 3 2 1 .". Le nombre de sommets ne peut pas dépasser
+         min{c_1,c_2+…+c_n}. Par exemple, ``''aqua'' 4 1 0 2 .`` est isomorphe
+         à ``''aqua'' 3 2 1 .``. Le nombre de sommets ne peut pas dépasser
          binom{n+c_1}{n}. Le graphe peut être connexe mais non fortement
-         connexe comme "aqua 2 2 .".
+         connexe comme ``''aqua'' 2 2 .``.
 
-         Ex : gengraph aqua 3 2 1 . -label 1 -dot filter dot -visu
+         Ex : gengraph ''aqua'' 3 2 1 . [[-label]] 1 [[-dot filter]] dot [[-visu]]
 
 ....  ''collatz n a_0 b_0 … a_{k-1} b_{k-1} .''
 
@@ -3984,9 +3985,9 @@ GRAPHES
          Les entiers générés forment les sommets du graphe, les arcs
          étant les relations x→C(x).
 
-         Le graphe pour le problème "3x+1", défini par la relation x↦x/2
-         si x≡0 (mod 2) et x↦x/2 si x≡1 (mod 2), est donc le graphe
-         "collatz n 1 0 3 1 .".
+         Le graphe pour le problème « 3x+1 », défini par la relation
+         x↦x/2 si x≡0 (mod 2) et x↦x/2 si x≡1 (mod 2), est donc le graphe
+         ``''collatz'' n 1 0 3 1 .``.
 
          Si n>0, la boule de volume n est générée en itérant la relation
          inverse depuis x=1, soit C⁻¹: x ↦ (k·x-bᵢ)/aᵢ pour chaque i tel
@@ -4001,14 +4002,14 @@ GRAPHES
          et peut contenir des cycles dont des boucles et des arcs
          symétriques.
 
-         Ex : gengraph collatz -65 1 0 5 -1 5 1 3 1 . -label 1 -visu
+         Ex : gengraph ''collatz'' -65 1 0 5 -1 5 1 3 1 . [[-label]] 1 [[-visu]]
 
-         La fameuse conjecture de Collatz pour le problème "3x+1"
-         affirme que le graphe "collatz n 1 0 3 1 ." est connexe quel
-         que soit n<0 (voir aussi "syracuse n"). Pour de grandes
+         La fameuse conjecture de Collatz pour le problème « 3x+1 »
+         affirme que le graphe ``''collatz'' n 1 0 3 1 .`` est connexe quel
+         que soit n<0 (voir aussi ''syracuse n''). Pour de grandes
          familles de coefficients aᵢ,bᵢ, il est conjecturé que le graphe
          possède un nombre constant de composantes connexes, comme par
-         exemple 3 pour "collatz n 1 0 5 1 .". Savoir si le graphe
+         exemple 3 pour ``''collatz'' n 1 0 5 1 .``. Savoir si le graphe
          généralisé de Collatz est connexe est indécidable, même si tous
          les bᵢ=0 [Conway'72].
 

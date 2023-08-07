@@ -13,7 +13,9 @@ graph_group new_graph_group(int n)
 
 void free_graph_group(graph_group GG)
 {
-  for (int i = 0; i < GG.n; ++i) free_graph(GG.g[i].G);
+  for (int i = 0; i < GG.n; ++i) {
+    free_graph(GG.g[i].G);
+  }
   free(GG.g);
 }
 
