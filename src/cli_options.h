@@ -15,7 +15,7 @@
 #define CASE_ARG(str) \
   else if (streq(CLI.curArg, str))
 #define CASE_ARG_IN(...) \
-  else if (str_pos_in(CLI.curArg, { __VA_ARGS__ }) >= 0)
+  else if (StrPosIn(CLI.curArg, { __VA_ARGS__ }) >= 0)
 
 // Quelques explications sur les macros et structures utilisées sont données dans cli_graphs.c
 #define HEAD_ARG(head, ...) head

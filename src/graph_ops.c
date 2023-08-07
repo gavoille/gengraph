@@ -1,6 +1,7 @@
-#include "graph.h"
+#include "graph_ops.h"
 #include "util.h"
 #include "graph_conv.h"
+#include "cli.h"
 
 
 void SortGraph(graph* G)
@@ -211,6 +212,89 @@ graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags)
   else free(X);
   S->m = S->sym ? m >> 1 : m;
   return S;
+}
+
+
+graph* Subdivision(graph* H, int n, int mode)
+/*
+  Renvoie une subdivision G du graphe H. La subdivision dépend de la
+  valeur du mode. On renvoie une copie de H si H est sans arête.
+
+  mode=SUBDIV_UNIF: subdivision uniforme de chacune des arêtes en n
+  nouveaux sommets.
+
+  mode=SUBDIV_RAND: la subdivision aura un total de n nouveaux sommets
+  répartis aléatoirement parmi sur les arêtes de H.
+
+  mode=SUBDIV_RAND1: comme SUBDIV_RAND mais chaque arête aura au moins
+  un nouveau sommet, il faut donc n>=H->m.
+*/
+{
+  int const m=CountEdges(H); // calcule le nombre d'arêtes de H
+  if(m<1) return clone_graph(H); // rien à faire
+
+  int i,j,e,u,v,s,t;
+  int* R;
+
+  // Construit un tableau R tq R[i] soit le nombre de fois dontoù l'arête
+  // i doit être subdivisée, i=0..m-1
+
+  if(mode==SUBDIV_UNIF){ // subdivisions uniformes
+    ALLOCZ(R,m,n); // R[i]=n
+    u=H->n+n*H->m; // nombre de sommets du graphe final G
+  }
+  else{ // subdivisions aléatoires
+     // On tire aléatoirement m-1 valeurs 1 dans un mot binaire R de
+     // longueur t=n+m-1 ou t=n, ce qui va créer m blocs. Pour le
+     // dernier bloc, on fait comme s'il y avait un dernier 1 à la fin
+     // de R. On réécrit ensuite au début de R, dans R[i], la longueur
+     // du bloc i.
+
+     // Ex: SUBDIV_RAND:
+     // m=5, n=7, |R|=11, R = 00101100010 = [000 00 0 0000 00] -> R = 3,2,1,4,2
+     // R[i] est le nombre de 0 avec le 1 dans chaque bloc
+
+     // Ex: SUBDIV_RAND1:
+     // m=5, n=6, |R|=10, R = 0010110001 = [00|0||000|] -> R = 2,1,0,3,0
+     // R[i] est le nombre de 0 dans chaque bloc
+
+    t=-1; // sentinelle
+    if(mode==SUBDIV_RAND)   t=n+m-1,s=1;
+    if(mode==SUBDIV_RAND1){ t=n, s=0; if(n<m) return clone_graph(H); }
+    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, GetCurInstrStr().s, mode);
+
+    R=Dyck(NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
+    for(e=i=j=0;i<t;i++) // calcule la longueur des blocs
+      if(R[i]) R[j++]=i-e,e=i+s; // un bloc à chaque 1 trouvé
+    R[j]=i-e; // pour le dernier bloc (comme s'il y avait eu un 1)
+    u=H->n+n; // // nombre de sommets du graphe final G
+  }
+
+  // Étant donné le tableau R, construit une subdivision de H où
+  // l'arête i est subdivisée R[i] fois.
+
+  graph* G=new_fullgraph(u); // le graphe final
+
+  t=H->n; // t = prochain sommet à créer
+  s=t-1;  // s = dernier sommet créé
+  e=0;    // e = indice de l'arête dans R
+
+  for(u=0;u<H->n;u++){ // parcourt toutes les arêtes de H
+    for(i=0;i<H->d[u];i++){
+      v=H->L[u][i]; // ici (u,v) est une arête de H
+      if(u>=v) continue; // pour garantir que u<v
+      s=u; // sommet d'origine
+      for(j=0;j<R[e];j++,t++){ // pour chaque nouveau sommet
+        AddEdge(G,s,t);
+        s=t;
+      }
+      AddEdge(G,s,v); // connexion à v
+      e++; // arête suivante
+    }
+  }
+  free(R);
+  GraphRealloc(G,G->d);
+  return G;
 }
 
 

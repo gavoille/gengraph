@@ -163,7 +163,7 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-vcolor") {
     NextArg("mode");
     CheckHelp(1);
-    int vColor = str_pos_in(CLI.curArg, { NULL, "deg", "degr", "degm", "randg", "kcolor" }); // les fonctions de couleur
+    int vColor = StrPosIn(CLI.curArg, { NULL, "deg", "degr", "degm", "randg", "kcolor" }); // les fonctions de couleur
     if (vColor >= 0) {
       SETT.vColor = (SETT.vColor & ~VCOLOR_FUNCS) | vColor; // remplace la fonction précédente
       SETT.vColor |= vColor;
@@ -190,12 +190,12 @@ bool ParseMiscOptions(void)
     }
     upperType[ARRAY_SIZE(upperType) - 1] = '\0';
     #define FMT(f) [GG_F_##f] = #f
-    SETT.format = str_pos_in(upperType,
+    SETT.format = StrPosIn(upperType,
         { FMT(AUTO), FMT(SIMPLE), FMT(XY), FMT(NO), FMT(DOT), FMT(HTML), FMT(MATRIX), FMT(SMATRIX), FMT(LIST) });
     #undef FMT
     VIEW.dot.format = NULL;
     if (SETT.format >= 0) {
-    } else if (str_pos_in(upperType, { "STANDARD", "DEFAULT", "CLASSIC", "EDGES" }) >= 0) {
+    } else if (StrPosIn(upperType, { "STANDARD", "DEFAULT", "CLASSIC", "EDGES" }) >= 0) {
       SETT.format = GG_F_SIMPLE;
     } else if (has_prefix(upperType, "DOT-")) {
       SETT.format = GG_F_DOT;
@@ -263,7 +263,7 @@ bool ParseQueryMiscOptions(query * Q)
     NextArg("n", "%d", &Q->apex);
 
   } CASE_ARG("-norm") {
-    Q->norm = str_pos_in(NextArg("ℓ"), {
+    Q->norm = StrPosIn(NextArg("ℓ"), {
         [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LMAX] = "Lmax", [NORM_LMIN] = "Lmin",
         [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
       });

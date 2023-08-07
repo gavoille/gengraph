@@ -1,4 +1,5 @@
 #include "cli_options.h"
+#include "graphs/graphs.h"
 #include "check.h"
 #include "routing_schemes.h"
 #include "graph_output.h"
@@ -16,7 +17,7 @@ static void ParseRoutingArgs(void)
   NextArg("schéma");
 
   if (streq(CLI.curArg, "hash")) {
-    CHECK.hash = str_pos_in(NextArg("h"),
+    CHECK.hash = StrPosIn(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
     if (CHECK.hash < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", CLI.curArg); // option après "hash" non trouvée
@@ -32,7 +33,7 @@ static void ParseRoutingArgs(void)
       SCENARIO.dist = 0;
       NextArg("s");
     }
-    SCENARIO.mode = str_pos_in(CLI.curArg, {
+    SCENARIO.mode = StrPosIn(CLI.curArg, {
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
         [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
       });
@@ -62,7 +63,7 @@ static void ParseRoutingArgs(void)
 
   CheckHelp(2);
   ALLOC(CHECK.param, 1);
-  CHECK.mode = str_pos_in(CLI.curArg, {
+  CHECK.mode = StrPosIn(CLI.curArg, {
       [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
       [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
     });
@@ -215,6 +216,7 @@ void ParseCheckArgs(void)
 
 
 query * ExecCheckAndGetGraph(query * Q)
+/* Pour -algo : récupère et renvoie le graphe généré. */
 {
   query Qcopy = *Q;
   ExecQuery(Q);

@@ -15,7 +15,7 @@ void Error(int errorCode, ...)
     [GGERR_UNKNOWN_SUBOPTION] =
       "paramètre de ``%s`` non reconnu : ``%s``.",
     [GGERR_UNKNOWN_GRAPH_CLASS] =
-      "le terme ``%s`` ne correspond à aucun nom de graphe.",
+      "le terme ``%s`` ne correspond à aucun nom de graphe reconnu.",
     [GGERR_REQUIRES_GRAPH] =
       "``%s`` requiert un graphe précédent.",
     [GGERR_REQUIRES_MORE_GRAPHS] =

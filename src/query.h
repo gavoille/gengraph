@@ -27,8 +27,6 @@ typedef struct query query;
 
 typedef int adjacency_t(query * Q);
 
-adjacency_t loaded; // fonction d'adjacence pour un graphe déjà chargé dans Q->G
-
 /*
   Paramètres d'une requête de la pile de requêtes.
   Ailleurs, il y a des paramètres globaux (settings.h) ou spécifiques à une option

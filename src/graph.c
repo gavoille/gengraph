@@ -121,40 +121,6 @@ long SizeOfGraph(graph const * G)
   return t;
 }
 
-
-int CountEdges(graph* G)
-/*
-  Retourne le nombre d'arêtes d'un graphe symétrique G ou bien le
-  champ G->m s'il est positif. Si G->m<0, alors G->m est mis à jour à
-  partir de la somme des G->d[i].
-*/
-{
-  int m=G->m;
-  if(m<0){
-    assert(G->sym);
-    int const n=G->n;
-    m=0;
-    for(int i=0;i<n;i++) m += G->d[i];
-    G->m=(m>>=1);
-  }
-  return m;
-}
-
-int ExtremeDegree(graph const* G, bool wantsMax)
-/*
-  Renvoie le degré maximum (si wantsMax vrai) ou minimum (sinon) d'un
-  graphe G. On renvoie -1 si G est NULL ou n'a pas de sommet.
-*/
-{
-  if((G==NULL)||(G->n<=0)) return -1;
-  int const n=G->n;
-  int i=1,d=G->d[0];
-  if(wantsMax) for(;i<n;i++) d=max(d,G->d[i]);
-  else for(;i<n;i++) d=min(d,G->d[i]);
-  return d;
-}
-
-
 void GraphRealloc(graph* G, int const* D)
 /*
   Redimensionne le graphe G à G->n sommets suivant le tableau de degrés D.

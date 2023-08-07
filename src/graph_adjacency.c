@@ -7,9 +7,79 @@
 #include "cli.h"
 
 
-extern inline double Norme_dxy(query const* Q, double dx, double dy);
+double Norme_dxy(query const* Q, double dx, double dy)
+/*
+  Calcule la longueur du vecteur de coordonnées (dx,dy) selon la norme
+  définie par Q->norm. Renvoie NORM_FAIL si aucune norme n'a été trouvée
+  (ce qui en principe ne devrait jamais arriver).
 
-extern inline double dist_ij(query const* Q);
+  Principe pour le calcul de NORM_POLY: On considère un polygone
+  convexe régulier centré sur l'origine de cercle inscrit de rayon
+  unité et orienté de sorte que son côté le plus à droit soit
+  vertical. Ce côté est numéroté 0, les autres successivement en
+  tournant vers la gauche 1,2,...,(Q->normPoly)-1. Notez que
+  Q->normPoly>=3. Tout d'abord on cherche le numéro i du côté du
+  polygone qui est coupé par la demi-droite D partant de l'origine et
+  passant par le point (x,y). Soit a l'angle de la droite D. L'angle
+  inférieur du côté i juste en dessous de D est i*p0-p0/2, où p0 est
+  l'angle entre deux coins consécutifs du polygone, c'est-à-dire
+  i*p0-p0/2 <= a < i*p0+p0/2. On tourne (virtuellement) la figure à
+  droite de i côtés, soit d'un angle de i*p0, de sorte que côté i soit
+  vertical.  Il intersecte alors la droite des abscisses en son milieu
+  à l'abscisse 1 précisément. Le point d'intersection entre D et ce
+  côté est à distance h=1/cos(b) où b=a-i*p0 est l'angle entre D et le
+  milieu du côté i puisque h*cos(b)=1. La distance recherchée est
+  simplement hypot(x,y)/h = hypot(x,y)*cos(b). Notons qu'il n'est pas
+  possible d'avoir cos(b)=0 puisque D ne peut être parallèle au i-ème
+  côté.
+
+  La norme hyperbolique (NORM_HYPER) correspond à la distance
+  hyperbolique par rapport à l'origine (0,0). Pour le calcul
+  hyperbolique entre deux point quelconques, il faut passer par la
+  donction dist_ij() qui dépend alors des points et pas seulement de
+  la différence des points.
+*/
+{
+  switch(Q->norm){
+  case NORM_L1:   return (dx+dy);       // norme L1
+  case NORM_L2:   return hypot(dx,dy);  // norme L2
+  case NORM_LMAX: return fmax(dx,dy);   // norme Lmax
+  case NORM_LMIN: return fmin(dx,dy);   // norme Lmin
+  case NORM_POLY:;                      // norme polygonale
+    double const p0=M_2xPI/Q->normPoly;    // NB: ici Q->normPoly>=3
+    double const a=atan2(dy,dx);
+    return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
+  case NORM_HYPER: return 2*atanh(hypot(dx,dy)); // norme hyperbolique
+  default: return NORM_FAIL;            // norme indéterminée
+  }
+}
+
+double dist_ij(query const* Q)
+/*
+  Calcule la distance entre les points (Q->pos[Q->i].x,Q->pos[Q->i].y)
+  et (Q->pos[Q->j].x,Q->pos[Q->j].y) selon la norme définie par Q->norm
+  (voir Norme_dxy).  Il faut faire attention que la norme n'est pas
+  toujours symétrique en i et j, comme pour NORM_POLY avec p impair.
+
+  Pour la distance hyperbolique, on ne fait pas appel à la norme qui
+  n'est définie que pour un vecteur depuis l'origine, pas pour une
+  différence de points. Aussi les points doivent être situés à
+  l'intérieur du disque unité centré sur l'origine, sinon il peut y avoir
+  une division par 0 (si un des points est situé sur le cercle) ou la
+  valeur renvoyée peut être négative.
+*/
+{
+  point *pos=Q->pos;
+  int i=Q->i, j=Q->j;
+  double i_x=pos[i].x, i_y=pos[i].y, j_x=pos[j].x, j_y=pos[j].y;
+  if(Q->norm==NORM_HYPER){
+    double const
+      u=i_x*i_x+i_y*i_y, v=j_y*j_x+j_y*j_y, // FIXME : trois y et un seul x ? Y a-t-il une raison ?
+      dx=i_x-j_x, dy=i_y-j_y;
+    return acosh(1.+2.*(dx*dx+dy*dy)/(1.-u*u)/(1.-v*v));
+  }
+  return Norme_dxy(Q,fabs(i_x-j_x),fabs(i_y-j_y));
+}
 
 
 double distgone(query const* Q, int i, int p, int k, double w)
@@ -279,212 +349,6 @@ double Minimize(double (*f)(double, void const*), void *info, double ax, double 
 
   return x;
 #undef K_MINIMUM
-}
-
-
-int* Dyck(int* R, int n, int k, int code)
-/*
-  Construit de manière aléatoirement uniforme un mot de k-Dyck composé
-  de n segments montant (codé par la lettre k), chacun de longueur k,
-  et de kn pas descendant (codé par 0). On doit avoir n>0 et k>0.
-  Suivant la valeur de code on peut obtenir des variantes, comme un
-  mot binaire de longueur n ayant k valeurs à 1 (tirage uniforme).
-
-                                 /\
-                              /\/  \
-  Exemple de mot de 2-Dyck   /      \
-                             2 02 000
-
-  Le résultat copié dans R est donc, en général, un mot de n+kn
-  lettres composés de n valeurs k et de kn valeurs 0. La propriété
-  d'un mot de k-Dyck est que tout préfixe possède au moins autant de
-  pas montant que descendant. Le mot classique de Dyck (en bijection
-  avec les arbres binaires) sont obtenus pour k=1, une suite de 0 et
-  de 1.
-
-  Le résultat est renvoyé et mis dans R, qui est alloué si R=NULL.
-  Suivant la valeur de code on renvoit des variantes du mot de
-  k-Dyck. Attention ! la taille de R, fonction de n et k, varie avec
-  code (voir ci-dessous).
-
-    code    taille  résultat
-  --------------------------------------------------------------------
-  DYCK_BINOM n      mot binaire ayant k valeurs à 1
-  DYCK_WALK  n+nk   mot ayant n valeurs k et kn valeurs 0
-  DYCK_WORD  n+nk   même mot mais décalé sur un minimum (mot de k-Dyck)
-  DYCK_TREE  nk+1   arbre DFS à nk+1 noeuds
-  DYCK_KTREE n+nk+1 arbre (k+1)-ary à n+nk+1 noeuds dont n de deg. k+1
-  --------------------------------------------------------------------
-
-  Exemple pour n=10 et k=3:
-  code=DYCK_BINOM -> 0001010010
-
-  Mot binaire de longueur n avec k valeurs 1. On peut obtenir dans R
-  un sous-ensemble alétaoire de {0,...,n-1} à k éléments avec:
-
-    int *R=Dyck(NULL,n,k,DYCK_BINOM); // R[] = 0001010010
-    for(i=j=0;i<n;i++) if(R[i]) R[j++]=i;
-    REALLOC(R,j); // R[] = {3,5,8}
-
-  Exemple pour n=5 et k=1:
-  code=DYCK_WALK -> 0101001011
-                                            3   4           3   4
-                       /\/\                / \ / \           \ /
-                    /\/    \/\        1   2   2   2   5     1 2 5
-  code=DYCK_WORD -> 1011010010       / \ /         \ / \     \|/
-  code=DYCK_TREE -> [-1,0,0,2,2,0]  0   0           0   0     0
-
-  L'algorithme principal, en O(kn), consiste à tirer aléatoirement n
-  valeurs k et k*n valeurs 0. On tire k avec une probabilité
-  proportionelle au nombre de valeurs k restant à tirer sur le nombre
-  total de valeurs restant à tirer. C'est un tirage aléatoire
-  uniforme.
-
-  L'arbre DYCK_TREE est construit de sorte que le mot de Dyck forme le
-  parcours DFS de l'arbre: 1 on descend le long d'une arête, et 0 on
-  en revient. NB: Si k>1, on fait comme si on avait k pas de 1. Les
-  propriétés de cet arbre sont nombreuses. Par exemple:
-   - R[0] = -1, car 0 est la racine.
-   - nk = dernière feuille de l'arbre, R[nk] est donc sont père
-   - si u-R[u]>1 alors u démarre une nouvelle branche
-
-  L'arbre (k+1)-ary DYCK_KTREE est obtenu similairement par un DFS
-  mais modifé comme suit: on pose d'abord tous les fils avant la
-  récursion. Voici quelques exemples.
-
-  Exemple pour n=2 et k=2: arbre ternaire à 2 sommets internes
-
-                         /\           4 5 6
-                      /\/  \           \|/
-                     /      \         1 2 3
-  code=DYCK_WORD  -> 2 02 000          \|/
-  code=DYCK_KTREE -> [-1,0,0,0,2,2,2]   0
-
-  Exemple pour n=3 et k=1: arbre binaire à 3 sommets internes
-  code=DYCK_WORD  -> 110100
-  code=DYCK_KTREE -> [-1,0,0,1,1,4,4]
-
-        5   6
-         \ /
-      3   4
-       \ /
-        1   2
-         \ /
-          0
-
-  Exemple pour n=3 et k=2: arbre ternaire à 3 sommets internes
-  code=DYCK_WORD  -> 202200000
-  code=DYCK_KTREE -> [-1,0,0,0,2,2,2,4,4,4]
-
-      7 8 9
-       \|/
-        4 5 6
-         \|/
-        1 2 3
-         \|/
-          0
-
-  Pour construire l'arbre (k+1)-ary (DYCK_KTREE) on procède selon un
-  DFS modifié (on pose les fils avant la récursion), en lisant
-  succéssivement les n+kn valeurs du mot de k-Dyck. Plus précisément,
-  depuis le sommet courant u: si on lit k, on ajoute k+1 fils à u, le
-  nouveau sommet courant devenant le 1er fils de u. Si on lit 0, on
-  remonte les ancêtres de u jusqu'à trouver un ancêtre v dont le fils
-  f menant à u ne soit pas le dernier fils (le (k+1)-ième). Le nouveau
-  sommet courant est alors f+1. Pour déterminer si f est le dernier
-  fils (ou pas) il suffit de tester si f%(k+1)=0 ou pas.
-*/
-{
-  int const m=n+k*n; // longueur du mot de Dyck
-  int *B; // mot de Dyck
-  int i,r,s,t;
-
-  if(R==NULL){
-    int size = (int[]){
-        [DYCK_BINOM] = n,
-        [DYCK_WALK] = m,
-        [DYCK_WORD] = m,
-        [DYCK_TREE] = m-n+1,
-        [DYCK_KTREE] = m+1,
-      }[code];
-    ALLOC(R,size);
-  }
-  if((code==DYCK_BINOM)||(code==DYCK_WALK)) B=R;
-  else ALLOC(B,m);
-
-  /* DYCK_BINOM: on construit B contenant n-k valeurs 0 et k valeurs
-   * 1. DYCK_WALK: on construit B contenant m-n valeurs 0 et n valeurs
-   * k, commun à DYCK_WORD, DYCK_TREE et DYCK_KTREE.
-   */
-
-  // r = valeurs à écrire (1 ou k)
-  // s = nombre total de valeurs à écrire dans B
-  // t = nombre de valeurs r à tirer parmi les s
-
-  if(code==DYCK_BINOM) r=1, s=n, t=k;
-  else                 r=k, s=m, t=n;
-
-  for(i=0;s>0;s--,i++){ // pour chaque case de B
-    if(randomu(s)<t) B[i]=r,t--; // B[i] = r avec proba t/s
-    else B[i]=0;
-  }
-  if((code==DYCK_BINOM)||(code==DYCK_WALK)) return R; // NB: ici R=B
-
-  // cherche la position r dans B de la hauteur minimum
-  // commun à DYCK_WORD, DYCK_TREE et DYCK_KTREE
-
-  r=-1;
-  int h=0;
-
-  for(i=s=0;i<m;i++){
-    s += B[i]? k : -1; // s=hauteur courante = +k ou -1
-    if(s<h) h=s,r=i;   // h=hauteur minimum
-  }
-  r=(r+1)%m; // r = position recherchée
-
-  // DYCK_WORD: décale le mot de B et le met dans R
-  if(code==DYCK_WORD){
-    for(i=0;i<m;i++) R[i]=B[(i+r)%m];
-    goto fin_dyck;
-  }
-
-  // DYCK_TREE: décale et construit un arbre DFS, R[v]=parent du sommet v
-  // Si k>1, on fait comme si on avait k pas de 1
-  if(code==DYCK_TREE){
-    int u=0; // u=dernier sommet visité (=racine)
-    int v=1; // v=prochain sommet à visiter (=sommet 1)
-    R[0]=-1; // père de la racine
-
-    for(i=0;i<m;i++) // parcourt toutes les valeurs de B
-      if(B[t=(i+r)%m])
-        while(B[t]){ // tantque c'est > 0, on monte
-          R[v]=u; // père de v=dernier sommet visité
-          u=v++; // met à jour le dernier sommet visité
-          B[t]--;
-        }
-      else u=R[u]; // si c'est un 0, on descend
-    goto fin_dyck;
-  }
-
-  // DYCK_KTREE: on a n nœuds internes de degré k+1
-  if(code==DYCK_KTREE){
-    int u=0,s=1; // u=sommet courant, indexe dans R
-    R[0]=-1;     // père de la racine
-    for(i=0;i<m;i++) // parcourt toutes les valeurs de B
-      if(B[(i+r)%m]){
-        for(t=0;t<=k;t++) R[s++]=u; // si on lit k, on pose k+1 fils
-        u=s-t; // le nouveau sommet courant est le 1er fils = s-k-1=s-t
-      }
-      else{
-        while(u%(k+1)==0) u=R[u]; // si on lit 0, on remonte tous les derniers fils
-        u++; // le nouveau sommet courant est u+1
-      }
-    goto fin_dyck;
-  }
-
- fin_dyck:
-  free(B);
-  return R;
 }
 
 
@@ -1098,89 +962,6 @@ int *SortInt(int* T, int* R, int n, int a, int* m, int code)
   free(R);
   FatalError(GGERR_INVALID_FUNCTION_CODE, "SortInt()");
   return NULL;
-}
-
-
-graph* Subdivision(graph* H, int n, int code)
-/*
-  Renvoie une subdivision G du graphe H. La subdivision dépend de la
-  valeur du code. On renvoie une copie de H si H est sans arête.
-
-  code=SUBDIV_UNIF: subdivision uniforme de chacune des arêtes en n
-  nouveaux sommets.
-
-  code=SUBDIV_RAND: la subdivision aura un total de n nouveaux sommets
-  répartis aléatoirement parmi sur les arêtes de H.
-
-  code=SUBDIV_RAND1: comme SUBDIV_RAND mais chaque arête aura au moins
-  un nouveau sommet, il faut donc n>=H->m.
-*/
-{
-  int const m=CountEdges(H); // calcule le nombre d'arêtes de H
-  if(m<1) return clone_graph(H); // rien à faire
-
-  int i,j,e,u,v,s,t;
-  int* R;
-
-  // Construit un tableau R tq R[i] soit le nombre de fois dontoù l'arête
-  // i doit être subdivisée, i=0..m-1
-
-  if(code==SUBDIV_UNIF){ // subdivisions uniformes
-    ALLOCZ(R,m,n); // R[i]=n
-    u=H->n+n*H->m; // nombre de sommets du graphe final G
-  }
-  else{ // subdivisions aléatoires
-     // On tire aléatoirement m-1 valeurs 1 dans un mot binaire R de
-     // longueur t=n+m-1 ou t=n, ce qui va créer m blocs. Pour le
-     // dernier bloc, on fait comme s'il y avait un dernier 1 à la fin
-     // de R. On réécrit ensuite au début de R, dans R[i], la longueur
-     // du bloc i.
-
-     // Ex: SUBDIV_RAND:
-     // m=5, n=7, |R|=11, R = 00101100010 = [000 00 0 0000 00] -> R = 3,2,1,4,2
-     // R[i] est le nombre de 0 avec le 1 dans chaque bloc
-
-     // Ex: SUBDIV_RAND1:
-     // m=5, n=6, |R|=10, R = 0010110001 = [00|0||000|] -> R = 2,1,0,3,0
-     // R[i] est le nombre de 0 dans chaque bloc
-
-    t=-1; // sentinelle
-    if(code==SUBDIV_RAND)   t=n+m-1,s=1;
-    if(code==SUBDIV_RAND1){ t=n, s=0; if(n<m) return clone_graph(H); }
-    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, GetCurInstrStr().s, code);
-
-    R=Dyck(NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
-    for(e=i=j=0;i<t;i++) // calcule la longueur des blocs
-      if(R[i]) R[j++]=i-e,e=i+s; // un bloc à chaque 1 trouvé
-    R[j]=i-e; // pour le dernier bloc (comme s'il y avait eu un 1)
-    u=H->n+n; // // nombre de sommets du graphe final G
-  }
-
-  // Étant donné le tableau R, construit une subdivision de H où
-  // l'arête i est subdivisée R[i] fois.
-
-  graph* G=new_fullgraph(u); // le graphe final
-
-  t=H->n; // t = prochain sommet à créer
-  s=t-1;  // s = dernier sommet créé
-  e=0;    // e = indice de l'arête dans R
-
-  for(u=0;u<H->n;u++){ // parcourt toutes les arêtes de H
-    for(i=0;i<H->d[u];i++){
-      v=H->L[u][i]; // ici (u,v) est une arête de H
-      if(u>=v) continue; // pour garantir que u<v
-      s=u; // sommet d'origine
-      for(j=0;j<R[e];j++,t++){ // pour chaque nouveau sommet
-        AddEdge(G,s,t);
-        s=t;
-      }
-      AddEdge(G,s,v); // connexion à v
-      e++; // arête suivante
-    }
-  }
-  free(R);
-  GraphRealloc(G,G->d);
-  return G;
 }
 
 

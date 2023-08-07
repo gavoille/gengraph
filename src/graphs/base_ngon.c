@@ -125,7 +125,24 @@ int ngon(query* Q)
 
 int ngon2(query* Q)
 /*
-  Non documenté dans le manuel, donc potentiellement à finir (TODO).
+  À FINIR (TODO)
+
+      ngon2 s l_1 … l_k
+
+         Triangulation d'un n-gon régulier ayant des demi-lunes
+         périphériques de longueurs l_1,...,l_k. Le paramètre s est un
+         mot binaire de longueur 2(k-1) et les l_i sont des entiers
+         signés non nuls. La triangulation de chaque demi-lune est une
+         étoile (d'une extrémité vers toutes les autres) dont le centre
+         dépend du signe de chaque l_i. Elle est formée d'une
+         triangulation d'un k-gon décrit par un mot binaire s=011010 de
+         longueur 2k. Puis chaque arête est remplacée par une demi-lune
+         triangulée en étoile qui va vers le point suivant si l_i>0 et le
+         point précédent si l_i<0. Le nombre total de sommets est la
+         somme des |l_i|.
+
+         Ce graphe est plus général que ''ngon'' et c'est un graphe
+         géométrique.
 
   Utilise i<j.
 

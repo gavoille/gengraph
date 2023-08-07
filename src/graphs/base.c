@@ -2,6 +2,22 @@
 #include "../graph_adjacency.h"
 
 
+int graphgeomaux(query * Q)
+/* Fonction auxiliaire pour les graphes géométriques. */
+{
+  switch(Q->code){
+  case QUERY_INIT:
+    SET_n(Q->param[0]);
+    return InitXY(Q);
+
+  case QUERY_END:
+    return free_pos(Q);
+  }
+
+  return 1;
+}
+
+
 int prime(query* Q)
 {
   switch(Q->code){
@@ -458,7 +474,6 @@ int thetagone(query* Q)
 /*
   L'adjacence est en O(k*N).
   Modifie Q->i et Q->j.
-  Utilise gabriel().
 */
 {
   int const p=Q->param[1], k=Q->param[2];
@@ -471,7 +486,7 @@ int thetagone(query* Q)
   case QUERY_INIT:
     if(p<3) Q->param[1]=-1; // p infini
     if(k<1) RET_n(0);
-    return gabriel(Q);
+    return graphgeomaux(Q);
 
   case QUERY_ADJ:;
     /*
@@ -515,24 +530,18 @@ int thetagone(query* Q)
 
 int udg(query* Q)
 /*
-  NB: deux points peuvent avoir les même coordonnées et la norme n'est
+  NB: deux points peuvent avoir les mêmes coordonnées et la norme n'est
   pas forcément symétrique en i,j.
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-  case QUERY_INIT:
-    return gabriel(Q);
-
-  case QUERY_ADJ:
+  if(Q->code==QUERY_ADJ){
     if(dist_ij(Q)<=Q->dparam[0]) RET_a(1);
     if(Q->i>Q->j) RET_a(0);
     SWAP(Q->i,Q->j);
     return udg(Q);
   }
 
-  return 1;
+  return graphgeomaux(Q);
 }
 
 

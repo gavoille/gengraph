@@ -5,7 +5,6 @@
 int rng(query* Q)
 /*
   Adjacence en O(N).
-  Utilise gabriel().
   Modifie Q->i, Q->j.
 */
 {
@@ -28,14 +27,13 @@ int rng(query* Q)
     RET_a(1);
   }
 
-  return gabriel(Q);
+  return graphgeomaux(Q);
 }
 
 
 int knng(query* Q)
 /*
   Adjacence en O(N).
-  Utilise gabriel().
   Modifie Q->i, Q->j.
 */
 {
@@ -64,5 +62,5 @@ int knng(query* Q)
     return knng(Q);
   }
 
-  return gabriel(Q);
+  return graphgeomaux(Q);
 }

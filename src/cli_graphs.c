@@ -154,7 +154,7 @@ alk1Done:
     NextArg("n", "%d", &nbAtoms);
     goto alk2Done;
   }
-  nbAtoms = str_pos_in(specArg,
+  nbAtoms = StrPosIn(specArg,
       { NULL, "methane", "ethane", "propane", "butane", "pentane", "hexane", "heptane", "octane", "nonane" });
   if (nbAtoms < 0) {
     return NULL;
@@ -259,13 +259,13 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(harborth, (()))
   GRAPH_CONF(doily, (()))
   GRAPH_CONF(schlafli, (()))
-  GRAPH_CONF(ngon2, ((), .pos = true), {
+  /*GRAPH_CONF(ngon2, ((), .pos = true), {
       Q->sparam = strdup(NextArg("s"));
       Q->param[0] = strlen(Q->sparam) / 2 + 1;
       int t = Q->param[0] + 1;
       if (t > PARMAX) REALLOC(Q->param, Q->paramLen = t);
       for (int k = 1; k <= Q->param[0]; ++k) NextArg("l_i", "%d", &Q->param[k]);
-    })
+    })*/
     // 1
   GRAPH_CONF(prime, ((), 1))
   GRAPH_CONF(gear, ((), 1))
@@ -291,7 +291,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(sgabriel, ((), 1, .pos = true))
   GRAPH_CONF(rng, ((), 1, .pos = true))
   GRAPH_CONF(mst, ((), 1, .pos = true))
-  GRAPH_CONF(mikado, ((), 1, .pos = true))
+  //GRAPH_CONF(mikado, ((), 1, .pos = true))
   GRAPH_CONF(antiprism, ((1), 1))
   GRAPH_CONF(butterfly, ((), 1))
   GRAPH_CONF(matching, ((), 1))
@@ -311,13 +311,12 @@ query * ParseGraphArgs(void)
       NextArg("r", "%lf", &Q->dparam[0]);
       if (Q->dparam[0] < 0.) {
         Q->dparam[0] = sqrt(log(Q->param[0]) / Q->param[0]);
+        /* Seuil théorique rc (cf. [EMY07], Theorem 6 avec d=p=2) :
+           pour n=10,    rc=0.4798
+           pour n=100,   rc=0.2145
+           pour n=1000,  rc=0.08311
+           pour n=10000, rc=0.03034 */
       }
-      /* Seuil théorique rc (cf. [EMY07], Theorem 6 avec d=p=2) :
-         pour n=10,    rc=0.4798
-         pour n=100,   rc=0.2145
-         pour n=1000,  rc=0.08311
-         pour n=10000, rc=0.03034
-      */
     })
   GRAPH_CONF(rplg, ((), 1), {
       NextArg("t", "%lf", &Q->dparam[0]);

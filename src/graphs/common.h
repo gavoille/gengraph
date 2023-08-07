@@ -23,19 +23,18 @@ enum {
     Q->data = optim; \
   } while (false)
 
-// Structure d'optimisation du graphe loaded()
+// Structure d'optimisation pour les graphes utilisant loaded()
 struct loaded_optim {
   int prevI, curN; // Q->i précédent, voisin en cours (N pour « neighbor »)
 };
 
 
 // Fonctions auxiliaires
-int graphopaux(query * Q);
-int graphopaux_unary_samev(query * Q);
+adjacency_t graphgeomaux,
+  graphopaux, graphopaux_unary_samev;
 
-
-// Fonction d'adjacence utilisée par plusieurs autres (TODO : on devrait plutôt avoir une fonction auxiliaire)
-adjacency_t gabriel;
+// Fonction d'adjacence utilisée par plusieurs autres
+adjacency_t loaded;
 
 
 #endif

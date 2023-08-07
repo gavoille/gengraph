@@ -327,8 +327,8 @@ void ListInstructions(int mode)
       } else {
         endPos = pos;
       }
-    } else if (headingLevel == 3) {
-      if (none_of(line.s[heading_prefixes_len[3]], "-?[`")) {
+    } else if (headingLevel == 3 && *get_hint_suffix(line.s) == '\0') {
+      if (line.s[heading_prefixes_len[3]] == '\'') {
         ++nbGraphs;
       } else {
         ++nbOptions;

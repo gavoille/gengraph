@@ -1,6 +1,7 @@
 #include "settings.h"
 #include "util.h"
 #include "query_xy.h"
+#include "graphs/graphs.h"
 #include "check.h"
 #include "graph_output.h"
 #include "cli.h"
@@ -290,7 +291,7 @@ void ExecQuery(query * Q)
 
 
 void GenQueryGraph(query * Q)
-/* Génère le graphe et le stocke dans Q->G, notamment pour -genc et -prop. */
+/* Génère le graphe et le stocke dans Q->G, notamment pour -gen[c], -prop et -test. */
 {
   if (Q->genMode == GENMODE_INITONLY && Q->G != NULL) { // graphe déjà présent
     return;

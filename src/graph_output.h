@@ -55,7 +55,6 @@ typedef struct {
 extern view_settings VIEW;
 
 
-void GeneratorCore(query * Q);
 void ExecQuery(query * Q);
 void GenQueryGraph(query * Q);
 

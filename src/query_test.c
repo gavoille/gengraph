@@ -1,4 +1,5 @@
 #include "query_test.h"
+#include "graph_ops.h"
 #include "graph_conv.h"
 #include "selectors.h"
 #include "graph_path.h"

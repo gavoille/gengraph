@@ -11,16 +11,7 @@ int gabriel(query* Q)
   résultat n'est pas un sous-graphe.
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-    return free_pos(Q);
-
-  case QUERY_INIT:
-    SET_n(Q->param[0]);
-    return InitXY(Q);
-
-  case QUERY_ADJ:;
+  if(Q->code==QUERY_ADJ){
     // c=(xc,yc)=milieu du segment i-j
     int const n=Q->param[0];
     double const xc=(Q->pos[Q->i].x+Q->pos[Q->j].x)/2;
@@ -41,7 +32,7 @@ int gabriel(query* Q)
     RET_a(1);
   }
 
-  return 1;
+  return graphgeomaux(Q);
 }
 
 
@@ -400,13 +391,7 @@ int sgabriel(query* Q)
   if(SETT.XYsurfacesize==0) return gabriel(Q);
   // ici genre>0
 
-  switch(Q->code){
-
-  case QUERY_END:
-  case QUERY_INIT:
-    return gabriel(Q);
-
-  case QUERY_ADJ:;
+  if(Q->code==QUERY_ADJ){
     int const n=Q->param[0];
     double const dmax=Norme_dxy(Q,2,2); // distance max dans la surface [-1,-1]x[+1,+1]
     const point pi={Q->pos[Q->i].x,Q->pos[Q->i].y}; // pi=point i
@@ -450,5 +435,5 @@ int sgabriel(query* Q)
     RET_a((z==n));
   }
 
-  return 1;
+  return graphgeomaux(Q);
 }

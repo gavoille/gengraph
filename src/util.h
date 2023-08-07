@@ -34,13 +34,23 @@ typedef uint32_t bits_t;
 #define RANDbit()    (random() & 1) // bit aléatoire
 
 
+// codes pour Dyck()
+enum {
+  DYCK_BINOM,
+  DYCK_WALK,
+  DYCK_WORD,
+  DYCK_TREE,
+  DYCK_KTREE,
+};
+
+
 inline int64_t randomu(int64_t k)
 /*
   Renvoie un entier aléatoire uniforme dans [0,k[ où k peut être sur
   62 bits. La solution "random()%k" possède un biais (sauf si k est
   une puissance de deux) et n'est que sur 31 bits. La fonction
-  arc4random_uniform() évite le biais et est sur 32 bits mais ne
-  permet pas d'initialiser le générateur comme avec srandom(). Le code est
+  arc4random_uniform() évite le biais et est sur 32 bits mais ne permet
+  pas d'initialiser le générateur comme avec srandom(). Le code est
   inspiré de l'implémentation open-source de arc4random_uniform().
 
   L'idée est de choisir un nombre aléatoire uniforme r dans un
@@ -54,8 +64,9 @@ inline int64_t randomu(int64_t k)
 
   Bien sûr, si k est une puissance de deux constante assez petite,
   alors RAND62()&(k-1) fonctionne aussi. Par exemple random()&3 est
-  comme randomu(4), ce dernier appel étant optimisé pour ne garder
-  que la partie utile.
+  comme randomu(4). La fonction étant inline, le compilateur devrait
+  l'optimiser par lui-même, en supprimant éventuellement les if et le
+  while.
 */
 {
   int64_t const twoPow62 = (int64_t)1 << 62; // 2^62 = 18446744071562067968 ou 0x4000000000000000
@@ -103,7 +114,11 @@ inline int lg(unsigned long n)
 
 
 inline void _Permute(void * T, int n, int sz)
-/* Permute aléatoirement les n premiers éléments de T. */
+/*
+  Permute aléatoirement les n premiers éléments de T.
+  En mettant la fonction en ligne (inline), le compilateur
+  devrait optimiser les memcpy().
+*/
 {
   char swapper[sz];
   for (int i = 0; i < n; ++i) {
@@ -260,16 +275,11 @@ cstring DateHeure(void);
 
 bool has_prefix(cstring str, cstring prefix); // dans manual_parsing.c
 
-inline int _str_pos_in(cstring str, int nbStrs, cstring const strs[nbStrs])
-{
-  for (int strNum = 0; strNum < nbStrs; ++strNum) {
-    if (strs[strNum] != NULL && streq(strs[strNum], str)) {
-      return strNum;
-    }
-  }
-  return -1;
-}
-#define str_pos_in(str, ...) _str_pos_in(str, ARRAY_SIZE((cstring[])__VA_ARGS__), (cstring[])__VA_ARGS__)
+int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs]);
+#define StrPosIn(str, ...) _StrPosIn(str, ARRAY_SIZE((cstring[])__VA_ARGS__), (cstring[])__VA_ARGS__)
+
+
+int* Dyck(int* R, int n, int k, int code);
 
 
 #endif

@@ -4,6 +4,7 @@
 
 #include "settings.h"
 #include "util_graph.h"
+#include "graph_ops.h"
 #include "query_xy.h"
 
 
@@ -30,102 +31,16 @@ enum {
   SORT_INDEXe,  // donne les éléments de T dans l'ordre croissant
 };
 
-// codes pour Dyck()
-enum {
-  DYCK_BINOM,
-  DYCK_WALK,
-  DYCK_WORD,
-  DYCK_TREE,
-  DYCK_KTREE,
-};
 
-// codes pour subdivision()
-enum {
-  SUBDIV_UNIF,
-  SUBDIV_RAND,
-  SUBDIV_RAND1,
-};
-
-
-inline double Norme_dxy(query const* Q, double dx, double dy)
-/*
-  Calcule la longueur du vecteur de coordonnées (dx,dy) selon la norme
-  définie par Q->norm. Renvoie NORM_FAIL si aucune norme n'a été trouvée
-  (ce qui en principe ne devrait jamais arriver).
-
-  Principe pour le calcul de NORM_POLY: On considère un polygone
-  convexe régulier centré sur l'origine de cercle inscrit de rayon
-  unité et orienté de sorte que son côté le plus à droit soit
-  vertical. Ce côté est numéroté 0, les autres successivement en
-  tournant vers la gauche 1,2,...,(Q->normPoly)-1. Notez que
-  Q->normPoly>=3. Tout d'abord on cherche le numéro i du côté du
-  polygone qui est coupé par la demi-droite D partant de l'origine et
-  passant par le point (x,y). Soit a l'angle de la droite D. L'angle
-  inférieur du côté i juste en dessous de D est i*p0-p0/2, où p0 est
-  l'angle entre deux coins consécutifs du polygone, c'est-à-dire
-  i*p0-p0/2 <= a < i*p0+p0/2. On tourne (virtuellement) la figure à
-  droite de i côtés, soit d'un angle de i*p0, de sorte que côté i soit
-  vertical.  Il intersecte alors la droite des abscisses en son milieu
-  à l'abscisse 1 précisément. Le point d'intersection entre D et ce
-  côté est à distance h=1/cos(b) où b=a-i*p0 est l'angle entre D et le
-  milieu du côté i puisque h*cos(b)=1. La distance recherchée est
-  simplement hypot(x,y)/h = hypot(x,y)*cos(b). Notons qu'il n'est pas
-  possible d'avoir cos(b)=0 puisque D ne peut être parallèle au i-ème
-  côté.
-
-  La norme hyperbolique (NORM_HYPER) correspond à la distance
-  hyperbolique par rapport à l'origine (0,0). Pour le calcul
-  hyperbolique entre deux point quelconques, il faut passer par la
-  donction dist_ij() qui dépend alors des points et pas seulement de
-  la différence des points.
-*/
-{
-  switch(Q->norm){
-  case NORM_L1:   return (dx+dy);       // norme L1
-  case NORM_L2:   return hypot(dx,dy);  // norme L2
-  case NORM_LMAX: return fmax(dx,dy);   // norme Lmax
-  case NORM_LMIN: return fmin(dx,dy);   // norme Lmin
-  case NORM_POLY:;                      // norme polygonale
-    double const p0=M_2xPI/Q->normPoly;    // NB: ici Q->normPoly>=3
-    double const a=atan2(dy,dx);
-    return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
-  case NORM_HYPER: return 2*atanh(hypot(dx,dy)); // norme hyperbolique
-  default: return NORM_FAIL;            // norme indéterminée
-  }
-}
-
-inline double dist_ij(query const* Q)
-/*
-  Calcule la distance entre les points (Q->pos[Q->i].x,Q->pos[Q->i].y)
-  et (Q->pos[Q->j].x,Q->pos[Q->j].y) selon la norme définie par Q->norm
-  (voir Norme_dxy).  Il faut faire attention que la norme n'est pas
-  toujours symétrique en i et j, comme pour NORM_POLY avec p impair.
-
-  Pour la distance hyperbolique, on ne fait pas appel à la norme qui
-  n'est définie que pour un vecteur depuis l'origine, pas pour une
-  différence de points. Aussi les points doivent être situés à
-  l'intérieur du disque unité centré sur l'origine, sinon soit il y
-  une division par 0 (si un des points est situé sur le cercle) ou la
-  valeur renvoyée peut-être négative.
-*/
-{
-  if(Q->norm==NORM_HYPER){
-    double const
-      u=Q->pos[Q->i].x*Q->pos[Q->i].x+Q->pos[Q->i].y*Q->pos[Q->i].y,
-      v=Q->pos[Q->j].y*Q->pos[Q->j].x+Q->pos[Q->j].y*Q->pos[Q->j].y,
-      dx=Q->pos[Q->i].x-Q->pos[Q->j].x,
-      dy=Q->pos[Q->i].y-Q->pos[Q->j].y;
-    return acosh(1+2*(dx*dx+dy*dy)/(1-u*u)/(1-v*v));
-  }
-  return Norme_dxy(Q,fabs(Q->pos[Q->i].x-Q->pos[Q->j].x),
-                     fabs(Q->pos[Q->i].y-Q->pos[Q->j].y));
-}
+double Norme_dxy(query const* Q, double dx, double dy);
+double dist_ij(query const* Q);
 
 double distgone(query const* Q, int i, int p, int k, double w);
+
 double func1(double k, void const* n);
 double Minimize(double (*f)(double, void const*), void *info, double ax, double bx, double tol);
 
-int* Dyck(int* R, int n, int k, int code);
+
 int NextPermutation(int* P, int n, int const *C);
 int NextSet(int* S, int n, int k);
 int NextArrangement(int* S, int* P, int n, int k);
@@ -137,7 +52,7 @@ int SetCmp(int *T1, int *T2, int n1, int n2);
 int SetSearch(int u, int const* T, int n, int sort);
 int Binom(int n, int k);
 int *SortInt(int* T, int* R, int n, int a, int* m, int code);
-graph* Subdivision(graph* H, int n, int code);
+
 
 int free_pos(query* Q);
 

@@ -416,7 +416,7 @@ void PrintDistribution(int const* Z, int n, int r, cstring message)
       if(j==r) break;
     }
     x=(double)F[i]/(double)n;
-    if(b1){ if(F[i]) printf("  %d: \t",m0+i*d); }
+    if(b1){ if(F[i]) printf("%8d: ",m0+i*d); else printf("%6c... ",' '); }
     else printf("  [%d,%d[ \t",m0+i*d,min(m0+j*d,m1));
     printf("%02i%% ",(int)(100*x));
     RULING(x);
@@ -2929,9 +2929,13 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   hmax<0, alors on prend hmax=2n comme valeur par défaut.
 
   Pour trouver un petit graphe dont le stretch est > 3.00, on peut
-  faire le script suivant:
+  exécuter le script suivant:
 
-  n=10; a=0; i=0; while [[ $(echo "$a <= 3.00" | bc) -eq 1 ]]; do a=$(./gengraph gabriel $n -seed $i -check routing scenario all agmnt -1 | grep -e "- maximum stretch:" | awk '{print $4}'); echo "n=$n, stretch=$a, seed=$i"; i=$((i+1)); done
+  n=10; a=0; i=0
+  while [[ $(echo "$a <= 3.00" | bc) -eq 1 ]]; do
+    a=$(./gengraph gabriel $n -seed $i -check routing scenario all agmnt -1 | grep -e "- maximum stretch:" | awk '{print $4}')
+    echo "n=$n, stretch=$a, seed=$i"; i=$((i+1))
+  done
 */
 {
   if(SCENARIO.mode==SC_NONE) return 0;

@@ -456,7 +456,7 @@ int InitXY(query* Q)
   if(SETT.XYunique){ // élimine les doubles, en triant les points
     NALLOC(point,P,Q->n);
     for(i=0;i<Q->n;i++) P[i].x=Q->pos[i].x,P[i].y=Q->pos[i].y;
-    QSORT(P,Q->n,fcmp_point); // tri les points
+    QSORT(P,Q->n,fcmp_point); // trie les points
     point p=P[0]; p.x -= 1.0; // ici le point p <> du 1er élément
     int k;
     for(i=k=0;i<Q->n;i++,k++) // k=nombre de points uniques

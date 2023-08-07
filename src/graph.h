@@ -77,27 +77,7 @@ inline void DegreesZero(graph * G)
 { memset(G->d, 0, G->n * sizeof(*G->d)); }
 
 long SizeOfGraph(graph const * G);
-
-int CountEdges(graph* G);
-int ExtremeDegree(graph const* G, bool wantsMax);
-
 void GraphRealloc(graph* G, int const* D);
-
-
-// Dans graph_ops.c
-void SortGraph(graph* G);
-void SortGraphIfNeeded(graph* G);
-
-void RemoveVertex(graph* G, int u);
-void HalfGraph(graph* G, int code);
-void MakeGraphSym(graph * G);
-graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
-
-int *GreedyColor(graph* G, int* R);
-graph* GraphOfColor(graph const* G, int* col, int k);
-
-graph * LineGraph(graph const * rootG);
-graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
 
 
 // Dans graph_print.c
@@ -105,26 +85,6 @@ void PrintGraphList(graph const* G);
 void PrintGraphMatrix(graph const* G);
 void PrintGraph(graph* G);
 void PrintMorphism(cstring s, int const* P, int n);
-
-
-// Dans graph_predicates.c
-int *Isomorphism(graph* G, graph* H);
-graph* Subgraph(graph* G, graph* H);
-int *Minor(graph* H, graph* G);
-int *InducedSubgraph(graph* H, graph* G);
-bool GraphHasArc(graph const* G, int u, int v);
-bool IsClique(graph const* G, int subV[], int subVLen);
-
-
-// Dans graph_props.c
-graph_info GraphMainInfo(graph* G);
-
-int Treewidth(graph* H, int code);
-int *Prune(graph const* G, int *z, int code);
-
-void kColorSat(graph* G, int k);
-void kIndepSat(graph* G, int k);
-int* kColor(graph* G, int k);
 
 
 #endif

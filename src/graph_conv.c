@@ -1,6 +1,7 @@
 #include "graph_conv.h"
 #include "settings.h"
 #include "util_graph.h"
+#include "graph_ops.h"
 #include "selectors.h"
 #include "graph_output.h"
 #include "cli.h"
