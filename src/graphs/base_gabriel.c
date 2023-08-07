@@ -1,6 +1,5 @@
 #include "common.h"
 #include "../graph_adjacency.h"
-#include "../graph_output.h"
 
 
 int gabriel(query* Q)

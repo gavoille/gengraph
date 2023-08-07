@@ -1,7 +1,6 @@
 #include "query_prop.h"
 #include "graph_ops.h"
 #include "path_finding.h"
-#include "graph_output.h"
 #include "cli_options.h"
 
 

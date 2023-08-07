@@ -15,7 +15,7 @@ typedef struct { int i, j; } couple; // un couple d'indices
 typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un long)
 
 
-// graphe
+// Graphe
 /* TODO : en vue de faire de GenGraph une bibliothèque, cette structure devrait être
    la plus légère possible et proposer différentes manières de lire le graphe :
    fonction isAdj(i, j, data), fonction nextArc(data), listes d'adjacence, matrice d'adjacence, autres données...
@@ -39,7 +39,7 @@ struct graph {
 };
 
 
-// informations sur un graphe fournies par GraphMainInfo()
+// Informations sur un graphe fournies par GraphMainInfo()
 typedef struct {
   int nbLoops, nbMulti, // nombre de boucles et de multi-arcs
     nbEdges, nbAsym; // nombre d'arcs (tout compris) et d'adjacences sans symétrique
@@ -49,7 +49,7 @@ typedef struct {
 } graph_info;
 
 
-// drapeaux pour ExtractSubgraph()
+// Drapeaux pour ExtractSubgraph()
 enum {
   GRAPH_EXCLUSIVE = 1, // inverser la liste de sommets
   GRAPH_KEEP_TABLE = 2, // conserver le tableau paramètre dans pint1
@@ -80,7 +80,7 @@ long SizeOfGraph(graph const * G);
 void GraphRealloc(graph* G, int const* D);
 
 
-// Dans graph_print.c
+// graph_print.c
 void PrintGraphList(graph const* G);
 void PrintGraphMatrix(graph const* G);
 void PrintGraph(graph* G);

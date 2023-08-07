@@ -2,7 +2,7 @@
 #include "settings.h"
 #include "graph_adjacency.h"
 #include "check.h"
-#include "graph_output.h"
+#include "format.h"
 #include "cli.h"
 
 

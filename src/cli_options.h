@@ -8,8 +8,6 @@
 #include "query.h"
 #include "query_test.h"
 
-#include <fcntl.h>
-
 
 // Teste le paramètre actuel sur une ou plusieurs chaines de caractères
 #define CASE_ARG(str) \
@@ -24,7 +22,7 @@
 
 typedef struct {
   int argc; // accès global à argc et argv
-  cstring * argv;
+  cstring const * argv;
 
   int argsStackLen, argsStack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
   int curArgNum; // paramètre en cours de traitement
@@ -48,11 +46,13 @@ bool ParseMiscOptions(void);
 bool ParseQueryMiscOptions(query * Q);
 bool ParseStackOptions(void);
 
-void ExecQueriesGroup(void * arg);
-int GuessFormat(cstring filename);
-
 // main.c
 void ParseArgs(int begin, int end);
+
+// cli_output.c
+void ExecQueriesGroup(void * arg);
+int GuessFormat(cstring filename);
+bool ParseOutputOptions(void);
 
 // cli_check.c
 void ParseCheckArgs(void);

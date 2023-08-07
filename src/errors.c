@@ -2,6 +2,8 @@
 #include "cli.h"
 #include "cli_manual.h"
 
+#include <stdarg.h>
+
 
 void Error(int errorCode, ...)
 /*

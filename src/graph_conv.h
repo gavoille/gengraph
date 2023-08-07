@@ -5,7 +5,7 @@
 #include "graph.h"
 
 
-// drapeaux modifiant le comportement des fonctions de chargement de graphe
+// Drapeaux modifiant le comportement des fonctions de chargement de graphe
 enum {
   GCONV_AUTO_SHIFT = 1,          // décaler automatiquement des numéros de sommet s'il n'y a pas de sommet 0
   GCONV_USE_GLOBAL_SUBGRAPH = 2, // utiliser le sous-graphe défini par GRAPH.V et GRAPH.NF
@@ -14,7 +14,7 @@ enum {
 };
 
 
-// groupe de graphes avec identifiant (pour -filter et load+)
+// Groupe de graphes avec identifiant (pour -filter et load+)
 typedef struct {
   int n;
   struct {
@@ -23,15 +23,14 @@ typedef struct {
   } * g;
 } graph_group;
 
-
-// soit un graphe seul, soit un groupe
+// Soit un graphe seul, soit un groupe
 typedef union {
   graph * G;
   graph_group GG;
 } graph_or_group_t;
 
 
-// types pour gdesc_t
+// Types pour gdesc_t, conçus pour correspondre au format standard
 enum {
   // fondamentaux
   T_NODE,  // u : item est un sommet u
@@ -50,7 +49,7 @@ enum {
   T_NB,    // (en tête de description) item est le nombre de graphes du groupe
 };
 
-// liste chaînée décrivant un graphe ou un groupe de graphes, conçue pour correspondre au format standard
+// Liste chaînée décrivant un graphe ou un groupe de graphes
 typedef struct gdesc_t gdesc_t;
 struct gdesc_t {
   int type, item;
@@ -79,8 +78,6 @@ couple * Graph2Edges(graph* G);
 
 graph * List2Graph(gdesc_t * L, int flags);
 graph_or_group_t List2Group(gdesc_t * L, int flags);
-graph_or_group_t Path2Group(cstring path, int flags);
-graph_or_group_t String2Group(cstring str, int flags);
 
 graph_group Graph2Group(graph * G);
 

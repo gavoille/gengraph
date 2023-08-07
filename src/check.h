@@ -57,8 +57,7 @@ enum {
   CHECK_INVLINEGRAPH,
 };
 
-
-// code pour les fonctions de hachage (-check routing hash)
+// Codes pour les fonctions de hachage (-check routing hash)
 enum {
   H_PRIME,
   H_SHUFFLE,
@@ -90,8 +89,6 @@ extern check_info CHECK;
 
 
 void Check(query const * Q);
-
-void CheckAlgo(query const * Q);
 
 
 #endif

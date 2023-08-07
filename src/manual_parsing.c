@@ -1,5 +1,7 @@
 #include "manual_parsing.h"
 
+#include <stdarg.h>
+
 
 cstring heading_prefixes[] = { NULL, "", "   ", "....  ", "....     ", "....        " };
 int heading_prefixes_len[] = { 0, 0, 3, 6, 9, 12 }, heading_levels_nb = ARRAY_SIZE(heading_prefixes) - 1;

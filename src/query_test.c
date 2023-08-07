@@ -4,7 +4,6 @@
 #include "selectors.h"
 #include "graph_path.h"
 #include "path_finding.h"
-#include "graph_output.h"
 #include "cli_options.h"
 
 

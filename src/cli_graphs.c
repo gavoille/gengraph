@@ -1,7 +1,6 @@
 #include "cli_options.h"
 #include "query_xy.h"
 #include "graphs/graphs.h"
-#include "graph_output.h"
 
 
 // Types de paramètres attendus par les graphes, qui reviennent plusieurs fois

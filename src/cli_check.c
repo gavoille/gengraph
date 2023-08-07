@@ -2,7 +2,6 @@
 #include "graphs/graphs.h"
 #include "check.h"
 #include "routing_schemes.h"
-#include "graph_output.h"
 
 
 // Configuration de base à appliquer pour un algorithme (similaire à GraphConfig dans cli_graphs.c)

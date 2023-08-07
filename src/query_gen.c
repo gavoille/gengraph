@@ -3,8 +3,18 @@
 #include "query_xy.h"
 #include "graphs/graphs.h"
 #include "check.h"
-#include "graph_output.h"
-#include "cli.h"
+#include "format.h"
+
+
+/*
+  TODO : Toutes ces fonctionnalités sont obsolètes et sont destinées à être remplacées
+  par la fonctionnalité des graphes opérations. Les graphes n'auront alors plus de
+  « générateur » mais seront conçus abstraitement à partir d'une fonction donnant ses
+  arêtes. Les fonctionnalités de GenGraph devront se baser là-dessus. Il devrait
+  y avoir plusieurs manières de fournir les arêtes (entre i et j ? prochaine arête ?
+  prochaine arête de i ?), et les fonctionnalités devraient pouvoir en accepter
+  plusieurs, ou bien utiliser une fonction de conversion.
+*/
 
 
 static void GenVertices(query const * Q)
@@ -197,7 +207,7 @@ static void GenEvenMore(query * Q)
 }
 
 
-void GeneratorCore(query * Q)
+static void GeneratorCore(query * Q)
 /*
   Initialisation du graphe. Calcule Q->n avant la suppression
   éventuelle de sommets, lit le graphe Q->G si Q->fast, détermine

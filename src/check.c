@@ -2,7 +2,7 @@
 #include "graph_adjacency.h"
 #include "graph_path.h"
 #include "routing_schemes.h"
-#include "graph_output.h"
+#include "format.h"
 #include "cli.h"
 
 

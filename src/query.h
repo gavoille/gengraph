@@ -29,8 +29,11 @@ typedef int adjacency_t(query * Q);
 
 /*
   Paramètres d'une requête de la pile de requêtes.
-  Ailleurs, il y a des paramètres globaux (settings.h) ou spécifiques à une option
-  (check.h, filters.h).
+
+  Ailleurs, il y a des paramètres globaux (settings.h), spécifiques à une option
+  (check.h, routing_schemes.h) ou spécifiques à une fonctionnalité (color.h,
+  format.h). Pour tout dire, c'est encore un peu le bazar. Mais avec query,
+  au moins, on n'a pas de variable globale.
 */
 struct query {
   // éléments principaux pour le générateur
@@ -144,6 +147,11 @@ enum {
 query * new_query(void);
 query * clone_query(query const * Q);
 void free_query(query * Q);
+
+
+// query_gen.c
+void ExecQuery(query * Q);
+void GenQueryGraph(query * Q);
 
 
 #endif

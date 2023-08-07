@@ -1,7 +1,7 @@
 #include "query_xy.h"
 #include "settings.h"
 #include "util_graph.h"
-#include "graph_output.h"
+#include "format.h"
 
 
 #define C32 32

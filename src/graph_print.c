@@ -1,7 +1,7 @@
 #include "settings.h"
 #include "graph_conv.h"
 #include "graph_ops.h"
-#include "graph_output.h"
+#include "format.h"
 
 
 void PrintGraphList(graph const* G)

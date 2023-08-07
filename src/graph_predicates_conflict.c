@@ -1,10 +1,9 @@
-#include "graph.h"
+#include "graph_path.h"
 #include "settings.h"
 #include "graph_adjacency.h"
-#include "graph_path.h"
 #include "path_finding.h"
 #include "check.h"
-#include "graph_output.h"
+#include "format.h"
 
 
 #define LCONF 9  // nb de bits pour coder un sommet dans le graphe des conflits

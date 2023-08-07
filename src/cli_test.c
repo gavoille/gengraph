@@ -1,9 +1,9 @@
 #include "cli_options.h"
 #include "graph_conv.h"
 #include "selectors.h"
-#include "graph_output.h"
 
 
+// Types de paramètres communément attendus par les tests
 enum {
   PARAMS_NONE,
   PARAMS_TESTS, // les tests précédents
@@ -14,6 +14,7 @@ enum {
   PARAMS_GRAPHS, // plusieurs graphes
 };
 
+// Configuration de base à appliquer pour un test (similaire à GraphConfig dans cli_graphs.c)
 typedef struct {
   fqtest_t * test;
   int paramsType;
@@ -38,6 +39,8 @@ typedef struct {
 
 extern inline bool CallCurTest(query * Q);
 
+
+/* Fonctions pour désallouer les données */
 
 static void free_prop_and_sel(PropAndSel * data)
 {
@@ -241,6 +244,7 @@ void ParseTestArgs(void)
 
 
 cmd_string GetTestName(qtest_t test)
+/* Essaie de générer une description sympathique du test donné en paramètre. */
 {
   cmd_string name;
   if (test.free_data == (void (* )(void * data))&free_tests) {

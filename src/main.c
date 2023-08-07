@@ -8,7 +8,7 @@
 
 #include "query_xy.h"
 #include "graphs/graphs.h"
-#include "graph_output.h"
+#include "format.h"
 #include "check.h"
 #include "cli_options.h"
 
@@ -60,6 +60,7 @@ void ParseArgs(int begin, int end)
             CLI.Qstack[CLI.Qcur] = ExecCheckAndGetGraph(CLI.Qstack[CLI.Qcur]);
           }
         } else if (ParseStackOptions()) {
+        } else if (ParseOutputOptions()) {
         } else {
           FatalError(GGERR_UNKNOWN_OPTION, CLI.curArg); // option non reconnue
         }

@@ -1,6 +1,5 @@
 #include "cli.h"
 #include "settings.h"
-#include "graph_output.h"
 #include "cli_options.h"
 
 

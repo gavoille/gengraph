@@ -41,7 +41,7 @@ DESCRIPTION
 
          Génération de graphe dans un format graphique.
 
-         Ex : gengraph ''mesh'' 50 50 [[-dele]] .5 [[-maincc]] [[-visu]]
+         Ex : gengraph ''mesh'' 50 50 [[-dele]] .5 [[-algo maincc]] [[-visu]]
               gengraph ''rdodecahedron'' -visu-as g.html
               gengraph ''tree'' 80 -visu-as g.html
               gengraph ''web'' 10 3 -visu-as g.html
@@ -58,7 +58,7 @@ DESCRIPTION
               gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
               gengraph ''prime'' 6 [[-directed]] [[-loop]] 0 -visu
               gengraph ''aqua'' 3 2 1 . [[-label]] 1 -dot filter dot -visu
-              gengraph ''rplg'' 300 3 -maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
+              gengraph ''rplg'' 300 3 -algo maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
               gengraph [[-xy box]] 15 15 [[-xy round]] 0 [[-xy grid]] 16 ''rng'' 30 -visu
 
          Exécution d'algorithme sur un graphe.
@@ -170,31 +170,31 @@ DESCRIPTION
          NB : on parle indifféremment de pile de graphes ou de pile de
          requêtes, les graphes n'étant généralement générés que lorsque
          la requête est consommée par une opération telle que
-         [[``-check``]], [[``-gen``]] ou ``-output``.
+         [[``-check``]], [[``-gen``]] ou [[``-output``]].
 
          L'affichage final est équivalent à [[``-output-group``]] s'il y
          a plusieurs graphes et que le format simple est actif, sinon il
-         ressemble à ``[[-output]] - [[-print]] \'' [[-test true]]
+         ressemble à ``-output - [[-print]] \'' [[-test true]]
          [[-while]] -``, en affichant les graphes dans le sens inverse.
 
-         Ex : gengraph -format dot-svg ''caterpillar'' 50 -output caterpillar.svg \
-                -label 2 ''path'' 30 -permute -output path.svg \
+         Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
+                [[-label]] 2 ''path'' 30 [[-permute]] -output path.svg \
                 -format simple ''stable'' 100
 
          Dans cette commande d'exemple :
 
-         • l'option ``[[-format]] dot-svg`` définit le format de sortie
+         • l'option ``-format dot-svg`` définit le format de sortie
            à utiliser désormais ;
          • ``''caterpillar'' 50`` empile un graphe chenille à 50 sommets
            (sans le générer) ;
          • ``-output caterpillar.svg`` génère le graphe, l'enregistre
            dans ``caterpillar.svg`` (au format ``dot-svg`` précédemment
            spécifié) et le dépile ;
-         • ``[[-label]] 2`` définit le mode d'étiquetage à utiliser
+         • ``-label 2`` définit le mode d'étiquetage à utiliser
            désormais ;
          • ``''path'' 30`` empile un chemin à 30 sommets (sans le
            générer) ;
-         • ``[[-permute]]`` programme la permutation du graphe ''path 30''
+         • ``-permute`` programme la permutation du graphe ''path 30''
            qui vient d'être empilé ;
          • ``-output path.svg`` génère le graphe, l'enregistre dans
            ``path.svg`` (toujours au format ``dot-svg``) et le dépile ;
@@ -1148,10 +1148,6 @@ OPTIONS
                L'algorithme de routage de u à v consiste simplement à
                router dans l'arbre de L qui minimise la distance de u à v.
 
-....  ``-maincc``
-
-         Raccourci pour ``[[-algo maincc]] [[-fast]]``.
-
 ....  ``-gen``
 ....  ``-genc``
 
@@ -1176,19 +1172,20 @@ OPTIONS
          « initialisation seulement » pour permettre à celui-ci d'être
          réutilisé normalement.
 
-         Ex : gengraph ''random'' 50 .02 *'*-genc*'* [[-dup]] [[-maincc]]
+         Ex : gengraph ''random'' 50 .02 *'*-genc*'* [[-dup]] [[-algo maincc]]
 
          Cet exemple génère un graphe aléatoire à 50 sommets. Il est
          généré une fois, puis dupliqué de sorte qu'il en existe deux
          instances. La seconde instance est consommée par l'algorithme
-         ``-maincc`` qui extrait la principale composante connexe du
+         ``-algo maincc`` qui extrait la principale composante connexe du
          graphe. À la fin, se trouvent dans la pile cette composante
          connexe ainsi que le graphe d'origine, qui sont donc affichés
          comme un groupe sur la sortie standard. De cette manière, la
          matrice d'adjacence du graphe d'origine n'est parcourue
          entièrement qu'une seule fois : au moment de la génération avec
-         ``-genc``, les autres parcours (causés par ``-dup``, ``-maincc``
-         et l'affichage final) travaillant tous sur la liste d'adjacence.
+         ``-genc``, les autres parcours (causés par ``-dup``, ``-algo
+         maincc`` et l'affichage final) travaillant tous sur la liste
+         d'adjacence.
 
 ....  ``-print-prop``
 
@@ -1294,7 +1291,7 @@ OPTIONS
 
          Avec ``-visu``, le nom du fichier est déterminé par la variable
          d'environnement ``GENGRAPH_VISU``, ou par défaut
-         ``gengraph-visu.pdf``.
+         ``gg-visu.pdf``.
 
    RÉGLAGES COMMUNS
 
@@ -3340,7 +3337,7 @@ GRAPHES
          longueur 6. Il possède (p+1)·(2p+2)-2 sommets et est de degré
          maximum 3. Sont dual est le graphe whexagon.
 
-         Ex : gengraph hexagon 20 20 -dele 0.2 -maincc -visu
+         Ex : gengraph hexagon 20 20 -dele 0.2 -algo maincc -visu
 
 ....  ''whexagon p q''
 
