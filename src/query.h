@@ -70,11 +70,11 @@ struct query {
     ils sont réalloués. Ils seront libérés dans le free_query() final.
     TODO : remplacer tous les « param » par un seul tableau « param » d'un type union ?
   */
-  int *param; // paramètres entiers du graphe, alloués/libérés par new/free_query()
+  int * param; // paramètres entiers du graphe, alloués/libérés par new/free_query()
   size_t paramLen; // nombre d'entiers alloués dans param (sert au clonage de requête)
-  double *dparam; // paramètres flottants du graphe, alloués/libérés par new/free_query()
+  double * dparam; // paramètres flottants du graphe, alloués/libérés par new/free_query()
   string sparam; // paramètre chaîne de caractères, libéré par free_query()
-  query **Qparam; int QparamLen; // paramètres requêtes et leur nombre
+  query * * Qparam; int QparamLen; // paramètres requêtes et leur nombre
   union {
     cstring s;
     int i;
@@ -86,7 +86,8 @@ struct query {
   int i, j; // paire/couple de sommets interrogé
     // TODO : utiliser plutôt une structure telle que « couple »
     /* TODO : i et j sont parfois modifiés par les fonctions pour faire un autre appel (« effet de bord »),
-       c'est déroutant, au lieu de ça on devrait carrément copier rapidement la requête */
+       c'est déroutant, on devrait plutôt recevoir des « query const * » en paramètre, et faire des copies
+       superficielles des requêtes si nécessaire */
 
   // données remises par les fonctions d'adjacence
   /* TODO : mettre cela dans une structure, et adopter la mode du « query const * ».
@@ -108,11 +109,6 @@ struct query {
   int k; // pour la taille maximum de rep[u] ou drep[u]
   int *wrap; // tableau annexe (cf. grid, rpartite, permutation...)
   void *data; // données arbitraires de la fonction d'adjacence, libérées par free_query()
-
-  /* // pas encore utilisé
-  int deg; // degré du sommet i
-  int *list; // liste des voisins du sommet i
-  */
 };
 
 // Modes de génération (du plus lent et plus complet au plus rapide et plus limité)
@@ -132,17 +128,18 @@ enum {
 enum {
   QUERY_INIT,  // résultat dans ->n, initialise la fonction
   QUERY_END,   // termine la fonction
-  QUERY_ADJ,   // résultat dans ->a
-  QUERY_NAME,  // résultat dans ->name
-  QUERY_GRAPH, // résultat dans ->G (pas forcément supporté)
 
+  QUERY_ADJ,   // résultat dans ->a
+  QUERY_GRAPH, // résultat dans ->G (pas forcément supporté)
+  QUERY_NAME,  // résultat dans ->name
   QUERY_ISOL,  // pour l'affichage de sommets isolés dans Out()
 
-  // à finir...
+  /* // projets
+  QUERY_DOT,   // pour le dessin des arêtes
   QUERY_DEG,   // résultat dans ->d[Q->i] ?
   QUERY_LIST,  // résultat dans ->L[Q->i] ?
-  QUERY_DOT,   // pour le dessin des arêtes
   QUERY_LNAME, // pour la liste des noms des sommets
+  */
 };
 
 

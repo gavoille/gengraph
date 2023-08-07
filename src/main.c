@@ -14,7 +14,6 @@
 
 
 settings SETT = {
-    .format = F_simple,
     .vertex0 = -1,
     .width = 12,
 
@@ -45,19 +44,21 @@ void ParseArgs(int begin, int end)
         if (ParseQueryMiscOptions(CLI.Qstack[CLI.Qcur])) {
         } CASE_ARG("-check") {
           ParseCheckArgs();
-          ExecQuery(CLI.Qstack[CLI.Qcur]);
-          if (CHECK.G != NULL) { // un graphe a été fourni
-            PrintGraph(CHECK.G);
-            free_graph(CHECK.G), CHECK.G = NULL;
+          if (hasGraph) {
+            ExecQuery(CLI.Qstack[CLI.Qcur]);
+            if (CHECK.G != NULL) { // un graphe a été fourni
+              PrintGraph(CHECK.G);
+              free_graph(CHECK.G), CHECK.G = NULL;
+            }
+            --CLI.Qcur;
           }
-          --CLI.Qcur;
         } CASE_ARG("-algo") {
           ParseCheckArgs();
           if (CHECK.mode < CHECK_ALGO_SEPARATOR) {
-            FatalError(GGERR_FOR_CHECK_NOT_FOR_ALGO, CLI.argv[CLI.argsStack[1]]);
+            FatalError(GGERR_UNKNOWN_SUBOPTION, "-algo", CLI.argv[CLI.argsStack[1]]);
+          } else if (hasGraph) {
+            CLI.Qstack[CLI.Qcur] = ExecCheckAndGetGraph(CLI.Qstack[CLI.Qcur]);
           }
-          CLI.Qstack[CLI.Qcur] = ExecCheckAndGetGraph(CLI.Qstack[CLI.Qcur]);
-
         } else if (ParseStackOptions()) {
         } else {
           FatalError(GGERR_UNKNOWN_OPTION, CLI.curArg); // option non reconnue
@@ -144,9 +145,10 @@ int main(int argc, cstring argv[])
 
   ParseArgs(1, CLI.argc);
 
+  GuessFormat("-");
   if (CLI.Qcur == 1) {
     ExecQuery(CLI.Qstack[CLI.Qcur]);
-  } else if (SETT.format == F_simple) {
+  } else if (SETT.format == GG_F_SIMPLE) {
     ExecQueriesGroup((int[]){ 1 });
   } else {
     for (int i = 1; i <= CLI.Qcur; ++i) {

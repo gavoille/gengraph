@@ -74,18 +74,14 @@ DEBUGGER="lldb -o" ./gengraph.sh backtrace <ce qui fait planter>...
 
 ## Autres outils
 
-### Complétion pour Bash
+### Tester la complétion pour Bash
 
-Un programme est fourni pour avoir une complétion basique (noms de
-graphes, options de premier niveau et de deuxième niveau) avec Bash.
-Cette complétion peut être activée avec la commande suivante :
 ```
-source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt gengraph
+source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt ./gengraph.sh
 ```
 
-Le dernier paramètre est en fait facultatif : il indique le nom de la
-commande pour laquelle cette complétion doit être invoquée, par défaut
-`gengraph`.
+Le dernier paramètre est le nom de la commande pour laquelle la
+complétion doit être invoquée.
 
 Avec Zsh, les commandes suivantes devraient permettre au script de
 fonctionner :
@@ -93,11 +89,6 @@ fonctionner :
 autoload -U bashcompinit
 bashcompinit
 ```
-
-Il n’y a pas de procédure officielle pour installer la fonctionnalité
-(parce qu’elle n’est pas mature). Le bon dossier où la placer serait
-`$prefix/share/bash-completion` (sous-dossiers `completions` pour le
-script et `helpers` pour le programme).
 
 ### Travailler avec un seul fichier source
 

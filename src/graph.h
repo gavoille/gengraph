@@ -18,7 +18,8 @@ typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un l
 // graphe
 /* TODO : en vue de faire de GenGraph une bibliothèque, cette structure devrait être
    la plus légère possible et proposer différentes manières de lire le graphe :
-   fonction isAdj(i, j, data), fonction nextArc(data), listes d'adjacence, matrice d'adjacence, autres données... */
+   fonction isAdj(i, j, data), fonction nextArc(data), listes d'adjacence, matrice d'adjacence, autres données...
+   De plus, il faudrait se débarrasser des effets de bord dans cette structure. */
 typedef struct graph graph;
 struct graph {
   int n;      // nb de sommets, <0 si non défini

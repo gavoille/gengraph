@@ -35,7 +35,7 @@ void PrintGraphMatrix(graph const* G)
   int const n=G->n;
 
   NALLOCZ(int,M,n,0);
-  t=(SETT.format==F_smatrix);
+  t=(SETT.format==GG_F_SMATRIX);
 
   for(u=z=0;u<n;u++){
     if(t) z=u;

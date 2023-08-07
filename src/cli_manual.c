@@ -243,13 +243,20 @@ void print_header(FILE * input_file)
 }
 
 
-void print_manual(FILE * manual, int min_indent)
+void print_manual(FILE * manual, bool single_section)
 {
   parser_buf line;
   int nb_empty_lines = 0;
   long end_pos = ftell(manual);
-  while (fgets(line.s, BUF_LEN, manual) != NULL && (line.s[0] == '\n' || strspn(line.s, " .") >= min_indent)) {
+  bool first_heading = true;
+  while (fgets(line.s, BUF_LEN, manual) != NULL) {
     int indent = strspn(line.s, " "), heading_level = get_heading_level(line.s);
+    if (single_section && heading_level > 0) {
+      if (!first_heading) {
+        break;
+      }
+      first_heading = false;
+    }
     if (line.s[0] == '\n') {
       ++nb_empty_lines;
     } else {
@@ -295,22 +302,11 @@ void print_history(FILE * history)
 }
 
 
-void _print_manual_section(FILE * manual, long section_pos, bool only_heading)
-{
-  parser_buf line;
-  fseek(manual, section_pos, SEEK_SET);
-  fgets(line.s, BUF_LEN, manual);
-  int heading_level = get_heading_level(line.s);
-  print_heading(manual, heading_level, line.s);
-  if (!only_heading) {
-    print_manual(manual, heading_prefixes_len[heading_level] + 1);
-  }
-}
-
 void print_full_manual(FILE * manual, FILE * history)
 {
   print_header(manual);
-  print_manual(manual, 0);
+  printf("\n");
+  print_manual(manual, false);
   if (history != NULL) {
     printf("\n\n");
     print_history(history);

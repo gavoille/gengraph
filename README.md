@@ -72,28 +72,19 @@ DEBUGGER="lldb -o" ./gengraph.sh backtrace <what makes it crash>...
 
 ## Various tools
 
-### Bash completion
+### Testing Bash completion
 
-A program is provided to get basic completion (graph names, as well
-as first-level and second-level options) with Bash. This feature can
-be enabled with the following command:
 ```
-source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt gengraph
+source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt ./gengraph.sh
 ```
 
-The last parameter is actually optional: it specifies which command the
-completion should be invoked for, `gengraph` being the default.
+The last parameter is the command for which completion will be enabled.
 
 With Zsh, you shall enter the following commands first to make it work:
 ```
 autoload -U bashcompinit
 bashcompinit
 ```
-
-There is no official procedure to install the feature (because it is
-not mature enough). The correct folder to put it in would be
-`$prefix/share/bash-completion` (subfolders: `completions` for the
-script and `helpers` for the program).
 
 ### Working with a single source file
 

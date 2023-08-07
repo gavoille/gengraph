@@ -77,7 +77,7 @@ int main(int argc, cstring argv[])
     rewind(manual);
     while (fgets(line.s, BUF_LEN, manual) != NULL) {
       int heading_level = get_heading_level(line.s);
-      if (heading_level >= 3) {
+      if (heading_level >= 3 && line.s[heading_prefixes_len[heading_level]] != '#') {
         parser_buf option_buf = replace_all(line.s + heading_prefixes_len[heading_level], &remove_delimiters), option;
         trim_linefeed(option_buf.s);
         *get_hint_suffix(option_buf.s) = '\0';

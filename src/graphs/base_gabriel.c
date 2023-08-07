@@ -406,18 +406,11 @@ int sgabriel(query* Q)
   case QUERY_INIT:
     return gabriel(Q);
 
-  case QUERY_DOT:
-    VIEW.userdot.adj=sgabriel;
-    return 0;
-
   case QUERY_ADJ:;
     int const n=Q->param[0];
     double const dmax=Norme_dxy(Q,2,2); // distance max dans la surface [-1,-1]x[+1,+1]
     const point pi={Q->pos[Q->i].x,Q->pos[Q->i].y}; // pi=point i
     const point pj={Q->pos[Q->j].x,Q->pos[Q->j].y}; // pj=point j
-
-    //VIEW.userdot.i=i;
-    //VIEW.userdot.j=j;
 
     NALLOC(int,cj,SETT.XYsurfacesize+1);
     NALLOC(int,cz,SETT.XYsurfacesize+1);

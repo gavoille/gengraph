@@ -222,7 +222,8 @@ void GeneratorCore(query * Q)
   }
 
   int initialFormat = SETT.format;
-  if ((Q->genProd & GENPROD_OUTPUT) == 0) SETT.format = F_no;
+  if ((Q->genProd & GENPROD_OUTPUT) == 0) SETT.format = GG_F_NO;
+  else if (SETT.format == GG_F_AUTO) SETT.format = GG_F_SIMPLE;
 
   if (SETT.pos && Q->pos == NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
 
@@ -277,7 +278,7 @@ void GeneratorCore(query * Q)
 
 void ExecQuery(query * Q)
 {
-  if (Q->genMode == GENMODE_INITONLY && CHECK.mode == CHECK_NONE) {
+  if (Q->genMode == GENMODE_INITONLY && CHECK.mode == CHECK_NONE) { // affichage d'un graphe en mode INITONLY
     Q->genMode = GENMODE_LIST;
   }
   GeneratorCore(Q);

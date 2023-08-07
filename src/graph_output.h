@@ -8,17 +8,19 @@
 #define QueryOut(Q, step) (Q->code = QUERY_##step, Out(Q)) // semblable à QueryCall()
 
 
-// codes pour les formats de sortie possibles
+// codes pour les formats de sortie possibles (-format)
 enum {
-  F_simple, // format par défaut, dit aussi standard ou simple (liste d'arêtes)
-  F_list,
-  F_matrix,
-  F_smatrix,
-  F_dot,
-  F_userdot,
-  F_html,
-  F_xy,
-  F_no,
+  GG_F_AUTO,
+  GG_F_NO,
+
+  GG_F_SIMPLE, // format par défaut, dit aussi standard ou simple (liste d'arêtes)
+  GG_F_LIST,
+  GG_F_MATRIX,
+  GG_F_SMATRIX,
+  GG_F_XY,
+
+  GG_F_DOT,
+  GG_F_HTML,
 };
 
 
@@ -48,12 +50,6 @@ typedef struct {
       attr,         // attribut via -dot attr "..."
       format;       // type dans -format dot-<type>
   } dot;
-
-  struct { // pour définir une arête avec Out(i,j) sous le format F_userdot
-    adjacency_t * adj; // nom de la fonction d'adjacence
-    int i, j;          // dernière arête calculée par adj(i,j)
-    void * ptr;        // informations permettant d'afficher le dessin de l'arête i-j
-  } userdot;
 } view_settings;
 
 extern view_settings VIEW;

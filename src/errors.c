@@ -34,12 +34,6 @@ void Error(int errorCode, ...)
       "composant n° %d « ``%s`` » invalide dans le sélecteur d'entiers.",
     [GGERR_INVALID_PROBA] =
       "la probabilité devrait être dans l'intervalle [0 ; 1].",
-    [GGERR_INVALID_ROUTING_SCHEME] =
-      "schéma de routage non reconnu : ``%s``.",
-    [GGERR_INVALID_HASH_FUNCTION] =
-      "fonction de hachage non reconnue : ``%s``.",
-    [GGERR_INVALID_SCENARIO] =
-      "scénario non reconnu : ``%s``.",
     [GGERR_INVALID_POLYGON_SIDES] =
       "nombre de côtés du polygone incorrect.",
     [GGERR_INVALID_VARIANT_NUM] =
@@ -62,8 +56,6 @@ void Error(int errorCode, ...)
       "nom ou identifiant de sommet trop grand.",
     [GGERR_NONINJECTIVE_REL_C] =
       "il faut C⁻¹ injective, soit aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i.",
-    [GGERR_FOR_CHECK_NOT_FOR_ALGO] =
-      "``-algo %s`` n'existe pas, cet algorithme ne peut être exécuté qu'avec ``-check``.",
     [GGERR_NEGATIVE_ID] =
       "les identifiants doivent être des entiers positifs (``%d`` fourni).",
     [GGERR_NO_MATCHING_QUERY] =

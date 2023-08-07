@@ -177,28 +177,31 @@ bool ParseMiscOptions(void)
       strcpy(COLOR.paramPal, paramPal);
     } CASE_ARG("list") {
       SETT.vColor |= VCOLOR_LIST;
-      SETT.format = F_dot;
+      SETT.format = GG_F_DOT;
     } else {
       FatalError(GGERR_UNKNOWN_SUBOPTION, "-vcolor", CLI.curArg);
     }
 
   } CASE_ARG("-format") {
-    #define fmt(f) [F_##f] = #f
-    int format = str_pos_in(NextArg("type"),
-        { fmt(simple), fmt(xy), fmt(no), fmt(dot), fmt(userdot), fmt(html), fmt(matrix), fmt(smatrix), fmt(list) });
-    #undef fmt
-    if (format >= 0) {
-      SETT.format = format;
-      if (format == F_userdot || format == F_html) {
-        SETT.width = 1;
-      }
-    } CASE_ARG_IN("simple", "default", "classic", "edges") {
-      SETT.format = F_simple;
-    } else if (has_prefix(CLI.curArg, "dot-")) {
-      SETT.format = F_dot;
+    cstring type = NextArg("type");
+    char upperType[strlen(type) + 1];
+    for (int i = 0; type[i] != '\0'; ++i) {
+      upperType[i] = toupper(type[i]);
+    }
+    upperType[ARRAY_SIZE(upperType) - 1] = '\0';
+    #define FMT(f) [GG_F_##f] = #f
+    SETT.format = str_pos_in(upperType,
+        { FMT(AUTO), FMT(SIMPLE), FMT(XY), FMT(NO), FMT(DOT), FMT(HTML), FMT(MATRIX), FMT(SMATRIX), FMT(LIST) });
+    #undef FMT
+    VIEW.dot.format = NULL;
+    if (SETT.format >= 0) {
+    } else if (str_pos_in(upperType, { "STANDARD", "DEFAULT", "CLASSIC", "EDGES" }) >= 0) {
+      SETT.format = GG_F_SIMPLE;
+    } else if (has_prefix(upperType, "DOT-")) {
+      SETT.format = GG_F_DOT;
       VIEW.dot.format = CLI.curArg + STRING_LEN("dot-");
-    } CASE_ARG("vertex") {
-      SETT.format = F_list;
+    } else if (streq(upperType, "VERTEX")) {
+      SETT.format = GG_F_LIST;
       NextArg("i", "%d", &SETT.vertex0);
     } else {
       FatalError(GGERR_UNKNOWN_SUBOPTION, "-format", CLI.curArg); // le format n'a pas été trouvé
@@ -313,6 +316,7 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void
   if (CLI.Qcur < 1) { // avant d'écrire dans un fichier, on vérifie qu'on a vraiment un graphe
     FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
   }
+  int prevFormat = GuessFormat(filename);
   int oldStdout = streq(filename, "-") ? STDOUT_FILENO : dup(STDOUT_FILENO);
   if (oldStdout != STDOUT_FILENO) {
     fflush(stdout);
@@ -331,6 +335,7 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void
     dup2(oldStdout, STDOUT_FILENO); // le fichier d'origine de la sortie standard reprend son rôle
     close(oldStdout);
   }
+  SETT.format = prevFormat;
 }
 
 void ExecQueriesShift(void * arg)
@@ -378,6 +383,43 @@ void ExecQueriesGroup(void * arg)
   CLI.Qcur = firstQ - 1;
 }
 
+
+int GuessFormat(cstring filename)
+/*
+  Enregistre dans SETT.format et éventuellement VIEW.dot.format le format
+  correspondant au nom de fichier donné, si le format défini est « auto ».
+  Renvoie le précédent format pour faciliter son rétablissement.
+*/
+{
+  if (SETT.format == GG_F_AUTO) {
+    cstring lastDot = strrchr(filename, '.');
+    if (lastDot == NULL) {
+      SETT.format = GG_F_SIMPLE;
+    } else {
+      char ext[strlen(lastDot)];
+      strcpy(ext, lastDot + 1);
+      for (char * c = ext; *c != '\0'; ++c) *c = tolower(*c);
+      if (streq(ext, "txt") || streq(ext, "edges") || streq(ext, "gg")) {
+        SETT.format = GG_F_SIMPLE;
+      } else if (streq(ext, "list")) {
+        SETT.format = GG_F_LIST;
+      } else if (streq(ext, "mat")) {
+        SETT.format = GG_F_MATRIX;
+      } else if (streq(ext, "smat")) {
+        SETT.format = GG_F_SMATRIX;
+      } else if (streq(ext, "pos") || streq(ext, "xy")) {
+        SETT.format = GG_F_XY;
+      } else if (streq(ext, "html") || streq(ext, "htm")) {
+        SETT.format = GG_F_HTML;
+      } else {
+        SETT.format = GG_F_DOT;
+        VIEW.dot.format = streq(ext, "dot") || streq(ext, "gv") ? NULL : ext;
+      }
+    }
+    return GG_F_AUTO;
+  }
+  return SETT.format;
+}
 
 void OpenFile(cstring filePath)
 /* Essaie d'ouvrir un fichier avec le logiciel configuré par l'utilisateur. */
@@ -478,22 +520,14 @@ bool ParseStackOptions(void)
   // Raccourcis
   } CASE_ARG_IN("-visu", "-visu-as") { // -format dot-<ext> -output <fichier>.<ext> -quit && open <fichier>.<ext>
     cstring filename = CLI.curArg[STRING_LEN("-visu")] == '\0' ? getenv("GENGRAPH_VISU") : NextArg("fichier");
-    if (filename == NULL) filename = "g.pdf";
+    if (filename == NULL) filename = "gengraph-visu.pdf";
     if (CLI.curArgNum + 1 < CLI.argc) {
       CustomWarning("les paramètres après « -visu » ou « -visu-as <fichier> » ne sont pas traités.");
     }
-    cstring lastDot = strrchr(filename, '.');
-    char ext[strlen(filename) + 1];
-    strcpy(ext, lastDot == NULL ? filename : lastDot + 1);
-    for (int i = 0; ext[i]; ++i) ext[i] = tolower(ext[i]);
-    if (streq(ext, "html") || streq(ext, "htm")) SETT.format = F_html;
-    else {
-      if (SETT.format != F_userdot) SETT.format = F_dot;
-      VIEW.dot.format = streq(ext, "dot") ? NULL : ext;
-    }
+    SETT.format = GG_F_AUTO;
+    GuessFormat(filename);
     ExecQueryWrapped(filename, NULL, NULL);
     OpenFile(filename);
-    VIEW.dot.format = NULL;
 
   } CASE_ARG("-maincc") { // -algo maincc -fast
     CHECK.mode = CHECK_MAINCC;

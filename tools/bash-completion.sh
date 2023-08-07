@@ -1,11 +1,6 @@
-# À exécuter avec :
-#   source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt
-
-GENGRAPH_COMPLETION_HELPER="$1 $2"
-
-gengraph_completion() {
+_gengraph_complete() {
   export COMP_LINE COMP_POINT
-  readarray -t COMPREPLY < <($GENGRAPH_COMPLETION_HELPER)
+  readarray -t COMPREPLY < <("$_GENGRAPH_COMPLETE_HELPER" "$_GENGRAPH_MANUAL")
   if [[ "${COMPREPLY[0]::2}" = "- " ]]; then
     curArgBeg=${COMPREPLY[0]:2}
     unset COMPREPLY[0]
@@ -13,4 +8,7 @@ gengraph_completion() {
   fi
 }
 
-complete -o filenames -o bashdefault -F gengraph_completion "${3:-gengraph}"
+complete -o filenames -o bashdefault -F _gengraph_complete "${3:-gengraph}"
+
+_GENGRAPH_COMPLETE_HELPER="$1"
+_GENGRAPH_MANUAL="$2"

@@ -1284,18 +1284,17 @@ OPTIONS
 ....  ``-visu-as <fichier>``
 ....  ``-visu``
 
-         Enregistre le graphe dans ``fichier``, en utilisant l'extension
-         pour déterminer le format à utiliser, qui peut être soit
-         ``html``, soit ``dot``, soit un dérivé de ``dot`` (voir
-         [[``-format``]]).
+         Enregistre le graphe dans ``fichier`` et essaie de l'ouvrir.
+         Le format est forcément déterminé par l'extension comme avec
+         ``[[-format]] auto``.
 
-         De plus, le fichier est ouvert (la variable d'environnement
-         ``FILE_OPENER`` peut être définie pour déterminer le programme
-         auquel fournir le chemin vers le fichier), et les paramètres
-         suivants sur la ligne de commande ne sont pas traités.
+         La variable d'environnement ``FILE_OPENER`` peut être définie
+         pour déterminer le programme auquel fournir le chemin vers le
+         fichier une fois qu'il est écrit.
 
          Avec ``-visu``, le nom du fichier est déterminé par la variable
-         d'environnement ``GENGRAPH_VISU``, ou par défaut ``g.pdf``.
+         d'environnement ``GENGRAPH_VISU``, ou par défaut
+         ``gengraph-visu.pdf``.
 
    RÉGLAGES COMMUNS
 
@@ -1709,11 +1708,13 @@ OPTIONS
             K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
 
 ....  ``-format <type>``
-....  -format simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|userdot|html|xy|no ....
+....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|html|xy|no ....
 
          Spécifie le format de sortie. Les valeurs possibles pour ``type``
          sont :
 
+         • ``auto`` (par défaut) : essaie de déterminer le type en fonction
+           de l'extension ;
          • ``simple``, ``standard``, ``default``, ``classic`` ou ``edges`` :
            format par défaut (voir la section [[LE FORMAT PAR DÉFAUT]]),
            c'est en principe le plus compact ;
@@ -1724,7 +1725,6 @@ OPTIONS
          • ``dot`` : format de Graphviz, proche du format simple ;
          • ``dot-<type>`` : format ``type`` obtenu par génération du DOT
            puis conversion avec le programme ``dot`` de Graphviz ;
-         • ``userdot`` : /'/à documenter/'/ ;
          • ``html`` : document HTML dynamique utilisant vis.js
            (cf. [[[http://visjs.org/]]]) ;
          • ``xy`` : positions X,Y qui ont été utilisées pour le graphe
@@ -1732,10 +1732,21 @@ OPTIONS
          • ``no`` : ne rien afficher, à utiliser en combinaison avec
            [[``-header``]] ou [[``-check``]].
 
-         Les formats matrix/smatrix/list/vertex nécessitent de stocker
-         le graphe en mémoire, donc nécessitent un espace en O(n+m), alors
-         que le graphe est généré à la volée pour les formats simple,
-         DOT et HTML.
+         Le choix ``auto`` conduit à utiliser le format simple pour la
+         sortie standard et les fichiers sans extension. Si une extension
+         est définie (avec par exemple [[``-output``]] ou [[``-visu``]]),
+         le mappage est le suivant (en ignorant la casse) :
+         • ``.txt``, ``.edges`` ou ``.gg`` : format simple ;
+         • ``.list``, ``.mat`` ou ``.smat`` : format ``list``, ``matrix``
+           ou ``smatrix`` ;
+         • ``.xy`` ou ``.pos`` : format ``xy`` ;
+         • ``.dot`` ou ``.gv`` : format ``dot`` ;
+         • ``.htm`` ou ``.html`` : format ``html`` ;
+         • autre : format ``dot-<type>``.
+
+         Les formats ``matrix``/``smatrix``/``list``/``vertex``
+         nécessitent de stocker le graphe en mémoire, donc requièrent un
+         espace en O(n+m).
 
          Le format HTML requiert les fichiers ``vis.min.js`` et ``vis.min.css``.
          Ils sont cherchés dans le répertoire du document ainsi que dans un
@@ -3559,6 +3570,10 @@ GRAPHES
          croisements d'arêtes apparaissent). C'est un sous-graphe du
          graphe de Delaunay. Son étirement est non borné.
 
+....  ''sgabriel n''
+
+         /'/À documenter./'/
+
 ....  ''rng n''
 
          Graphe du proche voisinage (Relative Neighborhood Graph).
@@ -3567,7 +3582,7 @@ GRAPHES
          aucun point k tel que max{d(k,i),d(k,j)} < d(i,j) où d est la
          distance (L2 par défaut, voir -norm). Dit autrement, la "lune"
          définie par i et j doit être vide. Ce graphe est planaire et
-         connexe. C'est un sous-graphe du graphe de Gabriel.
+         connexe. C'est un sous-graphe du graphe ''gabriel''.
 
 ....  ''knng n k''
 

@@ -2,7 +2,6 @@ BINDIR := _build
 SRC := $(shell find src/ -name '*.c' | sort)
 SRCSUBDIRS := $(shell find src/ -type d -printf '%P\n')
 MANUAL := MANUAL.txt CHANGELOG.txt
-OBJ = $(SRC:src/%.c=$(OBJDIR)/%.o)
 DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
 
 DEPPROG := _build/tools/dependencies
@@ -20,6 +19,7 @@ else
 	OBJDIR := _build/obj/debug
 	CFLAGS += -Og -g
 endif
+OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
 
 PREFIX := /usr
 pkgname := gengraph
@@ -32,6 +32,7 @@ docdir := $(datarootdir)/doc/$(pkgname)/
 # Non-standard
 binpath := $(bindir)/$(pkgname)
 ourdatadir := $(datadir)/$(pkgname)/
+completion = $(if $(portable_install),,bash)
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
@@ -121,7 +122,7 @@ install: all
 	cEsc() {
 		echo -n "$$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
 	}
-	$(call shEsc,binpath) $(call shEsc,ourdatadir) $(call shEsc,docdir)
+	$(call shEsc,binpath) $(call shEsc,datarootdir) $(call shEsc,ourdatadir) $(call shEsc,docdir)
 	$(call shEsc,DESTDIR) PWD='$(subst ','\'',$(CURDIR))'
 	echo
 	if [ ! "$(if $(portable_install),y,)" -a "`printf '%.1s%.1s%.1s' "$$binpath" "$$ourdatadir" "$$docdir"`" != /// ]; then
@@ -156,6 +157,7 @@ install: all
 	echo "   _build/gengraph --> $$binpath"
 	echo "   Data ($(MANUAL)) --> $$ourdatadir"
 	echo "   Documentation ($$docFiles) --> $$docdir"
+	echo "   Completion: $(if $(filter bash,$(completion)),Bash ($$datarootdir/bash-completion),none)"
 	echo "   Use relative paths from program (portable install): $(if $(portable_install),yes,no)"
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
@@ -174,20 +176,29 @@ install: all
 			cp $(MANUAL) "$$DESTDIR$$ourdatadir"
 		mkdir -p "$$DESTDIR$$docdir" &&
 			cp $$docFiles "$$DESTDIR$$docdir"
+		if [ "$(if $(filter bash,$(completion)),yes)" ]; then
+			folder="$$DESTDIR$$datarootdir/bash-completion"
+			mkdir -p "$$folder/completions" "$$folder/helpers"
+			cp _build/tools/bash-completion "$$folder/helpers/gengraph"
+			cp tools/bash-completion.sh "$$folder/completions/gengraph"
+			echo >> "$$folder/completions/gengraph" "_GENGRAPH_COMPLETE_HELPER='$$folder/helpers/gengraph'"
+			echo >> "$$folder/completions/gengraph" "_GENGRAPH_MANUAL='$$DESTDIR$$ourdatadir/MANUAL.txt'"
+		fi
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as one of these:"
 		echo "   $(MAKE) install prefix=~/.local"
-		echo "   $(MAKE) install DESTDIR=gengraph_portable portable_install=yes_please prefix=."
+		echo "   $(MAKE) install DESTDIR=gengraph_portable portable_install=yes_please \\"
+		echo "      prefix=. completion=bash"
 		echo "   $(MAKE) install DESTDIR=gengraph_portable portable_install=oh_yes_again \\"
 		echo "      binpath=gengraph ourdatadir=. docdir=."
-		echo "   $(MAKE) install DESTDIR=some_other_root"
+		echo "   $(MAKE) install DESTDIR=some_other_root completion="
 		echo "   $(MAKE) install -e"
 	fi
 	echo
 
 uninstall:
-	$(call shEsc,binpath) $(call shEsc,ourdatadir) $(call shEsc,docdir)
+	$(call shEsc,binpath) $(call shEsc,datarootdir) $(call shEsc,ourdatadir) $(call shEsc,docdir)
 	$(call shEsc,DESTDIR)
 	echo
 	echo "Uninstallation configuration:"
@@ -195,6 +206,7 @@ uninstall:
 	echo "   Remove $$binpath"
 	echo "   Remove directory $$ourdatadir"
 	echo "   Remove directory $$docdir"
+	$(if $(filter bash,$(completion)),,false &&) echo "   Remove $$datarootdir/bash-completion/{completions,helpers}/gengraph"
 	echo -n "Proceed [y/N]? "
 	confirm=`head -1`
 	echo
@@ -202,6 +214,9 @@ uninstall:
 		$(RM) "$$DESTDIR$$binpath"
 		$(RM) -r "$$DESTDIR$$ourdatadir"
 		$(RM) -r "$$DESTDIR$$docdir"
+		$(if $(filter bash,$(completion)),,false &&)
+			$(RM) "$$DESTDIR$$datarootdir/bash-completion/completions/gengraph" \
+				"$$DESTDIR$$datarootdir/bash-completion/helpers/gengraph"
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"

@@ -481,11 +481,13 @@ HISTORIQUE
         [[``-discard``]], [[``-dup``]], [[``-forget-ids``]], [[``-gen[c]``]],
         [[``-id``]], [[``-n-times``]], [[``-print``]], [[``-quit``]],
       • Restauration des options [[``-star``]] et [[``-apex``]] désactivées
-        depuis la v4.5.
+        depuis la [[v4.5]].
       • Suppression de l'option ``-shift`` (rendue obsolète par ''sum*'' et
         ``-output-sum``).
 
       Formats :
+      • Nouvelles options : ``[[-format]] auto``, [[``-output``]],
+        [[``-output-group``]], [[``-output-sum``]], [[``-visu-as``]].
       • ''load'' lit maintenant correctement tous les graphes sur l'entrée
         standard. De plus, le nouveau graphe ''load-str'' permet de charger
         un graphe depuis sa description au format simple donnée directement
@@ -494,19 +496,14 @@ HISTORIQUE
              gengraph load-str "0-1-(2 3) 4-5"
       • Des groupes de graphes peuvent être directement chargés avec
         ''load+'' et ''load-str+''.
-      • Nouvelles options pour l'écriture de graphes : [[``-output``]],
-        [[``-output-group``]], [[``-output-sum``]].
       • Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
       • Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a de nouveaux alias :
         ``simple``, ``default``, ``classic`` et ``edges``.
       • De nouveaux sucres sont pris en charge pour la lecture de graphes
         au format simple (``i-*``, ``i->*`` et ``*->i``).
-      • L'option [[``-visu``]] ouvre automatiquement le fichier généré, et
-        utilise une variable d'environnement pour déterminer son nom.
-        L'option ``[[-visu-as]] <fichier>`` permet de définir ce nom plus
-        facilement. L'option ``-visuh`` est supprimée ; utiliser
-        ``[[-visu-as]] g.html`` à la place.
+      • Les options ``-visu`` et ``-visuh`` sont supplantées par
+        ``-format auto``, ``-output``, [[``-visu``]] et [[``-visu-as``]].
 
       Dépôt :
       • Création d'un dépôt Git du projet.

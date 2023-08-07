@@ -94,6 +94,7 @@ typedef struct {
 } rs_hdlbr_tables;
 
 
+// pour SCENARIO.mode
 enum {
   SC_NONE,
   SC_ALL,

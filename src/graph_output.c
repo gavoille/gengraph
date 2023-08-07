@@ -2,7 +2,6 @@
 #include "settings.h"
 #include "graph_adjacency.h"
 #include "graph_conv.h"
-#include "check.h"
 #include "color.h"
 #include "cli.h"
 
@@ -130,7 +129,7 @@ static string VertexName(query* Q, int i, bool asLabel)
   Modifie : Q->i, Q->code, Q->name
 */
 {
-  if (SETT.format == F_simple) asLabel = true;
+  if (SETT.format == GG_F_SIMPLE) asLabel = true;
   if (i < Q->n) { // sommet du graphe initial
     sprintf(Q->name, "%d", GRAPH.V == NULL ? i : GRAPH.V[i]); // par défaut name="GRAPH.V[i]"
     if (asLabel) {
@@ -141,6 +140,7 @@ static string VertexName(query* Q, int i, bool asLabel)
       }
     }
   } else { // sommet non présent dans le graphe initial (-star...)
+    assert(i < Q->n + GRAPH.NEXTRA);
     sprintf(Q->name, asLabel && abs(SETT.label) == 1 ? "+%d" : "%d", i - Q->n + GRAPH.NF + SETT.shift);
   }
   return Q->name;
@@ -378,7 +378,7 @@ static void OutDotEnd(query* Q)
     }
   }
 
-  printf("}\n"); // si F_dot on ferme le "}"
+  printf("}\n");
   if(SETT.header) Header(HEADER_EDGES); // affiche les arêtes
   if (VIEW.dot.format!=NULL) ClosePipe(out.pipeInfo);
 }
@@ -482,7 +482,7 @@ void Out(query* Q)
     // initialise la procédure de sortie
     //------------------------------------
 
-    if (SETT.format == F_matrix || SETT.format == F_smatrix || SETT.format == F_list ||
+    if (SETT.format == GG_F_MATRIX || SETT.format == GG_F_SMATRIX || SETT.format == GG_F_LIST ||
           // ces trois formats ont besoin que le graphe soit stocké en mémoire
         (SETT.vColor & VCOLOR_FUNCS) >= VCOLOR_DEGM || SETT.vColor == VCOLOR_LIST) {
       Q->genProd |= GENPROD_MEM;
@@ -496,24 +496,18 @@ void Out(query* Q)
     }
 
     switch (SETT.format) {
-    case F_simple:
+    case GG_F_SIMPLE:
       if(SETT.header) Header(HEADER_BASE);
       out.sep1 = "";
       out.sep2 = " ";
       out.sepe = Q->directed ? "->" : "-";
       break;
 
-    case F_userdot:
-      VIEW.userdot.i = VIEW.userdot.j=-1;
-      VIEW.userdot.adj = NULL;
-      VIEW.userdot.ptr = NULL;
-      // puis pareil que F_dot (attribut [[fallthrough]] de C23)
-
-    case F_dot:
+    case GG_F_DOT:
       OutDotInit(Q);
       break;
 
-    case F_html:
+    case GG_F_HTML:
       OutHtmlInit(Q);
       break;
     }
@@ -531,32 +525,31 @@ void Out(query* Q)
     }
 
     switch(SETT.format){
-    case F_simple:
+    case GG_F_SIMPLE:
       if(out.cpt>0) printf("%s\n",out.sep1); // newline si fini avant la fin de ligne
       if(SETT.header) Header(HEADER_EDGES);
       break;
 
-    case F_userdot:
-    case F_dot:
+    case GG_F_DOT:
       OutDotEnd(Q);
       break;
 
-    case F_no:
+    case GG_F_NO:
       if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
       break;
 
-    case F_list:
+    case GG_F_LIST:
       if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
       PrintGraphList(GRAPH.GF);
       break;
 
-    case F_matrix:
-    case F_smatrix:
+    case GG_F_MATRIX:
+    case GG_F_SMATRIX:
       if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
       PrintGraphMatrix(GRAPH.GF);
       break;
 
-    case F_xy:{
+    case GG_F_XY:{
       if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->pos par défaut, soit 6 digits
       if(Q->pos==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
@@ -575,7 +568,7 @@ void Out(query* Q)
       }
     } break;
 
-    case F_html:
+    case GG_F_HTML:
       OutHtmlEnd(Q);
       break;
 
@@ -602,9 +595,13 @@ void Out(query* Q)
 
     switch(SETT.format){
 
-    case F_simple:
-    case F_dot:
-      if(j<0 || i!=out.last) printf("%s%s",(out.cpt==0)?"":out.sep2,VertexName(Q,i,false));
+    // si format matrix, smatrix, etc., ne rien faire, c'est fait par QUERY_END
+
+    case GG_F_SIMPLE:
+    case GG_F_DOT:
+      if(j<0 || i!=out.last){
+        printf("%s%s",(out.cpt==0)?"":out.sep2,VertexName(Q,i,false));
+      }
       out.last=j; // si i=out.last, alors affiche -j ou ->j. Si j<0 alors out.last<0
       if(j>=0) printf("%s%s",out.sepe,VertexName(Q,j,false));
       if(++out.cpt==SETT.width){
@@ -612,19 +609,8 @@ void Out(query* Q)
         printf("%s\n",out.sep1);
       }
       break;
-      // si format matrix, smatrix etc., ne rien faire, c'est fait par QUERY_END
 
-    case F_userdot: // NB: ici on suppose que SETT.width=1
-      if(j<0) printf("%s%s\n",VertexName(Q,i,false),out.sep1); // sommet isolé
-      else{
-        Q->code=QUERY_DOT;
-        if((VIEW.userdot.i!=i)||(VIEW.userdot.j!=j)) VIEW.userdot.adj(Q); // l'arête n'a pas été calculée
-        // ici l'arête i-j vient d'être calculée, il reste à la dessiner
-        VIEW.userdot.adj(Q);
-      }
-      break;
-
-    case F_html: // NB: ici on suppose que SETT.width=1
+    case GG_F_HTML:
       printf("  { from: %d, to: %d },\n",i,j);
       break;
 

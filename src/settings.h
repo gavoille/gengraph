@@ -39,7 +39,7 @@ typedef struct {
   bool XYzero; // vrai ssi il faut ajouter le point (0,0) en rouge pour le format dot
   bool XYborder; // vrai ssi il faut ajouter un bord pour le format dot
   int Xmesh, Ymesh; // dimension de la grille pour l'option -xy mesh
-  double XYvsize; // facteur d'échelle pour la taille des sommets dans F_dot
+  double XYvsize; // facteur d'échelle pour la taille des sommets
   int XYseedk;  // nombre de graînes pour génération des points
   double XYpower; // exposant pour la loi puissance de la génération des points
   double * xSeed, * ySeed; // tableaux de doubles pour les graines

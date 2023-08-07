@@ -206,7 +206,8 @@ void HelpOnSection(void)
 found:
   ioctl(STDOUT_FILENO, TIOCGWINSZ, &win_size);
   printf("\n");
-  print_manual_section(manual, lastHeadingPos);
+  fseek(manual, lastHeadingPos, SEEK_SET);
+  print_manual(manual, true);
   printf("\n");
   fclose(manual);
 }
@@ -276,12 +277,15 @@ void HelpAPropos(void)
       for (headingLevel = 3; headingLevel < heading_levels_nb && lastHeadingPos[headingLevel + 1] >= 0; ++headingLevel) {
         if (!alreadyShown[headingLevel]) {
           printf("\n");
-          print_manual_section(manual, lastHeadingPos[headingLevel], true);
+          fseek(manual, lastHeadingPos[headingLevel], SEEK_SET);
+          fgets(line.s, BUF_LEN, manual);
+          print_heading(manual, headingLevel, line.s);
           alreadyShown[headingLevel] = true;
         }
       }
       printf("\n");
-      print_manual_section(manual, lastHeadingPos[headingLevel]);
+      fseek(manual, lastHeadingPos[headingLevel], SEEK_SET);
+      print_manual(manual, true);
       ++nbFound;
       lastHeadingPos[headingLevel] = -1;
     }
@@ -355,7 +359,7 @@ void ListInstructions(int mode)
       printf(headingLevel == 1 ? "\n\n" : "\n");
       print_heading(manual, headingLevel, line.s);
       if (pos == optionsStartPos) {
-        printf("\n   %d options (de premier niveau).\n", nbOptions);
+        printf("\n   %d options de premier niveau.\n", nbOptions);
       } else if (pos == graphsStartPos) {
         printf("\n   %d classes de graphes.\n", nbGraphs);
       }

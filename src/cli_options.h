@@ -49,6 +49,7 @@ bool ParseQueryMiscOptions(query * Q);
 bool ParseStackOptions(void);
 
 void ExecQueriesGroup(void * arg);
+int GuessFormat(cstring filename);
 
 // main.c
 void ParseArgs(int begin, int end);

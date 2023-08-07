@@ -91,9 +91,10 @@ void print_heading(FILE * input_file, int level, long pos_in_file, cstring base_
   parser_buf line;
   fseek(input_file, pos_in_file, SEEK_SET);
   while (fgets(line.s, BUF_LEN, input_file) != NULL && has_prefix(line.s, prefix) && none_of(line.s[prefix_len], " .") &&
-      *get_hint_suffix(line.s) == '\0') {
+      (*get_hint_suffix(line.s) == '\0' || line.s[prefix_len] == '#')) {
     trim_linefeed(line.s);
-    parser_buf id_in_buf = replace_all(line.s + prefix_len, &remove_delimiters), id_out_buf;
+    parser_buf id_in_buf = replace_all(line.s + prefix_len + (line.s[prefix_len] == '#' ? 1 : 0), &remove_delimiters),
+      id_out_buf;
     OptionCasesState state = { id_in_buf.s, id_out_buf.s, .canonical = true, .spaces2us = true };
     while (get_option_case(&state)) {
       parser_buf id = escape_html(id_out_buf.s);
