@@ -2,6 +2,18 @@
 #include "../graph_adjacency.h"
 
 
+static int NameOrNumber(string name, query * Q, int i)
+{
+  Q->i = i;
+  if (QueryCall(Q, NAME) == 0) {
+    strcpy(name, Q->name);
+  } else {
+    sprintf(name, "%d", i);
+  }
+  return 0;
+}
+
+
 static void MarkAllAccessible(graph const * G, bool * acc, int u)
 {
   acc[u] = true;
@@ -26,13 +38,13 @@ int graphop_accessible(query * Q)
   case QUERY_INIT: {
     int k = Q->param[0];
     if (graphopaux(Q) != 0) return 1;
-    if (QueryCall(subQ, GRAPH) != 0) {
-      if (Q->error != GGERR_NOTHING) return 1;
-      FatalError(GGERR_NO_FAST_VARIANT, subQ->gName);
-    }
     for (int pi = 1; pi <= k; ++pi) {
       if (Q->param[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param[0]);
       if (Q->param[pi] >= subQ->n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+    }
+    if (QueryCall(subQ, GRAPH) != 0) {
+      if (Q->error != GGERR_NOTHING) return 1;
+      FatalError(GGERR_NO_FAST_VARIANT, subQ->gName);
     }
     if (!Q->directed) MakeGraphSym(subQ->G);
     NALLOC0(bool, acc, subQ->n);
@@ -50,19 +62,13 @@ int graphop_accessible(query * Q)
     free(acc);
     REALLOC(vMap, Q->n);
     Q->G = ExtractSubgraph(subQ->G, vMap, Q->n, 0);
+    free_graph(subQ->G), subQ->G = NULL;
     INIT_OPTIM(.vMap = vMap);
     break;
   }
 
-  case QUERY_NAME: {
-    int * vMap = ((struct optim *)Q->data)->vMap;
-    subQ->i = vMap[Q->i];
-    if (QueryCall(subQ, NAME) != 0) {
-      sprintf(Q->name, "%d", vMap[Q->i]);
-    }
-    strcpy(Q->name, subQ->name);
-    return 0;
-  }
+  case QUERY_NAME:
+    return NameOrNumber(Q->name, subQ, ((struct optim *)Q->data)->vMap[Q->i]);
 
   case QUERY_END:
     graphopaux(Q);
@@ -70,4 +76,94 @@ int graphop_accessible(query * Q)
   }
 
   return loaded(Q);
+}
+
+
+int graphop_maincc(query * Q)
+{
+  query * subQ = Q->Qparam[0];
+
+  switch (Q->code) {
+  case QUERY_INIT: {
+    if (graphopaux(Q) != 0) return 1;
+    NALLOC0(int, ufData, subQ->n * 2);
+    int * ufParent = ufData,
+      * ufHeight = ufData + subQ->n;
+    for (int u = 0; u < subQ->n; ++u) ufParent[u] = u;
+    int * vMap;
+    if (Q->genMode != GENMODE_MATRIX) {
+      if (QueryCall(subQ, GRAPH) != 0) {
+        if (Q->error != GGERR_NOTHING) return 1;
+        FatalError(GGERR_NO_FAST_VARIANT, subQ->gName);
+      }
+      for (int i = 0; i < subQ->n; ++i) {
+        for (int a = 0; a < subQ->G->d[i]; ++a) {
+          int pi = UF_Find(i, ufParent), pj = UF_Find(subQ->G->L[i][a], ufParent);
+          if (pi != pj) {
+            UF_Union(pi, pj, ufParent, ufHeight);
+          }
+        }
+      }
+    } else {
+      for (int i = 0; i < subQ->n; ++i) {
+        for (int j = Q->directed ? 0 : i + 1; j < subQ->n; ++j) {
+          int pi = UF_Find(i, ufParent), pj = UF_Find(j, ufParent);
+          if (pi != pj) {
+            subQ->i = i, subQ->j = j;
+            QueryCall(subQ, ADJ);
+            if (subQ->a != 0) {
+              UF_Union(pi, pj, ufParent, ufHeight);
+            }
+          }
+        }
+      }
+    }
+    int * ccSize = ufHeight;
+    memset(ccSize, 0, subQ->n * sizeof(*ccSize));
+    int ccNum = 0;
+    Q->n = 0;
+    for (int i = 0; i < subQ->n; ++i) {
+      int pi = UF_Find(i, ufParent);
+      ++ccSize[pi];
+      if (ccSize[pi] > Q->n) {
+        Q->n = ccSize[pi];
+        ccNum = pi;
+      }
+    }
+    ALLOC(vMap, Q->n);
+    int u = 0;
+    for (int i = 0; i < subQ->n; ++i) {
+      if (UF_Find(i, ufParent) == ccNum) {
+        vMap[u] = i;
+        ++u;
+      }
+    }
+    free(ufData);
+    if (Q->genMode != GENMODE_MATRIX) {
+      Q->G = ExtractSubgraph(subQ->G, vMap, Q->n, 0);
+      free_graph(subQ->G), subQ->G = NULL;
+    }
+    Q->data = vMap;
+    break;
+  }
+
+  case QUERY_ADJ: {
+    int * vMap = Q->data;
+    subQ->i = vMap[Q->i], subQ->j = vMap[Q->j];
+    QueryCall(subQ, ADJ);
+    RET_a(subQ->a);
+  }
+
+  case QUERY_GRAPH:
+    return Q->G == NULL ? 1 : 0;
+
+  case QUERY_NAME:
+    return NameOrNumber(Q->name, subQ, ((int *)Q->data)[Q->i]);
+
+  case QUERY_END:
+    graphopaux(Q);
+    break;
+  }
+
+  return 1;
 }

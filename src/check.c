@@ -36,8 +36,10 @@ void Check(query const* Q)
   }break;
 
   case CHECK_MAINCC:{
-    if(!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, GetCurInstrStr().s);
-    param_dfs *p=dfs(GRAPH.GF,0,NULL);
+    graph *G=GRAPH.GF;
+    if(!GRAPH.GF->sym){ G=clone_graph(GRAPH.GF); MakeGraphSym(G); }
+    param_dfs *p=dfs(G,0,NULL);
+    if(!GRAPH.GF->sym) free_graph(G);
     int d0,d1,n,c;
     c=n=d0=d1=0;
     for(int i=0;i<p->nc;i++){ // détermine c=la plus grosse cc

@@ -702,7 +702,7 @@ int* RandomIntPartition(int* S, int n)
   Une méthode qui génère aussi une partition aléatoire, mais pas
   uniformément, consiste à tirer un tableau S aléatoire de taille n
   dont les valeurs sont entières et >=0 et dont la somme fait n ce qui
-  peut se faire avec la ligne de code suivante: ALLOCZ(S,n,0);
+  peut se faire avec la ligne de code suivante: ALLOC0(S,n);
   for(i=0;i<n;i++) S[randomu(n)]++;
 */
 {
@@ -898,7 +898,7 @@ int *SortInt(int* T, int* R, int n, int a, int* m, int code)
   int k=(m==NULL)? n:*m;
 
   // initialise F[0..m[
-  NALLOCZ(int,F,k,0); // coût: m
+  NALLOC0(int,F,k); // coût: m
 
   // calcule F[i]=fréquence de la valeur v=i+a dans T
   for(i=0;i<n;i++) F[T[i]-a]++; // coût: n

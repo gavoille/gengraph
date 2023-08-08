@@ -35,7 +35,7 @@ void PrintGraphMatrix(graph const* G)
   int u,d,i,z,t;
   int const n=G->n;
 
-  NALLOCZ(int,M,n,0);
+  NALLOC0(int,M,n);
   t=(SETT.format==GG_F_SMATRIX);
 
   for(u=z=0;u<n;u++){
@@ -65,7 +65,7 @@ void PrintGraph(graph* G)
 
   SortGraph(G); // ordre croissant
   int const n=G->n;
-  NALLOCZ(int,P,n,0); // P[u]=0
+  NALLOC0(int,P,n); // P[u]=0
   bool *isol=NULL;
   if(!G->sym){
     ALLOCZ(isol,n,true);

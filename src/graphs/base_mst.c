@@ -42,7 +42,7 @@ int mst(query* Q)
     QSORT(E,t,fcmp_edge); // trie les arêtes de E[] suivant leur poids
 
     NALLOCZ(int,parent,n,_i); // pour UNION-FIND
-    NALLOCZ(int,rang,n,0);
+    NALLOC0(int,rang,n);
 
     Q->G=new_fullgraph(n); // graphe complet avec G->d[u]=0 pour AddEdge
     n--; // = nombre d'arêtes qui restent à ajouter à T

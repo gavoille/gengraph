@@ -376,7 +376,7 @@ int InitWeights(graph* G, int code)
 
   int const n=G->n;
   int u,v,i,d;
-  if(G->W==NULL) ALLOCZ(G->W,n,NULL);
+  if(G->W==NULL) ALLOC0(G->W,n);
 
   // parcourt tous les arcs de G
   for(u=0;u<n;u++){

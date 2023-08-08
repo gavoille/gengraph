@@ -390,7 +390,7 @@ void PrintDistribution(int const* Z, int n, int r, cstring message)
 
   /* calcule la distribution F de Z */
 
-  NALLOCZ(int,F,r,0); // initialise F
+  NALLOC0(int,F,r); // initialise F
   for(i=0;i<n;i++) F[(Z[i]-m0)/d]++; // compte les valeurs de chaque intervalle
   for(i=k=0;i<r;k++,i=j){ // k=nombre d'intervalles (ou valeurs) qui vont être affichés
     j=i+1;
@@ -714,7 +714,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
 
   // calcule le nombre d'arêtes intra et extra C, de voisins de C
   TopChrono(1);
-  ALLOCZ(H,n,0);
+  ALLOC0(H,n);
   t=r=0;
   for(i=0;i<k;i++){
     u=C[i]; // u=i-ème sommet de C
@@ -759,7 +759,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   */
 
   TopChrono(1);
-  ALLOCZ(B,n,NULL); // tableau de n tables B (vides au départ)
+  ALLOC0(B,n); // tableau de n tables B (vides au départ)
   X=new_param_bfs(); // pour ne pas le faire à chaque sommet u
   X->clean=1; // initialisation complète de X->D, puis partielle
 
@@ -941,7 +941,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   r=ceil((double)r/(double)lg(r));
   int const depthS=max(2,r); // peut-être > hauteur(tree(center))
 
-  ALLOCZ(S,n,NULL); // tableau de n tables S (vides au départ)
+  ALLOC0(S,n); // tableau de n tables S (vides au départ)
   X->hmax=depthS; // profondeur max du BFS
   X->clean=1; // initialisation complète de X->D, puis partielle
 
@@ -1024,7 +1024,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
     stocke la distance réalisée dans l'arbre pour faire u->v.
   */
 
-  ALLOCZ(R,n,NULL); // tableau de tables R (vides au départ)
+  ALLOC0(R,n); // tableau de tables R (vides au départ)
   for(i=0;i<k;i++){ // seulement pour les k sommets u de C
     u=C[i]; // u=sommet de C
     t=F[i]-(H[u]==i); // t=#sommets à mettre dans R[u] (moins éventuellement u)
@@ -1093,7 +1093,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
     sans table pour le center et les feuilles).
   */
 
-  ALLOCZ(W,n,NULL); // tableau des tables W (vides au départ)
+  ALLOC0(W,n); // tableau des tables W (vides au départ)
   for(i=0;i<k;i++){ // seulement pour les sommets u de C, y compris center
     u=C[i]; // u=sommet de C de couleur i
     W[u]=new_table(0); // table W pour u, NB: W[u]->n=0
@@ -1448,11 +1448,11 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
       une couleur n'est portée par aucun sommet).
    */
 
-  NALLOCZ(table*,B,n,NULL);  // B=tableau de n tables B (vides au départ)
-  NALLOCZ(table*,W,n,NULL);  // W=tableau de n tables W (vides au départ)
+  NALLOC0(table*,B,n);  // B=tableau de n tables B (vides au départ)
+  NALLOC0(table*,W,n);  // W=tableau de n tables W (vides au départ)
   param_bfs *X=new_param_bfs(); // X=le résultat du bfs() depuis u
   NALLOC(int,T,n); // T=tableau pour la dernière couche de sommets
-  int *K; if(agmnt) ALLOCZ(K,n,0); // K=taille des boules inverses
+  int *K; if(agmnt) ALLOC0(K,n); // K=taille des boules inverses
   X->clean=1; // initialisation complète des distances, puis partielle
 
   for(u=0;u<n;u++){ // calcule B[u] & W[u] pour chaque u
@@ -2194,7 +2194,7 @@ rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
 
   /*** Construction des tables B ***/
 
-  NALLOCZ(table*,B,n,NULL); // tableau de n tables B (vides au départ)
+  NALLOC0(table*,B,n); // tableau de n tables B (vides au départ)
   X=new_param_bfs(); // pour bfs() depuis u
   X->clean=1; // initialisation complète des distances, puis partielle
 
@@ -2407,9 +2407,9 @@ rs_bc_tables *rs_bc(graph* G, int k)
   // cycle, sinon on calcule un BFS enraciné en u ou v (deg max dans
   // G\H) qu'on ajoute à L
 
-  NALLOCZ(int,rang,n,0); // pour l'heuristic de FindSet()
+  NALLOC0(int,rang,n); // pour l'heuristic de FindSet()
   NALLOC(param_bfs*,L,n); // L=liste des BFS, L[i]=i-ème BFS
-  NALLOCZ(param_bfs*,L_bfs,n,NULL); // L_bfs[u]=BFS pour le sommet u
+  NALLOC0(param_bfs*,L_bfs,n); // L_bfs[u]=BFS pour le sommet u
   L[0]=L_bfs[center]=T_bfs; // on met T_bfs dans L et L_bfs
   int nbfs=1; // nombre de BFS dans la liste L
   int no_cycle=0; // nombre d'arêtes ne créeant pas de cycle
@@ -2676,7 +2676,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   // D[u]=taille de la boule inverse de u, c'est-à-dire de B[u] mais
   // sans l(u).
 
-  ALLOCZ(D,n,0); // compteurs à 0
+  ALLOC0(D,n); // compteurs à 0
   for(u=0;u<n;u++)
     for(i=1;i<B[u]->n;++i) // i>0, ne compte pas B[u]->node[0]=l(u)
       D[B[u]->node[i]]++;
@@ -2887,7 +2887,7 @@ static long route_uv(graph const* G, int u, int v, int h, int hmax,
   if(j>=L[k]){ // tableau stat[k] n'est pas assez grand
     l=L[k]; // sauvegarde L[k]
     L[k]=max(j+1,l)<<1; // on double la taille courante ou de h-k+1
-    if(stat[k]==NULL) ALLOCZ(stat[k],L[k],0L); // première fois
+    if(stat[k]==NULL) ALLOC0(stat[k],L[k]); // première fois
     else{
       REALLOC(stat[k],L[k]); // aggrandit stat[k]
       for(t=l;t<L[k];t++) stat[k][t]=0L; // initialise la fin du tableau
@@ -2965,9 +2965,9 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   NALLOCZ(int*,dist,n,distp?distp[_i]:NULL); // dist[u]=distp[u] ou NULL
 
   // stat[k][j]=#routage entre sommets à distance k et de longueur de k+j (j=détour)
-  NALLOCZ(long*,stat,n,NULL); // stat[k]=NULL si pas encore eut de stat pour dist k
+  NALLOC0(long*,stat,n); // stat[k]=NULL si pas encore eut de stat pour dist k
   // L[k]=taille du tableau stat[k]
-  NALLOCZ(int,L,n,0); // taille nulle par défaut
+  NALLOC0(int,L,n); // taille nulle par défaut
   // M[k]=détour maximum (=longueur-k) rencontrée pour la distance k, M[k]<= L[k]
   NALLOCZ(int,M,n,-1); // par défaut M[k]<0
   if(hmax<0) hmax=n<<1;
@@ -3112,7 +3112,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   printf("- route length distribution:\n");
 
   // calcule F[i]=nombre de routages de longueur i
-  NALLOCZ(long,F,lmax+1,0L);
+  NALLOC0(long,F,lmax+1);
   for(k=0;k<=dmax;k++)
     if(stat[k])
       for(j=0;j<=M[k];j++)
@@ -3134,7 +3134,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   bar();
   printf("- distance distribution:\n");
-  ALLOCZ(F,dmax+1,0L); // F[k]=nombre de distances de longueur k
+  ALLOC0(F,dmax+1); // F[k]=nombre de distances de longueur k
   for(k=0;k<=dmax;k++)
     if(stat[k])
       for(j=0;j<=M[k];j++)

@@ -107,16 +107,19 @@
   } while (false)
 
 /*
-  Les variantes NALLOC permettent de déclarer le pointeur T sur des
-  valeurs de type t avant de faire un ALLOC.
+  Les variantes NALLOC() permettent de déclarer le pointeur T sur des
+  valeurs de type t avant de faire un ALLOC().
 */
 #define NALLOC(t, T, n)         t * T; ALLOC(T, n)
 #define NALLOC0(t, T, n)        t * T; ALLOC0(T, n)
 #define NALLOCZ(t, T, n, z)     t * T; ALLOCZ(T, n, z)
+#define NALLOCO(t, o, ...)      t * o; ALLOC(o, 1); *o = (t)__VA_ARGS__ // « O » pour « object »
+
 #define NALLOC2(t, T, n, s)     t * * T; ALLOC2(T, n, s)
 #define NALLOC2Z(t, T, n, s, z) t * * T; ALLOC2Z(T, n, s, z)
 #define NALLOC2B(t, T, n, s)    t (* T)[s]; ALLOC(T, n) // « B » pour « block »
-#define NALLOCO(t, o, ...)      t * o; ALLOC(o, 1); *o = (t)__VA_ARGS__ // « O » pour « object »
+#define NALLOC2B0(t, T, n, s)   t (* T)[s]; ALLOC0(T, n)
+
 
 /*
   Libère un tableau T de n pointeurs. Attention : ALLOC2() et

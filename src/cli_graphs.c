@@ -654,6 +654,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(half, ((), .directed = true, .nbQueries = 1))
   GRAPH_CONF(transpose, ((), .directed = true, .nbQueries = 1))
   GRAPH_CONF(accessible, ((), PARAMS_GRID, .nbQueries = 1))
+  GRAPH_CONF(maincc, ((), .nbQueries = 1))
   GRAPH_CONF(sum, ((), PARAMS_QUERIES))
   GRAPH_CONF(union, ((), PARAMS_QUERIES))
 

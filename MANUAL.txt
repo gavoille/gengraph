@@ -582,8 +582,10 @@ OPTIONS
 
 ....     ``-algo maincc``
 
-            Composante connexe ayant le plus grand nombre de sommets. Ne
-            fonctionne que pour les graphes non orientés.
+            Composante connexe ayant le plus grand nombre de sommets.
+
+            Le graphe opération ''maincc*'' est le successeur de cette
+            option.
 
 ....     ``-algo subdiv <n>``
 
@@ -4858,17 +4860,28 @@ GRAPHES
 ....  ''half*''
 
          Graphe ne gardant de la matrice d'adjacence que le triangle
-         inférieur, c'est-à-dire que toutes les adjacences i->j avec
+         supérieur, c'est-à-dire que toutes les adjacences i->j avec
          i>j sont supprimées. Cela n'a normalement d'effet qu'avec les
-         graphes orientés, aussi ce graphe active [[``-directed``]]
-         automatiquement.
+         graphes orientés, aussi ce graphe est [[``-directed``]] par
+         défaut.
 
 ....  ''transpose*''
 
          Graphe transposé, c'est-à-dire avec le sens de tous les arcs
          inversé. Cela n'est bien entendu utile qu'avec les graphes
-         orientés, c'est pourquoi ce graphe active [[``-directed``]]
-         automatiquement.
+         orientés, c'est pourquoi ce graphe est [[``-directed``]] par
+         défaut.
+
+....  ''maincc*''
+
+         Composante connexe principale du graphe, c'est-à-dire celle qui
+         comporte le plus grand nombre de sommets. S'il y en a plusieurs,
+         celles ayant les numéros de sommet les plus grands sont
+         ignorées.
+
+         Si le graphe absorbé ne nomme pas lui-même ses sommets
+         (``[[-label]] 1``), ce graphe leur donne comme nom leur
+         identifiant dans le graphe absorbé.
 
 ....  ''accessible* u_1 … u_n .''
 
@@ -4881,9 +4894,7 @@ GRAPHES
          graphe absorbé. Ce dernier doit donc disposer d'une variante
          [[``-fast``]] ou, à défaut, être généré avec [[``-gen``]].
 
-         Si le graphe absorbé ne nomme pas lui-même ses sommets
-         (``[[-label]] 1``), ce graphe leur donne comme nom leur
-         identifiant dans le graphe absorbé.
+         Le nommage fonctionne comme avec ''maincc*''.
 
 ....  ''sum* n''
 

@@ -104,7 +104,7 @@ tree *MakeTree(int* P, int n, unsigned code)
   /* calcule le nombre de racines et le nombre de fils pour chaque
      sommets: T->nroot, T->nchild, T->root */
 
-  ALLOCZ(T->nchild,n,0);
+  ALLOC0(T->nchild,n);
   for(u=0;u<n;u++){
     p=T->parent[u]; // p=père(u)
     if(p<0){

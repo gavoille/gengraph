@@ -51,9 +51,9 @@ int unok(query* Q)
 
     ALLOC(Q->pos,Q->n);
 
-    NALLOC2Z(int,G,p,q,0); // G[i][j]=1 ssi on a mis un sommet en (i,j)
-    NALLOCZ(int,A,p,0);    // A[i]=nombre de sommets de G placés dans la ligne i
-    NALLOCZ(int,B,q,0);    // B[j]=nombre de sommets de G placés dans la colonne j
+    NALLOC2B0(int,G,p,q); // G[i][j]=1 ssi on a mis un sommet en (i,j)
+    NALLOC0(int,A,p);    // A[i]=nombre de sommets de G placés dans la ligne i
+    NALLOC0(int,B,q);    // B[j]=nombre de sommets de G placés dans la colonne j
     int u,z,c,i,j,t;
 
     /* Principe:
@@ -126,7 +126,7 @@ int unok(query* Q)
     }
 #undef UPDATE
 
-    free(G); // /!\ alloué par ALLOC2
+    free(G); // /!\ alloué par ALLOC2B()
     free(A);
     free(B);
     SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur

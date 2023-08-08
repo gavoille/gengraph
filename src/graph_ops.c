@@ -328,7 +328,7 @@ int *GreedyColor(graph* G, int* R)
   G->int1=-1;
   if(n<1) return NULL;
   NALLOCZ(int,C,n,-1);
-  NALLOCZ(int,M,n,0);
+  NALLOC0(int,M,n);
   i=n-1;
   NALLOC(int,L,i);
 

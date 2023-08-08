@@ -420,7 +420,7 @@ int* kColor(graph* G, int k)
   HalfGraph(G,0); // enlève la moitié des arêtes
   int const n=G->n;
 
-  NALLOCZ(int,C,n,0); // C[u]=couleur du sommet u
+  NALLOC0(int,C,n); // C[u]=couleur du sommet u
   C[n-1]=k-1; // on peut supposer que le sommet n-1 a une couleur fixée
   if(n<2) goto fin_kcolor; // s'il y a un seul sommet
   b=1; // b=vrai ssi la dernière arête coloriée est propre

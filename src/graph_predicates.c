@@ -67,7 +67,7 @@ int *Isomorphism(graph* G, graph* H)
     for(u=0;u<n;u++){ // faire un BFS pour tous les sommets u
       bfs(M,u,param); // le premier BFS va allouer param->D et param->P
       t=3+param->radius; // taille du tableau profile[u]
-      ALLOCZ(profile[u],t,0); // initialise le profile
+      ALLOC0(profile[u],t); // initialise le profile
       for(v=0;v<n;v++){
         i=param->D[v];
         if(i>0) profile[u][i+2]++; // compte les sommets à distance i>0 de v

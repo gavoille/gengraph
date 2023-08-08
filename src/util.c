@@ -72,32 +72,33 @@ int UF_Find(int x, int* parent)
   Routine FIND pour le problème d'UNION-FIND. Donne le représentant de
   x dans le tableau parent[] ou encore la racine de x dans la forêt
   couvrante donnée par la relation parent. Après un appel à UF_Find(),
-  si r=UF_Find(x,parent), alors on a forcément que parent[x]=r.
+  si r=UF_Find(x,parent), alors on a forcément parent[x]=r.
 
   Le temps total de m requêtes à UF_Find(), pour un tableau parent[]
-  de taille n, est O(m*𝛼(n)) lorsque qu'on utilise les heuristiques du
+  de taille n, est O(m*𝛼(n)) lorsqu'on utilise les heuristiques du
   rang (réalisée par UNION) et de la compression de chemin (réalisée
   par FIND). Ici 𝛼(n) est la fonction inverse d'Ackerman, et 𝛼(n)<=4
   en pratique.
 
   Ex: On utilise typiquement UF_Find() pour savoir si, lorsqu'on
   ajoute une arête à un graphe, on crée un cycle ou pas. Si on ne crée
-  par de cycle, il faut appeler UF_Union(x,y,parent,height).
+  pas de cycle, il faut appeler UF_Union(x,y,parent,height).
 
   NALLOCZ(int,parent,n,_i);
-  NALLOCZ(int,height,n,0);
+  NALLOC0(int,height,n);
 
-  for(u=...)
+  for(u=...){
     for(v=...){ // pour chaque arête {u,v}
       x=UF_Find(u,parent); // x=représentant de u
       y=UF_Find(v,parent); // y=représentant de v
       if(x==y){ // il y a un cycle
-      ...;
+        ...;
       }else{    // il n'y a pas de cycle
-      ...;
-      UF_Union(x,y,parent,height); // fusionne la composante de u et de v
+        ...;
+        UF_Union(x,y,parent,height); // fusionne la composante de u et de v
       }
-   }
+    }
+  }
 */
 {
   if(x!=parent[x]) parent[x]=UF_Find(parent[x],parent);

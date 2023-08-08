@@ -147,7 +147,7 @@ graph * List2Graph(gdesc_t * L, int flags)
     }
   }
 
-  NALLOCZ(int, D, n, 0);
+  NALLOC0(int, D, n);
 
   // lit les degrés (sortants) des sommets, et les met dans le tableau D
   int u; assert(L == NULL || L->type == T_NODE);

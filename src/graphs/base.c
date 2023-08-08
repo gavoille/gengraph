@@ -964,7 +964,7 @@ int ktree(query* Q)
     int t,p,w,x,y,*T;
     if(Q->param[2]==0) T=Dyck(NULL,Q->n-k-1,1,DYCK_TREE); // arbre de n-k noeuds
     if(Q->param[2]==1) ALLOCZ(T,Q->n-k,_i-1); // chemin de n-k noeuds
-    if(Q->param[2]==2) ALLOCZ(T,Q->n-k,0); // une étoile à n-k noeuds
+    if(Q->param[2]==2) ALLOC0(T,Q->n-k); // une étoile à n-k noeuds
     Q->k=k; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,k); // représentation implicite
 

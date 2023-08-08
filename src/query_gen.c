@@ -11,9 +11,14 @@
   par la fonctionnalité des graphes opérations. Les graphes n'auront alors plus de
   « générateur » mais seront conçus abstraitement à partir d'une fonction donnant ses
   arêtes. Les fonctionnalités de GenGraph devront se baser là-dessus. Il devrait
-  y avoir plusieurs manières de fournir les arêtes (entre i et j ? prochaine arête ?
-  prochaine arête de i ?), et les fonctionnalités devraient pouvoir en accepter
-  plusieurs, ou bien utiliser une fonction de conversion.
+  y avoir plusieurs manières de fournir les arêtes (au moins : entre i et j ? et :
+  prochaine arête ?), et les fonctionnalités devraient pouvoir en gérer plusieurs, ou
+  bien utiliser une fonction de conversion.
+
+  On devrait avoir un appel QUERY_INIT directement dans new_query() pour fixer les
+  valeurs aléatoires, et un appel à QUERY_END dans free_query(). On pourrait aussi
+  avoir des QUERY_INIT_* (et peut-être aussi QUERY_END_*) spécifiques en fonction du
+  système que l'on veut utiliser (matrice d'adjacence ou liste d'arêtes).
 */
 
 
@@ -35,8 +40,8 @@ static void GenVertices(query const * Q)
 {
   int const n = Q->n;
 
-  ALLOCZ(GRAPH.V, n, 0); // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
-  ALLOC(GRAPH.VF, n);    // GRAPH.VF[j]=indice du j-ème sommet non supprimé
+  ALLOC0(GRAPH.V, n); // GRAPH.V[i]=étiquette du sommet i, -1 si i est supprimé
+  ALLOC(GRAPH.VF, n); // GRAPH.VF[j]=indice du j-ème sommet non supprimé
 
   // suppression de sommets
   if (Q->delv_n > 0){ // on supprime exactement Q->delv_n sommets

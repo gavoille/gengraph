@@ -231,7 +231,7 @@ void OutDotEnd(query* Q)
       case VCOLOR_KCOLOR:{
         y=COLOR.paramK; // y=nb de couleurs
         D=kColor(GRAPH.GF,y);
-        if(D==NULL){ ALLOCZ(D,GRAPH.NF,0); y=1; } // pas trouvé -> une seule couleur
+        if(D==NULL){ ALLOC0(D,GRAPH.NF); y=1; } // pas trouvé -> une seule couleur
       } break;
       default:{ // si 1="deg" ou 2="degr", ou 10="list" et aucune fonction
         struct deg_info info=ScanINC();
