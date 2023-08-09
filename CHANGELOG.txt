@@ -146,7 +146,7 @@ HISTORIQUE
       • Nouvelles options : ``[[-check]] ps1x/girth``, ``-filter ps1c/ps1x``.
       • Renommages : ``ps1bis`` → ``ps1b``, ``ps1ter`` → ``ps1c``.
       • Nouveau graphe : ''mycielski''.
-      • La graphe ''grotzsch'' est maintenant défini à partir du graphe
+      • Le graphe ''grotzsch'' est maintenant défini à partir du graphe
         ''mycielski'' (la définition précédente était fausse).
       • Bug détecté : ``''td-delaunay'' 500 [[-check gcolor]] [[-format]] no
         [[-seed]] 7 | grep '>6'`` qui donne jusqu'à 7 couleurs ; le nombre

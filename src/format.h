@@ -60,6 +60,16 @@ typedef struct {
 extern view_settings VIEW;
 
 
+gdesc_t * File2List(FILE * f, intsel_t const * idSel);
+graph_or_group_t Path2Group(cstring path, int flags);
+graph_or_group_t String2Group(cstring str, int flags);
+
+
+void Out(query * Q);
+
+
+/*** Utilisé seulement dans format_out_*.c ***/
+
 // Drapeaux pour Header()
 enum {
   HEADER_BASE = 1, // en-tête de base : date, nom du graphe, nombre de sommets
@@ -70,7 +80,6 @@ enum {
 struct deg_info {
   int minDeg, maxDeg, nbEdges;
 };
-
 
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
 typedef struct {
@@ -83,16 +92,6 @@ typedef struct {
 
 extern out_info OUT;
 
-
-gdesc_t * File2List(FILE * f, intsel_t const * idSel);
-graph_or_group_t Path2Group(cstring path, int flags);
-graph_or_group_t String2Group(cstring str, int flags);
-
-
-void Out(query * Q);
-
-
-// Fonctions appelées seulement dans format_*.c
 struct deg_info ScanINC(void);
 void Header(int flags);
 string VertexName(query * Q, int i, bool asLabel);

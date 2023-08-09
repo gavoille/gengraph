@@ -421,21 +421,20 @@ OPTIONS
 
 ....  ``-star <n>``
 
-         Ajoute des sommets pendants (c-à-d de degré 1) aux sommets du graphe.
-         Si le graphe est orienté, ces sommets recevront un arc entrant
-         seulement.
+         Ajoute des sommets pendants (c-à-d de degré 1) aux sommets du
+         graphe. Si le graphe est orienté, ces sommets recevront un arc
+         entrant seulement.
 
-         • Si n>0, alors ``n`` représente le nombre total de sommets ajoutés,
-           chacun des ``n`` sommets étant connecté aléatoirement uniformément
-           aux sommets du graphe original.
+         • Si n>0, alors ``n`` représente le nombre total de sommets
+           ajoutés, chacun des ``n`` sommets étant connecté aléatoirement
+           uniformément aux sommets du graphe original.
          • Si n<0, alors |n| sommets sont ajoutés à chacun des sommets du
            graphe.
 
          Avec ``[[-label]] 1``, un « + » sera ajouté devant le numéro de
-         chaque sommet ajouté. Cependant, ces sommets ne sont pas affectés
-         par les options affectant la sortie au format DOT, ce qui peut être
-         réglé en utilisant [[``-gen``]]. Au format simple, les arêtes
-         incidentes aux sommets ajoutés sont données après toutes les autres.
+         chaque sommet ajouté. Cette option ne fonctionne pas avec les
+         graphes géométriques ; utiliser ``[[-pos]] 0`` pour éviter les
+         problèmes.
 
          Voir aussi ''star''.
 
@@ -450,7 +449,8 @@ OPTIONS
          deux sens.
 
          Les sommets ajoutés sont formatés de la même manière qu'avec
-         [[``-star``]].
+         [[``-star``]], et l'option ne supporte pas non plus les graphes
+         géométriques.
 
 ....  ``-permute``
 
@@ -1787,14 +1787,15 @@ OPTIONS
 ....  ``-vcolor <mode> [<paramètre>]...``
 
          Ces options permettent de modifier la couleur des sommets. Elles
-         n'ont d'effet qu'avec le format DOT (et ses variantes y compris
-         [[``-visu``]]). Par défaut les sommets sont de couleur
-         noire. Notez que les attributs par défaut des sommets
-         (couleurs, formes, etc.) peuvent être modifiés directement par
-         DOT (voir l'option ``-N`` de ``dot``). Cependant l'option ``-vcolor``
-         permet d'individualiser la couleur d'un sommet, en fonction de
-         son degré par exemple. Ici le degré est le degré non orienté.
-         Plusieurs options ``-vcolor`` peuvent être combinées.
+         n'ont d'effet qu'avec les formats graphiques : DOT et ses
+         dérivés ainsi que HTML (voir [[``-format``]]). Par défaut, les
+         sommets sont de couleur noire. Notez que les attributs par
+         défaut des sommets (couleurs, formes, etc.) peuvent être
+         modifiés directement par DOT (voir l'option ``-N`` de ``dot``).
+         Cependant l'option ``-vcolor`` permet d'individualiser la
+         couleur d'un sommet, en fonction de son degré par exemple. Ici
+         le degré est le degré non orienté. Plusieurs options ``-vcolor``
+         peuvent être combinées.
 
 ....     ``-vcolor deg[r]``
 

@@ -1,5 +1,6 @@
 #include "format.h"
 #include "settings.h"
+#include "format_color.h"
 #include "cli.h"
 
 
@@ -46,14 +47,26 @@ void OutHtmlEnd(query* Q)
 {
   printf("]);\n\n"); // fin de E = [...]
   printf("var V = new vis.DataSet([\n");
+  color_data colData=GetColorData();
   for(int y=0;y<GRAPH.NF;y++){
     int x=GRAPH.VF[y];
-    printf("  { id: %d, %s: \"%s\" },\n",x,SETT.label!=0?"label":"title",VertexName(Q,x,true));
+    printf("  { id: %d, %s: \"%s\"",x,SETT.label!=0?"label":"title",VertexName(Q,x,true));
+    if(colData.nb>0){
+      color c=colData.colors[colData.vColIndices[x]];
+      printf(", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
+    }
+    printf(" },\n");
   }
   for(int y=0;y<GRAPH.NEXTRA;y++){
     int x=y+Q->n;
     printf("  { id: %d, %s: \"%s\" },\n",x,SETT.label!=0?"label":"title",VertexName(Q,x,true));
+    if(colData.nb>0){
+      color c=colData.colors[colData.vColIndices[x]];
+      printf(", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
+    }
   }
+  free(colData.colors);
+  free(colData.vColIndices);
   printf("]);\n\n");
   printf("var container = document.getElementById('G');\n");
   printf("var data = { nodes: V, edges: E };\n");

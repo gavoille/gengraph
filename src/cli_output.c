@@ -1,6 +1,6 @@
 #include "cli_options.h"
 #include "format.h"
-#include "color.h"
+#include "format_color.h"
 
 #include <ctype.h>
 #include <fcntl.h>
@@ -68,7 +68,7 @@ bool ParseOutputSettingsOptions(void)
     } CASE_ARG("pal") {
       SETT.vColor |= VCOLOR_PAL;
       cstring paramPal = NextArg("grad");
-      if (strlen(paramPal) >= ARRAY_SIZE(COLOR.paramPal)) FatalError(GGERR_PALETTE_TOO_LONG);
+      if (strlen(paramPal) + 1 >= ARRAY_SIZE(COLOR.paramPal)) FatalError(GGERR_PALETTE_TOO_LONG);
       strcpy(COLOR.paramPal, paramPal);
     } CASE_ARG("list") {
       SETT.vColor |= VCOLOR_LIST;

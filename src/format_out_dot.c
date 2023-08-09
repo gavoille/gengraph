@@ -1,6 +1,7 @@
 #include "format.h"
-#include "graph_adjacency.h"
-#include "color.h"
+#include "settings.h"
+#include "query_xy.h"
+#include "format_color.h"
 
 #include <sys/wait.h>
 #include <unistd.h>
@@ -158,7 +159,7 @@ void OutDotEnd(query* Q)
       // NB: si SETT.pos=1, alors Q->pos existe forcément
       double w=PosAspect(Q);
       printf("\n");
-      bool useName = abs(SETT.label) == 1 || (abs(SETT.label == 3) && SETT.pos);
+      bool useName = abs(SETT.label) == 1 || (abs(SETT.label) == 3 && SETT.pos);
       for(int y=0;y<GRAPH.NF;y++){
         int x=GRAPH.VF[y]; // le sommet x existe
         printf("%d [",GRAPH.V[x]);
@@ -191,89 +192,29 @@ void OutDotEnd(query* Q)
     }
   }
 
-  if(SETT.vColor!=0 && GRAPH.NF>0){ // couleur des sommets
-    color c={0,0,0},*P; // couleur noire par défaut
-    int *D;
-
-    if(SETT.vColor&VCOLOR_PAL){ // option "pal" on initialise la COLOR.palette
-      COLOR.npal=strlen(COLOR.paramPal);
-      if(COLOR.npal==1) { // COLOR.paramPal="x" alors COLOR.paramPal="xx"
-        COLOR.paramPal[1]=COLOR.paramPal[0];
-        COLOR.paramPal[COLOR.npal=2]='\0';
+  color_data colData=GetColorData();
+  if(colData.nb>0){ // couleur des sommets
+    printf("\n");
+    if(SETT.vColor&VCOLOR_LIST){
+      for(int x=0;x<colData.nb;x++){
+        color c=colData.colors[x];
+        int z;
+        for(z=0;z<ARRAY_SIZE(COLOR.rgb);z++) // on cherche c dans COLOR.rgb
+          if(memcmp(&COLOR.rgb[z], &c, sizeof(c)) == 0){
+            printf("\t%d [pos=\"%d,0\", color=\"#%02x%02x%02x\", label=\"%c\", fontcolor=%s];\n",
+              x,10+28*x,c.r,c.g,c.b,(z<ARRAY_SIZE(COLOR.rgb))?COLOR.chars[z]:' ',
+              (c.r+c.g+c.b<150)?"white":"black");
+            break;
+          }
       }
-      ALLOC(COLOR.palette,COLOR.npal); // COLOR.palette = tableau de COLOR.npal "color"
-      int z=0;
-      for(int y=0;y<COLOR.npal;y++){ // z=prochaine entrée libre dans COLOR.palette
-        int x=(int)(strchr(COLOR.chars,COLOR.paramPal[y])-COLOR.chars); // x=index de la couleur
-        x/=sizeof(*COLOR.chars); // normalement inutile
-        if((0<=x)&&(x<COLOR.nb)) COLOR.palette[z++]=COLOR.rgb[x]; // on a trouvé la couleur
+    }else{ // si pas "-vcolor list"
+      for(int x=0;x<GRAPH.NF+GRAPH.NEXTRA;x++){
+        color c=colData.colors[colData.vColIndices[x]]; // c=couleur du degré (ou du rang) de x
+        printf("%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",GRAPH.V[GRAPH.VF[x]],c.r,c.g,c.b);
       }
-      if(z<2){ COLOR.palette[0]=COLOR.palette[1]=c; z=2; } // si pas trouvé au moins 2 couleurs
-      COLOR.npal=z; // COLOR.npal=nb de couleurs trouvées
     }
-
-    if(SETT.vColor&VCOLOR_FUNCS || SETT.vColor&VCOLOR_LIST){ // fonction de couleur: 1,2,3,4,5 ou "-vcolor list"
-      int y;
-      switch(SETT.vColor&VCOLOR_FUNCS){
-      case VCOLOR_DEGM:{
-        int *T=Prune(GRAPH.GF,NULL,0);
-        D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
-        y=1+GRAPH.GF->int1; // y=nb de couleurs
-        free(T); // on n'a plus besoin de T
-      } break;
-      case VCOLOR_RANDG:{
-        NALLOCZ(int,T,GRAPH.NF,_i);
-        Permute(T,GRAPH.NF); // T=permutation aléatoire
-        D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
-        y=1+GRAPH.GF->int1; // y=nb de couleurs
-        free(T); // on n'a plus besoin de T
-      } break;
-      case VCOLOR_KCOLOR:{
-        y=COLOR.paramK; // y=nb de couleurs
-        D=kColor(GRAPH.GF,y);
-        if(D==NULL){ ALLOC0(D,GRAPH.NF); y=1; } // pas trouvé -> une seule couleur
-      } break;
-      default:{ // si 1="deg" ou 2="degr", ou 10="list" et aucune fonction
-        struct deg_info info=ScanINC();
-        y=info.maxDeg-info.minDeg+1; // y=nb a priori de couleurs nécessaires
-        ALLOCZ(D,GRAPH.NF,GRAPH.INC[GRAPH.VF[_i]]-info.minDeg);
-        if((SETT.vColor&VCOLOR_FUNCS)==VCOLOR_DEGR){
-          int *R=SortInt(D,NULL,Q->n,0,&y,SORT_INC_RANK);
-          // après SortInt(), y=nb de degré différents
-          free(D);
-          D=R; // on substitue R à D
-        }
-      }
-      }
-      // ici D[x]=indice de la couleur du sommet x, et y=nb de couleurs
-      P=GradColor(COLOR.palette,COLOR.npal,y); // calcule une palette P de y couleurs. NB: ici COLOR.npal>1
-      printf("\n");
-      if(SETT.vColor&VCOLOR_LIST){
-        for(int x=0;x<y;x++){
-          c=P[x];
-          int z=0;
-          for(z=0;z<COLOR.nb;z++) // on cherche c dans COLOR.rgb
-            if(memcmp(&COLOR.rgb[z], &c, sizeof(c)) == 0) break;
-          printf("\t%d [pos=\"%d,0\", color=\"#%.02x%.02x%.02x\", label=\"%c\", fontcolor=%s];\n",
-                 x,10+28*x,c.r,c.g,c.b,(z<COLOR.nb)?COLOR.chars[z]:' ',
-                 (c.r+c.g+c.b<150)?"white":"black");
-        }
-      }else{ // si pas "-vcolor list"
-        for(int x=0;x<GRAPH.NF;x++){
-          c=P[D[x]]; // c=couleur du degré (ou du rang) de x
-          printf("%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",GRAPH.V[GRAPH.VF[x]],c.r,c.g,c.b);
-        }
-      }
-
-      free(D);
-      free(P);
-    }
-
-    if(SETT.vColor&VCOLOR_PAL){
-      free(COLOR.palette); // la COLOR.palette ne sert plus à rien
-      COLOR.palette=COLOR.rgb; // remet à la valeur par défaut, au cas où
-      COLOR.npal=COLOR.nb; // taille de la palette par défaut
-    }
+    free(colData.colors);
+    free(colData.vColIndices);
   }
 
   printf("}\n");

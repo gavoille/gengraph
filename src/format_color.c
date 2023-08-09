@@ -1,7 +1,9 @@
-#include "color.h"
+#include "format_color.h"
+#include "graph_adjacency.h"
+#include "format.h"
 
 
-graph_color_props COLOR = {
+color_settings COLOR = {
   .chars = "redjykugfocatbhsqvmpinzxlw",
   .rgb = { // palette des couleurs de base, l'ordre doit être le même que celui de .chars
                    // Noms HTML
@@ -32,13 +34,10 @@ graph_color_props COLOR = {
     {230,230,250}, // l=lavender
     {255,255,255}  // w=white
   },
-  .nb = ARRAY_SIZE(COLOR.rgb),
-  .palette = COLOR.rgb,
-  .npal = ARRAY_SIZE(COLOR.rgb),
 };
 
 
-color* GradColor(color const* T, int n, int m)
+static color* GradColor(color const* T, int n, int m)
 /*
   Retourne un tableau de m couleurs formant un dégradé obtenu à partir
   d'un tableau T de n couleurs. Pour avoir un dégradé simple d'une
@@ -93,4 +92,66 @@ color* GradColor(color const* T, int n, int m)
     if(i==r) q--; // une couleur de moins pour B_{r+1}...B_{n-1}
   }
   return P;
+}
+
+
+color_data GetColorData(void)
+{
+  if((SETT.vColor&~VCOLOR_PAL)==0 || GRAPH.NF<=0) return (color_data){};
+
+  color palette[ARRAY_SIZE(COLOR.paramPal)];
+  int npal;
+  if((SETT.vColor&VCOLOR_PAL)==0){
+    memcpy(palette,COLOR.rgb,sizeof(COLOR.rgb));
+    npal=ARRAY_SIZE(COLOR.rgb);
+  }else{ // option "pal" on initialise la palette
+    npal=strlen(COLOR.paramPal);
+    if(npal==1) { // COLOR.paramPal="x" ==> COLOR.paramPal="xx"
+      COLOR.paramPal[1]=COLOR.paramPal[0];
+      COLOR.paramPal[npal=2]='\0';
+    }
+    int z=0; // prochaine entrée libre dans la palette
+    for(int y=0;y<npal;y++){
+      cstring col=strchr(COLOR.chars,COLOR.paramPal[y]); // x=index de la couleur
+      if(col!=NULL) palette[z++]=COLOR.rgb[col-COLOR.chars]; // on a trouvé la couleur
+    }
+    if(z<2){ palette[0]=palette[1]=(color){}; npal=2; } // si pas trouvé au moins 2 couleurs
+    else npal=z; // npal=nb de couleurs trouvées
+  }
+
+  int *D;
+  int y; // nb de couleurs
+  switch(SETT.vColor&VCOLOR_FUNCS){
+  case VCOLOR_DEGM:{
+    int *T=Prune(GRAPH.GF,NULL,0);
+    D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
+    y=1+GRAPH.GF->int1;
+    free(T); // on n'a plus besoin de T
+  } break;
+  case VCOLOR_RANDG:{
+    NALLOCZ(int,T,GRAPH.NF,_i);
+    Permute(T,GRAPH.NF); // T=permutation aléatoire
+    D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
+    y=1+GRAPH.GF->int1;
+    free(T); // on n'a plus besoin de T
+  } break;
+  case VCOLOR_KCOLOR:{
+    y=COLOR.paramK;
+    D=kColor(GRAPH.GF,y);
+    if(D==NULL){ ALLOC0(D,GRAPH.NF); y=1; } // pas trouvé -> une seule couleur
+  } break;
+  default:{ // si 1="deg" ou 2="degr", ou bien 10="list" et aucune fonction
+    struct deg_info info=ScanINC();
+    y=info.maxDeg-info.minDeg+1; // y=nb a priori de couleurs nécessaires
+    ALLOCZ(D,GRAPH.NF,GRAPH.INC[GRAPH.VF[_i]]-info.minDeg);
+    if((SETT.vColor&VCOLOR_FUNCS)==VCOLOR_DEGR){
+      int *R=SortInt(D,NULL,GRAPH.NF,0,&y,SORT_INC_RANK);
+      // après SortInt(), y=nb de degrés différents
+      free(D);
+      D=R; // on substitue R à D
+    }
+  }
+  }
+  // ici D[x]=indice de la couleur du sommet x, et y=nb de couleurs
+  return (color_data){ y, GradColor(palette,npal,y), D }; // calcule une palette P de y couleurs. NB: ici npal>1
 }

@@ -122,7 +122,7 @@ graph * List2Graph(gdesc_t * L, int flags)
       if (p->item < GRAPH.extraFirst) {
         p->item = GRAPH.V[p->item] - SETT.shift;
       } else {
-        p->item -= GRAPH.extraFirst + GRAPH.NF;
+        p->item += -GRAPH.extraFirst + GRAPH.NF;
       }
     }
     n = GRAPH.NF + GRAPH.NEXTRA; // on connaît n

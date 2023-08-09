@@ -1,7 +1,7 @@
 #include "format.h"
 #include "settings.h"
 #include "util.h"
-#include "color.h"
+#include "format_color.h"
 #include "cli.h"
 
 
@@ -80,7 +80,6 @@ string VertexName(query* Q, int i, bool asLabel)
       }
     }
   } else { // sommet non présent dans le graphe initial (-star...)
-    assert(i < Q->n + GRAPH.NEXTRA);
     sprintf(Q->name, asLabel && abs(SETT.label) == 1 ? "+%d" : "%d", i - Q->n + GRAPH.NF + SETT.shift);
   }
   return Q->name;
@@ -112,7 +111,7 @@ void Out(query* Q)
 
     if (SETT.format == GG_F_MATRIX || SETT.format == GG_F_SMATRIX || SETT.format == GG_F_LIST ||
           // ces trois formats ont besoin que le graphe soit stocké en mémoire
-        (SETT.vColor & VCOLOR_FUNCS) >= VCOLOR_DEGM || SETT.vColor == VCOLOR_LIST) {
+        (SETT.vColor & VCOLOR_FUNCS) >= VCOLOR_DEGM || (SETT.vColor & VCOLOR_LIST) != 0) {
       Q->genProd |= GENPROD_MEM;
     }
 

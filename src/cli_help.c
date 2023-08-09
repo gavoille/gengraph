@@ -208,6 +208,15 @@ found:
   printf("\n");
   fseek(manual, lastHeadingPos, SEEK_SET);
   print_manual(manual, true);
+  while (fgets(line.s, BUF_LEN, manual) != NULL) {
+    int otherHeadingLevel = get_heading_level(line.s);
+    if (otherHeadingLevel > headingLevel) {
+      printf("\n");
+      print_heading(manual, otherHeadingLevel, line.s);
+    } else if (otherHeadingLevel > 0) {
+      break;
+    }
+  }
   printf("\n");
   fclose(manual);
 }
