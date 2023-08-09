@@ -85,8 +85,8 @@ DESCRIPTION
          DOT de Graphviz. Les sommets sont numérotés consécutivement de 0
          à n-1 où n est le nombre de sommets présents dans le graphe.
          Une arête entre i et j est représentée par ``i-j``, un arc de i
-         vers j par ``i->j``. Les sommets isolés sont simplement représentés
-         par le numéro du sommet tout seul.
+         vers j par ``i->j``. Les sommets isolés sont simplement
+         représentés par le numéro du sommet tout seul.
 
          Pour une représentation plus compacte, les arêtes (ou arcs)
          consécutives d'un chemin du graphe peuvent être regroupées en
@@ -139,6 +139,12 @@ DESCRIPTION
          représente un groupe composé de deux graphes : un chemin à
          deux sommets (d'identifiant 17) ainsi qu'un cycle orienté à
          trois sommets (d'identifiant 22).
+
+         Le seul sucre susceptible d'être utilisé lors de l'écriture de
+         graphes au format simple par GenGraph est celui qui concerne les
+         arêtes consécutives d'un chemin (``i-j-k``). Les autres (étoiles
+         et sommets universels) sont conçus pour faciliter l'écriture de
+         graphes à la main et leur relecture.
 
    LECTURE DE LA LIGNE DE COMMANDE
 
@@ -206,8 +212,8 @@ DESCRIPTION
          généré puis affiché, au format simple comme défini à la fin,
          et avec l'étiquetage défini par ``-label 2`` (mais qui, avec
          le format simple, a le même effet que la valeur par défaut).
-         Notez que ce ``stable 100`` aurait pu être placé n'importe où
-         ailleurs sur la ligne de commande, sauf entre l'empilement
+         Notez que ce ``''stable'' 100`` aurait pu être placé n'importe
+         où ailleurs sur la ligne de commande, sauf entre l'empilement
          d'un graphe et le dépilement correspondant avec ``-output``,
          sans que cela change le résultat ; le stable serait alors
          resté au fond de la pile sans être modifié, jusqu'à être généré
@@ -617,14 +623,15 @@ OPTIONS
 
 ....     ``-algo linegraph``
 
-            Graphe adjoint (/'/line graph/'/). Les arêtes deviennent les
-            sommets, et sont connectées aux arêtes avec lesquelles elles
-            avaient une extrémité en commun. Le graphe adjoint conserve
-            certaines propriétés du graphe racine : orienté ou non,
-            boucles ou non, multi-arcs ou non. Dans le graphe adjoint d'un
-            graphe orienté, les arcs devenus sommets ont des arcs sortants
-            vers les arcs sortants de leur sommet destination, c'est-à-dire
-            qu'on obtient la transformation suivante :
+            Graphe ligne (/'/line graph/'/) dit aussi graphe adjoint. Les
+            arêtes deviennent les sommets, et sont connectées aux arêtes
+            avec lesquelles elles avaient une extrémité en commun. Le
+            graphe adjoint conserve certaines propriétés du graphe
+            racine : orienté ou non, boucles ou non, multi-arcs ou non.
+            Dans le graphe adjoint d'un graphe orienté, les arcs devenus
+            sommets ont des arcs sortants vers les arcs sortants de leur
+            sommet destination, c'est-à-dire qu'on obtient la
+            transformation suivante :
 
             !!! 1->2->3
 
@@ -669,7 +676,7 @@ OPTIONS
          graphe est affiché sur la sortie standard au moment de sa
          génération, ce qui peut être évité avec ``[[-format]] no``.
          Cette option consomme le graphe ; pour le conserver, il faut
-         utiliser ``-genc [[-dup]]`` au préalable.
+         utiliser ``-gen[c] [[-dup]]`` au préalable.
 
          Le paramètre ``v`` permet de contrôler certaines fonctionnalités
          des algorithmes, la valeur par défaut étant v=0. Par exemple,
@@ -689,7 +696,10 @@ OPTIONS
          Certaines options ``-check`` font redondance avec la
          combinaison ``[[-prop]] ... [[-print-prop]]``, mais affichent
          davantage d'informations, par exemple le nombre de tests
-         effectués.
+         effectués. Aussi, lorsqu'il n'y a pas d'option ``-check`` de
+         même nom, ``-check <propriété>`` est un alias pour ``-prop
+         <propriété> -print-prop``, afin de conserver certaines options
+         ``-check`` datant d'avant GenGraph v6.0.
 
 ....     ``-check info``
 

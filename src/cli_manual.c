@@ -151,9 +151,10 @@ parser_buf cli_preprocess_with_wrap(cstring text)
 {
   int indent = strspn(text, " ");
   parser_buf buf_in;
-  int pos_in = sprint_delims_stack(buf_in.s);
+  int pos_in = sprint_delims_stack(buf_in.s), last_code_pos_in = 0, last_code_len = pos_in;
   if (is_ul_start(indent, text)) {
     pos_in += sprintf(buf_in.s + pos_in, "%*s\33[33m• ", indent, "");
+    last_code_pos_in = pos_in;
     pos_in += sprint_delims_stack(buf_in.s + pos_in);
     strcpy(buf_in.s + pos_in, cli_preprocessor(text + indent + STRING_LEN("• ")).s);
     indent += 2;
@@ -164,17 +165,17 @@ parser_buf cli_preprocess_with_wrap(cstring text)
   int pos_out = 0, cur_col = 0, last_space_pos_out = -1, last_space_col = -1;
   bool in_code = false;
   for (pos_in = 0; buf_in.s[pos_in] != '\0'; ++pos_in) {
-    if (cur_col + 1 >= win_size.ws_col && last_space_col > 0) {
+    if (cur_col + 1 >= win_size.ws_col && last_space_col > indent) {
       char next_line_beg[pos_out - last_space_pos_out];
       sprintf(next_line_beg, "%.*s", pos_out - (last_space_pos_out + 1), buf_out.s + last_space_pos_out + 1);
       pos_out = last_space_pos_out + sprintf(buf_out.s + last_space_pos_out, "\33[0m\n");
-      pos_out += sprint_delims_stack(buf_out.s + pos_out);
-      pos_out += sprintf(buf_out.s + pos_out, "%*s%s", indent, "", next_line_beg);
+      pos_out += sprintf(buf_out.s + pos_out, "%.*s%*s%s", last_code_len, buf_in.s + last_code_pos_in, indent, "", next_line_beg);
       cur_col = cur_col - (last_space_col + 1) + indent;
-      last_space_col = 0;
+      last_space_col = indent;
     }
     if (has_prefix(buf_in.s + pos_in, "\33[")) {
       in_code = true;
+      last_code_pos_in = pos_in;
     } else if (!in_code) {
       if ((buf_in.s[pos_in] & 0xC0) != 0x80) {
         ++cur_col;
@@ -184,6 +185,7 @@ parser_buf cli_preprocess_with_wrap(cstring text)
         last_space_col = cur_col;
       }
     } else if (buf_in.s[pos_in] == 'm') {
+      last_code_len = pos_in + 1 - last_code_pos_in;
       in_code = false;
     }
     buf_out.s[pos_out] = buf_in.s[pos_in];
@@ -192,7 +194,7 @@ parser_buf cli_preprocess_with_wrap(cstring text)
   if (pos_out > 0 && buf_out.s[pos_out - 1] == '\n') {
     --pos_out;
   }
-  sprintf(buf_out.s + pos_out, "\33[0m");
+  strcpy(buf_out.s + pos_out, "\33[0m");
   return buf_out;
 }
 

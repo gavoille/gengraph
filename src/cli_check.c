@@ -209,7 +209,20 @@ void ParseCheckArgs(void)
   CHECK_CONF("prune", PRUNE, (1))
 
   else {
-    FatalError(GGERR_UNKNOWN_SUBOPTION, CLI.argv[CLI.argsStack[0]], CLI.curArg); // l'option après -check n'a pas été trouvée
+    int i = 0;
+    while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, CLI.curArg)) ++i;
+    if (QPROPS[i].name != NULL) {
+      if (CLI.Qcur > 0) {
+        query * Q = CLI.Qstack[CLI.Qcur];
+        if (Q->id >= 0) {
+          printf("[%d] ", Q->id);
+        }
+        printf("%s: %d\n", QPROPS[i].name, QPROPS[i].prop(Q));
+      }
+
+    } else {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, CLI.argv[CLI.argsStack[0]], CLI.curArg); // l'option après -check n'a pas été trouvée
+    }
   }
 }
 
