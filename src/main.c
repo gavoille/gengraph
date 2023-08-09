@@ -34,7 +34,7 @@ void ParseArgs(int begin, int end)
     CheckHelp(0);
 
     if (strchr("-?", CLI.curArg[0]) != NULL) { // option
-      if (ParseMiscOptions()) {
+      if (ParseMiscOptions() || ParseOutputSettingsOptions()) {
       } CASE_ARG("-test") {
         ParseTestArgs();
       } CASE_ARG("-xy") {
@@ -59,8 +59,7 @@ void ParseArgs(int begin, int end)
           } else if (hasGraph) {
             CLI.Qstack[CLI.Qcur] = ExecCheckAndGetGraph(CLI.Qstack[CLI.Qcur]);
           }
-        } else if (ParseStackOptions()) {
-        } else if (ParseOutputOptions()) {
+        } else if (ParseStackOptions() || ParseOutputOptions()) {
         } else {
           FatalError(GGERR_UNKNOWN_OPTION, CLI.curArg); // option non reconnue
         }

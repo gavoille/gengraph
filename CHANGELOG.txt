@@ -392,13 +392,14 @@ HISTORIQUE
       • Simplification de [[``-check bellman``]] avec optimisation pour
         utilisations multiples comme dans [[``-check stretch``]].
       • Amélioration de détails dans l'aide HTML (blocs ``!!!`` et ``Ex :``).
-      • Changement des paramètres (maintenant avec un ``.`` final)
-        pour : ''grid'', ''aqua'', ''rpartite'', cage, ''ring'', ''ggosset''.
+      • Changement des paramètres (maintenant avec un ``.`` final) pour :
+        ''grid'', ''aqua'', ''rpartite'', ''cage'', ''ring'', ''ggosset''.
       • Orientation corrigée avec [[``-directed``]] pour les graphes (et
         leurs composés) utilisant une représentation implicite :
         ''kout'', ''ktree'', ''kpath'', ''kpage'', ''hyperbolic'', ''cactus'',
         ''planar'', ''rarytree'', ''apollonian'', ''expander'', ''polygon''.
-      • Orientation supportée pour cage et ring (possibilité de cordes<0).
+      • Orientation supportée pour ''cage'' et ''ring'' (possibilité de
+        cordes<0).
       • Nouveaux graphes : ''margulis'', ''collatz'', ''syracuse'', ''mst'',
         ''farkas'', ''kakutami_[3|5|7]x+1'' (3 graphes),
         ''[w|u][psl|dis][d]'' (8 graphes).
@@ -432,8 +433,9 @@ HISTORIQUE
    v5.3, janvier 2021 :
       • Nouveaux graphes : ''knng'', ''rectree'', ''odd'', ''biggs'',
         ''biggs-smith''.
-      • Redéfinition de ''nng'' à partir de knng.
-      • Renommage de headwood et headwood4 en ''heawood'' et ''heawood4''.
+      • Redéfinition de ''nng'' à partir de ''knng''.
+      • Renommage de ``headwood`` et ``headwood4`` en ''heawood'' et
+        ''heawood4''.
       • Nouvelles options : ``-check prune``, [[``-dot dir``]].
 
    v5.4, février 2023 :

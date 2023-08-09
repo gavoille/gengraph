@@ -180,8 +180,8 @@ DESCRIPTION
 
          L'affichage final est équivalent à [[``-output-group``]] s'il y
          a plusieurs graphes et que le format simple est actif, sinon il
-         ressemble à ``-output - [[-print]] \'' [[-test true]]
-         [[-while]] -``, en affichant les graphes dans le sens inverse.
+         ressemble à ``@1 -output - [[-print]] \'' [[-test true]]
+         [[-while]] 1``, en affichant les graphes dans le sens inverse.
 
          Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
                 [[-label]] 2 ''path'' 30 [[-permute]] -output path.svg \
@@ -200,8 +200,8 @@ DESCRIPTION
            désormais ;
          • ``''path'' 30`` empile un chemin à 30 sommets (sans le
            générer) ;
-         • ``-permute`` programme la permutation du graphe ''path 30''
-           qui vient d'être empilé ;
+         • ``-permute`` programme la permutation du graphe
+           ``''path'' 30`` qui vient d'être empilé ;
          • ``-output path.svg`` génère le graphe, l'enregistre dans
            ``path.svg`` (toujours au format ``dot-svg``) et le dépile ;
          • ``-format simple`` définit le format de sortie à utiliser
@@ -668,7 +668,9 @@ OPTIONS
             de ne pas contenir la griffe comme graphe induit.
 
 ....  ``-check [variant <v>] <mode> [<paramètre>]...``
-....  -check [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph|info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kinddepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw] ....
+....  -check [variant <v>] [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kinddepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw] ....
+....  -check [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
+....  -check [radius|diameter|girth] ....
 
          Génère le graphe en le stockant sous la forme d'une liste
          d'adjacence (comme avec [[``-gen[c]``]]), et lui applique un
@@ -1498,6 +1500,8 @@ OPTIONS
             • ``x`` ou ``=x``  →  égal à x
             • ``<x``       →  inférieur à x
             • ``>x``       →  supérieur à x
+            • ``<=x``      →  inférieur ou égal à x
+            • ``>=x``      →  supérieur ou égal à x
             • ``x-y``      →  dans l'intervalle [x ; y]
             • ``%x``       →  divisible par x
             • ``%x=y``     →  congru à y modulo x
@@ -1757,17 +1761,13 @@ OPTIONS
          nécessitent de stocker le graphe en mémoire, donc requièrent un
          espace en O(n+m).
 
-         Le format HTML requiert les fichiers ``vis.min.js`` et ``vis.min.css``.
-         Ils sont cherchés dans le répertoire du document ainsi que dans un
-         dépôt officiel sur Internet. L'initialisation du document dans le
-         navigateur commence à devenir longue dès qu'il y a plus d'une
-         centaine de sommets.
+         Le format HTML requiert les fichiers ``vis.min.js`` et
+         ``vis.min.css``. Ils sont cherchés dans le répertoire du document
+         ainsi que dans un dépôt officiel sur Internet. L'initialisation
+         du document dans le navigateur peut commencer à devenir longue
+         dès qu'il y a plus d'une centaine de sommets.
 
          À propos du format DOT :
-         • L'option ``-format dot-<type>`` en fin de commande est équivalente
-           à ``-format dot | dot -T<type>``. Les valeurs les plus utilisées
-           de ``type`` sont : ``pdf``, ``ps``, ``fig``, ``svg``, ``jpg``, ``gif``
-           et ``png`` (voir ``man dot``).
          • Le filtre DOT utilisé pour dessiner le graphe peut être
            spécifié par l'option [[``-dot filter``]]. L'affichage des noms
            de sommets est contrôlé par l'option [[``-label``]].
@@ -1777,6 +1777,12 @@ OPTIONS
            ``-format xy`` ou ``-label -3``). Ce facteur permet de garder une
            taille raisonnable pour les sommets car sous DOT les sommets ont
            une taille fixe minimale.
+         • Le choix d'un format ``dot-<type>`` conduit GenGraph à faire un
+           tube vers ``dot -T <type> -K <filtre>``. Les valeurs les plus
+           utilisées de ``type`` sont : ``pdf``, ``ps``, ``fig``, ``svg``
+           (formats vectoriels, fortement recommandés) ; et ``jpg``,
+           ``gif`` et ``png`` (formats matriciels, déconseillés). Utiliser
+           ``dot -T.`` (ou ``man dot``) pour voir tous les formats.
 
 ....  ``-vcolor <mode> [<paramètre>]...``
 
@@ -2290,7 +2296,7 @@ OPTIONS
          formatage sont transformés en codes ANSI et les lignes sont
          coupées pour ne pas déborder dans le terminal.
 
-         Ex : gengraph *'*-print 'Voici un cycle à 10 sommets (\``cycle 10\``).'*'* ''cycle 10'' [[-visu]]
+         Ex : gengraph *'*-print 'Voici un cycle à 10 sommets (\``cycle 10\``).'*'* ''cycle'' 10 [[-visu]]
 
 ....  ``-chrono``
 

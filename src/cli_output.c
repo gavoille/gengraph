@@ -1,8 +1,113 @@
 #include "cli_options.h"
 #include "format.h"
+#include "color.h"
 
 #include <ctype.h>
 #include <fcntl.h>
+
+
+bool ParseOutputSettingsOptions(void)
+/* Options de réglage de la sortie, qui ne modifient aucune requête. */
+{
+  if (false) {
+
+  } CASE_ARG("-width") {
+    NextArg("m", "%d", &SETT.width); SETT.width = max(0, SETT.width);
+  } CASE_ARG("-label") {
+    NextArg("b", "%d", &SETT.label);
+  } CASE_ARG("-header") {
+    SETT.header = true;
+  } CASE_ARG("-vsize") {
+    SETT.vSize = 1;
+
+  } CASE_ARG("-dot") {
+    NextArg("option");
+    CheckHelp(1);
+    if (false) {
+    } CASE_ARG("len") {
+      NextArg("p", "%lf", &VIEW.eLen);
+    } CASE_ARG("filter") {
+      VIEW.dot.filter = NextArg("f");
+    } CASE_ARG("scale") {
+      VIEW.dot.scale = NextArg("s");
+    } CASE_ARG("dir") {
+      VIEW.dot.dirtype = NextArg("type");
+    } CASE_ARG("attr") {
+      VIEW.dot.attr = NextArg("s");
+    } else {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-dot", CLI.curArg);
+    }
+
+  } CASE_ARG("-caption") {
+    cstring caption = NextArg("titre");
+    cmd_string buf;
+    string bufPtr = buf.s;
+    for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
+      if (has_prefix(capPtr, "%SEED")) {
+        bufPtr += sprintf(bufPtr, "%u", SETT.seed);
+        capPtr += 4;
+      } else {
+        *bufPtr = *capPtr;
+        ++bufPtr;
+      }
+    }
+    *bufPtr = '\0';
+    if (VIEW.caption) free(VIEW.caption);
+    VIEW.caption = strdup(buf.s);
+
+  } CASE_ARG("-vcolor") {
+    NextArg("mode");
+    CheckHelp(1);
+    int vColor = StrPosIn(CLI.curArg, { NULL, "deg", "degr", "degm", "randg", "kcolor" }); // les fonctions de couleur
+    if (vColor >= 0) {
+      SETT.vColor = (SETT.vColor & ~VCOLOR_FUNCS) | vColor; // remplace la fonction précédente
+      SETT.vColor |= vColor;
+      if (vColor == VCOLOR_KCOLOR) { // kcolor
+        NextArg("k", "%d", &COLOR.paramK);
+      }
+    } CASE_ARG("pal") {
+      SETT.vColor |= VCOLOR_PAL;
+      cstring paramPal = NextArg("grad");
+      if (strlen(paramPal) >= ARRAY_SIZE(COLOR.paramPal)) FatalError(GGERR_PALETTE_TOO_LONG);
+      strcpy(COLOR.paramPal, paramPal);
+    } CASE_ARG("list") {
+      SETT.vColor |= VCOLOR_LIST;
+      SETT.format = GG_F_DOT;
+    } else {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-vcolor", CLI.curArg);
+    }
+
+  } CASE_ARG("-format") {
+    cstring type = NextArg("type");
+    char upperType[strlen(type) + 1];
+    for (int i = 0; type[i] != '\0'; ++i) {
+      upperType[i] = toupper(type[i]);
+    }
+    upperType[ARRAY_SIZE(upperType) - 1] = '\0';
+    #define FMT(f) [GG_F_##f] = #f
+    SETT.format = StrPosIn(upperType,
+        { FMT(AUTO), FMT(SIMPLE), FMT(XY), FMT(NO), FMT(DOT), FMT(HTML), FMT(MATRIX), FMT(SMATRIX), FMT(LIST) });
+    #undef FMT
+    VIEW.dot.format = NULL;
+    if (SETT.format >= 0) {
+    } else if (StrPosIn(upperType, { "STANDARD", "DEFAULT", "CLASSIC", "EDGES" }) >= 0) {
+      SETT.format = GG_F_SIMPLE;
+    } else if (has_prefix(upperType, "DOT-")) {
+      SETT.format = GG_F_DOT;
+      VIEW.dot.format = CLI.curArg + STRING_LEN("dot-");
+    } else if (streq(upperType, "VERTEX")) {
+      SETT.format = GG_F_LIST;
+      NextArg("i", "%d", &SETT.vertex0);
+    } else {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-format", CLI.curArg); // le format n'a pas été trouvé
+    }
+
+  } else {
+    return false; // aucune option correspondante
+  }
+
+  return true;
+}
 
 
 void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void * arg)
@@ -14,7 +119,8 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void
   if (CLI.Qcur < 1) { // avant d'écrire dans un fichier, on vérifie qu'on a vraiment un graphe
     FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
   }
-  int prevFormat = GuessFormat(filename);
+  int prevFormat = SETT.format;
+  GuessFormat(filename);
   int oldStdout = streq(filename, "-") ? STDOUT_FILENO : dup(STDOUT_FILENO);
   if (oldStdout != STDOUT_FILENO) {
     fflush(stdout);
@@ -82,11 +188,10 @@ void ExecQueriesGroup(void * arg)
 }
 
 
-int GuessFormat(cstring filename)
+void GuessFormat(cstring filename)
 /*
   Enregistre dans SETT.format et éventuellement VIEW.dot.format le format
   correspondant au nom de fichier donné, si le format défini est « auto ».
-  Renvoie le précédent format pour faciliter son rétablissement.
 */
 {
   if (SETT.format == GG_F_AUTO) {
@@ -111,12 +216,10 @@ int GuessFormat(cstring filename)
         SETT.format = GG_F_HTML;
       } else {
         SETT.format = GG_F_DOT;
-        VIEW.dot.format = streq(ext, "dot") || streq(ext, "gv") ? NULL : ext;
+        VIEW.dot.format = streq(ext, "dot") || streq(ext, "gv") ? NULL : lastDot + 1;
       }
     }
-    return GG_F_AUTO;
   }
-  return SETT.format;
 }
 
 void OpenFile(cstring filePath)

@@ -50,8 +50,9 @@ bool ParseStackOptions(void);
 void ParseArgs(int begin, int end);
 
 // cli_output.c
+bool ParseOutputSettingsOptions(void);
 void ExecQueriesGroup(void * arg);
-int GuessFormat(cstring filename);
+void GuessFormat(cstring filename);
 bool ParseOutputOptions(void);
 
 // cli_check.c

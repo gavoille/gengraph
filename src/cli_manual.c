@@ -19,7 +19,7 @@
   Mise en forme :
     \e[<1>;<2>;...;<n>m
     Possibilités : soit <mode> entre 0 et 9 ; soit <cible><couleur> avec couleur entre 0 et 7
-    Cibles : 3 -> texte ; 4 -> fond
+    Cibles : 3 ou 9 -> texte ; 4 ou 10 -> fond
     Commandes Bash pour tout voir :
       for i in `seq 0 9`; do
         echo -ne '\\e['$i'm -> \e['$i'mHello, World!\e[0m\t\t'
@@ -28,6 +28,10 @@
       for i in `seq 0 7`; do
         echo -ne '\\e[3'$i'm -> \e[3'$i'mHello, World!\e[0m\t\t'
         echo -ne '\\e[4'$i'm -> \e[4'$i'mHello, World!\e[0m\n'
+      done
+      for i in `seq 0 7`; do
+        echo -ne '\\e[9'$i'm -> \e[9'$i'mHello, World!\e[0m\t\t'
+        echo -ne '\\e[10'$i'm -> \e[10'$i'mHello, World!\e[0m\n'
       done
 
   Tableaux :
@@ -44,11 +48,11 @@ struct winsize win_size = { .ws_row = 40, .ws_col = 120 };
 
 static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans cli_preprocessor()
-    { "``", "\33[35m", "" }, { "''", "", "" }, { "^^", "^(", ")" }, { ",,", "_(", ")" },
-    { "*'*", "\33[1m", "" }, { "/'/", "\33[3m", "" }, { "+'+", "\33[32m", "" },
+    { "``", "\33[95m", "" }, { "''", "", "" }, { "^^", "^(", ")" }, { ",,", "_(", ")" },
+    { "*'*", "\33[1m", "" }, { "/'/", "\33[3m", "" }, { "+'+", "\33[92m", "" },
     { "_'_", "\33[4m", "" }, { "~'~", "\33[9m", "" },
-    { "/!\\", "\33[33m", "" }, { "(!)", "\33[31m", "" },
-    { "[[[", "\33[34m", "" }, { "]]]" }, { "[[", "" }, { "]]", "" },
+    { "/!\\", "\33[93m", "" }, { "(!)", "\33[31m", "" },
+    { "[[[", "\33[94m", "" }, { "]]]" }, { "[[", "" }, { "]]", "" },
   ), "\\");
 static char delims_stack[12][8];
 static int delims_stack_len = 0;
@@ -204,7 +208,7 @@ void print_heading(FILE * input_file, int level, string line)
   cstring prefix = heading_prefixes[level];
   int prefix_len = heading_prefixes_len[level];
   long before_line = ftell(input_file);
-  delims_stack_push(level <= 1 ? "1;33" : level <= 2 ? "1;32" : "1");
+  delims_stack_push(level <= 1 ? "1;93" : level <= 2 ? "1;92" : "1");
   do {
     if (*get_hint_suffix(line) == '\0') {
       memset(line, ' ', prefix_len);

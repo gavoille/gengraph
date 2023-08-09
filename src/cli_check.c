@@ -209,15 +209,19 @@ void ParseCheckArgs(void)
   CHECK_CONF("prune", PRUNE, (1))
 
   else {
-    int i = 0;
-    while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, CLI.curArg)) ++i;
-    if (QPROPS[i].name != NULL) {
+    qprop_t prop = SETT.prop;
+    if (!streq(CLI.curArg, "prop")) {
+      int i = 0;
+      while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, CLI.curArg)) ++i;
+      prop = QPROPS[i];
+    }
+    if (prop.name != NULL) {
       if (CLI.Qcur > 0) {
         query * Q = CLI.Qstack[CLI.Qcur];
         if (Q->id >= 0) {
           printf("[%d] ", Q->id);
         }
-        printf("%s: %d\n", QPROPS[i].name, QPROPS[i].prop(Q));
+        printf("%s: %d\n", prop.name, prop.prop(Q));
       }
 
     } else {

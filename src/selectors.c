@@ -5,6 +5,8 @@ enum {
   SEL_EQ,    // =x
   SEL_LT,    // <x
   SEL_GT,    // >x
+  SEL_LE,    // <=x
+  SEL_GE,    // >=x
   SEL_RANGE, // x-y
   SEL_CONGR, // %x=y
   SEL_POWER, // x^
@@ -59,6 +61,8 @@ intsel_t * new_intsel(cstring desc)
     TEST1("=%d", EQ)
     TEST1("<%d", LT)
     TEST1(">%d", GT)
+    TEST1("<=%d", LE)
+    TEST1(">=%d", GE)
     TEST2("%d -%d", RANGE)
     TEST2("%%%d=%d", CONGR, { if (vals[0] != 0) vals[1] = (vals[1] % vals[0] + vals[0]) % vals[0]; })
     TEST1("%%%d", CONGR, { vals[1] = 0; })
@@ -100,6 +104,8 @@ bool IntSelMatch(intsel_t const * sel, int nb)
     MATCH(EQ, nb == vals[0])
     MATCH(LT, nb < vals[0])
     MATCH(GT, nb > vals[0])
+    MATCH(LE, nb <= vals[0])
+    MATCH(GE, nb >= vals[0])
     MATCH(RANGE, vals[0] <= nb && nb <= vals[1])
     MATCH(CONGR, nb % vals[0] == vals[1])
     case SEL_POWER: {
@@ -132,6 +138,8 @@ void IntSelWriteDesc(intsel_t const * sel, string buf)
       CASE(EQ, "=%d")
       CASE(LT, "<%d")
       CASE(GT, ">%d")
+      CASE(LE, "<=%d")
+      CASE(GE, ">=%d")
       CASE(RANGE, "%d-%d")
       CASE(CONGR, vals[1] == 0 ? "%%%d" : "%%%d=%d")
       CASE(POWER, "%d^")
