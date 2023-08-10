@@ -91,7 +91,9 @@ void ParseArgs(int begin, int end)
         CLI.Qstack[CLI.Qcur] = Q;
       } else {
         Q->adj(Q);
-        if (CLI.Qcur + Q->QparamLen >= Q_STACK_LEN) {
+        if (Q->error > 0) {
+          FatalError(Q->error);
+        } else if (CLI.Qcur + Q->QparamLen >= Q_STACK_LEN) {
           FatalError(GGERR_QUERY_STACK_FULL, CLI.argsStack[0], CLI.argv[CLI.argsStack[0]]);
         }
         memcpy(CLI.Qstack + CLI.Qcur + 1, Q->Qparam, Q->QparamLen * sizeof(*CLI.Qstack));

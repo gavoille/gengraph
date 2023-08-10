@@ -143,9 +143,8 @@ void OutDotInit(query* Q)
   printf("height=%.2lf, width=%.2lf];\n",w,w);
   if(streq(VIEW.dot.filter,"neato")) printf("\tedge [len=%.2lf];\n",VIEW.eLen);
   if(VIEW.dot.dirtype) printf("\tedge [dir=%s];\n",VIEW.dot.dirtype);
-  OUT.sep1=";";
-  OUT.sep2="; ";
-  OUT.sepe=(Q->directed)?"->":"--";
+  OUT.termS=";";
+  OUT.edgeS=(Q->directed)?"->":"--";
   if(VIEW.dot.attr) printf("\n// -dot attr\n%s\n\n",VIEW.dot.attr);
 }
 
@@ -153,7 +152,7 @@ void OutDotInit(query* Q)
 void OutDotEnd(query* Q)
 {
   if((SETT.vColor&VCOLOR_LIST)==0){ // court-circuite l'affichage du graphe si "-vcolor list"
-    if(OUT.cpt>0) printf("%s\n",OUT.sep1); // newline si fini avant la fin de ligne
+    if(OUT.cpt>0) printf("%s\n",OUT.termS); // newline si fini avant la fin de ligne
 
     if(SETT.pos || SETT.label!=0){ // affiche les labels des sommets
       // NB: si SETT.pos=1, alors Q->pos existe forcément
@@ -198,16 +197,13 @@ void OutDotEnd(query* Q)
     if(SETT.vColor&VCOLOR_LIST){
       for(int x=0;x<colData.nb;x++){
         color c=colData.colors[x];
-        int z;
-        for(z=0;z<ARRAY_SIZE(COLOR.rgb);z++) // on cherche c dans COLOR.rgb
-          if(memcmp(&COLOR.rgb[z], &c, sizeof(c)) == 0){
-            printf("\t%d [pos=\"%d,0\", color=\"#%02x%02x%02x\", label=\"%c\", fontcolor=%s];\n",
-              x,10+28*x,c.r,c.g,c.b,(z<ARRAY_SIZE(COLOR.rgb))?COLOR.chars[z]:' ',
-              (c.r+c.g+c.b<150)?"white":"black");
-            break;
-          }
+        char label=' ';
+        for(int z=0;z<ARRAY_SIZE(COLOR.rgb);z++) // on essaie de trouver la lettre correspondant à c
+          if(memcmp(&COLOR.rgb[z], &c, sizeof(c)) == 0) { label=COLOR.chars[z]; break; }
+        printf("\t%d [pos=\"%d,0\", color=\"#%02x%02x%02x\", label=\"%c\", fontcolor=%s];\n",
+          x,10+28*x,c.r,c.g,c.b,label,(c.r+c.g+c.b<150)?"white":"black");
       }
-    }else{ // si pas "-vcolor list"
+    }else{
       for(int x=0;x<GRAPH.NF+GRAPH.NEXTRA;x++){
         color c=colData.colors[colData.vColIndices[x]]; // c=couleur du degré (ou du rang) de x
         printf("%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",GRAPH.V[GRAPH.VF[x]],c.r,c.g,c.b);

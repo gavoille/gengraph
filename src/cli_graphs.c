@@ -28,9 +28,7 @@ typedef struct {
   int nbQueries; // nombre de requêtes précédentes à mettre dans Q->Qparam
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
-  bool directed;
-  int loop;
-  bool negate, pos;
+  bool directed, not, pos;
   int XYtype;
   bool isGroup;
 } GraphConfig;
@@ -101,10 +99,20 @@ static query * PutGraphConfig(GraphConfig conf)
   }
   }
 
-  Q->directed = conf.directed;
-  Q->loop = conf.loop;
-  Q->not = conf.negate;
+  if (conf.directed) {
+    Q->directed = true;
+    Q->loop = 1;
+  }
   Q->isGroup = conf.isGroup;
+
+  if (conf.not) {
+    query * Q2 = new_query();
+    Q2->adj = &graphop_not;
+    ALLOC(Q2->Qparam, 1);
+    Q2->Qparam[0] = Q;
+    Q2->QparamLen = 1;
+    Q = Q2;
+  }
 
   if (conf.pos) SETT.pos = true;
   if (conf.XYtype != XY_NONE) SETT.XYtype = conf.XYtype;
@@ -409,7 +417,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(rectree, ((), PARAMS_GRID))
   GRAPH_CONF(rpartite, ((), PARAMS_GRID))
   GRAPH_CONF(aqua, ((), PARAMS_GRID, .directed = true))
-  GRAPH_CONF(collatz, ((), PARAMS_GRID, .directed = true, .loop = 1))
+  GRAPH_CONF(collatz, ((), PARAMS_GRID, .directed = true))
     // Hypercubes
   GRAPH_ALIAS(hypercube, grid, ((), PARAMS_HYPERCUBE))
   GRAPH_CONF(clebsch, ((), PARAMS_HYPERCUBE))
@@ -437,7 +445,7 @@ query * ParseGraphArgs(void)
       Q->param[3] = Q->param[1] / 2;
     })
   GRAPH_ALIAS(ladder, grid, ((0, 2), 1, 2))
-  GRAPH_ALIAS(johnson, kneser, ((), 2, .negate = true), {
+  GRAPH_ALIAS(johnson, kneser, ((), 2, .not = true), {
       Q->param[2] = Q->param[1] - 2;
     })
   GRAPH_ALIAS(odd, kneser, (([2] = 0)), {
@@ -447,14 +455,15 @@ query * ParseGraphArgs(void)
     })
   GRAPH_ALIAS(star, rpartite, ((2, 1), 1, 2))
   GRAPH_ALIAS(bipartite, rpartite, ((2), 2, 1))
-  GRAPH_ALIAS_2(clique, complete, ring, ((1), 1, 1, .negate = true))
+  GRAPH_ALIAS_2(clique, complete, ring, ((1), 1, 1, .not = true))
   GRAPH_ALIAS(cycle, ring, ((2, 1), 1, 1))
   GRAPH_ALIAS(star-polygon, ring, ((2, 1), 1, 1, .pos = true, .XYtype = XY_DISK))
   GRAPH_ALIAS(convex-polygon, ring, ((2, 1), 1, 1, .pos = true, .XYtype = XY_CONVEX))
   GRAPH_ALIAS_2(stable, empty, ring, ((1), 1, 1))
   GRAPH_ALIAS(point, ring, ((1), 1, 1, .pos = true))
-  GRAPH_ALIAS(random, ring, ((1), 1, 1, .negate = true), {
-      CheckProba(Q->dele = 1. - atof(NextArg("p")));
+  GRAPH_ALIAS(random, ring, ((1), 1, 1, .not = true), {
+      double p; NextArg("p", "%lf", &p);
+      CheckProba(Q->dele = 1. - p);
     })
   GRAPH_ALIAS(cylinder, grid, ((2), 2, 1), {
       Q->param[2] *= -1;
@@ -479,7 +488,8 @@ query * ParseGraphArgs(void)
       NextArg("a", "%d", &SETT.Xmesh);
       NextArg("b", "%d", &SETT.Ymesh);
       Q->param[0] = SETT.Xmesh * SETT.Ymesh; // nombre de sommets
-      CheckProba(Q->dele = 1. - atof(NextArg("p"))); // proba existence arête
+      double p; NextArg("p", "%lf", &p);
+      CheckProba(Q->dele = 1. - p); // proba existence arête
       Q->norm = NORM_L1;
     })
   GRAPH_ALIAS(hudg, udg, ((), 1, .pos = true, .XYtype = XY_HYPER), { // paramétrage à revoir
@@ -502,9 +512,9 @@ query * ParseGraphArgs(void)
     })
   GRAPH_ALIAS(cubic, fdrg, ((2, 3), 1, 1))
   GRAPH_ALIAS(regular, fdrg, ((2), 2, 1))
-  GRAPH_ALIAS(syracuse, collatz, ((5, 1, 0, 3, 1), 1, 1, .directed = true, .loop = 1))
+  GRAPH_ALIAS(syracuse, collatz, ((5, 1, 0, 3, 1), 1, 1, .directed = true))
     // Kakutami
-  GRAPH_ALIAS(kakutami_3x+1, collatz, ((5, 1, 0, 6, 2), 1, 1, .directed = true, .loop = 1))
+  GRAPH_ALIAS(kakutami_3x+1, collatz, ((5, 1, 0, 6, 2), 1, 1, .directed = true))
   GRAPH_ALIAS(kakutami_5x+1, collatz, ((13,
       //       mod6  relation
        3, 0, //  0    div2
@@ -513,7 +523,7 @@ query * ParseGraphArgs(void)
        2, 0, //  3    div3
        3, 0, //  4    div2
       30, 6, //  5    5x+1
-    ), 1, 1, .directed = true, .loop = 1))
+    ), 1, 1, .directed = true))
   GRAPH_ALIAS(kakutami_7x+1, collatz, ((61,
       //         mod30  relation
        15,  0, //  0     div2
@@ -546,7 +556,7 @@ query * ParseGraphArgs(void)
        10,  0, // 27     div3
        15,  0, // 28     div2
       210, 30, // 29     7x+1
-    ), 1, 1, .directed = true, .loop = 1))
+    ), 1, 1, .directed = true))
   GRAPH_ALIAS(farkas, collatz, ((25,
       //       mod12 relation
        6, 0, //  0    div2
@@ -561,7 +571,7 @@ query * ParseGraphArgs(void)
        4, 0, //  9    div3
        6, 0, // 10    div2
       18, 6, // 11    (3x+1)/2
-    ), 1, 1, .directed = true, .loop = 1))
+    ), 1, 1, .directed = true))
     // 1 paramètre utilisateur
   GRAPH_ALIAS(tree, arboricity, ((1), 1))
   GRAPH_ALIAS(rbinary, rarytree, ((2, 0), 1))
@@ -569,12 +579,12 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(outerplanar, kpage, ((1), 1))
   GRAPH_ALIAS(squaregraph, planar, ((4, 4), 1))
   GRAPH_ALIAS(prism, gpetersen, ((1), 1))
-  GRAPH_ALIAS(d-octahedron, matching, ((), 1, .negate = true))
+  GRAPH_ALIAS(d-octahedron, matching, ((), 1, .not = true))
   GRAPH_ALIAS(nng, knng, ((1), 1, .pos = true))
   GRAPH_ALIAS(biggs-smith, biggs, ((17), 1))
   GRAPH_ALIAS(binary, ringarytree, ((2, 2, 0), 1))
   GRAPH_ALIAS(td-delaunay, thetagone, ((3, 3), 1, D_PARAMS(1.), .pos = true))
-  GRAPH_ALIAS(parapluie, parachute, ((), 1, .negate = true))
+  GRAPH_ALIAS(parapluie, parachute, ((), 1, .not = true))
     // 2
   GRAPH_ALIAS(kpath, ktree, ((1), 2))
   GRAPH_ALIAS(kstar, ktree, ((2), 2))
@@ -604,9 +614,9 @@ query * ParseGraphArgs(void)
       // 2
   GRAPH_ALIAS(nauru, pstar, ((4, 2)))
   GRAPH_ALIAS(hajos, sierpinski, ((2, 3)))
-  GRAPH_ALIAS(netgraph, sierpinski, ((2, 3), .negate = true))
-  GRAPH_ALIAS(house, grid, ((1, 5), .negate = true))
-  GRAPH_ALIAS(tetrahedron, ring, ((1, 4), .negate = true))
+  GRAPH_ALIAS(netgraph, sierpinski, ((2, 3), .not = true))
+  GRAPH_ALIAS(house, grid, ((1, 5), .not = true))
+  GRAPH_ALIAS(tetrahedron, ring, ((1, 4), .not = true))
   GRAPH_ALIAS(desargues, gpetersen, ((10, 3)))
   GRAPH_ALIAS(durer, gpetersen, ((6, 2)))
   GRAPH_ALIAS(mobius-kantor, gpetersen, ((8, 3)))
@@ -616,7 +626,7 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS_2(tgraph, fork, banana, ((1, 3)))
   GRAPH_ALIAS(ygraph, banana, ((3, 1)))
   GRAPH_ALIAS(cuboctahedron, linial, ((4, 2)))
-  GRAPH_ALIAS(kite, banana, ((1, 3), .negate = true))
+  GRAPH_ALIAS(kite, banana, ((1, 3), .not = true))
   GRAPH_ALIAS(triangle, ring, ((2, 3, 1)))
       // 3
   GRAPH_ALIAS(claw, rpartite, ((2, 1, 3)))

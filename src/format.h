@@ -85,9 +85,8 @@ struct deg_info {
 typedef struct {
   int cpt,  // compteur d'arêtes ou de sommets isolés par ligne
     last; // extrémité de la dernière arête affichée
-  cstring sep1, // séparateur d'arête: "" (pour standard) ou ";" (dot)
-    sep2, // autre séparateur
-    sepe; // caractère pour une arête: "-" (pour standard) ou "--" (dot)
+  cstring termS, // terminateur de description : "" (pour standard) ou ";" (dot)
+    edgeS; // caractère pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
 } out_info;
 
 extern out_info OUT;

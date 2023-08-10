@@ -228,7 +228,7 @@ DESCRIPTION
          générant toutes les paires {i,j} possibles (ou tous les couples
          (i,j) possibles dans le cas orienté), ce qui revient à
          parcourir la matrice d'adjacence du graphe (seulement le triangle
-         inférieur dans le cas non orienté), et en appelant adj(i,j). Les
+         supérieur dans le cas non orienté), et en appelant adj(i,j). Les
          graphes sont ainsi générés de manière paresseuse : les arêtes du
          graphe ne sont pas stockées en mémoire, mais affichées à la
          volée. Ceci permet de générer des graphes de très grande taille
@@ -1726,11 +1726,11 @@ OPTIONS
          Spécifie le format de sortie. Les valeurs possibles pour ``type``
          sont :
 
-         • ``auto`` (par défaut) : essaie de déterminer le type en fonction
-           de l'extension ;
-         • ``simple``, ``standard``, ``default``, ``classic`` ou ``edges`` :
-           format par défaut (voir la section [[LE FORMAT PAR DÉFAUT]]),
-           c'est en principe le plus compact ;
+         • ``auto`` (par défaut) : essaie de déterminer le type en
+           fonction de l'extension ;
+         • ``simple``, ``standard``, ``default``, ``classic`` ou
+           ``edges`` : format par défaut (voir la section [[LE FORMAT PAR
+           DÉFAUT]]), c'est en principe le plus compact ;
          • ``list`` : liste d'adjacence ;
          • ``matrix`` : matrice d'adjacence ;
          • ``smatrix`` : matrice supérieure, diagonale comprise ;
@@ -1768,15 +1768,14 @@ OPTIONS
          dès qu'il y a plus d'une centaine de sommets.
 
          À propos du format DOT :
-         • Le filtre DOT utilisé pour dessiner le graphe peut être
-           spécifié par l'option [[``-dot filter``]]. L'affichage des noms
-           de sommets est contrôlé par l'option [[``-label``]].
+         • Les options [[``-dot``]] permettent de paramétrer la génération
+           faite avec ce format.
          • Les positions affichées dans le format DOT (``[pos="…"]``)
            diffèrent d'un facteur proportionnel à √n par rapport aux
            positions originales du graphe (qui peuvent être affichées par
-           ``-format xy`` ou ``-label -3``). Ce facteur permet de garder une
-           taille raisonnable pour les sommets car sous DOT les sommets ont
-           une taille fixe minimale.
+           ``-format xy`` ou ``[[-label]] -3``). Ce facteur permet de
+           garder une taille raisonnable pour les sommets car sous DOT les
+           sommets ont une taille fixe minimale.
          • Le choix d'un format ``dot-<type>`` conduit GenGraph à faire un
            tube vers ``dot -T <type> -K <filtre>``. Les valeurs les plus
            utilisées de ``type`` sont : ``pdf``, ``ps``, ``fig``, ``svg``
@@ -1870,12 +1869,13 @@ OPTIONS
             Produit l'affichage de la palette des couleurs utilisées
             pour un graphe plutôt que le graphe lui-même. Cela permet en
             particulier de savoir combien de couleurs ont été utilisées.
-            La palette est générée en affichant au format DOT un graphe
-            particulier où les sommets (représentés par un rectangle)
-            sont les couleurs utilisées. Utiliser [[``-visu``]] pour
-            visualiser la palette. Le nom des sommets correspond à la
-            lettre de la couleur de base comme spécifié par
-            [[``-vcolor pal``]].
+
+            Cette fonctionnalité n'est prise en charge qu'avec le format
+            DOT. La palette est générée en affichant au format DOT un
+            graphe particulier où les sommets (représentés par un
+            rectangle) sont les couleurs utilisées. Le nom des sommets
+            correspond à la lettre de la couleur de base (voir
+            [[``-vcolor pal``]]).
 
             Ex1 : gengraph ''gabriel'' 50 [[-vcolor degm]] *'*-vcolor list*'*
             (génère la palette utilisée pour ce graphe de Gabriel)
@@ -4084,8 +4084,8 @@ GRAPHES
 
          Stable, graphe vide à n sommets.
 
-....  ''clique n (= ring n . -not)''
-....  ''complete n (= ring n . -not)''
+....  ''clique n (= ring n . not*)''
+....  ''complete n (= ring n . not*)''
 
          Graphe complet à n sommets K_{n}, c'est-à-dire dont tous les
          sommets sont universels, connectés deux à deux.
@@ -4105,13 +4105,13 @@ GRAPHES
          Graphe planaire à 6 sommets composé de deux carrés partageant
          une arête.
 
-....  ''kite (= banana 1 3 [[-not]])''
+....  ''kite (= banana 1 3 not*)''
 
          Kite Graph, graphe à cinq sommets composé de deux triangles
          partageant une arête et d'un sommet pendant (degré 1) attaché à
          un sommet de degré deux. C'est aussi un ''parachute 2''.
 
-....  ''parapluie n (= parachute n [[-not]])''
+....  ''parapluie n (= parachute n not*)''
 
          Graphe planaire à n+3 sommets, complémentaire du parachute. Le
          graphe parapluie classique correspond à n=4.
@@ -4135,7 +4135,7 @@ GRAPHES
          triangulaires. Il s'agit de deux pyramides dont la base à 4
          sommets est commune. C'est aussi le graphe ''johnson 4 2''.
 
-....  ''d-octahedron d (= matching d [[-not]])''
+....  ''d-octahedron d (= matching d not*)''
 
          Octaèdre de dimension d : obtenu à partir d'un octaèdre de
          dimension d-1 auquel on ajoute deux sommets universels,
@@ -4143,7 +4143,7 @@ GRAPHES
          sommets. L\'''octahedron'' classique est obtenu avec d=3, pour
          d=2 il s'agit d'un carré.
 
-....  ''tetrahedron (= ring 4 . [[-not]])''
+....  ''tetrahedron (= ring 4 . not*)''
 
          Tétraèdre : pyramide composée de 4 faces triangulaires. C'est
          aussi une ''clique'' à 4 sommets.
@@ -4161,7 +4161,7 @@ GRAPHES
          Associaèdre (3D) : graphe planaire cubique à 14 sommets composé
          de 3 faces carrées et 6 faces pentagonales.
 
-....  ''johnson n k (= kneser n k k-2 [[-not]])''
+....  ''johnson n k (= kneser n k k-2 not*)''
 
          Graphe de Johnson J(n,k). Les sommets sont tous les
          sous-ensembles à k éléments de [0,n[ (il faut donc 0≤k≤n). Deux
@@ -4235,14 +4235,14 @@ GRAPHES
          u-w. L'option [[``-directed``]] permet d'obtenir une
          2-orientation.
 
-....  ''random n p (= ring n . [[-dele]] 1-p [[-not]])''
+....  ''random n p (= ring n . -dele 1-p not*)''
 
          Graphe aléatoire à n sommets et dont la probabilité d'avoir une
          arête entre chaque paire de sommets est p. L'option
          [[``-dele``]] étant déjà présente, il n'est pas conseillé de la
          réutiliser pour ce graphe.
 
-....  ''netgraph (= sierpinski 2 3 [[-not]])''
+....  ''netgraph (= sierpinski 2 3 not*)''
 
          Graphe à 6 sommets composé d'un triangle avec un sommet pendant
          à chacun d'eux. C'est le complémentaire du graphe ''hajos''. On
@@ -4447,7 +4447,7 @@ GRAPHES
          complémentaire d'un ''sunlet 3'', le complémentaire du
          ''netgraph'', un ''sunflower 3'' ou encore ``''cage'' 6 2 0 .``.
 
-....  ''house (= grid 5 . [[-not]])''
+....  ''house (= grid 5 . not*)''
 
          Graphe planaire à 5 sommets en forme de maison. C'est le
          complémentaire d'un chemin à 5 sommets.
@@ -4523,7 +4523,7 @@ GRAPHES
          plongement de l'arbre. L'option [[``-directed``]] permet
          d'obtenir une 1-orientation.
 
-....  ''tw n k (= ktree n k [[-dele]] .5)''
+....  ''tw n k (= ktree n k -dele .5)''
 
          Graphe de largeur arborescente au plus k aléatoire à n
          sommets. Il s'agit d'un k-arbre partiel aléatoire dont la
@@ -4532,7 +4532,7 @@ GRAPHES
          pour ce graphe. L'option [[``-directed``]] permet d'obtenir une
          k-orientation.
 
-....  ''pw n k (= kpath n k [[-dele]] .5)''
+....  ''pw n k (= kpath n k -dele .5)''
 
          Graphe de pathwidth au plus k, aléatoire et avec n sommets.
 
@@ -4628,7 +4628,7 @@ GRAPHES
          seulement si k≥2. En fait, ce n'est pas tout à fait le graphe
          de Yao (voir ''thetagone'').
 
-....  ''percolation a b p (= udg a·b 1 [[-norm]] L1 [[-xy mesh]] a b [[-dele]] 1-p)''
+....  ''percolation a b p (= udg a·b 1 -norm L1 -xy mesh a b -dele 1-p)''
 
          Grille de percolation à coordonnées entières (i,j) de [0,a[ ×
          [0,b[ où p représente la probabilité d'existence de chaque
@@ -4636,13 +4636,13 @@ GRAPHES
          1-p`` est qu'ici le graphe est géométrique, donc dessiné selon
          une grille avec ``dot``.
 
-....  ''hudg n r (= udg n r [[-norm]] hyper [[-xy hyper]] r)''
+....  ''hudg n r (= udg n r -norm hyper -xy hyper r)''
 
          Graphe géométrique aléatoire hyperbolique sur n points du
          disque unité. Deux sommets sont adjacents si leurs points sont
          à distance hyperbolique ≤ r. /!\[À FINIR]/!\
 
-....  ''point n (= ring n . [[-pos]] 1)''
+....  ''point n (= ring n . -pos 1)''
 
          Graphe géométrique composé de n points du plan mais sans aucune
          arête (voir ''stable''). Ce graphe permet de visualiser la
@@ -4653,12 +4653,12 @@ GRAPHES
               gengraph ''point'' 1000 -xy seed 3 -0.1 -visu
               gengraph ''point'' 1000 [[-xy disk]] -visu
 
-....  ''star-polygon n (= ring n 1 . [[-xy disk]])''
+....  ''star-polygon n (= ring n 1 . -xy disk)''
 
          Polygone « star-shaped » aléatoire à n côtés contenu dans le
          disque unité (voir [[``-xy ratio``]]).
 
-....  ''convex-polygon n (= ring n 1 . [[-xy convex]])''
+....  ''convex-polygon n (= ring n 1 . -xy convex)''
 
          Polygone convexe aléatoire à n côtés contenu dans le disque
          unité (voir [[``-xy ratio``]]). Voir aussi le graphe
@@ -4847,9 +4847,9 @@ GRAPHES
       Tous les paramètres ayant été appliqués aux graphes absorbés sont
       ignorés (comme s'ils avaient été générés en mode « initialisation
       seulement », voir [[``-fast``]]), y compris s'ils ont été mis en
-      place par le choix d'un graphe composé. Par exemple, pour ''clique'',
-      [[``-not``]] ne sera pas pris en compte et donc le graphe ne sera pas
-      une clique mais un stable ! Pour régler le problème, il faut
+      place par le choix d'un graphe composé. Par exemple, pour ''random'',
+      [[``-dele``]] ne sera pas pris en compte et donc le graphe sera
+      simplement une ''clique'' ! Pour régler le problème, il faut
       commencer par générer le graphe à absorber avec [[``-gen``]].
 
       Aussi, le caractère orienté ou non orienté ([[``-[un]directed``]])

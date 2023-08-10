@@ -78,7 +78,7 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-chrono-reset") {
     TopChrono(4);
   } CASE_ARG("-chrono") {
-    printf("Valeur du chronomètre : %s\n", TopChrono(-4));
+    printf("Chronometer value: %s\n", TopChrono(-4));
 
   // Affichage d'informations
   } CASE_ARG("-print") {

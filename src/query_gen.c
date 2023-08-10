@@ -119,7 +119,7 @@ static void GenEdges(query * Q)
             Q->i = i, Q->j = j;
           }
           ++GRAPH.INC[Q->i]; // un voisin de plus pour i
-          ++GRAPH.INC[Q->j]; // un voisin de plus pour j
+          if (!Q->directed) ++GRAPH.INC[Q->j]; // un voisin de plus pour j
           QueryOut(Q, ADJ); // sort l'arête i-j
         }
       }
@@ -148,7 +148,7 @@ static void GenEdgesFast(query * Q)
           if (GRAPH.V[j] < 0 || j == i) continue; // prochain voisin
         }
         ++GRAPH.INC[i]; // un voisin de plus pour i
-        ++GRAPH.INC[j]; // un voisin de plus pour j
+        if (!Q->directed) ++GRAPH.INC[j]; // un voisin de plus pour j
         Q->i = i, Q->j = j;
         QueryOut(Q, ADJ); // sort l'arête i-j avec i<j
       }

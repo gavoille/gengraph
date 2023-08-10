@@ -110,7 +110,7 @@ void Out(query* Q)
     //------------------------------------
 
     if (SETT.format == GG_F_MATRIX || SETT.format == GG_F_SMATRIX || SETT.format == GG_F_LIST ||
-          // ces trois formats ont besoin que le graphe soit stocké en mémoire
+          // trois formats et la plupart des cas de vColor ont besoin que le graphe soit stocké en mémoire
         (SETT.vColor & VCOLOR_FUNCS) >= VCOLOR_DEGM || (SETT.vColor & VCOLOR_LIST) != 0) {
       Q->genProd |= GENPROD_MEM;
     }
@@ -125,9 +125,8 @@ void Out(query* Q)
     switch (SETT.format) {
     case GG_F_SIMPLE:
       if(SETT.header) Header(HEADER_BASE);
-      OUT.sep1 = "";
-      OUT.sep2 = " ";
-      OUT.sepe = Q->directed ? "->" : "-";
+      OUT.termS = "";
+      OUT.edgeS = Q->directed ? "->" : "-";
       break;
 
     case GG_F_DOT:
@@ -153,7 +152,7 @@ void Out(query* Q)
 
     switch(SETT.format){
     case GG_F_SIMPLE:
-      if(OUT.cpt>0) printf("%s\n",OUT.sep1); // newline si fini avant la fin de ligne
+      if(OUT.cpt>0 || GRAPH.NF<=0) printf("\n"); // newline si fini avant la fin de ligne
       if(SETT.header) Header(HEADER_EDGES);
       break;
 
@@ -220,27 +219,26 @@ void Out(query* Q)
       if (SETT.vColor & VCOLOR_LIST) break; // ne rien faire d'autre si "-vcolor list".
     }
 
-    switch(SETT.format){
-
+    switch (SETT.format) {
     // si format matrix, smatrix, etc., ne rien faire, c'est fait par QUERY_END
 
     case GG_F_SIMPLE:
     case GG_F_DOT:
-      if(j<0 || i!=OUT.last){
-        printf("%s%s",(OUT.cpt==0)?"":OUT.sep2,VertexName(Q,i,false));
+      if (j < 0 || i != OUT.last) {
+        if (OUT.cpt > 0) printf("%s ", OUT.termS);
+        printf("%s", VertexName(Q, i, false));
       }
-      OUT.last=j; // si i=OUT.last, alors affiche -j ou ->j. Si j<0 alors OUT.last<0
-      if(j>=0) printf("%s%s",OUT.sepe,VertexName(Q,j,false));
-      if(++OUT.cpt==SETT.width){
-        OUT.cpt=0; OUT.last=-1;
-        printf("%s\n",OUT.sep1);
+      OUT.last = j; // si i=OUT.last, alors affiche -j ou ->j. Si j<0 alors OUT.last<0
+      if (j >= 0) printf("%s%s", OUT.edgeS, VertexName(Q, j, false));
+      if (++OUT.cpt == SETT.width) {
+        OUT.cpt = 0; OUT.last = -1;
+        printf("%s\n", OUT.termS);
       }
       break;
 
     case GG_F_HTML:
-      printf("  { from: %d, to: %d },\n",i,j);
+      printf("  { from: %d, to: %d },\n", i, j);
       break;
-
     }
     break; // termine QUERY_ADJ
 

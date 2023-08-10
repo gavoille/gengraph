@@ -505,7 +505,7 @@ HISTORIQUE
       Options diverses :
       • Nouvelles options : [[``-chrono``]], [[``-chrono-reset``]],
         [[``-discard``]], [[``-dup``]], [[``-forget-ids``]], [[``-gen[c]``]],
-        [[``-id``]], [[``-n-times``]], [[``-print``]], [[``-quit``]],
+        [[``-id``]], [[``-n-times``]], [[``-print``]], [[``-quit``]].
       • Restauration des options [[``-star``]] et [[``-apex``]] désactivées
         depuis la [[v4.5]].
       • Suppression de l'option ``-shift`` (rendue obsolète par ''sum*'' et
@@ -530,6 +530,8 @@ HISTORIQUE
         au format simple (``i-*``, ``i->*`` et ``*->i``).
       • Les options ``-visu`` et ``-visuh`` sont supplantées par
         ``-format auto``, ``-output``, [[``-visu``]] et [[``-visu-as``]].
+      • [[``-vcolor``]] fonctionne maintenant avec le format HTML (sauf
+        [[``-vcolor list``]]).
 
       Dépôt :
       • Création d'un dépôt Git du projet.
@@ -551,27 +553,21 @@ HISTORIQUE
         permettant d'installer et de désinstaller GenGraph.
 
       Aide et interactivité :
+      • Nouvelles options : [[``-html``]], [[``-list-options``]],
+        [[``-list-graphs``]].
       • L'aide intégrée et l'aide HTML utilisent un noyau commun en
         langage C pour l'analyse et le traitement.
       • Ajout de couleurs dans l'aide intégrée.
       • L'aide intégrée ne fait plus appel aux programmes ``sed``,
-        ``grep``, ``awk``, ``sort`` et ``more``.
-      • L'aide intégrée tente d'invoquer le programme ``less`` la plupart
-        du temps, sans le requérir.
-      • L'option [[``-list``]] affiche maintenant aussi les options, mais
-        est complétée par les options [[``-list-options``]] et
-        [[``-list-graphs``]].
+        ``grep``, ``awk``, ``sort`` et ``more`` ; elle utilise le
+        programme ``less`` si disponible.
       • Si un paramètre est manquant ou n'a pas le bon format (en
         particulier lorsqu'un nombre est attendu), cela est signalé comme
         une erreur, le nom du paramètre dans l'aide est indiqué, et la
         section correspondante de l'aide est affichée.
-      • La nouvelle option [[``-html``]] permet de solliciter l'aide HTML
-        au lieu de l'aide intégrée.
-      • Ajout d'un sommaire dans l'aide HTML.
-      • Ajout de formatage et de liens dans l'aide HTML.
+      • Ajout d'un sommaire, de formatage et de liens dans l'aide HTML.
       • Ajout de règles dans l'aide HTML pour un meilleur rendu à
-        l'impression (vers PDF ou papier), avec les titres numérotés.
-      • Ajout d'une cible ``doc-pdf`` dans le ``Makefile`` pour générer
-        automatiquement une aide PDF à l'aide de Chromium et Ghostscript.
-      • Un petit programme permet d'obtenir la complétion des noms de
-        graphes et des options avec Bash.
+        l'impression (vers PDF ou papier), avec les titres numérotés (la
+        cible ``doc-pdf`` du ``Makefile`` génère automatiquement l'aide
+        PDF à l'aide de Chromium et Ghostscript).
+      • La complétion pour Bash est disponible.

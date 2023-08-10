@@ -242,12 +242,11 @@ graph_or_group_t List2Group(gdesc_t * L, int flags)
   for (int i = 0; i < GG.n; ++i) { // pour chaque graphe
     if (L == NULL || L->type != T_ID) FatalError(GGERR_INVALID_GRAPH_GROUP_FORMAT);
     GG.g[i].id = L->item;
-    gdesc_t * dStart = L->next, * * dEnd = &L->next; // début et fin de description du graphe i
-    L = L->next;
-    while (L != NULL && L->type != T_ID) { dEnd = &L->next; L = L->next; } // cherche la fin du graphe i
-    // ici le graphe i va de dStart à *dEnd=L non inclus
+    gdesc_t * * dStart = &L->next, * * dEnd; // début et fin de description du graphe i
+    do { dEnd = &L->next; L = L->next; } while (L != NULL && L->type != T_ID); // cherche la fin du graphe i
+    // ici le graphe i va de *dStart à *dEnd=L non inclus
     *dEnd = NULL; // tronque
-    GG.g[i].G = List2Graph(dStart, flags | GCONV_DONT_FREE);
+    GG.g[i].G = List2Graph(*dStart, flags | GCONV_DONT_FREE);
     *dEnd = L; // recolle
   }
 
