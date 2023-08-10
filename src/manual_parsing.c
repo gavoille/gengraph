@@ -220,7 +220,10 @@ bool get_option_case(OptionCasesState * state)
         }
       }
       ++depth;
-    } else if (strchr(brackets[1], in_crt) != NULL) {
+    } else if (depth > 0 && strchr(brackets[1], in_crt) != NULL) {
+      if (!state->canonical && (has_prefix(in_text + pos_in + 1, "...") || has_prefix(in_text + pos_in + 1, "…"))) {
+        return state->stack_len > 0 && get_option_case(state);
+      }
       --depth;
       if (taken_depth > depth) { // Cas [a] (par opposition à [a|b])
         if (taken_depth > initial_depth) {

@@ -71,7 +71,13 @@ static inline void delims_stack_pop()
   --delims_stack_len;
 }
 
-static inline int sprint_delims_stack(string buf)
+static inline void assign_delims_stack(char dest[][8], int * dest_len, char const src[][8], int src_len)
+{
+  *dest_len = src_len;
+  memcpy(dest, src, src_len * sizeof(*src));
+}
+
+static int sprint_delims_stack(string buf)
 {
   int pos = sprintf(buf, "\33[0");
   for (int delim_num = 0; delim_num < delims_stack_len; ++delim_num) {
@@ -154,17 +160,25 @@ parser_buf cli_preprocess_with_delims(cstring text)
 parser_buf cli_preprocess_with_wrap(cstring text)
 {
   int indent = strspn(text, " ");
+  #define assign_delims_stack(dest, src) \
+    assign_delims_stack(dest##delims_stack, &dest##delims_stack_len, src##delims_stack, src##delims_stack_len);
+  char my_delims_stack[ARRAY_SIZE(delims_stack)][ARRAY_SIZE(*delims_stack)];
+  int my_delims_stack_len = delims_stack_len;
+  assign_delims_stack(my_, );
   parser_buf buf_in;
-  int pos_in = sprint_delims_stack(buf_in.s), last_code_pos_in = 0, last_code_len = pos_in;
-  if (is_ul_start(indent, text)) {
+  int pos_in = sprint_delims_stack(buf_in.s);
+  if (is_ul_start(indent, text)) { // On prépare buf_in d'abord
     pos_in += sprintf(buf_in.s + pos_in, "%*s\33[33m• ", indent, "");
-    last_code_pos_in = pos_in;
     pos_in += sprint_delims_stack(buf_in.s + pos_in);
     strcpy(buf_in.s + pos_in, cli_preprocessor(text + indent + STRING_LEN("• ")).s);
     indent += 2;
   } else {
     strcpy(buf_in.s + pos_in, cli_preprocessor(text).s);
   }
+  char old_delims_stack[ARRAY_SIZE(delims_stack)][ARRAY_SIZE(*delims_stack)];
+  int old_delims_stack_len = delims_stack_len; // C'est vraiment trop complexe…
+  assign_delims_stack(old_, );
+  assign_delims_stack(, my_);
   parser_buf buf_out;
   int pos_out = 0, cur_col = 0, last_space_pos_out = -1, last_space_col = -1;
   bool in_code = false;
@@ -173,13 +187,26 @@ parser_buf cli_preprocess_with_wrap(cstring text)
       char next_line_beg[pos_out - last_space_pos_out];
       sprintf(next_line_beg, "%.*s", pos_out - (last_space_pos_out + 1), buf_out.s + last_space_pos_out + 1);
       pos_out = last_space_pos_out + sprintf(buf_out.s + last_space_pos_out, "\33[0m\n");
-      pos_out += sprintf(buf_out.s + pos_out, "%.*s%*s%s", last_code_len, buf_in.s + last_code_pos_in, indent, "", next_line_beg);
+      assign_delims_stack(, my_);
+      pos_out += sprint_delims_stack(buf_out.s + pos_out); // La complexité vient de la nécessité de faire ça
+      assign_delims_stack(my_, );
+      pos_out += sprintf(buf_out.s + pos_out, "%*s%s", indent, "", next_line_beg);
       cur_col = cur_col - (last_space_col + 1) + indent;
       last_space_col = indent;
     }
     if (has_prefix(buf_in.s + pos_in, "\33[")) {
       in_code = true;
-      last_code_pos_in = pos_in;
+      int pos_in2 = pos_in + 2;
+      char delim[ARRAY_SIZE(*delims_stack)];
+      int sub_pos;
+      while (sscanf(buf_in.s + pos_in2, "%[0-9]%n;%n", delim, &sub_pos, &sub_pos) == 1) {
+        if (streq(delim, "0")) {
+          delims_stack_len = 0;
+        } else {
+          delims_stack_push(delim);
+        }
+        pos_in2 += sub_pos;
+      }
     } else if (!in_code) {
       if ((buf_in.s[pos_in] & 0xC0) != 0x80) {
         ++cur_col;
@@ -187,9 +214,9 @@ parser_buf cli_preprocess_with_wrap(cstring text)
       if (isspace(buf_in.s[pos_in])) {
         last_space_pos_out = pos_out;
         last_space_col = cur_col;
+        assign_delims_stack(my_, );
       }
     } else if (buf_in.s[pos_in] == 'm') {
-      last_code_len = pos_in + 1 - last_code_pos_in;
       in_code = false;
     }
     buf_out.s[pos_out] = buf_in.s[pos_in];
@@ -199,6 +226,7 @@ parser_buf cli_preprocess_with_wrap(cstring text)
     --pos_out;
   }
   strcpy(buf_out.s + pos_out, "\33[0m");
+  assign_delims_stack(, old_);
   return buf_out;
 }
 
