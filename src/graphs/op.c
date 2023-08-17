@@ -227,7 +227,7 @@ int graphop_linegraph(query * Q)
   case QUERY_NAME: {
     couple * lineNodes = Q->data;
     sprintf(Q->name, "(%d,%d)", lineNodes[Q->i].i, lineNodes[Q->i].j);
-    break;
+    return 0;
   }
 
   case QUERY_END:

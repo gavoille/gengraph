@@ -74,7 +74,7 @@ string VertexName(query* Q, int i, bool asLabel)
     sprintf(Q->name, "%d", GRAPH.V == NULL ? i : GRAPH.V[i]); // par défaut name="GRAPH.V[i]"
     if (asLabel) {
       if (abs(SETT.label) == 1) {
-        Q->i = i; QueryCall(Q, NAME);
+        Q->i = i; QueryCall(Q, NAME); // éventuellement, ne fait rien
       } else if (abs(SETT.label) == 3 && SETT.pos) {
         sprintf(Q->name, "(%lg,%lg)", Q->pos[i].x, Q->pos[i].y);
       }

@@ -18,6 +18,40 @@ int graphop_sum(query * Q)
     INIT_OPTIM();
   } return 0;
 
+  case QUERY_ADJ:
+  case QUERY_NAME: {
+    struct optim * optim = Q->data;
+    int Qnum = optim->Qnum, firstI = optim->firstI, lastI;
+    if (firstI > Q->i) Qnum = firstI = 0; // si vrai, l'optimisation est inefficace
+    while ((lastI = firstI + Q->Qparam[Qnum]->n) <= Q->i) { // cherche la requête de Q->i
+      firstI = lastI;
+      ++Qnum;
+    }
+    *optim = (struct optim){ Qnum, firstI };
+    query * subQ = Q->Qparam[Qnum];
+
+    if (Q->code == QUERY_ADJ) {
+      if (firstI <= Q->j && Q->j < lastI) { // Q->j est dans la même requête
+        subQ->i = Q->i - firstI, subQ->j = Q->j - firstI;
+        if (subQ->adj != NULL) {
+          QueryCall(subQ, ADJ);
+          RET_a(subQ->a);
+        } else if (subQ->G != NULL) {
+          RET_a(GraphHasArc(subQ->G, subQ->i, subQ->j));
+        }
+      }
+      RET_a(0);
+
+    } else { // QUERY_NAME
+      subQ->i = Q->i - firstI;
+      if (QueryCall(subQ, NAME) == 0) {
+        strcpy(Q->name, subQ->name);
+        return 0;
+      }
+      return 1;
+    }
+  }
+
   case QUERY_GRAPH: {
     Q->G = new_graph(Q->n);
     int i = 0; // numéro de sommet dans le graphe final
@@ -39,28 +73,6 @@ int graphop_sum(query * Q)
       free_graph(subQ->G), subQ->G = NULL;
     }
     return 0;
-  }
-
-  case QUERY_ADJ: {
-    struct optim * optim = Q->data;
-    int Qnum = optim->Qnum, firstI = optim->firstI, lastI;
-    if (firstI > Q->i) Qnum = firstI = 0; // si vrai, l'optimisation est inefficace
-    while ((lastI = firstI + Q->Qparam[Qnum]->n) <= Q->i) { // cherche la requête de Q->i
-      firstI = lastI;
-      ++Qnum;
-    }
-    *optim = (struct optim){ Qnum, firstI };
-    if (firstI <= Q->j && Q->j < lastI) { // Q->j est dans la même requête
-      query * subQ = Q->Qparam[Qnum];
-      subQ->i = Q->i - firstI, subQ->j = Q->j - firstI;
-      if (subQ->adj != NULL) {
-        QueryCall(subQ, ADJ);
-        RET_a(subQ->a);
-      } else if (subQ->G != NULL) {
-        RET_a(GraphHasArc(subQ->G, subQ->i, subQ->j));
-      }
-    }
-    RET_a(0);
   }
 
   case QUERY_END:
@@ -87,6 +99,22 @@ int graphop_union(query * Q)
     }
     Q->data = firstFullQ;
   } return 0;
+
+  case QUERY_ADJ: {
+    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
+      query * subQ = Q->Qparam[Qnum];
+      if (Q->i < subQ->n && Q->j < subQ->n) {
+        if (subQ->adj != NULL) {
+          subQ->i = Q->i, subQ->j = Q->j;
+          QueryCall(subQ, ADJ);
+          if (subQ->a) RET_a(1);
+        } else if (subQ->G != NULL) {
+          return GraphHasArc(subQ->G, Q->i, Q->j);
+        }
+      }
+    }
+    RET_a(0);
+  }
 
   case QUERY_GRAPH: {
     if (graphopaux(Q) != 0) return 1;
@@ -134,22 +162,6 @@ int graphop_union(query * Q)
       free_graph(subQ->G), subQ->G = NULL;
     }
     return 0;
-  }
-
-  case QUERY_ADJ: {
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      query * subQ = Q->Qparam[Qnum];
-      if (Q->i < subQ->n && Q->j < subQ->n) {
-        if (subQ->adj != NULL) {
-          subQ->i = Q->i, subQ->j = Q->j;
-          QueryCall(subQ, ADJ);
-          if (subQ->a) RET_a(1);
-        } else if (subQ->G != NULL) {
-          return GraphHasArc(subQ->G, Q->i, Q->j);
-        }
-      }
-    }
-    RET_a(0);
   }
 
   case QUERY_NAME: {
