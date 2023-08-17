@@ -218,6 +218,9 @@ int graphop_linegraph(query * Q)
 
   case QUERY_GRAPH: {
     if (graphopaux(Q) != 0) return 1;
+    if (!Q->directed) {
+      MakeGraphSym(subQ->G);
+    }
     Q->G = LineGraph(subQ->G);
     Q->n = Q->G->n;
     free_graph(subQ->G), subQ->G = NULL;

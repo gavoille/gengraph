@@ -130,9 +130,6 @@ static void GenEdges(query * Q)
 static void GenEdgesFast(query * Q)
 /* Ne teste que les arêtes de Q->G en O(m+n). */
 {
-  if (Q->G == NULL && (QueryCall(Q, GRAPH) || Q->G == NULL)) {
-    FatalError(GGERR_NO_FAST_VARIANT, Q->gName); // pb : -fast sans fonction QUERY_GRAPH
-  }
   int const n = Q->G->n;
   for (int i = 0; i < n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
     bool oddLoop = false; // dans un graphe symétrique, on prend une boucle sur deux
@@ -226,8 +223,6 @@ static void GeneratorCore(query * Q)
   Q->seed = SETT.seed; // seed au moment de l'initialisation du graphe
   if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) FatalError(Q->error); // exécute l'init, vérifie code erreur
 
-  assert(Q->n >= 0);
-
   if (Q->genMode == GENMODE_INITONLY) {
     /* Génération par initialisation seulement : on s'arrête là.
        On ne fait pas QueryCall(Q, END) car cela risquerait de libérer le graphe Q->G.
@@ -235,6 +230,12 @@ static void GeneratorCore(query * Q)
     GRAPH.GF = Q->G; GRAPH.NF = Q->n;
     Q->adj = NULL;
     return;
+
+  } else if (Q->genMode == GENMODE_LIST && Q->G == NULL) {
+    QueryCall(Q, GRAPH); // on s'assure tout de suite qu'il y a une variante -fast
+    if (Q->G == NULL) {  // (note : cela peut changer Q->n avec des graphes opérations sur des graphes non simples)
+      FatalError(GGERR_NO_FAST_VARIANT, Q->gName);
+    }
   }
 
   int initialFormat = SETT.format;

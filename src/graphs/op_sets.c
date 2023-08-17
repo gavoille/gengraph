@@ -54,19 +54,31 @@ int graphop_sum(query * Q)
 
   case QUERY_GRAPH: {
     Q->G = new_graph(Q->n);
+    Q->G->sym = false;
     int i = 0; // numéro de sommet dans le graphe final
     for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
       query * subQ = Q->Qparam[Qnum];
       if (subQ->G == NULL && subQ->adj != NULL) QueryCall(subQ, GRAPH);
       if (subQ->G == NULL) return 1;
-      if (!subQ->G->sym) Q->G->sym = false;
       int firstI = i;
       for (int subI = 0; subI < subQ->n; ++subI) {
         int d = subQ->G->d[subI];
-        Q->G->d[i] = d;
+        bool half = subQ->G->sym && !Q->directed, oddLoop = false;
+        if (half) {
+          d = 0;
+          for (int a = 0; a < subQ->G->d[subI]; ++a) {
+            int subJ = subQ->G->L[subI][a];
+            if (subI < subJ || (subI == subJ && (oddLoop = !oddLoop))) ++d;
+          }
+        }
+        Q->G->d[i] = 0;
         ALLOC(Q->G->L[i], d);
-        for (int j = 0; j < d; ++j) {
-          Q->G->L[i][j] = subQ->G->L[subI][j] + firstI;
+        oddLoop = false;
+        for (int a = 0; a < subQ->G->d[subI]; ++a) {
+          int subJ = subQ->G->L[subI][a];
+          if (!half || subI < subJ || (subI == subJ && (oddLoop = !oddLoop))) {
+            AddArc(Q->G, i, subJ + firstI);
+          }
         }
         ++i;
       }
@@ -120,10 +132,9 @@ int graphop_union(query * Q)
     if (graphopaux(Q) != 0) return 1;
     Q->G = new_graph(Q->n);
     int nbSub = Q->QparamLen;
+    Q->G->sym = false;
     for (int Qnum = 0; Qnum < nbSub; ++Qnum) {
-      graph * subG = Q->Qparam[Qnum]->G;
-      if (!subG->sym) Q->G->sym = false;
-      SortGraphIfNeeded(subG); // on trie les listes d'adjacence pour faire leur union
+      SortGraphIfNeeded(Q->Qparam[Qnum]->G); // on trie les listes d'adjacence pour faire leur union
     }
     for (int i = 0; i < Q->n; ++i) {
       int subJ[nbSub]; // pour faire l'union des adjacences, on avance simultanément dans toutes les listes d'adjacence du sommet
@@ -141,6 +152,13 @@ int graphop_union(query * Q)
         int j = Q->n;
         for (int Qnum = 0; Qnum < nbSub; ++Qnum) {
           graph * subG = Q->Qparam[Qnum]->G;
+          if (subG->sym && !Q->directed) {
+            bool oddLoop = false;
+            while (subJ[Qnum] < subG->d[i] && (subG->L[i][subJ[Qnum]] < i ||
+                (subG->L[i][subJ[Qnum]] == i && (oddLoop = !oddLoop)))) {
+              ++subJ[Qnum]; // dans les graphes symétriques en non orienté, on saute la moitié des arêtes
+            }
+          }
           if (subG->n > i && subJ[Qnum] < subG->d[i]) {
             j = min(subG->L[i][subJ[Qnum]], j); // trouve le prochain voisin j à ajouter
           }
@@ -150,7 +168,7 @@ int graphop_union(query * Q)
         ++Q->G->d[i];
         for (int Qnum = 0; Qnum < nbSub; ++Qnum) {
           graph * subG = Q->Qparam[Qnum]->G;
-          if (subG->n > i && subG->L[i][subJ[Qnum]] == j) {
+          if (subG->n > i && subJ[Qnum] < subG->d[i] && subG->L[i][subJ[Qnum]] == j) {
             ++subJ[Qnum]; // adjacence présente dans ce graphe : on avance dans la liste
           }
         }

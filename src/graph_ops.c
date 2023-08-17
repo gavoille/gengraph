@@ -135,15 +135,14 @@ void MakeGraphSym(graph * G)
   }
   for (int u = 0; u < G->n; ++u) {
     REALLOC(G->L[u], G->d[u] + d[u]);
+    d[u] = G->d[u];
   }
-  free(d);
   for (int u = 0; u < G->n; ++u) {
-    for (int a = 0; a < G->d[u]; ++a) {
-      int v = G->L[u][a];
-      G->L[v][G->d[v]] = u;
-      ++G->d[v];
+    for (int a = 0; a < d[u]; ++a) {
+      AddArc(G, G->L[u][a], u);
     }
   }
+  free(d);
   G->sym = true;
 }
 
@@ -480,7 +479,7 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
     int const lineNode1)
 /*
   Appelée par RootOfLineGraph() pour une composante connexe.
-  N'alloue rien sur le tas. Renvoie faux si le graphe ne peut pas être un graphe adjoint.
+  N'alloue rien sur le tas. Renvoie faux si le graphe ne peut pas être un graphe ligne.
   La grosse partie consiste à traiter complètement le nœud-ligne donné en paramètre (lineNode1).
   Traiter un nœud-ligne consiste à déterminer quelle est son extrémité commune avec chacun de ses voisins.
   Ensuite, une boucle traite le reste de la composante connexe,
@@ -640,14 +639,14 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
 
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
 /*
-  Renvoie le graphe racine d'un graphe adjoint s'il en existe un et un seul.
-  Le graphe adjoint doit être simple et non orienté, sinon le résultat est imprévu (plantage possible).
+  Renvoie le graphe racine d'un graphe ligne s'il en existe un et un seul.
+  Le graphe ligne doit être simple et non orienté, sinon le résultat est imprévu (plantage possible).
   Définition du graphe racine :
   - Chaque nœud (dit nœud-ligne) de lineG devient une arête dans le graphe rootG renvoyé et réciproquement.
   - Chaque nœud voisin dans lineG devient une arête ayant une extrémité en commun dans rootG et réciproquement.
   - Il n'y a pas de nœud isolé.
   L'algorithme utilisé est ILIGRA (Inverse LIne GRaph Algorithm).
-  Complexité temporelle : O(n) s'il n'est pas nécessaire de vérifier que le graphe est un graphe adjoint, sinon O(m).
+  Complexité temporelle : O(n) s'il n'est pas nécessaire de vérifier que le graphe est un graphe ligne, sinon O(m).
 */
 {
   assert(lineG != NULL && lineG->sym);

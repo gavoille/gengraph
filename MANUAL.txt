@@ -4861,7 +4861,8 @@ GRAPHES
       Ces noms de graphes se reconnaissent par leur suffixe ``*``, qu’il
       peut être nécessaire d'échapper sur la ligne de commande (en écrivant
       par exemple ``\*``) pour éviter qu'il soit traité comme un
-      métacaractère.
+      métacaractère. Notez que l'outil de complétion échappe
+      automatiquement.
 
 ....  ''not*''
 
