@@ -92,6 +92,7 @@ void PrintGraph(graph* G)
       else if(u==i) printf(" %d",u); // on affiche la tête
       printf("-%s%d",(G->sym)?"":">",v); // on affiche -v ou ->v
       if(++ligne==SETT.width){ printf("\n"); ligne=0; }
+      if(G->sym && u==v && P[u]<G->d[u] && G->L[u][P[u]]==u) ++P[u]; // boucles en non orienté
       u=v; // on continue avec v
     }
   }

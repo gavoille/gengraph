@@ -71,6 +71,7 @@ int graphop_accessible(query * Q)
     return NameOrNumber(Q->name, subQ, ((struct optim *)Q->data)->vMap[Q->i]);
 
   case QUERY_END:
+    free(((struct optim *)Q->data)->vMap);
     graphopaux(Q);
     break;
   }

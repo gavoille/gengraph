@@ -133,8 +133,8 @@ static void GenEdgesFast(query * Q)
   if (Q->G == NULL && (QueryCall(Q, GRAPH) || Q->G == NULL)) {
     FatalError(GGERR_NO_FAST_VARIANT, Q->gName); // pb : -fast sans fonction QUERY_GRAPH
   }
-
-  for (int i = 0; i < Q->n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
+  int const n = Q->G->n;
+  for (int i = 0; i < n; ++i) if (GRAPH.V[i] >= 0) { // pour tous les sommets existants
     bool oddLoop = false; // dans un graphe symétrique, on prend une boucle sur deux
     int deg = Q->G->d[i];
     for (int t = 0; t < deg; ++t) {
@@ -144,7 +144,7 @@ static void GenEdgesFast(query * Q)
           (i != j || (Q->loop != 0 && (!Q->G->sym || (oddLoop = !oddLoop)))) &&
           (Q->dele == 0. || random() <= genData.edgeThresh)) {
         if (Q->redirect != 0. && random() <= genData.redirThresh) { // si redirection
-          j = randomu(Q->n);
+          j = randomu(n);
           if (GRAPH.V[j] < 0 || j == i) continue; // prochain voisin
         }
         ++GRAPH.INC[i]; // un voisin de plus pour i

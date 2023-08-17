@@ -84,6 +84,7 @@ int graphgroup_load(query * Q)
     subQ->gName = Q->gName;
     subQ->id = GG.g[i].id + Q->param[1];
     subQ->G = GG.g[i].G;
+    subQ->directed = !subQ->G->sym;
     Q->Qparam[i] = subQ;
   }
   return 0;

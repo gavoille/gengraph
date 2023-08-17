@@ -132,19 +132,24 @@ DESCRIPTION
          invalides.
 
          Plusieurs graphes au sein d'une même description peuvent être
-         identifiés par un entier naturel unique à placer entre crochets.
+         identifiés par un entier naturel à placer entre crochets.
 
          Ex : [17] 0-1 [22] 0->1->2->0
 
          représente un groupe composé de deux graphes : un chemin à
          deux sommets (d'identifiant 17) ainsi qu'un cycle orienté à
-         trois sommets (d'identifiant 22).
+         trois sommets (d'identifiant 22). Les identifiants n'ont pas à
+         être uniques (voir [[``-id``]]).
 
          Le seul sucre susceptible d'être utilisé lors de l'écriture de
          graphes au format simple par GenGraph est celui qui concerne les
          arêtes consécutives d'un chemin (``i-j-k``). Les autres (étoiles
-         et sommets universels) sont conçus pour faciliter l'écriture de
-         graphes à la main et leur relecture.
+         et sommets universels) sont reconnus lors de la lecture (voir
+         [[GRAPHES EXTERNES]]).
+
+         Il peut aussi y avoir des commentaires de fin de ligne, préfixés
+         par ``//`` (comme en C++). Certaines options activent la
+         génération de tels commentaires dans la sortie.
 
    LECTURE DE LA LIGNE DE COMMANDE
 
@@ -623,32 +628,15 @@ OPTIONS
 
 ....     ``-algo linegraph``
 
-            Graphe ligne (/'/line graph/'/) dit aussi graphe adjoint. Les
-            arêtes deviennent les sommets, et sont connectées aux arêtes
-            avec lesquelles elles avaient une extrémité en commun. Le
-            graphe adjoint conserve certaines propriétés du graphe
-            racine : orienté ou non, boucles ou non, multi-arcs ou non.
-            Dans le graphe adjoint d'un graphe orienté, les arcs devenus
-            sommets ont des arcs sortants vers les arcs sortants de leur
-            sommet destination, c'est-à-dire qu'on obtient la
-            transformation suivante :
+            Graphe ligne (/'/line graph/'/) dit aussi graphe adjoint.
 
-            !!! 1->2->3
-
-            !!! (1,2)->(2,3)
-
-            L'algorithme utilisé est en O(n+m×d), avec n, m et d
-            respectivement le nombre de sommets, le nombre d'arêtes et le
-            degré sortant maximum du graphe à traiter.
-
-            Voir aussi le graphe ''line-graph''.
+            Le graphe opération ''line-graph*'' est le successeur de
+            cette option.
 
 ....     ``-algo invlinegraph``
 
-            /!\[À FINIR]/!\
-
             Graphe racine (/'/root graph/'/) dont le graphe est adjoint
-            (voir [[``-algo linegraph``]]), s'il y en a un et un seul —
+            (voir ''line-graph*''), s'il y en a un et un seul —
             sans quoi un graphe vide sera remis. L'algorithme ne prend
             en charge que les graphes simples non orientés.
 
@@ -666,6 +654,12 @@ OPTIONS
             graphes racines : lui-même et la griffe (''claw''). Les
             graphes ayant un seul graphe racine ont notamment la propriété
             de ne pas contenir la griffe comme graphe induit.
+
+            /!\À FINIR :/!\ pour l'heure, la fonctionnalité traite
+            correctement un certain nombre de cas. Pour d'autres, elle
+            risque de fournir un résultat incomplet voire incorrect,
+            auquel cas un message indique que le cas n'est pas pris en
+            charge.
 
 ....  ``-check [variant <v>] <mode> [<paramètre>]...``
 ....  -check [variant <v>] [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kinddepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw] ....
@@ -2660,7 +2654,7 @@ GRAPHES
          inversement, chaque point « milieu » de la grille est coupé par
          exactement une arête de T. Il est aussi connu que si l'on
          parcourt les points milieux de la grille de bas en haut et de
-         gauche à droit, alors il n'y qu'au plus deux choix possibles
+         gauche à droite, alors il n'y a au plus que deux choix possibles
          pour l'arête ayant ce milieu. Malheureusement, suivre ce
          parcours et choisir aléatoirement l'une ou l'autre de ces
          arêtes ne donne pas une distribution aléatoire uniforme. On
@@ -2668,11 +2662,11 @@ GRAPHES
          aléatoire comme suit :
 
          Tant qu'il reste au moins un point milieu faire :
-         1. choisir uniformément un point milieu R parmi les points
+         1. Choisir uniformément un point milieu R parmi les points
             restants
-         2. déterminer la liste L des arêtes possibles ayant pour milieu R
-            (respectant la planarité et le critère de longueur)
-         3. choisir uniformément une arête de L et l'ajouter au graphe
+         2. Déterminer la liste L des arêtes possibles ayant pour milieu
+            R (respectant la planarité et le critère de longueur)
+         3. Choisir uniformément une arête de L et l'ajouter au graphe
 
 ....  ''kneser n k r''
 
@@ -3706,7 +3700,7 @@ GRAPHES
          les sommets de G correspondent aux arêtes de H et où deux
          sommets de G sont adjacents ssi les arêtes correspondantes dans
          H sont incidentes. On parle parfois de graphe adjoint. Voir
-         aussi [[``-algo linegraph``]].
+         aussi ''line-graph*''.
 
 ....  ''uno n p q''
 
@@ -4235,7 +4229,7 @@ GRAPHES
          u-w. L'option [[``-directed``]] permet d'obtenir une
          2-orientation.
 
-....  ''random n p (= ring n . -dele 1-p not*)''
+....  ''random n p (= ring n . not* -dele 1-p)''
 
          Graphe aléatoire à n sommets et dont la probabilité d'avoir une
          arête entre chaque paire de sommets est p. L'option
@@ -4762,23 +4756,24 @@ GRAPHES
 
    GRAPHES EXTERNES
 
+      Ces graphes sont chargés à partir de données externes. Ils activent
+      ``[[-loop]] 1`` par défaut.
+
 ....  ''load <fichier>[:<sélecteur>]''
 ....  ''loadc <fichier>[:<sélecteur>]''
 
-         Graphe défini à partir du fichier ``fichier``, ou de l'entrée
-         standard si ``fichier`` vaut ``-``. Si le fichier contient un
-         groupe de graphes, alors seul le premier est chargé, et son
-         identifiant n'est pas conservé. Si un sélecteur est spécifié
-         (voir [[``-test``]] pour le format) et que le fichier contient
-         un groupe de graphes, le graphe chargé est le premier du fichier
-         qui fait partie de la sélection.
+         Graphe au format simple contenu dans le fichier ``fichier``, ou
+         de l'entrée standard si ``fichier`` vaut ``-``. Si le fichier
+         contient un groupe de graphes, alors seul le premier est chargé,
+         et son identifiant n'est pas conservé. Si un sélecteur est
+         spécifié (voir [[``-test``]] pour le format) et que le fichier
+         contient un groupe de graphes, le graphe chargé est le premier
+         du fichier qui fait partie de la sélection.
 
-         Le fichier doit être au format simple, avec les sommets numérotés
-         par des entiers positifs. Les caractères situés sur une ligne
-         après ``//`` sont ignorés, ce qui permet de mettre des
-         commentaires. Ce graphe active l'option [[``-directed``]] si
-         ``fichier`` contient au moins un arc, auquel cas l'option
-         ``-undirected`` n'aura pas d'effet.
+         Les sommets doivent être numérotés par des entiers positifs.
+         L'option [[``-directed``]] est activée si ``fichier`` contient
+         au moins un arc, auquel cas l'option ``-undirected`` n'aura pas
+         d'effet.
 
          Le temps et l'espace nécessaires au chargement des graphes sont
          linéaires. Cependant, pour la génération à proprement parler du
@@ -4816,18 +4811,18 @@ GRAPHES
          sûr être échappée avec des guillemets sur la ligne de commande),
          comme avec ''load''.
 
-         Ex : gengraph load-str "0-1-(2 3 4) 0-5-4-4-6 7 8" -loop 1
+         Ex : gengraph load-str '0-1-(2 3 4) 0-5-4-4-6 7 8' -loop 1
 
 ....  ''load+ <fichier>[:<sélecteur>] <delta-id>''
 
          Graphes de ``fichier``, éventuellement filtrés par ``sélecteur``.
          Tous les graphes du fichier sont chargés en mémoire et placés
-         dans la pile. Voir ''load'' pour plus d'informations. Contrairement
-         à ce qui se produit avec load, les identifiants des graphes sont
-         repris. La valeur ``delta-id`` leur est ajoutée ; elle doit donc
-         valoir 0 pour que les identifiants d'origine soient conservés,
-         et permet sinon d'éviter des conflits d'identifiants avec
-         d'autres graphes.
+         dans la pile. Voir ''load'' pour plus d'informations.
+         Contrairement à ce qui se produit avec ''load'', les identifiants
+         des graphes sont repris. La valeur ``delta-id`` leur est
+         ajoutée ; elle doit donc valoir 0 pour que les identifiants
+         d'origine soient conservés, et permet sinon d'éviter des conflits
+         d'identifiants avec d'autres graphes.
 
 ....  ''load-str+ <description>''
 
@@ -4851,16 +4846,18 @@ GRAPHES
       [[``-dele``]] ne sera pas pris en compte et donc le graphe sera
       simplement une ''clique'' ! Pour régler le problème, il faut
       commencer par générer le graphe à absorber avec [[``-gen``]].
-
       Aussi, le caractère orienté ou non orienté ([[``-[un]directed``]])
       est déterminé par le graphe opération. Plusieurs opérations peuvent
-      être enchainées, et le paramètre du graphe en racine prime.
+      être enchainées, et le paramètre du graphe qui est encore sur la
+      pile prime.
 
       Certains de ces graphes ont des variantes ``-fast``, qui ne
       fonctionneront que si les graphes absorbés en ont tous également.
-      ``-gen`` peut être utilisé sur les graphes n'ayant pas de
-      variante ``-fast`` pour profiter de la variante ``-fast`` du graphe
-      opération.
+      ``-gen`` peut être utilisé sur les graphes n'ayant pas de variante
+      ``-fast`` pour profiter de la variante ``-fast`` du graphe
+      opération. Quel que soit le mode de génération, certains graphes
+      opérations sondent toutes les arêtes des graphes absorbés avant de
+      produire la moindre arête.
 
       Ces noms de graphes se reconnaissent par leur suffixe ``*``, qu’il
       peut être nécessaire d'échapper sur la ligne de commande (en écrivant
@@ -4941,3 +4938,25 @@ GRAPHES
 
          Les noms des sommets (``[[-label]] 1``) sont ceux du premier graphe
          absorbé qui a le plus de sommets.
+
+....  ''line-graph*''
+
+         Graphe ligne dit aussi graphe adjoint. Les arêtes deviennent les
+         sommets, et sont connectées aux arêtes avec lesquelles elles
+         avaient une extrémité en commun. Dans le graphe adjoint d'un
+         graphe orienté, les arcs devenus sommets ont des arcs sortants
+         vers les arcs sortants de leur sommet destination, c'est-à-dire
+         qu'on obtient la transformation suivante :
+
+         !!! 1->2->3
+
+         !!! (1,2)->(2,3)
+
+         L'algorithme utilisé est en O(n+m×d), avec n, m et d
+         respectivement le nombre de sommets, le nombre d'arêtes et le
+         degré sortant maximum du graphe à traiter.
+
+         Les noms des sommets (``[[-label]] 1``) sont composés des
+         identifiants des extrémités des arêtes dans le graphe absorbé.
+
+         Voir aussi ''line-graph''.

@@ -142,13 +142,13 @@ inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz)
 {
   if (nMemb > 1 && INTPTR_MAX / nMemb < membSz) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   buf = realloc(buf, nMemb * membSz);
-  if (buf == NULL && membSz != 0) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  if (buf == NULL && nMemb != 0) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   return buf;
 }
 inline void * CallocChecked(size_t nMemb, size_t membSz)
 {
   void * buf = calloc(nMemb, membSz);
-  if (buf == NULL && membSz != 0) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  if (buf == NULL && nMemb != 0) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   return buf;
 }
 void * Malloc2Checked(void * * buf, size_t dim1, size_t dim2, size_t membSz, size_t align);

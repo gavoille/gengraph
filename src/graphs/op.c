@@ -96,6 +96,7 @@ int graphop_half(query * Q)
       RET_a(0);
     }
     break;
+
   case QUERY_GRAPH:
     if (graphopaux(Q) != 0) return 1;
     Q->G = Q->Qparam[0]->G;
@@ -121,10 +122,12 @@ int graphop_half(query * Q)
       Q->G->d[i] = d;
     }
     return 0;
+
   case QUERY_END:
     Q->Qparam[0]->G = NULL;
     break;
   }
+
   return graphopaux_unary_samev(Q);
 }
 
@@ -170,65 +173,61 @@ int graphop_transpose(query * Q)
 }
 
 
-int graphop_sum(query * Q)
+int graphop_linegraph(query * Q)
 {
-  struct optim {
-    int Qnum, firstI; // numéro de la requête en cours, numéro de son premier sommet
-  };
+  query * subQ = Q->Qparam[0];
 
   switch (Q->code) {
   case QUERY_INIT: {
     if (graphopaux(Q) != 0) return 1;
     Q->n = 0;
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      Q->n += Q->Qparam[Qnum]->n;
-    }
-    INIT_OPTIM();
-  } return 0;
-
-  case QUERY_GRAPH: {
-    Q->G = new_graph(Q->n);
-    int i = 0; // numéro de sommet dans le graphe final
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      query * subQ = Q->Qparam[Qnum];
-      if (subQ->G == NULL && subQ->adj != NULL) QueryCall(subQ, GRAPH);
-      if (subQ->G == NULL) return 1;
-      if (!subQ->G->sym) Q->G->sym = false;
-      int firstI = i;
-      for (int subI = 0; subI < subQ->n; ++subI) {
-        int d = subQ->G->d[subI];
-        Q->G->d[i] = d;
-        ALLOC(Q->G->L[i], d);
-        for (int j = 0; j < d; ++j) {
-          Q->G->L[i][j] = subQ->G->L[subI][j] + firstI;
+    size_t nbAllocLn = 4;
+    NALLOC(couple, lineNodes, nbAllocLn); // extrémités correspondant à chaque nœud-ligne
+    for (int i = 0; i < subQ->n; ++i) {
+      for (int j = Q->directed ? 0 : i; j < subQ->n; ++j) {
+        subQ->i = i, subQ->j = j;
+        QueryCall(subQ, ADJ);
+        if (subQ->a != 0) {
+          if (Q->n >= nbAllocLn) {
+            nbAllocLn *= 2;
+            REALLOC(lineNodes, nbAllocLn);
+          }
+          lineNodes[Q->n] = (couple){ i, j };
+          ++Q->n;
         }
-        ++i;
       }
-      free_graph(subQ->G), subQ->G = NULL;
     }
+    REALLOC(lineNodes, Q->n);
+    Q->data = lineNodes;
     return 0;
   }
 
   case QUERY_ADJ: {
-    struct optim * optim = Q->data;
-    int Qnum = optim->Qnum, firstI = optim->firstI, lastI;
-    if (firstI > Q->i) Qnum = firstI = 0; // si vrai, l'optimisation est inefficace
-    while ((lastI = firstI + Q->Qparam[Qnum]->n) <= Q->i) { // cherche la requête de Q->i
-      firstI = lastI;
-      ++Qnum;
-    }
-    *optim = (struct optim){ Qnum, firstI };
-    if (firstI <= Q->j && Q->j < lastI) { // Q->j est dans la même requête
-      query * subQ = Q->Qparam[Qnum];
-      subQ->i = Q->i - firstI, subQ->j = Q->j - firstI;
-      if (subQ->adj != NULL) {
-        QueryCall(subQ, ADJ);
-        RET_a(subQ->a);
-      } else if (subQ->G != NULL) {
-        RET_a(GraphHasArc(subQ->G, subQ->i, subQ->j));
+    couple * lineNodes = Q->data;
+    if (Q->directed) {
+      RET_a(lineNodes[Q->i].j == lineNodes[Q->j].i ? 1 : 0);
+    } else {
+      for (int i = 0; i < 4; ++i) {
+        if ((&lineNodes[Q->i].i)[i >> 1] == (&lineNodes[Q->j].i)[i & 1]) {
+          RET_a(1);
+        }
       }
+      RET_a(0);
     }
-    RET_a(0);
+  }
+
+  case QUERY_GRAPH: {
+    if (graphopaux(Q) != 0) return 1;
+    Q->G = LineGraph(subQ->G);
+    Q->n = Q->G->n;
+    free_graph(subQ->G), subQ->G = NULL;
+    return 0;
+  }
+
+  case QUERY_NAME: {
+    couple * lineNodes = Q->data;
+    sprintf(Q->name, "(%d,%d)", lineNodes[Q->i].i, lineNodes[Q->i].j);
+    break;
   }
 
   case QUERY_END:

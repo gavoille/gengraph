@@ -184,9 +184,9 @@ adjacency_t
 
 // Graphes opérations
 adjacency_t
-  graphop_not, graphop_not_wl, graphop_half, graphop_transpose, graphop_sum,
+  graphop_not, graphop_not_wl, graphop_half, graphop_transpose, graphop_linegraph,
   graphop_accessible, graphop_maincc,
-  graphop_union;
+  graphop_sum, graphop_union;
 
 
 #endif

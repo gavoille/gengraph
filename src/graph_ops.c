@@ -438,19 +438,18 @@ graph * LineGraph(graph const * rootG)
     couple edge = edges[edgeNum];
     int skipSelf = lineG->sym ? (edge.i != edge.j ? 2 : 1) : 0;
     bool countBoth = skipSelf == 2;
-    lineG->d[edgeNum] = (countBoth ? incident[edge.i].nbEdges : 0) + incident[edge.j].nbEdges - skipSelf;
-    ALLOC(lineG->L[edgeNum], lineG->d[edgeNum]);
-    int neigNum = 0;
+    lineG->d[edgeNum] = 0;
+    ALLOC(lineG->L[edgeNum], (countBoth ? incident[edge.i].nbEdges : 0) + incident[edge.j].nbEdges - skipSelf);
     int const vertices[] = { countBoth ? edge.i : -1, edge.j };
     for (int vNum = 0; vNum < ARRAY_SIZE(vertices); ++vNum) {
       int v = vertices[vNum];
       if (v >= 0) {
         for (int incid = 0; incid < incident[v].nbEdges; ++incid) {
-          if (incident[v].edges[incid] == edgeNum && skipSelf > 0) {
+          int edgeNum2 = incident[v].edges[incid];
+          if (edgeNum2 == edgeNum && skipSelf > 0) {
             --skipSelf; // les boucles obtiennent des boucles : dans le cas non orienté, elles sont sautées une fois, pas plus
           } else {
-            lineG->L[edgeNum][neigNum] = incident[v].edges[incid];
-            ++neigNum;
+            AddArc(lineG, edgeNum, edgeNum2);
           }
         }
       }
@@ -473,7 +472,7 @@ static void LineComponentSpecCase(graph const * lineG, int lineNode1, int lineNo
   Non encore implémenté...
 */
 {
-  printf("(-check invlinegraph : cas non traité)\n");
+  CustomWarning("%s : cas non pris en charge.", GetCurInstrStr().s);
 }
 
 static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGraph,
@@ -589,7 +588,8 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
     if (!IsClique(lineG, neighOfBoth, nbNeighOfBoth)) {
       return false;
     }
-    int nbSpecificNeigh = 0, * specificNeigh = nodesBufs[nodesBufNum]; // voisins de lineNode1 sans neighOfBoth
+    int nbSpecificNeigh = 0, * specificNeigh = nodesBufs[nodesBufNum]; // voisins de lineNode1 sans neighOfBoth et sans lineNode2
+    BITSET(isNeighOfBoth, lineNode2);
     for (int neigh = 0; neigh < lineG->d[lineNode1]; ++neigh) {
       int lineNode3 = lineG->L[lineNode1][neigh];
       if (!BITTEST(isNeighOfBoth, lineNode3)) {
@@ -651,13 +651,13 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
 */
 {
   assert(lineG != NULL && lineG->sym);
-  typedef int int_for_nodes[lineG->n];
-  typedef bits_t bit_for_nodes[BITNSLOTS(lineG->n)];
-  NALLOC(int_for_nodes, nodesBufs, checkIsLineGraph ? 4 : 3);
-  NALLOC(bit_for_nodes, bitsBufs, 3); // pour plus de simplicité, on alloue tous les tableaux d'un coup
+  typedef int ints_for_nodes[lineG->n];
+  typedef bits_t bits_for_nodes[BITNSLOTS(lineG->n)];
+  NALLOC(ints_for_nodes, nodesBufs, checkIsLineGraph ? 3 : 2);
+  NALLOC(bits_for_nodes, bitsBufs, 3); // pour plus de simplicité, on alloue tous les tableaux d'un coup
   graph * rootG = NULL;
   int nbRootNodes = 0;
-  int * nbDecEnds = nodesBufs[0]; // nombre d'extrémités identifiées (décidées) dans le graphe racine
+  NALLOC0(int, nbDecEnds, lineG->n); // nombre d'extrémités identifiées (décidées) dans le graphe racine
   NALLOC0(couple, linesEnds, lineG->n); // identifiants des extrémités
   for (int lineNode = 0; lineNode < lineG->n; ++lineNode) {
     if (nbDecEnds[lineNode] >= 2) { // nœud-ligne déjà traité
@@ -667,7 +667,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
       nbRootNodes += 2;
     } else {
       bool isLineGraph = RootOfComposedLineComponent(lineG, checkIsLineGraph, nbDecEnds, linesEnds, &nbRootNodes,
-          nodesBufs + 1, bitsBufs, lineNode);
+          nodesBufs, bitsBufs, lineNode);
       if (!isLineGraph) {
         goto let_it_free;
       }

@@ -134,19 +134,8 @@ bool ParseQueryMiscOptions(query * Q)
 
   if (false) {
 
-  } CASE_ARG("-variant") {
-    Q->variant.s = NextArg("v");
-  } CASE_ARG("-id") {
-    NextArg("id", "%d", &Q->id);
-    if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
   } CASE_ARG("-fast") {
     Q->genMode = GENMODE_LIST;
-  } CASE_ARG("-directed") {
-    Q->directed = true;
-    Q->loop = 1;
-  } CASE_ARG("-undirected") {
-    Q->directed = false;
-    Q->loop = 0;
 
   } CASE_ARG("-loop") {
     NextArg("p", "%d", &Q->loop);
@@ -193,6 +182,18 @@ bool ParseQueryMiscOptions(query * Q)
     if (Q->genMode == GENMODE_INITONLY) {
       FatalError(GGERR_INITONLY_WRONG_OPTION, arg); // option trouvée incompatible avec le mode INITONLY
     }
+
+  } CASE_ARG("-variant") {
+    Q->variant.s = NextArg("v");
+  } CASE_ARG("-id") {
+    NextArg("id", "%d", &Q->id);
+    if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
+  } CASE_ARG("-directed") {
+    Q->directed = true;
+    Q->loop = 1;
+  } CASE_ARG("-undirected") {
+    Q->directed = false;
+    Q->loop = 0;
 
   } CASE_ARG("-gen") {
     GenQueryGraph(Q);

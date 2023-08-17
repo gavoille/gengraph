@@ -85,6 +85,7 @@ static query * PutGraphConfig(GraphConfig conf)
   } break;
   case PARAMS_LOAD:
     Q->sparam = strdup(NextArg("fichier"));
+    Q->loop = 1;
     break;
   case PARAMS_QUERIES: {
     int n; NextArg("n", "%d", &n);
@@ -99,12 +100,6 @@ static query * PutGraphConfig(GraphConfig conf)
   }
   }
 
-  if (conf.directed) {
-    Q->directed = true;
-    Q->loop = 1;
-  }
-  Q->isGroup = conf.isGroup;
-
   if (conf.not) {
     query * Q2 = new_query();
     Q2->adj = &graphop_not;
@@ -113,6 +108,12 @@ static query * PutGraphConfig(GraphConfig conf)
     Q2->QparamLen = 1;
     Q = Q2;
   }
+
+  if (conf.directed) {
+    Q->directed = true;
+    Q->loop = 1;
+  }
+  Q->isGroup = conf.isGroup;
 
   if (conf.pos) SETT.pos = true;
   if (conf.XYtype != XY_NONE) SETT.XYtype = conf.XYtype;
@@ -665,6 +666,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(transpose, ((), .directed = true, .nbQueries = 1))
   GRAPH_CONF(accessible, ((), PARAMS_GRID, .nbQueries = 1))
   GRAPH_CONF(maincc, ((), .nbQueries = 1))
+  GRAPH_ALIAS(line-graph, linegraph, ((), .nbQueries = 1))
   GRAPH_CONF(sum, ((), PARAMS_QUERIES))
   GRAPH_CONF(union, ((), PARAMS_QUERIES))
 
