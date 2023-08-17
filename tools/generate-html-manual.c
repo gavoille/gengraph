@@ -12,6 +12,7 @@ static InitReplacementData(delimiters, (
     { "/!\\", "<span class=\"warning\">", "</span>" }, { "(!)" },
     { "[[[", "<a href=\"%s\">", "</a>", &escape_html }, { "]]]" },
     { "[[", "<a href=\"#%s\">", "</a>", &gen_html_id }, { "]]" },
+    { "• ", "• " }, { "#. ", "#. " },
   ), "\\", &escape_html);
 
 static bool links_in_queries = true;
@@ -139,15 +140,22 @@ bool check_and_print_pre(FILE * input_file, int indent, string line)
   return true;
 }
 
-bool check_and_print_ul(FILE * input_file, int indent, string line)
+bool check_and_print_list(FILE * input_file, int indent, string line)
 {
-  if (!is_ul_start(indent, line)) {
+  cstring tag, prefix;
+  if (is_ul_start(indent, line)) {
+    tag = "ul";
+    prefix = "• ";
+  } else if (is_ol_start(indent, line)) {
+    tag = "ol";
+    prefix = "#. ";
+  } else {
     return false;
   }
-  printf("    <ul>\n      <li>\n");
-  int prefix_len = STRING_LEN("• "), text_pos = indent + prefix_len;
+  printf("    <%s>\n      <li>\n", tag);
+  int text_pos = indent + strlen(prefix);
   char indent_and_prefix[text_pos + 1];
-  sprintf(indent_and_prefix, "%*s• ", indent, "");
+  sprintf(indent_and_prefix, "%*s%s", indent, "", prefix);
   long before_line;
   while (true) {
     get_indented(input_file, line, indent);
@@ -171,7 +179,7 @@ bool check_and_print_ul(FILE * input_file, int indent, string line)
       break;
     }
   }
-  printf("      </li>\n    </ul>\n");
+  printf("      </li>\n    </%s>\n", tag);
   fseek(input_file, before_line, SEEK_SET);
   return true;
 }
@@ -283,7 +291,7 @@ void print_manual(FILE * manual)
       ids_stack_len = heading_level + 1;
       print_heading(manual, heading_level, before_line, ids_stack[heading_level - 1].s);
     } else if (check_and_print_pre(manual, indent, line.s)) {
-    } else if (check_and_print_ul(manual, indent, line.s)) {
+    } else if (check_and_print_list(manual, indent, line.s)) {
     } else {
       get_indented(manual, line.s, indent);
       printf("    <p>\n      %s\n    </p>\n", html_preprocessor(line.s + indent).s);
@@ -313,7 +321,7 @@ void print_history(FILE * history)
       sscanf(stripped_line.s, "%[^,;: \t]", id_part.s);
       printf("    <h3 id=\"%s\">%s</h3>\n", gen_html_id(id_part.s).s, html_preprocessor(line.s + indent).s);
     } else if (check_and_print_pre(history, indent, line.s)) {
-    } else if (check_and_print_ul(history, indent, line.s)) {
+    } else if (check_and_print_list(history, indent, line.s)) {
     } else {
       get_indented(history, line.s, indent);
       printf("    <p>\n      %s\n    </p>\n", html_preprocessor(line.s + indent).s);

@@ -471,9 +471,9 @@ HISTORIQUE
       • Correction du graphe ''parapluie'' qui n'acceptait aucun paramètre.
       • Ajout du graphe ''triangle'' et du synonyme ''complete (= clique)''.
       • Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]], contenant
-        ''accessible*'', ''half*'', ''maincc*'', ''not*'', ''not-wl*'',
-        ''transpose*'', ''sum*'' et ''union*''. Ils sont destinés à
-        remplacer les options [[``-not``]], [[``-dele``]] et cie.
+        ''accessible*'', ''half*'', ''line-graph*'', ''maincc*'', ''not*'',
+        ''not-wl*'', ''transpose*'', ''sum*'' et ''union*''. Ils sont
+        destinés à remplacer les options [[``-not``]], [[``-dele``]] et cie.
       • Ajout de variantes [[``-fast``]] pour les graphes ''ring'' et
         ''grid''.
 
@@ -557,15 +557,14 @@ HISTORIQUE
         [[``-list-graphs``]].
       • L'aide intégrée et l'aide HTML utilisent un noyau commun en
         langage C pour l'analyse et le traitement.
-      • Ajout de couleurs dans l'aide intégrée.
+      • Ajout de formatage dans l'aide (notamment des couleurs dans l'aide
+        intégrée).
+      • Ajout d'un sommaire et de liens dans l'aide HTML.
       • L'aide intégrée ne fait plus appel aux programmes ``sed``,
         ``grep``, ``awk``, ``sort`` et ``more`` ; elle utilise le
         programme ``less`` si disponible.
-      • Si un paramètre est manquant ou n'a pas le bon format (en
-        particulier lorsqu'un nombre est attendu), cela est signalé comme
-        une erreur, le nom du paramètre dans l'aide est indiqué, et la
-        section correspondante de l'aide est affichée.
-      • Ajout d'un sommaire, de formatage et de liens dans l'aide HTML.
+      • Ajout de la vérification du format des nombres dans les
+        paramètres.
       • Ajout de règles dans l'aide HTML pour un meilleur rendu à
         l'impression (vers PDF ou papier), avec les titres numérotés (la
         cible ``doc-pdf`` du ``Makefile`` génère automatiquement l'aide

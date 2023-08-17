@@ -11,6 +11,7 @@ InitReplacementData(remove_delimiters, (
     { "*'*", "" }, { "/'/", "" }, { "+'+", "" }, { "_'_", "" }, { "~'~", "" },
     { "/!\\", "" }, { "(!)", "" },
     { "[[[", "" }, { "]]]", "" }, { "[[", "" }, { "]]", "" },
+    { "• ", "• " }, { "#. ", "#. " },
   ), "\\");
 
 
@@ -57,9 +58,16 @@ string get_hint_suffix(string line)
   return line + (suffix_pos > 0 && has_prefix(line + suffix_pos, " ....") ? suffix_pos : line_len);
 }
 
-extern inline bool is_example_start(int indent, cstring line, int * pos);
+bool is_example_start(int indent, cstring line, int * pos)
+{
+  return indent >= 6 &&
+    matches_one_of(line + indent, 0,
+      ("Ex:%n", "Ex%*1[ ]:%n", "Ex :%n", "Ex%*[0-9]:%n", "Ex%*[0-9]%*1[ ]:%n", "Ex%*[0-9] :%n"), pos);
+}
+
 extern inline bool is_pre_start(int indent, cstring line, int * pos);
 extern inline bool is_ul_start(int indent, cstring line);
+extern inline bool is_ol_start(int indent, cstring line);
 
 
 ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
@@ -313,7 +321,7 @@ void get_indented(FILE * input_file, string buf, int indent)
   int pos = strlen(buf), line_indent, useless;
   while (fgets(line.s, BUF_LEN, input_file) != NULL && (line_indent = strspn(line.s, " ")) >= indent &&
       !is_pre_start(line_indent, line.s, &useless) && !is_example_start(line_indent, line.s, &useless) &&
-      !is_ul_start(indent, line.s)) {
+      !is_ul_start(indent, line.s) && !is_ol_start(indent, line.s)) {
     trim_linefeed(line.s);
     pos += sprintf(buf + pos, " %s", line.s + line_indent);
     before_line = ftell(input_file);

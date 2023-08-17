@@ -66,18 +66,16 @@ bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...);
 int get_heading_level(cstring line);
 string get_hint_suffix(string line);
 
-inline bool is_example_start(int indent, cstring line, int * pos)
-{
-  return indent >= 6 &&
-    matches_one_of(line + indent, 0,
-      ("Ex:%n", "Ex%*1[ ]:%n", "Ex :%n", "Ex%*[0-9]:%n", "Ex%*[0-9]%*1[ ]:%n", "Ex%*[0-9] :%n"), pos);
-}
+bool is_example_start(int indent, cstring line, int * pos);
 
 inline bool is_pre_start(int indent, cstring line, int * pos)
 { return indent >= 6 && matches_one_of(line + indent, 0, ("!!!%n"), pos); }
 
 inline bool is_ul_start(int indent, cstring line)
 { return indent >= 6 && has_prefix(line + indent, "• "); }
+
+inline bool is_ol_start(int indent, cstring line)
+{ return indent >= 6 && has_prefix(line + indent, "#. "); }
 
 
 ReplUnit * replace(ReplacementState * state, ReplacementData const * data);

@@ -547,6 +547,9 @@ int udg(query* Q)
 
 int hanoi(query* Q)
 /*
+  TODO : Ce graphe est à revoir, ce n'est plus le graphe Hanoï au-delà de b>3.
+  Voir p. 257 du livre [HKP18] où il y a la description du graphe de Hanoï pour n et b quelconque.
+
   Modifie Q->i et Q-j.
 
   Adjacence: on écrit i (et j) en base b, mot de n lettres. i et j

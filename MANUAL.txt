@@ -924,10 +924,9 @@ OPTIONS
             Ex : gengraph ''random'' 12 .5 *'*-check tw*'* [[-chrono]]
 
             Cet exemple donne 5 en environ 750 millions de tests.
-            Parfois, l'utilisation de [[``-permute``]]
-            peut accélérer le traitement, car partir d'un ordre
-            d'élimination déjà bon permet d'éliminer rapidement beaucoup
-            d'ordres possibles.
+            Parfois, l'utilisation de [[``-permute``]] peut accélérer le
+            traitement, car partir d'un ordre d'élimination déjà bon
+            permet d'éliminer rapidement beaucoup d'ordres possibles.
 
 ....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètre>]...``
 ....     -check [variant <v>] routing [hash [prime|mix|shuffle|mod\]] [scenario [nomem] [none|all|edges|npairs|one <u>|pair <u v/-p>|until <s>\]] [cluster <k>|dcr <k>|agmnt <k>|tzrplg <t>|hdlbr <k>|bc <k>] ....
@@ -2662,11 +2661,11 @@ GRAPHES
          aléatoire comme suit :
 
          Tant qu'il reste au moins un point milieu faire :
-         1. Choisir uniformément un point milieu R parmi les points
+         #. Choisir uniformément un point milieu R parmi les points
             restants
-         2. Déterminer la liste L des arêtes possibles ayant pour milieu
+         #. Déterminer la liste L des arêtes possibles ayant pour milieu
             R (respectant la planarité et le critère de longueur)
-         3. Choisir uniformément une arête de L et l'ajouter au graphe
+         #. Choisir uniformément une arête de L et l'ajouter au graphe
 
 ....  ''kneser n k r''
 

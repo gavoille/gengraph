@@ -53,6 +53,7 @@ static InitReplacementData(delimiters, (
     { "_'_", "\33[4m", "" }, { "~'~", "\33[9m", "" },
     { "/!\\", "\33[93m", "" }, { "(!)", "\33[31m", "" },
     { "[[[", "\33[94m", "" }, { "]]]" }, { "[[", "" }, { "]]", "" },
+    { "• ", "• " }, { "#. ", "#. " },
   ), "\\");
 static char delims_stack[12][8];
 static int delims_stack_len = 0;
@@ -280,7 +281,7 @@ void print_header(FILE * input_file)
 void print_manual(FILE * manual, bool single_section)
 {
   parser_buf line;
-  int nb_empty_lines = 0;
+  int nb_empty_lines = 0, ol_count = 0;
   long end_pos = ftell(manual);
   bool first_heading = true;
   while (fgets(line.s, BUF_LEN, manual) != NULL) {
@@ -303,6 +304,14 @@ void print_manual(FILE * manual, bool single_section)
         print_heading(manual, heading_level, line.s);
       } else if (check_and_print_pre(manual, indent, line.s)) {
       } else {
+        if (is_ol_start(indent, line.s)) {
+          ++ol_count;
+          parser_buf buf;
+          strcpy(buf.s, line.s);
+          sprintf(line.s, "%*s%d. %s", indent, "", ol_count, buf.s + indent + STRING_LEN("#. "));
+        } else {
+          ol_count = 0;
+        }
         get_indented(manual, line.s, indent);
         printf("%s\n", cli_preprocess_with_wrap(line.s).s);
       }
