@@ -2722,8 +2722,8 @@ GRAPHES
 
          Graphe k-parti complet K_{a_1,…,a_k}. Ce graphe possède a_1 + ⋯
          + a_k sommets partitionnés en k parts. La i-ème part contient
-         a_i sommets numérotés consécutivement dans l'intervalle [ a_1 +
-         ⋯ + a_{i-1}, a_1 + ⋯ + a_i [. Les sommets i et j sont adjacents
+         a_i sommets numérotés consécutivement dans l'intervalle [ a_1 +
+         ⋯ + a_{i-1} ; a_1 + ⋯ + a_i [. Les sommets i et j sont adjacents
          ssi i et j appartiennent à des parts différentes.
 
 ....  ''ggosset p d_1 v_1 … d_k v_k .''

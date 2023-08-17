@@ -142,9 +142,9 @@ adjacency_t
 // Graphes de base
 adjacency_t
   prime, paley, comb, sunlet, mycielski, windmill, matching, ring, cage, gear, crown, fan, parachute, split, chess, klein, rplg,
-    butterfly, barbell, shuffle, thetagone, udg, hanoi, banana, rpartite, flower_snark, biggs, arboricity, cactus, linegraph,
-    rarytree, ktree, permutation, interval, circle, sat, gpetersen, antiprism, deltohedron, helm, haar, turan, kneser, rig, kout,
-    expander, margulis,
+    butterfly, barbell, shuffle, thetagone, udg, hanoi, banana, flower_snark, biggs, arboricity, cactus, linegraph, rarytree,
+    ktree, permutation, interval, circle, sat, gpetersen, antiprism, deltohedron, helm, haar, turan, kneser, rig, kout, expander,
+    margulis,
   alkane,
   grid, clebsch,
   debruijn, kautz,
@@ -162,6 +162,7 @@ adjacency_t
   rng, knng,
   hexagon, whexagon,
   sierpinski,
+  rpartite,
   kpage,
   planar,
   hyperbolic,
