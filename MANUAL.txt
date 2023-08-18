@@ -1255,6 +1255,10 @@ OPTIONS
          la plus grande valeur (``-sort``) ou la plus petite
          (``-sort-inv``).
 
+         ``[[-prop stack]] -sort-inv`` permet de renverser la pile.
+         Cependant, n'oubliez pas que ``-prop stack`` n'implique pas
+         [[``-gen``]].
+
 ....  ``-output <fichier>``
 
          Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut

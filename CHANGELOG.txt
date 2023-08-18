@@ -474,8 +474,8 @@ HISTORIQUE
         ''accessible*'', ''half*'', ''line-graph*'', ''maincc*'', ''not*'',
         ''not-wl*'', ''transpose*'', ''sum*'' et ''union*''. Ils sont
         destinés à remplacer les options [[``-not``]], [[``-dele``]] et cie.
-      • Ajout de variantes [[``-fast``]] pour les graphes ''ring'' et
-        ''grid''.
+      • Ajout de variantes [[``-fast``]] pour les graphes ''ring'',
+        ''grid'' et ''rpartite''.
 
       Algorithmes :
       • Nouvelles options : [[``-algo``]],  [[``-extract``]],

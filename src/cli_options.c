@@ -240,16 +240,18 @@ bool ParseStackOptions(void)
     CLI.Qstack[CLI.Qcur] = clone_query(CLI.Qstack[CLI.Qcur - 1]);
     CLI.Qstack[CLI.Qcur]->id = -1;
   } CASE_ARG_IN("-sort", "-sort-inv") {
-    struct qval { int val; int index; } vals[CLI.Qcur];
-    for (int i = 1; i <= CLI.Qcur; ++i) {
-      vals[i - 1] = (struct qval){ SETT.prop.prop(CLI.Qstack[i]), i };
+    int const nbQ = CLI.Qcur;
+    struct qval { int val; int index; } vals[nbQ];
+    for (CLI.Qcur = 1; CLI.Qcur <= nbQ; ++CLI.Qcur) {
+      vals[CLI.Qcur - 1] = (struct qval){ SETT.prop.prop(CLI.Qstack[CLI.Qcur]), CLI.Qcur };
     }
-    QSORT(vals, ARRAY_SIZE(vals), CLI.curArg[STRING_LEN("-sort")] == '\0' ? fcmp_int : fcmp_int_inv);
-    query * stack[CLI.Qcur];
+    QSORT(vals, nbQ, CLI.curArg[STRING_LEN("-sort")] == '\0' ? fcmp_int : fcmp_int_inv);
+    query * stack[nbQ];
     memcpy(stack, CLI.Qstack + 1, sizeof(stack));
-    for (int i = 0; i < ARRAY_SIZE(vals); ++i) {
-      CLI.Qstack[i + 1] = stack[vals[i].index - 1];
+    for (CLI.Qcur = 1; CLI.Qcur <= nbQ; ++CLI.Qcur) {
+      CLI.Qstack[CLI.Qcur] = stack[vals[CLI.Qcur - 1].index - 1];
     }
+    CLI.Qcur = nbQ;
   } CASE_ARG("-extract") {
     int i = CLI.Qcur;
     while (!CallCurTest(CLI.Qstack[i])) {
