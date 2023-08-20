@@ -3,8 +3,10 @@
 
 /*** Déclaré dans common.h ***/
 
-extern inline int min(int x, int y);
-extern inline int max(int x, int y);
+extern inline int imin(int x, int y);
+extern inline int imax(int x, int y);
+extern inline long lmin(long x, long y);
+extern inline long lmax(long x, long y);
 
 extern inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz);
 extern inline void * CallocChecked(size_t nMemb, size_t membSz);

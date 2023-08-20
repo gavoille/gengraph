@@ -2366,7 +2366,7 @@ OPTIONS
                   -test id 2 -extract ''stable'' 5 ''path'' 9 ''sum*'' 3 ''union*'' 2 \
                   -test id 1 -extract ''stable'' 9 ''sum*'' 2 \
                 *'*-n-times 1 9*'* -discard ''union*'' 10 -visu
-              gengraph ''path'' 11 [[-output]] - *'*-n-times 0 2*'* | gengraph ''loadc'' - [[-algo subdiv]] 4 -visu
+              gengraph ''path'' 11 *'*-n-times - 2*'* ''v-union*'' 2 [[-fast]] [[-algo subdiv]] 4 -visu
 
 ....  ``-quit``
 
@@ -4943,8 +4943,8 @@ GRAPHES
          sera remplacé sur la pile par plusieurs graphes correspondant à
          ses composantes connexes.
 
-         Le graphe absorbé doit être préalablement généré, par exemple
-         avec [[``-gen``]].
+         Actuellement, cette opération requiert que le graphe absorbé
+         soit préalablement généré, par exemple avec [[``-gen``]].
 
 ....  ''sum* n''
 
@@ -4953,20 +4953,30 @@ GRAPHES
 
          Dans les cas où elle convient, ``-output-sum`` est plus
          efficace, car :
-         • en mode de génération par matrice : ''sum* parcourt la matrice
+         • en mode de génération par matrice : ''sum*'' parcourt la matrice
            d'adjacence du graphe final ;
          • en mode de génération par liste : ''sum*'' va utiliser l'espace
            mémoire nécessaire pour le graphe final.
 
 ....  ''union* n''
 
-         Union de ``n`` graphes, c'est-à-dire que les sommets sont fusionnés
-         de sorte que le graphe a autant de sommets que le graphe absorbé
-         qui a le plus de sommets, et il y a une adjacence entre deux
-         sommets si elle existe dans au moins un des graphes absorbés.
+         Union de ``n`` graphes, c'est-à-dire que les sommets sont
+         fusionnés de sorte que le graphe a autant de sommets que le
+         graphe absorbé qui a le plus de sommets, et il y a une adjacence
+         entre deux sommets si elle existe dans au moins un des graphes
+         absorbés.
 
          Les noms des sommets (``[[-label]] 1``) sont ceux du premier graphe
          absorbé qui a le plus de sommets.
+
+....  ''v-union* n''
+
+         Union des sommets et somme des arêtes de ``n`` graphes. La seule
+         différence par rapport à ''union*'' se trouve avec le mode de
+         génération par liste, avec lequel les arêtes sont cumulées au
+         lieu d'être fusionnées. Si deux sommets sont adjacents dans
+         plusieurs graphes, ils seront donc reliés par plusieurs arêtes
+         parallèles.
 
 ....  ''line-graph*''
 

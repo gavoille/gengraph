@@ -10,10 +10,7 @@ int graphopaux(query * Q)
     for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
       query * subQ = Q->Qparam[Qnum];
       subQ->directed = Q->directed;
-      if (subQ->adj == NULL) {
-        if (subQ->G == NULL) return 1;
-        subQ->n = subQ->G->n;
-      } else if (QueryCall(subQ, INIT) != 0 && subQ->error != GGERR_NOTHING) {
+      if (QueryCall(subQ, INIT) != 0 && subQ->error != GGERR_NOTHING) {
         Q->error = subQ->error; // récupère l'erreur
         return 1;
       }
@@ -23,15 +20,17 @@ int graphopaux(query * Q)
   case QUERY_GRAPH:
     for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
       query * subQ = Q->Qparam[Qnum];
-      if (subQ->G == NULL && subQ->adj != NULL) QueryCall(subQ, GRAPH);
-      if (subQ->G == NULL) return 1;
+      QueryCall(subQ, GRAPH);
+      if (subQ->G == NULL) {
+        Q->error = subQ->error; // récupère l'erreur
+        return 1;
+      }
     }
     return 0;
 
   case QUERY_END:
     for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      query * subQ = Q->Qparam[Qnum];
-      if (subQ->adj != NULL) QueryCall(subQ, END);
+      QueryCall(Q->Qparam[Qnum], END);
     }
     return 0;
   }

@@ -134,8 +134,12 @@ typedef char const * cstring;
 
 // Dans util.c
 
-inline int min(int x, int y) { return x < y ? x : y; }
-inline int max(int x, int y) { return x > y ? x : y; }
+inline int imin(int x, int y) { return x < y ? x : y; }
+inline int imax(int x, int y) { return x > y ? x : y; }
+inline long lmin(long x, long y) { return x < y ? x : y; }
+inline long lmax(long x, long y) { return x > y ? x : y; }
+#define min(x, y) _Generic((x) + (y), int: imin, long: lmin)(x, y)
+#define max(x, y) _Generic((x) + (y), int: imax, long: lmax)(x, y)
 
 // Utilisé par ALLOC() et cie
 inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz)

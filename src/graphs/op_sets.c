@@ -33,12 +33,8 @@ int graphop_sum(query * Q)
     if (Q->code == QUERY_ADJ) {
       if (firstI <= Q->j && Q->j < lastI) { // Q->j est dans la même requête
         subQ->i = Q->i - firstI, subQ->j = Q->j - firstI;
-        if (subQ->adj != NULL) {
-          QueryCall(subQ, ADJ);
-          RET_a(subQ->a);
-        } else if (subQ->G != NULL) {
-          RET_a(GraphHasArc(subQ->G, subQ->i, subQ->j));
-        }
+        QueryCall(subQ, ADJ);
+        RET_a(subQ->a);
       }
       RET_a(0);
 
@@ -58,22 +54,19 @@ int graphop_sum(query * Q)
     int i = 0; // numéro de sommet dans le graphe final
     for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
       query * subQ = Q->Qparam[Qnum];
-      if (subQ->G == NULL && subQ->adj != NULL) QueryCall(subQ, GRAPH);
-      if (subQ->G == NULL) return 1;
+      QueryCall(subQ, GRAPH);
+      if (subQ->G == NULL) {
+        free_graph(Q->G), Q->G = NULL;
+        return 1;
+      }
       int firstI = i;
       for (int subI = 0; subI < subQ->n; ++subI) {
-        int d = subQ->G->d[subI];
-        bool half = subQ->G->sym && !Q->directed, oddLoop = false;
-        if (half) {
-          d = 0;
-          for (int a = 0; a < subQ->G->d[subI]; ++a) {
-            int subJ = subQ->G->L[subI][a];
-            if (subI < subJ || (subI == subJ && (oddLoop = !oddLoop))) ++d;
-          }
-        }
+        bool half = subQ->G->sym && !Q->directed;
+        int d = subQ->G->d[i];
+        if (half) d /= 2;
         Q->G->d[i] = 0;
         ALLOC(Q->G->L[i], d);
-        oddLoop = false;
+        bool oddLoop = false;
         for (int a = 0; a < subQ->G->d[subI]; ++a) {
           int subJ = subQ->G->L[subI][a];
           if (!half || subI < subJ || (subI == subJ && (oddLoop = !oddLoop))) {
@@ -116,13 +109,9 @@ int graphop_union(query * Q)
     for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
       query * subQ = Q->Qparam[Qnum];
       if (Q->i < subQ->n && Q->j < subQ->n) {
-        if (subQ->adj != NULL) {
-          subQ->i = Q->i, subQ->j = Q->j;
-          QueryCall(subQ, ADJ);
-          if (subQ->a) RET_a(1);
-        } else if (subQ->G != NULL) {
-          return GraphHasArc(subQ->G, Q->i, Q->j);
-        }
+        subQ->i = Q->i, subQ->j = Q->j;
+        QueryCall(subQ, ADJ);
+        if (subQ->a) RET_a(1);
       }
     }
     RET_a(0);
@@ -198,4 +187,45 @@ int graphop_union(query * Q)
   }
 
   return 1;
+}
+
+
+int graphop_v_union(query * Q)
+{
+  if (Q->code == QUERY_GRAPH) {
+    Q->G = new_graph(Q->n);
+    Q->G->sym = false;
+    DegreesZero(Q->G);
+    memset(Q->G->L, 0, Q->n * sizeof(*Q->G->L));
+    NALLOC0(int, dAlloc, Q->n);
+    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
+      query * subQ = Q->Qparam[Qnum];
+      QueryCall(subQ, GRAPH);
+      if (subQ->G == NULL) {
+        free_graph(Q->G), Q->G = NULL;
+        return 1;
+      }
+      for (int i = 0; i < subQ->n; ++i) {
+        bool half = subQ->G->sym && !Q->directed;
+        int d = subQ->G->d[i];
+        if (half) d /= 2;
+        if (Q->G->d[i] + d > dAlloc[i]) {
+          dAlloc[i] = max(dAlloc[i] * 2, Q->G->d[i] + d);
+          REALLOC(Q->G->L[i], dAlloc[i]);
+        }
+        bool oddLoop = false;
+        for (int a = 0; a < subQ->G->d[i]; ++a) {
+          int j = subQ->G->L[i][a];
+          if (!half || i < j || (i == j && (oddLoop = !oddLoop))) {
+            AddArc(Q->G, i, j);
+          }
+        }
+      }
+      free_graph(subQ->G), subQ->G = NULL;
+    }
+    free(dAlloc);
+    return 0;
+  }
+
+  return graphop_union(Q);
 }

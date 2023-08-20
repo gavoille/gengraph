@@ -674,6 +674,7 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(line-graph, linegraph, ((), .nbQueries = 1))
   GRAPH_CONF(sum, ((), PARAMS_QUERIES))
   GRAPH_CONF(union, ((), PARAMS_QUERIES))
+  GRAPH_ALIAS(v-union, v_union, ((), PARAMS_QUERIES))
 
   // Groupes de graphes
   #undef GRAPH_FORMAT
