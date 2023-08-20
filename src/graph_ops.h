@@ -5,7 +5,13 @@
 #include "graph.h"
 
 
-// codes pour subdivision()
+// Drapeaux pour ExtractSubgraph()
+enum {
+  GRAPH_EXCLUSIVE = 1, // inverser la liste de sommets
+  GRAPH_KEEP_TABLE = 2, // conserver le tableau paramètre dans pint1
+};
+
+// Codes pour Subdivision()
 enum {
   SUBDIV_UNIF,
   SUBDIV_RAND,

@@ -15,7 +15,7 @@ void Error(int errorCode, ...)
     [GGERR_UNKNOWN_OPTION] =
       "option ``%s`` non reconnue. Utilisez ``-list`` pour avoir la liste.",
     [GGERR_UNKNOWN_SUBOPTION] =
-      "paramètre de ``%s`` non reconnu : ``%s``.",
+      "paramètre de ``%s`` non reconnu : ``%s``.",
     [GGERR_UNKNOWN_GRAPH_CLASS] =
       "le terme ``%s`` ne correspond à aucun nom de graphe reconnu.",
     [GGERR_REQUIRES_GRAPH] =
@@ -33,13 +33,13 @@ void Error(int errorCode, ...)
     [GGERR_INVALID_PARAMETER] =
       "paramètre incorrect.",
     [GGERR_INVALID_INTSEL_COMP] =
-      "composant n° %d « ``%s`` » invalide dans le sélecteur d'entiers.",
+      "composant n° %d « ``%s`` » invalide dans le sélecteur d'entiers.",
     [GGERR_INVALID_PROBA] =
-      "la probabilité devrait être dans l'intervalle [0 ; 1].",
+      "la probabilité devrait être dans l'intervalle [0 ; 1].",
     [GGERR_INVALID_POLYGON_SIDES] =
       "nombre de côtés du polygone incorrect.",
     [GGERR_INVALID_VARIANT_NUM] =
-      "numéro de variante (option ``%s``) incorrect : %d.",
+      "numéro de variante (option ``%s``) incorrect : %d.",
     [GGERR_INVALID_XY_SURFACE] =
       "signature incorrecte dans le paramètre de ``-xy surface``.",
     [GGERR_INVALID_CHRONO_NUM] =
@@ -67,13 +67,15 @@ void Error(int errorCode, ...)
       "espace mémoire insuffisant.",
     [GGERR_QUERY_STACK_FULL] =
       "cette version de l'application ne prend pas en charge l'empilement de plus de "
-      xstr(Q_STACK_LEN) " requêtes de graphes (dépassement avec le paramètre n° %d « ``%s`` »).",
+      xstr(Q_STACK_LEN) " requêtes de graphes (dépassement avec le paramètre n° %d « ``%s`` »).",
     [GGERR_PALETTE_TOO_LONG] =
       "nombre de couleurs dans la palette trop important.",
     [GGERR_ARITHMETIC_OVERFLOW] =
       "dépassement arithmétique.",
     [GGERR_INVALID_FUNCTION_CODE] =
       "code inconnu dans la fonction ``%s``.",
+    [GGERR_GEN_REQUIRED] =
+      "le graphe doit être préalablement généré pour ''%s'', précédez-le avec ``-gen``.",
 
     [GGERR_NOT_CONNECTED_GRAPH] =
       "le graphe doit être connexe.",
@@ -90,18 +92,18 @@ void Error(int errorCode, ...)
     [GGERR_NO_FAST_VARIANT] =
       "le graphe ''%s'' n'a pas de variante ``-fast``.",
     [GGERR_INITONLY_WRONG_OPTION] =
-      "l'option ``%s`` ne peut pas être appliquée à un graphe en mode « initialisation seulement ».",
+      "l'option ``%s`` ne peut pas être appliquée à un graphe en mode « initialisation seulement ».",
     [GGERR_NONEXISTING_VERTEX] =
       "sommet n'appartenant pas au graphe.",
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =
       "graphe vide ou DFS/BFS à partir d'un sommet non valide.",
 
     [GGERR_CANNOT_ACCESS_FILE] =
-      "ouverture du fichier « %s » impossible.",
+      "ouverture du fichier « %s » impossible.",
     [GGERR_WRONG_INPUT_FORMAT_AT] =
-      "mauvais format de la description, à la position %ld : ``%s``.",
+      "mauvais format de la description, à la position %ld : ``%s``.",
     [GGERR_WRONG_INPUT_AT_END] =
-      "mauvais format de la description : un délimiteur n'est pas fermé à la fin.",
+      "mauvais format de la description : un délimiteur n'est pas fermé à la fin.",
     [GGERR_INVALID_GRAPH_GROUP_FORMAT] =
       "format de groupe de graphes invalide.",
     [GGERR_NO_GRAPH_FOUND] =
@@ -116,7 +118,7 @@ void Error(int errorCode, ...)
     [GGERR_CANNOT_FORK_PROCESS] =
       "impossible de démarrer un autre programme (nécessaire pour ``%s``).",
     [GGERR_CANNOT_LAUNCH_PROGRAM] =
-      "impossible de lancer le programme ``%s`` (causes possibles : introuvable, accès non autorisé…).",
+      "impossible de lancer le programme ``%s`` (causes possibles : introuvable, accès non autorisé…).",
     [GGERR_PROCESS_RETURN_CODE] =
       "processus enfant ``%s`` terminé avec le code d'erreur %d.",
 
@@ -135,7 +137,7 @@ void Error(int errorCode, ...)
   ioctl(STDERR_FILENO, TIOCGWINSZ, &win_size);
   parser_buf buf;
   int pos = 0;
-  pos += sprintf(buf.s + pos, "(!)*'*Erreur :*'*(!) ");
+  pos += sprintf(buf.s + pos, "(!)*'*Erreur :*'*(!) ");
   va_list argPtr;
   va_start(argPtr, errorCode);
   pos += vsprintf(buf.s + pos, messages[errorCode], argPtr);

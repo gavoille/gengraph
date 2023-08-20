@@ -4936,6 +4936,16 @@ GRAPHES
 
          Le nommage fonctionne comme avec ''maincc*''.
 
+....  ''cc*+''
+
+         Graphes correspondant aux composantes connexes. Tout comme
+         ''load+'', il s'agit d'un groupe de graphes : le graphe absorbé
+         sera remplacé sur la pile par plusieurs graphes correspondant à
+         ses composantes connexes.
+
+         Le graphe absorbé doit être préalablement généré, par exemple
+         avec [[``-gen``]].
+
 ....  ''sum* n''
 
          Somme de ``n`` graphes, comme avec [[``-output-sum``]].

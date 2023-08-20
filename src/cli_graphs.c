@@ -675,5 +675,12 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(sum, ((), PARAMS_QUERIES))
   GRAPH_CONF(union, ((), PARAMS_QUERIES))
 
+  // Groupes de graphes
+  #undef GRAPH_FORMAT
+  #undef GRAPH_FCT
+  #define GRAPH_FORMAT(name) #name "+"
+  #define GRAPH_FCT(adjFct) graphgroup_##adjFct
+  GRAPH_ALIAS(cc*, cc, ((), .nbQueries = 1, .isGroup = true))
+
   return Q;
 }

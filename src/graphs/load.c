@@ -79,13 +79,13 @@ int graphgroup_load(query * Q)
   Q->QparamLen = GG.n;
   ALLOC(Q->Qparam, GG.n);
   for (int i = 0; i < GG.n; ++i) {
-    query * subQ = new_query();
-    subQ->adj = &loaded;
-    subQ->gName = Q->gName;
-    subQ->id = GG.g[i].id + Q->param[1];
-    subQ->G = GG.g[i].G;
-    subQ->directed = !subQ->G->sym;
-    Q->Qparam[i] = subQ;
+    query * newQ = new_query();
+    newQ->adj = &loaded;
+    newQ->gName = Q->gName;
+    newQ->id = GG.g[i].id + Q->param[1];
+    newQ->G = GG.g[i].G;
+    newQ->directed = !newQ->G->sym;
+    Q->Qparam[i] = newQ;
   }
   return 0;
 }

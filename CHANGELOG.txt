@@ -471,9 +471,10 @@ HISTORIQUE
       • Correction du graphe ''parapluie'' qui n'acceptait aucun paramètre.
       • Ajout du graphe ''triangle'' et du synonyme ''complete (= clique)''.
       • Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]], contenant
-        ''accessible*'', ''half*'', ''line-graph*'', ''maincc*'', ''not*'',
-        ''not-wl*'', ''transpose*'', ''sum*'' et ''union*''. Ils sont
-        destinés à remplacer les options [[``-not``]], [[``-dele``]] et cie.
+        ''accessible*'', ''cc*+'', ''half*'', ''line-graph*'', ''maincc*'',
+        ''not*'', ''not-wl*'', ''transpose*'', ''sum*'' et ''union*''. Ils
+        sont destinés à remplacer les options [[``-not``]], [[``-dele``]]
+        et cie.
       • Ajout de variantes [[``-fast``]] pour les graphes ''ring'',
         ''grid'' et ''rpartite''.
 

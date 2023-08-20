@@ -13,7 +13,7 @@ int graphopaux(query * Q)
       if (subQ->adj == NULL) {
         if (subQ->G == NULL) return 1;
         subQ->n = subQ->G->n;
-      } else if (QueryCall(subQ, INIT) && subQ->error != GGERR_NOTHING) {
+      } else if (QueryCall(subQ, INIT) != 0 && subQ->error != GGERR_NOTHING) {
         Q->error = subQ->error; // récupère l'erreur
         return 1;
       }

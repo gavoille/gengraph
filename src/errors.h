@@ -43,6 +43,7 @@ enum {
   GGERR_PALETTE_TOO_LONG,
   GGERR_ARITHMETIC_OVERFLOW,
   GGERR_INVALID_FUNCTION_CODE,
+  GGERR_GEN_REQUIRED,
 
   // concernant les propriétés des graphes
   GGERR_NOT_CONNECTED_GRAPH,
@@ -86,7 +87,7 @@ void Error(int errorCode, ...);
   do { Error(__VA_ARGS__); assert(false); exit(EXIT_FAILURE); } while (false)
 
 #define CustomWarning(format, ...) \
-  fprintf(stderr, "\33[93;1mAvertissement :\33[0m " format "\n", ## __VA_ARGS__)
+  fprintf(stderr, "\33[93;1mAvertissement :\33[0m " format "\n", ## __VA_ARGS__)
 
 
 #endif

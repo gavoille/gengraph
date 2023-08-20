@@ -188,11 +188,7 @@ param_dfs *new_param_dfs(int n)
   même si n>0. Cela doit être fait par l'utilisateur.
 */
 {
-  NALLOC(param_dfs,X,1);
-
-  X->C=X->P=X->R=X->d=X->A=X->H=NULL;
-  X->nc=X->na=0;
-
+  NALLOCO(param_dfs,X,{});
   if(n>0){
     // X->C est alloué par l'utilisateur ou par dfs()
     ALLOC(X->P,n);

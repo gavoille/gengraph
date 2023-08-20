@@ -1,5 +1,6 @@
 #include "common.h"
 #include "../graph_adjacency.h"
+#include "../path_finding.h"
 
 
 static int NameOrNumber(string name, query * Q, int i)
@@ -36,8 +37,8 @@ int graphop_accessible(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    int k = Q->param[0];
     if (graphopaux(Q) != 0) return 1;
+    int k = Q->param[0];
     for (int pi = 1; pi <= k; ++pi) {
       if (Q->param[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param[0]);
       if (Q->param[pi] >= subQ->n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
@@ -145,7 +146,7 @@ int graphop_maincc(query * Q)
       free_graph(subQ->G), subQ->G = NULL;
     }
     Q->data = vMap;
-    break;
+    return 0;
   }
 
   case QUERY_ADJ: {
@@ -162,9 +163,52 @@ int graphop_maincc(query * Q)
     return NameOrNumber(Q->name, subQ, ((int *)Q->data)[Q->i]);
 
   case QUERY_END:
-    graphopaux(Q);
-    break;
+    return graphopaux(Q);
   }
 
   return 1;
+}
+
+
+int graphgroup_cc(query * Q)
+{
+  query * subQ = Q->Qparam[0];
+  graph * G = subQ->G;
+  if (G == NULL) FatalError(GGERR_GEN_REQUIRED, Q->gName);
+  if (G->n <= 0) {
+    free_query(subQ);
+    Q->QparamLen = 0;
+    free(Q->Qparam), Q->Qparam = NULL;
+    return 0;
+  }
+  MakeGraphSym(G);
+  param_dfs * data = dfs(G, 0, NULL);
+  Q->QparamLen = data->nc;
+  REALLOC(Q->Qparam, data->nc);
+  NALLOC0(int, ccSize, data->nc);
+  for (int i = 0; i < G->n; ++i) {
+    ++ccSize[data->C[i]];
+  }
+  NALLOC(int *, ccV, data->nc);
+  for (int i = 0; i < data->nc; ++i) {
+    ALLOC(ccV[i], ccSize[i]);
+  }
+  memset(ccSize, 0, data->nc * sizeof(*ccSize));
+  for (int i = 0; i < G->n; ++i) {
+    int cc = data->C[i];
+    ccV[cc][ccSize[cc]] = i;
+    ++ccSize[cc];
+  }
+  for (int i = 0; i < data->nc; ++i) {
+    query * newQ = Q->Qparam[i] = new_query();
+    newQ->adj = &loaded;
+    newQ->gName = subQ->gName;
+    newQ->directed = subQ->directed;
+    newQ->G = ExtractSubgraph(G, ccV[i], ccSize[i], 0);
+  }
+  free(ccSize);
+  FREE2(ccV, data->nc);
+  free_query(subQ);
+  free_param_dfs(data);
+  return 0;
 }

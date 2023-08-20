@@ -49,13 +49,6 @@ typedef struct {
 } graph_info;
 
 
-// Drapeaux pour ExtractSubgraph()
-enum {
-  GRAPH_EXCLUSIVE = 1, // inverser la liste de sommets
-  GRAPH_KEEP_TABLE = 2, // conserver le tableau paramètre dans pint1
-};
-
-
 graph* new_graph(int n);
 graph* new_subgraph(graph const* G);
 graph* new_fullgraph(int n);
