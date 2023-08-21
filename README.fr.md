@@ -1,30 +1,30 @@
 # GenGraph — Générateur de graphes
 
-Programme libre en ligne de commande permettant de générer
-des graphes en texte brut ainsi qu’au format
-[DOT](https://graphviz.org/doc/info/lang.html) de Graphviz.
-Grâce à ce dernier, il est possible d’obtenir des représentations
-des graphes aux formats PDF, Xfig, SVG, PNG et d’autres afin de
-les visualiser. Un autre format proposé est celui de document HTML
-utilisant [vis.js](http://visjs.org/).
+Programme libre en ligne de commande permettant de générer et traiter des
+graphes. Les graphes peuvent être remis en texte brut ainsi qu’au format
+[DOT](https://graphviz.org/doc/info/lang.html) de Graphviz. Grâce à ce
+dernier, il est possible d’obtenir des représentations des graphes aux
+formats PDF, Xfig, SVG, PNG et d’autres afin de les visualiser. Un autre
+format proposé est celui de document HTML utilisant
+[vis.js](http://visjs.org/).
 
-## Utilisation
+## Usage
 
 ```
 gengraph [-html] [-help|?|-list|-version]
 gengraph -help|? <mot>
 gengraph <graphe>|-<option> [<paramètre>]... ?
-gengraph [<graphe> [<paramètre>]... [-<option> [<paramètre>]...]...]...
+gengraph [<graphe>|-<option> [<paramètre>]...]...
 ```
 
-La commande lit le fichier MANUAL.txt pour fournir de l’aide.
-Un manuel au format HTML est également généré, sous le nom
-`gengraph.html`, lors de la compilation.
+La commande lit le fichier MANUAL.txt pour fournir de l’aide. Un manuel
+au format HTML est également généré, sous le nom `gengraph.html`, lors de
+la compilation.
 
 *À l’heure actuelle, l’aide n’est disponible qu’en français.*
 
-Le projet peut être rapidement compilé et exécuté à l’aide du
-script `gengraph.sh` :
+Le projet peut être rapidement compilé et exécuté à l’aide du script
+`gengraph.sh` :
 ```
 ./gengraph.sh ...
 ```
@@ -36,14 +36,13 @@ make -j9
 sudo make install
 ```
 
-La cible `install` vous proposera de changer les dossiers de
-destination de l’installation.
+La cible `install` vous proposera de changer les dossiers de destination
+de l’installation.
 
 La cible `uninstall` permet de désinstaller le programme.
 
-Sur macOS et les autres systèmes basés sur BSD, vous obtiendrez
-peut-être de meilleurs résultats en utilisant `gmake` plutôt que
-`make`.
+Sur macOS et les autres systèmes basés sur BSD, vous obtiendrez peut-être
+de meilleurs résultats en utilisant `gmake` plutôt que `make`.
 
 ### Dépendances
 
@@ -100,7 +99,7 @@ make split-all -j
 La première commande crée le fichier `gengraph.c` par concaténation de
 tous les fichiers du dossier `src/`, ainsi que du manuel et de
 l’historique. Cela a été mis en place parce que le créateur de GenGraph
-aime travailler avec un seul fichier.
+a l’habitude de travailler avec un seul fichier.
 
 La seconde commande met à jour les fichiers de `src/` à partir de la
 lecture de `gengraph.c` ; plus précisément, les fichiers dont le contenu
@@ -118,11 +117,27 @@ Le fichier `gengraph.c` n’est absolument pas prévu pour être compilé
 directement. La sortie des compilateurs est filtrée par un programme qui
 y ajoute les numéros de ligne de `gengraph.c` visés par les messages.
 
+### Obtenir le manuel au format PDF
+
+Utilisez la fonctionnalité d’impression de votre navigateur. La version
+HTML du manuel a des règles de style spécifiques pour l’impression. Il y
+a également une cible :
+```
+make doc-pdf
+```
+
+Cela génère `gengraph_base.pdf` avec Chromium, puis `gengraph.pdf` avec
+Ghostscript pour compresser et intituler le document. Il est conseillé de
+créer `gengraph_base.pdf` par soi-même afin de pouvoir le configurer.
+
 ## Contributions
 
 GenGraph est sous licence CeCILL-C, une licence française à gauche
-d'auteur faible (tout comme la GNU LGPL). Les rapports de bogue et
-demandes de fusion sont les bienvenus.
+d'auteur faible (tout comme la GNU LGPL). Vous pouvez donc travailler sur
+votre propre copie du dépôt. Actuellement, le projet principal est
+interne à l’Université de Bordeaux ; afin de rapporter des bogues et
+soumettre des demandes de fusion, vous devez donc contacter directement
+un des contributeurs.
 
 ### Contributeurs
 

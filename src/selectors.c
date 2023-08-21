@@ -19,27 +19,29 @@ typedef struct {
 
 struct intsel {
   int nb;
-  intsel_comp_t * comp; // composants
+  intsel_comp_t comp[]; // composants
 };
 
 
 intsel_t * new_intsel(cstring desc)
 /* Construit le sélecteur d'entiers à partir de sa description textuelle. */
 {
-  NALLOCO(intsel_t, sel, {});
   if (streq(desc, "+")) {
+    NALLOCO(intsel_t, sel, { .nb = -1 });
     sel->nb = -1;
     return sel;
   } else if (desc[0] == '\0') {
+    NALLOCO(intsel_t, sel, {});
     return sel;
   }
-  ++sel->nb;
+  int nb = 1;
   for (int pos = 0; desc[pos] != '\0'; ++pos) {
     if (desc[pos] == ',') {
-      ++sel->nb;
+      ++nb;
     }
   }
-  ALLOC(sel->comp, sel->nb);
+  intsel_t * sel = ReallocChecked(NULL, 1, sizeof(*sel) + sizeof(*sel->comp) * nb);
+  sel->nb = nb;
   int pos = 0;
   for (int compNum = 0; compNum < sel->nb; ++compNum) {
     intsel_comp_t * comp = &sel->comp[compNum];
@@ -82,12 +84,7 @@ intsel_t * new_intsel(cstring desc)
 }
 
 void free_intsel(intsel_t * sel)
-{
-  if (sel != NULL) {
-    free(sel->comp);
-    free(sel);
-  }
-}
+{ free(sel); }
 
 
 bool IntSelMatch(intsel_t const * sel, int nb)

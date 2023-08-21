@@ -7,7 +7,7 @@ USAGE
       !!! +'+*'*gengraph [-html] [-help|?|-list|-version]*'*+'+
           +'+*'*gengraph -help|? <mot>*'*+'+
           +'+*'*gengraph <graphe>|-<option> [<paramètre>]... ?*'*+'+
-          +'+*'*gengraph [<graphe> [<paramètre>]... [-<option> [<paramètre>]...]...]...*'*+'+
+          +'+*'*gengraph [<graphe>|-<option> [<paramètre>]...]...*'*+'+
 
 
 DESCRIPTION
@@ -2028,7 +2028,7 @@ OPTIONS
          (voir le graphe ''point n''). L'option ``-xy`` implique
          ``-pos 1`` et rend le graphe géométrique.
 
-         Ex : gengraph ''path'' 20 -xy unique [[-visu]]
+         Ex : gengraph ''path'' 20 *'*-xy unique*'* [[-visu]]
 
 ....     ``-xy load <fichier>``
 
@@ -2124,8 +2124,8 @@ OPTIONS
             disque avec ``[[-xy seed]] 1 0.5``, le centre étant alors
             en (1/2,1/2), alors qu'avec [[``-xy disk``]] il est en (0,0).
 
-            Ex : gengraph ''point'' 1000 *'*-xy seed*'* 1 1
-                 gengraph ''point'' 1000 *'*-xy seed*'* 1 0.5
+            Ex : gengraph ''point'' 1000 *'*-xy seed 1 1*'*
+                 gengraph ''point'' 1000 *'*-xy seed 1 0.5*'*
 
 ....     ``-xy permutation``
 
@@ -2143,7 +2143,7 @@ OPTIONS
             de centre (0,0) et de rayon 1. Les points sont ordonnées
             selon l'angle de leurs coordonnées polaires.
 
-            Ex : gengraph ''cycle'' 10 *'*-xy cycle*'*  [[-visu]]
+            Ex : gengraph ''cycle'' 10 *'*-xy cycle*'* [[-visu]]
 
 ....     ``-xy unif``
 
@@ -3955,10 +3955,8 @@ GRAPHES
 
 ....  ''caterpillar n''
 
-         Arbre à n sommets dont les sommets internes (de degré > 1)
-         induisent un chemin. Autrement dit : graphe de k étoiles
-         formant un chemin, avec n sommets au total. Ou encore : chemin
-         de longueur k avec n-k sommets pendants.
+         Graphe chenille à n sommets. Il s'agit d'un arbre dont les
+         sommets internes (de degré > 1) induisent un chemin.
 
          Pour le générer uniformément, on génère un bit aléatoire
          pour chaque sommet. Un bit à 1 signifie que le sommet est

@@ -1,11 +1,11 @@
 # GenGraph — Graph Generator
 
-A free/libre command-line program to generate graphs in plain text
-and Graphviz’s [DOT](https://graphviz.org/doc/info/lang.html) format.
-The latter gives the ability to get visual representations of graphs
-in formats such as PDF, Xfig, SVG or PNG and others — cheers to the
-Graphviz project. HTML output using [vis.js](http://visjs.org/) is
-also available.
+A free/libre command-line program to generate and process graphs.
+Supported formats for graphs are plain text and Graphviz’s
+[DOT](https://graphviz.org/doc/info/lang.html). The latter gives the
+ability to get visual representations of graphs in formats such as PDF,
+Xfig, SVG or PNG and others — cheers to the Graphviz project. HTML output
+using [vis.js](http://visjs.org/) is also available.
 
 ## Usage
 
@@ -13,7 +13,7 @@ also available.
 gengraph [-html] [-help|?|-list|-version]
 gengraph -help|? <word>
 gengraph <graph>|-<option> [<parameter>]... ?
-gengraph [<graph> [<parameter>]... [-<option> [<parameter>]...]...]...
+gengraph [<graph>|-<option> [<parameter>]...]...
 ```
 
 The command parses the file MANUAL.txt to provide help.
@@ -40,14 +40,13 @@ installation directories.
 
 Use the `uninstall` target to uninstall.
 
-On macOS and other BSD-based systems, you may get better results
-using `gmake` instead of `make`.
+On macOS and other BSD-based systems, you may get better results using
+`gmake` instead of `make`.
 
 ### Dependencies
 
 - A POSIX-compliant environment
-- A compiler supporting C11 and a few GNU extensions
-  (e.g. GCC or Clang)
+- A compiler supporting C11 and a few GNU extensions (e.g. GCC or Clang)
 - GNU Make ≥ 4
 - *(If compiling with glibc version < 2.36)* libbsd
 - Graphviz *(optional)*
@@ -95,7 +94,7 @@ make split-all -j
 
 The first command creates the file `gengraph.c` that gathers the contents
 of all files within `src/`, and the manual and changelog files. This is
-because the creator of GenGraph likes working with a lonely file.
+because the creator of GenGraph is used to working with a lonely file.
 
 The second command updates the files in `src/` according to changes in
 `gengraph.c`; more exactly, it *overwrites* the files if their content
@@ -111,11 +110,26 @@ The `gengraph.c` file is not meant at all to be compiled directly.
 A program catches the output of compilers in order to show you the line
 numbers of `gengraph.c` which are targeted by the messages.
 
+### Getting the manual in PDF format
+
+You can use the print functionality of your web browser. Note that the
+HTML version of the manual has CSS rules dedicated to printing. There is
+also a target:
+```
+make doc-pdf
+```
+
+It generates `gengraph_base.pdf` with Chromium, then `gengraph.pdf` with
+Ghostscript to compress and title the document. You are advised to create
+`gengraph_base.pdf` yourself to get access to more settings.
+
 ## Contributing
 
 GenGraph is licensed under CeCILL-C, a French license with weak copyleft
-(like the GNU LGPL). You are welcome to report bugs and submit merge
-requests.
+(like the GNU LGPL). Thus you can work on your own copy of the
+repository. Currently, the main project is internal to the University of
+Bordeaux, so in order to report bugs and submit merge requests, you must
+contact directly one of the contributors.
 
 ### Contributors
 

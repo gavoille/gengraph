@@ -451,14 +451,14 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
 
   La variante implémentée ici consiste à traiter uniquement les
   sommets v qui ont mené à une relaxation (u,v), c'est-à-dire aux
-  sommets dont la distance a diminuée, et ainsi d'éviter de répéter
+  sommets dont la distance a diminué, et ainsi d'éviter de répéter
   n-1 fois la relaxation de tous les arcs. Les sommets à traiter sont
   gérés par une file. Les sommets dans la file sont marqués ce qui
   permet de n'ajouter que les sommets qui ne sont pas eux-mêmes à
   traiter.
 
-  Utilisation multiples
-  ---------------------
+  Utilisations multiples
+  ----------------------
 
   L'algorithme peut être accéléré si un appel sur le même graphe a
   déjà eut lieu, depuis une autre source. L'idée est que si l'on
@@ -467,7 +467,7 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
   p->multiple=0 ce qui conduit au comportement normal (sans appel
   multiple) avec une initialisation complète des tableaux p->dist[],
   p->parent[] et p->mark[]. Si p->multiple=1, alors on effectue aussi
-  l'initialisation normale mais on passe ensuite à p->multiple=2.  Si
+  l'initialisation normale mais on passe ensuite à p->multiple=2. Si
   p->multiple=2, alors p->dist[] et p->parent[] sont alors mises à
   jour. Il faut cependant faire très attention de ne pas mettre une
   mise à jour trop basse des distances. Par exemple si la nouvelle
@@ -480,8 +480,8 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
   se trouvent être exactes. La propagation des relax() ne se fera pas
   dans une partie du graphe. Pour y remédier, il faut légèrement
   surestimer ces distances. On ajoute alors aux distances la valeur du
-  plus petits poids strictement positifs et 0 si tous les poids
-  étaient nuls ou négatifs.
+  plus petit poids strictement positif et 0 si tous les poids étaient
+  nuls ou négatifs.
 
   Le surcoût en temps est O(n) pour la mise à jour de la
   distance. Pour la mise à jour de la forêt cela coûte le nombre
@@ -502,7 +502,7 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
     free_param_bellman(p);
 
   Plus précisément, lors de l'initialisation, on réoriente les arcs
-  allant de source à p->source, ce qui à pour effet et former une
+  allant de source à p->source, ce qui a pour effet de former une
   forêt dont la nouvelle racine est source (et non plus p->source).
   Les distances sont mises à jour en tenant compte de la distance
   p->dist[source]. Pour être correct il faut que le chemin de

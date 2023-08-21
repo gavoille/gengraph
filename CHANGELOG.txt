@@ -451,16 +451,39 @@ HISTORIQUE
 
    v6.0a, juin 2023 :
       Cette version est le fruit du travail conséquent d'un étudiant en
-      stage (Sylvain Chiron). L'étudiant a souhaité travailler sur le
-      caractère convivial du projet, aussi bien pour les utilisateurs que
-      pour les développeurs. Cela se manifeste par la création d'un dépôt
-      (lien en haut du manuel) avec de nombreux fichiers, des procédures
-      automatisées pour la compilation, le débogage et l'installation,
-      et l'amélioration du format de l'aide. De plus, le code a été
-      réorganisé pour qu'une seule invocation de GenGraph permette de
-      générer tous les graphes que l'on souhaite et appliquer directement
-      des traitements dessus. En outre, quelques nouveaux algorithmes de
+      stage (Sylvain Chiron). Elle apporte une innovation majeure : le
+      traitement des graphes en notation polonaise inversée. Une seule
+      invocation de GenGraph permet ainsi de générer tous les graphes que
+      l'on souhaite et d'enchainer des traitements dessus. De plus,
+      l'étudiant a souhaité travailler sur le caractère convivial du
+      projet, aussi bien pour les utilisateurs que pour les développeurs.
+      Cela se manifeste par la création d'un dépôt du code source (lien
+      en haut du manuel) avec de nombreux fichiers, des procédures
+      automatisées pour la compilation, le débogage et l'installation, du
+      travail sur l'interactivité du programme et l'amélioration du
+      format de l'aide. En outre, quelques nouveaux algorithmes de
       graphes sont disponibles.
+
+      Ces nouveautés paraissent de façon anticipée pour permettre aux
+      utilisateurs d'expérimenter dès maintenant la nouvelle puissance de
+      GenGraph. Il faut cependant noter que :
+      • d'une part, elle apporte déjà des changements syntaxiques
+        importants : les options qui prenaient un fichier en paramètre
+        n'en prennent plus, l'ancienne option ``-filter`` est découpée en
+        plusieurs options, l'ordre des instructions devient très
+        déterminant ;
+      • d'autre part, elle annonce aussi une certaine instabilité :
+        certaines options (notamment [[``-xy``]]) ne sont pas encore
+        faites pour pouvoir bien fonctionner dans une instance traitant
+        plusieurs graphes, la nouvelle catégorie des graphes opérations
+        va bientôt supplanter certaines options, le système de génération
+        (avec [[``-fast``]], [[``-gen[c]``]], ''loadc'') va être
+        retravaillé, et la syntaxe de certaines nouvelles instructions
+        risque d'être modifiée dès la prochaine version.
+
+      Un travail de reconception du logiciel est donc en cours, et la
+      prochaine version devrait être bien plus au point. La liste
+      complète des changements est donnée dans les catégories ci-dessous.
 
       Graphes :
       • L'application peut désormais générer et gérer plusieurs graphes à
@@ -560,7 +583,7 @@ HISTORIQUE
       • L'aide intégrée et l'aide HTML utilisent un noyau commun en
         langage C pour l'analyse et le traitement.
       • Ajout de formatage dans l'aide (notamment des couleurs dans l'aide
-        intégrée).
+        intégrée) et les messages d'erreur.
       • Ajout d'un sommaire et de liens dans l'aide HTML.
       • L'aide intégrée ne fait plus appel aux programmes ``sed``,
         ``grep``, ``awk``, ``sort`` et ``more`` ; elle utilise le
@@ -568,7 +591,5 @@ HISTORIQUE
       • Ajout de la vérification du format des nombres dans les
         paramètres.
       • Ajout de règles dans l'aide HTML pour un meilleur rendu à
-        l'impression (vers PDF ou papier), avec les titres numérotés (la
-        cible ``doc-pdf`` du ``Makefile`` génère automatiquement l'aide
-        PDF à l'aide de Chromium et Ghostscript).
+        l'impression (vers PDF ou papier), avec les titres numérotés.
       • La complétion pour Bash est disponible.
