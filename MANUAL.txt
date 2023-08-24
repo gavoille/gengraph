@@ -393,7 +393,7 @@ OPTIONS
 ....  ``-dele <p>``
 
          Permet de supprimer chaque arête du graphe généré avec
-         probabilité ``p``.
+         probabilité ``p``. Voir aussi ''del-e*''.
 
 ....  ``-delv <p>``
 
@@ -4894,6 +4894,10 @@ GRAPHES
          les verra qu'en utilisant ``[[-loop]] 1``.
 
          « wl » dans le nom signifie « with loops ».
+
+....  ''del-e* p''
+
+         Graphe avec chaque arête supprimée avec une probabilité ``p``.
 
 ....  ''half*''
 

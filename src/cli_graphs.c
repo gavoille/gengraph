@@ -33,14 +33,26 @@ typedef struct {
   bool isGroup;
 } GraphConfig;
 
+// Génère une instance de GraphConfig pour PutGraphConfig()
+#define PUT_GRAPH_CONFIG(adjFct, Qstack, ...) \
+  PutGraphConfig((GraphConfig){ \
+    adjFct, \
+    sizeof((int[]){ va_args(HEAD_ARG(__VA_ARGS__)) }) / sizeof(int), (int[]){ va_args(HEAD_ARG(__VA_ARGS__)) }, \
+    TAIL_ARGS(__VA_ARGS__) \
+  }, va_args(Qstack))
+#define D_PARAMS(...) \
+  .nbFloats = sizeof((double[]){ __VA_ARGS__ }) / sizeof(double), (double[]){ __VA_ARGS__ }
+#define QUERIES(...) \
+  ((query *[]){ __VA_ARGS__ }, (int[]){ sizeof((query *[]){ __VA_ARGS__ }) / sizeof(query *) })
 
-static void PutQueriesInQuery(query * Q, int n)
+
+static void PutQueriesInQuery(query * Q, int n, query * Qstack[], int * Qlen)
 {
-  if (n > CLI.Qcur) FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, n, CLI.Qcur);
+  if (n > *Qlen) FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, n, *Qlen);
   ALLOC(Q->Qparam, n);
-  int firstQ = CLI.Qcur - n + 1;
+  int firstQ = *Qlen - n;
   for (int i = 0; i < n; ++i) {
-    query * subQ = CLI.Qstack[firstQ + i];
+    query * subQ = Qstack[firstQ + i];
     Q->Qparam[i] = subQ;
     if (subQ->not || subQ->permute || subQ->dele != 0. || subQ->delv != 0. || subQ->delv_n != 0 || subQ->redirect != 0. ||
         subQ->star != 0 || subQ->apex != 0) {
@@ -48,17 +60,17 @@ static void PutQueriesInQuery(query * Q, int n)
     }
   }
   Q->QparamLen = n;
-  CLI.Qcur = firstQ - 1;
+  *Qlen = firstQ - 1;
 }
 
 
-static query * PutGraphConfig(GraphConfig conf)
+static query * PutGraphConfig(GraphConfig conf, query * Qstack[], int * Qlen)
 {
   query * Q = new_query();
 
   Q->adj = conf.adjFct;
   if (conf.nbFixedInts > 0) {
-    if (conf.userIntsFirstIndex <= 0) { // cas peut-être un peu superflu
+    if (conf.userIntsFirstIndex <= 0) {
       memcpy(Q->param + max(0, conf.nbUserInts), conf.iParams, sizeof(*Q->param) * conf.nbFixedInts);
     } else {
       memcpy(Q->param, conf.iParams, sizeof(*Q->param) * conf.userIntsFirstIndex);
@@ -67,7 +79,7 @@ static query * PutGraphConfig(GraphConfig conf)
     }
   }
   if (conf.nbFloats > 0) memcpy(Q->dparam, conf.dParams, sizeof(*Q->dparam) * conf.nbFloats);
-  if (conf.nbQueries > 0 && conf.nbUserInts != PARAMS_QUERIES) PutQueriesInQuery(Q, conf.nbQueries);
+  if (conf.nbQueries > 0 && conf.nbUserInts != PARAMS_QUERIES) PutQueriesInQuery(Q, conf.nbQueries, Qstack, Qlen);
 
   switch (conf.nbUserInts) {
   case PARAMS_GRID: { // "n p_1 ... p_n ."
@@ -95,7 +107,7 @@ static query * PutGraphConfig(GraphConfig conf)
   case PARAMS_QUERIES: {
     int n; NextArg("n", "%d", &n);
     n += conf.nbQueries;
-    PutQueriesInQuery(Q, n);
+    PutQueriesInQuery(Q, n, Qstack, Qlen);
   } break;
   default: {
     int endUserParams = conf.userIntsFirstIndex + conf.nbUserInts;
@@ -106,12 +118,7 @@ static query * PutGraphConfig(GraphConfig conf)
   }
 
   if (conf.not) {
-    query * Q2 = new_query();
-    Q2->adj = &graphop_not;
-    ALLOC(Q2->Qparam, 1);
-    Q2->Qparam[0] = Q;
-    Q2->QparamLen = 1;
-    Q = Q2;
+    Q = PUT_GRAPH_CONFIG(&graphop_not, QUERIES(Q), (), .nbQueries = 1);
   }
 
   if (conf.directed) {
@@ -190,16 +197,6 @@ query * ParseGraphArgs(void)
   Q = GraphConfigAlkane();
   if (Q != NULL) return Q;
 
-  // Génère une instance de GraphConfig (structure documentée plus haut) pour PutGraphConfig()
-  #define PUT_GRAPH_CONFIG(adjFct, ...) \
-    PutGraphConfig((GraphConfig){ \
-      adjFct, \
-      sizeof((int[]){ va_args(HEAD_ARG(__VA_ARGS__)) }) / sizeof(int), (int[]){ va_args(HEAD_ARG(__VA_ARGS__)) }, \
-      TAIL_ARGS(__VA_ARGS__) \
-    })
-  #define D_PARAMS(...) \
-    .nbFloats = sizeof((double[]){ __VA_ARGS__ }) / sizeof(double), (double[]){ __VA_ARGS__ }
-
   /*
     Si le graphe demandé est « name », ces macros appellent PUT_GRAPH_CONFIG(), éventuellement suivi d'autres instructions.
     Afin de distinguer entre ces « éventuelles autres instructions » et les champs à mettre dans la GraphConfig,
@@ -210,12 +207,12 @@ query * ParseGraphArgs(void)
   */
   #define GRAPH_ALIAS(name, adjFct, confFields, ...) \
     CASE_ARG(GRAPH_FORMAT(name)) { \
-      Q = PUT_GRAPH_CONFIG(GRAPH_FCT(adjFct), va_args(confFields)); \
+      Q = PUT_GRAPH_CONFIG(GRAPH_FCT(adjFct), (CLI.Qstack + 1, &CLI.Qcur), va_args(confFields)); \
       __VA_ARGS__ \
     }
   #define GRAPH_ALIAS_2(name1, name2, adjFct, confFields, ...) \
     CASE_ARG_IN(GRAPH_FORMAT(name1), GRAPH_FORMAT(name2)) { \
-      Q = PUT_GRAPH_CONFIG(GRAPH_FCT(adjFct), va_args(confFields)); \
+      Q = PUT_GRAPH_CONFIG(GRAPH_FCT(adjFct), (CLI.Qstack + 1, &CLI.Qcur), va_args(confFields)); \
       __VA_ARGS__ \
     }
   #define GRAPH_CONF(name, ...) GRAPH_ALIAS(name, name, __VA_ARGS__)
@@ -469,7 +466,8 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(point, ring, ((1), 1, 1, .pos = true))
   GRAPH_ALIAS(random, ring, ((1), 1, 1, .not = true), {
       double p; NextArg("p", "%lf", &p);
-      CheckProba(Q->dele = 1. - p);
+      CheckProba(p);
+      Q = PUT_GRAPH_CONFIG(&graphop_del_e, QUERIES(Q), (), D_PARAMS(1. - p), .nbQueries = 1);
     })
   GRAPH_ALIAS(cylinder, grid, ((2), 2, 1), {
       Q->param[2] *= -1;
@@ -495,7 +493,8 @@ query * ParseGraphArgs(void)
       NextArg("b", "%d", &SETT.Ymesh);
       Q->param[0] = SETT.Xmesh * SETT.Ymesh; // nombre de sommets
       double p; NextArg("p", "%lf", &p);
-      CheckProba(Q->dele = 1. - p); // proba existence arête
+      CheckProba(p);
+      Q = PUT_GRAPH_CONFIG(&graphop_del_e, QUERIES(Q), (), D_PARAMS(1. - p), .nbQueries = 1);
       Q->norm = NORM_L1;
     })
   GRAPH_ALIAS(hudg, udg, ((), 1, .pos = true, .XYtype = XY_HYPER), { // paramétrage à revoir
@@ -595,10 +594,10 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(kpath, ktree, ((1), 2))
   GRAPH_ALIAS(kstar, ktree, ((2), 2))
   GRAPH_ALIAS(tw, ktree, ((0), 2), {
-      Q->dele = .5;
+      Q = PUT_GRAPH_CONFIG(&graphop_del_e, QUERIES(Q), (), D_PARAMS(.5), .nbQueries = 1);
     })
   GRAPH_ALIAS(pw, ktree, ((1), 2), {
-      Q->dele = .5;
+      Q = PUT_GRAPH_CONFIG(&graphop_del_e, QUERIES(Q), (), D_PARAMS(.5), .nbQueries = 1);
     })
   GRAPH_ALIAS(knight, chess, ((1, 2), 2))
   GRAPH_ALIAS(camel, chess, ((1, 3), 2))
@@ -667,6 +666,10 @@ query * ParseGraphArgs(void)
   #define GRAPH_FCT(adjFct) graphop_##adjFct
   GRAPH_CONF(not, ((), .nbQueries = 1))
   GRAPH_ALIAS(not-wl, not_wl, ((), .nbQueries = 1))
+  GRAPH_ALIAS(del-e, del_e, ((), .nbQueries = 1), {
+      NextArg("p", "%lf", &Q->dparam[0]);
+      CheckProba(Q->dparam[0]);
+    })
   GRAPH_CONF(half, ((), .directed = true, .nbQueries = 1))
   GRAPH_CONF(transpose, ((), .directed = true, .nbQueries = 1))
   GRAPH_CONF(accessible, ((), PARAMS_GRID, .nbQueries = 1))

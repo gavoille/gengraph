@@ -144,6 +144,9 @@ int ktree(query* Q)
   utilise un 3e paramètre caché, Q->param[2] qui vaut 0, 1 ou 2
   suivant s'il faut générer un arbre aléatoire (ktree), un chemin
   (kpath) ou une étoile (kstar).
+
+  FIXME : Cette fonction d'adjacence fait parfois planter le générateur.
+  Essayer un certain nombre de fois : ktree 10 5
 */
 {
   switch(Q->code){

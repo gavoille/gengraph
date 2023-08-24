@@ -87,6 +87,55 @@ int graphop_not(query * Q)
 }
 
 
+int graphop_del_e(query * Q)
+{
+  struct optim {
+    long threshold;
+    int lastI, lastJ;
+  };
+
+  switch (Q->code) {
+  case QUERY_INIT:
+    INIT_OPTIM(.threshold = (long)(Q->dparam[0] * (RAND_MAX + 1.) - 1.), .lastI = -1);
+    break;
+
+  case QUERY_ADJ: {
+    struct optim * optim = Q->data;
+    if (Q->i < optim->lastI || (Q->i == optim->lastI && Q->j <= optim->lastJ)) {
+      FatalError(GGERR_NONORDERED_MATRIX_EXPLORATION, Q->gName);
+    }
+    optim->lastI = Q->i, optim->lastJ = Q->j;
+    graphopaux_unary_samev(Q);
+    RET_a(Q->a && random() >= optim->threshold);
+  }
+
+  case QUERY_GRAPH: {
+    if (graphopaux(Q) != 0) return 1;
+    struct optim * optim = Q->data;
+    graph * subG = Q->Qparam[0]->G, * G = new_graph(subG->n);
+    if (Q->directed && subG->sym) {
+      MakeGraphAsym(subG);
+    }
+    G->sym = false;
+    for (int i = 0; i < G->n; ++i) {
+      ALLOC(G->L[i], subG->d[i]);
+      G->d[i] = 0;
+      for (int a = 0; a < subG->d[i]; ++a) {
+        if (random() >= optim->threshold) {
+          AddArc(G, i, subG->L[i][a]);
+        }
+      }
+      REALLOC(G->L[i], G->d[i]);
+    }
+    Q->G = G;
+    return 0;
+  }
+  }
+
+  return graphopaux_unary_samev(Q);
+}
+
+
 int graphop_half(query * Q)
 {
   switch (Q->code) {

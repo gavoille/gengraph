@@ -76,6 +76,8 @@ void Error(int errorCode, ...)
       "code inconnu dans la fonction ``%s``.",
     [GGERR_GEN_REQUIRED] =
       "le graphe doit être préalablement généré pour ''%s'', précédez-le avec ``-gen``.",
+    [GGERR_NONORDERED_MATRIX_EXPLORATION] =
+      "la matrice du graphe ''%s'' n'est pas parcourue dans l'ordre, ce graphe ne le prend pas en charge.",
 
     [GGERR_NOT_CONNECTED_GRAPH] =
       "le graphe doit être connexe.",

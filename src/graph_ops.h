@@ -24,8 +24,11 @@ void SortGraph(graph* G);
 void SortGraphIfNeeded(graph* G);
 
 void RemoveVertex(graph* G, int u);
+
 void HalfGraph(graph* G, int code);
+void MakeGraphAsym(graph * G);
 void MakeGraphSym(graph * G);
+
 graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
 
 graph* Subdivision(graph* H, int n, int mode);
