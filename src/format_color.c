@@ -1,9 +1,9 @@
 #include "format_color.h"
+#include "format_internal.h"
 #include "settings.h"
 #include "util.h"
 #include "util_sort.h"
 #include "graph_ops.h"
-#include "format.h"
 
 
 color_settings COLOR = {

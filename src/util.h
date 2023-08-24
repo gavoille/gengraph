@@ -143,12 +143,6 @@ inline void UF_Union(int x, int y, int* parent, int* height)
 cstring DateHeure(void);
 
 
-bool has_prefix(cstring str, cstring prefix); // dans manual_parsing.c
-
-int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs]);
-#define StrPosIn(str, ...) _StrPosIn(str, ARRAY_SIZE((cstring[])__VA_ARGS__), (cstring[])__VA_ARGS__)
-
-
 int* Dyck(int* R, int n, int k, int code);
 
 

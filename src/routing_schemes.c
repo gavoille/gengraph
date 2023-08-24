@@ -66,24 +66,15 @@ void RS_Start(cstring nom, cstring type, graph* G)
   printf("- #edges: %d\n",G->m); // G->m est a jour
   printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
   if(!info.simpleUndir) FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH); // le graphe doit être simple
-  cstring s;
-  char t[128];
-  s="?";
-  if(CHECK.hash==H_MIX)     s="mix";
-  if(CHECK.hash==H_PRIME)   s="prime";
-  if(CHECK.hash==H_SHUFFLE) s="shuffle";
-  if(CHECK.hash==H_MOD)     s="mod";
-  printf("- hash: %s\n",s);
-  s="?";
-  if(SCENARIO.mode==SC_NONE)   s="none";
-  if(SCENARIO.mode==SC_ALL)    s="all";
-  if(SCENARIO.mode==SC_NPAIRS) s="n pairs";
-  if(SCENARIO.mode==SC_PAIR)   s="pair";
-  if(SCENARIO.mode==SC_EDGES)  s="edges";
-  if(SCENARIO.mode==SC_ONE)    s="one-to-all";
-  if(SCENARIO.mode==SC_UV)     s="u->v";
-  if(SCENARIO.mode==SC_UNTIL){ sprintf(t,"until stretch ≥ %g",SCENARIO.stretch);s=t;}
-  printf("- scenario: %s\n",s);
+  static cstring const hashNames[] =
+      { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" },
+    scenarioNames[] = {
+        [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "n pairs", [SC_PAIR] = "pair",
+        [SC_EDGES] = "edges", [SC_ONE] = "one-to-all", [SC_UV] = "u->v",
+      };
+  printf("- hash: %s\n- scenario: ", TAKE_IF_PRESENT(hashNames, CHECK.hash, "?"));
+  if(SCENARIO.mode==SC_UNTIL) printf("until stretch ≥ %g\n", SCENARIO.stretch);
+  else printf("%s\n", TAKE_IF_PRESENT(scenarioNames, SCENARIO.mode, "?"));
 }
 
 
@@ -160,7 +151,6 @@ void free_table(table *X){
   free(X->node);
   free(X->dist);
   free(X);
-  return;
 }
 
 
@@ -184,7 +174,6 @@ void free_rs_cluster_tables(rs_cluster_tables *X)
   free(X->H);
   free(X->C);
   free(X);
-  return;
 }
 
 
@@ -215,7 +204,6 @@ void free_rs_dcr_tables(rs_dcr_tables *X)
   FREE2(X->CONT,X->n); // pour AGMNT
   free(X->F); // pour AGMNT
   free(X);
-  return;
 }
 
 
@@ -233,7 +221,6 @@ void free_rs_tzrplg_tables(rs_tzrplg_tables *X)
   free(X->B);
   free(X->L);
   free(X);
-  return;
 }
 
 
@@ -252,7 +239,6 @@ void free_rs_bc_tables(rs_bc_tables *X)
   free(X->dist);
 
   free(X);
-  return;
 }
 
 
@@ -273,18 +259,16 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X)
   free(X->H);
 
   free(X);
-  return;
 }
 
 
-/* Donne l'écart type calculé à partir de la somme s1 et de la somme
-   s2 du carré de n valeurs. Si n<=0, alors on retourne NaN. On
-   utilise la formule écart_type(X) := sqrt(E(X^2)-E(X)^2). Attention
-   d'utiliser (s1/n)*(s1/n) plutôt que (s1*s1)/(n*n) à cause du
-   dépassement arithmétique du type int de n*n. NB: nan(NULL) provoque
-   un warning sur certains systèmes.
+static inline double StdDev(double s1, double s2, int n)
+/*
+  Donne l'écart type calculé à partir de la somme s1 et de la somme
+  s2 du carré de n valeurs. Si n<=0, alors on retourne NaN. On
+  utilise la formule écart_type(X) := √(Σ(X^2)-Σ(X)^2).
 */
-#define ECARTYPE(s1,s2,n) ((n>0)?sqrt(s2/(double)n-(s1/(double)n)*(s1/(double)n)):nan("NaN"))
+{ return n>0? sqrt(s2/n - s1/n*s1/n) : nan(""); }
 
 /* Affiche le min/max, la moyenne et l'écart type d'un tableau
    d'entiers vérifiant une certaine condition. Si la condition n'est
@@ -299,57 +283,59 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X)
    Calcule la moyenne des termes T[_i] tq T[_i]>0 pour i=0..n-1, le
    texte sert pour l'affichage.
 */
-#define MINMAXMOY(term,n,condition,str)                                 \
-  do{                                                                   \
-    int _i,_m0,_m1,_cpt,_t,_b;long _sum=0L,_sum2=0L;cstring _r="- ";    \
-    for(_i=_cpt=0;_i<(n);_i++)                                          \
-      if(condition){                                                    \
-        _t=term; _sum += _t; _sum2 += _t*_t;                            \
-        if(_cpt) _m0=min(_m0,_t), _m1=max(_m1,_t);                      \
-        else _m0=_m1=_t;                                                \
-        _cpt++;                                                         \
-      }                                                                 \
-    if(_cpt==0) _m0=_m1=0;                                              \
-    double _avg=_cpt?(double)_sum/(double)_cpt:0;                       \
-    if(strncmp(str,_r,2)) _b=0; else _b=2,_r="";                        \
-    printf("%sminimum %s: %d%s\n",_r,(cstring)str+_b,_m0,_cpt?"":" (undefined)"); \
-    printf("%smaximum %s: %d%s\n",_r,(cstring)str+_b,_m1,_cpt?"":" (undefined)"); \
-    printf("%saverage %s: %.2lf",_r,(cstring)str+_b,_avg);               \
-    if(_cpt) printf(" ± %.2lf (%ld/%d)\n",ECARTYPE(_sum,_sum2,_cpt),_sum,_cpt); \
-    else printf(" (undefined)\n");                                      \
-  }while(0)
+#define MINMAXMOY(term,n,condition,str)                                \
+  do{                                                                  \
+    int _i,_m0,_m1,_cpt,_t;                                            \
+    long _sum=0,_sum2=0;                                               \
+    cstring _str=str,_r="- ";                                          \
+    for(_i=_cpt=0;_i<(n);_i++)                                         \
+      if(condition){                                                   \
+        _t=term; _sum += _t; _sum2 += _t*_t;                           \
+        if(_cpt) _m0=min(_m0,_t), _m1=max(_m1,_t);                     \
+        else _m0=_m1=_t;                                               \
+        _cpt++;                                                        \
+      }                                                                \
+    if(_cpt==0) _m0=_m1=0;                                             \
+    double _avg=_cpt?(double)_sum/_cpt:0;                              \
+    if(has_prefix(_str,_r)) _str+=2, _r="";                             \
+    printf("%sminimum %s: %d%s\n",_r,_str,_m0,_cpt?"":" (undefined)"); \
+    printf("%smaximum %s: %d%s\n",_r,_str,_m1,_cpt?"":" (undefined)"); \
+    printf("%saverage %s: %.2lf",_r,_str,_avg);                        \
+    if(_cpt) printf(" ± %.2lf (%ld/%d)\n",StdDev(_sum,_sum2,_cpt),_sum,_cpt); \
+    else printf(" (undefined)\n");                                     \
+  }while(false)
 
 
+static int* FreqMinMax(int *k2, int const T[], int n, cstring str)
 /* Calcule puis affiche la fréquence, le min et le max d'un tableau
    d'entiers.
 
-   Ex: FREQMINMAX(F,k,T,n,"size of T");
+   Ex: F=FreqMinMax(&k,T,n,"size of T");
 
-   Calcule dans F la fréquence des éléments du tableau T à n éléments,
-   les valeurs de T étant des entiers de [0,k[. Attention ! le tableau
-   F est alloué et initialisé par la macro, et c'est la macro qui
-   détermine k qui doit être une variable. Le texte sert pour
+   calcule dans F la fréquence des éléments du tableau T à n éléments,
+   les valeurs de T étant des entiers de [0,k[. Le texte sert pour
    l'affichage. S'il commence par "- ", alors le tiret "- " n'est pas
    affiché (pour être cohérent avec MINMAXMOY() et
    PrintDistribution()).
 */
-#define FREQMINMAX(F,k,T,n,str)                                         \
-  do{                                                                   \
-    int _u,_v,_i,_b;cstring _r="- ";                                    \
-    F=SortInt(T,NULL,(n),0,&k,SORT_FREQv);                              \
-    for(_u=_v=F[_i=0];_i<k;_i++) _u=min(_u,F[_i]), _v=max(_v,F[_i]);    \
-    if(strncmp(str,_r,2)) _b=0; else _b=2,_r="";                        \
-    printf("%sbalance ratio of the frequency %s: %.0lf%% (ceil{n/k}=%d max=%d min=%d)\n", \
-           _r,(cstring)str+_b,100.0*_u/(double)_v,iceil((n),k),_v,_u);   \
-  }while(0)
+{
+  int *F=SortInt(T,NULL,n,0,k2,SORT_FREQv);
+  int k=*k2,u,v,i=0;
+  cstring r="- ";
+  for(u=v=F[i];i<k;i++) u=min(u,F[i]), v=max(v,F[i]);
+  if(has_prefix(str,r)) str+=2, r="";
+  printf("%sbalance ratio of the frequency %s: %.0lf%% (ceil{n/k}=%d max=%d min=%d)\n",
+    r,str,100.*u/(double)v,iceil(n,k),v,u);
+  return F;
+}
 
 
 #define STR_DISTRIB "▪" // caractère pour affichage des distributions
-#define LEN_DISTRIB (60.0) // longueur max pour l'affichage des distributions
+#define LEN_DISTRIB 60. // longueur max pour l'affichage des distributions
 #define RULING(x) ruling(STR_DISTRIB,min((int)(LEN_DISTRIB*x),(int)LEN_DISTRIB-5))
 
 
-void PrintDistribution(int const* Z, int n, int r, cstring message)
+void PrintDistribution(int const Z[], int n, int r, cstring message)
 /*
   Affiche la distribution des valeurs entières contenues dans le
   tableau Z (de taille n>0) selon r>0 intervalles et avec le message
@@ -431,7 +417,6 @@ void PrintDistribution(int const* Z, int n, int r, cstring message)
 
   // affichage min/max/moy écart type pour Z
   MINMAXMOY(Z[_i],n,1,message);
-  return;
 }
 
 
@@ -606,7 +591,7 @@ int *MakeHash(int *H, int n, int k, int M)
 }
 
 
-rs_cluster_tables *rs_cluster(graph* G, int k)
+rs_cluster_tables *rs_cluster(graph const* G, int k)
 /*
   Calcule pour le graphe G le routing scheme cluster de paramètre
   k>0. On renvoie les tables calculées. Le stretch est toujours <=
@@ -737,7 +722,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
   // le sommet C[i] est en charge des sommets de hash i=0..k-1
 
   MakeHash(H,n,k,CHECK.hash);
-  FREQMINMAX(F,k,H,n,"the hash");
+  F=FreqMinMax(&k,H,n,"the hash");
   DEBUG(PRINTT(H,n);PRINTT(F,k););
   printf("- time to compute stats and hash: %s\n",TopChrono(1));
   bar();
@@ -1261,7 +1246,7 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
 }
 
 
-rs_dcr_tables *rs_dcr(graph* G, int k)
+rs_dcr_tables *rs_dcr(graph const* G, int k)
 /*
   Calcule pour le graphe G le routing scheme DCR ou AGMNT de paramètre
   k>0 correspondant au nombre de couleurs. On renvoie les tables ainsi
@@ -1367,11 +1352,11 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
      F[c]=nombre de sommets de hash c
   */
   int *F;
-  FREQMINMAX(F,k,C,n,"the colors"); // fréquence des couleurs (ne sert qu'à l'affichage)
+  F=FreqMinMax(&k,C,n,"the colors"); // fréquence des couleurs (ne sert qu'à l'affichage)
   nl=F[0]; // nl=nombre de landmarks, ceux de couleurs 0
   for(i=nc=0;i<k;i++) nc += (F[i]>0); // nc=nombre de couleurs différentes, nc<=k
-  free(F); // nécessaire car réalloué par le prochain FREQMINMAX
-  FREQMINMAX(F,k,H,n,"the hash"); // fréquence des hashs (sert pour taille des tables)
+  free(F); // nécessaire car réalloué par le prochain FreqMinMax()
+  F=FreqMinMax(&k,H,n,"the hash"); // fréquence des hashs (sert pour taille des tables)
   for(i=u=0;i<k;i++) u += (F[i]>0); // u=nombre de hashs différents, u<=k
 
   printf("- real number of colors: %d\n",nc);
@@ -2079,7 +2064,7 @@ int rs_agmnt_length(int u, int v, rs_dcr_tables *X)
 }
 
 
-rs_tzrplg_tables *rs_tzrplg(graph* G, double t)
+rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
 /*
   Calcule les tables de routage selon le schéma tz_rplg pour le graphe
   G, une adaptation du schéma de Thorup et Zwick avec les landmarks
@@ -2559,7 +2544,7 @@ int rs_bc_length(int u, int v, rs_bc_tables *X)
 }
 
 
-rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
+rs_hdlbr_tables *rs_hdlbr(graph const* G, int k)
 /*
   Calcule les tables de routage selon le schéma HDLBR pour le graphe
   G, une adaptation du schéma tz_rplg en name-independant.
@@ -2698,7 +2683,7 @@ rs_hdlbr_tables *rs_hdlbr(graph* G, int k)
   */
 
   int *F;
-  FREQMINMAX(F,k,H,n,"the hash"); // fréquence des hashs (sert pour taille des tables)
+  F=FreqMinMax(&k,H,n,"the hash"); // fréquence des hashs (sert pour taille des tables)
   printf("- time to compute hash values: %s\n",TopChrono(1));
 
   // tri des tables B
@@ -3131,7 +3116,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     RULING(x);
     printf(" [× %ld]\n",F[i]);
   }
-  printf("- average route length: %.02lf ± %.02lf (%ld/%ld)\n",s/(double)p,ECARTYPE(s,s2,p),s,p);
+  printf("- average route length: %.02lf ± %.02lf (%ld/%ld)\n",s/(double)p,StdDev(s,s2,p),s,p);
   printf("- maximum route length: %d\n",lmax);
   free(F);
 
@@ -3153,7 +3138,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     RULING(x);
     printf(" [× %ld]\n",F[i]);
   }
-  printf("- average distance: %.02lf ± %.02lf (%ld/%ld)\n",s/(double)p,ECARTYPE(s,s2,p),s,p);
+  printf("- average distance: %.02lf ± %.02lf (%ld/%ld)\n",s/(double)p,StdDev(s,s2,p),s,p);
   printf("- maximum distance: %d\n",dmax);
   free(F);
 
@@ -3219,7 +3204,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
         r += (double)stat[k][j]*x; r2 += (double)stat[k][j]*x*x;
         if(x>=smax) smax=x,u=j,v=k;
       }
-  printf("- average stretch: %.03lf ± %.03lf (%.02lf/%ld)\n",(double)r/(double)p,ECARTYPE(r,r2,p),r,p);
+  printf("- average stretch: %.03lf ± %.03lf (%.02lf/%ld)\n",(double)r/(double)p,StdDev(r,r2,p),r,p);
   printf("- maximum stretch: %.02lf (%d/%d)\n",1.0+(double)u/(double)v,u+v,v);
 
   if(err){

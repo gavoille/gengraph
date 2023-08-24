@@ -73,11 +73,4 @@ long SizeOfGraph(graph const * G);
 void GraphRealloc(graph* G, int const* D);
 
 
-// graph_print.c
-void PrintGraphList(graph const* G);
-void PrintGraphMatrix(graph const* G);
-void PrintGraph(graph* G);
-void PrintMorphism(cstring s, int const* P, int n);
-
-
 #endif

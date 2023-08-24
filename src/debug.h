@@ -45,14 +45,14 @@
   } while (false)
 
 // Affiche le contenu d'un tableau
-#define PRINT_TAB(T, n, f)            \
-  do {                                \
-    printf(#T " =");                  \
-    if ((T) == NULL) printf(" NULL"); \
-    else                              \
-      for (int _i = 0; _i< (n); ++_i) \
+#define PRINT_TAB(T, n, f)             \
+  do {                                 \
+    printf(#T " =");                   \
+    if ((T) == NULL) printf(" NULL");  \
+    else                               \
+      for (int _i = 0; _i < (n); ++_i) \
         printf(" " f, (T)[_i]);       \
-    printf("\n");                     \
+    printf("\n");                      \
   } while (false)
 #define PRINTT(T, n) PRINT_TAB(T, n, "%d")
 #define PRINTD(T, n) PRINT_TAB(T, n, "%lg")

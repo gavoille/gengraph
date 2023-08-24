@@ -1,7 +1,6 @@
-#include "settings.h"
-#include "graph_conv.h"
-#include "graph_ops.h"
 #include "format.h"
+#include "settings.h"
+#include "graph_ops.h"
 
 
 void PrintGraphList(graph const* G)
@@ -98,32 +97,4 @@ void PrintGraph(graph* G)
   if(ligne>0) printf("\n"); // newline si fini avant la fin de ligne
   free(P);
   free(isol);
-}
-
-void PrintGroup(graph_group GG)
-/*
-  (Fonction non utilisée)
-  Affiche un groupe de graphes au format standard en utilisant PrintGraph().
-*/
-{
-  for(int k=0;k<GG.n;k++){
-    printf("[%d] ",GG.g[k].id);
-    PrintGraph(GG.g[k].G);
-  }
-}
-
-
-void PrintMorphism(cstring s, int const* P, int n)
-/*
-  Affiche le tableau P de n éléments sous la forme :
-  0->i0   1->i1 ... 7->i7
-  8->i8   9->i9 ...
-  ...
-  où i_j=P[i].
-*/
-{
-  int const k=8; // nombre de "->" affichés par ligne
-  printf("%s",s);
-  for(int i=0;i<n;i++)
-    printf("%d->%d%s",i,P[i],(((i%k)<(k-1))&&(i<n-1))?"\t":"\n");
 }

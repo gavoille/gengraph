@@ -52,6 +52,13 @@
 */
 #define STRING_LEN(str) (sizeof(str) / sizeof(*(str)) - 1)
 
+/*
+  Renvoie la valeur de T[index] si présente, sinon dfl.
+  T doit être un tableau déclaré dans le bloc, pour que sa taille soit connue.
+*/
+#define TAKE_IF_PRESENT(T, index, dfl) \
+  (0 <= (index) && (index) < ARRAY_SIZE(T) && (T)[index] != NULL ? (T)[index] : (dfl))
+
 
 /*
   Alloue à la variable T un tableau de n>=0 valeurs du type de
@@ -132,7 +139,7 @@ typedef char * string; // chaînes de caractères terminées par '\0'
 typedef char const * cstring;
 
 
-// Dans util.c
+/*** Dans util.c ***/
 
 inline int imin(int x, int y) { return x < y ? x : y; }
 inline int imax(int x, int y) { return x > y ? x : y; }
@@ -157,6 +164,11 @@ inline void * CallocChecked(size_t nMemb, size_t membSz)
 }
 void * Malloc2Checked(void * * buf, size_t dim1, size_t dim2, size_t membSz, size_t align);
 void Free2(void * * buf, size_t dim1);
+
+int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs]);
+#define StrPosIn(str, ...) _StrPosIn(str, ARRAY_SIZE((cstring[])__VA_ARGS__), (cstring[])__VA_ARGS__)
+
+bool has_prefix(cstring str, cstring prefix); // dans manual_parsing.c
 
 
 #endif

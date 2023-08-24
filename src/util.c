@@ -52,6 +52,20 @@ void Free2(void * * buf, size_t dim1)
 }
 
 
+int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs])
+/* Donne l'indice de str dans strs. */
+{
+  for (int strNum = 0; strNum < nbStrs; ++strNum) {
+    if (strs[strNum] != NULL && streq(strs[strNum], str)) {
+      return strNum;
+    }
+  }
+  return -1;
+}
+
+/*** Fin common.h ***/
+
+
 extern inline int64_t randomu(int64_t k);
 
 
@@ -113,18 +127,6 @@ cstring DateHeure(void)
   strftime(date,ARRAY_SIZE(date),"%d/%m/%Y - %Hh%M'%S",tm);
   date[ARRAY_SIZE(date)-1]='\0';
   return date;
-}
-
-
-int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs])
-/* Donne l'indice de str dans strs. */
-{
-  for (int strNum = 0; strNum < nbStrs; ++strNum) {
-    if (strs[strNum] != NULL && streq(strs[strNum], str)) {
-      return strNum;
-    }
-  }
-  return -1;
 }
 
 

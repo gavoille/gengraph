@@ -2,7 +2,7 @@
 #include "path_finding.h"
 
 
-path *new_path(graph* G, int* L, int k)
+path *new_path(graph const* G, int* L, int k)
 /*
   Créer un chemin d'un graphe G, défini par une liste L de k sommets
   de G. Attention, le champ P du chemin renvoyé est utilisé en
@@ -30,7 +30,7 @@ path *new_path(graph* G, int* L, int k)
   return P;
 }
 
-void free_path(path* const P)
+void free_path(path* P)
 {
   if(P==NULL) return;
   free(P->P);
@@ -40,7 +40,7 @@ void free_path(path* const P)
 }
 
 
-int NextPath(graph* G, path* P, int j)
+int NextPath(graph const* G, path* P, int j)
 /*
   Cette fonction (récursive) permet de trouver tous les chemins
   simples entre deux sommets. Plus précisément, on met à jour le

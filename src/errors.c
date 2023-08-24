@@ -74,10 +74,8 @@ void Error(int errorCode, ...)
       "dépassement arithmétique.",
     [GGERR_INVALID_FUNCTION_CODE] =
       "code inconnu dans la fonction ``%s``.",
-    [GGERR_GEN_REQUIRED] =
-      "le graphe doit être préalablement généré pour ''%s'', précédez-le avec ``-gen``.",
-    [GGERR_NONORDERED_MATRIX_EXPLORATION] =
-      "la matrice du graphe ''%s'' n'est pas parcourue dans l'ordre, ce graphe ne le prend pas en charge.",
+    [GGERR_UNKNOWN_ERROR] =
+      "erreur inconnue…",
 
     [GGERR_NOT_CONNECTED_GRAPH] =
       "le graphe doit être connexe.",
@@ -95,6 +93,10 @@ void Error(int errorCode, ...)
       "le graphe ''%s'' n'a pas de variante ``-fast``.",
     [GGERR_INITONLY_WRONG_OPTION] =
       "l'option ``%s`` ne peut pas être appliquée à un graphe en mode « initialisation seulement ».",
+    [GGERR_GEN_REQUIRED] =
+      "le graphe doit être préalablement généré pour ''%s'', précédez-le avec ``-gen``.",
+    [GGERR_NONORDERED_MATRIX_EXPLORATION] =
+      "la matrice du graphe ''%s'' n'est pas parcourue dans l'ordre, ce graphe ne le prend pas en charge.",
     [GGERR_NONEXISTING_VERTEX] =
       "sommet n'appartenant pas au graphe.",
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =
@@ -135,14 +137,13 @@ void Error(int errorCode, ...)
     [GGERR_MANUAL_HAS_NO_VERSION_INFO] =
       "impossible de trouver le numéro de version dans le manuel. Veuillez réinstaller l'application.",
   };
-  assert(errorCode < ARRAY_SIZE(messages) && messages[errorCode] != NULL);
   ioctl(STDERR_FILENO, TIOCGWINSZ, &win_size);
   parser_buf buf;
   int pos = 0;
   pos += sprintf(buf.s + pos, "(!)*'*Erreur :*'*(!) ");
   va_list argPtr;
   va_start(argPtr, errorCode);
-  pos += vsprintf(buf.s + pos, messages[errorCode], argPtr);
+  pos += vsprintf(buf.s + pos, TAKE_IF_PRESENT(messages, errorCode, messages[GGERR_UNKNOWN_ERROR]), argPtr);
   va_end(argPtr);
   fprintf(stderr, "%s\n", cli_preprocess_with_wrap(buf.s).s);
 }

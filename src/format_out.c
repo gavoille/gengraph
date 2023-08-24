@@ -1,4 +1,4 @@
-#include "format.h"
+#include "format_internal.h"
 #include "settings.h"
 #include "util.h"
 #include "format_color.h"

@@ -4,8 +4,6 @@
 
 #include "cli.h"
 #include "settings.h"
-#include "util.h"
-#include "query.h"
 #include "query_test.h"
 
 

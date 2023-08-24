@@ -172,7 +172,7 @@ int GetIndexDicho(int u, int const* T, int n)
 }
 
 
-int *SortInt(int* T, int* R, int n, int a, int* m, int code)
+int *SortInt(int const T[], int* R, int n, int a, int* m, int code)
 /*
   Trie par ordre croissant un tableau T non NULL de taille n>0 dont
   les valeurs sont des entiers de [a,a+*m[ si m<>NULL. Sinon, les

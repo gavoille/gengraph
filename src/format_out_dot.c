@@ -1,4 +1,4 @@
-#include "format.h"
+#include "format_internal.h"
 #include "settings.h"
 #include "query_xy.h"
 #include "format_color.h"

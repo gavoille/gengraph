@@ -1,5 +1,6 @@
 #include "cli_options.h"
 #include "graph_conv.h"
+#include "query.h"
 #include "selectors.h"
 
 

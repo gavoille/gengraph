@@ -77,7 +77,7 @@ int GetIndexLinear(int u, int const* T, int n);
 int GetIndexDicho(int u, int const* T, int n);
 
 
-int *SortInt(int* T, int* R, int n, int a, int* m, int code);
+int *SortInt(int const T[], int* R, int n, int a, int* m, int code);
 
 
 #endif

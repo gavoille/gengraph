@@ -2,8 +2,9 @@
 #include "util_sort.h"
 #include "graph_ops.h"
 #include "graph_conv.h"
-#include "selectors.h"
 #include "graph_path.h"
+#include "query.h"
+#include "selectors.h"
 #include "path_finding.h"
 #include "cli_options.h"
 

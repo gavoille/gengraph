@@ -8,12 +8,32 @@
 #include "cli.h"
 
 
+void PrintMorphism(cstring s, int const* P, int n)
+/*
+  Affiche le tableau P de n éléments sous la forme :
+  0->i0   1->i1 ... 7->i7
+  8->i8   9->i9 ...
+  ...
+  où i_j=P[i].
+*/
+{
+  int const k=8; // nombre de "->" affichés par ligne
+  printf("%s",s);
+  for(int i=0;i<n;i++)
+    printf("%d->%d%s",i,P[i],(((i%k)<(k-1))&&(i<n-1))?"\t":"\n");
+}
+
+
 typedef struct {
   cstring initialFmt, finalFmt;
   int n;
 } print_array_data;
 
 void PrintArray(void * arg, int z, int const T[])
+/*
+  Utilisé comme fonction de rappel pour afficher le contenu de T de taille z.
+  Compte le nombre d'invocations dans le champ n.
+*/
 {
   if (z <= 0) return;
   print_array_data * data = arg;

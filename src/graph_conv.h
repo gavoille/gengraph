@@ -83,8 +83,4 @@ graph_or_group_t List2Group(gdesc_t * L, int flags);
 graph_group Graph2Group(graph * G);
 
 
-// Dans graph_print.c
-void PrintGroup(graph_group GG);
-
-
 #endif

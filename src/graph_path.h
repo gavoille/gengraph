@@ -15,10 +15,10 @@ typedef struct {
 } path;
 
 
-path *new_path(graph* G, int* L, int k);
+path *new_path(graph const* G, int* L, int k);
 void free_path(path* P);
 
-int NextPath(graph* G, path* P, int j);
+int NextPath(graph const* G, path* P, int j);
 
 void PrintPath(graph const* G, path const* P);
 
