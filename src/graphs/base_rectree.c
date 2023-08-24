@@ -1,5 +1,4 @@
 #include "common.h"
-#include "../graph_adjacency.h"
 
 
 int n_rectree(int h, int const *f, int d)

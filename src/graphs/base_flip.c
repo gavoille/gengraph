@@ -1,5 +1,5 @@
 #include "common.h"
-#include "../graph_adjacency.h"
+#include "../util_math.h"
 
 
 int NextDyck(int *X, int n)

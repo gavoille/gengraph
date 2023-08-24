@@ -1,5 +1,5 @@
 #include "common.h"
-#include "../graph_adjacency.h"
+#include "../graph_ops.h"
 
 
 int graphop_sum(query * Q)

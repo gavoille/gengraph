@@ -1,5 +1,7 @@
 #include "graph_ops.h"
-#include "graph_adjacency.h"
+#include "util.h"
+#include "util_sort.h"
+#include "util_sets.h"
 #include "graph_conv.h"
 #include "path_finding.h"
 

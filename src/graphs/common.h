@@ -2,7 +2,7 @@
 #define GENGRAPH_GRAPHS_COMMON_H
 
 
-#include "../query.h"
+#include "../util_query.h"
 
 
 // Pour alkane()

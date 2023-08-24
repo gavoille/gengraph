@@ -1,5 +1,7 @@
 #include "common.h"
-#include "../graph_adjacency.h"
+#include "../util.h"
+#include "../util_sort.h"
+#include "../query_xy.h"
 
 
 int mst(query* Q)

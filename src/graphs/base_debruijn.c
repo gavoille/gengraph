@@ -1,5 +1,4 @@
 #include "common.h"
-#include "../graph_adjacency.h"
 
 
 int debruijn(query* Q)

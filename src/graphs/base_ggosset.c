@@ -1,5 +1,6 @@
 #include "common.h"
-#include "../graph_adjacency.h"
+#include "../util_math.h"
+#include "../util_sets.h"
 
 
 int ggosset(query* Q)

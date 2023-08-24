@@ -1,5 +1,7 @@
 #include "check.h"
-#include "graph_adjacency.h"
+#include "settings.h"
+#include "util_math.h"
+#include "graph_ops.h"
 #include "graph_path.h"
 #include "routing_schemes.h"
 #include "format.h"

@@ -1,5 +1,8 @@
 #include "format_color.h"
-#include "graph_adjacency.h"
+#include "settings.h"
+#include "util.h"
+#include "util_sort.h"
+#include "graph_ops.h"
 #include "format.h"
 
 

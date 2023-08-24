@@ -1,5 +1,4 @@
 #include "common.h"
-#include "../graph_adjacency.h"
 
 
 int rng(query* Q)

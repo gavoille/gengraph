@@ -1,4 +1,5 @@
 #include "cli_options.h"
+#include "util_sort.h"
 #include "query_xy.h"
 #include "cli_manual.h"
 

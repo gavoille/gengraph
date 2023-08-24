@@ -1,5 +1,7 @@
 #include "common.h"
-#include "../graph_adjacency.h"
+#include "../util.h"
+#include "../util_math.h"
+#include "../query_xy.h"
 
 
 int seg_intersection(point p1, point q1, point p2, point q2)

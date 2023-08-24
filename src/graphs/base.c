@@ -1,5 +1,9 @@
 #include "common.h"
-#include "../graph_adjacency.h"
+#include "../settings.h"
+#include "../util.h"
+#include "../util_math.h"
+#include "../util_sets.h"
+#include "../query_xy.h"
 
 
 int graphgeomaux(query * Q)

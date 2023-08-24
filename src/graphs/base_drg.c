@@ -1,5 +1,6 @@
 #include "common.h"
-#include "../graph_adjacency.h"
+#include "../util.h"
+#include "../util_sort.h"
 
 
 int graphical(int const* S, int k)
@@ -191,7 +192,7 @@ int bdrg(query* Q)
     for(p=0;p<c;){ // parcourt T et ajoute les arêtes simples
       u=T[p++]; v=T[p++]; if(u==v) continue; // pas de boucle
       if(Q->G->d[u]>Q->G->d[v]) SWAP(u,v); // pour une recherche plus rapide
-      if(SetSearch(v,Q->G->L[u],Q->G->d[u],0)<0) // v dans Q->G->L[u] ?
+      if(GetIndexLinear(v,Q->G->L[u],Q->G->d[u])<0) // v dans Q->G->L[u] ?
         AddEdge(Q->G,u,v); // non: ajoute u-v et met à jour la taille des listes
     }
     free(T);

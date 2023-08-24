@@ -1,6 +1,9 @@
 #include "routing_schemes.h"
 #include "settings.h"
-#include "graph_adjacency.h"
+#include "util.h"
+#include "util_math.h"
+#include "util_sort.h"
+#include "graph_ops.h"
 #include "check.h"
 #include "format.h"
 #include "cli.h"
@@ -898,7 +901,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
         bfs(G,v,X); // calcule un BFS depuis v de profondeur rayon de B[u] -1
         for(i=0;i<X->n;i++){ // passe en revue les sommets du bfs(v...)
           t=X->file[i]; // t=sommet du bfs(v,...)
-          r=SetSearch(t,B[u]->node,B[u]->n,0); // r=indice tq B[u]->node[r]=t
+          r=GetIndexLinear(t,B[u]->node,B[u]->n); // r=indice tq B[u]->node[r]=t
           if((r>=0)&&(B[u]->dist[r]==1+X->D[t])) B[u]->node[r]=-1; // supprime t
         }
         // supprime les -1 de B[u] en décalant B[u]->node et B[u]->dist
@@ -1103,7 +1106,7 @@ rs_cluster_tables *rs_cluster(graph* G, int k)
     for(j=0;j<G->d[u];j++){ // pour chaque voisin de u
       v=G->L[u][j]; // v=j-ème voisin de u
       if(B[v]||(v==center)) continue; // on veut v dans C et v<>center
-      W[u]->node[W[u]->n++]=SetSearch(v,C,k,1); // ajoute la couleur de v à W[u]->node
+      W[u]->node[W[u]->n++]=GetIndexDicho(v,C,k); // ajoute la couleur de v à W[u]->node
     }
     if(W[u]->n) // réajuste la taille
       REALLOC(W[u]->node,W[u]->n);
@@ -1208,7 +1211,7 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
 
   if(X->B[u]){
     // v dans B[u] ?
-    i=SetSearch(v,X->B[u]->node,X->B[u]->n,1);
+    i=GetIndexDicho(v,X->B[u]->node,X->B[u]->n);
     // si v dans B[u]:u -> v
     if(i>=0){ DEBUG(printf("in B[u]\n");); return X->B[u]->dist[i];}
     // si v pas dans B[u]: u -> B[u]->vpd -> v
@@ -1220,7 +1223,7 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
 
   if(X->S[u]){ // il faut S non vide, donc u<>center
     // v dans S[u] ?
-    i=SetSearch(v,X->S[u]->node,X->S[u]->n,1);
+    i=GetIndexDicho(v,X->S[u]->node,X->S[u]->n);
     // si v est dans S
     if(i>=0){ DEBUG(printf("in S[u]\n");); return X->S[u]->dist[i];}
   }
@@ -1229,7 +1232,7 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
   // v dans R[u] ?
 
   if(X->R[u]){ // il faut R non vide
-    i=SetSearch(v,X->R[u]->node,X->R[u]->n,1);
+    i=GetIndexDicho(v,X->R[u]->node,X->R[u]->n);
     // si v est dans R, on cherche si v descendant de u dans tree(center)
     if(i>=0){ DEBUG(printf("in R[u]\n");); return X->R[u]->dist[i]; }
   }
@@ -1238,7 +1241,7 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
   // H[v] dans W[u] ?
 
   if(X->W[u]){ // ne peut pas être vide
-    i=SetSearch(X->H[v],X->W[u]->node,X->W[u]->n,1);
+    i=GetIndexDicho(X->H[v],X->W[u]->node,X->W[u]->n);
     // si H[v] est dans W[u]: u -> C[H[v]] -> v
     // si H[v] pas dans W[u]: u -> center -> v
     if((i>=0)||((CHECK.variant.i&2)&&(u==X->center))) u=X->C[X->H[v]];
@@ -1654,10 +1657,10 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
           CONT[u][i].d=S[u]->D[v]; // dist(u,v)
           continue; // v suivant
         }
-        if(SetSearch(v,B[u]->node,B[u]->n,1)>=0) continue; // si v est dans B[u], on a rien à faire
+        if(GetIndexDicho(v,B[u]->node,B[u]->n)>=0) continue; // si v est dans B[u], on a rien à faire
         // ici v n'est pas un landmark et pas dans B[u] => dist(u,v)>=B[u]->radius
 
-        q=SetSearch(u,B[v]->node,B[v]->n,1); // est-ce que v est dans B⁻¹[u] ?
+        q=GetIndexDicho(u,B[v]->node,B[v]->n); // est-ce que v est dans B⁻¹[u] ?
         if(q>=0){ // alors routage +cc
           CONT[u][i].s=-1; // pour dire via boule-contiguë et forcer un +cc
           CONT[u][i].d=B[v]->dist[q]; // dist(u,v)
@@ -1699,8 +1702,8 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
 
         for(l=0;l<K[u];l++){ // balaye tous les sommets s de B⁻¹[u] = I[u]
           s=I[u][l]; // s=sommet contenant u dans B[s], NB: s<>v car v pas dans B⁻¹[u] qui contient s
-          d=B[s]->dist[SetSearch(u,B[s]->node,B[s]->n,1)]; // d=|u->s|
-          q=SetSearch(v,B[s]->node,B[s]->n,1);
+          d=B[s]->dist[GetIndexDicho(u,B[s]->node,B[s]->n)]; // d=|u->s|
+          q=GetIndexDicho(v,B[s]->node,B[s]->n);
           DEBUG(
                 if(u==28 && v==36){
                   PRINT(s);
@@ -1734,7 +1737,7 @@ rs_dcr_tables *rs_dcr(graph* G, int k)
             x=B[s]->node[r]; // x=le sommet de B[s]
             for(p=0;p<G->d[x];p++){ // balaye les y voisins de x
               y=G->L[x][p]; // y=voisin de x
-              q=SetSearch(y,B[v]->node,B[v]->n,1); // on cherche y dans B[v]
+              q=GetIndexDicho(y,B[v]->node,B[v]->n); // on cherche y dans B[v]
               DEBUG(
                     if(u==28 && v==36){
                       PRINT(d1);
@@ -1886,7 +1889,7 @@ static int rs_dcr_length_rec(int u, int v, int w, int a, rs_dcr_tables *X)
 
   // v dans B[u] ? (NB: B[u] existe toujours)
 
-  i=SetSearch(v,X->B[u]->node,X->B[u]->n,1);
+  i=GetIndexDicho(v,X->B[u]->node,X->B[u]->n);
   // si v dans B[u]:u -> v
   if(i>=0){ DEBUG(printf("in B[u]\n");); return X->B[u]->dist[i];}
 
@@ -1998,7 +2001,7 @@ static int rs_agmnt_length_rec(int u, int v, int s, int w, rs_dcr_tables *X)
 
   // v dans B[u] ? (NB: B[u] existe toujours)
 
-  i=SetSearch(v,X->B[u]->node,X->B[u]->n,1);
+  i=GetIndexDicho(v,X->B[u]->node,X->B[u]->n);
   // si v dans B[u]: u -> v
   if(i>=0){ DEBUG(printf("v is in B[u]\n");); return X->B[u]->dist[i]; }
 
@@ -2278,7 +2281,7 @@ int rs_tzrplg_length(int u, int v, rs_tzrplg_tables *X)
   // v dans B[u] ?
 
   if(X->B[u]){
-    int i=SetSearch(v,X->B[u]->node,X->B[u]->n,1);
+    int i=GetIndexDicho(v,X->B[u]->node,X->B[u]->n);
     // si v dans B[u]: u -> v
     if(i>=0){
       DEBUG(
@@ -2771,7 +2774,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
   /** Routage dans la boule/boule inverse de u **/
   // 2) v dans B[u] ?
   if(X->B[u]){
-    int i=SetSearch(v,X->B[u]->node,X->B[u]->n,1);
+    int i=GetIndexDicho(v,X->B[u]->node,X->B[u]->n);
     // si v dans B[u]: u -> v
     if(i>=0) {
       DEBUG(printf("\t - Direct routing %d in B[%d] (distance %d)\n", v, u,X->B[u]->dist[i]););
@@ -2780,7 +2783,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
   }
   // 2) u dans B[v] (ie., v dans B⁻¹[u]) ?
   if(X->B[v]){
-    int i=SetSearch(u,X->B[v]->node,X->B[v]->n,1);
+    int i=GetIndexDicho(u,X->B[v]->node,X->B[v]->n);
     // si u dans B[v]: u -> v
     if(i>=0) {
       DEBUG(printf("\t - Direct routing %d in C[%d] (distance %d)\n", v, u,X->B[v]->dist[i]););
@@ -2789,7 +2792,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
   }
   // 2) v est un landmark ?
   if(X->L[u]){
-    int i=SetSearch(v,X->Core,X->core_size,1);
+    int i=GetIndexDicho(v,X->Core,X->core_size);
     if (i>=0) {
       DEBUG(printf("\t - Direct routing %d is a landmark (distance %d)\n", v, X->L[u]->dist[i]););
       return X->L[u]->dist[i];

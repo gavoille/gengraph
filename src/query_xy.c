@@ -1,6 +1,8 @@
 #include "query_xy.h"
 #include "settings.h"
-#include "util_graph.h"
+#include "util.h"
+#include "util_sort.h"
+#include "util_math.h"
 #include "format.h"
 
 

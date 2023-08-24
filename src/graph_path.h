@@ -23,7 +23,7 @@ int NextPath(graph* G, path* P, int j);
 void PrintPath(graph const* G, path const* P);
 
 
-// Dans graph_predicates_conflict.c
+// Dans graph_conflict.c
 int PS1(graph* G, path* P, int version);
 
 

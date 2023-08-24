@@ -1,5 +1,7 @@
 #include "common.h"
-#include "../graph_adjacency.h"
+#include "../settings.h"
+#include "../util.h"
+#include "../query_xy.h"
 
 
 int uno(query* Q)

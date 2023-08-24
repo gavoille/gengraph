@@ -1,5 +1,5 @@
 #include "common.h"
-#include "../graph_adjacency.h"
+#include "../util.h"
 
 
 #undef BITS_PER_SLOT
