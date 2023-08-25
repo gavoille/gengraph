@@ -1,6 +1,7 @@
 BINDIR := _build
 SRC := $(shell find src/ -name '*.c' | sort)
 SRCSUBDIRS := $(shell find src/ -type d -printf '%P\n')
+CLIH_SRC := $(wildcard src/clih/*.c)
 MANUAL := MANUAL.txt CHANGELOG.txt
 DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
 
@@ -20,6 +21,7 @@ else
 	CFLAGS += -Og -g
 endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
+CLIH_OBJ := $(CLIH_SRC:src/%.c=$(OBJDIR)/%.o)
 
 PREFIX := /usr
 pkgname := gengraph
@@ -29,7 +31,7 @@ bindir := $(prefix)/bin
 datarootdir := $(prefix)/share
 datadir := $(datarootdir)
 docdir := $(datarootdir)/doc/$(pkgname)/
-# Non-standard
+# Other stuff
 binpath := $(bindir)/$(pkgname)
 ourdatadir := $(datadir)/$(pkgname)/
 completion = $(if $(portable_install),,bash)
@@ -50,7 +52,7 @@ doc-html: _build/gengraph.html
 doc-pdf: _build/gengraph.pdf
 
 clean:
-	echo "Removing directory _build/..."
+	echo 'Removing directory _build/...'
 	$(RM) -r _build
 
 merge: gengraph.c
@@ -69,34 +71,35 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) | $(BINDIR)/
 	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
-	echo "Copying $<..."
+	echo 'Copying $<...'
 	cp -f $< $@
 
 _build/gengraph.html: _build/tools/clih/generate-html-manual tools/clih/manual-template.html $(MANUAL) | _build/
-	echo "Generating $@..."
+	echo 'Generating $@...'
 	./$^ > $@
 
 _build/gengraph_base.pdf: _build/gengraph.html
-	echo "Generating $@ from $<..."
+	echo 'Generating $@ from $<...'
 	chromium --headless --disable-gpu --run-all-compositor-stages-before-draw --print-to-pdf-no-header --print-to-pdf=$@ $< 2> /dev/null ||
-		echo ">> Failed. Is Chromium installed?"
+		echo '>> Failed. Is Chromium installed?'
 _build/gengraph.pdf: _build/gengraph_base.pdf
-	echo "Compressing $< into $@..."
+	echo 'Compressing $< into $@...'
 	title=`head -1 MANUAL.txt` && title=$${title%% [–(]*}
 	gs -q -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -sOutputFile=$@ -c "[ /Title ($$title) /DOCINFO pdfmark" -f $<
 
+_build/tools/clih/%: tools/clih/%.c $(CLIH_OBJ) $(DEPPROG) | _build/tools/clih/
+	echo 'Compiling $@... Command is: $(LINK.c) $< $(CLIH_OBJ) $(LDLIBS) -o $@'
+	$(LINK.c) $< $(CLIH_OBJ) $(LDLIBS) -o $@
+
 $(DEPPROG): CFLAGS := -std=gnu11 -O2 -Wall
 $(DEPPROG): LDLIBS :=
-_build/tools/clih/%: CFLAGS += -iquote src
-_build/tools/clih/%: tools/clih/%.c $(OBJDIR)/clih/parsing.o $(OBJDIR)/clih/html_manual.o $(OBJDIR)/clih/completion.o | _build/tools/clih/
-	echo "Compiling $@... Command is: $(LINK.c) $^ $(LDLIBS) -o $@"
-	$(LINK.c) $^ $(LDLIBS) -o $@
+_build/tools/gengraph_c-%: $(DEPPROG)
 _build/tools/%: tools/%.c | _build/tools/
-	echo "Compiling $@... Command is: $(LINK.c) $^ $(LDLIBS) -o $@"
-	$(LINK.c) $^ $(LDLIBS) -o $@
+	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
+	$(LINK.c) $< $(LDLIBS) -o $@
 
 $(BINDIR)/ _build/tools/ _build/tools/clih/ $(OBJDIR)/ _build/obj/deps/ $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/):
-	echo "Creating directory $@..."
+	echo 'Creating directory $@...'
 	mkdir -p $@
 
 include $(wildcard $(DEPFILES))
@@ -109,7 +112,7 @@ $(OBJDIR)/obj-start: | $(OBJDIR)/
 .INTERMEDIATE: $(OBJDIR)/obj-start
 
 $(OBJDIR)/%.o: src/%.c $(DEPPROG) | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps/%.dep) $(OBJDIR)/obj-start
-	echo "Compiling $<..."
+	echo 'Compiling $<...'
 	$(COMPILE.c) $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
 
 .ONESHELL:
@@ -216,9 +219,10 @@ uninstall:
 		$(RM) "$$DESTDIR$$binpath"
 		$(RM) -r "$$DESTDIR$$ourdatadir"
 		$(RM) -r "$$DESTDIR$$docdir"
+		bashComp="$$DESTDIR$$datarootdir/bash-completion"
 		$(if $(filter bash,$(completion)),,false &&)
-			$(RM) "$$DESTDIR$$datarootdir/bash-completion/completions/gengraph" \
-				"$$DESTDIR$$datarootdir/bash-completion/helpers/gengraph"
+			$(RM) "$$bashComp/completions/gengraph" "$$bashComp/helpers/gengraph" &&
+			(rmdir "$$bashComp/completions" "$$bashComp/helpers" "$$bashComp" 2> /dev/null)
 		echo "Done."
 	else
 		echo "Please set the directories you want with a command such as:"

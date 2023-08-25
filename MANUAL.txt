@@ -321,9 +321,11 @@ OPTIONS
          tous les titres de section contenus dans les sections [[OPTIONS]]
          et [[GRAPHES]] du manuel (fichier ``MANUAL.txt``).
          ``-list-options`` et ``list-graphs`` permettent de demander
-         seulement l'une ou l'autre section.
+         seulement l'une ou l'autre section. Tout comme avec
+         [[``-help``]], ``less`` est sollicité si présent.
 
-         Tout comme avec [[``-help``]], ``less`` est sollicité si présent.
+         Avec [[``-html``]], cette option permet d'avoir le sommaire
+         développé automatiquement.
 
          Ex : gengraph *'*-list-graphs*'* | grep -P ' {6}' | sort
 
@@ -662,7 +664,7 @@ OPTIONS
             charge.
 
 ....  ``-check [variant <v>] <mode> [<paramètre>]...``
-....  -check [variant <v>] [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kinddepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] ....
+....  -check [variant <v>] [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kindepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] ....
 ....  -check [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
 ....  -check [radius|diameter|girth] ....
 

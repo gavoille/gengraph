@@ -134,7 +134,7 @@ int main(void)
         scanf("%*[^\n]");
         scanf("%*1[\n]");
       }
-      if (answer == '\n' || answer == 'y' || answer == 'Y' || answer == 'o' || answer == 'O') {
+      if (strchr("\nyYoO", answer) != NULL) {
         remove(srcDataPtr[srcNum]->filename);
         printf("%s removed\n", srcDataPtr[srcNum]->filename);
         ++nbUpdated;

@@ -148,6 +148,28 @@ void ParseCheckArgs(void)
 
   if (false);
 
+  // -check ou -algo
+    // Pas de paramètre
+  CHECK_CONF("simplify", SIMPLIFY, ())
+  CHECK_CONF("maincc", MAINCC, ())
+  CHECK_CONF("linegraph", LINEGRAPH, ())
+  CHECK_CONF("invlinegraph", INVLINEGRAPH, (), {
+      if (CHECK.variant.s != NULL) {
+        CHECK.variant.i = atoi(CHECK.variant.s);
+      }
+    })
+    // 1 entier en paramètre
+  CHECK_CONF("subdiv", SUBDIV, (1), {
+      if (CHECK.variant.s != NULL) {
+        CHECK.variant.i = atoi(CHECK.variant.s);
+      }
+    })
+  CHECK_CONF("prune", PRUNE, (1))
+
+  else if (!streq(CLI.argv[CLI.argsStack[0]], "-check")) {
+    FatalError(GGERR_UNKNOWN_SUBOPTION, CLI.argv[CLI.argsStack[0]], CLI.curArg);
+  }
+
   // -check seulement
     // Pas de paramètre
   CHECK_CONF("info", INFO, (.noOutput = true), {
@@ -182,7 +204,7 @@ void ParseCheckArgs(void)
   CHECK_CONF("minor", MINOR, (0, 1))
     // Cas particuliers
   CHECK_CONF("ps1x", PS1x, (1), {
-      for (int k = CHECK.param[0].i; k >= 1; --k) { // met les paires d'arguments à l'envers
+      for (int k = CHECK.param[0].i; k >= 1; --k) { // met les couples d'arguments à l'envers
         NextArg("u_i", "%d", &CHECK.param[2 * k - 1].i);
         NextArg("u_i", "%d", &CHECK.param[2 * k].i);
       }
@@ -190,24 +212,6 @@ void ParseCheckArgs(void)
   CHECK_CONF("routing", RS, (.noOutput = true), {
       ParseRoutingArgs();
     })
-
-  // -check ou -algo
-    // Pas de paramètre
-  CHECK_CONF("simplify", SIMPLIFY, ())
-  CHECK_CONF("maincc", MAINCC, ())
-  CHECK_CONF("linegraph", LINEGRAPH, ())
-  CHECK_CONF("invlinegraph", INVLINEGRAPH, (), {
-      if (CHECK.variant.s != NULL) {
-        CHECK.variant.i = atoi(CHECK.variant.s);
-      }
-    })
-    // 1 entier en paramètre
-  CHECK_CONF("subdiv", SUBDIV, (1), {
-      if (CHECK.variant.s != NULL) {
-        CHECK.variant.i = atoi(CHECK.variant.s);
-      }
-    })
-  CHECK_CONF("prune", PRUNE, (1))
 
   else {
     qprop_t prop = SETT.prop;
@@ -226,7 +230,7 @@ void ParseCheckArgs(void)
       }
 
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, CLI.argv[CLI.argsStack[0]], CLI.curArg); // l'option après -check n'a pas été trouvée
+      FatalError(GGERR_UNKNOWN_SUBOPTION, CLI.argv[CLI.argsStack[0]], CLI.curArg);
     }
   }
 }

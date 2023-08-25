@@ -9,7 +9,7 @@
 #include <gengraph/xy.h>
 #include <gengraph/graphs/graphs.h>
 #include <gengraph/algos/check.h>
-#include <gengraph-format/format.h>
+#include <gengraph-formats/format.h>
 #include "cli_options.h"
 
 
@@ -54,9 +54,7 @@ void ParseArgs(int begin, int end)
           }
         } CASE_ARG("-algo") {
           ParseCheckArgs();
-          if (CHECK.mode < CHECK_ALGO_SEPARATOR) {
-            FatalError(GGERR_UNKNOWN_SUBOPTION, "-algo", CLI.argv[CLI.argsStack[1]]);
-          } else if (hasGraph) {
+          if (hasGraph) {
             CLI.Qstack[CLI.Qcur] = ExecCheckAndGetGraph(CLI.Qstack[CLI.Qcur]);
           }
         } else if (ParseStackOptions() || ParseOutputOptions()) {

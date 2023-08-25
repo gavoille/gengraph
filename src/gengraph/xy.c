@@ -2,7 +2,7 @@
 #include "util/misc.h"
 #include "util/sort.h"
 #include "util/math.h"
-#include <gengraph-format/format.h>
+#include <gengraph-formats/format.h>
 #include <gengraph-cli/settings.h>
 
 

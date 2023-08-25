@@ -243,7 +243,9 @@ void ListInstructions(int mode)
 */
 {
   if (SETT.htmlHelp) {
-    OpenHtmlHelp("-html-list"); // identifiant spécial appréhendé en JavaScript
+    cmd_string htmlId; // identifiant spécial appréhendé en JavaScript
+    sprintf(htmlId.s, "-html%s", CLI.curArg);
+    OpenHtmlHelp(htmlId.s);
   }
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);

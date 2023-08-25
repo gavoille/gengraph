@@ -433,12 +433,22 @@
       updateAsideToc();
       mainBlock.focus();
 
-      if (location.hash == '#-html-list') {
-        const graphList = document.querySelector('main .toc a[href="#GRAPHES"]').closest('li');
-        for (const item of graphList.querySelectorAll('.collapsed')) {
-          item.classList.remove('collapsed');
+      const hashType = ['#-html-list', '#-html-list-options', '#-html-list-graphs'].indexOf(location.hash);
+      if (hashType >= 0) {
+        const optionsList = document.querySelector('main .toc a[href="#OPTIONS"]').closest('li'),
+          graphsList = document.querySelector('main .toc a[href="#GRAPHES"]').closest('li');
+        function expandAll(container) {
+          for (const item of container.querySelectorAll('.collapsed')) {
+            item.classList.remove('collapsed');
+          }
         }
-        mainBlock.scrollTop = graphList.offsetTop;
+        if (hashType != 2) {
+          expandAll(optionsList);
+        }
+        if (hashType != 1) {
+          expandAll(graphsList);
+        }
+        mainBlock.scrollTop = (hashType == 2 ? graphsList : optionsList).offsetTop;
       }
     };
   </script>
