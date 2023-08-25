@@ -2,7 +2,7 @@
 #define GENGRAPH_CLI_H
 
 
-#include <gengraph-lib/common.h>
+#include <gengraph/common.h>
 
 #include <unistd.h>
 

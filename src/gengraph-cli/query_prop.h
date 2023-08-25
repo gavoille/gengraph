@@ -2,7 +2,7 @@
 #define GENGRAPH_QUERY_PROP_H
 
 
-#include <gengraph-lib/common.h>
+#include <gengraph/common.h>
 
 
 typedef struct query query;

@@ -2,7 +2,7 @@
 #define GENGRAPH_FORMAT_COLOR_H
 
 
-#include <gengraph-lib/common.h>
+#include <gengraph/common.h>
 
 
 // -vcolor, SETT.vColor

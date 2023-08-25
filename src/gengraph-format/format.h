@@ -2,8 +2,8 @@
 #define GENGRAPH_FORMAT_H
 
 
-#include <gengraph-lib/query.h>
-#include <gengraph-lib/conv.h>
+#include <gengraph/query.h>
+#include <gengraph/conv.h>
 
 
 #define QueryOut(Q, step) (Q->code = QUERY_##step, Out(Q)) // semblable à QueryCall()

@@ -1,6 +1,6 @@
 #include "internal.h"
 #include "color.h"
-#include <gengraph-lib/util/misc.h>
+#include <gengraph/util/misc.h>
 #include <gengraph-cli/settings.h>
 #include <gengraph-cli/cli.h>
 

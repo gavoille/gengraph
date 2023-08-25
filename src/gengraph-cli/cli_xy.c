@@ -1,5 +1,5 @@
 #include "cli_options.h"
-#include <gengraph-lib/xy.h>
+#include <gengraph/xy.h>
 
 
 // Utilisé en interne par les macros PARAM et PARAM_FIXED

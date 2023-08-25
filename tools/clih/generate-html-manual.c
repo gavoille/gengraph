@@ -1,7 +1,9 @@
 #include <clih/clih.h>
 
+#include <stdlib.h>
 
-int main(int argc, cstring argv[])
+
+int main(int argc, char const * const argv[])
 {
   if (argc < 4) {
     printf("Usage: %s <template.html> <manual.txt> <history.txt>\n", argv[0]);

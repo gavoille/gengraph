@@ -1,6 +1,6 @@
 #include "cli_options.h"
-#include <gengraph-format-lib/format.h>
-#include <gengraph-format-lib/color.h>
+#include <gengraph-format/format.h>
+#include <gengraph-format/color.h>
 
 #include <ctype.h>
 #include <fcntl.h>

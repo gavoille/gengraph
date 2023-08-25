@@ -6,10 +6,10 @@
  */
 
 
-#include <gengraph-lib/xy.h>
-#include <gengraph-lib/graphs/graphs.h>
-#include <gengraph-lib/algos/check.h>
-#include <gengraph-format-lib/format.h>
+#include <gengraph/xy.h>
+#include <gengraph/graphs/graphs.h>
+#include <gengraph/algos/check.h>
+#include <gengraph-format/format.h>
 #include "cli_options.h"
 
 
@@ -85,7 +85,7 @@ void ParseArgs(int begin, int end)
       Q->gName = CLI.argv[CLI.argsStack[0]];
       if (!Q->isGroup) {
         if (CLI.Qcur + 1 >= Q_STACK_LEN) {
-          FatalError(GGERR_QUERY_STACK_FULL, CLI.argsStack[0], CLI.argv[CLI.argsStack[0]]);
+          FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, CLI.argsStack[0], CLI.argv[CLI.argsStack[0]]);
         }
         ++CLI.Qcur;
         CLI.Qstack[CLI.Qcur] = Q;
@@ -94,7 +94,7 @@ void ParseArgs(int begin, int end)
         if (Q->error > 0) {
           FatalError(Q->error);
         } else if (CLI.Qcur + Q->QparamLen >= Q_STACK_LEN) {
-          FatalError(GGERR_QUERY_STACK_FULL, CLI.argsStack[0], CLI.argv[CLI.argsStack[0]]);
+          FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, CLI.argsStack[0], CLI.argv[CLI.argsStack[0]]);
         }
         memcpy(CLI.Qstack + CLI.Qcur + 1, Q->Qparam, Q->QparamLen * sizeof(*CLI.Qstack));
         CLI.Qcur += Q->QparamLen;

@@ -1,6 +1,6 @@
 #include "internal.h"
 #include "color.h"
-#include <gengraph-lib/xy.h>
+#include <gengraph/xy.h>
 #include <gengraph-cli/settings.h>
 
 #include <sys/wait.h>

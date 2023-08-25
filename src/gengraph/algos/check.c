@@ -3,7 +3,7 @@
 #include "algos.h"
 #include "path.h"
 #include "routing_schemes.h"
-#include <gengraph-format-lib/format.h>
+#include <gengraph-format/format.h>
 #include <gengraph-cli/settings.h>
 #include <gengraph-cli/cli.h>
 

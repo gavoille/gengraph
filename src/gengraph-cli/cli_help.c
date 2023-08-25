@@ -1,4 +1,4 @@
-#include "clih.h"
+#include <clih/clih.h>
 #include <gengraph-cli/cli_options.h>
 #include <gengraph-cli/settings.h>
 
@@ -69,7 +69,7 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
   Ferme les fichiers fournis dans le processus qui exécute less.
 */
 {
-  ioctl(STDOUT_FILENO, TIOCGWINSZ, &win_size);
+  Clih_updateWinSize(STDOUT_FILENO);
   int pipeFd[2];
   pipe(pipeFd);
   pid_t childPid = fork();
@@ -164,61 +164,25 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
 }
 
 void HelpOnSection(void)
-/*
-  Cherche dans le manuel la section enregistrée dans CLI.argsStack,
-  qui doit contenir au moins un élément.
-*/
+/* Affiche la section du manuel correspondant à l'instruction en cours. */
 {
-  cmd_string headingToFind = GetCurInstrStr();
-  parser_buf idToFind;
-  get_option_case(&(OptionCasesState){ headingToFind.s, idToFind.s, .canonical = true, .spaces2us = SETT.htmlHelp });
+  cmd_string instr = GetCurInstrStr();
   if (SETT.htmlHelp) {
-    OpenHtmlHelp(idToFind.s);
+    for (int pos = 0; instr.s[pos] != '\0'; ++pos) {
+      if (instr.s[pos] == ' ') {
+        instr.s[pos] = '_';
+      }
+    }
+    OpenHtmlHelp(instr.s);
   }
-  int idLen = strlen(idToFind.s),
-    headingLevel = 2 + CLI.argsStackLen, prefixLen = heading_prefixes_len[headingLevel];
-
+  Clih_updateWinSize(STDOUT_FILENO);
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
-  long lastPos = 0, lastHeadingPos = -1;
-  parser_buf line;
-  while (fgets(line.s, BUF_LEN, manual) != NULL) {
-    if (get_heading_level(line.s) == headingLevel && *get_hint_suffix(line.s) == '\0') {
-      if (lastHeadingPos < 0) {
-        lastHeadingPos = lastPos;
-      }
-      trim_linefeed(line.s);
-      parser_buf cleanLine = replace_all(line.s + prefixLen, &remove_delimiters), lineId;
-      OptionCasesState state = { cleanLine.s, lineId.s, .canonical = true };
-      while (get_option_case(&state)) {
-        if (has_prefix(lineId.s, idToFind.s) && (lineId.s[idLen] == '\0' || lineId.s[idLen] == ' ')) {
-          goto found;
-        }
-      }
-    } else {
-      lastHeadingPos = -1;
-    }
-    lastPos = ftell(manual);
-  }
+  bool success = Clih_printSection(manual, instr.s);
   fclose(manual);
-  FatalError(GGERR_HELP_SECTION_NOT_FOUND, headingToFind.s);
-
-found:
-  ioctl(STDOUT_FILENO, TIOCGWINSZ, &win_size);
-  printf("\n");
-  fseek(manual, lastHeadingPos, SEEK_SET);
-  Clih_printManualSection(manual);
-  while (fgets(line.s, BUF_LEN, manual) != NULL) {
-    int otherHeadingLevel = get_heading_level(line.s);
-    if (otherHeadingLevel > headingLevel) {
-      printf("\n");
-      Clih_printHeading(manual, otherHeadingLevel, line.s);
-    } else if (otherHeadingLevel > 0) {
-      break;
-    }
+  if (!success) {
+    FatalError(GGERR_HELP_SECTION_NOT_FOUND, instr.s);
   }
-  printf("\n");
-  fclose(manual);
 }
 
 cmd_string GetCurInstrStr(void)
@@ -260,53 +224,13 @@ void HelpAPropos(void)
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   SetPrintToLess(manual);
-  long lastPos = 0, lastHeadingPos[heading_levels_nb + 1];
-  bool alreadyShown[heading_levels_nb + 1];
-  lastHeadingPos[3] = -1;
-  bool isInHeading = false;
-  int nbFound = 0;
-  parser_buf line;
-  while (fgets(line.s, BUF_LEN, manual) != NULL) {
-    int headingLevel = get_heading_level(line.s);
-    if (headingLevel >= 3) {
-      if (!isInHeading) {
-        lastHeadingPos[headingLevel] = lastPos;
-        alreadyShown[headingLevel] = false;
-        lastHeadingPos[headingLevel + 1] = -1;
-        isInHeading = true;
-      }
-    } else {
-      if (headingLevel >= 1) {
-        lastHeadingPos[3] = -1;
-      }
-      isInHeading = false;
-    }
-    parser_buf strippedText = replace_all(line.s, &remove_delimiters);
-    if (strstr(strippedText.s, CLI.curArg) != NULL && lastHeadingPos[3] >= 0) {
-      for (headingLevel = 3; headingLevel < heading_levels_nb && lastHeadingPos[headingLevel + 1] >= 0; ++headingLevel) {
-        if (!alreadyShown[headingLevel]) {
-          printf("\n");
-          fseek(manual, lastHeadingPos[headingLevel], SEEK_SET);
-          fgets(line.s, BUF_LEN, manual);
-          Clih_printHeading(manual, headingLevel, line.s);
-          alreadyShown[headingLevel] = true;
-        }
-      }
-      printf("\n");
-      fseek(manual, lastHeadingPos[headingLevel], SEEK_SET);
-      Clih_printManualSection(manual);
-      ++nbFound;
-      lastHeadingPos[headingLevel] = -1;
-    }
-    lastPos = ftell(manual);
-  }
-  printf("\n");
-  if (nbFound <= 0) {
-    parser_buf error;
-    sprintf(error.s, "(!)*'*Aucune entrée contenant le terme « %s » trouvée.*'*(!)", CLI.curArg);
-    printf("   %s\n\n", cli_preprocess_with_wrap(error.s).s);
-  }
+  bool success = Clih_printSectionsAPropos(manual, CLI.curArg);
   fclose(manual);
+  if (!success) {
+    Clih_ParserBuf error;
+    sprintf(error.s, "(!)*'*Aucune entrée contenant le terme « %s » trouvée.*'*(!)", CLI.curArg);
+    printf("   %s\n\n", Clih_formatAndWrap(error.s).s);
+  }
   exit(EXIT_SUCCESS);
 }
 
@@ -323,61 +247,13 @@ void ListInstructions(int mode)
   }
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
-  parser_buf line;
-  long pos = 0, optionsStartPos = -1, graphsStartPos = -1, endPos = -1;
-  int nbOptions = 0, nbGraphs = 0;
-  while (fgets(line.s, BUF_LEN, manual) != NULL) {
-    int headingLevel = get_heading_level(line.s);
-    if (headingLevel == 1) {
-      if (nbOptions == 0) {
-        optionsStartPos = pos;
-      } else if (nbGraphs == 0) {
-        graphsStartPos = pos;
-      } else {
-        endPos = pos;
-      }
-    } else if (headingLevel == 3 && *get_hint_suffix(line.s) == '\0') {
-      if (line.s[heading_prefixes_len[3]] == '\'') {
-        ++nbGraphs;
-      } else {
-        ++nbOptions;
-      }
-    }
-    pos = ftell(manual);
-  }
-  if (nbGraphs == 0) {
-    fclose(manual);
-    FatalError(GGERR_NO_GRAPH_IN_MANUAL);
-  }
-  long startPos = mode < 2 ? optionsStartPos : graphsStartPos;
-  if (mode == 1) {
-    endPos = graphsStartPos;
-  }
-  if (endPos < 0) {
-    endPos = ftell(manual);
-  }
   SetPrintToLess(manual);
-  rewind(manual);
-  Clih_printHeader(manual);
-  pos = ftell(manual);
-  while (fgets(line.s, BUF_LEN, manual) != NULL) {
-    trim_linefeed(line.s);
-    int headingLevel = get_heading_level(line.s);
-    if (headingLevel <= 0 || pos < startPos || endPos <= pos) {
-    } else if (headingLevel <= 2) {
-      printf(headingLevel == 1 ? "\n\n" : "\n");
-      Clih_printHeading(manual, headingLevel, line.s);
-      if (pos == optionsStartPos) {
-        printf("\n   %d options de premier niveau.\n", nbOptions);
-      } else if (pos == graphsStartPos) {
-        printf("\n   %d classes de graphes.\n", nbGraphs);
-      }
-    } else {
-      Clih_printHeading(manual, headingLevel, line.s);
-    }
-    pos = ftell(manual);
-  }
+  bool success =
+    Clih_printHeadings(manual, mode == 1 ? CLIH_INSTR_CODE : mode == 2 ? CLIH_INSTR_MAIN : CLIH_INSTR_CODE | CLIH_INSTR_MAIN);
   fclose(manual);
+  if (!success) {
+    printf("   %s\n\n", Clih_formatAndWrap("(!)*'*Aucune entrée trouvée ! Veuillez réinstaller l'application.*'*(!)").s);
+  }
   exit(EXIT_SUCCESS);
 }
 
@@ -387,14 +263,13 @@ void Version(void)
 {
   FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
-  parser_buf line;
+  Clih_ParserBuf line;
   cstring beforeVersionStr = "GenGraph v";
-  if (fgets(line.s, BUF_LEN, manual) == NULL || strstr(line.s, beforeVersionStr) == NULL) {
+  if (fgets(line.s, CLIH_BUF_LEN, manual) == NULL || strstr(line.s, beforeVersionStr) == NULL) {
     fclose(manual);
     FatalError(GGERR_MANUAL_HAS_NO_VERSION_INFO);
   }
-  trim_linefeed(line.s);
-  printf("%s\n", line.s);
+  printf("%s%s", line.s, line.s[strlen(line.s) - 1] == '\n' ? "" : "\n");
   fclose(manual);
   exit(EXIT_SUCCESS);
 }

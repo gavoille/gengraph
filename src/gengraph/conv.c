@@ -1,7 +1,7 @@
 #include "conv.h"
 #include "algos/algos.h"
 #include <gengraph-cli/settings.h>
-#include <gengraph-format-lib/format.h>
+#include <gengraph-format/format.h>
 
 
 graph_group new_graph_group(int n)

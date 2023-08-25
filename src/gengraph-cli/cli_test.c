@@ -1,6 +1,6 @@
 #include "cli_options.h"
-#include <gengraph-lib/conv.h>
-#include <gengraph-lib/query.h>
+#include <gengraph/conv.h>
+#include <gengraph/query.h>
 #include "selectors.h"
 
 

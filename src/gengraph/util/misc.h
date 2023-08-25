@@ -111,9 +111,8 @@ inline int lg(unsigned long n)
 
 inline void _Permute(void * T, int n, int sz)
 /*
-  Permute aléatoirement les n premiers éléments de T.
-  En mettant la fonction en ligne (inline), le compilateur
-  devrait optimiser les memcpy().
+  Permute aléatoirement les n premiers éléments de T. En mettant la fonction
+  en ligne (inline), le compilateur devrait optimiser les memcpy().
 */
 {
   char swapper[sz];

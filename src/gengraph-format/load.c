@@ -1,6 +1,6 @@
 #include "format.h"
-#include <gengraph-lib/graphs/common.h>
-#include <gengraph-lib/algos/algos.h>
+#include <gengraph/graphs/common.h>
+#include <gengraph/algos/algos.h>
 
 
 int loaded(query * Q)

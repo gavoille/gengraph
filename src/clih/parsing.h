@@ -2,98 +2,103 @@
 #define CLIH_PARSING_H
 
 
-#include <gengraph-lib/common.h>
+#include "clih.h"
 
+#include <assert.h>
+#include <string.h>
 #include <ctype.h>
 
 
-#define BUF_LEN 4096
+#define va_args(args) just_va_args args
+#define just_va_args(...) __VA_ARGS__
 
+#define array_len(...) (sizeof(__VA_ARGS__) / sizeof(*(__VA_ARGS__)))
+#define lit_strlen(str) (sizeof(str) / sizeof(*(str)) - 1)
+
+
+#define INSTR_FIRST_LEVEL 3
+
+
+typedef Clih_ParserBuf TextProcessor(char const * text);
 
 typedef struct {
-  char s[BUF_LEN];
-} parser_buf;
-
-typedef parser_buf text_processor(cstring text);
-
-typedef struct {
-  cstring src, dest, closing_dest;
-  text_processor * callback;
-  cstring opening_start_in_src;
-  string opening_start_in_dest;
-  bool is_open;
+  char const * src, * dest, * closingDest;
+  TextProcessor * callback;
+  char const * openingStartInSrc;
+  char * openingStartInDest;
+  bool isOpen;
 } ReplUnit;
 
 typedef struct {
-  int nb_units;
+  int nbUnits;
   ReplUnit * units;
-  cstring escape_str;
-  text_processor * plain_text_processor;
+  char const * escapeStr;
+  TextProcessor * plainTextProcessor;
 } ReplacementData;
 
-#define InitReplacementData(var_name, strs, ...) \
-  ReplacementData var_name = { \
+#define InitReplacementData(varName, strs, ...) \
+  ReplacementData varName = { \
     sizeof((ReplUnit[]){ va_args(strs) }) / sizeof(ReplUnit), \
     (ReplUnit[]){ va_args(strs) }, \
     __VA_ARGS__ \
   }
 
 typedef struct {
-  cstring src;
-  string dest;
+  char const * src;
+  char * dest;
 } ReplacementState;
 
 typedef struct { int in, out, depth; } OptionCasesStatePos;
 
 typedef struct {
-  cstring in_text;
-  string out_text;
+  char const * inText;
+  char * outText;
   bool canonical, spaces2us;
-  OptionCasesStatePos next_pos_stack[10];
-  int stack_len;
+  OptionCasesStatePos nextPosStack[10];
+  int stackLen;
 } OptionCasesState;
 
 
-bool has_prefix(cstring str, cstring prefix);
+bool has_prefix(char const * str, char const * prefix);
 
-inline bool none_of(char crt, cstring searched_for)
-{ return strchr(searched_for, crt) == NULL && crt != '\0' && crt != '\n'; }
+inline bool isNonPrefix(char crt)
+{ return strchr(" .\n", crt) == NULL && crt != '\0'; }
 
-bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...);
-#define matches_one_of(str, nb_fields, patterns, ...) \
-  _matches_one_of(str, nb_fields, (cstring[]){ va_args(patterns), NULL }, __VA_ARGS__, (char[2]){})
+bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...);
+#define matchesOneOf(str, nbFields, patterns, ...) \
+  _matchesOneOf(str, nbFields, (char const *[]){ va_args(patterns), NULL }, __VA_ARGS__, (char[2]){})
 
-int get_heading_level(cstring line);
-string get_hint_suffix(string line);
+int getHeadingLevel(char const * line);
+char * getHintSuffix(char * line);
 
-bool is_example_start(int indent, cstring line, int * pos);
+bool isExampleStart(int indent, char const * line, int * pos);
 
-inline bool is_pre_start(int indent, cstring line, int * pos)
-{ return indent >= 6 && matches_one_of(line + indent, 0, ("!!!%n"), pos); }
+inline bool isPreStart(int indent, char const * line, int * pos)
+{ return indent >= 6 && matchesOneOf(line + indent, 0, ("!!!%n"), pos); }
 
-inline bool is_ul_start(int indent, cstring line)
+inline bool isUlStart(int indent, char const * line)
 { return indent >= 6 && has_prefix(line + indent, "• "); }
 
-inline bool is_ol_start(int indent, cstring line)
+inline bool isOlStart(int indent, char const * line)
 { return indent >= 6 && has_prefix(line + indent, "#. "); }
 
 
 ReplUnit * replace(ReplacementState * state, ReplacementData const * data);
-parser_buf replace_all(cstring text, ReplacementData const * data);
+Clih_ParserBuf replaceAll(char const * text, ReplacementData const * data);
 
-bool get_option_case(OptionCasesState * state);
-
-
-void trim_linefeed(string line);
-
-void print_indented(FILE * input_file, int indent, int print_indented, text_processor processor);
-void get_indented(FILE * input_file, string buf, int indent);
+bool getOptionCase(OptionCasesState * state);
 
 
-extern cstring heading_prefixes[];
-extern int heading_prefixes_len[], heading_levels_nb;
+void trimLineFeed(char * line);
 
-extern ReplacementData remove_delimiters;
+void printIndented(FILE * inputFile, int indent, int indentToRemove, TextProcessor processor);
+void getIndented(FILE * inputFile, char * buf, int indent);
+
+
+extern char const * headingPrefixes[];
+extern int headingPrefixesLen[], headingLevelsNb;
+
+extern ReplacementData rmDelimsData;
 
 
 #endif

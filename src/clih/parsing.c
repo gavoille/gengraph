@@ -3,10 +3,10 @@
 #include <stdarg.h>
 
 
-cstring heading_prefixes[] = { NULL, "", "   ", "....  ", "....     ", "....        " };
-int heading_prefixes_len[] = { 0, 0, 3, 6, 9, 12 }, heading_levels_nb = ARRAY_SIZE(heading_prefixes) - 1;
+char const * headingPrefixes[] = { NULL, "", "   ", "....  ", "....     ", "....        " };
+int headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, headingLevelsNb = array_len(headingPrefixes) - 1;
 
-InitReplacementData(remove_delimiters, (
+InitReplacementData(rmDelimsData, (
     { "``", "" }, { "''", "" }, { "^^", "" }, { ",,", "" },
     { "*'*", "" }, { "/'/", "" }, { "+'+", "" }, { "_'_", "" }, { "~'~", "" },
     { "/!\\", "" }, { "(!)", "" },
@@ -15,17 +15,17 @@ InitReplacementData(remove_delimiters, (
   ), "\\");
 
 
-bool has_prefix(cstring str, cstring prefix)
+bool has_prefix(char const * str, char const * prefix)
 {
   while (*str != '\0' && *prefix != '\0' && *str == *prefix) ++str, ++prefix;
   return *prefix == '\0';
 }
 
-extern inline bool none_of(char crt, cstring searched_for);
+extern inline bool isNonPrefix(char crt);
 
-bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...)
+bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
 {
-  ++nb_fields; // Pour le champ rajouté par la macro, dans lequel on capture une espace en fin
+  ++nbFields; // Pour le champ rajouté par la macro, dans lequel on capture une espace en fin
   for (int patNum = 0; patterns[patNum] != NULL; ++patNum) {
     va_list ap;
     va_start(ap, patterns);
@@ -33,7 +33,7 @@ bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...)
     sprintf(pat, "%s%s", patterns[patNum], "%1[ ]");
     int ret = vsscanf(str, pat, ap);
     va_end(ap);
-    if (ret == nb_fields) {
+    if (ret == nbFields) {
       return true;
     }
   }
@@ -41,75 +41,75 @@ bool _matches_one_of(cstring str, int nb_fields, cstring patterns[], ...)
 }
 
 
-int get_heading_level(cstring line)
+int getHeadingLevel(char const * line)
 {
-  for (int level = 1; level < ARRAY_SIZE(heading_prefixes); ++level) {
-    if (strncmp(line, heading_prefixes[level], heading_prefixes_len[level]) == 0 &&
-        none_of(line[heading_prefixes_len[level]], " .")) {
+  for (int level = 1; level <= headingLevelsNb; ++level) {
+    if (strncmp(line, headingPrefixes[level], headingPrefixesLen[level]) == 0 &&
+        isNonPrefix(line[headingPrefixesLen[level]])) {
       return level;
     }
   }
   return 0;
 }
 
-string get_hint_suffix(string line)
+char * getHintSuffix(char * line)
 {
-  int line_len = strlen(line), suffix_pos = line_len - STRING_LEN(" ....") - (line_len > 0 && line[line_len - 1] == '\n' ? 1 : 0);
-  return line + (suffix_pos > 0 && has_prefix(line + suffix_pos, " ....") ? suffix_pos : line_len);
+  int lineLen = strlen(line), suffixPos = lineLen - lit_strlen(" ....") - (lineLen > 0 && line[lineLen - 1] == '\n' ? 1 : 0);
+  return line + (suffixPos > 0 && has_prefix(line + suffixPos, " ....") ? suffixPos : lineLen);
 }
 
-bool is_example_start(int indent, cstring line, int * pos)
+bool isExampleStart(int indent, char const * line, int * pos)
 {
   return indent >= 6 &&
-    matches_one_of(line + indent, 0,
+    matchesOneOf(line + indent, 0,
       ("Ex:%n", "Ex%*1[ ]:%n", "Ex :%n", "Ex%*[0-9]:%n", "Ex%*[0-9]%*1[ ]:%n", "Ex%*[0-9] :%n"), pos);
 }
 
-extern inline bool is_pre_start(int indent, cstring line, int * pos);
-extern inline bool is_ul_start(int indent, cstring line);
-extern inline bool is_ol_start(int indent, cstring line);
+extern inline bool isPreStart(int indent, char const * line, int * pos);
+extern inline bool isUlStart(int indent, char const * line);
+extern inline bool isOlStart(int indent, char const * line);
 
 
 ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
 {
-  cstring src = state->src;
-  string dest = state->dest;
+  char const * src = state->src;
+  char * dest = state->dest;
   while (*src != '\0') {
-    if (data->escape_str != NULL && has_prefix(src, data->escape_str)) {
+    if (data->escapeStr != NULL && has_prefix(src, data->escapeStr)) {
       // La chaine d'échappement permet d'échapper le premier caractère de n'importe quelle unité,
       // ainsi que son premier caractère bien qu'elle n'ait pas forcément besoin d'être échappée.
-      int escape_len = strlen(data->escape_str);
-      src += escape_len;
-      int str_num = 0;
-      while (str_num < data->nb_units && !has_prefix(src, data->units[str_num].src)) {
-        ++str_num;
+      int escapeLen = strlen(data->escapeStr);
+      src += escapeLen;
+      int strNum = 0;
+      while (strNum < data->nbUnits && !has_prefix(src, data->units[strNum].src)) {
+        ++strNum;
       }
-      if (str_num >= data->nb_units && !has_prefix(src, data->escape_str)) {
-        src -= escape_len;
+      if (strNum >= data->nbUnits && !has_prefix(src, data->escapeStr)) {
+        src -= escapeLen;
       }
     } else {
-      int str_num = 0;
-      while (str_num < data->nb_units && !has_prefix(src, data->units[str_num].src)) {
-        ++str_num;
+      int strNum = 0;
+      while (strNum < data->nbUnits && !has_prefix(src, data->units[strNum].src)) {
+        ++strNum;
       }
-      if (str_num < data->nb_units) {
+      if (strNum < data->nbUnits) {
         *dest = '\0';
-        if (data->plain_text_processor != NULL) {
-          dest = state->dest + sprintf(state->dest, "%s", data->plain_text_processor(state->dest).s);
+        if (data->plainTextProcessor != NULL) {
+          dest = state->dest + sprintf(state->dest, "%s", data->plainTextProcessor(state->dest).s);
         }
-        ReplUnit * unit = &data->units[str_num];
-        int src_len = strlen(unit->src);
+        ReplUnit * unit = &data->units[strNum];
+        int srcLen = strlen(unit->src);
         while (unit->dest == NULL) {
           --unit;
-          --str_num;
+          --strNum;
         }
-        src += src_len;
-        cstring replacement = unit->dest;
-        if (unit->closing_dest != NULL) {
-          if (!unit->is_open) {
-            unit->opening_start_in_src = src;
-            unit->opening_start_in_dest = dest;
-            unit->is_open = true;
+        src += srcLen;
+        char const * replacement = unit->dest;
+        if (unit->closingDest != NULL) {
+          if (!unit->isOpen) {
+            unit->openingStartInSrc = src;
+            unit->openingStartInDest = dest;
+            unit->isOpen = true;
             if (unit->callback != NULL) {
               replacement = "";
             }
@@ -118,22 +118,22 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
               // Si une fonction de transformation est fournie, le délimiteur d'ouverture n'a pas été ajouté dans dest.
               // Ici, on a atteint le délimiteur de fermeture dans src.
               // On commence par sauvegarder le contenu qui se trouve entre les délimiteurs.
-              size_t src_content_len = src - src_len - unit->opening_start_in_src,
-                dest_content_len = dest - unit->opening_start_in_dest;
-              char src_content[src_content_len + 1], dest_content[dest_content_len + 1];
-              memcpy(src_content, unit->opening_start_in_src, src_content_len * sizeof(*src_content));
-              memcpy(dest_content, unit->opening_start_in_dest, dest_content_len * sizeof(*dest_content));
-              src_content[src_content_len] = '\0';
-              dest_content[dest_content_len] = '\0';
-              dest = unit->opening_start_in_dest;
+              size_t srcContentLen = src - srcLen - unit->openingStartInSrc,
+                destContentLen = dest - unit->openingStartInDest;
+              char srcContent[srcContentLen + 1], destContent[destContentLen + 1];
+              memcpy(srcContent, unit->openingStartInSrc, srcContentLen * sizeof(*srcContent));
+              memcpy(destContent, unit->openingStartInDest, destContentLen * sizeof(*destContent));
+              srcContent[srcContentLen] = '\0';
+              destContent[destContentLen] = '\0';
+              dest = unit->openingStartInDest;
               // Le contenu source est donné à la fonction de transformation.
               // La valeur de retour est donnée en paramètre au délimiteur d'ouverture.
               // Puis le contenu destination est réécrit (déplacé). Le délimiteur de fin sera écrit juste après.
-              dest += sprintf(dest, unit->dest, unit->callback(src_content).s);
-              dest += sprintf(dest, "%s", dest_content);
+              dest += sprintf(dest, unit->dest, unit->callback(srcContent).s);
+              dest += sprintf(dest, "%s", destContent);
             }
-            unit->is_open = false;
-            replacement = unit->closing_dest;
+            unit->isOpen = false;
+            replacement = unit->closingDest;
           }
         }
         dest += sprintf(dest, "%s", replacement);
@@ -146,151 +146,151 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
     ++dest;
   }
   *dest = '\0';
-  if (data->plain_text_processor != NULL) {
-    dest = state->dest + sprintf(state->dest, "%s", data->plain_text_processor(state->dest).s);
+  if (data->plainTextProcessor != NULL) {
+    dest = state->dest + sprintf(state->dest, "%s", data->plainTextProcessor(state->dest).s);
   }
-  for (int str_num = 0; str_num < data->nb_units; ++str_num) {
-    data->units[str_num].is_open = false; // Nettoie en cas de délimiteur non fermé
+  for (int strNum = 0; strNum < data->nbUnits; ++strNum) {
+    data->units[strNum].isOpen = false; // Nettoie en cas de délimiteur non fermé
   }
   *state = (ReplacementState){ .src = src, .dest = dest };
   return NULL;
 }
 
-parser_buf replace_all(cstring text, ReplacementData const * data)
+Clih_ParserBuf replaceAll(char const * text, ReplacementData const * data)
 {
-  parser_buf buf;
+  Clih_ParserBuf buf;
   ReplacementState state = { text, buf.s };
   while (replace(&state, data) != NULL) {}
   return buf;
 }
 
 
-bool get_option_case(OptionCasesState * state)
+bool getOptionCase(OptionCasesState * state)
 {
-  if (state->next_pos_stack[0].depth < 0) {
+  if (state->nextPosStack[0].depth < 0) {
     return false;
-  } else if (state->stack_len > 0) {
-    --state->stack_len;
+  } else if (state->stackLen > 0) {
+    --state->stackLen;
   }
-  cstring in_text = state->in_text;
-  string out_text = state->out_text;
-  OptionCasesStatePos * initial_pos = &state->next_pos_stack[state->stack_len];
-  int initial_depth = initial_pos->depth, depth = initial_depth, taken_depth = depth,
-    pos_out = initial_pos->out;
-  if (pos_out > 0 && out_text[pos_out - 1] == '\0') {
-    out_text[pos_out - 1] = ' ';
+  char const * inText = state->inText;
+  char * outText = state->outText;
+  OptionCasesStatePos * initialPos = &state->nextPosStack[state->stackLen];
+  int initialDepth = initialPos->depth, depth = initialDepth, takenDepth = depth,
+    outPos = initialPos->out;
+  if (outPos > 0 && outText[outPos - 1] == '\0') {
+    outText[outPos - 1] = ' ';
   }
-  cstring const * brackets = state->canonical ? (cstring const[]){ "[(<", ">)]" } : (cstring const[]){ "[(", ")]" };
-  for (int pos_in = initial_pos->in; in_text[pos_in] != '\0'; ++pos_in) {
-    char in_crt = in_text[pos_in];
-    if (isspace(in_crt)) {
-      if (taken_depth < 0) {
-        taken_depth = 0;
+  char const * const * brackets = state->canonical ? (char const * const[]){ "[(<", ">)]" } : (char const * const[]){ "[(", ")]" };
+  for (int inPos = initialPos->in; inText[inPos] != '\0'; ++inPos) {
+    char inCrt = inText[inPos];
+    if (isspace(inCrt)) {
+      if (takenDepth < 0) {
+        takenDepth = 0;
       }
-      while (isspace(in_text[pos_in + 1])) {
-        ++pos_in;
+      while (isspace(inText[inPos + 1])) {
+        ++inPos;
       }
       if (depth == 0) {
-        if (islower(in_text[pos_in + 1]) && (strchr(" _\n", in_text[pos_in + 2]) != NULL || in_text[pos_in + 2] == '\0')) {
+        if (islower(inText[inPos + 1]) && (strchr(" _\n", inText[inPos + 2]) != NULL || inText[inPos + 2] == '\0')) {
           if (state->canonical) {
             break; // Stoppe sur lettre seule ou lettre avec indice
           } else {
-            ++pos_in;
-            cstring word_end = strchr(in_text + pos_in, ' ');
-            if (word_end == NULL) {
-              word_end = in_text + pos_in + strlen(in_text + pos_in);
+            ++inPos;
+            char const * wordEnd = strchr(inText + inPos, ' ');
+            if (wordEnd == NULL) {
+              wordEnd = inText + inPos + strlen(inText + inPos);
             }
-            int word_len = word_end - (in_text + pos_in);
-            pos_out += sprintf(out_text + pos_out, " <%.*s>", word_len, in_text + pos_in);
-            pos_in += word_len - 1;
+            int wordLen = wordEnd - (inText + inPos);
+            outPos += sprintf(outText + outPos, " <%.*s>", wordLen, inText + inPos);
+            inPos += wordLen - 1;
             continue;
           }
         }
-        state->next_pos_stack[state->stack_len].out = pos_out + 1;
+        state->nextPosStack[state->stackLen].out = outPos + 1;
       }
-      if (depth <= taken_depth) {
-        out_text[pos_out] = ' ';
-        ++pos_out;
+      if (depth <= takenDepth) {
+        outText[outPos] = ' ';
+        ++outPos;
       }
     // Ce qui suit est un fouillis qui ne gère même pas bien tous les cas
-    } else if (strchr(brackets[0], in_crt) != NULL) {
-      if (taken_depth == depth) {
-        if (in_crt == '[') {
-          OptionCasesStatePos * next_pos = &state->next_pos_stack[state->stack_len];
-          next_pos[1] = *next_pos;
-          next_pos->in = pos_in + 1; // Prépare pour [a], mais continue comme si [a|b]
-          next_pos->out = pos_out;
-          next_pos->depth = depth + 1;
-          ++state->stack_len;
-          ++taken_depth;
-        } else if (pos_out > 0 && out_text[pos_out - 1] == ' ') {
-          --pos_out;
+    } else if (strchr(brackets[0], inCrt) != NULL) {
+      if (takenDepth == depth) {
+        if (inCrt == '[') {
+          OptionCasesStatePos * nextPos = &state->nextPosStack[state->stackLen];
+          nextPos[1] = *nextPos;
+          nextPos->in = inPos + 1; // Prépare pour [a], mais continue comme si [a|b]
+          nextPos->out = outPos;
+          nextPos->depth = depth + 1;
+          ++state->stackLen;
+          ++takenDepth;
+        } else if (outPos > 0 && outText[outPos - 1] == ' ') {
+          --outPos;
         }
       }
       ++depth;
-    } else if (depth > 0 && strchr(brackets[1], in_crt) != NULL) {
-      if (!state->canonical && (has_prefix(in_text + pos_in + 1, "...") || has_prefix(in_text + pos_in + 1, "…"))) {
-        return state->stack_len > 0 && get_option_case(state);
+    } else if (depth > 0 && strchr(brackets[1], inCrt) != NULL) {
+      if (!state->canonical && (has_prefix(inText + inPos + 1, "...") || has_prefix(inText + inPos + 1, "…"))) {
+        return state->stackLen > 0 && getOptionCase(state);
       }
       --depth;
-      if (taken_depth > depth) { // Cas [a] (par opposition à [a|b])
-        if (taken_depth > initial_depth) {
-          while (state->next_pos_stack[state->stack_len - 1].depth > taken_depth) {
-            --state->stack_len;
+      if (takenDepth > depth) { // Cas [a] (par opposition à [a|b])
+        if (takenDepth > initialDepth) {
+          while (state->nextPosStack[state->stackLen - 1].depth > takenDepth) {
+            --state->stackLen;
           }
-          OptionCasesStatePos * next_pos = &state->next_pos_stack[state->stack_len - 1];
-          bool space_before = out_text[next_pos->out - 1] == ' ';
-          pos_out = next_pos->out - (next_pos->out > 0 && space_before ? 1 : 0);
-          next_pos->depth = depth + 1;
-          if (state->canonical && space_before) {
-            --state->stack_len;
+          OptionCasesStatePos * nextPos = &state->nextPosStack[state->stackLen - 1];
+          bool spaceBefore = outText[nextPos->out - 1] == ' ';
+          outPos = nextPos->out - (nextPos->out > 0 && spaceBefore ? 1 : 0);
+          nextPos->depth = depth + 1;
+          if (state->canonical && spaceBefore) {
+            --state->stackLen;
           }
         } else {
-          --initial_depth;
+          --initialDepth;
         }
-        taken_depth = depth;
+        takenDepth = depth;
       }
-    } else if (depth <= taken_depth) {
-      if (in_crt == '|') {
-        if (depth > 0 && depth > initial_depth) {
-          --state->stack_len;
+    } else if (depth <= takenDepth) {
+      if (inCrt == '|') {
+        if (depth > 0 && depth > initialDepth) {
+          --state->stackLen;
         }
-        OptionCasesStatePos * next_pos = &state->next_pos_stack[state->stack_len];
-        next_pos->in = pos_in + 1;
-        next_pos->depth = depth;
-        if (state->stack_len > 0 && next_pos[-1].out > next_pos->out) {
+        OptionCasesStatePos * nextPos = &state->nextPosStack[state->stackLen];
+        nextPos->in = inPos + 1;
+        nextPos->depth = depth;
+        if (state->stackLen > 0 && nextPos[-1].out > nextPos->out) {
           // Essaie de limiter les mauvais résultats avec les imbrications du style [a|b-[c|d]|e]
-          OptionCasesStatePos next_pos2 = next_pos[-1];
-          next_pos[-1] = *next_pos;
-          *next_pos = next_pos2;
+          OptionCasesStatePos nextPos2 = nextPos[-1];
+          nextPos[-1] = *nextPos;
+          *nextPos = nextPos2;
         }
-        ++state->stack_len;
-        --taken_depth;
-      } else if (has_prefix(in_text + pos_in, "...") || has_prefix(in_text + pos_in, "…")) {
-        if (pos_out > 0 && out_text[pos_out - 1] == ' ') {
-          --pos_out;
+        ++state->stackLen;
+        --takenDepth;
+      } else if (has_prefix(inText + inPos, "...") || has_prefix(inText + inPos, "…")) {
+        if (outPos > 0 && outText[outPos - 1] == ' ') {
+          --outPos;
         }
         break;
       } else {
-        out_text[pos_out] = in_crt;
-        ++pos_out;
+        outText[outPos] = inCrt;
+        ++outPos;
       }
     }
   }
-  out_text[pos_out] = '\0';
-  if (state->stack_len == 0) {
-    initial_pos->depth = -1;
+  outText[outPos] = '\0';
+  if (state->stackLen == 0) {
+    initialPos->depth = -1;
   }
   if (state->spaces2us) {
-    InitReplacementData(id_repl_data, ({ " ", "_" }, { " ", "_" }));
-    parser_buf out_buf = replace_all(out_text, &id_repl_data);
-    strcpy(out_text, out_buf.s);
+    InitReplacementData(idReplData, ({ " ", "_" }, { " ", "_" }));
+    Clih_ParserBuf outBuf = replaceAll(outText, &idReplData);
+    strcpy(outText, outBuf.s);
   }
   return true;
 }
 
 
-void trim_linefeed(string line)
+void trimLineFeed(char * line)
 {
   int len = strlen(line);
   if (len > 0 && line[len - 1] == '\n') {
@@ -299,32 +299,32 @@ void trim_linefeed(string line)
 }
 
 
-void print_indented(FILE * input_file, int indent, int indent_to_remove, text_processor processor)
+void printIndented(FILE * inputFile, int indent, int indentToRemove, TextProcessor processor)
 {
-  parser_buf line;
-  long before_line = ftell(input_file);
-  while (fgets(line.s, BUF_LEN, input_file) != NULL && strspn(line.s, " ") >= indent) {
-    printf("%s", processor != NULL ? processor(line.s + indent_to_remove).s : line.s + indent_to_remove);
-    before_line = ftell(input_file);
+  Clih_ParserBuf line;
+  long beforeLine = ftell(inputFile);
+  while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && strspn(line.s, " ") >= indent) {
+    printf("%s", processor != NULL ? processor(line.s + indentToRemove).s : line.s + indentToRemove);
+    beforeLine = ftell(inputFile);
   }
-  fseek(input_file, before_line, SEEK_SET);
+  fseek(inputFile, beforeLine, SEEK_SET);
 }
 
-void get_indented(FILE * input_file, string buf, int indent)
+void getIndented(FILE * inputFile, char * buf, int indent)
 {
-  trim_linefeed(buf);
+  trimLineFeed(buf);
   if (indent <= 0) {
     return;
   }
-  parser_buf line;
-  long before_line = ftell(input_file);
-  int pos = strlen(buf), line_indent, useless;
-  while (fgets(line.s, BUF_LEN, input_file) != NULL && (line_indent = strspn(line.s, " ")) >= indent &&
-      !is_pre_start(line_indent, line.s, &useless) && !is_example_start(line_indent, line.s, &useless) &&
-      !is_ul_start(indent, line.s) && !is_ol_start(indent, line.s)) {
-    trim_linefeed(line.s);
-    pos += sprintf(buf + pos, " %s", line.s + line_indent);
-    before_line = ftell(input_file);
+  Clih_ParserBuf line;
+  long beforeLine = ftell(inputFile);
+  int pos = strlen(buf), lineIndent, useless;
+  while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && (lineIndent = strspn(line.s, " ")) >= indent &&
+      !isPreStart(lineIndent, line.s, &useless) && !isExampleStart(lineIndent, line.s, &useless) &&
+      !isUlStart(indent, line.s) && !isOlStart(indent, line.s)) {
+    trimLineFeed(line.s);
+    pos += sprintf(buf + pos, " %s", line.s + lineIndent);
+    beforeLine = ftell(inputFile);
   }
-  fseek(input_file, before_line, SEEK_SET);
+  fseek(inputFile, beforeLine, SEEK_SET);
 }

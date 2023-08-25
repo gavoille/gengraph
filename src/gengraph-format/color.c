@@ -1,9 +1,9 @@
 #include "color.h"
 #include "internal.h"
 #include <gengraph-cli/settings.h>
-#include <gengraph-lib/util/misc.h>
-#include <gengraph-lib/util/sort.h>
-#include <gengraph-lib/algos/algos.h>
+#include <gengraph/util/misc.h>
+#include <gengraph/util/sort.h>
+#include <gengraph/algos/algos.h>
 
 
 color_settings COLOR = {

@@ -3,7 +3,7 @@
 #include "algos.h"
 #include "path_finding.h"
 #include "check.h"
-#include <gengraph-format-lib/format.h>
+#include <gengraph-format/format.h>
 #include <gengraph-cli/settings.h>
 
 

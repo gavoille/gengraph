@@ -2,7 +2,7 @@
 #define GENGRAPH_SETTINGS_H
 
 
-#include <gengraph-lib/graph.h>
+#include <gengraph/graph.h>
 #include "query_test.h"
 
 

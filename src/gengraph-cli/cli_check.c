@@ -1,7 +1,7 @@
 #include "cli_options.h"
-#include <gengraph-lib/graphs/graphs.h>
-#include <gengraph-lib/algos/check.h>
-#include <gengraph-lib/algos/routing_schemes.h>
+#include <gengraph/graphs/graphs.h>
+#include <gengraph/algos/check.h>
+#include <gengraph/algos/routing_schemes.h>
 
 
 // Configuration de base à appliquer pour un algorithme (similaire à GraphConfig dans cli_graphs.c)

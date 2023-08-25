@@ -67,8 +67,8 @@ void Error(int errorCode, ...)
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",
     [GGERR_QUERY_STACK_FULL] =
-      "cette version de l'application ne prend pas en charge l'empilement de plus de "
-      xstr(Q_STACK_LEN) " requêtes de graphes (dépassement avec le paramètre n° %d « ``%s`` »).",
+      "cette version de l'application ne prend pas en charge l'empilement de plus de %d requêtes de graphes "
+      "(dépassement avec le paramètre n° %d « ``%s`` »).",
     [GGERR_PALETTE_TOO_LONG] =
       "nombre de couleurs dans la palette trop important.",
     [GGERR_ARITHMETIC_OVERFLOW] =
@@ -133,18 +133,15 @@ void Error(int errorCode, ...)
       "argument incorrect. Aide sur ``%s`` non trouvée.",
     [GGERR_PARAMETER_HAS_NO_HELP_SECTION] =
       "le paramètre ``%s`` n'a pas de section à son nom. Voici l'aide d'une section supérieure.",
-    [GGERR_NO_GRAPH_IN_MANUAL] =
-      "aucun graphe n'a été trouvé dans le manuel. Veuillez réinstaller l'application.",
     [GGERR_MANUAL_HAS_NO_VERSION_INFO] =
       "impossible de trouver le numéro de version dans le manuel. Veuillez réinstaller l'application.",
   };
-  ioctl(STDERR_FILENO, TIOCGWINSZ, &win_size);
-  parser_buf buf;
-  int pos = 0;
-  pos += sprintf(buf.s + pos, "(!)*'*Erreur :*'*(!) ");
+  Clih_updateWinSize(STDERR_FILENO);
+  Clih_ParserBuf buf;
+  sprintf(buf.s, "(!)*'*Erreur :*'*(!) %s", TAKE_IF_PRESENT(messages, errorCode, messages[GGERR_UNKNOWN_ERROR]));
   va_list argPtr;
   va_start(argPtr, errorCode);
-  pos += vsprintf(buf.s + pos, TAKE_IF_PRESENT(messages, errorCode, messages[GGERR_UNKNOWN_ERROR]), argPtr);
+  vfprintf(stderr, Clih_formatAndWrap(buf.s).s, argPtr);
   va_end(argPtr);
-  fprintf(stderr, "%s\n", cli_preprocess_with_wrap(buf.s).s);
+  fprintf(stderr, "\n");
 }

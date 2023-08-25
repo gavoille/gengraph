@@ -1,5 +1,5 @@
 #include "format.h"
-#include <gengraph-lib/algos/algos.h>
+#include <gengraph/algos/algos.h>
 #include <gengraph-cli/settings.h>
 
 

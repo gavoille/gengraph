@@ -1,6 +1,6 @@
 #include "cli_options.h"
-#include <gengraph-lib/util/sort.h>
-#include <gengraph-lib/xy.h>
+#include <gengraph/util/sort.h>
+#include <gengraph/xy.h>
 #include <clih/clih.h>
 
 
@@ -83,7 +83,7 @@ bool ParseMiscOptions(void)
 
   // Affichage d'informations
   } CASE_ARG("-print") {
-    printf("%s\n", cli_preprocess_with_wrap(NextArg("texte")).s);
+    printf("%s\n", Clih_formatAndWrap(NextArg("texte")).s);
 
   // Réglages pour la génération des graphes
   } CASE_ARG("-seed") {
@@ -236,7 +236,7 @@ bool ParseStackOptions(void)
   } CASE_ARG("-dup") {
     ++CLI.Qcur;
     if (CLI.Qcur >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, CLI.curArgNum, CLI.curArg);
+      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, CLI.curArgNum, CLI.curArg);
     }
     CLI.Qstack[CLI.Qcur] = clone_query(CLI.Qstack[CLI.Qcur - 1]);
     CLI.Qstack[CLI.Qcur]->id = -1;

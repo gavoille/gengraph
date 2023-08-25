@@ -1,7 +1,7 @@
 #include "cli_options.h"
-#include <gengraph-lib/util/math.h>
-#include <gengraph-lib/xy.h>
-#include <gengraph-lib/graphs/graphs.h>
+#include <gengraph/util/math.h>
+#include <gengraph/xy.h>
+#include <gengraph/graphs/graphs.h>
 
 
 // Types de paramètres attendus par les graphes, qui reviennent plusieurs fois

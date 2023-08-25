@@ -1,7 +1,7 @@
 #include "parsing.h"
 
 
-void Clih_printCompletion(FILE * manual, cstring cmd)
+void Clih_printCompletion(FILE * manual, char const * cmd)
 {
   int const maxNbLevels = 10;
   char cmdArgsBufs[maxNbLevels][strlen(cmd) + 1];
@@ -48,7 +48,7 @@ void Clih_printCompletion(FILE * manual, cstring cmd)
     prevCrt = crt;
   }
   cmdArgsBufs[nbReadArgs % maxNbLevels][posInArg] = '\0';
-  cstring cmdArgs[maxNbLevels];
+  char const * cmdArgs[maxNbLevels];
   for (int wordNum = 0; wordNum < maxNbLevels; ++wordNum) {
     cmdArgs[wordNum] = nbReadArgs - wordNum < 1 ? "" : cmdArgsBufs[(nbReadArgs - wordNum) % maxNbLevels];
   }
@@ -58,23 +58,23 @@ void Clih_printCompletion(FILE * manual, cstring cmd)
     return;
   }
 
-  parser_buf line;
+  Clih_ParserBuf line;
   bool done = false;
-  parser_buf foundVar = { "" };
+  Clih_ParserBuf foundVar = { "" };
   for (int depth = (nbReadArgs < maxNbLevels ? nbReadArgs : maxNbLevels) - 1; !done && depth >= 0; --depth) {
     rewind(manual);
-    while (fgets(line.s, BUF_LEN, manual) != NULL) {
-      int heading_level = get_heading_level(line.s);
-      if (heading_level >= 3 && line.s[heading_prefixes_len[heading_level]] != '#') {
-        parser_buf option_buf = replace_all(line.s + heading_prefixes_len[heading_level], &remove_delimiters), option;
-        trim_linefeed(option_buf.s);
-        *get_hint_suffix(option_buf.s) = '\0';
+    while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
+      int headingLevel = getHeadingLevel(line.s);
+      if (headingLevel >= INSTR_FIRST_LEVEL && line.s[headingPrefixesLen[headingLevel]] != '#') {
+        Clih_ParserBuf option_buf = replaceAll(line.s + headingPrefixesLen[headingLevel], &rmDelimsData), option;
+        trimLineFeed(option_buf.s);
+        *getHintSuffix(option_buf.s) = '\0';
         OptionCasesState state = { option_buf.s, option.s };
-        while (get_option_case(&state)) {
-          parser_buf words[depth + 1];
+        while (getOptionCase(&state)) {
+          Clih_ParserBuf words[depth + 1];
           int nbRead = 0, pos = 0, subPos;
           while (nbRead <= depth && nbRead < nbReadArgs && sscanf(option.s + pos, "%s%n", words[nbRead].s, &subPos) == 1) {
-            string varPos = strchr(words[nbRead].s, '<');
+            char * varPos = strchr(words[nbRead].s, '<');
             if (varPos != NULL && nbRead < depth && (nbRead > 0 || varPos > words[nbRead].s)) {
               *varPos = '\0'; // Supprime purement les variables <...> (pas idéal)
             }
@@ -83,14 +83,14 @@ void Clih_printCompletion(FILE * manual, cstring cmd)
           }
           if (nbRead >= depth) {
             int nbEq = 0;
-            while (nbEq < depth && (words[nbEq].s[0] == '\0' || streq(words[nbEq].s, cmdArgs[depth - nbEq]))) {
+            while (nbEq < depth && (words[nbEq].s[0] == '\0' || strcmp(words[nbEq].s, cmdArgs[depth - nbEq]) == 0)) {
               ++nbEq;
             }
             if (nbEq == depth) {
               if (nbRead > depth) { // On est peut-être un paramètre de cette instruction
                 done = true;
                 foundVar.s[0] = '\0';
-                if (streq(words[depth].s, "<fichier>")) {
+                if (strcmp(words[depth].s, "<fichier>") == 0) {
                   // Par exemple après « load » ou « -output », on n'a pas une option mais un nom de fichier
                   printf("- %s\n", cmdArgs[0]);
                 } else if (words[depth].s[0] == '<') {

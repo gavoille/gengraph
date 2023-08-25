@@ -1,7 +1,7 @@
 #include "query_prop.h"
-#include <gengraph-lib/algos/algos.h>
-#include <gengraph-lib/algos/path_finding.h>
-#include <gengraph-lib/query.h>
+#include <gengraph/algos/algos.h>
+#include <gengraph/algos/path_finding.h>
+#include <gengraph/query.h>
 #include "cli_options.h"
 
 

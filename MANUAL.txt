@@ -3035,24 +3035,24 @@ GRAPHES
 
          Il est possible d'utiliser les alias suivants :
 
-         !!! n-alkane n ......... (= alkane normal n)
-             cyclo-alkane n ..... (= alkane cyclo n)
-             iso-alkane n ....... (= alkane iso n)
-             neo-alkane n ....... (= alkane neo n)
-             sec-alkane n ....... (= alkane sec n)
-             tret-alkane n ...... (= alkane tret n)
-             t-methane .......... (= alkane t 1)
-             t-ethane ........... (= alkane t 2)
-             t-propane .......... (= alkane t 3)
-             t-butane ........... (= alkane t 4)
-             t-pentane .......... (= alkane t 5)
-             t-hexane ........... (= alkane t 6)
-             t-heptane .......... (= alkane t 7)
-             t-octane ........... (= alkane t 8)
-             t-nonane ........... (= alkane t 9)
+         !!! n-alkane n ......... (= ''alkane'' normal n)
+             cyclo-alkane n ..... (= ''alkane'' cyclo n)
+             iso-alkane n ....... (= ''alkane'' iso n)
+             neo-alkane n ....... (= ''alkane'' neo n)
+             sec-alkane n ....... (= ''alkane'' sec n)
+             tret-alkane n ...... (= ''alkane'' tret n)
+             t-methane .......... (= ''alkane'' t 1)
+             t-ethane ........... (= ''alkane'' t 2)
+             t-propane .......... (= ''alkane'' t 3)
+             t-butane ........... (= ''alkane'' t 4)
+             t-pentane .......... (= ''alkane'' t 5)
+             t-hexane ........... (= ''alkane'' t 6)
+             t-heptane .......... (= ''alkane'' t 7)
+             t-octane ........... (= ''alkane'' t 8)
+             t-nonane ........... (= ''alkane'' t 9)
 
          Si t=``normal``, le préfixe peut être omis. Par exemple :
-         methane (= ''alkane normal 1''). Étant donné la contrainte
+         ``methane`` (= ``''alkane'' normal 1``). Étant donné la contrainte
          sur n ci-dessus, certains alias ne donnent aucun résultat.
 
 ....  ''icosahedron''

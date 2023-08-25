@@ -26,13 +26,6 @@
 
 #define streq(s1, s2) (strcmp(s1, s2) == 0)
 
-/*
-  Permet d'avoir en chaine de caractères l'expansion d'une macro.
-  Ex : scanf("%" xstr(DMAX) "s", buffer);
-*/
-#define xstr(s) _xstr(s)
-#define _xstr(s) #s
-
 // permet de transformer un seul paramètre de macro en plusieurs
 #define va_args(args) just_va_args args
 #define just_va_args(...) __VA_ARGS__

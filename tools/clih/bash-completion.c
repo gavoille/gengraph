@@ -1,9 +1,10 @@
 #include <clih/clih.h>
 
 #include <ctype.h>
+#include <stdlib.h>
 
 
-int main(int argc, cstring argv[])
+int main(int argc, char const * const argv[])
 {
   if (getenv("COMP_LINE") == NULL || argc <= 1) {
     fprintf(stderr, "Usage: COMP_LINE='gengraph ...' %s <path-to-manual>\n", argv[0]);
@@ -13,7 +14,7 @@ int main(int argc, cstring argv[])
   FILE * manual = fopen(argv[1], "rb");
   if (manual == NULL) exit(EXIT_FAILURE);
 
-  cstring cmd = getenv("COMP_LINE"), cursorPosStr = getenv("COMP_POINT");
+  char const * cmd = getenv("COMP_LINE"), * cursorPosStr = getenv("COMP_POINT");
   int cursorPos = cursorPosStr == NULL ? 0 : atoi(cursorPosStr);
   char cmdBuf[cursorPos + 1];
   if (cursorPosStr != NULL && cmd[cursorPos] != '\0') {
