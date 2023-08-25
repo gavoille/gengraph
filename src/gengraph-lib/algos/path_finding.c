@@ -1,0 +1,639 @@
+#include "path_finding.h"
+#include "../util/misc.h"
+#include <gengraph-cli/settings.h>
+
+
+param_bfs *new_param_bfs(void)
+/*
+  Crée et initialise une structure pour la fontion bfs(). C'est la
+  fonction bfs() qui doit se charger, éventuellement, d'allouer les
+  tableaux P et D (qui sont ici initialisé à NULL). Le tableau D peut
+  être utilisé pour effacer des sommets.
+*/
+{
+  NALLOC(param_bfs,X,1);
+  X->D=X->P=X->file=NULL;
+  X->radius=X->n=X->clean=X->cont=X->tf=0;
+  X->cycle=X->root=X->vmax=X->hmax=-1;
+  return X;
+}
+
+void free_param_bfs(param_bfs* X)
+{
+  if(X==NULL) return;
+  free(X->D);
+  free(X->P);
+  free(X->file);
+  free(X);
+}
+
+param_bfs *bfs(graph const* G, int source, param_bfs* X)
+/*
+  Effectue un parcours en largeur (BFS) d'un graphe G (orienté ou non)
+  depuis le sommet source. Les résultats du parcours (comme les
+  distances à la source, le père, le nombre de sommets parcourus,
+  etc.) sont stockées dans la variable X qui est renvoyée. Si X=NULL,
+  X est d'abord allouée.
+
+  On peut également réaliser un BFS seulement sur un sous-ensemble de
+  sommets (sous-graphe), limiter le parcours à une profondeur donnée
+  (en fixant X->hmax), ou à un nombre de sommets parcourus (en fixant
+  X->vmax). Il est important que la table X->D soient correctement
+  initialisée pour les sommets à parcourir. Les tables X->P et X->file
+  ne sont jamais initialisés. Si elles sont NULL, elles sont
+  simplement allouées. Seules les valeurs des X->n sommets parcourus
+  (ceux dans X->file) sont garanties d'être correctes. À noter que le
+  parcours est lancé depuis la source, même si source est dans T.
+
+  On l'utilise comme ceci:
+
+    param_bfs *X=bfs(G,s,NULL); // BFS depuis le sommet s dans G
+    ... // X->D[u]=distance entre s et u
+    ... // X->P[u]=père de u, ou -1 s'il n'existe pas
+    ... // X->cycle=longueur du plus petit cycle passant par s
+    ... // X->n=nombre de sommets parcourus
+    ... //
+    free_param_bfs(X); // libère la variable crée X
+
+  Pour réaliser un BFS d'un sous-graphe G\T de G (évitant les k
+  sommets du tableau T):
+
+    param_bfs *X=new_param_bfs();   // par défaut X->clean=0
+    ALLOCZ(X->D,G->n,-1);           // alloue X->D et met tout à -1
+    for(i=0;i<k;i++) X->D[T[i]]=-2; // les sommets à enlever doivent être à -2
+    bfs(G,s,X);
+    ... // X->D[u]=distance entre s et u dans G\T
+    ... // X->P[u]=père de u, ou -1 s'il n'existe pas
+    ... // X->cycle=longueur du plus petit cycle dans G\T passant par s
+    ... // X->n=nombre de sommets parcourus dans G
+    ... //
+    free_param_bfs(p);
+
+  Pour faire des appels multiples à bfs() et optimiser le temps total:
+
+    param_bfs *X=new_param_bfs();
+    X->clean=1;  // initialisation complète puis partielle de X->D
+    ...
+    X->vmax=100; // pour parcourir au plus 100 sommets
+    bfs(G,u,X);  // initialise complètement X->D à -1 avant le bfs
+    ...
+    X->hmax=3;   // pour faire un bfs à distance au plus 3 de v
+    bfs(G,v,X);  // X->D sera initialisé en initialisant seulement les sommets
+    ...          // parcourus au bfs() précédant (donc au plus 100 sommets)
+    ...
+    bfs(G,w,X);  // initialisation partielle de X->D
+    ...
+    free_param_bfs(X);
+
+  La complexité est proportionnel au nombre d'arêtes dans la boule des
+  sommets parcourus à condition que X->D ne soit pas NULL, puisque
+  sinon une initialisation de X->D en O(n) sera effectuée. C'est un
+  point important si on lance plusieurs BFS partiels à partir de
+  sommets d'un même graphe. Pour être efficace il faut, à partir du 2e
+  bfs, rétablir X->D[u]=-1 pour tous les sommets u de la X->file. On
+  peut le réaliser en mettant X->clean=1. La complexité pour chaque
+  appel (à part le premier qui initialise complètement X->D à -1)
+  reste en le nombre d'arêtes de la boule des sommets parcourus.
+
+  ALGORITHME:
+  - prendre le sommet u en tête de file
+  - pour tout ses voisins v non marqués:
+    - enfiler v
+    - marquer v
+
+  Si D<>NULL, alors D n'est pas initialisé (sauf si clean>0). Dans ce
+  cas, il faut que D[u]=-1 pour tout sommet u, sauf pour les sommets
+  que l'on souhaite ne pas visiter où il faut D[u]<>-1 (typiquement,
+  D[u]=-2). On peut initialiser partiellement ou complètement D avec
+  clean=1 ou clean=2.
+
+  Pour déterminer X->cycle, on calcule la longueur L du tout premier
+  cycle crée. On remarque que X->cycle peut être L ou L-1.  Il est L-1
+  si plus tard on rencontre deux sommets voisins sur ce même niveau.
+*/
+{
+  int const n=G->n;
+  if((source<0)||(source>=n)) FatalError(GGERR_NONEXISTING_VERTEX_DFS_BFS); // au cas où
+  int i,u,v,d,ff,tf,h;
+
+  if(X==NULL) X=new_param_bfs(); // NB: X->n=X->clean=0, X->P=X->file=NULL
+  if(X->P==NULL) ALLOC(X->P,n); // alloue tableau si P==NULL
+  if(X->file==NULL) ALLOC(X->file,n); // alloue la file
+
+  if(X->D==NULL) ALLOCZ(X->D,n,-1); // alloue et initialise D en O(n)
+  else{ // initialisation partielle ou pas de D
+    if(X->cont<2){
+      if(X->clean==1) for(u=0;u<n;u++) X->D[u]=-1; // initialisation complète, et les -2 ???
+      if(X->clean==2) for(i=0;i<X->n;i++) X->D[X->file[i]]=-1; // initialisation partielle
+    }
+  }
+  if(X->clean==1) X->clean=2; // la prochaine fois, initialisation partielle de X->D
+
+  if(X->cont==2){
+    tf=X->tf;
+    ff=X->n;
+  }else{
+    tf=0; // tf=tête de file, pointe sur la tête
+    ff=0; // ff=fin de file, pointe sur prochain élément libre
+    if(X->cont==1) X->cont=2; // la prochaine fois on continue
+    X->root=source; // la racine est la source
+    X->P[source]=-1; // pas de père pour la source
+    X->D[source]=0; // distance=0 pour la source
+    X->file[ff++]=source; // enfile le 1er sommet (=source), même s'il est supprimé
+    X->cycle=(G->sym)? n+1 : 0; // X->cycle non défini (=0) si G orienté
+  }
+
+  int const hmax=(X->hmax==-1)? n : X->hmax; // si X->hmax non défini
+  int const vmax=(X->vmax==-1)? n : X->vmax; // si X->vmax non défini
+  h=(G->sym)? 1+(X->cycle/2) : 0;  /* h=hauteur à partir de laquelle le plus court
+                                        cycle ne peut plus apparaître */
+
+  while(tf<ff){
+    u=X->file[tf]; // défile la tête de file
+    if(X->D[u]>=hmax) break; /* fin si on a atteint une hauteur >=
+                                hmax. Dans ce cas, tous ceux de
+                                hauteur <= hmax on été enfilés. */
+    tf++;
+    for(i=0,d=G->d[u];i<d;i++){ // pour tout voisin v de u
+      v=G->L[u][i];
+      if(X->D[v]==-1){ // si v voisin non marqué, si =-2 on saute le sommet
+        X->P[v]=u; // le père de v est u
+        X->D[v]=X->D[u]+1; // hauteur(v)=1+hauteur(père(v))
+        X->file[ff++]=v; // enfile v
+        if(ff>vmax){ tf=ff; i=d; } // fin si parcouru vmax sommets
+      }else // si v a déjà été visité ou s'il doit ne pas être visité (=-2)
+        if((X->D[u]<h)&&(v!=X->P[u])&&(X->D[v]!=-2)){ // sinon X->cycle ne peut plus être améliorée
+          h=X->D[u]+1; // pas au delà de X->D[u]
+          X->cycle=min(X->cycle,h+X->D[v]);
+        }
+    }
+  }
+
+  if(X->cycle>n) X->cycle=-1; // si > n, alors pas trouvé de cycle -> -1
+  X->n=ff;  // nb de sommets parcourus
+  X->tf=tf; // nb de sommets parcourus dont les voisins ont été enfilés
+  X->radius=X->D[u]; // hauteur du dernier sommet défilé (le plus éloigné)
+
+  /* c'est une mauvaise idée de faire ici un REALLOC(X->file,ff)
+     car lors d'appels suivants avec la même structure, X->file n'aura
+     plus la bonne taille ! */
+
+  return X;
+}
+
+
+param_dfs *new_param_dfs(int n)
+/*
+  Attention ! le tableau X->C n'est pas alloué par cette fonction,
+  même si n>0. Cela doit être fait par l'utilisateur.
+*/
+{
+  NALLOCO(param_dfs,X,{});
+  if(n>0){
+    // X->C est alloué par l'utilisateur ou par dfs()
+    ALLOC(X->P,n);
+    ALLOC(X->R,n);
+    ALLOC(X->A,n);
+    ALLOC(X->d,n);
+    ALLOC(X->H,n);
+  }
+  return X;
+}
+
+void free_param_dfs(param_dfs* X)
+{
+  if(X==NULL) return;
+  free(X->C);
+  free(X->P);
+  free(X->R);
+  free(X->A);
+  free(X->d);
+  free(X->H);
+  free(X);
+}
+
+param_dfs *dfs(graph const* G, int source, param_dfs *X)
+/*
+  Effectue un parcours en profondeur de toutes les composantes
+  connexes du graphe G depuis le sommet source, avec la date de
+  première visite. Version non récursive. On détermine également tous
+  les sommets d'articulations (voir la définition de param_dfs pour
+  lire le résultat), ainsi que les composantes connexes. On l'utilise
+  comme suit:
+
+  param_dfs *p=dfs(G,s,NULL); // DFS dans G depuis s
+  ...
+  free_param_dfs(p);
+
+  ou alors, pour un DFS dans G évitant les sommets de T:
+
+  param_dfs *p=new_param_dfs(G->n);
+  ALLOCZ(p->C,G->n,-1);
+  for(i=0;i<G->n;i++) p->C[T[i]]=-2;
+  dfs(G,s,p);
+  ...
+  free_param_dfs(p);
+
+  Si p->C[u]=-2, alors le sommet u n'est pas parcouru (il est
+  virtuellement supprimé de G). Les autres sommets v (non supprimés)
+  doivent avoir p->C[v]=-1. Si p->C==NULL (par défaut), alors ce
+  tableau est alloué et initialisé à -1. Il sera libéré par
+  free_param_dfs(p).
+
+
+  Pour lister les sommets dans l'ordre du parcours dfs, il suffit de
+  faire:
+
+  param_dfs *p=dfs(G,s,NULL); // DFS dans G depuis s
+  NALLOC(int,order,G->n); // order[t]=u ssi dfs[u]=t
+  for(u=0;u<G->n;u++) order[p->d[u]]=u;
+  free(order);
+
+  for(t=0;t<G->n;t++){
+     u=order[t];
+     ...; // traitement des sommets u dans l'ordre dfs
+  }
+  free_param_dfs(p);
+*/
+{
+  if(G==NULL) return NULL;
+  int const n=G->n;
+  if((source<0)||(source>=n)) FatalError(GGERR_NONEXISTING_VERTEX_DFS_BFS); // au cas où
+
+  int u,i,d,v,k,t,r=0;
+  int tete,nc,na,b;
+
+  if(X==NULL){ r=1; X=new_param_dfs(n); }
+  if(X->C==NULL) ALLOCZ(X->C,n,-1);
+  for(i=0;i<n;i++) X->A[i]=0;
+
+  nc=na=0;
+  NALLOC(int,pile,n);  // pile
+  NALLOC(int,next,n);  // next[u]=prochain voisin de u à visiter
+  NALLOC(int,level,n); // level[u]=...
+  t=tete=-1;
+
+  for(k=0;k<n;k++,source=(source+1)%n)
+    // on essaye tous les sommets à partir de source
+    if(X->C[source]==-1){ // si ==-2 ou >=0 alors on saute le sommet
+      pile[++tete]=source;
+      next[source]=0; // premier voisin à visiter
+      X->P[source]=-1;
+      X->H[source]=0;
+      X->R[nc]=source;
+
+      while(tete>=0){ // tant que la pile n'est pas vide
+        u=pile[tete]; // u=sommet courant
+        i=next[u]; // indice du prochain voisin de u à visiter
+        if(i==0){
+          X->C[u]=nc; // couleur de la composante courante
+          level[u]=X->d[u]=++t; // date de début de visite
+        }
+        d=G->d[u]; // degré de u
+        b=1; // sentiennelle pour savoir si on a trouvé un v
+        while(i<d){ // on cherche le prochain voisin v de u non visité
+          v=G->L[u][i++]; // pour tous les voisins v de u
+          if(X->C[v]==-1){ // si v n'a jamais été visité
+            if((u==source)&&(t>X->d[u])&&(!X->A[u])) na++,X->A[u]=1; // u=cut-vertex
+            X->P[v]=u; // père(v)=u
+            X->H[v]=X->H[u]+1; // mise à jour de la profondeur
+            pile[++tete]=v; // on empile v
+            next[v]=b=0; // le prochain voisin de v à visiter
+            next[u]=i; // le prochain voisin de u à visiter
+            break;
+          } else // v existe et a déjà été visité
+            if((X->C[v]>=0)&&(v!=X->P[u])) // si (u,v) est un arc de retour
+              level[u]=min(level[u],X->d[v]);
+        }
+        if(b){ --tete; // il n'y a plus de voisin v: on dépile u pour toujours
+          if((v=(X->P[u]))>=0){ // si u n'est pas une racine, il a un père v
+            level[v]=min(level[v],level[u]); // met à jour level du père de u
+            if((v!=source)&&(level[u]>=X->d[v])&&(!X->A[v])) na++,X->A[v]=1; // v=cut-vertex
+          }
+        }
+      } // fin du while(i<d)
+
+      nc++; // ici nc=nb de composantes visitées
+    }
+
+  X->nc=nc;
+  X->na=na;
+  free(pile);
+  free(next);
+  free(level);
+
+  /* on réduit le tableau ->R au minimum que si dfs() l'a
+     alloué. Sinon, il ne faut pas toucher aux pointeurs de X */
+  if(r) REALLOC(X->R,nc);
+
+  return X;
+}
+
+
+param_bellman *new_param_bellman(int n)
+{
+  NALLOC(param_bellman,p,1);
+  p->n=n;
+  p->source=-1;
+  p->parent=p->file=p->mark=NULL;
+  p->dist=NULL; // type double* incompatible avec int*
+  p->multiple=0; // valeurs par défaut
+  if(n>0){
+    ALLOC(p->parent,n);
+    ALLOC(p->dist,n);
+    ALLOC(p->file,n);
+    ALLOC(p->mark,n);
+  }
+  return p;
+}
+
+void free_param_bellman(param_bellman* p)
+{
+  if(p){
+    free(p->parent);
+    free(p->dist);
+    free(p->file);
+    free(p->mark);
+    free(p);
+  }
+  return;
+}
+
+int InitWeights(graph* G, int code)
+/*
+  Initialise le poids des arcs du graphe G, c'est-à-dire le tableau
+  G->W, qui est éventuellement alloué. L'initialisation dépend de code
+  (cf. l'enum IW_xxx). Retourne 1 ssi tout s'est bien passé, 0 sinon.
+*/
+{
+  if(G==NULL) return 0;
+  if(code==IWPOS) code=(SETT.pos)? IW_GEO : IW_UNW;
+  if((code==IW_GEO)&&(G->pos==NULL)) return 0;
+
+  int const n=G->n;
+  int u,v,i,d;
+  if(G->W==NULL) ALLOC0(G->W,n);
+
+  // parcourt tous les arcs de G
+  for(u=0;u<n;u++){
+    d=G->d[u];
+    free(G->W[u]);
+    ALLOC(G->W[u],d);
+    for(i=0;i<d;i++){
+      v=G->L[u][i];
+      switch(code){
+      case IW_GEO: G->W[u][i]=hypot(G->pos[u].x-G->pos[v].x,G->pos[u].y-G->pos[v].y); break;
+      case IW_UNW: G->W[u][i]=1; break;
+      case IW_R01: G->W[u][i]=RAND01(); break;
+      default: assert(false);
+      }
+    }
+  }
+
+  return 1;
+}
+
+double MinPositiveWeight(graph const* G)
+/*
+  Calcule le plus petit poids du graphe strictement positif.
+  Renvoie 0 s'il n'existe pas. TODO: On devrait tenir compte des
+  sommets éteints?
+*/
+{
+  double w,wmin=INFINITY;
+  int const n=G->n;
+  for(int u=0;u<n;u++){ // pour tous les sommets u faire
+    int d=G->d[u]; // d=deg(u)
+    for(int i=0;i<d;i++){ // pour les d voisins de u
+      w=G->W[u][i];
+      if(wmin>w && w>0) wmin=w;
+    }
+  }
+  if(wmin==INFINITY) wmin=0;
+  return wmin;
+}
+
+param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
+/*
+  Calcule les distances du sommet source à tous les autres de G selon
+  l'algorithme de Bellman-Ford. La complexité est O(nm) dans le pire
+  des cas, mais cette variante, inspirée de Sedgewick & Wayne avec une
+  file (voir [SW11b]) est O(n+m) en pratique. On peut même accélérer
+  le calcul en se basant sur un appel précédent sur le même graphe
+  mais une racine différente à condition que les distances soient
+  symétriques. Il faut alors mettre p->multiple=1 (qui après le
+  premier appel passe à 2). Ne tient pas compte des sommets éteints.
+
+  https://algs4.cs.princeton.edu/code/
+  https://algs4.cs.princeton.edu/44sp/BellmanFordSP.java.html
+
+  Renvoie le résultat dans la variable p et est aussi allouée et
+  renvoyée si p=NULL. Le résultat est deux tableaux: p->parent et
+  p->dist. Il permet d'avoir des poids négatifs sur les arcs,
+  cependant il ne doit pas avoir de cycle absorbant sinon le programme
+  boucle car il n'y a pas de détection.
+
+  Principe
+  --------
+
+  Classiquement, l'algorithme Bellman-Ford est le suivant:
+
+  1) Initialiser les tableaux dist[] et parent[]
+
+  2) Répéter n-1 fois:
+       Pour tout les arcs (u,v) de G:
+          relax(u,v)
+
+  où relax(u,v) correspond à:
+   si dist[u]+w(u,v)<dist[v], alors:
+   - dist[v]=dist[u]+w(u,v)
+   - parent[v]=u
+
+  La variante implémentée ici consiste à traiter uniquement les
+  sommets v qui ont mené à une relaxation (u,v), c'est-à-dire aux
+  sommets dont la distance a diminué, et ainsi d'éviter de répéter
+  n-1 fois la relaxation de tous les arcs. Les sommets à traiter sont
+  gérés par une file. Les sommets dans la file sont marqués ce qui
+  permet de n'ajouter que les sommets qui ne sont pas eux-mêmes à
+  traiter.
+
+  Utilisations multiples
+  ----------------------
+
+  L'algorithme peut être accéléré si un appel sur le même graphe a
+  déjà eut lieu, depuis une autre source. L'idée est que si l'on
+  dispose d'une "bonne" borne supérieure lors de l'initialisation de
+  dist[], alors le nombre de sommets à traiter sera réduit. Par défaut
+  p->multiple=0 ce qui conduit au comportement normal (sans appel
+  multiple) avec une initialisation complète des tableaux p->dist[],
+  p->parent[] et p->mark[]. Si p->multiple=1, alors on effectue aussi
+  l'initialisation normale mais on passe ensuite à p->multiple=2. Si
+  p->multiple=2, alors p->dist[] et p->parent[] sont alors mises à
+  jour. Il faut cependant faire très attention de ne pas mettre une
+  mise à jour trop basse des distances. Par exemple si la nouvelle
+  source est de degré 1, la nouvelle distance à son voisin sera, après
+  la mise jour, exacte. La boucle while s'arêtera après avoir visité
+  le voisin de la source, sans propager les relax() et traiter ce
+  voisin comme il se doit, ce qui est incorrect. De manière générale
+  le problème survient si la nouvelle source est séparée d'une partie
+  du graphe par un ensemble de sommets dont les distances mises à jour
+  se trouvent être exactes. La propagation des relax() ne se fera pas
+  dans une partie du graphe. Pour y remédier, il faut légèrement
+  surestimer ces distances. On ajoute alors aux distances la valeur du
+  plus petit poids strictement positif et 0 si tous les poids étaient
+  nuls ou négatifs.
+
+  Le surcoût en temps est O(n) pour la mise à jour de la
+  distance. Pour la mise à jour de la forêt cela coûte le nombre
+  d'arcs du plus court chemin entre les deux sources. Le gain est donc
+  appréciable pour de multiples appels à Bellman_Ford(), comme pour le
+  calcul du stretch de graphes géométriques par exemple.
+
+  Exemple d'utilisations multiples:
+
+    param_bellman *p=new_param_bellman(n); // par défaut p->multiple=0
+    p->multiple=1; // pour appels multiples
+
+    for(s=...){ // pour différentes sources s
+      Bellman_Ford(G,s,p);
+      // traitement du résultat p
+      ...;
+      }
+    free_param_bellman(p);
+
+  Plus précisément, lors de l'initialisation, on réoriente les arcs
+  allant de source à p->source, ce qui a pour effet de former une
+  forêt dont la nouvelle racine est source (et non plus p->source).
+  Les distances sont mises à jour en tenant compte de la distance
+  p->dist[source]. Pour être correct il faut que le chemin de
+  p->source à source soit de même coût que le chemin inverse de source
+  à q->source, ce qui est le cas si le graphe est symétrique. Rien
+  n'est recalculé si source=p->source.
+
+  Pour la mise à jour des distances, on commence par ajouter à tous
+  les sommets w0+wmin, soit la distance w0=p->dist[source] entre
+  l'ancienne et la nouvelle source qu'on surestime avec le poids
+  minimum wmin qui est >0. En effet, la distance à v par rapport à la
+  nouvelle source est au plus la distance par rapport à l'ancienne
+  distance + la distance entre les sources (w0).
+
+  La surestimation par wmin fait qu'aucune distance n'est exacte ce
+  qui va bien propager les relax() à tout le graphe. Pour les
+  distances des sommets v du chemin de la nouvelle source à
+  l'ancienne, on fait comme ceci: soit dv la distance d'origine entre
+  ancienne source et v, c'est p->dist[v] avant toute modification. La
+  distance exacte depuis la nouvelle source est: w0 - dv. Il faut donc
+  mettre à jour avec: p->dist[v] = w0 - dv + wmin pour avoir une
+  légère surestimation de la distance. Comme entre-temps on a posé
+  p->dist[v] += (w0+wmin), on a dv = p->dist[v] - (w0+wmin). Au final,
+  il faut donc poser:
+
+     p->dist[v] = w0 - dv + wmin
+                = w0 - (p->dist[v]-(w0+wmin)) + wmin
+                = 2(w0+wmin) - p->dist[v].
+
+  NB: À la fin de la boucle while, tous les sommets de la composante
+  connexe ont été traité et donc plus aucun sommet n'est dans la
+  file. Donc mark[u]=1 pour tous les u, ce qui correspond à
+  l'initialisation normale. On a donc pas besoin de s'en occuper de
+  son initialisation pour les appels multiples.
+*/
+{
+  if(G==NULL) return NULL;
+  if(G->W==NULL) return NULL;
+  int const n=G->n;
+  if((source<0)||(source>=n)) return NULL;
+  if(p==NULL) p=new_param_bellman(n);
+
+  int u,v,i,front,back,d;
+  double w;
+
+  /* initialisations */
+
+  if(p->multiple<2){ // initialisations standard
+    for(u=0;u<n;u++){
+      p->dist[u]=INFINITY; // +∞
+      p->parent[u]=-1; // pères non définis, y compris pour la source
+      p->mark[u]=1; // mark[u]=0 ssi u est dans la file
+    }
+    if(p->multiple==1){ // si appels multiples
+      p->multiple=2; // pour les appels suivants
+      p->wmin=MinPositiveWeight(G); // calcule wmin, +petit poids>0 s'il existe
+    }
+  }else{ // initialisations pour appels multiples
+    if(source==p->source) return p; // ne devrait pas arriver
+    // mise à jour des distances en tenant compte de la nouvelle racine
+    w=p->dist[source]+p->wmin; // distance entre ancienne et nouvelle source + wmin
+    for(u=0;u<n;u++) p->dist[u] += w; // borne sup sur la distance
+    // changement de racine de l'arbre: p->source vers source
+    u=source; // source<>p->source
+    v=p->parent[u]; // donc ici v<>-1
+    w *= 2; // voir explications ci-dessus
+    while(v>=0){
+      i=p->parent[v]; // sauve parent[v], existe si v>=0
+      p->parent[v]=u; // change parent[v]
+      p->dist[v]=w-p->dist[v]; // distance de v à la nouvelle source + wmin
+      u=v;
+      v=i;
+    }
+  }
+
+  p->source=source; // mémorise la source
+  p->dist[source]=0; // distance nulle pour la source
+  p->parent[source]=-1; // la source n'a pas de parent
+  if(n==1) return p; // fin dans ce cas, p->mark est correct
+
+  front=back=0; // indices pour la file: front=lecture, back=écriture
+  p->file[back++]=source; // empile la source dans la file. NB: n>1=back
+  p->mark[source]=0; // source est dans la file
+
+  while(front!=back){ // tant qu'il y a des sommets à traiter
+    u=p->file[front++]; if(front==n) front=0; // défile u
+    p->mark[u]=1; // u n'est plus dans la file
+    d=G->d[u]; // d=degré de u
+    for(i=0;i<d;i++){ // pour tous les voisins v de u
+      v=G->L[u][i]; // ici: si v est éteint, il faut le sauter
+      w=p->dist[u]+G->W[u][i];
+      if(w<p->dist[v]){ // relax(u,v)
+        p->parent[v]=u;
+        p->dist[v]=w;
+        if(p->mark[v]){ // enfiler v s'il n'y est pas
+          p->file[back++]=v; if(back==n) back=0;
+          p->mark[v]=0; // v est dans la file
+        }
+      }
+    }
+  }
+
+  return p;
+}
+
+
+/*
+  À faire (TODO) : algorithme A* (incluant Dijkstra) et l'implémentation du
+  tas paresseux avec un tas binaire
+
+  Dijkstra(G,W,s):
+
+  1. Init(G,s)
+  2. S={}
+  3. Q=V(G)
+  4. while Q<>{}
+  5.  do u=Extract-Min(Q)
+  6.     S=S u {u}
+  7.     for each v in Adj[u]: Relax(u,v,W)
+
+  Init(G,s):
+  1. for each vertex v in V(G):
+  2.   do d[v]=+∞
+  3.      pi[v]=NULL
+  4. d[s]=0
+
+  Relax(u,v,W):
+  1. if d[v]>d[u]+W[u,v]
+  2.   then d[v]=d[u]+W[u,v]
+  3.        pi[v]=u
+
+  Extract-Min(Q):
+  extract vertex u with smallest d[v]
+*/

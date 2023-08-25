@@ -76,7 +76,7 @@ DEBUGGER="lldb -o" ./gengraph.sh backtrace <ce qui fait planter>...
 ### Tester la complétion pour Bash
 
 ```
-source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt ./gengraph.sh
+source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MANUAL.txt ./gengraph.sh
 ```
 
 Le dernier paramètre est le nom de la commande pour laquelle la

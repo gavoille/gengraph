@@ -6,7 +6,7 @@ DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
 
 DEPPROG := _build/tools/dependencies
 CWARNINGS := -Wall -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-format-overflow -Wno-format-extra-args -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
-CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags`
+CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS := -lm `$(DEPPROG) --libs`
 
@@ -40,7 +40,7 @@ shEsc = $(1)='$(subst ','\'',$($(1)))'
 
 .SILENT:
 
-all: release doc-html _build/tools/bash-completion
+all: release doc-html _build/tools/clih/bash-completion
 
 release debug: bin
 bin: $(BINDIR)/gengraph $(MANUAL:%=$(BINDIR)/%)
@@ -72,7 +72,7 @@ $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo "Copying $<..."
 	cp -f $< $@
 
-_build/gengraph.html: _build/tools/generate-html-manual tools/manual-template.html $(MANUAL) | _build/
+_build/gengraph.html: _build/tools/clih/generate-html-manual tools/clih/manual-template.html $(MANUAL) | _build/
 	echo "Generating $@..."
 	./$^ > $@
 
@@ -87,13 +87,15 @@ _build/gengraph.pdf: _build/gengraph_base.pdf
 
 $(DEPPROG): CFLAGS := -std=gnu11 -O2 -Wall
 $(DEPPROG): LDLIBS :=
-_build/tools/generate-html-manual _build/tools/bash-completion: CFLAGS += -iquote src
-_build/tools/generate-html-manual _build/tools/bash-completion: $(OBJDIR)/manual_parsing.o
+_build/tools/clih/%: CFLAGS += -iquote src
+_build/tools/clih/%: tools/clih/%.c $(OBJDIR)/clih/parsing.o $(OBJDIR)/clih/html_manual.o $(OBJDIR)/clih/completion.o | _build/tools/clih/
+	echo "Compiling $@... Command is: $(LINK.c) $^ $(LDLIBS) -o $@"
+	$(LINK.c) $^ $(LDLIBS) -o $@
 _build/tools/%: tools/%.c | _build/tools/
 	echo "Compiling $@... Command is: $(LINK.c) $^ $(LDLIBS) -o $@"
 	$(LINK.c) $^ $(LDLIBS) -o $@
 
-$(BINDIR)/ _build/tools/ $(OBJDIR)/ _build/obj/deps/ $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/):
+$(BINDIR)/ _build/tools/ _build/tools/clih/ $(OBJDIR)/ _build/obj/deps/ $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/):
 	echo "Creating directory $@..."
 	mkdir -p $@
 
@@ -170,7 +172,7 @@ install: all
 				char const * PATH_TO_ROOT = \"$$esc_pathToRoot\",
 				* BIN_PATH = \"$$esc_binPath\", * DATA_PATH = \"$$esc_dataPath\", * DOC_PATH = \"$$esc_docPath\";
 				bool PATHS_ARE_RELATIVE = $(if $(portable_install),true,false);" |
-				$(LINK.c) $(filter-out $(OBJDIR)/config.o,$(OBJ)) -x c - $(LDLIBS) -o "$$DESTDIR$$binpath"
+				$(LINK.c) $(filter-out $(OBJDIR)/gengraph-cli/config.o,$(OBJ)) -x c - $(LDLIBS) -o "$$DESTDIR$$binpath"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$DESTDIR$$ourdatadir" &&
 			cp $(MANUAL) "$$DESTDIR$$ourdatadir"
@@ -179,8 +181,8 @@ install: all
 		if [ "$(if $(filter bash,$(completion)),yes)" ]; then
 			folder="$$DESTDIR$$datarootdir/bash-completion"
 			mkdir -p "$$folder/completions" "$$folder/helpers"
-			cp _build/tools/bash-completion "$$folder/helpers/gengraph"
-			cp tools/bash-completion.sh "$$folder/completions/gengraph"
+			cp _build/tools/clih/bash-completion "$$folder/helpers/gengraph"
+			cp tools/clih/bash-completion.sh "$$folder/completions/gengraph"
 			echo >> "$$folder/completions/gengraph" "_GENGRAPH_COMPLETE_HELPER='$$folder/helpers/gengraph'"
 			echo >> "$$folder/completions/gengraph" "_GENGRAPH_MANUAL='$$DESTDIR$$ourdatadir/MANUAL.txt'"
 		fi

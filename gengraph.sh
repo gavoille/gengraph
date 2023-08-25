@@ -4,20 +4,23 @@ cd `dirname "$0"`
 MAKE=make
 command -v gmake > /dev/null && MAKE=gmake
 
+merge() {
+  (echo "$2-- $1"; echo) >& 3
+  cat "$1" >& 3
+  (echo; echo) >& 3
+}
+
 case "$1" in
   merge)
-	  echo "Merging src/*.h, src/*.c, src/*/*.h, src/*/*.c, tools/*.c, MANUAL.txt, CHANGELOG.txt, into gengraph.c..."
+	  echo "Merging src/**.h, src/**.c, MANUAL.txt, CHANGELOG.txt, into gengraph.c..."
 	  exec 3> gengraph.c
-	  for file in src/*.h src/*.c src/*/*.h src/*/*.c tools/bash-completion.c tools/generate-html-manual.c; do
-		  (echo "/////-- $file"; echo) >& 3
-		  cat "$file" >& 3
-		  (echo; echo) >& 3
-	  done
+	  for folder in src/gengraph-lib src/gengraph-format-lib src/clih src/gengraph-cli; do
+	    for file in `find $folder -name '*.h' | sort` `find $folder -name '*.c' | sort`; do
+		    merge "$file" "/////"
+	    done
+    done
 	  for file in MANUAL.txt CHANGELOG.txt; do
-		  echo "/*****-- $file" >& 3
-		  echo >& 3
-		  cat "$file" >& 3
-		  (echo; echo) >& 3
+	    merge "$file" "/*****"
 	  done
 	  echo "--*****/" >& 3
 	  exec 3>& -

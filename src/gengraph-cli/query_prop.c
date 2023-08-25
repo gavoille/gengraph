@@ -1,0 +1,196 @@
+#include "query_prop.h"
+#include <gengraph-lib/algos/algos.h>
+#include <gengraph-lib/algos/path_finding.h>
+#include <gengraph-lib/query.h>
+#include "cli_options.h"
+
+
+static int qprop_stack(query * Q)
+{ return CLI.Qcur; }
+
+
+static int qprop_id(query * Q)
+{ return Q->id; }
+
+
+static int qprop_order(query * Q)
+{
+  GenQueryGraph(Q);
+  return Q->G->n;
+}
+
+
+static int qprop_size(query * Q)
+{
+  GenQueryGraph(Q);
+  return CountEdges(Q->G);
+}
+
+
+static int qprop_cc(query * Q)
+{
+  GenQueryGraph(Q);
+  param_dfs * p = dfs(Q->G, 0, NULL);
+  int nbCC = p->nc;
+  free_param_dfs(p);
+  return nbCC;
+}
+
+
+static int qprop_degmin(query * Q)
+{
+  GenQueryGraph(Q);
+  return ExtremeDegree(Q->G, false);
+}
+
+
+static int qprop_degmax(query * Q)
+{
+  GenQueryGraph(Q);
+  return ExtremeDegree(Q->G, true);
+}
+
+
+static int qprop_radius(query * Q)
+{
+  GenQueryGraph(Q);
+  int const n = Q->G->n;
+  int x = n - 1;
+  param_bfs * p = new_param_bfs();
+  p->clean = 1;
+  for (int u = 0; u < n; ++u) {
+    bfs(Q->G, u, p);
+    if (p->n < n) { x = -1; break; } // non connexe
+    x = min(x, p->radius);
+  }
+  free_param_bfs(p);
+  return x;
+}
+
+
+static int qprop_diameter(query * Q)
+{
+  GenQueryGraph(Q);
+  int const n = Q->G->n;
+  int x = -1;
+  // FIXME : peut-on faire pareil que radius et girth avec clean ?
+  for (int u = 0; u < n; ++u) {
+    param_bfs * p = bfs(Q->G, u, NULL);
+    x = max(x, p->radius);
+    int pn = p->n;
+    free_param_bfs(p);
+    if (pn < n) return -1; // non connexe
+  }
+  return x;
+}
+
+
+static int qprop_degenerate(query * Q)
+{
+  GenQueryGraph(Q);
+  int x;
+  free(Prune(Q->G, &x, 0));
+  return x;
+}
+
+
+static int qprop_gcolor(query * Q)
+{
+  GenQueryGraph(Q);
+  int * T = Prune(Q->G, NULL, 0);
+  int * C = GreedyColor(Q->G, T);
+  free(T);
+  free(C);
+  return 1 + Q->G->int1;
+}
+
+
+static int qprop_cutvertex(query * Q)
+{
+  GenQueryGraph(Q);
+  param_dfs * p = dfs(Q->G, 0, NULL);
+  int x = p->na;
+  free_param_dfs(p);
+  return x;
+}
+
+
+static int qprop_girth(query * Q)
+{
+  GenQueryGraph(Q);
+  int const n = Q->G->n;
+  int x = 1 + n;
+  param_bfs * p = new_param_bfs();
+  p->clean = 1;
+  for (int u = 0; u < n; ++u) {
+    bfs(Q->G, u, p);
+    if (p->cycle > 0) x = min(x, p->cycle);
+  }
+  free_param_bfs(p);
+  if (x > n) x = -1; // aucun cycle trouvé
+  return x;
+}
+
+
+static int qprop_hyper(query * Q)
+{
+  GenQueryGraph(Q);
+  int const n=Q->G->n;
+  NALLOC(int*,D,n);
+
+  // calcule la matrice de distance D[][]
+  for(int u=0;u<n;u++){
+    param_bfs *p=bfs(Q->G,u,NULL); // Dijkstra
+    if(p->n<n){ // remplace -1 par +∞
+      for(int v=0;v<n;v++) if(p->D[v]<0) p->D[v]=INT_MAX;
+    }
+    D[u]=p->D;
+    p->D=NULL; // évite la désallocation
+    free_param_bfs(p);
+  }
+
+  int h=0;
+  // pour tous les quadruplets {u,v,x,y}
+  for(int u=0;u<n;u++)
+    for(int v=u+1;v<n;v++)
+      for(int x=v+1;x<n;x++)
+        for(int y=x+1;y<n;y++){
+          int d1=D[u][v]+D[x][y],
+            d2=D[u][x]+D[v][y],
+            d3=D[u][y]+D[v][x];
+          if(d1<d2) SWAP(d1,d2);
+          if(d1<d3) SWAP(d1,d3);
+          if(d2<d3) d2=d3; // on se fiche de d3
+          if(d1-d2>h) h=d1-d2;
+        }
+
+  FREE2(D,n); // efface la matrice de distances
+  if(h==INT_MAX) h=-1; // cela ne peut jamais arriver (TODO : pas clair, assert() ?)
+  return h;
+}
+
+
+static int qprop_tw(query * Q)
+{
+  GenQueryGraph(Q);
+  return Treewidth(Q->G, 1);
+}
+
+
+static int qprop_clique(query * Q)
+{
+  GenQueryGraph(Q);
+  int * C = MaximumClique(Q->G), z = 0;
+  while (C[z] >= 0) ++z;
+  free(C);
+  return z;
+}
+
+
+#define PROP(prop) { #prop, &qprop_##prop }
+
+qprop_t const QPROPS[] = {
+    PROP(stack), PROP(id), PROP(order), PROP(size), PROP(cc), PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter),
+    PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &qprop_cutvertex }, PROP(tw), PROP(hyper), PROP(clique),
+    {} // élément vide pour détecter la fin
+  };

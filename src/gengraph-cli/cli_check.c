@@ -1,0 +1,252 @@
+#include "cli_options.h"
+#include <gengraph-lib/graphs/graphs.h>
+#include <gengraph-lib/algos/check.h>
+#include <gengraph-lib/algos/routing_schemes.h>
+
+
+// Configuration de base à appliquer pour un algorithme (similaire à GraphConfig dans cli_graphs.c)
+typedef struct {
+  int value, nbInts, nbGraphs;
+  bool noOutput;
+} CheckConfig;
+
+
+static void ParseRoutingArgs(void)
+{
+  NextArg("schéma");
+
+  if (streq(CLI.curArg, "hash")) {
+    CHECK.hash = StrPosIn(NextArg("h"),
+        { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
+    if (CHECK.hash < 0) {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", CLI.curArg); // option après "hash" non trouvée
+    }
+    NextArg("schéma");
+  }
+
+  SCENARIO.mode = SC_NONE; // par défaut aucun scénario
+  SCENARIO.dist = 1; // par défaut on stocke les distances
+  if (streq(CLI.curArg, "scenario")) {
+    NextArg("s");
+    if (streq(CLI.curArg, "nomem")) {
+      SCENARIO.dist = 0;
+      NextArg("s");
+    }
+    SCENARIO.mode = StrPosIn(CLI.curArg, {
+        [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
+        [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
+      });
+    if (SCENARIO.mode < 0) {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing scenario", CLI.curArg);
+    }
+    switch (SCENARIO.mode) {
+    case SC_ONE:
+      NextArg("u", "%d", &SCENARIO.u);
+      break;
+    case SC_UNTIL:
+      NextArg("s", "%lf", &SCENARIO.stretch);
+      break;
+    case SC_PAIR: {
+      long p = atol(NextArg("u ou p"));
+      SCENARIO.u = abs((int)p);
+      if (p >= 0) {
+        NextArg("v", "%d", &SCENARIO.v);
+        SCENARIO.mode = SC_UV;
+      } else if (-p > INT_MAX) {
+        FatalError(GGERR_INT_ABOVE_INT_MAX, CLI.curArg);
+      }
+    } break;
+    }
+    NextArg("s");
+  }
+
+  CheckHelp(2);
+  ALLOC(CHECK.param, 1);
+  CHECK.mode = StrPosIn(CLI.curArg, {
+      [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
+      [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
+    });
+  if (CHECK.mode < 0) {
+    FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing", CLI.curArg);
+  } else if (CHECK.mode == CHECK_RS_TZRPLG) {
+    NextArg("t", "%lf", &CHECK.param[0].d);
+  } else {
+    NextArg("k", "%d", &CHECK.param[0].i);
+  }
+  switch (CHECK.mode) {
+  case CHECK_RS_CLUSTER:
+    if (CHECK.variant.s != NULL) {
+      int i; sscanf(CHECK.variant.s, "%i", &i); // %i permet d'accepter les valeurs hexadécimales préfixées par 0x
+      CHECK.variant.i = i; // on ne fait pas sscanf directement dessus parce que c'est une union
+    }
+    break;
+  case CHECK_RS_DCR:
+  case CHECK_RS_AGMNT:
+  case CHECK_RS_TZRPLG:
+    if (CHECK.variant.s != NULL) {
+      CHECK.variant.i = atoi(CHECK.variant.s);
+    }
+    break;
+  }
+}
+
+
+static void PutCheckConfig(CheckConfig conf)
+{
+  if (conf.nbGraphs > 0 && conf.nbGraphs >= CLI.Qcur) {
+    // si conf.nbGraphs vaut 0, c'est peut-être « -check routing cluster ? » par exemple, qui est toujours valide
+    FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, conf.nbGraphs + 1, CLI.Qcur);
+  }
+
+  CHECK.mode = conf.value;
+
+  ALLOC(CHECK.param, conf.nbInts + conf.nbGraphs);
+  int paramNum = 0;
+  for (int intNum = 0; intNum < conf.nbInts; ++intNum) {
+    NextArg("entier", "%d", &CHECK.param[paramNum].i);
+    ++paramNum;
+  }
+  for (int graphNum = 0; graphNum < conf.nbGraphs; ++graphNum) {
+    query * Q = CLI.Qstack[CLI.Qcur];
+    GenQueryGraph(Q);
+    CHECK.param[paramNum].G = Q->G;
+    Q->G = NULL;
+    free_query(Q);
+    --CLI.Qcur;
+    ++paramNum;
+  }
+
+  query * Q = CLI.Qstack[CLI.Qcur];
+  Q->genProd |= GENPROD_MEM;
+  if (conf.noOutput || conf.value > CHECK_ALGO_SEPARATOR) {
+    Q->genProd &= ~GENPROD_OUTPUT;
+  }
+}
+
+
+void ParseCheckArgs(void)
+{
+  NextArg("mode"); // va sur le paramètre juste après -check ou -algo
+
+  if (streq(CLI.curArg, "variant")) {
+    CHECK.variant.s = NextArg("v");
+    NextArg("mode");
+  }
+
+  CheckHelp(1);
+
+  #define CHECK_CONF(name, mode, confFields, ...) \
+    CASE_ARG(name) { \
+      PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }); \
+      __VA_ARGS__ \
+    }
+  #define CHECK_CONF_SEVERAL(names, mode, confFields, ...) \
+    CASE_ARG_IN(va_args(names)) { \
+      PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }); \
+      __VA_ARGS__ \
+    }
+
+  if (false);
+
+  // -check seulement
+    // Pas de paramètre
+  CHECK_CONF("info", INFO, (.noOutput = true), {
+      TopChrono(0);
+    })
+  CHECK_CONF_SEVERAL(("deg", "edge", "edges"), DEG, ())
+  CHECK_CONF("degenerate", DEGENERATE, ())
+  CHECK_CONF("gcolor", GCOLOR, ())
+  CHECK_CONF("ps1", PS1, ())
+  CHECK_CONF("ps1b", PS1b, ())
+  CHECK_CONF("ps1c", PS1c, ())
+  CHECK_CONF("twdeg", TWDEG, ())
+  CHECK_CONF("tw", TW, ())
+  CHECK_CONF("stretch", STRETCH, ())
+  CHECK_CONF_SEVERAL(("ncc", "connected"), NCC, ())
+  CHECK_CONF("volm", VOLM, ())
+  CHECK_CONF("clique", CLIQUE, ())
+    // 1 entier en paramètre
+  CHECK_CONF("bfs", BFS, (1))
+  CHECK_CONF("dfs", DFS, (1))
+  CHECK_CONF("bellman", BELLMAN, (1))
+  CHECK_CONF("kcolor", KCOLOR, (1))
+  CHECK_CONF("kcolorsat", KCOLORSAT, (1, .noOutput = true))
+  CHECK_CONF("kindepsat", KINDEPSAT, (1, .noOutput = true))
+  CHECK_CONF("ball", BALL, (1))
+    // 2 entiers
+  CHECK_CONF("paths", PATHS, (2))
+    // 1 graphe en paramètre
+  CHECK_CONF("iso", ISO, (0, 1))
+  CHECK_CONF_SEVERAL(("sub", "span"), SUB, (0, 1))
+  CHECK_CONF("isub", ISUB, (0, 1))
+  CHECK_CONF("minor", MINOR, (0, 1))
+    // Cas particuliers
+  CHECK_CONF("ps1x", PS1x, (1), {
+      for (int k = CHECK.param[0].i; k >= 1; --k) { // met les paires d'arguments à l'envers
+        NextArg("u_i", "%d", &CHECK.param[2 * k - 1].i);
+        NextArg("u_i", "%d", &CHECK.param[2 * k].i);
+      }
+    })
+  CHECK_CONF("routing", RS, (.noOutput = true), {
+      ParseRoutingArgs();
+    })
+
+  // -check ou -algo
+    // Pas de paramètre
+  CHECK_CONF("simplify", SIMPLIFY, ())
+  CHECK_CONF("maincc", MAINCC, ())
+  CHECK_CONF("linegraph", LINEGRAPH, ())
+  CHECK_CONF("invlinegraph", INVLINEGRAPH, (), {
+      if (CHECK.variant.s != NULL) {
+        CHECK.variant.i = atoi(CHECK.variant.s);
+      }
+    })
+    // 1 entier en paramètre
+  CHECK_CONF("subdiv", SUBDIV, (1), {
+      if (CHECK.variant.s != NULL) {
+        CHECK.variant.i = atoi(CHECK.variant.s);
+      }
+    })
+  CHECK_CONF("prune", PRUNE, (1))
+
+  else {
+    qprop_t prop = SETT.prop;
+    if (!streq(CLI.curArg, "prop")) {
+      int i = 0;
+      while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, CLI.curArg)) ++i;
+      prop = QPROPS[i];
+    }
+    if (prop.name != NULL) {
+      if (CLI.Qcur > 0) {
+        query * Q = CLI.Qstack[CLI.Qcur];
+        if (Q->id >= 0) {
+          printf("[%d] ", Q->id);
+        }
+        printf("%s: %d\n", prop.name, prop.prop(Q));
+      }
+
+    } else {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, CLI.argv[CLI.argsStack[0]], CLI.curArg); // l'option après -check n'a pas été trouvée
+    }
+  }
+}
+
+
+query * ExecCheckAndGetGraph(query * Q)
+/* Pour -algo : récupère et renvoie le graphe généré. */
+{
+  query Qcopy = *Q;
+  ExecQuery(Q);
+  assert(CHECK.G != NULL);
+  Q = new_query();
+  Q->adj = loaded;
+  Q->genMode = GENMODE_INITONLY;
+  Q->gName = Qcopy.gName;
+  Q->seed = Qcopy.seed;
+  Q->id = Qcopy.id;
+  Q->G = CHECK.G;
+  Q->directed = !CHECK.G->sym; // approximatif
+  Q->loop = 1;
+  CHECK.G = NULL;
+  return Q;
+}

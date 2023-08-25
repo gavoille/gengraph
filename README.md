@@ -74,7 +74,7 @@ DEBUGGER="lldb -o" ./gengraph.sh backtrace <what makes it crash>...
 ### Testing Bash completion
 
 ```
-source tools/bash-completion.sh _build/tools/bash-completion _build/MANUAL.txt ./gengraph.sh
+source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MANUAL.txt ./gengraph.sh
 ```
 
 The last parameter is the command for which completion will be enabled.
