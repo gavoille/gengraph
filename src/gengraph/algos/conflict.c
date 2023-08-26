@@ -1,7 +1,7 @@
 #include "path.h"
 #include "../util/sets.h"
 #include "algos.h"
-#include "path_finding.h"
+#include "exploration.h"
 #include "check.h"
 #include <gengraph-formats/format.h>
 #include <gengraph-cli/settings.h>

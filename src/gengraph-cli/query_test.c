@@ -4,7 +4,7 @@
 #include <gengraph/conv.h>
 #include <gengraph/algos/path.h>
 #include <gengraph/query.h>
-#include <gengraph/algos/path_finding.h>
+#include <gengraph/algos/exploration.h>
 #include "selectors.h"
 #include "cli_options.h"
 

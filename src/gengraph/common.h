@@ -132,7 +132,7 @@ typedef char * string; // chaînes de caractères terminées par '\0'
 typedef char const * cstring;
 
 
-/*** Dans util.c ***/
+/*** Dans util/misc.c ***/
 
 inline int imin(int x, int y) { return x < y ? x : y; }
 inline int imax(int x, int y) { return x > y ? x : y; }

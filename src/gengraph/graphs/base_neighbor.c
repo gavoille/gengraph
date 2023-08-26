@@ -26,7 +26,7 @@ int rng(query* Q)
     RET_a(1);
   }
 
-  return graphgeomaux(Q);
+  return graphxyaux(Q);
 }
 
 
@@ -61,5 +61,5 @@ int knng(query* Q)
     return knng(Q);
   }
 
-  return graphgeomaux(Q);
+  return graphxyaux(Q);
 }

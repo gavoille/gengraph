@@ -3,7 +3,7 @@
 #include "../util/sort.h"
 #include "../util/sets.h"
 #include "../conv.h"
-#include "path_finding.h"
+#include "exploration.h"
 
 
 int *Isomorphism(graph* G, graph* H)

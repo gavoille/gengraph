@@ -6,7 +6,7 @@
 int gabriel(query* Q)
 /*
   L'initialisation et la terminaison sont communes à beaucoup de
-  graphe géométriques. L'adjacence est en O(n). Il est important de
+  graphes géométriques. L'adjacence est en O(n). Il est important de
   tester les n sommets (même ceux supprimés par -delv), sinon le
   résultat n'est pas un sous-graphe.
 */
@@ -32,7 +32,7 @@ int gabriel(query* Q)
     RET_a(1);
   }
 
-  return graphgeomaux(Q);
+  return graphxyaux(Q);
 }
 
 
@@ -435,5 +435,5 @@ int sgabriel(query* Q)
     RET_a((z==n));
   }
 
-  return graphgeomaux(Q);
+  return graphxyaux(Q);
 }

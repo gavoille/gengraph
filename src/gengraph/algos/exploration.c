@@ -1,4 +1,4 @@
-#include "path_finding.h"
+#include "exploration.h"
 #include "../util/misc.h"
 #include <gengraph-cli/settings.h>
 

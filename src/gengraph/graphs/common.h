@@ -30,7 +30,7 @@ struct loaded_optim {
 
 
 // Fonctions auxiliaires
-adjacency_t graphgeomaux,
+adjacency_t graphxyaux,
   graphopaux, graphopaux_unary_samev;
 
 // Fonction d'adjacence utilisée par plusieurs autres

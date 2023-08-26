@@ -4840,7 +4840,9 @@ GRAPHES
          des graphes sont repris. La valeur ``delta-id`` leur est
          ajoutée ; elle doit donc valoir 0 pour que les identifiants
          d'origine soient conservés, et permet sinon d'éviter des conflits
-         d'identifiants avec d'autres graphes.
+         d'identifiants avec d'autres graphes. Les graphes sont chargés
+         en mémoire dès la lecture de l'instruction ''load+'' (ce qui
+         n'est pas le cas avec ''load'').
 
 ....  ''load-str+ <description>''
 
@@ -4945,7 +4947,9 @@ GRAPHES
          Graphes correspondant aux composantes connexes. Tout comme
          ''load+'', il s'agit d'un groupe de graphes : le graphe absorbé
          sera remplacé sur la pile par plusieurs graphes correspondant à
-         ses composantes connexes.
+         ses composantes connexes. L'algorithme est exécuté dès la
+         lecture de cette instruction : les graphes sont immédiatement
+         stockés en mémoire.
 
          Actuellement, cette opération requiert que le graphe absorbé
          soit préalablement généré, par exemple avec [[``-gen``]].

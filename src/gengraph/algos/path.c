@@ -1,5 +1,5 @@
 #include "path.h"
-#include "path_finding.h"
+#include "exploration.h"
 
 
 path *new_path(graph const* G, int* L, int k)

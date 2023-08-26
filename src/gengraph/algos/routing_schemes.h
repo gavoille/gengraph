@@ -2,7 +2,7 @@
 #define GENGRAPH_ALGOS_ROUTING_SCHEMES_H
 
 
-#include "path_finding.h"
+#include "exploration.h"
 
 
 // scénario pour l'option "-check routing"

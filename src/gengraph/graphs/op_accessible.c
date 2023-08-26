@@ -1,7 +1,7 @@
 #include "common.h"
 #include "../util/misc.h"
 #include "../algos/algos.h"
-#include "../algos/path_finding.h"
+#include "../algos/exploration.h"
 
 
 static int NameOrNumber(string name, query * Q, int i)

@@ -1,7 +1,6 @@
 /***** MODULE PAS ENCORE UTILISÉ *****/
 
 #include "tree.h"
-#include "common.h"
 
 
 tree *new_tree(int n)

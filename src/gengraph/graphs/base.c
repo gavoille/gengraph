@@ -6,7 +6,7 @@
 #include <gengraph-cli/settings.h>
 
 
-int graphgeomaux(query * Q)
+int graphxyaux(query * Q)
 /* Fonction auxiliaire pour les graphes géométriques. */
 {
   switch(Q->code){
@@ -490,7 +490,7 @@ int thetagone(query* Q)
   case QUERY_INIT:
     if(p<3) Q->param[1]=-1; // p infini
     if(k<1) RET_n(0);
-    return graphgeomaux(Q);
+    return graphxyaux(Q);
 
   case QUERY_ADJ:;
     /*
@@ -545,7 +545,7 @@ int udg(query* Q)
     return udg(Q);
   }
 
-  return graphgeomaux(Q);
+  return graphxyaux(Q);
 }
 
 

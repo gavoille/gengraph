@@ -47,6 +47,124 @@ void PrintArray(void * arg, int z, int const T[])
 }
 
 
+graph* SimplifiedGraph(graph* G, bool loops)
+/* Trie G et renvoie sa forme simplifiée. Si loops vaut vrai, les boucles ne sont pas supprimées. */
+{
+  SortGraphIfNeeded(G);
+  graph* H=new_subgraph(G);
+  for(int u=0;u<G->n;u++){
+    int d=G->d[u];
+    for(int i=0;i<d;i++){
+      int v=G->L[u][i];
+      if((i==0 || v!=G->L[u][i-1])&& // pas d'arc parallèle
+          (u!=v || loops)){ // pas de boucle ou boucles autorisées
+        AddArc(H, u, v);
+      }
+    }
+  }
+  GraphRealloc(H, H->d);
+  return H;
+}
+
+
+graph* MainCC(graph const* G)
+/* Renvoie la composante connexe principale de G. */
+{
+  graph const* G2=G;
+  graph* G3;
+  if(!G->sym){ G3=clone_graph(G); MakeGraphSym(G3); G2=G3; }
+  param_dfs *p=dfs(G2,0,NULL);
+  if(!G->sym) free_graph(G3);
+  int d0,d1,n,c;
+  c=n=d0=d1=0;
+  for(int i=0;i<p->nc;i++){ // détermine c=la plus grosse cc
+    // d1-d0=nb de sommets de la cc numéro i
+    d1=(i+1<p->nc)? p->d[p->R[i+1]] : G->n;
+    if(d1-d0>n){ n=d1-d0; c=i; } // n=nb de sommets de cc max
+    d0=d1;
+  }
+  c=p->C[p->R[c]]; // c=couleur de la composante max
+  NALLOC(int,T,n); // T=sommets de G à garder
+  for(int i=0,j=0;i<G->n;i++) if(p->C[i]==c) T[j++]=i;
+  free_param_dfs(p);
+  G3=ExtractSubgraph(G,T,n,0);
+  free(T);
+  return G3;
+}
+
+
+typedef struct {
+  int u, v;
+  double t, d, s;
+  int * T; // T[0..]=chemin (se termine par -1)
+} stretch_info;
+
+typedef struct {
+  stretch_info max, min; // max=stretch_max, min=stretch_max min
+} stretch_info_pair;
+
+stretch_info_pair GetGraphStretch(graph const* G)
+/*
+  Les appels multiples à Bellman-Ford sont optimisés et
+  nécessitent que les distances soient symétriques ce qui est
+  le cas des graphes géométriques. Notamment, on calcule un DFS
+  de façon à minimiser les distances entre le sommet visité au
+  temps t et t+1. Le gain est d'environ 20% pour un graphe
+  géométrique à n=2000. TODO: Il faudrait plutôt faire un
+  premier BFS puis transformer parent[] en un tableau
+  order[] de visite grâce à MakeTree().
+
+  Pour trouver un exemple de graphe (géométrique aléatoire) à n
+  sommet dont le stretch maximum dépasse sm, on peut faire:
+
+  n=20; sm=1.97; s=0; i=0;
+  while [[ $(echo "$s <= $sm" | bc) -eq 1 ]]; do
+    s=$(./gengraph dtheta $n 6 -format no -seed $i -check stretch | grep -e "maximum stretch:" | awk '{print $3}');
+    echo "n=$n, stretch=$s, seed=$i"; i=$((i+1))
+  done
+*/
+{
+  stretch_info_pair info;
+  info.max.s=0, info.min.s=-1;
+  ALLOC(info.max.T,G->n+1);
+  ALLOC(info.min.T,G->n+1);
+  param_bellman *p=new_param_bellman(G->n); p->multiple=1; // pour appels multiples
+
+  // pour le DFS
+  param_dfs *q=dfs(G,0,NULL); // DFS dans G depuis 0
+  NALLOC(int,order,G->n);
+  for(int u=0;u<G->n;u++) order[q->d[u]]=u; // order[t]=u ssi dfs[u]=t
+  free_param_dfs(q);
+
+  for(int z=0;z<G->n;z++){ // pour tous les sommets dans l'ordre DFS
+    int u,v=order[z]; // pour toutes les sources v
+    Bellman_Ford(G,v,p);
+    double sv=0,dv; // sv=stretch max pour la source v
+    for(int w=0;w<G->n;w++){
+      double dw=hypot(G->pos[v].x-G->pos[w].x,G->pos[v].y-G->pos[w].y);
+      if(p->dist[w]==DBL_MAX) p->dist[w]=INFINITY; // p->dist[w]=inf
+      double sw=(dw==0)? 1 : p->dist[w]/dw; // sw=stretch(w,v)
+      if(sw>sv) sv=sw,u=w,dv=dw; // vrai une fois car sv=0 au départ
+    }
+    double tv=p->dist[u]; // ici stretch_max pour v: sv = sv(v->u) = dv/tv
+    int x,w;
+    if(sv>info.max.s){ // on a trouvé un stretch supérieur -> recopie dans T
+      int *T=info.max.T;
+      info.max=(stretch_info){u,v,tv,dv,sv,T};
+      T[w=0]=x=u; while(x>=0) T[++w]=x=p->parent[x]; // termine par -1
+    }
+    if((info.min.s<0)||(sv<info.min.s)){ // stretch_max minimum
+      int *T=info.min.T;
+      info.min=(stretch_info){u,v,tv,dv,sv,T};
+      T[w=0]=x=u; while(x>=0) T[++w]=x=p->parent[x]; // termine par -1
+    }
+  }
+  free(order);
+  free_param_bellman(p);
+  return info;
+}
+
+
 check_info CHECK = { .hash = H_PRIME };
 
 
@@ -60,42 +178,13 @@ void Check(query const* Q)
 
   /* supportés par -algo */
 
-  case CHECK_SIMPLIFY:{
-    SortGraphIfNeeded(GRAPH.GF);
-    CHECK.G=new_subgraph(GRAPH.GF);
-    for(int u=0;u<GRAPH.GF->n;u++){
-      int d=GRAPH.GF->d[u];
-      for(int i=0;i<d;i++){
-        int v=GRAPH.GF->L[u][i];
-        if((i==0 || v!=GRAPH.GF->L[u][i-1])&& // pas d'arc parallèle
-            (u!=v || Q->loop!=0)){ // pas de boucle ou boucles autorisées
-          AddArc(CHECK.G, u, v);
-        }
-      }
-    }
-    GraphRealloc(CHECK.G, CHECK.G->d);
-  }break;
+  case CHECK_SIMPLIFY:
+    CHECK.G = SimplifiedGraph(GRAPH.GF, Q->loop != 0);
+    break;
 
-  case CHECK_MAINCC:{
-    graph *G=GRAPH.GF;
-    if(!GRAPH.GF->sym){ G=clone_graph(GRAPH.GF); MakeGraphSym(G); }
-    param_dfs *p=dfs(G,0,NULL);
-    if(!GRAPH.GF->sym) free_graph(G);
-    int d0,d1,n,c;
-    c=n=d0=d1=0;
-    for(int i=0;i<p->nc;i++){ // détermine c=la plus grosse cc
-      // d1-d0=nb de sommets de la cc numéro i
-      d1=(i+1<p->nc)? p->d[p->R[i+1]] : GRAPH.GF->n;
-      if(d1-d0>n){ n=d1-d0; c=i; } // n=nb de sommets de cc max
-      d0=d1;
-    }
-    c=p->C[p->R[c]]; // c=couleur de la composante max
-    NALLOC(int,T,n); // T=sommets de GRAPH.GF à garder
-    for(int i=0,j=0;i<GRAPH.GF->n;i++) if(p->C[i]==c) T[j++]=i;
-    free_param_dfs(p); // p ne sert plus à rien
-    CHECK.G=ExtractSubgraph(GRAPH.GF,T,n,0); // construit la cc max
-    free(T); // T ne sert plus à rien
-  }break;
+  case CHECK_MAINCC:
+    CHECK.G = MainCC(GRAPH.GF);
+    break;
 
   case CHECK_SUBDIV:{
     int n=CHECK.param[0].i;
@@ -110,15 +199,15 @@ void Check(query const* Q)
     free(T);
   }break;
 
-  case CHECK_LINEGRAPH: {
+  case CHECK_LINEGRAPH:
     CHECK.G = LineGraph(GRAPH.GF);
-  } break;
+    break;
 
-  case CHECK_INVLINEGRAPH: {
+  case CHECK_INVLINEGRAPH:
     if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, GetCurInstrStr().s);
     CHECK.G = RootOfLineGraph(GRAPH.GF, !(CHECK.variant.i & 1));
     if (CHECK.G == NULL) CHECK.G = new_graph(0);
-  } break;
+    break;
 
   /* non supportés par -algo */
 
@@ -155,41 +244,41 @@ void Check(query const* Q)
     printf("#cut-vertex: %d%s\n",p->na,
            ((p->nc==1)&&(p->na==0)&&(GRAPH.GF->n>2))?" (biconnected)":"");
     if(p->nc>1) PrintDistribution(p->C,GRAPH.GF->n,-2,"- composant");
-    if(CHECK.mode==CHECK_NCC) goto check_ncc;
 
-    printf("root:");
-    for(int i=0;i<p->nc;i++) printf(" %d",p->R[i]);
-    if(p->na) printf("\ncut-vertex:");
-    for(int i=0;i<GRAPH.GF->n;i++) if(p->A[i]) printf(" %d",i);
-    if(p->nc>1){
-      printf("\ncomponent:");
-      for(int i=0;i<GRAPH.GF->n;i++) printf(" %d",p->C[i]);
+    if(CHECK.mode==CHECK_DFS){
+      printf("root:");
+      for(int i=0;i<p->nc;i++) printf(" %d",p->R[i]);
+      if(p->na) printf("\ncut-vertex:");
+      for(int i=0;i<GRAPH.GF->n;i++) if(p->A[i]) printf(" %d",i);
+      if(p->nc>1){
+        printf("\ncomponent:");
+        for(int i=0;i<GRAPH.GF->n;i++) printf(" %d",p->C[i]);
+      }
+
+      printf("\nparent:");
+      int m=0;
+      for(int i=0;i<GRAPH.GF->n;i++){
+        if(p->P[i]<0) printf(" -");
+        else printf(" %d",p->P[i]);
+        m=max(m,p->H[i]); // max depth
+      }
+
+      printf("\ndepth: %d",m);
+      if(m==GRAPH.GF->n-1) printf(" (hamiltonian path!)");
+      printf("\n");
+      PrintDistribution(p->H,GRAPH.GF->n,-2,"- depth");
+
+      /*
+      // détail des hauteurs
+      int h,c;
+      for(h=0;h<=m;h++){
+        printf(" h=%d:",h);
+        for(i=c=0;i<GRAPH.GF->n;i++) if(p->H[i]==h) printf(" %d",i), c++;
+        printf("  (×%d)\n",c);
+      }
+      */
     }
 
-    printf("\nparent:");
-    int m=0;
-    for(int i=0;i<GRAPH.GF->n;i++){
-      if(p->P[i]<0) printf(" -");
-      else printf(" %d",p->P[i]);
-      m=max(m,p->H[i]); // max depth
-    }
-
-    printf("\ndepth: %d",m);
-    if(m==GRAPH.GF->n-1) printf(" (hamiltonian path!)");
-    printf("\n");
-    PrintDistribution(p->H,GRAPH.GF->n,-2,"- depth");
-
-    /*
-    // détail des hauteurs
-    int h,c;
-    for(h=0;h<=m;h++){
-      printf(" h=%d:",h);
-      for(i=c=0;i<GRAPH.GF->n;i++) if(p->H[i]==h) printf(" %d",i), c++;
-      printf("  (×%d)\n",c);
-    }
-    */
-
-  check_ncc:
     free_param_dfs(p);
   }break;
 
@@ -226,78 +315,26 @@ void Check(query const* Q)
     free_param_bellman(p);
   }break;
 
-  case CHECK_STRETCH:
-    /* Les appels multiples à Bellman-Ford sont optimisés et
-       nécessitent que les distances soient symétriques ce qui est
-       le cas des graphes géométriques. Notamment, on calcule un DFS
-       de façon à minimiser les distances entre le sommet visité au
-       temps t et t+1. Le gain est d'environ 20% pour un graphe
-       géométrique à n=2000. TODO: Il faudrait plutôt faire un
-       premier BFS puis transformer parent[] en un tableau
-       order[] de visite grâce à MakeTree().
-
-       Pour trouver un exemple de graphe (géométrique aléatoire) à n
-       sommet dont le stretch maximum dépasse sm, on peut faire:
-
-       n=20; sm=1.97; s=0; i=0; while [[ $(echo "$s <= $sm" | bc) -eq 1 ]]; do s=$(./gengraph dtheta $n 6 -format no -seed $i -check stretch | grep -e "maximum stretch:" | awk '{print $3}'); echo "n=$n, stretch=$s, seed=$i"; i=$((i+1)); done
-
-    */
+  case CHECK_STRETCH: {
     if(!InitWeights(GRAPH.GF,IW_GEO)) FatalError(GGERR_NOT_GEOMETRIC_GRAPH, GetCurInstrStr().s);
+    stretch_info_pair info=GetGraphStretch(GRAPH.GF);
+    if(GRAPH.GF->n==0) printf("maximum stretch: %lf (empty graph)\n",info.max.s);
     else{
-      int u,v,w,a,b,x,um,vm,z;
-      double sv,sw,dw,dv,tv,t,d,s=0;
-      double dm,tm,sm=-1;
-      NALLOC(int,T,GRAPH.GF->n+1); // T[0..]=chemin du stretch_max (se termine par -1)
-      NALLOC(int,C,GRAPH.GF->n+1); // C[0..]=chemin du stretch_max min (se termine par -1)
-      param_bellman *p=new_param_bellman(GRAPH.GF->n); p->multiple=1; // pour appels multiples
-
-      // pour le DFS
-      param_dfs *q=dfs(GRAPH.GF,0,NULL); // DFS dans G depuis 0
-      NALLOC(int,order,GRAPH.GF->n);
-      for(u=0;u<GRAPH.GF->n;u++) order[q->d[u]]=u; // order[t]=u ssi dfs[u]=t
-      free_param_dfs(q);
-
-      for(z=0;z<GRAPH.GF->n;z++){ // pour tous les sommets dans l'ordre DFS
-        v=order[z]; // pour toutes les sources v
-        Bellman_Ford(GRAPH.GF,v,p);
-        sv=0; // sv=stretch max pour la source v
-        for(w=0;w<GRAPH.GF->n;w++){
-          dw=hypot(GRAPH.GF->pos[v].x-GRAPH.GF->pos[w].x,GRAPH.GF->pos[v].y-GRAPH.GF->pos[w].y);
-          if(p->dist[w]==DBL_MAX) p->dist[w]=INFINITY; // p->dist[w]=inf
-          sw=(dw==0)? 1 : p->dist[w]/dw; // sw=stretch(w,v)
-          if(sw>sv) sv=sw,u=w,dv=dw; // vrai une fois car sv=0 au départ
-        }
-        tv=p->dist[u]; // ici stretch_max pour v: sv = sv(v->u) = dv/tv
-        if(sv>s){ // on a trouvé un stretch supérieur -> recopie dans T
-          s=sv,a=u,b=v,d=dv,t=tv; // ici s = s(a,b) = d/t
-          T[w=0]=x=u; while(x>=0) T[++w]=x=p->parent[x]; // termine par -1
-        }
-        if((sm<0)||(sv<sm)){ // stretch_max minimum
-          sm=sv,um=u,vm=v,dm=dv,tm=tv; // sm = sm(um->vm) = dm/tm
-          C[w=0]=x=u; while(x>=0) C[++w]=x=p->parent[x]; // termine par -1
-        }
+      cstring const names[]={"maximum", "minimum max."};
+      for(int i=0;i<2;++i){
+        stretch_info stch=((stretch_info*)&info)[i];
+        printf("%s stretch: %lf",names[i],stch.s);
+        if(stch.d==0) printf("\n"); else printf(" (=%lg/%lg)\n",stch.t,stch.d);
+        printf("%s stretch pair: %d->%d\n",names[i],stch.u,stch.v);
+        int w;
+        printf("%s stretch path: %d",names[i],stch.T[w=0]);
+        while(stch.T[++w]>=0) printf("->%d",stch.T[w]);
+        printf("\n");
       }
-      free(order);
-      free_param_bellman(p);
-
-      printf("maximum stretch: %lf",s);
-      if(GRAPH.GF->n==0){ printf(" (empty graph)\n"); free(T); free(C); break; }
-      if(d==0) printf("\n"); else printf(" (=%lf/%lf)\n",t,d);
-      printf("maximum stretch pair: %d->%d\n",a,b);
-      printf("maximum stretch path: %d",T[w=0]);
-      while(T[++w]>=0) printf("->%d",T[w]);
-      printf("\n");
-      free(T);
-
-      printf("minimum max. stretch: %lf",sm);
-      if(dm==0) printf("\n"); else printf(" (=%lf/%lf)\n",tm,dm);
-      printf("minimum max. stretch pair: %d->%d\n",um,vm);
-      printf("minimum max. stretch path: %d",C[w=0]);
-      while(C[++w]>=0) printf("->%d",C[w]);
-      printf("\n");
-      free(C);
     }
-    break;
+    free(info.max.T);
+    free(info.min.T);
+  } break;
 
   case CHECK_DEG:
     printf("#edges: %d\n",CountEdges(GRAPH.GF));
@@ -368,10 +405,10 @@ void Check(query const* Q)
   }break;
 
   case CHECK_VOLM:{
-    // on supprime tous les arcs décroissant
+    if(!InitWeights(GRAPH.GF,IWPOS)) FatalError(GGERR_INVALID_PARAMETER);
+    // on supprime tous les arcs décroissants
     // on aurait pu ensuite faire un simple DFS
     param_bellman *p=new_param_bellman(GRAPH.GF->n);
-    if(!InitWeights(GRAPH.GF,IWPOS)) FatalError(GGERR_INVALID_PARAMETER);
     HalfGraph(GRAPH.GF,1); // u->v avec u<v, attention! GRAPH.GF est modifié
     NALLOC(int,M,GRAPH.GF->n); // M[u]=volume monotone de u
     int v;

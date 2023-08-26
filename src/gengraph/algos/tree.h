@@ -2,6 +2,9 @@
 #define GENGRAPH_TREE_H
 
 
+#include "../common.h"
+
+
 /***** MODULE PAS ENCORE UTILISÉ *****/
 
 
