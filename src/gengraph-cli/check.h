@@ -2,7 +2,7 @@
 #define GENGRAPH_ALGOS_CHECK_H
 
 
-#include "../query.h"
+#include <gengraph/query.h>
 
 
 /*

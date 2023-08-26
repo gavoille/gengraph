@@ -8,8 +8,8 @@
 
 #include <gengraph/xy.h>
 #include <gengraph/graphs/graphs.h>
-#include <gengraph/algos/check.h>
 #include <gengraph-formats/format.h>
+#include "check.h"
 #include "cli_options.h"
 
 

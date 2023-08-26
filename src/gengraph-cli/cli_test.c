@@ -25,13 +25,13 @@ typedef struct {
 } TestConfig;
 
 
-// structure de -test prop
+// Structure de -test prop
 typedef struct {
   qprop_t prop;
   intsel_t * sel;
 } PropAndSel;
 
-// structure des tests utilisant PARAMS_TESTS
+// Structure des tests utilisant PARAMS_TESTS
 typedef struct {
   qtest_t * tests;
   int nbTests;
@@ -224,7 +224,25 @@ void ParseTestArgs(void)
   TEST_CONF(ps1, (PARAMS_INT, 0))
   TEST_ALIAS(ps1b, ps1, (PARAMS_INT, 1))
   TEST_ALIAS(ps1c, ps1, (PARAMS_INT, 2))
-  TEST_ALIAS(ps1x, ps1, (PARAMS_INT, 3))
+  TEST_ALIAS(ps1x, ps1, (), {
+      int n;
+      NextArg("n", "%d", &n);
+      if (n < 0) {
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, "n");
+      }
+      struct {
+        int version, len;
+        int vals[n];
+      } * data;
+      ALLOC(data, 1);
+      data->version = 3;
+      data->len = n;
+      for (int i = 0; i < n; ++i) {
+        NextArg("u_i", "%d", &data[i * 2]);
+        NextArg("v_i", "%d", &data[i * 2 + 1]);
+      }
+      ASSIGN_DATA(&SETT.tests[SETT.curTest], data, &free);
+    })
   TEST_CONF(tw2, ())
 
   else {

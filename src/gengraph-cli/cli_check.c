@@ -1,6 +1,6 @@
 #include "cli_options.h"
+#include "check.h"
 #include <gengraph/graphs/graphs.h>
-#include <gengraph/algos/check.h>
 #include <gengraph/algos/routing_schemes.h>
 
 
@@ -204,9 +204,13 @@ void ParseCheckArgs(void)
   CHECK_CONF("minor", MINOR, (0, 1))
     // Cas particuliers
   CHECK_CONF("ps1x", PS1x, (1), {
-      for (int k = CHECK.param[0].i; k >= 1; --k) { // met les couples d'arguments à l'envers
+      if (CHECK.param[0].i < 0) {
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, "n");
+      }
+      REALLOC(CHECK.param, 1 + CHECK.param[0].i * 2);
+      for (int k = 1; k <= CHECK.param[0].i; ++k) {
         NextArg("u_i", "%d", &CHECK.param[2 * k - 1].i);
-        NextArg("u_i", "%d", &CHECK.param[2 * k].i);
+        NextArg("v_i", "%d", &CHECK.param[2 * k].i);
       }
     })
   CHECK_CONF("routing", RS, (.noOutput = true), {

@@ -1,6 +1,7 @@
 #include "algos.h"
 #include "../util/sort.h"
 #include "../util/sets.h"
+#include "exploration.h"
 
 
 graph_info GraphMainInfo(graph* G)
@@ -300,6 +301,7 @@ void kColorSat(graph* G, int k)
   }
 }
 
+
 void kIndepSat(graph* G, int k)
 /*
   Affiche les contraintes SAT au format Dimacs pour ensemble
@@ -476,4 +478,85 @@ fin_kcolor:
   free(T); // plus besoin de T
   G->int1=i-1; // couleur max utilisée
   return C;
+}
+
+
+int * GetGraphVolm(graph* G)
+{
+  // on supprime tous les arcs décroissants
+  // on aurait pu ensuite faire un simple DFS
+  param_bellman *p=new_param_bellman(G->n);
+  HalfGraph(G,1); // u->v avec u<v, attention! G est modifié
+  NALLOC(int,M,G->n); // M[u]=volume monotone de u
+  int v;
+  for(int u=0;u<G->n;u++){
+    Bellman_Ford(G,u,p);
+    // calcule la densité (nombre d'arcs) de la boule couverte par l'arbre de racine u
+    M[u]=G->d[u];
+    for(v=0;v<G->n;v++) if(p->parent[v]>=0) M[u] += G->d[v];
+  }
+  free_param_bellman(p);
+  return M;
+}
+
+
+stretch_info_pair GetGraphStretch(graph const* G)
+/*
+  Les appels multiples à Bellman-Ford sont optimisés et
+  nécessitent que les distances soient symétriques ce qui est
+  le cas des graphes géométriques. Notamment, on calcule un DFS
+  de façon à minimiser les distances entre le sommet visité au
+  temps t et t+1. Le gain est d'environ 20% pour un graphe
+  géométrique à n=2000. TODO: Il faudrait plutôt faire un
+  premier BFS puis transformer parent[] en un tableau
+  order[] de visite grâce à MakeTree().
+
+  Pour trouver un exemple de graphe (géométrique aléatoire) à n
+  sommet dont le stretch maximum dépasse sm, on peut faire:
+
+  n=20; sm=1.97; s=0; i=0;
+  while [[ $(echo "$s <= $sm" | bc) -eq 1 ]]; do
+    s=$(./gengraph dtheta $n 6 -format no -seed $i -check stretch | grep -e "maximum stretch:" | awk '{print $3}');
+    echo "n=$n, stretch=$s, seed=$i"; i=$((i+1))
+  done
+*/
+{
+  stretch_info_pair info;
+  info.max.s=0, info.min.s=-1;
+  ALLOC(info.max.T,G->n+1);
+  ALLOC(info.min.T,G->n+1);
+  param_bellman *p=new_param_bellman(G->n); p->multiple=1; // pour appels multiples
+
+  // pour le DFS
+  param_dfs *q=dfs(G,0,NULL); // DFS dans G depuis 0
+  NALLOC(int,order,G->n);
+  for(int u=0;u<G->n;u++) order[q->d[u]]=u; // order[t]=u ssi dfs[u]=t
+  free_param_dfs(q);
+
+  for(int z=0;z<G->n;z++){ // pour tous les sommets dans l'ordre DFS
+    int u,v=order[z]; // pour toutes les sources v
+    Bellman_Ford(G,v,p);
+    double sv=0,dv; // sv=stretch max pour la source v
+    for(int w=0;w<G->n;w++){
+      double dw=hypot(G->pos[v].x-G->pos[w].x,G->pos[v].y-G->pos[w].y);
+      if(p->dist[w]==DBL_MAX) p->dist[w]=INFINITY; // p->dist[w]=inf
+      double sw=(dw==0)? 1 : p->dist[w]/dw; // sw=stretch(w,v)
+      if(sw>sv) sv=sw,u=w,dv=dw; // vrai une fois car sv=0 au départ
+    }
+    double tv=p->dist[u]; // ici stretch_max pour v: sv = sv(v->u) = dv/tv
+    int x,w;
+    if(sv>info.max.s){ // on a trouvé un stretch supérieur -> recopie dans T
+      int *T=info.max.T;
+      info.max=(stretch_info){u,v,tv,dv,sv,T};
+      T[w=0]=x=u; while(x>=0) T[++w]=x=p->parent[x]; // termine par -1
+    }
+    if((info.min.s<0)||(sv<info.min.s)){ // stretch_max minimum
+      int *T=info.min.T;
+      info.min=(stretch_info){u,v,tv,dv,sv,T};
+      T[w=0]=x=u; while(x>=0) T[++w]=x=p->parent[x]; // termine par -1
+    }
+  }
+  free(order);
+  free_param_bellman(p);
+  return info;
 }

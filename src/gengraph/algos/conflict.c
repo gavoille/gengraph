@@ -2,7 +2,6 @@
 #include "../util/sets.h"
 #include "algos.h"
 #include "exploration.h"
-#include "check.h"
 #include <gengraph-formats/format.h>
 #include <gengraph-cli/settings.h>
 
@@ -274,7 +273,7 @@ int ps1_push(int x, int v, conflit* c)
 }
 
 
-int PS1(graph* G, path* P, int version)
+int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
 /*
   P est un chemin d'un graphe G, et G\P est formé d'une seule
   composante connexe. Il faut G et P <> NULL (initialisés avec
@@ -283,7 +282,7 @@ int PS1(graph* G, path* P, int version)
   conflits si version>0. On utilise cette fonction comme ceci:
 
   path *P=new_path(G,NULL,G->n); // P=chemin vide, sans sommet
-  int r=PS1(G,P); // r=0 ou 1
+  int r=PS1(G,P,version,0,NULL); // r=0 ou 1
   free_path(P);
 
   Effet de bord: G->int1 retourne le nombre de tests (nombre de
@@ -733,7 +732,7 @@ int PS1(graph* G, path* P, int version)
              - si version=3: comme version=1 mais avec l'écriture
                de valeurs dans le graphe des conflits -> 1
           */
-          u=PS1(C,R,version%2);
+          u=PS1(C,R,version%2,0,NULL);
 
           DEBUG(PRINTS;printf("PS1(CuQ,Q)=%d\n",u););
           DEBUG(if(c.outmem){PRINTS;printf("PROBLEME MEMOIRE !\n");});
@@ -940,11 +939,11 @@ int PS1(graph* G, path* P, int version)
 
     // ps1x
     if(version==3){ // NB: si appel récursif, alors version!=3
-      i=CHECK.param[0].i;
-      if(i>0){ // lit les valeurs à l'envers
-        u=CHECK.param[2*i-1].i;
-        v=CHECK.param[2*i].i;
-        CHECK.param[0].i--;
+      if(ps1xDataLen>0){
+        u=ps1xData[0];
+        v=ps1xData[1];
+        ps1xData+=2;
+        ps1xDataLen-=2;
         if(ps1_push(u,v,&c)){ goodxy=1; goto fin_ps1; } // fin si contradiction
       goto loop_ps1;
       }

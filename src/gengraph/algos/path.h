@@ -24,7 +24,7 @@ void PrintPath(graph const* G, path const* P);
 
 
 // Dans conflict.c
-int PS1(graph* G, path* P, int version);
+int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[]);
 
 
 #endif

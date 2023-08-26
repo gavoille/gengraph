@@ -18,8 +18,19 @@ enum {
   SUBDIV_RAND1,
 };
 
+// Structures renvoyées par GetGraphStretch()
+typedef struct {
+  int u, v;
+  double t, d, s;
+  int * T; // T[0..]=chemin (se termine par -1)
+} stretch_info;
 
-// Dans ops.c
+typedef struct {
+  stretch_info max, min; // max=stretch_max, min=stretch_max min
+} stretch_info_pair;
+
+
+// ops.c
 void SortGraph(graph* G);
 void SortGraphIfNeeded(graph* G);
 
@@ -31,16 +42,21 @@ void MakeGraphSym(graph * G);
 
 graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
 
+graph* SimplifiedGraph(graph* G, bool keepLoops);
+
+graph* MainCC(graph const* G);
+
 graph* Subdivision(graph* H, int n, int mode);
 
 int *GreedyColor(graph* G, int* R);
 graph* GraphOfColor(graph const* G, int* col, int k);
 
+// ops_linegraph.c
 graph * LineGraph(graph const * rootG);
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
 
 
-// Dans predicates.c
+// predicates.c
 int *Isomorphism(graph* G, graph* H);
 graph* Subgraph(graph* G, graph* H);
 int *Minor(graph* H, graph* G);
@@ -49,7 +65,7 @@ bool GraphHasArc(graph const* G, int u, int v);
 bool IsClique(graph const* G, int subV[], int subVLen);
 
 
-// Dans props.c
+// props.c
 graph_info GraphMainInfo(graph* G);
 
 int CountEdges(graph* G);
@@ -62,6 +78,11 @@ void kColorSat(graph* G, int k);
 void kIndepSat(graph* G, int k);
 int* kColor(graph* G, int k);
 
+int * GetGraphVolm(graph* G);
+
+stretch_info_pair GetGraphStretch(graph const* G);
+
+// props_clique.c
 void MaximalCliques(graph * G, void (* callback)(void * arg, int Rz, int const * R), void * callbackArg);
 int * MaximumClique(graph const * G);
 

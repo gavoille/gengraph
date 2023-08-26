@@ -19,8 +19,8 @@ static graph_pair_t GetGraphPair(query * Q, void * data)
   struct {
     graph * G;
     bool has;
-  } * test_data = data;
-  return test_data->has ? (graph_pair_t){ test_data->G, Q->G } : (graph_pair_t){ Q->G, test_data->G };
+  } * testData = data;
+  return testData->has ? (graph_pair_t){ testData->G, Q->G } : (graph_pair_t){ Q->G, testData->G };
 }
 
 
@@ -65,8 +65,8 @@ bool qtest_prop(query * Q, void * data)
   struct {
     qprop_t prop;
     intsel_t * sel;
-  } * test_data = data;
-  return IntSelMatch(test_data->sel, test_data->prop.prop(Q));
+  } * testData = data;
+  return IntSelMatch(testData->sel, testData->prop.prop(Q));
 }
 
 
@@ -75,8 +75,8 @@ bool qtest_same_id(query * Q, void * data)
   struct {
     int nbIds;
     int * ids;
-  } * test_data = data;
-  return BSEARCH(&Q->id, test_data->ids, test_data->nbIds, fcmp_int) != NULL;
+  } * testData = data;
+  return BSEARCH(&Q->id, testData->ids, testData->nbIds, fcmp_int) != NULL;
 }
 
 
@@ -174,8 +174,13 @@ bool qtest_biconnected(query * Q, void * data)
 bool qtest_ps1(query * Q, void * data)
 {
   GenQueryGraph(Q);
+  struct {
+    int version, len;
+    int vals[];
+  } * testData = data;
+  bool hasVals = testData->version == 3;
   path * P = new_path(Q->G, NULL, Q->G->n);
-  int v = PS1(Q->G, P, *(int *)data);
+  int v = PS1(Q->G, P, testData->version, hasVals ? testData->len : 0, hasVals ? testData->vals : NULL);
   free_path(P);
   return v;
 }

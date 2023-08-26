@@ -1,9 +1,9 @@
 #include "util/misc.h"
 #include "xy.h"
 #include "graphs/graphs.h"
-#include "algos/check.h"
 #include <gengraph-formats/format.h>
 #include <gengraph-cli/settings.h>
+#include <gengraph-cli/check.h>
 
 
 /*

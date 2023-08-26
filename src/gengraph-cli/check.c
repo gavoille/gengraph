@@ -1,8 +1,8 @@
 #include "check.h"
-#include "../util/math.h"
-#include "algos.h"
-#include "path.h"
-#include "routing_schemes.h"
+#include <gengraph/util/math.h>
+#include <gengraph/algos/algos.h>
+#include <gengraph/algos/path.h>
+#include <gengraph/algos/routing_schemes.h>
 #include <gengraph-formats/format.h>
 #include <gengraph-cli/settings.h>
 #include <gengraph-cli/cli.h>
@@ -44,124 +44,6 @@ void PrintArray(void * arg, int z, int const T[])
   printf(data->finalFmt, z);
   printf("\n");
   ++data->n;
-}
-
-
-graph* SimplifiedGraph(graph* G, bool loops)
-/* Trie G et renvoie sa forme simplifiée. Si loops vaut vrai, les boucles ne sont pas supprimées. */
-{
-  SortGraphIfNeeded(G);
-  graph* H=new_subgraph(G);
-  for(int u=0;u<G->n;u++){
-    int d=G->d[u];
-    for(int i=0;i<d;i++){
-      int v=G->L[u][i];
-      if((i==0 || v!=G->L[u][i-1])&& // pas d'arc parallèle
-          (u!=v || loops)){ // pas de boucle ou boucles autorisées
-        AddArc(H, u, v);
-      }
-    }
-  }
-  GraphRealloc(H, H->d);
-  return H;
-}
-
-
-graph* MainCC(graph const* G)
-/* Renvoie la composante connexe principale de G. */
-{
-  graph const* G2=G;
-  graph* G3;
-  if(!G->sym){ G3=clone_graph(G); MakeGraphSym(G3); G2=G3; }
-  param_dfs *p=dfs(G2,0,NULL);
-  if(!G->sym) free_graph(G3);
-  int d0,d1,n,c;
-  c=n=d0=d1=0;
-  for(int i=0;i<p->nc;i++){ // détermine c=la plus grosse cc
-    // d1-d0=nb de sommets de la cc numéro i
-    d1=(i+1<p->nc)? p->d[p->R[i+1]] : G->n;
-    if(d1-d0>n){ n=d1-d0; c=i; } // n=nb de sommets de cc max
-    d0=d1;
-  }
-  c=p->C[p->R[c]]; // c=couleur de la composante max
-  NALLOC(int,T,n); // T=sommets de G à garder
-  for(int i=0,j=0;i<G->n;i++) if(p->C[i]==c) T[j++]=i;
-  free_param_dfs(p);
-  G3=ExtractSubgraph(G,T,n,0);
-  free(T);
-  return G3;
-}
-
-
-typedef struct {
-  int u, v;
-  double t, d, s;
-  int * T; // T[0..]=chemin (se termine par -1)
-} stretch_info;
-
-typedef struct {
-  stretch_info max, min; // max=stretch_max, min=stretch_max min
-} stretch_info_pair;
-
-stretch_info_pair GetGraphStretch(graph const* G)
-/*
-  Les appels multiples à Bellman-Ford sont optimisés et
-  nécessitent que les distances soient symétriques ce qui est
-  le cas des graphes géométriques. Notamment, on calcule un DFS
-  de façon à minimiser les distances entre le sommet visité au
-  temps t et t+1. Le gain est d'environ 20% pour un graphe
-  géométrique à n=2000. TODO: Il faudrait plutôt faire un
-  premier BFS puis transformer parent[] en un tableau
-  order[] de visite grâce à MakeTree().
-
-  Pour trouver un exemple de graphe (géométrique aléatoire) à n
-  sommet dont le stretch maximum dépasse sm, on peut faire:
-
-  n=20; sm=1.97; s=0; i=0;
-  while [[ $(echo "$s <= $sm" | bc) -eq 1 ]]; do
-    s=$(./gengraph dtheta $n 6 -format no -seed $i -check stretch | grep -e "maximum stretch:" | awk '{print $3}');
-    echo "n=$n, stretch=$s, seed=$i"; i=$((i+1))
-  done
-*/
-{
-  stretch_info_pair info;
-  info.max.s=0, info.min.s=-1;
-  ALLOC(info.max.T,G->n+1);
-  ALLOC(info.min.T,G->n+1);
-  param_bellman *p=new_param_bellman(G->n); p->multiple=1; // pour appels multiples
-
-  // pour le DFS
-  param_dfs *q=dfs(G,0,NULL); // DFS dans G depuis 0
-  NALLOC(int,order,G->n);
-  for(int u=0;u<G->n;u++) order[q->d[u]]=u; // order[t]=u ssi dfs[u]=t
-  free_param_dfs(q);
-
-  for(int z=0;z<G->n;z++){ // pour tous les sommets dans l'ordre DFS
-    int u,v=order[z]; // pour toutes les sources v
-    Bellman_Ford(G,v,p);
-    double sv=0,dv; // sv=stretch max pour la source v
-    for(int w=0;w<G->n;w++){
-      double dw=hypot(G->pos[v].x-G->pos[w].x,G->pos[v].y-G->pos[w].y);
-      if(p->dist[w]==DBL_MAX) p->dist[w]=INFINITY; // p->dist[w]=inf
-      double sw=(dw==0)? 1 : p->dist[w]/dw; // sw=stretch(w,v)
-      if(sw>sv) sv=sw,u=w,dv=dw; // vrai une fois car sv=0 au départ
-    }
-    double tv=p->dist[u]; // ici stretch_max pour v: sv = sv(v->u) = dv/tv
-    int x,w;
-    if(sv>info.max.s){ // on a trouvé un stretch supérieur -> recopie dans T
-      int *T=info.max.T;
-      info.max=(stretch_info){u,v,tv,dv,sv,T};
-      T[w=0]=x=u; while(x>=0) T[++w]=x=p->parent[x]; // termine par -1
-    }
-    if((info.min.s<0)||(sv<info.min.s)){ // stretch_max minimum
-      int *T=info.min.T;
-      info.min=(stretch_info){u,v,tv,dv,sv,T};
-      T[w=0]=x=u; while(x>=0) T[++w]=x=p->parent[x]; // termine par -1
-    }
-  }
-  free(order);
-  free_param_bellman(p);
-  return info;
 }
 
 
@@ -379,16 +261,21 @@ void Check(query const* Q)
     break;
 
   {
-    int k;
+    int k, xLen;
+    int *xData;
     case CHECK_PS1:  k=0; goto ps1;
     case CHECK_PS1b: k=1; goto ps1;
     case CHECK_PS1c: k=2; goto ps1;
-    case CHECK_PS1x: k=3; goto ps1;
+    case CHECK_PS1x: k=3;
+      xLen=CHECK.param[0].i;
+      ALLOC(xData,xLen);
+      for(int i=0;i<xLen;++i) xData[i]=CHECK.param[i+1].i;
   ps1: ;
     path *P=new_path(GRAPH.GF,NULL,GRAPH.GF->n);
-    int v=PS1(GRAPH.GF,P,k);
-    printf("#tests: %d\nPS1: %s\n",GRAPH.GF->int1,v?"yes (PS1 for sure)":"no (probably not PS1)");
+    int v=PS1(GRAPH.GF,P,k,xLen,xData);
+    if(k==3) free(xData);
     free_path(P);
+    printf("#tests: %d\nPS1: %s\n",GRAPH.GF->int1,v?"yes (PS1 for sure)":"no (probably not PS1)");
   }break;
 
   case CHECK_TWDEG:{
@@ -404,25 +291,12 @@ void Check(query const* Q)
     printf("#tests: %d\ntreewidth: %d\n",GRAPH.GF->int1,k);
   }break;
 
-  case CHECK_VOLM:{
-    if(!InitWeights(GRAPH.GF,IWPOS)) FatalError(GGERR_INVALID_PARAMETER);
-    // on supprime tous les arcs décroissants
-    // on aurait pu ensuite faire un simple DFS
-    param_bellman *p=new_param_bellman(GRAPH.GF->n);
-    HalfGraph(GRAPH.GF,1); // u->v avec u<v, attention! GRAPH.GF est modifié
-    NALLOC(int,M,GRAPH.GF->n); // M[u]=volume monotone de u
-    int v;
-    for(int u=0;u<GRAPH.GF->n;u++){
-      Bellman_Ford(GRAPH.GF,u,p);
-      // calcule la densité (nombre d'arcs) de la boule couverte
-      // par l'arbre de racine u
-      M[u]=GRAPH.GF->d[u];
-      for(v=0;v<GRAPH.GF->n;v++) if(p->parent[v]>=0) M[u] += GRAPH.GF->d[v];
-    }
-    free_param_bellman(p);
+  case CHECK_VOLM: {
+    if(!InitWeights(GRAPH.GF, IWPOS)) FatalError(GGERR_INVALID_PARAMETER);
+    int * M = GetGraphVolm(GRAPH.GF);
     PrintDistribution(M,GRAPH.GF->n,10,"monotonic volume");
     free(M);
-  }break;
+  } break;
 
   case CHECK_BALL:{
     param_bfs *p=new_param_bfs();
