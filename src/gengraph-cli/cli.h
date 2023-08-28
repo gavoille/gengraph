@@ -24,7 +24,7 @@ typedef struct {
 typedef struct {
   cstring format;
   void * ptr;
-} ScanfElem; // pour NextArg() : permet de rendre les paramètres facultatifs
+} ScanfElem; // pour NextArg() : permet de rendre facultatifs les paramètres de la fonction
 
 
 cmd_string GetInvocationCmd(void);

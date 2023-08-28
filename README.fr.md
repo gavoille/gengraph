@@ -47,11 +47,16 @@ de meilleurs résultats en utilisant `gmake` plutôt que `make`.
 ### Dépendances
 
 - Un environnement conforme au standard POSIX
-- Un compilateur prenant en charge C11 et quelques extensions GNU
-  (par ex. GCC ou Clang)
+- GCC ou Clang, ou un compilateur prenant en charge C23
 - GNU Make ≥ 4
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
 - Graphviz *(optionnel)*
+
+Si vraiment vous ne voulez pas utiliser GNU Make, cette commande devrait
+vous permettre d’obtenir l’exécutable `gengraph` :
+```
+gcc -o gengraph -I src `find src -name \*.c` -lm
+```
 
 ### Plateformes
 
@@ -94,6 +99,7 @@ bashcompinit
 ```
 make merge
 make split-all -j
+./gengraph.sh split <args>...
 ```
 
 La première commande crée le fichier `gengraph.c` par concaténation de
@@ -113,9 +119,13 @@ La cible alternative `split-debug` lance `make debug`. Les cibles
 `split-all` et `split-debug` dépendent toutes les deux de la cible
 `split` qui peut en fait être invoquée indépendamment.
 
-Le fichier `gengraph.c` n’est absolument pas prévu pour être compilé
-directement. La sortie des compilateurs est filtrée par un programme qui
-y ajoute les numéros de ligne de `gengraph.c` visés par les messages.
+La troisième commande est un raccourci pour exécuter `make split-all`
+puis lancer GenGraph avec les arguments fournis. Il y a également
+`./gengraph.sh split-debug`.
+
+Le fichier `gengraph.c` n’est pas prévu pour être compilé directement. La
+sortie des compilateurs est filtrée par un programme qui y ajoute les
+numéros de ligne de `gengraph.c` visés par les messages.
 
 ### Obtenir le manuel au format PDF
 

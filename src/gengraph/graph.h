@@ -39,16 +39,6 @@ struct graph {
 };
 
 
-// Informations sur un graphe fournies par GraphMainInfo()
-typedef struct {
-  int nbLoops, nbMulti, // nombre de boucles et de multi-arcs
-    nbEdges, nbAsym; // nombre d'arcs (tout compris) et d'adjacences sans symétrique
-  int nbNegIds, nbOverIds; // nombre de voisins d'ID < 0 et ≥ n
-  bool simpleUndir; // graphe simple et non orienté
-  int degMax, degMin, nbIsol; // degré maximum, degré minimum et nombre de sommets isolés
-} graph_info;
-
-
 graph* new_graph(int n);
 graph* new_subgraph(graph const* G);
 graph* new_fullgraph(int n);

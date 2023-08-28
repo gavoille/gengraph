@@ -36,8 +36,5 @@ void OutDotEnd(query * Q);
 void OutHtmlInit(query * Q);
 void OutHtmlEnd(query * Q);
 
-void PrintGraphList(graph const* G);
-void PrintGraphMatrix(graph const* G);
-
 
 #endif

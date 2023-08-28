@@ -27,8 +27,15 @@ case "$1" in
 	  echo "Done."
 	  ;;
 
-  debug)
-    $MAKE debug -j9 >& 2 || exit
+  split)
+    $MAKE split-all -j9 >& 2 || exit
+    shift
+    [ "$1" = -- ] && shift
+    _build/gengraph "$@"
+    ;;
+
+  debug|split-debug)
+    $MAKE "$1" -j9 >& 2 || exit
     shift
     [ "$1" = -- ] && shift
     _build/debug/gengraph "$@"

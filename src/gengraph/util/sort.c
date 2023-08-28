@@ -2,9 +2,7 @@
 #include "math.h"
 
 
-/*
-  Quelques autres fonctions de comparaison sont dans routing_schemes.c.
-*/
+// Quelques autres fonctions de comparaison sont dans routing_schemes.c
 
 extern inline int _intcmp(int p, int q, int dfl);
 extern inline int _dblcmp(double p, double q, int dfl);
@@ -132,7 +130,7 @@ void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp)
   int const w=w1+w2; // taille en octets d'une paire <T1[i],T2[i]>
   void *T=malloc(n*w); // taille en octets de T
   if(T==NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY); // si problème mémoire
-  void *t,*t1,*t2;
+  char *t,*t1,*t2; // l'incrémentation de void* n'est pas standard
   int i;
 
   // fusionne T1 et T2 dans T
@@ -153,7 +151,6 @@ void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp)
   }
 
   free(T);
-  return;
 }
 
 

@@ -1,6 +1,6 @@
 BINDIR := _build
 SRC := $(shell find src/ -name '*.c' | sort)
-SRCSUBDIRS := $(shell find src/ -type d -printf '%P\n')
+SRCSUBDIRS := $(shell cd src/ && find * -type d)
 CLIH_SRC := $(wildcard src/clih/*.c)
 MANUAL := MANUAL.txt CHANGELOG.txt
 DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
@@ -87,13 +87,12 @@ _build/gengraph.pdf: _build/gengraph_base.pdf
 	title=`head -1 MANUAL.txt` && title=$${title%% [–(]*}
 	gs -q -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -sOutputFile=$@ -c "[ /Title ($$title) /DOCINFO pdfmark" -f $<
 
-_build/tools/clih/%: tools/clih/%.c $(CLIH_OBJ) $(DEPPROG) | _build/tools/clih/
-	echo 'Compiling $@... Command is: $(LINK.c) $< $(CLIH_OBJ) $(LDLIBS) -o $@'
-	$(LINK.c) $< $(CLIH_OBJ) $(LDLIBS) -o $@
-
 $(DEPPROG): CFLAGS := -std=gnu11 -O2 -Wall
 $(DEPPROG): LDLIBS :=
 _build/tools/gengraph_c-%: $(DEPPROG)
+_build/tools/clih/%: tools/clih/%.c $(CLIH_OBJ) $(DEPPROG) | _build/tools/clih/
+	echo 'Compiling $@... Command is: $(LINK.c) $< $(CLIH_OBJ) $(LDLIBS) -o $@'
+	$(LINK.c) $< $(CLIH_OBJ) $(LDLIBS) -o $@
 _build/tools/%: tools/%.c | _build/tools/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
 	$(LINK.c) $< $(LDLIBS) -o $@

@@ -40,7 +40,7 @@ intsel_t * new_intsel(cstring desc)
       ++nb;
     }
   }
-  intsel_t * sel = ReallocChecked(NULL, 1, sizeof(*sel) + sizeof(*sel->comp) * nb);
+  intsel_t * sel = ReallocChecked(NULL, 1, sizeof(*sel) + nb * sizeof(*sel->comp));
   sel->nb = nb;
   int pos = 0;
   for (int compNum = 0; compNum < sel->nb; ++compNum) {
@@ -90,7 +90,7 @@ void free_intsel(intsel_t * sel)
 bool IntSelMatch(intsel_t const * sel, int nb)
 /* Indique si nb est dans sel. */
 {
-  if (sel == NULL) {
+  if (sel->nb < 0) {
     return true;
   }
   for (int compNum = 0; compNum < sel->nb; ++compNum) {

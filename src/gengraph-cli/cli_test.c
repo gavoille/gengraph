@@ -161,9 +161,10 @@ void ParseTestArgs(void)
   #define PUT_TEST_CONFIG(test, ...) \
     PutTestConfig((TestConfig){ &qtest_##test, __VA_ARGS__ })
 
-  #define TEST_ALIAS(name, test, confFields, ...) \
+  #define TEST_ALIAS(name, test_, confFields, ...) \
     CASE_ARG(#name) { \
-      PUT_TEST_CONFIG(test, va_args(confFields)); \
+      PUT_TEST_CONFIG(test_, va_args(confFields)); \
+      qtest_t * test = &SETT.tests[SETT.curTest]; (void)test; \
       __VA_ARGS__ \
     }
   #define TEST_CONF(name, ...) TEST_ALIAS(name, name, __VA_ARGS__)
@@ -184,11 +185,11 @@ void ParseTestArgs(void)
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
       NALLOCO(long, thresh, (long)(p * (RAND_MAX + 1.) - 1.));
-      ASSIGN_DATA(&SETT.tests[SETT.curTest], thresh, &free);
+      ASSIGN_DATA(test, thresh, &free);
     })
   TEST_CONF(prop, (PARAMS_INTSEL), {
       NALLOCO(PropAndSel, data, { SETT.prop, SETT.tests[SETT.curTest].data });
-      ASSIGN_DATA(&SETT.tests[SETT.curTest], data, &free_prop_and_sel);
+      ASSIGN_DATA(test, data, &free_prop_and_sel);
     })
   TEST_ALIAS(same-id, same_id, (PARAMS_GRAPHS))
   TEST_CONF(iso, (PARAMS_GRAPHS))
@@ -205,21 +206,20 @@ void ParseTestArgs(void)
   CASE_ARG("cycle") {
     PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "+");
     PUT_TEST_CONFIG(not, PARAMS_TESTS, 1);
+    SETT.tests[SETT.curTest].name = "";
   }
-  CASE_ARG("bipartite") {
-    PUT_TEST_CONFIG(prop, PARAMS_INTSEL_CONST, .sel = "<3");
-    int i = 0;
-    while (!streq(QPROPS[i].name, "gcolor")) ++i;
-    NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
-    ASSIGN_DATA(&SETT.tests[SETT.curTest], data, &free_prop_and_sel);
-  }
-  CASE_ARG("connected") {
-    PUT_TEST_CONFIG(prop, PARAMS_INTSEL_CONST, .sel = "1");
-    int i = 0;
-    while (!streq(QPROPS[i].name, "cc")) ++i;
-    NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
-    ASSIGN_DATA(&SETT.tests[SETT.curTest], data, &free_prop_and_sel);
-  }
+  TEST_ALIAS(bipartite, prop, (PARAMS_INTSEL_CONST, .sel = "<3"), {
+      int i = 0;
+      while (!streq(QPROPS[i].name, "gcolor")) ++i;
+      NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
+      ASSIGN_DATA(test, data, &free_prop_and_sel);
+    })
+  TEST_ALIAS(connected, prop, (PARAMS_INTSEL_CONST, .sel = "1"), {
+      int i = 0;
+      while (!streq(QPROPS[i].name, "cc")) ++i;
+      NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
+      ASSIGN_DATA(test, data, &free_prop_and_sel);
+    })
   TEST_CONF(biconnected, ())
   TEST_CONF(ps1, (PARAMS_INT, 0))
   TEST_ALIAS(ps1b, ps1, (PARAMS_INT, 1))
@@ -232,16 +232,15 @@ void ParseTestArgs(void)
       }
       struct {
         int version, len;
-        int vals[n];
-      } * data;
-      ALLOC(data, 1);
+        int vals[];
+      } * data = ReallocChecked(NULL, 1, sizeof(*data) + n * sizeof(*data->vals));
       data->version = 3;
       data->len = n;
       for (int i = 0; i < n; ++i) {
         NextArg("u_i", "%d", &data[i * 2]);
         NextArg("v_i", "%d", &data[i * 2 + 1]);
       }
-      ASSIGN_DATA(&SETT.tests[SETT.curTest], data, &free);
+      ASSIGN_DATA(test, data, &free);
     })
   TEST_CONF(tw2, ())
 
@@ -268,7 +267,9 @@ cmd_string GetTestName(qtest_t test)
   cmd_string name;
   if (test.free_data == (void (* )(void * data))&free_tests) {
     TestsArray * subTests = test.data;
-    if (subTests->nbTests == 1) {
+    if (test.name[0] == '\0') { // pour les alias composés
+      name = GetTestName(subTests->tests[0]);
+    } else if (subTests->nbTests == 1) {
       sprintf(name.s, "%s (%s)", test.name, GetTestName(subTests->tests[0]).s);
     } else {
       sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);

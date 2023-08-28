@@ -46,10 +46,16 @@ On macOS and other BSD-based systems, you may get better results using
 ### Dependencies
 
 - A POSIX-compliant environment
-- A compiler supporting C11 and a few GNU extensions (e.g. GCC or Clang)
+- GCC or Clang, or a C23 compiler
 - GNU Make ≥ 4
 - *(If compiling with glibc version < 2.36)* libbsd
 - Graphviz *(optional)*
+
+If you don’t want to use GNU Make, you can actually get the `gengraph`
+executable with this command:
+```
+gcc -o gengraph -I src `find src -name \*.c` -lm
+```
 
 ### Target platforms
 
@@ -90,6 +96,7 @@ bashcompinit
 ```
 make merge
 make split-all -j
+./gengraph.sh split <args>...
 ```
 
 The first command creates the file `gengraph.c` that gathers the contents
@@ -106,9 +113,12 @@ The alternative `split-debug` target launches `make debug`. Both
 `split-all` and `split-debug` depend on the `split` target which can be
 invoked independently.
 
-The `gengraph.c` file is not meant at all to be compiled directly.
-A program catches the output of compilers in order to show you the line
-numbers of `gengraph.c` which are targeted by the messages.
+The third command is a trick to run `make split-all` then run GenGraph
+with the given arguments. There is also `./gengraph.sh split-debug`.
+
+The `gengraph.c` file is not meant to be compiled directly. A program
+catches the output of compilers in order to show you the line numbers of
+`gengraph.c` which are targeted by the messages.
 
 ### Getting the manual in PDF format
 

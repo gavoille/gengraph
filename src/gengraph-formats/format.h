@@ -67,6 +67,8 @@ graph_or_group_t String2Group(cstring str, int flags);
 void Out(query * Q);
 
 void PrintGraph(graph* G);
+void PrintGraphList(graph const* G);
+void PrintGraphMatrix(graph const* G);
 
 
 #endif
