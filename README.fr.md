@@ -52,10 +52,12 @@ de meilleurs résultats en utilisant `gmake` plutôt que `make`.
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
 - Graphviz *(optionnel)*
 
-Si vraiment vous ne voulez pas utiliser GNU Make, cette commande devrait
-vous permettre d’obtenir l’exécutable `gengraph` :
+GenGraph utilise quelques extensions GNU du C, standardisées dans C23.
+
+Si vraiment vous ne voulez pas utiliser GNU Make, vous pouvez obtenir
+l’exécutable `gengraph` avec une commande telle que :
 ```
-gcc -o gengraph -I src `find src -name \*.c` -lm
+cc -o gengraph -I src `find src -name \*.c` -lm
 ```
 
 ### Plateformes

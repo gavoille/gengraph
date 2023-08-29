@@ -3,11 +3,11 @@
 #
 #  Usage :
 #
-#  (1)     nop fichier_dot | awk -f dot2gen.awk [-v rename=1 simple=1 noloop=1]
-#  (2)     cat fichier_dot | awk -f dot2gen.awk [-v rename=1 simple=1 noloop=1]
-#  (3)     awk -f dot2gen.awk [-v rename=1 simple=1 noloop=1] fichier_dot
+#  (1)     nop fichier_dot | awk -f dot2gg.awk [-v rename=1 simple=1 noloop=1]
+#  (2)     cat fichier_dot | awk -f dot2gg.awk [-v rename=1 simple=1 noloop=1]
+#  (3)     awk -f dot2gg.awk [-v rename=1 simple=1 noloop=1] fichier_dot
 #
-#  Transforme le format dot de GraphViz en format standard de gengraph
+#  Transforme le format DOT de Graphviz en format simple de GenGraph
 #  et l'affiche sur la sortie standard. L'utilitaire "nop" de GraphViz
 #  permet de standardiser le format du graphe.
 #
@@ -27,7 +27,7 @@
 #  Les groupements d'arêtes comme "a--(b;c;);" ne sont pas gérés, mais
 #  "nop" effectue un dégroupement. Par défaut, le nom des sommets est
 #  laissé comme à l'origine. Il n'est pas converti en entier comme il
-#  se doit pour le format standard de gengraph.
+#  se doit pour le format simple de GenGraph.
 #
 #  Le script ne marche pas correctement si le nom des sommets ne suit
 #  pas l'expression régulière /[0-9A-Za-z"]+/, comme par exemple :

@@ -4810,9 +4810,9 @@ GRAPHES
          ainsi environ 20 % plus rapide que ``''load'' G -fast``.
 
          Pour charger un graphe au format DOT, on peut utiliser le script
-         ``dot2gen.awk`` en amont, comme dans l'exemple suivant :
+         ``dot2gg.awk`` en amont, comme dans l'exemple suivant :
 
-         !!! nop fichier.dot | awk -f dot2gen.awk | gengraph load -
+         !!! nop fichier.dot | awk -f dot2gg.awk | gengraph load -
 
          Le filtre ``nop`` de Graphviz, qui est recommandé mais pas
          forcément nécessaire, permet de normaliser le format DOT initial.

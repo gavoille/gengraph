@@ -105,12 +105,7 @@ bool IntSelMatch(intsel_t const * sel, int nb)
     MATCH(GE, nb >= vals[0])
     MATCH(RANGE, vals[0] <= nb && nb <= vals[1])
     MATCH(CONGR, nb % vals[0] == vals[1])
-    case SEL_POWER: {
-      int const base = vals[0], limit = INT_MAX / base;
-      int power = 1;
-      while (power < nb && power <= limit) power *= base;
-      if (nb == power) return true;
-    } break;
+    MATCH(POWER, (nb & (nb - 1)) == 0 && nb != 0)
     #undef MATCH
     }
   }

@@ -68,9 +68,10 @@ int main(int argc, char * argv[])
       ungetc(crt, stdin);
       char word[256] = "";
       scanf("%[^ \t\n]", word);
-      char const * colon1, * colon2, * colon3, * filename;
-      if ((colon1 = strchr(word, ':')) != NULL && (colon2 = strchr(colon1 + 1, ':')) != NULL &&
-          (colon3 = strchr(colon2 + 1, ':')) != NULL && (filename = strstr(word, "src/")) != NULL) {
+      char const * colon1, * colon2, * filename;
+      if ((filename = strstr(word, "src/")) != NULL && (colon1 = strchr(filename, ':')) != NULL &&
+         (colon2 = strchr(colon1 + 1, ':')) != NULL) {
+        char const * colon3 = strchr(colon2 + 1, ':');
         SourceData curFile, * curFilePtr = &curFile;
         sprintf(curFile.filename, "%.*s", (int)(colon1 - filename), filename);
         SourceData * * srcPtr =
@@ -78,8 +79,8 @@ int main(int argc, char * argv[])
         if (srcPtr == NULL) {
           fprintf(stderr, "(not in gengraph.c??""?)\n");
         } else {
-          fprintf(stderr, "\33[0;33;1m(gengraph.c:%d:%.*s)\33[0m\n",
-            (*srcPtr)->lineNum + atoi(colon1 + 1), (int)(colon3 - colon2) - 1, colon2 + 1);
+          fprintf(stderr, colon3 != NULL ? "\33[0;33;1m(gengraph.c:%d:%d)\33[0m\n" : "\33[0;33;1m(gengraph.c:%d)\33[0m\n",
+            (*srcPtr)->lineNum + atoi(colon1 + 1), atoi(colon2 + 1));
         }
       }
       printf("%s", word);

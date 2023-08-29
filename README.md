@@ -51,10 +51,12 @@ On macOS and other BSD-based systems, you may get better results using
 - *(If compiling with glibc version < 2.36)* libbsd
 - Graphviz *(optional)*
 
+GenGraph uses a few GNU C extensions, which became part of C23.
+
 If you don’t want to use GNU Make, you can actually get the `gengraph`
-executable with this command:
+executable with a command such as:
 ```
-gcc -o gengraph -I src `find src -name \*.c` -lm
+cc -o gengraph -I src `find src -name \*.c` -lm
 ```
 
 ### Target platforms

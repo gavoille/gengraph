@@ -261,16 +261,19 @@ void Check(query const* Q)
     break;
 
   {
-    int k, xLen;
-    int *xData;
+    int k;
     case CHECK_PS1:  k=0; goto ps1;
     case CHECK_PS1b: k=1; goto ps1;
     case CHECK_PS1c: k=2; goto ps1;
-    case CHECK_PS1x: k=3;
+    case CHECK_PS1x: k=3; goto ps1;
+  ps1: ;
+    int xLen=0;
+    int *xData=NULL;
+    if(CHECK.mode==CHECK_PS1x){
       xLen=CHECK.param[0].i;
       ALLOC(xData,xLen);
       for(int i=0;i<xLen;++i) xData[i]=CHECK.param[i+1].i;
-  ps1: ;
+    }
     path *P=new_path(GRAPH.GF,NULL,GRAPH.GF->n);
     int v=PS1(GRAPH.GF,P,k,xLen,xData);
     if(k==3) free(xData);

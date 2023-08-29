@@ -4,6 +4,10 @@
 
 #include "../common.h"
 
+#if __STDC_VERSION__ >= 202311L
+  #include <stdbit.h>
+#endif
+
 
 /*
   Pris de https://c-faq.com/misc/bitsets.html pour la manipulation de bits
@@ -78,33 +82,34 @@ inline int64_t randomu(int64_t k)
 inline int lg(unsigned long n)
 /*
   Renvoie le plus petit entier k tel que n < 2^k. Autrement dit k est
-  tel que 2^{k-1} <= n < 2^k. D'où:
-
-             / 1+floor(log2(n)) si n>0      n  │ 0 1 2 3 4 5 6 7 8 9 ...
-   lg(n) := {                             ─────┼─────────────────────────
-             \ 0 sinon (n=0)              lg(n)│ 0 1 2 2 3 3 3 3 4 4 ...
+  tel que 2^{k-1} <= n < 2^k. D'où :
+                                            n  │ 0 1 2 3 4 5 6 7 8 9 ...
+    lg(n) := ceil(log2(n + 1))            ─────┼─────────────────────────
+    (ou 1 + floor(log2(n)) si n ≠ 0)      lg(n)│ 0 1 2 2 3 3 3 3 4 4 ...
 
   Lorsque n>0, c'est aussi le nombre de bits dans l'écriture binaire
-  de n, et c'est également un de plus que la position du bit de poids
-  fort.
+  de n (std::bit_width en C++20), et c'est également un de plus que la
+  position du bit de poids fort.
 
-  NB: on peut calculer lg(lg(...(lg(n))...)) sans erreur, car lg(n)≥0
-  est défini pour tout entier n≥0. Il s'agit aussi de la fonction
-  fls(n) (ou flsl() ou flsll()) que l'on peut implémenter comme ceci:
+  NB : on peut calculer lg(lg(...(lg(n))...)) sans erreur, car lg(n)≥0
+  est défini pour tout entier n≥0. La fonction peut être implémentée
+  comme ceci :
 
-       int k=0;
-       while(n>0) n>>=1, k++;
-       return k;
+     int k = 0;
+     while (n > 0) n >>= 1, ++k;
+     return k;
 
-  On peut aussi utiliser __builtin_clzl(n) qui
-  compte le nombre de zéros à gauche (Count Leading Zeros) pour un
-  unsigned long n. Mais cela donne 63 pour n=0 (au lieu de 64).
+  La fonction est standardisée dans C++20 et C23. Sous certains systèmes
+  (notamment BSD et Darwin), il y a la fonction fls() (find last set). Il
+  y a aussi l'extension GNU __builtin_clz() (count leading zeros).
 */
 {
-#if defined(__APPLE__) && defined(__MACH__) // Apple OSX and iOS (Darwin)
+#if __STDC_VERSION__ >= 202311L
+  return stdc_first_leading_zeroul(n);
+#elif defined BSD || (defined(__APPLE__) && defined(__MACH__))
   return flsl(n);
 #else
-  return n == 0 ? 0 : sizeof(unsigned long) * CHAR_BIT - __builtin_clzll(n);
+  return n == 0 ? 0 : sizeof(unsigned long) * CHAR_BIT - __builtin_clzl(n);
 #endif
 }
 

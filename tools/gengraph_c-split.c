@@ -81,10 +81,14 @@ int main(void)
         int crt = ' ';
         if (outputFile != NULL) {
           exists = true;
-          while ((crt = fgetc(outputFile)) != EOF && pos < contentLen && (char)crt == content[pos]) {
-            ++pos;
+          fseek(outputFile, 0, SEEK_END);
+          if (ftell(outputFile) == contentLen) {
+            rewind(outputFile);
+            while ((crt = fgetc(outputFile)) != EOF && pos < contentLen && (char)crt == content[pos]) {
+              ++pos;
+            }
+            fclose(outputFile);
           }
-          fclose(outputFile);
         }
         if (crt != EOF || pos < contentLen) {
           outputFile = fopen(curFile.filename, "wb");
@@ -132,7 +136,7 @@ int main(void)
       scanf("%c", &answer);
       if (answer != '\n') {
         scanf("%*[^\n]");
-        scanf("%*1[\n]");
+        scanf("%*c");
       }
       if (strchr("\nyYoO", answer) != NULL) {
         remove(srcDataPtr[srcNum]->filename);
