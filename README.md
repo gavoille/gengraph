@@ -87,12 +87,6 @@ source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MA
 
 The last parameter is the command for which completion will be enabled.
 
-With Zsh, you shall enter the following commands first to make it work:
-```
-autoload -U bashcompinit
-bashcompinit
-```
-
 ### Working with a single source file
 
 ```

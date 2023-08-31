@@ -89,13 +89,6 @@ source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MA
 Le dernier paramètre est le nom de la commande pour laquelle la
 complétion doit être invoquée.
 
-Avec Zsh, les commandes suivantes devraient permettre au script de
-fonctionner :
-```
-autoload -U bashcompinit
-bashcompinit
-```
-
 ### Travailler avec un seul fichier source
 
 ```

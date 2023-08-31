@@ -144,15 +144,21 @@ inline long lmax(long x, long y) { return x > y ? x : y; }
 // Utilisé par ALLOC() et cie
 inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz)
 {
-  if (nMemb > 1 && INTPTR_MAX / nMemb < membSz) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  if (nMemb == 0 || membSz == 0) { // comportement de realloc() indéfini
+    free(buf);
+    return NULL;
+  } else if (INTPTR_MAX / nMemb < membSz) { // la multiplication causerait un dépassement de capacité
+    FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  }
   buf = realloc(buf, nMemb * membSz);
-  if (buf == NULL && nMemb != 0) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  if (buf == NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   return buf;
 }
 inline void * CallocChecked(size_t nMemb, size_t membSz)
 {
+  if (nMemb == 0 || membSz == 0) return NULL; // on préfère éviter l'allocation dans ce cas
   void * buf = calloc(nMemb, membSz);
-  if (buf == NULL && nMemb != 0) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  if (buf == NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   return buf;
 }
 void * Malloc2Checked(void * * buf, size_t dim1, size_t dim2, size_t membSz, size_t align);

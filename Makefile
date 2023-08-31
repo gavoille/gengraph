@@ -56,7 +56,7 @@ clean:
 	$(RM) -r _build
 
 merge: gengraph.c
-gengraph.c: $(SRC)
+gengraph.c: $(SRC) $(MANUAL)
 	./gengraph.sh merge
 
 split: _build/tools/gengraph_c-split
@@ -119,7 +119,7 @@ $(OBJDIR)/%.o: src/%.c $(DEPPROG) | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps
 install: all
 	confirm() {
 		echo -n "$$1 [y/N] "
-		answer=`head -1`
+		read answer
 		echo
 		[ "$$answer" = y -o "$$answer" = Y -o "$$answer" = o -o "$$answer" = O ]
 	}
@@ -127,7 +127,7 @@ install: all
 		echo -n "$$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
 	}
 	$(call shEsc,binpath) $(call shEsc,datarootdir) $(call shEsc,ourdatadir) $(call shEsc,docdir)
-	$(call shEsc,DESTDIR) PWD='$(subst ','\'',$(CURDIR))'
+	$(call shEsc,DESTDIR)
 	echo
 	if [ ! "$(if $(portable_install),y,)" -a "`printf '%.1s%.1s%.1s' "$$binpath" "$$ourdatadir" "$$docdir"`" != /// ]; then
 		if [ "$$DESTDIR" ]; then
@@ -136,10 +136,10 @@ install: all
 			exit 1
 		else
 			echo "Some of your installation paths seem not to be absolute."
-			if confirm "Do you want them to be prepended with \$$PWD?"; then
-				[ "`printf '%.1s' "$$binpath"`" = / ] || binpath="$$PWD/$$binpath"
-				[ "`printf '%.1s' "$$ourdatadir"`" = / ] || ourdatadir="$$PWD/$$ourdatadir"
-				[ "`printf '%.1s' "$$docdir"`" = / ] || docdir="$$PWD/$$docdir"
+			if confirm "Do you want them to be made absolute?"; then
+				[ "`printf '%.1s' "$$binpath"`" = / ] || binpath=`realpath -m $$binpath`
+				[ "`printf '%.1s' "$$ourdatadir"`" = / ] || ourdatadir=`realpath -m $$ourdatadir`
+				[ "`printf '%.1s' "$$docdir"`" = / ] || docdir=`realpath -m $$docdir`
 			fi
 		fi
 	fi
@@ -185,8 +185,8 @@ install: all
 			mkdir -p "$$folder/completions" "$$folder/helpers"
 			cp _build/tools/clih/bash-completion "$$folder/helpers/gengraph"
 			cp tools/clih/bash-completion.sh "$$folder/completions/gengraph"
-			echo >> "$$folder/completions/gengraph" "_GENGRAPH_COMPLETE_HELPER='$$folder/helpers/gengraph'"
-			echo >> "$$folder/completions/gengraph" "_GENGRAPH_MANUAL='$$DESTDIR$$ourdatadir/MANUAL.txt'"
+			echo >> "$$folder/completions/gengraph" "_GENGRAPH_COMPLETE_HELPER='$$datarootdir/bash-completion/helpers/gengraph'"
+			echo >> "$$folder/completions/gengraph" "_GENGRAPH_MANUAL='$$ourdatadir/MANUAL.txt'"
 		fi
 		echo "Done."
 	else
@@ -212,9 +212,9 @@ uninstall:
 	echo "   Remove directory $$docdir"
 	$(if $(filter bash,$(completion)),,false &&) echo "   Remove $$datarootdir/bash-completion/{completions,helpers}/gengraph"
 	echo -n "Proceed [y/N]? "
-	confirm=`head -1`
+	read answer
 	echo
-	if [ "$$confirm" = y -o "$$confirm" = Y -o "$$confirm" = o -o "$$confirm" = O ]; then
+	if [ "$$answer" = y -o "$$answer" = Y -o "$$answer" = o -o "$$answer" = O ]; then
 		$(RM) "$$DESTDIR$$binpath"
 		$(RM) -r "$$DESTDIR$$ourdatadir"
 		$(RM) -r "$$DESTDIR$$docdir"

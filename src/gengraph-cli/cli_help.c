@@ -3,7 +3,7 @@
 #include <gengraph-cli/settings.h>
 
 
-cmd_string GetFilePath(cstring filename, cstring folder)
+static cmd_string GetFilePath(cstring filename, cstring folder)
 /* Obtient le chemin vers un fichier du programme. */
 {
   extern cstring PATH_TO_ROOT;
@@ -36,14 +36,14 @@ cmd_string GetFilePath(cstring filename, cstring folder)
   return filePath;
 }
 
-cmd_string GetDataFilePath(cstring filename)
+static inline cmd_string GetDataFilePath(cstring filename)
 /* Obtient le chemin vers un fichier de données du programme. */
 {
   extern cstring DATA_PATH;
   return GetFilePath(filename, DATA_PATH);
 }
 
-cmd_string GetDocFilePath(cstring filename)
+static inline cmd_string GetDocFilePath(cstring filename)
 /* Obtient le chemin vers un fichier de documentation du programme. */
 {
   extern cstring DOC_PATH;

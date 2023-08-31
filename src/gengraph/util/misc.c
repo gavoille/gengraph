@@ -25,15 +25,15 @@ void * Malloc2Checked(void * * buf, size_t dim1, size_t dim2, size_t membSz, siz
   les entiers (ce que calloc() fait tout seul, mais pas realloc()).
 */
 {
+  if (dim1 == 0 || dim2 == 0 || membSz == 0) return NULL;
   size_t const over = (dim1 * sizeof(*buf)) % align,
     pad = over != 0 ? align - over : 0;
-  if ((dim1 > 0 && (INTPTR_MAX - pad) / dim1 < sizeof(*buf)) ||
-      (dim2 > 0 && INTPTR_MAX / dim2 < membSz)) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  if ((INTPTR_MAX - pad) / dim1 < sizeof(*buf) || INTPTR_MAX / dim2 < membSz) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   size_t const beg = dim1 * sizeof(*buf) + pad,
     rowSz = dim2 * membSz;
-  if (dim1 > 0 && (INTPTR_MAX - beg) / dim1 < rowSz) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  if ((INTPTR_MAX - beg) / dim1 < rowSz) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   buf = malloc(beg + dim1 * rowSz);
-  if (buf == NULL && dim1 != 0 && dim2 != 0) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  if (buf == NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   char * ptr = (char *)buf + beg;
   for (int i = 0; i < dim1; ++i) {
     buf[i] = ptr;
