@@ -167,7 +167,7 @@ void Free2(void * * buf, size_t dim1);
 int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs]);
 #define StrPosIn(str, ...) _StrPosIn(str, ARRAY_SIZE((cstring[])__VA_ARGS__), (cstring[])__VA_ARGS__)
 
-bool has_prefix(cstring str, cstring prefix); // dans manual_parsing.c
+bool has_prefix(cstring str, cstring prefix); // dans ../clih/parsing.c
 
 
 #endif

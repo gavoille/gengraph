@@ -106,17 +106,17 @@ cstring TopChrono(int i)
 }
 
 
-extern inline void ruling(cstring s, int n);
-extern inline void bar(void);
+extern inline void Ruling(cstring s, int n);
+extern inline void Bar(void);
 
 
-cstring millier(long i)
+cstring FormatInt(long i)
 /*
   Renvoie une chaîne de caractères correspondant à l'entier long i
   écrit avec le séparateur des milliers ','. Ne pas faire de free()
   sur le pointeur renvoyé.
 
-  Ex: > printf("n=%s\n",millier(-123456789));
+  Ex: > printf("n=%s\n",FormatInt(-123456789));
       > n=-123,456,789
 */
 {

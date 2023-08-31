@@ -410,18 +410,18 @@ void Check(query const* Q)
       printf("- simple and undirected: %s\n",info.simpleUndir?"yes":"no");
       printf("- geometric (X,Y positions): %s\n",GRAPH.GF->pos!=NULL?"yes":"no");
       printf("- edge-weights: %s\n",GRAPH.GF->W?"yes":"no");
-      printf("- #nodes: %s\n",millier(GRAPH.GF->n));
-      printf("- #arcs: %s\n",millier(info.nbEdges));
-      printf("- #self-loops: %s\n",millier(info.nbLoops));
-      printf("- #multi-arcs: %s\n",millier(info.nbMulti));
-      printf("- #asymmetric relations: %s\n",millier(info.nbAsym));
-      printf("- #node IDs < 0: %s\n",millier(info.nbNegIds));
-      printf("- #node IDs ≥ n: %s\n",millier(info.nbOverIds));
-      printf("- maximum degree: %s\n",millier(info.degMax));
-      printf("- minimum degree: %s\n",millier(info.degMin));
-      printf("- #isolated nodes: %s\n",millier(info.nbIsol));
+      printf("- #nodes: %s\n",FormatInt(GRAPH.GF->n));
+      printf("- #arcs: %s\n",FormatInt(info.nbEdges));
+      printf("- #self-loops: %s\n",FormatInt(info.nbLoops));
+      printf("- #multi-arcs: %s\n",FormatInt(info.nbMulti));
+      printf("- #asymmetric relations: %s\n",FormatInt(info.nbAsym));
+      printf("- #node IDs < 0: %s\n",FormatInt(info.nbNegIds));
+      printf("- #node IDs ≥ n: %s\n",FormatInt(info.nbOverIds));
+      printf("- maximum degree: %s\n",FormatInt(info.degMax));
+      printf("- minimum degree: %s\n",FormatInt(info.degMin));
+      printf("- #isolated nodes: %s\n",FormatInt(info.nbIsol));
     }else printf("- empty graph\n");
-    printf("- memory space: %s bytes\n",millier(SizeOfGraph(GRAPH.GF)));
+    printf("- memory space: %s bytes\n",FormatInt(SizeOfGraph(GRAPH.GF)));
   }break;
 
   #define RS_NI_FP "name-independent, fixed-port model"
@@ -440,7 +440,7 @@ void Check(query const* Q)
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
     }
     if(CHECK.variant.i!=0) printf("- variant: %d\n",CHECK.variant.i);
-    bar();
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_cluster_tables *RT=rs_cluster(GRAPH.GF,k); // construit
@@ -461,7 +461,7 @@ void Check(query const* Q)
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
     }
     if(CHECK.variant.i!=0) printf("- variant: %d\n",CHECK.variant.i);
-    bar();
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_dcr_tables *RT=rs_dcr(GRAPH.GF,k);
@@ -482,7 +482,7 @@ void Check(query const* Q)
       cmd_string kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
     }
-    bar();
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_dcr_tables *RT=rs_dcr(GRAPH.GF,k);
@@ -501,7 +501,7 @@ void Check(query const* Q)
       FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, valsStr.s, "v t"); // valeurs impossibles
     }
     printf("- parameter: %g\n",t);
-    bar();
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_tzrplg_tables *RT=rs_tzrplg(GRAPH.GF,t);
@@ -519,7 +519,7 @@ void Check(query const* Q)
       cmd_string kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
     }
-    bar();
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_bc_tables *RT=rs_bc(GRAPH.GF,k); // construit
@@ -539,7 +539,7 @@ void Check(query const* Q)
       cmd_string kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
     }
-    bar();
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_hdlbr_tables *RT=rs_hdlbr(GRAPH.GF,k);
