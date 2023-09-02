@@ -9,11 +9,13 @@
 #include <ctype.h>
 
 
+// Macros de HandyMacros (au bout d’un moment, Clih devrait utiliser HandyMacros)
 #define va_args(args) just_va_args args
 #define just_va_args(...) __VA_ARGS__
 
 #define array_len(...) (sizeof(__VA_ARGS__) / sizeof(*(__VA_ARGS__)))
 #define lit_strlen(str) (sizeof(str) / sizeof(*(str)) - 1)
+// Fin HandyMacros
 
 
 #define INSTR_FIRST_LEVEL 3
@@ -24,6 +26,7 @@ typedef Clih_ParserBuf TextProcessor(char const * text);
 typedef struct {
   char const * src, * dest, * closingDest;
   TextProcessor * callback;
+  bool escapeAfter;
   char const * openingStartInSrc;
   char * openingStartInDest;
   bool isOpen;
@@ -59,7 +62,7 @@ typedef struct {
 } OptionCasesState;
 
 
-bool has_prefix(char const * str, char const * prefix);
+bool has_prefix(char const * str, char const * prefix); // Fonction de HandyMacros
 
 inline bool isNonPrefix(char crt)
 { return strchr(" .\n", crt) == NULL && crt != '\0'; }
@@ -74,7 +77,7 @@ char * getHintSuffix(char * line);
 bool isExampleStart(int indent, char const * line, int * pos);
 
 inline bool isPreStart(int indent, char const * line, int * pos)
-{ return indent >= 6 && matchesOneOf(line + indent, 0, ("!!!%n"), pos); }
+{ return indent >= 6 && has_prefix(line + indent, "!!!") && (*pos = lit_strlen("!!!"), true); }
 
 inline bool isUlStart(int indent, char const * line)
 { return indent >= 6 && has_prefix(line + indent, "• "); }

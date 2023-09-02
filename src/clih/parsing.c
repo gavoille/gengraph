@@ -10,7 +10,7 @@ InitReplacementData(rmDelimsData, (
     { "``", "" }, { "''", "" }, { "^^", "" }, { ",,", "" },
     { "*'*", "" }, { "/'/", "" }, { "+'+", "" }, { "_'_", "" }, { "~'~", "" },
     { "/!\\", "" }, { "(!)", "" },
-    { "[[[", "" }, { "]]]", "" }, { "[[", "" }, { "]]", "" },
+    { "[[[", "" }, { "]]]", "" }, { "[[", "", .escapeAfter = true }, { "]]", "", .escapeAfter = true },
     { "• ", "• " }, { "#. ", "#. " },
   ), "\\");
 
@@ -74,11 +74,11 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
 {
   char const * src = state->src;
   char * dest = state->dest;
+  int escapeLen = data->escapeStr == NULL ? 0 : strlen(data->escapeStr);
   while (*src != '\0') {
     if (data->escapeStr != NULL && has_prefix(src, data->escapeStr)) {
       // La chaine d'échappement permet d'échapper le premier caractère de n'importe quelle unité,
       // ainsi que son premier caractère bien qu'elle n'ait pas forcément besoin d'être échappée.
-      int escapeLen = strlen(data->escapeStr);
       src += escapeLen;
       int strNum = 0;
       while (strNum < data->nbUnits && !has_prefix(src, data->units[strNum].src)) {
@@ -99,11 +99,14 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
         }
         ReplUnit * unit = &data->units[strNum];
         int srcLen = strlen(unit->src);
+        src += srcLen;
+        if (unit->escapeAfter && has_prefix(src, data->escapeStr)) {
+          src += escapeLen;
+        }
         while (unit->dest == NULL) {
           --unit;
           --strNum;
         }
-        src += srcLen;
         char const * replacement = unit->dest;
         if (unit->closingDest != NULL) {
           if (!unit->isOpen) {

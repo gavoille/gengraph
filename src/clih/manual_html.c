@@ -11,7 +11,7 @@ static InitReplacementData(delimiters, (
     { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" },
     { "/!\\", "<span class=\"warning\">", "</span>" }, { "(!)" },
     { "[[[", "<a href=\"%s\">", "</a>", &escapeHtml }, { "]]]" },
-    { "[[", "<a href=\"#%s\">", "</a>", &genHtmlId }, { "]]" },
+    { "[[", "<a href=\"#%s\">", "</a>", &genHtmlId, .escapeAfter = true }, { "]]", .escapeAfter = true },
     { "• ", "• " }, { "#. ", "#. " },
   ), "\\", &escapeHtml);
 
@@ -317,8 +317,8 @@ static void printHtmlHistory(FILE * history)
       } else {
         *endingColon = '\0';
       }
-      Clih_ParserBuf stripped_line = replaceAll(line.s + indent, &rmDelimsData), idPart = {};
-      sscanf(stripped_line.s, "%[^,;: \t]", idPart.s);
+      Clih_ParserBuf strippedLine = replaceAll(line.s + indent, &rmDelimsData), idPart = {};
+      sscanf(strippedLine.s, "%[^,;: \t]", idPart.s);
       printf("    <h3 id=\"%s\">%s</h3>\n", genHtmlId(idPart.s).s, htmlFormat(line.s + indent).s);
     } else if (checkAndPrintPre(history, indent, line.s)) {
     } else if (checkAndPrintList(history, indent, line.s)) {
