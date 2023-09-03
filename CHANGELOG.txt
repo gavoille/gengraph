@@ -543,8 +543,8 @@ HISTORIQUE
         standard. De plus, le nouveau graphe ''load-str'' permet de charger
         un graphe depuis sa description au format simple donnée directement
         en paramètre.
-        Ex : echo "0-1-(2 3) 4-5" | gengraph load -
-             gengraph load-str "0-1-(2 3) 4-5"
+        Ex : echo '0-1-(2 3) 4-5' | gengraph ''load'' -
+             gengraph ''load-str'' '0-1-(2 3) 4-5'
       • Des groupes de graphes peuvent être directement chargés avec
         ''load+'' et ''load-str+''.
       • Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.

@@ -21,8 +21,6 @@ bool has_prefix(char const * str, char const * prefix)
   return *prefix == '\0';
 }
 
-extern inline bool isNonPrefix(char crt);
-
 bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
 {
   ++nbFields; // Pour le champ rajouté par la macro, dans lequel on capture une espace en fin
@@ -40,6 +38,8 @@ bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
   return false;
 }
 
+
+extern inline bool isNonPrefix(char crt);
 
 int getHeadingLevel(char const * line)
 {

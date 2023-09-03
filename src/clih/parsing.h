@@ -64,12 +64,13 @@ typedef struct {
 
 bool has_prefix(char const * str, char const * prefix); // Fonction de HandyMacros
 
-inline bool isNonPrefix(char crt)
-{ return strchr(" .\n", crt) == NULL && crt != '\0'; }
-
 bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...);
 #define matchesOneOf(str, nbFields, patterns, ...) \
   _matchesOneOf(str, nbFields, (char const *[]){ va_args(patterns), NULL }, __VA_ARGS__, (char[2]){})
+
+
+inline bool isNonPrefix(char crt)
+{ return strchr(" .\n", crt) == NULL && crt != '\0'; }
 
 int getHeadingLevel(char const * line);
 char * getHintSuffix(char * line);

@@ -75,7 +75,7 @@ void Clih_printCompletion(FILE * manual, char const * cmd)
           int nbRead = 0, pos = 0, subPos;
           while (nbRead <= depth && nbRead < nbReadArgs && sscanf(option.s + pos, "%s%n", words[nbRead].s, &subPos) == 1) {
             char * varPos = strchr(words[nbRead].s, '<');
-            if (varPos != NULL && nbRead < depth && (nbRead > 0 || varPos > words[nbRead].s)) {
+            if (varPos != NULL && ((nbRead > 0 && nbRead < depth) || (varPos > words[nbRead].s && cmdArgs[0][0] != '\0'))) {
               *varPos = '\0'; // Supprime purement les variables <...> (pas idéal)
             }
             ++nbRead;
@@ -89,9 +89,12 @@ void Clih_printCompletion(FILE * manual, char const * cmd)
             if (nbEq == depth) {
               if (nbRead > depth) { // On est peut-être un paramètre de cette instruction
                 done = true;
-                foundVar.s[0] = '\0';
+                if (strchr(words[depth].s, '<') == NULL) {
+                  foundVar.s[0] = '\0';
+                }
                 if (strcmp(words[depth].s, "<fichier>") == 0) {
                   // Par exemple après « load » ou « -output », on n'a pas une option mais un nom de fichier
+                  // On dénote ça avec une ligne commençant par « -  »
                   printf("- %s\n", cmdArgs[0]);
                 } else if (words[depth].s[0] == '<') {
                   strcpy(foundVar.s, words[depth].s);

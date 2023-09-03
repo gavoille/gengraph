@@ -23,265 +23,265 @@ DESCRIPTION
 
    FONCTIONNALITÉS
 
-         Aide intégrée.
+      Aide intégrée.
 
-         Ex : gengraph
-              gengraph [[-html]] [[-help]]
-              gengraph [[-list-graphs]] | grep -P ' {6}' | sort
-              gengraph [[-not]] ?
-              gengraph [[-xy unique]] ?
-              gengraph ''tree'' ?
-              gengraph ? arbre
+      Ex : gengraph
+           gengraph [[-html]] [[-help]]
+           gengraph [[-list-graphs]] | grep -P ' {6}' | sort
+           gengraph [[-not]] ?
+           gengraph [[-xy unique]] ?
+           gengraph ''tree'' ?
+           gengraph ? arbre
 
-         Génération de graphe dans un format texte simple.
+      Génération de graphe dans un format texte simple.
 
-         Ex : gengraph ''tutte''
-              gengraph ''hypercube'' 8
-              gengraph ''mesh'' 7 3 -not
+      Ex : gengraph ''tutte''
+           gengraph ''hypercube'' 8
+           gengraph ''mesh'' 7 3 -not
 
-         Génération de graphe dans un format graphique.
+      Génération de graphe dans un format graphique.
 
-         Ex : gengraph ''mesh'' 50 50 [[-dele]] .5 [[-algo maincc]] [[-visu]]
-              gengraph ''rdodecahedron'' -visu-as g.html
-              gengraph ''tree'' 80 -visu-as g.html
-              gengraph ''web'' 10 3 -visu-as g.html
-              gengraph ''gabriel'' 50 [[-caption]] "Gabriel with n=50" -visu
-              gengraph ''gabriel'' 2000 [[-xy seed]] 1 0.15 -visu
-              gengraph ''gabriel'' 700 -xy seed 1 -0.3 -visu
-              gengraph ''sierpinski'' 7 3 -visu
-              gengraph ''udg'' 400 .1 -visu-as g.svg
-              gengraph ''udg'' 400 .1 -xy seed 3 1.5 -visu-as g.svg
-              gengraph ''udg'' 400 -1 [[-vsize]] [[-vcolor deg]] -visu-as g.svg
-              gengraph ''arytree'' 6 3 3 [[-dot filter]] circo -visu
-              gengraph ''dyck'' -dot filter circo -visu
-              gengraph ''ringarytree'' 4 2 3 0 -label 1 -visu
-              gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
-              gengraph ''prime'' 6 [[-directed]] [[-loop]] 0 -visu
-              gengraph ''aqua'' 3 2 1 . [[-label]] 1 -dot filter dot -visu
-              gengraph ''rplg'' 300 3 -algo maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
-              gengraph [[-xy box]] 15 15 [[-xy round]] 0 [[-xy grid]] 16 ''rng'' 30 -visu
+      Ex : gengraph ''mesh'' 50 50 [[-dele]] .5 [[-algo maincc]] [[-visu]]
+           gengraph ''rdodecahedron'' -visu-as g.html
+           gengraph ''tree'' 80 -visu-as g.html
+           gengraph ''web'' 10 3 -visu-as g.html
+           gengraph ''gabriel'' 50 [[-caption]] "Gabriel with n=50" -visu
+           gengraph ''gabriel'' 2000 [[-xy seed]] 1 0.15 -visu
+           gengraph ''gabriel'' 700 -xy seed 1 -0.3 -visu
+           gengraph ''sierpinski'' 7 3 -visu
+           gengraph ''udg'' 400 .1 -visu-as g.svg
+           gengraph ''udg'' 400 .1 -xy seed 3 1.5 -visu-as g.svg
+           gengraph ''udg'' 400 -1 [[-vsize]] [[-vcolor deg]] -visu-as g.svg
+           gengraph ''arytree'' 6 3 3 [[-dot filter]] circo -visu
+           gengraph ''dyck'' -dot filter circo -visu
+           gengraph ''ringarytree'' 4 2 3 0 -label 1 -visu
+           gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
+           gengraph ''prime'' 6 [[-directed]] [[-loop]] 0 -visu
+           gengraph ''aqua'' 3 2 1 . [[-label]] 1 -dot filter dot -visu
+           gengraph ''rplg'' 300 3 -algo maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
+           gengraph [[-xy box]] 15 15 [[-xy round]] 0 [[-xy grid]] 16 ''rng'' 30 -visu
 
-         Exécution d'algorithme sur un graphe.
+      Exécution d'algorithme sur un graphe.
 
-         Ex : gengraph ''load-str'' '0->1->2->0' [[-check bfs]] 0
-              gengraph ''tutte'' [[-prop diameter]] [[-print-prop]]
-              gengraph ''linial'' 7 3 [[-check kcolorsat]] 3 | glucose -model
+      Ex : gengraph ''load-str'' '0->1->2->0' [[-check bfs]] 0
+           gengraph ''tutte'' [[-prop diameter]] [[-print-prop]]
+           gengraph ''linial'' 7 3 [[-check kcolorsat]] 3 | glucose -model
 
-         Certains algorithmes produisent un résultat au format Dimacs CNF
-         compatible avec des solveurs SAT comme Glucose et MiniSat :
-         • [[[https://www.labri.fr/perso/lsimon/fr/research/glucose/]]]
-         • [[[http://minisat.se/]]]
+      Certains algorithmes produisent un résultat au format Dimacs CNF
+      compatible avec des solveurs SAT comme Glucose et MiniSat :
+      • [[[https://www.labri.fr/perso/lsimon/fr/research/glucose/]]]
+      • [[[http://minisat.se/]]]
 
    LE FORMAT PAR DÉFAUT
 
-         Se reporter à l'option [[``-format``]] pour voir les autres
-         formats de sortie possibles.
+      Se reporter à l'option [[``-format``]] pour voir les autres
+      formats de sortie possibles.
 
-         Le *'*format par défaut*'*, dit aussi *'*format standard*'*,
-         *'*format simple*'* ou encore /'/format simple de GenGraph/'/,
-         est une liste d'arêtes ou de chemins écrits au format texte.
+      Le *'*format par défaut*'*, dit aussi *'*format standard*'*,
+      *'*format simple*'* ou encore /'/format simple de GenGraph/'/,
+      est une liste d'arêtes ou de chemins écrits au format texte.
 
-         Ce format minimaliste est relativement proche de celui du format
-         DOT de Graphviz. Les sommets sont numérotés consécutivement de 0
-         à n-1 où n est le nombre de sommets présents dans le graphe.
-         Une arête entre i et j est représentée par ``i-j``, un arc de i
-         vers j par ``i->j``. Les sommets isolés sont simplement
-         représentés par le numéro du sommet tout seul.
+      Ce format minimaliste est relativement proche de celui du format
+      DOT de Graphviz. Les sommets sont numérotés consécutivement de 0
+      à n-1 où n est le nombre de sommets présents dans le graphe.
+      Une arête entre i et j est représentée par ``i-j``, un arc de i
+      vers j par ``i->j``. Les sommets isolés sont simplement
+      représentés par le numéro du sommet tout seul.
 
-         Pour une représentation plus compacte, les arêtes (ou arcs)
-         consécutives d'un chemin du graphe peuvent être regroupées en
-         blocs ``i-j-k-…``. Par exemple, les deux arêtes ``3-5`` et ``5-8``
-         peuvent être regroupées en ``3-5-8``. Également, les arêtes (ou
-         arcs) d'une étoile peuvent être groupées avec ``i-(j k …)``. Par
-         exemple, ``3-(5 7 8)`` représente les arêtes ``3-5``, ``3-7`` et
-         ``3-8``. Il n'est pas possible cependant de combiner chemins et
-         étoiles, comme ``3-(5-7-8)`` ou ``3-(5-(7 8))``. Toutefois,
-         ``3-5-(7 …)`` est correct, mais pas ``3-(5 6)-7`` ni même
-         ``(3 5)-6``.
+      Pour une représentation plus compacte, les arêtes (ou arcs)
+      consécutives d'un chemin du graphe peuvent être regroupées en
+      blocs ``i-j-k-…``. Par exemple, les deux arêtes ``3-5`` et ``5-8``
+      peuvent être regroupées en ``3-5-8``. Également, les arêtes (ou
+      arcs) d'une étoile peuvent être groupées avec ``i-(j k …)``. Par
+      exemple, ``3-(5 7 8)`` représente les arêtes ``3-5``, ``3-7`` et
+      ``3-8``. Il n'est pas possible cependant de combiner chemins et
+      étoiles, comme ``3-(5-7-8)`` ou ``3-(5-(7 8))``. Toutefois,
+      ``3-5-(7 …)`` est correct, mais pas ``3-(5 6)-7`` ni même
+      ``(3 5)-6``.
 
-         Les sommets isolés et les arêtes (ou les blocs d'arêtes) sont
-         séparés par des espaces ou des sauts de ligne. Une boucle sur un
-         sommet i est codée par ``i-i``. Les arêtes multiples sont codées
-         par la répétition d'une même arête, comme par exemple ``i-j i-j``,
-         ou encore ``i-j-i`` (même convention pour les arcs ``i->j->i``).
+      Les sommets isolés et les arêtes (ou les blocs d'arêtes) sont
+      séparés par des espaces ou des sauts de ligne. Une boucle sur un
+      sommet i est codée par ``i-i``. Les arêtes multiples sont codées
+      par la répétition d'une même arête, comme par exemple ``i-j i-j``,
+      ou encore ``i-j-i`` (même convention pour les arcs ``i->j->i``).
 
-         Ex : 0 1-2-3-1           0   1
-                                     / \
-                                    3───2
+      Ex : 0 1-2-3-1           0   1
+                                  / \
+                                 3───2
 
-         représente un graphe à 4 sommets, composé d'un sommet isolé (0)
-         et d'un cycle à trois sommets (1, 2, 3). À droite est donnée une
-         représentation graphique possible.
+      représente un graphe à 4 sommets, composé d'un sommet isolé (0)
+      et d'un cycle à trois sommets (1, 2, 3). À droite est donnée une
+      représentation graphique possible.
 
-         Ex : 4-2-1-0-3-2-5
+      Ex : 4-2-1-0-3-2-5
 
-         représente un graphe à 6 sommets composé d'un cycle de longueur
-         4 et de deux sommets de degré 1 attaché à 2. On aurait pu coder
-         le même graphe avec l'expression ``2-(1 3 4 5) 1-0-3``. En voici
-         une représentation graphique possible :
+      représente un graphe à 6 sommets composé d'un cycle de longueur
+      4 et de deux sommets de degré 1 attaché à 2. On aurait pu coder
+      le même graphe avec l'expression ``2-(1 3 4 5) 1-0-3``. En voici
+      une représentation graphique possible :
 
-         Ex :       1
-                   / \
-                4-2   0
-                 / \ /
-                5   3
+      Ex :       1
+                / \
+             4-2   0
+              / \ /
+             5   3
 
-         Il y a également des sucres pour les sommets universels : écrire
-         ``i-*``, ``i->*`` ou ``*->i`` permet de connecter le sommet i à
-         tous les autres sommets du graphe. ``*-i`` et ``i->*->j`` sont
-         invalides.
+      Il y a également des sucres pour les sommets universels : écrire
+      ``i-*``, ``i->*`` ou ``*->i`` permet de connecter le sommet i à
+      tous les autres sommets du graphe. ``*-i`` et ``i->*->j`` sont
+      invalides.
 
-         Plusieurs graphes au sein d'une même description peuvent être
-         identifiés par un entier naturel à placer entre crochets.
+      Plusieurs graphes au sein d'une même description peuvent être
+      identifiés par un entier naturel à placer entre crochets.
 
-         Ex : [17] 0-1 [22] 0->1->2->0
+      Ex : [17] 0-1 [22] 0->1->2->0
 
-         représente un groupe composé de deux graphes : un chemin à
-         deux sommets (d'identifiant 17) ainsi qu'un cycle orienté à
-         trois sommets (d'identifiant 22). Les identifiants n'ont pas à
-         être uniques (voir [[``-id``]]).
+      représente un groupe composé de deux graphes : un chemin à
+      deux sommets (d'identifiant 17) ainsi qu'un cycle orienté à
+      trois sommets (d'identifiant 22). Les identifiants n'ont pas à
+      être uniques (voir [[``-id``]]).
 
-         Le seul sucre susceptible d'être utilisé lors de l'écriture de
-         graphes au format simple par GenGraph est celui qui concerne les
-         arêtes consécutives d'un chemin (``i-j-k``). Les autres (étoiles
-         et sommets universels) sont reconnus lors de la lecture (voir
-         [[GRAPHES EXTERNES]]).
+      Le seul sucre susceptible d'être utilisé lors de l'écriture de
+      graphes au format simple par GenGraph est celui qui concerne les
+      arêtes consécutives d'un chemin (``i-j-k``). Les autres (étoiles
+      et sommets universels) sont reconnus lors de la lecture (voir
+      [[GRAPHES EXTERNES]]).
 
-         Il peut aussi y avoir des commentaires de fin de ligne, préfixés
-         par ``//`` (comme en C++). Certaines options activent la
-         génération de tels commentaires dans la sortie.
+      Il peut aussi y avoir des commentaires de fin de ligne, préfixés
+      par ``//`` (comme en C++). Certaines options activent la
+      génération de tels commentaires dans la sortie.
 
    LECTURE DE LA LIGNE DE COMMANDE
 
-         Les lignes de la section [[USAGE]] ci-dessus présentent de
-         manière simplifiée comment utiliser le logiciel. Mais, plus
-         généralement :
+      Les lignes de la section [[USAGE]] ci-dessus présentent de
+      manière simplifiée comment utiliser le logiciel. Mais, plus
+      généralement :
 
-         • chaque paramètre donné à GenGraph sur la ligne de commande est
-           soit un début d'instruction soit un paramètre de
-           l'instruction ;
-         • une instruction est soit un type de graphe à construire (nom
-           et paramètres), soit une option (commençant par ``-``) ;
-         • ces instructions sont lues et traitées l'une après l'autre,
-           ainsi chacune peut impacter le traitement des suivantes mais
-           pas celui des précédentes ;
-         • chaque graphe à construire est placé au sommet d'une /'/pile
-           de requêtes/'/, traitée en notation polonaise inversée (façon
-           Forth) ;
-         • les effets des options de la section [[REQUÊTES]] ci-dessous
-           s'appliquent aux graphes au sommet de la pile (principalement
-           /'/le/'/ graphe au sommet, mais parfois plusieurs) ;
-         • les options de la section [[RÉGLAGES COMMUNS]] plus bas
-           affectent les générations de graphes suivantes, et sont
-           écrasées par une nouvelle occurrence de la même option ;
-         • si la pile de requêtes n'est pas vide à la fin du programme,
-           les graphes correspondants sont générés et affichés sur la
-           sortie standard, en commençant par le plus profond.
+      • chaque paramètre donné à GenGraph sur la ligne de commande est
+        soit un début d'instruction soit un paramètre de
+        l'instruction ;
+      • une instruction est soit un type de graphe à construire (nom
+        et paramètres), soit une option (commençant par ``-``) ;
+      • ces instructions sont lues et traitées l'une après l'autre,
+        ainsi chacune peut impacter le traitement des suivantes mais
+        pas celui des précédentes ;
+      • chaque graphe à construire est placé au sommet d'une /'/pile
+        de requêtes/'/, traitée en notation polonaise inversée (façon
+        Forth) ;
+      • les effets des options de la section [[REQUÊTES]] ci-dessous
+        s'appliquent aux graphes au sommet de la pile (principalement
+        /'/le/'/ graphe au sommet, mais parfois plusieurs) ;
+      • les options de la section [[RÉGLAGES COMMUNS]] plus bas
+        affectent les générations de graphes suivantes, et sont
+        écrasées par une nouvelle occurrence de la même option ;
+      • si la pile de requêtes n'est pas vide à la fin du programme,
+        les graphes correspondants sont générés et affichés sur la
+        sortie standard, en commençant par le plus profond.
 
-         NB : on parle indifféremment de pile de graphes ou de pile de
-         requêtes, les graphes n'étant généralement générés que lorsque
-         la requête est consommée par une opération telle que
-         [[``-check``]], [[``-gen``]] ou [[``-output``]].
+      NB : on parle indifféremment de pile de graphes ou de pile de
+      requêtes, les graphes n'étant généralement générés que lorsque
+      la requête est consommée par une opération telle que
+      [[``-check``]], [[``-gen``]] ou [[``-output``]].
 
-         L'affichage final est équivalent à [[``-output-group``]] s'il y
-         a plusieurs graphes et que le format simple est actif, sinon il
-         ressemble à ``@1 -output - [[-print]] \'' [[-test true]]
-         [[-while]] 1``, en affichant les graphes dans le sens inverse.
+      L'affichage final est équivalent à [[``-output-group``]] s'il y
+      a plusieurs graphes et que le format simple est actif, sinon il
+      ressemble à ``@1 -output - [[-print]] \'' [[-test true]]
+      [[-while]] 1``, en affichant les graphes dans le sens inverse.
 
-         Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
-                [[-label]] 2 ''path'' 30 [[-permute]] -output path.svg \
-                -format simple ''stable'' 100
+      Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
+             [[-label]] 2 ''path'' 30 [[-permute]] -output path.svg \
+             -format simple ''stable'' 100
 
-         Dans cette commande d'exemple :
+      Dans cette commande d'exemple :
 
-         • l'option ``-format dot-svg`` définit le format de sortie
-           à utiliser désormais ;
-         • ``''caterpillar'' 50`` empile un graphe chenille à 50 sommets
-           (sans le générer) ;
-         • ``-output caterpillar.svg`` génère le graphe, l'enregistre
-           dans ``caterpillar.svg`` (au format ``dot-svg`` précédemment
-           spécifié) et le dépile ;
-         • ``-label 2`` définit le mode d'étiquetage à utiliser
-           désormais ;
-         • ``''path'' 30`` empile un chemin à 30 sommets (sans le
-           générer) ;
-         • ``-permute`` programme la permutation du graphe
-           ``''path'' 30`` qui vient d'être empilé ;
-         • ``-output path.svg`` génère le graphe, l'enregistre dans
-           ``path.svg`` (toujours au format ``dot-svg``) et le dépile ;
-         • ``-format simple`` définit le format de sortie à utiliser
-           désormais ;
-         • ``''stable'' 100`` empile un stable à 100 sommets.
+      • l'option ``-format dot-svg`` définit le format de sortie
+        à utiliser désormais ;
+      • ``''caterpillar'' 50`` empile un graphe chenille à 50 sommets
+        (sans le générer) ;
+      • ``-output caterpillar.svg`` génère le graphe, l'enregistre
+        dans ``caterpillar.svg`` (au format ``dot-svg`` précédemment
+        spécifié) et le dépile ;
+      • ``-label 2`` définit le mode d'étiquetage à utiliser
+        désormais ;
+      • ``''path'' 30`` empile un chemin à 30 sommets (sans le
+        générer) ;
+      • ``-permute`` programme la permutation du graphe
+        ``''path'' 30`` qui vient d'être empilé ;
+      • ``-output path.svg`` génère le graphe, l'enregistre dans
+        ``path.svg`` (toujours au format ``dot-svg``) et le dépile ;
+      • ``-format simple`` définit le format de sortie à utiliser
+        désormais ;
+      • ``''stable'' 100`` empile un stable à 100 sommets.
 
-         Il reste alors dans la pile le stable à 100 sommets. Il est donc
-         généré puis affiché, au format simple comme défini à la fin,
-         et avec l'étiquetage défini par ``-label 2`` (mais qui, avec
-         le format simple, a le même effet que la valeur par défaut).
-         Notez que ce ``''stable'' 100`` aurait pu être placé n'importe
-         où ailleurs sur la ligne de commande, sauf entre l'empilement
-         d'un graphe et le dépilement correspondant avec ``-output``,
-         sans que cela change le résultat ; le stable serait alors
-         resté au fond de la pile sans être modifié, jusqu'à être généré
-         et affiché à la fin, en utilisant les réglages en vigueur à ce
-         moment-là (``-label 2 -format simple``).
+      Il reste alors dans la pile le stable à 100 sommets. Il est donc
+      généré puis affiché, au format simple comme défini à la fin,
+      et avec l'étiquetage défini par ``-label 2`` (mais qui, avec
+      le format simple, a le même effet que la valeur par défaut).
+      Notez que ce ``''stable'' 100`` aurait pu être placé n'importe
+      où ailleurs sur la ligne de commande, sauf entre l'empilement
+      d'un graphe et le dépilement correspondant avec ``-output``,
+      sans que cela change le résultat ; le stable serait alors
+      resté au fond de la pile sans être modifié, jusqu'à être généré
+      et affiché à la fin, en utilisant les réglages en vigueur à ce
+      moment-là (``-label 2 -format simple``).
 
    COMMENT FONCTIONNE LE GÉNÉRATEUR ?
 
-         Pour chaque graphe est définie une fonction adj(i,j). Elle
-         indique si les sommets i et j (entiers entre 0 et n-1) sont
-         adjacents en renvoyant un booléen. Le graphe est affiché en
-         générant toutes les paires {i,j} possibles (ou tous les couples
-         (i,j) possibles dans le cas orienté), ce qui revient à parcourir
-         la matrice d'adjacence du graphe (seulement le triangle
-         supérieur dans le cas non orienté), et en appelant adj(i,j). Les
-         graphes sont ainsi générés de manière paresseuse : les arêtes du
-         graphe ne sont pas stockées en mémoire, mais affichées à la
-         volée. Ceci permet de générer des graphes de très grande taille
-         sans nécessiter O(n²) d'espace de mémoire centrale.
+      Pour chaque graphe est définie une fonction adj(i,j). Elle
+      indique si les sommets i et j (entiers entre 0 et n-1) sont
+      adjacents en renvoyant un booléen. Le graphe est affiché en
+      générant toutes les paires {i,j} possibles (ou tous les couples
+      (i,j) possibles dans le cas orienté), ce qui revient à parcourir
+      la matrice d'adjacence du graphe (seulement le triangle
+      supérieur dans le cas non orienté), et en appelant adj(i,j). Les
+      graphes sont ainsi générés de manière paresseuse : les arêtes du
+      graphe ne sont pas stockées en mémoire, mais affichées à la
+      volée. Ceci permet de générer des graphes de très grande taille
+      sans nécessiter O(n²) d'espace de mémoire centrale.
 
-         Pour certains graphes cependant, comme les arbres aléatoires, les
-         graphes géométriques ou certains graphes d'intersections, une
-         structure de données en O(n) peut être utilisée. Pour les formats
-         d'affichage ``list``, ``matrix`` et ``smatrix``, une structure
-         de données de taille linéaire (en O(n+m) où m est le nombre
-         d'arêtes) est utilisée en interne. Pour la génération de très
-         grand graphe, le format simple ou DOT doit être privilégié.
+      Pour certains graphes cependant, comme les arbres aléatoires, les
+      graphes géométriques ou certains graphes d'intersections, une
+      structure de données en O(n) peut être utilisée. Pour les formats
+      d'affichage ``list``, ``matrix`` et ``smatrix``, une structure
+      de données de taille linéaire (en O(n+m) où m est le nombre
+      d'arêtes) est utilisée en interne. Pour la génération de très
+      grand graphe, le format simple ou DOT doit être privilégié.
 
-         L'option [[``-fast``]] permet de passer à un mode de génération
-         qui se contente de parcourir la liste d'adjacence au lieu de
-         la matrice complète. Cependant, elle ne fonctionne pas pour tous
-         les graphes, rend nul l'effet de certaines options, et stocke
-         préalablement la liste d'adjacence en O(n+m).
+      L'option [[``-fast``]] permet de passer à un mode de génération
+      qui se contente de parcourir la liste d'adjacence au lieu de
+      la matrice complète. Cependant, elle ne fonctionne pas pour tous
+      les graphes, rend nul l'effet de certaines options, et stocke
+      préalablement la liste d'adjacence en O(n+m).
 
    APPELS À DES PROGRAMMES EXTERNES
 
-         GenGraph est voulu léger et avec un minimum de dépendances.
+      GenGraph est voulu léger et avec un minimum de dépendances.
 
-         Pour la visualisation de graphes, l'application fait appel au
-         programme ``dot`` de Graphviz ([[[https://graphviz.org/]]]), qui
-         doit donc être installé pour que cette fonction soit mise en œuvre.
+      Pour la visualisation de graphes, l'application fait appel au
+      programme ``dot`` de Graphviz ([[[https://graphviz.org/]]]), qui
+      doit donc être installé pour que cette fonction soit mise en œuvre.
 
-         Le programme ``less`` est parfois sollicité pour l'affichage de l'aide
-         en ligne de commande (dite aide intégrée), mais il n'est pas requis.
-         Dans tous les cas, il est possible de rediriger la sortie avec un tube
-         (``|``) dans la commande, vers ``less -RS``, ``tee`` ou autre.
+      Le programme ``less`` est parfois sollicité pour l'affichage de l'aide
+      en ligne de commande (dite aide intégrée), mais il n'est pas requis.
+      Dans tous les cas, il est possible de rediriger la sortie avec un tube
+      (``|``) dans la commande, vers ``less -RS``, ``tee`` ou autre.
 
-         GenGraph ne requiert normalement pas autre chose qu'un environnement
-         POSIX, un compilateur GCC ou Clang et GNU Make pour être compilé et
-         fonctionner.
+      GenGraph ne requiert normalement pas autre chose qu'un environnement
+      POSIX, un compilateur GCC ou Clang et GNU Make pour être compilé et
+      fonctionner.
 
 
 OPTIONS
 
    AIDE INTÉGRÉE
 
-         Le système d'aide utilise l'encodage de caractères UTF-8 et les
-         codes d'échappement ANSI pour la couleur, que le terminal doit
-         donc prendre en charge.
+      Le système d'aide utilise l'encodage de caractères UTF-8 et les
+      codes d'échappement ANSI pour la couleur, que le terminal doit
+      donc prendre en charge.
 
-         Actuellement, l'ouverture de l'aide cause l'arrêt du programme,
-         c'est-à-dire que les paramètres suivant celui qui a causé
-         l'ouverture de l'aide ne sont pas traités.
+      Actuellement, l'ouverture de l'aide cause l'arrêt du programme,
+      c'est-à-dire que les paramètres suivant celui qui a causé
+      l'ouverture de l'aide ne sont pas traités.
 
 ....  ``-help|? [<terme>]``
 ....  ``-<option>|<graphe> [<paramètre>]... ?``
@@ -666,7 +666,7 @@ OPTIONS
 ....  ``-check [variant <v>] <mode> [<paramètre>]...``
 ....  -check [variant <v>] [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kindepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] ....
 ....  -check [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
-....  -check [radius|diameter|girth] ....
+....  -check radius|diameter|girth ....
 
          Génère le graphe en le stockant sous la forme d'une liste
          d'adjacence (comme avec [[``-gen[c]``]]), et lui applique un
@@ -941,7 +941,7 @@ OPTIONS
             maxim_'_um_'_).
 
 ....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètre>]...``
-....     -check [variant <v>] routing [hash [prime|mix|shuffle|mod\]] [scenario [nomem] [none|all|edges|npairs|one <u>|pair <u v/-p>|until <s>\]] [cluster <k>|dcr <k>|agmnt <k>|tzrplg <t>|hdlbr <k>|bc <k>] ....
+....     -check [variant <v>] routing [hash [prime|mix|shuffle|mod\]] [scenario [nomem] [none|all|edges|npairs|one <u>|pair <u> <v>|pair -<p>|until <s>\]] [cluster <k>|dcr <k>|agmnt <k>|tzrplg <t>|hdlbr <k>|bc <k>] ....
 
             Construit les tables de routage pour le graphe selon le
             schéma de routage ``schéma``, ce schéma pouvant comporter des
@@ -1167,8 +1167,7 @@ OPTIONS
                L'algorithme de routage de u à v consiste simplement à
                router dans l'arbre de L qui minimise la distance de u à v.
 
-....  ``-gen``
-....  ``-genc``
+....  ``-gen[c]``
 
          Lance la génération du graphe. Sa liste d'adjacence est alors
          stockée en mémoire (requiert un espace en O(n+m)), et il est
@@ -1269,7 +1268,9 @@ OPTIONS
 
          ``[[-prop stack]] -sort-inv`` permet de renverser la pile.
          Cependant, n'oubliez pas que ``-prop stack`` n'implique pas
-         [[``-gen``]].
+         [[``-gen``]]. Ainsi, par exemple, il est inutile de renverser
+         une dizaine de graphes ''random'' utilisant tous les mêmes
+         valeurs de paramètres si on ne les a pas générés au préalable.
 
 ....  ``-output <fichier>``
 
@@ -1570,7 +1571,7 @@ OPTIONS
 
 ....     ``-test prop <sélecteur>``
 ....     ``-test <propriété> <sélecteur>``
-....     -test [stack|id|order|size|cc|degmin|degmax|radius|diameter|degenerate|gcolor|girth|cut-vertex|tw|hyper] <sélecteur> ....
+....     -test stack|id|order|size|cc|degmin|degmax|radius|diameter|degenerate|gcolor|girth|cut-vertex|tw|hyper <sélecteur> ....
 
             Présence, dans ``sélecteur``, de la valeur de la propriété.
 
@@ -1753,7 +1754,7 @@ OPTIONS
          • ``dot-<type>`` : format ``type`` obtenu par génération du DOT
            puis conversion avec le programme ``dot`` de Graphviz ;
          • ``html`` : document HTML dynamique utilisant vis.js
-           (cf. [[[http://visjs.org/]]]) ;
+           (cf. [[[https://visjs.org/]]]) ;
          • ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
          • ``no`` : ne rien afficher, à utiliser en combinaison avec
@@ -1872,7 +1873,7 @@ OPTIONS
             disons ``w``, sur tous les sommets, poser ``grad``=``w``. Par
             exemple, pour avoir tous les sommets blancs, on peut faire :
 
-            !!! gengraph gabriel 30 [[-vcolor deg]] *'*-vcolor pal w*'* [[-visu]]
+            Ex : gengraph gabriel 30 [[-vcolor deg]] *'*-vcolor pal w*'* [[-visu]]
 
             La palette par défaut correspond au mot ``grad`` suivant :
             ``redjykugfocatbhsqvmpinzxlw``. On peut visualiser la palette
@@ -2046,11 +2047,11 @@ OPTIONS
             d'effet que pour les graphes géométriques. La structure du
             fichier texte doit être :
 
-            !!!   n
-                  x_1 y_1
-                  x_2 y_2
-                  …
-                  x_n y_n
+            !!! n
+                x_1 y_1
+                x_2 y_2
+                …
+                x_n y_n
 
             où n est le nombre de positions. Les positions x_i y_i ne
             sont pas forcément dans l'intervalle [0,1[. Notez qu'avec
@@ -4812,7 +4813,7 @@ GRAPHES
          Pour charger un graphe au format DOT, on peut utiliser le script
          ``dot2gg.awk`` en amont, comme dans l'exemple suivant :
 
-         !!! nop fichier.dot | awk -f dot2gg.awk | gengraph load -
+         Ex : nop fichier.dot | awk -f dot2gg.awk | gengraph ''load'' -
 
          Le filtre ``nop`` de Graphviz, qui est recommandé mais pas
          forcément nécessaire, permet de normaliser le format DOT initial.
@@ -4829,7 +4830,7 @@ GRAPHES
          sûr être échappée avec des guillemets sur la ligne de commande),
          comme avec ''load''.
 
-         Ex : gengraph load-str '0-1-(2 3 4) 0-5-4-4-6 7 8' -loop 1
+         Ex : gengraph ''load-str'' '0-1-(2 3 4) 0-5-4-4-6 7 8' [[-loop]] 1
 
 ....  ''load+ <fichier>[:<sélecteur>] <delta-id>''
 
