@@ -292,7 +292,7 @@ static void printHtmlManual(FILE * manual)
       printHeading(manual, headingLevel, beforeLine, idsStack[headingLevel - 1].s);
     } else if (checkAndPrintPre(manual, indent, line.s)) {
     } else if (checkAndPrintList(manual, indent, line.s)) {
-    } else {
+    } else if (line.s[indent] != '\n' && line.s[indent] != '\0') {
       getIndented(manual, line.s, indent);
       printf("    <p>\n      %s\n    </p>\n", htmlFormat(line.s + indent).s);
     }
@@ -322,7 +322,7 @@ static void printHtmlHistory(FILE * history)
       printf("    <h3 id=\"%s\">%s</h3>\n", genHtmlId(idPart.s).s, htmlFormat(line.s + indent).s);
     } else if (checkAndPrintPre(history, indent, line.s)) {
     } else if (checkAndPrintList(history, indent, line.s)) {
-    } else {
+    } else if (line.s[indent] != '\n' && line.s[indent] != '\0') {
       getIndented(history, line.s, indent);
       printf("    <p>\n      %s\n    </p>\n", htmlFormat(line.s + indent).s);
     }
@@ -339,11 +339,10 @@ void Clih_printHtmlManual(FILE * template, FILE * manual, FILE * history)
   rewind(manual);
   printHeader(manual);
   printTemplatePart(template);
+  long afterHeader = ftell(manual);
   printToc(manual, history);
 
-  rewind(manual);
-  Clih_ParserBuf line;
-  while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL && strcmp(line.s, "\n") != 0) {}
+  fseek(manual, afterHeader, SEEK_SET);
   printHtmlManual(manual);
 
   rewind(history);

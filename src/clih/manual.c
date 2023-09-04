@@ -53,7 +53,7 @@ static InitReplacementData(delimiters, (
     { "_'_", "\33[4m", "" }, { "~'~", "\33[9m", "" },
     { "/!\\", "\33[93m", "" }, { "(!)", "\33[31m", "" },
     { "[[[", "\33[94m", "" }, { "]]]" }, { "[[", "", .escapeAfter = true }, { "]]", "", .escapeAfter = true },
-    { "• ", "• " }, { "#. ", "#. " },
+    { "• ", "• " }, { "#. ", "#. " }, { "\33#", "\33[33m", "" },
   ), "\\");
 static char delimsStack[12][8];
 static int delimsStackLen = 0;
@@ -112,12 +112,10 @@ static Clih_ParserBuf formatQuery(char const * text)
       if (wordEnd == NULL) {
         strcpy(buf.s + pos, equiv);
       } else {
-        delimsStackPush("2");
-        delimsStackPush("3");
+        delimsStackPush("2;3");
         pos += sprintf(buf.s + pos, "%.*s", (int)(wordEnd - equiv), equiv);
         pos += sprintDelimsStack(buf.s + pos);
         pos += sprintf(buf.s + pos, "%s", wordEnd);
-        delimsStackPop();
         delimsStackPop();
       }
       sprintDelimsStack(buf.s + pos);
@@ -172,14 +170,7 @@ Clih_ParserBuf Clih_formatAndWrap(char const * text)
   assignDelimsStack(my_, );
   Clih_ParserBuf inBuf;
   int inPos = sprintDelimsStack(inBuf.s);
-  if (isUlStart(indent, text)) { // On prépare inBuf d'abord
-    inPos += sprintf(inBuf.s + inPos, "%*s\33[33m• ", indent, "");
-    inPos += sprintDelimsStack(inBuf.s + inPos);
-    strcpy(inBuf.s + inPos, format(text + indent + lit_strlen("• ")).s);
-    indent += 2;
-  } else {
-    strcpy(inBuf.s + inPos, format(text).s);
-  }
+  strcpy(inBuf.s + inPos, format(text).s);
   char old_delimsStack[array_len(delimsStack)][array_len(*delimsStack)];
   int old_delimsStackLen = delimsStackLen; // C'est vraiment trop complexe…
   assignDelimsStack(old_, );
@@ -270,6 +261,24 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
   return true;
 }
 
+static void checkAndFormatList(int indent, char * line, int * olCount)
+{
+  if (isOlStart(indent, line)) {
+    ++*olCount;
+    Clih_ParserBuf buf;
+    strcpy(buf.s, line);
+    // \e# est utilisé comme code spécial pour colorer les puces
+    sprintf(line, "%*s\33#%d.\33# %s", indent, "", *olCount, buf.s + indent + lit_strlen("#. "));
+  } else {
+    *olCount = 0;
+    if (isUlStart(indent, line)) {
+      Clih_ParserBuf buf;
+      strcpy(buf.s, line);
+      sprintf(line, "%*s\33#•\33# %s", indent, "", buf.s + indent + lit_strlen("• "));
+    }
+  }
+}
+
 
 void printHeader(FILE * inputFile)
 {
@@ -309,14 +318,7 @@ void printManual(FILE * manual, bool singleSection)
         printHeading(manual, headingLevel, line.s);
       } else if (checkAndPrintPre(manual, indent, line.s)) {
       } else {
-        if (isOlStart(indent, line.s)) {
-          ++olCount;
-          Clih_ParserBuf buf;
-          strcpy(buf.s, line.s);
-          sprintf(line.s, "%*s%d. %s", indent, "", olCount, buf.s + indent + lit_strlen("#. "));
-        } else {
-          olCount = 0;
-        }
+        checkAndFormatList(indent, line.s, &olCount);
         getIndented(manual, line.s, indent);
         printf("%s\n", Clih_formatAndWrap(line.s).s);
       }
@@ -329,6 +331,7 @@ void printManual(FILE * manual, bool singleSection)
 void printHistory(FILE * history)
 {
   Clih_ParserBuf line;
+  int olCount = 0;
   while (fgets(line.s, CLIH_BUF_LEN, history) != NULL) {
     int indent = strspn(line.s, " "), headingLevel = getHeadingLevel(line.s);
     if (line.s[0] == '\n') {
@@ -343,6 +346,7 @@ void printHistory(FILE * history)
       }
     } else if (checkAndPrintPre(history, indent, line.s)) {
     } else {
+      checkAndFormatList(indent, line.s, &olCount);
       getIndented(history, line.s, indent);
       printf("%s\n", Clih_formatAndWrap(line.s).s);
     }

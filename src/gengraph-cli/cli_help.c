@@ -3,6 +3,8 @@
 #include <gengraph-cli/settings.h>
 
 
+extern cstring DATA_PATH, DOC_PATH;
+
 static cmd_string GetFilePath(cstring filename, cstring folder)
 /* Obtient le chemin vers un fichier du programme. */
 {
@@ -41,13 +43,6 @@ static inline cmd_string GetDataFilePath(cstring filename)
 {
   extern cstring DATA_PATH;
   return GetFilePath(filename, DATA_PATH);
-}
-
-static inline cmd_string GetDocFilePath(cstring filename)
-/* Obtient le chemin vers un fichier de documentation du programme. */
-{
-  extern cstring DOC_PATH;
-  return GetFilePath(filename, DOC_PATH);
 }
 
 cmd_string PathToUrl(cstring path)
@@ -102,7 +97,7 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 void OpenHtmlHelp(cstring anchor)
 /* Tente d'ouvrir l'aide HTML à l'ancre spécifiée. */
 {
-  cmd_string url = PathToUrl(GetDocFilePath("gengraph.html").s);
+  cmd_string url = PathToUrl(GetFilePath("gengraph.html", DOC_PATH).s);
   if (anchor != NULL) {
     sprintf(url.s + strlen(url.s), "#%s", anchor);
   }
@@ -176,7 +171,7 @@ void HelpOnSection(void)
     OpenHtmlHelp(instr.s);
   }
   Clih_updateWinSize(STDOUT_FILENO);
-  FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
+  FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   bool success = Clih_printSection(manual, instr.s);
   fclose(manual);
@@ -206,8 +201,8 @@ void Help(void)
   if (SETT.htmlHelp) {
     OpenHtmlHelp(NULL);
   }
-  FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb"),
-    * history = fopen(GetDataFilePath("CHANGELOG.txt").s, "rb");
+  FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb"),
+    * history = fopen(GetFilePath("CHANGELOG.txt", DATA_PATH).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   if (history == NULL) CustomWarning("impossible d'ouvrir l'historique, il est conseillé de réinstaller l'application.");
   SetPrintToLess(manual, history);
@@ -221,7 +216,7 @@ void HelpAPropos(void)
 /* Affiche l'aide sur les sections contenant le texte du paramètre suivant (semblablement à la commande apropos). */
 {
   NextArg(NULL);
-  FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
+  FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   SetPrintToLess(manual);
   bool success = Clih_printSectionsAPropos(manual, CLI.curArg);
@@ -247,7 +242,7 @@ void ListInstructions(int mode)
     sprintf(htmlId.s, "-html%s", CLI.curArg);
     OpenHtmlHelp(htmlId.s);
   }
-  FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
+  FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   SetPrintToLess(manual);
   bool success =
@@ -263,7 +258,7 @@ void ListInstructions(int mode)
 void Version(void)
 /* gengraph -version */
 {
-  FILE * manual = fopen(GetDataFilePath("MANUAL.txt").s, "rb");
+  FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   Clih_ParserBuf line;
   cstring beforeVersionStr = "GenGraph v";
