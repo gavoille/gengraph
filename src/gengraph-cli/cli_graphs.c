@@ -61,7 +61,7 @@ static void PutQueriesInQuery(query * Q, int n, query * Qstack[], int * Qlen)
     }
   }
   Q->QparamLen = n;
-  *Qlen = firstQ - 1;
+  *Qlen = firstQ;
 }
 
 
@@ -91,7 +91,7 @@ static query * PutGraphConfig(GraphConfig conf, query * Qstack[], int * Qlen)
     Q->param[0] = n;
     CLI.curArgNum = k;
     for (int t = 1; t <= n; ++t) {
-      NextArg("p_i", "%d", &Q->param[t]);
+      NextArg("entier_i", "%d", &Q->param[t]);
     }
     NextArg(".");
   } break;

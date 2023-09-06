@@ -38,13 +38,6 @@ static cmd_string GetFilePath(cstring filename, cstring folder)
   return filePath;
 }
 
-static inline cmd_string GetDataFilePath(cstring filename)
-/* Obtient le chemin vers un fichier de données du programme. */
-{
-  extern cstring DATA_PATH;
-  return GetFilePath(filename, DATA_PATH);
-}
-
 cmd_string PathToUrl(cstring path)
 {
   cstring wd = getenv("PWD");
