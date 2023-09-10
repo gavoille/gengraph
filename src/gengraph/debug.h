@@ -28,17 +28,14 @@
     char const * _f =                 \
       _Generic(x,                     \
         _PRINT(char, "%c"),           \
-        _PRINT(int8_t, "%" PRId8),    \
-        _PRINT(uint8_t, "%" PRIu8),   \
-        _PRINT(int16_t, "%" PRId16),  \
-        _PRINT(uint16_t, "%" PRIu16), \
-        _PRINT(int32_t, "%" PRId32),  \
-        _PRINT(uint32_t, "%" PRIu32), \
-        _PRINT(int64_t, "%" PRId64),  \
-        _PRINT(uint64_t, "%" PRIu64), \
-        _PRINT(float, "%f"),          \
-        _PRINT(double, "%lf"),        \
-        _PRINT(long double, "%Lf"),   \
+        _PRINT(char *, "%s"),         \
+        _PRINT(int, "%d"),            \
+        _PRINT(long, "%ld"),          \
+        _PRINT(unsigned, "%X"),       \
+        _PRINT(unsigned long, "%lX"), \
+        _PRINT(float, "%g"),          \
+        _PRINT(double, "%lg"),        \
+        _PRINT(long double, "%Lg"),   \
         default: "%s = %p (any *)\n"  \
       );                              \
     printf(_f, #x, x);                \

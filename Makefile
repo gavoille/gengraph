@@ -170,10 +170,10 @@ install: all
 			pathToRoot=`realpath --relative-to="$$DESTDIR$$bindir" "$(if $(DESTDIR),$$DESTDIR,.)"` &&
 			esc_pathToRoot=`cEsc "$$pathToRoot"` &&
 			esc_binPath=`cEsc "$$binpath"` esc_dataPath=`cEsc "$$ourdatadir"` esc_docPath=`cEsc "$$docdir"` &&
-			echo "#include <stdbool.h>
-				char const * PATH_TO_ROOT = \"$$esc_pathToRoot\",
-				* BIN_PATH = \"$$esc_binPath\", * DATA_PATH = \"$$esc_dataPath\", * DOC_PATH = \"$$esc_docPath\";
-				bool PATHS_ARE_RELATIVE = $(if $(portable_install),true,false);" |
+			echo "#include <gengraph-cli/config.h>
+				AppPaths APP_PATHS = { .toRoot = \"$$esc_pathToRoot\",
+				.bin = \"$$esc_binPath\", .data = \"$$esc_dataPath\", .doc = \"$$esc_docPath\",
+				.relative = $(if $(portable_install),true,false) };" |
 				$(LINK.c) $(filter-out $(OBJDIR)/gengraph-cli/config.o,$(OBJ)) -x c - $(LDLIBS) -o "$$DESTDIR$$binpath"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$DESTDIR$$ourdatadir" &&

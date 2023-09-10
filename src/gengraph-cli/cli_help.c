@@ -1,28 +1,25 @@
 #include <clih/clih.h>
-#include <gengraph-cli/cli_options.h>
-#include <gengraph-cli/settings.h>
+#include "cli_options.h"
+#include "settings.h"
+#include "config.h"
 
-
-extern cstring DATA_PATH, DOC_PATH;
 
 static cmd_string GetFilePath(cstring filename, cstring folder)
 /* Obtient le chemin vers un fichier du programme. */
 {
-  extern cstring PATH_TO_ROOT;
-  extern bool PATHS_ARE_RELATIVE;
   cmd_string filePath;
   int len = strlen(folder);
   if (len > 0 && folder[len - 1] == '/') {
     --len;
   }
-  if (PATHS_ARE_RELATIVE) {
+  if (APP_PATHS.relative) {
     cstring lastSep = strrchr(CLI.argv[0], '/');
     if (lastSep == NULL) {
       lastSep = strrchr(CLI.argv[0], '\\');
     }
     if (lastSep != NULL) {
       snprintf(filePath.s, CMDMAX, "%.*s/%s/%.*s/%s",
-        (int)(lastSep - CLI.argv[0]), CLI.argv[0], PATH_TO_ROOT, len, folder, filename);
+        (int)(lastSep - CLI.argv[0]), CLI.argv[0], APP_PATHS.toRoot, len, folder, filename);
       return filePath;
     }
     static bool alreadyWarned = false;
@@ -42,7 +39,7 @@ cmd_string PathToUrl(cstring path)
 {
   cstring wd = getenv("PWD");
   cmd_string url;
-  if (path[0] == '/' || path[1] == ':' || wd == NULL) {
+  if (path[0] == '/' || (path[0] != '\0' && path[1] == ':') || wd == NULL) {
     sprintf(url.s, "file://%s", path);
   } else {
     sprintf(url.s, "file://%s/%s", wd, path);
@@ -90,7 +87,7 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 void OpenHtmlHelp(cstring anchor)
 /* Tente d'ouvrir l'aide HTML à l'ancre spécifiée. */
 {
-  cmd_string url = PathToUrl(GetFilePath("gengraph.html", DOC_PATH).s);
+  cmd_string url = PathToUrl(GetFilePath("gengraph.html", APP_PATHS.doc).s);
   if (anchor != NULL) {
     sprintf(url.s + strlen(url.s), "#%s", anchor);
   }
@@ -164,7 +161,7 @@ void HelpOnSection(void)
     OpenHtmlHelp(instr.s);
   }
   Clih_updateWinSize(STDOUT_FILENO);
-  FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb");
+  FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   bool success = Clih_printSection(manual, instr.s);
   fclose(manual);
@@ -194,8 +191,8 @@ void Help(void)
   if (SETT.htmlHelp) {
     OpenHtmlHelp(NULL);
   }
-  FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb"),
-    * history = fopen(GetFilePath("CHANGELOG.txt", DATA_PATH).s, "rb");
+  FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb"),
+    * history = fopen(GetFilePath("CHANGELOG.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   if (history == NULL) CustomWarning("impossible d'ouvrir l'historique, il est conseillé de réinstaller l'application.");
   SetPrintToLess(manual, history);
@@ -209,7 +206,7 @@ void HelpAPropos(void)
 /* Affiche l'aide sur les sections contenant le texte du paramètre suivant (semblablement à la commande apropos). */
 {
   NextArg(NULL);
-  FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb");
+  FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   SetPrintToLess(manual);
   bool success = Clih_printSectionsAPropos(manual, CLI.curArg);
@@ -235,7 +232,7 @@ void ListInstructions(int mode)
     sprintf(htmlId.s, "-html%s", CLI.curArg);
     OpenHtmlHelp(htmlId.s);
   }
-  FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb");
+  FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   SetPrintToLess(manual);
   bool success =
@@ -251,7 +248,7 @@ void ListInstructions(int mode)
 void Version(void)
 /* gengraph -version */
 {
-  FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb");
+  FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   Clih_ParserBuf line;
   if (fgets(line.s, CLIH_BUF_LEN, manual) == NULL || !has_prefix(line.s, "GenGraph v")) {
