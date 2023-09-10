@@ -11,9 +11,6 @@ format proposé est celui de document HTML utilisant
 ## Usage
 
 ```
-gengraph [-html] [-help|?|-list|-version]
-gengraph -help|? <mot>
-gengraph <graphe>|-<option> [<paramètre>]... ?
 gengraph [<graphe>|-<option> [<paramètre>]...]...
 ```
 

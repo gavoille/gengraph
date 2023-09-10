@@ -87,7 +87,7 @@ void Check(query const* Q)
 
   case CHECK_INVLINEGRAPH:
     if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, GetCurInstrStr().s);
-    CHECK.G = RootOfLineGraph(GRAPH.GF, !(CHECK.variant.i & 1));
+    CHECK.G = RootOfLineGraph(GRAPH.GF, (CHECK.variant.i & 1) == 0);
     if (CHECK.G == NULL) CHECK.G = new_graph(0);
     break;
 

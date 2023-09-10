@@ -38,7 +38,7 @@ bool ParseMiscOptions(void)
 
   // Aide
   } CASE_ARG_IN("-help", "?") {
-    if (CLI.curArgNum + 1 < CLI.argc) {
+    if (CLI.argi + 1 < CLI.argc) {
       HelpAPropos();
     } else {
       Help();
@@ -58,19 +58,19 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-while") {
     cstring label = NextArg("étiquette");
     if (CLI.Qcur > 0 && CallCurTest(CLI.Qstack[CLI.Qcur])) {
-      CLI.curArgNum = GetLabelPos(label) - 1;
+      CLI.argi = GetLabelPos(label) - 1;
     }
   } CASE_ARG("-n-times") {
-    int const pos = CLI.curArgNum,
+    int const pos = CLI.argi,
       labelPos = GetLabelPos(NextArg("étiquette"));
     int n; NextArg("n", "%d", &n);
-    int const endPos = CLI.curArgNum;
+    int const endPos = CLI.argi;
     for (int i = 1; i < n; ++i) {
       ParseArgs(labelPos, pos);
     }
-    CLI.curArgNum = endPos;
+    CLI.argi = endPos;
   } CASE_ARG("-quit") {
-    if (CLI.curArgNum + 1 < CLI.argc) {
+    if (CLI.argi + 1 < CLI.argc) {
       CustomWarning("arrêt brutal causé par l'option -quit.");
     }
     exit(EXIT_SUCCESS);
@@ -90,7 +90,7 @@ bool ParseMiscOptions(void)
     if (streq(NextArg("s"), "-")) {
       SETT.seed = arc4random();
     } else {
-      --CLI.curArgNum;
+      --CLI.argi;
       int64_t seed; NextArg("s", "%" SCNd64, &seed);
       if (seed < 0) {
         SETT.seed = arc4random();
@@ -236,7 +236,7 @@ bool ParseStackOptions(void)
   } CASE_ARG("-dup") {
     ++CLI.Qcur;
     if (CLI.Qcur >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, CLI.curArgNum, CLI.curArg);
+      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, CLI.argi, CLI.curArg);
     }
     CLI.Qstack[CLI.Qcur] = clone_query(CLI.Qstack[CLI.Qcur - 1]);
     CLI.Qstack[CLI.Qcur]->id = -1;
@@ -257,7 +257,7 @@ bool ParseStackOptions(void)
     int i = CLI.Qcur;
     while (!CallCurTest(CLI.Qstack[i])) {
       --i;
-      if (i <= 0) FatalError(GGERR_NO_MATCHING_QUERY, "-extract", CLI.curArgNum, SETT.tests[SETT.curTest].name);
+      if (i <= 0) FatalError(GGERR_NO_MATCHING_QUERY, "-extract", CLI.argi, SETT.tests[SETT.curTest].name);
     }
     query * Q = CLI.Qstack[i];
     for (; i < CLI.Qcur; ++i) {

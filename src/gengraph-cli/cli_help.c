@@ -10,31 +10,31 @@ static cmd_string GetFilePath(cstring filename, cstring folder)
 {
   extern cstring PATH_TO_ROOT;
   extern bool PATHS_ARE_RELATIVE;
-  cmd_string filePath, folder2;
+  cmd_string filePath;
   int len = strlen(folder);
   if (len > 0 && folder[len - 1] == '/') {
     --len;
   }
-  sprintf(folder2.s, "%.*s", len, folder);
   if (PATHS_ARE_RELATIVE) {
     cstring lastSep = strrchr(CLI.argv[0], '/');
     if (lastSep == NULL) {
       lastSep = strrchr(CLI.argv[0], '\\');
     }
     if (lastSep != NULL) {
-      snprintf(filePath.s, CMDMAX, "%.*s/%s/%s/%s", (int)(lastSep - CLI.argv[0]), CLI.argv[0], PATH_TO_ROOT, folder2.s, filename);
+      snprintf(filePath.s, CMDMAX, "%.*s/%s/%.*s/%s",
+        (int)(lastSep - CLI.argv[0]), CLI.argv[0], PATH_TO_ROOT, len, folder, filename);
       return filePath;
     }
     static bool alreadyWarned = false;
     if (!alreadyWarned) {
-      CustomWarning("Le programme est compilé pour utiliser des chemins de dossiers relatifs\n"
+      CustomWarning("le programme est compilé pour utiliser des chemins de dossiers relatifs\n"
         "   pour trouver ses fichiers de données, mais il est impossible de trouver\n"
         "   dans quel dossier il se trouve lui-même (aucun / ni \\ dans son chemin d'exécution).\n"
         "   Les fichiers seront cherchés dans « %s ».", folder);
       alreadyWarned = true;
     }
   }
-  snprintf(filePath.s, CMDMAX, "%s/%s", folder2.s, filename);
+  snprintf(filePath.s, CMDMAX, "%.*s/%s", len, folder, filename);
   return filePath;
 }
 
@@ -116,9 +116,9 @@ void CheckHelp(int level)
   1 ou 2 pour un niveau supérieur (-check routing, -check routing cluster).
 */
 {
-  CLI.argsStack[level] = CLI.curArgNum;
+  CLI.argsStack[level] = CLI.argi;
   CLI.argsStackLen = level + 1;
-  if (CLI.curArgNum + 1 < CLI.argc && streq(CLI.argv[CLI.curArgNum + 1], "?")) {
+  if (CLI.argi + 1 < CLI.argc && streq(CLI.argv[CLI.argi + 1], "?")) {
     HelpOnSection();
     exit(EXIT_SUCCESS);
   }
@@ -131,14 +131,14 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
   et la section de l'aide qui convient.
 */
 {
-  ++CLI.curArgNum;
+  ++CLI.argi;
   if (desc == NULL || desc[0] == '\0') desc = "(non précisé)";
-  if (CLI.curArgNum >= CLI.argc) {
+  if (CLI.argi >= CLI.argc) {
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, desc);
-  } else if (streq(CLI.argv[CLI.curArgNum], "?")) {
+  } else if (streq(CLI.argv[CLI.argi], "?")) {
     FatalErrorSeeHelp(GGERR_PARAMETER_HAS_NO_HELP_SECTION, CLI.curArg);
   }
-  CLI.curArg = CLI.argv[CLI.curArgNum];
+  CLI.curArg = CLI.argv[CLI.argi];
   if (toScan.ptr != NULL) {
     char format[strlen(toScan.format) + 4];
     int pos = -1;
@@ -216,7 +216,7 @@ void HelpAPropos(void)
   fclose(manual);
   if (!success) {
     Clih_ParserBuf error;
-    sprintf(error.s, "(!)*'*Aucune entrée contenant le terme « %s » trouvée.*'*(!)", CLI.curArg);
+    sprintf(error.s, "(!)*'*Aucune entrée contenant le texte « %s » trouvée.*'*(!)", CLI.curArg);
     printf("   %s\n\n", Clih_formatAndWrap(error.s).s);
   }
   exit(EXIT_SUCCESS);
@@ -254,8 +254,7 @@ void Version(void)
   FILE * manual = fopen(GetFilePath("MANUAL.txt", DATA_PATH).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   Clih_ParserBuf line;
-  cstring beforeVersionStr = "GenGraph v";
-  if (fgets(line.s, CLIH_BUF_LEN, manual) == NULL || strstr(line.s, beforeVersionStr) == NULL) {
+  if (fgets(line.s, CLIH_BUF_LEN, manual) == NULL || !has_prefix(line.s, "GenGraph v")) {
     fclose(manual);
     FatalError(GGERR_MANUAL_HAS_NO_VERSION_INFO);
   }

@@ -260,7 +260,7 @@ bool ParseOutputOptions(void)
   } CASE_ARG_IN("-visu", "-visu-as") { // -format dot-<ext> -output <fichier>.<ext> -quit && open <fichier>.<ext>
     cstring filename = CLI.curArg[STRING_LEN("-visu")] == '\0' ? getenv("GENGRAPH_VISU") : NextArg("fichier");
     if (filename == NULL) filename = "gg-visu.pdf";
-    if (CLI.curArgNum + 1 < CLI.argc) {
+    if (CLI.argi + 1 < CLI.argc) {
       CustomWarning("les paramètres après « -visu » ou « -visu-as <fichier> » ne sont pas traités.");
     }
     SETT.format = GG_F_AUTO;

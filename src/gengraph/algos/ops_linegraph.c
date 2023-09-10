@@ -256,7 +256,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   - Chaque nœud voisin dans lineG devient une arête ayant une extrémité en commun dans rootG et réciproquement.
   - Il n'y a pas de nœud isolé.
   L'algorithme utilisé est ILIGRA (Inverse LIne GRaph Algorithm).
-  Complexité temporelle : O(n) s'il n'est pas nécessaire de vérifier que le graphe est un graphe ligne, sinon O(m).
+  Complexité temporelle : O(n) s'il n'est pas nécessaire de vérifier que le graphe est un graphe ligne, sinon O(n+m).
 */
 {
   assert(lineG != NULL && lineG->sym);

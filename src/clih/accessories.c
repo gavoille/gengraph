@@ -3,7 +3,7 @@
 
 bool Clih_printSection(FILE * manual, char const * instr)
 {
-  int instrLen = strlen(instr), headingLevel;
+  int headingLevel;
   long lastPos = 0, lastHeadingPos = -1;
   Clih_ParserBuf line;
   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
@@ -16,7 +16,7 @@ bool Clih_printSection(FILE * manual, char const * instr)
       Clih_ParserBuf cleanLine = replaceAll(line.s + headingPrefixesLen[headingLevel], &rmDelimsData), lineId;
       OptionCasesState state = { cleanLine.s, lineId.s, .canonical = true };
       while (getOptionCase(&state)) {
-        if (has_prefix(lineId.s, instr) && (lineId.s[instrLen] == '\0' || lineId.s[instrLen] == ' ')) {
+        if (strcmp(lineId.s, instr) == 0) {
           goto found;
         }
       }
@@ -54,7 +54,7 @@ bool Clih_printSectionsAPropos(FILE * manual, char const * text)
   int nbFound = 0;
   Clih_ParserBuf line;
   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-    int headingLevel = getHeadingLevel(line.s);
+    int headingLevel = getHeadingLevel(line.s), indent = headingPrefixesLen[headingLevel];
     if (headingLevel >= INSTR_FIRST_LEVEL) {
       if (!isInHeading) {
         lastHeadingPos[headingLevel] = lastPos;
@@ -62,14 +62,19 @@ bool Clih_printSectionsAPropos(FILE * manual, char const * text)
         lastHeadingPos[headingLevel + 1] = -1;
         isInHeading = true;
       }
+      if (*getHintSuffix(line.s) != '\0') {
+        continue;
+      }
     } else {
       if (headingLevel >= 1) {
         lastHeadingPos[INSTR_FIRST_LEVEL] = -1;
+      } else {
+        indent = strspn(line.s, " ");
+        getIndented(manual, line.s, indent);
       }
       isInHeading = false;
     }
-    getIndented(manual, line.s, strspn(line.s, " "));
-    Clih_ParserBuf strippedText = replaceAll(line.s, &rmDelimsData);
+    Clih_ParserBuf strippedText = replaceAll(line.s + indent, &rmDelimsData);
     if (strstr(strippedText.s, text) != NULL && lastHeadingPos[INSTR_FIRST_LEVEL] >= 0) {
       for (headingLevel = INSTR_FIRST_LEVEL; headingLevel < headingLevelsNb && lastHeadingPos[headingLevel + 1] >= 0;
           ++headingLevel) {
@@ -85,7 +90,7 @@ bool Clih_printSectionsAPropos(FILE * manual, char const * text)
       fseek(manual, lastHeadingPos[headingLevel], SEEK_SET);
       printManual(manual, true);
       ++nbFound;
-      lastHeadingPos[headingLevel] = -1;
+      alreadyShown[headingLevel] = true;
     }
     lastPos = ftell(manual);
   }

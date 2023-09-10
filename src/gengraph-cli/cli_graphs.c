@@ -84,12 +84,12 @@ static query * PutGraphConfig(GraphConfig conf, query * Qstack[], int * Qlen)
 
   switch (conf.nbUserInts) {
   case PARAMS_GRID: { // "n p_1 ... p_n ."
-    int k = CLI.curArgNum;
+    int k = CLI.argi;
     while (!streq(NextArg("."), "."));
-    int n = CLI.curArgNum - 1 - k;
+    int n = CLI.argi - 1 - k;
     if (1 + n > PARMAX) REALLOC(Q->param, Q->paramLen = 1 + n);
     Q->param[0] = n;
-    CLI.curArgNum = k;
+    CLI.argi = k;
     for (int t = 1; t <= n; ++t) {
       NextArg("entier_i", "%d", &Q->param[t]);
     }
@@ -509,7 +509,7 @@ query * ParseGraphArgs(void)
       free(Q->param);
       Q->param = power_law_seq(n, t, NULL);
       if (Q->param == NULL) {
-        cstring prevArg = CLI.argv[CLI.curArgNum - 1];
+        cstring prevArg = CLI.argv[CLI.argi - 1];
         char vals[strlen(prevArg) + strlen(CLI.curArg) + 2];
         sprintf(vals, "%s %s", prevArg, CLI.curArg);
         FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, vals, "n t");

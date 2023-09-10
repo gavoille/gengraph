@@ -34,7 +34,7 @@ static void GenVertices(query const * Q)
 
   Initialise aussi le tableau GRAPH.VF[j], avec j=0...n-k, de sorte que
   GRAPH.VF[j]=i si GRAPH.VF[i] est le j-ème sommet non supprimé. Il est important
-  que GRAPH.VF[] ait une taille de Q->n au départ. Un realloc() le
+  que GRAPH.VF[] ait une taille de Q->n au départ. Un REALLOC() le
   redimensionne plus tard dans la fonction.
 */
 {

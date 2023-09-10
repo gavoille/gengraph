@@ -309,7 +309,6 @@ void printManual(FILE * manual, bool singleSection)
     if (line.s[0] == '\n') {
       ++nbEmptyLines;
     } else {
-      endPos = ftell(manual);
       while (nbEmptyLines > 0) {
         printf("\n");
         --nbEmptyLines;
@@ -322,6 +321,7 @@ void printManual(FILE * manual, bool singleSection)
         getIndented(manual, line.s, indent);
         printf("%s\n", Clih_formatAndWrap(line.s).s);
       }
+      endPos = ftell(manual);
     }
   }
   fseek(manual, endPos, SEEK_SET);

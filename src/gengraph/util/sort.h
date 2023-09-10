@@ -65,7 +65,7 @@ int fcmp_profile(int *const *P, int *const *Q);
 int fcmp_stretch(triplet const *P, triplet const *Q);
 int fcmp_edge(edge const *e1, edge const *e2);
 
-void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp);
+void qsort2(void* T1, size_t w1, void* T2, size_t w2, size_t n, fcmp_t fcmp);
 
 // Appel de qsort, qsort2 et bsearch avec la bonne taille d'élément
 #define QSORT(T, n, f) qsort(T,n,sizeof(*(T)),(fcmp_t)(f))

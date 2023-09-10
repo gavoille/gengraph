@@ -97,20 +97,19 @@ int fcmp_edge(edge const *e1, edge const *e2)
 { return dblcmp(e1->w, e2->w); }
 
 
-void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp)
+void qsort2(void* T1, size_t w1, void* T2, size_t w2, size_t n, fcmp_t fcmp)
 /*
   Trie simultanément deux tableaux T1 et T2 non NULL chacun de n
   éléments selon la fonction de comparaison fcmp(). Ici w1 (resp. w2)
   représentent la taille d'un élément de T1 (resp. T2). Pour cela on
-  construit un nouveau tableau T où chaque élément T[i] est composée
-  de la paire d'éléments <T1[i],T2[i]> où T1[i] est stocké juste avant
+  construit un nouveau tableau T où chaque élément T[i] est composé
+  du couple d'éléments <T1[i],T2[i]> où T1[i] est stocké juste avant
   T2[i]. Puis on applique qsort(T,n,w1+w2,fcmp), et enfin on remet
   dans T1 et T2 les éléments ainsi triés. La fonction de comparaison
-  fcmp() doit pouvoir s'appliquer à une paire <T1[i],T2[i]>, même si
-  elle peut très bien s'appliquer seulement sur T1.
+  fcmp() doit pouvoir s'appliquer à un couple <T1[i],T2[i]>.
 
-  Mais le plus souvent fcmp() peut s'appliquer seulement à T1, comme
-  dans l'exemple suivant:
+  fcmp() peut ne considérer que l'élément de T1, comme dans l'exemple
+  suivant :
 
   int A[]={ 5, 8, 2, 9, 1, 6, 3, 7, 4};
   int B[]={-5,-8,-2,-9,-1,-6,-3,-7,-4};
@@ -122,15 +121,13 @@ void qsort2(void* T1, int w1, void* T2, int w2, int n, fcmp_t fcmp)
   QSORT2(B,A,9,fcmp_int);
   -> A[]={ 9, 8, 7, 6, 5, 4, 3, 2, 1}
   -> B[]={-9,-8,-7,-6,-5,-4,-3,-2,-1}
-
 */
 {
   if(n<2) return; // ne rien faire si pas au moins 2 éléments
 
-  int const w=w1+w2; // taille en octets d'une paire <T1[i],T2[i]>
-  void *T=malloc(n*w); // taille en octets de T
-  if(T==NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY); // si problème mémoire
-  char *t,*t1,*t2; // l'incrémentation de void* n'est pas standard
+  size_t const w=w1+w2; // taille en octets d'un couple <T1[i],T2[i]>
+  void *T=ReallocChecked(NULL, n, w);
+  char *t,*t1,*t2; // l'incrémentation de void* n'est pas standard, mais sizeof(char)=1 est garanti
   int i;
 
   // fusionne T1 et T2 dans T

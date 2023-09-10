@@ -10,9 +10,6 @@ using [vis.js](http://visjs.org/) is also available.
 ## Usage
 
 ```
-gengraph [-html] [-help|?|-list|-version]
-gengraph -help|? <word>
-gengraph <graph>|-<option> [<parameter>]... ?
 gengraph [<graph>|-<option> [<parameter>]...]...
 ```
 

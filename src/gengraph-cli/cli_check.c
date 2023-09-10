@@ -19,7 +19,7 @@ static void ParseRoutingArgs(void)
     CHECK.hash = StrPosIn(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
     if (CHECK.hash < 0) {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", CLI.curArg); // option après "hash" non trouvée
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", CLI.curArg);
     }
     NextArg("schéma");
   }

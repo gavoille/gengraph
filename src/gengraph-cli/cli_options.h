@@ -21,12 +21,12 @@
 typedef struct {
   int argc; // accès global à argc et argv
   cstring const * argv;
+  cstring curArg; // argument en cours de traitement
+  int argi; // indice de l'argument en cours
 
   int argsStackLen, argsStack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
-  int curArgNum; // paramètre en cours de traitement
-  cstring curArg;
 
-  int lastInstrPos; // position de la dernière instruction
+  int lastInstrPos; // position du début de l'intruction précédente
   int labelsPos[32]; // positions des étiquettes dans argv, pour -n-times
 
   query * Qstack[Q_STACK_LEN]; // pile des graphes (ou des requêtes de graphes)

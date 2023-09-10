@@ -29,8 +29,8 @@ settings SETT = {
 
 void ParseArgs(int begin, int end)
 {
-  for (CLI.curArgNum = begin; CLI.curArgNum < end; ++CLI.curArgNum) {
-    CLI.curArg = CLI.argv[CLI.curArgNum];
+  for (CLI.argi = begin; CLI.argi < end; ++CLI.argi) {
+    CLI.curArg = CLI.argv[CLI.argi];
     CheckHelp(0);
 
     if (strchr("-?", CLI.curArg[0]) != NULL) { // option
@@ -73,7 +73,7 @@ void ParseArgs(int begin, int end)
       if (posInArg < strlen(CLI.curArg) || labelNum < 1 || ARRAY_SIZE(CLI.labelsPos) < labelNum) {
         FatalError(GGERR_INVALID_LABEL, CLI.curArg + 1, ARRAY_SIZE(CLI.labelsPos));
       }
-      CLI.labelsPos[labelNum - 1] = CLI.curArgNum;
+      CLI.labelsPos[labelNum - 1] = CLI.argi;
 
     } else { // nom de graphe
       query * Q = ParseGraphArgs();
