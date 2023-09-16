@@ -41,7 +41,7 @@ DESCRIPTION
 
       Génération de graphe dans un format graphique.
 
-      Ex : gengraph ''mesh'' 50 50 [[-dele]] .5 [[-algo maincc]] [[-visu]]
+      Ex : gengraph ''mesh'' 50 50 del-e* .5 [[-algo maincc]] [[-visu]]
            gengraph ''rdodecahedron'' -visu-as g.html
            gengraph ''tree'' 80 -visu-as g.html
            gengraph ''web'' 10 3 -visu-as g.html
@@ -373,7 +373,9 @@ OPTIONS
 
          Inverse la fonction d'adjacence, et donc affiche le complément
          du graphe. Cette option est prioritaire sur l'option
-         [[``-redirect``]]. Voir aussi ''not*''.
+         [[``-redirect``]].
+
+         Le graphe opération ''not*'' est le successeur de cette option.
 
 ....  ``-loop <p>``
 
@@ -395,7 +397,9 @@ OPTIONS
 ....  ``-dele <p>``
 
          Permet de supprimer chaque arête du graphe généré avec
-         probabilité ``p``. Voir aussi ''del-e*''.
+         probabilité ``p``.
+
+         Le graphe opération ''del-e*'' est le successeur de cette option.
 
 ....  ``-delv <p>``
 
@@ -3374,7 +3378,7 @@ GRAPHES
          longueur 6. Il possède (p+1)·(2p+2)-2 sommets et est de degré
          maximum 3. Sont dual est le graphe whexagon.
 
-         Ex : gengraph ''hexagon'' 20 20 [[-dele]] 0.2 [[-algo maincc]] [[-visu]]
+         Ex : gengraph ''hexagon'' 20 20 del-e* 0.2 [[-algo maincc]] [[-visu]]
 
 ....  ''whexagon p q''
 
@@ -4248,12 +4252,10 @@ GRAPHES
          u-w. L'option [[``-directed``]] permet d'obtenir une
          2-orientation.
 
-....  ''random n p (= ring n . not* -dele 1-p)''
+....  ''random n p (= ring n . not* del-e* 1-p)''
 
          Graphe aléatoire à n sommets et dont la probabilité d'avoir une
-         arête entre chaque paire de sommets est p. L'option
-         [[``-dele``]] étant déjà présente, il n'est pas conseillé de la
-         réutiliser pour ce graphe.
+         arête entre chaque paire de sommets est p.
 
 ....  ''netgraph (= sierpinski 2 3 not*)''
 
@@ -4536,16 +4538,14 @@ GRAPHES
          plongement de l'arbre. L'option [[``-directed``]] permet
          d'obtenir une 1-orientation.
 
-....  ''tw n k (= ktree n k -dele .5)''
+....  ''tw n k (= ktree n k del-e* .5)''
 
          Graphe de largeur arborescente au plus k aléatoire à n
          sommets. Il s'agit d'un k-arbre partiel aléatoire dont la
-         probabilité d'avoir une arête est 1/2. L'option [[``-dele``]]
-         étant déjà présente, il n'est pas conseillé de la réutiliser
-         pour ce graphe. L'option [[``-directed``]] permet d'obtenir une
-         k-orientation.
+         probabilité d'avoir une arête est 1/2. L'option
+         [[``-directed``]] permet d'obtenir une k-orientation.
 
-....  ''pw n k (= kpath n k -dele .5)''
+....  ''pw n k (= kpath n k del-e* .5)''
 
          Graphe de pathwidth au plus k, aléatoire et avec n sommets.
 
@@ -4641,11 +4641,11 @@ GRAPHES
          seulement si k≥2. En fait, ce n'est pas tout à fait le graphe
          de Yao (voir ''thetagone'').
 
-....  ''percolation a b p (= udg a·b 1 -norm L1 -xy mesh a b -dele 1-p)''
+....  ''percolation a b p (= udg a·b 1 -norm L1 del-e* 1-p -xy mesh a b)''
 
          Grille de percolation à coordonnées entières (i,j) de [0,a[ ×
          [0,b[ où p représente la probabilité d'existence de chaque
-         arête. La différence avec le graphe ``''mesh'' a b [[-dele]]
+         arête. La différence avec le graphe ``''mesh'' a b ''del-e*''
          1-p`` est qu'ici le graphe est géométrique, donc dessiné selon
          une grille avec ``dot``.
 
@@ -4860,17 +4860,14 @@ GRAPHES
       graphe opération. La fonction d'adjacence du graphe opération
       utilise les fonctions d'adjacence de ces graphes.
 
-      Tous les paramètres ayant été appliqués aux graphes absorbés sont
-      ignorés (comme s'ils avaient été générés en mode « initialisation
-      seulement », voir [[``-fast``]]), y compris s'ils ont été mis en
-      place par le choix d'un graphe composé. Par exemple, pour ''random'',
-      [[``-dele``]] ne sera pas pris en compte et donc le graphe sera
-      simplement une ''clique'' ! Pour régler le problème, il faut
-      commencer par générer le graphe à absorber avec [[``-gen``]].
-      Aussi, le caractère orienté ou non orienté ([[``-[un]directed``]])
-      est déterminé par le graphe opération. Plusieurs opérations peuvent
-      être enchainées, et le paramètre du graphe qui est encore sur la
-      pile prime.
+      Certaines options ayant été appliquées aux graphes absorbés sont
+      ignorées (les mêmes sont interdits en mode « initialisation
+      seulement », voir [[``-fast``]]). Si c'est le cas, un avertissement
+      le signale. Pour régler le problème, il faut commencer par générer
+      le graphe à absorber avec [[``-gen``]]. Aussi, le caractère orienté
+      ou non orienté ([[``-[un]directed``]]) est déterminé par le graphe
+      opération. Plusieurs opérations peuvent être enchainées, et le
+      paramètre du graphe qui est encore sur la pile prime.
 
       Certains de ces graphes ont des variantes ``-fast``, qui ne
       fonctionneront que si les graphes absorbés en ont tous également.

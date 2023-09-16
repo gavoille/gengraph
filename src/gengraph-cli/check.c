@@ -79,6 +79,7 @@ void Check(query const* Q)
     int *T=Prune(GRAPH.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
     CHECK.G=ExtractSubgraph(GRAPH.GF,T,k,GRAPH_EXCLUSIVE);
     free(T);
+    if (CHECK.G == NULL) CHECK.G = new_graph(0);
   }break;
 
   case CHECK_LINEGRAPH:

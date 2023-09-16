@@ -75,7 +75,16 @@ graph * LineGraph(graph const * rootG)
 }
 
 
-static void LineComponentSpecCase(graph const * lineG, int lineNode1, int lineNode2, int nbNeighOfBoth, int neighOfBoth[])
+typedef struct {
+  graph const * restrict lineG;
+  bool checkIsLineGraph; // vérifier si le graphe est bien un graphe ligne
+  int * restrict nbRootNodes; // nombre de sommets dans le graphe racine (ce n'est pas un tableau, juste une référence)
+  int8_t * restrict nbDecEnds; // nombre d'extrémités identifiées (décidées) dans le graphe racine
+  couple * restrict linesEnds; // identifiants des extrémités
+} root_graph_data;
+
+static void LineComponentSpecCase(graph const * restrict lineG, int lineNode1, int lineNode2,
+    int nbNeighOfBoth, int neighOfBoth[restrict])
 /*
   Gère les cas particuliers de l'algorithme ILIGRA.
   Non encore implémenté...
@@ -84,44 +93,44 @@ static void LineComponentSpecCase(graph const * lineG, int lineNode1, int lineNo
   CustomWarning("%s : cas non pris en charge.", GetCurInstrStr().s);
 }
 
-static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGraph,
-    int nbDecEnds[], couple linesEnds[], int * nbRootNodes, int nodesBufs[][lineG->n], bits_t bitsBufs[][BITNSLOTS(lineG->n)],
-    int const lineNode1)
+static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode1,
+    int nodesBufs[][data.lineG->n], bits_t bitsBufs[][BITNSLOTS(data.lineG->n)])
 /*
   Appelée par RootOfLineGraph() pour une composante connexe.
-  N'alloue rien sur le tas. Renvoie faux si le graphe ne peut pas être un graphe ligne.
+  Renvoie faux si le graphe ne peut pas être un graphe ligne.
+  N'alloue rien sur le tas. bitsBufs est initialement rempli de zéros, et l'est également à la fin.
   La grosse partie consiste à traiter complètement le nœud-ligne donné en paramètre (lineNode1).
   Traiter un nœud-ligne consiste à déterminer quelle est son extrémité commune avec chacun de ses voisins.
   Ensuite, une boucle traite le reste de la composante connexe,
   car il est alors facile de traiter un nœud-ligne dont une extrémité est déjà décidée.
 */
 {
+  graph const * lineG = data.lineG;
   int nodesBufNum = 0;
-  int nbHalfExamined = 0, * halfExamined = nodesBufs[nodesBufNum]; // liste des nœuds-lignes ayant nbDecEnds à 1
+  int nbHalfExamined = 0, * restrict halfExamined = nodesBufs[nodesBufNum]; // liste des nœuds-lignes ayant nbDecEnds à 1
   ++nodesBufNum;
   #define firstEndFound(lineNodeExpr, end) \
     do { \
       int lineNode = lineNodeExpr; \
       halfExamined[nbHalfExamined] = lineNode, ++nbHalfExamined; \
-      linesEnds[lineNode].i = end, nbDecEnds[lineNode] = 1; \
+      data.linesEnds[lineNode].i = end, data.nbDecEnds[lineNode] = 1; \
     } while (false)
   #define secondEndFound(lineNodeExpr, end) \
     do { \
       int lineNode = lineNodeExpr; \
-      linesEnds[lineNode].j = end, nbDecEnds[lineNode] = 2; \
+      data.linesEnds[lineNode].j = end, data.nbDecEnds[lineNode] = 2; \
     } while (false)
 
   int const lineNode2 = lineG->L[lineNode1][0], // lineNode2 est un voisin de lineNode1
-    rootNode1 = *nbRootNodes, rootNode2 = rootNode1 + 1;
-  *nbRootNodes += 2;
-  linesEnds[lineNode1] = (couple){ rootNode1, rootNode2 }; // lineNode1 est placé entre deux nouveaux nœuds
-  nbDecEnds[lineNode1] = 2;
+    rootNode1 = *data.nbRootNodes, rootNode2 = rootNode1 + 1;
+  *data.nbRootNodes += 2;
+  data.linesEnds[lineNode1] = (couple){ rootNode1, rootNode2 }; // lineNode1 est placé entre deux nouveaux nœuds
+  data.nbDecEnds[lineNode1] = 2;
   firstEndFound(lineNode2, rootNode1);
 
-  bits_t * isNeighOfOne = bitsBufs[0], // union des voisins de lineNode1 et de lineNode2
-    * isNeighOfBoth = bitsBufs[1]; // intersection
-  memset(bitsBufs, 0, 2 * sizeof(*bitsBufs));
-  int nbNeighOfBoth = 0, * neighOfBoth = nodesBufs[nodesBufNum];
+  bits_t * restrict isNeighOfOne = bitsBufs[0], // union des voisins de lineNode1 et de lineNode2
+    * restrict isNeighOfBoth = bitsBufs[1]; // intersection
+  int nbNeighOfBoth = 0, * restrict neighOfBoth = nodesBufs[nodesBufNum];
   ++nodesBufNum;
   for (int neigh = 0; neigh < lineG->d[lineNode2]; ++neigh) {
     BITSET(isNeighOfOne, lineG->L[lineNode2][neigh]);
@@ -141,9 +150,10 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
   }
 
   if (nbNeighOfBoth >= 1) {
-    int neigh = nbNeighOfBoth; // indice dans neighOfBoth d'un nœud-ligne qui serait incident à rootNode2 (plutôt qu'à rootNode1)
+    // indice dans neighOfBoth d'un nœud-ligne n_u qui serait incident à rootNode2 (plutôt qu'à rootNode1)
+    int neigh = nbNeighOfBoth;
     if (nbNeighOfBoth <= 2) {
-      // s'il n'y a que deux voisins communs, il aurait au moins 5 voisins
+      // s'il n'y a que deux voisins communs, n_u aurait au moins 5 voisins
       // et ils sont tous également voisins de lineNode1 ou lineNode2
       for (neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
         int lineNode3 = neighOfBoth[neigh], nbNeigh = lineG->d[lineNode3];
@@ -154,18 +164,17 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
             goto not_between_both1;
           }
         }
-        break; // trouvé
+        break; // n_u trouvé
       not_between_both1: ;
       }
-      if (neigh >= nbNeighOfBoth) { // non trouvé : cas particulier
+      if (neigh >= nbNeighOfBoth) { // n_u non trouvé : cas particulier
         LineComponentSpecCase(lineG, lineNode1, lineNode2, nbNeighOfBoth, neighOfBoth);
       }
     } else {
-      // s'il y a au moins trois voisins communs, il ne serait connecté à aucun des autres voisins
+      // s'il y a au moins trois voisins communs, n_u ne serait connecté à aucun des autres voisins
       // communs à lineNode1 et lineNode2, qui forment une clique
       bits_t * isInClique = bitsBufs[2];
-      memset(isInClique, 0, sizeof(*bitsBufs));
-      int lineNode3 = neighOfBoth[0]; // on commence par étudier le premier
+      int lineNode3 = neighOfBoth[0]; // on étudie le premier voisin commun
       bool firstIsInClique = false;
       for (int neigh2 = 0; neigh2 < lineG->d[lineNode3]; ++neigh2) {
         int lineNode4 = lineG->L[lineNode3][neigh2];
@@ -175,29 +184,40 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
         }
       }
       if (!firstIsInClique) {
-        neigh = 0; // trouvé
+        neigh = 0; // n_u trouvé
       } else {
         for (neigh = 1; neigh < nbNeighOfBoth; ++neigh) {
           if (!BITTEST(isInClique, neighOfBoth[neigh])) {
-            break; // trouvé
+            break; // n_u trouvé
           }
+        }
+        for (int neigh2 = 0; neigh2 < lineG->d[lineNode3]; ++neigh2) {
+          BITCLEAR(isInClique, lineG->L[lineNode3][neigh2]);
         }
       }
     }
-    if (neigh < nbNeighOfBoth) { // trouvé
+    if (neigh < nbNeighOfBoth) { // n_u trouvé
       int lineNode3 = neighOfBoth[neigh];
       firstEndFound(lineNode3, rootNode2);
-      BITCLEAR(isNeighOfBoth, lineNode3); // on retire le nœud de l'ensemble pour ne garder que la clique
+      BITCLEAR(isNeighOfBoth, lineNode3); // on le retire de l'ensemble pour ne garder que la clique
       --nbNeighOfBoth;
       SWAP(neighOfBoth[neigh], neighOfBoth[nbNeighOfBoth]);
     }
   }
+  for (int lnList[] = { lineNode1, lineNode2 }, lnNum = 0; lnNum < ARRAY_SIZE(lnList); ++lnNum) {
+    int ln = lnList[lnNum];
+    for (int neigh = 0; neigh < lineG->d[ln]; ++neigh) {
+      BITCLEAR(isNeighOfOne, lineG->L[ln][neigh]);
+    }
+  }
 
-  if (checkIsLineGraph) {
-    if (!IsClique(lineG, neighOfBoth, nbNeighOfBoth)) {
+  bits_t * restrict cliqueMarkers = bitsBufs[3];
+  if (data.checkIsLineGraph) {
+    if (!IsClique(lineG, nbNeighOfBoth, neighOfBoth, cliqueMarkers)) {
       return false;
     }
-    int nbSpecificNeigh = 0, * specificNeigh = nodesBufs[nodesBufNum]; // voisins de lineNode1 sans neighOfBoth et sans lineNode2
+    // voisins de lineNode1 sans neighOfBoth et sans lineNode2
+    int nbSpecificNeigh = 0, * restrict specificNeigh = nodesBufs[nodesBufNum];
     BITSET(isNeighOfBoth, lineNode2);
     for (int neigh = 0; neigh < lineG->d[lineNode1]; ++neigh) {
       int lineNode3 = lineG->L[lineNode1][neigh];
@@ -206,38 +226,40 @@ static bool RootOfComposedLineComponent(graph const * lineG, bool checkIsLineGra
         ++nbSpecificNeigh;
       }
     }
-    if (!IsClique(lineG, specificNeigh, nbSpecificNeigh)) {
+    BITCLEAR(isNeighOfBoth, lineNode2);
+    if (!IsClique(lineG, nbSpecificNeigh, specificNeigh, cliqueMarkers)) {
       return false;
     }
   }
   for (int neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
     firstEndFound(neighOfBoth[neigh], rootNode1); // les voisins communs restants sont incidents à rootNode1
+    BITCLEAR(isNeighOfBoth, neighOfBoth[neigh]);
   }
 
   while (nbHalfExamined > 0) { // traite le reste de la composante connexe
     --nbHalfExamined;
-    int const lineNode3 = halfExamined[nbHalfExamined], newRootNode = *nbRootNodes;
-    ++*nbRootNodes; // pour un nœud-ligne avec déjà une extrémité, on crée l'autre extrémité
+    int const lineNode3 = halfExamined[nbHalfExamined], newRootNode = *data.nbRootNodes;
+    ++*data.nbRootNodes; // pour un nœud-ligne avec déjà une extrémité, on crée l'autre extrémité
     secondEndFound(lineNode3, newRootNode);
-    int * touchedNeigh = nodesBufs[nodesBufNum], nbTouchedNeigh = 0;
+    int nbTouchedNeigh = 0, * restrict touchedNeigh = nodesBufs[nodesBufNum];
     for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
       int lineNode4 = lineG->L[lineNode3][neigh]; // chaque nœud-ligne voisin a une nouvelle extrémité connue
-      if (nbDecEnds[lineNode4] == 0) {
+      if (data.nbDecEnds[lineNode4] == 0) {
         firstEndFound(lineNode4, newRootNode);
-      } else if (nbDecEnds[lineNode4] == 1 && linesEnds[lineNode3].i != linesEnds[lineNode4].i) {
+      } else if (data.nbDecEnds[lineNode4] == 1 && data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].i) {
         secondEndFound(lineNode4, newRootNode);
       } else {
         continue;
       }
-      if (checkIsLineGraph) {
+      if (data.checkIsLineGraph) {
         touchedNeigh[nbTouchedNeigh] = lineNode4;
         ++nbTouchedNeigh;
       }
     }
-    if (checkIsLineGraph && !IsClique(lineG, touchedNeigh, nbTouchedNeigh)) {
+    if (data.checkIsLineGraph && !IsClique(lineG, nbTouchedNeigh, touchedNeigh, cliqueMarkers)) {
       return false;
     }
-    while (nbHalfExamined > 0 && nbDecEnds[halfExamined[nbHalfExamined - 1]] != 1) {
+    while (nbHalfExamined > 0 && data.nbDecEnds[halfExamined[nbHalfExamined - 1]] != 1) {
       --nbHalfExamined; // les voisins traités ne sont éliminés du tableau qu'ici
     }
   }
@@ -260,32 +282,32 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
 */
 {
   assert(lineG != NULL && lineG->sym);
+  graph * rootG = NULL;
+  root_graph_data data = { lineG, checkIsLineGraph, (int[1]){} };
+  ALLOC0(data.nbDecEnds, lineG->n); // nombre d'extrémités identifiées (décidées) dans le graphe racine
+  ALLOC(data.linesEnds, lineG->n); // identifiants des extrémités
   typedef int ints_for_nodes[lineG->n];
   typedef bits_t bits_for_nodes[BITNSLOTS(lineG->n)];
-  NALLOC(ints_for_nodes, nodesBufs, checkIsLineGraph ? 3 : 2);
-  NALLOC(bits_for_nodes, bitsBufs, 3); // pour plus de simplicité, on alloue tous les tableaux d'un coup
-  graph * rootG = NULL;
-  int nbRootNodes = 0;
-  NALLOC0(int, nbDecEnds, lineG->n); // nombre d'extrémités identifiées (décidées) dans le graphe racine
-  NALLOC0(couple, linesEnds, lineG->n); // identifiants des extrémités
+  NALLOC(ints_for_nodes, nodesBufs, checkIsLineGraph ? 3 : 2); // pour plus de simplicité, on alloue tous les tableaux d'un coup
+  NALLOC0(bits_for_nodes, bitsBufs, checkIsLineGraph ? 4 : 3);
   for (int lineNode = 0; lineNode < lineG->n; ++lineNode) {
-    if (nbDecEnds[lineNode] >= 2) { // nœud-ligne déjà traité
+    if (data.nbDecEnds[lineNode] >= 2) { // nœud-ligne déjà traité
     } else if (lineG->d[lineNode] <= 0) { // nœud-ligne isolé
-      nbDecEnds[lineNode] = 2;
-      linesEnds[lineNode] = (couple){ nbRootNodes, nbRootNodes + 1 };
-      nbRootNodes += 2;
+      data.nbDecEnds[lineNode] = 2;
+      data.linesEnds[lineNode] = (couple){ *data.nbRootNodes, *data.nbRootNodes + 1 };
+      *data.nbRootNodes += 2;
     } else {
-      bool isLineGraph = RootOfComposedLineComponent(lineG, checkIsLineGraph, nbDecEnds, linesEnds, &nbRootNodes,
-          nodesBufs, bitsBufs, lineNode);
+      bool isLineGraph = RootOfComposedLineComponent(data, lineNode, nodesBufs, bitsBufs);
       if (!isLineGraph) {
         goto let_it_free;
       }
     }
   }
-  rootG = Edges2Graph(nbRootNodes, lineG->n, linesEnds);
+  rootG = Edges2Graph(*data.nbRootNodes, lineG->n, data.linesEnds);
 let_it_free:
-  free(bitsBufs);
   free(nodesBufs);
-  free(linesEnds);
+  free(bitsBufs);
+  free(data.nbDecEnds);
+  free(data.linesEnds);
   return rootG;
 }

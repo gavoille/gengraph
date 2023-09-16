@@ -1,5 +1,4 @@
 #include "algos.h"
-#include "../util/misc.h"
 #include "../util/sort.h"
 #include "../util/sets.h"
 #include "../conv.h"
@@ -385,40 +384,40 @@ bool GraphHasArc(graph const* G, int u, int v)
 }
 
 
-bool IsClique(graph const * G, int subV[], int subVLen)
+bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen], bits_t markers[restrict])
 /*
   Indique si les nœuds de subV forment une clique dans G. On cherche une
   clique orientée : chaque sommet doit avoir un arc vers chaque autre sommet.
+  Le tableau markers doit être rempli avec des zéros et sa taille doit être
+  BITNSLOTS(G->n). Il est demandé en paramètre pour diminuer la complexité d'un
+  appel à IsClique() ; son contenu est remis à zéro à la fin de l'algorithme.
+
   Technique : pour chaque nœud, on crée l'ensemble de ses voisins sous la forme
-  d'un tableau de bits. Si un élément de subV n'est pas dans l'ensemble,
-  alors on renvoie faux.
-  Complexité en temps : O(n + |subE|) où subE est l'ensemble des arcs
-  incidents à au moins un sommet de subV.
-  Complexité en mémoire : O(n).
+  d'un tableau de bits. Si un élément de subV n'est pas dans l'ensemble, alors
+  on renvoie faux.
+  Complexité en temps : O(|subV| + |subE|) où subE est l'ensemble des arcs du
+  sous-graphe induit par subV. Pour avoir une clique, il faut |subE|=|subV|².
 */
 {
   if (subVLen == 0) {
     return true;
   }
-  int const nbSlots = BITNSLOTS(G->n);
-  NALLOC0(bits_t, marked, nbSlots);
   for (int vNum = 0; vNum < subVLen; ++vNum) {
     int v = subV[vNum], deg = G->d[v];
-    BITSET(marked, v);
+    BITSET(markers, v);
     for (int adjNum = 0; adjNum < deg; ++adjNum) {
-      BITSET(marked, G->L[v][adjNum]);
+      BITSET(markers, G->L[v][adjNum]);
     }
     for (int vNum2 = 0; vNum2 < subVLen; ++vNum2) {
-      if (!BITTEST(marked, subV[vNum2])) {
-        free(marked);
+      if (!BITTEST(markers, subV[vNum2])) {
+        free(markers);
         return false;
       }
     }
-    BITCLEAR(marked, v); // un memset() complet augmenterait la complexité
+    BITCLEAR(markers, v); // un memset() complet augmenterait la complexité
     for (int adjNum = 0; adjNum < deg; ++adjNum) {
-      BITCLEAR(marked, G->L[v][adjNum]);
+      BITCLEAR(markers, G->L[v][adjNum]);
     }
   }
-  free(marked);
   return true;
 }
