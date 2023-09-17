@@ -1,5 +1,9 @@
 #include "manual.h"
 
+#include <stdlib.h>
+
+#include <sys/ioctl.h>
+
 
 /*
   Pour le formatage
@@ -44,7 +48,7 @@
 static TextProcessor formatQuery;
 
 
-struct winsize Clih_winSize = { .ws_row = 40, .ws_col = 120 };
+Clih_WinSize Clih_winSize = { 40, 120 };
 
 static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans format()
@@ -60,7 +64,15 @@ static int delimsStackLen = 0;
 
 
 void Clih_updateWinSize(int fd)
-{ ioctl(fd, TIOCGWINSZ, &Clih_winSize); }
+{
+  char const * nbColsStr = getenv("COLUMNS"), * nbRowsStr = getenv("LINES");
+  if (nbColsStr == NULL || nbRowsStr == NULL ||
+      (Clih_winSize.cols = atoi(nbColsStr)) <= 0 || (Clih_winSize.rows = atoi(nbRowsStr)) <= 0) {
+    struct winsize winSize;
+    ioctl(fd, TIOCGWINSZ, &winSize);
+    Clih_winSize = (Clih_WinSize){ winSize.ws_row, winSize.ws_col };
+  }
+}
 
 
 static inline void delimsStackPush(char const * formattingCode)
@@ -179,7 +191,7 @@ Clih_ParserBuf Clih_formatAndWrap(char const * text)
   int outPos = 0, curCol = 0, outLastSpacePos = -1, lastSpaceCol = -1;
   bool inCode = false;
   for (inPos = 0; inBuf.s[inPos] != '\0'; ++inPos) {
-    if (curCol + 1 >= Clih_winSize.ws_col && lastSpaceCol > indent) {
+    if (curCol + 1 >= Clih_winSize.cols && lastSpaceCol > indent) {
       char nextLineBeg[outPos - outLastSpacePos];
       sprintf(nextLineBeg, "%.*s", outPos - (outLastSpacePos + 1), outBuf.s + outLastSpacePos + 1);
       outPos = outLastSpacePos + sprintf(outBuf.s + outLastSpacePos, "\33[0m\n");
@@ -246,17 +258,19 @@ void printHeading(FILE * inputFile, int level, char * line)
 
 static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
 {
-  int pos;
+  int pos, subIndent = indent + 1, indentToRemove = 0;
   if (isExampleStart(indent, line, &pos)) {
-    printf("%.*s\33[36m%.*s", indent, line, pos, line + indent);
+    printf("%.*s\33[36m%.*s ", indent, line, pos, line + indent);
   } else if (isPreStart(indent, line, &pos)) {
-    printf("%.*s   ", indent, line);
+    printf("%.*s", indent, line);
+    indentToRemove = pos + 1;
+    subIndent += pos;
   } else {
     return false;
   }
   delimsStackPush("37");
-  printf("%s", Clih_format(line + pos + indent).s);
-  printIndented(inputFile, indent + 1, 0, &Clih_format);
+  printf("%s", Clih_format(line + indent + pos + 1).s);
+  printIndented(inputFile, subIndent, indentToRemove, &Clih_format);
   delimsStackPop();
   return true;
 }

@@ -124,18 +124,22 @@ static void printHeading(FILE * inputFile, int level, long posInFile, char const
 
 static bool checkAndPrintPre(FILE * inputFile, int indent, char * line)
 {
-  int pos, indentToRemove = indent;
+  int pos, subIndent = indent + 1;
   if (isExampleStart(indent, line, &pos)) {
-    printf("    <pre class=\"ex\"><span class=\"ex\">%.*s</span>  ", pos, line + indent);
-    indentToRemove -= 2;
+    printf("    <span class=\"ex\">%.*s</span><pre>", pos, line + indent);
+    for (int pos2 = 0; pos2 < pos; ++pos2) {
+      if ((line[indent + pos2] & 0xC0) != 0x80) {
+        ++subIndent;
+      }
+    }
   } else if (isPreStart(indent, line, &pos)) {
-    printf("    <pre>%*s", pos - 1, "");
-    ++indentToRemove;
+    printf("    <pre>");
+    subIndent += pos;
   } else {
     return false;
   }
-  printf("%s", htmlFormat(line + pos + indent).s);
-  printIndented(inputFile, indent + 1, indentToRemove, &htmlFormat);
+  printf("%s", htmlFormat(line + indent + pos + 1).s);
+  printIndented(inputFile, subIndent, subIndent, &htmlFormat);
   printf("</pre>\n");
   return true;
 }

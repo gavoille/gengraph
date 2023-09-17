@@ -68,7 +68,7 @@ int main(int argc, char * argv[])
       ungetc(crt, stdin);
       char word[256] = "";
       scanf("%[^ \t\n]", word);
-      char const * colon1, * colon2, * filename;
+      char const * filename, * colon1, * colon2;
       if ((filename = strstr(word, "src/")) != NULL && (colon1 = strchr(filename, ':')) != NULL &&
          (colon2 = strchr(colon1 + 1, ':')) != NULL) {
         char const * colon3 = strchr(colon2 + 1, ':');

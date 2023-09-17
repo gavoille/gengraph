@@ -5,14 +5,17 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-#include <sys/ioctl.h>
-
 
 #define CLIH_BUF_LEN 4096
 
 typedef struct {
   char s[CLIH_BUF_LEN];
 } Clih_ParserBuf;
+
+
+typedef struct {
+  int rows, cols;
+} Clih_WinSize;
 
 
 enum { // Instructions acceptées par Clih_printHeadings()
@@ -37,7 +40,7 @@ void Clih_printHtmlManual(FILE * template, FILE * manual, FILE * history);
 void Clih_printCompletion(FILE * manual, char const * cmd);
 
 
-extern struct winsize Clih_winSize;
+extern Clih_WinSize Clih_winSize;
 
 
 #endif
