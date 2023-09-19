@@ -1,6 +1,5 @@
-#include "cli.h"
-#include "settings.h"
-#include "cli_options.h"
+#include "util.h"
+#include "args.h"
 
 
 cmd_string GetInvocationCmd(void)
@@ -10,9 +9,9 @@ cmd_string GetInvocationCmd(void)
 */
 {
   cmd_string cmd;
-  int pos = sprintf(cmd.s, strchr(CLI.argv[0], ' ') != NULL ? "'%s'" : "%s", CLI.argv[0]);
-  for (int argNum = 1; argNum < CLI.argc; ++argNum) {
-    cstring arg = CLI.argv[argNum];
+  int pos = sprintf(cmd.s, strchr(ARGS.argv[0], ' ') != NULL ? "'%s'" : "%s", ARGS.argv[0]);
+  for (int argNum = 1; argNum < ARGS.argc; ++argNum) {
+    cstring arg = ARGS.argv[argNum];
     pos += sprintf(cmd.s + pos, strchr(arg, ' ') != NULL ? " '%s'" : " %s", arg);
   }
   return cmd;

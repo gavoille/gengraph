@@ -1,7 +1,8 @@
-#include "cli_options.h"
+#include "args.h"
 #include <gengraph/util/math.h>
 #include <gengraph/xy.h>
 #include <gengraph/graphs/graphs.h>
+#include <gengraph-formats/format.h>
 
 
 // Types de paramètres attendus par les graphes, qui reviennent plusieurs fois
@@ -84,12 +85,12 @@ static query * PutGraphConfig(GraphConfig conf, query * Qstack[], int * Qlen)
 
   switch (conf.nbUserInts) {
   case PARAMS_GRID: { // "n p_1 ... p_n ."
-    int k = CLI.argi;
+    int k = ARGS.argi;
     while (!streq(NextArg("."), "."));
-    int n = CLI.argi - 1 - k;
+    int n = ARGS.argi - 1 - k;
     if (1 + n > PARMAX) REALLOC(Q->param, Q->paramLen = 1 + n);
     Q->param[0] = n;
-    CLI.argi = k;
+    ARGS.argi = k;
     for (int t = 1; t <= n; ++t) {
       NextArg("entier_i", "%d", &Q->param[t]);
     }
@@ -137,19 +138,19 @@ static query * PutGraphConfig(GraphConfig conf, query * Qstack[], int * Qlen)
 
 static query * GraphConfigAlkane(void)
 {
-  int argLen = strlen(CLI.curArg);
+  int argLen = strlen(ARGS.curArg);
 
   // on ne s'embête pas si on n'a pas le suffixe "ane"
-  if (argLen < 3 || !streq(CLI.curArg + argLen - 3, "ane")) {
+  if (argLen < 3 || !streq(ARGS.curArg + argLen - 3, "ane")) {
     return NULL;
   }
 
-  cstring typeArg, specArg = CLI.curArg;
+  cstring typeArg, specArg = ARGS.curArg;
   char typeArgBuf[argLen + 1], specArgBuf[argLen + 1];
   int typeVal, nbAtoms;
   if (streq(specArg, "alkane")) {
     typeArg = NextArg("type");
-  } else if (sscanf(CLI.curArg, "%[^-]-%[^\n]", typeArgBuf, specArgBuf) == 2) {
+  } else if (sscanf(ARGS.curArg, "%[^-]-%[^\n]", typeArgBuf, specArgBuf) == 2) {
     typeArg = typeArgBuf;
     specArg = specArgBuf;
   } else {
@@ -167,7 +168,7 @@ static query * GraphConfigAlkane(void)
       goto alk1Done;
     }
   }
-  if (!streq(typeArg, "n")) FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, "type");
+  if (!streq(typeArg, "n")) FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.curArg, "type");
   typeVal = ALK_NOR;
 alk1Done:
 
@@ -208,12 +209,12 @@ query * ParseGraphArgs(void)
   */
   #define GRAPH_ALIAS(name, adjFct, confFields, ...) \
     CASE_ARG(GRAPH_FORMAT(name)) { \
-      Q = PUT_GRAPH_CONFIG(GRAPH_FCT(adjFct), (CLI.Qstack + 1, &CLI.Qcur), va_args(confFields)); \
+      Q = PUT_GRAPH_CONFIG(GRAPH_FCT(adjFct), (QSTACK.stack + 1, &QSTACK.cur), va_args(confFields)); \
       __VA_ARGS__ \
     }
   #define GRAPH_ALIAS_2(name1, name2, adjFct, confFields, ...) \
     CASE_ARG_IN(GRAPH_FORMAT(name1), GRAPH_FORMAT(name2)) { \
-      Q = PUT_GRAPH_CONFIG(GRAPH_FCT(adjFct), (CLI.Qstack + 1, &CLI.Qcur), va_args(confFields)); \
+      Q = PUT_GRAPH_CONFIG(GRAPH_FCT(adjFct), (QSTACK.stack + 1, &QSTACK.cur), va_args(confFields)); \
       __VA_ARGS__ \
     }
   #define GRAPH_CONF(name, ...) GRAPH_ALIAS(name, name, __VA_ARGS__)
@@ -509,9 +510,9 @@ query * ParseGraphArgs(void)
       free(Q->param);
       Q->param = power_law_seq(n, t, NULL);
       if (Q->param == NULL) {
-        cstring prevArg = CLI.argv[CLI.argi - 1];
-        char vals[strlen(prevArg) + strlen(CLI.curArg) + 2];
-        sprintf(vals, "%s %s", prevArg, CLI.curArg);
+        cstring prevArg = ARGS.argv[ARGS.argi - 1];
+        char vals[strlen(prevArg) + strlen(ARGS.curArg) + 2];
+        sprintf(vals, "%s %s", prevArg, ARGS.curArg);
         FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, vals, "n t");
       }
       if (Q->param[0] + 1 < PARMAX) REALLOC(Q->param, PARMAX);

@@ -1,8 +1,8 @@
-#ifndef GENGRAPH_SELECTORS_H
-#define GENGRAPH_SELECTORS_H
+#ifndef GENGRAPH_CLI_SELECTORS_H
+#define GENGRAPH_CLI_SELECTORS_H
 
 
-#include <gengraph/common.h>
+#include "common.h"
 
 
 // Type opaque pour le filtrage d'entiers (principalement pour -test prop)

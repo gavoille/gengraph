@@ -1,12 +1,12 @@
 #include "query_prop.h"
+#include "args.h"
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/exploration.h>
 #include <gengraph/query.h>
-#include "cli_options.h"
 
 
 static int qprop_stack(query * Q)
-{ return CLI.Qcur; }
+{ return QSTACK.cur; }
 
 
 static int qprop_id(query * Q)

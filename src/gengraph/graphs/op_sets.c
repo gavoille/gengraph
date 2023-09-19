@@ -62,7 +62,7 @@ int graphop_sum(query * Q)
       int firstI = i;
       for (int subI = 0; subI < subQ->n; ++subI) {
         bool half = subQ->G->sym && !Q->directed;
-        int d = subQ->G->d[i];
+        int d = subQ->G->d[subI];
         if (half) d /= 2;
         Q->G->d[i] = 0;
         ALLOC(Q->G->L[i], d);

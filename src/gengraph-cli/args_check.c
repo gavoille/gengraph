@@ -1,4 +1,5 @@
-#include "cli_options.h"
+#include "args.h"
+#include "util.h"
 #include "check.h"
 #include <gengraph/graphs/graphs.h>
 #include <gengraph/algos/routing_schemes.h>
@@ -15,29 +16,29 @@ static void ParseRoutingArgs(void)
 {
   NextArg("schéma");
 
-  if (streq(CLI.curArg, "hash")) {
+  if (streq(ARGS.curArg, "hash")) {
     CHECK.hash = StrPosIn(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
     if (CHECK.hash < 0) {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", ARGS.curArg);
     }
     NextArg("schéma");
   }
 
   SCENARIO.mode = SC_NONE; // par défaut aucun scénario
   SCENARIO.dist = 1; // par défaut on stocke les distances
-  if (streq(CLI.curArg, "scenario")) {
+  if (streq(ARGS.curArg, "scenario")) {
     NextArg("s");
-    if (streq(CLI.curArg, "nomem")) {
+    if (streq(ARGS.curArg, "nomem")) {
       SCENARIO.dist = 0;
       NextArg("s");
     }
-    SCENARIO.mode = StrPosIn(CLI.curArg, {
+    SCENARIO.mode = StrPosIn(ARGS.curArg, {
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
         [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
       });
     if (SCENARIO.mode < 0) {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing scenario", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing scenario", ARGS.curArg);
     }
     switch (SCENARIO.mode) {
     case SC_ONE:
@@ -53,7 +54,7 @@ static void ParseRoutingArgs(void)
         NextArg("v", "%d", &SCENARIO.v);
         SCENARIO.mode = SC_UV;
       } else if (-p > INT_MAX) {
-        FatalError(GGERR_INT_ABOVE_INT_MAX, CLI.curArg);
+        FatalError(GGERR_INT_ABOVE_INT_MAX, ARGS.curArg);
       }
     } break;
     }
@@ -62,12 +63,12 @@ static void ParseRoutingArgs(void)
 
   CheckHelp(2);
   ALLOC(CHECK.param, 1);
-  CHECK.mode = StrPosIn(CLI.curArg, {
+  CHECK.mode = StrPosIn(ARGS.curArg, {
       [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
       [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
     });
   if (CHECK.mode < 0) {
-    FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing", CLI.curArg);
+    FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing", ARGS.curArg);
   } else if (CHECK.mode == CHECK_RS_TZRPLG) {
     NextArg("t", "%lf", &CHECK.param[0].d);
   } else {
@@ -93,9 +94,9 @@ static void ParseRoutingArgs(void)
 
 static void PutCheckConfig(CheckConfig conf)
 {
-  if (conf.nbGraphs > 0 && conf.nbGraphs >= CLI.Qcur) {
+  if (conf.nbGraphs > 0 && conf.nbGraphs >= QSTACK.cur) {
     // si conf.nbGraphs vaut 0, c'est peut-être « -check routing cluster ? » par exemple, qui est toujours valide
-    FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, conf.nbGraphs + 1, CLI.Qcur);
+    FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, conf.nbGraphs + 1, QSTACK.cur);
   }
 
   CHECK.mode = conf.value;
@@ -107,16 +108,16 @@ static void PutCheckConfig(CheckConfig conf)
     ++paramNum;
   }
   for (int graphNum = 0; graphNum < conf.nbGraphs; ++graphNum) {
-    query * Q = CLI.Qstack[CLI.Qcur];
+    query * Q = QSTACK.stack[QSTACK.cur];
     GenQueryGraph(Q);
     CHECK.param[paramNum].G = Q->G;
     Q->G = NULL;
     free_query(Q);
-    --CLI.Qcur;
+    --QSTACK.cur;
     ++paramNum;
   }
 
-  query * Q = CLI.Qstack[CLI.Qcur];
+  query * Q = QSTACK.stack[QSTACK.cur];
   Q->genProd |= GENPROD_MEM;
   if (conf.noOutput || conf.value > CHECK_ALGO_SEPARATOR) {
     Q->genProd &= ~GENPROD_OUTPUT;
@@ -128,7 +129,7 @@ void ParseCheckArgs(void)
 {
   NextArg("mode"); // va sur le paramètre juste après -check ou -algo
 
-  if (streq(CLI.curArg, "variant")) {
+  if (streq(ARGS.curArg, "variant")) {
     CHECK.variant.s = NextArg("v");
     NextArg("mode");
   }
@@ -166,8 +167,8 @@ void ParseCheckArgs(void)
     })
   CHECK_CONF("prune", PRUNE, (1))
 
-  else if (!streq(CLI.argv[CLI.argsStack[0]], "-check")) {
-    FatalError(GGERR_UNKNOWN_SUBOPTION, CLI.argv[CLI.argsStack[0]], CLI.curArg);
+  else if (!streq(ARGS.argv[ARGS.argsStack[0]], "-check")) {
+    FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.argsStack[0]], ARGS.curArg);
   }
 
   // -check seulement
@@ -205,7 +206,7 @@ void ParseCheckArgs(void)
     // Cas particuliers
   CHECK_CONF("ps1x", PS1x, (1), {
       if (CHECK.param[0].i < 0) {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, "n");
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.curArg, "n");
       }
       REALLOC(CHECK.param, 1 + CHECK.param[0].i * 2);
       for (int k = 1; k <= CHECK.param[0].i; ++k) {
@@ -219,14 +220,14 @@ void ParseCheckArgs(void)
 
   else {
     qprop_t prop = SETT.prop;
-    if (!streq(CLI.curArg, "prop")) {
+    if (!streq(ARGS.curArg, "prop")) {
       int i = 0;
-      while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, CLI.curArg)) ++i;
+      while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, ARGS.curArg)) ++i;
       prop = QPROPS[i];
     }
     if (prop.name != NULL) {
-      if (CLI.Qcur > 0) {
-        query * Q = CLI.Qstack[CLI.Qcur];
+      if (QSTACK.cur > 0) {
+        query * Q = QSTACK.stack[QSTACK.cur];
         if (Q->id >= 0) {
           printf("[%d] ", Q->id);
         }
@@ -234,7 +235,7 @@ void ParseCheckArgs(void)
       }
 
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, CLI.argv[CLI.argsStack[0]], CLI.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.argsStack[0]], ARGS.curArg);
     }
   }
 }

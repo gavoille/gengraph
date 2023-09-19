@@ -1,5 +1,5 @@
-#ifndef GENGRAPH_FORMAT_COLOR_H
-#define GENGRAPH_FORMAT_COLOR_H
+#ifndef GENGRAPH_FORMATS_COLOR_H
+#define GENGRAPH_FORMATS_COLOR_H
 
 
 #include <gengraph/common.h>

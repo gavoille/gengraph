@@ -1,11 +1,12 @@
 #include "check.h"
+#include "settings.h"
+#include "util.h"
+#include "help.h"
 #include <gengraph/util/math.h>
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/path.h>
 #include <gengraph/algos/routing_schemes.h>
 #include <gengraph-formats/format.h>
-#include <gengraph-cli/settings.h>
-#include <gengraph-cli/cli.h>
 
 
 void PrintMorphism(cstring s, int const* P, int n)

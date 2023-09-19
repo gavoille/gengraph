@@ -1,5 +1,5 @@
-#ifndef GENGRAPH_CONFIG_H
-#define GENGRAPH_CONFIG_H
+#ifndef GENGRAPH_CLI_CONFIG_H
+#define GENGRAPH_CLI_CONFIG_H
 
 
 #include <stdbool.h>

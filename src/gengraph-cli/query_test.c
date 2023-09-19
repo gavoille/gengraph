@@ -1,12 +1,11 @@
 #include "query_test.h"
+#include "selectors.h"
 #include <gengraph/util/sort.h>
 #include <gengraph/algos/algos.h>
 #include <gengraph/conv.h>
 #include <gengraph/algos/path.h>
 #include <gengraph/query.h>
 #include <gengraph/algos/exploration.h>
-#include "selectors.h"
-#include "cli_options.h"
 
 
 typedef struct graph_pair {
@@ -97,8 +96,8 @@ bool qtest_iso(query * Q, void * data)
 
 bool qtest_unique(query * Q, void * data)
 {
-  for (int i = 1; i <= CLI.Qcur && CLI.Qstack[i] != Q; ++i) {
-    int * P = Isomorphism(Q->G, CLI.Qstack[i]->G);
+  for (int i = 1; i <= QSTACK.cur && QSTACK.stack[i] != Q; ++i) {
+    int * P = Isomorphism(Q->G, QSTACK.stack[i]->G);
     if (P != NULL) {
       free(P);
       return false;

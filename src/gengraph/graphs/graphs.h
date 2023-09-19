@@ -128,10 +128,6 @@
 */
 
 
-// Graphes externes
-adjacency_t loaded, load, graphgroup_load;
-
-
 // Graphes fixes
 adjacency_t
   tutte, icosahedron, rdodecahedron, herschel, goldner_harary, triplex, jaws, starfish, fritsch, soifer, poussin, errera, kittell,

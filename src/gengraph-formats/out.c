@@ -2,7 +2,7 @@
 #include "color.h"
 #include <gengraph/util/misc.h>
 #include <gengraph-cli/settings.h>
-#include <gengraph-cli/cli.h>
+#include <gengraph-cli/util.h>
 
 
 main_graph_data GRAPH = {};

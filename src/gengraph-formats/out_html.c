@@ -1,7 +1,7 @@
 #include "internal.h"
 #include "color.h"
 #include <gengraph-cli/settings.h>
-#include <gengraph-cli/cli.h>
+#include <gengraph-cli/util.h>
 
 
 void OutHtmlInit(query* Q)

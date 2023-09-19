@@ -1,9 +1,9 @@
-#ifndef GENGRAPH_SETTINGS_H
-#define GENGRAPH_SETTINGS_H
+#ifndef GENGRAPH_CLI_SETTINGS_H
+#define GENGRAPH_CLI_SETTINGS_H
 
 
-#include <gengraph/graph.h>
 #include "query_test.h"
+#include <gengraph/graph.h>
 
 
 // Réglages indépendants d'une requête spécifique

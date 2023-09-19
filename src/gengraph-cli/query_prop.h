@@ -1,11 +1,8 @@
-#ifndef GENGRAPH_QUERY_PROP_H
-#define GENGRAPH_QUERY_PROP_H
+#ifndef GENGRAPH_CLI_QUERY_PROP_H
+#define GENGRAPH_CLI_QUERY_PROP_H
 
 
-#include <gengraph/common.h>
-
-
-typedef struct query query;
+#include "common.h"
 
 
 typedef struct {

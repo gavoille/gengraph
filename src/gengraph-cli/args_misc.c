@@ -1,31 +1,26 @@
-#include "cli_options.h"
+#include "args.h"
+#include "util.h"
 #include <gengraph/util/sort.h>
 #include <gengraph/xy.h>
 #include <clih/clih.h>
 
 
-cli_data CLI = { .Qcur = -1 }; // Qcur est en fait mis à 0 au début de main()
-
-
-extern inline void CheckProba(double p);
-
-
 int GetLabelPos(cstring label)
 /*
-  Donne l'indice dans CLI.argv de l'étiquette donnée en paramètre.
+  Donne l'indice dans ARGS.argv de l'étiquette donnée en paramètre.
   En particulier, pour les étiquettes spéciales (- et 0), l'indice est celui
   de l'instruction correspondante (et pas d'une étiquette).
 */
 {
-  int labelPos = CLI.lastInstrPos, labelNum = -1, posInArg = -1;
+  int labelPos = ARGS.lastInstrPos, labelNum = -1, posInArg = -1;
   sscanf(label, "%d %n", &labelNum, &posInArg);
-  if (posInArg >= strlen(label) && 0 <= labelNum && labelNum <= ARRAY_SIZE(CLI.labelsPos)) {
-    labelPos = labelNum == 0 ? 1 : CLI.labelsPos[labelNum - 1];
+  if (posInArg >= strlen(label) && 0 <= labelNum && labelNum <= ARRAY_SIZE(ARGS.labelsPos)) {
+    labelPos = labelNum == 0 ? 1 : ARGS.labelsPos[labelNum - 1];
     if (labelPos <= 0) {
       FatalError(GGERR_UNDEFINED_LABEL, labelNum);
     }
   } else if (!streq(label, "-")) {
-    FatalError(GGERR_INVALID_LABEL, label, ARRAY_SIZE(CLI.labelsPos));
+    FatalError(GGERR_INVALID_LABEL, label, ARRAY_SIZE(ARGS.labelsPos));
   }
   return labelPos;
 }
@@ -38,7 +33,7 @@ bool ParseMiscOptions(void)
 
   // Aide
   } CASE_ARG_IN("-help", "?") {
-    if (CLI.argi + 1 < CLI.argc) {
+    if (ARGS.argi + 1 < ARGS.argc) {
       HelpAPropos();
     } else {
       Help();
@@ -57,20 +52,20 @@ bool ParseMiscOptions(void)
   // Contrôle du flux d'instructions
   } CASE_ARG("-while") {
     cstring label = NextArg("étiquette");
-    if (CLI.Qcur > 0 && CallCurTest(CLI.Qstack[CLI.Qcur])) {
-      CLI.argi = GetLabelPos(label) - 1;
+    if (QSTACK.cur > 0 && CallCurTest(QSTACK.stack[QSTACK.cur])) {
+      ARGS.argi = GetLabelPos(label) - 1;
     }
   } CASE_ARG("-n-times") {
-    int const pos = CLI.argi,
+    int const pos = ARGS.argi,
       labelPos = GetLabelPos(NextArg("étiquette"));
     int n; NextArg("n", "%d", &n);
-    int const endPos = CLI.argi;
+    int const endPos = ARGS.argi;
     for (int i = 1; i < n; ++i) {
       ParseArgs(labelPos, pos);
     }
-    CLI.argi = endPos;
+    ARGS.argi = endPos;
   } CASE_ARG("-quit") {
-    if (CLI.argi + 1 < CLI.argc) {
+    if (ARGS.argi + 1 < ARGS.argc) {
       CustomWarning("arrêt brutal causé par l'option -quit.");
     }
     exit(EXIT_SUCCESS);
@@ -90,7 +85,7 @@ bool ParseMiscOptions(void)
     if (streq(NextArg("s"), "-")) {
       SETT.seed = arc4random();
     } else {
-      --CLI.argi;
+      --ARGS.argi;
       int64_t seed; NextArg("s", "%" SCNd64, &seed);
       if (seed < 0) {
         SETT.seed = arc4random();
@@ -130,7 +125,7 @@ bool ParseMiscOptions(void)
 bool ParseQueryMiscOptions(query * Q)
 /* Options qui modifient la requête au sommet de la pile, sans la consommer. */
 {
-  cstring arg = CLI.curArg;
+  cstring arg = ARGS.curArg;
   bool nothing = false;
 
   if (false) {
@@ -170,7 +165,7 @@ bool ParseQueryMiscOptions(query * Q)
         [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
       });
     if (Q->norm < 0) {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-norm", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-norm", ARGS.curArg);
     } else if (Q->norm == NORM_POLY) {
       NextArg("p", "%d", &Q->normPoly);
       if (Q->normPoly < 3) Q->norm = NORM_L2;
@@ -227,66 +222,66 @@ bool ParseStackOptions(void)
   if (false) {
 
   } CASE_ARG("-forget-ids") {
-    for (int i = 1; i <= CLI.Qcur; ++i) {
-      CLI.Qstack[i]->id = -1;
+    for (int i = 1; i <= QSTACK.cur; ++i) {
+      QSTACK.stack[i]->id = -1;
     }
   } CASE_ARG("-discard") {
-    free_query(CLI.Qstack[CLI.Qcur]);
-    --CLI.Qcur;
+    free_query(QSTACK.stack[QSTACK.cur]);
+    --QSTACK.cur;
   } CASE_ARG("-dup") {
-    ++CLI.Qcur;
-    if (CLI.Qcur >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, CLI.argi, CLI.curArg);
+    ++QSTACK.cur;
+    if (QSTACK.cur >= Q_STACK_LEN) {
+      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.curArg);
     }
-    CLI.Qstack[CLI.Qcur] = clone_query(CLI.Qstack[CLI.Qcur - 1]);
-    CLI.Qstack[CLI.Qcur]->id = -1;
+    QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[QSTACK.cur - 1]);
+    QSTACK.stack[QSTACK.cur]->id = -1;
   } CASE_ARG_IN("-sort", "-sort-inv") {
-    int const nbQ = CLI.Qcur;
+    int const nbQ = QSTACK.cur;
     struct qval { int val; int index; } vals[nbQ];
-    for (CLI.Qcur = 1; CLI.Qcur <= nbQ; ++CLI.Qcur) {
-      vals[CLI.Qcur - 1] = (struct qval){ SETT.prop.prop(CLI.Qstack[CLI.Qcur]), CLI.Qcur };
+    for (QSTACK.cur = 1; QSTACK.cur <= nbQ; ++QSTACK.cur) {
+      vals[QSTACK.cur - 1] = (struct qval){ SETT.prop.prop(QSTACK.stack[QSTACK.cur]), QSTACK.cur };
     }
-    QSORT(vals, nbQ, CLI.curArg[STRING_LEN("-sort")] == '\0' ? fcmp_int : fcmp_int_inv);
+    QSORT(vals, nbQ, ARGS.curArg[STRING_LEN("-sort")] == '\0' ? fcmp_int : fcmp_int_inv);
     query * stack[nbQ];
-    memcpy(stack, CLI.Qstack + 1, sizeof(stack));
-    for (CLI.Qcur = 1; CLI.Qcur <= nbQ; ++CLI.Qcur) {
-      CLI.Qstack[CLI.Qcur] = stack[vals[CLI.Qcur - 1].index - 1];
+    memcpy(stack, QSTACK.stack + 1, sizeof(stack));
+    for (QSTACK.cur = 1; QSTACK.cur <= nbQ; ++QSTACK.cur) {
+      QSTACK.stack[QSTACK.cur] = stack[vals[QSTACK.cur - 1].index - 1];
     }
-    CLI.Qcur = nbQ;
+    QSTACK.cur = nbQ;
   } CASE_ARG("-extract") {
-    int i = CLI.Qcur;
-    while (!CallCurTest(CLI.Qstack[i])) {
+    int i = QSTACK.cur;
+    while (!CallCurTest(QSTACK.stack[i])) {
       --i;
-      if (i <= 0) FatalError(GGERR_NO_MATCHING_QUERY, "-extract", CLI.argi, SETT.tests[SETT.curTest].name);
+      if (i <= 0) FatalError(GGERR_NO_MATCHING_QUERY, "-extract", ARGS.argi, SETT.tests[SETT.curTest].name);
     }
-    query * Q = CLI.Qstack[i];
-    for (; i < CLI.Qcur; ++i) {
-      CLI.Qstack[i] = CLI.Qstack[i + 1];
+    query * Q = QSTACK.stack[i];
+    for (; i < QSTACK.cur; ++i) {
+      QSTACK.stack[i] = QSTACK.stack[i + 1];
     }
-    CLI.Qstack[CLI.Qcur] = Q;
+    QSTACK.stack[QSTACK.cur] = Q;
   } CASE_ARG("-extract-all") {
-    query * winners[CLI.Qcur];
+    query * winners[QSTACK.cur];
     int j = 0;
-    for (int i = 1; i <= CLI.Qcur; ++i) {
-      if (CallCurTest(CLI.Qstack[i])) {
-        winners[i - j - 1] = CLI.Qstack[i];
+    for (int i = 1; i <= QSTACK.cur; ++i) {
+      if (CallCurTest(QSTACK.stack[i])) {
+        winners[i - j - 1] = QSTACK.stack[i];
       } else {
         ++j;
-        CLI.Qstack[j] = CLI.Qstack[i];
+        QSTACK.stack[j] = QSTACK.stack[i];
       }
     }
-    for (int i = j + 1; i <= CLI.Qcur; ++i) {
-      CLI.Qstack[i] = winners[i - j - 1];
+    for (int i = j + 1; i <= QSTACK.cur; ++i) {
+      QSTACK.stack[i] = winners[i - j - 1];
     }
   } CASE_ARG("-filter") {
     int j = 0;
-    for (int i = 1; i <= CLI.Qcur; ++i) {
-      if (CallCurTest(CLI.Qstack[i])) {
+    for (int i = 1; i <= QSTACK.cur; ++i) {
+      if (CallCurTest(QSTACK.stack[i])) {
         ++j;
-        CLI.Qstack[j] = CLI.Qstack[i];
+        QSTACK.stack[j] = QSTACK.stack[i];
       }
     }
-    CLI.Qcur = j;
+    QSTACK.cur = j;
 
   } else {
     return false; // aucune option correspondante

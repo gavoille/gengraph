@@ -1,5 +1,5 @@
-#ifndef GENGRAPH_QUERY_TEST_H
-#define GENGRAPH_QUERY_TEST_H
+#ifndef GENGRAPH_CLI_QUERY_TEST_H
+#define GENGRAPH_CLI_QUERY_TEST_H
 
 
 #include "query_prop.h"

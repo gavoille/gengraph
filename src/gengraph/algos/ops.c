@@ -3,7 +3,7 @@
 #include "../util/sort.h"
 #include "../conv.h"
 #include "exploration.h"
-#include <gengraph-cli/cli.h>
+#include <gengraph-cli/help.h>
 
 
 void SortGraph(graph* G)

@@ -1,7 +1,7 @@
-#include "cli_options.h"
+#include "args.h"
+#include "selectors.h"
 #include <gengraph/conv.h>
 #include <gengraph/query.h>
-#include "selectors.h"
 
 
 // Types de paramètres communément attendus par les tests
@@ -81,7 +81,7 @@ static void free_tests(TestsArray * tArr)
 
 static void PutTestConfig(TestConfig conf)
 {
-  qtest_t test = { CLI.curArg, conf.test };
+  qtest_t test = { ARGS.curArg, conf.test };
 
   switch (conf.paramsType) {
     case PARAMS_TESTS: {
@@ -105,38 +105,38 @@ static void PutTestConfig(TestConfig conf)
       ASSIGN_DATA(&test, new_intsel(conf.sel), &free_intsel);
       break;
     case PARAMS_GRAPH: {
-      if (1 > CLI.Qcur) {
-        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 1, CLI.Qcur);
+      if (1 > QSTACK.cur) {
+        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 1, QSTACK.cur);
       }
       struct test_data {
         graph * G;
         bool has;
       };
-      query * Q = CLI.Qstack[CLI.Qcur];
+      query * Q = QSTACK.stack[QSTACK.cur];
       GenQueryGraph(Q);
       NALLOCO(struct test_data, data, { Q->G, conf.has });
       Q->G = NULL;
       free_query(Q);
-      --CLI.Qcur;
+      --QSTACK.cur;
       ASSIGN_DATA(&test, data, &free_one_graph);
     } break;
     case PARAMS_GRAPHS: {
       int n; NextArg("n", "%d", &n);
-      if (n > CLI.Qcur) {
-        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, n, CLI.Qcur);
+      if (n > QSTACK.cur) {
+        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, n, QSTACK.cur);
       }
       NALLOCO(graph_group, GG, { .n = n });
       ALLOC(GG->g, n);
-      int firstQ = CLI.Qcur - n + 1;
+      int firstQ = QSTACK.cur - n + 1;
       for (int i = 0; i < n; ++i) {
-        query * Q = CLI.Qstack[firstQ + i];
+        query * Q = QSTACK.stack[firstQ + i];
         GenQueryGraph(Q);
         GG->g[i].id = Q->id;
         GG->g[i].G = Q->G;
         Q->G = NULL;
         free_query(Q);
       }
-      CLI.Qcur -= n;
+      QSTACK.cur -= n;
       ASSIGN_DATA(&test, GG, &free_graph_group_ptr);
     } break;
   }
@@ -194,8 +194,8 @@ void ParseTestArgs(void)
   TEST_ALIAS(same-id, same_id, (PARAMS_GRAPHS))
   TEST_CONF(iso, (PARAMS_GRAPHS))
   TEST_CONF(unique, (), {
-      for (int i = 1; i <= CLI.Qcur; ++i) {
-        GenQueryGraph(CLI.Qstack[i]);
+      for (int i = 1; i <= QSTACK.cur; ++i) {
+        GenQueryGraph(QSTACK.stack[i]);
       }
     })
   TEST_HAS_IS(minor)
@@ -228,7 +228,7 @@ void ParseTestArgs(void)
       int n;
       NextArg("n", "%d", &n);
       if (n < 0) {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, CLI.curArg, "n");
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.curArg, "n");
       }
       struct {
         int version, len;
@@ -246,7 +246,7 @@ void ParseTestArgs(void)
 
   else {
     int i = 0;
-    while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, CLI.curArg)) ++i;
+    while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, ARGS.curArg)) ++i;
     if (QPROPS[i].name != NULL) {
       PUT_TEST_CONFIG(prop, PARAMS_INTSEL);
       qtest_t * test = &SETT.tests[SETT.curTest];
@@ -255,7 +255,7 @@ void ParseTestArgs(void)
       ASSIGN_DATA(test, data, &free_prop_and_sel);
 
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-test", CLI.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-test", ARGS.curArg);
     }
   }
 }

@@ -6,7 +6,7 @@
 #include <gengraph-formats/format.h>
 #include <gengraph-cli/settings.h>
 #include <gengraph-cli/check.h>
-#include <gengraph-cli/cli.h>
+#include <gengraph-cli/util.h>
 
 
 #define FAIL_ROUTING -1000000 // constante suffisamment <0 pour provoquer un échec de routage

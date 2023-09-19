@@ -1,4 +1,4 @@
-#include "cli_options.h"
+#include "args.h"
 #include <gengraph/xy.h>
 
 
@@ -136,6 +136,6 @@ void ParseXYArgs(void)
   XY_CONF(unique, , (), { SETT.XYunique = true; })
 
   else {
-    FatalError(GGERR_UNKNOWN_SUBOPTION, "-xy", CLI.curArg); // l'option après -xy n'a pas été trouvée
+    FatalError(GGERR_UNKNOWN_SUBOPTION, "-xy", ARGS.curArg); // l'option après -xy n'a pas été trouvée
   }
 }

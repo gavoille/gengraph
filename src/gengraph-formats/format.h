@@ -1,5 +1,5 @@
-#ifndef GENGRAPH_FORMAT_H
-#define GENGRAPH_FORMAT_H
+#ifndef GENGRAPH_FORMATS_FORMAT_H
+#define GENGRAPH_FORMATS_FORMAT_H
 
 
 #include <gengraph/query.h>
@@ -69,6 +69,9 @@ void Out(query * Q);
 void PrintGraph(graph* G);
 void PrintGraphList(graph const* G);
 void PrintGraphMatrix(graph const* G);
+
+
+adjacency_t loaded, load, graphgroup_load;
 
 
 #endif

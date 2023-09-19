@@ -1,7 +1,8 @@
-#ifndef GENGRAPH_ALGOS_CHECK_H
-#define GENGRAPH_ALGOS_CHECK_H
+#ifndef GENGRAPH_CLI_CHECK_H
+#define GENGRAPH_CLI_CHECK_H
 
 
+#include "common.h"
 #include <gengraph/query.h>
 
 
