@@ -134,11 +134,11 @@ void GraphRealloc(graph* G, int const* D)
     free(D);
 */
 {
-  int const n=G->n;
-  int const* oldGd=G->d;
+  int const n = G->n;
+  bool DisGd = D==G->d;
   REALLOC(G->d,n);
   REALLOC(G->L,n);
-  if(D==oldGd) D=G->d;
+  if(DisGd) D=G->d;
   for(int u=0;u<n;u++){
     int d=D[u];
     REALLOC(G->L[u],d);

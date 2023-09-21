@@ -59,11 +59,10 @@ int graphop_sum(query * Q)
         free_graph(Q->G), Q->G = NULL;
         return 1;
       }
+      bool half = subQ->G->sym && !Q->directed;
       int firstI = i;
       for (int subI = 0; subI < subQ->n; ++subI) {
-        bool half = subQ->G->sym && !Q->directed;
         int d = subQ->G->d[subI];
-        if (half) d /= 2;
         Q->G->d[i] = 0;
         ALLOC(Q->G->L[i], d);
         bool oddLoop = false;
@@ -73,6 +72,7 @@ int graphop_sum(query * Q)
             AddArc(Q->G, i, subJ + firstI);
           }
         }
+        if (half) REALLOC(Q->G->L[i], Q->G->d[i]);
         ++i;
       }
       free_graph(subQ->G), subQ->G = NULL;
@@ -205,10 +205,9 @@ int graphop_v_union(query * Q)
         free_graph(Q->G), Q->G = NULL;
         return 1;
       }
+      bool half = subQ->G->sym && !Q->directed;
       for (int i = 0; i < subQ->n; ++i) {
-        bool half = subQ->G->sym && !Q->directed;
         int d = subQ->G->d[i];
-        if (half) d /= 2;
         if (Q->G->d[i] + d > dAlloc[i]) {
           dAlloc[i] = max(dAlloc[i] * 2, Q->G->d[i] + d);
           REALLOC(Q->G->L[i], dAlloc[i]);
@@ -224,6 +223,9 @@ int graphop_v_union(query * Q)
       free_graph(subQ->G), subQ->G = NULL;
     }
     free(dAlloc);
+    for (int i = 0; i < Q->n; ++i) {
+      REALLOC(Q->G->L[i], Q->G->d[i]);
+    }
     return 0;
   }
 

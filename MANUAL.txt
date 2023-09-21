@@ -636,8 +636,9 @@ OPTIONS
 
             Graphe ligne (/'/line graph/'/) dit aussi graphe adjoint.
 
-            Le graphe opération ''line-graph*'' est le successeur de
-            cette option.
+            Le graphe opération ''line-graph*'' devrait succéder à cette
+            option, cependant ``-algo linegraph`` est pour l'instant plus
+            efficace pour la génération par liste.
 
 ....     ``-algo invlinegraph``
 
@@ -3008,22 +3009,22 @@ GRAPHES
          le complémentaire du graphe ''parapluie n''.
 
 ....  ''alkane <type> n''
-....  alkane normal|cyclo|iso|neo|sec|tret n ....
+....  alkane normal|cyclo|iso|neo|sec|tert n ....
 
          Graphe planaire dont les sommets sont de degré 1 ou 4
          représentant la structure moléculaire d'hydrocarbure alkalin à
          n atomes de carbone.
 
-         Le paramètre t (voir ci-dessous les six types possibles) contrôle
-         la topologie des liaisons simples entre atomes de carbone (C),
-         les atomes d'hydrogène (H) étant des sommets pendants de sorte
-         que chaque atome C soit de degré 4.
+         Le paramètre ``type`` (voir ci-dessous les six types possibles)
+         contrôle la topologie des liaisons simples entre atomes de
+         carbone (C), les atomes d'hydrogène (H) étant des sommets
+         pendants de sorte que chaque atome C soit de degré 4.
 
-         • Les topologies t≠"normal" ne sont définies qu'à partir d'une
+         • Les topologies type≠``normal`` ne sont définies qu'à partir d'une
            certaine valeur de n.
-         • Les alkalins, de formule C_n H_{2n+2} si type≠"cyclo", sont des
+         • Les alkalins, de formule C_n H_{2n+2} si type≠``cyclo``, sont des
            arbres de 3n+2 sommets, alors que les cycloalkalins, de formule
-           C_n H_{2n} si type="cyclo", ont 3n sommets et possèdent un cycle.
+           C_n H_{2n} si type=``cyclo``, ont 3n sommets et possèdent un cycle.
 
          Chaque type peut être abrégé par ses 2 premières lettres.
          L'option ``-label 1`` activée par défaut permet de distinguer
@@ -3037,7 +3038,7 @@ GRAPHES
              cyclo   C       │    ≥3        sec    C─C           ≥6
                      └─C─ ⋯ ─C                       └─C─ ⋯ ─C
                      C─┐                             ┌─C─ ⋯ ─C
-             iso       C─ ⋯ ─C    ≥4        tret   C─C─C─ ⋯ ─C   ≥7
+             iso       C─ ⋯ ─C    ≥4        tert   C─C─C─ ⋯ ─C   ≥7
                      C─┘                             └─C─ ⋯ ─C
 
          Il est possible d'utiliser les alias suivants :
@@ -3047,7 +3048,7 @@ GRAPHES
              iso-alkane n ....... (= ''alkane'' iso n)
              neo-alkane n ....... (= ''alkane'' neo n)
              sec-alkane n ....... (= ''alkane'' sec n)
-             tret-alkane n ...... (= ''alkane'' tret n)
+             tert-alkane n ...... (= ''alkane'' tert n)
              t-methane .......... (= ''alkane'' t 1)
              t-ethane ........... (= ''alkane'' t 2)
              t-propane .......... (= ''alkane'' t 3)
@@ -5003,5 +5004,15 @@ GRAPHES
 
          Les noms des sommets (``[[-label]] 1``) sont composés des
          identifiants des extrémités des arêtes dans le graphe absorbé.
+
+         Ce graphe est principalement prévu pour la génération par
+         matrice. Pour la génération par liste, il vaut mieux utiliser
+         [[``-algo linegraph``]], car :
+         • même avec [[``-fast``]], ''line-graph*'' parcourt la matrice
+           d'adjacence lors de son initialisation ;
+         • le nombre de sommets pour les multigraphes ne sera pas adapté,
+           et causera un plantage si ''line-graph*'' est absorbé par un
+           autre graphe opération, à moins de le générer au préalable
+           avec ``-fast -gen``.
 
          Voir aussi ''line-graph''.

@@ -270,7 +270,12 @@ int graphop_linegraph(query * Q)
       MakeGraphSym(subQ->G);
     }
     Q->G = LineGraph(subQ->G);
-    Q->n = Q->G->n;
+    if (Q->G->n > Q->n) {
+      couple * lineNodes = Q->data;
+      REALLOC(lineNodes, Q->G->n);
+      memset(lineNodes + Q->n, -1, (Q->G->n - Q->n) * sizeof(*lineNodes));
+      Q->n = Q->G->n;
+    }
     free_graph(subQ->G), subQ->G = NULL;
     return 0;
   }
