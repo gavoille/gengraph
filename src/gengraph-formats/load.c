@@ -82,7 +82,7 @@ int graphgroup_load(query * Q)
     query * newQ = new_query();
     newQ->adj = &loaded;
     newQ->gName = Q->gName;
-    newQ->id = GG.g[i].id + Q->param[1];
+    newQ->id = GG.g[i].id;
     newQ->G = GG.g[i].G;
     newQ->directed = !newQ->G->sym;
     Q->Qparam[i] = newQ;

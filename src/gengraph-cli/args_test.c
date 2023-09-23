@@ -12,7 +12,7 @@ enum {
   PARAMS_INTSEL, // un sélecteur d'entiers
   PARAMS_INTSEL_CONST, // un sélecteur d'entiers fixe
   PARAMS_GRAPH, // un graphe et un booléen indiquant l'ordre (« a » ou « est »)
-  PARAMS_GRAPHS, // plusieurs graphes
+  PARAMS_GROUP, // un groupe de graphes
 };
 
 // Configuration de base à appliquer pour un test (similaire à GraphConfig dans cli_graphs.c)
@@ -81,7 +81,7 @@ static void free_tests(TestsArray * tArr)
 
 static void PutTestConfig(TestConfig conf)
 {
-  qtest_t test = { ARGS.curArg, conf.test };
+  qtest_t test = { ARGS.cur, conf.test };
 
   switch (conf.paramsType) {
     case PARAMS_TESTS: {
@@ -120,15 +120,11 @@ static void PutTestConfig(TestConfig conf)
       --QSTACK.cur;
       ASSIGN_DATA(&test, data, &free_one_graph);
     } break;
-    case PARAMS_GRAPHS: {
-      int n; NextArg("n", "%d", &n);
-      if (n > QSTACK.cur) {
-        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, n, QSTACK.cur);
-      }
-      NALLOCO(graph_group, GG, { .n = n });
-      ALLOC(GG->g, n);
-      int firstQ = QSTACK.cur - n + 1;
-      for (int i = 0; i < n; ++i) {
+    case PARAMS_GROUP: {
+      TOP_GROUP_BOUNDS(firstQ, nbQ);
+      NALLOCO(graph_group, GG, { .n = nbQ });
+      ALLOC(GG->g, nbQ);
+      for (int i = 0; i < nbQ; ++i) {
         query * Q = QSTACK.stack[firstQ + i];
         GenQueryGraph(Q);
         GG->g[i].id = Q->id;
@@ -136,7 +132,7 @@ static void PutTestConfig(TestConfig conf)
         Q->G = NULL;
         free_query(Q);
       }
-      QSTACK.cur -= n;
+      PopQStackGroup();
       ASSIGN_DATA(&test, GG, &free_graph_group_ptr);
     } break;
   }
@@ -161,21 +157,21 @@ void ParseTestArgs(void)
   #define PUT_TEST_CONFIG(test, ...) \
     PutTestConfig((TestConfig){ &qtest_##test, __VA_ARGS__ })
 
-  #define TEST_ALIAS(name, test_, confFields, ...) \
+  #define TEST_ALIAS(name, fct, confFields, ...) \
     CASE_ARG(#name) { \
-      PUT_TEST_CONFIG(test_, va_args(confFields)); \
+      PUT_TEST_CONFIG(fct, va_args(confFields)); \
       qtest_t * test = &SETT.tests[SETT.curTest]; (void)test; \
       __VA_ARGS__ \
     }
   #define TEST_CONF(name, ...) TEST_ALIAS(name, name, __VA_ARGS__)
-  #define TEST_HAS_IS(name) \
+  #define TESTS_HAS_IS(name) \
     TEST_ALIAS(has-name, name, (PARAMS_GRAPH, .has = true)) \
     TEST_ALIAS(is-name, name, (PARAMS_GRAPH, .has = false))
 
   if (false);
 
   CASE_ARG("true") { // erreur si on utilise TEST_CONF() : « true » se transforme en « 1 » !
-    PUT_TEST_CONFIG(true);
+    PutTestConfig((TestConfig){ &qtest_true });
   }
   TEST_CONF(not, (PARAMS_TESTS, 1))
   TEST_CONF(and, (PARAMS_TESTS, 2))
@@ -191,16 +187,27 @@ void ParseTestArgs(void)
       NALLOCO(PropAndSel, data, { SETT.prop, SETT.tests[SETT.curTest].data });
       ASSIGN_DATA(test, data, &free_prop_and_sel);
     })
-  TEST_ALIAS(same-id, same_id, (PARAMS_GRAPHS))
-  TEST_CONF(iso, (PARAMS_GRAPHS))
+  TEST_ALIAS(same-id, same_id, (), {
+      TOP_GROUP_BOUNDS(firstQ, nbQ);
+      NALLOC(int, data, nbQ + 1);
+      data[0] = nbQ;
+      for (int i = 0; i < nbQ; ++i) {
+        query * Q = QSTACK.stack[firstQ + i];
+        data[i + 1] = Q->id;
+        free_query(Q);
+      }
+      PopQStackGroup();
+      ASSIGN_DATA(test, data, &free);
+    })
+  TEST_CONF(iso, (PARAMS_GROUP))
   TEST_CONF(unique, (), {
-      for (int i = 1; i <= QSTACK.cur; ++i) {
+      for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
         GenQueryGraph(QSTACK.stack[i]);
       }
     })
-  TEST_HAS_IS(minor)
-  TEST_HAS_IS(sub)
-  TEST_HAS_IS(isub)
+  TESTS_HAS_IS(minor)
+  TESTS_HAS_IS(sub)
+  TESTS_HAS_IS(isub)
   TEST_CONF(deg, (PARAMS_INTSEL))
   TEST_CONF(forest, (PARAMS_INTSEL))
   CASE_ARG("cycle") {
@@ -228,7 +235,7 @@ void ParseTestArgs(void)
       int n;
       NextArg("n", "%d", &n);
       if (n < 0) {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.curArg, "n");
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "n");
       }
       struct {
         int version, len;
@@ -246,7 +253,7 @@ void ParseTestArgs(void)
 
   else {
     int i = 0;
-    while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, ARGS.curArg)) ++i;
+    while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, ARGS.cur)) ++i;
     if (QPROPS[i].name != NULL) {
       PUT_TEST_CONFIG(prop, PARAMS_INTSEL);
       qtest_t * test = &SETT.tests[SETT.curTest];
@@ -255,7 +262,7 @@ void ParseTestArgs(void)
       ASSIGN_DATA(test, data, &free_prop_and_sel);
 
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-test", ARGS.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-test", ARGS.cur);
     }
   }
 }
@@ -274,10 +281,11 @@ cmd_string GetTestName(qtest_t test)
     } else {
       sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);
     }
+  } else if (test.free_data == (void (* )(void * data))&free_intsel) {
+    sprintf(name.s, "%s %s", test.name, IntSelDesc((intsel_t *)test.data).s);
   } else if (streq(test.name, "prop")) {
     PropAndSel * test_data = test.data;
-    int len = sprintf(name.s, "%s ", test_data->prop.name);
-    IntSelWriteDesc(test_data->sel, name.s + len);
+    sprintf(name.s, "%s %s", test_data->prop.name, IntSelDesc(test_data->sel).s);
   } else {
     strcpy(name.s, test.name);
   }

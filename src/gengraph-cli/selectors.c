@@ -113,30 +113,32 @@ bool IntSelMatch(intsel_t const * sel, int nb)
 }
 
 
-void IntSelWriteDesc(intsel_t const * sel, string buf)
-/* Écrit dans buf la description textuelle de sel (inverse de new_intsel()). */
+cmd_string IntSelDesc(intsel_t const * sel)
+/* Renvoie description textuelle de sel (inverse de new_intsel()). */
 {
   if (sel == NULL) {
-    strcpy(buf, "+");
-  } else {
-    for (int compNum = 0; compNum < sel->nb; ++compNum) {
-      if (compNum > 0) {
-        buf += sprintf(buf, ",");
-      }
-      intsel_comp_t const * comp = &sel->comp[compNum];
-      int const * vals = comp->vals;
-      switch (comp->type) {
-      #define CASE(type, format) case SEL_##type: buf += sprintf(buf, format, vals[0], vals[1]); break;
-      CASE(EQ, "=%d")
-      CASE(LT, "<%d")
-      CASE(GT, ">%d")
-      CASE(LE, "<=%d")
-      CASE(GE, ">=%d")
-      CASE(RANGE, "%d-%d")
-      CASE(CONGR, vals[1] == 0 ? "%%%d" : "%%%d=%d")
-      CASE(POWER, "%d^")
-      #undef CASE
-      }
+    return (cmd_string){ "+" };
+  }
+  cmd_string buf;
+  char * str = buf.s;
+  for (int compNum = 0; compNum < sel->nb; ++compNum) {
+    if (compNum > 0) {
+      str += sprintf(str, ",");
+    }
+    intsel_comp_t const * comp = &sel->comp[compNum];
+    int const * vals = comp->vals;
+    switch (comp->type) {
+    #define CASE(type, format) case SEL_##type: str += sprintf(str, format, vals[0], vals[1]); break;
+    CASE(EQ, "=%d")
+    CASE(LT, "<%d")
+    CASE(GT, ">%d")
+    CASE(LE, "<=%d")
+    CASE(GE, ">=%d")
+    CASE(RANGE, "%d-%d")
+    CASE(CONGR, vals[1] == 0 ? "%%%d" : "%%%d=%d")
+    CASE(POWER, "%d^")
+    #undef CASE
     }
   }
+  return buf;
 }

@@ -73,7 +73,7 @@ bool qtest_same_id(query * Q, void * data)
 {
   struct {
     int nbIds;
-    int * ids;
+    int ids[];
   } * testData = data;
   return BSEARCH(&Q->id, testData->ids, testData->nbIds, fcmp_int) != NULL;
 }
@@ -96,7 +96,7 @@ bool qtest_iso(query * Q, void * data)
 
 bool qtest_unique(query * Q, void * data)
 {
-  for (int i = 1; i <= QSTACK.cur && QSTACK.stack[i] != Q; ++i) {
+  for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur && QSTACK.stack[i] != Q; ++i) {
     int * P = Isomorphism(Q->G, QSTACK.stack[i]->G);
     if (P != NULL) {
       free(P);

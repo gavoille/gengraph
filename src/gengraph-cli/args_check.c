@@ -16,29 +16,29 @@ static void ParseRoutingArgs(void)
 {
   NextArg("schéma");
 
-  if (streq(ARGS.curArg, "hash")) {
+  if (streq(ARGS.cur, "hash")) {
     CHECK.hash = StrPosIn(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
     if (CHECK.hash < 0) {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", ARGS.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", ARGS.cur);
     }
     NextArg("schéma");
   }
 
   SCENARIO.mode = SC_NONE; // par défaut aucun scénario
   SCENARIO.dist = 1; // par défaut on stocke les distances
-  if (streq(ARGS.curArg, "scenario")) {
+  if (streq(ARGS.cur, "scenario")) {
     NextArg("s");
-    if (streq(ARGS.curArg, "nomem")) {
+    if (streq(ARGS.cur, "nomem")) {
       SCENARIO.dist = 0;
       NextArg("s");
     }
-    SCENARIO.mode = StrPosIn(ARGS.curArg, {
+    SCENARIO.mode = StrPosIn(ARGS.cur, {
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
         [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
       });
     if (SCENARIO.mode < 0) {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing scenario", ARGS.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing scenario", ARGS.cur);
     }
     switch (SCENARIO.mode) {
     case SC_ONE:
@@ -54,7 +54,7 @@ static void ParseRoutingArgs(void)
         NextArg("v", "%d", &SCENARIO.v);
         SCENARIO.mode = SC_UV;
       } else if (-p > INT_MAX) {
-        FatalError(GGERR_INT_ABOVE_INT_MAX, ARGS.curArg);
+        FatalError(GGERR_INT_ABOVE_INT_MAX, ARGS.cur);
       }
     } break;
     }
@@ -63,12 +63,12 @@ static void ParseRoutingArgs(void)
 
   CheckHelp(2);
   ALLOC(CHECK.param, 1);
-  CHECK.mode = StrPosIn(ARGS.curArg, {
+  CHECK.mode = StrPosIn(ARGS.cur, {
       [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
       [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
     });
   if (CHECK.mode < 0) {
-    FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing", ARGS.curArg);
+    FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing", ARGS.cur);
   } else if (CHECK.mode == CHECK_RS_TZRPLG) {
     NextArg("t", "%lf", &CHECK.param[0].d);
   } else {
@@ -129,7 +129,7 @@ void ParseCheckArgs(void)
 {
   NextArg("mode"); // va sur le paramètre juste après -check ou -algo
 
-  if (streq(ARGS.curArg, "variant")) {
+  if (streq(ARGS.cur, "variant")) {
     CHECK.variant.s = NextArg("v");
     NextArg("mode");
   }
@@ -167,8 +167,8 @@ void ParseCheckArgs(void)
     })
   CHECK_CONF("prune", PRUNE, (1))
 
-  else if (!streq(ARGS.argv[ARGS.argsStack[0]], "-check")) {
-    FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.argsStack[0]], ARGS.curArg);
+  else if (!streq(ARGS.argv[ARGS.stack[0]], "-check")) {
+    FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
   }
 
   // -check seulement
@@ -206,7 +206,7 @@ void ParseCheckArgs(void)
     // Cas particuliers
   CHECK_CONF("ps1x", PS1x, (1), {
       if (CHECK.param[0].i < 0) {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.curArg, "n");
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "n");
       }
       REALLOC(CHECK.param, 1 + CHECK.param[0].i * 2);
       for (int k = 1; k <= CHECK.param[0].i; ++k) {
@@ -220,9 +220,9 @@ void ParseCheckArgs(void)
 
   else {
     qprop_t prop = SETT.prop;
-    if (!streq(ARGS.curArg, "prop")) {
+    if (!streq(ARGS.cur, "prop")) {
       int i = 0;
-      while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, ARGS.curArg)) ++i;
+      while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, ARGS.cur)) ++i;
       prop = QPROPS[i];
     }
     if (prop.name != NULL) {
@@ -235,7 +235,7 @@ void ParseCheckArgs(void)
       }
 
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.argsStack[0]], ARGS.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
   }
 }

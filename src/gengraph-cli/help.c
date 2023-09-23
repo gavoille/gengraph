@@ -107,15 +107,15 @@ void OpenHtmlHelp(cstring anchor)
 
 void CheckHelp(int level)
 /*
-  Met à jour ARGS.argsStack, puis vérifie si l'aide est demandée par un point
+  Met à jour ARGS.stack, puis vérifie si l'aide est demandée par un point
   d'interrogation dans le paramètre suivant sur la ligne de commande.
 
   Le paramètre level doit valoir 0 pour une option de premier niveau (-check),
   1 ou 2 pour un niveau supérieur (-check routing, -check routing cluster).
 */
 {
-  ARGS.argsStack[level] = ARGS.argi;
-  ARGS.argsStackLen = level + 1;
+  ARGS.stack[level] = ARGS.argi;
+  ARGS.stackLen = level + 1;
   if (ARGS.argi + 1 < ARGS.argc && streq(ARGS.argv[ARGS.argi + 1], "?")) {
     HelpOnSection();
     exit(EXIT_SUCCESS);
@@ -134,19 +134,19 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
   if (ARGS.argi >= ARGS.argc) {
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, desc);
   } else if (streq(ARGS.argv[ARGS.argi], "?")) {
-    FatalErrorSeeHelp(GGERR_PARAMETER_HAS_NO_HELP_SECTION, ARGS.curArg);
+    FatalErrorSeeHelp(GGERR_PARAMETER_HAS_NO_HELP_SECTION, ARGS.cur);
   }
-  ARGS.curArg = ARGS.argv[ARGS.argi];
+  ARGS.cur = ARGS.argv[ARGS.argi];
   if (toScan.ptr != NULL) {
     char format[strlen(toScan.format) + 4];
     int pos = -1;
     sprintf(format, "%s %%n", toScan.format);
-    int nbRead = sscanf(ARGS.curArg, format, toScan.ptr, &pos);
-    if (nbRead < 1 || pos < strlen(ARGS.curArg)) {
-      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.curArg, desc);
+    int nbRead = sscanf(ARGS.cur, format, toScan.ptr, &pos);
+    if (nbRead < 1 || pos < strlen(ARGS.cur)) {
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, desc);
     }
   }
-  return ARGS.curArg;
+  return ARGS.cur;
 }
 
 void HelpOnSection(void)
@@ -174,13 +174,13 @@ void HelpOnSection(void)
 cmd_string GetCurInstrStr(void)
 /*
   Renvoie le texte de l'instruction actuelle, correspondant à la
-  concaténation des paramètres pointés par ARGS.argsStack.
+  concaténation des paramètres pointés par ARGS.stack.
 */
 {
   cmd_string str;
-  int pos = sprintf(str.s, "%s", ARGS.argv[ARGS.argsStack[0]]);
-  for (int level = 1; level < ARGS.argsStackLen; ++level) {
-    pos += sprintf(str.s + pos, " %s", ARGS.argv[ARGS.argsStack[level]]);
+  int pos = sprintf(str.s, "%s", ARGS.argv[ARGS.stack[0]]);
+  for (int level = 1; level < ARGS.stackLen; ++level) {
+    pos += sprintf(str.s + pos, " %s", ARGS.argv[ARGS.stack[level]]);
   }
   return str;
 }
@@ -210,11 +210,11 @@ void HelpAPropos(void)
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   SetPrintToLess(manual);
-  bool success = Clih_printSectionsAPropos(manual, ARGS.curArg);
+  bool success = Clih_printSectionsAPropos(manual, ARGS.cur);
   fclose(manual);
   if (!success) {
     Clih_ParserBuf error;
-    sprintf(error.s, "(!)*'*Aucune entrée contenant le texte « %s » trouvée.*'*(!)", ARGS.curArg);
+    sprintf(error.s, "(!)*'*Aucune entrée contenant le texte « %s » trouvée.*'*(!)", ARGS.cur);
     printf("   %s\n\n", Clih_formatAndWrap(error.s).s);
   }
   exit(EXIT_SUCCESS);
@@ -230,7 +230,7 @@ void ListInstructions(int mode)
 {
   if (SETT.htmlHelp) {
     cmd_string htmlId; // identifiant spécial appréhendé en JavaScript
-    sprintf(htmlId.s, "-html%s", ARGS.curArg);
+    sprintf(htmlId.s, "-html%s", ARGS.cur);
     OpenHtmlHelp(htmlId.s);
   }
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");

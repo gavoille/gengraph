@@ -10,22 +10,18 @@
 
 // Teste le paramètre actuel sur une ou plusieurs chaines de caractères
 #define CASE_ARG(str) \
-  else if (streq(ARGS.curArg, str))
+  else if (streq(ARGS.cur, str))
 #define CASE_ARG_IN(...) \
-  else if (StrPosIn(ARGS.curArg, { __VA_ARGS__ }) >= 0)
-
-// Quelques explications sur les macros et structures utilisées sont données dans cli_graphs.c
-#define HEAD_ARG(head, ...) head
-#define TAIL_ARGS(head, ...) __VA_ARGS__
+  else if ((ARGS.caseI = StrPosIn(ARGS.cur, { __VA_ARGS__ })) >= 0)
 
 
 typedef struct {
   int argc; // accès global à argc et argv
   cstring const * argv;
-  cstring curArg; // argument en cours de traitement
-  int argi; // indice de l'argument en cours
+  cstring cur; // argument en cours (raccourci pour argv[argi])
+  int argi, caseI; // indices de l'argument en cours et du cas trouvé avec CASE_ARG_IN()
 
-  int argsStackLen, argsStack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
+  int stackLen, stack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
 
   int lastInstrPos; // position du début de l'intruction précédente
   int labelsPos[32]; // positions des étiquettes dans argv, pour -n-times
@@ -47,10 +43,11 @@ query * ParseGraphArgs(void);
 bool ParseMiscOptions(void);
 bool ParseQueryMiscOptions(query * Q);
 bool ParseStackOptions(void);
+bool ParseGroupOptions(void);
 
 // args_output.c
 bool ParseOutputSettingsOptions(void);
-void ExecQueriesGroup(void * arg);
+void ExecQueriesGroup(void);
 void GuessFormat(cstring filename);
 bool ParseOutputOptions(void);
 

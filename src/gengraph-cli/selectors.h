@@ -13,7 +13,7 @@ intsel_t * new_intsel(cstring desc);
 void free_intsel(intsel_t * sel);
 
 bool IntSelMatch(intsel_t const * sel, int nb);
-void IntSelWriteDesc(intsel_t const * sel, string buf);
+cmd_string IntSelDesc(intsel_t const * sel);
 
 
 #endif

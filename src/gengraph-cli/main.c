@@ -14,7 +14,7 @@
 #include <gengraph-formats/format.h>
 
 
-query_stack QSTACK = { .cur = -1 }; // Qcur est en fait mis à 0 au début de main()
+query_stack QSTACK = {};
 
 settings SETT = {
     .vertex0 = -1,
@@ -30,6 +30,9 @@ settings SETT = {
   };
 
 
+extern inline void PopQStackGroup(void);
+
+
 int main(int argc, cstring argv[])
 {
   DEBUG(
@@ -40,8 +43,6 @@ int main(int argc, cstring argv[])
       "//////////////////////////////////////\n"
       "//!!! WARNING !!! DEBUGGING MODE !!!//\n"
       "//////////////////////////////////////\n");
-    // devrait peut-être être supprimé maintenant que l'exécutable pour le débogage
-    // est bien séparé et qu'on a une cible différente avec make ?
   );
 
   ARGS.argc = argc;
@@ -62,8 +63,9 @@ int main(int argc, cstring argv[])
     Q->adj = &ring;
     Q->param[0] = Q->param[1] = 0;
     Q->genProd = 0;
-    QSTACK.cur = 0;
-    QSTACK.stack[QSTACK.cur] = Q;
+    QSTACK.stack[0] = Q;
+    QSTACK.grpSeps[0] = 1; // sentinelle jamais modifiée
+    // cur = grpCur = 0
   }
 
   ParseArgs(1, ARGS.argc);
@@ -72,7 +74,8 @@ int main(int argc, cstring argv[])
   if (QSTACK.cur == 1) {
     ExecQuery(QSTACK.stack[QSTACK.cur]);
   } else if (SETT.format == GG_F_SIMPLE) {
-    ExecQueriesGroup((int[]){ 1 });
+    QSTACK.grpCur = 0;
+    ExecQueriesGroup();
   } else {
     for (int i = 1; i <= QSTACK.cur; ++i) {
       if (i > 1) printf("\n");

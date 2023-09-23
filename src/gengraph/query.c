@@ -35,9 +35,7 @@ query * clone_query(query const * Q)
   ALLOC(Q2->dparam, PARMAX);
   memcpy(Q2->dparam, Q->dparam, PARMAX * sizeof(*Q2->dparam));
   if (Q->sparam != NULL) Q2->sparam = strdup(Q->sparam);
-  if (Q->QparamLen > 0) {
-    ALLOCZ(Q2->Qparam, Q2->QparamLen, clone_query(Q->Qparam[_i]));
-  }
+  ALLOCZ(Q2->Qparam, Q2->QparamLen, clone_query(Q->Qparam[_i]));
 
   if (Q->G != NULL) Q2->G = clone_graph(Q->G);
 

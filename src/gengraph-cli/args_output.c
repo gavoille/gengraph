@@ -37,7 +37,7 @@ bool ParseOutputSettingsOptions(void)
     } CASE_ARG("attr") {
       VIEW.dot.attr = NextArg("s");
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-dot", ARGS.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-dot", ARGS.cur);
     }
 
   } CASE_ARG("-caption") {
@@ -60,7 +60,7 @@ bool ParseOutputSettingsOptions(void)
   } CASE_ARG("-vcolor") {
     NextArg("mode");
     CheckHelp(1);
-    int vColor = StrPosIn(ARGS.curArg, { NULL, "deg", "degr", "degm", "randg", "kcolor" }); // les fonctions de couleur
+    int vColor = StrPosIn(ARGS.cur, { NULL, "deg", "degr", "degm", "randg", "kcolor" }); // les fonctions de couleur
     if (vColor >= 0) {
       SETT.vColor = (SETT.vColor & ~VCOLOR_FUNCS) | vColor; // remplace la fonction précédente
       SETT.vColor |= vColor;
@@ -76,7 +76,7 @@ bool ParseOutputSettingsOptions(void)
       SETT.vColor |= VCOLOR_LIST;
       SETT.format = GG_F_DOT;
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-vcolor", ARGS.curArg);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-vcolor", ARGS.cur);
     }
 
   } CASE_ARG("-format") {
@@ -96,12 +96,12 @@ bool ParseOutputSettingsOptions(void)
       SETT.format = GG_F_SIMPLE;
     } else if (has_prefix(upperType, "DOT-")) {
       SETT.format = GG_F_DOT;
-      VIEW.dot.format = ARGS.curArg + STRING_LEN("dot-");
+      VIEW.dot.format = ARGS.cur + STRING_LEN("dot-");
     } else if (streq(upperType, "VERTEX")) {
       SETT.format = GG_F_LIST;
       NextArg("i", "%d", &SETT.vertex0);
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-format", ARGS.curArg); // le format n'a pas été trouvé
+      FatalError(GGERR_UNKNOWN_SUBOPTION, "-format", ARGS.cur); // le format n'a pas été trouvé
     }
 
   } else {
@@ -112,7 +112,7 @@ bool ParseOutputSettingsOptions(void)
 }
 
 
-void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void * arg)
+void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void))
 /*
   Lance ExecQuery() ou une fonction fournie en redirigeant temporairement la sortie standard,
   sauf si le chemin de destination est « - ».
@@ -134,7 +134,7 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void
     ExecQuery(QSTACK.stack[QSTACK.cur]);
     --QSTACK.cur;
   } else {
-    (*execQueryFunc)(arg);
+    (*execQueryFunc)();
   }
   if (oldStdout != STDOUT_FILENO) {
     fflush(stdout);
@@ -144,36 +144,36 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void * arg), void
   SETT.format = prevFormat;
 }
 
-void ExecQueriesShift(void * arg)
+void ExecQueriesShift(void)
 /*
   Exécute les requêtes à partir de l'entier fourni jusqu'au sommet de la pile,
   en décalant chaque fois les numéros de sommets pour obtenir une somme de graphes.
 */
 {
-  int firstQ = *(int *)arg, lastQ = QSTACK.cur;
-  for (QSTACK.cur = firstQ; QSTACK.cur <= lastQ; ++QSTACK.cur) {
+  TOP_GROUP_BOUNDS(firstQ, nbQ);
+  for (QSTACK.cur = firstQ; QSTACK.cur < firstQ + nbQ; ++QSTACK.cur) {
     ExecQuery(QSTACK.stack[QSTACK.cur]);
     SETT.shift += GRAPH.NF;
   }
-  QSTACK.cur = firstQ - 1;
+  PopQStackGroup();
 }
 
-void ExecQueriesGroup(void * arg)
+void ExecQueriesGroup(void)
 /*
   Exécute les requêtes à partir de l'entier fourni jusqu'au sommet de la pile,
   en affichant les identifiants de graphes. Les identifiants non définis sont
   remplacés par le premier identifiant libre dans le groupe.
 */
 {
-  int firstQ = *(int *)arg, lastQ = QSTACK.cur, nbQ = lastQ - firstQ + 1;
+  TOP_GROUP_BOUNDS(firstQ, nbQ);
   bool usedIds[nbQ];
   memset(usedIds, 0, sizeof(usedIds));
-  for (QSTACK.cur = firstQ; QSTACK.cur <= lastQ; ++QSTACK.cur) {
+  for (QSTACK.cur = firstQ; QSTACK.cur < firstQ + nbQ; ++QSTACK.cur) {
     int id = QSTACK.stack[QSTACK.cur]->id;
     if (0 <= id && id < nbQ) usedIds[id] = true;
   }
   int id = 0;
-  for (QSTACK.cur = firstQ; QSTACK.cur <= lastQ; ++QSTACK.cur) {
+  for (QSTACK.cur = firstQ; QSTACK.cur < firstQ + nbQ; ++QSTACK.cur) {
     if (QSTACK.cur > firstQ) {
       printf("\n");
     }
@@ -186,7 +186,7 @@ void ExecQueriesGroup(void * arg)
     printf("[%d] ", Q->id);
     ExecQuery(Q);
   }
-  QSTACK.cur = firstQ - 1;
+  PopQStackGroup();
 }
 
 
@@ -246,28 +246,24 @@ bool ParseOutputOptions(void)
   if (false) {
 
   } CASE_ARG("-output") {
-    ExecQueryWrapped(NextArg("fichier"), NULL, NULL);
+    ExecQueryWrapped(NextArg("fichier"), NULL);
   } CASE_ARG("-output-sum") {
-    int nb; NextArg("n", "%d", &nb);
     cstring filename = NextArg("fichier");
-    int firstQ = max(1, QSTACK.cur - nb + 1); // de cet indice jusqu'au sommet
-    ExecQueryWrapped(filename, &ExecQueriesShift, &firstQ); // modifie SETT.shift
+    ExecQueryWrapped(filename, &ExecQueriesShift); // modifie SETT.shift
     SETT.shift = 0;
   } CASE_ARG("-output-group") {
-    int nb; NextArg("n", "%d", &nb);
     cstring filename = NextArg("fichier");
-    int firstQ = max(1, QSTACK.cur - nb + 1); // de cet indice jusqu'au sommet
-    ExecQueryWrapped(filename, &ExecQueriesGroup, &firstQ);
+    ExecQueryWrapped(filename, &ExecQueriesGroup);
 
   } CASE_ARG_IN("-visu", "-visu-as") { // -format dot-<ext> -output <fichier>.<ext> -quit && open <fichier>.<ext>
-    cstring filename = ARGS.curArg[STRING_LEN("-visu")] == '\0' ? getenv("GENGRAPH_VISU") : NextArg("fichier");
+    cstring filename = ARGS.caseI == 0 ? getenv("GENGRAPH_VISU") : NextArg("fichier");
     if (filename == NULL) filename = "gg-visu.pdf";
     if (ARGS.argi + 1 < ARGS.argc) {
       CustomWarning("les paramètres après « -visu » ou « -visu-as <fichier> » ne sont pas traités.");
     }
     SETT.format = GG_F_AUTO;
     GuessFormat(filename);
-    ExecQueryWrapped(filename, NULL, NULL);
+    ExecQueryWrapped(filename, NULL);
     OpenFile(filename);
 
   } else {

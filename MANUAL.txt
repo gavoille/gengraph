@@ -170,7 +170,10 @@ DESCRIPTION
         Forth) ;
       • les effets des options de la section [[REQUÊTES]] ci-dessous
         s'appliquent aux graphes au sommet de la pile (principalement
-        /'/le/'/ graphe au sommet, mais parfois plusieurs) ;
+        /'/le/'/ graphe au sommet, mais quelquefois plusieurs), tandis
+        que celles de la section [[GROUPES DE REQUÊTES]] s'appliquent au
+        groupe de graphes au sommet de la pile (par défaut toute la
+        pile) ;
       • les options de la section [[RÉGLAGES COMMUNS]] plus bas
         affectent les générations de graphes suivantes, et sont
         écrasées par une nouvelle occurrence de la même option ;
@@ -183,10 +186,11 @@ DESCRIPTION
       la requête est consommée par une opération telle que
       [[``-check``]], [[``-gen``]] ou [[``-output``]].
 
-      L'affichage final est équivalent à [[``-output-group``]] s'il y
-      a plusieurs graphes et que le format simple est actif, sinon il
-      ressemble à ``@1 -output - [[-print]] \'' [[-test true]]
-      [[-while]] 1``, en affichant les graphes dans le sens inverse.
+      L'affichage final est équivalent à [[``-output-group``]] (avec
+      tous les groupes concaténés) s'il y a plusieurs graphes et que le
+      format simple est actif, sinon il ressemble à ``@1 -output -
+      [[-print]] \'' [[-test true]] [[-while]] 1``, en affichant les
+      graphes dans le sens inverse.
 
       Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
              [[-label]] 2 ''path'' 30 [[-permute]] -output path.svg \
@@ -346,6 +350,13 @@ OPTIONS
          vers le fichier.
 
    REQUÊTES
+
+      Ces options s'appliquent aux requêtes de graphe au sommet de la
+      pile. Sans précision, seul le graphe au sommet est affecté.
+      Certaines options de cette section affectent tous les graphes de
+      la pile (cas de [[``-filter``]]), d'autres en affectent un nombre
+      fixe (cas de [[``-check iso``]]), d'autres en affectent autant que
+      la valeur passée en paramètre (cas de [[``-output-group``]]).
 
 ....  ``-directed``
 ....  ``-undirected``
@@ -557,12 +568,6 @@ OPTIONS
          positif. Plusieurs graphes peuvent avoir le même identifiant,
          mais alors il est impossible de les distinguer, ou bien le
          graphe le plus proche du sommet de la pile masque les autres.
-
-....  ``-forget-ids``
-
-         Supprime les identifiants de tous les graphes de la pile, de
-         sorte qu'ils soient regénérés à partir de zéro lors d'un
-         affichage de groupe ([[``-output-group``]]).
 
 ....  ``-algo [variant <v>] <mode> [<paramètre>]...``
 ....  -algo [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
@@ -1245,67 +1250,10 @@ OPTIONS
          génération, ou de l'option [[``-gen``]] avant ``-dup``, peuvent
          permettre d'éviter cette différence.
 
-....  ``-extract``
-
-         Place au sommet de la pile le premier graphe pour lequel le test
-         défini avec [[``-test``]] est vrai, en commençant l'analyse à
-         partir du sommet de la pile. Si aucun graphe ne correspond,
-         c'est une erreur fatale.
-
-....  ``-extract-all``
-
-         Place au fond de la pile tous les graphes pour lesquels le test
-         défini avec [[``-test``]] est faux, en préservant l'ordre
-         relatif des graphes dans les deux sous-ensembles déterminés par
-         leur rapport au test.
-
-....  ``-filter``
-
-         Supprime tous les graphes de la pile pour lesquels le test
-         défini avec [[``-test``]] est faux.
-
-....  ``-sort[-inv]``
-
-         Trie les graphes selon la valeur préalablement définie avec
-         [[``-prop``]]. Au sommet de la pile se trouvera le graphe ayant
-         la plus grande valeur (``-sort``) ou la plus petite
-         (``-sort-inv``).
-
-         ``[[-prop stack]] -sort-inv`` permet de renverser la pile.
-         Cependant, n'oubliez pas que ``-prop stack`` n'implique pas
-         [[``-gen``]]. Ainsi, par exemple, il est inutile de renverser
-         une dizaine de graphes ''random'' utilisant tous les mêmes
-         valeurs de paramètres si on ne les a pas générés au préalable.
-
 ....  ``-output <fichier>``
 
          Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
          être ``-`` pour désigner la sortie standard.
-
-....  ``-output-sum <n> <fichier>``
-
-         Écrit ``n`` graphes (au maximum, c'est-à-dire au moins zéro et
-         au plus le nombre de graphes de la pile) dans ``fichier``, en
-         augmentant chaque fois les numéros de sommets de sorte à
-         obtenir une somme de graphes. Pour l'instant, cela n'a d'intérêt
-         qu'avec les formats simple et list (voir [[``-format``]]).
-
-         Le même résultat peut être obtenu avec ``''sum*'' n [[-output]]
-         fichier``, cependant ``-output-sum`` a l'avantage de ne générer
-         qu'un seul graphe à la fois avant de s'en débarrasser, ce qui
-         est plus économe en mémoire, et surtout beaucoup plus économe en
-         temps si le mode de génération par matrice est utilisé.
-
-....  ``-output-group <n> <fichier>``
-
-         Écrit ``n`` graphes (au maximum, c'est-à-dire au moins zéro et
-         au plus le nombre de graphes de la pile) dans ``fichier`` sous
-         la forme d'un groupe, c'est-à-dire précédés de leur identifiant
-         entre crochets. Cela est utile pour enregistrer un groupe de
-         graphes au format simple dans un fichier, afin de les charger
-         par la suite avec ''load'' ou ''load+''. Les identifiants non
-         définis sont remplacés par le premier identifiant libre dans le
-         groupe.
 
 ....  ``-visu-as <fichier>``
 ....  ``-visu``
@@ -1322,7 +1270,115 @@ OPTIONS
          d'environnement ``GENGRAPH_VISU``, ou par défaut
          ``gg-visu.pdf``.
 
+   GROUPES DE REQUÊTES
+
+      La pile de requêtes peut être divisée en plusieurs groupes de
+      requêtes. Concrètement, ces groupes sont délimités par des
+      séparateurs au sein de la pile, placés soit par l'option
+      [[``-group``]] soit par un groupe de graphes comme ''load+''. En
+      l'absence de séparateur, la pile entière constitue un groupe. Les
+      séparateurs sont automatiquement supprimés lorsqu'un graphe du
+      groupe précédent est consommé. Ainsi, [[``-prop group-size``]] peut
+      valoir zéro.
+
+      Les options de cette section agissent sur le groupe au sommet de la
+      pile. Si un groupe est consommé, cela signifie que son séparateur
+      est supprimé, et le groupe précédent se trouve alors au sommet de
+      la pile.
+
+....  ``-group``
+
+         Place un séparateur au sommet de la pile, créant un groupe de
+         taille nulle.
+
+....  ``-group-n <n>``
+
+         Groupe les ``n`` graphes au sommet de la pile. Ils doivent tous
+         être préalablement dans le même groupe.
+
+....  ``-ungroup``
+
+         Supprime le dernier séparateur, de sorte à concaténer le dernier
+         et l'avant-dernier groupe. S'il n'y a qu'un seul groupe, cette
+         option est simplement sans effet.
+
+....  ``-forget-ids``
+
+         Supprime les identifiants de tous les graphes de la pile, de
+         sorte qu'ils soient regénérés à partir de zéro lors d'un
+         affichage de groupe ([[``-output-group``]]).
+
+....  ``-shift-ids <s>``
+
+         Ajoute l'entier ``s`` à tous les identifiants du groupe. ``s``
+         peut être négatif ; les identifiants inférieurs à −s sont
+         éliminés.
+
+....  ``-dup-group``
+
+         Crée un groupe formé des mêmes graphes (sans les générer, voir
+         [[``-dup``]]) que le groupe au sommet de la pile.
+
+....  ``-extract``
+
+         Place au sommet de la pile le premier graphe du groupe pour
+         lequel le test défini avec [[``-test``]] est vrai, en commençant
+         l'analyse à partir du sommet de la pile. Si aucun graphe ne
+         correspond, c'est une erreur fatale.
+
+....  ``-extract-all``
+
+         Place dans un groupe au sommet de la pile tous les graphes du
+         groupe pour lesquels le test défini avec [[``-test``]] est vrai,
+         en préservant l'ordre relatif des graphes dans les deux groupes.
+
+....  ``-filter``
+
+         Supprime tous les graphes du groupe pour lesquels le test défini
+         avec [[``-test``]] est faux.
+
+....  ``-sort[-inv]``
+
+         Trie les graphes du groupe selon la valeur préalablement définie
+         avec [[``-prop``]]. Au sommet de la pile se trouvera le graphe
+         ayant la plus grande valeur (``-sort``) ou la plus petite
+         (``-sort-inv``).
+
+         ``[[-prop stack]] -sort-inv`` permet de renverser la pile.
+         Cependant, n'oubliez pas que ``-prop stack`` n'implique pas
+         [[``-gen``]]. Ainsi, par exemple, il est inutile de renverser
+         une dizaine de graphes ''random'' utilisant tous les mêmes
+         valeurs de paramètres si on ne les a pas générés au préalable.
+
+....  ``-output-sum <fichier>``
+
+         Écrit le groupe de graphes dans ``fichier``, en augmentant
+         chaque fois les numéros de sommets de sorte à obtenir une somme
+         de graphes. Pour l'instant, cela n'a d'intérêt qu'avec les
+         formats simple et ``list`` (voir [[``-format``]]). Le groupe est
+         consommé.
+
+         Le même résultat peut être obtenu avec ``''sum*'' [[-output]]
+         fichier``, cependant ``-output-sum`` a l'avantage de consommer
+         les graphes un par un sans les assembler dans un graphe final,
+         ce qui est plus économe en mémoire, et surtout beaucoup plus
+         économe en temps si le mode de génération par matrice est
+         utilisé.
+
+....  ``-output-group <fichier>``
+
+         Écrit le groupe de graphes dans ``fichier`` sous la forme d'un
+         groupe, c'est-à-dire précédés de leur identifiant entre
+         crochets. Avec le format simple ([[``-format``]]), les graphes
+         pourront être chargés par la suite avec ''load'' ou ''load+''.
+         Les identifiants non définis sont remplacés par le premier
+         identifiant libre dans le groupe.
+
    RÉGLAGES COMMUNS
+
+      Ces options ne touchent pas à la pile de requêtes. La plupart
+      servent à paramétrer le comportement des options s'appliquant aux
+      requêtes.
 
 ....  ``-seed <s>``
 
@@ -1395,22 +1451,32 @@ OPTIONS
          implique qui empêche de lui appliquer la plupart des options, à
          moins de lui appliquer l'option ``-gen``.
 
+....     ``-prop prop``
+
+            Propriété actuelle, définie avec [[``-prop``]]. Une
+            instruction ``-prop prop`` est sans effet ; mais
+            l'instruction [[``-test prop``]] permet d'utiliser la
+            propriété actuelle.
+
 ....     ``-prop stack``
 
             Position du graphe dans la pile (à partir de 1). Pour le
             graphe au sommet de la pile, il s'agit aussi de la taille de
             la pile. C'est la propriété par défaut.
 
-....     ``-prop prop``
-
-            Propriété actuelle, définie avec [[``-prop``]]. Ainsi, une
-            instruction ``-prop prop`` est sans effet ; mais
-            l'instruction [[``-test prop``]] permet d'utiliser la
-            propriété actuelle.
-
 ....     ``-prop id``
 
             Identifiant du graphe (voir [[``-id``]]).
+
+....     ``-prop groups``
+
+            Nombre de groupes dans la pile (voir [[``-group``]]).
+
+....     ``-prop group-size``
+
+            Taille du groupe au sommet de la pile (voir [[``-group``]]).
+            Ce groupe n'est pas celui du graphe au sommet de la pile,
+            s'il est de taille 0.
 
 ....     ``-prop order``
 
@@ -1504,9 +1570,9 @@ OPTIONS
          un graphe à tester n'est pas encore généré, alors il est généré
          comme si on lui avait appliqué l'option ``-genc``.
 
-         Certains tests absorbent les graphes au sommet de la pile afin
-         de les utiliser comme paramètres. Chaque graphe absorbé est
-         immédiatement généré.
+         Certains tests absorbent le graphe ou le groupe de graphes se
+         trouvant au sommet de la pile afin de l'utiliser comme paramètre.
+         Chaque graphe absorbé est immédiatement généré.
 
          Certains tests demandent en paramètre un sélecteur de nombres
          entiers, notamment [[``-test prop``]] et ``-test <propriété>``.
@@ -1576,7 +1642,7 @@ OPTIONS
 
 ....     ``-test prop <sélecteur>``
 ....     ``-test <propriété> <sélecteur>``
-....     -test stack|id|order|size|cc|degmin|degmax|radius|diameter|degenerate|gcolor|girth|cut-vertex|tw|hyper <sélecteur> ....
+....     -test stack|id|groups|group-size|order|size|cc|degmin|degmax|radius|diameter|degenerate|gcolor|girth|cut-vertex|tw|hyper <sélecteur> ....
 
             Présence, dans ``sélecteur``, de la valeur de la propriété.
 
@@ -1586,20 +1652,27 @@ OPTIONS
             tester directement n'importe quelle propriété acceptée
             également par ``-prop``.
 
-....     ``-test same-id <n>``
+....     ``-test same-id``
 
-            Égalité entre l'identifiant du graphe et celui d'un des ``n``
-            graphes absorbés.
+            Égalité entre l'identifiant du graphe et celui d'un graphe du
+            groupe absorbé. Les graphes absorbés ne sont pas générés ;
+            seul leur identifiant est conservé pour les tests.
 
-....     ``-test iso <n>``
+            Ex : gengraph ''load+'' F1 [[-group]] ''load+'' F2 *'*-test same-id*'* [[-test not]] [[-filter]]
 
-            Existence d'un isomorphisme à un des ``n`` graphes absorbés.
+            Cet exemple charge les graphes du fichier ``F1`` et supprime ceux
+            dont l'identifiant se trouve également dans ``F2``.
+
+....     ``-test iso``
+
+            Existence d'un isomorphisme à un graphe du groupe absorbé.
             Ce test est très lent, voir [[``-check iso``]].
 
 ....     ``-test unique``
 
-            Existence d'un isomorphisme à un des graphes plus bas dans la
-            pile. Ce test est très lent, voir [[``-check iso``]].
+            Existence d'un isomorphisme à un des graphes précédents dans
+            le groupe de graphes. Ce test est très lent, voir [[``-check
+            iso``]].
 
 ....     ``-test has-minor``
 ....     ``-test is-minor``
@@ -4833,36 +4906,34 @@ GRAPHES
 
          Ex : gengraph ''load-str'' '0-1-(2 3 4) 0-5-4-4-6 7 8' [[-loop]] 1
 
-....  ''load+ <fichier>[:<sélecteur>] <delta-id>''
+....  ''load+ <fichier>[:<sélecteur>]''
 
          Graphes de ``fichier``, éventuellement filtrés par ``sélecteur``.
          Tous les graphes du fichier sont chargés en mémoire et placés
-         dans la pile. Voir ''load'' pour plus d'informations.
-         Contrairement à ce qui se produit avec ''load'', les identifiants
-         des graphes sont repris. La valeur ``delta-id`` leur est
-         ajoutée ; elle doit donc valoir 0 pour que les identifiants
-         d'origine soient conservés, et permet sinon d'éviter des conflits
-         d'identifiants avec d'autres graphes. Les graphes sont chargés
-         en mémoire dès la lecture de l'instruction ''load+'' (ce qui
-         n'est pas le cas avec ''load'').
+         dans un groupe. Voir [[``-group``]] et ''load'' pour plus
+         d'informations. Contrairement à ce qui se produit avec ''load'',
+         les identifiants des graphes sont repris. Les graphes sont
+         chargés en mémoire dès la lecture de l'instruction ''load+'' (ce
+         qui n'est pas le cas avec ''load'').
 
 ....  ''load-str+ <description>''
 
          Comme ''load+'', mais à partir d'une description fournie en
-         paramètre comme avec ''load-str'' (et sans ``delta-id``).
+         paramètre comme avec ''load-str''.
 
    GRAPHES OPÉRATIONS
 
       Ces graphes sont générés à partir des graphes au sommet de la pile,
       qui sont dits absorbés par le graphe opération. Le nombre de
       graphes absorbés, s'il n'est pas indiqué explicitement dans la
-      description du graphe opération, est de 1. Ces graphes sont
-      tout bonnement extraits de la pile pour devenir les paramètres du
-      graphe opération. La fonction d'adjacence du graphe opération
-      utilise les fonctions d'adjacence de ces graphes.
+      description du graphe opération, est de 1. Il peut aussi s'agir du
+      groupe au sommet de la pile (voir [[GROUPES DE REQUÊTES]]). Ces
+      graphes sont tout bonnement extraits de la pile pour devenir les
+      paramètres du graphe opération. La fonction d'adjacence du graphe
+      opération utilise les fonctions d'adjacence de ces graphes.
 
       Certaines options ayant été appliquées aux graphes absorbés sont
-      ignorées (les mêmes sont interdits en mode « initialisation
+      ignorées (les mêmes sont interdites en mode « initialisation
       seulement », voir [[``-fast``]]). Si c'est le cas, un avertissement
       le signale. Pour régler le problème, il faut commencer par générer
       le graphe à absorber avec [[``-gen``]]. Aussi, le caractère orienté
@@ -4900,7 +4971,7 @@ GRAPHES
 
 ....  ''del-e* p''
 
-         Graphe avec chaque arête supprimée avec une probabilité ``p``.
+         Graphe en supprimant chaque arête avec une probabilité ``p``.
 
 ....  ''half*''
 
@@ -4945,17 +5016,17 @@ GRAPHES
 
          Graphes correspondant aux composantes connexes. Tout comme
          ''load+'', il s'agit d'un groupe de graphes : le graphe absorbé
-         sera remplacé sur la pile par plusieurs graphes correspondant à
-         ses composantes connexes. L'algorithme est exécuté dès la
-         lecture de cette instruction : les graphes sont immédiatement
-         stockés en mémoire.
+         sera remplacé sur la pile par le groupe des graphes
+         correspondant à ses composantes connexes. L'algorithme est
+         exécuté dès la lecture de cette instruction : les graphes sont
+         immédiatement stockés en mémoire.
 
          Actuellement, cette opération requiert que le graphe absorbé
          soit préalablement généré, par exemple avec [[``-gen``]].
 
-....  ''sum* n''
+....  ''sum*''
 
-         Somme de ``n`` graphes, comme avec [[``-output-sum``]].
+         Somme des graphes du groupe, comme avec [[``-output-sum``]].
          Les graphes absorbés demeurent complètement disjoints.
 
          Dans les cas où elle convient, ``-output-sum`` est plus
@@ -4965,9 +5036,9 @@ GRAPHES
          • en mode de génération par liste : ''sum*'' va utiliser l'espace
            mémoire nécessaire pour le graphe final.
 
-....  ''union* n''
+....  ''union*''
 
-         Union de ``n`` graphes, c'est-à-dire que les sommets sont
+         Union des graphes du groupe, c'est-à-dire que les sommets sont
          fusionnés de sorte que le graphe a autant de sommets que le
          graphe absorbé qui a le plus de sommets, et il y a une adjacence
          entre deux sommets si elle existe dans au moins un des graphes
@@ -4976,11 +5047,11 @@ GRAPHES
          Les noms des sommets (``[[-label]] 1``) sont ceux du premier graphe
          absorbé qui a le plus de sommets.
 
-....  ''v-union* n''
+....  ''v-union*''
 
-         Union des sommets et somme des arêtes de ``n`` graphes. La seule
-         différence par rapport à ''union*'' se trouve avec le mode de
-         génération par liste, avec lequel les arêtes sont cumulées au
+         Union des sommets et somme des arêtes des graphes du groupe. La
+         seule différence par rapport à ''union*'' se trouve avec le mode
+         de génération par liste, avec lequel les arêtes sont cumulées au
          lieu d'être fusionnées. Si deux sommets sont adjacents dans
          plusieurs graphes, ils seront donc reliés par plusieurs arêtes
          parallèles.

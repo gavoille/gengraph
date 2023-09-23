@@ -13,6 +13,14 @@ static int qprop_id(query * Q)
 { return Q->id; }
 
 
+static int qprop_groups(query * Q)
+{ return QSTACK.grpCur + 1; }
+
+
+static int qprop_group_size(query * Q)
+{ return QSTACK.cur - QSTACK.grpSeps[QSTACK.grpCur] + 1; }
+
+
 static int qprop_order(query * Q)
 {
   GenQueryGraph(Q);
@@ -190,7 +198,8 @@ static int qprop_clique(query * Q)
 #define PROP(prop) { #prop, &qprop_##prop }
 
 qprop_t const QPROPS[] = {
-    PROP(stack), PROP(id), PROP(order), PROP(size), PROP(cc), PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter),
-    PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &qprop_cutvertex }, PROP(tw), PROP(hyper), PROP(clique),
+    PROP(stack), PROP(id), PROP(groups), { "group-size", &qprop_group_size }, PROP(order), PROP(size), PROP(cc),
+    PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter), PROP(degenerate), PROP(gcolor), PROP(girth),
+    { "cut-vertex", &qprop_cutvertex }, PROP(tw), PROP(hyper), PROP(clique),
     {} // élément vide pour détecter la fin
   };
