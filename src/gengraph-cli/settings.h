@@ -16,7 +16,6 @@ typedef struct {
   int width;     // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne
   int shift;     // début de la numérotation des sommets (utilisé en interne par -output-sum)
   int vSize;     // code pour la taille des sommets (actuellement, soit 0 soit 1)
-  int vColor;    // code pour la couleur les sommets (union de valeurs VCOLOR_* de format_color.h)
 
   // informations
   unsigned seed;    // dernière graine du générateur d'aléatoire (soit la première, soit définie avec -seed)

@@ -125,13 +125,15 @@ static void printHeading(FILE * inputFile, int level, long posInFile, char const
 static bool checkAndPrintPre(FILE * inputFile, int indent, char * line)
 {
   int pos, subIndent = indent + 1;
+  bool surround = false;
   if (isExampleStart(indent, line, &pos)) {
-    printf("    <span class=\"ex\">%.*s</span><pre>", pos, line + indent);
+    printf("    <div><span class=\"ex\">%.*s</span><pre>", pos, line + indent);
     for (int pos2 = 0; pos2 < pos; ++pos2) {
       if ((line[indent + pos2] & 0xC0) != 0x80) {
         ++subIndent;
       }
     }
+    surround = true;
   } else if (isPreStart(indent, line, &pos)) {
     printf("    <pre>");
     subIndent += pos;
@@ -140,7 +142,7 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char * line)
   }
   printf("%s", htmlFormat(line + indent + pos + 1).s);
   printIndented(inputFile, subIndent, subIndent, &htmlFormat);
-  printf("</pre>\n");
+  printf("</pre>%s\n", surround ? "</div>" : "");
   return true;
 }
 

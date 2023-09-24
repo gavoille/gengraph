@@ -37,7 +37,7 @@ bool ParseOutputSettingsOptions(void)
     } CASE_ARG("attr") {
       VIEW.dot.attr = NextArg("s");
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-dot", ARGS.cur);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
 
   } CASE_ARG("-caption") {
@@ -60,23 +60,24 @@ bool ParseOutputSettingsOptions(void)
   } CASE_ARG("-vcolor") {
     NextArg("mode");
     CheckHelp(1);
-    int vColor = StrPosIn(ARGS.cur, { NULL, "deg", "degr", "degm", "randg", "kcolor" }); // les fonctions de couleur
-    if (vColor >= 0) {
-      SETT.vColor = (SETT.vColor & ~VCOLOR_FUNCS) | vColor; // remplace la fonction précédente
-      SETT.vColor |= vColor;
-      if (vColor == VCOLOR_KCOLOR) { // kcolor
-        NextArg("k", "%d", &COLOR.paramK);
+    if (false) {
+    } CASE_ARG_IN(
+          [VCOLOR_DEG] = "deg", [VCOLOR_DEGR] = "degr", [VCOLOR_DEGM] = "degm", [VCOLOR_RANDG] = "randg",
+          [VCOLOR_KCOLOR] = "kcolor",
+        ) {
+      COLOR.vColor = ARGS.caseI;
+      if (ARGS.caseI == VCOLOR_KCOLOR) {
+        NextArg("k", "%d", &COLOR.k);
       }
     } CASE_ARG("pal") {
-      SETT.vColor |= VCOLOR_PAL;
-      cstring paramPal = NextArg("grad");
-      if (strlen(paramPal) + 1 >= ARRAY_SIZE(COLOR.paramPal)) FatalError(GGERR_PALETTE_TOO_LONG);
-      strcpy(COLOR.paramPal, paramPal);
+      COLOR.pal = NextArg("grad");
+      if (COLOR.pal[0] == '\0') {
+        COLOR.pal = NULL;
+      }
     } CASE_ARG("list") {
-      SETT.vColor |= VCOLOR_LIST;
-      SETT.format = GG_F_DOT;
+      COLOR.list = true;
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-vcolor", ARGS.cur);
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
 
   } CASE_ARG("-format") {
@@ -101,7 +102,7 @@ bool ParseOutputSettingsOptions(void)
       SETT.format = GG_F_LIST;
       NextArg("i", "%d", &SETT.vertex0);
     } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-format", ARGS.cur); // le format n'a pas été trouvé
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur); // le format n'a pas été trouvé
     }
 
   } else {

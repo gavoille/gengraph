@@ -110,8 +110,8 @@ void Out(query* Q)
     //------------------------------------
 
     if (SETT.format == GG_F_MATRIX || SETT.format == GG_F_SMATRIX || SETT.format == GG_F_LIST ||
-          // trois formats et la plupart des cas de vColor ont besoin que le graphe soit stocké en mémoire
-        (SETT.vColor & VCOLOR_FUNCS) >= VCOLOR_DEGM || (SETT.vColor & VCOLOR_LIST) != 0) {
+          // trois formats et la plupart des cas de vColor requièrent que le graphe soit stocké en mémoire
+        COLOR.vColor >= VCOLOR_DEGM || COLOR.list) {
       Q->genProd |= GENPROD_MEM;
     }
 
@@ -216,7 +216,7 @@ void Out(query* Q)
     if ((Q->genProd & GENPROD_MEM) != 0) {
       GL_next = GDesc_Insert(GL_next, i, T_NODE); // on ajoute i
       if (j >= 0) GL_next = GDesc_Insert(GL_next, j, Q->directed ? T_ARC : T_EDGE); // on ajoute ->j ou -j
-      if (SETT.vColor & VCOLOR_LIST) break; // ne rien faire d'autre si "-vcolor list".
+      if (COLOR.list) break; // ne rien faire d'autre si "-vcolor list".
     }
 
     switch (SETT.format) {

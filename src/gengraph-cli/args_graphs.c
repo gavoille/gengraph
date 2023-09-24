@@ -167,7 +167,7 @@ static query * GraphConfigAlkane(void)
     }; // on accepte soit le mot complet, soit juste les deux premières lettres, soit juste "n"
   int typeArgLen = strlen(typeArg);
   for (int alkType = 0; alkType < ARRAY_SIZE(alkTypesStr); ++alkType) {
-    if (streq(typeArg, alkTypesStr[alkType]) || (typeArgLen == 2 && strncmp(typeArg, alkTypesStr[alkType], 2) == 0)) {
+    if (streq(typeArg, alkTypesStr[alkType]) || (typeArgLen == 2 && has_prefix(alkTypesStr[alkType], typeArg))) {
       typeVal = alkType;
       goto alk1Done;
     }

@@ -352,11 +352,10 @@ OPTIONS
    REQUÊTES
 
       Ces options s'appliquent aux requêtes de graphe au sommet de la
-      pile. Sans précision, seul le graphe au sommet est affecté.
-      Certaines options de cette section affectent tous les graphes de
-      la pile (cas de [[``-filter``]]), d'autres en affectent un nombre
-      fixe (cas de [[``-check iso``]]), d'autres en affectent autant que
-      la valeur passée en paramètre (cas de [[``-output-group``]]).
+      pile. La plupart n'affectent que le graphe tout au sommet, mais
+      certaines consomment plusieurs graphes (cas de [[``-check iso``]]).
+      Les options affectant un nombre variable de graphes sont présentées
+      dans la section suivante ([[GROUPES DE REQUÊTES]]).
 
 ....  ``-directed``
 ....  ``-undirected``
@@ -1274,17 +1273,17 @@ OPTIONS
 
       La pile de requêtes peut être divisée en plusieurs groupes de
       requêtes. Concrètement, ces groupes sont délimités par des
-      séparateurs au sein de la pile, placés soit par l'option
+      séparateurs au sein de la pile, placés soit par une option comme
       [[``-group``]] soit par un groupe de graphes comme ''load+''. En
       l'absence de séparateur, la pile entière constitue un groupe. Les
       séparateurs sont automatiquement supprimés lorsqu'un graphe du
-      groupe précédent est consommé. Ainsi, [[``-prop group-size``]] peut
-      valoir zéro.
+      groupe précédent est consommé, avant quoi un groupe de taille 0
+      peut subsister au sommet de la pile.
 
       Les options de cette section agissent sur le groupe au sommet de la
-      pile. Si un groupe est consommé, cela signifie que son séparateur
-      est supprimé, et le groupe précédent se trouve alors au sommet de
-      la pile.
+      pile (les options des autres sections ignorent les groupes). Si un
+      groupe est consommé, cela signifie que son séparateur est supprimé,
+      et le groupe précédent se trouve alors au sommet de la pile.
 
 ....  ``-group``
 
@@ -1470,13 +1469,12 @@ OPTIONS
 
 ....     ``-prop groups``
 
-            Nombre de groupes dans la pile (voir [[``-group``]]).
+            Nombre de groupes dans la pile.
 
 ....     ``-prop group-size``
 
-            Taille du groupe au sommet de la pile (voir [[``-group``]]).
-            Ce groupe n'est pas celui du graphe au sommet de la pile,
-            s'il est de taille 0.
+            Taille du groupe au sommet de la pile. Ce groupe peut être de
+            taille 0, sinon c'est celui du graphe au sommet de la pile.
 
 ....     ``-prop order``
 
@@ -1970,13 +1968,13 @@ OPTIONS
             correspond à la lettre de la couleur de base (voir
             [[``-vcolor pal``]]).
 
-            Ex1 : gengraph ''gabriel'' 50 [[-vcolor degm]] *'*-vcolor list*'*
+            Ex1 : gengraph ''gabriel'' 50 [[-vcolor degm]] *'*-vcolor list*'* [[-format]] dot
             (génère la palette utilisée pour ce graphe de Gabriel)
 
-            Ex2 : gengraph ''prime'' 53 *'*-vcolor list*'*
+            Ex2 : gengraph ''prime'' 53 *'*-vcolor list*'* -format dot
             (un moyen simple de générer la palette par défaut)
 
-            Ex3 : gengraph ''clique'' 100 -vcolor degm -vcolor pal rb *'*-vcolor list*'*
+            Ex3 : gengraph ''clique'' 100 -vcolor degm -vcolor pal rb *'*-vcolor list*'* -format dot
             (génère un dégradé de 100 couleurs allant du rouge au bleu)
 
 ....  ``-vsize``
@@ -4910,11 +4908,11 @@ GRAPHES
 
          Graphes de ``fichier``, éventuellement filtrés par ``sélecteur``.
          Tous les graphes du fichier sont chargés en mémoire et placés
-         dans un groupe. Voir [[``-group``]] et ''load'' pour plus
-         d'informations. Contrairement à ce qui se produit avec ''load'',
-         les identifiants des graphes sont repris. Les graphes sont
-         chargés en mémoire dès la lecture de l'instruction ''load+'' (ce
-         qui n'est pas le cas avec ''load'').
+         dans un groupe. Voir ''load'' pour plus d'informations.
+         Contrairement à ce qui se produit avec ''load'', les
+         identifiants des graphes sont repris. Les graphes sont chargés
+         en mémoire dès la lecture de l'instruction ''load+'' (ce qui
+         n'est pas le cas avec ''load'').
 
 ....  ''load-str+ <description>''
 

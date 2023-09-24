@@ -69,7 +69,7 @@ struct query {
     Les paramètres du graphe, param[] et dparam[], sont des tableaux de taille PARMAX,
     sauf pour les graphes ayant un nombre de paramètres variable (tels bdrg), auquel cas
     ils sont réalloués. Ils seront libérés dans le free_query() final.
-    TODO : remplacer tous les « param » par un seul tableau « param » d'un type union ?
+    TODO : unir tout ça dans une sous-structure param.
   */
   int * param; // paramètres entiers du graphe, alloués/libérés par new/free_query()
   size_t paramLen; // nombre d'entiers alloués dans param (sert au clonage de requête)

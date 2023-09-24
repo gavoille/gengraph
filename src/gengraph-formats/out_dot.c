@@ -83,7 +83,7 @@ void OutDotInit(query* Q)
     printf("\tgraph [scale=\"%s\"];\n",dotscale);
     if(b){ free(dotscale_buf); VIEW.dot.scale=NULL; }
   }
-  if(SETT.vColor&VCOLOR_LIST){
+  if(COLOR.list){
     printf("\tgraph [layout=nop, splines=line];\n");
     printf("\tnode [height=1.0, width=0.4, style=filled, shape=rectangle];\n");
     return;
@@ -151,7 +151,7 @@ void OutDotInit(query* Q)
 
 void OutDotEnd(query* Q)
 {
-  if((SETT.vColor&VCOLOR_LIST)==0){ // court-circuite l'affichage du graphe si "-vcolor list"
+  if(!COLOR.list){ // court-circuite l'affichage du graphe si "-vcolor list"
     if(OUT.cpt>0) printf("%s\n",OUT.termS); // newline si fini avant la fin de ligne
 
     if(SETT.pos || SETT.label!=0){ // affiche les labels des sommets
@@ -194,7 +194,7 @@ void OutDotEnd(query* Q)
   color_data colData=GetColorData();
   if(colData.nb>0){ // couleur des sommets
     printf("\n");
-    if(SETT.vColor&VCOLOR_LIST){
+    if(COLOR.list){
       for(int x=0;x<colData.nb;x++){
         color c=colData.colors[x];
         char label=' ';

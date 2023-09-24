@@ -458,7 +458,7 @@ HISTORIQUE
       l'étudiant a souhaité travailler sur le caractère convivial du
       projet, aussi bien pour les utilisateurs que pour les développeurs.
       Cela se manifeste par la création d'un dépôt du code source (lien
-      en haut du manuel) avec de nombreux fichiers, des procédures
+      en haut du manuel) découpé en de nombreux fichiers, des procédures
       automatisées pour la compilation, le débogage et l'installation, du
       travail sur l'interactivité du programme et l'amélioration du
       format de l'aide. En outre, quelques nouveaux algorithmes de
@@ -529,8 +529,10 @@ HISTORIQUE
 
       Options diverses :
       • Nouvelles options : [[``-chrono``]], [[``-chrono-reset``]],
-        [[``-discard``]], [[``-dup``]], [[``-forget-ids``]], [[``-gen[c]``]],
-        [[``-id``]], [[``-n-times``]], [[``-print``]], [[``-quit``]].
+        [[``-discard``]], [[``-dup``]], [[``-dup-group``]],
+        [[``-forget-ids``]], [[``-gen[c]``]], [[``-group``]], [[``-group-n``]],
+        [[``-id``]], [[``-n-times``]], [[``-print``]], [[``-quit``]],
+        [[``-shift-ids``]], [[``-ungroup``]].
       • Restauration des options [[``-star``]] et [[``-apex``]] désactivées
         depuis la [[v4.5]].
       • Suppression de l'option ``-shift`` (rendue obsolète par ''sum*'' et

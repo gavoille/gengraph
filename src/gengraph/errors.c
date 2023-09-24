@@ -69,8 +69,6 @@ void Error(int errorCode, ...)
     [GGERR_QUERY_STACK_FULL] =
       "cette version de l'application ne prend pas en charge l'empilement de plus de %d requêtes de graphes ou groupes "
       "(dépassement avec le paramètre n° %d « ``%s`` »).",
-    [GGERR_PALETTE_TOO_LONG] =
-      "nombre de couleurs dans la palette trop important.",
     [GGERR_ARITHMETIC_OVERFLOW] =
       "dépassement arithmétique.",
     [GGERR_INVALID_FUNCTION_CODE] =

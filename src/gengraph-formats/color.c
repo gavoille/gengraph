@@ -1,6 +1,5 @@
 #include "color.h"
 #include "internal.h"
-#include <gengraph-cli/settings.h>
 #include <gengraph/util/misc.h>
 #include <gengraph/util/sort.h>
 #include <gengraph/algos/algos.h>
@@ -100,31 +99,26 @@ static color* GradColor(color const* T, int n, int m)
 
 color_data GetColorData(void)
 {
-  if((SETT.vColor&~VCOLOR_PAL)==0 || GRAPH.NF<=0) return (color_data){};
+  if((COLOR.vColor==VCOLOR_NONE && !COLOR.list) || GRAPH.NF<=0) return (color_data){};
 
-  color palette[ARRAY_SIZE(COLOR.paramPal)];
-  int npal;
-  if((SETT.vColor&VCOLOR_PAL)==0){
+  int npal = strlen(COLOR.pal != NULL ? COLOR.pal : COLOR.chars);
+  color palette[max(2, npal)];
+  if(COLOR.pal==NULL){
     memcpy(palette,COLOR.rgb,sizeof(COLOR.rgb));
-    npal=ARRAY_SIZE(COLOR.rgb);
   }else{ // option "pal" on initialise la palette
-    npal=strlen(COLOR.paramPal);
-    if(npal==1) { // COLOR.paramPal="x" ==> COLOR.paramPal="xx"
-      COLOR.paramPal[1]=COLOR.paramPal[0];
-      COLOR.paramPal[npal=2]='\0';
-    }
     int z=0; // prochaine entrée libre dans la palette
     for(int y=0;y<npal;y++){
-      cstring col=strchr(COLOR.chars,COLOR.paramPal[y]); // x=index de la couleur
+      cstring col=strchr(COLOR.chars,COLOR.pal[y]); // x=index de la couleur
       if(col!=NULL) palette[z++]=COLOR.rgb[col-COLOR.chars]; // on a trouvé la couleur
     }
-    if(z<2){ palette[0]=palette[1]=(color){}; npal=2; } // si pas trouvé au moins 2 couleurs
-    else npal=z; // npal=nb de couleurs trouvées
+    if(z<1) palette[0]=palette[1]=(color){}; // au moins 2 couleurs
+    else if(z<2) palette[1]=palette[0];
+    npal=max(2,z); // npal=nb de couleurs trouvées
   }
 
   int *D;
   int y; // nb de couleurs
-  switch(SETT.vColor&VCOLOR_FUNCS){
+  switch(COLOR.vColor){
   case VCOLOR_DEGM:{
     int *T=Prune(GRAPH.GF,NULL,0);
     D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
@@ -139,15 +133,15 @@ color_data GetColorData(void)
     free(T); // on n'a plus besoin de T
   } break;
   case VCOLOR_KCOLOR:{
-    y=COLOR.paramK;
+    y=COLOR.k;
     D=kColor(GRAPH.GF,y);
     if(D==NULL){ ALLOC0(D,GRAPH.NF); y=1; } // pas trouvé -> une seule couleur
   } break;
-  default:{ // si 1="deg" ou 2="degr", ou bien 10="list" et aucune fonction
+  default:{ // VCOLOR_DEG ou VCOLOR_DEGM, ou bien VCOLOR_LIST et aucune fonction
     struct deg_info info=ScanINC();
     y=info.maxDeg-info.minDeg+1; // y=nb a priori de couleurs nécessaires
     ALLOCZ(D,GRAPH.NF,GRAPH.INC[GRAPH.VF[_i]]-info.minDeg);
-    if((SETT.vColor&VCOLOR_FUNCS)==VCOLOR_DEGR){
+    if(COLOR.vColor==VCOLOR_DEGR){
       int *R=SortInt(D,NULL,GRAPH.NF,0,&y,SORT_INC_RANK);
       // après SortInt(), y=nb de degrés différents
       free(D);
