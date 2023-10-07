@@ -34,15 +34,15 @@ int graphop_accessible(query * Q)
     int * vMap;
   };
 
-  query * subQ = Q->Qparam[0];
+  query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
   case QUERY_INIT: {
     if (graphopaux(Q) != 0) return 1;
-    int k = Q->param[0];
+    int k = Q->param.i[0];
     for (int pi = 1; pi <= k; ++pi) {
-      if (Q->param[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param[0]);
-      if (Q->param[pi] >= subQ->n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+      if (Q->param.i[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param.i[0]);
+      if (Q->param.i[pi] >= subQ->n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
     if (QueryCall(subQ, GRAPH) != 0) {
       if (Q->error != GGERR_NOTHING) return 1;
@@ -51,7 +51,7 @@ int graphop_accessible(query * Q)
     if (!Q->directed) MakeGraphSym(subQ->G);
     NALLOC0(bool, acc, subQ->n);
     for (int pi = 1; pi <= k; ++pi) {
-      MarkAllAccessible(subQ->G, acc, Q->param[pi]);
+      MarkAllAccessible(subQ->G, acc, Q->param.i[pi]);
     }
     NALLOC(int, vMap, subQ->n);
     Q->n = 0;
@@ -84,7 +84,7 @@ int graphop_accessible(query * Q)
 
 int graphop_maincc(query * Q)
 {
-  query * subQ = Q->Qparam[0];
+  query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
   case QUERY_INIT: {
@@ -173,19 +173,19 @@ int graphop_maincc(query * Q)
 
 int graphgroup_cc(query * Q)
 {
-  query * subQ = Q->Qparam[0];
+  query * subQ = Q->param.Q[0];
   graph * G = subQ->G;
   if (G == NULL) FatalError(GGERR_GEN_REQUIRED, Q->gName);
   if (G->n <= 0) {
     free_query(subQ);
-    Q->QparamLen = 0;
-    free(Q->Qparam), Q->Qparam = NULL;
+    Q->param.QLen = 0;
+    free(Q->param.Q), Q->param.Q = NULL;
     return 0;
   }
   MakeGraphSym(G);
   param_dfs * data = dfs(G, 0, NULL);
-  Q->QparamLen = data->nc;
-  REALLOC(Q->Qparam, data->nc);
+  Q->param.QLen = data->nc;
+  REALLOC(Q->param.Q, data->nc);
   NALLOC0(int, ccSize, data->nc);
   for (int i = 0; i < G->n; ++i) {
     ++ccSize[data->C[i]];
@@ -201,7 +201,7 @@ int graphgroup_cc(query * Q)
     ++ccSize[cc];
   }
   for (int i = 0; i < data->nc; ++i) {
-    query * newQ = Q->Qparam[i] = new_query();
+    query * newQ = Q->param.Q[i] = new_query();
     newQ->adj = &loaded;
     newQ->gName = subQ->gName;
     newQ->directed = subQ->directed;

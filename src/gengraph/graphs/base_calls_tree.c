@@ -120,7 +120,7 @@ int tree_fibo(query* Q)
     return 0;
 
   case QUERY_INIT:;
-    int const n=Q->param[0];
+    int const n=Q->param.i[0];
     if(n<0) RET_n(0);
     Q->k=-3; // pour adjacency_rep()
     tree_fibo_rec(Q,-1,0); // initialisation
@@ -213,8 +213,8 @@ int tree_part(query* Q)
 
   case QUERY_INIT:
     if(Q->variant.i<0||Q->variant.i>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant.i);
-    int const n=Q->param[0];
-    int const k=Q->param[1];
+    int const n=Q->param.i[0];
+    int const k=Q->param.i[1];
     if(n<=0||k<=0||k>n) RET_n(0);
     Q->k=-4; // pour adjacency_rep()
     tree_part_rec(Q,-1,0,0); // initialisation
@@ -288,8 +288,8 @@ int tree_binom(query* Q)
 
   case QUERY_INIT:
     if(Q->variant.i<0||Q->variant.i>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant.i);
-    int const n=Q->param[0];
-    int const k=Q->param[1];
+    int const n=Q->param.i[0];
+    int const k=Q->param.i[1];
     if(n<1||k<0||k>n) RET_n(0);
     Q->k=-4; // pour adjacency_rep()
     tree_binom_rec(Q,-1,0,0); // initialisation

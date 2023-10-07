@@ -24,11 +24,11 @@ typedef struct {
   adjacency_t * adjFct;
 
   int prmType; // type de l'énumération ci-dessus
-  int nbQueries; // nombre de requêtes précédentes à mettre dans Q->Qparam
+  int nbQueries; // nombre de requêtes précédentes à mettre dans Q->param.Q
   query * * Qarray; // liste de requêtes à absorber, pouvant se substituer à la pile
-  int nbFixedInts; int * iParams; // valeurs fixes déterminées par une liste entre parenthèses « (1, 2, 3, ...) » pour Q->param
-  int nbUserInts, userIntsFirstIndex; // nombre d'entiers à prendre sur la ligne de commande, et leur position dans Q->param
-  int nbFloats; double * dParams; // valeurs fixes fournies par « D_PARAMS(1.2, 3.4, ...) » pour Q->dparam
+  int nbFixedInts; int * iParams; // valeurs fixes déterminées par une liste entre parenthèses « (1, 2, 3, ...) » pour Q->param.i
+  int nbUserInts, userIntsFirstIndex; // nombre d'entiers à prendre sur la ligne de commande, et leur position dans Q->param.i
+  int nbFloats; double * dParams; // valeurs fixes fournies par « D_PARAMS(1.2, 3.4, ...) » pour Q->param.d
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
   bool directed, not, pos;
@@ -47,16 +47,16 @@ typedef struct {
 
 static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
 {
-  REALLOC(Q->Qparam, Q->QparamLen + n);
+  REALLOC(Q->param.Q, Q->param.QLen + n);
   for (int i = 0; i < n; ++i) {
     query * subQ = Qarray[i];
-    Q->Qparam[Q->QparamLen + i] = subQ;
+    Q->param.Q[Q->param.QLen + i] = subQ;
     if (subQ->not || subQ->permute || subQ->dele != 0. || subQ->delv != 0. || subQ->delv_n != 0 || subQ->redirect != 0. ||
         subQ->star != 0 || subQ->apex != 0) {
       CustomWarning("le graphe « %s » absorbé a au moins une option ignorée.", subQ->gName);
     }
   }
-  Q->QparamLen += n;
+  Q->param.QLen += n;
 }
 
 
@@ -66,13 +66,17 @@ static query * PutGraphConfig(GraphConfig conf)
   query * Q = new_query();
 
   Q->adj = conf.adjFct;
+  Q->param.iLen = conf.nbFixedInts + conf.nbUserInts;
+  ALLOC(Q->param.i, Q->param.iLen);
   if (conf.nbFixedInts > 0) {
-    memcpy(Q->param, conf.iParams, conf.userIntsFirstIndex * sizeof(*Q->param));
-    memcpy(Q->param + conf.userIntsFirstIndex + conf.nbUserInts, conf.iParams + conf.userIntsFirstIndex,
-      (conf.nbFixedInts - conf.userIntsFirstIndex) * sizeof(*Q->param));
+    memcpy(Q->param.i, conf.iParams, conf.userIntsFirstIndex * sizeof(*Q->param.i));
+    memcpy(Q->param.i + conf.userIntsFirstIndex + conf.nbUserInts, conf.iParams + conf.userIntsFirstIndex,
+      (conf.nbFixedInts - conf.userIntsFirstIndex) * sizeof(*Q->param.i));
   }
   if (conf.nbFloats > 0) {
-    memcpy(Q->dparam, conf.dParams, sizeof(*Q->dparam) * conf.nbFloats);
+    Q->param.dLen = conf.nbFloats;
+    ALLOC(Q->param.d, Q->param.dLen);
+    memcpy(Q->param.d, conf.dParams, sizeof(*Q->param.d) * conf.nbFloats);
   }
   if (conf.nbQueries > 0) {
     if (conf.Qarray == NULL) {
@@ -87,27 +91,35 @@ static query * PutGraphConfig(GraphConfig conf)
     }
   }
 
+  int endUserParams = conf.userIntsFirstIndex + conf.nbUserInts;
+  for (int paramNum = conf.userIntsFirstIndex; paramNum < endUserParams; ++paramNum) {
+    NextArg("entier", "%d", &Q->param.i[paramNum]);
+  }
+
   switch (conf.prmType) {
   case PARAMS_USERINTS: { // "n p_1 ... p_n ."
     int k = ARGS.argi;
     while (!streq(NextArg("."), "."));
-    int n = ARGS.argi - 1 - k;
-    if (1 + n > PARMAX) REALLOC(Q->param, Q->paramLen = 1 + n);
-    Q->param[0] = n;
+    int n = ARGS.argi - 1 - k, s = Q->param.iLen;
+    Q->param.iLen += 1 + n;
+    REALLOC(Q->param.i, Q->param.iLen);
+    Q->param.i[s] = n;
     ARGS.argi = k;
     for (int t = 1; t <= n; ++t) {
-      NextArg("entier_i", "%d", &Q->param[t]);
+      NextArg("entier_i", "%d", &Q->param.i[s + t]);
     }
     NextArg(".");
   } break;
   case PARAMS_HYPERCUBE: {
     int d; NextArg("d", "%d", &d);
-    if (d + 1 > PARMAX) REALLOC(Q->param, Q->paramLen = d + 1);
-    Q->param[0] = d;
-    for (int k = 1; k <= d; ++k) Q->param[k] = 2;
+    int s = Q->param.iLen;
+    Q->param.iLen += d + 1;
+    REALLOC(Q->param.i, Q->param.iLen);
+    Q->param.i[s] = d;
+    for (int k = 1; k <= d; ++k) Q->param.i[s + k] = 2;
   } break;
   case PARAMS_LOAD:
-    Q->sparam = strdup(NextArg("fichier"));
+    Q->param.s = strdup(NextArg("fichier"));
     Q->loop = 1;
     break;
   case PARAMS_GROUP: {
@@ -115,12 +127,6 @@ static query * PutGraphConfig(GraphConfig conf)
     PutQueriesInQuery(Q, nbQ, QSTACK.stack + firstQ);
     PopQStackGroup();
   } break;
-  default: {
-    int endUserParams = conf.userIntsFirstIndex + conf.nbUserInts;
-    for (int paramNum = conf.userIntsFirstIndex; paramNum < endUserParams; ++paramNum) {
-      NextArg("entier", "%d", &Q->param[paramNum]);
-    }
-  }
   }
 
   if (conf.not) {
@@ -189,8 +195,9 @@ alk2Done: ;
 
   query * Q = new_query();
   Q->adj = alkane;
-  Q->param[0] = typeVal;
-  Q->param[1] = nbAtoms;
+  ALLOC(Q->param.i, Q->param.iLen = 2);
+  Q->param.i[0] = typeVal;
+  Q->param.i[1] = nbAtoms;
   SETT.label = 1;
   return Q;
 }
@@ -269,13 +276,13 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(bull, ())
   GRAPH_CONF(harborth, ())
   GRAPH_CONF(doily, ())
-  GRAPH_CONF(schlafli, ())
+  GRAPH_CONF(schlafli, (I_PARAMS(5, 8, 2, 3, 6, -1, 0)))
   /*GRAPH_CONF(ngon2, (.pos = true), {
-      Q->sparam = strdup(NextArg("s"));
-      Q->param[0] = strlen(Q->sparam) / 2 + 1;
-      int t = Q->param[0] + 1;
-      if (t > PARMAX) REALLOC(Q->param, Q->paramLen = t);
-      for (int k = 1; k <= Q->param[0]; ++k) NextArg("l_i", "%d", &Q->param[k]);
+      Q->param.s = strdup(NextArg("s"));
+      int t = strlen(Q->param.s) / 2 + 1;
+      REALLOC(Q->param.i, Q->param.iLen = t + 1);
+      Q->param.i[0] = t;
+      for (int k = 1; k <= t; ++k) NextArg("l_i", "%d", &Q->param.i[k]);
     })*/
     // 1
   GRAPH_CONF(prime, (I_PARAMS(), 1))
@@ -316,12 +323,12 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(tree_fibo, (I_PARAMS(), 1, .directed = true))
   GRAPH_CONF(caterpillar, (I_PARAMS(), 1))
   GRAPH_CONF_2(deltohedron, trapezohedron, (I_PARAMS(), 1), {
-      Q->param[0] /= 2;
+      Q->param.i[0] /= 2;
     })
-  GRAPH_CONF(udg, (I_PARAMS(), 1, .pos = true), {
-      NextArg("r", "%lf", &Q->dparam[0]);
-      if (Q->dparam[0] < 0.) {
-        Q->dparam[0] = sqrt(log(Q->param[0]) / Q->param[0]);
+  GRAPH_CONF(udg, (I_PARAMS(), 1, D_PARAMS(0.), .pos = true), {
+      NextArg("r", "%lf", &Q->param.d[0]);
+      if (Q->param.d[0] < 0.) {
+        Q->param.d[0] = sqrt(log(Q->param.i[0]) / Q->param.i[0]);
         /* Seuil théorique rc (cf. [EMY07], Theorem 6 avec d=p=2) :
            pour n=10,    rc=0.4798
            pour n=100,   rc=0.2145
@@ -329,8 +336,8 @@ query * ParseGraphArgs(void)
            pour n=10000, rc=0.03034 */
       }
     })
-  GRAPH_CONF(rplg, (I_PARAMS(), 1), {
-      NextArg("t", "%lf", &Q->dparam[0]);
+  GRAPH_CONF(rplg, (I_PARAMS(), 1, D_PARAMS(0.)), {
+      NextArg("t", "%lf", &Q->param.d[0]);
     })
     // 2
   GRAPH_CONF(arboricity, (I_PARAMS(), 2))
@@ -362,22 +369,22 @@ query * ParseGraphArgs(void)
       }
     })
   GRAPH_CONF(tree_binom, (I_PARAMS(), 2, .directed = true))
-  GRAPH_CONF(squashed, (I_PARAMS(), 2), {
-      NextArg("p", "%lf", &Q->dparam[0]);
-      if (Q->dparam[0] < 0) Q->dparam[0] = 1. / 3.; // proba par défaut
-      CheckProba(Q->dparam[0]);
+  GRAPH_CONF(squashed, (I_PARAMS(), 2, D_PARAMS(0.)), {
+      NextArg("p", "%lf", &Q->param.d[0]);
+      if (Q->param.d[0] < 0) Q->param.d[0] = 1. / 3.; // proba par défaut
+      CheckProba(Q->param.d[0]);
     })
-  GRAPH_CONF(rig, (I_PARAMS(), 2), {
-      Q->param[0] = max(1, Q->param[0]); // n>0
-      Q->param[1] = max(1, Q->param[1]); // k>0
-      NextArg("p", "%lf", &Q->dparam[0]);
-      if (Q->dparam[0] < 0) {
-        Q->dparam[0] = log((double)Q->param[0]) / Q->param[1];
-        if (Q->param[1] > Q->param[0]) {
-          Q->dparam[0] = sqrt(Q->dparam[0] / Q->param[0]);
+  GRAPH_CONF(rig, (I_PARAMS(), 2, D_PARAMS(0.)), {
+      Q->param.i[0] = max(1, Q->param.i[0]); // n>0
+      Q->param.i[1] = max(1, Q->param.i[1]); // k>0
+      NextArg("p", "%lf", &Q->param.d[0]);
+      if (Q->param.d[0] < 0) {
+        Q->param.d[0] = log((double)Q->param.i[0]) / Q->param.i[1];
+        if (Q->param.i[1] > Q->param.i[0]) {
+          Q->param.d[0] = sqrt(Q->param.d[0] / Q->param.i[0]);
         }
       }
-      CheckProba(Q->dparam[0]);
+      CheckProba(Q->param.d[0]);
     })
     // 3
   GRAPH_CONF(sat, (I_PARAMS(), 3))
@@ -397,14 +404,14 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(wdisd, wpsl, (I_PARAMS(5), 3, .pos = true))
   GRAPH_ALIAS(udis,  wpsl, (I_PARAMS(6), 3, .pos = true))
   GRAPH_ALIAS(udisd, wpsl, (I_PARAMS(7), 3, .pos = true))
-  GRAPH_CONF(thetagone, (I_PARAMS(), 3, .pos = true), {
-      NextArg("w", "%lf", &Q->dparam[0]);
-      CheckProba(Q->dparam[0]);
+  GRAPH_CONF(thetagone, (I_PARAMS(), 3, D_PARAMS(0.), .pos = true), {
+      NextArg("w", "%lf", &Q->param.d[0]);
+      CheckProba(Q->param.d[0]);
     })
   GRAPH_CONF(rlt, (I_PARAMS(), 3, .XYtype = XY_MESH), {
       SETT.round = 0;
-      SETT.Ymesh = Q->param[0]; // nb de colonnes
-      SETT.Xmesh = Q->param[1]; // nb de lignes
+      SETT.Ymesh = Q->param.i[0]; // nb de colonnes
+      SETT.Xmesh = Q->param.i[1]; // nb de lignes
     })
     // 4
   GRAPH_CONF(ringarytree, (I_PARAMS(), 4))
@@ -417,7 +424,9 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(cage, (PARAMS_USERINTS))
   GRAPH_CONF(bdrg, (PARAMS_USERINTS))
   GRAPH_CONF(fdrg, (PARAMS_USERINTS))
-  GRAPH_CONF(ggosset, (PARAMS_USERINTS))
+  GRAPH_CONF(ggosset, (PARAMS_USERINTS, I_PARAMS(0)), {
+      memmove(Q->param.i, Q->param.i + 1, (Q->param.iLen - 1) * sizeof(*Q->param.i));
+    })
   GRAPH_CONF(rectree, (PARAMS_USERINTS))
   GRAPH_CONF(rpartite, (PARAMS_USERINTS))
   GRAPH_CONF(aqua, (PARAMS_USERINTS, .directed = true))
@@ -427,35 +436,35 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(clebsch, (PARAMS_HYPERCUBE))
 
   // Graphes composés
-  GRAPH_ALIAS(theta, thetagone, (I_PARAMS(3), 1, .pos = true), {
-      NextArg("k", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
-      Q->dparam[0] = 6. / Q->param[2];
+  GRAPH_ALIAS(theta, thetagone, (I_PARAMS(3, 0), 1, D_PARAMS(0.), .pos = true), {
+      NextArg("k", "%d", &Q->param.i[2]); Q->param.i[2] = max(1, Q->param.i[2]);
+      Q->param.d[0] = 6. / Q->param.i[2];
     })
-  GRAPH_ALIAS(dtheta, thetagone, (I_PARAMS(3), 1, .pos = true), {
-      NextArg("k", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
-      Q->dparam[0] = 3. / Q->param[2];
+  GRAPH_ALIAS(dtheta, thetagone, (I_PARAMS(3, 0), 1, D_PARAMS(0.), .pos = true), {
+      NextArg("k", "%d", &Q->param.i[2]); Q->param.i[2] = max(1, Q->param.i[2]);
+      Q->param.d[0] = 3. / Q->param.i[2];
     })
-  GRAPH_ALIAS(yao, thetagone, (I_PARAMS(0), 1, .pos = true), {
-      NextArg("k", "%d", &Q->param[2]); Q->param[2] = max(1, Q->param[2]);
-      Q->dparam[0] = 2. / Q->param[2];
+  GRAPH_ALIAS(yao, thetagone, (I_PARAMS(0, 0), 1, D_PARAMS(0.), .pos = true), {
+      NextArg("k", "%d", &Q->param.i[2]); Q->param.i[2] = max(1, Q->param.i[2]);
+      Q->param.d[0] = 2. / Q->param.i[2];
     })
   GRAPH_ALIAS(path, grid, (I_PARAMS(1), 1, 1))
   GRAPH_ALIAS(torus, grid, (I_PARAMS(2), 2, 1), {
-      Q->param[1] *= -1;
-      Q->param[2] *= -1;
+      Q->param.i[1] *= -1;
+      Q->param.i[2] *= -1;
     })
   GRAPH_ALIAS(mesh, grid, (I_PARAMS(2), 2, 1))
-  GRAPH_ALIAS(mobius, ring, (I_PARAMS(3, 1), 1, 1), {
-      Q->param[3] = Q->param[1] / 2;
+  GRAPH_ALIAS(mobius, ring, (I_PARAMS(3, 1, 0), 1, 1), {
+      Q->param.i[3] = Q->param.i[1] / 2;
     })
   GRAPH_ALIAS(ladder, grid, (I_PARAMS(0, 2), 1, 2))
-  GRAPH_ALIAS(johnson, kneser, (I_PARAMS(), 2, .not = true), {
-      Q->param[2] = Q->param[1] - 2;
+  GRAPH_ALIAS(johnson, kneser, (I_PARAMS(0), 2, .not = true), {
+      Q->param.i[2] = Q->param.i[1] - 2;
     })
   GRAPH_ALIAS(odd, kneser, (I_PARAMS([2] = 0)), {
       int n; NextArg("n", "%d", &n);
-      Q->param[0] = 2 * n - 1;
-      Q->param[1] = n - 1;
+      Q->param.i[0] = 2 * n - 1;
+      Q->param.i[1] = n - 1;
     })
   GRAPH_ALIAS(star, rpartite, (I_PARAMS(2, 1), 1, 2))
   GRAPH_ALIAS(bipartite, rpartite, (I_PARAMS(2), 2, 1))
@@ -471,50 +480,48 @@ query * ParseGraphArgs(void)
       Q = PutGraphConfig(&graphop_del_e, QUERIES(Q), D_PARAMS(1. - p));
     })
   GRAPH_ALIAS(cylinder, grid, (I_PARAMS(2), 2, 1), {
-      Q->param[2] *= -1;
+      Q->param.i[2] *= -1;
     })
   GRAPH_ALIAS(sunflower, cage, (I_PARAMS(3, 2, 0), 1, 1), {
-      Q->param[1] *= 2;
+      Q->param.i[1] *= 2;
     })
   GRAPH_ALIAS(wheel, ringarytree, (I_PARAMS(1, 0, 2), 1, 2))
-  GRAPH_ALIAS_2(tadpole, dragon, barbell, (I_PARAMS([1] = 1)), {
-      NextArg("n", "%d", &Q->param[0]); Q->param[0] *= -1;
-      NextArg("p", "%d", &Q->param[2]);
+  GRAPH_ALIAS_2(tadpole, dragon, barbell, (I_PARAMS(0, 1, 0)), {
+      NextArg("n", "%d", &Q->param.i[0]); Q->param.i[0] *= -1;
+      NextArg("p", "%d", &Q->param.i[2]);
     })
   GRAPH_ALIAS(pan, barbell, (I_PARAMS(1, 1), 1), {
-      Q->param[0] *= -1;
+      Q->param.i[0] *= -1;
     })
   GRAPH_ALIAS(web, ringarytree, (I_PARAMS([1] = 1, [3] = 2)), {
-      NextArg("n", "%d", &Q->param[2]);
-      NextArg("r", "%d", &Q->param[0]);
+      NextArg("n", "%d", &Q->param.i[2]);
+      NextArg("r", "%d", &Q->param.i[0]);
     })
-  GRAPH_ALIAS(percolation, udg, (D_PARAMS(1.), .pos = true, .XYtype = XY_MESH), {
+  GRAPH_ALIAS(percolation, udg, (I_PARAMS(0), D_PARAMS(1.), .pos = true, .XYtype = XY_MESH), {
       SETT.round = 0;
       NextArg("a", "%d", &SETT.Xmesh);
       NextArg("b", "%d", &SETT.Ymesh);
-      Q->param[0] = SETT.Xmesh * SETT.Ymesh; // nombre de sommets
+      Q->param.i[0] = SETT.Xmesh * SETT.Ymesh; // nombre de sommets
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
       Q = PutGraphConfig(&graphop_del_e, QUERIES(Q), D_PARAMS(1. - p));
       Q->norm = NORM_L1;
     })
-  GRAPH_ALIAS(hudg, udg, (I_PARAMS(), 1, .pos = true, .XYtype = XY_HYPER), { // paramétrage à revoir
-      NextArg("r", "%lf", &Q->dparam[0]);
-      SETT.XYpower = Q->dparam[0];
+  GRAPH_ALIAS(hudg, udg, (I_PARAMS(), 1, D_PARAMS(0.), .pos = true, .XYtype = XY_HYPER), { // paramétrage à revoir
+      NextArg("r", "%lf", &Q->param.d[0]);
+      SETT.XYpower = Q->param.d[0];
       Q->norm = NORM_HYPER;
     })
   GRAPH_ALIAS(plrg, bdrg, (), {
       int n; NextArg("n", "%d", &n);
       double t; NextArg("t", "%lf", &t);
-      free(Q->param);
-      Q->param = power_law_seq(n, t, NULL);
-      if (Q->param == NULL) {
+      Q->param.i = power_law_seq(n, t, NULL);
+      if (Q->param.i == NULL) {
         cstring prevArg = ARGS.argv[ARGS.argi - 1];
         char vals[strlen(prevArg) + strlen(ARGS.cur) + 2];
         sprintf(vals, "%s %s", prevArg, ARGS.cur);
         FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, vals, "n t");
       }
-      if (Q->param[0] + 1 < PARMAX) REALLOC(Q->param, PARMAX);
     })
   GRAPH_ALIAS(cubic, fdrg, (I_PARAMS(2, 3), 1, 1))
   GRAPH_ALIAS(regular, fdrg, (I_PARAMS(2), 2, 1))
@@ -667,9 +674,9 @@ query * ParseGraphArgs(void)
   #define GRAPH_FCT(adjFct) graphop_##adjFct
   GRAPH_CONF(not, (.nbQueries = 1))
   GRAPH_ALIAS(not-wl, not_wl, (.nbQueries = 1))
-  GRAPH_ALIAS(del-e, del_e, (.nbQueries = 1), {
-      NextArg("p", "%lf", &Q->dparam[0]);
-      CheckProba(Q->dparam[0]);
+  GRAPH_ALIAS(del-e, del_e, (.nbQueries = 1, D_PARAMS(0.)), {
+      NextArg("p", "%lf", &Q->param.d[0]);
+      CheckProba(Q->param.d[0]);
     })
   GRAPH_CONF(half, (.directed = true, .nbQueries = 1))
   GRAPH_CONF(transpose, (.directed = true, .nbQueries = 1))

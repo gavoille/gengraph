@@ -2,7 +2,8 @@
 #define GENGRAPH_GRAPHS_GRAPHS_H
 
 
-#include "common.h"
+#include "../query.h"
+#include "decl.h"
 
 
 /*

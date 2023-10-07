@@ -1,0 +1,55 @@
+#include "common.h"
+#include "../algos/algos.h"
+
+
+int loaded(query * Q)
+/* À utiliser lorsque le graphe est déjà chargé dans Q->G. */
+{
+  struct optim {
+    struct loaded_optim optim;
+  };
+
+  switch (Q->code) {
+  case QUERY_INIT: {
+    assert(Q->G != NULL);
+    SortGraphIfNeeded(Q->G); // pour optimisation de QUERY_ADJ
+    if (Q->data == NULL) { // les fonctions d'adjacence utilisant loaded() peuvent avoir leur propre « optim »
+      INIT_OPTIM();
+    }
+    RET_n(Q->G->n);
+  }
+
+  case QUERY_ADJ: {
+    struct loaded_optim * optim = Q->data;
+    register int i = Q->i, j = Q->j;
+    if (optim->prevI < i) {
+      *optim = (struct loaded_optim){ i }; // changement de sommet, remise de curN à zéro
+    } else if (optim->prevI > i) {
+      goto not_in_order;
+    }
+    int curN = optim->curN;
+    if ((curN > 0 && Q->G->L[i][curN - 1] >= j) || (curN < Q->G->d[i] && Q->G->L[i][curN] + 1 < j)) {
+      goto not_in_order;
+    }
+    while (curN < Q->G->d[i] && Q->G->L[i][curN] < j) {
+      ++curN; // exécuté au plus une fois, sauf pour les arêtes parallèles
+    }
+    optim->curN = curN;
+    RET_a(curN < Q->G->d[i] && Q->G->L[i][curN] == j);
+
+  not_in_order:
+    // zut, les adjacences ne sont pas demandées dans l'ordre, on n'a plus qu'à faire une recherche dichotomique
+    RET_a(
+      // si le graphe est symétrique, on cherche dans la liste d'adjacence la plus courte
+      Q->G->sym && Q->G->d[i] > Q->G->d[j] ?
+        GraphHasArc(Q->G, j, i) : GraphHasArc(Q->G, i, j)
+    );
+  }
+
+  case QUERY_GRAPH:
+  case QUERY_END:
+    return 0;
+  }
+
+  return 1;
+}

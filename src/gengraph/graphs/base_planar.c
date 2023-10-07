@@ -4,8 +4,7 @@
 
 int planar(query* Q)
 /*
-  Q->rep[u][0..1] = représentation implicite de u, ses au plus deux
-  pères.
+  Q->rep[u][0..1] = représentation implicite de u, ses pères (au plus deux).
 */
 {
   switch(Q->code){
@@ -21,9 +20,9 @@ int planar(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:;
-    int n=Q->param[0]; // n=nombre de faces
-    int f=Q->param[1]; // f=taille maximum des faces internes
-    int d=Q->param[2]; // d=degré des sommets internes
+    int n=Q->param.i[0]; // n=nombre de faces
+    int f=Q->param.i[1]; // f=taille maximum des faces internes
+    int d=Q->param.i[2]; // d=degré des sommets internes
     int const w=(f<0); // w=vrai ssi face de taille au plus |f|
 
     f=abs(f);

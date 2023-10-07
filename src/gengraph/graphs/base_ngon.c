@@ -13,9 +13,9 @@ int ngon(query* Q)
   - bit-3 (x&8): asymétrie
 */
 {
-  int const p=Q->param[0];
-  int c=Q->param[1];
-  int const x=Q->param[2];
+  int const p=Q->param.i[0];
+  int c=Q->param.i[1];
+  int const x=Q->param.i[2];
 
   switch(Q->code){
 
@@ -147,9 +147,9 @@ int ngon2(query* Q)
   Utilise i<j.
 
   paramètres:
-  Q->param[0] = s = nombre de segments, ex: 3
-  Q->sparam = mot binaire de longueur 2(s-1), ex: "1100"
-  Q->param[i] = nombre d'arêtes du segment entre les points C_{i-1} et C_i, i=1..s
+  Q->param.i[0] = s = nombre de segments, ex: 3
+  Q->param.s = mot binaire de longueur 2(s-1), ex: "1100"
+  Q->param.i[i] = nombre d'arêtes du segment entre les points C_{i-1} et C_i, i=1..s
     si >=0, étoile dans le segment i depuis C_{i-1}
     sinon, étoile dans le segment i depuis C_i
 
@@ -157,7 +157,7 @@ int ngon2(query* Q)
   et B=C_s.
 */
 {
-  int const s=Q->param[0];
+  int const s=Q->param.i[0];
   int i,p;
 
   switch(Q->code){
@@ -167,7 +167,7 @@ int ngon2(query* Q)
 
   case QUERY_INIT:
     p=0;
-    for(i=1;i<=s;i++) p += Q->param[i];
+    for(i=1;i<=s;i++) p += Q->param.i[i];
     SET_n(3*p);
 
     // donne des coordonnées aux points

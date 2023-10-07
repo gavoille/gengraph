@@ -6,18 +6,18 @@
 int ggosset(query* Q)
 /*
   ggosset p d_1 v_1 ... d_k v_k
-  Q->param[0..2k+2[ = 2k+1 p d_1 v_1 ... d_k v_k d
+  Q->param.i[0..2k+2[ = 2k+1 p d_1 v_1 ... d_k v_k d
 
-  On ajoute un dernier paramètre Q->param[2+2*k]=d_1+...+d_k pour
+  On ajoute un dernier paramètre Q->param.i[2+2*k]=d_1+...+d_k pour
   accélérer le test d'adjacence. Attention! l'ajout de ce paramètre
-  pourrait ne pas tenir dans le tableau Q->param.
+  pourrait ne pas tenir dans le tableau Q->param.i.
 
   Les sommets sont toutes les permutations différentes du vecteur
   d'entiers (v_1,..,v_1, ..., v_k,..,v_k) et de son opposé
   (-v_1,..,-v_1, ..., -v_k,..,-v_k) telles que le nombre de valeurs
-  v_t est d_t. On pose Q->rep[i] = vecteur du sommet i qui est de
+  v_t est d_t. On pose rep[i] = vecteur du sommet i qui est de
   taille d=d_1+...+d_k. On a l'arête i-j ssi le produit scalaire entre
-  Q->rep[i] et Q->rep[j] vaut p.
+  rep[i] et rep[j] vaut p.
 
   Pour calculer tous les vecteurs possibles de taille d (les sommets)
   à partir de (v_1...v_1,...,v_k...v_k) on procède comme suit (codage
@@ -35,43 +35,45 @@ int ggosset(query* Q)
 
   switch(Q->code){
 
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i],Q->param[1+Q->param[0]],",","[]",1,"%d");
+  case QUERY_NAME:{
+    d=Q->param.i[1+Q->param.i[0]];
+    int (*rep)[d]=Q->data;
+    name_vector(Q->name,rep[Q->i],Q->param.i[1+Q->param.i[0]],",","[]",1,"%d");
     return 0;
+  }
 
-  case QUERY_ADJ:
-    // calcule le produit scalaire de Q->rep[i] et Q->rep[j]
-    d=Q->param[1+Q->param[0]]; // d=sum_i d_i
-    for(p=t=0;t<d;t++) p += Q->rep[Q->i][t]*Q->rep[Q->j][t];
-    RET_a( (p==Q->param[1]) );
+  case QUERY_ADJ:{
+    // calcule le produit scalaire de rep[i] et rep[j]
+    d=Q->param.i[1+Q->param.i[0]]; // d=sum_i d_i
+    int (*rep)[d]=Q->data;
+    for(p=t=0;t<d;t++) p += rep[Q->i][t]*rep[Q->j][t];
+    RET_a( (p==Q->param.i[1]) );
+  }
 
-  case QUERY_INIT:;
-    int const k=Q->param[0]>>1;
+  case QUERY_INIT:{
+    int const k=Q->param.i[0]>>1;
     if(k<=0) RET_n(0);
 
     // calcule d=∑_i d_i pour accélérer l'adjacence
     for(d=t=0;t<k;t++){
-      p=Q->param[2+2*t]; if(p<1) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
+      p=Q->param.i[2+2*t]; if(p<1) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
       d+=p;
     }
-    Q->param[1+Q->param[0]]=d; // écrit la somme à la fin des paramètres
+    Q->param.i[1+Q->param.i[0]]=d; // écrit la somme à la fin des paramètres
 
     // calcule Q->n = 2*∏_i binomial(d-(∑_{j<i} d_i),d_i)
     m=d; Q->n=2;
     for(t=2;m>0;t += 2){
-      p=Q->param[t]; // p=d_i
+      p=Q->param.i[t]; // p=d_i
       Q->n *= Binom(m,p);
       m -= p; // m=d-sum_{j<i}d_i
     }
     TEST_n(); // fin si graphe vide
-    ALLOC2(Q->rep,Q->n,d); // vecteur de taille d représentant les sommets
+    NALLOC2B(int,rep,Q->n,d); // vecteur de taille d représentant les sommets
     NALLOC(int,P,d); // tableau intermédiaire
     ALLOC2(S,k,d); // on réserve k tableaux (sous-ensembles) de taille <= d
     for(t=0;t<k;t++) NextSet(S[t],-1,d); // initialise les sous-ensembles
-    // NB: taille |S[t]|=d_{t-1}=Q->param[2+2t] et v_{t-1}=Q->param[3+2t]
+    // NB: taille |S[t]|=d_{t-1}=Q->param.i[2+2t] et v_{t-1}=Q->param.i[3+2t]
 
     for(u=0;u<Q->n;u+=2){
       /* Pour chaque sommet u on fait:
@@ -94,7 +96,7 @@ int ggosset(query* Q)
       for(t=0;t<d;t++) P[t]=-1; // tableau vide au départ
       for(t=0;t<k;t++){ // pour chaque sous-ensemble S[t]
         m=-1;
-        z=Q->param[2+2*t]; // z=d_t
+        z=Q->param.i[2+2*t]; // z=d_t
         for(p=v=0;p<z;p++){ // on parcourt S[t]
           // mettre t dans la S[t][p]-ème case vide de P à partir de l'indice v
           // utilise le fait que dans S[t] les nombres sont croissant
@@ -115,18 +117,18 @@ int ggosset(query* Q)
 
       // Remplit rep[u] et rep[u+1] grâce au tableau P (et incrémenter u)
       for(t=0;t<d;t++){
-        v=Q->param[3+2*P[t]]; // valeur v_t à écrire
-        Q->rep[u][t]=v;
-        Q->rep[u+1][t]=-v;
+        v=Q->param.i[3+2*P[t]]; // valeur v_t à écrire
+        rep[u][t]=v;
+        rep[u+1][t]=-v;
       }
 
       // Incrémente S[0]...S[k-1] grâce à NextSet()
       t=0; // on commence avec S[0]
       m=d; // S[t] dans {0...d-2}
-      v=2; // Q->param[v] = taille de S[t]
-      while((t<k)&&(!NextSet(S[t],m,Q->param[v]))){
+      v=2; // Q->param.i[v] = taille de S[t]
+      while((t<k)&&(!NextSet(S[t],m,Q->param.i[v]))){
         t++; // si S[t] fini on passe à S[t+1]
-        m -= Q->param[v];
+        m -= Q->param.i[v];
         v += 2;
       }
       // si t=k alors on a atteint le dernier sommet
@@ -134,7 +136,9 @@ int ggosset(query* Q)
 
     free(P);
     free(S);
+    Q->data=rep;
     return 0;
+  }
   }
 
   return 1;
@@ -143,7 +147,7 @@ int ggosset(query* Q)
 
 int schlafli(query* Q)
 /*
-  Utilise ggosset() et modifie Q->param[].
+  Utilise ggosset() et modifie Q->param.i[].
 
   Sous-graphe induit par le voisinage d'un sommet du graphe de Gosset
   qui a deux fois plus de sommets. Les voisins V du sommets 0 de
@@ -171,32 +175,21 @@ int schlafli(query* Q)
   3. if(x<(b+1)*(b+2)) b--; // si on avait pris b trop grand
 */
 {
-  switch(Q->code){
+  if (Q->code==QUERY_INIT){
+    int const d=8;
+    ggosset(Q); // calcule rep[0..Q->n[, avec Q->n=56
+    int (*rep)[d]=Q->data;
 
-  case QUERY_END:
-  case QUERY_NAME:
-  case QUERY_ADJ:
-    return ggosset(Q);
-
-  case QUERY_INIT:
-    // paramètres identiques à gosset
-    Q->param[0]=5; Q->param[1]=8;
-    Q->param[2]=2; Q->param[3]=3; Q->param[4]=6; Q->param[5]=-1;
-    ggosset(Q); // calcule Q->rep[0..Q->n[, avec Q->n=56
-
-    int u,x,b;
-    for(u=0;u<27;u++){
-      x=2*u+2;
-      b=(int)(sqrt(x))-1;
+    for(int u=0;u<27;u++){
+      int x=2*u+2,
+        b=(int)sqrt(x)-1;
       if(x<(b+1)*(b+2)) b--;
       x+=(u-(b+1)*(b+2)/2)>0; // x=(2u+2)+((u-pos(b))>1) = voisin dans Gosset
-      Q->rep[u]=Q->rep[x]; // NB: u<x
+      memcpy(rep[u],rep[x],d*sizeof(*rep[u])); // NB: u<x
     }
-    // pas besoin de libérer les autres pointeurs Q->rep[26..56[ car
-    // le free() de QUERY_END ne dépend pas de Q->n
     Q->n=27;
     return 0;
-
   }
-  return 1;
+
+  return ggosset(Q);
 }

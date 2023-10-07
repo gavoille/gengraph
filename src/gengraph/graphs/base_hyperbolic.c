@@ -27,9 +27,9 @@ int hyperbolic(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:;
-    int p=Q->param[0]; // p=taille des faces
-    int k=Q->param[1]; // k=degré des sommets
-    int h=Q->param[2]; // h=nombre de niveaux
+    int p=Q->param.i[0]; // p=taille des faces
+    int k=Q->param.i[1]; // k=degré des sommets
+    int h=Q->param.i[2]; // h=nombre de niveaux
     if((p<3)||(k<2)||(h<1)) RET_n(0);
     if(k==2) h=1;
 
@@ -52,7 +52,7 @@ int hyperbolic(query* Q)
     // encore.
 
     for(c=1;c<h;c++){ // pour chaque nouveau niveau
-      t=n3+n2+n4; // total de la couche précédante
+      t=n3+n2+n4; // total de la couche précédente
       u=n3;
       PRINT(n2);
       PRINT(n3);

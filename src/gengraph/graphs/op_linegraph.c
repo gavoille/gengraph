@@ -4,7 +4,7 @@
 
 int graphop_linegraph(query * Q)
 {
-  query * subQ = Q->Qparam[0];
+  query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
   case QUERY_INIT: {

@@ -12,23 +12,24 @@ int graphop_sum(query * Q)
   case QUERY_INIT: {
     if (graphopaux(Q) != 0) return 1;
     Q->n = 0;
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      Q->n += Q->Qparam[Qnum]->n;
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      Q->n += Q->param.Q[Qnum]->n;
     }
     INIT_OPTIM();
-  } return 0;
+    return 0;
+  }
 
   case QUERY_ADJ:
   case QUERY_NAME: {
     struct optim * optim = Q->data;
     int Qnum = optim->Qnum, firstI = optim->firstI, lastI;
     if (firstI > Q->i) Qnum = firstI = 0; // si vrai, l'optimisation est inefficace
-    while ((lastI = firstI + Q->Qparam[Qnum]->n) <= Q->i) { // cherche la requête de Q->i
+    while ((lastI = firstI + Q->param.Q[Qnum]->n) <= Q->i) { // cherche la requête de Q->i
       firstI = lastI;
       ++Qnum;
     }
     *optim = (struct optim){ Qnum, firstI };
-    query * subQ = Q->Qparam[Qnum];
+    query * subQ = Q->param.Q[Qnum];
 
     if (Q->code == QUERY_ADJ) {
       if (firstI <= Q->j && Q->j < lastI) { // Q->j est dans la même requête
@@ -52,8 +53,8 @@ int graphop_sum(query * Q)
     Q->G = new_graph(Q->n);
     Q->G->sym = false;
     int i = 0; // numéro de sommet dans le graphe final
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      query * subQ = Q->Qparam[Qnum];
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
       QueryCall(subQ, GRAPH);
       if (subQ->G == NULL) {
         free_graph(Q->G), Q->G = NULL;
@@ -95,19 +96,20 @@ int graphop_union(query * Q)
     if (graphopaux(Q) != 0) return 1;
     Q->n = 0;
     query * firstFullQ = NULL; // première sous-requête ayant le plus de sommets
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      query * subQ = Q->Qparam[Qnum];
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
       if (Q->n < subQ->n) {
         Q->n = subQ->n;
         firstFullQ = subQ;
       }
     }
     Q->data = firstFullQ;
-  } return 0;
+    return 0;
+  }
 
   case QUERY_ADJ: {
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      query * subQ = Q->Qparam[Qnum];
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
       if (Q->i < subQ->n && Q->j < subQ->n) {
         subQ->i = Q->i, subQ->j = Q->j;
         QueryCall(subQ, ADJ);
@@ -120,17 +122,17 @@ int graphop_union(query * Q)
   case QUERY_GRAPH: {
     if (graphopaux(Q) != 0) return 1;
     Q->G = new_graph(Q->n);
-    int nbSub = Q->QparamLen;
+    int nbSub = Q->param.QLen;
     Q->G->sym = false;
     for (int Qnum = 0; Qnum < nbSub; ++Qnum) {
-      SortGraphIfNeeded(Q->Qparam[Qnum]->G); // on trie les listes d'adjacence pour faire leur union
+      SortGraphIfNeeded(Q->param.Q[Qnum]->G); // on trie les listes d'adjacence pour faire leur union
     }
     for (int i = 0; i < Q->n; ++i) {
       int subJ[nbSub]; // pour faire l'union des adjacences, on avance simultanément dans toutes les listes d'adjacence du sommet
       memset(subJ, 0, sizeof(subJ));
       Q->G->d[i] = 0;
       for (int Qnum = 0; Qnum < nbSub; ++Qnum) {
-        graph * subG = Q->Qparam[Qnum]->G;
+        graph * subG = Q->param.Q[Qnum]->G;
         if (subG->n > i && subJ[Qnum] < subG->d[i]) {
           Q->G->d[i] += subG->d[i]; // on surestime le degré en faisant la somme de tous les degrés
         }
@@ -140,7 +142,7 @@ int graphop_union(query * Q)
       while (true) {
         int j = Q->n;
         for (int Qnum = 0; Qnum < nbSub; ++Qnum) {
-          graph * subG = Q->Qparam[Qnum]->G;
+          graph * subG = Q->param.Q[Qnum]->G;
           if (subG->sym && !Q->directed) {
             bool oddLoop = false;
             while (subJ[Qnum] < subG->d[i] && (subG->L[i][subJ[Qnum]] < i ||
@@ -156,7 +158,7 @@ int graphop_union(query * Q)
         Q->G->L[i][Q->G->d[i]] = j;
         ++Q->G->d[i];
         for (int Qnum = 0; Qnum < nbSub; ++Qnum) {
-          graph * subG = Q->Qparam[Qnum]->G;
+          graph * subG = Q->param.Q[Qnum]->G;
           if (subG->n > i && subJ[Qnum] < subG->d[i] && subG->L[i][subJ[Qnum]] == j) {
             ++subJ[Qnum]; // adjacence présente dans ce graphe : on avance dans la liste
           }
@@ -165,7 +167,7 @@ int graphop_union(query * Q)
       REALLOC(Q->G->L[i], Q->G->d[i]);
     }
     for (int Qnum = 0; Qnum < nbSub; ++Qnum) {
-      query * subQ = Q->Qparam[Qnum];
+      query * subQ = Q->param.Q[Qnum];
       free_graph(subQ->G), subQ->G = NULL;
     }
     return 0;
@@ -198,8 +200,8 @@ int graphop_v_union(query * Q)
     DegreesZero(Q->G);
     memset(Q->G->L, 0, Q->n * sizeof(*Q->G->L));
     NALLOC0(int, dAlloc, Q->n);
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      query * subQ = Q->Qparam[Qnum];
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
       QueryCall(subQ, GRAPH);
       if (subQ->G == NULL) {
         free_graph(Q->G), Q->G = NULL;

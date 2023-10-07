@@ -15,9 +15,9 @@ int uno(query* Q)
     return free_pos(Q);
 
   case QUERY_INIT:
-    SET_n(Q->param[0]);
-    int const p=Q->param[1];
-    int const q=Q->param[2];
+    SET_n(Q->param.i[0]);
+    int const p=Q->param.i[1];
+    int const q=Q->param.i[2];
     if((p<=0)||(q<=0)) RET_n(0);
     ALLOC(Q->pos,Q->n);
 
@@ -44,11 +44,11 @@ int unok(query* Q)
 */
 {
   if(Q->code==QUERY_INIT){
-    SET_n(Q->param[0]);
-    int const p=Q->param[1];
-    int const q=Q->param[2];
-    int const kp=(Q->param[3]<0)?p:Q->param[3];
-    int const kq=(Q->param[4]<0)?q:Q->param[4];
+    SET_n(Q->param.i[0]);
+    int const p=Q->param.i[1];
+    int const q=Q->param.i[2];
+    int const kp=(Q->param.i[3]<0)?p:Q->param.i[3];
+    int const kq=(Q->param.i[4]<0)?q:Q->param.i[4];
     if((p<1)||(q<1)||(kp<1)||(kq<1)||(Q->n>min(p*kp,q*kq))) RET_n(0);
 
     ALLOC(Q->pos,Q->n);

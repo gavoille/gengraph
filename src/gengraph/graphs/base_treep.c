@@ -4,22 +4,16 @@
 
 int treep(query* Q)
 /*
-  Utilise Q->wrap. Q->wrap[i] = père de i dans l'arbre.  Les feuilles
-  de cet arbre sans sommet de degré deux sont les sommets de numéro <
-  p.
+  wrap[i] = père de i dans l'arbre. Les feuilles de cet arbre sans
+  sommet de degré deux sont les sommets de numéro < p.
 */
 {
-  int *P=Q->wrap; // raccourci pour Q->wrap
   switch(Q->code){
 
-  case QUERY_END:
-    if(Q->n>0) free(P);
-    return 0;
-
-  case QUERY_INIT:;
-    int const p=Q->param[0]; // p=#feuilles
+  case QUERY_INIT:{
+    int const p=Q->param.i[0]; // p=#feuilles
     if(p<3) RET_n(0);
-    ALLOC(P,(p<<1)-1); // wrap[] = 1 tableau d'au plus 2p-2 entiers
+    NALLOC(int,wrap,(p<<1)-1); // wrap[] = 1 tableau d'au plus 2p-2 entiers
 
     /*
       Principe du calcul d'un arbre aléatoire à p feuilles et sans
@@ -83,24 +77,27 @@ int treep(query* Q)
         if(R[k]==0) continue;
         if(R[k]==1) { A[q++]=A[u++]; continue; }
         t=u+R[k]; // ici t>=2
-        for(;u<t;u++) P[A[u]]=Q->n; // P[A[u]]=père de A[u]=nouveau sommet
+        for(;u<t;u++) wrap[A[u]]=Q->n; // wrap[A[u]]=père de A[u]=nouveau sommet
         A[q++]=Q->n++; // un sommet de plus, et un nouveau actif de plus
       }
       a=q; // nouvelle taille de A=nb de nouveaux sommets actifs
     }
 
-    P[A[0]]=-1;
-    if(a==2) P[A[1]]=A[0];
+    wrap[A[0]]=-1;
+    if(a==2) wrap[A[1]]=A[0];
 
     free(A);
     free(R);
-    REALLOC(P,Q->n); // recalibrage du tableau
-    Q->wrap=P; // met à jour Q->wrap
+    REALLOC(wrap,Q->n); // recalibrage du tableau
+    Q->data=wrap;
     return 0;
+  }
 
-  case QUERY_ADJ:
-    RET_a(((P[Q->i]==Q->j)||(P[Q->j]==Q->i))); // arbre
+  case QUERY_ADJ:{
+    int *wrap=Q->data;
+    RET_a(((wrap[Q->i]==Q->j)||(wrap[Q->j]==Q->i))); // arbre
     return 0;
+  }
   }
 
   return 1;
@@ -112,7 +109,7 @@ int halin(query* Q)
   Utilise treep().
 */
 {
-  int const p=Q->param[0]; // p=#feuilles
+  int const p=Q->param.i[0]; // p=#feuilles
   if((Q->code==QUERY_ADJ)&&(Q->i<p)&&(Q->j<p)) // cycle
     RET_a(((Q->j==((Q->i+1)%p))||(Q->i==((Q->j+1)%p))));
 

@@ -24,7 +24,7 @@ int caterpillar(query * Q)
     return graph_rep(Q);
 
   case QUERY_INIT: {
-    SET_n(Q->param[0]);
+    SET_n(Q->param.i[0]);
     ALLOC2(Q->rep, Q->n, Q->k = 1);
     NALLOC(bits_t, inPathBits, BITNSLOTS(Q->n)); // bit à 1 : dans le chemin ; bit à 0 : pas dans le chemin
     int i, j;

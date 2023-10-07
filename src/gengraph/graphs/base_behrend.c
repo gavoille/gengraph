@@ -10,17 +10,13 @@ int behrend(query* Q)
   Adjacence en O(log(p)).
 */
 {
-  int const p=Q->param[0];
-  int const k=Q->param[1];
+  int const p=Q->param.i[0];
+  int const k=Q->param.i[1];
   int a,b,w,s,i;
 
   switch(Q->code){
 
-  case QUERY_END:
-    free(Q->wrap),Q->wrap=NULL;
-    return 0;
-
-  case QUERY_INIT:
+  case QUERY_INIT:{
     if((p<2)||(k<2)) RET_n(0);
     SET_n(p*k);
     /*
@@ -52,24 +48,27 @@ int behrend(query* Q)
 
     // crée l'ensemble X
     NALLOCZ(int,P,a,_i); // P = permutation sur [0,a[
-    ALLOC(Q->wrap,p); // Q->wrap = ensemble X de taille <= p
+    NALLOC(int, wrap,p); // wrap = ensemble X de taille <= p
 
-    s=1; // s=indice courant de Q->wrap, i=0 est réservé pour (a!)
+    s=1; // s=indice courant de wrap, i=0 est réservé pour (a!)
     do{
-      Q->wrap[s]=0, w=1;
-      for(i=0;i<a;i++) Q->wrap[s]+=P[i]*w, w*=b;
+      wrap[s]=0, w=1;
+      for(i=0;i<a;i++) wrap[s]+=P[i]*w, w*=b;
       s++;
     }
     while(NextPermutation(P,a,NULL));
     free(P);
-    REALLOC(Q->wrap,s); // ici s=a!+1, s<=p
-    Q->wrap[0]=--s; // wrap[0]=s=|X|, wrap[1..s]=X
+    REALLOC(wrap,s); // ici s=a!+1, s<=p
+    wrap[0]=--s; // wrap[0]=s=|X|, wrap[1..s]=X
 
     // trie X pour test d'adjacence plus rapide, en log(s)
-    QSORT(Q->wrap+1,s,fcmp_int); // ordre croissant
+    QSORT(wrap+1,s,fcmp_int); // ordre croissant
+    Q->data=wrap;
     return 0;
+  }
 
-  case QUERY_ADJ:;
+  case QUERY_ADJ:{
+    int *wrap=Q->data;
     int si=Q->i/p; // stable de i
     int sj=Q->j/p; // stable de j
     if(si==sj) RET_a(0); // pas adjacent
@@ -79,7 +78,8 @@ int behrend(query* Q)
     if(sj-si>1) RET_a(0); // pas adjacent
     // ici i-j ssi b=a+s mod p
     s=(b-a+p)%p;
-    RET_a(BSEARCH(&s,Q->wrap+1,Q->wrap[0],fcmp_int)!=NULL);
+    RET_a(BSEARCH(&s,wrap+1,wrap[0],fcmp_int)!=NULL);
+  }
   }
   return 1;
 }

@@ -50,9 +50,9 @@ int rectree(query* Q)
   i. C'est un numéro dans [0,d[. Si i=0, alors P(i)={} est vide.
 */
 {
-  int const d=Q->param[0]-1;
-  int const h=Q->param[1];
-  int const *f=Q->param+2;
+  int const d=Q->param.i[0]-1;
+  int const h=Q->param.i[1];
+  int const *f=Q->param.i+2;
   int i,s,x,y,n,p=h;
 
   switch(Q->code){

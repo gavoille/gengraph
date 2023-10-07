@@ -35,9 +35,9 @@ int kpage(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:
-    SET_n(Q->param[0]);
+    SET_n(Q->param.i[0]);
     int u,p,q,t,z,k,c;
-    k=Q->param[1]; // k=nombre de pages <= ceil{n/2}
+    k=Q->param.i[1]; // k=nombre de pages <= ceil{n/2}
     if(k<1) RET_n(0); // il faut k>0
     Q->k=(k<<1); // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,Q->k);

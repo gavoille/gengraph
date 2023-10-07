@@ -4,7 +4,7 @@
 
 int squashed(query* Q)
 /*
-  Q->rep[i][0..k[: mot du sommet i sur {0,1,2} où la lettre '2'
+  rep[i][0..k[: mot du sommet i sur {0,1,2} où la lettre '2'
   remplace le symbole '*'.
 
   Valeur expérimentale de connectivité pour p=1/3:
@@ -44,26 +44,25 @@ int squashed(query* Q)
   W(1) = 0.5671432904097838729999686622... la constante Omega.
 */
 {
-  int k=Q->param[1];
+  int k=Q->param.i[1];
   int u,t;
 
   switch(Q->code){
 
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_NAME:
+  case QUERY_NAME:{
     if(k>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     Q->name[0]='\0';
     t=0;
+    int (*rep)[k]=Q->data;
     while(k--)
-      if(Q->rep[Q->i][k]==2) t += sprintf(Q->name+t,"%c",'*');
-      else t += sprintf(Q->name+t,"%d",Q->rep[Q->i][k]);
+      if(rep[Q->i][k]==2) t += sprintf(Q->name+t,"%c",'*');
+      else t += sprintf(Q->name+t,"%d",rep[Q->i][k]);
     return 0;
+  }
 
-  case QUERY_INIT:
-    SET_n(Q->param[0]);
-    double p=Q->dparam[0]; // proba d'avoir '*'
+  case QUERY_INIT:{
+    SET_n(Q->param.i[0]);
+    double p=Q->param.d[0]; // proba d'avoir '*'
     if(k<0){ // valeur par défaut pour k
       if((p==0)||(p==1)) RET_n(0); // il faut 0<p<1
       double q=(1-p)/2; q=2*q*q; // on veut: q = 2*((1-p)/2)^2;
@@ -78,26 +77,30 @@ int squashed(query* Q)
         x=log(x)-log(log(x))+0.5*log(log(x))/log(x);
         x /= log(1-q); // x=W(x)/ln(1-q)
       }
-      Q->param[1]=k=floor(1+x); // pour avoir k > x
+      Q->param.i[1]=k=floor(1+x); // pour avoir k > x
       //printf("k=%d p=%lf q=%lf\n",k,p,q);
     }
     if((k<1)||(k>=Q->n)||(Q->n<2)) RET_n(0);
-    ALLOC2(Q->rep,Q->n,k);
+    NALLOC2B(int,rep,Q->n,k);
     for(u=0;u<Q->n;u++) // pour tous les sommets u du graphe
       for(t=0;t<k;t++) // pour toutes les lettres
-        if(RAND01()<p) Q->rep[u][t]=2; // lettre '*' avec proba p
-        else Q->rep[u][t]=(RAND01()<0.5); // sinon lettre 0 ou 1
+        if(RAND01()<p) rep[u][t]=2; // lettre '*' avec proba p
+        else rep[u][t]=(RAND01()<0.5); // sinon lettre 0 ou 1
+    Q->data=rep;
     return 0;
+  }
 
-  case QUERY_ADJ:
+  case QUERY_ADJ:{
+    int (*rep)[k]=Q->data;
     // est-ce que la distance de Hamming entre rep[i] et rep[j] vaut 1 ?
     Q->a=0;
     while(k--)
-      if(Q->rep[Q->i][k]==1-Q->rep[Q->j][k]){
+      if(rep[Q->i][k]==1-rep[Q->j][k]){
         Q->a++;
         if(Q->a>1) RET_a(0); // pas adjacent
       }
     return 0; // ici Q->a=0 ou 1
+  }
   }
 
   return 1;

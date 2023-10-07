@@ -13,7 +13,7 @@ int gabriel(query* Q)
 {
   if(Q->code==QUERY_ADJ){
     // c=(xc,yc)=milieu du segment i-j
-    int const n=Q->param[0];
+    int const n=Q->param.i[0];
     double const xc=(Q->pos[Q->i].x+Q->pos[Q->j].x)/2;
     double const yc=(Q->pos[Q->i].y+Q->pos[Q->j].y)/2;
     double const r=fmin(Norme_dxy(Q,fabs(xc-Q->pos[Q->i].x),fabs(yc-Q->pos[Q->i].y)),
@@ -392,7 +392,7 @@ int sgabriel(query* Q)
   // ici genre>0
 
   if(Q->code==QUERY_ADJ){
-    int const n=Q->param[0];
+    int const n=Q->param.i[0];
     double const dmax=Norme_dxy(Q,2,2); // distance max dans la surface [-1,-1]x[+1,+1]
     const point pi={Q->pos[Q->i].x,Q->pos[Q->i].y}; // pi=point i
     const point pj={Q->pos[Q->j].x,Q->pos[Q->j].y}; // pj=point j

@@ -28,8 +28,8 @@ int hexagon(query* Q)
 {
   int li,lj,ci,cj;
 
-  int const p=Q->param[0];
-  int const q=Q->param[1];
+  int const p=Q->param.i[0];
+  int const q=Q->param.i[1];
   int const t=(q<<1)+2; // longueur d'une ligne
 
   switch(Q->code){
@@ -73,8 +73,8 @@ int whexagon(query* Q)
 */
 {
   int li,ci,lj,cj;
-  int const p=Q->param[0];
-  int const q=Q->param[1];
+  int const p=Q->param.i[0];
+  int const q=Q->param.i[1];
   switch(Q->code){
 
   case QUERY_INIT:

@@ -81,15 +81,15 @@ static void ParseArgs_Graph(void)
     Q->adj(Q);
     if (Q->error > 0) {
       FatalError(Q->error);
-    } else if (QSTACK.cur + Q->QparamLen >= Q_STACK_LEN || QSTACK.grpCur + 1 >= Q_STACK_LEN) {
+    } else if (QSTACK.cur + Q->param.QLen >= Q_STACK_LEN || QSTACK.grpCur + 1 >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
     }
     ++QSTACK.grpCur;
     QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur + 1;
-    memcpy(QSTACK.stack + QSTACK.cur + 1, Q->Qparam, Q->QparamLen * sizeof(*QSTACK.stack));
-    QSTACK.cur += Q->QparamLen;
-    free(Q->Qparam), Q->Qparam = NULL;
-    Q->QparamLen = 0;
+    memcpy(QSTACK.stack + QSTACK.cur + 1, Q->param.Q, Q->param.QLen * sizeof(*QSTACK.stack));
+    QSTACK.cur += Q->param.QLen;
+    free(Q->param.Q), Q->param.Q = NULL;
+    Q->param.QLen = 0;
     free_query(Q);
   }
 }

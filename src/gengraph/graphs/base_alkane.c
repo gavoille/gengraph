@@ -15,42 +15,33 @@ int alkane(query* Q)
   Cette numérotation permet de gérer de manière uniforme et simple
   les adjacences C-H. Les adjacences C-C se font aux cas par cas.
 
-  Q->wrap[0]: borne inférieure pour n
-  Q->wrap[1]: nombre de sommets C de degré 1
-  Q->wrap[2]: nombre de sommets C de degré 3
-  Q->wrap[3]: nombre de sommets C de degré 4
+  wrap[0]: borne inférieure pour n
+  wrap[1]: nombre de sommets C de degré 1
+  wrap[2]: nombre de sommets C de degré 3
+  wrap[3]: nombre de sommets C de degré 4
 
   Vidéos sur le nom des alkanes:
   https://fr.khanacademy.org/science/organic-chemistry/
   bond-line-structures-alkanes-cycloalkanes#naming-alkanes
 */
 {
-  int const type=Q->param[0];
-  int const n=Q->param[1]; // n=nombre d'atomes de C
-  static int P_NOR[]={1,2,0,0};
-  static int P_CYC[]={3,0,0,0};
-  static int P_ISO[]={4,3,1,0};
-  static int P_NEO[]={5,4,0,1};
-  static int P_SEC[]={6,3,1,0};
-  static int P_TER[]={7,4,0,1};
+  int const type=Q->param.i[0];
+  int const n=Q->param.i[1]; // n=nombre d'atomes de C
+  static int const P[][4]={
+      [ALK_NOR]={1,2,0,0},
+      [ALK_CYC]={3,0,0,0},
+      [ALK_ISO]={4,3,1,0},
+      [ALK_NEO]={5,4,0,1},
+      [ALK_SEC]={6,3,1,0},
+      [ALK_TER]={7,4,0,1},
+    };
   int a,b=((n==1)&&(type==ALK_NOR)); // b=1 ssi methane: un seul C de degré 0
+  int const *wrap = P[type];
 
   switch(Q->code){
 
-  case QUERY_END:
-    Q->wrap=NULL; // ne pas faire free() car pointe sur une variable static
-    return 0;
-
   case QUERY_INIT:
-    switch(type){
-    case ALK_NOR: Q->wrap=P_NOR; break;
-    case ALK_CYC: Q->wrap=P_CYC; break;
-    case ALK_ISO: Q->wrap=P_ISO; break;
-    case ALK_NEO: Q->wrap=P_NEO; break;
-    case ALK_SEC: Q->wrap=P_SEC; break;
-    case ALK_TER: Q->wrap=P_TER; break;
-    }
-    if(n<Q->wrap[0]) RET_n(0);
+    if(n<wrap[0]) RET_n(0);
     RET_n(3*n+2*(type!=ALK_CYC));
 
   case QUERY_NAME:
@@ -62,10 +53,10 @@ int alkane(query* Q)
     if((i<n)&&(n<=j)){ // i dans C et j dans H
       if(b) RET_a(1); // cas du methane qui n'a qu'un seul C
       j-=n;
-      if(j<3*Q->wrap[1]) RET_a(j/3==i); // deg(j)=1
-      j-=3*Q->wrap[1],i-=Q->wrap[1];
-      if(j<1*Q->wrap[2]) RET_a(j/1==i); // deg(j)=3
-      j-=1*Q->wrap[2],i-=Q->wrap[2]+Q->wrap[3];
+      if(j<3*wrap[1]) RET_a(j/3==i); // deg(j)=1
+      j-=3*wrap[1],i-=wrap[1];
+      if(j<1*wrap[2]) RET_a(j/1==i); // deg(j)=3
+      j-=1*wrap[2],i-=wrap[2]+wrap[3];
       RET_a(j/2==i);                    // deg(j)=2
     }
     if(j>=n) RET_a(0); // i et j >=n => pas d'arête

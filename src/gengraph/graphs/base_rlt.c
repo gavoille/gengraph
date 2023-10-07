@@ -64,12 +64,12 @@ int rlt(query* Q)
     break;
 
   case QUERY_INIT:{
-    int const p=Q->param[0];
-    int const q=Q->param[1];
+    int const p=Q->param.i[0];
+    int const q=Q->param.i[1];
     if((p<=0)||(q<=0)) RET_n(0);
     Q->n=p*q;
 
-    int d=Q->param[2];
+    int d=Q->param.i[2];
     if(d<0) d=2*Q->n; // d=+∞
     d=2*d-1; // d=1->1, d=2->3, d=3->5, etc.
 
@@ -200,7 +200,7 @@ int mikado(query* Q)
   (binom{2(n-1)}{n-1}/n!)^2 [Valtr95].
 */
 {
-  int const n=Q->param[0];
+  int const n=Q->param.i[0];
 
   switch(Q->code){
 

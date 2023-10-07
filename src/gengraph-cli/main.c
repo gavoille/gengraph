@@ -61,7 +61,7 @@ int main(int argc, cstring argv[])
   { // on initialise la pile avec un graphe vide, pour l'accès à l'aide (utiliser ce graphe est une erreur)
     query * Q = new_query();
     Q->adj = &ring;
-    Q->param[0] = Q->param[1] = 0;
+    ALLOC0(Q->param.i, 2);
     Q->genProd = 0;
     QSTACK.stack[0] = Q;
     QSTACK.grpSeps[0] = 1; // sentinelle jamais modifiée

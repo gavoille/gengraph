@@ -41,13 +41,14 @@ int collatz(query* Q)
 {
   switch(Q->code){
 
-  case QUERY_NAME:
-    name_base(Q->name,Q->wrap[Q->i],10,0,"","",0);
+  case QUERY_NAME:{
+    int *wrap=Q->data;
+    name_base(Q->name,wrap[Q->i],10,0,"","",0);
     return 0;
+  }
 
   case QUERY_END:
-    free(Q->wrap); Q->wrap=NULL;
-    free_graph(Q->G); Q->G=NULL;
+    free_graph(Q->G), Q->G=NULL;
     return free_rep(Q);
 
   case QUERY_ADJ:
@@ -58,10 +59,10 @@ int collatz(query* Q)
 
   case QUERY_INIT:
     Q->k=1; // pour adjacency_rep()
-    int u=Q->param[0]; // il faut u impair >= 3
+    int u=Q->param.i[0]; // il faut u impair >= 3
     if((u<3)||((u&1)==0)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     int const k=(u>>1); // k=nombre de paramètres a_i,b_i
-    int n=Q->param[1],b=(n>=0),i,t,tmax,s,w,m;
+    int n=Q->param.i[1],b=(n>=0),i,t,tmax,s,w,m;
     if(n==0) RET_n(0); // graphe vide
 
     // b = 1 ssi mode "volume", 0 si mode "intervalle"
@@ -73,9 +74,9 @@ int collatz(query* Q)
       s=1;
       t=tmax=n;
       for(i=0;i<k;i++) // vérifie que les a_i sont tous non-nuls
-        if(Q->param[2+(i<<1)]==0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
+        if(Q->param.i[2+(i<<1)]==0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
       for(i=0;i<k;i++) // vérifie que aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i
-        if((Q->param[2+(i<<1)]*i+Q->param[3+(i<<1)])%k) FatalError(GGERR_NONINJECTIVE_REL_C);
+        if((Q->param.i[2+(i<<1)]*i+Q->param.i[3+(i<<1)])%k) FatalError(GGERR_NONINJECTIVE_REL_C);
     }else{
       s=-n;
       t=s<<1; // taille de wrap = 2|n| au départ
@@ -93,14 +94,14 @@ int collatz(query* Q)
 
       // détermine la valeur w et incrémente n si nécessaire
       if(b){
-        w=k*wrap[n]-Q->param[3+(i<<1)]; // w=k*x-b_i
-        u=Q->param[2+(i<<1)]; // u=a_i
+        w=k*wrap[n]-Q->param.i[3+(i<<1)]; // w=k*x-b_i
+        u=Q->param.i[2+(i<<1)]; // u=a_i
         i++; if(i==k) i=0, n++; // prochains coefficients et/ou prochain n
         if(w%u) continue; // si a_i ne divise pas w
         w /= u; // si oui, on divise, w = valeur du prédécesseur de n
       }else{
         i=(wrap[n]%k)<<1;
-        w=(Q->param[2+i]*wrap[n]+Q->param[3+i])/k; // w = valeur du successeur de n
+        w=(Q->param.i[2+i]*wrap[n]+Q->param.i[3+i])/k; // w = valeur du successeur de n
         n++;
       }
       if(w<=0) continue; // on saute les valeurs négatives (out of range)
@@ -127,8 +128,7 @@ int collatz(query* Q)
     for(u=0;u<n;u++) Q->rep[u][0]=succ[u];
     free(succ);
     REALLOC(wrap,n);
-    free(Q->wrap);
-    Q->wrap=wrap; // pour calculer Q->name
+    Q->data=wrap; // pour calculer Q->name
     return 0;
   }
 

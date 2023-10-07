@@ -8,7 +8,7 @@ int rng(query* Q)
 */
 {
   if(Q->code==QUERY_ADJ){
-    int const n=Q->param[0];
+    int const n=Q->param.i[0];
     double const r=dist_ij(Q); // !!! pas forcément symétrique en i,j
     int const i=Q->i; // sauvegarde Q->i et Q->j
     int const j=Q->j;
@@ -37,8 +37,8 @@ int knng(query* Q)
 */
 {
   if(Q->code==QUERY_ADJ){
-    int const n=Q->param[0];
-    int const k=Q->param[1];
+    int const n=Q->param.i[0];
+    int const k=Q->param.i[1];
     double const r=dist_ij(Q); // !!! pas forcément symétrique en i,j
     int const j=Q->j; // sauvegarde Q->j pour utiliser dist_ij(Q)
     int c=0; // compteur de points à distance < r de i

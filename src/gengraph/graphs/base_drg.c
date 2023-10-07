@@ -165,19 +165,19 @@ int bdrg(query* Q)
 {
   if(Q->code==QUERY_INIT){
     int c,u,u0,v,k,p;
-    c=Q->param[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
+    c=Q->param.i[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
     if(c&1) RET_n(0); // il faut un nombre paires de valeurs
-    for(Q->n=0,k=1;k<=c;k+=2) Q->n+=Q->param[k]; // Q->n=nombre de sommets
+    for(Q->n=0,k=1;k<=c;k+=2) Q->n+=Q->param.i[k]; // Q->n=nombre de sommets
     TEST_n(); // fin si graphe vide
     Q->G=new_graph(Q->n); // crée le graphe (non vide)
     for(k=u=0;k<c;k+=2){ // alloue les listes
-      if(Q->param[k+2]>0) u0=u; // mémorise un sommet avec un degré d_i>0
-      for(p=0;p<Q->param[k+1];p++,u++){
-        Q->G->d[u]=Q->param[k+2]; // degré du sommet u
+      if(Q->param.i[k+2]>0) u0=u; // mémorise un sommet avec un degré d_i>0
+      for(p=0;p<Q->param.i[k+1];p++,u++){
+        Q->G->d[u]=Q->param.i[k+2]; // degré du sommet u
         ALLOC(Q->G->L[u],Q->G->d[u]); // liste d'adjacence de u
       }
     }
-    for(v=k=0;k<c;k+=2) v+=Q->param[k+1]*Q->param[k+2]; // v=∑ d_i*n_i=2*|E|
+    for(v=k=0;k<c;k+=2) v+=Q->param.i[k+1]*Q->param.i[k+2]; // v=∑ d_i*n_i=2*|E|
     if(v&1){ // si la somme est impaire, on enlève une demi-arête au sommet u0
       Q->G->d[u0]--; // u0 est nécessairement défini si la somme était impaire
       REALLOC(Q->G->L[u0],Q->G->d[u0]); // raccourcie la liste de u0
@@ -309,15 +309,15 @@ int fdrg(query* Q)
 */
 {
   if(Q->code==QUERY_INIT){
-    int c=Q->param[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
+    int c=Q->param.i[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
     if((c&1)||(c<0)) RET_error(GGERR_INVALID_PARAMETER); // il faut un nombre pair de valeurs
-    Q->n=graphical(Q->param+1,c/2); // Q->n=nombre de sommets
+    Q->n=graphical(Q->param.i+1,c/2); // Q->n=nombre de sommets
     if(Q->n<0) RET_error(GGERR_NONGRAPHICAL_DEGREES_SEQ); // erreur: séquence non graphique
     TEST_n(); // fin si graphe vide (si n=0)
     int u,v,i,j,k,t,d,vi,vj,ui,uj,e,p,nv,nh;
 
     // calcule le nombre M de mini-sommets, pour les ALLOC() suivants
-    for(t=0,i=1;i<=c;i+=2) t+=Q->param[i]*Q->param[i+1];
+    for(t=0,i=1;i<=c;i+=2) t+=Q->param.i[i]*Q->param.i[i+1];
     int const M=t; // M=nombre total de mini-sommets=∑d_i
 
     /* Conventions:
@@ -345,9 +345,9 @@ int fdrg(query* Q)
     t=u=v=0; // t=degré max, u=mini-sommet, v=sommet
 
     for(i=1;i<=c;i+=2){
-      d=Q->param[i+1]; // degré courant
+      d=Q->param.i[i+1]; // degré courant
       t=max(t,d); // t=max{d_i}
-      for(j=0;j<Q->param[i];j++,v++){
+      for(j=0;j<Q->param.i[i];j++,v++){
         first[v]=u; // premier mini-sommet du sommet v
         for(k=0;k<d;k++) parent[u++]=v; // tous le même parent v
         Q->G->d[v]=d; // degré du sommet v

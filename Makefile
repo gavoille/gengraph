@@ -56,7 +56,7 @@ clean:
 	$(RM) -r _build
 
 merge: gengraph.c
-gengraph.c: $(SRC) $(MANUAL)
+gengraph.c: $(SRC) $(shell find src/ -name '*.h') $(MANUAL)
 	./gengraph.sh merge
 
 split: _build/tools/gengraph_c-split

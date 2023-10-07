@@ -11,7 +11,7 @@ int graphxyaux(query * Q)
 {
   switch(Q->code){
   case QUERY_INIT:
-    SET_n(Q->param[0]);
+    SET_n(Q->param.i[0]);
     return InitXY(Q);
 
   case QUERY_END:
@@ -25,7 +25,7 @@ int graphxyaux(query * Q)
 int prime(query* Q)
 {
   switch(Q->code){
-  case QUERY_INIT: RET_n(Q->param[0]);
+  case QUERY_INIT: RET_n(Q->param.i[0]);
   case QUERY_ADJ: RET_a( (Q->i>1)&&(Q->j>0)&&(Q->j%Q->i==0) );
   }
   return 1;
@@ -39,7 +39,7 @@ int paley(query* Q)
   si dans Z/nZ, si n est premier vaut (n+1)/2.
 */
 {
-  int const n=Q->param[0];
+  int const n=Q->param.i[0];
   switch(Q->code){
   case QUERY_INIT: RET_n(n);
   case QUERY_ADJ:;
@@ -57,7 +57,7 @@ int comb(query* Q)
   On pourrait utiliser "grid 1 n -star -1".
 */
 {
-  int const n=Q->param[0];
+  int const n=Q->param.i[0];
   switch(Q->code){
   case QUERY_INIT: RET_n(2*n);
   case QUERY_ADJ: RET_a( ((Q->j<n)&&(Q->j==Q->i+1))||(Q->j==Q->i+n) );
@@ -72,7 +72,7 @@ int sunlet(query* Q)
   On pourrait utiliser: "grid 1 -n -apex -1"
 */
 {
-  if((Q->code==QUERY_ADJ)&&(Q->i==0)&&(Q->j==Q->param[0]-1)) RET_a(1);
+  if((Q->code==QUERY_ADJ)&&(Q->i==0)&&(Q->j==Q->param.i[0]-1)) RET_a(1);
   return comb(Q);
 }
 
@@ -87,7 +87,7 @@ int mycielski(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    k=Q->param[0];
+    k=Q->param.i[0];
     RET_n((k<2)? 0 : 3*(1<<(k-2))-1);
 
   case QUERY_ADJ:
@@ -111,7 +111,7 @@ int mycielski(query* Q)
 int windmill(query* Q)
 {
   switch(Q->code){
-  case QUERY_INIT: RET_n(2*Q->param[0]+1);
+  case QUERY_INIT: RET_n(2*Q->param.i[0]+1);
   case QUERY_ADJ: RET_a((Q->i==0)||((Q->i&1)&&(Q->j==Q->i+1)));
   }
   return 1;
@@ -125,7 +125,7 @@ int matching(query* Q)
 */
 {
   switch(Q->code){
-  case QUERY_INIT: RET_n(2*Q->param[0]);
+  case QUERY_INIT: RET_n(2*Q->param.i[0]);
   case QUERY_ADJ: RET_a((Q->i==Q->j-1)&&(Q->j&1));
   }
   return 1;
@@ -135,24 +135,24 @@ int matching(query* Q)
 int ring(query* Q)
 /*
   Marche en orienté.
-  Q->param[0]=k+1
-  Q->param[1]=n
-  Q->param[2..k+2]=cordes c_i
+  Q->param.i[0]=k+1
+  Q->param.i[1]=n
+  Q->param.i[2..k+2]=cordes c_i
 */
 {
-  int const t=Q->param[0]+1, n=Q->param[1];
+  int const t=Q->param.i[0]+1, n=Q->param.i[1];
 
   switch(Q->code){
 
   case QUERY_INIT:
-    for(int u=2;u<t;u++) Q->param[u]=(Q->param[u]%n+n)%n; // première valeur positive
+    for(int u=2;u<t;u++) Q->param.i[u]=(Q->param.i[u]%n+n)%n; // première valeur positive
     RET_n(n);
 
   case QUERY_ADJ:{
     bool const b=!Q->directed;
     for(int u=2;u<t;u++){
-      if(Q->j==((Q->i+Q->param[u])%n)) RET_a(1);
-      if(b && (Q->i==((Q->j+Q->param[u])%n))) RET_a(1);
+      if(Q->j==((Q->i+Q->param.i[u])%n)) RET_a(1);
+      if(b && (Q->i==((Q->j+Q->param.i[u])%n))) RET_a(1);
     }
     RET_a(0);
   }
@@ -163,7 +163,7 @@ int ring(query* Q)
     for(int i=0;i<n;i++){
       ALLOC(Q->G->L[i], Q->G->d[i]=t-2);
       for(int u=2;u<t;u++){
-        Q->G->L[i][u-2]=(i+Q->param[u])%n;
+        Q->G->L[i][u-2]=(i+Q->param.i[u])%n;
       }
     }
     return 0;
@@ -177,26 +177,26 @@ int ring(query* Q)
 int cage(query* Q)
 /*
   Marche en orienté.
-  Q->param[0]=k+1
-  Q->param[1]=n
-  Q->param[2..k+2]=cordes c_i>=-n
+  Q->param.i[0]=k+1
+  Q->param.i[1]=n
+  Q->param.i[2..k+2]=cordes c_i>=-n
 */
 {
-  int const k=Q->param[0]-1, n=Q->param[1];
+  int const k=Q->param.i[0]-1, n=Q->param.i[1];
 
   switch(Q->code){
 
   case QUERY_INIT:
     if(k<1) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
-    for(int i=0;i<k;i++) if(Q->param[i+2]<-n) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
+    for(int i=0;i<k;i++) if(Q->param.i[i+2]<-n) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     RET_n(n);
 
   case QUERY_ADJ:
     if(Q->j==(Q->i+1)%n) RET_a(1); // cycle
-    if(Q->j==(Q->i+Q->param[(Q->i%k)+2]+n)%n) RET_a(1); // corde
+    if(Q->j==(Q->i+Q->param.i[(Q->i%k)+2]+n)%n) RET_a(1); // corde
     if(Q->directed) RET_a(0);
     if(Q->i==(Q->j+1)%n) RET_a(1);
-    if(Q->i==(Q->j+Q->param[(Q->j%k)+2]+n)%n) RET_a(1);
+    if(Q->i==(Q->j+Q->param.i[(Q->j%k)+2]+n)%n) RET_a(1);
     RET_a(0);
   }
 
@@ -208,19 +208,19 @@ int gear(query* Q)
 /*
   Utilise i<j.
   Utilise cage().
-  Attention! modifie Q->param[0].
+  Attention! modifie Q->param.i[0].
 */
 {
   switch(Q->code){
 
   case QUERY_INIT:
-    Q->param[1]=Q->param[0]<<1; // 2n
-    Q->param[0]=3; Q->param[2]=2; Q->param[3]=0;
-    RET_n(Q->param[1]+1); // 2n+1 sommets
+    Q->param.i[1]=Q->param.i[0]<<1; // 2n
+    Q->param.i[0]=3; Q->param.i[2]=2; Q->param.i[3]=0;
+    RET_n(Q->param.i[1]+1); // 2n+1 sommets
 
   case QUERY_ADJ:
-    if(Q->j<Q->param[1]) return cage(Q);
-    RET_a( (Q->j==Q->param[1])&&((Q->i&1)==0) );
+    if(Q->j<Q->param.i[1]) return cage(Q);
+    RET_a( (Q->j==Q->param.i[1])&&((Q->i&1)==0) );
   }
 
   return 1;
@@ -232,7 +232,7 @@ int crown(query* Q)
   Utilise i<j.
 */
 {
-  int k=Q->param[0];
+  int k=Q->param.i[0];
   switch(Q->code){
   case QUERY_INIT: RET_n(2*k);
   case QUERY_ADJ: RET_a((Q->i<k)&&(Q->j>=k)&&(Q->i!=(Q->j-k)));
@@ -247,7 +247,7 @@ int fan(query* Q)
   On pourrait utiliser aussi: "grid 1 p -apex q"
 */
 {
-  int const p=Q->param[0], q=Q->param[1];
+  int const p=Q->param.i[0], q=Q->param.i[1];
   switch(Q->code){
   case QUERY_INIT: RET_n(p+q);
   case QUERY_ADJ: RET_a(((Q->j==Q->i+1)&&(Q->j<p))||((Q->i<p)&&(Q->j>=p)));
@@ -260,14 +260,14 @@ int parachute(query* Q)
 /*
   Utilise i<j.
   Utilise fan().
-  Paramètre caché: Q->param[1].
+  Paramètre caché: Q->param.i[1].
 */
 {
   switch(Q->code){
 
   case QUERY_INIT:
-    Q->param[1]=2;
-    RET_n(Q->param[0]+3);
+    Q->param.i[1]=2;
+    RET_n(Q->param.i[0]+3);
 
   case QUERY_ADJ:
     if(Q->j==Q->n-1) RET_a(Q->i==Q->n-2);
@@ -285,8 +285,8 @@ int split(query* Q)
 */
 {
   switch(Q->code){
-  case QUERY_INIT: RET_n(Q->param[0]);
-  case QUERY_ADJ: RET_a((Q->i<Q->param[1])||(Q->j<Q->param[1]));
+  case QUERY_INIT: RET_n(Q->param.i[0]);
+  case QUERY_ADJ: RET_a((Q->i<Q->param.i[1])||(Q->j<Q->param.i[1]));
   }
   return 1;
 }
@@ -294,18 +294,18 @@ int split(query* Q)
 
 int chess(query* Q)
 {
-  int const p=Q->param[0], q=Q->param[1];
+  int const p=Q->param.i[0], q=Q->param.i[1];
 
   switch(Q->code){
 
   case QUERY_NAME:
-    name_base(Q->name,Q->i,Q->param[0],2,",","()",1);
+    name_base(Q->name,Q->i,Q->param.i[0],2,",","()",1);
     return 0;
 
   case QUERY_INIT: RET_n(p*q);
 
   case QUERY_ADJ:;
-    int const x=Q->param[2], y=Q->param[3],
+    int const x=Q->param.i[2], y=Q->param.i[3],
       xi=Q->i%p, yi=Q->i/p,
       xj=Q->j%p, yj=Q->j/p;
     RET_a(((abs(xi-xj)==x)&&(abs(yi-yj)==y))||((abs(xi-xj)==y)&&(abs(yi-yj)==x)));
@@ -320,7 +320,7 @@ int klein(query* Q)
   Positionne les points selon une grille p x q.
 */
 {
-  int const p=abs(Q->param[0]), q=abs(Q->param[1]);
+  int const p=abs(Q->param.i[0]), q=abs(Q->param.i[1]);
 
   switch(Q->code){
 
@@ -347,8 +347,8 @@ int klein(query* Q)
     if((yi==yj)&&(abs(xi-xj)==1)) RET_a(1);
     // wrap ou twist
     int const p1=p-1, q1=q-1,
-      t0=Q->param[0]<0, // Q->param[0] twist ?
-      t1=Q->param[1]<0; // Q->param[1] twist ?
+      t0=Q->param.i[0]<0, // Q->param.i[0] twist ?
+      t1=Q->param.i[1]<0; // Q->param.i[1] twist ?
     if( (((xi==0)&&(xj==q1))||((xi==q1)&&(xj==0)))&&
         ((t0&&(yi+yj==p1))||((!t0)&&(yi==yj))) ) RET_a(1);
     if( (((yi==0)&&(yj==p1))||((yi==p1)&&(yj==0)))&&
@@ -362,33 +362,33 @@ int klein(query* Q)
 
 int rplg(query* Q)
 /*
-  Q->param[0]=n
-  Q->dparam[0]=t
-  Q->dparam[1]=∑_i w_i
-  Q->drep[i][0]=degré moyen du sommet i = (n/(i+1))^(1/(t-1))
+  Q->param.i[0]=n
+  Q->param.d[0]=t
+  Q->param.d[1]=∑_i w_i
+  drep[i]=degré moyen du sommet i = (n/(i+1))^(1/(t-1))
 */
 {
   switch(Q->code){
 
-  case QUERY_END:
-    free(Q->drep);
-    return 0;
+  case QUERY_ADJ:{
+    double *drep=Q->data;
+    RET_a( (RAND01() < (drep[Q->i]*drep[Q->j]/Q->param.d[1])) );
+  }
 
-  case QUERY_ADJ:
-    RET_a( (RAND01() < (Q->drep[Q->i][0]*Q->drep[Q->j][0]/Q->dparam[1])) );
-
-  case QUERY_INIT:
-    SET_n(Q->param[0]);
-    int const t=Q->dparam[0];
+  case QUERY_INIT:{
+    SET_n(Q->param.i[0]);
+    int const t=Q->param.d[0];
     if(t<=1) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     double const n=Q->n, c=1.0/(t-1.0);
     double s=0;
 
-    ALLOC2(Q->drep,Q->n,1);
-    for(int k=0;k<Q->n;k++) s += (Q->drep[k][0]=pow(n/((double)k+1.0),c));
-    Q->dparam[1]=s;
+    NALLOC(double,drep,Q->n);
+    for(int k=0;k<Q->n;k++) s += (drep[k]=pow(n/((double)k+1.0),c));
+    Q->param.d[1]=s;
+    Q->data=drep;
 
     return 0;
+  }
   }
 
   return 1;
@@ -400,7 +400,7 @@ int butterfly(query* Q)
   Modifie Q->i et Q->j.
 */
 {
-  int d=Q->param[0]+1; // d=dim+1
+  int d=Q->param.i[0]+1; // d=dim+1
   switch(Q->code){
 
   case QUERY_INIT:
@@ -427,7 +427,7 @@ int barbell(query* Q)
   Utilise i<j.
 */
 {
-  int const n1=abs(Q->param[0]), n2=abs(Q->param[1]), p=Q->param[2];
+  int const n1=abs(Q->param.i[0]), n2=abs(Q->param.i[1]), p=Q->param.i[2];
   switch(Q->code){
 
   case QUERY_INIT:
@@ -435,11 +435,11 @@ int barbell(query* Q)
 
   case QUERY_ADJ:
     if(Q->j<n1){
-      if(Q->param[0]<0) RET_a((Q->j==Q->i+1)||((Q->i==0)&&(Q->j==n1-1))); // cycle 1
+      if(Q->param.i[0]<0) RET_a((Q->j==Q->i+1)||((Q->i==0)&&(Q->j==n1-1))); // cycle 1
       RET_a(1); // clique 1
     }
     if(Q->i>=n1-1+p){
-      if(Q->param[1]<0) RET_a((Q->j==Q->i+1)||((Q->i==n1-1+p)&&(Q->j==n1+n2+p-2))); // cycle 2
+      if(Q->param.i[1]<0) RET_a((Q->j==Q->i+1)||((Q->i==n1-1+p)&&(Q->j==n1+n2+p-2))); // cycle 2
       RET_a(1); // clique 2
     }
     if((n1-1<=Q->i)&&(Q->j<n1+p)) RET_a((Q->j-Q->i==1)); // chemin
@@ -452,7 +452,7 @@ int barbell(query* Q)
 
 int shuffle(query* Q)
 {
-  int n=Q->param[0];
+  int n=Q->param.i[0];
   switch(Q->code){
 
   case QUERY_NAME:
@@ -480,7 +480,7 @@ int thetagone(query* Q)
   Modifie Q->i et Q->j.
 */
 {
-  int const p=Q->param[1], k=Q->param[2];
+  int const p=Q->param.i[1], k=Q->param.i[2];
 
   switch(Q->code){
 
@@ -488,7 +488,7 @@ int thetagone(query* Q)
     return free_pos(Q);
 
   case QUERY_INIT:
-    if(p<3) Q->param[1]=-1; // p infini
+    if(p<3) Q->param.i[1]=-1; // p infini
     if(k<1) RET_n(0);
     return graphxyaux(Q);
 
@@ -503,8 +503,8 @@ int thetagone(query* Q)
     int t,j;
     double d;
 
-    int const n=Q->param[0];
-    double const w=Q->dparam[0];
+    int const n=Q->param.i[0];
+    double const w=Q->param.d[0];
 
     for(t=0;t<k;t++){ // pour tous les axes t
       d=distgone(Q,t,p,k,w); // calcule P_t(i,j)
@@ -539,7 +539,7 @@ int udg(query* Q)
 */
 {
   if(Q->code==QUERY_ADJ){
-    if(dist_ij(Q)<=Q->dparam[0]) RET_a(1);
+    if(dist_ij(Q)<=Q->param.d[0]) RET_a(1);
     if(Q->i>Q->j) RET_a(0);
     SWAP(Q->i,Q->j);
     return udg(Q);
@@ -562,7 +562,7 @@ int hanoi(query* Q)
 */
 {
   int ri,rj,u,v,k;
-  int const n=Q->param[0], b=Q->param[1];
+  int const n=Q->param.i[0], b=Q->param.i[1];
   switch(Q->code){
 
   case QUERY_NAME:
@@ -615,7 +615,7 @@ int banana(query* Q)
                      n-1
 */
 {
-  int const n=Q->param[0], k=Q->param[1]+1; // Atention! c'est +1
+  int const n=Q->param.i[0], k=Q->param.i[1]+1; // Atention! c'est +1
   switch(Q->code){
 
   case QUERY_INIT:
@@ -634,7 +634,7 @@ int flower_snark(query* Q)
 {
   int i=Q->i, j=Q->j; // pour ne pas modifier Q->i et Q->j
   int const u=(j>>2)-(i>>2), // i<j, donc u>=0
-    k=Q->param[0];
+    k=Q->param.i[0];
   switch(Q->code){
 
   case QUERY_NAME:
@@ -683,7 +683,7 @@ int biggs(query* Q)
   leurs différences modulo n vaut c. Sinon, ils ne sont pas adjacents.
 */
 {
-  int const n=Q->param[0];
+  int const n=Q->param.i[0];
   switch(Q->code){
 
   case QUERY_INIT:
@@ -714,35 +714,38 @@ int linegraph(query* Q)
 /*
   Chaque sommet i possède 2 couleurs prises dans [0,k[. Les sommets i
   et j sont adjacents si une couleur de l'un est une couleur de
-  l'autre.  Utilise Q->rep[u][0..1] pour la représentation des
+  l'autre. Utilise cols[u].{i,j} pour la représentation des
   couleurs du sommet u.
 */
 {
   switch(Q->code){
 
-  case QUERY_NAME:
-    sprintf(Q->name,"(%d,%d)",Q->rep[Q->i][0],Q->rep[Q->j][1]);
+  case QUERY_NAME:{
+    couple *cols=Q->data;
+    sprintf(Q->name,"(%d,%d)",cols[Q->i].i,cols[Q->j].j);
     return 0;
+  }
 
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_INIT:
-    SET_n(Q->param[0]);
-    int u,k=Q->param[1];
+  case QUERY_INIT:{
+    SET_n(Q->param.i[0]);
+    int k=Q->param.i[1];
     if(k<=0) RET_n(0);
-    ALLOC2(Q->rep,Q->n,2);
-    for(u=0;u<Q->n;u++){
-      Q->rep[u][0]=randomu(k);
-      Q->rep[u][1]=randomu(k);
+    NALLOC(couple,cols,Q->n);
+    for(int u=0;u<Q->n;u++){
+      cols[u].i=randomu(k);
+      cols[u].j=randomu(k);
     }
+    Q->data=cols;
     return 0;
+  }
 
-  case QUERY_ADJ:
+  case QUERY_ADJ:{
+    couple *cols=Q->data;
     RET_a(
-          ((Q->rep[Q->i][0]==Q->rep[Q->j][0])||(Q->rep[Q->i][0]==Q->rep[Q->j][1])||
-           (Q->rep[Q->i][1]==Q->rep[Q->j][0])||(Q->rep[Q->i][1]==Q->rep[Q->j][1]))
+          ((cols[Q->i].i==cols[Q->j].i)||(cols[Q->i].i==cols[Q->j].j)||
+           (cols[Q->i].j==cols[Q->j].i)||(cols[Q->i].j==cols[Q->j].j))
           );
+  }
   }
 
   return 1;
@@ -751,27 +754,27 @@ int linegraph(query* Q)
 
 int permutation(query* Q)
 /*
-  Utilise wrap, wrap[i] = permutation du sommet i.
+  wrap[i] = permutation du sommet i.
 */
 {
+  int const *wrap=Q->data;
+
   switch(Q->code){
 
-  case QUERY_END:
-    if(Q->n>0) free(Q->wrap);
-    return 0;
-
   case QUERY_NAME:
-    sprintf(Q->name,"(%d,%d)",Q->i,Q->wrap[Q->i]);
+    sprintf(Q->name,"(%d,%d)",Q->i,wrap[Q->i]);
     return 0;
 
-  case QUERY_INIT: // permutation aléatoire de [0,n[ dans Q->wrap
-    SET_n(Q->param[0]);
-    ALLOCZ(Q->wrap,Q->n,_i);
-    Permute(Q->wrap,Q->n);
+  case QUERY_INIT:{ // permutation aléatoire de [0,n[ dans wrap
+    SET_n(Q->param.i[0]);
+    NALLOCZ(int,wrap,Q->n,_i);
+    Permute(wrap,Q->n);
+    Q->data=wrap;
     return 0;
+  }
 
   case QUERY_ADJ:
-    RET_a(((Q->i-Q->wrap[Q->i])*(Q->j-Q->wrap[Q->j])<0));
+    RET_a(((Q->i-wrap[Q->i])*(Q->j-wrap[Q->j])<0));
   }
 
   return 1;
@@ -780,39 +783,42 @@ int permutation(query* Q)
 
 int interval(query* Q)
 /*
-  A chaque sommet i correspond un intervalle [a,b] de [0,2n[, avec
-  a=Q->rep[i][0] et b=Q->rep[i][1].
+  À chaque sommet i correspond un intervalle [a,b] de [0,2n[, avec
+  a=itv[i].i et b=itv[i].j.
 */
 {
   switch(Q->code){
 
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_NAME:
-    sprintf(Q->name,"[%d,%d]",Q->rep[Q->i][0],Q->rep[Q->i][1]);
+  case QUERY_NAME:{
+    couple *itv=Q->data;
+    sprintf(Q->name,"[%d,%d]",itv[Q->i].i,itv[Q->i].j);
     return 0;
+  }
 
-  case QUERY_INIT:
-    SET_n(Q->param[0]);
+  case QUERY_INIT:{
+    SET_n(Q->param.i[0]);
     int const m=(Q->n<<1);
     int k, x;
 
-    // génère un intervalle Q->rep[k] pour k, [a,b] dans [0,2n[ avec a<=b
-    ALLOC2(Q->rep,Q->n,2);
+    // génère un intervalle itv[k] pour k, [a,b] dans [0,2n[ avec a<=b
+    NALLOC(couple,itv,Q->n);
     for(k=0;k<Q->n;k++){
       x=randomu(m);
-      Q->rep[k][0]=x;
-      Q->rep[k][1]=x+randomu(m-x);
+      itv[k].i=x;
+      itv[k].j=x+randomu(m-x);
     }
+    Q->data=itv;
     return 0;
+  }
 
-  case QUERY_ADJ:
+  case QUERY_ADJ:{
+    couple *itv=Q->data;
     RET_a(
-      ((Q->rep[Q->i][0]<=Q->rep[Q->j][0])&&(Q->rep[Q->j][0]<=Q->rep[Q->i][1])) ||
-      ((Q->rep[Q->i][0]<=Q->rep[Q->j][1])&&(Q->rep[Q->j][1]<=Q->rep[Q->i][1])) ||
-      ((Q->rep[Q->j][0]<=Q->rep[Q->i][0])&&(Q->rep[Q->i][1]<=Q->rep[Q->j][1]))
+      ((itv[Q->i].i<=itv[Q->j].i)&&(itv[Q->j].i<=itv[Q->i].j)) ||
+      ((itv[Q->i].i<=itv[Q->j].j)&&(itv[Q->j].j<=itv[Q->i].j)) ||
+      ((itv[Q->j].i<=itv[Q->i].i)&&(itv[Q->i].j<=itv[Q->j].j))
     );
+  }
   }
 
   return 1;
@@ -821,15 +827,17 @@ int interval(query* Q)
 
 int circle(query* Q)
 /*
-  Graphe d'inclusion d'intervalle de [0,2n[, avec a=Q->rep[i][0] et
-  b=Q->rep[i][1].
+  Graphe d'inclusion d'intervalle de [0,2n[, avec a=itv[i].i et
+  b=itv[i].j.
 */
 {
-  if(Q->code==QUERY_ADJ)
+  if(Q->code==QUERY_ADJ){
+    couple *itv=Q->data;
     RET_a(
-      ((Q->rep[Q->i][0]<=Q->rep[Q->j][0])&&(Q->rep[Q->j][1]<=Q->rep[Q->i][1])) ||
-      ((Q->rep[Q->j][0]<=Q->rep[Q->i][0])&&(Q->rep[Q->i][1]<=Q->rep[Q->j][1]))
+      ((itv[Q->i].i<=itv[Q->j].i)&&(itv[Q->j].j<=itv[Q->i].j)) ||
+      ((itv[Q->j].i<=itv[Q->i].i)&&(itv[Q->i].j<=itv[Q->j].j))
     );
+  }
   return interval(Q);
 }
 
@@ -842,31 +850,32 @@ int sat(query* Q)
   [2n+t*k,2n+(t+1)*k[: t-ème clique de taille k
 
   Chaque sommet-clause t est connecté à une variable (positive ou
-  négative) aléatoire stockée dans Q->rep[t][0].
+  négative) aléatoire, stockée dans rvar.
 */
 {
-  int const n=Q->param[0];
-  int const m=Q->param[1];
-  int const k=Q->param[2];
-  int const n2=(n<<1);
+  int const n=Q->param.i[0],
+    m=Q->param.i[1],
+    k=Q->param.i[2],
+    n2=(n<<1);
   int t;
 
   switch(Q->code){
 
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_INIT:
+  case QUERY_INIT:{
     if((n<1)||(m<1)||(k<1)) RET_n(0);
     SET_n(n2+m*k);
-    ALLOC2(Q->rep,Q->n,1);
-    for(t=n2;t<Q->n;t++) Q->rep[t][0]=randomu(n2);
+    NALLOC(int,rvar,Q->n);
+    for(t=n2;t<Q->n;t++) rvar[t]=randomu(n2);
+    Q->data=rvar;
     return 0;
+  }
 
-  case QUERY_ADJ:
+  case QUERY_ADJ:{
     if(Q->j<n2) RET_a(((Q->j==Q->i+1)&&(Q->j&1))); // i-j et j impaire
     if(Q->i>=n2) RET_a((Q->j-Q->i<=k)); // i et j dans la même clique ?
-    RET_a((Q->rep[Q->j][0]==Q->i)); // i dans le matching et j dans une clique
+    int *rvar=Q->data;
+    RET_a((rvar[Q->j]==Q->i)); // i dans le matching et j dans une clique
+  }
   }
 
   return 1;
@@ -879,8 +888,8 @@ int gpetersen(query* Q)
   u_i dans [0,n[ et v_i dans [n,2n[, Q->n=2n.
 */
 {
-  int const n=Q->param[0];
-  int const r=Q->param[1];
+  int const n=Q->param.i[0];
+  int const r=Q->param.i[1];
   switch(Q->code){
 
     case QUERY_NAME:
@@ -912,7 +921,7 @@ int gpetersen(query* Q)
 int antiprism(query* Q)
 {
   if(Q->code==QUERY_ADJ)
-    if(Q->j==Q->param[0]+(Q->i+1)%Q->param[0]) RET_a(1);
+    if(Q->j==Q->param.i[0]+(Q->i+1)%Q->param.i[0]) RET_a(1);
   return gpetersen(Q);
 }
 
@@ -920,10 +929,10 @@ int antiprism(query* Q)
 int deltohedron(query* Q)
 /*
   Utilise i<j.
-  Les sommets de [0,n[ forme le cycle avec n=Q->param[0].
+  Les sommets de [0,n[ forme le cycle avec n=Q->param.i[0].
 */
 {
-  int const n=Q->param[0];
+  int const n=Q->param.i[0];
   switch(Q->code){
 
   case QUERY_INIT:
@@ -948,7 +957,7 @@ int helm(query* Q)
   On pourrait faire "wheel n -star -1".
 */
 {
-  int n=Q->param[0];
+  int n=Q->param.i[0];
   switch(Q->code){
 
   case QUERY_INIT:
@@ -969,16 +978,16 @@ int helm(query* Q)
 int haar(query* Q)
 /*
   Utilise i<j.
-  Utilise un paramètre auxiliaire Q->param[1].
+  Utilise un paramètre auxiliaire Q->param.i[1].
 */
 {
-  unsigned const n=Q->param[0];
-  int const k=Q->param[1];
+  unsigned const n=Q->param.i[0];
+  int const k=Q->param.i[1];
   switch(Q->code){
 
   case QUERY_INIT:
-    Q->param[1]=lg(n); // paramètre auxiliaire
-    RET_n(2*Q->param[1]); // n=0 si k=0
+    Q->param.i[1]=lg(n); // paramètre auxiliaire
+    RET_n(2*Q->param.i[1]); // n=0 si k=0
 
   case QUERY_ADJ:
     if((Q->i>=k)||(Q->j<k)) RET_a(0); // 0 si i,j dans la même part
@@ -995,8 +1004,8 @@ int turan(query* Q)
   Utilise i<j.
 */
 {
-  int const n=Q->param[0];
-  int const r=Q->param[1];
+  int const n=Q->param.i[0];
+  int const r=Q->param.i[1];
   switch(Q->code){
 
   case QUERY_INIT:
@@ -1013,48 +1022,51 @@ int turan(query* Q)
 
 int kneser(query* Q)
 /*
-  Q->rep[i][0..k[ sont les ensembles représentant les sommets.
+  sets[i][0..k[ sont les ensembles représentant les sommets.
 */
 {
   int v,x,y;
-  int const n=Q->param[0], k=Q->param[1], r=Q->param[2];
+  int const n=Q->param.i[0], k=Q->param.i[1], r=Q->param.i[2];
 
   switch(Q->code){
 
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i],k,",","{}",1,"%d");
+  case QUERY_NAME:{
+    int (*sets)[k]=Q->data;
+    name_vector(Q->name,sets[Q->i],k,",","{}",1,"%d");
     return 0;
+  }
 
-  case QUERY_INIT:
+  case QUERY_INIT:{
     if((n<0)||(k<0)||(k>n)) RET_n(0);
-    SET_n(Binom(n,k)); // on a besoin de Q->n pour allouer Q->rep
-    ALLOC2(Q->rep,Q->n,k); // on connaît Q->n
+    SET_n(Binom(n,k)); // on a besoin de Q->n pour allouer sets
+    NALLOC2B(int,sets,Q->n,k); // on connaît Q->n
     if(Q->n==1) return 0; // si Q->n=1, fin: graphe à 1 sommet
     NALLOC(int,S,k);
     NextSet(S,-1,k); // premier sous-ensemble
     for(x=0;x<Q->n;x++){ // pour tous les sommets x du graphe
-      for(y=0;y<k;y++) Q->rep[x][y]=S[y]; // copie dans Q->rep[x]
+      for(y=0;y<k;y++) sets[x][y]=S[y]; // copie dans sets[x]
       NextSet(S,n,k); // sous-ensemble suivant
     }
     free(S);
+    Q->data=sets;
     return 0;
+  }
 
-  case QUERY_ADJ:
+  case QUERY_ADJ:{
+    int (*sets)[k]=Q->data;
     /*
       Calcule si l'intersection possède au plus r éléments.
       L'algorithme ici est en O(k) en utilisant le fait que les
-      éléments de Q->rep sont rangés dans l'ordre croissant.
+      éléments de sets sont rangés dans l'ordre croissant.
     */
     v=x=y=0; // indices pour i et j, v=nb d'élements commun
 
     while((x<k)&&(y<k)&&(v<=r))
-      if(Q->rep[Q->i][x]==Q->rep[Q->j][y]) v++,x++,y++;
-      else if(Q->rep[Q->i][x]<Q->rep[Q->j][y]) x++; else y++;
+      if(sets[Q->i][x]==sets[Q->j][y]) v++,x++,y++;
+      else if(sets[Q->i][x]<sets[Q->j][y]) x++; else y++;
 
     RET_a((v<=r));
+  }
   }
 
   return 1;
@@ -1063,52 +1075,58 @@ int kneser(query* Q)
 
 int rig(query* Q)
 /*
-  Q->rep[i][0] = taille t_i de l'ensemble associé au sommet i
-  Q->rep[i][1...t_i] = ensemble associé au sommet i
+  sets[i][0] = taille t_i de l'ensemble associé au sommet i
+  sets[i][1...t_i] = ensemble associé au sommet i
 */
 {
   int x,y,k,t;
+
   switch(Q->code){
 
   case QUERY_END:
-    FREE2(Q->rep,Q->n); // car pas alloué avec ALLOC2()
+    FREE2(Q->data,Q->n), Q->data=NULL;
     return 0;
 
-  case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i]+1,Q->rep[Q->i][0],",","{}",1,"%d");
+  case QUERY_NAME:{
+    int **sets=Q->data;
+    name_vector(Q->name,sets[Q->i]+1,sets[Q->i][0],",","{}",1,"%d");
     return 0;
+  }
 
-  case QUERY_INIT:
-    SET_n(Q->param[0]);
-    double const p=Q->dparam[0];
-    k=Q->param[1];
+  case QUERY_INIT:{
+    SET_n(Q->param.i[0]);
+    double const p=Q->param.d[0];
+    k=Q->param.i[1];
     NALLOC(int,S,k+1); // ensemble S[1...k] temporaire pour un sommet
-    ALLOC(Q->rep,Q->n);
+    NALLOC(int*,sets,Q->n);
     for(x=0;x<Q->n;x++){ // pour chaque sommet x
       t=0; for(y=1;y<=k;y++) if(RAND01()<p) S[++t]=y; // t=taille de S
-      ALLOC(Q->rep[x],t+1); // espace pour le sommet x
-      Q->rep[x][0]=t; // écrit S dans Q->rep[x][1...t]
-      for(y=1;y<=t;y++) Q->rep[x][y]=S[y];
+      ALLOC(sets[x],t+1); // espace pour le sommet x
+      sets[x][0]=t; // écrit S dans sets[x][1...t]
+      for(y=1;y<=t;y++) sets[x][y]=S[y];
     }
     free(S);
     return 0;
+  }
 
-  case QUERY_ADJ:
+  case QUERY_ADJ:{
+    int **sets=Q->data;
     /*
-      Détermine si l'intersection de Q->rep[i][1...] et
-      Q->rep[j][1...]  est vide ou pas.  L'algorithme utilise le fait
-      que les éléments de Q->rep sont rangés dans un ordre croissant.
+      Détermine si l'intersection de sets[i][1...] et
+      sets[j][1...]  est vide ou pas.  L'algorithme utilise le fait
+      que les éléments de sets sont rangés dans un ordre croissant.
     */
 
     x=y=1; // indices pour les ensemble de i et j
-    k=Q->rep[Q->i][0]; // taille de l'ensemble de i
-    t=Q->rep[Q->i][0]; // taille de l'ensemble de j
+    k=sets[Q->i][0]; // taille de l'ensemble de i
+    t=sets[Q->i][0]; // taille de l'ensemble de j
 
     while((x<=k)&&(y<=t)){
-      if(Q->rep[Q->i][x]==Q->rep[Q->j][y]) RET_a(1);
-      if(Q->rep[Q->i][x]<Q->rep[Q->j][y]) x++; else y++;
+      if(sets[Q->i][x]==sets[Q->j][y]) RET_a(1);
+      if(sets[Q->i][x]<sets[Q->j][y]) x++; else y++;
     }
     RET_a(0);
+  }
   }
 
   return 1;
@@ -1139,7 +1157,7 @@ int kout(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:{
-    int const n=Q->param[0], k=Q->param[1];
+    int const n=Q->param.i[0], k=Q->param.i[1];
     if((k<1)||(k>=n)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     SET_n(n);
     Q->k=-k; // pour adjacency_rep()
@@ -1201,8 +1219,8 @@ int expander(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:
-    SET_n(Q->param[0]);
-    int k=Q->param[1]; if(k<1) RET_n(0); // k>0
+    SET_n(Q->param.i[0]);
+    int k=Q->param.i[1]; if(k<1) RET_n(0); // k>0
     Q->k=k; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,k);
     NALLOCZ(int,T,Q->n,_i); // tableau pour une permutation aléatoire
@@ -1224,11 +1242,11 @@ int expander(query* Q)
 
 int margulis(query* Q)
 {
-  int const n=Q->param[0];
+  int const n=Q->param.i[0];
   switch(Q->code){
 
   case QUERY_NAME:
-    name_base(Q->name,Q->i,Q->param[0],2,",","()",1);
+    name_base(Q->name,Q->i,Q->param.i[0],2,",","()",1);
     return 0;
 
   case QUERY_INIT:;

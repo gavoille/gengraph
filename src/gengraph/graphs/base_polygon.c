@@ -21,7 +21,7 @@ int apollonian(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT: // calcule Q->n et Q->rep[i][0..2]
-    Q->n=Q->param[0]; if(Q->n<4) RET_n(0); // il faut au moins 4 sommets
+    Q->n=Q->param.i[0]; if(Q->n<4) RET_n(0); // il faut au moins 4 sommets
     int const n=Q->n-3; // n=nombre de sommets internes
     int const m=3*n+1; // nombre de sommets de l'arbre ternaire
     int *P=Dyck(NULL,n,2,DYCK_KTREE); // arbre ternaire à n sommets internes
@@ -95,7 +95,7 @@ int polygon(query* Q)
   La construction est similaire à apollonian(), avec un arbre binaire
   au lieu de ternaire, les K_3 remplaçant les K_4. On pourrait
   factoriser polygon() et apollonian() en passant en paramètre un
-  booléen, via Q->param[2] par exemple: 0 pour polygon() et 1 pour
+  booléen, via Q->param.i[2] par exemple: 0 pour polygon() et 1 pour
   apollonian(). Pas clair qu'on puisse encore généraliser cette
   construction où apollonian() et polygon() seraient des instances.
 */
@@ -113,7 +113,7 @@ int polygon(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT: // calcule Q->n et Q->rep[i][0..1]
-    Q->n=Q->param[0]; if(Q->n<3) RET_n(0);
+    Q->n=Q->param.i[0]; if(Q->n<3) RET_n(0);
     Q->k=2; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,2); // chaque sommet a deux pères
     int u,c,p;

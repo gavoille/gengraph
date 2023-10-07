@@ -7,7 +7,7 @@ int arboricity(query* Q)
   Marche en orienté.
 
   Utilise Q->rep[i][0..k[ pour la représentation implicite, les k
-  pères du sommet i, où k=Q->param[1]. Si Q->rep[i][j]<0, c'est que le
+  pères du sommet i, où k=Q->param.i[1]. Si Q->rep[i][j]<0, c'est que le
   père j de i n'existe pas (i est une racine de la forêt j par
   exemple).
 */
@@ -25,8 +25,8 @@ int arboricity(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT: // calcule Q->n et Q->rep[i][0..k-1]
-    SET_n(Q->param[0]);
-    int const k=Q->param[1];
+    SET_n(Q->param.i[0]);
+    int const k=Q->param.i[1];
     if(k<1) RET_n(0);       // il faut k>0
     Q->k=k; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,k);  // rep=représentation finale
@@ -75,7 +75,7 @@ int cactus(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:
-    SET_n(Q->param[0]);
+    SET_n(Q->param.i[0]);
     int u,z,t;
     Q->k=2; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,2);
@@ -121,9 +121,9 @@ int rarytree(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:;
-    int const n=Q->param[0]; if(n<=0) RET_n(0);
-    int const z=Q->param[2]; if((z!=0)&&(z!=1)) RET_n(0); // z=0 ou 1
-    int b=Q->param[1]; if(b<2) RET_n(0);
+    int const n=Q->param.i[0]; if(n<=0) RET_n(0);
+    int const z=Q->param.i[2]; if((z!=0)&&(z!=1)) RET_n(0); // z=0 ou 1
+    int b=Q->param.i[1]; if(b<2) RET_n(0);
     int *B=Dyck(NULL,n,b-1,DYCK_KTREE); // B=arbre b-aire aléatoire avec n noeuds internes
     SET_n(b*n+1+z);
     Q->k=1; // pour adjacency_rep()
@@ -141,7 +141,7 @@ int rarytree(query* Q)
 int ktree(query* Q)
 /*
   Q->rep[i][0...k[ sont les k pères du sommet i. Cette fonction
-  utilise un 3e paramètre caché, Q->param[2] qui vaut 0, 1 ou 2
+  utilise un 3e paramètre caché, Q->param.i[2] qui vaut 0, 1 ou 2
   suivant s'il faut générer un arbre aléatoire (ktree), un chemin
   (kpath) ou une étoile (kstar).
 
@@ -162,14 +162,14 @@ int ktree(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:; // calcule Q->n et Q->rep[i][0..k[
-    int const n=Q->param[0], k=Q->param[1];
+    int const n=Q->param.i[0], k=Q->param.i[1];
     if((k<0)||(n<=k)) RET_n(0);
     SET_n(n);
 
     int t,p,w,x,y,*T;
-    if(Q->param[2]==0) T=Dyck(NULL,Q->n-k-1,1,DYCK_TREE); // arbre de n-k noeuds
-    if(Q->param[2]==1) ALLOCZ(T,Q->n-k,_i-1); // chemin de n-k noeuds
-    if(Q->param[2]==2) ALLOC0(T,Q->n-k); // une étoile à n-k noeuds
+    if(Q->param.i[2]==0) T=Dyck(NULL,Q->n-k-1,1,DYCK_TREE); // arbre de n-k noeuds
+    if(Q->param.i[2]==1) ALLOCZ(T,Q->n-k,_i-1); // chemin de n-k noeuds
+    if(Q->param.i[2]==2) ALLOC0(T,Q->n-k); // une étoile à n-k noeuds
     Q->k=k; // pour adjacency_rep()
     ALLOC2(Q->rep,Q->n,k); // représentation implicite
 

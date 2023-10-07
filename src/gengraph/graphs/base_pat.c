@@ -19,9 +19,9 @@ int pat(query* Q)
 
 */
 {
-  int const p=Q->param[0];
-  int const q=Q->param[1];
-  int const r=Q->param[2]; // r=round
+  int const p=Q->param.i[0];
+  int const q=Q->param.i[1];
+  int const r=Q->param.i[2]; // r=round
   int const pq=p*q;
 
   switch(Q->code){

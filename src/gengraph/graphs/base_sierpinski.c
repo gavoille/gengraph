@@ -3,7 +3,7 @@
 
 int sierpinski(query* Q)
 /*
-  On utilise Q->rep[i][k] pour représenter le sommet i. C'est un mot
+  On utilise rep[i][k] pour représenter le sommet i. C'est un mot
   d'au plus n lettres de [0,b[. On pose rep[i][n]=L où L est la
   longueur du mot.
 
@@ -55,89 +55,92 @@ int sierpinski(query* Q)
 */
 {
   int k,t,r,x,c,li,lj;
-  int const n=Q->param[0];
-  int const b=Q->param[1];
+  int const n=Q->param.i[0], b=Q->param.i[1];
+
   switch(Q->code){
 
-  case QUERY_END:
-    return free_rep(Q);
-
-  case QUERY_NAME:
-    if(b<10) name_vector(Q->name,Q->rep[Q->i],Q->rep[Q->i][n],"","",1,"%d");
-    else name_vector(Q->name,Q->rep[Q->i],Q->rep[Q->i][n],",","()",1,"%d");
+  case QUERY_NAME:{
+    int (*rep)[n+1]=Q->data;
+    if(b<10) name_vector(Q->name,rep[Q->i],rep[Q->i][n],"","",1,"%d");
+    else name_vector(Q->name,rep[Q->i],rep[Q->i][n],",","()",1,"%d");
     return 0;
+  }
 
-  case QUERY_INIT:
+  case QUERY_INIT:{
     if((b<3)||(n<1)) RET_n(0); // graphe vide, graphe non défini
     for(Q->n=b,k=2;k<=n;k++) Q->n=b*Q->n-b;
-    ALLOC2(Q->rep,Q->n,n+1); // rep[t][k]=k-ème lettre du sommet t
+    NALLOC2B(int,rep,Q->n,n+1); // rep[t][k]=k-ème lettre du sommet t
     for(t=0;t<Q->n;t++){ // calcule les noms
       x=t;
       k=r=0;
-      if(x<b) Q->rep[t][0]=x; // un des b sommets du 1er cycle ?
+      if(x<b) rep[t][0]=x; // un des b sommets du 1er cycle ?
       else{
         x -= b;
         for(;;){
-          Q->rep[t][k++]=r;
-          if(x<b) { Q->rep[t][k]=x; break; }
+          rep[t][k++]=r;
+          if(x<b) { rep[t][k]=x; break; }
           x -= b; r=x%b; x /= b;
         }
       }
-      Q->rep[t][n]=k+1-(n==0); // longueur du mot, corrige si n=0
+      rep[t][n]=k+1-(n==0); // longueur du mot, corrige si n=0
     }
+    Q->data=rep;
     return 0;
+  }
 
-  case QUERY_ADJ:
-    li=Q->rep[Q->i][n]; // longueur de i
-    lj=Q->rep[Q->j][n]; // longueur de j
+  case QUERY_ADJ:{
+    int (*rep)[n+1]=Q->data;
+    li=rep[Q->i][n]; // longueur de i
+    lj=rep[Q->j][n]; // longueur de j
     // propriété: si i<j, alors li<=lj
     if(lj<n) RET_a(0);
 
     // CAS 1
-    if((li==1)&&(n>1)&&(Q->rep[Q->j][0]==0)){
-      x=Q->rep[Q->i][0];
-      for(c=t=1;t<=n-2;t++) if(Q->rep[Q->j][t]!=x) { c=0; break; }
+    if((li==1)&&(n>1)&&(rep[Q->j][0]==0)){
+      x=rep[Q->i][0];
+      for(c=t=1;t<=n-2;t++) if(rep[Q->j][t]!=x) { c=0; break; }
       if(c){ // c=vrai ssi j=0x^(n-2)
-        if(Q->rep[Q->j][n-1]==x) RET_a(1);
-        if(Q->rep[Q->j][n-1]==((x-1+b)%b)) RET_a(1);
+        if(rep[Q->j][n-1]==x) RET_a(1);
+        if(rep[Q->j][n-1]==((x-1+b)%b)) RET_a(1);
       }
     }
 
     // calcule k=longueur du préfixe commun
     for(k=0;(k<li)&&(k<lj)&&(k<n);k++)
-      if(Q->rep[Q->j][k]!=Q->rep[Q->i][k]) break;
+      if(rep[Q->j][k]!=rep[Q->i][k]) break;
 
     // CAS 2
     if((li==n)&&(k==n-1)){
-      x=Q->rep[Q->i][k];
-      if(Q->rep[Q->j][k]==((x+1)%b)) RET_a(1);
-      if(Q->rep[Q->j][k]==((x-1+b)%b)) RET_a(1);
+      x=rep[Q->i][k];
+      if(rep[Q->j][k]==((x+1)%b)) RET_a(1);
+      if(rep[Q->j][k]==((x-1+b)%b)) RET_a(1);
     }
 
     // CAS 3
     if((li==1)||(li==n)) RET_a(0);
-    x=Q->rep[Q->i][li-1];
+    x=rep[Q->i][li-1];
     // ici on a 1<|i|<n, |j|=n, et x=dernière lettre de i
 
   // CAS 3.1
   if(k==li){
-    for(t=k;t<=n-2;t++) if(Q->rep[Q->j][t]!=((x+1)%b)) break;
+    for(t=k;t<=n-2;t++) if(rep[Q->j][t]!=((x+1)%b)) break;
     if(t>n-2){
-      if(Q->rep[Q->j][n-1]==x) RET_a(1);
-      if(Q->rep[Q->j][n-1]==((x+1)%b)) RET_a(1);
+      if(rep[Q->j][n-1]==x) RET_a(1);
+      if(rep[Q->j][n-1]==((x+1)%b)) RET_a(1);
     }
   }
 
   // CAS 3.2
-  if((k==li-1)&&(Q->rep[Q->j][k]==((x+1)%b))){
-    for(t=k+1;t<=n-2;t++) if(Q->rep[Q->j][t]!=x) break;
+  if((k==li-1)&&(rep[Q->j][k]==((x+1)%b))){
+    for(t=k+1;t<=n-2;t++) if(rep[Q->j][t]!=x) break;
     if(t>n-2){
-      if(Q->rep[Q->j][n-1]==x) RET_a(1);
-      if(Q->rep[Q->j][n-1]==((x-1+b)%b)) RET_a(1);
+      if(rep[Q->j][n-1]==x) RET_a(1);
+      if(rep[Q->j][n-1]==((x-1+b)%b)) RET_a(1);
     }
   }
 
   RET_a(0); // si i>j, alors on ne fait rien
+  }
   }
 
   return 1;

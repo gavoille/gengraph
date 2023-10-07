@@ -28,7 +28,7 @@ int mst(query* Q)
     break;
 
   case QUERY_INIT:{
-    int n=Q->param[0];
+    int n=Q->param.i[0];
     SET_n(n);
     InitXY(Q); // génère les points
 

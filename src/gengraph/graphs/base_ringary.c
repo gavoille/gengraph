@@ -29,16 +29,16 @@ int ringarytree(query* Q)
 
 */
 {
-  int h=Q->param[0];
-  int const k=Q->param[1];
-  int const r=Q->param[2];
+  int h=Q->param.i[0];
+  int const k=Q->param.i[1];
+  int const r=Q->param.i[2];
 
   switch(Q->code){
 
   case QUERY_INIT: // calcule Q->n
     if((h<0)||(k<0)||(r<0)) RET_n(0);
     if((h==0)||(r==0)){ Q->n=1; return 0; }
-    if(k==0) Q->param[0]=h=1; // si k=0 et h>0, alors la hauteur est 1
+    if(k==0) Q->param.i[0]=h=1; // si k=0 et h>0, alors la hauteur est 1
     if(k<=1) Q->n=1+r*h;
     else{ // ici k>1, h>0 et r>0
       int t; // taille sous-arbre = 1+r+r^2+...+r^{h-1} = (r^h-1)/(k-1)
@@ -68,7 +68,7 @@ int ringarytree(query* Q)
 
   case QUERY_ADJ:;
     // calcule le préfixe commun de P(i) et P(j)
-    int const p=Q->param[3]; // p=0,1,2
+    int const p=Q->param.i[3]; // p=0,1,2
     int x=Q->i,y=Q->j;// copies de i et j, NB: x<y
     int t=Q->n; // t=taille de T, l'arbre où x et y sont
     int d=r;    // d=nombre de fils de la racine de T, d=r puis d=k

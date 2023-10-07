@@ -1,5 +1,6 @@
 #include "query.h"
 #include "math.h"
+#include "../graphs/common.h"
 #include "../xy.h"
 #include <gengraph-cli/settings.h>
 

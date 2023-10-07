@@ -7,8 +7,8 @@ int graphopaux(query * Q)
 {
   switch (Q->code) {
   case QUERY_INIT: // initialise tous les sous-graphes
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      query * subQ = Q->Qparam[Qnum];
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
       subQ->directed = Q->directed;
       if (QueryCall(subQ, INIT) != 0 && subQ->error != GGERR_NOTHING) {
         Q->error = subQ->error; // récupère l'erreur
@@ -18,8 +18,8 @@ int graphopaux(query * Q)
     return 0;
 
   case QUERY_GRAPH:
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      query * subQ = Q->Qparam[Qnum];
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
       QueryCall(subQ, GRAPH);
       if (subQ->G == NULL) {
         Q->error = subQ->error; // récupère l'erreur
@@ -29,8 +29,8 @@ int graphopaux(query * Q)
     return 0;
 
   case QUERY_END:
-    for (int Qnum = 0; Qnum < Q->QparamLen; ++Qnum) {
-      QueryCall(Q->Qparam[Qnum], END);
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      QueryCall(Q->param.Q[Qnum], END);
     }
     return 0;
   }
@@ -41,7 +41,7 @@ int graphopaux(query * Q)
 int graphopaux_unary_samev(query * Q)
 /* Fonction auxiliaire pour les graphes opérations unaires ne modifiant pas les sommets. */
 {
-  query * subQ = Q->Qparam[0];
+  query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
   case QUERY_INIT:
@@ -96,7 +96,7 @@ int graphop_del_e(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    INIT_OPTIM(.threshold = (long)(Q->dparam[0] * (RAND_MAX + 1.) - 1.), .lastI = -1);
+    INIT_OPTIM(.threshold = (long)(Q->param.d[0] * (RAND_MAX + 1.) - 1.), .lastI = -1);
     break;
 
   case QUERY_ADJ: {
@@ -112,7 +112,7 @@ int graphop_del_e(query * Q)
   case QUERY_GRAPH: {
     if (graphopaux(Q) != 0) return 1;
     struct optim * optim = Q->data;
-    graph * subG = Q->Qparam[0]->G, * G = new_graph(subG->n);
+    graph * subG = Q->param.Q[0]->G, * G = new_graph(subG->n);
     if (Q->directed && subG->sym) {
       MakeGraphAsym(subG);
     }
@@ -147,7 +147,7 @@ int graphop_half(query * Q)
 
   case QUERY_GRAPH:
     if (graphopaux(Q) != 0) return 1;
-    Q->G = Q->Qparam[0]->G;
+    Q->G = Q->param.Q[0]->G;
     Q->G->sym = false;
     for (int i = 0; i < Q->G->n; ++i) {
       int d = 0;
@@ -172,7 +172,7 @@ int graphop_half(query * Q)
     return 0;
 
   case QUERY_END:
-    Q->Qparam[0]->G = NULL;
+    Q->param.Q[0]->G = NULL;
     break;
   }
 
@@ -182,7 +182,7 @@ int graphop_half(query * Q)
 
 int graphop_transpose(query * Q)
 {
-  query * subQ = Q->Qparam[0];
+  query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
   case QUERY_ADJ: {

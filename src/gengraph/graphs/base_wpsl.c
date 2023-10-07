@@ -137,7 +137,7 @@ int wpsl(query* Q)
   Utilise Q->rep[u][0..3] pour la représentation implicite: seulement
   deux pères pour le cas standard, et 4 pour le dual.
 
-  Utilise un paramètre caché Q->param[3] permettant de gérer toutes
+  Utilise un paramètre caché Q->param.i[3] permettant de gérer toutes
   les variantes de wpsl (8 au total) grâce aux 3 derniers bits.
 
     bit-0: dual ou pas
@@ -330,13 +330,13 @@ int wpsl(query* Q)
     return graph_rep(Q);
 
   case QUERY_INIT:;
-    int const dx=Q->param[2]-1; // = largeur de la grille (en #cases)
-    int const dy=Q->param[1]-1; // = hauteur de la grille (en #cases)
-    int n=Q->param[0]; // = nombre d'étapes
+    int const dx=Q->param.i[2]-1; // = largeur de la grille (en #cases)
+    int const dy=Q->param.i[1]-1; // = hauteur de la grille (en #cases)
+    int n=Q->param.i[0]; // = nombre d'étapes
     if((dx<1)||(dy<1)||(n<0)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
-    int const dual=((Q->param[3]&1)>0); // dual (=1) ou pas
-    int const unif=((Q->param[3]&2)>0); // uniforme (=1) ou pas (surface)
-    int const diss=((Q->param[3]&4)>0); // dissection (=1) ou pas (croix)
+    int const dual=((Q->param.i[3]&1)>0); // dual (=1) ou pas
+    int const unif=((Q->param.i[3]&2)>0); // uniforme (=1) ou pas (surface)
+    int const diss=((Q->param.i[3]&4)>0); // dissection (=1) ou pas (croix)
 
     NALLOC(wpsl_bloc,T,(3-2*diss)*n+1); // tableau d'au plus 3n+1 ou n+1 blocs
     NALLOC(wpsl_coin,Z,(5-3*diss)*n+4); // tableau d'au plus 5n+4 ou 2n+4 coins
