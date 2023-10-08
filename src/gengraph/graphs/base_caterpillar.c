@@ -8,24 +8,12 @@
 
 int caterpillar(query * Q)
 /*
-  Utilise Q->rep[i][0].
+  Utilise rep[i][0].
 */
 {
-  switch (Q->code) {
-
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT: {
+  if (Q->code == QUERY_INIT) {
     SET_n(Q->param.i[0]);
-    ALLOC2(Q->rep, Q->n, Q->k = 1);
+    NEW_REP(Q, 1, rep);
     NALLOC(bits_t, inPathBits, BITNSLOTS(Q->n)); // bit à 1 : dans le chemin ; bit à 0 : pas dans le chemin
     int i, j;
     do {
@@ -63,14 +51,12 @@ int caterpillar(query * Q)
     BITCLEAR(inPathBits, Q->n - 1);
     int lastInPath = -1;
     for (i = 0; i < Q->n; ++i) {
-      Q->rep[i][0] = lastInPath;
+      rep[i][0] = lastInPath;
       if (BITTEST(inPathBits, i)) lastInPath = i;
     }
     free(inPathBits);
     return 0;
   }
 
-  }
-
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }

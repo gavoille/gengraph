@@ -84,7 +84,6 @@ struct query {
 
   // données internes des fonctions d'adjacence
   void * data; // free_query() appelle free(data), ce qui aide dans la plupart des cas
-  int * * rep; int k; // pour les k-orientations ; à supprimer, pour utiliser new_rep() et REP_MATRIX() à la place
 };
 
 // Modes de génération (du plus lent et plus complet au plus rapide et plus limité)

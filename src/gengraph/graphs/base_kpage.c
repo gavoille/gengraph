@@ -22,25 +22,12 @@ int kpage(query* Q)
   "outer-plan" connexes.
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT:
+  if(Q->code==QUERY_INIT){
     SET_n(Q->param.i[0]);
     int u,p,q,t,z,k,c;
     k=Q->param.i[1]; // k=nombre de pages <= ceil{n/2}
     if(k<1) RET_n(0); // il faut k>0
-    Q->k=(k<<1); // pour adjacency_rep()
-    ALLOC2(Q->rep,Q->n,Q->k);
+    NEW_REP(Q,k<<1,rep);
     NALLOC(int,T,Q->n); // T=arbre aléatoire
     /*
       On veut, pour chaque page p:
@@ -55,9 +42,9 @@ int kpage(query* Q)
       if(p) c=randomu(Q->n); else c=0; // aucune permutation pour p=0
 
       // calcule le père1 des sommets, le père dans T
-      Q->rep[c][q]=-1; // la racine n'a pas de père
+      rep[c][q]=-1; // la racine n'a pas de père
       for(t=1;t<Q->n;t++) // parcourt les sommets t de T selon le DFS, sauf la racine
-        Q->rep[(t+c)%Q->n][q]=(T[t]+c)%Q->n;
+        rep[(t+c)%Q->n][q]=(T[t]+c)%Q->n;
 
       // calcule le père2 des sommets
 
@@ -69,14 +56,14 @@ int kpage(query* Q)
          qu'au plus deux fois chacun des sommets. */
 
       q++; // pour le père2
-      Q->rep[c][q]=-1; // la racine n'a pas de père
+      rep[c][q]=-1; // la racine n'a pas de père
       for(t=1;t<Q->n;t++){ // parcourt les sommets t de T selon le DFS, sauf la racine
         u=(t+c)%Q->n; // u=sommet du graphe correspondant à t
-        Q->rep[u][q]=-1; // par défaut, pas de père2
+        rep[u][q]=-1; // par défaut, pas de père2
         if(t-T[t]>1){ // ici t démarre une nouvelle branche
           z=t-1; // z=dernier sommet de la branche précédante
           while(z!=T[t]){ // z parcourt la branche précédante
-            if(RANDbit()) Q->rep[(z+c)%Q->n][q]=u; // ajoute un voisin vers u si coloré
+            if(RANDbit()) rep[(z+c)%Q->n][q]=u; // ajoute un voisin vers u si coloré
             z=T[z]; // z descend le long de la branche
           }
         }
@@ -88,7 +75,7 @@ int kpage(query* Q)
             printf("――――――――――\n");
             printf("page %d:\n",p);
             for(u=0;u<Q->n;u++)
-              printf("%d: %d %d\n",u,Q->rep[u][2*p],Q->rep[u][2*p+1]);
+              printf("%d: %d %d\n",u,rep[u][2*p],rep[u][2*p+1]);
           }
           printf("――――――――――\n");
           );
@@ -97,5 +84,5 @@ int kpage(query* Q)
     return 0;
   }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }

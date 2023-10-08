@@ -6,22 +6,6 @@
 #include <gengraph-cli/settings.h>
 
 
-int graphxyaux(query * Q)
-/* Fonction auxiliaire pour les graphes géométriques. */
-{
-  switch(Q->code){
-  case QUERY_INIT:
-    SET_n(Q->param.i[0]);
-    return InitXY(Q);
-
-  case QUERY_END:
-    return free_pos(Q);
-  }
-
-  return 1;
-}
-
-
 int prime(query* Q)
 {
   switch(Q->code){
@@ -1138,34 +1122,21 @@ int kout(query* Q)
   Modifie Q->i et Q->j.
   Marche aussi en orienté.
 
-  Q->rep[i]=tableau des voisins de i. Si Q->rep[i][j]<0, alors c'est
+  rep[i]=tableau des voisins de i. Si rep[i][j]<0, alors c'est
   la fin prématurée de la liste, par défaut on ne lit qu'au plus les k
-  premières cases. Attention ! Si i<j, alors Q->rep[i] ne peut pas
+  premières cases. Attention ! Si i<j, alors rep[i] ne peut pas
   contenir le sommet j (qui a été crée après i).
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT:{
+  if(Q->code == QUERY_INIT){
     int const n=Q->param.i[0], k=Q->param.i[1];
     if((k<1)||(k>=n)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     SET_n(n);
-    Q->k=-k; // pour adjacency_rep()
-    ALLOC2(Q->rep,n,k);
+    NEW_REP(Q,-k,rep);
     NALLOC(int,T,n);
     int r,d,z,x,y;
 
-    Q->rep[0][0]=-1;  // le sommet 0 est seul !
+    rep[0][0]=-1;  // le sommet 0 est seul !
     for(x=1;x<n;x++){ // x=prochain sommet à rajouter
       r=min(x,k);     // le degré de x sera au plus r=min{x,k}>0
       d=1+randomu(r); // choisir un degré d pour x: d∈[1,...,r]
@@ -1173,26 +1144,24 @@ int kout(query* Q)
       r=x;              // r-1=index du dernier élément de T
       for(y=0;y<d;y++){ // choisir d voisins dans T
         z=randomu(r);   // on choisit un voisin parmi ceux qui restent
-        Q->rep[x][y]=T[z]; // le y-ème voisin de x est T[z]
+        rep[x][y]=T[z]; // le y-ème voisin de x est T[z]
         T[z]=T[--r];       // supprime T[z] et met le dernier élément de T à sa place
       }
-      if(d<k) Q->rep[x][d]=-1; // arrête la liste des voisins de x
+      if(d<k) rep[x][d]=-1; // arrête la liste des voisins de x
     }
 
     free(T);
     return 0;
   }
 
-  }
-
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }
 
 
 int expander(query* Q)
 /*
-  Q->rep[i]=tableau des k>0 successeurs de i. Il est possible que le même
-  voisin apparaisse plusieurs fois dans Q->rep[i].
+  rep[i]=tableau des k>0 successeurs de i. Il est possible que le même
+  voisin apparaisse plusieurs fois dans rep[i].
 
   Algorithme:
    1. on part du tableau T[i]=i, pour i=0..n-1
@@ -1200,34 +1169,21 @@ int expander(query* Q)
    3. on permute seulement les n-1 premières valeurs de T
    4. on recommence en 2.
 
-  Il faut répéter k fois la ligne 2, cependant on a pas besoin
+  Il faut répéter k fois la ligne 2, cependant on n'a pas besoin
   d'effectuer la dernière permutation de la ligne 3. Rem: il est
-  inutile de permuter les n cases de T, seule les n-1 première cases
+  inutile de permuter les n cases de T, seules les n-1 premières cases
   suffisent car il s'agit de permutations circulaires.
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT:
+  if(Q->code == QUERY_INIT){
     SET_n(Q->param.i[0]);
     int k=Q->param.i[1]; if(k<1) RET_n(0); // k>0
-    Q->k=k; // pour adjacency_rep()
-    ALLOC2(Q->rep,Q->n,k);
+    NEW_REP(Q,k,rep);
     NALLOCZ(int,T,Q->n,_i); // tableau pour une permutation aléatoire
 
     int c,t;
     for(c=0;c<k;){ // répète k fois, pour chaque cycle
-      for(t=0;t<Q->n;t++) Q->rep[T[t]][c]=T[(t+1)%Q->n]; // suit et copie le cycle c
+      for(t=0;t<Q->n;t++) rep[T[t]][c]=T[(t+1)%Q->n]; // suit et copie le cycle c
       if(++c<k) Permute(T,Q->n-1); // permutation aléatoire (inutile le dernier coup)
       // seul Q->n-1 éléments ont besoin d'être permutés (permutation circulaire)
     }
@@ -1236,7 +1192,7 @@ int expander(query* Q)
     return 0;
   }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }
 
 

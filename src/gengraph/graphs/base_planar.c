@@ -4,22 +4,10 @@
 
 int planar(query* Q)
 /*
-  Q->rep[u][0..1] = représentation implicite de u, ses pères (au plus deux).
+  rep[u][0..1] = représentation implicite de u, ses pères (au plus deux).
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT:;
+  if(Q->code==QUERY_INIT){
     int n=Q->param.i[0]; // n=nombre de faces
     int f=Q->param.i[1]; // f=taille maximum des faces internes
     int d=Q->param.i[2]; // d=degré des sommets internes
@@ -111,17 +99,16 @@ int planar(query* Q)
     free(C);
     free(D);
 
-    // recopie A,B dans Q->rep
-    Q->k=2; // pour adjacency_rep()
-    ALLOC2(Q->rep,Q->n,2);
+    // recopie A,B dans rep
+    NEW_REP(Q,2,rep);
     for(u=0;u<Q->n;u++){
-      Q->rep[u][0]=A[u];
-      Q->rep[u][1]=B[u];
+      rep[u][0]=A[u];
+      rep[u][1]=B[u];
     }
     free(A);
     free(B);
     return 0;
   }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }

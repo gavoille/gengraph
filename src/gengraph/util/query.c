@@ -1,6 +1,5 @@
 #include "query.h"
 #include "math.h"
-#include "../graphs/common.h"
 #include "../xy.h"
 #include <gengraph-cli/settings.h>
 
@@ -237,96 +236,6 @@ int free_pos(query* Q)
   free(Q->pos), Q->pos=NULL;
   free(SETT.xSeed); free(SETT.ySeed);
   SETT.xSeed=SETT.ySeed=NULL;
-  return 0;
-}
-
-
-int adjacency_rep(query* Q)
-/*
-  Fonction d'adjacence entre Q->i et Q->j commune à beaucoup de
-  graphes. Elle est basée sur une k-orientation, chaque sommet u ayant
-  une liste d'au plus k voisins stockés dans Q->rep[u][0..k[ où
-  k=|Q->k|. Cette k-orientation peut comprendre des boucles et des
-  arcs symétriques.
-
-  Le résultat, renvoyé dans Q->a, dépend de Q->directed : si le graphe
-  doit être non orienté (Q->directed faux), alors on fait un double
-  test. La fonction modifie Q->a et renvoie toujours 0. On n'arrête le
-  parcours de Q->rep[Q->i][t] que lorsque t=Q->k-1. Si Q->k<0, on
-  arrête le parcours à la première valeur <0 rencontrée ou si
-  t=|Q->k|-1.
-*/
-{
-  bool const b=(Q->k<0);
-  int const k=abs(Q->k);
-
-  // cherche j dans rep[i]
-  for(int t=0;t<k;t++){
-    if(Q->rep[Q->i][t]<0){ if(b) break; }
-    else if(Q->rep[Q->i][t]==Q->j) RET_a(1);
-  }
-  if(Q->directed) RET_a(0); // on s'arrête là si orienté
-
-  // cherche i dans rep[j] si non orienté
-  for(int t=0;t<k;t++){
-    if(Q->rep[Q->j][t]<0){ if(b) break; }
-    else if(Q->rep[Q->j][t]==Q->i) RET_a(1);
-  }
-  RET_a(0);
-}
-
-int graph_rep(query* Q)
-/*
-  Construit Q->G d'après la représentation implicite Q->rep, comme
-  utilisée dans adjacency_rep(Q). Renvoie 0 si tout s'est bien passé
-  et 1 si Q->G existait déjà (non NULL). On recopie essentiellement
-  Q->rep[u] dans Q->G->L[u] en sautant les valeurs <0 (père non
-  existant).
-*/
-{
-  if(Q->G!=NULL) return 1; // il y a déjà un graphe
-
-  bool const b=(Q->k<0);  // vrai si mode "-1"
-  int const k=abs(Q->k); // taille de Q->rep[u]
-  int const n=Q->n;      // nombre de sommets
-
-  Q->G=new_graph(n);
-  Q->G->sym=false; // les listes de G ne sont pas a priori symétriques
-
-  for(int u=0;u<n;u++){ // pour chaque sommet
-    // détermine le degré de u (d) et la taille de sa liste « rep » (c)
-    int c,d;
-    if(b){
-      for(c=0; c<k && Q->rep[u][c]>=0; c++);
-      d=c;
-    }else{
-      d=0;
-      for(c=0; c<k; c++) if(Q->rep[u][c]>=0) d++;
-    }
-    Q->G->d[u]=d;
-
-    // alloue G->L[u]
-    ALLOC(Q->G->L[u],d);
-
-    int i=0;
-    for(int j=0;j<c;j++){
-      int v=Q->rep[u][j]; // v=j-ième voisin ; les voisins <0 sont sautés
-      if(v>=0) Q->G->L[u][i++]=v; // ajoute le voisin v
-    }
-  }
-
-  return 0;
-}
-
-int free_rep(query* Q)
-/*
-  Routine permettant de libérer le tableau Q->rep. Renvoie 0 si tout
-  s'est bien passé, 1 sinon.
-*/
-{
-  free(Q->rep);
-  Q->rep=NULL;
-  Q->k=0;
   return 0;
 }
 

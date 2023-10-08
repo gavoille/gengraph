@@ -5,7 +5,7 @@ int hyperbolic(query* Q)
 /*
   À FINIR (TODO)
 
-  Q->rep[u][0..2] = représentation implicite de u, c'est au plus trois
+  rep[u][0..2] = représentation implicite de u, c'est au plus trois
   pères. Le 3e père ne peut se produire que si p=3.
 
   rep[u][0]=successeur(u) sur le dernier niveau (cycle)
@@ -14,19 +14,7 @@ int hyperbolic(query* Q)
 
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT:;
+  if(Q->code==QUERY_INIT){
     int p=Q->param.i[0]; // p=taille des faces
     int k=Q->param.i[1]; // k=degré des sommets
     int h=Q->param.i[2]; // h=nombre de niveaux
@@ -68,16 +56,15 @@ int hyperbolic(query* Q)
     PRINT(h);
     PRINT(Q->n);
 
-    Q->k=3; // pour adjacency_rep()
-    ALLOC2(Q->rep,Q->n,3);
-    for(u=0;u<Q->n;u++) Q->rep[u][1]=Q->rep[u][2]=-1; // aucun parent par défaut
+    NEW_REP(Q,3,rep);
+    for(u=0;u<Q->n;u++) rep[u][1]=rep[u][2]=-1; // aucun parent par défaut
 
     // cas très particulier
     if((p==3)&&(k==3)){ // cycle ou K_4
-      Q->rep[0][0]=1; Q->rep[1][0]=2; Q->rep[2][0]=0;
+      rep[0][0]=1; rep[1][0]=2; rep[2][0]=0;
       if(h>1){
-        Q->rep[3][0]=-1;
-        Q->rep[0][1]=Q->rep[1][1]=Q->rep[2][1]=3;
+        rep[3][0]=-1;
+        rep[0][1]=rep[1][1]=rep[2][1]=3;
       }
       return 0;
     } // ici p>3 ou k>3
@@ -91,21 +78,21 @@ int hyperbolic(query* Q)
         // on détermine le parent du nouveau sommet t (par défaut il
         // n'en a pas), le cycle est déterminé dans un 2e temps par un
         // parcours complet du niveau (=cycle) crée
-        m=k-4+(Q->rep[u][1]<0)+(Q->rep[u][2]<0); // m=k-2 ou k-3 ou k-4 suivant deg(u)
+        m=k-4+(rep[u][1]<0)+(rep[u][2]<0); // m=k-2 ou k-3 ou k-4 suivant deg(u)
         for(i=0;i<m;i++){ // pour chaque nouveau sommet de degré 3
-          Q->rep[t][1]=u; // t sommet de deg 3 et de parent u
+          rep[t][1]=u; // t sommet de deg 3 et de parent u
           t += p-2; // prochain sommet de deg 3 (saute les sommets de deg 2)
         }
         if(m) t--;
       }
       // parcourt le nouveau niveau pour créer le cycle, NB: ici u=f
-      for(;u<t;u++) Q->rep[u][0]=u+1;
-      Q->rep[u-1][0]=f; // termine le cycle (évite des calculs de modulo)
+      for(;u<t;u++) rep[u][0]=u+1;
+      rep[u-1][0]=f; // termine le cycle (évite des calculs de modulo)
       d=f; f=t; // met à jour (d,f) <- (f,t)
     }
 
     return 0;
   }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }

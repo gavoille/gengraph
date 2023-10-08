@@ -134,7 +134,7 @@ typedef struct _wpsl_coin{
 
 int wpsl(query* Q)
 /*
-  Utilise Q->rep[u][0..3] pour la représentation implicite: seulement
+  Utilise rep[u][0..3] pour la représentation implicite: seulement
   deux pères pour le cas standard, et 4 pour le dual.
 
   Utilise un paramètre caché Q->param.i[3] permettant de gérer toutes
@@ -317,19 +317,7 @@ int wpsl(query* Q)
   = O(logn).
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q)||free_pos(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT:;
+  if(Q->code==QUERY_INIT){
     int const dx=Q->param.i[2]-1; // = largeur de la grille (en #cases)
     int const dy=Q->param.i[1]-1; // = hauteur de la grille (en #cases)
     int n=Q->param.i[0]; // = nombre d'étapes
@@ -573,7 +561,7 @@ int wpsl(query* Q)
     // ici les tableaux T et Z ont été construits //
     ////////////////////////////////////////////////
 
-    // calcul de Q->rep[..]
+    // calcul de rep[..]
 
     if(dual){
 
@@ -630,8 +618,9 @@ int wpsl(query* Q)
       SET_n(tn); // = nombre de sommets dans ce cas
       ALLOCZ(Q->pos,Q->n,
         ((point){T[_i].C[0]->d[0]+T[_i].C[2]->d[0],T[_i].C[0]->d[1]+T[_i].C[2]->d[1]}));
-      Q->k=4; // pour adjacency_rep()
-      ALLOC2Z(Q->rep,Q->n,4,-1); // représentation implicite
+      NEW_REP(Q,4,rep);
+      for (int i=0; i<Q->n; i++)
+        memcpy(rep[i], (int[]){ -1, -1, -1, -1 }, sizeof(int[4]));
       wpsl_bloc *Bu,*Bv; // Bu=B et Bv=B'
       int i1,i2,i3,i4;
 
@@ -647,8 +636,8 @@ int wpsl(query* Q)
             i1=Bu->C[1+2*i]->d[j], i2=Bu->C[2]->d[j]; // [i1,i2] = bord i de Bu
             i3=Bv->C[0]->d[j], i4=Bv->C[1+2*j]->d[j]; // [i3,i4] = bord i de Bv
             if(!ADJ) break; // si Bv n'est plus adjacent à Bu
-            if(CAS12||CAS3) Q->rep[u][i]=(int)(Bv-T); // Bu->Bv par le bord i de Bu
-            else Q->rep[(int)(Bv-T)][i^2]=u; // Bv->Bu par le bord opposé de Bv
+            if(CAS12||CAS3) rep[u][i]=(int)(Bv-T); // Bu->Bv par le bord i de Bu
+            else rep[(int)(Bv-T)][i^2]=u; // Bv->Bu par le bord opposé de Bv
             Bv=Bv->C[1+2*j]->B[2]; // Bv = prochain bloc de Bv
           }
         }
@@ -662,13 +651,14 @@ int wpsl(query* Q)
          deux voisins pour chaque sommet: le voisin selon les X
          croissant (celui entre les blocs B1 et B2) et les Y croissant
          (celui entre les blocs B2 et B3). Cela donne une
-         2-orientation que l'on stocke dans Q->rep[0..1].
+         2-orientation que l'on stocke dans rep[0..1].
       */
 
       SET_n(zn); // = nombre de sommets dans ce cas
       ALLOCZ(Q->pos,Q->n,((point){Z[_i].d[0],Z[_i].d[1]}));
-      Q->k=2; // pour adjacency_rep()
-      ALLOC2Z(Q->rep,Q->n,2,-1); // représentation implicite
+      NEW_REP(Q,2,rep);
+      for (int i=0; i<Q->n; i++)
+        rep[i][0]=rep[i][1]=-1;
 
       for(u=0,C=Z;u<zn;u++,C++){ // pour tous sommets u = les coins C = Z[u] de Z
         /*
@@ -701,7 +691,7 @@ int wpsl(query* Q)
           if(p1 && (p1->d[1-i]!=C->d[1-i])) p1=p2;
           if(p2 && (p2->d[1-i]==C->d[1-i])){
             if(p1 && (p1->d[i]<p2->d[i])) p2=p1;
-            Q->rep[u][i]=(int)(p2-Z);
+            rep[u][i]=(int)(p2-Z);
           }
         }
       } // fin du for(u=...)
@@ -714,5 +704,5 @@ int wpsl(query* Q)
 
   }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }

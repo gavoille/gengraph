@@ -68,7 +68,7 @@ int pstar(query* Q)
 int pancake(query* Q)
 /*
   Utilise i<>j.
-  Q->rep[i][0...n[ = représentation de la permutation du sommet i.
+  rep[i][0...n[ = représentation de la permutation du sommet i.
   On utilise Q->param.i[1] pour le signe de la permutation:
    s=+1 pour pancake()
    s=-1 pour bpancake()

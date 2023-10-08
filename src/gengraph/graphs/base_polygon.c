@@ -4,26 +4,14 @@
 
 int apollonian(query* Q)
 /*
-  Utilise Q->rep pour la représentation implicite, Q->rep[i][0..2]
+  Utilise rep pour la représentation implicite, rep[i][0..2]
   sont les 3 pères du sommet i. On pourrait factoriser avec polygon().
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT: // calcule Q->n et Q->rep[i][0..2]
+  if(Q->code==QUERY_INIT){ // calcule Q->n et rep[i][0..2]
     Q->n=Q->param.i[0]; if(Q->n<4) RET_n(0); // il faut au moins 4 sommets
-    int const n=Q->n-3; // n=nombre de sommets internes
-    int const m=3*n+1; // nombre de sommets de l'arbre ternaire
+    int const n=Q->n-3, // n=nombre de sommets internes
+      m=3*n+1; // nombre de sommets de l'arbre ternaire
     int *P=Dyck(NULL,n,2,DYCK_KTREE); // arbre ternaire à n sommets internes
 
     /*
@@ -49,8 +37,7 @@ int apollonian(query* Q)
 
     */
 
-    Q->k=3; // pour adjacency_rep()
-    ALLOC2(Q->rep,Q->n,3); // représentation implicite
+    NEW_REP(Q,3,rep);
     int u,p,c;
 
     /* calcule C[u]=numéro du centre du triangle ou 0 si feuille, pour
@@ -63,18 +50,18 @@ int apollonian(query* Q)
 
     for(u=0;u<4;u++)   // pour le premier tirangle
       for(c=0;c<3;c++) // pour les 3 fils de chaque sommet du K_4
-        Q->rep[u][c]=(u+c+1)%4;
+        rep[u][c]=(u+c+1)%4;
 
-    /* on calcule le triangle Q->rep[c], pour chaque centre c=3...N.
-       Q->rep[c][0..2] représente le triangle dont le centre est c */
+    /* on calcule le triangle rep[c], pour chaque centre c=3...N.
+       rep[c][0..2] représente le triangle dont le centre est c */
 
     for(u=1;u<m;u++){ // on parcourt les noeuds de l'arbre
       c=C[u];
       if(c){ // si u est un noeud interne
         p=C[P[u]]; // p=centre du père de u dans l'arbre
-        Q->rep[c][0]=p; // un sommet du triangle est le centre
-        Q->rep[c][1]=Q->rep[p][u%3]; // on en prend deux autres parmis le triangle du père
-        Q->rep[c][2]=Q->rep[p][(u+1)%3]; // en fonction du numéro du fils -> u%3
+        rep[c][0]=p; // un sommet du triangle est le centre
+        rep[c][1]=rep[p][u%3]; // on en prend deux autres parmis le triangle du père
+        rep[c][2]=rep[p][(u+1)%3]; // en fonction du numéro du fils -> u%3
       }
     }
 
@@ -83,14 +70,14 @@ int apollonian(query* Q)
     return 0;
   }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }
 
 
 int polygon(query* Q)
 /*
-  Utilise Q->rep pour la représentation implicite. Chaque sommet u
-  possède 2 pères: Q->rep[u][0] et Q->rep[u][1].
+  Utilise rep pour la représentation implicite. Chaque sommet u
+  possède 2 pères: rep[u][0] et rep[u][1].
 
   La construction est similaire à apollonian(), avec un arbre binaire
   au lieu de ternaire, les K_3 remplaçant les K_4. On pourrait
@@ -100,22 +87,9 @@ int polygon(query* Q)
   construction où apollonian() et polygon() seraient des instances.
 */
 {
-  switch(Q->code){
-
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT: // calcule Q->n et Q->rep[i][0..1]
+  if(Q->code==QUERY_INIT){ // calcule Q->n et rep[i][0..1]
     Q->n=Q->param.i[0]; if(Q->n<3) RET_n(0);
-    Q->k=2; // pour adjacency_rep()
-    ALLOC2(Q->rep,Q->n,2); // chaque sommet a deux pères
+    NEW_REP(Q,2,rep);
     int u,c,p;
     int const n=Q->n-2; // n=nombre de sommets internes de l'arbre binaire
     int const m=2*n+1; // m=nombre total de sommets de l'arbre
@@ -142,8 +116,8 @@ int polygon(query* Q)
        Plus précisément, à chaque nouveau fils u>0 de T qui est un
        fils interne on associe un nouveau sommet c du graphe, un coin
        du triangle. Si u est un fils gauche de v=T[u] alors on
-       connecte c aux sommets v et Q->rep[v][0] de G. Si u est un fils
-       droit, on connecte c aux sommets v et Q->rep[v][1]. La parité d'un
+       connecte c aux sommets v et rep[v][0] de G. Si u est un fils
+       droit, on connecte c aux sommets v et rep[v][1]. La parité d'un
        noeud détermine s'il s'agit d'un fils droit ou gauche.
 
         T = [-,0,0,1,1,4,4] (= père dans l'arbre)
@@ -156,16 +130,16 @@ int polygon(query* Q)
     C[0]=c=2; // dernier sommet du triangle de la racine
     for(u=1;u<m;u++) if(C[u]) C[u]=++c; // met le numéro de centre
 
-    Q->rep[0][0]=Q->rep[0][1]=0;    // le sommet 0 n'a aucun père
-    Q->rep[1][0]=-1,Q->rep[1][1]=0; // le sommet 1 a un seul père, 0
-    Q->rep[2][0]=0,Q->rep[2][1]=1;  // le sommet 2 a pour pères 0 et 1
+    rep[0][0]=rep[0][1]=0;    // le sommet 0 n'a aucun père
+    rep[1][0]=-1,rep[1][1]=0; // le sommet 1 a un seul père, 0
+    rep[2][0]=0,rep[2][1]=1;  // le sommet 2 a pour pères 0 et 1
 
     for(u=1;u<m;u++){ // on parcourt les noeuds de l'arbre
       c=C[u];
       if(c){ // si u est un noeud interne
         p=C[T[u]]; // p=centre du père de u dans l'arbre
-        Q->rep[c][0]=p;
-        Q->rep[c][1]=Q->rep[p][u%2];
+        rep[c][0]=p;
+        rep[c][1]=rep[p][u%2];
       }
     }
 
@@ -174,5 +148,5 @@ int polygon(query* Q)
     return 0;
   }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }

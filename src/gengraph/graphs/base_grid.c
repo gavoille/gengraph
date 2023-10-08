@@ -58,24 +58,24 @@ int grid(query* Q)
   }
 
   case QUERY_GRAPH: {
-    int *wrap = Q->data;
-    Q->k = d;
-    ALLOC2(Q->rep, Q->n, d);
+    int * wrap = Q->data;
+    struct rep_optim * optim = new_rep(Q->n, d);
+    REP_MATRIX(optim, rep);
     int i = 0;
     for (i = 0; i < Q->n; ++i) {
       int jmp = 1;
       for (int k = 0; k < d; ++k) {
         int mul = jmp * Q->param.i[k + 1];
         if (i % mul < jmp) {
-          Q->rep[i][k] = wrap[k] ? i + mul - jmp : -1;
+          rep[i][k] = wrap[k] ? i + mul - jmp : -1;
         } else {
-          Q->rep[i][k] = i - jmp;
+          rep[i][k] = i - jmp;
         }
         jmp = mul;
       }
     }
-    graph_rep(Q);
-    free_rep(Q);
+    graphaux_rep(Q, optim);
+    free(optim);
     return 0;
   }
   }

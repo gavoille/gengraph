@@ -14,21 +14,11 @@ tree *new_tree(int n)
   NALLOCO(tree,T,{.n=max(n,0), .nroot=-1});
 
   if(n>0){
-    // TODO : on devrait sans doute n'avoir qu'un seul ALLOC(), voir tree.h
-    ALLOC(T->lroot,n);
-    ALLOC(T->height,n);
-    ALLOC(T->root,n);
-    ALLOC(T->parent,n);
-    ALLOC(T->nchild,n);
+    for (int **field=&T->lroot; field<=&T->nchild; ++field)
+      ALLOC(*field,n);
     ALLOC(T->child,n);
-    ALLOC(T->dfs,n);
-    ALLOC(T->order,n);
-    ALLOC(T->post,n);
-    ALLOC(T->weight,n);
-    ALLOC(T->depth,n);
-    ALLOC(T->light,n);
-    ALLOC(T->apex,n);
-    ALLOC(T->heavy,n);
+    for (int **field=&T->dfs; field<=&T->heavy; ++field)
+      ALLOC(*field,n);
   }
 
   return T;
@@ -41,21 +31,12 @@ void free_tree(tree* T)
   Attention au FREE2.
 */
 {
-  if(T){
-    free(T->lroot);
-    free(T->height);
-    free(T->root);
-    free(T->parent);
-    free(T->nchild);
+  if(T!=NULL){
+    for (int **field=&T->lroot; field<=&T->nchild; ++field)
+      free(*field);
     FREE2(T->child,T->n);
-    free(T->dfs);
-    free(T->order);
-    free(T->post);
-    free(T->weight);
-    free(T->depth);
-    free(T->light);
-    free(T->apex);
-    free(T->heavy);
+    for (int **field=&T->dfs; field<=&T->heavy; ++field)
+      free(*field);
     free(T);
   }
 }

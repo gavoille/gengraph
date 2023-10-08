@@ -12,19 +12,19 @@
 
   La fonction d'adjacence de la forme tree_xxx(Q) est en charge de
   calculer l'arbre des appels et produit le résultat dans
-  Q->rep[u][0..k+1]. Plus précisément, pour un appel u =
+  rep[u][0..k+1]. Plus précisément, pour un appel u =
   (p_1,...,p_k):
 
-  Q->rep[u][0]   = parent de u dans l'arbre des appels
-  Q->rep[u][1]   = -1 pour stopper adjacency_rep()
-  Q->rep[u][2]   = p_1 = 1er paramètre de l'appel de u
-  Q->rep[u][3]   = p_2 = 2e paramètre de l'appel de u
-  Q->rep[u] :    = : : : : : : : : : : : : : : : : : :
-  Q->rep[u][k+1] = p_k = k-ième paramètre de l'appel de u
+  rep[u][0]   = parent de u dans l'arbre des appels
+  rep[u][1]   = -1 pour stopper adjacency_rep()
+  rep[u][2]   = p_1 = 1er paramètre de l'appel de u
+  rep[u][3]   = p_2 = 2e paramètre de l'appel de u
+  rep[u] :    = : : : : : : : : : : : : : : : : : :
+  rep[u][k+1] = p_k = k-ième paramètre de l'appel de u
 
   Donc l'adjacence se calcule comme celle d'un arbre avec
   adjacency_rep() et les paramètres de l'appel u peuvent être
-  retrouvés dans Q->rep[u][2...k+1], par exemple pour afficher le nom
+  retrouvés dans rep[u][2...k+1], par exemple pour afficher le nom
   du sommet u.
 
   La fonction tree_xxx(Q) fait appel à une fonction récursive de la
@@ -34,7 +34,7 @@
 
   si code<0, initialisation de la fonction et renvoie code
   si code=0, renvoie le nombre de sommets
-  si code=1, calcul récursif de l'arbre, modifie Q->rep et renvoie
+  si code=1, calcul récursif de l'arbre, modifie rep et renvoie
              l'indice du sommet u correspondant à l'appel
              (p_1,...,p_k)
 
@@ -84,54 +84,46 @@ int tree_fibo_rec(query* Q, int code, int n)
   // ici code=1
 
   // mise à jour de l'arbre
-  Q->rep[root][0]=-1; // par défaut, pas de père
-  Q->rep[root][1]=-1; // pour stopper adjacency_rep()
-  Q->rep[root][2]=n;  // stocke le paramètre de la racine
+  REP_MATRIX(Q->data,rep);
+  rep[root][0]=-1; // par défaut, pas de père
+  rep[root][1]=-1; // pour stopper adjacency_rep()
+  rep[root][2]=n;  // stocke le paramètre de la racine
 
   // mise à jour des fils, s'ils existent
-  if(f1) Q->rep[f1][0]=root; // met à jour le parent du 1er fils
-  if(f2) Q->rep[f2][0]=root; // met à jour le parent du 2e fils
+  if(f1) rep[f1][0]=root; // met à jour le parent du 1er fils
+  if(f2) rep[f2][0]=root; // met à jour le parent du 2e fils
 
   return root; // renvoie l'indice de la racine
 }
-
 
 int tree_fibo(query* Q)
 /*
   Graphe orienté.
   Utilise tree_fibo_rec().
-  Utilise Q->rep[i][0..2] pour le parent et le paramètre.
+  Utilise rep[i][0..2] pour le parent et le paramètre.
 */
 {
   switch(Q->code){
 
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i]+2,1,",","()",1,"%d");
+  case QUERY_NAME:{
+    REP_MATRIX(Q->data,rep);
+    name_vector(Q->name,rep[Q->i]+2,1,",","()",1,"%d");
     return 0;
+  }
 
-  case QUERY_INIT:;
+  case QUERY_INIT:{
     int const n=Q->param.i[0];
     if(n<0) RET_n(0);
-    Q->k=-3; // pour adjacency_rep()
     tree_fibo_rec(Q,-1,0); // initialisation
     SET_n(tree_fibo_rec(Q,0,n)); // fixe Q->n
-    ALLOC2(Q->rep,Q->n,-Q->k); // table Q->rep
+    Q->data=new_rep(Q->n,-3);
     tree_fibo_rec(Q,-1,0); // ré-initialisation
     tree_fibo_rec(Q,1,n);  // calcule l'arbre pour fibo(n)
     return 0;
   }
+  }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }
 
 
@@ -175,57 +167,49 @@ int tree_part_rec(query* Q, int code, int n, int k)
   // ici code=1
 
   // mise à jour de l'arbre
-  Q->rep[root][0]=-1; // par défaut, pas de père
-  Q->rep[root][1]=-1; // pour stopper adjacency_rep()
-  Q->rep[root][2]=n;  // stocke le 1er paramètre de la racine
-  Q->rep[root][3]=k;  // stocke le 2e paramètre de la racine
+  REP_MATRIX(Q->data,rep);
+  rep[root][0]=-1; // par défaut, pas de père
+  rep[root][1]=-1; // pour stopper adjacency_rep()
+  rep[root][2]=n;  // stocke le 1er paramètre de la racine
+  rep[root][3]=k;  // stocke le 2e paramètre de la racine
 
   // mise à jour des fils, s'ils existent
-  if(f1) Q->rep[f1][0]=root; // met à jour le parent du 1er fils
-  if(f2) Q->rep[f2][0]=root; // met à jour le parent du 2e fils
+  if(f1) rep[f1][0]=root; // met à jour le parent du 1er fils
+  if(f2) rep[f2][0]=root; // met à jour le parent du 2e fils
 
   return root; // renvoie l'indice de la racine
 }
-
 
 int tree_part(query* Q)
 /*
   Graphe orienté.
   Utilise tree_part_rec().
-  Utilise Q->rep[i][0..3] pour le parent et les deux paramètres.
+  Utilise rep[i][0..3] pour le parent et les deux paramètres.
 */
 {
   switch(Q->code){
 
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i]+2,2,",","()",1,"%d");
+  case QUERY_NAME:{
+    REP_MATRIX(Q->data,rep);
+    name_vector(Q->name,rep[Q->i]+2,2,",","()",1,"%d");
     return 0;
+  }
 
-  case QUERY_INIT:
+  case QUERY_INIT:{
     if(Q->variant.i<0||Q->variant.i>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant.i);
     int const n=Q->param.i[0];
     int const k=Q->param.i[1];
     if(n<=0||k<=0||k>n) RET_n(0);
-    Q->k=-4; // pour adjacency_rep()
     tree_part_rec(Q,-1,0,0); // initialisation
     SET_n(tree_part_rec(Q,0,n,k)); // fixe Q->n
-    ALLOC2(Q->rep,Q->n,-Q->k); // table Q->rep
+    Q->data=new_rep(Q->n,-4);
     tree_part_rec(Q,-1,0,0); // ré-initialisation
     tree_part_rec(Q,1,n,k);  // calcule l'arbre pour p(n,k)
     return 0;
   }
+  }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }
 
 
@@ -250,55 +234,47 @@ int tree_binom_rec(query* Q, int code, int n, int k)
   // ici code=1
 
   // mise à jour de l'arbre
-  Q->rep[root][0]=-1; // par défaut, pas de père
-  Q->rep[root][1]=-1; // pour stopper adjacency_rep()
-  Q->rep[root][2]=n;  // stocke le paramètre de la racine
-  Q->rep[root][3]=k;  // stocke le paramètre de la racine
+  REP_MATRIX(Q->data,rep);
+  rep[root][0]=-1; // par défaut, pas de père
+  rep[root][1]=-1; // pour stopper adjacency_rep()
+  rep[root][2]=n;  // stocke le paramètre de la racine
+  rep[root][3]=k;  // stocke le paramètre de la racine
 
   // mise à jour des fils, s'ils existent
-  if(f1) Q->rep[f1][0]=root; // met à jour le parent du 1er fils
-  if(f2) Q->rep[f2][0]=root; // met à jour le parent du 2e fils
+  if(f1) rep[f1][0]=root; // met à jour le parent du 1er fils
+  if(f2) rep[f2][0]=root; // met à jour le parent du 2e fils
 
   return root; // renvoie l'indice de la racine
 }
-
 
 int tree_binom(query* Q)
 /*
   Graphe orienté.
   Utilise tree_binom_rec().
-  Utilise Q->rep[i][0..3] pour le parent et les 2 paramètres.
+  Utilise rep[i][0..3] pour le parent et les 2 paramètres.
 */
 {
   switch(Q->code){
 
-  case QUERY_END:
-    free_graph(Q->G); Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_NAME:
-    name_vector(Q->name,Q->rep[Q->i]+2,2,",","()",1,"%d");
+  case QUERY_NAME:{
+    REP_MATRIX(Q->data,rep);
+    name_vector(Q->name,rep[Q->i]+2,2,",","()",1,"%d");
     return 0;
+  }
 
-  case QUERY_INIT:
+  case QUERY_INIT:{
     if(Q->variant.i<0||Q->variant.i>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant.i);
     int const n=Q->param.i[0];
     int const k=Q->param.i[1];
     if(n<1||k<0||k>n) RET_n(0);
-    Q->k=-4; // pour adjacency_rep()
     tree_binom_rec(Q,-1,0,0); // initialisation
     SET_n(tree_binom_rec(Q,0,n,k)); // fixe Q->n
-    ALLOC2(Q->rep,Q->n,-Q->k); // table Q->rep
+    Q->data=new_rep(Q->n,-4);
     tree_binom_rec(Q,-1,0,0); // ré-initialisation
     tree_binom_rec(Q,1,n,k);  // calcule l'arbre pour p(n,k)
     return 0;
   }
+  }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }

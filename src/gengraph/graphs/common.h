@@ -24,17 +24,31 @@ struct loaded_optim {
   int prevI, curN; // Q->i précédent, voisin en cours (N pour « neighbor »)
 };
 
-// Structure d'optimisation pour les k-orientations
+// Structure d'optimisation pour les k-orientations (voir graphaux_rep())
 struct rep_optim {
   int k, rep[]; // rep est une matrice : rep[n][k], où rep[i][a] est la a-ième adjacence du sommet i
 };
 
-// Allouer un rep_optim, ou déclarer sa matrice
-#define new_rep(n, k_) ((struct rep_optim *)CheckRealloc(NULL, 1 + (n) * (k_), sizeof(int)))
-#define REP_MATRIX(data, name) int (* name)[((struct rep_optim *)(data))->k] = (void *)((struct rep_optim *)(data)).rep
+// Déclarer la matrice d'un rep_optim
+#define REP_MATRIX(data, name) \
+  int (* name)[abs(((struct rep_optim *)(data))->k)] = (void *)((struct rep_optim *)(data))->rep
+
+// Allouer un nouveau rep_optim, le stocker dans Q->data et déclarer sa matrice
+#define NEW_REP(Q, k, name) \
+  Q->data = new_rep((Q)->n, k); \
+  REP_MATRIX(Q->data, name)
+
+inline struct rep_optim * new_rep(int n, int k)
+{
+  NALLOC(int, buf, 1 + n * abs(k));
+  struct rep_optim * optim = (void *)buf;
+  optim->k = k;
+  return optim;
+}
 
 
 // Fonctions auxiliaires
+int graphaux_rep(query * Q, struct rep_optim * optim);
 adjacency_t graphxyaux,
   graphopaux, graphopaux_unary_samev;
 

@@ -39,7 +39,19 @@ int collatz(query* Q)
   pas. On s'arrête lorsque les n premiers sommets ont été créés.
 */
 {
+  struct optim {
+    struct rep_optim * optim;
+    int * wrap; // pour QUERY_NAME
+  };
+
   switch(Q->code){
+
+  case QUERY_END:{
+    struct optim * optim = Q->data;
+    free(optim->optim);
+    free(optim->wrap);
+    return 0;
+  }
 
   case QUERY_NAME:{
     int *wrap=Q->data;
@@ -47,18 +59,7 @@ int collatz(query* Q)
     return 0;
   }
 
-  case QUERY_END:
-    free_graph(Q->G), Q->G=NULL;
-    return free_rep(Q);
-
-  case QUERY_ADJ:
-    return adjacency_rep(Q);
-
-  case QUERY_GRAPH:
-    return graph_rep(Q);
-
-  case QUERY_INIT:
-    Q->k=1; // pour adjacency_rep()
+  case QUERY_INIT:{
     int u=Q->param.i[0]; // il faut u impair >= 3
     if((u<3)||((u&1)==0)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     int const k=(u>>1); // k=nombre de paramètres a_i,b_i
@@ -124,13 +125,14 @@ int collatz(query* Q)
 
     n=s; // n=nombre de sommets du graphe
     SET_n(n); // fixe le nombre de sommets du graphe
-    ALLOC2(Q->rep,n,1);
-    for(u=0;u<n;u++) Q->rep[u][0]=succ[u];
+    NEW_REP(Q,1,rep);
+    for(u=0;u<n;u++) rep[u][0]=succ[u];
     free(succ);
     REALLOC(wrap,n);
-    Q->data=wrap; // pour calculer Q->name
+    INIT_OPTIM(Q->data, wrap);
     return 0;
   }
+  }
 
-  return 1;
+  return graphaux_rep(Q, ((struct optim *)Q->data)->optim);
 }
