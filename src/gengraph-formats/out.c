@@ -1,6 +1,7 @@
 #include "internal.h"
 #include "color.h"
 #include <gengraph/util/misc.h>
+#include <gengraph/xy.h>
 #include <gengraph-cli/settings.h>
 #include <gengraph-cli/util.h>
 
@@ -63,7 +64,7 @@ string VertexName(query* Q, int i, bool asLabel)
   volée du sommet i. On renvoie le nom du sommet à afficher dans
   Q->name. Par défaut c'est GRAPH.V[i]. Dans le cas où on veut un
   libellé (asLabel), ou au format standard, on affiche le nom donné
-  par Q->adj(Q) et QUERY_NAME, ou bien les coordonnées Q->pos
+  par Q->adj(Q) et QUERY_NAME, ou bien les coordonnées Q->xy->pos
   suivant le cas (|SETT.label|==3).
 
   Modifie : Q->i, Q->code, Q->name
@@ -75,8 +76,8 @@ string VertexName(query* Q, int i, bool asLabel)
     if (asLabel) {
       if (abs(SETT.label) == 1) {
         Q->i = i; QueryCall(Q, NAME); // éventuellement, ne fait rien
-      } else if (abs(SETT.label) == 3 && SETT.pos) {
-        sprintf(Q->name, "(%lg,%lg)", Q->pos[i].x, Q->pos[i].y);
+      } else if (abs(SETT.label) == 3 && Q->xy != NULL) {
+        sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
       }
     }
   } else { // sommet non présent dans le graphe initial (-star...)
@@ -177,20 +178,21 @@ void Out(query* Q)
 
     case GG_F_XY:{
       if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
-      char fmt[17]="%lf %lf\n"; // format d'affichage Q->pos par défaut, soit 6 digits
-      if(Q->pos==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
+      char fmt[17]="%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 digits
+      if(Q->xy==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
       printf("%d\n",GRAPH.NF); // nombre de sommets final
-      if(SETT.round>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
-        int x=0; while(x<GRAPH.NF && Q->pos[x].x==floor(Q->pos[x].x) && Q->pos[x].y==floor(Q->pos[x].y)) x++;
-        if(x==GRAPH.NF) SETT.round=0; // si que des coordonnées entières, on fait comme si SETT.round=0
+      point const *pos=Q->xy->pos;
+      if(Q->xy->round>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
+        int x=0; while(x<GRAPH.NF && pos[x].x==floor(pos[x].x) && pos[x].y==floor(pos[x].y)) x++;
+        if(x==GRAPH.NF) Q->xy->round=0; // si que des coordonnées entières, on fait comme si Q->xy->round=0
       }
-      if(SETT.round<DBL_DIG){ // construit le nouveau format
-        int r=max(SETT.round,0); // si SETT.round<0 -> 0
+      if(Q->xy->round<DBL_DIG){ // construit le nouveau format
+        int r=max(Q->xy->round,0); // si Q->xy->round<0 -> 0
         sprintf(fmt,"%%.%dlf %%.%dlf\n",r,r);
       }
       for(int y=0;y<GRAPH.NF;y++){ // affiche les coordonnées au format fmt
         int x=GRAPH.VF[y]; // le sommet x existe
-        printf(fmt,Q->pos[x].x,Q->pos[x].y);
+        printf(fmt,pos[x].x,pos[x].y);
       }
     } break;
 

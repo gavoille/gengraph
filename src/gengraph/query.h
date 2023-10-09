@@ -14,11 +14,12 @@
 
 
 typedef struct query query;
+typedef struct query_xy query_xy;
 
 typedef int adjacency_t(query * Q);
 
 /*
-  Paramètres d'une requête de la pile de requêtes.
+  Paramètres et données d'une requête de la pile de requêtes.
 
   Ailleurs, il y a des paramètres globaux (settings.h), spécifiques à une option
   (check.h, routing_schemes.h) ou spécifiques à une fonctionnalité
@@ -40,8 +41,8 @@ struct query {
   bool isGroup; // vrai si adj n'est pas une fonction d'adjacence mais génère un groupe de graphes
 
   // utilisé par les fonctions d'adjacence et le générateur
-  bool directed; // graphe orienté ou non (non par défaut)
-  point * pos; // coordonnées des points pour les graphes géométriques
+  bool directed; // graphe orienté ou non
+  query_xy * xy; // données pour les graphes géométriques
 
   // utilisé seulement par le générateur
   // TODO : dans GenGraph v6.1, on élimine tout ça et on utilise les graphes opérations à la place
@@ -65,7 +66,6 @@ struct query {
     cstring s;
     int i;
   } variant; // paramètre obtenu par l'option -variant
-  int norm, normPoly; // norme pour les graphes géométriques ; nombre de côtés pour une norme polygonale
 
   // pour un appel particulier
   int code; // code QUERY_* correspondant à l'énumération ci-dessous

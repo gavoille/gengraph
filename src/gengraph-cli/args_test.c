@@ -15,7 +15,7 @@ enum {
   PARAMS_GROUP, // un groupe de graphes
 };
 
-// Configuration de base à appliquer pour un test (similaire à GraphConfig dans cli_graphs.c)
+// Configuration de base à appliquer pour un test (similaire à GraphConfig dans args_graphs.c)
 typedef struct {
   fqtest_t * test;
   int paramsType;

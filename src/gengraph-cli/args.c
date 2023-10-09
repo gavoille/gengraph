@@ -15,12 +15,12 @@ static void ParseArgs_Option(void)
   if (ParseMiscOptions() || ParseOutputSettingsOptions()) {
   } CASE_ARG("-test") {
     ParseTestArgs();
-  } CASE_ARG("-xy") {
-    ParseXYArgs();
   } else if (ParseGroupOptions()) {
   } else { // options qui requièrent un graphe sur la pile
     bool hasGraph = QSTACK.cur >= 1;
     if (ParseQueryMiscOptions(QSTACK.stack[QSTACK.cur])) {
+    } CASE_ARG("-xy") {
+      ParseXYArgs(QSTACK.stack[QSTACK.cur]);
     } CASE_ARG("-check") {
       ParseCheckArgs();
       if (hasGraph) {

@@ -23,10 +23,6 @@ int mst(query* Q)
 {
   switch(Q->code){
 
-  case QUERY_END:
-    free_pos(Q);
-    break;
-
   case QUERY_INIT:{
     int n=Q->param.i[0];
     SET_n(n);

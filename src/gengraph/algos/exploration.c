@@ -1,6 +1,5 @@
 #include "exploration.h"
 #include "../util/misc.h"
-#include <gengraph-cli/settings.h>
 
 
 param_bfs *new_param_bfs(void)
@@ -359,28 +358,26 @@ void free_param_bellman(param_bellman* p)
   return;
 }
 
-int InitWeights(graph* G, int code)
+bool InitWeights(graph* G, int code)
 /*
   Initialise le poids des arcs du graphe G, c'est-à-dire le tableau
   G->W, qui est éventuellement alloué. L'initialisation dépend de code
-  (cf. l'enum IW_xxx). Retourne 1 ssi tout s'est bien passé, 0 sinon.
+  (cf. l'enum IW_xxx). Retourne vrai ssi tout s'est bien passé.
 */
 {
-  if(G==NULL) return 0;
-  if(code==IWPOS) code=(SETT.pos)? IW_GEO : IW_UNW;
-  if((code==IW_GEO)&&(G->pos==NULL)) return 0;
+  if(G==NULL) return false;
+  if((code==IW_GEO)&&(G->pos==NULL)) return false;
 
   int const n=G->n;
-  int u,v,i,d;
   if(G->W==NULL) ALLOC0(G->W,n);
 
   // parcourt tous les arcs de G
-  for(u=0;u<n;u++){
-    d=G->d[u];
+  for(int u=0;u<n;u++){
+    int d=G->d[u];
     free(G->W[u]);
     ALLOC(G->W[u],d);
-    for(i=0;i<d;i++){
-      v=G->L[u][i];
+    for(int i=0;i<d;i++){
+      int v=G->L[u][i];
       switch(code){
       case IW_GEO: G->W[u][i]=hypot(G->pos[u].x-G->pos[v].x,G->pos[u].y-G->pos[v].y); break;
       case IW_UNW: G->W[u][i]=1; break;
@@ -390,7 +387,7 @@ int InitWeights(graph* G, int code)
     }
   }
 
-  return 1;
+  return true;
 }
 
 double MinPositiveWeight(graph const* G)

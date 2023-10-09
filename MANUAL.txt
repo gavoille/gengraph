@@ -453,9 +453,10 @@ OPTIONS
            graphe.
 
          Avec ``[[-label]] 1``, un « + » sera ajouté devant le numéro de
-         chaque sommet ajouté. Cette option ne fonctionne pas avec les
-         graphes géométriques ; utiliser ``[[-pos]] 0`` pour éviter les
-         problèmes.
+         chaque sommet ajouté.
+         
+         Cette option ne fonctionne pas avec les graphes géométriques ;
+         utiliser ``[[-pos]] 0`` pour éviter les problèmes.
 
          Voir aussi ''star''.
 
@@ -2138,12 +2139,12 @@ OPTIONS
 
             Ex : gengraph *'*-xy load g.pos*'* [[-xy box]] 1 1 -format xy
 
-....     ``-xy box <a> <b>``
+....     ``-xy box <w> <h>``
 
             Effectue un redimensionnement des positions de sorte quelles
-            se situent dans le rectangle [0,a[ × [0,b[. En prenant
-            a=b=1, les coordonnées seront renormalisées dans le carré
-            [0,1[². Cette opération est effectuée juste avant la
+            se situent dans le rectangle [0 ; w] × [0 ; h]. En prenant
+            w=h=1, les coordonnées seront renormalisées dans le carré
+            [0 ; 1]². Cette opération est effectuée juste avant la
             génération des arêtes, mais après avoir effectué les
             opérations [[``-xy noise``]] et [[``-xy load``]]
             éventuellement programmées.
@@ -2211,10 +2212,10 @@ OPTIONS
             Génère les points correspondant à une permutation 𝜋 aléatoire
             uniforme. Le point i aura pour position (i,𝜋(i)).
 
-....     ``-xy mesh <x> <y>``
+....     ``-xy mesh <w> <h>``
 
             Génère tous les points de coordonnées entières correspondant
-            aux sommets d'une grille de ``x`` colonnes et de ``y`` lignes.
+            aux sommets d'une grille de ``w`` colonnes et de ``h`` lignes.
 
 ....     ``-xy cycle``
 

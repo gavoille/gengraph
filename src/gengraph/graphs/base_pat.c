@@ -1,6 +1,5 @@
 #include "common.h"
 #include "../xy.h"
-#include <gengraph-cli/settings.h>
 
 
 int pat(query* Q)
@@ -26,9 +25,6 @@ int pat(query* Q)
 
   switch(Q->code){
 
-  case QUERY_END:
-    return free_pos(Q);
-
   case QUERY_INIT:
     SET_n(pq*r);
     if((p<=0)||(q<=0)||(r<=0)) RET_n(0);
@@ -41,7 +37,7 @@ int pat(query* Q)
        grille pour z quelconque est z(z+1)/2. En fait, on utilise
        z*(z+1)/2.5 pour une meilleure lisibilité. */
 
-    ALLOC(Q->pos,Q->n);
+    REALLOC(Q->xy->pos,Q->n);
     int u,x,y,z;
     double h;
 
@@ -50,11 +46,11 @@ int pat(query* Q)
       x=u%p;         // x=colonne
       y=(u%(pq))/p;  // y=ligne
       h=z*(z+1)/2.5; // h=décalage vers le haut de la grille z
-      Q->pos[u].x=(double)(x+z*p)/(double)max(p,q);
-      Q->pos[u].y=(double)(y+h*q)/(double)max(p,q);
+      Q->xy->pos[u].x=(double)(x+z*p)/(double)max(p,q);
+      Q->xy->pos[u].y=(double)(y+h*q)/(double)max(p,q);
     }
 
-    SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
+    Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
 
   case QUERY_ADJ:;

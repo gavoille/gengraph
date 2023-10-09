@@ -216,7 +216,7 @@ static void GeneratorCore(query * Q)
 /*
   Initialisation du graphe. Calcule Q->n avant la suppression
   éventuelle de sommets, lit le graphe Q->G si Q->fast, détermine
-  Q->pos.(x,y) si graphe géométrique.
+  Q->xy->pos si graphe géométrique.
 
   Les fonctions (GenVertices, GenEdges...) appelées une seule fois sont statiques
   de sorte que le compilateur va probablement placer leur contenu directement
@@ -245,7 +245,9 @@ static void GeneratorCore(query * Q)
   if ((Q->genProd & GENPROD_OUTPUT) == 0) SETT.format = GG_F_NO;
   else if (SETT.format == GG_F_AUTO) SETT.format = GG_F_SIMPLE;
 
-  if (SETT.pos && Q->pos == NULL) InitXY(Q); // il faut déterminer les positions (si pas déjà fait)
+  if (Q->xy != NULL && Q->xy->pos == NULL) {
+    InitXY(Q); // il faut déterminer les positions
+  }
 
   GenVertices(Q); // initialise GRAPH.V, GRAPH.VF et GRAPH.NF=#sommets final
 
@@ -281,8 +283,8 @@ static void GeneratorCore(query * Q)
   // fin de l'affichage, doit être fait avant adj() avec QUERY_END
   QueryOut(Q, END); // calcule GRAPH.GF si CHECK.mode != CHECK_NONE
 
-  if (CHECK.mode != CHECK_NONE && SETT.pos) { // mémorise Q->pos qui va être supprimé par adj() avec QUERY_END
-    ALLOCZ(GRAPH.GF->pos, GRAPH.NF, Q->pos[GRAPH.VF[_i]]);
+  if (CHECK.mode != CHECK_NONE && Q->xy != NULL && Q->xy->pos != NULL) {
+    ALLOCZ(GRAPH.GF->pos, GRAPH.NF, Q->xy->pos[GRAPH.VF[_i]]); // copie les positions
   }
 
   free(GRAPH.V);

@@ -1,66 +1,66 @@
 #include "args.h"
 #include <gengraph/xy.h>
+#include <gengraph-formats/format.h>
 
 
-// Utilisé en interne par les macros PARAM et PARAM_FIXED
+// Utilisé en interne par la macro PARAM
 
 enum { TYPE_INT, TYPE_DOUBLE, TYPE_BOOL, TYPE_STR };
 
 #define TYPE_VALUE(val) _Generic(val, int: TYPE_INT, double: TYPE_DOUBLE, cstring: TYPE_STR)
 
 typedef struct {
-  int type;
-  union { void * any; int * i; double * d; cstring * s; };
-  cstring name;
+  int type; // type de l'énumération ci-dessus
+  size_t fieldOffset; // position du champ dans la structure query_xy
+  cstring name; // nom à indiquer à l'utilisateur si le paramètre est manquant
 } Param;
-
 
 /*
   Macro pour un paramètre à lire depuis la ligne de commande.
-  - ptr = pointeur dans lequel mettre la valeur
+  - field = nom du champ de xy dans lequel mettre la valeur
   - name_ = le nom du paramètre correspondant dans le manuel (pour NextArg())
 */
-#define PARAM(ptr, name_) { TYPE_VALUE(*ptr), .any = ptr, .name = name_ }
+#define PARAM(field, name_) { TYPE_VALUE(Q->xy->field), offsetof(query_xy, field), .name = name_ }
 
-// Configuration à appliquer pour une option -xy (similaire à GraphConfig dans cli_graphs.c)
+// Configuration à appliquer pour une option -xy (similaire à GraphConfig dans args_graphs.c)
 typedef struct {
-  int XYtype;
+  int xyType;
   int nbParams;
   Param * params;
 } XYConfig;
 
 
-static void PutXYConfig(XYConfig conf)
+static void PutXYConfig(query * Q, XYConfig conf)
 {
-  if (conf.XYtype != XY_NONE) {
-    SETT.XYtype = conf.XYtype;
+  if (Q->xy == NULL) {
+    Q->xy = new_query_xy();
+  }
+  if (conf.xyType != XY_NONE) {
+    Q->xy->type = conf.xyType;
   }
 
   for (int paramNum = 0; paramNum < conf.nbParams; ++paramNum) {
     Param prm = conf.params[paramNum];
+    union { void * any; int * i; double * d; cstring * s; } ptr = { (char *)Q->xy + prm.fieldOffset };
     switch (prm.type) {
     case TYPE_INT:
-      NextArg(prm.name, "%d", prm.i);
+      NextArg(prm.name, "%d", ptr.i);
       break;
     case TYPE_DOUBLE:
-      NextArg(prm.name, "%lf", prm.d);
+      NextArg(prm.name, "%lf", ptr.d);
       break;
     case TYPE_STR:
-      *prm.s = NextArg(prm.name);
+      *ptr.s = NextArg(prm.name);
       break;
     }
   }
 }
 
 
-void ParseXYArgs(void)
+void ParseXYArgs(query * Q)
 {
   NextArg("option"); // va sur le paramètre juste après -xy
   CheckHelp(1);
-
-  SETT.pos = true;
-
-  cstring surface;
 
   /*
     - name = mot-clé de la ligne de commande
@@ -74,31 +74,32 @@ void ParseXYArgs(void)
         (int[1]){ type }[0], \
         sizeof((Param[]){ va_args(params) }) / sizeof(Param), (Param[]){ va_args(params) }, \
       }; \
-      PutXYConfig(conf); \
+      PutXYConfig(Q, conf); \
       __VA_ARGS__ \
     }
 
   if (false);
 
   XY_CONF(unif, XY_UNIF, ())
-  XY_CONF(load, XY_FILE, (PARAM(&SETT.fileXY, "fichier")))
-  XY_CONF(noise, , (PARAM(&SETT.XYnoiser, "r"), PARAM(&SETT.XYnoisep, "p")))
-  XY_CONF(box, , (PARAM(&SETT.boxX, "a"), PARAM(&SETT.boxY, "b")))
-  XY_CONF(seed, XY_PLAW, (PARAM(&SETT.XYseedk, "k"), PARAM(&SETT.XYpower, "p")))
-  XY_CONF(hyper, XY_HYPER, (PARAM(&SETT.XYpower, "p")))
-  XY_CONF(round, , (PARAM(&SETT.round, "p")), {
-      SETT.round = min(SETT.round, DBL_DIG);
+  XY_CONF(load, XY_FILE, (PARAM(file, "fichier")))
+  XY_CONF(noise, , (PARAM(noise.r, "r"), PARAM(noise.p, "p")))
+  XY_CONF(box, , (PARAM(bbox.xMax, "w"), PARAM(bbox.yMax, "h")), {
+      Q->xy->customBox = true;
     })
-  XY_CONF(mesh, XY_MESH, (PARAM(&SETT.Xmesh, "x"), PARAM(&SETT.Ymesh, "y")), {
-      SETT.round = 0; // à priori coordonnées entières dans ce cas
+  XY_CONF(seed, XY_SEED, (PARAM(seed.k, "k"), PARAM(power, "p")))
+  XY_CONF(hyper, XY_HYPER, (PARAM(power, "p")))
+  XY_CONF(round, , (PARAM(round, "p")), {
+      Q->xy->round = min(Q->xy->round, DBL_DIG);
     })
-  XY_CONF(grid, , (PARAM(&SETT.XYgrid, "p")))
-  XY_CONF(ratio, , (PARAM(&SETT.XYratio, "r")))
-  XY_CONF(vsize, , (PARAM(&SETT.XYvsize, "f")))
-  XY_CONF(polygon, XY_RPOLY, (PARAM(&SETT.XYpoly, "p")))
-  XY_CONF(surface, XY_RPOLY, (PARAM(&surface, "s")), {
-      SETT.XYratio = 1.;
-      cstring sig = *conf.params[0].s; // sig = signature
+  XY_CONF(mesh, XY_MESH, (PARAM(mesh.w, "w"), PARAM(mesh.h, "h")), {
+      Q->xy->round = 0; // à priori coordonnées entières dans ce cas
+    })
+  XY_CONF(ratio, , (PARAM(ratio, "r")))
+  XY_CONF(vsize, , (PARAM(vSize, "f")))
+  XY_CONF(polygon, XY_RPOLY, (PARAM(poly, "p")))
+  XY_CONF(surface, XY_RPOLY, (), {
+      cstring sig = NextArg("s"); // sig = signature
+      Q->xy->ratio = 1.;
       cstring const aliases[][2] = {
           { "square", "bb" }, { "plane", "bb" }, { "cylinder", "hb" }, { "mobius", "cb" },
           { "torus", "hh" }, { "klein", "ch" }, { "projective", "cc" },
@@ -116,24 +117,27 @@ void ParseXYArgs(void)
         else if (sig[g] == 'h') v = 1;  // handle
         else if (sig[g] == 'c') v = -1; // crosscap
         else FatalError(GGERR_INVALID_XY_SURFACE); // caractère non reconnu
-        SETT.XYsurface[g] = v;
+        Q->xy->surface.sig[g] = v;
       }
       if (g % 2 == 1) FatalError(GGERR_INVALID_XY_SURFACE); // problème si g est impaire
-      SETT.XYsurfacesize = g;
-      SETT.XYpoly = 2 * g; // nombre de côtés du polygone = genre
-      SETT.XYratio = 1.; // polygone régulier
+      Q->xy->surface.size = g;
+      Q->xy->poly = 2 * g; // nombre de côtés du polygone = genre
+      Q->xy->ratio = 1.; // polygone régulier
     })
-  XY_CONF(zero, , (), { SETT.XYzero = true; })
-  XY_CONF(border, , (), { SETT.XYborder = true; })
   XY_CONF(permutation, XY_PERM, (), {
-      SETT.round = 0; // à priori coordonnées entières dans ce cas
+      Q->xy->round = 0; // à priori coordonnées entières dans ce cas
     })
   XY_CONF(circle, XY_CIRCLE, ())
   XY_CONF(cycle, XY_CYCLE, ())
   XY_CONF(disk, XY_DISK, ())
   XY_CONF(convex, XY_CONVEX, ())
   XY_CONF(convex2, XY_CONVEX2, ())
-  XY_CONF(unique, , (), { SETT.XYunique = true; })
+  XY_CONF(unique, , (), { Q->xy->unique = true; })
+
+  // Pour le rendu graphique
+  XY_CONF(zero, , (), { VIEW.zero = !VIEW.zero; })
+  XY_CONF(border, , (), { VIEW.border = !VIEW.border; })
+  XY_CONF(grid, , (), { NextArg("p", "%d", &VIEW.grid); })
 
   else {
     FatalError(GGERR_UNKNOWN_SUBOPTION, "-xy", ARGS.cur); // l'option après -xy n'a pas été trouvée

@@ -1,23 +1,24 @@
 #include "common.h"
 #include "../util/math.h"
-#include <gengraph-cli/settings.h>
+#include "../xy.h"
 
 
 int gabriel(query* Q)
 /*
-  L'initialisation et la terminaison sont communes à beaucoup de
-  graphes géométriques. L'adjacence est en O(n). Il est important de
-  tester les n sommets (même ceux supprimés par -delv), sinon le
-  résultat n'est pas un sous-graphe.
+  L'initialisation est commune à plusieurs graphes géométriques.
+  L'adjacence est en O(n). Il est important de tester les n
+  sommets (même ceux supprimés par -delv), sinon le résultat n'est
+  pas un sous-graphe.
 */
 {
   if(Q->code==QUERY_ADJ){
     // c=(xc,yc)=milieu du segment i-j
     int const n=Q->param.i[0];
-    double const xc=(Q->pos[Q->i].x+Q->pos[Q->j].x)/2;
-    double const yc=(Q->pos[Q->i].y+Q->pos[Q->j].y)/2;
-    double const r=fmin(Norme_dxy(Q,fabs(xc-Q->pos[Q->i].x),fabs(yc-Q->pos[Q->i].y)),
-                        Norme_dxy(Q,fabs(xc-Q->pos[Q->j].x),fabs(yc-Q->pos[Q->j].y)));
+    point const *pos=Q->xy->pos;
+    double const xc=(pos[Q->i].x+pos[Q->j].x)/2,
+      yc=(pos[Q->i].y+pos[Q->j].y)/2,
+      r=fmin(Norme_dxy(Q->xy,fabs(xc-pos[Q->i].x),fabs(yc-pos[Q->i].y)),
+                        Norme_dxy(Q->xy,fabs(xc-pos[Q->j].x),fabs(yc-pos[Q->j].y)));
     /*
       r=dist(c,i)=rayon du disque centré au milieu de i-j. Attention !
       en général r<>dist(i,j)/2 car ce n'est pas forcément la norme
@@ -28,7 +29,7 @@ int gabriel(query* Q)
 
     int k;
     for(k=0;k<n;k++)
-      if(Norme_dxy(Q,fabs(xc-Q->pos[k].x),fabs(yc-Q->pos[k].y))<r) RET_a(0);
+      if(Norme_dxy(Q->xy,fabs(xc-pos[k].x),fabs(yc-pos[k].y))<r) RET_a(0);
     RET_a(1);
   }
 
@@ -61,7 +62,7 @@ int gabriel(query* Q)
                                    5
 
   Les côtés sont appariés pour former les coutures de S. La surface S
-  possède donc 2g coutures. C'est la taille du tableau SETT.XYsurface
+  possède donc 2g coutures. C'est la taille du tableau xy->surface.sig
   codant la signature de S, c'est-à-dire la façon dont les coutures
   sont réalisées. Si l'on découpe S le long de ses coutures, alors on
   obtient tout simplement P. Le côté i est apparié au côté i+1 si i
@@ -75,7 +76,7 @@ int gabriel(query* Q)
   unité.
 
   Chaque couture de numéro c correspond donc à l'appariement des côtés
-  2c et 2c+1. Elle possède une signature SETT.XYsurface[c] qui peut prendre
+  2c et 2c+1. Elle possède une signature xy->surface.sig[c] qui peut prendre
   trois valeurs (+1,-1,0) codant les trois façons de réaliser une
   couture. La signature >0 signifie que les côtés 2c et 2c+1 sont
   recollés sans inversion (handle) comme dans une surface
@@ -89,7 +90,7 @@ int gabriel(query* Q)
   copies de P recollés par les côtés appariés (les coutures) après
   rotation, translation voir renversement. Un polygone Q a autant de
   voisins qu'il a de côté i qui ne correspond pas à un bord (il faut
-  donc que SETT.XYsurface[i>>1] soit non nul). On va voir ci-après qu'on
+  donc que xy->surface.sig[i>>1] soit non nul). On va voir ci-après qu'on
   peut en fait limiter le graphe des polygones à un arbre d'environ
   g^O(g) polygones. Un chemin sur la surface correspond donc à un
   chemin dans le graphe des polygones, passant d'un polygone à un
@@ -152,7 +153,7 @@ int gabriel(query* Q)
 */
 
 
-int surface_next(int *C)
+static int surface_next(query_xy const *xy, int *C)
 /*
   Détermine le chemin valide (sans bord ni deux fois la même couture)
   immédiatement après le chemin C, vu comme un compteur qu'on essaye
@@ -166,7 +167,7 @@ int surface_next(int *C)
     C[0]=-1; // initialisation du chemin
     do{
     ...; // traitement du chemin C
-    }while(surface_next(C)); // chemin suivant
+    }while(surface_next(xy,C)); // chemin suivant
 
   Ex:  signature: bb      signature: hb      signature: hh
        1 chemin:          3 chemin:          13 chemins:
@@ -196,7 +197,7 @@ int surface_next(int *C)
   supposant que les appels à la fonction se suivent, c'est-à-dire
   qu'on ne change pas à la main C[] (sinon en faisant C[0]=-1) entre
   deux appels à la fonction. La complexité amortie est en 2^O(g), où
-  g=SETT.XYsurface, car pour visiter tous les environ g! chemins valides on
+  g=xy->surface.sig, car pour visiter tous les environ g! chemins valides on
   énumère environ g^g chemins (compteurs en base g de taille g). En
   moyenne, cela fait donc g^g/g! ≃ e^g pour chaque appel, à des
   polynômes en g près. Comme il s'agit d'une permutation contrainte,
@@ -231,9 +232,9 @@ int surface_next(int *C)
   int i,j,c,z;
 
   if((C[0]<0)||(!ok)){ // initialisation de F[]
-    for(c=i=0;c<SETT.XYsurfacesize;F[c++]=0); // met tout à 0
+    for(c=i=0;c<xy->surface.size;F[c++]=0); // met tout à 0
     while(C[i]>=0) F[C[i++]/2]=1; // met des 1 pour chaque couture (suppose C valide)
-    ok=1; p=2*SETT.XYsurfacesize;
+    ok=1; p=2*xy->surface.size;
   }
 
   for(i=0;;){
@@ -244,7 +245,7 @@ int surface_next(int *C)
     // un bord ni corresponde à une couture déjà utilisée.
 
     if(C[i]<0){ // on arrive à la fin du chemin courant
-      if(i==SETT.XYsurfacesize) return ok=0; // on a tout exploré
+      if(i==xy->surface.size) return ok=0; // on a tout exploré
       C[i+1]=-1; // il reste à mettre à jour C[i] qui vaut ici -1
     }
 
@@ -260,7 +261,7 @@ int surface_next(int *C)
     for(j=(C[i]>=0);j<p;j++){ // répète p ou p-1 fois
       C[i]++;
       if(C[i]==p) C[i]=z=0; // il faudra incrémenter C[i+1] (retenue)
-      if(SETT.XYsurface[C[i]/2]) break; // on a trouvé un côté qui n'est pas un bord
+      if(xy->surface.sig[C[i]/2]) break; // on a trouvé un côté qui n'est pas un bord
     }
     if(j==p) return ok=0; // on a pas trouvé de côté valide
 
@@ -282,14 +283,15 @@ int surface_next(int *C)
 }
 
 
-double surface_geodesic(point u, point v, int *C)
+static double surface_geodesic(point u, point v, int *C)
+/* TODO */
 {
-  u.x=v.x=C[0]; // pour éviter le Warning à la compilation
+  (void)u; (void)v; (void)C;
   return -1;
 }
 
 
-point surface_image(point u, int *C)
+static point surface_image(query_xy const *xy, point u, int *C)
 /*
   Donne les coordonnées du point u(C) correspondant à la copie de u en
   suivant le chemin C dans l'arbre des polygones. C est une suite
@@ -350,7 +352,7 @@ point surface_image(point u, int *C)
 */
 {
   static int const T[]={0,-1,1,0}; // transformation côté <-> secteur
-  int const p=2*SETT.XYsurfacesize; // p=nombre de côté du polygone
+  int const p=2*xy->surface.size; // p=nombre de côtés du polygone
   double const a0=M_2xPI/p; // a0=angle du segment reliant deux centres de polygones voisins
   double const r0=2*cos(a0/2); // r0=distance entre deux centres de polygones voisins
 
@@ -369,7 +371,7 @@ point surface_image(point u, int *C)
     a=s*a0*(j-d); // a=angle du segment reliant le centre courant au prochain
     x += r0*cos(a);
     y += r0*sin(a);
-    s *= -SETT.XYsurface[t];
+    s *= -xy->surface.sig[t];
     // À FINIR (TODO): mise à jour de d ? (voir plus haut)
   }
 
@@ -388,17 +390,18 @@ int sgabriel(query* Q)
   (stagiaire de Licence 2 en juin/juillet 2016).
 */
 {
-  if(SETT.XYsurfacesize==0) return gabriel(Q);
+  if(Q->xy->surface.size==0) return gabriel(Q);
   // ici genre>0
 
   if(Q->code==QUERY_ADJ){
     int const n=Q->param.i[0];
-    double const dmax=Norme_dxy(Q,2,2); // distance max dans la surface [-1,-1]x[+1,+1]
-    const point pi={Q->pos[Q->i].x,Q->pos[Q->i].y}; // pi=point i
-    const point pj={Q->pos[Q->j].x,Q->pos[Q->j].y}; // pj=point j
+    point const *pos=Q->xy->pos;
+    double const dmax=Norme_dxy(Q->xy,2,2); // distance max dans la surface [-1,-1]x[+1,+1]
+    point const pi={pos[Q->i].x,pos[Q->i].y}; // pi=point i
+    point const pj={pos[Q->j].x,pos[Q->j].y}; // pj=point j
 
-    NALLOC(int,cj,SETT.XYsurfacesize+1);
-    NALLOC(int,cz,SETT.XYsurfacesize+1);
+    NALLOC(int,cj,Q->xy->surface.size+1);
+    NALLOC(int,cz,Q->xy->surface.size+1);
 
     double dz,d; // distances
     double r; // r=distance entre milieu m de pi-pj et pi
@@ -409,23 +412,23 @@ int sgabriel(query* Q)
     do{ // pour toutes les copies cj de j faire:
       z=0; // il faut définir z à cause du "continue"
       if(surface_geodesic(pi,pj,cj)<0) continue; // la géodésique n'existe pas
-      m=surface_image(pj,cj); // m=pj(cj)
+      m=surface_image(Q->xy,pj,cj); // m=pj(cj)
       m.x=(m.x+pi.x)/2, m.y=(m.y+pi.y)/2; // m=milieu entre pi et pj(cj)
-      r=Norme_dxy(Q,fabs(m.x-Q->pos[Q->i].x),fabs(m.y-Q->pos[Q->i].y)); // r=distance(pi,m)
+      r=Norme_dxy(Q->xy,fabs(m.x-pos[Q->i].x),fabs(m.y-pos[Q->i].y)); // r=distance(pi,m)
       // il faut vérifier qu'aucun sommet est dans le disque de rayon r autour de m
       for(;z<n;z++){ // NB: ici z=0
         if(z==Q->j) continue;
         // cherche la copie de z la plus proche de m
-        pz.x=Q->pos[z].x, pz.y=Q->pos[z].y; // pz=point d'indice z, cz=chemin de z
+        pz.x=pos[z].x, pz.y=pos[z].y; // pz=point d'indice z, cz=chemin de z
         cz[0]=-1; // cz=chemin pour le copie de pz
         dz=dmax; // dz=distance entre le meilleur z et m
         do{
           d=surface_geodesic(m,pz,cz);
           if(d>=0) dz=fmin(dz,d); // met à jour la distance
-        }while(surface_next(cz));
+        }while(surface_next(Q->xy,cz));
         if(dz<r) break; // pz est dans le disque -> on sort du for(z=...) avec z<n
       }
-    }while((z<n)&&(surface_next(cj))); // si z<n, il faut essayer une autre copie de pj
+    }while((z<n)&&(surface_next(Q->xy,cj))); // si z<n, il faut essayer une autre copie de pj
 
     // ici:
     // z=n (-> 1, car il y a aucun point dans le disque de rayon r)

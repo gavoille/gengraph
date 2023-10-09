@@ -525,22 +525,22 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
   G->int1=1; // compte les tests
 
 #ifndef NDEBUG
-  static int recLevel_debug, lineNum_debug; (void)recLevel_debug, (void)lineNum_debug;
+  static int recLevel_debug, lineNum_debug;
 
-  #define PRINTS do {                             \
+  #define PRINTS() do {                             \
       int _i;                                     \
       printf("%03i:%02i  ",++lineNum_debug,recLevel_debug); \
       for(_i=0;_i<3*recLevel_debug;_i++) printf(" "); \
     } while(false)
 #endif
   DEBUG(
-        recLevel_debug=1;
-        lineNum_debug=SETT.pos;
+        ++recLevel_debug;
+        lineNum_debug=0;
         int u,v;
         if(G==GRAPH.GF) recLevel_debug=lineNum_debug=0;
         printf("\n");
-        PRINTS;printf("version=%d G=%p n=%d ",version,G,G->n);PRINTT(P->P,P->n);
-        PRINTS;printf("G=");
+        PRINTS();printf("version=%d G=%p n=%d ",version,G,G->n);PRINTT(P->P,P->n);
+        PRINTS();printf("G=");
         for(u=0;u<G->n;u++){
           printf("%d:[",u);
           for(v=0;v<G->d[u];v++){
@@ -558,7 +558,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
      certain qu'on a en fait PS1(G,P)=VRAI. */
 
   if(n-(P->n)<3){
-    DEBUG(PRINTS;printf("-> n-|P|<3, moins de 3 sommets hors P\n"););
+    DEBUG(PRINTS();printf("-> n-|P|<3, moins de 3 sommets hors P\n"););
     DEBUG(recLevel_debug--;);
     return 1;
   }
@@ -571,7 +571,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
      CountEdges(G) est calculé en temps constant dès le 2e appel. */
 
   if((!P->n)&&(n<6)&&(CountEdges(G)<10)){
-    DEBUG(PRINTS;printf("-> |P|=0 et n<6 et pas K₅\n"););
+    DEBUG(PRINTS();printf("-> |P|=0 et n<6 et pas K₅\n"););
     DEBUG(recLevel_debug--;);
     return 1;
   }
@@ -581,7 +581,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
      que G possède au moins 5 sommets. */
 
   if(CountEdges(G)==((n*(n-1))>>1)){
-    DEBUG(PRINTS;printf("-> clique avec > 2 sommets hors P\n"););
+    DEBUG(PRINTS();printf("-> clique avec > 2 sommets hors P\n"););
     DEBUG(recLevel_debug--;);
     return 0;
   }
@@ -592,7 +592,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
      sommets dans G\P. */
 
   if(CountEdges(G)<=n){
-    DEBUG(PRINTS;printf("-> m<=n\n"););
+    DEBUG(PRINTS();printf("-> m<=n\n"););
     DEBUG(recLevel_debug--;);
     return 1;
   }
@@ -657,12 +657,12 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
         c.ncmax=0;
       }
 
-      DEBUG(PRINTS;printf("Paire (%d,%d) G=%p n=%d\n",x,y,G,n););
+      DEBUG(PRINTS();printf("Paire (%d,%d) G=%p n=%d\n",x,y,G,n););
 
       do{ // pour tous les chemins Q entre x et y
         (G->int1)++; // +1 pour chaque sommet testé
 
-        DEBUG(PRINTS;printf("Essai du chemin ");PRINTT(Q->P,Q->n););
+        DEBUG(PRINTS();printf("Essai du chemin ");PRINTT(Q->P,Q->n););
 
         /* On vérifie que Q est parallèle avec P. Il faut qu'aucun
            sommet de P\Q n'ait de voisin en dehors de P ou de Q. */
@@ -673,7 +673,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
           for(v=0;v<G->d[u];v++){ // vérifie chaque voisin v de u
             if(P->V[G->L[u][v]]>=0) continue; // si v est dans P
             if(Q->V[G->L[u][v]]>=0) continue; // si v est dans Q
-            DEBUG(PRINTS;printf("-> chemin Q non parallèle à P\n"););
+            DEBUG(PRINTS();printf("-> chemin Q non parallèle à P\n"););
             goodxy=0; // cette paire n'est pas bonne
             goto nextxy; // aller à la prochaine paire
           }
@@ -681,7 +681,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
 
         // ici Q est parallèle à P
 
-        DEBUG(PRINTS;printf("-> chemin Q parallèle à ");PRINTT(P->P,P->n););
+        DEBUG(PRINTS();printf("-> chemin Q parallèle à ");PRINTT(P->P,P->n););
 
         /* on vérifie que pour chaque composante C de G\Q,
            PS1(CuQ,Q)=VRAI. Notons que les sommets de P\Q sont
@@ -693,7 +693,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
         for(u=0;u<n;u++) // initialise le dfs
           if((P->V[u]<0)&&(Q->V[u]<0)) p->C[u]=-1; else p->C[u]=-2;
         dfs(G,0,p); // calcule les composantes de G\(QuP)
-        DEBUG(PRINTS;printf("#composantes dans G\\(QuP) à tester: %d\n",p->nc););
+        DEBUG(PRINTS();printf("#composantes dans G\\(QuP) à tester: %d\n",p->nc););
         /* si aucune composante inutile de tester récursivement ce
            chemin, G\(QuP) est vide. On peut passer au prochain chemin */
         if(p->nc==0) goto nextQ;
@@ -703,7 +703,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
         for(u=0;u<d;u++) T[u]=Q->P[u]; // T=liste des sommets de Q
         if((version>0)&&(!c.outmem)) npath=c.G->n; // initialise le chemin Q au noeud courant
 
-        DEBUG(PRINTS;printf("Q = ");PRINTT(T,d););
+        DEBUG(PRINTS();printf("Q = ");PRINTT(T,d););
 
         // pour chaque composante de G\Q
 
@@ -713,7 +713,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
           // T[0..d[=sommets de Q, T[d..v[=sommets de la composante
           // NB: les sommets de T[d..v[ sont dans l'ordre croissant
 
-          DEBUG(PRINTS;printf("C\\Q=CC(%d) = ",i);PRINTT(T+d,v-d););
+          DEBUG(PRINTS();printf("C\\Q=CC(%d) = ",i);PRINTT(T+d,v-d););
 
           C=ExtractSubgraph(G,T,v,GRAPH_KEEP_TABLE); // crée C=G[T] avec v=|T| sommets
           /* Attention! Q n'est pas un chemin de C, mais de G. On crée
@@ -722,7 +722,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
           for(u=0;u<d;u++) R->P[u]=C->pint1[Q->P[u]];
           for(u=0;u<d;u++) R->V[R->P[u]]=u;
 
-          DEBUG(PRINTS;printf("Q = ");PRINTT(R->P,R->n););
+          DEBUG(PRINTS();printf("Q = ");PRINTT(R->P,R->n););
 
           /* appel récursif avec une nouvelle version 0 ou 1:
              - si version=0: sans le graphe des conflits -> 0
@@ -734,8 +734,8 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
           */
           u=PS1(C,R,version%2,0,NULL);
 
-          DEBUG(PRINTS;printf("PS1(CuQ,Q)=%d\n",u););
-          DEBUG(if(c.outmem){PRINTS;printf("PROBLEME MEMOIRE !\n");});
+          DEBUG(PRINTS();printf("PS1(CuQ,Q)=%d\n",u););
+          DEBUG(if(c.outmem){PRINTS();printf("PROBLEME MEMOIRE !\n");});
 
           G->int1 += C->int1; // met à jour le nombre de tests (ajoute au moins 1)
           free_graph(C); // libère C qui ne sert plus à rien
@@ -797,7 +797,7 @@ int PS1(graph* G, path* P, int version, int ps1xDataLen, int ps1xData[])
 
         // initialise le nouveau noeud w
 
-        DEBUG(PRINTS;printf("Ajout du nœud %d dans le graphe des conflits\n",w););
+        DEBUG(PRINTS();printf("Ajout du nœud %d dans le graphe des conflits\n",w););
 
         c.x[w]=x; c.y[w]=y; // mémorise la paire x,y (pour l'affichage)
         c.path[w]=npath; c.paire[w]=npaire; // w rattaché à npath et à npaire

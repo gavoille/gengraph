@@ -65,7 +65,7 @@ void ParseTestArgs(void);
 cmd_string GetTestName(qtest_t test);
 
 // args_xy.c
-void ParseXYArgs(void);
+void ParseXYArgs(query * Q);
 
 
 #endif

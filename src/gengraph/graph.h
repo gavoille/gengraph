@@ -10,6 +10,7 @@
 
 
 typedef struct { double x, y; } point; // coordonnées 2D
+typedef struct { double xMin, yMin, xMax, yMax; } rectangle; // boîte
 typedef struct { int u, v; double w; } edge; // une arête avec un poids
 typedef struct { int i, j; } couple; // un couple d'indices
 typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un long)

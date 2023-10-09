@@ -3,7 +3,6 @@
 #include "../util/math.h"
 #include "../util/sets.h"
 #include "../xy.h"
-#include <gengraph-cli/settings.h>
 
 
 int prime(query* Q)
@@ -26,10 +25,11 @@ int paley(query* Q)
   int const n=Q->param.i[0];
   switch(Q->code){
   case QUERY_INIT: RET_n(n);
-  case QUERY_ADJ:;
+  case QUERY_ADJ:{
     int const q=n/2, r=abs(Q->i-Q->j);
     for(int k=1;k<=q;k++) if(r==((k*k)%n)) RET_a(1);
     RET_a(0);
+  }
   }
   return 1;
 }
@@ -308,14 +308,12 @@ int klein(query* Q)
 
   switch(Q->code){
 
-  case QUERY_END:
-    return free_pos(Q);
-
   case QUERY_INIT:
     if((p<1)||(q<1)) FatalError(GGERR_INVALID_PARAMETER);
     SET_n(p*q);
-    ALLOCZ(Q->pos,Q->n,((point){_i%q,_i/q})); // fixe les coordonnées X et Y
-    SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
+    free(Q->xy->pos);
+    ALLOCZ(Q->xy->pos,Q->n,((point){_i%q,_i/q})); // fixe les coordonnées X et Y
+    Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
 
   case QUERY_NAME:;
@@ -323,7 +321,7 @@ int klein(query* Q)
     name_vector(Q->name,R,2,",","()",0,"%d");
     return 0;
 
-  case QUERY_ADJ:;
+  case QUERY_ADJ:{
     int const xi=Q->i%q, yi=Q->i/q,
       xj=Q->j%q, yj=Q->j/q;
     // adjacence grille
@@ -338,6 +336,7 @@ int klein(query* Q)
     if( (((yi==0)&&(yj==p1))||((yi==p1)&&(yj==0)))&&
         ((t1&&(xi+xj==q1))||((!t1)&&(xi==xj))) ) RET_a(1);
     RET_a(0);
+  }
   }
 
   return 1;
@@ -467,9 +466,6 @@ int thetagone(query* Q)
   int const p=Q->param.i[1], k=Q->param.i[2];
 
   switch(Q->code){
-
-  case QUERY_END:
-    return free_pos(Q);
 
   case QUERY_INIT:
     if(p<3) Q->param.i[1]=-1; // p infini

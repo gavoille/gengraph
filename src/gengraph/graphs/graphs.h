@@ -12,11 +12,11 @@
   contenus dans Q. Le code typique ressemble donc à un switch(Q->code)
   comme ci-dessous.
 
-  int adj
+  int adj(query * Q)
   {
-    switch(Q->code){
-    case QUERY_INIT: Q->n=...; return 0; // ou RET_n(...);
-    case QUERY_ADJ:  Q->a=...; return 0; // ou RET_a(...);
+    switch (Q->code) {
+    case QUERY_INIT: Q->n = ...; return 0; // ou RET_n(...);
+    case QUERY_ADJ:  Q->a = ...; return 0; // ou RET_a(...);
     }
     return 1;
   }
@@ -28,6 +28,7 @@
   est possible de renseigner Q->error. On s'aperçoit donc si une
   fonctionnalité est codée en testant si le code de retour est 0 ou 1.
 
+  (TODO : Vérifier si le compilateur ne fait pas déjà l'optimisation.)
   Rem1 : Plutôt que d'utiliser "return 0" à la fin de chaque "case", on
   pourrait mettre un "break" puis un "return 0" en dehors du "switch"
   avec aussi un "default: return 1". Cependant un "return" direct est
@@ -43,12 +44,12 @@
   vide ";") entre le "case" et la déclaration, ou encore de créer un
   block. Voici un résumé :
 
-    (incorrect)        (correct)          (correct)           (correct)
+    (incorrect)        (valide)           (valide)           (souhaité)
 
-  case QUERY_ADJ:    case QUERY_ADJ:    case QUERY_ADJ:;    case QUERY_ADJ:
-    int k=42;          int k;             int k=42;           { int k=42;
+  case QUERY_ADJ:    case QUERY_ADJ:    case QUERY_ADJ:;    case QUERY_ADJ: {
+    int k=42;          int k;             int k=42;           int k=42;
     ...;               k=42;              ...;                  ...;
-                       ...;                                     }
+                       ...;                                 }
 
   (TODO : Vraiment utile ? On a le débogueur pour savoir d'où vient l'erreur.)
   Rem3 : Il faut éviter de traiter l'erreur directement dans QUERY_INIT
@@ -80,52 +81,25 @@
     QUERY_DEG: détermine le degré du sommet Q->i
     QUERY_LNAME: pour la liste des noms des sommets
 
-  Certaines fonctions d'adjacence supposent Q->i < Q->j. Cela signifie
-  que le résultat peut ne pas être correct, voire produire une erreur
-  grave, si l'option -directed est présente.
+  FIXME : Certaines fonctions d'adjacence supposent encore Q->i < Q->j.
+  Cela signifie que le résultat peut ne pas être correct, voire produire
+  une erreur grave, si l'option -directed est présente.
 
-  (TODO : Utiliser Q->data uniquement.)
   Les fonctions d'adjacence ne doivent pas utiliser de variables
   statiques, elles doivent être « réentrantes » pour le bon fonctionnement
   du système de requêtes. Si les pré-calculs sont les bienvenus dans
-  QUERY_INIT pour optimiser QUERY_ADJ, il faut impérativement stocker
-  leurs résultats dans les champs de la variable Q.
+  QUERY_INIT pour optimiser QUERY_ADJ, leurs résultats doivent être
+  stockés dans Q. Le champ Q->data est prévu pour recevoir ces données.
+  Les macros INIT_OPTIM() et NEW_REP() sont conçues pour aider
+  (voir leur utilisation dans les fonctions existantes).
 
+  (TODO : Pas sûr que ça doive être systématique. Évitons les cas particuliers.)
   On devrait systématiquement, lors de l'initialisation avec
   QUERY_INIT, avoir le test "if(Q->n<1){ Q->n=0; return 0; }" ou
-  encore utiliser la macro "TEST_n;" (le cas "Q->n=0" dans le
+  encore utiliser la macro "TEST_n();" (le cas "Q->n=0" dans le
   "if(Q->n<1)" est important) permettant de générer le graphe nul
   sans rien faire d'autre surtout pour les graphes allouant de la
-  mémoire (Q->rep, Q->pos...) et qui nécessitent que Q->n>0.
-
-  Les graphes utilisant le tableau Q->rep[u] (représentation
-  implicite) pour chaque sommet u devraient se terminer par la
-  libération des tableaux comme ceci :
-
-    case QUERY_END:
-      return free_rep(Q);
-
-  De même, les graphes géométriques qui utilisent le tableau Q->pos
-  devraient se terminer par leur libération comme ceci :
-
-    case QUERY_END:
-      return free_pos(Q);
-
-  Et si la fonction utilise les types de tableaux :
-
-    case QUERY_END:
-      return free_rep(Q)||free_pos(Q);
-
-  Pour les graphes géométriques, ce n'est pas la peine de définir
-  QUERY_NAME. Les coordonnées des sommets pouvent être affichées par
-  l'option -label -3.
-
-  (TODO : Pourquoi ? free_query() s'en occupe…)
-  Pour les graphes supportant l'option -fast, on devrait ajouter :
-
-  case QUERY_END:
-      free_graph(Q->G); Q->G=NULL;
-      ...;
+  mémoire (rep, pos...) et qui nécessitent que Q->n>0.
 */
 
 

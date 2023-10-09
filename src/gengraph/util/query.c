@@ -1,10 +1,9 @@
 #include "query.h"
 #include "math.h"
 #include "../xy.h"
-#include <gengraph-cli/settings.h>
 
 
-double Norme_dxy(query const* Q, double dx, double dy)
+double Norme_dxy(query_xy const* xy, double dx, double dy)
 /*
   Calcule la longueur du vecteur de coordonnées (dx,dy) selon la norme
   définie par Q->norm. Renvoie NORM_FAIL si aucune norme n'a été trouvée
@@ -37,13 +36,13 @@ double Norme_dxy(query const* Q, double dx, double dy)
   la différence des points.
 */
 {
-  switch(Q->norm){
+  switch(xy->norm){
   case NORM_L1:   return (dx+dy);       // norme L1
   case NORM_L2:   return hypot(dx,dy);  // norme L2
   case NORM_LMAX: return fmax(dx,dy);   // norme Lmax
   case NORM_LMIN: return fmin(dx,dy);   // norme Lmin
   case NORM_POLY:;                      // norme polygonale
-    double const p0=M_2xPI/Q->normPoly;    // NB: ici Q->normPoly>=3
+    double const p0=M_2xPI/xy->normPoly;    // NB: ici Q->normPoly>=3
     double const a=atan2(dy,dx);
     return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
   case NORM_HYPER: return 2*atanh(hypot(dx,dy)); // norme hyperbolique
@@ -53,8 +52,8 @@ double Norme_dxy(query const* Q, double dx, double dy)
 
 double dist_ij(query const* Q)
 /*
-  Calcule la distance entre les points (Q->pos[Q->i].x,Q->pos[Q->i].y)
-  et (Q->pos[Q->j].x,Q->pos[Q->j].y) selon la norme définie par Q->norm
+  Calcule la distance entre les points (Q->xy->pos[Q->i].x,Q->xy->pos[Q->i].y)
+  et (Q->xy->pos[Q->j].x,Q->xy->pos[Q->j].y) selon la norme définie par Q->norm
   (voir Norme_dxy).  Il faut faire attention que la norme n'est pas
   toujours symétrique en i et j, comme pour NORM_POLY avec p impair.
 
@@ -66,23 +65,23 @@ double dist_ij(query const* Q)
   valeur renvoyée peut être négative.
 */
 {
-  point *pos=Q->pos;
+  point const *pos=Q->xy->pos;
   int i=Q->i, j=Q->j;
   double i_x=pos[i].x, i_y=pos[i].y, j_x=pos[j].x, j_y=pos[j].y;
-  if(Q->norm==NORM_HYPER){
+  if(Q->xy->norm==NORM_HYPER){
     double const
       u=i_x*i_x+i_y*i_y, v=j_y*j_x+j_y*j_y, // FIXME : trois y et un seul x ? Y a-t-il une raison ?
       dx=i_x-j_x, dy=i_y-j_y;
     return acosh(1.+2.*(dx*dx+dy*dy)/(1.-u*u)/(1.-v*v));
   }
-  return Norme_dxy(Q,fabs(i_x-j_x),fabs(i_y-j_y));
+  return Norme_dxy(Q->xy,fabs(i_x-j_x),fabs(i_y-j_y));
 }
 
 
 double distgone(query const* Q, int i, int p, int k, double w)
 /*
-  Calcule la distance P_i(u,v) entre les points u=(Q->pos[Q->i].x,
-  Q->pos[Q->i].y) et v=(Q->pos[Q->j].x, Q->pos[Q->j].y). Elle n'est pas
+  Calcule la distance P_i(u,v) entre les points u=(pos[Q->i].x,
+  pos[Q->i].y) et v=(pos[Q->j].x, pos[Q->j].y). Elle n'est pas
   symétrique en u et v. Il s'agit de la "distance p-gone" (un polygone
   régulier à p côtés) relative à la direction i (axe d'angle i*2𝜋/k)
   entre les points d'indice u et v, restreint au cône de visibilité
@@ -122,8 +121,9 @@ double distgone(query const* Q, int i, int p, int k, double w)
   double yu,yv,dyc,dya,dyb,dyv;
   double hv,A,Ac,Aw;
 
-  xu=Q->pos[Q->i].x,yu=Q->pos[Q->i].y; // coordonnées de u
-  xv=Q->pos[Q->j].x,yv=Q->pos[Q->j].y; // coordonnées de v
+  point const* pos=Q->xy->pos;
+  xu=pos[Q->i].x,yu=pos[Q->i].y; // coordonnées de u
+  xv=pos[Q->j].x,yv=pos[Q->j].y; // coordonnées de v
   Ac=(double)i*M_2xPI/k; // angle (u,c), c=centre de P_i
   dxc=cos(Ac),dyc=sin(Ac); // coordonnées du centre c dans le repère u
 
@@ -220,23 +220,6 @@ double distgone(query const* Q, int i, int p, int k, double w)
   */
   A=det(dxa,dya,dxb,dyb)/det(dxv,dyv,dxb,dyb);
   return hv/hypot(dxv*A,dyv*A);
-}
-
-
-
-int free_pos(query* Q)
-/*
-  Routine permettant de libérer les tableaux Q->pos, SETT.xSeed, ...
-
-  La fonction devrait toujours être exécutée dans une fonction
-  d'adjacence avec Q->code=QUERY_END. Renvoie 0 si tout s'est bien
-  passé, 1 sinon.
-*/
-{
-  free(Q->pos), Q->pos=NULL;
-  free(SETT.xSeed); free(SETT.ySeed);
-  SETT.xSeed=SETT.ySeed=NULL;
-  return 0;
 }
 
 

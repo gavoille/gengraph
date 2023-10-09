@@ -19,14 +19,6 @@ query_stack QSTACK = {};
 settings SETT = {
     .vertex0 = -1,
     .width = 12,
-
-    .boxX = -1,
-    .xMax = 1, .yMax = 1,
-    .round = DBL_DIG, // DBL_DIG (=15) est considérée comme valeur impossible pour round et signifie aucun arrondi
-    .XYnoiser = -1,
-    .XYtype = XY_UNIF,
-    .XYratio = 1,
-    .XYvsize = 1,
   };
 
 

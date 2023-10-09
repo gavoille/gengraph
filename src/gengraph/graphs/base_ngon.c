@@ -1,5 +1,6 @@
 #include "common.h"
 #include "../util/math.h"
+#include "../xy.h"
 
 
 int ngon(query* Q)
@@ -19,9 +20,6 @@ int ngon(query* Q)
 
   switch(Q->code){
 
-  case QUERY_END:
-    return free_pos(Q);
-
   case QUERY_INIT:
     if(x==-1){
       if(p<3) RET_n(0);
@@ -40,12 +38,12 @@ int ngon(query* Q)
     }
 
     // donne des coordonnées aux points
-    ALLOC(Q->pos,Q->n);
+    REALLOC(Q->xy->pos,Q->n);
     double const t=M_2xPI/Q->n;
     double a=0;
     for(int i=0;i<Q->n;i++){
-      Q->pos[i].x=cos(a);
-      Q->pos[i].y=sin(a);
+      Q->xy->pos[i].x=cos(a);
+      Q->xy->pos[i].y=sin(a);
       a += t;
     }
     return 0;
@@ -162,21 +160,18 @@ int ngon2(query* Q)
 
   switch(Q->code){
 
-  case QUERY_END:
-    return free_pos(Q);
-
   case QUERY_INIT:
     p=0;
     for(i=1;i<=s;i++) p += Q->param.i[i];
     SET_n(3*p);
 
     // donne des coordonnées aux points
-    ALLOC(Q->pos,Q->n);
+    REALLOC(Q->xy->pos,Q->n);
     double const t=M_2xPI/Q->n;
     double a=0;
     for(i=0;i<Q->n;i++){
-      Q->pos[i].x=cos(a);
-      Q->pos[i].y=sin(a);
+      Q->xy->pos[i].x=cos(a);
+      Q->xy->pos[i].y=sin(a);
       a += t;
     }
     return 0;

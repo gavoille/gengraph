@@ -94,8 +94,6 @@ bool ParseMiscOptions(void)
       }
     }
     srandom(SETT.seed);
-  } CASE_ARG("-pos") {
-    NextArg("b", "%d", &SETT.pos);
 
   // Réglages pour l'analyse des graphes
   } CASE_ARG("-prop") {
@@ -126,9 +124,11 @@ bool ParseQueryMiscOptions(query * Q)
 
   if (false) {
 
+  // Génération
   } CASE_ARG("-fast") {
     Q->genMode = GENMODE_LIST;
 
+  // Options obsolètes (invalides en mode initialisation seulement)
   } CASE_ARG("-loop") {
     NextArg("p", "%d", &Q->loop);
   } CASE_ARG("-not") {
@@ -155,18 +155,6 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-apex") {
     NextArg("n", "%d", &Q->apex);
 
-  } CASE_ARG("-norm") {
-    Q->norm = StrPosIn(NextArg("ℓ"), {
-        [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LMAX] = "Lmax", [NORM_LMIN] = "Lmin",
-        [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
-      });
-    if (Q->norm < 0) {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
-    } else if (Q->norm == NORM_POLY) {
-      NextArg("p", "%d", &Q->normPoly);
-      if (Q->normPoly < 3) Q->norm = NORM_L2;
-    }
-
   } else {
     nothing = true;
   }
@@ -175,10 +163,13 @@ bool ParseQueryMiscOptions(query * Q)
       FatalError(GGERR_INITONLY_WRONG_OPTION, arg); // option trouvée incompatible avec le mode INITONLY
     }
 
-  } CASE_ARG("-variant") {
-    Q->variant.s = NextArg("v");
+  // Paramétrage de requête
   } CASE_ARG("-id") {
     NextArg("id", "%d", &Q->id);
+
+  // Paramétrage de graphe
+  } CASE_ARG("-variant") {
+    Q->variant.s = NextArg("v");
     if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
   } CASE_ARG("-directed") {
     Q->directed = true;
@@ -187,12 +178,37 @@ bool ParseQueryMiscOptions(query * Q)
     Q->directed = false;
     Q->loop = 0;
 
+  // Paramétrage géométrique
+  } CASE_ARG("-pos") {
+    int b; NextArg("b", "%d", &b);
+    if (b == 0 && Q->xy != NULL) {
+      free_query_xy(Q->xy), Q->xy = NULL;
+    } else if (b != 0 && Q->xy == NULL) {
+      Q->xy = new_query_xy();
+    }
+  } CASE_ARG("-norm") {
+    if (Q->xy == NULL) {
+      Q->xy = new_query_xy();
+    }
+    Q->xy->norm = StrPosIn(NextArg("ℓ"), {
+        [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LMAX] = "Lmax", [NORM_LMIN] = "Lmin",
+        [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
+      });
+    if (Q->xy->norm < 0) {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
+    } else if (Q->xy->norm == NORM_POLY) {
+      NextArg("p", "%d", &Q->xy->normPoly);
+      if (Q->xy->normPoly < 3) Q->xy->norm = NORM_L2;
+    }
+
+  // Génération
   } CASE_ARG("-gen") {
     GenQueryGraph(Q);
     Q->genMode = GENMODE_MATRIX;
   } CASE_ARG("-genc") {
     GenQueryGraph(Q);
 
+  // Analyse
   } CASE_ARG("-print-prop") {
     if (Q->id >= 0) {
       printf("[%d] ", Q->id);

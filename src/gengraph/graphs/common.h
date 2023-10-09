@@ -12,6 +12,7 @@
 #define RET_a(X)     do { Q->a=(X); return 0; } while(false)
 #define RET_error(X) do { Q->error=(X); return 1; } while(false)
 
+
 // Initialiser une structure utilisée pour optimiser les appels successifs à QUERY_ADJ
 #define INIT_OPTIM(...) \
   do { \

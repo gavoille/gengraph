@@ -66,8 +66,7 @@ graph * clone_graph(graph const * H)
   alloués ou à NULL.
 */
 {
-  NALLOC(graph, G, 1);
-  *G = *H;
+  NALLOCO(graph, G, *H);
   int const n = G->n;
   ALLOC(G->d, n);
   memcpy(G->d, H->d, n * sizeof(*G->d));

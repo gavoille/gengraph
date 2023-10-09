@@ -5,7 +5,37 @@
 #include "query.h"
 
 
-// codes pour les normes et graphes géométriques
+// Paramètres et données spécifiques aux requêtes de graphes géométriques (champ de query)
+struct query_xy {
+  point * pos; // coordonnées des points
+  rectangle bbox; // boîte englobante (définie soit par -xy box soit lors du calcul des coordonnées)
+
+  int type; // type de génération des points, uniforme par défaut
+  int norm, normPoly; // norme (-norm) ; nombre de côtés pour une norme polygonale
+  cstring file; // nom du fichier des coordonnées (pointera sur un élément de argv)
+  int round; // arrondi de pos.x/y à 10^-ROUND près
+  struct { double r, p; } noise; // paramètres pour -xy noise : <0 signifie pas de "noise"
+  bool customBox; // vrai ssi -xy box utilisé
+  bool unique; // vrai ssi on élimine les points doubles
+  int poly; // nombre de côtés du polygone régulier pour -xy polygon
+  double ratio; // ratio pour les options -xy polar, circle, convex
+  struct { int w, h; } mesh; // dimensions de la grille pour l'option -xy mesh
+
+  double vSize; // facteur d'échelle pour la taille des sommets
+
+  double power; // exposant pour la loi puissance de la génération des points (-xy seed ou hyper)
+  struct {
+    int k; // nombre de graines
+    point * pos;
+  } seed; // graines (-xy seed)
+
+  struct {
+    int size; // nombre de coutures de la surface
+    int sig[SURFACEMAX]; // signature de la surface
+  } surface;
+};
+
+// Codes pour les normes
 enum {
   NORM_FAIL,  // norme indéterminée
   NORM_L1,    // norme L1
@@ -16,15 +46,12 @@ enum {
   NORM_HYPER, // norme hyperbolique
 };
 
-/*
-  Codes pour la variable XYtype indiquant le type de distribution/génération
-  des points (pos) des graphes géométriques.
-*/
+// Codes pour le champ type indiquant le type de distribution/génération des points (pos)
 enum {
   XY_NONE,    // ne pas modifier le paramètre
   XY_FILE,    // points lus à partir d'un fichier
   XY_UNIF,    // points selon une loi uniforme
-  XY_PLAW,    // points selon une loi en puissance
+  XY_SEED,    // points selon une loi en puissance
   XY_PERM,    // points selon une permutation 𝜋, (i,𝜋(i))
   XY_MESH,    // points sur une grille Xmesh × Ymesh
   XY_CIRCLE,  // points aléatoires sur un cercle de rayon 1
@@ -38,7 +65,10 @@ enum {
 };
 
 
-double PosAspect(query const* Q);
+query_xy * new_query_xy(void);
+query_xy * clone_query_xy(query_xy const * xy, int n);
+void free_query_xy(query_xy * xy);
+
 int InitXY(query* Q);
 
 

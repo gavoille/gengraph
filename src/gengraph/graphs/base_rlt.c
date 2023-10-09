@@ -59,13 +59,9 @@ int rlt(query* Q)
 {
   switch(Q->code){
 
-  case QUERY_END:
-    free_pos(Q);
-    break;
-
   case QUERY_INIT:{
-    int const p=Q->param.i[0];
-    int const q=Q->param.i[1];
+    int const p=Q->param.i[0],
+      q=Q->param.i[1];
     if((p<=0)||(q<=0)) RET_n(0);
     Q->n=p*q;
 
@@ -204,10 +200,7 @@ int mikado(query* Q)
 
   switch(Q->code){
 
-  case QUERY_END:
-    return free_pos(Q);
-
-  case QUERY_INIT:;
+  case QUERY_INIT:{
     int v,i,j,i2,j2;
     int const p=2*n; // p=nombre de points, n=nombre de segments
     // tirage de 2n points qui doit être valide: il ne faut pas deux
@@ -224,12 +217,13 @@ int mikado(query* Q)
         - tester si det(B-A,C-A)=0 (sinon pas de problème)
         - tester si det(C-A,D-A)=0 (sinon pas de problème)
       */
+      point *pos=Q->xy->pos;
       for(i=1,i2=2;i<n;i++,i2+=2){ // pour chaque paires (i,j) de segments
-        point const A={Q->pos[i2].x,Q->pos[i2].y};
-        point const B={Q->pos[i2+1].x,Q->pos[i2+1].y};
+        point const A={pos[i2].x,pos[i2].y};
+        point const B={pos[i2+1].x,pos[i2+1].y};
         for(j=j2=0;j<i;j++,j2+=2){
-          point const C={Q->pos[j2].x,Q->pos[j2].y};
-          point const D={Q->pos[j2+1].x,Q->pos[j2+1].y};
+          point const C={pos[j2].x,pos[j2].y};
+          point const D={pos[j2+1].x,pos[j2+1].y};
           // voir seg_intersection();
           v=seg_intersection(A,B,C,D);
         }
@@ -237,8 +231,9 @@ int mikado(query* Q)
     }while(v);
     SET_n(n);
     int const m=(n+1)*(n+2)/2; // nombre maximum de points
-    ALLOC(Q->pos,m);
+    ALLOC(Q->xy->pos,m);
     return 1;
+  }
 
   case QUERY_ADJ:
     RET_a(1);

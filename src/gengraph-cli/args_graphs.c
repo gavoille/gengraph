@@ -32,7 +32,7 @@ typedef struct {
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
   bool directed, not, pos;
-  int XYtype;
+  int xyType;
   bool isGroup;
 } GraphConfig;
 
@@ -139,8 +139,12 @@ static query * PutGraphConfig(GraphConfig conf)
   }
   Q->isGroup = conf.isGroup;
 
-  if (conf.pos) SETT.pos = true;
-  if (conf.XYtype != XY_NONE) SETT.XYtype = conf.XYtype;
+  if (conf.pos || conf.xyType != XY_NONE) {
+    Q->xy = new_query_xy();
+  }
+  if (conf.xyType != XY_NONE) {
+    Q->xy->type = conf.xyType;
+  }
 
   return Q;
 }
@@ -408,10 +412,10 @@ query * ParseGraphArgs(void)
       NextArg("w", "%lf", &Q->param.d[0]);
       CheckProba(Q->param.d[0]);
     })
-  GRAPH_CONF(rlt, (I_PARAMS(), 3, .XYtype = XY_MESH), {
-      SETT.round = 0;
-      SETT.Ymesh = Q->param.i[0]; // nb de colonnes
-      SETT.Xmesh = Q->param.i[1]; // nb de lignes
+  GRAPH_CONF(rlt, (I_PARAMS(), 3, .xyType = XY_MESH), {
+      Q->xy->round = 0;
+      Q->xy->mesh.w = Q->param.i[0]; // nb de colonnes
+      Q->xy->mesh.h = Q->param.i[1]; // nb de lignes
     })
     // 4
   GRAPH_CONF(ringarytree, (I_PARAMS(), 4))
@@ -470,8 +474,8 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(bipartite, rpartite, (I_PARAMS(2), 2, 1))
   GRAPH_ALIAS_2(clique, complete, ring, (I_PARAMS(1), 1, 1, .not = true))
   GRAPH_ALIAS(cycle, ring, (I_PARAMS(2, 1), 1, 1))
-  GRAPH_ALIAS(star-polygon, ring, (I_PARAMS(2, 1), 1, 1, .pos = true, .XYtype = XY_DISK))
-  GRAPH_ALIAS(convex-polygon, ring, (I_PARAMS(2, 1), 1, 1, .pos = true, .XYtype = XY_CONVEX))
+  GRAPH_ALIAS(star-polygon, ring, (I_PARAMS(2, 1), 1, 1, .pos = true, .xyType = XY_DISK))
+  GRAPH_ALIAS(convex-polygon, ring, (I_PARAMS(2, 1), 1, 1, .pos = true, .xyType = XY_CONVEX))
   GRAPH_ALIAS_2(stable, empty, ring, (I_PARAMS(1), 1, 1))
   GRAPH_ALIAS(point, ring, (I_PARAMS(1), 1, 1, .pos = true))
   GRAPH_ALIAS(random, ring, (I_PARAMS(1), 1, 1, .not = true), {
@@ -497,20 +501,20 @@ query * ParseGraphArgs(void)
       NextArg("n", "%d", &Q->param.i[2]);
       NextArg("r", "%d", &Q->param.i[0]);
     })
-  GRAPH_ALIAS(percolation, udg, (I_PARAMS(0), D_PARAMS(1.), .pos = true, .XYtype = XY_MESH), {
-      SETT.round = 0;
-      NextArg("a", "%d", &SETT.Xmesh);
-      NextArg("b", "%d", &SETT.Ymesh);
-      Q->param.i[0] = SETT.Xmesh * SETT.Ymesh; // nombre de sommets
+  GRAPH_ALIAS(percolation, udg, (I_PARAMS(0), D_PARAMS(1.), .pos = true, .xyType = XY_MESH), {
+      Q->xy->round = 0;
+      NextArg("a", "%d", &Q->xy->mesh.w);
+      NextArg("b", "%d", &Q->xy->mesh.h);
+      Q->param.i[0] = Q->xy->mesh.w * Q->xy->mesh.h; // nombre de sommets
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
       Q = PutGraphConfig(&graphop_del_e, QUERIES(Q), D_PARAMS(1. - p));
-      Q->norm = NORM_L1;
+      Q->xy->norm = NORM_L1;
     })
-  GRAPH_ALIAS(hudg, udg, (I_PARAMS(), 1, D_PARAMS(0.), .pos = true, .XYtype = XY_HYPER), { // paramétrage à revoir
+  GRAPH_ALIAS(hudg, udg, (I_PARAMS(), 1, D_PARAMS(0.), .pos = true, .xyType = XY_HYPER), { // paramétrage à revoir
       NextArg("r", "%lf", &Q->param.d[0]);
-      SETT.XYpower = Q->param.d[0];
-      Q->norm = NORM_HYPER;
+      Q->xy->power = Q->param.d[0];
+      Q->xy->norm = NORM_HYPER;
     })
   GRAPH_ALIAS(plrg, bdrg, (), {
       int n; NextArg("n", "%d", &n);

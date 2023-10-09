@@ -99,13 +99,12 @@ typedef struct param_bellman {
 enum {
   IW_UNW,  // graphe valué uniformément
   IW_GEO,  // graphe euclidien
-  IWPOS,   // IW_UNW ou IW_GEO suivant la valeur de SETT.pos
-  IW_R01,  // valuation aléatoires dans [0,1]
+  IW_R01,  // valuations aléatoires dans [0,1]
 };
 
 param_bellman *new_param_bellman(int n);
 void free_param_bellman(param_bellman* p);
-int InitWeights(graph* G, int code);
+bool InitWeights(graph* G, int code);
 param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p);
 
 

@@ -94,15 +94,10 @@ int graphaux_rep(query* Q, struct rep_optim * optim)
 int graphxyaux(query * Q)
 /* Fonction auxiliaire pour les graphes géométriques. */
 {
-  switch(Q->code){
-  case QUERY_INIT:
+  if (Q->code == QUERY_INIT) {
     SET_n(Q->param.i[0]);
     return InitXY(Q);
-
-  case QUERY_END:
-    return free_pos(Q);
   }
-
   return 1;
 }
 

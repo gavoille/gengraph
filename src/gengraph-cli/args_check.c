@@ -5,7 +5,7 @@
 #include <gengraph/algos/routing_schemes.h>
 
 
-// Configuration de base à appliquer pour un algorithme (similaire à GraphConfig dans cli_graphs.c)
+// Configuration de base à appliquer pour un algorithme (similaire à GraphConfig dans args_graphs.c)
 typedef struct {
   int value, nbInts, nbGraphs;
   bool noOutput;

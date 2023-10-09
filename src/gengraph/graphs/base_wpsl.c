@@ -1,7 +1,6 @@
 #include "common.h"
 #include "../util/misc.h"
 #include "../xy.h"
-#include <gengraph-cli/settings.h>
 
 
 /*
@@ -616,7 +615,8 @@ int wpsl(query* Q)
        */
 
       SET_n(tn); // = nombre de sommets dans ce cas
-      ALLOCZ(Q->pos,Q->n,
+      free(Q->xy->pos);
+      ALLOCZ(Q->xy->pos,Q->n,
         ((point){T[_i].C[0]->d[0]+T[_i].C[2]->d[0],T[_i].C[0]->d[1]+T[_i].C[2]->d[1]}));
       NEW_REP(Q,4,rep);
       for (int i=0; i<Q->n; i++)
@@ -655,7 +655,7 @@ int wpsl(query* Q)
       */
 
       SET_n(zn); // = nombre de sommets dans ce cas
-      ALLOCZ(Q->pos,Q->n,((point){Z[_i].d[0],Z[_i].d[1]}));
+      ALLOCZ(Q->xy->pos,Q->n,((point){Z[_i].d[0],Z[_i].d[1]}));
       NEW_REP(Q,2,rep);
       for (int i=0; i<Q->n; i++)
         rep[i][0]=rep[i][1]=-1;
@@ -699,7 +699,7 @@ int wpsl(query* Q)
 
     free(T);
     free(Z);
-    SETT.XYtype=XY_USER; // coordonnées fixées par l'utilisateur
+    Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
     return InitXY(Q); // pour les options -xy noise/scale ...
 
   }

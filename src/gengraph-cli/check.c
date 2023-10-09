@@ -1,5 +1,4 @@
 #include "check.h"
-#include "settings.h"
 #include "util.h"
 #include "help.h"
 #include <gengraph/util/math.h>
@@ -167,7 +166,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_BELLMAN:{
-    if(!InitWeights(GRAPH.GF,IWPOS)) FatalError(GGERR_INVALID_PARAMETER);
+    if(!InitWeights(GRAPH.GF, Q->xy!=NULL? IW_GEO : IW_UNW)) FatalError(GGERR_INVALID_PARAMETER);
     int u;
     double dk,sk,d,t,s=0;
     param_bellman *p=Bellman_Ford(GRAPH.GF,CHECK.param[0].i,NULL);
@@ -175,7 +174,7 @@ void Check(query const* Q)
     for(int k=0;k<GRAPH.GF->n;k++){
       if(p->dist[k]==DBL_MAX) p->dist[k]=INFINITY; // p->dist[k]=inf
       printf("dist[%d]=%lf \tparent=%d",k,p->dist[k],p->parent[k]);
-      if(SETT.pos){ // compare à distance euclienne si graphe géométrique
+      if(Q->xy!=NULL){ // compare à distance euclienne si graphe géométrique
         dk=hypot(GRAPH.GF->pos[p->source].x-GRAPH.GF->pos[k].x,GRAPH.GF->pos[p->source].y-GRAPH.GF->pos[k].y);
         sk=(dk==0)? 1 : p->dist[k]/dk;
         if(sk>s) s=sk,u=k,d=dk; // vrai une fois car s=0 au départ
@@ -184,7 +183,7 @@ void Check(query const* Q)
       printf("\n");
     }
     t=p->dist[u]; // ici stretch s = s(k->u) = d/t
-    if(SETT.pos){ // compare à distance euclienne si graphe géométrique
+    if(Q->xy!=NULL){ // compare à distance euclienne si graphe géométrique
       printf("maximum stretch: %lf",s);
       if(d==0) printf("\n"); else printf(" (=%lf/%lf)\n",t,d);
       printf("maximum stretch pair: %d->%d\n",u,p->source);
@@ -297,7 +296,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_VOLM: {
-    if(!InitWeights(GRAPH.GF, IWPOS)) FatalError(GGERR_INVALID_PARAMETER);
+    if(!InitWeights(GRAPH.GF, Q->xy!=NULL? IW_GEO : IW_UNW)) FatalError(GGERR_INVALID_PARAMETER);
     int * M = GetGraphVolm(GRAPH.GF);
     PrintDistribution(M,GRAPH.GF->n,10,"monotonic volume");
     free(M);
@@ -404,7 +403,7 @@ void Check(query const* Q)
 
   case CHECK_INFO:{
     printf("- command: %s\n",GetInvocationCmd().s);
-    printf("- seed: %u\n",SETT.seed);
+    printf("- seed: %u\n",Q->seed);
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
     graph_info info=GraphMainInfo(GRAPH.GF);
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));
