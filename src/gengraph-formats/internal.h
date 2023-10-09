@@ -5,6 +5,9 @@
 #include "format.h"
 
 
+#define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
+
+
 // Drapeaux pour Header()
 enum {
   HEADER_BASE = 1, // en-tête de base : date, nom du graphe, nombre de sommets
@@ -33,6 +36,7 @@ string VertexName(query * Q, int i, bool asLabel);
 
 void OutDotInit(query * Q);
 void OutDotEnd(query * Q);
+
 void OutHtmlInit(query * Q);
 void OutHtmlEnd(query * Q);
 

@@ -557,8 +557,8 @@ HISTORIQUE
         au format simple (``i-*``, ``i->*`` et ``*->i``).
       • Les options ``-visu`` et ``-visuh`` sont supplantées par
         ``-format auto``, ``-output``, [[``-visu``]] et [[``-visu-as``]].
-      • [[``-vcolor``]] fonctionne maintenant avec le format HTML (sauf
-        [[``-vcolor list``]]).
+      • [[``-vcolor``]] et [[``-vsize``]] fonctionnent maintenant avec le
+        format HTML (sauf [[``-vcolor list``]]).
 
       Dépôt :
       • Création d'un dépôt Git du projet.

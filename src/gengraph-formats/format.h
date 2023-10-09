@@ -46,6 +46,7 @@ typedef struct {
     vSizeXY, // taille des sommets pour les graphes géométriques
     eLen; // longueur des arêtes avec dot neato
 
+  bool noPos; // ne pas prendre en compte les positions des sommets (-pos 0)
   bool zero; // vrai ssi il faut ajouter le point (0,0) en rouge (dot)
   bool border; // vrai ssi il faut ajouter un bord (dot)
   int grid; // <>0 si on affiche une grille grisée (dot)

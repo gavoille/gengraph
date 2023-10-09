@@ -7,8 +7,6 @@
 #include <unistd.h>
 
 
-#define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
-
 #define C32 32
 /* Coefficient par lequel sont multipliées les coordonnées des points
    dans le cas des graphes géométriques et le format DOT. Plus la
@@ -25,7 +23,7 @@ static double PosAspect(query const * Q)
 */
 {
   double w = C32 * sqrt(Q->n); // la largeur est en sqrt(n)
-  if (Q->xy != NULL && Q->xy->customBox) {
+  if (Q->xy->customBox) {
     w /= fmin(Q->xy->bbox.xMax - Q->xy->bbox.xMin, Q->xy->bbox.yMax - Q->xy->bbox.yMin);
   }
   if (SETT.label > 0) w *= 3; // augmente l'aspect si besoin des labels
@@ -93,13 +91,12 @@ void OutDotInit(query* Q)
     free(VIEW.caption);
     VIEW.caption=NULL;
   }
+  bool const usePos = Q->xy != NULL && !VIEW.noPos;
   if(VIEW.dot.scale){ // si "auto" on calcule une échelle en fontion de √n ou des BB
-    int b=(streq(VIEW.dot.scale,"auto")); // =1 ssi on fait un alloc()
     cstring dotscale = VIEW.dot.scale;
-    string dotscale_buf;
-    if(b){
-      ALLOC(dotscale_buf,20); // alloue de la place pour écrire le facteur
-      if(Q->xy!=NULL) {
+    char dotscale_buf[20];
+    if(streq(VIEW.dot.scale,"auto")){
+      if(usePos) {
         double maxDim=fmax(Q->xy->bbox.xMax-Q->xy->bbox.xMin,Q->xy->bbox.yMax-Q->xy->bbox.yMin);
         sprintf(dotscale_buf,"%g",1./(1.+maxDim));
       }
@@ -107,14 +104,13 @@ void OutDotInit(query* Q)
       dotscale = dotscale_buf;
     }
     printf("\tgraph [scale=\"%s\"];\n",dotscale);
-    if(b){ free(dotscale_buf); VIEW.dot.scale=NULL; }
   }
   if(COLOR.list){
     printf("\tgraph [layout=nop, splines=line];\n");
     printf("\tnode [height=1.0, width=0.4, style=filled, shape=rectangle];\n");
     return;
   }
-  if(Q->xy!=NULL){
+  if(usePos){
     rectangle bbox=Q->xy->bbox;
     double const w=PosAspect(Q);
     // layout=nop: pour dire à dot de ne pas re-calculer les positions
@@ -132,16 +128,15 @@ void OutDotInit(query* Q)
       printf("\n\tsubgraph {\n");
       printf("\t\tnode [label=\"\", height=0, width=0, shape=point, style=invis];\n");
       printf("\t\tedge [color=gray, penwidth=0.6];");
-      double const rx=(double)(bbox.xMax-bbox.xMin)/(VIEW.grid-1); // pas de la grille en X
-      double const ry=(double)(bbox.yMax-bbox.yMin)/(VIEW.grid-1); // pas de la grille en Y
+      point const r={(bbox.xMax-bbox.xMin)/(VIEW.grid-1), (bbox.yMax-bbox.yMin)/(VIEW.grid-1)}; // pas de la grille
       for(int y=0;y<VIEW.grid;y++){
         for(int x=0;x<VIEW.grid;x++){
           /* affiche le sommet courant (x,y) ainsi que deux
              arêtes incidentes vers les voisins (x+1,y) et
              (x,y+1), s'ils existent */
           printf("\n\t\t%d [pos=\"%lf,%lf\"];",z,
-                 w*(bbox.xMin+(double)x*rx),
-                 w*(bbox.yMin+(double)y*ry));
+                 w*(bbox.xMin+(double)x*r.x),
+                 w*(bbox.yMin+(double)y*r.y));
           if(x+1<VIEW.grid) printf("\t%d--%d;",z,z+1); // arête vers (x+1,y)
           if(y+1<VIEW.grid) printf("\t%d--%d;",z,z+VIEW.grid); // arête vers (x,y+1)
           z++; // prochain sommet
@@ -167,7 +162,7 @@ void OutDotInit(query* Q)
   }
   printf("\tnode [");
   if(SETT.label<=0) printf("label=\"\", shape=point, "); // sans label centré
-  double w=Q->xy!=NULL?VIEW.vSizeStd:VIEW.vSizeXY; // taille des sommets
+  double w=usePos?VIEW.vSizeStd:VIEW.vSizeXY; // taille des sommets
   printf("height=%.2lf, width=%.2lf];\n",w,w);
   if(streq(VIEW.dot.filter,"neato")) printf("\tedge [len=%.2lf];\n",VIEW.eLen);
   if(VIEW.dot.dirtype) printf("\tedge [dir=%s];\n",VIEW.dot.dirtype);
@@ -182,7 +177,8 @@ void OutDotEnd(query* Q)
   if(!COLOR.list){ // court-circuite l'affichage du graphe si "-vcolor list"
     if(OUT.cpt>0) printf("%s\n",OUT.termS); // newline si fini avant la fin de ligne
 
-    if(Q->xy!=NULL || SETT.label!=0){ // affiche les labels des sommets
+    bool const usePos = Q->xy != NULL && !VIEW.noPos;
+    if(usePos || SETT.label!=0){ // affiche les labels des sommets
       // NB: si Q->xy!=NULL, alors Q->xy->pos existe forcément
       double w=PosAspect(Q);
       printf("\n");
@@ -190,8 +186,8 @@ void OutDotEnd(query* Q)
       for(int y=0;y<GRAPH.NF;y++){
         int x=GRAPH.VF[y]; // le sommet x existe
         printf("%d [",GRAPH.V[x]);
-        if(Q->xy!=NULL) printf("pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
-        if(Q->xy!=NULL && SETT.label!=0) printf(", ");
+        if(usePos) printf("pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
+        if(usePos && SETT.label!=0) printf(", ");
         if(SETT.label!=0){
           printf("%slabel=\"%s\"", (SETT.label<0)? "x": "", useName? VertexName(Q,x,true) : "\\N");
         }
@@ -206,10 +202,9 @@ void OutDotEnd(query* Q)
     }
 
     if(SETT.vSize&&(GRAPH.NF>0)){ // taille en fonction du degré
-      double alpha,smin;
       struct deg_info info=ScanINC();
-      smin=Q->xy!=NULL?VIEW.vSizeStd:VIEW.vSizeXY;
-      alpha=(info.maxDeg==info.minDeg)? 0 : smin*(VSIZEK-1)/(double)(info.maxDeg-info.minDeg);
+      double smin=usePos? VIEW.vSizeStd : VIEW.vSizeXY,
+        alpha=(info.maxDeg==info.minDeg)? 0 : smin*(VSIZEK-1)/(double)(info.maxDeg-info.minDeg);
       printf("\n");
       for(int y=0;y<GRAPH.NF;y++){
         int x=GRAPH.VF[y]; // le sommet x existe

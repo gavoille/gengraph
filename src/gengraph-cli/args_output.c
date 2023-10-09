@@ -19,6 +19,9 @@ bool ParseOutputSettingsOptions(void)
     NextArg("b", "%d", &SETT.label);
   } CASE_ARG("-header") {
     SETT.header = true;
+  } CASE_ARG("-pos") {
+    int b; NextArg("b", "%d", &b);
+    VIEW.noPos = b == 0;
   } CASE_ARG("-vsize") {
     SETT.vSize = 1;
 

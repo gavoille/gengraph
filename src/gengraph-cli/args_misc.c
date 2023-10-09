@@ -128,7 +128,7 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-fast") {
     Q->genMode = GENMODE_LIST;
 
-  // Options obsolètes (invalides en mode initialisation seulement)
+  // Opérations obsolètes (invalides en mode initialisation seulement)
   } CASE_ARG("-loop") {
     NextArg("p", "%d", &Q->loop);
   } CASE_ARG("-not") {
@@ -179,13 +179,6 @@ bool ParseQueryMiscOptions(query * Q)
     Q->loop = 0;
 
   // Paramétrage géométrique
-  } CASE_ARG("-pos") {
-    int b; NextArg("b", "%d", &b);
-    if (b == 0 && Q->xy != NULL) {
-      free_query_xy(Q->xy), Q->xy = NULL;
-    } else if (b != 0 && Q->xy == NULL) {
-      Q->xy = new_query_xy();
-    }
   } CASE_ARG("-norm") {
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();

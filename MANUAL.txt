@@ -536,10 +536,10 @@ OPTIONS
 ....  -norm [L1|L2|Lmax|Lmin|poly <p>|hyper] ....
 
          Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
-         distance entre deux points du plan) pour l'adjacence de
-         certains graphes géométriques (dont ''udg'', ''gabriel'',
-         ''rng'', ''nng''…). Par défaut, c'est la norme euclidienne qui
-         est utilisée. Les valeurs possibles pour ℓ sont :
+         distance entre deux points du plan) pour l'adjacence de certains
+         graphes géométriques (dont ''udg'', ''gabriel'', ''rng'',
+         ''nng''…). Par défaut, c'est la norme euclidienne qui est
+         utilisée. Les valeurs possibles pour ℓ sont :
 
           • ``L1``        →  |x|+|y|, distance de Manhattan
           • ``L2``        →  √(x²+y²), norme euclidienne
@@ -561,6 +561,292 @@ OPTIONS
          symétrique, lorsque p est impair par exemple. La norme (ou
          distance) hyperbolique n'est définie que pour des points du
          disque ouvert unité centré en (0,0).
+
+....  ``-xy <option> [<paramètre>]...``
+
+         Cette option contrôle la façon dont sont générées les
+         coordonnées des sommets d'un graphe géométrique. Par défaut, les
+         positions sont tirées aléatoirement uniformément dans le carré
+         [0,1]², mais cela peut être changé grâce à ``-xy``. Notez bien
+         que, même si c'est improbable, deux sommets peuvent avoir les
+         mêmes positions (voir l'option [[``-xy unique``]]). Il est
+         possible de visualiser les points issus des options ``-xy``
+         (voir le graphe ''point n''). L'option ``-xy`` implique
+         ``-pos 1`` et rend le graphe géométrique.
+
+         Ex : gengraph ''path'' 20 *'*-xy unique*'* [[-visu]]
+
+....     ``-xy load <fichier>``
+
+            Charge les positions à partir du fichier ``fichier``, ou de
+            l'entrée standard si fichier est ``-``. Cela permet de tester
+            les adjacences d'un graphe géométrique à partir de positions
+            prédéterminées. Le format est celui de ``[[-format]] xy``.
+
+            Ex : gengraph ''gabriel'' 10 *'*-xy load fichier.pos*'*
+
+            Le nombre de sommets du graphe est déterminé par le fichier
+            et non par les paramètres du graphe. Cette option n'a
+            d'effet que pour les graphes géométriques. La structure du
+            fichier texte doit être :
+
+            !!! n
+                x_1 y_1
+                x_2 y_2
+                …
+                x_n y_n
+
+            où n est le nombre de positions. Les positions x_i y_i ne
+            sont pas forcément dans l'intervalle [0,1[. Notez qu'avec
+            l'option ``-format xy``, il est possible d'effectuer la
+            transformation d'un fichier de positions. L'exemple suivant
+            normalise les coordonnées du fichier ``g.pos`` dans le carré
+            unité :
+
+            Ex : gengraph *'*-xy load g.pos*'* [[-xy box]] 1 1 -format xy
+
+....     ``-xy box <w> <h>``
+
+            Effectue un redimensionnement des positions de sorte quelles
+            se situent dans le rectangle [0 ; w] × [0 ; h]. En prenant
+            w=h=1, les coordonnées seront renormalisées dans le carré
+            [0 ; 1]². Cette opération est effectuée juste avant la
+            génération des arêtes, mais après avoir effectué les
+            opérations [[``-xy noise``]] et [[``-xy load``]]
+            éventuellement programmées.
+
+....     ``-xy grid <p>``
+
+            Ajoute une grille p × p au graphe généré, ce qui est utile
+            lorsque les coordonnées des points sont entiers.
+            Techniquement, on ajoute au format de sortie DOT un
+            sous-graphe représentant la grille où les sommets et les
+            arêtes sont de couleur grise. Si p<0, alors le paramètre est
+            initialisé à 1+⌊√n⌋ ou bien à n si l'option [[``-xy
+            permutation``]] est présente, n étant le nombre de sommets du
+            graphe. Pour être visible, la grille générée doit comporter
+            au moins 2 lignes et 2 colonnes.
+
+....     ``-xy zero``
+
+            Ajoute l'origine (0,0) au dessin qui est représenté par un
+            cercle rouge.
+
+....     ``-xy vsize <f>``
+
+            Facteur de grossissement des sommets pour le format DOT. Par
+            défaut, f=1.
+
+....     ``-xy noise <r> <p>``
+
+            Effectue une perturbation aléatoire sur les positions des
+            sommets. Le déplacement de chaque sommet est effectué dans
+            sa boule de rayon ``r`` (pour p>0) selon une loi en puissance
+            de paramètre ``p``. Prendre p=0.5 pour une perturbation
+            uniforme dans cette boule, p>0.5 pour une concentration des
+            valeurs vers le centre et p<0.5 pour un écartement du centre.
+            Les valeurs <0 de ``p`` donnent des écartements au-delà du
+            rayon ``r``.
+
+            Plus précisément, une direction (angle dans [0;2𝜋[) est
+            choisie aléatoirement uniformément, puis, selon cette
+            direction, un décalage aléatoire est effectué selon une loi
+            en puissance : si x est uniforme dans [0,1[, le décalage sera
+            d(x)=r·x^p. Après cette opération, il est possible que les
+            points ne soient plus dans le rectangle d'origine, ce qui
+            peut bien sûr être corrigé par [[``-xy box``]].
+
+....     ``-xy seed <k> <p>``
+
+            Génère les points à partir (ou autour) de k>0 graines. Les
+            graines sont choisies uniformément dans le carré [0,1[² puis
+            centrées par rapport à leur barycentre. Chaque point est
+            alors tiré aléatoirement autour d'une des graines et à une
+            distance variant selon une loi en puissance (voir [[``-xy
+            noise``]]) de paramètre ``p`` et de rayon r ≃ √(ln(k+1)/k).
+            Ce rayon correspond au seuil de connectivité pour un Unit
+            Disk Graph à ``k`` sommets dans le carré [0,1[² (voir ''udg
+            n r''). On peut obtenir une distribution uniforme dans un
+            disque avec ``[[-xy seed]] 1 0.5``, le centre étant alors
+            en (1/2,1/2), alors qu'avec [[``-xy disk``]] il est en (0,0).
+
+            Ex : gengraph ''point'' 1000 *'*-xy seed 1 1*'*
+                 gengraph ''point'' 1000 *'*-xy seed 1 0.5*'*
+
+....     ``-xy permutation``
+
+            Génère les points correspondant à une permutation 𝜋 aléatoire
+            uniforme. Le point i aura pour position (i,𝜋(i)).
+
+....     ``-xy mesh <w> <h>``
+
+            Génère tous les points de coordonnées entières correspondant
+            aux sommets d'une grille de ``w`` colonnes et de ``h`` lignes.
+
+....     ``-xy cycle``
+
+            Génère les points régulièrement espacés le long d'un cercle
+            de centre (0,0) et de rayon 1. Les points sont ordonnées
+            selon l'angle de leurs coordonnées polaires.
+
+            Ex : gengraph ''cycle'' 10 *'*-xy cycle*'* [[-visu]]
+
+....     ``-xy unif``
+
+            Génère les points aléatoirement uniformément dans le carré
+            [0,1[². C'est la distribution par défaut.
+
+....     ``-xy circle``
+
+            Génère les points aléatoirement uniforme le long d'un cercle
+            de centre (0,0) et de rayon 1. Les points sont ordonnées
+            selon l'angle de leurs coordonnées polaires.
+
+....     ``-xy disk``
+
+            Génère les points aléatoirement uniformément dans le disque
+            unité de centre (0,0) triés selon l'angle de leurs
+            coordonnées polaires. Cette distribution permet de générer,
+            par exemple, un polygone /'/star-shaped/'/ (''star-polygon'').
+            La distribution est similaire à l'option ``[[-xy seed]] 1
+            0.5`` sauf que les points sont ordonnées.
+
+            Ex : gengraph ''cycle'' 25 *'*-xy disk*'* [[-visu]]
+
+            Remarque : les points sont générés avant l'application des
+            options comme [[``-xy round``]], [[``-xy noise``]], ou
+            [[``-xy unique``]] qui modifient les coordonnées et qui
+            peuvent donc produire des croisements avec le graphe cycle
+            par exemple.
+
+....     ``-xy hyper <p>``
+
+            Génère les points aléatoires selon une loi exponentielle de
+            paramètre ``p`` dans le disque unité de centre (0,0), chaque
+            point étant placé à une distance exp(-p·u) du centre où u
+            est uniforme dans [0,1]. Les points sont triés selon l'angle
+            de leurs coordonnées polaires.
+
+....     ``-xy convex``
+....     ``-xy convex2``
+
+            Génère les points aléatoirement en position convexe à
+            l'intérieur d'un cercle de rayon 1 et de centre (0,0), ce
+            qui peut être modifié par [[``-xy ratio``]]. Ils sont
+            numérotés consécutivement selon le parcours de l'enveloppe
+            convexe. On les génère comme suit, n étant le nombre points à
+            générer. Inductivement, une fois que n-1 points en position
+            convexe ont été générés, on choisit un angle 𝛼 aléatoire du
+            cercle de rayon 1 et de centre (0,0) supposé à l'intérieur
+            du convexe. On détermine ensuite la partie S du segment
+            d'angle 𝛼 où chacun des points de S=[a,b[ forment avec les
+            n-1 points précédant un convexe. Enfin, on choisit
+            aléatoirement un point de S selon la probabilité √|b-a| pour
+            obtenir n points en position convexe. Les angles des trois
+            premiers points sont choisis parmi trois secteurs non
+            adjacents d'angle 𝜋/3 si bien que l'origine est toujours à
+            l'intérieur de l'ensemble convexe.
+
+            La variante ``-xy convex2`` génère également des points
+            aléatoires en position convexe, selon la méthode suivante.
+            On génère n points aléatoires u_i du carré [0,1[² puis on
+            calcule les vecteurs différences v_i ≡ u_{i+1}-u_i (mod
+            n). Les vecteurs (dont la somme est nulle) sont ensuite
+            triés par angle croissant, puis les points en position
+            convexe sont obtenus de proche en proche en ajoutant chacun
+            des vecteurs v_i. Cette méthode tend à générer des points
+            proches d'un cercle, chaque angle et chaque longueur entre
+            deux points consécutifs suivant une loi normale.
+
+            Ex : gengraph ''cycle'' 25 *'*-xy convex*'* [[-visu]]
+                 gengraph ''dtheta'' 100 6 *'*-xy convex*'* [[-visu]]
+
+            L'ordre des sommets peut être modifié par certaines options
+            (voir la remarque à propos de [[``-xy disk``]]).
+
+....     ``-xy polygon <p>``
+
+            Génère des points aléatoires uniformément dans un polygone
+            convexe régulier à p≥3 côtés inscrit dans le cercle de
+            centre (0,0) et de rayon 1 de sorte qu'un des côtés du
+            polygone soit vertical. Les sommets ne sont pas
+            spécifiquement ordonnés. Pour une distribution uniforme dans
+            un disque, soit lorsque p=+∞, utiliser [[``-xy disk``]].
+            L'option pour p=4 est similaire à [[``-xy unif``]], mais
+            fait la distribution est dans le carré [-c,+c[ × [-c,+c[ où
+            c = cos(𝜋/4) = ½√2 ≃ 0.707… au lieu du carré [0,1[².
+
+....     ``-xy ratio <r>``
+
+            Modifie les distributions de points faisant intervenir une
+            forme de largeur 1 et de hauteur ``r``, comme : [[``-xy
+            unif``]], [[``-xy circle``]], [[``-xy cycle``]], [[``-xy
+            convex``]], [[``-xy disk``]], [[``-xy seed``]]. La valeur
+            par défaut est r=1. Le réel r>0 est donc le ratio de la
+            hauteur par la largeur de la forme. Par exemple, pour la
+            distribution par défaut (``-xy unif``), les points seront
+            aléatoires uniformes dans le rectangle [0,1[ × [0,r[. Si la
+            forme est un cercle (``-xy circle`` ou ``-xy disk``), alors
+            la forme devient une ellipse dont le rayon horizontal est 1
+            et le vertical ``r``. Dans le cas de ``-xy seed``, les
+            graines sont alors générées dans le rectangle [0,1[ × [0,r[.
+
+....     ``-xy surface <s>``
+
+            Définit la signature ``s`` de la surface sur laquelle va être
+            construit le graphe géométrique. La surface peut être
+            orientable ou non, avec ou sans bord. Elle est représentée
+            par un polygone convexe régulier inscrit dans un cercle de
+            rayon 1 et dont les 2|s| côtés sont appariés. Cette option
+            se charge également de générer des points aléatoirement
+            uniformes sur la surface. La signature est un mot ``s`` sur
+            l'alphabet {h,c,b} de longueur |s|=2g, où g est le genre de
+            la surface, indiquant comment sont appariés les 4g côtés du
+            polygone. Chaque côté est apparié avec le côté +2 (le
+            suivant du suivant) ou le côté -2 selon l'une des trois
+            coutures suivantes :
+
+            • ``h`` (handle)   = couture orientée ou anse
+            • ``c`` (crosscap) = couture non orientée
+            • ``b`` (border)   = aucune couture
+
+            La caractéristique d'Euler de la surface (ou sa courbure)
+            vaut 2-|s| = 2-2g. Certaines signatures ont des synonymes :
+            par exemple, ``-xy surface torus`` est synonyme de ``-xy
+            surface hh``. Les synonymes sont listés dans les exemples
+            ci-dessous.
+
+            Ex : -xy surface bb (ou plane ou square)  → plan réel
+                 -xy surface hb (ou cylinder) ....... → cylindre
+                 -xy surface cb (ou mobius) ......... → ruban de Möbius
+                 -xy surface hh (ou torus) .......... → tore
+                 -xy surface ch (ou klein) .......... → bouteille de Klein
+                 -xy surface cc (ou projective) ..... → plan projectif
+                 -xy surface hhhh ................... → double tore
+
+            Cette option active également ``[[-xy polygon]] 4g`` et
+            ``[[-xy ratio]] 1`` pour générer des points aléatoires
+            uniformément sur la surface.
+
+....     ``-xy round <p>``
+
+            Arrondit les coordonnées à 10^-p près. Il faut que ``p`` soit
+            un entier < ``DBL_DIG`` (la précision du type ``double`` en
+            C), soit p<15 en général. Donc p=0 arrondi à l'entier le plus
+            proche. Cet opérateur est appliqué après [[``-xy box``]]. Il
+            sert aussi à préciser le nombre de décimales à afficher pour
+            l'option ``[[-format]] xy`` (par défaut p=6). Par exemple, la
+            combinaison ``-xy box 100 100 -xy round -1`` permet
+            d'avoir des coordonnées multiples de 10.
+
+....     ``-xy unique``
+
+            Supprime les sommets en double, correspondant aux mêmes
+            positions. Cela peut être utile lorsqu'on utilise [[``-xy
+            round``]] par exemple. Cette opération est appliquée après
+            toutes les autres, notamment après [[``-xy box``]] et ``-xy
+            round``. Ceci est réalisé à l'aide d'un tri des points,
+            l'ordre n'est donc pas préservé.
 
 ....  ``-id <id>``
 
@@ -1880,13 +2166,14 @@ OPTIONS
          Ces options permettent de modifier la couleur des sommets. Elles
          n'ont d'effet qu'avec les formats graphiques : DOT et ses
          dérivés ainsi que HTML (voir [[``-format``]]). Par défaut, les
-         sommets sont de couleur noire. Notez que les attributs par
-         défaut des sommets (couleurs, formes, etc.) peuvent être
-         modifiés directement par DOT (voir l'option ``-N`` de ``dot``).
-         Cependant l'option ``-vcolor`` permet d'individualiser la
-         couleur d'un sommet, en fonction de son degré par exemple. Ici
-         le degré est le degré non orienté. Plusieurs options ``-vcolor``
-         peuvent être combinées.
+         sommets sont de couleur noire.
+
+         Les attributs par défaut des sommets (couleurs, formes, etc.)
+         peuvent également être modifiés en fournissant des options à
+         Graphviz (voir l'option ``-N`` de ``dot``). Cependant, l'option
+         ``-vcolor`` permet d'individualiser la couleur d'un sommet, en
+         fonction de son degré par exemple. Ici, le degré est le degré
+         non orienté.
 
 ....     ``-vcolor deg[r]``
 
@@ -1982,8 +2269,18 @@ OPTIONS
 
          Rend la taille des sommets proportionnelle à leur degré, alors
          que par défaut elle est fixe (c-à-d identique pour tous les
-         sommets). Cette option n'a d'effet qu'avec le format DOT (et
-         ses variantes), et peut être combinée avec [[``-vcolor``]].
+         sommets).
+
+         Cette option n'a d'effet qu'avec les formats graphiques : DOT et
+         ses dérivés ainsi que HTML. Elle ne fonctionne pas dans le
+         format HTML lorsque des étiquettes ([[``-label``]]) sont placées
+         dans les sommets. Elle peut être combinée avec [[``-vcolor``]].
+
+....  ``-pos <b>``
+
+         Prendre en compte les positions des sommets lors du rendu en
+         DOT, lorsqu’elles existent. Cela est activé par défaut (``-pos
+         1``) et peut être désactivé avec ``-pos 0``.
 
 ....  ``-dot <option> [<paramètre>]...``
 
@@ -2061,15 +2358,6 @@ OPTIONS
 
             Ex : gengraph ''tree'' 20 *'*-dot attr '0 [color=red]; 0--1 [color=blue];'*'* [[-visu]]
 
-....  ``-pos <b>``
-
-         Active (b=1) ou désactive (b=0) la génération des positions des
-         sommets pour le format DOT. Cela sert à indiquer à l'algorithme
-         de dessin DOT de respecter (b=1) ou pas (b=0) les coordonnées
-         des sommets. L'option par défaut est ``-pos 0``, mais cette option
-         est activée pour tous les graphes géométriques (''udg'', ''gabriel'',
-         ''thetagone''…).
-
 ....  ``-label <b>``
 
          Active (b≠0) ou désactive (b=0, valeur par défaut) l'affichage
@@ -2095,292 +2383,6 @@ OPTIONS
               gengraph ''petersen'' *'*-label 1*'* [[-dot len]] 2 [[-visu]]
               gengraph ''gabriel'' 30 [[-pos]] 0 *'*-label 1*'* -visu
               gengraph ''gabriel'' 30 *'*-label -3*'* [[-dot scale]] 4 [[-xy round]] 2 -visu
-
-....  ``-xy <option> [<paramètre>]...``
-
-         Cette option contrôle la façon dont sont générées les
-         coordonnées des sommets d'un graphe géométrique. Par défaut, les
-         positions sont tirées aléatoirement uniformément dans le carré
-         [0,1[², mais cela peut être changé grâce à ``-xy``. Notez bien
-         que, même si c'est improbable, deux sommets peuvent avoir les
-         mêmes positions (voir l'option [[``-xy unique``]]). Il est
-         possible de visualiser les points issus des options ``-xy``
-         (voir le graphe ''point n''). L'option ``-xy`` implique
-         ``-pos 1`` et rend le graphe géométrique.
-
-         Ex : gengraph ''path'' 20 *'*-xy unique*'* [[-visu]]
-
-....     ``-xy load <fichier>``
-
-            Charge les positions à partir du fichier ``fichier``, ou de
-            l'entrée standard si fichier est ``-``. Cela permet de tester
-            les adjacences d'un graphe géométrique à partir de positions
-            prédéterminées. Le format est celui de ``[[-format]] xy``.
-
-            Ex : gengraph ''gabriel'' 10 *'*-xy load fichier.pos*'*
-
-            Le nombre de sommets du graphe est déterminé par le fichier
-            et non par les paramètres du graphe. Cette option n'a
-            d'effet que pour les graphes géométriques. La structure du
-            fichier texte doit être :
-
-            !!! n
-                x_1 y_1
-                x_2 y_2
-                …
-                x_n y_n
-
-            où n est le nombre de positions. Les positions x_i y_i ne
-            sont pas forcément dans l'intervalle [0,1[. Notez qu'avec
-            l'option ``-format xy``, il est possible d'effectuer la
-            transformation d'un fichier de positions. L'exemple suivant
-            normalise les coordonnées du fichier ``g.pos`` dans le carré
-            unité :
-
-            Ex : gengraph *'*-xy load g.pos*'* [[-xy box]] 1 1 -format xy
-
-....     ``-xy box <w> <h>``
-
-            Effectue un redimensionnement des positions de sorte quelles
-            se situent dans le rectangle [0 ; w] × [0 ; h]. En prenant
-            w=h=1, les coordonnées seront renormalisées dans le carré
-            [0 ; 1]². Cette opération est effectuée juste avant la
-            génération des arêtes, mais après avoir effectué les
-            opérations [[``-xy noise``]] et [[``-xy load``]]
-            éventuellement programmées.
-
-....     ``-xy grid <p>``
-
-            Ajoute une grille p × p au graphe généré, ce qui est utile
-            lorsque les coordonnées des points sont entiers.
-            Techniquement, on ajoute au format de sortie DOT un
-            sous-graphe représentant la grille où les sommets et les
-            arêtes sont de couleur grise. Si p<0, alors le paramètre est
-            initialisé à 1+⌊√n⌋ ou bien à n si l'option [[``-xy
-            permutation``]] est présente, n étant le nombre de sommets du
-            graphe. Pour être visible, la grille générée doit comporter
-            au moins 2 lignes et 2 colonnes.
-
-....     ``-xy zero``
-
-            Ajoute l'origine (0,0) au dessin qui est représenté par un
-            cercle rouge.
-
-....     ``-xy vsize <f>``
-
-            Facteur de grossissement des sommets pour le format DOT. Par
-            défaut, f=1.
-
-....     ``-xy noise <r> <p>``
-
-            Effectue une perturbation aléatoire sur les positions des
-            sommets. Le déplacement de chaque sommet est effectué dans
-            sa boule de rayon ``r`` (pour p>0) selon une loi en puissance
-            de paramètre ``p``. Prendre p=0.5 pour une perturbation
-            uniforme dans cette boule, p>0.5 pour une concentration des
-            valeurs vers le centre et p<0.5 pour un écartement du centre.
-            Les valeurs <0 de ``p`` donnent des écartements au-delà du
-            rayon ``r``.
-
-            Plus précisément, une direction (angle dans [0;2𝜋[) est
-            choisie aléatoirement uniformément, puis, selon cette
-            direction, un décalage aléatoire est effectué selon une loi
-            en puissance : si x est uniforme dans [0,1[, le décalage sera
-            d(x)=r·x^p. Après cette opération, il est possible que les
-            points ne soient plus dans le rectangle d'origine, ce qui
-            peut bien sûr être corrigé par [[``-xy box``]].
-
-....     ``-xy seed <k> <p>``
-
-            Génère les points à partir (ou autour) de k>0 graines. Les
-            graines sont choisies uniformément dans le carré [0,1[² puis
-            centrées par rapport à leur barycentre. Chaque point est
-            alors tiré aléatoirement autour d'une des graines et à une
-            distance variant selon une loi en puissance (voir [[``-xy
-            noise``]]) de paramètre ``p`` et de rayon r ≃ √(ln(k+1)/k).
-            Ce rayon correspond au seuil de connectivité pour un Unit
-            Disk Graph à ``k`` sommets dans le carré [0,1[² (voir ''udg
-            n r''). On peut obtenir une distribution uniforme dans un
-            disque avec ``[[-xy seed]] 1 0.5``, le centre étant alors
-            en (1/2,1/2), alors qu'avec [[``-xy disk``]] il est en (0,0).
-
-            Ex : gengraph ''point'' 1000 *'*-xy seed 1 1*'*
-                 gengraph ''point'' 1000 *'*-xy seed 1 0.5*'*
-
-....     ``-xy permutation``
-
-            Génère les points correspondant à une permutation 𝜋 aléatoire
-            uniforme. Le point i aura pour position (i,𝜋(i)).
-
-....     ``-xy mesh <w> <h>``
-
-            Génère tous les points de coordonnées entières correspondant
-            aux sommets d'une grille de ``w`` colonnes et de ``h`` lignes.
-
-....     ``-xy cycle``
-
-            Génère les points régulièrement espacés le long d'un cercle
-            de centre (0,0) et de rayon 1. Les points sont ordonnées
-            selon l'angle de leurs coordonnées polaires.
-
-            Ex : gengraph ''cycle'' 10 *'*-xy cycle*'* [[-visu]]
-
-....     ``-xy unif``
-
-            Génère les points aléatoirement uniformément dans le carré
-            [0,1[². C'est la distribution par défaut.
-
-....     ``-xy circle``
-
-            Génère les points aléatoirement uniforme le long d'un cercle
-            de centre (0,0) et de rayon 1. Les points sont ordonnées
-            selon l'angle de leurs coordonnées polaires.
-
-....     ``-xy disk``
-
-            Génère les points aléatoirement uniformément dans le disque
-            unité de centre (0,0) triés selon l'angle de leurs
-            coordonnées polaires. Cette distribution permet de générer,
-            par exemple, un polygone /'/star-shaped/'/ (''star-polygon'').
-            La distribution est similaire à l'option ``[[-xy seed]] 1
-            0.5`` sauf que les points sont ordonnées.
-
-            Ex : gengraph ''cycle'' 25 *'*-xy disk*'* [[-visu]]
-
-            Remarque : les points sont générés avant l'application des
-            options comme [[``-xy round``]], [[``-xy noise``]], ou
-            [[``-xy unique``]] qui modifient les coordonnées et qui
-            peuvent donc produire des croisements avec le graphe cycle
-            par exemple.
-
-....     ``-xy hyper <p>``
-
-            Génère les points aléatoires selon une loi exponentielle de
-            paramètre ``p`` dans le disque unité de centre (0,0), chaque
-            point étant placé à une distance exp(-p·u) du centre où u
-            est uniforme dans [0,1]. Les points sont triés selon l'angle
-            de leurs coordonnées polaires.
-
-....     ``-xy convex``
-....     ``-xy convex2``
-
-            Génère les points aléatoirement en position convexe à
-            l'intérieur d'un cercle de rayon 1 et de centre (0,0), ce
-            qui peut être modifié par [[``-xy ratio``]]. Ils sont
-            numérotés consécutivement selon le parcours de l'enveloppe
-            convexe. On les génère comme suit, n étant le nombre points à
-            générer. Inductivement, une fois que n-1 points en position
-            convexe ont été générés, on choisit un angle 𝛼 aléatoire du
-            cercle de rayon 1 et de centre (0,0) supposé à l'intérieur
-            du convexe. On détermine ensuite la partie S du segment
-            d'angle 𝛼 où chacun des points de S=[a,b[ forment avec les
-            n-1 points précédant un convexe. Enfin, on choisit
-            aléatoirement un point de S selon la probabilité √|b-a| pour
-            obtenir n points en position convexe. Les angles des trois
-            premiers points sont choisis parmi trois secteurs non
-            adjacents d'angle 𝜋/3 si bien que l'origine est toujours à
-            l'intérieur de l'ensemble convexe.
-
-            La variante ``-xy convex2`` génère également des points
-            aléatoires en position convexe, selon la méthode suivante.
-            On génère n points aléatoires u_i du carré [0,1[² puis on
-            calcule les vecteurs différences v_i ≡ u_{i+1}-u_i (mod
-            n). Les vecteurs (dont la somme est nulle) sont ensuite
-            triés par angle croissant, puis les points en position
-            convexe sont obtenus de proche en proche en ajoutant chacun
-            des vecteurs v_i. Cette méthode tend à générer des points
-            proches d'un cercle, chaque angle et chaque longueur entre
-            deux points consécutifs suivant une loi normale.
-
-            Ex : gengraph ''cycle'' 25 *'*-xy convex*'* [[-visu]]
-                 gengraph ''dtheta'' 100 6 *'*-xy convex*'* [[-visu]]
-
-            L'ordre des sommets peut être modifié par certaines options
-            (voir la remarque à propos de [[``-xy disk``]]).
-
-....     ``-xy polygon <p>``
-
-            Génère des points aléatoires uniformément dans un polygone
-            convexe régulier à p≥3 côtés inscrit dans le cercle de
-            centre (0,0) et de rayon 1 de sorte qu'un des côtés du
-            polygone soit vertical. Les sommets ne sont pas
-            spécifiquement ordonnés. Pour une distribution uniforme dans
-            un disque, soit lorsque p=+∞, utiliser [[``-xy disk``]].
-            L'option pour p=4 est similaire à [[``-xy unif``]], mais
-            fait la distribution est dans le carré [-c,+c[ × [-c,+c[ où
-            c = cos(𝜋/4) = ½√2 ≃ 0.707… au lieu du carré [0,1[².
-
-....     ``-xy ratio <r>``
-
-            Modifie les distributions de points faisant intervenir une
-            forme de largeur 1 et de hauteur ``r``, comme : [[``-xy
-            unif``]], [[``-xy circle``]], [[``-xy cycle``]], [[``-xy
-            convex``]], [[``-xy disk``]], [[``-xy seed``]]. La valeur
-            par défaut est r=1. Le réel r>0 est donc le ratio de la
-            hauteur par la largeur de la forme. Par exemple, pour la
-            distribution par défaut (``-xy unif``), les points seront
-            aléatoires uniformes dans le rectangle [0,1[ × [0,r[. Si la
-            forme est un cercle (``-xy circle`` ou ``-xy disk``), alors
-            la forme devient une ellipse dont le rayon horizontal est 1
-            et le vertical ``r``. Dans le cas de ``-xy seed``, les
-            graines sont alors générées dans le rectangle [0,1[ × [0,r[.
-
-....     ``-xy surface <s>``
-
-            Définit la signature ``s`` de la surface sur laquelle va être
-            construit le graphe géométrique. La surface peut être
-            orientable ou non, avec ou sans bord. Elle est représentée
-            par un polygone convexe régulier inscrit dans un cercle de
-            rayon 1 et dont les 2|s| côtés sont appariés. Cette option
-            se charge également de générer des points aléatoirement
-            uniformes sur la surface. La signature est un mot ``s`` sur
-            l'alphabet {h,c,b} de longueur |s|=2g, où g est le genre de
-            la surface, indiquant comment sont appariés les 4g côtés du
-            polygone. Chaque côté est apparié avec le côté +2 (le
-            suivant du suivant) ou le côté -2 selon l'une des trois
-            coutures suivantes :
-
-            • ``h`` (handle)   = couture orientée ou anse
-            • ``c`` (crosscap) = couture non orientée
-            • ``b`` (border)   = aucune couture
-
-            La caractéristique d'Euler de la surface (ou sa courbure)
-            vaut 2-|s| = 2-2g. Certaines signatures ont des synonymes :
-            par exemple, ``-xy surface torus`` est synonyme de ``-xy
-            surface hh``. Les synonymes sont listés dans les exemples
-            ci-dessous.
-
-            Ex : -xy surface bb (ou plane ou square)  → plan réel
-                 -xy surface hb (ou cylinder) ....... → cylindre
-                 -xy surface cb (ou mobius) ......... → ruban de Möbius
-                 -xy surface hh (ou torus) .......... → tore
-                 -xy surface ch (ou klein) .......... → bouteille de Klein
-                 -xy surface cc (ou projective) ..... → plan projectif
-                 -xy surface hhhh ................... → double tore
-
-            Cette option active également ``[[-xy polygon]] 4g`` et
-            ``[[-xy ratio]] 1`` pour générer des points aléatoires
-            uniformément sur la surface.
-
-....     ``-xy round <p>``
-
-            Arrondit les coordonnées à 10^-p près. Il faut que ``p`` soit
-            un entier < ``DBL_DIG`` (la précision du type ``double`` en
-            C), soit p<15 en général. Donc p=0 arrondi à l'entier le plus
-            proche. Cet opérateur est appliqué après [[``-xy box``]]. Il
-            sert aussi à préciser le nombre de décimales à afficher pour
-            l'option ``[[-format]] xy`` (par défaut p=6). Par exemple, la
-            combinaison ``-xy box 100 100 -xy round -1`` permet
-            d'avoir des coordonnées multiples de 10.
-
-....     ``-xy unique``
-
-            Supprime les sommets en double, correspondant aux mêmes
-            positions. Cela peut être utile lorsqu'on utilise [[``-xy
-            round``]] par exemple. Cette opération est appliquée après
-            toutes les autres, notamment après [[``-xy box``]] et ``-xy
-            round``. Ceci est réalisé à l'aide d'un tri des points,
-            l'ordre n'est donc pas préservé.
 
 ....  ``-print <texte>``
 

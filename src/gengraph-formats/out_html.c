@@ -46,7 +46,15 @@ void OutHtmlInit(query* Q)
 void OutHtmlEnd(query* Q)
 {
   printf("]);\n\n"); // fin de E = [...]
+
   printf("var V = new vis.DataSet([\n");
+  struct { int minDeg; double smin, alpha; } sizeInfo;
+  if(SETT.vSize && GRAPH.NF>0){ // taille en fonction du degré
+    struct deg_info info=ScanINC();
+    sizeInfo.minDeg=info.minDeg;
+    sizeInfo.smin=VIEW.vSizeStd*100.;
+    sizeInfo.alpha=(info.maxDeg==info.minDeg)? 0 : sizeInfo.smin*(VSIZEK-1)/(double)(info.maxDeg-info.minDeg);
+  }
   color_data colData=GetColorData();
   for(int y=0;y<GRAPH.NF;y++){
     int x=GRAPH.VF[y];
@@ -55,19 +63,23 @@ void OutHtmlEnd(query* Q)
       color c=colData.colors[colData.vColIndices[x]];
       printf(", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
     }
+    if(SETT.vSize) printf(", size: %lf",sizeInfo.smin + sizeInfo.alpha*(GRAPH.INC[x]-sizeInfo.minDeg));
     printf(" },\n");
   }
   for(int y=0;y<GRAPH.NEXTRA;y++){
     int x=y+Q->n;
-    printf("  { id: %d, %s: \"%s\" },\n",x,SETT.label!=0?"label":"title",VertexName(Q,x,true));
+    printf("  { id: %d, %s: \"%s\"",x,SETT.label!=0?"label":"title",VertexName(Q,x,true));
     if(colData.nb>0){
       color c=colData.colors[colData.vColIndices[x]];
       printf(", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
     }
+    if(SETT.vSize) printf(", size: %lf",sizeInfo.smin + sizeInfo.alpha*(GRAPH.INC[x]-sizeInfo.minDeg));
+    printf(" },\n");
   }
   free(colData.colors);
   free(colData.vColIndices);
   printf("]);\n\n");
+
   printf("var container = document.getElementById('G');\n");
   printf("var data = { nodes: V, edges: E };\n");
   printf("var options = {\n");
