@@ -8,6 +8,8 @@
 #include <gengraph-cli/check.h>
 #include <gengraph-cli/util.h>
 
+#include <locale.h>
+
 
 #define FAIL_ROUTING -1000000 // constante suffisamment <0 pour provoquer un échec de routage
 
@@ -51,7 +53,7 @@ void RS_Start(cstring nom, cstring type, graph* G)
   printf("- name: %s\n",nom);
   printf("- type: %s\n",type);
   printf("- command: %s\n",GetInvocationCmd().s);
-  printf("- date: %s\n",DateHeure());
+  printf("- date: %s\n",CurDateTimeStr());
   printf("- seed: %u\n",SETT.seed);
   printf("- time for loading/generating the graph: %s\n",TopChrono(1));
   if(CountEdges(G)<1) FatalError(GGERR_NO_EDGE_IN_GRAPH); // il faut au moins 1 arête
@@ -2929,6 +2931,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   if(SCENARIO.mode==SC_NONE) return 0;
 
   TopChrono(1);
+  cstring oldLocale=setlocale(LC_NUMERIC, "");
   printf("\nROUTING TEST\n");
   Bar();
 
@@ -2943,7 +2946,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   // type "long" pour le comptage
   long p,s,s2;
-  long err=0L; // nb de routage erronés
+  long err=0L; // nb de routages erronés
 
   param_bfs *X=new_param_bfs(); // pour le calcul de la distance
   X->clean=1; // pour appels multiples
@@ -2965,7 +2968,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   case SC_ALL:
     p=(long)n*(long)(n-1); // cast "(long)" important
     if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(GGERR_ARITHMETIC_OVERFLOW); // dépassement arithmétique, p est trop grand
-    printf("- all-to-all pairs: %s pairs ...",FormatInt(p));
+    printf("- all-to-all pairs: %'ld pairs ...",p);
     fflush(stdout);
     for(u=0;u<n;u++)
       for(v=0;v<n;v++)
@@ -2996,7 +2999,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   case SC_NPAIRS:
     x=(SCENARIO.mode==SC_NPAIRS);
     p=x?n:SCENARIO.u;
-    printf("- %srandom pairs: %s pair%s ...",x?"n ":"",FormatInt(p),PLURAL(p));
+    printf("- %srandom pairs: %'ld pair%s ...",x?"n ":"",p,PLURAL(p));
     fflush(stdout);
     for(i=0;i<p;i++){
       u=randomu(n);
@@ -3008,7 +3011,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   case SC_EDGES:
     p=CountEdges(G)<<1;
-    printf("- all neighbor pairs: %s pair%s ...",FormatInt(p),PLURAL(p));
+    printf("- all neighbor pairs: %'ld pair%s ...",p,PLURAL(p));
     fflush(stdout);
     for(u=0;u<n;u++){
       p=G->d[u];
@@ -3024,7 +3027,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     if(u>=n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     p=n-1;
     if(u<0) u=randomu(n);
-    printf("- one-to-all pairs from %d: %s pair%s ...",u,FormatInt(p),PLURAL(p));
+    printf("- one-to-all pairs from %d: %'ld pair%s ...",u,p,PLURAL(p));
     fflush(stdout);
     for(v=0;v<n;v++)
       if(u!=v) err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
@@ -3047,7 +3050,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   printf(" %s (%s)\n",((SCENARIO.mode==SC_UNTIL)&&(i==n))?"not found":"Ok",TopChrono(1));
   if(SCENARIO.mode==SC_UNTIL){
-    printf("- #tested routings: %s",FormatInt(s));
+    printf("- #tested routings: %'ld",s);
     if(s==p) printf(" (all the pairs)");
     printf("\n");
     p=s; // maintenant p=nombre de paires testées
@@ -3087,7 +3090,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
       for(j=0;j<=M[k];j++)
         p += stat[k][j];
 
-  printf("- #failed routings: %s",FormatInt(err));
+  printf("- #failed routings: %'ld",err);
   if(err) printf(" (%d%%)",p?(int)ceil((100.0*err)/(double)(p+err)):100);
   printf("\n");
   if(p==0L){
@@ -3209,12 +3212,13 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   if(err){
     Bar();
-    printf("- Warning! there were %s failed routings\n",FormatInt(err));
+    printf("- Warning! there were %'ld failed routings\n",err);
   }
 
  fin_routing_test:
   Bar();
   free(M);
   FREE2(stat,dmax+1);
+  setlocale(LC_NUMERIC, oldLocale);
   return 0;
 }

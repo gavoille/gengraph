@@ -116,16 +116,15 @@ int UF_Find(int x, int* parent)
 extern inline void UF_Union(int x, int y, int* parent, int* height);
 
 
-cstring DateHeure(void)
+cstring CurDateTimeStr(void)
 /*
   Renvoie la date et l'heure actuelles sous forme de chaîne de
   caractères. Il ne faut pas faire de free() sur le pointeur retourné.
 */
 {
-  static char date[22];
-  struct tm *tm=localtime((time_t[]){ time(NULL) });
-  strftime(date,ARRAY_SIZE(date),"%d/%m/%Y - %Hh%M'%S",tm);
-  date[ARRAY_SIZE(date)-1]='\0';
+  static char date[32];
+  strftime(date, ARRAY_SIZE(date), "%d/%m/%Y - %Hh%M'%S", localtime((time_t[]){ time(NULL) }));
+  date[ARRAY_SIZE(date) - 1] = '\0';
   return date;
 }
 

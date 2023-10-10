@@ -7,6 +7,8 @@
 #include <gengraph/algos/routing_schemes.h>
 #include <gengraph-formats/format.h>
 
+#include <locale.h>
+
 
 void PrintMorphism(cstring s, int const* P, int n)
 /*
@@ -403,26 +405,28 @@ void Check(query const* Q)
 
   case CHECK_INFO:{
     printf("- command: %s\n",GetInvocationCmd().s);
-    printf("- seed: %u\n",Q->seed);
+    printf("- seed: %'u\n",Q->seed);
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
     graph_info info=GraphMainInfo(GRAPH.GF);
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));
     if(GRAPH.GF->n>0){
+      cstring oldLoc=setlocale(LC_NUMERIC, "");
       printf("- simple and undirected: %s\n",info.simpleUndir?"yes":"no");
       printf("- geometric (X,Y positions): %s\n",GRAPH.GF->pos!=NULL?"yes":"no");
       printf("- edge-weights: %s\n",GRAPH.GF->W?"yes":"no");
-      printf("- #nodes: %s\n",FormatInt(GRAPH.GF->n));
-      printf("- #arcs: %s\n",FormatInt(info.nbEdges));
-      printf("- #self-loops: %s\n",FormatInt(info.nbLoops));
-      printf("- #multi-arcs: %s\n",FormatInt(info.nbMulti));
-      printf("- #asymmetric relations: %s\n",FormatInt(info.nbAsym));
-      printf("- #node IDs < 0: %s\n",FormatInt(info.nbNegIds));
-      printf("- #node IDs ≥ n: %s\n",FormatInt(info.nbOverIds));
-      printf("- maximum degree: %s\n",FormatInt(info.degMax));
-      printf("- minimum degree: %s\n",FormatInt(info.degMin));
-      printf("- #isolated nodes: %s\n",FormatInt(info.nbIsol));
+      printf("- #nodes: %'d\n",GRAPH.GF->n);
+      printf("- #arcs: %'d\n",info.nbEdges);
+      printf("- #self-loops: %'d\n",info.nbLoops);
+      printf("- #multi-arcs: %'d\n",info.nbMulti);
+      printf("- #asymmetric relations: %'d\n",info.nbAsym);
+      printf("- #node IDs < 0: %'d\n",info.nbNegIds);
+      printf("- #node IDs ≥ n: %'d\n",info.nbOverIds);
+      printf("- maximum degree: %'d\n",info.degMax);
+      printf("- minimum degree: %'d\n",info.degMin);
+      printf("- #isolated nodes: %'d\n",info.nbIsol);
+      setlocale(LC_NUMERIC, oldLoc);
     }else printf("- empty graph\n");
-    printf("- memory space: %s bytes\n",FormatInt(SizeOfGraph(GRAPH.GF)));
+    printf("- memory space: %'ld bytes\n",SizeOfGraph(GRAPH.GF));
   }break;
 
   #define RS_NI_FP "name-independent, fixed-port model"

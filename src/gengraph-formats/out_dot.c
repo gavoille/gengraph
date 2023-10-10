@@ -23,7 +23,7 @@ static double PosAspect(query const * Q)
 */
 {
   double w = C32 * sqrt(Q->n); // la largeur est en sqrt(n)
-  if (Q->xy->customBox) {
+  if (Q->xy != NULL && Q->xy->customBox) {
     w /= fmin(Q->xy->bbox.xMax - Q->xy->bbox.xMin, Q->xy->bbox.yMax - Q->xy->bbox.yMin);
   }
   if (SETT.label > 0) w *= 3; // augmente l'aspect si besoin des labels
@@ -86,10 +86,8 @@ void OutDotInit(query* Q)
   if (VIEW.dot.format!=NULL) PipeDot();
   if(SETT.header) Header(HEADER_BASE);
   printf("%sgraph {\n",(Q->directed)?"di":"");
-  if(VIEW.caption){
+  if(VIEW.caption!=NULL){
     printf("\tgraph [label=\"%s\"];\n",VIEW.caption);
-    free(VIEW.caption);
-    VIEW.caption=NULL;
   }
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
   OUT.vSize = (usePos ? .05 : .12) * VIEW.vSize;

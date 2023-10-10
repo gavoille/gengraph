@@ -567,17 +567,16 @@ OPTIONS
          Cette option contrôle la façon dont sont générées les
          coordonnées des sommets d'un graphe géométrique. Par défaut, les
          positions sont tirées aléatoirement uniformément dans le carré
-         [0,1]², mais cela peut être changé grâce à ``-xy``. Notez bien
-         que, même si c'est improbable, deux sommets peuvent avoir les
-         mêmes positions (voir l'option [[``-xy unique``]]). Il est
-         possible de visualiser les points issus des options ``-xy``
-         (voir le graphe ''point n''). L'option ``-xy`` implique
-         ``-pos 1`` et rend le graphe géométrique.
+         [0 ; 1]² ([[``-xy unif``]]), mais cela peut être changé grâce
+         aux autres options ``-xy``. Notez bien que, même si c'est
+         improbable, deux sommets peuvent avoir les mêmes positions (voir
+         l'option [[``-xy unique``]]).
 
          Ex : gengraph ''path'' 20 *'*-xy unique*'* [[-visu]]
 
-         Les options [[``-view``]] peuvent également être utilisées avec
-         ``-xy`` pour la rétrocompatibilité avec GenGraph v5.4.
+         Avant GenGraph v6.0, les options de [[``-view``]] étaient des
+         options de ``-xy``. Il demeure possible de les invoquer avec
+         ``-xy`` au lieu de ``-view`` pour la rétrocompatibilité.
 
 ....     ``-xy load <fichier>``
 
@@ -675,13 +674,13 @@ OPTIONS
 ....     ``-xy unif``
 
             Génère les points aléatoirement uniformément dans le carré
-            [0,1[². C'est la distribution par défaut.
+            [0,1]². C'est la distribution par défaut.
 
 ....     ``-xy circle``
 
-            Génère les points aléatoirement uniforme le long d'un cercle
-            de centre (0,0) et de rayon 1. Les points sont ordonnées
-            selon l'angle de leurs coordonnées polaires.
+            Génère les points le long d'un cercle de centre (0,0) et de
+            rayon 1, en suivant une loi aléatoire uniforme. Les points
+            sont ordonnées selon l'angle de leurs coordonnées polaires.
 
 ....     ``-xy disk``
 
@@ -828,40 +827,6 @@ OPTIONS
             toutes les autres, notamment après [[``-xy box``]] et ``-xy
             round``. Ceci est réalisé à l'aide d'un tri des points,
             l'ordre n'est donc pas préservé.
-
-....  ``-view <option> [<paramètre>]...``
-
-         Ces options permettent de paramétrer le rendu graphique. La
-         plupart ne fonctionnent que lorsque les sommets sont positionnés
-         par GenGraph, c'est-à-dire lorsque le graphe est géométrique.
-
-....     ``-view vsize <f>``
-
-            Définit un facteur de grossissement des sommets. Par défaut,
-            f=1.
-
-....     ``-view grid <p>``
-
-            Ajoute une grille p × p au graphe généré s'il est
-            géométrique. C'est particulièrement utile lorsque les
-            coordonnées des points sont entiers. Techniquement, on ajoute
-            au format de sortie DOT un sous-graphe représentant la grille
-            où les sommets et les arêtes sont de couleur grise. Si p<0,
-            alors le paramètre est initialisé à 1+⌊√n⌋ ou bien à n si
-            l'option [[``-xy permutation``]] est présente, n étant le
-            nombre de sommets du graphe. Pour être visible, la grille
-            générée doit comporter au moins 2 lignes et 2 colonnes.
-
-....     ``-view zero``
-
-            Ajoute l'origine (0,0) au dessin qui est représenté par un
-            cercle rouge. Ne fonctionne que si le graphe est géométrique.
-            Réutiliser l'option pour la désactiver.
-
-....     ``-view border``
-
-            Ajoute une bordure bleue autour du graphe. Ne fonctionne que
-            s'il est géométrique. Réutiliser l'option pour la désactiver.
 
 ....  ``-id <id>``
 
@@ -1730,9 +1695,9 @@ OPTIONS
 
 ....  ``-caption <titre>``
 
-         Permet d'ajouter une légende à un graphe. Cette option n'a
-         d'effet qu'avec le format DOT et ses variantes. Il est possible
-         d'afficher la graine de l'aléatoire avec le code ``%SEED``.
+         Permet d'ajouter une légende à un graphe avec les formats
+         graphiques. Il est possible d'afficher la graine de l'aléatoire
+         avec le code ``%SEED``.
 
          Ex : gengraph ''gabriel'' 30 *'*-caption ex1*'* [[-visu]]
               gengraph ''gabriel'' 30 *'*-caption "Exemple 2"*'* -visu
@@ -2156,9 +2121,12 @@ OPTIONS
 
          Le format HTML requiert les fichiers ``vis.min.js`` et
          ``vis.min.css``. Ils sont cherchés dans le répertoire du document
-         ainsi que dans un dépôt officiel sur Internet. L'initialisation
-         du document dans le navigateur peut commencer à devenir longue
-         dès qu'il y a plus d'une centaine de sommets.
+         ainsi que dans un dépôt officiel sur Internet. Lorsque les
+         sommets ont des positions, le rendu est fixe et similaire à celui
+         obtenu avec DOT. Sinon, les positions sont générées par la
+         bibliothèque, et l'initialisation du document dans le navigateur
+         peut commencer à devenir longue dès qu'il y a plus d'une centaine
+         de sommets.
 
          À propos du format DOT :
          • Les options [[``-dot``]] permettent de paramétrer la génération
@@ -2180,8 +2148,7 @@ OPTIONS
 
          Ces options permettent de modifier la couleur des sommets. Elles
          n'ont d'effet qu'avec les formats graphiques : DOT et ses
-         dérivés ainsi que HTML (voir [[``-format``]]). Par défaut, les
-         sommets sont de couleur noire.
+         dérivés ainsi que HTML (voir [[``-format``]]).
 
          Les attributs par défaut des sommets (couleurs, formes, etc.)
          peuvent également être modifiés en fournissant des options à
@@ -2263,6 +2230,8 @@ OPTIONS
             Produit l'affichage de la palette des couleurs utilisées
             pour un graphe plutôt que le graphe lui-même. Cela permet en
             particulier de savoir combien de couleurs ont été utilisées.
+            À défaut d'une option ``-vcolor`` indiquant comment colorer
+            les sommets, [[``-vcolor deg``]] est implicite.
 
             Cette fonctionnalité n'est prise en charge qu'avec le format
             DOT. La palette est générée en affichant au format DOT un
@@ -2293,6 +2262,40 @@ OPTIONS
          ses dérivés ainsi que HTML. Elle ne fonctionne pas dans le
          format HTML lorsque des étiquettes ([[``-label``]]) sont placées
          dans les sommets. Elle peut être combinée avec [[``-vcolor``]].
+
+....  ``-view <option> [<paramètre>]...``
+
+         Ces options permettent de paramétrer le rendu graphique. La
+         plupart ne fonctionnent que lorsque les sommets sont positionnés
+         par GenGraph, c'est-à-dire lorsque le graphe est géométrique.
+
+....     ``-view vsize <f>``
+
+            Définit un facteur de grossissement des sommets. Par défaut,
+            f=1.
+
+....     ``-view grid <p>``
+
+            Ajoute une grille p × p au graphe généré s'il est
+            géométrique. C'est particulièrement utile lorsque les
+            coordonnées des points sont entiers. Techniquement, on ajoute
+            au format de sortie DOT un sous-graphe représentant la grille
+            où les sommets et les arêtes sont de couleur grise. Si p<0,
+            alors le paramètre est initialisé à 1+⌊√n⌋ ou bien à n si
+            l'option [[``-xy permutation``]] est présente, n étant le
+            nombre de sommets du graphe. Pour être visible, la grille
+            générée doit comporter au moins 2 lignes et 2 colonnes.
+
+....     ``-view zero``
+
+            Ajoute l'origine (0,0) au dessin qui est représenté par un
+            cercle rouge. Ne fonctionne que si le graphe est géométrique.
+            Réutiliser l'option pour la désactiver.
+
+....     ``-view border``
+
+            Ajoute une bordure bleue autour du graphe. Ne fonctionne que
+            s'il est géométrique. Réutiliser l'option pour la désactiver.
 
 ....  ``-pos <b>``
 
@@ -2393,7 +2396,7 @@ OPTIONS
            contrecarrer l'effet de [[``-permute``]] contrairement au cas
            où |b|=1. Avec le format simple, c'est identique à b=0.
          • Si |b|=3, les noms seront les coordonnées des points
-           lorsqu'elles existent (voir [[``-pos``]]) ; sinon, l'effet est
+           lorsqu'elles existent (voir [[``-xy``]]) ; sinon, l'effet est
            identique à |b|=2.
 
          Ex : gengraph ''petersen'' *'*-label 1*'* [[-width]] 1
@@ -2489,8 +2492,7 @@ GRAPHES
       Une catégorie importante (transversale au découpage de cette
       section) est celle des graphes géométriques, dans lesquels
       l'adjacence est déterminée par les coordonnées associées aux
-      sommets. De nombreuses options s'y réfèrent. Ils activent tous par
-      défaut l'option [[``-pos``]].
+      sommets, par défaut générées comme avec [[``-xy unif``]].
 
       Les [[GRAPHES ORIENTÉS]] quant à eux activent tous l'option
       [[``-directed``]].
@@ -3795,9 +3797,9 @@ GRAPHES
          Les sommets du graphes sont les positions dans les r grilles
          p×q et deux sommets sont adjacents les positions sont en
          conflits. Le score du jeu est alors un ensemble indépendant du
-         graphe. Si r=1, le graphe est une grille p×q. Ce graphe active
-         l'option [[``-pos``]] car un dessin de ce graphe (sous forme de
-         grilles) est proposé.
+         graphe. Si r=1, le graphe est une grille p×q. Ce graphe est
+         géométrique : un dessin de ce graphe (sous forme de grilles) est
+         proposé.
 
          Ex : gengraph ''pat'' 4 4 4 [[-check kindepsat]] 8 | glucose -model
 

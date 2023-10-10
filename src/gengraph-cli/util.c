@@ -107,34 +107,3 @@ cstring TopChrono(int i)
 
 extern inline void Ruling(cstring s, int n);
 extern inline void Bar(void);
-
-
-cstring FormatInt(long i)
-/*
-  Renvoie une chaîne de caractères correspondant à l'entier long i
-  écrit avec le séparateur des milliers ','. Ne pas faire de free()
-  sur le pointeur renvoyé.
-
-  Ex: > printf("n=%s\n",FormatInt(-123456789));
-      > n=-123,456,789
-*/
-{
-  static char r[64];
-  string p,s=r; // r=résultat final, s=r ou r+1 si i<0
-  int n;
-
-  snprintf(r,ARRAY_SIZE(r),"%ld",i); // écrit i dans r
-  if(i<0) s++; // si i<0, r="-123..."
-  n=strlen(s); // n=longueur(r) sans le signe
-  p=s+n-3;
-  n=4; // 3 derniers chiffres et caractère nul de fin
-
-  while(p>s){
-    memmove(p+1,p,n*sizeof(*p));
-    *p=',';
-    n+=4; // 3 chiffres et le séparateur
-    p-=3; // paquet de 3 chiffres
-  }
-
-  return r;
-}

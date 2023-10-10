@@ -62,6 +62,7 @@ int main(int argc, cstring argv[])
 
   ParseArgs(1, ARGS.argc);
 
+  // on affiche sur la sortie standard ce qui reste
   GuessFormat("-");
   if (QSTACK.cur == 1) {
     ExecQuery(QSTACK.stack[QSTACK.cur]);
@@ -75,4 +76,7 @@ int main(int argc, cstring argv[])
     }
   }
   free_query(QSTACK.stack[0]);
+
+  // désallocation à faire éventuellement
+  free(VIEW.caption);
 }

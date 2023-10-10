@@ -144,7 +144,7 @@ inline void UF_Union(int x, int y, int* parent, int* height)
 }
 
 
-cstring DateHeure(void);
+cstring CurDateTimeStr(void);
 
 
 int* Dyck(int* R, int n, int k, int code);

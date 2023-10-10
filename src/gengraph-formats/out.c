@@ -37,7 +37,7 @@ void Header(int flags)
   // affichage de la date, nom du graphe, ligne de commande et de n
   if(flags&HEADER_BASE){
     printf("//\n");
-    printf("// %s - seed=%u\n",DateHeure(),SETT.seed);
+    printf("// %s - seed=%u\n",CurDateTimeStr(),SETT.seed);
     printf("// %s\n",GetInvocationCmd().s);
     printf("// n=%d",GRAPH.NF);
   }

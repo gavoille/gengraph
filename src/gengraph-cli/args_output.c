@@ -39,7 +39,7 @@ bool ParseOutputSettingsOptions(void)
       }
     }
     *bufPtr = '\0';
-    if (VIEW.caption) free(VIEW.caption);
+    free(VIEW.caption);
     VIEW.caption = strdup(buf.s);
 
   } CASE_ARG("-vcolor") {
@@ -66,6 +66,8 @@ bool ParseOutputSettingsOptions(void)
     }
 
   } CASE_ARG("-view") {
+    NextArg("option");
+    CheckHelp(1);
     if (false) {
     } CASE_ARG("vsize") {
       NextArg("f", "%lf", &VIEW.vSize);

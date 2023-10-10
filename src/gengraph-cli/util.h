@@ -18,7 +18,5 @@ inline void Ruling(cstring s, int n)
 inline void Bar(void) // barre de séparation
 { Ruling("―", 80); printf("\n"); }
 
-cstring FormatInt(long i);
-
 
 #endif

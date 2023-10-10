@@ -540,7 +540,8 @@ HISTORIQUE
 
       Formats :
       • Nouvelles options : ``[[-format]] auto``, [[``-output``]],
-        [[``-output-group``]], [[``-output-sum``]], [[``-visu-as``]].
+        [[``-output-group``]], [[``-output-sum``]], [[``-view border``]],
+        [[``-visu-as``]].
       • ''load'' lit maintenant correctement tous les graphes sur l'entrée
         standard. De plus, le nouveau graphe ''load-str'' permet de charger
         un graphe depuis sa description au format simple donnée directement
@@ -557,8 +558,10 @@ HISTORIQUE
         au format simple (``i-*``, ``i->*`` et ``*->i``).
       • Les options ``-visu`` et ``-visuh`` sont supplantées par
         ``-format auto``, ``-output``, [[``-visu``]] et [[``-visu-as``]].
-      • [[``-vcolor``]] et [[``-vsize``]] fonctionnent maintenant avec le
-        format HTML (sauf [[``-vcolor list``]]).
+      • [[``-vcolor``]], [[``-vsize``]], [[``-view vsize``]] et [[``-caption``]]
+        fonctionnent maintenant avec le format HTML, sauf [[``-vcolor list``]].
+      • Les options ``[[-xy]] vsize/grid/zero`` sont maintenant des options de
+        [[``-view``]].
 
       Dépôt :
       • Création d'un dépôt Git du projet.
