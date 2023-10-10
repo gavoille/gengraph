@@ -25,6 +25,7 @@ typedef struct {
     last; // extrémité de la dernière arête affichée
   cstring termS, // terminateur de description : "" (pour standard) ou ";" (dot)
     edgeS; // caractère pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
+  double vSize; // taille des sommets pour les formats graphiques
 } out_info;
 
 extern out_info OUT;

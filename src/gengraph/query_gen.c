@@ -167,7 +167,6 @@ static void GenEvenMore(query * Q)
       if (GRAPH.NF > 0) {
         Q->i = GRAPH.VF[randomu(GRAPH.NF)], Q->j = vNum;
         ++GRAPH.INC[Q->i]; // un voisin de plus
-        ++GRAPH.INC[Q->j];
         QueryOut(Q, ADJ);
       } else {
         Q->i = vNum;
@@ -181,7 +180,6 @@ static void GenEvenMore(query * Q)
       for (int j = 0; j < nbLeafs; ++j) {
         Q->i = GRAPH.VF[i], Q->j = vNum;
         ++GRAPH.INC[Q->i]; // un voisin de plus
-        ++GRAPH.INC[Q->j];
         QueryOut(Q, ADJ);
         ++vNum;
       }
@@ -192,7 +190,6 @@ static void GenEvenMore(query * Q)
     for (int j = 0; j < GRAPH.NF; ++j) {
       Q->i = GRAPH.VF[j], Q->j = vNum;
       ++GRAPH.INC[Q->i]; // un voisin de plus
-      ++GRAPH.INC[Q->j];
       QueryOut(Q, ADJ);
     }
     ++vNum;

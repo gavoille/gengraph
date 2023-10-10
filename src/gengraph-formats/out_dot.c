@@ -92,6 +92,7 @@ void OutDotInit(query* Q)
     VIEW.caption=NULL;
   }
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
+  OUT.vSize = (usePos ? .05 : .12) * VIEW.vSize;
   if(VIEW.dot.scale){ // si "auto" on calcule une échelle en fontion de √n ou des BB
     cstring dotscale = VIEW.dot.scale;
     char dotscale_buf[20];
@@ -115,8 +116,8 @@ void OutDotInit(query* Q)
     double const w=PosAspect(Q);
     // layout=nop: pour dire à dot de ne pas re-calculer les positions
     printf("\tgraph [layout=nop, splines=line, bb=\"%.2lf,%.2lf,%.2lf,%.2lf\"];\n",
-           w*bbox.xMin-2*VSIZEK*VIEW.vSizeXY,w*bbox.yMin-2*VSIZEK*VIEW.vSizeXY,
-           w*bbox.xMax+2*VSIZEK*VIEW.vSizeXY,w*bbox.yMax+2*VSIZEK*VIEW.vSizeXY);
+           w*bbox.xMin-2*VSIZEK*OUT.vSize,w*bbox.yMin-2*VSIZEK*OUT.vSize,
+           w*bbox.xMax+2*VSIZEK*OUT.vSize,w*bbox.yMax+2*VSIZEK*OUT.vSize);
     // si on ne met pas le "2*" on a des sommets tronqués ...
 
     /* affiche éventuellement une sous-grille carrée, avant le
@@ -151,20 +152,19 @@ void OutDotInit(query* Q)
       printf("\n\t}\n\n");
     }
     if(VIEW.border){ // ajoute un bord
-      cstring s="rectangle";
-      if((Q->xy->type=XY_DISK)||(Q->xy->type==XY_CIRCLE)||(Q->xy->type==XY_HYPER)) s="circle";
+      cstring shape=(Q->xy->type==XY_DISK)||(Q->xy->type==XY_CIRCLE)||(Q->xy->type==XY_HYPER)? "circle" : "rectangle";
       if((VIEW.grid<=0)&&(!VIEW.zero)) printf("\n");
       printf("\tsubgraph {\n");
-      printf("\t\tbord [label=\"\", pos=\"0,0\", shape=%s,",s);
-      printf(" height=1.0, width=1.0, color=blue, fixedsize=true];\n");
+      printf("\t\tbord [label=\"\", pos=\"%lf,%lf\", shape=%s,",
+        w * (bbox.xMax + bbox.xMin) / 2, w * (bbox.yMax + bbox.yMin) / 2, shape);
+      printf(" width=2, height=2, color=blue, fixedsize=true];\n");
       printf("\n\t}\n\n");
     }
   }
   printf("\tnode [");
   if(SETT.label<=0) printf("label=\"\", shape=point, "); // sans label centré
-  double w=usePos?VIEW.vSizeStd:VIEW.vSizeXY; // taille des sommets
-  printf("height=%.2lf, width=%.2lf];\n",w,w);
-  if(streq(VIEW.dot.filter,"neato")) printf("\tedge [len=%.2lf];\n",VIEW.eLen);
+  printf("height=%.2lf, width=%.2lf];\n",OUT.vSize,OUT.vSize);
+  if(streq(VIEW.dot.filter,"neato")) printf("\tedge [len=%.2lf];\n",VIEW.dot.eLen);
   if(VIEW.dot.dirtype) printf("\tedge [dir=%s];\n",VIEW.dot.dirtype);
   OUT.termS=";";
   OUT.edgeS=(Q->directed)?"->":"--";
@@ -203,8 +203,8 @@ void OutDotEnd(query* Q)
 
     if(SETT.vSize&&(GRAPH.NF>0)){ // taille en fonction du degré
       struct deg_info info=ScanINC();
-      double smin=usePos? VIEW.vSizeStd : VIEW.vSizeXY,
-        alpha=(info.maxDeg==info.minDeg)? 0 : smin*(VSIZEK-1)/(double)(info.maxDeg-info.minDeg);
+      double smin=OUT.vSize,
+        alpha=(info.maxDeg==info.minDeg)? 0 : smin*(VSIZEK-1.)/(info.maxDeg-info.minDeg);
       printf("\n");
       for(int y=0;y<GRAPH.NF;y++){
         int x=GRAPH.VF[y]; // le sommet x existe

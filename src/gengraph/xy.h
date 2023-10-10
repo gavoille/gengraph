@@ -21,8 +21,6 @@ struct query_xy {
   double ratio; // ratio pour les options -xy polar, circle, convex
   struct { int w, h; } mesh; // dimensions de la grille pour l'option -xy mesh
 
-  double vSize; // facteur d'échelle pour la taille des sommets
-
   double power; // exposant pour la loi puissance de la génération des points (-xy seed ou hyper)
   struct {
     int k; // nombre de graines

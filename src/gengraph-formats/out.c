@@ -8,10 +8,7 @@
 
 main_graph_data GRAPH = {};
 
-view_settings VIEW = {
-    .vSizeStd = .05, .vSizeXY = .12, .eLen = 1.,
-    .dot = { .filter = "neato" },
-  };
+view_settings VIEW = { .vSize = 1., .dot = { .eLen = 1., .filter = "neato" } };
 
 out_info OUT;
 

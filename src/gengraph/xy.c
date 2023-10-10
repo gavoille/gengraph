@@ -14,7 +14,6 @@ query_xy * new_query_xy(void)
     .round = DBL_DIG, // DBL_DIG (=15) est considérée comme valeur impossible pour round et signifie aucun arrondi
     .noise.r = -1.,
     .ratio = 1.,
-    .vSize = 1.,
   });
   return xy;
 }
@@ -83,10 +82,8 @@ int LoadXY(query_xy* xy)
 int InitXY(query* Q)
 /*
   Initialise le tableau Q->xy->pos suivant les options
-  éventuelles de -xy. Les champs suivants, en plus de xy->pos,
-  peuvent être mis à jour : n, xy->bbox (BoundingBox),
-  VIEW.vSizeStd, VIEW.vSizeXY. La fonction renvoie 0 pour indiquer
-  que tout s'est bien passé.
+  éventuelles de -xy. Aussi, la boîte englobante est écrite
+  dans xy->bbox (BoundingBox).
 
   Il y a deux étapes :
    1. génération des points xy->pos selon xy->type
@@ -488,10 +485,6 @@ int InitXY(query* Q)
 
   // on (re)calcule les BB
   xy->bbox=BoundingBox(Q->n,xy->pos);
-
-  // mise à jour de la taille des sommets
-  VIEW.vSizeStd *= xy->vSize;
-  VIEW.vSizeXY  *= xy->vSize;
 
   return 0; // sortie normale
 }

@@ -25,24 +25,6 @@ bool ParseOutputSettingsOptions(void)
   } CASE_ARG("-vsize") {
     SETT.vSize = 1;
 
-  } CASE_ARG("-dot") {
-    NextArg("option");
-    CheckHelp(1);
-    if (false) {
-    } CASE_ARG("len") {
-      NextArg("p", "%lf", &VIEW.eLen);
-    } CASE_ARG("filter") {
-      VIEW.dot.filter = NextArg("f");
-    } CASE_ARG("scale") {
-      VIEW.dot.scale = NextArg("s");
-    } CASE_ARG("dir") {
-      VIEW.dot.dirtype = NextArg("type");
-    } CASE_ARG("attr") {
-      VIEW.dot.attr = NextArg("s");
-    } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
-    }
-
   } CASE_ARG("-caption") {
     cstring caption = NextArg("titre");
     cmd_string buf;
@@ -78,9 +60,21 @@ bool ParseOutputSettingsOptions(void)
         COLOR.pal = NULL;
       }
     } CASE_ARG("list") {
-      COLOR.list = true;
+      COLOR.list = !COLOR.list;
     } else {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
+    }
+
+  } CASE_ARG("-view") {
+    if (false) {
+    } CASE_ARG("vsize") {
+      NextArg("f", "%lf", &VIEW.vSize);
+    } CASE_ARG("zero") {
+      VIEW.zero = !VIEW.zero;
+    } CASE_ARG("border") {
+      VIEW.border = !VIEW.border;
+    } CASE_ARG("grid") {
+      NextArg("p", "%d", &VIEW.grid);
     }
 
   } CASE_ARG("-format") {
@@ -106,6 +100,24 @@ bool ParseOutputSettingsOptions(void)
       NextArg("i", "%d", &SETT.vertex0);
     } else {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur); // le format n'a pas été trouvé
+    }
+
+  } CASE_ARG("-dot") {
+    NextArg("option");
+    CheckHelp(1);
+    if (false) {
+    } CASE_ARG("len") {
+      NextArg("p", "%lf", &VIEW.dot.eLen);
+    } CASE_ARG("filter") {
+      VIEW.dot.filter = NextArg("f");
+    } CASE_ARG("scale") {
+      VIEW.dot.scale = NextArg("s");
+    } CASE_ARG("dir") {
+      VIEW.dot.dirtype = NextArg("type");
+    } CASE_ARG("attr") {
+      VIEW.dot.attr = NextArg("s");
+    } else {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
 
   } else {

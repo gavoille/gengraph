@@ -576,6 +576,9 @@ OPTIONS
 
          Ex : gengraph ''path'' 20 *'*-xy unique*'* [[-visu]]
 
+         Les options [[``-view``]] peuvent également être utilisées avec
+         ``-xy`` pour la rétrocompatibilité avec GenGraph v5.4.
+
 ....     ``-xy load <fichier>``
 
             Charge les positions à partir du fichier ``fichier``, ou de
@@ -614,28 +617,6 @@ OPTIONS
             génération des arêtes, mais après avoir effectué les
             opérations [[``-xy noise``]] et [[``-xy load``]]
             éventuellement programmées.
-
-....     ``-xy grid <p>``
-
-            Ajoute une grille p × p au graphe généré, ce qui est utile
-            lorsque les coordonnées des points sont entiers.
-            Techniquement, on ajoute au format de sortie DOT un
-            sous-graphe représentant la grille où les sommets et les
-            arêtes sont de couleur grise. Si p<0, alors le paramètre est
-            initialisé à 1+⌊√n⌋ ou bien à n si l'option [[``-xy
-            permutation``]] est présente, n étant le nombre de sommets du
-            graphe. Pour être visible, la grille générée doit comporter
-            au moins 2 lignes et 2 colonnes.
-
-....     ``-xy zero``
-
-            Ajoute l'origine (0,0) au dessin qui est représenté par un
-            cercle rouge.
-
-....     ``-xy vsize <f>``
-
-            Facteur de grossissement des sommets pour le format DOT. Par
-            défaut, f=1.
 
 ....     ``-xy noise <r> <p>``
 
@@ -847,6 +828,40 @@ OPTIONS
             toutes les autres, notamment après [[``-xy box``]] et ``-xy
             round``. Ceci est réalisé à l'aide d'un tri des points,
             l'ordre n'est donc pas préservé.
+
+....  ``-view <option> [<paramètre>]...``
+
+         Ces options permettent de paramétrer le rendu graphique. La
+         plupart ne fonctionnent que lorsque les sommets sont positionnés
+         par GenGraph, c'est-à-dire lorsque le graphe est géométrique.
+
+....     ``-view vsize <f>``
+
+            Définit un facteur de grossissement des sommets. Par défaut,
+            f=1.
+
+....     ``-view grid <p>``
+
+            Ajoute une grille p × p au graphe généré s'il est
+            géométrique. C'est particulièrement utile lorsque les
+            coordonnées des points sont entiers. Techniquement, on ajoute
+            au format de sortie DOT un sous-graphe représentant la grille
+            où les sommets et les arêtes sont de couleur grise. Si p<0,
+            alors le paramètre est initialisé à 1+⌊√n⌋ ou bien à n si
+            l'option [[``-xy permutation``]] est présente, n étant le
+            nombre de sommets du graphe. Pour être visible, la grille
+            générée doit comporter au moins 2 lignes et 2 colonnes.
+
+....     ``-view zero``
+
+            Ajoute l'origine (0,0) au dessin qui est représenté par un
+            cercle rouge. Ne fonctionne que si le graphe est géométrique.
+            Réutiliser l'option pour la désactiver.
+
+....     ``-view border``
+
+            Ajoute une bordure bleue autour du graphe. Ne fonctionne que
+            s'il est géométrique. Réutiliser l'option pour la désactiver.
 
 ....  ``-id <id>``
 
@@ -2264,6 +2279,9 @@ OPTIONS
 
             Ex3 : gengraph ''clique'' 100 -vcolor degm -vcolor pal rb *'*-vcolor list*'* -format dot
             (génère un dégradé de 100 couleurs allant du rouge au bleu)
+
+            Réutiliser l'option une deuxième fois permet de revenir en
+            mode normal.
 
 ....  ``-vsize``
 

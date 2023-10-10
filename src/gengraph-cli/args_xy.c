@@ -95,7 +95,6 @@ void ParseXYArgs(query * Q)
       Q->xy->round = 0; // à priori coordonnées entières dans ce cas
     })
   XY_CONF(ratio, , (PARAM(ratio, "r")))
-  XY_CONF(vsize, , (PARAM(vSize, "f")))
   XY_CONF(polygon, XY_RPOLY, (PARAM(poly, "p")))
   XY_CONF(surface, XY_RPOLY, (), {
       cstring sig = NextArg("s"); // sig = signature
@@ -134,10 +133,16 @@ void ParseXYArgs(query * Q)
   XY_CONF(convex2, XY_CONVEX2, ())
   XY_CONF(unique, , (), { Q->xy->unique = true; })
 
-  // Pour le rendu graphique
-  XY_CONF(zero, , (), { VIEW.zero = !VIEW.zero; })
-  XY_CONF(border, , (), { VIEW.border = !VIEW.border; })
-  XY_CONF(grid, , (), { NextArg("p", "%d", &VIEW.grid); })
+  // Options obsolètes, relayées à -view
+  CASE_ARG("vsize") {
+    NextArg("f", "%lf", &VIEW.vSize);
+  } CASE_ARG("zero") {
+    VIEW.zero = !VIEW.zero;
+  } CASE_ARG("border") {
+    VIEW.border = !VIEW.border;
+  } CASE_ARG("grid") {
+    NextArg("p", "%d", &VIEW.grid);
+  }
 
   else {
     FatalError(GGERR_UNKNOWN_SUBOPTION, "-xy", ARGS.cur); // l'option après -xy n'a pas été trouvée

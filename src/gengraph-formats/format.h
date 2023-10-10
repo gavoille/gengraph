@@ -42,17 +42,18 @@ extern main_graph_data GRAPH;
 
 // Options de rendu graphique
 typedef struct {
-  double vSizeStd, // taille standard des sommets
-    vSizeXY, // taille des sommets pour les graphes géométriques
-    eLen; // longueur des arêtes avec dot neato
+  double vSize; // facteur d'échelle pour la taille des sommets (-view vsize)
 
-  bool noPos; // ne pas prendre en compte les positions des sommets (-pos 0)
-  bool zero; // vrai ssi il faut ajouter le point (0,0) en rouge (dot)
-  bool border; // vrai ssi il faut ajouter un bord (dot)
-  int grid; // <>0 si on affiche une grille grisée (dot)
+  // ces options ne sont prises en compte qu'avec DOT pour l'instant, mais cela pourrait changer
+  bool noPos;     // ne pas prendre en compte les positions des sommets (-pos 0)
+  bool zero;      // vrai ssi il faut ajouter le point (0,0) en rouge
+  bool border;    // vrai ssi il faut ajouter un bord
+  int grid;       // <>0 si on affiche une grille grisée
+  string caption; // légende du graphe
 
-  string caption; // légende du graphe (dot)
+  // options pour paramétrer le format DOT
   struct {
+    double eLen;    // longueur des arêtes avec dot neato
     cstring filter, // nom du filtre "dot" par défaut
       scale,        // facteur d'échelle des points et arêtes du graphe (dot)
       dirtype,      // type d'orientation : forward, back, both, none (dot)

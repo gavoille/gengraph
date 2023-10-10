@@ -6,6 +6,8 @@
 
 void OutHtmlInit(query* Q)
 {
+  OUT.vSize = 25. * VIEW.vSize;
+
   #define VISJS_JS "vis.min.js"
   #define VISJS_CSS "vis.min.css"
   #define VISJS_CDN_URL "https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/"
@@ -52,7 +54,7 @@ void OutHtmlEnd(query* Q)
   if(SETT.vSize && GRAPH.NF>0){ // taille en fonction du degré
     struct deg_info info=ScanINC();
     sizeInfo.minDeg=info.minDeg;
-    sizeInfo.smin=VIEW.vSizeStd*100.;
+    sizeInfo.smin=OUT.vSize/5.;
     sizeInfo.alpha=(info.maxDeg==info.minDeg)? 0 : sizeInfo.smin*(VSIZEK-1)/(double)(info.maxDeg-info.minDeg);
   }
   color_data colData=GetColorData();
@@ -63,7 +65,7 @@ void OutHtmlEnd(query* Q)
       color c=colData.colors[colData.vColIndices[x]];
       printf(", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
     }
-    if(SETT.vSize) printf(", size: %lf",sizeInfo.smin + sizeInfo.alpha*(GRAPH.INC[x]-sizeInfo.minDeg));
+    if(SETT.vSize || VIEW.vSize != 1.) printf(", size: %lf",sizeInfo.smin + sizeInfo.alpha*(GRAPH.INC[x]-sizeInfo.minDeg));
     printf(" },\n");
   }
   for(int y=0;y<GRAPH.NEXTRA;y++){
@@ -73,7 +75,7 @@ void OutHtmlEnd(query* Q)
       color c=colData.colors[colData.vColIndices[x]];
       printf(", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
     }
-    if(SETT.vSize) printf(", size: %lf",sizeInfo.smin + sizeInfo.alpha*(GRAPH.INC[x]-sizeInfo.minDeg));
+    if(VIEW.vSize != 1.) printf(", size: %lf",sizeInfo.smin + sizeInfo.alpha*(GRAPH.INC[x]-sizeInfo.minDeg));
     printf(" },\n");
   }
   free(colData.colors);
@@ -83,6 +85,27 @@ void OutHtmlEnd(query* Q)
   printf("var container = document.getElementById('G');\n");
   printf("var data = { nodes: V, edges: E };\n");
   printf("var options = {\n");
+  cstring lang = getenv("LANG");
+  if (getenv("LANG") != NULL && lang[0] != '\0' && lang[1] != '\0') {
+    printf("  locale: '%c %c',\n", lang[0], lang[1]);
+    if (has_prefix(lang, "fr")) {
+      static cstring const visFrStrs[][2] = {
+        { "edit", "Modifier" },
+        { "del", "Supprimer la sélection" },
+        { "back", "Retour" },
+        { "addNode", "Ajouter un nœud" },
+        { "addEdge", "Ajouter une arête" },
+        { "editNode", "Modifier le sommet" },
+        { "editEdge", "Modifier l’arête" },
+        { "addDescription", "Cliquez dans le vide pour ajouter un sommet." },
+        { "edgeDescription", "Cliquez sur un sommet et glissez l’arête jusqu’à un autre sommet pour les connecter." },
+        { "editEdgeDescription", "Cliquez sur les points de contrôle et glissez-les vers un sommet pour les y connecter." },
+        { "createEdgeError", "Impossible de relier les arêtes à un amas." },
+        { "deleteClusterError", "Impossible de supprimer les amas." },
+        { "editClusterError", "Impossible de modifier les amas." },
+      };
+    }
+  }
   printf("  interaction: { hover: true, multiselect: true, selectable: true },\n");
   printf("  manipulation: { enabled: true },\n"); // pour l'edition
   printf("  layout: { randomSeed: %u },\n",SETT.seed); // pour un dessin dépendant de la seed de gengraph
