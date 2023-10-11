@@ -74,7 +74,7 @@ void OutHtmlEnd(query* Q)
     if(usePos){
       printf(", x: %lf, y: %lf, fixed: true", Q->xy->pos[u].x * 1000, Q->xy->pos[u].y * 1000);
     }
-    if(SETT.vSize){
+    if(SETT.vSize==1){
       double sz=sizeInfo.smin + sizeInfo.alpha*(GRAPH.INC[u]-sizeInfo.minDeg);
       printf(", size: %lf, font: { size: %lf }",sz,sz);
     }
@@ -132,7 +132,8 @@ void OutHtmlEnd(query* Q)
   printf("  layout: { randomSeed: %u },\n",SETT.seed); // pour un dessin dépendant de la seed de gengraph
   printf("  nodes: {\n");
   printf("    shape: '%s',\n",(SETT.label>0)?"ellipse":"dot");
-  printf("    size: %lf, font: { size: %lf },\n",OUT.vSize,OUT.vSize);
+  printf("    size: %lf,\n",OUT.vSize);
+  if(SETT.label>0) printf("    font: { size: %lf },\n",OUT.vSize); // « size » n'a aucun effet dans ce cas
   printf("    color: {\n");
   printf("      border: 'black', background: '%s',\n",(SETT.label>0)?"#dddddd":"black");
   printf("      highlight: { border: 'red', background: '#ff7f7f' },\n");

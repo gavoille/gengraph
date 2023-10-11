@@ -19,9 +19,6 @@ bool ParseOutputSettingsOptions(void)
     NextArg("b", "%d", &SETT.label);
   } CASE_ARG("-header") {
     SETT.header = true;
-  } CASE_ARG("-pos") {
-    int b; NextArg("b", "%d", &b);
-    VIEW.noPos = b == 0;
   } CASE_ARG("-vsize") {
     SETT.vSize = 1;
 
@@ -68,15 +65,31 @@ bool ParseOutputSettingsOptions(void)
   } CASE_ARG("-view") {
     NextArg("option");
     CheckHelp(1);
+    bool enable = true;
+    if (streq(ARGS.cur, "disable")) {
+      enable = false;
+      NextArg("option");
+      CheckHelp(1);
+    }
     if (false) {
     } CASE_ARG("vsize") {
-      NextArg("f", "%lf", &VIEW.vSize);
-    } CASE_ARG("zero") {
-      VIEW.zero = !VIEW.zero;
-    } CASE_ARG("border") {
-      VIEW.border = !VIEW.border;
+      if (enable) {
+        NextArg("f", "%lf", &VIEW.vSize);
+      } else {
+        VIEW.vSize = 1.;
+      }
+    } CASE_ARG("nopos") {
+      VIEW.noPos = enable;
     } CASE_ARG("grid") {
-      NextArg("p", "%d", &VIEW.grid);
+      if (enable) {
+        NextArg("p", "%d", &VIEW.grid);
+      } else {
+        VIEW.grid = 0;
+      }
+    } CASE_ARG("zero") {
+      VIEW.zero = enable;
+    } CASE_ARG("border") {
+      VIEW.border = enable;
     }
 
   } CASE_ARG("-format") {

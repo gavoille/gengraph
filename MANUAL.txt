@@ -454,9 +454,6 @@ OPTIONS
 
          Avec ``[[-label]] 1``, un « + » sera ajouté devant le numéro de
          chaque sommet ajouté.
-         
-         Cette option ne fonctionne pas avec les graphes géométriques ;
-         utiliser ``[[-pos]] 0`` pour éviter les problèmes.
 
          Voir aussi ''star''.
 
@@ -471,8 +468,7 @@ OPTIONS
          deux sens.
 
          Les sommets ajoutés sont formatés de la même manière qu'avec
-         [[``-star``]], et l'option ne supporte pas non plus les graphes
-         géométriques.
+         [[``-star``]].
 
 ....  ``-permute``
 
@@ -552,7 +548,7 @@ OPTIONS
          exemple la norme ``Lmin`` ne vérifie pas l'inégalité
          triangulaire. La norme polygonale est le rayon du cercle
          inscrit dans le polygone régulier convexe à ``p`` côtés
-         contenant (x,y), le polygone étant centré en (0,0) et orienté
+         contenant (x,y), le polygone étant centré en (0 ; 0) et orienté
          de façon à avoir vertical son côté le plus à droite. Ainsi,
          ``poly 4`` correspond à la norme ``Lmax``. Une valeur de p<3 est
          interprétée comme p=+∞ ce qui correspond à la norme euclidienne.
@@ -560,7 +556,7 @@ OPTIONS
          /!\Attention :/!\ La norme ``poly <p>`` n'est pas toujours
          symétrique, lorsque p est impair par exemple. La norme (ou
          distance) hyperbolique n'est définie que pour des points du
-         disque ouvert unité centré en (0,0).
+         disque ouvert unité centré en (0 ; 0).
 
 ....  ``-xy <option> [<paramètre>]...``
 
@@ -599,7 +595,7 @@ OPTIONS
                 x_n y_n
 
             où n est le nombre de positions. Les positions x_i y_i ne
-            sont pas forcément dans l'intervalle [0,1[. Notez qu'avec
+            sont pas forcément dans l'intervalle [0 ; 1]. Notez qu'avec
             l'option ``-format xy``, il est possible d'effectuer la
             transformation d'un fichier de positions. L'exemple suivant
             normalise les coordonnées du fichier ``g.pos`` dans le carré
@@ -631,7 +627,7 @@ OPTIONS
             Plus précisément, une direction (angle dans [0;2𝜋[) est
             choisie aléatoirement uniformément, puis, selon cette
             direction, un décalage aléatoire est effectué selon une loi
-            en puissance : si x est uniforme dans [0,1[, le décalage sera
+            en puissance : si x est uniforme dans [0 ; 1], le décalage sera
             d(x)=r·x^p. Après cette opération, il est possible que les
             points ne soient plus dans le rectangle d'origine, ce qui
             peut bien sûr être corrigé par [[``-xy box``]].
@@ -639,16 +635,17 @@ OPTIONS
 ....     ``-xy seed <k> <p>``
 
             Génère les points à partir (ou autour) de k>0 graines. Les
-            graines sont choisies uniformément dans le carré [0,1[² puis
-            centrées par rapport à leur barycentre. Chaque point est
+            graines sont choisies uniformément dans le carré [0 ; 1]²
+            puis centrées par rapport à leur barycentre. Chaque point est
             alors tiré aléatoirement autour d'une des graines et à une
             distance variant selon une loi en puissance (voir [[``-xy
             noise``]]) de paramètre ``p`` et de rayon r ≃ √(ln(k+1)/k).
             Ce rayon correspond au seuil de connectivité pour un Unit
-            Disk Graph à ``k`` sommets dans le carré [0,1[² (voir ''udg
+            Disk Graph à ``k`` sommets dans le carré [0 ; 1]² (voir ''udg
             n r''). On peut obtenir une distribution uniforme dans un
             disque avec ``[[-xy seed]] 1 0.5``, le centre étant alors
-            en (1/2,1/2), alors qu'avec [[``-xy disk``]] il est en (0,0).
+            en (1/2,1/2), alors qu'avec [[``-xy disk``]] il est en
+            (0 ; 0).
 
             Ex : gengraph ''point'' 1000 *'*-xy seed 1 1*'*
                  gengraph ''point'' 1000 *'*-xy seed 1 0.5*'*
@@ -666,7 +663,7 @@ OPTIONS
 ....     ``-xy cycle``
 
             Génère les points régulièrement espacés le long d'un cercle
-            de centre (0,0) et de rayon 1. Les points sont ordonnées
+            de centre (0 ; 0) et de rayon 1. Les points sont ordonnées
             selon l'angle de leurs coordonnées polaires.
 
             Ex : gengraph ''cycle'' 10 *'*-xy cycle*'* [[-visu]]
@@ -674,24 +671,25 @@ OPTIONS
 ....     ``-xy unif``
 
             Génère les points aléatoirement uniformément dans le carré
-            [0,1]². C'est la distribution par défaut.
+            [0 ; 1]². C'est la distribution par défaut.
 
 ....     ``-xy circle``
 
-            Génère les points le long d'un cercle de centre (0,0) et de
+            Génère les points le long d'un cercle de centre (0 ; 0) et de
             rayon 1, en suivant une loi aléatoire uniforme. Les points
             sont ordonnées selon l'angle de leurs coordonnées polaires.
 
 ....     ``-xy disk``
 
             Génère les points aléatoirement uniformément dans le disque
-            unité de centre (0,0) triés selon l'angle de leurs
+            unité de centre (0 ; 0) triés selon l'angle de leurs
             coordonnées polaires. Cette distribution permet de générer,
             par exemple, un polygone /'/star-shaped/'/ (''star-polygon'').
             La distribution est similaire à l'option ``[[-xy seed]] 1
             0.5`` sauf que les points sont ordonnées.
 
             Ex : gengraph ''cycle'' 25 *'*-xy disk*'* [[-visu]]
+                 gengraph ''gabriel'' 300 *'*-xy disk*'* [[-xy ratio]] 2/3 -visu
 
             Remarque : les points sont générés avant l'application des
             options comme [[``-xy round``]], [[``-xy noise``]], ou
@@ -702,22 +700,22 @@ OPTIONS
 ....     ``-xy hyper <p>``
 
             Génère les points aléatoires selon une loi exponentielle de
-            paramètre ``p`` dans le disque unité de centre (0,0), chaque
+            paramètre ``p`` dans le disque unité de centre (0 ; 0), chaque
             point étant placé à une distance exp(-p·u) du centre où u
-            est uniforme dans [0,1]. Les points sont triés selon l'angle
+            est uniforme dans [0 ; 1]. Les points sont triés selon l'angle
             de leurs coordonnées polaires.
 
 ....     ``-xy convex``
 ....     ``-xy convex2``
 
             Génère les points aléatoirement en position convexe à
-            l'intérieur d'un cercle de rayon 1 et de centre (0,0), ce
+            l'intérieur d'un cercle de rayon 1 et de centre (0 ; 0), ce
             qui peut être modifié par [[``-xy ratio``]]. Ils sont
             numérotés consécutivement selon le parcours de l'enveloppe
             convexe. On les génère comme suit, n étant le nombre points à
             générer. Inductivement, une fois que n-1 points en position
             convexe ont été générés, on choisit un angle 𝛼 aléatoire du
-            cercle de rayon 1 et de centre (0,0) supposé à l'intérieur
+            cercle de rayon 1 et de centre (0 ; 0) supposé à l'intérieur
             du convexe. On détermine ensuite la partie S du segment
             d'angle 𝛼 où chacun des points de S=[a,b[ forment avec les
             n-1 points précédant un convexe. Enfin, on choisit
@@ -729,7 +727,7 @@ OPTIONS
 
             La variante ``-xy convex2`` génère également des points
             aléatoires en position convexe, selon la méthode suivante.
-            On génère n points aléatoires u_i du carré [0,1[² puis on
+            On génère n points aléatoires u_i du carré [0 ; 1]² puis on
             calcule les vecteurs différences v_i ≡ u_{i+1}-u_i (mod
             n). Les vecteurs (dont la somme est nulle) sont ensuite
             triés par angle croissant, puis les points en position
@@ -747,14 +745,14 @@ OPTIONS
 ....     ``-xy polygon <p>``
 
             Génère des points aléatoires uniformément dans un polygone
-            convexe régulier à p≥3 côtés inscrit dans le cercle de
-            centre (0,0) et de rayon 1 de sorte qu'un des côtés du
-            polygone soit vertical. Les sommets ne sont pas
-            spécifiquement ordonnés. Pour une distribution uniforme dans
-            un disque, soit lorsque p=+∞, utiliser [[``-xy disk``]].
-            L'option pour p=4 est similaire à [[``-xy unif``]], mais
-            fait la distribution est dans le carré [-c,+c[ × [-c,+c[ où
-            c = cos(𝜋/4) = ½√2 ≃ 0.707… au lieu du carré [0,1[².
+            convexe régulier à p≥3 côtés inscrit dans le cercle de centre
+            (0 ; 0) et de rayon 1 de sorte qu'un des côtés du polygone
+            soit vertical. Les sommets ne sont pas spécifiquement
+            ordonnés. Pour une distribution uniforme dans un disque, soit
+            lorsque p=+∞, utiliser [[``-xy disk``]]. L'option pour p=4 est
+            similaire à [[``-xy unif``]], mais fait la distribution dans
+            le carré [-c ; +c] × [-c ; +c] où c = cos(𝜋/4) = ½√2 ≃ 0,707…
+            au lieu du carré [0 ; 1]².
 
 ....     ``-xy ratio <r>``
 
@@ -765,11 +763,13 @@ OPTIONS
             par défaut est r=1. Le réel r>0 est donc le ratio de la
             hauteur par la largeur de la forme. Par exemple, pour la
             distribution par défaut (``-xy unif``), les points seront
-            aléatoires uniformes dans le rectangle [0,1[ × [0,r[. Si la
-            forme est un cercle (``-xy circle`` ou ``-xy disk``), alors
-            la forme devient une ellipse dont le rayon horizontal est 1
-            et le vertical ``r``. Dans le cas de ``-xy seed``, les
-            graines sont alors générées dans le rectangle [0,1[ × [0,r[.
+            aléatoires uniformes dans le rectangle [0 ; 1] × [0 ; r]. Si
+            la forme est un cercle (``-xy circle`` ou ``-xy disk``),
+            alors la forme devient une ellipse dont le rayon horizontal
+            est 1 et le vertical ``r``. Dans le cas de ``-xy seed``, les
+            graines sont alors générées dans le rectangle
+            [0 ; 1] × [0 ; r]. ``r`` peut être une fraction de nombres
+            décimaux, par exemple ``2.5/4``.
 
 ....     ``-xy surface <s>``
 
@@ -2264,44 +2264,49 @@ OPTIONS
          dans les sommets. Elle peut être combinée avec [[``-vcolor``]].
 
 ....  ``-view <option> [<paramètre>]...``
+....  ``-view disable <option>``
+....  -view disable vsize|nopos|grid|zero|border ....
 
          Ces options permettent de paramétrer le rendu graphique. La
          plupart ne fonctionnent que lorsque les sommets sont positionnés
          par GenGraph, c'est-à-dire lorsque le graphe est géométrique.
+         Le mot clé ``disable`` permet de revenir à la situation par
+         défaut pour un de ces réglages.
 
 ....     ``-view vsize <f>``
 
             Définit un facteur de grossissement des sommets. Par défaut,
             f=1.
 
+....     ``-view nopos``
+
+            Désactive la prise en compte des positions des sommets, et
+            donc rend le graphe comme s'il n'était pas géométrique.
+
 ....     ``-view grid <p>``
 
             Ajoute une grille p × p au graphe généré s'il est
-            géométrique. C'est particulièrement utile lorsque les
-            coordonnées des points sont entiers. Techniquement, on ajoute
-            au format de sortie DOT un sous-graphe représentant la grille
-            où les sommets et les arêtes sont de couleur grise. Si p<0,
-            alors le paramètre est initialisé à 1+⌊√n⌋ ou bien à n si
-            l'option [[``-xy permutation``]] est présente, n étant le
-            nombre de sommets du graphe. Pour être visible, la grille
-            générée doit comporter au moins 2 lignes et 2 colonnes.
+            géométrique, et au format DOT seulement. C'est
+            particulièrement utile lorsque les coordonnées des points
+            sont entiers. Techniquement, on ajoute à la sortie DOT un
+            sous-graphe représentant la grille où les sommets et les
+            arêtes sont de couleur grise. Si p<0, alors le paramètre est
+            initialisé à 1+⌊√n⌋ ou bien à n si l'option [[``-xy
+            permutation``]] est présente, n étant le nombre de sommets du
+            graphe. Pour être visible, la grille générée doit comporter
+            au moins 2 lignes et 2 colonnes.
 
 ....     ``-view zero``
 
-            Ajoute l'origine (0,0) au dessin qui est représenté par un
-            cercle rouge. Ne fonctionne que si le graphe est géométrique.
-            Réutiliser l'option pour la désactiver.
+            Ajoute l'origine (0 ; 0) au dessin qui est représentée par un
+            cercle rouge. Ne fonctionne que si le graphe est géométrique,
+            et ne s'applique qu'au format DOT.
 
 ....     ``-view border``
 
-            Ajoute une bordure bleue autour du graphe. Ne fonctionne que
-            s'il est géométrique. Réutiliser l'option pour la désactiver.
-
-....  ``-pos <b>``
-
-         Prendre en compte les positions des sommets lors du rendu en
-         DOT, lorsqu’elles existent. Cela est activé par défaut (``-pos
-         1``) et peut être désactivé avec ``-pos 0``.
+            Ajoute une bordure bleue mettant en valeur la boîte
+            englobante du graphe. Ne fonctionne que s'il est géométrique,
+            et ne s'applique qu'au format DOT.
 
 ....  ``-dot <option> [<paramètre>]...``
 
@@ -2402,8 +2407,13 @@ OPTIONS
          Ex : gengraph ''petersen'' *'*-label 1*'* [[-width]] 1
               gengraph ''petersen'' *'*-label 1*'* [[-format]] dot | grep label
               gengraph ''petersen'' *'*-label 1*'* [[-dot len]] 2 [[-visu]]
-              gengraph ''gabriel'' 30 [[-pos]] 0 *'*-label 1*'* -visu
+              gengraph ''gabriel'' 30 [[-view nopos]] *'*-label 1*'* -visu
               gengraph ''gabriel'' 30 *'*-label -3*'* [[-dot scale]] 4 [[-xy round]] 2 -visu
+
+         Au format DOT, lorsque l'étiquette est dans le sommet (b>0),
+         elle impose à celui-ci une taille minimale. On doit alors
+         généralement utiliser [[``-view vsize``]] pour voir les
+         différences de taille mises en place par [[``-vsize``]].
 
 ....  ``-print <texte>``
 
@@ -3682,7 +3692,7 @@ GRAPHES
 ....  ''udg n r''
 
          Graphe géométrique aléatoire (random geometric graph) sur n
-         points du carré [0,1[² (distribution par défaut). Deux sommets
+         points du carré [0 ; 1]² (distribution par défaut). Deux sommets
          sont adjacents si leurs points sont à distance ≤ r. Il s'agit
          de la distance selon la norme L2 (par défaut), mais cela peut
          être changé par l'option -norm. Le graphe devient connexe avec
@@ -3694,7 +3704,7 @@ GRAPHES
 ....  ''gabriel n''
 
          Graphe de Gabriel. Graphe géométrique défini à partir d'un
-         ensemble de n points du carré [0,1[² (distribution par
+         ensemble de n points du carré [0 ; 1]² (distribution par
          défaut). Les points i et j sont adjacents ssi le plus petit
          disque (voir [[``-norm``]]) passant par i et j ne contient aucun
          autre point. Ce graphe est connexe et planaire à condition
@@ -3707,7 +3717,7 @@ GRAPHES
 
          Graphe du proche voisinage (Relative Neighborhood Graph).
          Graphe géométrique défini à partir d'un ensemble de n points du
-         carré [0,1[². Les points i et j sont adjacents ssi il n'existe
+         carré [0 ; 1]². Les points i et j sont adjacents ssi il n'existe
          aucun point k tel que max{d(k,i),d(k,j)} < d(i,j) où d est la
          distance (L2 par défaut, voir [[``-norm``]]). Dit autrement, la
          « lune » définie par i et j doit être vide. Ce graphe est
@@ -3717,7 +3727,7 @@ GRAPHES
 
          Graphe des k plus proches voisins (k-Nearest Neighbor
          Graph). Graphe géométrique défini à partir d'un ensemble de n
-         points du carré [0,1[² (distribution par défaut). Chaque point
+         points du carré [0 ; 1]² (distribution par défaut). Chaque point
          i est connecté aux k plus proches autres points (par défaut
          selon la norme L2, voir [[``-norm``]]). Si la norme est L2, le
          degré des sommets est ≤ 6k. Il peut comporter des croisements
@@ -3730,7 +3740,7 @@ GRAPHES
 
          Graphe aléatoire géométrique définissant un arbre couvrant de
          poids minimum du graphe complet euclidien sur n points tirés
-         aléatoirement uniformément dans le carré [0,1[² (distribution
+         aléatoirement uniformément dans le carré [0 ; 1]² (distribution
          par défaut). Par défaut la distance est la norme L2 (voir
          [[``-norm``]]).
 
@@ -3739,7 +3749,7 @@ GRAPHES
 ....  ''thetagone n p k w''
 
          Graphe géométrique défini à partir d'un ensemble de n points du
-         carré [0,1[² (distribution par défaut). En général le graphe
+         carré [0 ; 1]² (distribution par défaut). En général le graphe
          est planaire et connexe avec des faces internes de longueur au
          plus p (pour k diviseur de p et w=1). On peut interpréter les
          paramètres comme suit : p≥3 est le nombre de côtés d'un polygone
@@ -4681,7 +4691,7 @@ GRAPHES
 
          Graphe du plus proche voisin (Nearest Neighbor Graph). Graphe
          géométrique défini à partir d'un ensemble de n points du carré
-         [0,1[² (distribution par défaut). Le point i est connecté au
+         [0 ; 1]² (distribution par défaut). Le point i est connecté au
          plus proche autre point (par défaut selon la norme ``L2``, voir
          [[``-norm``]]). Ce graphe est une forêt couvrante du graphe
          ''rng'' de degré au plus 6 (si la norme est ``L2``).
@@ -4692,7 +4702,7 @@ GRAPHES
          (TD=Triangular Distance). Ce n'est malheureusement pas toujours
          une triangulation, les sommets du bord pouvant être de degré
          un. Il s'agit d'un graphe planaire défini à partir d'un
-         ensemble de n points aléatoires du carré [0,1[² (distribution
+         ensemble de n points aléatoires du carré [0 ; 1]² (distribution
          par défaut). Ce graphe a un étirement de 2 par rapport à la
          distance euclidienne entre deux sommets du graphe. Ce graphe,
          introduit par Chew en 1986, est le même que le graphe
@@ -4705,7 +4715,7 @@ GRAPHES
 ....  ''theta n k (= thetagone n 3 k 6/k)''
 
          Theta-graphe à k>0 secteurs réguliers défini à partir d'un
-         ensemble de n points du carré [0,1[². Les sommets u et v sont
+         ensemble de n points du carré [0 ; 1]². Les sommets u et v sont
          adjacents si le projeté de v sur la bissectrice de son secteur
          est le sommet le plus proche de u. Ce graphe n'est pas planaire
          en général (sauf pour k<3), mais c'est un spanner du graphe
@@ -4714,7 +4724,7 @@ GRAPHES
 ....  ''dtheta n k (= thetagone n 3 ⌊k/2⌋ 6/k)''
 
          Demi-Theta-graphe à k≥2 secteurs réguliers défini à partir d'un
-         ensemble de n points du carré [0,1[² (distribution par
+         ensemble de n points du carré [0 ; 1]² (distribution par
          défaut). La définition est similaire au Theta-graphe excepté
          que seul 1 secteur sur 2 est considéré. Il faut k pair. Pour
          k=2, il s'agit d'un arbre, pour k=4, le graphe est de faible
@@ -4722,13 +4732,13 @@ GRAPHES
          avec le graphe ''td-delaunay''.
 
          Ex : gengraph ''dtheta'' 500 6 [[-visu]]
-              gengraph ''dtheta'' 500 4 [[-pos]] 0 -visu
-              gengraph ''dtheta'' 500 2 -pos 0 -visu
+              gengraph ''dtheta'' 500 4 [[-view nopos]] -visu
+              gengraph ''dtheta'' 500 2 -view nopos -visu
 
 ....  ''yao n k (= thetagone n 0 k 2/k)''
 
          Graphe de Yao à k>0 secteurs réguliers défini à partir d'un
-         ensemble de n points du carré [0,1[² (distribution par
+         ensemble de n points du carré [0 ; 1]² (distribution par
          défaut). Les sommets u et v sont adjacents si v est le sommet
          le plus proche de u (selon la distance euclidienne) de son
          secteur. Ce graphe n'est pas planaire en général, mais c'est un
@@ -4750,12 +4760,12 @@ GRAPHES
          disque unité. Deux sommets sont adjacents si leurs points sont
          à distance hyperbolique ≤ r. /!\[À FINIR]/!\
 
-....  ''point n (= ring n . -pos 1)''
+....  ''point n (= ring n . -xy unif)''
 
-         Graphe géométrique composé de n points du plan mais sans aucune
-         arête (voir ''stable''). Ce graphe permet de visualiser la
-         distribution des points, par défaut uniforme sur [0,1[², mais
-         qui peut être modifiée avec l'option [[``-xy``]].
+         Graphe géométrique composé de n points du plan, sans aucune
+         arête. Ce graphe permet de visualiser la distribution des
+         points, par défaut uniforme sur [0 ; 1]² ([[``-xy unif``]]).
+         Avec une option [[``-xy``]], il est équivalent à ''stable n''.
 
          Ex : gengraph ''point'' 500 [[-xy seed]] 3 2.1 [[-visu]]
               gengraph ''point'' 1000 -xy seed 3 -0.1 -visu

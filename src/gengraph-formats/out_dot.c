@@ -199,7 +199,7 @@ void OutDotEnd(query* Q)
       }
     }
 
-    if(SETT.vSize&&(GRAPH.NF>0)){ // taille en fonction du degré
+    if(SETT.vSize==1&&(GRAPH.NF>0)){ // taille en fonction du degré
       struct deg_info info=ScanINC();
       double smin=OUT.vSize,
         alpha=(info.maxDeg==info.minDeg)? 0 : smin*(VSIZEK-1.)/(info.maxDeg-info.minDeg);

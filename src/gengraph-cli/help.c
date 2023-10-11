@@ -125,7 +125,7 @@ void CheckHelp(int level)
 cstring _NextArg(cstring desc, ScanfElem toScan)
 /*
   Fournit le prochain paramètre de la ligne de commande.
-  S'il n'existe pas ou si c'est "?", on affiche un message d'erreur
+  S'il n'existe pas ou si c'est « ? », on affiche un message d'erreur
   et la section de l'aide qui convient.
 */
 {
@@ -138,12 +138,22 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
   }
   ARGS.cur = ARGS.argv[ARGS.argi];
   if (toScan.ptr != NULL) {
-    char format[strlen(toScan.format) + 4];
+    char format[strlen(toScan.format) * 2 + 7];
     int pos = -1;
     sprintf(format, "%s %%n", toScan.format);
     int nbRead = sscanf(ARGS.cur, format, toScan.ptr, &pos);
     if (nbRead < 1 || pos < strlen(ARGS.cur)) {
-      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, desc);
+      if (strchr(ARGS.cur, '/') && streq(toScan.format, "%lf")) {
+        // traite les fractions
+        double nb1, nb2;
+        nbRead = sscanf(ARGS.cur, "%lf / %lf %n", &nb1, &nb2, &pos);
+        if (nbRead < 2 || pos < strlen(ARGS.cur)) {
+          FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, desc);
+        }
+        memcpy(toScan.ptr, (double[]){ nb1 / nb2 }, sizeof(double));
+      } else {
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, desc);
+      }
     }
   }
   return ARGS.cur;

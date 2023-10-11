@@ -42,7 +42,7 @@ HISTORIQUE
         ''franklin'', ''gabriel'', ''thetagone'', ''td-delaunay'', ''yao'',
         ''theta'', ''dtheta''.
       • Suppression du graphe ``geo`` (remplacé par ''udg'').
-      • Nouvelles options : [[``-pos``]], [[``-norm``]], [[``-label``]],
+      • Nouvelles options : ``-pos``, [[``-norm``]], [[``-label``]],
         ``-dotfilter``.
       • Nouvelle famille d'options : ``[[-xy]] file/noise/scale/seed``.
       • Définition plus compacte de ``dodeca`` (non explicite).
@@ -541,7 +541,7 @@ HISTORIQUE
       Formats :
       • Nouvelles options : ``[[-format]] auto``, [[``-output``]],
         [[``-output-group``]], [[``-output-sum``]], [[``-view border``]],
-        [[``-visu-as``]].
+        [[``-view disable``]], [[``-visu-as``]].
       • ''load'' lit maintenant correctement tous les graphes sur l'entrée
         standard. De plus, le nouveau graphe ''load-str'' permet de charger
         un graphe depuis sa description au format simple donnée directement
@@ -561,7 +561,7 @@ HISTORIQUE
       • [[``-vcolor``]], [[``-vsize``]], [[``-view vsize``]] et [[``-caption``]]
         fonctionnent maintenant avec le format HTML, sauf [[``-vcolor list``]].
       • Les options ``[[-xy]] vsize/grid/zero`` sont maintenant des options de
-        [[``-view``]].
+        [[``-view``]], et ``-pos`` est remplacé par [[``-view nopos``]].
 
       Dépôt :
       • Création d'un dépôt Git du projet.
