@@ -532,11 +532,14 @@ HISTORIQUE
         [[``-discard``]], [[``-dup``]], [[``-dup-group``]],
         [[``-forget-ids``]], [[``-gen[c]``]], [[``-group``]], [[``-group-n``]],
         [[``-id``]], [[``-n-times``]], [[``-print``]], [[``-quit``]],
-        [[``-shift-ids``]], [[``-ungroup``]].
+        [[``-shift-ids``]], [[``-ungroup``]], [[``-xy none``]],
+        [[``-xy-as-default``]].
       • Restauration des options [[``-star``]] et [[``-apex``]] désactivées
         depuis la [[v4.5]].
       • Suppression de l'option ``-shift`` (rendue obsolète par ''sum*'' et
         ``-output-sum``).
+      • Les options ``[[-xy]] vsize/grid/zero`` sont maintenant des options de
+        [[``-view``]], et ``-pos`` est remplacé par [[``-view nopos``]].
 
       Formats :
       • Nouvelles options : ``[[-format]] auto``, [[``-output``]],
@@ -560,8 +563,6 @@ HISTORIQUE
         ``-format auto``, ``-output``, [[``-visu``]] et [[``-visu-as``]].
       • [[``-vcolor``]], [[``-vsize``]], [[``-view vsize``]] et [[``-caption``]]
         fonctionnent maintenant avec le format HTML, sauf [[``-vcolor list``]].
-      • Les options ``[[-xy]] vsize/grid/zero`` sont maintenant des options de
-        [[``-view``]], et ``-pos`` est remplacé par [[``-view nopos``]].
 
       Dépôt :
       • Création d'un dépôt Git du projet.

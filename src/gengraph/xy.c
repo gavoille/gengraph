@@ -90,6 +90,10 @@ int InitXY(query* Q)
    2. application des options : xy->unique...
 */
 {
+  if (Q->xy == NULL) {
+    Q->xy = new_query_xy();
+  }
+
   query_xy *xy = Q->xy;
   int i;
 

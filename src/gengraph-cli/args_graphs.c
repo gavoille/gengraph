@@ -139,8 +139,11 @@ static query * PutGraphConfig(GraphConfig conf)
   }
   Q->isGroup = conf.isGroup;
 
-  if (conf.pos || conf.xyType != XY_NONE) {
+  if (conf.pos || conf.xyType != XY_NONE || QSTACK.stack[0]->xy != NULL) {
     Q->xy = new_query_xy();
+  }
+  if (QSTACK.stack[0]->xy != NULL) {
+    *Q->xy = *QSTACK.stack[0]->xy;
   }
   if (conf.xyType != XY_NONE) {
     Q->xy->type = conf.xyType;

@@ -11,9 +11,8 @@ void OutHtmlInit(query* Q)
 {
   OUT.vSize = 11. * VIEW.vSize;
 
-  #define VISJS_JS "vis.min.js"
-  #define VISJS_CSS "vis.min.css"
-  #define VISJS_CDN_URL "https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/"
+  #define VISJS_JS "vis-network.min.js"
+  #define VISJS_CDN_URL "https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.7/standalone/umd/"
   printf("<!DOCTYPE html>\n");
   printf("<html lang=\"fr\">\n");
   printf("<head>\n");
@@ -34,8 +33,6 @@ void OutHtmlInit(query* Q)
   printf("</script>\n\n");
   printf("<script src=\"%s\"", VISJS_JS);
   printf("  onerror=\"load_script('%s');\"></script>\n\n", VISJS_CDN_URL VISJS_JS);
-  printf("<link href=\"%s\" rel=\"stylesheet\"", VISJS_CSS);
-  printf("  onerror=\"load_style('%s');\" />\n\n", VISJS_CDN_URL VISJS_CSS);
   printf("<style>\n");
   printf("  html, body, #G { margin: 0; height: 100%%; }\n");
   printf("</style>\n");
@@ -92,7 +89,7 @@ void OutHtmlEnd(query* Q)
   printf("var data = { nodes: V, edges: E };\n");
   printf("var options = {\n");
   cstring lang = getenv("LANG");
-  if (getenv("LANG") != NULL) {
+  if (lang != NULL) {
     if (has_prefix(lang, "pt_BR") && !isalnum(lang[STRING_LEN("pt_BR")])) {
       printf("  locale: 'pt-br',\n");
     } else {
@@ -102,28 +99,6 @@ void OutHtmlEnd(query* Q)
           printf("  locale: '%s',\n", supportedLangs[langNum]);
           break;
         }
-      }
-      if (has_prefix(lang, "fr")) {
-        static cstring const visFrStrs[][2] = {
-            { "edit", "Modifier" },
-            { "del", "Supprimer la sélection" },
-            { "back", "Retour" },
-            { "addNode", "Ajouter un nœud" },
-            { "addEdge", "Ajouter une arête" },
-            { "editNode", "Modifier le sommet" },
-            { "editEdge", "Modifier l’arête" },
-            { "addDescription", "Cliquez dans le vide pour ajouter un sommet." },
-            { "edgeDescription", "Cliquez sur un sommet et glissez l’arête jusqu’à un autre sommet pour les connecter." },
-            { "editEdgeDescription", "Cliquez sur un point de contrôle et glissez-le vers un sommet pour y connecter l’arête." },
-            { "createEdgeError", "Les arêtes ne peuvent pas être reliées à des agrégats." },
-            { "deleteClusterError", "Les agrégats ne peuvent pas être supprimés." },
-            { "editClusterError", "Les agrégats ne peuvent pas être supprimés." },
-          };
-        printf("  locales: { fr: {\n");
-        for (int i = 0; i < ARRAY_SIZE(visFrStrs); ++i) {
-          printf("    %s: \"%s\",\n", visFrStrs[i][0], visFrStrs[i][1]);
-        }
-        printf("  } },\n");
       }
     }
   }

@@ -828,12 +828,12 @@ OPTIONS
             round``. Ceci est réalisé à l'aide d'un tri des points,
             l'ordre n'est donc pas préservé.
 
-....  ``-id <id>``
+....     ``-xy none``
 
-         Donne au graphe l'identifiant ``id``, qui doit être un entier
-         positif. Plusieurs graphes peuvent avoir le même identifiant,
-         mais alors il est impossible de les distinguer, ou bien le
-         graphe le plus proche du sommet de la pile masque les autres.
+            Supprime toutes les données géométriques de la requête. Pour
+            une classe de graphes géométriques, les données géométriques
+            par défaut seront néanmoins utilisées. Voir aussi [[``-view
+            nopos``]].
 
 ....  ``-algo [variant <v>] <mode> [<paramètre>]...``
 ....  -algo [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
@@ -1501,6 +1501,13 @@ OPTIONS
          Affiche le résultat du test préalablement défini avec
          [[``-test``]], dans le même style que [[``-print-prop``]].
 
+....  ``-id <id>``
+
+         Donne au graphe l'identifiant ``id``, qui doit être un entier
+         positif. Plusieurs graphes peuvent avoir le même identifiant,
+         mais alors il est impossible de les distinguer, ou bien le
+         graphe le plus proche du sommet de la pile masque les autres.
+
 ....  ``-discard``
 
          Supprime le graphe au sommet de la pile.
@@ -1702,6 +1709,37 @@ OPTIONS
          Ex : gengraph ''gabriel'' 30 *'*-caption ex1*'* [[-visu]]
               gengraph ''gabriel'' 30 *'*-caption "Exemple 2"*'* -visu
               gengraph ''gabriel'' 30 *'*-caption "graph with seed=%SEED"*'* -visu
+
+....  ``-label <b>``
+
+         Active (b≠0) ou désactive (b=0, valeur par défaut) l'affichage
+         du nom des sommets pour les formats simple et DOT. Les valeurs
+         possibles de l'entier ``b`` sont b∈[-3,3]. Le signe de ``b`` ne
+         détermine que la position des étiquettes dans les formats
+         graphiques : au centre si b>0, à côté du sommet sinon.
+
+         • Si |b|=1, les noms seront déterminés par le graphe. Par exemple,
+           pour un ''hypercube'', ce sont des mots binaires. Les graphes
+           ne donnant pas de noms à leurs sommets utilisent simplement
+           les entiers de [0,n[ où n est le nombre de sommets du graphe
+           généré.
+         • Si |b|=2, les noms seront sous forme d'entiers de [0,n[, sans
+           contrecarrer l'effet de [[``-permute``]] contrairement au cas
+           où |b|=1. Avec le format simple, c'est identique à b=0.
+         • Si |b|=3, les noms seront les coordonnées des points
+           lorsqu'elles existent (voir [[``-xy``]]) ; sinon, l'effet est
+           identique à |b|=2.
+
+         Ex : gengraph ''petersen'' *'*-label 1*'* [[-width]] 1
+              gengraph ''petersen'' *'*-label 1*'* [[-format]] dot | grep label
+              gengraph ''petersen'' *'*-label 1*'* [[-dot len]] 2 [[-visu]]
+              gengraph ''gabriel'' 30 [[-view nopos]] *'*-label 1*'* -visu
+              gengraph ''gabriel'' 30 *'*-label -3*'* [[-dot scale]] 4 [[-xy round]] 2 -visu
+
+         Au format DOT, lorsque l'étiquette est dans le sommet (b>0),
+         elle impose à celui-ci une taille minimale. On doit alors
+         généralement utiliser [[``-view vsize``]] pour voir les
+         différences de taille mises en place par [[``-vsize``]].
 
 ....  ``-prop <propriété>``
 
@@ -2119,14 +2157,13 @@ OPTIONS
          nécessitent de stocker le graphe en mémoire, donc requièrent un
          espace en O(n+m).
 
-         Le format HTML requiert les fichiers ``vis.min.js`` et
-         ``vis.min.css``. Ils sont cherchés dans le répertoire du document
-         ainsi que dans un dépôt officiel sur Internet. Lorsque les
-         sommets ont des positions, le rendu est fixe et similaire à celui
-         obtenu avec DOT. Sinon, les positions sont générées par la
-         bibliothèque, et l'initialisation du document dans le navigateur
-         peut commencer à devenir longue dès qu'il y a plus d'une centaine
-         de sommets.
+         Le format HTML requiert le fichier ``vis-network.min.js``. Il
+         est cherché dans le répertoire du document ainsi que dans un
+         dépôt officiel sur Internet. Lorsque les sommets ont des
+         positions, le rendu est fixe et similaire à celui obtenu avec
+         DOT. Sinon, les positions sont générées par la bibliothèque, et
+         l'initialisation du document dans le navigateur peut commencer à
+         devenir longue dès qu'il y a plus d'une centaine de sommets.
 
          À propos du format DOT :
          • Les options [[``-dot``]] permettent de paramétrer la génération
@@ -2143,6 +2180,14 @@ OPTIONS
            (formats vectoriels, fortement recommandés) ; et ``jpg``,
            ``gif`` et ``png`` (formats matriciels, déconseillés). Utiliser
            ``dot -T.`` (ou ``man dot``) pour voir tous les formats.
+
+....  ``-xy-as-default``
+
+         Sauvegarde les réglages [[``-xy``]] du graphe au sommet de la
+         pile afin de les appliquer automatiquement à toute nouvelle
+         requête. Les paramètres prédéfinis de certains graphes restent
+         cependant prioritaires. [[``-xy none``]] permet toujours de
+         revenir à un graphe non géométrique.
 
 ....  ``-vcolor <mode> [<paramètre>]...``
 
@@ -2383,37 +2428,6 @@ OPTIONS
             la création de multi-arêtes.
 
             Ex : gengraph ''tree'' 20 *'*-dot attr '0 [color=red]; 0--1 [color=blue];'*'* [[-visu]]
-
-....  ``-label <b>``
-
-         Active (b≠0) ou désactive (b=0, valeur par défaut) l'affichage
-         du nom des sommets pour les formats simple et DOT. Les valeurs
-         possibles de l'entier ``b`` sont b∈[-3,3]. Le signe de ``b`` ne
-         détermine que la position des étiquettes dans les formats
-         graphiques : au centre si b>0, à côté du sommet sinon.
-
-         • Si |b|=1, les noms seront déterminés par le graphe. Par exemple,
-           pour un ''hypercube'', ce sont des mots binaires. Les graphes
-           ne donnant pas de noms à leurs sommets utilisent simplement
-           les entiers de [0,n[ où n est le nombre de sommets du graphe
-           généré.
-         • Si |b|=2, les noms seront sous forme d'entiers de [0,n[, sans
-           contrecarrer l'effet de [[``-permute``]] contrairement au cas
-           où |b|=1. Avec le format simple, c'est identique à b=0.
-         • Si |b|=3, les noms seront les coordonnées des points
-           lorsqu'elles existent (voir [[``-xy``]]) ; sinon, l'effet est
-           identique à |b|=2.
-
-         Ex : gengraph ''petersen'' *'*-label 1*'* [[-width]] 1
-              gengraph ''petersen'' *'*-label 1*'* [[-format]] dot | grep label
-              gengraph ''petersen'' *'*-label 1*'* [[-dot len]] 2 [[-visu]]
-              gengraph ''gabriel'' 30 [[-view nopos]] *'*-label 1*'* -visu
-              gengraph ''gabriel'' 30 *'*-label -3*'* [[-dot scale]] 4 [[-xy round]] 2 -visu
-
-         Au format DOT, lorsque l'étiquette est dans le sommet (b>0),
-         elle impose à celui-ci une taille minimale. On doit alors
-         généralement utiliser [[``-view vsize``]] pour voir les
-         différences de taille mises en place par [[``-vsize``]].
 
 ....  ``-print <texte>``
 

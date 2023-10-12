@@ -94,6 +94,16 @@ bool ParseMiscOptions(void)
       }
     }
     srandom(SETT.seed);
+  } CASE_ARG("-xy-as-default") {
+    if (QSTACK.stack[QSTACK.cur]->xy == NULL) {
+      free(QSTACK.stack[0]->xy), QSTACK.stack[0]->xy = NULL;
+    } else {
+      if (QSTACK.stack[0]->xy == NULL) {
+        ALLOC(QSTACK.stack[0]->xy, 1);
+      }
+      *QSTACK.stack[0]->xy = *QSTACK.stack[QSTACK.cur]->xy;
+      QSTACK.stack[0]->xy->pos = NULL;
+    }
 
   // Réglages pour l'analyse des graphes
   } CASE_ARG("-prop") {

@@ -132,6 +132,9 @@ void ParseXYArgs(query * Q)
   XY_CONF(convex, XY_CONVEX, ())
   XY_CONF(convex2, XY_CONVEX2, ())
   XY_CONF(unique, , (), { Q->xy->unique = true; })
+  CASE_ARG("none") {
+    free(Q->xy), Q->xy = NULL;
+  }
 
   // Options obsolètes, relayées à -view
   CASE_ARG("vsize") {
