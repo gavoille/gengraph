@@ -3,14 +3,16 @@
 #include "../util/sets.h"
 
 
+struct optim {
+  int dimSum;
+  void * rep;
+};
+
+
 int ggosset(query* Q)
 /*
   ggosset p d_1 v_1 ... d_k v_k
   Q->param.i[0..2k+2[ = 2k+1 p d_1 v_1 ... d_k v_k d
-
-  On ajoute un dernier paramètre Q->param.i[2+2*k]=d_1+...+d_k pour
-  accélérer le test d'adjacence. Attention! l'ajout de ce paramètre
-  pourrait ne pas tenir dans le tableau Q->param.i.
 
   Les sommets sont toutes les permutations différentes du vecteur
   d'entiers (v_1,..,v_1, ..., v_k,..,v_k) et de son opposé
@@ -31,35 +33,42 @@ int ggosset(query* Q)
   d_t.
 */
 {
+
   int d,t,p,m,u,v,c,z,**S;
 
   switch(Q->code){
 
+  case QUERY_END:
+    if (Q->data != NULL) free(((struct optim *)Q->data)->rep);
+    return 0;
+
   case QUERY_NAME:{
-    d=Q->param.i[1+Q->param.i[0]];
-    int (*rep)[d]=Q->data;
-    name_vector(Q->name,rep[Q->i],Q->param.i[1+Q->param.i[0]],",","[]",1,"%d");
+    struct optim *optim=Q->data;
+    d=optim->dimSum; // d=sum_i d_i
+    int (*rep)[d]=optim->rep;
+    name_vector(Q->name,rep[Q->i],Q->param.i[d],",","[]",1,"%d");
     return 0;
   }
 
   case QUERY_ADJ:{
+    struct optim *optim=Q->data;
+    d=optim->dimSum; // d=sum_i d_i
+    int (*rep)[d]=optim->rep;
     // calcule le produit scalaire de rep[i] et rep[j]
-    d=Q->param.i[1+Q->param.i[0]]; // d=sum_i d_i
-    int (*rep)[d]=Q->data;
     for(p=t=0;t<d;t++) p += rep[Q->i][t]*rep[Q->j][t];
     RET_a( (p==Q->param.i[1]) );
   }
 
   case QUERY_INIT:{
+    if(Q->param.i[0]%2!=1) FatalError(GGERR_INVALID_PARAMETER);
     int const k=Q->param.i[0]>>1;
     if(k<=0) RET_n(0);
 
     // calcule d=∑_i d_i pour accélérer l'adjacence
     for(d=t=0;t<k;t++){
-      p=Q->param.i[2+2*t]; if(p<1) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
+      p=Q->param.i[2+2*t]; if(p<1) FatalError(GGERR_INVALID_PARAMETER);
       d+=p;
     }
-    Q->param.i[1+Q->param.i[0]]=d; // écrit la somme à la fin des paramètres
 
     // calcule Q->n = 2*∏_i binomial(d-(∑_{j<i} d_i),d_i)
     m=d; Q->n=2;
@@ -69,7 +78,7 @@ int ggosset(query* Q)
       m -= p; // m=d-sum_{j<i}d_i
     }
     TEST_n(); // fin si graphe vide
-    NALLOC2B(int,rep,Q->n,d); // vecteur de taille d représentant les sommets
+    NALLOC2B(int,rep,Q->n,d); // vecteurs de taille d représentant les sommets
     NALLOC(int,P,d); // tableau intermédiaire
     ALLOC2(S,k,d); // on réserve k tableaux (sous-ensembles) de taille <= d
     for(t=0;t<k;t++) NextSet(S[t],-1,d); // initialise les sous-ensembles
@@ -136,7 +145,7 @@ int ggosset(query* Q)
 
     free(P);
     free(S);
-    Q->data=rep;
+    INIT_OPTIM(.dimSum = d, .rep = rep);
     return 0;
   }
   }
@@ -150,7 +159,7 @@ int schlafli(query* Q)
   Utilise ggosset() et modifie Q->param.i[].
 
   Sous-graphe induit par le voisinage d'un sommet du graphe de Gosset
-  qui a deux fois plus de sommets. Les voisins V du sommets 0 de
+  qui a deux fois plus de sommets. Les voisins V du sommet 0 de
   Gosset sont, pour un sommet de Schlafi u=0..26 (liste obtenue par
   "gengraph gosset -format vertex 0"):
 
@@ -176,9 +185,10 @@ int schlafli(query* Q)
 */
 {
   if (Q->code==QUERY_INIT){
-    int const d=8;
     ggosset(Q); // calcule rep[0..Q->n[, avec Q->n=56
-    int (*rep)[d]=Q->data;
+    struct optim *optim=Q->data;
+    int const d=8; // =optim->dimSum
+    int (*rep)[d]=optim->rep;
 
     for(int u=0;u<27;u++){
       int x=2*u+2,

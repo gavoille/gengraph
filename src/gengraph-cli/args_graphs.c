@@ -283,7 +283,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(bull, ())
   GRAPH_CONF(harborth, ())
   GRAPH_CONF(doily, ())
-  GRAPH_CONF(schlafli, (I_PARAMS(5, 8, 2, 3, 6, -1, 0)))
+  GRAPH_CONF(schlafli, (I_PARAMS(5, 8, 2, 3, 6, -1)))
   /*GRAPH_CONF(ngon2, (.pos = true), {
       Q->param.s = strdup(NextArg("s"));
       int t = strlen(Q->param.s) / 2 + 1;
@@ -431,9 +431,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(cage, (PARAMS_USERINTS))
   GRAPH_CONF(bdrg, (PARAMS_USERINTS))
   GRAPH_CONF(fdrg, (PARAMS_USERINTS))
-  GRAPH_CONF(ggosset, (PARAMS_USERINTS, I_PARAMS(0)), {
-      memmove(Q->param.i, Q->param.i + 1, (Q->param.iLen - 1) * sizeof(*Q->param.i));
-    })
+  GRAPH_CONF(ggosset, (PARAMS_USERINTS))
   GRAPH_CONF(rectree, (PARAMS_USERINTS))
   GRAPH_CONF(rpartite, (PARAMS_USERINTS))
   GRAPH_CONF(aqua, (PARAMS_USERINTS, .directed = true))

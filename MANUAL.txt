@@ -2881,7 +2881,7 @@ GRAPHES
          vecteurs u et v ssi le produit scalaire entre u et v vaut
          l'entier p. Des valeurs intéressantes sont par exemple
          ``''ggosset'' 1 2 -1 2 0 .`` ou ``''ggosset'' 8 2 3 6 -1 .``
-         (le graphe de Gosset).
+         (le graphe de Gosset, ''gosset'').
 
 ....  ''schlafli''
 
