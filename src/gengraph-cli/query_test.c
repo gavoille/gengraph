@@ -177,9 +177,13 @@ bool qtest_ps1(query * Q, void * data)
     int version, len;
     int vals[];
   } * testData = data;
-  bool hasVals = testData->version == 3;
+  ps1_options options = { testData->version };
+  if (testData->version == 3) {
+    options.xDataLen = testData->len;
+    options.xData = testData->vals;
+  }
   path * P = new_path(Q->G, NULL, Q->G->n);
-  int v = PS1(Q->G, P, testData->version, hasVals ? testData->len : 0, hasVals ? testData->vals : NULL);
+  int v = PS1(Q->G, P, options);
   free_path(P);
   return v;
 }

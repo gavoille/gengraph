@@ -86,15 +86,28 @@ void ParseXYArgs(query * Q)
   XY_CONF(box, , (PARAM(bbox.xMax, "w"), PARAM(bbox.yMax, "h")), {
       Q->xy->customBox = true;
     })
-  XY_CONF(seed, XY_SEED, (PARAM(seed.k, "k"), PARAM(power, "p")))
+  XY_CONF(seed, XY_SEED, (PARAM(seed.k, "k"), PARAM(power, "p")), {
+      if (Q->xy->seed.k <= 0) {
+        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "k", GetCurInstrStr().s, Q->xy->seed.k);
+      }
+    })
   XY_CONF(hyper, XY_HYPER, (PARAM(power, "p")))
   XY_CONF(round, , (PARAM(round, "p")), {
       Q->xy->round = min(Q->xy->round, DBL_DIG);
     })
   XY_CONF(mesh, XY_MESH, (PARAM(mesh.w, "w"), PARAM(mesh.h, "h")), {
+      if (Q->xy->mesh.w <= 0) {
+        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "w", GetCurInstrStr().s, Q->xy->mesh.w);
+      } else if (Q->xy->mesh.h <= 0) {
+        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "h", GetCurInstrStr().s, Q->xy->mesh.h);
+      }
       Q->xy->round = 0; // à priori coordonnées entières dans ce cas
     })
-  XY_CONF(ratio, , (PARAM(ratio, "r")))
+  XY_CONF(ratio, , (PARAM(ratio, "r")), {
+      if (Q->xy->ratio <= 0.) {
+        FatalError(GGERR_FLOAT_NEGATIVE_OR_ZERO, "r", GetCurInstrStr().s, Q->xy->ratio);
+      }
+    })
   XY_CONF(polygon, XY_RPOLY, (PARAM(poly, "p")))
   XY_CONF(surface, XY_RPOLY, (), {
       cstring sig = NextArg("s"); // sig = signature
@@ -109,8 +122,9 @@ void ParseXYArgs(query * Q)
           break;
         }
       }
-      int g, v; // g = taille de la signature
+      int g; // taille de la signature
       for (g = 0; sig[g] != '\0'; ++g) {
+        int v;
         if (g >= SURFACEMAX) FatalError(GGERR_INVALID_XY_SURFACE); // trop grand
         else if (sig[g] == 'b') v = 0;  // border
         else if (sig[g] == 'h') v = 1;  // handle

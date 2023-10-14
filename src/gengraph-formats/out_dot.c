@@ -1,7 +1,6 @@
 #include "internal.h"
 #include "color.h"
 #include <gengraph/xy.h>
-#include <gengraph-cli/settings.h>
 
 #include <sys/wait.h>
 #include <unistd.h>
@@ -26,7 +25,7 @@ static double PosAspect(query const * Q)
   if (Q->xy != NULL && Q->xy->customBox) {
     w /= fmin(Q->xy->bbox.xMax - Q->xy->bbox.xMin, Q->xy->bbox.yMax - Q->xy->bbox.yMin);
   }
-  if (SETT.label > 0) w *= 3; // augmente l'aspect si besoin des labels
+  if (FORMAT.label > 0) w *= 3; // augmente l'aspect si besoin des labels
   return w;
 }
 
@@ -84,7 +83,7 @@ static void ClosePipe(void)
 void OutDotInit(query* Q)
 {
   if (VIEW.dot.format!=NULL) PipeDot();
-  if(SETT.header) Header(HEADER_BASE);
+  if(FORMAT.header) Header(HEADER_BASE);
   printf("%sgraph {\n",(Q->directed)?"di":"");
   if(VIEW.caption!=NULL){
     printf("\tgraph [label=\"%s\"];\n",VIEW.caption);
@@ -160,7 +159,7 @@ void OutDotInit(query* Q)
     }
   }
   printf("\tnode [");
-  if(SETT.label<=0) printf("label=\"\", shape=point, "); // sans label centré
+  if(FORMAT.label<=0) printf("label=\"\", shape=point, "); // sans label centré
   printf("height=%.2lf, width=%.2lf];\n",OUT.vSize,OUT.vSize);
   if(streq(VIEW.dot.filter,"neato")) printf("\tedge [len=%.2lf];\n",VIEW.dot.eLen);
   if(VIEW.dot.dirtype) printf("\tedge [dir=%s];\n",VIEW.dot.dirtype);
@@ -176,30 +175,30 @@ void OutDotEnd(query* Q)
     if(OUT.cpt>0) printf("%s\n",OUT.termS); // newline si fini avant la fin de ligne
 
     bool const usePos = Q->xy != NULL && !VIEW.noPos;
-    if(usePos || SETT.label!=0){ // affiche les labels des sommets
+    if(usePos || FORMAT.label!=0){ // affiche les labels des sommets
       // NB: si Q->xy!=NULL, alors Q->xy->pos existe forcément
       double w=PosAspect(Q);
       printf("\n");
-      bool useName = abs(SETT.label) == 1 || (abs(SETT.label) == 3 && Q->xy != NULL);
+      bool useName = abs(FORMAT.label) == 1 || (abs(FORMAT.label) == 3 && Q->xy != NULL);
       for(int y=0;y<GRAPH.NF;y++){
         int x=GRAPH.VF[y]; // le sommet x existe
         printf("%d [",GRAPH.V[x]);
         if(usePos) printf("pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
-        if(usePos && SETT.label!=0) printf(", ");
-        if(SETT.label!=0){
-          printf("%slabel=\"%s\"", (SETT.label<0)? "x": "", useName? VertexName(Q,x,true) : "\\N");
+        if(usePos && FORMAT.label!=0) printf(", ");
+        if(FORMAT.label!=0){
+          printf("%slabel=\"%s\"", (FORMAT.label<0)? "x": "", useName? VertexName(Q,x,true) : "\\N");
         }
         printf("];\n");
       }
-      if (SETT.label!=0){
+      if (FORMAT.label!=0){
         for(int y=0;y<GRAPH.NEXTRA;y++){
           int x=y+GRAPH.NF;
-          printf("%d [%slabel=\"%s\"];\n",x+SETT.shift, (SETT.label<0)? "x": "", useName? VertexName(Q,x,true) : "\\N");
+          printf("%d [%slabel=\"%s\"];\n",x+FORMAT.shift, (FORMAT.label<0)? "x": "", useName? VertexName(Q,x,true) : "\\N");
         }
       }
     }
 
-    if(SETT.vSize==1&&(GRAPH.NF>0)){ // taille en fonction du degré
+    if(FORMAT.vSize==1&&(GRAPH.NF>0)){ // taille en fonction du degré
       struct deg_info info=ScanINC();
       double smin=OUT.vSize,
         alpha=(info.maxDeg==info.minDeg)? 0 : smin*(VSIZEK-1.)/(info.maxDeg-info.minDeg);
@@ -235,6 +234,6 @@ void OutDotEnd(query* Q)
   }
 
   printf("}\n");
-  if(SETT.header) Header(HEADER_EDGES); // affiche les arêtes
+  if(FORMAT.header) Header(HEADER_EDGES); // affiche les arêtes
   if (VIEW.dot.format!=NULL) ClosePipe();
 }

@@ -700,7 +700,8 @@ int wpsl(query* Q)
     free(T);
     free(Z);
     Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
-    return InitXY(Q); // pour les options -xy noise/scale ...
+    InitXY(Q); // pour les options -xy noise/scale ...
+    return 0;
 
   }
 

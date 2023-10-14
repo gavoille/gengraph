@@ -185,6 +185,7 @@ int schlafli(query* Q)
 */
 {
   if (Q->code==QUERY_INIT){
+    // Q->param.i = (int[]){ 5, 8, 2, 3, 6, -1 }; // comme pour Gosset
     ggosset(Q); // calcule rep[0..Q->n[, avec Q->n=56
     struct optim *optim=Q->data;
     int const d=8; // =optim->dimSum

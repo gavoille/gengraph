@@ -1,22 +1,21 @@
 #include "format.h"
 #include <gengraph/algos/algos.h>
-#include <gengraph-cli/settings.h>
 
 
 void PrintGraphList(graph const* G)
 /*
   Affiche le graphe G sous la forme d'une liste d'adjacence. Tient
-  compte de SETT.shift et de SETT.vertex0.
+  compte de FORMAT.shift et de FORMAT.vertex0.
 */
 {
   if(G==NULL){ printf("NULL\n"); return; }
-  int const n=(SETT.vertex0<0)?G->n:SETT.vertex0+1;
+  int const n=(FORMAT.vertex0<0)?G->n:FORMAT.vertex0+1;
   int u,d,i;
 
-  for(u=(SETT.vertex0<0)?0:SETT.vertex0;u<n;u++){
-    printf("%d:",u+SETT.shift);
+  for(u=(FORMAT.vertex0<0)?0:FORMAT.vertex0;u<n;u++){
+    printf("%d:",u+FORMAT.shift);
     for(i=0,d=G->d[u];i<d;i++){
-      printf(" %d",G->L[u][i]+SETT.shift);
+      printf(" %d",G->L[u][i]+FORMAT.shift);
     }
     printf("\n");
   }
@@ -26,7 +25,7 @@ void PrintGraphList(graph const* G)
 void PrintGraphMatrix(graph const* G)
 /*
   Affiche le graphe G sous la forme d'une matrice d'adjacence complète
-  ou triangulaire supérieure (en tenant compte du SETT.format : smatrix ou
+  ou triangulaire supérieure (en tenant compte du FORMAT.format : smatrix ou
   matrix). La complexité en espace est seulement de O(n).
 */
 {
@@ -34,7 +33,7 @@ void PrintGraphMatrix(graph const* G)
   int const n=G->n;
 
   NALLOC0(int,M,n);
-  t=(SETT.format==GG_F_SMATRIX);
+  t=(FORMAT.format==GG_F_SMATRIX);
 
   for(u=z=0;u<n;u++){
     if(t) z=u;
@@ -53,7 +52,7 @@ void PrintGraphMatrix(graph const* G)
 void PrintGraph(graph* G)
 /*
   Affiche un graphe au format standard sous forme compacte.
-  N'affiche rien si le graphe est vide ou si G=NULL. Utilise SETT.width.
+  N'affiche rien si le graphe est vide ou si G=NULL. Utilise FORMAT.width.
   Effet de bord : le graphe est trié par ordre croissant, et donc
   G->sort vrai en sortie.
 */
@@ -79,7 +78,7 @@ void PrintGraph(graph* G)
     if(v<u){ // on n'a pas trouvé v => fin d'un chemin
       if(G->d[u]==0 && (G->sym || isol[u])){ // cas des sommets isolés
         printf(ligne==0? "%d" : " %d",u);
-        if(++ligne==SETT.width){ printf("\n"); ligne=0; }
+        if(++ligne==FORMAT.width){ printf("\n"); ligne=0; }
       }
       if(u==i) ++i;
       u=i;
@@ -88,7 +87,7 @@ void PrintGraph(graph* G)
       if(ligne==0) printf("%d",u);
       else if(u==i) printf(" %d",u); // on affiche la tête
       printf("-%s%d",(G->sym)?"":">",v); // on affiche -v ou ->v
-      if(++ligne==SETT.width){ printf("\n"); ligne=0; }
+      if(++ligne==FORMAT.width){ printf("\n"); ligne=0; }
       if(G->sym && u==v && P[u]<G->d[u] && G->L[u][P[u]]==u) ++P[u]; // boucles en non orienté
       u=v; // on continue avec v
     }

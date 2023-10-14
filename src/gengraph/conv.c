@@ -1,6 +1,5 @@
 #include "conv.h"
 #include "algos/algos.h"
-#include <gengraph-cli/settings.h>
 #include <gengraph-formats/format.h>
 
 
@@ -136,7 +135,7 @@ graph * List2Graph(gdesc_t * L, int flags)
   if (flags & GCONV_USE_GLOBAL_SUBGRAPH) { // sous-graphe défini par (GRAPH.V, GRAPH.NF)
     for (gdesc_t * p = L; p != NULL; p = p->next) {
       if (p->item < GRAPH.extraFirst) {
-        p->item = GRAPH.V[p->item] - SETT.shift;
+        p->item = GRAPH.V[p->item] - FORMAT.shift;
       } else {
         p->item += -GRAPH.extraFirst + GRAPH.NF;
       }

@@ -171,7 +171,7 @@ int cage(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if(k<1) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
+    if(k<1) FatalError(GGERR_INT_IS_ZERO, "k", Q->gName);
     for(int i=0;i<k;i++) if(Q->param.i[i+2]<-n) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     RET_n(n);
 
@@ -309,12 +309,13 @@ int klein(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if((p<1)||(q<1)) FatalError(GGERR_INVALID_PARAMETER);
+    if(p==0 || q==0) FatalError(GGERR_INT_IS_ZERO, p == 0 ? "p" : "q", Q->gName);
     SET_n(p*q);
     free(Q->xy->pos);
     ALLOCZ(Q->xy->pos,Q->n,((point){_i%q,_i/q})); // fixe les coordonnées X et Y
     Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
-    return InitXY(Q); // pour les options -xy noise/scale ...
+    InitXY(Q); // pour les options -xy noise/scale ...
+    return 0;
 
   case QUERY_NAME:;
     int R[]={ Q->i%q, Q->i/q };

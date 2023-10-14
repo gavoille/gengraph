@@ -96,7 +96,8 @@ int graphxyaux(query * Q)
 {
   if (Q->code == QUERY_INIT) {
     SET_n(Q->param.i[0]);
-    return InitXY(Q);
+    InitXY(Q);
+    return 0;
   }
   return 1;
 }

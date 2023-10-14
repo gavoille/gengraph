@@ -26,11 +26,11 @@ static void GenVertices(query const * Q)
 /*
   Remplit le tableau GRAPH.V[i] donnant l'étiquette finale du sommet i et
   supprime certains des Q->n sommets suivant les valeurs Q->delv et Q->delv_n.
-  Utilise aussi SETT.shift. Si Q->permute est vrai GRAPH.V[] est remplit d'une
-  permutation aléatoire de SETT.shift+[0,n[. Si GRAPH.V[i]=-1 cela signifie
+  Utilise aussi FORMAT.shift. Si Q->permute est vrai GRAPH.V[] est remplit d'une
+  permutation aléatoire de FORMAT.shift+[0,n[. Si GRAPH.V[i]=-1 cela signifie
   que i a été supprimé (p). La fonction retourne le nombre final de sommets
   du graphe, c'est-à-dire le nombre d'étiquettes >=0. Si k sommets ont été
-  supprimés, alors les valeurs de GRAPH.V[] sont dans SETT.shift+[0,n-k[.
+  supprimés, alors les valeurs de GRAPH.V[] sont dans FORMAT.shift+[0,n-k[.
 
   Initialise aussi le tableau GRAPH.VF[j], avec j=0...n-k, de sorte que
   GRAPH.VF[j]=i si GRAPH.VF[i] est le j-ème sommet non supprimé. Il est important
@@ -73,11 +73,11 @@ static void GenVertices(query const * Q)
   if (r != n) REALLOC(GRAPH.VF, r);
 
   // si on souhaite les labels d'origine, on ne permute rien
-  if (Q->permute && abs(SETT.label) != 1) Permute(GRAPH.V, n);
+  if (Q->permute && abs(FORMAT.label) != 1) Permute(GRAPH.V, n);
 
-  if (SETT.shift > 0) {
+  if (FORMAT.shift > 0) {
     for (int i = 0; i < r; ++i) {
-      GRAPH.V[GRAPH.VF[i]] += SETT.shift;
+      GRAPH.V[GRAPH.VF[i]] += FORMAT.shift;
     }
   }
 
@@ -238,9 +238,9 @@ static void GeneratorCore(query * Q)
     }
   }
 
-  int initialFormat = SETT.format;
-  if ((Q->genProd & GENPROD_OUTPUT) == 0) SETT.format = GG_F_NO;
-  else if (SETT.format == GG_F_AUTO) SETT.format = GG_F_SIMPLE;
+  int initialFormat = FORMAT.format;
+  if ((Q->genProd & GENPROD_OUTPUT) == 0) FORMAT.format = GG_F_NO;
+  else if (FORMAT.format == GG_F_AUTO) FORMAT.format = GG_F_SIMPLE;
 
   if (Q->xy != NULL && Q->xy->pos == NULL) {
     InitXY(Q); // il faut déterminer les positions
@@ -291,7 +291,7 @@ static void GeneratorCore(query * Q)
   QueryCall(Q, END); // termine la fonction Q->adj()
   Q->adj = NULL;
 
-  SETT.format = initialFormat;
+  FORMAT.format = initialFormat;
 }
 
 

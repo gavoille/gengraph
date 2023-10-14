@@ -70,11 +70,11 @@ enum {
 
 typedef struct {
   int mode; // une des valeurs ci-dessus
-  union {
-    int i;
-    double d;
-    graph * G;
-  } * param; // liste de paramètres ; par ex. CHECK.param[0].i est la valeur du premier paramètre s'il est de type entier
+  struct {
+    int * i; // paramètres entiers
+    double * d; // paramètres flottants
+    graph * G; // graphe paramètre
+  } param;
 
   union {
     cstring s;

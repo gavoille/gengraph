@@ -3,7 +3,6 @@
 #include "../util/math.h"
 #include "../util/sort.h"
 #include "algos.h"
-#include <gengraph-formats/format.h>
 #include <gengraph-cli/settings.h>
 #include <gengraph-cli/check.h>
 #include <gengraph-cli/util.h>
@@ -62,7 +61,7 @@ void RS_Start(cstring nom, cstring type, graph* G)
   free_param_dfs(X);
   if(c!=1) FatalError(GGERR_NOT_CONNECTED_GRAPH); // il doit être connexe
   printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
-  graph_info info=GraphMainInfo(GRAPH.GF);
+  graph_info info=GraphMainInfo(G);
   printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
   printf("- #nodes: %d\n",G->n);
   printf("- #edges: %d\n",G->m); // G->m est a jour

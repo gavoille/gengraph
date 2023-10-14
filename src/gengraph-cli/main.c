@@ -16,10 +16,7 @@
 
 query_stack QSTACK = {};
 
-settings SETT = {
-    .vertex0 = -1,
-    .width = 12,
-  };
+settings SETT = {};
 
 
 extern inline void PopQStackGroup(void);
@@ -66,7 +63,7 @@ int main(int argc, cstring argv[])
   GuessFormat("-");
   if (QSTACK.cur == 1) {
     ExecQuery(QSTACK.stack[QSTACK.cur]);
-  } else if (SETT.format == GG_F_SIMPLE) {
+  } else if (FORMAT.format == GG_F_SIMPLE) {
     QSTACK.grpCur = 0;
     ExecQueriesGroup();
   } else {

@@ -62,7 +62,6 @@ static void ParseRoutingArgs(void)
   }
 
   CheckHelp(2);
-  ALLOC(CHECK.param, 1);
   CHECK.mode = StrPosIn(ARGS.cur, {
       [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
       [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
@@ -70,9 +69,11 @@ static void ParseRoutingArgs(void)
   if (CHECK.mode < 0) {
     FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing", ARGS.cur);
   } else if (CHECK.mode == CHECK_RS_TZRPLG) {
-    NextArg("t", "%lf", &CHECK.param[0].d);
+    ALLOC(CHECK.param.i, 1);
+    NextArg("t", "%lf", &CHECK.param.d[0]);
   } else {
-    NextArg("k", "%d", &CHECK.param[0].i);
+    ALLOC(CHECK.param.d, 1);
+    NextArg("k", "%d", &CHECK.param.i[0]);
   }
   switch (CHECK.mode) {
   case CHECK_RS_CLUSTER:
@@ -101,20 +102,17 @@ static void PutCheckConfig(CheckConfig conf)
 
   CHECK.mode = conf.value;
 
-  ALLOC(CHECK.param, conf.nbInts + conf.nbGraphs);
-  int paramNum = 0;
-  for (int intNum = 0; intNum < conf.nbInts; ++intNum) {
-    NextArg("entier", "%d", &CHECK.param[paramNum].i);
-    ++paramNum;
+  ALLOC(CHECK.param.i, conf.nbInts);
+  for (int paramNum = 0; paramNum < conf.nbInts; ++paramNum) {
+    NextArg("entier", "%d", &CHECK.param.i[paramNum]);
   }
-  for (int graphNum = 0; graphNum < conf.nbGraphs; ++graphNum) {
+  if (conf.nbGraphs >= 1) {
     query * Q = QSTACK.stack[QSTACK.cur];
     GenQueryGraph(Q);
-    CHECK.param[paramNum].G = Q->G;
+    CHECK.param.G = Q->G;
     Q->G = NULL;
     free_query(Q);
     --QSTACK.cur;
-    ++paramNum;
   }
 
   query * Q = QSTACK.stack[QSTACK.cur];
@@ -205,13 +203,13 @@ void ParseCheckArgs(void)
   CHECK_CONF("minor", MINOR, (0, 1))
     // Cas particuliers
   CHECK_CONF("ps1x", PS1x, (1), {
-      if (CHECK.param[0].i < 0) {
+      if (CHECK.param.i[0] < 0) {
         FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "n");
       }
-      REALLOC(CHECK.param, 1 + CHECK.param[0].i * 2);
-      for (int k = 1; k <= CHECK.param[0].i; ++k) {
-        NextArg("u_i", "%d", &CHECK.param[2 * k - 1].i);
-        NextArg("v_i", "%d", &CHECK.param[2 * k].i);
+      REALLOC(CHECK.param.i, 1 + CHECK.param.i[0] * 2);
+      for (int k = 1; k <= CHECK.param.i[0]; ++k) {
+        NextArg("u_i", "%d", &CHECK.param.i[2 * k - 1]);
+        NextArg("v_i", "%d", &CHECK.param.i[2 * k]);
       }
     })
   CHECK_CONF("routing", RS, (.noOutput = true), {

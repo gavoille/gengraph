@@ -67,7 +67,7 @@ query_xy * new_query_xy(void);
 query_xy * clone_query_xy(query_xy const * xy, int n);
 void free_query_xy(query_xy * xy);
 
-int InitXY(query* Q);
+void InitXY(query* Q);
 
 
 #endif

@@ -53,6 +53,12 @@ void Error(int errorCode, ...)
       "nombre de paramètres trop grand pour ``%s``.",
     [GGERR_INT_ABOVE_INT_MAX] =
       "l'entier ne doit pas dépasser ``INT_MAX`` (%s fourni).",
+    [GGERR_INT_IS_ZERO] =
+      "le paramètre ``%s`` de ``%s`` doit être non nul.",
+    [GGERR_INT_NEGATIVE_OR_ZERO] =
+      "le paramètre ``%s`` de ``%s`` doit être strictement positif (``%d`` fourni).",
+    [GGERR_FLOAT_NEGATIVE_OR_ZERO] =
+      "le paramètre ``%s`` de ``%s`` doit être strictement positif (``%lg`` fourni).",
     [GGERR_NONGRAPHICAL_DEGREES_SEQ] =
       "la séquence de degrés n'est pas graphique.",
     [GGERR_VERTEX_NAME_OR_ID_TOO_BIG] =

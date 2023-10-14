@@ -72,10 +72,7 @@ struct query {
   int i, j; // paire/couple de sommets interrogé
 
   // données remises par les fonctions d'adjacence
-  /* TODO : mettre cela dans une structure, et adopter la mode du « query const * ».
-     Deux possibilités : soit la structure est mutable (pointeur vers non constant),
-     soit on a une structure enveloppe.
-  */
+  // TODO : ces champs vont partir avec la refonte du système de requêtes
   int error; // code d'erreur, 0 si tout est ok, >0 sinon
   int n; // nombre de sommets du graphe
   int a; // adjacence : est-ce que i a un arc vers j ?

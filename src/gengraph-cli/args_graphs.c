@@ -205,7 +205,7 @@ alk2Done: ;
   ALLOC(Q->param.i, Q->param.iLen = 2);
   Q->param.i[0] = typeVal;
   Q->param.i[1] = nbAtoms;
-  SETT.label = 1;
+  FORMAT.label = 1;
   return Q;
 }
 

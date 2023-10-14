@@ -54,7 +54,7 @@ void OutHtmlEnd(query* Q)
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
   printf("var V = new vis.DataSet([\n");
   struct { int minDeg; double smin, alpha; } sizeInfo;
-  if(SETT.vSize && GRAPH.NF>0){ // taille en fonction du degré
+  if(FORMAT.vSize && GRAPH.NF>0){ // taille en fonction du degré
     struct deg_info info=ScanINC();
     sizeInfo.minDeg=info.minDeg;
     sizeInfo.smin=OUT.vSize;
@@ -63,7 +63,7 @@ void OutHtmlEnd(query* Q)
   color_data colData=GetColorData();
   for(int y=0;y<GRAPH.NF;y++){
     int u=GRAPH.VF[y];
-    printf("  { id: %d, %s: \"%s\"",u,SETT.label!=0?"label":"title",VertexName(Q,u,true));
+    printf("  { id: %d, %s: \"%s\"",u,FORMAT.label!=0?"label":"title",VertexName(Q,u,true));
     if(colData.nb>0){
       color c=colData.colors[colData.vColIndices[u]];
       printf(", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
@@ -71,7 +71,7 @@ void OutHtmlEnd(query* Q)
     if(usePos){
       printf(", x: %lf, y: %lf, fixed: true", Q->xy->pos[u].x * 1000, Q->xy->pos[u].y * 1000);
     }
-    if(SETT.vSize==1){
+    if(FORMAT.vSize==1){
       double sz=sizeInfo.smin + sizeInfo.alpha*(GRAPH.INC[u]-sizeInfo.minDeg);
       printf(", size: %lf, font: { size: %lf }",sz,sz);
     }
@@ -79,7 +79,7 @@ void OutHtmlEnd(query* Q)
   }
   for(int y=0;y<GRAPH.NEXTRA;y++){
     int u=y+Q->n;
-    printf("  { id: %d, %s: \"%s\" },\n",u,SETT.label!=0?"label":"title",VertexName(Q,u,true));
+    printf("  { id: %d, %s: \"%s\" },\n",u,FORMAT.label!=0?"label":"title",VertexName(Q,u,true));
   }
   free(colData.colors);
   free(colData.vColIndices);
@@ -100,17 +100,39 @@ void OutHtmlEnd(query* Q)
           break;
         }
       }
+      if (has_prefix(lang, "fr") && !isalnum(lang[STRING_LEN("fr")])) {
+        static cstring const visFrStrs[][2] = { // meilleure traduction que celle de la bibliothèque
+            { "edit", "Modifier" },
+            { "del", "Supprimer la sélection" },
+            { "back", "Retour" },
+            { "addNode", "Ajouter un sommet" }, // dans notre cas, on préfère les mots « sommet » et « arête »
+            { "addEdge", "Ajouter une arête" }, // de la théorie des graphes, plutôt que « nœud » et « lien »
+            { "editNode", "Modifier le sommet" },
+            { "editEdge", "Modifier l’arête" },
+            { "addDescription", "Cliquez dans le vide pour ajouter un sommet." },
+            { "edgeDescription", "Cliquez sur un sommet et glissez l’arête jusqu’à un autre sommet pour les connecter." },
+            { "editEdgeDescription", "Cliquez sur un point de contrôle et glissez-le vers un sommet pour y connecter l’arête." },
+            { "createEdgeError", "Les arêtes ne peuvent pas être reliées à des agrégats." },
+            { "deleteClusterError", "Les agrégats ne peuvent pas être supprimés." },
+            { "editClusterError", "Les agrégats ne peuvent pas être supprimés." },
+          };
+        printf("  locales: { fr: {\n");
+        for (int i = 0; i < ARRAY_SIZE(visFrStrs); ++i) {
+          printf("    %s: \"%s\",\n", visFrStrs[i][0], visFrStrs[i][1]);
+        }
+        printf("  } },\n");
+      }
     }
   }
   printf("  interaction: { hover: true, multiselect: true, selectable: true },\n");
   printf("  manipulation: { enabled: true },\n"); // pour l'edition
   printf("  layout: { randomSeed: %u },\n",SETT.seed); // pour un dessin dépendant de la seed de gengraph
   printf("  nodes: {\n");
-  printf("    shape: '%s',\n",(SETT.label>0)?"ellipse":"dot");
+  printf("    shape: '%s',\n",(FORMAT.label>0)?"ellipse":"dot");
   printf("    size: %lf,\n",OUT.vSize);
-  if(SETT.label>0) printf("    font: { size: %lf },\n",OUT.vSize); // « size » n'a aucun effet dans ce cas
+  if(FORMAT.label>0) printf("    font: { size: %lf },\n",OUT.vSize); // « size » n'a aucun effet dans ce cas
   printf("    color: {\n");
-  printf("      border: 'black', background: '%s',\n",(SETT.label>0)?"#dddddd":"black");
+  printf("      border: 'black', background: '%s',\n",(FORMAT.label>0)?"#dddddd":"black");
   printf("      highlight: { border: 'red', background: '#ff7f7f' },\n");
   printf("      hover: { border: 'blue', background: 'lightblue' }\n");
   printf("    }\n");

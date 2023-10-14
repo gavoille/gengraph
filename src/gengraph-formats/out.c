@@ -8,6 +8,11 @@
 
 main_graph_data GRAPH = {};
 
+format_settings FORMAT = {
+    .vertex0 = -1,
+    .width = 12,
+  };
+
 view_settings VIEW = { .vSize = 1., .dot = { .eLen = 1., .filter = "neato" } };
 
 out_info OUT;
@@ -62,23 +67,23 @@ string VertexName(query* Q, int i, bool asLabel)
   Q->name. Par défaut c'est GRAPH.V[i]. Dans le cas où on veut un
   libellé (asLabel), ou au format standard, on affiche le nom donné
   par Q->adj(Q) et QUERY_NAME, ou bien les coordonnées Q->xy->pos
-  suivant le cas (|SETT.label|==3).
+  suivant le cas (|FORMAT.label|==3).
 
   Modifie : Q->i, Q->code, Q->name
 */
 {
-  if (SETT.format == GG_F_SIMPLE) asLabel = true;
+  if (FORMAT.format == GG_F_SIMPLE) asLabel = true;
   if (i < Q->n) { // sommet du graphe initial
     sprintf(Q->name, "%d", GRAPH.V == NULL ? i : GRAPH.V[i]); // par défaut name="GRAPH.V[i]"
     if (asLabel) {
-      if (abs(SETT.label) == 1) {
+      if (abs(FORMAT.label) == 1) {
         Q->i = i; QueryCall(Q, NAME); // éventuellement, ne fait rien
-      } else if (abs(SETT.label) == 3 && Q->xy != NULL) {
+      } else if (abs(FORMAT.label) == 3 && Q->xy != NULL) {
         sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
       }
     }
   } else { // sommet non présent dans le graphe initial (-star...)
-    sprintf(Q->name, asLabel && abs(SETT.label) == 1 ? "+%d" : "%d", i - Q->n + GRAPH.NF + SETT.shift);
+    sprintf(Q->name, asLabel && abs(FORMAT.label) == 1 ? "+%d" : "%d", i - Q->n + GRAPH.NF + FORMAT.shift);
   }
   return Q->name;
 }
@@ -86,9 +91,9 @@ string VertexName(query* Q, int i, bool asLabel)
 
 void Out(query* Q)
 /*
-  Produit la sortie suivant le format SETT.format.
+  Produit la sortie suivant le format FORMAT.format.
 
-  Si SETT.header=1, alors Out() doit se charger d'afficher un en-tête.
+  Si FORMAT.header=1, alors Out() doit se charger d'afficher un en-tête.
 
   Si (Q->genProd & GENPROD_MEM) != 0 alors Out() doit se charger de créer et de remplir la
   liste d'adjacence du graphe GRAPH.GF. Pour cela une liste (type "gdesc_t") est créée et
@@ -107,7 +112,7 @@ void Out(query* Q)
     // initialise la procédure de sortie
     //------------------------------------
 
-    if (SETT.format == GG_F_MATRIX || SETT.format == GG_F_SMATRIX || SETT.format == GG_F_LIST ||
+    if (FORMAT.format == GG_F_MATRIX || FORMAT.format == GG_F_SMATRIX || FORMAT.format == GG_F_LIST ||
           // trois formats et la plupart des cas de vColor requièrent que le graphe soit stocké en mémoire
         COLOR.vColor >= VCOLOR_DEGM || COLOR.list) {
       Q->genProd |= GENPROD_MEM;
@@ -120,9 +125,9 @@ void Out(query* Q)
       GL_next = &GL;
     }
 
-    switch (SETT.format) {
+    switch (FORMAT.format) {
     case GG_F_SIMPLE:
-      if(SETT.header) Header(HEADER_BASE);
+      if(FORMAT.header) Header(HEADER_BASE);
       OUT.termS = "";
       OUT.edgeS = Q->directed ? "->" : "-";
       break;
@@ -148,10 +153,10 @@ void Out(query* Q)
       GRAPH.GF = List2Graph(GL, GCONV_USE_GLOBAL_SUBGRAPH); // initialise GRAPH.GF
     }
 
-    switch(SETT.format){
+    switch(FORMAT.format){
     case GG_F_SIMPLE:
       if(OUT.cpt>0 || GRAPH.NF<=0) printf("\n"); // newline si fini avant la fin de ligne
-      if(SETT.header) Header(HEADER_EDGES);
+      if(FORMAT.header) Header(HEADER_EDGES);
       break;
 
     case GG_F_DOT:
@@ -159,22 +164,22 @@ void Out(query* Q)
       break;
 
     case GG_F_NO:
-      if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
+      if(FORMAT.header) Header(HEADER_BASE | HEADER_EDGES);
       break;
 
     case GG_F_LIST:
-      if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
+      if(FORMAT.header) Header(HEADER_BASE | HEADER_EDGES);
       PrintGraphList(GRAPH.GF);
       break;
 
     case GG_F_MATRIX:
     case GG_F_SMATRIX:
-      if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
+      if(FORMAT.header) Header(HEADER_BASE | HEADER_EDGES);
       PrintGraphMatrix(GRAPH.GF);
       break;
 
     case GG_F_XY:{
-      if(SETT.header) Header(HEADER_BASE | HEADER_EDGES);
+      if(FORMAT.header) Header(HEADER_BASE | HEADER_EDGES);
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 digits
       if(Q->xy==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
       printf("%d\n",GRAPH.NF); // nombre de sommets final
@@ -218,7 +223,7 @@ void Out(query* Q)
       if (COLOR.list) break; // ne rien faire d'autre si "-vcolor list".
     }
 
-    switch (SETT.format) {
+    switch (FORMAT.format) {
     // si format matrix, smatrix, etc., ne rien faire, c'est fait par QUERY_END
 
     case GG_F_SIMPLE:
@@ -229,7 +234,7 @@ void Out(query* Q)
       }
       OUT.last = j; // si i=OUT.last, alors affiche -j ou ->j. Si j<0 alors OUT.last<0
       if (j >= 0) printf("%s%s", OUT.edgeS, VertexName(Q, j, false));
-      if (++OUT.cpt == SETT.width) {
+      if (++OUT.cpt == FORMAT.width) {
         OUT.cpt = 0; OUT.last = -1;
         printf("%s\n", OUT.termS);
       }

@@ -2,7 +2,6 @@
 #include "util/misc.h"
 #include "util/sort.h"
 #include "util/math.h"
-#include <gengraph-formats/format.h>
 
 
 query_xy * new_query_xy(void)
@@ -45,7 +44,7 @@ static rectangle BoundingBox(int n, point const pos[n])
 /* Renvoie la boîte englobante correspondant aux points donnés. */
 {
   if (n <= 0) return (rectangle){};
-  rectangle bbox = { pos[0].x, pos[0].y, pos[1].x, pos[1].y };
+  rectangle bbox = { pos[0].x, pos[0].y, pos[0].x, pos[0].y };
   for (int i = 1; i < n; ++i) {
     bbox.xMin = fmin(bbox.xMin, pos[i].x);
     bbox.yMin = fmin(bbox.yMin, pos[i].y);
@@ -64,13 +63,15 @@ int LoadXY(query_xy* xy)
 {
   FILE *f=stdin;
   int n,i;
+  char c;
   if(!streq(xy->file,"-")) f=fopen(xy->file,"r"); // ouvre en lecture
   if(f==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,xy->file);
+  while(fscanf(f," //%*[^\n]%c",&c)>0);
   i=fscanf(f,"%d",&n); // lit n
   if((n<0)||(i<0)) n=0;
-  ALLOC(xy->pos,n);
+  REALLOC(xy->pos,n);
   for(i=0;(i<n)&&(!feof(f));i++){
-    if(fscanf(f,"//%*[^\n]\n")>0) continue;
+    while(fscanf(f," //%*[^\n]%c",&c)>0);
     if(fscanf(f,"%lf %lf",&xy->pos[i].x,&xy->pos[i].y)<2) break;
   }
   if(i<n) REALLOC(xy->pos,i);
@@ -79,7 +80,7 @@ int LoadXY(query_xy* xy)
 }
 
 
-int InitXY(query* Q)
+void InitXY(query* Q)
 /*
   Initialise le tableau Q->xy->pos suivant les options
   éventuelles de -xy. Aussi, la boîte englobante est écrite
@@ -88,10 +89,17 @@ int InitXY(query* Q)
   Il y a deux étapes :
    1. génération des points xy->pos selon xy->type
    2. application des options : xy->unique...
+
+  TODO : On devrait plutôt exécuter les fonctions -xy directement
+  lors de la lecture de l'instruction, et ne pas stocker les
+  paramètres plus que ça.
 */
 {
   if (Q->xy == NULL) {
     Q->xy = new_query_xy();
+  }
+  if (Q->n <= 0) {
+    return;
   }
 
   query_xy *xy = Q->xy;
@@ -110,9 +118,7 @@ int InitXY(query* Q)
       if(n<Q->n) for(int i=n; i<Q->n; i++) xy->pos[i]=(point){-1.,-1.};
       break;
     }
-    if(xy->ratio<=0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
-    if(Q->n<0) Q->n=0;
-    ALLOC(xy->pos,Q->n);
+    REALLOC(xy->pos,Q->n);
 
     switch(xy->type){ // type de génération des points
 
@@ -130,7 +136,6 @@ int InitXY(query* Q)
     case XY_SEED:{
       // loi puissance autour des graines choisies dans [0,1]
 
-      if(xy->seed.k<=0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
       ALLOC(xy->seed.pos,xy->seed.k);
       point *pos=xy->seed.pos;
       double sx=0,sy=0; // calcule (sx,sy), le barycentre des xy->seed.k graines
@@ -175,7 +180,6 @@ int InitXY(query* Q)
     case XY_MESH:
       // grille de paramètre xy->mesh.w × xy->mesh.h
 
-      if((xy->mesh.w<=0)||(xy->mesh.h<=0)) FatalError(GGERR_INVALID_PARAMETER);
       for(i=0;i<Q->n;i++) xy->pos[i].x=(double)(i%xy->mesh.w),xy->pos[i].y=(double)(i/xy->mesh.w);
       break;
 
@@ -489,6 +493,4 @@ int InitXY(query* Q)
 
   // on (re)calcule les BB
   xy->bbox=BoundingBox(Q->n,xy->pos);
-
-  return 0; // sortie normale
 }
