@@ -1,6 +1,12 @@
 #include "selectors.h"
 
 
+// Bidouille pour prendre soit seulement le premier argument soit les deux en fonction de nb,
+// en écrivant KEEP##nb(a, b)
+#define KEEP1(a, ...) a
+#define KEEP2(a, b, ...) a, b
+
+
 enum {
   SEL_EQ,    // =x
   SEL_LT,    // <x
@@ -9,7 +15,6 @@ enum {
   SEL_GE,    // >=x
   SEL_RANGE, // x-y
   SEL_CONGR, // %x=y
-  SEL_POWER, // x^
 };
 
 typedef struct {
@@ -50,25 +55,22 @@ intsel_t * new_intsel(cstring desc)
     int const compLen = compNum + 1 == sel->nb ? strlen(compDesc) : strchr(compDesc, ',') - compDesc;
     int subPos;
     bool noMatch = false;
-    #define TEST(format, type_, vals, ...) \
-      else if (sscanf(compDesc, " " format " %n", va_args(vals), &subPos) == ARRAY_SIZE((int *[]){ va_args(vals) }) && \
+    #define TEST(format, nbVals, type_, ...) \
+      else if (sscanf(compDesc, " " format " %n", KEEP##nbVals(&vals[0], &vals[1]), &subPos) == nbVals && \
           subPos == compLen) { \
         comp->type = SEL_##type_; \
         __VA_ARGS__ \
       }
-    #define TEST1(format, type, ...) TEST(format, type, (&vals[0]), __VA_ARGS__)
-    #define TEST2(format, type, ...) TEST(format, type, (&vals[0], &vals[1]), __VA_ARGS__)
     if (false);
-    TEST1("%d", EQ)
-    TEST1("=%d", EQ)
-    TEST1("<%d", LT)
-    TEST1(">%d", GT)
-    TEST1("<=%d", LE)
-    TEST1(">=%d", GE)
-    TEST2("%d -%d", RANGE)
-    TEST2("%%%d=%d", CONGR, { if (vals[0] != 0) vals[1] = (vals[1] % vals[0] + vals[0]) % vals[0]; })
-    TEST1("%%%d", CONGR, { vals[1] = 0; })
-    TEST1("%d^", POWER)
+    TEST("%d", 1, EQ)
+    TEST("=%d", 1, EQ)
+    TEST("<%d", 1, LT)
+    TEST(">%d", 1, GT)
+    TEST("<=%d", 1, LE)
+    TEST(">=%d", 1, GE)
+    TEST("%d -%d", 2, RANGE)
+    TEST("%%%d=%d", 2, CONGR, { if (vals[0] != 0) vals[1] = (vals[1] % vals[0] + vals[0]) % vals[0]; })
+    TEST("%%%d", 1, CONGR, { vals[1] = 0; })
     else noMatch = true;
     if (noMatch || (comp->type == SEL_CONGR && vals[0] == 0)) {
       char compDesc2[compLen + 1];
@@ -76,8 +78,6 @@ intsel_t * new_intsel(cstring desc)
       FatalError(GGERR_INVALID_INTSEL_COMP, compNum + 1, compDesc2);
     }
     #undef TEST
-    #undef TEST1
-    #undef TEST2
     pos += subPos + 1;
   }
   return sel;
@@ -105,7 +105,6 @@ bool IntSelMatch(intsel_t const * sel, int nb)
     MATCH(GE, nb >= vals[0])
     MATCH(RANGE, vals[0] <= nb && nb <= vals[1])
     MATCH(CONGR, nb % vals[0] == vals[1])
-    MATCH(POWER, (nb & (nb - 1)) == 0 && nb != 0)
     #undef MATCH
     }
   }
@@ -128,15 +127,14 @@ cmd_string IntSelDesc(intsel_t const * sel)
     intsel_comp_t const * comp = &sel->comp[compNum];
     int const * vals = comp->vals;
     switch (comp->type) {
-    #define CASE(type, format) case SEL_##type: str += sprintf(str, format, vals[0], vals[1]); break;
-    CASE(EQ, "=%d")
-    CASE(LT, "<%d")
-    CASE(GT, ">%d")
-    CASE(LE, "<=%d")
-    CASE(GE, ">=%d")
-    CASE(RANGE, "%d-%d")
-    CASE(CONGR, vals[1] == 0 ? "%%%d" : "%%%d=%d")
-    CASE(POWER, "%d^")
+    #define CASE(type, format, nbVals) case SEL_##type: str += sprintf(str, format, KEEP##nbVals(vals[0], vals[1])); break;
+    CASE(EQ, "=%d", 1)
+    CASE(LT, "<%d", 1)
+    CASE(GT, ">%d", 1)
+    CASE(LE, "<=%d", 1)
+    CASE(GE, ">=%d", 1)
+    CASE(RANGE, "%d-%d", 2)
+    CASE(CONGR, vals[1] == 0 ? "%%%d" : "%%%d=%d", 2)
     #undef CASE
     }
   }

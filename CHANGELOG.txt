@@ -523,7 +523,7 @@ HISTORIQUE
         [[``-prop clique``]].
       • Les « intervalles » de ``-test`` sont maintenant appelés
         « sélecteurs ». Le code ``+`` est suggéré à la place de ``t``, et les
-        nouveaux codes ``%x``, ``%x=y`` et ``x^`` ont été ajoutés.
+        nouveaux codes ``%x`` et ``%x=y`` ont été ajoutés.
 
       Options diverses :
       • Nouvelles options : [[``-chrono``]], [[``-chrono-reset``]],

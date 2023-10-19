@@ -1894,7 +1894,6 @@ OPTIONS
             • ``x-y``      →  dans l'intervalle [x ; y]
             • ``%x``       →  divisible par x
             • ``%x=y``     →  congru à y modulo x
-            • ``x^``       →  égal à une puissance de x
 
          Ex : gengraph … *'*[[-test order]] '5,7-13,>100'*'* -filter
               gengraph … *'*-test order 5-10*'* -filter @1 \
