@@ -46,10 +46,10 @@ static rectangle BoundingBox(int n, point const pos[n])
   if (n <= 0) return (rectangle){};
   rectangle bbox = { pos[0].x, pos[0].y, pos[0].x, pos[0].y };
   for (int i = 1; i < n; ++i) {
-    bbox.xMin = fmin(bbox.xMin, pos[i].x);
-    bbox.yMin = fmin(bbox.yMin, pos[i].y);
-    bbox.xMax = fmax(bbox.xMax, pos[i].x);
-    bbox.yMax = fmax(bbox.yMax, pos[i].y);
+    bbox.xMin = min(bbox.xMin, pos[i].x);
+    bbox.yMin = min(bbox.yMin, pos[i].y);
+    bbox.xMax = max(bbox.xMax, pos[i].x);
+    bbox.yMax = max(bbox.yMax, pos[i].y);
   }
   return bbox;
 }
@@ -373,8 +373,8 @@ void InitXY(query* Q)
             if((b1*x>0)&&(a1*y>0)){ // si même sens, on modifie sx ou sy
               DEBUG(printf("sx=%lf sy=%lf -> ",sx,sy););
               h=hypot(x,y);
-              if(t) sy=fmin(sy,h); // t=-1 ou +1
-              else sx=fmax(sx,h);  // t=0
+              if(t) sy=min(sy,h); // t=-1 ou +1
+              else sx=max(sx,h);  // t=0
               DEBUG(printf("sx=%lf sy=%lf h=%lf t=%d\n",sx,sy,h,t););
             }
           }

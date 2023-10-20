@@ -1,7 +1,7 @@
 /*
  * Graph Generator  –  © Cyril Gavoille
  *
- * https://dept-info.labri.fr/~gavoille/ – https://gitub.u-bordeaux.fr/sylchiron/gengraph
+ * https://dept-info.labri.fr/~gavoille/ – https://gitub.u-bordeaux.fr/cygavoil/gengraph
  *
  */
 

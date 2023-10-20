@@ -102,12 +102,11 @@ HISTORIQUE
 
    v2.1, octobre 2010 :
       • Nouvelles options :
-        ``[[-check]] degenerate/gcolor/edge/dfs/ps1/paths/paths2/iso/sub/minor/isub``,
+        ``[[-check]] degenerate/gcolor/edge/dfs/ps1/paths/paths2/minor/isub``,
         ``[[-filter]] minor/sub/iso/vertex/edge/degenerate/ps1``,
         ``-filter degmax/degmin/deg/gcolor/component/radius/girth/diameter``,
         ``-filter cut-vertex/biconnected/isub/all/minor-inv/isub-inv/sub-inv``.
-      • Suppression de ``-algo iso/sub`` : l'option ``-algo`` est réservée à la
-        mise au point de ``-check``.
+      • Renommage de ``-algo iso/sub`` en ``-check iso/isub``.
       • Extension de [[``-label <b>``]] à b=2 qui force l'affiche des noms
         sous forme d'entiers, même avec [[``-permute``]].
       • Correction d'un bug pour ''house'' (qui ne marchait pas).
@@ -493,33 +492,33 @@ HISTORIQUE
       • Ajout du graphe ''triangle'' et du synonyme ''complete (= clique)''.
       • Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]], contenant
         ''accessible*'', ''cc*+'', ''del-e*'', ''half*'', ''line-graph*'',
-        ''maincc*'', ''not*'', ''not-wl*'', ''transpose*'', ''sum*'',
-        ''union*'' et ''v-union*''. Ils sont destinés à remplacer les options
-        [[``-not``]], [[``-dele``]] et cie.
+        ''maincc*'', ''not*'', ''not-wl*'', ''transpose*'', ''union*'',
+        ''union-d*'' et ''union-v*''. Ils sont destinés à remplacer les
+        options [[``-not``]], [[``-dele``]] et cie.
       • Ajout de variantes [[``-fast``]] pour les graphes ''ring'', ''grid''
         et ''rpartite''.
 
       Algorithmes :
-      • Nouvelles options : [[``-algo``]],  [[``-extract``]],
+      • Nouvelles options : [[``-op``]],  [[``-extract``]],
         [[``-extract-all``]],  [[``-print-prop``]], [[``-print-test``]],
         [[``-prop``]], [[``-sort[-inv]``]], [[``-test``]], [[``-while``]].
       • L'option [[``-filter``]] est modifiée pour utiliser et affecter la
         nouvelle pile, et reposer sur les options génériques [[``-test``]]
         et [[``-prop``]]. Elle ne permet plus d'afficher les valeurs, ce qui
         est maintenant le rôle de l'option [[``-print-prop``]].
-      • [[``-algo simplify``]], [[``-algo maincc``]], [[``-algo subdiv``]] et
-        [[``-algo prune``]] supplantent les options de [[``-check``]] du même
+      • [[``-op simplify``]], [[``-op maincc``]], [[``-op subdiv``]] et
+        [[``-op prune``]] supplantent les options de [[``-check``]] du même
         nom pour plus de fonctionnalités (il demeure possible de les utiliser
         avec ``-check``).
       • [[``-variant <v>``]] n'affecte plus que les fonctions d'adjacence des
         classes de graphes. Pour les algorithmes, il faut utiliser les
-        écritures ``-algo variant <v>`` et ``-check variant <v>``.
+        écritures ``-op variant <v>`` et ``-check variant <v>``.
       • Les options ``-check`` qui prenaient un fichier de graphe en
         paramètre (``-check iso/sub/isub/minor``) tirent maintenant ce
         dernier de la pile.
       • ``-check radius/diameter/girth`` deviennent des synonymes de la
         combinaison ``-prop ... -print-prop -output -`` équivalente.
-      • Nouveaux algorithmes : [[``-algo linegraph``]], [[``-check clique``]],
+      • Nouveaux algorithmes : [[``-op linegraph``]], [[``-check clique``]],
         [[``-prop clique``]].
       • Les « intervalles » de ``-test`` sont maintenant appelés
         « sélecteurs ». Le code ``+`` est suggéré à la place de ``t``, et les
@@ -534,15 +533,15 @@ HISTORIQUE
         [[``-xy-as-default``]].
       • Restauration des options [[``-star``]] et [[``-apex``]] désactivées
         depuis la [[v4.5]].
-      • Suppression de l'option ``-shift`` (rendue obsolète par ''sum*'' et
-        ``-output-sum``).
+      • Suppression de l'option ``-shift`` (rendue obsolète par ''union-d*'' et
+        ``-output-union-d``).
       • Les options ``[[-xy]] vsize/grid/zero`` sont maintenant des options de
-        [[``-view``]], et ``-pos`` est remplacé par [[``-view nopos``]].
+        [[``-view``]], et ``-pos`` est remplacé par [[``-view pos``]].
 
       Formats :
       • Nouvelles options : ``[[-format]] auto``, [[``-output``]],
-        [[``-output-group``]], [[``-output-sum``]], [[``-view border``]],
-        [[``-view disable``]], [[``-visu-as``]].
+        [[``-output-group``]], [[``-output-union-d``]], [[``-view border``]],
+        [[``-view no``]], [[``-visu-as``]].
       • ''load'' lit maintenant correctement tous les graphes sur l'entrée
         standard. De plus, le nouveau graphe ''load-str'' permet de charger
         un graphe depuis sa description au format simple donnée directement

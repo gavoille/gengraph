@@ -117,7 +117,7 @@ static void PutCheckConfig(CheckConfig conf)
 
   query * Q = QSTACK.stack[QSTACK.cur];
   Q->genProd |= GENPROD_MEM;
-  if (conf.noOutput || conf.value > CHECK_ALGO_SEPARATOR) {
+  if (conf.noOutput || conf.value > CHECK_OP_SEPARATOR) {
     Q->genProd &= ~GENPROD_OUTPUT;
   }
 }
@@ -125,7 +125,7 @@ static void PutCheckConfig(CheckConfig conf)
 
 void ParseCheckArgs(void)
 {
-  NextArg("mode"); // va sur le paramètre juste après -check ou -algo
+  NextArg("mode"); // va sur le paramètre juste après -check ou -op
 
   if (streq(ARGS.cur, "variant")) {
     CHECK.variant.s = NextArg("v");
@@ -147,7 +147,7 @@ void ParseCheckArgs(void)
 
   if (false);
 
-  // -check ou -algo
+  // -check ou -op
     // Pas de paramètre
   CHECK_CONF("simplify", SIMPLIFY, ())
   CHECK_CONF("maincc", MAINCC, ())
@@ -240,7 +240,7 @@ void ParseCheckArgs(void)
 
 
 query * ExecCheckAndGetGraph(query * Q)
-/* Pour -algo : récupère et renvoie le graphe généré. */
+/* Pour -op : récupère et renvoie le graphe généré. */
 {
   query Qcopy = *Q;
   ExecQuery(Q);

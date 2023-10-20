@@ -31,7 +31,7 @@ static void ParseArgs_Option(void)
         }
         --QSTACK.cur;
       }
-    } CASE_ARG("-algo") {
+    } CASE_ARG("-op") {
       ParseCheckArgs();
       if (hasGraph) {
         QSTACK.stack[QSTACK.cur] = ExecCheckAndGetGraph(QSTACK.stack[QSTACK.cur]);

@@ -17,7 +17,7 @@ int gabriel(query* Q)
     point const *pos=Q->xy->pos;
     double const xc=(pos[Q->i].x+pos[Q->j].x)/2,
       yc=(pos[Q->i].y+pos[Q->j].y)/2,
-      r=fmin(Norme_dxy(Q->xy,fabs(xc-pos[Q->i].x),fabs(yc-pos[Q->i].y)),
+      r=min(Norme_dxy(Q->xy,fabs(xc-pos[Q->i].x),fabs(yc-pos[Q->i].y)),
                         Norme_dxy(Q->xy,fabs(xc-pos[Q->j].x),fabs(yc-pos[Q->j].y)));
     /*
       r=dist(c,i)=rayon du disque centré au milieu de i-j. Attention !
@@ -424,7 +424,7 @@ int sgabriel(query* Q)
         dz=dmax; // dz=distance entre le meilleur z et m
         do{
           d=surface_geodesic(m,pz,cz);
-          if(d>=0) dz=fmin(dz,d); // met à jour la distance
+          if(d>=0) dz=min(dz,d); // met à jour la distance
         }while(surface_next(Q->xy,cz));
         if(dz<r) break; // pz est dans le disque -> on sort du for(z=...) avec z<n
       }

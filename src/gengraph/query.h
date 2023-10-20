@@ -93,7 +93,7 @@ enum {
 // Produits de la génération
 enum {
   GENPROD_OUTPUT = 1, // valeur par défaut : écriture du graphe sur la sortie
-  GENPROD_MEM = 2,    // stockage du graphe en mémoire, dans Q->G (notamment pour -check, -algo et -gen)
+  GENPROD_MEM = 2,    // stockage du graphe en mémoire, dans Q->G (notamment pour -check, -op et -gen)
 };
 
 // Codes de requête donnés aux fonctions d'adjacence ainsi qu'à Out()

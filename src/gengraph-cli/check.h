@@ -7,8 +7,8 @@
 
 
 /*
-  Codes pour les algorithmes via les options -check et -algo, enregistrés dans CHECK.mode.
-  L'option historique est -check, on souhaite qu'-algo lui succède autant que possible.
+  Codes pour les algorithmes via les options -check et -op, enregistrés dans CHECK.mode.
+  L'option historique est -check, on souhaite qu'-op lui succède autant que possible.
 */
 enum {
   CHECK_NONE,
@@ -48,9 +48,9 @@ enum {
     CHECK_RS_BC,
     CHECK_RS_HDLBR,
 
-  CHECK_ALGO_SEPARATOR,
+  CHECK_OP_SEPARATOR,
 
-  // -algo
+  // -op
   CHECK_SIMPLIFY,
   CHECK_MAINCC,
   CHECK_SUBDIV,
@@ -84,7 +84,7 @@ typedef struct {
   int hash; // fonction de hachage par défaut pour le routage
 
   int resultType;
-  graph * G; // graphe résultant de l'algorithme (-algo)
+  graph * G; // graphe résultant de l'algorithme (-op)
 } check_info;
 
 extern check_info CHECK;

@@ -91,7 +91,7 @@
   il vaut mieux utiliser NALLOC2B(), ou ALLOC() sur un simple pointeur
   que l'on convertit en pointeur sur tableaux.
 */
-#define ALLOC2(T, n, s) ((void)(T = Malloc2Checked(NULL, n, s, sizeof(**T), alignof(typeof(**T)))))
+#define ALLOC2(T, n, s) ((void)(T = Malloc2Checked(n, s, sizeof(**T), alignof(typeof(**T)))))
 
 /*
   Comme ALLOC2(T, n, s) mais initialise en plus le tableau avec le terme
@@ -138,8 +138,10 @@ inline int imin(int x, int y) { return x < y ? x : y; }
 inline int imax(int x, int y) { return x > y ? x : y; }
 inline long lmin(long x, long y) { return x < y ? x : y; }
 inline long lmax(long x, long y) { return x > y ? x : y; }
-#define min(x, y) _Generic((x) + (y), int: imin, long: lmin)(x, y)
-#define max(x, y) _Generic((x) + (y), int: imax, long: lmax)(x, y)
+inline double our_fmin(double x, double y) { return x < y ? x : y; } // les fonctions fmin/fmax de math.h ne sont pas « inline »
+inline double our_fmax(double x, double y) { return x < y ? x : y; }
+#define min(x, y) _Generic((x) + (y), int: imin, long: lmin, double: our_fmin)(x, y)
+#define max(x, y) _Generic((x) + (y), int: imax, long: lmax, double: our_fmax)(x, y)
 
 // Utilisé par ALLOC() et cie
 inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz)
@@ -161,7 +163,7 @@ inline void * CallocChecked(size_t nMemb, size_t membSz)
   if (buf == NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   return buf;
 }
-void * Malloc2Checked(void * * buf, size_t dim1, size_t dim2, size_t membSz, size_t align);
+void * Malloc2Checked(size_t dim1, size_t dim2, size_t membSz, size_t align);
 void Free2(void * * buf, size_t dim1);
 
 int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs]);

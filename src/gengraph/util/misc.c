@@ -7,13 +7,16 @@ extern inline int imin(int x, int y);
 extern inline int imax(int x, int y);
 extern inline long lmin(long x, long y);
 extern inline long lmax(long x, long y);
+extern inline double our_fmin(double x, double y);
+extern inline double our_fmax(double x, double y);
 
 extern inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz);
 extern inline void * CallocChecked(size_t nMemb, size_t membSz);
 
-void * Malloc2Checked(void * * buf, size_t dim1, size_t dim2, size_t membSz, size_t align)
+void * Malloc2Checked(size_t dim1, size_t dim2, size_t membSz, size_t align)
 /*
-  Utilisé par ALLOC2().
+  Utilisé par ALLOC2(). Alloue une matrice carrée déclarée ainsi :
+    type * * buf;
 
   Si dim1*sizeof(*buf) n'est pas un multiple d'align (qui doit valoir
   alignof(typeof(**buf))), on décale la première adresse *buf pour
@@ -26,13 +29,13 @@ void * Malloc2Checked(void * * buf, size_t dim1, size_t dim2, size_t membSz, siz
 */
 {
   if (dim1 == 0 || dim2 == 0 || membSz == 0) return NULL;
-  size_t const over = (dim1 * sizeof(*buf)) % align,
+  size_t const over = (dim1 * sizeof(void *)) % align,
     pad = over != 0 ? align - over : 0;
-  if ((INTPTR_MAX - pad) / dim1 < sizeof(*buf) || INTPTR_MAX / dim2 < membSz) FatalError(GGERR_NOT_ENOUGH_MEMORY);
-  size_t const beg = dim1 * sizeof(*buf) + pad,
+  if ((INTPTR_MAX - pad) / dim1 < sizeof(void *) || INTPTR_MAX / dim2 < membSz) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  size_t const beg = dim1 * sizeof(void *) + pad,
     rowSz = dim2 * membSz;
   if ((INTPTR_MAX - beg) / dim1 < rowSz) FatalError(GGERR_NOT_ENOUGH_MEMORY);
-  buf = malloc(beg + dim1 * rowSz);
+  void * * buf = malloc(beg + dim1 * rowSz);
   if (buf == NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   char * ptr = (char *)buf + beg;
   for (int i = 0; i < dim1; ++i) {

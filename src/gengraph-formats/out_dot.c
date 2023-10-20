@@ -23,7 +23,7 @@ static double PosAspect(query const * Q)
 {
   double w = C32 * sqrt(Q->n); // la largeur est en sqrt(n)
   if (Q->xy != NULL && Q->xy->customBox) {
-    w /= fmin(Q->xy->bbox.xMax - Q->xy->bbox.xMin, Q->xy->bbox.yMax - Q->xy->bbox.yMin);
+    w /= min(Q->xy->bbox.xMax - Q->xy->bbox.xMin, Q->xy->bbox.yMax - Q->xy->bbox.yMin);
   }
   if (FORMAT.label > 0) w *= 3; // augmente l'aspect si besoin des labels
   return w;
@@ -95,7 +95,7 @@ void OutDotInit(query* Q)
     char dotscale_buf[20];
     if(streq(VIEW.dot.scale,"auto")){
       if(usePos) {
-        double maxDim=fmax(Q->xy->bbox.xMax-Q->xy->bbox.xMin,Q->xy->bbox.yMax-Q->xy->bbox.yMin);
+        double maxDim=max(Q->xy->bbox.xMax-Q->xy->bbox.xMin,Q->xy->bbox.yMax-Q->xy->bbox.yMin);
         sprintf(dotscale_buf,"%g",1./(1.+maxDim));
       }
       else sprintf(dotscale_buf,"%g",1./(1+trunc(sqrt(Q->n))));

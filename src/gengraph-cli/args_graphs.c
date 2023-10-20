@@ -688,9 +688,9 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(accessible, (PARAMS_USERINTS, .nbQueries = 1))
   GRAPH_CONF(maincc, (.nbQueries = 1))
   GRAPH_ALIAS(line-graph, linegraph, (.nbQueries = 1))
-  GRAPH_CONF(sum, (PARAMS_GROUP))
   GRAPH_CONF(union, (PARAMS_GROUP))
-  GRAPH_ALIAS(v-union, v_union, (PARAMS_GROUP))
+  GRAPH_ALIAS(union-d, union_d, (PARAMS_GROUP))
+  GRAPH_ALIAS(union-v, union_v, (PARAMS_GROUP))
 
   // Groupes de graphes
   #undef GRAPH_FORMAT

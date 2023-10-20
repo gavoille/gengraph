@@ -66,7 +66,7 @@ bool ParseOutputSettingsOptions(void)
     NextArg("option");
     CheckHelp(1);
     bool enable = true;
-    if (streq(ARGS.cur, "disable")) {
+    if (streq(ARGS.cur, "no")) {
       enable = false;
       NextArg("option");
       CheckHelp(1);
@@ -78,8 +78,8 @@ bool ParseOutputSettingsOptions(void)
       } else {
         VIEW.vSize = 1.;
       }
-    } CASE_ARG("nopos") {
-      VIEW.noPos = enable;
+    } CASE_ARG("pos") {
+      VIEW.noPos = !enable;
     } CASE_ARG("grid") {
       if (enable) {
         NextArg("p", "%d", &VIEW.grid);

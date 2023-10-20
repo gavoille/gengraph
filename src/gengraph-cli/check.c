@@ -60,7 +60,7 @@ void Check(query const* Q)
 
   switch(CHECK.mode){
 
-  /* supportés par -algo */
+  /* supportés par -op */
 
   case CHECK_SIMPLIFY:
     CHECK.G = SimplifiedGraph(GRAPH.GF, Q->loop != 0);
@@ -94,7 +94,7 @@ void Check(query const* Q)
     if (CHECK.G == NULL) CHECK.G = new_graph(0);
     break;
 
-  /* non supportés par -algo */
+  /* non supportés par -op */
 
   case CHECK_BFS:{
     param_bfs *p=bfs(GRAPH.GF,CHECK.param.i[0],NULL);

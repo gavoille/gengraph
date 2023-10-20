@@ -1,5 +1,5 @@
 BINDIR := _build
-SRC := $(shell find src/ -name '*.c' | sort)
+SRC := $(shell find src -name '*.c' | sort)
 SRCSUBDIRS := $(shell cd src/ && find * -type d)
 CLIH_SRC := $(wildcard src/clih/*.c)
 MANUAL := MANUAL.txt CHANGELOG.txt
@@ -106,11 +106,12 @@ include $(wildcard $(DEPFILES))
 .SECONDEXPANSION:
 
 $(OBJDIR)/obj-start: | $(OBJDIR)/
+	mkdir -p $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/)
 	echo 'Compilation command is: $(COMPILE.c) -o $(OBJDIR)/**.o '$(call DEPFLAGS,**)' $(OBJDIR)/**.o'
 	touch $@
 .INTERMEDIATE: $(OBJDIR)/obj-start
 
-$(OBJDIR)/%.o: src/%.c $(DEPPROG)
+$(OBJDIR)/%.o: src/%.c $(DEPPROG) | $(OBJDIR)/obj-start
 	echo 'Compiling $<...'
 	$(COMPILE.c) $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
 

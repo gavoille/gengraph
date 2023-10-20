@@ -158,7 +158,7 @@ adjacency_t
 adjacency_t
   graphop_not, graphop_not_wl, graphop_del_e, graphop_half, graphop_transpose, graphop_linegraph,
   graphop_accessible, graphop_maincc, graphgroup_cc,
-  graphop_sum, graphop_union, graphop_v_union;
+  graphop_union, graphop_union_d, graphop_union_v;
 
 
 #endif

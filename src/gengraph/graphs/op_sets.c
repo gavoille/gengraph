@@ -2,93 +2,6 @@
 #include "../algos/algos.h"
 
 
-int graphop_sum(query * Q)
-{
-  struct optim {
-    int Qnum, firstI; // numéro de la requête en cours, numéro de son premier sommet
-  };
-
-  switch (Q->code) {
-  case QUERY_INIT: {
-    if (graphopaux(Q) != 0) return 1;
-    Q->n = 0;
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      Q->n += Q->param.Q[Qnum]->n;
-    }
-    INIT_OPTIM();
-    return 0;
-  }
-
-  case QUERY_ADJ:
-  case QUERY_NAME: {
-    struct optim * optim = Q->data;
-    int Qnum = optim->Qnum, firstI = optim->firstI, lastI;
-    if (firstI > Q->i) Qnum = firstI = 0; // si vrai, l'optimisation est inefficace
-    while ((lastI = firstI + Q->param.Q[Qnum]->n) <= Q->i) { // cherche la requête de Q->i
-      firstI = lastI;
-      ++Qnum;
-    }
-    *optim = (struct optim){ Qnum, firstI };
-    query * subQ = Q->param.Q[Qnum];
-
-    if (Q->code == QUERY_ADJ) {
-      if (firstI <= Q->j && Q->j < lastI) { // Q->j est dans la même requête
-        subQ->i = Q->i - firstI, subQ->j = Q->j - firstI;
-        QueryCall(subQ, ADJ);
-        RET_a(subQ->a);
-      }
-      RET_a(0);
-
-    } else { // QUERY_NAME
-      subQ->i = Q->i - firstI;
-      if (QueryCall(subQ, NAME) == 0) {
-        strcpy(Q->name, subQ->name);
-        return 0;
-      }
-      return 1;
-    }
-  }
-
-  case QUERY_GRAPH: {
-    Q->G = new_graph(Q->n);
-    Q->G->sym = false;
-    int i = 0; // numéro de sommet dans le graphe final
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      query * subQ = Q->param.Q[Qnum];
-      QueryCall(subQ, GRAPH);
-      if (subQ->G == NULL) {
-        free_graph(Q->G), Q->G = NULL;
-        return 1;
-      }
-      bool half = subQ->G->sym && !Q->directed;
-      int firstI = i;
-      for (int subI = 0; subI < subQ->n; ++subI) {
-        int d = subQ->G->d[subI];
-        Q->G->d[i] = 0;
-        ALLOC(Q->G->L[i], d);
-        bool oddLoop = false;
-        for (int a = 0; a < subQ->G->d[subI]; ++a) {
-          int subJ = subQ->G->L[subI][a];
-          if (!half || subI < subJ || (subI == subJ && (oddLoop = !oddLoop))) {
-            AddArc(Q->G, i, subJ + firstI);
-          }
-        }
-        if (half) REALLOC(Q->G->L[i], Q->G->d[i]);
-        ++i;
-      }
-      free_graph(subQ->G), subQ->G = NULL;
-    }
-    return 0;
-  }
-
-  case QUERY_END:
-    return graphopaux(Q);
-  }
-
-  return 1;
-}
-
-
 int graphop_union(query * Q)
 {
   switch (Q->code) {
@@ -192,7 +105,94 @@ int graphop_union(query * Q)
 }
 
 
-int graphop_v_union(query * Q)
+int graphop_union_d(query * Q)
+{
+  struct optim {
+    int Qnum, firstI; // numéro de la requête en cours, numéro de son premier sommet
+  };
+
+  switch (Q->code) {
+  case QUERY_INIT: {
+    if (graphopaux(Q) != 0) return 1;
+    Q->n = 0;
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      Q->n += Q->param.Q[Qnum]->n;
+    }
+    INIT_OPTIM();
+    return 0;
+  }
+
+  case QUERY_ADJ:
+  case QUERY_NAME: {
+    struct optim * optim = Q->data;
+    int Qnum = optim->Qnum, firstI = optim->firstI, lastI;
+    if (firstI > Q->i) Qnum = firstI = 0; // si vrai, l'optimisation est inefficace
+    while ((lastI = firstI + Q->param.Q[Qnum]->n) <= Q->i) { // cherche la requête de Q->i
+      firstI = lastI;
+      ++Qnum;
+    }
+    *optim = (struct optim){ Qnum, firstI };
+    query * subQ = Q->param.Q[Qnum];
+
+    if (Q->code == QUERY_ADJ) {
+      if (firstI <= Q->j && Q->j < lastI) { // Q->j est dans la même requête
+        subQ->i = Q->i - firstI, subQ->j = Q->j - firstI;
+        QueryCall(subQ, ADJ);
+        RET_a(subQ->a);
+      }
+      RET_a(0);
+
+    } else { // QUERY_NAME
+      subQ->i = Q->i - firstI;
+      if (QueryCall(subQ, NAME) == 0) {
+        strcpy(Q->name, subQ->name);
+        return 0;
+      }
+      return 1;
+    }
+  }
+
+  case QUERY_GRAPH: {
+    Q->G = new_graph(Q->n);
+    Q->G->sym = false;
+    int i = 0; // numéro de sommet dans le graphe final
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
+      QueryCall(subQ, GRAPH);
+      if (subQ->G == NULL) {
+        free_graph(Q->G), Q->G = NULL;
+        return 1;
+      }
+      bool half = subQ->G->sym && !Q->directed;
+      int firstI = i;
+      for (int subI = 0; subI < subQ->n; ++subI) {
+        int d = subQ->G->d[subI];
+        Q->G->d[i] = 0;
+        ALLOC(Q->G->L[i], d);
+        bool oddLoop = false;
+        for (int a = 0; a < subQ->G->d[subI]; ++a) {
+          int subJ = subQ->G->L[subI][a];
+          if (!half || subI < subJ || (subI == subJ && (oddLoop = !oddLoop))) {
+            AddArc(Q->G, i, subJ + firstI);
+          }
+        }
+        if (half) REALLOC(Q->G->L[i], Q->G->d[i]);
+        ++i;
+      }
+      free_graph(subQ->G), subQ->G = NULL;
+    }
+    return 0;
+  }
+
+  case QUERY_END:
+    return graphopaux(Q);
+  }
+
+  return 1;
+}
+
+
+int graphop_union_v(query * Q)
 {
   if (Q->code == QUERY_GRAPH) {
     Q->G = new_graph(Q->n);

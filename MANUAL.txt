@@ -1,5 +1,5 @@
 GenGraph v6.0a (juillet 2023) – © Cyril Gavoille, licence CeCILL-C
-[[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/sylchiron/gengraph]]]
+[[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 
 USAGE
@@ -41,7 +41,7 @@ DESCRIPTION
 
       Génération de graphe dans un format graphique.
 
-      Ex : gengraph ''mesh'' 50 50 del-e* .5 [[-algo maincc]] [[-visu]]
+      Ex : gengraph ''mesh'' 50 50 del-e* .5 [[-op maincc]] [[-visu]]
            gengraph ''rdodecahedron'' -visu-as g.html
            gengraph ''tree'' 80 -visu-as g.html
            gengraph ''web'' 10 3 -visu-as g.html
@@ -58,7 +58,7 @@ DESCRIPTION
            gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
            gengraph ''prime'' 6 [[-directed]] [[-loop]] 0 -visu
            gengraph ''aqua'' 3 2 1 . [[-label]] 1 -dot filter dot -visu
-           gengraph ''rplg'' 300 3 -algo maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
+           gengraph ''rplg'' 300 3 -op maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
            gengraph [[-xy box]] 15 15 [[-xy round]] 0 [[-xy grid]] 16 ''rng'' 30 -visu
 
       Exécution d'algorithme sur un graphe.
@@ -495,7 +495,7 @@ OPTIONS
          Alors que le mode de génération par défaut fournit toujours les
          arêtes dans l'ordre lexicographique et sans doublon, celui-ci
          est susceptible de générer des multi-arêtes et d'utiliser un
-         autre ordre. [[``-algo simplify``]] permet d'obtenir le même
+         autre ordre. [[``-op simplify``]] permet d'obtenir le même
          résultat qu'avec le mode de génération par défaut.
 
          Ex : gengraph ''load'' fichier *'*-fast*'* [[-delv]] 0.3 [[-check ncc]]
@@ -833,25 +833,25 @@ OPTIONS
             Supprime toutes les données géométriques de la requête. Pour
             une classe de graphes géométriques, les données géométriques
             par défaut seront néanmoins utilisées. Voir aussi [[``-view
-            nopos``]].
+            pos``]].
 
-....  ``-algo [variant <v>] <mode> [<paramètre>]...``
-....  -algo [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
+....  ``-op [variant <v>] <mode> [<paramètre>]...``
+....  -op [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
 
          Génère le graphe en le stockant sous la forme d'une liste
          d'adjacence (comme avec [[``-gen[c]``]]), et lui applique un
-         algorithme afin de produire un autre graphe. Le graphe obtenu
+         opération afin de produire un autre graphe. Le graphe obtenu
          prend la place du graphe d'origine dans la pile. Pour conserver
          le graphe d'origine, il faut utiliser par exemple ``-genc
-         [[-dup]]`` avant ``-algo``. Le graphe obtenu peut être orienté
+         [[-dup]]`` avant ``-op``. Le graphe obtenu peut être orienté
          ou non, et les boucles y sont autorisées par défaut (``[[-loop]]
          1``). Il est mis en mode « initialisation seulement » comme avec
          ``-genc`` (utiliser ``-gen`` pour repasser en mode normal).
 
          Le paramètre ``v`` permet de contrôler certaines fonctionnalités
-         des algorithmes, la valeur par défaut étant v=0.
+         des opérations, la valeur par défaut étant v=0.
 
-....     ``-algo simplify``
+....     ``-op simplify``
 
             Graphe simplifié, c'est-à-dire dans lequel on a fusionné les
             arêtes parallèles (arêtes reliant le même couple de sommets).
@@ -868,18 +868,18 @@ OPTIONS
             Le procédé consiste à parcourir la liste d'adjacence triée du
             graphe.
 
-....     ``-algo maincc``
+....     ``-op maincc``
 
             Composante connexe ayant le plus grand nombre de sommets.
 
             Le graphe opération ''maincc*'' est le successeur de cette
             option.
 
-....     ``-algo subdiv <n>``
+....     ``-op subdiv <n>``
 
             Subdivision uniforme du graphe telle que chaque arête possède
             ``n`` nouveaux sommets. Les variantes suivantes sont possibles
-            (``[[-algo]] variant <v> subdiv <n>``), avec m le nombre d'arêtes
+            (``[[-op]] variant <v> subdiv <n>``), avec m le nombre d'arêtes
             du graphe initial :
 
             • v=0 (valeur par défaut) : subdivision uniforme, chaque arête
@@ -893,25 +893,25 @@ OPTIONS
 
             Si n<0, alors c'est équivalent à mettre |n·m| comme paramètre.
 
-            Ex : gengraph ''clique'' 4 *'*-algo subdiv 30*'* -visu
-                 gengraph ''binary'' 4 *'*-algo variant 2 subdiv -2*'* -visu
+            Ex : gengraph ''clique'' 4 *'*-op subdiv 30*'* -visu
+                 gengraph ''binary'' 4 *'*-op variant 2 subdiv -2*'* -visu
 
-....     ``-algo prune <d>``
+....     ``-op prune <d>``
 
             Sous-graphe obtenu après suppression récursive de tous les
             sommets de degré ≤ ``d``.
 
-            Ex : gengraph ''mesh'' 10 10 [[-delv]] .3 *'*-algo prune 1*'* -visu
+            Ex : gengraph ''mesh'' 10 10 [[-delv]] .3 *'*-op prune 1*'* -visu
 
-....     ``-algo linegraph``
+....     ``-op linegraph``
 
             Graphe ligne (/'/line graph/'/) dit aussi graphe adjoint.
 
             Le graphe opération ''line-graph*'' devrait succéder à cette
-            option, cependant ``-algo linegraph`` est pour l'instant plus
+            option, cependant ``-op linegraph`` est pour l'instant plus
             efficace pour la génération par liste.
 
-....     ``-algo invlinegraph``
+....     ``-op invlinegraph``
 
             Graphe racine (/'/root graph/'/) dont le graphe est adjoint
             (voir ''line-graph*''), s'il y en a un et un seul —
@@ -922,7 +922,7 @@ OPTIONS
             le nombre de sommets du graphe à traiter et m est son nombre
             d'arêtes.
 
-            Une variante (``[[-algo]] variant 1``) permet d'exécuter la
+            Une variante (``[[-op]] variant 1``) permet d'exécuter la
             fonction sans vérifier que le graphe a bien un et un seul
             graphe racine, ce qui permet de baisser sa complexité à O(n).
             Un graphe sera alors fourni en sortie dans tous les cas (et
@@ -962,7 +962,7 @@ OPTIONS
          (sans jamais être affiché), et l'algorithme est appliqué sur le
          graphe qui se trouvait en dessous.
 
-         Avant GenGraph v6.0, les options de [[``-algo``]] étaient
+         Avant GenGraph v6.0, les options de [[``-op``]] étaient
          implémentées comme des options de ``-check``, affichant le
          résultat au format simple sans prendre en compte d'autre option
          que [[``-width``]]. Cette fonctionnalité demeure disponible.
@@ -1232,7 +1232,7 @@ OPTIONS
             être connexe et comporter au moins une arête, propriétés qui
             sont toujours testées.
 
-            Ex : gengraph [[-permute]] ''rplg'' 200 2.3 [[-algo maincc]] *'*-check routing scenario all cluster -1*'*
+            Ex : gengraph [[-permute]] ''rplg'' 200 2.3 [[-op maincc]] *'*-check routing scenario all cluster -1*'*
 
             L'option ``nomem`` après ``scenario`` permet d'optimiser la
             mémoire en ne stockant pas les distances calculées pour
@@ -1453,7 +1453,7 @@ OPTIONS
 
          Avec ``-genc``, le graphe produit est mis en mode « initialisation
          seulement », comme avec ''loadc''. Cela permet par la suite de
-         lancer un algorithme dessus avec [[``-check``]] ou [[``-algo``]],
+         lancer un algorithme dessus avec [[``-check``]] ou [[``-op``]],
          sans repasser par la phase de génération du graphe. De nombreuses
          options (entre autres [[``-not``]], [[``-permute``]], [[``-dele``]],
          [[``-delv``]]) sont alors indisponibles pour le graphe. Cependant,
@@ -1466,18 +1466,18 @@ OPTIONS
          « initialisation seulement » pour permettre à celui-ci d'être
          réutilisé normalement.
 
-         Ex : gengraph ''random'' 50 .02 *'*-genc*'* [[-dup]] [[-algo maincc]]
+         Ex : gengraph ''random'' 50 .02 *'*-genc*'* [[-dup]] [[-op maincc]]
 
          Cet exemple génère un graphe aléatoire à 50 sommets. Il est
          généré une fois, puis dupliqué de sorte qu'il en existe deux
          instances. La seconde instance est consommée par l'algorithme
-         ``-algo maincc`` qui extrait la principale composante connexe du
+         ``-op maincc`` qui extrait la principale composante connexe du
          graphe. À la fin, se trouvent dans la pile cette composante
          connexe ainsi que le graphe d'origine, qui sont donc affichés
          comme un groupe sur la sortie standard. De cette manière, la
          matrice d'adjacence du graphe d'origine n'est parcourue
          entièrement qu'une seule fois : au moment de la génération avec
-         ``-genc``, les autres parcours (causés par ``-dup``, ``-algo
+         ``-genc``, les autres parcours (causés par ``-dup``, ``-op
          maincc`` et l'affichage final) travaillant tous sur la liste
          d'adjacence.
 
@@ -1623,16 +1623,16 @@ OPTIONS
          une dizaine de graphes ''random'' utilisant tous les mêmes
          valeurs de paramètres si on ne les a pas générés au préalable.
 
-....  ``-output-sum <fichier>``
+....  ``-output-union-d <fichier>``
 
          Écrit le groupe de graphes dans ``fichier``, en augmentant
-         chaque fois les numéros de sommets de sorte à obtenir une somme
-         de graphes. Pour l'instant, cela n'a d'intérêt qu'avec les
-         formats simple et ``list`` (voir [[``-format``]]). Le groupe est
-         consommé.
+         chaque fois les numéros de sommets de sorte à obtenir une union
+         disjointe de graphes. Pour l'instant, cela n'a d'intérêt qu'avec
+         les formats simple et ``list`` (voir [[``-format``]]). Le groupe
+         est consommé.
 
-         Le même résultat peut être obtenu avec ``''sum*'' [[-output]]
-         fichier``, cependant ``-output-sum`` a l'avantage de consommer
+         Le même résultat peut être obtenu avec ``''union-d*'' [[-output]]
+         fichier``, cependant ``-output-union-d`` a l'avantage de consommer
          les graphes un par un sans les assembler dans un graphe final,
          ce qui est plus économe en mémoire, et surtout beaucoup plus
          économe en temps si le mode de génération par matrice est
@@ -1733,7 +1733,7 @@ OPTIONS
          Ex : gengraph ''petersen'' *'*-label 1*'* [[-width]] 1
               gengraph ''petersen'' *'*-label 1*'* [[-format]] dot | grep label
               gengraph ''petersen'' *'*-label 1*'* [[-dot len]] 2 [[-visu]]
-              gengraph ''gabriel'' 30 [[-view nopos]] *'*-label 1*'* -visu
+              gengraph ''gabriel'' 30 [[-view]] no pos *'*-label 1*'* -visu
               gengraph ''gabriel'' 30 *'*-label -3*'* [[-dot scale]] 4 [[-xy round]] 2 -visu
 
          Au format DOT, lorsque l'étiquette est dans le sommet (b>0),
@@ -2308,24 +2308,27 @@ OPTIONS
          dans les sommets. Elle peut être combinée avec [[``-vcolor``]].
 
 ....  ``-view <option> [<paramètre>]...``
-....  ``-view disable <option>``
-....  -view disable vsize|nopos|grid|zero|border ....
+....  ``-view no <option>``
+....  -view no vsize|pos|grid|zero|border ....
 
          Ces options permettent de paramétrer le rendu graphique. La
          plupart ne fonctionnent que lorsque les sommets sont positionnés
          par GenGraph, c'est-à-dire lorsque le graphe est géométrique.
-         Le mot clé ``disable`` permet de revenir à la situation par
-         défaut pour un de ces réglages.
+         La variante ``-view no`` permet de désactiver une option, donc
+         soit de revenir à la situation par défaut, soit désactiver une
+         option qui est par défaut activée.
 
 ....     ``-view vsize <f>``
 
             Définit un facteur de grossissement des sommets. Par défaut,
             f=1.
 
-....     ``-view nopos``
+....     ``-view pos``
 
-            Désactive la prise en compte des positions des sommets, et
-            donc rend le graphe comme s'il n'était pas géométrique.
+            Prend en compte les positions des sommets si elles sont
+            disponibles. Cela est activé par défaut. Lorsque c'est
+            désactivé (``-view no pos``), tout graphe est rendu comme
+            s'il n'était pas géométrique.
 
 ....     ``-view grid <p>``
 
@@ -2478,21 +2481,21 @@ OPTIONS
          de sorte que l’exécution soit faite n fois au total. Si n<2,
          cette instruction n'a pas d'effet.
 
-         Ex : gengraph ''cycle'' 10 *'*-n-times - 10*'* ''sum*'' 10 [[-visu]]
+         Ex : gengraph ''cycle'' 10 *'*-n-times - 10*'* ''union-d*'' 10 [[-visu]]
               gengraph ''cycle'' 10 ''stable'' 9 @1 \
-                  [[-id]] 1 [[-dup]] ''cycle'' 10 ''sum*'' 2 [[-test]] id 1 [[-extract]] ''stable'' 9 ''sum*'' 2 \
+                  [[-id]] 1 [[-dup]] ''cycle'' 10 ''union-d*'' 2 [[-test]] id 1 [[-extract]] ''stable'' 9 ''union-d*'' 2 \
                 *'*-n-times 1 9*'* [[-discard]] ''union*'' 10 -visu
               gengraph ''cycle'' 10 ''stable'' 5 @1 \
-                  -id 1 -dup -id 2 -dup ''load-str'' 0-10 ''sum*'' 2 \
-                  -test id 2 -extract ''stable'' 5 ''cycle'' 10 ''sum*'' 3 ''union*'' 2 \
-                  -test id 1 -extract ''stable'' 10 ''sum*'' 2 \
+                  -id 1 -dup -id 2 -dup ''load-str'' 0-10 ''union-d*'' 2 \
+                  -test id 2 -extract ''stable'' 5 ''cycle'' 10 ''union-d*'' 3 ''union*'' 2 \
+                  -test id 1 -extract ''stable'' 10 ''union-d*'' 2 \
                 *'*-n-times 1 9*'* -discard ''load-str'' '0 5-95' ''union*'' 10 -visu
               gengraph ''cycle'' 10 ''stable'' 5 @1 \
-                  -id 1 -dup -id 2 -dup ''load-str'' 5-0-13 ''sum*'' 2 \
-                  -test id 2 -extract ''stable'' 5 ''path'' 9 ''sum*'' 3 ''union*'' 2 \
-                  -test id 1 -extract ''stable'' 9 ''sum*'' 2 \
+                  -id 1 -dup -id 2 -dup ''load-str'' 5-0-13 ''union-d*'' 2 \
+                  -test id 2 -extract ''stable'' 5 ''path'' 9 ''union-d*'' 3 ''union*'' 2 \
+                  -test id 1 -extract ''stable'' 9 ''union-d*'' 2 \
                 *'*-n-times 1 9*'* -discard ''union*'' 10 -visu
-              gengraph ''path'' 11 *'*-n-times - 2*'* ''v-union*'' 2 [[-fast]] [[-algo subdiv]] 4 -visu
+              gengraph ''path'' 11 *'*-n-times - 2*'* ''union-v*'' 2 [[-fast]] [[-op subdiv]] 4 -visu
 
 ....  ``-quit``
 
@@ -3496,7 +3499,7 @@ GRAPHES
          longueur 6. Il possède (p+1)·(2p+2)-2 sommets et est de degré
          maximum 3. Sont dual est le graphe whexagon.
 
-         Ex : gengraph ''hexagon'' 20 20 del-e* 0.2 [[-algo maincc]] [[-visu]]
+         Ex : gengraph ''hexagon'' 20 20 del-e* 0.2 [[-op maincc]] [[-visu]]
 
 ....  ''whexagon p q''
 
@@ -4745,8 +4748,8 @@ GRAPHES
          avec le graphe ''td-delaunay''.
 
          Ex : gengraph ''dtheta'' 500 6 [[-visu]]
-              gengraph ''dtheta'' 500 4 [[-view nopos]] -visu
-              gengraph ''dtheta'' 500 2 -view nopos -visu
+              gengraph ''dtheta'' 500 4 [[-view]] no pos -visu
+              gengraph ''dtheta'' 500 2 -view no pos -visu
 
 ....  ''yao n k (= thetagone n 0 k 2/k)''
 
@@ -4921,7 +4924,7 @@ GRAPHES
 
          La variante ''loadc'' (pour « load & check ») permet un
          chargement encore plus rapide réservé à une utilisation avec
-         [[``-check``]], [[``-algo``]], [[``-prop``]] ou [[``-test``]] :
+         [[``-check``]], [[``-op``]], [[``-prop``]] ou [[``-test``]] :
          c'est le mode « initialisation seulement » activé également par
          [[``-genc``]]. Cela permet de passer directement de l'étape de
          chargement du graphe à l'étape du test de l'algorithme, en
@@ -5068,18 +5071,6 @@ GRAPHES
          Actuellement, cette opération requiert que le graphe absorbé
          soit préalablement généré, par exemple avec [[``-gen``]].
 
-....  ''sum*''
-
-         Somme des graphes du groupe, comme avec [[``-output-sum``]].
-         Les graphes absorbés demeurent complètement disjoints.
-
-         Dans les cas où elle convient, ``-output-sum`` est plus
-         efficace, car :
-         • en mode de génération par matrice : ''sum*'' parcourt la matrice
-           d'adjacence du graphe final ;
-         • en mode de génération par liste : ''sum*'' va utiliser l'espace
-           mémoire nécessaire pour le graphe final.
-
 ....  ''union*''
 
          Union des graphes du groupe, c'est-à-dire que les sommets sont
@@ -5091,14 +5082,27 @@ GRAPHES
          Les noms des sommets (``[[-label]] 1``) sont ceux du premier graphe
          absorbé qui a le plus de sommets.
 
-....  ''v-union*''
+....  ''union-d*''
 
-         Union des sommets et somme des arêtes des graphes du groupe. La
-         seule différence par rapport à ''union*'' se trouve avec le mode
-         de génération par liste, avec lequel les arêtes sont cumulées au
-         lieu d'être fusionnées. Si deux sommets sont adjacents dans
-         plusieurs graphes, ils seront donc reliés par plusieurs arêtes
-         parallèles.
+         Union disjointe des graphes du groupe, comme avec
+         [[``-output-union-d``]]. Les graphes absorbés demeurent
+         complètement disjoints.
+
+         Dans les cas où elle convient, ``-output-union-d`` est plus
+         efficace, car :
+         • en mode de génération par matrice : ''union-d*'' parcourt la
+           matrice d'adjacence du graphe final ;
+         • en mode de génération par liste : ''union-d*'' va utiliser
+           l'espace mémoire nécessaire pour le graphe final.
+
+....  ''union-v*''
+
+         Union des sommets et union disjointe des arêtes des graphes du
+         groupe. La seule différence par rapport à ''union*'' se trouve
+         avec le mode de génération par liste, avec lequel les arêtes sont
+         cumulées au lieu d'être fusionnées. Si deux sommets sont adjacents
+         dans plusieurs graphes, ils seront donc reliés par plusieurs
+         arêtes parallèles.
 
 ....  ''line-graph*''
 
@@ -5122,7 +5126,7 @@ GRAPHES
 
          Ce graphe est principalement prévu pour la génération par
          matrice. Pour la génération par liste, il vaut mieux utiliser
-         [[``-algo linegraph``]], car :
+         [[``-op linegraph``]], car :
          • même avec [[``-fast``]], ''line-graph*'' parcourt la matrice
            d'adjacence lors de son initialisation ;
          • le nombre de sommets pour les multigraphes ne sera pas adapté,
