@@ -100,28 +100,6 @@ void OutHtmlEnd(query* Q)
           break;
         }
       }
-      if (has_prefix(lang, "fr") && !isalnum(lang[STRING_LEN("fr")])) {
-        static cstring const visFrStrs[][2] = { // meilleure traduction que celle de la bibliothèque
-            { "edit", "Modifier" },
-            { "del", "Supprimer la sélection" },
-            { "back", "Retour" },
-            { "addNode", "Ajouter un sommet" }, // dans notre cas, on préfère les mots « sommet » et « arête »
-            { "addEdge", "Ajouter une arête" }, // de la théorie des graphes, plutôt que « nœud » et « lien »
-            { "editNode", "Modifier le sommet" },
-            { "editEdge", "Modifier l’arête" },
-            { "addDescription", "Cliquez dans le vide pour ajouter un sommet." },
-            { "edgeDescription", "Cliquez sur un sommet et glissez l’arête jusqu’à un autre sommet pour les connecter." },
-            { "editEdgeDescription", "Cliquez sur un point de contrôle et glissez-le vers un sommet pour y connecter l’arête." },
-            { "createEdgeError", "Les arêtes ne peuvent pas être reliées à des agrégats." },
-            { "deleteClusterError", "Les agrégats ne peuvent pas être supprimés." },
-            { "editClusterError", "Les agrégats ne peuvent pas être supprimés." },
-          };
-        printf("  locales: { fr: {\n");
-        for (int i = 0; i < ARRAY_SIZE(visFrStrs); ++i) {
-          printf("    %s: \"%s\",\n", visFrStrs[i][0], visFrStrs[i][1]);
-        }
-        printf("  } },\n");
-      }
     }
   }
   printf("  interaction: { hover: true, multiselect: true, selectable: true },\n");

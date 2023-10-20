@@ -110,7 +110,7 @@ $(OBJDIR)/obj-start: | $(OBJDIR)/
 	touch $@
 .INTERMEDIATE: $(OBJDIR)/obj-start
 
-$(OBJDIR)/%.o: src/%.c $(DEPPROG) | $$(dir $(OBJDIR)/%.o) $$(dir _build/obj/deps/%.dep) $(OBJDIR)/obj-start
+$(OBJDIR)/%.o: src/%.c $(DEPPROG)
 	echo 'Compiling $<...'
 	$(COMPILE.c) $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
 
