@@ -52,12 +52,13 @@ Clih_WinSize Clih_winSize = { 40, 120 };
 
 static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans format()
-    { "``", "\33[95m", "" }, { "''", "", "" }, { "^^", "^(", ")" }, { ",,", "_(", ")" },
-    { "*'*", "\33[1m", "" }, { "/'/", "\33[3m", "" }, { "+'+", "\33[92m", "" },
-    { "_'_", "\33[4m", "" }, { "~'~", "\33[9m", "" },
-    { "/!\\", "\33[93m", "" }, { "(!)", "\33[31m", "" },
-    { "[[[", "\33[94m", "" }, { "]]]" }, { "[[", "", .escapeAfter = true }, { "]]", "", .escapeAfter = true },
-    { "• ", "• " }, { "#. ", "#. " }, { "\33#", "\33[33m", "" },
+    { CLIH_CODE, "\33[95m", "" }, { CLIH_QUERY, "", "" }, { CLIH_SUP, "^(", ")" }, { CLIH_SUB, "_(", ")" },
+    { CLIH_BOLD, "\33[1m", "" }, { CLIH_ITALIC, "\33[3m", "" }, { CLIH_BIG, "\33[92m", "" },
+    { CLIH_UNDERLINE, "\33[4m", "" }, { CLIH_STRIKE, "\33[9m", "" },
+    { CLIH_WARNING, "\33[93m", "" }, { CLIH_ERROR, "\33[31m", "" },
+    { CLIH_LINK_OPEN, "\33[94m", "" }, { CLIH_LINK_CLOSE },
+    { CLIH_ANCHOR_OPEN, "", .escapeAfter = true }, { CLIH_ANCHOR_CLOSE, "", .escapeAfter = true },
+    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, { "\33#", "\33[33m", "" },
   ), "\\");
 static char delimsStack[12][8];
 static int delimsStackLen = 0;
@@ -143,7 +144,7 @@ static Clih_ParserBuf format(char const * text)
   ReplUnit * unit;
   while ((unit = replace(&replState, &delimiters)) != NULL) {
     if (unit->closingDest != NULL && unit->closingDest[0] == '\0') {
-      if (strcmp(unit->src, "''") == 0) {
+      if (strcmp(unit->src, CLIH_QUERY) == 0) {
         if (!unit->isOpen) {
           char * query = unit->openingStartInDest;
           replState.dest = query + sprintf(query, "%s", formatQuery(query).s);
@@ -282,13 +283,13 @@ static void checkAndFormatList(int indent, char * line, int * olCount)
     Clih_ParserBuf buf;
     strcpy(buf.s, line);
     // \e# est utilisé comme code spécial pour colorer les puces
-    sprintf(line, "%*s\33#%d.\33# %s", indent, "", *olCount, buf.s + indent + lit_strlen("#. "));
+    sprintf(line, "%*s\33#%d.\33# %s", indent, "", *olCount, buf.s + indent + lit_strlen(CLIH_OL_LI));
   } else {
     *olCount = 0;
     if (isUlStart(indent, line)) {
       Clih_ParserBuf buf;
       strcpy(buf.s, line);
-      sprintf(line, "%*s\33#•\33# %s", indent, "", buf.s + indent + lit_strlen("• "));
+      sprintf(line, "%*s\33#•\33# %s", indent, "", buf.s + indent + lit_strlen(CLIH_UL_LI));
     }
   }
 }

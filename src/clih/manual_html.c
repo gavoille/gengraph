@@ -5,14 +5,14 @@ static TextProcessor escapeHtml, genHtmlId;
 
 
 static InitReplacementData(delimiters, (
-    { "``", "<code>", "</code>" }, { "''", "", "" },
-    { "^^", "<sup>", "</sup>" }, { ",,", "<sub>", "</sub>" },
-    { "*'*", "<strong>", "</strong>" }, { "/'/", "<em>", "</em>" }, { "+'+", "<big>", "</big>" },
-    { "_'_", "<u>", "</u>" }, { "~'~", "<s>", "</s>" },
-    { "/!\\", "<span class=\"warning\">", "</span>" }, { "(!)" },
-    { "[[[", "<a href=\"%s\">", "</a>", &escapeHtml }, { "]]]" },
-    { "[[", "<a href=\"#%s\">", "</a>", &genHtmlId, .escapeAfter = true }, { "]]", .escapeAfter = true },
-    { "• ", "• " }, { "#. ", "#. " },
+    { CLIH_CODE, "<code>", "</code>" }, { CLIH_QUERY, "", "" },
+    { CLIH_SUP, "<sup>", "</sup>" }, { CLIH_SUB, "<sub>", "</sub>" },
+    { CLIH_BOLD, "<strong>", "</strong>" }, { CLIH_ITALIC, "<em>", "</em>" }, { CLIH_BIG, "<big>", "</big>" },
+    { CLIH_UNDERLINE, "<u>", "</u>" }, { CLIH_STRIKE, "<s>", "</s>" },
+    { CLIH_WARNING, "<span class=\"warning\">", "</span>" }, { CLIH_ERROR },
+    { CLIH_LINK_OPEN, "<a href=\"%s\">", "</a>", &escapeHtml }, { CLIH_LINK_CLOSE },
+    { CLIH_ANCHOR_OPEN, "<a href=\"#%s\">", "</a>", &genHtmlId, .escapeAfter = true }, { CLIH_ANCHOR_CLOSE, .escapeAfter = true },
+    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI },
   ), "\\", &escapeHtml);
 
 static bool linksInQueries = true;
@@ -75,7 +75,7 @@ static Clih_ParserBuf htmlFormat(char const * text)
   ReplacementState replState = { text, buf.s };
   ReplUnit * unit;
   while ((unit = replace(&replState, &delimiters)) != NULL) {
-    if (strcmp(unit->src, "''") == 0 && !unit->isOpen) {
+    if (strcmp(unit->src, CLIH_QUERY) == 0 && !unit->isOpen) {
       char * query = unit->openingStartInDest;
       replState.dest = query + sprintf(query, "%s", formatQuery(query).s);
     }
@@ -151,10 +151,10 @@ static bool checkAndPrintList(FILE * inputFile, int indent, char * line)
   char const * tag, * prefix;
   if (isUlStart(indent, line)) {
     tag = "ul";
-    prefix = "• ";
+    prefix = CLIH_UL_LI;
   } else if (isOlStart(indent, line)) {
     tag = "ol";
-    prefix = "#. ";
+    prefix = CLIH_OL_LI;
   } else {
     return false;
   }

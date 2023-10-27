@@ -20,6 +20,24 @@
 
 #define INSTR_FIRST_LEVEL 3
 
+#define CLIH_CODE "``"
+#define CLIH_QUERY "''"
+#define CLIH_SUP "^^"
+#define CLIH_SUB ",,"
+#define CLIH_BOLD "*'*"
+#define CLIH_ITALIC "/'/"
+#define CLIH_BIG "+'+"
+#define CLIH_UNDERLINE "_'_"
+#define CLIH_STRIKE "~'~"
+#define CLIH_WARNING "/!\\"
+#define CLIH_ERROR "(!)"
+#define CLIH_LINK_OPEN "[[["
+#define CLIH_LINK_CLOSE "]]]"
+#define CLIH_ANCHOR_OPEN "[["
+#define CLIH_ANCHOR_CLOSE "]]"
+#define CLIH_UL_LI "• "
+#define CLIH_OL_LI "#. "
+#define CLIH_ESCAPE "\\"
 
 typedef Clih_ParserBuf TextProcessor(char const * text);
 
@@ -81,10 +99,10 @@ inline bool isPreStart(int indent, char const * line, int * pos)
 { return indent >= 6 && has_prefix(line + indent, "!!!") && (*pos = lit_strlen("!!!"), true); }
 
 inline bool isUlStart(int indent, char const * line)
-{ return indent >= 6 && has_prefix(line + indent, "• "); }
+{ return indent >= 6 && has_prefix(line + indent, CLIH_UL_LI); }
 
 inline bool isOlStart(int indent, char const * line)
-{ return indent >= 6 && has_prefix(line + indent, "#. "); }
+{ return indent >= 6 && has_prefix(line + indent, CLIH_OL_LI); }
 
 
 ReplUnit * replace(ReplacementState * state, ReplacementData const * data);

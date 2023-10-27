@@ -7,11 +7,12 @@ char const * headingPrefixes[] = { NULL, "", "   ", "....  ", "....     ", "....
 int headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, headingLevelsNb = array_len(headingPrefixes) - 1;
 
 InitReplacementData(rmDelimsData, (
-    { "``", "" }, { "''", "" }, { "^^", "" }, { ",,", "" },
-    { "*'*", "" }, { "/'/", "" }, { "+'+", "" }, { "_'_", "" }, { "~'~", "" },
-    { "/!\\", "" }, { "(!)", "" },
-    { "[[[", "" }, { "]]]", "" }, { "[[", "", .escapeAfter = true }, { "]]", "", .escapeAfter = true },
-    { "• ", "• " }, { "#. ", "#. " },
+    { CLIH_CODE, "" }, { CLIH_QUERY, "" }, { CLIH_SUP, "" }, { CLIH_SUB, "" },
+    { CLIH_BOLD, "" }, { CLIH_ITALIC, "" }, { CLIH_BIG, "" }, { CLIH_UNDERLINE, "" }, { CLIH_STRIKE, "" },
+    { CLIH_WARNING, "" }, { CLIH_ERROR, "" },
+    { CLIH_LINK_OPEN, "" }, { CLIH_LINK_CLOSE, "" },
+    { CLIH_ANCHOR_OPEN, "", .escapeAfter = true }, { CLIH_ANCHOR_CLOSE, "", .escapeAfter = true },
+    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI },
   ), "\\");
 
 
