@@ -493,7 +493,7 @@ HISTORIQUE
       • Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]], contenant
         ''accessible*'', ''cc*+'', ''del-e*'', ''half*'', ''line-graph*'',
         ''maincc*'', ''not*'', ''not-wl*'', ''transpose*'', ''union*'',
-        ''union-d*'' et ''union-v*''. Ils sont destinés à remplacer les
+        ''union-d*'' et ''union-de*''. Ils sont destinés à remplacer les
         options [[``-not``]], [[``-dele``]] et cie.
       • Ajout de variantes [[``-fast``]] pour les graphes ''ring'', ''grid''
         et ''rpartite''.

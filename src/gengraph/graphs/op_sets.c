@@ -192,7 +192,7 @@ int graphop_union_d(query * Q)
 }
 
 
-int graphop_union_v(query * Q)
+int graphop_union_de(query * Q)
 {
   if (Q->code == QUERY_GRAPH) {
     Q->G = new_graph(Q->n);

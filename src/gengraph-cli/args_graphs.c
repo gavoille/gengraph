@@ -690,7 +690,7 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(line-graph, linegraph, (.nbQueries = 1))
   GRAPH_CONF(union, (PARAMS_GROUP))
   GRAPH_ALIAS(union-d, union_d, (PARAMS_GROUP))
-  GRAPH_ALIAS(union-v, union_v, (PARAMS_GROUP))
+  GRAPH_ALIAS(union-de, union_de, (PARAMS_GROUP))
 
   // Groupes de graphes
   #undef GRAPH_FORMAT

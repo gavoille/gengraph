@@ -2431,26 +2431,6 @@ OPTIONS
 
             Ex : gengraph ''tree'' 20 *'*-dot attr '0 [color=red]; 0--1 [color=blue];'*'* [[-visu]]
 
-....  ``-print <texte>``
-
-         Affiche ``texte`` sur la sortie standard, et revient à la ligne.
-         Le texte est formaté comme le contenu du manuel : les codes de
-         formatage sont transformés en codes ANSI et les lignes sont
-         coupées pour ne pas déborder dans le terminal.
-
-         Ex : gengraph *'*-print 'Voici un cycle à 10 sommets (\``cycle 10\``).'*'* ''cycle'' 10 [[-visu]]
-
-....  ``-chrono``
-
-         Affiche la valeur du chronomètre interne, indiquant le temps
-         écoulé depuis le lancement de l'application ou la dernière
-         instruction [[``-chrono-reset``]].
-
-....  ``-chrono-reset``
-
-         Remet à zéro le chronomètre interne, dont la valeur peut être
-         affichée avec l'option [[``-chrono``]].
-
    CONTRÔLE DU FLUX D'INSTRUCTIONS
 
       Afin de recommencer l'exécution des instructions à partir d'une
@@ -2506,6 +2486,33 @@ OPTIONS
          générer et afficher les graphes encore dans la pile. ``-quit``
          peut également être utile au milieu d'une longue liste
          d'instructions, afin de l'étudier ou de la déboguer.
+
+   ACCESSOIRES
+
+....  ``-print <texte>``
+
+         Affiche ``texte`` sur la sortie standard, et revient à la ligne.
+         Le texte est formaté comme le contenu du manuel : les codes de
+         formatage sont transformés en codes ANSI et les lignes sont
+         coupées pour ne pas déborder dans le terminal.
+
+         Ex : gengraph *'*-print 'Voici un cycle à 10 sommets (\``cycle 10\``).'*'* ''cycle'' 10 [[-visu]]
+
+....  ``-pause``
+
+         Saute une ligne de texte de l’entrée standard. Cela permet de
+         faire des scripts interactifs.
+
+....  ``-chrono``
+
+         Affiche la valeur du chronomètre interne, indiquant le temps
+         écoulé depuis le lancement de l'application ou la dernière
+         instruction [[``-chrono-reset``]].
+
+....  ``-chrono-reset``
+
+         Remet à zéro le chronomètre interne, dont la valeur peut être
+         affichée avec l'option [[``-chrono``]].
 
 
 GRAPHES
@@ -5095,7 +5102,7 @@ GRAPHES
          • en mode de génération par liste : ''union-d*'' va utiliser
            l'espace mémoire nécessaire pour le graphe final.
 
-....  ''union-v*''
+....  ''union-de*''
 
          Union des sommets et union disjointe des arêtes des graphes du
          groupe. La seule différence par rapport à ''union*'' se trouve

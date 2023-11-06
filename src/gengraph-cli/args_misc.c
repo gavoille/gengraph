@@ -66,15 +66,16 @@ bool ParseMiscOptions(void)
     }
     exit(EXIT_SUCCESS);
 
-  // Gestion du temps
+  // Accessoires
   } CASE_ARG("-chrono-reset") {
     TopChrono(4);
   } CASE_ARG("-chrono") {
     printf("Chronometer value: %s\n", TopChrono(-4));
-
-  // Affichage d'informations
   } CASE_ARG("-print") {
     printf("%s\n", Clih_formatAndWrap(NextArg("texte")).s);
+  } CASE_ARG("-pause") {
+    scanf("%*[^\n]");
+    scanf("%*1[\n]");
 
   // Réglages pour la génération des graphes
   } CASE_ARG("-seed") {
