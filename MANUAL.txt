@@ -2315,7 +2315,7 @@ OPTIONS
          plupart ne fonctionnent que lorsque les sommets sont positionnés
          par GenGraph, c'est-à-dire lorsque le graphe est géométrique.
          La variante ``-view no`` permet de désactiver une option, donc
-         soit de revenir à la situation par défaut, soit désactiver une
+         soit de revenir à la situation par défaut, soit de désactiver une
          option qui est par défaut activée.
 
 ....     ``-view vsize <f>``

@@ -109,15 +109,14 @@ void InitXY(query* Q)
     1. Initialise xy->pos
   *************************************/
 
-  do{ // pour pouvoir faire un break;
+  if(xy->type==XY_USER){ // coordonnées définies par l'utilisateur
 
-    if(xy->type==XY_USER) break; // coordonnées définies par l'utilisateur
-    if(xy->type==XY_FILE){ // charge à partir d'un fichier et met à jour Q->n
-      int n=LoadXY(xy);
-      if(n!=Q->n) REALLOC(xy->pos,Q->n);
-      if(n<Q->n) for(int i=n; i<Q->n; i++) xy->pos[i]=(point){-1.,-1.};
-      break;
-    }
+  }else if(xy->type==XY_FILE){ // charge à partir d'un fichier et met à jour Q->n
+    int n=LoadXY(xy);
+    if(n!=Q->n) REALLOC(xy->pos,Q->n);
+    if(n<Q->n) for(int i=n; i<Q->n; i++) xy->pos[i]=(point){-1.,-1.};
+
+  }else{
     REALLOC(xy->pos,Q->n);
 
     switch(xy->type){ // type de génération des points
@@ -433,7 +432,7 @@ void InitXY(query* Q)
     }
 
     }// fin du switch(xy->type)
-  } while(false);
+  }
 
 
   /*************************************

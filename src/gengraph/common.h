@@ -139,7 +139,7 @@ inline int imax(int x, int y) { return x > y ? x : y; }
 inline long lmin(long x, long y) { return x < y ? x : y; }
 inline long lmax(long x, long y) { return x > y ? x : y; }
 inline double our_fmin(double x, double y) { return x < y ? x : y; } // les fonctions fmin/fmax de math.h ne sont pas « inline »
-inline double our_fmax(double x, double y) { return x < y ? x : y; }
+inline double our_fmax(double x, double y) { return x > y ? x : y; }
 #define min(x, y) _Generic((x) + (y), int: imin, long: lmin, double: our_fmin)(x, y)
 #define max(x, y) _Generic((x) + (y), int: imax, long: lmax, double: our_fmax)(x, y)
 
