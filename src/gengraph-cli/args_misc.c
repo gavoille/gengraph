@@ -62,7 +62,7 @@ bool ParseMiscOptions(void)
     ARGS.argi = endPos;
   } CASE_ARG("-quit") {
     if (ARGS.argi + 1 < ARGS.argc) {
-      CustomWarning("arrêt brutal causé par l'option -quit.");
+      Warning(GGWARN_QUITTING);
     }
     exit(EXIT_SUCCESS);
 

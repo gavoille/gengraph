@@ -25,10 +25,7 @@ static cmd_string GetFilePath(cstring filename, cstring folder)
     }
     static bool alreadyWarned = false;
     if (!alreadyWarned) {
-      CustomWarning("le programme est compilé pour utiliser des chemins de dossiers relatifs\n"
-        "   pour trouver ses fichiers de données, mais il est impossible de trouver\n"
-        "   dans quel dossier il se trouve lui-même (aucun / ni \\ dans son chemin d'exécution).\n"
-        "   Les fichiers seront cherchés dans « %s ».", folder);
+      Warning(GGWARN_EXECUTABLE_PATH_NOT_RELATIVE, folder);
       alreadyWarned = true;
     }
   }
@@ -205,7 +202,7 @@ void Help(void)
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb"),
     * history = fopen(GetFilePath("CHANGELOG.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
-  if (history == NULL) CustomWarning("impossible d'ouvrir l'historique, il est conseillé de réinstaller l'application.");
+  if (history == NULL) Warning(GGWARN_CHANGELOG_NOT_FOUND);
   SetPrintToLess(manual, history);
   Clih_printManual(manual, history);
   fclose(manual);

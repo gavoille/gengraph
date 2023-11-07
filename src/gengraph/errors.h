@@ -6,7 +6,7 @@
 #include <stdlib.h>
 
 
-// Erreurs concernant GenGraph
+// Codes d'erreur de GenGraph
 enum {
   GGERR_NOTHING,
 
@@ -83,14 +83,22 @@ enum {
   GGERR_MANUAL_HAS_NO_VERSION_INFO,
 };
 
+// Codes d'avertissement
+enum {
+  GGWARN_NONE,
+  GGWARN_NONHANDLED_CASE,
+  GGWARN_IGNORED_OPTION_ON_ABSORPTION,
+  GGWARN_QUITTING,
+  GGWARN_EXECUTABLE_PATH_NOT_RELATIVE,
+  GGWARN_CHANGELOG_NOT_FOUND,
+};
+
 
 void Error(int errorCode, ...);
-
 #define FatalError(...) \
   do { Error(__VA_ARGS__); assert(false); exit(EXIT_FAILURE); } while (false)
 
-#define CustomWarning(format, ...) \
-  fprintf(stderr, "\33[93;1mAvertissement :\33[0m " format "\n", ## __VA_ARGS__)
+void Warning(int warnCode, ...);
 
 
 #endif

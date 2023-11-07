@@ -259,15 +259,17 @@ void OpenFile(cstring filePath)
 /* Essaie d'ouvrir un fichier avec le logiciel configuré par l'utilisateur. */
 {
   cstring dflOpener = getenv("FILE_OPENER");
-  if (dflOpener != NULL) {
-    execlp(dflOpener, dflOpener, filePath, NULL);
-    execl(dflOpener, dflOpener, filePath, NULL);
+  if (fork() <= 0) {
+    if (dflOpener != NULL) {
+      execlp(dflOpener, dflOpener, filePath, NULL);
+      execl(dflOpener, dflOpener, filePath, NULL);
+    }
+    cstring const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
+    for (int num = 0; num < ARRAY_SIZE(fileOpeners); ++num) { // on en essaie plein
+      execlp(fileOpeners[num], fileOpeners[num], filePath, NULL);
+    }
+    FatalError(GGERR_CANNOT_OPEN_FILE);
   }
-  cstring const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
-  for (int num = 0; num < ARRAY_SIZE(fileOpeners); ++num) { // on en essaie plein
-    execlp(fileOpeners[num], fileOpeners[num], filePath, NULL);
-  }
-  FatalError(GGERR_CANNOT_OPEN_FILE);
 }
 
 
@@ -286,16 +288,15 @@ bool ParseOutputOptions(void)
     cstring filename = NextArg("fichier");
     ExecQueryWrapped(filename, &ExecQueriesGroup);
 
-  } CASE_ARG_IN("-visu", "-visu-as") { // -format dot-<ext> -output <fichier>.<ext> -quit && open <fichier>.<ext>
+  } CASE_ARG_IN("-visu", "-visu-as") {
     cstring filename = ARGS.caseI == 0 ? getenv("GENGRAPH_VISU") : NextArg("fichier");
     if (filename == NULL) filename = "gg-visu.pdf";
-    if (ARGS.argi + 1 < ARGS.argc) {
-      CustomWarning("les paramètres après « -visu » ou « -visu-as <fichier> » ne sont pas traités.");
-    }
+    int oldFormat = FORMAT.format;
     FORMAT.format = GG_F_AUTO;
     GuessFormat(filename);
     ExecQueryWrapped(filename, NULL);
     OpenFile(filename);
+    FORMAT.format = oldFormat;
 
   } else {
     return false; // aucune option correspondante

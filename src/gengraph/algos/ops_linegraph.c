@@ -90,7 +90,7 @@ static void LineComponentSpecCase(graph const * restrict lineG, int lineNode1, i
   Non encore implémenté...
 */
 {
-  CustomWarning("%s : cas non pris en charge.", GetCurInstrStr().s);
+  Warning(GGWARN_NONHANDLED_CASE, GetCurInstrStr().s);
 }
 
 static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode1,

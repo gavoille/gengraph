@@ -149,3 +149,33 @@ void Error(int errorCode, ...)
   va_end(argPtr);
   fprintf(stderr, "\n");
 }
+
+
+void Warning(int warnCode, ...)
+/* Comme Error() mais pour un avertissement. */
+{
+  static cstring const messages[] = {
+    [GGWARN_NONE] =
+      "rien.",
+    [GGWARN_NONHANDLED_CASE] =
+      "%s : cas non pris en charge.",
+    [GGWARN_IGNORED_OPTION_ON_ABSORPTION] =
+      "le graphe ''%s'' absorbé a au moins une option ignorée.",
+    [GGWARN_QUITTING] =
+      "arrêt brutal causé par l'option ``-quit``.",
+    [GGWARN_EXECUTABLE_PATH_NOT_RELATIVE] =
+      "le programme est compilé pour utiliser des chemins de dossiers relatifs pour trouver ses fichiers de données, "
+      "mais il est impossible de trouver dans quel dossier il se trouve lui-même (aucun / ni \\ dans son chemin d'exécution). "
+      "Les fichiers seront cherchés dans « %s ».",
+    [GGWARN_CHANGELOG_NOT_FOUND] =
+      "impossible d'ouvrir l'historique, il est conseillé de réinstaller l'application.",
+  };
+  Clih_updateWinSize(STDERR_FILENO);
+  Clih_ParserBuf buf;
+  sprintf(buf.s, "/!\\*'*Avertissement :*'*/!\\ %s", TAKE_IF_PRESENT(messages, warnCode, messages[GGWARN_NONE]));
+  va_list argPtr;
+  va_start(argPtr, warnCode);
+  vfprintf(stderr, Clih_formatAndWrap(buf.s).s, argPtr);
+  va_end(argPtr);
+  fprintf(stderr, "\n");
+}
