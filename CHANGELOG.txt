@@ -528,8 +528,8 @@ HISTORIQUE
       • Nouvelles options : [[``-chrono``]], [[``-chrono-reset``]],
         [[``-discard``]], [[``-dup``]], [[``-dup-group``]],
         [[``-forget-ids``]], [[``-gen[c]``]], [[``-group``]], [[``-group-n``]],
-        [[``-id``]], [[``-n-times``]], [[``-print``]], [[``-quit``]],
-        [[``-shift-ids``]], [[``-ungroup``]], [[``-xy none``]],
+        [[``-id``]], [[``-n-times``]], [[``-pause``]], [[``-print``]],
+        [[``-quit``]], [[``-shift-ids``]], [[``-ungroup``]], [[``-xy none``]],
         [[``-xy-as-default``]].
       • Restauration des options [[``-star``]] et [[``-apex``]] désactivées
         depuis la [[v4.5]].

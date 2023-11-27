@@ -1752,8 +1752,8 @@ OPTIONS
          mémoire pour être calculées, auquel cas la génération du graphe
          est implicitement déclenchée, comme avec [[``-genc``]]. Le graphe
          est alors placé en mode « initialisation seulement », ce qui
-         implique qui empêche de lui appliquer la plupart des options, à
-         moins de lui appliquer l'option ``-gen``.
+         empêche de lui appliquer la plupart des options, à moins de lui
+         appliquer l'option ``-gen``.
 
 ....     ``-prop prop``
 

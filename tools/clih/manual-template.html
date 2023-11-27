@@ -345,11 +345,6 @@
       for (const item of document.querySelectorAll('.toc li li.hasChild')) {
         item.classList.add('collapsed');
       }
-      for (const item of document.querySelectorAll('.toc > ul > li.hasChild')) {
-        if (item.querySelectorAll(':scope > ul > li').length > 5) {
-          item.classList.add('collapsed');
-        }
-      }
 
       function getItemTargetId(item) {
         return item.querySelector(':scope > a').getAttribute('href').substring(1);
