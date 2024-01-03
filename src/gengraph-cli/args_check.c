@@ -7,8 +7,9 @@
 
 // Configuration de base à appliquer pour un algorithme (similaire à GraphConfig dans args_graphs.c)
 typedef struct {
-  int value, nbInts, nbGraphs;
-  bool noOutput;
+  int value; // mode
+  int nbInts, nbGraphs; // nombre d’entiers de la ligne de commande, nombre de graphes à absorber
+  bool noOutput; // par défaut, le graphe est affiché lors de sa génération, ceci le désactive
 } CheckConfig;
 
 

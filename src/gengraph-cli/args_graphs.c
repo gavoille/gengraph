@@ -7,11 +7,11 @@
 
 // Types de paramètres attendus par les graphes, qui reviennent plusieurs fois
 enum {
-  PARAMS_NONE,
-  PARAMS_USERINTS,
-  PARAMS_HYPERCUBE,
-  PARAMS_LOAD,
-  PARAMS_GROUP,
+  PARAMS_NONE,      // rien de particulier
+  PARAMS_USERINTS,  // une liste d’entiers terminée par « . »
+  PARAMS_HYPERCUBE, // un entier transformé en autant de « 2 »
+  PARAMS_LOAD,      // un nom de fichier
+  PARAMS_GROUP,     // un groupe de graphes
 };
 
 /*
@@ -25,8 +25,9 @@ typedef struct {
 
   int prmType; // type de l'énumération ci-dessus
   int nbQueries; // nombre de requêtes précédentes à mettre dans Q->param.Q
-  query * * Qarray; // liste de requêtes à absorber, pouvant se substituer à la pile
-  int nbFixedInts; int * iParams; // valeurs fixes déterminées par une liste entre parenthèses « (1, 2, 3, ...) » pour Q->param.i
+  query * * Qarray; // liste de requêtes à absorber, pouvant se substituer à la pile (voir la macro QUERIES)
+  int nbFixedInts; int * iParams;  // valeurs fixes déterminées par une liste entre parenthèses « (1, 2, 3, ...) » pour Q->param.i
+                                   // (voir la macro I_PARAMS)
   int nbUserInts, userIntsFirstIndex; // nombre d'entiers à prendre sur la ligne de commande, et leur position dans Q->param.i
   int nbFloats; double * dParams; // valeurs fixes fournies par « D_PARAMS(1.2, 3.4, ...) » pour Q->param.d
 

@@ -83,14 +83,89 @@ typedef struct {
   couple * restrict linesEnds; // identifiants des extrémités
 } root_graph_data;
 
-static void LineComponentSpecCase(graph const * restrict lineG, int lineNode1, int lineNode2,
-    int nbNeighOfBoth, int neighOfBoth[restrict])
+static int LineComponentSpecCase(graph const * restrict lineG, int lineNode1, int lineNode2,
+    int nbNeighOfBoth, int neighOfBoth[restrict], bits_t isNeighOfOne[BITNSLOTS(lineG->n)], bits_t isEnqueued[BITNSLOTS(lineG->n)])
 /*
   Gère les cas particuliers de l'algorithme ILIGRA.
-  Non encore implémenté...
+  En cours d'implémentation...!!
+  nbNeighOfBoth vaut soit 1 soit 2.
 */
 {
   Warning(GGWARN_NONHANDLED_CASE, GetCurInstrStr().s);
+
+  // calcule l'ordre (nombre de nœuds) de la composante connexe, en s’arrêtant à 7
+  int queueBegin = 0, queueEnd = 1;
+  int queueOfNeighbs[7] = { lineNode1 };
+  int const orderLimit = ARRAY_SIZE(queueOfNeighbs);
+  BITSET(isEnqueued, lineNode1);
+  while (queueBegin < queueEnd && queueEnd < orderLimit) {
+    int lineNode = queueOfNeighbs[queueBegin];
+    ++queueBegin;
+    for (int neigh = 0; neigh < lineG->d[lineNode] && queueEnd < orderLimit; ++neigh) {
+      int neighNode = lineG->L[lineNode][neigh];
+      if (!isEnqueued[neighNode]) {
+         queueOfNeighbs[queueEnd] = lineG->L[lineNode][neigh];
+         ++queueEnd;
+         BITSET(isEnqueued, neighNode);
+      }
+    }
+  }
+  int const compOrder = queueEnd;
+
+  // pour réutiliser le tableau de bits dans la suite, on le réinitialise
+  for (queueBegin = 0; queueBegin < queueEnd; ++queueBegin) {
+    BITCLEAR(isEnqueued, queueOfNeighbs[queueBegin]);
+  }
+  bits_t * neighOfLn3 = isEnqueued;
+
+  int const lineNode3 = neighOfBoth[0]; // choix de n_u
+  int nbLn3Neighbs = 0, ln3Neighbs[3]; // voisins de n_u excluant lineNode1 et lineNode2
+  for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
+    int lineNode = lineG->L[lineNode3][neigh];
+    BITSET(neighOfLn3, lineNode);
+    if (nbLn3Neighbs < 3 && lineNode != lineNode1 && lineNode != lineNode2) {
+      ln3Neighbs[nbLn3Neighbs] = lineNode;
+      ++nbLn3Neighbs;
+    }
+  }
+
+  // ici commencent les tests : on renvoie le voisin de n_u
+  bool const fifthLnNotInOne = false; // TODO : n_x n'appartient pas à C
+  if (nbLn3Neighbs == 0) {
+    if (nbNeighOfBoth == 1) {
+      if (compOrder == 3) {
+        return -2; // cas du triangle : pas de graphe racine unique
+      } else if (compOrder >= 4) {
+        return lineNode1;
+      }
+    } else if (!BITTEST(neighOfLn3, neighOfBoth[1])) {
+      if (compOrder == 4 || (compOrder >= 5 && fifthLnNotInOne)) {
+        return lineNode2;
+      }
+    }
+  } else if (nbLn3Neighbs == 1) {
+    if (nbNeighOfBoth == 1) {
+      if (compOrder == 4 || (compOrder >= 5 && fifthLnNotInOne)) {
+        return lineNode2;
+      }
+    } else if (!BITTEST(neighOfLn3, neighOfBoth[1])) {
+      int lineNode4 = ln3Neighbs[0], lineNode5 = neighOfBoth[1]; // n_s, n_r
+      int neigh = 0;
+      while (neigh < lineG->d[lineNode5] && lineG->L[lineNode5][neigh] != lineNode4) {
+        ++neigh;
+      }
+      if (neigh < lineG->d[lineNode5]) {
+        if (compOrder == 5 || (compOrder >= 6 && fifthLnNotInOne)) {
+          return lineNode2;
+        }
+      } else if (BITTEST(isNeighOfOne, lineNode4)) {
+        return lineNode2;
+      }
+    }
+  } else if (nbLn3Neighbs == 2) {
+    // TODO
+  }
+  return -1; // aucun cas correspondant : l'algorithme se débrouillera
 }
 
 static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode1,
@@ -168,7 +243,13 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
       not_between_both1: ;
       }
       if (neigh >= nbNeighOfBoth) { // n_u non trouvé : cas particulier
-        LineComponentSpecCase(lineG, lineNode1, lineNode2, nbNeighOfBoth, neighOfBoth);
+        int firstRootNode =
+            LineComponentSpecCase(lineG, lineNode1, lineNode2, nbNeighOfBoth, neighOfBoth, isNeighOfOne, bitsBufs[2]);
+        if (firstRootNode == -2) {
+          return false; // cas invalide
+        } else if (firstRootNode >= 0) {
+          firstEndFound(neighOfBoth[0], firstRootNode);
+        }
       }
     } else {
       // s'il y a au moins trois voisins communs, n_u ne serait connecté à aucun des autres voisins

@@ -25,8 +25,7 @@ typedef struct {
 // Configuration à appliquer pour une option -xy (similaire à GraphConfig dans args_graphs.c)
 typedef struct {
   int xyType;
-  int nbParams;
-  Param * params;
+  int nbParams; Param * params;
 } XYConfig;
 
 
