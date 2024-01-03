@@ -112,18 +112,11 @@ static int LineComponentSpecCase(graph const * restrict lineG, int lineNode1, in
   }
   int const compOrder = queueEnd;
 
-  // pour réutiliser le tableau de bits dans la suite, on le réinitialise
-  for (queueBegin = 0; queueBegin < queueEnd; ++queueBegin) {
-    BITCLEAR(isEnqueued, queueOfNeighbs[queueBegin]);
-  }
-  bits_t * neighOfLn3 = isEnqueued;
-
   int const lineNode3 = neighOfBoth[0]; // choix de n_u
   int nbLn3Neighbs = 0, ln3Neighbs[3]; // voisins de n_u excluant lineNode1 et lineNode2
-  for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
+  for (int neigh = 0; neigh < lineG->d[lineNode3] && nbLn3Neighbs < 3; ++neigh) {
     int lineNode = lineG->L[lineNode3][neigh];
-    BITSET(neighOfLn3, lineNode);
-    if (nbLn3Neighbs < 3 && lineNode != lineNode1 && lineNode != lineNode2) {
+    if (lineNode != lineNode1 && lineNode != lineNode2) {
       ln3Neighbs[nbLn3Neighbs] = lineNode;
       ++nbLn3Neighbs;
     }
@@ -138,7 +131,7 @@ static int LineComponentSpecCase(graph const * restrict lineG, int lineNode1, in
       } else if (compOrder >= 4) {
         return lineNode1;
       }
-    } else if (!BITTEST(neighOfLn3, neighOfBoth[1])) {
+    } else if (!GraphHasArc(lineG, lineNode3, neighOfBoth[1])) {
       if (compOrder == 4 || (compOrder >= 5 && fifthLnNotInOne)) {
         return lineNode2;
       }
@@ -148,22 +141,35 @@ static int LineComponentSpecCase(graph const * restrict lineG, int lineNode1, in
       if (compOrder == 4 || (compOrder >= 5 && fifthLnNotInOne)) {
         return lineNode2;
       }
-    } else if (!BITTEST(neighOfLn3, neighOfBoth[1])) {
-      int lineNode4 = ln3Neighbs[0], lineNode5 = neighOfBoth[1]; // n_s, n_r
-      int neigh = 0;
-      while (neigh < lineG->d[lineNode5] && lineG->L[lineNode5][neigh] != lineNode4) {
-        ++neigh;
-      }
-      if (neigh < lineG->d[lineNode5]) {
+    } else if (!GraphHasArc(lineG, lineNode3, neighOfBoth[1])) {
+      if (GraphHasArc(lineG, neighOfBoth[1], ln3Neighbs[0])) {
         if (compOrder == 5 || (compOrder >= 6 && fifthLnNotInOne)) {
           return lineNode2;
         }
-      } else if (BITTEST(isNeighOfOne, lineNode4)) {
+      } else if (BITTEST(isNeighOfOne, ln3Neighbs[0])) {
         return lineNode2;
       }
     }
   } else if (nbLn3Neighbs == 2) {
-    // TODO
+    if (!GraphHasArc(lineG, ln3Neighbs[0], ln3Neighbs[1])) {
+      if (nbNeighOfBoth == 1 || !GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[1])) {
+        return lineNode2;
+      }
+    } else if (GraphHasArc(lineG, ln3Neighbs[0], ln3Neighbs[1]) &&
+        ((GraphHasArc(lineG, lineNode1, ln3Neighbs[0]) && GraphHasArc(lineG, lineNode1, ln3Neighbs[1])) ||
+          (GraphHasArc(lineG, lineNode2, ln3Neighbs[0]) && GraphHasArc(lineG, lineNode2, ln3Neighbs[1])))) {
+      return lineNode2;
+    } else {
+      if (nbNeighOfBoth == 1) {
+        if (compOrder == 5 || (compOrder >= 6 && fifthLnNotInOne)) {
+          return lineNode2;
+        }
+      } else if (!GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[1])) {
+        if (compOrder == 6 || (compOrder >= 7 && fifthLnNotInOne)) {
+          return lineNode2;
+        }
+      }
+    }
   }
   return -1; // aucun cas correspondant : l'algorithme se débrouillera
 }
