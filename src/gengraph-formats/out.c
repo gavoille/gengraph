@@ -164,7 +164,7 @@ void Out(query* Q)
       break;
 
     case GG_F_NO:
-      if(FORMAT.header) Header(HEADER_BASE | HEADER_EDGES);
+      if(FORMAT.header && (Q->genProd & GENPROD_OUTPUT) != 0) Header(HEADER_BASE | HEADER_EDGES);
       break;
 
     case GG_F_LIST:

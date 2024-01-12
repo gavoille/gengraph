@@ -1868,7 +1868,7 @@ OPTIONS
          prenant en paramètre une requête de graphe. Il peut être inversé
          avec [[``-test not``]].
 
-         Certains tests requièrent que le graphe soit préalablement
+         La plupart des tests requièrent que le graphe soit préalablement
          chargé ou généré (par exemple avec [[``-gen[c]``]]). Ainsi, si
          un graphe à tester n'est pas encore généré, alors il est généré
          comme si on lui avait appliqué l'option ``-genc``.
@@ -1960,7 +1960,7 @@ OPTIONS
             groupe absorbé. Les graphes absorbés ne sont pas générés ;
             seul leur identifiant est conservé pour les tests.
 
-            Ex : gengraph ''load+'' F1 [[-group]] ''load+'' F2 *'*-test same-id*'* [[-test not]] [[-filter]]
+            Ex : gengraph ''load+'' F1 ''load+'' F2 *'*-test same-id*'* [[-test not]] [[-filter]]
 
             Cet exemple charge les graphes du fichier ``F1`` et supprime ceux
             dont l'identifiant se trouve également dans ``F2``.
@@ -2461,21 +2461,22 @@ OPTIONS
          de sorte que l’exécution soit faite n fois au total. Si n<2,
          cette instruction n'a pas d'effet.
 
-         Ex : gengraph ''cycle'' 10 *'*-n-times - 10*'* ''union-d*'' 10 [[-visu]]
+         Ex : gengraph ''cycle'' 10 *'*-n-times - 10*'* ''union-d*'' [[-visu]]
               gengraph ''cycle'' 10 ''stable'' 9 @1 \
-                  [[-id]] 1 [[-dup]] ''cycle'' 10 ''union-d*'' 2 [[-test]] id 1 [[-extract]] ''stable'' 9 ''union-d*'' 2 \
-                *'*-n-times 1 9*'* [[-discard]] ''union*'' 10 -visu
+                  [[-id]] 1 [[-group]] [[-dup]] ''cycle'' 10 ''union-d*'' \
+                  [[-test]] id 1 [[-extract]] ''stable'' 9 [[-group-n]] 2 ''union-d*'' \
+                *'*-n-times 1 9*'* [[-discard]] ''union*'' -visu
               gengraph ''cycle'' 10 ''stable'' 5 @1 \
-                  -id 1 -dup -id 2 -dup ''load-str'' 0-10 ''union-d*'' 2 \
-                  -test id 2 -extract ''stable'' 5 ''cycle'' 10 ''union-d*'' 3 ''union*'' 2 \
-                  -test id 1 -extract ''stable'' 10 ''union-d*'' 2 \
-                *'*-n-times 1 9*'* -discard ''load-str'' '0 5-95' ''union*'' 10 -visu
+                  -id 1 -dup -id 2 -group -dup ''load-str'' 0-10 ''union-d*'' \
+                  -test id 2 -extract ''stable'' 5 ''cycle'' 10 -group-n 3 ''union-d*'' -group-n 2 ''union*'' \
+                  -test id 1 -extract ''stable'' 10 -group-n 2 ''union-d*'' \
+                *'*-n-times 1 9*'* -discard ''load-str'' '0 5-95' ''union*'' -visu
               gengraph ''cycle'' 10 ''stable'' 5 @1 \
-                  -id 1 -dup -id 2 -dup ''load-str'' 5-0-13 ''union-d*'' 2 \
-                  -test id 2 -extract ''stable'' 5 ''path'' 9 ''union-d*'' 3 ''union*'' 2 \
-                  -test id 1 -extract ''stable'' 9 ''union-d*'' 2 \
-                *'*-n-times 1 9*'* -discard ''union*'' 10 -visu
-              gengraph ''path'' 11 *'*-n-times - 2*'* ''union-v*'' 2 [[-fast]] [[-op subdiv]] 4 -visu
+                  -id 1 -dup -id 2 -group -dup ''load-str'' 5-0-13 ''union-d*'' \
+                  -test id 2 -extract ''stable'' 5 ''path'' 9 -group-n 3 ''union-d*'' -group-n 2 ''union*'' \
+                  -test id 1 -extract ''stable'' 9 -group-n 2 ''union-d*'' \
+                *'*-n-times 1 9*'* -discard ''union*'' -visu
+              gengraph ''path'' 11 *'*-n-times - 2*'* ''union-de*'' [[-fast]] [[-op subdiv]] 4 -visu
 
 ....  ``-quit``
 

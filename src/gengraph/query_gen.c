@@ -250,7 +250,7 @@ static void GeneratorCore(query * Q)
 
   ALLOC0(GRAPH.INC, Q->n); // au départ, que des sommets isolés (=deg 0)
 
-  // initialise le format d'affichage
+  // initialise le format d'affichage et le stockage en mémoire
   QueryOut(Q, INIT);
 
   // constantes pour accélérer les tests de la boucle principale
