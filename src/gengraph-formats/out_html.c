@@ -119,6 +119,7 @@ void OutHtmlEnd(query* Q)
   printf("    width: 2,\n");
   printf("    color: { color: 'black', highlight: 'red', hover: 'blue' },\n");
   if(usePos) printf("    smooth: false,\n");
+  if(Q->directed) printf("    arrows: { to: { enabled: true } },\n");
   printf("  }\n");
   printf("};\n");
   printf("new vis.Network(container, data, options);\n");
