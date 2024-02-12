@@ -491,10 +491,10 @@ HISTORIQUE
       • Correction du graphe ''parapluie'' qui n'acceptait aucun paramètre.
       • Ajout du graphe ''triangle'' et du synonyme ''complete (= clique)''.
       • Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]], contenant
-        ''accessible*'', ''cc*+'', ''del-e*'', ''half*'', ''line-graph*'',
-        ''maincc*'', ''not*'', ''not-wl*'', ''transpose*'', ''union*'',
-        ''union-d*'' et ''union-de*''. Ils sont destinés à remplacer les
-        options [[``-not``]], [[``-dele``]] et cie.
+        ''accessible*'', ''apex*'', ''cc*+'', ''del-e*'', ''half*'',
+        ''line-graph*'', ''maincc*'', ''not*'', ''not-wl*'', ''star*'',
+        ''transpose*'', ''union*'', ''union-d*'' et ''union-de*''. Ils sont
+        destinés à remplacer les options [[``-not``]], [[``-dele``]] et cie.
       • Ajout de variantes [[``-fast``]] pour les graphes ''ring'', ''grid''
         et ''rpartite''.
 
@@ -531,8 +531,6 @@ HISTORIQUE
         [[``-id``]], [[``-n-times``]], [[``-pause``]], [[``-print``]],
         [[``-quit``]], [[``-shift-ids``]], [[``-ungroup``]], [[``-xy none``]],
         [[``-xy-as-default``]].
-      • Restauration des options [[``-star``]] et [[``-apex``]] désactivées
-        depuis la [[v4.5]].
       • Suppression de l'option ``-shift`` (rendue obsolète par ''union-d*'' et
         ``-output-union-d``).
       • Les options ``[[-xy]] vsize/grid/zero`` sont maintenant des options de

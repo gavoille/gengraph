@@ -52,8 +52,7 @@ static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
   for (int i = 0; i < n; ++i) {
     query * subQ = Qarray[i];
     Q->param.Q[Q->param.QLen + i] = subQ;
-    if (subQ->not || subQ->permute || subQ->dele != 0. || subQ->delv != 0. || subQ->delv_n != 0 || subQ->redirect != 0. ||
-        subQ->star != 0 || subQ->apex != 0) {
+    if (subQ->not || subQ->permute || subQ->dele != 0. || subQ->delv != 0. || subQ->delv_n != 0 || subQ->redirect != 0.) {
       Warning(GGWARN_IGNORED_OPTION_ON_ABSORPTION, subQ->gName);
     }
   }
@@ -684,6 +683,8 @@ query * ParseGraphArgs(void)
       NextArg("p", "%lf", &Q->param.d[0]);
       CheckProba(Q->param.d[0]);
     })
+  GRAPH_CONF(star, (.nbQueries = 1, I_PARAMS(), 1))
+  GRAPH_CONF(apex, (.nbQueries = 1, I_PARAMS(), 1))
   GRAPH_CONF(half, (.directed = true, .nbQueries = 1))
   GRAPH_CONF(transpose, (.directed = true, .nbQueries = 1))
   GRAPH_CONF(accessible, (PARAMS_USERINTS, .nbQueries = 1))

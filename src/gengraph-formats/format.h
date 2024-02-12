@@ -29,8 +29,6 @@ enum {
 // On finira par s'en débarrasser, ce qui permettra d'éviter d'inclure ce fichier à divers endroits
 typedef struct {
   int NF;     // nb de sommets du graphe final (donc après suppression)
-  int NEXTRA, // nb de sommets rajoutés (-star, -apex) et leur premier indice
-    extraFirst; // FIXME : c'est bancal, voir query_gen.c
   int * V;    // étiquettes des sommets, en principe V[i]=i
   int * VF;   // VF[j] est l'indice i du j-ème sommet non supprimé
   int * INC;  // INC[i]=deg(i). Si =0, alors i est un sommet isolé

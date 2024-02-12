@@ -134,13 +134,9 @@ graph * List2Graph(gdesc_t * L, int flags)
 
   if (flags & GCONV_USE_GLOBAL_SUBGRAPH) { // sous-graphe défini par (GRAPH.V, GRAPH.NF)
     for (gdesc_t * p = L; p != NULL; p = p->next) {
-      if (p->item < GRAPH.extraFirst) {
-        p->item = GRAPH.V[p->item] - FORMAT.shift;
-      } else {
-        p->item += -GRAPH.extraFirst + GRAPH.NF;
-      }
+      p->item = GRAPH.V[p->item] - FORMAT.shift;
     }
-    n = GRAPH.NF + GRAPH.NEXTRA; // on connaît n
+    n = GRAPH.NF; // on connaît n
 
   } else { // sinon, on calcule n, et on lit les valeurs min (=u) et valeur max (=v) de L
     int u = INT_MAX, v = -1;

@@ -190,12 +190,6 @@ void OutDotEnd(query* Q)
         }
         printf("];\n");
       }
-      if (FORMAT.label!=0){
-        for(int y=0;y<GRAPH.NEXTRA;y++){
-          int x=y+GRAPH.NF;
-          printf("%d [%slabel=\"%s\"];\n",x+FORMAT.shift, (FORMAT.label<0)? "x": "", useName? VertexName(Q,x,true) : "\\N");
-        }
-      }
     }
 
     if(FORMAT.vSize==1&&(GRAPH.NF>0)){ // taille en fonction du degré
@@ -224,7 +218,7 @@ void OutDotEnd(query* Q)
           x,10+28*x,c.r,c.g,c.b,label,(c.r+c.g+c.b<150)?"white":"black");
       }
     }else{
-      for(int x=0;x<GRAPH.NF+GRAPH.NEXTRA;x++){
+      for(int x=0;x<GRAPH.NF;x++){
         color c=colData.colors[colData.vColIndices[x]]; // c=couleur du degré (ou du rang) de x
         printf("%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",GRAPH.V[GRAPH.VF[x]],c.r,c.g,c.b);
       }

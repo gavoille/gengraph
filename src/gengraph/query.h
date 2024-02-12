@@ -53,7 +53,6 @@ struct query {
   double delv; // proba de supprimer un sommet
   int delv_n; // nombre de sommets à supprimer
   double redirect; // proba de rediriger une arête
-  int star, apex; // paramètres de -star et -apex
 
   // utilisé seulement par les fonctions d'adjacence
   struct {

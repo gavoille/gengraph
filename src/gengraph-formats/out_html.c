@@ -77,10 +77,6 @@ void OutHtmlEnd(query* Q)
     }
     printf(" },\n");
   }
-  for(int y=0;y<GRAPH.NEXTRA;y++){
-    int u=y+Q->n;
-    printf("  { id: %d, %s: \"%s\" },\n",u,FORMAT.label!=0?"label":"title",VertexName(Q,u,true));
-  }
   free(colData.colors);
   free(colData.vColIndices);
   printf("]);\n\n");

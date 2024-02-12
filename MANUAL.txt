@@ -440,36 +440,6 @@ OPTIONS
          Le graphe G tient donc compte de ``-not`` avant de rediriger ses
          arêtes.
 
-....  ``-star <n>``
-
-         Ajoute des sommets pendants (c-à-d de degré 1) aux sommets du
-         graphe. Si le graphe est orienté, ces sommets recevront un arc
-         entrant seulement.
-
-         • Si n>0, alors ``n`` représente le nombre total de sommets
-           ajoutés, chacun des ``n`` sommets étant connecté aléatoirement
-           uniformément aux sommets du graphe original.
-         • Si n<0, alors |n| sommets sont ajoutés à chacun des sommets du
-           graphe.
-
-         Avec ``[[-label]] 1``, un « + » sera ajouté devant le numéro de
-         chaque sommet ajouté.
-
-         Voir aussi ''star''.
-
-....  ``-apex <n>``
-
-         Ajoute |n| sommets universels c-à-d connectés à tous les sommets
-         du graphe. Si n>0, les sommets ajoutés formeront une clique, sinon
-         ils seront disjoints.
-
-         Si le graphe est orienté, les sommets ajoutés recevront des arcs
-         entrants seulement. Si n>0, ils sont connectés entre eux dans les
-         deux sens.
-
-         Les sommets ajoutés sont formatés de la même manière qu'avec
-         [[``-star``]].
-
 ....  ``-permute``
 
          Permute aléatoirement uniformément le nom des sommets
@@ -5027,6 +4997,36 @@ GRAPHES
 ....  ''del-e* p''
 
          Graphe en supprimant chaque arête avec une probabilité ``p``.
+
+....  ''star* n''
+
+         Ajout de sommets pendants (c-à-d de degré 1) au sommets du
+         graphe absorbé. Si le graphe est orienté, les nouveaux sommets
+         recevront un arc entrant seulement.
+
+         • Si n>0, alors ``n`` représente le nombre total de sommets
+           ajoutés, chacun des ``n`` sommets étant connecté aléatoirement
+           uniformément à un sommet du graphe absorbé.
+         • Si n<0, alors |n| sommets sont ajoutés à chacun des sommets du
+           graphe.
+
+         Avec ``[[-label]] 1``, les nouveaux sommets portent le nom de
+         leur voisin précédé de « + ».
+
+         Voir aussi ''star''.
+
+....  ''apex* n''
+
+         Ajout de |n| sommets universels c-à-d connectés à tous les
+         sommets du graphe. Si n>0, les sommets ajoutés formeront une
+         clique, sinon ils seront disjoints.
+
+         Si le graphe est orienté, les sommets ajoutés recevront des arcs
+         entrants seulement. Si n>0, l'arc entre deux des sommets ajoutés
+         i et j, pour i<j, va toujours de i vers j.
+
+         Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
+         partir de 0 après un signe « + ».
 
 ....  ''half*''
 

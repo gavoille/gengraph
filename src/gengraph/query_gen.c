@@ -153,61 +153,6 @@ static void GenEdgesFast(query * Q)
   }
 }
 
-static void GenEvenMore(query * Q)
-/*
-  Génère les sommets et arêtes supplémentaires demandés par les options -star et -apex.
-  FIXME : Le système est bancal pour les sommets : ils ne sont pas ajoutés aux champs
-  généraux de GRAPH mais seulement dans un champ NEXTRA.
-  Une solution plus maintenable serait d’avoir des graphes opérations star* et apex*.
-*/
-{
-  int vNum = Q->n;
-  if (Q->star > 0) { // Q->star nouveaux sommets pendants, répartis aléatoirement
-    for (int i = 0; i < Q->star; ++i) {
-      if (GRAPH.NF > 0) {
-        Q->i = GRAPH.VF[randomu(GRAPH.NF)], Q->j = vNum;
-        ++GRAPH.INC[Q->i]; // un voisin de plus
-        QueryOut(Q, ADJ);
-      } else {
-        Q->i = vNum;
-        QueryOut(Q, ISOL);
-      }
-      ++vNum;
-    }
-  } else if (Q->star < 0) { // -Q->star sommets pendants ajoutés à chaque sommet d’origine
-    int nbLeafs = -Q->star;
-    for (int i = 0; i < GRAPH.NF; ++i) {
-      for (int j = 0; j < nbLeafs; ++j) {
-        Q->i = GRAPH.VF[i], Q->j = vNum;
-        ++GRAPH.INC[Q->i]; // un voisin de plus
-        QueryOut(Q, ADJ);
-        ++vNum;
-      }
-    }
-  }
-  int nbApex = abs(Q->apex);
-  for (int i = 0; i < nbApex; ++i) { // |Q->apex| nouveaux sommets universels
-    for (int j = 0; j < GRAPH.NF; ++j) {
-      Q->i = GRAPH.VF[j], Q->j = vNum;
-      ++GRAPH.INC[Q->i]; // un voisin de plus
-      QueryOut(Q, ADJ);
-    }
-    ++vNum;
-  }
-  if (Q->apex > 0) { // clique
-    int n = GRAPH.NF + nbApex;
-    for (int i = GRAPH.NF; i < n; ++i) {
-      for (int j = Q->directed ? GRAPH.NF : i; j < n; ++j) {
-        if (i != j || Q->loop >= 2) {
-          Q->i = i, Q->j = j;
-          QueryOut(Q, ADJ);
-        }
-      }
-    }
-  }
-  GRAPH.NEXTRA = vNum - Q->n;
-}
-
 
 static void GeneratorCore(query * Q)
 /*
@@ -266,8 +211,6 @@ static void GeneratorCore(query * Q)
     i-j doit être sortie et que Q->directed=false.
   */
   (Q->genMode == GENMODE_LIST ? GenEdgesFast : GenEdges)(Q);
-
-  GenEvenMore(Q); // -star et -apex
 
   // affiche les sommets isolés
   for (int i = 0; i < Q->n; ++i) {

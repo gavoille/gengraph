@@ -1,19 +1,8 @@
 #include "common.h"
 #include "../util/misc.h"
+#include "../util/query.h"
 #include "../algos/algos.h"
 #include "../algos/exploration.h"
-
-
-static int NameOrNumber(string name, query * Q, int i)
-{
-  Q->i = i;
-  if (QueryCall(Q, NAME) == 0) {
-    strcpy(name, Q->name);
-  } else {
-    sprintf(name, "%d", i);
-  }
-  return 0;
-}
 
 
 static void MarkAllAccessible(graph const * G, bool * acc, int u)

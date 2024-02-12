@@ -283,3 +283,15 @@ void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d)
   else for(;i<n;i++) R[i]=0; // sinon remplit le reste avec des 0
   name_vector(S,R,n,sep,par,d,"%d");
 }
+
+
+int NameOrNumber(string name, query * Q, int i)
+{
+  Q->i = i;
+  if (QueryCall(Q, NAME) == 0) {
+    strcpy(name, Q->name);
+  } else {
+    sprintf(name, "%d", i);
+  }
+  return 0;
+}

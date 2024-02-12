@@ -28,7 +28,7 @@
   est possible de renseigner Q->error. On s'aperçoit donc si une
   fonctionnalité est codée en testant si le code de retour est 0 ou 1.
 
-  (TODO : Vérifier si le compilateur ne fait pas déjà l'optimisation.)
+  (TODO : Le compilateur fait déjà l'optimisation.)
   Rem1 : Plutôt que d'utiliser "return 0" à la fin de chaque "case", on
   pourrait mettre un "break" puis un "return 0" en dehors du "switch"
   avec aussi un "default: return 1". Cependant un "return" direct est
@@ -157,6 +157,7 @@ adjacency_t
 // Graphes opérations
 adjacency_t
   graphop_not, graphop_not_wl, graphop_del_e, graphop_half, graphop_transpose, graphop_linegraph,
+  graphop_star, graphop_apex,
   graphop_accessible, graphop_maincc, graphgroup_cc,
   graphop_union, graphop_union_d, graphop_union_de;
 
