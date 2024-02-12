@@ -5000,13 +5000,13 @@ GRAPHES
 
 ....  ''star* n''
 
-         Ajout de sommets pendants (c-à-d de degré 1) au sommets du
+         Ajout de sommets pendants (c-à-d de degré 1) aux sommets du
          graphe absorbé. Si le graphe est orienté, les nouveaux sommets
          recevront un arc entrant seulement.
 
-         • Si n>0, alors ``n`` représente le nombre total de sommets
-           ajoutés, chacun des ``n`` sommets étant connecté aléatoirement
-           uniformément à un sommet du graphe absorbé.
+         • Si n>0, alors n représente le nombre total de sommets ajoutés,
+           chacun des n sommets étant connecté aléatoirement uniformément
+           à un sommet du graphe absorbé.
          • Si n<0, alors |n| sommets sont ajoutés à chacun des sommets du
            graphe.
 

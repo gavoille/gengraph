@@ -93,13 +93,12 @@
   Les macros INIT_OPTIM() et NEW_REP() sont conçues pour aider
   (voir leur utilisation dans les fonctions existantes).
 
-  (TODO : Pas sûr que ça doive être systématique. Évitons les cas particuliers.)
-  On devrait systématiquement, lors de l'initialisation avec
-  QUERY_INIT, avoir le test "if(Q->n<1){ Q->n=0; return 0; }" ou
-  encore utiliser la macro "TEST_n();" (le cas "Q->n=0" dans le
-  "if(Q->n<1)" est important) permettant de générer le graphe nul
-  sans rien faire d'autre surtout pour les graphes allouant de la
-  mémoire (rep, pos...) et qui nécessitent que Q->n>0.
+  Il faut le plus souvent, lors de l'initialisation avec QUERY_INIT,
+  avoir le test "if(Q->n<1){ Q->n=0; return 0; }" ou encore utiliser
+  la macro "TEST_n();" (le cas "Q->n=0" dans le "if(Q->n<1)" est
+  important) permettant de générer le graphe vide sans rien faire d'autre
+  surtout pour les graphes allouant de la mémoire (rep, pos...) et qui
+  nécessitent que Q->n>0.
 */
 
 
