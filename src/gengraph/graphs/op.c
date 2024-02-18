@@ -29,7 +29,7 @@ int graphop_del_e(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    INIT_OPTIM(.threshold = (long)(Q->param.d[0] * (RAND_MAX + 1.) - 1.), .lastI = -1);
+    INIT_OPTIM(.threshold = (long)(Q->param.d[0] * (RAND_MAX + 1.)), .lastI = -1);
     break;
 
   case QUERY_ADJ: {
@@ -60,12 +60,99 @@ int graphop_del_e(query * Q)
       }
       REALLOC(G->L[i], G->d[i]);
     }
+    free_graph(subG), Q->param.Q[0]->G = NULL;
     Q->G = G;
     return 0;
   }
   }
 
   return graphopaux_unary_samev(Q);
+}
+
+
+int graphop_del_v(query * Q)
+{
+  query * subQ = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_INIT: {
+    if (graphopaux(Q) != 0) return 1;
+    double p = Q->param.d[0];
+    NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
+    if (p >= 0) {
+      long const thresh = p * (RAND_MAX + 1.);
+      int i, j = 0;
+      for (i = 0; i < subQ->n; ++i) {
+        if (random() >= thresh) {
+          vAssoc[j] = i;
+          ++j;
+        }
+      }
+      Q->n = j;
+    } else {
+      int r = min(-(int)p, subQ->n);
+      for (int i = 0; i < subQ->n; ++i) {
+        vAssoc[i] = i;
+      }
+      for (int i = 0; i < r; ++i){
+        int j = randomu(subQ->n - i); // un peu comme Permute()
+        SWAP(vAssoc[subQ->n - 1 - i], vAssoc[j]);
+      }
+      Q->n = subQ->n - r;
+    }
+    REALLOC(vAssoc, Q->n);
+    Q->data = vAssoc;
+  }
+
+  case QUERY_ADJ: {
+    int * vAssoc = Q->data;
+    subQ->i = vAssoc[Q->i];
+    subQ->j = vAssoc[Q->j];
+    QueryCall(subQ, ADJ);
+    RET_a(subQ->a);
+  }
+
+  case QUERY_GRAPH: {
+    if (graphopaux(Q) != 0) return 1;
+    int * vAssoc = Q->data;
+    NALLOC(int, vAssocInv, subQ->n);
+    memset(vAssocInv, -1, subQ->n * sizeof(*vAssocInv));
+    for (int i = 0; i < Q->n; ++i) {
+      vAssocInv[vAssoc[i]] = i;
+    }
+    Q->G = new_graph(Q->n);
+    for (int i = 0; i < Q->n; ++i) {
+      int const subI = vAssoc[i], subD = subQ->G->d[subI];
+      ALLOC(Q->G->L[i], subD);
+      Q->G->d[i] = 0;
+      for (int subA = 0; subA < subD; ++subA) {
+        int j = vAssocInv[subQ->G->L[subI][subA]];
+        if (j >= 0) {
+          AddArc(Q->G, i, j);
+        }
+      }
+      REALLOC(Q->G->L[i], Q->G->d[i]);
+    }
+    free(vAssocInv);
+    free_graph(subQ->G), subQ->G = NULL;
+    return 0;
+  }
+
+  case QUERY_NAME: {
+    int * vAssoc = Q->data;
+    subQ->i = vAssoc[Q->i];
+    if (QueryCall(subQ, NAME) == 0) {
+      strcpy(Q->name, subQ->name);
+      return 0;
+    }
+    return 1;
+  }
+
+  case QUERY_END:
+    return graphopaux(Q);
+  }
+
+  return 1;
 }
 
 

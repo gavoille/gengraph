@@ -55,9 +55,9 @@ static void GenVertices(query const * Q)
     for (int i = 0; i < r; ++i) GRAPH.V[GRAPH.VF[i]] = -1; // on supprime ces r sommets
   }
   if (Q->delv > 0.) { // on supprime chaque sommet avec proba Q->delv
-    long const seuil = Q->delv * RAND_MAX;
+    long const thresh = Q->delv * RAND_MAX;
     for (int i = 0; i < n; ++i) {
-      if (GRAPH.V[i] >= 0 && random() <= seuil) GRAPH.V[i] = -1;
+      if (GRAPH.V[i] >= 0 && random() <= thresh) GRAPH.V[i] = -1;
     }
   }
   int r = 0; // r=n-(nb de sommets supprimés)

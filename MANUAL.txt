@@ -418,15 +418,16 @@ OPTIONS
          probabilité ``p``. Si ``p`` est un entier <0, alors exactement
          |p| sommets sont supprimés uniformément aléatoirement.
 
-         La suppression des sommets emporte avec elle la suppression des
-         arêtes qui y sont incidentes. Au moment de la génération du
-         graphe, les tests concernant les sommets supprimés ne sont pas
-         effectués, ce qui rend la génération plus rapide.
+         Au moment de la génération du graphe, les tests concernant les
+         sommets supprimés ne sont pas effectués, ce qui rend la
+         génération plus rapide.
 
          Soit k le nombre de sommets supprimés, alors le numéro des sommets
          restants est placé dans l'intervalle [0;n-k[ où n est le nombre
          initial de sommets du graphe. Les sommets sont donc généralement
          renumérotés. Voir aussi l'option [[``-permute``]].
+
+         Le graphe opération ''del-v*'' est le successeur de cette option.
 
 ....  ``-redirect <p>``
 
@@ -4996,7 +4997,17 @@ GRAPHES
 
 ....  ''del-e* p''
 
-         Graphe en supprimant chaque arête avec une probabilité ``p``.
+         Suppression de chaque arête avec une probabilité p.
+
+....  ''del-v* p''
+
+         Suppression de chaque sommet avec une probabilité p, ou de −p
+         sommets si p est un entier négatif. Les arêtes incidentes aux
+         sommets supprimés sont également supprimées.
+
+         En mode de génération par matrice (non [[``-fast``]]), les tests
+         concernant les sommets supprimés ne sont alors pas effectués, ce
+         qui rend la génération plus rapide.
 
 ....  ''star* n''
 

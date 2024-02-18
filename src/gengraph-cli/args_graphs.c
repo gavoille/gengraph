@@ -683,6 +683,10 @@ query * ParseGraphArgs(void)
       NextArg("p", "%lf", &Q->param.d[0]);
       CheckProba(Q->param.d[0]);
     })
+  GRAPH_ALIAS(del-v, del_v, (.nbQueries = 1, D_PARAMS(0.)), {
+      NextArg("p", "%lf", &Q->param.d[0]);
+      if (Q->param.d[0] >= 0) CheckProba(Q->param.d[0]);
+    })
   GRAPH_CONF(star, (.nbQueries = 1, I_PARAMS(), 1))
   GRAPH_CONF(apex, (.nbQueries = 1, I_PARAMS(), 1))
   GRAPH_CONF(half, (.directed = true, .nbQueries = 1))

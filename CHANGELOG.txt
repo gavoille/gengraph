@@ -491,7 +491,7 @@ HISTORIQUE
       • Correction du graphe ''parapluie'' qui n'acceptait aucun paramètre.
       • Ajout du graphe ''triangle'' et du synonyme ''complete (= clique)''.
       • Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]], contenant
-        ''accessible*'', ''apex*'', ''cc*+'', ''del-e*'', ''half*'',
+        ''accessible*'', ''apex*'', ''cc*+'', ''del-e*'', ''del-v*'', ''half*'',
         ''line-graph*'', ''maincc*'', ''not*'', ''not-wl*'', ''star*'',
         ''transpose*'', ''union*'', ''union-d*'' et ''union-de*''. Ils sont
         destinés à remplacer les options [[``-not``]], [[``-dele``]] et cie.
