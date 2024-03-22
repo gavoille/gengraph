@@ -17,7 +17,7 @@ static void ParseArgs_Option(void)
     ParseTestArgs();
   } else if (ParseGroupOptions()) {
   } else { // options qui requièrent un graphe sur la pile
-    bool hasGraph = QSTACK.cur >= 1;
+    bool hasGraph = QSTACK.cur >= 1; // sans graphe, on peut quand même afficher l'aide
     if (ParseQueryMiscOptions(QSTACK.stack[QSTACK.cur])) {
     } CASE_ARG("-xy") {
       ParseXYArgs(QSTACK.stack[QSTACK.cur]);
@@ -31,7 +31,7 @@ static void ParseArgs_Option(void)
         }
         --QSTACK.cur;
       }
-    } CASE_ARG("-op") {
+    } CASE_ARG("-memop") {
       ParseCheckArgs();
       if (hasGraph) {
         QSTACK.stack[QSTACK.cur] = ExecCheckAndGetGraph(QSTACK.stack[QSTACK.cur]);
@@ -45,7 +45,7 @@ static void ParseArgs_Option(void)
       FatalError(GGERR_REQUIRES_GRAPH, ARGS.argv[ARGS.stack[0]]);
     }
     while (QSTACK.grpCur > 0 && QSTACK.grpSeps[QSTACK.grpCur] > QSTACK.cur + 1) {
-      --QSTACK.grpCur;
+      --QSTACK.grpCur; // supprime les groupes dont le séparateur a été dépassé
     }
   }
 }
@@ -63,10 +63,27 @@ static void ParseArgs_Label(void)
 }
 
 
-static void ParseArgs_Graph(void)
-/* Exécute une instruction de graphe à partir de ARGS.argv[ARGS.argi]. */
+static void TakeGraphGroup(query * Q)
+/* Place sur la pile les graphes du groupe généré par Q->adj. */
 {
-  query * Q = ParseGraphArgs();
+  Q->adj(Q);
+  if (Q->error > 0) {
+    FatalError(Q->error);
+  } else if (QSTACK.cur + Q->param.QLen >= Q_STACK_LEN || QSTACK.grpCur + 1 >= Q_STACK_LEN) {
+    FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
+  }
+  ++QSTACK.grpCur; // ajoute un groupe
+  QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur + 1; // place le séparateur
+  memcpy(QSTACK.stack + QSTACK.cur + 1, Q->param.Q, Q->param.QLen * sizeof(*QSTACK.stack)); // met les graphes dans le groupe
+  QSTACK.cur += Q->param.QLen;
+  free(Q->param.Q), Q->param.Q = NULL;
+  Q->param.QLen = 0;
+  free_query(Q);
+}
+
+static void UseQuery(query * Q)
+/* Vérifie la requête obtenue et la place sur la pile. */
+{
   if (Q == NULL) {
     FatalError(GGERR_UNKNOWN_GRAPH_CLASS, ARGS.argv[ARGS.stack[0]]); // nom de graphe non reconnu
   }
@@ -78,19 +95,7 @@ static void ParseArgs_Graph(void)
     ++QSTACK.cur;
     QSTACK.stack[QSTACK.cur] = Q;
   } else {
-    Q->adj(Q);
-    if (Q->error > 0) {
-      FatalError(Q->error);
-    } else if (QSTACK.cur + Q->param.QLen >= Q_STACK_LEN || QSTACK.grpCur + 1 >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
-    }
-    ++QSTACK.grpCur;
-    QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur + 1;
-    memcpy(QSTACK.stack + QSTACK.cur + 1, Q->param.Q, Q->param.QLen * sizeof(*QSTACK.stack));
-    QSTACK.cur += Q->param.QLen;
-    free(Q->param.Q), Q->param.Q = NULL;
-    Q->param.QLen = 0;
-    free_query(Q);
+    TakeGraphGroup(Q);
   }
 }
 
@@ -101,12 +106,14 @@ void ParseArgs(int begin, int end)
   for (ARGS.argi = begin; ARGS.argi < end; ++ARGS.argi) {
     ARGS.cur = ARGS.argv[ARGS.argi];
     CheckHelp(0);
-    if (strchr("-?", ARGS.cur[0]) != NULL) { // option
+    if (streq(ARGS.cur, "-op")) { // opération paresseuse
+      UseQuery(ParseOperationArgs());
+    } else if (strchr("-?", ARGS.cur[0]) != NULL) { // option
       ParseArgs_Option();
     } else if (ARGS.cur[0] == '@') { // étiquette
       ParseArgs_Label();
     } else { // nom de graphe
-      ParseArgs_Graph();
+      UseQuery(ParseGraphArgs());
     }
     ARGS.lastInstrPos = ARGS.stack[0];
   }

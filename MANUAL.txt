@@ -385,7 +385,7 @@ OPTIONS
          du graphe. Cette option est prioritaire sur l'option
          [[``-redirect``]].
 
-         Le graphe opération ''not*'' est le successeur de cette option.
+         L'opération [[``-op not``]] est la successeuse de cette option.
 
 ....  ``-loop <p>``
 
@@ -409,7 +409,8 @@ OPTIONS
          Permet de supprimer chaque arête du graphe généré avec
          probabilité ``p``.
 
-         Le graphe opération ''del-e*'' est le successeur de cette option.
+         L'opération [[``-op del-e``]] est la successeuse de cette
+         option.
 
 ....  ``-delv <p>``
 
@@ -427,7 +428,8 @@ OPTIONS
          initial de sommets du graphe. Les sommets sont donc généralement
          renumérotés. Voir aussi l'option [[``-permute``]].
 
-         Le graphe opération ''del-v*'' est le successeur de cette option.
+         L'opération [[``-op del-v``]] est la successeuse de cette
+         option.
 
 ....  ``-redirect <p>``
 
@@ -466,7 +468,7 @@ OPTIONS
          Alors que le mode de génération par défaut fournit toujours les
          arêtes dans l'ordre lexicographique et sans doublon, celui-ci
          est susceptible de générer des multi-arêtes et d'utiliser un
-         autre ordre. [[``-op simplify``]] permet d'obtenir le même
+         autre ordre. [[``-memop simplify``]] permet d'obtenir le même
          résultat qu'avec le mode de génération par défaut.
 
          Ex : gengraph ''load'' fichier *'*-fast*'* [[-delv]] 0.3 [[-check ncc]]
@@ -806,23 +808,24 @@ OPTIONS
             par défaut seront néanmoins utilisées. Voir aussi [[``-view
             pos``]].
 
-....  ``-op [variant <v>] <mode> [<paramètre>]...``
-....  -op [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
+....  ``-memop [variant <v>] <mode> [<paramètre>]...``
+....  -memop [variant <v>] [simplify|maincc|subdiv <n>|prune <d>|linegraph|invlinegraph] ....
 
-         Génère le graphe en le stockant sous la forme d'une liste
-         d'adjacence (comme avec [[``-gen[c]``]]), et lui applique un
-         opération afin de produire un autre graphe. Le graphe obtenu
-         prend la place du graphe d'origine dans la pile. Pour conserver
-         le graphe d'origine, il faut utiliser par exemple ``-genc
-         [[-dup]]`` avant ``-op``. Le graphe obtenu peut être orienté
-         ou non, et les boucles y sont autorisées par défaut (``[[-loop]]
-         1``). Il est mis en mode « initialisation seulement » comme avec
-         ``-genc`` (utiliser ``-gen`` pour repasser en mode normal).
+         Opération en mémoire : génère le graphe en le stockant sous la
+         forme d'une liste d'adjacence (comme avec [[``-gen[c]``]]), et
+         lui applique une opération afin de produire un autre graphe. Le
+         graphe obtenu prend la place du graphe d'origine dans la pile.
+         Pour conserver le graphe d'origine, il faut utiliser par exemple
+         ``-genc [[-dup]]`` avant ``-memop``. Le graphe obtenu peut être
+         orienté ou non, et les boucles y sont autorisées par défaut
+         (``[[-loop]] 1``). Il est mis en mode « initialisation
+         seulement » comme avec ``-genc`` (utiliser ``-gen`` pour
+         repasser en mode normal).
 
          Le paramètre ``v`` permet de contrôler certaines fonctionnalités
          des opérations, la valeur par défaut étant v=0.
 
-....     ``-op simplify``
+....     ``-memop simplify``
 
             Graphe simplifié, c'est-à-dire dans lequel on a fusionné les
             arêtes parallèles (arêtes reliant le même couple de sommets).
@@ -839,18 +842,18 @@ OPTIONS
             Le procédé consiste à parcourir la liste d'adjacence triée du
             graphe.
 
-....     ``-op maincc``
+....     ``-memop maincc``
 
             Composante connexe ayant le plus grand nombre de sommets.
 
-            Le graphe opération ''maincc*'' est le successeur de cette
+            L'opération [[``-op maincc``]] est la successeuse de cette
             option.
 
-....     ``-op subdiv <n>``
+....     ``-memop subdiv <n>``
 
             Subdivision uniforme du graphe telle que chaque arête possède
             ``n`` nouveaux sommets. Les variantes suivantes sont possibles
-            (``[[-op]] variant <v> subdiv <n>``), avec m le nombre d'arêtes
+            (``[[-memop]] variant <v> subdiv <n>``), avec m le nombre d'arêtes
             du graphe initial :
 
             • v=0 (valeur par défaut) : subdivision uniforme, chaque arête
@@ -864,28 +867,28 @@ OPTIONS
 
             Si n<0, alors c'est équivalent à mettre |n·m| comme paramètre.
 
-            Ex : gengraph ''clique'' 4 *'*-op subdiv 30*'* -visu
-                 gengraph ''binary'' 4 *'*-op variant 2 subdiv -2*'* -visu
+            Ex : gengraph ''clique'' 4 *'*-memop subdiv 30*'* -visu
+                 gengraph ''binary'' 4 *'*-memop variant 2 subdiv -2*'* -visu
 
-....     ``-op prune <d>``
+....     ``-memop prune <d>``
 
             Sous-graphe obtenu après suppression récursive de tous les
             sommets de degré ≤ ``d``.
 
-            Ex : gengraph ''mesh'' 10 10 [[-delv]] .3 *'*-op prune 1*'* -visu
+            Ex : gengraph ''mesh'' 10 10 [[-delv]] .3 *'*-memop prune 1*'* -visu
 
-....     ``-op linegraph``
+....     ``-memop linegraph``
 
             Graphe ligne (/'/line graph/'/) dit aussi graphe adjoint.
 
-            Le graphe opération ''line-graph*'' devrait succéder à cette
-            option, cependant ``-op linegraph`` est pour l'instant plus
+            L'opération [[``-op line-graph``]] devrait succéder à cette
+            option, cependant ``-memop linegraph`` est pour l'instant plus
             efficace pour la génération par liste.
 
-....     ``-op invlinegraph``
+....     ``-memop invlinegraph``
 
             Graphe racine (/'/root graph/'/) dont le graphe est adjoint
-            (voir ''line-graph*''), s'il y en a un et un seul —
+            (voir [[``-op line-graph``]]), s'il y en a un et un seul —
             sans quoi un graphe vide sera remis. L'algorithme ne prend
             en charge que les graphes simples non orientés.
 
@@ -893,7 +896,7 @@ OPTIONS
             le nombre de sommets du graphe à traiter et m est son nombre
             d'arêtes.
 
-            Une variante (``[[-op]] variant 1``) permet d'exécuter la
+            Une variante (``[[-memop]] variant 1``) permet d'exécuter la
             fonction sans vérifier que le graphe a bien un et un seul
             graphe racine, ce qui permet de baisser sa complexité à O(n).
             Un graphe sera alors fourni en sortie dans tous les cas (et
@@ -933,7 +936,7 @@ OPTIONS
          (sans jamais être affiché), et l'algorithme est appliqué sur le
          graphe qui se trouvait en dessous.
 
-         Avant GenGraph v6.0, les options de [[``-op``]] étaient
+         Avant GenGraph v6.0, les options de [[``-memop``]] étaient
          implémentées comme des options de ``-check``, affichant le
          résultat au format simple sans prendre en compte d'autre option
          que [[``-width``]]. Cette fonctionnalité demeure disponible.
@@ -1424,7 +1427,7 @@ OPTIONS
 
          Avec ``-genc``, le graphe produit est mis en mode « initialisation
          seulement », comme avec ''loadc''. Cela permet par la suite de
-         lancer un algorithme dessus avec [[``-check``]] ou [[``-op``]],
+         lancer un algorithme dessus avec [[``-check``]] ou [[``-memop``]],
          sans repasser par la phase de génération du graphe. De nombreuses
          options (entre autres [[``-not``]], [[``-permute``]], [[``-dele``]],
          [[``-delv``]]) sont alors indisponibles pour le graphe. Cependant,
@@ -1437,18 +1440,18 @@ OPTIONS
          « initialisation seulement » pour permettre à celui-ci d'être
          réutilisé normalement.
 
-         Ex : gengraph ''random'' 50 .02 *'*-genc*'* [[-dup]] [[-op maincc]]
+         Ex : gengraph ''random'' 50 .02 *'*-genc*'* [[-dup]] [[-memop maincc]]
 
          Cet exemple génère un graphe aléatoire à 50 sommets. Il est
          généré une fois, puis dupliqué de sorte qu'il en existe deux
          instances. La seconde instance est consommée par l'algorithme
-         ``-op maincc`` qui extrait la principale composante connexe du
-         graphe. À la fin, se trouvent dans la pile cette composante
+         ``-memop maincc`` qui extrait la principale composante connexe
+         du graphe. À la fin, se trouvent dans la pile cette composante
          connexe ainsi que le graphe d'origine, qui sont donc affichés
          comme un groupe sur la sortie standard. De cette manière, la
          matrice d'adjacence du graphe d'origine n'est parcourue
          entièrement qu'une seule fois : au moment de la génération avec
-         ``-genc``, les autres parcours (causés par ``-dup``, ``-op
+         ``-genc``, les autres parcours (causés par ``-dup``, ``-memop
          maincc`` et l'affichage final) travaillant tous sur la liste
          d'adjacence.
 
@@ -1602,7 +1605,7 @@ OPTIONS
          les formats simple et ``list`` (voir [[``-format``]]). Le groupe
          est consommé.
 
-         Le même résultat peut être obtenu avec ``''union-d*'' [[-output]]
+         Le même résultat peut être obtenu avec ``[[-op union-d]] [[-output]]
          fichier``, cependant ``-output-union-d`` a l'avantage de consommer
          les graphes un par un sans les assembler dans un graphe final,
          ce qui est plus économe en mémoire, et surtout beaucoup plus
@@ -1617,6 +1620,208 @@ OPTIONS
          pourront être chargés par la suite avec ''load'' ou ''load+''.
          Les identifiants non définis sont remplacés par le premier
          identifiant libre dans le groupe.
+
+   OPÉRATIONS PARESSEUSES
+
+      Ces options placent sur la pile une opération, qui fonctionne comme
+      une requête de graphe, qui a absorbé les graphes au sommet de la
+      pile. Le nombre de graphes absorbés, s'il n'est pas indiqué
+      explicitement dans la description de l'opération, est de 1. Il
+      peut aussi s'agir du groupe au sommet de la pile (voir [[GROUPES DE
+      REQUÊTES]]). Ces graphes sont tout bonnement extraits de la pile
+      pour devenir les paramètres de l'opération. La fonction de l'opération
+      utilise les fonctions d'adjacence de ces graphes.
+
+      Certaines options ayant été appliquées aux graphes absorbés sont
+      ignorées (les mêmes sont interdites en mode « initialisation
+      seulement », voir [[``-fast``]]). Si c'est le cas, un avertissement
+      le signale. Pour régler le problème, il faut commencer par générer
+      le graphe à absorber avec [[``-gen``]]. Aussi, le caractère orienté
+      ou non orienté ([[``-[un]directed``]]) est déterminé par le graphe
+      opération. Plusieurs opérations peuvent être enchainées, et le
+      paramètre de la requête qui est encore sur la pile prime.
+
+      Certaines opérations ont des variantes ``-fast``, qui ne
+      fonctionneront que si les graphes absorbés en ont tous également.
+      ``-gen`` peut être utilisé sur les graphes n'ayant pas de variante
+      ``-fast`` pour profiter de la variante ``-fast`` de l'opération.
+      Quel que soit le mode de génération, certaines opérations sondent
+      toutes les arêtes des graphes absorbés avant de produire la moindre
+      arête.
+
+....  ``-op not``
+
+         Complémentaire simple (c-à-d sans boucles), comme avec
+         ``[[-not]] [[-loop]] 0``.
+
+....  ``-op not-wl``
+
+         Complémentaire autorisant les boucles, comme avec ``[[-not]]``.
+         En particulier, si le graphe absorbé n'a aucune boucle, chaque
+         sommet du graphe en aura une. Avec un graphe non orienté, on ne
+         les verra qu'en utilisant ``[[-loop]] 1``.
+
+         « wl » dans le nom signifie « with loops ».
+
+....  ``-op del-e p``
+
+         Suppression de chaque arête avec une probabilité p.
+
+....  ``-op del-v p``
+
+         Suppression de chaque sommet avec une probabilité p, ou de −p
+         sommets si p est un entier négatif. Les arêtes incidentes aux
+         sommets supprimés sont également supprimées.
+
+         En mode de génération par matrice (non [[``-fast``]]), les tests
+         concernant les sommets supprimés ne sont alors pas effectués, ce
+         qui rend la génération plus rapide.
+
+....  ``-op star n``
+
+         Ajout de sommets pendants (c-à-d de degré 1) aux sommets du
+         graphe absorbé. Si le graphe est orienté, les nouveaux sommets
+         recevront un arc entrant seulement.
+
+         • Si n>0, alors n représente le nombre total de sommets ajoutés,
+           chacun des n sommets étant connecté aléatoirement uniformément
+           à un sommet du graphe absorbé.
+         • Si n<0, alors |n| sommets sont ajoutés à chacun des sommets du
+           graphe.
+
+         Avec ``[[-label]] 1``, les nouveaux sommets portent le nom de
+         leur voisin précédé de « + ».
+
+         Voir aussi ''star''.
+
+....  ``-op apex n``
+
+         Ajout de |n| sommets universels c-à-d connectés à tous les
+         sommets du graphe. Si n>0, les sommets ajoutés formeront une
+         clique, sinon ils seront disjoints.
+
+         Si le graphe est orienté, les sommets ajoutés recevront des arcs
+         entrants seulement. Si n>0, l'arc entre deux des sommets ajoutés
+         i et j, pour i<j, va toujours de i vers j.
+
+         Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
+         partir de 0 après un signe « + ».
+
+....  ``-op half``
+
+         Graphe ne gardant de la matrice d'adjacence que le triangle
+         supérieur, c'est-à-dire que toutes les adjacences i->j avec
+         i>j sont supprimées. Cela n'a normalement d'effet qu'avec les
+         graphes orientés, aussi cette opération est [[``-directed``]]
+         par défaut.
+
+....  ``-op transpose``
+
+         Graphe transposé, c'est-à-dire avec le sens de tous les arcs
+         inversé. Cela n'est bien entendu utile qu'avec les graphes
+         orientés, c'est pourquoi cette opération est [[``-directed``]]
+         par défaut.
+
+....  ``-op maincc``
+
+         Composante connexe principale du graphe, c'est-à-dire celle qui
+         comporte le plus grand nombre de sommets. S'il y en a plusieurs,
+         celles ayant les numéros de sommet les plus grands sont
+         ignorées.
+
+         Si le graphe absorbé ne nomme pas lui-même ses sommets
+         (``[[-label]] 1``), cette opération leur donne comme nom leur
+         identifiant dans le graphe absorbé.
+
+....  ``-op accessible u_1 … u_n .``
+
+         Sous-graphe accessible depuis au moins un des sommets dont
+         l'identifiant se trouve dans l'ensemble {u_1,…,u_n}. Dans un
+         graphe non orienté, il s'agit des composantes connexes
+         contenant ces sommets.
+
+         Cette opération est réalisée en parcourant la liste d'adjacence
+         du graphe absorbé. Ce dernier doit donc disposer d'une variante
+         [[``-fast``]] ou, à défaut, être généré avec [[``-gen``]].
+
+         Le nommage fonctionne comme avec [[``-op maincc``]].
+
+....  ``-op cc+``
+
+         Graphes correspondant aux composantes connexes. Tout comme
+         ''load+'', il s'agit d'un groupe de graphes : le graphe absorbé
+         sera remplacé sur la pile par le groupe des graphes
+         correspondant à ses composantes connexes. L'algorithme est
+         exécuté dès la lecture de cette instruction : les graphes sont
+         immédiatement stockés en mémoire.
+
+         Actuellement, cette opération requiert que le graphe absorbé
+         soit préalablement généré, par exemple avec [[``-gen``]].
+
+....  ``-op union``
+
+         Union des graphes du groupe, c'est-à-dire que les sommets sont
+         fusionnés de sorte que le graphe a autant de sommets que le
+         graphe absorbé qui a le plus de sommets, et il y a une adjacence
+         entre deux sommets si elle existe dans au moins un des graphes
+         absorbés.
+
+         Les noms des sommets (``[[-label]] 1``) sont ceux du premier graphe
+         absorbé qui a le plus de sommets.
+
+....  ``-op union-d``
+
+         Union disjointe des graphes du groupe, comme avec
+         [[``-output-union-d``]]. Les graphes absorbés demeurent
+         complètement disjoints.
+
+         Dans les cas où elle convient, ``-output-union-d`` est plus
+         efficace, car :
+         • en mode de génération par matrice : ``-op union-d`` parcourt la
+           matrice d'adjacence du graphe final ;
+         • en mode de génération par liste : ``-op union-d`` va utiliser
+           l'espace mémoire nécessaire pour le graphe final.
+
+....  ``-op union-de``
+
+         Union des sommets et union disjointe des arêtes des graphes du
+         groupe. La seule différence par rapport à [[``-op union``]] se trouve
+         avec le mode de génération par liste, avec lequel les arêtes sont
+         cumulées au lieu d'être fusionnées. Si deux sommets sont adjacents
+         dans plusieurs graphes, ils seront donc reliés par plusieurs
+         arêtes parallèles.
+
+....  ``-op line-graph``
+
+         Graphe ligne dit aussi graphe adjoint. Les arêtes deviennent les
+         sommets, et sont connectées aux arêtes avec lesquelles elles
+         avaient une extrémité en commun. Dans le graphe adjoint d'un
+         graphe orienté, les arcs devenus sommets ont des arcs sortants
+         vers les arcs sortants de leur sommet destination, c'est-à-dire
+         qu'on obtient la transformation suivante :
+
+         !!! 1->2->3
+
+         !!! (1,2)->(2,3)
+
+         L'algorithme utilisé est en O(n+m×d), avec n, m et d
+         respectivement le nombre de sommets, le nombre d'arêtes et le
+         degré sortant maximum du graphe à traiter.
+
+         Les noms des sommets (``[[-label]] 1``) sont composés des
+         identifiants des extrémités des arêtes dans le graphe absorbé.
+
+         Cette opération est principalement prévue pour la génération par
+         matrice. Pour la génération par liste, il vaut mieux utiliser
+         [[``-memop linegraph``]], car :
+         • même avec [[``-fast``]], ``-op line-graph`` parcourt la matrice
+           d'adjacence lors de son initialisation ;
+         • le nombre de sommets pour les multigraphes ne sera pas adapté,
+           et causera un plantage si ``-op line-graph`` est absorbé par un
+           autre graphe opération, à moins de le générer au préalable
+           avec ``-fast -gen``.
+
+         Voir aussi ''line-graph''.
 
    RÉGLAGES COMMUNS
 
@@ -1816,7 +2021,7 @@ OPTIONS
             vérifier si G contient l'un des 4 mineurs suivants :
 
             !!! gengraph ''clique'' 5 ''wagner'' ''prism'' 5 \
-                    ''hajos'' ''cycle'' 3 ''union*'' 2 \
+                    ''hajos'' ''cycle'' 3 '[[-op union]] 2 \
                   ''load'' G [[-test is-minor]] [[-filter]]
 
 ....     ``-prop hyper``
@@ -2367,7 +2572,7 @@ OPTIONS
             • ``back`` : l'arc inverse sera affiché, comme si on avait
               mis ``B->A`` (note : en DOT, ``A<-B`` n'est pas
               autorisé). C'est très utile en combinaison avec l'option
-              [[``-directed``]]. Voir aussi le graphe ''transpose*''.
+              [[``-directed``]]. Voir aussi le graphe [[``-op transpose``]].
             • ``both`` : ``A<->B`` sera affiché.
             • ``none`` : ``A--B`` sera affiché (cas non orienté par
               défaut).
@@ -2432,22 +2637,8 @@ OPTIONS
          de sorte que l’exécution soit faite n fois au total. Si n<2,
          cette instruction n'a pas d'effet.
 
-         Ex : gengraph ''cycle'' 10 *'*-n-times - 10*'* ''union-d*'' [[-visu]]
-              gengraph ''cycle'' 10 ''stable'' 9 @1 \
-                  [[-id]] 1 [[-group]] [[-dup]] ''cycle'' 10 ''union-d*'' \
-                  [[-test]] id 1 [[-extract]] ''stable'' 9 [[-group-n]] 2 ''union-d*'' \
-                *'*-n-times 1 9*'* [[-discard]] ''union*'' -visu
-              gengraph ''cycle'' 10 ''stable'' 5 @1 \
-                  -id 1 -dup -id 2 -group -dup ''load-str'' 0-10 ''union-d*'' \
-                  -test id 2 -extract ''stable'' 5 ''cycle'' 10 -group-n 3 ''union-d*'' -group-n 2 ''union*'' \
-                  -test id 1 -extract ''stable'' 10 -group-n 2 ''union-d*'' \
-                *'*-n-times 1 9*'* -discard ''load-str'' '0 5-95' ''union*'' -visu
-              gengraph ''cycle'' 10 ''stable'' 5 @1 \
-                  -id 1 -dup -id 2 -group -dup ''load-str'' 5-0-13 ''union-d*'' \
-                  -test id 2 -extract ''stable'' 5 ''path'' 9 -group-n 3 ''union-d*'' -group-n 2 ''union*'' \
-                  -test id 1 -extract ''stable'' 9 -group-n 2 ''union-d*'' \
-                *'*-n-times 1 9*'* -discard ''union*'' -visu
-              gengraph ''path'' 11 *'*-n-times - 2*'* ''union-de*'' [[-fast]] [[-op subdiv]] 4 -visu
+         Ex : gengraph ''cycle'' 10 *'*-n-times - 10*'* [[-op union-d]] [[-visu]]
+              gengraph ''path'' 11 *'*-n-times - 2*'* [[-op union-de]] [[-fast]] [[-op subdiv]] 4 -visu
 
 ....  ``-quit``
 
@@ -3825,7 +4016,7 @@ GRAPHES
          les sommets de G correspondent aux arêtes de H et où deux
          sommets de G sont adjacents ssi les arêtes correspondantes dans
          H sont incidentes. On parle parfois de graphe adjoint. Voir
-         aussi ''line-graph*''.
+         aussi [[``-op line-graph``]].
 
 ....  ''uno n p q''
 
@@ -4745,7 +4936,7 @@ GRAPHES
 
          Grille de percolation à coordonnées entières (i,j) de [0,a[ ×
          [0,b[ où p représente la probabilité d'existence de chaque
-         arête. La différence avec le graphe ``''mesh'' a b ''del-e*''
+         arête. La différence avec le graphe ``''mesh'' a b [[-op del-e]]
          1-p`` est qu'ici le graphe est géométrique, donc dessiné selon
          une grille avec ``dot``.
 
@@ -4946,211 +5137,3 @@ GRAPHES
 
          Comme ''load+'', mais à partir d'une description fournie en
          paramètre comme avec ''load-str''.
-
-   GRAPHES OPÉRATIONS
-
-      Ces graphes sont générés à partir des graphes au sommet de la pile,
-      qui sont dits absorbés par le graphe opération. Le nombre de
-      graphes absorbés, s'il n'est pas indiqué explicitement dans la
-      description du graphe opération, est de 1. Il peut aussi s'agir du
-      groupe au sommet de la pile (voir [[GROUPES DE REQUÊTES]]). Ces
-      graphes sont tout bonnement extraits de la pile pour devenir les
-      paramètres du graphe opération. La fonction d'adjacence du graphe
-      opération utilise les fonctions d'adjacence de ces graphes.
-
-      Certaines options ayant été appliquées aux graphes absorbés sont
-      ignorées (les mêmes sont interdites en mode « initialisation
-      seulement », voir [[``-fast``]]). Si c'est le cas, un avertissement
-      le signale. Pour régler le problème, il faut commencer par générer
-      le graphe à absorber avec [[``-gen``]]. Aussi, le caractère orienté
-      ou non orienté ([[``-[un]directed``]]) est déterminé par le graphe
-      opération. Plusieurs opérations peuvent être enchainées, et le
-      paramètre du graphe qui est encore sur la pile prime.
-
-      Certains de ces graphes ont des variantes ``-fast``, qui ne
-      fonctionneront que si les graphes absorbés en ont tous également.
-      ``-gen`` peut être utilisé sur les graphes n'ayant pas de variante
-      ``-fast`` pour profiter de la variante ``-fast`` du graphe
-      opération. Quel que soit le mode de génération, certains graphes
-      opérations sondent toutes les arêtes des graphes absorbés avant de
-      produire la moindre arête.
-
-      Ces noms de graphes se reconnaissent par leur suffixe ``*``, qu’il
-      peut être nécessaire d'échapper sur la ligne de commande (en écrivant
-      par exemple ``\*``) pour éviter qu'il soit traité comme un
-      métacaractère. Notez que l'outil de complétion échappe
-      automatiquement.
-
-....  ''not*''
-
-         Complémentaire simple (c-à-d sans boucles), comme avec
-         ``[[-not]] [[-loop]] 0``.
-
-....  ''not-wl*''
-
-         Complémentaire autorisant les boucles, comme avec ``[[-not]]``.
-         En particulier, si le graphe absorbé n'a aucune boucle, chaque
-         sommet du graphe en aura une. Avec un graphe non orienté, on ne
-         les verra qu'en utilisant ``[[-loop]] 1``.
-
-         « wl » dans le nom signifie « with loops ».
-
-....  ''del-e* p''
-
-         Suppression de chaque arête avec une probabilité p.
-
-....  ''del-v* p''
-
-         Suppression de chaque sommet avec une probabilité p, ou de −p
-         sommets si p est un entier négatif. Les arêtes incidentes aux
-         sommets supprimés sont également supprimées.
-
-         En mode de génération par matrice (non [[``-fast``]]), les tests
-         concernant les sommets supprimés ne sont alors pas effectués, ce
-         qui rend la génération plus rapide.
-
-....  ''star* n''
-
-         Ajout de sommets pendants (c-à-d de degré 1) aux sommets du
-         graphe absorbé. Si le graphe est orienté, les nouveaux sommets
-         recevront un arc entrant seulement.
-
-         • Si n>0, alors n représente le nombre total de sommets ajoutés,
-           chacun des n sommets étant connecté aléatoirement uniformément
-           à un sommet du graphe absorbé.
-         • Si n<0, alors |n| sommets sont ajoutés à chacun des sommets du
-           graphe.
-
-         Avec ``[[-label]] 1``, les nouveaux sommets portent le nom de
-         leur voisin précédé de « + ».
-
-         Voir aussi ''star''.
-
-....  ''apex* n''
-
-         Ajout de |n| sommets universels c-à-d connectés à tous les
-         sommets du graphe. Si n>0, les sommets ajoutés formeront une
-         clique, sinon ils seront disjoints.
-
-         Si le graphe est orienté, les sommets ajoutés recevront des arcs
-         entrants seulement. Si n>0, l'arc entre deux des sommets ajoutés
-         i et j, pour i<j, va toujours de i vers j.
-
-         Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
-         partir de 0 après un signe « + ».
-
-....  ''half*''
-
-         Graphe ne gardant de la matrice d'adjacence que le triangle
-         supérieur, c'est-à-dire que toutes les adjacences i->j avec
-         i>j sont supprimées. Cela n'a normalement d'effet qu'avec les
-         graphes orientés, aussi ce graphe est [[``-directed``]] par
-         défaut.
-
-....  ''transpose*''
-
-         Graphe transposé, c'est-à-dire avec le sens de tous les arcs
-         inversé. Cela n'est bien entendu utile qu'avec les graphes
-         orientés, c'est pourquoi ce graphe est [[``-directed``]] par
-         défaut.
-
-....  ''maincc*''
-
-         Composante connexe principale du graphe, c'est-à-dire celle qui
-         comporte le plus grand nombre de sommets. S'il y en a plusieurs,
-         celles ayant les numéros de sommet les plus grands sont
-         ignorées.
-
-         Si le graphe absorbé ne nomme pas lui-même ses sommets
-         (``[[-label]] 1``), ce graphe leur donne comme nom leur
-         identifiant dans le graphe absorbé.
-
-....  ''accessible* u_1 … u_n .''
-
-         Sous-graphe accessible depuis au moins un des sommets dont
-         l'identifiant se trouve dans l'ensemble {u_1,…,u_n}. Dans un
-         graphe non orienté, il s'agit des composantes connexes
-         contenant ces sommets.
-
-         Ce graphe est obtenu en parcourant la liste d'adjacence du
-         graphe absorbé. Ce dernier doit donc disposer d'une variante
-         [[``-fast``]] ou, à défaut, être généré avec [[``-gen``]].
-
-         Le nommage fonctionne comme avec ''maincc*''.
-
-....  ''cc*+''
-
-         Graphes correspondant aux composantes connexes. Tout comme
-         ''load+'', il s'agit d'un groupe de graphes : le graphe absorbé
-         sera remplacé sur la pile par le groupe des graphes
-         correspondant à ses composantes connexes. L'algorithme est
-         exécuté dès la lecture de cette instruction : les graphes sont
-         immédiatement stockés en mémoire.
-
-         Actuellement, cette opération requiert que le graphe absorbé
-         soit préalablement généré, par exemple avec [[``-gen``]].
-
-....  ''union*''
-
-         Union des graphes du groupe, c'est-à-dire que les sommets sont
-         fusionnés de sorte que le graphe a autant de sommets que le
-         graphe absorbé qui a le plus de sommets, et il y a une adjacence
-         entre deux sommets si elle existe dans au moins un des graphes
-         absorbés.
-
-         Les noms des sommets (``[[-label]] 1``) sont ceux du premier graphe
-         absorbé qui a le plus de sommets.
-
-....  ''union-d*''
-
-         Union disjointe des graphes du groupe, comme avec
-         [[``-output-union-d``]]. Les graphes absorbés demeurent
-         complètement disjoints.
-
-         Dans les cas où elle convient, ``-output-union-d`` est plus
-         efficace, car :
-         • en mode de génération par matrice : ''union-d*'' parcourt la
-           matrice d'adjacence du graphe final ;
-         • en mode de génération par liste : ''union-d*'' va utiliser
-           l'espace mémoire nécessaire pour le graphe final.
-
-....  ''union-de*''
-
-         Union des sommets et union disjointe des arêtes des graphes du
-         groupe. La seule différence par rapport à ''union*'' se trouve
-         avec le mode de génération par liste, avec lequel les arêtes sont
-         cumulées au lieu d'être fusionnées. Si deux sommets sont adjacents
-         dans plusieurs graphes, ils seront donc reliés par plusieurs
-         arêtes parallèles.
-
-....  ''line-graph*''
-
-         Graphe ligne dit aussi graphe adjoint. Les arêtes deviennent les
-         sommets, et sont connectées aux arêtes avec lesquelles elles
-         avaient une extrémité en commun. Dans le graphe adjoint d'un
-         graphe orienté, les arcs devenus sommets ont des arcs sortants
-         vers les arcs sortants de leur sommet destination, c'est-à-dire
-         qu'on obtient la transformation suivante :
-
-         !!! 1->2->3
-
-         !!! (1,2)->(2,3)
-
-         L'algorithme utilisé est en O(n+m×d), avec n, m et d
-         respectivement le nombre de sommets, le nombre d'arêtes et le
-         degré sortant maximum du graphe à traiter.
-
-         Les noms des sommets (``[[-label]] 1``) sont composés des
-         identifiants des extrémités des arêtes dans le graphe absorbé.
-
-         Ce graphe est principalement prévu pour la génération par
-         matrice. Pour la génération par liste, il vaut mieux utiliser
-         [[``-op linegraph``]], car :
-         • même avec [[``-fast``]], ''line-graph*'' parcourt la matrice
-           d'adjacence lors de son initialisation ;
-         • le nombre de sommets pour les multigraphes ne sera pas adapté,
-           et causera un plantage si ''line-graph*'' est absorbé par un
-           autre graphe opération, à moins de le générer au préalable
-           avec ``-fast -gen``.
-
-         Voir aussi ''line-graph''.

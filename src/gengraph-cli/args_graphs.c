@@ -672,10 +672,22 @@ query * ParseGraphArgs(void)
       // 14
   GRAPH_ALIAS(chvatal, cage, (I_PARAMS(13, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)))
 
-  // Graphes opérations
-  #undef GRAPH_FORMAT
+  return Q;
+}
+
+
+query * ParseOperationArgs(void)
+{
+  ++ARGS.argi;
+  ARGS.cur = ARGS.argv[ARGS.argi];
+  CheckHelp(1);
+
+  query * Q = NULL;
+
+  if (false);
+
+  // Opérations
   #undef GRAPH_FCT
-  #define GRAPH_FORMAT(name) #name "*"
   #define GRAPH_FCT(adjFct) graphop_##adjFct
   GRAPH_CONF(not, (.nbQueries = 1))
   GRAPH_ALIAS(not-wl, not_wl, (.nbQueries = 1))
@@ -699,11 +711,9 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(union-de, union_de, (PARAMS_GROUP))
 
   // Groupes de graphes
-  #undef GRAPH_FORMAT
   #undef GRAPH_FCT
-  #define GRAPH_FORMAT(name) #name "+"
   #define GRAPH_FCT(adjFct) graphgroup_##adjFct
-  GRAPH_ALIAS(cc*, cc, (.nbQueries = 1, .isGroup = true))
+  GRAPH_ALIAS(cc+, cc, (.nbQueries = 1, .isGroup = true))
 
   return Q;
 }

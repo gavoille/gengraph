@@ -38,6 +38,7 @@ void ParseArgs(int begin, int end);
 
 // args_graphs.c
 query * ParseGraphArgs(void);
+query * ParseOperationArgs(void);
 
 // args_misc.c
 bool ParseMiscOptions(void);

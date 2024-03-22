@@ -490,29 +490,21 @@ HISTORIQUE
         uniforme.
       • Correction du graphe ''parapluie'' qui n'acceptait aucun paramètre.
       • Ajout du graphe ''triangle'' et du synonyme ''complete (= clique)''.
-      • Nouvelle catégorie de graphes : les [[GRAPHES OPÉRATIONS]], contenant
-        ''accessible*'', ''apex*'', ''cc*+'', ''del-e*'', ''del-v*'', ''half*'',
-        ''line-graph*'', ''maincc*'', ''not*'', ''not-wl*'', ''star*'',
-        ''transpose*'', ''union*'', ''union-d*'' et ''union-de*''. Ils sont
-        destinés à remplacer les options [[``-not``]], [[``-dele``]] et cie.
       • Ajout de variantes [[``-fast``]] pour les graphes ''ring'', ''grid''
         et ''rpartite''.
 
       Algorithmes :
-      • Nouvelles options : [[``-op``]],  [[``-extract``]],
-        [[``-extract-all``]],  [[``-print-prop``]], [[``-print-test``]],
-        [[``-prop``]], [[``-sort[-inv]``]], [[``-test``]], [[``-while``]].
+      • Nouvelles options : [[``-extract``]], [[``-extract-all``]],
+        [[``-print-prop``]], [[``-print-test``]], [[``-prop``]],
+        [[``-sort[-inv]``]], [[``-test``]], [[``-while``]].
       • L'option [[``-filter``]] est modifiée pour utiliser et affecter la
         nouvelle pile, et reposer sur les options génériques [[``-test``]]
         et [[``-prop``]]. Elle ne permet plus d'afficher les valeurs, ce qui
         est maintenant le rôle de l'option [[``-print-prop``]].
-      • [[``-op simplify``]], [[``-op maincc``]], [[``-op subdiv``]] et
-        [[``-op prune``]] supplantent les options de [[``-check``]] du même
-        nom pour plus de fonctionnalités (il demeure possible de les utiliser
-        avec ``-check``).
-      • [[``-variant <v>``]] n'affecte plus que les fonctions d'adjacence des
-        classes de graphes. Pour les algorithmes, il faut utiliser les
-        écritures ``-op variant <v>`` et ``-check variant <v>``.
+      • [[``-variant <v>``]] n'affecte plus que les graphes et les opérations
+        paresseuses. Pour les algorithmes et les opérations en mémoire, il
+        faut utiliser les écritures ``-check variant <v>`` et ``-memop
+        variant <v>``.
       • Les options ``-check`` qui prenaient un fichier de graphe en
         paramètre (``-check iso/sub/isub/minor``) tirent maintenant ce
         dernier de la pile.
@@ -524,6 +516,20 @@ HISTORIQUE
         « sélecteurs ». Le code ``+`` est suggéré à la place de ``t``, et les
         nouveaux codes ``%x`` et ``%x=y`` ont été ajoutés.
 
+      Opérations :
+      • L'option [[``-memop``]] permet d'effectuer une opération sur des graphes
+        en mémoire. Ainsi, [[``-memop simplify``]], [[``-memop maincc``]],
+        [[``-memop subdiv``]] et [[``-memop prune``]] supplantent les options de
+        [[``-check``]] du même nom pour plus de fonctionnalités (il demeure
+        possible de les utiliser avec ``-check``).
+      • L'option [[``-op``]] permet d'utiliser des opérations avec évaluation
+        paresseuse.
+      • Nouvelles opérations : [[``-op accessible``]], [[``-op apex``]],
+        [[``-op cc+``]], [[``-op del-e``]], [[``-op del-v``]], [[``-op half``]],
+        [[``-op line-graph``]], [[``-op maincc``]], [[``-op not``]],
+        [[``-op not-wl``]], [[``-op star``]], [[``-op transpose``]],
+        [[``-op union``]], [[``-op union-d``]] et [[``-op union-de``]].
+
       Options diverses :
       • Nouvelles options : [[``-chrono``]], [[``-chrono-reset``]],
         [[``-discard``]], [[``-dup``]], [[``-dup-group``]],
@@ -531,7 +537,7 @@ HISTORIQUE
         [[``-id``]], [[``-n-times``]], [[``-pause``]], [[``-print``]],
         [[``-quit``]], [[``-shift-ids``]], [[``-ungroup``]], [[``-xy none``]],
         [[``-xy-as-default``]].
-      • Suppression de l'option ``-shift`` (rendue obsolète par ''union-d*'' et
+      • Suppression de l'option ``-shift`` (rendue obsolète par ``-op union-d`` et
         ``-output-union-d``).
       • Les options ``[[-xy]] vsize/grid/zero`` sont maintenant des options de
         [[``-view``]], et ``-pos`` est remplacé par [[``-view pos``]].

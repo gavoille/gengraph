@@ -148,7 +148,7 @@ void ParseCheckArgs(void)
 
   if (false);
 
-  // -check ou -op
+  // -check ou -memop
     // Pas de paramètre
   CHECK_CONF("simplify", SIMPLIFY, ())
   CHECK_CONF("maincc", MAINCC, ())
@@ -241,7 +241,7 @@ void ParseCheckArgs(void)
 
 
 query * ExecCheckAndGetGraph(query * Q)
-/* Pour -op : récupère et renvoie le graphe généré. */
+/* Pour -memop : récupère et renvoie le graphe généré. */
 {
   query Qcopy = *Q;
   ExecQuery(Q);
