@@ -176,6 +176,7 @@ install: all
 				.bin = \"$$esc_binPath\", .data = \"$$esc_dataPath\", .doc = \"$$esc_docPath\",
 				.relative = $(if $(portable_install),true,false) };" |
 				$(LINK.c) $(filter-out $(OBJDIR)/gengraph-cli/config.o,$(OBJ)) -x c - $(LDLIBS) -o "$$DESTDIR$$binpath"
+		chmod 755 "$$DESTDIR$$binpath"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$DESTDIR$$ourdatadir" &&
 			cp $(MANUAL) "$$DESTDIR$$ourdatadir"
