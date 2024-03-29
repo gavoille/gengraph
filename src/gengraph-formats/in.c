@@ -143,7 +143,8 @@ graph_or_group_t Path2Group(cstring path, int flags)
     f = f2;
   }
 
-  graph_or_group_t GG = List2Group(File2List(f, (bool (* )(void *, int))IntSelMatch, idSel), flags);
+  void const * idFilter = idSel == NULL ? NULL : IntSelMatch;
+  graph_or_group_t GG = List2Group(File2List(f, idFilter, idSel), flags);
   fclose(f);
   free_intsel(idSel);
   return GG;
