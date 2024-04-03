@@ -501,34 +501,29 @@ HISTORIQUE
         nouvelle pile, et reposer sur les options génériques [[``-test``]]
         et [[``-prop``]]. Elle ne permet plus d'afficher les valeurs, ce qui
         est maintenant le rôle de l'option [[``-print-prop``]].
-      • [[``-variant <v>``]] n'affecte plus que les graphes et les opérations
-        paresseuses. Pour les algorithmes et les opérations en mémoire, il
-        faut utiliser les écritures ``-check variant <v>`` et ``-memop
-        variant <v>``.
+      • [[``-variant <v>``]] n'affecte plus que les graphes et les opérations.
+        Pour les algorithmes, il faut utiliser l'écritures ``-check variant <v>``.
       • Les options ``-check`` qui prenaient un fichier de graphe en
         paramètre (``-check iso/sub/isub/minor``) tirent maintenant ce
         dernier de la pile.
       • ``-check radius/diameter/girth`` deviennent des synonymes de la
         combinaison ``-prop ... -print-prop -output -`` équivalente.
-      • Nouveaux algorithmes : [[``-op linegraph``]], [[``-check clique``]],
-        [[``-prop clique``]].
+      • Nouveaux algorithmes : [[``-check clique``]], [[``-prop clique``]].
       • Les « intervalles » de ``-test`` sont maintenant appelés
-        « sélecteurs ». Le code ``+`` est suggéré à la place de ``t``, et les
-        nouveaux codes ``%x`` et ``%x=y`` ont été ajoutés.
+        « sélecteurs ». Les nouveaux codes ``%x`` et ``%x=y`` ont été ajoutés.
 
       Opérations :
-      • L'option [[``-memop``]] permet d'effectuer une opération sur des graphes
-        en mémoire. Ainsi, [[``-memop simplify``]], [[``-memop maincc``]],
-        [[``-memop subdiv``]] et [[``-memop prune``]] supplantent les options de
-        [[``-check``]] du même nom pour plus de fonctionnalités (il demeure
-        possible de les utiliser avec ``-check``).
-      • L'option [[``-op``]] permet d'utiliser des opérations avec évaluation
-        paresseuse.
+      • L'option [[``-op``]] permet de placer des opérations sur la pile de
+        requêtes.
+      • [[``-op simplify``]], [[``-op maincc``]], [[``-op subdiv``]] et
+        [[``-op prune``]] supplantent les options de [[``-check``]] du même nom
+        pour plus de fonctionnalités.
       • Nouvelles opérations : [[``-op accessible``]], [[``-op apex``]],
         [[``-op cc+``]], [[``-op del-e``]], [[``-op del-v``]], [[``-op half``]],
-        [[``-op line-graph``]], [[``-op maincc``]], [[``-op not``]],
-        [[``-op not-wl``]], [[``-op star``]], [[``-op transpose``]],
-        [[``-op union``]], [[``-op union-d``]] et [[``-op union-de``]].
+        [[``-op line-graph``]], [[``-op line-graph-root``]], [[``-op maincc``]],
+        [[``-op not``]], [[``-op not-wl``]], [[``-op star``]],
+        [[``-op transpose``]], [[``-op union``]], [[``-op union-d``]] et
+        [[``-op union-de``]].
 
       Options diverses :
       • Nouvelles options : [[``-chrono``]], [[``-chrono-reset``]],

@@ -246,8 +246,10 @@ int op_simplify(query * Q)
   if (Q->code == QUERY_INIT) {
     opaux_nomatrix_init(Q);
 
-    graph * subG = Q->param.Q[0]->G;
-    Q->G = SimplifiedGraph(subG, Q->loop != 0);
+    query * subQ = Q->param.Q[0];
+    Q->G = SimplifiedGraph(subQ->G, Q->loop != 0);
+
+    free_graph(subQ->G), subQ->G = NULL;
   }
 
   return loaded(Q);
@@ -259,10 +261,12 @@ int op_subdiv(query * Q)
   if (Q->code == QUERY_INIT) {
     opaux_nomatrix_init(Q);
 
-    graph * subG = Q->param.Q[0]->G;
+    query * subQ = Q->param.Q[0];
     int n = Q->param.i[0];
-    if (n < 0) n = -n * CountEdges(subG);
-    Q->G = Subdivision(subG, n, Q->variant.i); // Q->variant.i=0 par défaut
+    if (n < 0) n = -n * CountEdges(subQ->G);
+    Q->G = Subdivision(subQ->G, n, Q->variant.i); // Q->variant.i=0 par défaut
+
+    free_graph(subQ->G), subQ->G = NULL;
   }
 
   return loaded(Q);
@@ -274,12 +278,14 @@ int op_prune(query * Q)
   if (Q->code == QUERY_INIT) {
     opaux_nomatrix_init(Q);
 
-    graph * subG = Q->param.Q[0]->G;
+    query * subQ = Q->param.Q[0];
     int k = Q->param.i[0];
-    int * T = Prune(subG, &k, 1); // T[0..k[ = liste des sommets à supprimer
-    Q->G = ExtractSubgraph(subG, T, k, GRAPH_EXCLUSIVE);
+    int * T = Prune(subQ->G, &k, 1); // T[0..k[ = liste des sommets à supprimer
+    Q->G = ExtractSubgraph(subQ->G, T, k, GRAPH_EXCLUSIVE);
     free(T);
     if (Q->G == NULL) Q->G = new_graph(0);
+
+    free_graph(subQ->G), subQ->G = NULL;
   }
 
   return loaded(Q);

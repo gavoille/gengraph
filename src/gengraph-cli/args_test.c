@@ -211,7 +211,7 @@ void ParseTestArgs(void)
   TEST_CONF(deg, (PARAMS_INTSEL))
   TEST_CONF(forest, (PARAMS_INTSEL))
   CASE_ARG("cycle") {
-    PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "+");
+    PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "t");
     PUT_TEST_CONFIG(not, PARAMS_TESTS, 1);
     SETT.tests[SETT.curTest].name = "";
   }
