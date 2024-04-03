@@ -81,11 +81,15 @@ static void TakeGraphGroup(query * Q)
   free_query(Q);
 }
 
-static void UseQuery(query * Q)
+static void UseQuery(query * Q, bool isOperation)
 /* Vérifie la requête obtenue et la place sur la pile. */
 {
   if (Q == NULL) {
-    FatalError(GGERR_UNKNOWN_GRAPH_CLASS, ARGS.argv[ARGS.stack[0]]); // nom de graphe non reconnu
+    if (isOperation) {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.argv[ARGS.stack[1]]); // nom d'opération non reconnu
+    } else {
+      FatalError(GGERR_UNKNOWN_GRAPH_CLASS, ARGS.argv[ARGS.stack[0]]); // nom de graphe non reconnu
+    }
   }
   Q->gName = ARGS.argv[ARGS.stack[0]];
   if (!Q->isGroup) {
@@ -107,13 +111,13 @@ void ParseArgs(int begin, int end)
     ARGS.cur = ARGS.argv[ARGS.argi];
     CheckHelp(0);
     if (streq(ARGS.cur, "-op")) { // opération paresseuse
-      UseQuery(ParseOperationArgs());
+      UseQuery(ParseOperationArgs(), true);
     } else if (strchr("-?", ARGS.cur[0]) != NULL) { // option
       ParseArgs_Option();
     } else if (ARGS.cur[0] == '@') { // étiquette
       ParseArgs_Label();
     } else { // nom de graphe
-      UseQuery(ParseGraphArgs());
+      UseQuery(ParseGraphArgs(), false);
     }
     ARGS.lastInstrPos = ARGS.stack[0];
   }
