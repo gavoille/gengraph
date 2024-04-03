@@ -91,7 +91,7 @@ static int LineComponentSpecCase(graph const * restrict lineG, int lineNode1, in
   nbNeighOfBoth vaut soit 1 soit 2.
 */
 {
-  Warning(GGWARN_NONHANDLED_CASE, GetCurInstrStr().s);
+  Warning(GGWARN_NONHANDLED_CASE, "-op line-graph-root"); // malheureusement, il y a un fâcheux TODO plus bas
 
   // calcule l'ordre (nombre de nœuds) de la composante connexe, en s’arrêtant à 7
   int queueBegin = 0, queueEnd = 1;

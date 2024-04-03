@@ -155,7 +155,8 @@ adjacency_t
 
 // Graphes opérations
 adjacency_t
-  op_not, op_not_wl, op_del_e, op_del_v, op_half, op_transpose, op_linegraph,
+  op_not, op_not_wl, op_del_e, op_del_v, op_half, op_transpose, op_simplify, op_subdiv, op_prune,
+  op_linegraph, op_linegraph_root,
   op_star, op_apex,
   op_accessible, op_maincc, group_op_cc,
   op_union, op_union_d, op_union_de;

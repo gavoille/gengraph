@@ -89,7 +89,7 @@ void PrintGraphList(graph const* G);
 void PrintGraphMatrix(graph const* G);
 
 
-adjacency_t loaded, load, graphgroup_load;
+adjacency_t load, group_load;
 
 
 #endif

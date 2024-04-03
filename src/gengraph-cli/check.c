@@ -56,45 +56,7 @@ void Check(query const* Q)
 {
   assert(GRAPH.GF!=NULL);
 
-  CHECK.G=NULL;
-
   switch(CHECK.mode){
-
-  /* supportés par -op */
-
-  case CHECK_SIMPLIFY:
-    CHECK.G = SimplifiedGraph(GRAPH.GF, Q->loop != 0);
-    break;
-
-  case CHECK_MAINCC:
-    CHECK.G = MainCC(GRAPH.GF);
-    break;
-
-  case CHECK_SUBDIV:{
-    int n=CHECK.param.i[0];
-    if(n<0) n=-n*CountEdges(GRAPH.GF);
-    CHECK.G=Subdivision(GRAPH.GF,n,CHECK.variant.i); // CHECK.variant.i=0 par défaut
-  }break;
-
-  case CHECK_PRUNE:{
-    int k=CHECK.param.i[0];
-    int *T=Prune(GRAPH.GF,&k,1); // T[0..k[ = liste des sommets à supprimer
-    CHECK.G=ExtractSubgraph(GRAPH.GF,T,k,GRAPH_EXCLUSIVE);
-    free(T);
-    if (CHECK.G == NULL) CHECK.G = new_graph(0);
-  }break;
-
-  case CHECK_LINEGRAPH:
-    CHECK.G = LineGraph(GRAPH.GF);
-    break;
-
-  case CHECK_INVLINEGRAPH:
-    if (!GRAPH.GF->sym) FatalError(GGERR_NOT_SYMMETRIC_GRAPH, GetCurInstrStr().s);
-    CHECK.G = RootOfLineGraph(GRAPH.GF, (CHECK.variant.i & 1) == 0);
-    if (CHECK.G == NULL) CHECK.G = new_graph(0);
-    break;
-
-  /* non supportés par -op */
 
   case CHECK_BFS:{
     param_bfs *p=bfs(GRAPH.GF,CHECK.param.i[0],NULL);
@@ -554,6 +516,5 @@ void Check(query const* Q)
 
   CHECK = (check_info){ // réinitialise les paramètres pour une éventuelle prochaine sollicitation
     .hash = H_PRIME,
-    .G = CHECK.G, // laisse à disposition le graphe résultat éventuel
   };
 }

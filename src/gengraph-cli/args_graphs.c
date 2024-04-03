@@ -247,8 +247,8 @@ query * ParseGraphArgs(void)
       Q->genMode = GENMODE_INITONLY;
     })
   GRAPH_ALIAS(load-str, load, (PARAMS_LOAD, I_PARAMS(1)))
-  GRAPH_ALIAS(load+, graphgroup_load, (PARAMS_LOAD, I_PARAMS(0), .isGroup = true))
-  GRAPH_ALIAS(load-str+, graphgroup_load, (PARAMS_LOAD, I_PARAMS(1, 0), .isGroup = true))
+  GRAPH_ALIAS(load+, group_load, (PARAMS_LOAD, I_PARAMS(0), .isGroup = true))
+  GRAPH_ALIAS(load-str+, group_load, (PARAMS_LOAD, I_PARAMS(1, 0), .isGroup = true))
 
   // Graphes de base
     // 0 paramètre utilisateur
@@ -699,13 +699,17 @@ query * ParseOperationArgs(void)
       NextArg("p", "%lf", &Q->param.d[0]);
       if (Q->param.d[0] >= 0) CheckProba(Q->param.d[0]);
     })
-  GRAPH_CONF(star, (.nbQueries = 1, I_PARAMS(), 1))
-  GRAPH_CONF(apex, (.nbQueries = 1, I_PARAMS(), 1))
   GRAPH_CONF(half, (.directed = true, .nbQueries = 1))
   GRAPH_CONF(transpose, (.directed = true, .nbQueries = 1))
+  GRAPH_CONF(simplify, (.nbQueries = 1))
+  GRAPH_CONF(subdiv, (.nbQueries = 1, I_PARAMS(), 1))
+  GRAPH_CONF(prune, (.nbQueries = 1, I_PARAMS(), 1))
+  GRAPH_CONF(star, (.nbQueries = 1, I_PARAMS(), 1))
+  GRAPH_CONF(apex, (.nbQueries = 1, I_PARAMS(), 1))
   GRAPH_CONF(accessible, (PARAMS_USERINTS, .nbQueries = 1))
   GRAPH_CONF(maincc, (.nbQueries = 1))
   GRAPH_ALIAS(line-graph, linegraph, (.nbQueries = 1))
+  GRAPH_ALIAS(line-graph-root, linegraph_root, (.nbQueries = 1))
   GRAPH_CONF(union, (PARAMS_GROUP))
   GRAPH_ALIAS(union-d, union_d, (PARAMS_GROUP))
   GRAPH_ALIAS(union-de, union_de, (PARAMS_GROUP))

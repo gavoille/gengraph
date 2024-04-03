@@ -4,7 +4,7 @@
 
 extern inline struct rep_optim * new_rep(int n, int k);
 
-int graphaux_rep(query* Q, struct rep_optim * optim)
+int graphaux_rep(query * Q, struct rep_optim * optim)
 /*
   Fonction auxiliaire pour les graphes utilisant la struct rep_optim,
   c'est-à-dire la représentation par k-orientation. Chaque sommet u a une
@@ -184,4 +184,18 @@ int opaux_graph(query * Q)
     }
   }
   return 0;
+}
+
+void opaux_nomatrix_init(query * Q)
+/*
+  Fonction auxiliaire pour les opérations qui requièrent que les graphes des opérandes
+  soient générés. Elle génère les graphes des sous-requêtes en utilisant le générateur.
+*/
+{
+  for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    query * subQ = Q->param.Q[Qnum];
+    subQ->directed = Q->directed;
+    subQ->genMode = Q->genMode;
+    GenQueryGraph(subQ);
+  }
 }

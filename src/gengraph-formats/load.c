@@ -19,7 +19,7 @@ int load(query * Q)
 }
 
 
-int graphgroup_load(query * Q)
+int group_load(query * Q)
 {
   graph_group GG = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s, GCONV_AUTO_SHIFT).GG;
   Q->param.QLen = GG.n;

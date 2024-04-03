@@ -118,7 +118,7 @@ static void PutCheckConfig(CheckConfig conf)
 
   query * Q = QSTACK.stack[QSTACK.cur];
   Q->genProd |= GENPROD_MEM;
-  if (conf.noOutput || conf.value > CHECK_OP_SEPARATOR) {
+  if (conf.noOutput) {
     Q->genProd &= ~GENPROD_OUTPUT;
   }
 }
@@ -126,7 +126,7 @@ static void PutCheckConfig(CheckConfig conf)
 
 void ParseCheckArgs(void)
 {
-  NextArg("mode"); // va sur le paramètre juste après -check ou -op
+  NextArg("mode"); // va sur le paramètre juste après -check
 
   if (streq(ARGS.cur, "variant")) {
     CHECK.variant.s = NextArg("v");
@@ -148,30 +148,7 @@ void ParseCheckArgs(void)
 
   if (false);
 
-  // -check ou -memop
-    // Pas de paramètre
-  CHECK_CONF("simplify", SIMPLIFY, ())
-  CHECK_CONF("maincc", MAINCC, ())
-  CHECK_CONF("linegraph", LINEGRAPH, ())
-  CHECK_CONF("invlinegraph", INVLINEGRAPH, (), {
-      if (CHECK.variant.s != NULL) {
-        CHECK.variant.i = atoi(CHECK.variant.s);
-      }
-    })
-    // 1 entier en paramètre
-  CHECK_CONF("subdiv", SUBDIV, (1), {
-      if (CHECK.variant.s != NULL) {
-        CHECK.variant.i = atoi(CHECK.variant.s);
-      }
-    })
-  CHECK_CONF("prune", PRUNE, (1))
-
-  else if (!streq(ARGS.argv[ARGS.stack[0]], "-check")) {
-    FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
-  }
-
-  // -check seulement
-    // Pas de paramètre
+  // pas de paramètre
   CHECK_CONF("info", INFO, (.noOutput = true), {
       TopChrono(0);
     })
@@ -187,7 +164,7 @@ void ParseCheckArgs(void)
   CHECK_CONF_SEVERAL(("ncc", "connected"), NCC, ())
   CHECK_CONF("volm", VOLM, ())
   CHECK_CONF("clique", CLIQUE, ())
-    // 1 entier en paramètre
+  // 1 entier en paramètre
   CHECK_CONF("bfs", BFS, (1))
   CHECK_CONF("dfs", DFS, (1))
   CHECK_CONF("bellman", BELLMAN, (1))
@@ -195,14 +172,14 @@ void ParseCheckArgs(void)
   CHECK_CONF("kcolorsat", KCOLORSAT, (1, .noOutput = true))
   CHECK_CONF("kindepsat", KINDEPSAT, (1, .noOutput = true))
   CHECK_CONF("ball", BALL, (1))
-    // 2 entiers
+  // 2 entiers
   CHECK_CONF("paths", PATHS, (2))
-    // 1 graphe en paramètre
+  // 1 graphe en paramètre
   CHECK_CONF("iso", ISO, (0, 1))
   CHECK_CONF_SEVERAL(("sub", "span"), SUB, (0, 1))
   CHECK_CONF("isub", ISUB, (0, 1))
   CHECK_CONF("minor", MINOR, (0, 1))
-    // Cas particuliers
+  // cas particuliers
   CHECK_CONF("ps1x", PS1x, (1), {
       if (CHECK.param.i[0] < 0) {
         FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "n");
@@ -218,6 +195,7 @@ void ParseCheckArgs(void)
     })
 
   else {
+    // on vérifie si une propriété correspond
     qprop_t prop = SETT.prop;
     if (!streq(ARGS.cur, "prop")) {
       int i = 0;
@@ -233,28 +211,8 @@ void ParseCheckArgs(void)
         printf("%s: %d\n", prop.name, prop.prop(Q));
       }
 
-    } else {
+    } else { // aucune correspondance trouvée
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
   }
-}
-
-
-query * ExecCheckAndGetGraph(query * Q)
-/* Pour -memop : récupère et renvoie le graphe généré. */
-{
-  query Qcopy = *Q;
-  ExecQuery(Q);
-  assert(CHECK.G != NULL);
-  Q = new_query();
-  Q->adj = loaded;
-  Q->genMode = GENMODE_INITONLY;
-  Q->gName = Qcopy.gName;
-  Q->seed = Qcopy.seed;
-  Q->id = Qcopy.id;
-  Q->G = CHECK.G;
-  Q->directed = !CHECK.G->sym; // approximatif
-  Q->loop = 1;
-  CHECK.G = NULL;
-  return Q;
 }

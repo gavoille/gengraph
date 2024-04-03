@@ -82,3 +82,17 @@ int op_linegraph(query * Q)
 
   return 1;
 }
+
+
+int op_linegraph_root(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux_nomatrix_init(Q);
+
+    graph * subG = Q->param.Q[0]->G;
+    Q->G = RootOfLineGraph(subG, (Q->variant.i & 1) == 0);
+    if (Q->G == NULL) Q->G = new_graph(0);
+  }
+
+  return loaded(Q);
+}

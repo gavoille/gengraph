@@ -6,14 +6,9 @@
 #include <gengraph/query.h>
 
 
-/*
-  Codes pour les algorithmes via les options -check et -op, enregistrés dans CHECK.mode.
-  L'option historique est -check, on souhaite qu'-op lui succède autant que possible.
-*/
+/* Codes pour les algorithmes via l'option -check, enregistrés dans CHECK.mode. */
 enum {
   CHECK_NONE,
-
-  // -check
   CHECK_BFS,
   CHECK_DFS,
   CHECK_NCC,
@@ -47,16 +42,6 @@ enum {
     CHECK_RS_TZRPLG,
     CHECK_RS_BC,
     CHECK_RS_HDLBR,
-
-  CHECK_OP_SEPARATOR,
-
-  // -op
-  CHECK_SIMPLIFY,
-  CHECK_MAINCC,
-  CHECK_SUBDIV,
-  CHECK_PRUNE,
-  CHECK_LINEGRAPH,
-  CHECK_INVLINEGRAPH,
 };
 
 // Codes pour les fonctions de hachage (-check routing hash)
@@ -82,9 +67,6 @@ typedef struct {
   } variant; // valeur donnée dans la syntaxe « -check variant <v> »
 
   int hash; // fonction de hachage par défaut pour le routage
-
-  int resultType;
-  graph * G; // graphe résultant de l'algorithme (-op)
 } check_info;
 
 extern check_info CHECK;

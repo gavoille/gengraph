@@ -239,3 +239,48 @@ int op_transpose(query * Q)
 
   return opaux_unary_samev(Q);
 }
+
+
+int op_simplify(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux_nomatrix_init(Q);
+
+    graph * subG = Q->param.Q[0]->G;
+    Q->G = SimplifiedGraph(subG, Q->loop != 0);
+  }
+
+  return loaded(Q);
+}
+
+
+int op_subdiv(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux_nomatrix_init(Q);
+
+    graph * subG = Q->param.Q[0]->G;
+    int n = Q->param.i[0];
+    if (n < 0) n = -n * CountEdges(subG);
+    Q->G = Subdivision(subG, n, Q->variant.i); // Q->variant.i=0 par défaut
+  }
+
+  return loaded(Q);
+}
+
+
+int op_prune(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux_nomatrix_init(Q);
+
+    graph * subG = Q->param.Q[0]->G;
+    int k = Q->param.i[0];
+    int * T = Prune(subG, &k, 1); // T[0..k[ = liste des sommets à supprimer
+    Q->G = ExtractSubgraph(subG, T, k, GRAPH_EXCLUSIVE);
+    free(T);
+    if (Q->G == NULL) Q->G = new_graph(0);
+  }
+
+  return loaded(Q);
+}

@@ -25,16 +25,7 @@ static void ParseArgs_Option(void)
       ParseCheckArgs();
       if (hasGraph) {
         ExecQuery(QSTACK.stack[QSTACK.cur]);
-        if (CHECK.G != NULL) { // un graphe a été fourni
-          PrintGraph(CHECK.G);
-          free_graph(CHECK.G), CHECK.G = NULL;
-        }
         --QSTACK.cur;
-      }
-    } CASE_ARG("-memop") {
-      ParseCheckArgs();
-      if (hasGraph) {
-        QSTACK.stack[QSTACK.cur] = ExecCheckAndGetGraph(QSTACK.stack[QSTACK.cur]);
       }
     } else if (ParseStackOptions() || ParseOutputOptions()) {
     } else {
