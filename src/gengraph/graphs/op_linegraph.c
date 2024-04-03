@@ -9,24 +9,44 @@ int graphop_linegraph(query * Q)
   switch (Q->code) {
   case QUERY_INIT: {
     if (graphopaux(Q) != 0) return 1;
-    Q->n = 0;
-    size_t nbAllocLn = 4;
-    NALLOC(couple, lineNodes, nbAllocLn); // extrémités correspondant à chaque nœud-ligne
-    for (int i = 0; i < subQ->n; ++i) {
-      for (int j = Q->directed ? 0 : i; j < subQ->n; ++j) {
-        subQ->i = i, subQ->j = j;
-        QueryCall(subQ, ADJ);
-        if (subQ->a != 0) {
-          if (Q->n >= nbAllocLn) {
-            nbAllocLn *= 2;
-            REALLOC(lineNodes, nbAllocLn);
+    couple * lineNodes; // extrémités correspondant à chaque nœud-ligne
+    if (Q->genMode != GENMODE_MATRIX) {
+      if (graphopaux_graph(Q)) return 1;
+      if (!Q->directed) {
+        MakeGraphSym(subQ->G);
+      }
+      Q->n = CountEdges(subQ->G);
+      ALLOC(lineNodes, Q->n);
+      int k = 0; // indice de l'arête
+      for (int i = 0; i < subQ->n; ++i) {
+        for (int a = 0; a < subQ->G->d[i]; ++a) {
+          int j = subQ->G->L[i][a];
+          if (Q->directed || i < j) {
+            lineNodes[k] = (couple){ i,  };
+            ++k;
           }
-          lineNodes[Q->n] = (couple){ i, j };
-          ++Q->n;
         }
       }
+    } else {
+      Q->n = 0;
+      size_t nbAllocLn = 4;
+      ALLOC(lineNodes, nbAllocLn);
+      for (int i = 0; i < subQ->n; ++i) {
+        for (int j = Q->directed ? 0 : i; j < subQ->n; ++j) {
+          subQ->i = i, subQ->j = j;
+          QueryCall(subQ, ADJ);
+          if (subQ->a != 0) {
+            if (Q->n >= nbAllocLn) {
+              nbAllocLn *= 2;
+              REALLOC(lineNodes, nbAllocLn);
+            }
+            lineNodes[Q->n] = (couple){ i, j };
+            ++Q->n;
+          }
+        }
+      }
+      REALLOC(lineNodes, Q->n);
     }
-    REALLOC(lineNodes, Q->n);
     Q->data = lineNodes;
     return 0;
   }
@@ -45,21 +65,10 @@ int graphop_linegraph(query * Q)
     }
   }
 
-  case QUERY_GRAPH: {
-    if (graphopaux(Q) != 0) return 1;
-    if (!Q->directed) {
-      MakeGraphSym(subQ->G);
-    }
+  case QUERY_GRAPH:
     Q->G = LineGraph(subQ->G);
-    if (Q->G->n > Q->n) {
-      couple * lineNodes = Q->data;
-      REALLOC(lineNodes, Q->G->n);
-      memset(lineNodes + Q->n, -1, (Q->G->n - Q->n) * sizeof(*lineNodes));
-      Q->n = Q->G->n;
-    }
     free_graph(subQ->G), subQ->G = NULL;
     return 0;
-  }
 
   case QUERY_NAME: {
     couple * lineNodes = Q->data;

@@ -33,10 +33,7 @@ int graphop_accessible(query * Q)
       if (Q->param.i[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param.i[0]);
       if (Q->param.i[pi] >= subQ->n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
-    if (QueryCall(subQ, GRAPH) != 0) {
-      if (Q->error != GGERR_NOTHING) return 1;
-      FatalError(GGERR_NO_FAST_VARIANT, subQ->gName);
-    }
+    if (graphopaux_graph(Q)) return 1;
     if (!Q->directed) MakeGraphSym(subQ->G);
     NALLOC0(bool, acc, subQ->n);
     for (int pi = 1; pi <= k; ++pi) {
@@ -84,10 +81,7 @@ int graphop_maincc(query * Q)
     for (int u = 0; u < subQ->n; ++u) ufParent[u] = u;
     int * vMap;
     if (Q->genMode != GENMODE_MATRIX) {
-      if (QueryCall(subQ, GRAPH) != 0) {
-        if (Q->error != GGERR_NOTHING) return 1;
-        FatalError(GGERR_NO_FAST_VARIANT, subQ->gName);
-      }
+      if (graphopaux_graph(Q)) return 1;
       for (int i = 0; i < subQ->n; ++i) {
         for (int a = 0; a < subQ->G->d[i]; ++a) {
           int pi = UF_Find(i, ufParent), pj = UF_Find(subQ->G->L[i][a], ufParent);

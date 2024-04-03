@@ -73,17 +73,13 @@ string VertexName(query* Q, int i, bool asLabel)
 */
 {
   if (FORMAT.format == GG_F_SIMPLE) asLabel = true;
-  if (i < Q->n) { // sommet du graphe initial
-    sprintf(Q->name, "%d", GRAPH.V == NULL ? i : GRAPH.V[i]); // par défaut name="GRAPH.V[i]"
-    if (asLabel) {
-      if (abs(FORMAT.label) == 1) {
-        Q->i = i; QueryCall(Q, NAME); // éventuellement, ne fait rien
-      } else if (abs(FORMAT.label) == 3 && Q->xy != NULL) {
-        sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
-      }
+  sprintf(Q->name, "%d", GRAPH.V == NULL ? i : GRAPH.V[i]); // par défaut name="GRAPH.V[i]"
+  if (asLabel) {
+    if (abs(FORMAT.label) == 1) {
+      Q->i = i; QueryCall(Q, NAME); // éventuellement, ne fait rien
+    } else if (abs(FORMAT.label) == 3 && Q->xy != NULL) {
+      sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
     }
-  } else { // sommet non présent dans le graphe initial (-star...)
-    sprintf(Q->name, asLabel && abs(FORMAT.label) == 1 ? "+%d" : "%d", i - Q->n + GRAPH.NF + FORMAT.shift);
   }
   return Q->name;
 }

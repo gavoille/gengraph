@@ -104,13 +104,14 @@ int graphxyaux(query * Q)
 
 
 int graphopaux(query * Q)
-/* Fonction auxiliaire pour les graphes opérations (graphop). */
+/* Fonction auxiliaire pour les opérations (graphop). */
 {
   switch (Q->code) {
   case QUERY_INIT: // initialise tous les sous-graphes
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       subQ->directed = Q->directed;
+      subQ->genMode = Q->genMode; // important si subQ contient une opération parmi certaines
       if (QueryCall(subQ, INIT) != 0 && subQ->error != GGERR_NOTHING) {
         Q->error = subQ->error; // récupère l'erreur
         return 1;
@@ -140,7 +141,7 @@ int graphopaux(query * Q)
 }
 
 int graphopaux_unary_samev(query * Q)
-/* Fonction auxiliaire pour les graphes opérations unaires ne modifiant pas les sommets. */
+/* Fonction auxiliaire pour les opérations unaires ne modifiant pas les sommets. */
 {
   query * subQ = Q->param.Q[0];
 
@@ -167,4 +168,20 @@ int graphopaux_unary_samev(query * Q)
   }
 
   return 1;
+}
+
+int graphopaux_graph(query * Q)
+/* Fonction demandant les graphes des sous-requêtes. */
+{
+  for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    query * subQ = Q->param.Q[Qnum];
+    if (QueryCall(subQ, GRAPH) != 0) {
+      if (subQ->error != GGERR_NOTHING) {
+        Q->error = subQ->error; // récupère l'erreur
+        return 1;
+      }
+      FatalError(GGERR_NO_FAST_VARIANT, subQ->gName);
+    }
+  }
+  return 0;
 }

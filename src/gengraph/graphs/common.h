@@ -51,7 +51,7 @@ inline struct rep_optim * new_rep(int n, int k)
 // Fonctions auxiliaires
 int graphaux_rep(query * Q, struct rep_optim * optim);
 adjacency_t graphxyaux,
-  graphopaux, graphopaux_unary_samev;
+  graphopaux, graphopaux_unary_samev, graphopaux_graph;
 
 
 #endif

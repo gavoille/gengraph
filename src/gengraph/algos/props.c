@@ -37,7 +37,7 @@ graph_info GraphMainInfo(graph* G)
     }
   }
 
-  info.simpleUndir=((info.nbLoops+info.nbMulti+info.nbAsym+info.nbNegIds+info.nbOverIds)==0);
+  info.simpleUndir=((long)info.nbLoops+info.nbMulti+info.nbAsym+info.nbNegIds+info.nbOverIds==0);
   G->sym=(info.nbAsym==0);
   return info;
 }
@@ -45,18 +45,18 @@ graph_info GraphMainInfo(graph* G)
 
 int CountEdges(graph* G)
 /*
-  Retourne le nombre d'arêtes d'un graphe symétrique G ou bien le
-  champ G->m s'il est positif. Si G->m<0, alors G->m est mis à jour à
-  partir de la somme des G->d[i].
+  Retourne le nombre d'arêtes d'un graphe G, en divisant par deux si le graphe
+  est symétrique, ou bien le champ G->m s'il est positif. Si G->m<0, alors
+  G->m est mis à jour à partir de la somme des G->d[i].
 */
 {
   int m=G->m;
   if(m<0){
-    assert(G->sym);
     int const n=G->n;
     m=0;
     for(int i=0;i<n;i++) m += G->d[i];
-    G->m=(m>>=1);
+    if(G->sym) m>>=1;
+    G->m=m;
   }
   return m;
 }

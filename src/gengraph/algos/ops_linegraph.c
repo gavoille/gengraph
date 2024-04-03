@@ -16,7 +16,7 @@ graph * LineGraph(graph const * rootG)
     ALLOC(incident[i].edges, rootG->d[i]); // numéros des arcs sortants (ou non orientés) du sommet i
     incident[i].nbEdges = 0;
   }
-  if (rootG->sym) { // on confond symétrie et absence d'orientation, ce qui risque en fait de causer des plantages
+  if (rootG->sym) { // on confond symétrie et absence d'orientation
     nbEdges /= 2;
   }
   NALLOC(couple, edges, nbEdges); // associe à chaque numéro d'arc ses extrémités
