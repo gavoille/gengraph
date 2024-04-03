@@ -3,14 +3,14 @@
 #include "../util/query.h"
 
 
-int graphop_star(query * Q)
+int op_star(query * Q)
 {
   query * subQ = Q->param.Q[0];
   int n = Q->param.i[0];
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     if (n <= 0) {
       Q->n = subQ->n * (-n + 1);
     } else {
@@ -39,7 +39,7 @@ int graphop_star(query * Q)
   }
 
   case QUERY_GRAPH:
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     Q->G = new_graph(Q->n);
     Q->G->sym = false;
     for (int i = 0; i < subQ->n; ++i) {
@@ -92,21 +92,21 @@ int graphop_star(query * Q)
     }
 
   case QUERY_END:
-    return graphopaux(Q);
+    return opaux(Q);
   }
 
   return 1;
 }
 
 
-int graphop_apex(query * Q)
+int op_apex(query * Q)
 {
   query * subQ = Q->param.Q[0];
   int n = Q->param.i[0];
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     RET_n(subQ->n + abs(n));
 
   case QUERY_ADJ:
@@ -123,7 +123,7 @@ int graphop_apex(query * Q)
     RET_a(0);
 
   case QUERY_GRAPH: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     Q->G = new_graph(Q->n);
     Q->G->sym = false;
     int nApex = abs(n);
@@ -160,7 +160,7 @@ int graphop_apex(query * Q)
     }
 
   case QUERY_END:
-    return graphopaux(Q);
+    return opaux(Q);
   }
 
   return 1;

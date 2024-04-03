@@ -155,10 +155,10 @@ adjacency_t
 
 // Graphes opérations
 adjacency_t
-  graphop_not, graphop_not_wl, graphop_del_e, graphop_del_v, graphop_half, graphop_transpose, graphop_linegraph,
-  graphop_star, graphop_apex,
-  graphop_accessible, graphop_maincc, graphgroup_cc,
-  graphop_union, graphop_union_d, graphop_union_de;
+  op_not, op_not_wl, op_del_e, op_del_v, op_half, op_transpose, op_linegraph,
+  op_star, op_apex,
+  op_accessible, op_maincc, group_op_cc,
+  op_union, op_union_d, op_union_de;
 
 
 #endif

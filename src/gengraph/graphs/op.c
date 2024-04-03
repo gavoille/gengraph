@@ -2,25 +2,25 @@
 #include "../algos/algos.h"
 
 
-int graphop_not_wl(query * Q)
+int op_not_wl(query * Q)
 {
   if (Q->code == QUERY_ADJ) {
-    graphopaux_unary_samev(Q);
+    opaux_unary_samev(Q);
     RET_a(Q->a == 0 ? 1 : 0);
   }
-  return graphopaux_unary_samev(Q);
+  return opaux_unary_samev(Q);
 }
 
-int graphop_not(query * Q)
+int op_not(query * Q)
 {
   if (Q->code == QUERY_ADJ && Q->i == Q->j) {
     RET_a(0);
   }
-  return graphop_not_wl(Q);
+  return op_not_wl(Q);
 }
 
 
-int graphop_del_e(query * Q)
+int op_del_e(query * Q)
 {
   struct optim {
     long threshold;
@@ -38,12 +38,12 @@ int graphop_del_e(query * Q)
       FatalError(GGERR_NONORDERED_MATRIX_EXPLORATION, Q->gName);
     }
     optim->lastI = Q->i, optim->lastJ = Q->j;
-    graphopaux_unary_samev(Q);
+    opaux_unary_samev(Q);
     RET_a(Q->a && random() >= optim->threshold);
   }
 
   case QUERY_GRAPH: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     struct optim * optim = Q->data;
     graph * subG = Q->param.Q[0]->G, * G = new_graph(subG->n);
     if (Q->directed && subG->sym) {
@@ -66,17 +66,17 @@ int graphop_del_e(query * Q)
   }
   }
 
-  return graphopaux_unary_samev(Q);
+  return opaux_unary_samev(Q);
 }
 
 
-int graphop_del_v(query * Q)
+int op_del_v(query * Q)
 {
   query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     double p = Q->param.d[0];
     NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
     if (p >= 0) {
@@ -113,7 +113,7 @@ int graphop_del_v(query * Q)
   }
 
   case QUERY_GRAPH: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     int * vAssoc = Q->data;
     NALLOC(int, vAssocInv, subQ->n);
     memset(vAssocInv, -1, subQ->n * sizeof(*vAssocInv));
@@ -149,14 +149,14 @@ int graphop_del_v(query * Q)
   }
 
   case QUERY_END:
-    return graphopaux(Q);
+    return opaux(Q);
   }
 
   return 1;
 }
 
 
-int graphop_half(query * Q)
+int op_half(query * Q)
 {
   switch (Q->code) {
   case QUERY_ADJ:
@@ -166,7 +166,7 @@ int graphop_half(query * Q)
     break;
 
   case QUERY_GRAPH:
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     Q->G = Q->param.Q[0]->G;
     Q->G->sym = false;
     for (int i = 0; i < Q->G->n; ++i) {
@@ -196,11 +196,11 @@ int graphop_half(query * Q)
     break;
   }
 
-  return graphopaux_unary_samev(Q);
+  return opaux_unary_samev(Q);
 }
 
 
-int graphop_transpose(query * Q)
+int op_transpose(query * Q)
 {
   query * subQ = Q->param.Q[0];
 
@@ -212,7 +212,7 @@ int graphop_transpose(query * Q)
   }
 
   case QUERY_GRAPH: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     int const n = subQ->G->n;
     graph * G = new_graph(n);
     G->sym = subQ->G->sym;
@@ -237,5 +237,5 @@ int graphop_transpose(query * Q)
   }
   }
 
-  return graphopaux_unary_samev(Q);
+  return opaux_unary_samev(Q);
 }

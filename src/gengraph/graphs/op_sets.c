@@ -2,11 +2,11 @@
 #include "../algos/algos.h"
 
 
-int graphop_union(query * Q)
+int op_union(query * Q)
 {
   switch (Q->code) {
   case QUERY_INIT: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     Q->n = 0;
     query * firstFullQ = NULL; // première sous-requête ayant le plus de sommets
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
@@ -33,7 +33,7 @@ int graphop_union(query * Q)
   }
 
   case QUERY_GRAPH: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     Q->G = new_graph(Q->n);
     int nbSub = Q->param.QLen;
     Q->G->sym = false;
@@ -98,14 +98,14 @@ int graphop_union(query * Q)
 
   case QUERY_END:
     Q->data = NULL;
-    return graphopaux(Q);
+    return opaux(Q);
   }
 
   return 1;
 }
 
 
-int graphop_union_d(query * Q)
+int op_union_d(query * Q)
 {
   struct optim {
     int Qnum, firstI; // numéro de la requête en cours, numéro de son premier sommet
@@ -113,7 +113,7 @@ int graphop_union_d(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     Q->n = 0;
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       Q->n += Q->param.Q[Qnum]->n;
@@ -185,14 +185,14 @@ int graphop_union_d(query * Q)
   }
 
   case QUERY_END:
-    return graphopaux(Q);
+    return opaux(Q);
   }
 
   return 1;
 }
 
 
-int graphop_union_de(query * Q)
+int op_union_de(query * Q)
 {
   if (Q->code == QUERY_GRAPH) {
     Q->G = new_graph(Q->n);
@@ -231,5 +231,5 @@ int graphop_union_de(query * Q)
     return 0;
   }
 
-  return graphop_union(Q);
+  return op_union(Q);
 }

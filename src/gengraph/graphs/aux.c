@@ -103,8 +103,8 @@ int graphxyaux(query * Q)
 }
 
 
-int graphopaux(query * Q)
-/* Fonction auxiliaire pour les opérations (graphop). */
+int opaux(query * Q)
+/* Fonction auxiliaire pour les opérations (op). */
 {
   switch (Q->code) {
   case QUERY_INIT: // initialise tous les sous-graphes
@@ -140,14 +140,14 @@ int graphopaux(query * Q)
   return 1;
 }
 
-int graphopaux_unary_samev(query * Q)
+int opaux_unary_samev(query * Q)
 /* Fonction auxiliaire pour les opérations unaires ne modifiant pas les sommets. */
 {
   query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     RET_n(subQ->n);
 
   case QUERY_ADJ:
@@ -164,13 +164,13 @@ int graphopaux_unary_samev(query * Q)
     break;
 
   case QUERY_END:
-    return graphopaux(Q);
+    return opaux(Q);
   }
 
   return 1;
 }
 
-int graphopaux_graph(query * Q)
+int opaux_graph(query * Q)
 /* Fonction demandant les graphes des sous-requêtes. */
 {
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {

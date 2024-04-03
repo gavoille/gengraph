@@ -2,16 +2,16 @@
 #include "../algos/algos.h"
 
 
-int graphop_linegraph(query * Q)
+int op_linegraph(query * Q)
 {
   query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     couple * lineNodes; // extrémités correspondant à chaque nœud-ligne
     if (Q->genMode != GENMODE_MATRIX) {
-      if (graphopaux_graph(Q)) return 1;
+      if (opaux_graph(Q)) return 1;
       if (!Q->directed) {
         MakeGraphSym(subQ->G);
       }
@@ -77,7 +77,7 @@ int graphop_linegraph(query * Q)
   }
 
   case QUERY_END:
-    return graphopaux(Q);
+    return opaux(Q);
   }
 
   return 1;

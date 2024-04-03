@@ -130,7 +130,7 @@ static query * PutGraphConfig(GraphConfig conf)
   }
 
   if (conf.not) {
-    Q = PutGraphConfig(&graphop_not, QUERIES(Q));
+    Q = PutGraphConfig(&op_not, QUERIES(Q));
   }
 
   if (conf.directed) {
@@ -482,7 +482,7 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(random, ring, (I_PARAMS(1), 1, 1, .not = true), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
-      Q = PutGraphConfig(&graphop_del_e, QUERIES(Q), D_PARAMS(1. - p));
+      Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));
     })
   GRAPH_ALIAS(cylinder, grid, (I_PARAMS(2), 2, 1), {
       Q->param.i[2] *= -1;
@@ -509,7 +509,7 @@ query * ParseGraphArgs(void)
       Q->param.i[0] = Q->xy->mesh.w * Q->xy->mesh.h; // nombre de sommets
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
-      Q = PutGraphConfig(&graphop_del_e, QUERIES(Q), D_PARAMS(1. - p));
+      Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));
       Q->xy->norm = NORM_L1;
     })
   GRAPH_ALIAS(hudg, udg, (I_PARAMS(), 1, D_PARAMS(0.), .pos = true, .xyType = XY_HYPER), { // paramétrage à revoir
@@ -607,10 +607,10 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(kpath, ktree, (I_PARAMS(1), 2))
   GRAPH_ALIAS(kstar, ktree, (I_PARAMS(2), 2))
   GRAPH_ALIAS(tw, ktree, (I_PARAMS(0), 2), {
-      Q = PutGraphConfig(&graphop_del_e, QUERIES(Q), D_PARAMS(.5));
+      Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(.5));
     })
   GRAPH_ALIAS(pw, ktree, (I_PARAMS(1), 2), {
-      Q = PutGraphConfig(&graphop_del_e, QUERIES(Q), D_PARAMS(.5));
+      Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(.5));
     })
   GRAPH_ALIAS(knight, chess, (I_PARAMS(1, 2), 2))
   GRAPH_ALIAS(camel, chess, (I_PARAMS(1, 3), 2))
@@ -688,7 +688,7 @@ query * ParseOperationArgs(void)
 
   // Opérations
   #undef GRAPH_FCT
-  #define GRAPH_FCT(adjFct) graphop_##adjFct
+  #define GRAPH_FCT(adjFct) op_##adjFct
   GRAPH_CONF(not, (.nbQueries = 1))
   GRAPH_ALIAS(not-wl, not_wl, (.nbQueries = 1))
   GRAPH_ALIAS(del-e, del_e, (.nbQueries = 1, D_PARAMS(0.)), {
@@ -710,9 +710,9 @@ query * ParseOperationArgs(void)
   GRAPH_ALIAS(union-d, union_d, (PARAMS_GROUP))
   GRAPH_ALIAS(union-de, union_de, (PARAMS_GROUP))
 
-  // Groupes de graphes
+  // Opérations générant un groupe
   #undef GRAPH_FCT
-  #define GRAPH_FCT(adjFct) graphgroup_##adjFct
+  #define GRAPH_FCT(adjFct) group_op_##adjFct
   GRAPH_ALIAS(cc+, cc, (.nbQueries = 1, .isGroup = true))
 
   return Q;

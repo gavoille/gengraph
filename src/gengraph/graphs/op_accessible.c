@@ -16,7 +16,7 @@ static void MarkAllAccessible(graph const * G, bool * acc, int u)
   }
 }
 
-int graphop_accessible(query * Q)
+int op_accessible(query * Q)
 {
   struct optim {
     struct loaded_optim loaded_optim;
@@ -27,13 +27,13 @@ int graphop_accessible(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     int k = Q->param.i[0];
     for (int pi = 1; pi <= k; ++pi) {
       if (Q->param.i[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param.i[0]);
       if (Q->param.i[pi] >= subQ->n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
-    if (graphopaux_graph(Q)) return 1;
+    if (opaux_graph(Q)) return 1;
     if (!Q->directed) MakeGraphSym(subQ->G);
     NALLOC0(bool, acc, subQ->n);
     for (int pi = 1; pi <= k; ++pi) {
@@ -60,7 +60,7 @@ int graphop_accessible(query * Q)
 
   case QUERY_END:
     free(((struct optim *)Q->data)->vMap);
-    graphopaux(Q);
+    opaux(Q);
     break;
   }
 
@@ -68,20 +68,20 @@ int graphop_accessible(query * Q)
 }
 
 
-int graphop_maincc(query * Q)
+int op_maincc(query * Q)
 {
   query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (graphopaux(Q) != 0) return 1;
+    if (opaux(Q) != 0) return 1;
     NALLOC0(int, ufData, subQ->n * 2);
     int * ufParent = ufData,
       * ufHeight = ufData + subQ->n;
     for (int u = 0; u < subQ->n; ++u) ufParent[u] = u;
     int * vMap;
     if (Q->genMode != GENMODE_MATRIX) {
-      if (graphopaux_graph(Q)) return 1;
+      if (opaux_graph(Q)) return 1;
       for (int i = 0; i < subQ->n; ++i) {
         for (int a = 0; a < subQ->G->d[i]; ++a) {
           int pi = UF_Find(i, ufParent), pj = UF_Find(subQ->G->L[i][a], ufParent);
@@ -147,14 +147,14 @@ int graphop_maincc(query * Q)
     return NameOrNumber(Q->name, subQ, ((int *)Q->data)[Q->i]);
 
   case QUERY_END:
-    return graphopaux(Q);
+    return opaux(Q);
   }
 
   return 1;
 }
 
 
-int graphgroup_cc(query * Q)
+int group_op_cc(query * Q)
 {
   query * subQ = Q->param.Q[0];
   graph * G = subQ->G;
