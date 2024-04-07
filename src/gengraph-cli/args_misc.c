@@ -19,7 +19,7 @@ int GetLabelPos(cstring label)
     if (labelPos <= 0) {
       FatalError(GGERR_UNDEFINED_LABEL, labelNum);
     }
-  } else if (strcmp(label, "-") != 0) {
+  } else if (strcmp(label, "-") != 0 || labelPos < 1) {
     FatalError(GGERR_INVALID_LABEL, label, ARRAY_SIZE(ARGS.labelsPos));
   }
   return labelPos;

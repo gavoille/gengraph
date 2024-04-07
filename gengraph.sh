@@ -45,7 +45,9 @@ case "$1" in
     $MAKE debug -j9 >& 2 || exit
     shift
     [ "$1" = -- ] && shift
-    [ "$DEBUGGER" ] || DEBUGGER="gdb -ex"
+    command -v lldb > /dev/null && DFL_DEBUGGER="lldb -o"
+    command -v gdb > /dev/null && DFL_DEBUGGER="gdb -ex"
+    [ "$DEBUGGER" ] || DEBUGGER=$DFL_DEBUGGER
     echo "Debugging command: $DEBUGGER \"run ${*@Q}\; bt\" ${DEBUGGER##* } _build/debug/gengraph < /dev/null"
     $DEBUGGER "run ${*@Q}" ${DEBUGGER##* } bt _build/debug/gengraph < /dev/null
     ;;
