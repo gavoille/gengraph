@@ -370,11 +370,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONF(turan, (I_PARAMS(), 2))
   GRAPH_CONF(klein, (I_PARAMS(), 2, .pos = true))
   GRAPH_CONF(knng, (I_PARAMS(), 2, .pos = true))
-  GRAPH_CONF(tree_part, (I_PARAMS(), 2, .directed = true), {
-      if (Q->variant.s != NULL) {
-        Q->variant.i = atoi(Q->variant.s);
-      }
-    })
+  GRAPH_CONF(tree_part, (I_PARAMS(), 2, .directed = true))
   GRAPH_CONF(tree_binom, (I_PARAMS(), 2, .directed = true))
   GRAPH_CONF(squashed, (I_PARAMS(), 2, D_PARAMS(0.)), {
       NextArg("p", "%lf", &Q->param.d[0]);

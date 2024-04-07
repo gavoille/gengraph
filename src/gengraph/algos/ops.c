@@ -3,7 +3,6 @@
 #include "../util/sort.h"
 #include "../conv.h"
 #include "exploration.h"
-#include <gengraph-cli/help.h>
 
 
 void SortGraph(graph* G)
@@ -330,7 +329,7 @@ graph* Subdivision(graph* H, int n, int mode)
     t=-1; // sentinelle
     if(mode==SUBDIV_RAND)   t=n+m-1,s=1;
     if(mode==SUBDIV_RAND1){ t=n, s=0; if(n<m) return clone_graph(H); }
-    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, GetCurInstrStr().s, mode);
+    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, "-op subdiv", mode);
 
     R=Dyck(NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
     for(e=i=j=0;i<t;i++) // calcule la longueur des blocs

@@ -61,10 +61,7 @@ struct query {
     string s; // paramètre chaîne de caractères
     query * * Q; size_t QLen; // paramètres requêtes et leur nombre
   } param; // paramètres fournis lors de la création de la requête (les longueurs servent à clone_query())
-  union {
-    cstring s;
-    int i;
-  } variant; // paramètre obtenu par l'option -variant
+  int variant; // paramètre obtenu par l'option -variant
 
   // pour un appel particulier
   int code; // code QUERY_* correspondant à l'énumération ci-dessous

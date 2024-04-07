@@ -61,10 +61,7 @@ typedef struct {
     graph * G; // graphe paramètre
   } param;
 
-  union {
-    cstring s;
-    int i;
-  } variant; // valeur donnée dans la syntaxe « -check variant <v> »
+  int variant; // valeur donnée dans la syntaxe « -check variant <v> »
 
   int hash; // fonction de hachage par défaut pour le routage
 } check_info;

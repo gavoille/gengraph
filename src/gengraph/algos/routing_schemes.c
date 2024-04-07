@@ -598,10 +598,10 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   k>0. On renvoie les tables calculées. Le stretch est toujours <=
   5. Cependant lorsque k=1 le stretch devient <= 3.
 
-  Si bit-0 de CHECK.variant.i=1, alors les tables B sont vides.
-  Si bit-1 de CHECK.variant.i=1, alors les tables W sont vides.
-  Si bit-2 de CHECK.variant.i=1, alors les tables B des voisins du cluster sont vides.
-  Si bit-3 de CHECK.variant.i=1, alors les tables B des voisins du cluster n'ont pas de sommets du cluster.
+  Si bit-0 de CHECK.variant=1, alors les tables B sont vides.
+  Si bit-1 de CHECK.variant=1, alors les tables W sont vides.
+  Si bit-2 de CHECK.variant=1, alors les tables B des voisins du cluster sont vides.
+  Si bit-3 de CHECK.variant=1, alors les tables B des voisins du cluster n'ont pas de sommets du cluster.
 */
 {
   int const n=G->n;
@@ -620,7 +620,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   for(u=v=center=0;u<n;u++)
     if(G->d[u]>v) v=G->d[center=u];
 
-  if((CHECK.variant.i&2)&&(k<v+1)) FatalError(GGERR_INVALID_PARAMETER); // paramètres incohérents
+  if((CHECK.variant&2)&&(k<v+1)) FatalError(GGERR_INVALID_PARAMETER); // paramètres incohérents
   k=min(k,v+1); // k=taille effective du cluster=#colors
   printf("- cluster size: %d",k);
   printf(" (ceil{√n}=%d)\n",(int)ceil(sqrt(n)));
@@ -767,7 +767,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
        plutôt et éviter de futurs problèmes. Dans la variante "boules
        vides" on ne touche pas à l'arbre. */
 
-    if(CHECK.variant.i&1){ // variante "boules vides"
+    if(CHECK.variant&1){ // variante "boules vides"
       if(X0->P[u]==-2) continue; // on ne fait rien si u est dans C
       B[u]=new_table(0); // on crée une table B[u] vide, NB: B[u]->n=0
       B[u]->vpd=X0->P[u]; // voisin par défaut est le père de u
@@ -819,11 +819,11 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
 
     if(r==0){ // si u voisin de C, alors B[u] contient certains voisins de u mais pas u
       B[u]->vpd=v; // v=voisin de u dans C
-      if(CHECK.variant.i&4){ // alors B[u] = boule vide (sans u)
+      if(CHECK.variant&4){ // alors B[u] = boule vide (sans u)
         B[u]->n=B[u]->radius=0; // NB: B[u]->node et B[u]->dist sont à NULL par new_table(0)
         continue;
       }
-      if(CHECK.variant.i&8){ // alors B[u] = voisins de u pas dans C
+      if(CHECK.variant&8){ // alors B[u] = voisins de u pas dans C
         ALLOC(B[u]->node,G->d[u]); // taille deg(u) pour avoir suffisamment de place
         B[u]->n=0; // sert d'indice pour B[u]->node
         for(i=0;i<G->d[u];i++){
@@ -1078,7 +1078,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
     par défaut. NB: Le nom du sommet de couleur i est C[i]. On ne se
     sert pas de W[u]->dist. Si W[u] est vide, alors on ne la supprime
     pas de façon à avoir le port par défaut. Dans le cas bit-1 de
-    CHECK.variant.i=1, toutes les tables sont vides (routage dans l'étoile
+    CHECK.variant=1, toutes les tables sont vides (routage dans l'étoile
     sans table pour le center et les feuilles).
   */
 
@@ -1088,7 +1088,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
     W[u]=new_table(0); // table W pour u, NB: W[u]->n=0
     ALLOC(W[u]->node,k-1); // au plus k-1 voisins
     W[u]->vpd=center; // voisin par défaut = center
-    if(CHECK.variant.i&2) continue; // toutes les tables W seront vides
+    if(CHECK.variant&2) continue; // toutes les tables W seront vides
     for(j=0;j<G->d[u];j++){ // pour chaque voisin de u
       v=G->L[u][j]; // v=j-ème voisin de u
       if(B[v]||(v==center)) continue; // on veut v dans C et v<>center
@@ -1162,7 +1162,7 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
   n'a pu être déterminée. Dans X on a toutes les tables nécessaire au
   schéma, notamment les tables B,S,R,W. Si u<0 alors on teste la
   validité des tables (et on renvoie une valeur non-nulle en cas
-  d'erreur). L'algorithme dépend du bit-1 de CHECK.variant.i.
+  d'erreur). L'algorithme dépend du bit-1 de CHECK.variant.
 
   Amélioration possible: Lorsque u a des voisins dans C, alors, plutôt
   que d'aller vers ->vdp, choisir un landmark de C parmi un ensemble
@@ -1230,13 +1230,13 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
     i=GetIndexDicho(X->H[v],X->W[u]->node,X->W[u]->n);
     // si H[v] est dans W[u]: u -> C[H[v]] -> v
     // si H[v] pas dans W[u]: u -> center -> v
-    if((i>=0)||((CHECK.variant.i&2)&&(u==X->center))) u=X->C[X->H[v]];
+    if((i>=0)||((CHECK.variant&2)&&(u==X->center))) u=X->C[X->H[v]];
     else u=X->W[u]->vpd;
     DEBUG(
           if(u==X->C[X->H[v]])
-            printf("%s: u -> C[H[v]]=%d\n",(CHECK.variant.i&2)?"sans tables W":"H[v] in W[u]",u);
+            printf("%s: u -> C[H[v]]=%d\n",(CHECK.variant&2)?"sans tables W":"H[v] in W[u]",u);
           else
-            printf("%s: u -> W[u]->vpd=%d\n",(CHECK.variant.i&2)?"sans tables W":"H[v] not in W[u]",u);
+            printf("%s: u -> W[u]->vpd=%d\n",(CHECK.variant&2)?"sans tables W":"H[v] not in W[u]",u);
           );
     return 1 + rs_cluster_length(u,v,X);
   }
@@ -1252,9 +1252,9 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
   Calcule pour le graphe G le routing scheme DCR ou AGMNT de paramètre
   k>0 correspondant au nombre de couleurs. On renvoie les tables ainsi
   calculées. Le stretch est toujours <= 5 (DCR) ou <=3 pour AGMNT. La
-  distinction entre DCR et AGMNT se fait par le bit-2 de CHECK.variant.i. Les
+  distinction entre DCR et AGMNT se fait par le bit-2 de CHECK.variant. Les
   champs ->CONT et ->F qui sont également NULL pour DCR. Le bit-0 de
-  CHECK.variant.i est réservé au choix des landmarks de plus haut degré,
+  CHECK.variant est réservé au choix des landmarks de plus haut degré,
   variante valable aussi bien pour DCR que pour AGMNT.
 
   Si une couleur n'existe pas, alors cela marche quand même: les
@@ -1308,7 +1308,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
 */
 {
   int const n=G->n;
-  int const agmnt=CHECK.variant.i&4; // agmnt vrai ssi c'est le schéma AGMNT, sinon c'est DCR
+  int const agmnt=CHECK.variant&4; // agmnt vrai ssi c'est le schéma AGMNT, sinon c'est DCR
   int u,v,w,i,j,t,c,nc,nl;
 
   printf("\n%s\n",agmnt? "AGMNT" : "DCR");
@@ -1331,7 +1331,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
   int *H=MakeHash(NULL,n,k,CHECK.hash);
   NALLOC(int,C,n);
 
-  if((CHECK.variant.i&1)&&(k>1)){
+  if((CHECK.variant&1)&&(k>1)){
     // variante où les landmarks sont les sommets de plus haut
     // degré. On va les colorier 0 puis colorier les autres sommets
     // avec une couleur de 1 à k-1. NB: il faut au moins 2 couleurs, k>1.
@@ -2075,7 +2075,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   paramètre t attendu (power-law exponent) est celui du graphe G
   fournit. Les performances de ce schéma sont meilleures si le
   paramètre t est le bon, mais marche quel que soit t>1.5. Les valeurs
-  de t et de CHECK.variant.i permettent de calculer le nombre de landmarks.
+  de t et de CHECK.variant permettent de calculer le nombre de landmarks.
   L'ensemble des landmarks est aussi nommé "core" du graphe par Chung
   & Lu.
 
@@ -2105,20 +2105,20 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   // C[i]=liste des landmarks, i=0..core_size-1
 
   // calcule D = liste triée (ordre croissant) des degrés des sommets
-  // ou permutation aléatoire des sommets (si CHECK.variant.i=2)
+  // ou permutation aléatoire des sommets (si CHECK.variant=2)
   int *D;
-  if(CHECK.variant.i<2) D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi);
-  if(CHECK.variant.i==2){ // permutation aléatoire
+  if(CHECK.variant<2) D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi);
+  if(CHECK.variant==2){ // permutation aléatoire
     ALLOCZ(D,n,_i);
     Permute(D,n);
   }
 
-  // calcule core_size, dépend de CHECK.variant.i et de t
-  if((CHECK.variant.i==0)&&(t>1.5)){
+  // calcule core_size, dépend de CHECK.variant et de t
+  if((CHECK.variant==0)&&(t>1.5)){
     gamma=(double)(t-2.0)/(double)(2.0*t-3.0);
     core_size=ceil(pow(n,gamma));
   }
-  if((CHECK.variant.i==1)&&(t>1.5)){
+  if((CHECK.variant==1)&&(t>1.5)){
     // C = { u : deg(u)>(n^gamma')/4 }, gamma'=(1-gamma)/(t-1)=1/(2t-3)
     gamma=1.0/(double)(2.0*t-3.0);
     u=ceil(pow(n,gamma));
@@ -2127,7 +2127,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
     while((i>=0)&&(G->d[D[i--]]>u));
     core_size=i/4;
   }
-  if((CHECK.variant.i==2)&&(t>0)) core_size=(int)t;
+  if((CHECK.variant==2)&&(t>0)) core_size=(int)t;
   if(t<0) core_size=(int)(-t);
   if(t==0) core_size=ceil(sqrt(n));
 
@@ -2143,8 +2143,8 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   SHOW_SEQ(core_size,10,2,"%d",G->d[D[n-_i-1]]);
   free(D); // ne sert plus à rien
   printf("- core size: %d",core_size);
-  if((CHECK.variant.i==0)&&(t>1.5)) printf(" (n^%g)",gamma);
-  if((CHECK.variant.i==1)&&(t>1.5)) printf(" (deg>n^%g)",gamma);
+  if((CHECK.variant==0)&&(t>1.5)) printf(" (n^%g)",gamma);
+  if((CHECK.variant==1)&&(t>1.5)) printf(" (deg>n^%g)",gamma);
   if(t==0) printf(" (sqrt(n))");
   printf("\n");
   printf("- sum of cluster's degrees: %d",u);

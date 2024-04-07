@@ -1589,7 +1589,7 @@ OPTIONS
             être connexe et comporter au moins une arête, propriétés qui
             sont toujours testées.
 
-            Ex : gengraph [[-permute]] ''rplg'' 200 2.3 [[-op maincc]] *'*-check routing scenario all cluster -1*'*
+            Ex : gengraph ''rplg'' 200 2.3 [[-gen]] [[-op maincc]] [[-permute]] *'*-check routing scenario all cluster -1*'*
 
             L'option ``nomem`` après ``scenario`` permet d'optimiser la
             mémoire en ne stockant pas les distances calculées pour

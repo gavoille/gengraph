@@ -128,11 +128,11 @@ int tree_fibo(query* Q)
 
 
 int tree_part_rec(query* Q, int code, int n, int k)
-// si Q->variant.i=0:
+// si Q->variant=0:
 // p(n,k) = 1 si k=1,
 //          p(n-1,k-1) si n<2k
 //          p(n-1,k-1)+p(n-k,k) sinon
-// si Q->variant.i=1:
+// si Q->variant=1:
 // p(n,k) = 0 si n<k,
 //          1 si k=n ou k=1
 //          p(n-1,k-1)+p(n-k,k) sinon
@@ -143,7 +143,7 @@ int tree_part_rec(query* Q, int code, int n, int k)
   int f1=0,f2=0;    // 1er et 2e fils non définis par défaut
 
   /////// parcours récursif de l'arbre //////////////////
-  switch(Q->variant.i){
+  switch(Q->variant){
   case 0:
     if(k==1) break; // cas terminal
     if(n<2*k){ // cas avec 1 fils
@@ -196,7 +196,7 @@ int tree_part(query* Q)
   }
 
   case QUERY_INIT:{
-    if(Q->variant.i<0||Q->variant.i>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant.i);
+    if(Q->variant<0||Q->variant>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
     int const n=Q->param.i[0];
     int const k=Q->param.i[1];
     if(n<=0||k<=0||k>n) RET_n(0);
@@ -263,7 +263,7 @@ int tree_binom(query* Q)
   }
 
   case QUERY_INIT:{
-    if(Q->variant.i<0||Q->variant.i>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant.i);
+    if(Q->variant<0||Q->variant>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
     int const n=Q->param.i[0];
     int const k=Q->param.i[1];
     if(n<1||k<0||k>n) RET_n(0);

@@ -76,21 +76,6 @@ static void ParseRoutingArgs(void)
     ALLOC(CHECK.param.d, 1);
     NextArg("k", "%d", &CHECK.param.i[0]);
   }
-  switch (CHECK.mode) {
-  case CHECK_RS_CLUSTER:
-    if (CHECK.variant.s != NULL) {
-      int i; sscanf(CHECK.variant.s, "%i", &i); // %i permet d'accepter les valeurs hexadécimales préfixées par 0x
-      CHECK.variant.i = i; // on ne fait pas sscanf directement dessus parce que c'est une union
-    }
-    break;
-  case CHECK_RS_DCR:
-  case CHECK_RS_AGMNT:
-  case CHECK_RS_TZRPLG:
-    if (CHECK.variant.s != NULL) {
-      CHECK.variant.i = atoi(CHECK.variant.s);
-    }
-    break;
-  }
 }
 
 
@@ -129,7 +114,7 @@ void ParseCheckArgs(void)
   NextArg("mode"); // va sur le paramètre juste après -check
 
   if (strcmp(ARGS.cur, "variant") == 0) {
-    CHECK.variant.s = NextArg("v");
+    NextArg("v", "%d", &CHECK.variant);
     NextArg("mode");
   }
 

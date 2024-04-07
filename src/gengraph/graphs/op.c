@@ -264,7 +264,7 @@ int op_subdiv(query * Q)
     query * subQ = Q->param.Q[0];
     int n = Q->param.i[0];
     if (n < 0) n = -n * CountEdges(subQ->G);
-    Q->G = Subdivision(subQ->G, n, Q->variant.i); // Q->variant.i=0 par défaut
+    Q->G = Subdivision(subQ->G, n, Q->variant); // Q->variant=0 par défaut
 
     free_graph(subQ->G), subQ->G = NULL;
   }

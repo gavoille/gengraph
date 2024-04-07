@@ -173,11 +173,9 @@ bool ParseQueryMiscOptions(query * Q)
   // Paramétrage de requête
   } CASE_ARG("-id") {
     NextArg("id", "%d", &Q->id);
-
-  // Paramétrage de graphe
-  } CASE_ARG("-variant") {
-    Q->variant.s = NextArg("v");
     if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
+  } CASE_ARG("-variant") {
+    NextArg("v", "%d", &Q->variant);
   } CASE_ARG("-directed") {
     Q->directed = true;
     Q->loop = 1;

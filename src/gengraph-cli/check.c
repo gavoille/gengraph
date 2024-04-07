@@ -395,7 +395,7 @@ void Check(query const* Q)
       cmd_string kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
     }
-    if(CHECK.variant.i!=0) printf("- variant: %d\n",CHECK.variant.i);
+    if(CHECK.variant!=0) printf("- variant: %d\n",CHECK.variant);
     Bar();
 
     // construit, teste, puis libère les tables
@@ -416,7 +416,7 @@ void Check(query const* Q)
       cmd_string kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
     }
-    if(CHECK.variant.i!=0) printf("- variant: %d\n",CHECK.variant.i);
+    if(CHECK.variant!=0) printf("- variant: %d\n",CHECK.variant);
     Bar();
 
     // construit, teste, puis libère les tables
@@ -429,7 +429,7 @@ void Check(query const* Q)
     RS_Start("agmnt",RS_NI_FP,GRAPH.GF);
 
     // paramètre
-    CHECK.variant.i |= 4; // bit-2 a 1 ssi AGMNT
+    CHECK.variant |= 4; // bit-2 à 1 ssi AGMNT
     int k=CHECK.param.i[0]; // k=paramètre
     if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
     if(k==-2) k=GRAPH.GF->n;
@@ -451,9 +451,9 @@ void Check(query const* Q)
 
     // paramètre
     double t=CHECK.param.d[0]; // t=paramètre (exposant du RPLG)
-    if(((CHECK.variant.i<2)&&(0<t)&&(t<2)) || // valeurs impossibles
-        ((CHECK.variant.i==2)&&(t<1))) {
-      cmd_string valsStr; sprintf(valsStr.s, "%d %lg", CHECK.variant.i, t);
+    if(((CHECK.variant<2)&&(0<t)&&(t<2)) || // valeurs impossibles
+        ((CHECK.variant==2)&&(t<1))) {
+      cmd_string valsStr; sprintf(valsStr.s, "%d %lg", CHECK.variant, t);
       FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, valsStr.s, "v t"); // valeurs impossibles
     }
     printf("- parameter: %g\n",t);
