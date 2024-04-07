@@ -129,13 +129,18 @@
     aside {
       font-size: .9em;
     }
-    aside .link-to-toc {
+    aside .main-nav-links {
       margin: 1em 0;
       padding-left: 1em;
     }
+    #previousLink,
+    #nextLink {
+      font-size: 1.2em;
+      text-decoration: none;
+    }
     aside .toc {
       position: fixed;
-      top: 3em;
+      top: 3.5em;
       bottom: 0;
       left: 75vw;
       left: calc(75vw + 2px);
@@ -163,6 +168,7 @@
       z-index: -1;
       background: #a0c0a060;
     }
+
     main .toc li.hasChild::before {
       cursor: pointer;
     }
@@ -170,8 +176,12 @@
       white-space: normal;
     }
 
-    .space {
+    div.space {
       height: .8em;
+    }
+    span.space {
+      display: inline-block;
+      width: 2em;
     }
     .ex {
       float: left;
@@ -445,17 +455,34 @@
       updateAsideToc();
       mainBlock.focus();
 
-      // Scroll without setting anchor
+      // Set internal history of scrolls
+      const prevScrolls = [], nextScrolls = [];
       document.onclick = function(evt) {
         const link = evt.target.closest('a');
-        if (link && link.getAttribute('href').charAt(0) == '#') {
+        if (link && link.getAttribute('href').charAt(0) == '#' && link.getAttribute('href') != '#') {
           evt.preventDefault();
           const elem = document.getElementById(link.getAttribute('href').substr(1));
           if (elem != null) {
+            prevScrolls.push(mainBlock.scrollTop);
+            nextScrolls.splice(0, nextScrolls.length);
             mainBlock.scrollTop = elem.offsetTop;
           }
         }
-      }
+      };
+      document.getElementById('previousLink').onclick = function(evt) {
+        evt.preventDefault();
+        if (prevScrolls.length > 0) {
+          nextScrolls.push(mainBlock.scrollTop);
+          mainBlock.scrollTop = prevScrolls.pop();
+        }
+      };
+      document.getElementById('nextLink').onclick = function(evt) {
+        evt.preventDefault();
+        if (nextScrolls.length > 0) {
+          prevScrolls.push(mainBlock.scrollTop);
+          mainBlock.scrollTop = nextScrolls.pop();
+        }
+      };
 
       // Show list according to anchor
       const hashType = ['#-html-list', '#-html-list-options', '#-html-list-graphs'].indexOf(location.hash);
@@ -484,7 +511,12 @@
 
 <body>
   <aside>
-    <div class="link-to-toc"><a href="#SOMMAIRE">SOMMAIRE</a></div>
+    <nav class="main-nav-links">
+      <a href="#SOMMAIRE">SOMMAIRE</a>
+      <span class="space"></span>
+      <a id="previousLink" href="#">🡸</a>
+      <a id="nextLink" href="#">🢂</a>
+    </nav>
     <nav class="toc">
       <div class="highlight"></div>
       <ul></ul>
