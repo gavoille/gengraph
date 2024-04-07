@@ -24,8 +24,6 @@
     (x) = (y), (y) = _inv; \
   } while (false)
 
-#define streq(s1, s2) (strcmp(s1, s2) == 0)
-
 // permet de transformer un seul paramètre de macro en plusieurs
 #define va_args(args) just_va_args args
 #define just_va_args(...) __VA_ARGS__

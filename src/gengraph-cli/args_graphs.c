@@ -99,7 +99,7 @@ static query * PutGraphConfig(GraphConfig conf)
   switch (conf.prmType) {
   case PARAMS_USERINTS: { // "n p_1 ... p_n ."
     int k = ARGS.argi;
-    while (!streq(NextArg("."), "."));
+    while (strcmp(NextArg("."), ".") != 0);
     int n = ARGS.argi - 1 - k, s = Q->param.iLen;
     Q->param.iLen += 1 + n;
     REALLOC(Q->param.i, Q->param.iLen);
@@ -158,14 +158,14 @@ static query * GraphConfigAlkane(void)
   int argLen = strlen(ARGS.cur);
 
   // on ne s'embête pas si on n'a pas le suffixe "ane"
-  if (argLen < 3 || !streq(ARGS.cur + argLen - 3, "ane")) {
+  if (argLen < 3 || strcmp(ARGS.cur + argLen - 3, "ane") != 0) {
     return NULL;
   }
 
   cstring typeArg, specArg = ARGS.cur;
   char typeArgBuf[argLen + 1], specArgBuf[argLen + 1];
   int typeVal, nbAtoms;
-  if (streq(specArg, "alkane")) {
+  if (strcmp(specArg, "alkane") == 0) {
     typeArg = NextArg("type");
   } else if (sscanf(ARGS.cur, "%[^-]-%[^\n]", typeArgBuf, specArgBuf) == 2) {
     typeArg = typeArgBuf;
@@ -180,16 +180,16 @@ static query * GraphConfigAlkane(void)
     }; // on accepte soit le mot complet, soit juste les deux premières lettres, soit juste "n"
   int typeArgLen = strlen(typeArg);
   for (int alkType = 0; alkType < ARRAY_SIZE(alkTypesStr); ++alkType) {
-    if (streq(typeArg, alkTypesStr[alkType]) || (typeArgLen == 2 && has_prefix(alkTypesStr[alkType], typeArg))) {
+    if (strcmp(typeArg, alkTypesStr[alkType]) == 0 || (typeArgLen == 2 && has_prefix(alkTypesStr[alkType], typeArg))) {
       typeVal = alkType;
       goto alk1Done;
     }
   }
-  if (!streq(typeArg, "n")) FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "type");
+  if (strcmp(typeArg, "n") != 0) FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "type");
   typeVal = ALK_NOR;
 alk1Done:
 
-  if (streq(specArg, "alkane")) {
+  if (strcmp(specArg, "alkane") == 0) {
     NextArg("n", "%d", &nbAtoms);
     goto alk2Done;
   }

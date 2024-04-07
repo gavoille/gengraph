@@ -31,7 +31,7 @@ struct intsel {
 intsel_t * new_intsel(cstring desc)
 /* Construit le sélecteur d'entiers à partir de sa description textuelle. */
 {
-  if (streq(desc, "t")) {
+  if (strcmp(desc, "t") == 0) {
     NALLOCO(intsel_t, sel, { .nb = -1 });
     sel->nb = -1;
     return sel;

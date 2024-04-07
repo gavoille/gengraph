@@ -17,7 +17,7 @@ static void ParseRoutingArgs(void)
 {
   NextArg("schéma");
 
-  if (streq(ARGS.cur, "hash")) {
+  if (strcmp(ARGS.cur, "hash") == 0) {
     CHECK.hash = StrPosIn(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
     if (CHECK.hash < 0) {
@@ -28,9 +28,9 @@ static void ParseRoutingArgs(void)
 
   SCENARIO.mode = SC_NONE; // par défaut aucun scénario
   SCENARIO.dist = 1; // par défaut on stocke les distances
-  if (streq(ARGS.cur, "scenario")) {
+  if (strcmp(ARGS.cur, "scenario") == 0) {
     NextArg("s");
-    if (streq(ARGS.cur, "nomem")) {
+    if (strcmp(ARGS.cur, "nomem") == 0) {
       SCENARIO.dist = 0;
       NextArg("s");
     }
@@ -128,7 +128,7 @@ void ParseCheckArgs(void)
 {
   NextArg("mode"); // va sur le paramètre juste après -check
 
-  if (streq(ARGS.cur, "variant")) {
+  if (strcmp(ARGS.cur, "variant") == 0) {
     CHECK.variant.s = NextArg("v");
     NextArg("mode");
   }
@@ -197,9 +197,9 @@ void ParseCheckArgs(void)
   else {
     // on vérifie si une propriété correspond
     qprop_t prop = SETT.prop;
-    if (!streq(ARGS.cur, "prop")) {
+    if (strcmp(ARGS.cur, "prop") != 0) {
       int i = 0;
-      while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, ARGS.cur)) ++i;
+      while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, ARGS.cur) != 0) ++i;
       prop = QPROPS[i];
     }
     if (prop.name != NULL) {

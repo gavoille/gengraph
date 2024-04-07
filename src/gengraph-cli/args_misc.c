@@ -19,7 +19,7 @@ int GetLabelPos(cstring label)
     if (labelPos <= 0) {
       FatalError(GGERR_UNDEFINED_LABEL, labelNum);
     }
-  } else if (!streq(label, "-")) {
+  } else if (strcmp(label, "-") != 0) {
     FatalError(GGERR_INVALID_LABEL, label, ARRAY_SIZE(ARGS.labelsPos));
   }
   return labelPos;
@@ -79,7 +79,7 @@ bool ParseMiscOptions(void)
 
   // Réglages pour la génération des graphes
   } CASE_ARG("-seed") {
-    if (streq(NextArg("s"), "-")) {
+    if (strcmp(NextArg("s"), "-") == 0) {
       SETT.seed = arc4random();
     } else {
       --ARGS.argi;
@@ -110,9 +110,9 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-prop") {
     cstring propName = NextArg("propriété");
     CheckHelp(1);
-    if (!streq(propName, "prop")) {
+    if (strcmp(propName, "prop") != 0) {
       int i = 0;
-      while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, propName)) ++i;
+      while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, propName) != 0) ++i;
       if (QPROPS[i].name == NULL) {
         FatalError(GGERR_UNKNOWN_SUBOPTION, "-prop", propName);
       }

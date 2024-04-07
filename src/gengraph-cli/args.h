@@ -10,7 +10,7 @@
 
 // Teste le paramètre actuel sur une ou plusieurs chaines de caractères
 #define CASE_ARG(str) \
-  else if (streq(ARGS.cur, str))
+  else if (strcmp(ARGS.cur, str) == 0)
 #define CASE_ARG_IN(...) \
   else if ((ARGS.caseI = StrPosIn(ARGS.cur, { __VA_ARGS__ })) >= 0)
 

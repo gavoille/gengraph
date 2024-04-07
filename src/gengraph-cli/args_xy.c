@@ -116,7 +116,7 @@ void ParseXYArgs(query * Q)
           { "torus", "hh" }, { "klein", "ch" }, { "projective", "cc" },
         };
       for (int aliasNum = 0; aliasNum < ARRAY_SIZE(aliases); ++aliasNum) {
-        if (streq(sig, aliases[aliasNum][0])) {
+        if (strcmp(sig, aliases[aliasNum][0]) == 0) {
           sig = aliases[aliasNum][1];
           break;
         }

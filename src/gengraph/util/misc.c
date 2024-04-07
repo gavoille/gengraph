@@ -59,7 +59,7 @@ int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs])
 /* Donne l'indice de str dans strs. */
 {
   for (int strNum = 0; strNum < nbStrs; ++strNum) {
-    if (strs[strNum] != NULL && streq(strs[strNum], str)) {
+    if (strs[strNum] != NULL && strcmp(strs[strNum], str) == 0) {
       return strNum;
     }
   }

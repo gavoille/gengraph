@@ -66,7 +66,7 @@ bool ParseOutputSettingsOptions(void)
     NextArg("option");
     CheckHelp(1);
     bool enable = true;
-    if (streq(ARGS.cur, "no")) {
+    if (strcmp(ARGS.cur, "no") == 0) {
       enable = false;
       NextArg("option");
       CheckHelp(1);
@@ -110,7 +110,7 @@ bool ParseOutputSettingsOptions(void)
     } else if (has_prefix(upperType, "DOT-")) {
       FORMAT.format = GG_F_DOT;
       VIEW.dot.format = ARGS.cur + STRING_LEN("dot-");
-    } else if (streq(upperType, "VERTEX")) {
+    } else if (strcmp(upperType, "VERTEX") == 0) {
       FORMAT.format = GG_F_LIST;
       NextArg("i", "%d", &FORMAT.vertex0);
     } else {
@@ -154,7 +154,7 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void))
   }
   int prevFormat = FORMAT.format;
   GuessFormat(filename);
-  int oldStdout = streq(filename, "-") ? STDOUT_FILENO : dup(STDOUT_FILENO);
+  int oldStdout = strcmp(filename, "-") == 0 ? STDOUT_FILENO : dup(STDOUT_FILENO);
   if (oldStdout != STDOUT_FILENO) {
     fflush(stdout);
     int fd = creat(filename, 0644);
@@ -235,21 +235,21 @@ void GuessFormat(cstring filename)
       char ext[strlen(lastDot)];
       strcpy(ext, lastDot + 1);
       for (char * c = ext; *c != '\0'; ++c) *c = tolower(*c);
-      if (streq(ext, "txt") || streq(ext, "edges") || streq(ext, "gg")) {
+      if (strcmp(ext, "txt") == 0 || strcmp(ext, "edges") == 0 || strcmp(ext, "gg") == 0) {
         FORMAT.format = GG_F_SIMPLE;
-      } else if (streq(ext, "list")) {
+      } else if (strcmp(ext, "list") == 0) {
         FORMAT.format = GG_F_LIST;
-      } else if (streq(ext, "mat")) {
+      } else if (strcmp(ext, "mat") == 0) {
         FORMAT.format = GG_F_MATRIX;
-      } else if (streq(ext, "smat")) {
+      } else if (strcmp(ext, "smat") == 0) {
         FORMAT.format = GG_F_SMATRIX;
-      } else if (streq(ext, "pos") || streq(ext, "xy")) {
+      } else if (strcmp(ext, "pos") == 0 || strcmp(ext, "xy") == 0) {
         FORMAT.format = GG_F_XY;
-      } else if (streq(ext, "html") || streq(ext, "htm")) {
+      } else if (strcmp(ext, "html") == 0 || strcmp(ext, "htm") == 0) {
         FORMAT.format = GG_F_HTML;
       } else {
         FORMAT.format = GG_F_DOT;
-        VIEW.dot.format = streq(ext, "dot") || streq(ext, "gv") ? NULL : lastDot + 1;
+        VIEW.dot.format = strcmp(ext, "dot") == 0 || strcmp(ext, "gv") == 0 ? NULL : lastDot + 1;
       }
     }
   }

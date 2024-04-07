@@ -113,7 +113,7 @@ void CheckHelp(int level)
 {
   ARGS.stack[level] = ARGS.argi;
   ARGS.stackLen = level + 1;
-  if (ARGS.argi + 1 < ARGS.argc && streq(ARGS.argv[ARGS.argi + 1], "?")) {
+  if (ARGS.argi + 1 < ARGS.argc && strcmp(ARGS.argv[ARGS.argi + 1], "?") == 0) {
     HelpOnSection();
     exit(EXIT_SUCCESS);
   }
@@ -130,7 +130,7 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
   if (desc == NULL || desc[0] == '\0') desc = "(non précisé)";
   if (ARGS.argi >= ARGS.argc) {
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, desc);
-  } else if (streq(ARGS.argv[ARGS.argi], "?")) {
+  } else if (strcmp(ARGS.argv[ARGS.argi], "?") == 0) {
     FatalErrorSeeHelp(GGERR_PARAMETER_HAS_NO_HELP_SECTION, ARGS.cur);
   }
   ARGS.cur = ARGS.argv[ARGS.argi];
@@ -140,7 +140,7 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
     sprintf(format, "%s %%n", toScan.format);
     int nbRead = sscanf(ARGS.cur, format, toScan.ptr, &pos);
     if (nbRead < 1 || pos < strlen(ARGS.cur)) {
-      if (strchr(ARGS.cur, '/') && streq(toScan.format, "%lf")) {
+      if (strchr(ARGS.cur, '/') && strcmp(toScan.format, "%lf") == 0) {
         // traite les fractions
         double nb1, nb2;
         nbRead = sscanf(ARGS.cur, "%lf / %lf %n", &nb1, &nb2, &pos);

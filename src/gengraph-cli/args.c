@@ -101,7 +101,7 @@ void ParseArgs(int begin, int end)
   for (ARGS.argi = begin; ARGS.argi < end; ++ARGS.argi) {
     ARGS.cur = ARGS.argv[ARGS.argi];
     CheckHelp(0);
-    if (streq(ARGS.cur, "-op")) { // opération paresseuse
+    if (strcmp(ARGS.cur, "-op") == 0) { // opération paresseuse
       UseQuery(ParseOperationArgs(), true);
     } else if (strchr("-?", ARGS.cur[0]) != NULL) { // option
       ParseArgs_Option();

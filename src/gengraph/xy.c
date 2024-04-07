@@ -64,7 +64,7 @@ int LoadXY(query_xy* xy)
   FILE *f=stdin;
   int n,i;
   char c;
-  if(!streq(xy->file,"-")) f=fopen(xy->file,"r"); // ouvre en lecture
+  if(strcmp(xy->file,"-")!=0) f=fopen(xy->file,"r"); // ouvre en lecture
   if(f==NULL) FatalError(GGERR_CANNOT_ACCESS_FILE,xy->file);
   while(fscanf(f," //%*[^\n]%c",&c)>0);
   i=fscanf(f,"%d",&n); // lit n
@@ -89,10 +89,6 @@ void InitXY(query* Q)
   Il y a deux étapes :
    1. génération des points xy->pos selon xy->type
    2. application des options : xy->unique...
-
-  TODO : On devrait plutôt exécuter les fonctions -xy directement
-  lors de la lecture de l'instruction, et ne pas stocker les
-  paramètres plus que ça.
 */
 {
   if (Q->xy == NULL) {

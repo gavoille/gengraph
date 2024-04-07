@@ -21,7 +21,7 @@ typedef struct {
   int cur; // numéro de l'élément actuel (= taille de la pile)
 
   int grpSeps[Q_STACK_LEN]; // pile des positions des séparateurs de groupes de graphes
-  int grpCur; // numéro du groupe en cours (= taille de la pile)
+  int grpCur; // numéro du groupe en cours (= nombre de groupes dans la pile)
 } query_stack;
 
 extern query_stack QSTACK;

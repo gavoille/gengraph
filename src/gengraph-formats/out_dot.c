@@ -93,7 +93,7 @@ void OutDotInit(query* Q)
   if(VIEW.dot.scale){ // si "auto" on calcule une échelle en fontion de √n ou des BB
     cstring dotscale = VIEW.dot.scale;
     char dotscale_buf[20];
-    if(streq(VIEW.dot.scale,"auto")){
+    if(strcmp(VIEW.dot.scale,"auto")==0){
       if(usePos) {
         double maxDim=max(Q->xy->bbox.xMax-Q->xy->bbox.xMin,Q->xy->bbox.yMax-Q->xy->bbox.yMin);
         sprintf(dotscale_buf,"%g",1./(1.+maxDim));
@@ -161,7 +161,7 @@ void OutDotInit(query* Q)
   printf("\tnode [");
   if(FORMAT.label<=0) printf("label=\"\", shape=point, "); // sans label centré
   printf("height=%.2lf, width=%.2lf];\n",OUT.vSize,OUT.vSize);
-  if(streq(VIEW.dot.filter,"neato")) printf("\tedge [len=%.2lf];\n",VIEW.dot.eLen);
+  if(strcmp(VIEW.dot.filter,"neato")==0) printf("\tedge [len=%.2lf];\n",VIEW.dot.eLen);
   if(VIEW.dot.dirtype) printf("\tedge [dir=%s];\n",VIEW.dot.dirtype);
   OUT.termS=";";
   OUT.edgeS=(Q->directed)?"->":"--";

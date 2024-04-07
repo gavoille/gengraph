@@ -217,13 +217,13 @@ void ParseTestArgs(void)
   }
   TEST_ALIAS(bipartite, prop, (PARAMS_INTSEL_CONST, .sel = "<3"), {
       int i = 0;
-      while (!streq(QPROPS[i].name, "gcolor")) ++i;
+      while (strcmp(QPROPS[i].name, "gcolor") != 0) ++i;
       NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
       ASSIGN_DATA(test, data, &free_prop_and_sel);
     })
   TEST_ALIAS(connected, prop, (PARAMS_INTSEL_CONST, .sel = "1"), {
       int i = 0;
-      while (!streq(QPROPS[i].name, "cc")) ++i;
+      while (strcmp(QPROPS[i].name, "cc") != 0) ++i;
       NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
       ASSIGN_DATA(test, data, &free_prop_and_sel);
     })
@@ -253,7 +253,7 @@ void ParseTestArgs(void)
 
   else {
     int i = 0;
-    while (QPROPS[i].name != NULL && !streq(QPROPS[i].name, ARGS.cur)) ++i;
+    while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, ARGS.cur) != 0) ++i;
     if (QPROPS[i].name != NULL) {
       PUT_TEST_CONFIG(prop, PARAMS_INTSEL);
       qtest_t * test = &SETT.tests[SETT.curTest];
@@ -283,7 +283,7 @@ cmd_string GetTestName(qtest_t test)
     }
   } else if (test.free_data == (void (* )(void * data))&free_intsel) {
     sprintf(name.s, "%s %s", test.name, IntSelDesc((intsel_t *)test.data).s);
-  } else if (streq(test.name, "prop")) {
+  } else if (strcmp(test.name, "prop") == 0) {
     PropAndSel * test_data = test.data;
     sprintf(name.s, "%s %s", test_data->prop.name, IntSelDesc(test_data->sel).s);
   } else {
