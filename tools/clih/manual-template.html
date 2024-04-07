@@ -28,7 +28,6 @@
       position: fixed;
       top: 0;
       bottom: 0;
-      overflow: auto;
     }
     aside {
       right: 0;
@@ -44,6 +43,7 @@
       right: 25vw;
       padding: 1rem;
       padding-left: 3rem;
+      overflow: auto;
       scroll-behavior: smooth;
     }
 
@@ -125,8 +125,25 @@
     .toc .current > a {
       font-weight: bold;
     }
-    aside .toc {
+
+    aside {
       font-size: .9em;
+    }
+    aside .link-to-toc {
+      margin: 1em 0;
+      padding-left: 1em;
+    }
+    aside .toc {
+      position: fixed;
+      top: 3em;
+      bottom: 0;
+      left: 75vw;
+      left: calc(75vw + 2px);
+      right: 0;
+      overflow: auto;
+    }
+    aside .toc > ul {
+      margin: 1em .3em;
     }
     aside .toc li {
       overflow: hidden;
@@ -337,6 +354,7 @@
 
   <script>
     window.onload = function() {
+      // Keep only first-level list items opened
       for (const item of document.querySelectorAll('.toc li')) {
         if (item.querySelector(':scope > ul') != null) {
           item.classList.add('hasChild');
@@ -346,18 +364,20 @@
         item.classList.add('collapsed');
       }
 
-      function getItemTargetId(item) {
-        return item.querySelector(':scope > a').getAttribute('href').substring(1);
-      }
-
       const asideToc = document.querySelector('aside .toc > ul');
+      // Copy TOC to vertical bar
       asideToc.innerHTML += document.querySelector('main .toc > ul').innerHTML;
 
+      // Make TOC elements uncollapsed/collapsed by click
       document.querySelector('main .toc').onclick = function(evt) {
         if (evt.target.querySelector(':scope > ul') != null) {
           evt.target.classList.toggle('collapsed');
         }
       };
+
+      function getItemTargetId(item) {
+        return item.querySelector(':scope > a').getAttribute('href').substring(1);
+      }
 
       function getElemFontSize(elem) {
         return parseFloat(getComputedStyle(elem).fontSize);
@@ -366,7 +386,9 @@
       const asideTocItems = Array.from(asideToc.querySelectorAll('li'))
           .map(item => ({ item: item, heading: document.getElementById(getItemTargetId(item)) })),
         mainBlock = document.querySelector('main');
+
       function updateAsideToc() {
+        // Finds heading at top of screen
         let searchTop = 0, searchBot = asideTocItems.length;
         while (searchTop + 1 < searchBot) {
           const searchMid = (searchTop + searchBot) >> 1, heading = asideTocItems[searchMid].heading;
@@ -376,9 +398,12 @@
             searchBot = searchMid;
           }
         }
+
         for (const item of asideToc.querySelectorAll('li.current')) {
           item.classList.remove('current');
         }
+
+        // Make visible headings bold and uncollapsed in the TOC
         const visibleBottomY = mainBlock.scrollTop + mainBlock.clientHeight;
         for (let itemNum = searchTop; itemNum < asideTocItems.length; ++itemNum) {
           const heading = asideTocItems[itemNum].heading;
@@ -396,6 +421,8 @@
             item.classList.add('collapsed');
           }
         }
+
+        // Scroll as needed and put highlight
         const currentItems = asideToc.querySelectorAll('.current > a'),
           tocHighlight = document.querySelector('aside .toc .highlight');
         if (currentItems.length > 0) {
@@ -411,32 +438,37 @@
         } else {
           tocHighlight.style.top = tocHighlight.style.height = '0';
         }
-
-        document.onclick = function(evt) {
-          const link = evt.target.closest('a');
-          if (link && link.getAttribute('href').charAt(0) == '#') {
-            evt.preventDefault();
-            const elem = document.getElementById(link.getAttribute('href').substr(1));
-            if (elem != null) {
-              mainBlock.scrollTop = elem.offsetTop;
-            }
-          }
-        }
       }
+
       mainBlock.onscroll = updateAsideToc;
       window.onresize = updateAsideToc;
       updateAsideToc();
       mainBlock.focus();
 
+      // Scroll without setting anchor
+      document.onclick = function(evt) {
+        const link = evt.target.closest('a');
+        if (link && link.getAttribute('href').charAt(0) == '#') {
+          evt.preventDefault();
+          const elem = document.getElementById(link.getAttribute('href').substr(1));
+          if (elem != null) {
+            mainBlock.scrollTop = elem.offsetTop;
+          }
+        }
+      }
+
+      // Show list according to anchor
       const hashType = ['#-html-list', '#-html-list-options', '#-html-list-graphs'].indexOf(location.hash);
       if (hashType >= 0) {
         const optionsList = document.querySelector('main .toc a[href="#OPTIONS"]').closest('li'),
           graphsList = document.querySelector('main .toc a[href="#GRAPHES"]').closest('li');
+
         function expandAll(container) {
           for (const item of container.querySelectorAll('.collapsed')) {
             item.classList.remove('collapsed');
           }
         }
+
         if (hashType != 2) {
           expandAll(optionsList);
         }
@@ -452,11 +484,10 @@
 
 <body>
   <aside>
+    <div class="link-to-toc"><a href="#SOMMAIRE">SOMMAIRE</a></div>
     <nav class="toc">
       <div class="highlight"></div>
-      <ul>
-        <li><a href="#SOMMAIRE">SOMMAIRE</a></li>
-      </ul>
+      <ul></ul>
     </nav>
   </aside>
 
