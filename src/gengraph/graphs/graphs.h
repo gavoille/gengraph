@@ -28,21 +28,17 @@
   est possible de renseigner Q->error. On s'aperçoit donc si une
   fonctionnalité est codée en testant si le code de retour est 0 ou 1.
 
-  (TODO : Le compilateur fait déjà l'optimisation.)
   Rem1 : Plutôt que d'utiliser "return 0" à la fin de chaque "case", on
   pourrait mettre un "break" puis un "return 0" en dehors du "switch"
   avec aussi un "default: return 1". Cependant un "return" direct est
   plus rapide, ce qui peut être important pour QUERY_ADJ et QUERY_NAME
-  par exemple.
+  par exemple. Note : en fait, le compilateur fait déjà l'optimisation.
 
-  (TODO : Chaque "case" contenant des déclarations doit avoir son bloc.)
   Rem2 : Attention aux subtilités de l'instruction "switch". Les
-  différents "case" correspondent à des étiquettes comme un "goto". En
-  particulier, les déclarations avec initialisation ne sont pas
-  valides juste après un "case" (avant C23). Une solution est de déplacer
-  (plus loin) la déclaration ou d'inserer une instruction (éventuellement
-  vide ";") entre le "case" et la déclaration, ou encore de créer un
-  block. Voici un résumé :
+  différents "case" correspondent à des étiquettes comme un "goto".
+  Pour éviter les soucis, chaque "case" contenant des déclarations doit
+  avoir son bloc. Notons que les déclarations avec initialisation ne
+  sont pas valides juste après un "case" (avant C23). Voici un résumé :
 
     (incorrect)        (valide)           (valide)           (souhaité)
 
@@ -74,12 +70,10 @@
     QUERY_NAME: détermine Q->name, le nom du sommet Q->i
     QUERY_GRAPH: construit le graphe Q->G
 
-    [et à finaliser ...]
+    [et à développer...]
 
-    QUERY_LIST: détermine la liste des voisins de Q->i
-    QUERY_DOT: détermine le dessin d'une arête au format dot
     QUERY_DEG: détermine le degré du sommet Q->i
-    QUERY_LNAME: pour la liste des noms des sommets
+    QUERY_LIST: détermine la liste des voisins de Q->i
 
   FIXME : Certaines fonctions d'adjacence supposent encore Q->i < Q->j.
   Cela signifie que le résultat peut ne pas être correct, voire produire

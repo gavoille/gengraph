@@ -7,18 +7,9 @@
 
 
 /*
-  TODO : Toutes ces fonctionnalités sont obsolètes et sont destinées à être remplacées
-  par la fonctionnalité des graphes opérations. Les graphes n'auront alors plus de
-  « générateur » mais seront conçus abstraitement à partir d'une fonction donnant ses
-  arêtes. Les fonctionnalités de GenGraph devront se baser là-dessus. Il devrait
-  y avoir plusieurs manières de fournir les arêtes (au moins : entre i et j ? et :
-  prochaine arête ?), et les fonctionnalités devraient pouvoir en gérer plusieurs, ou
-  bien utiliser une fonction de conversion.
-
-  On devrait avoir un appel QUERY_INIT directement dans new_query() pour fixer les
-  valeurs aléatoires, et un appel à QUERY_END dans free_query(). On pourrait aussi
-  avoir des QUERY_INIT_* (et peut-être aussi QUERY_END_*) spécifiques en fonction du
-  système que l'on veut utiliser (matrice d'adjacence ou liste d'arêtes).
+  TODO : Ces fonctionnalités sont obsolètes et sont destinées à être remplacées
+  par la fonctionnalité des opérations. Le générateur fera alors plus qu'un
+  parcours tout simple du graphe pour le générer.
 */
 
 

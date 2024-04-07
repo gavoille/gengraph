@@ -45,7 +45,7 @@ struct query {
   query_xy * xy; // données pour les graphes géométriques
 
   // utilisé seulement par le générateur
-  // TODO : dans GenGraph v6.1, on élimine tout ça et on utilise les graphes opérations à la place
+  // TODO : éliminer tout ça et utiliser les opérations à la place
   int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
   bool not; // complément du graphe (=1) ou pas (=0 par défaut)
   bool permute; // vrai ssi -permute
@@ -71,7 +71,6 @@ struct query {
   int i, j; // paire/couple de sommets interrogé
 
   // données remises par les fonctions d'adjacence
-  // TODO : ces champs vont partir avec la refonte du système de requêtes
   int error; // code d'erreur, 0 si tout est ok, >0 sinon
   int n; // nombre de sommets du graphe
   int a; // adjacence : est-ce que i a un arc vers j ?
@@ -106,10 +105,8 @@ enum {
   QUERY_ISOL,  // pour l'affichage de sommets isolés dans Out()
 
   /* // projets
-  QUERY_DOT,   // pour le dessin des arêtes
   QUERY_DEG,   // résultat dans ->d[Q->i] ?
   QUERY_LIST,  // résultat dans ->L[Q->i] ?
-  QUERY_LNAME, // pour la liste des noms des sommets
   */
 };
 
