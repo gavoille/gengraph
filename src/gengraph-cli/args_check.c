@@ -70,10 +70,10 @@ static void ParseRoutingArgs(void)
   if (CHECK.mode < 0) {
     FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing", ARGS.cur);
   } else if (CHECK.mode == CHECK_RS_TZRPLG) {
-    ALLOC(CHECK.param.i, 1);
+    ALLOC(CHECK.param.d, 1);
     NextArg("t", "%lf", &CHECK.param.d[0]);
   } else {
-    ALLOC(CHECK.param.d, 1);
+    ALLOC(CHECK.param.i, 1);
     NextArg("k", "%d", &CHECK.param.i[0]);
   }
 }
