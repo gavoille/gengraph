@@ -27,13 +27,14 @@ int op_accessible(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (opaux(Q) != 0) return 1;
+    opaux_nomatrix_init(Q);
+
     int k = Q->param.i[0];
     for (int pi = 1; pi <= k; ++pi) {
       if (Q->param.i[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param.i[0]);
       if (Q->param.i[pi] >= subQ->n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
-    if (opaux_graph(Q)) return 1;
+
     if (!Q->directed) MakeGraphSym(subQ->G);
     NALLOC0(bool, acc, subQ->n);
     for (int pi = 1; pi <= k; ++pi) {
@@ -49,9 +50,10 @@ int op_accessible(query * Q)
     }
     free(acc);
     REALLOC(vMap, Q->n);
+    INIT_OPTIM(.vMap = vMap);
+
     Q->G = ExtractSubgraph(subQ->G, vMap, Q->n, 0);
     free_graph(subQ->G), subQ->G = NULL;
-    INIT_OPTIM(.vMap = vMap);
     break;
   }
 
@@ -60,7 +62,6 @@ int op_accessible(query * Q)
 
   case QUERY_END:
     free(((struct optim *)Q->data)->vMap);
-    opaux(Q);
     break;
   }
 

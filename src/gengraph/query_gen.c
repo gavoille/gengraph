@@ -225,7 +225,7 @@ static void GeneratorCore(query * Q)
   QueryCall(Q, END); // termine la fonction Q->adj()
   Q->adj = NULL;
 
-  FORMAT.format = initialFormat;
+  FORMAT.format = initialFormat; // restaure le format
 }
 
 
@@ -259,6 +259,7 @@ void GenQueryGraph(query * Q)
   Q2->id = Q->id;
   Q2->directed = Q->directed;
   Q2->loop = 1;
+  Q2->n = Q->n;
   SWAP(*Q, *Q2);
   free_query(Q2);
   Q->adj = loaded;

@@ -1203,6 +1203,8 @@ OPTIONS
 
             Le nommage fonctionne comme avec [[``-op maincc``]].
 
+            Cette opération génère le graphe opérande pour s'exécuter.
+
 ....     ``-op cc+``
 
             Graphes correspondant aux composantes connexes. Tout comme
