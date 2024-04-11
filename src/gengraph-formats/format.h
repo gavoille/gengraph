@@ -40,13 +40,14 @@ extern main_graph_data GRAPH;
 
 // Options générales de rendu
 typedef struct {
+  FILE * file; // fichier dans lequel écrire
   int format;  // type de la sortie défini par -format
   int vertex0; // voisinage du sommet à afficher pour -format vertex
   int label;   // -label : affichage des labels des sommets
   bool header; // -header
   int width;   // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne
   int shift;   // début de la numérotation des sommets (utilisé en interne par -output-sum)
-  int vSize;   // code pour la taille des sommets (actuellement, soit 0 soit 1)
+  int vSize;   // code pour la taille des sommets (actuellement, soit 0 soit 1) : -vsize
 } format_settings;
 
 extern format_settings FORMAT;

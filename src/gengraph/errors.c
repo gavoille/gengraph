@@ -109,6 +109,8 @@ void Error(int errorCode, ...)
 
     [GGERR_CANNOT_ACCESS_FILE] =
       "ouverture du fichier « %s » impossible.",
+    [GGERR_CANNOT_WRITE_TO_FILE] =
+      "écriture dans le fichier « %s » impossible.",
     [GGERR_WRONG_INPUT_FORMAT_AT] =
       "mauvais format de la description, à la position %ld : ``%s``.",
     [GGERR_WRONG_INPUT_AT_END] =

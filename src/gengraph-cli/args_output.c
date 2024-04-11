@@ -4,7 +4,6 @@
 
 #include <ctype.h>
 
-#include <fcntl.h>
 #include <unistd.h>
 
 
@@ -154,12 +153,11 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void))
   }
   int prevFormat = FORMAT.format;
   GuessFormat(filename);
-  int oldStdout = strcmp(filename, "-") == 0 ? STDOUT_FILENO : dup(STDOUT_FILENO);
-  if (oldStdout != STDOUT_FILENO) {
-    fflush(stdout);
-    int fd = creat(filename, 0644);
-    dup2(fd, STDOUT_FILENO); // la sortie standard est redirigée vers le chemin donné en paramètre
-    close(fd);
+  if (strcmp(filename, "-") != 0) {
+    FORMAT.file = fopen(filename, "wb");
+    if (FORMAT.file == NULL) {
+      FatalError(GGERR_CANNOT_WRITE_TO_FILE, filename);
+    }
   }
   if (execQueryFunc == NULL) {
     ExecQuery(QSTACK.stack[QSTACK.cur]);
@@ -167,18 +165,17 @@ void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void))
   } else {
     (*execQueryFunc)();
   }
-  if (oldStdout != STDOUT_FILENO) {
-    fflush(stdout);
-    dup2(oldStdout, STDOUT_FILENO); // le fichier d'origine de la sortie standard reprend son rôle
-    close(oldStdout);
+  if (FORMAT.file != NULL && FORMAT.file != stdout) {
+    fclose(FORMAT.file);
+    FORMAT.file = NULL;
   }
   FORMAT.format = prevFormat;
 }
 
 void ExecQueriesShift(void)
 /*
-  Exécute les requêtes à partir de l'entier fourni jusqu'au sommet de la pile,
-  en décalant chaque fois les numéros de sommets pour obtenir une somme de graphes.
+  Exécute les requêtes du groupe au sommet de la pile, en décalant chaque fois
+  les numéros de sommets pour obtenir une union disjointe de graphes.
 */
 {
   TOP_GROUP_BOUNDS(firstQ, nbQ);
@@ -191,9 +188,9 @@ void ExecQueriesShift(void)
 
 void ExecQueriesGroup(void)
 /*
-  Exécute les requêtes à partir de l'entier fourni jusqu'au sommet de la pile,
-  en affichant les identifiants de graphes. Les identifiants non définis sont
-  remplacés par le premier identifiant libre dans le groupe.
+  Exécute les requêtes du groupe au sommet de la pile, en affichant les
+  identifiants de graphes. Les identifiants non définis sont remplacés par le
+  premier identifiant libre dans le groupe.
 */
 {
   TOP_GROUP_BOUNDS(firstQ, nbQ);
@@ -206,7 +203,7 @@ void ExecQueriesGroup(void)
   int id = 0;
   for (QSTACK.cur = firstQ; QSTACK.cur < firstQ + nbQ; ++QSTACK.cur) {
     if (QSTACK.cur > firstQ) {
-      printf("\n");
+      fprintf(FORMAT.file, "\n");
     }
     query * Q = QSTACK.stack[QSTACK.cur];
     if (Q->id < 0) {
@@ -214,7 +211,7 @@ void ExecQueriesGroup(void)
       Q->id = id;
       ++id;
     }
-    printf("[%d] ", Q->id);
+    fprintf(FORMAT.file, "[%d] ", Q->id);
     ExecQuery(Q);
   }
   PopQStackGroup();

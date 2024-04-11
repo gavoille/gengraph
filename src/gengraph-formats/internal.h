@@ -5,6 +5,8 @@
 #include "format.h"
 
 
+#define out(...) fprintf(FORMAT.file, __VA_ARGS__)
+
 #define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
 
 
@@ -21,7 +23,7 @@ struct deg_info {
 
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
 typedef struct {
-  int cpt,  // compteur d'arêtes ou de sommets isolés par ligne
+  int cpt, // compteur d'arêtes ou de sommets isolés par ligne
     last; // extrémité de la dernière arête affichée
   cstring termS, // terminateur de description : "" (pour standard) ou ";" (dot)
     edgeS; // caractère pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)

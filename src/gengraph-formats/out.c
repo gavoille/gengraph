@@ -41,22 +41,22 @@ void Header(int flags)
 {
   // affichage de la date, nom du graphe, ligne de commande et de n
   if(flags&HEADER_BASE){
-    printf("//\n");
-    printf("// %s - seed=%u\n",CurDateTimeStr(),SETT.seed);
-    printf("// %s\n",GetInvocationCmd().s);
-    printf("// n=%d",GRAPH.NF);
+    out("//\n");
+    out("// %s - seed=%u\n",CurDateTimeStr(),SETT.seed);
+    out("// %s\n",GetInvocationCmd().s);
+    out("// n=%d",GRAPH.NF);
   }
 
   // affichage du nombre d'arêtes, maxdeg et mindeg
   if(flags&HEADER_EDGES){
     struct deg_info info=ScanINC();
-    if(!(flags&HEADER_BASE)) printf("//\n//");
-    printf(" m=%d",info.nbEdges);
-    printf(" maxdeg=%d",info.maxDeg);
-    printf(" mindeg=%d",info.minDeg);
+    if(!(flags&HEADER_BASE)) out("//\n//");
+    out(" m=%d",info.nbEdges);
+    out(" maxdeg=%d",info.maxDeg);
+    out(" mindeg=%d",info.minDeg);
   }
 
-  if(flags!=0) printf("\n//\n");
+  if(flags!=0) out("\n//\n");
 }
 
 
@@ -108,6 +108,8 @@ void Out(query* Q)
     // initialise la procédure de sortie
     //------------------------------------
 
+    if (FORMAT.file == NULL) FORMAT.file = stdout;
+
     if (FORMAT.format == GG_F_MATRIX || FORMAT.format == GG_F_SMATRIX || FORMAT.format == GG_F_LIST ||
           // trois formats et la plupart des cas de vColor requièrent que le graphe soit stocké en mémoire
         COLOR.vColor >= VCOLOR_DEGM || COLOR.list) {
@@ -150,7 +152,7 @@ void Out(query* Q)
 
     switch(FORMAT.format){
     case GG_F_SIMPLE:
-      if(OUT.cpt>0 || GRAPH.NF<=0) printf("\n"); // newline si fini avant la fin de ligne
+      if(OUT.cpt>0 || GRAPH.NF<=0) out("\n"); // newline si fini avant la fin de ligne
       if(FORMAT.header) Header(HEADER_EDGES);
       break;
 
@@ -177,7 +179,7 @@ void Out(query* Q)
       if(FORMAT.header) Header(HEADER_BASE | HEADER_EDGES);
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 digits
       if(Q->xy==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
-      printf("%d\n",GRAPH.NF); // nombre de sommets final
+      out("%d\n",GRAPH.NF); // nombre de sommets final
       point const *pos=Q->xy->pos;
       if(Q->xy->round>=DBL_DIG){ // par défaut vérifie si que coordonnées entières
         int x=0; while(x<GRAPH.NF && pos[x].x==floor(pos[x].x) && pos[x].y==floor(pos[x].y)) x++;
@@ -189,7 +191,7 @@ void Out(query* Q)
       }
       for(int y=0;y<GRAPH.NF;y++){ // affiche les coordonnées au format fmt
         int x=GRAPH.VF[y]; // le sommet x existe
-        printf(fmt,pos[x].x,pos[x].y);
+        out(fmt,pos[x].x,pos[x].y);
       }
     } break;
 
@@ -221,19 +223,19 @@ void Out(query* Q)
     case GG_F_SIMPLE:
     case GG_F_DOT:
       if (j < 0 || i != OUT.last) {
-        if (OUT.cpt > 0) printf("%s ", OUT.termS);
-        printf("%s", VertexName(Q, i, false));
+        if (OUT.cpt > 0) out("%s ", OUT.termS);
+        out("%s", VertexName(Q, i, false));
       }
       OUT.last = j; // si i=OUT.last, alors affiche -j ou ->j. Si j<0 alors OUT.last<0
-      if (j >= 0) printf("%s%s", OUT.edgeS, VertexName(Q, j, false));
+      if (j >= 0) out("%s%s", OUT.edgeS, VertexName(Q, j, false));
       if (++OUT.cpt == FORMAT.width) {
         OUT.cpt = 0; OUT.last = -1;
-        printf("%s\n", OUT.termS);
+        out("%s\n", OUT.termS);
       }
       break;
 
     case GG_F_HTML:
-      printf("  { from: %d, to: %d },\n", i, j);
+      out("  { from: %d, to: %d },\n", i, j);
       break;
     }
     break; // termine QUERY_ADJ

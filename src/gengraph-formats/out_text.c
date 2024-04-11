@@ -1,4 +1,4 @@
-#include "format.h"
+#include "internal.h"
 #include <gengraph/algos/algos.h>
 
 
@@ -8,16 +8,16 @@ void PrintGraphList(graph const* G)
   compte de FORMAT.shift et de FORMAT.vertex0.
 */
 {
-  if(G==NULL){ printf("NULL\n"); return; }
+  if(G==NULL){ out("NULL\n"); return; }
   int const n=(FORMAT.vertex0<0)?G->n:FORMAT.vertex0+1;
   int u,d,i;
 
   for(u=(FORMAT.vertex0<0)?0:FORMAT.vertex0;u<n;u++){
-    printf("%d:",u+FORMAT.shift);
+    out("%d:",u+FORMAT.shift);
     for(i=0,d=G->d[u];i<d;i++){
-      printf(" %d",G->L[u][i]+FORMAT.shift);
+      out(" %d",G->L[u][i]+FORMAT.shift);
     }
-    printf("\n");
+    out("\n");
   }
 }
 
@@ -39,10 +39,10 @@ void PrintGraphMatrix(graph const* G)
     if(t) z=u;
     for(i=0,d=G->d[u];i<d;M[G->L[u][i++]]=1);
     for(i=0;i<n;i++)
-      if(i<z) printf(" ");
-      else printf("%c",'0'+M[i]);
+      if(i<z) out(" ");
+      else out("%c",'0'+M[i]);
     for(i=0;i<d;M[G->L[u][i++]]=0); // remet rapidement M[] tout à 0
-    printf("\n");
+    out("\n");
   }
 
   free(M);
@@ -77,23 +77,23 @@ void PrintGraph(graph* G)
     while((v<u)&&(P[u]<G->d[u])) v=G->L[u][P[u]++];
     if(v<u){ // on n'a pas trouvé v => fin d'un chemin
       if(G->d[u]==0 && (G->sym || isol[u])){ // cas des sommets isolés
-        printf(ligne==0? "%d" : " %d",u);
-        if(++ligne==FORMAT.width){ printf("\n"); ligne=0; }
+        out(ligne==0? "%d" : " %d",u);
+        if(++ligne==FORMAT.width){ out("\n"); ligne=0; }
       }
       if(u==i) ++i;
       u=i;
     }
     else{ // u a un voisin v>u
-      if(ligne==0) printf("%d",u);
-      else if(u==i) printf(" %d",u); // on affiche la tête
-      printf("-%s%d",(G->sym)?"":">",v); // on affiche -v ou ->v
-      if(++ligne==FORMAT.width){ printf("\n"); ligne=0; }
+      if(ligne==0) out("%d",u);
+      else if(u==i) out(" %d",u); // on affiche la tête
+      out("-%s%d",(G->sym)?"":">",v); // on affiche -v ou ->v
+      if(++ligne==FORMAT.width){ out("\n"); ligne=0; }
       if(G->sym && u==v && P[u]<G->d[u] && G->L[u][P[u]]==u) ++P[u]; // boucles en non orienté
       u=v; // on continue avec v
     }
   }
 
-  if(ligne>0) printf("\n"); // newline si fini avant la fin de ligne
+  if(ligne>0) out("\n"); // newline si fini avant la fin de ligne
   free(P);
   free(isol);
 }

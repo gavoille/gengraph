@@ -13,46 +13,46 @@ void OutHtmlInit(query* Q)
 
   #define VISJS_JS "vis-network.min.js"
   #define VISJS_CDN_URL "https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.7/standalone/umd/"
-  printf("<!DOCTYPE html>\n");
-  printf("<html lang=\"fr\">\n");
-  printf("<head>\n");
-  printf("<meta charset=\"utf-8\" />\n");
-  printf("<title>%s</title>\n\n",GetInvocationCmd().s);
-  printf("<script>\n");
-  printf("  function load_script(url) {\n");
-  printf("    var elem=document.createElement('script');\n");
-  printf("    elem.src=url;\n");
-  printf("    document.head.appendChild(elem);\n");
-  printf("  }\n");
-  printf("  function load_style(url) {\n");
-  printf("    var elem=document.createElement('link');\n");
-  printf("    elem.rel='stylesheet';\n");
-  printf("    elem.href=url;\n");
-  printf("    document.head.appendChild(elem);\n");
-  printf("  }\n");
-  printf("</script>\n\n");
-  printf("<script src=\"%s\"", VISJS_JS);
-  printf("  onerror=\"load_script('%s');\"></script>\n\n", VISJS_CDN_URL VISJS_JS);
-  printf("<style>\n");
-  printf("  html, body, #G { margin: 0; height: 100%%; }\n");
-  printf("</style>\n");
-  printf("</head>\n\n");
-  printf("<body>\n");
-  printf("<div id=\"G\"></div>\n");
+  out("<!DOCTYPE html>\n");
+  out("<html lang=\"fr\">\n");
+  out("<head>\n");
+  out("<meta charset=\"utf-8\" />\n");
+  out("<title>%s</title>\n\n",GetInvocationCmd().s);
+  out("<script>\n");
+  out("  function load_script(url) {\n");
+  out("    var elem=document.createElement('script');\n");
+  out("    elem.src=url;\n");
+  out("    document.head.appendChild(elem);\n");
+  out("  }\n");
+  out("  function load_style(url) {\n");
+  out("    var elem=document.createElement('link');\n");
+  out("    elem.rel='stylesheet';\n");
+  out("    elem.href=url;\n");
+  out("    document.head.appendChild(elem);\n");
+  out("  }\n");
+  out("</script>\n\n");
+  out("<script src=\"%s\"", VISJS_JS);
+  out("  onerror=\"load_script('%s');\"></script>\n\n", VISJS_CDN_URL VISJS_JS);
+  out("<style>\n");
+  out("  html, body, #G { margin: 0; height: 100%%; }\n");
+  out("</style>\n");
+  out("</head>\n\n");
+  out("<body>\n");
+  out("<div id=\"G\"></div>\n");
   if(VIEW.caption!=NULL){
-    printf("<p style=\"position: fixed; bottom: 0; width: 100%%; text-align: center;\">%s</p>\n",VIEW.caption);
+    out("<p style=\"position: fixed; bottom: 0; width: 100%%; text-align: center;\">%s</p>\n",VIEW.caption);
   }
-  printf("<script>\nwindow.onload = function() {\n\n");
-  printf("var E = new vis.DataSet([\n"); // pour les arêtes
+  out("<script>\nwindow.onload = function() {\n\n");
+  out("var E = new vis.DataSet([\n"); // pour les arêtes
 }
 
 
 void OutHtmlEnd(query* Q)
 {
-  printf("]);\n\n"); // fin de E = [...]
+  out("]);\n\n"); // fin de E = [...]
 
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
-  printf("var V = new vis.DataSet([\n");
+  out("var V = new vis.DataSet([\n");
   struct { int minDeg; double smin, alpha; } sizeInfo;
   if(FORMAT.vSize && GRAPH.NF>0){ // taille en fonction du degré
     struct deg_info info=ScanINC();
@@ -63,63 +63,63 @@ void OutHtmlEnd(query* Q)
   color_data colData=GetColorData();
   for(int y=0;y<GRAPH.NF;y++){
     int u=GRAPH.VF[y];
-    printf("  { id: %d, %s: \"%s\"",u,FORMAT.label!=0?"label":"title",VertexName(Q,u,true));
+    out("  { id: %d, %s: \"%s\"",u,FORMAT.label!=0?"label":"title",VertexName(Q,u,true));
     if(colData.nb>0){
       color c=colData.colors[colData.vColIndices[u]];
-      printf(", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
+      out(", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
     }
     if(usePos){
-      printf(", x: %lf, y: %lf, fixed: true", Q->xy->pos[u].x * 1000, Q->xy->pos[u].y * 1000);
+      out(", x: %lf, y: %lf, fixed: true", Q->xy->pos[u].x * 1000, Q->xy->pos[u].y * 1000);
     }
     if(FORMAT.vSize==1){
       double sz=sizeInfo.smin + sizeInfo.alpha*(GRAPH.INC[u]-sizeInfo.minDeg);
-      printf(", size: %lf, font: { size: %lf }",sz,sz);
+      out(", size: %lf, font: { size: %lf }",sz,sz);
     }
-    printf(" },\n");
+    out(" },\n");
   }
   free(colData.colors);
   free(colData.vColIndices);
-  printf("]);\n\n");
+  out("]);\n\n");
 
-  printf("var container = document.getElementById('G');\n");
-  printf("var data = { nodes: V, edges: E };\n");
-  printf("var options = {\n");
+  out("var container = document.getElementById('G');\n");
+  out("var data = { nodes: V, edges: E };\n");
+  out("var options = {\n");
   cstring lang = getenv("LANG");
   if (lang != NULL) {
     if (has_prefix(lang, "pt_BR") && !isalnum(lang[STRING_LEN("pt_BR")])) {
-      printf("  locale: 'pt-br',\n");
+      out("  locale: 'pt-br',\n");
     } else {
       cstring const supportedLangs[] = { "en", "de", "es", "fr", "it", "nl", "ru" };
       for (int langNum = 0; langNum < ARRAY_SIZE(supportedLangs); ++langNum) {
         if (has_prefix(lang, supportedLangs[langNum]) && !isalnum(lang[strlen(supportedLangs[langNum])])) {
-          printf("  locale: '%s',\n", supportedLangs[langNum]);
+          out("  locale: '%s',\n", supportedLangs[langNum]);
           break;
         }
       }
     }
   }
-  printf("  interaction: { hover: true, multiselect: true, selectable: true },\n");
-  printf("  manipulation: { enabled: true },\n"); // pour l'edition
-  printf("  layout: { randomSeed: %u },\n",SETT.seed); // pour un dessin dépendant de la seed de gengraph
-  printf("  nodes: {\n");
-  printf("    shape: '%s',\n",(FORMAT.label>0)?"ellipse":"dot");
-  printf("    size: %lf,\n",OUT.vSize);
-  if(FORMAT.label>0) printf("    font: { size: %lf },\n",OUT.vSize); // « size » n'a aucun effet dans ce cas
-  printf("    color: {\n");
-  printf("      border: 'black', background: '%s',\n",(FORMAT.label>0)?"#dddddd":"black");
-  printf("      highlight: { border: 'red', background: '#ff7f7f' },\n");
-  printf("      hover: { border: 'blue', background: 'lightblue' }\n");
-  printf("    }\n");
-  printf("  },\n");
-  printf("  edges: {\n");
-  printf("    width: 2,\n");
-  printf("    color: { color: 'black', highlight: 'red', hover: 'blue' },\n");
-  if(usePos) printf("    smooth: false,\n");
-  if(Q->directed) printf("    arrows: { to: { enabled: true } },\n");
-  printf("  }\n");
-  printf("};\n");
-  printf("new vis.Network(container, data, options);\n");
-  printf("\n};\n</script>\n");
-  printf("</body>\n");
-  printf("</html>\n");
+  out("  interaction: { hover: true, multiselect: true, selectable: true },\n");
+  out("  manipulation: { enabled: true },\n"); // pour l'edition
+  out("  layout: { randomSeed: %u },\n",SETT.seed); // pour un dessin dépendant de la seed de gengraph
+  out("  nodes: {\n");
+  out("    shape: '%s',\n",(FORMAT.label>0)?"ellipse":"dot");
+  out("    size: %lf,\n",OUT.vSize);
+  if(FORMAT.label>0) out("    font: { size: %lf },\n",OUT.vSize); // « size » n'a aucun effet dans ce cas
+  out("    color: {\n");
+  out("      border: 'black', background: '%s',\n",(FORMAT.label>0)?"#dddddd":"black");
+  out("      highlight: { border: 'red', background: '#ff7f7f' },\n");
+  out("      hover: { border: 'blue', background: 'lightblue' }\n");
+  out("    }\n");
+  out("  },\n");
+  out("  edges: {\n");
+  out("    width: 2,\n");
+  out("    color: { color: 'black', highlight: 'red', hover: 'blue' },\n");
+  if(usePos) out("    smooth: false,\n");
+  if(Q->directed) out("    arrows: { to: { enabled: true } },\n");
+  out("  }\n");
+  out("};\n");
+  out("new vis.Network(container, data, options);\n");
+  out("\n};\n</script>\n");
+  out("</body>\n");
+  out("</html>\n");
 }
