@@ -595,3 +595,6 @@ HISTORIQUE
       • Ajout de règles dans l'aide HTML pour un meilleur rendu à
         l'impression (vers PDF ou papier), avec les titres numérotés.
       • La complétion pour Bash est disponible.
+
+   v6.1, janvier 2024 :
+      • Nouvelle variante pour ''tree_part'' : ``-variant 2``
