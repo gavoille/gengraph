@@ -597,4 +597,4 @@ HISTORIQUE
       • La complétion pour Bash est disponible.
 
    v6.1, janvier 2024 :
-      • Nouvelle variante pour ''tree_part'' : ``-variant 2``
+      • Nouvelle variante pour ''tree_part'' : ``-variant 2``.

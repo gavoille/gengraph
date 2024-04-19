@@ -3202,14 +3202,14 @@ GRAPHES
          2``), calculant également p(n,k), avec des récurrences
          légèrement différentes.
 
-         • Pour ``-variant 1`` elle est : p(n,k) = 0 si n<k, p(n,k) =
+         • Pour ``-variant 1`` elle est : p(n,k) = 0 si n<k, p(n,k) =
            1 si k=1 ou k=n, et p(n,k) = p(n-1,k-1) + p(n-k,k)
            sinon. Dans ce cas l'arbre est binaire complet (chaque
            sommet a 0 ou 2 fils), mais le nombre de feuilles n'est
            plus p(n,k), il est plus grand. De plus il a plus de
            sommets que la variante par défaut (``-variant 0``).
 
-         • Pour ``-variant 2`` elle est : p(n,k) = 1 si k=1 ou k=n,
+         • Pour ``-variant 2`` elle est : p(n,k) = 1 si k=1 ou k=n,
            p(n,k) = p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) +
            p(n-k,k) sinon. Elle est très proche de ``-variant 0`` avec
            un nombre de feuilles égale à p(n,k) et un arbre qui est
