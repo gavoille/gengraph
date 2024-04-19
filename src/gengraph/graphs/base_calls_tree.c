@@ -136,6 +136,10 @@ int tree_part_rec(query* Q, int code, int n, int k)
 // p(n,k) = 0 si n<k,
 //          1 si k=n ou k=1
 //          p(n-1,k-1)+p(n-k,k) sinon
+// si Q->variant=2:
+// p(n,k) = 1 si k=1 ou k=n,
+//          p(n-1,k-1) si n<2k
+//          p(n-1,k-1)+p(n-k,k) sinon
 {
   static int index; // compteur de sommet, indice libre
   if(code<0){ index=0; return code; } // initialisation du compteur
@@ -144,25 +148,40 @@ int tree_part_rec(query* Q, int code, int n, int k)
 
   /////// parcours récursif de l'arbre //////////////////
   switch(Q->variant){
+
   case 0:
     if(k==1) break; // cas terminal
-    if(n<2*k){ // cas avec 1 fils
+    if(n<2*k){      // cas avec 1 fils
       f1=tree_part_rec(Q,code,n-1,k-1); // 1er fils
       break;
-    }
-    else{ // cas avec 2 fils
+    } 
+    else{           // cas avec 2 fils
       f1=tree_part_rec(Q,code,n-1,k-1); // 1er fils
       f2=tree_part_rec(Q,code,n-k,k);   // 2e fils
       break;
     }
+
   case 1:
-    if((n<k)||(k==n)||(k==1)) break;  // cas terminal
+    if((n<k)||(k==1)||(k==n)) break;  // cas terminal (variante 1 ou 2)
     f1=tree_part_rec(Q,code,n-1,k-1); // 1er fils
     f2=tree_part_rec(Q,code,n-k,k);   // 2e fils
     break;
+
+  case 2:
+    if((k==1)||(k==n)) break; // cas terminal
+    if(n<2*k){                // cas avec 1 fils
+      f1=tree_part_rec(Q,code,n-1,k-1); // 1er fils
+      break;
+    } 
+    else{                     // cas avec 2 fils
+      f1=tree_part_rec(Q,code,n-1,k-1); // 1er fils
+      f2=tree_part_rec(Q,code,n-k,k);   // 2e fils
+      break;
+    }
+
   }
   ///////////////////////////////////////////////////////
-
+    
   if(code==0) return index; // renvoie le nombre de sommets
   // ici code=1
 
@@ -180,6 +199,7 @@ int tree_part_rec(query* Q, int code, int n, int k)
   return root; // renvoie l'indice de la racine
 }
 
+
 int tree_part(query* Q)
 /*
   Graphe orienté.
@@ -196,7 +216,7 @@ int tree_part(query* Q)
   }
 
   case QUERY_INIT:{
-    if(Q->variant<0||Q->variant>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
+    if(Q->variant<0||Q->variant>2) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
     int const n=Q->param.i[0];
     int const k=Q->param.i[1];
     if(n<=0||k<=0||k>n) RET_n(0);
