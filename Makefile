@@ -7,7 +7,7 @@ DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
 
 DEPPROG := _build/tools/dependencies
 CWARNINGS := -Wall -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
-CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src
+CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/pcg-random/include
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS := -lm `$(DEPPROG) --libs`
 
@@ -66,9 +66,14 @@ split-all: _build/tools/gengraph_c-compile split
 split-debug: _build/tools/gengraph_c-compile split
 	./$< $(MAKE) -$(MAKEFLAGS) debug CC='$(CC) -fdiagnostics-color'
 
-$(BINDIR)/gengraph: $(OBJ) $(DEPPROG) | $(BINDIR)/
+$(BINDIR)/gengraph: $(OBJ) $(DEPPROG) _build/lib/libpcg_random.a | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
-	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
+	$(LINK.o) $(OBJ) -L _build/lib -lpcg_random $(LDLIBS) -o $@
+
+_build/lib/libpcg_random.a: | _build/lib/
+	echo "Compiling $@..."
+	cd lib/pcg-random/src; $(MAKE) -$(MAKEFLAGS); cd ../../..
+	mv lib/pcg-random/src/libpcg_random.a _build/lib/
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo 'Copying $<...'
@@ -97,7 +102,7 @@ _build/tools/%: tools/%.c | _build/tools/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
 	$(LINK.c) $< $(LDLIBS) -o $@
 
-$(BINDIR)/ _build/tools/ _build/tools/clih/ $(OBJDIR)/ _build/obj/deps/ $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/):
+$(BINDIR)/ _build/lib/ _build/tools/ _build/tools/clih/ $(OBJDIR)/ _build/obj/deps/ $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/):
 	echo 'Creating directory $@...'
 	mkdir -p $@
 
