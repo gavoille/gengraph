@@ -19,10 +19,10 @@ An HTML-generated version is also available, built as
 
 *For the moment, help is in French only.*
 
-You can quickly compile and run the project using the `gengraph.sh`
+You can quickly compile and run the project using the `gengraph`
 script:
 ```
-./gengraph.sh ...
+./gengraph ...
 ```
 
 ## Compile and install
@@ -69,9 +69,9 @@ GenGraph has been compiled and tested on:
 
 ```
 make debug -j9
-./gengraph.sh debug <let’s experiment>...
-DEBUGGER="lldb -o" ./gengraph.sh backtrace <what makes it crash>...
-./gengraph.sh valgrind <triggering suspicious memory management>...
+./gengraph debug <let’s experiment>...
+DEBUGGER="lldb -o" ./gengraph backtrace <what makes it crash>...
+./gengraph valgrind <triggering suspicious memory management>...
 ```
 
 ## Various tools
@@ -79,7 +79,7 @@ DEBUGGER="lldb -o" ./gengraph.sh backtrace <what makes it crash>...
 ### Testing Bash completion
 
 ```
-source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MANUAL.txt ./gengraph.sh
+source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MANUAL.txt ./gengraph
 ```
 
 The last parameter is the command for which completion will be enabled.
@@ -89,7 +89,7 @@ The last parameter is the command for which completion will be enabled.
 ```
 make merge
 make split-all -j
-./gengraph.sh split <args>...
+./gengraph split <args>...
 ```
 
 The first command creates the file `gengraph.c` that gathers the contents
@@ -107,7 +107,7 @@ The alternative `split-debug` target launches `make debug`. Both
 invoked independently.
 
 The third command is a trick to run `make split-all` then run GenGraph
-with the given arguments. There is also `./gengraph.sh split-debug`.
+with the given arguments. There is also `./gengraph split-debug`.
 
 The `gengraph.c` file is not meant to be compiled directly. A program
 catches the output of compilers in order to show you the line numbers of

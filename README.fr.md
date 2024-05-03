@@ -21,9 +21,9 @@ la compilation.
 *À l’heure actuelle, l’aide n’est disponible qu’en français.*
 
 Le projet peut être rapidement compilé et exécuté à l’aide du script
-`gengraph.sh` :
+`gengraph` :
 ```
-./gengraph.sh ...
+./gengraph ...
 ```
 
 ## Compilation et installation
@@ -70,9 +70,9 @@ GenGraph a été testé sur :
 
 ```
 make debug -j9
-./gengraph.sh debug <il est temps de faire une expérience>...
-DEBUGGER="lldb -o" ./gengraph.sh backtrace <ce qui fait planter>...
-./gengraph.sh valgrind <test d’une gestion suspecte de la mémoire>...
+./gengraph debug <il est temps de faire une expérience>...
+DEBUGGER="lldb -o" ./gengraph backtrace <ce qui fait planter>...
+./gengraph valgrind <test d’une gestion suspecte de la mémoire>...
 ```
 
 ## Autres outils
@@ -80,7 +80,7 @@ DEBUGGER="lldb -o" ./gengraph.sh backtrace <ce qui fait planter>...
 ### Tester la complétion pour Bash
 
 ```
-source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MANUAL.txt ./gengraph.sh
+source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MANUAL.txt ./gengraph
 ```
 
 Le dernier paramètre est le nom de la commande pour laquelle la
@@ -91,7 +91,7 @@ complétion doit être invoquée.
 ```
 make merge
 make split-all -j
-./gengraph.sh split <args>...
+./gengraph split <args>...
 ```
 
 La première commande crée le fichier `gengraph.c` par concaténation de
@@ -113,7 +113,7 @@ La cible alternative `split-debug` lance `make debug`. Les cibles
 
 La troisième commande est un raccourci pour exécuter `make split-all`
 puis lancer GenGraph avec les arguments fournis. Il y a également
-`./gengraph.sh split-debug`.
+`./gengraph split-debug`.
 
 Le fichier `gengraph.c` n’est pas prévu pour être compilé directement. La
 sortie des compilateurs est filtrée par un programme qui y ajoute les
