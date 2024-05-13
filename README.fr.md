@@ -21,7 +21,7 @@ la compilation.
 *À l’heure actuelle, l’aide n’est disponible qu’en français.*
 
 Le projet peut être rapidement compilé et exécuté à l’aide du script
-`gengraph` :
+`gengraph` situé à la racine du dépôt :
 ```
 ./gengraph ...
 ```

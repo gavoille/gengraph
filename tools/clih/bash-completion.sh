@@ -1,10 +1,18 @@
 _gengraph_complete() {
   export COMP_LINE COMP_POINT
-  readarray -t COMPREPLY < <("$_GENGRAPH_COMPLETE_HELPER" "$_GENGRAPH_MANUAL")
+
+  COMPREPLY=()
+
+  while read line; do
+    COMPREPLY+=( "$line" )
+  done < <("$_GENGRAPH_COMPLETE_HELPER" "$_GENGRAPH_MANUAL")
+
   if [[ "${COMPREPLY[0]::2}" = "- " ]]; then
     curArgBeg=${COMPREPLY[0]:2}
     unset COMPREPLY[0]
-    readarray -t COMPREPLY -O ${#COMPREPLY[@]} < <(compgen -o default "$curArgBeg")
+    while read line; do
+      COMPREPLY+=( "$line" )
+    done < <(compgen -o default "$curArgBeg")
   fi
 }
 

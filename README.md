@@ -20,7 +20,7 @@ An HTML-generated version is also available, built as
 *For the moment, help is in French only.*
 
 You can quickly compile and run the project using the `gengraph`
-script:
+script at the root of the repository:
 ```
 ./gengraph ...
 ```
