@@ -448,7 +448,7 @@ HISTORIQUE
       • Ajout du synonyme ``-check span`` pour [[``-check sub``]].
       • Ajout de l'aide pour [[``-check isub``]].
 
-   v6.0a, juin 2023 :
+   v6.0, juin 2023 :
       Cette version est le fruit du travail conséquent d'un étudiant en
       stage (Sylvain Chiron). Elle apporte une innovation majeure : le
       traitement des graphes en notation polonaise inversée. Une seule
@@ -463,24 +463,14 @@ HISTORIQUE
       format de l'aide. En outre, quelques nouveaux algorithmes de
       graphes sont disponibles.
 
-      Ces nouveautés paraissent de façon anticipée pour permettre aux
-      utilisateurs d'expérimenter dès maintenant la nouvelle puissance de
-      GenGraph. Il faut cependant noter que :
-      • d'une part, elle apporte déjà des changements syntaxiques
-        importants : les options qui prenaient un fichier en paramètre
-        n'en prennent plus, l'ancienne option ``-filter`` est découpée en
-        plusieurs options, l'ordre des instructions devient très
-        déterminant ;
-      • d'autre part, elle annonce aussi une certaine instabilité : la
-        nouvelle catégorie des graphes opérations va bientôt supplanter
-        certaines options, le système de génération (avec [[``-fast``]],
-        [[``-gen[c]``]], ''loadc'') va être retravaillé, et la syntaxe de
-        certaines nouvelles instructions risque d'être modifiée dès la
-        prochaine version.
+      Notez que cette nouvelle version apporte des changements
+      syntaxiques importants, notamment : les options qui prenaient un
+      fichier en paramètre n'en prennent plus, l'ancienne option
+      ``-filter`` est découpée en plusieurs options et l'ordre des
+      instructions devient très déterminant.
 
-      Un travail de reconception du logiciel est donc en cours, et la
-      prochaine version devrait être bien plus au point. La liste
-      complète des changements est donnée dans les catégories ci-dessous.
+      La liste complète des changements est donnée dans les catégories
+      ci-dessous.
 
       Graphes :
       • L'application peut désormais générer et gérer plusieurs graphes à

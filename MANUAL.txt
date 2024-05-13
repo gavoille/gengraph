@@ -1,4 +1,4 @@
-GenGraph v6.0a (juillet 2023) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.0 (juillet 2023) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 

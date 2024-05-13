@@ -23,10 +23,9 @@ endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
 CLIH_OBJ := $(CLIH_SRC:src/%.c=$(OBJDIR)/%.o)
 
-PREFIX := /usr
 pkgname := gengraph
 # GNU standard variables
-prefix := $(PREFIX)/local
+prefix := /usr/local
 bindir := $(prefix)/bin
 datarootdir := $(prefix)/share
 datadir := $(datarootdir)
@@ -34,7 +33,8 @@ docdir := $(datarootdir)/doc/$(pkgname)/
 # Other stuff
 binpath := $(bindir)/$(pkgname)
 ourdatadir := $(datadir)/$(pkgname)/
-completion = $(if $(portable_install),,bash)
+completion := $(if $(portable_install),,bash)
+pathToRoot := $(DESTDIR)/$(prefix)
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
@@ -124,16 +124,16 @@ $(OBJDIR)/%.o: src/%.c $(DEPPROG) | $(OBJDIR)/obj-start
 
 install: all
 	confirm() {
-		echo -n "$$1 [y/N] "
+		printf %s "$$1 [y/N] "
 		read answer
 		echo
 		[ "$$answer" = y -o "$$answer" = Y -o "$$answer" = o -o "$$answer" = O ]
 	}
 	cEsc() {
-		echo -n "$$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+		printf %s "$$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
 	}
 	$(call shEsc,binpath) $(call shEsc,datarootdir) $(call shEsc,ourdatadir) $(call shEsc,docdir)
-	$(call shEsc,DESTDIR)
+	$(call shEsc,DESTDIR) $(call shEsc,pathToRoot)
 	echo
 	if [ ! "$(if $(portable_install),y,)" -a "`printf '%.1s%.1s%.1s' "$$binpath" "$$ourdatadir" "$$docdir"`" != /// ]; then
 		if [ "$$DESTDIR" ]; then
@@ -143,9 +143,9 @@ install: all
 		else
 			echo "Some of your installation paths seem not to be absolute."
 			if confirm "Do you want them to be made absolute?"; then
-				[ "`printf '%.1s' "$$binpath"`" = / ] || binpath=`realpath -m $$binpath`
-				[ "`printf '%.1s' "$$ourdatadir"`" = / ] || ourdatadir=`realpath -m $$ourdatadir`
-				[ "`printf '%.1s' "$$docdir"`" = / ] || docdir=`realpath -m $$docdir`
+				[ "`printf '%.1s' "$$binpath"`" = / ] || binpath="$$PWD/$$binpath"
+				[ "`printf '%.1s' "$$ourdatadir"`" = / ] || ourdatadir="$$PWD/$$ourdatadir"
+				[ "`printf '%.1s' "$$docdir"`" = / ] || docdir="$$PWD/$$docdir"
 			fi
 		fi
 	fi
@@ -172,8 +172,6 @@ install: all
 	if confirm "Proceed?"; then
 		echo "Linking the program with the configuration..."
 		mkdir -p "`dirname "$$DESTDIR$$binpath"`" &&
-			bindir=`dirname "$$binpath"` &&
-			pathToRoot=`realpath --relative-to="$$DESTDIR$$bindir" "$(if $(DESTDIR),$$DESTDIR,.)"` &&
 			esc_pathToRoot=`cEsc "$$pathToRoot"` &&
 			esc_binPath=`cEsc "$$binpath"` esc_dataPath=`cEsc "$$ourdatadir"` esc_docPath=`cEsc "$$docdir"` &&
 			echo "#include <gengraph-cli/config.h>
@@ -199,10 +197,10 @@ install: all
 	else
 		echo "Please set the directories you want with a command such as one of these:"
 		echo "   $(MAKE) install prefix=~/.local"
-		echo "   $(MAKE) install DESTDIR=gengraph_portable portable_install=yes_please \\"
-		echo "      prefix=. completion=bash"
-		echo "   $(MAKE) install DESTDIR=gengraph_portable portable_install=oh_yes_again \\"
-		echo "      binpath=gengraph ourdatadir=. docdir=."
+		echo "   $(MAKE) install DESTDIR=gengraph_portable portable_install=yes \\"
+		echo "      prefix=. pathToRoot=.. completion=bash"
+		echo "   $(MAKE) install DESTDIR=gengraph_portable portable_install=yes \\"
+		echo "      binpath=gengraph ourdatadir=. docdir=. pathToRoot=."
 		echo "   $(MAKE) install DESTDIR=some_other_root completion="
 		echo "   $(MAKE) install -e"
 	fi
