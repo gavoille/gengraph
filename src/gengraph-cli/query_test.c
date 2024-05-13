@@ -81,16 +81,11 @@ bool qtest_same_id(query * Q, void * data)
 
 bool qtest_iso(query * Q, void * data)
 {
-  GenQueryGraph(Q);
-  graph_group * GG = data;
-  for (int i = 0; i < GG->n; ++i) {
-    int * P = Isomorphism(Q->G, GG->g[i].G);
-    if (P != NULL) {
-      free(P);
-      return true;
-    }
-  }
-  return false;
+  graph_pair_t G = GetGraphPair(Q, data);
+  int * T = Isomorphism(G.G2, G.G1);
+  if (T == NULL) return false;
+  free(T);
+  return true;
 }
 
 

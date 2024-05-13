@@ -21,7 +21,7 @@ typedef struct {
   int paramsType;
   int intVal; // valeur de PARAMS_INT, ou nombre de tests à prendre avec PARAMS_TESTS
   cstring sel; // sélecteur de PARAMS_INTSEL_CONST
-  bool has; // relation « a G comme » ou « est G de »
+  bool has; // relation « a G comme ... » ou « est ... de G »
 } TestConfig;
 
 
@@ -199,7 +199,7 @@ void ParseTestArgs(void)
       PopQStackGroup();
       ASSIGN_DATA(test, data, &free);
     })
-  TEST_CONF(iso, (PARAMS_GROUP))
+  TEST_CONF(iso, (PARAMS_GRAPH))
   TEST_CONF(unique, (), {
       for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
         GenQueryGraph(QSTACK.stack[i]);
@@ -213,7 +213,7 @@ void ParseTestArgs(void)
   CASE_ARG("cycle") {
     PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "t");
     PUT_TEST_CONFIG(not, PARAMS_TESTS, 1);
-    SETT.tests[SETT.curTest].name = "";
+    SETT.tests[SETT.curTest].name = ""; // pour que "cycle" ne soit affiché qu'une fois
   }
   TEST_ALIAS(bipartite, prop, (PARAMS_INTSEL_CONST, .sel = "<3"), {
       int i = 0;
@@ -282,7 +282,8 @@ cmd_string GetTestName(qtest_t test)
       sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);
     }
   } else if (test.free_data == (void (* )(void * data))&free_intsel) {
-    sprintf(name.s, "%s %s", test.name, IntSelDesc((intsel_t *)test.data).s);
+    cmd_string selDesc = IntSelDesc((intsel_t *)test.data);
+    sprintf(name.s, "%s%s%s", test.name, selDesc.s[0] == '\0' ? "" : " ", selDesc.s);
   } else if (strcmp(test.name, "prop") == 0) {
     PropAndSel * test_data = test.data;
     sprintf(name.s, "%s %s", test_data->prop.name, IntSelDesc(test_data->sel).s);

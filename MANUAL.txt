@@ -2028,7 +2028,9 @@ OPTIONS
 
          Certains tests absorbent le graphe ou le groupe de graphes se
          trouvant au sommet de la pile afin de l'utiliser comme paramètre.
-         Chaque graphe absorbé est immédiatement généré.
+         La description du test parle alors d'un « graphe absorbé » ou
+         « groupe absorbé ». Chaque graphe absorbé est immédiatement
+         généré.
 
          Certains tests demandent en paramètre un sélecteur de nombres
          entiers, notamment [[``-test prop``]] et ``-test <propriété>``.
@@ -2120,8 +2122,8 @@ OPTIONS
 
 ....     ``-test iso``
 
-            Existence d'un isomorphisme à un graphe du groupe absorbé.
-            Ce test est très lent, voir [[``-check iso``]].
+            Existence d'un isomorphisme au graphe absorbé. Ce test est
+            très lent, voir [[``-check iso``]].
 
 ....     ``-test unique``
 
