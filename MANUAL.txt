@@ -4,10 +4,10 @@ GenGraph v6.0 (juillet 2023) – © Cyril Gavoille, licence CeCILL-C
 
 USAGE
 
-      !!! +'+*'*gengraph [-html] [-help|?|-list|-version]*'*+'+
-          +'+*'*gengraph -help|? <mot>*'*+'+
-          +'+*'*gengraph <graphe>|-<option> [<paramètre>]... ?*'*+'+
-          +'+*'*gengraph [<graphe>|-<option> [<paramètre>]...]...*'*+'+
+      !!! +'+**gengraph [-html] [-help|?|-list|-version]**+'+
+          +'+**gengraph -help|? <mot>**+'+
+          +'+**gengraph <graphe>|-<option> [<paramètre>]... ?**+'+
+          +'+**gengraph [<graphe>|-<option> [<paramètre>]...]...**+'+
 
 
 DESCRIPTION
@@ -77,8 +77,8 @@ DESCRIPTION
       Se reporter à l'option [[``-format``]] pour voir les autres
       formats de sortie possibles.
 
-      Le *'*format par défaut*'*, dit aussi *'*format standard*'*,
-      *'*format simple*'* ou encore /'/format simple de GenGraph/'/,
+      Le **format par défaut**, dit aussi **format standard**,
+      **format simple** ou encore /'/format simple de GenGraph/'/,
       est une liste d'arêtes ou de chemins écrits au format texte.
 
       Ce format minimaliste est relativement proche de celui du format
@@ -302,11 +302,11 @@ OPTIONS
          un tube vers une commande telle que ``tee``.
 
          Ex : gengraph
-              gengraph [[-html]] *'*-help*'*
-              gengraph *'*?*'* arbre
-              gengraph ''ktree'' *'*?*'*
-              gengraph *'*?*'* hedron | tee
-              gengraph *'*?*'* planaire | sed 's,\x1B\\\[[0-9;]*[a-zA-Z]\,,g' > planaires.txt
+              gengraph [[-html]] **-help**
+              gengraph **?** arbre
+              gengraph ''ktree'' **?**
+              gengraph **?** hedron | tee
+              gengraph **?** planaire | sed 's,\x1B\\\[[0-9;]*[a-zA-Z]\,,g' > planaires.txt
 
          La dernière commande supprime les codes ANSI de formatage du manuel
          prévus pour le terminal, et enregistre le résultat dans un fichier.
@@ -331,7 +331,7 @@ OPTIONS
          Avec [[``-html``]], cette option permet d'avoir le sommaire
          développé automatiquement.
 
-         Ex : gengraph *'*-list-graphs*'* | grep -P ' {6}' | sort
+         Ex : gengraph **-list-graphs** | grep -P ' {6}' | sort
 
          Cette commande fournit la liste de tous les graphes disponibles,
          triés par ordre alphabétique.
@@ -376,8 +376,8 @@ OPTIONS
          des graphes vont apparaître comme orientés symétriques. L'option
          ``-directed`` active l'option ``-loop 1``.
 
-         Ex : gengraph ''clique'' 5 *'*-directed*'*
-              gengraph ''cycle'' 5 *'*-directed*'*
+         Ex : gengraph ''clique'' 5 **-directed**
+              gengraph ''cycle'' 5 **-directed**
 
 ....  ``-not``
 
@@ -399,10 +399,10 @@ OPTIONS
          [[``-[un]directed``]], elle doit être placée après pour avoir un
          effet.
 
-         Ex : gengraph ''cycle'' 5 *'*-loop 2*'*
-              gengraph ''cycle'' 5 -directed *'*-loop 2*'*
-              gengraph ''clique'' 5 *'*-loop 1*'*
-              gengraph ''clique'' 5 -directed *'*-loop 0*'*
+         Ex : gengraph ''cycle'' 5 **-loop 2**
+              gengraph ''cycle'' 5 -directed **-loop 2**
+              gengraph ''clique'' 5 **-loop 1**
+              gengraph ''clique'' 5 -directed **-loop 0**
 
 ....  ``-dele <p>``
 
@@ -471,7 +471,7 @@ OPTIONS
          autre ordre. [[``-op simplify``]] permet d'obtenir le même
          résultat qu'avec le mode de génération par défaut.
 
-         Ex : gengraph ''load'' fichier *'*-fast*'* [[-delv]] 0.3 [[-check ncc]]
+         Ex : gengraph ''load'' fichier **-fast** [[-delv]] 0.3 [[-check ncc]]
 
          Cet exemple permet de calculer le nombre de composantes
          connexes sur un sous-graphe contenu dans un fichier, le tout en
@@ -541,7 +541,7 @@ OPTIONS
          improbable, deux sommets peuvent avoir les mêmes positions (voir
          l'option [[``-xy unique``]]).
 
-         Ex : gengraph ''path'' 20 *'*-xy unique*'* [[-visu]]
+         Ex : gengraph ''path'' 20 **-xy unique** [[-visu]]
 
          Avant GenGraph v6.0, les options de [[``-view``]] étaient des
          options de ``-xy``. Il demeure possible de les invoquer avec
@@ -554,7 +554,7 @@ OPTIONS
             les adjacences d'un graphe géométrique à partir de positions
             prédéterminées. Le format est celui de ``[[-format]] xy``.
 
-            Ex : gengraph ''gabriel'' 10 *'*-xy load fichier.pos*'*
+            Ex : gengraph ''gabriel'' 10 **-xy load fichier.pos**
 
             Le nombre de sommets du graphe est déterminé par le fichier
             et non par les paramètres du graphe. Cette option n'a
@@ -574,7 +574,7 @@ OPTIONS
             normalise les coordonnées du fichier ``g.pos`` dans le carré
             unité :
 
-            Ex : gengraph *'*-xy load g.pos*'* [[-xy box]] 1 1 -format xy
+            Ex : gengraph **-xy load g.pos** [[-xy box]] 1 1 -format xy
 
 ....     ``-xy box <w> <h>``
 
@@ -620,8 +620,8 @@ OPTIONS
             en (1/2,1/2), alors qu'avec [[``-xy disk``]] il est en
             (0 ; 0).
 
-            Ex : gengraph ''point'' 1000 *'*-xy seed 1 1*'*
-                 gengraph ''point'' 1000 *'*-xy seed 1 0.5*'*
+            Ex : gengraph ''point'' 1000 **-xy seed 1 1**
+                 gengraph ''point'' 1000 **-xy seed 1 0.5**
 
 ....     ``-xy permutation``
 
@@ -639,7 +639,7 @@ OPTIONS
             de centre (0 ; 0) et de rayon 1. Les points sont ordonnées
             selon l'angle de leurs coordonnées polaires.
 
-            Ex : gengraph ''cycle'' 10 *'*-xy cycle*'* [[-visu]]
+            Ex : gengraph ''cycle'' 10 **-xy cycle** [[-visu]]
 
 ....     ``-xy unif``
 
@@ -661,8 +661,8 @@ OPTIONS
             La distribution est similaire à l'option ``[[-xy seed]] 1
             0.5`` sauf que les points sont ordonnées.
 
-            Ex : gengraph ''cycle'' 25 *'*-xy disk*'* [[-visu]]
-                 gengraph ''gabriel'' 300 *'*-xy disk*'* [[-xy ratio]] 2/3 -visu
+            Ex : gengraph ''cycle'' 25 **-xy disk** [[-visu]]
+                 gengraph ''gabriel'' 300 **-xy disk** [[-xy ratio]] 2/3 -visu
 
             Remarque : les points sont générés avant l'application des
             options comme [[``-xy round``]], [[``-xy noise``]], ou
@@ -709,8 +709,8 @@ OPTIONS
             proches d'un cercle, chaque angle et chaque longueur entre
             deux points consécutifs suivant une loi normale.
 
-            Ex : gengraph ''cycle'' 25 *'*-xy convex*'* [[-visu]]
-                 gengraph ''dtheta'' 100 6 *'*-xy convex*'* [[-visu]]
+            Ex : gengraph ''cycle'' 25 **-xy convex** [[-visu]]
+                 gengraph ''dtheta'' 100 6 **-xy convex** [[-visu]]
 
             L'ordre des sommets peut être modifié par certaines options
             (voir la remarque à propos de [[``-xy disk``]]).
@@ -831,7 +831,7 @@ OPTIONS
          « initialisation seulement » pour permettre à celui-ci d'être
          réutilisé normalement.
 
-         Ex : gengraph ''random'' 50 .05 *'*-gen*'* [[-dup]] [[-op maincc]] -fast
+         Ex : gengraph ''random'' 50 .05 **-gen** [[-dup]] [[-op maincc]] -fast
 
          Cet exemple génère un graphe aléatoire à 50 sommets. Il est
          généré une fois, puis dupliqué de sorte qu'il en existe deux
@@ -854,8 +854,8 @@ OPTIONS
          Le nom de la propriété est affiché, ainsi que l'identifiant du
          graphe ([[``-id``]]) s'il en a un.
 
-         Ex : gengraph … @1 [[-prop size]] *'*-print-prop*'* [[-discard]] [[-test true]] [[-while]] 1
-              gengraph … -prop … [[-sort]] @1 *'*-print-prop*'* -discard [[-n-times]] 1 10
+         Ex : gengraph … @1 [[-prop size]] **-print-prop** [[-discard]] [[-test true]] [[-while]] 1
+              gengraph … -prop … [[-sort]] @1 **-print-prop** -discard [[-n-times]] 1 10
 
          Le premier exemple affiche le nombre d'arêtes de chaque graphe.
          Le second exemple permet d'avoir les dix valeurs maximum pour
@@ -1165,8 +1165,8 @@ OPTIONS
 
             Si n<0, alors c'est équivalent à mettre |n·m| comme paramètre.
 
-            Ex : gengraph ''clique'' 4 *'*-op subdiv 30*'* -visu
-                 gengraph ''binary'' 4 *'*-op variant 2 subdiv -2*'* -visu
+            Ex : gengraph ''clique'' 4 **-op subdiv 30** -visu
+                 gengraph ''binary'' 4 **-op variant 2 subdiv -2** -visu
 
             Cette opération génère le graphe opérande pour s'exécuter.
 
@@ -1175,7 +1175,7 @@ OPTIONS
             Sous-graphe obtenu après suppression récursive de tous les
             sommets de degré ≤ ``d``.
 
-            Ex : gengraph ''mesh'' 10 10 [[-delv]] .3 *'*-op prune 1*'* -visu
+            Ex : gengraph ''mesh'' 10 10 [[-delv]] .3 **-op prune 1** -visu
 
             Cette opération génère le graphe opérande pour s'exécuter.
 
@@ -1384,7 +1384,7 @@ OPTIONS
             Calcule la distribution du nombre de sommets des boules
             fermées de rayon ``r`` des sommets.
 
-            Ex : gengraph ''tree'' 1000 [[-format]] no *'*-check ball 3*'*
+            Ex : gengraph ''tree'' 1000 [[-format]] no **-check ball 3**
 
 ....     ``-check ncc``
 ....     ``-check connected``
@@ -1435,7 +1435,7 @@ OPTIONS
             solveur SAT comme MiniSat ou Glucose. Le graphe n'est pas
             affiché, et donc ``[[-format]] no`` n'est pas nécessaire.
 
-            Ex : gengraph ''linial'' 6 3 *'*-check kcolorsat 3*'* | glucose -model
+            Ex : gengraph ''linial'' 6 3 **-check kcolorsat 3** | glucose -model
 
 ....     ``-check kindepsat <k>``
 
@@ -1480,7 +1480,7 @@ OPTIONS
             un ''cycle'' ou un ''hypercube''), plus le nombre de tests
             sera important.
 
-            Ex : gengraph ''linialc'' 4 2 ''linial'' 4 2 *'*-check iso*'*
+            Ex : gengraph ''linialc'' 4 2 ''linial'' 4 2 **-check iso**
 
             Cet exemple exécute exactement 524 209 tests (ce qui se fait
             en moins de 0"05), pour un graphe 4-régulier avec 12 sommets.
@@ -1527,7 +1527,7 @@ OPTIONS
             le graphe H = cube est un mineur de G = K_{3,7}. La réponse
             est non, après 2 729 118 tests en 16" environ.
 
-            Ex : gengraph ''bipartite'' 3 7 ''cube'' *'*-check minor*'*
+            Ex : gengraph ''bipartite'' 3 7 ''cube'' **-check minor**
 
             Le principe consiste à contracter des arêtes de G, de toutes
             les manières possibles, et à tester si H est un sous-graphe
@@ -1556,7 +1556,7 @@ OPTIONS
             est donc en n!. Il ne faut l'utiliser que si le nombre de
             sommets est < 13.
 
-            Ex : gengraph ''random'' 12 .5 *'*-check tw*'* [[-chrono]]
+            Ex : gengraph ''random'' 12 .5 **-check tw** [[-chrono]]
 
             Cet exemple donne 5 en environ 750 millions de tests.
             Parfois, l'utilisation de [[``-permute``]] peut accélérer le
@@ -1571,7 +1571,7 @@ OPTIONS
             Une clique est maximale lorsqu'elle n'est pas incluse dans
             une clique plus grande. [[``-prop clique``]] donne
             directement la taille de la plus grande clique (dite clique
-            maxim_'_um_'_).
+            maxim__um__).
 
 ....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètre>]...``
 ....     -check [variant <v>] routing [hash [prime|mix|shuffle|mod\]] [scenario [nomem] [none|all|edges|npairs|one <u>|pair <u> <v>|pair -<p>|until <s>\]] [cluster <k>|dcr <k>|agmnt <k>|tzrplg <t>|hdlbr <k>|bc <k>] ....
@@ -1589,7 +1589,7 @@ OPTIONS
             être connexe et comporter au moins une arête, propriétés qui
             sont toujours testées.
 
-            Ex : gengraph ''rplg'' 200 2.3 [[-gen]] [[-op maincc]] [[-permute]] *'*-check routing scenario all cluster -1*'*
+            Ex : gengraph ''rplg'' 200 2.3 [[-gen]] [[-op maincc]] [[-permute]] **-check routing scenario all cluster -1**
 
             L'option ``nomem`` après ``scenario`` permet d'optimiser la
             mémoire en ne stockant pas les distances calculées pour
@@ -1859,9 +1859,9 @@ OPTIONS
          graphiques. Il est possible d'afficher la graine de l'aléatoire
          avec le code ``%SEED``.
 
-         Ex : gengraph ''gabriel'' 30 *'*-caption ex1*'* [[-visu]]
-              gengraph ''gabriel'' 30 *'*-caption "Exemple 2"*'* -visu
-              gengraph ''gabriel'' 30 *'*-caption "graph with seed=%SEED"*'* -visu
+         Ex : gengraph ''gabriel'' 30 **-caption ex1** [[-visu]]
+              gengraph ''gabriel'' 30 **-caption "Exemple 2"** -visu
+              gengraph ''gabriel'' 30 **-caption "graph with seed=%SEED"** -visu
 
 ....  ``-label <b>``
 
@@ -1883,11 +1883,11 @@ OPTIONS
            lorsqu'elles existent (voir [[``-xy``]]) ; sinon, l'effet est
            identique à |b|=2.
 
-         Ex : gengraph ''petersen'' *'*-label 1*'* [[-width]] 1
-              gengraph ''petersen'' *'*-label 1*'* [[-format]] dot | grep label
-              gengraph ''petersen'' *'*-label 1*'* [[-dot len]] 2 [[-visu]]
-              gengraph ''gabriel'' 30 [[-view]] no pos *'*-label 1*'* -visu
-              gengraph ''gabriel'' 30 *'*-label -3*'* [[-dot scale]] 4 [[-xy round]] 2 -visu
+         Ex : gengraph ''petersen'' **-label 1** [[-width]] 1
+              gengraph ''petersen'' **-label 1** [[-format]] dot | grep label
+              gengraph ''petersen'' **-label 1** [[-dot len]] 2 [[-visu]]
+              gengraph ''gabriel'' 30 [[-view]] no pos **-label 1** -visu
+              gengraph ''gabriel'' 30 **-label -3** [[-dot scale]] 4 [[-xy round]] 2 -visu
 
          Au format DOT, lorsque l'étiquette est dans le sommet (b>0),
          elle impose à celui-ci une taille minimale. On doit alors
@@ -2048,10 +2048,10 @@ OPTIONS
             • ``%x``       →  divisible par x
             • ``%x=y``     →  congru à y modulo x
 
-         Ex : gengraph … *'*[[-test order]] '5,7-13,>100'*'* -filter
-              gengraph … *'*-test order 5-10*'* -filter @1 \
-                -prop order -print-prop *'*-test true*'* -while 1
-              gengraph … *'*-test id 5,7*'* -filter
+         Ex : gengraph … **[[-test order]] '5,7-13,>100'** -filter
+              gengraph … **-test order 5-10** -filter @1 \
+                -prop order -print-prop **-test true** -while 1
+              gengraph … **-test id 5,7** -filter
 
          Le premier exemple conserve les graphes ayant un ordre n
          vérifiant soit n=5, soit 7 ≤ n ≤ 13, soit n>100. Le deuxième
@@ -2113,7 +2113,7 @@ OPTIONS
             groupe absorbé. Les graphes absorbés ne sont pas générés ;
             seul leur identifiant est conservé pour les tests.
 
-            Ex : gengraph ''load+'' F1 ''load+'' F2 *'*-test same-id*'* [[-test not]] [[-filter]]
+            Ex : gengraph ''load+'' F1 ''load+'' F2 **-test same-id** [[-test not]] [[-filter]]
 
             Cet exemple charge les graphes du fichier ``F1`` et supprime ceux
             dont l'identifiant se trouve également dans ``F2``.
@@ -2416,7 +2416,7 @@ OPTIONS
             disons ``w``, sur tous les sommets, poser ``grad``=``w``. Par
             exemple, pour avoir tous les sommets blancs, on peut faire :
 
-            Ex : gengraph gabriel 30 [[-vcolor deg]] *'*-vcolor pal w*'* [[-visu]]
+            Ex : gengraph gabriel 30 [[-vcolor deg]] **-vcolor pal w** [[-visu]]
 
             La palette par défaut correspond au mot ``grad`` suivant :
             ``redjykugfocatbhsqvmpinzxlw``. On peut visualiser la palette
@@ -2437,13 +2437,13 @@ OPTIONS
             correspond à la lettre de la couleur de base (voir
             [[``-vcolor pal``]]).
 
-            Ex1 : gengraph ''gabriel'' 50 [[-vcolor degm]] *'*-vcolor list*'* [[-format]] dot
+            Ex1 : gengraph ''gabriel'' 50 [[-vcolor degm]] **-vcolor list** [[-format]] dot
             (génère la palette utilisée pour ce graphe de Gabriel)
 
-            Ex2 : gengraph ''prime'' 53 *'*-vcolor list*'* -format dot
+            Ex2 : gengraph ''prime'' 53 **-vcolor list** -format dot
             (un moyen simple de générer la palette par défaut)
 
-            Ex3 : gengraph ''clique'' 100 -vcolor degm -vcolor pal rb *'*-vcolor list*'* -format dot
+            Ex3 : gengraph ''clique'' 100 -vcolor degm -vcolor pal rb **-vcolor list** -format dot
             (génère un dégradé de 100 couleurs allant du rouge au bleu)
 
             Réutiliser l'option une deuxième fois permet de revenir en
@@ -2525,7 +2525,7 @@ OPTIONS
             qui vaut 1/√n, ou 1/max(ΔX,ΔY) dans le cas d'un graphe
             géométrique.
 
-            Ex : gengraph ''gabriel'' 10 [[-label]] -3 *'*-dot scale 3,2*'* [[-visu]]
+            Ex : gengraph ''gabriel'' 10 [[-label]] -3 **-dot scale 3,2** [[-visu]]
 
 ....     ``-dot len <p>``
 
@@ -2559,7 +2559,7 @@ OPTIONS
             L'exemple ci-après affiche un arbre avec une orientation
             vers ses fils (au lieu de son père comme par défaut).
 
-            Ex : gengraph ''tree'' 15 [[-label]] 1 -directed *'*-dot dir back*'* [[-visu]]
+            Ex : gengraph ''tree'' 15 [[-label]] 1 -directed **-dot dir back** [[-visu]]
 
 ....     ``-dot filter <f>``
 ....     -dot filter circo|dot|fdp|neato|nop|nop1|nop2|osage|patchwork|sfdp|twopi ....
@@ -2582,7 +2582,7 @@ OPTIONS
             /!\Attention :/!\ l'ajout d'attributs d'arêtes peut provoquer
             la création de multi-arêtes.
 
-            Ex : gengraph ''tree'' 20 *'*-dot attr '0 [color=red]; 0--1 [color=blue];'*'* [[-visu]]
+            Ex : gengraph ''tree'' 20 **-dot attr '0 [color=red]; 0--1 [color=blue];'** [[-visu]]
 
    CONTRÔLE DU FLUX D'INSTRUCTIONS
 
@@ -2604,7 +2604,7 @@ OPTIONS
          de la pile.
 
          Si la pile est vide, le test n'est pas exécuté et est considéré
-         comme faux. ``[[-test true]] *'*-while étiquette*'*`` permet
+         comme faux. ``[[-test true]] **-while étiquette**`` permet
          donc de répéter des traitements tant qu'il reste des graphes
          dans la pile.
 
@@ -2614,8 +2614,8 @@ OPTIONS
          de sorte que l’exécution soit faite n fois au total. Si n<2,
          cette instruction n'a pas d'effet.
 
-         Ex : gengraph ''cycle'' 10 *'*-n-times - 10*'* [[-op union-d]] [[-visu]]
-              gengraph ''path'' 11 *'*-n-times - 2*'* [[-op union-de]] [[-fast]] [[-op subdiv]] 4 -visu
+         Ex : gengraph ''cycle'' 10 **-n-times - 10** [[-op union-d]] [[-visu]]
+              gengraph ''path'' 11 **-n-times - 2** [[-op union-de]] [[-fast]] [[-op subdiv]] 4 -visu
 
 ....  ``-quit``
 
@@ -2636,7 +2636,7 @@ OPTIONS
          formatage sont transformés en codes ANSI et les lignes sont
          coupées pour ne pas déborder dans le terminal.
 
-         Ex : gengraph *'*-print 'Voici un cycle à 10 sommets (\``cycle 10\``).'*'* ''cycle'' 10 [[-visu]]
+         Ex : gengraph **-print 'Voici un cycle à 10 sommets (\``cycle 10\``).'** ''cycle'' 10 [[-visu]]
 
 ....  ``-pause``
 
@@ -4260,7 +4260,7 @@ GRAPHES
          adjacences suivantes pour un ''caterpillar 10'' (seuls les bits
          soulignés sont aléatoires) :
 
-         !!! 10_'_0111001_'_0
+         !!! 10__0111001__0
              
              0-1 0-2 0-3-4-5-6 5-7 5-8-9
 
