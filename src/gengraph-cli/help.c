@@ -221,7 +221,7 @@ void HelpAPropos(void)
   fclose(manual);
   if (!success) {
     Clih_ParserBuf error;
-    sprintf(error.s, "(!)*'*Aucune entrée contenant le texte « %s » trouvée.*'*(!)", ARGS.cur);
+    sprintf(error.s, "(!)**Aucune entrée contenant le texte « %s » trouvée.**(!)", ARGS.cur);
     printf("   %s\n\n", Clih_formatAndWrap(error.s).s);
   }
   exit(EXIT_SUCCESS);
@@ -247,7 +247,7 @@ void ListInstructions(int mode)
     Clih_printHeadings(manual, mode == 1 ? CLIH_INSTR_CODE : mode == 2 ? CLIH_INSTR_MAIN : CLIH_INSTR_CODE | CLIH_INSTR_MAIN);
   fclose(manual);
   if (!success) {
-    printf("   %s\n\n", Clih_formatAndWrap("(!)*'*Aucune entrée trouvée ! Veuillez réinstaller l'application.*'*(!)").s);
+    printf("   %s\n\n", Clih_formatAndWrap("(!)**Aucune entrée trouvée ! Veuillez réinstaller l'application.**(!)").s);
   }
   exit(EXIT_SUCCESS);
 }
