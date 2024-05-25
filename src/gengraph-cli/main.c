@@ -73,7 +73,4 @@ int main(int argc, cstring argv[])
     }
   }
   free_query(QSTACK.stack[0]);
-
-  // désallocation à faire éventuellement
-  free(VIEW.caption);
 }

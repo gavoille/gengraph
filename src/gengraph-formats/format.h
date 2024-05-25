@@ -55,14 +55,14 @@ extern format_settings FORMAT;
 
 // Options de rendu graphique
 typedef struct {
-  double vSize; // facteur d'échelle pour la taille des sommets (-view vsize)
+  cstring caption; // légende du graphe
+  double vSize;    // facteur d'échelle pour la taille des sommets (-view vsize)
+  bool noPos;      // ne pas prendre en compte les positions des sommets (-pos 0)
 
   // ces options ne sont prises en compte qu'avec DOT pour l'instant, mais cela pourrait changer
-  bool noPos;     // ne pas prendre en compte les positions des sommets (-pos 0)
-  bool zero;      // vrai ssi il faut ajouter le point (0,0) en rouge
-  bool border;    // vrai ssi il faut ajouter un bord
-  int grid;       // <>0 si on affiche une grille grisée
-  string caption; // légende du graphe
+  bool zero;   // vrai ssi il faut ajouter le point (0,0) en rouge
+  bool border; // vrai ssi il faut ajouter un bord
+  int grid;    // <>0 si on affiche une grille grisée
 
   // options pour paramétrer le format DOT
   struct {

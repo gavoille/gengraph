@@ -34,8 +34,9 @@ extern out_info OUT;
 
 
 struct deg_info ScanINC(void);
-void Header(int flags);
+void Header(query * Q, int flags);
 string VertexName(query * Q, int i, bool asLabel);
+string FormatCaption(query * Q, cstring caption);
 
 void OutDotInit(query * Q);
 void OutDotEnd(query * Q);

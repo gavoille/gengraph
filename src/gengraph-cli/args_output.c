@@ -20,23 +20,8 @@ bool ParseOutputSettingsOptions(void)
     FORMAT.header = true;
   } CASE_ARG("-vsize") {
     FORMAT.vSize = 1;
-
   } CASE_ARG("-caption") {
-    cstring caption = NextArg("titre");
-    cmd_string buf;
-    string bufPtr = buf.s;
-    for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
-      if (has_prefix(capPtr, "%SEED")) {
-        bufPtr += sprintf(bufPtr, "%u", SETT.seed);
-        capPtr += 4;
-      } else {
-        *bufPtr = *capPtr;
-        ++bufPtr;
-      }
-    }
-    *bufPtr = '\0';
-    free(VIEW.caption);
-    VIEW.caption = strdup(buf.s);
+    VIEW.caption = NextArg("titre");
 
   } CASE_ARG("-vcolor") {
     NextArg("mode");

@@ -82,10 +82,10 @@ static void ClosePipe(void)
 void OutDotInit(query* Q)
 {
   if (VIEW.dot.format!=NULL) PipeDot();
-  if(FORMAT.header) Header(HEADER_BASE);
+  if(FORMAT.header) Header(Q,HEADER_BASE);
   out("%sgraph {\n",(Q->directed)?"di":"");
   if(VIEW.caption!=NULL){
-    out("\tgraph [label=\"%s\"];\n",VIEW.caption);
+    out("\tgraph [label=\"%s\"];\n",FormatCaption(Q,VIEW.caption));
   }
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
   OUT.vSize = (usePos ? .05 : .12) * VIEW.vSize;
@@ -227,6 +227,6 @@ void OutDotEnd(query* Q)
   }
 
   out("}\n");
-  if(FORMAT.header) Header(HEADER_EDGES); // affiche les arêtes
-  if (VIEW.dot.format!=NULL) ClosePipe();
+  if(FORMAT.header) Header(Q,HEADER_EDGES); // affiche les arêtes
+  if(VIEW.dot.format!=NULL) ClosePipe();
 }

@@ -36,27 +36,27 @@ struct deg_info ScanINC(void)
 }
 
 
-void Header(int flags)
+void Header(query * Q, int flags)
 /* Affiche et calcule un préambule, dont les éléments sont déterminés par flags. */
 {
   // affichage de la date, nom du graphe, ligne de commande et de n
-  if(flags&HEADER_BASE){
+  if (flags & HEADER_BASE) {
     out("//\n");
-    out("// %s - seed=%u\n",CurDateTimeStr(),SETT.seed);
-    out("// %s\n",GetInvocationCmd().s);
-    out("// n=%d",GRAPH.NF);
+    out("// %s - seed=%u\n", CurDateTimeStr(), Q->seed);
+    out("// %s\n", GetInvocationCmd().s);
+    out("// n=%d", GRAPH.NF);
   }
 
   // affichage du nombre d'arêtes, maxdeg et mindeg
-  if(flags&HEADER_EDGES){
+  if (flags & HEADER_EDGES) {
     struct deg_info info=ScanINC();
-    if(!(flags&HEADER_BASE)) out("//\n//");
-    out(" m=%d",info.nbEdges);
-    out(" maxdeg=%d",info.maxDeg);
-    out(" mindeg=%d",info.minDeg);
+    if (!(flags & HEADER_BASE)) out("//\n//");
+    out(" m=%d", info.nbEdges);
+    out(" maxdeg=%d", info.maxDeg);
+    out(" mindeg=%d", info.minDeg);
   }
 
-  if(flags!=0) out("\n//\n");
+  if (flags != 0) out("\n//\n");
 }
 
 
@@ -82,6 +82,26 @@ string VertexName(query* Q, int i, bool asLabel)
     }
   }
   return Q->name;
+}
+
+
+string FormatCaption(query * Q, cstring caption)
+/* Renvoie la légende formatée. La chaîne renvoyée est à désallouer. */
+{
+    char buf[1024];
+    string bufPtr = buf;
+    for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
+      // Remplace les occurrences de %SEED par la graine
+      if (has_prefix(capPtr, "%SEED")) {
+        bufPtr += sprintf(bufPtr, "%u", Q->seed);
+        capPtr += 4;
+      } else {
+        *bufPtr = *capPtr;
+        ++bufPtr;
+      }
+    }
+    *bufPtr = '\0';
+    return strdup(buf);
 }
 
 
@@ -125,7 +145,7 @@ void Out(query* Q)
 
     switch (FORMAT.format) {
     case GG_F_SIMPLE:
-      if(FORMAT.header) Header(HEADER_BASE);
+      if(FORMAT.header) Header(Q, HEADER_BASE);
       OUT.termS = "";
       OUT.edgeS = Q->directed ? "->" : "-";
       break;
@@ -153,7 +173,7 @@ void Out(query* Q)
     switch(FORMAT.format){
     case GG_F_SIMPLE:
       if(OUT.cpt>0 || GRAPH.NF<=0) out("\n"); // newline si fini avant la fin de ligne
-      if(FORMAT.header) Header(HEADER_EDGES);
+      if(FORMAT.header) Header(Q, HEADER_EDGES);
       break;
 
     case GG_F_DOT:
@@ -161,22 +181,22 @@ void Out(query* Q)
       break;
 
     case GG_F_NO:
-      if(FORMAT.header && (Q->genProd & GENPROD_OUTPUT) != 0) Header(HEADER_BASE | HEADER_EDGES);
+      if(FORMAT.header && (Q->genProd & GENPROD_OUTPUT) != 0) Header(Q, HEADER_BASE | HEADER_EDGES);
       break;
 
     case GG_F_LIST:
-      if(FORMAT.header) Header(HEADER_BASE | HEADER_EDGES);
+      if(FORMAT.header) Header(Q, HEADER_BASE | HEADER_EDGES);
       PrintGraphList(GRAPH.GF);
       break;
 
     case GG_F_MATRIX:
     case GG_F_SMATRIX:
-      if(FORMAT.header) Header(HEADER_BASE | HEADER_EDGES);
+      if(FORMAT.header) Header(Q, HEADER_BASE | HEADER_EDGES);
       PrintGraphMatrix(GRAPH.GF);
       break;
 
     case GG_F_XY:{
-      if(FORMAT.header) Header(HEADER_BASE | HEADER_EDGES);
+      if(FORMAT.header) Header(Q, HEADER_BASE | HEADER_EDGES);
       char fmt[17]="%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 digits
       if(Q->xy==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
       out("%d\n",GRAPH.NF); // nombre de sommets final

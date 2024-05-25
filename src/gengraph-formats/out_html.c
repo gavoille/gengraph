@@ -40,7 +40,7 @@ void OutHtmlInit(query* Q)
   out("<body>\n");
   out("<div id=\"G\"></div>\n");
   if(VIEW.caption!=NULL){
-    out("<p style=\"position: fixed; bottom: 0; width: 100%%; text-align: center;\">%s</p>\n",VIEW.caption);
+    out("<p style=\"position: fixed; bottom: 0; width: 100%%; text-align: center;\">%s</p>\n",FormatCaption(Q,VIEW.caption));
   }
   out("<script>\nwindow.onload = function() {\n\n");
   out("var E = new vis.DataSet([\n"); // pour les arêtes
