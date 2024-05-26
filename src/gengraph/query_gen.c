@@ -8,7 +8,7 @@
 
 /*
   TODO : Ces fonctionnalités sont obsolètes et sont destinées à être remplacées
-  par la fonctionnalité des opérations. Le générateur fera alors plus qu'un
+  par la fonctionnalité des opérations. Le générateur ne fera alors plus qu'un
   parcours tout simple du graphe pour le générer.
 */
 
@@ -46,9 +46,9 @@ static void GenVertices(query const * Q)
     for (int i = 0; i < r; ++i) GRAPH.V[GRAPH.VF[i]] = -1; // on supprime ces r sommets
   }
   if (Q->delv > 0.) { // on supprime chaque sommet avec proba Q->delv
-    long const thresh = Q->delv * RAND_MAX;
+    long const thresh = Q->delv * UINT32_MAX;
     for (int i = 0; i < n; ++i) {
-      if (GRAPH.V[i] >= 0 && random() <= thresh) GRAPH.V[i] = -1;
+      if (GRAPH.V[i] >= 0 && RAND() <= thresh) GRAPH.V[i] = -1;
     }
   }
   int r = 0; // r=n-(nb de sommets supprimés)
@@ -78,7 +78,7 @@ static void GenVertices(query const * Q)
 
 // constantes pour accélérer la boucle de génération des arêtes
 typedef struct {
-  long edgeThresh, redirThresh; // seuils dans [0 ; RAND_MAX]
+  long edgeThresh, redirThresh; // seuils dans [0, UINT32_MAX] : -dele et -redirect
 } GenData;
 
 static GenData genData;
@@ -99,9 +99,9 @@ static void GenEdges(query * Q)
         QueryCall(Q, ADJ);
         if (((Q->loop == 2 && i == j) || // si boucle forcée
               (bool)Q->a != Q->not) && // Q->a devrait être changé en booléen...
-            (Q->dele == 0. || random() <= genData.edgeThresh)) {
+            (Q->dele == 0. || RAND() <= genData.edgeThresh)) {
           // ici l'arête i-j devrait être sortie
-          if (Q->redirect != 0. && random() <= genData.redirThresh) {
+          if (Q->redirect != 0. && RAND() <= genData.redirThresh) {
             int k = randomu(Q->n); // on redirige l'arête i-j vers i-k
             // on n'affiche l'arête que si k existe et si k<>i
             if (GRAPH.V[k] < 0 || k == i) continue;
@@ -130,8 +130,8 @@ static void GenEdgesFast(query * Q)
       if ((!Q->G->sym || i <= j) && // si Q->G symétrique il faut i<=j
           GRAPH.V[j] >= 0 && // si j existe ...
           (i != j || (Q->loop != 0 && (!Q->G->sym || (oddLoop = !oddLoop)))) &&
-          (Q->dele == 0. || random() <= genData.edgeThresh)) {
-        if (Q->redirect != 0. && random() <= genData.redirThresh) { // si redirection
+          (Q->dele == 0. || RAND() <= genData.edgeThresh)) {
+        if (Q->redirect != 0. && RAND() <= genData.redirThresh) { // si redirection
           j = randomu(n);
           if (GRAPH.V[j] < 0 || j == i) continue; // prochain voisin
         }
@@ -156,7 +156,6 @@ static void GeneratorCore(query * Q)
   au milieu de celui de GeneratorCore() au lieu de créer des fonctions séparées.
 */
 {
-  Q->seed = SETT.seed; // seed au moment de l'initialisation du graphe
   if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) FatalError(Q->error); // exécute l'init, vérifie code erreur
 
   if (Q->genMode == GENMODE_INITONLY) {
@@ -191,8 +190,8 @@ static void GeneratorCore(query * Q)
 
   // constantes pour accélérer les tests de la boucle principale
   genData = (GenData){
-    .edgeThresh = (1. - Q->dele) * RAND_MAX,
-    .redirThresh = Q->redirect * RAND_MAX,
+    .edgeThresh = (1. - Q->dele) * UINT32_MAX,
+    .redirThresh = Q->redirect * UINT32_MAX,
   };
 
   /*

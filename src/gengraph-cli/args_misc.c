@@ -79,22 +79,22 @@ bool ParseMiscOptions(void)
 
   // Réglages pour la génération des graphes
   } CASE_ARG("-seed") {
+    uint64_t seed;
     if (strcmp(NextArg("s"), "-") == 0) {
-      SETT.seed = arc4random();
+      seed = (uint64_t)arc4random() << 32 | arc4random();
     } else {
       --ARGS.argi;
-      int64_t seed; NextArg("s", "%" SCNd64, &seed);
+      int64_t value; NextArg("s", "%" SCNd64, &value);
       if (seed < 0) {
-        SETT.seed = arc4random();
-        int const maxBits = sizeof(unsigned) * CHAR_BIT;
+        seed = (uint64_t)arc4random() << 32 | arc4random();
         if (-seed < maxBits) {
-          SETT.seed &= UINT_MAX >> (maxBits + seed);
+          seed &= UINT64_MAX >> (64 + value);
         }
       } else {
-        SETT.seed = seed;
+        seed = value;
       }
     }
-    srandom(SETT.seed);
+    pcg32_srandom(seed);
   } CASE_ARG("-xy-as-default") {
     if (QSTACK.stack[QSTACK.cur]->xy == NULL) {
       free(QSTACK.stack[0]->xy), QSTACK.stack[0]->xy = NULL;

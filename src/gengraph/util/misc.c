@@ -69,7 +69,7 @@ int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs])
 /*** Fin common.h ***/
 
 
-extern inline int64_t randomu(int64_t k);
+extern inline uint64_t randomu(uint64_t k);
 
 
 extern inline int lg(unsigned long n);

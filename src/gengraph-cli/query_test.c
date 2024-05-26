@@ -1,5 +1,6 @@
 #include "query_test.h"
 #include "selectors.h"
+#include <gengraph/util/misc.h>
 #include <gengraph/util/sort.h>
 #include <gengraph/algos/algos.h>
 #include <gengraph/conv.h>
@@ -56,7 +57,7 @@ bool qtest_xor(query * Q, void * data)
 
 
 bool qtest_random(query * Q, void * data)
-{ return random() <= *(long *)data; }
+{ return RAND() <= *(long *)data; }
 
 
 bool qtest_prop(query * Q, void * data)

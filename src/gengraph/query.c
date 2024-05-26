@@ -1,11 +1,13 @@
 #include "query.h"
 #include "xy.h"
+#include "util/misc.h"
 
 
 query * new_query(void)
 {
   NALLOCO(query, Q, {
     .genProd = GENPROD_OUTPUT,
+    .seed = RAND() & 0xFFFF, // génération d'une graine aléatoire sur 16 bits (plus facile à recopier à la main)
     .id = -1,
     .i = -1, .j = -1,
     .n = -1, .a = -1,
@@ -14,7 +16,7 @@ query * new_query(void)
 }
 
 query * clone_query(query const * Q)
-/* Clone une requête (avant qu'elle ait commencé à être traitée). */
+/* Clone une requête qui n'a pas commencé à être traitée. */
 {
   NALLOCO(query, Q2, *Q);
 

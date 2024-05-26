@@ -4,6 +4,8 @@
 
 #include "../common.h"
 
+#include <pcg_variants.h>
+
 #if __STDC_VERSION__ >= 202311L
   #include <stdbit.h>
 #endif
@@ -29,9 +31,10 @@ typedef uint32_t bits_t;
 #define BITS_PER_SLOT (sizeof(bits_t) * CHAR_BIT)
 
 
-#define RAND01()     ((double)random() / RAND_MAX) // réel aléatoire dans [0 ; 1]
-#define RAND62()     (random() * ((int64_t)RAND_MAX + 1) + random()) // entier aléatoire sur 62 bits
-#define RANDbit()    (random() & 1) // bit aléatoire
+#define RAND()       pcg32_random()
+#define RAND01()     ((double)pcg32_random() / UINT32_MAX) // réel aléatoire dans [0 ; 1]
+#define RAND64()     (pcg32_random() * ((uint64_t)UINT32_MAX + 1) + pcg32_random()) // entier aléatoire sur 64 bits
+#define RANDbit()    (pcg32_random() & 1) // bit aléatoire
 
 
 // codes pour Dyck()
@@ -44,37 +47,33 @@ enum {
 };
 
 
-inline int64_t randomu(int64_t k)
+inline uint64_t randomu(uint64_t k)
 /*
   Renvoie un entier aléatoire uniforme dans [0,k[ où k peut être sur
-  62 bits. La solution "random()%k" possède un biais (sauf si k est
-  une puissance de deux) et n'est que sur 31 bits. La fonction
-  arc4random_uniform() évite le biais et est sur 32 bits mais ne permet
-  pas d'initialiser le générateur comme avec srandom(). Le code est
-  inspiré de l'implémentation open-source de arc4random_uniform().
+  64 bits. La solution "RAND()%k" possède un biais (sauf si k est
+  une puissance de deux). Le code est inspiré de l'implémentation
+  des fonctions PCG Random bounded.
 
   L'idée est de choisir un nombre aléatoire uniforme r dans un
   intervalle de longueur multiple de k puis de renvoyer r%k, ce qui
   est uniforme. On choisit donc un intervalle de la bonne longueur
-  avec [m,2^62[ où m=(2^62)%k. Pour choisir r uniformément dans
-  [m,2^62[ on tire r dans [0,2^62[ grâce à un double random(), RAND62(),
+  avec [m,2^64[ où m=(2^64)%k. Pour choisir r uniformément dans
+  [m,2^64[ on tire r dans [0,2^64[ grâce à un double RAND(), RAND64(),
   jusqu'à obtenir r>=m. On remarque que si n>=k, alors n%k<n/2, et
-  bien sûr n%k<k. Donc m<2^61 et il y a un peu moins d'une chance sur
+  bien sûr n%k<k. Donc m<2^63 et il y a un peu moins d'une chance sur
   2 d'avoir r<m. Donc en moyenne il y a un seul rejet.
 
   Bien sûr, si k est une puissance de deux constante assez petite,
-  alors RAND62()&(k-1) fonctionne aussi. Par exemple random()&3 est
+  alors RAND64()&(k-1) fonctionne aussi. Par exemple RAND()&3 est
   comme randomu(4). La fonction étant inline, le compilateur devrait
   l'optimiser par lui-même, en supprimant éventuellement les if et le
   while.
 */
 {
-  int64_t const twoPow62 = (int64_t)1 << 62; // 2^62 = 18446744071562067968 ou 0x4000000000000000
   if (k <= 1) return 0;
-  else if (k > twoPow62) return RAND62();
-  int64_t const m = twoPow62 % k;
-  int64_t r; // m < min(k,n/2) < 2^62
-  do r = RAND62(); while (r < m); // r = random() uniforme sur 62 bits
+  uint64_t const m = -k % k;
+  uint64_t r; // m < min(k,n/2) < 2^64
+  do r = RAND64(); while (r < m); // r = RAND() uniforme sur 64 bits
   return r % k;
 }
 

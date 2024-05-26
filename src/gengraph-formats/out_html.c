@@ -1,6 +1,7 @@
 #include "internal.h"
 #include "color.h"
 #include <gengraph/xy.h>
+#include <gengraph/util/misc.h>
 #include <gengraph-cli/settings.h>
 #include <gengraph-cli/util.h>
 
@@ -100,7 +101,7 @@ void OutHtmlEnd(query* Q)
   }
   out("  interaction: { hover: true, multiselect: true, selectable: true },\n");
   out("  manipulation: { enabled: true },\n"); // pour l'edition
-  out("  layout: { randomSeed: %u },\n",SETT.seed); // pour un dessin dépendant de la seed de gengraph
+  out("  layout: { randomSeed: %u },\n",(unsigned)RAND()); // pour un dessin dépendant de la seed de gengraph
   out("  nodes: {\n");
   out("    shape: '%s',\n",(FORMAT.label>0)?"ellipse":"dot");
   out("    size: %lf,\n",OUT.vSize);

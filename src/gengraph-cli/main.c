@@ -13,6 +13,8 @@
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-formats/format.h>
 
+#include <pcg_variants.h>
+
 
 query_stack QSTACK = {};
 
@@ -44,8 +46,7 @@ int main(int argc, cstring argv[])
 
   TopChrono(0); // initialise tous les chronomètres internes
 
-  SETT.seed = arc4random() & 0xFFFF; // initialisation vraiment aléatoire sur 16 bits
-  srandom(SETT.seed); // graine sur 16 bits (plus facile à recopier à la main)
+  pcg32_srandom((uint64_t)arc4random() << 32 | arc4random(), 0); // initialisation vraiment aléatoire sur 64 bits
 
   { // on initialise la pile avec un graphe vide, pour l'accès à l'aide (utiliser ce graphe est une erreur)
     query * Q = new_query();
@@ -62,11 +63,14 @@ int main(int argc, cstring argv[])
   // on affiche sur la sortie standard ce qui reste
   GuessFormat("-");
   if (QSTACK.cur == 1) {
+    // Graphe seul
     ExecQuery(QSTACK.stack[QSTACK.cur]);
   } else if (FORMAT.format == GG_F_SIMPLE) {
+    // Groupe de graphes au format simple
     QSTACK.grpCur = 0;
     ExecQueriesGroup();
   } else {
+    // Groupe de graphes dans un autre format
     for (int i = 1; i <= QSTACK.cur; ++i) {
       if (i > 1) printf("\n");
       ExecQuery(QSTACK.stack[i]);

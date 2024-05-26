@@ -39,7 +39,7 @@
 routing_scenario SCENARIO;
 
 
-void RS_Start(cstring nom, cstring type, graph* G)
+void RS_Start(cstring nom, cstring type, graph *G, query const *Q)
 /*
   Partie commune à tous les schémas de routage.
   - nom: est le nom du schéma
@@ -53,7 +53,7 @@ void RS_Start(cstring nom, cstring type, graph* G)
   printf("- type: %s\n",type);
   printf("- command: %s\n",GetInvocationCmd().s);
   printf("- date: %s\n",CurDateTimeStr());
-  printf("- seed: %u\n",SETT.seed);
+  printf("- seed: %" PRIu64 "\n",Q->seed);
   printf("- time for loading/generating the graph: %s\n",TopChrono(1));
   if(CountEdges(G)<1) FatalError(GGERR_NO_EDGE_IN_GRAPH); // il faut au moins 1 arête
   param_dfs *X=dfs(G,0,NULL);
@@ -448,8 +448,8 @@ int hash_mix(int u)
   static unsigned A,B;
 
   if(u<0){
-    A=random();
-    B=random();
+    A=RAND();
+    B=RAND();
     return -1;
   }
 

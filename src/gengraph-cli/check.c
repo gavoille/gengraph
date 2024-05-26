@@ -356,7 +356,7 @@ void Check(query const* Q)
 
   case CHECK_INFO:{
     printf("- command: %s\n",GetInvocationCmd().s);
-    printf("- seed: %'u\n",Q->seed);
+    printf("- seed: %'" PRIu64 "\n",Q->seed);
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
     graph_info info=GraphMainInfo(GRAPH.GF);
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));
@@ -384,7 +384,7 @@ void Check(query const* Q)
   #define RS_L_FP  "labeled, fixed-port model"
 
   case CHECK_RS_CLUSTER:{
-    RS_Start("cluster",RS_NI_FP,GRAPH.GF);
+    RS_Start("cluster",RS_NI_FP,GRAPH.GF,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -405,7 +405,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_RS_DCR:{
-    RS_Start("dcr",RS_NI_FP,GRAPH.GF);
+    RS_Start("dcr",RS_NI_FP,GRAPH.GF,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -426,7 +426,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_RS_AGMNT:{
-    RS_Start("agmnt",RS_NI_FP,GRAPH.GF);
+    RS_Start("agmnt",RS_NI_FP,GRAPH.GF,Q);
 
     // paramètre
     CHECK.variant |= 4; // bit-2 à 1 ssi AGMNT
@@ -447,7 +447,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_RS_TZRPLG:{
-    RS_Start("tz rplg",RS_L_FP,GRAPH.GF);
+    RS_Start("tz rplg",RS_L_FP,GRAPH.GF,Q);
 
     // paramètre
     double t=CHECK.param.d[0]; // t=paramètre (exposant du RPLG)
@@ -466,7 +466,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_RS_BC:{
-    RS_Start("bc",RS_L_FP,GRAPH.GF);
+    RS_Start("bc",RS_L_FP,GRAPH.GF,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -484,7 +484,7 @@ void Check(query const* Q)
   }break;
 
   case CHECK_RS_HDLBR:{
-    RS_Start("hdlbr",RS_NI_FP,GRAPH.GF);
+    RS_Start("hdlbr",RS_NI_FP,GRAPH.GF,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre

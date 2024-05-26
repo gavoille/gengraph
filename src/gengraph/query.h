@@ -34,7 +34,7 @@ struct query {
 
   // informations accessoires, pour l'interface
   cstring gName; // nom du graphe donné sur la ligne de commande
-  unsigned seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
+  uint64_t seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
 
   // pour identifier la requête au sein de la pile
   int id;

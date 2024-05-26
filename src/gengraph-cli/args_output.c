@@ -185,6 +185,9 @@ void ExecQueriesGroup(void)
     int id = QSTACK.stack[QSTACK.cur]->id;
     if (0 <= id && id < nbQ) usedIds[id] = true;
   }
+  if (FORMAT.file == NULL) {
+    FORMAT.file = stdout;
+  }
   int id = 0;
   for (QSTACK.cur = firstQ; QSTACK.cur < firstQ + nbQ; ++QSTACK.cur) {
     if (QSTACK.cur > firstQ) {

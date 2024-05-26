@@ -1,4 +1,5 @@
 #include "common.h"
+#include "../util/misc.h"
 #include "../algos/algos.h"
 
 
@@ -29,7 +30,7 @@ int op_del_e(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    INIT_OPTIM(.threshold = (long)(Q->param.d[0] * (RAND_MAX + 1.)), .lastI = -1);
+    INIT_OPTIM(.threshold = (long)(Q->param.d[0] * (UINT32_MAX + 1.)), .lastI = -1);
     break;
 
   case QUERY_ADJ: {
@@ -39,7 +40,7 @@ int op_del_e(query * Q)
     }
     optim->lastI = Q->i, optim->lastJ = Q->j;
     opaux_unary_samev(Q);
-    RET_a(Q->a && random() >= optim->threshold);
+    RET_a(Q->a && RAND() >= optim->threshold);
   }
 
   case QUERY_GRAPH: {
@@ -54,7 +55,7 @@ int op_del_e(query * Q)
       ALLOC(G->L[i], subG->d[i]);
       G->d[i] = 0;
       for (int a = 0; a < subG->d[i]; ++a) {
-        if (random() >= optim->threshold) {
+        if (RAND() >= optim->threshold) {
           AddArc(G, i, subG->L[i][a]);
         }
       }
@@ -80,10 +81,10 @@ int op_del_v(query * Q)
     double p = Q->param.d[0];
     NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
     if (p >= 0) {
-      long const thresh = p * (RAND_MAX + 1.);
+      long const thresh = p * (UINT32_MAX + 1.);
       int i, j = 0;
       for (i = 0; i < subQ->n; ++i) {
-        if (random() >= thresh) {
+        if (RAND() >= thresh) {
           vAssoc[j] = i;
           ++j;
         }

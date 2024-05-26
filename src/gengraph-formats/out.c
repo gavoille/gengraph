@@ -42,7 +42,7 @@ void Header(query * Q, int flags)
   // affichage de la date, nom du graphe, ligne de commande et de n
   if (flags & HEADER_BASE) {
     out("//\n");
-    out("// %s - seed=%u\n", CurDateTimeStr(), Q->seed);
+    out("// %s - seed=%" PRIu64 "\n", CurDateTimeStr(), Q->seed);
     out("// %s\n", GetInvocationCmd().s);
     out("// n=%d", GRAPH.NF);
   }
@@ -93,7 +93,7 @@ string FormatCaption(query * Q, cstring caption)
     for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
       // Remplace les occurrences de %SEED par la graine
       if (has_prefix(capPtr, "%SEED")) {
-        bufPtr += sprintf(bufPtr, "%u", Q->seed);
+        bufPtr += sprintf(bufPtr, "%" PRIu64, Q->seed);
         capPtr += 4;
       } else {
         *bufPtr = *capPtr;

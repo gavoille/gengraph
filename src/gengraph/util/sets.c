@@ -392,10 +392,10 @@ int* RandomIntPartition(int* S, int n)
   c'est bien plus compliqué. En fait, l'algorithme pourrait être
   accéléré car, avec grande probabilité (cf. Erdos-Lehner 1941), la
   plus grande part est proche de 2c*√n*log(n) où c=𝜋/√6 et donc Z_i=0
-  lorsque i>>√n*log(n). Donc on pourrait utiliser un seul random()
+  lorsque i>>√n*log(n). Donc on pourrait utiliser un seul RAND()
   pour déterminer à partir de quelle valeur de i on met tous les
   Z_i=0. Il est montré dans [AD15, pp. 22] qu'il est possible de faire
-  O(√n) appels à random() pour générer tous les Z_i.
+  O(√n) appels à RAND() pour générer tous les Z_i.
 
   Une méthode qui génère aussi une partition aléatoire, mais pas
   uniformément, consiste à tirer un tableau S aléatoire de taille n

@@ -5,6 +5,9 @@
 #include "exploration.h"
 
 
+typedef struct query query;
+
+
 // scénario pour l'option "-check routing"
 typedef struct {
   int mode,u,v,dist;
@@ -107,7 +110,7 @@ enum {
 };
 
 
-void RS_Start(cstring nom, cstring type, graph* G);
+void RS_Start(cstring nom, cstring type, graph *G, query const *Q);
 
 void free_rs_cluster_tables(rs_cluster_tables *X);
 void free_rs_dcr_tables(rs_dcr_tables *X);

@@ -180,7 +180,7 @@ void ParseTestArgs(void)
   TEST_CONF(random, (), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
-      NALLOCO(long, thresh, (long)(p * (RAND_MAX + 1.) - 1.));
+      NALLOCO(long, thresh, (long)(p * (UINT32_MAX + 1.) - 1.));
       ASSIGN_DATA(test, thresh, &free);
     })
   TEST_CONF(prop, (PARAMS_INTSEL), {

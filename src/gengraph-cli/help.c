@@ -34,6 +34,7 @@ static cmd_string GetFilePath(cstring filename, cstring folder)
 }
 
 cmd_string PathToUrl(cstring path)
+/* Transforme un chemin en URL commençant par file://. */
 {
   cstring wd = getenv("PWD");
   cmd_string url;

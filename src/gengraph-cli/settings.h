@@ -14,7 +14,6 @@ typedef struct {
   int curTest;      // indice du dernier test défini
 
   // autre
-  unsigned seed; // dernière graine du générateur d'aléatoire (soit la première, soit définie avec -seed)
   bool htmlHelp; // aide HTML activée avec -html
 } settings;
 
