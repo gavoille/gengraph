@@ -588,3 +588,5 @@ HISTORIQUE
 
    v6.1, janvier 2024 :
       • Nouvelle variante pour ''tree_part'' : ``-variant 2``.
+      • L'option ``-seed`` devient [[``-main-seed``]]. Ajout des options
+        [[``-seed``]] et [[``-print-seeds``]].

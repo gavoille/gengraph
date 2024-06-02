@@ -46,7 +46,8 @@ int main(int argc, cstring argv[])
 
   TopChrono(0); // initialise tous les chronomètres internes
 
-  pcg32_srandom((uint64_t)arc4random() << 32 | arc4random(), 0); // initialisation vraiment aléatoire sur 64 bits
+  SETT.seed = (uint64_t)arc4random() << 32 | arc4random(); // initialisation vraiment aléatoire sur 64 bits
+  pcg32_srandom(SETT.seed, 0);
 
   { // on initialise la pile avec un graphe vide, pour l'accès à l'aide (utiliser ce graphe est une erreur)
     query * Q = new_query();
@@ -55,7 +56,7 @@ int main(int argc, cstring argv[])
     Q->genProd = 0;
     QSTACK.stack[0] = Q;
     QSTACK.grpSeps[0] = 1; // sentinelle jamais modifiée
-    // cur = grpCur = 0
+    // QSTACK.cur = QSTACK.grpCur = 0
   }
 
   ParseArgs(1, ARGS.argc);

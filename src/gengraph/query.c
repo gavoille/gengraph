@@ -12,6 +12,7 @@ query * new_query(void)
     .i = -1, .j = -1,
     .n = -1, .a = -1,
   });
+  pcg32_srandom_r(&Q->rng, Q->seed, 0);
   return Q;
 }
 

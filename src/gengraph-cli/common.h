@@ -18,7 +18,7 @@ typedef struct query query;
 
 typedef struct {
   query * stack[Q_STACK_LEN]; // pile des graphes (ou des requêtes de graphes)
-  int cur; // numéro de l'élément actuel (= taille de la pile)
+  int cur; // numéro de l'élément actuel (= taille de la pile, car zéro n'est pas utilisé)
 
   int grpSeps[Q_STACK_LEN]; // pile des positions des séparateurs de groupes de graphes
   int grpCur; // numéro du groupe en cours (= nombre de groupes dans la pile)

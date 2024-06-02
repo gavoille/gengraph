@@ -34,10 +34,9 @@ struct query {
 
   // informations accessoires, pour l'interface
   cstring gName; // nom du graphe donné sur la ligne de commande
-  uint64_t seed; // valeur SEED au moment où le graphe est initialisé par QUERY_INIT
 
   // pour identifier la requête au sein de la pile
-  int id;
+  int id; // négatif si aucun
   bool isGroup; // vrai si adj n'est pas une fonction d'adjacence mais génère un groupe de graphes
 
   // utilisé par les fonctions d'adjacence et le générateur
@@ -55,6 +54,8 @@ struct query {
   double redirect; // proba de rediriger une arête
 
   // utilisé seulement par les fonctions d'adjacence
+  pcg32_random_t rng; // générateur de nombres aléatoires
+  uint64_t seed; // graine utilisée (définie à la création ou via -seed)
   struct {
     int * i; size_t iLen; // paramètres entiers du graphe et leur nombre
     double * d; size_t dLen; // paramètres flottants du graphe et leur nombre

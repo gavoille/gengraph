@@ -28,6 +28,25 @@ int GetLabelPos(cstring label)
 }
 
 
+uint64_t GetNewSeed(cstring seedAsStr)
+{
+  if (strcmp(seedAsStr, "-") == 0) {
+    return (uint64_t)arc4random() << 32 | arc4random();
+  }
+  int64_t value = 0;
+  sscanf(seedAsStr, "%" SCNd64, &value);
+  if (value < 0) {
+    uint64_t seed = (uint64_t)arc4random() << 32 | arc4random();
+    if (value > -64) {
+      seed &= UINT64_MAX >> (64 + value);
+    }
+    return seed;
+  } else {
+    return value;
+  }
+}
+
+
 bool ParseMiscOptions(void)
 /* Options qui ne modifient aucune requête. */
 {
@@ -78,25 +97,16 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-pause") {
     scanf("%*[^\n]");
     scanf("%*1[\n]");
+  } CASE_ARG("-print-seeds") {
+    printf("Main seed: %" PRIu64 "\n", SETT.seed);
+    if (QSTACK.cur > 0) {
+      printf("Query seed: %" PRIu64 "\n", QSTACK.stack[QSTACK.cur]->seed);
+    }
 
   // Réglages pour la génération des graphes
-  } CASE_ARG("-seed") {
-    uint64_t seed;
-    if (strcmp(NextArg("s"), "-") == 0) {
-      seed = (uint64_t)arc4random() << 32 | arc4random();
-    } else {
-      --ARGS.argi;
-      int64_t value; NextArg("s", "%" SCNd64, &value);
-      if (seed < 0) {
-        seed = (uint64_t)arc4random() << 32 | arc4random();
-        if (-seed < 64) {
-          seed &= UINT64_MAX >> (64 + value);
-        }
-      } else {
-        seed = value;
-      }
-    }
-    pcg32_srandom(seed, 0);
+  } CASE_ARG("-main-seed") {
+    SETT.seed = GetNewSeed(NextArg("s"));
+    pcg32_srandom(SETT.seed, 0);
   } CASE_ARG("-xy-as-default") {
     if (QSTACK.stack[QSTACK.cur]->xy == NULL) {
       free(QSTACK.stack[0]->xy), QSTACK.stack[0]->xy = NULL;
@@ -140,6 +150,9 @@ bool ParseQueryMiscOptions(query * Q)
   // Génération
   } CASE_ARG("-fast") {
     Q->genMode = GENMODE_LIST;
+  } CASE_ARG("-seed") {
+    Q->seed = GetNewSeed(NextArg("s"));
+    pcg32_srandom_r(&Q->rng, Q->seed, 0);
 
   // Opérations obsolètes (invalides en mode initialisation seulement)
   } CASE_ARG("-loop") {

@@ -149,17 +149,6 @@ void ParseXYArgs(query * Q)
     free(Q->xy), Q->xy = NULL;
   }
 
-  // Options obsolètes, relayées à -view
-  CASE_ARG("vsize") {
-    NextArg("f", "%lf", &VIEW.vSize);
-  } CASE_ARG("zero") {
-    VIEW.zero = !VIEW.zero;
-  } CASE_ARG("border") {
-    VIEW.border = !VIEW.border;
-  } CASE_ARG("grid") {
-    NextArg("p", "%d", &VIEW.grid);
-  }
-
   else {
     FatalError(GGERR_UNKNOWN_SUBOPTION, "-xy", ARGS.cur); // l'option après -xy n'a pas été trouvée
   }

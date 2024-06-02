@@ -543,10 +543,6 @@ OPTIONS
 
          Ex : gengraph ''path'' 20 **-xy unique** [[-visu]]
 
-         Avant GenGraph v6.0, les options de [[``-view``]] étaient des
-         options de ``-xy``. Il demeure possible de les invoquer avec
-         ``-xy`` au lieu de ``-view`` pour la rétrocompatibilité.
-
 ....     ``-xy load <fichier>``
 
             Charge les positions à partir du fichier ``fichier``, ou de
@@ -818,14 +814,14 @@ OPTIONS
 
          Avec ``-genc``, le graphe produit est mis en mode « initialisation
          seulement », comme avec ''loadc''. Cela permet par la suite de
-         lancer un algorithme dessus avec [[``-check``]], [[``-prop``]] ou
-         [[``-test``]], sans repasser par la phase de génération du graphe.
-         Certaines options (entre autres [[``-not``]], [[``-permute``]],
-         [[``-dele``]], [[``-delv``]]) sont alors indisponibles pour le
-         graphe. Cependant, s'il est consommé par une instruction de rendu
-         (telle que [[``-output``]]), y compris la fin du programme, alors
-         le mode « génération par liste » est activé (comme avec ``-gen
-         [[-fast]]``).
+         lancer un algorithme dessus avec [[``-op``]], [[``-check``]],
+         [[``-prop``]] ou [[``-test``]], sans repasser par la phase de
+         génération du graphe. Certaines options (entre autres [[``-not``]],
+         [[``-permute``]], [[``-dele``]], [[``-delv``]]) sont alors
+         indisponibles pour le graphe. Cependant, s'il est consommé par
+         une instruction de rendu (telle que [[``-output``]]), y compris la
+         fin du programme, alors le mode « génération par liste » est activé
+         (comme avec ``-gen [[-fast]]``).
 
          ``-gen`` peut être appliqué sur un graphe en mode
          « initialisation seulement » pour permettre à celui-ci d'être
@@ -873,6 +869,25 @@ OPTIONS
          mais alors il est impossible de les distinguer, ou bien le
          graphe le plus proche du sommet de la pile masque les autres.
 
+....  ``-seed <s>``
+
+         Initialiser le générateur d'aléatoire de la requête avec la
+         graine ``s``, qui doit être un nombre entier positif sur
+         63 bits. Cela donne les possibilités de retrouver une suite
+         aléatoire et d'avoir encore plus de séquences aléatoires.
+
+         Si cette option n'est pas utilisée, le générateur est initialisé
+         avec une graine aléatoire produite par la technologie
+         ``arc4random``, en ne gardant que les 16 derniers bits afin
+         d'obtenir une valeur (toujours inférieure à 65536) facile à
+         recopier. Cette graine peut être affichée avec les options
+         [[``-header``]] et [[``-caption``]].
+
+         Si ``s`` est négatif, alors une graine aléatoire est générée à
+         l'aide d'``arc4random``, et au maximum |s| bits de cette graine
+         sont conservés. Si ``s`` vaut seulement ``-``, tous les bits
+         sont conservés.
+
 ....  ``-discard``
 
          Supprime le graphe au sommet de la pile.
@@ -880,13 +895,6 @@ OPTIONS
 ....  ``-dup``
 
          Duplique le graphe au sommet de la pile.
-
-         NB : le graphe n'étant le plus souvent pas encore généré, c'est
-         généralement juste une requête qui est dupliquée. Les graphes
-         finaux peuvent être différents selon la génération aléatoire.
-         L'utilisation de l'option [[``-seed``]] au moment de la
-         génération, ou de l'option [[``-gen``]] avant ``-dup``, peuvent
-         permettre d'éviter cette différence.
 
 ....  ``-output <fichier>``
 
@@ -981,12 +989,6 @@ OPTIONS
          avec [[``-prop``]]. Au sommet de la pile se trouvera le graphe
          ayant la plus grande valeur (``-sort``) ou la plus petite
          (``-sort-inv``).
-
-         ``[[-prop stack]] -sort-inv`` permet de renverser la pile.
-         Cependant, n'oubliez pas que ``-prop stack`` n'implique pas
-         [[``-gen``]]. Ainsi, par exemple, il est inutile de renverser
-         une dizaine de graphes ''random'' utilisant tous les mêmes
-         valeurs de paramètres si on ne les a pas générés au préalable.
 
 ....  ``-output-union-d <fichier>``
 
@@ -1589,7 +1591,7 @@ OPTIONS
             être connexe et comporter au moins une arête, propriétés qui
             sont toujours testées.
 
-            Ex : gengraph ''rplg'' 200 2.3 [[-gen]] [[-op maincc]] [[-permute]] **-check routing scenario all cluster -1**
+            Ex : gengraph ''rplg'' 200 2.3 [[-op maincc]] [[-permute]] **-check routing scenario all cluster -1**
 
             L'option ``nomem`` après ``scenario`` permet d'optimiser la
             mémoire en ne stockant pas les distances calculées pour
@@ -1806,18 +1808,15 @@ OPTIONS
       servent à paramétrer le comportement des options s'appliquant aux
       requêtes.
 
-....  ``-seed <s>``
+....  ``-main-seed <s>``
 
-         Réinitialiser le générateur d'aléatoire avec la graine ``s``,
-         qui doit être un nombre entier positif. Cela donne la
-         possibilité de retrouver une suite aléatoire.
+         Réinitialiser le générateur d'aléatoire principal avec la graine
+         ``s``, qui doit être un nombre entier positif sur 63 bits. Cela
+         donne la possibilité de retrouver une suite aléatoire.
 
          Au lancement, GenGraph initialise son générateur avec une graine
-         aléatoire produite par la technologie ``arc4random``, en ne
-         gardant que les 16 derniers bits afin d'obtenir une valeur
-         (toujours inférieure à 65536) facile à recopier. Cette graine
-         peut être affichée avec les options [[``-header``]] et
-         [[``-caption``]].
+         aléatoire produite par la technologie ``arc4random``. Cette
+         graine peut être affichée avec [[``-print-seeds``]].
 
          Si ``s`` est négatif, alors une graine aléatoire est générée à
          l'aide d'``arc4random``, et au maximum |s| bits de cette graine
@@ -1904,9 +1903,8 @@ OPTIONS
          Certaines propriétés requièrent que le graphe soit chargé en
          mémoire pour être calculées, auquel cas la génération du graphe
          est implicitement déclenchée, comme avec [[``-genc``]]. Le graphe
-         est alors placé en mode « initialisation seulement », ce qui
-         empêche de lui appliquer la plupart des options, à moins de lui
-         appliquer l'option ``-gen``.
+         est alors placé en mode « initialisation seulement » (voir
+         [[``-fast``]]).
 
 ....     ``-prop prop``
 
@@ -2656,6 +2654,11 @@ OPTIONS
          Remet à zéro le chronomètre interne, dont la valeur peut être
          affichée avec l'option [[``-chrono``]].
 
+....  ``-print-seeds``
+
+         Affiche la graine du générateur d'aléatoire principal, ainsi que
+         celle de la requête au sommet de la pile s'il y en a une.
+
 
 GRAPHES
 
@@ -2671,9 +2674,6 @@ GRAPHES
 
       Les [[GRAPHES ORIENTÉS]] quant à eux activent tous l'option
       [[``-directed``]].
-
-      Les [[GRAPHES OPÉRATIONS]] sont des graphes construits à partir de
-      graphes existants.
 
    GRAPHES DE BASE
 
@@ -4065,8 +4065,8 @@ GRAPHES
          pas forcément planaire. L'option [[``-directed``]] permet
          d'obtenir une 2-orientation et une 4-orientation pour le dual.
 
-         Ex : gengraph [[-seed]] 0 ''wpsl'' 100 400 500 [[-dot scale]] auto [[-visu]]
-              gengraph -seed 0 ''wpsld'' 100 400 500 -dot scale auto -visu
+         Ex : gengraph ''wpsl'' 100 400 500 [[-seed]] 0 [[-dot scale]] auto [[-visu]]
+              gengraph ''wpsld'' 100 400 500 -seed 0 -dot scale auto -visu
               gengraph ''wpsl'' 2500 70000 70000 -dot scale auto -visu
               gengraph ''wpsl'' 2 10 10 -dot scale auto [[-xy grid]] 10 -visu
 
