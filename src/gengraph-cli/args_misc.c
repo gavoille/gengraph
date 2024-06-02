@@ -4,6 +4,8 @@
 #include <gengraph/xy.h>
 #include <clih/clih.h>
 
+#include <pcg_variants.h>
+
 
 int GetLabelPos(cstring label)
 /*
@@ -87,14 +89,14 @@ bool ParseMiscOptions(void)
       int64_t value; NextArg("s", "%" SCNd64, &value);
       if (seed < 0) {
         seed = (uint64_t)arc4random() << 32 | arc4random();
-        if (-seed < maxBits) {
+        if (-seed < 64) {
           seed &= UINT64_MAX >> (64 + value);
         }
       } else {
         seed = value;
       }
     }
-    pcg32_srandom(seed);
+    pcg32_srandom(seed, 0);
   } CASE_ARG("-xy-as-default") {
     if (QSTACK.stack[QSTACK.cur]->xy == NULL) {
       free(QSTACK.stack[0]->xy), QSTACK.stack[0]->xy = NULL;
