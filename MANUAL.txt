@@ -1071,15 +1071,25 @@ OPTIONS
 
             « wl » dans le nom signifie « with loops ».
 
+....     ``-op loop``
+
+            Ajout de boucles sur tous les sommets qui n'en avaient pas
+            encore. Notez qu'il demeure nécessaire d'utiliser ``[[-loop]]
+            1`` avec les graphes non orientés.
+
+....     ``-op noloop``
+
+            Suppression des boucles.
+
 ....     ``-op del-e <p>``
 
-            Suppression de chaque arête avec une probabilité p.
+            Suppression de chaque arête avec une probabilité ``p``.
 
 ....     ``-op del-v <p>``
 
-            Suppression de chaque sommet avec une probabilité p, ou de −p
-            sommets si p est un entier négatif. Les arêtes incidentes aux
-            sommets supprimés sont également supprimées.
+            Suppression de chaque sommet avec une probabilité ``p``, ou
+            de −``p`` sommets si ``p`` est un entier négatif. Les arêtes
+            incidentes aux sommets supprimés sont également supprimées.
 
             En mode de génération par matrice (non [[``-fast``]]), les tests
             concernant les sommets supprimés ne sont alors pas effectués, ce

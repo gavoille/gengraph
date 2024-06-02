@@ -687,6 +687,8 @@ query * ParseOperationArgs(void)
   #define GRAPH_FCT(adjFct) op_##adjFct
   GRAPH_CONF(not, (.nbQueries = 1))
   GRAPH_ALIAS(not-wl, not_wl, (.nbQueries = 1))
+  GRAPH_CONF(loop, (.nbQueries = 1))
+  GRAPH_CONF(noloop, (.nbQueries = 1))
   GRAPH_ALIAS(del-e, del_e, (.nbQueries = 1, D_PARAMS(0.)), {
       NextArg("p", "%lf", &Q->param.d[0]);
       CheckProba(Q->param.d[0]);

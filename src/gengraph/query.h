@@ -4,6 +4,8 @@
 
 #include "graph.h"
 
+#include <pcg_variants.h>
+
 
 // nombre maximum de caractères pour un nom de sommet (y compris le '\0' terminal)
 #define NAMEMAX 256
@@ -18,14 +20,7 @@ typedef struct query_xy query_xy;
 
 typedef int adjacency_t(query * Q);
 
-/*
-  Paramètres et données d'une requête de la pile de requêtes.
-
-  Ailleurs, il y a des paramètres globaux (settings.h), spécifiques à une option
-  (check.h, routing_schemes.h) ou spécifiques à une fonctionnalité
-  (format_color.h, format.h). Pour tout dire, c'est encore un peu le bazar.
-  Mais avec query, au moins, on n'a pas de variable globale.
-*/
+/* Paramètres et données d'une requête de la pile de requêtes. */
 struct query {
   // éléments principaux pour le générateur
   adjacency_t * adj; // fonction d'adjacence
