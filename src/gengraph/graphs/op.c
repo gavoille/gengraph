@@ -21,7 +21,7 @@ int op_not(query * Q)
 }
 
 
-int op_loop_helper(query * Q, bool noloop)
+static int LoopHelper(query * Q, bool noloop)
 {
   switch (Q->code) {
   case QUERY_ADJ:
@@ -60,18 +60,35 @@ int op_loop_helper(query * Q, bool noloop)
 }
 
 int op_loop(query * Q)
-{ return op_loop_helper(Q, false); }
+{ return LoopHelper(Q, false); }
 
 int op_noloop(query * Q)
-{ return op_loop_helper(Q, true); }
+{ return LoopHelper(Q, true); }
 
+
+static bool DelETest(query * Q, int i, int j)
+{
+  struct optim {
+    long threshold;
+    long lastEdge;
+  }; // copie de la structure plus bas
+
+  struct optim * optim = Q->data;
+  int const n = Q->n;
+  if (!Q->directed && i > j) SWAP(i, j);
+  long const curEdge = Q->directed ? i * n + j :
+      n * (n + 1) / 2 - (n - i) * (n - i + 1) / 2 - i + j;
+  RandomChangePos(&Q->rng, Q->seed, optim->lastEdge + 1, curEdge);
+  optim->lastEdge = curEdge;
+  return pcg32_random_r(&Q->rng) >= optim->threshold;
+}
 
 int op_del_e(query * Q)
 {
   struct optim {
     long threshold; // seuil à partir duquel l'arête est conservée
     long lastEdge;  // numéro de la dernière arête calculée
-  };
+  }; // structure copiée ci-dessus
 
   switch (Q->code) {
   case QUERY_INIT:
@@ -79,24 +96,12 @@ int op_del_e(query * Q)
     break;
 
   case QUERY_ADJ: {
-    struct optim * optim = Q->data;
-    int n = Q->n, i = Q->i, j = Q->j;
-    if (i > j) {
-      SWAP(i, j);
-    }
-    long const curEdge = Q->directed ? i * Q->n + j :
-        n * (n + 1) / 2 - (n - i) * (n - i + 1) / 2 - i + j;
-    RandomChangePos(&Q->rng, Q->seed, optim->lastEdge + 1, curEdge);
-    optim->lastEdge = curEdge;
     opaux_unary_samev(Q);
-    uint32_t r = pcg32_random_r(&Q->rng);
-    printf("%d %d %ld %u %d\n", i, j, curEdge, r, r >= optim->threshold);
-    RET_a(Q->a && r >= optim->threshold);
+    RET_a(DelETest(Q, Q->i, Q->j) && Q->a);
   }
 
   case QUERY_GRAPH: {
     if (opaux(Q) != 0) return 1;
-    struct optim * optim = Q->data;
     graph * subG = Q->param.Q[0]->G,
       * G = new_graph(subG->n);
     if (Q->directed && subG->sym) {
@@ -107,8 +112,9 @@ int op_del_e(query * Q)
       ALLOC(G->L[i], subG->d[i]);
       G->d[i] = 0;
       for (int a = 0; a < subG->d[i]; ++a) {
-        if (pcg32_random_r(&Q->rng) >= optim->threshold) {
-          AddArc(G, i, subG->L[i][a]);
+        int j = subG->L[i][a];
+        if (DelETest(Q, i, j)) {
+          AddArc(G, i, j);
         }
       }
       REALLOC(G->L[i], G->d[i]);
