@@ -64,7 +64,7 @@ void RS_Start(cstring nom, cstring type, graph *G, query const *Q)
   graph_info info=GraphMainInfo(G);
   printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
   printf("- #nodes: %d\n",G->n);
-  printf("- #edges: %d\n",G->m); // G->m est a jour
+  printf("- #edges: %ld\n",G->m); // G->m est a jour
   printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
   if(!info.simpleUndir) FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH); // le graphe doit être simple
   static cstring const hashNames[] =

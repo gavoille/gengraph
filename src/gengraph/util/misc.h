@@ -78,6 +78,24 @@ inline uint64_t randomu(uint64_t k)
 }
 
 
+inline void RandomChangePos(pcg32_random_t * rng, uint64_t seed, uint64_t oldPos, uint64_t newPos)
+/*
+  pcg32_advance_r(rng, newPos - oldPos) prend plus de temps avec un delta
+  négatif, car c'est pour lui un très grand nombre positif. Afin d'accélérer
+  un peu les choses, on préfère repartir depuis l'initialisation si le delta
+  est négatif.
+*/
+{
+  if (oldPos == newPos) {
+  } else if (oldPos < newPos) {
+    pcg32_advance_r(rng, newPos - oldPos);
+  } else {
+    pcg32_srandom_r(rng, 0, seed);
+    pcg32_advance_r(rng, newPos);
+  }
+}
+
+
 inline int lg(unsigned long n)
 /*
   Renvoie le plus petit entier k tel que n < 2^k. Autrement dit k est

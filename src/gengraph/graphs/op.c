@@ -69,29 +69,36 @@ int op_noloop(query * Q)
 int op_del_e(query * Q)
 {
   struct optim {
-    long threshold;
-    int lastI, lastJ;
+    long threshold; // seuil à partir duquel l'arête est conservée
+    long lastEdge;  // numéro de la dernière arête calculée
   };
 
   switch (Q->code) {
   case QUERY_INIT:
-    INIT_OPTIM(.threshold = (long)(Q->param.d[0] * (UINT32_MAX + 1.)), .lastI = -1);
+    INIT_OPTIM(.threshold = (long)(Q->param.d[0] * (UINT32_MAX + 1.)), .lastEdge = -1);
     break;
 
   case QUERY_ADJ: {
     struct optim * optim = Q->data;
-    if (Q->i < optim->lastI || (Q->i == optim->lastI && Q->j <= optim->lastJ)) {
-      FatalError(GGERR_NONORDERED_MATRIX_EXPLORATION, Q->gName);
+    int n = Q->n, i = Q->i, j = Q->j;
+    if (i > j) {
+      SWAP(i, j);
     }
-    optim->lastI = Q->i, optim->lastJ = Q->j;
+    long const curEdge = Q->directed ? i * Q->n + j :
+        n * (n + 1) / 2 - (n - i) * (n - i + 1) / 2 - i + j;
+    RandomChangePos(&Q->rng, Q->seed, optim->lastEdge + 1, curEdge);
+    optim->lastEdge = curEdge;
     opaux_unary_samev(Q);
-    RET_a(Q->a && RAND() >= optim->threshold);
+    uint32_t r = pcg32_random_r(&Q->rng);
+    printf("%d %d %ld %u %d\n", i, j, curEdge, r, r >= optim->threshold);
+    RET_a(Q->a && r >= optim->threshold);
   }
 
   case QUERY_GRAPH: {
     if (opaux(Q) != 0) return 1;
     struct optim * optim = Q->data;
-    graph * subG = Q->param.Q[0]->G, * G = new_graph(subG->n);
+    graph * subG = Q->param.Q[0]->G,
+      * G = new_graph(subG->n);
     if (Q->directed && subG->sym) {
       MakeGraphAsym(subG);
     }
@@ -100,7 +107,7 @@ int op_del_e(query * Q)
       ALLOC(G->L[i], subG->d[i]);
       G->d[i] = 0;
       for (int a = 0; a < subG->d[i]; ++a) {
-        if (RAND() >= optim->threshold) {
+        if (pcg32_random_r(&Q->rng) >= optim->threshold) {
           AddArc(G, i, subG->L[i][a]);
         }
       }

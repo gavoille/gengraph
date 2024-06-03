@@ -39,15 +39,15 @@ int main(int argc, cstring argv[])
   ARGS.argc = argc;
   ARGS.argv = argv;
 
-  SETT.prop = QPROPS[0];
-  SETT.tests[0] = (qtest_t){ "true", &qtest_true };
-
   if (ARGS.argc <= 1) Help();
+
+  SETT.prop = QPROPS[0]; // propriété et test par défaut
+  SETT.tests[0] = (qtest_t){ "true", &qtest_true };
 
   TopChrono(0); // initialise tous les chronomètres internes
 
   SETT.seed = (uint64_t)arc4random() << 32 | arc4random(); // initialisation vraiment aléatoire sur 64 bits
-  pcg32_srandom(SETT.seed, 0);
+  pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence
 
   { // on initialise la pile avec un graphe vide, pour l'accès à l'aide (utiliser ce graphe est une erreur)
     query * Q = new_query();
@@ -59,7 +59,7 @@ int main(int argc, cstring argv[])
     // QSTACK.cur = QSTACK.grpCur = 0
   }
 
-  ParseArgs(1, ARGS.argc);
+  ParseArgs(1, ARGS.argc); // tout se passe >>ici<<
 
   // on affiche sur la sortie standard ce qui reste
   GuessFormat("-");

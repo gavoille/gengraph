@@ -20,7 +20,8 @@ typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un l
 typedef struct graph graph;
 struct graph {
   int n;      // nb de sommets, <0 si non défini
-  int m;      // nb d'arêtes (calculé à quelques endroits), <0 si non défini
+  long m;     // nb d'arêtes (calculé à quelques endroits), <0 si non défini ;
+              // le type long devrait être utilisé partout pour les nombres d'arêtes
   int *d;     // d[u]=degré du sommet u
   int **L;    // L[u][i]=i-ème voisin du sommet u, i=0...d[u]-1
   bool sort;  // vrai ssi les listes d'adjacence sont triées

@@ -106,7 +106,7 @@ bool ParseMiscOptions(void)
   // Réglages pour la génération des graphes
   } CASE_ARG("-main-seed") {
     SETT.seed = GetNewSeed(NextArg("s"));
-    pcg32_srandom(SETT.seed, 0);
+    pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence
   } CASE_ARG("-xy-as-default") {
     if (QSTACK.stack[QSTACK.cur]->xy == NULL) {
       free(QSTACK.stack[0]->xy), QSTACK.stack[0]->xy = NULL;
@@ -152,7 +152,7 @@ bool ParseQueryMiscOptions(query * Q)
     Q->genMode = GENMODE_LIST;
   } CASE_ARG("-seed") {
     Q->seed = GetNewSeed(NextArg("s"));
-    pcg32_srandom_r(&Q->rng, Q->seed, 0);
+    pcg32_srandom_r(&Q->rng, 0, Q->seed); // arguments : position dans la séquence aléatoire, numéro de séquence
 
   // Opérations obsolètes (invalides en mode initialisation seulement)
   } CASE_ARG("-loop") {
