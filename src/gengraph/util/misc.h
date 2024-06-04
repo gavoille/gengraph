@@ -32,19 +32,15 @@ typedef uint32_t bits_t;
 
 
 #define RAND()       pcg32_random()
-#define RAND01()     ((double)pcg32_random() / UINT32_MAX) // réel aléatoire dans [0 ; 1]
-#define RAND64()     (pcg32_random() * ((uint64_t)UINT32_MAX + 1) + pcg32_random()) // entier aléatoire sur 64 bits
+#define RAND01()     ((double)pcg32_random() / UINT32_MAX) // réel aléatoire dans [0, 1]
+#define RAND64()     ((uint64_t)pcg32_random() << 32 | pcg32_random()) // entier aléatoire sur 64 bits
 #define RANDbit()    (pcg32_random() & 1) // bit aléatoire
 
-
-// codes pour Dyck()
-enum {
-  DYCK_BINOM,
-  DYCK_WALK,
-  DYCK_WORD,
-  DYCK_TREE,
-  DYCK_KTREE,
-};
+// les mêmes, réentrantes
+#define RAND_r(rng)       pcg32_random_r(rng)
+#define RAND01_r(rng)     ((double)pcg32_random_r(rng) / UINT32_MAX)
+#define RAND64_r(rng)     ((uint64_t)pcg32_random_r(rng) << 32 | pcg32_random_r(rng))
+#define RANDbit_r(rng)    (pcg32_random_r(rng) & 1)
 
 
 inline uint64_t randomu(uint64_t k)
@@ -74,6 +70,16 @@ inline uint64_t randomu(uint64_t k)
   uint64_t const m = -k % k;
   uint64_t r; // m < min(k,n/2) < 2^64
   do r = RAND64(); while (r < m); // r = RAND() uniforme sur 64 bits
+  return r % k;
+}
+
+inline uint64_t randomu_r(pcg32_random_t * rng, uint64_t k)
+/* Comme randomu(k), mais avec un générateur passé en paramètre. */
+{
+  if (k <= 1) return 0;
+  uint64_t const m = -k % k;
+  uint64_t r; // m < min(k,n/2) < 2^64
+  do r = RAND64_r(rng); while (r < m); // r = RAND() uniforme sur 64 bits
   return r % k;
 }
 
@@ -163,6 +169,15 @@ inline void UF_Union(int x, int y, int* parent, int* height)
 
 cstring CurDateTimeStr(void);
 
+
+// codes pour Dyck()
+enum {
+  DYCK_BINOM,
+  DYCK_WALK,
+  DYCK_WORD,
+  DYCK_TREE,
+  DYCK_KTREE,
+};
 
 int* Dyck(int* R, int n, int k, int code);
 

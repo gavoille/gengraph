@@ -66,10 +66,10 @@ int op_noloop(query * Q)
 { return LoopHelper(Q, true); }
 
 
-static bool DelETest(query * Q, int i, int j)
+static bool DelEKeepEdge(query * Q, int i, int j)
 {
   struct optim {
-    long threshold;
+    uint64_t threshold;
     long lastEdge;
   }; // copie de la structure plus bas
 
@@ -80,24 +80,24 @@ static bool DelETest(query * Q, int i, int j)
       n * (n + 1) / 2 - (n - i) * (n - i + 1) / 2 - i + j;
   RandomChangePos(&Q->rng, Q->seed, optim->lastEdge + 1, curEdge);
   optim->lastEdge = curEdge;
-  return pcg32_random_r(&Q->rng) >= optim->threshold;
+  return RAND_r(&Q->rng) >= optim->threshold;
 }
 
 int op_del_e(query * Q)
 {
   struct optim {
-    long threshold; // seuil à partir duquel l'arête est conservée
-    long lastEdge;  // numéro de la dernière arête calculée
+    uint64_t threshold; // seuil à partir duquel l'arête est conservée
+    long lastEdge;      // numéro de la dernière arête calculée
   }; // structure copiée ci-dessus
 
   switch (Q->code) {
   case QUERY_INIT:
-    INIT_OPTIM(.threshold = (long)(Q->param.d[0] * (UINT32_MAX + 1.)), .lastEdge = -1);
+    INIT_OPTIM(.threshold = Q->param.d[0] * (UINT32_MAX + 1.), .lastEdge = -1);
     break;
 
   case QUERY_ADJ: {
     opaux_unary_samev(Q);
-    RET_a(DelETest(Q, Q->i, Q->j) && Q->a);
+    RET_a(DelEKeepEdge(Q, Q->i, Q->j) && Q->a);
   }
 
   case QUERY_GRAPH: {
@@ -113,7 +113,7 @@ int op_del_e(query * Q)
       G->d[i] = 0;
       for (int a = 0; a < subG->d[i]; ++a) {
         int j = subG->L[i][a];
-        if (DelETest(Q, i, j)) {
+        if (DelEKeepEdge(Q, i, j)) {
           AddArc(G, i, j);
         }
       }
@@ -139,10 +139,10 @@ int op_del_v(query * Q)
     double p = Q->param.d[0];
     NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
     if (p >= 0) {
-      long const thresh = p * (UINT32_MAX + 1.);
+      uint64_t const thresh = p * (UINT32_MAX + 1.);
       int i, j = 0;
       for (i = 0; i < subQ->n; ++i) {
-        if (RAND() >= thresh) {
+        if (pcg32_random_r(&Q->rng) >= thresh) {
           vAssoc[j] = i;
           ++j;
         }
@@ -154,7 +154,7 @@ int op_del_v(query * Q)
         vAssoc[i] = i;
       }
       for (int i = 0; i < r; ++i){
-        int j = randomu(subQ->n - i); // un peu comme Permute()
+        int j = randomu_r(&Q->rng, subQ->n - i); // un peu comme Permute()
         SWAP(vAssoc[subQ->n - 1 - i], vAssoc[j]);
       }
       Q->n = subQ->n - r;
