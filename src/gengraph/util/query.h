@@ -5,6 +5,8 @@
 #include "../query.h"
 
 
+void QueryRandomChangePos(query * Q, int i, int j, long * lastEdge, int nPerEdge);
+
 double Norme_dxy(query_xy const* xy, double dx, double dy);
 double dist_ij(query const* Q);
 

@@ -348,30 +348,36 @@ int rplg(query* Q)
 /*
   Q->param.i[0]=n
   Q->param.d[0]=t
-  Q->param.d[1]=∑_i w_i
-  drep[i]=degré moyen du sommet i = (n/(i+1))^(1/(t-1))
 */
 {
-  switch(Q->code){
+  struct optim {
+    double * drep; // drep[i]=degré moyen du sommet i = (n/(i+1))^(1/(t-1))
+    double sum;    // ∑_i w_i
+    long lastEdge; // numéro de la dernière arête calculée
+  };
 
-  case QUERY_ADJ:{
-    double *drep=Q->data;
-    RET_a( RAND01() < drep[Q->i]*drep[Q->j]/Q->param.d[1] );
+  switch (Q->code) {
+  case QUERY_INIT: {
+    SET_n(Q->param.i[0]);
+    int const t = Q->param.d[0];
+    if (t <= 1) FatalError(GGERR_INVALID_PARAMETER);
+    double const n = Q->n, c = 1. / (t - 1.);
+    double s = 0;
+
+    NALLOC(double, drep, Q->n);
+    for (int k = 0; k < Q->n; ++k) {
+      drep[k] = pow(n / ((double)k + 1.), c);
+      s += drep[k];
+    }
+    
+    INIT_OPTIM(.drep = drep, .sum = s, .lastEdge = -1);
+    return 0;
   }
 
-  case QUERY_INIT:{
-    SET_n(Q->param.i[0]);
-    int const t=Q->param.d[0];
-    if(t<=1) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
-    double const n=Q->n, c=1.0/(t-1.0);
-    double s=0;
-
-    NALLOC(double,drep,Q->n);
-    for(int k=0;k<Q->n;k++) s += (drep[k]=pow(n/((double)k+1.0),c));
-    Q->param.d[1]=s;
-    Q->data=drep;
-
-    return 0;
+  case QUERY_ADJ: {
+    struct optim * optim = Q->data;
+    QueryRandomChangePos(Q, Q->i, Q->j, &optim->lastEdge, 1);
+    RET_a( RAND01_r(&Q->rng) < optim->drep[Q->i] * optim->drep[Q->j] / optim->sum );
   }
   }
 

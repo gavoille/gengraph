@@ -1,6 +1,27 @@
 #include "query.h"
 #include "math.h"
+#include "misc.h"
 #include "../xy.h"
+
+
+void QueryRandomChangePos(query * Q, int i, int j, long * lastEdge, int nPerEdge)
+/*
+  Positionne le générateur de la requête Q pour les valeurs de l'arête (i, j),
+  sachant que la précédente arête générée est *lastEdge et que nPerEdge valeurs
+  sont générées pour une arête.
+
+  Pour calculer le numéro de l'arête (curEdge) dans le cas non orienté, on
+  calcule la taille du triangle de la matrice d'adjacence et on en retire la
+  partie à ne pas compter.
+*/
+{
+  int const n = Q->n;
+  if (!Q->directed && i > j) SWAP(i, j);
+  long const curEdge = Q->directed ? i * n + j :
+      n * (n + 1) / 2 - (n - i) * (n - i + 1) / 2 - i + j;
+  RandomChangePos(&Q->rng, Q->seed, (*lastEdge + 1) * nPerEdge, curEdge * nPerEdge);
+  *lastEdge = curEdge;
+}
 
 
 double Norme_dxy(query_xy const* xy, double dx, double dy)

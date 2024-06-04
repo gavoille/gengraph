@@ -1,5 +1,6 @@
 #include "common.h"
 #include "../util/misc.h"
+#include "../util/query.h"
 #include "../algos/algos.h"
 
 
@@ -66,29 +67,12 @@ int op_noloop(query * Q)
 { return LoopHelper(Q, true); }
 
 
-static bool DelEKeepEdge(query * Q, int i, int j)
-{
-  struct optim {
-    uint64_t threshold;
-    long lastEdge;
-  }; // copie de la structure plus bas
-
-  struct optim * optim = Q->data;
-  int const n = Q->n;
-  if (!Q->directed && i > j) SWAP(i, j);
-  long const curEdge = Q->directed ? i * n + j :
-      n * (n + 1) / 2 - (n - i) * (n - i + 1) / 2 - i + j;
-  RandomChangePos(&Q->rng, Q->seed, optim->lastEdge + 1, curEdge);
-  optim->lastEdge = curEdge;
-  return RAND_r(&Q->rng) >= optim->threshold;
-}
-
 int op_del_e(query * Q)
 {
   struct optim {
     uint64_t threshold; // seuil à partir duquel l'arête est conservée
     long lastEdge;      // numéro de la dernière arête calculée
-  }; // structure copiée ci-dessus
+  };
 
   switch (Q->code) {
   case QUERY_INIT:
@@ -96,11 +80,14 @@ int op_del_e(query * Q)
     break;
 
   case QUERY_ADJ: {
+    struct optim * optim = Q->data;
     opaux_unary_samev(Q);
-    RET_a(DelEKeepEdge(Q, Q->i, Q->j) && Q->a);
+    QueryRandomChangePos(Q, Q->i, Q->j, &optim->lastEdge, 1);
+    RET_a(RAND_r(&Q->rng) >= optim->threshold && Q->a);
   }
 
   case QUERY_GRAPH: {
+    struct optim * optim = Q->data;
     if (opaux(Q) != 0) return 1;
     graph * subG = Q->param.Q[0]->G,
       * G = new_graph(subG->n);
@@ -113,7 +100,8 @@ int op_del_e(query * Q)
       G->d[i] = 0;
       for (int a = 0; a < subG->d[i]; ++a) {
         int j = subG->L[i][a];
-        if (DelEKeepEdge(Q, i, j)) {
+        QueryRandomChangePos(Q, i, j, &optim->lastEdge, 1);
+        if (RAND_r(&Q->rng) >= optim->threshold) {
           AddArc(G, i, j);
         }
       }
