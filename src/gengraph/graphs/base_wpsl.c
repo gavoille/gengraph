@@ -366,9 +366,9 @@ int wpsl(query* Q)
       DEBUG(PRINT(n);wpsl_DEBUG;PAUSE(););
 
       // choisit un bloc B dans T
-      if(unif) B=T+randomu(tn); // tirage uniforme dans T
+      if(unif) B=T+randomu_r(&Q->rng,tn); // tirage uniforme dans T
       else{ // tirage suivant la surface des blocs dans T
-        r=randomu(S); // tire une case aléatoire de la grille (sur 62 bits)
+        r=randomu_r(&Q->rng,S); // tire une case aléatoire de la grille (sur 62 bits)
         for(B=T;;){ // cherche dans T le bloc B contenant r
           if(r<B->sum){ B=B->left; continue; }
           if(r<B->sum+SURFACE(B)) break; // B est trouvé !
@@ -386,13 +386,13 @@ int wpsl(query* Q)
       C=B->C[0]; // C = coin C[0] de B
       rx=C->d[0], ry=C->d[1]; // par défaut (rx,ry)=coin C[0] de B
       if(diss){ // coupe en deux B
-        k=(by<2)||((bx>1)&&(unif?RANDbit():(int)randomu(bx+by)<bx)); // k = sens de la coupe
-        if(k) rx += 1+randomu(bx-1); // k=1 -> coupe X (vertical)
-        else  ry += 1+randomu(by-1); // k=0 -> coupe Y (horizontal)
+        k=(by<2)||((bx>1)&&(unif?RANDbit_r(&Q->rng):(int)randomu_r(&Q->rng,bx+by)<bx)); // k = sens de la coupe
+        if(k) rx += 1+randomu_r(&Q->rng,bx-1); // k=1 -> coupe X (vertical)
+        else  ry += 1+randomu_r(&Q->rng,by-1); // k=0 -> coupe Y (horizontal)
       }else{ // coupe en quatre B
         if(bx<2||by<2) continue; // aucun sous-bloc crée dans ce cas
-        rx += 1+randomu(bx-1); // rx∈[C->d[0]+1,C->d[0]+bx[
-        ry += 1+randomu(by-1); // ry∈[C->d[1]+1,C->d[1]+by[
+        rx += 1+randomu_r(&Q->rng,bx-1); // rx∈[C->d[0]+1,C->d[0]+bx[
+        ry += 1+randomu_r(&Q->rng,by-1); // ry∈[C->d[1]+1,C->d[1]+by[
       }
 
       /* subdivise B en b[0..3] (seulement b[0..1] si diss=1):
@@ -522,7 +522,7 @@ int wpsl(query* Q)
         // NB: Le bloc b[0] est rangé à l'adresse B dans T. Mais
         // attention! l'autre bloc rangé en T+tn, n'est pas b[1] mais
         // b[2]. Car si k=0, on a fait b[1]=b[0].
-        if(RANDbit()){
+        if(RANDbit_r(&Q->rng)){
           // Pour équilibrer l'arbre T, on met aléatoirement b[2] à
           // droite ou à gauche de b[0].
           b[0]->left=b[2];

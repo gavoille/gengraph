@@ -18,8 +18,8 @@ int uno(query* Q)
     REALLOC(Q->xy->pos,Q->n);
 
     for(int u=0;u<Q->n;u++){ // inverse (x,y) <-> (j,i)
-      Q->xy->pos[u].x=randomu(q);
-      Q->xy->pos[u].y=randomu(p);
+      Q->xy->pos[u].x=randomu_r(&Q->rng,q);
+      Q->xy->pos[u].y=randomu_r(&Q->rng,p);
     }
 
     Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
@@ -103,8 +103,8 @@ int unok(query* Q)
 
     // Algorithme à rejets
     do{
-      i=randomu(kp);
-      j=randomu(kq);
+      i=randomu_r(Q->rng,kp);
+      j=randomu_r(Q->rng,kq);
       if((A[i]<kp)&&(B[j]<kq)&&(G[i][j]==0)){
         UPDATE(t1+=q,t1+=p);
         u++; if(u==Q->n) break;
@@ -114,7 +114,7 @@ int unok(query* Q)
 
     // Algorithme classique
     for(;u<Q->n;u++){
-      c=randomu(z); // c=numéro de case libre aléatoire uniforme parmi les libres
+      c=randomu_r(&Q->rng,z); // c=numéro de case libre aléatoire uniforme parmi les libres
       for(i=0;i<p;i++){
         if(A[i]<kp) // sinon aucune case libre dans cette ligne
           for(j=0;j<q;j++)

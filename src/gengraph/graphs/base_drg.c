@@ -388,10 +388,10 @@ int fdrg(query* Q)
       while(e>2*ddmax){ // on ne peut pas être bloqué avec ce test
 
         // choisit deux mini-sommets: list[i] et list[j]
-        i=randomu(e), vi=parent[list[i]];
-        j=randomu(e), vj=parent[list[j]];
+        i=randomu_r(&Q->rng,e), vi=parent[list[i]];
+        j=randomu_r(&Q->rng,e), vj=parent[list[j]];
         if(noreg) // NB: si le graphe est régulier, on accèpte toujours vi,vj
-          if(M2*RAND01()>M2-deg[vi]*deg[vj]) continue; // rejet ?
+          if(M2*RAND01_r(&Q->rng)>M2-deg[vi]*deg[vj]) continue; // rejet ?
         NOT_GOOD_PAIR(vi,vj,t); // vi=vj ou si vi-vj ?
         if(t) continue; // recommence si pas bon
 
@@ -438,8 +438,8 @@ int fdrg(query* Q)
       while(nv>2*dmax){ // ne peut pas être bloqué si nv>dmax
 
         // choisit deux sommets de listv[] non voisins
-        i=randomu(nv), vi=listv[i];
-        j=randomu(nv), vj=listv[j];
+        i=randomu_r(&Q->rng,nv), vi=listv[i];
+        j=randomu_r(&Q->rng,nv), vj=listv[j];
         NOT_GOOD_PAIR(vi,vj,t); // vi=vj ou si vi-vj ?
         if(t) continue; // recommence si pas bon
 
@@ -454,8 +454,8 @@ int fdrg(query* Q)
         // mini-sommet de libre. Le nombre de répétitions est
         // O(dmax^2) en moyenne.
         do{
-          ui=first[vi]+randomu(deg[vi]);
-          uj=first[vj]+randomu(deg[vj]);
+          ui=first[vi]+randomu_r(&Q->rng,deg[vi]);
+          uj=first[vj]+randomu_r(&Q->rng,deg[vj]);
         }while((pos[ui]>=e)||(pos[uj]>=e));
 
         // on ajoute l'arête entre les mini-sommets ui et uj, et met à
@@ -503,9 +503,9 @@ int fdrg(query* Q)
       while(nh>0){ // tant qu'il reste une arête dans listh[]
 
         // choisit une arête i-j de listh[] uniformément
-        t=(randomu(nh)&pair); // position (paire) aléatoire
+        t=(randomu_r(&Q->rng,nh)&pair); // position (paire) aléatoire
         vi=listh[t],vj=listh[t+1];
-        if(RAND01()*ddmax>dfree[vi]*dfree[vj]) continue; // rejet ?
+        if(RAND01_r(&Q->rng)*ddmax>dfree[vi]*dfree[vj]) continue; // rejet ?
 
         // ajoute l'arête vi-vj dans list[] et l'enlève de listh[]
         list[p++]=vi,list[p++]=vj;

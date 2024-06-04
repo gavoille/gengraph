@@ -94,7 +94,7 @@ int rlt(query* Q)
           if((i&1)||(j&1)) M[nM++]=i,M[nM++]=j; // au moins une coord. impaire
 
     while(nM){ // tant que M n'est pas vide (et d<>0)
-      t=randomu(nM)&mod2; // position (paire) aléatoire
+      t=randomu_r(&Q->rng,nM)&mod2; // position (paire) aléatoire
       Ri=M[t],Rj=M[t+1]; // R=(Ri,Rj) points aléatoire de M
       M[t+1]=M[--nM],M[t]=M[--nM]; // supprime R de M
 
@@ -132,7 +132,7 @@ int rlt(query* Q)
 
       // choisit un point A de L, met à jour le degré des sommets A et
       // B, et met l'arête correspondante dans E
-      t=randomu(nL)&mod2; // position (paire) aléatoire
+      t=randomu_r(&Q->rng,nL)&mod2; // position (paire) aléatoire
       u=(   L[t]/2)*q + (   L[t+1]/2); // u=numéro du sommet de A
       v=(Ri-L[t]/2)*q + (Rj-L[t+1]/2); // v=numéro du sommet de B
       Q->G->d[u]++;

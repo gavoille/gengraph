@@ -39,7 +39,7 @@ int kpage(query* Q)
       Dyck(T,Q->n-1,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
 
       // c=permutation circulaire aléatoire pour les noms de sommets
-      if(p) c=randomu(Q->n); else c=0; // aucune permutation pour p=0
+      if(p) c=randomu_r(&Q->rng,Q->n); else c=0; // aucune permutation pour p=0
 
       // calcule le père1 des sommets, le père dans T
       rep[c][q]=-1; // la racine n'a pas de père
@@ -63,7 +63,7 @@ int kpage(query* Q)
         if(t-T[t]>1){ // ici t démarre une nouvelle branche
           z=t-1; // z=dernier sommet de la branche précédante
           while(z!=T[t]){ // z parcourt la branche précédante
-            if(RANDbit()) rep[(z+c)%Q->n][q]=u; // ajoute un voisin vers u si coloré
+            if(RANDbit_r(&Q->rng)) rep[(z+c)%Q->n][q]=u; // ajoute un voisin vers u si coloré
             z=T[z]; // z descend le long de la branche
           }
         }

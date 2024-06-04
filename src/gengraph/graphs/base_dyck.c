@@ -58,7 +58,7 @@ int cactus(query* Q)
         z=u-1; // z=dernier sommet de la branche précédante
         t=0; // t=sommet de la branche vers lequel u va pointer
         while(z!=T[u]){
-          if((t==0)&&RANDbit()) t=z; // u veut choisir z
+          if((t==0)&&RANDbit_r(&Q->rng)) t=z; // u veut choisir z
           if((t)&&(rep[z][1]>0)) t=0; // pas bon, z dessous t à déjà un voisin
           z=T[z]; // sommet suivant de la branche
         }
@@ -133,7 +133,7 @@ int ktree(query* Q)
     for(t=k+1;t<Q->n;t++){ /* on démarre à k+1, les k+1 sommets de la racine sont
                               déjà traités, tout sommet a donc une racine */
       p=T[t-k]; // p=noeud père du sommet t du graphe
-      w=randomu(k+1); // indice d'un des sommets du noeud père qui ne sera pas choisi
+      w=randomu_r(&Q->rng,k+1); // indice d'un des sommets du noeud père qui ne sera pas choisi
       p += k; // p=nom réel du père dans le graphe
       rep[t][0]=p; // remplit avec le père lui-même
       x=0; // x=indice des pères pour rep[p], x=0..k-1

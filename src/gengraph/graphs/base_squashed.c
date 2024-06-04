@@ -84,8 +84,8 @@ int squashed(query* Q)
     NALLOC2B(int,rep,Q->n,k);
     for(u=0;u<Q->n;u++) // pour tous les sommets u du graphe
       for(t=0;t<k;t++) // pour toutes les lettres
-        if(RAND01()<p) rep[u][t]=2; // lettre '*' avec proba p
-        else rep[u][t]=(RAND01()<0.5); // sinon lettre 0 ou 1
+        if(RAND01_r(&Q->rng)<p) rep[u][t]=2; // lettre '*' avec proba p
+        else rep[u][t]=(RAND01_r(&Q->rng)<0.5); // sinon lettre 0 ou 1
     Q->data=rep;
     return 0;
   }

@@ -356,7 +356,7 @@ int rplg(query* Q)
 
   case QUERY_ADJ:{
     double *drep=Q->data;
-    RET_a( (RAND01() < (drep[Q->i]*drep[Q->j]/Q->param.d[1])) );
+    RET_a( RAND01() < drep[Q->i]*drep[Q->j]/Q->param.d[1] );
   }
 
   case QUERY_INIT:{
@@ -713,8 +713,8 @@ int linegraph(query* Q)
     if(k<=0) RET_n(0);
     NALLOC(couple,cols,Q->n);
     for(int u=0;u<Q->n;u++){
-      cols[u].i=randomu(k);
-      cols[u].j=randomu(k);
+      cols[u].i=randomu_r(&Q->rng,k);
+      cols[u].j=randomu_r(&Q->rng,k);
     }
     Q->data=cols;
     return 0;
@@ -784,9 +784,9 @@ int interval(query* Q)
     // génère un intervalle itv[k] pour k, [a,b] dans [0,2n[ avec a<=b
     NALLOC(couple,itv,Q->n);
     for(k=0;k<Q->n;k++){
-      x=randomu(m);
+      x=randomu_r(&Q->rng,m);
       itv[k].i=x;
-      itv[k].j=x+randomu(m-x);
+      itv[k].j=x+randomu_r(&Q->rng,m-x);
     }
     Q->data=itv;
     return 0;
@@ -846,7 +846,7 @@ int sat(query* Q)
     if((n<1)||(m<1)||(k<1)) RET_n(0);
     SET_n(n2+m*k);
     NALLOC(int,rvar,Q->n);
-    for(t=n2;t<Q->n;t++) rvar[t]=randomu(n2);
+    for(t=n2;t<Q->n;t++) rvar[t]=randomu_r(&Q->rng,n2);
     Q->data=rvar;
     return 0;
   }
@@ -1081,7 +1081,7 @@ int rig(query* Q)
     NALLOC(int,S,k+1); // ensemble S[1...k] temporaire pour un sommet
     NALLOC(int*,sets,Q->n);
     for(x=0;x<Q->n;x++){ // pour chaque sommet x
-      t=0; for(y=1;y<=k;y++) if(RAND01()<p) S[++t]=y; // t=taille de S
+      t=0; for(y=1;y<=k;y++) if(RAND01_r(&Q->rng)<p) S[++t]=y; // t=taille de S
       ALLOC(sets[x],t+1); // espace pour le sommet x
       sets[x][0]=t; // écrit S dans sets[x][1...t]
       for(y=1;y<=t;y++) sets[x][y]=S[y];
@@ -1136,11 +1136,11 @@ int kout(query* Q)
     rep[0][0]=-1;  // le sommet 0 est seul !
     for(x=1;x<n;x++){ // x=prochain sommet à rajouter
       r=min(x,k);     // le degré de x sera au plus r=min{x,k}>0
-      d=1+randomu(r); // choisir un degré d pour x: d∈[1,...,r]
+      d=1+randomu_r(&Q->rng,r); // choisir un degré d pour x: d∈[1,...,r]
       for(y=0;y<x;y++) T[y]=y; // tableau des voisins possibles
       r=x;              // r-1=index du dernier élément de T
       for(y=0;y<d;y++){ // choisir d voisins dans T
-        z=randomu(r);   // on choisit un voisin parmi ceux qui restent
+        z=randomu_r(&Q->rng,r);   // on choisit un voisin parmi ceux qui restent
         rep[x][y]=T[z]; // le y-ème voisin de x est T[z]
         T[z]=T[--r];       // supprime T[z] et met le dernier élément de T à sa place
       }

@@ -71,8 +71,8 @@ int treep(query* Q)
 
     while(a>2){
       for(k=0;k<a;R[k++]=0); // tableau R à zéro
-      R[randomu(a)]=2; // met un "2" quelque part
-      for(k=2;k<a;k++) R[randomu(a)]++; // incrémente a-2 fois des positions de R
+      R[randomu_r(&Q->rng,a)]=2; // met un "2" quelque part
+      for(k=2;k<a;k++) R[randomu_r(&Q->rng,a)]++; // incrémente a-2 fois des positions de R
       for(k=u=q=0;k<a;k++){ // parcourt les valeurs de R
         if(R[k]==0) continue;
         if(R[k]==1) { A[q++]=A[u++]; continue; }
