@@ -180,7 +180,7 @@ int opaux_graph(query * Q)
         Q->error = subQ->error; // récupère l'erreur
         return 1;
       }
-      FatalError(GGERR_NO_FAST_VARIANT, subQ->gName);
+      FatalError(GGERR_NO_FAST_VARIANT, subQ->gType, subQ->gName);
     }
   }
   return 0;

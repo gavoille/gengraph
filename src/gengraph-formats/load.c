@@ -28,6 +28,7 @@ int group_load(query * Q)
     query * newQ = new_query();
     newQ->adj = &loaded;
     newQ->gName = Q->gName;
+    newQ->gType = Q->gType;
     newQ->id = GG.g[i].id;
     newQ->G = GG.g[i].G;
     newQ->directed = !newQ->G->sym;

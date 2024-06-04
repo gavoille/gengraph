@@ -17,7 +17,7 @@ int op_star(query * Q)
       Q->n = subQ->n + n;
       NALLOC(int, parents, n);
       for (int i = 0; i < n; ++i) {
-        parents[i] = randomu_r(Q->rng, subQ->n);
+        parents[i] = randomu_r(&Q->rng, subQ->n);
       }
       Q->data = parents;
     }

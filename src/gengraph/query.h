@@ -29,6 +29,7 @@ struct query {
 
   // informations accessoires, pour l'interface
   cstring gName; // nom du graphe donné sur la ligne de commande
+  cstring gType; // type du graphe : "" ou "-op " (se met en préfixe du nom)
 
   // pour identifier la requête au sein de la pile
   int id; // négatif si aucun

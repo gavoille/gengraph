@@ -53,7 +53,7 @@ static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
     query * subQ = Qarray[i];
     Q->param.Q[Q->param.QLen + i] = subQ;
     if (subQ->not || subQ->permute || subQ->dele != 0. || subQ->delv != 0. || subQ->delv_n != 0 || subQ->redirect != 0.) {
-      Warning(GGWARN_IGNORED_OPTION_ON_ABSORPTION, subQ->gName);
+      Warning(GGWARN_IGNORED_OPTION_ON_ABSORPTION, subQ->gType, subQ->gName);
     }
   }
   Q->param.QLen += n;

@@ -43,7 +43,7 @@ typedef uint32_t bits_t;
 #define RANDbit_r(rng)    (pcg32_random_r(rng) & 1)
 
 
-inline uint64_t randomu(uint64_t k)
+inline uint64_t randomu_r(pcg32_random_t * rng, uint64_t k)
 /*
   Renvoie un entier aléatoire uniforme dans [0,k[ où k peut être sur
   64 bits. La solution "RAND()%k" possède un biais (sauf si k est
@@ -69,19 +69,15 @@ inline uint64_t randomu(uint64_t k)
   if (k <= 1) return 0;
   uint64_t const m = -k % k;
   uint64_t r; // m < min(k,n/2) < 2^64
-  do r = RAND64(); while (r < m); // r = RAND() uniforme sur 64 bits
+  do {
+    r = rng == NULL ? RAND64() : RAND64_r(rng); // r = RAND() uniforme sur 64 bits
+  } while (r < m);
   return r % k;
 }
 
-inline uint64_t randomu_r(pcg32_random_t * rng, uint64_t k)
-/* Comme randomu(k), mais avec un générateur passé en paramètre. */
-{
-  if (k <= 1) return 0;
-  uint64_t const m = -k % k;
-  uint64_t r; // m < min(k,n/2) < 2^64
-  do r = RAND64_r(rng); while (r < m); // r = RAND() uniforme sur 64 bits
-  return r % k;
-}
+inline uint64_t randomu(uint64_t k)
+/* inline devrait permettre la simplification du ternaire ci-dessus. */
+{ return randomu_r(NULL, k); }
 
 
 inline void RandomChangePos(pcg32_random_t * rng, uint64_t seed, uint64_t oldPos, uint64_t newPos)
@@ -100,6 +96,24 @@ inline void RandomChangePos(pcg32_random_t * rng, uint64_t seed, uint64_t oldPos
     pcg32_advance_r(rng, newPos);
   }
 }
+
+
+inline void _PermuteR(pcg32_random_t * rng, void * T, int n, int sz)
+/*
+  Permute aléatoirement les n premiers éléments de T. En mettant la fonction
+  en ligne (inline), le compilateur devrait optimiser les memcpy().
+*/
+{
+  char swapper[sz];
+  for (int i = 0; i < n; ++i) {
+    int j = i + (rng == NULL ? randomu(n - i) : randomu_r(rng, n - i));
+    memcpy(swapper, (char *)T + i * sz, sz);
+    memcpy((char *)T + i * sz, (char *)T + j * sz, sz);
+    memcpy((char *)T + j * sz, swapper, sz);
+  }
+}
+#define Permute(T, n) _PermuteR(NULL, T, n, sizeof(*(T)))
+#define PermuteR(rng, T, n) _PermuteR(rng, T, n, sizeof(*(T)))
 
 
 inline int lg(unsigned long n)
@@ -135,23 +149,6 @@ inline int lg(unsigned long n)
   return n == 0 ? 0 : sizeof(unsigned long) * CHAR_BIT - __builtin_clzl(n);
 #endif
 }
-
-
-inline void _Permute(void * T, int n, int sz)
-/*
-  Permute aléatoirement les n premiers éléments de T. En mettant la fonction
-  en ligne (inline), le compilateur devrait optimiser les memcpy().
-*/
-{
-  char swapper[sz];
-  for (int i = 0; i < n; ++i) {
-    int j = i + randomu(n - i);
-    memcpy(swapper, (char *)T + i * sz, sz);
-    memcpy((char *)T + i * sz, (char *)T + j * sz, sz);
-    memcpy((char *)T + j * sz, swapper, sz);
-  }
-}
-#define Permute(T, n) _Permute(T, n, sizeof(*(T)))
 
 
 int UF_Find(int x, int* parent);

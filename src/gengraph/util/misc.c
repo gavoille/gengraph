@@ -69,13 +69,13 @@ int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs])
 /*** Fin common.h ***/
 
 
+extern inline uint64_t randomu_r(pcg32_random_t * rng, uint64_t k);
 extern inline uint64_t randomu(uint64_t k);
+
+extern inline void _PermuteR(pcg32_random_t * rng, void * T, int n, int sz);
 
 
 extern inline int lg(unsigned long n);
-
-
-extern inline void _Permute(void * T, int n, int sz);
 
 
 int UF_Find(int x, int* parent)

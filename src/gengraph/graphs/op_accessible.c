@@ -159,7 +159,7 @@ int group_op_cc(query * Q)
 {
   query * subQ = Q->param.Q[0];
   graph * G = subQ->G;
-  if (G == NULL) FatalError(GGERR_GEN_REQUIRED, Q->gName);
+  if (G == NULL) FatalError(GGERR_GEN_REQUIRED, Q->gType, Q->gName);
   if (G->n <= 0) {
     free_query(subQ);
     Q->param.QLen = 0;
@@ -188,6 +188,7 @@ int group_op_cc(query * Q)
     query * newQ = Q->param.Q[i] = new_query();
     newQ->adj = &loaded;
     newQ->gName = subQ->gName;
+    newQ->gType = subQ->gType;
     newQ->directed = subQ->directed;
     newQ->G = ExtractSubgraph(G, ccV[i], ccSize[i], 0);
   }

@@ -103,8 +103,8 @@ int unok(query* Q)
 
     // Algorithme à rejets
     do{
-      i=randomu_r(Q->rng,kp);
-      j=randomu_r(Q->rng,kq);
+      i=randomu_r(&Q->rng,kp);
+      j=randomu_r(&Q->rng,kq);
       if((A[i]<kp)&&(B[j]<kq)&&(G[i][j]==0)){
         UPDATE(t1+=q,t1+=p);
         u++; if(u==Q->n) break;

@@ -881,12 +881,15 @@ OPTIONS
          ``arc4random``, en ne gardant que les 16 derniers bits afin
          d'obtenir une valeur (toujours inférieure à 65536) facile à
          recopier. Cette graine peut être affichée avec les options
-         [[``-header``]] et [[``-caption``]].
+         [[``-print-seeds``]], [[``-header``]] et [[``-caption``]].
 
          Si ``s`` est négatif, alors une graine aléatoire est générée à
          l'aide d'``arc4random``, et au maximum |s| bits de cette graine
          sont conservés. Si ``s`` vaut seulement ``-``, tous les bits
          sont conservés.
+
+         Le générateur en question est utilisé seulement pour déterminer
+         les arêtes du graphe.
 
 ....  ``-discard``
 
@@ -1833,9 +1836,8 @@ OPTIONS
          sont conservés. Si ``s`` vaut seulement ``-``, tous les bits
          sont conservés.
 
-         Le générateur est réinitialisé lorsque l'option est lue sur la
-         ligne de commande. Le comportement du programme peut donc être
-         affecté par sa position parmi les paramètres.
+         Pour la graine du générateur utilisé pour le contenu des
+         graphes, voir [[``-seed``]].
 
 ....  ``-width <m>``
 

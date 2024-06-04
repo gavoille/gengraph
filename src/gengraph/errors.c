@@ -50,11 +50,11 @@ void Error(int errorCode, ...)
     [GGERR_UNDEFINED_LABEL] =
       "étiquette ``@%d`` non définie.",
     [GGERR_TOO_MANY_PARAMETERS] =
-      "nombre de paramètres trop grand pour ``%s``.",
+      "nombre de paramètres trop grand pour ``%s%s``.",
     [GGERR_INT_ABOVE_INT_MAX] =
       "l'entier ne doit pas dépasser ``INT_MAX`` (%s fourni).",
     [GGERR_INT_IS_ZERO] =
-      "le paramètre ``%s`` de ``%s`` doit être non nul.",
+      "le paramètre ``%s`` de ``%s%s`` doit être non nul.",
     [GGERR_INT_NEGATIVE_OR_ZERO] =
       "le paramètre ``%s`` de ``%s`` doit être strictement positif (``%d`` fourni).",
     [GGERR_FLOAT_NEGATIVE_OR_ZERO] =
@@ -95,11 +95,11 @@ void Error(int errorCode, ...)
     [GGERR_NO_EDGE_IN_GRAPH] =
       "le graphe doit comporter au moins une arête.",
     [GGERR_NO_FAST_VARIANT] =
-      "le graphe ''%s'' n'a pas de variante ``-fast``.",
+      "le graphe ''%s%s'' n'a pas de variante ``-fast``.",
     [GGERR_INITONLY_WRONG_OPTION] =
       "l'option ``%s`` ne peut pas être appliquée à un graphe en mode « initialisation seulement ».",
     [GGERR_GEN_REQUIRED] =
-      "le graphe doit être préalablement généré pour ''%s'', précédez-le avec ``-gen``.",
+      "le graphe doit être préalablement généré pour ''%s%s'', précédez-le de ``-gen``.",
     [GGERR_NONORDERED_MATRIX_EXPLORATION] =
       "la matrice du graphe ''%s'' n'est pas parcourue dans l'ordre, ce graphe ne le prend pas en charge.",
     [GGERR_NONEXISTING_VERTEX] =
@@ -162,7 +162,7 @@ void Warning(int warnCode, ...)
     [GGWARN_NONHANDLED_CASE] =
       "%s : cas non pris en charge.",
     [GGWARN_IGNORED_OPTION_ON_ABSORPTION] =
-      "le graphe ''%s'' absorbé a au moins une option ignorée.",
+      "le graphe ''%s%s'' absorbé a au moins une option ignorée.",
     [GGWARN_QUITTING] =
       "arrêt brutal causé par l'option ``-quit``.",
     [GGWARN_EXECUTABLE_PATH_NOT_RELATIVE] =

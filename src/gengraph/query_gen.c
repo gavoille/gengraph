@@ -169,7 +169,7 @@ static void GeneratorCore(query * Q)
   } else if (Q->genMode == GENMODE_LIST && Q->G == NULL) {
     QueryCall(Q, GRAPH); // on s'assure tout de suite qu'il y a une variante -fast
     if (Q->G == NULL) {  // (note : cela peut changer Q->n avec des graphes opérations sur des graphes non simples)
-      FatalError(GGERR_NO_FAST_VARIANT, Q->gName);
+      FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
     }
   }
 
@@ -254,6 +254,7 @@ void GenQueryGraph(query * Q)
   }
   query * Q2 = new_query();
   Q2->gName = Q->gName;
+  Q2->gType = Q->gType;
   Q2->seed = Q->seed;
   Q2->id = Q->id;
   Q2->directed = Q->directed;

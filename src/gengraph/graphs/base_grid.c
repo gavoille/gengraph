@@ -25,7 +25,7 @@ int grid(query* Q)
 
   case QUERY_INIT:{
     if(d<0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
-    if(d>DIMAX) FatalError(GGERR_TOO_MANY_PARAMETERS, Q->gName);
+    if(d>DIMAX) FatalError(GGERR_TOO_MANY_PARAMETERS, Q->gType, Q->gName);
     NALLOC(int,wrap,d);
     Q->n=1;
     for(int k=0;k<d;k++){

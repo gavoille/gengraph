@@ -171,7 +171,7 @@ int cage(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if(k<1) FatalError(GGERR_INT_IS_ZERO, "k", Q->gName);
+    if(k<1) FatalError(GGERR_INT_IS_ZERO, "k", Q->gType, Q->gName);
     for(int i=0;i<k;i++) if(Q->param.i[i+2]<-n) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     RET_n(n);
 
@@ -309,7 +309,7 @@ int klein(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if(p==0 || q==0) FatalError(GGERR_INT_IS_ZERO, p == 0 ? "p" : "q", Q->gName);
+    if(p==0 || q==0) FatalError(GGERR_INT_IS_ZERO, p == 0 ? "p" : "q", Q->gType, Q->gName);
     SET_n(p*q);
     free(Q->xy->pos);
     ALLOCZ(Q->xy->pos,Q->n,((point){_i%q,_i/q})); // fixe les coordonnées X et Y
@@ -749,7 +749,7 @@ int permutation(query* Q)
   case QUERY_INIT:{ // permutation aléatoire de [0,n[ dans wrap
     SET_n(Q->param.i[0]);
     NALLOCZ(int,wrap,Q->n,_i);
-    Permute(wrap,Q->n);
+    PermuteR(&Q->rng,wrap,Q->n);
     Q->data=wrap;
     return 0;
   }
@@ -1181,7 +1181,7 @@ int expander(query* Q)
     int c,t;
     for(c=0;c<k;){ // répète k fois, pour chaque cycle
       for(t=0;t<Q->n;t++) rep[T[t]][c]=T[(t+1)%Q->n]; // suit et copie le cycle c
-      if(++c<k) Permute(T,Q->n-1); // permutation aléatoire (inutile le dernier coup)
+      if(++c<k) PermuteR(&Q->rng,T,Q->n-1); // permutation aléatoire (inutile le dernier coup)
       // seul Q->n-1 éléments ont besoin d'être permutés (permutation circulaire)
     }
 
