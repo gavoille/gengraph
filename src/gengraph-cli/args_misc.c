@@ -152,7 +152,8 @@ bool ParseQueryMiscOptions(query * Q)
     Q->genMode = GENMODE_LIST;
   } CASE_ARG("-seed") {
     Q->seed = GetNewSeed(NextArg("s"));
-    pcg32_srandom_r(&Q->rng, 0, Q->seed); // arguments : position dans la séquence aléatoire, numéro de séquence
+    pcg32_srandom_r(&Q->rng, 0, Q->seed);
+    InitSeeds(Q);
 
   // Opérations obsolètes (invalides en mode initialisation seulement)
   } CASE_ARG("-loop") {

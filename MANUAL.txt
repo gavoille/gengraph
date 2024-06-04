@@ -877,19 +877,25 @@ OPTIONS
          aléatoire et d'avoir encore plus de séquences aléatoires.
 
          Si cette option n'est pas utilisée, le générateur est initialisé
-         avec une graine aléatoire produite par la technologie
-         ``arc4random``, en ne gardant que les 16 derniers bits afin
-         d'obtenir une valeur (toujours inférieure à 65536) facile à
-         recopier. Cette graine peut être affichée avec les options
-         [[``-print-seeds``]], [[``-header``]] et [[``-caption``]].
+         avec une graine aléatoire produite par le générateur principal
+         (voir [[``-main-seed``]]), en ne gardant que les 16 derniers
+         bits afin d'obtenir une valeur (toujours inférieure à 65536)
+         facile à recopier. Cette graine peut être affichée avec les
+         options [[``-print-seeds``]], [[``-header``]] et
+         [[``-caption``]].
 
-         Si ``s`` est négatif, alors une graine aléatoire est générée à
-         l'aide d'``arc4random``, et au maximum |s| bits de cette graine
-         sont conservés. Si ``s`` vaut seulement ``-``, tous les bits
-         sont conservés.
+         Les requêtes absorbées dans des opérations n'ont pas de graine
+         spécifique. Utiliser ``-seed`` sur une requête qui va être
+         absorbée par une opération ne fait que générer une valeur
+         aléatoire pour rien.
 
-         Le générateur en question est utilisé seulement pour déterminer
-         les arêtes du graphe.
+         Si ``s`` est négatif, alors une graine aléatoire est générée, et
+         au maximum |s| bits de cette graine sont conservés. Si ``s``
+         vaut seulement ``-``, tous les bits sont conservés.
+
+         Le générateur affecté par cette option est utilisé seulement
+         pour déterminer les arêtes du graphe. Pour tout le reste, le
+         générateur principal est utilisé.
 
 ....  ``-discard``
 

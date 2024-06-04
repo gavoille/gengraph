@@ -1,5 +1,6 @@
 #include "args.h"
 #include <gengraph/util/math.h>
+#include <gengraph/util/misc.h>
 #include <gengraph/xy.h>
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-formats/format.h>
@@ -153,6 +154,34 @@ static query * PutGraphConfig(GraphConfig conf)
 }
 
 
+static void InitSeedsAux(query * Q, pcg32_random_t * rng)
+{
+  Q->seed = RAND64_r(rng);
+  pcg32_srandom_r(&Q->rng, 0, Q->seed);
+  for (size_t i = 0; i < Q->param.QLen; ++i) {
+    InitSeedsAux(Q->param.Q[i], rng);
+  }
+}
+
+void InitSeeds(query * Q)
+/* Utilise Q->seed pour générer des graines pour toutes les sous-requêtes. */
+{
+  pcg32_srandom_r(&Q->rng, 0, Q->seed); // arguments : position dans la séquence aléatoire, numéro de séquence
+  pcg32_random_t rng; // pour générer les graines des requêtes imbriquées (Q->param.Q)
+  pcg32_srandom_r(&rng, 0, -Q->seed);
+  for (size_t i = 0; i < Q->param.QLen; ++i) {
+    InitSeedsAux(Q->param.Q[i], &rng);
+  }
+}
+
+static void FinishQueryInit(query * Q)
+/* Termine l'initialisation d'une requête, en initialisant les graines des sous-requêtes. */
+{
+  Q->seed = RAND() & 0xFFFF; // génération d'une graine aléatoire sur 16 bits (plus facile à recopier à la main)
+  InitSeeds(Q);
+}
+
+
 static query * GraphConfigAlkane(void)
 {
   int argLen = strlen(ARGS.cur);
@@ -214,8 +243,7 @@ query * ParseGraphArgs(void)
 {
   query * Q = NULL;
 
-  Q = GraphConfigAlkane();
-  if (Q != NULL) return Q;
+  if ((Q = GraphConfigAlkane()) != NULL);
 
   /*
     Si le graphe demandé est « name », ces macros appellent PutGraphConfig(), éventuellement suivi d'autres instructions.
@@ -238,8 +266,6 @@ query * ParseGraphArgs(void)
   // deux macros pouvant être redéfinies pour modifier le format du nom et de la fonction
   #define GRAPH_FORMAT(name) #name
   #define GRAPH_FCT(adjFct) adjFct
-
-  if (false);
 
   // Graphes externes
   GRAPH_CONF(load, (PARAMS_LOAD, I_PARAMS(0)))
@@ -668,6 +694,8 @@ query * ParseGraphArgs(void)
       // 14
   GRAPH_ALIAS(chvatal, cage, (I_PARAMS(13, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)))
 
+  FinishQueryInit(Q);
+
   return Q;
 }
 
@@ -716,6 +744,8 @@ query * ParseOperationArgs(void)
   #undef GRAPH_FCT
   #define GRAPH_FCT(adjFct) group_op_##adjFct
   GRAPH_ALIAS(cc+, cc, (.nbQueries = 1, .isGroup = true))
+
+  FinishQueryInit(Q);
 
   return Q;
 }

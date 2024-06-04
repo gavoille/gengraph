@@ -1,18 +1,15 @@
 #include "query.h"
 #include "xy.h"
-#include "util/misc.h"
 
 
 query * new_query(void)
 {
   NALLOCO(query, Q, {
     .genProd = GENPROD_OUTPUT,
-    .seed = RAND() & 0xFFFF, // génération d'une graine aléatoire sur 16 bits (plus facile à recopier à la main)
     .id = -1,
     .i = -1, .j = -1,
     .n = -1, .a = -1,
   });
-  pcg32_srandom_r(&Q->rng, 0, Q->seed);
   return Q;
 }
 
