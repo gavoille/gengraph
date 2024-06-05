@@ -331,7 +331,7 @@ graph* Subdivision(graph* H, int n, int mode)
     if(mode==SUBDIV_RAND1){ t=n, s=0; if(n<m) return clone_graph(H); }
     if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, "-op subdiv", mode);
 
-    R=Dyck(NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
+    R=Dyck(NULL,NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
     for(e=i=j=0;i<t;i++) // calcule la longueur des blocs
       if(R[i]) R[j++]=i-e,e=i+s; // un bloc à chaque 1 trouvé
     R[j]=i-e; // pour le dernier bloc (comme s'il y avait eu un 1)

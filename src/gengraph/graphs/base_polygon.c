@@ -12,7 +12,7 @@ int apollonian(query* Q)
     Q->n=Q->param.i[0]; if(Q->n<4) RET_n(0); // il faut au moins 4 sommets
     int const n=Q->n-3, // n=nombre de sommets internes
       m=3*n+1; // nombre de sommets de l'arbre ternaire
-    int *P=Dyck(NULL,n,2,DYCK_KTREE); // arbre ternaire à n sommets internes
+    int *P=Dyck(&Q->rng,NULL,n,2,DYCK_KTREE); // arbre ternaire à n sommets internes
 
     /*
       Principe de la construction. On part d'un arbre ternaire à n
@@ -93,7 +93,7 @@ int polygon(query* Q)
     int u,c,p;
     int const n=Q->n-2; // n=nombre de sommets internes de l'arbre binaire
     int const m=2*n+1; // m=nombre total de sommets de l'arbre
-    int *T=Dyck(NULL,n,1,DYCK_KTREE); // calcule un arbre binaire aléatoire T
+    int *T=Dyck(&Q->rng,NULL,n,1,DYCK_KTREE); // calcule un arbre binaire aléatoire T
 
     /* Principe: on parcourt T selon un parcours en profondeur
        modifié, on pose les deux fils avant la récursion.

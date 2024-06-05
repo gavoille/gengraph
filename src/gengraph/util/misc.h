@@ -176,7 +176,7 @@ enum {
   DYCK_KTREE,
 };
 
-int* Dyck(int* R, int n, int k, int code);
+int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code);
 
 
 #endif

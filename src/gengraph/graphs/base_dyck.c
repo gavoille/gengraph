@@ -20,7 +20,7 @@ int arboricity(query* Q)
     NALLOC(int,T,Q->n);     // T=arbre aléatoire
 
     for(int t=0;t<k;){ // pour chaque arbre
-      Dyck(T,Q->n-1,1,DYCK_TREE); // calcule un arbre aléatoire T
+      Dyck(&Q->rng,T,Q->n-1,1,DYCK_TREE); // calcule un arbre aléatoire T
       T[0]=0; // racine = 0 plutôt que -1, car P[-1] n'existe pas !
       for(int v=0;v<Q->n;v++) rep[P[v]][t]=P[T[v]]; // copie et permute le père
       rep[P[0]][t]=-1; // père de la racine = -1
@@ -51,7 +51,7 @@ int cactus(query* Q)
     int u,z,t;
     NEW_REP(Q,2,rep);
     NALLOC(int,T,Q->n); // T=arbre DFS aléatoire
-    Dyck(T,Q->n-1,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
+    Dyck(&Q->rng,T,Q->n-1,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
     for(u=0;u<Q->n;u++) rep[u][0]=T[u],rep[u][1]=-1; // père0 = T[u], père1 = -1 au départ
     for(u=1;u<Q->n;u++){ // parcourt les sommets u de T selon le DFS, sauf la racine
       if(u-T[u]>1){ // ici u démarre une nouvelle branche
@@ -83,7 +83,7 @@ int rarytree(query* Q)
     int const n=Q->param.i[0]; if(n<=0) RET_n(0);
     int const z=Q->param.i[2]; if((z!=0)&&(z!=1)) RET_n(0); // z=0 ou 1
     int b=Q->param.i[1]; if(b<2) RET_n(0);
-    int *B=Dyck(NULL,n,b-1,DYCK_KTREE); // B=arbre b-aire aléatoire avec n noeuds internes
+    int *B=Dyck(&Q->rng,NULL,n,b-1,DYCK_KTREE); // B=arbre b-aire aléatoire avec n noeuds internes
     SET_n(b*n+1+z);
     NEW_REP(Q,1,rep);
     for(b=0;b<Q->n-z;b++) rep[b][0]=B[b]; // copie l'arbre B dans rep, |B|=N-z
@@ -114,7 +114,7 @@ int ktree(query* Q)
     SET_n(n);
 
     int t,p,w,x,y,*T;
-    if(Q->param.i[2]==0) T=Dyck(NULL,Q->n-k-1,1,DYCK_TREE); // arbre de n-k noeuds
+    if(Q->param.i[2]==0) T=Dyck(&Q->rng,NULL,Q->n-k-1,1,DYCK_TREE); // arbre de n-k noeuds
     if(Q->param.i[2]==1) ALLOCZ(T,Q->n-k,_i-1); // chemin de n-k noeuds
     if(Q->param.i[2]==2) ALLOC0(T,Q->n-k); // une étoile à n-k noeuds
     NEW_REP(Q,k,rep);

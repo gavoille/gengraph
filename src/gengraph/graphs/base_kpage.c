@@ -36,7 +36,7 @@ int kpage(query* Q)
     */
 
     for(p=q=0;p<k;p++,q++){ // pour chaque page p=0...k-1. Attention! q=2*p
-      Dyck(T,Q->n-1,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
+      Dyck(&Q->rng,T,Q->n-1,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
 
       // c=permutation circulaire aléatoire pour les noms de sommets
       if(p) c=randomu_r(&Q->rng,Q->n); else c=0; // aucune permutation pour p=0

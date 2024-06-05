@@ -132,8 +132,11 @@ cstring CurDateTimeStr(void)
 }
 
 
-int* Dyck(int* R, int n, int k, int code)
+int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code)
 /*
+  Utilise le rng fourni, ou le générateur d'aléatoire principal si
+  NULL est fourni à la place.
+
   Construit de manière aléatoirement uniforme un mot de k-Dyck composé
   de n segments montant (codé par la lettre k), chacun de longueur k,
   et de kn pas descendant (codé par 0). On doit avoir n>0 et k>0.
@@ -172,7 +175,7 @@ int* Dyck(int* R, int n, int k, int code)
   Mot binaire de longueur n avec k valeurs 1. On peut obtenir dans R
   un sous-ensemble alétaoire de {0,...,n-1} à k éléments avec:
 
-    int *R=Dyck(NULL,n,k,DYCK_BINOM); // R[] = 0001010010
+    int *R=Dyck(rng,NULL,n,k,DYCK_BINOM); // R[] = 0001010010
     for(i=j=0;i<n;i++) if(R[i]) R[j++]=i;
     REALLOC(R,j); // R[] = {3,5,8}
 
@@ -275,7 +278,8 @@ int* Dyck(int* R, int n, int k, int code)
   else                 r=k, s=m, t=n;
 
   for(i=0;s>0;s--,i++){ // pour chaque case de B
-    if(randomu(s)<t) B[i]=r,t--; // B[i] = r avec proba t/s
+    uint64_t q = rng == NULL ? randomu(s) : randomu_r(rng, s);
+    if(q<t) B[i]=r,t--; // B[i] = r avec proba t/s
     else B[i]=0;
   }
   if((code==DYCK_BINOM)||(code==DYCK_WALK)) return R; // NB: ici R=B
@@ -292,15 +296,16 @@ int* Dyck(int* R, int n, int k, int code)
   }
   r=(r+1)%m; // r = position recherchée
 
+  switch(code){
+
   // DYCK_WORD: décale le mot de B et le met dans R
-  if(code==DYCK_WORD){
+  case DYCK_WORD:
     for(i=0;i<m;i++) R[i]=B[(i+r)%m];
-    goto fin_dyck;
-  }
+    break;
 
   // DYCK_TREE: décale et construit un arbre DFS, R[v]=parent du sommet v
   // Si k>1, on fait comme si on avait k pas de 1
-  if(code==DYCK_TREE){
+  case DYCK_TREE:{
     int u=0; // u=dernier sommet visité (=racine)
     int v=1; // v=prochain sommet à visiter (=sommet 1)
     R[0]=-1; // père de la racine
@@ -313,11 +318,11 @@ int* Dyck(int* R, int n, int k, int code)
           B[t]--;
         }
       else u=R[u]; // si c'est un 0, on descend
-    goto fin_dyck;
+    break;
   }
 
   // DYCK_KTREE: on a n nœuds internes de degré k+1
-  if(code==DYCK_KTREE){
+  case DYCK_KTREE:{
     int u=0,s=1; // u=sommet courant, indexe dans R
     R[0]=-1;     // père de la racine
     for(i=0;i<m;i++) // parcourt toutes les valeurs de B
@@ -329,10 +334,10 @@ int* Dyck(int* R, int n, int k, int code)
         while(u%(k+1)==0) u=R[u]; // si on lit 0, on remonte tous les derniers fils
         u++; // le nouveau sommet courant est u+1
       }
-    goto fin_dyck;
+    break;
+  }
   }
 
-fin_dyck:
   free(B);
   return R;
 }
