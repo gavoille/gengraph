@@ -100,8 +100,6 @@ void Error(int errorCode, ...)
       "l'option ``%s`` ne peut pas être appliquée à un graphe en mode « initialisation seulement ».",
     [GGERR_GEN_REQUIRED] =
       "le graphe doit être préalablement généré pour ''%s%s'', précédez-le de ``-gen``.",
-    [GGERR_NONORDERED_MATRIX_EXPLORATION] =
-      "la matrice du graphe ''%s'' n'est pas parcourue dans l'ordre, ce graphe ne le prend pas en charge.",
     [GGERR_NONEXISTING_VERTEX] =
       "sommet n'appartenant pas au graphe.",
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =

@@ -239,6 +239,8 @@ int NextArrangement(int* S, int* P, int n, int k)
 
 int* NextPart(int* S, int n, int s, int* C)
 /*
+  NON UTILISÉ
+
   Permet de générer toutes les suites S de n>0 entiers >=0 dont la
   somme fait s et dont la i-ème part S[i] ne dépasse pas C[i]. Il faut
   que s <= ∑_{i=0}^{n-1} C[i], n=1 est possible, de même que C[i]=s.
@@ -315,6 +317,8 @@ int* NextPart(int* S, int n, int s, int* C)
 
 int* NextIntPartition(int* S, int n, int* t)
 /*
+  NON UTILISÉ
+
   Permet de générer toutes les partitions d'un entier n>0 dans l'ordre
   lexicographique croissant. L'entier retourné dans *t est le nombre
   de parts de la partition renvoyée. Il est possible de mettre t=NULL
@@ -400,8 +404,8 @@ int* RandomIntPartition(int* S, int n)
   Une méthode qui génère aussi une partition aléatoire, mais pas
   uniformément, consiste à tirer un tableau S aléatoire de taille n
   dont les valeurs sont entières et >=0 et dont la somme fait n ce qui
-  peut se faire avec la ligne de code suivante: ALLOC0(S,n);
-  for(i=0;i<n;i++) S[randomu(n)]++;
+  peut se faire avec la ligne de code suivante:
+  ALLOC0(S,n); for(i=0;i<n;i++) S[randomu(n)]++;
 */
 {
   if(S==NULL) ALLOC(S,n);
