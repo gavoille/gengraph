@@ -147,9 +147,11 @@ adjacency_t
   aqua;
 
 
-// Graphes opérations
+// Opérations
 adjacency_t
-  op_not, op_not_wl, op_loop, op_noloop, op_del_e, op_del_v, op_half, op_transpose, op_simplify, op_subdiv, op_prune,
+  op_not, op_not_wl, op_loop, op_noloop, op_simplify, op_subdiv, op_prune,
+  op_del_e, op_del_v,
+  op_half, op_transpose,
   op_linegraph, op_linegraph_root,
   op_star, op_apex,
   op_accessible, op_maincc, group_op_cc,
