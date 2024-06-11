@@ -447,7 +447,7 @@ OPTIONS
 
          Permute aléatoirement uniformément le nom des sommets
          lorsqu'ils sont générés. Les numéros restent dans l'intervalle
-         initial, qui est [0;n[ où n est le nombre de sommets du graphe.
+         initial, qui est [0, n[ où n est le nombre de sommets du graphe.
          Voir aussi l'option [[``-label``]].
 
 ....  ``-fast``
@@ -1082,7 +1082,7 @@ OPTIONS
 
 ....     ``-op loop``
 
-            Ajout de boucles sur tous les sommets qui n'en avaient pas
+            Ajout d'une boucle sur tous les sommets qui n'en avaient pas
             encore. Notez qu'il demeure nécessaire d'utiliser ``[[-loop]]
             1`` avec les graphes non orientés.
 
@@ -1103,6 +1103,11 @@ OPTIONS
             En mode de génération par matrice (non [[``-fast``]]), les tests
             concernant les sommets supprimés ne sont alors pas effectués, ce
             qui rend la génération plus rapide.
+
+....     ``-op permute``
+
+            Permutation des numéros de sommets. Les numéros de sommets
+            demeurent dans [0, n[ où n est le nombre de sommets du graphe.
 
 ....     ``-op star <n>``
 
