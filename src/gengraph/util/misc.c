@@ -72,6 +72,8 @@ int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs])
 extern inline uint64_t randomu_r(pcg32_random_t * rng, uint64_t k);
 extern inline uint64_t randomu(uint64_t k);
 
+extern inline void RandomChangePos(pcg32_random_t * rng, uint64_t seed, uint64_t oldPos, uint64_t newPos);
+
 extern inline void _PermuteR(pcg32_random_t * rng, void * T, int n, int sz);
 
 
