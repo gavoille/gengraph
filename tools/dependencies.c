@@ -25,6 +25,9 @@ int main(int argc, char * argv[])
 
 #if defined __GNUC__ && __GNUC__ >= 8
   if (cflags) printf("-Wcast-function-type\n");
+  #if __GNUC__ > 13 || (__GNUC__ == 13 && __GNUC_MINOR__ >= 2)
+    if (cflags) printf("-Wno-unused-result\n");
+  #endif
 #endif
 #ifdef __clang__
   if (cflags) printf("-Wcast-function-type -Wno-cast-function-type-strict -Wno-unknown-warning-option\n");
