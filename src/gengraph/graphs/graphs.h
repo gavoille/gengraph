@@ -150,7 +150,7 @@ adjacency_t
 // Opérations
 adjacency_t
   op_not, op_not_wl, op_loop, op_noloop, op_simplify, op_subdiv, op_prune,
-  op_del_e, op_del_v,
+  op_del_e, op_del_v, op_permute,
   op_half, op_transpose,
   op_linegraph, op_linegraph_root,
   op_star, op_apex,

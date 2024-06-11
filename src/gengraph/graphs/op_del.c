@@ -4,6 +4,68 @@
 #include "../algos/algos.h"
 
 
+int VertexAssocAux(query * Q)
+/*
+  Prend en charge les opérations supprimant des sommets (-op del-v) ou changeant leurs
+  numéros (-op permute). Le numéro de chaque sommet du résultat dans le graphe
+  d'origine est donné par le tableau vAssoc.
+*/
+{
+  query * subQ = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_ADJ: {
+    int * vAssoc = Q->data;
+    subQ->i = vAssoc[Q->i];
+    subQ->j = vAssoc[Q->j];
+    QueryCall(subQ, ADJ);
+    RET_a(subQ->a);
+  }
+
+  case QUERY_GRAPH: {
+    if (opaux(Q) != 0) return 1;
+    int * vAssoc = Q->data;
+    NALLOC(int, vAssocInv, subQ->n);
+    memset(vAssocInv, -1, subQ->n * sizeof(*vAssocInv));
+    for (int i = 0; i < Q->n; ++i) {
+      vAssocInv[vAssoc[i]] = i;
+    }
+    Q->G = new_graph(Q->n);
+    for (int i = 0; i < Q->n; ++i) {
+      int const subI = vAssoc[i], subD = subQ->G->d[subI];
+      ALLOC(Q->G->L[i], subD);
+      Q->G->d[i] = 0;
+      for (int subA = 0; subA < subD; ++subA) {
+        int j = vAssocInv[subQ->G->L[subI][subA]];
+        if (j >= 0) {
+          AddArc(Q->G, i, j);
+        }
+      }
+      REALLOC(Q->G->L[i], Q->G->d[i]);
+    }
+    free(vAssocInv);
+    free_graph(subQ->G), subQ->G = NULL;
+    return 0;
+  }
+
+  case QUERY_NAME: {
+    int * vAssoc = Q->data;
+    subQ->i = vAssoc[Q->i];
+    if (QueryCall(subQ, NAME) == 0) {
+      strcpy(Q->name, subQ->name);
+      return 0;
+    }
+    return 1;
+  }
+
+  case QUERY_END:
+    return opaux(Q);
+  }
+
+  return 1;
+}
+
+
 int op_del_e(query * Q)
 {
   struct optim {
@@ -56,18 +118,16 @@ int op_del_e(query * Q)
 
 int op_del_v(query * Q)
 {
-  query * subQ = Q->param.Q[0];
-
-  switch (Q->code) {
-  case QUERY_INIT: {
+  if (Q->code == QUERY_INIT) {
     if (opaux(Q) != 0) return 1;
+    query * subQ = Q->param.Q[0];
     double p = Q->param.d[0];
     NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
     if (p >= 0) {
       uint64_t const thresh = p * (UINT32_MAX + 1.);
       int i, j = 0;
       for (i = 0; i < subQ->n; ++i) {
-        if (pcg32_random_r(&Q->rng) >= thresh) {
+        if (RAND_r(&Q->rng) >= thresh) {
           vAssoc[j] = i;
           ++j;
         }
@@ -88,53 +148,22 @@ int op_del_v(query * Q)
     Q->data = vAssoc;
   }
 
-  case QUERY_ADJ: {
-    int * vAssoc = Q->data;
-    subQ->i = vAssoc[Q->i];
-    subQ->j = vAssoc[Q->j];
-    QueryCall(subQ, ADJ);
-    RET_a(subQ->a);
-  }
+  return VertexAssocAux(Q);
+}
 
-  case QUERY_GRAPH: {
+
+int op_permute(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
     if (opaux(Q) != 0) return 1;
-    int * vAssoc = Q->data;
-    NALLOC(int, vAssocInv, subQ->n);
-    memset(vAssocInv, -1, subQ->n * sizeof(*vAssocInv));
+    Q->n = Q->param.Q[0]->n;
+    NALLOC(int, vAssoc, Q->n);
     for (int i = 0; i < Q->n; ++i) {
-      vAssocInv[vAssoc[i]] = i;
+      vAssoc[i] = i;
     }
-    Q->G = new_graph(Q->n);
-    for (int i = 0; i < Q->n; ++i) {
-      int const subI = vAssoc[i], subD = subQ->G->d[subI];
-      ALLOC(Q->G->L[i], subD);
-      Q->G->d[i] = 0;
-      for (int subA = 0; subA < subD; ++subA) {
-        int j = vAssocInv[subQ->G->L[subI][subA]];
-        if (j >= 0) {
-          AddArc(Q->G, i, j);
-        }
-      }
-      REALLOC(Q->G->L[i], Q->G->d[i]);
-    }
-    free(vAssocInv);
-    free_graph(subQ->G), subQ->G = NULL;
-    return 0;
+    PermuteR(&Q->rng, vAssoc, Q->n);
+    Q->data = vAssoc;
   }
 
-  case QUERY_NAME: {
-    int * vAssoc = Q->data;
-    subQ->i = vAssoc[Q->i];
-    if (QueryCall(subQ, NAME) == 0) {
-      strcpy(Q->name, subQ->name);
-      return 0;
-    }
-    return 1;
-  }
-
-  case QUERY_END:
-    return opaux(Q);
-  }
-
-  return 1;
+  return VertexAssocAux(Q);
 }

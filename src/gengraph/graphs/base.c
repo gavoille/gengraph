@@ -369,7 +369,7 @@ int rplg(query* Q)
       drep[k] = pow(n / ((double)k + 1.), c);
       s += drep[k];
     }
-    
+
     INIT_OPTIM(.drep = drep, .sum = s, .lastEdge = -1);
     return 0;
   }

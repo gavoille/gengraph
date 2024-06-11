@@ -177,6 +177,7 @@ void InitSeeds(query * Q)
 static void FinishQueryInit(query * Q)
 /* Termine l'initialisation d'une requête, en initialisant les graines des sous-requêtes. */
 {
+  if (Q == NULL) return;
   Q->seed = RAND() & 0xFFFF; // génération d'une graine aléatoire sur 16 bits (plus facile à recopier à la main)
   InitSeeds(Q);
 }
@@ -725,6 +726,7 @@ query * ParseOperationArgs(void)
       NextArg("p", "%lf", &Q->param.d[0]);
       if (Q->param.d[0] >= 0) CheckProba(Q->param.d[0]);
     })
+  GRAPH_CONF(permute, (.nbQueries = 1))
   GRAPH_CONF(half, (.directed = true, .nbQueries = 1))
   GRAPH_CONF(transpose, (.directed = true, .nbQueries = 1))
   GRAPH_CONF(simplify, (.nbQueries = 1))
