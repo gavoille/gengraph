@@ -52,6 +52,7 @@ struct query {
   // utilisé seulement par les fonctions d'adjacence
   pcg32_random_t rng; // générateur de nombres aléatoires
   uint64_t seed; // graine utilisée (définie à la création ou via -seed)
+  bool inheritedSeed; // si la graine est héritée du parent (cas des graphes composés)
   struct {
     int * i; size_t iLen; // paramètres entiers du graphe et leur nombre
     double * d; size_t dLen; // paramètres flottants du graphe et leur nombre
@@ -85,7 +86,7 @@ enum {
 // Produits de la génération
 enum {
   GENPROD_OUTPUT = 1, // valeur par défaut : écriture du graphe sur la sortie
-  GENPROD_MEM = 2,    // stockage du graphe en mémoire, dans Q->G (notamment pour -check, -op et -gen)
+  GENPROD_MEM = 2,    // stockage du graphe en mémoire, dans Q->G (notamment pour -check et -gen)
 };
 
 // Codes de requête donnés aux fonctions d'adjacence ainsi qu'à Out()

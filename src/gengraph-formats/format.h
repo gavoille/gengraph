@@ -83,6 +83,8 @@ graph_or_group_t Path2Group(cstring path, int flags);
 graph_or_group_t String2Group(cstring str, int flags);
 
 
+void PrintSeeds(query * Q, FILE * file);
+
 void Out(query * Q);
 
 void PrintGraph(graph* G);

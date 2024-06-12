@@ -36,13 +36,51 @@ struct deg_info ScanINC(void)
 }
 
 
+static bool PrintSeedsAux(query * Q, FILE * file, int code)
+/*
+  Fonction récursive auxiliaire de la fonction PrintSeeds() ci-dessous.
+  code == 1 : parenthèse requise devant.
+  code == 2 : virgule requise devant.
+  Renvoie vrai si une écriture a été faite (ce qui requiert de fermer la
+  parenthèse ou de rajouter une virgule).
+*/
+{
+  bool hasChild = false;
+  if (!Q->inheritedSeed) {
+    if (code == 1) fprintf(file, "(");
+    else if (code == 2) fprintf(file, ", ");
+    fprintf(file, "%s%s:%" PRIu64, Q->gType, Q->gName, Q->seed);
+  }
+  int subCode = 1;
+  for (size_t i = 0; i < Q->param.QLen; ++i) {
+    if (PrintSeedsAux(Q->param.Q[i], file, subCode)) {
+      hasChild = true;
+      subCode = 2;
+    }
+  }
+  if (!Q->inheritedSeed && hasChild) {
+    fprintf(file, ")");
+  }
+  return !Q->inheritedSeed || hasChild;
+}
+
+void PrintSeeds(query * Q, FILE * file)
+/*
+  Affiche récursivement les graines de Q et de ses sous-requêtes, en
+  affichant les noms. Les graines héritées sont sautées.
+*/
+{ PrintSeedsAux(Q, file, 0); }
+
+
 void Header(query * Q, int flags)
 /* Affiche et calcule un préambule, dont les éléments sont déterminés par flags. */
 {
   // affichage de la date, nom du graphe, ligne de commande et de n
   if (flags & HEADER_BASE) {
     out("//\n");
-    out("// %s - seed=%" PRIu64 "\n", CurDateTimeStr(), Q->seed);
+    out("// %s - seeds=", CurDateTimeStr());
+    PrintSeeds(Q, FORMAT.file);
+    out("\n");
     out("// %s\n", GetInvocationCmd().s);
     out("// n=%d", GRAPH.NF);
   }

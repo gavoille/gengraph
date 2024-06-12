@@ -588,6 +588,9 @@ HISTORIQUE
 
    v6.1, janvier 2024 :
       • Nouvelle variante pour ''tree_part'' : ``-variant 2``.
+      • Chaque requête a maintenant son propre générateur de nombres
+        aléatoires, de sorte à rendre la génération aléatoire plus stable
+        et contrôlable.
       • L'option ``-seed`` devient [[``-main-seed``]]. Ajout des options
         [[``-seed``]] et [[``-print-seeds``]].
       • Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],

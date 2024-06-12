@@ -2,6 +2,7 @@
 #include "util.h"
 #include <gengraph/util/sort.h>
 #include <gengraph/xy.h>
+#include <gengraph-formats/format.h>
 #include <clih/clih.h>
 
 #include <pcg_variants.h>
@@ -100,7 +101,9 @@ bool ParseMiscOptions(void)
   } CASE_ARG("-print-seeds") {
     printf("Main seed: %" PRIu64 "\n", SETT.seed);
     if (QSTACK.cur > 0) {
-      printf("Query seed: %" PRIu64 "\n", QSTACK.stack[QSTACK.cur]->seed);
+      printf("Query seeds: ");
+      PrintSeeds(QSTACK.stack[QSTACK.cur], stdout);
+      printf("\n");
     }
 
   // Réglages pour la génération des graphes

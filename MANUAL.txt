@@ -884,18 +884,19 @@ OPTIONS
          options [[``-print-seeds``]], [[``-header``]] et
          [[``-caption``]].
 
-         Les requêtes absorbées dans des opérations n'ont pas de graine
-         spécifique. Utiliser ``-seed`` sur une requête qui va être
-         absorbée par une opération ne fait que générer une valeur
-         aléatoire pour rien.
+         Les sous-requêtes des graphes composés, qui ne sont pas
+         accessibles, obtiennent une graine de la part du générateur de
+         la requête qui les contient. Par exemple, utiliser ``-seed`` sur
+         un graphe ''percolation'' change la graine du graphe ''udg''
+         sous-jacent.
 
          Si ``s`` est négatif, alors une graine aléatoire est générée, et
          au maximum |s| bits de cette graine sont conservés. Si ``s``
          vaut seulement ``-``, tous les bits sont conservés.
 
          Le générateur affecté par cette option est utilisé seulement
-         pour déterminer les arêtes du graphe. Pour tout le reste, le
-         générateur principal est utilisé.
+         pour générer le graphe. Pour tout le reste, le générateur
+         principal est utilisé.
 
 ....  ``-discard``
 
@@ -3869,9 +3870,9 @@ GRAPHES
          n=1,2,4,8,16 où son degré maximum est 3. Il possède 6n sommets
          partitionnés en six blocs de n sommets de numéros consécutifs.
          Les blocs sont connectés comme le graphe H selon un produit
-         cartésien : les sommets homologues dans chaque blocs (de même
+         cartésien : les sommets homologues dans chaque bloc (de même
          modulo n) sont adjacents. Chaque bloc (0…5) induit un anneau de
-         corde de longueur c=0,1,2,4,8 répartis comme ceci :
+         cordes de longueur c=0,1,2,4,8 réparties comme ceci :
 
          !!! 2   0     [2n,3n[      [0,n[
              |   |       c=4         c=1
@@ -3883,9 +3884,9 @@ GRAPHES
                          c=2         c=8
 
          Donc deux sommets de deux blocs différents sont adjacents si
-         leurs blocs sont adjacents dans H et s'ils ont même modulo n
+         leurs blocs sont adjacents dans H et s'ils ont le même modulo n
          (sommets homologues). Et deux sommets dans un même bloc sont
-         adjacents si leurs différences modulo n vaut c. Sinon, ils ne
+         adjacents si leur différence modulo n vaut c. Sinon, ils ne
          sont pas adjacents.
 
 ....  ''udg n r''
@@ -3894,11 +3895,11 @@ GRAPHES
          points du carré [0 ; 1]² (distribution par défaut). Deux sommets
          sont adjacents si leurs points sont à distance ≤ r. Il s'agit
          de la distance selon la norme L2 (par défaut), mais cela peut
-         être changé par l'option -norm. Le graphe devient connexe avec
-         grande probabilité lorsque r=rc ~ √(ln(n)/n). Si r<0, alors le
-         rayon est initialisé à rc. Un UDG (unit disk graph) est
-         normalement un graphe d'intersection de disques fermés de rayon
-         1.
+         être changé par l'option [[``-norm``]]. Le graphe devient
+         connexe avec grande probabilité lorsque r=rc ~ √(ln(n)/n). Si
+         r<0, alors le rayon est initialisé à rc. Un UDG (unit disk
+         graph) est normalement un graphe d'intersection de disques
+         fermés de rayon 1.
 
 ....  ''gabriel n''
 
@@ -4906,8 +4907,8 @@ GRAPHES
          distance euclidienne entre deux sommets du graphe. Ce graphe,
          introduit par Chew en 1986, est le même que le graphe
          « demi-theta_6 », qui est un « theta-graph » utilisant 3 des 6
-         cônes. La dissymétrie qui peut apparaître entre le bord droit
-         et gauche du dessin est lié au fait que chaque sommet n'a
+         cônes. La dissymétrie qui peut apparaître entre les bords droit
+         et gauche du dessin est liée au fait que chaque sommet n'a
          qu'une seule bissectrice de cône dirigée vers la droite, alors
          qu'il y en a deux obliques vers la gauche.
 

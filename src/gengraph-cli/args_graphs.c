@@ -155,7 +155,12 @@ static query * PutGraphConfig(GraphConfig conf)
 
 
 static void InitSeedsAux(query * Q, pcg32_random_t * rng)
+/*
+  Fonction récursive pour initialiser les graines héritées. Chaque requête dont la graine
+  n'est pas héritée fait barrage à la propagation de l'héritage de graine.
+*/
 {
+  if (!Q->inheritedSeed) return;
   Q->seed = RAND64_r(rng);
   pcg32_srandom_r(&Q->rng, 0, Q->seed);
   for (size_t i = 0; i < Q->param.QLen; ++i) {
@@ -164,7 +169,7 @@ static void InitSeedsAux(query * Q, pcg32_random_t * rng)
 }
 
 void InitSeeds(query * Q)
-/* Utilise Q->seed pour générer des graines pour toutes les sous-requêtes. */
+/* Utilise Q->seed pour générer des graines pour les sous-requêtes dont la graine est héritée. */
 {
   pcg32_srandom_r(&Q->rng, 0, Q->seed); // arguments : position dans la séquence aléatoire, numéro de séquence
   pcg32_random_t rng; // pour générer les graines des requêtes imbriquées (Q->param.Q)
@@ -175,9 +180,10 @@ void InitSeeds(query * Q)
 }
 
 static void FinishQueryInit(query * Q)
-/* Termine l'initialisation d'une requête, en initialisant les graines des sous-requêtes. */
+/* Termine l'initialisation d'une requête, en initialisant les générateurs d'aléatoire. */
 {
   if (Q == NULL) return;
+  Q->inheritedSeed = false;
   Q->seed = RAND() & 0xFFFF; // génération d'une graine aléatoire sur 16 bits (plus facile à recopier à la main)
   InitSeeds(Q);
 }
