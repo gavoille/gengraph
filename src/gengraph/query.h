@@ -29,7 +29,7 @@ struct query {
 
   // informations accessoires, pour l'interface
   cstring gName; // nom du graphe donné sur la ligne de commande
-  cstring gType; // type du graphe : "" ou "-op " (se met en préfixe du nom)
+  cstring gType; // type du graphe : "" ou "-op " (à mettre en préfixe du nom)
 
   // pour identifier la requête au sein de la pile
   int id; // négatif si aucun
@@ -50,9 +50,9 @@ struct query {
   double redirect; // proba de rediriger une arête
 
   // utilisé seulement par les fonctions d'adjacence
-  pcg32_random_t rng; // générateur de nombres aléatoires
   uint64_t seed; // graine utilisée (définie à la création ou via -seed)
   bool inheritedSeed; // si la graine est héritée du parent (cas des graphes composés)
+  pcg32_random_t rng; // générateur de nombres aléatoires, utilisé pour générer le graphe
   struct {
     int * i; size_t iLen; // paramètres entiers du graphe et leur nombre
     double * d; size_t dLen; // paramètres flottants du graphe et leur nombre

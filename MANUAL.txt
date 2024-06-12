@@ -894,9 +894,10 @@ OPTIONS
          au maximum |s| bits de cette graine sont conservés. Si ``s``
          vaut seulement ``-``, tous les bits sont conservés.
 
-         Le générateur affecté par cette option est utilisé seulement
-         pour générer le graphe. Pour tout le reste, le générateur
-         principal est utilisé.
+         Le générateur affecté par cette option est utilisé pour générer
+         le graphe et les coordonnées des sommets pour les graphes
+         géométriques. Pour le reste (algorithmes [[``-check``]]
+         notamment), le générateur principal est utilisé.
 
 ....  ``-discard``
 

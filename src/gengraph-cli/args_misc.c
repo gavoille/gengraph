@@ -30,6 +30,10 @@ int GetLabelPos(cstring label)
 
 
 uint64_t GetNewSeed(cstring seedAsStr)
+/*
+  Génération d'une nouvelle graine correspondant à la chaine de caractères donnée
+  en argument.
+*/
 {
   if (strcmp(seedAsStr, "-") == 0) {
     return (uint64_t)arc4random() << 32 | arc4random();
