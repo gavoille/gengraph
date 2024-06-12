@@ -106,8 +106,7 @@ void InitXY(query* Q)
   query_xy * xy = Q->xy;
   int i;
 
-  pcg32_random_t rng[1]; // générateur de nombres aléatoires pour xy
-  pcg32_srandom_r(rng, 0, -Q->seed);
+  pcg32_random_t * rng = &Q->auxRng; // générateur de nombres aléatoires pour xy
 
 
   /*************************************

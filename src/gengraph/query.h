@@ -53,6 +53,7 @@ struct query {
   uint64_t seed; // graine utilisée (définie à la création ou via -seed)
   bool inheritedSeed; // si la graine est héritée du parent (cas des graphes composés)
   pcg32_random_t rng; // générateur de nombres aléatoires, utilisé pour générer le graphe
+  pcg32_random_t auxRng; // autre générateur, utilisé pour les graines héritées et -xy
   struct {
     int * i; size_t iLen; // paramètres entiers du graphe et leur nombre
     double * d; size_t dLen; // paramètres flottants du graphe et leur nombre

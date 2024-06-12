@@ -163,8 +163,9 @@ static void InitSeedsAux(query * Q, pcg32_random_t * rng)
   if (!Q->inheritedSeed) return;
   Q->seed = RAND64_r(rng);
   pcg32_srandom_r(&Q->rng, 0, Q->seed);
+  pcg32_srandom_r(&Q->auxRng, 0, -Q->seed);
   for (size_t i = 0; i < Q->param.QLen; ++i) {
-    InitSeedsAux(Q->param.Q[i], rng);
+    InitSeedsAux(Q->param.Q[i], &Q->auxRng);
   }
 }
 
@@ -172,10 +173,9 @@ void InitSeeds(query * Q)
 /* Utilise Q->seed pour générer des graines pour les sous-requêtes dont la graine est héritée. */
 {
   pcg32_srandom_r(&Q->rng, 0, Q->seed); // arguments : position dans la séquence aléatoire, numéro de séquence
-  pcg32_random_t rng; // pour générer les graines des requêtes imbriquées (Q->param.Q)
-  pcg32_srandom_r(&rng, 0, -Q->seed);
+  pcg32_srandom_r(&Q->auxRng, 0, -Q->seed);
   for (size_t i = 0; i < Q->param.QLen; ++i) {
-    InitSeedsAux(Q->param.Q[i], &rng);
+    InitSeedsAux(Q->param.Q[i], &Q->auxRng);
   }
 }
 
