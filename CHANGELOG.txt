@@ -586,7 +586,7 @@ HISTORIQUE
         l'impression (vers PDF ou papier), avec les titres numérotés.
       • La complétion pour Bash est disponible.
 
-   v6.1, janvier 2024 :
+   v6.1, juin 2024 :
       • Nouvelle variante pour ''tree_part'' : ``-variant 2``.
       • Chaque requête a maintenant son propre générateur de nombres
         aléatoires, de sorte à rendre la génération aléatoire plus stable
@@ -595,3 +595,4 @@ HISTORIQUE
         [[``-seed``]] et [[``-print-seeds``]].
       • Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],
         [[``-op permute``]].
+      • Nouveau graphe : ''half-graph''.

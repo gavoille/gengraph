@@ -2391,16 +2391,17 @@ OPTIONS
 
 ....     ``-vcolor degm``
 
-            Effectue une coloration propre (deux sommets voisins ont des
-            couleurs différentes) suivant l'heuristique du degré
-            minimum : récursivement, le sommet de degré minimum obtient
-            la plus petite couleur qui n'est pas utilisée par ses
-            voisins. Cela donne des colorations avec assez peu de
-            couleurs pour les graphes de faible arboricité (''planar'',
-            ''tw'', ''pw'', ''kout'', ''expander'') ou de faible degré.
-            Avec cette technique, les graphes bipartis (''tree'',
-            ''crown'') sont coloriés avec deux couleurs. Cette option
-            nécessite un espace et un temps en O(n+m).
+            Effectue une coloration propre (deux sommets voisins ont
+            des couleurs différentes) suivant l'heuristique du degré
+            minimum : récursivement, le sommet de degré minimum
+            obtient la plus petite couleur qui n'est pas utilisée par
+            ses voisins. Cela donne des colorations avec assez peu de
+            couleurs pour les graphes de faible arboricité
+            (''planar'', ''tw'', ''pw'', ''kout'', ''expander'') ou de
+            faible degré.  Avec cette technique, les graphes bipartis
+            (''tree'', ''crown'', ''half-graph'') sont coloriés avec
+            deux couleurs. Cette option nécessite un espace et un
+            temps en O(n+m).
 
 ....     ``-vcolor randg``
 
@@ -3073,6 +3074,14 @@ GRAPHES
          première partie de taille n est voisin au j-ème sommet de la
          seconde partie ssi i≠j. Pour n=3, il s'agit du ''cycle'' à 6
          sommets, pour n=4, il s'agit du ''cube'' (à 8 sommets).
+
+....  ''half-graph n''
+
+         Graphe biparti à 2n sommets où le i-ème sommet de la première
+         partie de taille n est voisin au j-ème sommet de la seconde
+         partie ssi i≤j. Pour n=2, il s'agit de ''path'' à 4
+         sommets. Ce graphe ne possède pas de chemin induit à 5
+         sommets ou plus.
 
 ....  ''split n k''
 
