@@ -58,7 +58,7 @@ clean:
 
 merge: gengraph.c
 gengraph.c: $(SRC) $(shell find src/ -name '*.h') $(MANUAL)
-	./gengraph.sh merge
+	./gengraph merge
 
 split: _build/tools/gengraph_c-split
 	./$<
