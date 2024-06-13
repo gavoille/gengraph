@@ -162,18 +162,13 @@ DESCRIPTION
         l'instruction ;
       • une instruction est soit un type de graphe à construire (nom
         et paramètres), soit une option (commençant par ``-``) ;
-      • ces instructions sont lues et traitées l'une après l'autre,
-        ainsi chacune peut impacter le traitement des suivantes mais
-        pas celui des précédentes ;
+      • ces instructions sont lues et traitées l'une après l'autre ;
       • chaque graphe à construire est placé au sommet d'une /'/pile
-        de requêtes/'/, traitée en notation polonaise inversée (façon
-        Forth) ;
+        de requêtes/'/, traitée en notation polonaise inversée ;
       • les effets des options de la section [[REQUÊTES]] ci-dessous
-        s'appliquent aux graphes au sommet de la pile (principalement
-        /'/le/'/ graphe au sommet, mais quelquefois plusieurs), tandis
-        que celles de la section [[GROUPES DE REQUÊTES]] s'appliquent au
-        groupe de graphes au sommet de la pile (par défaut toute la
-        pile) ;
+        s'appliquent au graphe au sommet de la pile, tandis que celles de
+        la section [[GROUPES DE REQUÊTES]] s'appliquent au groupe de
+        graphes au sommet de la pile (par défaut toute la pile) ;
       • les options de la section [[RÉGLAGES COMMUNS]] plus bas
         affectent les générations de graphes suivantes, et sont
         écrasées par une nouvelle occurrence de la même option ;
@@ -2191,9 +2186,15 @@ OPTIONS
 ....     ``-test forest <sélecteur>``
 
             Si le graphe est une forêt dont le nombre d'arbres est
-            dans l'ensemble déterminé par ``sélecteur``. Utiliser
-            ``-test forest +`` pour avoir toutes les forêts, et ``-test
-            forest 1`` pour n'avoir que les arbres.
+            dans l'ensemble déterminé par ``sélecteur``.
+
+....     ``-test is-forest (= -test forest t)``
+
+            Si le graphe est une forêt.
+
+....     ``-test is-tree (= -test forest 1)``
+
+            Si le graphe est un arbre.
 
 ....     ``-test cycle (= -test forest t -test not)``
 

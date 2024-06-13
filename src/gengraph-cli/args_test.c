@@ -210,6 +210,8 @@ void ParseTestArgs(void)
   TESTS_HAS_IS(isub)
   TEST_CONF(deg, (PARAMS_INTSEL))
   TEST_CONF(forest, (PARAMS_INTSEL))
+  TEST_ALIAS(is-forest, forest, (PARAMS_INTSEL_CONST, .sel = "t"))
+  TEST_ALIAS(is-tree, forest, (PARAMS_INTSEL_CONST, .sel = "1"))
   CASE_ARG("cycle") {
     PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "t");
     PUT_TEST_CONFIG(not, PARAMS_TESTS, 1);
@@ -254,8 +256,8 @@ void ParseTestArgs(void)
   else {
     int i = 0;
     while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, ARGS.cur) != 0) ++i;
-    if (QPROPS[i].name != NULL) {
-      PUT_TEST_CONFIG(prop, PARAMS_INTSEL);
+    if (QPROPS[i].name != NULL) { // il y a une propriété qui correspond au nom donné par l'utilisateur
+      PUT_TEST_CONFIG(prop, PARAMS_INTSEL); // on utilise -test prop
       qtest_t * test = &SETT.tests[SETT.curTest];
       test->name = "prop";
       NALLOCO(PropAndSel, data, { QPROPS[i], test->data });
