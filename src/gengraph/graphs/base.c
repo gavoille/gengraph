@@ -225,6 +225,20 @@ int crown(query* Q)
 }
 
 
+int halfgraph(query* Q)
+/*
+  Utilise i<j.
+*/
+{
+  int k=Q->param.i[0];
+  switch(Q->code){
+  case QUERY_INIT: RET_n(2*k);
+  case QUERY_ADJ: RET_a((Q->i<k)&&(Q->j>=k)&&(Q->i<=(Q->j-k)));
+  }
+  return 1;
+}
+
+
 int fan(query* Q)
 /*
   Utilise i<j.
