@@ -217,7 +217,7 @@ uninstall:
 	echo "   Remove directory $$ourdatadir"
 	echo "   Remove directory $$docdir"
 	$(if $(filter bash,$(completion)),,false &&) echo "   Remove $$datarootdir/bash-completion/{completions,helpers}/gengraph"
-	echo -n "Proceed [y/N]? "
+	printf %s "Proceed [y/N]? "
 	read answer
 	echo
 	if [ "$$answer" = y -o "$$answer" = Y -o "$$answer" = o -o "$$answer" = O ]; then
