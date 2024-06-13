@@ -2380,6 +2380,10 @@ OPTIONS
          fonction de son degré par exemple. Ici, le degré est le degré
          non orienté.
 
+....     ''-vcolor none''
+
+            Annule les options ``-vcolor`` précédentes.
+
 ....     ``-vcolor deg[r]``
 
             La couleur dépend du degré du sommet (``deg``) ou du rang du

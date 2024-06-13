@@ -184,7 +184,7 @@ int *Prune(graph const* G, int *z, int code)
     s'arrête. Au retour z vaut le nombre de sommets placés
     correctement dans T. Si *z=NULL, alors on ne fait rien et on
     renvoie NULL. On peut ainsi facilement supprimer tous les sommets
-    isolés d'un graphe, voir CHECK_PRUNE.
+    isolés d'un graphe, voir -op prune.
 */
 {
   int i,j,u,v,d,k,p,r,t,c;

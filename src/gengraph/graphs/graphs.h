@@ -98,16 +98,19 @@
 
 // Graphes fixes
 adjacency_t
-  tutte, icosahedron, rdodecahedron, herschel, goldner_harary, triplex, jaws, starfish, fritsch, soifer, poussin, errera, kittell,
-  frucht, moser, markstrom, robertson, heawood4, wiener_araya, zamfirescu, hatzel, harborth, doily, cricket, moth, dart, antenna,
-  suzuki, bull, hgraph, rgraph;
+  tutte, icosahedron, rdodecahedron, herschel, goldner_harary, triplex, jaws,
+  starfish, fritsch, soifer, poussin, errera, kittell, frucht, moser,
+  markstrom, robertson, heawood4, wiener_araya, zamfirescu, hatzel, harborth,
+  doily, cricket, moth, dart, antenna, suzuki, bull, hgraph, rgraph;
 
 
 // Graphes de base
 adjacency_t
-  prime, paley, comb, sunlet, mycielski, windmill, matching, ring, cage, gear, crown, halfgraph, fan, parachute, split, chess, klein, rplg,
-    butterfly, barbell, shuffle, thetagone, udg, hanoi, banana, flower_snark, biggs, linegraph, permutation, interval, circle, sat,
-    gpetersen, antiprism, deltohedron, helm, haar, turan, kneser, rig, kout, expander, margulis,
+  prime, paley, comb, sunlet, mycielski, windmill, matching, ring, cage, gear,
+    crown, halfgraph, fan, parachute, split, chess, klein, rplg, butterfly,
+    barbell, shuffle, thetagone, udg, hanoi, banana, flower_snark, biggs,
+    linegraph, permutation, interval, circle, sat, gpetersen, antiprism,
+    deltohedron, helm, haar, turan, kneser, rig, kout, expander, margulis,
   alkane,
   grid, clebsch,
   debruijn, kautz,
@@ -149,8 +152,8 @@ adjacency_t
 
 // Opérations
 adjacency_t
-  op_not, op_not_wl, op_loop, op_noloop, op_simplify, op_subdiv, op_prune,
-  op_del_e, op_del_v, op_permute,
+  op_not, op_not_wl, op_loop, op_noloop, op_simplify, op_subdiv,
+  op_del_e, op_del_v, op_permute, op_prune,
   op_half, op_transpose,
   op_linegraph, op_linegraph_root,
   op_star, op_apex,

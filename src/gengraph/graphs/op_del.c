@@ -167,3 +167,22 @@ int op_permute(query * Q)
 
   return VertexAssocAux(Q);
 }
+
+
+int op_prune(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux_nomatrix_init(Q);
+
+    query * subQ = Q->param.Q[0];
+    int k = Q->param.i[0];
+    int * T = Prune(subQ->G, &k, 1); // T[0..k[ = liste des sommets à supprimer
+    Q->G = ExtractSubgraph(subQ->G, T, k, GRAPH_EXCLUSIVE);
+    free(T);
+    if (Q->G == NULL) Q->G = new_graph(0);
+
+    free_graph(subQ->G), subQ->G = NULL;
+  }
+
+  return loaded(Q);
+}

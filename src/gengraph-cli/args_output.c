@@ -28,11 +28,13 @@ bool ParseOutputSettingsOptions(void)
     CheckHelp(1);
     if (false) {
     } CASE_ARG_IN(
-          [VCOLOR_DEG] = "deg", [VCOLOR_DEGR] = "degr", [VCOLOR_DEGM] = "degm", [VCOLOR_RANDG] = "randg",
-          [VCOLOR_KCOLOR] = "kcolor",
+          [VCOLOR_NONE] = "none", [VCOLOR_DEG] = "deg", [VCOLOR_DEGR] = "degr",
+          [VCOLOR_DEGM] = "degm", [VCOLOR_RANDG] = "randg", [VCOLOR_KCOLOR] = "kcolor",
         ) {
       COLOR.vColor = ARGS.caseI;
-      if (ARGS.caseI == VCOLOR_KCOLOR) {
+      if (ARGS.caseI == VCOLOR_NONE) {
+        COLOR.list = false;
+      } else if (ARGS.caseI == VCOLOR_KCOLOR) {
         NextArg("k", "%d", &COLOR.k);
       }
     } CASE_ARG("pal") {

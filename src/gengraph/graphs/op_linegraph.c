@@ -22,7 +22,7 @@ int op_linegraph(query * Q)
         for (int a = 0; a < subQ->G->d[i]; ++a) {
           int j = subQ->G->L[i][a];
           if (Q->directed || i < j) {
-            lineNodes[k] = (couple){ i,  };
+            lineNodes[k] = (couple){ i, j };
             ++k;
           }
         }
