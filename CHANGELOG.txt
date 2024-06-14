@@ -595,4 +595,4 @@ HISTORIQUE
         [[``-seed``]] et [[``-print-seeds``]].
       • Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],
         [[``-op permute``]], [[``-op redirect``]].
-      • Nouveau graphe : ''half-graph''.
+      • Nouveaux graphes : ''half-graph'', ''random-wl'', ''clique-wl''.

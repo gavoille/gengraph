@@ -504,6 +504,9 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(star, rpartite, (I_PARAMS(2, 1), 1, 2))
   GRAPH_ALIAS(bipartite, rpartite, (I_PARAMS(2), 2, 1))
   GRAPH_ALIAS_2(clique, complete, ring, (I_PARAMS(1), 1, 1, .not = true))
+  GRAPH_ALIAS_2(clique-wl, complete-wl, ring, (I_PARAMS(1), 1, 1), {
+      Q = PutGraphConfig(&op_not_wl, QUERIES(Q));
+    })
   GRAPH_ALIAS(cycle, ring, (I_PARAMS(2, 1), 1, 1))
   GRAPH_ALIAS(star-polygon, ring, (I_PARAMS(2, 1), 1, 1, .pos = true, .xyType = XY_DISK))
   GRAPH_ALIAS(convex-polygon, ring, (I_PARAMS(2, 1), 1, 1, .pos = true, .xyType = XY_CONVEX))
@@ -512,6 +515,12 @@ query * ParseGraphArgs(void)
   GRAPH_ALIAS(random, ring, (I_PARAMS(1), 1, 1, .not = true), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
+      Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));
+    })
+  GRAPH_ALIAS(random-wl, ring, (I_PARAMS(1), 1, 1), {
+      double p; NextArg("p", "%lf", &p);
+      CheckProba(p);
+      Q = PutGraphConfig(&op_not_wl, QUERIES(Q));
       Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));
     })
   GRAPH_ALIAS(cylinder, grid, (I_PARAMS(2), 2, 1), {

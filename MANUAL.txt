@@ -4435,6 +4435,11 @@ GRAPHES
          Graphe complet à n sommets K_{n}, c'est-à-dire dont tous les
          sommets sont universels, connectés deux à deux.
 
+....  ''clique-wl n (= ring n . -op not-wl)''
+....  ''complete-wl n (= ring n . -op not-wl)''
+
+         Graphe complet à n sommets K_{n}, avec boucles.
+
 ....  ''bipartite p q (= rpartite p q .)''
 
          Graphe biparti complet K_{p,q}.
@@ -4583,7 +4588,11 @@ GRAPHES
 ....  ''random n p (= ring n . -op not -op del-e 1-p)''
 
          Graphe aléatoire à n sommets et dont la probabilité d'avoir une
-         arête entre chaque paire de sommets est p.
+         arête entre chaque paire de sommets ``i-j`` avec i≠j est p.
+
+....  ''random-wl n p (= ring n . -op not-wl -op del-e 1-p)''
+
+         Comme ''random'', en autorisant les boucles.
 
 ....  ''netgraph (= sierpinski 2 3 -op not)''
 
