@@ -157,16 +157,16 @@ void ParseTestArgs(void)
   #define PUT_TEST_CONFIG(test, ...) \
     PutTestConfig((TestConfig){ &qtest_##test, __VA_ARGS__ })
 
-  #define TEST_ALIAS(name, fct, confFields, ...) \
+  #define TEST_CONF_2(name, fct, confFields, ...) \
     CASE_ARG(#name) { \
       PUT_TEST_CONFIG(fct, va_args(confFields)); \
       qtest_t * test = &SETT.tests[SETT.curTest]; (void)test; \
       __VA_ARGS__ \
     }
-  #define TEST_CONF(name, ...) TEST_ALIAS(name, name, __VA_ARGS__)
+  #define TEST_CONF(name, ...) TEST_CONF_2(name, name, __VA_ARGS__)
   #define TESTS_HAS_IS(name) \
-    TEST_ALIAS(has-name, name, (PARAMS_GRAPH, .has = true)) \
-    TEST_ALIAS(is-name, name, (PARAMS_GRAPH, .has = false))
+    TEST_CONF_2(has-name, name, (PARAMS_GRAPH, .has = true)) \
+    TEST_CONF_2(is-name, name, (PARAMS_GRAPH, .has = false))
 
   if (false);
 
@@ -187,7 +187,7 @@ void ParseTestArgs(void)
       NALLOCO(PropAndSel, data, { SETT.prop, SETT.tests[SETT.curTest].data });
       ASSIGN_DATA(test, data, &free_prop_and_sel);
     })
-  TEST_ALIAS(same-id, same_id, (), {
+  TEST_CONF_2(same-id, same_id, (), {
       TOP_GROUP_BOUNDS(firstQ, nbQ);
       NALLOC(int, data, nbQ + 1);
       data[0] = nbQ;
@@ -210,20 +210,20 @@ void ParseTestArgs(void)
   TESTS_HAS_IS(isub)
   TEST_CONF(deg, (PARAMS_INTSEL))
   TEST_CONF(forest, (PARAMS_INTSEL))
-  TEST_ALIAS(is-forest, forest, (PARAMS_INTSEL_CONST, .sel = "t"))
-  TEST_ALIAS(is-tree, forest, (PARAMS_INTSEL_CONST, .sel = "1"))
+  TEST_CONF_2(is-forest, forest, (PARAMS_INTSEL_CONST, .sel = "t"))
+  TEST_CONF_2(is-tree, forest, (PARAMS_INTSEL_CONST, .sel = "1"))
   CASE_ARG("cycle") {
     PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "t");
     PUT_TEST_CONFIG(not, PARAMS_TESTS, 1);
     SETT.tests[SETT.curTest].name = ""; // pour que "cycle" ne soit affiché qu'une fois
   }
-  TEST_ALIAS(bipartite, prop, (PARAMS_INTSEL_CONST, .sel = "<3"), {
+  TEST_CONF_2(bipartite, prop, (PARAMS_INTSEL_CONST, .sel = "<3"), {
       int i = 0;
       while (strcmp(QPROPS[i].name, "gcolor") != 0) ++i;
       NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
       ASSIGN_DATA(test, data, &free_prop_and_sel);
     })
-  TEST_ALIAS(connected, prop, (PARAMS_INTSEL_CONST, .sel = "1"), {
+  TEST_CONF_2(connected, prop, (PARAMS_INTSEL_CONST, .sel = "1"), {
       int i = 0;
       while (strcmp(QPROPS[i].name, "cc") != 0) ++i;
       NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
@@ -231,9 +231,9 @@ void ParseTestArgs(void)
     })
   TEST_CONF(biconnected, ())
   TEST_CONF(ps1, (PARAMS_INT, 0))
-  TEST_ALIAS(ps1b, ps1, (PARAMS_INT, 1))
-  TEST_ALIAS(ps1c, ps1, (PARAMS_INT, 2))
-  TEST_ALIAS(ps1x, ps1, (), {
+  TEST_CONF_2(ps1b, ps1, (PARAMS_INT, 1))
+  TEST_CONF_2(ps1c, ps1, (PARAMS_INT, 2))
+  TEST_CONF_2(ps1x, ps1, (), {
       int n;
       NextArg("n", "%d", &n);
       if (n < 0) {
