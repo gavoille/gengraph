@@ -29,7 +29,7 @@ typedef struct {
   query * * Qarray; // liste de requêtes à absorber, pouvant se substituer à la pile (voir la macro QUERIES)
   int nbFixedInts; int * iParams;  // valeurs fixes déterminées par une liste entre parenthèses « (1, 2, 3, ...) » pour Q->param.i
                                    // (voir la macro I_PARAMS)
-  int nbUserInts, userIntsFirstIndex; // nombre d'entiers à prendre sur la ligne de commande, et leur position dans Q->param.i
+  int nbUserInts, userIntsPos; // nombre d'entiers à prendre sur la ligne de commande, et leur position dans Q->param.i
   int nbFloats; double * dParams; // valeurs fixes fournies par « D_PARAMS(1.2, 3.4, ...) » pour Q->param.d
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
@@ -70,9 +70,9 @@ static query * PutGraphConfig(GraphConfig conf)
   Q->param.iLen = conf.nbFixedInts + conf.nbUserInts;
   ALLOC(Q->param.i, Q->param.iLen);
   if (conf.nbFixedInts > 0) {
-    memcpy(Q->param.i, conf.iParams, conf.userIntsFirstIndex * sizeof(*Q->param.i));
-    memcpy(Q->param.i + conf.userIntsFirstIndex + conf.nbUserInts, conf.iParams + conf.userIntsFirstIndex,
-      (conf.nbFixedInts - conf.userIntsFirstIndex) * sizeof(*Q->param.i));
+    memcpy(Q->param.i, conf.iParams, conf.userIntsPos * sizeof(*Q->param.i));
+    memcpy(Q->param.i + conf.userIntsPos + conf.nbUserInts, conf.iParams + conf.userIntsPos,
+      (conf.nbFixedInts - conf.userIntsPos) * sizeof(*Q->param.i));
   }
   if (conf.nbFloats > 0) {
     Q->param.dLen = conf.nbFloats;
@@ -92,8 +92,8 @@ static query * PutGraphConfig(GraphConfig conf)
     }
   }
 
-  int endUserParams = conf.userIntsFirstIndex + conf.nbUserInts;
-  for (int paramNum = conf.userIntsFirstIndex; paramNum < endUserParams; ++paramNum) {
+  int endUserParams = conf.userIntsPos + conf.nbUserInts;
+  for (int paramNum = conf.userIntsPos; paramNum < endUserParams; ++paramNum) {
     NextArg("entier", "%d", &Q->param.i[paramNum]);
   }
 
@@ -734,6 +734,10 @@ query * ParseOperationArgs(void)
       if (Q->param.d[0] >= 0) CheckProba(Q->param.d[0]);
     })
   GRAPH_CONF(permute, (.nbQueries = 1))
+  GRAPH_CONF(redirect, (.nbQueries = 1, D_PARAMS(0.)), {
+      NextArg("p", "%lf", &Q->param.d[0]);
+      CheckProba(Q->param.d[0]);
+    })
   GRAPH_CONF(half, (.directed = true, .nbQueries = 1))
   GRAPH_CONF(transpose, (.directed = true, .nbQueries = 1))
   GRAPH_CONF(simplify, (.nbQueries = 1))

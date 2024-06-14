@@ -61,6 +61,8 @@ graph* Subdivision(graph* H, int n, int mode);
 int *GreedyColor(graph* G, int* R);
 graph* GraphOfColor(graph const* G, int* col, int k);
 
+graph * RedirectEdges(pcg32_random_t * rng, graph const * G, double p);
+
 // ops_linegraph.c
 graph * LineGraph(graph const * rootG);
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);

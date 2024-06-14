@@ -1106,6 +1106,13 @@ OPTIONS
             Permutation des numéros de sommets. Les numéros de sommets
             demeurent dans [0, n[ où n est le nombre de sommets du graphe.
 
+....     ``-op redirect <p>``
+
+            Redirection de chaque arête ``i-j`` ou ``i->j``, avec une
+            probabilité ``p``, en ``i-k`` ou ``i->k``, où k est choisi
+            aléatoirement parmi les sommets. Cette opération peut créer
+            et supprimer des boucles.
+
 ....     ``-op star <n>``
 
             Ajout de sommets pendants (c-à-d de degré 1) aux sommets du

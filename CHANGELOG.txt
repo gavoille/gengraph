@@ -594,5 +594,5 @@ HISTORIQUE
       • L'option ``-seed`` devient [[``-main-seed``]]. Ajout des options
         [[``-seed``]] et [[``-print-seeds``]].
       • Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],
-        [[``-op permute``]].
+        [[``-op permute``]], [[``-op redirect``]].
       • Nouveau graphe : ''half-graph''.

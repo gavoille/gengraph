@@ -32,13 +32,13 @@ typedef uint32_t bits_t;
 
 
 #define RAND()       pcg32_random()
-#define RAND01()     ((double)pcg32_random() / UINT32_MAX) // réel aléatoire dans [0, 1]
+#define RAND01()     (pcg32_random() / (UINT32_MAX + 1.)) // réel aléatoire dans [0, 1[
 #define RAND64()     ((uint64_t)pcg32_random() << 32 | pcg32_random()) // entier aléatoire sur 64 bits
 #define RANDbit()    (pcg32_random() & 1) // bit aléatoire
 
 // les mêmes, réentrantes
 #define RAND_r(rng)       pcg32_random_r(rng)
-#define RAND01_r(rng)     ((double)pcg32_random_r(rng) / UINT32_MAX)
+#define RAND01_r(rng)     (pcg32_random_r(rng) / (UINT32_MAX + 1.))
 #define RAND64_r(rng)     ((uint64_t)pcg32_random_r(rng) << 32 | pcg32_random_r(rng))
 #define RANDbit_r(rng)    (pcg32_random_r(rng) & 1)
 
