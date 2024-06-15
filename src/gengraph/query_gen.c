@@ -1,6 +1,7 @@
+#include "query.h"
 #include "util/misc.h"
 #include "xy.h"
-#include "graphs/graphs.h"
+#include "algos/algos.h"
 #include <gengraph-formats/format.h>
 #include <gengraph-cli/settings.h>
 #include <gengraph-cli/check.h>
@@ -241,28 +242,72 @@ void ExecQuery(query * Q)
 }
 
 
-void GenQueryGraph(query * Q)
-/* Génère le graphe et le stocke dans Q->G, notamment pour -gen[c], -prop et -test. */
+graph * GenQueryGraph(query * Q)
+/*
+  Génère et renvoie le graphe correspondant à une requête,
+  en utilisant ou non le mode -fast comme spécifié dans la requête.
+*/
 {
-  if (Q->genMode == GENMODE_INITONLY && Q->G != NULL) { // graphe déjà présent
-    return;
+  if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) { // exécute l'init, vérifie code erreur
+    FatalError(Q->error);
   }
-  Q->genProd = GENPROD_MEM;
-  GeneratorCore(Q);
-  if (Q->G == GRAPH.GF) {
-    Q->G = NULL;
+
+  if (Q->genMode != GENMODE_MATRIX) { // mode -fast
+    if (Q->G == NULL) {
+      QueryCall(Q, GRAPH);
+      if (Q->G == NULL) {
+        FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
+      }
+    }
+    MakeGraphSym(Q->G);
+    QueryCall(Q, END);
+    return Q->G;
   }
+
+  graph * G = new_graph(Q->n); // résultat
+  DegreesZero(G);
+  memset(G->L, 0, G->n * sizeof(*G->L)); // nécessaire pour utiliser realloc et free
+  NALLOC0(size_t, Lcapac, Q->n); // taille allouée pour chaque élément de G->L
+  for (int i = 0; i < Q->n; ++i) {
+    for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
+      Q->i = i, Q->j = j;
+      QueryCall(Q, ADJ);
+      if (Q->a != 0) {
+        if (G->d[i] >= Lcapac[i]) {
+          Lcapac[i] = Lcapac[i] <= 2 ? 4 : Lcapac[i] * 2;
+          REALLOC(G->L[i], Lcapac[i]);
+        }
+        AddArc(G, i, j);
+      }
+    }
+  }
+  free(Lcapac);
+  for (int i = 0; i < Q->n; ++i) REALLOC(G->L[i], G->d[i]);
+  if (!Q->directed) MakeGraphSym(G);
+  return G;
+}
+
+
+void MakeQueryLoaded(query * Q)
+/*
+  Utilise GenQueryGraph(Q) pour faire une requête loaded. C'est utile
+  notamment pour -gen, -prop et -test.
+*/
+{
+  if (Q->adj == loaded) return;
+  graph * G = GenQueryGraph(Q);
   query * Q2 = new_query();
   Q2->gName = Q->gName;
   Q2->gType = Q->gType;
   Q2->seed = Q->seed;
   Q2->id = Q->id;
   Q2->directed = Q->directed;
-  Q2->loop = 1;
   Q2->n = Q->n;
   SWAP(*Q, *Q2);
+  Q2->G = NULL;
   free_query(Q2);
   Q->adj = loaded;
-  Q->G = GRAPH.GF;
+  Q->loop = 1;
+  Q->G = G;
   Q->genMode = GENMODE_INITONLY;
 }

@@ -224,10 +224,10 @@ bool ParseQueryMiscOptions(query * Q)
 
   // Génération
   } CASE_ARG("-gen") {
-    GenQueryGraph(Q);
+    MakeQueryLoaded(Q);
     Q->genMode = GENMODE_MATRIX;
   } CASE_ARG("-genc") {
-    GenQueryGraph(Q);
+    MakeQueryLoaded(Q);
 
   // Analyse
   } CASE_ARG("-print-prop") {

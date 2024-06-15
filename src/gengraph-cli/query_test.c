@@ -15,7 +15,7 @@ typedef struct graph_pair {
 
 static graph_pair_t GetGraphPair(query * Q, void * data)
 {
-  GenQueryGraph(Q);
+  MakeQueryLoaded(Q);
   struct {
     graph * G;
     bool has;
@@ -135,7 +135,7 @@ bool qtest_isub(query * Q, void * data)
 
 bool qtest_deg(query * Q, void * data)
 {
-  GenQueryGraph(Q);
+  MakeQueryLoaded(Q);
   int n = Q->G->n;
   for (int u = 0; u < n; ++u) {
     if (!IntSelMatch(data, Q->G->d[u])) {
@@ -148,7 +148,7 @@ bool qtest_deg(query * Q, void * data)
 
 bool qtest_forest(query * Q, void * data)
 {
-  GenQueryGraph(Q);
+  MakeQueryLoaded(Q);
   param_dfs * p = dfs(Q->G, 0, NULL);
   int c = p->nc; // nb de cc
   free_param_dfs(p);
@@ -158,7 +158,7 @@ bool qtest_forest(query * Q, void * data)
 
 bool qtest_biconnected(query * Q, void * data)
 {
-  GenQueryGraph(Q);
+  MakeQueryLoaded(Q);
   param_dfs * p = dfs(Q->G, 0, NULL);
   int b = p->nc == 1 && p->na == 0 && Q->G->n > 2;
   free_param_dfs(p);
@@ -168,7 +168,7 @@ bool qtest_biconnected(query * Q, void * data)
 
 bool qtest_ps1(query * Q, void * data)
 {
-  GenQueryGraph(Q);
+  MakeQueryLoaded(Q);
   struct {
     int version, len;
     int vals[];
@@ -187,6 +187,6 @@ bool qtest_ps1(query * Q, void * data)
 
 bool qtest_tw2(query * Q, void * data)
 {
-  GenQueryGraph(Q);
+  MakeQueryLoaded(Q);
   return Treewidth(Q->G, 0) <= 2;
 }

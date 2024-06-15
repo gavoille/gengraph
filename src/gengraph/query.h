@@ -117,7 +117,7 @@ adjacency_t loaded; // utilisé pour un graphe déjà chargé
 
 // query_gen.c
 void ExecQuery(query * Q);
-void GenQueryGraph(query * Q);
+void MakeQueryLoaded(query * Q);
 
 
 #endif

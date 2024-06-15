@@ -48,8 +48,9 @@ case "$1" in
     command -v lldb > /dev/null && DFL_DEBUGGER="lldb -o"
     command -v gdb > /dev/null && DFL_DEBUGGER="gdb -ex"
     [ "$DEBUGGER" ] || DEBUGGER=$DFL_DEBUGGER
-    echo "Debugging command: $DEBUGGER \"run ${*@Q}\; bt\" ${DEBUGGER##* } _build/debug/gengraph < /dev/null"
-    $DEBUGGER "run ${*@Q}" ${DEBUGGER##* } bt _build/debug/gengraph < /dev/null
+    [ "$DEBUGGER" ] || echo "Please install GDB or LLDB."
+    echo "Debugging command: $DEBUGGER run ${DEBUGGER##* } bt -- _build/debug/gengraph $* < /dev/null"
+    $DEBUGGER run ${DEBUGGER##* } bt -- _build/debug/gengraph "$@" < /dev/null
     ;;
 
   valgrind)

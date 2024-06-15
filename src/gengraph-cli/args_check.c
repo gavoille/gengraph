@@ -94,7 +94,7 @@ static void PutCheckConfig(CheckConfig conf)
   }
   if (conf.nbGraphs >= 1) {
     query * Q = QSTACK.stack[QSTACK.cur];
-    GenQueryGraph(Q);
+    MakeQueryLoaded(Q);
     CHECK.param.G = Q->G;
     Q->G = NULL;
     free_query(Q);

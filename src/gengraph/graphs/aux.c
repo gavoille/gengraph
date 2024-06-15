@@ -196,6 +196,6 @@ void opaux_nomatrix_init(query * Q)
     query * subQ = Q->param.Q[Qnum];
     subQ->directed = Q->directed;
     subQ->genMode = Q->genMode;
-    GenQueryGraph(subQ);
+    MakeQueryLoaded(subQ);
   }
 }
