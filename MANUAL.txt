@@ -2653,7 +2653,7 @@ OPTIONS
          cette instruction n'a pas d'effet.
 
          Ex : gengraph ''cycle'' 10 **-n-times - 10** [[-op union-d]] [[-visu]]
-              gengraph ''path'' 11 **-n-times - 2** [[-op union-de]] [[-fast]] [[-op subdiv]] 4 -visu
+              gengraph ''path'' 11 **-n-times - 2** [[-op union-de]] [[-op subdiv]] 4 [[-fast]] -visu
 
 ....  ``-quit``
 
