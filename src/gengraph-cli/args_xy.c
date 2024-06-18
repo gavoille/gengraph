@@ -30,6 +30,7 @@ typedef struct {
 
 
 static void PutXYConfig(query * Q, XYConfig conf)
+/* Met en place les données d'une option -xy à partir de la configuration conf. */
 {
   if (Q->xy == NULL) {
     Q->xy = new_query_xy();
@@ -57,6 +58,11 @@ static void PutXYConfig(query * Q, XYConfig conf)
 
 
 void ParseXYArgs(query * Q)
+/*
+  Fait un switch sur l'argument de la ligne de commande suivant -xy
+  pour choisir la configuration à appliquer. ARGS.argi doit être sur
+  "-xy" quand cette fonction est appelée.
+*/
 {
   NextArg("option"); // va sur le paramètre juste après -xy
   CheckHelp(1);

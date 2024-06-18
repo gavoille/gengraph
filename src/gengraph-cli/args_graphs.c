@@ -48,6 +48,7 @@ typedef struct {
 
 
 static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
+/* Absorbe les requêtes de Qarray dans Q. */
 {
   REALLOC(Q->param.Q, Q->param.QLen + n);
   for (int i = 0; i < n; ++i) {
@@ -63,6 +64,10 @@ static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
 
 static query * PutGraphConfig(GraphConfig conf)
 #define PutGraphConfig(...) PutGraphConfig((GraphConfig){ __VA_ARGS__ })
+/*
+  Met en place les données d'un graphe ou d'une option à partir de la
+  configuration conf.
+*/
 {
   query * Q = new_query();
 
@@ -190,6 +195,7 @@ static void FinishQueryInit(query * Q)
 
 
 static query * GraphConfigAlkane(void)
+/* Analyse les arguments pour les graphes alkane. */
 {
   int argLen = strlen(ARGS.cur);
 
@@ -247,15 +253,22 @@ alk2Done: ;
 
 
 query * ParseGraphArgs(void)
+/*
+  Fait un switch sur l'argument actuel de la ligne de commande pour déterminer
+  à quel graphe il correspond, et choisit la configuration à appliquer. La
+  configuration donnée à PutGraphConfig() fait la majorité du travail, mais
+  certains graphes ont des instructions spécifiques.
+*/
 {
   query * Q = NULL;
 
   if ((Q = GraphConfigAlkane()) != NULL);
 
   /*
-    Si le graphe demandé est dans « names », ces macros appellent PutGraphConfig(), éventuellement suivi d'autres instructions.
-    Afin de distinguer entre ces « éventuelles autres instructions » et les champs à mettre dans la GraphConfig,
-    la liste de ces derniers (à l'exclusion du nom de la fonction d'adjacence) doit être entourée de parenthèses.
+    Si le graphe demandé est dans « names », ces deux macros appellent PutGraphConfig(),
+    éventuellement suivi d'autres instructions. Afin de distinguer entre ces « éventuelles
+    autres instructions » et les champs à mettre dans la GraphConfig, la liste de ces
+    derniers (à l'exclusion du nom de la fonction d'adjacence) doit être entourée de parenthèses.
   */
   #define GRAPH_CONF_2(names, adjFct, confFields, ...) \
     CASE_ARG_IN(va_args(names)) { \
@@ -711,9 +724,13 @@ query * ParseGraphArgs(void)
 
 
 query * ParseOperationArgs(void)
+/*
+  Fait un switch sur l'argument de la ligne de commande suivant -op pour
+  choisir la configuration à appliquer. ARGS.argi doit être sur "-op"
+  quand cette fonction est appelée.
+*/
 {
-  ++ARGS.argi;
-  ARGS.cur = ARGS.argv[ARGS.argi];
+  NextArg("opération"); // va sur le paramètre juste après -op
   CheckHelp(1);
 
   query * Q = NULL;

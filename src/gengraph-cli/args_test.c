@@ -80,6 +80,7 @@ static void free_tests(TestsArray * tArr)
   } while (false);
 
 static void PutTestConfig(TestConfig conf)
+/* Met en place les données d'une option -test à partir de la configuration conf. */
 {
   qtest_t test = { ARGS.cur, conf.test };
 
@@ -94,16 +95,20 @@ static void PutTestConfig(TestConfig conf)
       ASSIGN_DATA(&test, subTests, &free_tests);
       SETT.curTest -= conf.intVal;
     } break;
+
     case PARAMS_INT: {
       NALLOCO(int, val, conf.intVal);
       ASSIGN_DATA(&test, val, &free);
     } break;
+
     case PARAMS_INTSEL:
       ASSIGN_DATA(&test, new_intsel(NextArg("sélecteur")), &free_intsel);
       break;
+
     case PARAMS_INTSEL_CONST:
       ASSIGN_DATA(&test, new_intsel(conf.sel), &free_intsel);
       break;
+
     case PARAMS_GRAPH: {
       if (1 > QSTACK.cur) {
         FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 1, QSTACK.cur);
@@ -120,6 +125,7 @@ static void PutTestConfig(TestConfig conf)
       --QSTACK.cur;
       ASSIGN_DATA(&test, data, &free_one_graph);
     } break;
+
     case PARAMS_GROUP: {
       TOP_GROUP_BOUNDS(firstQ, nbQ);
       NALLOCO(graph_group, GG, { .n = nbQ });
@@ -150,8 +156,13 @@ static void PutTestConfig(TestConfig conf)
 
 
 void ParseTestArgs(void)
+/*
+  Fait un switch sur l'argument de la ligne de commande suivant -test
+  pour choisir la configuration à appliquer. ARGS.argi doit être sur
+  "-test" quand cette fonction est appelée.
+*/
 {
-  NextArg("test");
+  NextArg("test"); // va sur le paramètre juste après -test
   CheckHelp(1);
 
   #define PUT_TEST_CONFIG(test, ...) \

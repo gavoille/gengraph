@@ -9,11 +9,15 @@
 typedef struct {
   int value; // mode
   int nbInts, nbGraphs; // nombre d’entiers de la ligne de commande, nombre de graphes à absorber
-  bool noOutput; // par défaut, le graphe est affiché lors de sa génération, ceci le désactive
 } CheckConfig;
 
 
 static void ParseRoutingArgs(void)
+/*
+  Met en place les données d'une option -check routing à partir des arguments
+  de la ligne de commande. ARGS.argi doit être sur "routing" quand cette fonction
+  est appelée.
+*/
 {
   NextArg("schéma");
 
@@ -80,6 +84,7 @@ static void ParseRoutingArgs(void)
 
 
 static void PutCheckConfig(CheckConfig conf)
+/* Met en place les données d'une option -check à partir de la configuration conf. */
 {
   if (conf.nbGraphs > 0 && conf.nbGraphs >= QSTACK.cur) {
     // si conf.nbGraphs vaut 0, c'est peut-être « -check routing cluster ? » par exemple, qui est toujours valide
@@ -103,13 +108,16 @@ static void PutCheckConfig(CheckConfig conf)
 
   query * Q = QSTACK.stack[QSTACK.cur];
   Q->genProd |= GENPROD_MEM;
-  if (conf.noOutput) {
-    Q->genProd &= ~GENPROD_OUTPUT;
-  }
+  Q->genProd &= ~GENPROD_OUTPUT;
 }
 
 
 void ParseCheckArgs(void)
+/*
+  Fait un switch sur l'argument de la ligne de commande suivant -check
+  pour choisir la configuration à appliquer. ARGS.argi doit être sur
+  "-check" quand cette fonction est appelée.
+*/
 {
   NextArg("mode"); // va sur le paramètre juste après -check
 
@@ -129,7 +137,7 @@ void ParseCheckArgs(void)
   if (false);
 
   // pas de paramètre
-  CHECK_CONF(("info"), INFO, (.noOutput = true), {
+  CHECK_CONF(("info"), INFO, (), {
       TopChrono(0);
     })
   CHECK_CONF(("deg", "edge", "edges"), DEG, ())
@@ -149,8 +157,8 @@ void ParseCheckArgs(void)
   CHECK_CONF(("dfs"), DFS, (1))
   CHECK_CONF(("bellman"), BELLMAN, (1))
   CHECK_CONF(("kcolor"), KCOLOR, (1))
-  CHECK_CONF(("kcolorsat"), KCOLORSAT, (1, .noOutput = true))
-  CHECK_CONF(("kindepsat"), KINDEPSAT, (1, .noOutput = true))
+  CHECK_CONF(("kcolorsat"), KCOLORSAT, (1))
+  CHECK_CONF(("kindepsat"), KINDEPSAT, (1))
   CHECK_CONF(("ball"), BALL, (1))
   // 2 entiers
   CHECK_CONF(("paths"), PATHS, (2))
@@ -170,7 +178,7 @@ void ParseCheckArgs(void)
         NextArg("v_i", "%d", &CHECK.param.i[2 * k]);
       }
     })
-  CHECK_CONF(("routing"), RS, (.noOutput = true), {
+  CHECK_CONF(("routing"), RS, (), {
       ParseRoutingArgs();
     })
 
