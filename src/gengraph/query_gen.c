@@ -246,6 +246,10 @@ graph * GenQueryGraph(query * Q)
 /*
   Génère et renvoie le graphe correspondant à une requête,
   en utilisant ou non le mode -fast comme spécifié dans la requête.
+
+  Dans le cas où le mode -fast est utilisé, le graphe est laissé dans
+  Q->G. Il est donc nécessaire de mettre Q->G à NULL avant d'utiliser
+  free_query si on veut garder le graphe.
 */
 {
   if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) { // exécute l'init, vérifie code erreur
@@ -259,7 +263,7 @@ graph * GenQueryGraph(query * Q)
         FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
       }
     }
-    MakeGraphSym(Q->G);
+    if (!Q->directed) MakeGraphSym(Q->G); // nécessaire pour certains algorithmes
     QueryCall(Q, END);
     return Q->G;
   }
@@ -282,7 +286,9 @@ graph * GenQueryGraph(query * Q)
     }
   }
   free(Lcapac);
-  for (int i = 0; i < Q->n; ++i) REALLOC(G->L[i], G->d[i]);
+  for (int i = 0; i < Q->n; ++i) {
+    REALLOC(G->L[i], G->d[i]);
+  }
   if (!Q->directed) MakeGraphSym(G);
   return G;
 }
@@ -304,7 +310,9 @@ void MakeQueryLoaded(query * Q)
   Q2->directed = Q->directed;
   Q2->n = Q->n;
   SWAP(*Q, *Q2);
-  Q2->G = NULL;
+  if (Q2->G == G) {
+    Q2->G = NULL;
+  }
   free_query(Q2);
   Q->adj = loaded;
   Q->loop = 1;
