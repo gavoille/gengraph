@@ -24,7 +24,7 @@ static void ParseArgs_Option(void)
     } CASE_ARG("-check") {
       ParseCheckArgs();
       if (hasGraph) {
-        ExecQuery(QSTACK.stack[QSTACK.cur]);
+        Check(QSTACK.stack[QSTACK.cur]);
         --QSTACK.cur;
       }
     } else if (ParseStackOptions() || ParseOutputOptions()) {

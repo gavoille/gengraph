@@ -231,12 +231,9 @@ static void GeneratorCore(query * Q)
 
 void ExecQuery(query * Q)
 {
-  if (Q->genMode == GENMODE_INITONLY && CHECK.mode == CHECK_NONE) { // affichage d'un graphe en mode INITONLY
+  if (Q->genMode == GENMODE_INITONLY) { // affichage d'un graphe en mode INITONLY
     Q->genMode = GENMODE_LIST;
   }
   GeneratorCore(Q);
-  if (CHECK.mode != CHECK_NONE) {
-    Check(Q);
-  }
   free_query(Q);
 }

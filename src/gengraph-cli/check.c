@@ -52,14 +52,14 @@ void PrintArray(void * arg, int z, int const T[])
 check_info CHECK = { .hash = H_PRIME };
 
 
-void Check(query const* Q)
+void Check(query* Q)
 {
-  assert(GRAPH.GF!=NULL);
+  Q->G = GenQueryGraph(Q);
 
   switch(CHECK.mode){
 
   case CHECK_BFS:{
-    param_bfs *p=bfs(GRAPH.GF,CHECK.param.i[0],NULL);
+    param_bfs *p=bfs(Q->G,CHECK.param.i[0],NULL);
     int t,c;
     printf("root=%d\n",p->root);
     printf("rad[%d]=%d\n",p->root,p->radius);
@@ -68,59 +68,59 @@ void Check(query const* Q)
     printf("distance:\n");
     for(int k=0;k<=p->radius;k++){
       printf(" d=%d:",k);
-      for(c=t=0;t<GRAPH.GF->n;t++) if(p->D[t]==k){ c++; printf(" %d",t); }
+      for(c=t=0;t<Q->G->n;t++) if(p->D[t]==k){ c++; printf(" %d",t); }
       printf("  (×%d)\n",c);
     }
     printf("vertices not connected to the source:");
-    for(t=c=0;t<GRAPH.GF->n;t++) if(p->D[t]<0) printf(" %d",t), c++;
+    for(t=c=0;t<Q->G->n;t++) if(p->D[t]<0) printf(" %d",t), c++;
     if(c==0) printf(" none\n");
     else printf("  (×%d)\n",c);
     printf("parent:");
-    for(int k=0;k<GRAPH.GF->n;k++) printf(" %d",p->P[k]);
+    for(int k=0;k<Q->G->n;k++) printf(" %d",p->P[k]);
     printf("\n");
     free_param_bfs(p);
   }break;
 
   case CHECK_DFS:
   case CHECK_NCC:{
-    if(GRAPH.GF->n<=0) printf("Empty graph\n");
+    if(Q->G->n<=0) printf("Empty graph\n");
     int s=CHECK.mode==CHECK_DFS ? CHECK.param.i[0] : 0;
     if(CHECK.mode==CHECK_DFS) printf("source: %d\n",s);
-    param_dfs *p=dfs(GRAPH.GF,s,NULL);
+    param_dfs *p=dfs(Q->G,s,NULL);
     printf("#component: %d%s\n",p->nc,(p->nc==1)?" (connected)":"");
     printf("#cut-vertex: %d%s\n",p->na,
-           ((p->nc==1)&&(p->na==0)&&(GRAPH.GF->n>2))?" (biconnected)":"");
-    if(p->nc>1) PrintDistribution(p->C,GRAPH.GF->n,-2,"- composant");
+           ((p->nc==1)&&(p->na==0)&&(Q->G->n>2))?" (biconnected)":"");
+    if(p->nc>1) PrintDistribution(p->C,Q->G->n,-2,"- composant");
 
     if(CHECK.mode==CHECK_DFS){
       printf("root:");
       for(int i=0;i<p->nc;i++) printf(" %d",p->R[i]);
       if(p->na) printf("\ncut-vertex:");
-      for(int i=0;i<GRAPH.GF->n;i++) if(p->A[i]) printf(" %d",i);
+      for(int i=0;i<Q->G->n;i++) if(p->A[i]) printf(" %d",i);
       if(p->nc>1){
         printf("\ncomponent:");
-        for(int i=0;i<GRAPH.GF->n;i++) printf(" %d",p->C[i]);
+        for(int i=0;i<Q->G->n;i++) printf(" %d",p->C[i]);
       }
 
       printf("\nparent:");
       int m=0;
-      for(int i=0;i<GRAPH.GF->n;i++){
+      for(int i=0;i<Q->G->n;i++){
         if(p->P[i]<0) printf(" -");
         else printf(" %d",p->P[i]);
         m=max(m,p->H[i]); // max depth
       }
 
       printf("\ndepth: %d",m);
-      if(m==GRAPH.GF->n-1) printf(" (hamiltonian path!)");
+      if(m==Q->G->n-1) printf(" (hamiltonian path!)");
       printf("\n");
-      PrintDistribution(p->H,GRAPH.GF->n,-2,"- depth");
+      PrintDistribution(p->H,Q->G->n,-2,"- depth");
 
       /*
       // détail des hauteurs
       int h,c;
       for(h=0;h<=m;h++){
         printf(" h=%d:",h);
-        for(i=c=0;i<GRAPH.GF->n;i++) if(p->H[i]==h) printf(" %d",i), c++;
+        for(i=c=0;i<Q->G->n;i++) if(p->H[i]==h) printf(" %d",i), c++;
         printf("  (×%d)\n",c);
       }
       */
@@ -130,16 +130,16 @@ void Check(query const* Q)
   }break;
 
   case CHECK_BELLMAN:{
-    if(!InitWeights(GRAPH.GF, Q->xy!=NULL? IW_GEO : IW_UNW)) FatalError(GGERR_INVALID_PARAMETER);
+    if(!InitWeights(Q->G, Q->xy!=NULL? IW_GEO : IW_UNW)) FatalError(GGERR_INVALID_PARAMETER);
     int u;
     double dk,sk,d,t,s=0;
-    param_bellman *p=Bellman_Ford(GRAPH.GF,CHECK.param.i[0],NULL);
+    param_bellman *p=Bellman_Ford(Q->G,CHECK.param.i[0],NULL);
     printf("source=%d\n",p->source);
-    for(int k=0;k<GRAPH.GF->n;k++){
+    for(int k=0;k<Q->G->n;k++){
       if(p->dist[k]==DBL_MAX) p->dist[k]=INFINITY; // p->dist[k]=inf
       printf("dist[%d]=%lf \tparent=%d",k,p->dist[k],p->parent[k]);
       if(Q->xy!=NULL){ // compare à distance euclienne si graphe géométrique
-        dk=hypot(GRAPH.GF->pos[p->source].x-GRAPH.GF->pos[k].x,GRAPH.GF->pos[p->source].y-GRAPH.GF->pos[k].y);
+        dk=hypot(Q->G->pos[p->source].x-Q->G->pos[k].x,Q->G->pos[p->source].y-Q->G->pos[k].y);
         sk=(dk==0)? 1 : p->dist[k]/dk;
         if(sk>s) s=sk,u=k,d=dk; // vrai une fois car s=0 au départ
         printf(" \tstretch=%lf (=%lf/%lf)",sk,dk,p->dist[k]);
@@ -163,9 +163,9 @@ void Check(query const* Q)
   }break;
 
   case CHECK_STRETCH: {
-    if(!InitWeights(GRAPH.GF,IW_GEO)) FatalError(GGERR_NOT_GEOMETRIC_GRAPH, GetCurInstrStr().s);
-    stretch_info_pair info=GetGraphStretch(GRAPH.GF);
-    if(GRAPH.GF->n==0) printf("maximum stretch: %lf (empty graph)\n",info.max.s);
+    if(!InitWeights(Q->G,IW_GEO)) FatalError(GGERR_NOT_GEOMETRIC_GRAPH, GetCurInstrStr().s);
+    stretch_info_pair info=GetGraphStretch(Q->G);
+    if(Q->G->n==0) printf("maximum stretch: %lf (empty graph)\n",info.max.s);
     else{
       cstring const names[]={"maximum", "minimum max."};
       for(int i=0;i<2;++i){
@@ -184,45 +184,45 @@ void Check(query const* Q)
   } break;
 
   case CHECK_DEG:
-    printf("#edges: %d\n",CountEdges(GRAPH.GF));
-    PrintDistribution(GRAPH.GF->d,GRAPH.GF->n,-1,"- degree");
+    printf("#edges: %d\n",CountEdges(Q->G));
+    PrintDistribution(Q->G->d,Q->G->n,-1,"- degree");
     break;
 
   case CHECK_DEGENERATE:{
     int k;
-    int *T=Prune(GRAPH.GF,&k,0);
+    int *T=Prune(Q->G,&k,0);
     printf("Degenerate: %d\n",k);
-    for(int i=0;i<GRAPH.GF->n;i++) printf("%d ",T[i]);
+    for(int i=0;i<Q->G->n;i++) printf("%d ",T[i]);
     printf("\n");
     free(T);
   }break;
 
   case CHECK_GCOLOR:{
-    int *T=Prune(GRAPH.GF,NULL,0);
-    int *C=GreedyColor(GRAPH.GF,T);
-    printf("#colors: %d\n",1+GRAPH.GF->int1);
-    PrintMorphism("Coloring (node->color):\n",C,GRAPH.GF->n);
+    int *T=Prune(Q->G,NULL,0);
+    int *C=GreedyColor(Q->G,T);
+    printf("#colors: %d\n",1+Q->G->int1);
+    PrintMorphism("Coloring (node->color):\n",C,Q->G->n);
     free(C);
     free(T);
   }break;
 
   case CHECK_KCOLOR:{
     int k=CHECK.param.i[0];
-    int *C=kColor(GRAPH.GF,k);
+    int *C=kColor(Q->G,k);
     if(C==NULL) printf("There is no %d-coloration for this graph.\n",k);
     else{
-      printf("#colors: %d\n",1+GRAPH.GF->int1);
-      PrintMorphism("Coloring (node->color):\n",C,GRAPH.GF->n);
+      printf("#colors: %d\n",1+Q->G->int1);
+      PrintMorphism("Coloring (node->color):\n",C,Q->G->n);
       free(C);
     }
   }break;
 
   case CHECK_KCOLORSAT:
-    kColorSat(GRAPH.GF,CHECK.param.i[0]);
+    kColorSat(Q->G,CHECK.param.i[0]);
     break;
 
   case CHECK_KINDEPSAT:
-    kIndepSat(GRAPH.GF,CHECK.param.i[0]);
+    kIndepSat(Q->G,CHECK.param.i[0]);
     break;
 
   case CHECK_PS1:
@@ -234,29 +234,29 @@ void Check(query const* Q)
       options.xDataLen=CHECK.param.i[0];
       options.xData=CHECK.param.i+1;
     }
-    path *P=new_path(GRAPH.GF,NULL,GRAPH.GF->n);
-    int v=PS1(GRAPH.GF,P,options);
+    path *P=new_path(Q->G,NULL,Q->G->n);
+    int v=PS1(Q->G,P,options);
     free_path(P);
-    printf("#tests: %d\nPS1: %s\n",GRAPH.GF->int1,v?"yes (PS1 for sure)":"no (probably not PS1)");
+    printf("#tests: %d\nPS1: %s\n",Q->G->int1,v?"yes (PS1 for sure)":"no (probably not PS1)");
   }break;
 
   case CHECK_TWDEG:{
     int k;
-    int *T=Prune(GRAPH.GF,&k,0);
-    printf("treewidth <= %d\n",Treewidth(GRAPH.GF,0));
+    int *T=Prune(Q->G,&k,0);
+    printf("treewidth <= %d\n",Treewidth(Q->G,0));
     printf("treewidth >= %d\n",k);
     free(T);
   }break;
 
   case CHECK_TW:{
-    int k=Treewidth(GRAPH.GF,1);
-    printf("#tests: %d\ntreewidth: %d\n",GRAPH.GF->int1,k);
+    int k=Treewidth(Q->G,1);
+    printf("#tests: %d\ntreewidth: %d\n",Q->G->int1,k);
   }break;
 
   case CHECK_VOLM: {
-    if(!InitWeights(GRAPH.GF, Q->xy!=NULL? IW_GEO : IW_UNW)) FatalError(GGERR_INVALID_PARAMETER);
-    int * M = GetGraphVolm(GRAPH.GF);
-    PrintDistribution(M,GRAPH.GF->n,10,"monotonic volume");
+    if(!InitWeights(Q->G, Q->xy!=NULL? IW_GEO : IW_UNW)) FatalError(GGERR_INVALID_PARAMETER);
+    int * M = GetGraphVolm(Q->G);
+    PrintDistribution(M,Q->G->n,10,"monotonic volume");
     free(M);
   } break;
 
@@ -264,44 +264,44 @@ void Check(query const* Q)
     param_bfs *p=new_param_bfs();
     p->hmax=CHECK.param.i[0];
     p->clean=1; // pour effacer le bfs
-    NALLOC(int,B,GRAPH.GF->n); // B[u]=|ball(u,r)|
-    for(int u=0;u<GRAPH.GF->n;u++){
-      bfs(GRAPH.GF,u,p);
+    NALLOC(int,B,Q->G->n); // B[u]=|ball(u,r)|
+    for(int u=0;u<Q->G->n;u++){
+      bfs(Q->G,u,p);
       B[u]=p->n;
     }
     printf("- ball radius: %d\n",p->hmax);
     free_param_bfs(p);
-    PrintDistribution(B,GRAPH.GF->n,10,"ball size");
+    PrintDistribution(B,Q->G->n,10,"ball size");
     free(B);
   }break;
 
   case CHECK_PATHS:{ //  sort tous les chemins de x à y
-    path *P=new_path(GRAPH.GF,NULL,GRAPH.GF->n); // chemin vide d'au plus GRAPH.GF->n sommets
+    path *P=new_path(Q->G,NULL,Q->G->n); // chemin vide d'au plus Q->G->n sommets
     memcpy(P->P, CHECK.param.i, 2 * sizeof(*P->P)); // sommets début et fin
-    if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=GRAPH.GF->n)||(P->P[1]>=GRAPH.GF->n)) FatalError(GGERR_NONEXISTING_VERTEX);
-    int u,v=NextPath(GRAPH.GF,P,-1); // initialise le premier chemin
+    if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=Q->G->n)||(P->P[1]>=Q->G->n)) FatalError(GGERR_NONEXISTING_VERTEX);
+    int u,v=NextPath(Q->G,P,-1); // initialise le premier chemin
     while(v){
       for(u=0;u<P->n;u++) printf("%d ",P->P[u]);
       printf("\n");
-      v=NextPath(GRAPH.GF,P,0);
+      v=NextPath(Q->G,P,0);
     }
     free_path(P);
   }break;
 
   case CHECK_ISO:{
     graph* H=CHECK.param.G;
-    int *P=Isomorphism(GRAPH.GF,H);
+    int *P=Isomorphism(Q->G,H);
     printf("#tests: %d\n",H->int1);
     if(P==NULL) printf("Non-isomorphic.\n");
     else{
-      PrintMorphism("Isomorphism G->H:\n",P,GRAPH.GF->n);
+      PrintMorphism("Isomorphism G->H:\n",P,Q->G->n);
       free(P);
     }
   }break;
 
   case CHECK_SUB:{
     graph* H=CHECK.param.G;
-    graph* S=Subgraph(GRAPH.GF,H);
+    graph* S=Subgraph(Q->G,H);
     printf("#tests: %d\n",H->int1);
     if(S==NULL) printf("G is not a subgraph of H.\n");
     else{
@@ -314,22 +314,22 @@ void Check(query const* Q)
 
   case CHECK_ISUB:{
     graph* H=CHECK.param.G;
-    int *X=InducedSubgraph(H,GRAPH.GF);
-    printf("#tests: %d\n",GRAPH.GF->int1);
+    int *X=InducedSubgraph(H,Q->G);
+    printf("#tests: %d\n",Q->G->int1);
     if(X==NULL) printf("H is not an induced subgraph of G.\n");
     else{
       int u;
       printf("Vertices of the induced subgraph S:");
       for(u=0;u<H->n;u++) printf(" %d",X[u]);
-      for(u=0;u<H->n;u++) GRAPH.GF->pint1[u]=X[u];
-      PrintMorphism("\nIsomorphism H->S:\n",GRAPH.GF->pint1,H->n);
+      for(u=0;u<H->n;u++) Q->G->pint1[u]=X[u];
+      PrintMorphism("\nIsomorphism H->S:\n",Q->G->pint1,H->n);
       free(X);
     }
   }break;
 
   case CHECK_MINOR:{
     graph* H=CHECK.param.G;
-    int *C=Minor(H,GRAPH.GF);
+    int *C=Minor(H,Q->G);
     printf("#tests: %d\n",H->int1);
     if(C==NULL) printf("H is not a minor of G.\n");
     else{
@@ -337,7 +337,7 @@ void Check(query const* Q)
       printf("Model of H in G:\n");
       for(c=0;c<H->n;c++){ // pour chaque couleur c
         printf("%d -> {",c);
-        for(u=0;u<GRAPH.GF->n;u++) // on affiche les sommets de la couleur c
+        for(u=0;u<Q->G->n;u++) // on affiche les sommets de la couleur c
           if(C[u]==c) printf(" %d",u);
         printf(" }\n");
       }
@@ -346,11 +346,11 @@ void Check(query const* Q)
   }break;
 
   case CHECK_CLIQUE: {
-    MakeGraphSym(GRAPH.GF);
-    SortGraph(GRAPH.GF);
+    MakeGraphSym(Q->G);
+    SortGraph(Q->G);
     printf("All maximal cliques:\n");
     print_array_data printData = { "- ", " (%d vertices)" };
-    MaximalCliques(GRAPH.GF, &PrintArray, &printData);
+    MaximalCliques(Q->G, &PrintArray, &printData);
     printf("%d in total\n", printData.n);
   } break;
 
@@ -358,14 +358,14 @@ void Check(query const* Q)
     printf("- command: %s\n",GetInvocationCmd().s);
     printf("- seed: %'" PRIu64 "\n",Q->seed);
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
-    graph_info info=GraphMainInfo(GRAPH.GF);
+    graph_info info=GraphMainInfo(Q->G);
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));
-    if(GRAPH.GF->n>0){
+    if(Q->G->n>0){
       cstring oldLoc=setlocale(LC_NUMERIC, "");
       printf("- simple and undirected: %s\n",info.simpleUndir?"yes":"no");
-      printf("- geometric (X,Y positions): %s\n",GRAPH.GF->pos!=NULL?"yes":"no");
-      printf("- edge-weights: %s\n",GRAPH.GF->W?"yes":"no");
-      printf("- #nodes: %'d\n",GRAPH.GF->n);
+      printf("- geometric (X,Y positions): %s\n",Q->G->pos!=NULL?"yes":"no");
+      printf("- edge-weights: %s\n",Q->G->W?"yes":"no");
+      printf("- #nodes: %'d\n",Q->G->n);
       printf("- #arcs: %'d\n",info.nbEdges);
       printf("- #self-loops: %'d\n",info.nbLoops);
       printf("- #multi-arcs: %'d\n",info.nbMulti);
@@ -377,19 +377,19 @@ void Check(query const* Q)
       printf("- #isolated nodes: %'d\n",info.nbIsol);
       setlocale(LC_NUMERIC, oldLoc);
     }else printf("- empty graph\n");
-    printf("- memory space: %'ld bytes\n",SizeOfGraph(GRAPH.GF));
+    printf("- memory space: %'ld bytes\n",SizeOfGraph(Q->G));
   }break;
 
   #define RS_NI_FP "name-independent, fixed-port model"
   #define RS_L_FP  "labeled, fixed-port model"
 
   case CHECK_RS_CLUSTER:{
-    RS_Start("cluster",RS_NI_FP,GRAPH.GF,Q);
+    RS_Start("cluster",RS_NI_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
-    if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
-    if(k==-2) k=GRAPH.GF->n;
+    if(k==-1) k=ceil(sqrt((double)Q->G->n)); // ici k>=1, toujours
+    if(k==-2) k=Q->G->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // k=0: valeur impossible
       cmd_string kStr; sprintf(kStr.s, "%d", k);
@@ -399,18 +399,18 @@ void Check(query const* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_cluster_tables *RT=rs_cluster(GRAPH.GF,k); // construit
-    routing_test(GRAPH.GF,RT,(rt_length)rs_cluster_length,-1,NULL); // teste
+    rs_cluster_tables *RT=rs_cluster(Q->G,k); // construit
+    routing_test(Q->G,RT,(rt_length)rs_cluster_length,-1,NULL); // teste
     free_rs_cluster_tables(RT); // libère
   }break;
 
   case CHECK_RS_DCR:{
-    RS_Start("dcr",RS_NI_FP,GRAPH.GF,Q);
+    RS_Start("dcr",RS_NI_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
-    if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
-    if(k==-2) k=GRAPH.GF->n;
+    if(k==-1) k=ceil(Minimize(func1,&Q->G->n,1,Q->G->n,0)); // ici k>=1
+    if(k==-2) k=Q->G->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // il faut k>0
       cmd_string kStr; sprintf(kStr.s, "%d", k);
@@ -420,19 +420,19 @@ void Check(query const* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_dcr_tables *RT=rs_dcr(GRAPH.GF,k);
-    routing_test(GRAPH.GF,RT,(rt_length)rs_dcr_length,-1,RT->dist);
+    rs_dcr_tables *RT=rs_dcr(Q->G,k);
+    routing_test(Q->G,RT,(rt_length)rs_dcr_length,-1,RT->dist);
     free_rs_dcr_tables(RT);
   }break;
 
   case CHECK_RS_AGMNT:{
-    RS_Start("agmnt",RS_NI_FP,GRAPH.GF,Q);
+    RS_Start("agmnt",RS_NI_FP,Q->G,Q);
 
     // paramètre
     CHECK.variant |= 4; // bit-2 à 1 ssi AGMNT
     int k=CHECK.param.i[0]; // k=paramètre
-    if(k==-1) k=ceil(Minimize(func1,&GRAPH.GF->n,1,GRAPH.GF->n,0)); // ici k>=1
-    if(k==-2) k=GRAPH.GF->n;
+    if(k==-1) k=ceil(Minimize(func1,&Q->G->n,1,Q->G->n,0)); // ici k>=1
+    if(k==-2) k=Q->G->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // il faut k>0
       cmd_string kStr; sprintf(kStr.s, "%d", k);
@@ -441,13 +441,13 @@ void Check(query const* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_dcr_tables *RT=rs_dcr(GRAPH.GF,k);
-    routing_test(GRAPH.GF,RT,(rt_length)rs_agmnt_length,-1,RT->dist);
+    rs_dcr_tables *RT=rs_dcr(Q->G,k);
+    routing_test(Q->G,RT,(rt_length)rs_agmnt_length,-1,RT->dist);
     free_rs_dcr_tables(RT);
   }break;
 
   case CHECK_RS_TZRPLG:{
-    RS_Start("tz rplg",RS_L_FP,GRAPH.GF,Q);
+    RS_Start("tz rplg",RS_L_FP,Q->G,Q);
 
     // paramètre
     double t=CHECK.param.d[0]; // t=paramètre (exposant du RPLG)
@@ -460,13 +460,13 @@ void Check(query const* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_tzrplg_tables *RT=rs_tzrplg(GRAPH.GF,t);
-    routing_test(GRAPH.GF,RT,(rt_length)rs_tzrplg_length,-1,NULL); // routage
+    rs_tzrplg_tables *RT=rs_tzrplg(Q->G,t);
+    routing_test(Q->G,RT,(rt_length)rs_tzrplg_length,-1,NULL); // routage
     free_rs_tzrplg_tables(RT); // libère les tables
   }break;
 
   case CHECK_RS_BC:{
-    RS_Start("bc",RS_L_FP,GRAPH.GF,Q);
+    RS_Start("bc",RS_L_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -478,18 +478,18 @@ void Check(query const* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_bc_tables *RT=rs_bc(GRAPH.GF,k); // construit
-    routing_test(GRAPH.GF,RT,(rt_length)rs_bc_length,-1,RT->dist); // teste
+    rs_bc_tables *RT=rs_bc(Q->G,k); // construit
+    routing_test(Q->G,RT,(rt_length)rs_bc_length,-1,RT->dist); // teste
     free_rs_bc_tables(RT); // libère les tables
   }break;
 
   case CHECK_RS_HDLBR:{
-    RS_Start("hdlbr",RS_NI_FP,GRAPH.GF,Q);
+    RS_Start("hdlbr",RS_NI_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
-    if(k==-1) k=ceil(sqrt((double)GRAPH.GF->n)); // ici k>=1, toujours
-    k=min(k,GRAPH.GF->n); // pas plus que le nombre de sommets
+    if(k==-1) k=ceil(sqrt((double)Q->G->n)); // ici k>=1, toujours
+    k=min(k,Q->G->n); // pas plus que le nombre de sommets
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // k<=0: valeur impossible
       cmd_string kStr; sprintf(kStr.s, "%d", k);
@@ -498,21 +498,19 @@ void Check(query const* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_hdlbr_tables *RT=rs_hdlbr(GRAPH.GF,k);
-    routing_test(GRAPH.GF,RT,(rt_length)rs_hdlbr_length,-1,NULL); // routage
+    rs_hdlbr_tables *RT=rs_hdlbr(Q->G,k);
+    routing_test(Q->G,RT,(rt_length)rs_hdlbr_length,-1,NULL); // routage
     free_rs_hdlbr_tables(RT); // libère les tables
   }break;
 
   default: assert(false);
   }
 
+  free_query(Q);
+
   free(CHECK.param.i);
   free(CHECK.param.d);
   free_graph(CHECK.param.G);
-
-  if (GRAPH.GF != Q->G) {
-    free_graph(GRAPH.GF), GRAPH.GF = NULL;
-  }
 
   CHECK = (check_info){ // réinitialise les paramètres pour une éventuelle prochaine sollicitation
     .hash = H_PRIME,

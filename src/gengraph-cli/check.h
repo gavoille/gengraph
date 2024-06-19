@@ -69,7 +69,7 @@ typedef struct {
 extern check_info CHECK;
 
 
-void Check(query const * Q);
+void Check(query * Q);
 
 
 #endif

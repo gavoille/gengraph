@@ -76,7 +76,7 @@ graph * GenQueryGraph(query * Q)
   }
 
   if (Q->xy != NULL && Q->xy->pos == NULL) {
-    InitXY(Q); // il faut déterminer les positions
+    InitXY(Q); // utile pour certains algorithmes, par exemple -check bellman
   }
 
   graph * G;
@@ -137,9 +137,7 @@ void MakeQueryLoaded(query * Q)
   Q2->directed = Q->directed;
   Q2->n = Q->n;
   SWAP(*Q, *Q2);
-  if (Q2->G == G) {
-    Q2->G = NULL;
-  }
+  Q2->G = NULL;
   free_query(Q2);
   Q->adj = loaded;
   Q->loop = 1;

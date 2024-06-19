@@ -118,7 +118,7 @@ static void PutTestConfig(TestConfig conf)
         bool has;
       };
       query * Q = QSTACK.stack[QSTACK.cur];
-      MakeQueryLoaded(Q);
+      Q->G = GenQueryGraph(Q);
       NALLOCO(struct test_data, data, { Q->G, conf.has });
       Q->G = NULL;
       free_query(Q);
@@ -132,7 +132,7 @@ static void PutTestConfig(TestConfig conf)
       ALLOC(GG->g, nbQ);
       for (int i = 0; i < nbQ; ++i) {
         query * Q = QSTACK.stack[firstQ + i];
-        MakeQueryLoaded(Q);
+        Q->G = GenQueryGraph(Q);
         GG->g[i].id = Q->id;
         GG->g[i].G = Q->G;
         Q->G = NULL;

@@ -112,12 +112,15 @@ query * clone_query(query const * Q);
 void free_query(query * Q);
 
 
+graph * GenQueryGraph(query * Q);
+void MakeQueryLoaded(query * Q);
+
+
 adjacency_t loaded; // utilisé pour un graphe déjà chargé
 
 
 // query_gen.c
 void ExecQuery(query * Q);
-void MakeQueryLoaded(query * Q);
 
 
 #endif
