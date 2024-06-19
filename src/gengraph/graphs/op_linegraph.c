@@ -13,7 +13,7 @@ int op_linegraph(query * Q)
     if (Q->genMode != GENMODE_MATRIX) {
       if (opaux_graph(Q)) return 1;
       if (!Q->directed) {
-        MakeGraphSym(subQ->G);
+        MakeGraphAsym(subQ->G);
       }
       Q->n = CountEdges(subQ->G);
       ALLOC(lineNodes, Q->n);
@@ -21,10 +21,8 @@ int op_linegraph(query * Q)
       for (int i = 0; i < subQ->n; ++i) {
         for (int a = 0; a < subQ->G->d[i]; ++a) {
           int j = subQ->G->L[i][a];
-          if (Q->directed || i < j) {
-            lineNodes[k] = (couple){ i, j };
-            ++k;
-          }
+          lineNodes[k] = (couple){ i, j };
+          ++k;
         }
       }
     } else {
@@ -66,6 +64,9 @@ int op_linegraph(query * Q)
   }
 
   case QUERY_GRAPH:
+    if (!Q->directed) {
+      MakeGraphSym(subQ->G);
+    }
     Q->G = LineGraph(subQ->G);
     free_graph(subQ->G), subQ->G = NULL;
     return 0;

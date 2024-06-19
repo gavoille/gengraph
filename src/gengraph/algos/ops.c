@@ -141,6 +141,7 @@ void MakeGraphAsym(graph * G)
     }
     REALLOC(G->L[u], d);
   }
+  G->sym = false;
 }
 
 void MakeGraphSym(graph * G)
