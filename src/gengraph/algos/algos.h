@@ -80,7 +80,7 @@ bool IsClique(graph const * G, int subVLen, int subV[subVLen], bits_t markers[])
 // props.c
 graph_info GraphMainInfo(graph* G);
 
-int CountEdges(graph* G);
+long CountEdges(graph* G);
 int ExtremeDegree(graph const* G, bool wantsMax);
 
 int Treewidth(graph* H, int code);

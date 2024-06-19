@@ -2431,7 +2431,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
 
   free(rang);
   x=no_cycle+nbfs-1; // x=nb d'arêtes dans G\C\T
-  printf("- #edges in C: %d\n",CountEdges(G)-x-n+core_size);
+  printf("- #edges in C: %ld\n",CountEdges(G)-x-n+core_size);
   printf("- #edges in G\\C\\T: %d\n",x);
   printf("- #edges added to T\\C to make H: %d\n",no_cycle);
   printf("- #bfs trees computed from edges not in H: %d\n",nbfs-1);

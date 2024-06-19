@@ -184,7 +184,7 @@ void Check(query* Q)
   } break;
 
   case CHECK_DEG:
-    printf("#edges: %d\n",CountEdges(Q->G));
+    printf("#edges: %ld\n",CountEdges(Q->G));
     PrintDistribution(Q->G->d,Q->G->n,-1,"- degree");
     break;
 

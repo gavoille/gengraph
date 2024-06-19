@@ -43,14 +43,14 @@ graph_info GraphMainInfo(graph* G)
 }
 
 
-int CountEdges(graph* G)
+long CountEdges(graph* G)
 /*
   Retourne le nombre d'arêtes d'un graphe G, en divisant par deux si le graphe
   est symétrique, ou bien le champ G->m s'il est positif. Si G->m<0, alors
   G->m est mis à jour à partir de la somme des G->d[i].
 */
 {
-  int m=G->m;
+  long m=G->m;
   if(m<0){
     int const n=G->n;
     m=0;
