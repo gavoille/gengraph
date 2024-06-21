@@ -25,7 +25,6 @@ struct query {
   // éléments principaux pour le générateur
   adjacency_t * adj; // fonction d'adjacence
   int genMode; // une valeur GENMODE_*
-  int genProd; // union de valeurs GENPROD_*
 
   // informations accessoires, pour l'interface
   cstring gName; // nom du graphe donné sur la ligne de commande
@@ -81,12 +80,6 @@ struct query {
 enum {
   GENMODE_MATRIX,   // valeur par défaut : parcours de la matrice d'adjacence
   GENMODE_LIST,     // parcours de la liste d'adjacence (-fast)
-};
-
-// Produits de la génération
-enum {
-  GENPROD_OUTPUT = 1, // valeur par défaut : écriture du graphe sur la sortie
-  GENPROD_MEM = 2,    // stockage du graphe en mémoire, dans Q->G (notamment pour -check et -gen)
 };
 
 // Codes de requête donnés aux fonctions d'adjacence ainsi qu'à Out()

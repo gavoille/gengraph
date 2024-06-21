@@ -104,10 +104,6 @@ static void PutCheckConfig(CheckConfig conf)
     free_query(Q);
     --QSTACK.cur;
   }
-
-  query * Q = QSTACK.stack[QSTACK.cur];
-  Q->genProd |= GENPROD_MEM;
-  Q->genProd &= ~GENPROD_OUTPUT;
 }
 
 

@@ -23,6 +23,7 @@ struct deg_info {
 
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
 typedef struct {
+  bool mem; // indique si le graphe doit être stocké en mémoire
   int cpt, // compteur d'arêtes ou de sommets isolés par ligne
     last; // extrémité de la dernière arête affichée
   cstring termS, // terminateur de description : "" (pour standard) ou ";" (dot)

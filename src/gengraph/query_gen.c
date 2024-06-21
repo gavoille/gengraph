@@ -167,8 +167,7 @@ static void GeneratorCore(query * Q)
   }
 
   int initialFormat = FORMAT.format;
-  if ((Q->genProd & GENPROD_OUTPUT) == 0) FORMAT.format = GG_F_NO;
-  else if (FORMAT.format == GG_F_AUTO) FORMAT.format = GG_F_SIMPLE;
+  if (FORMAT.format == GG_F_AUTO) FORMAT.format = GG_F_SIMPLE;
 
   if (Q->xy != NULL && Q->xy->pos == NULL) {
     InitXY(Q); // il faut déterminer les positions

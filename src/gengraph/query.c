@@ -6,7 +6,6 @@
 query * new_query(void)
 {
   NALLOCO(query, Q, {
-    .genProd = GENPROD_OUTPUT,
     .id = -1,
     .inheritedSeed = true,
     .i = -1, .j = -1,

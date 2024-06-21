@@ -89,7 +89,7 @@ void Header(query * Q, int flags)
 
   // affichage du nombre d'arêtes, maxdeg et mindeg
   if (flags & HEADER_EDGES) {
-    struct deg_info info=ScanINC();
+    struct deg_info info = ScanINC();
     if (!(flags & HEADER_BASE)) out("//\n//");
     out(" m=%d", info.nbEdges);
     out(" maxdeg=%d", info.maxDeg);
@@ -151,9 +151,7 @@ void Out(query* Q)
 
   Si FORMAT.header=1, alors Out() doit se charger d'afficher un en-tête.
 
-  Si (Q->genProd & GENPROD_MEM) != 0 alors Out() doit se charger de créer et de remplir la
-  liste d'adjacence du graphe GRAPH.GF. Pour cela une liste (type "gdesc_t") est créée et
-  progressivement remplie. À la fin, on calcule GRAPH.GF avec List2Graph().
+  Pour certains formats, le graphe va être stocké en mémoire.
 */
 {
   static gdesc_t * GL, * * GL_next; // pour la génération de GRAPH.GF : tête, prochain
@@ -170,15 +168,13 @@ void Out(query* Q)
 
     if (FORMAT.file == NULL) FORMAT.file = stdout;
 
-    if (FORMAT.format == GG_F_MATRIX || FORMAT.format == GG_F_SMATRIX || FORMAT.format == GG_F_LIST ||
-          // trois formats et la plupart des cas de vColor requièrent que le graphe soit stocké en mémoire
-        COLOR.vColor >= VCOLOR_DEGM || COLOR.list) {
-      Q->genProd |= GENPROD_MEM;
-    }
+    // trois formats et la plupart des cas de vColor requièrent que le graphe soit stocké en mémoire
+    OUT.mem = FORMAT.format == GG_F_MATRIX || FORMAT.format == GG_F_SMATRIX || FORMAT.format == GG_F_LIST ||
+      COLOR.vColor >= VCOLOR_DEGM || COLOR.list;
 
     OUT.cpt = 0;
     OUT.last = -1;
-    if ((Q->genProd & GENPROD_MEM) != 0) {
+    if (OUT.mem) {
       GL = NULL;
       GL_next = &GL;
     }
@@ -206,7 +202,7 @@ void Out(query* Q)
     // termine (et déinitialise) la procédure de sortie
     //----------------------------------
 
-    if ((Q->genProd & GENPROD_MEM) != 0){ // on crée GRAPH.GF en fonction de la liste GL
+    if (OUT.mem){ // on crée GRAPH.GF en fonction de la liste GL
       GRAPH.GF = List2Graph(GL, GCONV_USE_GLOBAL_SUBGRAPH); // initialise GRAPH.GF
     }
 
@@ -221,7 +217,7 @@ void Out(query* Q)
       break;
 
     case GG_F_NO:
-      if(FORMAT.header && (Q->genProd & GENPROD_OUTPUT) != 0) Header(Q, HEADER_BASE | HEADER_EDGES);
+      if(FORMAT.header) Header(Q, HEADER_BASE | HEADER_EDGES);
       break;
 
     case GG_F_LIST:
@@ -271,7 +267,7 @@ void Out(query* Q)
     // affichage à la volée : "i-j", "i" ou "-j"
     //-----------------------------------------
 
-    if ((Q->genProd & GENPROD_MEM) != 0) {
+    if (OUT.mem) {
       GL_next = GDesc_Insert(GL_next, i, T_NODE); // on ajoute i
       if (j >= 0) GL_next = GDesc_Insert(GL_next, j, Q->directed ? T_ARC : T_EDGE); // on ajoute ->j ou -j
       if (COLOR.list) break; // ne rien faire d'autre si "-vcolor list".

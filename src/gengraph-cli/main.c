@@ -53,7 +53,6 @@ int main(int argc, cstring argv[])
     query * Q = new_query();
     Q->adj = &ring;
     ALLOC0(Q->param.i, 2);
-    Q->genProd = 0;
     QSTACK.stack[0] = Q;
     QSTACK.grpSeps[0] = 1; // sentinelle jamais modifiée
     // QSTACK.cur = QSTACK.grpCur = 0

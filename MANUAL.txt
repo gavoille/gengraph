@@ -1308,12 +1308,9 @@ OPTIONS
 ....  -check radius|diameter|girth ....
 
          Génère le graphe en le stockant sous la forme d'une liste
-         d'adjacence (comme avec [[``-gen[c]``]]), et lui applique un
-         algorithme. Avec la plupart des options de cette section, le
-         graphe est affiché sur la sortie standard au moment de sa
-         génération, ce qui peut être évité avec ``[[-format]] no``.
-         Cette option consomme le graphe ; pour le conserver, il faut
-         utiliser ``-gen[c] [[-dup]]`` au préalable.
+         d'adjacence (comme avec [[``-gen``]]), et lui applique un
+         algorithme. Cette option consomme le graphe ; pour le conserver,
+         il faut utiliser ``[[-dup]]`` au préalable.
 
          Le paramètre ``v`` permet de contrôler certaines fonctionnalités
          des algorithmes, la valeur par défaut étant v=0. Par exemple,
@@ -1321,9 +1318,9 @@ OPTIONS
          schéma de routage ``cluster``.
 
          Certaines options absorbent le graphe au sommet de la pile afin
-         de s'en servir comme paramètre. Il est alors lui aussi généré
-         (sans jamais être affiché), et l'algorithme est appliqué sur le
-         graphe qui se trouvait en dessous.
+         de s'en servir comme paramètre. Il est alors lui aussi généré,
+         et l'algorithme est appliqué sur le graphe qui se trouvait en
+         dessous.
 
          Certaines options ``-check`` font redondance avec la
          combinaison ``[[-prop]] ... [[-print-prop]]``, mais affichent
