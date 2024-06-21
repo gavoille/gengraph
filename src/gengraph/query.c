@@ -142,5 +142,4 @@ void MakeQueryLoaded(query * Q)
   Q->adj = loaded;
   Q->loop = 1;
   Q->G = G;
-  Q->genMode = GENMODE_INITONLY;
 }

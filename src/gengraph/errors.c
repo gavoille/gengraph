@@ -96,8 +96,6 @@ void Error(int errorCode, ...)
       "le graphe doit comporter au moins une arête.",
     [GGERR_NO_FAST_VARIANT] =
       "le graphe ''%s%s'' n'a pas de variante ``-fast``.",
-    [GGERR_INITONLY_WRONG_OPTION] =
-      "l'option ``%s`` ne peut pas être appliquée à un graphe en mode « initialisation seulement ».",
     [GGERR_GEN_REQUIRED] =
       "le graphe doit être préalablement généré pour ''%s%s'', précédez-le de ``-gen``.",
     [GGERR_NONEXISTING_VERTEX] =

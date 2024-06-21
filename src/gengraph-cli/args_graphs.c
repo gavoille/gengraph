@@ -282,9 +282,6 @@ query * ParseGraphArgs(void)
 
   // Graphes externes
   GRAPH_CONF(load, (), (PARAMS_LOAD, I_PARAMS(0)))
-  GRAPH_CONF_2(("loadc"), load, (PARAMS_LOAD, I_PARAMS(0)), {
-      Q->genMode = GENMODE_INITONLY;
-    })
   GRAPH_CONF_2(("load-str"), load, (PARAMS_LOAD, I_PARAMS(1)))
   GRAPH_CONF_2(("load+"), group_load, (PARAMS_LOAD, I_PARAMS(0), .isGroup = true))
   GRAPH_CONF_2(("load-str+"), group_load, (PARAMS_LOAD, I_PARAMS(1, 0), .isGroup = true))

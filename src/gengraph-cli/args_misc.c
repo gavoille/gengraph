@@ -149,9 +149,6 @@ bool ParseMiscOptions(void)
 bool ParseQueryMiscOptions(query * Q)
 /* Options qui modifient la requête au sommet de la pile, sans la consommer. */
 {
-  cstring arg = ARGS.cur;
-  bool nothing = false;
-
   if (false) {
 
   // Génération
@@ -184,14 +181,6 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-redirect") {
     NextArg("p", "%lf", &Q->redirect);
     CheckProba(Q->redirect);
-
-  } else {
-    nothing = true;
-  }
-  if (!nothing) {
-    if (Q->genMode == GENMODE_INITONLY) {
-      FatalError(GGERR_INITONLY_WRONG_OPTION, arg); // option trouvée incompatible avec le mode INITONLY
-    }
 
   // Paramétrage de requête
   } CASE_ARG("-id") {

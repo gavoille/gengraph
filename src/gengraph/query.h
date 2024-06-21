@@ -81,7 +81,6 @@ struct query {
 enum {
   GENMODE_MATRIX,   // valeur par défaut : parcours de la matrice d'adjacence
   GENMODE_LIST,     // parcours de la liste d'adjacence (-fast)
-  GENMODE_INITONLY, // initialisation seulement (loadc, -genc)
 };
 
 // Produits de la génération
@@ -98,6 +97,7 @@ enum {
   QUERY_ADJ,   // résultat dans ->a
   QUERY_GRAPH, // résultat dans ->G (pas forcément supporté)
   QUERY_NAME,  // résultat dans ->name
+
   QUERY_ISOL,  // pour l'affichage de sommets isolés dans Out()
 
   /* // projets

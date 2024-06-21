@@ -159,15 +159,7 @@ static void GeneratorCore(query * Q)
 {
   if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) FatalError(Q->error); // exécute l'init, vérifie code erreur
 
-  if (Q->genMode == GENMODE_INITONLY) {
-    /* Génération par initialisation seulement : on s'arrête là.
-       On ne fait pas QueryCall(Q, END) car cela risquerait de libérer le graphe Q->G.
-       Or on veut conserver GRAPH.GF=Q->G précisément. */
-    GRAPH.GF = Q->G; GRAPH.NF = Q->n;
-    Q->adj = NULL;
-    return;
-
-  } else if (Q->genMode == GENMODE_LIST && Q->G == NULL) {
+  if (Q->genMode == GENMODE_LIST && Q->G == NULL) {
     QueryCall(Q, GRAPH); // on s'assure tout de suite qu'il y a une variante -fast
     if (Q->G == NULL) {  // (note : cela peut changer Q->n avec des graphes opérations sur des graphes non simples)
       FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
@@ -231,8 +223,5 @@ static void GeneratorCore(query * Q)
 
 void ExecQuery(query * Q)
 {
-  if (Q->genMode == GENMODE_INITONLY) { // affichage d'un graphe en mode INITONLY
-    Q->genMode = GENMODE_LIST;
-  }
   GeneratorCore(Q);
 }

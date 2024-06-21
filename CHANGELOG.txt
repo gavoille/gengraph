@@ -596,3 +596,5 @@ HISTORIQUE
       • Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],
         [[``-op permute``]], [[``-op redirect``]].
       • Nouveaux graphes : ''half-graph'', ''random-wl'', ''clique-wl''.
+      • Suppression de ``-genc`` et ``loadc``, qui désormais n'apportent
+        plus rien par rapport au mode [[``-fast``]].

@@ -466,29 +466,13 @@ OPTIONS
          autre ordre. [[``-op simplify``]] permet d'obtenir le même
          résultat qu'avec le mode de génération par défaut.
 
-         Ex : gengraph ''load'' fichier **-fast** [[-delv]] 0.3 [[-check ncc]]
+         Ex : gengraph ''load'' fichier [[-op del-v]] 0.3 **-fast** [[-check ncc]]
 
          Cet exemple permet de calculer le nombre de composantes
          connexes sur un sous-graphe contenu dans un fichier, le tout en
          temps linéaire. D'autres graphes peuvent supporter une
          génération rapide si elle est implantée dans l'initialisation
-         de la fonction d'adjacence. Certaines options, comme [[``-not``]]
-         et ``[[-loop]] 2``, n'ont plus d'effet en présence de ``-fast``.
-         Cependant, [[``-permute``]], [[``-delv``]], [[``-dele``]]
-         et d'autres fonctionnent normalement.
-
-         Le graphe ''loadc'' et l'option [[``-genc``]] activent un autre
-         mode de génération. GenGraph propose ainsi trois modes de
-         génération :
-
-         • par matrice (mode par défaut) : le générateur parcourt la
-           matrice d'adjacence du graphe pour déterminer si une arête
-           existe ou pas ;
-         • par liste (mode de ``-fast``) : le générateur se base sur la
-           liste d'adjacence pour déterminer les arêtes ;
-         • par initialisation seulement (mode de ''loadc'' et ``-genc``) :
-           le générateur appelle une fonction d'initialisation qui
-           génère la liste d'adjacence et c'est tout.
+         de la fonction d'adjacence.
 
 ....  ``-variant <v>``
 
@@ -799,49 +783,34 @@ OPTIONS
             par défaut seront néanmoins utilisées. Voir aussi [[``-view
             pos``]].
 
-....  ``-gen[c]``
+....  ``-gen``
 
          Lance la génération du graphe. Sa liste d'adjacence est alors
          stockée en mémoire (requiert un espace en O(n+m)), et il est
-         remplacé dans la pile par un graphe ''load'' déjà chargé. Les
-         attributs [[``-directed``]] et [[``-loop``]] sont conservés dans
-         la nouvelle requête.
+         remplacé dans la pile par un graphe ''load'' déjà chargé.
+         L'attribut [[``-directed``]] est conservé dans la nouvelle
+         requête.
 
-         Avec ``-genc``, le graphe produit est mis en mode « initialisation
-         seulement », comme avec ''loadc''. Cela permet par la suite de
-         lancer un algorithme dessus avec [[``-op``]], [[``-check``]],
-         [[``-prop``]] ou [[``-test``]], sans repasser par la phase de
-         génération du graphe. Certaines options (entre autres [[``-not``]],
-         [[``-permute``]], [[``-dele``]], [[``-delv``]]) sont alors
-         indisponibles pour le graphe. Cependant, s'il est consommé par
-         une instruction de rendu (telle que [[``-output``]]), y compris la
-         fin du programme, alors le mode « génération par liste » est activé
-         (comme avec ``-gen [[-fast]]``).
-
-         ``-gen`` peut être appliqué sur un graphe en mode
-         « initialisation seulement » pour permettre à celui-ci d'être
-         réutilisé normalement.
-
-         Ex : gengraph ''random'' 50 .05 **-gen** [[-dup]] [[-op maincc]] -fast
+         Ex : gengraph ''random'' 50 .05 **-gen** [[-fast]] [[-dup]] [[-op maincc]] -fast
 
          Cet exemple génère un graphe aléatoire à 50 sommets. Il est
-         généré une fois, puis dupliqué de sorte qu'il en existe deux
-         instances. La seconde instance est absorbée par l'opération
-         ``-op maincc`` qui extrait la principale composante connexe
-         du graphe. À la fin, se trouvent dans la pile cette opération
-         ainsi que le graphe d'origine, qui sont donc affichés
-         comme un groupe sur la sortie standard. De cette manière, la
-         matrice d'adjacence du graphe d'origine n'est parcourue
-         entièrement qu'une seule fois : au moment de la génération avec
-         ``-gen``, les autres parcours (causés par ``-dup``, ``-op
-         maincc -fast`` et l'affichage final) travaillant tous sur la
-         liste d'adjacence.
+         généré une fois, mis en mode ``-fast``, puis dupliqué de sorte
+         qu'il en existe deux instances. La seconde instance est absorbée
+         par l'opération ``-op maincc`` qui extrait la principale
+         composante connexe du graphe. À la fin, se trouvent dans la pile
+         le résultat de cette opération ainsi que le graphe d'origine,
+         qui sont donc affichés comme un groupe sur la sortie standard.
+         De cette manière, la matrice d'adjacence du graphe d'origine
+         n'est parcourue entièrement qu'une seule fois : au moment de la
+         génération avec ``-gen``, les autres parcours (causés par
+         ``-dup``, ``-op maincc -fast`` et l'affichage final) travaillant
+         tous sur la liste d'adjacence.
 
 ....  ``-print-prop``
 
          Affiche la valeur définie préalablement avec [[``-prop``]] pour
          le graphe au sommet de la pile, sans le dépiler. Le graphe est
-         préalablement généré si nécessaire, comme avec [[``-genc``]].
+         préalablement généré si nécessaire, comme avec [[``-gen``]].
          Le nom de la propriété est affiché, ainsi que l'identifiant du
          graphe ([[``-id``]]) s'il en a un.
 
@@ -1038,14 +1007,12 @@ OPTIONS
          l'opération.
 
          Certaines options ayant été appliquées aux graphes absorbés sont
-         ignorées (les mêmes sont interdites en mode « initialisation
-         seulement », voir [[``-fast``]]). Si c'est le cas, un
-         avertissement le signale. Pour régler le problème, il faut
-         commencer par générer le graphe à absorber avec [[``-gen``]].
-         Aussi, le caractère orienté ou non orienté
-         ([[``-[un]directed``]]) est déterminé par l'opération. Plusieurs
-         opérations peuvent être enchainées, et le paramètre de la
-         requête qui est encore sur la pile prime.
+         ignorées. Si c'est le cas, un avertissement le signale. Pour
+         régler le problème, il faut commencer par générer le graphe à
+         absorber avec [[``-gen``]]. Aussi, le caractère orienté ou non
+         orienté ([[``-[un]directed``]]) est déterminé par l'opération.
+         Plusieurs opérations peuvent être enchainées, et le paramètre de
+         la requête qui est encore sur la pile prime.
 
          Certaines opérations ont des variantes ``-fast``, qui ne
          fonctionneront que si les graphes absorbés en ont tous
@@ -1933,9 +1900,8 @@ OPTIONS
 
          Certaines propriétés requièrent que le graphe soit chargé en
          mémoire pour être calculées, auquel cas la génération du graphe
-         est implicitement déclenchée, comme avec [[``-genc``]]. Le graphe
-         est alors placé en mode « initialisation seulement » (voir
-         [[``-fast``]]).
+         est implicitement déclenchée, afin qu'il fonctionne comme un
+         graphe ''load''.
 
 ....     ``-prop prop``
 
@@ -2051,9 +2017,9 @@ OPTIONS
          avec [[``-test not``]].
 
          La plupart des tests requièrent que le graphe soit préalablement
-         chargé ou généré (par exemple avec [[``-gen[c]``]]). Ainsi, si
-         un graphe à tester n'est pas encore généré, alors il est généré
-         comme si on lui avait appliqué l'option ``-genc``.
+         chargé ou généré. Ainsi, si un graphe à tester n'est pas encore
+         généré, alors il est généré comme si on lui avait appliqué
+         l'option [[``-gen``]].
 
          Certains tests absorbent le graphe ou le groupe de graphes se
          trouvant au sommet de la pile afin de l'utiliser comme paramètre.
@@ -5120,7 +5086,6 @@ GRAPHES
       ``[[-loop]] 1`` par défaut.
 
 ....  ''load <fichier>[:<sélecteur>]''
-....  ''loadc <fichier>[:<sélecteur>]''
 
          Graphe au format simple contenu dans le fichier ``fichier``, ou
          de l'entrée standard si ``fichier`` vaut ``-``. Si le fichier
@@ -5141,15 +5106,6 @@ GRAPHES
          exemple, toutes les arêtes potentielles, soit O(n²), sont passées
          en revue pour être testées. L'option [[``-fast``]] permet de se
          limiter à un parcours de la liste d'adjacence, en O(n+m).
-
-         La variante ''loadc'' (pour « load & check ») permet un
-         chargement encore plus rapide réservé à une utilisation avec
-         [[``-check``]], [[``-op``]], [[``-prop``]] ou [[``-test``]] :
-         c'est le mode « initialisation seulement » activé également par
-         [[``-genc``]]. Cela permet de passer directement de l'étape de
-         chargement du graphe à l'étape du test de l'algorithme, en
-         sautant la phase de génération des arêtes. ``''loadc'' G`` est
-         ainsi environ 20 % plus rapide que ``''load'' G -fast``.
 
          Pour charger un graphe au format DOT, on peut utiliser le script
          ``dot2gg.awk`` en amont, comme dans l'exemple suivant :
