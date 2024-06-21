@@ -33,6 +33,11 @@ typedef struct {
 extern out_info OUT;
 
 
+gdesc_t * File2List(FILE * f, bool (* idFilter)(void * arg, int id), void * arg);
+graph_or_group_t Path2Group(cstring path, int flags);
+graph_or_group_t String2Group(cstring str, int flags);
+
+
 struct deg_info ScanINC(void);
 void Header(query * Q, int flags);
 string VertexName(query * Q, int i, bool asLabel);

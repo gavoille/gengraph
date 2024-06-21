@@ -119,6 +119,8 @@ void Error(int errorCode, ...)
       "graphe(s) non trouvé(s).",
     [GGERR_NON_ASCII_PRINTABLE_DATA] =
       "la description contient un caractère non ASCII ou non imprimable à la position %ld (``\\x%02X``).",
+    [GGERR_INVALID_FORMAT_FOR_OPTION] =
+      "format invalide pour l'option ``%s``.",
 
     [GGERR_CANNOT_OPEN_FILE] =
       "impossible d'ouvrir le fichier, veuillez indiquer la commande à utiliser dans la variable d'environnement ``FILE_OPENER``.",

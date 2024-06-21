@@ -1,4 +1,4 @@
-#include "format.h"
+#include "internal.h"
 #include <gengraph/graphs/common.h>
 
 

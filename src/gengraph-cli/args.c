@@ -15,7 +15,7 @@ static void ParseArgs_Option(void)
   if (ParseMiscOptions() || ParseOutputSettingsOptions()) {
   } CASE_ARG("-test") {
     ParseTestArgs();
-  } else if (ParseGroupOptions()) {
+  } else if (ParseGroupOptions() || ParseOutputGroupOptions()) {
   } else { // options qui requièrent un graphe sur la pile
     bool hasGraph = QSTACK.cur >= 1; // sans graphe, on peut quand même afficher l'aide
     if (ParseQueryMiscOptions(QSTACK.stack[QSTACK.cur])) {

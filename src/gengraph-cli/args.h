@@ -49,9 +49,9 @@ bool ParseGroupOptions(void);
 
 // args_output.c
 bool ParseOutputSettingsOptions(void);
-void ExecQueriesGroup(void);
-void GuessFormat(cstring filename);
+void FreeLastQuery(void);
 bool ParseOutputOptions(void);
+bool ParseOutputGroupOptions(void);
 
 // args_check.c
 void ParseCheckArgs(void);

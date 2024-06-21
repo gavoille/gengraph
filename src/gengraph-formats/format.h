@@ -26,7 +26,7 @@ enum {
 
 
 // Données utilisées par GeneratorCore()
-// On finira par s'en débarrasser, ce qui permettra d'éviter d'inclure ce fichier à divers endroits
+// TODO : On finira par s'en débarrasser, ce qui permettra d'éviter d'inclure ce fichier à divers endroits
 typedef struct {
   int NF;     // nb de sommets du graphe final (donc après suppression)
   int * V;    // étiquettes des sommets, en principe V[i]=i
@@ -36,6 +36,13 @@ typedef struct {
 } main_graph_data;
 
 extern main_graph_data GRAPH;
+
+
+// Groupe de requêtes, utile pour -output-group
+typedef struct {
+  int n; // nombre de requêtes
+  query * * QG; // liste des requêtes
+} query_group_t;
 
 
 // Options générales de rendu
@@ -78,14 +85,13 @@ typedef struct {
 extern view_settings VIEW;
 
 
-gdesc_t * File2List(FILE * f, bool (* idFilter)(void * arg, int id), void * arg);
-graph_or_group_t Path2Group(cstring path, int flags);
-graph_or_group_t String2Group(cstring str, int flags);
-
-
 void PrintSeeds(query * Q, FILE * file);
 
 void Out(query * Q);
+
+void Output(cstring filename, query * Q);
+void OutputGroup(cstring filename, query_group_t QG);
+void OutputUnionD(cstring filename, query_group_t QG);
 
 void PrintGraph(graph* G);
 void PrintGraphList(graph const* G);

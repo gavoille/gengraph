@@ -5,6 +5,8 @@
 #include <gengraph-cli/settings.h>
 #include <gengraph-cli/util.h>
 
+#include <ctype.h>
+
 
 main_graph_data GRAPH = {};
 
@@ -300,3 +302,123 @@ void Out(query* Q)
 
   }
 }
+
+
+static void GuessFormat(cstring filename)
+/*
+  Enregistre dans FORMAT.format et éventuellement VIEW.dot.format le format
+  correspondant au nom de fichier donné, si le format défini est « auto ».
+*/
+{
+  if (FORMAT.format == GG_F_AUTO) {
+    cstring lastDot = strrchr(filename, '.');
+    if (lastDot == NULL) {
+      FORMAT.format = GG_F_SIMPLE;
+    } else {
+      char ext[strlen(lastDot)];
+      strcpy(ext, lastDot + 1);
+      for (char * c = ext; *c != '\0'; ++c) *c = tolower(*c);
+      if (strcmp(ext, "txt") == 0 || strcmp(ext, "edges") == 0 || strcmp(ext, "gg") == 0) {
+        FORMAT.format = GG_F_SIMPLE;
+      } else if (strcmp(ext, "list") == 0) {
+        FORMAT.format = GG_F_LIST;
+      } else if (strcmp(ext, "mat") == 0) {
+        FORMAT.format = GG_F_MATRIX;
+      } else if (strcmp(ext, "smat") == 0) {
+        FORMAT.format = GG_F_SMATRIX;
+      } else if (strcmp(ext, "pos") == 0 || strcmp(ext, "xy") == 0) {
+        FORMAT.format = GG_F_XY;
+      } else if (strcmp(ext, "html") == 0 || strcmp(ext, "htm") == 0) {
+        FORMAT.format = GG_F_HTML;
+      } else {
+        FORMAT.format = GG_F_DOT;
+        VIEW.dot.format = strcmp(ext, "dot") == 0 || strcmp(ext, "gv") == 0 ? NULL : lastDot + 1;
+      }
+    }
+  }
+}
+
+
+static void OutputWrapper(cstring filename, void (* outFunc)(void * arg), void * arg)
+/*
+  Lance la fonction outFunc() (paramètre) en ouvrant le fichier de chemin filename
+  dans FORMAT.file (« - » pour la sortie standard).
+*/
+{
+  int prevFormat = FORMAT.format;
+  GuessFormat(filename);
+  FORMAT.file = strcmp(filename, "-") == 0 ? stdout : fopen(filename, "wb");
+  if (FORMAT.file == NULL) {
+    FatalError(GGERR_CANNOT_WRITE_TO_FILE, filename);
+  }
+  outFunc(arg);
+  if (FORMAT.file != NULL && FORMAT.file != stdout) {
+    fclose(FORMAT.file);
+    FORMAT.file = NULL;
+  }
+  FORMAT.format = prevFormat;
+}
+
+static void OutputGroup_Callback(query_group_t * QG)
+/*
+  Affiche les graphes du groupe QG, avec leurs identifiants. Les
+  identifiants non définis sont remplacés par le premier identifiant
+  libre dans le groupe.
+*/
+{
+  if (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML) {
+    FatalError(GGERR_INVALID_FORMAT_FOR_OPTION, "-output-union-d");
+  }
+  bool usedIds[QG->n];
+  memset(usedIds, 0, sizeof(usedIds));
+  for (int i = 0; i < QG->n; ++i) {
+    int id = QG->QG[i]->id;
+    if (0 <= id && id < QG->n) usedIds[id] = true;
+  }
+  int id = 0;
+  for (int i = 0; i < QG->n; ++i) {
+    if (i > 0) {
+      out("\n");
+    }
+    query * Q = QG->QG[i];
+    if (Q->id < 0) {
+      while (usedIds[id]) ++id;
+      Q->id = id;
+      ++id;
+    }
+    out("[%d] ", Q->id);
+    ExecQuery(Q);
+  }
+  if (QG->n <= 0) {
+    out("\n");
+  }
+}
+
+static void OutputUnionD_Callback(query_group_t * QG)
+/*
+  Affiche les graphes du groupe QG, en décalant chaque fois les numéros de sommets
+  pour obtenir une union disjointe de graphes.
+*/
+{
+  if (FORMAT.format != GG_F_SIMPLE && FORMAT.format != GG_F_LIST) {
+    FatalError(GGERR_INVALID_FORMAT_FOR_OPTION, "-output-union-d");
+  }
+  for (int i = 0; i < QG->n; ++i) {
+    query * Q = QG->QG[i];
+    ExecQuery(Q);
+    FORMAT.shift += Q->n;
+  }
+  FORMAT.shift = 0;
+  if (QG->n <= 0) {
+    out("\n");
+  }
+}
+
+void Output(cstring filename, query * Q)
+{ OutputWrapper(filename, (void (* )(void *))&ExecQuery, Q); }
+
+void OutputGroup(cstring filename, query_group_t QG)
+{ OutputWrapper(filename, (void (* )(void *))&OutputGroup_Callback, &QG); }
+
+void OutputUnionD(cstring filename, query_group_t QG)
+{ OutputWrapper(filename, (void (* )(void *))&OutputUnionD_Callback, &QG); }

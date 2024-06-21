@@ -235,5 +235,4 @@ void ExecQuery(query * Q)
     Q->genMode = GENMODE_LIST;
   }
   GeneratorCore(Q);
-  free_query(Q);
 }

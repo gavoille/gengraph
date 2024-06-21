@@ -62,19 +62,20 @@ int main(int argc, cstring argv[])
   ParseArgs(1, ARGS.argc); // tout se passe >>ici<<
 
   // on affiche sur la sortie standard ce qui reste
-  GuessFormat("-");
   if (QSTACK.cur == 1) {
     // Graphe seul
-    ExecQuery(QSTACK.stack[QSTACK.cur]);
-  } else if (FORMAT.format == GG_F_SIMPLE) {
+    Output("-", QSTACK.stack[QSTACK.cur]);
+    FreeLastQuery();
+  } else if (QSTACK.cur > 1 && (FORMAT.format == GG_F_SIMPLE || FORMAT.format == GG_F_AUTO)) {
     // Groupe de graphes au format simple
     QSTACK.grpCur = 0;
-    ExecQueriesGroup();
+    OutputGroup("-", (query_group_t){ QSTACK.cur, QSTACK.stack + 1 });
   } else {
     // Groupe de graphes dans un autre format
     for (int i = 1; i <= QSTACK.cur; ++i) {
       if (i > 1) printf("\n");
-      ExecQuery(QSTACK.stack[i]);
+      Output("-", QSTACK.stack[i]);
+      free_query(QSTACK.stack[i]);
     }
   }
   free_query(QSTACK.stack[0]);

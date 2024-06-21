@@ -996,13 +996,26 @@ OPTIONS
          ayant la plus grande valeur (``-sort``) ou la plus petite
          (``-sort-inv``).
 
+....  ``-output-group <fichier>``
+
+         Écrit le groupe de graphes dans ``fichier`` sous la forme d'un
+         groupe, c'est-à-dire précédés de leur identifiant entre
+         crochets. Les identifiants non définis sont remplacés par le
+         premier identifiant libre dans le groupe. Le groupe est
+         consommé.
+
+         Cette option ne fonctionne qu'avec les formats texte,
+         c'est-à-dire non visuels. Avec le format simple
+         ([[``-format``]]), les graphes pourront être chargés par la
+         suite avec ''load'' ou ''load+''.
+
 ....  ``-output-union-d <fichier>``
 
          Écrit le groupe de graphes dans ``fichier``, en augmentant
          chaque fois les numéros de sommets de sorte à obtenir une union
-         disjointe de graphes. Pour l'instant, cela n'a d'intérêt qu'avec
-         les formats simple et ``list`` (voir [[``-format``]]). Le groupe
-         est consommé.
+         disjointe de graphes. Cela ne fonctionne qu'avec les formats
+         simple et ``list`` (voir [[``-format``]]). Le groupe est
+         consommé.
 
          Le même résultat peut être obtenu avec ``[[-op union-d]] [[-output]]
          fichier``, cependant ``-output-union-d`` a l'avantage de consommer
@@ -1010,15 +1023,6 @@ OPTIONS
          ce qui est plus économe en mémoire, et surtout beaucoup plus
          économe en temps si le mode de génération par matrice est
          utilisé.
-
-....  ``-output-group <fichier>``
-
-         Écrit le groupe de graphes dans ``fichier`` sous la forme d'un
-         groupe, c'est-à-dire précédés de leur identifiant entre
-         crochets. Avec le format simple ([[``-format``]]), les graphes
-         pourront être chargés par la suite avec ''load'' ou ''load+''.
-         Les identifiants non définis sont remplacés par le premier
-         identifiant libre dans le groupe.
 
    OPÉRATIONS ET ALGORITHMES
 

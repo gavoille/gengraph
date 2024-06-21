@@ -129,118 +129,30 @@ bool ParseOutputSettingsOptions(void)
 }
 
 
-void ExecQueryWrapped(cstring filename, void (* execQueryFunc)(void))
-/*
-  Lance ExecQuery() ou une fonction fournie en redirigeant temporairement la sortie standard,
-  sauf si le chemin de destination est « - ».
-*/
+void FreeLastQuery(void)
+/* Libère la dernière requête. */
 {
-  if (QSTACK.cur < 1) { // avant d'écrire dans un fichier, on vérifie qu'on a vraiment un graphe
-    FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
-  }
-  int prevFormat = FORMAT.format;
-  GuessFormat(filename);
-  if (strcmp(filename, "-") != 0) {
-    FORMAT.file = fopen(filename, "wb");
-    if (FORMAT.file == NULL) {
-      FatalError(GGERR_CANNOT_WRITE_TO_FILE, filename);
-    }
-  }
-  if (execQueryFunc == NULL) {
-    ExecQuery(QSTACK.stack[QSTACK.cur]);
-    --QSTACK.cur;
-  } else {
-    (*execQueryFunc)();
-  }
-  if (FORMAT.file != NULL && FORMAT.file != stdout) {
-    fclose(FORMAT.file);
-    FORMAT.file = NULL;
-  }
-  FORMAT.format = prevFormat;
+  free_query(QSTACK.stack[QSTACK.cur]);
+  --QSTACK.cur;
 }
 
-void ExecQueriesShift(void)
-/*
-  Exécute les requêtes du groupe au sommet de la pile, en décalant chaque fois
-  les numéros de sommets pour obtenir une union disjointe de graphes.
-*/
+query_group_t GetQueryGroup(void)
+/* Obtient le groupe de requêtes au sommet de la pile, pour -output-group. */
 {
   TOP_GROUP_BOUNDS(firstQ, nbQ);
-  for (QSTACK.cur = firstQ; QSTACK.cur < firstQ + nbQ; ++QSTACK.cur) {
-    ExecQuery(QSTACK.stack[QSTACK.cur]);
-    FORMAT.shift += GRAPH.NF;
+  return (query_group_t){ nbQ, QSTACK.stack + firstQ };
+}
+
+void FreeLastGroup(void)
+/* Supprime le groupe au sommet de la pile. */
+{
+  TOP_GROUP_BOUNDS(firstQ, nbQ);
+  for (int i = 0; i < nbQ; ++i) {
+    free_query(QSTACK.stack[firstQ + i]);
   }
   PopQStackGroup();
 }
 
-void ExecQueriesGroup(void)
-/*
-  Exécute les requêtes du groupe au sommet de la pile, en affichant les
-  identifiants de graphes. Les identifiants non définis sont remplacés par le
-  premier identifiant libre dans le groupe.
-*/
-{
-  TOP_GROUP_BOUNDS(firstQ, nbQ);
-  bool usedIds[nbQ];
-  memset(usedIds, 0, sizeof(usedIds));
-  for (QSTACK.cur = firstQ; QSTACK.cur < firstQ + nbQ; ++QSTACK.cur) {
-    int id = QSTACK.stack[QSTACK.cur]->id;
-    if (0 <= id && id < nbQ) usedIds[id] = true;
-  }
-  if (FORMAT.file == NULL) {
-    FORMAT.file = stdout;
-  }
-  int id = 0;
-  for (QSTACK.cur = firstQ; QSTACK.cur < firstQ + nbQ; ++QSTACK.cur) {
-    if (QSTACK.cur > firstQ) {
-      fprintf(FORMAT.file, "\n");
-    }
-    query * Q = QSTACK.stack[QSTACK.cur];
-    if (Q->id < 0) {
-      while (usedIds[id]) ++id;
-      Q->id = id;
-      ++id;
-    }
-    fprintf(FORMAT.file, "[%d] ", Q->id);
-    ExecQuery(Q);
-  }
-  PopQStackGroup();
-}
-
-
-void GuessFormat(cstring filename)
-/*
-  Enregistre dans FORMAT.format et éventuellement VIEW.dot.format le format
-  correspondant au nom de fichier donné, si le format défini est « auto ».
-*/
-{
-  if (FORMAT.format == GG_F_AUTO) {
-    cstring lastDot = strrchr(filename, '.');
-    if (lastDot == NULL) {
-      FORMAT.format = GG_F_SIMPLE;
-    } else {
-      char ext[strlen(lastDot)];
-      strcpy(ext, lastDot + 1);
-      for (char * c = ext; *c != '\0'; ++c) *c = tolower(*c);
-      if (strcmp(ext, "txt") == 0 || strcmp(ext, "edges") == 0 || strcmp(ext, "gg") == 0) {
-        FORMAT.format = GG_F_SIMPLE;
-      } else if (strcmp(ext, "list") == 0) {
-        FORMAT.format = GG_F_LIST;
-      } else if (strcmp(ext, "mat") == 0) {
-        FORMAT.format = GG_F_MATRIX;
-      } else if (strcmp(ext, "smat") == 0) {
-        FORMAT.format = GG_F_SMATRIX;
-      } else if (strcmp(ext, "pos") == 0 || strcmp(ext, "xy") == 0) {
-        FORMAT.format = GG_F_XY;
-      } else if (strcmp(ext, "html") == 0 || strcmp(ext, "htm") == 0) {
-        FORMAT.format = GG_F_HTML;
-      } else {
-        FORMAT.format = GG_F_DOT;
-        VIEW.dot.format = strcmp(ext, "dot") == 0 || strcmp(ext, "gv") == 0 ? NULL : lastDot + 1;
-      }
-    }
-  }
-}
 
 void OpenFile(cstring filePath)
 /* Essaie d'ouvrir un fichier avec le logiciel configuré par l'utilisateur. */
@@ -261,29 +173,48 @@ void OpenFile(cstring filePath)
 
 
 bool ParseOutputOptions(void)
-/* Options qui causent l'écriture de requêtes. */
+/* Options qui causent l'écriture d'une requête. */
 {
   if (false) {
 
   } CASE_ARG("-output") {
-    ExecQueryWrapped(NextArg("fichier"), NULL);
-  } CASE_ARG("-output-sum") {
     cstring filename = NextArg("fichier");
-    ExecQueryWrapped(filename, &ExecQueriesShift); // modifie FORMAT.shift
-    FORMAT.shift = 0;
-  } CASE_ARG("-output-group") {
-    cstring filename = NextArg("fichier");
-    ExecQueryWrapped(filename, &ExecQueriesGroup);
+    Output(filename, QSTACK.stack[QSTACK.cur]);
+    FreeLastQuery();
 
   } CASE_ARG_IN("-visu", "-visu-as") {
     cstring filename = ARGS.caseI == 0 ? getenv("GENGRAPH_VISU") : NextArg("fichier");
     if (filename == NULL) filename = "gg-visu.pdf";
     int oldFormat = FORMAT.format;
     FORMAT.format = GG_F_AUTO;
-    GuessFormat(filename);
-    ExecQueryWrapped(filename, NULL);
+    Output(filename, QSTACK.stack[QSTACK.cur]);
+    FreeLastQuery();
     OpenFile(filename);
     FORMAT.format = oldFormat;
+
+  } else {
+    return false; // aucune option correspondante
+  }
+
+  return true;
+}
+
+
+bool ParseOutputGroupOptions(void)
+/* Options qui causent l'écriture d'un groupe de requêtes. */
+{
+  if (false) {
+
+  } CASE_ARG("-output-group") {
+    cstring filename = NextArg("fichier");
+    query_group_t QG = GetQueryGroup();
+    OutputGroup(filename, QG);
+    FreeLastGroup();
+  } CASE_ARG("-output-union-d") {
+    cstring filename = NextArg("fichier");
+    query_group_t QG = GetQueryGroup();
+    OutputUnionD(filename, QG);
+    FreeLastGroup();
 
   } else {
     return false; // aucune option correspondante

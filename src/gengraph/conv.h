@@ -14,7 +14,7 @@ enum {
 };
 
 
-// Groupe de graphes avec identifiant (pour -filter et load+)
+// Groupe de graphes avec identifiant (pour -test et load+)
 typedef struct {
   int n;
   struct {
