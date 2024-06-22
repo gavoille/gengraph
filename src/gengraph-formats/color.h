@@ -2,7 +2,7 @@
 #define GENGRAPH_FORMATS_COLOR_H
 
 
-#include <gengraph/common.h>
+#include <gengraph/query.h>
 
 
 // Valeurs pour COLOR.vColor
@@ -38,7 +38,7 @@ typedef struct {
 extern color_settings COLOR;
 
 
-color_data GetColorData(void);
+color_data GetColorData(query * Q);
 
 
 #endif

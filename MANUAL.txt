@@ -1851,11 +1851,13 @@ OPTIONS
 
          Permet d'ajouter une légende à un graphe avec les formats
          graphiques. Il est possible d'afficher la graine de l'aléatoire
-         avec le code ``%SEED``.
+         avec le code ``%SEED%`` (dans le cas où des requêtes sont
+         imbriquées avec des opérations, cela n'affiche que la graine de
+         la requête racine).
 
          Ex : gengraph ''gabriel'' 30 **-caption ex1** [[-visu]]
               gengraph ''gabriel'' 30 **-caption "Exemple 2"** -visu
-              gengraph ''gabriel'' 30 **-caption "graph with seed=%SEED"** -visu
+              gengraph ''gabriel'' 30 **-caption "graph with seed=%SEED%"** -visu
 
 ....  ``-label <b>``
 
@@ -2275,7 +2277,7 @@ OPTIONS
          sont :
 
          • ``auto`` (par défaut) : essaie de déterminer le type en
-           fonction de l'extension ;
+           fonction de l'extension de nom de fichier ;
          • ``simple``, ``standard``, ``default``, ``classic`` ou
            ``edges`` : format par défaut (voir la section [[LE FORMAT PAR
            DÉFAUT]]), c'est en principe le plus compact ;
@@ -2304,10 +2306,6 @@ OPTIONS
          • ``.dot`` ou ``.gv`` : format ``dot`` ;
          • ``.htm`` ou ``.html`` : format ``html`` ;
          • autre : format ``dot-<type>``.
-
-         Les formats ``matrix``/``smatrix``/``list``/``vertex``
-         nécessitent de stocker le graphe en mémoire, donc requièrent un
-         espace en O(n+m).
 
          Le format HTML requiert le fichier ``vis-network.min.js``. Il
          est cherché dans le répertoire du document ainsi que dans un
@@ -2377,7 +2375,7 @@ OPTIONS
             ses voisins. Cela donne des colorations avec assez peu de
             couleurs pour les graphes de faible arboricité
             (''planar'', ''tw'', ''pw'', ''kout'', ''expander'') ou de
-            faible degré.  Avec cette technique, les graphes bipartis
+            faible degré. Avec cette technique, les graphes bipartis
             (''tree'', ''crown'', ''half-graph'') sont coloriés avec
             deux couleurs. Cette option nécessite un espace et un
             temps en O(n+m).

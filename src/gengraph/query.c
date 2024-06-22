@@ -56,6 +56,19 @@ void free_query(query * Q)
 }
 
 
+void InitQuery(query * Q)
+/* Initialise une requête. Il ne faut alors plus modifier son paramétrage. */
+{
+  if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) { // exécute l'init, vérifie code erreur
+    FatalError(Q->error);
+  }
+
+  if (Q->xy != NULL && Q->xy->pos == NULL) {
+    InitXY(Q); // utile pour certains algorithmes, par exemple -check bellman
+  }
+}
+
+
 graph * GenQueryGraph(query * Q)
 /*
   Génère et renvoie le graphe correspondant à une requête,
@@ -70,22 +83,14 @@ graph * GenQueryGraph(query * Q)
   un appel à free_query(Q).
 */
 {
-  if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) { // exécute l'init, vérifie code erreur
-    FatalError(Q->error);
-  }
-
-  if (Q->xy != NULL && Q->xy->pos == NULL) {
-    InitXY(Q); // utile pour certains algorithmes, par exemple -check bellman
-  }
+  InitQuery(Q);
 
   graph * G;
 
   if (Q->genMode != GENMODE_MATRIX) { // mode -fast
+    QueryCall(Q, GRAPH);
     if (Q->G == NULL) {
-      QueryCall(Q, GRAPH);
-      if (Q->G == NULL) {
-        FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
-      }
+      FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
     }
     G = Q->G;
 
@@ -119,6 +124,7 @@ graph * GenQueryGraph(query * Q)
 
   return G;
 }
+
 
 void MakeQueryLoaded(query * Q)
 /*

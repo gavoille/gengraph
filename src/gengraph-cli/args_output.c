@@ -89,6 +89,7 @@ bool ParseOutputSettingsOptions(void)
     FORMAT.format = StrPosIn(upperType,
         { FMT(AUTO), FMT(SIMPLE), FMT(XY), FMT(NO), FMT(DOT), FMT(HTML), FMT(MATRIX), FMT(SMATRIX), FMT(LIST) });
     #undef FMT
+    FORMAT.vertex0 = -1;
     VIEW.dot.format = NULL;
     if (FORMAT.format >= 0) {
     } else if (StrPosIn(upperType, { "STANDARD", "DEFAULT", "CLASSIC", "EDGES" }) >= 0) {

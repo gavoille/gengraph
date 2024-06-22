@@ -78,8 +78,8 @@ struct query {
 
 // Modes de génération (du plus lent et plus complet au plus rapide et plus limité)
 enum {
-  GENMODE_MATRIX,   // valeur par défaut : parcours de la matrice d'adjacence
-  GENMODE_LIST,     // parcours de la liste d'adjacence (-fast)
+  GENMODE_MATRIX, // valeur par défaut : parcours de la matrice d'adjacence
+  GENMODE_LIST,   // parcours de la liste d'adjacence (-fast)
 };
 
 // Codes de requête donnés aux fonctions d'adjacence ainsi qu'à Out()
@@ -104,16 +104,12 @@ query * new_query(void);
 query * clone_query(query const * Q);
 void free_query(query * Q);
 
-
+void InitQuery(query * Q);
 graph * GenQueryGraph(query * Q);
 void MakeQueryLoaded(query * Q);
 
 
 adjacency_t loaded; // utilisé pour un graphe déjà chargé
-
-
-// query_gen.c
-void ExecQuery(query * Q);
 
 
 #endif

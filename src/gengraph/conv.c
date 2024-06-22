@@ -130,38 +130,29 @@ graph * List2Graph(gdesc_t * L, int flags)
   - éventuellement une pour libérer la liste L.
 */
 {
-  int n;
-
-  if (flags & GCONV_USE_GLOBAL_SUBGRAPH) { // sous-graphe défini par (GRAPH.V, GRAPH.NF)
+  // on calcule n, et on lit les valeurs min (=u) et valeur max (=v) de L
+  int n, u = INT_MAX, v = -1;
+  for (gdesc_t * p = L; p != NULL; p = p->next) {
+    int x = p->item;
+    if (x >= 0) {
+      if (x < u) u = x;
+      if (x > v) v = x;
+    }
+  }
+  if (L == NULL) u = 0;
+  if (flags & GCONV_AUTO_SHIFT) { // on décale les valeurs dans [0,n[
     for (gdesc_t * p = L; p != NULL; p = p->next) {
-      p->item = GRAPH.V[p->item] - FORMAT.shift;
+      p->item -= u;
     }
-    n = GRAPH.NF; // on connaît n
-
-  } else { // sinon, on calcule n, et on lit les valeurs min (=u) et valeur max (=v) de L
-    int u = INT_MAX, v = -1;
-    for (gdesc_t * p = L; p != NULL; p = p->next) {
-      int x = p->item;
-      if (x >= 0) {
-        if (x < u) u = x;
-        if (x > v) v = x;
-      }
-    }
-    if (L == NULL) u = 0;
-    if (flags & GCONV_AUTO_SHIFT) { // on décale les valeurs dans [0,n[
-      for (gdesc_t * p = L; p != NULL; p = p->next) {
-        p->item -= u;
-      }
-      n = L == NULL ? 0 : v + 1 - u;
-    } else {
-      n = v + 1;
-    }
+    n = L == NULL ? 0 : v + 1 - u;
+  } else {
+    n = v + 1;
   }
 
   NALLOC0(int, D, n);
 
   // lit les degrés (sortants) des sommets, et les met dans le tableau D
-  int u; assert(L == NULL || L->type == T_NODE);
+  assert(L == NULL || L->type == T_NODE);
   bool x = true; // x vrai ssi on n'est PAS dans un groupe
   for (gdesc_t * p = L; p != NULL; p = p->next) {
     int v = p->item;

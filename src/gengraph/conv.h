@@ -8,9 +8,8 @@
 // Drapeaux modifiant le comportement des fonctions de chargement de graphe
 enum {
   GCONV_AUTO_SHIFT = 1,          // décaler automatiquement des numéros de sommet s'il n'y a pas de sommet 0
-  GCONV_USE_GLOBAL_SUBGRAPH = 2, // utiliser le sous-graphe défini par GRAPH.V et GRAPH.NF
-  GCONV_SINGLE_GRAPH = 4,        // premier graphe seulement
-  GCONV_DONT_FREE = 8,           // ne pas libérer la liste à la fin
+  GCONV_SINGLE_GRAPH = 2,        // premier graphe seulement
+  GCONV_DONT_FREE = 4,           // ne pas libérer la liste à la fin
 };
 
 

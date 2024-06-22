@@ -90,8 +90,6 @@ void Error(int errorCode, ...)
       "le graphe doit être simple et non orienté, essayez ``-check info``.",
     [GGERR_NOT_GEOMETRIC_GRAPH] =
       "option ``%s`` définie seulement pour les graphes géométriques.",
-    [GGERR_NO_COORDINATES_IN_GRAPH] =
-      "tableau de coordonnées inexistant.",
     [GGERR_NO_EDGE_IN_GRAPH] =
       "le graphe doit comporter au moins une arête.",
     [GGERR_NO_FAST_VARIANT] =

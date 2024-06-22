@@ -598,3 +598,5 @@ HISTORIQUE
       • Nouveaux graphes : ''half-graph'', ''random-wl'', ''clique-wl''.
       • Suppression de ``-genc`` et ``loadc``, qui désormais n'apportent
         plus rien par rapport au mode [[``-fast``]].
+      • Les formats ``matrix``, ``smatrix``, ``list`` et ``vertex``
+        ne requièrent plus que le graphe soit stocké en mémoire.

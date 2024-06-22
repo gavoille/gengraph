@@ -1,99 +1,252 @@
 #include "internal.h"
+#include "color.h"
+#include <gengraph/xy.h>
 #include <gengraph/algos/algos.h>
 
 
-void PrintGraphList(graph const* G)
+static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
 /*
-  Affiche le graphe G sous la forme d'une liste d'adjacence. Tient
-  compte de FORMAT.shift et de FORMAT.vertex0.
+  Écrit l'adjacence i-j ou i->j dans file, pour les formats simple et dot.
+  Pour *cpt et *lastV, voir leur déclaration dans OutEdges().
 */
 {
-  if(G==NULL){ out("NULL\n"); return; }
-  int const n=(FORMAT.vertex0<0)?G->n:FORMAT.vertex0+1;
-  int u,d,i;
-
-  for(u=(FORMAT.vertex0<0)?0:FORMAT.vertex0;u<n;u++){
-    out("%d:",u+FORMAT.shift);
-    for(i=0,d=G->d[u];i<d;i++){
-      out(" %d",G->L[u][i]+FORMAT.shift);
-    }
-    out("\n");
+  if (i != *lastV) {
+    if (*cpt > 0) fprintf(file, "%s ", OUT.termS);
+    fprintf(file, "%s", VertexName(Q, i, FORMAT.format == GG_F_SIMPLE));
+  }
+  *lastV = j;
+  fprintf(file, "%s%s", OUT.edgeS, VertexName(Q, j, FORMAT.format == GG_F_SIMPLE));
+  ++*cpt;
+  if (*cpt == FORMAT.width) {
+    fprintf(file, "%s\n", OUT.termS);
+    *cpt = 0;
+    *lastV = -1;
   }
 }
 
-
-void PrintGraphMatrix(graph const* G)
+static void OutIsol(FILE * file, query * Q, int i, int * cpt)
 /*
-  Affiche le graphe G sous la forme d'une matrice d'adjacence complète
-  ou triangulaire supérieure (en tenant compte du FORMAT.format : smatrix ou
-  matrix). La complexité en espace est seulement de O(n).
+  Écrit un sommet isolé (i) dans file, pour les formats simple et dot.
+  *cpt est le compteur qui implique un retour à la ligne lorsqu'il
+  atteint FORMAT.width.
 */
 {
-  int u,d,i,z,t;
-  int const n=G->n;
-
-  NALLOC0(int,M,n);
-  t=(FORMAT.format==GG_F_SMATRIX);
-
-  for(u=z=0;u<n;u++){
-    if(t) z=u;
-    for(i=0,d=G->d[u];i<d;M[G->L[u][i++]]=1);
-    for(i=0;i<n;i++)
-      if(i<z) out(" ");
-      else out("%c",'0'+M[i]);
-    for(i=0;i<d;M[G->L[u][i++]]=0); // remet rapidement M[] tout à 0
-    out("\n");
+  if (*cpt > 0) fprintf(file, "%s ", OUT.termS);
+  fprintf(file, "%s", VertexName(Q, i, FORMAT.format == GG_F_SIMPLE));
+  ++*cpt;
+  if (*cpt == FORMAT.width) {
+    fprintf(file, "%s\n", OUT.termS);
+    *cpt = 0;
   }
-
-  free(M);
 }
 
-
-void PrintGraph(graph* G)
+void OutEdgesFast(FILE * file, query * Q)
 /*
-  Affiche un graphe au format standard sous forme compacte.
-  N'affiche rien si le graphe est vide ou si G=NULL. Utilise FORMAT.width.
-  Effet de bord : le graphe est trié par ordre croissant, et donc
-  G->sort vrai en sortie.
+  Écrit les arêtes du graphe de Q dans le fichier file, en prenant en charge
+  trois formats de FORMAT.format : simple, dot et html. Mode -fast.
 */
 {
-  if((G==NULL)||(G->n<=0)) return; // ne rien faire si le graphe est vide
-
-  SortGraph(G); // ordre croissant
-  int const n=G->n;
-  NALLOC0(int,P,n); // P[u]=0
-  bool *isol=NULL;
-  if(!G->sym){
-    ALLOCZ(isol,n,true);
-    for(int i=0;i<n;++i)
-      for(int a=0;a<G->d[i];++a)
-        isol[G->L[i][a]]=false; // marque les sommets en bout d'arc
+  QueryCall(Q, GRAPH);
+  if (Q->G == NULL) {
+    FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
   }
-  int i,u,ligne;
-  i=u=ligne=0;
-  while(i<n){
-    // si u=i, alors u=tête d'un nouveau chemin
-    int v=-1;
-    while((v<u)&&(P[u]<G->d[u])) v=G->L[u][P[u]++];
-    if(v<u){ // on n'a pas trouvé v => fin d'un chemin
-      if(G->d[u]==0 && (G->sym || isol[u])){ // cas des sommets isolés
-        out(ligne==0? "%d" : " %d",u);
-        if(++ligne==FORMAT.width){ out("\n"); ligne=0; }
+
+  int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
+  for (int i = 0; i < Q->n; ++i) {
+    for (int a = 0; a < Q->G->d[i]; ++a) {
+      int j = Q->G->L[i][a];
+      switch (FORMAT.format) {
+      case GG_F_DOT:
+        if (COLOR.list) break;
+      case GG_F_SIMPLE:
+        OutAdj(file, Q, i, j, &cpt, &lastV);
+        break;
+
+      case GG_F_HTML:
+        fprintf(file, "  { from: %d, to: %d },\n", i, j);
+        break;
       }
-      if(u==i) ++i;
-      u=i;
-    }
-    else{ // u a un voisin v>u
-      if(ligne==0) out("%d",u);
-      else if(u==i) out(" %d",u); // on affiche la tête
-      out("-%s%d",(G->sym)?"":">",v); // on affiche -v ou ->v
-      if(++ligne==FORMAT.width){ out("\n"); ligne=0; }
-      if(G->sym && u==v && P[u]<G->d[u] && G->L[u][P[u]]==u) ++P[u]; // boucles en non orienté
-      u=v; // on continue avec v
     }
   }
 
-  if(ligne>0) out("\n"); // newline si fini avant la fin de ligne
-  free(P);
-  free(isol);
+  MakeGraphSym(Q->G);
+  memcpy(OUT.d, Q->G->d, Q->n * sizeof(*OUT.d));
+  if (FORMAT.format == GG_F_SIMPLE || FORMAT.format == GG_F_DOT) {
+    for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
+      if (OUT.d[i] == 0) OutIsol(file, Q, i, &cpt);
+    }
+  }
+}
+
+void OutEdges(FILE * file, query * Q)
+/*
+  Écrit les arêtes du graphe de Q dans le fichier file, en prenant en charge
+  trois formats de FORMAT.format : simple, dot et html. Mode non -fast.
+
+  En même temps, compte les degrés, et éventuellement charge le graphe en mémoire.
+
+  TODO : On espère rendre cette longue fonction obsolète (ainsi que le mode normal
+  dans GenQueryGraph et dans OutList) en implémentant le mode -fast dans tous les
+  graphes.
+*/
+{
+  graph * G;
+  size_t * Lcapac;
+  if (OUT.mem) { // comme dans GenQueryGraph()
+    G = new_graph(Q->n);
+    DegreesZero(G);
+    memset(G->L, 0, G->n * sizeof(*G->L));
+    ALLOC0(Lcapac, Q->n);
+  }
+
+  int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
+  for (int i = 0; i < Q->n; ++i) {
+    for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
+      Q->i = i, Q->j = j;
+      QueryCall(Q, ADJ);
+      if (Q->a != 0) {
+        if (OUT.mem) { // comme dans GenQueryGraph()
+          if (G->d[i] >= Lcapac[i]) {
+            Lcapac[i] = Lcapac[i] <= 2 ? 4 : Lcapac[i] * 2;
+            REALLOC(G->L[i], Lcapac[i]);
+          }
+          AddArc(G, i, j);
+        }
+
+        switch (FORMAT.format) {
+        case GG_F_DOT:
+          if (COLOR.list) break;
+        case GG_F_SIMPLE:
+          OutAdj(file, Q, i, j, &cpt, &lastV);
+          break;
+
+        case GG_F_HTML:
+          fprintf(file, "  { from: %d, to: %d },\n", i, j);
+          break;
+        }
+
+        ++OUT.d[i];
+        ++OUT.d[j];
+      }
+    }
+  }
+
+  if (FORMAT.format == GG_F_SIMPLE || FORMAT.format == GG_F_DOT) {
+    for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
+      if (OUT.d[i] == 0) OutIsol(file, Q, i, &cpt);
+    }
+  }
+  if (cpt > 0) fprintf(file, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
+  if (FORMAT.format == GG_F_LIST && FORMAT.vertex0 >= Q->n) {
+    fprintf(file, "\n"); // ligne vide si sommet à afficher est hors graphe
+  }
+
+  if (OUT.mem) { // comme dans GenQueryGraph()
+    free(Lcapac);
+    for (int i = 0; i < Q->n; ++i) {
+      REALLOC(G->L[i], G->d[i]);
+    }
+    if (!Q->directed) MakeGraphSym(Q->G);
+    if (Q->G != NULL) free_graph(Q->G);
+    Q->G = G;
+  }
+}
+
+
+void OutList(FILE * file, query * Q)
+/*
+  Écrit dans le fichier file la liste d'adjacence de Q, ou celle d'un sommet
+  seulement si FORMAT.vertex0>=0. En même temps, compte les degrés dans OUT.d.
+*/
+{
+  if (Q->genMode != GENMODE_MATRIX) { // mode -fast
+    QueryCall(Q, GRAPH);
+    if (Q->G == NULL) {
+      FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
+    }
+    MakeGraphSym(Q->G);
+    memcpy(OUT.d, Q->G->d, Q->n * sizeof(*OUT.d));
+    for (int i = 0; i < Q->n; ++i) {
+      if (FORMAT.vertex0 < 0 || i == FORMAT.vertex0) {
+        fprintf(file, "%s:", VertexName(Q, i, true));
+        for (int a = 0; a < Q->G->d[i]; ++a) {
+          fprintf(file, " %s", VertexName(Q, Q->G->L[i][a], true));
+        }
+        fprintf(file, "\n");
+      }
+    }
+
+  } else { // mode normal
+    for (int i = 0; i < Q->n; ++i) {
+      bool show = FORMAT.vertex0 < 0 || i == FORMAT.vertex0;
+      if (show) fprintf(file, "%s:", VertexName(Q, i, true));
+      for (int j = 0; j < Q->n; ++j) {
+        if (!Q->directed) {
+          Q->i = i, Q->j = j;
+        } else {
+          Q->i = min(i, j), Q->j = max(i, j); // nécessaire pour beaucoup de graphes
+        }
+        QueryCall(Q, ADJ);
+        if (Q->a != 0) {
+          if (show) fprintf(file, " %s", VertexName(Q, j, true));
+          ++OUT.d[i];
+          ++OUT.d[j];
+        }
+      }
+      if (show) fprintf(file, "\n");
+    }
+  }
+}
+
+
+void OutMatrix(FILE * file, query * Q, bool smatrix)
+/*
+  Écrit dans le fichier file la matrice complète (ou triangulaire supérieure
+  si smatrix=true) de Q. En même temps, compte les degrés dans OUT.d.
+*/
+{
+  for (int i = 0; i < Q->n; ++i) {
+    for (int j = 0; j < Q->n; ++j) {
+      if (smatrix && j < i) {
+        fprintf(file, " ");
+      } else {
+        if (!Q->directed) {
+          Q->i = i, Q->j = j;
+        } else {
+          Q->i = min(i, j), Q->j = max(i, j); // nécessaire pour beaucoup de graphes
+        }
+        QueryCall(Q, ADJ);
+        fprintf(file, Q->a != 0 ? "1" : "0");
+        if (Q->a != 0 && (i <= j || Q->directed)) {
+          ++OUT.d[i];
+          ++OUT.d[j];
+        }
+      }
+    }
+    fprintf(file, "\n");
+  }
+}
+
+
+void OutXY(FILE * file, query * Q)
+/* Écrit dans le fichier file les coordonnées des sommets, pour le format XY. */
+{
+  char fmt[17] = "%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 chiffres après le point
+  assert(Q->xy != NULL);
+  fprintf(file, "%d\n", Q->n); // nombre de sommets final
+  point const * pos = Q->xy->pos;
+  if (Q->xy->round >= DBL_DIG) { // par défaut vérifie si que coordonnées entières
+    int x = 0;
+    while (x < Q->n && pos[x].x == floor(pos[x].x) && pos[x].y == floor(pos[x].y)) {
+      x++;
+    }
+    if (x == Q->n) Q->xy->round = 0; // si que des coordonnées entières, on fait comme si Q->xy->round=0
+  }
+  if (Q->xy->round < DBL_DIG) { // construit le nouveau format
+    int r = max(Q->xy->round, 0); // si Q->xy->round<0 -> 0
+    sprintf(fmt, "%%.%dlf %%.%dlf\n", r, r);
+  }
+  for (int x = 0; x < Q->n; ++x) { // affiche les coordonnées au format fmt
+    fprintf(file, fmt, pos[x].x, pos[x].y);
+  }
 }

@@ -97,9 +97,9 @@ static color* GradColor(color const* T, int n, int m)
 }
 
 
-color_data GetColorData(void)
+color_data GetColorData(query * Q)
 {
-  if((COLOR.vColor==VCOLOR_NONE && !COLOR.list) || GRAPH.NF<=0) return (color_data){};
+  if((COLOR.vColor==VCOLOR_NONE && !COLOR.list) || Q->n<=0) return (color_data){};
 
   int npal = strlen(COLOR.pal != NULL ? COLOR.pal : COLOR.chars);
   color palette[max(2, npal)];
@@ -120,29 +120,29 @@ color_data GetColorData(void)
   int y; // nb de couleurs
   switch(COLOR.vColor){
   case VCOLOR_DEGM:{
-    int *T=Prune(GRAPH.GF,NULL,0);
-    D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
-    y=1+GRAPH.GF->int1;
+    int *T=Prune(Q->G,NULL,0);
+    D=GreedyColor(Q->G,T); // calcule les couleurs selon l'ordre T
+    y=1+Q->G->int1;
     free(T); // on n'a plus besoin de T
   } break;
   case VCOLOR_RANDG:{
-    NALLOCZ(int,T,GRAPH.NF,_i);
-    Permute(T,GRAPH.NF); // T=permutation aléatoire
-    D=GreedyColor(GRAPH.GF,T); // calcule les couleurs selon l'ordre T
-    y=1+GRAPH.GF->int1;
+    NALLOCZ(int,T,Q->n,_i);
+    Permute(T,Q->n); // T=permutation aléatoire
+    D=GreedyColor(Q->G,T); // calcule les couleurs selon l'ordre T
+    y=1+Q->G->int1;
     free(T); // on n'a plus besoin de T
   } break;
   case VCOLOR_KCOLOR:{
     y=COLOR.k;
-    D=kColor(GRAPH.GF,y);
-    if(D==NULL){ ALLOC0(D,GRAPH.NF); y=1; } // pas trouvé -> une seule couleur
+    D=kColor(Q->G,y);
+    if(D==NULL){ ALLOC0(D,Q->n); y=1; } // pas trouvé -> une seule couleur
   } break;
   default:{ // VCOLOR_DEG ou VCOLOR_DEGM, ou bien VCOLOR_LIST et aucune fonction
-    struct deg_info info=ScanINC();
+    struct deg_info info=ComputeDegInfo(Q);
     y=info.maxDeg-info.minDeg+1; // y=nb a priori de couleurs nécessaires
-    ALLOCZ(D,GRAPH.NF,GRAPH.INC[GRAPH.VF[_i]]-info.minDeg);
+    ALLOCZ(D,Q->n,OUT.d[_i]-info.minDeg);
     if(COLOR.vColor==VCOLOR_DEGR){
-      int *R=SortInt(D,NULL,GRAPH.NF,0,&y,SORT_INC_RANK);
+      int *R=SortInt(D,NULL,Q->n,0,&y,SORT_INC_RANK);
       // après SortInt(), y=nb de degrés différents
       free(D);
       D=R; // on substitue R à D

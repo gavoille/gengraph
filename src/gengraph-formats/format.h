@@ -25,19 +25,6 @@ enum {
 };
 
 
-// Données utilisées par GeneratorCore()
-// TODO : On finira par s'en débarrasser, ce qui permettra d'éviter d'inclure ce fichier à divers endroits
-typedef struct {
-  int NF;     // nb de sommets du graphe final (donc après suppression)
-  int * V;    // étiquettes des sommets, en principe V[i]=i
-  int * VF;   // VF[j] est l'indice i du j-ème sommet non supprimé
-  int * INC;  // INC[i]=deg(i). Si =0, alors i est un sommet isolé
-  graph * GF; // graphe pour l'option -check
-} main_graph_data;
-
-extern main_graph_data GRAPH;
-
-
 // Groupe de requêtes, utile pour -output-group
 typedef struct {
   int n; // nombre de requêtes
@@ -47,7 +34,6 @@ typedef struct {
 
 // Options générales de rendu
 typedef struct {
-  FILE * file; // fichier dans lequel écrire
   int format;  // type de la sortie défini par -format
   int vertex0; // voisinage du sommet à afficher pour -format vertex
   int label;   // -label : affichage des labels des sommets
@@ -94,8 +80,6 @@ void OutputGroup(cstring filename, query_group_t QG);
 void OutputUnionD(cstring filename, query_group_t QG);
 
 void PrintGraph(graph* G);
-void PrintGraphList(graph const* G);
-void PrintGraphMatrix(graph const* G);
 
 
 adjacency_t load, group_load;

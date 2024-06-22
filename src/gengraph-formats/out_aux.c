@@ -1,0 +1,154 @@
+#include "internal.h"
+#include <gengraph/util/misc.h>
+#include <gengraph/xy.h>
+#include <gengraph/algos/algos.h>
+#include <gengraph-cli/util.h>
+
+
+void CountDegs(query * Q)
+/* Compte les degrés des sommets du graphe de Q et les met dans OUT.d. */
+{
+  if (Q->genMode != GENMODE_MATRIX) { // mode -fast
+    QueryCall(Q, GRAPH);
+    if (Q->G == NULL) {
+      FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
+    }
+    MakeGraphSym(Q->G);
+    memcpy(OUT.d, Q->G->d, Q->n * sizeof(*OUT.d));
+
+  } else { // mode normal
+    for (int i = 0; i < Q->n; ++i) {
+      for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
+        Q->i = i, Q->j = j;
+        QueryCall(Q, ADJ);
+        if (Q->a != 0) {
+          ++OUT.d[i];
+          ++OUT.d[j];
+        }
+      }
+    }
+  }
+}
+
+struct deg_info ComputeDegInfo(query * Q)
+/*
+  Calcule le degré min, le degré max et le nombre d'arêtes correspondant
+  aux degrés enregistrés dans OUT.d.
+*/
+{
+  struct deg_info info = { .minDeg = Q->n <= 0 ? 0 : INT_MAX };
+  for (int i = 0; i < Q->n; ++i) {
+    int d = OUT.d[i];
+    info.maxDeg = max(info.maxDeg, d);
+    info.minDeg = min(info.minDeg, d);
+    info.nbEdges += d;
+  }
+  info.nbEdges >>= 1;
+  return info;
+}
+
+
+static bool PrintSeedsAux(query * Q, FILE * file, int code)
+/*
+  Fonction récursive auxiliaire de la fonction PrintSeeds() ci-dessous.
+  code == 1 : parenthèse requise devant.
+  code == 2 : virgule requise devant.
+  Renvoie vrai si une écriture a été faite (ce qui requiert de fermer la
+  parenthèse ou de rajouter une virgule).
+*/
+{
+  bool hasChild = false;
+  if (!Q->inheritedSeed) {
+    if (code == 1) fprintf(file, "(");
+    else if (code == 2) fprintf(file, ", ");
+    fprintf(file, "%s%s:%" PRIu64, Q->gType, Q->gName, Q->seed);
+  }
+  int subCode = 1;
+  for (size_t i = 0; i < Q->param.QLen; ++i) {
+    if (PrintSeedsAux(Q->param.Q[i], file, subCode)) {
+      hasChild = true;
+      subCode = 2;
+    }
+  }
+  if (!Q->inheritedSeed && hasChild) {
+    fprintf(file, ")");
+  }
+  return !Q->inheritedSeed || hasChild;
+}
+
+void PrintSeeds(query * Q, FILE * file)
+/*
+  Affiche récursivement les graines de Q et de ses sous-requêtes, en
+  affichant les noms. Les graines héritées sont sautées.
+*/
+{ PrintSeedsAux(Q, file, 0); }
+
+
+void Header(FILE * file, query * Q, int flags)
+/* Affiche et calcule un préambule, dont les éléments sont déterminés par flags. */
+{
+  // affichage de la date, nom du graphe, ligne de commande et de n
+  if (flags & HEADER_BASE) {
+    fprintf(file, "//\n");
+    fprintf(file, "// %s - seeds=", CurDateTimeStr());
+    PrintSeeds(Q, file);
+    fprintf(file, "\n");
+    fprintf(file, "// %s\n", GetInvocationCmd().s);
+    fprintf(file, "// n=%d", Q->n);
+  }
+
+  // affichage du nombre d'arêtes, maxdeg et mindeg
+  if (flags & HEADER_EDGES) {
+    struct deg_info info = ComputeDegInfo(Q);
+    if (!(flags & HEADER_BASE)) fprintf(file, "//\n//");
+    fprintf(file, " m=%ld", info.nbEdges);
+    fprintf(file, " maxdeg=%d", info.maxDeg);
+    fprintf(file, " mindeg=%d", info.minDeg);
+  }
+
+  if (flags != 0) fprintf(file, "\n//\n");
+}
+
+
+string VertexName(query* Q, int i, bool asLabel)
+/*
+  Routine servant plusieurs fois pour l'affichage à la volée du
+  sommet i. On renvoie le nom du sommet à afficher dans Q->name.
+  Par défaut, c'est le numéro du sommet. Dans le cas où on veut un
+  libellé (asLabel), ou au format standard, on affiche le nom donné
+  par Q->adj(Q) et QUERY_NAME, ou bien les coordonnées Q->xy->pos
+  suivant le cas (|FORMAT.label|==3).
+
+  Modifie : Q->i, Q->code, Q->name
+*/
+{
+  sprintf(Q->name, "%d", FORMAT.shift + i); // par défaut name="i"
+  if (asLabel) {
+    if (abs(FORMAT.label) == 1) {
+      Q->i = i; QueryCall(Q, NAME); // éventuellement, ne fait rien
+    } else if (abs(FORMAT.label) == 3 && Q->xy != NULL) {
+      sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
+    }
+  }
+  return Q->name;
+}
+
+
+string FormatCaption(query * Q, cstring caption)
+/* Renvoie la légende formatée. La chaîne renvoyée est à désallouer. */
+{
+    char buf[1024];
+    string bufPtr = buf;
+    for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
+      // Remplace les occurrences de %SEED% par la graine
+      if (has_prefix(capPtr, "%SEED%")) {
+        bufPtr += sprintf(bufPtr, "%" PRIu64, Q->seed);
+        capPtr += 4;
+      } else {
+        *bufPtr = *capPtr;
+        ++bufPtr;
+      }
+    }
+    *bufPtr = '\0';
+    return strdup(buf);
+}

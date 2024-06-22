@@ -442,7 +442,6 @@ void InitXY(query* Q)
     2. Application des options
   *************************************/
 
-  if(xy->pos==NULL) FatalError(GGERR_NO_COORDINATES_IN_GRAPH);
   double sx,sy;
 
   if(xy->noise.r>0) // "noise" doit être avant "box"

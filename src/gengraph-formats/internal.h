@@ -1,11 +1,11 @@
 #ifndef GENGRAPH_FORMATS_INTERNAL_H
 #define GENGRAPH_FORMATS_INTERNAL_H
 
+// Fichier à ne pas inclure depuis l'extérieur de GenGraph Formats
+
 
 #include "format.h"
 
-
-#define out(...) fprintf(FORMAT.file, __VA_ARGS__)
 
 #define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
 
@@ -16,18 +16,18 @@ enum {
   HEADER_EDGES = 2, // nombre d'arêtes, degrés min et max
 };
 
-// Renvoyé par ScanINC()
+// Renvoyé par ComputeDegInfo()
 struct deg_info {
-  int minDeg, maxDeg, nbEdges;
+  int minDeg, maxDeg;
+  long nbEdges;
 };
 
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
 typedef struct {
   bool mem; // indique si le graphe doit être stocké en mémoire
-  int cpt, // compteur d'arêtes ou de sommets isolés par ligne
-    last; // extrémité de la dernière arête affichée
+  int * d; // degrés des sommets
   cstring termS, // terminateur de description : "" (pour standard) ou ";" (dot)
-    edgeS; // caractère pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
+    edgeS; // caractères pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
   double vSize; // taille des sommets pour les formats graphiques
 } out_info;
 
@@ -39,16 +39,23 @@ graph_or_group_t Path2Group(cstring path, int flags);
 graph_or_group_t String2Group(cstring str, int flags);
 
 
-struct deg_info ScanINC(void);
-void Header(query * Q, int flags);
+void CountDegs(query * Q);
+struct deg_info ComputeDegInfo(query * Q);
+void Header(FILE * file, query * Q, int flags);
 string VertexName(query * Q, int i, bool asLabel);
 string FormatCaption(query * Q, cstring caption);
 
-void OutDotInit(query * Q);
-void OutDotEnd(query * Q);
+void OutEdgesFast(FILE * file, query * Q);
+void OutEdges(FILE * file, query * Q);
+void OutList(FILE * file, query * Q);
+void OutMatrix(FILE * file, query * Q, bool smatrix);
+void OutXY(FILE * file, query * Q);
 
-void OutHtmlInit(query * Q);
-void OutHtmlEnd(query * Q);
+void OutDotInit(FILE * file, query * Q);
+void OutDotEnd(FILE * file, query * Q);
+
+void OutHtmlInit(FILE * file, query * Q);
+void OutHtmlEnd(FILE * file, query * Q);
 
 
 #endif

@@ -35,7 +35,7 @@ static struct pipe_info { // pour réinitialiser la sortie standard après mise 
   cstring program;
 } pipeInfo;
 
-static void PipeDot(void)
+static void PipeDot(FILE * * filePtr)
 /*
   Redirige la sortie vers dot pour l'option "-format dot-<type>".
   Utilise la commande : dot.
@@ -51,17 +51,17 @@ static void PipeDot(void)
     FatalError(GGERR_CANNOT_FORK_PROCESS, "dot");
   } else if (childPid > 0) {
     // processus père
-    fclose(FORMAT.file);
-    FORMAT.file = fdopen(pipeFd[1], "wb");
+    fclose(*filePtr);
+    *filePtr = fdopen(pipeFd[1], "wb");
     close(pipeFd[0]);
     pipeInfo = (struct pipe_info){ childPid, "dot" };
   } else {
     // processus fils
     dup2(pipeFd[0], STDIN_FILENO);
-    dup2(fileno(FORMAT.file), STDOUT_FILENO);
+    dup2(fileno(*filePtr), STDOUT_FILENO);
     close(pipeFd[0]);
     close(pipeFd[1]);
-    fclose(FORMAT.file);
+    fclose(*filePtr);
     execlp("dot", "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL);
     execl("dot", "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL);
     // si on arrive ici, c'est que dot n'a pas pu être exécuté
@@ -69,23 +69,24 @@ static void PipeDot(void)
   }
 }
 
-static void ClosePipe(void)
+static void ClosePipe(FILE * file)
+/* Ferme le tube. */
 {
-  fclose(FORMAT.file);
-  FORMAT.file = NULL;
+  fclose(file);
   int wstatus;
   waitpid(pipeInfo.childPid, &wstatus, 0); // attend la fin du processus enfant (utile surtout pour -visu)
   if (wstatus != 0) FatalError(GGERR_PROCESS_RETURN_CODE, pipeInfo.program, wstatus); // erreur du processus enfant
 }
 
 
-void OutDotInit(query* Q)
+void OutDotInit(FILE * file, query * Q)
+/* Début de la sortie du format DOT. */
 {
-  if (VIEW.dot.format!=NULL) PipeDot();
-  if(FORMAT.header) Header(Q,HEADER_BASE);
-  out("%sgraph {\n",(Q->directed)?"di":"");
+  if (VIEW.dot.format!=NULL) PipeDot(&file);
+  if(FORMAT.header) Header(file,Q,HEADER_BASE);
+  fprintf(file, "%sgraph {\n",(Q->directed)?"di":"");
   if(VIEW.caption!=NULL){
-    out("\tgraph [label=\"%s\"];\n",FormatCaption(Q,VIEW.caption));
+    fprintf(file, "\tgraph [label=\"%s\"];\n",FormatCaption(Q,VIEW.caption));
   }
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
   OUT.vSize = (usePos ? .05 : .12) * VIEW.vSize;
@@ -100,18 +101,18 @@ void OutDotInit(query* Q)
       else sprintf(dotscale_buf,"%g",1./(1+trunc(sqrt(Q->n))));
       dotscale = dotscale_buf;
     }
-    out("\tgraph [scale=\"%s\"];\n",dotscale);
+    fprintf(file, "\tgraph [scale=\"%s\"];\n",dotscale);
   }
   if(COLOR.list){
-    out("\tgraph [layout=nop, splines=line];\n");
-    out("\tnode [height=1.0, width=0.4, style=filled, shape=rectangle];\n");
+    fprintf(file, "\tgraph [layout=nop, splines=line];\n");
+    fprintf(file, "\tnode [height=1.0, width=0.4, style=filled, shape=rectangle];\n");
     return;
   }
   if(usePos){
     rectangle bbox=Q->xy->bbox;
     double const w=PosAspect(Q);
     // layout=nop: pour dire à dot de ne pas re-calculer les positions
-    out("\tgraph [layout=nop, splines=line, bb=\"%.2lf,%.2lf,%.2lf,%.2lf\"];\n",
+    fprintf(file, "\tgraph [layout=nop, splines=line, bb=\"%.2lf,%.2lf,%.2lf,%.2lf\"];\n",
            w*bbox.xMin-2*VSIZEK*OUT.vSize,w*bbox.yMin-2*VSIZEK*OUT.vSize,
            w*bbox.xMax+2*VSIZEK*OUT.vSize,w*bbox.yMax+2*VSIZEK*OUT.vSize);
     // si on ne met pas le "2*" on a des sommets tronqués ...
@@ -122,111 +123,106 @@ void OutDotInit(query* Q)
     int z=Q->n; // 1er sommet disponible après ceux de G
     if(VIEW.grid<0) VIEW.grid=(Q->xy->type==XY_PERM)? Q->n : 1+(int)(sqrt(Q->n));
     if(VIEW.grid>1){ // il faut au moins deux lignes et colonnes
-      out("\n\tsubgraph {\n");
-      out("\t\tnode [label=\"\", height=0, width=0, shape=point, style=invis];\n");
-      out("\t\tedge [color=gray, penwidth=0.6];");
+      fprintf(file, "\n\tsubgraph {\n");
+      fprintf(file, "\t\tnode [label=\"\", height=0, width=0, shape=point, style=invis];\n");
+      fprintf(file, "\t\tedge [color=gray, penwidth=0.6];");
       point const r={(bbox.xMax-bbox.xMin)/(VIEW.grid-1), (bbox.yMax-bbox.yMin)/(VIEW.grid-1)}; // pas de la grille
       for(int y=0;y<VIEW.grid;y++){
         for(int x=0;x<VIEW.grid;x++){
           /* affiche le sommet courant (x,y) ainsi que deux
              arêtes incidentes vers les voisins (x+1,y) et
              (x,y+1), s'ils existent */
-          out("\n\t\t%d [pos=\"%lf,%lf\"];",z,
+          fprintf(file, "\n\t\t%d [pos=\"%lf,%lf\"];",z,
                  w*(bbox.xMin+(double)x*r.x),
                  w*(bbox.yMin+(double)y*r.y));
-          if(x+1<VIEW.grid) out("\t%d--%d;",z,z+1); // arête vers (x+1,y)
-          if(y+1<VIEW.grid) out("\t%d--%d;",z,z+VIEW.grid); // arête vers (x,y+1)
+          if(x+1<VIEW.grid) fprintf(file, "\t%d--%d;",z,z+1); // arête vers (x+1,y)
+          if(y+1<VIEW.grid) fprintf(file, "\t%d--%d;",z,z+VIEW.grid); // arête vers (x,y+1)
           z++; // prochain sommet
         }
       }
-      out("\n\t}\n\n");
+      fprintf(file, "\n\t}\n\n");
     }
     if(VIEW.zero){ // ajoute l'origine (0,0)
-      out("%s\tsubgraph {\n",(VIEW.grid>1)?"":"\n");
-      out("\t\tzero [label=\"\", pos=\"0,0\", shape=circle, ");
-      out("height=0.1, width=0.1, color=red, fixedsize=true];\n");
-      out("\n\t}\n\n");
+      fprintf(file, "%s\tsubgraph {\n",(VIEW.grid>1)?"":"\n");
+      fprintf(file, "\t\tzero [label=\"\", pos=\"0,0\", shape=circle, ");
+      fprintf(file, "height=0.1, width=0.1, color=red, fixedsize=true];\n");
+      fprintf(file, "\n\t}\n\n");
     }
     if(VIEW.border){ // ajoute un bord
       cstring shape=(Q->xy->type==XY_DISK)||(Q->xy->type==XY_CIRCLE)||(Q->xy->type==XY_HYPER)? "circle" : "rectangle";
-      if((VIEW.grid<=0)&&(!VIEW.zero)) out("\n");
-      out("\tsubgraph {\n");
-      out("\t\tbord [label=\"\", pos=\"%lf,%lf\", shape=%s,",
+      if((VIEW.grid<=0)&&(!VIEW.zero)) fprintf(file, "\n");
+      fprintf(file, "\tsubgraph {\n");
+      fprintf(file, "\t\tbord [label=\"\", pos=\"%lf,%lf\", shape=%s,",
         w * (bbox.xMax + bbox.xMin) / 2, w * (bbox.yMax + bbox.yMin) / 2, shape);
-      out(" width=2, height=2, color=blue, fixedsize=true];\n");
-      out("\n\t}\n\n");
+      fprintf(file, " width=2, height=2, color=blue, fixedsize=true];\n");
+      fprintf(file, "\n\t}\n\n");
     }
   }
-  out("\tnode [");
-  if(FORMAT.label<=0) out("label=\"\", shape=point, "); // sans label centré
-  out("height=%.2lf, width=%.2lf];\n",OUT.vSize,OUT.vSize);
-  if(strcmp(VIEW.dot.filter,"neato")==0) out("\tedge [len=%.2lf];\n",VIEW.dot.eLen);
-  if(VIEW.dot.dirtype) out("\tedge [dir=%s];\n",VIEW.dot.dirtype);
-  OUT.termS=";";
-  OUT.edgeS=(Q->directed)?"->":"--";
-  if(VIEW.dot.attr) out("\n// -dot attr\n%s\n\n",VIEW.dot.attr);
+  fprintf(file, "\tnode [");
+  if(FORMAT.label<=0) fprintf(file, "label=\"\", shape=point, "); // sans label centré
+  fprintf(file, "height=%.2lf, width=%.2lf];\n",OUT.vSize,OUT.vSize);
+  if(strcmp(VIEW.dot.filter,"neato")==0) fprintf(file, "\tedge [len=%.2lf];\n",VIEW.dot.eLen);
+  if(VIEW.dot.dirtype) fprintf(file, "\tedge [dir=%s];\n",VIEW.dot.dirtype);
+  if(VIEW.dot.attr) fprintf(file, "\n// -dot attr\n%s\n\n",VIEW.dot.attr);
 }
 
 
-void OutDotEnd(query* Q)
+void OutDotEnd(FILE * file, query * Q)
+/* Fin de la sortie du format DOT. */
 {
   if(!COLOR.list){ // court-circuite l'affichage du graphe si "-vcolor list"
-    if(OUT.cpt>0) out("%s\n",OUT.termS); // newline si fini avant la fin de ligne
-
     bool const usePos = Q->xy != NULL && !VIEW.noPos;
     if(usePos || FORMAT.label!=0){ // affiche les labels des sommets
       // NB: si Q->xy!=NULL, alors Q->xy->pos existe forcément
       double w=PosAspect(Q);
-      out("\n");
+      fprintf(file, "\n");
       bool useName = abs(FORMAT.label) == 1 || (abs(FORMAT.label) == 3 && Q->xy != NULL);
-      for(int y=0;y<GRAPH.NF;y++){
-        int x=GRAPH.VF[y]; // le sommet x existe
-        out("%d [",GRAPH.V[x]);
-        if(usePos) out("pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
-        if(usePos && FORMAT.label!=0) out(", ");
+      for(int x=0;x<Q->n;x++){
+        fprintf(file, "%d [",x);
+        if(usePos) fprintf(file, "pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
+        if(usePos && FORMAT.label!=0) fprintf(file, ", ");
         if(FORMAT.label!=0){
-          out("%slabel=\"%s\"", (FORMAT.label<0)? "x": "", useName? VertexName(Q,x,true) : "\\N");
+          fprintf(file, "%slabel=\"%s\"", (FORMAT.label<0)? "x": "", useName? VertexName(Q,x,true) : "\\N");
         }
-        out("];\n");
+        fprintf(file, "];\n");
       }
     }
 
-    if(FORMAT.vSize==1&&(GRAPH.NF>0)){ // taille en fonction du degré
-      struct deg_info info=ScanINC();
+    if(FORMAT.vSize==1 && Q->n>0){ // taille en fonction du degré
+      struct deg_info info=ComputeDegInfo(Q);
       double smin=OUT.vSize,
         alpha=(info.maxDeg==info.minDeg)? 0 : smin*(VSIZEK-1.)/(info.maxDeg-info.minDeg);
-      out("\n");
-      for(int y=0;y<GRAPH.NF;y++){
-        int x=GRAPH.VF[y]; // le sommet x existe
-        double w=smin + alpha*(GRAPH.INC[x]-info.minDeg);
-        out("%d [height=%.2lf, width=%.2lf];\n",GRAPH.V[x],w,w);
+      fprintf(file, "\n");
+      for(int x=0;x<Q->n;x++){
+        double w=smin + alpha*(OUT.d[x]-info.minDeg);
+        fprintf(file, "%d [height=%.2lf, width=%.2lf];\n",x,w,w);
       }
     }
   }
 
-  color_data colData=GetColorData();
+  color_data colData=GetColorData(Q);
   if(colData.nb>0){ // couleur des sommets
-    out("\n");
+    fprintf(file, "\n");
     if(COLOR.list){
       for(int x=0;x<colData.nb;x++){
         color c=colData.colors[x];
         char label=' ';
         for(int z=0;z<ARRAY_SIZE(COLOR.rgb);z++) // on essaie de trouver la lettre correspondant à c
           if(memcmp(&COLOR.rgb[z], &c, sizeof(c)) == 0) { label=COLOR.chars[z]; break; }
-        out("\t%d [pos=\"%d,0\", color=\"#%02x%02x%02x\", label=\"%c\", fontcolor=%s];\n",
+        fprintf(file, "\t%d [pos=\"%d,0\", color=\"#%02x%02x%02x\", label=\"%c\", fontcolor=%s];\n",
           x,10+28*x,c.r,c.g,c.b,label,(c.r+c.g+c.b<150)?"white":"black");
       }
     }else{
-      for(int x=0;x<GRAPH.NF;x++){
+      for(int x=0;x<Q->n;x++){
         color c=colData.colors[colData.vColIndices[x]]; // c=couleur du degré (ou du rang) de x
-        out("%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",GRAPH.V[GRAPH.VF[x]],c.r,c.g,c.b);
+        fprintf(file, "%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",x,c.r,c.g,c.b);
       }
     }
     free(colData.colors);
     free(colData.vColIndices);
   }
 
-  out("}\n");
-  if(FORMAT.header) Header(Q,HEADER_EDGES); // affiche les arêtes
-  if(VIEW.dot.format!=NULL) ClosePipe();
+  fprintf(file, "}\n");
+  if(FORMAT.header) Header(file,Q,HEADER_EDGES); // affiche les arêtes
+  if(VIEW.dot.format!=NULL) ClosePipe(file);
 }
