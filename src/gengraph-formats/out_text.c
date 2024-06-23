@@ -149,7 +149,7 @@ void OutEdges(FILE * file, query * Q)
     for (int i = 0; i < Q->n; ++i) {
       REALLOC(G->L[i], G->d[i]);
     }
-    if (!Q->directed) MakeGraphSym(Q->G);
+    if (!Q->directed) MakeGraphSym(G);
     if (Q->G != NULL) free_graph(Q->G);
     Q->G = G;
   }

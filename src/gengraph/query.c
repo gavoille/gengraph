@@ -117,7 +117,7 @@ graph * GenQueryGraph(query * Q)
     }
   }
 
-  if (!Q->directed) MakeGraphSym(Q->G); // nécessaire pour certains algorithmes et opérations
+  if (!Q->directed) MakeGraphSym(G); // nécessaire pour certains algorithmes et opérations
 
   QueryCall(Q, END); // effectue les désallocations spécifiques
 

@@ -36,7 +36,7 @@ void Error(int errorCode, ...)
     [GGERR_INVALID_INTSEL_COMP] =
       "composant n° %d « ``%s`` » invalide dans le sélecteur d'entiers.",
     [GGERR_INVALID_PROBA] =
-      "la probabilité devrait être dans l'intervalle [0 ; 1].",
+      "la probabilité devrait être dans l'intervalle [0, 1].",
     [GGERR_INVALID_POLYGON_SIDES] =
       "nombre de côtés du polygone incorrect.",
     [GGERR_INVALID_VARIANT_NUM] =
