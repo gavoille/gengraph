@@ -124,7 +124,6 @@ int opaux(query * Q)
       query * subQ = Q->param.Q[Qnum];
       QueryCall(subQ, GRAPH);
       if (subQ->G == NULL) {
-        Q->error = subQ->error; // récupère l'erreur
         return 1;
       }
     }
@@ -174,10 +173,6 @@ int opaux_graph(query * Q)
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * subQ = Q->param.Q[Qnum];
     if (QueryCall(subQ, GRAPH) != 0) {
-      if (subQ->error != GGERR_NOTHING) {
-        Q->error = subQ->error; // récupère l'erreur
-        return 1;
-      }
       FatalError(GGERR_NO_FAST_VARIANT, subQ->gType, subQ->gName);
     }
   }

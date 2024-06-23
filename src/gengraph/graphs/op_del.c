@@ -87,9 +87,7 @@ int op_del_e(query * Q)
     if (opaux(Q) != 0) return 1;
     graph * subG = Q->param.Q[0]->G,
       * G = new_graph(subG->n);
-    if (Q->directed && subG->sym) {
-      MakeGraphAsym(subG);
-    }
+    MakeGraphAsym(subG);
     G->sym = false;
     for (int i = 0; i < G->n; ++i) {
       ALLOC(G->L[i], subG->d[i]);

@@ -1197,6 +1197,7 @@ OPTIONS
             Voir aussi ''line-graph''.
 
 ....     ``-op line-graph-root``
+....     ``-op iligra``
 
             Graphe racine (/'/root graph/'/) dont le graphe est adjoint
             (voir [[``-op line-graph``]]), s'il y en a un et un seul —

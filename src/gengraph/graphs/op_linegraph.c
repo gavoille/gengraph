@@ -12,9 +12,7 @@ int op_linegraph(query * Q)
     couple * lineNodes; // extrémités correspondant à chaque nœud-ligne
     if (Q->genMode != GENMODE_MATRIX) {
       if (opaux_graph(Q)) return 1;
-      if (!Q->directed) {
-        MakeGraphAsym(subQ->G);
-      }
+      MakeGraphAsym(subQ->G);
       Q->n = CountEdges(subQ->G);
       ALLOC(lineNodes, Q->n);
       int k = 0; // indice de l'arête
@@ -49,11 +47,11 @@ int op_linegraph(query * Q)
 
   case QUERY_ADJ: {
     couple * lineNodes = Q->data;
-    if (Q->directed) {
+    if (Q->directed || Q->i == Q->j) {
       RET_a(lineNodes[Q->i].j == lineNodes[Q->j].i);
     } else {
       for (int i = 0; i < 4; ++i) {
-        if ((&lineNodes[Q->i].i)[i >> 1] == (&lineNodes[Q->j].i)[i & 1]) {
+        if ((&lineNodes[Q->i].i)[i >> 1] == (&lineNodes[Q->j].i)[i & 1]) { // teste toutes les paires
           RET_a(true);
         }
       }
