@@ -236,7 +236,7 @@ int mikado(query* Q)
   }
 
   case QUERY_ADJ:
-    RET_a(1);
+    RET_a(true);
   }
 
   return 1;

@@ -3,10 +3,6 @@
 
 
 #include <gengraph/query.h>
-#include <gengraph/conv.h>
-
-
-#define QueryOut(Q, step) (Q->code = QUERY_##step, Out(Q)) // semblable à QueryCall()
 
 
 // Codes pour les formats de sortie possibles (-format)

@@ -32,16 +32,16 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
     // cherche j dans rep[i]
     for(int t=0;t<k;t++){
       if(rep[Q->i][t]<0){ if(b) break; }
-      else if(rep[Q->i][t]==Q->j) RET_a(1);
+      else if(rep[Q->i][t]==Q->j) RET_a(true);
     }
-    if(Q->directed) RET_a(0); // on s'arrête là si orienté
+    if(Q->directed) RET_a(false); // on s'arrête là si orienté
 
     // cherche i dans rep[j] si non orienté
     for(int t=0;t<k;t++){
       if(rep[Q->j][t]<0){ if(b) break; }
-      else if(rep[Q->j][t]==Q->i) RET_a(1);
+      else if(rep[Q->j][t]==Q->i) RET_a(true);
     }
-    RET_a(0);
+    RET_a(false);
   }
 
   case QUERY_GRAPH: {
@@ -151,9 +151,7 @@ int opaux_unary_samev(query * Q)
     RET_n(subQ->n);
 
   case QUERY_ADJ:
-    subQ->i = Q->i, subQ->j = Q->j;
-    QueryCall(subQ, ADJ);
-    RET_a(subQ->a);
+    RET_a(QueryAdj(subQ, Q->i, Q->j));
 
   case QUERY_NAME:
     subQ->i = Q->i;

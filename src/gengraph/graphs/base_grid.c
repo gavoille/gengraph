@@ -86,7 +86,7 @@ int grid(query* Q)
 
 int clebsch(query* Q)
 {
-  if((Q->code==QUERY_ADJ)&&((Q->i|Q->j)==Q->n-1)&&((Q->i&Q->j)==0)) RET_a(1);
+  if((Q->code==QUERY_ADJ)&&((Q->i|Q->j)==Q->n-1)&&((Q->i&Q->j)==0)) RET_a(true);
   // sommets opposés
   return grid(Q);
 }

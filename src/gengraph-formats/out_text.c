@@ -102,9 +102,7 @@ void OutEdges(FILE * file, query * Q)
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
   for (int i = 0; i < Q->n; ++i) {
     for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-      Q->i = i, Q->j = j;
-      QueryCall(Q, ADJ);
-      if (Q->a != 0) {
+      if (QueryAdj(Q, i, j)) {
         if (OUT.mem) { // comme dans GenQueryGraph()
           if (G->d[i] >= Lcapac[i]) {
             Lcapac[i] = Lcapac[i] <= 2 ? 4 : Lcapac[i] * 2;
@@ -181,13 +179,9 @@ void OutList(FILE * file, query * Q)
       bool show = FORMAT.vertex0 < 0 || i == FORMAT.vertex0;
       if (show) fprintf(file, "%s:", VertexName(Q, i, true));
       for (int j = 0; j < Q->n; ++j) {
-        if (!Q->directed) {
-          Q->i = i, Q->j = j;
-        } else {
-          Q->i = min(i, j), Q->j = max(i, j); // nécessaire pour beaucoup de graphes
-        }
-        QueryCall(Q, ADJ);
-        if (Q->a != 0) {
+        bool adj = Q->directed ? QueryAdj(Q, i, j) :
+          QueryAdj(Q, min(i, j), max(i, j)); // inversion nécessaire pour beaucoup de graphes
+        if (adj) {
           if (show) fprintf(file, " %s", VertexName(Q, j, true));
           ++OUT.d[i];
           ++OUT.d[j];
@@ -210,14 +204,10 @@ void OutMatrix(FILE * file, query * Q, bool smatrix)
       if (smatrix && j < i) {
         fprintf(file, " ");
       } else {
-        if (!Q->directed) {
-          Q->i = i, Q->j = j;
-        } else {
-          Q->i = min(i, j), Q->j = max(i, j); // nécessaire pour beaucoup de graphes
-        }
-        QueryCall(Q, ADJ);
-        fprintf(file, Q->a != 0 ? "1" : "0");
-        if (Q->a != 0 && (i <= j || Q->directed)) {
+        bool adj = Q->directed ? QueryAdj(Q, i, j) :
+          QueryAdj(Q, min(i, j), max(i, j)); // inversion nécessaire pour beaucoup de graphes
+        fprintf(file, adj ? "1" : "0");
+        if (adj && (i <= j || Q->directed)) {
           ++OUT.d[i];
           ++OUT.d[j];
         }

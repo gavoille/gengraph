@@ -26,12 +26,9 @@ int op_star(query * Q)
   case QUERY_ADJ: {
     int * parents = Q->data;
     if (Q->i < subQ->n && Q->j < subQ->n) {
-      subQ->i = Q->i;
-      subQ->j = Q->j;
-      QueryCall(subQ, ADJ);
-      RET_a(subQ->a);
+      RET_a(QueryAdj(subQ, Q->i, Q->j));
     } else if (Q->i >= subQ->n) {
-      RET_a(0);
+      RET_a(false);
     } else {
       RET_a(n <= 0 ? (Q->j - subQ->n) / -n == Q->i :
           parents[Q->j - subQ->n] == Q->i);
@@ -111,16 +108,13 @@ int op_apex(query * Q)
 
   case QUERY_ADJ:
     if (Q->i < subQ->n && Q->j < subQ->n) {
-      subQ->i = Q->i;
-      subQ->j = Q->j;
-      QueryCall(subQ, ADJ);
-      RET_a(subQ->a);
+      RET_a(QueryAdj(subQ, Q->i, Q->j));
     } else if (Q->i >= subQ->n && Q->j >= subQ->n) {
-      RET_a(n > 0 && Q->i < Q->j ? 1 : 0);
+      RET_a(n > 0 && Q->i < Q->j);
     } else if (Q->i < subQ->n && Q->j >= subQ->n) {
-      RET_a(1);
+      RET_a(true);
     }
-    RET_a(0);
+    RET_a(false);
 
   case QUERY_GRAPH: {
     if (opaux(Q) != 0) return 1;

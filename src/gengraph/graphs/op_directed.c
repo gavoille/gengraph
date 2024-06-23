@@ -6,7 +6,7 @@ int op_half(query * Q)
   switch (Q->code) {
   case QUERY_ADJ:
     if (Q->i > Q->j) {
-      RET_a(0);
+      RET_a(false);
     }
     break;
 
@@ -51,9 +51,7 @@ int op_transpose(query * Q)
 
   switch (Q->code) {
   case QUERY_ADJ: {
-    subQ->i = Q->j, subQ->j = Q->i;
-    QueryCall(subQ, ADJ);
-    RET_a(subQ->a);
+    RET_a(QueryAdj(subQ, Q->j, Q->i));
   }
 
   case QUERY_GRAPH: {

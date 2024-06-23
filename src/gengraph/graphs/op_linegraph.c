@@ -31,9 +31,7 @@ int op_linegraph(query * Q)
       ALLOC(lineNodes, nbAllocLn);
       for (int i = 0; i < subQ->n; ++i) {
         for (int j = Q->directed ? 0 : i; j < subQ->n; ++j) {
-          subQ->i = i, subQ->j = j;
-          QueryCall(subQ, ADJ);
-          if (subQ->a != 0) {
+          if (QueryAdj(subQ, i, j)) {
             if (Q->n >= nbAllocLn) {
               nbAllocLn *= 2;
               REALLOC(lineNodes, nbAllocLn);
@@ -52,14 +50,14 @@ int op_linegraph(query * Q)
   case QUERY_ADJ: {
     couple * lineNodes = Q->data;
     if (Q->directed) {
-      RET_a(lineNodes[Q->i].j == lineNodes[Q->j].i ? 1 : 0);
+      RET_a(lineNodes[Q->i].j == lineNodes[Q->j].i);
     } else {
       for (int i = 0; i < 4; ++i) {
         if ((&lineNodes[Q->i].i)[i >> 1] == (&lineNodes[Q->j].i)[i & 1]) {
-          RET_a(1);
+          RET_a(true);
         }
       }
-      RET_a(0);
+      RET_a(false);
     }
   }
 

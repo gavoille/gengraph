@@ -51,7 +51,7 @@ int alkane(query* Q)
   case QUERY_ADJ:;
     int i=Q->i,j=Q->j;
     if((i<n)&&(n<=j)){ // i dans C et j dans H
-      if(b) RET_a(1); // cas du methane qui n'a qu'un seul C
+      if(b) RET_a(true); // cas du methane qui n'a qu'un seul C
       j-=n;
       if(j<3*wrap[1]) RET_a(j/3==i); // deg(j)=1
       j-=3*wrap[1],i-=wrap[1];
@@ -59,7 +59,7 @@ int alkane(query* Q)
       j-=1*wrap[2],i-=wrap[2]+wrap[3];
       RET_a(j/2==i);                    // deg(j)=2
     }
-    if(j>=n) RET_a(0); // i et j >=n => pas d'arête
+    if(j>=n) RET_a(false); // i et j >=n => pas d'arête
 
     switch(type){ // i et j sont dans C
 

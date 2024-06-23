@@ -42,11 +42,11 @@ int rpartite(query* Q)
     k=r/2;
     while(s<r){
       if(Q->i<wrap[k]){
-        if(Q->j>=wrap[k]) RET_a(1); // i et j sont dans des parts <>
+        if(Q->j>=wrap[k]) RET_a(true); // i et j sont dans des parts <>
         r=k; // ici i<j<wrap[k]: on cherche dans [s,k[
         k=(s+k)>>1;
       }else{ // ici wrap[k]<=i<j
-        if(Q->j<wrap[k+1]) RET_a(0); // i et j sont dans la part k
+        if(Q->j<wrap[k+1]) RET_a(false); // i et j sont dans la part k
         s=k; // ici wrap[k]<=i<j: on cherche dans [k,r]
         k=(k+r)>>1;
       }

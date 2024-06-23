@@ -93,13 +93,13 @@ int squashed(query* Q)
   case QUERY_ADJ:{
     int (*rep)[k]=Q->data;
     // est-ce que la distance de Hamming entre rep[i] et rep[j] vaut 1 ?
-    Q->a=0;
+    int a=0;
     while(k--)
       if(rep[Q->i][k]==1-rep[Q->j][k]){
-        Q->a++;
-        if(Q->a>1) RET_a(0); // pas adjacent
+        a++;
+        if(a>1) RET_a(false); // pas adjacent
       }
-    return 0; // ici Q->a=0 ou 1
+    RET_a(a>0);
   }
   }
 

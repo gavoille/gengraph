@@ -26,10 +26,10 @@ int op_union(query * Q)
       if (Q->i < subQ->n && Q->j < subQ->n) {
         subQ->i = Q->i, subQ->j = Q->j;
         QueryCall(subQ, ADJ);
-        if (subQ->a) RET_a(1);
+        if (QueryAdj(subQ, Q->i, Q->j)) RET_a(true);
       }
     }
-    RET_a(0);
+    RET_a(false);
   }
 
   case QUERY_GRAPH: {
@@ -136,11 +136,9 @@ int op_union_d(query * Q)
 
     if (Q->code == QUERY_ADJ) {
       if (firstI <= Q->j && Q->j < lastI) { // Q->j est dans la même requête
-        subQ->i = Q->i - firstI, subQ->j = Q->j - firstI;
-        QueryCall(subQ, ADJ);
-        RET_a(subQ->a);
+        RET_a(QueryAdj(subQ, Q->i - firstI, Q->j - firstI));
       }
-      RET_a(0);
+      RET_a(false);
 
     } else { // QUERY_NAME
       subQ->i = Q->i - firstI;

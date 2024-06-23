@@ -19,9 +19,7 @@ void CountDegs(query * Q)
   } else { // mode normal
     for (int i = 0; i < Q->n; ++i) {
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-        Q->i = i, Q->j = j;
-        QueryCall(Q, ADJ);
-        if (Q->a != 0) {
+        if (QueryAdj(Q, i, j)) {
           ++OUT.d[i];
           ++OUT.d[j];
         }

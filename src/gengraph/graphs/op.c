@@ -6,7 +6,7 @@ int op_not_wl(query * Q)
 {
   if (Q->code == QUERY_ADJ) {
     opaux_unary_samev(Q);
-    RET_a(Q->a == 0 ? 1 : 0);
+    RET_a(!Q->a);
   }
   return opaux_unary_samev(Q);
 }
@@ -14,7 +14,7 @@ int op_not_wl(query * Q)
 int op_not(query * Q)
 {
   if (Q->code == QUERY_ADJ && Q->i == Q->j) {
-    RET_a(0);
+    RET_a(false);
   }
   return op_not_wl(Q);
 }
@@ -25,7 +25,8 @@ static int LoopHelper(query * Q, bool noloop)
   switch (Q->code) {
   case QUERY_ADJ:
     opaux_unary_samev(Q);
-    RET_a(Q->i == Q->j ? (noloop ? 0 : 1) : Q->a);
+    RET_a(Q->i == Q->j ? !noloop : Q->a);
+
   case QUERY_GRAPH: {
     opaux(Q);
     query * subQ = Q->param.Q[0];
@@ -55,6 +56,7 @@ static int LoopHelper(query * Q, bool noloop)
     free_graph(subQ->G), subQ->G = NULL;
   }
   }
+
   return opaux_unary_samev(Q);
 }
 

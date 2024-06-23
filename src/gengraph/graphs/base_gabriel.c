@@ -29,8 +29,8 @@ int gabriel(query* Q)
 
     int k;
     for(k=0;k<n;k++)
-      if(Norme_dxy(Q->xy,fabs(xc-pos[k].x),fabs(yc-pos[k].y))<r) RET_a(0);
-    RET_a(1);
+      if(Norme_dxy(Q->xy,fabs(xc-pos[k].x),fabs(yc-pos[k].y))<r) RET_a(false);
+    RET_a(true);
   }
 
   return graphxyaux(Q);

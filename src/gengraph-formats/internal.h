@@ -5,6 +5,7 @@
 
 
 #include "format.h"
+#include <gengraph/conv.h>
 
 
 #define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)

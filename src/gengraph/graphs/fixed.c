@@ -90,34 +90,34 @@ static int GraphFromArray(query* Q, int const* T)
       switch(T[k]){
 
       case GFA_END:
-        RET_a(0); // adjacence non trouvée
+        RET_a(false); // adjacence non trouvée
 
       case GFA_PATH:
         a=T[k-1];
         n=T[++k];
-        if((a<=i)&&(i<a+n)&&(j==i+1)) RET_a(1); // suppose que i<j
+        if((a<=i)&&(i<a+n)&&(j==i+1)) RET_a(true); // suppose que i<j
         k++;
         break;
 
       case GFA_HAM:
-        if(j==i+1) RET_a(1); // suppose que i<j
-        if((i==0)&&(j==(Q->n-1))) RET_a(1);
+        if(j==i+1) RET_a(true); // suppose que i<j
+        if((i==0)&&(j==(Q->n-1))) RET_a(true);
         k++;
         break;
 
       case GFA_STAR:
         a=T[k-1];
         while(T[++k]>=0){
-          if((i==a)&&(j==T[k])) RET_a(1);
-          if((j==a)&&(i==T[k])) RET_a(1);
+          if((i==a)&&(j==T[k])) RET_a(true);
+          if((j==a)&&(i==T[k])) RET_a(true);
         }
         break;
 
       case GFA_WHEEL:
         a=n=T[k-1];
         while(T[++k]>=0){
-          if(((i==a)||(i==n))&&(j==T[k])) RET_a(1);
-          if(((j==a)||(j==n))&&(i==T[k])) RET_a(1);
+          if(((i==a)||(i==n))&&(j==T[k])) RET_a(true);
+          if(((j==a)||(j==n))&&(i==T[k])) RET_a(true);
           n=T[k];
         }
         break;
@@ -126,8 +126,8 @@ static int GraphFromArray(query* Q, int const* T)
         /* ici T[k+1] existe car T[k]<>GFA_END. Si T[k]<0 alors cela
            aura le même effet que de lire GFA_CUT, à savoir le lien
            T[k]-T[k+1] est coupé puisque i et j sont >0. */
-        if((i==T[k])&&(j==T[k+1])) RET_a(1);
-        if((j==T[k])&&(i==T[k+1])) RET_a(1);
+        if((i==T[k])&&(j==T[k+1])) RET_a(true);
+        if((j==T[k])&&(i==T[k+1])) RET_a(true);
         k++;
       }
     }

@@ -111,7 +111,7 @@ int ringarytree(query* Q)
 
     // fx=fy: x et y sont dans le même arbre T
     if(fx==fy) RET_a(((y-1)%((t-1)/d)==0)); // y fils de x ?
-    if(p<=0) RET_a(0);
+    if(p<=0) RET_a(false);
 
     // fx<>fy: x et y sont dans des sous-arbres différents
 
@@ -121,15 +121,15 @@ int ringarytree(query* Q)
       if(fy==b-1){ SWAP(x,y); fy=1; }
     }
 
-    if(fy-fx>1) RET_a(0); // sous-arbres qui ne sont pas voisins
+    if(fy-fx>1) RET_a(false); // sous-arbres qui ne sont pas voisins
 
     // x et y sont dans des sous-arbres voisins, chacun de taille t
 
     for(;;){
-      if((x==0)&&(y==0)) RET_a(1); // racines voisines
-      if((x==0)||(y==0)) RET_a(0); // pas même niveau
+      if((x==0)&&(y==0)) RET_a(true); // racines voisines
+      if((x==0)||(y==0)) RET_a(false); // pas même niveau
       x--,y--,t--,t/=k,fx=x/t,fy=y/t,x%=t,y%=t; // met à jour x,y,t,fx,fy
-      if((fx!=0)&&(fy!=k-1)) RET_a(0); // il faut x fils 0 et y fils d-1
+      if((fx!=0)&&(fy!=k-1)) RET_a(false); // il faut x fils 0 et y fils d-1
     }
     return 0;
   }

@@ -18,12 +18,12 @@ int rng(query* Q)
       Q->i=i; d1=dist_ij(Q); // d1=dist(i,k)
       Q->i=j; d2=dist_ij(Q); // d2=dist(j,k)
       if(max(d1,d2)<r){
-        if(i>j) RET_a(0); // norme pas forcément symétrique
+        if(i>j) RET_a(false); // norme pas forcément symétrique
         Q->i=j,Q->j=i; // inverse Q->i et Q->j
         return rng(Q);
       }
     }
-    RET_a(1);
+    RET_a(true);
   }
 
   return graphxyaux(Q);
@@ -51,12 +51,12 @@ int knng(query* Q)
     for(Q->j=0;Q->j<n;Q->j++) // teste même les sommets supprimés
       if(dist_ij(Q)<r){ if(c==k) Q->j=n; else c++; } // alors d(k,i)<d(i,j)
 
-    if(Q->j==n) RET_a(1); // ici j est parmi les k plus proches de i
+    if(Q->j==n) RET_a(true); // ici j est parmi les k plus proches de i
 
     /* Avant de dire que i a pour voisin j, il faut tester si j a pour
        voisin i car le test n'est pas symétrique. */
 
-    if(Q->i>j) RET_a(0);
+    if(Q->i>j) RET_a(false);
     Q->j=Q->i, Q->i=j; // inverse Q->i et Q->j
     return knng(Q);
   }

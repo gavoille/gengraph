@@ -101,9 +101,7 @@ graph * GenQueryGraph(query * Q)
     NALLOC0(size_t, Lcapac, Q->n); // taille allouée pour chaque élément de G->L
     for (int i = 0; i < Q->n; ++i) {
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-        Q->i = i, Q->j = j;
-        QueryCall(Q, ADJ);
-        if (Q->a != 0) {
+        if (QueryAdj(Q, i, j)) {
           if (G->d[i] >= Lcapac[i]) {
             Lcapac[i] = Lcapac[i] <= 2 ? 4 : Lcapac[i] * 2;
             REALLOC(G->L[i], Lcapac[i]);

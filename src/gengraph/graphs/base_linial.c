@@ -41,10 +41,10 @@ int linial(query* Q)
     int (*rep)[t]=Q->data;
     if((rep[Q->i][0]!=rep[Q->j][t-1])||(m==t)){
       for(u=1,k=0;u<t;u++,k++) if(rep[Q->i][u]!=rep[Q->j][k]) break;
-      if(u==t) RET_a(1);
+      if(u==t) RET_a(true);
     }
     if(Q->i<Q->j){ SWAP(Q->i,Q->j); return linial(Q); }
-    RET_a(0);
+    RET_a(false);
   }
   }
 

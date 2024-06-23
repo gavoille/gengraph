@@ -39,7 +39,7 @@ int gpstar(query* Q)
     /* distance de Hamming: on compte les différences entre les
        tableaux rep[i] et rep[j] */
     for(k=u=0;k<n;k++) u += (rep[Q->i][k]!=rep[Q->j][k]);
-    RET_a((u==Q->param.i[1]));
+    RET_a(u==Q->param.i[1]);
   }
   }
 
@@ -58,7 +58,7 @@ int pstar(query* Q)
     int (*rep)[n]=Q->data;
     // il faut deux différences dont le premier chiffre
     Q->a=(rep[Q->i][0]!=rep[Q->j][0]);
-    if(Q->a==0) return 0; // sinon comme gpstar() avec Q->param.i[1]=2
+    if(!Q->a) return 0; // sinon comme gpstar() avec Q->param.i[1]=2
   }
 
   return gpstar(Q);
@@ -90,7 +90,7 @@ int pancake(query* Q)
 
   case QUERY_ADJ:{
     // test d'adjacence à partir de rep[i] et rep[j]
-    if(Q->i==Q->j) RET_a(0); // il est important d'avoir i<> j
+    if(Q->i==Q->j) RET_a(false); // il est important d'avoir i<> j
     int const s=Q->param.i[1]; // signe pour le reversal
     int k=Q->param.i[0],z=0;
     do k--; while(rep[Q->i][k]==rep[Q->j][k]); // i<>j, donc on s'arrête toujours

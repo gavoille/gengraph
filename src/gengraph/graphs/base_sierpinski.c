@@ -93,15 +93,15 @@ int sierpinski(query* Q)
     li=rep[Q->i][n]; // longueur de i
     lj=rep[Q->j][n]; // longueur de j
     // propriété: si i<j, alors li<=lj
-    if(lj<n) RET_a(0);
+    if(lj<n) RET_a(false);
 
     // CAS 1
     if((li==1)&&(n>1)&&(rep[Q->j][0]==0)){
       x=rep[Q->i][0];
       for(c=t=1;t<=n-2;t++) if(rep[Q->j][t]!=x) { c=0; break; }
       if(c){ // c=vrai ssi j=0x^(n-2)
-        if(rep[Q->j][n-1]==x) RET_a(1);
-        if(rep[Q->j][n-1]==((x-1+b)%b)) RET_a(1);
+        if(rep[Q->j][n-1]==x) RET_a(true);
+        if(rep[Q->j][n-1]==((x-1+b)%b)) RET_a(true);
       }
     }
 
@@ -112,12 +112,12 @@ int sierpinski(query* Q)
     // CAS 2
     if((li==n)&&(k==n-1)){
       x=rep[Q->i][k];
-      if(rep[Q->j][k]==((x+1)%b)) RET_a(1);
-      if(rep[Q->j][k]==((x-1+b)%b)) RET_a(1);
+      if(rep[Q->j][k]==((x+1)%b)) RET_a(true);
+      if(rep[Q->j][k]==((x-1+b)%b)) RET_a(true);
     }
 
     // CAS 3
-    if((li==1)||(li==n)) RET_a(0);
+    if((li==1)||(li==n)) RET_a(false);
     x=rep[Q->i][li-1];
     // ici on a 1<|i|<n, |j|=n, et x=dernière lettre de i
 
@@ -125,8 +125,8 @@ int sierpinski(query* Q)
   if(k==li){
     for(t=k;t<=n-2;t++) if(rep[Q->j][t]!=((x+1)%b)) break;
     if(t>n-2){
-      if(rep[Q->j][n-1]==x) RET_a(1);
-      if(rep[Q->j][n-1]==((x+1)%b)) RET_a(1);
+      if(rep[Q->j][n-1]==x) RET_a(true);
+      if(rep[Q->j][n-1]==((x+1)%b)) RET_a(true);
     }
   }
 
@@ -134,12 +134,12 @@ int sierpinski(query* Q)
   if((k==li-1)&&(rep[Q->j][k]==((x+1)%b))){
     for(t=k+1;t<=n-2;t++) if(rep[Q->j][t]!=x) break;
     if(t>n-2){
-      if(rep[Q->j][n-1]==x) RET_a(1);
-      if(rep[Q->j][n-1]==((x-1+b)%b)) RET_a(1);
+      if(rep[Q->j][n-1]==x) RET_a(true);
+      if(rep[Q->j][n-1]==((x-1+b)%b)) RET_a(true);
     }
   }
 
-  RET_a(0); // si i>j, alors on ne fait rien
+  RET_a(false); // si i>j, alors on ne fait rien
   }
   }
 

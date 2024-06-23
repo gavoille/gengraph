@@ -27,8 +27,8 @@ int paley(query* Q)
   case QUERY_INIT: RET_n(n);
   case QUERY_ADJ:{
     int const q=n/2, r=abs(Q->i-Q->j);
-    for(int k=1;k<=q;k++) if(r==((k*k)%n)) RET_a(1);
-    RET_a(0);
+    for(int k=1;k<=q;k++) if(r==((k*k)%n)) RET_a(true);
+    RET_a(false);
   }
   }
   return 1;
@@ -56,7 +56,7 @@ int sunlet(query* Q)
   On pourrait utiliser: "grid 1 -n -apex -1"
 */
 {
-  if((Q->code==QUERY_ADJ)&&(Q->i==0)&&(Q->j==Q->param.i[0]-1)) RET_a(1);
+  if((Q->code==QUERY_ADJ)&&(Q->i==0)&&(Q->j==Q->param.i[0]-1)) RET_a(true);
   return comb(Q);
 }
 
@@ -80,9 +80,9 @@ int mycielski(query* Q)
     k=3*(1<<kj)-2; // rem: k est pair
     b=(Q->j==k);
     if(ki==kj) RET_a(b);
-    if(b) RET_a(0);
+    if(b) RET_a(false);
     t=Q->j-(k/2);
-    if(t==Q->i) RET_a(0);
+    if(t==Q->i) RET_a(false);
     if(Q->i<t){ Q->j=t; return mycielski(Q); }
     Q->j=Q->i;Q->i=t;
     return mycielski(Q);
@@ -135,10 +135,10 @@ int ring(query* Q)
   case QUERY_ADJ:{
     bool const b=!Q->directed;
     for(int u=2;u<t;u++){
-      if(Q->j==((Q->i+Q->param.i[u])%n)) RET_a(1);
-      if(b && (Q->i==((Q->j+Q->param.i[u])%n))) RET_a(1);
+      if(Q->j==((Q->i+Q->param.i[u])%n)) RET_a(true);
+      if(b && (Q->i==((Q->j+Q->param.i[u])%n))) RET_a(true);
     }
-    RET_a(0);
+    RET_a(false);
   }
 
   case QUERY_GRAPH:{
@@ -176,12 +176,12 @@ int cage(query* Q)
     RET_n(n);
 
   case QUERY_ADJ:
-    if(Q->j==(Q->i+1)%n) RET_a(1); // cycle
-    if(Q->j==(Q->i+Q->param.i[(Q->i%k)+2]+n)%n) RET_a(1); // corde
-    if(Q->directed) RET_a(0);
-    if(Q->i==(Q->j+1)%n) RET_a(1);
-    if(Q->i==(Q->j+Q->param.i[(Q->j%k)+2]+n)%n) RET_a(1);
-    RET_a(0);
+    if(Q->j==(Q->i+1)%n) RET_a(true); // cycle
+    if(Q->j==(Q->i+Q->param.i[(Q->i%k)+2]+n)%n) RET_a(true); // corde
+    if(Q->directed) RET_a(false);
+    if(Q->i==(Q->j+1)%n) RET_a(true);
+    if(Q->i==(Q->j+Q->param.i[(Q->j%k)+2]+n)%n) RET_a(true);
+    RET_a(false);
   }
 
   return 1;
@@ -340,17 +340,17 @@ int klein(query* Q)
     int const xi=Q->i%q, yi=Q->i/q,
       xj=Q->j%q, yj=Q->j/q;
     // adjacence grille
-    if((xi==xj)&&(abs(yi-yj)==1)) RET_a(1);
-    if((yi==yj)&&(abs(xi-xj)==1)) RET_a(1);
+    if((xi==xj)&&(abs(yi-yj)==1)) RET_a(true);
+    if((yi==yj)&&(abs(xi-xj)==1)) RET_a(true);
     // wrap ou twist
     int const p1=p-1, q1=q-1,
       t0=Q->param.i[0]<0, // Q->param.i[0] twist ?
       t1=Q->param.i[1]<0; // Q->param.i[1] twist ?
     if( (((xi==0)&&(xj==q1))||((xi==q1)&&(xj==0)))&&
-        ((t0&&(yi+yj==p1))||((!t0)&&(yi==yj))) ) RET_a(1);
+        ((t0&&(yi+yj==p1))||((!t0)&&(yi==yj))) ) RET_a(true);
     if( (((yi==0)&&(yj==p1))||((yi==p1)&&(yj==0)))&&
-        ((t1&&(xi+xj==q1))||((!t1)&&(xi==xj))) ) RET_a(1);
-    RET_a(0);
+        ((t1&&(xi+xj==q1))||((!t1)&&(xi==xj))) ) RET_a(true);
+    RET_a(false);
   }
   }
 
@@ -419,7 +419,7 @@ int butterfly(query* Q)
 
     if(Q->j==Q->i+1) RET_a((x==y)||((x^y)==(1<<Q->i)));
     if(Q->i==Q->j+1) RET_a((x==y)||((x^y)==(1<<Q->j)));
-    RET_a(0);
+    RET_a(false);
   }
 
   return 1;
@@ -440,14 +440,14 @@ int barbell(query* Q)
   case QUERY_ADJ:
     if(Q->j<n1){
       if(Q->param.i[0]<0) RET_a((Q->j==Q->i+1)||((Q->i==0)&&(Q->j==n1-1))); // cycle 1
-      RET_a(1); // clique 1
+      RET_a(true); // clique 1
     }
     if(Q->i>=n1-1+p){
       if(Q->param.i[1]<0) RET_a((Q->j==Q->i+1)||((Q->i==n1-1+p)&&(Q->j==n1+n2+p-2))); // cycle 2
-      RET_a(1); // clique 2
+      RET_a(true); // clique 2
     }
     if((n1-1<=Q->i)&&(Q->j<n1+p)) RET_a((Q->j-Q->i==1)); // chemin
-    RET_a(0);
+    RET_a(false);
   }
 
   return 1;
@@ -467,11 +467,11 @@ int shuffle(query* Q)
     RET_n(1<<n);
 
   case QUERY_ADJ:
-    if((Q->i>>1)==(Q->j>>1)) RET_a(1);
+    if((Q->i>>1)==(Q->j>>1)) RET_a(true);
     n=Q->n/2;
-    if(Q->j==((Q->i<<1)%Q->n+(Q->i>=n))) RET_a(1);
-    if(Q->j==((Q->i>>1)+((Q->i&1)?n:0))) RET_a(1);
-    RET_a(0);
+    if(Q->j==((Q->i<<1)%Q->n+(Q->i>=n))) RET_a(true);
+    if(Q->j==((Q->i>>1)+((Q->i&1)?n:0))) RET_a(true);
+    RET_a(false);
   }
 
   return 1;
@@ -514,7 +514,7 @@ int thetagone(query* Q)
         for(Q->j=0;Q->j<n;Q->j++) // pour tous les autres sommets z (=Q->j), même supprimés !
           if((Q->j!=Q->i)&&(distgone(Q,t,p,k,w)<d)) Q->j=n; // z plus proche ?
         // si oui, on arrête: P_t(i,j) contient z
-        if(Q->j==n) RET_a(1); // on a pas trouvé de sommet z plus proche que j
+        if(Q->j==n) RET_a(true); // on a pas trouvé de sommet z plus proche que j
         Q->j=j; // restaure Q->j
       }
     }
@@ -524,7 +524,7 @@ int thetagone(query* Q)
       cependant tester aussi entre j et i car la distance P_t(i,j)
       n'est pas symétrique.
     */
-    if(Q->i>Q->j) RET_a(0); // pas d'arêtes i-j ni j-i
+    if(Q->i>Q->j) RET_a(false); // pas d'arêtes i-j ni j-i
     SWAP(Q->i,Q->j);
     return thetagone(Q);
   }
@@ -540,8 +540,8 @@ int udg(query* Q)
 */
 {
   if(Q->code==QUERY_ADJ){
-    if(dist_ij(Q)<=Q->param.d[0]) RET_a(1);
-    if(Q->i>Q->j) RET_a(0);
+    if(dist_ij(Q)<=Q->param.d[0]) RET_a(true);
+    if(Q->i>Q->j) RET_a(false);
     SWAP(Q->i,Q->j);
     return udg(Q);
   }
@@ -583,16 +583,16 @@ int hanoi(query* Q)
       ri=Q->i%b; Q->i/=b; // ri=dernier chiffre, i=i sans dernier chiffre
       rj=Q->j%b; Q->j/=b; // rj=dernier chiffre, j=j sans dernier chiffre
     }
-    if((((ri+1)%b)!=rj)&&(((rj+1)%b)!=ri)) RET_a(0); // alors pas voisin
+    if((((ri+1)%b)!=rj)&&(((rj+1)%b)!=ri)) RET_a(false); // alors pas voisin
 
     u=ri; v=rj; // ici u et v sont consécutifs (mod b)
     for(;k<n;k++){
       ri=Q->i%b; Q->i/=b;
       rj=Q->j%b; Q->j/=b;
-      if(ri!=v) RET_a(0); // pas bon
-      if(rj!=u) RET_a(0); // pas bon
+      if(ri!=v) RET_a(false); // pas bon
+      if(rj!=u) RET_a(false); // pas bon
     }
-    RET_a(1);
+    RET_a(true);
   }
 
   return 1;
@@ -650,7 +650,7 @@ int flower_snark(query* Q)
     j &= 3;
     if(u==0) RET_a((i==0));
     if((u==1)&&(i==j)) RET_a((i>0));
-    if(u!=k-1) RET_a(0);
+    if(u!=k-1) RET_a(false);
     i*=j;
     RET_a(((i==1)||(i==6)));
   }
@@ -696,11 +696,11 @@ int biggs(query* Q)
       y=Q->j/n; // numéro d'intervalle pour j
     // intervalle différent
     if(x<y){
-      if(Q->i%n!=Q->j%n) RET_a(0); // sommets homologues ?
-      if(x==4) RET_a(1); // arête 4-5 de H
-      if((y==5)&&(x==1||x==2)) RET_a(1); // arêtes 2-5 ou 1-5
-      if((y==4)&&(x==0||x==3)) RET_a(1); // arêtes 0-4 ou 3-4
-      RET_a(0);
+      if(Q->i%n!=Q->j%n) RET_a(false); // sommets homologues ?
+      if(x==4) RET_a(true); // arête 4-5 de H
+      if((y==5)&&(x==1||x==2)) RET_a(true); // arêtes 2-5 ou 1-5
+      if((y==4)&&(x==0||x==3)) RET_a(true); // arêtes 0-4 ou 3-4
+      RET_a(false);
     }
     // même intervalle
     int const c=(x<4)? 1<<x : 0; // c=0,1,2,4,8
@@ -902,10 +902,10 @@ int gpetersen(query* Q)
 
     case QUERY_ADJ:
       // u_i-v_i
-      if(Q->j==Q->i+n) RET_a(1);
+      if(Q->j==Q->i+n) RET_a(true);
 
       // sinon, cas fréquent, pas d'arête entre u_i et v_j
-      if((Q->i<n)&&(n<=Q->j)) RET_a(0);
+      if((Q->i<n)&&(n<=Q->j)) RET_a(false);
 
       // u_i-u_{i+1 mod n}, ici i<j<n
       if(Q->i<n) RET_a((Q->j==(Q->i+1)%n)||(Q->i==(Q->j+1)%n));
@@ -922,7 +922,7 @@ int gpetersen(query* Q)
 int antiprism(query* Q)
 {
   if(Q->code==QUERY_ADJ)
-    if(Q->j==Q->param.i[0]+(Q->i+1)%Q->param.i[0]) RET_a(1);
+    if(Q->j==Q->param.i[0]+(Q->i+1)%Q->param.i[0]) RET_a(true);
   return gpetersen(Q);
 }
 
@@ -966,9 +966,9 @@ int helm(query* Q)
     RET_n(2*n+1);
 
   case QUERY_ADJ:
-    if(Q->j-Q->i==n) RET_a(1); // branche
-    if(Q->j>n) RET_a(0);
-    if(Q->i==0) RET_a(1); // roue à n rayons
+    if(Q->j-Q->i==n) RET_a(true); // branche
+    if(Q->j>n) RET_a(false);
+    if(Q->i==0) RET_a(true); // roue à n rayons
     RET_a((Q->j-Q->i==1)||((Q->j==n)&&(Q->i==1)));
   }
 
@@ -991,9 +991,9 @@ int haar(query* Q)
     RET_n(2*Q->param.i[1]); // n=0 si k=0
 
   case QUERY_ADJ:
-    if((Q->i>=k)||(Q->j<k)) RET_a(0); // 0 si i,j dans la même part
+    if((Q->i>=k)||(Q->j<k)) RET_a(false); // 0 si i,j dans la même part
     int const j=(Q->i-(Q->j-k)+k)%k; // u_i adjacent à v_{i+j mod k} ?
-    RET_a((n>>j)&1); // vrai ssi bit-j de n est à 1 ?
+    RET_a(((n>>j)&1)!=0); // vrai ssi bit-j de n est à 1 ?
   }
 
   return 1;
@@ -1014,7 +1014,7 @@ int turan(query* Q)
     RET_n(n);
 
   case QUERY_ADJ:
-    RET_a((Q->j-Q->i)%r);
+    RET_a((Q->j-Q->i)%r!=0);
   }
 
   return 1;
@@ -1123,10 +1123,10 @@ int rig(query* Q)
     t=sets[Q->i][0]; // taille de l'ensemble de j
 
     while((x<=k)&&(y<=t)){
-      if(sets[Q->i][x]==sets[Q->j][y]) RET_a(1);
+      if(sets[Q->i][x]==sets[Q->j][y]) RET_a(true);
       if(sets[Q->i][x]<sets[Q->j][y]) x++; else y++;
     }
-    RET_a(0);
+    RET_a(false);
   }
   }
 
@@ -1230,15 +1230,15 @@ int margulis(query* Q)
   case QUERY_ADJ:;
     int const x=Q->i%n, y=Q->i/n,
       u=Q->j%n, v=Q->j/n;
-    if((u==(x+y)%n)  &&(v==y)) RET_a(1);
-    if((u==(x-y+n)%n)&&(v==y)) RET_a(1);
-    if((u==x)&&(v==(y+x)%n))   RET_a(1);
-    if((u==x)&&(v==(y-x+n)%n)) RET_a(1);
-    if((u==(x+y+1)%n)  &&(v==y)) RET_a(1);
-    if((u==(x-y+1+n)%n)&&(v==y)) RET_a(1);
-    if((u==x)&&(v==(y+x+1)%n))   RET_a(1);
-    if((u==x)&&(v==(y-x+1+n)%n)) RET_a(1);
-    RET_a(0);
+    if((u==(x+y)%n)  &&(v==y)) RET_a(true);
+    if((u==(x-y+n)%n)&&(v==y)) RET_a(true);
+    if((u==x)&&(v==(y+x)%n))   RET_a(true);
+    if((u==x)&&(v==(y-x+n)%n)) RET_a(true);
+    if((u==(x+y+1)%n)  &&(v==y)) RET_a(true);
+    if((u==(x-y+1+n)%n)&&(v==y)) RET_a(true);
+    if((u==x)&&(v==(y+x+1)%n))   RET_a(true);
+    if((u==x)&&(v==(y-x+1+n)%n)) RET_a(true);
+    RET_a(false);
   }
 
   return 1;

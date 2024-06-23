@@ -16,10 +16,7 @@ int VertexAssocAux(query * Q)
   switch (Q->code) {
   case QUERY_ADJ: {
     int * vAssoc = Q->data;
-    subQ->i = vAssoc[Q->i];
-    subQ->j = vAssoc[Q->j];
-    QueryCall(subQ, ADJ);
-    RET_a(subQ->a);
+    RET_a(QueryAdj(subQ, vAssoc[Q->i], vAssoc[Q->j]));
   }
 
   case QUERY_GRAPH: {

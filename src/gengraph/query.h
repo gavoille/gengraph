@@ -12,7 +12,8 @@
 
 
 // pour exécuter facilement une étape d'une requête
-#define QueryCall(Q, step) (Q->code = QUERY_##step, Q->adj(Q))
+#define QueryCall(Q, step) ((Q)->code = QUERY_##step, (Q)->adj(Q))
+#define QueryAdj(Q, i_, j_) ((Q)->code = QUERY_ADJ, (Q)->i = i_, (Q)->j = j_, (Q)->adj(Q), (Q)->a)
 
 
 typedef struct query query;
@@ -34,7 +35,7 @@ struct query {
   int id; // négatif si aucun
   bool isGroup; // vrai si adj n'est pas une fonction d'adjacence mais génère un groupe de graphes
 
-  // utilisé par les fonctions d'adjacence et le générateur
+  // données pour la génération
   bool directed; // graphe orienté ou non
   query_xy * xy; // données pour les graphes géométriques
 
@@ -68,7 +69,7 @@ struct query {
   // données remises par les fonctions d'adjacence
   int error; // code d'erreur, 0 si tout est ok, >0 sinon
   int n; // nombre de sommets du graphe
-  int a; // adjacence : est-ce que i a un arc vers j ?
+  bool a; // adjacence : est-ce que i a un arc vers j ?
   graph* G; // graphe complet ou partiel
   char name[NAMEMAX]; // nom du sommet i
 
@@ -90,8 +91,6 @@ enum {
   QUERY_ADJ,   // résultat dans ->a
   QUERY_GRAPH, // résultat dans ->G (pas forcément supporté)
   QUERY_NAME,  // résultat dans ->name
-
-  QUERY_ISOL,  // pour l'affichage de sommets isolés dans Out()
 
   /* // projets
   QUERY_DEG,   // résultat dans ->d[Q->i] ?

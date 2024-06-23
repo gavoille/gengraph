@@ -54,14 +54,14 @@ int ngon(query* Q)
     int v=Q->j;
 
     // teste le cycle
-    if((v==u+1)||((v==n-1)&&(u==0))) RET_a(1);
+    if((v==u+1)||((v==n-1)&&(u==0))) RET_a(true);
 
     // triangulation à trois fans
     if(x==-1){
-      if((v==c)||(u==n-c)) RET_a(1);
-      if((u==0)&&(v==n-c)) RET_a(1);
-      if((u==0)&&(c<v)&&(v<n-c)) RET_a(1);
-      RET_a(0); // u,v non adjacents
+      if((v==c)||(u==n-c)) RET_a(true);
+      if((u==0)&&(v==n-c)) RET_a(true);
+      if((u==0)&&(c<v)&&(v<n-c)) RET_a(true);
+      RET_a(false); // u,v non adjacents
     }
 
     int const p2=2*p; // p2=2p
@@ -69,7 +69,7 @@ int ngon(query* Q)
     int s=0; // vrai si asymétrique
 
     // diagonale du carré central
-    if((u==0)&&(x&4)&&(v==p2)) RET_a(1);
+    if((u==0)&&(x&4)&&(v==p2)) RET_a(true);
 
     // on se ramène à u<v dans l'intervalle [0,p]
     for(;;){
@@ -82,7 +82,7 @@ int ngon(query* Q)
           if(v>=p3){ u=v-p3; v=p; s=1; break; }              // intervalle [3p,n]
         }else if(v>=p2){ u=v-p2; v=p; break; }               // intervalle [2p,n]
       }
-      RET_a(0); // u,v non adjacents
+      RET_a(false); // u,v non adjacents
     }
     // ici u<v dans [0,p]
 
@@ -96,11 +96,11 @@ int ngon(query* Q)
       k=1;
       int const w=v-u;
       while(w>k) k<<=1;
-      if((w==k)&&(v%k==0)) RET_a(1);
-      RET_a(0); // u,v non adjacents
+      if((w==k)&&(v%k==0)) RET_a(true);
+      RET_a(false); // u,v non adjacents
     }
 
-    if((u==0)&&(v==p)) RET_a(1); // grand triangle ou carré
+    if((u==0)&&(v==p)) RET_a(true); // grand triangle ou carré
     if((x&8)&&s) c=p-c; // asymétrie
 
     int const A=x&1; // vrai si étoile depuis A
@@ -114,7 +114,7 @@ int ngon(query* Q)
       if(B) RET_a(v==p); // étoile depuis B
       RET_a(u==c);       // étoile depuis C
     }
-    RET_a(0);
+    RET_a(false);
   }
 
   return 1; // fin anormale
@@ -183,7 +183,7 @@ int ngon2(query* Q)
     int v=Q->j;
 
     // teste le cycle
-    if((v==u+1)||((v==n-1)&&(u==0))) RET_a(1);
+    if((v==u+1)||((v==n-1)&&(u==0))) RET_a(true);
 
     int const p2=2*p; // p2=2p
 
@@ -192,12 +192,12 @@ int ngon2(query* Q)
       if((u<p)&&(v<=p)) break;                               // intervalle [0,p]
       if((p<=u)&&(u<p2)&&(v<=p2)){ u-=p; v-=p; break; }      // intervalle [p,2p]
       if((p2<=u)&&(u<n)&&(v<=n)){ u-=p2; v-=p2; break; }     // intervalle [2p,3n]
-      RET_a(0); // u,v non adjacents
+      RET_a(false); // u,v non adjacents
     }
 
     // ici u<v dans [0,p]
 
-    RET_a(0);
+    RET_a(false);
   }
 
   return 1; // fin anormale

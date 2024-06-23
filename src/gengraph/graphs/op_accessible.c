@@ -95,12 +95,8 @@ int op_maincc(query * Q)
       for (int i = 0; i < subQ->n; ++i) {
         for (int j = Q->directed ? 0 : i + 1; j < subQ->n; ++j) {
           int pi = UF_Find(i, ufParent), pj = UF_Find(j, ufParent);
-          if (pi != pj) {
-            subQ->i = i, subQ->j = j;
-            QueryCall(subQ, ADJ);
-            if (subQ->a != 0) {
-              UF_Union(pi, pj, ufParent, ufHeight);
-            }
+          if (pi != pj && QueryAdj(subQ, i, j)) {
+            UF_Union(pi, pj, ufParent, ufHeight);
           }
         }
       }
@@ -136,9 +132,7 @@ int op_maincc(query * Q)
 
   case QUERY_ADJ: {
     int * vMap = Q->data;
-    subQ->i = vMap[Q->i], subQ->j = vMap[Q->j];
-    QueryCall(subQ, ADJ);
-    RET_a(subQ->a);
+    RET_a(QueryAdj(subQ, vMap[Q->i], vMap[Q->j]));
   }
 
   case QUERY_GRAPH:
