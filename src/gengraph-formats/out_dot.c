@@ -164,6 +164,7 @@ void OutDotInit(FILE * file, query * Q)
   if(strcmp(VIEW.dot.filter,"neato")==0) fprintf(file, "\tedge [len=%.2lf];\n",VIEW.dot.eLen);
   if(VIEW.dot.dirtype) fprintf(file, "\tedge [dir=%s];\n",VIEW.dot.dirtype);
   if(VIEW.dot.attr) fprintf(file, "\n// -dot attr\n%s\n\n",VIEW.dot.attr);
+  fprintf(file, "\n");
 }
 
 
@@ -178,7 +179,7 @@ void OutDotEnd(FILE * file, query * Q)
       fprintf(file, "\n");
       bool useName = abs(FORMAT.label) == 1 || (abs(FORMAT.label) == 3 && Q->xy != NULL);
       for(int x=0;x<Q->n;x++){
-        fprintf(file, "%d [",x);
+        fprintf(file, "\t%d [",x);
         if(usePos) fprintf(file, "pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
         if(usePos && FORMAT.label!=0) fprintf(file, ", ");
         if(FORMAT.label!=0){
@@ -195,7 +196,7 @@ void OutDotEnd(FILE * file, query * Q)
       fprintf(file, "\n");
       for(int x=0;x<Q->n;x++){
         double w=smin + alpha*(OUT.d[x]-info.minDeg);
-        fprintf(file, "%d [height=%.2lf, width=%.2lf];\n",x,w,w);
+        fprintf(file, "\t%d [height=%.2lf, width=%.2lf];\n",x,w,w);
       }
     }
   }
@@ -215,7 +216,7 @@ void OutDotEnd(FILE * file, query * Q)
     }else{
       for(int x=0;x<Q->n;x++){
         color c=colData.colors[colData.vColIndices[x]]; // c=couleur du degré (ou du rang) de x
-        fprintf(file, "%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",x,c.r,c.g,c.b);
+        fprintf(file, "\t%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",x,c.r,c.g,c.b);
       }
     }
     free(colData.colors);

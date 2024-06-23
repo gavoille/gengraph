@@ -75,7 +75,7 @@ void OutEdgesFast(FILE * file, query * Q)
     }
   }
 
-  if (FORMAT.format == GG_F_SIMPLE || FORMAT.format == GG_F_DOT) {
+  if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
     for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
       if (OUT.d[i] == 0) OutIsol(file, Q, i, &cpt);
     }
@@ -136,7 +136,7 @@ void OutEdges(FILE * file, query * Q)
     }
   }
 
-  if (FORMAT.format == GG_F_SIMPLE || FORMAT.format == GG_F_DOT) {
+  if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
     for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
       if (OUT.d[i] == 0) OutIsol(file, Q, i, &cpt);
     }

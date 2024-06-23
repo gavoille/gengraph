@@ -2276,7 +2276,7 @@ OPTIONS
          fonction de son degré par exemple. Ici, le degré est le degré
          non orienté.
 
-....     ''-vcolor none''
+....     ``-vcolor none``
 
             Annule les options ``-vcolor`` précédentes.
 
@@ -2367,7 +2367,7 @@ OPTIONS
             Ex1 : gengraph ''gabriel'' 50 [[-vcolor degm]] **-vcolor list** [[-format]] dot
             (génère la palette utilisée pour ce graphe de Gabriel)
 
-            Ex2 : gengraph ''prime'' 53 **-vcolor list** -format dot
+            Ex2 : gengraph ''prime'' 53 [[-op noloop]] **-vcolor list** -format dot
             (un moyen simple de générer la palette par défaut)
 
             Ex3 : gengraph ''clique'' 100 -vcolor degm -vcolor pal rb **-vcolor list** -format dot
