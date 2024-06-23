@@ -28,7 +28,7 @@ DESCRIPTION
       Ex : gengraph
            gengraph [[-html]] [[-help]]
            gengraph [[-list-graphs]] | grep -P ' {6}' | sort
-           gengraph [[-not]] ?
+           gengraph [[-op not]] ?
            gengraph [[-xy unique]] ?
            gengraph ''tree'' ?
            gengraph ? arbre
@@ -37,7 +37,7 @@ DESCRIPTION
 
       Ex : gengraph ''tutte''
            gengraph ''hypercube'' 8
-           gengraph ''mesh'' 7 3 -not
+           gengraph ''mesh'' 7 3 -op not
 
       Génération de graphe dans un format graphique.
 
@@ -56,7 +56,7 @@ DESCRIPTION
            gengraph ''dyck'' -dot filter circo -visu
            gengraph ''ringarytree'' 4 2 3 0 -label 1 -visu
            gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
-           gengraph ''prime'' 6 [[-directed]] [[-loop]] 0 -visu
+           gengraph ''prime'' 15 [[-op noloop]] [[-directed]] -label 1 -visu
            gengraph ''aqua'' 3 2 1 . [[-label]] 1 -dot filter dot -visu
            gengraph ''rplg'' 300 3 -op maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
            gengraph [[-xy box]] 15 15 [[-xy round]] 0 [[-xy grid]] 16 ''rng'' 30 -visu
@@ -188,7 +188,7 @@ DESCRIPTION
       graphes dans le sens inverse.
 
       Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
-             [[-label]] 2 ''path'' 30 [[-permute]] -output path.svg \
+             [[-label]] 2 ''path'' 30 [[-op permute]] -output path.svg \
              -format simple ''stable'' 100
 
       Dans cette commande d'exemple :
@@ -200,11 +200,10 @@ DESCRIPTION
       • ``-output caterpillar.svg`` génère le graphe, l'enregistre
         dans ``caterpillar.svg`` (au format ``dot-svg`` précédemment
         spécifié) et le dépile ;
-      • ``-label 2`` définit le mode d'étiquetage à utiliser
-        désormais ;
+      • ``-label 2`` définit le mode d'étiquetage à utiliser désormais ;
       • ``''path'' 30`` empile un chemin à 30 sommets (sans le
         générer) ;
-      • ``-permute`` programme la permutation du graphe
+      • ``-op permute`` programme la permutation des sommets du graphe
         ``''path'' 30`` qui vient d'être empilé ;
       • ``-output path.svg`` génère le graphe, l'enregistre dans
         ``path.svg`` (toujours au format ``dot-svg``) et le dépile ;
@@ -362,88 +361,15 @@ OPTIONS
 
          L'option ``-undirected`` permet de revenir à la situation par
          défaut, qui conduit à tester n(n-1)/2 paires de sommets lors de
-         la génération. Selon l'option [[``-loop``]], les boucles sont
-         ou non testées.
+         la génération.
 
          Tous les graphes ne sont pas prévus pour fonctionner avec
          l'option [[``-directed``]] : certaines fonctions d'adjacence
          supposent i<j et ``-undirected``. Avec ``-directed``, la plupart
-         des graphes vont apparaître comme orientés symétriques. L'option
-         ``-directed`` active l'option ``-loop 1``.
+         des graphes vont apparaître comme orientés symétriques.
 
          Ex : gengraph ''clique'' 5 **-directed**
               gengraph ''cycle'' 5 **-directed**
-
-....  ``-not``
-
-         Inverse la fonction d'adjacence, et donc affiche le complément
-         du graphe. Cette option est prioritaire sur l'option
-         [[``-redirect``]].
-
-         L'opération [[``-op not``]] est la successeuse de cette option.
-
-....  ``-loop <p>``
-
-         Supprime (p=0), autorise (p=1) ou force (p=2) les boucles du
-         graphe généré. L'option par défaut pour les graphes
-         non orientés est p=0, et pour les graphes orientés c'est
-         p=1. Pour qu'une boucle apparaisse avec p=1, il faut que le
-         graphe définisse l'adjacence ``i-i`` ou ``i->i``. Pour p=2, une
-         boucle à chaque sommet sera générée, même si le graphe ne définit
-         pas cette adjacence. L'option ``-loop`` étant modifiée par
-         [[``-[un]directed``]], elle doit être placée après pour avoir un
-         effet.
-
-         Ex : gengraph ''cycle'' 5 **-loop 2**
-              gengraph ''cycle'' 5 -directed **-loop 2**
-              gengraph ''clique'' 5 **-loop 1**
-              gengraph ''clique'' 5 -directed **-loop 0**
-
-....  ``-dele <p>``
-
-         Permet de supprimer chaque arête du graphe généré avec
-         probabilité ``p``.
-
-         L'opération [[``-op del-e``]] est la successeuse de cette
-         option.
-
-....  ``-delv <p>``
-
-         Similaire à [[``-dele <p>``]] mais concerne les sommets. Chaque
-         sommet, avec ses arêtes incidentes, est alors supprimé avec
-         probabilité ``p``. Si ``p`` est un entier <0, alors exactement
-         |p| sommets sont supprimés uniformément aléatoirement.
-
-         Au moment de la génération du graphe, les tests concernant les
-         sommets supprimés ne sont pas effectués, ce qui rend la
-         génération plus rapide.
-
-         Soit k le nombre de sommets supprimés, alors le numéro des sommets
-         restants est placé dans l'intervalle [0;n-k[ où n est le nombre
-         initial de sommets du graphe. Les sommets sont donc généralement
-         renumérotés. Voir aussi l'option [[``-permute``]].
-
-         L'opération [[``-op del-v``]] est la successeuse de cette
-         option.
-
-....  ``-redirect <p>``
-
-         Redirige chaque arête uniformément avec probabilité ``p``. Plus
-         précisément, si {i,j} est une arête du graphe original G, alors
-         avec probabilité ``p`` l'arête affichée est {i,k} au lieu de {i,j}
-         où k est un sommet choisi uniformément parmi les sommets du
-         graphe G. Si l'arête {i,j} est supprimée par [[``-dele``]] ou si
-         le sommet i est supprimé par [[``-delv``]], la redirection n'a
-         pas lieu. Cette option est appliquée après l'option [[``-not``]].
-         Le graphe G tient donc compte de ``-not`` avant de rediriger ses
-         arêtes.
-
-....  ``-permute``
-
-         Permute aléatoirement uniformément le nom des sommets
-         lorsqu'ils sont générés. Les numéros restent dans l'intervalle
-         initial, qui est [0, n[ où n est le nombre de sommets du graphe.
-         Voir aussi l'option [[``-label``]].
 
 ....  ``-fast``
 
@@ -1036,23 +962,20 @@ OPTIONS
 
 ....     ``-op not``
 
-            Complémentaire simple (c-à-d sans boucles), comme avec
-            ``[[-not]] [[-loop]] 0``.
+            Complémentaire simple (c-à-d sans boucles).
 
 ....     ``-op not-wl``
 
-            Complémentaire autorisant les boucles, comme avec ``[[-not]]``.
-            En particulier, si le graphe absorbé n'a aucune boucle, chaque
-            sommet du graphe en aura une. Avec un graphe non orienté, on ne
-            les verra qu'en utilisant ``[[-loop]] 1``.
+            Complémentaire autorisant les boucles. En particulier, si le
+            graphe absorbé n'a aucune boucle, chaque sommet du graphe en
+            aura une.
 
             « wl » dans le nom signifie « with loops ».
 
 ....     ``-op loop``
 
             Ajout d'une boucle sur tous les sommets qui n'en avaient pas
-            encore. Notez qu'il demeure nécessaire d'utiliser ``[[-loop]]
-            1`` avec les graphes non orientés.
+            encore.
 
 ....     ``-op noloop``
 
@@ -1133,9 +1056,9 @@ OPTIONS
 
             Graphe simplifié, c'est-à-dire dans lequel on a fusionné les
             arêtes parallèles (arêtes reliant le même couple de sommets).
-            La suppression des boucles dépend du paramètre [[``-loop``]]
-            (suppression par défaut avec un graphe non orienté, sinon il
-            faut utiliser ``-loop 0``). Aussi, les arêtes sont triées.
+            Aussi, les arêtes sont triées. Cependant, les boucles sont
+            conservées (utiliser [[``-op noloop``]] pour s'en
+            débarrasser).
 
             Bien entendu, cet algorithme n'a pas d'intérêt avec le mode de
             génération par matrice qui est le mode par défaut (voir
@@ -1176,7 +1099,7 @@ OPTIONS
             Sous-graphe obtenu après suppression récursive de tous les
             sommets de degré ≤ ``d``.
 
-            Ex : gengraph ''mesh'' 10 10 [[-delv]] .3 **-op prune 1** -visu
+            Ex : gengraph ''mesh'' 10 10 [[-op del-v]] .3 **-op prune 1** -visu
 
             Cette opération génère le graphe opérande pour s'exécuter.
 
@@ -1375,7 +1298,7 @@ OPTIONS
             sous-graphe des sommets accessibles depuis u dans le graphe
             où seuls les arcs u->v avec u<v ont été gardés. Cette mesure
             dépend de la numérotation des sommets. À utiliser en
-            combinaison avec l'option [[``-permute``]].
+            combinaison avec l'option [[``-op permute``]].
 
 ....     ``-check ball <r>``
 
@@ -1557,8 +1480,8 @@ OPTIONS
             Ex : gengraph ''random'' 12 .5 **-check tw** [[-chrono]]
 
             Cet exemple donne 5 en environ 750 millions de tests.
-            Parfois, l'utilisation de [[``-permute``]] peut accélérer le
-            traitement, car partir d'un ordre d'élimination déjà bon
+            Parfois, l'utilisation de [[``-op permute``]] peut accélérer
+            le traitement, car partir d'un ordre d'élimination déjà bon
             permet d'éliminer rapidement beaucoup d'ordres possibles.
 
 ....     ``-check clique``
@@ -1587,7 +1510,7 @@ OPTIONS
             être connexe et comporter au moins une arête, propriétés qui
             sont toujours testées.
 
-            Ex : gengraph ''rplg'' 200 2.3 [[-op maincc]] [[-permute]] **-check routing scenario all cluster -1**
+            Ex : gengraph ''rplg'' 200 2.3 [[-op maincc]] [[-op permute]] **-check routing scenario all cluster -1**
 
             L'option ``nomem`` après ``scenario`` permet d'optimiser la
             mémoire en ne stockant pas les distances calculées pour
@@ -1872,9 +1795,8 @@ OPTIONS
            ne donnant pas de noms à leurs sommets utilisent simplement
            les entiers de [0,n[ où n est le nombre de sommets du graphe
            généré.
-         • Si |b|=2, les noms seront sous forme d'entiers de [0,n[, sans
-           contrecarrer l'effet de [[``-permute``]] contrairement au cas
-           où |b|=1. Avec le format simple, c'est identique à b=0.
+         • Si |b|=2, les noms seront sous forme d'entiers de [0,n[. C'est
+           identique à b=0.
          • Si |b|=3, les noms seront les coordonnées des points
            lorsqu'elles existent (voir [[``-xy``]]) ; sinon, l'effet est
            identique à |b|=2.
@@ -5077,8 +4999,7 @@ GRAPHES
 
    GRAPHES EXTERNES
 
-      Ces graphes sont chargés à partir de données externes. Ils activent
-      ``[[-loop]] 1`` par défaut.
+      Ces graphes sont chargés à partir de données externes.
 
 ....  ''load <fichier>[:<sélecteur>]''
 
@@ -5096,11 +5017,10 @@ GRAPHES
          d'effet.
 
          Le temps et l'espace nécessaires au chargement des graphes sont
-         linéaires. Cependant, pour la génération à proprement parler du
-         graphe final, qui peut comprendre l'option [[``-not``]] par
-         exemple, toutes les arêtes potentielles, soit O(n²), sont passées
-         en revue pour être testées. L'option [[``-fast``]] permet de se
-         limiter à un parcours de la liste d'adjacence, en O(n+m).
+         linéaires. Toutefois, le mode de génération par défaut parcourt
+         la matrice d'adjacence du graphe, en O(n²). L'option
+         [[``-fast``]] permet de se limiter à un parcours de la liste
+         d'adjacence, en O(n+m).
 
          Pour charger un graphe au format DOT, on peut utiliser le script
          ``dot2gg.awk`` en amont, comme dans l'exemple suivant :
@@ -5122,7 +5042,7 @@ GRAPHES
          sûr être échappée avec des guillemets sur la ligne de commande),
          comme avec ''load''.
 
-         Ex : gengraph ''load-str'' '0-1-(2 3 4) 0-5-4-4-6 7 8' [[-loop]] 1
+         Ex : gengraph ''load-str'' '0-1-(2 3 4) 0-5-4-4-6 7 8'
 
 ....  ''load+ <fichier>[:<sélecteur>]''
 

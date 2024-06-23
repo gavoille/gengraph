@@ -14,7 +14,7 @@ HISTORIQUE
       • Nouveaux formats de sortie : ``matrix``, ``smatrix``, ``list``.
       • Nouveau graphe : ''kout''.
       • Correction d'un bug dans l'option [[``-width``]].
-      • Correction d'un bug dans la combinaison ``[[-format]] -shift [[-delv]]``.
+      • Correction d'un bug dans la combinaison ``[[-format]] -shift -delv``.
 
    v1.5, décembre 2008 :
       • Correction d'un bug dans ''tree'' lorsque n=1.
@@ -29,7 +29,7 @@ HISTORIQUE
         ''binary'', ''ktree'', ''tw'', ''kpath'', ''pw'', ''arboricity'',
         ''wagner'', ''mobius'', ''tutte-coexter'', ''paley''.
       • Nouveau format de sortie : ``[[-format]] dot``.
-      • Nouvelles options : [[``-header``]], ``-h``, [[``-redirect``]],
+      • Nouvelles options : [[``-header``]], ``-h``, ``-redirect``,
         ``-dotpdf``.
       • Correction d'un bug dans ''kout'', et dans ''tree'' lorsque n=0.
       • ''tree'' devient un cas particulier d\'''arboricity''.
@@ -63,7 +63,7 @@ HISTORIQUE
       • Nouvelles options : [[``-star``]], [[``-visu``]], [[``-xy round``]].
       • Les graphes peuvent être stockés en mémoire, sous la forme d'une liste
         d'adjacence grâce à l'option [[``-check``]].
-      • Généralisation de [[``-delv <p>``]] avec p<0.
+      • Généralisation de ``-delv <p>`` avec p<0.
       • Nouveaux graphes : ''caterpillar'', ''hajos'', ''hanoi'', ''sierpinski'',
         ''sunlet'', ''load''.
       • Labeling pour : ''hanoi'', ''sierpinski''.
@@ -108,7 +108,7 @@ HISTORIQUE
         ``-filter cut-vertex/biconnected/isub/all/minor-inv/isub-inv/sub-inv``.
       • Renommage de ``-algo iso/sub`` en ``-check iso/isub``.
       • Extension de [[``-label <b>``]] à b=2 qui force l'affiche des noms
-        sous forme d'entiers, même avec [[``-permute``]].
+        sous forme d'entiers, même avec ``-permute``.
       • Correction d'un bug pour ''house'' (qui ne marchait pas).
       • Nouveau graphe : ''windmill''.
 
@@ -402,7 +402,7 @@ HISTORIQUE
       • Nouveaux graphes : ''margulis'', ''collatz'', ''syracuse'', ''mst'',
         ''farkas'', ''kakutami_[3|5|7]x+1'' (3 graphes),
         ''[w|u][psl|dis][d]'' (8 graphes).
-      • Redéfinition de l'option [[``-loop``]] avec suppression de ``-noloop``.
+      • Redéfinition de l'option ``-loop`` avec suppression de ``-noloop``.
       • Inversion des lignes/colonnes dans ''uno'' et ''unok''.
       • Redéfinition du ''cuboctahedron'' à partir de ''linial''.
       • Aide sur le graphe ''chvatal'' qui était absente.
@@ -600,3 +600,10 @@ HISTORIQUE
         plus rien par rapport au mode [[``-fast``]].
       • Les formats ``matrix``, ``smatrix``, ``list`` et ``vertex``
         ne requièrent plus que le graphe soit stocké en mémoire.
+      • Suppression des options ``-not``, ``-loop``, ``-dele``, ``-delv``,
+        ``-permute`` et ``-redirect``, remplacées par les nouvelles
+        opérations. Notez que le nouveau ``-op permute`` risque de
+        ralentir sensiblement la génération et que le nouveau ``-op
+        redirect`` requiert que le graphe soit chargé en mémoire.
+      • Les boucles sont désormais conservées par défaut même pour les
+        graphes non orientés. Utiliser ``-op noloop`` pour les supprimer.

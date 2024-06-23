@@ -35,21 +35,11 @@ struct query {
   int id; // négatif si aucun
   bool isGroup; // vrai si adj n'est pas une fonction d'adjacence mais génère un groupe de graphes
 
-  // données pour la génération
+  // données sur le graphe
   bool directed; // graphe orienté ou non
   query_xy * xy; // données pour les graphes géométriques
 
-  // utilisé seulement par le générateur
-  // TODO : éliminer tout ça et utiliser les opérations à la place
-  int loop; // supprime (=0 par défaut), autorise (=1) ou force (=2) les boucles
-  bool not; // complément du graphe (=1) ou pas (=0 par défaut)
-  bool permute; // vrai ssi -permute
-  double dele; // proba de supprimer une arête
-  double delv; // proba de supprimer un sommet
-  int delv_n; // nombre de sommets à supprimer
-  double redirect; // proba de rediriger une arête
-
-  // utilisé seulement par les fonctions d'adjacence
+  // utilisé par les fonctions d'adjacence
   uint64_t seed; // graine utilisée (définie à la création ou via -seed)
   bool inheritedSeed; // si la graine est héritée du parent (cas des graphes composés)
   pcg32_random_t rng; // générateur de nombres aléatoires, utilisé pour générer le graphe

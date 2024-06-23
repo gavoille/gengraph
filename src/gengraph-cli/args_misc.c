@@ -159,29 +159,6 @@ bool ParseQueryMiscOptions(query * Q)
     pcg32_srandom_r(&Q->rng, 0, Q->seed);
     InitSeeds(Q);
 
-  // Opérations obsolètes (invalides en mode initialisation seulement)
-  } CASE_ARG("-loop") {
-    NextArg("p", "%d", &Q->loop);
-  } CASE_ARG("-not") {
-    Q->not = !Q->not;
-  } CASE_ARG("-permute") {
-    Q->permute = true;
-  } CASE_ARG("-delv") {
-    double p; NextArg("p", "%lf", &p);
-    if (p < 0) {
-      Q->delv_n += (int)-p;
-    } else {
-      Q->delv = 1. - (1. - Q->delv) * (1. - p);
-      CheckProba(Q->delv);
-    }
-  } CASE_ARG("-dele") {
-    double p; NextArg("p", "%lf", &p);
-    Q->dele = 1. - (1. - Q->dele) * (1. - p);
-    CheckProba(Q->dele);
-  } CASE_ARG("-redirect") {
-    NextArg("p", "%lf", &Q->redirect);
-    CheckProba(Q->redirect);
-
   // Paramétrage de requête
   } CASE_ARG("-id") {
     NextArg("id", "%d", &Q->id);
@@ -190,10 +167,8 @@ bool ParseQueryMiscOptions(query * Q)
     NextArg("v", "%d", &Q->variant);
   } CASE_ARG("-directed") {
     Q->directed = true;
-    Q->loop = 1;
   } CASE_ARG("-undirected") {
     Q->directed = false;
-    Q->loop = 0;
 
   // Paramétrage géométrique
   } CASE_ARG("-norm") {

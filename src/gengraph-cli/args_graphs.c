@@ -54,9 +54,6 @@ static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
   for (int i = 0; i < n; ++i) {
     query * subQ = Qarray[i];
     Q->param.Q[Q->param.QLen + i] = subQ;
-    if (subQ->not || subQ->permute || subQ->dele != 0. || subQ->delv != 0. || subQ->delv_n != 0 || subQ->redirect != 0.) {
-      Warning(GGWARN_IGNORED_OPTION_ON_ABSORPTION, subQ->gType, subQ->gName);
-    }
   }
   Q->param.QLen += n;
 }
@@ -126,7 +123,6 @@ static query * PutGraphConfig(GraphConfig conf)
   } break;
   case PARAMS_LOAD:
     Q->param.s = strdup(NextArg("fichier"));
-    Q->loop = 1;
     break;
   case PARAMS_GROUP: {
     TOP_GROUP_BOUNDS(firstQ, nbQ);
@@ -141,7 +137,6 @@ static query * PutGraphConfig(GraphConfig conf)
 
   if (conf.directed) {
     Q->directed = true;
-    Q->loop = 1;
   }
   Q->isGroup = conf.isGroup;
 

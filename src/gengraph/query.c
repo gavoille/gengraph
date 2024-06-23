@@ -143,6 +143,5 @@ void MakeQueryLoaded(query * Q)
   Q2->G = NULL;
   free_query(Q2);
   Q->adj = loaded;
-  Q->loop = 1;
   Q->G = G;
 }

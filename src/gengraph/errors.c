@@ -157,8 +157,6 @@ void Warning(int warnCode, ...)
       "rien.",
     [GGWARN_NONHANDLED_CASE] =
       "%s : cas non pris en charge.",
-    [GGWARN_IGNORED_OPTION_ON_ABSORPTION] =
-      "le graphe ''%s%s'' absorbé a au moins une option ignorée.",
     [GGWARN_QUITTING] =
       "arrêt brutal causé par l'option ``-quit``.",
     [GGWARN_EXECUTABLE_PATH_NOT_RELATIVE] =
