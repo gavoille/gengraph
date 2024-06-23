@@ -1000,6 +1000,12 @@ OPTIONS
             Permutation des numéros de sommets. Les numéros de sommets
             demeurent dans [0, n[ où n est le nombre de sommets du graphe.
 
+            En mode non [[``-fast``]], certains graphes sont optimisés
+            pour être parcourus dans l'ordre. Par conséquent,
+            l'utilisation de cette option peut ralentir la génération
+            du graphe d'un facteur allant jusqu'à log(n) où n est le
+            nombre de sommets.
+
 ....     ``-op redirect <p>``
 
             Redirection de chaque arête ``i-j`` ou ``i->j``, avec une
