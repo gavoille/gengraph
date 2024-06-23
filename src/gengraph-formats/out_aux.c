@@ -6,15 +6,26 @@
 
 
 void CountDegs(query * Q)
-/* Compte les degrés des sommets du graphe de Q et les met dans OUT.d. */
+/*
+  Compte les degrés des sommets du graphe de Q et les met dans OUT.d.
+  Requiert que OUT.d soit alloué de taille Q->n.
+*/
 {
   if (Q->genMode != GENMODE_MATRIX) { // mode -fast
     QueryCall(Q, GRAPH);
     if (Q->G == NULL) {
       FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
     }
-    MakeGraphSym(Q->G);
-    memcpy(OUT.d, Q->G->d, Q->n * sizeof(*OUT.d));
+    if (!Q->directed) MakeGraphSym(Q->G);
+    for (int i = 0; i < Q->n; ++i) {
+      for (int a = 0; a < Q->G->d[i]; ++a) {
+        int j = Q->G->L[i][a];
+        if (Q->directed || i <= j) {
+          ++OUT.d[i];
+          ++OUT.d[j];
+        }
+      }
+    }
 
   } else { // mode normal
     for (int i = 0; i < Q->n; ++i) {
@@ -83,7 +94,7 @@ void PrintSeeds(query * Q, FILE * file)
 
 
 void Header(FILE * file, query * Q, int flags)
-/* Affiche et calcule un préambule, dont les éléments sont déterminés par flags. */
+/* Affiche un préambule, dont les éléments sont déterminés par flags. */
 {
   // affichage de la date, nom du graphe, ligne de commande et de n
   if (flags & HEADER_BASE) {

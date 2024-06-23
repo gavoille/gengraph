@@ -1756,7 +1756,8 @@ OPTIONS
 
 ....  ``-header``
 
-         Affiche un préambule donnant certaines informations sur le
+         Joint d'un préambule l'affichage de graphe et les résultats de
+         [[``-check``]]. Ce préambule donne certaines informations sur le
          graphe, sous forme de commentaire à la C++ (``//``). Par défaut
          aucun préambule n'est affiché. Les informations affichées sont :
          • l'heure, la date et la graine du générateur d'aléatoire ;
@@ -1766,9 +1767,9 @@ OPTIONS
          Pour les formats simple et DOT, le nombre d'arêtes (et les
          degrés min et max) n'est pas déterminé avant l'affichage du
          graphe. Pour cette raison, ces nombres ne sont affichés qu'après
-         le graphe. Pour n'avoir que les informations sur le graphe,
-         utiliser ``-header`` avec l'option ``[[-format]] no``.
-         Voir aussi [[``-check info``]].
+         le graphe. Pour n'avoir que le préambule, utiliser ``-header``
+         avec l'option ``[[-format]] no``. Voir aussi [[``-check
+         info``]].
 
 ....  ``-caption <titre>``
 
@@ -2215,7 +2216,7 @@ OPTIONS
          • ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
          • ``no`` : ne rien afficher, à utiliser en combinaison avec
-           [[``-header``]] ou [[``-check``]].
+           [[``-header``]].
 
          Le choix ``auto`` conduit à utiliser le format simple pour la
          sortie standard et les fichiers sans extension. Si une extension

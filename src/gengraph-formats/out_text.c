@@ -50,32 +50,38 @@ void OutEdgesFast(FILE * file, query * Q)
   if (Q->G == NULL) {
     FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
   }
+  if (!Q->directed) MakeGraphSym(Q->G);
 
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
   for (int i = 0; i < Q->n; ++i) {
     for (int a = 0; a < Q->G->d[i]; ++a) {
       int j = Q->G->L[i][a];
-      switch (FORMAT.format) {
-      case GG_F_DOT:
-        if (COLOR.list) break;
-      case GG_F_SIMPLE:
-        OutAdj(file, Q, i, j, &cpt, &lastV);
-        break;
+      if (Q->directed || i <= j) {
+        switch (FORMAT.format) {
+        case GG_F_DOT:
+          if (COLOR.list) break;
+        case GG_F_SIMPLE:
+          OutAdj(file, Q, i, j, &cpt, &lastV);
+          break;
 
-      case GG_F_HTML:
-        fprintf(file, "  { from: %d, to: %d },\n", i, j);
-        break;
+        case GG_F_HTML:
+          fprintf(file, "  { from: %d, to: %d },\n", i, j);
+          break;
+        }
+
+        ++OUT.d[i];
+        ++OUT.d[j];
       }
     }
   }
 
-  MakeGraphSym(Q->G);
-  memcpy(OUT.d, Q->G->d, Q->n * sizeof(*OUT.d));
   if (FORMAT.format == GG_F_SIMPLE || FORMAT.format == GG_F_DOT) {
     for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
       if (OUT.d[i] == 0) OutIsol(file, Q, i, &cpt);
     }
   }
+
+  if (cpt > 0) fprintf(file, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
 }
 
 void OutEdges(FILE * file, query * Q)
@@ -94,6 +100,7 @@ void OutEdges(FILE * file, query * Q)
   size_t * Lcapac;
   if (OUT.mem) { // comme dans GenQueryGraph()
     G = new_graph(Q->n);
+    G->sym = false;
     DegreesZero(G);
     memset(G->L, 0, G->n * sizeof(*G->L));
     ALLOC0(Lcapac, Q->n);
@@ -134,10 +141,8 @@ void OutEdges(FILE * file, query * Q)
       if (OUT.d[i] == 0) OutIsol(file, Q, i, &cpt);
     }
   }
+
   if (cpt > 0) fprintf(file, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
-  if (FORMAT.format == GG_F_LIST && FORMAT.vertex0 >= Q->n) {
-    fprintf(file, "\n"); // ligne vide si sommet à afficher est hors graphe
-  }
 
   if (OUT.mem) { // comme dans GenQueryGraph()
     free(Lcapac);
@@ -162,8 +167,7 @@ void OutList(FILE * file, query * Q)
     if (Q->G == NULL) {
       FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
     }
-    MakeGraphSym(Q->G);
-    memcpy(OUT.d, Q->G->d, Q->n * sizeof(*OUT.d));
+    if (!Q->directed) MakeGraphSym(Q->G);
     for (int i = 0; i < Q->n; ++i) {
       if (FORMAT.vertex0 < 0 || i == FORMAT.vertex0) {
         fprintf(file, "%s:", VertexName(Q, i, true));
@@ -171,6 +175,13 @@ void OutList(FILE * file, query * Q)
           fprintf(file, " %s", VertexName(Q, Q->G->L[i][a], true));
         }
         fprintf(file, "\n");
+      }
+      for (int a = 0; a < Q->G->d[i]; ++a) {
+        int j = Q->G->L[i][a];
+        if (Q->directed || i <= j) {
+          ++OUT.d[i];
+          ++OUT.d[j];
+        }
       }
     }
 
@@ -189,6 +200,10 @@ void OutList(FILE * file, query * Q)
       }
       if (show) fprintf(file, "\n");
     }
+  }
+
+  if (FORMAT.vertex0 >= Q->n) {
+    fprintf(file, "\n"); // ligne vide si sommet à afficher est hors graphe
   }
 }
 

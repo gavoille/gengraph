@@ -11,12 +11,6 @@
 #define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
 
 
-// Drapeaux pour Header()
-enum {
-  HEADER_BASE = 1, // en-tête de base : date, nom du graphe, nombre de sommets
-  HEADER_EDGES = 2, // nombre d'arêtes, degrés min et max
-};
-
 // Renvoyé par ComputeDegInfo()
 struct deg_info {
   int minDeg, maxDeg;
@@ -42,7 +36,6 @@ graph_or_group_t String2Group(cstring str, int flags);
 
 void CountDegs(query * Q);
 struct deg_info ComputeDegInfo(query * Q);
-void Header(FILE * file, query * Q, int flags);
 string VertexName(query * Q, int i, bool asLabel);
 string FormatCaption(query * Q, cstring caption);
 

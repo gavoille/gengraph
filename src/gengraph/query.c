@@ -96,6 +96,7 @@ graph * GenQueryGraph(query * Q)
 
   } else { // mode normal
     G = new_graph(Q->n); // résultat
+    G->sym = false;
     DegreesZero(G);
     memset(G->L, 0, G->n * sizeof(*G->L)); // nécessaire pour utiliser realloc et free
     NALLOC0(size_t, Lcapac, Q->n); // taille allouée pour chaque élément de G->L

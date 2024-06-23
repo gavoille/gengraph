@@ -67,9 +67,15 @@ typedef struct {
 extern view_settings VIEW;
 
 
-void PrintSeeds(query * Q, FILE * file);
+// Drapeaux pour Header()
+enum {
+  HEADER_BASE = 1, // en-tête de base : date, nom du graphe, nombre de sommets
+  HEADER_EDGES = 2, // nombre d'arêtes, degrés min et max
+};
 
-void Out(query * Q);
+
+void PrintSeeds(query * Q, FILE * file);
+void Header(FILE * file, query * Q, int flags);
 
 void Output(cstring filename, query * Q);
 void OutputGroup(cstring filename, query_group_t QG);

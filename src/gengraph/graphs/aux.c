@@ -56,7 +56,7 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
     bool const b=(optim->k<0);
     int const k=abs(optim->k);
 
-    int const n=Q->n;      // nombre de sommets
+    int const n=Q->n; // nombre de sommets
 
     Q->G=new_graph(n);
     Q->G->sym=false; // les listes de G ne sont pas a priori symétriques
