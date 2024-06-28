@@ -9,7 +9,6 @@
 #include "common.h"
 #include "util.h"
 #include "args.h"
-#include <gengraph/xy.h>
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-formats/format.h>
 
