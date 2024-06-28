@@ -1,7 +1,6 @@
 #include "algos.h"
 #include "../util/misc.h"
 #include "../conv.h"
-#include <gengraph-cli/help.h>
 
 
 graph * LineGraph(graph const * rootG)

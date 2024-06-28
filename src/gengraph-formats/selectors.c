@@ -112,13 +112,13 @@ bool IntSelMatch(intsel_t const * sel, int nb)
 }
 
 
-cmd_string IntSelDesc(intsel_t const * sel)
+fixed_str IntSelDesc(intsel_t const * sel)
 /* Renvoie description textuelle de sel (inverse de new_intsel()). */
 {
   if (sel == NULL) {
-    return (cmd_string){ "+" };
+    return (fixed_str){ "+" };
   }
-  cmd_string buf;
+  fixed_str buf;
   char * str = buf.s;
   for (int compNum = 0; compNum < sel->nb; ++compNum) {
     if (compNum > 0) {

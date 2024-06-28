@@ -1,5 +1,5 @@
 #include "internal.h"
-#include <gengraph-cli/selectors.h>
+#include "selectors.h"
 
 
 gdesc_t * File2List(FILE * f, bool (* idFilter)(void * arg, int id), void * arg)

@@ -1,7 +1,7 @@
 #include "args.h"
-#include "selectors.h"
 #include <gengraph/conv.h>
 #include <gengraph/query.h>
+#include <gengraph-formats/selectors.h>
 
 
 // Types de paramètres communément attendus par les tests
@@ -295,7 +295,7 @@ cmd_string GetTestName(qtest_t test)
       sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);
     }
   } else if (test.free_data == (void (* )(void * data))&free_intsel) {
-    cmd_string selDesc = IntSelDesc((intsel_t *)test.data);
+    fixed_str selDesc = IntSelDesc((intsel_t *)test.data);
     sprintf(name.s, "%s%s%s", test.name, selDesc.s[0] == '\0' ? "" : " ", selDesc.s);
   } else if (strcmp(test.name, "prop") == 0) {
     PropAndSel * test_data = test.data;

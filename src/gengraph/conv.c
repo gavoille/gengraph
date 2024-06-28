@@ -1,6 +1,5 @@
 #include "conv.h"
 #include "algos/algos.h"
-#include <gengraph-formats/format.h>
 
 
 graph_group new_graph_group(int n)

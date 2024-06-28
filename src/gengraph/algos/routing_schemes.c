@@ -3,7 +3,6 @@
 #include "../util/math.h"
 #include "../util/sort.h"
 #include "algos.h"
-#include <gengraph-cli/settings.h>
 #include <gengraph-cli/check.h>
 #include <gengraph-cli/util.h>
 

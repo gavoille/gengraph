@@ -1,5 +1,4 @@
 #include "query_test.h"
-#include "selectors.h"
 #include <gengraph/util/misc.h>
 #include <gengraph/util/sort.h>
 #include <gengraph/algos/algos.h>
@@ -7,6 +6,7 @@
 #include <gengraph/algos/path.h>
 #include <gengraph/query.h>
 #include <gengraph/algos/exploration.h>
+#include <gengraph-formats/selectors.h>
 
 
 typedef struct graph_pair {
