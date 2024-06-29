@@ -28,6 +28,7 @@ int VertexAssocAux(query * Q)
       vAssocInv[vAssoc[i]] = i;
     }
     Q->G = new_graph(Q->n);
+    Q->G->sym = subQ->G->sym;
     for (int i = 0; i < Q->n; ++i) {
       int const subI = vAssoc[i], subD = subQ->G->d[subI];
       ALLOC(Q->G->L[i], subD);

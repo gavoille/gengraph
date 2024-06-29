@@ -2,6 +2,7 @@
 #define GENGRAPH_TEST_COMMON_H
 
 
+#include <gengraph/query.h>
 #include <gengraph-cli/args.h>
 
 

@@ -12,7 +12,7 @@ CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/pcg-random
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS := -L _build/lib -lpcg_random -lm `$(DEPPROG) --libs`
 
-ifneq (debug,$(filter debug,$(MAKECMDGOALS)))
+ifeq (,$(filter debug test,$(MAKECMDGOALS)))
 	OBJDIR := _build/obj/release
 	CPPFLAGS += -D NDEBUG
 	CFLAGS += -O2
@@ -23,6 +23,13 @@ else
 endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
 CLIH_OBJ := $(CLIH_SRC:src/%.c=$(OBJDIR)/%.o)
+
+TESTSRC := $(wildcard test/*.c)
+TESTCOMMONSRC := $(wildcard test/common/*.c)
+TESTDEPFILES := $(TESTCOMMONSRC:test/common/%.c=_build/test/common/%.dep)
+TESTOBJ := $(TESTCOMMONSRC:test/common/%.c=_build/test/common/%.o)
+TESTEXE := $(TESTSRC:test/%.c=_build/test/%.test)
+TESTDEPFLAGS := -MT '_build/test/common/$(1).o' -MMD -MP -MF '_build/test/common/$(1).dep'
 
 pkgname := gengraph
 # GNU standard variables
@@ -35,11 +42,11 @@ docdir := $(datarootdir)/doc/$(pkgname)/
 binpath := $(bindir)/$(pkgname)
 ourdatadir := $(datadir)/$(pkgname)/
 completion := $(if $(portable_install),,bash)
-pathToRoot := $(DESTDIR)/$(prefix)
+pathToRoot := $(prefix)
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug bin doc doc-html doc-pdf clean merge split split-all split-debug install uninstall
+.PHONY: all release debug bin doc doc-html doc-pdf clean test merge split split-all split-debug install uninstall
 
 .SILENT:
 
@@ -55,6 +62,8 @@ doc-pdf: _build/gengraph.pdf
 clean:
 	echo 'Removing directory _build/...'
 	$(RM) -r _build
+
+test: $(TESTEXE)
 
 merge: gengraph.c
 gengraph.c: $(SRC) $(shell find src/ -name '*.h') $(MANUAL)
@@ -103,11 +112,18 @@ _build/tools/%: tools/%.c | _build/tools/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
 	$(LINK.c) $< $(LDLIBS) -o $@
 
-$(BINDIR)/ _build/lib/ _build/tools/ _build/tools/clih/ $(OBJDIR)/ _build/obj/deps/ $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/):
+_build/test/%.test: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | _build/test/
+	echo 'Compiling $<...'
+	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@
+	$@
+
+$(BINDIR)/ _build/lib/ _build/tools/ _build/tools/clih/ $(OBJDIR)/ _build/obj/deps/ \
+		$(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/) \
+		_build/test/ _build/test/common/:
 	echo 'Creating directory $@...'
 	mkdir -p $@
 
-include $(wildcard $(DEPFILES))
+include $(wildcard $(DEPFILES) $(TESTDEPFILES))
 
 .SECONDEXPANSION:
 
@@ -120,6 +136,10 @@ $(OBJDIR)/obj-start: | $(OBJDIR)/
 $(OBJDIR)/%.o: src/%.c $(DEPPROG) | $(OBJDIR)/obj-start
 	echo 'Compiling $<...'
 	$(COMPILE.c) $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
+
+_build/test/common/%.o: test/common/%.c $(DEPPROG) | _build/test/common/
+	echo 'Compiling $<...'
+	$(COMPILE.c) $(OUTPUT_OPTION) $(call TESTDEPFLAGS,$*) $<
 
 .ONESHELL:
 

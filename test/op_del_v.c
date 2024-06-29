@@ -1,5 +1,5 @@
 #include "common.h"
-#include <gengraph/algos.h>
+#include <gengraph/algos/algos.h>
 
 #include <pcg_variants.h>
 
