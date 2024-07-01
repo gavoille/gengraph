@@ -99,7 +99,7 @@ graph * GenQueryGraph(query * Q)
     G->sym = false;
     DegreesZero(G);
     for (int i = 0; i < Q->n; ++i) {
-      ALLOC(G->L[i],G->n);
+      ALLOC(G->L[i], G->n);
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
         if (QueryAdj(Q, i, j)) AddArc(G, i, j);
       }

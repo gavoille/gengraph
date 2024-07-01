@@ -97,26 +97,18 @@ void OutEdges(FILE * file, query * Q)
 */
 {
   graph * G;
-  size_t * Lcapac;
   if (OUT.mem) { // comme dans GenQueryGraph()
     G = new_graph(Q->n);
     G->sym = false;
     DegreesZero(G);
-    memset(G->L, 0, G->n * sizeof(*G->L));
-    ALLOC0(Lcapac, Q->n);
   }
 
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
   for (int i = 0; i < Q->n; ++i) {
+    if (OUT.mem) ALLOC(G->L[i], G->n);
     for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
       if (QueryAdj(Q, i, j)) {
-        if (OUT.mem) { // comme dans GenQueryGraph()
-          if (G->d[i] >= Lcapac[i]) {
-            Lcapac[i] = Lcapac[i] <= 2 ? 4 : Lcapac[i] * 2;
-            REALLOC(G->L[i], Lcapac[i]);
-          }
-          AddArc(G, i, j);
-        }
+        if (OUT.mem) AddArc(G, i, j);
 
         switch (FORMAT.format) {
         case GG_F_DOT:
@@ -134,6 +126,7 @@ void OutEdges(FILE * file, query * Q)
         ++OUT.d[j];
       }
     }
+    if (OUT.mem) REALLOC(G->L[i], G->d[i]);
   }
 
   if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
@@ -144,11 +137,7 @@ void OutEdges(FILE * file, query * Q)
 
   if (cpt > 0) fprintf(file, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
 
-  if (OUT.mem) { // comme dans GenQueryGraph()
-    free(Lcapac);
-    for (int i = 0; i < Q->n; ++i) {
-      REALLOC(G->L[i], G->d[i]);
-    }
+  if (OUT.mem) {
     if (!Q->directed) MakeGraphSym(G);
     if (Q->G != NULL) free_graph(Q->G);
     Q->G = G;
