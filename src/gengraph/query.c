@@ -98,21 +98,11 @@ graph * GenQueryGraph(query * Q)
     G = new_graph(Q->n); // résultat
     G->sym = false;
     DegreesZero(G);
-    memset(G->L, 0, G->n * sizeof(*G->L)); // nécessaire pour utiliser realloc et free
-    NALLOC0(size_t, Lcapac, Q->n); // taille allouée pour chaque élément de G->L
     for (int i = 0; i < Q->n; ++i) {
+      ALLOC(G->L[i],G->n);
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-        if (QueryAdj(Q, i, j)) {
-          if (G->d[i] >= Lcapac[i]) {
-            Lcapac[i] = Lcapac[i] <= 2 ? 4 : Lcapac[i] * 2;
-            REALLOC(G->L[i], Lcapac[i]);
-          }
-          AddArc(G, i, j);
-        }
+        if (QueryAdj(Q, i, j)) AddArc(G, i, j);
       }
-    }
-    free(Lcapac);
-    for (int i = 0; i < Q->n; ++i) {
       REALLOC(G->L[i], G->d[i]);
     }
   }

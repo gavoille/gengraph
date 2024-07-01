@@ -1,4 +1,4 @@
-GenGraph v6.0 (juillet 2023) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.1 (juillet 2024) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 
@@ -1033,9 +1033,9 @@ OPTIONS
 
 ....     ``-op apex <n>``
 
-            Ajout de |n| sommets universels c-à-d connectés à tous les
-            sommets du graphe. Si n>0, les sommets ajoutés formeront une
-            clique, sinon ils seront disjoints.
+            Ajoute |n| sommets universels c-à-d connectés à tous les
+            sommets du graphe. Si n>0, les sommets ajoutés formeront
+            une clique, sinon ils seront disjoints.
 
             Si le graphe est orienté, les sommets ajoutés recevront des arcs
             entrants seulement. Si n>0, l'arc entre deux des sommets ajoutés
@@ -1043,6 +1043,12 @@ OPTIONS
 
             Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
             partir de 0 après un signe « + ».
+
+....     ``-op blow-up <r>``
+
+            Réalise le /'/blow-up/'/ de paramètre r. Il faut r≥0. Chaque
+            sommet est remplacé par un stable à r sommets, et chaque
+            arête par un biparti complet K,,r,r,,.
 
 ....     ``-op half``
 

@@ -102,6 +102,7 @@ int op_apex(query * Q)
   int n = Q->param.i[0];
 
   switch (Q->code) {
+
   case QUERY_INIT:
     if (opaux(Q) != 0) return 1;
     RET_n(subQ->n + abs(n));
@@ -152,6 +153,34 @@ int op_apex(query * Q)
       sprintf(Q->name, "+%d", Q->i - subQ->n);
       return 0;
     }
+
+  case QUERY_END:
+    return opaux(Q);
+  }
+
+  return 1;
+}
+
+
+int op_blowup(query * Q)
+{
+  query * subQ = Q->param.Q[0];
+  int r = Q->param.i[0];
+
+  switch (Q->code) {
+
+  case QUERY_INIT:
+    if (r < 0) RET_error(GGERR_INVALID_PARAMETER);
+    if (opaux(Q) != 0) return 1;
+    RET_n(subQ->n * r);
+
+  case QUERY_ADJ:
+    RET_a(QueryAdj(subQ, Q->i/r, Q->j/r));
+
+  case QUERY_NAME:
+    NameOrNumber(Q->name, subQ, Q->i/r);
+    sprintf(Q->name+strlen(Q->name), ".%i", Q->i%r);
+    return 0;
 
   case QUERY_END:
     return opaux(Q);

@@ -307,6 +307,10 @@ void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d)
 
 
 int NameOrNumber(string name, query * Q, int i)
+/*
+  Affecte à name soit Q->name s'il existe, soit l'entier i.
+  Modifie Q->i à i.
+*/
 {
   Q->i = i;
   if (QueryCall(Q, NAME) == 0) {

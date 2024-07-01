@@ -157,7 +157,7 @@ adjacency_t
   op_del_e, op_del_v, op_permute,
   op_half, op_transpose,
   op_linegraph, op_linegraph_root,
-  op_star, op_apex,
+  op_star, op_apex, op_blowup,
   op_accessible, op_maincc, group_op_cc,
   op_union, op_union_d, op_union_de;
 

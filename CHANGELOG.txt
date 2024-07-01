@@ -586,7 +586,7 @@ HISTORIQUE
         l'impression (vers PDF ou papier), avec les titres numérotés.
       • La complétion pour Bash est disponible.
 
-   v6.1, juin 2024 :
+   v6.1, juillet 2024 :
       • Nouveaux graphes : ''half-graph'', ''random-wl'', ''clique-wl''.
       • Nouvelle variante pour ''tree_part'' : ``-variant 2``.
       • Chaque requête a maintenant son propre générateur de nombres
@@ -595,7 +595,7 @@ HISTORIQUE
       • L'option ``-seed`` devient [[``-main-seed``]]. Ajout des options
         [[``-seed``]] et [[``-print-seeds``]].
       • Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],
-        [[``-op permute``]], [[``-op redirect``]].
+        [[``-op permute``]], [[``-op redirect``]], [[``-op blow-up``]].
       • Suppression des options ``-not``, ``-loop``, ``-dele``, ``-delv``,
         ``-permute`` et ``-redirect``, remplacées par les nouvelles
         opérations. Notez que le nouveau ``-op permute`` risque de
