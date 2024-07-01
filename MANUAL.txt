@@ -1003,8 +1003,9 @@ OPTIONS
             En mode non [[``-fast``]], certains graphes sont optimisés
             pour être parcourus dans l'ordre. Par conséquent,
             l'utilisation de cette option peut ralentir la génération
-            du graphe d'un facteur allant jusqu'à log(n) où n est le
-            nombre de sommets.
+            du graphe d'un facteur allant jusqu'à 2×log(n) où n est le
+            nombre de sommets. Utiliser ``[[-gen]] -fast`` permet
+            d'éviter ce ralentissement.
 
 ....     ``-op redirect <p>``
 

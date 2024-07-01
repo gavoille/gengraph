@@ -190,8 +190,6 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-gen") {
     MakeQueryLoaded(Q);
     Q->genMode = GENMODE_MATRIX;
-  } CASE_ARG("-genc") {
-    MakeQueryLoaded(Q);
 
   // Analyse
   } CASE_ARG("-print-prop") {

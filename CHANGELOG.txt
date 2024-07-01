@@ -225,7 +225,7 @@ HISTORIQUE
         [[``-vcolor pal <grad>``]].
       • Nouvelles options : ``[[-check]] ncc/connected``,
         ``[[-check routing]] scenario […] cluster``.
-      • Nouvelle variante de graphe : ''loadc <fichier>''.
+      • Nouvelle variante de graphe : ``loadc <fichier>``.
       • Nouveaux graphes : ''octahedron'', ''turan'', ''hexahedron'',
         ''tetrahedron'', ''deltohedron''=''trapezohedron'', ''antiprism'',
         ''flip'', ''associahedron'', ''shuffle''.
@@ -587,6 +587,7 @@ HISTORIQUE
       • La complétion pour Bash est disponible.
 
    v6.1, juin 2024 :
+      • Nouveaux graphes : ''half-graph'', ''random-wl'', ''clique-wl''.
       • Nouvelle variante pour ''tree_part'' : ``-variant 2``.
       • Chaque requête a maintenant son propre générateur de nombres
         aléatoires, de sorte à rendre la génération aléatoire plus stable
@@ -595,11 +596,6 @@ HISTORIQUE
         [[``-seed``]] et [[``-print-seeds``]].
       • Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],
         [[``-op permute``]], [[``-op redirect``]].
-      • Nouveaux graphes : ''half-graph'', ''random-wl'', ''clique-wl''.
-      • Suppression de ``-genc`` et ``loadc``, qui désormais n'apportent
-        plus rien par rapport au mode [[``-fast``]].
-      • Les formats ``matrix``, ``smatrix``, ``list`` et ``vertex``
-        ne requièrent plus que le graphe soit stocké en mémoire.
       • Suppression des options ``-not``, ``-loop``, ``-dele``, ``-delv``,
         ``-permute`` et ``-redirect``, remplacées par les nouvelles
         opérations. Notez que le nouveau ``-op permute`` risque de
@@ -607,3 +603,7 @@ HISTORIQUE
         redirect`` requiert que le graphe soit chargé en mémoire.
       • Les boucles sont désormais conservées par défaut même pour les
         graphes non orientés. Utiliser ``-op noloop`` pour les supprimer.
+      • Suppression de ``-genc`` et ``loadc``, qui désormais n'apportent
+        plus rien par rapport au mode [[``-fast``]].
+      • Les formats ``matrix``, ``smatrix``, ``list`` et ``vertex``
+        ne requièrent plus que le graphe soit stocké en mémoire.
