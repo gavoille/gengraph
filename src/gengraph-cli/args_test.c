@@ -168,37 +168,36 @@ void ParseTestArgs(void)
   #define PUT_TEST_CONFIG(test, ...) \
     PutTestConfig((TestConfig){ &qtest_##test, __VA_ARGS__ })
 
-  #define TEST_CONF_2(name, fct, confFields, ...) \
+  #define TEST_CONFIG(name, fct, confFields, ...) \
     CASE_ARG(#name) { \
       PUT_TEST_CONFIG(fct, va_args(confFields)); \
       qtest_t * test = &SETT.tests[SETT.curTest]; (void)test; \
       __VA_ARGS__ \
     }
-  #define TEST_CONF(name, ...) TEST_CONF_2(name, name, __VA_ARGS__)
   #define TESTS_HAS_IS(name) \
-    TEST_CONF_2(has-name, name, (PARAMS_GRAPH, .has = true)) \
-    TEST_CONF_2(is-name, name, (PARAMS_GRAPH, .has = false))
+    TEST_CONFIG(has-name, name, (PARAMS_GRAPH, .has = true)) \
+    TEST_CONFIG(is-name, name, (PARAMS_GRAPH, .has = false))
 
   if (false);
 
-  CASE_ARG("true") { // erreur si on utilise TEST_CONF() : « true » se transforme en « 1 » !
+  CASE_ARG("true") { // erreur si on utilise TEST_CONFIG() : « true » se transforme en « 1 » !
     PutTestConfig((TestConfig){ &qtest_true });
   }
-  TEST_CONF(not, (PARAMS_TESTS, 1))
-  TEST_CONF(and, (PARAMS_TESTS, 2))
-  TEST_CONF(or, (PARAMS_TESTS, 2))
-  TEST_CONF(xor, (PARAMS_TESTS, 2))
-  TEST_CONF(random, (), {
+  TEST_CONFIG("not", not, (PARAMS_TESTS, 1))
+  TEST_CONFIG("and", and, (PARAMS_TESTS, 2))
+  TEST_CONFIG("or", or, (PARAMS_TESTS, 2))
+  TEST_CONFIG("xor", xor, (PARAMS_TESTS, 2))
+  TEST_CONFIG("random", random, (), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
       NALLOCO(long, thresh, (long)(p * (UINT32_MAX + 1.) - 1.));
       ASSIGN_DATA(test, thresh, &free);
     })
-  TEST_CONF(prop, (PARAMS_INTSEL), {
+  TEST_CONFIG("prop", prop, (PARAMS_INTSEL), {
       NALLOCO(PropAndSel, data, { SETT.prop, SETT.tests[SETT.curTest].data });
       ASSIGN_DATA(test, data, &free_prop_and_sel);
     })
-  TEST_CONF_2(same-id, same_id, (), {
+  TEST_CONFIG("same-id", same_id, (), {
       TOP_GROUP_BOUNDS(firstQ, nbQ);
       NALLOC(int, data, nbQ + 1);
       data[0] = nbQ;
@@ -210,8 +209,8 @@ void ParseTestArgs(void)
       PopQStackGroup();
       ASSIGN_DATA(test, data, &free);
     })
-  TEST_CONF(iso, (PARAMS_GRAPH))
-  TEST_CONF(unique, (), {
+  TEST_CONFIG("iso", iso, (PARAMS_GRAPH))
+  TEST_CONFIG("unique", unique, (), {
       for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
         MakeQueryLoaded(QSTACK.stack[i]);
       }
@@ -219,32 +218,32 @@ void ParseTestArgs(void)
   TESTS_HAS_IS(minor)
   TESTS_HAS_IS(sub)
   TESTS_HAS_IS(isub)
-  TEST_CONF(deg, (PARAMS_INTSEL))
-  TEST_CONF(forest, (PARAMS_INTSEL))
-  TEST_CONF_2(is-forest, forest, (PARAMS_INTSEL_CONST, .sel = "t"))
-  TEST_CONF_2(is-tree, forest, (PARAMS_INTSEL_CONST, .sel = "1"))
+  TEST_CONFIG("deg", deg, (PARAMS_INTSEL))
+  TEST_CONFIG("forest", forest, (PARAMS_INTSEL))
+  TEST_CONFIG("is-forest", forest, (PARAMS_INTSEL_CONST, .sel = "t"))
+  TEST_CONFIG("is-tree", forest, (PARAMS_INTSEL_CONST, .sel = "1"))
   CASE_ARG("cycle") {
     PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "t");
     PUT_TEST_CONFIG(not, PARAMS_TESTS, 1);
     SETT.tests[SETT.curTest].name = ""; // pour que "cycle" ne soit affiché qu'une fois
   }
-  TEST_CONF_2(bipartite, prop, (PARAMS_INTSEL_CONST, .sel = "<3"), {
+  TEST_CONFIG("bipartite", prop, (PARAMS_INTSEL_CONST, .sel = "<3"), {
       int i = 0;
       while (strcmp(QPROPS[i].name, "gcolor") != 0) ++i;
       NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
       ASSIGN_DATA(test, data, &free_prop_and_sel);
     })
-  TEST_CONF_2(connected, prop, (PARAMS_INTSEL_CONST, .sel = "1"), {
+  TEST_CONFIG("connected", prop, (PARAMS_INTSEL_CONST, .sel = "1"), {
       int i = 0;
       while (strcmp(QPROPS[i].name, "cc") != 0) ++i;
       NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
       ASSIGN_DATA(test, data, &free_prop_and_sel);
     })
-  TEST_CONF(biconnected, ())
-  TEST_CONF(ps1, (PARAMS_INT, 0))
-  TEST_CONF_2(ps1b, ps1, (PARAMS_INT, 1))
-  TEST_CONF_2(ps1c, ps1, (PARAMS_INT, 2))
-  TEST_CONF_2(ps1x, ps1, (), {
+  TEST_CONFIG("biconnected", biconnected, ())
+  TEST_CONFIG("ps1", ps1, (PARAMS_INT, 0))
+  TEST_CONFIG("ps1b", ps1, (PARAMS_INT, 1))
+  TEST_CONFIG("ps1c", ps1, (PARAMS_INT, 2))
+  TEST_CONFIG("ps1x", ps1, (), {
       int n;
       NextArg("n", "%d", &n);
       if (n < 0) {
@@ -262,7 +261,7 @@ void ParseTestArgs(void)
       }
       ASSIGN_DATA(test, data, &free);
     })
-  TEST_CONF(tw2, ())
+  TEST_CONFIG("tw2", tw2, ())
 
   else {
     int i = 0;

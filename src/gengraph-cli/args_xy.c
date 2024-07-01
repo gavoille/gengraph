@@ -73,7 +73,7 @@ void ParseXYArgs(query * Q)
     - params = liste de paramètres (voir PARAM() ci-dessus)
     - ... = instructions supplémentaires
   */
-  #define XY_CONF(name, type, params, ...) \
+  #define XY_CONFIG(name, type, params, ...) \
     CASE_ARG(#name) { \
       XYConfig conf = { \
         (int[1]){ type }[0], \
@@ -85,22 +85,22 @@ void ParseXYArgs(query * Q)
 
   if (false);
 
-  XY_CONF(unif, XY_UNIF, ())
-  XY_CONF(load, XY_FILE, (PARAM(file, "fichier")))
-  XY_CONF(noise, , (PARAM(noise.r, "r"), PARAM(noise.p, "p")))
-  XY_CONF(box, , (PARAM(bbox.xMax, "w"), PARAM(bbox.yMax, "h")), {
+  XY_CONFIG(unif, XY_UNIF, ())
+  XY_CONFIG(load, XY_FILE, (PARAM(file, "fichier")))
+  XY_CONFIG(noise, , (PARAM(noise.r, "r"), PARAM(noise.p, "p")))
+  XY_CONFIG(box, , (PARAM(bbox.xMax, "w"), PARAM(bbox.yMax, "h")), {
       Q->xy->customBox = true;
     })
-  XY_CONF(seed, XY_SEED, (PARAM(seed.k, "k"), PARAM(power, "p")), {
+  XY_CONFIG(seed, XY_SEED, (PARAM(seed.k, "k"), PARAM(power, "p")), {
       if (Q->xy->seed.k <= 0) {
         FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "k", GetCurInstrStr().s, Q->xy->seed.k);
       }
     })
-  XY_CONF(hyper, XY_HYPER, (PARAM(power, "p")))
-  XY_CONF(round, , (PARAM(round, "p")), {
+  XY_CONFIG(hyper, XY_HYPER, (PARAM(power, "p")))
+  XY_CONFIG(round, , (PARAM(round, "p")), {
       Q->xy->round = min(Q->xy->round, DBL_DIG);
     })
-  XY_CONF(mesh, XY_MESH, (PARAM(mesh.w, "w"), PARAM(mesh.h, "h")), {
+  XY_CONFIG(mesh, XY_MESH, (PARAM(mesh.w, "w"), PARAM(mesh.h, "h")), {
       if (Q->xy->mesh.w <= 0) {
         FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "w", GetCurInstrStr().s, Q->xy->mesh.w);
       } else if (Q->xy->mesh.h <= 0) {
@@ -108,13 +108,13 @@ void ParseXYArgs(query * Q)
       }
       Q->xy->round = 0; // à priori coordonnées entières dans ce cas
     })
-  XY_CONF(ratio, , (PARAM(ratio, "r")), {
+  XY_CONFIG(ratio, , (PARAM(ratio, "r")), {
       if (Q->xy->ratio <= 0.) {
         FatalError(GGERR_FLOAT_NEGATIVE_OR_ZERO, "r", GetCurInstrStr().s, Q->xy->ratio);
       }
     })
-  XY_CONF(polygon, XY_RPOLY, (PARAM(poly, "p")))
-  XY_CONF(surface, XY_RPOLY, (), {
+  XY_CONFIG(polygon, XY_RPOLY, (PARAM(poly, "p")))
+  XY_CONFIG(surface, XY_RPOLY, (), {
       cstring sig = NextArg("s"); // sig = signature
       Q->xy->ratio = 1.;
       cstring const aliases[][2] = {
@@ -142,15 +142,15 @@ void ParseXYArgs(query * Q)
       Q->xy->poly = 2 * g; // nombre de côtés du polygone = genre
       Q->xy->ratio = 1.; // polygone régulier
     })
-  XY_CONF(permutation, XY_PERM, (), {
+  XY_CONFIG(permutation, XY_PERM, (), {
       Q->xy->round = 0; // à priori coordonnées entières dans ce cas
     })
-  XY_CONF(circle, XY_CIRCLE, ())
-  XY_CONF(cycle, XY_CYCLE, ())
-  XY_CONF(disk, XY_DISK, ())
-  XY_CONF(convex, XY_CONVEX, ())
-  XY_CONF(convex2, XY_CONVEX2, ())
-  XY_CONF(unique, , (), { Q->xy->unique = true; })
+  XY_CONFIG(circle, XY_CIRCLE, ())
+  XY_CONFIG(cycle, XY_CYCLE, ())
+  XY_CONFIG(disk, XY_DISK, ())
+  XY_CONFIG(convex, XY_CONVEX, ())
+  XY_CONFIG(convex2, XY_CONVEX2, ())
+  XY_CONFIG(unique, , (), { Q->xy->unique = true; })
   CASE_ARG("none") {
     free(Q->xy), Q->xy = NULL;
   }

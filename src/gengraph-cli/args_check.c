@@ -123,7 +123,7 @@ void ParseCheckArgs(void)
 
   CheckHelp(1);
 
-  #define CHECK_CONF(names, mode, confFields, ...) \
+  #define CHECK_CONFIG(names, mode, confFields, ...) \
     CASE_ARG_IN(va_args(names)) { \
       PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }); \
       __VA_ARGS__ \
@@ -132,38 +132,38 @@ void ParseCheckArgs(void)
   if (false);
 
   // pas de paramètre
-  CHECK_CONF(("info"), INFO, (), {
+  CHECK_CONFIG(("info"), INFO, (), {
       TopChrono(0);
     })
-  CHECK_CONF(("deg", "edge", "edges"), DEG, ())
-  CHECK_CONF(("degenerate"), DEGENERATE, ())
-  CHECK_CONF(("gcolor"), GCOLOR, ())
-  CHECK_CONF(("ps1"), PS1, ())
-  CHECK_CONF(("ps1b"), PS1b, ())
-  CHECK_CONF(("ps1c"), PS1c, ())
-  CHECK_CONF(("twdeg"), TWDEG, ())
-  CHECK_CONF(("tw"), TW, ())
-  CHECK_CONF(("stretch"), STRETCH, ())
-  CHECK_CONF(("ncc", "connected"), NCC, ())
-  CHECK_CONF(("volm"), VOLM, ())
-  CHECK_CONF(("clique"), CLIQUE, ())
+  CHECK_CONFIG(("deg", "edge", "edges"), DEG, ())
+  CHECK_CONFIG(("degenerate"), DEGENERATE, ())
+  CHECK_CONFIG(("gcolor"), GCOLOR, ())
+  CHECK_CONFIG(("ps1"), PS1, ())
+  CHECK_CONFIG(("ps1b"), PS1b, ())
+  CHECK_CONFIG(("ps1c"), PS1c, ())
+  CHECK_CONFIG(("twdeg"), TWDEG, ())
+  CHECK_CONFIG(("tw"), TW, ())
+  CHECK_CONFIG(("stretch"), STRETCH, ())
+  CHECK_CONFIG(("ncc", "connected"), NCC, ())
+  CHECK_CONFIG(("volm"), VOLM, ())
+  CHECK_CONFIG(("clique"), CLIQUE, ())
   // 1 entier en paramètre
-  CHECK_CONF(("bfs"), BFS, (1))
-  CHECK_CONF(("dfs"), DFS, (1))
-  CHECK_CONF(("bellman"), BELLMAN, (1))
-  CHECK_CONF(("kcolor"), KCOLOR, (1))
-  CHECK_CONF(("kcolorsat"), KCOLORSAT, (1))
-  CHECK_CONF(("kindepsat"), KINDEPSAT, (1))
-  CHECK_CONF(("ball"), BALL, (1))
+  CHECK_CONFIG(("bfs"), BFS, (1))
+  CHECK_CONFIG(("dfs"), DFS, (1))
+  CHECK_CONFIG(("bellman"), BELLMAN, (1))
+  CHECK_CONFIG(("kcolor"), KCOLOR, (1))
+  CHECK_CONFIG(("kcolorsat"), KCOLORSAT, (1))
+  CHECK_CONFIG(("kindepsat"), KINDEPSAT, (1))
+  CHECK_CONFIG(("ball"), BALL, (1))
   // 2 entiers
-  CHECK_CONF(("paths"), PATHS, (2))
+  CHECK_CONFIG(("paths"), PATHS, (2))
   // 1 graphe en paramètre
-  CHECK_CONF(("iso"), ISO, (0, 1))
-  CHECK_CONF(("sub", "span"), SUB, (0, 1))
-  CHECK_CONF(("isub"), ISUB, (0, 1))
-  CHECK_CONF(("minor"), MINOR, (0, 1))
+  CHECK_CONFIG(("iso"), ISO, (0, 1))
+  CHECK_CONFIG(("sub", "span"), SUB, (0, 1))
+  CHECK_CONFIG(("isub"), ISUB, (0, 1))
+  CHECK_CONFIG(("minor"), MINOR, (0, 1))
   // cas particuliers
-  CHECK_CONF(("ps1x"), PS1x, (1), {
+  CHECK_CONFIG(("ps1x"), PS1x, (1), {
       if (CHECK.param.i[0] < 0) {
         FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "n");
       }
@@ -173,7 +173,7 @@ void ParseCheckArgs(void)
         NextArg("v_i", "%d", &CHECK.param.i[2 * k]);
       }
     })
-  CHECK_CONF(("routing"), RS, (), {
+  CHECK_CONFIG(("routing"), RS, (), {
       ParseRoutingArgs();
     })
 
