@@ -175,9 +175,26 @@ int op_blowup(query * Q)
   case QUERY_ADJ:
     RET_a(QueryAdj(subQ, Q->i / r, Q->j / r));
 
+  case QUERY_GRAPH:
+    if (opaux(Q) != 0) return 1;
+    Q->G = new_graph(Q->n);
+    Q->G->sym = subQ->G->sym;
+    for (int i = 0; i < Q->n; ++i) {
+      int subI = i / r;
+      Q->G->d[i] = subQ->G->d[subI] * r;
+      ALLOC(Q->G->L[i], Q->G->d[i]);
+      for (int subA = 0; subA < subQ->G->d[subI]; ++subA) {
+        int a = subA * r, j = subQ->G->L[subI][subA] * r;
+        for (int k = 0; k < r; ++k) {
+          Q->G->L[i][a + k] = j + k;
+        }
+      }
+    }
+    return 0;
+
   case QUERY_NAME:
     NameOrNumber(Q->name, subQ, Q->i / r);
-    sprintf(Q->name+strlen(Q->name), ".%i", Q->i % r);
+    sprintf(Q->name + strlen(Q->name), ".%i", Q->i % r);
     return 0;
 
   case QUERY_END:
