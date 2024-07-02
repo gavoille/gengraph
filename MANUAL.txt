@@ -169,7 +169,7 @@ DESCRIPTION
         s'appliquent au graphe au sommet de la pile, tandis que celles de
         la section [[GROUPES DE REQUÊTES]] s'appliquent au groupe de
         graphes au sommet de la pile (par défaut toute la pile) ;
-      • les options de la section [[RÉGLAGES COMMUNS]] plus bas
+      • les options de la section [[RÉGLAGES GLOBAUX]] plus bas
         affectent les générations de graphes suivantes, et sont
         écrasées par une nouvelle occurrence de la même option ;
       • si la pile de requêtes n'est pas vide à la fin du programme,
@@ -1727,7 +1727,7 @@ OPTIONS
                L'algorithme de routage de u à v consiste simplement à
                router dans l'arbre de L qui minimise la distance de u à v.
 
-   RÉGLAGES COMMUNS
+   RÉGLAGES GLOBAUX
 
       Ces options ne touchent pas à la pile de requêtes. La plupart
       servent à paramétrer le comportement des options s'appliquant aux
@@ -1773,7 +1773,9 @@ OPTIONS
          Pour les formats simple et DOT, le nombre d'arêtes (et les
          degrés min et max) n'est pas déterminé avant l'affichage du
          graphe. Pour cette raison, ces nombres ne sont affichés qu'après
-         le graphe. Pour n'avoir que le préambule, utiliser ``-header``
+         le graphe. Avec [[``-check``]], ils ne sont même pas affichés.
+
+         Pour n'avoir que le préambule, utiliser ``-header``
          avec l'option ``[[-format]] no``. Voir aussi [[``-check
          info``]].
 
@@ -1975,17 +1977,17 @@ OPTIONS
 
          Ex : gengraph … **[[-test order]] '5,7-13,>100'** -filter
               gengraph … **-test order 5-10** -filter @1 \
-                -prop order -print-prop **-test true** -while 1
-              gengraph … **-test id 5,7** -filter
+                -prop order -print-prop [[-discard]] **-test true** -while 1
+              gengraph … **-test cc %2=1** -filter
 
          Le premier exemple conserve les graphes ayant un ordre n
          vérifiant soit n=5, soit 7 ≤ n ≤ 13, soit n>100. Le deuxième
          exemple affiche le nombre de sommets des graphes ayant entre 5
          et 10 sommets. Le dernier exemple ne conserve que les graphes
-         d'identifiant 5 ou 7. Notez que les symboles ``<`` et ``>``
-         doivent être échappés (par exemple avec des guillemets comme
-         dans ``'>14'``) avec les interpréteurs de commandes les plus
-         courants.
+         ayant un nombre impair de composantes connexes. Notez que les
+         symboles ``<`` et ``>`` doivent être échappés (par exemple avec
+         des guillemets comme dans ``'>14'``) avec les interpréteurs de
+         commandes les plus courants.
 
          Il est possible de combiner plusieurs tests en notation
          polonaise inversée, à l'aide de [[``-test and``]] par exemple.
@@ -2283,7 +2285,7 @@ OPTIONS
 
 ....     ``-vcolor none``
 
-            Annule les options ``-vcolor`` précédentes.
+            Met fin à l'effet des options ``-vcolor`` précédentes.
 
 ....     ``-vcolor deg[r]``
 
