@@ -24,7 +24,7 @@ static void ParseArgs_Option(void)
     } CASE_ARG("-check") {
       ParseCheckArgs();
       if (hasGraph) {
-        Check(QSTACK.stack[QSTACK.cur]);
+        if (CHECK.mode != CHECK_NONE) Check(QSTACK.stack[QSTACK.cur]);
         --QSTACK.cur;
       }
     } else if (ParseStackOptions() || ParseOutputOptions()) {
@@ -102,7 +102,7 @@ void ParseArgs(int begin, int end)
   for (ARGS.argi = begin; ARGS.argi < end; ++ARGS.argi) {
     ARGS.cur = ARGS.argv[ARGS.argi];
     CheckHelp(0);
-    if (strcmp(ARGS.cur, "-op") == 0) { // opération paresseuse
+    if (strcmp(ARGS.cur, "-op") == 0) { // opération
       UseQuery(ParseOperationArgs(), true);
     } else if (strchr("-?", ARGS.cur[0]) != NULL) { // option
       ParseArgs_Option();

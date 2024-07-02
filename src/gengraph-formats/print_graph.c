@@ -2,7 +2,7 @@
 #include <gengraph/algos/algos.h>
 
 
-// FONCTIONS OBSOLÈTES
+// FONCTIONS DE TEST (éventuellement à supprimer)
 
 
 void PrintGraphList(graph const* G)

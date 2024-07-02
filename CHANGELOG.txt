@@ -492,21 +492,22 @@ HISTORIQUE
         et [[``-prop``]]. Elle ne permet plus d'afficher les valeurs, ce qui
         est maintenant le rôle de l'option [[``-print-prop``]].
       • [[``-variant <v>``]] n'affecte plus que les graphes et les opérations.
-        Pour les algorithmes, il faut utiliser l'écritures ``-check variant <v>``.
-      • Les options ``-check`` qui prenaient un fichier de graphe en
+        Pour les algorithmes, il faut utiliser l'écriture ``-check variant <v>``.
+      • Les options [[``-check``]] qui prenaient un fichier de graphe en
         paramètre (``-check iso/sub/isub/minor``) tirent maintenant ce
         dernier de la pile.
       • ``-check radius/diameter/girth`` deviennent des synonymes de la
         combinaison ``-prop ... -print-prop -output -`` équivalente.
       • Nouveaux algorithmes : [[``-check clique``]], [[``-prop clique``]].
       • Les « intervalles » de ``-test`` sont maintenant appelés
-        « sélecteurs ». Les nouveaux codes ``%x`` et ``%x=y`` ont été ajoutés.
+        « sélecteurs ». Les nouveaux codes ``<=x``, ``>=x``, ``%x`` et
+        ``%x=y`` ont été ajoutés.
 
       Opérations :
       • L'option [[``-op``]] permet de placer des opérations sur la pile de
         requêtes.
       • [[``-op simplify``]], [[``-op maincc``]], [[``-op subdiv``]] et
-        [[``-op prune``]] supplantent les options de [[``-check``]] du même nom
+        [[``-op prune``]] supplantent les options de ``-check`` du même nom
         pour plus de fonctionnalités.
       • Nouvelles opérations : [[``-op accessible``]], [[``-op apex``]],
         [[``-op cc+``]], [[``-op del-e``]], [[``-op del-v``]], [[``-op half``]],
@@ -605,5 +606,6 @@ HISTORIQUE
         graphes non orientés. Utiliser ``-op noloop`` pour les supprimer.
       • Suppression de ``-genc`` et ``loadc``, qui désormais n'apportent
         plus rien par rapport au mode [[``-fast``]].
+      • Les options [[``-check``]] n'affichent plus le graphe.
       • Les formats ``matrix``, ``smatrix``, ``list`` et ``vertex``
         ne requièrent plus que le graphe soit stocké en mémoire.

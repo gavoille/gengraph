@@ -193,6 +193,7 @@ void ParseCheckArgs(void)
         }
         printf("%s: %d\n", prop.name, prop.prop(Q));
       }
+      CHECK.mode = CHECK_NONE;
 
     } else { // aucune correspondance trouvée
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);

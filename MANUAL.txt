@@ -1251,12 +1251,12 @@ OPTIONS
          et l'algorithme est appliqué sur le graphe qui se trouvait en
          dessous.
 
-         Certaines options ``-check`` font redondance avec la
-         combinaison ``[[-prop]] ... [[-print-prop]]``, mais affichent
-         davantage d'informations, par exemple le nombre de tests
-         effectués. Aussi, lorsqu'il n'y a pas d'option ``-check`` de
-         même nom, ``-check <propriété>`` est un alias pour ``-prop
-         <propriété> -print-prop -output -``, afin de conserver certaines
+         Certaines options ``-check <propriété>`` font redondance avec la
+         combinaison ``[[-prop]] <propriété> [[-print-prop]]``, mais
+         affichent davantage d'informations, par exemple le nombre de
+         tests effectués. Aussi, lorsqu'il n'y a pas d'option ``-check``
+         de même nom, ``-check <propriété>`` est un alias pour ``-prop
+         <propriété> -print-prop -discard``, afin de conserver certaines
          options ``-check`` datant d'avant GenGraph v6.0.
 
 ....     ``-check info``
