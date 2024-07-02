@@ -448,7 +448,7 @@ HISTORIQUE
       • Ajout du synonyme ``-check span`` pour [[``-check sub``]].
       • Ajout de l'aide pour [[``-check isub``]].
 
-   v6.0, juin 2023 :
+   v6.0, avril 2024 :
       Cette version est le fruit du travail conséquent d'un étudiant en
       stage (Sylvain Chiron). Elle apporte une innovation majeure : le
       traitement des graphes en notation polonaise inversée. Une seule
