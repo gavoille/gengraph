@@ -1,6 +1,5 @@
 #include <clih/clih.h>
 
-#include <ctype.h>
 #include <stdlib.h>
 
 
