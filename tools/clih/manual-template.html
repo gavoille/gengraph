@@ -370,7 +370,7 @@
           item.classList.add('hasChild');
         }
       }
-      for (const item of document.querySelectorAll('.toc li li.hasChild')) {
+      for (const item of document.querySelectorAll('.toc li li.hasChild, .toc li:last-child')) {
         item.classList.add('collapsed');
       }
 

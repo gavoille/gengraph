@@ -31,6 +31,26 @@ static Clih_ParserBuf genHtmlId(char const * text)
   return escapeHtml(buf2.s);
 }
 
+static void removeHistoryHeadingColon(char * line)
+{
+  char * endingColon = strstr(line, " :\n");
+  if (endingColon == NULL) {
+    endingColon = strstr(line, ":\n");
+  }
+  if (endingColon == NULL) {
+    trimLineFeed(line);
+  } else {
+    *endingColon = '\0';
+  }
+}
+
+static Clih_ParserBuf genHistoryHtmlId(char const * text)
+{
+    Clih_ParserBuf strippedLine = replaceAll(text, &rmDelimsData), idPart = {};
+    sscanf(strippedLine.s, "%[^,;: \t]", idPart.s);
+    return genHtmlId(idPart.s);
+}
+
 static Clih_ParserBuf formatQuery(char const * text)
 {
   Clih_ParserBuf buf, word, id;
@@ -270,8 +290,16 @@ static void printToc(FILE * manual, FILE * history)
   printf("%*s</li>\n", indent);
   if (fgets(line.s, CLIH_BUF_LEN, history) != NULL) {
     trimLineFeed(line.s);
-    printf("%*s<li\n%*s  ><a href=\"#%s\">%s</a>\n%*s</li>\n",
+    printf("%*s<li\n%*s  ><a href=\"#%s\">%s</a>\n%*s  <ul>\n",
       indent, indent, genHtmlId(line.s).s, escapeHtml(line.s).s, indent);
+    while (fgets(line.s, CLIH_BUF_LEN, history) != NULL) {
+      if (getHeadingLevel(line.s) == 2) {
+        removeHistoryHeadingColon(line.s);
+        char * heading = line.s + headingPrefixesLen[2];
+        printf("%*s    <li><a href=\"#%s\">%s</a></li>\n", indent, genHistoryHtmlId(heading).s, htmlFormat(heading).s);
+      }
+    }
+    printf("%*s  </ul>\n%*s</li>\n", indent, indent);
   }
   printf("      </ul>\n    </nav>\n");
   #undef indent
@@ -314,18 +342,8 @@ static void printHtmlHistory(FILE * history)
   while (fgets(line.s, CLIH_BUF_LEN, history) != NULL) {
     int indent = strspn(line.s, " ");
     if (indent == headingPrefixesLen[2] && isNonPrefix(line.s[headingPrefixesLen[2]])) {
-      char * endingColon = strstr(line.s, " :\n");
-      if (endingColon == NULL) {
-        endingColon = strstr(line.s, ":\n");
-      }
-      if (endingColon == NULL) {
-        trimLineFeed(line.s);
-      } else {
-        *endingColon = '\0';
-      }
-      Clih_ParserBuf strippedLine = replaceAll(line.s + indent, &rmDelimsData), idPart = {};
-      sscanf(strippedLine.s, "%[^,;: \t]", idPart.s);
-      printf("    <h3 id=\"%s\">%s</h3>\n", genHtmlId(idPart.s).s, htmlFormat(line.s + indent).s);
+      removeHistoryHeadingColon(line.s);
+      printf("    <h3 id=\"%s\">%s</h3>\n", genHistoryHtmlId(line.s + indent).s, htmlFormat(line.s + indent).s);
     } else if (checkAndPrintPre(history, indent, line.s)) {
     } else if (checkAndPrintList(history, indent, line.s)) {
     } else if (line.s[indent] != '\n' && line.s[indent] != '\0') {
