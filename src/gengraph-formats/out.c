@@ -150,7 +150,7 @@ static void OutputGroup_Callback(FILE * file, query_group_t * QG)
 */
 {
   if (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML) {
-    FatalError(GGERR_INVALID_FORMAT_FOR_OPTION, "-output-union-d");
+    FatalError(GGERR_INVALID_FORMAT_FOR_OPTION, "-output-group");
   }
   bool usedIds[QG->n];
   memset(usedIds, 0, sizeof(usedIds));

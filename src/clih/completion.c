@@ -1,22 +1,27 @@
 #include "parsing.h"
 
 
-void Clih_printCompletion(FILE * manual, char const * cmd)
+#define MAX_NB_LEVELS 10
+
+
+static char cmdArgsBufs[MAX_NB_LEVELS][1024];
+static char const * cmdArgs[MAX_NB_LEVELS];
+static int nbReadArgs = 0, posInArg = 0;
+static bool skipArg = false;
+
+
+static void parseArgs(char const * cmd)
 {
-  int const maxNbLevels = 10;
-  char cmdArgsBufs[maxNbLevels][strlen(cmd) + 1];
-  int nbReadArgs = 0, posInArg = 0;
   char prevCrt = ' ', delim = ' ';
-  bool skipArg = false;
   for (int pos = 0; cmd[pos] != '\0'; ++pos) {
     char crt = cmd[pos];
     if (prevCrt == '\\' && delim != '\'' && (delim != '"' || strchr("\\\"$`", crt) != NULL)) {
-      cmdArgsBufs[nbReadArgs % maxNbLevels][posInArg - 1] = crt;
+      cmdArgsBufs[nbReadArgs % MAX_NB_LEVELS][posInArg - 1] = crt;
     } else if (delim == '\'' || delim == '"') {
       if (crt == delim) {
         delim = ' ';
       } else {
-        cmdArgsBufs[nbReadArgs % maxNbLevels][posInArg] = crt;
+        cmdArgsBufs[nbReadArgs % MAX_NB_LEVELS][posInArg] = crt;
         ++posInArg;
       }
     } else if (crt == '\'' || crt == '"') {
@@ -37,31 +42,35 @@ void Clih_printCompletion(FILE * manual, char const * cmd)
       if (skipArg) {
         posInArg = 0;
       } else if (posInArg > 0 || !isspace(prevCrt)) {
-        cmdArgsBufs[nbReadArgs % maxNbLevels][posInArg] = '\0';
+        cmdArgsBufs[nbReadArgs % MAX_NB_LEVELS][posInArg] = '\0';
         ++nbReadArgs;
         posInArg = 0;
       }
     } else {
-      cmdArgsBufs[nbReadArgs % maxNbLevels][posInArg] = crt;
+      cmdArgsBufs[nbReadArgs % MAX_NB_LEVELS][posInArg] = crt;
       ++posInArg;
     }
     prevCrt = crt;
   }
-  cmdArgsBufs[nbReadArgs % maxNbLevels][posInArg] = '\0';
-  char const * cmdArgs[maxNbLevels];
-  for (int wordNum = 0; wordNum < maxNbLevels; ++wordNum) {
-    cmdArgs[wordNum] = nbReadArgs - wordNum < 1 ? "" : cmdArgsBufs[(nbReadArgs - wordNum) % maxNbLevels];
+  cmdArgsBufs[nbReadArgs % MAX_NB_LEVELS][posInArg] = '\0';
+  for (int wordNum = 0; wordNum < MAX_NB_LEVELS; ++wordNum) {
+    cmdArgs[wordNum] = nbReadArgs - wordNum < 1 ? "" : cmdArgsBufs[(nbReadArgs - wordNum) % MAX_NB_LEVELS];
   }
+}
+
+
+static void searchInManual(FILE * manual)
+{
   if (skipArg) {
     // Probablement une redirection de descripteur de fichier
-    printf("- %.*s\n", posInArg, cmdArgsBufs[nbReadArgs % maxNbLevels]);
+    printf("- %.*s\n", posInArg, cmdArgsBufs[nbReadArgs % MAX_NB_LEVELS]);
     return;
   }
 
   Clih_ParserBuf line;
   bool done = false;
   Clih_ParserBuf foundVar = { "" };
-  for (int depth = (nbReadArgs < maxNbLevels ? nbReadArgs : maxNbLevels) - 1; !done && depth >= 0; --depth) {
+  for (int depth = (nbReadArgs < MAX_NB_LEVELS ? nbReadArgs : MAX_NB_LEVELS) - 1; !done && depth >= 0; --depth) {
     rewind(manual);
     while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
       int headingLevel = getHeadingLevel(line.s);
@@ -120,4 +129,11 @@ void Clih_printCompletion(FILE * manual, char const * cmd)
   if (has_prefix("?", cmdArgs[0])) {
     printf("?\n");
   }
+}
+
+
+void Clih_printCompletion(FILE * manual, char const * cmd)
+{
+  parseArgs(cmd);
+  searchInManual(manual);
 }
