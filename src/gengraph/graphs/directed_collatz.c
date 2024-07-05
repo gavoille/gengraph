@@ -6,8 +6,8 @@ int collatz(query* Q)
   Graphe orienté contenant éventuellement des boucles.
 
   Entrées:
-   param[0]=2k+1, k>=1
-   param[1]=n, n<>0
+   param[0]=n, n<>0
+   param[1]=2k, k>=1
    param[2+2i]=a_i, i=0..k-1
    param[3+2i]=b_i, i=0..k-1
 
@@ -60,10 +60,10 @@ int collatz(query* Q)
   }
 
   case QUERY_INIT:{
-    int u=Q->param.i[0]; // il faut u impair >= 3
-    if((u<3)||((u&1)==0)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
+    int u=Q->param.i[1];
+    if((u<2)||(u%2!=0)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     int const k=(u>>1); // k=nombre de paramètres a_i,b_i
-    int n=Q->param.i[1],b=(n>=0),i,t,tmax,s,w,m;
+    int n=Q->param.i[0],b=(n>=0),i,t,tmax,s,w,m;
     if(n==0) RET_n(0); // graphe vide
 
     // b = 1 ssi mode "volume", 0 si mode "intervalle"

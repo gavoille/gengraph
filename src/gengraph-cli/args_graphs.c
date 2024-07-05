@@ -468,7 +468,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("rectree"), rectree, (PARAMS_USERINTS, I_USER("h")))
   GRAPH_CONFIG(("rpartite"), rpartite, (PARAMS_USERINTS))
   GRAPH_CONFIG(("aqua"), aqua, (PARAMS_USERINTS, .directed = true))
-  GRAPH_CONFIG(("collatz"), collatz, (PARAMS_USERINTS, .directed = true))
+  GRAPH_CONFIG(("collatz"), collatz, (PARAMS_USERINTS, I_USER("n"), .directed = true))
     // Hypercube
   GRAPH_CONFIG(("hypercube"), grid, (PARAMS_HYPERCUBE))
   GRAPH_CONFIG(("clebsch"), clebsch, (PARAMS_HYPERCUBE))
@@ -572,10 +572,10 @@ query * ParseGraphArgs(void)
     })
   GRAPH_CONFIG(("cubic"), fdrg, (I_PARAMS(2, 3), I_USER("n"), 1))
   GRAPH_CONFIG(("regular"), fdrg, (I_PARAMS(2), I_USER("n", "d"), 1))
-  GRAPH_CONFIG(("syracuse"), collatz, (I_PARAMS(5, 1, 0, 3, 1), I_USER("n"), 1, .directed = true))
+  GRAPH_CONFIG(("syracuse"), collatz, (I_PARAMS(4, 1, 0, 3, 1), I_USER("n"), .directed = true))
     // Kakutami
-  GRAPH_CONFIG(("kakutami_3x+1"), collatz, (I_PARAMS(5, 1, 0, 6, 2), I_USER("n"), 1, .directed = true))
-  GRAPH_CONFIG(("kakutami_5x+1"), collatz, (I_PARAMS(13,
+  GRAPH_CONFIG(("kakutami_3x+1"), collatz, (I_PARAMS(4, 1, 0, 6, 2), I_USER("n"), .directed = true))
+  GRAPH_CONFIG(("kakutami_5x+1"), collatz, (I_PARAMS(12,
       //       mod6  relation
        3, 0, //  0    div2
       30, 6, //  1    5x+1
@@ -583,8 +583,8 @@ query * ParseGraphArgs(void)
        2, 0, //  3    div3
        3, 0, //  4    div2
       30, 6, //  5    5x+1
-    ), I_USER("n"), 1, .directed = true))
-  GRAPH_CONFIG(("kakutami_7x+1"), collatz, (I_PARAMS(61,
+    ), I_USER("n"), .directed = true))
+  GRAPH_CONFIG(("kakutami_7x+1"), collatz, (I_PARAMS(60,
       //         mod30  relation
        15,  0, //  0     div2
       210, 30, //  1     7x+1
@@ -616,8 +616,8 @@ query * ParseGraphArgs(void)
        10,  0, // 27     div3
        15,  0, // 28     div2
       210, 30, // 29     7x+1
-    ), I_USER("n"), 1, .directed = true))
-  GRAPH_CONFIG(("farkas"), collatz, (I_PARAMS(25,
+    ), I_USER("n"), .directed = true))
+  GRAPH_CONFIG(("farkas"), collatz, (I_PARAMS(24,
       //       mod12 relation
        6, 0, //  0    div2
        6, 6, //  1    (x+1)/2
@@ -631,7 +631,7 @@ query * ParseGraphArgs(void)
        4, 0, //  9    div3
        6, 0, // 10    div2
       18, 6, // 11    (3x+1)/2
-    ), I_USER("n"), 1, .directed = true))
+    ), I_USER("n"), .directed = true))
     // 1 paramètre utilisateur
   GRAPH_CONFIG(("tree"), arboricity, (I_PARAMS(1), I_USER("n")))
   GRAPH_CONFIG(("rbinary"), rarytree, (I_PARAMS(2, 0), I_USER("n")))
