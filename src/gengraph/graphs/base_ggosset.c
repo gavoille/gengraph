@@ -56,12 +56,12 @@ int ggosset(query* Q)
     int (*rep)[d]=optim->rep;
     // calcule le produit scalaire de rep[i] et rep[j]
     for(p=t=0;t<d;t++) p += rep[Q->i][t]*rep[Q->j][t];
-    RET_a( (p==Q->param.i[1]) );
+    RET_a( (p==Q->param.i[0]) );
   }
 
   case QUERY_INIT:{
-    if(Q->param.i[0]%2!=1) FatalError(GGERR_INVALID_PARAMETER);
-    int const k=Q->param.i[0]>>1;
+    if(Q->param.i[1]%2!=0) FatalError(GGERR_INVALID_PARAMETER);
+    int const k=Q->param.i[1]>>1;
     if(k<=0) RET_n(0);
 
     // calcule d=∑_i d_i pour accélérer l'adjacence
@@ -156,7 +156,7 @@ int ggosset(query* Q)
 
 int schlafli(query* Q)
 /*
-  Utilise ggosset() et modifie Q->param.i[].
+  Utilise ggosset() et modifie se représentation rep.
 
   Sous-graphe induit par le voisinage d'un sommet du graphe de Gosset
   qui a deux fois plus de sommets. Les voisins V du sommet 0 de

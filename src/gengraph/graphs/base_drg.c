@@ -197,7 +197,6 @@ int bdrg(query* Q)
     }
     free(T);
     GraphRealloc(Q->G,Q->G->d);
-    return 0;
   }
 
   return loaded(Q);

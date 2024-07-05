@@ -317,7 +317,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("bull"), bull, ())
   GRAPH_CONFIG(("harborth"), harborth, ())
   GRAPH_CONFIG(("doily"), doily, ())
-  GRAPH_CONFIG(("schlafli"), schlafli, (I_PARAMS(5, 8, 2, 3, 6, -1)))
+  GRAPH_CONFIG(("schlafli"), schlafli, (I_PARAMS(8, 4, 2, 3, 6, -1)))
   /*GRAPH_CONFIG(("ngon2"), ngon2, (.pos = true), {
       Q->param.s = strdup(NextArg("s"));
       int t = strlen(Q->param.s) / 2 + 1;
@@ -458,18 +458,18 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("chess"), chess, (I_USER("p", "q", "x", "y")))
     // 5
   GRAPH_CONFIG(("unok"), unok, (I_USER("n", "p", "q", "k_p", "k_q"), .pos = true))
-    // Grilles
+    // Liste
   GRAPH_CONFIG(("grid"), grid, (PARAMS_USERINTS))
   GRAPH_CONFIG(("ring"), ring, (PARAMS_USERINTS, I_USER("n")))
   GRAPH_CONFIG(("cage"), cage, (PARAMS_USERINTS, I_USER("n")))
   GRAPH_CONFIG(("bdrg"), bdrg, (PARAMS_USERINTS))
   GRAPH_CONFIG(("fdrg"), fdrg, (PARAMS_USERINTS))
-  GRAPH_CONFIG(("ggosset"), ggosset, (PARAMS_USERINTS))
-  GRAPH_CONFIG(("rectree"), rectree, (PARAMS_USERINTS))
+  GRAPH_CONFIG(("ggosset"), ggosset, (PARAMS_USERINTS, I_USER("p")))
+  GRAPH_CONFIG(("rectree"), rectree, (PARAMS_USERINTS, I_USER("h")))
   GRAPH_CONFIG(("rpartite"), rpartite, (PARAMS_USERINTS))
   GRAPH_CONFIG(("aqua"), aqua, (PARAMS_USERINTS, .directed = true))
   GRAPH_CONFIG(("collatz"), collatz, (PARAMS_USERINTS, .directed = true))
-    // Hypercubes
+    // Hypercube
   GRAPH_CONFIG(("hypercube"), grid, (PARAMS_HYPERCUBE))
   GRAPH_CONFIG(("clebsch"), clebsch, (PARAMS_HYPERCUBE))
 
@@ -706,7 +706,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("bidiakis"), cage, (I_PARAMS(12, 3, -4, 6, 4)))
       // 6
   GRAPH_CONFIG(("dyck"), cage, (I_PARAMS(32, 4, 5, 0, 13, -13)))
-  GRAPH_CONFIG(("gosset"), ggosset, (I_PARAMS(5, 8, 2, 3, 6, -1)))
+  GRAPH_CONFIG(("gosset"), ggosset, (I_PARAMS(8, 4, 2, 3, 6, -1)))
       // 8
   GRAPH_CONFIG(("pappus"), cage, (I_PARAMS(18, 6, 5, 7, -7, 7, -7, -5)))
   GRAPH_CONFIG(("tutte-coexter"), cage, (I_PARAMS(30, 6, -7, 9, 13, -13, -9, 7)))

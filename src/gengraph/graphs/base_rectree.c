@@ -35,7 +35,7 @@ int rectree(query* Q)
 /*
   Utilise i<j.
 
-  param[]={ d+2, h, f_1, ..., f_d }.
+  param[]={ h, d, f_1, ..., f_d }.
 
   Principe: on route vers i dans l'arbre à partir de la racine, puis
   une fois atteint (c'est-à-dire que i se retrouve à la racine du
@@ -50,8 +50,8 @@ int rectree(query* Q)
   i. C'est un numéro dans [0,d[. Si i=0, alors P(i)={} est vide.
 */
 {
-  int const d=Q->param.i[0]-1;
-  int const h=Q->param.i[1];
+  int const h=Q->param.i[0];
+  int const d=Q->param.i[1];
   int const *f=Q->param.i+2;
   int i,s,x,y,n,p=h;
 
