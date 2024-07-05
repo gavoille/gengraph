@@ -170,24 +170,12 @@ install: all
 			fi
 		fi
 	fi
-	lang1=$${LANG%%.*} lang2=$${LANG%%_*} # With LANG=fr_FR.utf8 then lang1=fr_FR and lang2=fr
-	docFiles=_build/gengraph.html
-	for file in README.md LICENSE.md; do
-		file1="$${file%.*}.$$lang1.$${file##*.}"
-		file2="$${file%.*}.$$lang2.$${file##*.}"
-		if [ -f "$$file1" ]; then
-			docFiles="$$docFiles $$file1"
-		elif [ -f "$$file2" ]; then
-			docFiles="$$docFiles $$file2"
-		else
-			docFiles="$$docFiles $$file"
-		fi
-	done
+	docFiles="_build/gengraph.html README.md LICENSE.md `echo README.*.md LICENSE.*.md`"
 	echo "Installation configuration:"
 	[ "$$DESTDIR" ] && echo "   Actual root: $$DESTDIR" && DESTDIR="$$DESTDIR"/
 	echo "   _build/gengraph --> $$binpath"
 	echo "   Data ($(MANUAL)) --> $$ourdatadir"
-	echo "   Documentation ($$docFiles) --> $$docdir"
+	echo "   Documentation (_build/gengraph.html README.*.md LICENSE.*.md) --> $$docdir"
 	echo "   Completion: $(if $(filter bash,$(completion)),Bash ($$datarootdir/bash-completion),none)"
 	echo "   Use relative paths from program (portable install): $(if $(portable_install),yes,no)"
 	if confirm "Proceed?"; then
