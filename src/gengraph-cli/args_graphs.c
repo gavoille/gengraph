@@ -460,8 +460,8 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("unok"), unok, (I_USER("n", "p", "q", "k_p", "k_q"), .pos = true))
     // Grilles
   GRAPH_CONFIG(("grid"), grid, (PARAMS_USERINTS))
-  GRAPH_CONFIG(("ring"), ring, (PARAMS_USERINTS))
-  GRAPH_CONFIG(("cage"), cage, (PARAMS_USERINTS))
+  GRAPH_CONFIG(("ring"), ring, (PARAMS_USERINTS, I_USER("n")))
+  GRAPH_CONFIG(("cage"), cage, (PARAMS_USERINTS, I_USER("n")))
   GRAPH_CONFIG(("bdrg"), bdrg, (PARAMS_USERINTS))
   GRAPH_CONFIG(("fdrg"), fdrg, (PARAMS_USERINTS))
   GRAPH_CONFIG(("ggosset"), ggosset, (PARAMS_USERINTS))
@@ -492,7 +492,7 @@ query * ParseGraphArgs(void)
       Q->param.i[2] *= -1;
     })
   GRAPH_CONFIG(("mesh"), grid, (I_PARAMS(2), I_USER("p", "q"), 1))
-  GRAPH_CONFIG(("mobius"), ring, (I_PARAMS(3, 1, 0), I_USER("n"), 1), {
+  GRAPH_CONFIG(("mobius"), ring, (I_PARAMS(2, 1, 0), I_USER("n")), {
       Q->param.i[3] = Q->param.i[1] / 2;
     })
   GRAPH_CONFIG(("ladder"), grid, (I_PARAMS(0, 2), I_USER("n"), 2))
@@ -506,21 +506,21 @@ query * ParseGraphArgs(void)
     })
   GRAPH_CONFIG(("star"), rpartite, (I_PARAMS(2, 1), I_USER("n"), 2))
   GRAPH_CONFIG(("bipartite"), rpartite, (I_PARAMS(2), I_USER("p", "q"), 1))
-  GRAPH_CONFIG(("clique", "complete"), ring, (I_PARAMS(1), I_USER("n"), 1, .not = true))
-  GRAPH_CONFIG(("clique-wl", "complete-wl"), ring, (I_PARAMS(1), I_USER("n"), 1), {
+  GRAPH_CONFIG(("clique", "complete"), ring, (I_PARAMS(0), I_USER("n"), .not = true))
+  GRAPH_CONFIG(("clique-wl", "complete-wl"), ring, (I_PARAMS(0), I_USER("n")), {
       Q = PutGraphConfig(&op_not_wl, QUERIES(Q));
     })
-  GRAPH_CONFIG(("cycle"), ring, (I_PARAMS(2, 1), I_USER("n"), 1))
-  GRAPH_CONFIG(("star-polygon"), ring, (I_PARAMS(2, 1), I_USER("n"), 1, .pos = true, .xyType = XY_DISK))
-  GRAPH_CONFIG(("convex-polygon"), ring, (I_PARAMS(2, 1), I_USER("n"), 1, .pos = true, .xyType = XY_CONVEX))
-  GRAPH_CONFIG(("stable", "empty"), ring, (I_PARAMS(1), I_USER("n"), 1))
-  GRAPH_CONFIG(("point"), ring, (I_PARAMS(1), I_USER("n"), 1, .pos = true))
-  GRAPH_CONFIG(("random"), ring, (I_PARAMS(1), I_USER("n"), 1, .not = true), {
+  GRAPH_CONFIG(("cycle"), ring, (I_PARAMS(1, 1), I_USER("n")))
+  GRAPH_CONFIG(("star-polygon"), ring, (I_PARAMS(1, 1), I_USER("n"), .pos = true, .xyType = XY_DISK))
+  GRAPH_CONFIG(("convex-polygon"), ring, (I_PARAMS(1, 1), I_USER("n"), .pos = true, .xyType = XY_CONVEX))
+  GRAPH_CONFIG(("stable", "empty"), ring, (I_PARAMS(0), I_USER("n")))
+  GRAPH_CONFIG(("point"), ring, (I_PARAMS(0), I_USER("n"), .pos = true))
+  GRAPH_CONFIG(("random"), ring, (I_PARAMS(0), I_USER("n"), .not = true), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
       Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));
     })
-  GRAPH_CONFIG(("random-wl"), ring, (I_PARAMS(1), I_USER("n"), 1), {
+  GRAPH_CONFIG(("random-wl"), ring, (I_PARAMS(0), I_USER("n")), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
       Q = PutGraphConfig(&op_not_wl, QUERIES(Q));
@@ -529,7 +529,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("cylinder"), grid, (I_PARAMS(2), I_USER("p", "q"), 1), {
       Q->param.i[2] *= -1;
     })
-  GRAPH_CONFIG(("sunflower"), cage, (I_PARAMS(3, 2, 0), I_USER("n"), 1), {
+  GRAPH_CONFIG(("sunflower"), cage, (I_PARAMS(2, 2, 0), I_USER("n")), {
       Q->param.i[1] *= 2;
     })
   GRAPH_CONFIG(("wheel"), ringarytree, (I_PARAMS(1, 0, 2), I_USER("n"), 2))
@@ -676,7 +676,8 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("hajos"), sierpinski, (I_PARAMS(2, 3)))
   GRAPH_CONFIG(("netgraph"), sierpinski, (I_PARAMS(2, 3), .not = true))
   GRAPH_CONFIG(("house"), grid, (I_PARAMS(1, 5), .not = true))
-  GRAPH_CONFIG(("tetrahedron"), ring, (I_PARAMS(1, 4), .not = true))
+  GRAPH_CONFIG(("tetrahedron"), ring, (I_PARAMS(4, 0), .not = true))
+  GRAPH_CONFIG(("triangle"), ring, (I_PARAMS(3, 1, 1)))
   GRAPH_CONFIG(("desargues"), gpetersen, (I_PARAMS(10, 3)))
   GRAPH_CONFIG(("durer"), gpetersen, (I_PARAMS(6, 2)))
   GRAPH_CONFIG(("mobius-kantor"), gpetersen, (I_PARAMS(8, 3)))
@@ -687,7 +688,6 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("ygraph"), banana, (I_PARAMS(3, 1)))
   GRAPH_CONFIG(("cuboctahedron"), linial, (I_PARAMS(4, 2)))
   GRAPH_CONFIG(("kite"), banana, (I_PARAMS(1, 3), .not = true))
-  GRAPH_CONFIG(("triangle"), ring, (I_PARAMS(2, 3, 1)))
       // 3
   GRAPH_CONFIG(("claw"), rpartite, (I_PARAMS(2, 1, 3)))
   GRAPH_CONFIG(("petersen"), kneser, (I_PARAMS(5, 2, 0)))
@@ -698,21 +698,21 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("domino"), grid, (I_PARAMS(2, 2, 3)))
   GRAPH_CONFIG(("hourglass"), barbell, (I_PARAMS(3, 3, 0)))
       // 4
-  GRAPH_CONFIG(("wagner"), ring, (I_PARAMS(3, 8, 1, 4)))
-  GRAPH_CONFIG(("heawood"), cage, (I_PARAMS(3, 14, 5, -5)))
-  GRAPH_CONFIG(("franklin"), cage, (I_PARAMS(3, 12, 5, -5)))
+  GRAPH_CONFIG(("wagner"), ring, (I_PARAMS(8, 2, 1, 4)))
+  GRAPH_CONFIG(("heawood"), cage, (I_PARAMS(14, 2, 5, -5)))
+  GRAPH_CONFIG(("franklin"), cage, (I_PARAMS(12, 2, 5, -5)))
       // 5
-  GRAPH_CONFIG(("mcgee"), cage, (I_PARAMS(4, 24, 12, 7, -7)))
-  GRAPH_CONFIG(("bidiakis"), cage, (I_PARAMS(4, 12, -4, 6, 4)))
+  GRAPH_CONFIG(("mcgee"), cage, (I_PARAMS(24, 3, 12, 7, -7)))
+  GRAPH_CONFIG(("bidiakis"), cage, (I_PARAMS(12, 3, -4, 6, 4)))
       // 6
-  GRAPH_CONFIG(("dyck"), cage, (I_PARAMS(5, 32, 5, 0, 13, -13)))
+  GRAPH_CONFIG(("dyck"), cage, (I_PARAMS(32, 4, 5, 0, 13, -13)))
   GRAPH_CONFIG(("gosset"), ggosset, (I_PARAMS(5, 8, 2, 3, 6, -1)))
       // 8
-  GRAPH_CONFIG(("pappus"), cage, (I_PARAMS(7, 18, 5, 7, -7, 7, -7, -5)))
-  GRAPH_CONFIG(("tutte-coexter"), cage, (I_PARAMS(7, 30, -7, 9, 13, -13, -9, 7)))
-  GRAPH_CONFIG(("gray"), cage, (I_PARAMS(7, 54, 7, -7, 25, -25, 13, -13)))
+  GRAPH_CONFIG(("pappus"), cage, (I_PARAMS(18, 6, 5, 7, -7, 7, -7, -5)))
+  GRAPH_CONFIG(("tutte-coexter"), cage, (I_PARAMS(30, 6, -7, 9, 13, -13, -9, 7)))
+  GRAPH_CONFIG(("gray"), cage, (I_PARAMS(54, 6, 7, -7, 25, -25, 13, -13)))
       // 14
-  GRAPH_CONFIG(("chvatal"), cage, (I_PARAMS(13, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)))
+  GRAPH_CONFIG(("chvatal"), cage, (I_PARAMS(12, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)))
 
   FinishQueryInit(Q);
 

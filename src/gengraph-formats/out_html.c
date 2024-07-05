@@ -25,14 +25,8 @@ void OutHtmlInit(FILE * file, query * Q)
   fprintf(file, "    elem.src=url;\n");
   fprintf(file, "    document.head.appendChild(elem);\n");
   fprintf(file, "  }\n");
-  fprintf(file, "  function load_style(url) {\n");
-  fprintf(file, "    var elem=document.createElement('link');\n");
-  fprintf(file, "    elem.rel='stylesheet';\n");
-  fprintf(file, "    elem.href=url;\n");
-  fprintf(file, "    document.head.appendChild(elem);\n");
-  fprintf(file, "  }\n");
   fprintf(file, "</script>\n\n");
-  fprintf(file, "<script src=\"%s\"", VISJS_JS);
+  fprintf(file, "<script src=\"%s\"\n", VISJS_JS);
   fprintf(file, "  onerror=\"load_script('%s');\"></script>\n\n", VISJS_CDN_URL VISJS_JS);
   fprintf(file, "<style>\n");
   fprintf(file, "  html, body, #G { margin: 0; height: 100%%; }\n");

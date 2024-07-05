@@ -119,12 +119,12 @@ int matching(query* Q)
 int ring(query* Q)
 /*
   Marche en orienté.
-  Q->param.i[0]=k+1
-  Q->param.i[1]=n
+  Q->param.i[0]=n
+  Q->param.i[1]=k
   Q->param.i[2..k+2]=cordes c_i
 */
 {
-  int const t=Q->param.i[0]+1, n=Q->param.i[1];
+  int const n=Q->param.i[0], t=Q->param.i[1]+2;
 
   switch(Q->code){
 
@@ -161,12 +161,12 @@ int ring(query* Q)
 int cage(query* Q)
 /*
   Marche en orienté.
-  Q->param.i[0]=k+1
-  Q->param.i[1]=n
+  Q->param.i[0]=n
+  Q->param.i[1]=k
   Q->param.i[2..k+2]=cordes c_i>=-n
 */
 {
-  int const k=Q->param.i[0]-1, n=Q->param.i[1];
+  int const n=Q->param.i[0], k=Q->param.i[1];
 
   switch(Q->code){
 
