@@ -3995,7 +3995,7 @@ GRAPHES
          points d'une grille p×q et les arêtes à des lignes horizontales
          ou verticales. Il est généré selon un processus en n≥0 étapes
          décrit dans un paragraphe ci-après. Il faut p,q≥2. Il comprend
-         au plus 3n+1 faces internes rectangulaires, appelés blocs, qui
+         au plus 3n+1 faces internes rectangulaires, appelées blocs, qui
          forment une partition des cases de la grille p×q. C'est un
          graphe 2-dégénéré qui possède au plus min{5n+4,p·q} sommets
          dont 4 sont de degré 2, les autres étant de degré 3 ou 4 selon
@@ -4003,7 +4003,7 @@ GRAPHES
          ''upsld'') représente le graphe dual qui est 4-dégénéré et
          connexe. Les sommets (au plus 3n+1) correspondent aux blocs
          (positionnés en leurs centres), deux blocs étant adjacents s'ils
-         ont un bord en commun. Pour le dual les coordonnées des centres
+         ont un bord en commun. Pour le dual, les coordonnées des centres
          des blocs sont doublées pour être entières, et le dessin n'est
          pas forcément planaire. L'option [[``-directed``]] permet
          d'obtenir une 2-orientation et une 4-orientation pour le dual.
@@ -4016,7 +4016,7 @@ GRAPHES
          Le graphe est construit en n étapes. Au départ il y a un seul
          bloc contenant toutes les cases d'une grille p×q. Le bord de ce
          bloc correspond aux 4 coins de la grille et forme un cycle de
-         longueur 4. À chacune des n étapes ont sélectionne un bloc B
+         longueur 4. À chacune des n étapes, on sélectionne un bloc B
          parmi ceux déjà construits selon une probabilité proportionnelle
          de sa surface (pour ''wpsl'') ou uniformément parmi tous les
          blocs (pour ''upsl''). Ici la surface d'un bloc est le
@@ -4032,8 +4032,8 @@ GRAPHES
          quelconque, faire pousser une croix jusqu'à atteindre un bord
          ou une croix précédente, les points se trouvant sur le passage
          d'une croix étant supprimés. La création du graphe prend un
-         temps O(nlogn) en moyenne, indépendant des dimensions p et q
-         qui peuvent être donc relativement grandes. Ensuite, le test
+         temps O(n log n) en moyenne, indépendant des dimensions p et q
+         qui peuvent donc être relativement grandes. Ensuite, le test
          d'adjacence, lié à sa k-orientation, est constant.
 
 ....  ''wdis  n p q''
@@ -4046,9 +4046,9 @@ GRAPHES
          les arêtes à des lignes horizontales ou verticales. Il est
          généré selon un processus en n≥0 étapes similaires à ''wpsl''
          (et ses variantes). Les variantes ''wdisd'' et ''udisd''
-         correspondent au graphe dual. À chaque étape du processus on
+         correspondent au graphe dual. À chaque étape du processus, on
          sélectionne aléatoirement un bloc, soit proportionnellement à sa
-         surface (''wdis'') soit uniformément (''udis''), que l'on le
+         surface (''wdis'') soit uniformément (''udis''), que l'on
          coupe en deux sous-blocs. Le sens de la découpe (verticalement
          ou horizontalement) est soit aléatoire uniforme (''udis'') soit
          selon une probabilité proportionnelle à la longueur des côtés

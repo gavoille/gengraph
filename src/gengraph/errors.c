@@ -9,7 +9,7 @@
 void Error(int errorCode, ...)
 /*
   Affiche l'erreur avec fprintf(stderr, texte, ...).
-  Les bons paramètres doivent être fournis.
+  Les bons paramètres doivent être fournis (sinon, plantage).
 */
 {
   static cstring const messages[] = {
@@ -28,9 +28,9 @@ void Error(int errorCode, ...)
     [GGERR_MISSING_PARAMETER_SEE_HELP] =
       "paramètre ``%s`` manquant. Voici l'aide correspondante.",
     [GGERR_INVALID_VALUE_SEE_HELP] =
-      "valeur invalide ``%s`` pour le paramètre ``%s``. Voici l'aide correspondante.",
+      "valeur ``%s`` invalide pour le paramètre ``%s``. Voici l'aide correspondante.",
     [GGERR_INVALID_VALUES_SEE_HELP] =
-      "valeurs invalides ``%s`` pour les paramètres ``%s``. Voici l'aide correspondante.",
+      "valeurs ``%s`` invalides pour les paramètres ``%s``. Voici l'aide correspondante.",
     [GGERR_INVALID_PARAMETER] =
       "paramètre incorrect.",
     [GGERR_INVALID_INTSEL_COMP] =
