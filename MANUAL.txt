@@ -2897,6 +2897,34 @@ GRAPHES
             R (respectant la planarité et le critère de longueur)
          #. Choisir uniformément une arête de L et l'ajouter au graphe
 
+....  ''mikado n''
+
+         Graphe Mikado : graphe planaire aléatoire généré par le processus
+         suivant. On tire au hasard |n| segments de lignes dans le plan.
+         Les sommets sont les intersections et les extrémités des segments,
+         et les arêtes sont les sous-segments en deux sommets consécutifs
+         d'un même segment. Tout graphe planaire sans sommet isolé peut
+         être généré par ce procédé, chaque segment étant précisément une
+         arête. C'est un graphe géométrique. Pour le dessiner, il suffit de
+         dessiner les segments, puis d'ajouter les intersections. Le
+         tirage, est réitéré tant qu'il y a deux segments colinéaires
+         s'intersectant. Si n<0, alors les sommets correspondant à des
+         extrémités de segments sont supprimés.
+
+         Comme une ligne coupe au plus toutes les autres, le nombre de
+         sommets maximum vérifie Nmax(n) = Nmax(n-1) + (n+1) avec Nmax(1)=2
+         car un segment a deux extrémités qui sont des sommets. Cela fait
+         Nmax(n) = 2 + 3 + ... + n + (n+1) = (n+1)*(n+2)/2-1. En moyenne le
+         nombre de sommets est binom(n,2)*1/3*p(4) = n(n-1)*25/216 où
+         p(4)=(5/6)^2 est la probabilité d'avoir 4 points en position
+         convexe. En effet, étant donné 4 points A,B,C,D en position
+         convexe, exactement une paire de segments sur ces 4 points peut
+         s'intersecter parmi les 3 cas suivants : soit AB intersecte CD,
+         soit AC intersecte BD, soit AD intersecte BC. En position non
+         convexe, aucune intersection n'est possible. En passant, la
+         probabilité d'avoir n points du carré en position convexe vaut
+         p(n) = (binom{2(n-1)}{n-1}/n!)^2 [Valtr95].
+
 ....  ''kneser n k r''
 
          Graphe de Kneser généralisé. Le graphe de Kneser K(n,k)

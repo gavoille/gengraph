@@ -588,7 +588,8 @@ HISTORIQUE
       • La complétion pour Bash est disponible.
 
    v6.1, juillet 2024 :
-      • Nouveaux graphes : ''half-graph'', ''random-wl'', ''clique-wl''.
+      • Nouveaux graphes : ''half-graph'', ''mikado'', ''random-wl'',
+        ''clique-wl''.
       • Nouvelle variante pour ''tree_part'' : ``-variant 2``.
       • Chaque requête a maintenant son propre générateur de nombres
         aléatoires, de sorte à rendre la génération aléatoire plus stable

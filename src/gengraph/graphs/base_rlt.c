@@ -218,41 +218,7 @@ int rlt(query* Q)
 
 
 int mikado(query* Q)
-/*
-  À FINIR (TODO)
-
-  mikado n: graphe planaire aléatoire généré par le processus
-  suivant. On tire au hasard n segments de lignes dans le plan. Les
-  sommets sont les intersections et les extrémités des segments, et
-  les arêtes sont les sous-segments lorsque les sommets sont supprimés
-  (c'est-à-dire les sous-segments en deux sommets consécutifs d'un
-  même segment). Tout graphe planaire sans sommet isolé peut être
-  généré par ce procédé, chaque segment étant précisément une
-  arête. C'est un graphe géométrique. Pour le dessiner, il suffit de
-  dessiner les segments, puis d'ajouter les intersections. On pourrait
-  avoir la variante, mikado -n, où toutes les extrémités des segments
-  (les sommets de degré 1) ont été supprimées. Le nombre maximum de
-  sommets est (n+1)*(n+2)/2-1 et n*(n-1)*25/216 + 2n en moyenne (pour
-  un tirage uniforme dans [0,1]^2). Dans le tirage, il ne peut y avoir
-  deux segments colinéaires s'intersectant.
-
-  Comme une ligne coupe au plus toutes les autres, le nombre de
-  sommets maximum vérifie Nmax(n) = Nmax(n-1) + (n+1) avec Nmax(1)=2
-  car un segment a deux extrémités qui sont des sommets. Cela fait
-  Nmax(n) = 2 + 3 + ... + n + (n+1) = (n+1)*(n+2)/2-1. En moyenne le
-  nombre de sommets est binom(n,2)*1/3*p(4) = n(n-1)*25/216 où
-  p(4)=(5/6)^2 est la probabilité d'avoir 4 points en position
-  convexe. En effet, étant donnés 4 points A,B,C,D en position
-  convexe, exactement une paire de segments sur ces 4 points peut
-  s'intersecter parmi les 3 cas suivants: soit AB intersecte CD, soit
-  AC intersecte BD, soit AD intersecte BC. En position non convexe
-  aucune intersection n'est possible. En passant, la probabilité
-  d'avoir n points du carré en position convexe vaut p(n) =
-  (binom{2(n-1)}{n-1}/n!)^2 [Valtr95].
-*/
 {
-  int const n = Q->param.i[0];
-
   typedef struct { // données sur les sommets
     int seg1, pos1; // numéro du segment 1, numéro sur ce segment
     int seg2, pos2; // numéro du segment 2, numéro sur ce segment (si extrémité : pas de segment 2, -1)
@@ -260,10 +226,13 @@ int mikado(query* Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
+    int const n = abs(Q->param.i[0]);
+    bool const elimExtr = Q->param.i[0] < 0; // si on doit éliminer les extrémités à la fin
+
     int p = 2 * n; // p=nombre de points, n=nombre de segments
     // tirage de 2n points qui doit être valide : il ne faut pas deux
     // segments colinéaires s'intersectant.
-    SET_n(p);
+    Q->n = p;
     gen_points: {
       InitXY(Q);
       for (int i = 1; i < n; ++i) { // pour chaque paire {i,j} de segments
@@ -280,7 +249,7 @@ int mikado(query* Q)
     // ajout des intersections
     int const m = (n + 1) * (n + 2) / 2; // nombre maximum de points
     NALLOC(double, posOnSegment, m * 2); // pour chaque intersection, deux fractions représentant sa position sur les segments
-    NALLOC(int, nbInters, n); // pour chaque segment, le nombre d'intersections trouvées
+    NALLOC0(int, nbInters, n); // pour chaque segment, le nombre d'intersections trouvées
     NALLOC2B(int, intersections, n, n - 1); // pour chaque segment, la liste des intersections trouvées
     NALLOC(vdata, v, m); // données sur les sommets
     REALLOC(Q->xy->pos, m);
@@ -305,7 +274,7 @@ int mikado(query* Q)
         }
       }
     }
-    SET_n(p);
+    Q->n = p;
 
     // écriture de l'ordonnancement des points
     REALLOC(Q->xy->pos, p);
@@ -326,6 +295,16 @@ int mikado(query* Q)
     free(intersections);
     free(nbInters);
     free(posOnSegment);
+
+    if (elimExtr) {
+      memmove(Q->xy->pos, Q->xy->pos + 2 * n, (p - 2 * n) * sizeof(*Q->xy->pos));
+      memmove(v, v + 2 * n, (p - 2 * n) * sizeof(*v));
+      p -= 2 * n;
+      REALLOC(Q->xy->pos, p);
+      REALLOC(v, p);
+      Q->n = p;
+    }
+
     Q->data = v;
 
     return 0;
