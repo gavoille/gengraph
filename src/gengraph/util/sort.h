@@ -59,6 +59,7 @@ int fcmp_angle(double const *P, double const *Q);
 
 fcmp_int_t fcmp_tabint(int const *T);
 fcmp_int_t fcmp_tabinteq(int const *T);
+fcmp_int_t fcmp_tabdbl(double const *T);
 
 int fcmp_point(point const *P, point const *Q);
 int fcmp_profile(int *const *P, int *const *Q);

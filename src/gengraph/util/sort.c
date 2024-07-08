@@ -24,6 +24,7 @@ int fcmp_angle(double const *P, double const *Q)
 
 static union {
   int const * i;
+  double const * d;
 } fcmp_T; // tableau global pour les comparaisons
 
 static int fcmp_tabint_internal(int const *P, int const *Q)
@@ -41,6 +42,10 @@ static int fcmp_tabinteq_internal(int const *P, int const *Q)
 */
 { return intcmp(fcmp_T.i[*P], fcmp_T.i[*Q], intcmp(*P, *Q)); }
 
+static int fcmp_tabdbl_internal(int const *P, int const *Q)
+/* Comme fcmp_tabint_internal mais sur un tableau de doubles. */
+{ return dblcmp(fcmp_T.d[*P], fcmp_T.d[*Q]); }
+
 fcmp_int_t fcmp_tabint(int const *T)
 /*
   Fournit la fonction pour trier un tableau d'indices sur un tableau d'entiers.
@@ -56,6 +61,12 @@ fcmp_int_t fcmp_tabinteq(int const *T)
 {
   fcmp_T.i = T;
   return fcmp_tabinteq_internal;
+}
+
+fcmp_int_t fcmp_tabdbl(double const *T)
+{
+  fcmp_T.d = T;
+  return fcmp_tabdbl_internal;
 }
 
 

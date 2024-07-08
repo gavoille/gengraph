@@ -113,7 +113,7 @@ void InitXY(query* Q)
     1. Initialisation de xy->pos
   *************************************/
 
-  if (xy->pos == NULL) ALLOC(xy->pos, Q->n);
+  REALLOC(xy->pos, Q->n);
 
   switch(xy->type){ // type de génération des points
 

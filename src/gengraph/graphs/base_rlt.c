@@ -1,19 +1,20 @@
 #include "common.h"
 #include "../util/misc.h"
 #include "../util/math.h"
+#include "../util/sort.h"
 #include "../xy.h"
 
 
-int seg_intersection(point p1, point q1, point p2, point q2)
+bool SegmentsInters(point p1, point q1, point p2, point q2)
 /*
   Renvoie vrai ssi le segment ]p1q1[ intersecte le segment
   ]p2q2[. Pour s'intersecter il faut que: (1) les points p2,q2 soient
   de part et d'autre de la droite portée par (p1q1); et (2) les points
   p1,q1 soient de part et d'autre de la droite portée par
-  [p2q2]. Sinon, si les points sont colinéaires et il faut tester si
+  [p2q2]. Sinon, les points sont colinéaires et il faut tester si
   l'un des points appartient au segment de l'autre.
 
-  Pour déterminer si point X est au-dessus, en-dessous ou sur la
+  Pour déterminer si point X est au-dessus, en dessous ou sur la
   droite portée par (AB) il suffit de calculer le signe de
   det(X-A,B-A).
 */
@@ -23,20 +24,74 @@ int seg_intersection(point p1, point q1, point p2, point q2)
   double const dp1=det(q2.x-p2.x,q2.y-p2.y,p1.x-p2.x,p1.y-p2.y); // p1 au-dessus de (p2q2) ?
   double const dq1=det(q2.x-p2.x,q2.y-p2.y,q1.x-p2.x,q1.y-p2.y); // q1 au-dessus de (p2q2) ?
 
-  if((dp2*dq2<0)&&(dp1*dq1<0)) return 1; // cas général
+  if((dp2*dq2<0)&&(dp1*dq1<0)) return true; // cas général
 
-// est-ce que C est dans ]AB[ ?
-#define IS_IN(C,A,B)                            \
-  ( (min(A.x,B.x)<C.x)&&(C.x<max(A.x,B.x))&&    \
-    (min(A.y,B.y)<C.y)&&(C.y<max(A.y,B.y)) )
+  // est-ce que C est dans ]AB[ ?
+  #define IS_IN(C,A,B)                            \
+    ( (min(A.x,B.x)<C.x)&&(C.x<max(A.x,B.x))&&    \
+      (min(A.y,B.y)<C.y)&&(C.y<max(A.y,B.y)) )
 
-  if((dp2==0)&&(IS_IN(p2,p1,q1))) return 1; // p2 dans ]p1q1[
-  if((dq2==0)&&(IS_IN(q2,p1,q1))) return 1; // q2 dans ]p1q1[
-  if((dp1==0)&&(IS_IN(p1,p2,q2))) return 1; // p1 dans ]p2q2[
-  if((dq1==0)&&(IS_IN(q1,p2,q2))) return 1; // q1 dans ]p2q2[
-#undef IS_IN
+  if((dp2==0)&&(IS_IN(p2,p1,q1))) return true; // p2 dans ]p1q1[
+  if((dq2==0)&&(IS_IN(q2,p1,q1))) return true; // q2 dans ]p1q1[
+  if((dp1==0)&&(IS_IN(p1,p2,q2))) return true; // p1 dans ]p2q2[
+  if((dq1==0)&&(IS_IN(q1,p2,q2))) return true; // q1 dans ]p2q2[
 
-  return 0;
+  #undef IS_IN
+
+  return false;
+}
+
+
+bool SegmentsColinInters(point p1, point q1, point p2, point q2)
+/*
+  Renvoie vrai ssi les segments [p1,q1] et [p2,q2] sont colinéaires
+  et s'intersectent. Pour cela, il faut avoir :
+  - det(q1-p1,p2-p1)=0 ;
+  - det(p2-p1,q2-p1)=0 ;
+  - p2 ou q2 dans [p1,q1], ou bien p1 ou q1 dans [p2,q2].
+*/
+{
+  if (det(q1.x - p1.x, q1.y - p1.y, p2.x - p1.x, p2.y - p1.y) != 0. ||
+      det(p2.x - p1.x, p2.y - p1.y, q2.x - p1.x, q2.y - p1.y) != 0.) {
+    return false;
+  }
+
+  double const dp2 = det(q1.x - p1.x, q1.y - p1.y, p2.x - p1.x, p2.y - p1.y); // p2 au-dessus de (p1q1) ?
+  double const dq2 = det(q1.x - p1.x, q1.y - p1.y, q2.x - p1.x, q2.y - p1.y); // q2 au-dessus de (p1q1) ?
+  double const dp1 = det(q2.x - p2.x, q2.y - p2.y, p1.x - p2.x, p1.y - p2.y); // p1 au-dessus de (p2q2) ?
+  double const dq1 = det(q2.x - p2.x, q2.y - p2.y, q1.x - p2.x, q1.y - p2.y); // q1 au-dessus de (p2q2) ?
+
+  // est-ce que C est dans ]AB[ ?
+  #define IS_IN(C, A, B) \
+    (min(A.x, B.x) <= C.x && C.x <= max(A.x, B.x) && min(A.y, B.y) <= C.y && C.y <= max(A.y, B.y))
+
+  if (dp2 == 0 && IS_IN(p2, p1, q1)) return true; // p2 dans ]p1q1[
+  if (dq2 == 0 && IS_IN(q2, p1, q1)) return true; // q2 dans ]p1q1[
+  if (dp1 == 0 && IS_IN(p1, p2, q2)) return true; // p1 dans ]p2q2[
+  if (dq1 == 0 && IS_IN(q1, p2, q2)) return true; // q1 dans ]p2q2[
+
+  #undef IS_IN
+
+  return false;
+}
+
+
+point GetLinesIntersection(point p1, point q1, point p2, point q2)
+/*
+  Retourne le point d'intersection de deux droites passant
+  respectivement par (p1,q1) et (p2,q2), en supposant qu'elles
+  ne sont pas parallèles.
+*/
+{
+  point p2p1 = { p1.x - p2.x, p1.y - p2.y }, // vecteurs pour calculer les produits vectoriels
+    p2q1 = { q1.x - p2.x, q1.y - p2.y },
+    p2q2 = { q2.x - p2.x, q2.y - p2.y };
+  double prod1 = p2p1.x * p2q2.y - p2p1.y * p2q2.x, // produits vectoriels par le troisième vecteur
+    prod2 = p2q1.x * p2q2.y - p2q1.y * p2q2.x;
+  return (point){
+    q1.x + (q1.x - p1.x) / (prod1 / prod2 - 1.),
+    q1.y + (q1.y - p1.y) / (prod1 / prod2 - 1.),
+  };
 }
 
 
@@ -123,7 +178,7 @@ int rlt(query* Q)
           for(k=0;k<nE;k+=4){ // pour toutes les arêtes e=(E0,E1) de E
             E0.y=E[k+0],E0.x=E[k+1];
             E1.y=E[k+2],E1.x=E[k+3];
-            if(seg_intersection(A,B,E0,E1)) break; // si intersection
+            if(SegmentsInters(A,B,E0,E1)) break; // si intersection
           }
           if(k<nE) continue; // A n'est pas bon: suivant
           L[nL++]=i,L[nL++]=j; // ajoute A=(i,j) à L
@@ -172,13 +227,13 @@ int mikado(query* Q)
   les arêtes sont les sous-segments lorsque les sommets sont supprimés
   (c'est-à-dire les sous-segments en deux sommets consécutifs d'un
   même segment). Tout graphe planaire sans sommet isolé peut être
-  généré par ce procéder, chaque segment étant précisément une
+  généré par ce procédé, chaque segment étant précisément une
   arête. C'est un graphe géométrique. Pour le dessiner, il suffit de
   dessiner les segments, puis d'ajouter les intersections. On pourrait
-  avoir la variante, mikado -n, où tous les extrémités des segments
-  (les sommets de degré 1) ont été supprimés. Le nombre maximum de
+  avoir la variante, mikado -n, où toutes les extrémités des segments
+  (les sommets de degré 1) ont été supprimées. Le nombre maximum de
   sommets est (n+1)*(n+2)/2-1 et n*(n-1)*25/216 + 2n en moyenne (pour
-  un tirage uniforme dans [0,1]^2). Dans le tirage, il ne peut avoir
+  un tirage uniforme dans [0,1]^2). Dans le tirage, il ne peut y avoir
   deux segments colinéaires s'intersectant.
 
   Comme une ligne coupe au plus toutes les autres, le nombre de
@@ -190,53 +245,101 @@ int mikado(query* Q)
   convexe. En effet, étant donnés 4 points A,B,C,D en position
   convexe, exactement une paire de segments sur ces 4 points peut
   s'intersecter parmi les 3 cas suivants: soit AB intersecte CD, soit
-  AC intersecte BD, soit AD intersecte BC. En position non-convexe
+  AC intersecte BD, soit AD intersecte BC. En position non convexe
   aucune intersection n'est possible. En passant, la probabilité
   d'avoir n points du carré en position convexe vaut p(n) =
   (binom{2(n-1)}{n-1}/n!)^2 [Valtr95].
 */
 {
-  int const n=Q->param.i[0];
+  int const n = Q->param.i[0];
 
-  switch(Q->code){
+  typedef struct { // données sur les sommets
+    int seg1, pos1; // numéro du segment 1, numéro sur ce segment
+    int seg2, pos2; // numéro du segment 2, numéro sur ce segment (si extrémité : pas de segment 2, -1)
+  } vdata;
 
-  case QUERY_INIT:{
-    int v,i,j,i2,j2;
-    int const p=2*n; // p=nombre de points, n=nombre de segments
-    // tirage de 2n points qui doit être valide: il ne faut pas deux
+  switch (Q->code) {
+  case QUERY_INIT: {
+    int p = 2 * n; // p=nombre de points, n=nombre de segments
+    // tirage de 2n points qui doit être valide : il ne faut pas deux
     // segments colinéaires s'intersectant.
     SET_n(p);
-    do{
+    gen_points: {
       InitXY(Q);
-      /*
-        Pour tester qu'il n'y a pas deux segments colinéaires et
-        intersectant, disons [A,B] et [C,D] où A,B,C,D sont des points
-        du plan, il faut faire:
-
-        - tester si C ou D est dans [A,B] ou bien A ou B est dans [C,D] (sinon pas de problème)
-        - tester si det(B-A,C-A)=0 (sinon pas de problème)
-        - tester si det(C-A,D-A)=0 (sinon pas de problème)
-      */
-      point *pos=Q->xy->pos;
-      for(i=1,i2=2;i<n;i++,i2+=2){ // pour chaque paires (i,j) de segments
-        point const A={pos[i2].x,pos[i2].y};
-        point const B={pos[i2+1].x,pos[i2+1].y};
-        for(j=j2=0;j<i;j++,j2+=2){
-          point const C={pos[j2].x,pos[j2].y};
-          point const D={pos[j2+1].x,pos[j2+1].y};
-          // voir seg_intersection();
-          v=seg_intersection(A,B,C,D);
+      for (int i = 1; i < n; ++i) { // pour chaque paire {i,j} de segments
+        point const A = Q->xy->pos[i * 2];
+        point const B = Q->xy->pos[i * 2 + 1];
+        for (int j = 0; j < i; ++j) {
+          point const C = Q->xy->pos[j * 2];
+          point const D = Q->xy->pos[j * 2 + 1];
+          if (SegmentsColinInters(A, B, C, D)) goto gen_points;
         }
       }
-    }while(v);
-    SET_n(n);
-    int const m=(n+1)*(n+2)/2; // nombre maximum de points
-    ALLOC(Q->xy->pos,m);
-    return 1;
+    }
+
+    // ajout des intersections
+    int const m = (n + 1) * (n + 2) / 2; // nombre maximum de points
+    NALLOC(double, posOnSegment, m * 2); // pour chaque intersection, deux fractions représentant sa position sur les segments
+    NALLOC(int, nbInters, n); // pour chaque segment, le nombre d'intersections trouvées
+    NALLOC2B(int, intersections, n, n - 1); // pour chaque segment, la liste des intersections trouvées
+    NALLOC(vdata, v, m); // données sur les sommets
+    REALLOC(Q->xy->pos, m);
+    for (int i = 1; i < n; ++i) { // pour chaque paire {i,j} de segments
+      point const A = Q->xy->pos[i * 2];
+      point const B = Q->xy->pos[i * 2 + 1];
+      for (int j = 0; j < i; ++j) {
+        point const C = Q->xy->pos[j * 2];
+        point const D = Q->xy->pos[j * 2 + 1];
+        if (SegmentsInters(A, B, C, D)) {
+          point E = GetLinesIntersection(A, B, C, D);
+          Q->xy->pos[p] = E;
+          v[p].seg1 = i;
+          posOnSegment[p] = E.x != A.x ? E.x / (B.x - A.x) : E.y / (B.y - A.y);
+          v[p].seg2 = j;
+          posOnSegment[m + p] = E.x != C.x ? E.x / (D.x - C.x) : E.y / (D.y - C.y);
+          intersections[i][nbInters[i]] = p;
+          ++nbInters[i];
+          intersections[j][nbInters[j]] = m + p;
+          ++nbInters[j];
+          ++p;
+        }
+      }
+    }
+    SET_n(p);
+
+    // écriture de l'ordonnancement des points
+    REALLOC(Q->xy->pos, p);
+    REALLOC(v, p);
+    for (int i = 0; i < n; ++i) {
+      v[i * 2] = (vdata){ i, 0, -1, -1 };
+      v[i * 2 + 1] = (vdata){ i, nbInters[i] + 1, -1, -1 };
+      QSORT(intersections[i], nbInters[i], fcmp_tabdbl(posOnSegment));
+      for (int j = 0; j < nbInters[i]; ++j) {
+        int k = intersections[i][j] % m;
+        if (intersections[i][j] < m) {
+          v[k].pos1 = j + 1;
+        } else {
+          v[k].pos2 = j + 1;
+        }
+      }
+    }
+    free(intersections);
+    free(nbInters);
+    free(posOnSegment);
+    Q->data = v;
+
+    return 0;
   }
 
-  case QUERY_ADJ:
-    RET_a(true);
+  case QUERY_ADJ: {
+    vdata const * v = Q->data;
+    vdata v1 = v[Q->i], v2 = v[Q->j];
+    if (v1.seg1 == v2.seg1) RET_a(abs(v1.pos1 - v2.pos1) == 1);
+    if (v1.seg1 == v2.seg2) RET_a(abs(v1.pos1 - v2.pos2) == 1);
+    if (v1.seg2 == v2.seg1) RET_a(abs(v1.pos2 - v2.pos1) == 1);
+    if (v1.seg2 == v2.seg2) RET_a(abs(v1.pos2 - v2.pos2) == 1);
+    RET_a(false);
+  }
   }
 
   return 1;

@@ -3622,7 +3622,7 @@ GRAPHES
          et b au nombre de piquets. La numérotation des sommets (avec
          ``-label 1``) correspond aux mots de n lettres choisies parmi
          l'alphabet [0,b[, indiquant sur quel piquet est chacun des
-         disque. Par exemple, si n=4, alors « 2010 » indique que le disque
+         disques. Par exemple, si n=4, alors « 2010 » indique que le disque
          1 est sur le piquet 2, le disque 2 et le disque 4 sur le piquet
          0 et le disque 3 sur le piquet 1. Sur un piquet donné, les
          disques sont ordonnés selon leur taille croissante. Une arête
@@ -3634,7 +3634,7 @@ GRAPHES
 
          Il est planaire avec b^n sommets et peut être défini de manière
          récursive comme suit. Le niveau n>0 est obtenu en faisant b
-         copies du niveau n-1 qui sont connectés comme un cycle par une
+         copies du niveau n-1 qui sont connectées comme un cycle par une
          arête, le niveau 0 étant le graphe à un sommet. On obtient le
          graphe de ''sierpinski n b'' en contractant ces arêtes-là. Il
          faut b≥2 et n≥0. Lorsque n=2, on obtient un sorte de fleur, pour
