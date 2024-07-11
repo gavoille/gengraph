@@ -159,7 +159,7 @@ adjacency_t
   op_linegraph, op_linegraph_root,
   op_star, op_apex, op_blowup,
   op_accessible, op_maincc, group_op_cc,
-  op_union, op_union_d, op_union_de;
+  op_union, op_union_s, op_union_de;
 
 
 #endif

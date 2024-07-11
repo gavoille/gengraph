@@ -1156,7 +1156,7 @@ OPTIONS
             Les noms des sommets (``[[-label]] 1``) sont ceux du premier
             graphe absorbé qui a le plus de sommets.
 
-....     ``-op union-d``
+....     ``-op union-d (= -op union-s .)``
 
             Réalise l'union disjointe des graphes d'un groupe, comme avec
             [[``-output-union-d``]]. Les graphes absorbés demeurent
@@ -1164,10 +1164,22 @@ OPTIONS
 
             Dans les cas où elle convient, ``-output-union-d`` est plus
             efficace, car :
-            • en mode de génération par matrice : ``-op union-d`` parcourt la
-              matrice d'adjacence du graphe final ;
+            • en mode de génération par matrice : ``-op union-d`` parcourt
+              la matrice d'adjacence du graphe final ;
             • en mode de génération par liste : ``-op union-d`` va utiliser
               l'espace mémoire nécessaire pour le graphe final.
+
+....     ``-op union-s v_1,1 ... v_1,k ... v_n,1 ... v_n,k``
+
+            Réalise une union semi-disjointe. k est le nombre de graphes
+            du groupe absorbé, et n est le nombre de sommets pour lesquels
+            une union est réalisée. v_i,j est le numéro du sommet pris
+            dans le graphe n° j pour le sommet n° i. Un nombre négatif
+            peut être fourni pour ne pas prendre de sommet dans le graphe.
+            Un même sommet peut apparaître plusieurs fois dans la liste
+            et sera alors dupliqué.
+
+            Le « s » dans le nom signifie « selected ».
 
 ....     ``-op union-de``
 
@@ -4392,7 +4404,7 @@ GRAPHES
 
 ....  ''hourglass (= barbell 3 3 0)''
 
-         Graphe papillon (/'/butterfly/'/). Il a 5 sommets et est composé
+         Graphe sablier (/'/hourglass/'/). Il a 5 sommets et est composé
          de deux triangles partageant un sommet. Il est semblable à
          ''butterfly 1'', mais ce dernier correspond en fait à ''cycle
          4''.

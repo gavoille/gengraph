@@ -8,11 +8,10 @@
 
 // Types de paramètres attendus par les graphes, qui reviennent plusieurs fois
 enum {
-  PARAMS_NONE,      // rien de particulier
-  PARAMS_USERINTS,  // une liste d’entiers terminée par « . »
-  PARAMS_HYPERCUBE, // un entier transformé en autant de « 2 »
-  PARAMS_LOAD,      // un nom de fichier
-  PARAMS_GROUP,     // un groupe de graphes
+  PARAMS_USERINTS = 1,  // une liste d’entiers terminée par « . »
+  PARAMS_HYPERCUBE = 2, // un entier transformé en autant de « 2 »
+  PARAMS_LOAD = 4,      // un nom de fichier
+  PARAMS_GROUP = 8,     // un groupe de graphes
 };
 
 /*
@@ -106,8 +105,7 @@ static query * PutGraphConfig(GraphConfig conf)
     NextArg(conf.userIntsNames[paramNum], "%d", &Q->param.i[conf.userIntsPos + paramNum]);
   }
 
-  switch (conf.prmType) {
-  case PARAMS_USERINTS: { // "p_1 ... p_n ."
+  if ((conf.prmType & PARAMS_USERINTS) == PARAMS_USERINTS) {
     int k = ARGS.argi;
     while (strcmp(NextArg("."), ".") != 0);
     int n = ARGS.argi - 1 - k, s = Q->param.iLen;
@@ -119,23 +117,22 @@ static query * PutGraphConfig(GraphConfig conf)
       NextArg("entier_i", "%d", &Q->param.i[s + t]);
     }
     NextArg(".");
-  } break;
-  case PARAMS_HYPERCUBE: {
+  }
+  if ((conf.prmType & PARAMS_HYPERCUBE) == PARAMS_HYPERCUBE) {
     int d; NextArg("d", "%d", &d);
     int s = Q->param.iLen;
     Q->param.iLen += d + 1;
     REALLOC(Q->param.i, Q->param.iLen);
     Q->param.i[s] = d;
     for (int k = 1; k <= d; ++k) Q->param.i[s + k] = 2;
-  } break;
-  case PARAMS_LOAD:
+  }
+  if ((conf.prmType & PARAMS_LOAD) == PARAMS_LOAD) {
     Q->param.s = strdup(NextArg("fichier"));
-    break;
-  case PARAMS_GROUP: {
+  }
+  if ((conf.prmType & PARAMS_GROUP) == PARAMS_GROUP) {
     TOP_GROUP_BOUNDS(firstQ, nbQ);
     PutQueriesInQuery(Q, nbQ, QSTACK.stack + firstQ);
     PopQStackGroup();
-  } break;
   }
 
   if (conf.not) {
@@ -765,7 +762,8 @@ query * ParseOperationArgs(void)
   GRAPH_CONFIG(("line-graph"), op_linegraph, (.nbQueries = 1))
   GRAPH_CONFIG(("line-graph-root", "iligra"), op_linegraph_root, (.nbQueries = 1))
   GRAPH_CONFIG(("union"), op_union, (PARAMS_GROUP))
-  GRAPH_CONFIG(("union-d"), op_union_d, (PARAMS_GROUP))
+  GRAPH_CONFIG(("union-s"), op_union_s, (PARAMS_GROUP | PARAMS_USERINTS))
+  GRAPH_CONFIG(("union-d"), op_union_s, (PARAMS_GROUP, I_PARAMS(0)))
   GRAPH_CONFIG(("union-de"), op_union_de, (PARAMS_GROUP))
 
   // Opérations générant un groupe

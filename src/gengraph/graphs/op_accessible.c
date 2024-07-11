@@ -31,7 +31,7 @@ int op_accessible(query * Q)
 
     int k = Q->param.i[0];
     for (int pi = 1; pi <= k; ++pi) {
-      if (Q->param.i[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param.i[0]);
+      if (Q->param.i[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param.i[pi]);
       if (Q->param.i[pi] >= subQ->n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
 
