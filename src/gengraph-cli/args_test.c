@@ -8,7 +8,7 @@
 enum {
   PARAMS_NONE,
   PARAMS_TESTS, // les tests précédents
-  PARAMS_INT, // une valeur entière
+  PARAMS_INT, // une valeur entière fixe
   PARAMS_INTSEL, // un sélecteur d'entiers
   PARAMS_INTSEL_CONST, // un sélecteur d'entiers fixe
   PARAMS_GRAPH, // un graphe et un booléen indiquant l'ordre (« a » ou « est »)

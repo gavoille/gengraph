@@ -8,8 +8,13 @@
 // Configuration de base à appliquer pour un algorithme (similaire à GraphConfig dans args_graphs.c)
 typedef struct {
   int value; // mode
-  int nbInts, nbGraphs; // nombre d’entiers de la ligne de commande, nombre de graphes à absorber
+  int nbInts; // nombre d’entiers de la ligne de commande
+  char const * * intsNames; // noms donnés dans I_USER("n", ...) pour afficher en cas d'erreur
+  int nbGraphs; // nombre de graphes à absorber
 } CheckConfig;
+
+#define I_USER(...) \
+  .nbInts = sizeof((char const *[]){ __VA_ARGS__ }) / sizeof(char const *), (char const *[]){ __VA_ARGS__ }
 
 
 static void ParseRoutingArgs(void)
@@ -95,7 +100,7 @@ static void PutCheckConfig(CheckConfig conf)
 
   ALLOC(CHECK.param.i, conf.nbInts);
   for (int paramNum = 0; paramNum < conf.nbInts; ++paramNum) {
-    NextArg("entier", "%d", &CHECK.param.i[paramNum]);
+    NextArg(conf.intsNames[paramNum], "%d", &CHECK.param.i[paramNum]);
   }
   if (conf.nbGraphs >= 1) {
     query * Q = QSTACK.stack[QSTACK.cur];
@@ -148,22 +153,22 @@ void ParseCheckArgs(void)
   CHECK_CONFIG(("volm"), VOLM, ())
   CHECK_CONFIG(("clique"), CLIQUE, ())
   // 1 entier en paramètre
-  CHECK_CONFIG(("bfs"), BFS, (1))
-  CHECK_CONFIG(("dfs"), DFS, (1))
-  CHECK_CONFIG(("bellman"), BELLMAN, (1))
-  CHECK_CONFIG(("kcolor"), KCOLOR, (1))
-  CHECK_CONFIG(("kcolorsat"), KCOLORSAT, (1))
-  CHECK_CONFIG(("kindepsat"), KINDEPSAT, (1))
-  CHECK_CONFIG(("ball"), BALL, (1))
+  CHECK_CONFIG(("bfs"), BFS, (I_USER("s")))
+  CHECK_CONFIG(("dfs"), DFS, (I_USER("s")))
+  CHECK_CONFIG(("bellman"), BELLMAN, (I_USER("s")))
+  CHECK_CONFIG(("kcolor"), KCOLOR, (I_USER("k")))
+  CHECK_CONFIG(("kcolorsat"), KCOLORSAT, (I_USER("k")))
+  CHECK_CONFIG(("kindepsat"), KINDEPSAT, (I_USER("k")))
+  CHECK_CONFIG(("ball"), BALL, (I_USER("r")))
   // 2 entiers
-  CHECK_CONFIG(("paths"), PATHS, (2))
+  CHECK_CONFIG(("paths"), PATHS, (I_USER("x", "y")))
   // 1 graphe en paramètre
-  CHECK_CONFIG(("iso"), ISO, (0, 1))
-  CHECK_CONFIG(("sub", "span"), SUB, (0, 1))
-  CHECK_CONFIG(("isub"), ISUB, (0, 1))
-  CHECK_CONFIG(("minor"), MINOR, (0, 1))
+  CHECK_CONFIG(("iso"), ISO, (.nbGraphs = 1))
+  CHECK_CONFIG(("sub", "span"), SUB, (.nbGraphs = 1))
+  CHECK_CONFIG(("isub"), ISUB, (.nbGraphs = 1))
+  CHECK_CONFIG(("minor"), MINOR, (.nbGraphs = 1))
   // cas particuliers
-  CHECK_CONFIG(("ps1x"), PS1x, (1), {
+  CHECK_CONFIG(("ps1x"), PS1x, (I_USER("n")), {
       if (CHECK.param.i[0] < 0) {
         FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "n");
       }
