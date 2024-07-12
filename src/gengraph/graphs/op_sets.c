@@ -203,12 +203,23 @@ int op_union_s(query * Q)
 
   case QUERY_NAME: {
     vassoc_t * vAssoc = Q->data;
-    if (vAssoc[Q->i].Qnum < 0) return 1; // fonctionnalité implémentée seulement pour l'union complètement disjointe
-    query * subQ = Q->param.Q[vAssoc[Q->i].Qnum];
-    subQ->i = vAssoc[Q->i].i;
-    if (QueryCall(subQ, NAME) == 0) {
-      strcpy(Q->name, subQ->name);
-      return 0;
+    if (vAssoc[Q->i].Qnum < 0) {
+      for (int Qnum = 0; Qnum < n; ++Qnum) {
+        if (merges[Q->i][Qnum] < 0) continue;
+        query * subQ = Q->param.Q[Qnum];
+        subQ->i = merges[Q->i][Qnum];
+        if (QueryCall(subQ, NAME) == 0) {
+          strcpy(Q->name, subQ->name);
+          return 0;
+        }
+      }
+    } else {
+      query * subQ = Q->param.Q[vAssoc[Q->i].Qnum];
+      subQ->i = vAssoc[Q->i].i;
+      if (QueryCall(subQ, NAME) == 0) {
+        strcpy(Q->name, subQ->name);
+        return 0;
+      }
     }
     return 1;
   }
