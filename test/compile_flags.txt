@@ -1,0 +1,5 @@
+-I../src
+-I../lib/pcg-random/include
+-Wall
+-Wwrite-strings
+-Wcast-qual

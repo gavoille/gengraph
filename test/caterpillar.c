@@ -6,54 +6,45 @@ void CheckIsCaterpillar(graph * G)
 {
   MakeGraphSym(G);
 
-  bool marked[G->n];
-  memset(marked, 0, sizeof(marked));
-  marked[0] = true; // parcours en largeur depuis le sommet 0
-  int nbMarked = 1;
+  int parent[G->n];
+  memset(parent, -1, sizeof(parent));
+  int nbVisited = 0;
   int pathEnds[2] = { -1, -1 }; // dernier sommet visité sur chaque bout du chemin
   bool isInPath[G->n];
   memset(isInPath, 0, sizeof(isInPath));
   isInPath[0] = true;
-  int parent[G->n];
-  memset(parent, -1, sizeof(parent));
+  int queue[G->n], posInQueue = 0, queueEnd = 1;
+  queue[0] = 0; // parcours en largeur depuis le sommet 0
+  parent[0] = 0;
 
-  while (nbMarked < G->n) {
-    bool markedThisTurn = false;
-    for (int i = 1; i < G->n; ++i) {
-      if (!marked[i]) {
-        int nbNeighbMarked = 0;
-        for (int a = 0; a < G->d[i]; ++a) {
-          int j = G->L[i][a];
-          if (marked[j]) {
-            if (nbNeighbMarked >= 1) {
-              assert(false); // pas un arbre
-            }
-            ++nbNeighbMarked;
-            marked[i] = true;
-            parent[i] = j;
-            ++nbMarked;
-            markedThisTurn = true;
-            if (!isInPath[j]) {
-              bool pathEndFound = false;
-              for (int k = 0; k < sizeof(pathEnds) / sizeof(*pathEnds); ++k) {
-                if (pathEnds[k] == parent[j] || pathEnds[k] < 0) {
-                  pathEndFound = true;
-                  pathEnds[k] = j;
-                  isInPath[j] = true;
-                }
-              }
-              if (!pathEndFound) {
-                assert(false); // troisième bout de chemin trouvé
-              }
-            }
-          }
+  while (posInQueue < queueEnd) {
+    int i = queue[posInQueue],
+      j = parent[i];
+    if (!isInPath[j]) {
+      bool pathEndFound = false;
+      for (int k = 0; k < ARRAY_SIZE(pathEnds); ++k) {
+        if (pathEnds[k] == parent[j] || pathEnds[k] < 0) {
+          pathEndFound = true;
+          pathEnds[k] = j;
+          isInPath[j] = true;
+          break;
         }
       }
+      assert(pathEndFound); // assure qu'on n'a bien que deux bouts de chemin
     }
-    if (!markedThisTurn) {
-      assert(false); // graphe non connexe
+    for (int a = 0; a < G->d[i]; ++a) {
+      int k = G->L[i][a];
+      if (k != j) {
+        assert(parent[k] < 0); // assure qu'on a bien un arbre
+        parent[k] = i;
+        queue[queueEnd] = k;
+        ++queueEnd;
+      }
     }
+    ++posInQueue;
+    ++nbVisited;
   }
+  assert(nbVisited == G->n); // assure que le graphe est connexe
 }
 
 
