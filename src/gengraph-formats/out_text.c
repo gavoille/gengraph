@@ -179,9 +179,7 @@ void OutList(FILE * file, query * Q)
       bool show = FORMAT.vertex0 < 0 || i == FORMAT.vertex0;
       if (show) fprintf(file, "%s:", VertexName(Q, i, true));
       for (int j = 0; j < Q->n; ++j) {
-        bool adj = Q->directed ? QueryAdj(Q, i, j) :
-          QueryAdj(Q, min(i, j), max(i, j)); // inversion nécessaire pour beaucoup de graphes
-        if (adj) {
+        if (QueryAdj(Q, i, j)) {
           if (show) fprintf(file, " %s", VertexName(Q, j, true));
           ++OUT.d[i];
           ++OUT.d[j];
@@ -208,8 +206,7 @@ void OutMatrix(FILE * file, query * Q, bool smatrix)
       if (smatrix && j < i) {
         fprintf(file, " ");
       } else {
-        bool adj = Q->directed ? QueryAdj(Q, i, j) :
-          QueryAdj(Q, min(i, j), max(i, j)); // inversion nécessaire pour beaucoup de graphes
+        bool adj = QueryAdj(Q, i, j);
         fprintf(file, adj ? "1" : "0");
         if (adj && (i <= j || Q->directed)) {
           ++OUT.d[i];

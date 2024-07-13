@@ -11,11 +11,6 @@
 #define NAMEMAX 256
 
 
-// pour exécuter facilement une étape d'une requête
-#define QueryCall(Q, step) ((Q)->code = QUERY_##step, (Q)->adj(Q))
-#define QueryAdj(Q, i_, j_) ((Q)->code = QUERY_ADJ, (Q)->i = i_, (Q)->j = j_, (Q)->adj(Q), (Q)->a)
-
-
 typedef struct query query;
 typedef struct query_xy query_xy;
 
@@ -82,11 +77,23 @@ enum {
   QUERY_GRAPH, // résultat dans ->G (pas forcément supporté)
   QUERY_NAME,  // résultat dans ->name
 
-  /* // projets
-  QUERY_DEG,   // résultat dans ->d[Q->i] ?
+  /* // projet
   QUERY_LIST,  // résultat dans ->L[Q->i] ?
   */
 };
+
+
+// pour exécuter facilement une étape d'une requête
+#define QueryCall(Q, step) ((Q)->code = QUERY_##step, (Q)->adj(Q))
+
+inline bool QueryAdj(query * Q, int i, int j)
+{
+  Q->code = QUERY_ADJ;
+  if (Q->directed) Q->i = i, Q->j = j;
+  else Q->i = min(i, j), Q->j = max(i, j); // nécessaire pour beaucoup de graphes
+  Q->adj(Q);
+  return Q->a;
+}
 
 
 query * new_query(void);

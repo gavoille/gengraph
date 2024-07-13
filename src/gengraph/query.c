@@ -3,6 +3,9 @@
 #include "algos/algos.h"
 
 
+extern inline bool QueryAdj(query * Q, int i, int j);
+
+
 query * new_query(void)
 {
   NALLOCO(query, Q, {
