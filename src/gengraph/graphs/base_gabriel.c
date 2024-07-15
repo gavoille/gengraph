@@ -12,6 +12,8 @@ int gabriel(query* Q)
 */
 {
   if(Q->code==QUERY_ADJ){
+    if(Q->i==Q->j) RET_a(false);
+
     // c=(xc,yc)=milieu du segment i-j
     int const n=Q->param.i[0];
     point const *pos=Q->xy->pos;

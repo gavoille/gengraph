@@ -2627,7 +2627,8 @@ GRAPHES
 
          Grille à k dimensions de taille n_1 × ⋯ × n_k. Si la taille n_i
          est négative, alors cette dimension est cyclique. Par exemple,
-         ``''grid'' -10 .`` donnera un cycle à 10 sommets.
+         ``''grid'' -10 .`` donnera un cycle à 10 sommets. L'option
+         [[``-directed``]] permet d'obtenir une k-orientation.
 
 ....  ''ring n c_1 … c_k .''
 

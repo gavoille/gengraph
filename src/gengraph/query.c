@@ -133,8 +133,13 @@ void MakeQueryLoaded(query * Q)
   Q2->id = Q->id;
   Q2->directed = Q->directed;
   Q2->n = Q->n;
+  if (Q->xy != NULL) {
+    Q2->xy = Q->xy;
+    Q2->xy->type = XY_USER;
+  }
   SWAP(*Q, *Q2);
   Q2->G = NULL;
+  Q2->xy = NULL;
   free_query(Q2);
   Q->adj = loaded;
   Q->G = G;
