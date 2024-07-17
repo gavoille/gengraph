@@ -183,8 +183,8 @@ void InitSeeds(query * Q)
   }
 }
 
-static void FinishQueryInit(query * Q)
-/* Termine l'initialisation d'une requête, en initialisant les générateurs d'aléatoire. */
+static void FinishQueryCreation(query * Q)
+/* Termine la création d'une requête, en initialisant les générateurs d'aléatoire. */
 {
   if (Q == NULL) return;
   Q->inheritedSeed = false;
@@ -711,7 +711,7 @@ query * ParseGraphArgs(void)
       // 14
   GRAPH_CONFIG(("chvatal"), cage, (I_PARAMS(12, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)))
 
-  FinishQueryInit(Q);
+  FinishQueryCreation(Q);
 
   return Q;
 }
@@ -769,7 +769,7 @@ query * ParseOperationArgs(void)
   // Opérations générant un groupe
   GRAPH_CONFIG(("cc+"), group_op_cc, (.nbQueries = 1, .isGroup = true))
 
-  FinishQueryInit(Q);
+  FinishQueryCreation(Q);
 
   return Q;
 }

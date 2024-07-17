@@ -130,6 +130,9 @@ void MakeQueryLoaded(query * Q)
   Q2->gName = Q->gName;
   Q2->gType = Q->gType;
   Q2->seed = Q->seed;
+  Q2->inheritedSeed = false;
+  Q2->rng = Q->rng;
+  Q2->auxRng = Q->auxRng;
   Q2->id = Q->id;
   Q2->directed = Q->directed;
   Q2->n = Q->n;
