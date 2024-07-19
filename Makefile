@@ -24,12 +24,13 @@ endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
 CLIH_OBJ := $(CLIH_SRC:src/%.c=$(OBJDIR)/%.o)
 
-TESTSRC := $(wildcard test/*.c)
-TESTCOMMONSRC := $(wildcard test/common/*.c)
-TESTDEPFILES := $(TESTCOMMONSRC:test/common/%.c=_build/test/common/%.dep)
-TESTOBJ := $(TESTCOMMONSRC:test/common/%.c=_build/test/common/%.o)
-TESTEXE := $(TESTSRC:test/%.c=_build/test/%.test)
-TESTDEPFLAGS := -MT '_build/test/common/$(1).o' -MMD -MP -MF '_build/test/common/$(1).dep'
+TESTSRC := $(wildcard test/*/*.c)
+TESTSUBDIRS := $(shell cd test/ && find * -type d)
+TESTCOMMONSRC := $(wildcard test/*.c)
+TESTDEPFILES := $(TESTCOMMONSRC:test/%.c=_build/test/%.dep)
+TESTOBJ := $(TESTCOMMONSRC:test/%.c=_build/test/%.o)
+TESTEXE := $(TESTSRC:test/%.c=_build/test/%)
+TESTDEPFLAGS := -MT '_build/test/$(1).o' -MMD -MP -MF '_build/test/$(1).dep'
 
 pkgname := gengraph
 # GNU standard variables
@@ -112,14 +113,14 @@ _build/tools/%: tools/%.c | _build/tools/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
 	$(LINK.c) $< $(LDLIBS) -o $@
 
-_build/test/%.test: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | _build/test/
+_build/test/%: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | _build/test/
 	echo 'Compiling $<...'
 	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@
 	$@
 
 $(BINDIR)/ _build/lib/ _build/tools/ _build/tools/clih/ $(OBJDIR)/ _build/obj/deps/ \
 		$(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/) \
-		_build/test/ _build/test/common/:
+		_build/test/ $(TESTSUBDIRS:%=_build/test/%/):
 	echo 'Creating directory $@...'
 	mkdir -p $@
 
@@ -137,7 +138,12 @@ $(OBJDIR)/%.o: src/%.c $(DEPPROG) | $(OBJDIR)/obj-start
 	echo 'Compiling $<...'
 	$(COMPILE.c) $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
 
-_build/test/common/%.o: test/common/%.c $(DEPPROG) | _build/test/common/
+_build/test/test-start: | _build/test/
+	mkdir -p $(TESTSUBDIRS:%=_build/test/%/)
+	touch $@
+.INTERMEDIATE: _build/test/test-start
+
+_build/test/%.o: test/%.c $(DEPPROG) | _build/test/test-start
 	echo 'Compiling $<...'
 	$(COMPILE.c) $(OUTPUT_OPTION) $(call TESTDEPFLAGS,$*) $<
 

@@ -1,4 +1,4 @@
-#include "../common.h"
+#include "common.h"
 #include <gengraph-cli/util.h>
 #include <gengraph-cli/settings.h>
 #include <gengraph/graphs/graphs.h>
