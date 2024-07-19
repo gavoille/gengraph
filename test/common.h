@@ -9,6 +9,8 @@
 void InitTest(cstring title);
 void DeinitTest(void);
 
+void ChangeMainSeed(uint64_t seed);
+
 void PopLastQuery(query * Q, graph * G);
 
 

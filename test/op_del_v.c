@@ -7,6 +7,7 @@
 int main(void)
 {
   InitTest("-op del-v");
+  // ChangeMainSeed(0);
 
 
   Run("mesh", "4", "5", "-op", "del-v", ".5");

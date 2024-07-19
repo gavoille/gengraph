@@ -2,7 +2,7 @@
 #define GENGRAPH_UTIL_MATH_H
 
 
-#include "../common.h"
+#include "../graph.h"
 
 
 // constante 2𝜋, souvent utilisée (à ne pas confondre avec M_2_PI qui vaut 2/𝜋)
@@ -36,6 +36,8 @@ inline double det(double a1, double a2, double b1, double b2)
   est en dessous, et si det(A,B)=0, alors il est sur la droite (OA).
 */
 { return a1 * b2 - a2 * b1; }
+
+bool LinesParallel(point p1, point q1, point p2, point q2);
 
 /*
   Rappels de géométrie 2D :

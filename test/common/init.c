@@ -1,4 +1,4 @@
-#include <gengraph-cli/common.h>
+#include "../common.h"
 #include <gengraph-cli/util.h>
 #include <gengraph-cli/settings.h>
 #include <gengraph/graphs/graphs.h>
@@ -22,8 +22,7 @@ void InitTest(cstring title)
 
   TopChrono(0); // initialise tous les chronomètres internes
 
-  SETT.seed = (uint64_t)arc4random() << 32 | arc4random(); // initialisation vraiment aléatoire sur 64 bits
-  pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence
+  ChangeMainSeed((uint64_t)arc4random() << 32 | arc4random()); // initialisation vraiment aléatoire sur 64 bits
 
   { // on initialise la pile avec un graphe vide, pour l'accès à l'aide (utiliser ce graphe est une erreur)
     query * Q = new_query();
@@ -41,6 +40,14 @@ void InitTest(cstring title)
 void DeinitTest(void)
 {
   free_query(QSTACK.stack[0]);
+}
+
+
+void ChangeMainSeed(uint64_t seed)
+/* Appeler cette fonction au début d'un test pour fixer la graine. */
+{
+  SETT.seed = seed;
+  pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence
 }
 
 

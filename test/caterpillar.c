@@ -51,6 +51,7 @@ void CheckIsCaterpillar(graph * G)
 int main(void)
 {
   InitTest("caterpillar");
+  // ChangeMainSeed(0);
 
 
   Run("caterpillar", "20");

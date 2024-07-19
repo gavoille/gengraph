@@ -8,6 +8,16 @@ extern inline double angle(double x, double y);
 
 extern inline double det(double a1, double a2, double b1, double b2);
 
+bool LinesParallel(point p1, point q1, point p2, point q2)
+/*
+  Indique si les droites (p1,q1) et (p2,q2) sont parallèles. Il est très
+  très improbable que cela arrive étant donné les erreurs d'arrondi.
+*/
+{
+  return det(q1.x - p1.x, q1.y - p1.y, p2.x - p1.x, p2.y - p1.y) == 0. &&
+    det(p2.x - p1.x, p2.y - p1.y, q2.x - p1.x, q2.y - p1.y) == 0.;
+}
+
 
 int pgcd(int a, int b)
 /*
