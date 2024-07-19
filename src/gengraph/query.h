@@ -89,8 +89,8 @@ enum {
 inline bool QueryAdj(query * Q, int i, int j)
 {
   Q->code = QUERY_ADJ;
-  if (Q->directed) Q->i = i, Q->j = j;
-  else Q->i = min(i, j), Q->j = max(i, j); // nécessaire pour beaucoup de graphes
+  if (!Q->directed && i > j) SWAP(i, j); // nécessaire pour beaucoup de graphes
+  Q->i = i, Q->j = j;
   Q->adj(Q);
   return Q->a;
 }

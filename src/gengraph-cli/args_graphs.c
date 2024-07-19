@@ -507,6 +507,9 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("clique-wl", "complete-wl"), ring, (I_PARAMS(0), I_USER("n")), {
       Q = PutGraphConfig(&op_not_wl, QUERIES(Q));
     })
+  GRAPH_CONFIG(("tournament"), ring, (I_PARAMS(0), I_USER("n"), .directed = true, .not = true), {
+      Q = PutGraphConfig(&op_half, QUERIES(Q), .directed = true);
+    })
   GRAPH_CONFIG(("cycle"), ring, (I_PARAMS(1, 1), I_USER("n")))
   GRAPH_CONFIG(("star-polygon"), ring, (I_PARAMS(1, 1), I_USER("n"), .pos = true, .xyType = XY_DISK))
   GRAPH_CONFIG(("convex-polygon"), ring, (I_PARAMS(1, 1), I_USER("n"), .pos = true, .xyType = XY_CONVEX))

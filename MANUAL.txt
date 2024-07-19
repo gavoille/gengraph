@@ -4377,6 +4377,10 @@ GRAPHES
 
          Graphe complet à n sommets K_{n}, avec boucles.
 
+....  ''tournament n (= ring n . -op not-wl -op half -directed)''
+
+         Tournoi : graphe complet orienté à n sommets.
+
 ....  ''bipartite p q (= rpartite p q .)''
 
          Graphe biparti complet K_{p,q}.
