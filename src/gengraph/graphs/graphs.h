@@ -140,7 +140,8 @@ adjacency_t
   treep, halin,
   bdrg, fdrg,
   tree_fibo, tree_part, tree_binom,
-  rlt, mikado,
+  rlt,
+  mikado,
   caterpillar;
 
 

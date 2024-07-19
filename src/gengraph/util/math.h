@@ -37,8 +37,6 @@ inline double det(double a1, double a2, double b1, double b2)
 */
 { return a1 * b2 - a2 * b1; }
 
-bool LinesParallel(point p1, point q1, point p2, point q2);
-
 /*
   Rappels de géométrie 2D :
   (voir aussi distgone() et rlt())
@@ -79,6 +77,9 @@ bool LinesParallel(point p1, point q1, point p2, point q2);
   4. det(X,-Y) = -det(X,Y)
      det(Y,X) = -det(X,Y)
 */
+
+bool LinesParallel(point p1, point q1, point p2, point q2);
+bool SegmentsInters(point p1, point q1, point p2, point q2);
 
 
 int pgcd(int a, int b);

@@ -18,6 +18,42 @@ bool LinesParallel(point p1, point q1, point p2, point q2)
     det(p2.x - p1.x, p2.y - p1.y, q2.x - p1.x, q2.y - p1.y) == 0.;
 }
 
+bool SegmentsInters(point p1, point q1, point p2, point q2)
+/*
+  Renvoie vrai ssi le segment ]p1q1[ intersecte le segment
+  ]p2q2[. Pour s'intersecter il faut que: (1) les points p2,q2 soient
+  de part et d'autre de la droite portée par (p1q1); et (2) les points
+  p1,q1 soient de part et d'autre de la droite portée par
+  [p2q2]. Sinon, les points sont colinéaires et il faut tester si
+  l'un des points appartient au segment de l'autre.
+
+  Pour déterminer si point X est au-dessus, en dessous ou sur la
+  droite portée par (AB) il suffit de calculer le signe de
+  det(X-A,B-A).
+*/
+{
+  double const dp2=det(q1.x-p1.x,q1.y-p1.y,p2.x-p1.x,p2.y-p1.y); // p2 au-dessus de (p1q1) ?
+  double const dq2=det(q1.x-p1.x,q1.y-p1.y,q2.x-p1.x,q2.y-p1.y); // q2 au-dessus de (p1q1) ?
+  double const dp1=det(q2.x-p2.x,q2.y-p2.y,p1.x-p2.x,p1.y-p2.y); // p1 au-dessus de (p2q2) ?
+  double const dq1=det(q2.x-p2.x,q2.y-p2.y,q1.x-p2.x,q1.y-p2.y); // q1 au-dessus de (p2q2) ?
+
+  if((dp2*dq2<0)&&(dp1*dq1<0)) return true; // cas général
+
+  // est-ce que C est dans ]AB[ ?
+  #define IS_IN(C,A,B)                            \
+    ( (min(A.x,B.x)<C.x)&&(C.x<max(A.x,B.x))&&    \
+      (min(A.y,B.y)<C.y)&&(C.y<max(A.y,B.y)) )
+
+  if((dp2==0)&&(IS_IN(p2,p1,q1))) return true; // p2 dans ]p1q1[
+  if((dq2==0)&&(IS_IN(q2,p1,q1))) return true; // q2 dans ]p1q1[
+  if((dp1==0)&&(IS_IN(p1,p2,q2))) return true; // p1 dans ]p2q2[
+  if((dq1==0)&&(IS_IN(q1,p2,q2))) return true; // q1 dans ]p2q2[
+
+  #undef IS_IN
+
+  return false;
+}
+
 
 int pgcd(int a, int b)
 /*
