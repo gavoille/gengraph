@@ -30,7 +30,7 @@ TESTCOMMONSRC := $(wildcard test/*.c)
 TESTDEPFILES := $(TESTCOMMONSRC:test/%.c=_build/test/%.dep)
 TESTOBJ := $(TESTCOMMONSRC:test/%.c=_build/test/%.o)
 TESTEXE := $(TESTSRC:test/%.c=_build/test/%)
-TESTDEPFLAGS := -MT '_build/test/$(1).o' -MMD -MP -MF '_build/test/$(1).dep'
+TESTDEPFLAGS = -MT '_build/test/$(1).o' -MMD -MP -MF '_build/test/$(1).dep'
 
 pkgname := gengraph
 # GNU standard variables
@@ -144,7 +144,7 @@ _build/test/test-start: | _build/test/
 .INTERMEDIATE: _build/test/test-start
 
 _build/test/%.o: test/%.c $(DEPPROG) | _build/test/test-start
-	echo 'Compiling $<...'
+	echo 'Compiling $<...' $(call TESTDEPFLAGS,$*)
 	$(COMPILE.c) $(OUTPUT_OPTION) $(call TESTDEPFLAGS,$*) $<
 
 .ONESHELL:

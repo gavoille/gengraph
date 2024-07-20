@@ -81,6 +81,15 @@ make debug -j9
 make test
 ```
 
+Pour obtenir une trace des appels, il faut ignorer les erreurs afin de
+garder l’exécutable, puis utiliser le débogueur :
+```
+make test -i
+lldb _build/test/...
+run
+bt
+```
+
 ## Autres outils
 
 ### Tester la complétion pour Bash

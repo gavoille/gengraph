@@ -1,24 +1,34 @@
 #include "../common.h"
+#include "gengraph/query.h"
 #include <gengraph/util/misc.h>
 #include <gengraph/algos/algos.h>
 
 
-int MaxNumberOfVertices(int n)
-{ return (n + 1) * (n + 2) / 2 - 1; }
+int MaxNumberOfVertices(int n, bool withoutExtr)
+/* withoutExtr : si les extrémités ont été éliminées (n négatif). */
+{ return (n + 1) * (n + 2) / 2 - 1 - (withoutExtr ? 2 * n : 0); }
 
-long NumberOfEdges(int n, int nV)
+long NumberOfEdgesWithExtr(int n, int nV)
 /*
   n : l'argument de mikado.
   nV : le nombre de sommets.
 */
 { return n + (nV - (long)n * 2) * 2; }
 
+long MaxNumberOfEdgesWithoutExtr(int n, int nV)
+{ return nV * 2; }
 
-void CheckMikadoNodes(graph * G)
+
+void CheckMikadoNodes(query * Q, bool withoutExtr)
 {
-  MakeGraphSym(G);
-  for (int i = 0; i < G->n; ++i) {
-    assert(G->d[i] == 1 || G->d[i] == 4);
+  for (int i = 0; i < Q->n; ++i) {
+    QueryList(Q, i);
+    if (!withoutExtr) {
+      assert(Q->d == 1 || Q->d == 4);
+    } else {
+      assert(0 <= Q->d && Q->d <= 4);
+    }
+    free(Q->L);
   }
 }
 
@@ -30,22 +40,78 @@ int main(void)
 
 
   int n = randomu(30) + 20; // nombre de sommets entre 20 et 49
-  char nStr[3];
+  char nStr[4];
   sprintf(nStr, "%d", n);
+
 
   Run("mikado", nStr);
 
   assert(QSTACK.cur == 1);
 
   query * Q = QSTACK.stack[QSTACK.cur];
-  graph * G = GenQueryGraph(Q);
+  MakeQueryLoaded(Q);
+  InitQuery(Q);
 
-  assert(n * 2 <= G->n && G->n <= MaxNumberOfVertices(n));
-  assert(CountEdges(G) == NumberOfEdges(n, G->n));
+  assert(n * 2 <= Q->n && Q->n <= MaxNumberOfVertices(n, false));
+  assert(CountQueryEdges(Q) == NumberOfEdgesWithExtr(n, Q->n));
 
-  CheckMikadoNodes(G);
+  CheckMikadoNodes(Q, false);
 
-  PopLastQuery(Q, G);
+  QueryCall(Q, END);
+  PopLastQuery(Q, NULL);
+
+
+  Run("mikado", nStr, "-fast");
+
+  assert(QSTACK.cur == 1);
+
+  Q = QSTACK.stack[QSTACK.cur];
+  InitQuery(Q);
+
+  assert(n * 2 <= Q->n && Q->n <= MaxNumberOfVertices(n, false));
+  assert(CountQueryEdges(Q) == NumberOfEdgesWithExtr(n, Q->n));
+
+  CheckMikadoNodes(Q, false);
+
+  QueryCall(Q, END);
+  PopLastQuery(Q, NULL);
+
+
+  n = randomu(30) + 20; // nombre de sommets entre 20 et 49
+  sprintf(nStr, "-%d", n);
+
+
+  Run("mikado", nStr);
+
+  assert(QSTACK.cur == 1);
+
+  Q = QSTACK.stack[QSTACK.cur];
+  MakeQueryLoaded(Q);
+  InitQuery(Q);
+
+  assert(0 <= Q->n && Q->n <= MaxNumberOfVertices(n, true));
+  assert(CountQueryEdges(Q) <= MaxNumberOfEdgesWithoutExtr(n, Q->n));
+
+  CheckMikadoNodes(Q, true);
+
+  QueryCall(Q, END);
+  PopLastQuery(Q, NULL);
+
+
+  Run("mikado", nStr, "-fast");
+
+  assert(QSTACK.cur == 1);
+
+  Q = QSTACK.stack[QSTACK.cur];
+  InitQuery(Q);
+
+  assert(0 <= Q->n && Q->n <= MaxNumberOfVertices(n, true));
+  assert(CountQueryEdges(Q) <= MaxNumberOfEdgesWithoutExtr(n, Q->n));
+
+  CheckMikadoNodes(Q, true);
+
+  QueryCall(Q, END);
+  PopLastQuery(Q, NULL);
 
 
   DeinitTest();

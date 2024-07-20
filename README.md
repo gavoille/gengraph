@@ -80,6 +80,15 @@ make debug -j9
 make test
 ```
 
+To get a backtrace, you have to ignore errors to keep the executable,
+then use the debugger:
+```
+make test -i
+lldb _build/test/...
+run
+bt
+```
+
 ## Various tools
 
 ### Testing Bash completion

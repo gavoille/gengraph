@@ -57,14 +57,21 @@ point GetLinesIntersection(point p1, point q1, point p2, point q2)
 int mikado(query* Q)
 {
   typedef struct { // données sur les sommets
-    int seg1, pos1; // numéro du segment 1, numéro sur ce segment
-    int seg2, pos2; // numéro du segment 2, numéro sur ce segment (si extrémité : pas de segment 2, -1)
+    int seg[2], pos[2]; // numéro des deux segments, numéros sur les segments (si extrémité : pas de segment 2, -1)
   } vdata;
+
+  struct optim {
+    vdata * v;
+    int * nbInters;
+    int * intersections;
+  };
+
+  int const n = abs(Q->param.i[0]);
+  bool const elimExtr = Q->param.i[0] < 0; // si on doit éliminer les extrémités
+  int const m = (n + 1) * (n + 2) / 2 - 1; // nombre maximum de points
 
   switch (Q->code) {
   case QUERY_INIT: {
-    int const n = abs(Q->param.i[0]);
-    bool const elimExtr = Q->param.i[0] < 0; // si on doit éliminer les extrémités à la fin
 
     int p = 2 * n; // p=nombre de points, n=nombre de segments
     // tirage de 2n points qui doit être valide : il ne faut pas deux
@@ -84,7 +91,6 @@ int mikado(query* Q)
     }
 
     // ajout des intersections
-    int const m = (n + 1) * (n + 2) / 2; // nombre maximum de points
     NALLOC(double, posOnSegment, m * 2); // pour chaque intersection, deux fractions représentant sa position sur les segments
     NALLOC0(int, nbInters, n); // pour chaque segment, le nombre d'intersections trouvées
     NALLOC2B(int, intersections, n, n - 1); // pour chaque segment, la liste des intersections trouvées
@@ -99,13 +105,13 @@ int mikado(query* Q)
         if (SegmentsInters(A, B, C, D)) {
           point E = GetLinesIntersection(A, B, C, D);
           Q->xy->pos[p] = E;
-          v[p].seg1 = i;
-          posOnSegment[p] = E.x != A.x ? E.x / (B.x - A.x) : E.y / (B.y - A.y);
-          v[p].seg2 = j;
-          posOnSegment[m + p] = E.x != C.x ? E.x / (D.x - C.x) : E.y / (D.y - C.y);
+          v[p].seg[0] = i;
+          posOnSegment[p] = A.x != B.x ? E.x / (B.x - A.x) : E.y / (B.y - A.y);
+          v[p].seg[1] = j;
+          posOnSegment[m + p] = C.x != D.x ? E.x / (D.x - C.x) : E.y / (D.y - C.y);
           intersections[i][nbInters[i]] = p;
           ++nbInters[i];
-          intersections[j][nbInters[j]] = m + p;
+          intersections[j][nbInters[j]] = m + p; // on ajoute m pour reconnaitre que c'est le deuxième segment
           ++nbInters[j];
           ++p;
         }
@@ -117,20 +123,22 @@ int mikado(query* Q)
     REALLOC(Q->xy->pos, p);
     REALLOC(v, p);
     for (int i = 0; i < n; ++i) {
-      v[i * 2] = (vdata){ i, 0, -1, -1 };
-      v[i * 2 + 1] = (vdata){ i, nbInters[i] + 1, -1, -1 };
+      v[i * 2] = (vdata){ { i, -1 }, { 0, -1 } }; // premier sommet du segment
+      v[i * 2 + 1] = (vdata){ { i, -1 }, { nbInters[i] + 1, -1 } }; // dernier sommet
       QSORT(intersections[i], nbInters[i], fcmp_tabdbl(posOnSegment));
       for (int j = 0; j < nbInters[i]; ++j) {
         int k = intersections[i][j] % m;
         if (intersections[i][j] < m) {
-          v[k].pos1 = j + 1;
+          v[k].pos[0] = j + 1;
         } else {
-          v[k].pos2 = j + 1;
+          v[k].pos[1] = j + 1;
+        }
+        intersections[i][j] = k;
+        if (elimExtr) {
+          intersections[i][j] -= 2 * n;
         }
       }
     }
-    free(intersections);
-    free(nbInters);
     free(posOnSegment);
 
     if (elimExtr) {
@@ -142,19 +150,64 @@ int mikado(query* Q)
       Q->n = p;
     }
 
-    Q->data = v;
+    INIT_OPTIM(.v = v, .nbInters = nbInters, .intersections = (int *)intersections);
 
     return 0;
   }
 
   case QUERY_ADJ: {
-    vdata const * v = Q->data;
-    vdata v1 = v[Q->i], v2 = v[Q->j];
-    if (v1.seg1 == v2.seg1) RET_a(abs(v1.pos1 - v2.pos1) == 1);
-    if (v1.seg1 == v2.seg2) RET_a(abs(v1.pos1 - v2.pos2) == 1);
-    if (v1.seg2 == v2.seg1) RET_a(abs(v1.pos2 - v2.pos1) == 1);
-    if (v1.seg2 == v2.seg2) RET_a(abs(v1.pos2 - v2.pos2) == 1);
+    struct optim * optim = Q->data;
+    vdata v1 = optim->v[Q->i], v2 = optim->v[Q->j];
+    if (v1.seg[0] == v2.seg[0]) RET_a(abs(v1.pos[0] - v2.pos[0]) == 1);
+    if (v1.seg[0] == v2.seg[1]) RET_a(abs(v1.pos[0] - v2.pos[1]) == 1);
+    if (v1.seg[1] == v2.seg[0]) RET_a(abs(v1.pos[1] - v2.pos[0]) == 1);
+    if (v1.seg[1] == v2.seg[1]) RET_a(abs(v1.pos[1] - v2.pos[1]) == 1);
     RET_a(false);
+  }
+
+  case QUERY_LIST: {
+    struct optim * optim = Q->data;
+    int (* intersections)[n - 1] = (void *)optim->intersections;
+    if (!elimExtr && Q->i < n * 2) { // sommet à une extrémité
+      Q->d = 1;
+      ALLOC(Q->L, 1);
+      int segNum = Q->i / 2;
+      if (optim->nbInters[segNum] == 0) {
+        Q->L[0] = Q->i + (Q->i % 2 == 0 ? 1 : -1);
+      } else {
+        Q->L[0] = intersections[segNum][Q->i % 2 == 0 ? 0 : optim->nbInters[segNum] - 1];
+      }
+    } else { // sommet intersection
+      Q->d = 0;
+      ALLOC(Q->L, 4);
+      for (int seg = 0; seg < 2; ++seg) {
+        int segNum = optim->v[Q->i].seg[seg],
+          pos = optim->v[Q->i].pos[seg];
+        if (pos > 1) {
+          Q->L[Q->d] = intersections[segNum][pos - 2];
+          ++Q->d;
+        } else if (!elimExtr) {
+          Q->L[Q->d] = segNum * 2;
+          ++Q->d;
+        }
+        if (pos < optim->nbInters[seg]) {
+          Q->L[Q->d] = intersections[segNum][pos];
+          ++Q->d;
+        } else if (!elimExtr) {
+          Q->L[Q->d] = segNum * 2 + 1;
+          ++Q->d;
+        }
+      }
+      if (Q->d < 4) REALLOC(Q->L, Q->d);
+    }
+    return 0;
+  }
+
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    free(optim->v);
+    free(optim->nbInters);
+    free(optim->intersections);
   }
   }
 

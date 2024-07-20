@@ -61,11 +61,13 @@ int main(void)
 
   query * Q = QSTACK.stack[QSTACK.cur];
   MakeQueryLoaded(Q);
+  InitQuery(Q);
 
   assert(Q->n == 20);
   assert(CountQueryEdges(Q) == 19);
   CheckIsCaterpillar(Q);
 
+  QueryCall(Q, END);
   PopLastQuery(Q, NULL);
 
 
