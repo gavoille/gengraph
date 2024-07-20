@@ -12,7 +12,7 @@ query * new_query(void)
     .id = -1,
     .inheritedSeed = true,
     .i = -1, .j = -1,
-    .n = -1, .a = -1,
+    .n = -1, .d = -1, .a = -1,
   });
   return Q;
 }
@@ -93,13 +93,14 @@ graph * GenQueryGraph(query * Q)
   if (Q->genMode != GENMODE_MATRIX) { // mode -fast
     G = new_graph(Q->n);
     G->sym = !Q->directed;
+    memset(G->L, 0, G->n * sizeof(*G->L)); // pour le bon fonctionnement de free_graph(G)
     for (int i = 0; i < Q->n; ++i) {
-      if (QueryList(Q, i) == NULL) {
+      if (QueryList(Q, i) != 0) {
         free_graph(G);
         goto graph_fallback;
       }
-      G->L[i] = Q->L;
       G->d[i] = Q->d;
+      G->L[i] = Q->L;
     }
 
   } else if (false) {

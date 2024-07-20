@@ -61,6 +61,22 @@ long CountEdges(graph* G)
   return m;
 }
 
+long CountQueryEdges(query * Q)
+/*
+  Compte le nombre d'arêtes d'une requête Q en utilisant QUERY_LIST.
+  La requête doit déjà être initialisée.
+*/
+{
+  long m = 0;
+  for (int i = 0; i < Q->n; ++i) {
+    QueryList(Q, i);
+    free(Q->L);
+    m += Q->d;
+  }
+  if (!Q->directed) m >>= 1;
+  return m;
+}
+
 int ExtremeDegree(graph const* G, bool wantsMax)
 /*
   Renvoie le degré maximum (si wantsMax vrai) ou minimum (sinon) d'un

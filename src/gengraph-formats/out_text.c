@@ -17,7 +17,7 @@ static bool SelectFastMode(query * Q)
 {
   if (Q->n <= 0) {
     return true;
-  } else if (QueryList(Q, 0) == NULL) {
+  } else if (QueryList(Q, 0) != 0) {
     QueryCall(Q, GRAPH);
     if (Q->G == NULL) {
       FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
@@ -76,8 +76,9 @@ void OutEdgesFast(FILE * file, query * Q)
 
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
   for (int i = 0; i < Q->n; ++i) {
-    int * L = useList ? QueryList(Q, i) : Q->G->L[i];
+    if (useList) QueryList(Q, i);
     int d = useList ? Q->d : Q->G->d[i];
+    int * L = useList ? Q->L : Q->G->L[i];
     for (int a = 0; a < d; ++a) {
       int j = L[a];
       if (Q->directed || i <= j) {
@@ -179,8 +180,9 @@ void OutList(FILE * file, query * Q)
   if (Q->genMode != GENMODE_MATRIX) { // mode -fast
     bool useList = SelectFastMode(Q);
     for (int i = 0; i < Q->n; ++i) {
-      int * L = useList ? QueryList(Q, i) : Q->G->L[i];
+      if (useList) QueryList(Q, i);
       int d = useList ? Q->d : Q->G->d[i];
+      int * L = useList ? Q->L : Q->G->L[i];
       if (FORMAT.vertex0 < 0 || i == FORMAT.vertex0) {
         fprintf(file, "%s:", VertexName(Q, i, true));
         for (int a = 0; a < d; ++a) {

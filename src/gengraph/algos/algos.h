@@ -2,7 +2,7 @@
 #define GENGRAPH_ALGOS_ALGOS_H
 
 
-#include "../graph.h"
+#include "../query.h"
 #include "../util/misc.h"
 
 
@@ -81,6 +81,7 @@ bool IsClique(graph const * G, int subVLen, int subV[subVLen], bits_t markers[])
 graph_info GraphMainInfo(graph* G);
 
 long CountEdges(graph* G);
+long CountQueryEdges(query * Q);
 int ExtremeDegree(graph const* G, bool wantsMax);
 
 int Treewidth(graph* H, int code);

@@ -57,25 +57,36 @@ int grid(query* Q)
     RET_a(b == 1 && z == d - 1);
   }
 
-  case QUERY_GRAPH: {
+  case QUERY_LIST: {
     bool * wrap = Q->data;
-    struct rep_optim * optim = new_rep(Q->n, d);
-    REP_MATRIX(optim, rep);
-    int i = 0;
-    for (i = 0; i < Q->n; ++i) {
-      int jmp = 1; // saut à faire pour aller dans l'une des dimensions
-      for (int k = 0; k < d; ++k) {
-        int mul = jmp * Q->param.i[k + 1]; // encadrement du segment dans la dimension
-        if (i % mul < jmp) { // on est sur le début du segment
-          rep[i][k] = wrap[k] ? i + mul - jmp : -1;
-        } else {
-          rep[i][k] = i - jmp;
+    int jmp = 1; // saut à faire pour aller dans l'une des dimensions
+    ALLOC(Q->L, d * 2);
+    Q->d = 0;
+    for (int k = 0; k < d; ++k) {
+      int mul = jmp * Q->param.i[k + 1]; // encadrement du segment dans la dimension
+      if (Q->i % mul < jmp) { // on est sur le début du segment
+        if (wrap[k]) {
+          Q->L[Q->d] = Q->i + mul - jmp;
+          ++Q->d;
         }
-        jmp = mul;
+      } else {
+        Q->L[Q->d] = Q->i - jmp;
+        ++Q->d;
       }
+      if (!Q->directed) {
+        if (Q->i % mul + jmp >= mul) { // on est sur la fin du segment
+          if (wrap[k]) {
+            Q->L[Q->d] = Q->i - mul + jmp;
+            ++Q->d;
+          }
+        } else {
+          Q->L[Q->d] = Q->i + jmp;
+          ++Q->d;
+        }
+      }
+      jmp = mul;
     }
-    graphaux_rep(Q, optim);
-    free(optim);
+    REALLOC(Q->L, Q->d);
     return 0;
   }
   }

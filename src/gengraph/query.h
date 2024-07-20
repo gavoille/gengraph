@@ -83,7 +83,7 @@ enum {
 
 // pour exécuter facilement une étape d'une requête
 #define QueryCall(Q, step) ((Q)->code = QUERY_##step, (Q)->adj(Q))
-#define QueryList(Q, _i) ((Q)->code = QUERY_LIST, (Q)->i = _i, (Q)->adj(Q), (Q)->L)
+#define QueryList(Q, _i) ((Q)->code = QUERY_LIST, (Q)->i = _i, (Q)->adj(Q))
 
 inline bool QueryAdj(query * Q, int i, int j)
 /* Exécute l'étape QUERY_ADJ, en réordonnant i et j si le graphe est non orienté. */

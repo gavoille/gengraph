@@ -82,7 +82,7 @@ int op_maincc(query * Q)
     for (int u = 0; u < subQ->n; ++u) ufParent[u] = u;
     int * vMap;
     if (Q->genMode != GENMODE_MATRIX) {
-      if (opaux_graph(Q)) return 1;
+      if (opaux_graph(Q) != 0) return 1;
       for (int i = 0; i < subQ->n; ++i) {
         for (int a = 0; a < subQ->G->d[i]; ++a) {
           int pi = UF_Find(i, ufParent), pj = UF_Find(subQ->G->L[i][a], ufParent);

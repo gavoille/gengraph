@@ -12,6 +12,7 @@ int loaded(query * Q)
   switch (Q->code) {
   case QUERY_INIT: {
     assert(Q->G != NULL);
+    if (!Q->directed) MakeGraphSym(Q->G);
     SortGraphIfNeeded(Q->G); // pour optimisation de QUERY_ADJ
     if (Q->data == NULL) { // les fonctions d'adjacence utilisant loaded() peuvent avoir leur propre « optim »
       INIT_OPTIM();
@@ -46,7 +47,12 @@ int loaded(query * Q)
     );
   }
 
-  case QUERY_GRAPH:
+  case QUERY_LIST:
+    Q->d = Q->G->d[Q->i];
+    ALLOC(Q->L, Q->G->d[Q->i]);
+    memcpy(Q->L, Q->G->L[Q->i], Q->G->d[Q->i] * sizeof(*Q->L));
+    return 0;
+
   case QUERY_END:
     return 0;
   }

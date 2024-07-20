@@ -11,7 +11,7 @@ int op_linegraph(query * Q)
     if (opaux(Q) != 0) return 1;
     couple * lineNodes; // extrémités correspondant à chaque nœud-ligne
     if (Q->genMode != GENMODE_MATRIX) {
-      if (opaux_graph(Q)) return 1;
+      if (opaux_graph(Q) != 0) return 1;
       MakeGraphAsym(subQ->G);
       Q->n = CountEdges(subQ->G);
       ALLOC(lineNodes, Q->n);
