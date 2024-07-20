@@ -4,6 +4,32 @@
 #include <gengraph/algos/algos.h>
 
 
+static bool SelectFastMode(query * Q)
+/*
+  Décide s'il faut utiliser QUERY_LIST ou QUERY_GRAPH en mode -fast.
+  Si aucun des deux ne fonctionne, c'est une erreur fatale.
+  Dans le cas où QUERY_GRAPH est choisi, le graphe est chargé dans Q->G.
+  Renvoie vrai si QUERY_LIST est choisi.
+
+  Note : QUERY_GRAPH est obsolète, destiné à la suppression au profit
+  de QUERY_LIST.
+*/
+{
+  if (Q->n <= 0) {
+    return true;
+  } else if (QueryList(Q, 0) == NULL) {
+    QueryCall(Q, GRAPH);
+    if (Q->G == NULL) {
+      FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
+    }
+    if (!Q->directed) MakeGraphSym(Q->G);
+    return false;
+  }
+  free(Q->L);
+  return true;
+}
+
+
 static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
 /*
   Écrit l'adjacence i-j ou i->j dans file, pour les formats simple et dot.
@@ -46,16 +72,14 @@ void OutEdgesFast(FILE * file, query * Q)
   trois formats de FORMAT.format : simple, dot et html. Mode -fast.
 */
 {
-  QueryCall(Q, GRAPH);
-  if (Q->G == NULL) {
-    FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
-  }
-  if (!Q->directed) MakeGraphSym(Q->G);
+  bool useList = SelectFastMode(Q);
 
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
   for (int i = 0; i < Q->n; ++i) {
-    for (int a = 0; a < Q->G->d[i]; ++a) {
-      int j = Q->G->L[i][a];
+    int * L = useList ? QueryList(Q, i) : Q->G->L[i];
+    int d = useList ? Q->d : Q->G->d[i];
+    for (int a = 0; a < d; ++a) {
+      int j = L[a];
       if (Q->directed || i <= j) {
         switch (FORMAT.format) {
         case GG_F_DOT:
@@ -73,6 +97,7 @@ void OutEdgesFast(FILE * file, query * Q)
         ++OUT.d[j];
       }
     }
+    if (useList) free(L);
   }
 
   if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
@@ -152,26 +177,25 @@ void OutList(FILE * file, query * Q)
 */
 {
   if (Q->genMode != GENMODE_MATRIX) { // mode -fast
-    QueryCall(Q, GRAPH);
-    if (Q->G == NULL) {
-      FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
-    }
-    if (!Q->directed) MakeGraphSym(Q->G);
+    bool useList = SelectFastMode(Q);
     for (int i = 0; i < Q->n; ++i) {
+      int * L = useList ? QueryList(Q, i) : Q->G->L[i];
+      int d = useList ? Q->d : Q->G->d[i];
       if (FORMAT.vertex0 < 0 || i == FORMAT.vertex0) {
         fprintf(file, "%s:", VertexName(Q, i, true));
-        for (int a = 0; a < Q->G->d[i]; ++a) {
-          fprintf(file, " %s", VertexName(Q, Q->G->L[i][a], true));
+        for (int a = 0; a < d; ++a) {
+          fprintf(file, " %s", VertexName(Q, L[a], true));
         }
         fprintf(file, "\n");
       }
-      for (int a = 0; a < Q->G->d[i]; ++a) {
-        int j = Q->G->L[i][a];
+      for (int a = 0; a < d; ++a) {
+        int j = L[a];
         if (Q->directed || i <= j) {
           ++OUT.d[i];
           ++OUT.d[j];
         }
       }
+      if (useList) free(L);
     }
 
   } else { // mode normal

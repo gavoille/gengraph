@@ -91,6 +91,19 @@ graph * GenQueryGraph(query * Q)
   graph * G;
 
   if (Q->genMode != GENMODE_MATRIX) { // mode -fast
+    G = new_graph(Q->n);
+    G->sym = !Q->directed;
+    for (int i = 0; i < Q->n; ++i) {
+      if (QueryList(Q, i) == NULL) {
+        free_graph(G);
+        goto graph_fallback;
+      }
+      G->L[i] = Q->L;
+      G->d[i] = Q->d;
+    }
+
+  } else if (false) {
+  graph_fallback:
     QueryCall(Q, GRAPH);
     if (Q->G == NULL) {
       FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);

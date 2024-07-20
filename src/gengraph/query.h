@@ -44,7 +44,7 @@ struct query {
     double * d; size_t dLen; // paramètres flottants du graphe et leur nombre
     string s; // paramètre chaîne de caractères
     query * * Q; size_t QLen; // paramètres requêtes et leur nombre
-  } param; // paramètres fournis lors de la création de la requête (les longueurs servent à clone_query())
+  } param; // paramètres fournis lors de la création de la requête
   int variant; // paramètre obtenu par l'option -variant
 
   // pour un appel particulier
@@ -53,10 +53,11 @@ struct query {
 
   // données remises par les fonctions d'adjacence
   int error; // code d'erreur, 0 si tout est ok, >0 sinon
-  int n; // nombre de sommets du graphe
-  bool a; // adjacence : est-ce que i a un arc vers j ?
-  graph* G; // graphe complet ou partiel
-  char name[NAMEMAX]; // nom du sommet i
+  int n, d; // nombre de sommets du graphe (QUERY_INIT), degré du sommet demandé (QUERY_LIST)
+  int * L; // voisins du sommet demandé (QUERY_LIST)
+  bool a; // adjacence : est-ce que i a un arc vers j ? (QUERY_ADJ)
+  graph * G; // graphe (utilisé par les graphes basés sur loaded, et pour QUERY_GRAPH)
+  char name[NAMEMAX]; // nom du sommet i (QUERY_NAME)
 
   // données internes des fonctions d'adjacence
   void * data; // free_query() appelle free(data), ce qui aide dans la plupart des cas
@@ -74,19 +75,18 @@ enum {
   QUERY_END,   // termine la fonction
 
   QUERY_ADJ,   // résultat dans ->a
+  QUERY_LIST,  // résultat dans ->L et ->d
   QUERY_GRAPH, // résultat dans ->G (pas forcément supporté)
   QUERY_NAME,  // résultat dans ->name
-
-  /* // projet
-  QUERY_LIST,  // résultat dans ->L[Q->i] ?
-  */
 };
 
 
 // pour exécuter facilement une étape d'une requête
 #define QueryCall(Q, step) ((Q)->code = QUERY_##step, (Q)->adj(Q))
+#define QueryList(Q, _i) ((Q)->code = QUERY_LIST, (Q)->i = _i, (Q)->adj(Q), (Q)->L)
 
 inline bool QueryAdj(query * Q, int i, int j)
+/* Exécute l'étape QUERY_ADJ, en réordonnant i et j si le graphe est non orienté. */
 {
   Q->code = QUERY_ADJ;
   if (!Q->directed && i > j) SWAP(i, j); // nécessaire pour beaucoup de graphes

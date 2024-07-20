@@ -74,6 +74,12 @@ make debug -j9
 ./gengraph valgrind <triggering suspicious memory management>...
 ```
 
+### Testing
+
+```
+make test
+```
+
 ## Various tools
 
 ### Testing Bash completion

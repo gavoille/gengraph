@@ -75,6 +75,12 @@ make debug -j9
 ./gengraph valgrind <test d’une gestion suspecte de la mémoire>...
 ```
 
+### Tests
+
+```
+make test
+```
+
 ## Autres outils
 
 ### Tester la complétion pour Bash
