@@ -54,20 +54,24 @@ int rpartite(query* Q)
     RET_a((Q->j>=wrap[k+1])); // ici i est dans la part k. On vérifie si j aussi
   }
 
-  case QUERY_GRAPH: {
+  case QUERY_LIST: {
     int * wrap = Q->data;
-    Q->G = new_graph(Q->n);
-    Q->G->sym = false;
-    int u = 0;
-    for (k = 1; k <= r; ++k) {
-      s = wrap[k];
-      for (; u < s; ++u) {
-        ALLOC(Q->G->L[u], Q->n - s);
-        Q->G->d[u] = 0;
-        for (int v = s; v < Q->n; ++v) {
-          AddArc(Q->G, u, v);
-        }
+    for (k = 1; wrap[k] <= Q->i; ++k);
+    s = wrap[k];
+    Q->d = 0;
+    if (Q->directed) {
+      ALLOC(Q->L, Q->n - s);
+    } else {
+      ALLOC(Q->L, Q->n - (wrap[k] - wrap[k - 1]));
+      int s2 = wrap[k - 1];
+      for (int j = 0; j < s2; ++j) {
+        Q->L[Q->d] = j;
+        ++Q->d;
       }
+    }
+    for (int j = s; j < Q->n; ++j) {
+      Q->L[Q->d] = j;
+      ++Q->d;
     }
     return 0;
   }

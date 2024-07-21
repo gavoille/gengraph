@@ -124,30 +124,31 @@ int ring(query* Q)
   Q->param.i[2..k+2]=cordes c_i
 */
 {
-  int const n=Q->param.i[0], t=Q->param.i[1]+2;
+  int const n=Q->param.i[0], t=Q->param.i[1];
+  int *chords=Q->param.i+2;
 
   switch(Q->code){
 
   case QUERY_INIT:
-    for(int u=2;u<t;u++) Q->param.i[u]=(Q->param.i[u]%n+n)%n; // première valeur positive
+    for(int u=0;u<t;u++) chords[u]=(chords[u]%n+n)%n; // première valeur positive
     RET_n(n);
 
   case QUERY_ADJ:{
     bool const b=!Q->directed;
-    for(int u=2;u<t;u++){
-      if(Q->j==((Q->i+Q->param.i[u])%n)) RET_a(true);
-      if(b && (Q->i==((Q->j+Q->param.i[u])%n))) RET_a(true);
+    for(int u=0;u<t;u++){
+      if(Q->j==(Q->i+chords[u])%n) RET_a(true);
+      if(b && (Q->i==(Q->j+chords[u])%n)) RET_a(true);
     }
     RET_a(false);
   }
 
-  case QUERY_GRAPH:{
-    Q->G=new_graph(n);
-    Q->G->sym=false;
-    for(int i=0;i<n;i++){
-      ALLOC(Q->G->L[i], Q->G->d[i]=t-2);
-      for(int u=2;u<t;u++){
-        Q->G->L[i][u-2]=(i+Q->param.i[u])%n;
+  case QUERY_LIST:{
+    Q->d=Q->directed? t:t*2;
+    ALLOC(Q->L, Q->d);
+    for(int u=0;u<t;u++){
+      Q->L[u]=(Q->i+chords[u])%n;
+      if(!Q->directed){
+        Q->L[t+u]=(Q->i-chords[u]+n)%n;
       }
     }
     return 0;
