@@ -475,7 +475,7 @@ void InitXY(query* Q)
 
   if(xy->unique){ // élimine les doubles, en triant les points
     NALLOC(point,P,Q->n);
-    for(i=0;i<Q->n;i++) P[i].x=xy->pos[i].x,P[i].y=xy->pos[i].y;
+    memcpy(P,xy->pos,Q->n*sizeof(*P));
     QSORT(P,Q->n,fcmp_point); // trie les points
     point p=P[0]; p.x -= 1.0; // ici le point p <> du 1er élément
     int k;

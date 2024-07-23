@@ -54,16 +54,16 @@ DESCRIPTION
            gengraph ''udg'' 400 -1 [[-vsize]] [[-vcolor deg]] -visu-as g.svg
            gengraph ''arytree'' 6 3 3 [[-dot filter]] circo -visu
            gengraph ''dyck'' -dot filter circo -visu
-           gengraph ''ringarytree'' 4 2 3 0 -label 1 -visu
+           gengraph ''ringarytree'' 4 2 3 0 [[-label]] 1 -visu
            gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
-           gengraph ''prime'' 15 [[-op noloop]] [[-directed]] -label 1 -visu
-           gengraph ''aqua'' 3 2 1 . [[-label]] 1 -dot filter dot -visu
+           gengraph ''prime'' 15 [[-directed]] -label 1 -visu
+           gengraph ''aqua'' 3 2 1 . -label 1 -dot filter dot -visu
            gengraph ''rplg'' 300 3 -op maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
-           gengraph [[-xy box]] 15 15 [[-xy round]] 0 [[-xy grid]] 16 ''rng'' 30 -visu
+           gengraph ''rng'' 30 [[-xy box]] 15 15 [[-xy round]] 0 [[-view grid]] 16 -visu
 
       Exécution d'algorithme sur un graphe.
 
-      Ex : gengraph ''load-str'' '0->1->2->0' [[-check bfs]] 0
+      Ex : gengraph ''cycle'' 3 -directed [[-check bfs]] 0
            gengraph ''tutte'' [[-prop diameter]] [[-print-prop]]
            gengraph ''linial'' 7 3 [[-check kcolorsat]] 3 | glucose -model
 
@@ -457,10 +457,7 @@ OPTIONS
 
             Ex : gengraph ''gabriel'' 10 **-xy load fichier.pos**
 
-            Le nombre de sommets du graphe est déterminé par le fichier
-            et non par les paramètres du graphe. Cette option n'a
-            d'effet que pour les graphes géométriques. La structure du
-            fichier texte doit être :
+            La structure du fichier texte doit être :
 
             !!! n
                 x_1 y_1
@@ -473,13 +470,13 @@ OPTIONS
             l'option ``-format xy``, il est possible d'effectuer la
             transformation d'un fichier de positions. L'exemple suivant
             normalise les coordonnées du fichier ``g.pos`` dans le carré
-            unité :
+            unité pour 10 positions :
 
-            Ex : gengraph **-xy load g.pos** [[-xy box]] 1 1 -format xy
+            Ex : gengraph ''empty'' 10 **-xy load g.pos** [[-xy box]] 1 1 -format xy
 
 ....     ``-xy box <w> <h>``
 
-            Effectue un redimensionnement des positions de sorte quelles
+            Effectue un redimensionnement des positions de sorte qu'elles
             se situent dans le rectangle [0, w] × [0, h]. En prenant
             w=h=1, les coordonnées seront renormalisées dans le carré
             [0, 1]². Cette opération est effectuée juste avant la
@@ -678,7 +675,7 @@ OPTIONS
                  -xy surface cc (ou projective) ..... → plan projectif
                  -xy surface hhhh ................... → double tore
 
-            Cette option active également ``[[-xy polygon]] 4g`` et
+            Cette option active également ``[[-xy polygon]] 4`` et
             ``[[-xy ratio]] 1`` pour générer des points aléatoires
             uniformément sur la surface.
 
@@ -2386,7 +2383,7 @@ OPTIONS
             Ex1 : gengraph ''gabriel'' 50 [[-vcolor degm]] **-vcolor list** [[-format]] dot
             (génère la palette utilisée pour ce graphe de Gabriel)
 
-            Ex2 : gengraph ''prime'' 53 [[-op noloop]] **-vcolor list** -format dot
+            Ex2 : gengraph ''prime'' 53 **-vcolor list** -format dot
             (un moyen simple de générer la palette par défaut)
 
             Ex3 : gengraph ''clique'' 100 -vcolor degm -vcolor pal rb **-vcolor list** -format dot
