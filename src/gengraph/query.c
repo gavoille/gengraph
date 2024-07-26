@@ -135,7 +135,7 @@ graph * GenQueryGraph(query * Q)
 void MakeQueryLoaded(query * Q)
 /*
   Utilise GenQueryGraph(Q) pour faire une requête loaded. C'est utile
-  notamment pour -gen, -prop et -test.
+  notamment pour -store, -prop et -test.
 */
 {
   if (Q->adj == loaded) return;

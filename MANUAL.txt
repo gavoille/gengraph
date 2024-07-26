@@ -158,8 +158,7 @@ DESCRIPTION
       généralement :
 
       • chaque paramètre donné à GenGraph sur la ligne de commande est
-        soit un début d'instruction soit un paramètre de
-        l'instruction ;
+        soit un début d'instruction soit un paramètre de l'instruction ;
       • une instruction est soit un type de graphe à construire (nom
         et paramètres), soit une option (commençant par ``-``) ;
       • ces instructions sont lues et traitées l'une après l'autre ;
@@ -179,7 +178,7 @@ DESCRIPTION
       NB : on parle indifféremment de pile de graphes ou de pile de
       requêtes, les graphes n'étant généralement générés que lorsque
       la requête est consommée par une opération telle que
-      [[``-check``]], [[``-gen``]] ou [[``-output``]].
+      [[``-check``]], [[``-store``]] ou [[``-output``]].
 
       L'affichage final est équivalent à [[``-output-group``]] (avec
       tous les groupes concaténés) s'il y a plusieurs graphes et que le
@@ -223,33 +222,28 @@ DESCRIPTION
       et affiché à la fin, en utilisant les réglages en vigueur à ce
       moment-là (``-label 2 -format simple``).
 
-   COMMENT FONCTIONNE LE GÉNÉRATEUR ?
+   COMMENT LES GRAPHES SONT-ILS GÉNÉRÉS ?
 
-      Pour chaque graphe est définie une fonction adj(i,j). Elle
-      indique si les sommets i et j (entiers entre 0 et n-1) sont
-      adjacents en renvoyant un booléen. Le graphe est affiché en
-      générant toutes les paires {i,j} possibles (ou tous les couples
-      (i,j) possibles dans le cas orienté), ce qui revient à parcourir
-      la matrice d'adjacence du graphe (seulement le triangle
-      supérieur dans le cas non orienté), et en appelant adj(i,j). Les
-      graphes sont ainsi générés de manière paresseuse : les arêtes du
-      graphe ne sont pas stockées en mémoire, mais affichées à la
-      volée. Ceci permet de générer des graphes de très grande taille
-      sans nécessiter O(n²) d'espace de mémoire centrale.
+      Pour chaque graphe est définie une fonction adj(i,j). Elle indique
+      si les sommets i et j (entiers entre 0 et n-1) sont adjacents en
+      renvoyant un booléen. Le graphe est affiché en générant toutes les
+      paires {i,j} possibles (ou tous les couples (i,j) possibles dans le
+      cas orienté), ce qui revient à parcourir la matrice d'adjacence du
+      graphe (seulement le triangle supérieur dans le cas non orienté), et
+      en appelant adj(i,j). Les graphes sont ainsi générés de manière
+      paresseuse : les arêtes du graphe ne sont pas stockées en mémoire,
+      mais affichées à la volée. Ceci permet de générer des graphes de
+      très grande taille sans nécessiter O(n+m) d'espace de mémoire
+      centrale.
 
       Pour certains graphes cependant, comme les arbres aléatoires, les
       graphes géométriques ou certains graphes d'intersections, une
-      structure de données en O(n) peut être utilisée. Pour les formats
-      d'affichage ``list``, ``matrix`` et ``smatrix``, une structure
-      de données de taille linéaire (en O(n+m) où m est le nombre
-      d'arêtes) est utilisée en interne. Pour la génération de très
-      grand graphe, le format simple ou DOT doit être privilégié.
+      structure de données en O(n) peut être utilisée.
 
-      L'option [[``-fast``]] permet de passer à un mode de génération
-      qui se contente de parcourir la liste d'adjacence au lieu de
-      la matrice complète. Cependant, elle ne fonctionne pas pour tous
-      les graphes, rend nul l'effet de certaines options, et stocke
-      préalablement la liste d'adjacence en O(n+m).
+      L'option [[``-fast``]] permet de passer à un mode de génération qui
+      se contente de parcourir la liste d'adjacence au lieu de la matrice
+      complète. Cependant, elle ne fonctionne pas pour tous les graphes,
+      et stocke préalablement la liste d'adjacence en O(n+m).
 
    APPELS À DES PROGRAMMES EXTERNES
 
@@ -402,9 +396,9 @@ OPTIONS
 
 ....  ``-variant <v>``
 
-         Demande la variante ``v`` du graphe à générer. Ce paramètre
-         est utilisé par certaines classes de graphes, par exemple
-         ''tree_part''. La valeur par défaut est v=0.
+         Demande la variante ``v`` du graphe. Ce paramètre est utilisé par
+         certaines classes de graphes, par exemple ''tree_part''. La
+         valeur par défaut est v=0.
 
 ....  ``-norm <ℓ> [<paramètre>]...``
 ....  -norm [L1|L2|Lmax|Lmin|poly <p>|hyper] ....
@@ -706,34 +700,33 @@ OPTIONS
             par défaut seront néanmoins utilisées. Voir aussi [[``-view
             pos``]].
 
-....  ``-gen``
+....  ``-store``
 
-         Lance la génération du graphe. Sa liste d'adjacence est alors
-         stockée en mémoire (requiert un espace en O(n+m)), et il est
-         remplacé dans la pile par un graphe ''load'' déjà chargé.
-         L'attribut [[``-directed``]] est conservé dans la nouvelle
-         requête.
+         Stocke le graphe en mémoire. Cela requiert un espace en O(n+m),
+         où n est le nombre de sommets et m le nombre d'arêtes. Le graphe
+         est remplacé dans la pile par un graphe ''load'' déjà chargé, la
+         plupart de ses attributs étant conservés.
 
-         Ex : gengraph ''random'' 50 .05 **-gen** [[-fast]] [[-dup]] [[-op maincc]] -fast
+         Ex : gengraph ''random'' 50 .05 **-store** [[-fast]] [[-dup]] [[-op maincc]] -fast
 
          Cet exemple génère un graphe aléatoire à 50 sommets. Il est
-         généré une fois, mis en mode ``-fast``, puis dupliqué de sorte
-         qu'il en existe deux instances. La seconde instance est absorbée
-         par l'opération ``-op maincc`` qui extrait la principale
-         composante connexe du graphe. À la fin, se trouvent dans la pile
-         le résultat de cette opération ainsi que le graphe d'origine,
-         qui sont donc affichés comme un groupe sur la sortie standard.
-         De cette manière, la matrice d'adjacence du graphe d'origine
-         n'est parcourue entièrement qu'une seule fois : au moment de la
-         génération avec ``-gen``, les autres parcours (causés par
-         ``-dup``, ``-op maincc -fast`` et l'affichage final) travaillant
-         tous sur la liste d'adjacence.
+         stocké, mis en mode ``-fast``, puis dupliqué de sorte qu'il en
+         existe deux instances. La seconde instance est absorbée par
+         l'opération ``-op maincc`` qui extrait la principale composante
+         connexe du graphe. À la fin, se trouvent dans la pile le résultat
+         de cette opération ainsi que le graphe d'origine, qui sont donc
+         affichés comme un groupe sur la sortie standard. De cette
+         manière, la matrice d'adjacence du graphe d'origine n'est
+         parcourue entièrement qu'une seule fois : au moment du stockage
+         avec ``-store``, les autres parcours (causés par ``-dup``, ``-op
+         maincc -fast`` et l'affichage final) travaillant tous sur la
+         liste d'adjacence.
 
 ....  ``-print-prop``
 
          Affiche la valeur définie préalablement avec [[``-prop``]] pour
          le graphe au sommet de la pile, sans le dépiler. Le graphe est
-         préalablement généré si nécessaire, comme avec [[``-gen``]].
+         préalablement stocké si nécessaire, comme avec [[``-store``]].
          Le nom de la propriété est affiché, ainsi que l'identifiant du
          graphe ([[``-id``]]) s'il en a un.
 
@@ -860,8 +853,8 @@ OPTIONS
 
 ....  ``-dup-group``
 
-         Crée un groupe formé des mêmes graphes (sans les générer, voir
-         [[``-dup``]]) que le groupe au sommet de la pile.
+         Crée un groupe formé des mêmes graphes que le groupe au sommet de
+         la pile.
 
 ....  ``-extract``
 
@@ -929,26 +922,23 @@ OPTIONS
          bonnement extraits de la pile pour devenir les paramètres de
          l'opération.
 
-         Certaines options ayant été appliquées aux graphes absorbés sont
-         ignorées. Si c'est le cas, un avertissement le signale. Pour
-         régler le problème, il faut commencer par générer le graphe à
-         absorber avec [[``-gen``]]. Aussi, le caractère orienté ou non
-         orienté ([[``-[un]directed``]]) est déterminé par l'opération.
-         Plusieurs opérations peuvent être enchainées, et le paramètre de
-         la requête qui est encore sur la pile prime.
+         Le caractère orienté ou non orienté ([[``-[un]directed``]]) est
+         déterminé par l'opération. Plusieurs opérations peuvent être
+         enchainées, et le paramètre de la requête qui est encore sur la
+         pile prime.
 
          Certaines opérations ont des variantes ``-fast``, qui ne
          fonctionneront que si les graphes absorbés en ont tous
-         également. ``-gen`` peut être utilisé sur les graphes n'ayant
+         également. ``-store`` peut être utilisé sur les graphes n'ayant
          pas de variante ``-fast`` pour profiter de la variante ``-fast``
          de l'opération.
 
          Il y a deux types d'opérations, distinguées par la façon dont la
          génération fonctionne :
          • certaines opérations requièrent que les graphes opérandes
-           soient générés dès le départ : dans ce cas, elles exécutent le
-           générateur pour chacun de ces opérandes, puis génèrent leur
-           propre graphe, tout cela en mémoire ;
+           soient préalablement stockés en mémoire : dans ce cas, elles
+           exécutent [[``-store``]] sur chacun de ces opérandes, puis
+           génèrent leur propre graphe, en mémoire également ;
          • les autres opérations utilisent les fonctions d'adjacence de
            leurs opérandes pour prendre en charge le mode de génération
            par matrice de façon paresseuse (elles prennent aussi parfois
@@ -997,7 +987,7 @@ OPTIONS
             pour être parcourus dans l'ordre. Par conséquent,
             l'utilisation de cette option peut ralentir la génération
             du graphe d'un facteur allant jusqu'à 2×log(n) où n est le
-            nombre de sommets. Utiliser ``[[-gen]] -fast`` permet
+            nombre de sommets. Utiliser ``[[-store]] -fast`` permet
             d'éviter ce ralentissement.
 
 ....     ``-op redirect <p>``
@@ -1074,7 +1064,7 @@ OPTIONS
             Le procédé consiste à parcourir la liste d'adjacence triée du
             graphe.
 
-            Cette opération génère le graphe opérande pour s'exécuter.
+            Cette opération stocke le graphe opérande pour s'exécuter.
 
 ....     ``-op subdiv <n>``
 
@@ -1097,7 +1087,7 @@ OPTIONS
             Ex : gengraph ''clique'' 4 **-op subdiv 30** -visu
                  gengraph ''binary'' 4 **-op variant 2 subdiv -2** -visu
 
-            Cette opération génère le graphe opérande pour s'exécuter.
+            Cette opération stocke le graphe opérande pour s'exécuter.
 
 ....     ``-op prune <d>``
 
@@ -1106,7 +1096,7 @@ OPTIONS
 
             Ex : gengraph ''mesh'' 10 10 [[-op del-v]] .3 **-op prune 1** -visu
 
-            Cette opération génère le graphe opérande pour s'exécuter.
+            Cette opération stocke le graphe opérande pour s'exécuter.
 
 ....     ``-op maincc``
 
@@ -1128,7 +1118,7 @@ OPTIONS
 
             Le nommage fonctionne comme avec [[``-op maincc``]].
 
-            Cette opération génère le graphe opérande pour s'exécuter.
+            Cette opération stocke le graphe opérande pour s'exécuter.
 
 ....     ``-op cc+``
 
@@ -1140,7 +1130,7 @@ OPTIONS
             immédiatement stockés en mémoire.
 
             Actuellement, cette opération requiert que le graphe absorbé
-            soit préalablement généré, par exemple avec [[``-gen``]].
+            soit préalablement stocké, par exemple avec [[``-store``]].
 
 ....     ``-op union``
 
@@ -1163,8 +1153,8 @@ OPTIONS
             efficace, car :
             • en mode de génération par matrice : ``-op union-d`` parcourt
               la matrice d'adjacence du graphe final ;
-            • en mode de génération par liste : ``-op union-d`` va utiliser
-              l'espace mémoire nécessaire pour le graphe final.
+            • en mode de génération par liste : ``-op union-d`` va
+              utiliser l'espace mémoire nécessaire pour le graphe final.
 
 ....     ``-op union-s v_1,1 ... v_1,k ... v_n,1 ... v_n,k``
 
@@ -1233,7 +1223,7 @@ OPTIONS
             graphes ayant un seul graphe racine ont notamment la propriété
             de ne pas contenir la griffe comme sous-graphe induit.
 
-            Cette opération génère le graphe opérande pour s'exécuter.
+            Cette opération stocke le graphe opérande pour s'exécuter.
 
             /!\À FINIR :/!\ pour l'heure, la fonctionnalité traite
             correctement un la plupart des cas. Pour d'autres, elle
@@ -1245,10 +1235,10 @@ OPTIONS
 ....  -check [variant <v>] [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kindepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] ....
 ....  -check radius|diameter|girth ....
 
-         Génère le graphe en le stockant sous la forme d'une liste
-         d'adjacence (comme avec [[``-gen``]]), et lui applique un
-         algorithme. Cette option consomme le graphe ; pour le conserver,
-         il faut utiliser ``[[-dup]]`` au préalable.
+         Stocke le graphe sous la forme d'une liste d'adjacence (comme
+         avec [[``-store``]]), et lui applique un algorithme. Cette option
+         consomme le graphe ; pour le conserver, il faut utiliser
+         ``[[-dup]]`` au préalable.
 
          Le paramètre ``v`` permet de contrôler certaines fonctionnalités
          des algorithmes, la valeur par défaut étant v=0. Par exemple,
@@ -1256,7 +1246,7 @@ OPTIONS
          schéma de routage ``cluster``.
 
          Certaines options absorbent le graphe au sommet de la pile afin
-         de s'en servir comme paramètre. Il est alors lui aussi généré,
+         de s'en servir comme paramètre. Il est alors lui aussi stocké,
          et l'algorithme est appliqué sur le graphe qui se trouvait en
          dessous.
 
@@ -1303,8 +1293,7 @@ OPTIONS
             géométrique depuis chaque source ``s``. On affiche une source
             atteignant l'étirement maximum, mais aussi une source
             atteignant l'étirement minimum, ainsi qu'un chemin réalisant
-            ces étirements. Utilisez l'option ``[[-format]] no`` pour ne pas
-            avoir l'affichage de la génération du graphe.
+            ces étirements.
 
 ....     ``-check volm``
 
@@ -1838,9 +1827,9 @@ OPTIONS
          entiers.
 
          Certaines propriétés requièrent que le graphe soit chargé en
-         mémoire pour être calculées, auquel cas la génération du graphe
-         est implicitement déclenchée, afin qu'il fonctionne comme un
-         graphe ''load''.
+         mémoire pour être calculées, auquel cas le stockage du graphe est
+         implicitement déclenché, afin qu'il fonctionne comme un graphe
+         ''load''.
 
 ....     ``-prop prop``
 
@@ -1956,15 +1945,15 @@ OPTIONS
          avec [[``-test not``]].
 
          La plupart des tests requièrent que le graphe soit préalablement
-         chargé ou généré. Ainsi, si un graphe à tester n'est pas encore
-         généré, alors il est généré comme si on lui avait appliqué
-         l'option [[``-gen``]].
+         stocké. Ainsi, si un graphe à tester n'est pas encore stocké,
+         alors il est stocké comme si on lui avait appliqué l'option
+         [[``-store``]].
 
          Certains tests absorbent le graphe ou le groupe de graphes se
          trouvant au sommet de la pile afin de l'utiliser comme paramètre.
          La description du test parle alors d'un « graphe absorbé » ou
          « groupe absorbé ». Chaque graphe absorbé est immédiatement
-         généré.
+         stocké.
 
          Certains tests demandent en paramètre un sélecteur de nombres
          entiers, notamment [[``-test prop``]] et ``-test <propriété>``.
@@ -2046,7 +2035,7 @@ OPTIONS
 ....     ``-test same-id``
 
             Égalité entre l'identifiant du graphe et celui d'un graphe du
-            groupe absorbé. Les graphes absorbés ne sont pas générés ;
+            groupe absorbé. Les graphes absorbés ne sont pas stockés ;
             seul leur identifiant est conservé pour les tests.
 
             Ex : gengraph ''load+'' F1 ''load+'' F2 **-test same-id** [[-test not]] [[-filter]]
@@ -3117,7 +3106,8 @@ GRAPHES
          possède n_1+n_2+p-1 sommets. Si p=0 (p=-1), le graphe est composé
          de deux cliques ayant un sommet (une arête) en commun. Plus
          généralement, si p≤0, le graphe est composé de deux cliques
-         s'intersectant sur 1-p sommets.
+         s'intersectant sur 1-p sommets. Si n_1 ou n_2 est négatif, alors
+         on aura un cycle plutôt qu'une clique.
 
 ....  ''chess p q x y''
 

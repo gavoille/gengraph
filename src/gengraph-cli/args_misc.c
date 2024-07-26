@@ -186,8 +186,8 @@ bool ParseQueryMiscOptions(query * Q)
       if (Q->xy->normPoly < 3) Q->xy->norm = NORM_L2;
     }
 
-  // Génération
-  } CASE_ARG("-gen") {
+  // Stockage
+  } CASE_ARG("-store") {
     MakeQueryLoaded(Q);
     Q->genMode = GENMODE_MATRIX;
 

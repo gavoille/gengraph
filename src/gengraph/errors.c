@@ -95,7 +95,7 @@ void Error(int errorCode, ...)
     [GGERR_NO_FAST_VARIANT] =
       "le graphe ''%s%s'' n'a pas de variante ``-fast``.",
     [GGERR_GEN_REQUIRED] =
-      "le graphe doit être préalablement généré pour ''%s%s'', précédez-le de ``-gen``.",
+      "le graphe doit être préalablement stocké pour ''%s%s'', précédez-le de ``-store``.",
     [GGERR_NONEXISTING_VERTEX] =
       "sommet n'appartenant pas au graphe.",
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =

@@ -35,7 +35,7 @@ static void PutXYConfig(query * Q, XYConfig conf)
   if (Q->xy == NULL) {
     Q->xy = new_query_xy();
   } else if (Q->xy->pos != NULL) {
-    free(Q->xy->pos), Q->xy->pos = NULL; // arrive avec -gen
+    free(Q->xy->pos), Q->xy->pos = NULL; // arrive avec -store
   }
   if (conf.xyType != XY_NONE) {
     Q->xy->type = conf.xyType;
