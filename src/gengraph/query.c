@@ -62,7 +62,7 @@ void free_query(query * Q)
 void InitQuery(query * Q)
 /* Initialise une requête. Il ne faut alors plus modifier son paramétrage. */
 {
-  if (QueryCall(Q, INIT) && Q->error != GGERR_NOTHING) { // exécute l'init, vérifie code erreur
+  if (QueryCall(Q, INIT) != 0 && Q->error != GGERR_NOTHING) { // exécute l'init, vérifie code erreur
     FatalError(Q->error);
   }
 

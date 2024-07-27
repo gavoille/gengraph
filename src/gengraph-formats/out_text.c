@@ -1,3 +1,4 @@
+#include "gengraph/errors.h"
 #include "internal.h"
 #include "color.h"
 #include <gengraph/xy.h>
@@ -249,7 +250,9 @@ void OutXY(FILE * file, query * Q)
 /* Écrit dans le fichier file les coordonnées des sommets, pour le format XY. */
 {
   char fmt[17] = "%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 chiffres après le point
-  assert(Q->xy != NULL);
+  if (Q->xy == NULL || Q->xy->pos == NULL) {
+    FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format xy");
+  }
   fprintf(file, "%d\n", Q->n); // nombre de sommets final
   point const * pos = Q->xy->pos;
   if (Q->xy->round >= DBL_DIG) { // par défaut vérifie si que coordonnées entières

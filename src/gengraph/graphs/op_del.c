@@ -2,9 +2,10 @@
 #include "../util/misc.h"
 #include "../util/query.h"
 #include "../algos/algos.h"
+#include "gengraph/xy.h"
 
 
-int VertexAssocAux(query * Q)
+static int VertexAssocAux(query * Q)
 /*
   Prend en charge les opérations supprimant des sommets (-op del-v) ou changeant leurs
   numéros (-op permute). Le numéro de chaque sommet du résultat dans le graphe
@@ -14,6 +15,17 @@ int VertexAssocAux(query * Q)
   query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
+  case QUERY_INIT:
+    if (subQ->xy != NULL && subQ->xy->pos != NULL) {
+      int * vAssoc = Q->data;
+      Q->xy = new_query_xy();
+      ALLOC(Q->xy->pos, Q->n);
+      for (int i = 0; i < Q->n; ++i) {
+        Q->xy->pos[i] = subQ->xy->pos[vAssoc[i]];
+      }
+    }
+    return 0;
+
   case QUERY_ADJ: {
     int * vAssoc = Q->data;
     RET_a(QueryAdj(subQ, vAssoc[Q->i], vAssoc[Q->j]));
@@ -119,7 +131,7 @@ int op_del_v(query * Q)
     query * subQ = Q->param.Q[0];
     double p = Q->param.d[0];
     NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
-    if (p >= 0) {
+    if (p > 0.) {
       uint64_t const thresh = p * (UINT32_MAX + 1.);
       int i, j = 0;
       for (i = 0; i < subQ->n; ++i) {

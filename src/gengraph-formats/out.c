@@ -26,13 +26,14 @@ static void OutputQuery(FILE * file, query * Q)
   OUT.mem = (COLOR.vColor >= VCOLOR_DEGM || COLOR.list) &&
       (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML);
 
+  if (FORMAT.header && (FORMAT.format == GG_F_NO || FORMAT.format == GG_F_XY)) {
+    ALLOC0(OUT.d, Q->n);
+    CountDegs(Q);
+  }
+
   switch (FORMAT.format) {
   case GG_F_NO:
-    if (FORMAT.header) {
-      ALLOC0(OUT.d, Q->n);
-      CountDegs(Q);
-      Header(file, Q, HEADER_BASE | HEADER_EDGES);
-    }
+    if (FORMAT.header) Header(file, Q, HEADER_BASE | HEADER_EDGES);
     break;
 
   case GG_F_SIMPLE:

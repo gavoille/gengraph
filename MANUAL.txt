@@ -42,24 +42,30 @@ DESCRIPTION
       Génération de graphe dans un format graphique.
 
       Ex : gengraph ''mesh'' 50 50 [[-op del-e]] .5 [[-op maincc]] [[-visu]]
-           gengraph ''rdodecahedron'' -visu-as g.html
+           gengraph ''rdodecahedron'' -visu
            gengraph ''tree'' 80 -visu-as g.html
            gengraph ''web'' 10 3 -visu-as g.html
            gengraph ''gabriel'' 50 [[-caption]] "Gabriel with n=50" -visu
-           gengraph ''gabriel'' 2000 [[-xy seed]] 1 0.15 -visu
-           gengraph ''gabriel'' 700 -xy seed 1 -0.3 -visu
            gengraph ''sierpinski'' 7 3 -visu
            gengraph ''udg'' 400 .1 -visu-as g.svg
-           gengraph ''udg'' 400 .1 -xy seed 3 1.5 -visu-as g.svg
-           gengraph ''udg'' 400 -1 [[-vsize]] [[-vcolor deg]] -visu-as g.svg
            gengraph ''arytree'' 6 3 3 [[-dot filter]] circo -visu
            gengraph ''dyck'' -dot filter circo -visu
            gengraph ''ringarytree'' 4 2 3 0 [[-label]] 1 -visu
-           gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
            gengraph ''prime'' 15 [[-directed]] -label 1 -visu
            gengraph ''aqua'' 3 2 1 . -label 1 -dot filter dot -visu
-           gengraph ''rplg'' 300 3 -op maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
+
+      Positionnement des sommets.
+
+      Ex : gengraph ''gabriel'' 2000 [[-xy seed]] 1 0.15 -visu
+           gengraph ''gabriel'' 700 -xy seed 1 -0.3 -visu
+           gengraph ''udg'' 400 .1 -xy seed 3 1.5 -visu-as g.svg
            gengraph ''rng'' 30 [[-xy box]] 15 15 [[-xy round]] 0 [[-view grid]] 16 -visu
+
+      Coloration des sommets.
+
+      Ex : gengraph ''udg'' 400 -1 [[-vsize]] [[-vcolor deg]] -visu-as g.svg
+           gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
+           gengraph ''rplg'' 300 3 -op maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
 
       Exécution d'algorithme sur un graphe.
 
@@ -914,7 +920,7 @@ OPTIONS
 ....  ``-op <mode> [<paramètre>]...``
 
          Ces options placent sur la pile une opération, qui fonctionne
-         comme une requête de graphe, qui a absorbé une ou plusieurs
+         comme une requête de graphe, qui a absorbé un ou plusieurs
          graphes au sommet de la pile. Le nombre de graphes absorbés,
          s'il n'est pas indiqué explicitement dans la description de
          l'opération, est de 1. Il peut aussi s'agir du groupe au sommet
@@ -932,6 +938,9 @@ OPTIONS
          également. ``-store`` peut être utilisé sur les graphes n'ayant
          pas de variante ``-fast`` pour profiter de la variante ``-fast``
          de l'opération.
+
+         Certaines opérations recopient les positions des sommets du
+         graphe qu'elles absorbent.
 
          Il y a deux types d'opérations, distinguées par la façon dont la
          génération fonctionne :

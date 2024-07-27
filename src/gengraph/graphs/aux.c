@@ -89,8 +89,8 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
 
     // comme dans loaded
     Q->d = Q->G->d[Q->i];
-    ALLOC(Q->L, Q->G->d[Q->i]);
-    memcpy(Q->L, Q->G->L[Q->i], Q->G->d[Q->i] * sizeof(*Q->L));
+    ALLOC(Q->L, Q->d);
+    memcpy(Q->L, Q->G->L[Q->i], Q->d * sizeof(*Q->L));
 
     return 0;
   }
@@ -121,10 +121,7 @@ int opaux(query * Q)
       query * subQ = Q->param.Q[Qnum];
       subQ->directed = Q->directed;
       subQ->genMode = Q->genMode; // important si subQ contient une opération parmi certaines
-      if (QueryCall(subQ, INIT) != 0 && subQ->error != GGERR_NOTHING) {
-        Q->error = subQ->error; // récupère l'erreur
-        return 1;
-      }
+      InitQuery(subQ);
     }
     return 0;
 
@@ -149,6 +146,9 @@ int opaux_unary_samev(query * Q)
   switch (Q->code) {
   case QUERY_INIT:
     if (opaux(Q) != 0) return 1;
+    if (subQ->xy != NULL) {
+      Q->xy = clone_query_xy(subQ->xy, subQ->n);
+    }
     RET_n(subQ->n);
 
   case QUERY_ADJ:
