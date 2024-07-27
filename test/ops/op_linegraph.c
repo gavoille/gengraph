@@ -29,7 +29,7 @@ int main(void)
   pcg32_srandom(0, SETT.seed);
 
 
-  Run("random", "15", ".3", "-gen", "-op", "line-graph", "-fast");
+  Run("random", "15", ".3", "-store", "-op", "line-graph", "-fast");
 
   assert(QSTACK.cur == 1);
 
