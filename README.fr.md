@@ -78,13 +78,15 @@ make debug -j9
 ### Tests
 
 ```
-make test
+make test -j9
 ```
+Cherchez s’il y a des erreurs de segmentation, des assertions manquées ou
+d’autres erreurs dans la sortie.
 
 Pour obtenir une trace des appels, il faut ignorer les erreurs afin de
 garder l’exécutable, puis utiliser le débogueur :
 ```
-make test -i
+make test -j9 -i
 lldb _build/test/...
 run
 bt

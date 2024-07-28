@@ -16,9 +16,10 @@ static int VertexAssocAux(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (subQ->xy != NULL && subQ->xy->pos != NULL) {
+    if (subQ->xy != NULL && Q->xy == NULL) {
       int * vAssoc = Q->data;
       Q->xy = new_query_xy();
+      Q->xy->type = XY_USER;
       ALLOC(Q->xy->pos, Q->n);
       for (int i = 0; i < Q->n; ++i) {
         Q->xy->pos[i] = subQ->xy->pos[vAssoc[i]];

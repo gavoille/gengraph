@@ -77,13 +77,14 @@ make debug -j9
 ### Testing
 
 ```
-make test
+make test -j9
 ```
+Look at segfaults, failed assertions and other errors in the output.
 
 To get a backtrace, you have to ignore errors to keep the executable,
 then use the debugger:
 ```
-make test -i
+make test -j9 -i
 lldb _build/test/...
 run
 bt

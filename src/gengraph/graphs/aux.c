@@ -146,8 +146,11 @@ int opaux_unary_samev(query * Q)
   switch (Q->code) {
   case QUERY_INIT:
     if (opaux(Q) != 0) return 1;
-    if (subQ->xy != NULL) {
-      Q->xy = clone_query_xy(subQ->xy, subQ->n);
+    if (subQ->xy != NULL && Q->xy == NULL) {
+      Q->xy = new_query_xy();
+      Q->xy->type = XY_USER;
+      ALLOC(Q->xy->pos, subQ->n);
+      memcpy(Q->xy->pos, subQ->xy->pos, subQ->n * sizeof(*Q->xy->pos));
     }
     RET_n(subQ->n);
 

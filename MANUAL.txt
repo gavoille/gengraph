@@ -528,8 +528,8 @@ OPTIONS
 
 ....     ``-xy mesh <w> <h>``
 
-            Génère tous les points de coordonnées entières correspondant
-            aux sommets d'une grille de ``w`` colonnes et de ``h`` lignes.
+            Place les sommets sur une grille de ``w`` colonnes (la valeur
+            du paramètre ``h`` est ignorée).
 
 ....     ``-xy cycle``
 
@@ -939,8 +939,9 @@ OPTIONS
          pas de variante ``-fast`` pour profiter de la variante ``-fast``
          de l'opération.
 
-         Certaines opérations recopient les positions des sommets du
-         graphe qu'elles absorbent.
+         À défaut d'avoir leurs propres options ``-xy``, certaines
+         opérations recopient les positions des sommets du graphe qu'elles
+         absorbent.
 
          Il y a deux types d'opérations, distinguées par la façon dont la
          génération fonctionne :

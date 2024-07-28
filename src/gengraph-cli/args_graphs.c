@@ -492,7 +492,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("mobius"), ring, (I_PARAMS(2, 1, 0), I_USER("n")), {
       Q->param.i[3] = Q->param.i[1] / 2;
     })
-  GRAPH_CONFIG(("ladder"), grid, (I_PARAMS(0, 2), I_USER("n"), 2))
+  GRAPH_CONFIG(("ladder"), grid, (I_PARAMS(2, 2), I_USER("n"), 2))
   GRAPH_CONFIG(("johnson"), kneser, (I_PARAMS(0), I_USER("n", "k"), .not = true), {
       Q->param.i[2] = Q->param.i[1] - 2;
     })
