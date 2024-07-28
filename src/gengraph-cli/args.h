@@ -32,7 +32,7 @@ extern args_data ARGS;
 
 inline void CheckProba(double p)
 /* Vérifie que p est bien une probabilité. */
-{ if (p < 0. || p > 1.) FatalError(GGERR_INVALID_PROBA); }
+{ if (p < 0. || p > 1.) FatalError(GGERR_INVALID_PROBA, GetCurInstrStr().s); }
 
 void ParseArgs(int begin, int end);
 

@@ -957,6 +957,14 @@ OPTIONS
          En l'absence de précision, l'opération prend en charge la
          génération par matrice de façon paresseuse.
 
+....     ``-op identity (= -op del-v 0)``
+
+            Reprend le graphe tel quel (identité). Cela peut servir à
+            appliquer au graphe une géométrie avec [[``-xy``]],
+            indépendante de celle du graphe sous-jacent, cette dernière
+            étant utilisée pour déterminer les arêtes si le graphe est
+            géométrique.
+
 ....     ``-op not``
 
             Calcule le complémentaire simple (c-à-d sans boucles).

@@ -169,14 +169,14 @@ void ParseTestArgs(void)
     PutTestConfig((TestConfig){ &qtest_##test, __VA_ARGS__ })
 
   #define TEST_CONFIG(name, fct, confFields, ...) \
-    CASE_ARG(#name) { \
+    CASE_ARG(name) { \
       PUT_TEST_CONFIG(fct, va_args(confFields)); \
       qtest_t * test = &SETT.tests[SETT.curTest]; (void)test; \
       __VA_ARGS__ \
     }
   #define TESTS_HAS_IS(name) \
-    TEST_CONFIG(has-name, name, (PARAMS_GRAPH, .has = true)) \
-    TEST_CONFIG(is-name, name, (PARAMS_GRAPH, .has = false))
+    TEST_CONFIG("has-" #name, name, (PARAMS_GRAPH, .has = true)) \
+    TEST_CONFIG("is-" #name, name, (PARAMS_GRAPH, .has = false))
 
   if (false);
 

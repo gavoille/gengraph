@@ -6,7 +6,10 @@
 #include <gengraph-formats/format.h>
 
 
-// Types de paramètres attendus par les graphes, qui reviennent plusieurs fois
+/*
+  Types de paramètres attendus par les graphes, qui reviennent plusieurs fois.
+  Ce sont des drapeaux qui peuvent être combinés avec |.
+*/
 enum {
   PARAMS_USERINTS = 1,  // une liste d’entiers terminée par « . »
   PARAMS_HYPERCUBE = 2, // un entier transformé en autant de « 2 »
@@ -745,7 +748,7 @@ query * ParseOperationArgs(void)
     })
   GRAPH_CONFIG(("del-v"), op_del_v, (.nbQueries = 1, D_PARAMS(0.)), {
       NextArg("p", "%lf", &Q->param.d[0]);
-      if (Q->param.d[0] >= 0) CheckProba(Q->param.d[0]);
+      if (Q->param.d[0] >= 0.) CheckProba(Q->param.d[0]);
     })
   GRAPH_CONFIG(("permute"), op_permute, (.nbQueries = 1))
   GRAPH_CONFIG(("redirect"), op_redirect, (.nbQueries = 1, D_PARAMS(0.)), {
@@ -766,8 +769,11 @@ query * ParseOperationArgs(void)
   GRAPH_CONFIG(("line-graph-root", "iligra"), op_linegraph_root, (.nbQueries = 1))
   GRAPH_CONFIG(("union"), op_union, (PARAMS_GROUP))
   GRAPH_CONFIG(("union-s"), op_union_s, (PARAMS_GROUP | PARAMS_USERINTS))
-  GRAPH_CONFIG(("union-d"), op_union_s, (PARAMS_GROUP, I_PARAMS(0)))
   GRAPH_CONFIG(("union-de"), op_union_de, (PARAMS_GROUP))
+
+  // Opérations composées
+  GRAPH_CONFIG(("identity"), op_del_v, (.nbQueries = 1, D_PARAMS(0.)))
+  GRAPH_CONFIG(("union-d"), op_union_s, (PARAMS_GROUP, I_PARAMS(0)))
 
   // Opérations générant un groupe
   GRAPH_CONFIG(("cc+"), group_op_cc, (.nbQueries = 1, .isGroup = true))
