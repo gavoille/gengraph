@@ -1849,22 +1849,19 @@ OPTIONS
          implicitement déclenché, afin qu'il fonctionne comme un graphe
          ''load''.
 
-....     ``-prop prop``
+....     ``-prop id``
 
-            Propriété actuelle, définie avec [[``-prop``]]. Une
-            instruction ``-prop prop`` est sans effet ; mais
-            l'instruction [[``-test prop``]] permet d'utiliser la
-            propriété actuelle.
+            Identifiant du graphe (voir [[``-id``]]).
+
+            Ex : gengraph ''tutte'' -id 42 **-prop id** -print-prop -discard
+
+            Cet exemple affiche 42.
 
 ....     ``-prop stack``
 
             Position du graphe dans la pile (à partir de 1). Pour le
             graphe au sommet de la pile, il s'agit aussi de la taille de
             la pile. C'est la propriété par défaut.
-
-....     ``-prop id``
-
-            Identifiant du graphe (voir [[``-id``]]).
 
 ....     ``-prop groups``
 
@@ -1956,6 +1953,13 @@ OPTIONS
             les graphes de moins de 100 sommets.
 
             Voir aussi [[``-check clique``]].
+
+....     ``-prop prop``
+
+            Propriété actuelle, définie avec [[``-prop``]]. Une
+            instruction ``-prop prop`` est sans effet ; mais
+            l'instruction [[``-test prop``]] permet d'utiliser la
+            propriété actuelle.
 
 ....  ``-test <test> [<paramètre>]...``
 
@@ -2052,6 +2056,10 @@ OPTIONS
             mise en place du test. La deuxième variante permet de
             tester directement n'importe quelle propriété acceptée
             également par ``-prop``.
+
+            Ex : gengraph ''empty'' 5 -prop order -print-prop **-test prop =5** -print-test -discard
+
+            Cet exemple affiche 5, puis oui.
 
 ....     ``-test same-id``
 
