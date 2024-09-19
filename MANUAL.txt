@@ -1951,8 +1951,11 @@ OPTIONS
 
 ....     ``-prop clique``
 
-            Ordre de la plus grande clique du graphe. Voir aussi
-            [[``-check clique``]].
+            Ordre de la plus grande clique du graphe. Ce nombre est trouvé
+            par force brute. Le délai pour le trouver est raisonnable pour
+            les graphes de moins de 100 sommets.
+
+            Voir aussi [[``-check clique``]].
 
 ....  ``-test <test> [<paramètre>]...``
 
