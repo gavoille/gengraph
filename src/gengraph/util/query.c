@@ -88,14 +88,11 @@ double dist_ij(query const* Q)
 {
   point const *pos=Q->xy->pos;
   int i=Q->i, j=Q->j;
-  double i_x=pos[i].x, i_y=pos[i].y, j_x=pos[j].x, j_y=pos[j].y;
+  double const dx=pos[i].x-pos[j].x, dy=pos[i].y-pos[j].y;
   if(Q->xy->norm==NORM_HYPER){
-    double const
-      u=i_x*i_x+i_y*i_y, v=j_y*j_x+j_y*j_y, // FIXME : trois y et un seul x ? Y a-t-il une raison ?
-      dx=i_x-j_x, dy=i_y-j_y;
-    return acosh(1.+2.*(dx*dx+dy*dy)/(1.-u*u)/(1.-v*v));
+    return acosh(1.+(dx*dx+dy*dy)/2./pos[i].y/pos[j].y);
   }
-  return Norme_dxy(Q->xy,fabs(i_x-j_x),fabs(i_y-j_y));
+  return Norme_dxy(Q->xy,fabs(dx),fabs(dy));
 }
 
 
