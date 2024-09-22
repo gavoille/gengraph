@@ -762,26 +762,21 @@ OPTIONS
 
          Initialiser le générateur d'aléatoire de la requête avec la
          graine ``s``, qui doit être un nombre entier positif sur
-         63 bits. Cela donne les possibilités de retrouver une suite
-         aléatoire et d'avoir encore plus de séquences aléatoires.
+         64 bits. Cela donne la possibilité de retrouver une suite
+         aléatoire.
 
          Si cette option n'est pas utilisée, le générateur est initialisé
          avec une graine aléatoire produite par le générateur principal
-         (voir [[``-main-seed``]]), en ne gardant que les 16 derniers
-         bits afin d'obtenir une valeur (toujours inférieure à 65536)
-         facile à recopier. Cette graine peut être affichée avec les
-         options [[``-print-seeds``]], [[``-header``]] et
-         [[``-caption``]].
+         (voir [[``-main-seed``]]). Cette graine peut être affichée avec
+         les options [[``-print-seeds``]], [[``-header``]] et
+         [[``-caption``]]. Voir [[``-seed-bits``]] pour configurer la
+         valeur maximale de la graine.
 
          Les sous-requêtes des graphes composés, qui ne sont pas
          accessibles, obtiennent une graine de la part du générateur de
          la requête qui les contient. Par exemple, utiliser ``-seed`` sur
          un graphe ''percolation'' change la graine du graphe ''udg''
          sous-jacent.
-
-         Si ``s`` est négatif, alors une graine aléatoire est générée, et
-         au maximum |s| bits de cette graine sont conservés. Si ``s``
-         vaut seulement ``-``, tous les bits sont conservés.
 
          Le générateur affecté par cette option est utilisé pour générer
          le graphe et les coordonnées des sommets pour les graphes
@@ -1755,17 +1750,14 @@ OPTIONS
 ....  ``-main-seed <s>``
 
          Réinitialiser le générateur d'aléatoire principal avec la graine
-         ``s``, qui doit être un nombre entier positif sur 63 bits. Cela
+         ``s``, qui doit être un nombre entier positif sur 64 bits. Cela
          donne la possibilité de retrouver une suite aléatoire.
 
          Au lancement, GenGraph initialise son générateur avec une graine
-         aléatoire produite par la technologie ``arc4random``. Cette
-         graine peut être affichée avec [[``-print-seeds``]].
-
-         Si ``s`` est négatif, alors une graine aléatoire est générée à
-         l'aide d'``arc4random``, et au maximum |s| bits de cette graine
-         sont conservés. Si ``s`` vaut seulement ``-``, tous les bits
-         sont conservés.
+         aléatoire sur 16 bits produite par la technologie ``arc4random``.
+         Cette graine peut être affichée avec [[``-print-seeds``]].
+         Voir aussi [[``-seed-bits``]] pour générer une graine aléatoire
+         sur davantage de bits.
 
          Pour la graine du générateur utilisé pour le contenu des
          graphes, voir [[``-seed``]].

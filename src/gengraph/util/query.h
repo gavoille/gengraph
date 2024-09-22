@@ -2,7 +2,7 @@
 #define GENGRAPH_UTIL_QUERY_H
 
 
-#include "../query.h"
+#include "../xy.h"
 
 
 void QueryRandomChangePos(query * Q, int i, int j, long * lastEdge, int nPerEdge);

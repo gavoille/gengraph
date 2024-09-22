@@ -29,29 +29,6 @@ int GetLabelPos(cstring label)
 }
 
 
-uint64_t GetNewSeed(cstring seedAsStr)
-/*
-  Génération d'une nouvelle graine correspondant à la chaine de caractères donnée
-  en argument.
-*/
-{
-  if (strcmp(seedAsStr, "-") == 0) {
-    return (uint64_t)arc4random() << 32 | arc4random();
-  }
-  int64_t value = 0;
-  sscanf(seedAsStr, "%" SCNd64, &value);
-  if (value < 0) {
-    uint64_t seed = (uint64_t)arc4random() << 32 | arc4random();
-    if (value > -64) {
-      seed &= UINT64_MAX >> (64 + value);
-    }
-    return seed;
-  } else {
-    return value;
-  }
-}
-
-
 bool ParseMiscOptions(void)
 /* Options qui ne modifient aucune requête. */
 {
@@ -112,7 +89,7 @@ bool ParseMiscOptions(void)
 
   // Réglages pour la génération des graphes
   } CASE_ARG("-main-seed") {
-    SETT.seed = GetNewSeed(NextArg("s"));
+    NextArg("s", "%" SCNu64, &SETT.seed);
     pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence
   } CASE_ARG("-xy-as-default") {
     if (QSTACK.stack[QSTACK.cur]->xy == NULL) {
@@ -155,7 +132,7 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-fast") {
     Q->genMode = GENMODE_LIST;
   } CASE_ARG("-seed") {
-    Q->seed = GetNewSeed(NextArg("s"));
+    NextArg("s", "%" SCNu64, &Q->seed);
     pcg32_srandom_r(&Q->rng, 0, Q->seed);
     InitSeeds(Q);
 
@@ -176,8 +153,9 @@ bool ParseQueryMiscOptions(query * Q)
       Q->xy = new_query_xy();
     }
     Q->xy->norm = StrPosIn(NextArg("ℓ"), {
-	[NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LP] = "Lp", [NORM_LMAX] = "Lmax",
-	[NORM_LMIN] = "Lmin", [NORM_POLY] = "poly", [NORM_HYPER] = "hyper" });
+        [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LP] = "Lp", [NORM_LMAX] = "Lmax",
+        [NORM_LMIN] = "Lmin", [NORM_POLY] = "poly", [NORM_HYPER] = "hyper",
+      });
     if (Q->xy->norm == NORM_LP) {
       NextArg("p", "%lf", &Q->xy->normLp);
       if (Q->xy->normLp <= 0.) Q->xy->norm = NORM_L2; // pourquoi pas NORM_FAIL ?
@@ -189,11 +167,10 @@ bool ParseQueryMiscOptions(query * Q)
     if (Q->xy->norm < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
-    
+
   // Stockage
   } CASE_ARG("-store") {
     MakeQueryLoaded(Q);
-    Q->genMode = GENMODE_MATRIX;
 
   // Analyse
   } CASE_ARG("-print-prop") {

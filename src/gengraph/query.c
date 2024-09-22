@@ -160,5 +160,6 @@ void MakeQueryLoaded(query * Q)
   Q2->xy = NULL;
   free_query(Q2);
   Q->adj = loaded;
+  Q->genMode = GENMODE_LIST;
   Q->G = G;
 }
