@@ -45,7 +45,7 @@ int main(int argc, cstring argv[])
 
   TopChrono(0); // initialise tous les chronomètres internes
 
-  SETT.seed = (uint64_t)arc4random() << 32 | arc4random(); // initialisation vraiment aléatoire sur 64 bits
+  SETT.seed = arc4random() & 0xffff; // initialisation vraiment aléatoire sur 16 bits
   pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence
 
   { // on initialise la pile avec un graphe vide, pour l'accès à l'aide (utiliser ce graphe est une erreur)

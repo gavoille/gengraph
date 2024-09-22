@@ -53,7 +53,7 @@ double Norme_dxy(query_xy const* xy, double dx, double dy)
   La norme hyperbolique (NORM_HYPER) correspond à la distance
   hyperbolique par rapport à l'origine (0,0). Pour le calcul
   hyperbolique entre deux point quelconques, il faut passer par la
-  donction dist_ij() ou dist_pq() qui dépend alors des points et pas
+  fonction dist_ij() ou dist_pq() qui dépend alors des points et pas
   seulement de la différence des points.
 */
 {
@@ -73,9 +73,6 @@ double Norme_dxy(query_xy const* xy, double dx, double dy)
   default: return NORM_FAIL;           // norme indéterminée
   }
 }
-
-// distance entre les points Q->xy->pos[Q->i] et Q->xy->pos[Q->j]
-#define dist_ij(Q) dist_pq(Q->xy,Q->xy->pos[Q->i],Q->xy->pos[Q->j]) 
 
 double dist_pq(query_xy const* Qxy, point P, point Q)
 /*

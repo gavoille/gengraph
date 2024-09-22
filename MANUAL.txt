@@ -432,12 +432,12 @@ OPTIONS
          (0,0) et orienté de façon à avoir vertical son côté le plus à
          droite. Ainsi, ``poly 4`` correspond à la norme ``Lmax``. Une
          valeur de ``p``<3 est interprétée comme ``p``=+∞ ce qui
-         correspond à la norme euclidienne. La distance) hyperbolique
+         correspond à la norme euclidienne. La distance hyperbolique
          ``-norm hyper`` n'est définie que pour des points du disque
          ouvert unité centré en (0,0). C'est une distance, pas une
          norme car elle n'est pas invariante par translation. Pour
          ``Lp p``, il faut ``p``>0. C'est une norme si p≥1, le disque
-         unité n'étant plus convex si 0<``p``<1.
+         unité n'étant plus convexe si 0<``p``<1.
 
 ....  ``-xy <option> [<paramètre>]...``
 
