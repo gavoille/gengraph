@@ -167,7 +167,7 @@ inline void UF_Union(int x, int y, int* parent, int* height)
 cstring CurDateTimeStr(void);
 
 
-// codes pour Dyck()
+// Codes pour Dyck()
 enum {
   DYCK_BINOM,
   DYCK_WALK,
