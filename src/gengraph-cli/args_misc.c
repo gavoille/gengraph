@@ -176,16 +176,20 @@ bool ParseQueryMiscOptions(query * Q)
       Q->xy = new_query_xy();
     }
     Q->xy->norm = StrPosIn(NextArg("ℓ"), {
-        [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LMAX] = "Lmax", [NORM_LMIN] = "Lmin",
-        [NORM_HYPER] = "hyper", [NORM_POLY] = "poly",
-      });
+	[NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LP] = "Lp", [NORM_LMAX] = "Lmax",
+	[NORM_LMIN] = "Lmin", [NORM_POLY] = "poly", [NORM_HYPER] = "hyper" });
+    if (Q->xy->norm == NORM_LP) {
+      NextArg("p", "%lf", &Q->xy->normLp);
+      if (Q->xy->normLp <= 0.) Q->xy->norm = NORM_L2; // pourquoi pas NORM_FAIL ?
+    }
+    if (Q->xy->norm == NORM_POLY) {
+      NextArg("p", "%d", &Q->xy->normPoly);
+      if (Q->xy->normPoly < 3) Q->xy->norm = NORM_L2; // pourquoi pas NORM_FAIL ?
+    }
     if (Q->xy->norm < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
-    } else if (Q->xy->norm == NORM_POLY) {
-      NextArg("p", "%d", &Q->xy->normPoly);
-      if (Q->xy->normPoly < 3) Q->xy->norm = NORM_L2;
     }
-
+    
   // Stockage
   } CASE_ARG("-store") {
     MakeQueryLoaded(Q);
@@ -202,7 +206,7 @@ bool ParseQueryMiscOptions(query * Q)
       printf("[%d] ", Q->id);
     }
     printf("%s: %s\n", GetTestName(SETT.tests[SETT.curTest]).s, CallCurTest(Q) ? "yes" : "no");
-
+    
   } else {
     return false; // aucune option correspondante
   }

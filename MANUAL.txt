@@ -407,7 +407,7 @@ OPTIONS
          valeur par défaut est v=0.
 
 ....  ``-norm <ℓ> [<paramètre>]...``
-....  -norm [L1|L2|Lmax|Lmin|poly <p>|hyper] ....
+....  -norm [L1|L2|Lp <p>|Lmax|Lmin|poly <p>|hyper] ....
 
          Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
          distance entre deux points du plan) pour l'adjacence de certains
@@ -417,24 +417,27 @@ OPTIONS
 
           • ``L1``        →  |x|+|y|, distance de Manhattan
           • ``L2``        →  √(x²+y²), norme euclidienne
+          • ``Lp <p>``    →  (x^p+y^p)^(1/p), norme Lp avec p>0
           • ``Lmax``      →  max{|x|,|y|}
           • ``Lmin``      →  min{|x|,|y|}
           • ``poly <p>``  →  distance polygonale de paramètre ``p``
           • ``hyper``     →  distance hyperbolique
 
-         Il s'agit de pseudo-norme (ou pseudo-distance) puisque par
-         exemple la norme ``Lmin`` ne vérifie pas l'inégalité
-         triangulaire. La norme polygonale est le rayon du cercle
-         inscrit dans le polygone régulier convexe à ``p`` côtés
-         contenant (x,y), le polygone étant centré en (0, 0) et orienté
-         de façon à avoir vertical son côté le plus à droite. Ainsi,
-         ``poly 4`` correspond à la norme ``Lmax``. Une valeur de p<3 est
-         interprétée comme p=+∞ ce qui correspond à la norme euclidienne.
-
-         /!\Attention :/!\ La norme ``poly <p>`` n'est pas toujours
-         symétrique, lorsque p est impair par exemple. La norme (ou
-         distance) hyperbolique n'est définie que pour des points du
-         disque ouvert unité centré en (0, 0).
+         Dans certains cas, il s'agit de pseudo-norme ou
+         pseudo-distance. Par exemple, la norme ``Lmin`` ne vérifie
+         pas l'inégalité triangulaire, et la norme ``poly <p>`` n'est
+         pas symétrique pour p impair. La norme polygonale est le
+         rayon du cercle inscrit dans le polygone régulier convexe à
+         ``p`` côtés contenant (x,y), le polygone étant centré en
+         (0,0) et orienté de façon à avoir vertical son côté le plus à
+         droite. Ainsi, ``poly 4`` correspond à la norme ``Lmax``. Une
+         valeur de ``p``<3 est interprétée comme ``p``=+∞ ce qui
+         correspond à la norme euclidienne. La distance) hyperbolique
+         ``-norm hyper`` n'est définie que pour des points du disque
+         ouvert unité centré en (0,0). C'est une distance, pas une
+         norme car elle n'est pas invariante par translation. Pour
+         ``Lp p``, il faut ``p``>0. C'est une norme si p≥1, le disque
+         unité n'étant plus convex si 0<``p``<1.
 
 ....  ``-xy <option> [<paramètre>]...``
 

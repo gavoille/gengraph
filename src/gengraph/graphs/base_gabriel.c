@@ -9,6 +9,19 @@ int gabriel(query* Q)
   L'adjacence est en O(n). Il est important de tester les n
   sommets (même ceux supprimés par -delv), sinon le résultat n'est
   pas un sous-graphe.
+
+  Cas de la distance hyperbolique (-norm hyper). Le modèle du plan
+  hyperbolique est celui du disque de Poincaré, une disque unité. Les
+  cercles de centre c et de rayon hyperbolique r sont aussi des
+  cercles euclidiens de même rayon r, mais dont le centre c' est situé
+  plus près de l'origine.
+
+  Il faut alors calculer le centre hyperbolique de deux points
+  (hyperbolic midpoint) et utiliser la distance hyperbolique, plutôt
+  que Norme_dxy(). Il faut donc réécrire la fonction gabriel() en
+  utilisant dist_ij() au lieu de Norme_dxy(). On pourrait utiliser
+  plutôt une fonction dist_pq() pour deux points, car ici le centre
+  n'est pas un point de Q->xy[].
 */
 {
   if(Q->code==QUERY_ADJ){
@@ -20,12 +33,12 @@ int gabriel(query* Q)
     double const xc=(pos[Q->i].x+pos[Q->j].x)/2,
       yc=(pos[Q->i].y+pos[Q->j].y)/2,
       r=min(Norme_dxy(Q->xy,fabs(xc-pos[Q->i].x),fabs(yc-pos[Q->i].y)),
-                        Norme_dxy(Q->xy,fabs(xc-pos[Q->j].x),fabs(yc-pos[Q->j].y)));
+	    Norme_dxy(Q->xy,fabs(xc-pos[Q->j].x),fabs(yc-pos[Q->j].y)));
     /*
       r=dist(c,i)=rayon du disque centré au milieu de i-j. Attention !
       en général r<>dist(i,j)/2 car ce n'est pas forcément la norme
       L2. À cause des arrondis, il est possible que r soit surestimé,
-      et donc que dist(c,i)<>dist(c,j).  C'est pour cela qu'on prend
+      et donc que dist(c,i)<>dist(c,j). C'est pour cela qu'on prend
       r=min(dist(c,i),dist(c,j)).
     */
 

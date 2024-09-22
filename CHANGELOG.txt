@@ -612,3 +612,5 @@ HISTORIQUE
       • Les options [[``-check``]] n'affichent plus le graphe.
       • Les formats ``matrix``, ``smatrix``, ``list`` et ``vertex``
         ne requièrent plus que le graphe soit stocké en mémoire.
+      • Correction du calcul de ``-norm hyper``.
+      • Nouvelle option ``-norm Lp p``.

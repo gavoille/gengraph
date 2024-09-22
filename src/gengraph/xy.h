@@ -7,11 +7,13 @@
 
 // Paramètres et données spécifiques aux requêtes de graphes géométriques (champ de query)
 struct query_xy {
-  point * pos; // coordonnées des points
+  point * pos; // coordonnées des points (tableau)
   rectangle bbox; // boîte englobante (définie soit par -xy box soit lors du calcul des coordonnées)
 
   int type; // type de génération des points, uniforme par défaut
-  int norm, normPoly; // norme (-norm) ; nombre de côtés pour une norme polygonale
+  int norm; // type de norme (-norm)
+  int normPoly; // nombre de côtés pour la norme polygonale
+  double normLp; // paramètre réel p>0 pour -norm Lp
   cstring file; // nom du fichier des coordonnées (pointera sur un élément de argv)
   int round; // arrondi de pos.x/y à 10^-ROUND près
   struct { double r, p; } noise; // paramètres pour -xy noise : <0 signifie pas de "noise"
@@ -38,10 +40,11 @@ enum {
   NORM_FAIL,  // norme indéterminée
   NORM_L1,    // norme L1
   NORM_L2,    // norme L2
+  NORM_LP,    // norme Lp
   NORM_LMAX,  // norme Lmax
-  NORM_LMIN,  // norme Lmin
-  NORM_POLY,  // norme polygonale
-  NORM_HYPER, // norme hyperbolique
+  NORM_LMIN,  // norme Lmin (pseudo-distance)
+  NORM_POLY,  // norme polygonale (pseudo-norme)
+  NORM_HYPER, // norme hyperbolique (distance)
 };
 
 // Codes pour le champ type indiquant le type de distribution/génération des points (pos)

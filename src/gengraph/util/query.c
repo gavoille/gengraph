@@ -53,53 +53,61 @@ double Norme_dxy(query_xy const* xy, double dx, double dy)
   La norme hyperbolique (NORM_HYPER) correspond à la distance
   hyperbolique par rapport à l'origine (0,0). Pour le calcul
   hyperbolique entre deux point quelconques, il faut passer par la
-  donction dist_ij() qui dépend alors des points et pas seulement de
-  la différence des points.
+  donction dist_ij() ou dist_pq() qui dépend alors des points et pas
+  seulement de la différence des points.
 */
 {
   switch(xy->norm){
   case NORM_L1:   return (dx+dy);       // norme L1
   case NORM_L2:   return hypot(dx,dy);  // norme L2
+  case NORM_LP:   return pow(           // norme Lp
+			     pow(dx,xy->normLp)+pow(dy,xy->normLp),
+			     1/xy->normLp);
   case NORM_LMAX: return max(dx,dy);   // norme Lmax
   case NORM_LMIN: return min(dx,dy);   // norme Lmin
-  case NORM_POLY:;                      // norme polygonale
-    double const p0=M_2xPI/xy->normPoly;    // NB: ici Q->normPoly>=3
+  case NORM_POLY:;                     // norme polygonale
+    double const p0=M_2xPI/xy->normPoly; // NB: ici Q->normPoly>=3
     double const a=atan2(dy,dx);
     return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
   case NORM_HYPER: return 2*atanh(hypot(dx,dy)); // norme hyperbolique
-  default: return NORM_FAIL;            // norme indéterminée
+  default: return NORM_FAIL;           // norme indéterminée
   }
 }
 
-double dist_ij(query const* Q)
-/*
-  Calcule la distance entre les points (Q->xy->pos[Q->i].x,Q->xy->pos[Q->i].y)
-  et (Q->xy->pos[Q->j].x,Q->xy->pos[Q->j].y) selon la norme définie par Q->norm
-  (voir Norme_dxy).  Il faut faire attention que la norme n'est pas
-  toujours symétrique en i et j, comme pour NORM_POLY avec p impair.
+// distance entre les points Q->xy->pos[Q->i] et Q->xy->pos[Q->j]
+#define dist_ij(Q) dist_pq(Q->xy,Q->xy->pos[Q->i],Q->xy->pos[Q->j]) 
 
-  Pour la distance hyperbolique, on ne fait pas appel à la norme qui
-  n'est définie que pour un vecteur depuis l'origine, pas pour une
-  différence de points. Aussi les points doivent être situés à
-  l'intérieur du disque unité centré sur l'origine, sinon il peut y avoir
-  une division par 0 (si un des points est situé sur le cercle) ou la
-  valeur renvoyée peut être négative.
+double dist_pq(query_xy const* Qxy, point P, point Q)
+/*
+  Calcule la distance entre les points p et q selon la norme définie
+  par Qxy->norm.
+
+  Il faut faire attention que la distance définie par Qxy->norm n'est
+  pas toujours symétrique en i et j, comme pour NORM_POLY avec p
+  impair. Pour la distance hyperbolique, on ne fait pas appel à la
+  norme qui n'est définie que pour un vecteur depuis l'origine, pas
+  pour une différence de points. Aussi les points doivent être situés
+  à l'intérieur du disque unité centré sur l'origine, sinon il peut y
+  avoir une division par 0 (si un des points est situé sur le cercle)
+  ou la valeur renvoyée peut être négative. La formule de la distance
+  est tirée de: https://en.wikipedia.org/wiki/Poincar%C3%A9_disk_model
 */
 {
-  point const *pos=Q->xy->pos;
-  int i=Q->i, j=Q->j;
-  double const dx=pos[i].x-pos[j].x, dy=pos[i].y-pos[j].y;
-  if(Q->xy->norm==NORM_HYPER){
-    return acosh(1.+(dx*dx+dy*dy)/2./pos[i].y/pos[j].y);
+  double const dx=P.x - Q.x;
+  double const dy=P.y - Q.y;
+  if(Qxy->norm==NORM_HYPER){
+    double const u = P.x*P.x + P.y*P.y;
+    double const v = Q.x*Q.x + Q.y*Q.y;
+    return acosh(1. + 2.*(dx*dx+dy*dy)/(1-u)/(1-v));
   }
-  return Norme_dxy(Q->xy,fabs(dx),fabs(dy));
+  return Norme_dxy(Qxy,fabs(dx),fabs(dy));
 }
 
 
 double distgone(query const* Q, int i, int p, int k, double w)
 /*
-  Calcule la distance P_i(u,v) entre les points u=(pos[Q->i].x,
-  pos[Q->i].y) et v=(pos[Q->j].x, pos[Q->j].y). Elle n'est pas
+  Calcule la distance P_i(u,v) entre les points u = (pos[Q->i].x,
+  pos[Q->i].y) et v = (pos[Q->j].x, pos[Q->j].y). Elle n'est pas
   symétrique en u et v. Il s'agit de la "distance p-gone" (un polygone
   régulier à p côtés) relative à la direction i (axe d'angle i*2𝜋/k)
   entre les points d'indice u et v, restreint au cône de visibilité
@@ -131,6 +139,33 @@ double distgone(query const* Q, int i, int p, int k, double w)
      forcément. Eventuellement v est sur la droite (u,a_j).
 
   3. distgone(u,v)=dist(u,v)/dist(u,v').
+
+
+  On pourrait sans doute utiliser la fonction plus simple suivante (à
+  adapter car ne tient pas compte du cône de visibilité).
+
+  def dist_polygon(p,q):
+    """
+
+    Distance defined by a regular k-gon oriented so that the first of
+    the k isosceles triangles of the k-gon has a horizontal side,
+    where k = NGON. So for k = 4, this is dist_L1(), not
+    dist_Linf(). For k = 6, this is the hexagonal distance. In order
+    to define a valid norm, NGON must be an even number.
+
+    Explanation. First we calculate the norm of the difference vector
+    v = p-q, which we express in polar coordinates rho(v) and
+    arg(v). We reduce to the case where v falls within the first
+    isosceles triangle by calculating arg(v)%(2𝜋/k). This vector is
+    then projected onto the perpendicular bisector of the triangle
+    using cos(t-arg(v)). Normalise the distance with the height of the
+    triangle, which is cos(𝜋/k).
+
+    """
+
+    dx, dy = p[0]-q[0], p[1]-q[1] # coordinates of vector p-q
+    t = pi/NGON # half-angle of a triangle
+    return sqrt(dx*dx+dy*dy) * cos(t - (atan2(dy,dx)%(2*t))) / cos(t)
 
 */
 {

@@ -7,20 +7,23 @@
 query_xy * new_query_xy(void)
 {
   NALLOCO(query_xy, xy, {
-    .bbox = { .xMax = 1., .yMax = 1. },
-    .type = XY_UNIF,
-    .norm = NORM_L2, .normPoly = 3,
-    .round = DBL_DIG, // DBL_DIG (=15) est considérée comme valeur impossible pour round et signifie aucun arrondi
-    .noise.r = -1.,
-    .ratio = 1.,
-  });
+      .bbox = { .xMax = 1., .yMax = 1. },
+      .type = XY_UNIF,
+      .norm = NORM_L2, .normLp = 2., .normPoly = 3,
+      .round = DBL_DIG,
+	// DBL_DIG (=15) est considérée comme valeur impossible pour
+	// round et signifie aucun arrondi
+      .noise.r = -1.,
+      .ratio = 1.,
+      }
+    );
   return xy;
 }
 
 query_xy * clone_query_xy(query_xy const * xy, int n)
 /*
-  Clone les données d'une requête de graphe géométrique.
-  Le nombre de sommets est nécessaire si les positions sont déjà calculées.
+  Clone les données d'une requête de graphe géométrique. Le nombre de
+  sommets est nécessaire si les positions sont déjà calculées.
 */
 {
   NALLOCO(query_xy, xy2, *xy);
