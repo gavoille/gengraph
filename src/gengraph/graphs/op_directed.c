@@ -51,7 +51,7 @@ int op_transpose(query * Q)
 
   switch (Q->code) {
   case QUERY_ADJ: {
-    RET_a(QueryAdj(subQ, Q->j, Q->i));
+    RET_a(QueryAdjOrdered(subQ, Q->j, Q->i));
   }
 
   case QUERY_GRAPH: {

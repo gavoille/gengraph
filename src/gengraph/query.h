@@ -86,13 +86,19 @@ enum {
 #define QueryList(Q, _i) ((Q)->code = QUERY_LIST, (Q)->i = _i, (Q)->adj(Q))
 
 inline bool QueryAdj(query * Q, int i, int j)
-/* Exécute l'étape QUERY_ADJ, en réordonnant i et j si le graphe est non orienté. */
+/* Exécute l'étape QUERY_ADJ. */
 {
   Q->code = QUERY_ADJ;
-  if (!Q->directed && i > j) SWAP(i, j); // nécessaire pour beaucoup de graphes
   Q->i = i, Q->j = j;
   Q->adj(Q);
   return Q->a;
+}
+
+inline bool QueryAdjOrdered(query * Q, int i, int j)
+/* Exécute l'étape QUERY_ADJ, en réordonnant i et j si le graphe est non orienté. */
+{
+  if (!Q->directed && i > j) SWAP(i, j); // nécessaire pour beaucoup de graphes
+  return QueryAdj(Q, i, j);
 }
 
 

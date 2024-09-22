@@ -26,8 +26,6 @@ int op_union(query * Q)
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       if (Q->i < subQ->n && Q->j < subQ->n) {
-        subQ->i = Q->i, subQ->j = Q->j;
-        QueryCall(subQ, ADJ);
         if (QueryAdj(subQ, Q->i, Q->j)) RET_a(true);
       }
     }
@@ -179,22 +177,22 @@ int op_union_s(query * Q)
     int iQnum = vAssoc[Q->i].Qnum, jQnum = vAssoc[Q->j].Qnum;
     if (iQnum >= 0 && jQnum >= 0) {
       if (iQnum != jQnum) RET_a(false);
-      RET_a(QueryAdj(Q->param.Q[iQnum], vAssoc[Q->i].i, vAssoc[Q->j].i));
+      RET_a(QueryAdjOrdered(Q->param.Q[iQnum], vAssoc[Q->i].i, vAssoc[Q->j].i));
     } else if (iQnum < 0 && jQnum < 0) {
       for (int Qnum = 0; Qnum < n; ++Qnum) {
         if (merges[Q->i][Qnum] >= 0 && merges[Q->j][Qnum] >= 0 &&
-            QueryAdj(Q->param.Q[Qnum], merges[Q->i][Qnum], merges[Q->j][Qnum])) {
+            QueryAdjOrdered(Q->param.Q[Qnum], merges[Q->i][Qnum], merges[Q->j][Qnum])) {
           RET_a(true);
         }
       }
     } else if (iQnum < 0) {
       if (merges[Q->i][jQnum] >= 0 &&
-          QueryAdj(Q->param.Q[jQnum], merges[Q->i][jQnum], vAssoc[Q->j].i)) {
+          QueryAdjOrdered(Q->param.Q[jQnum], merges[Q->i][jQnum], vAssoc[Q->j].i)) {
         RET_a(true);
       }
     } else if (jQnum < 0) {
       if (merges[Q->j][iQnum] >= 0 &&
-          QueryAdj(Q->param.Q[iQnum], merges[Q->j][iQnum], vAssoc[Q->i].i)) {
+          QueryAdjOrdered(Q->param.Q[iQnum], merges[Q->j][iQnum], vAssoc[Q->i].i)) {
         RET_a(true);
       }
     }

@@ -29,7 +29,7 @@ static int VertexAssocAux(query * Q)
 
   case QUERY_ADJ: {
     int * vAssoc = Q->data;
-    RET_a(QueryAdj(subQ, vAssoc[Q->i], vAssoc[Q->j]));
+    RET_a(QueryAdjOrdered(subQ, vAssoc[Q->i], vAssoc[Q->j]));
   }
 
   case QUERY_GRAPH: {

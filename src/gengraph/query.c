@@ -4,6 +4,7 @@
 
 
 extern inline bool QueryAdj(query * Q, int i, int j);
+extern inline bool QueryAdjOrdered(query * Q, int i, int j);
 
 
 query * new_query(void)
