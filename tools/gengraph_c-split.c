@@ -36,6 +36,12 @@ void findSrcFiles(char const * dirPath)
       sprintf(subdirPath, "%s/%s", dirPath, entry->d_name);
       findSrcFiles(subdirPath);
     } else {
+      size_t filenameLen = strlen(entry->d_name);
+      if (filenameLen < 2 ||
+          (strcmp(entry->d_name + filenameLen - 2, ".c") != 0 &&
+            strcmp(entry->d_name + filenameLen - 2, ".h") != 0)) {
+        continue;
+      }
       sprintf(srcDataBase[nbSrc].filename, "%s/%s", dirPath, entry->d_name);
       srcDataPtr[nbSrc] = &srcDataBase[nbSrc];
       ++nbSrc;
