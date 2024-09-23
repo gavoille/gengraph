@@ -14,6 +14,7 @@ typedef struct {
   int **aux; // tableau auxiliaire utilisé (et géré) par NextPath()
 } path;
 
+
 // Options pour PS1
 typedef struct {
   int version;

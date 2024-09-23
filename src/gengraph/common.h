@@ -82,7 +82,7 @@
   sont stockés à la suite, si bien qu'on peut accéder à tous
   les éléments soit par T[0..n[[0..s[ soit par (*T)[0..n*s[.
   Cela a pour conséquence qu'il ne faut pas utiliser FREE2() pour une
-  matrice tableau de tableaux allouée via ALLOC2()…!!
+  matrice tableau de tableaux allouée via ALLOC2()_…!!
 
   Ceci est utile pour une variable qui ne contient pas forcément
   une matrice carrée. Si on sait qu'on aura toujours une matrice carrée,

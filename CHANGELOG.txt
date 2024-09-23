@@ -213,7 +213,7 @@ HISTORIQUE
       • Correction d'un bug dans la fonction ``SortInt()`` qui affectait
         [[``-vcolor deg``]].
       • Correction d'un bug avec l'option ``[[-label]] 1`` pour certains graphes
-        (''outerplanar''…).
+        (''outerplanar''_…).
       • Création du script ``dot2gen.awk`` pour convertir le format DOT en
         format standard (voir ''load'').
       • Nouvelles options : [[``-fast``]], [[``-caption``]].
@@ -246,13 +246,13 @@ HISTORIQUE
       • L'option ``-check maincc`` n'affiche plus le graphe initial.
       • Description du format des familles de graphes dans l'aide.
       • Affiche plus de messages d'erreurs : lecture d'un graphe au mauvais
-        format, mauvaise combinaison d'options…
+        format, mauvaise combinaison d'options_…
 
    v3.7, juillet 2015 :
       • Nouvelle implémentation des mots de Dyck, qui sont
         maintenant uniformes. En conséquence les graphes
         aléatoires ''tree'', ''arboricity'', ''rarytree'', ''rbinary'',
-        ''outerplanar'', ''kpage''… sont générés de manière uniforme.
+        ''outerplanar'', ''kpage''_… sont générés de manière uniforme.
       • Nouveaux graphes : ''treep'' (et simplification de ''halin''),
         ''ygraph'', ''ringarytree'' (et simplification de ''arytree'',
         ''binary'', ''wheel''), ''netgraph'', ''egraph'', ''rgraph''=''fish'',
@@ -277,7 +277,7 @@ HISTORIQUE
       • Correction d'un bug (introduit à la [[v3.6]]) dans la fonction
         ``max(double,double)`` au lieu de ``fmax()`` qui affectait certains
         graphes et options géométriques (''rng'', [[``-xy grid``]],
-        ''percolation''…).
+        ''percolation''_…).
       • Correction d'un bug concernant ''rarytree'' lorsque b>2.
       • Correction d'un bug dans les statistiques pour [[``-check routing``]].
       • Généralisation du graphe ''rarytree'' (augmentation du degré de la

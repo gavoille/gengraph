@@ -26,16 +26,19 @@ void QueryRandomChangePos(query * Q, int i, int j, long * lastEdge, int nPerEdge
 
 double Norme_dxy(query_xy const* xy, double dx, double dy)
 /*
-  Calcule la longueur du vecteur de coordonnées (dx,dy) selon la norme
-  définie par Q->norm. Renvoie NORM_FAIL si aucune norme n'a été trouvée
-  (ce qui en principe ne devrait jamais arriver).
+  Calcule la distance définie par xy->norm entre (0,0) et le point
+  (dx,dy). Attention! fabs() n'est pas appliquée à dx et dy. Donc,
+  dans le cas d'une norme (et pas d'une distance générale), il faut
+  plutôt appeler Norme_dxy(xy,fabs(dx),fabs(dy)) pour obtenir la
+  norme. Renvoie NORM_FAIL si aucune norme n'a été trouvée (ce qui en
+  principe ne devrait jamais arriver).
 
   Principe pour le calcul de NORM_POLY: On considère un polygone
   convexe régulier centré sur l'origine de cercle inscrit de rayon
   unité et orienté de sorte que son côté le plus à droit soit
   vertical. Ce côté est numéroté 0, les autres successivement en
-  tournant vers la gauche 1,2,...,(Q->normPoly)-1. Notez que
-  Q->normPoly>=3. Tout d'abord on cherche le numéro i du côté du
+  tournant vers la gauche 1,2,...,(xy->normPoly)-1. Notez que
+  xy->normPoly>=3. Tout d'abord on cherche le numéro i du côté du
   polygone qui est coupé par la demi-droite D partant de l'origine et
   passant par le point (x,y). Soit a l'angle de la droite D. L'angle
   inférieur du côté i juste en dessous de D est i*p0-p0/2, où p0 est
@@ -52,9 +55,9 @@ double Norme_dxy(query_xy const* xy, double dx, double dy)
 
   La norme hyperbolique (NORM_HYPER) correspond à la distance
   hyperbolique par rapport à l'origine (0,0). Pour le calcul
-  hyperbolique entre deux point quelconques, il faut passer par la
-  fonction dist_ij() ou dist_pq() qui dépend alors des points et pas
-  seulement de la différence des points.
+  hyperbolique entre deux point quelconques, il faut passer par les
+  fonctions dist_ij() ou dist_pq() qui dépendent alors des points et
+  pas seulement de la norme du vecteur différence.
 */
 {
   switch(xy->norm){
@@ -74,30 +77,32 @@ double Norme_dxy(query_xy const* xy, double dx, double dy)
   }
 }
 
-double dist_pq(query_xy const* Qxy, point P, point Q)
+double dist_pq(query_xy const* xy, point p, point q)
 /*
   Calcule la distance entre les points p et q selon la norme définie
-  par Qxy->norm.
+  par xy->norm.
 
-  Il faut faire attention que la distance définie par Qxy->norm n'est
-  pas toujours symétrique en i et j, comme pour NORM_POLY avec p
-  impair. Pour la distance hyperbolique, on ne fait pas appel à la
-  norme qui n'est définie que pour un vecteur depuis l'origine, pas
-  pour une différence de points. Aussi les points doivent être situés
-  à l'intérieur du disque unité centré sur l'origine, sinon il peut y
+  Il faut faire attention que la distance définie par xy->norm n'est
+  pas toujours symétrique en i et j, comme pour NORM_POLY de paramètre
+  (xy->normPoly) impair.
+
+  Pour la distance hyperbolique, on ne fait pas appel à Norme_dxy()
+  qui n'est définie que pour un vecteur depuis l'origine, pas pour
+  deux points quelconques. Aussi les points doivent être situés à
+  l'intérieur du disque unité centré sur l'origine, sinon il peut y
   avoir une division par 0 (si un des points est situé sur le cercle)
   ou la valeur renvoyée peut être négative. La formule de la distance
   est tirée de: https://en.wikipedia.org/wiki/Poincar%C3%A9_disk_model
 */
 {
-  double const dx=P.x - Q.x;
-  double const dy=P.y - Q.y;
-  if(Qxy->norm==NORM_HYPER){
-    double const u = P.x*P.x + P.y*P.y;
-    double const v = Q.x*Q.x + Q.y*Q.y;
+  double const dx=p.x - q.x;
+  double const dy=p.y - q.y;
+  if(xy->norm==NORM_HYPER){
+    double const u = p.x*p.x + p.y*p.y;
+    double const v = q.x*q.x + q.y*q.y;
     return acosh(1. + 2.*(dx*dx+dy*dy)/(1-u)/(1-v));
   }
-  return Norme_dxy(Qxy,fabs(dx),fabs(dy));
+  return Norme_dxy(xy,fabs(dx),fabs(dy));
 }
 
 
