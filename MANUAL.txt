@@ -407,7 +407,7 @@ OPTIONS
          valeur par défaut est v=0.
 
 ....  ``-norm <ℓ> [<paramètre>]``
-....  ``-norm [L1|L2|Lp <p>|Lmax|Lmin|poly <p>|hyper]``
+....  -norm [L1|L2|Lp <p>|Lmax|Lmin|poly <p>|hyper]
 
          Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
          distance entre deux points du plan) pour l'adjacence de
