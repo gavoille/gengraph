@@ -5,7 +5,7 @@
 #include "../graph.h"
 
 
-// codes pour la fonction SortInt()
+// Codes pour la fonction SortInt()
 enum {
   SORT_INC,     // tri croissant selon les valeurs
   SORT_DEC,     // tri décroissant selon les valeurs
@@ -35,14 +35,15 @@ typedef int (*fcmp_int_t)(int const* P, int const* Q);
     Les autres solutions telles que p==q ? 0 : p<q ? -1 : 1 sont légèrement
     moins efficaces (similaires à (p>q) - (q<p)).
 
-  Pour offrir une syntaxe concise générique, on a deux fonctions inline.
-  Elles acceptent une valeur par défaut pour le cas d'égalité, ce qui permet
-  d'imbriquer des appels, pour des comparaisons sur plusieurs paramètres.
-  En l'absence d'optimisations, cela conduirait au calcul de la valeur par défaut
+  Pour offrir une syntaxe concise générique, on a deux fonctions
+  inline.  Elles acceptent une valeur par défaut pour le cas
+  d'égalité, ce qui permet d'imbriquer des appels, pour des
+  comparaisons sur plusieurs paramètres.  En l'absence
+  d'optimisations, cela conduirait au calcul de la valeur par défaut
   même si elle n'est pas finalement utilisée — on y échappe grâce aux
-  optimisations. Deux macros permettent d'omettre le troisième paramètre si c'est
-  simplement zéro — cette technique un peu biscornue est également sans
-  conséquence grâce aux optimisations.
+  optimisations. Deux macros permettent d'omettre le troisième
+  paramètre si c'est simplement zéro — cette technique un peu
+  biscornue est également sans conséquence grâce aux optimisations.
 */
 inline int _intcmp(int p, int q, int dfl)
 { return p < q ? -1 : p > q ? 1 : dfl; }

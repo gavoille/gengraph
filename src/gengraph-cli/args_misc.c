@@ -158,11 +158,11 @@ bool ParseQueryMiscOptions(query * Q)
       });
     if (Q->xy->norm == NORM_LP) {
       NextArg("p", "%lf", &Q->xy->normLp);
-      if (Q->xy->normLp <= 0.) Q->xy->norm = NORM_L2; // pourquoi pas NORM_FAIL ?
+      if (Q->xy->normLp <= 0.) Q->xy->norm = NORM_FAIL; // norme non définie
     }
     if (Q->xy->norm == NORM_POLY) {
       NextArg("p", "%d", &Q->xy->normPoly);
-      if (Q->xy->normPoly < 3) Q->xy->norm = NORM_L2; // pourquoi pas NORM_FAIL ?
+      if (Q->xy->normPoly < 3) Q->xy->norm = NORM_L2; // comme L2 dans ce cas
     }
     if (Q->xy->norm < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);

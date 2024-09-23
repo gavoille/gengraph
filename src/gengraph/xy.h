@@ -12,7 +12,7 @@ struct query_xy {
 
   int type; // type de génération des points, uniforme par défaut
   int norm; // type de norme (-norm)
-  int normPoly; // nombre de côtés pour la norme polygonale
+  int normPoly; // nombre de côtés du polygone pour -norm poly
   double normLp; // paramètre réel p>0 pour -norm Lp
   cstring file; // nom du fichier des coordonnées (pointera sur un élément de argv)
   int round; // arrondi de pos.x/y à 10^-ROUND près
@@ -35,7 +35,7 @@ struct query_xy {
   } surface;
 };
 
-// Codes pour les normes
+// Codes pour les normes ou ditances
 enum {
   NORM_FAIL,  // norme indéterminée
   NORM_L1,    // norme L1
