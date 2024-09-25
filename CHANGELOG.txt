@@ -587,7 +587,7 @@ HISTORIQUE
         l'impression (vers PDF ou papier), avec les titres numérotés.
       • La complétion pour Bash est disponible.
 
-   v6.1, juillet 2024 :
+   v6.1, septembre 2024 :
       • Nouveaux graphes : ''half-graph'', ''mikado'', ''random-wl'',
         ''clique-wl'', ''tournament''.
       • Nouvelle variante pour ''tree_part'' : ``-variant 2``.

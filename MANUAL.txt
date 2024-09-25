@@ -1,4 +1,4 @@
-GenGraph v6.1 (juillet 2024) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.1 (septembre 2024) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 
@@ -2069,9 +2069,9 @@ OPTIONS
             tester directement n'importe quelle propriété acceptée
             également par ``-prop``.
 
-            Ex : gengraph ''empty'' 5 -prop order -print-prop **-test prop =5** -print-test -discard
+            Ex : gengraph ''clique'' 5 [[-prop size]] [[-print-prop]] **-test prop =10** [[-print-test]] [[-discard]]
 
-            Cet exemple affiche 5, puis oui.
+            Cet exemple affiche 10, puis oui.
 
 ....     ``-test same-id``
 
@@ -2089,6 +2089,12 @@ OPTIONS
             Existence d'un isomorphisme au graphe absorbé. Ce test est
             très lent, voir [[``-check iso``]].
 
+            Ex : gengraph ''cycle'' 3 ''complete'' 3 ''cube'' ''triangle'' **-test iso** [[-test not]] [[-filter]]
+
+            Dans cet exemple, le graphe ''triangle'' est absorbé par le
+            test. N'est laissé sur la pile que le graphe ''cube'' car
+            c'est le seul qui n'est pas isomorphe au triangle.
+
 ....     ``-test unique``
 
             Existence d'un isomorphisme à un des graphes précédents dans
@@ -2104,6 +2110,8 @@ OPTIONS
 
             Si le graphe absorbé est ``''clique'' 4``, il est préférable
             d'utiliser [[``-test tw2``]].
+
+            Voir [[``-prop tw``]] pour un exemple.
 
 ....     ``-test has-sub``
 ....     ``-test is-sub``
