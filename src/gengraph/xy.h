@@ -35,7 +35,7 @@ struct query_xy {
   } surface;
 };
 
-// Codes pour les normes ou ditances
+// Codes pour les normes ou distances
 enum {
   NORM_FAIL,  // norme indéterminée
   NORM_L1,    // norme L1

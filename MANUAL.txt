@@ -378,7 +378,7 @@ OPTIONS
          pas disponible pour tous les graphes ; elle l'est notamment pour
          ''load'', ''ring'', ''grid'', ''mst'', ''bdrg'', ainsi que les
          graphes basés sur une k-orientation (''arboricity'', ''kpage'',
-         ''planar'', ''expander''_…).
+         ''planar'', ''expander''…).
 
          Le résultat est une génération du graphe en temps O(n+m) au lieu
          de O(n²), au détriment d'un espace mémoire O(m+n)
@@ -407,12 +407,12 @@ OPTIONS
          valeur par défaut est v=0.
 
 ....  ``-norm <ℓ> [<paramètre>]``
-....  -norm [L1|L2|Lp <p>|Lmax|Lmin|poly <p>|hyper]
+....  -norm [L1|L2|Lp <p>|Lmax|Lmin|poly <p>|hyper] ....
 
          Fixe la norme d'un vecteur (x,y) du plan (ou la fonction de
          distance entre deux points du plan) pour l'adjacence de
          certains graphes géométriques (dont ''udg'', ''gabriel'',
-         ''rng'', ''nng''_…). Par défaut, c'est la norme euclidienne
+         ''rng'', ''nng''…). Par défaut, c'est la norme euclidienne
          (``L2``) qui est utilisée. Les valeurs possibles pour ℓ
          sont :
 
@@ -425,14 +425,14 @@ OPTIONS
           • ``hyper``     →  distance hyperbolique
 
          Dans certains cas, il s'agit de pseudo-norme ou
-	 pseudo-distance. Par exemple, la norme ``Lmin`` ne vérifie
-	 pas l'inégalité triangulaire, la norme ``poly <p>`` n'est pas
-	 symétrique pour ``p`` impair, la norme ``Lp p`` est une norme
-	 si ``p``≥1, le disque unité n'étant plus convexe si
-	 0<``p``<1, et la norm ``hyper``est une distance mais pas une
-	 norme, car elle n'est pas invariante par translation.
+         pseudo-distance. Par exemple, la norme ``Lmin`` ne vérifie
+         pas l'inégalité triangulaire, la norme ``poly <p>`` n'est pas
+         symétrique pour ``p`` impair, la norme ``Lp p`` est une norme
+         si ``p``≥1, le disque unité n'étant plus convexe si
+         0<``p``<1, et la norm ``hyper`` est une distance mais pas une
+         norme, car elle n'est pas invariante par translation.
 
-	 La norme ``poly <p>`` est le rayon du cercle inscrit dans le
+         La norme ``poly <p>`` est le rayon du cercle inscrit dans le
          polygone régulier convexe à ``p`` côtés contenant (x,y), le
          polygone étant centré en (0,0) et orienté de façon à avoir
          vertical son côté le plus à droite. Ainsi, ``poly 4``
@@ -440,7 +440,7 @@ OPTIONS
          interprétée comme ``p``=+∞ ce qui correspond à la norme
          euclidienne.
 
-	 La norme ``hyper``, la distance hyperbolique, n'est définie
+         La norme ``hyper``, la distance hyperbolique, n'est définie
          que pour des points du disque ouvert unité centré en (0,0).
          C'est une distance, mais pas une norme car elle n'est pas
          invariante par translation.
@@ -1767,6 +1767,17 @@ OPTIONS
 
          Pour la graine du générateur utilisé pour le contenu des
          graphes, voir [[``-seed``]].
+
+....  ``-seed-bits <b>``
+
+         Configure le nombre de bits à utiliser pour les graines des
+         générateurs de nombres aléatoires. ``b`` peut valoir ``-`` pour
+         le maximum (c'est-à-dire 64). Dès que cette option est utilisée,
+         le générateur d'aléatoire principal est réinitialisé avec une
+         nouvelle graine produite par ``arc4random``.
+
+         Par défaut, les graines sont sur 16 bits seulement (<65536) afin
+         d'être plus faciles à manipuler.
 
 ....  ``-width <m>``
 

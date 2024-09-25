@@ -88,6 +88,17 @@ bool ParseMiscOptions(void)
     }
 
   // Réglages pour la génération des graphes
+  } CASE_ARG("-seed-bits") {
+    char const * arg = NextArg("b");
+    if (strcmp(arg, "-") == 0) {
+      SETT.seedBits = 64;
+    } else {
+      --ARGS.argi;
+      NextArg("b", "%d", &SETT.seedBits);
+      SETT.seedBits = max(0, min(SETT.seedBits, 64));
+    }
+    void InitMainSeed(void);
+    InitMainSeed();
   } CASE_ARG("-main-seed") {
     NextArg("s", "%" SCNu64, &SETT.seed);
     pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence

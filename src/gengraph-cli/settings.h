@@ -14,6 +14,7 @@ typedef struct {
   int curTest;      // indice du dernier test défini
 
   // autre
+  int seedBits;  // nombre de bits utilisés pour les valeurs aléatoires (-seed-bits)
   uint64_t seed; // dernière graine du générateur d'aléatoire principal (-main-seed)
   bool htmlHelp; // aide HTML activée avec -html
 } settings;

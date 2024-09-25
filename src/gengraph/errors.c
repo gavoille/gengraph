@@ -80,7 +80,7 @@ void Error(int errorCode, ...)
     [GGERR_INVALID_FUNCTION_CODE] =
       "code inconnu dans la fonction ``%s``.",
     [GGERR_UNKNOWN_ERROR] =
-      "erreur inconnue_…",
+      "erreur inconnue…",
 
     [GGERR_NOT_CONNECTED_GRAPH] =
       "le graphe doit être connexe.",
@@ -125,7 +125,7 @@ void Error(int errorCode, ...)
     [GGERR_CANNOT_FORK_PROCESS] =
       "impossible de démarrer un autre programme (nécessaire pour ``%s``).",
     [GGERR_CANNOT_LAUNCH_PROGRAM] =
-      "impossible de lancer le programme ``%s`` (causes possibles : introuvable, accès non autorisé_…).",
+      "impossible de lancer le programme ``%s`` (causes possibles : introuvable, accès non autorisé…).",
     [GGERR_PROCESS_RETURN_CODE] =
       "processus enfant ``%s`` terminé avec le code d'erreur %d.",
 

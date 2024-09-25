@@ -191,7 +191,8 @@ static void FinishQueryCreation(query * Q)
 {
   if (Q == NULL) return;
   Q->inheritedSeed = false;
-  Q->seed = RAND() & 0xFFFF; // génération d'une graine aléatoire sur 16 bits (plus facile à recopier à la main)
+  uint64_t mask = SETT.seedBits >= 64 ? -1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
+  Q->seed = RAND64() & mask;
   InitSeeds(Q);
 }
 

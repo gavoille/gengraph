@@ -185,7 +185,7 @@ Clih_ParserBuf Clih_formatAndWrap(char const * text)
   int inPos = sprintDelimsStack(inBuf.s);
   strcpy(inBuf.s + inPos, format(text).s);
   char old_delimsStack[array_len(delimsStack)][array_len(*delimsStack)];
-  int old_delimsStackLen = delimsStackLen; // C'est vraiment trop complexe_…
+  int old_delimsStackLen = delimsStackLen; // C'est vraiment trop complexe…
   assignDelimsStack(old_, );
   assignDelimsStack(, my_);
   Clih_ParserBuf outBuf;
