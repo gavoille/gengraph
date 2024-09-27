@@ -65,7 +65,7 @@ double Norme_dxy(query_xy const* xy, double dx, double dy)
   case NORM_L2:   return hypot(dx,dy);  // norme L2
   case NORM_LP:   return pow(           // norme Lp
 			     pow(dx,xy->normLp)+pow(dy,xy->normLp),
-			     1/xy->normLp);
+			     1.0/xy->normLp);
   case NORM_LMAX: return max(dx,dy);   // norme Lmax
   case NORM_LMIN: return min(dx,dy);   // norme Lmin
   case NORM_POLY:;                     // norme polygonale
@@ -100,7 +100,9 @@ double dist_pq(query_xy const* xy, point p, point q)
   if(xy->norm==NORM_HYPER){
     double const u = p.x*p.x + p.y*p.y;
     double const v = q.x*q.x + q.y*q.y;
-    return acosh(1. + 2.*(dx*dx+dy*dy)/(1-u)/(1-v));
+    double const r = dx*dx+dy*dy;
+    if(r<1) return acosh(1. + 2.*r/(1-u)/(1-v));
+    return INFINITY;
   }
   return Norme_dxy(xy,fabs(dx),fabs(dy));
 }

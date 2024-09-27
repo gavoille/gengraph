@@ -27,24 +27,40 @@ int gabriel(query* Q)
   if(Q->code==QUERY_ADJ){
     if(Q->i==Q->j) RET_a(false);
 
-    // c=(xc,yc)=milieu du segment i-j
     int const n=Q->param.i[0];
-    point const *pos=Q->xy->pos;
-    double const xc=(pos[Q->i].x+pos[Q->j].x)/2,
-      yc=(pos[Q->i].y+pos[Q->j].y)/2,
-      r=min(Norme_dxy(Q->xy,fabs(xc-pos[Q->i].x),fabs(yc-pos[Q->i].y)),
-	    Norme_dxy(Q->xy,fabs(xc-pos[Q->j].x),fabs(yc-pos[Q->j].y)));
+    point const * pos=Q->xy->pos;
+    point const pu=pos[Q->i],pv=pos[Q->j];
+    point C; // C=milieu du segment i-j
+    
+    if(Q->xy->norm==NORM_HYPER){ // calcul du milieu, cf. [WVZ21, Th.1.4] 
+      double const du=pu.x*pu.x + pu.y*pu.y;
+      double const dv=pv.x*pv.x + pv.y*pv.y;
+      double const duv=(pu.x-pv.x)*(pu.x-pv.x) +
+	(pu.y-pv.y)*(pu.y-pv.y);
+      double const K = 1-du*dv + sqrt( ((1-du)*(1-dv) + duv)*(1-du)*(1-dv) );
+      C=(point){
+	((1-dv)*pu.x + (1-du)*pv.x)/K,
+	((1-dv)*pu.y + (1-du)*pv.y)/K,
+      };
+    }else{ // si c'est une norme, le centre est au milieu du segment i-j
+      C=(point){
+	(pu.x+pv.x)/2,
+	(pu.y+pv.y)/2,
+      };
+    }
+
+    double const r=min(dist_pq(Q->xy,C,pu),dist_pq(Q->xy,C,pv));
     /*
-      r=dist(c,i)=rayon du disque centré au milieu de i-j. Attention !
-      en général r<>dist(i,j)/2 car ce n'est pas forcément la norme
-      L2. À cause des arrondis, il est possible que r soit surestimé,
-      et donc que dist(c,i)<>dist(c,j). C'est pour cela qu'on prend
-      r=min(dist(c,i),dist(c,j)).
+      r = rayon du disque centré au milieu de i-j. Attention de ne pas
+      prendre r = dist(i,j)/2 à cause des arrondis car il pourrait
+      être surestimé et trouver que i ou j soit à l'intérieur du
+      disque de rayon r (et donc rater des arêtes). Aussi on peut
+      avoir dist(c,i)<>dist(c,j). C'est pour cela qu'on prend r =
+      min(dist(c,i),dist(c,j)).
     */
 
-    int k;
-    for(k=0;k<n;k++)
-      if(Norme_dxy(Q->xy,fabs(xc-pos[k].x),fabs(yc-pos[k].y))<r) RET_a(false);
+    for(int k=0;k<n;k++)
+      if(dist_pq(Q->xy,C,pos[k])<r) RET_a(false);
     RET_a(true);
   }
 
