@@ -10,7 +10,7 @@ using [vis.js](http://visjs.org/) is also available.
 ## Usage
 
 ```
-gengraph [<graph>|-<option> [<parameter>]...]...
+gengraph [<graph>|-<option> [<parameter>]...]
 ```
 
 The command parses the file MANUAL.txt to provide help.
