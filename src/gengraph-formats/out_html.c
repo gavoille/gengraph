@@ -64,7 +64,7 @@ void OutHtmlEnd(FILE * file, query * Q)
       fprintf(file, ", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
     }
     if(usePos){
-      fprintf(file, ", x: %lf, y: %lf, fixed: true", Q->xy->pos[u].x * 1000, Q->xy->pos[u].y * 1000);
+      fprintf(file, ", x: %lf, y: %lf, fixed: true", Q->xy->pos[u].x*1000, Q->xy->pos[u].y*1000);
     }
     if(FORMAT.vSize==1){
       double sz=sizeInfo.smin + sizeInfo.alpha*(OUT.d[u]-sizeInfo.minDeg);

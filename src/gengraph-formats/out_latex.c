@@ -25,7 +25,7 @@ void OutLatexTkzGraphInit(FILE * file, query * Q)
 */
 {
   if (Q->xy == NULL || Q->xy->pos == NULL) {
-    FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format tex-tkzgraph");
+    FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format latex-tkzgraph");
   }
 
   fprintf(file, "\\documentclass{standalone}\n");
@@ -37,13 +37,15 @@ void OutLatexTkzGraphInit(FILE * file, query * Q)
 
   for (int i = 0; i < Q->n; ++i) {
     if (FORMAT.label == 0) {
-      fprintf(file, "  \\Vertex[x=%f, y=%f]{%d}\n", Q->xy->pos[i].x, Q->xy->pos[i].y, i);
+      fprintf(file, "  \\Vertex[x=%lf, y=%lf]{%d}\n", Q->xy->pos[i].x, Q->xy->pos[i].y, i);
     } else {
       char buf[NAMEMAX * 2];
       LatexEscape(buf, VertexName(Q, i, true));
-      fprintf(file, "  \\Vertex[x=%f, y=%f, L={%s}]{%d}\n", Q->xy->pos[i].x, Q->xy->pos[i].y, buf, i);
+      fprintf(file, "  \\Vertex[x=%lf, y=%lf, L={%s}]{%d}\n", Q->xy->pos[i].x, Q->xy->pos[i].y, buf, i);
     }
   }
+
+  fprintf(file, "\n");
 }
 
 
