@@ -2,6 +2,22 @@
 #include <gengraph/xy.h>
 
 
+void LatexEscape(char buf[], cstring str)
+/* Écrit str échappée pour le LaTeX, dans buf. */
+{
+  int j = 0;
+  for (int i = 0; str[i] != '\0'; ++i) {
+    if (strchr("\\{}_^#&$%~", str[i]) != NULL) {
+      buf[j] = '\\';
+      ++j;
+    }
+    buf[j] = str[i];
+    ++j;
+  }
+  buf[j] = '\0';
+}
+
+
 void OutLatexTkzGraphInit(FILE * file, query * Q)
 /*
   Début de la sortie du format LaTeX Tkz-Graph : entête TeX et positions
@@ -20,7 +36,13 @@ void OutLatexTkzGraphInit(FILE * file, query * Q)
   fprintf(file, "\\begin{tikzpicture}[scale=10]\n");
 
   for (int i = 0; i < Q->n; ++i) {
-    fprintf(file, "  \\Vertex[x=%f, y=%f]{%d}\n", Q->xy->pos[i].x, Q->xy->pos[i].y, i);
+    if (FORMAT.label == 0) {
+      fprintf(file, "  \\Vertex[x=%f, y=%f]{%d}\n", Q->xy->pos[i].x, Q->xy->pos[i].y, i);
+    } else {
+      char buf[NAMEMAX * 2];
+      LatexEscape(buf, VertexName(Q, i, true));
+      fprintf(file, "  \\Vertex[x=%f, y=%f, L={%s}]{%d}\n", Q->xy->pos[i].x, Q->xy->pos[i].y, buf, i);
+    }
   }
 }
 

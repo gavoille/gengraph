@@ -614,3 +614,4 @@ HISTORIQUE
         ne requièrent plus que le graphe soit stocké en mémoire.
       • Correction du calcul de ``-norm hyper`` et de ''gabriel''.
       • Nouvelle option ``-norm Lp p``.
+      • Nouveau format : ``[[-format]] latex-tkzgraph``.
