@@ -83,7 +83,7 @@ void OutDotInit(FILE * file, query * Q)
 /* Début de la sortie du format DOT. */
 {
   if (VIEW.dot.format!=NULL) PipeDot(&file);
-  if(FORMAT.header) Header(file,Q,HEADER_BASE);
+  if(FORMAT.header) Header(file,Q,HEADER_BASE,"//");
   fprintf(file, "%sgraph {\n",(Q->directed)?"di":"");
   if(VIEW.caption!=NULL){
     fprintf(file, "\tgraph [label=\"%s\"];\n",FormatCaption(Q,VIEW.caption));
@@ -224,6 +224,6 @@ void OutDotEnd(FILE * file, query * Q)
   }
 
   fprintf(file, "}\n");
-  if(FORMAT.header) Header(file,Q,HEADER_EDGES); // affiche les arêtes
+  if(FORMAT.header) Header(file,Q,HEADER_EDGES,"//"); // affiche les arêtes
   if(VIEW.dot.format!=NULL) ClosePipe(file);
 }

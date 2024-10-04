@@ -448,12 +448,12 @@ OPTIONS
 ....  ``-xy <option> [<paramètre>]...``
 
          Cette option contrôle la façon dont sont générées les
-         coordonnées des sommets d'un graphe géométrique. Par défaut, les
-         positions sont tirées aléatoirement uniformément dans le carré
-         [0, 1]² ([[``-xy unif``]]), mais cela peut être changé grâce
-         aux autres options ``-xy``. Notez bien que, même si c'est
-         improbable, deux sommets peuvent avoir les mêmes positions (voir
-         l'option [[``-xy unique``]]).
+         coordonnées des sommets. Elle rend le graphe géométrique s'il ne
+         l'était pas. Par défaut, les positions sont tirées aléatoirement
+         uniformément dans le carré [0, 1]² ([[``-xy unif``]]), mais cela
+         peut être changé grâce aux autres options ``-xy``. Notez bien
+         que, même si c'est improbable, deux sommets peuvent avoir les
+         mêmes positions (voir l'option [[``-xy unique``]]).
 
          Ex : gengraph ''path'' 20 **-xy unique** [[-visu]]
 
@@ -2268,6 +2268,8 @@ OPTIONS
            puis conversion avec le programme ``dot`` de Graphviz ;
          • ``html`` : document HTML dynamique utilisant vis.js
            (cf. [[[https://visjs.org/]]]) ;
+         • ``latex-tkzgraph`` : document LaTeX utilisant le paquetage
+           Tkz-Graph (requiert un graphe géométrique, voir [[``-xy``]]) ;
          • ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
          • ``no`` : ne rien afficher, à utiliser en combinaison avec
@@ -2283,6 +2285,7 @@ OPTIONS
          • ``.xy`` ou ``.pos`` : format ``xy`` ;
          • ``.dot`` ou ``.gv`` : format ``dot`` ;
          • ``.htm`` ou ``.html`` : format ``html`` ;
+         • ``.tex`` : format ``latex-tkzgraph`` ;
          • autre : format ``dot-<type>``.
 
          Le format HTML requiert le fichier ``vis-network.min.js``. Il

@@ -80,24 +80,21 @@ bool ParseOutputSettingsOptions(void)
 
   } CASE_ARG("-format") {
     cstring type = NextArg("type");
-    char upperType[strlen(type) + 1];
-    for (int i = 0; type[i] != '\0'; ++i) {
-      upperType[i] = toupper(type[i]);
-    }
-    upperType[ARRAY_SIZE(upperType) - 1] = '\0';
-    #define FMT(f) [GG_F_##f] = #f
-    FORMAT.format = StrPosIn(upperType,
-        { FMT(AUTO), FMT(SIMPLE), FMT(XY), FMT(NO), FMT(DOT), FMT(HTML), FMT(MATRIX), FMT(SMATRIX), FMT(LIST) });
-    #undef FMT
+    FORMAT.format = StrPosIn(type, {
+        [GG_F_AUTO] = "auto", [GG_F_NO] = "no",
+        [GG_F_SIMPLE] = "simple", [GG_F_LIST] = "list", [GG_F_MATRIX] = "matrix",
+        [GG_F_SMATRIX] = "smatrix", [GG_F_XY] = "xy",
+        [GG_F_DOT] = "dot", [GG_F_HTML] = "html", [GG_F_LATEX_TKZGRAPH] = "latex-tkzgraph",
+      });
     FORMAT.vertex0 = -1;
     VIEW.dot.format = NULL;
     if (FORMAT.format >= 0) {
-    } else if (StrPosIn(upperType, { "STANDARD", "DEFAULT", "CLASSIC", "EDGES" }) >= 0) {
+    } else if (StrPosIn(type, { "standard", "default", "classic", "edges" }) >= 0) {
       FORMAT.format = GG_F_SIMPLE;
-    } else if (has_prefix(upperType, "DOT-")) {
+    } else if (has_prefix(type, "dot-")) {
       FORMAT.format = GG_F_DOT;
-      VIEW.dot.format = ARGS.cur + STRING_LEN("dot-");
-    } else if (strcmp(upperType, "VERTEX") == 0) {
+      VIEW.dot.format = type + STRING_LEN("dot-");
+    } else if (strcmp(type, "vertex") == 0) {
       FORMAT.format = GG_F_LIST;
       NextArg("i", "%d", &FORMAT.vertex0);
     } else {

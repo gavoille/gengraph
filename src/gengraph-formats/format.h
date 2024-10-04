@@ -18,6 +18,7 @@ enum {
 
   GG_F_DOT,
   GG_F_HTML,
+  GG_F_LATEX_TKZGRAPH,
 };
 
 
@@ -75,7 +76,7 @@ enum {
 
 
 void PrintSeeds(query * Q, FILE * file);
-void Header(FILE * file, query * Q, int flags);
+void Header(FILE * file, query * Q, int flags, cstring pref);
 
 void Output(cstring filename, query * Q);
 void OutputGroup(cstring filename, query_group_t QG);

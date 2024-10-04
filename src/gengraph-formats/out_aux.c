@@ -91,29 +91,32 @@ void PrintSeeds(query * Q, FILE * file)
 { PrintSeedsAux(Q, file, 0); }
 
 
-void Header(FILE * file, query * Q, int flags)
-/* Affiche un préambule, dont les éléments sont déterminés par flags. */
+void Header(FILE * file, query * Q, int flags, cstring pref)
+/*
+  Affiche un préambule pour la requête Q dans le fichier file. Les éléments
+  du préambule sont déterminés par flags. Chaque ligne est préfixée par pref.
+*/
 {
   // affichage de la date, nom du graphe, ligne de commande et de n
   if (flags & HEADER_BASE) {
-    fprintf(file, "//\n");
-    fprintf(file, "// %s - seeds=", CurDateTimeStr());
+    fprintf(file, "%s\n", pref);
+    fprintf(file, "%s %s - seeds=", pref, CurDateTimeStr());
     PrintSeeds(Q, file);
     fprintf(file, "\n");
-    fprintf(file, "// %s\n", GetInvocationCmd().s);
-    fprintf(file, "// n=%d", Q->n);
+    fprintf(file, "%s %s\n", pref, GetInvocationCmd().s);
+    fprintf(file, "%s n=%d", pref, Q->n);
   }
 
   // affichage du nombre d'arêtes, maxdeg et mindeg
   if (flags & HEADER_EDGES) {
     struct deg_info info = ComputeDegInfo(Q);
-    if (!(flags & HEADER_BASE)) fprintf(file, "//\n//");
+    if (!(flags & HEADER_BASE)) fprintf(file, "%s\n%s", pref, pref);
     fprintf(file, " m=%ld", info.nbEdges);
     fprintf(file, " maxdeg=%d", info.maxDeg);
     fprintf(file, " mindeg=%d", info.minDeg);
   }
 
-  if (flags != 0) fprintf(file, "\n//\n");
+  if (flags != 0) fprintf(file, "\n%s\n", pref);
 }
 
 

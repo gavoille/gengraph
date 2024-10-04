@@ -70,7 +70,7 @@ static void OutIsol(FILE * file, query * Q, int i, int * cpt)
 void OutEdgesFast(FILE * file, query * Q)
 /*
   Écrit les arêtes du graphe de Q dans le fichier file, en prenant en charge
-  trois formats de FORMAT.format : simple, dot et html. Mode -fast.
+  quatre formats de FORMAT.format : simple, dot, html et latex-tkzgraph. Mode -fast.
 */
 {
   bool useList = SelectFastMode(Q);
@@ -93,6 +93,9 @@ void OutEdgesFast(FILE * file, query * Q)
         case GG_F_HTML:
           fprintf(file, "  { from: %d, to: %d },\n", i, j);
           break;
+
+        case GG_F_LATEX_TKZGRAPH:
+          fprintf(file, "  \\Edge(%d)(%d)\n", i, j);
         }
 
         ++OUT.d[i];
@@ -114,7 +117,8 @@ void OutEdgesFast(FILE * file, query * Q)
 void OutEdges(FILE * file, query * Q)
 /*
   Écrit les arêtes du graphe de Q dans le fichier file, en prenant en charge
-  trois formats de FORMAT.format : simple, dot et html. Mode non -fast.
+  quatre formats de FORMAT.format : simple, dot, html et latex-tkzgraph.
+  Mode non -fast.
 
   En même temps, compte les degrés, et éventuellement charge le graphe en mémoire.
 
@@ -147,6 +151,9 @@ void OutEdges(FILE * file, query * Q)
         case GG_F_HTML:
           fprintf(file, "  { from: %d, to: %d },\n", i, j);
           break;
+
+        case GG_F_LATEX_TKZGRAPH:
+          fprintf(file, "  \\Edge(%d)(%d)\n", i, j);
         }
 
         ++OUT.d[i];
@@ -249,10 +256,10 @@ void OutMatrix(FILE * file, query * Q, bool smatrix)
 void OutXY(FILE * file, query * Q)
 /* Écrit dans le fichier file les coordonnées des sommets, pour le format XY. */
 {
-  char fmt[17] = "%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 chiffres après le point
   if (Q->xy == NULL || Q->xy->pos == NULL) {
     FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format xy");
   }
+  char fmt[17] = "%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 chiffres après le point
   fprintf(file, "%d\n", Q->n); // nombre de sommets final
   point const * pos = Q->xy->pos;
   if (Q->xy->round >= DBL_DIG) { // par défaut vérifie si que coordonnées entières

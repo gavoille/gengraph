@@ -23,9 +23,12 @@ static void OutputQuery(FILE * file, query * Q)
   InitQuery(Q);
 
   // la plupart des cas de -vcolor requièrent que le graphe soit stocké en mémoire
+  // TODO : utiliser QUERY_LIST pour ça lorsque tous les graphes l'auront
   OUT.mem = (COLOR.vColor >= VCOLOR_DEGM || COLOR.list) &&
       (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML);
 
+  // pareil ici : à supprimer lorsque tous les graphes auront QUERY_LIST car il
+  // fournira le degré lui-même
   if (FORMAT.header && (FORMAT.format == GG_F_NO || FORMAT.format == GG_F_XY)) {
     ALLOC0(OUT.d, Q->n);
     CountDegs(Q);
@@ -33,36 +36,36 @@ static void OutputQuery(FILE * file, query * Q)
 
   switch (FORMAT.format) {
   case GG_F_NO:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE | HEADER_EDGES);
+    if (FORMAT.header) Header(file, Q, HEADER_BASE | HEADER_EDGES, "//");
     break;
 
   case GG_F_SIMPLE:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE);
+    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//");
     OUT.termS = "";
     OUT.edgeS = Q->directed ? "->" : "-";
     ALLOC0(OUT.d, Q->n);
     (Q->genMode != GENMODE_MATRIX ? OutEdgesFast : OutEdges)(file, Q);
     if (Q->n <= 0) fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
-    if (FORMAT.header) Header(file, Q, HEADER_EDGES);
+    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//");
     break;
 
   case GG_F_LIST:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE);
+    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//");
     ALLOC0(OUT.d, Q->n);
     OutList(file, Q);
-    if (FORMAT.header) Header(file, Q, HEADER_EDGES);
+    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//");
     break;
 
   case GG_F_MATRIX:
   case GG_F_SMATRIX:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE);
+    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//");
     ALLOC0(OUT.d, Q->n);
     OutMatrix(file, Q, FORMAT.format == GG_F_SMATRIX);
-    if (FORMAT.header) Header(file, Q, HEADER_EDGES);
+    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//");
     break;
 
   case GG_F_XY:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE | HEADER_EDGES);
+    if (FORMAT.header) Header(file, Q, HEADER_BASE | HEADER_EDGES, "//");
     OutXY(file, Q);
     break;
 
@@ -80,6 +83,15 @@ static void OutputQuery(FILE * file, query * Q)
     ALLOC0(OUT.d, Q->n);
     (Q->genMode != GENMODE_MATRIX ? OutEdgesFast : OutEdges)(file, Q);
     OutHtmlEnd(file, Q);
+    break;
+
+  case GG_F_LATEX_TKZGRAPH:
+    if (FORMAT.header) Header(file, Q, HEADER_BASE, "%");
+    OutLatexTkzGraphInit(file, Q);
+    ALLOC0(OUT.d, Q->n);
+    (Q->genMode != GENMODE_MATRIX ? OutEdgesFast : OutEdges)(file, Q);
+    OutLatexTkzGraphEnd(file, Q);
+    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "%");
     break;
   }
 
@@ -115,6 +127,8 @@ static void GuessFormat(cstring filename)
         FORMAT.format = GG_F_XY;
       } else if (strcmp(ext, "html") == 0 || strcmp(ext, "htm") == 0) {
         FORMAT.format = GG_F_HTML;
+      } else if (strcmp(ext, "tex") == 0) {
+        FORMAT.format = GG_F_LATEX_TKZGRAPH;
       } else {
         FORMAT.format = GG_F_DOT;
         VIEW.dot.format = strcmp(ext, "dot") == 0 || strcmp(ext, "gv") == 0 ? NULL : lastDot + 1;

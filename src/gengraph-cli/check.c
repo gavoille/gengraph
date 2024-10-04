@@ -55,7 +55,7 @@ check_info CHECK = { .hash = H_PRIME };
 void Check(query* Q)
 {
   Q->G = GenQueryGraph(Q);
-  if (FORMAT.header) Header(stdout, Q, HEADER_BASE);
+  if (FORMAT.header) Header(stdout, Q, HEADER_BASE, "//");
 
   switch(CHECK.mode){
 
