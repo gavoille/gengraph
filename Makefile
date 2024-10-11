@@ -32,6 +32,8 @@ TESTOBJ := $(TESTCOMMONSRC:test/%.c=_build/test/%.o)
 TESTEXE := $(TESTSRC:test/%.c=_build/test/%)
 TESTDEPFLAGS = -MT '_build/test/$(1).o' -MMD -MP -MF '_build/test/$(1).dep'
 
+CHROME=chromium
+
 pkgname := gengraph
 # GNU standard variables
 prefix := /usr/local
@@ -96,7 +98,7 @@ _build/gengraph.html: _build/tools/clih/generate-html-manual tools/clih/manual-t
 
 _build/gengraph_base.pdf: _build/gengraph.html
 	echo 'Generating $@ from $<...'
-	chromium --headless --disable-gpu --run-all-compositor-stages-before-draw --print-to-pdf-no-header --print-to-pdf=$@ $< 2> /dev/null ||
+	$(CHROME) --headless --run-all-compositor-stages-before-draw --print-to-pdf-no-header --print-to-pdf=$@ $< 2> /dev/null || \
 		echo '>> Failed. Is Chromium installed?'
 _build/gengraph.pdf: _build/gengraph_base.pdf
 	echo 'Compressing $< into $@...'
