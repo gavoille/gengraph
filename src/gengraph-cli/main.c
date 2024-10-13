@@ -8,27 +8,15 @@
 
 #include "common.h"
 #include "util.h"
+#include "seed.h"
 #include "args.h"
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-formats/format.h>
-
-#include <pcg_variants.h>
 
 
 query_stack QSTACK = {};
 
 settings SETT = { .seedBits = 16 };
-
-
-extern inline void PopQStackGroup(void);
-
-void InitMainSeed(void)
-/* Initialise le générateur d'aléatoire principal et sa graine. */
-{
-  uint64_t mask = SETT.seedBits >= 64 ? -1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
-  SETT.seed = ((uint64_t)arc4random() << 32 | arc4random()) & mask; // initialisation vraiment aléatoire
-  pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence
-}
 
 
 int main(int argc, cstring argv[])

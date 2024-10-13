@@ -1,5 +1,6 @@
 #include "args.h"
 #include "util.h"
+#include "seed.h"
 #include <gengraph/util/sort.h>
 #include <gengraph/xy.h>
 #include <gengraph-formats/format.h>
@@ -97,7 +98,6 @@ bool ParseMiscOptions(void)
       NextArg("b", "%d", &SETT.seedBits);
       SETT.seedBits = max(0, min(SETT.seedBits, 64));
     }
-    void InitMainSeed(void);
     InitMainSeed();
   } CASE_ARG("-main-seed") {
     NextArg("s", "%" SCNu64, &SETT.seed);
@@ -145,7 +145,7 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-seed") {
     NextArg("s", "%" SCNu64, &Q->seed);
     pcg32_srandom_r(&Q->rng, 0, Q->seed);
-    InitSeeds(Q);
+    InitQuerySubSeeds(Q);
 
   // Paramétrage de requête
   } CASE_ARG("-id") {

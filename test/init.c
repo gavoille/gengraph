@@ -1,17 +1,13 @@
 #include "common.h"
 #include <gengraph-cli/util.h>
 #include <gengraph-cli/settings.h>
+#include <gengraph-cli/seed.h>
 #include <gengraph/graphs/graphs.h>
-
-#include <pcg_variants.h>
 
 
 query_stack QSTACK = {};
 
-settings SETT = {};
-
-
-extern inline void PopQStackGroup(void);
+settings SETT = { .seedBits = 64 };
 
 
 void InitTest(cstring title)
@@ -22,7 +18,7 @@ void InitTest(cstring title)
 
   TopChrono(0); // initialise tous les chronomètres internes
 
-  ChangeMainSeed((uint64_t)arc4random() << 32 | arc4random()); // initialisation vraiment aléatoire sur 64 bits
+  InitMainSeed(); // initialisation vraiment aléatoire sur 64 bits
 
   { // on initialise la pile avec un graphe vide, pour l'accès à l'aide (utiliser ce graphe est une erreur)
     query * Q = new_query();

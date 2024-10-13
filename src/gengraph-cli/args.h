@@ -37,7 +37,6 @@ inline void CheckProba(double p)
 void ParseArgs(int begin, int end);
 
 // args_graphs.c
-void InitSeeds(query * Q);
 query * ParseGraphArgs(void);
 query * ParseOperationArgs(void);
 

@@ -1,6 +1,6 @@
 #include "args.h"
+#include "seed.h"
 #include <gengraph/util/math.h>
-#include <gengraph/util/misc.h>
 #include <gengraph/xy.h>
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-formats/format.h>
@@ -161,42 +161,6 @@ static query * PutGraphConfig(GraphConfig conf)
 }
 
 
-static void InitSeedsAux(query * Q, pcg32_random_t * rng)
-/*
-  Fonction récursive pour initialiser les graines héritées. Chaque requête dont la graine
-  n'est pas héritée fait barrage à la propagation de l'héritage de graine.
-*/
-{
-  if (!Q->inheritedSeed) return;
-  Q->seed = RAND64_r(rng);
-  pcg32_srandom_r(&Q->rng, 0, Q->seed);
-  pcg32_srandom_r(&Q->auxRng, 0, -Q->seed);
-  for (size_t i = 0; i < Q->param.QLen; ++i) {
-    InitSeedsAux(Q->param.Q[i], &Q->auxRng);
-  }
-}
-
-void InitSeeds(query * Q)
-/* Utilise Q->seed pour générer des graines pour les sous-requêtes dont la graine est héritée. */
-{
-  pcg32_srandom_r(&Q->rng, 0, Q->seed); // arguments : position dans la séquence aléatoire, numéro de séquence
-  pcg32_srandom_r(&Q->auxRng, 0, -Q->seed);
-  for (size_t i = 0; i < Q->param.QLen; ++i) {
-    InitSeedsAux(Q->param.Q[i], &Q->auxRng);
-  }
-}
-
-static void FinishQueryCreation(query * Q)
-/* Termine la création d'une requête, en initialisant les générateurs d'aléatoire. */
-{
-  if (Q == NULL) return;
-  Q->inheritedSeed = false;
-  uint64_t mask = SETT.seedBits >= 64 ? -1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
-  Q->seed = RAND64() & mask;
-  InitSeeds(Q);
-}
-
-
 static query * GraphConfigAlkane(void)
 /* Analyse les arguments pour les graphes alkane. */
 {
@@ -250,7 +214,6 @@ alk2Done: ;
   ALLOC(Q->param.i, Q->param.iLen = 2);
   Q->param.i[0] = typeVal;
   Q->param.i[1] = nbAtoms;
-  FORMAT.label = 1;
   return Q;
 }
 
@@ -718,7 +681,7 @@ query * ParseGraphArgs(void)
       // 14
   GRAPH_CONFIG(("chvatal"), cage, (I_PARAMS(12, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)))
 
-  FinishQueryCreation(Q);
+  InitQuerySeeds(Q);
 
   return Q;
 }
@@ -779,7 +742,7 @@ query * ParseOperationArgs(void)
   // Opérations générant un groupe
   GRAPH_CONFIG(("cc+"), group_op_cc, (.nbQueries = 1, .isGroup = true))
 
-  FinishQueryCreation(Q);
+  InitQuerySeeds(Q);
 
   return Q;
 }

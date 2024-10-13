@@ -2,6 +2,10 @@
 #include "args.h"
 
 
+// Dans common.h
+extern inline void PopQStackGroup(void);
+
+
 cmd_string GetInvocationCmd(void)
 /*
   Fournit la commande qui a appelé le programme.
