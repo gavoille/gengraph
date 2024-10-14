@@ -157,16 +157,19 @@ graph * List2Graph(gdesc_t * L, int flags)
     int v = p->item;
     switch (p->type) {
       case T_NODE:  x = true; break;
-      case T_EDGE:  ++D[u]; ++D[v]; break;            // u-v
-      case T_ARC:   ++D[u]; break;                    // u->v
-      case T_OPENE: ++D[u]; ++D[v]; x = false; break; // u-(v
-      case T_OPENA: ++D[u]; x = false; break;         // u->(v
-      case T_UNIV:                                    // u-*
+      case T_EDGE:  ++D[u]; if (u != v) ++D[v]; break; // u-v
+      case T_ARC:   ++D[u]; break;                     // u->v
+      case T_OPENE:                                    // u-(v
+        ++D[u]; if (u != v) ++D[v];
+        x = false;
+        break;
+      case T_OPENA: ++D[u]; x = false; break;          // u->(v
+      case T_UNIV:                                     // u-*
         D[u] += n - 2;
         for (int w = 0; w < n; ++w) ++D[w];
         break;
-      case T_UNOUT: D[u] += n - 1; break;             // u->*
-      case T_UNIN:                                    // *->u
+      case T_UNOUT: D[u] += n - 1; break;              // u->*
+      case T_UNIN:                                     // *->u
         x = true;
         for (int w = 0; w < n; ++w) ++D[w];
         --D[v];
@@ -188,9 +191,12 @@ graph * List2Graph(gdesc_t * L, int flags)
     int v = p->item;
     switch (p->type) {
       case T_NODE:  x = true; break;
-      case T_EDGE:  AddEdge(G, u, v); break;
+      case T_EDGE:  if (u == v) AddArc(G, u, v); else AddEdge(G, u, v); break;
       case T_ARC:   AddArc(G, u, v); G->sym = false; break;
-      case T_OPENE: AddEdge(G, u, v); x = false; break;
+      case T_OPENE:
+        if (u == v) AddArc(G, u, v); else AddEdge(G, u, v);
+        x = false;
+        break;
       case T_OPENA: AddArc(G, u, v); G->sym = false; x = false; break;
       case T_UNIV:
         for (int w = 0; w < n; ++w) if (w != u) AddEdge(G, u, w);
