@@ -98,7 +98,7 @@ _build/gengraph.html: _build/tools/clih/generate-html-manual tools/clih/manual-t
 
 _build/gengraph_base.pdf: _build/gengraph.html
 	echo 'Generating $@ from $<...'
-	$(CHROME) --headless --run-all-compositor-stages-before-draw --print-to-pdf-no-header --print-to-pdf=$@ $< 2> /dev/null || \
+	$(CHROME) -headless --disable-gpu --no-pdf-header-footer --print-to-pdf=$@ $< 2> /dev/null || \
 		echo '>> Failed. Is Chromium installed?'
 _build/gengraph.pdf: _build/gengraph_base.pdf
 	echo 'Compressing $< into $@...'
