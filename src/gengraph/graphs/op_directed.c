@@ -10,31 +10,22 @@ int op_half(query * Q)
     }
     break;
 
-  /*case QUERY_GRAPH:
-    if (opaux(Q) != 0) return 1;
-    Q->G = Q->param.Q[0]->G;
-    Q->G->sym = false;
-    for (int i = 0; i < Q->G->n; ++i) {
-      int d = 0;
-      for (int a = 0; a < Q->G->d[i]; ++a) {
-        if (Q->G->L[i][a] >= i) {
-          ++d;
-        }
+  case QUERY_LIST: {
+    query * subQ = Q->param.Q[0];
+    if (QueryList(subQ, Q->i) != 0) return 1;
+    Q->L = subQ->L;
+    Q->d = subQ->d;
+    int a = 0;
+    for (int subA = 0; subA < Q->d; ++subA) {
+      if (Q->L[subA] >= Q->i) {
+        Q->L[a] = Q->L[subA];
+        ++a;
       }
-      NALLOC(int, L, d);
-      d = 0;
-      for (int a = 0; a < Q->G->d[i]; ++a) {
-        int j = Q->G->L[i][a];
-        if (j >= i) {
-          L[d] = j;
-          ++d;
-        }
-      }
-      free(Q->G->L[i]);
-      Q->G->L[i] = L;
-      Q->G->d[i] = d;
     }
-    return 0;*/
+    Q->d = a;
+    REALLOC(Q->L, Q->d);
+    return 0;
+  }
 
   case QUERY_END:
     Q->param.Q[0]->G = NULL;

@@ -87,12 +87,7 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
       if (!Q->directed) MakeGraphSym(Q->G);
     }
 
-    // comme dans loaded
-    Q->d = Q->G->d[Q->i];
-    ALLOC(Q->L, Q->d);
-    memcpy(Q->L, Q->G->L[Q->i], Q->d * sizeof(*Q->L));
-
-    return 0;
+    return loaded(Q);
   }
   }
 

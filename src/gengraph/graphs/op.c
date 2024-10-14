@@ -28,7 +28,7 @@ int op_loop(query * Q)
 
   case QUERY_LIST: {
     query * subQ = Q->param.Q[0];
-    QueryList(subQ, Q->i);
+    if (QueryList(subQ, Q->i) != 0) return 1;
     Q->L = subQ->L;
     Q->d = subQ->d;
     bool loopFound = false;
@@ -59,18 +59,18 @@ int op_noloop(query * Q)
 
   case QUERY_LIST: {
     query * subQ = Q->param.Q[0];
-    QueryList(subQ, Q->i);
+    if (QueryList(subQ, Q->i) != 0) return 1;
     Q->L = subQ->L;
     Q->d = subQ->d;
     int a = 0;
     for (int subA = 0; subA < Q->d; ++subA) {
-      Q->L[a] = Q->L[subA];
-      if (Q->L[subA] == Q->i) {
-        --a;
+      if (Q->L[subA] != Q->i) {
+        Q->L[a] = Q->L[subA];
+        ++a;
       }
-      ++a;
     }
     Q->d = a;
+    REALLOC(Q->L, Q->d);
     return 0;
   }
   }

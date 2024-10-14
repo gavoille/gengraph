@@ -5,7 +5,7 @@
 int load(query * Q)
 /*
   Graphe défini par sa description au format standard, dans un fichier ou directement
-  dans Q->param.s. Il fonctionne forcément comme en mode QUERY_GRAPH, c'est-à-dire qu'à
+  dans Q->param.s. C'est un graphe utilisant "loaded", c'est-à-dire qu'à
   l'initialisation, il est chargé en mémoire dans la variable Q->G, et les tests
   d'adjacence sont émulés à partir de cette donnée.
 */

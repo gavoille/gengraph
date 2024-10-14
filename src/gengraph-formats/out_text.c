@@ -47,10 +47,11 @@ void OutEdgesFast(FILE * file, query * Q)
   quatre formats de FORMAT.format : simple, dot, html et latex-tkzgraph. Mode -fast.
 */
 {
-
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
   for (int i = 0; i < Q->n; ++i) {
-    QueryList(Q, i);
+    if (QueryList(Q, i) != 0) {
+      FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
+    }
     int d = Q->d;
     int * L = Q->L;
     for (int a = 0; a < d; ++a) {
@@ -160,7 +161,9 @@ void OutList(FILE * file, query * Q)
 {
   if (Q->genMode != GENMODE_MATRIX) { // mode -fast
     for (int i = 0; i < Q->n; ++i) {
-      QueryList(Q, i);
+      if (QueryList(Q, i) != 0) {
+        FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
+      }
       int d = Q->d;
       int * L = Q->L;
       if (FORMAT.vertex0 < 0 || i == FORMAT.vertex0) {
