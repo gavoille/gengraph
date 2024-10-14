@@ -19,48 +19,61 @@ int op_not(query * Q)
 }
 
 
-static int LoopHelper(query * Q, bool noloop)
+int op_loop(query * Q)
 {
   switch (Q->code) {
   case QUERY_ADJ:
     opaux_unary_samev(Q);
-    RET_a(Q->i == Q->j ? !noloop : Q->a);
+    RET_a(Q->i == Q->j || Q->a);
 
-  case QUERY_GRAPH: {
-    opaux(Q);
+  case QUERY_LIST: {
     query * subQ = Q->param.Q[0];
-    Q->G = new_graph(Q->n);
-    Q->G->sym = subQ->G->sym;
-    for (int i = 0; i < Q->n; ++i) {
-      ALLOC(Q->G->L[i], subQ->G->d[i] + 1);
-      bool loopIsPresent = false;
-      int a = 0;
-      for (int subA = 0; subA < subQ->G->d[i]; ++subA) {
-        Q->G->L[i][a] = subQ->G->L[i][a];
-        if (subQ->G->L[i][subA] == i) {
-          loopIsPresent = true;
-          if (noloop) {
-            --a;
-          }
-        }
-        ++a;
+    QueryList(subQ, Q->i);
+    Q->L = subQ->L;
+    Q->d = subQ->d;
+    bool loopFound = false;
+    for (int a = 0; a < Q->d; ++a) {
+      if (Q->L[a] == Q->i) {
+        loopFound = true;
+        break;
       }
-      if (!noloop && !loopIsPresent) {
-        Q->G->L[i][a] = i;
-        ++a;
-      }
-      Q->G->d[i] = a;
-      REALLOC(Q->G->L[i], a);
     }
-    free_graph(subQ->G), subQ->G = NULL;
+    if (!loopFound) {
+      REALLOC(Q->L, Q->d + 1);
+      Q->L[Q->d] = Q->i;
+      ++Q->d;
+    }
+    return 0;
   }
   }
 
   return opaux_unary_samev(Q);
 }
 
-int op_loop(query * Q)
-{ return LoopHelper(Q, false); }
-
 int op_noloop(query * Q)
-{ return LoopHelper(Q, true); }
+{
+  switch (Q->code) {
+  case QUERY_ADJ:
+    opaux_unary_samev(Q);
+    RET_a(Q->i != Q->j && Q->a);
+
+  case QUERY_LIST: {
+    query * subQ = Q->param.Q[0];
+    QueryList(subQ, Q->i);
+    Q->L = subQ->L;
+    Q->d = subQ->d;
+    int a = 0;
+    for (int subA = 0; subA < Q->d; ++subA) {
+      Q->L[a] = Q->L[subA];
+      if (Q->L[subA] == Q->i) {
+        --a;
+      }
+      ++a;
+    }
+    Q->d = a;
+    return 0;
+  }
+  }
+
+  return opaux_unary_samev(Q);
+}

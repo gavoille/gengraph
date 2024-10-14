@@ -32,7 +32,7 @@ int op_union(query * Q)
     RET_a(false);
   }
 
-  case QUERY_GRAPH: {
+  /*case QUERY_GRAPH: {
     if (opaux(Q) != 0) return 1;
     Q->G = new_graph(Q->n);
     int nbSub = Q->param.QLen;
@@ -84,7 +84,7 @@ int op_union(query * Q)
       free_graph(subQ->G), subQ->G = NULL;
     }
     return 0;
-  }
+  }*/
 
   case QUERY_NAME: {
     query * firstFullQ = Q->data;
@@ -222,7 +222,7 @@ int op_union_s(query * Q)
     return 1;
   }
 
-  case QUERY_GRAPH: {
+  /*case QUERY_GRAPH: {
     if (Q->param.i[0] > 0) return 1; // seule l'union complètement disjointe est implémentée pour l'instant
     Q->G = new_graph(Q->n);
     Q->G->sym = false;
@@ -253,7 +253,7 @@ int op_union_s(query * Q)
       free_graph(subQ->G), subQ->G = NULL;
     }
     return 0;
-  }
+  }*/
 
   case QUERY_END:
     return opaux(Q);
@@ -265,7 +265,7 @@ int op_union_s(query * Q)
 
 int op_union_de(query * Q)
 {
-  if (Q->code == QUERY_GRAPH) {
+  /*if (Q->code == QUERY_GRAPH) {
     Q->G = new_graph(Q->n);
     Q->G->sym = false;
     DegreesZero(Q->G);
@@ -300,7 +300,7 @@ int op_union_de(query * Q)
       REALLOC(Q->G->L[i], Q->G->d[i]);
     }
     return 0;
-  }
+  }*/
 
   return op_union(Q);
 }

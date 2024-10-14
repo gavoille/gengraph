@@ -32,7 +32,7 @@ static int VertexAssocAux(query * Q)
     RET_a(QueryAdjOrdered(subQ, vAssoc[Q->i], vAssoc[Q->j]));
   }
 
-  case QUERY_GRAPH: {
+  /*case QUERY_GRAPH: {
     if (opaux(Q) != 0) return 1;
     int * vAssoc = Q->data;
     NALLOC(int, vAssocInv, subQ->n);
@@ -57,7 +57,7 @@ static int VertexAssocAux(query * Q)
     free(vAssocInv);
     free_graph(subQ->G), subQ->G = NULL;
     return 0;
-  }
+  }*/
 
   case QUERY_NAME: {
     int * vAssoc = Q->data;
@@ -96,7 +96,7 @@ int op_del_e(query * Q)
     RET_a(RAND_r(&Q->rng) >= optim->threshold && Q->a);
   }
 
-  case QUERY_GRAPH: {
+  /*case QUERY_GRAPH: {
     struct optim * optim = Q->data;
     if (opaux(Q) != 0) return 1;
     graph * subG = Q->param.Q[0]->G,
@@ -118,7 +118,7 @@ int op_del_e(query * Q)
     free_graph(subG), Q->param.Q[0]->G = NULL;
     Q->G = G;
     return 0;
-  }
+  }*/
   }
 
   return opaux_unary_samev(Q);

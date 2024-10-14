@@ -98,19 +98,11 @@ graph * GenQueryGraph(query * Q)
     for (int i = 0; i < Q->n; ++i) {
       if (QueryList(Q, i) != 0) {
         free_graph(G);
-        goto graph_fallback;
+        FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
       }
       G->d[i] = Q->d;
       G->L[i] = Q->L;
     }
-
-  } else if (false) {
-  graph_fallback:
-    QueryCall(Q, GRAPH);
-    if (Q->G == NULL) {
-      FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
-    }
-    G = Q->G;
 
   } else { // mode normal
     G = new_graph(Q->n); // résultat
@@ -141,6 +133,8 @@ void MakeQueryLoaded(query * Q)
 {
   if (Q->adj == loaded) return;
   graph * G = GenQueryGraph(Q);
+  Q->G = NULL;
+
   query * Q2 = new_query();
   Q2->gName = Q->gName;
   Q2->gType = Q->gType;
@@ -152,13 +146,16 @@ void MakeQueryLoaded(query * Q)
   Q2->directed = Q->directed;
   Q2->n = Q->n;
   if (Q->xy != NULL) {
-    Q2->xy = Q->xy;
+    Q2->xy = clone_query_xy(Q->xy, Q->n);
     Q2->xy->type = XY_USER;
   }
+
   SWAP(*Q, *Q2);
-  Q2->G = NULL;
-  Q2->xy = NULL;
-  free_query(Q2);
+
+  ALLOC(Q->param.Q, 1);
+  Q->param.Q[0] = Q2; // sert pour QUERY_NAME
+  Q->param.QLen = 1;
+
   Q->adj = loaded;
   Q->genMode = GENMODE_LIST;
   Q->G = G;

@@ -59,13 +59,15 @@ int op_linegraph(query * Q)
     }
   }
 
-  case QUERY_GRAPH:
-    if (!Q->directed) {
-      MakeGraphSym(subQ->G);
+  case QUERY_LIST:
+    if (Q->G == NULL) {
+      if (!Q->directed) {
+        MakeGraphSym(subQ->G);
+      }
+      Q->G = LineGraph(subQ->G);
+      free_graph(subQ->G), subQ->G = NULL;
     }
-    Q->G = LineGraph(subQ->G);
-    free_graph(subQ->G), subQ->G = NULL;
-    return 0;
+    return loaded(Q);
 
   case QUERY_NAME: {
     couple * lineNodes = Q->data;

@@ -33,7 +33,7 @@ int loaded(query * Q)
       goto not_in_order;
     }
     while (curN < Q->G->d[i] && Q->G->L[i][curN] < j) {
-      ++curN; // exécuté au plus une fois, sauf pour les arêtes parallèles
+      ++curN; // exécuté au plus une fois, sauf s'il y a des arêtes parallèles
     }
     optim->curN = curN;
     RET_a(curN < Q->G->d[i] && Q->G->L[i][curN] == j);
@@ -52,6 +52,17 @@ int loaded(query * Q)
     ALLOC(Q->L, Q->d);
     memcpy(Q->L, Q->G->L[Q->i], Q->d * sizeof(*Q->L));
     return 0;
+
+  case QUERY_NAME:
+    if (Q->param.QLen >= 1) {
+      query * subQ = Q->param.Q[0];
+      subQ->i = Q->i;
+      if (QueryCall(subQ, NAME) == 0) {
+        strcpy(Q->name, subQ->name);
+        return 0;
+      }
+    }
+    return 1;
 
   case QUERY_END:
     return 0;

@@ -125,9 +125,6 @@ int opaux(query * Q)
     }
     return 0;
 
-  case QUERY_GRAPH:
-    return opaux_graph(Q);
-
   case QUERY_END:
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       QueryCall(Q->param.Q[Qnum], END);
@@ -189,22 +186,14 @@ int opaux_graph(query * Q)
     memset(subQ->G->L, 0, subQ->G->n * sizeof(*subQ->G->L)); // pour le bon fonctionnement de free_graph()
     for (int i = 0; i < subQ->n; ++i) {
       if (QueryList(subQ, i) != 0) {
-        free_graph(subQ->G), subQ->G = NULL;
-        goto graph_fallback;
+        for (int Qnum2 = 0; Qnum2 <= Qnum; ++Qnum2) {
+          query * subQ2 = Q->param.Q[Qnum2];
+          free_graph(subQ2->G), subQ2->G = NULL; // on désalloue les graphes précédents
+        }
+        return 1;
       }
       subQ->G->d[i] = subQ->d;
       subQ->G->L[i] = subQ->L;
-    }
-    continue;
-
-  graph_fallback:
-    QueryCall(subQ, GRAPH);
-    if (subQ->G == NULL) { // erreur
-      for (int Qnum2 = 0; Qnum2 < Qnum; ++Qnum2) {
-        query * subQ2 = Q->param.Q[Qnum2];
-        free_graph(subQ2->G), subQ2->G = NULL; // on désalloue les graphes précédents
-      }
-      return 1;
     }
   }
   return 0;

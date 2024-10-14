@@ -135,8 +135,8 @@ int op_maincc(query * Q)
     RET_a(QueryAdj(subQ, vMap[Q->i], vMap[Q->j]));
   }
 
-  case QUERY_GRAPH:
-    return Q->G == NULL ? 1 : 0;
+  case QUERY_LIST:
+    return loaded(Q);
 
   case QUERY_NAME:
     return NameOrNumber(Q->name, subQ, ((int *)Q->data)[Q->i]);

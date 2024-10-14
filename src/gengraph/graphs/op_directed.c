@@ -10,7 +10,7 @@ int op_half(query * Q)
     }
     break;
 
-  case QUERY_GRAPH:
+  /*case QUERY_GRAPH:
     if (opaux(Q) != 0) return 1;
     Q->G = Q->param.Q[0]->G;
     Q->G->sym = false;
@@ -34,7 +34,7 @@ int op_half(query * Q)
       Q->G->L[i] = L;
       Q->G->d[i] = d;
     }
-    return 0;
+    return 0;*/
 
   case QUERY_END:
     Q->param.Q[0]->G = NULL;
@@ -54,7 +54,7 @@ int op_transpose(query * Q)
     RET_a(QueryAdjOrdered(subQ, Q->j, Q->i));
   }
 
-  case QUERY_GRAPH: {
+  /*case QUERY_GRAPH: {
     if (opaux(Q) != 0) return 1;
     int const n = subQ->G->n;
     graph * G = new_graph(n);
@@ -77,7 +77,7 @@ int op_transpose(query * Q)
     }
     Q->G = G;
     return 0;
-  }
+  }*/
   }
 
   return opaux_unary_samev(Q);

@@ -35,7 +35,7 @@ int op_star(query * Q)
     }
   }
 
-  case QUERY_GRAPH:
+  /*case QUERY_GRAPH:
     if (opaux(Q) != 0) return 1;
     Q->G = new_graph(Q->n);
     Q->G->sym = false;
@@ -75,7 +75,7 @@ int op_star(query * Q)
     }
     memset(Q->G->d + subQ->n, 0, (Q->n - subQ->n) * sizeof(*Q->G->d));
     free_graph(subQ->G), subQ->G = NULL;
-    return 0;
+    return 0;*/
 
   case QUERY_NAME:
     if (Q->i < subQ->n) {
@@ -116,7 +116,7 @@ int op_apex(query * Q)
     }
     RET_a(false);
 
-  case QUERY_GRAPH: {
+  /*case QUERY_GRAPH: {
     if (opaux(Q) != 0) return 1;
     Q->G = new_graph(Q->n);
     Q->G->sym = false;
@@ -143,7 +143,7 @@ int op_apex(query * Q)
     }
     free_graph(subQ->G), subQ->G = NULL;
     return 0;
-  }
+  }*/
 
   case QUERY_NAME:
     if (Q->i < subQ->n) {
@@ -175,7 +175,7 @@ int op_blowup(query * Q)
   case QUERY_ADJ:
     RET_a(QueryAdj(subQ, Q->i / r, Q->j / r));
 
-  case QUERY_GRAPH:
+  /*case QUERY_GRAPH:
     if (opaux(Q) != 0) return 1;
     Q->G = new_graph(Q->n);
     Q->G->sym = subQ->G->sym;
@@ -190,7 +190,7 @@ int op_blowup(query * Q)
         }
       }
     }
-    return 0;
+    return 0;*/
 
   case QUERY_NAME:
     NameOrNumber(Q->name, subQ, Q->i / r);

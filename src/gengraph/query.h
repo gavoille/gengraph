@@ -75,8 +75,8 @@ enum {
   QUERY_END,   // termine la fonction
 
   QUERY_ADJ,   // résultat dans ->a
-  QUERY_LIST,  // résultat dans ->L et ->d
-  QUERY_GRAPH, // résultat dans ->G (pas forcément supporté)
+  QUERY_LIST,  // résultat dans ->L et ->d (pas forcément supporté)
+
   QUERY_NAME,  // résultat dans ->name
 };
 
