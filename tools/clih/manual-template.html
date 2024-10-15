@@ -133,10 +133,14 @@
       margin: 1em 0;
       padding-left: 1em;
     }
-    #previousLink,
-    #nextLink {
-      font-size: 1.2em;
-      text-decoration: none;
+    .arrowLink {
+      margin: 0 .2em;
+    }
+    .arrowLink svg polygon {
+      fill: blue;
+    }
+    .arrowLink:active svg polygon {
+      fill: red;
     }
     aside .toc {
       position: fixed;
@@ -238,6 +242,12 @@
       }
       aside .toc .highlight {
         background: #80e08020;
+      }
+      .arrowLink svg polygon {
+        fill: #abf;
+      }
+      .arrowLink:active svg polygon {
+        fill: #f8f;
       }
 
       pre.ex {
@@ -460,8 +470,14 @@
     <nav class="main-nav-links">
       <a href="#SOMMAIRE">SOMMAIRE</a>
       <span class="space"></span>
-      <a id="previousLink" href="#">⬅</a>
-      <a id="nextLink" href="#">➡</a>
+      <a id="previousLink" class="arrowLink" href="#"
+        ><svg width="16" height="12">
+          <polygon points="16,4 6,4 6,0 0,6 6,12 6,8 16,8"></polygon>
+      </svg></a>
+      <a id="nextLink" class="arrowLink" href="#"
+      ><svg width="16" height="12">
+          <polygon points="0,4 10,4 10,0 16,6 10,12 10,8 0,8"></polygon>
+      </svg></a>
     </nav>
     <nav class="toc">
       <div class="highlight"></div>

@@ -587,7 +587,7 @@ HISTORIQUE
         l'impression (vers PDF ou papier), avec les titres numérotés.
       • La complétion pour Bash est disponible.
 
-   v6.1, septembre 2024 :
+   v6.1, octobre 2024 :
       • Nouveaux graphes : ''half-graph'', ''mikado'', ''random-wl'',
         ''clique-wl'', ''tournament''.
       • Nouvelle variante pour ''tree_part'' : ``-variant 2``.
@@ -610,8 +610,8 @@ HISTORIQUE
         plus rien par rapport au mode [[``-fast``]].
       • L'option ``-gen`` est renommée en [[``-store``]].
       • Les options [[``-check``]] n'affichent plus le graphe.
+      • Nouveau format : ``[[-format]] latex-tkzgraph``.
       • Les formats ``matrix``, ``smatrix``, ``list`` et ``vertex``
         ne requièrent plus que le graphe soit stocké en mémoire.
-      • Correction du calcul de ``-norm hyper`` et de ''gabriel''.
+      • Correction du calcul de ``[[-norm]] hyper`` et de ''gabriel''.
       • Nouvelle option ``-norm Lp p``.
-      • Nouveau format : ``[[-format]] latex-tkzgraph``.
