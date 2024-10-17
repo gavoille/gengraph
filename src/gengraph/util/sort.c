@@ -162,6 +162,24 @@ void qsort2(void* T1, size_t w1, void* T2, size_t w2, size_t n, fcmp_t fcmp)
 }
 
 
+bool SortIfNeeded(void * T, size_t n, size_t w, fcmp_t fcmp)
+/*
+  Trie T de longueur n est dont chaque élément fait w octets (comme
+  qsort()), mais vérifie préalablement si le tableau était déjà trié.
+  Renvoie vrai si le tri a été fait, c'est-à-dire si le tableau n'était
+  pas encore trié.
+*/
+{
+  for (size_t i = 0; i + 1 < n; ++i) {
+    if (fcmp((char *)T + (i * w), (char *)T + ((i + 1) * w)) > 0) {
+      qsort(T, n, w, fcmp);
+      return true;
+    }
+  }
+  return false;
+}
+
+
 int GetIndexLinear(int u, int const* T, int n)
 /* Renvoie l'indice de n dans T de taille n, ou -1 si non trouvé. */
 {
