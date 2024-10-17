@@ -116,34 +116,40 @@ int op_apex(query * Q)
     }
     RET_a(false);
 
-  /*case QUERY_GRAPH: {
-    if (opaux(Q) != 0) return 1;
-    Q->G = new_graph(Q->n);
-    Q->G->sym = false;
+  case QUERY_LIST: {
     int nApex = abs(n);
-    for (int i = 0; i < subQ->n; ++i) {
-      Q->G->d[i] = subQ->G->d[i] + nApex;
-      ALLOC(Q->G->L[i], Q->G->d[i]);
-      memcpy(Q->G->L[i], subQ->G->L[i], subQ->G->d[i] * sizeof(*Q->G->L[i]));
+    if (Q->i < subQ->n) { // sommet du graphe opérande
+      if (QueryList(subQ, Q->i) != 0) return 1;
+      Q->d = subQ->d + nApex;
+      Q->L = subQ->L;
+      REALLOC(Q->L, Q->d);
       for (int j = 0; j < nApex; ++j) {
-        Q->G->L[i][subQ->G->d[i] + j] = subQ->n + j;
+        Q->L[subQ->d + j] = subQ->n + j;
       }
-    }
-    if (n < 0) {
-      for (int i = 0; i < nApex; ++i) {
-        int u = subQ->n + i;
-        Q->G->d[u] = nApex - i - 1;
-        ALLOC(Q->G->L[u], Q->G->d[u]);
-        for (int j = i + 1; j < nApex; ++j) {
-          Q->G->L[u][j - i - 1] = subQ->n + j;
+    } else { // sommet rajouté
+      Q->L = NULL;
+      Q->d = 0;
+      if (!Q->directed) {
+        REALLOC(Q->L, Q->d + subQ->n);
+        for (int j = 0; j < subQ->n; ++j) {
+          Q->L[j] = j;
         }
+        Q->d += subQ->n;
       }
-    } else {
-      memset(Q->G->d + subQ->n, 0, (Q->n - subQ->n) * sizeof(*Q->G->d));
+      if (n < 0) {
+        // on met tous les sommets rajoutés dans une clique non orientée
+        REALLOC(Q->L, Q->d + nApex - 1);
+        for (int j = subQ->n; j < Q->i; ++j) {
+          Q->L[Q->d + j - subQ->n] = j;
+        }
+        for (int j = Q->i + 1; j < Q->n; ++j) {
+          Q->L[Q->d + j - subQ->n - 1] = j;
+        }
+        Q->d += nApex - 1;
+      }
     }
-    free_graph(subQ->G), subQ->G = NULL;
     return 0;
-  }*/
+  }
 
   case QUERY_NAME:
     if (Q->i < subQ->n) {
@@ -175,22 +181,18 @@ int op_blowup(query * Q)
   case QUERY_ADJ:
     RET_a(QueryAdj(subQ, Q->i / r, Q->j / r));
 
-  /*case QUERY_GRAPH:
-    if (opaux(Q) != 0) return 1;
-    Q->G = new_graph(Q->n);
-    Q->G->sym = subQ->G->sym;
-    for (int i = 0; i < Q->n; ++i) {
-      int subI = i / r;
-      Q->G->d[i] = subQ->G->d[subI] * r;
-      ALLOC(Q->G->L[i], Q->G->d[i]);
-      for (int subA = 0; subA < subQ->G->d[subI]; ++subA) {
-        int a = subA * r, j = subQ->G->L[subI][subA] * r;
-        for (int k = 0; k < r; ++k) {
-          Q->G->L[i][a + k] = j + k;
-        }
+  case QUERY_LIST:
+    if (QueryList(subQ, Q->i / r) != 0) return 1;
+    Q->d = subQ->d * r;
+    ALLOC(Q->L, Q->d);
+    for (int subA = 0; subA < subQ->d; ++subA) {
+      int a = subA * r, j = subQ->L[subA] * r;
+      for (int k = 0; k < r; ++k) {
+        Q->L[a + k] = j + k;
       }
     }
-    return 0;*/
+    free(subQ->L);
+    return 0;
 
   case QUERY_NAME:
     NameOrNumber(Q->name, subQ, Q->i / r);
