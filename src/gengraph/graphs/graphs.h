@@ -64,18 +64,17 @@
 
   Les différentes fonctionnalités sont (pour Q->code) :
 
-    QUERY_INIT: détermine Q->n, initialise la fonction
-    QUERY_END: termine la fonction
-    QUERY_ADJ: détermine Q->a en fonction de Q->i, Q->j et des paramètres
-    QUERY_NAME: détermine Q->name, le nom du sommet Q->i
-    QUERY_GRAPH: construit le graphe Q->G
+    QUERY_INIT : détermine Q->n, initialise la fonction
+    QUERY_END : termine la fonction
+    QUERY_ADJ : détermine Q->a en fonction de Q->i, Q->j et des paramètres
+    QUERY_LIST : détermine la liste des voisins de Q->i
+    QUERY_NAME : détermine Q->name, le nom du sommet Q->i
 
     [et à développer...]
 
-    QUERY_DEG: détermine le degré du sommet Q->i
-    QUERY_LIST: détermine la liste des voisins de Q->i
+    QUERY_EDGE : fournit l'arête suivante
 
-  FIXME : Certaines fonctions d'adjacence supposent encore Q->i < Q->j.
+  Certaines fonctions d'adjacence supposent Q->i < Q->j.
   Cela signifie que le résultat peut ne pas être correct, voire produire
   une erreur grave, si l'option -directed est présente.
 

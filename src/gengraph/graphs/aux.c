@@ -166,9 +166,8 @@ int opaux_unary_samev(query * Q)
 
 int opaux_graph(query * Q)
 /*
-  Fonction demandant les graphes des sous-requêtes. On tente d'abord
-  d'utiliser QUERY_LIST, puis QUERY_GRAPH qui est obsolète. À l'avenir,
-  QUERY_LIST devrait être implanté dans tous les graphes.
+  Fonction demandant les graphes des sous-requêtes. Ils sont obtenus à l'aide
+  de QUERY_LIST.
 */
 {
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
@@ -181,10 +180,11 @@ int opaux_graph(query * Q)
     memset(subQ->G->L, 0, subQ->G->n * sizeof(*subQ->G->L)); // pour le bon fonctionnement de free_graph()
     for (int i = 0; i < subQ->n; ++i) {
       if (QueryList(subQ, i) != 0) {
-        for (int Qnum2 = 0; Qnum2 <= Qnum; ++Qnum2) {
+        for (int Qnum2 = 0; Qnum2 < Qnum; ++Qnum2) {
           query * subQ2 = Q->param.Q[Qnum2];
           free_graph(subQ2->G), subQ2->G = NULL; // on désalloue les graphes précédents
         }
+        free(subQ->G); // on fait juste un free() pour le dernier graphe alloué
         return 1;
       }
       subQ->G->d[i] = subQ->d;

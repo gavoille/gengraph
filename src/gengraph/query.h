@@ -56,7 +56,7 @@ struct query {
   int n, d; // nombre de sommets du graphe (QUERY_INIT), degré du sommet demandé (QUERY_LIST)
   int * L; // voisins du sommet demandé (QUERY_LIST)
   bool a; // adjacence : est-ce que i a un arc vers j ? (QUERY_ADJ)
-  graph * G; // graphe (utilisé par les graphes basés sur loaded, et pour QUERY_GRAPH)
+  graph * G; // graphe (utilisé par les graphes basés sur loaded)
   char name[NAMEMAX]; // nom du sommet i (QUERY_NAME)
 
   // données internes des fonctions d'adjacence
