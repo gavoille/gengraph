@@ -75,10 +75,23 @@ enum {
   QUERY_END,   // termine la fonction
 
   QUERY_ADJ,   // résultat dans ->a
-  QUERY_LIST,  // résultat dans ->L et ->d (pas forcément supporté)
+  QUERY_EDGE,  // résultat dans ->i et ->j
+  QUERY_LIST,  // résultat dans ->L et ->d
 
   QUERY_NAME,  // résultat dans ->name
 };
+
+/*
+  Données du générateur QueryEdge(). Une instance de ce type, initialisée
+  avec {}, doit être fournie à QueryEdge() pour que les arêtes soient
+  générées correctement.
+*/
+typedef struct {
+  int mode; // mode utilisé par le générateur, correspond à un des codes ci-dessus
+  int i, j; // dernière arête renvoyée par le générateur, en mode QUERY_ADJ
+  int * L; // voisinage du sommet en cours, pour le mode QUERY_LIST
+  int d, a; // degré et indice de voisin, pour le mode QUERY_LIST
+} query_edge_data;
 
 
 // pour exécuter facilement une étape d'une requête
@@ -102,11 +115,14 @@ inline bool QueryAdjOrdered(query * Q, int i, int j)
 }
 
 
+
 query * new_query(void);
 query * clone_query(query const * Q);
 void free_query(query * Q);
 
 void InitQuery(query * Q);
+bool QueryEdge(query * Q, query_edge_data * data);
+
 graph * GenQueryGraph(query * Q);
 void MakeQueryLoaded(query * Q);
 

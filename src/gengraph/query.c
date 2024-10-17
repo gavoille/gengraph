@@ -73,6 +73,88 @@ void InitQuery(query * Q)
 }
 
 
+bool QueryEdge(query * Q, query_edge_data * data)
+/*
+  Générateur d'arêtes pour un graphe (c-à-d une requête). Il doit être
+  appelé avec une instance de query_edge_data en paramètre, qui a dû
+  être initialisée avec {} (des accolades vides).
+
+  Au premier appel, cette fonction cherche quel mode est disponible :
+  QUERY_EDGE, QUERY_LIST ou, au pire, QUERY_ADJ. Aux appels suivants,
+  le mode trouvé est réutilisé.
+
+  La fonction renvoie vrai tant qu'une arête est trouvée, faux lorsqu'il
+  n'y en a plus.
+*/
+{
+  switch (data->mode) {
+  case QUERY_INIT:
+    if (Q->n <= 0) {
+      // il ne peut y avoir aucune arête
+      return false;
+    } else if (QueryCall(Q, EDGE) == 0) {
+      // un générateur d'arêtes est disponible
+      data->mode = QUERY_EDGE;
+      return Q->i >= 0 && Q->j >= 0;
+    } else if (QueryList(Q, 0) == 0) {
+      // la liste d'adjacence est disponible
+      data->mode = QUERY_LIST;
+      data->i = 0;
+      data->L = Q->L;
+      data->d = Q->d;
+      data->a = 0;
+      if (Q->d == 0) {
+        return QueryEdge(Q, data);
+      }
+      Q->i = 0, Q->j = data->L[0];
+      return true;
+    }
+    // seulement les adjacences sont disponibles
+    data->mode = QUERY_ADJ;
+    data->i = 0, data->j = -1;
+    return QueryEdge(Q, data);
+
+  case QUERY_ADJ:
+    do {
+      while (true) {
+        ++data->j;
+        if (data->j >= Q->n) break;
+        if (QueryAdj(Q, data->i, data->j)) {
+          Q->i = data->i, Q->j = data->j;
+          return true;
+        }
+      }
+      ++data->i;
+      data->j = -1;
+    } while (data->i < Q->n);
+    return false;
+
+  case QUERY_EDGE:
+    QueryCall(Q, EDGE);
+    return Q->i >= 0 && Q->j >= 0;
+
+  case QUERY_LIST:
+    ++data->a;
+    if (data->a < data->d) {
+      Q->i = data->i, Q->j = data->L[data->a];
+      return true;
+    }
+    free(data->L);
+    ++data->i;
+    if (data->i >= Q->n) {
+      return false;
+    }
+    QueryList(Q, data->i);
+    data->L = Q->L;
+    data->d = Q->d;
+    data->a = -1;
+    return QueryEdge(Q, data);
+  }
+
+  return false;
+}
+
+
 graph * GenQueryGraph(query * Q)
 /*
   Génère et renvoie le graphe correspondant à une requête,
