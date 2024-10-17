@@ -1,4 +1,3 @@
-#include "gengraph/errors.h"
 #include "internal.h"
 #include "color.h"
 #include <gengraph/xy.h>

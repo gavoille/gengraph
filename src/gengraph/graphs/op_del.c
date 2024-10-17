@@ -1,8 +1,6 @@
 #include "common.h"
 #include "../util/misc.h"
 #include "../util/query.h"
-#include "../algos/algos.h"
-#include "gengraph/xy.h"
 
 
 static int VertexAssocAux(query * Q)

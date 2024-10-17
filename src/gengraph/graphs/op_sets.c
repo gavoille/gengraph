@@ -1,6 +1,5 @@
 #include "common.h"
 #include "../util/sort.h"
-#include "gengraph/errors.h"
 
 
 int op_union(query * Q)
