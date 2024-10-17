@@ -1178,7 +1178,7 @@ OPTIONS
             • en mode de génération par liste : ``-op union-d`` va
               utiliser l'espace mémoire nécessaire pour le graphe final.
 
-....     ``-op union-s v_1,1 ... v_1,k ... v_n,1 ... v_n,k``
+....     ``-op union-s <v_1,1> … <v_1,k> … <v_n,1> … <v_n,k> .``
 
             Réalise une union semi-disjointe. k est le nombre de graphes
             du groupe absorbé, et n est le nombre de sommets pour lesquels
