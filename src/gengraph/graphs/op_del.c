@@ -12,12 +12,23 @@ static int VertexAssocAux(query * Q)
   d'origine est donné par le tableau vAssoc.
 */
 {
+  struct optim {
+    int * vAssoc, * vAssocInv; // association entre les sommets du résultat et ceux du paramètre,
+  };                           // dans un sens et dans l'autre
+
   query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
-  case QUERY_INIT:
+  case QUERY_INIT: {
+    int * vAssoc = Q->data;
+    NALLOC(int, vAssocInv, subQ->n); // calcul de la correspondance de sommets dans l'autre sens
+    memset(vAssocInv, -1, subQ->n * sizeof(*vAssocInv));
+    for (int i = 0; i < Q->n; ++i) {
+      vAssocInv[vAssoc[i]] = i;
+    }
+    INIT_OPTIM(.vAssoc = vAssoc, .vAssocInv = vAssocInv);
     if (subQ->xy != NULL && Q->xy == NULL) {
-      int * vAssoc = Q->data;
+      // on garde les données géométriques du graphe sous-jacent
       Q->xy = new_query_xy();
       Q->xy->type = XY_USER;
       ALLOC(Q->xy->pos, Q->n);
@@ -26,38 +37,29 @@ static int VertexAssocAux(query * Q)
       }
     }
     return 0;
-
-  case QUERY_ADJ: {
-    int * vAssoc = Q->data;
-    RET_a(QueryAdjOrdered(subQ, vAssoc[Q->i], vAssoc[Q->j]));
   }
 
-  /*case QUERY_GRAPH: {
-    if (opaux(Q) != 0) return 1;
-    int * vAssoc = Q->data;
-    NALLOC(int, vAssocInv, subQ->n);
-    memset(vAssocInv, -1, subQ->n * sizeof(*vAssocInv));
-    for (int i = 0; i < Q->n; ++i) {
-      vAssocInv[vAssoc[i]] = i;
-    }
-    Q->G = new_graph(Q->n);
-    Q->G->sym = subQ->G->sym;
-    for (int i = 0; i < Q->n; ++i) {
-      int const subI = vAssoc[i], subD = subQ->G->d[subI];
-      ALLOC(Q->G->L[i], subD);
-      Q->G->d[i] = 0;
-      for (int subA = 0; subA < subD; ++subA) {
-        int j = vAssocInv[subQ->G->L[subI][subA]];
-        if (j >= 0) {
-          AddArc(Q->G, i, j);
-        }
+  case QUERY_ADJ: {
+    struct optim * optim = Q->data;
+    RET_a(QueryAdjOrdered(subQ, optim->vAssoc[Q->i], optim->vAssoc[Q->j]));
+  }
+
+  case QUERY_LIST: {
+    struct optim * optim = Q->data;
+    if (QueryList(subQ, optim->vAssoc[Q->i]) != 0) return 1;
+    ALLOC(Q->L, subQ->d);
+    Q->d = 0;
+    for (int a = 0; a < subQ->d; ++a) {
+      int j = optim->vAssocInv[subQ->L[a]];
+      if (j >= 0) {
+        Q->L[Q->d] = j;
+        ++Q->d;
       }
-      REALLOC(Q->G->L[i], Q->G->d[i]);
     }
-    free(vAssocInv);
-    free_graph(subQ->G), subQ->G = NULL;
+    REALLOC(Q->L, Q->d);
+    free(subQ->L);
     return 0;
-  }*/
+  }
 
   case QUERY_NAME: {
     int * vAssoc = Q->data;
@@ -69,8 +71,12 @@ static int VertexAssocAux(query * Q)
     return 1;
   }
 
-  case QUERY_END:
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    free(optim->vAssoc);
+    free(optim->vAssocInv);
     return opaux(Q);
+  }
   }
 
   return 1;
@@ -86,6 +92,7 @@ int op_del_e(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
+    if (opaux(Q) != 0) return 1;
     INIT_OPTIM(.threshold = Q->param.d[0] * (UINT32_MAX + 1.), .lastEdge = -1);
     break;
 
@@ -96,29 +103,26 @@ int op_del_e(query * Q)
     RET_a(RAND_r(&Q->rng) >= optim->threshold && Q->a);
   }
 
-  /*case QUERY_GRAPH: {
+  case QUERY_LIST: {
     struct optim * optim = Q->data;
-    if (opaux(Q) != 0) return 1;
-    graph * subG = Q->param.Q[0]->G,
-      * G = new_graph(subG->n);
-    MakeGraphAsym(subG);
-    G->sym = false;
-    for (int i = 0; i < G->n; ++i) {
-      ALLOC(G->L[i], subG->d[i]);
-      G->d[i] = 0;
-      for (int a = 0; a < subG->d[i]; ++a) {
-        int j = subG->L[i][a];
-        QueryRandomChangePos(Q, i, j, &optim->lastEdge, 1);
-        if (RAND_r(&Q->rng) >= optim->threshold) {
-          AddArc(G, i, j);
-        }
+    query * subQ = Q->param.Q[0];
+    if (QueryList(subQ, Q->i) != 0) return 1;
+    ALLOC(Q->L, subQ->d);
+    Q->d = 0;
+    for (int a = 0; a < subQ->d; ++a) {
+      int j = subQ->L[a];
+      int ii = Q->i, jj = j;
+      if (!Q->directed && ii > jj) SWAP(ii, jj);
+      QueryRandomChangePos(Q, ii, jj, &optim->lastEdge, 1);
+      if (RAND_r(&Q->rng) >= optim->threshold) {
+        Q->L[Q->d] = j;
+        ++Q->d;
       }
-      REALLOC(G->L[i], G->d[i]);
     }
-    free_graph(subG), Q->param.Q[0]->G = NULL;
-    Q->G = G;
+    REALLOC(Q->L, Q->d);
+    free(subQ->L);
     return 0;
-  }*/
+  }
   }
 
   return opaux_unary_samev(Q);
