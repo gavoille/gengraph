@@ -136,11 +136,11 @@ bool QueryEdge(query * Q, query_edge_data * data)
   case QUERY_LIST:
     ++data->a;
     if (data->a < data->d) {
+      Q->i = data->i, Q->j = data->L[data->a];
       if (!Q->directed && Q->i > Q->j) {
         // en mode non orienté, les arêtes sont doublées, alors on ne prend que si i<j
         return QueryEdge(Q, data);
       }
-      Q->i = data->i, Q->j = data->L[data->a];
       return true;
     }
     free(data->L);
