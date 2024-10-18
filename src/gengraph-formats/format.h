@@ -36,7 +36,6 @@ typedef struct {
   int label;   // -label : affichage des labels des sommets
   bool header; // -header
   int width;   // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne
-  int shift;   // début de la numérotation des sommets (utilisé en interne par -output-sum)
   int vSize;   // code pour la taille des sommets (actuellement, soit 0 soit 1) : -vsize
 } format_settings;
 
@@ -80,7 +79,6 @@ void Header(FILE * file, query * Q, int flags, cstring pref);
 
 void Output(cstring filename, query * Q);
 void OutputGroup(cstring filename, query_group_t QG);
-void OutputUnionD(cstring filename, query_group_t QG);
 
 void PrintGraph(graph* G);
 

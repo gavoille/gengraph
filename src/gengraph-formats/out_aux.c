@@ -132,7 +132,7 @@ string VertexName(query* Q, int i, bool asLabel)
   Modifie : Q->i, Q->code, Q->name
 */
 {
-  sprintf(Q->name, "%d", FORMAT.shift + i); // par défaut name="i"
+  sprintf(Q->name, "%d", i); // par défaut name="i"
   if (asLabel) {
     if (abs(FORMAT.label) == 1) {
       Q->i = i; QueryCall(Q, NAME); // éventuellement, ne fait rien

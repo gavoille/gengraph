@@ -20,7 +20,7 @@ struct deg_info {
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
 typedef struct {
   bool mem; // indique si le graphe doit être stocké en mémoire
-  int * d; // degrés des sommets ; TODO : à supprimer lorsque tous les graphes auront QUERY_LIST
+  int * d; // degrés des sommets
   cstring termS, // terminateur de description : "" (pour standard) ou ";" (dot)
     edgeS; // caractères pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
   double vSize; // taille des sommets pour les formats graphiques

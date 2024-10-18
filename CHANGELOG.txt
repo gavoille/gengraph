@@ -530,7 +530,7 @@ HISTORIQUE
 
       Formats :
       • Nouvelles options : ``[[-format]] auto``, [[``-output``]],
-        [[``-output-group``]], [[``-output-union-d``]], [[``-view border``]],
+        [[``-output-group``]], ``-output-union-d``, [[``-view border``]],
         [[``-view no``]], [[``-visu-as``]].
       • ''load'' lit maintenant correctement tous les graphes sur l'entrée
         standard. De plus, le nouveau graphe ''load-str'' permet de charger

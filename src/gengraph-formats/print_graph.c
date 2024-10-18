@@ -16,9 +16,9 @@ void PrintGraphList(graph const* G)
   int u,d,i;
 
   for(u=(FORMAT.vertex0<0)?0:FORMAT.vertex0;u<n;u++){
-    printf("%d:",u+FORMAT.shift);
+    printf("%d:",u);
     for(i=0,d=G->d[u];i<d;i++){
-      printf(" %d",G->L[u][i]+FORMAT.shift);
+      printf(" %d",G->L[u][i]);
     }
     printf("\n");
   }

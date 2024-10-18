@@ -47,35 +47,25 @@ void OutEdgesFast(FILE * file, query * Q)
 */
 {
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
-  for (int i = 0; i < Q->n; ++i) {
-    if (QueryList(Q, i) != 0) {
-      FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
+  query_edge_data qe_data = {};
+  while (QueryEdge(Q, &qe_data)) {
+    switch (FORMAT.format) {
+    case GG_F_DOT:
+      if (COLOR.list) break;
+    case GG_F_SIMPLE:
+      OutAdj(file, Q, Q->i, Q->j, &cpt, &lastV);
+      break;
+
+    case GG_F_HTML:
+      fprintf(file, "  { from: %d, to: %d },\n", Q->i, Q->j);
+      break;
+
+    case GG_F_LATEX_TKZGRAPH:
+      fprintf(file, "  \\Edge(%d)(%d)\n", Q->i, Q->j);
     }
-    int d = Q->d;
-    int * L = Q->L;
-    for (int a = 0; a < d; ++a) {
-      int j = L[a];
-      if (Q->directed || i <= j) {
-        switch (FORMAT.format) {
-        case GG_F_DOT:
-          if (COLOR.list) break;
-        case GG_F_SIMPLE:
-          OutAdj(file, Q, i, j, &cpt, &lastV);
-          break;
 
-        case GG_F_HTML:
-          fprintf(file, "  { from: %d, to: %d },\n", i, j);
-          break;
-
-        case GG_F_LATEX_TKZGRAPH:
-          fprintf(file, "  \\Edge(%d)(%d)\n", i, j);
-        }
-
-        ++OUT.d[i];
-        ++OUT.d[j];
-      }
-    }
-    free(L);
+    ++OUT.d[Q->i];
+    ++OUT.d[Q->j];
   }
 
   if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
@@ -94,10 +84,6 @@ void OutEdges(FILE * file, query * Q)
   Mode non -fast.
 
   En même temps, compte les degrés, et éventuellement charge le graphe en mémoire.
-
-  TODO : On espère rendre cette longue fonction obsolète (ainsi que le mode normal
-  dans GenQueryGraph et dans OutList) en implémentant le mode -fast dans tous les
-  graphes.
 */
 {
   graph * G;

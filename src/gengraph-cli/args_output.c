@@ -2,8 +2,6 @@
 #include <gengraph-formats/format.h>
 #include <gengraph-formats/color.h>
 
-#include <ctype.h>
-
 #include <unistd.h>
 
 
@@ -207,11 +205,6 @@ bool ParseOutputGroupOptions(void)
     cstring filename = NextArg("fichier");
     query_group_t QG = GetQueryGroup();
     OutputGroup(filename, QG);
-    FreeLastGroup();
-  } CASE_ARG("-output-union-d") {
-    cstring filename = NextArg("fichier");
-    query_group_t QG = GetQueryGroup();
-    OutputUnionD(filename, QG);
     FreeLastGroup();
 
   } else {

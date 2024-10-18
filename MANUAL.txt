@@ -904,21 +904,6 @@ OPTIONS
          ([[``-format``]]), les graphes pourront être chargés par la
          suite avec ''load'' ou ''load+''.
 
-....  ``-output-union-d <fichier>``
-
-         Écrit le groupe de graphes dans ``fichier``, en augmentant
-         chaque fois les numéros de sommets de sorte à obtenir une union
-         disjointe de graphes. Cela ne fonctionne qu'avec les formats
-         simple et ``list`` (voir [[``-format``]]). Le groupe est
-         consommé.
-
-         Le même résultat peut être obtenu avec ``[[-op union-d]] [[-output]]
-         fichier``, cependant ``-output-union-d`` a l'avantage de consommer
-         les graphes un par un sans les assembler dans un graphe final,
-         ce qui est plus économe en mémoire, et surtout beaucoup plus
-         économe en temps si le mode de génération par matrice est
-         utilisé.
-
    OPÉRATIONS ET ALGORITHMES
 
 ....  ``-op <mode> [<paramètre>]...``
@@ -1167,16 +1152,8 @@ OPTIONS
 
 ....     ``-op union-d (= -op union-s .)``
 
-            Réalise l'union disjointe des graphes d'un groupe, comme avec
-            [[``-output-union-d``]]. Les graphes absorbés demeurent
-            complètement disjoints.
-
-            Dans les cas où elle convient, ``-output-union-d`` est plus
-            efficace, car :
-            • en mode de génération par matrice : ``-op union-d`` parcourt
-              la matrice d'adjacence du graphe final ;
-            • en mode de génération par liste : ``-op union-d`` va
-              utiliser l'espace mémoire nécessaire pour le graphe final.
+            Réalise l'union disjointe des graphes d'un groupe. Les graphes
+            absorbés demeurent complètement disjoints.
 
 ....     ``-op union-s <v_1,1> … <v_1,k> … <v_n,1> … <v_n,k> .``
 
