@@ -68,7 +68,7 @@ void InitQuery(query * Q)
   }
 
   if (Q->xy != NULL && Q->xy->pos == NULL) {
-    InitXY(Q); // utile pour certains algorithmes, par exemple -check bellman
+    InitXY(Q); // utile même pour les algorithmes (-check bellman)
   }
 }
 

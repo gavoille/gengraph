@@ -42,8 +42,10 @@ struct rep_optim {
 
 inline struct rep_optim * new_rep(int n, int k)
 {
-  NALLOC(int, buf, sizeof(struct rep_optim) / sizeof(int) + n * abs(k));
+  NALLOC(char, buf, sizeof(struct rep_optim) + n * abs(k) * sizeof(int));
   struct rep_optim * optim = (void *)buf;
+  optim->i = 0;
+  optim->a = -1;
   optim->k = k;
   return optim;
 }
