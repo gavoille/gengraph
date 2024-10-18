@@ -3088,11 +3088,11 @@ GRAPHES
 
 ....  ''circle n''
 
-         Graphe d'intersection de n cordes aléatoires d'un cercle. Il
-         est réalisé par le graphe d'inclusion de n intervalles
-         d'entiers aléatoires uniformes pris dans [0,2n[. Les graphes de
-         permutation et les planaires extérieurs sont des exemples de
-         circle graphs.
+         Graphe d'intersection de n cordes aléatoires d'un cercle. Il est
+         réalisé par le graphe de chevauchements (intersections sans
+         inclusion) de n intervalles d'entiers aléatoires uniformes pris
+         dans [0,2n[. Les graphes de permutation et les planaires
+         extérieurs sont des exemples de circle graphs.
 
 ....  ''permutation n''
 

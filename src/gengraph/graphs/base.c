@@ -787,14 +787,14 @@ int permutation(query* Q)
 int interval(query* Q)
 /*
   À chaque sommet i correspond un intervalle [a,b] de [0,2n[, avec
-  a=itv[i].i et b=itv[i].j.
+  a=I[i].i et b=I[i].j.
 */
 {
   switch(Q->code){
 
   case QUERY_NAME:{
-    couple *itv=Q->data;
-    sprintf(Q->name,"[%d,%d]",itv[Q->i].i,itv[Q->i].j);
+    couple *I=Q->data;
+    sprintf(Q->name,"[%d,%d]",I[Q->i].i,I[Q->i].j);
     return 0;
   }
 
@@ -803,23 +803,23 @@ int interval(query* Q)
     int const m=(Q->n<<1);
     int k, x;
 
-    // génère un intervalle itv[k] pour k, [a,b] dans [0,2n[ avec a<=b
-    NALLOC(couple,itv,Q->n);
+    // génère un intervalle I[k] pour k, [a,b] dans [0,2n[ avec a<=b
+    NALLOC(couple,I,Q->n);
     for(k=0;k<Q->n;k++){
       x=randomu_r(&Q->rng,m);
-      itv[k].i=x;
-      itv[k].j=x+randomu_r(&Q->rng,m-x);
+      I[k].i=x;
+      I[k].j=x+randomu_r(&Q->rng,m-x);
     }
-    Q->data=itv;
+    Q->data=I;
     return 0;
   }
 
   case QUERY_ADJ:{
-    couple *itv=Q->data;
+    couple *I=Q->data;
     RET_a(
-      ((itv[Q->i].i<=itv[Q->j].i)&&(itv[Q->j].i<=itv[Q->i].j)) ||
-      ((itv[Q->i].i<=itv[Q->j].j)&&(itv[Q->j].j<=itv[Q->i].j)) ||
-      ((itv[Q->j].i<=itv[Q->i].i)&&(itv[Q->i].j<=itv[Q->j].j))
+      ((I[Q->i].i<=I[Q->j].i)&&(I[Q->j].i<=I[Q->i].j)) ||
+      ((I[Q->i].i<=I[Q->j].j)&&(I[Q->j].j<=I[Q->i].j)) ||
+      ((I[Q->j].i<=I[Q->i].i)&&(I[Q->i].j<=I[Q->j].j))
     );
   }
   }
@@ -830,15 +830,15 @@ int interval(query* Q)
 
 int circle(query* Q)
 /*
-  Graphe d'inclusion d'intervalle de [0,2n[, avec a=itv[i].i et
-  b=itv[i].j.
+  Graphe d'overlap (intersections sans inclusion) d'intervalle de [0,2n[,
+  avec a=I[i].i et b=I[i].j.
 */
 {
   if(Q->code==QUERY_ADJ){
-    couple *itv=Q->data;
+    couple *I=Q->data;
     RET_a(
-      ((itv[Q->i].i<=itv[Q->j].i)&&(itv[Q->j].j<=itv[Q->i].j)) ||
-      ((itv[Q->j].i<=itv[Q->i].i)&&(itv[Q->i].j<=itv[Q->j].j))
+      ((I[Q->i].i<=I[Q->j].i)&&(I[Q->j].j<=I[Q->i].j)) ||
+      ((I[Q->j].i<=I[Q->i].i)&&(I[Q->i].j<=I[Q->j].j))
     );
   }
   return interval(Q);
