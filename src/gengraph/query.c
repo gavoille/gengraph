@@ -136,6 +136,10 @@ bool QueryEdge(query * Q, query_edge_data * data)
   case QUERY_LIST:
     ++data->a;
     if (data->a < data->d) {
+      if (!Q->directed && Q->i > Q->j) {
+        // en mode non orienté, les arêtes sont doublées, alors on ne prend que si i<j
+        return QueryEdge(Q, data);
+      }
       Q->i = data->i, Q->j = data->L[data->a];
       return true;
     }
@@ -171,25 +175,30 @@ graph * GenQueryGraph(query * Q)
 {
   InitQuery(Q);
 
-  graph * G;
+  graph * G = new_graph(Q->n);
+  G->sym = false;
+  DegreesZero(G);
 
-  if (Q->genMode != GENMODE_MATRIX) { // mode -fast
-    G = new_graph(Q->n);
-    G->sym = !Q->directed;
-    memset(G->L, 0, G->n * sizeof(*G->L)); // pour le bon fonctionnement de free_graph(G)
-    for (int i = 0; i < Q->n; ++i) {
-      if (QueryList(Q, i) != 0) {
-        free_graph(G);
-        FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
+  if (Q->genMode == GENMODE_FAST) { // mode -fast
+    memset(G->L, 0, G->n * sizeof(*G->L)); // pour le bon fonctionnement de REALLOC()
+    NALLOC0(int, dAlloc, G->n); // espace alloué pour chaque sommet
+
+    query_edge_data qe_data = {};
+    while (QueryEdge(Q, &qe_data)) {
+      if (G->d[Q->i] >= dAlloc[Q->i]) {
+        dAlloc[Q->i] = max(4, dAlloc[Q->i] * 3 / 2);
+        REALLOC(G->L[Q->i], dAlloc[Q->i]);
       }
-      G->d[i] = Q->d;
-      G->L[i] = Q->L;
+      G->L[Q->i][G->d[Q->i]] = Q->j;
+      ++G->d[Q->i];
+    }
+
+    free(dAlloc);
+    for (int i = 0; i < G->n; ++i) {
+      REALLOC(G->L[i], G->d[i]);
     }
 
   } else { // mode normal
-    G = new_graph(Q->n); // résultat
-    G->sym = false;
-    DegreesZero(G);
     for (int i = 0; i < Q->n; ++i) {
       ALLOC(G->L[i], G->n);
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
@@ -239,6 +248,6 @@ void MakeQueryLoaded(query * Q)
   Q->param.QLen = 1;
 
   Q->adj = loaded;
-  Q->genMode = GENMODE_LIST;
+  Q->genMode = GENMODE_FAST;
   Q->G = G;
 }

@@ -259,7 +259,7 @@ int op_union_de(query * Q)
         return 1;
       }
       if (Q->d + subQ->d > dAlloc) {
-        dAlloc = max(dAlloc * 2, Q->d + subQ->d);
+        dAlloc = max(Q->d + subQ->d, dAlloc * 3 / 2);
         REALLOC(Q->L, dAlloc);
       }
       memcpy(Q->L + Q->d, subQ->L, subQ->d * sizeof(*Q->L));

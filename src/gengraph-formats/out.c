@@ -44,7 +44,7 @@ static void OutputQuery(FILE * file, query * Q)
     OUT.termS = "";
     OUT.edgeS = Q->directed ? "->" : "-";
     ALLOC0(OUT.d, Q->n);
-    (Q->genMode != GENMODE_MATRIX ? OutEdgesFast : OutEdges)(file, Q);
+    (Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges)(file, Q);
     if (Q->n <= 0) fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
     if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//");
     break;
@@ -74,14 +74,14 @@ static void OutputQuery(FILE * file, query * Q)
     OUT.termS = ";";
     OUT.edgeS = Q->directed ? "->" : "--";
     ALLOC0(OUT.d, Q->n);
-    (Q->genMode != GENMODE_MATRIX ? OutEdgesFast : OutEdges)(file, Q);
+    (Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges)(file, Q);
     OutDotEnd(file, Q);
     break;
 
   case GG_F_HTML:
     OutHtmlInit(file, Q);
     ALLOC0(OUT.d, Q->n);
-    (Q->genMode != GENMODE_MATRIX ? OutEdgesFast : OutEdges)(file, Q);
+    (Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges)(file, Q);
     OutHtmlEnd(file, Q);
     break;
 
@@ -89,7 +89,7 @@ static void OutputQuery(FILE * file, query * Q)
     if (FORMAT.header) Header(file, Q, HEADER_BASE, "%");
     OutLatexTkzGraphInit(file, Q);
     ALLOC0(OUT.d, Q->n);
-    (Q->genMode != GENMODE_MATRIX ? OutEdgesFast : OutEdges)(file, Q);
+    (Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges)(file, Q);
     OutLatexTkzGraphEnd(file, Q);
     if (FORMAT.header) Header(file, Q, HEADER_EDGES, "%");
     break;

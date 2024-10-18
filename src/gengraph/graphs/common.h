@@ -27,6 +27,7 @@ struct loaded_optim {
 
 // Structure d'optimisation pour les k-orientations (voir graphaux_rep())
 struct rep_optim {
+  int i, a;     // pour QUERY_EDGE
   int k, rep[]; // rep est une matrice : rep[n][k], où rep[i][a] est la a-ième adjacence du sommet i
 };
 
@@ -41,7 +42,7 @@ struct rep_optim {
 
 inline struct rep_optim * new_rep(int n, int k)
 {
-  NALLOC(int, buf, 1 + n * abs(k));
+  NALLOC(int, buf, sizeof(struct rep_optim) / sizeof(int) + n * abs(k));
   struct rep_optim * optim = (void *)buf;
   optim->k = k;
   return optim;

@@ -6,8 +6,6 @@
 #include <gengraph-formats/format.h>
 #include <clih/clih.h>
 
-#include <pcg_variants.h>
-
 
 int GetLabelPos(cstring label)
 /*
@@ -141,7 +139,7 @@ bool ParseQueryMiscOptions(query * Q)
 
   // Génération
   } CASE_ARG("-fast") {
-    Q->genMode = GENMODE_LIST;
+    Q->genMode = GENMODE_FAST;
   } CASE_ARG("-seed") {
     NextArg("s", "%" SCNu64, &Q->seed);
     pcg32_srandom_r(&Q->rng, 0, Q->seed);

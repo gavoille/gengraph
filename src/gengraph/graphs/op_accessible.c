@@ -81,7 +81,7 @@ int op_maincc(query * Q)
       * ufHeight = ufData + subQ->n;
     for (int u = 0; u < subQ->n; ++u) ufParent[u] = u;
     int * vMap;
-    if (Q->genMode != GENMODE_MATRIX) {
+    if (Q->genMode == GENMODE_FAST) {
       if (opaux_graph(Q) != 0) return 1;
       for (int i = 0; i < subQ->n; ++i) {
         for (int a = 0; a < subQ->G->d[i]; ++a) {
@@ -122,7 +122,7 @@ int op_maincc(query * Q)
       }
     }
     free(ufData);
-    if (Q->genMode != GENMODE_MATRIX) {
+    if (Q->genMode == GENMODE_FAST) {
       Q->G = ExtractSubgraph(subQ->G, vMap, Q->n, 0);
       free_graph(subQ->G), subQ->G = NULL;
     }

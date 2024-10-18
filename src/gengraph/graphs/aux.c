@@ -45,48 +45,24 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
     RET_a(false);
   }
 
-  case QUERY_LIST: {
-    if(Q->G==NULL) {
-      /*
-        Construit Q->G d'après la représentation. On recopie essentiellement
-        rep[u] dans Q->G->L[u] en sautant les valeurs <0 (père non existant).
-      */
-
-      REP_MATRIX(optim, rep);
-      bool const b=(optim->k<0);
-      int const k=abs(optim->k);
-
-      int const n=Q->n; // nombre de sommets
-
-      Q->G=new_graph(n);
-      Q->G->sym=false; // les listes de G ne sont pas a priori symétriques
-
-      for(int u=0;u<n;u++){ // pour chaque sommet
-        // détermine le degré de u (d) et la taille de sa liste « rep » (c)
-        int c,d;
-        if(b){
-          for(c=0; c<k && rep[u][c]>=0; c++);
-          d=c;
-        }else{
-          d=0;
-          for(c=0; c<k; c++) if(rep[u][c]>=0) d++;
-        }
-        Q->G->d[u]=d;
-
-        // alloue G->L[u]
-        ALLOC(Q->G->L[u],d);
-
-        int i=0;
-        for(int j=0;j<c;j++){
-          int v=rep[u][j]; // v=j-ième voisin ; les voisins <0 sont sautés
-          if(v>=0) Q->G->L[u][i++]=v; // ajoute le voisin v
+  case QUERY_EDGE: {
+    REP_MATRIX(optim, rep);
+    bool const b = optim->k < 0;
+    int const k = abs(optim->k);
+    do {
+      while (true) {
+        ++optim->a;
+        if (optim->a >= k || (b && rep[optim->i][optim->a] < 0)) break;
+        if (rep[optim->i][optim->a] >= 0) {
+          Q->i = optim->i, Q->j = rep[optim->i][optim->a];
+          return 0;
         }
       }
-
-      if (!Q->directed) MakeGraphSym(Q->G);
-    }
-
-    return loaded(Q);
+      ++optim->i;
+      optim->a = -1;
+    } while (optim->i < Q->n);
+    Q->i = Q->j = -1;
+    return 0;
   }
   }
 

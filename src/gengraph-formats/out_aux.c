@@ -11,7 +11,7 @@ void CountDegs(query * Q)
   Requiert que OUT.d soit alloué de taille Q->n.
 */
 {
-  if (Q->genMode != GENMODE_MATRIX) { // mode -fast
+  if (Q->genMode != GENMODE_FAST) { // mode -fast
     for (int i = 0; i < Q->n; ++i) {
       if (QueryList(Q, i) != 0) {
         FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
