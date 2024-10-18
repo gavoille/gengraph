@@ -147,21 +147,11 @@ int opaux_graph(query * Q)
 {
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * subQ = Q->param.Q[Qnum];
-
     if (subQ->G != NULL) continue; // graphe déjà présent
-
     subQ->G = new_graph(subQ->n);
     subQ->G->sym = !subQ->directed;
-    memset(subQ->G->L, 0, subQ->G->n * sizeof(*subQ->G->L)); // pour le bon fonctionnement de free_graph()
     for (int i = 0; i < subQ->n; ++i) {
-      if (QueryList(subQ, i) != 0) {
-        for (int Qnum2 = 0; Qnum2 < Qnum; ++Qnum2) {
-          query * subQ2 = Q->param.Q[Qnum2];
-          free_graph(subQ2->G), subQ2->G = NULL; // on désalloue les graphes précédents
-        }
-        free(subQ->G); // on fait juste un free() pour le dernier graphe alloué
-        return 1;
-      }
+      QueryList(subQ, i);
       subQ->G->d[i] = subQ->d;
       subQ->G->L[i] = subQ->L;
     }

@@ -35,10 +35,7 @@ int op_union(query * Q)
     Q->d = 0;
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
-      if (QueryList(subQ, Q->i) != 0) {
-        free(Q->L);
-        return 1;
-      }
+      QueryList(subQ, Q->i);
       // on trie la liste d'adjacence reçue pour l'unir avec les précédentes
       SortIfNeeded(subQ->L, subQ->d, sizeof(*subQ->L), (fcmp_t)&fcmp_int);
       int * prevL = Q->L;
@@ -254,10 +251,7 @@ int op_union_de(query * Q)
     int dAlloc = 0;
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
-      if (QueryList(subQ, Q->i) != 0) {
-        free(Q->L);
-        return 1;
-      }
+      QueryList(subQ, Q->i);
       if (Q->d + subQ->d > dAlloc) {
         dAlloc = max(Q->d + subQ->d, dAlloc * 3 / 2);
         REALLOC(Q->L, dAlloc);

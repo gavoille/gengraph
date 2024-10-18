@@ -119,7 +119,7 @@ int op_apex(query * Q)
   case QUERY_LIST: {
     int nApex = abs(n);
     if (Q->i < subQ->n) { // sommet du graphe opérande
-      if (QueryList(subQ, Q->i) != 0) return 1;
+      QueryList(subQ, Q->i);
       Q->d = subQ->d + nApex;
       Q->L = subQ->L;
       REALLOC(Q->L, Q->d);
@@ -182,7 +182,7 @@ int op_blowup(query * Q)
     RET_a(QueryAdj(subQ, Q->i / r, Q->j / r));
 
   case QUERY_LIST:
-    if (QueryList(subQ, Q->i / r) != 0) return 1;
+    QueryList(subQ, Q->i / r);
     Q->d = subQ->d * r;
     ALLOC(Q->L, Q->d);
     for (int subA = 0; subA < subQ->d; ++subA) {

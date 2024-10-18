@@ -44,7 +44,7 @@ static int VertexAssocAux(query * Q)
 
   case QUERY_LIST: {
     struct optim * optim = Q->data;
-    if (QueryList(subQ, optim->vAssoc[Q->i]) != 0) return 1;
+    QueryList(subQ, optim->vAssoc[Q->i]);
     ALLOC(Q->L, subQ->d);
     Q->d = 0;
     for (int a = 0; a < subQ->d; ++a) {
@@ -104,7 +104,7 @@ int op_del_e(query * Q)
   case QUERY_LIST: {
     struct optim * optim = Q->data;
     query * subQ = Q->param.Q[0];
-    if (QueryList(subQ, Q->i) != 0) return 1;
+    QueryList(subQ, Q->i);
     ALLOC(Q->L, subQ->d);
     Q->d = 0;
     for (int a = 0; a < subQ->d; ++a) {

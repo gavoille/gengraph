@@ -96,7 +96,7 @@ bool QueryEdge(query * Q, query_edge_data * data)
       // un générateur d'arêtes est disponible
       data->mode = QUERY_EDGE;
       return Q->i >= 0 && Q->j >= 0;
-    } else if (QueryList(Q, 0) == 0) {
+    } else if (Q->i = 0, QueryCall(Q, LIST) == 0) {
       // la liste d'adjacence est disponible
       data->mode = QUERY_LIST;
       data->i = 0;
@@ -148,7 +148,8 @@ bool QueryEdge(query * Q, query_edge_data * data)
     if (data->i >= Q->n) {
       return false;
     }
-    QueryList(Q, data->i);
+    Q->i = data->i;
+    QueryCall(Q, LIST);
     data->L = Q->L;
     data->d = Q->d;
     data->a = -1;
@@ -156,6 +157,32 @@ bool QueryEdge(query * Q, query_edge_data * data)
   }
 
   return false;
+}
+
+void QueryList(query * Q, int i)
+/*
+  Exécute QUERY_LIST pour une requête, ou bien l'émule avec QUERY_ADJ si
+  indisponible.
+*/
+{
+  Q->i = i;
+  if (QueryCall(Q, LIST) != 0) {
+    ALLOC(Q->L, Q->n);
+    Q->d = 0;
+    for (int j = 0; j < Q->i; ++j) {
+      if (QueryAdj(Q, j, i)) {
+        Q->L[Q->d] = j;
+        ++Q->d;
+      }
+    }
+    for (int j = Q->i; j < Q->n; ++j) {
+      if (QueryAdj(Q, i, j)) {
+        Q->L[Q->d] = j;
+        ++Q->d;
+      }
+    }
+    REALLOC(Q->L, Q->d);
+  }
 }
 
 

@@ -28,7 +28,7 @@ int op_loop(query * Q)
 
   case QUERY_LIST: {
     query * subQ = Q->param.Q[0];
-    if (QueryList(subQ, Q->i) != 0) return 1;
+    QueryList(subQ, Q->i);
     Q->L = subQ->L;
     Q->d = subQ->d;
     bool loopFound = false;
@@ -59,7 +59,7 @@ int op_noloop(query * Q)
 
   case QUERY_LIST: {
     query * subQ = Q->param.Q[0];
-    if (QueryList(subQ, Q->i) != 0) return 1;
+    QueryList(subQ, Q->i);
     Q->L = subQ->L;
     Q->d = subQ->d;
     int a = 0;

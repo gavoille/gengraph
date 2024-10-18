@@ -96,7 +96,6 @@ typedef struct {
 
 // pour exécuter facilement une étape d'une requête
 #define QueryCall(Q, step) ((Q)->code = QUERY_##step, (Q)->adj(Q))
-#define QueryList(Q, _i) ((Q)->code = QUERY_LIST, (Q)->i = _i, (Q)->adj(Q))
 
 inline bool QueryAdj(query * Q, int i, int j)
 /* Exécute l'étape QUERY_ADJ. */
@@ -122,6 +121,7 @@ void free_query(query * Q);
 
 void InitQuery(query * Q);
 bool QueryEdge(query * Q, query_edge_data * data);
+void QueryList(query * Q, int i);
 
 graph * GenQueryGraph(query * Q);
 void MakeQueryLoaded(query * Q);

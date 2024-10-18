@@ -13,9 +13,7 @@ void CountDegs(query * Q)
 {
   if (Q->genMode != GENMODE_FAST) { // mode -fast
     for (int i = 0; i < Q->n; ++i) {
-      if (QueryList(Q, i) != 0) {
-        FatalError(GGERR_NO_FAST_VARIANT, Q->gType, Q->gName);
-      }
+      QueryList(Q, i);
       for (int a = 0; a < Q->d; ++a) {
         int j = Q->L[a];
         if (Q->directed || i <= j) {
