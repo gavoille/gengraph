@@ -1,4 +1,4 @@
-GenGraph v6.1 (septembre 2024) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.2 (décembre 2024) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 
@@ -230,26 +230,29 @@ DESCRIPTION
 
    COMMENT LES GRAPHES SONT-ILS GÉNÉRÉS ?
 
-      Pour chaque graphe est définie une fonction adj(i,j). Elle indique
-      si les sommets i et j (entiers entre 0 et n-1) sont adjacents en
-      renvoyant un booléen. Le graphe est affiché en générant toutes les
-      paires {i,j} possibles (ou tous les couples (i,j) possibles dans le
-      cas orienté), ce qui revient à parcourir la matrice d'adjacence du
-      graphe (seulement le triangle supérieur dans le cas non orienté), et
-      en appelant adj(i,j). Les graphes sont ainsi générés de manière
-      paresseuse : les arêtes du graphe ne sont pas stockées en mémoire,
-      mais affichées à la volée. Ceci permet de générer des graphes de
-      très grande taille sans nécessiter O(n+m) d'espace de mémoire
-      centrale.
+      Plusieurs modes de génération peuvent exister pour un même graphe.
+      Ils sont tous paresseux : aucun ne stocke le graphe entier en
+      mémoire (sauf pour certains graphes de taille O(n)) et ne requièrent
+      au pire qu'une structure de données en O(n) (n étant le nombre de
+      sommets).
 
-      Pour certains graphes cependant, comme les arbres aléatoires, les
-      graphes géométriques ou certains graphes d'intersections, une
-      structure de données en O(n) peut être utilisée.
+      Le mode par défaut, qui fonctionne pour tous les graphes, est la
+      matrice d'adjacence : le générateur appelle une fonction adj(i,j)
+      qui lui indique si les sommets i et j (entiers entre 0 et n-1) sont
+      adjacents. Le graphe est produit en parcourant la matrice
+      d'adjacence du graphe (seulement le triangle supérieur dans le cas
+      non orienté) et en appelant adj(i,j) pour chaque paire ou couple de
+      sommets. Complexité en temps : O(n²).
 
-      L'option [[``-fast``]] permet de passer à un mode de génération qui
-      se contente de parcourir la liste d'adjacence au lieu de la matrice
-      complète. Cependant, elle ne fonctionne pas pour tous les graphes,
-      et stocke préalablement la liste d'adjacence en O(n+m).
+      Il y a deux autres modes de génération, qui ne sont disponibles que
+      pour certains graphes, et qui peuvent être activés avec l'option
+      [[``-fast``]]. Le premier de ces modes fournit une par une les
+      arêtes du graphe. Le second fournit le voisinage des sommets, ce qui
+      permet de parcourir la liste d'adjacence du graphe. Complexité en
+      temps : O(n+m) (m étant le nombre d'arêtes).
+
+      L'option [[``-check info``]] permet de savoir quels modes sont
+      disponibles pour un graphe.
 
    APPELS À DES PROGRAMMES EXTERNES
 
@@ -373,18 +376,22 @@ OPTIONS
 
 ....  ``-fast``
 
-         Programme la génération rapide du graphe en passant par une
-         liste d'adjacence stockée en mémoire. Cette fonctionnalité n'est
-         pas disponible pour tous les graphes ; elle l'est notamment pour
-         ''load'', ''ring'', ''grid'', ''mst'', ''bdrg'', ainsi que les
-         graphes basés sur une k-orientation (''arboricity'', ''kpage'',
-         ''planar'', ''expander''…).
+         Programme la génération rapide du graphe en passant par la
+         génération arête par arête plutôt que par la matrice d'adjacence.
+         Dans ce cas, le générateur regardera d'abord si le graphe offre
+         une génération arête par arête. Si ce n’est pas le cas, elle est
+         émulée en utilisant la liste d'adjacence si disponible, et sinon
+         la matrice d'adjacence. Notez que dans ce dernier cas, le mode
+         [[``-fast``]] deviendra en fait plus lent que le type de
+         génération par défaut qui utilise la matrice d'adjacence
+         directement, sans émulation. Dans les autres cas, la génération
+         est bien plus rapide puisqu'elle passe à O(m) ou O(n+m), au lieu
+         de O(n²).
 
-         Le résultat est une génération du graphe en temps O(n+m) au lieu
-         de O(n²), au détriment d'un espace mémoire O(m+n)
-         supplémentaire. Le temps pris par chacun des deux types de
-         génération peut être mesuré avec [[``-check info``]] ou
-         [[``-chrono``]].
+         L'option [[``-check info``]] permet de savoir quels modes de
+         génération sont disponibles pour un graphe. Le temps pris par
+         chacun des deux types de génération peut être mesuré avec
+         ``-check info`` ou [[``-chrono``]].
 
          Alors que le mode de génération par défaut fournit toujours les
          arêtes dans l'ordre lexicographique et sans doublon, celui-ci
@@ -922,12 +929,6 @@ OPTIONS
          enchainées, et le paramètre de la requête qui est encore sur la
          pile prime.
 
-         Certaines opérations ont des variantes ``-fast``, qui ne
-         fonctionneront que si les graphes absorbés en ont tous
-         également. ``-store`` peut être utilisé sur les graphes n'ayant
-         pas de variante ``-fast`` pour profiter de la variante ``-fast``
-         de l'opération.
-
          À défaut d'avoir leurs propres options ``-xy``, certaines
          opérations recopient les positions des sommets du graphe qu'elles
          absorbent.
@@ -938,13 +939,12 @@ OPTIONS
            soient préalablement stockés en mémoire : dans ce cas, elles
            exécutent [[``-store``]] sur chacun de ces opérandes, puis
            génèrent leur propre graphe, en mémoire également ;
-         • les autres opérations utilisent les fonctions d'adjacence de
-           leurs opérandes pour prendre en charge le mode de génération
-           par matrice de façon paresseuse (elles prennent aussi parfois
-           en charge le mode de génération par liste).
+         • les autres opérations utilisent les modes de génération
+           paresseux de leurs opérandes pour prendre également en charge
+           un ou plusieurs modes de génération paresseux.
 
-         En l'absence de précision, l'opération prend en charge la
-         génération par matrice de façon paresseuse.
+         En l'absence de précision ci-dessous, l'opération prend en charge
+         la génération par matrice de façon paresseuse.
 
 ....     ``-op identity (= -op del-v 0)``
 
@@ -990,12 +990,12 @@ OPTIONS
             Permute les numéros de sommets. Les numéros de sommets
             demeurent dans [0, n[ où n est le nombre de sommets du graphe.
 
-            En mode non [[``-fast``]], certains graphes sont optimisés
-            pour être parcourus dans l'ordre. Par conséquent,
-            l'utilisation de cette option peut ralentir la génération
-            du graphe d'un facteur allant jusqu'à 2×log(n) où n est le
-            nombre de sommets. Utiliser ``[[-store]] -fast`` permet
-            d'éviter ce ralentissement.
+            En mode de génération par matrice, certains graphes sont
+            optimisés pour être parcourus dans l'ordre. Par conséquent,
+            l'utilisation de cette option peut ralentir la génération du
+            graphe d'un facteur allant jusqu'à 2×log(n) où n est le nombre
+            de sommets. Utiliser ``[[-store]] [[-fast]]`` sur l'opérande
+            permet d'éviter ce problème.
 
 ....     ``-op redirect <p>``
 
@@ -1261,10 +1261,17 @@ OPTIONS
 
             Affiche quelques caractéristiques du graphe, après avoir
             effectué un tri puis un parcours de sa liste d'adjacence.
-            Indique, par exemple, si le graphe est orienté, s'il contient
-            des boucles, des multi-arêtes, etc. Le graphe lui-même n'est
-            pas affiché. Indique aussi l'occupation mémoire du graphe, le
-            temps de génération ou de chargement et le temps de parcours.
+            Indique :
+            • l'identification du graphe (noms de graphes et
+              d'opérations impliqués avec graines) et ses fonctionnalités
+              (matrice d'adjacence, arêtes, liste d'adjacence pour
+              [[``-fast``]] ; noms pour ``[[-label]] 1``) ;
+            • si le graphe est orienté, s'il contient des boucles, des
+              multi-arêtes, etc. ;
+            • l'occupation mémoire du graphe, le temps de génération ou de
+              chargement et le temps de parcours.
+
+            Le graphe lui-même n'est pas affiché.
 
 ....     ``-check bfs <s>``
 

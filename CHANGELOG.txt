@@ -615,3 +615,10 @@ HISTORIQUE
         ne requièrent plus que le graphe soit stocké en mémoire.
       • Correction du calcul de ``[[-norm]] hyper`` et de ''gabriel''.
       • Nouvelle option ``-norm Lp p``.
+
+   v6.2, XXX 2024 :
+      • Le mode [[``-fast``]] ne stocke plus le graphe en mémoire.
+      • Suppression d'``-output-union-d``, qui ne présente plus
+        d'intérêt par rapport à [[``-op union-d -fast``]].
+      • [[``-check info``]] affiche les fonctionnalités offertes par
+        le graphe.

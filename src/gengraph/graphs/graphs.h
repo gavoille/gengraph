@@ -65,11 +65,12 @@
   Les différentes fonctionnalités sont (pour Q->code) :
 
     QUERY_INIT : détermine Q->n, initialise la fonction
-    QUERY_END : termine la fonction
+    QUERY_REINIT : réinitialise QUERY_EDGE
     QUERY_ADJ : détermine Q->a en fonction de Q->i, Q->j et des paramètres
     QUERY_EDGE : fournit l'arête suivante
     QUERY_LIST : détermine la liste des voisins de Q->i
     QUERY_NAME : détermine Q->name, le nom du sommet Q->i
+    QUERY_END : termine la fonction
 
   Certaines fonctions d'adjacence supposent Q->i < Q->j.
   Cela signifie que le résultat peut ne pas être correct, voire produire

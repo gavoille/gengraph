@@ -692,7 +692,7 @@ int biggs(query* Q)
   case QUERY_INIT:
     RET_n(6*n);
 
-  case QUERY_ADJ:;
+  case QUERY_ADJ:{
     int const
       x=Q->i/n, // numéro d'intervalle pour i
       y=Q->j/n; // numéro d'intervalle pour j
@@ -707,6 +707,7 @@ int biggs(query* Q)
     // même intervalle
     int const c=(x<4)? 1<<x : 0; // c=0,1,2,4,8
     RET_a( (((Q->i+c)%n)==Q->j%n) || (((Q->j+c)%n)==Q->i%n) );
+  }
   }
 
   return 1;
@@ -815,6 +816,7 @@ int interval(query* Q)
   }
 
   case QUERY_ADJ:{
+    if(Q->i==Q->j) RET_a(false);
     couple *I=Q->data;
     RET_a(
       ((I[Q->i].i<=I[Q->j].i)&&(I[Q->j].i<=I[Q->i].j)) ||
@@ -835,6 +837,7 @@ int circle(query* Q)
 */
 {
   if(Q->code==QUERY_ADJ){
+    if(Q->i==Q->j) RET_a(false);
     couple *I=Q->data;
     RET_a(
       ((I[Q->i].i<=I[Q->j].i)&&(I[Q->j].j<=I[Q->i].j)) ||
