@@ -58,6 +58,11 @@ int op_transpose(query * Q)
       Q->i = Q->j = -1;
     }
     return 0;
+
+  case QUERY_REINIT:
+  case QUERY_END:
+    QueryEdgeReinit(Q->data);
+    break;
   }
 
   return opaux_unary_samev(Q);

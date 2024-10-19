@@ -54,7 +54,8 @@ check_info CHECK = { .hash = H_PRIME };
 
 void Check(query* Q)
 {
-  Q->G = GenQueryGraph(Q);
+  InitQuery(Q);
+  Q->G = GenQueryGraphNoInitEnd(Q);
   if (FORMAT.header) Header(stdout, Q, HEADER_BASE, "//");
 
   switch(CHECK.mode){
@@ -357,12 +358,20 @@ void Check(query* Q)
 
   case CHECK_INFO:{
     printf("- command: %s\n",GetInvocationCmd().s);
-    printf("- seed: %'" PRIu64 "\n",Q->seed);
+    printf("- identification: "); PrintSeeds(Q, stdout); printf("\n");
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
     graph_info info=GraphMainInfo(Q->G);
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));
     if(Q->G->n>0){
       cstring oldLoc=setlocale(LC_NUMERIC, "");
+      printf("- features:");
+      QueryCall(Q, REINIT);
+      Q->i = Q->j = 0;
+      if (QueryCall(Q, ADJ) == 0) printf(" adj");
+      if (QueryCall(Q, EDGE) == 0) printf(" edge");
+      if (QueryCall(Q, LIST) == 0) { free(Q->L); printf(" list"); }
+      if (QueryCall(Q, NAME) == 0) printf(" name");
+      printf("\n");
       printf("- simple and undirected: %s\n",info.simpleUndir?"yes":"no");
       printf("- geometric (X,Y positions): %s\n",Q->G->pos!=NULL?"yes":"no");
       printf("- edge-weights: %s\n",Q->G->W?"yes":"no");
@@ -507,6 +516,7 @@ void Check(query* Q)
   default: assert(false);
   }
 
+  QueryCall(Q, END);
   free_query(Q);
 
   free(CHECK.param.i);

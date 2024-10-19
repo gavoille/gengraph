@@ -85,6 +85,11 @@ bool QueryEdge(query * Q, query_edge_data * data)
 
   La fonction renvoie vrai tant qu'une arête est trouvée, faux lorsqu'il
   n'y en a plus.
+
+  Cette fonction risque de laisser un résidu (data->L) si elle n'est
+  pas appelée jusqu'au bout. Dans le cas par exemple d'une opération
+  utilisant QueryEdge(), il faut appeler QueryEdgeReinit(data) dans son
+  cas QUERY_END pour être sûr que ce résidu sera éliminé.
 */
 {
   switch (data->mode) {
@@ -146,6 +151,7 @@ bool QueryEdge(query * Q, query_edge_data * data)
     free(data->L);
     ++data->i;
     if (data->i >= Q->n) {
+      data->L = NULL;
       return false;
     }
     Q->i = data->i;
@@ -157,6 +163,13 @@ bool QueryEdge(query * Q, query_edge_data * data)
   }
 
   return false;
+}
+
+void QueryEdgeReinit(query_edge_data * data)
+/* Désalloue et réinitialise les données pour QueryEdge(). */
+{
+  free(data->L);
+  *data = (query_edge_data){};
 }
 
 void QueryList(query * Q, int i)
@@ -186,7 +199,7 @@ void QueryList(query * Q, int i)
 }
 
 
-graph * GenQueryGraph(query * Q)
+graph * GenQueryGraphNoInitEnd(query * Q)
 /*
   Génère et renvoie le graphe correspondant à une requête,
   en utilisant ou non le mode -fast comme spécifié dans la requête.
@@ -194,14 +207,8 @@ graph * GenQueryGraph(query * Q)
   Dans le cas où le mode -fast est utilisé, le graphe est laissé dans
   Q->G. Il est donc nécessaire de mettre Q->G à NULL avant d'utiliser
   free_query(Q) si on veut garder le graphe.
-
-  Cette fonction n'appelle pas elle-même free_query(Q). Néanmoins,
-  après son exécution, la requête est de toute façon à nettoyer par
-  un appel à free_query(Q).
 */
 {
-  InitQuery(Q);
-
   graph * G = new_graph(Q->n);
   G->sym = false;
   DegreesZero(G);
@@ -237,8 +244,22 @@ graph * GenQueryGraph(query * Q)
 
   if (!Q->directed) MakeGraphSym(G); // nécessaire pour certains algorithmes et opérations
 
-  QueryCall(Q, END); // effectue les désallocations spécifiques
+  return G;
+}
 
+graph * GenQueryGraph(query * Q)
+/*
+  Comme GenQueryGraph(Q), mais se préoccupe en plus d'initialiser
+  et de terminer la requête.
+
+  Cette fonction n'appelle pas elle-même free_query(Q). Néanmoins,
+  après son exécution, la requête est de toute façon à nettoyer par
+  un appel à free_query(Q).
+*/
+{
+  InitQuery(Q);
+  graph * G = GenQueryGraphNoInitEnd(Q);
+  QueryCall(Q, END); // effectue les désallocations spécifiques
   return G;
 }
 
@@ -254,8 +275,8 @@ void MakeQueryLoaded(query * Q)
   Q->G = NULL;
 
   query * Q2 = new_query();
-  Q2->gName = Q->gName;
-  Q2->gType = Q->gType;
+  Q2->gName = "stored";
+  Q2->gType = "";
   Q2->seed = Q->seed;
   Q2->inheritedSeed = false;
   Q2->rng = Q->rng;

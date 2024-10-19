@@ -98,10 +98,11 @@ void Header(FILE * file, query * Q, int flags, cstring pref)
   // affichage de la date, nom du graphe, ligne de commande et de n
   if (flags & HEADER_BASE) {
     fprintf(file, "%s\n", pref);
-    fprintf(file, "%s %s - seeds=", pref, CurDateTimeStr());
+    fprintf(file, "%s %s\n", pref, CurDateTimeStr());
+    fprintf(file, "%s %s\n", pref, GetInvocationCmd().s);
+    fprintf(file, "%s identification: ", pref);
     PrintSeeds(Q, file);
     fprintf(file, "\n");
-    fprintf(file, "%s %s\n", pref, GetInvocationCmd().s);
     fprintf(file, "%s n=%d", pref, Q->n);
   }
 

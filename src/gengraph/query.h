@@ -71,14 +71,15 @@ enum {
 
 // Codes de requête donnés aux fonctions d'adjacence ainsi qu'à Out()
 enum {
-  QUERY_INIT,  // résultat dans ->n, initialise la fonction
-  QUERY_END,   // termine la fonction
+  QUERY_INIT,   // résultat dans ->n, initialise la fonction
+  QUERY_END,    // termine la fonction
+  QUERY_REINIT, // réinitialise (pour QUERY_EDGE)
 
-  QUERY_ADJ,   // résultat dans ->a
-  QUERY_EDGE,  // résultat dans ->i et ->j
-  QUERY_LIST,  // résultat dans ->L et ->d
+  QUERY_ADJ,    // résultat dans ->a
+  QUERY_EDGE,   // résultat dans ->i et ->j
+  QUERY_LIST,   // résultat dans ->L et ->d
 
-  QUERY_NAME,  // résultat dans ->name
+  QUERY_NAME,   // résultat dans ->name
 };
 
 /*
@@ -121,8 +122,10 @@ void free_query(query * Q);
 
 void InitQuery(query * Q);
 bool QueryEdge(query * Q, query_edge_data * data);
+void QueryEdgeReinit(query_edge_data * data);
 void QueryList(query * Q, int i);
 
+graph * GenQueryGraphNoInitEnd(query * Q);
 graph * GenQueryGraph(query * Q);
 void MakeQueryLoaded(query * Q);
 

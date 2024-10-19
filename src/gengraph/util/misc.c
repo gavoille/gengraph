@@ -128,7 +128,7 @@ cstring CurDateTimeStr(void)
 */
 {
   static char date[32];
-  strftime(date, ARRAY_SIZE(date), "%d/%m/%Y - %Hh%M'%S", localtime((time_t[]){ time(NULL) }));
+  strftime(date, ARRAY_SIZE(date), "%d/%m/%Y - %H:%M:%S", localtime((time_t[]){ time(NULL) }));
   date[ARRAY_SIZE(date) - 1] = '\0';
   return date;
 }

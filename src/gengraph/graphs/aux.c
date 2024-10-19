@@ -1,6 +1,5 @@
 #include "common.h"
 #include "../xy.h"
-#include "../algos/algos.h"
 
 
 extern inline struct rep_optim * new_rep(int n, int k);
@@ -16,6 +15,10 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
 */
 {
   switch (Q->code) {
+  case QUERY_REINIT:
+    optim->i = 0;
+    optim->a = -1;
+    return 0;
 
   case QUERY_ADJ: {
     /*
@@ -95,9 +98,12 @@ int opaux(query * Q)
     }
     return 0;
 
+  case QUERY_REINIT:
   case QUERY_END:
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      QueryCall(Q->param.Q[Qnum], END);
+      query * subQ = Q->param.Q[Qnum];
+      subQ->code = Q->code;
+      subQ->adj(subQ);
     }
     return 0;
   }
@@ -132,6 +138,7 @@ int opaux_unary_samev(query * Q)
     }
     break;
 
+  case QUERY_REINIT:
   case QUERY_END:
     return opaux(Q);
   }
