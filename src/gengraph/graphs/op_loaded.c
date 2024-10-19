@@ -2,21 +2,6 @@
 #include "../algos/algos.h"
 
 
-int op_simplify(query * Q)
-{
-  if (Q->code == QUERY_INIT) {
-    opaux_nomatrix_init(Q);
-
-    query * subQ = Q->param.Q[0];
-    Q->G = SimplifiedGraph(subQ->G, true);
-
-    free_graph(subQ->G), subQ->G = NULL;
-  }
-
-  return loaded(Q);
-}
-
-
 int op_subdiv(query * Q)
 {
   if (Q->code == QUERY_INIT) {

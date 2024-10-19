@@ -52,8 +52,6 @@ void MakeGraphSym(graph * G);
 
 graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
 
-graph* SimplifiedGraph(graph* G, bool keepLoops);
-
 graph* MainCC(graph const* G);
 
 graph* Subdivision(graph* H, int n, int mode);

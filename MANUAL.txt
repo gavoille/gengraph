@@ -1060,8 +1060,8 @@ OPTIONS
 
             Simplifie le graphe : fusionne les arêtes parallèles (arêtes
             reliant le même couple de sommets). Aussi, les arêtes sont
-            triées. Cependant, les boucles sont conservées (utiliser
-            [[``-op noloop``]] pour s'en débarrasser).
+            triées. Cependant, les boucles sont conservées ; utiliser
+            [[``-op noloop``]] pour s'en débarrasser.
 
             Bien entendu, cet algorithme n'a pas d'intérêt avec le mode
             de génération par matrice qui est le mode par défaut (voir
@@ -1071,8 +1071,6 @@ OPTIONS
 
             Le procédé consiste à parcourir la liste d'adjacence triée du
             graphe.
-
-            Cette opération stocke le graphe opérande pour s'exécuter.
 
 ....     ``-op subdiv <n>``
 

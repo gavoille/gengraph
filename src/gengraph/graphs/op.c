@@ -1,4 +1,5 @@
 #include "common.h"
+#include "../util/sort.h"
 
 
 int op_not_wl(query * Q)
@@ -73,6 +74,33 @@ int op_noloop(query * Q)
     REALLOC(Q->L, Q->d);
     return 0;
   }
+  }
+
+  return opaux_unary_samev(Q);
+}
+
+
+int op_simplify(query * Q)
+{
+  if (Q->code == QUERY_LIST) {
+    query * subQ = Q->param.Q[0];
+    QueryList(subQ, Q->i);
+    if (subQ->d == 0) {
+      Q->L = NULL;
+      Q->d = 0;
+    } else {
+      SortIfNeeded(subQ->L, subQ->d, sizeof(*subQ->L), (fcmp_t)&fcmp_int);
+      ALLOC(Q->L, subQ->d);
+      Q->L[0] = subQ->L[0];
+      Q->d = 1;
+      for (int subA = 1; subA < subQ->d; ++subA) {
+        if (subQ->L[subA] != subQ->L[subA - 1]) {
+          Q->L[Q->d] = subQ->L[subA];
+          ++Q->d;
+        }
+      }
+    }
+    return 0;
   }
 
   return opaux_unary_samev(Q);

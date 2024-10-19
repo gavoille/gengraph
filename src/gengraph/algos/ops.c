@@ -239,26 +239,6 @@ graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags)
 }
 
 
-graph* SimplifiedGraph(graph* G, bool keepLoops)
-/* Trie G et renvoie sa forme simplifiée, en supprimant ou non les boucles. */
-{
-  SortGraphIfNeeded(G);
-  graph* H=new_subgraph(G);
-  for(int u=0;u<G->n;u++){
-    int d=G->d[u];
-    for(int i=0;i<d;i++){
-      int v=G->L[u][i];
-      if((i==0 || v!=G->L[u][i-1])&& // pas d'arc parallèle
-          (u!=v || keepLoops)){ // pas de boucle, ou alors les boucles sont autorisées
-        AddArc(H, u, v);
-      }
-    }
-  }
-  GraphRealloc(H, H->d);
-  return H;
-}
-
-
 graph* MainCC(graph const* G)
 /* Renvoie la composante connexe principale de G. */
 {
