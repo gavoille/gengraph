@@ -1,10 +1,17 @@
 #include "common.h"
 #include "../util/misc.h"
+#include "../util/sort.h"
 #include "../util/query.h"
 
 
 int op_star(query * Q)
 {
+  struct link { int parent, child; }; // un parent et son enfant
+  struct optim {
+    int * parents; // pour chaque sommet i+subQ->n, son parent
+    struct link * children; // la liste des liens ordonnée par parents
+  };
+
   query * subQ = Q->param.Q[0];
   int n = Q->param.i[0];
 
@@ -16,66 +23,75 @@ int op_star(query * Q)
     } else {
       Q->n = subQ->n + n;
       NALLOC(int, parents, n);
+      NALLOC(struct link, children, n);
       for (int i = 0; i < n; ++i) {
         parents[i] = randomu_r(&Q->rng, subQ->n);
+        children[i] = (struct link){ parents[i], subQ->n + i };
       }
-      Q->data = parents;
+      QSORT(children, n, fcmp_int);
+      INIT_OPTIM(.parents = parents, .children = children);
     }
     return 0;
 
   case QUERY_ADJ: {
-    int * parents = Q->data;
     if (Q->i < subQ->n && Q->j < subQ->n) {
       RET_a(QueryAdj(subQ, Q->i, Q->j));
     } else if (Q->i >= subQ->n) {
       RET_a(false);
     } else {
+      struct optim * optim = Q->data;
       RET_a(n <= 0 ? (Q->j - subQ->n) / -n == Q->i :
-          parents[Q->j - subQ->n] == Q->i);
+          optim->parents[Q->j - subQ->n] == Q->i);
     }
   }
 
-  /*case QUERY_GRAPH:
-    if (opaux(Q) != 0) return 1;
-    Q->G = new_graph(Q->n);
-    Q->G->sym = false;
-    for (int i = 0; i < subQ->n; ++i) {
-      Q->G->d[i] = subQ->G->d[i];
-    }
-    if (n <= 0) {
-      for (int i = 0; i < subQ->n; ++i) {
-        Q->G->d[i] += -n;
-      }
-    } else {
-      int * parents = Q->data;
-      for (int i = 0; i < n; ++i) {
-        ++Q->G->d[parents[i]];
-      }
-    }
-    for (int i = 0; i < subQ->n; ++i) {
-      ALLOC(Q->G->L[i], Q->G->d[i]);
-      memcpy(Q->G->L[i], subQ->G->L[i], subQ->G->d[i] * sizeof(*Q->G->L[i]));
-    }
-    if (n <= 0) {
-      for (int i = 0; i < subQ->n; ++i) {
-        for (int count = 0; count < -n; ++count) {
-          Q->G->L[i][subQ->G->d[i] + count] = subQ->n + i * -n + count;
+  case QUERY_LIST: {
+    struct optim * optim = Q->data;
+    if (Q->i < subQ->n) {
+      QueryList(subQ, Q->i);
+      Q->L = subQ->L;
+      Q->d = subQ->d;
+      if (n <= 0) {
+        Q->d -= n;
+        REALLOC(Q->L, Q->d);
+        for (int j = 0; j < -n; ++j) {
+          Q->L[subQ->n + j] = subQ->n + Q->i * subQ->n + j;
+        }
+      } else {
+        struct link * child = BSEARCH(&Q->i, optim->children, n, fcmp_int);
+        if (child != NULL) {
+          struct link * childBegin = child, * childEnd = child;
+          while (childBegin >= optim->children && childBegin->parent == Q->i) {
+            --childBegin;
+          }
+          ++childBegin;
+          while (childEnd < optim->children + n && childEnd->parent == Q->i) {
+            ++childEnd;
+          }
+          int nbChildren = childEnd - childBegin;
+          Q->d += nbChildren;
+          REALLOC(Q->L, Q->d);
+          child = childBegin;
+          for (int j = 0; j < nbChildren; ++j) {
+            Q->L[subQ->d + j] = child->child;
+            ++child;
+          }
         }
       }
+    } else if (Q->directed) {
+      Q->L = NULL;
+      Q->d = 0;
     } else {
-      int * parents = Q->data;
-      NALLOC(int, d, subQ->n);
-      memcpy(d, subQ->G->d, subQ->n * sizeof(*d));
-      for (int i = 0; i < n; ++i) {
-        int parent = parents[i];
-        Q->G->L[parent][d[parent]] = subQ->n + i;
-        ++d[parent];
+      ALLOC(Q->L, 1);
+      Q->d = 1;
+      if (n <= 0) {
+        Q->L[0] = (Q->i - subQ->n) / -n;
+      } else {
+        Q->L[0] = optim->parents[Q->i - subQ->n];
       }
-      free(d);
     }
-    memset(Q->G->d + subQ->n, 0, (Q->n - subQ->n) * sizeof(*Q->G->d));
-    free_graph(subQ->G), subQ->G = NULL;
-    return 0;*/
+    return 0;
+  }
 
   case QUERY_NAME:
     if (Q->i < subQ->n) {
@@ -89,7 +105,12 @@ int op_star(query * Q)
     }
 
   case QUERY_END:
-    return opaux(Q);
+    if (n > 0) {
+      struct optim * optim = Q->data;
+      free(optim->parents);
+      free(optim->children);
+      return opaux(Q);
+    }
   }
 
   return 1;

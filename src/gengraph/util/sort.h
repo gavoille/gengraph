@@ -74,7 +74,7 @@ bool SortIfNeeded(void * T, size_t n, size_t w, fcmp_t fcmp);
 // Appel de qsort, qsort2 et bsearch avec la bonne taille d'élément
 #define QSORT(T, n, f) qsort(T,n,sizeof(*(T)),(fcmp_t)(f))
 #define QSORT2(T1, T2, n, f) qsort2(T1,sizeof(*(T1)),T2,sizeof(*(T2)),n,(fcmp_t)(f))
-#define BSEARCH(v, T, n, f) bsearch(v,T,n,sizeof(*(v)),(fcmp_t)(f))
+#define BSEARCH(v, T, n, f) bsearch(v,T,n,sizeof(*(T)),(fcmp_t)(f))
 
 
 int GetIndexLinear(int u, int const* T, int n);
