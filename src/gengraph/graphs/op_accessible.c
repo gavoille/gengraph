@@ -71,6 +71,10 @@ int op_accessible(query * Q)
 
 int op_maincc(query * Q)
 {
+  struct optim {
+    int * vMap, * vMapInv; // correspondance entre un sommet de l'opération et un sommet
+  };                       // du graphe opérande, dans un sens et dans l'autre
+
   query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
@@ -80,25 +84,11 @@ int op_maincc(query * Q)
     int * ufParent = ufData,
       * ufHeight = ufData + subQ->n;
     for (int u = 0; u < subQ->n; ++u) ufParent[u] = u;
-    int * vMap;
-    if (Q->genMode == GENMODE_FAST) {
-      if (opaux_graph(Q) != 0) return 1;
-      for (int i = 0; i < subQ->n; ++i) {
-        for (int a = 0; a < subQ->G->d[i]; ++a) {
-          int pi = UF_Find(i, ufParent), pj = UF_Find(subQ->G->L[i][a], ufParent);
-          if (pi != pj) {
-            UF_Union(pi, pj, ufParent, ufHeight);
-          }
-        }
-      }
-    } else {
-      for (int i = 0; i < subQ->n; ++i) {
-        for (int j = Q->directed ? 0 : i + 1; j < subQ->n; ++j) {
-          int pi = UF_Find(i, ufParent), pj = UF_Find(j, ufParent);
-          if (pi != pj && QueryAdj(subQ, i, j)) {
-            UF_Union(pi, pj, ufParent, ufHeight);
-          }
-        }
+    query_edge_data qe_data = {};
+    while (QueryEdge(subQ, &qe_data)) {
+      int pi = UF_Find(subQ->i, ufParent), pj = UF_Find(subQ->j, ufParent);
+      if (pi != pj) {
+        UF_Union(pi, pj, ufParent, ufHeight);
       }
     }
     int * ccSize = ufHeight;
@@ -113,11 +103,13 @@ int op_maincc(query * Q)
         ccNum = pi;
       }
     }
-    ALLOC(vMap, Q->n);
+    NALLOC(int, vMap, Q->n);
+    NALLOC(int, vMapInv, subQ->n);
     int u = 0;
     for (int i = 0; i < subQ->n; ++i) {
       if (UF_Find(i, ufParent) == ccNum) {
         vMap[u] = i;
+        vMapInv[i] = u;
         ++u;
       }
     }
@@ -126,23 +118,37 @@ int op_maincc(query * Q)
       Q->G = ExtractSubgraph(subQ->G, vMap, Q->n, 0);
       free_graph(subQ->G), subQ->G = NULL;
     }
-    Q->data = vMap;
+    INIT_OPTIM(.vMap = vMap, .vMapInv = vMapInv);
     return 0;
   }
 
   case QUERY_ADJ: {
-    int * vMap = Q->data;
-    RET_a(QueryAdj(subQ, vMap[Q->i], vMap[Q->j]));
+    struct optim * optim = Q->data;
+    RET_a(QueryAdj(subQ, optim->vMap[Q->i], optim->vMap[Q->j]));
   }
 
-  case QUERY_LIST:
-    return loaded(Q);
+  case QUERY_LIST: {
+    struct optim * optim = Q->data;
+    QueryList(subQ, optim->vMap[Q->i]);
+    Q->L = subQ->L;
+    Q->d = subQ->d;
+    for (int i = 0; i < Q->d; ++i) {
+      Q->L[i] = optim->vMapInv[Q->L[i]];
+    }
+    return 0;
+  }
 
-  case QUERY_NAME:
-    return NameOrNumber(Q->name, subQ, ((int *)Q->data)[Q->i]);
+  case QUERY_NAME: {
+    struct optim * optim = Q->data;
+    return NameOrNumber(Q->name, subQ, optim->vMap[Q->i]);
+  }
 
-  case QUERY_END:
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    free(optim->vMap);
+    free(optim->vMapInv);
     return opaux(Q);
+  }
   }
 
   return 1;

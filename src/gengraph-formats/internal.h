@@ -45,7 +45,7 @@ void OutList(FILE * file, query * Q);
 void OutMatrix(FILE * file, query * Q, bool smatrix);
 void OutXY(FILE * file, query * Q);
 
-void OutDotInit(FILE * file, query * Q);
+FILE * OutDotInit(FILE * file, query * Q);
 void OutDotEnd(FILE * file, query * Q);
 
 void OutHtmlInit(FILE * file, query * Q);

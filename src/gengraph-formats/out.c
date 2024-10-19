@@ -68,7 +68,7 @@ static void OutputQuery(FILE * file, query * Q)
     break;
 
   case GG_F_DOT:
-    OutDotInit(file, Q);
+    file = OutDotInit(file, Q);
     OUT.termS = ";";
     OUT.edgeS = Q->directed ? "->" : "--";
     ALLOC0(OUT.d, Q->n);
@@ -150,7 +150,7 @@ static void OutputWrapper(cstring filename, void (* outFunc)(FILE * file, void *
   }
   outFunc(file, arg);
   if (file != stdout && (FORMAT.format != GG_F_DOT || VIEW.dot.format == NULL)) {
-    fclose(file);
+    fclose(file); // dans le cas de -format dot-<type>, le fichier n'est pas fermé ici
   }
   FORMAT.format = prevFormat;
 }

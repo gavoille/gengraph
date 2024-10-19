@@ -35,7 +35,7 @@ static struct pipe_info { // pour réinitialiser la sortie standard après mise 
   cstring program;
 } pipeInfo;
 
-static void PipeDot(FILE * * filePtr)
+static FILE * PipeDot(FILE * file)
 /*
   Redirige la sortie vers dot pour l'option "-format dot-<type>".
   Utilise la commande : dot.
@@ -51,22 +51,23 @@ static void PipeDot(FILE * * filePtr)
     FatalError(GGERR_CANNOT_FORK_PROCESS, "dot");
   } else if (childPid > 0) {
     // processus père
-    fclose(*filePtr);
-    *filePtr = fdopen(pipeFd[1], "wb");
+    fclose(file);
+    file = fdopen(pipeFd[1], "wb");
     close(pipeFd[0]);
     pipeInfo = (struct pipe_info){ childPid, "dot" };
   } else {
     // processus fils
     dup2(pipeFd[0], STDIN_FILENO);
-    dup2(fileno(*filePtr), STDOUT_FILENO);
+    dup2(fileno(file), STDOUT_FILENO);
     close(pipeFd[0]);
     close(pipeFd[1]);
-    fclose(*filePtr);
+    fclose(file);
     execlp("dot", "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL);
     execl("dot", "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL);
     // si on arrive ici, c'est que dot n'a pas pu être exécuté
     FatalError(GGERR_CANNOT_LAUNCH_PROGRAM, "dot");
   }
+  return file;
 }
 
 static void ClosePipe(FILE * file)
@@ -79,10 +80,10 @@ static void ClosePipe(FILE * file)
 }
 
 
-void OutDotInit(FILE * file, query * Q)
+FILE * OutDotInit(FILE * file, query * Q)
 /* Début de la sortie du format DOT. */
 {
-  if (VIEW.dot.format!=NULL) PipeDot(&file);
+  if (VIEW.dot.format!=NULL) file = PipeDot(file);
   if(FORMAT.header) Header(file,Q,HEADER_BASE,"//");
   fprintf(file, "%sgraph {\n",(Q->directed)?"di":"");
   if(VIEW.caption!=NULL){
@@ -106,7 +107,7 @@ void OutDotInit(FILE * file, query * Q)
   if(COLOR.list){
     fprintf(file, "\tgraph [layout=nop, splines=line];\n");
     fprintf(file, "\tnode [height=1.0, width=0.4, style=filled, shape=rectangle];\n");
-    return;
+    return file;
   }
   if(usePos){
     rectangle bbox=Q->xy->bbox;
@@ -165,6 +166,7 @@ void OutDotInit(FILE * file, query * Q)
   if(VIEW.dot.dirtype) fprintf(file, "\tedge [dir=%s];\n",VIEW.dot.dirtype);
   if(VIEW.dot.attr) fprintf(file, "\n// -dot attr\n%s\n\n",VIEW.dot.attr);
   fprintf(file, "\n");
+  return file;
 }
 
 
