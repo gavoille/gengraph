@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <office:document xmlns:css3t="http://www.w3.org/TR/css3-text/" xmlns:grddl="http://www.w3.org/2003/g/data-view#" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xforms="http://www.w3.org/2002/xforms" xmlns:dom="http://www.w3.org/2001/xml-events" xmlns:script="urn:oasis:names:tc:opendocument:xmlns:script:1.0" xmlns:form="urn:oasis:names:tc:opendocument:xmlns:form:1.0" xmlns:math="http://www.w3.org/1998/Math/MathML" xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:ooo="http://openoffice.org/2004/office" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0" xmlns:ooow="http://openoffice.org/2004/writer" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:drawooo="http://openoffice.org/2010/draw" xmlns:oooc="http://openoffice.org/2004/calc" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:calcext="urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" xmlns:tableooo="http://openoffice.org/2009/table" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:dr3d="urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0" xmlns:rpt="http://openoffice.org/2005/report" xmlns:formx="urn:openoffice:names:experimental:ooxml-odf-interop:xmlns:form:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0" xmlns:officeooo="http://openoffice.org/2009/office" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:field="urn:openoffice:names:experimental:ooo-ms-interop:xmlns:field:1.0" xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:loext="urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
- <office:meta><meta:creation-date>2024-06-20T14:07:19.385923681</meta:creation-date><dc:date>2024-07-11T21:06:39.040336320</dc:date><meta:editing-duration>PT4H36M31S</meta:editing-duration><meta:editing-cycles>20</meta:editing-cycles><meta:generator>LibreOffice/7.6.7.2$Linux_X86_64 LibreOffice_project/60$Build-2</meta:generator><dc:title>PdP : GenGraph</dc:title><dc:creator>Sylvain Chiron</dc:creator><meta:document-statistic meta:table-count="0" meta:image-count="1" meta:object-count="0" meta:page-count="1" meta:paragraph-count="20" meta:word-count="288" meta:character-count="1820" meta:non-whitespace-character-count="1557"/></office:meta>
+ <office:meta><meta:creation-date>2024-06-20T14:07:19.385923681</meta:creation-date><dc:date>2024-10-19T14:58:40.338615331</dc:date><meta:editing-duration>PT4H55M54S</meta:editing-duration><meta:editing-cycles>26</meta:editing-cycles><meta:generator>LibreOffice/24.2.6.2$Linux_X86_64 LibreOffice_project/420$Build-2</meta:generator><dc:title>PdP : GenGraph</dc:title><dc:creator>Sylvain Chiron</dc:creator><meta:document-statistic meta:table-count="0" meta:image-count="1" meta:object-count="0" meta:page-count="1" meta:paragraph-count="20" meta:word-count="347" meta:character-count="2200" meta:non-whitespace-character-count="1876"/></office:meta>
  <office:settings>
   <config:config-item-set config:name="ooo:view-settings">
-   <config:config-item config:name="ViewAreaTop" config:type="long">0</config:config-item>
+   <config:config-item config:name="ViewAreaTop" config:type="long">8768</config:config-item>
    <config:config-item config:name="ViewAreaLeft" config:type="long">0</config:config-item>
-   <config:config-item config:name="ViewAreaWidth" config:type="long">39557</config:config-item>
-   <config:config-item config:name="ViewAreaHeight" config:type="long">23047</config:config-item>
+   <config:config-item config:name="ViewAreaWidth" config:type="long">36991</config:config-item>
+   <config:config-item config:name="ViewAreaHeight" config:type="long">21936</config:config-item>
    <config:config-item config:name="ShowRedlineChanges" config:type="boolean">true</config:config-item>
    <config:config-item config:name="InBrowseMode" config:type="boolean">false</config:config-item>
    <config:config-item-map-indexed config:name="Views">
     <config:config-item-map-entry>
      <config:config-item config:name="ViewId" config:type="string">view2</config:config-item>
-     <config:config-item config:name="ViewLeft" config:type="long">17055</config:config-item>
-     <config:config-item config:name="ViewTop" config:type="long">2902</config:config-item>
+     <config:config-item config:name="ViewLeft" config:type="long">23442</config:config-item>
+     <config:config-item config:name="ViewTop" config:type="long">27492</config:config-item>
      <config:config-item config:name="VisibleLeft" config:type="long">0</config:config-item>
-     <config:config-item config:name="VisibleTop" config:type="long">0</config:config-item>
-     <config:config-item config:name="VisibleRight" config:type="long">39555</config:config-item>
-     <config:config-item config:name="VisibleBottom" config:type="long">23045</config:config-item>
+     <config:config-item config:name="VisibleTop" config:type="long">8768</config:config-item>
+     <config:config-item config:name="VisibleRight" config:type="long">36989</config:config-item>
+     <config:config-item config:name="VisibleBottom" config:type="long">30702</config:config-item>
      <config:config-item config:name="ZoomType" config:type="short">0</config:config-item>
      <config:config-item config:name="ViewLayoutColumns" config:type="short">1</config:config-item>
      <config:config-item config:name="ViewLayoutBookMode" config:type="boolean">false</config:config-item>
@@ -59,10 +59,12 @@
    <config:config-item config:name="EmbedComplexScriptFonts" config:type="boolean">true</config:config-item>
    <config:config-item config:name="EmbedAsianScriptFonts" config:type="boolean">true</config:config-item>
    <config:config-item config:name="PrintTextPlaceholder" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ApplyTextAttrToEmptyLineAtEndOfParagraph" config:type="boolean">false</config:config-item>
    <config:config-item config:name="EmbedSystemFonts" config:type="boolean">false</config:config-item>
    <config:config-item config:name="EmbedFonts" config:type="boolean">false</config:config-item>
    <config:config-item config:name="DisableOffPagePositioning" config:type="boolean">false</config:config-item>
    <config:config-item config:name="BackgroundParaOverDrawings" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="TabOverflow" config:type="boolean">true</config:config-item>
    <config:config-item config:name="AllowPrintJobCancel" config:type="boolean">true</config:config-item>
    <config:config-item config:name="AddVerticalFrameOffsets" config:type="boolean">false</config:config-item>
    <config:config-item config:name="ProtectBookmarks" config:type="boolean">false</config:config-item>
@@ -71,6 +73,7 @@
    <config:config-item config:name="TableRowKeep" config:type="boolean">false</config:config-item>
    <config:config-item config:name="ApplyParagraphMarkFormatToNumbering" config:type="boolean">false</config:config-item>
    <config:config-item config:name="PrinterIndependentLayout" config:type="string">high-resolution</config:config-item>
+   <config:config-item config:name="JustifyLinesWithShrinking" config:type="boolean">false</config:config-item>
    <config:config-item config:name="RsidRoot" config:type="int">72060</config:config-item>
    <config:config-item config:name="PrintProspect" config:type="boolean">false</config:config-item>
    <config:config-item config:name="CollapseEmptyCellPara" config:type="boolean">true</config:config-item>
@@ -112,6 +115,7 @@
    <config:config-item config:name="IsLabelDocument" config:type="boolean">false</config:config-item>
    <config:config-item config:name="EmbedLatinScriptFonts" config:type="boolean">true</config:config-item>
    <config:config-item config:name="PrinterSetup" config:type="base64Binary"/>
+   <config:config-item config:name="UseVariableWidthNBSP" config:type="boolean">false</config:config-item>
    <config:config-item config:name="EmbedOnlyUsedFonts" config:type="boolean">false</config:config-item>
    <config:config-item config:name="ApplyUserData" config:type="boolean">true</config:config-item>
    <config:config-item config:name="AddParaTableSpacingAtStart" config:type="boolean">true</config:config-item>
@@ -125,6 +129,7 @@
    <config:config-item config:name="ConsiderTextWrapOnObjPos" config:type="boolean">false</config:config-item>
    <config:config-item config:name="StylesNoDefault" config:type="boolean">false</config:config-item>
    <config:config-item config:name="IgnoreFirstLineIndentInNumbering" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="NoGapAfterNoteNumber" config:type="boolean">false</config:config-item>
    <config:config-item config:name="EmptyDbFieldHidesPara" config:type="boolean">true</config:config-item>
    <config:config-item config:name="DoNotResetParaAttrsForNumFont" config:type="boolean">false</config:config-item>
    <config:config-item config:name="IgnoreTabsAndBlanksForLineCalculation" config:type="boolean">false</config:config-item>
@@ -133,13 +138,11 @@
    <config:config-item config:name="UseOldPrinterMetrics" config:type="boolean">false</config:config-item>
    <config:config-item config:name="RedlineProtectionKey" config:type="base64Binary"/>
    <config:config-item config:name="TabsRelativeToIndent" config:type="boolean">true</config:config-item>
-   <config:config-item config:name="Rsid" config:type="int">1693142</config:config-item>
+   <config:config-item config:name="Rsid" config:type="int">1814675</config:config-item>
    <config:config-item config:name="UpdateFromTemplate" config:type="boolean">true</config:config-item>
    <config:config-item config:name="ProtectForm" config:type="boolean">false</config:config-item>
-   <config:config-item config:name="FloattableNomargins" config:type="boolean">false</config:config-item>
    <config:config-item config:name="MsWordCompMinLineHeightByFly" config:type="boolean">false</config:config-item>
    <config:config-item config:name="SmallCapsPercentage66" config:type="boolean">false</config:config-item>
-   <config:config-item config:name="TabOverflow" config:type="boolean">true</config:config-item>
   </config:config-item-set>
  </office:settings>
  <office:scripts>
@@ -163,7 +166,7 @@
  <office:styles>
   <style:default-style style:family="graphic">
    <style:graphic-properties svg:stroke-color="#3465a4" draw:fill-color="#729fcf" fo:wrap-option="no-wrap" draw:shadow-offset-x="0.3cm" draw:shadow-offset-y="0.3cm" draw:start-line-spacing-horizontal="0.283cm" draw:start-line-spacing-vertical="0.283cm" draw:end-line-spacing-horizontal="0.283cm" draw:end-line-spacing-vertical="0.283cm" style:writing-mode="lr-tb" style:flow-with-text="false"/>
-   <style:paragraph-properties style:text-autospace="ideograph-alpha" style:line-break="strict" loext:tab-stop-distance="0cm" style:font-independent-line-spacing="false">
+   <style:paragraph-properties style:text-autospace="ideograph-alpha" style:line-break="strict" loext:tab-stop-distance="0cm" style:writing-mode="lr-tb" style:font-independent-line-spacing="false">
     <style:tab-stops/>
    </style:paragraph-properties>
    <style:text-properties style:use-window-font-color="true" loext:opacity="0%" style:font-name="Liberation Serif" fo:font-size="12pt" fo:language="fr" fo:country="FR" style:letter-kerning="true" style:font-name-asian="Noto Serif CJK SC" style:font-size-asian="10.5pt" style:language-asian="zh" style:country-asian="CN" style:font-name-complex="Noto Sans Devanagari1" style:font-size-complex="12pt" style:language-complex="hi" style:country-complex="IN"/>
@@ -309,34 +312,51 @@
   <style:style style:name="P2" style:family="paragraph" style:parent-style-name="Text_20_body">
    <style:text-properties officeooo:rsid="0002de22" officeooo:paragraph-rsid="0002de22"/>
   </style:style>
-  <style:style style:name="P3" style:family="paragraph" style:parent-style-name="Text_20_body">
-   <style:text-properties officeooo:rsid="0003a072" officeooo:paragraph-rsid="0003a072"/>
-  </style:style>
-  <style:style style:name="P4" style:family="paragraph" style:parent-style-name="Subtitle">
-   <style:text-properties officeooo:rsid="0001197c" officeooo:paragraph-rsid="0001197c"/>
-  </style:style>
-  <style:style style:name="P5" style:family="paragraph" style:parent-style-name="Text_20_body">
-   <style:text-properties officeooo:rsid="0001197c" officeooo:paragraph-rsid="0001197c"/>
-  </style:style>
-  <style:style style:name="P6" style:family="paragraph" style:parent-style-name="Text_20_body">
-   <style:text-properties officeooo:rsid="000401bd" officeooo:paragraph-rsid="000401bd"/>
-  </style:style>
-  <style:style style:name="P7" style:family="paragraph" style:parent-style-name="Text_20_body">
-   <style:text-properties officeooo:rsid="000afd54" officeooo:paragraph-rsid="000afd54"/>
-  </style:style>
-  <style:style style:name="P8" style:family="paragraph" style:parent-style-name="Text_20_body">
-   <style:text-properties officeooo:rsid="000e9167" officeooo:paragraph-rsid="000e9167"/>
-  </style:style>
-  <style:style style:name="P9" style:family="paragraph" style:parent-style-name="List" style:list-style-name="L2"/>
-  <style:style style:name="P10" style:family="paragraph" style:parent-style-name="List" style:list-style-name="L1"/>
-  <style:style style:name="P11" style:family="paragraph" style:parent-style-name="Heading_20_1">
+  <style:style style:name="P3" style:family="paragraph" style:parent-style-name="Heading_20_1">
    <style:text-properties officeooo:rsid="0002de22" officeooo:paragraph-rsid="0002de22"/>
   </style:style>
-  <style:style style:name="P12" style:family="paragraph" style:parent-style-name="Heading_20_1">
+  <style:style style:name="P4" style:family="paragraph" style:parent-style-name="Text_20_body">
    <style:text-properties officeooo:rsid="0003a072" officeooo:paragraph-rsid="0003a072"/>
   </style:style>
-  <style:style style:name="P13" style:family="paragraph" style:parent-style-name="Heading_20_1">
+  <style:style style:name="P5" style:family="paragraph" style:parent-style-name="Heading_20_1">
+   <style:text-properties officeooo:rsid="0003a072" officeooo:paragraph-rsid="0003a072"/>
+  </style:style>
+  <style:style style:name="P6" style:family="paragraph" style:parent-style-name="Subtitle">
+   <style:text-properties officeooo:rsid="0001197c" officeooo:paragraph-rsid="0001197c"/>
+  </style:style>
+  <style:style style:name="P7" style:family="paragraph" style:parent-style-name="Text_20_body">
+   <style:text-properties officeooo:rsid="0001197c" officeooo:paragraph-rsid="0001197c"/>
+  </style:style>
+  <style:style style:name="P8" style:family="paragraph" style:parent-style-name="Text_20_body">
+   <style:text-properties officeooo:rsid="000401bd" officeooo:paragraph-rsid="000401bd"/>
+  </style:style>
+  <style:style style:name="P9" style:family="paragraph" style:parent-style-name="Text_20_body">
+   <style:text-properties officeooo:rsid="000afd54" officeooo:paragraph-rsid="000afd54"/>
+  </style:style>
+  <style:style style:name="P10" style:family="paragraph" style:parent-style-name="Text_20_body">
+   <style:text-properties officeooo:rsid="000e9167" officeooo:paragraph-rsid="000e9167"/>
+  </style:style>
+  <style:style style:name="P11" style:family="paragraph" style:parent-style-name="Heading_20_1">
    <style:text-properties officeooo:paragraph-rsid="0003a072"/>
+  </style:style>
+  <style:style style:name="P12" style:family="paragraph" style:parent-style-name="Heading_20_1">
+   <style:text-properties officeooo:rsid="0002de22" officeooo:paragraph-rsid="0002de22"/>
+  </style:style>
+  <style:style style:name="P13" style:family="paragraph" style:parent-style-name="Heading_20_1">
+   <style:text-properties officeooo:rsid="0003a072" officeooo:paragraph-rsid="0003a072"/>
+  </style:style>
+  <style:style style:name="P14" style:family="paragraph" style:parent-style-name="Heading_20_1">
+   <style:text-properties officeooo:paragraph-rsid="0003a072"/>
+  </style:style>
+  <style:style style:name="P15" style:family="paragraph" style:parent-style-name="Heading_20_1">
+   <style:text-properties officeooo:rsid="001bb093" officeooo:paragraph-rsid="001bb093"/>
+  </style:style>
+  <style:style style:name="P16" style:family="paragraph" style:parent-style-name="List" style:list-style-name="L1"/>
+  <style:style style:name="P17" style:family="paragraph" style:parent-style-name="Text_20_body">
+   <style:text-properties officeooo:rsid="001bb093" officeooo:paragraph-rsid="001bb093"/>
+  </style:style>
+  <style:style style:name="P18" style:family="paragraph" style:parent-style-name="Text_20_body">
+   <style:text-properties officeooo:paragraph-rsid="001bb093"/>
   </style:style>
   <style:style style:name="T1" style:family="text">
    <style:text-properties officeooo:rsid="0002de22"/>
@@ -373,6 +393,9 @@
   </style:style>
   <style:style style:name="T12" style:family="text">
    <style:text-properties officeooo:rsid="0014ffd0"/>
+  </style:style>
+  <style:style style:name="T13" style:family="text">
+   <style:text-properties officeooo:rsid="001bb093"/>
   </style:style>
   <style:style style:name="fr1" style:family="graphic" style:parent-style-name="Frame">
    <style:graphic-properties style:wrap="parallel" style:number-wrapped-paragraphs="no-limit" style:vertical-pos="from-top" style:vertical-rel="paragraph" style:horizontal-pos="from-left" style:horizontal-rel="paragraph" fo:padding="0.15cm" fo:border="none"/>
@@ -508,8 +531,8 @@
     <text:sequence-decl text:display-outline-level="0" text:name="Figure"/>
    </text:sequence-decls>
    <text:p text:style-name="Title">PdP : GenGraph</text:p>
-   <text:p text:style-name="P4">Cyril Gavoille <text:span text:style-name="T10">et Sylvain Chiron</text:span></text:p>
-   <text:p text:style-name="P5"><draw:frame draw:style-name="fr1" draw:name="Cadre1" text:anchor-type="paragraph" svg:x="11.675cm" svg:y="1.633cm" svg:width="5.244cm" draw:z-index="0">
+   <text:p text:style-name="P6">Cyril Gavoille <text:span text:style-name="T10">et Sylvain Chiron</text:span></text:p>
+   <text:p text:style-name="P7"><draw:frame draw:style-name="fr1" draw:name="Cadre1" text:anchor-type="paragraph" svg:x="11.675cm" svg:y="1.633cm" svg:width="5.244cm" draw:z-index="0">
      <draw:text-box fo:min-height="6.558cm">
       <text:p text:style-name="P1"><draw:frame draw:style-name="fr2" draw:name="Image2" text:anchor-type="paragraph" svg:width="4.875cm" svg:height="4.879cm" draw:z-index="1"><draw:image draw:mime-type="image/png">
          <office:binary-data>iVBORw0KGgoAAAANSUhEUgAAAj0AAAJACAYAAABmLdceAAAgAElEQVR42uy9d3Rc93nm/5mO
@@ -5795,34 +5818,28 @@
     </draw:frame>GenGraph est un générateur de graphes en ligne de commande, <text:span text:style-name="T1">écrit en langage C</text:span>. Il reçoit en paramètres le nom d’une classe de graphes adjoint d’arguments, et donne en retour les arêtes correspondantes. Par exemple :</text:p>
    <text:p text:style-name="Preformatted_20_Text">$ gengraph cycle 5</text:p>
    <text:p text:style-name="Preformatted_20_Text">0-1 0-4 1-2-3-4</text:p>
-   <text:p text:style-name="P5">Il accepte de nombreuses options permettant entre autres l’application d’opérations, l’affichage du résultat d’algorithmes, l’application de filtres sur des groupes de graphes, <text:span text:style-name="T6">la génération de positions pour les sommets</text:span> ou encore le rendu avec Graphviz.</text:p>
-   <text:p text:style-name="P7"><text:span text:style-name="T7">Site Internet</text:span> : <text:a xlink:type="simple" xlink:href="https://dept-info.labri.fr/~gavoille" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link">https://dept-info.labri.fr/~gavoille</text:a></text:p>
-   <text:h text:style-name="P11" text:outline-level="1">Tâche <text:span text:style-name="T3">1 : Tests</text:span></text:h>
-   <text:p text:style-name="P2">Au fur et à mesure de ses nombreuses versions, GenGraph a connu des régressions, qui n’ont certainement pas toutes été décelées. Cette tâche consiste à écrire des tests assurant à long terme que les fonctionnalités (principalement les graphes) vont continuer à être <text:span text:style-name="T2">correctement fournies</text:span>, <text:span text:style-name="T2">et à corriger les anomalies rencontrées</text:span>. Elle est à réaliser en utilisant simplement la macro <text:span text:style-name="Source_20_Text">assert</text:span>.</text:p>
-   <text:h text:style-name="P12" text:outline-level="1">Tâche 2 : Algorithmes</text:h>
-   <text:p text:style-name="P3">Des algorithmes bien connus manquent encore à GenGraph, parmi lesquels :</text:p>
+   <text:p text:style-name="P7">Il accepte de nombreuses options permettant entre autres l’application d’opérations, l’affichage du résultat d’algorithmes, l’application de filtres sur des groupes de graphes, <text:span text:style-name="T6">la génération de positions pour les sommets</text:span> ou encore le rendu avec Graphviz.</text:p>
+   <text:p text:style-name="P9"><text:span text:style-name="T7">Site Internet</text:span> : <text:a xlink:type="simple" xlink:href="https://dept-info.labri.fr/~gavoille" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link">https://dept-info.labri.fr/~gavoille</text:a></text:p>
+   <text:h text:style-name="P3" text:outline-level="1">Tâche <text:span text:style-name="T3">1 : Tests</text:span></text:h>
+   <text:p text:style-name="P2">Au fur et à mesure de ses nombreuses versions, GenGraph a connu des régressions, qui n’ont <text:span text:style-name="T13">probablement</text:span> pas toutes été décelées. Cette tâche consiste à écrire des tests assurant à long terme que les fonctionnalités (principalement les graphes) vont continuer à être <text:span text:style-name="T2">correctement fournies</text:span>, <text:span text:style-name="T2">et à corriger les anomalies rencontrées</text:span>. Elle est à réaliser en utilisant simplement la macro <text:span text:style-name="Source_20_Text">assert</text:span>.</text:p>
+   <text:h text:style-name="P5" text:outline-level="1">Tâche 2 : Algorithmes</text:h>
+   <text:p text:style-name="P4">Des algorithmes bien connus manquent encore à GenGraph, parmi lesquels :</text:p>
    <text:list text:style-name="L1">
     <text:list-item>
-     <text:p text:style-name="P10">A*, généralisation de l’algorithme de Dijkstra ;</text:p>
+     <text:p text:style-name="P16">A*, généralisation de l’algorithme de Dijkstra ;</text:p>
     </text:list-item>
     <text:list-item>
-     <text:p text:style-name="P10">l’intersection et la différence entre graphes<text:span text:style-name="T9"> ;</text:span></text:p>
+     <text:p text:style-name="P16">l’intersection, la différence <text:span text:style-name="T13">et la différence symétrique </text:span>entre graphes<text:span text:style-name="T9"> ;</text:span></text:p>
     </text:list-item>
     <text:list-item>
-     <text:p text:style-name="P10">la permutation de sommets selon un isomorphisme fourni.</text:p>
+     <text:p text:style-name="P16">la permutation de sommets selon un isomorphisme fourni.</text:p>
     </text:list-item>
    </text:list>
-   <text:p text:style-name="P6">Cette tâche consiste à les ajouter à GenGraph.</text:p>
-   <text:h text:style-name="P13" text:outline-level="1"><text:span text:style-name="T3">Tâche 3 : </text:span><text:span text:style-name="T4">Listes d’adjacence</text:span></text:h>
-   <text:p text:style-name="P8">Actuellement, tous les graphes de GenGraph sont capables de fournir des cases de la matrice d’adjacence, et certains peuvent fournir la liste d’adjacence complète. <text:span text:style-name="T4">Cette tâche se divise en deux parties</text:span> :</text:p>
-   <text:list text:style-name="L2">
-    <text:list-item>
-     <text:p text:style-name="P9">adapter la fonctionnalité de liste d’adjacence afin qu’elle renvoie <text:span text:style-name="T12">seulement </text:span>les voisins d’un sommet <text:span text:style-name="T11">donné</text:span> au lieu de la liste complète ;</text:p>
-    </text:list-item>
-    <text:list-item>
-     <text:p text:style-name="P9">ajouter <text:span text:style-name="T8">cette fonctionnalité</text:span> aux nombreu<text:span text:style-name="T8">x graphes</text:span> qui ne l’ont pas encore.</text:p>
-    </text:list-item>
-   </text:list>
+   <text:p text:style-name="P8">Cette tâche consiste à les ajouter à GenGraph.</text:p>
+   <text:h text:style-name="P11" text:outline-level="1"><text:span text:style-name="T3">Tâche 3 : </text:span><text:span text:style-name="T13">Génération rapide</text:span></text:h>
+   <text:p text:style-name="P18"><text:span text:style-name="T13">Le mode de génération par défaut, pris en charge par tous les graphes de GenGraph, est la lecture des cases de la matrice d’adjacence. Certains graphes peuvent cependant générer directement leurs arêtes pour plus de rapidité, voire même une liste d’adjacence. Cette tâche consiste à relever les graphes pouvant bénéficier de tels modes de génération et à les implémenter.</text:span></text:p>
+   <text:h text:style-name="P15" text:outline-level="1">Tâche 4 : Gestion des erreurs</text:h>
+   <text:p text:style-name="P17">GenGraph dispose d’un système de gestion des erreurs très rudimentaire : toute erreur est fatale et cause un arrêt immédiat du programme. Cette tâche consiste à implémenter un système de gestion des exceptions dans GenGraph (à l’aide de <text:span text:style-name="Source_20_Text">setjmp</text:span>), qui permettra de mieux informer sur les erreurs, de tester leur gestion, et peut-être d’éviter qu’elles soient toutes fatales.</text:p>
   </office:text>
  </office:body>
 </office:document>
