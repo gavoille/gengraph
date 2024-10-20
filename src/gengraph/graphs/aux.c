@@ -146,26 +146,6 @@ int opaux_unary_samev(query * Q)
   return 1;
 }
 
-int opaux_graph(query * Q)
-/*
-  Fonction demandant les graphes des sous-requêtes. Ils sont obtenus à l'aide
-  de QUERY_LIST.
-*/
-{
-  for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-    query * subQ = Q->param.Q[Qnum];
-    if (subQ->G != NULL) continue; // graphe déjà présent
-    subQ->G = new_graph(subQ->n);
-    subQ->G->sym = !subQ->directed;
-    for (int i = 0; i < subQ->n; ++i) {
-      QueryList(subQ, i);
-      subQ->G->d[i] = subQ->d;
-      subQ->G->L[i] = subQ->L;
-    }
-  }
-  return 0;
-}
-
 void opaux_nomatrix_init(query * Q)
 /*
   Fonction auxiliaire pour les opérations qui requièrent que les graphes des opérandes

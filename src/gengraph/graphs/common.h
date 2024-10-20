@@ -55,7 +55,7 @@ inline struct rep_optim * new_rep(int n, int k)
 int graphaux_rep(query * Q, struct rep_optim * optim);
 adjacency_t graphxyaux;
 void opaux_nomatrix_init(query * Q);
-adjacency_t opaux, opaux_unary_samev, opaux_graph;
+adjacency_t opaux, opaux_unary_samev;
 
 
 #endif
