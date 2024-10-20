@@ -785,69 +785,6 @@ int permutation(query* Q)
 }
 
 
-int interval(query* Q)
-/*
-  À chaque sommet i correspond un intervalle [a,b] de [0,2n[, avec
-  a=I[i].i et b=I[i].j.
-*/
-{
-  switch(Q->code){
-
-  case QUERY_NAME:{
-    couple *I=Q->data;
-    sprintf(Q->name,"[%d,%d]",I[Q->i].i,I[Q->i].j);
-    return 0;
-  }
-
-  case QUERY_INIT:{
-    SET_n(Q->param.i[0]);
-    int const m=(Q->n<<1);
-    int k, x;
-
-    // génère un intervalle I[k] pour k, [a,b] dans [0,2n[ avec a<=b
-    NALLOC(couple,I,Q->n);
-    for(k=0;k<Q->n;k++){
-      x=randomu_r(&Q->rng,m);
-      I[k].i=x;
-      I[k].j=x+randomu_r(&Q->rng,m-x);
-    }
-    Q->data=I;
-    return 0;
-  }
-
-  case QUERY_ADJ:{
-    if(Q->i==Q->j) RET_a(false);
-    couple *I=Q->data;
-    RET_a(
-      ((I[Q->i].i<=I[Q->j].i)&&(I[Q->j].i<=I[Q->i].j)) ||
-      ((I[Q->i].i<=I[Q->j].j)&&(I[Q->j].j<=I[Q->i].j)) ||
-      ((I[Q->j].i<=I[Q->i].i)&&(I[Q->i].j<=I[Q->j].j))
-    );
-  }
-  }
-
-  return 1;
-}
-
-
-int circle(query* Q)
-/*
-  Graphe d'overlap (intersections sans inclusion) d'intervalle de [0,2n[,
-  avec a=I[i].i et b=I[i].j.
-*/
-{
-  if(Q->code==QUERY_ADJ){
-    if(Q->i==Q->j) RET_a(false);
-    couple *I=Q->data;
-    RET_a(
-      ((I[Q->i].i<=I[Q->j].i)&&(I[Q->j].j<=I[Q->i].j)) ||
-      ((I[Q->j].i<=I[Q->i].i)&&(I[Q->i].j<=I[Q->j].j))
-    );
-  }
-  return interval(Q);
-}
-
-
 int sat(query* Q)
 /*
   Utilise: i<j.
