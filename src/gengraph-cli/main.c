@@ -63,6 +63,9 @@ int main(int argc, cstring argv[])
     // Groupe de graphes au format simple
     QSTACK.grpCur = 0;
     OutputGroup("-", (query_group_t){ QSTACK.cur, QSTACK.stack + 1 });
+    for (int i = 1; i <= QSTACK.cur; ++i) {
+      free_query(QSTACK.stack[i]);
+    }
   } else {
     // Groupe de graphes dans un autre format
     for (int i = 1; i <= QSTACK.cur; ++i) {
