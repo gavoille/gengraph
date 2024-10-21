@@ -141,5 +141,5 @@ int op_linegraph_root(query * Q)
     free_graph(subQ->G), subQ->G = NULL;
   }
 
-  return loaded(Q);
+  return stored(Q);
 }

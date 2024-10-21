@@ -56,7 +56,7 @@ struct query {
   int n, d; // nombre de sommets du graphe (QUERY_INIT), degré du sommet demandé (QUERY_LIST)
   int * L; // voisins du sommet demandé (QUERY_LIST)
   bool a; // adjacence : est-ce que i a un arc vers j ? (QUERY_ADJ)
-  graph * G; // graphe (utilisé par les graphes basés sur loaded)
+  graph * G; // graphe (utilisé par les graphes basés sur stored)
   char name[NAMEMAX]; // nom du sommet i (QUERY_NAME)
 
   // données internes des fonctions d'adjacence
@@ -127,10 +127,10 @@ void QueryList(query * Q, int i);
 
 graph * GenQueryGraphNoInitEnd(query * Q);
 graph * GenQueryGraph(query * Q);
-void MakeQueryLoaded(query * Q);
+void MakeQueryStored(query * Q);
 
 
-adjacency_t loaded; // utilisé pour un graphe déjà chargé
+adjacency_t stored; // utilisé pour un graphe déjà chargé
 
 
 #endif

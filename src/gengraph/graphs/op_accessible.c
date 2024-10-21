@@ -19,7 +19,7 @@ static void MarkAllAccessible(graph const * G, bool * acc, int u)
 int op_accessible(query * Q)
 {
   struct optim {
-    struct loaded_optim loaded_optim;
+    struct stored_optim stored_optim;
     int * vMap;
   };
 
@@ -65,7 +65,7 @@ int op_accessible(query * Q)
     break;
   }
 
-  return loaded(Q);
+  return stored(Q);
 }
 
 
@@ -182,7 +182,7 @@ int group_op_cc(query * Q)
   }
   for (int i = 0; i < data->nc; ++i) {
     query * newQ = Q->param.Q[i] = new_query();
-    newQ->adj = &loaded;
+    newQ->adj = &stored;
     newQ->gName = subQ->gName;
     newQ->gType = subQ->gType;
     newQ->directed = subQ->directed;

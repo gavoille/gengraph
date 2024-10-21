@@ -5,7 +5,7 @@
 
 int rlt(query* Q)
 /*
-  Utilise loaded().
+  Utilise stored().
 
   Pour simplifier, on prend V = [0,2p[ x [0,2q[ comme ensemble de
   points de la grille, c'est-à-dire les couples (i,j) avec i et j
@@ -121,5 +121,5 @@ int rlt(query* Q)
   }
   }
 
-  return loaded(Q);
+  return stored(Q);
 }

@@ -15,7 +15,7 @@ int op_subdiv(query * Q)
     free_graph(subQ->G), subQ->G = NULL;
   }
 
-  return loaded(Q);
+  return stored(Q);
 }
 
 
@@ -34,7 +34,7 @@ int op_prune(query * Q)
     free_graph(subQ->G), subQ->G = NULL;
   }
 
-  return loaded(Q);
+  return stored(Q);
 }
 
 
@@ -50,5 +50,5 @@ int op_redirect(query * Q)
     free_graph(subQ->G), subQ->G = NULL;
   }
 
-  return loaded(Q);
+  return stored(Q);
 }

@@ -85,6 +85,12 @@ int graphxyaux(query * Q)
 }
 
 
+static void TransferPropertiesToSubQ(query * Q, query * subQ)
+{
+  subQ->directed = Q->directed;
+  subQ->genMode = Q->genMode;
+}
+
 int opaux(query * Q)
 /* Fonction auxiliaire pour les opérations (op). */
 {
@@ -92,8 +98,7 @@ int opaux(query * Q)
   case QUERY_INIT: // initialise tous les sous-graphes
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
-      subQ->directed = Q->directed;
-      subQ->genMode = Q->genMode; // important si subQ contient une opération parmi certaines
+      TransferPropertiesToSubQ(Q, subQ);
       InitQuery(subQ);
     }
     return 0;
@@ -154,8 +159,7 @@ void opaux_nomatrix_init(query * Q)
 {
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * subQ = Q->param.Q[Qnum];
-    subQ->directed = Q->directed;
-    subQ->genMode = Q->genMode;
-    MakeQueryLoaded(subQ);
+    TransferPropertiesToSubQ(Q, subQ);
+    MakeQueryStored(subQ);
   }
 }

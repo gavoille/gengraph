@@ -137,7 +137,7 @@ int graphical(int const* S, int k)
 
 int bdrg(query* Q)
 /*
-  Utilise loaded().
+  Utilise stored().
 
   param[]={2t,n_1,d_1, ... n_t,d_t}, donc param[0]=|param|-1.  Crée
   dans Q->G un graphe dont la distribution des degrés est donnés par
@@ -199,7 +199,7 @@ int bdrg(query* Q)
     GraphRealloc(Q->G,Q->G->d);
   }
 
-  return loaded(Q);
+  return stored(Q);
 }
 
 
@@ -232,7 +232,7 @@ int bdrg(query* Q)
 
 int fdrg(query* Q)
 /*
-  Utilise loaded().
+  Utilise stored().
 
   param[] = {2t, n_1,d_1,..,n_t,d_t}.  Crée dans Q->G un graphe dont
   la distribution des degrés est donnés par param[]. La construction
@@ -551,5 +551,5 @@ int fdrg(query* Q)
     free(dfree);
   }
 
-  return loaded(Q);
+  return stored(Q);
 }

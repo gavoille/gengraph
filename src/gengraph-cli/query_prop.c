@@ -23,21 +23,21 @@ static int qprop_group_size(query * Q)
 
 static int qprop_order(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   return Q->G->n;
 }
 
 
 static int qprop_size(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   return CountEdges(Q->G);
 }
 
 
 static int qprop_cc(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   param_dfs * p = dfs(Q->G, 0, NULL);
   int nbCC = p->nc;
   free_param_dfs(p);
@@ -47,21 +47,21 @@ static int qprop_cc(query * Q)
 
 static int qprop_degmin(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   return ExtremeDegree(Q->G, false);
 }
 
 
 static int qprop_degmax(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   return ExtremeDegree(Q->G, true);
 }
 
 
 static int qprop_radius(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   int const n = Q->G->n;
   int x = n - 1;
   param_bfs * p = new_param_bfs();
@@ -78,7 +78,7 @@ static int qprop_radius(query * Q)
 
 static int qprop_diameter(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   int const n = Q->G->n;
   int x = -1;
   // FIXME : peut-on faire pareil que radius et girth avec clean ?
@@ -95,7 +95,7 @@ static int qprop_diameter(query * Q)
 
 static int qprop_degenerate(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   int x;
   free(Prune(Q->G, &x, 0));
   return x;
@@ -104,7 +104,7 @@ static int qprop_degenerate(query * Q)
 
 static int qprop_gcolor(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   int * T = Prune(Q->G, NULL, 0);
   int * C = GreedyColor(Q->G, T);
   free(T);
@@ -115,7 +115,7 @@ static int qprop_gcolor(query * Q)
 
 static int qprop_cutvertex(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   param_dfs * p = dfs(Q->G, 0, NULL);
   int x = p->na;
   free_param_dfs(p);
@@ -125,7 +125,7 @@ static int qprop_cutvertex(query * Q)
 
 static int qprop_girth(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   int const n = Q->G->n;
   int x = 1 + n;
   param_bfs * p = new_param_bfs();
@@ -142,7 +142,7 @@ static int qprop_girth(query * Q)
 
 static int qprop_hyper(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   int const n=Q->G->n;
   NALLOC(int*,D,n);
 
@@ -180,14 +180,14 @@ static int qprop_hyper(query * Q)
 
 static int qprop_tw(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   return Treewidth(Q->G, 1);
 }
 
 
 static int qprop_clique(query * Q)
 {
-  MakeQueryLoaded(Q);
+  MakeQueryStored(Q);
   int * C = MaximumClique(Q->G), z = 0;
   while (C[z] >= 0) ++z;
   free(C);

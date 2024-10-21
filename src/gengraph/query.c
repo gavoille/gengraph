@@ -264,13 +264,13 @@ graph * GenQueryGraph(query * Q)
 }
 
 
-void MakeQueryLoaded(query * Q)
+void MakeQueryStored(query * Q)
 /*
-  Utilise GenQueryGraph(Q) pour faire une requête loaded. C'est utile
+  Utilise GenQueryGraph(Q) pour faire une requête stored. C'est utile
   notamment pour -store, -prop et -test.
 */
 {
-  if (Q->adj == loaded) return;
+  if (Q->adj == stored) return;
   graph * G = GenQueryGraph(Q);
   Q->G = NULL;
 
@@ -295,7 +295,7 @@ void MakeQueryLoaded(query * Q)
   Q->param.Q[0] = Q2; // sert pour QUERY_NAME
   Q->param.QLen = 1;
 
-  Q->adj = loaded;
+  Q->adj = stored;
   Q->genMode = GENMODE_FAST;
   Q->G = G;
 }

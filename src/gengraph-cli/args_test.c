@@ -212,7 +212,7 @@ void ParseTestArgs(void)
   TEST_CONFIG("iso", iso, (PARAMS_GRAPH))
   TEST_CONFIG("unique", unique, (), {
       for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
-        MakeQueryLoaded(QSTACK.stack[i]);
+        MakeQueryStored(QSTACK.stack[i]);
       }
     })
   TESTS_HAS_IS(minor)

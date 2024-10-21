@@ -179,7 +179,7 @@ bool ParseQueryMiscOptions(query * Q)
 
   // Stockage
   } CASE_ARG("-store") {
-    MakeQueryLoaded(Q);
+    MakeQueryStored(Q);
 
   // Analyse
   } CASE_ARG("-print-prop") {

@@ -6,7 +6,7 @@
 
 int mst(query* Q)
 /*
-  Utilise loaded().
+  Utilise stored().
   Génère directement un graphe Q->G (qui est l'arbre T).
 
   Algorithme pour calculer l'arbre T (=Q->G):
@@ -67,5 +67,5 @@ int mst(query* Q)
   }
   }
 
-  return loaded(Q);
+  return stored(Q);
 }

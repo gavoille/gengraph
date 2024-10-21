@@ -5,7 +5,7 @@
 int load(query * Q)
 /*
   Graphe défini par sa description au format standard, dans un fichier ou directement
-  dans Q->param.s. C'est un graphe utilisant "loaded", c'est-à-dire qu'à
+  dans Q->param.s. C'est un graphe utilisant "stored", c'est-à-dire qu'à
   l'initialisation, il est chargé en mémoire dans la variable Q->G, et les tests
   d'adjacence sont émulés à partir de cette donnée.
 */
@@ -15,7 +15,7 @@ int load(query * Q)
     if (!Q->G->sym) Q->directed = true; // si le graphe est asymétrique
   }
 
-  return loaded(Q);
+  return stored(Q);
 }
 
 
@@ -26,7 +26,7 @@ int group_load(query * Q)
   ALLOC(Q->param.Q, GG.n);
   for (int i = 0; i < GG.n; ++i) {
     query * newQ = new_query();
-    newQ->adj = &loaded;
+    newQ->adj = &stored;
     newQ->gName = Q->gName;
     newQ->gType = Q->gType;
     newQ->id = GG.g[i].id;

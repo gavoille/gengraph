@@ -2,11 +2,11 @@
 #include "../algos/algos.h"
 
 
-int loaded(query * Q)
+int stored(query * Q)
 /* À utiliser lorsque le graphe est déjà chargé dans Q->G. */
 {
   struct optim {
-    struct loaded_optim optim;
+    struct stored_optim optim;
   };
 
   switch (Q->code) {
@@ -14,17 +14,17 @@ int loaded(query * Q)
     assert(Q->G != NULL);
     if (!Q->directed) MakeGraphSym(Q->G);
     SortGraphIfNeeded(Q->G); // pour optimisation de QUERY_ADJ
-    if (Q->data == NULL) { // les fonctions d'adjacence utilisant loaded() peuvent avoir leur propre « optim »
+    if (Q->data == NULL) { // les fonctions d'adjacence utilisant stored() peuvent avoir leur propre « optim »
       INIT_OPTIM();
     }
     RET_n(Q->G->n);
   }
 
   case QUERY_ADJ: {
-    struct loaded_optim * optim = Q->data;
+    struct stored_optim * optim = Q->data;
     register int i = Q->i, j = Q->j;
     if (optim->prevI < i) {
-      *optim = (struct loaded_optim){ i }; // changement de sommet, remise de curN à zéro
+      *optim = (struct stored_optim){ i }; // changement de sommet, remise de curN à zéro
     } else if (optim->prevI > i) {
       goto not_in_order;
     }

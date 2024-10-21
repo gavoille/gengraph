@@ -20,8 +20,8 @@
     Q->data = optim; \
   } while (false)
 
-// Structure d'optimisation pour les graphes utilisant loaded()
-struct loaded_optim {
+// Structure d'optimisation pour les graphes utilisant stored()
+struct stored_optim {
   int prevI, curN; // Q->i précédent, voisin en cours (N pour « neighbor »)
 };
 
