@@ -204,9 +204,9 @@ int op_union_s(query * Q)
     struct optim * optim = Q->data;
     vassoc_t * vAssoc = optim->vAssoc;
     int iQnum = vAssoc[Q->i].Qnum, jQnum = vAssoc[Q->j].Qnum;
-    if (iQnum >= 0 && jQnum >= 0) {
+    if (iQnum >= 0 && jQnum >= 0) { // sommets non fusionnés
       RET_a(iQnum == jQnum && QueryAdjOrdered(Q->param.Q[iQnum], vAssoc[Q->i].i, vAssoc[Q->j].i));
-    } else if (iQnum < 0 && jQnum < 0) {
+    } else if (iQnum < 0 && jQnum < 0) { // sommets fusionnés
       for (int Qnum = 0; Qnum < n; ++Qnum) {
         if (merges[Q->i][Qnum] >= 0 && merges[Q->j][Qnum] >= 0 &&
             QueryAdjOrdered(Q->param.Q[Qnum], merges[Q->i][Qnum], merges[Q->j][Qnum])) {
@@ -226,7 +226,7 @@ int op_union_s(query * Q)
   case QUERY_LIST: {
     struct optim * optim = Q->data;
     vassoc_t iAssoc = optim->vAssoc[Q->i];
-    if (iAssoc.i < 0) {
+    if (iAssoc.i < 0) { // sommet fusionné
       Q->L = NULL;
       Q->d = 0;
       for (int Qnum = 0; Qnum < n; ++Qnum) {
@@ -240,7 +240,7 @@ int op_union_s(query * Q)
         Q->d += d;
         free(L);
       }
-    } else {
+    } else { // sommet non fusionné
       query * subQ = Q->param.Q[iAssoc.Qnum];
       QueryList(subQ, iAssoc.i);
       Q->d = subQ->d;
@@ -252,7 +252,7 @@ int op_union_s(query * Q)
   case QUERY_NAME: {
     struct optim * optim = Q->data;
     vassoc_t * vAssoc = optim->vAssoc;
-    if (vAssoc[Q->i].Qnum < 0) {
+    if (vAssoc[Q->i].Qnum < 0) { // sommet fusionné
       Q->name[0] = '\0';
       for (int Qnum = 0; Qnum < n; ++Qnum) {
         query * subQ = Q->param.Q[Qnum];
@@ -266,7 +266,7 @@ int op_union_s(query * Q)
         }
       }
       return Q->name[0] != '\0' ? 0 : 1;
-    } else {
+    } else { // sommet fusionné
       query * subQ = Q->param.Q[vAssoc[Q->i].Qnum];
       subQ->i = vAssoc[Q->i].i;
       if (QueryCall(subQ, NAME) == 0) {

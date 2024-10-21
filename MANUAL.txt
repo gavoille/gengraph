@@ -382,12 +382,12 @@ OPTIONS
          Dans ce cas, le générateur regardera d'abord si le graphe offre
          une génération arête par arête. Si ce n’est pas le cas, elle est
          émulée en utilisant la liste d'adjacence si disponible, et sinon
-         la matrice d'adjacence. Notez que dans ce dernier cas, le mode
-         [[``-fast``]] deviendra en fait plus lent que le type de
-         génération par défaut qui utilise la matrice d'adjacence
+         la matrice d'adjacence. Notez que dans ce dernier cas,
+         [[``-fast``]] rendra en fait la génération plus lente que la
+         configuration par défaut qui utilise la matrice d'adjacence
          directement, sans émulation. Dans les autres cas, la génération
-         est bien plus rapide puisqu'elle passe à O(m) ou O(n+m), au lieu
-         de O(n²).
+         est généralement plus rapide puisqu'elle passe à O(m) ou O(n+m),
+         au lieu de O(n²).
 
          L'option [[``-check info``]] permet de savoir quels modes de
          génération sont disponibles pour un graphe. Le temps pris par

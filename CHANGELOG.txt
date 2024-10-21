@@ -668,3 +668,5 @@ HISTORIQUE
         d'intérêt par rapport à [[``-op union-d -fast``]].
       • [[``-check info``]] affiche les fonctionnalités offertes par
         le graphe.
+      • Ajout de la génération par liste d'adjacence ([[``-fast``]]) pour
+        [[``-op union-s``]].
