@@ -532,7 +532,7 @@ stretch_info_pair GetGraphStretch(graph const* G)
   order[] de visite grâce à MakeTree().
 
   Pour trouver un exemple de graphe (géométrique aléatoire) à n
-  sommet dont le stretch maximum dépasse sm, on peut faire :
+  sommets dont le stretch maximum dépasse sm, on peut faire :
 
   n=20; sm=1.97; s=0; i=0;
   while [[ $(echo "$s <= $sm" | bc) -eq 1 ]]; do
@@ -579,4 +579,42 @@ stretch_info_pair GetGraphStretch(graph const* G)
   free(order);
   free_param_bellman(p);
   return info;
+}
+
+
+int Hyperbolicity(graph const* G)
+/* Calcule l'hyperbolicité du graphe G. */
+{
+  int const n=G->n;
+  NALLOC(int*,D,n);
+
+  // calcule la matrice de distance D[][]
+  for(int u=0;u<n;u++){
+    param_bfs *p=bfs(G,u,NULL); // Dijkstra
+    if(p->n<n){ // remplace -1 par +∞
+      for(int v=0;v<n;v++) if(p->D[v]<0) p->D[v]=INT_MAX;
+    }
+    D[u]=p->D;
+    p->D=NULL; // évite la désallocation
+    free_param_bfs(p);
+  }
+
+  int h=0;
+  // pour tous les quadruplets {u,v,x,y}
+  for(int u=0;u<n;u++)
+    for(int v=u+1;v<n;v++)
+      for(int x=v+1;x<n;x++)
+        for(int y=x+1;y<n;y++){
+          int d1=D[u][v]+D[x][y],
+            d2=D[u][x]+D[v][y],
+            d3=D[u][y]+D[v][x];
+          if(d1<d2) SWAP(d1,d2);
+          if(d1<d3) SWAP(d1,d3);
+          if(d2<d3) d2=d3; // on se fiche de d3
+          if(d1-d2>h) h=d1-d2;
+        }
+
+  FREE2(D,n); // efface la matrice de distances
+  assert(h!=INT_MAX);
+  return h;
 }

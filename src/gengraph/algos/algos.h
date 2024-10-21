@@ -93,6 +93,8 @@ int * GetGraphVolm(graph* G);
 
 stretch_info_pair GetGraphStretch(graph const* G);
 
+int Hyperbolicity(graph const* G);
+
 // props_clique.c
 void MaximalCliques(graph * G, void (* callback)(void * arg, int Rz, int const * R), void * callbackArg);
 int * MaximumClique(graph const * G);

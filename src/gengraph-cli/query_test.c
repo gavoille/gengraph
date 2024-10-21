@@ -14,11 +14,12 @@ typedef struct graph_pair {
 } graph_pair_t;
 
 static graph_pair_t GetGraphPair(query * Q, void * data)
+/* Renvoie le couple de graphes pour un test entre deux graphes. */
 {
   MakeQueryStored(Q);
   struct {
-    graph * G;
-    bool has;
+    graph * G; // le graphe absorbé par le test
+    bool has; // si la variante has-* a été invoquée plutôt que is-*
   } * testData = data;
   return testData->has ? (graph_pair_t){ testData->G, Q->G } : (graph_pair_t){ Q->G, testData->G };
 }

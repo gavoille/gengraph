@@ -671,3 +671,5 @@ HISTORIQUE
       • Ajout de la génération par liste d'adjacence ([[``-fast``]]) pour
         [[``-op union-s``]].
       • Nouvelle opération : [[``-op iso``]].
+      • Correction d'un bug important : les algorithmes [[``-check``]] ne
+        trouvaient plus les données géométriques des graphes.

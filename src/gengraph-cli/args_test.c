@@ -114,8 +114,8 @@ static void PutTestConfig(TestConfig conf)
         FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 1, QSTACK.cur);
       }
       struct test_data {
-        graph * G;
-        bool has;
+        graph * G; // le graphe absorbé par le test
+        bool has; // si la variante has-* est utilisée plutôt que is-*
       };
       query * Q = QSTACK.stack[QSTACK.cur];
       Q->G = GenQueryGraph(Q);
