@@ -1,5 +1,6 @@
 #include "common.h"
 #include "../util/sort.h"
+#include "gengraph/common.h"
 
 
 int op_union(query * Q)
@@ -84,12 +85,56 @@ int op_union(query * Q)
 }
 
 
+int * UnionSApplyInv(int * resultD, int const * L, int const * vAssocInv, int Qnum, int nm, int nQ, int const (* merges)[nQ])
+/*
+  Transforme un voisinage pour une sous-requête d'-op union-s en
+  voisinage pour l'opération. L, de longueur *resultD, est le
+  voisinage à transformer. Le résultat de la transformation est
+  retourné et sa longueur est mise dans *resultD. Les autres
+  paramètres correspondent aux variables dans op_union_s.
+
+  La fonction utilise simplement vAssocInv pour les sommets ne
+  faisant pas partie d'une fusion. Pour ceux qui en font partie,
+  elle remplace le numéro de sommet j par tous les k tels que
+  merges[k][Qnum] == j.
+*/
+{
+  int const d = *resultD; // longueur de L
+  NALLOC(int, resultL, d);
+  int resultA = 0;
+  for (int a = 0; a < d; ++a) {
+    int j = vAssocInv[L[a]];
+    if (j >= 0) {
+      resultL[resultA] = j;
+      ++resultA;
+    } else {
+      for (int k = 0; k < nm; ++k) {
+        if (merges[k][Qnum] == j) {
+          if (resultA >= *resultD) {
+            *resultD = max(2, *resultD * 2);
+            REALLOC(resultL, *resultD);
+          }
+          resultL[resultA] = k;
+          ++resultA;
+        }
+      }
+    }
+  }
+  *resultD = resultA;
+  REALLOC(resultL, resultA);
+  return resultL;
+}
+
 int op_union_s(query * Q)
 {
   typedef struct {
     int Qnum; // numéro de la requête contenant le sommet
     int i; // numéro du sommet
   } vassoc_t;
+  struct optim {
+    vassoc_t * vAssoc; // vAssoc[i] est le numéro du sommet i dans subQ
+    int * * vAssocInv; // vAssocInv[Qnum][subQ->i] est un numéro de sommet
+  };
 
   int n = Q->param.QLen; // nombre de sous-requêtes
   int (* merges)[n] = (void *)(Q->param.i + 1); // sommets à fusionner
@@ -115,12 +160,16 @@ int op_union_s(query * Q)
     Q->n -= nm;
     NALLOC0(vassoc_t, vAssoc, Q->n);
     memset(vAssoc, -1, nm * sizeof(*vAssoc)); // on met à -1 les sommets qui sont des fusions
+    NALLOC(int *, vAssocInv, n);
     NALLOC(int, mergedSorted, nm); // sommets fusionnés qui seront triés
     int i = nm;
     for (int Qnum = 0; Qnum < n; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
+      ALLOC(vAssocInv[Qnum], subQ->n);
       int nm2 = 0; // nombre de sommets fusionnés dans cette sous-requête
       for (int k = 0; k < nm; ++k) {
         if (merges[k][Qnum] >= 0) {
+          vAssocInv[Qnum][merges[k][Qnum]] = -1; // comme il peut y avoir plusieurs correspondances, on met -1
           mergedSorted[nm2] = merges[k][Qnum];
           ++nm2;
         }
@@ -135,28 +184,28 @@ int op_union_s(query * Q)
         }
         ++k2;
       }
-      query * subQ = Q->param.Q[Qnum];
       for (int j = 0; j < subQ->n; ++j) {
         if (i >= Q->n) break;
         if (vAssoc[i].Qnum < 0) { // on saute
           ++vAssoc[i].Qnum;
         } else { // on ne saute pas
           vAssoc[i] = (vassoc_t){ Qnum, j };
+          vAssocInv[Qnum][j] = i;
           ++i;
         }
       }
     }
     free(mergedSorted);
-    Q->data = vAssoc;
+    INIT_OPTIM(.vAssoc = vAssoc, .vAssocInv = vAssocInv);
     return 0;
   }
 
   case QUERY_ADJ: {
-    vassoc_t * vAssoc = Q->data;
+    struct optim * optim = Q->data;
+    vassoc_t * vAssoc = optim->vAssoc;
     int iQnum = vAssoc[Q->i].Qnum, jQnum = vAssoc[Q->j].Qnum;
     if (iQnum >= 0 && jQnum >= 0) {
-      if (iQnum != jQnum) RET_a(false);
-      RET_a(QueryAdjOrdered(Q->param.Q[iQnum], vAssoc[Q->i].i, vAssoc[Q->j].i));
+      RET_a(iQnum == jQnum && QueryAdjOrdered(Q->param.Q[iQnum], vAssoc[Q->i].i, vAssoc[Q->j].i));
     } else if (iQnum < 0 && jQnum < 0) {
       for (int Qnum = 0; Qnum < n; ++Qnum) {
         if (merges[Q->i][Qnum] >= 0 && merges[Q->j][Qnum] >= 0 &&
@@ -165,78 +214,76 @@ int op_union_s(query * Q)
         }
       }
     } else if (iQnum < 0) {
-      if (merges[Q->i][jQnum] >= 0 &&
-          QueryAdjOrdered(Q->param.Q[jQnum], merges[Q->i][jQnum], vAssoc[Q->j].i)) {
-        RET_a(true);
-      }
+      RET_a(merges[Q->i][jQnum] >= 0 &&
+          QueryAdjOrdered(Q->param.Q[jQnum], merges[Q->i][jQnum], vAssoc[Q->j].i));
     } else if (jQnum < 0) {
-      if (merges[Q->j][iQnum] >= 0 &&
-          QueryAdjOrdered(Q->param.Q[iQnum], merges[Q->j][iQnum], vAssoc[Q->i].i)) {
-        RET_a(true);
-      }
+      RET_a(merges[Q->j][iQnum] >= 0 &&
+          QueryAdjOrdered(Q->param.Q[iQnum], merges[Q->j][iQnum], vAssoc[Q->i].i));
     }
     RET_a(false);
   }
 
-  case QUERY_NAME: {
-    vassoc_t * vAssoc = Q->data;
-    if (vAssoc[Q->i].Qnum < 0) {
+  case QUERY_LIST: {
+    struct optim * optim = Q->data;
+    vassoc_t iAssoc = optim->vAssoc[Q->i];
+    if (iAssoc.i < 0) {
+      Q->L = NULL;
+      Q->d = 0;
       for (int Qnum = 0; Qnum < n; ++Qnum) {
-        if (merges[Q->i][Qnum] < 0) continue;
+        query * subQ = Q->param.Q[Qnum];
+        QueryList(subQ, merges[Q->i][Qnum]);
+        int d = subQ->d;
+        int * L = UnionSApplyInv(&d, subQ->L, optim->vAssocInv[Qnum], Qnum, nm, n, merges);
+        free(subQ->L);
+        REALLOC(Q->L, Q->d + d); // on ajoute L à Q->L
+        memcpy(Q->L + Q->d, L, d * sizeof(*L));
+        Q->d += d;
+        free(L);
+      }
+    } else {
+      query * subQ = Q->param.Q[iAssoc.Qnum];
+      QueryList(subQ, iAssoc.i);
+      Q->d = subQ->d;
+      Q->L = UnionSApplyInv(&Q->d, subQ->L, optim->vAssocInv[iAssoc.Qnum], iAssoc.Qnum, nm, n, merges);
+      free(subQ->L);
+    }
+  }
+
+  case QUERY_NAME: {
+    struct optim * optim = Q->data;
+    vassoc_t * vAssoc = optim->vAssoc;
+    if (vAssoc[Q->i].Qnum < 0) {
+      Q->name[0] = '\0';
+      for (int Qnum = 0; Qnum < n; ++Qnum) {
         query * subQ = Q->param.Q[Qnum];
         subQ->i = merges[Q->i][Qnum];
-        if (QueryCall(subQ, NAME) == 0) {
-          strcpy(Q->name, subQ->name);
-          return 0;
+        if (subQ->i >= 0) {
+          if (QueryCall(subQ, NAME) == 0) {
+            sprintf(Q->name + strlen(Q->name), Q->name[0] == '\0' ? "%s" : ",%s", subQ->name);
+          } else {
+            sprintf(Q->name + strlen(Q->name), Q->name[0] == '\0' ? "%d" : ",%d", subQ->i);
+          }
         }
       }
+      return Q->name[0] != '\0' ? 0 : 1;
     } else {
       query * subQ = Q->param.Q[vAssoc[Q->i].Qnum];
       subQ->i = vAssoc[Q->i].i;
       if (QueryCall(subQ, NAME) == 0) {
         strcpy(Q->name, subQ->name);
-        return 0;
+      } else {
+        sprintf(Q->name, "%d", subQ->i);
       }
-    }
-    return 1;
-  }
-
-  // QUERY_GRAPH n'existe plus : QUERY_LIST est à coder pour cette opération
-  /*case QUERY_GRAPH: {
-    if (Q->param.i[0] > 0) return 1; // seule l'union complètement disjointe a été implémentée
-    Q->G = new_graph(Q->n);
-    Q->G->sym = false;
-    int i = 0; // numéro de sommet dans le graphe final
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      query * subQ = Q->param.Q[Qnum];
-      QueryCall(subQ, GRAPH);
-      if (subQ->G == NULL) {
-        free_graph(Q->G), Q->G = NULL;
-        return 1;
-      }
-      bool half = subQ->G->sym && !Q->directed;
-      int firstI = i;
-      for (int subI = 0; subI < subQ->n; ++subI) {
-        int d = subQ->G->d[subI];
-        Q->G->d[i] = 0;
-        ALLOC(Q->G->L[i], d);
-        bool oddLoop = false;
-        for (int a = 0; a < subQ->G->d[subI]; ++a) {
-          int subJ = subQ->G->L[subI][a];
-          if (!half || subI < subJ || (subI == subJ && (oddLoop = !oddLoop))) {
-            AddArc(Q->G, i, subJ + firstI);
-          }
-        }
-        if (half) REALLOC(Q->G->L[i], Q->G->d[i]);
-        ++i;
-      }
-      free_graph(subQ->G), subQ->G = NULL;
     }
     return 0;
-  }*/
+  }
 
-  case QUERY_END:
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    free(optim->vAssoc);
+    FREE2(optim->vAssocInv, n);
     return opaux(Q);
+  }
   }
 
   return 1;

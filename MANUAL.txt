@@ -1166,6 +1166,8 @@ OPTIONS
 
             Le « s » dans le nom signifie « selected ».
 
+            Ex : gengraph ''cycle'' 10 ''path'' 6 **-op union-s 0 0 5 5 .** [[-fast]] [[-label]] -1 [[-visu]]
+
 ....     ``-op union-de``
 
             Réalise l'union des sommets et l'union disjointe des arêtes

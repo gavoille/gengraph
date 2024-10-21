@@ -74,7 +74,7 @@ void Error(int errorCode, ...)
       "espace mémoire insuffisant.",
     [GGERR_QUERY_STACK_FULL] =
       "cette version de l'application ne prend pas en charge l'empilement de plus de %d requêtes de graphes ou groupes "
-      "(dépassement avec le paramètre n° %d « ``%s`` »).",
+        "(dépassement avec le paramètre n° %d « ``%s`` »).",
     [GGERR_ARITHMETIC_OVERFLOW] =
       "dépassement arithmétique.",
     [GGERR_INVALID_FUNCTION_CODE] =
@@ -92,9 +92,7 @@ void Error(int errorCode, ...)
       "option ``%s`` définie seulement pour les graphes géométriques.",
     [GGERR_NO_EDGE_IN_GRAPH] =
       "le graphe doit comporter au moins une arête.",
-    [GGERR_NO_FAST_VARIANT] =
-      "le graphe ''%s%s'' n'a pas de variante ``-fast``.",
-    [GGERR_GEN_REQUIRED] =
+    [GGERR_STORE_REQUIRED] =
       "le graphe doit être préalablement stocké pour ''%s%s'', précédez-le de ``-store``.",
     [GGERR_NONEXISTING_VERTEX] =
       "sommet n'appartenant pas au graphe.",

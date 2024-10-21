@@ -630,7 +630,7 @@ HISTORIQUE
       • Ajout de la vérification du format des nombres dans les
         paramètres.
       • Ajout de règles dans l'aide HTML pour un meilleur rendu à
-        l'impression (vers PDF ou papier), avec les titres numérotés.
+        l'impression (vers PDF ou papier).
       • La complétion pour Bash est disponible.
 
    v6.1, octobre 2024 :

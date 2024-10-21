@@ -114,10 +114,6 @@ int op_maincc(query * Q)
       }
     }
     free(ufData);
-    if (Q->genMode == GENMODE_FAST) {
-      Q->G = ExtractSubgraph(subQ->G, vMap, Q->n, 0);
-      free_graph(subQ->G), subQ->G = NULL;
-    }
     INIT_OPTIM(.vMap = vMap, .vMapInv = vMapInv);
     return 0;
   }
@@ -159,7 +155,7 @@ int group_op_cc(query * Q)
 {
   query * subQ = Q->param.Q[0];
   graph * G = subQ->G;
-  if (G == NULL) FatalError(GGERR_GEN_REQUIRED, Q->gType, Q->gName);
+  if (G == NULL) FatalError(GGERR_STORE_REQUIRED, Q->gType, Q->gName);
   if (G->n <= 0) {
     free_query(subQ);
     Q->param.QLen = 0;
