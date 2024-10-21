@@ -27,7 +27,7 @@ int op_accessible(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    opaux_nomatrix_init(Q);
+    opaux_stored_init(Q);
 
     int k = Q->param.i[0];
     for (int pi = 1; pi <= k; ++pi) {

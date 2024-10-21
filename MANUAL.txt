@@ -936,9 +936,9 @@ OPTIONS
 
          Il y a deux types d'opérations, distinguées par la façon dont la
          génération fonctionne :
-         • certaines opérations requièrent que les graphes opérandes
+         • certaines opérations requièrent que les graphes absorbés
            soient préalablement stockés en mémoire : dans ce cas, elles
-           exécutent [[``-store``]] sur chacun de ces opérandes, puis
+           exécutent [[``-store``]] sur chacun de ces graphes, puis
            génèrent leur propre graphe, en mémoire également ;
          • les autres opérations utilisent les modes de génération
            paresseux de leurs opérandes pour prendre également en charge
@@ -1226,10 +1226,20 @@ OPTIONS
             Cette opération stocke le graphe opérande pour s'exécuter.
 
             /!\À FINIR :/!\ pour l'heure, la fonctionnalité traite
-            correctement un la plupart des cas. Pour d'autres, elle
-            risque de fournir un résultat incomplet voire incorrect,
-            auquel cas un message indique que le cas n'est pas pris en
-            charge.
+            correctement la plupart des cas. Pour d'autres, elle risque de
+            fournir un résultat incomplet voire incorrect, auquel cas un
+            message indique que le cas n'est pas pris en charge.
+
+....     ``-op iso``
+
+            Cette opération absorbe deux graphes et les stocke pour
+            s'exécuter.
+
+            Si les deux graphes ne sont pas isomorphes, elle donne un
+            graphe vide. Sinon, elle donne le premier graphe. L'intérêt
+            par rapport à [[``-check iso``]] se trouve avec [[``-label
+            1``]] : les numéros de sommets des deux graphes seront
+            affichés.
 
 ....  ``-check [variant <v>] <mode> [<paramètre>]...``
 ....  -check [variant <v>] [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kindepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] ....

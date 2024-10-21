@@ -1,5 +1,6 @@
 #include "common.h"
 #include "../xy.h"
+#include "gengraph/query.h"
 
 
 extern inline struct rep_optim * new_rep(int n, int k);
@@ -151,7 +152,7 @@ int opaux_unary_samev(query * Q)
   return 1;
 }
 
-void opaux_nomatrix_init(query * Q)
+void opaux_stored_init(query * Q)
 /*
   Fonction auxiliaire pour les opérations qui requièrent que les graphes des opérandes
   soient générés. Elle génère les graphes des sous-requêtes en utilisant le générateur.
@@ -160,6 +161,7 @@ void opaux_nomatrix_init(query * Q)
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * subQ = Q->param.Q[Qnum];
     TransferPropertiesToSubQ(Q, subQ);
-    MakeQueryStored(subQ);
+    InitQuery(subQ);
+    subQ->G = GenQueryGraphNoInitEnd(subQ);
   }
 }

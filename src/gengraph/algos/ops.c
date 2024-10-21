@@ -37,6 +37,7 @@ void SortGraph(graph* G)
       }
     }
   }
+  free(counts);
   G->sort = true;
 }
 

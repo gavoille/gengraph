@@ -65,7 +65,7 @@ int stored(query * Q)
     return 1;
 
   case QUERY_END:
-    return 0;
+    return opaux(Q);
   }
 
   return 1;

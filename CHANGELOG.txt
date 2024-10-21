@@ -670,3 +670,4 @@ HISTORIQUE
         le graphe.
       • Ajout de la génération par liste d'adjacence ([[``-fast``]]) pour
         [[``-op union-s``]].
+      • Nouvelle opération : [[``-op iso``]].

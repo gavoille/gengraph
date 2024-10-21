@@ -132,7 +132,7 @@ int op_linegraph(query * Q)
 int op_linegraph_root(query * Q)
 {
   if (Q->code == QUERY_INIT) {
-    opaux_nomatrix_init(Q);
+    opaux_stored_init(Q);
 
     query * subQ = Q->param.Q[0];
     Q->G = RootOfLineGraph(subQ->G, (Q->variant & 1) == 0);
