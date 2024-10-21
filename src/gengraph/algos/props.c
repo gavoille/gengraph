@@ -498,6 +498,10 @@ fin_kcolor:
 
 
 int * GetGraphVolm(graph* G)
+/*
+  Calcule la distribution du volume monotone des sommets.
+  Modifie G, voir ci-dessous.
+*/
 {
   // on supprime tous les arcs décroissants
   // on aurait pu ensuite faire un simple DFS
@@ -523,16 +527,16 @@ stretch_info_pair GetGraphStretch(graph const* G)
   le cas des graphes géométriques. Notamment, on calcule un DFS
   de façon à minimiser les distances entre le sommet visité au
   temps t et t+1. Le gain est d'environ 20% pour un graphe
-  géométrique à n=2000. TODO: Il faudrait plutôt faire un
+  géométrique à n=2000. TODO : Il faudrait plutôt faire un
   premier BFS puis transformer parent[] en un tableau
   order[] de visite grâce à MakeTree().
 
   Pour trouver un exemple de graphe (géométrique aléatoire) à n
-  sommet dont le stretch maximum dépasse sm, on peut faire:
+  sommet dont le stretch maximum dépasse sm, on peut faire :
 
   n=20; sm=1.97; s=0; i=0;
   while [[ $(echo "$s <= $sm" | bc) -eq 1 ]]; do
-    s=$(./gengraph dtheta $n 6 -format no -seed $i -check stretch | grep -e "maximum stretch:" | awk '{print $3}');
+    s=$(./gengraph dtheta $n 6 -seed $i -check stretch | grep -e "maximum stretch:" | awk '{print $3}');
     echo "n=$n, stretch=$s, seed=$i"; i=$((i+1))
   done
 */

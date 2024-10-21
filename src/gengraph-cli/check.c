@@ -1,6 +1,7 @@
 #include "check.h"
 #include "util.h"
 #include "help.h"
+#include <gengraph/xy.h>
 #include <gengraph/util/math.h>
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/path.h>
@@ -54,9 +55,17 @@ check_info CHECK = { .hash = H_PRIME };
 
 void Check(query* Q)
 {
-  InitQuery(Q);
+  InitQuery(Q); // on initialise la requête et on génère le graphe en mémoire
   Q->G = GenQueryGraphNoInitEnd(Q);
-  if (FORMAT.header) Header(stdout, Q, HEADER_BASE, "//");
+
+  if (Q->xy != NULL && Q->xy->pos != NULL) { // on copie les données géométriques
+    ALLOC(Q->G->pos, Q->G->n);
+    memcpy(Q->G->pos, Q->xy->pos, Q->n * sizeof(*Q->G->pos));
+  }
+
+  if (FORMAT.header) { // on affiche éventuellement un entête
+    Header(stdout, Q, HEADER_BASE, "//");
+  }
 
   switch(CHECK.mode){
 

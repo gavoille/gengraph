@@ -1,5 +1,4 @@
 #include "query_prop.h"
-#include "args.h"
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/exploration.h>
 #include <gengraph/query.h>
@@ -173,7 +172,7 @@ static int qprop_hyper(query * Q)
         }
 
   FREE2(D,n); // efface la matrice de distances
-  if(h==INT_MAX) h=-1; // cela ne peut jamais arriver (TODO : pas clair, assert() ?)
+  assert(h!=INT_MAX);
   return h;
 }
 
