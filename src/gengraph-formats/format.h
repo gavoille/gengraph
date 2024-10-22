@@ -75,7 +75,7 @@ enum {
 
 
 void PrintSeeds(query * Q, FILE * file);
-void Header(FILE * file, query * Q, int flags, cstring pref);
+void Header(FILE * file, query * Q, int flags, cstring prefix, int * d);
 
 void Output(cstring filename, query * Q);
 void OutputGroup(cstring filename, query_group_t QG);

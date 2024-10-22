@@ -27,43 +27,47 @@ static void OutputQuery(FILE * file, query * Q)
   OUT.mem = (COLOR.vColor >= VCOLOR_DEGM || COLOR.list) &&
       (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML);
 
-  if (FORMAT.header && (FORMAT.format == GG_F_NO || FORMAT.format == GG_F_XY)) {
-    ALLOC0(OUT.d, Q->n);
-    CountDegs(Q);
-  }
+  int * (* edgesFct)(FILE *, query *) = // fonction pour écrire des arêtes
+      Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges;
+  int * d = NULL; // degrés des sommets
 
   switch (FORMAT.format) {
   case GG_F_NO:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE | HEADER_EDGES, "//");
+    if (FORMAT.header) {
+      d = CountDegs(Q);
+      Header(file, Q, HEADER_BASE | HEADER_EDGES, "//", d);
+    }
     break;
 
   case GG_F_SIMPLE:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//");
+    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//", NULL);
     OUT.termS = "";
     OUT.edgeS = Q->directed ? "->" : "-";
-    ALLOC0(OUT.d, Q->n);
-    (Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges)(file, Q);
+    d = edgesFct(file, Q);
     if (Q->n <= 0) fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
-    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//");
+    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//", d);
     break;
 
   case GG_F_LIST:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//");
-    ALLOC0(OUT.d, Q->n);
-    OutList(file, Q);
-    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//");
+    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//", NULL);
+    d = OutList(file, Q);
+    if (Q->n <= 0) fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
+    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//", d);
     break;
 
   case GG_F_MATRIX:
   case GG_F_SMATRIX:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//");
-    ALLOC0(OUT.d, Q->n);
-    OutMatrix(file, Q, FORMAT.format == GG_F_SMATRIX);
-    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//");
+    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//", NULL);
+    d = OutMatrix(file, Q, FORMAT.format == GG_F_SMATRIX);
+    if (Q->n <= 0) fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
+    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//", d);
     break;
 
   case GG_F_XY:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE | HEADER_EDGES, "//");
+    if (FORMAT.header) {
+      d = CountDegs(Q);
+      Header(file, Q, HEADER_BASE | HEADER_EDGES, "//", d);
+    }
     OutXY(file, Q);
     break;
 
@@ -71,29 +75,24 @@ static void OutputQuery(FILE * file, query * Q)
     file = OutDotInit(file, Q);
     OUT.termS = ";";
     OUT.edgeS = Q->directed ? "->" : "--";
-    ALLOC0(OUT.d, Q->n);
-    (Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges)(file, Q);
-    OutDotEnd(file, Q);
+    d = edgesFct(file, Q);
+    OutDotEnd(file, Q, d);
     break;
 
   case GG_F_HTML:
     OutHtmlInit(file, Q);
-    ALLOC0(OUT.d, Q->n);
-    (Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges)(file, Q);
-    OutHtmlEnd(file, Q);
+    d = edgesFct(file, Q);
+    OutHtmlEnd(file, Q, d);
     break;
 
   case GG_F_LATEX_TKZGRAPH:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE, "%");
     OutLatexTkzGraphInit(file, Q);
-    ALLOC0(OUT.d, Q->n);
-    (Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges)(file, Q);
-    OutLatexTkzGraphEnd(file, Q);
-    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "%");
+    d = edgesFct(file, Q);
+    OutLatexTkzGraphEnd(file, Q, d);
     break;
   }
 
-  free(OUT.d), OUT.d = NULL;
+  free(d);
 
   QueryCall(Q, END);
 }

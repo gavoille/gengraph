@@ -40,13 +40,28 @@ static void OutIsol(FILE * file, query * Q, int i, int * cpt)
   }
 }
 
-void OutEdgesFast(FILE * file, query * Q)
+int * OutEdgesFast(FILE * file, query * Q)
 /*
-  Écrit les arêtes du graphe de Q dans le fichier file, en prenant en charge
-  quatre formats de FORMAT.format : simple, dot, html et latex-tkzgraph. Mode -fast.
+  Écrit les arêtes du graphe de Q dans le fichier file, en prenant en
+  charge quatre formats de FORMAT.format : simple, dot, html et
+  latex-tkzgraph. Mode -fast.
+
+  En même temps, compte les degrés, et éventuellement charge le graphe en
+  mémoire.
 */
 {
+  graph * G;
+  int * dAlloc;
+  if (OUT.mem) { // comme dans GenQueryGraph()
+    G = new_graph(Q->n);
+    G->sym = false; // attention : à cause de ça, d<>G->d possiblement
+    DegreesZero(G);
+    ALLOC0(dAlloc, G->n);
+  }
+  NALLOC0(int, d, Q->n); // degrés des sommets
+
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
+
   query_edge_data qe_data = {};
   while (QueryEdge(Q, &qe_data)) {
     switch (FORMAT.format) {
@@ -64,26 +79,46 @@ void OutEdgesFast(FILE * file, query * Q)
       fprintf(file, "  \\Edge(%d)(%d)\n", Q->i, Q->j);
     }
 
-    ++OUT.d[Q->i];
-    ++OUT.d[Q->j];
+    if (OUT.mem) {
+      if (G->d[Q->i] >= dAlloc[Q->i]) {
+        dAlloc[Q->i] = max(dAlloc[Q->i] + 1, dAlloc[Q->i] * 2);
+        REALLOC(G->L[Q->i], dAlloc[Q->i]);
+      }
+      AddArc(G, Q->i, Q->j);
+    }
+    ++d[Q->i];
+    ++d[Q->j];
   }
 
   if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
     for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
-      if (OUT.d[i] == 0) OutIsol(file, Q, i, &cpt);
+      if (d[i] == 0) OutIsol(file, Q, i, &cpt);
     }
   }
 
   if (cpt > 0) fprintf(file, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
+
+  if (OUT.mem) {
+    free(dAlloc);
+    for (int i = 0; i < Q->n; ++i) {
+      REALLOC(G->L[i], G->d[i]);
+    }
+    if (!Q->directed) MakeGraphSym(G);
+    if (Q->G != NULL) free_graph(Q->G);
+    Q->G = G;
+  }
+
+  return d;
 }
 
-void OutEdges(FILE * file, query * Q)
+int * OutEdges(FILE * file, query * Q)
 /*
-  Écrit les arêtes du graphe de Q dans le fichier file, en prenant en charge
-  quatre formats de FORMAT.format : simple, dot, html et latex-tkzgraph.
-  Mode non -fast.
+  Écrit les arêtes du graphe de Q dans le fichier file, en prenant en
+  charge quatre formats de FORMAT.format : simple, dot, html et
+  latex-tkzgraph. Mode non -fast.
 
-  En même temps, compte les degrés, et éventuellement charge le graphe en mémoire.
+  En même temps, compte les degrés, et éventuellement charge le graphe en
+  mémoire.
 */
 {
   graph * G;
@@ -92,14 +127,13 @@ void OutEdges(FILE * file, query * Q)
     G->sym = false;
     DegreesZero(G);
   }
+  NALLOC0(int, d, Q->n); // degrés des sommets
 
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
   for (int i = 0; i < Q->n; ++i) {
     if (OUT.mem) ALLOC(G->L[i], G->n);
     for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
       if (QueryAdj(Q, i, j)) {
-        if (OUT.mem) AddArc(G, i, j);
-
         switch (FORMAT.format) {
         case GG_F_DOT:
           if (COLOR.list) break;
@@ -115,8 +149,9 @@ void OutEdges(FILE * file, query * Q)
           fprintf(file, "  \\Edge(%d)(%d)\n", i, j);
         }
 
-        ++OUT.d[i];
-        ++OUT.d[j];
+        if (OUT.mem) AddArc(G, i, j);
+        ++d[i];
+        ++d[j];
       }
     }
     if (OUT.mem) REALLOC(G->L[i], G->d[i]);
@@ -124,7 +159,7 @@ void OutEdges(FILE * file, query * Q)
 
   if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
     for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
-      if (OUT.d[i] == 0) OutIsol(file, Q, i, &cpt);
+      if (d[i] == 0) OutIsol(file, Q, i, &cpt);
     }
   }
 
@@ -135,34 +170,38 @@ void OutEdges(FILE * file, query * Q)
     if (Q->G != NULL) free_graph(Q->G);
     Q->G = G;
   }
+
+  return d;
 }
 
 
-void OutList(FILE * file, query * Q)
+int * OutList(FILE * file, query * Q)
 /*
-  Écrit dans le fichier file la liste d'adjacence de Q, ou celle d'un sommet
-  seulement si FORMAT.vertex0>=0. En même temps, compte les degrés dans OUT.d.
+  Écrit dans le fichier file la liste d'adjacence de Q, ou celle d'un
+  sommet seulement si FORMAT.vertex0>=0. En même temps, compte les degrés
+  et les renvoie.
 */
 {
+  NALLOC0(int, d, Q->n);
+
   if (Q->genMode == GENMODE_FAST) { // mode -fast
     for (int i = 0; i < Q->n; ++i) {
       QueryList(Q, i);
-      int d = Q->d;
-      int * L = Q->L;
       if (FORMAT.vertex0 < 0 || i == FORMAT.vertex0) {
         fprintf(file, "%s:", VertexName(Q, i, true));
-        for (int a = 0; a < d; ++a) {
-          fprintf(file, " %s", VertexName(Q, L[a], true));
+        for (int a = 0; a < Q->d; ++a) {
+          fprintf(file, " %s", VertexName(Q, Q->L[a], true));
         }
         fprintf(file, "\n");
       }
-      for (int a = 0; a < d; ++a) {
-        int j = L[a];
+      for (int a = 0; a < Q->d; ++a) {
+        int j = Q->L[a];
         if (Q->directed || i <= j) {
-          ++OUT.d[i];
-          ++OUT.d[j];
+          ++d[i];
+          ++d[j];
         }
       }
+      free(Q->L);
     }
 
   } else { // mode normal
@@ -172,8 +211,8 @@ void OutList(FILE * file, query * Q)
       for (int j = 0; j < Q->n; ++j) {
         if (QueryAdjOrdered(Q, i, j)) {
           if (show) fprintf(file, " %s", VertexName(Q, j, true));
-          ++OUT.d[i];
-          ++OUT.d[j];
+          ++d[i];
+          ++d[j];
         }
       }
       if (show) fprintf(file, "\n");
@@ -183,15 +222,19 @@ void OutList(FILE * file, query * Q)
   if (FORMAT.vertex0 >= Q->n) {
     fprintf(file, "\n"); // ligne vide si sommet à afficher est hors graphe
   }
+
+  return d;
 }
 
 
-void OutMatrix(FILE * file, query * Q, bool smatrix)
+int * OutMatrix(FILE * file, query * Q, bool smatrix)
 /*
-  Écrit dans le fichier file la matrice complète (ou triangulaire supérieure
-  si smatrix=true) de Q. En même temps, compte les degrés dans OUT.d.
+  Écrit dans le fichier file la matrice complète (ou triangulaire
+  supérieure si smatrix=true) de Q. En même temps, compte les degrés et
+  les renvoie.
 */
 {
+  NALLOC0(int, d, Q->n);
   for (int i = 0; i < Q->n; ++i) {
     for (int j = 0; j < Q->n; ++j) {
       if (smatrix && j < i) {
@@ -200,13 +243,14 @@ void OutMatrix(FILE * file, query * Q, bool smatrix)
         bool adj = QueryAdjOrdered(Q, i, j);
         fprintf(file, adj ? "1" : "0");
         if (adj && (i <= j || Q->directed)) {
-          ++OUT.d[i];
-          ++OUT.d[j];
+          ++d[i];
+          ++d[j];
         }
       }
     }
     fprintf(file, "\n");
   }
+  return d;
 }
 
 

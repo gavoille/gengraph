@@ -5,20 +5,18 @@
 #include <gengraph-cli/util.h>
 
 
-void CountDegs(query * Q)
-/*
-  Compte les degrés des sommets du graphe de Q et les met dans OUT.d.
-  Requiert que OUT.d soit alloué de taille Q->n.
-*/
+int * CountDegs(query * Q)
+/* Compte les degrés des sommets du graphe de Q et les renvoie. */
 {
+  NALLOC0(int, d, Q->n);
   if (Q->genMode != GENMODE_FAST) { // mode -fast
     for (int i = 0; i < Q->n; ++i) {
       QueryList(Q, i);
       for (int a = 0; a < Q->d; ++a) {
         int j = Q->L[a];
         if (Q->directed || i <= j) {
-          ++OUT.d[i];
-          ++OUT.d[j];
+          ++d[i];
+          ++d[j];
         }
       }
     }
@@ -27,26 +25,26 @@ void CountDegs(query * Q)
     for (int i = 0; i < Q->n; ++i) {
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
         if (QueryAdj(Q, i, j)) {
-          ++OUT.d[i];
-          ++OUT.d[j];
+          ++d[i];
+          ++d[j];
         }
       }
     }
   }
+  return d;
 }
 
-struct deg_info ComputeDegInfo(query * Q)
+struct deg_info ComputeDegInfo(int n, int * d)
 /*
   Calcule le degré min, le degré max et le nombre d'arêtes correspondant
-  aux degrés enregistrés dans OUT.d.
+  aux degrés enregistrés dans d, pour n sommets.
 */
 {
-  struct deg_info info = { .minDeg = Q->n <= 0 ? 0 : INT_MAX };
-  for (int i = 0; i < Q->n; ++i) {
-    int d = OUT.d[i];
-    info.maxDeg = max(info.maxDeg, d);
-    info.minDeg = min(info.minDeg, d);
-    info.nbEdges += d;
+  struct deg_info info = { .minDeg = n <= 0 ? 0 : INT_MAX };
+  for (int i = 0; i < n; ++i) {
+    info.maxDeg = max(info.maxDeg, d[i]);
+    info.minDeg = min(info.minDeg, d[i]);
+    info.nbEdges += d[i];
   }
   info.nbEdges >>= 1;
   return info;
@@ -89,33 +87,34 @@ void PrintSeeds(query * Q, FILE * file)
 { PrintSeedsAux(Q, file, 0); }
 
 
-void Header(FILE * file, query * Q, int flags, cstring pref)
+void Header(FILE * file, query * Q, int flags, cstring prefix, int * d)
 /*
-  Affiche un préambule pour la requête Q dans le fichier file. Les éléments
-  du préambule sont déterminés par flags. Chaque ligne est préfixée par pref.
+  Affiche un préambule pour la requête Q dans le fichier file. Les
+  éléments du préambule sont déterminés par flags. Chaque ligne est
+  préfixée par prefix.
 */
 {
   // affichage de la date, nom du graphe, ligne de commande et de n
   if (flags & HEADER_BASE) {
-    fprintf(file, "%s\n", pref);
-    fprintf(file, "%s %s\n", pref, CurDateTimeStr());
-    fprintf(file, "%s %s\n", pref, GetInvocationCmd().s);
-    fprintf(file, "%s identification: ", pref);
+    fprintf(file, "%s\n", prefix);
+    fprintf(file, "%s %s\n", prefix, CurDateTimeStr());
+    fprintf(file, "%s %s\n", prefix, GetInvocationCmd().s);
+    fprintf(file, "%s identification: ", prefix);
     PrintSeeds(Q, file);
     fprintf(file, "\n");
-    fprintf(file, "%s n=%d", pref, Q->n);
+    fprintf(file, "%s n=%d", prefix, Q->n);
   }
 
   // affichage du nombre d'arêtes, maxdeg et mindeg
   if (flags & HEADER_EDGES) {
-    struct deg_info info = ComputeDegInfo(Q);
-    if (!(flags & HEADER_BASE)) fprintf(file, "%s\n%s", pref, pref);
+    struct deg_info info = ComputeDegInfo(Q->n, d);
+    if (!(flags & HEADER_BASE)) fprintf(file, "%s\n%s", prefix, prefix);
     fprintf(file, " m=%ld", info.nbEdges);
     fprintf(file, " maxdeg=%d", info.maxDeg);
     fprintf(file, " mindeg=%d", info.minDeg);
   }
 
-  if (flags != 0) fprintf(file, "\n%s\n", pref);
+  if (flags != 0) fprintf(file, "\n%s\n", prefix);
 }
 
 

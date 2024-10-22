@@ -84,7 +84,7 @@ FILE * OutDotInit(FILE * file, query * Q)
 /* Début de la sortie du format DOT. */
 {
   if (VIEW.dot.format!=NULL) file = PipeDot(file);
-  if(FORMAT.header) Header(file,Q,HEADER_BASE,"//");
+  if(FORMAT.header) Header(file,Q,HEADER_BASE,"//",NULL);
   fprintf(file, "%sgraph {\n",(Q->directed)?"di":"");
   if(VIEW.caption!=NULL){
     fprintf(file, "\tgraph [label=\"%s\"];\n",FormatCaption(Q,VIEW.caption));
@@ -170,7 +170,7 @@ FILE * OutDotInit(FILE * file, query * Q)
 }
 
 
-void OutDotEnd(FILE * file, query * Q)
+void OutDotEnd(FILE * file, query * Q, int * d)
 /* Fin de la sortie du format DOT. */
 {
   if(!COLOR.list){ // court-circuite l'affichage du graphe si "-vcolor list"
@@ -192,18 +192,18 @@ void OutDotEnd(FILE * file, query * Q)
     }
 
     if(FORMAT.vSize==1 && Q->n>0){ // taille en fonction du degré
-      struct deg_info info=ComputeDegInfo(Q);
+      struct deg_info info=ComputeDegInfo(Q->n, d);
       double smin=OUT.vSize,
         alpha=(info.maxDeg==info.minDeg)? 0 : smin*(VSIZEK-1.)/(info.maxDeg-info.minDeg);
       fprintf(file, "\n");
       for(int x=0;x<Q->n;x++){
-        double w=smin + alpha*(OUT.d[x]-info.minDeg);
+        double w=smin + alpha*(d[x]-info.minDeg);
         fprintf(file, "\t%d [height=%.2lf, width=%.2lf];\n",x,w,w);
       }
     }
   }
 
-  color_data colData=GetColorData(Q);
+  color_data colData=GetColorData(Q, d);
   if(colData.nb>0){ // couleur des sommets
     fprintf(file, "\n");
     if(COLOR.list){
@@ -226,6 +226,6 @@ void OutDotEnd(FILE * file, query * Q)
   }
 
   fprintf(file, "}\n");
-  if(FORMAT.header) Header(file,Q,HEADER_EDGES,"//"); // affiche les arêtes
+  if(FORMAT.header) Header(file,Q,HEADER_EDGES,"//",d); // affiche les arêtes
   if(VIEW.dot.format!=NULL) ClosePipe(file);
 }

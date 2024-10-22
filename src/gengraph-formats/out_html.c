@@ -42,7 +42,7 @@ void OutHtmlInit(FILE * file, query * Q)
 }
 
 
-void OutHtmlEnd(FILE * file, query * Q)
+void OutHtmlEnd(FILE * file, query * Q, int * d)
 /* Fin de la sortie du format HTML. */
 {
   fprintf(file, "]);\n\n"); // fin de E = [...]
@@ -51,12 +51,12 @@ void OutHtmlEnd(FILE * file, query * Q)
   fprintf(file, "var V = new vis.DataSet([\n");
   struct { int minDeg; double smin, alpha; } sizeInfo;
   if(FORMAT.vSize && Q->n>0){ // taille en fonction du degré
-    struct deg_info info=ComputeDegInfo(Q);
+    struct deg_info info=ComputeDegInfo(Q->n, d);
     sizeInfo.minDeg=info.minDeg;
     sizeInfo.smin=OUT.vSize;
     sizeInfo.alpha=(info.maxDeg==info.minDeg)? 0 : sizeInfo.smin*(VSIZEK-1)/(double)(info.maxDeg-info.minDeg);
   }
-  color_data colData=GetColorData(Q);
+  color_data colData=GetColorData(Q,d);
   for(int u=0;u<Q->n;u++){
     fprintf(file, "  { id: %d, %s: \"%s\"",u,FORMAT.label!=0?"label":"title",VertexName(Q,u,true));
     if(colData.nb>0){
@@ -67,7 +67,7 @@ void OutHtmlEnd(FILE * file, query * Q)
       fprintf(file, ", x: %lf, y: %lf, fixed: true", Q->xy->pos[u].x*1000, Q->xy->pos[u].y*1000);
     }
     if(FORMAT.vSize==1){
-      double sz=sizeInfo.smin + sizeInfo.alpha*(OUT.d[u]-sizeInfo.minDeg);
+      double sz=sizeInfo.smin + sizeInfo.alpha*(d[u]-sizeInfo.minDeg);
       fprintf(file, ", size: %lf, font: { size: %lf }",sz,sz);
     }
     fprintf(file, " },\n");
@@ -98,8 +98,8 @@ void OutHtmlEnd(FILE * file, query * Q)
   fprintf(file, "  layout: { randomSeed: %u },\n",(unsigned)RAND()); // pour un dessin dépendant de la seed de gengraph
   fprintf(file, "  nodes: {\n");
   fprintf(file, "    shape: '%s',\n",(FORMAT.label>0)?"ellipse":"dot");
-  fprintf(file, "    size: %lf,\n",OUT.vSize);
-  if(FORMAT.label>0) fprintf(file, "    font: { size: %lf },\n",OUT.vSize); // « size » n'a aucun effet dans ce cas
+  fprintf(file, "    size: %lf,\n",OUT.vSize); // n'a aucun effet s'il y a des libellés
+  if(FORMAT.label>0) fprintf(file, "    font: { size: %lf },\n",OUT.vSize);
   fprintf(file, "    color: {\n");
   fprintf(file, "      border: 'black', background: '%s',\n",(FORMAT.label>0)?"#dddddd":"black");
   fprintf(file, "      highlight: { border: 'red', background: '#ff7f7f' },\n");
@@ -117,4 +117,10 @@ void OutHtmlEnd(FILE * file, query * Q)
   fprintf(file, "\n};\n</script>\n");
   fprintf(file, "</body>\n");
   fprintf(file, "</html>\n");
+
+  if (FORMAT.header) {
+    fprintf(file, "<!--\n");
+    Header(file, Q, HEADER_BASE | HEADER_EDGES, "--", d);
+    fprintf(file, "-->\n");
+  }
 }

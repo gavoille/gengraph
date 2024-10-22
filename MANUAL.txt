@@ -1800,7 +1800,7 @@ OPTIONS
          Pour les formats simple et DOT, le nombre d'arêtes (et les
          degrés min et max) n'est pas déterminé avant l'affichage du
          graphe. Pour cette raison, ces nombres ne sont affichés qu'après
-         le graphe. Avec [[``-check``]], ils ne sont même pas affichés.
+         le graphe.
 
          Pour n'avoir que le préambule, utiliser ``-header``
          avec l'option ``[[-format]] no``. Voir aussi [[``-check

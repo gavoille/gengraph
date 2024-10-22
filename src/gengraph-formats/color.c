@@ -97,7 +97,7 @@ static color* GradColor(color const* T, int n, int m)
 }
 
 
-color_data GetColorData(query * Q)
+color_data GetColorData(query * Q, int * d)
 {
   if((COLOR.vColor==VCOLOR_NONE && !COLOR.list) || Q->n<=0) return (color_data){};
 
@@ -138,9 +138,9 @@ color_data GetColorData(query * Q)
     if(D==NULL){ ALLOC0(D,Q->n); y=1; } // pas trouvé -> une seule couleur
   } break;
   default:{ // VCOLOR_DEG ou VCOLOR_DEGM, ou bien VCOLOR_LIST et aucune fonction
-    struct deg_info info=ComputeDegInfo(Q);
+    struct deg_info info=ComputeDegInfo(Q->n, d);
     y=info.maxDeg-info.minDeg+1; // y=nb a priori de couleurs nécessaires
-    ALLOCZ(D,Q->n,OUT.d[_i]-info.minDeg);
+    ALLOCZ(D,Q->n,d[_i]-info.minDeg);
     if(COLOR.vColor==VCOLOR_DEGR){
       int *R=SortInt(D,NULL,Q->n,0,&y,SORT_INC_RANK);
       // après SortInt(), y=nb de degrés différents

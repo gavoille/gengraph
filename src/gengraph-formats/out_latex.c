@@ -28,6 +28,8 @@ void OutLatexTkzGraphInit(FILE * file, query * Q)
     FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format latex-tkzgraph");
   }
 
+  if (FORMAT.header) Header(file, Q, HEADER_BASE, "%", NULL);
+
   fprintf(file, "\\documentclass{standalone}\n");
   fprintf(file, "\\usepackage{tikz}\n");
   fprintf(file, "\\usepackage{tkz-graph}\n");
@@ -49,10 +51,12 @@ void OutLatexTkzGraphInit(FILE * file, query * Q)
 }
 
 
-void OutLatexTkzGraphEnd(FILE * file, query * Q)
+void OutLatexTkzGraphEnd(FILE * file, query * Q, int * d)
 /* Fin de la sortie du format LaTeX Tkz-Graph. */
 {
   fprintf(file, "\\end{tikzpicture}\n");
   fprintf(file, "\n");
   fprintf(file, "\\end{document}\n");
+
+  if (FORMAT.header) Header(file, Q, HEADER_EDGES, "%", d);
 }

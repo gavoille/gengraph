@@ -38,7 +38,7 @@ typedef struct {
 extern color_settings COLOR;
 
 
-color_data GetColorData(query * Q);
+color_data GetColorData(query * Q, int * d);
 
 
 #endif

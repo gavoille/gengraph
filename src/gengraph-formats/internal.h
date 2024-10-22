@@ -20,7 +20,6 @@ struct deg_info {
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
 typedef struct {
   bool mem; // indique si le graphe doit être stocké en mémoire
-  int * d; // degrés des sommets
   cstring termS, // terminateur de description : "" (pour standard) ou ";" (dot)
     edgeS; // caractères pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
   double vSize; // taille des sommets pour les formats graphiques
@@ -34,25 +33,25 @@ graph_or_group_t Path2Group(cstring path, int flags);
 graph_or_group_t String2Group(cstring str, int flags);
 
 
-void CountDegs(query * Q);
-struct deg_info ComputeDegInfo(query * Q);
+int * CountDegs(query * Q);
+struct deg_info ComputeDegInfo(int n, int * d);
 string VertexName(query * Q, int i, bool asLabel);
 string FormatCaption(query * Q, cstring caption);
 
-void OutEdgesFast(FILE * file, query * Q);
-void OutEdges(FILE * file, query * Q);
-void OutList(FILE * file, query * Q);
-void OutMatrix(FILE * file, query * Q, bool smatrix);
+int * OutEdgesFast(FILE * file, query * Q);
+int * OutEdges(FILE * file, query * Q);
+int * OutList(FILE * file, query * Q);
+int * OutMatrix(FILE * file, query * Q, bool smatrix);
 void OutXY(FILE * file, query * Q);
 
 FILE * OutDotInit(FILE * file, query * Q);
-void OutDotEnd(FILE * file, query * Q);
+void OutDotEnd(FILE * file, query * Q, int * d);
 
 void OutHtmlInit(FILE * file, query * Q);
-void OutHtmlEnd(FILE * file, query * Q);
+void OutHtmlEnd(FILE * file, query * Q, int * d);
 
 void OutLatexTkzGraphInit(FILE * file, query * Q);
-void OutLatexTkzGraphEnd(FILE * file, query * Q);
+void OutLatexTkzGraphEnd(FILE * file, query * Q, int * d);
 
 
 #endif
