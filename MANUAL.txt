@@ -4401,6 +4401,10 @@ GRAPHES
 
          Tore à p × q sommets.
 
+....  ''null (= ring 0 .)''
+
+         Graphe nul : aucun sommet.
+
 ....  ''stable n (= ring n .)''
 ....  ''empty n (= ring n .)''
 

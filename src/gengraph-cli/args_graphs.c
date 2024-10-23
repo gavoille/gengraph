@@ -481,6 +481,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("star-polygon"), ring, (I_PARAMS(1, 1), I_USER("n"), .pos = true, .xyType = XY_DISK))
   GRAPH_CONFIG(("convex-polygon"), ring, (I_PARAMS(1, 1), I_USER("n"), .pos = true, .xyType = XY_CONVEX))
   GRAPH_CONFIG(("stable", "empty"), ring, (I_PARAMS(0), I_USER("n")))
+  GRAPH_CONFIG(("null"), ring, (I_PARAMS(0, 0)))
   GRAPH_CONFIG(("point"), ring, (I_PARAMS(0), I_USER("n"), .pos = true))
   GRAPH_CONFIG(("random"), ring, (I_PARAMS(0), I_USER("n"), .not = true), {
       double p; NextArg("p", "%lf", &p);

@@ -675,3 +675,4 @@ HISTORIQUE
         trouvaient plus les données géométriques des graphes.
       • Correction d'un bug : plantage lors de la combinaison de ``-fast``
         et d'une option [[``-vcolor``]].
+      • Nouveau graphe : ''null (= empty 0)''.

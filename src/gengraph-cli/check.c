@@ -395,7 +395,7 @@ void Check(query* Q)
       printf("- minimum degree: %'d\n",info.degMin);
       printf("- #isolated nodes: %'d\n",info.nbIsol);
       setlocale(LC_NUMERIC, oldLoc);
-    }else printf("- empty graph\n");
+    }else printf("- null graph\n");
     printf("- memory space: %'ld bytes\n",SizeOfGraph(Q->G));
   }break;
 
