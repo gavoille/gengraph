@@ -419,7 +419,7 @@ typedef uint_fast8_t bits_t;
 
 DeclareSlice(void)
 
-#define slice_new(type, nb_elems) (Slice(type)){ nb_elems, new(type, [nb_elems]) }
+#define slice_new(type, nb_elems) (Slice(type)){ nb_elems, cnew(type, [nb_elems]) }
 #define slice_build(type, ...) \
    (Slice(type)){ lit_array_len(type, { __VA_ARGS__ }), \
       hm_memdup(ARRAY(type, { __VA_ARGS__ }), lit_array_len(type, { __VA_ARGS__ })) }
@@ -472,7 +472,7 @@ FUNC inline void * _slice_bsearch(void const * value, SliceConst(void) * slice, 
 
 DeclareDynArr(void)
 
-#define dynarr_new(type, nb_elems) (DynArr(type)){ nb_elems, new(type, [nb_elems]), nb_elems }
+#define dynarr_new(type, nb_elems) (DynArr(type)){ nb_elems, cnew(type, [nb_elems]), nb_elems }
 #define dynarr_dup(dynarr) (typeof(dynarr)){ (dynarr).len, hm_memdup((dynarr).data, (dynarr).capac), (dynarr).capac }
 #define dynarr_dupT(type, dynarr) (DynArr(type)){ (dynarr).len, hm_memdup((dynarr).data, (dynarr).capac), (dynarr).capac }
 

@@ -305,12 +305,12 @@ int tree_binom(query* Q)
 
 typedef enum {
   FD_LEX_NONE,
-  FD_LEX_EQUAL, // attention : doit être dans le même ordre que la chaine dans LexifyFuncDef()
-  FD_LEX_OPEN_PAR,
+  FD_LEX_OPEN_PAR, // attention : doit être dans le même ordre que la chaine dans LexifyFuncDef()
   FD_LEX_CLOS_PAR,
   FD_LEX_COMMA,
   FD_LEX_SEMICOLON,
   FD_LEX_OP, // opérateur
+  FD_LEX_COMPAR, // comparaison
   FD_LEX_IDENTIFIER,
   FD_LEX_NUMBER,
   FD_LEX_END, // fin de l'entrée
@@ -350,13 +350,16 @@ Slice(FDLexUnit) LexifyFuncDef(char const * funcDef)
       sp.end = pos;
       dynarr_push(&result, sp);
     } else {
-      char const * all_signs = "=(),;", // même ordre que dans l'énumération
+      char const * all_signs = "(),;", // même ordre que dans l'énumération
         * sign = strchr(all_signs, funcDef[pos]);
       if (sign != NULL) {
         dynarr_push(&result, (FDLexUnit){ sign - all_signs + 1, pos, pos + 1 });
         ++pos;
-      } else if (strchr("+-*/^", funcDef[pos]) != NULL) {
+      } else if (strchr("+-*/%^", funcDef[pos]) != NULL) {
         dynarr_push(&result, (FDLexUnit){ FD_LEX_OP, pos, pos + 1 });
+        ++pos;
+      } else if (strchr("=<>", funcDef[pos]) != NULL) {
+        dynarr_push(&result, (FDLexUnit){ FD_LEX_COMPAR, pos, pos + 1 });
         ++pos;
       } else if (isspace(funcDef[pos])) {
         ++pos;
@@ -388,9 +391,9 @@ void BacktrackFDLex(FDLexReader * reader)
   --reader->pos;
 }
 
-void GetFDLexToken(FDLexReader * reader, FDLexUnit unit, char buf[])
+void GetFDLexToken(char const * funcDef, FDLexUnit unit, char buf[])
 {
-  sprintf(buf, "%.*s", (int)(unit.end - unit.start), reader->funcDef + unit.start);
+  sprintf(buf, "%.*s", (int)(unit.end - unit.start), funcDef + unit.start);
 }
 
 
@@ -400,6 +403,7 @@ typedef enum {
   FD_VAL_NUMBER,
   FD_VAL_CALL,
   FD_VAL_OP,
+  FD_VAL_COMPAR,
 } FDValueType;
 
 typedef struct FDExpression FDExpression;
@@ -408,13 +412,13 @@ DeclareSlice(FDExpression)
 typedef struct FDExpression {
   FDValueType type;
   union {
-    FDLexUnit ident;
-    int number;
-    struct {
+    FDLexUnit ident; // FD_VAL_VARIABLE
+    int number; // FD_VAL_NUMBER
+    struct { // FD_VAL_CALL
       FDLexUnit ident;
       Slice(FDExpression) args;
     } call;
-    struct {
+    struct { // FD_VAL_OP, FD_VAL_COMPAR
       FDLexUnit op;
       FDExpression * expr1, * expr2;
     } op;
@@ -423,31 +427,76 @@ typedef struct FDExpression {
 
 typedef struct {
   FDLexUnit ident;
-  Slice(FDLexUnit) args;
+  Slice(FDExpression) args;
   FDExpression * value;
 } FDFuncCase;
 
 DeclareSlice(FDFuncCase)
 
-static Slice(FDLexUnit) SyntacticTreeOfLeftArgs(FDLexReader * reader)
+static FDExpression * SyntacticTreeOfExpression(FDLexReader * reader);
+
+static FDExpression SyntacticTreeOfOneLeftArg(FDLexReader * reader)
 {
-  DeclareDynArr(FDLexUnit)
-  DynArr(FDLexUnit) result = {};
+  FDExpression result = {};
   FDLexUnit unit = ReadFDLex(reader);
-  if (unit.type != FD_LEX_IDENTIFIER) {
-    BacktrackFDLex(reader);
-    return (Slice(FDLexUnit)){};
-  }
-  dynarr_push(&result, unit);
-  while ((unit = ReadFDLex(reader)).type == FD_LEX_COMMA) {
-    unit = ReadFDLex(reader);
-    if (unit.type != FD_LEX_IDENTIFIER) {
-      FatalError(GGERR_INVALID_PARAMETER);
+  if (unit.type == FD_LEX_NUMBER) {
+    char nbStr[unit.end - unit.start + 1];
+    GetFDLexToken(reader->funcDef, unit, nbStr);
+    result = (FDExpression){ .type = FD_VAL_NUMBER, .number = atoi(nbStr) };
+  } else if (unit.type == FD_LEX_IDENTIFIER) {
+    FDLexUnit unit2 = ReadFDLex(reader);
+    if (unit2.type != FD_LEX_COMPAR) {
+      result = (FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit };
+    } else {
+      result = (FDExpression){
+        .type = FD_VAL_COMPAR,
+        .op = {
+          .op = unit2,
+          .expr1 = alloc((FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit })
+        },
+      };
+      result.op.expr2 = SyntacticTreeOfExpression(reader);
     }
-    dynarr_push(&result, unit);
+  }
+  return result;
+}
+
+static Slice(FDExpression) SyntacticTreeOfLeftArgs(FDLexReader * reader)
+{
+  DeclareDynArr(FDExpression)
+  DynArr(FDExpression) result = {};
+  FDLexUnit unit = ReadFDLex(reader);
+  BacktrackFDLex(reader);
+  if (unit.type == FD_LEX_CLOS_PAR) {
+    return (Slice(FDExpression)){};
+  }
+  dynarr_push(&result, SyntacticTreeOfOneLeftArg(reader));
+  while ((unit = ReadFDLex(reader)).type == FD_LEX_COMMA) {
+    dynarr_push(&result, SyntacticTreeOfOneLeftArg(reader));
   }
   BacktrackFDLex(reader);
-  return slice_on(FDLexUnit, result);
+  return slice_on(FDExpression, result);
+}
+
+static Slice(FDExpression) SyntacticTreeOfRightArgs(FDLexReader * reader)
+{
+  DeclareDynArr(FDExpression)
+  DynArr(FDExpression) result = {};
+  FDLexUnit unit = ReadFDLex(reader);
+  BacktrackFDLex(reader);
+  if (unit.type == FD_LEX_CLOS_PAR) {
+    return (Slice(FDExpression)){};
+  }
+  FDExpression * arg = SyntacticTreeOfExpression(reader);
+  dynarr_push(&result, *arg);
+  free(arg);
+  while ((unit = ReadFDLex(reader)).type == FD_LEX_COMMA) {
+    arg = SyntacticTreeOfExpression(reader);
+    dynarr_push(&result, *arg);
+    free(arg);
+  }
+  BacktrackFDLex(reader);
+  return slice_on(FDExpression, result);
 }
 
 static FDExpression * SyntacticTreeOfExpression(FDLexReader * reader)
@@ -456,7 +505,7 @@ static FDExpression * SyntacticTreeOfExpression(FDLexReader * reader)
   FDLexUnit unit = ReadFDLex(reader);
   if (unit.type == FD_LEX_OP) {
     char opStr[2];
-    GetFDLexToken(reader, unit, opStr);
+    GetFDLexToken(reader->funcDef, unit, opStr);
     if (opStr[0] != '+' && opStr[1] != '-') {
       FatalError(GGERR_INVALID_PARAMETER);
     }
@@ -465,10 +514,19 @@ static FDExpression * SyntacticTreeOfExpression(FDLexReader * reader)
   }
   if (unit.type == FD_LEX_NUMBER) {
     char nbStr[unit.end - unit.start + 1];
-    GetFDLexToken(reader, unit, nbStr);
+    GetFDLexToken(reader->funcDef, unit, nbStr);
     result = alloc((FDExpression){ .type = FD_VAL_NUMBER, .number = atoi(nbStr) });
   } else if (unit.type == FD_LEX_IDENTIFIER) {
-    // TODO
+    if (ReadFDLex(reader).type != FD_LEX_OPEN_PAR) {
+      BacktrackFDLex(reader);
+      result = alloc((FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit });
+    } else {
+      result = alloc((FDExpression){ .type = FD_VAL_CALL, .call.ident = unit });
+      result->call.args = SyntacticTreeOfRightArgs(reader);
+      if (ReadFDLex(reader).type != FD_LEX_CLOS_PAR) {
+        FatalError(GGERR_INVALID_PARAMETER);
+      }
+    }
   } else if (unit.type == FD_LEX_OPEN_PAR) {
     result = SyntacticTreeOfExpression(reader);
     if (ReadFDLex(reader).type != FD_LEX_CLOS_PAR) {
@@ -500,7 +558,13 @@ static FDFuncCase SyntacticTreeOfFuncCase(FDLexReader * reader)
   }
   result.ident = unit;
   result.args = SyntacticTreeOfLeftArgs(reader);
-  if (ReadFDLex(reader).type != FD_LEX_CLOS_PAR || ReadFDLex(reader).type != FD_LEX_EQUAL) {
+  if (ReadFDLex(reader).type != FD_LEX_CLOS_PAR ||
+      (unit = ReadFDLex(reader)).type != FD_LEX_COMPAR) {
+    FatalError(GGERR_INVALID_PARAMETER);
+  }
+  char opStr[2];
+  GetFDLexToken(reader->funcDef, unit, opStr);
+  if (opStr[0] != '=') {
     FatalError(GGERR_INVALID_PARAMETER);
   }
   result.value = SyntacticTreeOfExpression(reader);
@@ -520,4 +584,161 @@ Slice(FDFuncCase) SyntacticTreeOfFuncDef(FDLexReader * reader)
     FatalError(GGERR_INVALID_PARAMETER);
   }
   return slice_on(FDFuncCase, result);
+}
+
+
+void FreeFuncDef(Slice(FDFuncCase) funcDef)
+{
+  // TODO
+}
+
+
+typedef struct {
+  FDLexUnit ident;
+  int value;
+} FDVarAssign;
+
+DeclareSlice(FDVarAssign)
+
+typedef struct {
+  char const * funcDef;
+  Slice(FDFuncCase) funcCases;
+  Slice(FDVarAssign) vars;
+} FDFuncEval;
+
+typedef struct {
+  int value, index;
+} FDExprResult;
+
+bool FuncCaseMatches(FDFuncEval funcEval, FDFuncCase funcCase)
+{
+  if (funcCase.args.len != funcEval.vars.len) {
+    return false;
+  }
+  for (int argNum = 0; argNum < funcEval.vars.len; ++argNum) {
+    FDExpression arg = funcCase.args.data[argNum];
+    int value = funcEval.vars.data[argNum].value;
+    if (arg.type == FD_VAL_NUMBER && arg.number != value) {
+      return false;
+    } else if (arg.type == FD_VAL_COMPAR) { // TODO
+      return false;
+    }
+  }
+  return true;
+}
+
+FDExprResult calls_tree_rec(FDFuncEval funcEval, int index, int parent);
+
+int IntPower(int nb, int exp)
+{
+  if (exp == 0) {
+    return 1;
+  } else if (exp % 2 == 1) {
+    return nb * IntPower(nb, exp / 2) * IntPower(nb, exp / 2);
+  }
+  return IntPower(nb, exp / 2) * IntPower(nb, exp / 2);
+}
+
+FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index)
+{
+  switch (expr.type) {
+  case FD_VAL_VARIABLE: {
+    char ident1[expr.ident.end - expr.ident.start + 1];
+    GetFDLexToken(funcEval.funcDef, expr.ident, ident1);
+    for_slice (FDVarAssign, var, funcEval.vars) {
+      char ident2[var.ident.end - var.ident.start + 1];
+      GetFDLexToken(funcEval.funcDef, var.ident, ident2);
+      if (strcmp(ident1, ident2) == 0) {
+        return (FDExprResult){ .value = var.value, .index = index };
+      }
+    }
+    FatalError(GGERR_INVALID_PARAMETER);
+  }
+
+  case FD_VAL_NUMBER:
+    return (FDExprResult){ .value = expr.number, .index = index };
+
+  case FD_VAL_OP: {
+    char opStr[2];
+    GetFDLexToken(funcEval.funcDef, expr.op.op, opStr);
+    int value1 = 0, value2;
+    if (expr.op.expr1->ident.end > 0) {
+      FDExprResult eval = EvalExpression(funcEval, *expr.op.expr1, index);
+      value1 = eval.value;
+      index = eval.index;
+    }
+    FDExprResult eval = EvalExpression(funcEval, *expr.op.expr2, index);
+    value2 = eval.value;
+    index = eval.index;
+    switch (opStr[0]) {
+    case '+':
+      return (FDExprResult){ .value = value1 + value2, .index = index };
+    case '-':
+      return (FDExprResult){ .value = value1 - value2, .index = index };
+    case '*':
+      return (FDExprResult){ .value = value1 * value2, .index = index };
+    case '/':
+      if (value2 == 0) {
+        FatalError(GGERR_INVALID_PARAMETER);
+      }
+      return (FDExprResult){ .value = value1 - value2, .index = index };
+    case '%':
+      if (value2 == 0) {
+        FatalError(GGERR_INVALID_PARAMETER);
+      }
+      return (FDExprResult){ .value = value1 % value2, .index = index };
+    case '^':
+      return (FDExprResult){ .value = IntPower(value1, value2), .index = index };
+    }
+    break;
+  }
+
+  case FD_VAL_CALL: {
+    FDFuncEval funcEval = { funcEval.funcDef, funcEval.funcCases };
+    funcEval.vars = slice_new(FDVarAssign, expr.call.args.len);
+    // TODO
+    break;
+  }
+
+  default: ;
+  }
+  return (FDExprResult){};
+}
+
+FDExprResult calls_tree_rec(FDFuncEval funcEval, int index, int parent)
+{
+  for_slice (FDFuncCase, fc, funcEval.funcCases) {
+    if (FuncCaseMatches(funcEval, fc)) {
+      for (int argNum = 0; argNum < funcEval.vars.len; ++argNum) {
+        FDExpression arg = fc.args.data[argNum];
+        funcEval.vars.data[argNum].ident =
+          arg.type == FD_VAL_VARIABLE ? arg.ident :
+          arg.type == FD_VAL_COMPAR ? arg.op.expr1->ident :
+            (FDLexUnit){};
+      }
+      return EvalExpression(funcEval, *fc.value, index + 1);
+    }
+  }
+}
+
+int calls_tree(query * Q)
+{
+  switch (Q->code) {
+  case QUERY_INIT: {
+    Slice(FDLexUnit) lexUnits = LexifyFuncDef(Q->param.s);
+    Slice(FDFuncCase) funcCases = SyntacticTreeOfFuncDef(
+        &(FDLexReader){ .funcDef = Q->param.s, .units = lexUnits });
+    Slice(FDVarAssign) initArgs = slice_new(FDVarAssign, Q->param.i[0]);
+    for (int argNum = 0; argNum < initArgs.len; ++argNum) {
+      initArgs.data[argNum].value = Q->param.i[1 + argNum];
+    }
+    FDFuncEval funcEval = { Q->param.s, funcCases, initArgs };
+    Q->n = calls_tree_rec(funcEval, 0, -1).index;
+    free(initArgs.data);
+    FreeFuncDef(funcCases);
+    return 0;
+  }
+  }
+
+  return graphaux_rep(Q, Q->data);
 }
