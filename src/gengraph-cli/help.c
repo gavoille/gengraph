@@ -81,7 +81,7 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
     close(pipeFd[1]);
   }
 }
-#define SetPrintToLess(...) _SetPrintToLess(ARRAY_SIZE((FILE * []){ __VA_ARGS__ }), (FILE * []){ __VA_ARGS__ })
+#define SetPrintToLess(...) _SetPrintToLess(array_len((FILE * []){ __VA_ARGS__ }), (FILE * []){ __VA_ARGS__ })
 
 void OpenHtmlHelp(cstring anchor)
 /* Tente d'ouvrir l'aide HTML à l'ancre spécifiée. */
@@ -96,7 +96,7 @@ void OpenHtmlHelp(cstring anchor)
     execl(dflOpener, dflOpener, url.s, NULL);
   }
   cstring const urlOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
-  for (int num = 0; num < ARRAY_SIZE(urlOpeners); ++num) { // on en essaie plein
+  for (int num = 0; num < array_len(urlOpeners); ++num) { // on en essaie plein
     execlp(urlOpeners[num], urlOpeners[num], url.s, NULL);
   }
   FatalError(GGERR_CANNOT_OPEN_URL);

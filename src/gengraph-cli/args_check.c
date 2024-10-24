@@ -27,7 +27,7 @@ static void ParseRoutingArgs(void)
   NextArg("schéma");
 
   if (strcmp(ARGS.cur, "hash") == 0) {
-    CHECK.hash = StrPosIn(NextArg("h"),
+    CHECK.hash = index_of_str(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
     if (CHECK.hash < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", ARGS.cur);
@@ -43,7 +43,7 @@ static void ParseRoutingArgs(void)
       SCENARIO.dist = 0;
       NextArg("s");
     }
-    SCENARIO.mode = StrPosIn(ARGS.cur, {
+    SCENARIO.mode = index_of_str(ARGS.cur, {
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
         [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
       });
@@ -72,7 +72,7 @@ static void ParseRoutingArgs(void)
   }
 
   CheckHelp(2);
-  CHECK.mode = StrPosIn(ARGS.cur, {
+  CHECK.mode = index_of_str(ARGS.cur, {
       [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
       [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
     });

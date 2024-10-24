@@ -47,8 +47,8 @@ static void ParseArgs_Label(void)
 {
   int labelNum = -1, posInArg = -1;
   sscanf(ARGS.cur, "@%d %n", &labelNum, &posInArg);
-  if (posInArg < strlen(ARGS.cur) || labelNum < 1 || ARRAY_SIZE(ARGS.labelsPos) < labelNum) {
-    FatalError(GGERR_INVALID_LABEL, ARGS.cur + 1, ARRAY_SIZE(ARGS.labelsPos));
+  if (posInArg < strlen(ARGS.cur) || labelNum < 1 || array_len(ARGS.labelsPos) < labelNum) {
+    FatalError(GGERR_INVALID_LABEL, ARGS.cur + 1, array_len(ARGS.labelsPos));
   }
   ARGS.labelsPos[labelNum - 1] = ARGS.argi;
 }

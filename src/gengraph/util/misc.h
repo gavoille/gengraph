@@ -11,26 +11,6 @@
 #endif
 
 
-/*
-  Pris de https://c-faq.com/misc/bitsets.html pour la manipulation de bits
-  dans un tableau d'entiers.
-*/
-#define BITMASK(b) ((bits_t)1 << ((b) % BITS_PER_SLOT))
-#define BITSLOT(b) ((b) / BITS_PER_SLOT)
-#define BITSET(arr, b) ((void)((arr)[BITSLOT(b)] |= BITMASK(b)))
-#define BITCLEAR(arr, b) ((void)((arr)[BITSLOT(b)] &= ~BITMASK(b)))
-#define BITSETTO(arr, b, val) (val ? BITSET(arr, b) : BITCLEAR(arr, b))
-#define BITTEST(arr, b) (((arr)[BITSLOT(b)] & BITMASK(b)) != 0)
-#define BITNSLOTS(nb) (((nb) + (BITS_PER_SLOT - 1)) / BITS_PER_SLOT)
-
-/*
-  Par défaut, on utilise des cases de uint32_t et tous les bits du type.
-  Cela peut être outrepassé localement avec typedef, et/ou #undef et #define.
-*/
-typedef uint32_t bits_t;
-#define BITS_PER_SLOT (sizeof(bits_t) * CHAR_BIT)
-
-
 #define RAND()       pcg32_random()
 #define RAND01()     (pcg32_random() / (UINT32_MAX + 1.)) // réel aléatoire dans [0, 1[
 #define RAND64()     ((uint64_t)pcg32_random() << 32 | pcg32_random()) // entier aléatoire sur 64 bits

@@ -3,10 +3,6 @@
 
 /*** Déclaré dans common.h ***/
 
-extern inline int imin(int x, int y);
-extern inline int imax(int x, int y);
-extern inline long lmin(long x, long y);
-extern inline long lmax(long x, long y);
 extern inline double our_fmin(double x, double y);
 extern inline double our_fmax(double x, double y);
 
@@ -54,17 +50,6 @@ void Free2(void * * buf, size_t dim1)
   }
 }
 
-
-int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs])
-/* Donne l'indice de str dans strs. */
-{
-  for (int strNum = 0; strNum < nbStrs; ++strNum) {
-    if (strs[strNum] != NULL && strcmp(strs[strNum], str) == 0) {
-      return strNum;
-    }
-  }
-  return -1;
-}
 
 /*** Fin common.h ***/
 
@@ -128,8 +113,8 @@ cstring CurDateTimeStr(void)
 */
 {
   static char date[32];
-  strftime(date, ARRAY_SIZE(date), "%d/%m/%Y - %H:%M:%S", localtime((time_t[]){ time(NULL) }));
-  date[ARRAY_SIZE(date) - 1] = '\0';
+  strftime(date, array_len(date), "%d/%m/%Y - %H:%M:%S", localtime((time_t[]){ time(NULL) }));
+  date[array_len(date) - 1] = '\0';
   return date;
 }
 

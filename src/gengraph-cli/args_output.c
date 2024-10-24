@@ -78,7 +78,7 @@ bool ParseOutputSettingsOptions(void)
 
   } CASE_ARG("-format") {
     cstring type = NextArg("type");
-    FORMAT.format = StrPosIn(type, {
+    FORMAT.format = index_of_str(type, {
         [GG_F_AUTO] = "auto", [GG_F_NO] = "no",
         [GG_F_SIMPLE] = "simple", [GG_F_LIST] = "list", [GG_F_MATRIX] = "matrix",
         [GG_F_SMATRIX] = "smatrix", [GG_F_XY] = "xy",
@@ -87,11 +87,11 @@ bool ParseOutputSettingsOptions(void)
     FORMAT.vertex0 = -1;
     VIEW.dot.format = NULL;
     if (FORMAT.format >= 0) {
-    } else if (StrPosIn(type, { "standard", "default", "classic", "edges" }) >= 0) {
+    } else if (index_of_str(type, { "standard", "default", "classic", "edges" }) >= 0) {
       FORMAT.format = GG_F_SIMPLE;
     } else if (has_prefix(type, "dot-")) {
       FORMAT.format = GG_F_DOT;
-      VIEW.dot.format = type + STRING_LEN("dot-");
+      VIEW.dot.format = type + lit_strlen("dot-");
     } else if (strcmp(type, "vertex") == 0) {
       FORMAT.format = GG_F_LIST;
       NextArg("i", "%d", &FORMAT.vertex0);
@@ -160,7 +160,7 @@ void OpenFile(cstring filePath)
       execl(dflOpener, dflOpener, filePath, NULL);
     }
     cstring const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
-    for (int num = 0; num < ARRAY_SIZE(fileOpeners); ++num) { // on en essaie plein
+    for (int num = 0; num < array_len(fileOpeners); ++num) { // on en essaie plein
       execlp(fileOpeners[num], fileOpeners[num], filePath, NULL);
     }
     FatalError(GGERR_CANNOT_OPEN_FILE);

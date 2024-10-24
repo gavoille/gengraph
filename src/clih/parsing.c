@@ -16,12 +16,6 @@ InitReplacementData(rmDelimsData, (
   ), "\\");
 
 
-bool has_prefix(char const * str, char const * prefix)
-{
-  while (*str != '\0' && *prefix != '\0' && *str == *prefix) ++str, ++prefix;
-  return *prefix == '\0';
-}
-
 bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
 {
   ++nbFields; // Pour le champ rajouté par la macro, dans lequel on capture une espace en fin

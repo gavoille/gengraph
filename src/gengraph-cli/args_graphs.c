@@ -188,7 +188,7 @@ static query * GraphConfigAlkane(void)
       [ALK_NEO] = "neo", [ALK_SEC] = "sec", [ALK_TER] = "tert",
     }; // on accepte soit le mot complet, soit juste les deux premières lettres, soit juste "n"
   int typeArgLen = strlen(typeArg);
-  for (int alkType = 0; alkType < ARRAY_SIZE(alkTypesStr); ++alkType) {
+  for (int alkType = 0; alkType < array_len(alkTypesStr); ++alkType) {
     if (strcmp(typeArg, alkTypesStr[alkType]) == 0 || (typeArgLen == 2 && has_prefix(alkTypesStr[alkType], typeArg))) {
       typeVal = alkType;
       goto alk1Done;
@@ -202,7 +202,7 @@ alk1Done:
     NextArg("n", "%d", &nbAtoms);
     goto alk2Done;
   }
-  nbAtoms = StrPosIn(specArg,
+  nbAtoms = index_of_str(specArg,
       { NULL, "methane", "ethane", "propane", "butane", "pentane", "hexane", "heptane", "octane", "nonane" });
   if (nbAtoms < 0) {
     return NULL;

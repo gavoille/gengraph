@@ -1,5 +1,6 @@
 -I.
 -I../lib/pcg-random/include
+-I../lib/handymacros
 -Wall
 -Wwrite-strings
 -Wcast-qual

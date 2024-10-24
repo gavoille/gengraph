@@ -5,12 +5,9 @@
 #include "debug.h"
 #include "errors.h"
 
+#include <handymacros.h>
+
 #include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdalign.h>
-#include <string.h>
 #include <math.h>
 #include <float.h>
 #include <inttypes.h>
@@ -24,31 +21,13 @@
     (x) = (y), (y) = _inv; \
   } while (false)
 
-// permet de transformer un seul paramètre de macro en plusieurs
-#define va_args(args) just_va_args args
-#define just_va_args(...) __VA_ARGS__
-
-
-/*
-  Donne la taille d'un tableau lorsqu'elle est dans sa déclaration.
-  Par exemple, après « int tab[32] », on a ARRAY_SIZE(tab)==32.
-  Utiliser __VA_ARGS__ permet d'éviter d'avoir à mettre des parenthèses
-  autour de littéraux composés comme (int[]){ 1, 2, 3 }, utilisés par des macros.
-*/
-#define ARRAY_SIZE(...) (sizeof(__VA_ARGS__) / sizeof(*(__VA_ARGS__)))
-
-/*
-  Permet d'éviter d'écrire à la main la longueur de chaines de caractères
-  constantes. Par exemple, STRING_LEN("texte") vaut 5.
-*/
-#define STRING_LEN(str) (sizeof(str) / sizeof(*(str)) - 1)
 
 /*
   Renvoie la valeur de T[index] si présente, sinon dfl.
   T doit être un tableau déclaré dans le bloc, pour que sa taille soit connue.
 */
 #define TAKE_IF_PRESENT(T, index, dfl) \
-  (0 <= (index) && (index) < ARRAY_SIZE(T) && (T)[index] != NULL ? (T)[index] : (dfl))
+  (0 <= (index) && (index) < array_len(T) && (T)[index] != NULL ? (T)[index] : (dfl))
 
 
 /*
@@ -132,10 +111,6 @@ typedef char const * cstring;
 
 /*** Dans util/misc.c ***/
 
-inline int imin(int x, int y) { return x < y ? x : y; }
-inline int imax(int x, int y) { return x > y ? x : y; }
-inline long lmin(long x, long y) { return x < y ? x : y; }
-inline long lmax(long x, long y) { return x > y ? x : y; }
 inline double our_fmin(double x, double y) { return x < y ? x : y; } // les fonctions fmin/fmax de math.h ne sont pas « inline »
 inline double our_fmax(double x, double y) { return x > y ? x : y; }
 #define min(x, y) _Generic((x) + (y), int: imin, long: lmin, double: our_fmin)(x, y)
@@ -163,11 +138,6 @@ inline void * CallocChecked(size_t nMemb, size_t membSz)
 }
 void * Malloc2Checked(size_t dim1, size_t dim2, size_t membSz, size_t align);
 void Free2(void * * buf, size_t dim1);
-
-int _StrPosIn(cstring str, int nbStrs, cstring const strs[nbStrs]);
-#define StrPosIn(str, ...) _StrPosIn(str, ARRAY_SIZE((cstring[])__VA_ARGS__), (cstring[])__VA_ARGS__)
-
-bool has_prefix(cstring str, cstring prefix); // dans ../clih/parsing.c
 
 
 #endif

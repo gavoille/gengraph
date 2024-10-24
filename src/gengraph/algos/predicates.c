@@ -389,7 +389,7 @@ bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen], bits_t m
   Indique si les nœuds de subV forment une clique dans G. On cherche une
   clique orientée : chaque sommet doit avoir un arc vers chaque autre sommet.
   Le tableau markers doit être rempli avec des zéros et sa taille doit être
-  BITNSLOTS(G->n). Il est demandé en paramètre pour diminuer la complexité d'un
+  bitnslots(G->n). Il est demandé en paramètre pour diminuer la complexité d'un
   appel à IsClique() ; son contenu est remis à zéro à la fin de l'algorithme.
 
   Technique : pour chaque nœud, on crée l'ensemble de ses voisins sous la forme
@@ -401,18 +401,18 @@ bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen], bits_t m
 {
   for (int vNum = 0; vNum < subVLen; ++vNum) {
     int v = subV[vNum], deg = G->d[v];
-    BITSET(markers, v);
+    bit_on(markers, v);
     for (int adjNum = 0; adjNum < deg; ++adjNum) {
-      BITSET(markers, G->L[v][adjNum]);
+      bit_on(markers, G->L[v][adjNum]);
     }
     for (int vNum2 = 0; vNum2 < subVLen; ++vNum2) {
-      if (!BITTEST(markers, subV[vNum2])) {
+      if (!bit(markers, subV[vNum2])) {
         return false;
       }
     }
-    BITCLEAR(markers, v); // un memset() complet augmenterait la complexité
+    bit_off(markers, v); // un memset() complet augmenterait la complexité
     for (int adjNum = 0; adjNum < deg; ++adjNum) {
-      BITCLEAR(markers, G->L[v][adjNum]);
+      bit_off(markers, G->L[v][adjNum]);
     }
   }
   return true;

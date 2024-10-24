@@ -144,12 +144,12 @@ static void PutTestConfig(TestConfig conf)
   }
 
   ++SETT.curTest;
-  if (SETT.curTest >= ARRAY_SIZE(SETT.tests)) {
+  if (SETT.curTest >= array_len(SETT.tests)) {
     if (SETT.tests[0].free_data != NULL) {
       SETT.tests[0].free_data(SETT.tests[0].data);
     }
-    memmove(SETT.tests, SETT.tests + 1, (ARRAY_SIZE(SETT.tests) - 1) * sizeof(*SETT.tests));
-    SETT.curTest = ARRAY_SIZE(SETT.tests) - 1;
+    memmove(SETT.tests, SETT.tests + 1, (array_len(SETT.tests) - 1) * sizeof(*SETT.tests));
+    SETT.curTest = array_len(SETT.tests) - 1;
   }
   SETT.tests[SETT.curTest] = test;
 }

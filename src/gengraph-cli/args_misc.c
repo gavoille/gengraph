@@ -16,13 +16,13 @@ int GetLabelPos(cstring label)
 {
   int labelPos = ARGS.lastInstrPos, labelNum = -1, posInArg = -1;
   sscanf(label, "%d %n", &labelNum, &posInArg);
-  if (posInArg >= strlen(label) && 0 <= labelNum && labelNum <= ARRAY_SIZE(ARGS.labelsPos)) {
+  if (posInArg >= strlen(label) && 0 <= labelNum && labelNum <= array_len(ARGS.labelsPos)) {
     labelPos = labelNum == 0 ? 1 : ARGS.labelsPos[labelNum - 1];
     if (labelPos <= 0) {
       FatalError(GGERR_UNDEFINED_LABEL, labelNum);
     }
   } else if (strcmp(label, "-") != 0 || labelPos < 1) {
-    FatalError(GGERR_INVALID_LABEL, label, ARRAY_SIZE(ARGS.labelsPos));
+    FatalError(GGERR_INVALID_LABEL, label, array_len(ARGS.labelsPos));
   }
   return labelPos;
 }
@@ -161,7 +161,7 @@ bool ParseQueryMiscOptions(query * Q)
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
     }
-    Q->xy->norm = StrPosIn(NextArg("ℓ"), {
+    Q->xy->norm = index_of_str(NextArg("ℓ"), {
         [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LP] = "Lp", [NORM_LMAX] = "Lmax",
         [NORM_LMIN] = "Lmin", [NORM_POLY] = "poly", [NORM_HYPER] = "hyper",
       });

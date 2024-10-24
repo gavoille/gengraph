@@ -10,7 +10,7 @@
 #define CASE_ARG(str) \
   else if (strcmp(ARGS.cur, str) == 0)
 #define CASE_ARG_IN(...) \
-  else if ((ARGS.caseI = StrPosIn(ARGS.cur, { __VA_ARGS__ })) >= 0)
+  else if ((ARGS.caseI = index_of_str(ARGS.cur, { __VA_ARGS__ })) >= 0)
 
 
 typedef struct {

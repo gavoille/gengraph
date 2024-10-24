@@ -81,11 +81,11 @@ void OutHtmlEnd(FILE * file, query * Q, int * d)
   fprintf(file, "var options = {\n");
   cstring lang = getenv("LANG");
   if (lang != NULL) {
-    if (has_prefix(lang, "pt_BR") && !isalnum(lang[STRING_LEN("pt_BR")])) {
+    if (has_prefix(lang, "pt_BR") && !isalnum(lang[lit_strlen("pt_BR")])) {
       fprintf(file, "  locale: 'pt-br',\n");
     } else {
       cstring const supportedLangs[] = { "en", "de", "es", "fr", "it", "nl", "ru" };
-      for (int langNum = 0; langNum < ARRAY_SIZE(supportedLangs); ++langNum) {
+      for (int langNum = 0; langNum < array_len(supportedLangs); ++langNum) {
         if (has_prefix(lang, supportedLangs[langNum]) && !isalnum(lang[strlen(supportedLangs[langNum])])) {
           fprintf(file, "  locale: '%s',\n", supportedLangs[langNum]);
           break;

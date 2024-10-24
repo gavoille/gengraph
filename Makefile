@@ -6,11 +6,11 @@ MANUAL := MANUAL.txt CHANGELOG.txt
 DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
 
 DEPPROG := _build/tools/dependencies
-LIB := _build/lib/libpcg_random.a
+LIB := _build/lib/libpcg_random.a _build/lib/handymacros.o
 CWARNINGS := -Wall -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
-CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/pcg-random/include
+CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/pcg-random/include -I lib/handymacros
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
-LDLIBS := -L _build/lib -lpcg_random -lm `$(DEPPROG) --libs`
+LDLIBS := -L _build/lib -lpcg_random _build/lib/handymacros.o -lm `$(DEPPROG) --libs`
 
 ifeq (,$(filter debug test,$(MAKECMDGOALS)))
 	OBJDIR := _build/obj/release
@@ -87,6 +87,9 @@ _build/lib/libpcg_random.a: | _build/lib/
 	echo "Compiling $@..."
 	cd lib/pcg-random/src; $(MAKE) -$(MAKEFLAGS); cd ../../..
 	mv lib/pcg-random/src/libpcg_random.a _build/lib/
+_build/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | _build/lib
+	echo "Compiling HandyMacros..."
+	$(COMPILE.c) $< -o $@
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo 'Copying $<...'

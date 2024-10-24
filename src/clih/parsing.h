@@ -4,18 +4,10 @@
 
 #include "clih.h"
 
+#include <handymacros.h>
+
 #include <assert.h>
-#include <string.h>
 #include <ctype.h>
-
-
-// Macros de HandyMacros (au bout d’un moment, Clih devrait utiliser HandyMacros)
-#define va_args(args) just_va_args args
-#define just_va_args(...) __VA_ARGS__
-
-#define array_len(...) (sizeof(__VA_ARGS__) / sizeof(*(__VA_ARGS__)))
-#define lit_strlen(str) (sizeof(str) / sizeof(*(str)) - 1)
-// Fin HandyMacros
 
 
 #define INSTR_FIRST_LEVEL 3
@@ -79,8 +71,6 @@ typedef struct {
   int stackLen;
 } OptionCasesState;
 
-
-bool has_prefix(char const * str, char const * prefix); // Fonction de HandyMacros
 
 bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...);
 #define matchesOneOf(str, nbFields, patterns, ...) \
