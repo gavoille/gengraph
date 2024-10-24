@@ -7,7 +7,7 @@ DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
 
 DEPPROG := _build/tools/dependencies
 LIB := _build/lib/libpcg_random.a _build/lib/handymacros.o
-CWARNINGS := -Wall -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than
+CWARNINGS := -Wall -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-alloc-size-larger-than -Wno-unused-local-typedefs
 CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/pcg-random/include -I lib/handymacros
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
 LDLIBS := -L _build/lib -lpcg_random _build/lib/handymacros.o -lm `$(DEPPROG) --libs`

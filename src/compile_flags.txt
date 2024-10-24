@@ -4,3 +4,5 @@
 -Wall
 -Wwrite-strings
 -Wcast-qual
+-Wno-unused-local-typedefs
+-Wno-alloc-size-larger-than

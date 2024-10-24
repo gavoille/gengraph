@@ -2,22 +2,6 @@
 #include "../algos/algos.h"
 
 
-static int * AddToIntArray(int * tab, int * size, int * alloc, int value)
-/*
-  Ajoute au tableau tab de longueur *size et de longueur allouée *alloc
-  la valeur value, en prenant soin d'allouer de l'espace si nécessaire.
-  Renvoie le tableau tab, dont l'adresse a potentiellement changé.
-*/
-{
-  if (*size >= *alloc) {
-    *alloc = max(2, *alloc * 2);
-    REALLOC(tab, *alloc);
-  }
-  tab[*size] = value;
-  ++*size;
-  return tab;
-}
-
 static void CopyIntsWithoutValue(int * dest, int * src, int size, int value)
 /*
   Copy src de taille size dans dest en omettant une fois la valeur value,
@@ -32,13 +16,12 @@ static void CopyIntsWithoutValue(int * dest, int * src, int size, int value)
 
 int op_linegraph(query * Q)
 {
-  struct edge_list {
-    int nbEdges;
-    int * edges;
-  };
+  DeclareSlice(int)
+  DeclareDynArr(int)
+  DeclareDynArr(couple)
   struct optim {
     couple * lineNodes; // extrémités de chaque nœud-ligne
-    struct edge_list * incident; // numéros des nœuds-lignes incidents à chaque sommet
+    Slice(int) * incident; // pour chaque sommet, les numéros des nœuds-lignes incidents
   };
 
   query * subQ = Q->param.Q[0];
@@ -47,31 +30,28 @@ int op_linegraph(query * Q)
   case QUERY_INIT: {
     if (opaux(Q) != 0) return 1;
     Q->n = 0;
-    size_t lineNodesAlloc = 4; // taille allouée pour lineNodes
-    NALLOC(couple, lineNodes, lineNodesAlloc);
-    NALLOC0(int, incidentAlloc, subQ->n); // taille allouée pour incident[i].edges
-    NALLOC0(struct edge_list, incident, subQ->n);
+    DynArr(couple) lineNodes = {};
+    NALLOC0(DynArr(int), incident, subQ->n);
     query_edge_data qe_data = {};
     while (QueryEdge(subQ, &qe_data)) {
       // on rajoute le nœud-ligne dans la liste des incidents à subQ->i
-      incident[subQ->i].edges = AddToIntArray(incident[subQ->i].edges,
-          &incident[subQ->i].nbEdges, &incidentAlloc[subQ->i], Q->n);
+      dynarr_push(&incident[subQ->i], Q->n);
       if (!Q->directed) {
         // on rajoute le nœud-ligne dans la liste des incidents à subQ->j
-        incident[subQ->j].edges = AddToIntArray(incident[subQ->j].edges,
-            &incident[subQ->j].nbEdges, &incidentAlloc[subQ->j], Q->n);
+        dynarr_push(&incident[subQ->j], Q->n);
       }
       // on rajoute le nœud-ligne dans la liste des nœuds-lignes
-      if (Q->n >= lineNodesAlloc) {
-        lineNodesAlloc *= 2;
-        REALLOC(lineNodes, lineNodesAlloc);
-      }
-      lineNodes[Q->n] = (couple){ subQ->i, subQ->j };
+      dynarr_push(&lineNodes, (couple){ subQ->i, subQ->j });
       ++Q->n;
     }
-    REALLOC(lineNodes, Q->n);
-    free(incidentAlloc);
-    INIT_OPTIM(.lineNodes = lineNodes, .incident = incident);
+    dynarr_shrink(&lineNodes);
+    NALLOC0(Slice(int), incident2, subQ->n);
+    for (int i = 0; i < subQ->n; ++i) {
+      dynarr_shrink(&incident[i]);
+      incident2[i] = slice_on(int, incident[i]);
+    }
+    free(incident);
+    INIT_OPTIM(.lineNodes = lineNodes.data, .incident = incident2);
     return 0;
   }
 
@@ -94,16 +74,16 @@ int op_linegraph(query * Q)
     struct optim * optim = Q->data;
     int subI = optim->lineNodes[Q->i].i, subJ = optim->lineNodes[Q->i].j;
     if (!Q->directed) {
-      Q->d = optim->incident[subI].nbEdges + optim->incident[subJ].nbEdges - 2;
+      Q->d = optim->incident[subI].len + optim->incident[subJ].len - 2;
       ALLOC(Q->L, Q->d);
       CopyIntsWithoutValue(Q->L,
-          optim->incident[subI].edges, optim->incident[subI].nbEdges, Q->i);
-      CopyIntsWithoutValue(Q->L + optim->incident[subI].nbEdges - 1,
-          optim->incident[subJ].edges, optim->incident[subJ].nbEdges, Q->i);
+          optim->incident[subI].data, optim->incident[subI].len, Q->i);
+      CopyIntsWithoutValue(Q->L + optim->incident[subI].len - 1,
+          optim->incident[subJ].data, optim->incident[subJ].len, Q->i);
     } else {
-      Q->d = optim->incident[subJ].nbEdges;
+      Q->d = optim->incident[subJ].len;
       ALLOC(Q->L, Q->d);
-      memcpy(Q->L, optim->incident[subJ].edges, optim->incident[subJ].nbEdges * sizeof(*Q->L));
+      memcpy(Q->L, optim->incident[subJ].data, optim->incident[subJ].len * sizeof(*Q->L));
     }
     return 0;
   }
@@ -118,7 +98,7 @@ int op_linegraph(query * Q)
     struct optim * optim = Q->data;
     free(optim->lineNodes);
     for (int i = 0; i < subQ->n; ++i) {
-      free(optim->incident[i].edges);
+      free(optim->incident[i].data);
     }
     free(optim->incident);
     return opaux(Q);

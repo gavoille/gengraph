@@ -1,6 +1,7 @@
 #include "common.h"
 #include "../util/sort.h"
 #include "gengraph/common.h"
+#include "handymacros.h"
 
 
 int op_union(query * Q)
@@ -99,30 +100,24 @@ int * UnionSApplyInv(int * resultD, int const * L, int const * vAssocInv, int Qn
   merges[k][Qnum] == j.
 */
 {
+  DeclareDynArr(int)
   int const d = *resultD; // longueur de L
-  NALLOC(int, resultL, d);
-  int resultA = 0;
+  DynArr(int) result = {};
   for (int a = 0; a < d; ++a) {
     int j = vAssocInv[L[a]];
     if (j >= 0) {
-      resultL[resultA] = j;
-      ++resultA;
+      dynarr_push(&result, j);
     } else {
       for (int k = 0; k < nm; ++k) {
         if (merges[k][Qnum] == j) {
-          if (resultA >= *resultD) {
-            *resultD = max(2, *resultD * 2);
-            REALLOC(resultL, *resultD);
-          }
-          resultL[resultA] = k;
-          ++resultA;
+          dynarr_push(&result, k);
         }
       }
     }
   }
-  *resultD = resultA;
-  REALLOC(resultL, resultA);
-  return resultL;
+  *resultD = result.len;
+  dynarr_shrink(&result);
+  return result.data;
 }
 
 int op_union_s(query * Q)
