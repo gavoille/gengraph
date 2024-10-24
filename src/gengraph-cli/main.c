@@ -54,7 +54,7 @@ int main(int argc, cstring argv[])
 
   ParseArgs(1, ARGS.argc); // tout se passe >>ici<<
 
-  // on affiche sur la sortie standard ce qui reste
+  // on affiche sur la sortie standard ce qui reste, et on le désalloue
   if (QSTACK.cur == 1) {
     // Graphe seul
     Output("-", QSTACK.stack[QSTACK.cur]);
@@ -75,4 +75,11 @@ int main(int argc, cstring argv[])
     }
   }
   free_query(QSTACK.stack[0]);
+
+  // on désalloue les tests
+  for (int i = 0; i <= SETT.curTest; ++i) {
+    if (SETT.tests[i].free_data != NULL) {
+      SETT.tests[i].free_data(SETT.tests[i].data);
+    }
+  }
 }

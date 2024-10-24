@@ -2,9 +2,7 @@
 #define GENGRAPH_CLI_ARGS_H
 
 
-#include "common.h"
 #include "settings.h"
-#include "query_test.h"
 #include "help.h"
 
 
