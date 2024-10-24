@@ -3236,7 +3236,7 @@ GRAPHES
          • Pour ``-variant 2`` elle est : p(n,k) = 1 si k=1 ou k=n,
            p(n,k) = p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) +
            p(n-k,k) sinon. Elle est très proche de ``-variant 0`` avec
-           un nombre de feuilles égale à p(n,k) et un arbre qui est
+           un nombre de feuilles égal à p(n,k) et un arbre qui est
            binaire mais pas complet. Cette variante possède moins de
            sommets ayant 1 fils que ``-variant 0``, et donc encore
            moins de sommets que ``-variant 1``.
@@ -3244,7 +3244,7 @@ GRAPHES
 ....  ''tree_binom n k''
 
          Arbre des appels pour la fonction récursive calculant le
-         coefficient binomial binom(n,k) pour tout entiers n≥1 et
+         coefficient binomial binom(n,k) pour tous entiers n≥1 et
          0≤k≤n. Il est défini par la récurrence binom(n,k) =
          binom(n-1,k-1) + binom(n-1,k) si 0<k<n, et binom(n,k) = 1 si
          k=0 ou k=n. L'arbre est un arbre binaire orienté et possède
