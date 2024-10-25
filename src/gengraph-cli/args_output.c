@@ -82,7 +82,7 @@ bool ParseOutputSettingsOptions(void)
         [GG_F_AUTO] = "auto", [GG_F_NO] = "no",
         [GG_F_SIMPLE] = "simple", [GG_F_LIST] = "list", [GG_F_MATRIX] = "matrix",
         [GG_F_SMATRIX] = "smatrix", [GG_F_XY] = "xy",
-        [GG_F_DOT] = "dot", [GG_F_HTML] = "html", [GG_F_LATEX_TKZGRAPH] = "latex-tkzgraph",
+        [GG_F_DOT] = "dot", [GG_F_HTML] = "html", [GG_F_TIKZ] = "tikz",
       });
     FORMAT.vertex0 = -1;
     VIEW.dot.format = NULL;

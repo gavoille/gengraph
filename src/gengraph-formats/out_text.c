@@ -1,3 +1,4 @@
+#include "gengraph-formats/format.h"
 #include "internal.h"
 #include "color.h"
 #include <gengraph/xy.h>
@@ -43,8 +44,8 @@ static void OutIsol(FILE * file, query * Q, int i, int * cpt)
 int * OutEdgesFast(FILE * file, query * Q)
 /*
   Écrit les arêtes du graphe de Q dans le fichier file, en prenant en
-  charge quatre formats de FORMAT.format : simple, dot, html et
-  latex-tkzgraph. Mode -fast.
+  charge quatre formats de FORMAT.format : simple, dot, html et tikz. Mode
+  -fast.
 
   En même temps, compte les degrés, et éventuellement charge le graphe en
   mémoire.
@@ -75,7 +76,7 @@ int * OutEdgesFast(FILE * file, query * Q)
       fprintf(file, "  { from: %d, to: %d },\n", Q->i, Q->j);
       break;
 
-    case GG_F_LATEX_TKZGRAPH:
+    case GG_F_TIKZ:
       fprintf(file, "  \\Edge(%d)(%d)\n", Q->i, Q->j);
     }
 
@@ -114,8 +115,8 @@ int * OutEdgesFast(FILE * file, query * Q)
 int * OutEdges(FILE * file, query * Q)
 /*
   Écrit les arêtes du graphe de Q dans le fichier file, en prenant en
-  charge quatre formats de FORMAT.format : simple, dot, html et
-  latex-tkzgraph. Mode non -fast.
+  charge quatre formats de FORMAT.format : simple, dot, html et tikz. Mode
+  non -fast.
 
   En même temps, compte les degrés, et éventuellement charge le graphe en
   mémoire.
@@ -145,7 +146,7 @@ int * OutEdges(FILE * file, query * Q)
           fprintf(file, "  { from: %d, to: %d },\n", i, j);
           break;
 
-        case GG_F_LATEX_TKZGRAPH:
+        case GG_F_TIKZ:
           fprintf(file, "  \\Edge(%d)(%d)\n", i, j);
         }
 

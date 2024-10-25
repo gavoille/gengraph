@@ -2248,7 +2248,7 @@ OPTIONS
             mineur K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
 
 ....  ``-format <type>``
-....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|html|xy|no ....
+....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|html|tikz|xy|no ....
 
          Spécifie le format de sortie. Les valeurs possibles pour ``type``
          sont :
@@ -2267,7 +2267,7 @@ OPTIONS
            puis conversion avec le programme ``dot`` de Graphviz ;
          • ``html`` : document HTML dynamique utilisant vis.js
            (cf. [[[https://visjs.org/]]]) ;
-         • ``latex-tkzgraph`` : document LaTeX utilisant le paquetage
+         • ``tikz`` : document LaTeX utilisant le paquetage
            Tkz-Graph (requiert un graphe géométrique, voir [[``-xy``]]) ;
          • ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
@@ -2284,7 +2284,7 @@ OPTIONS
          • ``.xy`` ou ``.pos`` : format ``xy`` ;
          • ``.dot`` ou ``.gv`` : format ``dot`` ;
          • ``.htm`` ou ``.html`` : format ``html`` ;
-         • ``.tex`` : format ``latex-tkzgraph`` ;
+         • ``.tex`` : format ``tikz`` ;
          • autre : format ``dot-<type>``.
 
          Le format HTML requiert le fichier ``vis-network.min.js``. Il

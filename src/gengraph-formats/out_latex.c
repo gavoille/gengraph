@@ -25,7 +25,7 @@ void OutLatexTkzGraphInit(FILE * file, query * Q)
 */
 {
   if (Q->xy == NULL || Q->xy->pos == NULL) {
-    FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format latex-tkzgraph");
+    FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format tikz");
   }
 
   if (FORMAT.header) Header(file, Q, HEADER_BASE, "%", NULL);

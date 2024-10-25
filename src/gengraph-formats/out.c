@@ -85,7 +85,7 @@ static void OutputQuery(FILE * file, query * Q)
     OutHtmlEnd(file, Q, d);
     break;
 
-  case GG_F_LATEX_TKZGRAPH:
+  case GG_F_TIKZ:
     OutLatexTkzGraphInit(file, Q);
     d = edgesFct(file, Q);
     OutLatexTkzGraphEnd(file, Q, d);
@@ -125,7 +125,7 @@ static void GuessFormat(cstring filename)
       } else if (strcmp(ext, "html") == 0 || strcmp(ext, "htm") == 0) {
         FORMAT.format = GG_F_HTML;
       } else if (strcmp(ext, "tex") == 0) {
-        FORMAT.format = GG_F_LATEX_TKZGRAPH;
+        FORMAT.format = GG_F_TIKZ;
       } else {
         FORMAT.format = GG_F_DOT;
         VIEW.dot.format = strcmp(ext, "dot") == 0 || strcmp(ext, "gv") == 0 ? NULL : lastDot + 1;
@@ -161,7 +161,7 @@ static void OutputGroup_Callback(FILE * file, query_group_t * QG)
   libre dans le groupe.
 */
 {
-  if (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML || FORMAT.format == GG_F_LATEX_TKZGRAPH) {
+  if (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML || FORMAT.format == GG_F_TIKZ) {
     FatalError(GGERR_INVALID_FORMAT_FOR_OPTION, "-output-group");
   }
   bool usedIds[QG->n];
