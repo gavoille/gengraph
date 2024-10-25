@@ -152,7 +152,7 @@ string FormatCaption(query * Q, cstring caption)
     for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
       // Remplace les occurrences de %SEED% par la graine
       if (has_prefix(capPtr, "%SEED%")) {
-        bufPtr += sprintf(bufPtr, "%" PRIu64, Q->seed);
+        bufPtr += sprintf(bufPtr, "%" PRIu64, SETT.seed);
         capPtr += 4;
       } else {
         *bufPtr = *capPtr;

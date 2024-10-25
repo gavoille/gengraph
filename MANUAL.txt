@@ -1809,10 +1809,8 @@ OPTIONS
 ....  ``-caption <titre>``
 
          Permet d'ajouter une légende à un graphe avec les formats
-         graphiques. Il est possible d'afficher la graine de l'aléatoire
-         avec le code ``%SEED%`` (dans le cas où des requêtes sont
-         imbriquées avec des opérations, cela n'affiche que la graine de
-         la requête racine).
+         graphiques. Il est possible d'afficher la graine principale de
+         l'aléatoire avec le code ``%SEED%`` (voir [[``-main-seed``]]).
 
          Ex : gengraph ''gabriel'' 30 **-caption ex1** [[-visu]]
               gengraph ''gabriel'' 30 **-caption "Exemple 2"** -visu
