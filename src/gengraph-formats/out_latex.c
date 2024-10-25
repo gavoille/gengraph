@@ -18,7 +18,7 @@ void LatexEscape(char buf[], cstring str)
 }
 
 
-void OutLatexTkzGraphInit(FILE * file, query * Q)
+void OutTikzInit(FILE * file, query * Q)
 /*
   Début de la sortie du format LaTeX Tkz-Graph : entête TeX et positions
   des sommets.
@@ -51,7 +51,7 @@ void OutLatexTkzGraphInit(FILE * file, query * Q)
 }
 
 
-void OutLatexTkzGraphEnd(FILE * file, query * Q, int * d)
+void OutTikzEnd(FILE * file, query * Q, int * d)
 /* Fin de la sortie du format LaTeX Tkz-Graph. */
 {
   fprintf(file, "\\end{tikzpicture}\n");

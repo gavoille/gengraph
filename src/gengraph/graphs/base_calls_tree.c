@@ -733,7 +733,6 @@ FDExprResult calls_tree_rec(FDFuncEval funcEval, int index, int parent)
           arg.type == FD_VAL_COMPAR ? arg.op.expr1->ident :
             (FDLexUnit){};
       }
-      printf("-- %s\n", funcEval.funcDef);
       return EvalExpression(funcEval, *fc.value, index + 1, index);
     }
   }

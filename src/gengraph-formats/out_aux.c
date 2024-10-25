@@ -3,6 +3,7 @@
 #include <gengraph/xy.h>
 #include <gengraph/algos/algos.h>
 #include <gengraph-cli/util.h>
+#include <gengraph-cli/settings.h>
 
 
 int * CountDegs(query * Q)
@@ -99,7 +100,8 @@ void Header(FILE * file, query * Q, int flags, cstring prefix, int * d)
     fprintf(file, "%s\n", prefix);
     fprintf(file, "%s %s\n", prefix, CurDateTimeStr());
     fprintf(file, "%s %s\n", prefix, GetInvocationCmd().s);
-    fprintf(file, "%s identification: ", prefix);
+    fprintf(file, "%s main seed: %" PRIu64 "\n", prefix, SETT.seed);
+    fprintf(file, "%s query seeds: ", prefix);
     PrintSeeds(Q, file);
     fprintf(file, "\n");
     fprintf(file, "%s n=%d", prefix, Q->n);

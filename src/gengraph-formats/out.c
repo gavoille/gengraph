@@ -86,9 +86,9 @@ static void OutputQuery(FILE * file, query * Q)
     break;
 
   case GG_F_TIKZ:
-    OutLatexTkzGraphInit(file, Q);
+    OutTikzInit(file, Q);
     d = edgesFct(file, Q);
-    OutLatexTkzGraphEnd(file, Q, d);
+    OutTikzEnd(file, Q, d);
     break;
   }
 

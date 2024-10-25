@@ -1,4 +1,5 @@
 #include "check.h"
+#include "settings.h"
 #include "util.h"
 #include "help.h"
 #include <gengraph/xy.h>
@@ -367,7 +368,8 @@ void Check(query* Q)
 
   case CHECK_INFO:{
     printf("- command: %s\n",GetInvocationCmd().s);
-    printf("- identification: "); PrintSeeds(Q, stdout); printf("\n");
+    printf("- main seed: %" PRIu64 "\n", SETT.seed);
+    printf("- query seeds: "); PrintSeeds(Q, stdout); printf("\n");
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
     graph_info info=GraphMainInfo(Q->G);
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));

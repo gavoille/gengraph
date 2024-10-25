@@ -50,8 +50,8 @@ void OutDotEnd(FILE * file, query * Q, int * d);
 void OutHtmlInit(FILE * file, query * Q);
 void OutHtmlEnd(FILE * file, query * Q, int * d);
 
-void OutLatexTkzGraphInit(FILE * file, query * Q);
-void OutLatexTkzGraphEnd(FILE * file, query * Q, int * d);
+void OutTikzInit(FILE * file, query * Q);
+void OutTikzEnd(FILE * file, query * Q, int * d);
 
 
 #endif
