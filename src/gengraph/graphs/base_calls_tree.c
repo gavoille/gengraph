@@ -446,6 +446,7 @@ static FDExpression SyntacticTreeOfOneLeftArg(FDLexReader * reader)
   } else if (unit.type == FD_LEX_IDENTIFIER) {
     FDLexUnit unit2 = ReadFDLex(reader);
     if (unit2.type != FD_LEX_COMPAR) {
+      BacktrackFDLex(reader);
       result = (FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit };
     } else {
       result = (FDExpression){
@@ -603,7 +604,9 @@ DeclareSlice(FDVarAssign)
 typedef struct {
   char const * funcDef;
   Slice(FDFuncCase) funcCases;
+  FDLexUnit funcName;
   Slice(FDVarAssign) vars;
+  int * rep;
 } FDFuncEval;
 
 typedef struct {
@@ -612,7 +615,12 @@ typedef struct {
 
 bool FuncCaseMatches(FDFuncEval funcEval, FDFuncCase funcCase)
 {
-  if (funcCase.args.len != funcEval.vars.len) {
+  char funcName1[funcEval.funcName.end - funcEval.funcName.start + 1],
+    funcName2[funcCase.ident.end - funcCase.ident.start + 1];
+  GetFDLexToken(funcEval.funcDef, funcEval.funcName, funcName1);
+  GetFDLexToken(funcEval.funcDef, funcCase.ident, funcName2);
+  if ((funcName1[0] != '\0' && strcmp(funcName1, funcName2) != 0) || // au début, on accepte un nom vide
+      funcCase.args.len != funcEval.vars.len) {
     return false;
   }
   for (int argNum = 0; argNum < funcEval.vars.len; ++argNum) {
@@ -639,7 +647,7 @@ int IntPower(int nb, int exp)
   return IntPower(nb, exp / 2) * IntPower(nb, exp / 2);
 }
 
-FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index)
+FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, int parent)
 {
   switch (expr.type) {
   case FD_VAL_VARIABLE: {
@@ -663,11 +671,11 @@ FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index)
     GetFDLexToken(funcEval.funcDef, expr.op.op, opStr);
     int value1 = 0, value2;
     if (expr.op.expr1->ident.end > 0) {
-      FDExprResult eval = EvalExpression(funcEval, *expr.op.expr1, index);
+      FDExprResult eval = EvalExpression(funcEval, *expr.op.expr1, index, parent);
       value1 = eval.value;
       index = eval.index;
     }
-    FDExprResult eval = EvalExpression(funcEval, *expr.op.expr2, index);
+    FDExprResult eval = EvalExpression(funcEval, *expr.op.expr2, index, parent);
     value2 = eval.value;
     index = eval.index;
     switch (opStr[0]) {
@@ -694,10 +702,16 @@ FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index)
   }
 
   case FD_VAL_CALL: {
-    FDFuncEval funcEval = { funcEval.funcDef, funcEval.funcCases };
+    FDFuncEval funcEval = { funcEval.funcDef, funcEval.funcCases, expr.call.ident, .rep = funcEval.rep };
     funcEval.vars = slice_new(FDVarAssign, expr.call.args.len);
-    // TODO
-    break;
+    for (int argNum = 0; argNum < funcEval.vars.len; ++argNum) {
+      FDExprResult eval = EvalExpression(funcEval, expr.call.args.data[argNum], index, parent);
+      funcEval.vars.data[argNum].value = eval.value;
+      index = eval.index;
+    }
+    FDExprResult eval = calls_tree_rec(funcEval, index, parent);
+    free(funcEval.vars.data);
+    return (FDExprResult){ .value = eval.value, .index = eval.index };
   }
 
   default: ;
@@ -707,6 +721,9 @@ FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index)
 
 FDExprResult calls_tree_rec(FDFuncEval funcEval, int index, int parent)
 {
+  if (funcEval.rep != NULL) {
+    funcEval.rep[index] = parent;
+  }
   for_slice (FDFuncCase, fc, funcEval.funcCases) {
     if (FuncCaseMatches(funcEval, fc)) {
       for (int argNum = 0; argNum < funcEval.vars.len; ++argNum) {
@@ -716,9 +733,11 @@ FDExprResult calls_tree_rec(FDFuncEval funcEval, int index, int parent)
           arg.type == FD_VAL_COMPAR ? arg.op.expr1->ident :
             (FDLexUnit){};
       }
-      return EvalExpression(funcEval, *fc.value, index + 1);
+      printf("-- %s\n", funcEval.funcDef);
+      return EvalExpression(funcEval, *fc.value, index + 1, index);
     }
   }
+  FatalError(GGERR_INVALID_PARAMETER);
 }
 
 int calls_tree(query * Q)
@@ -732,8 +751,11 @@ int calls_tree(query * Q)
     for (int argNum = 0; argNum < initArgs.len; ++argNum) {
       initArgs.data[argNum].value = Q->param.i[1 + argNum];
     }
-    FDFuncEval funcEval = { Q->param.s, funcCases, initArgs };
+    FDFuncEval funcEval = { Q->param.s, funcCases, .vars = initArgs };
     Q->n = calls_tree_rec(funcEval, 0, -1).index;
+    NEW_REP(Q, 1, rep);
+    funcEval.rep = (void *)rep;
+    calls_tree_rec(funcEval, 0, -1);
     free(initArgs.data);
     FreeFuncDef(funcCases);
     return 0;

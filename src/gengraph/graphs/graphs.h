@@ -137,7 +137,7 @@ adjacency_t
   treep, halin,
   bdrg, fdrg,
   interval, circle,
-  tree_fibo, tree_part, tree_binom,
+  tree_fibo, tree_part, tree_binom, calls_tree,
   rlt,
   mikado,
   caterpillar;
