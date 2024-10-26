@@ -108,7 +108,7 @@ void ParseXYArgs(query * Q)
       } else if (Q->xy->mesh.h <= 0) {
         FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "h", GetCurInstrStr().s, Q->xy->mesh.h);
       }
-      Q->xy->round = 0; // à priori coordonnées entières dans ce cas
+      Q->xy->round = 0; // a priori coordonnées entières dans ce cas
     })
   XY_CONFIG(ratio, , (PARAM(ratio, "r")), {
       if (Q->xy->ratio <= 0.) {
@@ -145,7 +145,7 @@ void ParseXYArgs(query * Q)
       Q->xy->ratio = 1.; // polygone régulier
     })
   XY_CONFIG(permutation, XY_PERM, (), {
-      Q->xy->round = 0; // à priori coordonnées entières dans ce cas
+      Q->xy->round = 0; // a priori coordonnées entières dans ce cas
     })
   XY_CONFIG(circle, XY_CIRCLE, ())
   XY_CONFIG(cycle, XY_CYCLE, ())

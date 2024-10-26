@@ -6,22 +6,18 @@
 int gabriel(query* Q)
 /*
   L'initialisation est commune à plusieurs graphes géométriques.
-  L'adjacence est en O(n). Il est important de tester les n
-  sommets (même ceux supprimés par -delv), sinon le résultat n'est
-  pas un sous-graphe.
+  L'adjacence est en O(n). Il est important de tester les n sommets
+  (même ceux supprimés par -delv), sinon le résultat n'est plus
+  forcément un sous-graphe.
 
   Cas de la distance hyperbolique (-norm hyper). Le modèle du plan
-  hyperbolique est celui du disque de Poincaré, une disque unité. Les
-  cercles de centre c et de rayon hyperbolique r sont aussi des
-  cercles euclidiens de même rayon r, mais dont le centre c' est situé
-  plus près de l'origine.
-
-  Il faut alors calculer le centre hyperbolique de deux points
-  (hyperbolic midpoint) et utiliser la distance hyperbolique, plutôt
-  que Norme_dxy(). Il faut donc réécrire la fonction gabriel() en
-  utilisant dist_ij() au lieu de Norme_dxy(). On pourrait utiliser
-  plutôt une fonction dist_pq() pour deux points, car ici le centre
-  n'est pas un point de Q->xy[].
+  hyperbolique est celui du disque de Poincaré, un disque unité de
+  centre (0,0). Les cercles de centre c et de rayon hyperbolique r
+  sont aussi des cercles euclidiens rayon r, mais dont le centre c'
+  est situé plus près de l'origine. Pour l'adjacence, il faut calculer
+  le milieu hyperbolique C du segment i-j (hyperbolic midpoint) et
+  utiliser la distance hyperbolique entre C et tous les autres points
+  k≠i et k≠j, en évitant l'usage de Norme_dxy().
 */
 {
   if(Q->code==QUERY_ADJ){
@@ -30,13 +26,12 @@ int gabriel(query* Q)
     int const n=Q->param.i[0];
     point const * pos=Q->xy->pos;
     point const pu=pos[Q->i],pv=pos[Q->j];
-    point C; // C=milieu du segment i-j
+    point C; // C = milieu du segment i-j
     
     if(Q->xy->norm==NORM_HYPER){ // calcul du milieu, cf. [WVZ21, Th.1.4] 
       double const du=pu.x*pu.x + pu.y*pu.y;
       double const dv=pv.x*pv.x + pv.y*pv.y;
-      double const duv=(pu.x-pv.x)*(pu.x-pv.x) +
-	(pu.y-pv.y)*(pu.y-pv.y);
+      double const duv=(pu.x-pv.x)*(pu.x-pv.x) + (pu.y-pv.y)*(pu.y-pv.y);
       double const K = 1-du*dv + sqrt( ((1-du)*(1-dv) + duv)*(1-du)*(1-dv) );
       C=(point){
 	((1-dv)*pu.x + (1-du)*pv.x)/K,
@@ -49,18 +44,20 @@ int gabriel(query* Q)
       };
     }
 
-    double const r=min(dist_pq(Q->xy,C,pu),dist_pq(Q->xy,C,pv));
+    double const r=(dist_pq(Q->xy,C,pu)+dist_pq(Q->xy,C,pv))/2.;
     /*
-      r = rayon du disque centré au milieu de i-j. Attention de ne pas
-      prendre r = dist(i,j)/2 à cause des arrondis car il pourrait
-      être surestimé et trouver que i ou j soit à l'intérieur du
-      disque de rayon r (et donc rater des arêtes). Aussi on peut
-      avoir dist(c,i)<>dist(c,j). C'est pour cela qu'on prend r =
-      min(dist(c,i),dist(c,j)).
+      r = rayon du disque centré au milieu de i-j. Attention au fait
+      qu'en général dist(C,i) ≠ dist(C,j), ceci à cause des erreurs
+      d'arrondis. On prend la moyenne pour limiter cette erreur. Il
+      faut également bien mettre dist(C,k) <= r, et pas dist(C,k) < r,
+      sinon le graphe peut ne pas être planaire comme dans le cas de 4
+      points situés sur un carré (cf. gabriel 4 -xy mesh 2 2).
     */
 
-    for(int k=0;k<n;k++)
-      if(dist_pq(Q->xy,C,pos[k])<r) RET_a(false);
+    for(int k=0;k<n;k++){
+      if(k == Q->i || k == Q->j ) continue; // on saute les points i et j
+      if(dist_pq(Q->xy,C,pos[k])<=r) RET_a(false);
+    }
     RET_a(true);
   }
 

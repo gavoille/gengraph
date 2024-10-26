@@ -181,13 +181,33 @@ void InitXY(query* Q)
     break;
   }
 
-
   case XY_MESH:
     // grille de paramètre xy->mesh.w × xy->mesh.h
 
-    for(i=0;i<Q->n;i++) xy->pos[i].x=(double)(i%xy->mesh.w),xy->pos[i].y=(double)(i/xy->mesh.w);
+    for(i=0;i<Q->n;i++){
+      xy->pos[i].x=(double)(i%xy->mesh.w);
+      xy->pos[i].y=(double)(i/xy->mesh.w);
+    }
     break;
 
+  /* A FINIR:
+
+    // On construit le point en remplissant les bords successifs, donc
+    // selon un L à partir du point (0,0).
+
+    int x,y;
+    for(i=x=y=0;i<Q->n;i++){
+      // ajoute le point courant (x,y)
+      xy->pos[i].x=(double)x;
+      xy->pos[i].y=(double)y;
+      // calcule le prochain point
+      if(y==0) y=x+1, x=0; // on commence un nouveau bord
+      else{
+        if(x>y) y--; // on prend le virage
+        else x++;    // on continue sur la même ligne
+      }
+    }
+   */
 
   case XY_CYCLE:{
     // cycle de rayon 1 et de centre (0,0)
@@ -202,16 +222,15 @@ void InitXY(query* Q)
     break;
   }
 
-
   case XY_CIRCLE:
   case XY_DISK:
   case XY_HYPER:{
-    /* points sur un cercle, dans un disque (star-shaped polygon),
-        ou un disque hyperbolique de centre (0,0) et rayon <= 1 */
-
     /*
-      Attention ! pour générer des points aléatoires uniformes sur
-      un disque unité, il faut faire: a=M_2xPI*RAND01(),
+      Points sur un cercle, dans un disque (star-shaped polygon), ou
+      dans un disque hyperbolique, de centre (0,0) et rayon <= 1.
+
+      Attention ! pour générer des points aléatoires uniformes sur un
+      disque unité, il faut faire: a=M_2xPI*RAND01(),
       r=sqrt(RAND01()), puis (x,y)=(r*cos(a),r*sin(a)). Si on utilise
       seulement r=RAND01() (sans le sqrt) alors les points se
       retrouvent plus concentrés au centre du disque :
@@ -281,7 +300,6 @@ void InitXY(query* Q)
     }
     break;
   }
-
 
   case XY_CONVEX:{
     // points en position convexe, algorithme en n^2
@@ -410,7 +428,6 @@ void InitXY(query* Q)
     }
     break;
   }
-
 
   case XY_CONVEX2:{
     // points en position convexe v2, algorithme en n*log(n)

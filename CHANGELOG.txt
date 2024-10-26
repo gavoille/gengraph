@@ -662,7 +662,7 @@ HISTORIQUE
       • Correction du calcul de ``[[-norm]] hyper`` et de ''gabriel''.
       • Nouvelle option ``-norm Lp p``.
 
-   v6.2, décembre 2024 :
+   v6.2, novembre 2024 :
       • Le mode [[``-fast``]] ne stocke plus le graphe en mémoire.
       • Suppression d'``-output-union-d``, qui ne présente plus
         d'intérêt par rapport à [[``-op union-d -fast``]].
@@ -676,3 +676,5 @@ HISTORIQUE
       • Correction d'un bug : plantage lors de la combinaison de ``-fast``
         et d'une option [[``-vcolor``]].
       • Nouveau graphe : ''null (= empty 0)''.
+      • Suppression du cas non planaire pour ''gabriel'' (points
+        co-cycliques et diamétralement opposés créant des cliques).

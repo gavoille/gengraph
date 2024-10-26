@@ -1818,11 +1818,12 @@ OPTIONS
 
 ....  ``-label <b>``
 
-         Active (b≠0) ou désactive (b=0, valeur par défaut) l'affichage
-         du nom des sommets pour les formats simple et DOT. Les valeurs
-         possibles de l'entier ``b`` sont b∈[-3,3]. Le signe de ``b`` ne
-         détermine que la position des étiquettes dans les formats
-         graphiques : au centre si b>0, à côté du sommet sinon.
+         Active (b≠0) ou désactive (b=0, valeur par défaut)
+         l'affichage du nom des sommets pour les formats simple et
+         DOT. Les valeurs possibles de l'entier ``b`` doivent être
+         dans [-3,3]. Le signe de ``b`` ne détermine que la position
+         des étiquettes dans les formats graphiques : au centre si
+         b>0, à côté du sommet sinon.
 
          • Si |b|=1, les noms seront déterminés par le graphe. Par exemple,
            pour un ''hypercube'', ce sont des mots binaires. Les graphes
@@ -2909,40 +2910,44 @@ GRAPHES
 ....  ''rlt p q d''
 
          Random Lattice Triangulation. Il s'agit d'un graphe planaire
-         aléatoire construit à partir d'une triangulation de la grille
-         p × q. Toutes les faces, sauf celle extérieure, sont des
-         triangles. Il possède pq sommets et (2p-1)(2q-1)-pq arêtes,
-         dont les 2(p+q-2) qui sont sur le bord de la grille et le reste
-         est à l'intérieur. Le paramètre d contrôle la longueur des
-         arêtes suivant la norme Lmax. Par exemple, si d=1, les arêtes
-         seront soit celles de la grille (verticales ou horizontales) ou
-         diagonales. Si d<0, alors l'effet est similaire à d=+∞. Si d=0,
-         on obtient un stable. Si p=1 ou q=1 (et d≠0), on obtient un
-         chemin.
+         aléatoire construit à partir d'une triangulation de point
+         situés sur la grille p × q. Toutes les faces, sauf celle
+         extérieure, sont des triangles. Il possède pq sommets et
+         (2p-1)(2q-1)-pq arêtes, dont les 2(p+q-2) arêtes qui
+         définissent le bord de la grille, les autres étant à
+         l'intérieur. Le paramètre d contrôle la longueur maximum des
+         arêtes suivant la norme Lmax. Donc seuls les paires de points
+         à distance Lmax <= d ne peuvent être connectés.  Par exemple,
+         si d=1, les arêtes seront soit celles de la grille
+         (verticales ou horizontales) ou diagonales de chaque case. Si
+         d<0, alors l'effet est similaire à d=+∞, les arêtes entre
+         toutes paires de points étant possible. Si d=0, on obtient un
+         stable. Si p=1 ou q=1 (et d≠0), on obtient un chemin.
 
          Ex : gengraph ''rlt'' 8 14 2 [[-dot scale]] 0.1 [[-visu]]
 
          Il est difficile de générer de telles grilles aléatoirement
-         uniformément. Il faut pour cela utiliser une technique de flips
-         avec une chaîne de Markov dont le mixing time n'est pas
+         uniformément. Il faut pour cela utiliser une technique de
+         flips avec une chaîne de Markov dont le mixing time n'est pas
          connu. Il est cependant bien connu que le milieu de chaque
-         arête e d'une triangulation T de grille a pour coordonnées
-         (i+1/2,j) ou (i+1/2,j+1/2) où i,j sont des entiers. Et
-         inversement, chaque point « milieu » de la grille est coupé par
-         exactement une arête de T. Il est aussi connu que si l'on
-         parcourt les points milieux de la grille de bas en haut et de
-         gauche à droite, alors il n'y a au plus que deux choix possibles
-         pour l'arête ayant ce milieu. Malheureusement, suivre ce
-         parcours et choisir aléatoirement l'une ou l'autre de ces
-         arêtes ne donne pas une distribution aléatoire uniforme. On
-         propose ici la construction d'une triangulation T de manière
-         aléatoire comme suit :
+         arête e d'une triangulation quelconque T de points de la
+         grille a pour coordonnées (i+1/2,j) ou (i+1/2,j+1/2) où i,j
+         sont des entiers. Et inversement, chaque point « milieu » des
+         cases de la grille est toujours coupé par exactement une
+         arête de T. Il est aussi connu que si l'on parcourt les
+         points milieux de la grille de bas en haut et de gauche à
+         droite, alors il n'y a au plus que deux choix possibles pour
+         l'arête ayant ce milieu. Malheureusement, suivre ce parcours
+         et choisir aléatoirement l'une ou l'autre de ces arêtes ne
+         donne pas une distribution aléatoire uniforme.
+
+         La construction simplifiée utilisée ici est la suivante :
 
          Tant qu'il reste au moins un point milieu faire :
-         #. Choisir uniformément un point milieu R parmi les points
+         #. Choisir uniformément un point milieu M parmi les points milieu
             restants
          #. Déterminer la liste L des arêtes possibles ayant pour milieu
-            R (respectant la planarité et le critère de longueur)
+            M (respectant la planarité et le critère de longueur)
          #. Choisir uniformément une arête de L et l'ajouter au graphe
 
 ....  ''mikado n''
@@ -3850,17 +3855,20 @@ GRAPHES
 
          Maillage quadrangulaire de genre un, incluant le tore, la
          bouteille de Klein et le plan projectif. C'est un graphe
-         4-régulier composé d'une grille |p|×|q| augmentée d'arêtes
-         connectant les bords opposés. La connexion est torique ou en
-         twist suivant le signe de chaque dimension (>0 pour torique et
-         <0 pour twist). Pour la bouteille de Klein, il faut p·q<0, et
-         pour le plan projectif il faut p<0 et q<0. Le nombre chromatique
-         est 4 si |p|≠1 et |q|≠1 (cas d'un cycle) et qu'il y a une
-         dimension <0 impaire, ou que p·q=-4 (K₄). Sinon il est < 4. Les
-         plus petits exemples avec un nombre chromatique 4, à part K₄,
-         sont ''klein 3 -3'' et ''klein -3 -3'' (qui de plus est sans
-         K₃). Par défaut, les sommets sont dessinés selon une grille
-         |p|×|q|.
+         essentiellement 4-régulier composé d'une grille |p|×|q|
+         augmentée d'arêtes connectant les bords opposés. La connexion
+         est torique ou en twist suivant le signe de chaque dimension
+         (>0 pour torique et <0 pour twist). Pour la bouteille de
+         Klein, il faut p·q<0, et pour le plan projectif il faut p<0
+         et q<0. Tous les sommets sont de degré 4 sauf pour le plan
+         projectif avec une dimension impaire ou que |p|=|q|=2
+         (K₄). Il y a dans ce cas 4 sommets de degré 3. Le nombre
+         chromatique est 4 si |p|≠1 et |q|≠1 (cas d'un cycle sinon) et
+         qu'il y a une dimension <0 impaire, ou que |p|=|q|=2
+         (K₄). Sinon il est < 4. Les plus petits exemples avec un
+         nombre chromatique 4, à part K₄, sont ''klein 3 -3'' et
+         ''klein -3 -3'' (qui de plus est sans K₃). Par défaut, les
+         sommets sont dessinés selon une grille |p|×|q|.
 
          Ex : gengraph ''klein'' -3 -4 [[-label]] -1 [[-xy noise]] .3 .7 [[-dot len]] 1 [[-visu]]
 
@@ -3916,12 +3924,10 @@ GRAPHES
          Graphe de Gabriel. Graphe géométrique défini à partir d'un
          ensemble de n points du carré [0, 1]² (distribution par
          défaut). Les points i et j sont adjacents ssi le plus petit
-         disque (voir [[``-norm``]]) passant par i et j ne contient aucun
-         autre point. Ce graphe est connexe et planaire à condition
-         toutefois qu'il n'existe pas 4 points co-cycliques et par paires
-         diamétralement opposées (dans ce cas une clique et des
-         croisements d'arêtes apparaissent). C'est un sous-graphe du
-         graphe de Delaunay. Son étirement est non borné.
+         disque (voir [[``-norm``]]) passant par i et j ne contient
+         aucun autre point. Ce graphe est connexe et planaire. C'est
+         un sous-graphe du graphe de Delaunay. Son étirement est non
+         borné.
 
 ....  ''rng n''
 
