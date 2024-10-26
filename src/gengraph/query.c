@@ -50,6 +50,7 @@ void free_query(query * Q)
   free(Q->param.i);
   free(Q->param.d);
   free(Q->param.s);
+  free(Q->param.s2);
   for (int i = 0; i < Q->param.QLen; ++i) {
     free_query(Q->param.Q[i]);
   }

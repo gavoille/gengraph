@@ -439,16 +439,19 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("hypercube"), grid, (PARAMS_HYPERCUBE))
   GRAPH_CONFIG(("clebsch"), clebsch, (PARAMS_HYPERCUBE))
     // Autre
-  GRAPH_CONFIG(("calls_tree"), calls_tree, (), {
-      char const * s = NextArg("func-def");
+  GRAPH_CONFIG(("calls_tree"), calls_tree, (.directed = true), {
+      char const * s = NextArg("def"),
+        * s2 = NextArg("f");
       Q->param.s = strdup(s);
+      Q->param.s2 = strdup(s2);
+      // on fait comme pour PARAMS_USERINTS
       int k = ARGS.argi;
       while (strcmp(NextArg("."), ".") != 0);
       ALLOC(Q->param.i, ARGS.argi - k);
       Q->param.i[0] = ARGS.argi - 1 - k;
       ARGS.argi = k;
       for (int t = 1; t <= Q->param.i[0]; ++t) {
-        NextArg("entier_i", "%d", &Q->param.i[t]);
+        NextArg("n_i", "%d", &Q->param.i[t]);
       }
       NextArg(".");
     })
