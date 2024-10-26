@@ -198,7 +198,7 @@ install: all
 				AppPaths APP_PATHS = { .toRoot = \"$$esc_pathToRoot\",
 				.bin = \"$$esc_binPath\", .data = \"$$esc_dataPath\", .doc = \"$$esc_docPath\",
 				.relative = $(if $(portable_install),true,false) };" |
-				$(LINK.c) $(filter-out $(OBJDIR)/gengraph-cli/config.o,$(OBJ)) -x c - $(LDLIBS) -o "$$DESTDIR$$binpath"
+				$(LINK.c) $(filter-out $(OBJDIR)/gengraph-cli/config.o,$(OBJ)) $(LDLIBS) -x c - -o "$$DESTDIR$$binpath"
 		chmod 755 "$$DESTDIR$$binpath"
 		echo "Creating directories and copying files..."
 		mkdir -p "$$DESTDIR$$ourdatadir" &&
