@@ -320,7 +320,7 @@ FUNC inline long index_of_as_ptr(void const * value, void const * array, size_t 
 FUNC inline long index_in_str_array(char const * str, char const * const array[], size_t nb_elems)
 {
    for (size_t str_num = 0; str_num < nb_elems; ++str_num) {
-      if (strcmp(str, array[str_num]) == 0) {
+      if (array[str_num] != NULL && strcmp(str, array[str_num]) == 0) {
          return (long)str_num;
       }
    }
