@@ -414,7 +414,7 @@ void Check(query* Q)
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // k=0: valeur impossible
       cmd_string kStr; sprintf(kStr.s, "%d", k);
-      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     if(CHECK.variant!=0) printf("- variant: %d\n",CHECK.variant);
     Bar();
@@ -435,7 +435,7 @@ void Check(query* Q)
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // il faut k>0
       cmd_string kStr; sprintf(kStr.s, "%d", k);
-      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     if(CHECK.variant!=0) printf("- variant: %d\n",CHECK.variant);
     Bar();
@@ -457,7 +457,7 @@ void Check(query* Q)
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // il faut k>0
       cmd_string kStr; sprintf(kStr.s, "%d", k);
-      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     Bar();
 
@@ -475,7 +475,7 @@ void Check(query* Q)
     if(((CHECK.variant<2)&&(0<t)&&(t<2)) || // valeurs impossibles
         ((CHECK.variant==2)&&(t<1))) {
       cmd_string valsStr; sprintf(valsStr.s, "%d %lg", CHECK.variant, t);
-      FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, valsStr.s, "v t"); // valeurs impossibles
+      FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, "v t", valsStr.s); // valeurs impossibles
     }
     printf("- parameter: %g\n",t);
     Bar();
@@ -494,7 +494,7 @@ void Check(query* Q)
     printf("- parameter: %d\n",k); // ici k>=0, toujours
     if(k<0) { // k=0 est possible
       cmd_string kStr; sprintf(kStr.s, "%d", k);
-      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     Bar();
 
@@ -514,7 +514,7 @@ void Check(query* Q)
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // k<=0: valeur impossible
       cmd_string kStr; sprintf(kStr.s, "%d", k);
-      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, kStr.s, "k");
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     Bar();
 

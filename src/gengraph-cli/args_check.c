@@ -170,7 +170,7 @@ void ParseCheckArgs(void)
   // cas particuliers
   CHECK_CONFIG(("ps1x"), PS1x, (I_USER("n")), {
       if (CHECK.param.i[0] < 0) {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "n");
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "n", ARGS.cur);
       }
       REALLOC(CHECK.param.i, 1 + CHECK.param.i[0] * 2);
       for (int k = 1; k <= CHECK.param.i[0]; ++k) {

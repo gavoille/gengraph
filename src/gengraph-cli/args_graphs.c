@@ -195,7 +195,7 @@ static query * GraphConfigAlkane(void)
       goto alk1Done;
     }
   }
-  if (strcmp(typeArg, "n") != 0) FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "type");
+  if (strcmp(typeArg, "n") != 0) FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "type", ARGS.cur);
   typeVal = ALK_NOR;
 alk1Done:
 
@@ -554,7 +554,7 @@ query * ParseGraphArgs(void)
         cstring prevArg = ARGS.argv[ARGS.argi - 1];
         char vals[strlen(prevArg) + strlen(ARGS.cur) + 2];
         sprintf(vals, "%s %s", prevArg, ARGS.cur);
-        FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, vals, "n t");
+        FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, "n t", vals);
       }
     })
   GRAPH_CONFIG(("cubic"), fdrg, (I_PARAMS(2, 3), I_USER("n"), 1))

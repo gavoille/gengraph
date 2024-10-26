@@ -26,11 +26,11 @@ void Error(int errorCode, ...)
     [GGERR_REQUIRES_MORE_TESTS] =
       "trop peu de tests ont été définis pour le test ``%s`` (%d > %d).",
     [GGERR_MISSING_PARAMETER_SEE_HELP] =
-      "paramètre ``%s`` manquant. Voici l'aide correspondante.",
+      "paramètre ``%s`` manquant. Voici l'aide sur l'instruction.",
     [GGERR_INVALID_VALUE_SEE_HELP] =
-      "valeur ``%s`` invalide pour le paramètre ``%s``. Voici l'aide correspondante.",
+      "paramètre ``%s``, valeur ``%s`` invalide. Voici l'aide sur l'instruction.",
     [GGERR_INVALID_VALUES_SEE_HELP] =
-      "valeurs ``%s`` invalides pour les paramètres ``%s``. Voici l'aide correspondante.",
+      "paramètres ``%s``, valeurs ``%s`` invalides. Voici l'aide sur l'instruction.",
     [GGERR_INVALID_PARAMETER] =
       "paramètre incorrect.",
     [GGERR_INVALID_INTSEL_COMP] =

@@ -125,6 +125,9 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
   Fournit le prochain paramètre de la ligne de commande.
   S'il n'existe pas ou si c'est « ? », on affiche un message d'erreur
   et la section de l'aide qui convient.
+
+  desc est le nom du paramètre, qui sera donné à l'utilisateur en cas
+  d'erreur.
 */
 {
   ++ARGS.argi;
@@ -146,11 +149,11 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
         double nb1, nb2;
         nbRead = sscanf(ARGS.cur, "%lf / %lf %n", &nb1, &nb2, &pos);
         if (nbRead < 2 || pos < strlen(ARGS.cur)) {
-          FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, desc);
+          FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, desc, ARGS.cur);
         }
         memcpy(toScan.ptr, (double[]){ nb1 / nb2 }, sizeof(double));
       } else {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, desc);
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, desc, ARGS.cur);
       }
     }
   }

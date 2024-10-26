@@ -247,7 +247,7 @@ void ParseTestArgs(void)
       int n;
       NextArg("n", "%d", &n);
       if (n < 0) {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, ARGS.cur, "n");
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "n", ARGS.cur);
       }
       struct {
         int version, len;
