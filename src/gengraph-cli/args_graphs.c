@@ -416,8 +416,8 @@ query * ParseGraphArgs(void)
     })
   GRAPH_CONFIG(("rlt"), rlt, (I_USER("p", "q", "d"), .xyType = XY_MESH), {
       Q->xy->round = 0;
-      Q->xy->mesh.w = Q->param.i[0]; // nb de colonnes
-      Q->xy->mesh.h = Q->param.i[1]; // nb de lignes
+      Q->xy->mesh.w = Q->param.i[1]; // nb de colonnes
+      Q->xy->mesh.h = Q->param.i[0]; // nb de lignes
     })
     // 4
   GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r", "p")))
