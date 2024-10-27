@@ -90,7 +90,7 @@ int pancake(query* Q)
 
   case QUERY_ADJ:{
     // test d'adjacence à partir de rep[i] et rep[j]
-    if(Q->i==Q->j) RET_a(false); // il est important d'avoir i<> j
+    if(Q->i==Q->j) RET_a(false); // il est important d'avoir i<>j
     int const s=Q->param.i[1]; // signe pour le reversal
     int k=Q->param.i[0],z=0;
     do k--; while(rep[Q->i][k]==rep[Q->j][k]); // i<>j, donc on s'arrête toujours

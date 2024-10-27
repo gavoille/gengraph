@@ -3258,10 +3258,10 @@ GRAPHES
          Ex : gengraph ''tree_binom'' 5 2 [[-label]] 1 [[-dot filter]] dot [[-visu]]
               gengraph ''tree_binom'' 5 2 -undirected [[-format]] no -check deg
 
-....  ''calls_tree <def> f n_1 ... n_k .''
+....  ''calls_tree <définition> f n_1 ... n_k .''
 
          Arbre des appels pour la fonction récursive définie par la chaine
-         ``def``, en partant de ``f(n_1, ..., n_k)``.
+         ``définition``, en partant de ``f(n_1, ..., n_k)``.
 
          Ex : gengraph ''calls_tree'' 'f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)' f 10 .
               gengraph ''calls_tree'' 'p(1, n) = 1; p(k, n < 2 * k) = p(k - 1, n - 1); p(k, n) = p(k - 1, n - 1) + p(k, n - k)' p 8 3 .

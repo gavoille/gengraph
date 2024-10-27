@@ -1,5 +1,4 @@
 #include "../common.h"
-#include "gengraph/query.h"
 #include <gengraph/util/misc.h>
 #include <gengraph/algos/algos.h>
 
@@ -39,17 +38,16 @@ int main(void)
   // ChangeMainSeed(0);
 
 
-  int n = randomu(30) + 20; // nombre de sommets entre 20 et 49
+  int n = randomu(30) + 20; // nombre de mikados entre 20 et 49
   char nStr[4];
   sprintf(nStr, "%d", n);
 
 
-  Run("mikado", nStr);
+  Run("mikado", nStr, "-store");
 
   assert(QSTACK.cur == 1);
 
   query * Q = QSTACK.stack[QSTACK.cur];
-  MakeQueryLoaded(Q);
   InitQuery(Q);
 
   assert(n * 2 <= Q->n && Q->n <= MaxNumberOfVertices(n, false));
@@ -77,16 +75,15 @@ int main(void)
   PopLastQuery(Q, NULL);
 
 
-  n = randomu(30) + 20; // nombre de sommets entre 20 et 49
+  n = randomu(30) + 20; // nombre de mikados entre 20 et 49
   sprintf(nStr, "-%d", n);
 
 
-  Run("mikado", nStr);
+  Run("mikado", nStr, "-store");
 
   assert(QSTACK.cur == 1);
 
   Q = QSTACK.stack[QSTACK.cur];
-  MakeQueryLoaded(Q);
   InitQuery(Q);
 
   assert(0 <= Q->n && Q->n <= MaxNumberOfVertices(n, true));

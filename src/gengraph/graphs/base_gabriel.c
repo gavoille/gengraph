@@ -27,20 +27,20 @@ int gabriel(query* Q)
     point const * pos=Q->xy->pos;
     point const pu=pos[Q->i],pv=pos[Q->j];
     point C; // C = milieu du segment i-j
-    
+
     if(Q->xy->norm==NORM_HYPER){ // calcul du milieu, cf. [WVZ21, Th.1.4] 
       double const du=pu.x*pu.x + pu.y*pu.y;
       double const dv=pv.x*pv.x + pv.y*pv.y;
       double const duv=(pu.x-pv.x)*(pu.x-pv.x) + (pu.y-pv.y)*(pu.y-pv.y);
       double const K = 1-du*dv + sqrt( ((1-du)*(1-dv) + duv)*(1-du)*(1-dv) );
       C=(point){
-	((1-dv)*pu.x + (1-du)*pv.x)/K,
-	((1-dv)*pu.y + (1-du)*pv.y)/K,
+        ((1-dv)*pu.x + (1-du)*pv.x)/K,
+        ((1-dv)*pu.y + (1-du)*pv.y)/K,
       };
     }else{ // si c'est une norme, le centre est au milieu du segment i-j
       C=(point){
-	(pu.x+pv.x)/2,
-	(pu.y+pv.y)/2,
+        (pu.x+pv.x)/2,
+        (pu.y+pv.y)/2,
       };
     }
 
@@ -55,7 +55,7 @@ int gabriel(query* Q)
     */
 
     for(int k=0;k<n;k++){
-      if(k == Q->i || k == Q->j ) continue; // on saute les points i et j
+      if(k == Q->i || k == Q->j) continue; // on saute les points i et j
       if(dist_pq(Q->xy,C,pos[k])<=r) RET_a(false);
     }
     RET_a(true);

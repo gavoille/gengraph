@@ -17,7 +17,7 @@ void PopLastQuery(query * Q, graph * G);
 #define Run(...) \
   do { \
     cstring argv[] = { "gengraph", __VA_ARGS__ }; \
-    ARGS.argc = ARRAY_SIZE(argv); \
+    ARGS.argc = array_len(argv); \
     ARGS.argv = argv; \
     ParseArgs(1, ARGS.argc); \
   } while (false)

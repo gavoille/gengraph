@@ -55,9 +55,7 @@ void PopLastQuery(query * Q, graph * G)
 {
   assert(Q == QSTACK.stack[QSTACK.cur]);
 
-  if (G != NULL) {
-    Q->G = G;
-  }
+  free_graph(G);
   free_query(Q);
   --QSTACK.cur;
 }

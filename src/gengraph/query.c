@@ -140,27 +140,28 @@ bool QueryEdge(query * Q, query_edge_data * data)
     return Q->i >= 0 && Q->j >= 0;
 
   case QUERY_LIST:
-    ++data->a;
-    if (data->a < data->d) {
-      Q->i = data->i, Q->j = data->L[data->a];
-      if (!Q->directed && Q->i > Q->j) {
-        // en mode non orienté, les arêtes sont doublées, alors on ne prend que si i<j
-        return QueryEdge(Q, data);
+    while (true) {
+      ++data->a;
+      if (data->a < data->d) {
+        Q->i = data->i, Q->j = data->L[data->a];
+        if (!Q->directed && Q->i > Q->j) {
+          // en mode non orienté, les arêtes sont doublées, alors on ne prend que si i<=j
+          continue;
+        }
+        return true;
       }
-      return true;
+      free(data->L);
+      ++data->i;
+      if (data->i >= Q->n) {
+        data->L = NULL;
+        return false;
+      }
+      Q->i = data->i;
+      QueryCall(Q, LIST);
+      data->L = Q->L;
+      data->d = Q->d;
+      data->a = -1;
     }
-    free(data->L);
-    ++data->i;
-    if (data->i >= Q->n) {
-      data->L = NULL;
-      return false;
-    }
-    Q->i = data->i;
-    QueryCall(Q, LIST);
-    data->L = Q->L;
-    data->d = Q->d;
-    data->a = -1;
-    return QueryEdge(Q, data);
   }
 
   return false;
@@ -183,13 +184,13 @@ void QueryList(query * Q, int i)
   if (QueryCall(Q, LIST) != 0) {
     ALLOC(Q->L, Q->n);
     Q->d = 0;
-    for (int j = 0; j < Q->i; ++j) {
+    for (int j = 0; j < i; ++j) {
       if (QueryAdj(Q, j, i)) {
         Q->L[Q->d] = j;
         ++Q->d;
       }
     }
-    for (int j = Q->i; j < Q->n; ++j) {
+    for (int j = i; j < Q->n; ++j) {
       if (QueryAdj(Q, i, j)) {
         Q->L[Q->d] = j;
         ++Q->d;
@@ -204,10 +205,6 @@ graph * GenQueryGraphNoInitEnd(query * Q)
 /*
   Génère et renvoie le graphe correspondant à une requête,
   en utilisant ou non le mode -fast comme spécifié dans la requête.
-
-  Dans le cas où le mode -fast est utilisé, le graphe est laissé dans
-  Q->G. Il est donc nécessaire de mettre Q->G à NULL avant d'utiliser
-  free_query(Q) si on veut garder le graphe.
 */
 {
   graph * G = new_graph(Q->n);
@@ -272,8 +269,8 @@ void MakeQueryStored(query * Q)
 */
 {
   if (Q->adj == stored) return;
-  graph * G = GenQueryGraph(Q);
-  Q->G = NULL;
+  InitQuery(Q);
+  graph * G = GenQueryGraphNoInitEnd(Q);
 
   query * Q2 = new_query();
   Q2->gName = "stored";

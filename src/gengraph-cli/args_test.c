@@ -118,9 +118,8 @@ static void PutTestConfig(TestConfig conf)
         bool has; // si la variante has-* est utilisée plutôt que is-*
       };
       query * Q = QSTACK.stack[QSTACK.cur];
-      Q->G = GenQueryGraph(Q);
-      NALLOCO(struct test_data, data, { Q->G, conf.has });
-      Q->G = NULL;
+      graph * G = GenQueryGraph(Q);
+      NALLOCO(struct test_data, data, { G, conf.has });
       free_query(Q);
       --QSTACK.cur;
       ASSIGN_DATA(&test, data, &free_one_graph);
@@ -132,10 +131,9 @@ static void PutTestConfig(TestConfig conf)
       ALLOC(GG->g, nbQ);
       for (int i = 0; i < nbQ; ++i) {
         query * Q = QSTACK.stack[firstQ + i];
-        Q->G = GenQueryGraph(Q);
+        graph * G = GenQueryGraph(Q);
         GG->g[i].id = Q->id;
-        GG->g[i].G = Q->G;
-        Q->G = NULL;
+        GG->g[i].G = G;
         free_query(Q);
       }
       PopQStackGroup();

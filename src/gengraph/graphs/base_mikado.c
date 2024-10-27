@@ -172,9 +172,9 @@ int mikado(query* Q)
       Q->d = 1;
       ALLOC(Q->L, 1);
       int segNum = Q->i / 2;
-      if (optim->nbInters[segNum] == 0) {
-        Q->L[0] = Q->i + (Q->i % 2 == 0 ? 1 : -1);
-      } else {
+      if (optim->nbInters[segNum] == 0) { // pas d'intersection sur le segment
+        Q->L[0] = Q->i + (Q->i % 2 == 0 ? 1 : -1); // on prend l'autre bout
+      } else { // intersection sur le segment : on prend la première ou la dernière
         Q->L[0] = intersections[segNum][Q->i % 2 == 0 ? 0 : optim->nbInters[segNum] - 1];
       }
     } else { // sommet intersection
@@ -183,14 +183,14 @@ int mikado(query* Q)
       for (int seg = 0; seg < 2; ++seg) {
         int segNum = optim->v[Q->i].seg[seg],
           pos = optim->v[Q->i].pos[seg];
-        if (pos > 1) {
+        if (pos > 1) { // pas la première intersection
           Q->L[Q->d] = intersections[segNum][pos - 2];
           ++Q->d;
         } else if (!elimExtr) {
           Q->L[Q->d] = segNum * 2;
           ++Q->d;
         }
-        if (pos < optim->nbInters[seg]) {
+        if (pos < optim->nbInters[segNum]) { // pas la dernière intersection
           Q->L[Q->d] = intersections[segNum][pos];
           ++Q->d;
         } else if (!elimExtr) {

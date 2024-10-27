@@ -1,5 +1,4 @@
 #include "../common.h"
-#include "gengraph/query.h"
 #include <gengraph/algos/algos.h>
 
 
@@ -21,7 +20,7 @@ void CheckIsCaterpillar(query * Q)
       j = parent[i];
     if (!isInPath[j]) {
       bool pathEndFound = false;
-      for (int k = 0; k < ARRAY_SIZE(pathEnds); ++k) {
+      for (int k = 0; k < array_len(pathEnds); ++k) {
         if (pathEnds[k] == parent[j] || pathEnds[k] < 0) {
           pathEndFound = true;
           pathEnds[k] = j;
@@ -55,12 +54,11 @@ int main(void)
   // ChangeMainSeed(0);
 
 
-  Run("caterpillar", "20");
+  Run("caterpillar", "20", "-store");
 
   assert(QSTACK.cur == 1);
 
   query * Q = QSTACK.stack[QSTACK.cur];
-  MakeQueryLoaded(Q);
   InitQuery(Q);
 
   assert(Q->n == 20);

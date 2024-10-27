@@ -63,17 +63,15 @@ long CountEdges(graph* G)
 
 long CountQueryEdges(query * Q)
 /*
-  Compte le nombre d'arêtes d'une requête Q en utilisant QUERY_LIST.
+  Compte le nombre d'arêtes d'une requête Q en utilisant QUERY_EDGE.
   La requête doit déjà être initialisée.
 */
 {
   long m = 0;
-  for (int i = 0; i < Q->n; ++i) {
-    QueryList(Q, i);
-    free(Q->L);
-    m += Q->d;
+  query_edge_data qe_data = {};
+  while (QueryEdge(Q, &qe_data)) {
+    ++m;
   }
-  if (!Q->directed) m >>= 1;
   return m;
 }
 
