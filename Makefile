@@ -87,7 +87,7 @@ _build/lib/libpcg_random.a: | _build/lib/
 	echo "Compiling $@..."
 	cd lib/pcg-random/src; $(MAKE) -$(MAKEFLAGS); cd ../../..
 	mv lib/pcg-random/src/libpcg_random.a _build/lib/
-_build/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | _build/lib
+_build/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | _build/lib/
 	echo "Compiling HandyMacros..."
 	$(COMPILE.c) $< -o $@
 
