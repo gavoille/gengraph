@@ -23,7 +23,7 @@ cmd_string GetCurInstrStr(void);
 
 void Help(void);
 void HelpAPropos(void);
-void ListInstructions(int mode);
+void ListCommands(int mode);
 void Version(void);
 
 

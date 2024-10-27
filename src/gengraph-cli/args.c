@@ -97,7 +97,7 @@ static void UseQuery(query * Q, bool isOperation)
 
 
 void ParseArgs(int begin, int end)
-/* Exécute les instructions de ARGS.argv[begin..end[. */
+/* Exécute les commandes de ARGS.argv[begin..end[. */
 {
   for (ARGS.argi = begin; ARGS.argi < end; ++ARGS.argi) {
     ARGS.cur = ARGS.argv[ARGS.argi];

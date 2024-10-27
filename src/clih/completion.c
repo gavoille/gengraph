@@ -96,7 +96,7 @@ static void searchInManual(FILE * manual)
               ++nbEq;
             }
             if (nbEq == depth) {
-              if (nbRead > depth) { // On est peut-être un paramètre de cette instruction
+              if (nbRead > depth) { // On est peut-être un paramètre de cette commande
                 done = true;
                 if (strchr(words[depth].s, '<') == NULL) {
                   foundVar.s[0] = '\0';
@@ -111,7 +111,7 @@ static void searchInManual(FILE * manual)
                   // Option ou nom de graphe trouvé
                   printf("%s\n", words[depth].s);
                 }
-              } else if (!done) { // Les arguments précédents forment une instruction, on est donc à un début d'instruction
+              } else if (!done) { // Les arguments précédents forment une commande, on est donc à un début de commande
                 depth = 1;
                 goto next_depth;
               }

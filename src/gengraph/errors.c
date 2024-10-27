@@ -26,17 +26,17 @@ void Error(int errorCode, ...)
     [GGERR_REQUIRES_MORE_TESTS] =
       "trop peu de tests ont été définis pour le test ``%s`` (%d > %d).",
     [GGERR_MISSING_PARAMETER_SEE_HELP] =
-      "paramètre ``%s`` manquant. Voici l'aide sur l'instruction.",
+      "paramètre ``%s`` manquant. Voici l'aide sur la commande.",
     [GGERR_INVALID_VALUE_SEE_HELP] =
-      "paramètre ``%s``, valeur ``%s`` invalide. Voici l'aide sur l'instruction.",
+      "paramètre ``%s``, valeur ``%s`` invalide. Voici l'aide sur la commande.",
     [GGERR_INVALID_VALUES_SEE_HELP] =
-      "paramètres ``%s``, valeurs ``%s`` invalides. Voici l'aide sur l'instruction.",
+      "paramètres ``%s``, valeurs ``%s`` invalides. Voici l'aide sur la commande.",
     [GGERR_INVALID_PARAMETER] =
       "paramètre incorrect.",
     [GGERR_INVALID_INTSEL_COMP] =
       "composant n° %d « ``%s`` » invalide dans le sélecteur d'entiers.",
     [GGERR_INVALID_PROBA] =
-      "instruction ``%s`` : la probabilité devrait être dans l'intervalle [0, 1].",
+      "commande ``%s`` : la probabilité devrait être dans l'intervalle [0, 1].",
     [GGERR_INVALID_POLYGON_SIDES] =
       "nombre de côtés du polygone incorrect.",
     [GGERR_INVALID_VARIANT_NUM] =
@@ -68,7 +68,7 @@ void Error(int errorCode, ...)
     [GGERR_NEGATIVE_ID] =
       "les identifiants doivent être des entiers positifs (``%d`` fourni).",
     [GGERR_NO_MATCHING_QUERY] =
-      "aucune requête ne correspond, pour l'instruction ``%s`` (paramètre n° %d) et le test ``%s``.",
+      "aucune requête ne correspond, pour la commande ``%s`` (paramètre n° %d) et le test ``%s``.",
 
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",

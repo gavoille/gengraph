@@ -161,7 +161,7 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
 }
 
 void HelpOnSection(void)
-/* Affiche la section du manuel correspondant à l'instruction en cours. */
+/* Affiche la section du manuel correspondant à la commande en cours. */
 {
   cmd_string instr = GetCurInstrStr();
   if (SETT.htmlHelp) {
@@ -184,7 +184,7 @@ void HelpOnSection(void)
 
 cmd_string GetCurInstrStr(void)
 /*
-  Renvoie le texte de l'instruction actuelle, correspondant à la
+  Renvoie le texte de la commande actuelle, correspondant à la
   concaténation des paramètres pointés par ARGS.stack.
 */
 {
@@ -232,7 +232,7 @@ void HelpAPropos(void)
 }
 
 
-void ListInstructions(int mode)
+void ListCommands(int mode)
 /*
   gengraph -list : mode=0
   gengraph -list-options : mode=1

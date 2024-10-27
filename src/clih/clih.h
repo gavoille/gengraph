@@ -18,7 +18,7 @@ typedef struct {
 } Clih_WinSize;
 
 
-enum { // Instructions acceptées par Clih_printHeadings()
+enum { // Commandes acceptées par Clih_printHeadings()
   CLIH_INSTR_MAIN = 1, // Commençant par ''
   CLIH_INSTR_CODE = 2, // Commençant par ``
 };

@@ -18,10 +18,11 @@ enum {
 };
 
 /*
-  Configuration de base à appliquer à la requête pour une classe de graphes.
-  Certaines classes de graphes y ajoutent des instructions de configuration spécifiques.
-  L'idée derrière cette structure et la fonction PutGraphConfig() qui l'utilise
-  est de pouvoir décrire les paramétrages courants par une liste de paramètres très concise.
+  Configuration de base à appliquer à la requête pour une classe de
+  graphes. Certaines classes de graphes y ajoutent des instructions de
+  configuration spécifiques. L'idée derrière cette structure et la
+  fonction PutGraphConfig() qui l'utilise est de pouvoir décrire les
+  paramétrages courants par une liste de paramètres très concise.
 */
 typedef struct {
   adjacency_t * adjFct;
@@ -42,10 +43,11 @@ typedef struct {
 } GraphConfig;
 
 /*
-  Macros pour mettre facilement des tableaux statiques dans une GraphConfig.
-  Un tableau de taille correspondante sera alloué dans Q->param, si bien que
-  souvent, des valeurs seront données à ces macros non pas pour mettre une
-  valeur fixe mais pour allouer une place dans laquelle écrire avec NextArg().
+  Macros pour mettre facilement des tableaux statiques dans une
+  GraphConfig. Un tableau de taille correspondante sera alloué dans
+  Q->param, si bien que souvent, des valeurs seront données à ces macros
+  non pas pour mettre une valeur fixe mais pour allouer une place dans
+  laquelle écrire avec NextArg().
 */
 #define QUERIES(...) \
   .nbQueries = sizeof((query *[]){ __VA_ARGS__ }) / sizeof(query *), (query *[]){ __VA_ARGS__ }
@@ -221,10 +223,10 @@ alk2Done: ;
 
 query * ParseGraphArgs(void)
 /*
-  Fait un switch sur l'argument actuel de la ligne de commande pour déterminer
-  à quel graphe il correspond, et choisit la configuration à appliquer. La
-  configuration donnée à PutGraphConfig() fait la majorité du travail, mais
-  certains graphes ont des instructions spécifiques.
+  Fait un switch sur l'argument actuel de la ligne de commande pour
+  déterminer à quel graphe il correspond, et choisit la configuration à
+  appliquer. La configuration donnée à PutGraphConfig() fait la majorité
+  du travail, mais certains graphes ont des instructions spécifiques.
 */
 {
   query * Q = NULL;
@@ -232,10 +234,11 @@ query * ParseGraphArgs(void)
   if ((Q = GraphConfigAlkane()) != NULL);
 
   /*
-    Si le graphe demandé est dans « names », cette macro appelle PutGraphConfig(),
-    éventuellement suivi d'autres instructions. Afin de distinguer entre ces « éventuelles
-    autres instructions » et les champs à mettre dans la GraphConfig, la liste de ces
-    derniers (à l'exclusion du nom de la fonction d'adjacence) doit être entourée de parenthèses.
+    Si le graphe demandé est dans « names », cette macro appelle
+    PutGraphConfig(), éventuellement suivi d'autres instructions. Afin de
+    distinguer entre ces « éventuelles autres instructions » et les champs
+    à mettre dans la GraphConfig, la liste de ces derniers (à l'exclusion
+    du nom de la fonction d'adjacence) doit être entourée de parenthèses.
   */
   #define GRAPH_CONFIG(names, adjFct, confFields, ...) \
     CASE_ARG_IN(va_args(names)) { \

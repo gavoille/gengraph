@@ -506,7 +506,7 @@ HISTORIQUE
       syntaxiques importants, notamment : les options qui prenaient un
       fichier en paramètre n'en prennent plus, l'ancienne option
       ``-filter`` est découpée en plusieurs options et l'ordre des
-      instructions devient très déterminant.
+      commandes devient très déterminant.
 
       La liste complète des changements est donnée dans les catégories
       ci-dessous.

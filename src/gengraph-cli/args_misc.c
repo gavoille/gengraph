@@ -9,9 +9,9 @@
 
 int GetLabelPos(cstring label)
 /*
-  Donne l'indice dans ARGS.argv de l'étiquette donnée en paramètre.
-  En particulier, pour les étiquettes spéciales (- et 0), l'indice est celui
-  de l'instruction correspondante (et pas d'une étiquette).
+  Donne l'indice dans ARGS.argv de l'étiquette donnée en paramètre. En
+  particulier, pour les étiquettes spéciales (- et 0), l'indice est celui
+  de la commande correspondante (et pas d'une étiquette).
 */
 {
   int labelPos = ARGS.lastInstrPos, labelNum = -1, posInArg = -1;
@@ -41,13 +41,13 @@ bool ParseMiscOptions(void)
       Help();
     }
   } CASE_ARG_IN("-list", "-list-options", "-list-graphs") {
-    ListInstructions(ARGS.caseI);
+    ListCommands(ARGS.caseI);
   } CASE_ARG("-version") {
     Version();
   } CASE_ARG("-html") {
     SETT.htmlHelp = true;
 
-  // Contrôle du flux d'instructions
+  // Contrôle du flux de commandes
   } CASE_ARG("-while") {
     cstring label = NextArg("étiquette");
     if (QSTACK.cur > 0 && CallCurTest(QSTACK.stack[QSTACK.cur])) {

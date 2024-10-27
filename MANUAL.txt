@@ -163,10 +163,10 @@ DESCRIPTION
       simplifiée comment utiliser le logiciel. Mais, plus généralement :
 
       • chaque paramètre donné à GenGraph sur la ligne de commande est
-        soit un début d'instruction soit un paramètre de l'instruction ;
-      • une instruction est soit un type de graphe à construire (nom
+        soit un début de commande soit un paramètre de la commande ;
+      • une commande est soit un type de graphe à construire (nom
         et paramètres), soit une option (commençant par ``-``) ;
-      • ces instructions sont lues et traitées l'une après l'autre ;
+      • ces commandes sont lues et traitées l'une après l'autre ;
       • chaque graphe à construire est placé au sommet d'une /'/pile
         de requêtes/'/, traitée en notation polonaise inversée ;
       • les effets des options de la section [[REQUÊTES]] ci-dessous
@@ -319,7 +319,7 @@ OPTIONS
 ....  ``-list-options``
 ....  ``-list-graphs``
 
-         Affiche un sommaire de la liste des instructions, c'est-à-dire
+         Affiche un sommaire de la liste des commandes, c'est-à-dire
          tous les titres de section contenus dans les sections [[OPTIONS]]
          et [[GRAPHES]] du manuel (fichier ``MANUAL.txt``).
          ``-list-options`` et ``list-graphs`` permettent de demander
@@ -1132,7 +1132,7 @@ OPTIONS
             ''load+'', il s'agit d'un groupe de graphes : le graphe
             absorbé sera remplacé sur la pile par le groupe des graphes
             correspondant à ses composantes connexes. L'algorithme est
-            exécuté dès la lecture de cette instruction : les graphes sont
+            exécuté dès la lecture de cette commande : les graphes sont
             immédiatement stockés en mémoire.
 
             Actuellement, cette opération requiert que le graphe absorbé
@@ -1966,10 +1966,9 @@ OPTIONS
 
 ....     ``-prop prop``
 
-            Propriété actuelle, définie avec [[``-prop``]]. Une
-            instruction ``-prop prop`` est sans effet ; mais
-            l'instruction [[``-test prop``]] permet d'utiliser la
-            propriété actuelle.
+            Propriété actuelle, définie avec [[``-prop``]]. Une commande
+            ``-prop prop`` est sans effet ; mais la commande [[``-test
+            prop``]] permet d'utiliser la propriété actuelle.
 
 ....  ``-test <test> [<paramètre>]...``
 
@@ -2567,18 +2566,18 @@ OPTIONS
 
             Ex : gengraph ''tree'' 20 **-dot attr '0 [color=red]; 0--1 [color=blue];'** [[-visu]]
 
-   CONTRÔLE DU FLUX D'INSTRUCTIONS
+   CONTRÔLE DU FLUX DE COMMANDES
 
-      Afin de recommencer l'exécution des instructions à partir d'une
+      Afin de recommencer l'exécution des commandes à partir d'une
       certaine position, il est possible de placer des étiquettes dans la
-      liste des instructions. Elles doivent être préfixées avec le
+      liste des commandes. Elles doivent être préfixées avec le
       symbole ``@``, et ne peuvent être que des (petits) entiers
       strictement positifs. Pour donner une étiquette en paramètre à une
-      instruction, il faut donner son numéro (sans le symbole ``@``).
+      commande, il faut donner son numéro (sans le symbole ``@``).
       La même étiquette peut être redéfinie plusieurs fois. Il y a deux
       étiquettes spéciales, prédéfinies :
-      • ``0`` : le début de la liste des instructions ;
-      • ``-`` : l’instruction précédente.
+      • ``0`` : le début de la liste des commandes ;
+      • ``-`` : la commande précédente.
 
 ....  ``-while <étiquette>``
 
@@ -2595,20 +2594,20 @@ OPTIONS
 
          Répète n-1 fois l’exécution à partir de l’étiquette indiquée,
          de sorte que l’exécution soit faite n fois au total. Si n<2,
-         cette instruction n'a pas d'effet.
+         cette commande n'a pas d'effet.
 
          Ex : gengraph ''cycle'' 10 **-n-times - 10** [[-op union-d]] [[-visu]]
               gengraph ''path'' 11 **-n-times - 2** [[-op union-de]] [[-op subdiv]] 4 [[-fast]] -visu
 
 ....  ``-quit``
 
-         Termine brutalement le programme, sans traiter les instructions
+         Termine brutalement le programme, sans traiter les commandes
          suivantes et en ignorant ce qui se trouve encore dans la pile.
 
-         En fin de liste d'instructions, cela peut servir à éviter de
+         En fin de liste de commandes, cela peut servir à éviter de
          générer et afficher les graphes encore dans la pile. ``-quit``
-         peut également être utile au milieu d'une longue liste
-         d'instructions, afin de l'étudier ou de la déboguer.
+         peut également être utile au milieu d'une longue liste de
+         commandes, afin de l'étudier ou de la déboguer.
 
    ACCESSOIRES
 
@@ -2630,7 +2629,7 @@ OPTIONS
 
          Affiche la valeur du chronomètre interne, indiquant le temps
          écoulé depuis le lancement de l'application ou la dernière
-         instruction [[``-chrono-reset``]].
+         commande [[``-chrono-reset``]].
 
 ....  ``-chrono-reset``
 
@@ -5169,7 +5168,7 @@ GRAPHES
          dans un groupe. Voir ''load'' pour plus d'informations.
          Contrairement à ce qui se produit avec ''load'', les
          identifiants des graphes sont repris. Les graphes sont chargés
-         en mémoire dès la lecture de l'instruction ''load+'' (ce qui
+         en mémoire dès la lecture de la commande ''load+'' (ce qui
          n'est pas le cas avec ''load'').
 
 ....  ''load-str+ <description>''
