@@ -3263,13 +3263,16 @@ GRAPHES
          Arbre des appels pour la fonction récursive définie par la chaine
          ``définition``, en partant de ``f(n_1, ..., n_k)``.
 
-         Ex : gengraph ''calls_tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f 10 .
-              gengraph ''calls_tree'' "p(1, n) = 1; p(k, n < 2 * k) = p(k - 1, n - 1); p(k, n) = p(k - 1, n - 1) + p(k, n - k)" p 8 3 .
-              gengraph ''calls_tree'' "binom(n, 0) = 1; binom(n, k = n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom 5 2 .
+         Ex : gengraph ''calls_tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f 10 . [[-label]] 1 [[-visu]]
+              gengraph ''calls_tree'' "p(n, 1) = 1; p(n, k > n / 2) = p(n - 1, k - 1);
+                  p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p 8 3 . -label 1 -visu
+              gengraph ''calls_tree'' "binom(n, 0) = 1; binom(n, k = n) = 1;
+                  binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom 5 2 . \
+                -label 1 [[-dot scale]] 1.5 -visu
 
          /!\Attention :/!\ Les priorités des opérateurs ne sont pas
-         respectées dans la définition de fonction, veuillez mettre des
-         parenthèses.
+         respectées dans l'analyse de la définition de fonction, veuillez
+         mettre des parenthèses.
 
 ....  ''kout n k''
 

@@ -303,6 +303,7 @@ int tree_binom(query* Q)
 }
 
 
+// Type d'unité lexicale
 typedef enum {
   FD_LEX_NONE,
   FD_LEX_OPEN_PAR, // attention : doit être dans le même ordre que la chaine dans LexifyFuncDef()
@@ -317,8 +318,9 @@ typedef enum {
   FD_LEX_COUNT // nombre d'éléments dans l'énumération (doit rester en dernier)
 } FDLexType;
 
+// Unité lexicale
 typedef struct {
-  FDLexType type; // type d'unité lexicale (pris dans l'énumération ci-dessus)
+  FDLexType type; // type pris dans l'énumération ci-dessus
   size_t start, end; // positions de début et de fin
 } FDLexUnit;
 
@@ -378,6 +380,11 @@ Slice(FDLexUnit) LexifyFuncDef(char const * funcDef)
 }
 
 
+/*
+  Cette structure et ces fonctions permettent d'obtenir un lecteur
+  d'unités lexicales abstrait (qu'on pourrait remplacer par une lecture
+  dans un fichier par exemple). Il lit dans le tableau FDLexReader::units.
+*/
 typedef struct {
   char const * funcDef;
   Slice(FDLexUnit) units;
@@ -402,6 +409,7 @@ void GetFDLexToken(char const * funcDef, FDLexUnit unit, char buf[])
 }
 
 
+// Types d'expressions
 typedef enum {
   FD_VAL_NONE,
   FD_VAL_VARIABLE,
@@ -414,6 +422,7 @@ typedef enum {
 typedef struct FDExpression FDExpression;
 DeclareSlice(FDExpression)
 
+// Expression obtenue par l'analyseur syntaxique
 typedef struct FDExpression {
   FDValueType type;
   union {
@@ -430,6 +439,7 @@ typedef struct FDExpression {
   };
 } FDExpression;
 
+// Cas de fonction obtenu par l'analyseur syntaxique
 typedef struct {
   FDLexUnit ident;
   Slice(FDExpression) args;
@@ -437,6 +447,14 @@ typedef struct {
 } FDFuncCase;
 
 DeclareSlice(FDFuncCase)
+
+/*
+  Ces fonctions SyntacticTreeOf* constituent un analyseur syntaxique de
+  type LL, qui est incapable de gérer la récursivité à gauche (donc pas de
+  priorités des opérateurs ni d'associativité à gauche), mais qui à part
+  ça analyse correctement une définition de fonction, retournant un arbre
+  syntaxique.
+*/
 
 static FDExpression * SyntacticTreeOfExpression(FDLexReader * reader);
 
@@ -593,6 +611,7 @@ Slice(FDFuncCase) SyntacticTreeOfFuncDef(FDLexReader * reader)
 }
 
 
+// Fonctions pour désallouer un arbre syntaxique
 void FreeFDExpression(FDExpression expr)
 {
   if (expr.type == FD_VAL_CALL) {
@@ -628,7 +647,7 @@ void FreeFuncDef(Slice(FDFuncCase) funcDef)
 }
 
 
-// Fonctions Print pour déboguer
+// Fonctions d'affichage d'arbre syntaxique, pour déboguer
 void PrintFDExpression(char const * funcDef, FDExpression expr)
 {
   switch (expr.type) {
@@ -703,26 +722,43 @@ void PrintFuncDef(char const * funcDef, Slice(FDFuncCase) funcCases)
 }
 
 
+// Un nom de variable et la valeur de la variable
 typedef struct {
   FDLexUnit ident;
   int value;
 } FDVarAssign;
 
 DeclareSlice(FDVarAssign)
+DeclareSlice(int)
 
+// Toutes les données sur un appel de fonction (utiles pour QUERY_NAME)
 typedef struct {
-  char const * funcDef;
-  Slice(FDFuncCase) funcCases;
+  FDLexUnit funcName;
+  Slice(int) args;
+  int value;
+} FDCall;
+
+// Les données utiles à l'évaluation d'un appel de fonction
+typedef struct {
+  char const * funcDef; // le texte initial, pour retrouver le texte d'une unité lexicale
+  Slice(FDFuncCase) funcCases; // l'arbre syntaxique
   FDLexUnit funcName;
   Slice(FDVarAssign) vars;
-  int * rep;
+  int * rep; // l'arbre est stocké là
+  FDCall * calls;
 } FDFuncEval;
 
+// Le résultat d'évaluation d'une expression
 typedef struct {
-  int value, index;
+  int value; // la valeur de l'expression
+  int index; // le prochain indice disponible pour stocker les données sur un appel de fonction
 } FDExprResult;
 
 FDLexUnit FindFuncNameLex(char const * funcDef, Slice(FDFuncCase) funcCases, char const * funcName)
+/*
+  Trouve l'unité lexicale correspondant à un nom de fonction donné, en
+  cherchant dans les cas de fonctions fournis.
+*/
 {
   for_slice (FDFuncCase, fc, funcCases) {
     char funcName2[LexUnitSize(fc.ident)];
@@ -737,6 +773,12 @@ FDLexUnit FindFuncNameLex(char const * funcDef, Slice(FDFuncCase) funcCases, cha
 FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, int parent);
 
 bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase)
+/*
+  Vérifie si un cas de fonction correspond à l'évaluation de fonction
+  donné. Vérifie si le nom et les arguments correspondent, et vérifie
+  notamment les gardes (comparaisons) sur les arguments. Si tout convient,
+  place dans funcEval->vars les noms des arguments.
+*/
 {
   char funcName1[LexUnitSize(funcEval->funcName)],
     funcName2[LexUnitSize(funcCase.ident)];
@@ -786,6 +828,7 @@ bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase)
 FDExprResult calls_tree_rec(FDFuncEval funcEval, int index, int parent);
 
 int IntPower(int nb, int exp)
+/* Calcule une puissance entière, par dichotomie. */
 {
   if (exp == 0) {
     return 1;
@@ -796,6 +839,12 @@ int IntPower(int nb, int exp)
 }
 
 FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, int parent)
+/*
+  Évalue une expression. Renvoie aussi le prochain indice disponible pour
+  stocker les données d'un appel. Le paramètre index est l'indice
+  disponible à l'origine. Le paramètre parent est l'indice de l'appel qui
+  cause l'évaluation de cette expression.
+*/
 {
   switch (expr.type) {
   case FD_VAL_VARIABLE: {
@@ -818,7 +867,7 @@ FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, i
     char opStr[LexUnitSize(expr.op.op)];
     GetFDLexToken(funcEval.funcDef, expr.op.op, opStr);
     int value1 = 0, value2;
-    if (expr.op.expr1->ident.end > 0) {
+    if (expr.op.expr1 != NULL) {
       FDExprResult eval = EvalExpression(funcEval, *expr.op.expr1, index, parent);
       value1 = eval.value;
       index = eval.index;
@@ -837,7 +886,7 @@ FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, i
       if (value2 == 0) {
         FatalError(GGERR_INVALID_PARAMETER);
       }
-      return (FDExprResult){ .value = value1 - value2, .index = index };
+      return (FDExprResult){ .value = value1 / value2, .index = index };
     case '%':
       if (value2 == 0) {
         FatalError(GGERR_INVALID_PARAMETER);
@@ -850,7 +899,8 @@ FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, i
   }
 
   case FD_VAL_CALL: {
-    FDFuncEval funcEval2 = { funcEval.funcDef, funcEval.funcCases, expr.call.ident, .rep = funcEval.rep };
+    FDFuncEval funcEval2 = { funcEval.funcDef, funcEval.funcCases, expr.call.ident,
+        .rep = funcEval.rep, .calls = funcEval.calls };
     funcEval2.vars = slice_new(FDVarAssign, expr.call.args.len);
     for (int argNum = 0; argNum < funcEval2.vars.len; ++argNum) {
       FDExprResult eval = EvalExpression(funcEval, expr.call.args.data[argNum], index, parent);
@@ -868,16 +918,28 @@ FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, i
 }
 
 FDExprResult calls_tree_rec(FDFuncEval funcEval, int index, int parent)
+/*
+  Évalue l'expression de l'appel, puis compte les appels et stocke (si les
+  tableaux sont alloués) les données sur l'appel en cours.
+*/
 {
   if (parent < -1) { // appel dans une comparaison pour un paramètre
     FatalError(GGERR_INVALID_PARAMETER);
   }
-  if (funcEval.rep != NULL) {
-    funcEval.rep[index] = parent;
-  }
   for_slice (FDFuncCase, fc, funcEval.funcCases) {
     if (FuncCaseMatches(&funcEval, fc)) {
-      return EvalExpression(funcEval, *fc.value, index + 1, index);
+      FDExprResult result = EvalExpression(funcEval, *fc.value, index + 1, index);
+      if (funcEval.rep != NULL) { // tableaux alloués : on stocke les données
+        funcEval.rep[index] = parent;
+        FDCall * call = &funcEval.calls[index];
+        call->funcName = funcEval.funcName;
+        call->args = slice_new(int, funcEval.vars.len);
+        for (int argNum = 0; argNum < funcEval.vars.len; ++argNum) {
+          call->args.data[argNum] = funcEval.vars.data[argNum].value;
+        }
+        call->value = result.value;
+      }
+      return result;
     }
   }
   FatalError(GGERR_INVALID_PARAMETER);
@@ -885,6 +947,11 @@ FDExprResult calls_tree_rec(FDFuncEval funcEval, int index, int parent)
 
 int calls_tree(query * Q)
 {
+  struct optim {
+    struct rep_optim * rep;
+    FDCall * calls;
+  };
+
   switch (Q->code) {
   case QUERY_INIT: {
     // on récupère l'arbre syntaxique, en passant par la décomposition lexicale
@@ -897,18 +964,52 @@ int calls_tree(query * Q)
     for (int argNum = 0; argNum < initArgs.len; ++argNum) {
       initArgs.data[argNum].value = Q->param.i[1 + argNum];
     }
-    FDFuncEval funcEval = { Q->param.s, funcCases, FindFuncNameLex(Q->param.s, funcCases, Q->param.s2), initArgs };
+    FDLexUnit firstFuncName = FindFuncNameLex(Q->param.s, funcCases, Q->param.s2);
+    FDFuncEval funcEval = { Q->param.s, funcCases, firstFuncName, initArgs };
     // on appelle la fonction récursive d'abord pour le nombre de sommets, ensuite pour le contenu
     Q->n = calls_tree_rec(funcEval, 0, -1).index;
     NEW_REP(Q, 1, rep);
     funcEval.rep = (void *)rep;
+    ALLOC(funcEval.calls, Q->n);
     calls_tree_rec(funcEval, 0, -1);
     // on désalloue
     free(initArgs.data);
     FreeFuncDef(funcCases);
+
+    INIT_OPTIM(.rep = Q->data, .calls = funcEval.calls);
     return 0;
+  }
+
+  case QUERY_NAME: {
+    struct optim * optim = Q->data;
+    FDCall call = optim->calls[Q->i];
+    char funcName[LexUnitSize(call.funcName)];
+    GetFDLexToken(Q->param.s, call.funcName, funcName);
+    int pos = sprintf(Q->name, "%s(", funcName);
+    bool first = true;
+    for_slice (int, arg, call.args) {
+      if (first) {
+        first = false;
+      } else {
+        pos += sprintf(Q->name + pos, ",");
+      }
+      pos += sprintf(Q->name + pos, "%d", arg);
+    }
+    pos += sprintf(Q->name + pos, ")=%d", call.value);
+    return 0;
+  }
+
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    free(optim->rep);
+    for (int i = 0; i < Q->n; ++i) {
+      free(optim->calls[i].args.data);
+    }
+    free(optim->calls);
+    break;
   }
   }
 
-  return graphaux_rep(Q, Q->data);
+  struct optim * optim = Q->data;
+  return graphaux_rep(Q, optim->rep);
 }
