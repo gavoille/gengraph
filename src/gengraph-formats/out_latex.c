@@ -38,11 +38,11 @@ void OutTikzInit(FILE * file, query * Q)
   fprintf(file, "\\begin{tikzpicture}[scale=10]\n");
 
   for (int i = 0; i < Q->n; ++i) {
-    if (FORMAT.label == 0) {
+    if (FORMAT.label.type == 0) {
       fprintf(file, "  \\Vertex[x=%lf, y=%lf]{%d}\n", Q->xy->pos[i].x, Q->xy->pos[i].y, i);
     } else {
       char buf[NAMEMAX * 2];
-      LatexEscape(buf, VertexName(Q, i, true));
+      LatexEscape(buf, QueryName(Q, i));
       fprintf(file, "  \\Vertex[x=%lf, y=%lf, L={%s}]{%d}\n", Q->xy->pos[i].x, Q->xy->pos[i].y, buf, i);
     }
   }

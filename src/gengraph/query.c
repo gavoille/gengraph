@@ -200,6 +200,25 @@ void QueryList(query * Q, int i)
   }
 }
 
+string QueryName(query * Q, int i)
+/*
+  Fournit le nom associé à un sommet, en fonction de Q->label. Seul le cas
+  Q->label=1 conduit à l'exécution de QUERY_NAME.
+
+  Cette fonction est susceptible d'être appelée récursivement si
+  Q->label=1.
+*/
+{
+  sprintf(Q->name, "%d", i); // par défaut name="i"
+  if (Q->label == 1) {
+    Q->i = i;
+    QueryCall(Q, NAME); // éventuellement, ne fait rien
+  } else if (Q->label == 3 && Q->xy != NULL) {
+    sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
+  }
+  return Q->name;
+}
+
 
 graph * GenQueryGraphNoInitEnd(query * Q)
 /*

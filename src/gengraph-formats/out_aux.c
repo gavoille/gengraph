@@ -120,30 +120,6 @@ void Header(FILE * file, query * Q, int flags, cstring prefix, int * d)
 }
 
 
-string VertexName(query* Q, int i, bool asLabel)
-/*
-  Routine servant plusieurs fois pour l'affichage à la volée du
-  sommet i. On renvoie le nom du sommet à afficher dans Q->name.
-  Par défaut, c'est le numéro du sommet. Dans le cas où on veut un
-  libellé (asLabel), ou au format standard, on affiche le nom donné
-  par Q->adj(Q) et QUERY_NAME, ou bien les coordonnées Q->xy->pos
-  suivant le cas (|FORMAT.label|==3).
-
-  Modifie : Q->i, Q->code, Q->name
-*/
-{
-  sprintf(Q->name, "%d", i); // par défaut name="i"
-  if (asLabel) {
-    if (abs(FORMAT.label) == 1) {
-      Q->i = i; QueryCall(Q, NAME); // éventuellement, ne fait rien
-    } else if (abs(FORMAT.label) == 3 && Q->xy != NULL) {
-      sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
-    }
-  }
-  return Q->name;
-}
-
-
 string FormatCaption(query * Q, cstring caption)
 /* Renvoie la légende formatée. La chaîne renvoyée est à désallouer. */
 {

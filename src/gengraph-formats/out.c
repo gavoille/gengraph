@@ -15,12 +15,33 @@ view_settings VIEW = { .vSize = 1., .dot = { .eLen = 1., .filter = "neato" } };
 out_info OUT = {};
 
 
+static void InitQueryLabeling(query * Q, int level)
+/*
+  Initialise le champ Q->label de la requête et de ses sous-requêtes (qui
+  existent avec les opérations), en fonction de FORMAT.label. level est le
+  niveau d'imbrication de la requête, augmenté de 1 à chaque appel
+  récursif.
+*/
+{
+  if (level < FORMAT.label.depth || FORMAT.label.type == 1) {
+    Q->label = 1;
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      InitQueryLabeling(Q->param.Q[Qnum], level + 1);
+    }
+  } else {
+    Q->label = FORMAT.label.type;
+  }
+}
+
+
 static void OutputQuery(FILE * file, query * Q)
 /*
   Effectue l'écriture du graphe de Q dans le fichier file, en appelant les
   bonnes fonctions, avec les bons arguments.
 */
 {
+  InitQueryLabeling(Q, 1);
+
   InitQuery(Q);
 
   // la plupart des cas de -vcolor requièrent que le graphe soit stocké en mémoire

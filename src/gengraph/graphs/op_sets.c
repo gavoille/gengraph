@@ -54,7 +54,7 @@ int op_union(query * Q)
           Q->L[Q->d] = subQ->L[subA];
           ++subA;
           ++Q->d;
-        } else { // prevL[prevA] == subQ->L[subA] : union
+        } else { // prevL[prevA] == subQ->L[subA] : fusion
           Q->L[Q->d] = prevL[prevA];
           ++prevA;
           ++subA;
@@ -69,12 +69,8 @@ int op_union(query * Q)
 
   case QUERY_NAME: {
     query * firstFullQ = Q->data;
-    firstFullQ->i = Q->i;
-    if (QueryCall(firstFullQ, NAME) == 0) {
-      strcpy(Q->name, firstFullQ->name);
-      return 0;
-    }
-    return 1;
+    strcpy(Q->name,  QueryName(firstFullQ, Q->i));
+    return 0;
   }
 
   case QUERY_END:
@@ -248,27 +244,18 @@ int op_union_s(query * Q)
     struct optim * optim = Q->data;
     vassoc_t * vAssoc = optim->vAssoc;
     if (vAssoc[Q->i].Qnum < 0) { // sommet fusionné
-      Q->name[0] = '\0';
+      int pos = 0;
       for (int Qnum = 0; Qnum < n; ++Qnum) {
         query * subQ = Q->param.Q[Qnum];
-        subQ->i = merges[Q->i][Qnum];
-        if (subQ->i >= 0) {
-          if (QueryCall(subQ, NAME) == 0) {
-            sprintf(Q->name + strlen(Q->name), Q->name[0] == '\0' ? "%s" : ",%s", subQ->name);
-          } else {
-            sprintf(Q->name + strlen(Q->name), Q->name[0] == '\0' ? "%d" : ",%d", subQ->i);
-          }
+        int i = merges[Q->i][Qnum];
+        if (i >= 0) {
+          pos += sprintf(Q->name + pos, pos == 0 ? "%s" : ",%s", QueryName(subQ, i));
         }
       }
-      return Q->name[0] != '\0' ? 0 : 1;
+      return pos > 0 ? 0 : 1;
     } else { // sommet fusionné
       query * subQ = Q->param.Q[vAssoc[Q->i].Qnum];
-      subQ->i = vAssoc[Q->i].i;
-      if (QueryCall(subQ, NAME) == 0) {
-        strcpy(Q->name, subQ->name);
-      } else {
-        sprintf(Q->name, "%d", subQ->i);
-      }
+      strcpy(Q->name, QueryName(subQ, vAssoc[Q->i].i));
     }
     return 0;
   }

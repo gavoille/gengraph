@@ -61,12 +61,8 @@ static int VertexAssocAux(query * Q)
 
   case QUERY_NAME: {
     int * vAssoc = Q->data;
-    subQ->i = vAssoc[Q->i];
-    if (QueryCall(subQ, NAME) == 0) {
-      strcpy(Q->name, subQ->name);
-      return 0;
-    }
-    return 1;
+    strcpy(Q->name, QueryName(subQ, vAssoc[Q->i]));
+    return 0;
   }
 
   case QUERY_END: {

@@ -1,6 +1,5 @@
 #include "common.h"
 #include "../util/misc.h"
-#include "../util/query.h"
 #include "../algos/algos.h"
 #include "../algos/exploration.h"
 
@@ -57,8 +56,11 @@ int op_accessible(query * Q)
     break;
   }
 
-  case QUERY_NAME:
-    return NameOrNumber(Q->name, subQ, ((struct optim *)Q->data)->vMap[Q->i]);
+  case QUERY_NAME: {
+    struct optim * optim = Q->data;
+    strcpy(Q->name, QueryName(subQ, optim->vMap[Q->i]));
+    return 0;
+  }
 
   case QUERY_END:
     free(((struct optim *)Q->data)->vMap);
@@ -136,7 +138,8 @@ int op_maincc(query * Q)
 
   case QUERY_NAME: {
     struct optim * optim = Q->data;
-    return NameOrNumber(Q->name, subQ, optim->vMap[Q->i]);
+    strcpy(Q->name, QueryName(subQ, optim->vMap[Q->i]));
+    return 0;
   }
 
   case QUERY_END: {

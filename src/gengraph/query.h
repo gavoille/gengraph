@@ -18,10 +18,11 @@ typedef int adjacency_t(query * Q);
 
 /* Paramètres et données d'une requête de la pile de requêtes. */
 struct query {
-  // éléments principaux pour les générateurs
+  // utilisé par les générateurs
   adjacency_t * adj; // fonction d'adjacence
   int genMode; // une valeur GENMODE_*
   bool loop; // si les boucles sont prises
+  int label; // le mode d'étiquetage : 1=QUERY_NAME, 2=numéros, 3=positions
 
   // informations accessoires, pour l'interface
   cstring gName; // nom du graphe donné sur la ligne de commande
@@ -129,6 +130,7 @@ void InitQuery(query * Q);
 bool QueryEdge(query * Q, query_edge_data * data);
 void QueryEdgeReinit(query_edge_data * data);
 void QueryList(query * Q, int i);
+string QueryName(query * Q, int i);
 
 graph * GenQueryGraphNoInitEnd(query * Q);
 graph * GenQueryGraph(query * Q);

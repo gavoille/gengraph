@@ -555,7 +555,7 @@ HISTORIQUE
       • Nouvelles opérations : [[``-op accessible``]], [[``-op apex``]],
         [[``-op cc+``]], [[``-op del-e``]], [[``-op del-v``]], [[``-op
         half``]], [[``-op line-graph``]], [[``-op line-graph-root``]],
-        [[``-op maincc``]], [[``-op not``]], [[``-op not-wl``]], [[``-op
+        [[``-op maincc``]], [[``-op not``]], ``-op not-wl``, [[``-op
         star``]], [[``-op transpose``]], [[``-op union``]], [[``-op
         union-d``]] et [[``-op union-de``]].
 
@@ -634,8 +634,8 @@ HISTORIQUE
       • La complétion pour Bash est disponible.
 
    v6.1, octobre 2024 :
-      • Nouveaux graphes : ''half-graph'', ''mikado'', ''random-wl'',
-        ''clique-wl'', ''tournament''.
+      • Nouveaux graphes : ''half-graph'', ''mikado'', ``random-wl``,
+        ``clique-wl``, ''tournament''.
       • Nouvelle variante pour ''tree_part'' : ``-variant 2``.
       • Chaque requête a maintenant son propre générateur de nombres
         aléatoires, de sorte à rendre la génération aléatoire plus stable
@@ -679,4 +679,6 @@ HISTORIQUE
       • Suppression du cas non planaire pour ''gabriel'' (points
         co-cycliques et diamétralement opposés créant des cliques).
       • Restauration de [[``-[no]loop``]] et suppression de
-        [[``-op not-wl``]] ainsi que des deux graphes basés dessus.
+        ``-op not-wl`` ainsi que des deux graphes basés dessus.
+      • Ajout de la possibilité de spécifier une profondeur à
+        [[``-label``]].

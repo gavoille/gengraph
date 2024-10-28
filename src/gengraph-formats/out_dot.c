@@ -16,7 +16,7 @@
 static double PosAspect(query const * Q)
 /*
   Donne le coefficient par lequel les positions xy->pos vont
-  être multipliées pour le format dot pour permettre une taille de
+  être multipliées pour le format DOT pour permettre une taille de
   sommets raisonnable par rapport à la longueur des arêtes. On tient
   compte de Q->n et de Q->xy->bbox.
 */
@@ -25,12 +25,14 @@ static double PosAspect(query const * Q)
   if (Q->xy != NULL && Q->xy->customBox) {
     w /= min(Q->xy->bbox.xMax - Q->xy->bbox.xMin, Q->xy->bbox.yMax - Q->xy->bbox.yMin);
   }
-  if (FORMAT.label > 0) w *= 3; // augmente l'aspect si besoin des labels
+  if (FORMAT.label.type != 0 && !FORMAT.label.near) {
+    w *= 3; // augmente l'aspect si besoin des labels
+  }
   return w;
 }
 
 
-static struct pipe_info { // pour réinitialiser la sortie standard après mise en place de tube
+static struct pipe_info { // informations sur le tube mis en place
   pid_t childPid;
   cstring program;
 } pipeInfo;
@@ -39,8 +41,8 @@ static FILE * PipeDot(FILE * file)
 /*
   Redirige la sortie vers dot pour l'option "-format dot-<type>".
   Utilise la commande : dot.
-  Renvoie le numéro d'un descripteur de fichier qui est une copie de
-  l'ancienne sortie standard, pour que celle-ci puisse être restaurée.
+
+  Renvoie le nouveau pointeur de fichier dans lequel il faut écrire.
 */
 {
   fflush(stdout);
@@ -51,7 +53,9 @@ static FILE * PipeDot(FILE * file)
     FatalError(GGERR_CANNOT_FORK_PROCESS, "dot");
   } else if (childPid > 0) {
     // processus père
-    fclose(file);
+    if (file != stdout) {
+      fclose(file);
+    }
     file = fdopen(pipeFd[1], "wb");
     close(pipeFd[0]);
     pipeInfo = (struct pipe_info){ childPid, "dot" };
@@ -160,7 +164,7 @@ FILE * OutDotInit(FILE * file, query * Q)
     }
   }
   fprintf(file, "\tnode [");
-  if(FORMAT.label<=0) fprintf(file, "label=\"\", shape=point, "); // sans label centré
+  if(FORMAT.label.type==0||FORMAT.label.near) fprintf(file, "label=\"\", shape=point, "); // sans label centré
   fprintf(file, "height=%.2lf, width=%.2lf];\n",OUT.vSize,OUT.vSize);
   if(strcmp(VIEW.dot.filter,"neato")==0) fprintf(file, "\tedge [len=%.2lf];\n",VIEW.dot.eLen);
   if(VIEW.dot.dirtype) fprintf(file, "\tedge [dir=%s];\n",VIEW.dot.dirtype);
@@ -175,17 +179,16 @@ void OutDotEnd(FILE * file, query * Q, int * d)
 {
   if(!COLOR.list){ // court-circuite l'affichage du graphe si "-vcolor list"
     bool const usePos = Q->xy != NULL && !VIEW.noPos;
-    if(usePos || FORMAT.label!=0){ // affiche les labels des sommets
+    if(usePos || FORMAT.label.type!=0){ // affiche les labels des sommets
       // NB: si Q->xy!=NULL, alors Q->xy->pos existe forcément
       double w=PosAspect(Q);
       fprintf(file, "\n");
-      bool useName = abs(FORMAT.label) == 1 || (abs(FORMAT.label) == 3 && Q->xy != NULL);
       for(int x=0;x<Q->n;x++){
         fprintf(file, "\t%d [",x);
         if(usePos) fprintf(file, "pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
-        if(usePos && FORMAT.label!=0) fprintf(file, ", ");
-        if(FORMAT.label!=0){
-          fprintf(file, "%slabel=\"%s\"", (FORMAT.label<0)? "x": "", useName? VertexName(Q,x,true) : "\\N");
+        if(usePos && FORMAT.label.type!=0) fprintf(file, ", ");
+        if(FORMAT.label.type!=0){
+          fprintf(file, "%slabel=\"%s\"", (FORMAT.label.near)? "x": "", QueryName(Q,x));
         }
         fprintf(file, "];\n");
       }

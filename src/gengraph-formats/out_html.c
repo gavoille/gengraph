@@ -58,7 +58,7 @@ void OutHtmlEnd(FILE * file, query * Q, int * d)
   }
   color_data colData=GetColorData(Q,d);
   for(int u=0;u<Q->n;u++){
-    fprintf(file, "  { id: %d, %s: \"%s\"",u,FORMAT.label!=0?"label":"title",VertexName(Q,u,true));
+    fprintf(file, "  { id: %d, %s: \"%s\"",u,FORMAT.label.type!=0?"label":"title",QueryName(Q,u));
     if(colData.nb>0){
       color c=colData.colors[colData.vColIndices[u]];
       fprintf(file, ", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
@@ -97,11 +97,11 @@ void OutHtmlEnd(FILE * file, query * Q, int * d)
   fprintf(file, "  manipulation: { enabled: true },\n"); // pour l'edition
   fprintf(file, "  layout: { randomSeed: %u },\n",(unsigned)RAND()); // pour un dessin dépendant de la seed de gengraph
   fprintf(file, "  nodes: {\n");
-  fprintf(file, "    shape: '%s',\n",(FORMAT.label>0)?"ellipse":"dot");
+  fprintf(file, "    shape: '%s',\n",(FORMAT.label.type==0||FORMAT.label.near)?"dot":"ellipse");
   fprintf(file, "    size: %lf,\n",OUT.vSize); // n'a aucun effet s'il y a des libellés
-  if(FORMAT.label>0) fprintf(file, "    font: { size: %lf },\n",OUT.vSize);
+  if(FORMAT.label.type!=0 && !FORMAT.label.near) fprintf(file, "    font: { size: %lf },\n",OUT.vSize);
   fprintf(file, "    color: {\n");
-  fprintf(file, "      border: 'black', background: '%s',\n",(FORMAT.label>0)?"#dddddd":"black");
+  fprintf(file, "      border: 'black', background: '%s',\n",(FORMAT.label.type!=0 && !FORMAT.label.near)?"#dddddd":"black");
   fprintf(file, "      highlight: { border: 'red', background: '#ff7f7f' },\n");
   fprintf(file, "      hover: { border: 'blue', background: 'lightblue' }\n");
   fprintf(file, "    }\n");

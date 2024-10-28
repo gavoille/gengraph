@@ -1,7 +1,6 @@
 #include "common.h"
 #include "../util/misc.h"
 #include "../util/sort.h"
-#include "../util/query.h"
 
 
 int op_star(query * Q)
@@ -95,14 +94,13 @@ int op_star(query * Q)
 
   case QUERY_NAME:
     if (Q->i < subQ->n) {
-      return NameOrNumber(Q->name, subQ, Q->i);
+      strcpy(Q->name, QueryName(subQ, Q->i));
     } else {
-      int * parents = Q->data,
-        parent = n <= 0 ? (Q->i - subQ->n) / -n : parents[Q->i - subQ->n];
-      NameOrNumber(subQ->name, subQ, parent);
-      sprintf(Q->name, "+%s", subQ->name);
-      return 0;
+      struct optim * optim = Q->data;
+      int parent = n <= 0 ? (Q->i - subQ->n) / -n : optim->parents[Q->i - subQ->n];
+      sprintf(Q->name, "+%s", QueryName(subQ, parent));
     }
+    return 0;
 
   case QUERY_END:
     if (n > 0) {
@@ -174,11 +172,11 @@ int op_apex(query * Q)
 
   case QUERY_NAME:
     if (Q->i < subQ->n) {
-      return NameOrNumber(Q->name, subQ, Q->i);
+      strcpy(Q->name, QueryName(subQ, Q->i));
     } else {
       sprintf(Q->name, "+%d", Q->i - subQ->n);
-      return 0;
     }
+    return 0;
 
   case QUERY_END:
     return opaux(Q);
@@ -216,8 +214,7 @@ int op_blowup(query * Q)
     return 0;
 
   case QUERY_NAME:
-    NameOrNumber(Q->name, subQ, Q->i / r);
-    sprintf(Q->name + strlen(Q->name), ".%i", Q->i % r);
+    sprintf(Q->name, "%s.%i", QueryName(subQ, Q->i / r), Q->i % r);
     return 0;
 
   case QUERY_END:

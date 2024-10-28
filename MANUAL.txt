@@ -1794,23 +1794,23 @@ OPTIONS
          La valeur par défaut est 12.
 
 ....  ``-header``
+....  ``-noheader``
 
-         Joint d'un préambule l'affichage de graphe et les résultats de
-         [[``-check``]]. Ce préambule donne certaines informations sur le
-         graphe, sous forme de commentaire à la C++ (``//``). Par défaut
-         aucun préambule n'est affiché. Les informations affichées sont :
+         Active ou désactive l'affichage d'un préambule joint au graphe et
+         aux résultats de [[``-check``]]. Ce préambule donne certaines
+         informations sur le graphe, sous forme de commentaire à la C++
+         (``//``). Par défaut aucun préambule n'est affiché. Les
+         informations affichées sont :
          • l'heure, la date et la graine du générateur d'aléatoire ;
          • la ligne de commande qui a produit la génération du graphe ;
          • le nombre de sommets, d'arêtes, les degrés maximum et minimum.
 
-         Pour les formats simple et DOT, le nombre d'arêtes (et les
-         degrés min et max) n'est pas déterminé avant l'affichage du
-         graphe. Pour cette raison, ces nombres ne sont affichés qu'après
-         le graphe.
+         Avec la plupart des formats, le nombre d'arêtes (et les degrés
+         min et max) n'est pas déterminé avant l'affichage du graphe. Pour
+         cette raison, ces nombres ne sont affichés qu'après le graphe.
 
-         Pour n'avoir que le préambule, utiliser ``-header``
-         avec l'option ``[[-format]] no``. Voir aussi [[``-check
-         info``]].
+         Pour n'avoir que le préambule, utiliser ``-header`` avec l'option
+         ``[[-format]] no``. Voir aussi [[``-check info``]].
 
 ....  ``-caption <titre>``
 
@@ -1822,25 +1822,27 @@ OPTIONS
               gengraph ''gabriel'' 30 **-caption "Exemple 2"** -visu
               gengraph ''gabriel'' 30 **-caption "graph with seed=%SEED%"** -visu
 
-....  ``-label <b>``
+....  ``-label <b>[,<d>]``
 
-         Active (b≠0) ou désactive (b=0, valeur par défaut)
-         l'affichage du nom des sommets pour les formats simple et
-         DOT. Les valeurs possibles de l'entier ``b`` doivent être
-         dans [-3,3]. Le signe de ``b`` ne détermine que la position
-         des étiquettes dans les formats graphiques : au centre si
-         b>0, à côté du sommet sinon.
+         Active (``b``≠0) ou désactive (``b``=0, valeur par défaut)
+         l'affichage du nom des sommets. Dans les formats textuels, les
+         numéros de sommet sont remplacés par le nom tel que décrit
+         ci-dessous.
 
-         • Si |b|=1, les noms seront déterminés par le graphe. Par exemple,
-           pour un ''hypercube'', ce sont des mots binaires. Les graphes
-           ne donnant pas de noms à leurs sommets utilisent simplement
-           les entiers de [0,n[ où n est le nombre de sommets du graphe
-           généré.
-         • Si |b|=2, les noms seront sous forme d'entiers de [0,n[. C'est
-           identique à b=0.
-         • Si |b|=3, les noms seront les coordonnées des points
+         Les valeurs possibles de l'entier ``b`` sont dans [-3,3]. Le
+         signe de ``b`` ne détermine que la position des étiquettes dans
+         les formats graphiques : au centre si ``b``>0, à côté du sommet
+         sinon.
+
+         • Si |``b``|=1, les noms seront déterminés par le graphe. Par
+           exemple, pour un ''hypercube'', ce sont des mots binaires. Si
+           le graphe ne donne pas de nom à ses sommets, l'effet est
+           identique à |``b``|=2.
+         • Si |``b``|=2, les noms seront sous forme d'entiers de [0,n[.
+           Avec les formats textuels, c'est identique à ``b``=0.
+         • Si |``b``|=3, les noms seront les coordonnées des points
            lorsqu'elles existent (voir [[``-xy``]]) ; sinon, l'effet est
-           identique à |b|=2.
+           identique à |``b``|=2.
 
          Ex : gengraph ''petersen'' **-label 1** [[-width]] 1
               gengraph ''petersen'' **-label 1** [[-format]] dot | grep label
@@ -1852,6 +1854,17 @@ OPTIONS
          elle impose à celui-ci une taille minimale. On doit alors
          généralement utiliser [[``-view vsize``]] pour voir les
          différences de taille mises en place par [[``-vsize``]].
+
+         Le paramètre ``d`` peut devenir utile lors de l'usage
+         d'opérations : il détermine à quelle profondeur s'applique le
+         type de nom choisi. Cette notion vient du fait que les opérations
+         demandent généralement à leurs graphes opérandes les noms de
+         leurs sommets pour générer leurs propres noms. Si |``b``|=1, cela
+         implique une profondeur infinie. Si |``b``|=2 ou 3, alors par
+         défaut ``d``=1.
+
+         Ex : gengraph ''mesh'' 5 2 ''path'' 5 [[-op union-s]] 5 0 9 4 . **label 2,2** -visu
+              gengraph ''hypercube'' 3 [[-op star]] 3 **-label -2,2** -visu
 
 ....  ``-prop <propriété>``
 

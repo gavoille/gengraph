@@ -13,13 +13,34 @@ bool ParseOutputSettingsOptions(void)
   } CASE_ARG("-width") {
     NextArg("m", "%d", &FORMAT.width); FORMAT.width = max(0, FORMAT.width);
   } CASE_ARG("-label") {
-    NextArg("b", "%d", &FORMAT.label);
+    cstring arg = NextArg("b");
+    int b, d, pos = -1;
+    sscanf(arg, "%d,%d %n", &b, &d, &pos);
+    if (pos == strlen(arg)) {
+      if (b == 0 || d < 1) {
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "b,d", arg);
+      }
+    } else {
+      sscanf(arg, "%d %n", &b, &pos);
+      if (pos != strlen(arg)) {
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "b", arg);
+      }
+      d = 1;
+    }
+    FORMAT.label.type = abs(b);
+    FORMAT.label.depth = d;
+    FORMAT.label.near = b < 0;
   } CASE_ARG("-header") {
     FORMAT.header = true;
+  } CASE_ARG("-noheader") {
+    FORMAT.header = false;
   } CASE_ARG("-vsize") {
     FORMAT.vSize = 1;
   } CASE_ARG("-caption") {
     VIEW.caption = NextArg("titre");
+    if (VIEW.caption[0] == '\0') {
+      VIEW.caption = NULL;
+    }
 
   } CASE_ARG("-vcolor") {
     NextArg("mode");

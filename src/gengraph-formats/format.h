@@ -33,7 +33,10 @@ typedef struct {
 typedef struct {
   int format;  // type de la sortie défini par -format
   int vertex0; // voisinage du sommet à afficher pour -format vertex
-  int label;   // -label : affichage des labels des sommets
+  struct {     // -label : affichage des labels des sommets
+    int type, depth;
+    bool near;   // si à côté plutôt que dedans
+  } label;
   bool header; // -header
   int width;   // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne
   int vSize;   // code pour la taille des sommets (actuellement, soit 0 soit 1) : -vsize

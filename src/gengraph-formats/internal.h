@@ -35,7 +35,6 @@ graph_or_group_t String2Group(cstring str, int flags);
 
 int * CountDegs(query * Q);
 struct deg_info ComputeDegInfo(int n, int * d);
-string VertexName(query * Q, int i, bool asLabel);
 string FormatCaption(query * Q, cstring caption);
 
 int * OutEdgesFast(FILE * file, query * Q);

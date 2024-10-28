@@ -143,12 +143,12 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
     int pos = -1;
     sprintf(format, "%s %%n", toScan.format);
     int nbRead = sscanf(ARGS.cur, format, toScan.ptr, &pos);
-    if (nbRead < 1 || pos < strlen(ARGS.cur)) {
+    if (nbRead < 1 || pos != strlen(ARGS.cur)) {
       if (strchr(ARGS.cur, '/') && strcmp(toScan.format, "%lf") == 0) {
         // traite les fractions
         double nb1, nb2;
         nbRead = sscanf(ARGS.cur, "%lf / %lf %n", &nb1, &nb2, &pos);
-        if (nbRead < 2 || pos < strlen(ARGS.cur)) {
+        if (nbRead < 2 || pos != strlen(ARGS.cur)) {
           FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, desc, ARGS.cur);
         }
         memcpy(toScan.ptr, (double[]){ nb1 / nb2 }, sizeof(double));

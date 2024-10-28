@@ -140,12 +140,8 @@ int opaux_unary_samev(query * Q)
     RET_a(QueryAdj(subQ, Q->i, Q->j));
 
   case QUERY_NAME:
-    subQ->i = Q->i;
-    if (QueryCall(subQ, NAME) == 0) {
-      strcpy(Q->name, subQ->name);
-      return 0;
-    }
-    break;
+    strcpy(Q->name, QueryName(subQ, Q->i));
+    return 0;
 
   case QUERY_REINIT:
   case QUERY_END:

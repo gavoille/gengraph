@@ -5,6 +5,21 @@
 #include <gengraph/algos/algos.h>
 
 
+static cstring VertexName(query * Q, int i, bool asLabel)
+/*
+  Renvoie le nom d'un sommet, enregistré dans Q->name. Dans le cas d'un
+  libellé (asLabel), ce nom est celui retourné par QueryName(). Sinon,
+  c'est simplement le numéro du sommet.
+*/
+{
+  if (asLabel) {
+    QueryName(Q, i);
+  } else {
+    sprintf(Q->name, "%d", i);
+  }
+  return Q->name;
+}
+
 static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
 /*
   Écrit l'adjacence i-j ou i->j dans file, pour les formats simple et dot.
@@ -189,9 +204,9 @@ int * OutList(FILE * file, query * Q)
     for (int i = 0; i < Q->n; ++i) {
       QueryList(Q, i);
       if (FORMAT.vertex0 < 0 || i == FORMAT.vertex0) {
-        fprintf(file, "%s:", VertexName(Q, i, true));
+        fprintf(file, "%s:", QueryName(Q, i));
         for (int a = 0; a < Q->d; ++a) {
-          fprintf(file, " %s", VertexName(Q, Q->L[a], true));
+          fprintf(file, " %s", QueryName(Q, Q->L[a]));
         }
         fprintf(file, "\n");
       }
@@ -208,10 +223,10 @@ int * OutList(FILE * file, query * Q)
   } else { // mode normal
     for (int i = 0; i < Q->n; ++i) {
       bool show = FORMAT.vertex0 < 0 || i == FORMAT.vertex0;
-      if (show) fprintf(file, "%s:", VertexName(Q, i, true));
+      if (show) fprintf(file, "%s:", QueryName(Q, i));
       for (int j = 0; j < Q->n; ++j) {
         if (QueryAdjOrdered(Q, i, j)) {
-          if (show) fprintf(file, " %s", VertexName(Q, j, true));
+          if (show) fprintf(file, " %s", QueryName(Q, j));
           ++d[i];
           ++d[j];
         }
