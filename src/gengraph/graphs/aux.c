@@ -87,9 +87,12 @@ int graphxyaux(query * Q)
 
 
 static void TransferPropertiesToSubQ(query * Q, query * subQ)
+/*
+  Transfère à une sous-requête certaines propriétés, appliquant un
+  standard.
+*/
 {
   subQ->directed = Q->directed;
-  subQ->genMode = Q->genMode;
 }
 
 int opaux(query * Q)

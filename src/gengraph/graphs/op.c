@@ -2,21 +2,13 @@
 #include "../util/sort.h"
 
 
-int op_not_wl(query * Q)
+int op_not(query * Q)
 {
   if (Q->code == QUERY_ADJ) {
     opaux_unary_samev(Q);
     RET_a(!Q->a);
   }
   return opaux_unary_samev(Q);
-}
-
-int op_not(query * Q)
-{
-  if (Q->code == QUERY_ADJ && Q->i == Q->j) {
-    RET_a(false);
-  }
-  return op_not_wl(Q);
 }
 
 

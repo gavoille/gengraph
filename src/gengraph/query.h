@@ -18,9 +18,10 @@ typedef int adjacency_t(query * Q);
 
 /* Paramètres et données d'une requête de la pile de requêtes. */
 struct query {
-  // éléments principaux pour le générateur
+  // éléments principaux pour les générateurs
   adjacency_t * adj; // fonction d'adjacence
   int genMode; // une valeur GENMODE_*
+  bool loop; // si les boucles sont prises
 
   // informations accessoires, pour l'interface
   cstring gName; // nom du graphe donné sur la ligne de commande
@@ -49,7 +50,7 @@ struct query {
 
   // pour un appel particulier
   int code; // code QUERY_* correspondant à l'énumération ci-dessous
-  int i, j; // paire/couple de sommets interrogé
+  int i, j; // paire/couple de sommets interrogé, ou retourné (QUERY_EDGE)
 
   // données remises par les fonctions d'adjacence
   int error; // code d'erreur, 0 si tout est ok, >0 sinon
@@ -103,7 +104,11 @@ inline bool QueryAdj(query * Q, int i, int j)
 {
   Q->code = QUERY_ADJ;
   Q->i = i, Q->j = j;
-  Q->adj(Q);
+  if (!Q->loop && i == j) {
+    Q->a = false;
+  } else {
+    Q->adj(Q);
+  }
   return Q->a;
 }
 

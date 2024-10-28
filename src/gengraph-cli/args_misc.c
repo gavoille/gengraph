@@ -152,9 +152,13 @@ bool ParseQueryMiscOptions(query * Q)
   } CASE_ARG("-variant") {
     NextArg("v", "%d", &Q->variant);
   } CASE_ARG("-directed") {
-    Q->directed = true;
+    Q->directed = Q->loop = true;
   } CASE_ARG("-undirected") {
-    Q->directed = false;
+    Q->directed = Q->loop = false;
+  } CASE_ARG("-loop") {
+    Q->loop = true;
+  } CASE_ARG("-noloop") {
+    Q->loop = false;
 
   // Paramétrage géométrique
   } CASE_ARG("-norm") {

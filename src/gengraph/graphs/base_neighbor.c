@@ -8,7 +8,6 @@ int rng(query* Q)
 */
 {
   if(Q->code==QUERY_ADJ){
-    if(Q->i==Q->j) RET_a(false);
     int const n=Q->param.i[0];
     double const r=dist_ij(Q); // !!! pas forcément symétrique en i,j
     int const i=Q->i; // sauvegarde Q->i et Q->j

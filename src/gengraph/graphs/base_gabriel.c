@@ -21,8 +21,6 @@ int gabriel(query* Q)
 */
 {
   if(Q->code==QUERY_ADJ){
-    if(Q->i==Q->j) RET_a(false);
-
     int const n=Q->param.i[0];
     point const * pos=Q->xy->pos;
     point const pu=pos[Q->i],pv=pos[Q->j];

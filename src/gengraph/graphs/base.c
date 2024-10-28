@@ -439,7 +439,7 @@ int barbell(query* Q)
     RET_n(n1+n2+p-1);
 
   case QUERY_ADJ:
-    if(Q->i==Q->j || (Q->directed && Q->i>Q->j)) RET_a(false);
+    if(Q->directed && Q->i>=Q->j) RET_a(false);
     if(Q->j<n1){
       if(Q->param.i[0]<0) RET_a((Q->j==Q->i+1)||((Q->i==0)&&(Q->j==n1-1))); // cycle 1
       RET_a(true); // clique 1

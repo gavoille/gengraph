@@ -37,7 +37,9 @@ typedef struct {
   int nbFloats; double * dParams; // valeurs fixes fournies par « D_PARAMS(1.2, 3.4, ...) » pour Q->param.d
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
-  bool directed, not, pos;
+  bool directed;
+  int loop;
+  bool not, pos;
   int xyType;
   bool isGroup;
 } GraphConfig;
@@ -146,7 +148,10 @@ static query * PutGraphConfig(GraphConfig conf)
   }
 
   if (conf.directed) {
-    Q->directed = true;
+    Q->directed = Q->loop = true;
+  }
+  if (conf.loop != 0) {
+    Q->loop = conf.loop > 0;
   }
   Q->isGroup = conf.isGroup;
 
@@ -493,10 +498,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("star"), rpartite, (I_PARAMS(2, 1), I_USER("n"), 2))
   GRAPH_CONFIG(("bipartite"), rpartite, (I_PARAMS(2), I_USER("p", "q"), 1))
   GRAPH_CONFIG(("clique", "complete"), ring, (I_PARAMS(0), I_USER("n"), .not = true))
-  GRAPH_CONFIG(("clique-wl", "complete-wl"), ring, (I_PARAMS(0), I_USER("n")), {
-      Q = PutGraphConfig(&op_not_wl, QUERIES(Q));
-    })
-  GRAPH_CONFIG(("tournament"), ring, (I_PARAMS(0), I_USER("n"), .directed = true, .not = true), {
+  GRAPH_CONFIG(("tournament"), ring, (I_PARAMS(0), I_USER("n"), .directed = true, .loop = -1, .not = true), {
       Q = PutGraphConfig(&op_half, QUERIES(Q), .directed = true);
     })
   GRAPH_CONFIG(("cycle"), ring, (I_PARAMS(1, 1), I_USER("n")))
@@ -508,12 +510,6 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("random"), ring, (I_PARAMS(0), I_USER("n"), .not = true), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
-      Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));
-    })
-  GRAPH_CONFIG(("random-wl"), ring, (I_PARAMS(0), I_USER("n")), {
-      double p; NextArg("p", "%lf", &p);
-      CheckProba(p);
-      Q = PutGraphConfig(&op_not_wl, QUERIES(Q));
       Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));
     })
   GRAPH_CONFIG(("cylinder"), grid, (I_PARAMS(2), I_USER("p", "q"), 1), {
@@ -726,8 +722,7 @@ query * ParseOperationArgs(void)
 
   // Opérations
   GRAPH_CONFIG(("not"), op_not, (.nbQueries = 1))
-  GRAPH_CONFIG(("not-wl"), op_not_wl, (.nbQueries = 1))
-  GRAPH_CONFIG(("loop"), op_loop, (.nbQueries = 1))
+  GRAPH_CONFIG(("loop"), op_loop, (.nbQueries = 1, .loop = 1))
   GRAPH_CONFIG(("noloop"), op_noloop, (.nbQueries = 1))
   GRAPH_CONFIG(("del-e"), op_del_e, (.nbQueries = 1, D_PARAMS(0.)), {
       NextArg("p", "%lf", &Q->param.d[0]);

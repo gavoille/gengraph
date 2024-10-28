@@ -131,7 +131,7 @@ bool QueryEdge(query * Q, query_edge_data * data)
         }
       }
       ++data->i;
-      data->j = -1;
+      data->j = Q->directed ? -1 : data->i - 1;
     } while (data->i < Q->n);
     return false;
 

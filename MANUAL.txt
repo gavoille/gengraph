@@ -1,4 +1,4 @@
-GenGraph v6.2 (décembre 2024) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.2 (novembre 2024) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 
@@ -374,6 +374,20 @@ OPTIONS
 
          Ex : gengraph ''clique'' 5 **-directed**
               gengraph ''cycle'' 5 **-directed**
+
+....  ``-loop``
+....  ``-noloop``
+
+         Autorise ou interdit les boucles lors de la génération du graphe
+         en mode normal (non [[``-fast``]]). Elles sont par défaut
+         autorisées avec les graphes orientés et interdites avec les
+         graphes non orientés ; l'utilisation de [[``-[un]directed``]]
+         écrase la configuration mise en place par ``-[no]loop``.
+
+         L'existence de ces options vient du fait qu'en mode normal, des
+         comparaisons sont souvent effectuées sans prendre en compte le
+         cas i=j, ouvrant la porte à de nombreuses boucles inattendues si
+         elles n'étaient pas désactivées par défaut.
 
 ....  ``-fast``
 
@@ -957,15 +971,7 @@ OPTIONS
 
 ....     ``-op not``
 
-            Calcule le complémentaire simple (c-à-d sans boucles).
-
-....     ``-op not-wl``
-
-            Calcule le complémentaire autorisant les boucles. En
-            particulier, si le graphe absorbé n'a aucune boucle, chaque
-            sommet du graphe en aura une.
-
-            « wl » dans le nom signifie « with loops ».
+            Calcule le complémentaire.
 
 ....     ``-op loop``
 
@@ -4435,12 +4441,7 @@ GRAPHES
          Graphe complet à n sommets K_{n}, c'est-à-dire dont tous les
          sommets sont universels, connectés deux à deux.
 
-....  ''clique-wl n (= ring n . -op not-wl)''
-....  ''complete-wl n (= ring n . -op not-wl)''
-
-         Graphe complet à n sommets K_{n}, avec boucles.
-
-....  ''tournament n (= ring n . -op not-wl -op half -directed)''
+....  ''tournament n (= ring n . -op not -op half -directed -noloop)''
 
          Tournoi : graphe complet orienté à n sommets.
 
@@ -4592,11 +4593,7 @@ GRAPHES
 ....  ''random n p (= ring n . -op not -op del-e 1-p)''
 
          Graphe aléatoire à n sommets et dont la probabilité d'avoir une
-         arête entre chaque paire de sommets ``i-j`` avec i≠j est p.
-
-....  ''random-wl n p (= ring n . -op not-wl -op del-e 1-p)''
-
-         Comme ''random'', en autorisant les boucles.
+         arête entre chaque paire de sommets ``i-j`` est p.
 
 ....  ''netgraph (= sierpinski 2 3 -op not)''
 

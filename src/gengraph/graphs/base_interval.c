@@ -32,7 +32,6 @@ int interval(query* Q)
   }
 
   case QUERY_ADJ:{
-    if(Q->i==Q->j) RET_a(false);
     interval_t *I=Q->data;
     RET_a(
       ((I[Q->i].a<=I[Q->j].a)&&(I[Q->j].a<=I[Q->i].b)) ||
@@ -59,7 +58,6 @@ int circle(query* Q)
 */
 {
   if(Q->code==QUERY_ADJ){
-    if(Q->i==Q->j) RET_a(false);
     interval_t *I=Q->data;
     RET_a(
       ((I[Q->i].a<=I[Q->j].a)&&(I[Q->j].b<=I[Q->i].b)) ||
