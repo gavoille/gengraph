@@ -365,6 +365,9 @@ Slice(FDLexUnit) LexifyFuncDef(char const * funcDef)
       } else if (strchr("+-*/%^", funcDef[pos]) != NULL) {
         dynarr_push(&result, (FDLexUnit){ FD_LEX_OP, pos, pos + 1 });
         ++pos;
+      } else if (has_prefix(funcDef + pos, "<=") || has_prefix(funcDef + pos, ">=")) {
+        dynarr_push(&result, (FDLexUnit){ FD_LEX_COMPAR, pos, pos + 2 });
+        pos += 2;
       } else if (strchr("=<>", funcDef[pos]) != NULL) {
         dynarr_push(&result, (FDLexUnit){ FD_LEX_COMPAR, pos, pos + 1 });
         ++pos;
@@ -442,7 +445,8 @@ typedef struct FDExpression {
 // Cas de fonction obtenu par l'analyseur syntaxique
 typedef struct {
   FDLexUnit ident;
-  Slice(FDExpression) args;
+  Slice(FDExpression) params;
+  Slice(FDExpression) guards;
   FDExpression * value;
 } FDFuncCase;
 
@@ -458,7 +462,7 @@ DeclareSlice(FDFuncCase)
 
 static FDExpression * SyntacticTreeOfExpression(FDLexReader * reader);
 
-static FDExpression SyntacticTreeOfOneLeftArg(FDLexReader * reader)
+static FDExpression SyntacticTreeOfOneParam(FDLexReader * reader)
 {
   FDExpression result = {};
   FDLexUnit unit = ReadFDLex(reader);
@@ -467,25 +471,12 @@ static FDExpression SyntacticTreeOfOneLeftArg(FDLexReader * reader)
     GetFDLexToken(reader->funcDef, unit, nbStr);
     result = (FDExpression){ .type = FD_VAL_NUMBER, .number = atoi(nbStr) };
   } else if (unit.type == FD_LEX_IDENTIFIER) {
-    FDLexUnit unit2 = ReadFDLex(reader);
-    if (unit2.type != FD_LEX_COMPAR) {
-      BacktrackFDLex(reader);
-      result = (FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit };
-    } else {
-      result = (FDExpression){
-        .type = FD_VAL_COMPAR,
-        .op = {
-          .op = unit2,
-          .expr1 = alloc((FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit })
-        },
-      };
-      result.op.expr2 = SyntacticTreeOfExpression(reader);
-    }
+    result = (FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit };
   }
   return result;
 }
 
-static Slice(FDExpression) SyntacticTreeOfLeftArgs(FDLexReader * reader)
+static Slice(FDExpression) SyntacticTreeOfParams(FDLexReader * reader)
 {
   DeclareDynArr(FDExpression)
   DynArr(FDExpression) result = {};
@@ -494,15 +485,33 @@ static Slice(FDExpression) SyntacticTreeOfLeftArgs(FDLexReader * reader)
   if (unit.type == FD_LEX_CLOS_PAR) {
     return (Slice(FDExpression)){};
   }
-  dynarr_push(&result, SyntacticTreeOfOneLeftArg(reader));
+  dynarr_push(&result, SyntacticTreeOfOneParam(reader));
   while ((unit = ReadFDLex(reader)).type == FD_LEX_COMMA) {
-    dynarr_push(&result, SyntacticTreeOfOneLeftArg(reader));
+    dynarr_push(&result, SyntacticTreeOfOneParam(reader));
   }
   BacktrackFDLex(reader);
   return slice_on(FDExpression, result);
 }
 
-static Slice(FDExpression) SyntacticTreeOfRightArgs(FDLexReader * reader)
+static Slice(FDExpression) SyntacticTreeOfGuards(FDLexReader * reader)
+{
+  DeclareDynArr(FDExpression)
+  DynArr(FDExpression) result = {};
+  while (ReadFDLex(reader).type == FD_LEX_COMMA) {
+    FDExpression guard = { .type = FD_VAL_COMPAR };
+    guard.op.expr1 = SyntacticTreeOfExpression(reader);
+    guard.op.op = ReadFDLex(reader);
+    if (guard.op.op.type != FD_LEX_COMPAR) {
+      FatalError(GGERR_INVALID_PARAMETER);
+    }
+    guard.op.expr2 = SyntacticTreeOfExpression(reader);
+    dynarr_push(&result, guard);
+  }
+  BacktrackFDLex(reader);
+  return slice_on(FDExpression, result);
+}
+
+static Slice(FDExpression) SyntacticTreeOfArgs(FDLexReader * reader)
 {
   DeclareDynArr(FDExpression)
   DynArr(FDExpression) result = {};
@@ -546,7 +555,7 @@ static FDExpression * SyntacticTreeOfExpression(FDLexReader * reader)
       result = alloc((FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit });
     } else {
       result = alloc((FDExpression){ .type = FD_VAL_CALL, .call.ident = unit });
-      result->call.args = SyntacticTreeOfRightArgs(reader);
+      result->call.args = SyntacticTreeOfArgs(reader);
       if (ReadFDLex(reader).type != FD_LEX_CLOS_PAR) {
         FatalError(GGERR_INVALID_PARAMETER);
       }
@@ -581,9 +590,13 @@ static FDFuncCase SyntacticTreeOfFuncCase(FDLexReader * reader)
     FatalError(GGERR_INVALID_PARAMETER);
   }
   result.ident = unit;
-  result.args = SyntacticTreeOfLeftArgs(reader);
-  if (ReadFDLex(reader).type != FD_LEX_CLOS_PAR ||
-      (unit = ReadFDLex(reader)).type != FD_LEX_COMPAR) {
+  result.params = SyntacticTreeOfParams(reader);
+  if (ReadFDLex(reader).type != FD_LEX_CLOS_PAR) {
+    FatalError(GGERR_INVALID_PARAMETER);
+  }
+  result.guards = SyntacticTreeOfGuards(reader);
+  unit = ReadFDLex(reader);
+  if (unit.type != FD_LEX_COMPAR) {
     FatalError(GGERR_INVALID_PARAMETER);
   }
   char opStr[LexUnitSize(unit)];
@@ -634,10 +647,10 @@ void FreeFDExpression(FDExpression expr)
 void FreeFuncDef(Slice(FDFuncCase) funcDef)
 {
   for_slice (FDFuncCase, fc, funcDef) {
-    for_slice (FDExpression, expr, fc.args) {
+    for_slice (FDExpression, expr, fc.params) {
       FreeFDExpression(expr);
     }
-    free(fc.args.data);
+    free(fc.params.data);
     if (fc.value != NULL) {
       FreeFDExpression(*fc.value);
       free(fc.value);
@@ -707,7 +720,7 @@ void PrintFuncDef(char const * funcDef, Slice(FDFuncCase) funcCases)
     GetFDLexToken(funcDef, fc.ident, funcName);
     printf("%s(", funcName);
     bool first2 = true;
-    for_slice (FDExpression, expr, fc.args) {
+    for_slice (FDExpression, expr, fc.params) {
       if (first2) {
         first2 = false;
       } else {
@@ -784,42 +797,35 @@ bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase)
     funcName2[LexUnitSize(funcCase.ident)];
   GetFDLexToken(funcEval->funcDef, funcEval->funcName, funcName1);
   GetFDLexToken(funcEval->funcDef, funcCase.ident, funcName2);
-  if (strcmp(funcName1, funcName2) != 0 || funcCase.args.len != funcEval->vars.len) {
+  if (strcmp(funcName1, funcName2) != 0 || funcCase.params.len != funcEval->vars.len) {
     return false;
   }
-  for_slice_ref (FDVarAssign, var, funcEval->vars) {
-    var->ident = (FDLexUnit){};
-  }
   for (int argNum = 0; argNum < funcEval->vars.len; ++argNum) {
-    FDExpression arg = funcCase.args.data[argNum];
+    FDExpression param = funcCase.params.data[argNum];
     FDVarAssign * var = &funcEval->vars.data[argNum];
     int value = var->value;
-    if (arg.type == FD_VAL_VARIABLE) {
-      var->ident = arg.ident;
-    } else if (arg.type == FD_VAL_NUMBER && arg.number != value) {
+    if (param.type == FD_VAL_VARIABLE) {
+      var->ident = param.ident;
+    } else if (param.type == FD_VAL_NUMBER && param.number != value) {
       return false;
-    } else if (arg.type == FD_VAL_COMPAR) {
-      var->ident = arg.op.expr1->ident;
-      int value2 = EvalExpression(*funcEval, *arg.op.expr2, -2, -2).value;
-      char opStr[LexUnitSize(arg.op.op)];
-      GetFDLexToken(funcEval->funcDef, arg.op.op, opStr);
-      switch (opStr[0]) {
-      case '<':
-        if (value >= value2) {
-          return false;
-        }
-        break;
-      case '>':
-        if (value <= value2) {
-          return false;
-        }
-        break;
-      case '=':
-        if (value != value2) {
-          return false;
-        }
-        break;
-      }
+    }
+  }
+  for_slice (FDExpression, guard, funcCase.guards) {
+    int value1 = EvalExpression(*funcEval, *guard.op.expr1, -2, -2).value,
+      value2 = EvalExpression(*funcEval, *guard.op.expr2, -2, -2).value;
+    char opStr[LexUnitSize(guard.op.op)];
+    GetFDLexToken(funcEval->funcDef, guard.op.op, opStr);
+    bool compar = false;
+    str_switch (opStr) {
+    case_start;
+    case_str("<") compar = value1 < value2;
+    case_str(">") compar = value1 > value2;
+    case_str("<=") compar = value1 <= value2;
+    case_str(">=") compar = value1 >= value2;
+    case_str("=") compar = value1 == value2;
+    } hm_end
+    if (!compar) {
+      return false;
     }
   }
   return true;
@@ -985,7 +991,7 @@ int calls_tree(query * Q)
     FDCall call = optim->calls[Q->i];
     char funcName[LexUnitSize(call.funcName)];
     GetFDLexToken(Q->param.s, call.funcName, funcName);
-    int pos = sprintf(Q->name, "%s(", funcName);
+    int pos = sprintf(Q->name, Q->variant >= 1 ? "%s(" : "(", funcName);
     bool first = true;
     for_slice (int, arg, call.args) {
       if (first) {
@@ -995,7 +1001,7 @@ int calls_tree(query * Q)
       }
       pos += sprintf(Q->name + pos, "%d", arg);
     }
-    pos += sprintf(Q->name + pos, ")=%d", call.value);
+    pos += sprintf(Q->name + pos, Q->variant >= 1 ? ")=%d" : ")", call.value);
     return 0;
   }
 
