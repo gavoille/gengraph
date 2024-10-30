@@ -140,15 +140,16 @@ int op_union_s(query * Q)
     }
     for (int Qnum = 0; Qnum < n; ++Qnum) {
       for (int k = 0; k < nm; ++k) {
-        if (merges[k][Qnum] >= Q->param.Q[Qnum]->n) RET_error(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+        if (merges[k][Qnum] >= Q->param.Q[Qnum]->n) {
+          RET_error(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+        }
       }
     }
 
-    Q->n = 0;
+    Q->n = 0; // est diminué plus bas
     for (int Qnum = 0; Qnum < n; ++Qnum) {
       Q->n += Q->param.Q[Qnum]->n;
     }
-    Q->n -= nm;
     NALLOC0(vassoc_t, vAssoc, Q->n);
     memset(vAssoc, -1, nm * sizeof(*vAssoc)); // on met à -1 les sommets qui sont des fusions
     NALLOC(int *, vAssocInv, n);
@@ -187,6 +188,8 @@ int op_union_s(query * Q)
       }
     }
     free(mergedSorted);
+    Q->n = i; // la vraie valeur de Q->n, inférieure à la précédente
+    REALLOC(vAssoc, Q->n);
     INIT_OPTIM(.vAssoc = vAssoc, .vAssocInv = vAssocInv);
     return 0;
   }
@@ -244,6 +247,7 @@ int op_union_s(query * Q)
     struct optim * optim = Q->data;
     vassoc_t * vAssoc = optim->vAssoc;
     if (vAssoc[Q->i].Qnum < 0) { // sommet fusionné
+      Q->name[0] = '\0';
       int pos = 0;
       for (int Qnum = 0; Qnum < n; ++Qnum) {
         query * subQ = Q->param.Q[Qnum];
@@ -252,7 +256,6 @@ int op_union_s(query * Q)
           pos += sprintf(Q->name + pos, pos == 0 ? "%s" : ",%s", QueryName(subQ, i));
         }
       }
-      return pos > 0 ? 0 : 1;
     } else { // sommet fusionné
       query * subQ = Q->param.Q[vAssoc[Q->i].Qnum];
       strcpy(Q->name, QueryName(subQ, vAssoc[Q->i].i));

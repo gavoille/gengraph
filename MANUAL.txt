@@ -37,12 +37,11 @@ DESCRIPTION
 
       Ex : gengraph ''tutte''
            gengraph ''hypercube'' 8
-           gengraph ''mesh'' 7 3 -op not
+           gengraph ''tree_fibo'' 10 [[-label]] 1
 
       Génération de graphe dans un format graphique.
 
-      Ex : gengraph ''mesh'' 50 50 [[-op del-e]] .5 [[-op maincc]] [[-visu]]
-           gengraph ''rdodecahedron'' -visu
+      Ex : gengraph ''rdodecahedron'' [[-visu]]
            gengraph ''tree'' 80 -visu-as g.html
            gengraph ''web'' 10 3 -visu-as g.html
            gengraph ''gabriel'' 50 [[-caption]] "Gabriel with n=50" -visu
@@ -65,13 +64,20 @@ DESCRIPTION
 
       Ex : gengraph ''udg'' 400 -1 [[-vsize]] [[-vcolor deg]] -visu-as g.svg
            gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
-           gengraph ''rplg'' 300 3 -op maincc -vcolor degr [[-vcolor pal]] wz -vsize -visu
+           gengraph ''rplg'' 300 3 [[-op maincc]] -vcolor degr [[-vcolor pal]] wz -vsize -visu
 
       Exécution d'algorithme sur un graphe.
 
       Ex : gengraph ''cycle'' 3 -directed [[-check bfs]] 0
            gengraph ''tutte'' [[-prop diameter]] [[-print-prop]]
            gengraph ''linial'' 7 3 [[-check kcolorsat]] 3 | glucose -model
+
+      Application d'opérations en notation polonaise inversée.
+
+      Ex : gengraph ''mesh'' 7 3 -op not
+           gengraph ''mesh'' 50 50 [[-op del-e]] .5 -op maincc [[-fast]] -visu
+           gengraph ''random'' 20 .1 [[-op line-graph]]
+           gengraph ''star'' 10 [[-group]] ''path'' 3 [[-n-times]] - 5 [[-op union-s]] 1 1 1 1 1 . [[-check iso]]
 
       Certains algorithmes produisent un résultat au format Dimacs CNF
       compatible avec des solveurs SAT comme Glucose et MiniSat :
@@ -163,7 +169,7 @@ DESCRIPTION
       simplifiée comment utiliser le logiciel. Mais, plus généralement :
 
       • chaque paramètre donné à GenGraph sur la ligne de commande est
-        soit un début de commande soit un paramètre de la commande ;
+        soit un début de commande soit un paramètre de commande ;
       • une commande est soit un type de graphe à construire (nom
         et paramètres), soit une option (commençant par ``-``) ;
       • ces commandes sont lues et traitées l'une après l'autre ;
@@ -5102,7 +5108,7 @@ GRAPHES
 ....  ''kakutami_3x+1 n (= collatz n 1 0 6 2 .)''
 
          Variante de ''syracuse'' « non compressée » qui est définie par
-         la relation x↦x/2 si x est pair et et x↦3x+1 sinon. Comme avec
+         la relation x↦x/2 si x est pair et x↦3x+1 sinon. Comme avec
          le graphe de ''collatz'', il est possible d'avoir n<0.
 
 ....  ''kakutami_5x+1 n (= collatz n 3 0 30 6 3 0 2 0 3 0 30 6 .)''
