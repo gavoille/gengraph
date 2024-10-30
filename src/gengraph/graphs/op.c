@@ -92,6 +92,7 @@ int op_simplify(query * Q)
         }
       }
     }
+    free(subQ->L);
     return 0;
   }
 

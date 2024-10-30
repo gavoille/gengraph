@@ -252,8 +252,8 @@ query * ParseGraphArgs(void)
     }
 
   // Graphes externes
-  GRAPH_CONFIG(("load"), load, (PARAMS_LOAD, I_PARAMS(0)))
-  GRAPH_CONFIG(("load-str"), load, (PARAMS_LOAD, I_PARAMS(1)))
+  GRAPH_CONFIG(("load"), load, (PARAMS_LOAD, I_PARAMS(0), .loop = true))
+  GRAPH_CONFIG(("load-str"), load, (PARAMS_LOAD, I_PARAMS(1), .loop = true))
   GRAPH_CONFIG(("load+"), group_load, (PARAMS_LOAD, I_PARAMS(0), .isGroup = true))
   GRAPH_CONFIG(("load-str+"), group_load, (PARAMS_LOAD, I_PARAMS(1, 0), .isGroup = true))
 
