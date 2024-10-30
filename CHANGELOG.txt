@@ -656,7 +656,7 @@ HISTORIQUE
         plus rien par rapport au mode [[``-fast``]].
       • L'option ``-gen`` est renommée en [[``-store``]].
       • Les options [[``-check``]] n'affichent plus le graphe.
-      • Nouveau format : ``[[-format]] tikz``.
+      • Nouveau format : ``[[-format]] latex-tkzgraph``.
       • Les formats ``matrix``, ``smatrix``, ``list`` et ``vertex``
         ne requièrent plus que le graphe soit stocké en mémoire.
       • Correction du calcul de ``[[-norm]] hyper`` et de ''gabriel''.
@@ -670,15 +670,20 @@ HISTORIQUE
         le graphe.
       • Ajout de la génération par liste d'adjacence (``-fast``) pour
         [[``-op union-s``]].
-      • Nouvelle opération : [[``-op iso``]].
       • Correction d'un bug important : les algorithmes [[``-check``]] ne
-        trouvaient plus les données géométriques des graphes.
+        trouvaient plus les données géométriques des graphes (depuis la
+        [[v6.0]]).
       • Correction d'un bug : plantage lors de la combinaison de ``-fast``
-        et d'une option [[``-vcolor``]].
+        et d'une option [[``-vcolor``]] (depuis la [[v6.1]]).
+      • Correction d'un bug : le positionnement des sommets de ''rlt''
+        était erroné (depuis la v6.0).
       • Nouveaux graphes : ''null (= empty 0)'', ''calls_tree''.
+      • Nouvelle opération : [[``-op iso``]].
       • Suppression du cas non planaire pour ''gabriel'' (points
         co-cycliques et diamétralement opposés créant des cliques).
       • Restauration de [[``-[no]loop``]] et suppression de
         ``-op not-wl`` ainsi que des deux graphes basés dessus.
       • Ajout de la possibilité de spécifier une profondeur à
         [[``-label``]].
+      • Remplacement de ``[[-format]] latex-tkzgraph`` par ``-format
+        tikz``.

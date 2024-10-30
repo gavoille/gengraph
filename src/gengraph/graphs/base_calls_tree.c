@@ -308,6 +308,8 @@ typedef enum {
   FD_LEX_NONE,
   FD_LEX_OPEN_PAR, // attention : doit être dans le même ordre que la chaine dans LexifyFuncDef()
   FD_LEX_CLOS_PAR,
+  FD_LEX_OPEN_BRK,
+  FD_LEX_CLOS_BRK,
   FD_LEX_COMMA,
   FD_LEX_SEMICOLON,
   FD_LEX_OP, // opérateur
@@ -357,7 +359,7 @@ Slice(FDLexUnit) LexifyFuncDef(char const * funcDef)
       sp.end = pos;
       dynarr_push(&result, sp);
     } else {
-      char const * all_signs = "(),;", // même ordre que dans l'énumération
+      char const * all_signs = "()[],;", // même ordre que dans l'énumération
         * sign = strchr(all_signs, funcDef[pos]);
       if (sign != NULL) {
         dynarr_push(&result, (FDLexUnit){ sign - all_signs + 1, pos, pos + 1 });
@@ -365,7 +367,8 @@ Slice(FDLexUnit) LexifyFuncDef(char const * funcDef)
       } else if (strchr("+-*/%^", funcDef[pos]) != NULL) {
         dynarr_push(&result, (FDLexUnit){ FD_LEX_OP, pos, pos + 1 });
         ++pos;
-      } else if (has_prefix(funcDef + pos, "<=") || has_prefix(funcDef + pos, ">=")) {
+      } else if (has_prefix(funcDef + pos, "<=") || has_prefix(funcDef + pos, ">=") ||
+          has_prefix(funcDef + pos, "<>")) {
         dynarr_push(&result, (FDLexUnit){ FD_LEX_COMPAR, pos, pos + 2 });
         pos += 2;
       } else if (strchr("=<>", funcDef[pos]) != NULL) {
@@ -429,7 +432,7 @@ DeclareSlice(FDExpression)
 typedef struct FDExpression {
   FDValueType type;
   union {
-    FDLexUnit ident; // FD_VAL_VARIABLE
+    FDLexUnit ident; // FD_VAL_VARIABLE (identifiant)
     int number; // FD_VAL_NUMBER
     struct { // FD_VAL_CALL
       FDLexUnit ident;
@@ -466,12 +469,23 @@ static FDExpression SyntacticTreeOfOneParam(FDLexReader * reader)
 {
   FDExpression result = {};
   FDLexUnit unit = ReadFDLex(reader);
-  if (unit.type == FD_LEX_NUMBER) {
+  if (unit.type == FD_LEX_IDENTIFIER) {
+    result = (FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit };
+  } else if (unit.type == FD_LEX_NUMBER) {
     char nbStr[LexUnitSize(unit)];
     GetFDLexToken(reader->funcDef, unit, nbStr);
     result = (FDExpression){ .type = FD_VAL_NUMBER, .number = atoi(nbStr) };
-  } else if (unit.type == FD_LEX_IDENTIFIER) {
-    result = (FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit };
+  } else if (unit.type == FD_LEX_OP) {
+    char opStr[LexUnitSize(unit)];
+    GetFDLexToken(reader->funcDef, unit, opStr);
+    unit = ReadFDLex(reader);
+    if ((opStr[0] != '+' && opStr[0] != '-') || unit.type != FD_LEX_NUMBER) {
+      FatalError(GGERR_INVALID_PARAMETER);
+    }
+    char nbStr[LexUnitSize(unit)];
+    GetFDLexToken(reader->funcDef, unit, nbStr);
+    int number = atoi(nbStr) * (opStr[0] == '-' ? -1 : 1);
+    result = (FDExpression){ .type = FD_VAL_NUMBER, .number = number };
   }
   return result;
 }
@@ -497,7 +511,7 @@ static Slice(FDExpression) SyntacticTreeOfGuards(FDLexReader * reader)
 {
   DeclareDynArr(FDExpression)
   DynArr(FDExpression) result = {};
-  while (ReadFDLex(reader).type == FD_LEX_COMMA) {
+  while (ReadFDLex(reader).type == FD_LEX_OPEN_BRK) {
     FDExpression guard = { .type = FD_VAL_COMPAR };
     guard.op.expr1 = SyntacticTreeOfExpression(reader);
     guard.op.op = ReadFDLex(reader);
@@ -506,6 +520,9 @@ static Slice(FDExpression) SyntacticTreeOfGuards(FDLexReader * reader)
     }
     guard.op.expr2 = SyntacticTreeOfExpression(reader);
     dynarr_push(&result, guard);
+    if (ReadFDLex(reader).type != FD_LEX_CLOS_BRK) {
+      FatalError(GGERR_INVALID_PARAMETER);
+    }
   }
   BacktrackFDLex(reader);
   return slice_on(FDExpression, result);
@@ -823,6 +840,7 @@ bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase)
     case_str("<=") compar = value1 <= value2;
     case_str(">=") compar = value1 >= value2;
     case_str("=") compar = value1 == value2;
+    case_str("<>") compar = value1 != value2;
     } hm_end
     if (!compar) {
       return false;

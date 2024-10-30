@@ -3286,9 +3286,9 @@ GRAPHES
 
          Ex : gengraph ''calls_tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f 10 . \
                 -variant 1 [[-label]] 1 [[-visu]]
-              gengraph ''calls_tree'' "p(n, 1) = 1; p(n, k), n < 2 * k = p(n - 1, k - 1);
+              gengraph ''calls_tree'' "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
                   p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p 8 3 . -label 1 -visu
-              gengraph ''calls_tree'' "binom(n, 0) = 1; binom(n, k = n) = 1;
+              gengraph ''calls_tree'' "binom(n, 0) = 1; binom(n, k) [k = n] = 1;
                   binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom 5 2 . \
                 -label 1 [[-dot scale]] 1.5 -visu
 
@@ -3296,8 +3296,17 @@ GRAPHES
          respectées dans l'analyse de la définition de fonction, veuillez
          mettre des parenthèses.
 
-         Ex : gengraph ''calls_tree'' "syr(1) = 0; syr(n), n % 2 = 0 = syr(n / 2);
+         Ex : gengraph ''calls_tree'' "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2);
                   syr(n) = syr((3 * n) + 1)" syr 42 . -label 1 -visu
+
+         Il est possible de spécifier plusieurs gardes pour un même
+         prototype de fonction, chacune entre crochets. Il est possible de
+         combiner l'usage de plusieurs fonctions avec des noms différents.
+         Les opérateurs de garde pris en charge sont ``= <> < > <= >=``.
+         Les opérateurs de calcul pris en charge sont ``+ - * / % ^``. La
+         division utilisée est la division entière. Toutes les valeurs
+         spécifiées ou calculées doivent être des entiers compris dans
+         l'intervalle ]-2^^31^^, 2^^31^^[.
 
 ....  ''kout n k''
 
