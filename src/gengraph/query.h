@@ -2,7 +2,7 @@
 #define GENGRAPH_QUERY_H
 
 
-#include "graph.h"
+#include "common.h"
 
 #include <pcg_variants.h>
 
@@ -11,6 +11,7 @@
 #define NAMEMAX 256
 
 
+typedef struct graph graph;
 typedef struct query query;
 typedef struct query_xy query_xy;
 

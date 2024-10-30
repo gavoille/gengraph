@@ -2,11 +2,24 @@
 #define GENGRAPH_XY_H
 
 
-#include "query.h"
+#include "common.h"
 
+
+#define SURFACEMAX 256 // nombre maximum de coutures d'une surface
+
+
+typedef struct query query;
+
+typedef struct point { // Coordonnées 2D
+  double x, y;
+} point;
+
+typedef struct { // Boîte
+  double xMin, yMin, xMax, yMax;
+} rectangle;
 
 // Paramètres et données spécifiques aux requêtes de graphes géométriques (champ de query)
-struct query_xy {
+typedef struct query_xy {
   point * pos; // coordonnées des points (tableau)
   rectangle bbox; // boîte englobante (définie soit par -xy box soit lors du calcul des coordonnées)
 
@@ -33,7 +46,7 @@ struct query_xy {
     int size; // nombre de coutures de la surface
     int sig[SURFACEMAX]; // signature de la surface
   } surface;
-};
+} query_xy;
 
 // Codes pour les normes ou distances
 enum {

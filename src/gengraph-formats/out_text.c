@@ -5,38 +5,55 @@
 #include <gengraph/algos/algos.h>
 
 
-static cstring VertexName(query * Q, int i, bool asLabel)
+static cstring VertexName(query * Q, int i)
 /*
-  Renvoie le nom d'un sommet, enregistré dans Q->name. Dans le cas d'un
-  libellé (asLabel), ce nom est celui retourné par QueryName(). Sinon,
-  c'est simplement le numéro du sommet.
+  Renvoie le nom d'un sommet, enregistré dans Q->name. En général, il
+  s'agit du nom retourné par QueryName(). Mais dans le cas des formats
+  graphiques, ce nom est le numéro du sommet.
 */
 {
-  if (asLabel) {
-    QueryName(Q, i);
-  } else {
+  switch (FORMAT.format) {
+  case GG_F_DOT:
     sprintf(Q->name, "%d", i);
+    break;
+  case GG_F_TIKZ:
+    sprintf(Q->name, "(%d)", i);
+    break;
+  default:
+    QueryName(Q, i);
   }
   return Q->name;
 }
 
 static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
 /*
-  Écrit l'adjacence i-j ou i->j dans file, pour les formats simple et dot.
-  Pour *cpt et *lastV, voir leur déclaration dans OutEdges().
+  Écrit l'adjacence i-j ou i->j dans file, pour les formats d'arêtes. Pour
+  *cpt et *lastV, voir leur déclaration dans OutEdges().
 */
 {
-  if (i != *lastV) {
-    if (*cpt > 0) fprintf(file, "%s ", OUT.termS);
-    fprintf(file, "%s", VertexName(Q, i, FORMAT.format == GG_F_SIMPLE));
-  }
-  *lastV = j;
-  fprintf(file, "%s%s", OUT.edgeS, VertexName(Q, j, FORMAT.format == GG_F_SIMPLE));
-  ++*cpt;
-  if (*cpt == FORMAT.width) {
-    fprintf(file, "%s\n", OUT.termS);
-    *cpt = 0;
-    *lastV = -1;
+  switch (FORMAT.format) {
+  case GG_F_DOT:
+    if (COLOR.list) break;
+  case GG_F_SIMPLE:
+  case GG_F_TIKZ:
+    if (i != *lastV) { // nécessité d'écrire i
+      if (*cpt == 0) fprintf(file, "%s", OUT.indentS);
+      else fprintf(file, "%s ", OUT.termS);
+      fprintf(file, "%s", VertexName(Q, i));
+    }
+    *lastV = j; // écriture de j
+    fprintf(file, "%s%s", OUT.edgeS, VertexName(Q, j));
+    ++*cpt;
+    if (*cpt == FORMAT.width) { // nécessité de revenir à la ligne
+      fprintf(file, "%s\n", OUT.termS);
+      *cpt = 0;
+      *lastV = -1;
+    }
+    break;
+
+  case GG_F_HTML:
+    fprintf(file, "  { from: %d, to: %d },\n", i, j);
+    break;
   }
 }
 
@@ -48,7 +65,7 @@ static void OutIsol(FILE * file, query * Q, int i, int * cpt)
 */
 {
   if (*cpt > 0) fprintf(file, "%s ", OUT.termS);
-  fprintf(file, "%s", VertexName(Q, i, FORMAT.format == GG_F_SIMPLE));
+  fprintf(file, "%s", VertexName(Q, i));
   ++*cpt;
   if (*cpt == FORMAT.width) {
     fprintf(file, "%s\n", OUT.termS);
@@ -80,20 +97,7 @@ int * OutEdgesFast(FILE * file, query * Q)
 
   query_edge_data qe_data = {};
   while (QueryEdge(Q, &qe_data)) {
-    switch (FORMAT.format) {
-    case GG_F_DOT:
-      if (COLOR.list) break;
-    case GG_F_SIMPLE:
-      OutAdj(file, Q, Q->i, Q->j, &cpt, &lastV);
-      break;
-
-    case GG_F_HTML:
-      fprintf(file, "  { from: %d, to: %d },\n", Q->i, Q->j);
-      break;
-
-    case GG_F_TIKZ:
-      fprintf(file, "  \\Edge(%d)(%d)\n", Q->i, Q->j);
-    }
+    OutAdj(file, Q, Q->i, Q->j, &cpt, &lastV);
 
     if (OUT.mem) {
       if (G->d[Q->i] >= dAlloc[Q->i]) {
@@ -102,6 +106,7 @@ int * OutEdgesFast(FILE * file, query * Q)
       }
       AddArc(G, Q->i, Q->j);
     }
+
     ++d[Q->i];
     ++d[Q->j];
   }
@@ -150,22 +155,10 @@ int * OutEdges(FILE * file, query * Q)
     if (OUT.mem) ALLOC(G->L[i], G->n);
     for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
       if (QueryAdj(Q, i, j)) {
-        switch (FORMAT.format) {
-        case GG_F_DOT:
-          if (COLOR.list) break;
-        case GG_F_SIMPLE:
-          OutAdj(file, Q, i, j, &cpt, &lastV);
-          break;
-
-        case GG_F_HTML:
-          fprintf(file, "  { from: %d, to: %d },\n", i, j);
-          break;
-
-        case GG_F_TIKZ:
-          fprintf(file, "  \\Edge(%d)(%d)\n", i, j);
-        }
+        OutAdj(file, Q, i, j, &cpt, &lastV);
 
         if (OUT.mem) AddArc(G, i, j);
+
         ++d[i];
         ++d[j];
       }

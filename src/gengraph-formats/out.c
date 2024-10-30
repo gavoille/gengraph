@@ -62,7 +62,7 @@ static void OutputQuery(FILE * file, query * Q)
 
   case GG_F_SIMPLE:
     if (FORMAT.header) Header(file, Q, HEADER_BASE, "//", NULL);
-    OUT.termS = "";
+    OUT.termS = OUT.indentS = "";
     OUT.edgeS = Q->directed ? "->" : "-";
     d = edgesFct(file, Q);
     if (Q->n <= 0) fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
@@ -96,6 +96,7 @@ static void OutputQuery(FILE * file, query * Q)
     file = OutDotInit(file, Q);
     OUT.termS = ";";
     OUT.edgeS = Q->directed ? "->" : "--";
+    OUT.indentS = "\t";
     d = edgesFct(file, Q);
     OutDotEnd(file, Q, d);
     break;
@@ -108,6 +109,9 @@ static void OutputQuery(FILE * file, query * Q)
 
   case GG_F_TIKZ:
     OutTikzInit(file, Q);
+    OUT.termS = ",";
+    OUT.edgeS = Q->directed ? " -> " : " -- ";
+    OUT.indentS = "    ";
     d = edgesFct(file, Q);
     OutTikzEnd(file, Q, d);
     break;

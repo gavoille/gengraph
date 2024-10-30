@@ -1,6 +1,9 @@
 #include "common.h"
 
 
+#define DIMAX 64 // dimension maximum pour un graphe (hypercube, pancake...)
+
+
 int grid(query* Q)
 /*
   Modifie Q->i et Q->j.

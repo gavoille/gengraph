@@ -1,4 +1,5 @@
 #include "graph.h"
+#include "xy.h"
 
 
 graph* new_graph(int n)

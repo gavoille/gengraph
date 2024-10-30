@@ -1,4 +1,5 @@
 #include "query.h"
+#include "graph.h"
 #include "xy.h"
 #include "algos/algos.h"
 

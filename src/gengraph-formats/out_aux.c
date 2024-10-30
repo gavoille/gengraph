@@ -120,21 +120,21 @@ void Header(FILE * file, query * Q, int flags, cstring prefix, int * d)
 }
 
 
-string FormatCaption(query * Q, cstring caption)
+fixed_str FormatCaption(query * Q, cstring caption)
 /* Renvoie la légende formatée. La chaîne renvoyée est à désallouer. */
 {
-    char buf[1024];
-    string bufPtr = buf;
+    fixed_str buf;
+    string bufPtr = buf.s;
     for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
       // Remplace les occurrences de %SEED% par la graine
       if (has_prefix(capPtr, "%SEED%")) {
         bufPtr += sprintf(bufPtr, "%" PRIu64, SETT.seed);
-        capPtr += 4;
+        capPtr += lit_strlen("%SEED%") - 1;
       } else {
         *bufPtr = *capPtr;
         ++bufPtr;
       }
     }
     *bufPtr = '\0';
-    return strdup(buf);
+    return buf;
 }

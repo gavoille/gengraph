@@ -1,5 +1,6 @@
 #include "exploration.h"
 #include "../util/misc.h"
+#include "../xy.h"
 
 
 param_bfs *new_param_bfs(void)

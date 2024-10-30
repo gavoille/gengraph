@@ -2,6 +2,7 @@
 #define GENGRAPH_UTIL_QUERY_H
 
 
+#include "../query.h"
 #include "../xy.h"
 
 

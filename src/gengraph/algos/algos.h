@@ -2,9 +2,13 @@
 #define GENGRAPH_ALGOS_ALGOS_H
 
 
-#include "../query.h"
-#include "../util/misc.h"
+#include "../common.h"
 
+#include <pcg_variants.h>
+
+
+typedef struct graph graph;
+typedef struct query query;
 
 // Drapeaux pour ExtractSubgraph()
 enum {
@@ -62,7 +66,6 @@ graph* GraphOfColor(graph const* G, int* col, int k);
 graph * RedirectEdges(pcg32_random_t * rng, graph const * G, double p);
 
 // ops_linegraph.c
-graph * LineGraph(graph const * rootG);
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
 
 

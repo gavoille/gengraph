@@ -1,6 +1,5 @@
 #include "common.h"
 #include "../xy.h"
-#include "gengraph/query.h"
 
 
 extern inline struct rep_optim * new_rep(int n, int k);

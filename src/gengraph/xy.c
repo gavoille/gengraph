@@ -1,4 +1,5 @@
 #include "xy.h"
+#include "query.h"
 #include "util/misc.h"
 #include "util/sort.h"
 #include "util/math.h"

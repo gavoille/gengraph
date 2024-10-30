@@ -2290,8 +2290,8 @@ OPTIONS
            puis conversion avec le programme ``dot`` de Graphviz ;
          • ``html`` : document HTML dynamique utilisant vis.js
            (cf. [[[https://visjs.org/]]]) ;
-         • ``tikz`` : document LaTeX utilisant le paquetage
-           Tkz-Graph (requiert un graphe géométrique, voir [[``-xy``]]) ;
+         • ``tikz`` : document LaTeX utilisant le paquetage TikZ (requiert
+           un graphe géométrique, voir [[``-xy``]]) ;
          • ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
          • ``no`` : ne rien afficher, à utiliser en combinaison avec
@@ -3282,10 +3282,10 @@ GRAPHES
          Ex : gengraph ''tree_binom'' 5 2 [[-label]] 1 [[-dot filter]] dot [[-visu]]
               gengraph ''tree_binom'' 5 2 -undirected [[-format]] no -check deg
 
-....  ''calls_tree <définition> f n_1 ... n_k .''
+....  ''calls_tree <définition> f n_1 … n_k .''
 
          Arbre des appels pour la fonction récursive définie par la chaine
-         ``définition``, en partant de ``f(n_1, ..., n_k)``.
+         ``définition``, en partant de ``f(n_1, …, n_k)``.
 
          La variante ``[[-variant]] 1`` permet d'obtenir des étiquettes
          plus détaillées, avec nom de fonction et valeur.

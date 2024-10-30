@@ -1,4 +1,5 @@
 #include "algos.h"
+#include "../util/misc.h"
 #include "../util/sort.h"
 #include "../util/sets.h"
 #include "../conv.h"

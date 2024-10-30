@@ -1,0 +1,111 @@
+#include "internal.h"
+#include <gengraph/xy.h>
+
+
+static fixed_str LatexEscape(cstring str)
+/* Renvoie str échappée pour le LaTeX. */
+{
+  fixed_str buf;
+  int j = 0;
+  for (int i = 0; str[i] != '\0'; ++i) {
+    if (strchr("\\{}_^#&$%~", str[i]) != NULL) {
+      buf.s[j] = '\\';
+      ++j;
+    }
+    buf.s[j] = str[i];
+    ++j;
+  }
+  buf.s[j] = '\0';
+  return buf;
+}
+
+
+static double TikzScale(query * Q)
+/*
+  Essaie de calculer une échelle pour un ratio correct entre la taille de
+  l'image TikZ et la taille des nœuds.
+*/
+{
+  double sideMean = (Q->xy->bbox.xMax - Q->xy->bbox.xMin + Q->xy->bbox.yMax - Q->xy->bbox.yMin) / 2.;
+  return 2. * sqrt(Q->n) / max(1., sideMean);
+}
+
+
+void OutTikzInit(FILE * file, query * Q)
+/*
+  Début de la sortie du format LaTeX Tkz-Graph : entête TeX et positions
+  des sommets.
+*/
+{
+  if (Q->xy == NULL || Q->xy->pos == NULL) {
+    FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format tikz");
+  }
+
+  if (FORMAT.header) Header(file, Q, HEADER_BASE, "%", NULL);
+
+  fprintf(file, "\\documentclass{standalone}\n");
+  fprintf(file, "\\usepackage{tikz}\n");
+  fprintf(file, "\\usetikzlibrary{graphs}\n");
+  fprintf(file, "\\tikzstyle{vertex}=[draw=black,fill=white,circle,inner sep=1.4pt]\n");
+  fprintf(file, "\\begin{document}\n");
+  fprintf(file, "\n");
+
+  fprintf(file, "\\begin{tikzpicture}[scale=%.3lf,yscale=-1]\n", TikzScale(Q));
+
+  // pour avoir au minimum un carré [0,1]×[0,1]
+  fprintf(file, "  \\tikzset{every node/.style={draw=none}}\n");
+  fprintf(file, "  \\node at (0, 0) {};\n");
+  fprintf(file, "  \\node at (1, 1) {};\n");
+  fprintf(file, "\n");
+
+  for (int i = 0; i < Q->n; ++i) {
+    fprintf(file, "  \\coordinate (%d) at (%lf, %lf);\n", i, Q->xy->pos[i].x, Q->xy->pos[i].y);
+  }
+
+  fprintf(file, "\n");
+  fprintf(file, "  \\graph {\n");
+}
+
+
+void OutTikzEnd(FILE * file, query * Q, int * d)
+/* Fin de la sortie du format LaTeX Tkz-Graph. */
+{
+  fprintf(file, "  };\n");
+  fprintf(file, "\n");
+
+  // dessin des sommets avec ou sans étiquette à l'intérieur
+  fprintf(file, "  \\tikzset{every node/.style={vertex}}\n");
+  for (int i = 0; i < Q->n; ++i) {
+    if (FORMAT.label.type == 0 || FORMAT.label.near) {
+      fprintf(file, "  \\node at (%d) {};\n", i);
+    } else {
+      fixed_str name = LatexEscape(QueryName(Q, i));
+      fprintf(file, "  \\node at (%d) {$%s$};\n", i, name.s);
+    }
+  }
+
+  // dessin des étiquettes extérieures
+  if (FORMAT.label.type != 0 && FORMAT.label.near) {
+    fprintf(file, "\n");
+    fprintf(file, "\\tikzset{every node/.style={draw=none}}\n");
+    for (int i = 0; i < Q->n; ++i) {
+      fixed_str name = LatexEscape(QueryName(Q, i));
+      fprintf(file, "  \\node at (%d) [above left] {$%s$};\n", i, name.s);
+    }
+  }
+
+  if (VIEW.caption != NULL) { // légende
+    double x = (Q->xy->bbox.xMin + Q->xy->bbox.xMax) / 2.,
+      y = Q->xy->bbox.yMax + (Q->xy->bbox.yMax - Q->xy->bbox.yMin) / 10.;
+    fixed_str caption = LatexEscape(FormatCaption(Q, VIEW.caption).s);
+    fprintf(file, "\n");
+    fprintf(file, "\\tikzset{every node/.style={draw=none}}\n");
+    fprintf(file, "\\node at (%lf, %lf) {%s};\n", x, y, caption.s);
+  }
+
+  fprintf(file, "\\end{tikzpicture}\n");
+  fprintf(file, "\n");
+  fprintf(file, "\\end{document}\n");
+
+  if (FORMAT.header) Header(file, Q, HEADER_EDGES, "%", d);
+}

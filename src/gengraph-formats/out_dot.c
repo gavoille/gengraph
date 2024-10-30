@@ -91,7 +91,7 @@ FILE * OutDotInit(FILE * file, query * Q)
   if(FORMAT.header) Header(file,Q,HEADER_BASE,"//",NULL);
   fprintf(file, "%sgraph {\n",(Q->directed)?"di":"");
   if(VIEW.caption!=NULL){
-    fprintf(file, "\tgraph [label=\"%s\"];\n",FormatCaption(Q,VIEW.caption));
+    fprintf(file, "\tgraph [label=\"%s\"];\n",FormatCaption(Q,VIEW.caption).s);
   }
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
   OUT.vSize = (usePos ? .05 : .12) * VIEW.vSize;

@@ -35,7 +35,7 @@ void OutHtmlInit(FILE * file, query * Q)
   fprintf(file, "<body>\n");
   fprintf(file, "<div id=\"G\"></div>\n");
   if (VIEW.caption != NULL) {
-    fprintf(file, "<p style=\"position: fixed; bottom: 0; width: 100%%; text-align: center;\">%s</p>\n", FormatCaption(Q, VIEW.caption));
+    fprintf(file, "<p style=\"position: fixed; bottom: 0; width: 100%%; text-align: center;\">%s</p>\n", FormatCaption(Q, VIEW.caption).s);
   }
   fprintf(file, "<script>\nwindow.onload = function() {\n\n");
   fprintf(file, "var E = new vis.DataSet([\n"); // pour les arêtes

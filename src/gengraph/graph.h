@@ -5,20 +5,14 @@
 #include "common.h"
 
 
-#define DIMAX       64 // dimension maximum pour un graphe (hypercube, pancake...)
-#define SURFACEMAX 256 // nombre maximum de coutures d'une surface
-
-
-typedef struct { double x, y; } point; // coordonnées 2D
-typedef struct { double xMin, yMin, xMax, yMax; } rectangle; // boîte
+typedef struct point point;
 typedef struct { int u, v; double w; } edge; // une arête avec un poids
 typedef struct { int i, j; } couple; // un couple d'indices
 typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un long)
 
 
 // Graphe
-typedef struct graph graph;
-struct graph {
+typedef struct graph {
   int n;      // nb de sommets, <0 si non défini
   long m;     // nb d'arêtes (calculé à quelques endroits), <0 si non défini ;
               // le type long devrait être utilisé partout pour les nombres d'arêtes
@@ -34,7 +28,7 @@ struct graph {
 
   int int1;   // paramètre : entier
   int* pint1; // paramètre : tableau d'entiers
-};
+} graph;
 
 
 graph* new_graph(int n);

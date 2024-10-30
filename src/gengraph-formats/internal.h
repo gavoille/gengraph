@@ -11,6 +11,11 @@
 #define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
 
 
+// Chaine à longueur maximale fixe pour le retour certaines fonctions (semblable à cmd_string de GenGraph CLI)
+typedef struct {
+  char s[1024];
+} fixed_str;
+
 // Renvoyé par ComputeDegInfo()
 struct deg_info {
   int minDeg, maxDeg;
@@ -20,8 +25,9 @@ struct deg_info {
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
 typedef struct {
   bool mem; // indique si le graphe doit être stocké en mémoire
-  cstring termS, // terminateur de description : "" (pour standard) ou ";" (dot)
-    edgeS; // caractères pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
+  cstring termS, // terminateur de terme : "" (pour standard) ou ";" (dot)
+    edgeS, // caractères pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
+    indentS; // indentation en début de ligne de description d'arêtes
   double vSize; // taille des sommets pour les formats graphiques
 } out_info;
 
@@ -35,7 +41,7 @@ graph_or_group_t String2Group(cstring str, int flags);
 
 int * CountDegs(query * Q);
 struct deg_info ComputeDegInfo(int n, int * d);
-string FormatCaption(query * Q, cstring caption);
+fixed_str FormatCaption(query * Q, cstring caption);
 
 int * OutEdgesFast(FILE * file, query * Q);
 int * OutEdges(FILE * file, query * Q);
