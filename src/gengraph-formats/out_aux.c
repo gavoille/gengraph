@@ -51,6 +51,15 @@ struct deg_info ComputeDegInfo(int n, int * d)
   return info;
 }
 
+struct vsize_deg_info GetInfoForDegVSize(int n, int *d)
+{
+  struct deg_info info = ComputeDegInfo(n, d);
+  struct vsize_deg_info sizeInfo = { .minDeg = info.minDeg, .smin = OUT.vSize };
+  sizeInfo.alpha = info.maxDeg == info.minDeg ? 0. :
+      sizeInfo.smin * (VSIZEK - 1.) / (info.maxDeg - info.minDeg);
+  return sizeInfo;
+}
+
 
 static bool PrintSeedsAux(query * Q, FILE * file, int code)
 /*

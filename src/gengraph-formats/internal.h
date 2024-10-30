@@ -22,6 +22,12 @@ struct deg_info {
   long nbEdges;
 };
 
+// Renvoyé par GetInfoForDegVSize()
+struct vsize_deg_info {
+  int minDeg;
+  double smin, alpha;
+};
+
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
 typedef struct {
   bool mem; // indique si le graphe doit être stocké en mémoire
@@ -41,6 +47,7 @@ graph_or_group_t String2Group(cstring str, int flags);
 
 int * CountDegs(query * Q);
 struct deg_info ComputeDegInfo(int n, int * d);
+struct vsize_deg_info GetInfoForDegVSize(int n, int * d);
 fixed_str FormatCaption(query * Q, cstring caption);
 
 int * OutEdgesFast(FILE * file, query * Q);

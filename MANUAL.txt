@@ -1793,11 +1793,10 @@ OPTIONS
 ....  ``-width <m>``
 
          Limite à ``m`` le nombre d'arêtes et de sommets isolés affichés
-         par ligne. Cette option n'a pas de signification particulière en
-         dehors des formats simple et DOT. Par exemple, ``-width 1``
-         affiche une arête (ou un sommet isolé) par ligne. L'option
-         ``-width 0`` affiche tout sur une seule ligne.
-         La valeur par défaut est 12.
+         par ligne. Cette option n'a d'effet que sur les formats simple,
+         DOT et TikZ. Par exemple, ``-width 1`` affiche une arête (ou un
+         sommet isolé) par ligne. L'option ``-width 0`` affiche tout sur
+         une seule ligne. La valeur par défaut est 12.
 
 ....  ``-header``
 ....  ``-noheader``
@@ -1855,11 +1854,6 @@ OPTIONS
               gengraph ''petersen'' **-label 1** [[-dot len]] 2 [[-visu]]
               gengraph ''gabriel'' 30 [[-view]] no pos **-label 1** -visu
               gengraph ''gabriel'' 30 **-label -3** [[-dot scale]] 4 [[-xy round]] 2 -visu
-
-         Au format DOT, lorsque l'étiquette est dans le sommet (b>0),
-         elle impose à celui-ci une taille minimale. On doit alors
-         généralement utiliser [[``-view vsize``]] pour voir les
-         différences de taille mises en place par [[``-vsize``]].
 
          Le paramètre ``d`` peut devenir utile lors de l'usage
          d'opérations : il détermine à quelle profondeur s'applique le
@@ -2462,9 +2456,14 @@ OPTIONS
          sommets).
 
          Cette option n'a d'effet qu'avec les formats graphiques : DOT et
-         ses dérivés ainsi que HTML. Elle ne fonctionne pas dans le
-         format HTML lorsque des étiquettes ([[``-label``]]) sont placées
-         dans les sommets. Elle peut être combinée avec [[``-vcolor``]].
+         ses dérivés, HTML et TikZ. Elle peut être combinée avec
+         [[``-vcolor``]].
+
+         Aux formats DOT et TikZ, lorsqu'il y a une étiquette dans le
+         sommet (mise en place par [[``-label``]]), elle impose à celui-ci
+         une taille minimale. On doit alors généralement utiliser
+         [[``-view vsize``]] pour voir les différences de taille mises en
+         place par ``-vsize``.
 
 ....  ``-view <option> [<paramètre>]...``
 ....  ``-view no <option>``

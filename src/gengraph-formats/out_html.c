@@ -49,12 +49,9 @@ void OutHtmlEnd(FILE * file, query * Q, int * d)
 
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
   fprintf(file, "var V = new vis.DataSet([\n");
-  struct { int minDeg; double smin, alpha; } sizeInfo;
-  if(FORMAT.vSize && Q->n>0){ // taille en fonction du degré
-    struct deg_info info=ComputeDegInfo(Q->n, d);
-    sizeInfo.minDeg=info.minDeg;
-    sizeInfo.smin=OUT.vSize;
-    sizeInfo.alpha=(info.maxDeg==info.minDeg)? 0 : sizeInfo.smin*(VSIZEK-1)/(double)(info.maxDeg-info.minDeg);
+  struct vsize_deg_info sizeInfo;
+  if(FORMAT.vSize==1 && Q->n>0){ // taille en fonction du degré
+    sizeInfo=GetInfoForDegVSize(Q->n, d);
   }
   color_data colData=GetColorData(Q,d);
   for(int u=0;u<Q->n;u++){

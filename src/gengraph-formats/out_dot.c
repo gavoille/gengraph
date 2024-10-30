@@ -195,12 +195,10 @@ void OutDotEnd(FILE * file, query * Q, int * d)
     }
 
     if(FORMAT.vSize==1 && Q->n>0){ // taille en fonction du degré
-      struct deg_info info=ComputeDegInfo(Q->n, d);
-      double smin=OUT.vSize,
-        alpha=(info.maxDeg==info.minDeg)? 0 : smin*(VSIZEK-1.)/(info.maxDeg-info.minDeg);
+      struct vsize_deg_info sizeInfo=GetInfoForDegVSize(Q->n, d);
       fprintf(file, "\n");
       for(int x=0;x<Q->n;x++){
-        double w=smin + alpha*(d[x]-info.minDeg);
+        double w=sizeInfo.smin + sizeInfo.alpha*(d[x]-sizeInfo.minDeg);
         fprintf(file, "\t%d [height=%.2lf, width=%.2lf];\n",x,w,w);
       }
     }

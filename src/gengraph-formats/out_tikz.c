@@ -43,10 +43,12 @@ void OutTikzInit(FILE * file, query * Q)
 
   if (FORMAT.header) Header(file, Q, HEADER_BASE, "%", NULL);
 
+  OUT.vSize = 4. * VIEW.vSize;
+
   fprintf(file, "\\documentclass{standalone}\n");
   fprintf(file, "\\usepackage{tikz}\n");
   fprintf(file, "\\usetikzlibrary{graphs}\n");
-  fprintf(file, "\\tikzstyle{vertex}=[draw=black,fill=white,circle,inner sep=1.4pt]\n");
+  fprintf(file, "\\tikzstyle{vertex}=[draw=black,fill=white,circle,inner sep=1.4pt,minimum size=%lfpt]\n", OUT.vSize);
   fprintf(file, "\\begin{document}\n");
   fprintf(file, "\n");
 
@@ -73,14 +75,25 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
   fprintf(file, "  };\n");
   fprintf(file, "\n");
 
+  struct vsize_deg_info sizeInfo;
+  if (FORMAT.vSize == 1 && Q->n > 0) { // taille en fonction du degré
+    sizeInfo = GetInfoForDegVSize(Q->n, d);
+  }
+
   // dessin des sommets avec ou sans étiquette à l'intérieur
   fprintf(file, "  \\tikzset{every node/.style={vertex}}\n");
   for (int i = 0; i < Q->n; ++i) {
+    fprintf(file, "  \\node ");
+    if (FORMAT.vSize == 1) {
+      double sz = sizeInfo.smin + sizeInfo.alpha * (d[i] - sizeInfo.minDeg);
+      fprintf(file, "[minimum size=%lfpt] ", sz);
+    }
+    fprintf(file, "at (%d)", i);
     if (FORMAT.label.type == 0 || FORMAT.label.near) {
-      fprintf(file, "  \\node at (%d) {};\n", i);
+      fprintf(file, " {};\n");
     } else {
       fixed_str name = LatexEscape(QueryName(Q, i));
-      fprintf(file, "  \\node at (%d) {$%s$};\n", i, name.s);
+      fprintf(file, " {$%s$};\n", name.s);
     }
   }
 
