@@ -149,7 +149,7 @@ _build/test/test-start: | _build/test/
 .INTERMEDIATE: _build/test/test-start
 
 _build/test/%.o: test/%.c $(DEPPROG) | _build/test/test-start
-	echo 'Compiling $<...' $(call TESTDEPFLAGS,$*)
+	echo 'Compiling $<...'
 	$(COMPILE.c) $(OUTPUT_OPTION) $(call TESTDEPFLAGS,$*) $<
 
 .ONESHELL:
