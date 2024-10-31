@@ -74,7 +74,7 @@ void Error(int errorCode, ...)
       "espace mémoire insuffisant.",
     [GGERR_QUERY_STACK_FULL] =
       "cette version de l'application ne prend pas en charge l'empilement de plus de %d requêtes de graphes ou groupes "
-        "(dépassement avec le paramètre n° %d « ``%s`` »).",
+      "(dépassement avec le paramètre n° %d « ``%s`` »).",
     [GGERR_ARITHMETIC_OVERFLOW] =
       "dépassement arithmétique.",
     [GGERR_INVALID_FUNCTION_CODE] =
@@ -116,6 +116,33 @@ void Error(int errorCode, ...)
     [GGERR_INVALID_FORMAT_FOR_OPTION] =
       "format invalide pour l'option ``%s``.",
 
+    [GGERR_SYNTAX_IDENTIFIER_OR_NUMBER] =
+      "``%s`` : identifiant ou nombre attendu à la position %zu. Obtenu : ``%s``.",
+    [GGERR_SYNTAX_COMPARATOR] =
+      "``%s`` : opérateur de comparaison attendu à la position %zu. Obtenu : ``%s``.",
+    [GGERR_SYNTAX_CLOSING_SQ_BRK] =
+      "``%s`` : crochet fermant attendu à la position %zu. Obtenu : ``%s``.",
+    [GGERR_SYNTAX_CLOSING_PAR] =
+      "``%s`` : parenthèse fermante attendue à la position %zu. Obtenu : ``%s``.",
+    [GGERR_SYNTAX_EXPRESSION] =
+      "``%s`` : expression attendue à la position %zu. Obtenu : ``%s``.",
+    [GGERR_SYNTAX_FUNCTION_PROTOTYPE] =
+      "``%s`` : prototype de fonction attendu à la position %zu. Obtenu : ``%s``.",
+    [GGERR_SYNTAX_EQUALS_SIGN] =
+      "``%s`` : signe égal attendu à la position %zu. Obtenu : ``%s``.",
+    [GGERR_SYNTAX_EOF] =
+      "``%s`` : fin de fichier attendue à la position %zu. Obtenu : ``%s``.",
+    [GGERR_NO_SUCH_INITIAL_PROTOTYPE] =
+      "``%s`` : fonction initiale ``%s`` non trouvée dans la définition.",
+    [GGERR_NO_SUCH_PROTOTYPE_AT] =
+      "``%s`` : à la position %zu, fonction ``%s`` non trouvée dans la définition.",
+    [GGERR_NO_SUCH_VARIABLE] =
+      "``%s`` : position %zu, variable ``%s`` non trouvée.",
+    [GGERR_EXPRESSION_DIV_BY_ZERO] =
+      "``%s`` : division par zéro à la position %zu, opérateur ``%s``.",
+    [GGERR_CALL_IN_GUARD] =
+      "``%s`` : appel de fonction à la position %zu, interdit dans une garde.",
+
     [GGERR_CANNOT_OPEN_FILE] =
       "impossible d'ouvrir le fichier, veuillez indiquer la commande à utiliser dans la variable d'environnement ``FILE_OPENER``.",
     [GGERR_CANNOT_OPEN_URL] =
@@ -151,7 +178,7 @@ void Warning(int warnCode, ...)
 /* Comme Error() mais pour un avertissement. */
 {
   static cstring const messages[] = {
-    [GGWARN_NONE] =
+    [GGWARN_NOTHING] =
       "rien.",
     [GGWARN_NONHANDLED_CASE] =
       "%s : cas non pris en charge.",
@@ -166,7 +193,7 @@ void Warning(int warnCode, ...)
   };
   Clih_updateWinSize(STDERR_FILENO);
   Clih_ParserBuf buf;
-  sprintf(buf.s, "/!\\**Avertissement :**/!\\ %s", TAKE_IF_PRESENT(messages, warnCode, messages[GGWARN_NONE]));
+  sprintf(buf.s, "/!\\**Avertissement :**/!\\ %s", TAKE_IF_PRESENT(messages, warnCode, messages[GGWARN_NOTHING]));
   va_list argPtr;
   va_start(argPtr, warnCode);
   vfprintf(stderr, Clih_formatAndWrap(buf.s).s, argPtr);

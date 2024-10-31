@@ -92,8 +92,8 @@ gdesc_t * File2List(FILE * f, bool (* idFilter)(void * arg, int id), void * arg)
 
     if (error) {
       // rien d'adéquat
-      char word[17];
-      fscanf_from(f, p, "%16[!-~]", word);
+      char word[17] = "";
+      fscanf_from(f, p, "%16[!-~]", word); // ! à ~ : caractères 33 à 126, ASCII imprimables
       if (word[0] == '\0') FatalError(GGERR_NON_ASCII_PRINTABLE_DATA, p, fgetc(f));
       else FatalError(GGERR_WRONG_INPUT_FORMAT_AT, p, word);
     }

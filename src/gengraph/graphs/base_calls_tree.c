@@ -286,7 +286,6 @@ int tree_binom(query* Q)
   }
 
   case QUERY_INIT:{
-    if(Q->variant<0||Q->variant>1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
     int const n=Q->param.i[0];
     int const k=Q->param.i[1];
     if(n<1||k<0||k>n) RET_n(0);
@@ -302,6 +301,8 @@ int tree_binom(query* Q)
   return graphaux_rep(Q, Q->data);
 }
 
+
+// FD pour Function Definition
 
 // Type d'unité lexicale
 typedef enum {
@@ -329,6 +330,10 @@ typedef struct {
 DeclareSlice(FDLexUnit)
 
 static size_t LexUnitSize(FDLexUnit unit)
+/*
+  Renvoie la taille à allouer pour un tableau recevant le texte d'une
+  unité lexicale.
+*/
 {
   return unit.end - unit.start + 1;
 }
@@ -377,7 +382,13 @@ Slice(FDLexUnit) LexifyFuncDef(char const * funcDef)
       } else if (isspace(funcDef[pos])) {
         ++pos;
       } else {
-        FatalError(GGERR_INVALID_PARAMETER);
+        char word[17] = "";
+        sscanf(funcDef + pos, "%16[!-~]", word); // ! à ~ : caractères 33 à 126, ASCII imprimables
+        if (word[0] == '\0') {
+          FatalError(GGERR_NON_ASCII_PRINTABLE_DATA, (long)pos, (unsigned char)funcDef[pos]);
+        } else {
+          FatalError(GGERR_WRONG_INPUT_FORMAT_AT, (long)pos, word);
+        }
       }
     }
   }
@@ -412,6 +423,17 @@ void BacktrackFDLex(FDLexReader * reader)
 void GetFDLexToken(char const * funcDef, FDLexUnit unit, char buf[])
 {
   sprintf(buf, "%.*s", (int)(unit.end - unit.start), funcDef + unit.start);
+}
+
+
+static void CallsTreeSyntaxError(int error, FDLexReader * reader, FDLexUnit unit)
+/*
+  Déclare une erreur de syntaxe en affichant l'élément lexical bloquant.
+*/
+{
+  char unitStr[LexUnitSize(unit)];
+  GetFDLexToken(reader->funcDef, unit, unitStr);
+  FatalError(error, "calls_tree", unit.start, unit.type == FD_LEX_END ? "<EOF>" : unitStr);
 }
 
 
@@ -478,14 +500,16 @@ static FDExpression SyntacticTreeOfOneParam(FDLexReader * reader)
   } else if (unit.type == FD_LEX_OP) {
     char opStr[LexUnitSize(unit)];
     GetFDLexToken(reader->funcDef, unit, opStr);
-    unit = ReadFDLex(reader);
-    if ((opStr[0] != '+' && opStr[0] != '-') || unit.type != FD_LEX_NUMBER) {
-      FatalError(GGERR_INVALID_PARAMETER);
+    FDLexUnit unit2 = ReadFDLex(reader);
+    if ((opStr[0] != '+' && opStr[0] != '-') || unit2.type != FD_LEX_NUMBER) {
+      CallsTreeSyntaxError(GGERR_SYNTAX_IDENTIFIER_OR_NUMBER, reader, unit);
     }
-    char nbStr[LexUnitSize(unit)];
-    GetFDLexToken(reader->funcDef, unit, nbStr);
+    char nbStr[LexUnitSize(unit2)];
+    GetFDLexToken(reader->funcDef, unit2, nbStr);
     int number = atoi(nbStr) * (opStr[0] == '-' ? -1 : 1);
     result = (FDExpression){ .type = FD_VAL_NUMBER, .number = number };
+  } else {
+    CallsTreeSyntaxError(GGERR_SYNTAX_IDENTIFIER_OR_NUMBER, reader, unit);
   }
   return result;
 }
@@ -516,12 +540,13 @@ static Slice(FDExpression) SyntacticTreeOfGuards(FDLexReader * reader)
     guard.op.expr1 = SyntacticTreeOfExpression(reader);
     guard.op.op = ReadFDLex(reader);
     if (guard.op.op.type != FD_LEX_COMPAR) {
-      FatalError(GGERR_INVALID_PARAMETER);
+      CallsTreeSyntaxError(GGERR_SYNTAX_COMPARATOR, reader, guard.op.op);
     }
     guard.op.expr2 = SyntacticTreeOfExpression(reader);
     dynarr_push(&result, guard);
-    if (ReadFDLex(reader).type != FD_LEX_CLOS_BRK) {
-      FatalError(GGERR_INVALID_PARAMETER);
+    FDLexUnit unit = ReadFDLex(reader);
+    if (unit.type != FD_LEX_CLOS_BRK) {
+      CallsTreeSyntaxError(GGERR_SYNTAX_CLOSING_SQ_BRK, reader, unit);
     }
   }
   BacktrackFDLex(reader);
@@ -557,7 +582,7 @@ static FDExpression * SyntacticTreeOfExpression(FDLexReader * reader)
     char opStr[LexUnitSize(unit)];
     GetFDLexToken(reader->funcDef, unit, opStr);
     if (opStr[0] != '+' && opStr[1] != '-') {
-      FatalError(GGERR_INVALID_PARAMETER);
+      CallsTreeSyntaxError(GGERR_SYNTAX_EXPRESSION, reader, unit);
     }
     sign = alloc((FDExpression){ .type = FD_VAL_OP, .op = { .op = unit } });
     unit = ReadFDLex(reader);
@@ -573,17 +598,19 @@ static FDExpression * SyntacticTreeOfExpression(FDLexReader * reader)
     } else {
       result = alloc((FDExpression){ .type = FD_VAL_CALL, .call.ident = unit });
       result->call.args = SyntacticTreeOfArgs(reader);
-      if (ReadFDLex(reader).type != FD_LEX_CLOS_PAR) {
-        FatalError(GGERR_INVALID_PARAMETER);
+      unit = ReadFDLex(reader);
+      if (unit.type != FD_LEX_CLOS_PAR) {
+        CallsTreeSyntaxError(GGERR_SYNTAX_CLOSING_PAR, reader, unit);
       }
     }
   } else if (unit.type == FD_LEX_OPEN_PAR) {
     result = SyntacticTreeOfExpression(reader);
-    if (ReadFDLex(reader).type != FD_LEX_CLOS_PAR) {
-      FatalError(GGERR_INVALID_PARAMETER);
+    unit = ReadFDLex(reader);
+    if (unit.type != FD_LEX_CLOS_PAR) {
+      CallsTreeSyntaxError(GGERR_SYNTAX_CLOSING_PAR, reader, unit);
     }
   } else {
-    FatalError(GGERR_INVALID_PARAMETER);
+    CallsTreeSyntaxError(GGERR_SYNTAX_EXPRESSION, reader, unit);
   }
   if (sign != NULL) {
     sign->op.expr2 = result;
@@ -604,22 +631,23 @@ static FDFuncCase SyntacticTreeOfFuncCase(FDLexReader * reader)
   FDFuncCase result = {};
   FDLexUnit unit = ReadFDLex(reader);
   if (unit.type != FD_LEX_IDENTIFIER || ReadFDLex(reader).type != FD_LEX_OPEN_PAR) {
-    FatalError(GGERR_INVALID_PARAMETER);
+    CallsTreeSyntaxError(GGERR_SYNTAX_FUNCTION_PROTOTYPE, reader, unit);
   }
   result.ident = unit;
   result.params = SyntacticTreeOfParams(reader);
-  if (ReadFDLex(reader).type != FD_LEX_CLOS_PAR) {
-    FatalError(GGERR_INVALID_PARAMETER);
+  unit = ReadFDLex(reader);
+  if (unit.type != FD_LEX_CLOS_PAR) {
+    CallsTreeSyntaxError(GGERR_SYNTAX_CLOSING_PAR, reader, unit);
   }
   result.guards = SyntacticTreeOfGuards(reader);
   unit = ReadFDLex(reader);
   if (unit.type != FD_LEX_COMPAR) {
-    FatalError(GGERR_INVALID_PARAMETER);
+    CallsTreeSyntaxError(GGERR_SYNTAX_EQUALS_SIGN, reader, unit);
   }
   char opStr[LexUnitSize(unit)];
   GetFDLexToken(reader->funcDef, unit, opStr);
-  if (opStr[0] != '=') {
-    FatalError(GGERR_INVALID_PARAMETER);
+  if (strcmp(opStr, "=") != 0) {
+    CallsTreeSyntaxError(GGERR_SYNTAX_EQUALS_SIGN, reader, unit);
   }
   result.value = SyntacticTreeOfExpression(reader);
   return result;
@@ -635,7 +663,7 @@ Slice(FDFuncCase) SyntacticTreeOfFuncDef(FDLexReader * reader)
     dynarr_push(&result, SyntacticTreeOfFuncCase(reader));
   }
   if (unit.type != FD_LEX_END) {
-    FatalError(GGERR_INVALID_PARAMETER);
+    CallsTreeSyntaxError(GGERR_SYNTAX_EOF, reader, unit);
   }
   return slice_on(FDFuncCase, result);
 }
@@ -797,7 +825,7 @@ FDLexUnit FindFuncNameLex(char const * funcDef, Slice(FDFuncCase) funcCases, cha
       return fc.ident;
     }
   }
-  FatalError(GGERR_INVALID_PARAMETER);
+  FatalError(GGERR_NO_SUCH_INITIAL_PROTOTYPE, "calls_tree", funcName);
 }
 
 FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, int parent);
@@ -881,7 +909,7 @@ FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, i
         return (FDExprResult){ .value = var.value, .index = index };
       }
     }
-    FatalError(GGERR_INVALID_PARAMETER);
+    FatalError(GGERR_NO_SUCH_VARIABLE, "calls_tree", expr.ident.start, ident1);
   }
 
   case FD_VAL_NUMBER:
@@ -908,12 +936,12 @@ FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, i
       return (FDExprResult){ .value = value1 * value2, .index = index };
     case '/':
       if (value2 == 0) {
-        FatalError(GGERR_INVALID_PARAMETER);
+        FatalError(GGERR_EXPRESSION_DIV_BY_ZERO, "calls_tree", expr.op.op.start, opStr);
       }
       return (FDExprResult){ .value = value1 / value2, .index = index };
     case '%':
       if (value2 == 0) {
-        FatalError(GGERR_INVALID_PARAMETER);
+        FatalError(GGERR_EXPRESSION_DIV_BY_ZERO, "calls_tree", expr.op.op.start, opStr);
       }
       return (FDExprResult){ .value = value1 % value2, .index = index };
     case '^':
@@ -947,8 +975,8 @@ FDExprResult calls_tree_rec(FDFuncEval funcEval, int index, int parent)
   tableaux sont alloués) les données sur l'appel en cours.
 */
 {
-  if (parent < -1) { // appel dans une comparaison pour un paramètre
-    FatalError(GGERR_INVALID_PARAMETER);
+  if (parent < -1) { // appel dans une garde
+    FatalError(GGERR_CALL_IN_GUARD, "calls_tree", funcEval.funcName.start);
   }
   for_slice (FDFuncCase, fc, funcEval.funcCases) {
     if (FuncCaseMatches(&funcEval, fc)) {
@@ -966,7 +994,9 @@ FDExprResult calls_tree_rec(FDFuncEval funcEval, int index, int parent)
       return result;
     }
   }
-  FatalError(GGERR_INVALID_PARAMETER);
+  char funcNameStr[LexUnitSize(funcEval.funcName)];
+  GetFDLexToken(funcEval.funcDef, funcEval.funcName, funcNameStr);
+  FatalError(GGERR_NO_SUCH_PROTOTYPE_AT, "calls_tree", funcEval.funcName.start, funcNameStr);
 }
 
 int calls_tree(query * Q)
@@ -978,6 +1008,9 @@ int calls_tree(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
+    if (Q->variant < 0 || Q->variant > 1) {
+      FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
+    }
     // on récupère l'arbre syntaxique, en passant par la décomposition lexicale
     Slice(FDLexUnit) lexUnits = LexifyFuncDef(Q->param.s);
     Slice(FDFuncCase) funcCases = SyntacticTreeOfFuncDef(
