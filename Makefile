@@ -135,7 +135,7 @@ include $(wildcard $(DEPFILES) $(TESTDEPFILES))
 
 $(OBJDIR)/obj-start: | $(OBJDIR)/
 	mkdir -p $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/)
-	echo 'Compilation command is: $(COMPILE.c) -o $(OBJDIR)/**.o '$(call DEPFLAGS,**)' $(OBJDIR)/**.o'
+	echo 'Compilation command is: $(COMPILE.c) -o $(OBJDIR)/**.o '$(call DEPFLAGS,**)' src/**.c'
 	touch $@
 .INTERMEDIATE: $(OBJDIR)/obj-start
 
