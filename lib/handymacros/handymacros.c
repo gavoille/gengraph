@@ -23,6 +23,8 @@ FUNC bool has_prefix(char const * str, char const * prefix)
 
 FUNC extern inline bool has_suffix(char const * str, char const * suffix);
 
+FUNC extern inline char * hm_strdup(char const * str);
+
 
 DefComparator(int, i)
 DefComparator(long, l)

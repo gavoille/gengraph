@@ -134,8 +134,7 @@ static query * PutGraphConfig(GraphConfig conf)
     for (int k = 1; k <= d; ++k) Q->param.i[s + k] = 2;
   }
   if ((conf.prmType & PARAMS_LOAD) == PARAMS_LOAD) {
-    char const * s = NextArg("fichier");
-    Q->param.s = strdup(s); // attention, strdup() est une macro qui utilise plusieurs fois s
+    Q->param.s = strdup(NextArg("fichier"));
   }
   if ((conf.prmType & PARAMS_GROUP) == PARAMS_GROUP) {
     TOP_GROUP_BOUNDS(firstQ, nbQ);
@@ -292,8 +291,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("doily"), doily, ())
   GRAPH_CONFIG(("schlafli"), schlafli, (I_PARAMS(8, 4, 2, 3, 6, -1)))
   /*GRAPH_CONFIG(("ngon2"), ngon2, (.pos = true), {
-      char const * s = NextArg("s");
-      Q->param.s = strdup(s);
+      Q->param.s = strdup(NextArg("s"));
       int t = strlen(Q->param.s) / 2 + 1;
       REALLOC(Q->param.i, Q->param.iLen = t + 1);
       Q->param.i[0] = t;
@@ -448,10 +446,8 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("clebsch"), clebsch, (PARAMS_HYPERCUBE))
     // Autre
   GRAPH_CONFIG(("calls_tree"), calls_tree, (.directed = true), {
-      char const * s = NextArg("def"),
-        * s2 = NextArg("f");
-      Q->param.s = strdup(s);
-      Q->param.s2 = strdup(s2);
+      Q->param.s = strdup(NextArg("définition"));
+      Q->param.s2 = strdup(NextArg("f"));
       // on fait comme pour PARAMS_USERINTS
       int k = ARGS.argi;
       while (strcmp(NextArg("."), ".") != 0);

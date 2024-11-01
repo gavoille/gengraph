@@ -342,7 +342,9 @@ FUNC inline bool has_suffix(char const * str, char const * suffix)
 }
 
 #if !(defined __STDC_VERSION__ && __STDC_VERSION__ >= 202311L)
-   #define strdup(str) ((char *)memdup(str, strlen(str) + 1))
+   FUNC inline char * hm_strdup(char const * str)
+   { return hm_memdup(str, strlen(str) + 1); }
+   #define strdup hm_strdup
 #endif
 
 
