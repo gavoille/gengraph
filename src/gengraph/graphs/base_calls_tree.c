@@ -812,20 +812,20 @@ typedef struct {
   int index; // le prochain indice disponible pour stocker les données sur un appel de fonction
 } FDExprResult;
 
-FDLexUnit FindFuncNameLex(char const * funcDef, Slice(FDFuncCase) funcCases, char const * funcName)
+FDLexUnit FindFuncNameLex(char const * funcDef, Slice(FDFuncCase) funcCases, char const * funcName, int nbParams)
 /*
-  Trouve l'unité lexicale correspondant à un nom de fonction donné, en
-  cherchant dans les cas de fonctions fournis.
+  Trouve l'unité lexicale correspondant à un nom de fonction et un nombre
+  d'arguments donnés, en cherchant dans les cas de fonctions fournis.
 */
 {
   for_slice (FDFuncCase, fc, funcCases) {
     char funcName2[LexUnitSize(fc.ident)];
     GetFDLexToken(funcDef, fc.ident, funcName2);
-    if (strcmp(funcName, funcName2) == 0) {
+    if (strcmp(funcName, funcName2) == 0 && nbParams == fc.params.len) {
       return fc.ident;
     }
   }
-  FatalError(GGERR_NO_SUCH_INITIAL_PROTOTYPE, "calls_tree", funcName);
+  FatalError(GGERR_NO_SUCH_INITIAL_PROTOTYPE, "calls_tree", funcName, nbParams);
 }
 
 FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, int parent);
@@ -1017,11 +1017,11 @@ int calls_tree(query * Q)
         &(FDLexReader){ .funcDef = Q->param.s, .units = lexUnits });
     free(lexUnits.data);
     // on prépare les arguments pour la fonction récursive
+    FDLexUnit firstFuncName = FindFuncNameLex(Q->param.s, funcCases, Q->param.s2, Q->param.i[0]);
     Slice(FDVarAssign) initArgs = slice_new(FDVarAssign, Q->param.i[0]);
     for (int argNum = 0; argNum < initArgs.len; ++argNum) {
       initArgs.data[argNum].value = Q->param.i[1 + argNum];
     }
-    FDLexUnit firstFuncName = FindFuncNameLex(Q->param.s, funcCases, Q->param.s2);
     FDFuncEval funcEval = { Q->param.s, funcCases, firstFuncName, initArgs };
     // on appelle la fonction récursive d'abord pour le nombre de sommets, ensuite pour le contenu
     Q->n = calls_tree_rec(funcEval, 0, -1).index;

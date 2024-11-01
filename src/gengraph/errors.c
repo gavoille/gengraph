@@ -133,7 +133,7 @@ void Error(int errorCode, ...)
     [GGERR_SYNTAX_EOF] =
       "``%s`` : fin de fichier attendue à la position %zu. Obtenu : ``%s``.",
     [GGERR_NO_SUCH_INITIAL_PROTOTYPE] =
-      "``%s`` : fonction initiale ``%s`` non trouvée dans la définition.",
+      "``%s`` : fonction initiale ``%s`` à %d argument(s) non trouvée dans la définition.",
     [GGERR_NO_SUCH_PROTOTYPE_AT] =
       "``%s`` : à la position %zu, fonction ``%s`` non trouvée dans la définition.",
     [GGERR_NO_SUCH_VARIABLE] =
