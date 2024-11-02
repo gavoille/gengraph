@@ -1,5 +1,9 @@
 #include "internal.h"
+#include "color.h"
 #include <gengraph/xy.h>
+
+
+#define NODE_PADDING 1.4
 
 
 static fixed_str LatexEscape(cstring str)
@@ -48,7 +52,8 @@ void OutTikzInit(FILE * file, query * Q)
   fprintf(file, "\\documentclass{standalone}\n");
   fprintf(file, "\\usepackage{tikz}\n");
   fprintf(file, "\\usetikzlibrary{graphs}\n");
-  fprintf(file, "\\tikzstyle{vertex}=[draw=black,fill=white,circle,inner sep=1.4pt,minimum size=%lfpt]\n", OUT.vSize);
+  fprintf(file, "\\tikzstyle{vertex}=[draw=black,fill=white,circle,inner sep=%.3lfpt,minimum size=%.3lfpt]\n",
+    NODE_PADDING, OUT.vSize);
   fprintf(file, "\\begin{document}\n");
   fprintf(file, "\n");
 
@@ -75,6 +80,7 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
   fprintf(file, "  };\n");
   fprintf(file, "\n");
 
+  color_data colData = GetColorData(Q, d);
   struct vsize_deg_info sizeInfo;
   if (FORMAT.vSize == 1 && Q->n > 0) { // taille en fonction du degré
     sizeInfo = GetInfoForDegVSize(Q->n, d);
@@ -84,9 +90,13 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
   fprintf(file, "  \\tikzset{every node/.style={vertex}}\n");
   for (int i = 0; i < Q->n; ++i) {
     fprintf(file, "  \\node ");
+    if (colData.nb > 0) {
+      color col = colData.colors[colData.vColIndices[i]];
+      fprintf(file, "[fill={rgb,255:red,%d;green,%d;blue,%d}] ", col.r, col.g, col.b);
+    }
     if (FORMAT.vSize == 1) {
       double sz = sizeInfo.smin + sizeInfo.alpha * (d[i] - sizeInfo.minDeg);
-      fprintf(file, "[minimum size=%lfpt] ", sz);
+      fprintf(file, "[minimum size=%.3lfpt] ", sz);
     }
     fprintf(file, "at (%d)", i);
     if (FORMAT.label.type == 0 || FORMAT.label.near) {
@@ -100,10 +110,15 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
   // dessin des étiquettes extérieures
   if (FORMAT.label.type != 0 && FORMAT.label.near) {
     fprintf(file, "\n");
-    fprintf(file, "\\tikzset{every node/.style={draw=none}}\n");
+    fprintf(file, "\\tikzset{every node/.style={draw=none,minimum size=%.3lfpt}}\n", OUT.vSize);
     for (int i = 0; i < Q->n; ++i) {
+      fprintf(file, "  \\node ");
+      if (FORMAT.vSize == 1) {
+        double sz = sizeInfo.smin + sizeInfo.alpha * (d[i] - sizeInfo.minDeg);
+        fprintf(file, "[minimum size=%lfpt] ", sz + NODE_PADDING);
+      }
       fixed_str name = LatexEscape(QueryName(Q, i));
-      fprintf(file, "  \\node at (%d) [above left] {$%s$};\n", i, name.s);
+      fprintf(file, " at (%d) [above left] {$%s$};\n", i, name.s);
     }
   }
 
