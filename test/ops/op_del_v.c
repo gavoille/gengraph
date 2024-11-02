@@ -1,5 +1,6 @@
 #include "../common.h"
 #include <gengraph/algos/algos.h>
+#include <gengraph-formats/format.h>
 
 
 int main(void)
@@ -22,7 +23,7 @@ int main(void)
   PopLastQuery(Q, G);
 
 
-  pcg32_srandom(0, SETT.seed);
+  pcg32_srandom(0, FORMAT.mainSeed);
 
 
   Run("mesh", "4", "5", "-op", "del-v", ".5", "-fast");
@@ -38,7 +39,7 @@ int main(void)
   PopLastQuery(Q, G);
 
 
-  pcg32_srandom(0, SETT.seed);
+  pcg32_srandom(0, FORMAT.mainSeed);
 
 
   Run("mesh", "4", "5", "-op", "del-v", "-4");
@@ -54,7 +55,7 @@ int main(void)
   PopLastQuery(Q, G);
 
 
-  pcg32_srandom(0, SETT.seed);
+  pcg32_srandom(0, FORMAT.mainSeed);
 
 
   Run("mesh", "4", "5", "-op", "del-v", "-4", "-fast");

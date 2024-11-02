@@ -1,13 +1,14 @@
 #include "seed.h"
 #include "settings.h"
+#include <gengraph-formats/format.h>
 
 
 void InitMainSeed(void)
 /* Initialise le générateur d'aléatoire principal et sa graine. */
 {
   uint64_t mask = SETT.seedBits >= 64 ? -1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
-  SETT.seed = ((uint64_t)arc4random() << 32 | arc4random()) & mask; // initialisation vraiment aléatoire
-  pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence
+  FORMAT.mainSeed = ((uint64_t)arc4random() << 32 | arc4random()) & mask; // initialisation vraiment aléatoire
+  pcg32_srandom(0, FORMAT.mainSeed); // arguments : position dans la séquence aléatoire, numéro de séquence
 }
 
 

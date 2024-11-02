@@ -1,5 +1,6 @@
 #include "../common.h"
 #include <gengraph/algos/algos.h>
+#include <gengraph-formats/format.h>
 
 
 int main(void)
@@ -26,7 +27,7 @@ int main(void)
   PopLastQuery(Q2, G2);
 
 
-  pcg32_srandom(0, SETT.seed);
+  pcg32_srandom(0, FORMAT.mainSeed);
 
 
   Run("random", "15", ".3", "-store", "-op", "line-graph", "-fast");

@@ -1,8 +1,8 @@
 #include "common.h"
-#include <gengraph-cli/util.h>
-#include <gengraph-cli/settings.h>
-#include <gengraph-cli/seed.h>
 #include <gengraph/graphs/graphs.h>
+#include <gengraph-cli/util.h>
+#include <gengraph-cli/seed.h>
+#include <gengraph-formats/format.h>
 
 
 query_stack QSTACK = {};
@@ -29,21 +29,28 @@ void InitTest(cstring title)
     // QSTACK.cur = QSTACK.grpCur = 0
   }
 
-  printf("Test %s... Seed: %" PRIu64 "\n", title, SETT.seed);
+  printf("Test %s... Seed: %" PRIu64 "\n", title, FORMAT.mainSeed);
 }
 
 
 void DeinitTest(void)
 {
   free_query(QSTACK.stack[0]);
+
+  // on désalloue les tests
+  for (int i = 0; i <= SETT.curTest; ++i) {
+    if (SETT.tests[i].free_data != NULL) {
+      SETT.tests[i].free_data(SETT.tests[i].data);
+    }
+  }
 }
 
 
 void ChangeMainSeed(uint64_t seed)
 /* Appeler cette fonction au début d'un test pour fixer la graine. */
 {
-  SETT.seed = seed;
-  pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence
+  FORMAT.mainSeed = seed;
+  pcg32_srandom(0, FORMAT.mainSeed); // arguments : position dans la séquence aléatoire, numéro de séquence
 }
 
 

@@ -3,7 +3,6 @@
 #include <gengraph/xy.h>
 #include <gengraph/algos/algos.h>
 #include <gengraph-cli/util.h>
-#include <gengraph-cli/settings.h>
 
 
 int * CountDegs(query * Q)
@@ -109,7 +108,7 @@ void Header(FILE * file, query * Q, int flags, cstring prefix, int * d)
     fprintf(file, "%s\n", prefix);
     fprintf(file, "%s %s\n", prefix, CurDateTimeStr());
     fprintf(file, "%s %s\n", prefix, GetInvocationCmd().s);
-    fprintf(file, "%s main seed: %" PRIu64 "\n", prefix, SETT.seed);
+    fprintf(file, "%s main seed: %" PRIu64 "\n", prefix, FORMAT.mainSeed);
     fprintf(file, "%s query seeds: ", prefix);
     PrintSeeds(Q, file);
     fprintf(file, "\n");
@@ -137,7 +136,7 @@ fixed_str FormatCaption(query * Q, cstring caption)
     for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
       // Remplace les occurrences de %SEED% par la graine
       if (has_prefix(capPtr, "%SEED%")) {
-        bufPtr += sprintf(bufPtr, "%" PRIu64, SETT.seed);
+        bufPtr += sprintf(bufPtr, "%" PRIu64, FORMAT.mainSeed);
         capPtr += lit_strlen("%SEED%") - 1;
       } else {
         *bufPtr = *capPtr;

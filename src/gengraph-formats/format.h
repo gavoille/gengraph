@@ -40,6 +40,7 @@ typedef struct {
   bool header; // -header
   int width;   // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne
   int vSize;   // code pour la taille des sommets (actuellement, soit 0 soit 1) : -vsize
+  uint64_t mainSeed;// graine principale (-main-seed) à afficher dans l'en-tête
 } format_settings;
 
 extern format_settings FORMAT;

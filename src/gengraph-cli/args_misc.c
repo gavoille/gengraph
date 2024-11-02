@@ -79,7 +79,7 @@ bool ParseMiscOptions(void)
     scanf("%*[^\n]");
     scanf("%*1[\n]");
   } CASE_ARG("-print-seeds") {
-    printf("Main seed: %" PRIu64 "\n", SETT.seed);
+    printf("Main seed: %" PRIu64 "\n", FORMAT.mainSeed);
     if (QSTACK.cur > 0) {
       printf("Query seeds: ");
       PrintSeeds(QSTACK.stack[QSTACK.cur], stdout);
@@ -98,8 +98,8 @@ bool ParseMiscOptions(void)
     }
     InitMainSeed();
   } CASE_ARG("-main-seed") {
-    NextArg("s", "%" SCNu64, &SETT.seed);
-    pcg32_srandom(0, SETT.seed); // arguments : position dans la séquence aléatoire, numéro de séquence
+    NextArg("s", "%" SCNu64, &FORMAT.mainSeed);
+    pcg32_srandom(0, FORMAT.mainSeed); // arguments : position dans la séquence aléatoire, numéro de séquence
   } CASE_ARG("-xy-as-default") {
     if (QSTACK.stack[QSTACK.cur]->xy == NULL) {
       free(QSTACK.stack[0]->xy), QSTACK.stack[0]->xy = NULL;
