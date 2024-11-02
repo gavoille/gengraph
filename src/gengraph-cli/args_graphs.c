@@ -52,13 +52,13 @@ typedef struct {
   laquelle écrire avec NextArg().
 */
 #define QUERIES(...) \
-  .nbQueries = sizeof((query *[]){ __VA_ARGS__ }) / sizeof(query *), (query *[]){ __VA_ARGS__ }
+  .nbQueries = lit_array_len(query *, { __VA_ARGS__ }), (query *[]){ __VA_ARGS__ }
 #define I_PARAMS(...) \
-  .nbFixedInts = sizeof((int[]){ __VA_ARGS__ }) / sizeof(int), (int[]){ __VA_ARGS__ }
+  .nbFixedInts = lit_array_len(int, { __VA_ARGS__ }), (int[]){ __VA_ARGS__ }
 #define I_USER(...) \
-  .nbUserInts = sizeof((char const *[]){ __VA_ARGS__ }) / sizeof(char const *), (char const *[]){ __VA_ARGS__ }
+  .nbUserInts = lit_array_len(char const *, { __VA_ARGS__ }), (char const *[]){ __VA_ARGS__ }
 #define D_PARAMS(...) \
-  .nbFloats = sizeof((double[]){ __VA_ARGS__ }) / sizeof(double), (double[]){ __VA_ARGS__ }
+  .nbFloats = lit_array_len(double, { __VA_ARGS__ }), (double[]){ __VA_ARGS__ }
 
 
 static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])

@@ -25,7 +25,8 @@ typedef struct {
 // Configuration à appliquer pour une option -xy (similaire à GraphConfig dans args_graphs.c)
 typedef struct {
   int xyType;
-  int nbParams; Param * params;
+  int nbParams;
+  Param * params;
 } XYConfig;
 
 
@@ -79,7 +80,7 @@ void ParseXYArgs(query * Q)
     CASE_ARG(#name) { \
       XYConfig conf = { \
         (int[1]){ type }[0], \
-        sizeof((Param[]){ va_args(params) }) / sizeof(Param), (Param[]){ va_args(params) }, \
+        lit_array_len(Param, { va_args(params) }), (Param[]){ va_args(params) }, \
       }; \
       PutXYConfig(Q, conf); \
       __VA_ARGS__ \
@@ -153,6 +154,19 @@ void ParseXYArgs(query * Q)
   XY_CONFIG(convex, XY_CONVEX, ())
   XY_CONFIG(convex2, XY_CONVEX2, ())
   XY_CONFIG(unique, , (), { Q->xy->unique = true; })
+  CASE_ARG("tree") {
+    if (QSTACK.cur < 2) {
+      FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 2, QSTACK.cur);
+    }
+    graph * G = GenQueryGraph(Q);
+    free_query(Q);
+    --QSTACK.cur;
+    Q = QSTACK.stack[QSTACK.cur];
+    Param params[] = { PARAM(vertex, "r"), PARAM(direction, "d") };
+    XYConfig conf = { XY_TREE, array_len(params), params };
+    PutXYConfig(Q, conf);
+    Q->xy->G = G;
+  }
   CASE_ARG("none") {
     free(Q->xy), Q->xy = NULL;
   }

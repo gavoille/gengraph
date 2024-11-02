@@ -57,7 +57,7 @@ void OutTikzInit(FILE * file, query * Q)
   fprintf(file, "\\begin{document}\n");
   fprintf(file, "\n");
 
-  fprintf(file, "\\begin{tikzpicture}[scale=%.3lf,yscale=-1]\n", TikzScale(Q));
+  fprintf(file, "\\begin{tikzpicture}[scale=%.3lf]\n", TikzScale(Q));
 
   // pour avoir au minimum un carré [0,1]×[0,1]
   fprintf(file, "  \\tikzset{every node/.style={draw=none}}\n");

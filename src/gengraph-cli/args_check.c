@@ -14,7 +14,7 @@ typedef struct {
 } CheckConfig;
 
 #define I_USER(...) \
-  .nbInts = sizeof((char const *[]){ __VA_ARGS__ }) / sizeof(char const *), (char const *[]){ __VA_ARGS__ }
+  .nbInts = lit_array_len(char const *, { __VA_ARGS__ }), (char const *[]){ __VA_ARGS__ }
 
 
 static void ParseRoutingArgs(void)

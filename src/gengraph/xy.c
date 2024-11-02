@@ -31,6 +31,9 @@ query_xy * clone_query_xy(query_xy const * xy, int n)
     ALLOC(xy2->pos, n);
     memcpy(xy2->pos, xy->pos, n * sizeof(*xy2->pos));
   }
+  if (xy->G != NULL) {
+    xy2->G = clone_graph(xy->G);
+  }
   return xy2;
 }
 
@@ -39,6 +42,7 @@ void free_query_xy(query_xy * xy)
   if (xy == NULL) return;
   free(xy->pos);
   free(xy->seed.pos);
+  free_graph(xy->G);
   free(xy);
 }
 
@@ -85,6 +89,34 @@ int LoadXY(query_xy* xy, int n)
   }
   if (f != stdin) fclose(f);
   return i; // i=minimum entre n et le nb de valeurs lues
+}
+
+
+double TreeXY(query_xy * xy, int vertex, bits_t marks[], double startPos, int depth)
+/*
+  Parcourt en profondeur le graphe xy->G, en partant du sommet vertex et
+  en sautant les sommets marqués dans le tableau marks, afin de
+  positionner les sommets sur un arbre, sur lequel chaque nœud est au
+  milieu de ses enfants sur l'axe des abscisses (ou des ordonnées si
+  xy->direction<>0), entre startPos et endPos. depth est utilisé pour
+  choisir l'autre coordonnée du sommet.
+*/
+{
+  if (bit(marks, vertex)) { // sommet déjà marqué
+    return startPos;
+  }
+  bit_on(marks, vertex);
+  double endPos = startPos - 1.;
+  for (int a = 0; a < xy->G->d[vertex]; ++a) {
+    int j = xy->G->L[vertex][a];
+    if (bit(marks, j)) continue;
+    endPos = TreeXY(xy, j, marks, endPos + 1., depth + 1);
+  }
+  if (endPos < startPos) endPos = startPos;
+  xy->pos[vertex] = xy->direction == 0 ?
+      (point){ (startPos + endPos) / 2., depth } :
+      (point){ depth, (startPos + endPos) / 2. };
+  return endPos;
 }
 
 
@@ -452,6 +484,23 @@ void InitXY(query* Q)
       QSORT(xy->pos,Q->n,fcmp_angle); // trie les angles
       for(i=1;i<Q->n;i++) xy->pos[i].x += xy->pos[i-1].x,xy->pos[i].y += xy->pos[i-1].y; // dessin
     }
+    break;
+  }
+
+  case XY_TREE: {
+    // points pour afficher agréablement l'arbre donné par Q->xy->G
+
+    if (Q->xy->G->n != Q->n) {
+      FatalError(GGERR_INVALID_PARAMETER);
+    } else if (Q->xy->vertex >= Q->n) {
+      FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+    } else if (Q->xy->vertex < 0) {
+      FatalError(GGERR_NEGATIVE_ID, Q->xy->vertex);
+    }
+
+    NALLOC0(bits_t, marks, bitnslots(Q->xy->G->n));
+    TreeXY(Q->xy, Q->xy->vertex, marks, 0.f, 0);
+    free(marks);
     break;
   }
 

@@ -8,6 +8,7 @@
 #define SURFACEMAX 256 // nombre maximum de coutures d'une surface
 
 
+typedef struct graph graph;
 typedef struct query query;
 
 typedef struct point { // Coordonnées 2D
@@ -35,6 +36,9 @@ typedef struct query_xy {
   int poly; // nombre de côtés du polygone régulier pour -xy polygon
   double ratio; // ratio pour les options -xy polar, circle, convex
   struct { int w, h; } mesh; // dimensions de la grille pour l'option -xy mesh
+  graph * G; // graphe pour -xy tree
+  int vertex; // sommet racine pour -xy tree
+  int direction; // direction pour -xy tree (0 : ordonnées, 1 : abscisses)
 
   double power; // exposant pour la loi puissance de la génération des points (-xy seed ou hyper)
   struct {
@@ -75,6 +79,7 @@ enum {
   XY_HYPER,   // points selon une loi en puissance dans le disque unité
   XY_CONVEX,  // points dans le disque en position convexe
   XY_CONVEX2, // variante de XY_CONVEX
+  XY_TREE,    // points organisés pour décrire agréablement un arbre
   XY_USER,    // points définis par la fonction d'adjacence
 };
 
