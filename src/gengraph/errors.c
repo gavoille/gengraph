@@ -83,7 +83,7 @@ void Error(int errorCode, ...)
       "erreur inconnue…",
 
     [GGERR_NOT_CONNECTED_GRAPH] =
-      "le graphe doit être connexe.",
+      "le graphe doit être connexe, tous les sommets doivent être accessibles depuis le sommet %d.",
     [GGERR_NOT_SYMMETRIC_GRAPH] =
       "opération ``%s`` non supportée pour un graphe non symétrique.",
     [GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH] =

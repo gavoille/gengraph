@@ -451,8 +451,9 @@ query * ParseGraphArgs(void)
       // on fait comme pour PARAMS_USERINTS
       int k = ARGS.argi;
       while (strcmp(NextArg("."), ".") != 0);
-      ALLOC(Q->param.i, ARGS.argi - k);
-      Q->param.i[0] = ARGS.argi - 1 - k;
+      Q->param.iLen = ARGS.argi - k;
+      ALLOC(Q->param.i, Q->param.iLen);
+      Q->param.i[0] = Q->param.iLen - 1;
       ARGS.argi = k;
       for (int t = 1; t <= Q->param.i[0]; ++t) {
         NextArg("n_i", "%d", &Q->param.i[t]);

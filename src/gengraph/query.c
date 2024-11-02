@@ -35,6 +35,9 @@ query * clone_query(query const * Q)
   if (Q->param.s != NULL) {
     Q2->param.s = strdup(Q->param.s);
   }
+  if (Q->param.s2 != NULL) {
+    Q2->param.s2 = strdup(Q->param.s2);
+  }
   ALLOCZ(Q2->param.Q, Q2->param.QLen, clone_query(Q->param.Q[_i]));
 
   if (Q->G != NULL) {

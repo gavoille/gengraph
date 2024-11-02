@@ -662,6 +662,38 @@ OPTIONS
             le carré [-c, +c] × [-c, +c] où c = cos(𝜋/4) = ½√2 ≃ 0,707…
             au lieu du carré [0, 1]².
 
+....     ``-xy tree <r> <d>``
+
+            Place les sommets sur un arbre déterminé par le parcours en
+            profondeur d'un graphe.
+
+            Cette option absorbe le graphe au sommet de la pile, et
+            s'applique au graphe précédent. Le graphe absorbé est généré
+            en mémoire dès que cette option est rencontrée. Lorsque les
+            positions du graphe précédent sont générées, le graphe absorbé
+            est alors parcouru en profondeur. Les deux graphes doivent
+            avoir exactement le même nombre de sommets. Pour positionner
+            correctement les sommets d'un arbre, il suffit d'utiliser
+            l'option [[``-dup``]].
+
+            Le paramètre ``r`` est la racine de l'arbre, c'est-à-dire le
+            numéro du sommet dont le parcours doit partir. ``d`` quant à
+            lui est la direction de l'arbre : ordonnées croissantes si
+            ``d``=0, abscisses croissantes si ``d``=1.
+
+            L'algorithme place chaque sommet au milieu de ses descendants
+            sur un axe, et sur l'autre axe (celui déterminé par ``d``), il
+            place les sommets selon leur profondeur dans le parcours.
+
+            Tous les sommets doivent être accessibles depuis le sommet
+            initial dans le graphe absorbé. Si on a obtenu une
+            k-orientation, elle est normalement dans le mauvais sens : il
+            faut alors utiliser [[``-op transpose``]] pour que le parcours
+            en profondeur fonctionne.
+
+            Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-format]] tikz
+                 gengraph ''tree_fibo'' 10 -op transpose -dup **-xy tree 0 0** [[-dot scale]] .05,-.1 [[-label]] 1 [[-visu]]
+
 ....     ``-xy ratio <r>``
 
             Modifie les distributions de points faisant intervenir une

@@ -687,3 +687,4 @@ HISTORIQUE
         [[``-label``]].
       • Remplacement de ``[[-format]] latex-tkzgraph`` par ``-format
         tikz``.
+      • Nouvelle option : [[``-xy tree``]].

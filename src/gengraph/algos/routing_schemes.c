@@ -58,7 +58,7 @@ void RS_Start(cstring nom, cstring type, graph *G, query const *Q)
   param_dfs *X=dfs(G,0,NULL);
   int c=X->nc;
   free_param_dfs(X);
-  if(c!=1) FatalError(GGERR_NOT_CONNECTED_GRAPH); // il doit être connexe
+  if(c!=1) FatalError(GGERR_NOT_CONNECTED_GRAPH, 0); // il doit être connexe
   printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
   graph_info info=GraphMainInfo(G);
   printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));

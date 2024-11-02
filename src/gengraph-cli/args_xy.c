@@ -165,6 +165,7 @@ void ParseXYArgs(query * Q)
     Param params[] = { PARAM(vertex, "r"), PARAM(direction, "d") };
     XYConfig conf = { XY_TREE, array_len(params), params };
     PutXYConfig(Q, conf);
+    free_graph(Q->xy->G);
     Q->xy->G = G;
   }
   CASE_ARG("none") {
