@@ -691,8 +691,8 @@ OPTIONS
             faut alors utiliser [[``-op transpose``]] pour que le parcours
             en profondeur fonctionne.
 
-            Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-format]] tikz
-                 gengraph ''tree_fibo'' 10 -op transpose -dup **-xy tree 0 0** [[-dot scale]] .05,-.1 [[-label]] 1 [[-visu]]
+            Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-label]] -1 [[-format]] tikz
+                 gengraph ''tree_fibo'' 10 -op transpose -dup **-xy tree 0 0** [[-view scale]] .05,-.1 -label 1 [[-visu]]
 
 ....     ``-xy ratio <r>``
 
@@ -1885,7 +1885,7 @@ OPTIONS
               gengraph ''petersen'' **-label 1** [[-format]] dot | grep label
               gengraph ''petersen'' **-label 1** [[-dot len]] 2 [[-visu]]
               gengraph ''gabriel'' 30 [[-view]] no pos **-label 1** -visu
-              gengraph ''gabriel'' 30 **-label -3** [[-dot scale]] 4 [[-xy round]] 2 -visu
+              gengraph ''gabriel'' 30 **-label -3** [[-view scale]] 4 [[-xy round]] 2 -visu
 
          Le paramètre ``d`` peut devenir utile lors de l'usage
          d'opérations : il détermine à quelle profondeur s'applique le
@@ -2513,6 +2513,22 @@ OPTIONS
             Définit un facteur de grossissement des sommets. Par défaut,
             f=1.
 
+....     ``-view scale <s>|<x>,<y>|auto``
+
+            Spécifie le facteur d'échelle pour les formats DOT et TikZ.
+            Cela permet d'écarter ou rapprocher les sommets les uns des
+            autres. L'argument est soit un nombre ``s``, soit deux nombres
+            ``x,y``, pour un facteur d'échelle identique ou pas en X et Y.
+            Une valeur négative permet de changer le sens du rendu. Par
+            défaut, aucune échelle n'est appliquée (``s``=1). On peut
+            aussi mettre ``auto`` qui calcule automatiquement un facteur
+            d'échelle (symétrique en X et Y) qui vaut :
+            • au format DOT : 1/√n, ou 1/max(ΔX,ΔY) dans le cas d'un
+              graphe géométrique ;
+            • au format TikZ : √n×(ΔX+ΔY).
+
+            Ex : gengraph ''gabriel'' 10 [[-label]] -3 **-view scale 3,2** [[-visu]]
+
 ....     ``-view pos``
 
             Prend en compte les positions des sommets si elles sont
@@ -2551,19 +2567,6 @@ OPTIONS
          permet par exemple de modifier le filtre, la longueur des
          arêtes ou l'échelle du dessin.
 
-....     ``-dot scale <s>``
-
-            Spécifie le facteur d'échelle pour le format DOT. Cela permet
-            d'écarter les sommets les uns des autres. Les formats
-            acceptés pour ``s`` sont : soit ``x`` soit ``x,y``, pour un
-            facteur d'échelle identique ou pas en X et Y. La valeur par
-            défaut est s=1. On peut aussi mettre ``auto`` qui calcule
-            automatiquement un facteur d'échelle (symétrique en X et Y)
-            qui vaut 1/√n, ou 1/max(ΔX,ΔY) dans le cas d'un graphe
-            géométrique.
-
-            Ex : gengraph ''gabriel'' 10 [[-label]] -3 **-dot scale 3,2** [[-visu]]
-
 ....     ``-dot len <p>``
 
             Spécifie la longueur des arêtes pour le format DOT et le
@@ -2572,7 +2575,7 @@ OPTIONS
             dans certains cas de mieux visualiser le graphe. C'est
             parfois nécessaire pour éviter l'intersection des sommets
             lorsqu'on utilise ``[[-label]] 1``. On peut obtenir le même
-            genre d'effet avec [[``-dot scale``]].
+            genre d'effet avec [[``-view scale``]].
 
 ....     ``-dot dir <type>``
 ....     -dot dir forward|back|both|none ....
@@ -2979,7 +2982,7 @@ GRAPHES
          toutes paires de points étant possible. Si d=0, on obtient un
          stable. Si p=1 ou q=1 (et d≠0), on obtient un chemin.
 
-         Ex : gengraph ''rlt'' 8 14 2 [[-dot scale]] 0.1 [[-visu]]
+         Ex : gengraph ''rlt'' 8 14 2 [[-view scale]] 0.1 [[-visu]]
 
          Il est difficile de générer de telles grilles aléatoirement
          uniformément. Il faut pour cela utiliser une technique de
@@ -3327,7 +3330,7 @@ GRAPHES
                   p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p 8 3 . -label 1 -visu
               gengraph ''calls_tree'' "binom(n, 0) = 1; binom(n, k) [k = n] = 1;
                   binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom 5 2 . \
-                -label 1 [[-dot scale]] 1.5 -visu
+                -label 1 [[-view scale]] 1.5 -visu
 
          /!\Attention :/!\ Les priorités des opérateurs ne sont pas
          respectées dans l'analyse de la définition de fonction, veuillez
@@ -3903,8 +3906,8 @@ GRAPHES
          2^32-1 = 4 294 967 295 correspondant à un graphe de 64
          sommets. On retrouve respectivement les graphes de Franklin
          (n=37), de Heawood (n=69) et de Möbius-Kantor (n=133). On a
-         aussi que H(2^n-1) est le biparti K_{n,n}, H(2^n) est "matching
-         n+1", H(2^n+1) est un cycle à n+1 sommets, H(2^n+3) est le
+         aussi que H(2^n-1) est le biparti K_{n,n}, H(2^n) est « matching
+         n+1 », H(2^n+1) est un cycle à n+1 sommets, H(2^n+3) est le
          ''mobius n+1'' si n est pair et le ''prism n+1'' si n est impair,
          et H(3·2^n-1) est le ''crown n+2''.
 
@@ -4180,10 +4183,10 @@ GRAPHES
          pas forcément planaire. L'option [[``-directed``]] permet
          d'obtenir une 2-orientation et une 4-orientation pour le dual.
 
-         Ex : gengraph ''wpsl'' 100 400 500 [[-seed]] 0 [[-dot scale]] auto [[-visu]]
-              gengraph ''wpsld'' 100 400 500 -seed 0 -dot scale auto -visu
-              gengraph ''wpsl'' 2500 70000 70000 -dot scale auto -visu
-              gengraph ''wpsl'' 2 10 10 -dot scale auto [[-xy grid]] 10 -visu
+         Ex : gengraph ''wpsl'' 100 400 500 [[-seed]] 0 [[-view scale]] auto [[-visu]]
+              gengraph ''wpsld'' 100 400 500 -seed 0 -view scale auto -visu
+              gengraph ''wpsl'' 2500 70000 70000 -view scale auto -visu
+              gengraph ''wpsl'' 2 10 10 -view scale auto [[-xy grid]] 10 -visu
 
          Le graphe est construit en n étapes. Au départ il y a un seul
          bloc contenant toutes les cases d'une grille p×q. Le bord de ce
@@ -4352,13 +4355,13 @@ GRAPHES
 
 ....  ''matching n''
 
-         Graphe composé de n arêtes indépendantes, c'est-à-dire de n
-         copies de K₂. L'option [[``-directed``]] permet d'obtenir une
-         1-orientation.
+         Couplage de taille ``n`` : graphe composé de ``n`` arêtes
+         indépendantes, c'est-à-dire de ``n`` copies de K₂. L'option
+         [[``-directed``]] permet d'obtenir une 1-orientation.
 
 ....  ''caterpillar n''
 
-         Graphe chenille à n sommets. Il s'agit d'un arbre dont les
+         Graphe chenille à ``n`` sommets. Il s'agit d'un arbre dont les
          sommets internes (de degré > 1) induisent un chemin.
 
          Pour le générer uniformément, on génère un bit aléatoire
@@ -4367,7 +4370,7 @@ GRAPHES
          0 signifie que le sommet est sur l'étoile du sommet interne
          précédent. Le premier sommet a forcément son bit à 1 ; le
          deuxième et le dernier sommets ont forcément leur bit à 0.
-         Chaque sous-liste de n-3 bits fournissant le même graphe que
+         Chaque sous-liste de ``n``-3 bits fournissant le même graphe que
          sa forme retournée, les sous-listes lexicographiquement
          supérieures à leur forme retournée sont rejetées (afin d'éviter
          que ces graphes soient générés plus souvent que ceux des
@@ -4381,10 +4384,10 @@ GRAPHES
              
              0-1 0-2 0-3-4-5-6 5-7 5-8-9
 
-         Il y a 2^(n-3) listes de bits possibles, et 2^⌈(n-3)/2⌉
+         Il y a 2^(``n``-3) listes de bits possibles, et 2^⌈(``n``-3)/2⌉
          sous-listes qui restent identiques si on les retourne, donc
          au total (2^(n-3)-2^⌈(n-3)/2⌉)/2+2^⌈(n-3)/2⌉ =
-         2^(n-4)+2^⌊n/2-2⌋ graphes possibles pour n>3.
+         2^(n-4)+2^⌊n/2-2⌋ graphes possibles pour ``n``>3.
 
          L'option [[``-directed``]] permet d'obtenir une 1-orientation.
 

@@ -405,9 +405,8 @@ HISTORIQUE
       • Renommage des options : ``-dotfilter`` → [[``-dot filter``]],
         ``-len`` → [[``-dot len``]], ``[[-filter]] hyperbol`` → ``-filter
         hyper``.
-      • Nouvelles options : ``-norm hyper``, [[``-xy hyper``]],
-        [[``-dot scale``]], [[``-label <b>``]] avec b=3 et b<0,
-        [[``-check volm``]].
+      • Nouvelles options : ``-norm hyper``, [[``-xy hyper``]], ``-dot
+        scale``, [[``-label <b>``]] avec b=3 et b<0, [[``-check volm``]].
       • Nouveaux graphes : ''hudg'', ''hyperbolic''.
 
    v5.0, août 2017 :
@@ -448,7 +447,7 @@ HISTORIQUE
         [[v4.9]].
       • Définitions des graphes oubliés ''mobius-kantor'' et ''dragon''.
       • Utilisation d'une version uniforme pour remplacer ``random()%k``.
-      • Nouvelle option : ``[[-dot scale]] auto``.
+      • Nouvelle option : ``-dot scale auto``.
 
    v5.2, juin 2019 :
       • Nouveaux graphes : ''dart'', ''kite'', ''domino'', ''hourglass'',
@@ -686,5 +685,5 @@ HISTORIQUE
       • Ajout de la possibilité de spécifier une profondeur à
         [[``-label``]].
       • Remplacement de ``[[-format]] latex-tkzgraph`` par ``-format
-        tikz``.
+        tikz``, et de ``-dot scale`` par [[``-view scale``]].
       • Nouvelle option : [[``-xy tree``]].

@@ -51,6 +51,7 @@ typedef struct {
   cstring caption; // légende du graphe
   double vSize;    // facteur d'échelle pour la taille des sommets (-view vsize)
   bool noPos;      // ne pas prendre en compte les positions des sommets (-pos 0)
+  cstring scale;   // facteur d'échelle des points et arêtes du graphe
 
   // ces options ne sont prises en compte qu'avec DOT pour l'instant, mais cela pourrait changer
   bool zero;   // vrai ssi il faut ajouter le point (0,0) en rouge
@@ -61,7 +62,6 @@ typedef struct {
   struct {
     double eLen;    // longueur des arêtes avec dot neato
     cstring filter, // nom du filtre "dot" par défaut
-      scale,        // facteur d'échelle des points et arêtes du graphe (dot)
       dirtype,      // type d'orientation : forward, back, both, none (dot)
       attr,         // attribut via -dot attr "..."
       format;       // type dans -format dot-<type>

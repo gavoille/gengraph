@@ -15,7 +15,7 @@ bool ParseOutputSettingsOptions(void)
   } CASE_ARG("-label") {
     cstring arg = NextArg("b");
     int b, d, pos = -1;
-    sscanf(arg, "%d,%d %n", &b, &d, &pos);
+    sscanf(arg, "%d ,%d %n", &b, &d, &pos);
     if (pos == strlen(arg)) {
       if (b == 0 || d < 1) {
         FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "b,d", arg);
@@ -83,6 +83,21 @@ bool ParseOutputSettingsOptions(void)
       } else {
         VIEW.vSize = 1.;
       }
+    } CASE_ARG("scale") {
+      if (enable) {
+        VIEW.scale = NextArg("s");
+        if (strcmp(VIEW.scale, "auto") != 0) { // on vérifie le format
+          double xScale, yScale;
+          int pos1 = -1, pos2 = -1;
+          sscanf(VIEW.scale, "%lf %n", &xScale, &pos1);
+          sscanf(VIEW.scale, "%lf ,%lf %n", &xScale, &yScale, &pos2);
+          if (pos1 != strlen(VIEW.scale) && pos2 != strlen(VIEW.scale)) {
+            FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "s", VIEW.scale);
+          }
+        }
+      } else {
+        VIEW.scale = NULL;
+      }
     } CASE_ARG("pos") {
       VIEW.noPos = !enable;
     } CASE_ARG("grid") {
@@ -128,8 +143,6 @@ bool ParseOutputSettingsOptions(void)
       NextArg("p", "%lf", &VIEW.dot.eLen);
     } CASE_ARG("filter") {
       VIEW.dot.filter = NextArg("f");
-    } CASE_ARG("scale") {
-      VIEW.dot.scale = NextArg("s");
     } CASE_ARG("dir") {
       VIEW.dot.dirtype = NextArg("type");
     } CASE_ARG("attr") {

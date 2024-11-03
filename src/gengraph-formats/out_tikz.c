@@ -24,14 +24,29 @@ static fixed_str LatexEscape(cstring str)
 }
 
 
-static double TikzScale(query * Q)
+static fixed_str TikzScale(query * Q)
 /*
   Essaie de calculer une échelle pour un ratio correct entre la taille de
   l'image TikZ et la taille des nœuds.
 */
 {
-  double sideMean = (Q->xy->bbox.xMax - Q->xy->bbox.xMin + Q->xy->bbox.yMax - Q->xy->bbox.yMin) / 2.;
-  return 2. * sqrt(Q->n) / max(1., sideMean);
+  fixed_str buf = { "" };
+  if (VIEW.scale == NULL) {
+  } else if (strcmp(VIEW.scale, "auto") == 0) {
+    double sideMean = (Q->xy->bbox.xMax - Q->xy->bbox.xMin + Q->xy->bbox.yMax - Q->xy->bbox.yMin) / 2.;
+    sprintf(buf.s, "[scale=%.3lf]", 2. * sqrt(Q->n) / max(1., sideMean));
+  } else {
+    double xScale, yScale;
+    int pos = -1;
+    sscanf(VIEW.scale, "%lf %n", &xScale, &pos);
+    if (pos == strlen(VIEW.scale)) {
+      sprintf(buf.s, "[scale=%.3lf]", xScale);
+    } else {
+      sscanf(VIEW.scale, "%lf ,%lf", &xScale, &yScale);
+      sprintf(buf.s, "[xscale=%.3lf,yscale=%.3lf]", xScale, yScale);
+    }
+  }
+  return buf;
 }
 
 
@@ -57,7 +72,7 @@ void OutTikzInit(FILE * file, query * Q)
   fprintf(file, "\\begin{document}\n");
   fprintf(file, "\n");
 
-  fprintf(file, "\\begin{tikzpicture}[scale=%.3lf]\n", TikzScale(Q));
+  fprintf(file, "\\begin{tikzpicture}%s\n", TikzScale(Q).s);
 
   // pour avoir au minimum un carré [0,1]×[0,1]
   fprintf(file, "  \\tikzset{every node/.style={draw=none}}\n");

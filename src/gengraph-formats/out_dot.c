@@ -95,15 +95,16 @@ FILE * OutDotInit(FILE * file, query * Q)
   }
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
   OUT.vSize = (usePos ? .05 : .12) * VIEW.vSize;
-  if(VIEW.dot.scale){ // si "auto" on calcule une échelle en fontion de √n ou des BB
-    cstring dotscale = VIEW.dot.scale;
+  if(VIEW.scale!=NULL){ // si "auto" on calcule une échelle en fonction de √n ou des BB
+    cstring dotscale=VIEW.scale;
     char dotscale_buf[20];
-    if(strcmp(VIEW.dot.scale,"auto")==0){
-      if(usePos) {
+    if(strcmp(VIEW.scale,"auto")==0){
+      if(usePos){
         double maxDim=max(Q->xy->bbox.xMax-Q->xy->bbox.xMin,Q->xy->bbox.yMax-Q->xy->bbox.yMin);
-        sprintf(dotscale_buf,"%g",1./(1.+maxDim));
+        sprintf(dotscale_buf,"%.3lf",1./(1.+maxDim));
+      }else{
+        sprintf(dotscale_buf,"%.3lf",1./(1.+trunc(sqrt(Q->n))));
       }
-      else sprintf(dotscale_buf,"%g",1./(1+trunc(sqrt(Q->n))));
       dotscale = dotscale_buf;
     }
     fprintf(file, "\tgraph [scale=\"%s\"];\n",dotscale);
