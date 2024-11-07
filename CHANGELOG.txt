@@ -668,7 +668,7 @@ HISTORIQUE
       • [[``-check info``]] affiche les fonctionnalités offertes par
         le graphe.
       • Ajout de la génération par liste d'adjacence (``-fast``) pour
-        [[``-op union-s``]], ''crown'', ''half-graph''.
+        [[``-op union-s``]], ''crown'', ''half-graph'', ''prime''.
       • Correction d'un bug important : les algorithmes [[``-check``]] ne
         trouvaient plus les données géométriques des graphes (depuis la
         [[v6.0]]).

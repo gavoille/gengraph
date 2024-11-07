@@ -7,9 +7,42 @@
 
 int prime(query* Q)
 {
-  switch(Q->code){
-  case QUERY_INIT: RET_n(Q->param.i[0]);
-  case QUERY_ADJ: RET_a( (Q->i!=Q->j)&&(Q->i>1)&&(Q->j>0)&&(Q->j%Q->i==0) );
+  int const n = Q->param.i[0];
+  switch (Q->code) {
+  case QUERY_INIT: RET_n(n);
+  case QUERY_ADJ: RET_a(Q->i != Q->j && Q->i > 1 && Q->j > 0 && Q->j % Q->i == 0);
+  case QUERY_LIST: {
+    if (Q->i <= 1) {
+      Q->d = 0;
+      Q->L = NULL;
+      return 0;
+    }
+    Q->d = (n - 1) / Q->i - 1;
+    ALLOC(Q->L, Q->d);
+    for (int a = 0; a < Q->d; ++a) {
+      Q->L[a] = Q->i * (a + 2);
+    }
+    if (!Q->directed) {
+      int rt = sqrt(Q->i), d2 = 0;
+      NALLOC(int, L2, rt * 2);
+      for (int j = 2; j <= rt; ++j) {
+        if (Q->i % j == 0 && Q->i != j * j) {
+          L2[d2] = j;
+          L2[d2 + 1] = Q->i / j;
+          d2 += 2;
+        }
+      }
+      if (Q->i == rt * rt) {
+        L2[d2] = rt;
+        ++d2;
+      }
+      REALLOC(Q->L, Q->d + d2);
+      memcpy(Q->L + Q->d, L2, d2 * sizeof(*L2));
+      Q->d += d2;
+      free(L2);
+    }
+    return 0;
+  }
   }
   return 1;
 }
@@ -232,6 +265,7 @@ int crown(query* Q)
     for (int a = jump + 1; a < n; ++a) {
       Q->L[a - 1] = first_j + a;
     }
+    return 0;
   }
   }
   return 1;
@@ -255,6 +289,7 @@ int halfgraph(query* Q)
     for (int j = first_j; j < last_j; ++j) {
       Q->L[j - first_j] = j;
     }
+    return 0;
   }
   }
   return 1;
