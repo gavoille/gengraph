@@ -217,10 +217,22 @@ int crown(query* Q)
   Utilise i<j.
 */
 {
-  int k=Q->param.i[0];
-  switch(Q->code){
-  case QUERY_INIT: RET_n(2*k);
-  case QUERY_ADJ: RET_a((Q->i<k)&&(Q->j>=k)&&(Q->i!=(Q->j-k)));
+  int n = Q->param.i[0];
+  switch (Q->code) {
+  case QUERY_INIT: RET_n(2 * n);
+  case QUERY_ADJ: RET_a(Q->i < n && Q->j >= n && Q->i != Q->j - n);
+  case QUERY_LIST: {
+    int const jump = Q->i % n,
+      first_j = Q->i < n ? n : 0;
+    Q->d = n - 1;
+    ALLOC(Q->L, Q->d);
+    for (int a = 0; a < jump; ++a) {
+      Q->L[a] = first_j + a;
+    }
+    for (int a = jump + 1; a < n; ++a) {
+      Q->L[a - 1] = first_j + a;
+    }
+  }
   }
   return 1;
 }
@@ -231,10 +243,19 @@ int halfgraph(query* Q)
   Utilise i<j.
 */
 {
-  int k=Q->param.i[0];
-  switch(Q->code){
-  case QUERY_INIT: RET_n(2*k);
-  case QUERY_ADJ: RET_a((Q->i<k)&&(Q->j>=k)&&(Q->i<=(Q->j-k)));
+  int n = Q->param.i[0];
+  switch (Q->code) {
+  case QUERY_INIT: RET_n(2 * n);
+  case QUERY_ADJ: RET_a(Q->i < n && Q->j >= n && Q->i <= Q->j - n);
+  case QUERY_LIST: {
+    int const first_j = Q->i < n ? n + Q->i : 0,
+      last_j = Q->i < n ? n * 2 : Q->i + 1 - n;
+    Q->d = last_j - first_j;
+    ALLOC(Q->L, Q->d);
+    for (int j = first_j; j < last_j; ++j) {
+      Q->L[j - first_j] = j;
+    }
+  }
   }
   return 1;
 }
