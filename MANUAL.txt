@@ -3209,8 +3209,7 @@ GRAPHES
 
 ....  ''windmill n''
 
-         Graphe composé de n cycles de longueur trois ayant un sommet
-         commun.
+         Graphe composé de n graphes ''triangle'' ayant un sommet commun.
 
 ....  ''barbell n_1 n_2 p''
 
@@ -4341,7 +4340,7 @@ GRAPHES
 ....  ''fdrg n_1 d_1 … n_k d_k .''
 
          Fixed Degree Random Graph. Graphe aléatoire asymptotiquement
-         uniforme dont les degrés des sommets sont fixées par les paires
+         uniforme dont les degrés des sommets sont fixés par les paires
          (nᵢ,dᵢ) signifiant qu'il y a nᵢ sommets de degré dᵢ. La suite
          des degrés doit être graphique, à savoir qu'il existe au moins
          un graphe simple ayant ces degrés (sinon une erreur est
