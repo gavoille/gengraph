@@ -129,7 +129,7 @@ int op_apex(query * Q)
     if (Q->i < subQ->n && Q->j < subQ->n) {
       RET_a(QueryAdj(subQ, Q->i, Q->j));
     } else if (Q->i >= subQ->n && Q->j >= subQ->n) {
-      RET_a(n > 0 && Q->i < Q->j);
+      RET_a(n < 0);
     } else if (Q->i < subQ->n && Q->j >= subQ->n) {
       RET_a(true);
     }

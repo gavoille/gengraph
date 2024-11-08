@@ -1069,12 +1069,11 @@ OPTIONS
 ....     ``-op apex <n>``
 
             Ajoute |n| sommets universels c-à-d connectés à tous les
-            sommets du graphe. Si n>0, les sommets ajoutés formeront
-            une clique, sinon ils seront disjoints.
+            sommets du graphe. Si n<0, les sommets ajoutés formeront
+            une clique, sinon un stable.
 
             Si le graphe est orienté, les sommets ajoutés recevront des
-            arcs entrants seulement. Si n>0, l'arc entre deux des sommets
-            ajoutés i et j, pour i<j, va toujours de i vers j.
+            arcs entrants depuis les sommets du graphe absorbé.
 
             Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
             partir de 0 après un signe « + ».

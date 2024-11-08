@@ -86,7 +86,7 @@ int comb(query* Q)
 int sunlet(query* Q)
 /*
   Utilise i<j.
-  On pourrait utiliser: "grid 1 -n -apex -1"
+  On pourrait utiliser: "grid 1 -n -star -1"
 */
 {
   if((Q->code==QUERY_ADJ)&&(Q->i==0)&&(Q->j==Q->param.i[0]-1)) RET_a(true);
