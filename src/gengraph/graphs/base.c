@@ -227,7 +227,7 @@ int ring(query* Q)
 }
 
 
-int cage(query* Q)
+int cage(query * Q)
 /*
   Marche en orienté.
   Q->param.i[0]=n
@@ -235,22 +235,65 @@ int cage(query* Q)
   Q->param.i[2..k+2]=cordes c_i>=-n
 */
 {
-  int const n=Q->param.i[0], k=Q->param.i[1];
+  DeclareSlice(int)
+  DeclareDynArr(int)
+  struct optim {
+    Slice(int) * c_j; // c_i inversé
+  };
 
-  switch(Q->code){
+  int const n = Q->param.i[0], k = Q->param.i[1],
+    * c_i = Q->param.i + 2;
+
+  switch (Q->code) {
 
   case QUERY_INIT:
-    if(k<1) FatalError(GGERR_INT_IS_ZERO, "k", Q->gType, Q->gName);
-    for(int i=0;i<k;i++) if(Q->param.i[i+2]<-n) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
+    if (k < 1) FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "k", Q->gType, Q->gName, k);
+    if (!Q->directed) {
+      NALLOC0(DynArr(int), c_j, n);
+      for (int i = 0; i < n; ++i) {
+        dynarr_push(&c_j[((i + c_i[i % k]) % n + n) % n], c_i[i % k]);
+      }
+      NALLOC(Slice(int), c_j_2, n);
+      for (int i = 0; i < n; ++i) {
+        c_j_2[i] = slice_on(int, c_j[i]);
+      }
+      free(c_j);
+      INIT_OPTIM(.c_j = c_j_2);
+    }
     RET_n(n);
 
   case QUERY_ADJ:
-    if(Q->j==(Q->i+1)%n) RET_a(true); // cycle
-    if(Q->j==(Q->i+Q->param.i[(Q->i%k)+2]+n)%n) RET_a(true); // corde
-    if(Q->directed) RET_a(false);
-    if(Q->i==(Q->j+1)%n) RET_a(true);
-    if(Q->i==(Q->j+Q->param.i[(Q->j%k)+2]+n)%n) RET_a(true);
+    if (Q->j == (Q->i + 1) % n) RET_a(true); // cycle
+    if (Q->j == (Q->i + c_i[Q->i % k] % n + n) % n) RET_a(true); // corde
+    if (Q->directed) RET_a(false);
+    if (Q->i == (Q->j + 1) % n) RET_a(true);
+    if (Q->i == (Q->j + c_i[Q->j % k] % n + n) % n) RET_a(true);
     RET_a(false);
+
+  case QUERY_LIST: {
+    struct optim * optim = Q->data;
+    Q->d = Q->directed ? 2 : 3 + optim->c_j[Q->i].len;
+    ALLOC(Q->L, Q->d);
+    Q->L[0] = (Q->i + 1) % n;
+    Q->L[1] = (Q->i + c_i[Q->i % k] % n + n) % n;
+    if (!Q->directed) {
+      Q->L[2] = (Q->i + n - 1) % n;
+      int a = 3;
+      for_slice (int, c, optim->c_j[Q->i]) {
+        Q->L[a] = ((Q->i - c) % n + n) % n;
+        ++a;
+      }
+    }
+    return 0;
+  }
+
+  case QUERY_END:
+    if (!Q->directed) {
+      struct optim * optim = Q->data;
+      for (int i = 0; i < n; ++i) {
+        free(optim->c_j[i].data);
+      }
+    }
   }
 
   return 1;

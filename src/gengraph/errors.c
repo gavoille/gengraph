@@ -56,9 +56,9 @@ void Error(int errorCode, ...)
     [GGERR_INT_IS_ZERO] =
       "le paramètre ``%s`` de ``%s%s`` doit être non nul.",
     [GGERR_INT_NEGATIVE_OR_ZERO] =
-      "le paramètre ``%s`` de ``%s`` doit être strictement positif (``%d`` fourni).",
+      "le paramètre ``%s`` de ``%s%s`` doit être strictement positif (``%d`` fourni).",
     [GGERR_FLOAT_NEGATIVE_OR_ZERO] =
-      "le paramètre ``%s`` de ``%s`` doit être strictement positif (``%lg`` fourni).",
+      "le paramètre ``%s`` de ``%s%s`` doit être strictement positif (``%lg`` fourni).",
     [GGERR_NONGRAPHICAL_DEGREES_SEQ] =
       "la séquence de degrés n'est pas graphique.",
     [GGERR_VERTEX_NAME_OR_ID_TOO_BIG] =

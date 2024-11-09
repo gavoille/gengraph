@@ -2742,15 +2742,14 @@ GRAPHES
          Graphe pouvant servir à la construction de graphes n-cage,
          c'est-à-dire aux plus petits graphes cubiques à n sommets de
          maille donnée. Ils sont toujours hamiltoniens. Ils peuvent être
-         vus comme des anneaux de cordes irréguliers. Ils sont
-         construits à partir d'un cycle de longueur n découpé en n/k
-         intervalles de k>0 sommets. Le i-ème sommet de chaque
-         intervalle, disons le sommet numéro j du cycle, est adjacent au
-         sommet numéro j+cᵢ du cycle (modulo n). Chaque cᵢ peut être
-         positif ou négatif, mais il faut cᵢ≥-n. Il est aussi possible
-         de construire des graphes avec des sommets de degré 4 comme
-         ``''cage'' 8 0 2 .`` ou ''chvatal'', ou avec des sommets de
-         degré 2 comme ``''cage'' 4 2 0 .``.
+         vus comme des anneaux de cordes irréguliers. Ils sont construits
+         à partir d'un cycle de longueur n découpé en n/k intervalles de
+         k>0 sommets. Le i-ème sommet de chaque intervalle, disons le
+         sommet numéro j du cycle, est adjacent au sommet numéro j+cᵢ du
+         cycle (modulo n). Chaque cᵢ peut être positif ou négatif. Il est
+         aussi possible de construire des graphes avec des sommets de
+         degré 4 comme ``''cage'' 8 0 2 .`` ou ''chvatal'', ou avec des
+         sommets de degré 2 comme ``''cage'' 4 2 0 .``.
 
 ....  ''arboricity n k''
 

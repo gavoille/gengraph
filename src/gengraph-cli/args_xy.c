@@ -96,7 +96,7 @@ void ParseXYArgs(query * Q)
     })
   XY_CONFIG(seed, XY_SEED, (PARAM(seed.k, "k"), PARAM(power, "p")), {
       if (Q->xy->seed.k <= 0) {
-        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "k", GetCurInstrStr().s, Q->xy->seed.k);
+        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "k", "", GetCurInstrStr().s, Q->xy->seed.k);
       }
     })
   XY_CONFIG(hyper, XY_HYPER, (PARAM(power, "p")))
@@ -105,15 +105,15 @@ void ParseXYArgs(query * Q)
     })
   XY_CONFIG(mesh, XY_MESH, (PARAM(mesh.w, "w"), PARAM(mesh.h, "h")), {
       if (Q->xy->mesh.w <= 0) {
-        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "w", GetCurInstrStr().s, Q->xy->mesh.w);
+        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "w", "", GetCurInstrStr().s, Q->xy->mesh.w);
       } else if (Q->xy->mesh.h <= 0) {
-        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "h", GetCurInstrStr().s, Q->xy->mesh.h);
+        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "h", "", GetCurInstrStr().s, Q->xy->mesh.h);
       }
       Q->xy->round = 0; // a priori coordonnées entières dans ce cas
     })
   XY_CONFIG(ratio, , (PARAM(ratio, "r")), {
       if (Q->xy->ratio <= 0.) {
-        FatalError(GGERR_FLOAT_NEGATIVE_OR_ZERO, "r", GetCurInstrStr().s, Q->xy->ratio);
+        FatalError(GGERR_FLOAT_NEGATIVE_OR_ZERO, "r", "", GetCurInstrStr().s, Q->xy->ratio);
       }
     })
   XY_CONFIG(polygon, XY_RPOLY, (PARAM(poly, "p")))

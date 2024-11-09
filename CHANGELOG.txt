@@ -669,7 +669,7 @@ HISTORIQUE
         le graphe.
       • Ajout de la génération par liste d'adjacence (``-fast``) pour
         [[``-op union-s``]], ''crown'', ''half-graph'', ''prime'',
-        ''windmill'', ''matching''.
+        ''windmill'', ''matching'', ''cage''.
       • Correction d'un bug important : les algorithmes [[``-check``]] ne
         trouvaient plus les données géométriques des graphes (depuis la
         [[v6.0]]).
