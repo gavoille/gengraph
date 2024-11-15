@@ -69,6 +69,8 @@ void OutTikzInit(FILE * file, query * Q)
   fprintf(file, "\\usetikzlibrary{graphs}\n");
   fprintf(file, "\\tikzstyle{vertex}=[draw=black,fill=white,circle,inner sep=%.3lfpt,minimum size=%.3lfpt]\n",
     NODE_PADDING, OUT.vSize);
+  fprintf(file, "\\tikzstyle{coordinate}=[draw=none,circle,inner sep=%.3lfpt,minimum size=%.3lfpt]\n",
+    NODE_PADDING, OUT.vSize);
   fprintf(file, "\\begin{document}\n");
   fprintf(file, "\n");
 
@@ -80,8 +82,15 @@ void OutTikzInit(FILE * file, query * Q)
   fprintf(file, "  \\node at (1, 1) {};\n");
   fprintf(file, "\n");
 
+  fprintf(file, "  \\tikzset{every node/.style={coordinate}}\n");
   for (int i = 0; i < Q->n; ++i) {
-    fprintf(file, "  \\coordinate (%d) at (%lf, %lf);\n", i, Q->xy->pos[i].x, Q->xy->pos[i].y);
+    fprintf(file, "  \\node (%d) at (%lf, %lf)", i, Q->xy->pos[i].x, Q->xy->pos[i].y);
+    if (FORMAT.label.type == 0 || FORMAT.label.near) {
+      fprintf(file, " {};\n");
+    } else {
+      fixed_str name = LatexEscape(QueryName(Q, i));
+      fprintf(file, " {$%s$};\n", name.s);
+    }
   }
 
   fprintf(file, "\n");
