@@ -1053,7 +1053,7 @@ OPTIONS
 
             Ajoute des sommets pendants (c-à-d de degré 1) aux sommets du
             graphe absorbé. Si le graphe est orienté, les nouveaux sommets
-            recevront un arc entrant seulement.
+            recevront un arc sortant seulement.
 
             • Si n>0, alors n représente le nombre total de sommets
               ajoutés, chacun des n sommets étant connecté aléatoirement

@@ -33,14 +33,16 @@ int op_star(query * Q)
     return 0;
 
   case QUERY_ADJ: {
+    struct optim * optim = Q->data;
     if (Q->i < subQ->n && Q->j < subQ->n) {
       RET_a(QueryAdj(subQ, Q->i, Q->j));
-    } else if (Q->i >= subQ->n) {
-      RET_a(false);
+    } else if (Q->i < subQ->n) {
+      RET_a(!Q->directed &&
+          (n <= 0 ? (Q->j - subQ->n) / -n == Q->i :
+            optim->parents[Q->j - subQ->n] == Q->i));
     } else {
-      struct optim * optim = Q->data;
-      RET_a(n <= 0 ? (Q->j - subQ->n) / -n == Q->i :
-          optim->parents[Q->j - subQ->n] == Q->i);
+      RET_a(n <= 0 ? (Q->i - subQ->n) / -n == Q->j :
+          optim->parents[Q->i - subQ->n] == Q->j);
     }
   }
 
@@ -50,11 +52,12 @@ int op_star(query * Q)
       QueryList(subQ, Q->i);
       Q->L = subQ->L;
       Q->d = subQ->d;
-      if (n <= 0) {
+      if (Q->directed) {
+      } else if (n <= 0) {
         Q->d -= n;
         REALLOC(Q->L, Q->d);
         for (int j = 0; j < -n; ++j) {
-          Q->L[subQ->n + j] = subQ->n + Q->i * subQ->n + j;
+          Q->L[subQ->d + j] = subQ->n + Q->i * -n + j;
         }
       } else {
         struct link * child = BSEARCH(&Q->i, optim->children, n, fcmp_int);
@@ -77,9 +80,6 @@ int op_star(query * Q)
           }
         }
       }
-    } else if (Q->directed) {
-      Q->L = NULL;
-      Q->d = 0;
     } else {
       ALLOC(Q->L, 1);
       Q->d = 1;
