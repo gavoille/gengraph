@@ -307,7 +307,6 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("mycielski"), mycielski, (I_USER("k")))
   GRAPH_CONFIG(("treep"), treep, (I_USER("p")))
   GRAPH_CONFIG(("halin"), halin, (I_USER("p")))
-  GRAPH_CONFIG(("windmill"), windmill, (I_USER("n")))
   GRAPH_CONFIG(("interval"), interval, (I_USER("n")))
   GRAPH_CONFIG(("circle"), circle, (I_USER("n")))
   GRAPH_CONFIG(("permutation"), permutation, (I_USER("n")))
@@ -326,7 +325,13 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("mikado"), mikado, (I_USER("n"), .pos = true))
   GRAPH_CONFIG(("antiprism"), antiprism, (I_PARAMS(1), I_USER("n")))
   GRAPH_CONFIG(("butterfly"), butterfly, (I_USER("d")))
-  GRAPH_CONFIG(("matching"), matching, (I_USER("n")))
+  GRAPH_CONFIG(("matching"), ring, (I_PARAMS(0), I_USER("n")), {
+      Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
+    })
+  GRAPH_CONFIG(("windmill"), ring, (I_PARAMS(0), I_USER("n")), {
+      Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
+      Q = PutGraphConfig(op_apex, I_PARAMS(1), QUERIES(Q));
+    })
   GRAPH_CONFIG(("polygon"), polygon, (I_USER("n")))
   GRAPH_CONFIG(("cactus"), cactus, (I_USER("n")))
   GRAPH_CONFIG(("helm"), helm, (I_USER("n")))
@@ -537,7 +542,7 @@ query * ParseGraphArgs(void)
       Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));
       Q->xy->norm = NORM_L1;
     })
-  GRAPH_CONFIG(("hudg"), udg, (I_PARAMS(), I_USER("n"), D_PARAMS(0.), .pos = true, .xyType = XY_HYPER), { // paramétrage à revoir
+  GRAPH_CONFIG(("hudg"), udg, (I_USER("n"), D_PARAMS(0.), .pos = true, .xyType = XY_HYPER), { // paramétrage à revoir
       NextArg("r", "%lf", &Q->param.d[0]);
       Q->xy->power = Q->param.d[0];
       Q->xy->norm = NORM_HYPER;
@@ -622,11 +627,13 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("outerplanar"), kpage, (I_PARAMS(1), I_USER("n")))
   GRAPH_CONFIG(("squaregraph"), planar, (I_PARAMS(4, 4), I_USER("n")))
   GRAPH_CONFIG(("prism"), gpetersen, (I_PARAMS(1), I_USER("n")))
-  GRAPH_CONFIG(("d-octahedron"), matching, (I_PARAMS(), I_USER("d"), .not = true))
+  GRAPH_CONFIG(("d-octahedron"), ring, (I_PARAMS(0), I_USER("d")), {
+      Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q), .not = true);
+    })
   GRAPH_CONFIG(("nng"), knng, (I_PARAMS(1), I_USER("n"), .pos = true))
   GRAPH_CONFIG(("binary"), ringarytree, (I_PARAMS(2, 2, 0), I_USER("h")))
   GRAPH_CONFIG(("td-delaunay"), thetagone, (I_PARAMS(3, 3), I_USER("n"), D_PARAMS(1.), .pos = true))
-  GRAPH_CONFIG(("parapluie"), parachute, (I_PARAMS(), I_USER("n"), .not = true))
+  GRAPH_CONFIG(("parapluie"), parachute, (I_USER("n"), .not = true))
     // 2
   GRAPH_CONFIG(("tw"), ktree, (I_PARAMS(0), I_USER("n", "k")), {
       Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(.5));

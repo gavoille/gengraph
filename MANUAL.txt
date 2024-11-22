@@ -3204,10 +3204,6 @@ GRAPHES
          chromatique k. Le premier graphe de la série est M2 = K2, puis
          on trouve M3 = C5 et M4 = ''grotzsch''.
 
-....  ''windmill n''
-
-         Graphe composé de n graphes ''triangle'' ayant un sommet commun.
-
 ....  ''barbell n_1 n_2 p''
 
          Graphe des haltères (Barbell Graph) composé de deux cliques de
@@ -3336,11 +3332,11 @@ GRAPHES
          Ex : gengraph ''calls_tree'' "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2);
                   syr(n) = syr((3 * n) + 1)" syr 42 . -label 1 -visu
 
-         Il est possible de spécifier plusieurs gardes pour un même
-         prototype de fonction, chacune entre crochets. Il est possible de
-         combiner l'usage de plusieurs fonctions avec des noms différents.
-         Les opérateurs de garde pris en charge sont ``= <> < > <= >=``.
-         Les opérateurs de calcul pris en charge sont ``+ - * / % ^``. La
+         Il est possible de spécifier plusieurs gardes pour un même cas de
+         fonction, chacune entre crochets. Il est possible de combiner
+         l'usage de plusieurs fonctions avec des noms différents. Les
+         opérateurs de garde pris en charge sont ``= <> < > <= >=``. Les
+         opérateurs de calcul pris en charge sont ``+ - * / % ^``. La
          division utilisée est la division entière. Toutes les valeurs
          spécifiées ou calculées doivent être des entiers compris dans
          l'intervalle ]-2^^31^^, 2^^31^^[.
@@ -4350,12 +4346,6 @@ GRAPHES
          Δ=o(m^¼) ou Δ=o(√n) pour les graphes réguliers (tous les dᵢ
          égaux ou k=1).
 
-....  ''matching n''
-
-         Couplage de taille ``n`` : graphe composé de ``n`` arêtes
-         indépendantes, c'est-à-dire de ``n`` copies de K₂. L'option
-         [[``-directed``]] permet d'obtenir une 1-orientation.
-
 ....  ''caterpillar n''
 
          Graphe chenille à ``n`` sommets. Il s'agit d'un arbre dont les
@@ -4511,6 +4501,17 @@ GRAPHES
 
          Tournoi : graphe complet orienté à n sommets.
 
+....  ''matching n (= ring n . -op star -1)''
+
+         Couplage de taille ``n`` : graphe composé de ``n`` arêtes
+         indépendantes, c'est-à-dire de ``n`` copies de K₂. L'option
+         [[``-directed``]] permet d'obtenir une 1-orientation.
+
+....  ''windmill n (= ring n . -op star -1 -op apex 1)''
+
+         Graphe composé de ``n`` graphes ''triangle'' ayant un sommet
+         commun.
+
 ....  ''bipartite p q (= rpartite p q .)''
 
          Graphe biparti complet K_{p,q}.
@@ -4556,7 +4557,7 @@ GRAPHES
          triangulaires. Il s'agit de deux pyramides dont la base à 4
          sommets est commune. C'est aussi le graphe ''johnson 4 2''.
 
-....  ''d-octahedron d (= matching d -op not)''
+....  ''d-octahedron d (= ring d . -op star -1 -op not)''
 
          Octaèdre de dimension d : obtenu à partir d'un octaèdre de
          dimension d-1 auquel on ajoute deux sommets universels,

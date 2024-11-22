@@ -125,65 +125,6 @@ int mycielski(query* Q)
 }
 
 
-int windmill(query* Q)
-/*
-  Utilise i<j.
-*/
-{
-  int const n = Q->param.i[0];
-  switch (Q->code) {
-  case QUERY_INIT: RET_n(2 * n + 1);
-  case QUERY_ADJ: RET_a(Q->i == 0 || ((Q->i & 1) == 1 && Q->j == Q->i + 1));
-  case QUERY_LIST:
-    if (Q->i == 0) {
-      Q->d = n * 2;
-      ALLOC(Q->L, Q->d);
-      for (int j = 0; j < Q->d; ++j) {
-        Q->L[j] = j + 1;
-      }
-    } else if (!Q->directed) {
-      Q->d = 2;
-      ALLOC(Q->L, 2);
-      Q->L[0] = 0;
-      Q->L[1] = Q->i + ((Q->i & 1) == 1 ? 1 : -1);
-    } else if ((Q->i & 1) == 1) {
-      Q->d = 1;
-      ALLOC(Q->L, 1);
-      Q->L[0] = Q->i + 1;
-    } else {
-      Q->d = 0;
-      Q->L = NULL;
-    }
-    return 0;
-  }
-  return 1;
-}
-
-
-int matching(query* Q)
-/*
-  Utilise i<j, et marche en orienté.
-  On pourrait utiliser aussi: "fdrg 2n 1 ."
-*/
-{
-  switch (Q->code) {
-  case QUERY_INIT: RET_n(2 * Q->param.i[0]);
-  case QUERY_ADJ: RET_a(Q->i + 1 == Q->j && (Q->j & 1) == 1);
-  case QUERY_LIST:
-    if ((Q->i & 1) == 0 || !Q->directed) {
-      Q->d = 1;
-      ALLOC(Q->L, 1);
-      Q->L[0] = Q->i + ((Q->i & 1) == 1 ? -1 : 1);
-    } else {
-      Q->d = 0;
-      Q->L = NULL;
-    }
-    return 0;
-  }
-  return 1;
-}
-
-
 int ring(query* Q)
 /*
   Marche en orienté.
