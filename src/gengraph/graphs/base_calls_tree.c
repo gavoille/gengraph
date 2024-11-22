@@ -848,10 +848,20 @@ bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase)
   for (int argNum = 0; argNum < funcEval->vars.len; ++argNum) {
     FDExpression param = funcCase.params.data[argNum];
     FDVarAssign * var = &funcEval->vars.data[argNum];
-    int value = var->value;
     if (param.type == FD_VAL_VARIABLE) {
       var->ident = param.ident;
-    } else if (param.type == FD_VAL_NUMBER && param.number != value) {
+      // si le nom a déjà été utilisé, il faut que les deux arguments soient égaux
+      char varName1[LexUnitSize(param.ident)];
+      GetFDLexToken(funcEval->funcDef, param.ident, varName1);
+      for (int argNum2 = 0; argNum2 < argNum; ++argNum2) {
+        FDVarAssign var2 = funcEval->vars.data[argNum2];
+        char varName2[LexUnitSize(var2.ident)];
+        GetFDLexToken(funcEval->funcDef, var2.ident, varName2);
+        if (strcmp(varName1, varName2) == 0 && var->value != var2.value) {
+          return false;
+        }
+      }
+    } else if (param.type == FD_VAL_NUMBER && param.number != var->value) {
       return false;
     }
   }
@@ -956,7 +966,7 @@ FDExprResult EvalExpression(FDFuncEval funcEval, FDExpression expr, int index, i
     funcEval2.vars = slice_new(FDVarAssign, expr.call.args.len);
     for (int argNum = 0; argNum < funcEval2.vars.len; ++argNum) {
       FDExprResult eval = EvalExpression(funcEval, expr.call.args.data[argNum], index, parent);
-      funcEval2.vars.data[argNum].value = eval.value;
+      funcEval2.vars.data[argNum] = (FDVarAssign){ .value = eval.value };
       index = eval.index;
     }
     FDExprResult eval = calls_tree_rec(funcEval2, index, parent);

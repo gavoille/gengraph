@@ -1064,8 +1064,6 @@ OPTIONS
             Avec ``[[-label]] 1``, les nouveaux sommets portent le nom de
             leur voisin précédé de « + ».
 
-            Voir aussi ''star''.
-
 ....     ``-op apex <n>``
 
             Ajoute |n| sommets universels c-à-d connectés à tous les
@@ -4626,6 +4624,8 @@ GRAPHES
 ....  ''star n (= rpartite 1 n .)''
 
          Étoile à n branches : arbre à n feuilles et de hauteur 1.
+
+         Voir aussi [[``-op star``]].
 
 ....  ''tree n (= arboricity n 1)''
 
