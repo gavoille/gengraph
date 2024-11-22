@@ -339,7 +339,10 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("margulis"), margulis, (I_USER("n")))
   GRAPH_CONFIG(("parachute"), parachute, (I_PARAMS(0), I_USER("n")))
   GRAPH_CONFIG(("biggs"), biggs, (I_USER("n")))
-  GRAPH_CONFIG(("tree_fibo"), tree_fibo, (I_USER("n"), .directed = true))
+  GRAPH_CONFIG(("tree_fibo"), calls_tree, (I_PARAMS(1), I_USER("n"), 1, .directed = true), {
+      Q->param.s = strdup("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)");
+      Q->param.s2 = strdup("f");
+    })
   GRAPH_CONFIG(("caterpillar"), caterpillar, (I_USER("n")))
   GRAPH_CONFIG(("deltohedron", "trapezohedron"), deltohedron, (I_USER("n")), {
       Q->param.i[0] /= 2;
@@ -384,8 +387,12 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("turan"), turan, (I_USER("n", "r")))
   GRAPH_CONFIG(("klein"), klein, (I_USER("p", "q"), .pos = true))
   GRAPH_CONFIG(("knng"), knng, (I_USER("n", "k"), .pos = true))
-  GRAPH_CONFIG(("tree_part"), tree_part, (I_USER("n", "k"), .directed = true))
-  GRAPH_CONFIG(("tree_binom"), tree_binom, (I_USER("n", "k"), .directed = true))
+  GRAPH_CONFIG(("tree_part"), tree_part, (I_PARAMS(2), I_USER("n", "k"), 1, .directed = true))
+  GRAPH_CONFIG(("tree_binom"), calls_tree, (I_PARAMS(2), I_USER("n", "k"), 1, .directed = true), {
+      Q->param.s = strdup(
+          "binom(n, 0) = 1; binom(n, n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)");
+      Q->param.s2 = strdup("binom");
+    })
   GRAPH_CONFIG(("squashed"), squashed, (I_USER("n", "k"), D_PARAMS(0.)), {
       NextArg("p", "%lf", &Q->param.d[0]);
       if (Q->param.d[0] < 0) Q->param.d[0] = 1. / 3.; // proba par défaut

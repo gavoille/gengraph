@@ -3250,7 +3250,7 @@ GRAPHES
          chaque sommet d'une clique possède exactement un voisin (choisi
          aléatoirement uniforme) parmi les 2n extrémités d'arêtes.
 
-....  ''tree_fibo n''
+....  ''tree_fibo n (= calls_tree "…" f n .)''
 
          Arbre des appels pour la fonction récursive calculant le
          (n+1)-ième nombre f(n) de la suite de Fibonacci pour tout
@@ -3261,7 +3261,12 @@ GRAPHES
          feuilles avec ``[[-undirected]] [[-check deg]]``.
 
          Ex : gengraph ''tree_fibo'' 10 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_fibo'' 10 -undirected [[-format]] no -check deg
+              gengraph ''tree_fibo'' 10 -undirected -check deg
+
+         Une invocation ``''tree_fibo'' $n`` est équivalente à
+         l'invocation suivante de ''calls_tree'' :
+
+         !!! ''calls_tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f $n .
 
 ....  ''tree_part n k''
 
@@ -3274,7 +3279,7 @@ GRAPHES
          ``[[-undirected]] [[-check deg]]``.
 
          Ex : gengraph ''tree_part'' 22 6 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_part'' 22 6 -undirected [[-format]] no -check deg
+              gengraph ''tree_part'' 22 6 -undirected -check deg
 
          Il existe deux variantes (``[[-variant]] 1`` et ``-variant
          2``), calculant également p(n,k), avec des récurrences
@@ -3295,7 +3300,17 @@ GRAPHES
            sommets ayant 1 fils que ``-variant 0``, et donc encore
            moins de sommets que ``-variant 1``.
 
-....  ''tree_binom n k''
+         Les invocations des trois variantes sont équivalentes aux
+         invocations suivantes de ''calls_tree'' :
+
+         !!! ''calls_tree'' "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
+               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
+             ''calls_tree'' "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1;
+               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
+             ''calls_tree'' "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
+               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
+
+....  ''tree_binom n k (= calls_tree "…" binom n k .)''
 
          Arbre des appels pour la fonction récursive calculant le
          coefficient binomial binom(n,k) pour tous entiers n≥1 et
@@ -3309,21 +3324,23 @@ GRAPHES
          Ex : gengraph ''tree_binom'' 5 2 [[-label]] 1 [[-dot filter]] dot [[-visu]]
               gengraph ''tree_binom'' 5 2 -undirected [[-format]] no -check deg
 
+         Une invocation ``''tree_binom'' $n $k`` est équivalente à
+         l'invocation suivante de ''calls_tree'' :
+
+         !!! ''calls_tree'' "binom(n, 0) = 1; binom(n, n) = 1;
+               binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom $n $k .
+
 ....  ''calls_tree <définition> f n_1 … n_k .''
 
          Arbre des appels pour la fonction récursive définie par la chaine
          ``définition``, en partant de ``f(n_1, …, n_k)``.
 
          La variante ``[[-variant]] 1`` permet d'obtenir des étiquettes
-         plus détaillées, avec nom de fonction et valeur.
+         plus détaillées (avec ``[[-label]] 1``), avec nom de fonction et
+         valeur.
 
-         Ex : gengraph ''calls_tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f 10 . \
-                -variant 1 [[-label]] 1 [[-visu]]
-              gengraph ''calls_tree'' "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
-                  p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p 8 3 . -label 1 -visu
-              gengraph ''calls_tree'' "binom(n, 0) = 1; binom(n, k) [k = n] = 1;
-                  binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom 5 2 . \
-                -label 1 [[-view scale]] 1.5 -visu
+         Voir ''tree_fibo'', ''tree_part'' et ''tree_binom'' pour des
+         exemples.
 
          /!\Attention :/!\ Les priorités des opérateurs ne sont pas
          respectées dans l'analyse de la définition de fonction, veuillez
