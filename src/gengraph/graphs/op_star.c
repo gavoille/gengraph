@@ -131,29 +131,28 @@ int op_apex(query * Q)
     } else if (Q->i >= subQ->n && Q->j >= subQ->n) {
       RET_a(n < 0);
     } else if (Q->i < subQ->n && Q->j >= subQ->n) {
-      RET_a(true);
+      RET_a(!Q->directed);
     }
-    RET_a(false);
+    RET_a(true);
 
   case QUERY_LIST: {
     int nApex = abs(n);
     if (Q->i < subQ->n) { // sommet du graphe opérande
       QueryList(subQ, Q->i);
-      Q->d = subQ->d + nApex;
+      Q->d = subQ->d;
       Q->L = subQ->L;
-      REALLOC(Q->L, Q->d);
-      for (int j = 0; j < nApex; ++j) {
-        Q->L[subQ->d + j] = subQ->n + j;
+      if (!Q->directed) {
+        Q->d += nApex;
+        REALLOC(Q->L, Q->d);
+        for (int j = 0; j < nApex; ++j) {
+          Q->L[subQ->d + j] = subQ->n + j;
+        }
       }
     } else { // sommet rajouté
-      Q->L = NULL;
-      Q->d = 0;
-      if (!Q->directed) {
-        REALLOC(Q->L, Q->d + subQ->n);
-        for (int j = 0; j < subQ->n; ++j) {
-          Q->L[j] = j;
-        }
-        Q->d += subQ->n;
+      Q->d = subQ->n;
+      REALLOC(Q->L, subQ->n);
+      for (int j = 0; j < subQ->n; ++j) {
+        Q->L[j] = j;
       }
       if (n < 0) {
         // on met tous les sommets rajoutés dans une clique non orientée

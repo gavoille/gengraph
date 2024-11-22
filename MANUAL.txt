@@ -1071,7 +1071,7 @@ OPTIONS
             une clique, sinon un stable.
 
             Si le graphe est orienté, les sommets ajoutés recevront des
-            arcs entrants depuis les sommets du graphe absorbé.
+            arcs sortants vers les sommets du graphe absorbé.
 
             Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
             partir de 0 après un signe « + ».
