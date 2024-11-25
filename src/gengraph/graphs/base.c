@@ -173,7 +173,7 @@ int cage(query * Q)
   Marche en orienté.
   Q->param.i[0]=n
   Q->param.i[1]=k
-  Q->param.i[2..k+2]=cordes c_i>=-n
+  Q->param.i[2..k+2]=cordes c_i
 */
 {
   DeclareSlice(int)
@@ -241,23 +241,22 @@ int cage(query * Q)
 }
 
 
-int gear(query* Q)
+int gear(query * Q)
 /*
   Utilise i<j.
   Utilise cage().
   Attention! modifie Q->param.i[0].
 */
 {
-  switch(Q->code){
+  switch (Q->code) {
 
   case QUERY_INIT:
-    Q->param.i[1]=Q->param.i[0]<<1; // 2n
-    Q->param.i[0]=3; Q->param.i[2]=2; Q->param.i[3]=0;
-    RET_n(Q->param.i[1]+1); // 2n+1 sommets
+    Q->param.i[0] <<= 1; // 2n
+    RET_n(Q->param.i[0] + 1); // 2n+1 sommets
 
   case QUERY_ADJ:
-    if(Q->j<Q->param.i[1]) return cage(Q);
-    RET_a( (Q->j==Q->param.i[1])&&((Q->i&1)==0) );
+    if (Q->j < Q->param.i[0]) return cage(Q);
+    RET_a((Q->i & 1) == 0);
   }
 
   return 1;

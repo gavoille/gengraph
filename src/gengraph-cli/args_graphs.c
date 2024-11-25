@@ -299,7 +299,7 @@ query * ParseGraphArgs(void)
     })*/
     // 1
   GRAPH_CONFIG(("prime"), prime, (I_USER("n")))
-  GRAPH_CONFIG(("gear"), gear, (I_USER("n")))
+  GRAPH_CONFIG(("gear"), gear, (I_PARAMS(2, 2, 0), I_USER("n")))
   GRAPH_CONFIG(("pstar"), pstar, (I_PARAMS(2), I_USER("n")))
   GRAPH_CONFIG(("paley"), paley, (I_USER("n")))
   GRAPH_CONFIG(("comb", "centipede"), comb, (I_USER("n")))
