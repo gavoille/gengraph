@@ -28,7 +28,7 @@ graph_info GraphMainInfo(graph* G)
     if(d==0) info.nbIsol++;
     info.nbEdges+=d;
     int w=-1; // w=voisin précédant le voisin courant v
-    for(int i=0;i<d;i++){ // pour chaque voisin
+    for(int i=0;i<d;++i){ // pour chaque voisin
       int v=G->L[u][i];
       if(u==v) info.nbLoops++;
       if(v==w) info.nbMulti++;
@@ -56,7 +56,7 @@ long CountEdges(graph* G)
   if(m<0){
     int const n=G->n;
     m=0;
-    for(int i=0;i<n;i++) m += G->d[i];
+    for(int i=0;i<n;++i) m += G->d[i];
     if(G->sym) m>>=1;
     G->m=m;
   }
@@ -86,8 +86,8 @@ int ExtremeDegree(graph const* G, bool wantsMax)
   if((G==NULL)||(G->n<=0)) return -1;
   int const n=G->n;
   int i=1,d=G->d[0];
-  if(wantsMax) for(;i<n;i++) d=max(d,G->d[i]);
-  else for(;i<n;i++) d=min(d,G->d[i]);
+  if(wantsMax) for(;i<n;++i) d=max(d,G->d[i]);
+  else for(;i<n;++i) d=min(d,G->d[i]);
   return d;
 }
 
@@ -140,7 +140,7 @@ int Treewidth(graph* H, int code)
       u0=P[i0=j];
       d0=r0=G->d[u0];
       if(code==0){
-        for(i=j;i<n1;i++){
+        for(i=j;i<n1;++i){
           u=P[i]; d=G->d[u];
           if(d<=d0){
             // calcule r=nb d'arêtes dans N(u)
@@ -156,7 +156,7 @@ int Treewidth(graph* H, int code)
       if(k>=tw) goto nextP; // on ne fera pas moins
       RemoveVertex(G,u0); // supprime u
       // remplace N(u) par une clique
-      for(i=0;i<d0;i++){
+      for(i=0;i<d0;++i){
         u=G->L[u0][i];
         for(t=i+1;t<d0;t++){
           v=G->L[u0][t];
@@ -233,7 +233,7 @@ int *Prune(graph const* G, int *z, int code)
   c=0; if(code==1) c=*z; // c=0 par défaut sauf si code=1
 
   /* parcourt G en temps O(n+m) */
-  for(i=0;i<n1;i++){ // pour chaque sommet, pas besoin de faire le dernier
+  for(i=0;i<n1;++i){ // pour chaque sommet, pas besoin de faire le dernier
     u=T[i]; // u = sommet de degré (D[u]) minimum
     if(D[u]>c){
       if(code==0) c=D[u]; // mémorise le plus grand degré rencontré
@@ -311,7 +311,7 @@ void kColorSat(graph* G, int k)
   // liste chaque arc
   for(u=0;u<n;u++){
     d=G->d[u];
-    for(i=0;i<d;i++)
+    for(i=0;i<d;++i)
       for(c=0;c<k;c++)
         printf("-%d -%d 0\n",1+u*k+c,1+G->L[u][i]*k+c);
   }
@@ -367,7 +367,7 @@ void kIndepSat(graph* G, int k)
 
   // pour chaque arêtes i-j: -X(i) v -X(j)
   // #clauses: m
-  for(i=0;i<n;i++){
+  for(i=0;i<n;++i){
     d=G->d[i];
     for(j=0;j<d;j++)
       printf("-%d -%d 0\n",X(i),X(G->L[i][j]));
@@ -449,7 +449,7 @@ int* kColor(graph* G, int k)
     if(b){ // on le fait que si b est vrai
       for(u=0;u<n;u++){ // pour chaque sommet
         c=C[u]; d=G->d[u]; // degré et couleur de u
-        for(i=0;i<d;i++) // pour chaque voisin de i
+        for(i=0;i<d;++i) // pour chaque voisin de i
           if(c==C[G->L[u][i]]) break; // coloration pas propre
         if(i<d) break; // coloration pas propre
       }

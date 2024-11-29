@@ -22,7 +22,7 @@ void PrintMorphism(cstring s, int const* P, int n)
 {
   int const k=8; // nombre de "->" affichés par ligne
   printf("%s",s);
-  for(int i=0;i<n;i++)
+  for(int i=0;i<n;++i)
     printf("%d->%d%s",i,P[i],(((i%k)<(k-1))&&(i<n-1))?"\t":"\n");
 }
 
@@ -105,17 +105,17 @@ void Check(query* Q)
 
     if(CHECK.mode==CHECK_DFS){
       printf("root:");
-      for(int i=0;i<p->nc;i++) printf(" %d",p->R[i]);
+      for(int i=0;i<p->nc;++i) printf(" %d",p->R[i]);
       if(p->na) printf("\ncut-vertex:");
-      for(int i=0;i<Q->G->n;i++) if(p->A[i]) printf(" %d",i);
+      for(int i=0;i<Q->G->n;++i) if(p->A[i]) printf(" %d",i);
       if(p->nc>1){
         printf("\ncomponent:");
-        for(int i=0;i<Q->G->n;i++) printf(" %d",p->C[i]);
+        for(int i=0;i<Q->G->n;++i) printf(" %d",p->C[i]);
       }
 
       printf("\nparent:");
       int m=0;
-      for(int i=0;i<Q->G->n;i++){
+      for(int i=0;i<Q->G->n;++i){
         if(p->P[i]<0) printf(" -");
         else printf(" %d",p->P[i]);
         m=max(m,p->H[i]); // max depth
@@ -131,7 +131,7 @@ void Check(query* Q)
       int h,c;
       for(h=0;h<=m;h++){
         printf(" h=%d:",h);
-        for(i=c=0;i<Q->G->n;i++) if(p->H[i]==h) printf(" %d",i), c++;
+        for(i=c=0;i<Q->G->n;++i) if(p->H[i]==h) printf(" %d",i), c++;
         printf("  (×%d)\n",c);
       }
       */
@@ -203,7 +203,7 @@ void Check(query* Q)
     int k;
     int *T=Prune(Q->G,&k,0);
     printf("Degenerate: %d\n",k);
-    for(int i=0;i<Q->G->n;i++) printf("%d ",T[i]);
+    for(int i=0;i<Q->G->n;++i) printf("%d ",T[i]);
     printf("\n");
     free(T);
   }break;

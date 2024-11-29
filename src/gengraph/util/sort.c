@@ -184,7 +184,7 @@ bool SortIfNeeded(void * T, size_t n, size_t w, fcmp_t fcmp)
 int GetIndexLinear(int u, int const* T, int n)
 /* Renvoie l'indice de n dans T de taille n, ou -1 si non trouvé. */
 {
-  for(int i=0;i<n;i++) if(u==T[i]) return i;
+  for(int i=0;i<n;++i) if(u==T[i]) return i;
   return -1;
 }
 
@@ -277,7 +277,7 @@ int *SortInt(int const T[], int* R, int n, int a, int* m, int code)
   NALLOC0(int,F,k); // coût: m
 
   // calcule F[i]=fréquence de la valeur v=i+a dans T
-  for(i=0;i<n;i++) F[T[i]-a]++; // coût: n
+  for(i=0;i<n;++i) F[T[i]-a]++; // coût: n
 
   if(code==SORT_FREQv) return F;
 
@@ -285,17 +285,17 @@ int *SortInt(int const T[], int* R, int n, int a, int* m, int code)
   if(R==NULL) ALLOC(R,n);
 
   if(code==SORT_FREQe){
-    for(i=0;i<n;i++) R[i]=F[T[i]-a]; // coût: n
+    for(i=0;i<n;++i) R[i]=F[T[i]-a]; // coût: n
     free(F); return R;
   }
 
   if(code==SORT_INC){ // R=tableau T trié, ordre croissant
-    for(i=r=0;i<k;i++) for(t=F[i];t>0;t--) R[r++]=i+a; // coût: m+n
+    for(i=r=0;i<k;++i) for(t=F[i];t>0;t--) R[r++]=i+a; // coût: m+n
     free(F); return R;
   }
 
   if(code==SORT_DEC){ // R=tableau T trié, ordre décroissant
-    for(i=0,r=n;i<k;i++) for(t=F[i];t>0;t--) R[--r]=i+a; // coût: m+n
+    for(i=0,r=n;i<k;++i) for(t=F[i];t>0;t--) R[--r]=i+a; // coût: m+n
     free(F); return R;
   }
 
@@ -303,34 +303,34 @@ int *SortInt(int const T[], int* R, int n, int a, int* m, int code)
      Ex:  T = [2 1 2 3 2 8 5]  avec n=7, m=9, a=0
           F = [0 0 1 4 5 5 6 6 6]
   */
-  for(i=r=0;i<k;i++){ t=F[i]; F[i]=r; r += t; } // coût: m
+  for(i=r=0;i<k;++i){ t=F[i]; F[i]=r; r += t; } // coût: m
 
   if(code==SORT_INDEXi){
-  for(i=0;i<n;i++) R[F[T[i]-a]++]=i; // coût: n
+  for(i=0;i<n;++i) R[F[T[i]-a]++]=i; // coût: n
     free(F); return R;
   }
 
   if(code==SORT_INDEXe){
-    for(i=0;i<n;i++) R[i]=F[T[i]-a]++; // coût: n
+    for(i=0;i<n;++i) R[i]=F[T[i]-a]++; // coût: n
     free(F); return R;
   }
 
   // pour SORT_INC_RANK ou SORT_DEC_RANK
   // calcule dans F[i] le rang dans [0,d[ du nb de valeurs < i+a
 
-  for(t=r=-1,i=0;i<k;i++){ // coût: m
+  for(t=r=-1,i=0;i<k;++i){ // coût: m
     if(F[i]!=t) { t=F[i]; r++; }
     F[i]=r;
   }
   if(m!=NULL) *m=r+1; // m=nb de valeurs différentes de T
 
   if(code==SORT_INC_RANK){
-    for(i=0;i<n;i++) R[i]=F[T[i]-a]; // coût: n
+    for(i=0;i<n;++i) R[i]=F[T[i]-a]; // coût: n
     free(F); return R;
   }
 
   if(code==SORT_DEC_RANK){
-    for(i=0;i<n;i++) R[i]=r-F[T[i]-a]; // coût: n
+    for(i=0;i<n;++i) R[i]=r-F[T[i]-a]; // coût: n
     free(F); return R;
   }
 

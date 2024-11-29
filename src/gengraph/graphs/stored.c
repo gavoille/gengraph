@@ -6,11 +6,10 @@
 int stored(query * Q)
 /* À utiliser lorsque le graphe est déjà chargé dans Q->G. */
 {
-  struct optim {
-    struct stored_optim optim;
-  };
+  struct optim { struct stored_optim optim; };
 
   switch (Q->code) {
+
   case QUERY_INIT: {
     assert(Q->G != NULL);
     if (!Q->directed) MakeGraphSym(Q->G);

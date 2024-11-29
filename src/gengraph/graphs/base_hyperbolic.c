@@ -79,7 +79,7 @@ int hyperbolic(query* Q)
         // n'en a pas), le cycle est déterminé dans un 2e temps par un
         // parcours complet du niveau (=cycle) crée
         m=k-4+(rep[u][1]<0)+(rep[u][2]<0); // m=k-2 ou k-3 ou k-4 suivant deg(u)
-        for(i=0;i<m;i++){ // pour chaque nouveau sommet de degré 3
+        for(i=0;i<m;++i){ // pour chaque nouveau sommet de degré 3
           rep[t][1]=u; // t sommet de deg 3 et de parent u
           t += p-2; // prochain sommet de deg 3 (saute les sommets de deg 2)
         }

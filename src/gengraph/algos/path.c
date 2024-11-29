@@ -19,7 +19,7 @@ path *new_path(graph const* G, int* L, int k)
   ALLOCZ(P->V,G->n,-1);
 
   if(L){
-    for(int i=0;i<k;i++) P->V[L[i]]=i;
+    for(int i=0;i<k;++i) P->V[L[i]]=i;
     P->P=L;
     P->n=k;
   }
@@ -122,7 +122,7 @@ int NextPath(graph const* G, path* P, int j)
 
   // efface depuis P la fin du chemin P[j+1]...P[n-1]
   // pour ne garder que P[0]...P[j]
-  for(i=j+1;i<n;i++) P->V[P->P[i]]=-1;
+  for(i=j+1;i<n;++i) P->V[P->P[i]]=-1;
 
   // rem: ici t<d
   p=new_param_bfs();
@@ -136,9 +136,9 @@ int NextPath(graph const* G, path* P, int j)
     if(P->V[v]>=0) continue; // si le voisin est dans P[0] ... P[j] on le saute
 
     // initialise p->D: on doit le faire à chaque appel
-    for(i=0;i<G->n;i++) p->D[i]=-1;
+    for(i=0;i<G->n;++i) p->D[i]=-1;
     // on enlève P[0]...P[j] du graphe pour le BFS
-    for(i=0;i<=j;i++) p->D[P->P[i]]=-2;
+    for(i=0;i<=j;++i) p->D[P->P[i]]=-2;
 
     // calcule un chemin de v à y dans G\(P[0]-...-P[j])
     bfs(G,v,p);
@@ -170,7 +170,7 @@ int NextPath(graph const* G, path* P, int j)
      aux[u], et pour y on le fait une seule fois à la création
      (avec aux[y][0]=0) */
 
-  for(i=j+1,n=P->n-1;i<n;i++){ // si j=-1, alors on fait pour x aussi
+  for(i=j+1,n=P->n-1;i<n;++i){ // si j=-1, alors on fait pour x aussi
     u=P->P[i];
     P->aux[u][0]=0;
     for(v=0;v<G->d[u];v++){
@@ -195,7 +195,7 @@ void PrintPath(graph const* G, path const* P)
     printf("NULL\n");
   else{
     int i,j,u,d;
-    for(i=0;i<P->n;i++)
+    for(i=0;i<P->n;++i)
       if(P->V[P->P[i]]!=i) goto error;
     for(u=0;u<G->n;u++)
       if((P->V[u]>=0)&&(P->P[P->V[u]]!=u)) goto error;
@@ -203,7 +203,7 @@ void PrintPath(graph const* G, path const* P)
     if(P->aux==NULL) printf(" NULL\n");
     else{
       printf("\n");
-      for(i=0;i<P->n;i++){
+      for(i=0;i<P->n;++i){
         u=P->P[i];
         d=P->aux[u][0];
         printf("  %d:",u);

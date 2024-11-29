@@ -79,7 +79,7 @@ void PrintConflict(conflict const* c)
         printf("%c%c\t:",T3[0],T3[2]);
       }
     }
-    for(i=0,d=min(c->G->d[u],FORMAT.width);i<d;i++){
+    for(i=0,d=min(c->G->d[u],FORMAT.width);i<d;++i){
       v=c->G->L[u][i];
       t=(v>>LCONF);
       printf(" %d%c",v&CONFMASK,T1[t]);
@@ -115,7 +115,7 @@ void ps1_delxy(conflict const* c, int w)
   int u,i,v,j;
 
   for(u=w;u<c->G->n;u++){
-    for(i=0;i<c->G->d[u];i++){ // pour tous les arcs v->u
+    for(i=0;i<c->G->d[u];++i){ // pour tous les arcs v->u
       v=c->G->L[u][i]&CONFMASK; // v est le i-ème voisin de u
       if(v<w) // seulement pour les noeuds v avant w
         for(j=0;j<c->G->d[v];j++)
@@ -165,7 +165,7 @@ int ps1_addmax(int* C, int t, conflict* c)
   int i,r;
 
   // on passe en revue chaque composante la liste L
-  for(i=0;i<n;i++){
+  for(i=0;i<n;++i){
     r=SetCmp(C,L[i],t,T[i]); // compare C et L[i]
     if(r&6) return 0; // C est strictement contenu (&4) ou égal (&2) à L[i]
     if((r&8)&&(n>0)){ // L[i] est contenu (strictement) dans C et L non vide
@@ -242,7 +242,7 @@ int ps1_push(int x, int v, conflict* c)
   if(t==0) return 1; // la paire de x est bonne, elle contient que des 1 !
 
   // applique les règles 1-5 à tous les arcs sortant de x
-  for(i=0,d=c->G->d[x];i<d;i++){ // pour tous les voisins de x
+  for(i=0,d=c->G->d[x];i<d;++i){ // pour tous les voisins de x
     y=c->G->L[x][i]; // y=i-ème voisin de x
     t=(y>>LCONF); // t=type de l'arc x->y: 0,1,2,3
     y &= CONFMASK; // y=numéro du noeud voisin de x
@@ -666,7 +666,7 @@ int PS1(graph* G, path* P, ps1_options options)
         /* On vérifie que Q est parallèle avec P. Il faut qu'aucun
            sommet de P\Q n'ait de voisin en dehors de P ou de Q. */
 
-        for(i=0;i<P->n;i++){
+        for(i=0;i<P->n;++i){
           if(Q->V[u=P->P[i]]>=0) continue; // on est aussi dans Q
           // ici on est dans P\Q
           for(v=0;v<G->d[u];v++){ // vérifie chaque voisin v de u
@@ -706,7 +706,7 @@ int PS1(graph* G, path* P, ps1_options options)
 
         // pour chaque composante de G\Q
 
-        for(i=0;i<p->nc;i++){  // T[d..v[=i-ème composante de G\(QuP) u Q
+        for(i=0;i<p->nc;++i){  // T[d..v[=i-ème composante de G\(QuP) u Q
           for(u=0,v=d;u<n;u++) if(p->C[u]==i) T[v++]=u;
           // T[0..v[=sommets de Q u C
           // T[0..d[=sommets de Q, T[d..v[=sommets de la composante
@@ -896,7 +896,7 @@ int PS1(graph* G, path* P, ps1_options options)
             else break; // on peut sortir du for(u...), on a tout testé
           }
 
-        for(i=0,d=c.G->d[u];i<d;i++){ // scan tous les voisins v de u
+        for(i=0,d=c.G->d[u];i<d;++i){ // scan tous les voisins v de u
           v=c.G->L[u][i]&CONFMASK; // v=i-ème voisin de u
           w=c.code[v]; if(w<0) continue; // on ne déduit rien
           /* efface le code de v pour pouvoir le réécrire avec
@@ -962,14 +962,14 @@ int PS1(graph* G, path* P, ps1_options options)
     c.nbzi=0; // =nb de zéros indépendants
     for(u=0;u<c.G->n;u++){ // pour chaque noeud du graphe des conflits
       if(c.code[u]) continue; // saute le noeud si pas 0
-      for(i=0,d=c.G->d[u];i<d;i++){ // scan tous les voisins u (qui est forcément à 0)
+      for(i=0,d=c.G->d[u];i<d;++i){ // scan tous les voisins u (qui est forcément à 0)
         v=c.G->L[u][i]; w=c.code[v&CONFMASK];
         if(!((w==0)||(w==CONFC))) continue; // on ne regarde que les voisins de code=0
         if((v>>LCONF)==3) break; // ici i<d
       }
       if(i==d){ // on a trouvé un noeud u de code 0 et sans aucun arc u->v avec v<u
         c.nbzi++; // un de plus
-        for(i=0,d=c.G->d[u];i<d;i++){ // modifie le code de tous les voisins à 0 de u
+        for(i=0,d=c.G->d[u];i<d;++i){ // modifie le code de tous les voisins à 0 de u
           v=c.G->L[u][i]&CONFMASK; // v=voisin de u
           if(c.code[v]==0) c.code[v]=CONFC; // on ne modifie pas deux fois un voisin
         }

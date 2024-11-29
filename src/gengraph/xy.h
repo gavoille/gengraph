@@ -71,7 +71,9 @@ enum {
   XY_UNIF,    // points selon une loi uniforme
   XY_SEED,    // points selon une loi en puissance
   XY_PERM,    // points selon une permutation 𝜋, (i,𝜋(i))
-  XY_MESH,    // points sur une grille Xmesh × Ymesh
+  XY_MESH,    // points sur une grille carrée
+  XY_MESHW,   // points sur une grille avec mesh.w colonnes
+  XY_MESHH,   // points sur une grille avec mesh.h lignes
   XY_CIRCLE,  // points aléatoires sur un cercle de rayon 1
   XY_CYCLE,   // points réguliers sur un cercle de rayon 1
   XY_RPOLY,   // points aléatoire dans un polygone convexe régulier

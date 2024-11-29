@@ -337,6 +337,6 @@ void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d)
   int R[NAMEMAX],i=0;
   do R[i++]=u%b, u/=b; while(u>0); // écrit au moins un chiffre
   if(n<=0) n=i; // n=i=nombre chiffres écrits dans R
-  else for(;i<n;i++) R[i]=0; // sinon remplit le reste avec des 0
+  else for(;i<n;++i) R[i]=0; // sinon remplit le reste avec des 0
   name_vector(S,R,n,sep,par,d,"%d");
 }

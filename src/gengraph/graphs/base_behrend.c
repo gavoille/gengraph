@@ -53,7 +53,7 @@ int behrend(query* Q)
     s=1; // s=indice courant de wrap, i=0 est réservé pour (a!)
     do{
       wrap[s]=0, w=1;
-      for(i=0;i<a;i++) wrap[s]+=P[i]*w, w*=b;
+      for(i=0;i<a;++i) wrap[s]+=P[i]*w, w*=b;
       s++;
     }
     while(NextPermutation(P,a,NULL));

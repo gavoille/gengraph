@@ -64,7 +64,7 @@ static color* GradColor(color const* T, int n, int m)
   m1=m-1; n1=n-1; // valeurs utilisées souvent
 
   if(m<=n){ // cas où il y a moins de couleurs demandées que dans T
-    for(i=1;i<m;i++) // m-1 fois
+    for(i=1;i<m;++i) // m-1 fois
       P[i]=T[(i*n1+m1-1)/m1]; // le "+m-2" est pour arrondir à l'entier sup.
     return P;
   }
@@ -79,7 +79,7 @@ static color* GradColor(color const* T, int n, int m)
    */
   r=m1%n1; // il reste r couleurs
   q=(m1/n1)+(r>0); // nombre de couleurs par blocs (+1 au départ si r>0)
-  for(i=j=k=1;i<n;i++){ // on traite le bloc B_i, P[k]=prochaine couleur libre
+  for(i=j=k=1;i<n;++i){ // on traite le bloc B_i, P[k]=prochaine couleur libre
     c1=c2;   // c1=T[i-1]
     c2=T[i]; // c2=T[i]
     dr=c2.r-c1.r;

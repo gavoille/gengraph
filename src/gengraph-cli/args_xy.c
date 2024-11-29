@@ -103,12 +103,19 @@ void ParseXYArgs(query * Q)
   XY_CONFIG(round, , (PARAM(round, "p")), {
       Q->xy->round = min(Q->xy->round, DBL_DIG);
     })
-  XY_CONFIG(mesh, XY_MESH, (PARAM(mesh.w, "w"), PARAM(mesh.h, "h")), {
+  XY_CONFIG(meshw, XY_MESHW, (PARAM(mesh.w, "w")), {
       if (Q->xy->mesh.w <= 0) {
         FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "w", "", GetCurInstrStr().s, Q->xy->mesh.w);
-      } else if (Q->xy->mesh.h <= 0) {
+      }
+      Q->xy->round = 0; // a priori coordonnées entières dans ce cas
+    })
+  XY_CONFIG(meshh, XY_MESHH, (PARAM(mesh.h, "h")), {
+      if (Q->xy->mesh.h <= 0) {
         FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "h", "", GetCurInstrStr().s, Q->xy->mesh.h);
       }
+      Q->xy->round = 0; // a priori coordonnées entières dans ce cas
+    })
+  XY_CONFIG(mesh, XY_MESH, (), {
       Q->xy->round = 0; // a priori coordonnées entières dans ce cas
     })
   XY_CONFIG(ratio, , (PARAM(ratio, "r")), {

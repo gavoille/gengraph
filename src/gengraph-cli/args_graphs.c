@@ -432,10 +432,9 @@ query * ParseGraphArgs(void)
       NextArg("w", "%lf", &Q->param.d[0]);
       CheckProba(Q->param.d[0]);
     })
-  GRAPH_CONFIG(("rlt"), rlt, (I_USER("p", "q", "d"), .xyType = XY_MESH), {
+  GRAPH_CONFIG(("rlt"), rlt, (I_USER("p", "q", "d"), .xyType = XY_MESHW), {
       Q->xy->round = 0;
       Q->xy->mesh.w = Q->param.i[1]; // nb de colonnes
-      Q->xy->mesh.h = Q->param.i[0]; // nb de lignes
     })
     // 4
   GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r", "p")))

@@ -75,7 +75,7 @@ void RemoveVertex(graph* G, int u)
   int const du=G->d[u];
   int i,j,v,dv;
   G->d[u]=0;
-  for(i=0;i<du;i++){
+  for(i=0;i<du;++i){
     v=G->L[u][i];
     dv=G->d[v];
     for(j=0;j<dv;j++)
@@ -107,7 +107,7 @@ void HalfGraph(graph* G, int code)
 
   for(int u=0;u<n;u++){
     int d=G->d[u], i;
-    for(i=0;i<d;i++)
+    for(i=0;i<d;++i)
       if(G->L[u][i]>=u) break;
     if(code){ // il faut v>u
       while((i<d)&&(G->L[u][i]==u)) i++; // les boucles
@@ -253,7 +253,7 @@ graph* MainCC(graph const* G)
   if(!G->sym) free_graph(G3);
   int d0,d1,n,c;
   c=n=d0=d1=0;
-  for(int i=0;i<p->nc;i++){ // détermine c=la plus grosse cc
+  for(int i=0;i<p->nc;++i){ // détermine c=la plus grosse cc
     // d1-d0=nb de sommets de la cc numéro i
     d1=(i+1<p->nc)? p->d[p->R[i+1]] : G->n;
     if(d1-d0>n){ n=d1-d0; c=i; } // n=nb de sommets de cc max
@@ -261,7 +261,7 @@ graph* MainCC(graph const* G)
   }
   c=p->C[p->R[c]]; // c=couleur de la composante max
   NALLOC(int,T,n); // T=sommets de G à garder
-  for(int i=0,j=0;i<G->n;i++) if(p->C[i]==c) T[j++]=i;
+  for(int i=0,j=0;i<G->n;++i) if(p->C[i]==c) T[j++]=i;
   free_param_dfs(p);
   G3=ExtractSubgraph(G,T,n,0);
   free(T);
@@ -318,7 +318,7 @@ graph* Subdivision(graph* H, int n, int mode)
     if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, "-op subdiv", mode);
 
     R=Dyck(NULL,NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
-    for(e=i=j=0;i<t;i++) // calcule la longueur des blocs
+    for(e=i=j=0;i<t;++i) // calcule la longueur des blocs
       if(R[i]) R[j++]=i-e,e=i+s; // un bloc à chaque 1 trouvé
     R[j]=i-e; // pour le dernier bloc (comme s'il y avait eu un 1)
     u=H->n+n; // // nombre de sommets du graphe final G
@@ -334,7 +334,7 @@ graph* Subdivision(graph* H, int n, int mode)
   e=0;    // e = indice de l'arête dans R
 
   for(u=0;u<H->n;u++){ // parcourt toutes les arêtes de H
-    for(i=0;i<H->d[u];i++){
+    for(i=0;i<H->d[u];++i){
       v=H->L[u][i]; // ici (u,v) est une arête de H
       if(u>=v) continue; // pour garantir que u<v
       s=u; // sommet d'origine
@@ -433,7 +433,7 @@ graph* GraphOfColor(graph const* G, int* col, int k)
   memset(M,0,k*sizeof(*M));
 
   for(u=0;u<n;u++) // parcourt G et remplit la partie inférieure de M
-    for(i=0,d=G->d[u];i<d;i++){
+    for(i=0,d=G->d[u];i<d;++i){
       v=G->L[u][i];
       if(u<v){ // si cu=cv, on ne fait rien
         cu=col[u];

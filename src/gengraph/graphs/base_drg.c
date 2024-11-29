@@ -76,7 +76,7 @@ int graphical(int const* S, int k)
   if((S==NULL)||(k<=0)) return -1;
 
   int i,j,m,v;
-  for(i=0;i<2*k;i++)
+  for(i=0;i<2*k;++i)
     if(S[i]<0) return -1; // une valeur <0 => pas graphique
 
   // range les valeurs de S dans n[i] et d[i]
@@ -92,7 +92,7 @@ int graphical(int const* S, int k)
 
   /* fusionne les valeurs de d_i identiques pour avoir une séquence
      strictement décroissante */
-  for(j=0,i=1;i<k;i++) // i=indice de lecture, j=indice d'écriture
+  for(j=0,i=1;i<k;++i) // i=indice de lecture, j=indice d'écriture
     if(d[i]==d[j]) n[j]+=n[i];
     else j++,n[j]=n[i],d[j]=d[i];
   // ici on a écrit j+1 valeurs dans n[] et d[]
@@ -107,7 +107,7 @@ int graphical(int const* S, int k)
   m=0; // m = somme des degrés des sommets = ∑_i n_i*d_i
   v=0; // v = valeur retournée = nombre total de sommets = ∑_i n_i
 
-  for(i=0;i<k;i++){
+  for(i=0;i<k;++i){
     m += n[i]*d[i];
     v += n[i];
   }
@@ -124,7 +124,7 @@ int graphical(int const* S, int k)
     for(j=0;j<k1;j++){ // étape j=0..k-2
       rj += n[j]; if(rj>=rmax) break; // => r_j*(r_j-1)>=m => équation vraie
       S1 += n[j]*d[j]; P=rj*(rj-1); if(S1<=P) continue; // S1<=P => équation vraie
-      for(S2=0,i=j+1;i<k;i++) S2 += n[i]*min(rj,d[i]); // calcule S2
+      for(S2=0,i=j+1;i<k;++i) S2 += n[i]*min(rj,d[i]); // calcule S2
       if(S1>P+S2){ v=-1; break; } // équation fausse
     }
   }
@@ -382,7 +382,7 @@ int fdrg(query* Q)
       // complexité totale de la PHASE 1 est O(m*dmax) en moyenne.
 
       // initialise list[] et pos[]
-      for(i=0;i<M;i++) list[i]=pos[i]=i;
+      for(i=0;i<M;++i) list[i]=pos[i]=i;
 
       while(e>2*ddmax){ // on ne peut pas être bloqué avec ce test
 
@@ -430,7 +430,7 @@ int fdrg(query* Q)
       for(v=nv=0;v<Q->n;v++){
         u=first[v]; // u=premier mini-sommet de v
         d=k=deg[v]; // d=dfree[v]=deg[v] au départ
-        for(i=0;i<k;i++) if(pos[u+i]>=e) d--;
+        for(i=0;i<k;++i) if(pos[u+i]>=e) d--;
         if(d) dfree[v]=d,listv[nv++]=v; // on ajoute v à listv[] si d>0
       }
 
@@ -491,7 +491,7 @@ int fdrg(query* Q)
       // phases précédantes ont été stockées dans list[e..M[ (à la fin
       // donc) et p<=e.
 
-      for(i=nh=0;i<nv;i++)
+      for(i=nh=0;i<nv;++i)
         for(j=i+1;j<nv;j++){ // NB: i<j
           vi=listv[i],vj=listv[j]; // vi,vj=sommets encore libre
           NOT_GOOD_PAIR(vi,vj,t); // t=(vi=vj ou vi-vj)

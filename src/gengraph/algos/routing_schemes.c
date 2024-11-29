@@ -322,7 +322,7 @@ static int* FreqMinMax(int *k2, int const T[], int n, cstring str)
   int *F=SortInt(T,NULL,n,0,k2,SORT_FREQv);
   int k=*k2,u,v,i=0;
   cstring r="- ";
-  for(u=v=F[i];i<k;i++) u=min(u,F[i]), v=max(v,F[i]);
+  for(u=v=F[i];i<k;++i) u=min(u,F[i]), v=max(v,F[i]);
   if(has_prefix(str,r)) str+=2, r="";
   printf("%sbalance ratio of the frequency %s: %.0lf%% (ceil{n/k}=%d max=%d min=%d)\n",
     r,str,100.*u/(double)v,iceil(n,k),v,u);
@@ -371,7 +371,7 @@ void PrintDistribution(int const Z[], int n, int r, cstring message)
   if(b1) r=n;
 
   m0=m1=Z[0];
-  for(i=1;i<n;i++) m0=min(m0,Z[i]),m1=max(m1,Z[i]);
+  for(i=1;i<n;++i) m0=min(m0,Z[i]),m1=max(m1,Z[i]);
   int d=(++m1)-m0; // d=|[m0,m1[| = plage des valeurs de Z, d>=1
   r=min(r,d); // r=nombre d'intervalles maximum, ne peut dépasser d
   d=iceil(d,r); /* d=ceil(d/r)=taille des intervalles sauf le dernier
@@ -380,7 +380,7 @@ void PrintDistribution(int const Z[], int n, int r, cstring message)
   /* calcule la distribution F de Z */
 
   NALLOC0(int,F,r); // initialise F
-  for(i=0;i<n;i++) F[(Z[i]-m0)/d]++; // compte les valeurs de chaque intervalle
+  for(i=0;i<n;++i) F[(Z[i]-m0)/d]++; // compte les valeurs de chaque intervalle
   for(i=k=0;i<r;k++,i=j){ // k=nombre d'intervalles (ou valeurs) qui vont être affichés
     j=i+1;
     if(F[i]==0){
@@ -531,7 +531,7 @@ int hash_shuffle(int u, int n)
 
   // calcule u=p(u)
   int i,b,r=R1;
-  for(i=0;i<K;i++){
+  for(i=0;i<K;++i){
     b=(r&1); // lit un bit b de R1 et applique P0 ou P1
     u=(u>>1)+((u&1)==b)*(b?N1:N0); // u/2, u/2+N0 ou u/2+N1
     r>>=1; // supprime le bit lu
@@ -632,7 +632,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   // on en profite pour calculer le degré min pour optimiser SortInt()
   u=v; // u=futur degré min, v=deg(center)
   NALLOCZ(int,H,v,G->d[G->L[center][_i]]); // H[i]=degré du i-ème voisin du center
-  for(i=0;i<v;i++) u=min(u,H[i]); // u=voisin de center de deg min
+  for(i=0;i<v;++i) u=min(u,H[i]); // u=voisin de center de deg min
 
   // trie selon les listes des degrés H: Z[i]=indice dans H du degré de rank i
   r=v-u+1; // H[i] valeur dans [u,v]=[u,u+r[
@@ -642,7 +642,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   // remplit C selon les degrés décroissant
   NALLOC(int,C,k);
   C[0]=center; // met le center dans C, forcément de plus haut degré
-  for(i=1;i<k;i++) C[i]=G->L[center][Z[--v]]; // les k-1 voisins de + haut degré
+  for(i=1;i<k;++i) C[i]=G->L[center][Z[--v]]; // les k-1 voisins de + haut degré
   free(Z); // Z ne sert plus à rien
 
   // affiche un aperçu des degrés du cluster
@@ -687,12 +687,12 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
     if(H[v]>0) H[v]++;
     }
   j=0; // cherche u de C avec H[u] maximum
-  for(i=1;i<k;i++) if(H[C[i]]>H[C[j]]) j=i;
+  for(i=1;i<k;++i) if(H[C[i]]>H[C[j]]) j=i;
   printf("- maximum number of cluster direct descendants: %d (id: %d)\n",H[C[j]],C[j]);
   free(H);
 
   // efface les pères des sommets de C pour test d'appartenance rapide
-  for(i=0;i<k;i++) X0->P[C[i]]=-2; // si -2 alors dans C
+  for(i=0;i<k;++i) X0->P[C[i]]=-2; // si -2 alors dans C
 
   DEBUG(PRINTT(C,k););
 
@@ -704,7 +704,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   TopChrono(1);
   ALLOC0(H,n);
   t=r=0;
-  for(i=0;i<k;i++){
+  for(i=0;i<k;++i){
     u=C[i]; // u=i-ème sommet de C
     for(j=0;j<G->d[u];j++){ // pour chaque voisin de u
       v=G->L[u][j]; // v=j-ème voisin de u
@@ -825,7 +825,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
       if(CHECK.variant&8){ // alors B[u] = voisins de u pas dans C
         ALLOC(B[u]->node,G->d[u]); // taille deg(u) pour avoir suffisamment de place
         B[u]->n=0; // sert d'indice pour B[u]->node
-        for(i=0;i<G->d[u];i++){
+        for(i=0;i<G->d[u];++i){
           v=G->L[u][i]; // v=voisin de u
           if(X0->P[v]!=-2) B[u]->node[B[u]->n++]=v; // si v pas dans C, on l'ajoute à B[u]
         }
@@ -884,13 +884,13 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
         v=B[u]->vpd; // v=voisin par défaut
         X->hmax=(B[u]->radius)-1;
         bfs(G,v,X); // calcule un BFS depuis v de profondeur rayon de B[u] -1
-        for(i=0;i<X->n;i++){ // passe en revue les sommets du bfs(v...)
+        for(i=0;i<X->n;++i){ // passe en revue les sommets du bfs(v...)
           t=X->file[i]; // t=sommet du bfs(v,...)
           r=GetIndexLinear(t,B[u]->node,B[u]->n); // r=indice tq B[u]->node[r]=t
           if((r>=0)&&(B[u]->dist[r]==1+X->D[t])) B[u]->node[r]=-1; // supprime t
         }
         // supprime les -1 de B[u] en décalant B[u]->node et B[u]->dist
-        for(i=t=0;i<B[u]->n;i++)
+        for(i=t=0;i<B[u]->n;++i)
           if(B[u]->node[i]>=0){
             B[u]->node[t]=B[u]->node[i];
             B[u]->dist[t]=B[u]->dist[i];
@@ -933,7 +933,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   X->hmax=depthS; // profondeur max du BFS
   X->clean=1; // initialisation complète de X->D, puis partielle
 
-  for(i=0;i<k;i++){ // pour chaque sommet u du cluster sauf center
+  for(i=0;i<k;++i){ // pour chaque sommet u du cluster sauf center
     u=C[i]; if(u==center) continue;
     bfs(G,u,X); // calcule un BFS depuis u<>center de profondeur depthS
     t=min(X->n-1,F[i]-(H[u]==i)-(H[center]==i)); // t=nombre max de sommets dans S[u]
@@ -973,7 +973,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   printf("- time to construct tables S: %s (radius %d)\n",TopChrono(1),r);
 
   DEBUG(
-        for(i=0;i<k;i++){
+        for(i=0;i<k;++i){
           u=C[i];
           printf("u=%d hash=%d |S[u]|=%d depth=%d\n",u,i,S[u]?S[u]->n:0,depthS);
           if(S[u]){
@@ -1013,7 +1013,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   */
 
   ALLOC0(R,n); // tableau de tables R (vides au départ)
-  for(i=0;i<k;i++){ // seulement pour les k sommets u de C
+  for(i=0;i<k;++i){ // seulement pour les k sommets u de C
     u=C[i]; // u=sommet de C
     t=F[i]-(H[u]==i); // t=#sommets à mettre dans R[u] (moins éventuellement u)
     if((u!=center)&&(H[center]==i)) t--; // enlève u et aussi center si H[center]=i
@@ -1058,7 +1058,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   free_param_bfs(X0); // ne sert plus à rien
 
   DEBUG(
-        for(i=0;i<k;i++){
+        for(i=0;i<k;++i){
           u=C[i];
           printf("u=%d hash=%d |R[u]|=%d\n",u,i,R[u]?R[u]->n:0);
           if(R[u]) PRINTT(R[u]->node,R[u]->n);
@@ -1082,7 +1082,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   */
 
   ALLOC0(W,n); // tableau des tables W (vides au départ)
-  for(i=0;i<k;i++){ // seulement pour les sommets u de C, y compris center
+  for(i=0;i<k;++i){ // seulement pour les sommets u de C, y compris center
     u=C[i]; // u=sommet de C de couleur i
     W[u]=new_table(0); // table W pour u, NB: W[u]->n=0
     ALLOC(W[u]->node,k-1); // au plus k-1 voisins
@@ -1099,7 +1099,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   printf("- time to construct tables W: %s\n",TopChrono(1));
 
   DEBUG(
-        for(i=0;i<k;i++){
+        for(i=0;i<k;++i){
           u=C[i];
           printf("u=%d hash=%d |W[u]|=%d\n",u,i,W[u]?W[u]->n:0);
           if(W[u]) PRINTT(W[u]->node,W[u]->n);
@@ -1337,7 +1337,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
     for(u=0;u<n;u++) C[u]=1; // au départ les sommets n'ont pas de couleur
     t=iceil(n,k); // t=nombre de landmarks, estimé à la moyenne
     int *D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi); // trie le degré des sommets
-    for(i=0;i<t;i++) C[D[n-i-1]]=0; // le i-ème sommet de plus haut degré est un landmark
+    for(i=0;i<t;++i) C[D[n-i-1]]=0; // le i-ème sommet de plus haut degré est un landmark
     for(u=0;u<n;u++) if(C[u]) C[u]=1+randomu(k-1); // colorie dans [1,k[ les sommets non landmark
   }else
     // variante par défaut: les sommets ont une couleur aléatoire dans [0,k[
@@ -1354,10 +1354,10 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
   int *F;
   F=FreqMinMax(&k,C,n,"the colors"); // fréquence des couleurs (ne sert qu'à l'affichage)
   nl=F[0]; // nl=nombre de landmarks, ceux de couleurs 0
-  for(i=nc=0;i<k;i++) nc += (F[i]>0); // nc=nombre de couleurs différentes, nc<=k
+  for(i=nc=0;i<k;++i) nc += (F[i]>0); // nc=nombre de couleurs différentes, nc<=k
   free(F); // nécessaire car réalloué par le prochain FreqMinMax()
   F=FreqMinMax(&k,H,n,"the hash"); // fréquence des hashs (sert pour taille des tables)
-  for(i=u=0;i<k;i++) u += (F[i]>0); // u=nombre de hashs différents, u<=k
+  for(i=u=0;i<k;++i) u += (F[i]>0); // u=nombre de hashs différents, u<=k
 
   printf("- real number of colors: %d\n",nc);
   printf("- real number of hashs: %d\n",u);
@@ -1454,7 +1454,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
 
       X->hmax++; // couche suivante (au départ hmax=0)
       bfs(G,u,X); // on parcourt tous les sommets jusqu'à distance (incluse) hmax de u
-      for(j=0,i=X->tf;i<X->n;i++) T[j++]=X->file[i]; // copie la dernière couche dans T
+      for(j=0,i=X->tf;i<X->n;++i) T[j++]=X->file[i]; // copie la dernière couche dans T
       if((c+j>=k)||(X->n>=n)) QSORT(T,j,fcmp_int); // trie la dernière couche (=T), obligé à cause de W[u]
       /* on ne trie T que si on a le potentiel pour avoir terminé:
          avoir toutes les couleurs ou avoir visité tout le graphe.  Si
@@ -1470,7 +1470,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
 
       // remplit W en parcourant les sommets de la dernière couche
       // le +proche landmark de u, lorsque rencontré, est stocké dans t
-      for(i=0;(i<j)&&(c<k);i++){
+      for(i=0;(i<j)&&(c<k);++i){
         v=T[i]; // v=i-ème sommet de la dernière couche
         if(W[u]->node[C[v]]>=0) continue; // couleur déjà rencontrée
         // ici la couleur C[v] n'a jamais été rencontrée
@@ -1548,7 +1548,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
     // remplit les boules inverses et les distances au centre
     for(u=0;u<n;u++) K[u]=0; // K[u]=nombre de sommets déjà mis dans I[v]
     for(u=0;u<n;u++) // pour toutes les boules
-      for(i=0;i<B[u]->n;i++){ // pour tous les sommets v de B[u]
+      for(i=0;i<B[u]->n;++i){ // pour tous les sommets v de B[u]
         v=B[u]->node[i];
         I[v][K[v]]=u; // ajoute u à I[v]
         D[v][K[v]]=B[u]->dist[i]; // dist(u,v)
@@ -1629,7 +1629,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
       // croissant (important pour faire une recherche binaire au
       // moment du routage vers v)
 
-      for(i=0;i<h;i++){
+      for(i=0;i<h;++i){
         v=UH[t+i]; // v=sommet de hash C[u]
         CONT[u][i].v=v; // stocke v dans tous les cas, important pour
                         // la recherche binaire lors du routage
@@ -1762,10 +1762,10 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
         }
         if(agmnt){
           for(u=0;u<n;u++){
-            printf("\nCONT[%d].v = ",u);for(i=0;i<F[C[u]];i++) printf("%d ",CONT[u][i].v);
-            printf("\nCONT[%d].s = ",u);for(i=0;i<F[C[u]];i++) printf("%d ",CONT[u][i].s);
-            printf("\nCONT[%d].d = ",u);for(i=0;i<F[C[u]];i++) printf("%d ",CONT[u][i].d);
-            printf("\nCONT[%d].w = ",u);for(i=0;i<F[C[u]];i++)
+            printf("\nCONT[%d].v = ",u);for(i=0;i<F[C[u]];++i) printf("%d ",CONT[u][i].v);
+            printf("\nCONT[%d].s = ",u);for(i=0;i<F[C[u]];++i) printf("%d ",CONT[u][i].s);
+            printf("\nCONT[%d].d = ",u);for(i=0;i<F[C[u]];++i) printf("%d ",CONT[u][i].d);
+            printf("\nCONT[%d].w = ",u);for(i=0;i<F[C[u]];++i)
                                           if(CONT[u][i].s<0) printf("- ");
                                           else printf("%d ",CONT[u][i].w);
             printf("\n");
@@ -1808,7 +1808,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
   NALLOCZ(int,Z2,n,F[C[_i]]); // taille de la table des hash = C[u] hors de B[u]
 
   for(u=0;u<n;u++){ // pour chaque sommet u
-    for(i=0;i<B[u]->n;i++){ // calcule Z1[u] et Z2[u]
+    for(i=0;i<B[u]->n;++i){ // calcule Z1[u] et Z2[u]
       v=B[u]->node[i]; // v dans B[u]
       Z1[u] -= (C[v]==0); // enlève les landmarks v qui sont dans B[u]
       Z2[u] -= (H[v]==C[u]); // enlève les hashs C[u] qui sont dans B[u]
@@ -2137,7 +2137,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   NALLOCZ(int,C,core_size,D[n-_i-1]); // de +haut degré (ou sommets aléatoires)
 
   // affiche C et sa densité
-  for(i=u=0;i<core_size;i++) u += G->d[C[i]];
+  for(i=u=0;i<core_size;++i) u += G->d[C[i]];
   printf("- core degree: ");
   SHOW_SEQ(core_size,10,2,"%d",G->d[D[n-_i-1]]);
   free(D); // ne sert plus à rien
@@ -2164,7 +2164,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   int l;
   param_bfs *X;
 
-  for(i=0;i<core_size;i++){ // on fait un bfs() pour chaque landmark
+  for(i=0;i<core_size;++i){ // on fait un bfs() pour chaque landmark
     l=C[i]; // l=i-ème landmark
     X=bfs(G,l,NULL); // bfs() depuis l
     for(u=0;u<n;u++){
@@ -2360,7 +2360,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
 
   // S[u]=-2 ssi u est dans le coeur, -1 sinon
   NALLOCZ(int,S,n,-1);
-  for(i=0;i<core_size;i++) S[C[i]]=-2;
+  for(i=0;i<core_size;++i) S[C[i]]=-2;
   free(C);
 
   /* calcule le graphe H */
@@ -2405,7 +2405,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   for(u=0;u<n;u++){ // pour tous les sommets u de G
     if(S[u]==-2) continue; // ne rien faire si u est dans le coeur
     d=G->d[u]; // d=degré(u) dans G
-    for(i=0;i<d;i++){
+    for(i=0;i<d;++i){
       v=G->L[u][i]; // v=i-ème voisin de u
       if(S[v]==-2) continue; // // ne rien faire si v est dans le coeur
       if((T_bfs->P[u]==v)||(T_bfs->P[v]==u)) continue; // ne rien faire si {u,v} dans E(T)
@@ -2444,7 +2444,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
 
   // lance un BFS depuis chaque composante de H, à partir des racines
   // R[i] (du dfs de H) qui sont leur propre représentant
-  for(i=x=0;i<nc;i++){ // x=nombre de BFS calculés dans H
+  for(i=x=0;i<nc;++i){ // x=nombre de BFS calculés dans H
     u=H_dfs->R[i];
     if(u==UF_Find(u,couleur)){
       bfs(H,u,H_bfs); // superpose les BFS de H
@@ -2534,7 +2534,7 @@ int rs_bc_length(int u, int v, rs_bc_tables *X)
 
   // 3) calcule la distance dans entre u et v dans le meilleur arbre de L
   int d,i,d0=INT_MAX; // d0=distance min recherchée
-  for(i=0;i<X->nbfs;i++){ // parcourt les arbres de L
+  for(i=0;i<X->nbfs;++i){ // parcourt les arbres de L
     d=dist_bfs(u,v,X->L[i]); // d=dist(u,v) dans le i-ème arbre de L
     if(d>=0) d0=min(d0,d); // met à jour la distance min
   }
@@ -2589,7 +2589,7 @@ rs_hdlbr_tables *rs_hdlbr(graph const* G, int k)
   SHOW_SEQ(k,10,2,"%d",Core[_i]);
   printf("- landmark degrees: ");
   SHOW_SEQ(k,10,2,"%d",G->d[Core[_i]]);
-  for(i=u=0;i<k;i++) u += G->d[Core[i]]; // somme des degrés des landmarks
+  for(i=u=0;i<k;++i) u += G->d[Core[i]]; // somme des degrés des landmarks
   printf("- average landmark's degree: %.2lf\n",(double)u/(double)n);
   printf("- time to construct landmarks: %s\n",TopChrono(1));
 
@@ -2609,7 +2609,7 @@ rs_hdlbr_tables *rs_hdlbr(graph const* G, int k)
   param_bfs *X=new_param_bfs(); // structure utilisée pour le résultat du BFS depuis u
   X->clean=1; // initialisation complète des distances, puis partielle
 
-  for(i=0;i<k;i++){
+  for(i=0;i<k;++i){
     v=Core[i]; // v=landmark numéro i
     bfs(G,v,X);
     for(u=0;u<n;u++){
@@ -2979,7 +2979,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     printf("- all pairs until stretch ≥ %g ...",SCENARIO.stretch);
     fflush(stdout);
     t=randomu(n);
-    for(i=0;i<n;i++)
+    for(i=0;i<n;++i)
       for(j=0;j<n;j++){
         if(i==j) continue;
         u=(i+t)%n,v=(j+t)%n;
@@ -2999,7 +2999,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     p=x?n:SCENARIO.u;
     printf("- %srandom pairs: %'ld pair%s ...",x?"n ":"",p,PLURAL(p));
     fflush(stdout);
-    for(i=0;i<p;i++){
+    for(i=0;i<p;++i){
       u=randomu(n);
       v=randomu(n-1); // NB: n>=2 car au moins une arête
       if(v>=u) v++; // u,v aléatoires dans [0,n[ avec u<>v
@@ -3013,7 +3013,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     fflush(stdout);
     for(u=0;u<n;u++){
       p=G->d[u];
-      for(i=0;i<p;i++){
+      for(i=0;i<p;++i){
         v=G->L[u][i];
         err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
       }
@@ -3108,9 +3108,9 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
         F[k+j] += stat[k][j];
 
   // s=somme totale des longueurs, s2=somme du carré des longueurs
-  for(i=0,s=s2=0L;i<=lmax;i++) s+=((long)i)*F[i],s2+=((long)i)*((long)i)*F[i];
+  for(i=0,s=s2=0L;i<=lmax;++i) s+=((long)i)*F[i],s2+=((long)i)*((long)i)*F[i];
 
-  for(i=0;i<=lmax;i++){
+  for(i=0;i<=lmax;++i){
     if(F[i]==0L) continue;
     x=(double)F[i]/(double)p;
     printf("    %d \t%02i%% ",i,(int)(100.0*x));
@@ -3130,9 +3130,9 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
         F[k] += stat[k][j];
 
   // s=somme totale des distances, s2=somme du carré des distances
-  for(i=0,s=s2=0L;i<=dmax;i++) s+=((long)i)*F[i],s2+=((long)i)*((long)i)*F[i];
+  for(i=0,s=s2=0L;i<=dmax;++i) s+=((long)i)*F[i],s2+=((long)i)*((long)i)*F[i];
 
-  for(i=0;i<=dmax;i++){
+  for(i=0;i<=dmax;++i){
     if(F[i]==0) continue;
     x=F[i]/(double)p;
     printf("    %d \t%02i%% ",i,(int)(100.0*x));
@@ -3180,7 +3180,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
         }
 
   // affiche les stretchs contenus dans P
-  for(i=0;i<t;i++){
+  for(i=0;i<t;++i){
     x=(double)(P[i].z)/(double)p;
     printf("  %0.3lf (%d/%d)",1.0+(double)P[i].x/(double)P[i].y,P[i].x+P[i].y,P[i].y);
     printf("\t%02i%% ",(int)(100.0*x));

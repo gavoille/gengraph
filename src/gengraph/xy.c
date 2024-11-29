@@ -164,7 +164,7 @@ void InitXY(query* Q)
   case XY_UNIF:
     // uniforme dans [0,1[ x [0,xy->ratio[
 
-    for(i=0;i<Q->n;i++){
+    for(i=0;i<Q->n;++i){
       xy->pos[i].x=RAND01_r(rng);
       xy->pos[i].y=xy->ratio*RAND01_r(rng);
     }
@@ -177,7 +177,7 @@ void InitXY(query* Q)
     ALLOC(xy->seed.pos,xy->seed.k);
     point *pos=xy->seed.pos;
     double sx=0,sy=0; // calcule (sx,sy), le barycentre des xy->seed.k graines
-    for(i=0;i<xy->seed.k;i++){
+    for(i=0;i<xy->seed.k;++i){
       pos[i].x=RAND01_r(rng);
       pos[i].y=RAND01_r(rng)*xy->ratio;
       sx+=pos[i].x;
@@ -185,7 +185,7 @@ void InitXY(query* Q)
     }
     sx /= xy->seed.k; sy /= xy->seed.k;
     sx -= 0.5; sy -= xy->ratio/2;
-    for(i=0;i<xy->seed.k;i++){ // centre par rapport au barycentre
+    for(i=0;i<xy->seed.k;++i){ // centre par rapport au barycentre
       pos[i].x -= sx; // enlève le barycentre puis décale de 0.5
       pos[i].y -= sy;
     }
@@ -193,7 +193,7 @@ void InitXY(query* Q)
     double const r=sqrt(log(xy->seed.k+1)/xy->seed.k); // rayon r
     // le +1 est important car abérant pour xy->seed.k=1
     int k;
-    for(i=0;i<Q->n;i++){
+    for(i=0;i<Q->n;++i){
       k=randomu_r(rng,xy->seed.k);    // on choisit la graine numéro k au hasard
       sx=M_2xPI*RAND01_r(rng);  // angle aléatoire
       sy=r*pow(RAND01_r(rng),xy->power); // longueur aléatoire
@@ -207,47 +207,55 @@ void InitXY(query* Q)
     // permutation de [0,Q->n[
 
     NALLOC(int,P,Q->n);
-    for(i=0;i<Q->n;i++) xy->pos[i].x=(double)(P[i]=i); // initialise aussi P[i]
+    for(i=0;i<Q->n;++i) xy->pos[i].x=(double)(P[i]=i); // initialise aussi P[i]
     Permute(P,Q->n); // modifie P[i]
-    for(i=0;i<Q->n;i++) xy->pos[i].y=(double)P[i];
+    for(i=0;i<Q->n;++i) xy->pos[i].y=(double)P[i];
     free(P);
     break;
   }
 
-  case XY_MESH:
-    // grille de paramètre xy->mesh.w × xy->mesh.h
+  case XY_MESHW:
+    // grille de largeur xy->mesh.w (et de hauteur indéterminée)
 
-    for(i=0;i<Q->n;i++){
+    for(i=0;i<Q->n;++i){
       xy->pos[i].x=(double)(i%xy->mesh.w);
       xy->pos[i].y=(double)(i/xy->mesh.w);
     }
     break;
 
-  /* A FINIR:
+  case XY_MESHH:
+    // grille de hauteur xy->mesh.h (et de largeur indéterminée)
 
+    for(i=0;i<Q->n;++i){
+      xy->pos[i].x=(double)(i/xy->mesh.h);
+      xy->pos[i].y=(double)(i%xy->mesh.h);
+    }
+    break;
+
+  case XY_MESH:{
     // On construit le point en remplissant les bords successifs, donc
     // selon un L à partir du point (0,0).
 
     int x,y;
-    for(i=x=y=0;i<Q->n;i++){
+    for(i=x=y=0;i<Q->n;++i){
       // ajoute le point courant (x,y)
       xy->pos[i].x=(double)x;
       xy->pos[i].y=(double)y;
       // calcule le prochain point
       if(y==0) y=x+1, x=0; // on commence un nouveau bord
-      else{
-        if(x>y) y--; // on prend le virage
-        else x++;    // on continue sur la même ligne
-      }
+      else
+	if(x<y) x++; // on continue sur la même ligne
+	else y--;    // on prend le virage
     }
-   */
+    break;
+  }
 
   case XY_CYCLE:{
-    // cycle de rayon 1 et de centre (0,0)
+    // point sur un cercle de rayon 1 et de centre (0,0)
 
-    double t=0;
+    double t=0.0;
     double const a=M_2xPI/Q->n;
-    for(i=0;i<Q->n;i++){
+    for(i=0;i<Q->n;++i){
       xy->pos[i].x=cos(t);
       xy->pos[i].y=sin(t)*xy->ratio;
       t += a;
@@ -272,7 +280,7 @@ void InitXY(query* Q)
     NALLOCZ(double,A,Q->n,M_2xPI*RAND01_r(rng)); // Q->n angles aléatoires de [0,2𝜋[
     QSORT(A,Q->n,fcmp_double); // trie les angles (ne tient pas compte de xy->round ...)
     double r;
-    for(i=0;i<Q->n;i++){ // transforme coordonnées polaires en cartésiennes
+    for(i=0;i<Q->n;++i){ // transforme coordonnées polaires en cartésiennes
       switch(xy->type){
       case XY_CIRCLE: r=1; break;
       case XY_DISK:   r=sqrt(RAND01_r(rng)); break;
@@ -322,7 +330,7 @@ void InitXY(query* Q)
     double const s=sin(t/2); // s=demi-hauteur du côté vertical
     double a,r,sx,sy;
 
-    for(i=0;i<Q->n;i++){ // indépendemment pour chaque point
+    for(i=0;i<Q->n;++i){ // indépendemment pour chaque point
       a=RAND01_r(rng),r=RAND01_r(rng); // tire un point M uniformément dans le triangle
       sx=c*(a+r),sy=s*(a-r); // M=(sx,sy) dans le parallélogramme
       if(sx>c) sx=2*c-sx,sy=-sy; // prend le symétrique de M par rapport à (c,0)
@@ -344,7 +352,7 @@ void InitXY(query* Q)
     // position convexes, l'intérieur contenant l'origine (0,0), on
     // souhaite placer un nouveau point Q=P(i)
 
-    for(i=0;i<Q->n;i++){
+    for(i=0;i<Q->n;++i){
 
       // calcule tx=angle aléatoire du nouveau point Q
       tx=M_2xPI*RAND01_r(rng);
@@ -476,13 +484,13 @@ void InitXY(query* Q)
       croissant donc).
     */
 
-    for(i=0;i<Q->n;i++) xy->pos[i].x=RAND01_r(rng),xy->pos[i].y=RAND01_r(rng); // points aléatoires
+    for(i=0;i<Q->n;++i) xy->pos[i].x=RAND01_r(rng),xy->pos[i].y=RAND01_r(rng); // points aléatoires
     if(Q->n>0){ // NB: il faut Q->n>0
       double const x0=xy->pos[0].x, y0=xy->pos[0].y; // sauvegarde le 1er point
-      for(i=0;i<Q->n-1;i++) xy->pos[i].x-=xy->pos[i+1].x,xy->pos[i].y-=xy->pos[i+1].y; // différences
+      for(i=0;i<Q->n-1;++i) xy->pos[i].x-=xy->pos[i+1].x,xy->pos[i].y-=xy->pos[i+1].y; // différences
       xy->pos[i].x -= x0,xy->pos[i].y -= y0;
       QSORT(xy->pos,Q->n,fcmp_angle); // trie les angles
-      for(i=1;i<Q->n;i++) xy->pos[i].x += xy->pos[i-1].x,xy->pos[i].y += xy->pos[i-1].y; // dessin
+      for(i=1;i<Q->n;++i) xy->pos[i].x += xy->pos[i-1].x,xy->pos[i].y += xy->pos[i-1].y; // dessin
     }
     break;
   }
@@ -519,7 +527,7 @@ void InitXY(query* Q)
   double sx,sy;
 
   if(xy->noise.r>0) // "noise" doit être avant "box"
-    for(i=0;i<Q->n;i++){
+    for(i=0;i<Q->n;++i){
       sx=M_2xPI*RAND01_r(rng); // angle aléatoire
       sy=xy->noise.r*pow(RAND01_r(rng),xy->noise.p); // longueur aléatoire
       xy->pos[i].x += sy*cos(sx); // décale x
@@ -533,7 +541,7 @@ void InitXY(query* Q)
       sx=(xy->bbox.xMax-xy->bbox.xMin)/(bbox.xMax-bbox.xMin);
       sy=(xy->bbox.yMax-xy->bbox.yMin)/(bbox.yMax-bbox.yMin);
     }
-    for(i=0;i<Q->n;i++){
+    for(i=0;i<Q->n;++i){
       xy->pos[i].x=sx*(xy->pos[i].x-bbox.xMin)+xy->bbox.xMin;
       xy->pos[i].y=sy*(xy->pos[i].y-bbox.yMin)+xy->bbox.yMin;
     } // ici les BB sont obsolètes
@@ -541,7 +549,7 @@ void InitXY(query* Q)
 
   if(xy->round<DBL_DIG){ // arrondit éventuellement les coordonnées
     sx=pow(10,xy->round);
-    for(i=0;i<Q->n;i++){
+    for(i=0;i<Q->n;++i){
       xy->pos[i].x=rint(xy->pos[i].x*sx)/sx;
       xy->pos[i].y=rint(xy->pos[i].y*sx)/sx;
     }

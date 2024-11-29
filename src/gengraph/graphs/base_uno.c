@@ -115,7 +115,7 @@ int unok(query* Q)
     // Algorithme classique
     for(;u<Q->n;u++){
       c=randomu_r(&Q->rng,z); // c=numéro de case libre aléatoire uniforme parmi les libres
-      for(i=0;i<p;i++){
+      for(i=0;i<p;++i){
         if(A[i]<kp) // sinon aucune case libre dans cette ligne
           for(j=0;j<q;j++)
             if((B[j]<kq)&&(G[i][j]==0)){

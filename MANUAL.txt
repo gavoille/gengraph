@@ -563,15 +563,22 @@ OPTIONS
             Génère les points correspondant à une permutation 𝜋 aléatoire
             uniforme. Le point i aura pour position (i,𝜋(i)).
 
-....     ``-xy mesh <w> <h>``
+....     ``-xy mesh``
 
-            Place les sommets sur une grille de ``w`` colonnes (la valeur
-            du paramètre ``h`` est ignorée).
+            Place les sommets sur une grille carrée.
+
+....     ``-xy meshw <w>``
+
+            Place les sommets sur une grille de ``w`` colonnes.
+
+....     ``-xy meshh <h>``
+
+            Place les sommets sur une grille de ``h`` lignes.
 
 ....     ``-xy cycle``
 
             Génère les points régulièrement espacés le long d'un cercle
-            de centre (0, 0) et de rayon 1. Les points sont ordonnées
+            de centre (0,0) et de rayon 1. Les points sont ordonnées
             selon l'angle de leurs coordonnées polaires.
 
             Ex : gengraph ''cycle'' 10 **-xy cycle** [[-visu]]
@@ -579,11 +586,11 @@ OPTIONS
 ....     ``-xy unif``
 
             Génère les points aléatoirement uniformément dans le carré
-            [0, 1]². C'est la distribution par défaut.
+            [0,1]². C'est la distribution par défaut.
 
 ....     ``-xy circle``
 
-            Génère les points le long d'un cercle de centre (0, 0) et de
+            Génère les points le long d'un cercle de centre (0,0) et de
             rayon 1, en suivant une loi aléatoire uniforme. Les points
             sont ordonnées selon l'angle de leurs coordonnées polaires.
 
@@ -2965,21 +2972,22 @@ GRAPHES
 ....  ''rlt p q d''
 
          Random Lattice Triangulation. Il s'agit d'un graphe planaire
-         aléatoire construit à partir d'une triangulation de point
-         situés sur la grille p × q. Toutes les faces, sauf celle
-         extérieure, sont des triangles. Il possède pq sommets et
-         (2p-1)(2q-1)-pq arêtes, dont les 2(p+q-2) arêtes qui
-         définissent le bord de la grille, les autres étant à
-         l'intérieur. Le paramètre d contrôle la longueur maximum des
-         arêtes suivant la norme Lmax. Donc seuls les paires de points
-         à distance Lmax <= d ne peuvent être connectés.  Par exemple,
-         si d=1, les arêtes seront soit celles de la grille
-         (verticales ou horizontales) ou diagonales de chaque case. Si
-         d<0, alors l'effet est similaire à d=+∞, les arêtes entre
-         toutes paires de points étant possible. Si d=0, on obtient un
-         stable. Si p=1 ou q=1 (et d≠0), on obtient un chemin.
+         aléatoire construit à partir d'une triangulation de points
+         situés sur la grille p × q, soit p colonnes de q
+         lignes. Toutes les faces, sauf celle extérieure, sont des
+         triangles. Il possède pq sommets et (2p-1)(2q-1)-pq arêtes,
+         dont les 2(p+q-2) arêtes qui définissent le bord de la
+         grille, les autres étant à l'intérieur. Le paramètre d
+         contrôle la longueur maximum des arêtes suivant la norme
+         Lmax. Donc seuls les paires de points à distance Lmax <= d ne
+         peuvent être connectés.  Par exemple, si d=1, les arêtes
+         seront soit celles de la grille (verticales ou horizontales)
+         ou diagonales de chaque case. Si d<0, alors l'effet est
+         similaire à d=+∞, les arêtes entre toutes paires de points
+         étant possible. Si d=0, on obtient un stable. Si p=1 ou q=1
+         (et d≠0), on obtient un chemin.
 
-         Ex : gengraph ''rlt'' 8 14 2 [[-view scale]] 0.1 [[-visu]]
+         Ex : gengraph ''rlt'' 14 8 2 [[-view scale]] 0.1 [[-visu]]
 
          Il est difficile de générer de telles grilles aléatoirement
          uniformément. Il faut pour cela utiliser une technique de
@@ -3217,11 +3225,11 @@ GRAPHES
 ....  ''chess p q x y''
 
          Graphe composé de p × q sommets représentant les cases d'un
-         échiquier p × q, deux cases étant connectées s'il existe un
-         déplacement d'une case vers l'autre avec un saut de x cases
-         selon un axe et y selon un autre. Le « knight graph » classique
-         est donc un ''chess 8 8 2 3'', et ''chess n 2 1 0'' correspond à
-         ''ladder n''.
+         échiquier p × q (p colonnes de q lignes), deux cases étant
+         connectées s'il existe un déplacement d'une case vers l'autre
+         avec un saut de x cases selon un axe et y selon un autre. Le
+         « knight graph » classique est donc un ''chess 8 8 2 3'', et
+         ''chess n 2 1 0'' correspond à ''ladder n''.
 
 ....  ''sat n m k''
 
@@ -4452,22 +4460,23 @@ GRAPHES
          généralisé de Collatz est connexe est indécidable, même si tous
          les bᵢ=0 [Conway'72].
 
-         La génération du graphe proprement dite est basée sur une file
-         initialisée aux valeurs 1..|n| pour lesquelles la relation C
-         est successivement appliquée (si n<0). Il s'agit donc d'une
-         sorte de parcours en largeur du graphe depuis n sources en
-         parallèle. La construction est limitée arbitrairement à n²
-         sommets car, suivant les coefficients aᵢ,bᵢ, ce parcours peut
-         ne pas converger pour certains x∈[1,|n|]. /!\Attention :/!\ les
-         valeurs C(x) négatives sont exclues du graphe, ce qui peut aussi
-         exclure les valeurs dépassant 2³¹ et donc déconnecter le
-         graphe. Si n>0, on initialise la file avec seulement la valeur
-         1 et on itère les k relations inverses, si elles s'appliquent,
-         jusqu'à produire exactement n sommets. Il s'agit donc d'un
-         simple parcours en largeur depuis 1. Bien que le nombre d'arcs
-         soit linéaire, la génération de tous les successeurs prend un
-         temps quadratique en le nombre de sommets final du graphe si
-         n<0, et O(kn²) si n>0.
+         La génération du graphe proprement dite est basée sur une
+         file initialisée aux valeurs 1..|n| pour lesquelles la
+         relation C est successivement appliquée (si n<0). Il s'agit
+         donc d'une sorte de parcours en largeur du graphe depuis n
+         sources en parallèle. La construction est limitée
+         arbitrairement à n² sommets car, suivant les coefficients
+         aᵢ,bᵢ, ce parcours peut ne pas converger pour certains
+         x∈[1,|n|]. /!\Attention :/!\ les valeurs C(x) négatives sont
+         exclues du graphe, ce qui peut aussi exclure les valeurs
+         dépassant 2³¹ et donc déconnecter le graphe.  Si n>0, on
+         initialise la file avec seulement la valeur 1 et on itère les
+         k relations inverses, si elles s'appliquent, jusqu'à produire
+         exactement n sommets. Il s'agit donc d'un simple parcours en
+         largeur depuis 1. Bien que le nombre d'arcs soit linéaire, la
+         génération de tous les successeurs prend un temps quadratique
+         en le nombre de sommets final du graphe si n<0, et O(kn²) si
+         n>0.
 
    GRAPHES COMPOSÉS
 
@@ -4477,7 +4486,8 @@ GRAPHES
 
 ....  ''mesh p q (= grid p q .)''
 
-         Grille 2D de p x q sommets.
+         Grille 2D de p x q sommets, numérotés comme p colonnes de q
+         lignes.
 
 ....  ''hypercube d (= grid 2 … 2 .)''
 
@@ -4497,7 +4507,7 @@ GRAPHES
 
 ....  ''torus p q (= grid -p -q .)''
 
-         Tore à p × q sommets.
+         Tore à p × q sommets, numérotés comme p colonnes de q lignes.
 
 ....  ''null (= ring 0 .)''
 

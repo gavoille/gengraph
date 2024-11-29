@@ -23,10 +23,10 @@ int n_rectree(int h, int const *f, int d)
 
   if(h>hmax){ // il faut agrandir le tableau existant
     REALLOC(t,h+1);
-    for(i=hmax+1;i<=h;i++) t[i]=1;
+    for(i=hmax+1;i<=h;++i) t[i]=1;
     hmax=h;
   }
-  if((h>0)&&(t[h]==1)) for(i=0;i<d;i++) t[h] += n_rectree(h-f[i],f,d);
+  if((h>0)&&(t[h]==1)) for(i=0;i<d;++i) t[h] += n_rectree(h-f[i],f,d);
   return t[h];
 }
 
@@ -59,7 +59,7 @@ int rectree(query* Q)
 
   case QUERY_INIT: // calcule Q->n
     if((h<0)||(d<0)) RET_error(GGERR_INVALID_PARAMETER); // il faut h>=0 et d>=0
-    for(i=0;i<d;i++) if(f[i]<=0) RET_error(GGERR_INVALID_PARAMETER); // il faut f[i]>0
+    for(i=0;i<d;++i) if(f[i]<=0) RET_error(GGERR_INVALID_PARAMETER); // il faut f[i]>0
     RET_n(n_rectree(h,f,d));
 
   case QUERY_NAME: // nom du sommet i
@@ -71,7 +71,7 @@ int rectree(query* Q)
       x=Q->i; // x = copie du sommet i
       while(x>0){
         x--;
-        for(i=s=0;i<d;i++){ // parcourt les fils
+        for(i=s=0;i<d;++i){ // parcourt les fils
           n=n_rectree(p-f[i],f,d); // taille du fils i
           if((s<=x)&&(x<s+n)){ // x est dans le le fils i
             t += sprintf(Q->name+t,"%d",i); // écrit le numéro du fils i
@@ -94,14 +94,14 @@ int rectree(query* Q)
     for(;;){ // p = profondeur de l'arbre
       y--; // y est dans l'un des sous-arbres
       if(x==0){ // x est la racine
-        for(i=s=0;i<d;i++){
+        for(i=s=0;i<d;++i){
           if(y==s) RET_a(true); // y fils i de x
           s += n_rectree(p-f[i],f,d); // taille du fils i
         }
         RET_a(false); // y n'est pas un fils de x
       }
       x--; // x est dans l'un des sous-arbres
-      for(i=s=0;i<d;i++){ // trouver le sous-arbre contenant x
+      for(i=s=0;i<d;++i){ // trouver le sous-arbre contenant x
         n=n_rectree(p-f[i],f,d); // taille du fils i
         if((s<=x)&&(x<s+n)){ // x est dans le le fils i
           x -= s, y -= s; // renumérote x,y à partir de s

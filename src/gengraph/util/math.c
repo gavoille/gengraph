@@ -123,7 +123,7 @@ int* power_law_seq(int n, double t, int *T)
     a=(a0<a1)? (a0+a1)/2 : a0; // si a0>=a1, on calcule s puis on s'arrête
     if((a==a0)||(a==a1)) cont=0; // intervalle trop faible, on calcule s puis on s'arrête
     e=exp(a); p=(int)exp(a/t); // p=nombre de paires, NB: p>=1
-    for(s=0,i=1;i<=p;i++) s += (int)(e/pow(i,t)); // calcule s=s(a)
+    for(s=0,i=1;i<=p;++i) s += (int)(e/pow(i,t)); // calcule s=s(a)
     if(s==n) cont=0; // valeur optimale, on va avoir b=a
     if((r==0)||(abs(n-s)<abs(r))) b=a,r=n-s; // NB: si s=n, alors b=a
     if(s<n) a0=a; // on est avant n
@@ -138,7 +138,7 @@ int* power_law_seq(int n, double t, int *T)
   T[0]=2*p; // taille du tableau
 
   // écrit la distribution dans T
-  for(j=i=1;i<=p;i++){
+  for(j=i=1;i<=p;++i){
     T[j++]=(int)(e/pow(i,t)); // NB: si i=1, T[1]=floor(exp(b))
     T[j++]=i;
   }
@@ -172,7 +172,7 @@ int Binom(int n, int k)
 */
 {
   int B,s,i;
-  for(B=s=n,i=2;i<=k;i++) B=(B*(--s))/i;
+  for(B=s=n,i=2;i<=k;++i) B=(B*(--s))/i;
   return B;
 }
 

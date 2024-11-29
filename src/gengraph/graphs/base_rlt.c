@@ -23,8 +23,7 @@ int rlt(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:{
-    int const p=Q->param.i[0],
-      q=Q->param.i[1];
+    int const p=Q->param.i[0], q=Q->param.i[1];
     if((p<=0)||(q<=0)) RET_n(0);
     Q->n=p*q;
 
@@ -52,7 +51,7 @@ int rlt(query* Q)
 
     // initialise les points de M
     if(d) // si d=0, il faut nM=0
-      for(i=0;i<2*p-1;i++)
+      for(i=0;i<2*p-1;++i)
         for(j=0;j<2*q-1;j++)
           if((i&1)||(j&1)) M[nM++]=i,M[nM++]=j; // au moins une coord. impaire
 
@@ -120,6 +119,6 @@ int rlt(query* Q)
     break;
   }
   }
-
+  
   return stored(Q);
 }

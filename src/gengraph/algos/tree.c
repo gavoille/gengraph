@@ -123,7 +123,7 @@ tree *MakeTree(int* P, int n, unsigned code)
   int v,dfs=0; // dfs=date de première visite
   p=0; // ordre post-fixe
 
-  for(i=0;i<T->nroot;i++){ // pour chaque racine faire ...
+  for(i=0;i<T->nroot;++i){ // pour chaque racine faire ...
 
     u=T->root[i];
     pile[++sp]=u; // empile la racine i
@@ -155,7 +155,7 @@ tree *MakeTree(int* P, int n, unsigned code)
   // calcule le poids des sommets
   if(code&(TREE_WEIGHT|TREE_LIGHT)){
     ALLOCZ(T->weight,n,1); // tout le monde a poids 1 au départ
-    for(i=0;i<n;i++){
+    for(i=0;i<n;++i){
       u=T->post[i]; // parcours post-fixe
       p=T->parent[u]; // p=père de u
       if(p>=0) T->weight[p] += T->weight[u]; // le père reçoit le poids de son fils
@@ -165,7 +165,7 @@ tree *MakeTree(int* P, int n, unsigned code)
   // calcule l'ancêtre léger de chaque sommet (il faut les poids)
   if(code&TREE_LIGHT){ // à finir
     ALLOC(T->light,n);
-    for(i=0;i<n;i++){
+    for(i=0;i<n;++i){
       u=T->order[i]; // parcours préfixe
       p=T->parent[u]; // p=père de u
     }

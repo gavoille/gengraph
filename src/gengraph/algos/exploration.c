@@ -60,7 +60,7 @@ param_bfs *bfs(graph const* G, int source, param_bfs* X)
 
     param_bfs *X=new_param_bfs();   // par défaut X->clean=0
     ALLOCZ(X->D,G->n,-1);           // alloue X->D et met tout à -1
-    for(i=0;i<k;i++) X->D[T[i]]=-2; // les sommets à enlever doivent être à -2
+    for(i=0;i<k;++i) X->D[T[i]]=-2; // les sommets à enlever doivent être à -2
     bfs(G,s,X);
     ... // X->D[u]=distance entre s et u dans G\T
     ... // X->P[u]=père de u, ou -1 s'il n'existe pas
@@ -124,7 +124,7 @@ param_bfs *bfs(graph const* G, int source, param_bfs* X)
   else{ // initialisation partielle ou pas de D
     if(X->cont<2){
       if(X->clean==1) for(u=0;u<n;u++) X->D[u]=-1; // initialisation complète, et les -2 ???
-      if(X->clean==2) for(i=0;i<X->n;i++) X->D[X->file[i]]=-1; // initialisation partielle
+      if(X->clean==2) for(i=0;i<X->n;++i) X->D[X->file[i]]=-1; // initialisation partielle
     }
   }
   if(X->clean==1) X->clean=2; // la prochaine fois, initialisation partielle de X->D
@@ -154,7 +154,7 @@ param_bfs *bfs(graph const* G, int source, param_bfs* X)
                                 hmax. Dans ce cas, tous ceux de
                                 hauteur <= hmax on été enfilés. */
     tf++;
-    for(i=0,d=G->d[u];i<d;i++){ // pour tout voisin v de u
+    for(i=0,d=G->d[u];i<d;++i){ // pour tout voisin v de u
       v=G->L[u][i];
       if(X->D[v]==-1){ // si v voisin non marqué, si =-2 on saute le sommet
         X->P[v]=u; // le père de v est u
@@ -229,7 +229,7 @@ param_dfs *dfs(graph const* G, int source, param_dfs *X)
 
   param_dfs *p=new_param_dfs(G->n);
   ALLOCZ(p->C,G->n,-1);
-  for(i=0;i<G->n;i++) p->C[T[i]]=-2;
+  for(i=0;i<G->n;++i) p->C[T[i]]=-2;
   dfs(G,s,p);
   ...
   free_param_dfs(p);
@@ -265,7 +265,7 @@ param_dfs *dfs(graph const* G, int source, param_dfs *X)
 
   if(X==NULL){ r=1; X=new_param_dfs(n); }
   if(X->C==NULL) ALLOCZ(X->C,n,-1);
-  for(i=0;i<n;i++) X->A[i]=0;
+  for(i=0;i<n;++i) X->A[i]=0;
 
   nc=na=0;
   NALLOC(int,pile,n);  // pile
@@ -377,7 +377,7 @@ bool InitWeights(graph* G, int code)
     int d=G->d[u];
     free(G->W[u]);
     ALLOC(G->W[u],d);
-    for(int i=0;i<d;i++){
+    for(int i=0;i<d;++i){
       int v=G->L[u][i];
       switch(code){
       case IW_GEO: G->W[u][i]=hypot(G->pos[u].x-G->pos[v].x,G->pos[u].y-G->pos[v].y); break;
@@ -402,7 +402,7 @@ double MinPositiveWeight(graph const* G)
   int const n=G->n;
   for(int u=0;u<n;u++){ // pour tous les sommets u faire
     int d=G->d[u]; // d=deg(u)
-    for(int i=0;i<d;i++){ // pour les d voisins de u
+    for(int i=0;i<d;++i){ // pour les d voisins de u
       w=G->W[u][i];
       if(wmin>w && w>0) wmin=w;
     }
@@ -589,7 +589,7 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
     u=p->file[front++]; if(front==n) front=0; // défile u
     p->mark[u]=1; // u n'est plus dans la file
     d=G->d[u]; // d=degré de u
-    for(i=0;i<d;i++){ // pour tous les voisins v de u
+    for(i=0;i<d;++i){ // pour tous les voisins v de u
       v=G->L[u][i]; // ici: si v est éteint, il faut le sauter
       w=p->dist[u]+G->W[u][i];
       if(w<p->dist[v]){ // relax(u,v)

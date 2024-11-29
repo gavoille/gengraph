@@ -194,7 +194,7 @@ int NextSet(int* S, int n, int k)
   int i=0,j,s;
 
   if(n<0){
-    for(;i<k;i++) S[i]=i;
+    for(;i<k;++i) S[i]=i;
     return 1;
   }
 
@@ -229,7 +229,7 @@ int NextArrangement(int* S, int* P, int n, int k)
 {
   if(n<0){
     int i;
-    for(i=0;i<k;i++) S[i]=P[i]=i;
+    for(i=0;i<k;++i) S[i]=P[i]=i;
     return 1;
   }
   if(!NextPermutation(P,k,NULL)) return NextSet(S,n,k);
@@ -405,7 +405,7 @@ int* RandomIntPartition(int* S, int n)
   uniformément, consiste à tirer un tableau S aléatoire de taille n
   dont les valeurs sont entières et >=0 et dont la somme fait n ce qui
   peut se faire avec la ligne de code suivante:
-  ALLOC0(S,n); for(i=0;i<n;i++) S[randomu(n)]++;
+  ALLOC0(S,n); for(i=0;i<n;++i) S[randomu(n)]++;
 */
 {
   if(S==NULL) ALLOC(S,n);

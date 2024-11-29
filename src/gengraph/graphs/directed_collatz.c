@@ -74,9 +74,9 @@ int collatz(query* Q)
     if(b){
       s=1;
       t=tmax=n;
-      for(i=0;i<k;i++) // vérifie que les a_i sont tous non-nuls
+      for(i=0;i<k;++i) // vérifie que les a_i sont tous non-nuls
         if(Q->param.i[2+(i<<1)]==0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
-      for(i=0;i<k;i++) // vérifie que aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i
+      for(i=0;i<k;++i) // vérifie que aᵢ·i + bᵢ ≡ 0 (mod k) pour tous les i
         if((Q->param.i[2+(i<<1)]*i+Q->param.i[3+(i<<1)])%k) FatalError(GGERR_NONINJECTIVE_REL_C);
     }else{
       s=-n;

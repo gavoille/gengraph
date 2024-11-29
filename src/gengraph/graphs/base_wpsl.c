@@ -14,7 +14,7 @@
     printf("COINS: %d\n",zn);                                           \
     for(u=e=0;u<zn;u++){                                                \
       printf("%d. (%d,%d) ",u,Z[u].d[0],Z[u].d[1]);                     \
-      for(i=k=e=0;i<4;i++){                                             \
+      for(i=k=e=0;i<4;++i){                                             \
         if(Z[u].B[i]) printf("%d ",(int)(Z[u].B[i]-T));                 \
         else printf("N "),e++;                                          \
       }                                                                 \
@@ -23,7 +23,7 @@
       for(v=u+1,e=1;v<zn;v++)                                           \
         e=e&&((Z[u].d[0]!=Z[v].d[0])||(Z[u].d[1]!=Z[v].d[1]));          \
       if(e==0) printf("%s\n",s);                                        \
-      for(i=j=0;i<4;i++){                                               \
+      for(i=j=0;i<4;++i){                                               \
         if(Z[u].B[i]==NULL) continue;                                   \
         j=1-j;e=0;                                                      \
         if(i==0) s0=+1,s1=+1;                                           \
@@ -342,8 +342,8 @@ int wpsl(query* Q)
     int zn=4; // zn = nombre de coins dans Z
     T->sum=0; // somme des aires des blocs avant
     T->left=T->right=NULL; // au départ, ni fils gauche et ni fils droit
-    for(i=0;i<4;i++) T->C[i]=Z+i; // NB: "T->" = "T[0]."
-    for(i=0;i<4;i++) for(j=0;j<4;j++) Z[i].B[j]=NULL;
+    for(i=0;i<4;++i) T->C[i]=Z+i; // NB: "T->" = "T[0]."
+    for(i=0;i<4;++i) for(j=0;j<4;j++) Z[i].B[j]=NULL;
     Z[0].d[0]=0,  Z[0].d[1]=0,  Z[0].B[2]=T;
     Z[1].d[0]=dx, Z[1].d[1]=0,  Z[1].B[3]=T;
     Z[2].d[0]=dx, Z[2].d[1]=dy, Z[2].B[0]=T;
@@ -438,7 +438,7 @@ int wpsl(query* Q)
 
       // On initialise les blocs des 4 coins de B à b[0..3] ce qui ne
       // va pas être fait lors du parcours des 4 bords de B.
-      for(i=0;i<4;i++) BB.C[i]->B[(i+2)&3]=b[i];
+      for(i=0;i<4;++i) BB.C[i]->B[(i+2)&3]=b[i];
 
       if(!diss){
         // On ajoute le coin c[4] à Z car il est nouveau, et aussi aux
@@ -448,7 +448,7 @@ int wpsl(query* Q)
         // B. Il manque deux coins pour les blocs b[0..3] qui seront
         // déterminés lorsqu'on saura si c[i] est un coin nouveau ou
         // s'il est déjà dans Z.
-        for(i=0;i<4;i++) b[i]->C[(i+2)&3]=Z+zn; // NB: Z+zn correspond à c[4]
+        for(i=0;i<4;++i) b[i]->C[(i+2)&3]=Z+zn; // NB: Z+zn correspond à c[4]
         Z[zn++]=c[4]; // un coin de plus dans Z
       }
 
@@ -474,7 +474,7 @@ int wpsl(query* Q)
       // b[b2] = bloc remplaçant B pour C si après c[i]
       // propriété: c3=(c1+2)&3, i1=b1=c1, i2=b2=c2, i3=c3 et i0=(i2+2)&3
 
-      for(i=j=0;i<4;i++){ // pour chaque bord i=0..3
+      for(i=j=0;i<4;++i){ // pour chaque bord i=0..3
         j=1-j; // j=1,0,1,0: dimension du bord i: X (=0) ou Y (=1)
         c1=(i+1)&3, c2=(i+2)&3; if(i%3) SWAP(c1,c2);
         c3=(c1+2)&3, i1=b1=c1, i2=b2=c2, i3=c3, i0=(i2+2)&3;
@@ -629,7 +629,7 @@ int wpsl(query* Q)
 #define CAS3  (i1<i3 && i3<i2 && i2<i4) // [i1,i2] chevauche inférieurement [i3,i4]
 
       for(u=0,Bu=T;u<tn;u++,Bu++){ // pour chaque sommet u, i.e. chaque bloc Bu=T[u] de T
-        for(i=j=0;i<2;i++){ // d'abord pour le bord i=0, puis le bord i=1
+        for(i=j=0;i<2;++i){ // d'abord pour le bord i=0, puis le bord i=1
           j=1-j; // dimension 1 puis 0
           Bv=Bu->C[1+2*i]->B[2]; // Bv = 1er bloc adjacent à Bu
           while(Bv){ // on parcourt les blocs Bv touchant Bu par le bord i de Bu
@@ -685,7 +685,7 @@ int wpsl(query* Q)
           Y.
         */
 
-        for(i=0;i<2;i++){ // pour i=0 (X croissant), puis i=1 (Y croissant)
+        for(i=0;i<2;++i){ // pour i=0 (X croissant), puis i=1 (Y croissant)
           wpsl_coin *p1=C->B[i+1]? C->B[i+1]->C[i+2] : NULL;
           wpsl_coin *p2=C->B[i+2]? C->B[i+2]->C[i+1] : p1; // NB: si p2=NULL, alors p1 aussi
           if(p1 && (p1->d[1-i]!=C->d[1-i])) p1=p2;

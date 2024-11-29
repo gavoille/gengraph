@@ -17,7 +17,7 @@ void PrintGraphList(graph const* G)
 
   for(u=(FORMAT.vertex0<0)?0:FORMAT.vertex0;u<n;u++){
     printf("%d:",u);
-    for(i=0,d=G->d[u];i<d;i++){
+    for(i=0,d=G->d[u];i<d;++i){
       printf(" %d",G->L[u][i]);
     }
     printf("\n");
@@ -39,11 +39,11 @@ void PrintGraphMatrix(graph const* G, bool t)
   for(int u=0;u<n;u++){
     int d=G->d[u];
     if(t) z=u;
-    for(int i=0;i<d;i++) M[G->L[u][i]]=true;
-    for(int i=0;i<n;i++)
+    for(int i=0;i<d;++i) M[G->L[u][i]]=true;
+    for(int i=0;i<n;++i)
       if(i<z) printf(" ");
       else printf("%c",M[i]? '1':'0');
-    for(int i=0;i<d;i++) M[G->L[u][i]]=false; // remet rapidement M[] tout à 0
+    for(int i=0;i<d;++i) M[G->L[u][i]]=false; // remet rapidement M[] tout à 0
     printf("\n");
   }
 

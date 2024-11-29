@@ -119,7 +119,7 @@ int *Isomorphism(graph* G, graph* H)
     for(r=0;r<n;r++) P[profileG[r][1]]=profileH[R[r]][1];
     for(r=0;r<n;r++){ // on commence par les profiles longs: r=0,1,2, ...
       u=profileG[r][1]; // v=P[u] est le sommet correspondant à u dans H
-      for(i=0,t=G->d[u];i<t;i++) // on regarde si chaque voisin de u est dans H->L[v]
+      for(i=0,t=G->d[u];i<t;++i) // on regarde si chaque voisin de u est dans H->L[v]
         if(BSEARCH(P+(G->L[u][i]),H->L[P[u]],t,fcmp_int)==NULL){
           // alors élément non trouvé
           i=t;r=n; // prochaine permutation à tester
@@ -174,7 +174,7 @@ graph* Subgraph(graph* G, graph* H)
   int i;
 
   // on s'arrête si, pour un rang i donné, degH(i)<degG(i)
-  for(i=0;i<n;i++) if(Eh[i]<Eg[i]) break;
+  for(i=0;i<n;++i) if(Eh[i]<Eg[i]) break;
   free(Eh);
   free(Eg);
   if(i<n) return NULL; // G ne peut pas être un sous-graphe de H
@@ -195,7 +195,7 @@ graph* Subgraph(graph* G, graph* H)
   do{
     // remplit S avec les arêtes de B
     DegreesZero(S); // position libre pour le sommet u de S
-    for(i=0;i<mg;i++){ j=B[i]; // j=numéro de la i-ème arête de B
+    for(i=0;i<mg;++i){ j=B[i]; // j=numéro de la i-ème arête de B
       u=E[j].i; v=E[j].j; // l'arête j de E est (u,v)
       AddEdge(S,u,v); // ajoute l'arête u,v
     }
@@ -274,7 +274,7 @@ int *Minor(graph* H, graph* G)
     for(u=0;u<ng;u++){ couleur[u]=u; rang[u]=0; }
 
     // on teste rapidement (avec UNION-FIND) si B contient un cycle
-    for(i=0;i<c;i++){ e=E[B[i]]; // e=i-ème arête de B
+    for(i=0;i<c;++i){ e=E[B[i]]; // e=i-ème arête de B
       u=e.i; x=UF_Find(u,couleur);
       v=e.j; y=UF_Find(v,couleur);
       if(x==y) break; // il y a un cycle, sinon on fait UNION
@@ -286,7 +286,7 @@ int *Minor(graph* H, graph* G)
         /* on met à jour la couleur de chaque sommet. Suivant les
            valeurs respectives de c et ng (test) on met à jour soit
            suivant les arêtes ou suivant les sommets. */
-        for(i=0;i<c;i++){
+        for(i=0;i<c;++i){
           e=E[B[i]]; // e=i-ème arête de B
           UF_Find(e.i,couleur); // couleur[u]=UF_Find(u,...)
           UF_Find(e.j,couleur); // couleur[v]=UF_Find(v,...)
@@ -296,11 +296,11 @@ int *Minor(graph* H, graph* G)
 
       // on recadre les couleurs dans [0,c[. Complexité: 4ng
       for(i=0;i<ng;rang[i++]=0);
-      for(i=0;i<ng;i++) rang[couleur[i]]++; // rang=fréquence
-      for(i=u=0;i<ng;i++) // repère les couleurs manquantes
+      for(i=0;i<ng;++i) rang[couleur[i]]++; // rang=fréquence
+      for(i=u=0;i<ng;++i) // repère les couleurs manquantes
         if(rang[i]==0) u++; else rang[i]=u;
       // ici rang[i]=nb de zéros (=valeurs manquantes) dans rang[0..i[
-      for(i=0;i<ng;i++) couleur[i] -= rang[couleur[i]];
+      for(i=0;i<ng;++i) couleur[i] -= rang[couleur[i]];
 
       C=GraphOfColor(G,couleur,nh);
       S=Subgraph(H,C); // avant l'appel, S=NULL nécessairement

@@ -163,7 +163,7 @@ int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code)
   un sous-ensemble alétaoire de {0,...,n-1} à k éléments avec:
 
     int *R=Dyck(rng,NULL,n,k,DYCK_BINOM); // R[] = 0001010010
-    for(i=j=0;i<n;i++) if(R[i]) R[j++]=i;
+    for(i=j=0;i<n;++i) if(R[i]) R[j++]=i;
     REALLOC(R,j); // R[] = {3,5,8}
 
   Exemple pour n=5 et k=1:
@@ -277,7 +277,7 @@ int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code)
   r=-1;
   int h=0;
 
-  for(i=s=0;i<m;i++){
+  for(i=s=0;i<m;++i){
     s += B[i]? k : -1; // s=hauteur courante = +k ou -1
     if(s<h) h=s,r=i;   // h=hauteur minimum
   }
@@ -287,7 +287,7 @@ int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code)
 
   // DYCK_WORD: décale le mot de B et le met dans R
   case DYCK_WORD:
-    for(i=0;i<m;i++) R[i]=B[(i+r)%m];
+    for(i=0;i<m;++i) R[i]=B[(i+r)%m];
     break;
 
   // DYCK_TREE: décale et construit un arbre DFS, R[v]=parent du sommet v
@@ -297,7 +297,7 @@ int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code)
     int v=1; // v=prochain sommet à visiter (=sommet 1)
     R[0]=-1; // père de la racine
 
-    for(i=0;i<m;i++) // parcourt toutes les valeurs de B
+    for(i=0;i<m;++i) // parcourt toutes les valeurs de B
       if(B[t=(i+r)%m])
         while(B[t]){ // tantque c'est > 0, on monte
           R[v]=u; // père de v=dernier sommet visité
@@ -312,7 +312,7 @@ int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code)
   case DYCK_KTREE:{
     int u=0,s=1; // u=sommet courant, indexe dans R
     R[0]=-1;     // père de la racine
-    for(i=0;i<m;i++) // parcourt toutes les valeurs de B
+    for(i=0;i<m;++i) // parcourt toutes les valeurs de B
       if(B[(i+r)%m]){
         for(t=0;t<=k;t++) R[s++]=u; // si on lit k, on pose k+1 fils
         u=s-t; // le nouveau sommet courant est le 1er fils = s-k-1=s-t

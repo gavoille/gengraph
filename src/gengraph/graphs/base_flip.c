@@ -26,7 +26,7 @@ int NextDyck(int *X, int n)
   if(n<0){
     x=1;
     y=-(n<<1);
-    for(i=0;i<y;i++){ X[i]=x; x=1-x; }
+    for(i=0;i<y;++i){ X[i]=x; x=1-x; }
     return (y==2);
   }
 
