@@ -65,18 +65,18 @@
 /* Structure "bloc" pour wpsl():
 
    Un bloc est défini par ses 4 coins, qui sont des points de la
-   grille pxq. Ci-dessous un bloc qui a été subdivisé deux fois: au
+   grille p x q. Ci-dessous un bloc qui a été subdivisé deux fois: au
    point 1, puis au point 2. La surface ou l'aire du bloc (=nombre de
-   cases), avant subdivision, est de 12=3x4. Le bloc ne contient que
-   2x3=6 points internes. Une fois le point 1 choisi, il ne reste pour
-   que 2 possibilités pour le point 2. Si le bloc est dans une grille
-   pxq, sa largeur sera dx=q-1, sa hauteur dy=p-1 et sa surface
-   dx*dy. Le coin de coordonnées minimum du bloc est noté C[0] (point
-   en bas à gauche). Les autres coins C[1..3] sont obtenus en tournant
-   dans le sens direct ce qui permet de passer au suivant simplement
-   (+1 mod 4). À cause de la symétrie des axes, et pour simplifier
-   l'implémentation, les axes X et Y sont codés plutôt par un tableau
-   de dimensions: d[0] pour X, et d[1] pour Y.
+   cases), avant subdivision, est de 12 = 4x3. Le bloc ne contient que
+   3x2 = 6 points internes. Une fois le point 1 choisi, il ne reste
+   pour que 2 possibilités pour le point 2. Si le bloc est dans une
+   grille p x q, sa largeur sera dx=p-1, sa hauteur dy=q-1 et sa
+   surface dx*dy. Le coin de coordonnées minimum du bloc est noté C[0]
+   (point en bas à gauche). Les autres coins C[1..3] sont obtenus en
+   tournant dans le sens direct ce qui permet de passer au suivant
+   simplement (+1 mod 4). À cause de la symétrie des axes, et pour
+   simplifier l'implémentation, les axes X et Y sont codés plutôt par
+   un tableau de dimensions: d[0] pour X, et d[1] pour Y.
 
           ^ Y=d[1]           C[3]─────C[2]
           │                    │●│●|●|●│
@@ -84,7 +84,7 @@
           │                    │●│●│●│●│
           │                    │─────1─│
           │       X=d[0]       │●|●|●│●│
-        (0,0)───────>            C[0]─────C[1]
+        (0,0)───────>        C[0]─────C[1]
 
 */
 typedef struct _wpsl_bloc{
@@ -146,11 +146,11 @@ int wpsl(query* Q)
   Notes:
 
   Le premier point a pas mal de chance de tomber sur un bord.  Par
-  exemple, ./gengraph wpsl 1 9 9 -dot scale 0.1 -xy grid 9 -visu
-  permet de voir qu'il y a 49 possibilités dont 24 points sur le bord,
-  soit 50% environ. De manière générale, il y a pas loin de 50% de
-  chance de tomber à une distance < (1/8)*p du bord pour une grille
-  carrée p x p.
+  exemple, ./gengraph split wpsl 1 9 9 -view scale 0.1 -visu permet de
+  voir qu'il y a 49 possibilités dont 24 points sur le bord, soit 50%
+  environ. De manière générale, il y a pas loin de 50% de chance de
+  tomber à une distance < (1/8)*p du bord pour une grille carrée p x
+  p.
 
   Pour le dual, il est possible d'obtenir un graphe 4-régulier (donc
   4-dégénéré qui n'est pas 3-dégénéré) comme ci-dessous. Mais je ne
@@ -270,7 +270,7 @@ int wpsl(query* Q)
   algorithme à rejet simple (pour trouver le dernier point interne!),
   soit O(n^3) au total. On peut faire en temps O(nlogn) en moyenne
   avec un nombre d'étapes en O(n) en moyenne, même si on souhaite
-  subdiviser complètement la grille pxq.
+  subdiviser complètement la grille p x q.
 
   Chaque bloc B maintient un poids B->weight qui au départ vaut le
   nombre de points internes à B ainsi que B->sum qui est la somme des
@@ -317,8 +317,8 @@ int wpsl(query* Q)
 */
 {
   if(Q->code==QUERY_INIT){
-    int const dx=Q->param.i[2]-1; // = largeur de la grille (en #cases)
-    int const dy=Q->param.i[1]-1; // = hauteur de la grille (en #cases)
+    int const dx=Q->param.i[1]-1; // = largeur de la grille (en #cases)
+    int const dy=Q->param.i[2]-1; // = hauteur de la grille (en #cases)
     int n=Q->param.i[0]; // = nombre d'étapes
     if((dx<1)||(dy<1)||(n<0)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     int const dual=((Q->param.i[3]&1)>0); // dual (=1) ou pas

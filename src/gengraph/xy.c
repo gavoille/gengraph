@@ -214,21 +214,21 @@ void InitXY(query* Q)
     break;
   }
 
-  case XY_MESHW:
-    // grille de largeur xy->mesh.w (et de hauteur indéterminée)
+  case XY_MESHX:
+    // grille de largeur xy->mesh.x (et de hauteur indéterminée)
 
     for(i=0;i<Q->n;++i){
-      xy->pos[i].x=(double)(i%xy->mesh.w);
-      xy->pos[i].y=(double)(i/xy->mesh.w);
+      xy->pos[i].x=(double)(i%xy->mesh.x);
+      xy->pos[i].y=(double)(i/xy->mesh.x);
     }
     break;
 
-  case XY_MESHH:
-    // grille de hauteur xy->mesh.h (et de largeur indéterminée)
+  case XY_MESHY:
+    // grille de hauteur xy->mesh.y (et de largeur indéterminée)
 
     for(i=0;i<Q->n;++i){
-      xy->pos[i].x=(double)(i/xy->mesh.h);
-      xy->pos[i].y=(double)(i%xy->mesh.h);
+      xy->pos[i].x=(double)(i/xy->mesh.y);
+      xy->pos[i].y=(double)(i%xy->mesh.y);
     }
     break;
 

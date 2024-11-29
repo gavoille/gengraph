@@ -432,9 +432,9 @@ query * ParseGraphArgs(void)
       NextArg("w", "%lf", &Q->param.d[0]);
       CheckProba(Q->param.d[0]);
     })
-  GRAPH_CONFIG(("rlt"), rlt, (I_USER("p", "q", "d"), .xyType = XY_MESHW), {
-      Q->xy->round = 0;
-      Q->xy->mesh.w = Q->param.i[1]; // nb de colonnes
+  GRAPH_CONFIG(("rlt"), rlt, (I_USER("p", "q", "d"), .xyType = XY_MESHY), {
+      Q->xy->round = 0; // coordonnées entières
+      Q->xy->mesh.y = Q->param.i[1]; // nb de colonnes
     })
     // 4
   GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r", "p")))
@@ -540,9 +540,9 @@ query * ParseGraphArgs(void)
     })
   GRAPH_CONFIG(("percolation"), udg, (I_PARAMS(0), D_PARAMS(1.), .pos = true, .xyType = XY_MESH), {
       Q->xy->round = 0;
-      NextArg("a", "%d", &Q->xy->mesh.w);
-      NextArg("b", "%d", &Q->xy->mesh.h);
-      Q->param.i[0] = Q->xy->mesh.w * Q->xy->mesh.h; // nombre de sommets
+      NextArg("a", "%d", &Q->xy->mesh.x);
+      NextArg("b", "%d", &Q->xy->mesh.y);
+      Q->param.i[0] = Q->xy->mesh.x * Q->xy->mesh.y; // nombre de sommets
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
       Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));

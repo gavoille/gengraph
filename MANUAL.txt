@@ -567,13 +567,13 @@ OPTIONS
 
             Place les sommets sur une grille carrée.
 
-....     ``-xy meshw <w>``
+....     ``-xy meshx <x>``
 
-            Place les sommets sur une grille de ``w`` colonnes.
+            Place les sommets sur une grille de ``x`` colonnes.
 
-....     ``-xy meshh <h>``
+....     ``-xy meshy <y>``
 
-            Place les sommets sur une grille de ``h`` lignes.
+            Place les sommets sur une grille de ``y`` lignes.
 
 ....     ``-xy cycle``
 
@@ -4185,24 +4185,26 @@ GRAPHES
 
          Weighted/Uniform Planar Stochastic Lattice. Graphe planaire
          aléatoire connexe dont les sommets correspondent à certains
-         points d'une grille p×q et les arêtes à des lignes horizontales
-         ou verticales. Il est généré selon un processus en n≥0 étapes
-         décrit dans un paragraphe ci-après. Il faut p,q≥2. Il comprend
-         au plus 3n+1 faces internes rectangulaires, appelées blocs, qui
-         forment une partition des cases de la grille p×q. C'est un
-         graphe 2-dégénéré qui possède au plus min{5n+4,p·q} sommets
-         dont 4 sont de degré 2, les autres étant de degré 3 ou 4 selon
-         une répartition moyenne 80 %–20 %. La variante ''wpsld'' (ou
+         points d'une grille p×q (p colonne et q lignes) et les arêtes
+         à des lignes horizontales ou verticales. Il est généré selon
+         un processus en n≥0 étapes décrit dans un paragraphe
+         ci-après. Il faut p,q≥2. Il comprend au plus 3n+1 faces
+         internes rectangulaires, appelées blocs, qui forment une
+         partition des cases de la grille p×q. C'est un graphe
+         2-dégénéré qui possède au plus min{5n+4,p·q} sommets dont 4
+         sont de degré 2, les autres étant de degré 3 ou 4 selon une
+         répartition moyenne 80 %–20 %. La variante ''wpsld'' (ou
          ''upsld'') représente le graphe dual qui est 4-dégénéré et
          connexe. Les sommets (au plus 3n+1) correspondent aux blocs
-         (positionnés en leurs centres), deux blocs étant adjacents s'ils
-         ont un bord en commun. Pour le dual, les coordonnées des centres
-         des blocs sont doublées pour être entières, et le dessin n'est
-         pas forcément planaire. L'option [[``-directed``]] permet
-         d'obtenir une 2-orientation et une 4-orientation pour le dual.
+         (positionnés en leurs centres), deux blocs étant adjacents
+         s'ils ont un bord en commun. Pour le dual, les coordonnées
+         des centres des blocs sont doublées pour être entières, et le
+         dessin n'est pas forcément planaire. L'option
+         [[``-directed``]] permet d'obtenir une 2-orientation et une
+         4-orientation pour le dual.
 
-         Ex : gengraph ''wpsl'' 100 400 500 [[-seed]] 0 [[-view scale]] auto [[-visu]]
-              gengraph ''wpsld'' 100 400 500 -seed 0 -view scale auto -visu
+         Ex : gengraph ''wpsl'' 100 500 400 [[-seed]] 0 [[-view scale]] auto [[-visu]]
+              gengraph ''wpsld'' 100 500 400 -seed 0 -view scale auto -visu
               gengraph ''wpsl'' 2500 70000 70000 -view scale auto -visu
               gengraph ''wpsl'' 2 10 10 -view scale auto [[-xy grid]] 10 -visu
 
@@ -4234,23 +4236,24 @@ GRAPHES
 ....  ''wdisd n p q''
 ....  ''udisd n p q''
 
-         Rectangular Dissection. Graphe planaire aléatoire connexe dont
-         les sommets correspondent à certains points d'une grille p×q et
-         les arêtes à des lignes horizontales ou verticales. Il est
-         généré selon un processus en n≥0 étapes similaires à ''wpsl''
-         (et ses variantes). Les variantes ''wdisd'' et ''udisd''
-         correspondent au graphe dual. À chaque étape du processus, on
-         sélectionne aléatoirement un bloc, soit proportionnellement à sa
-         surface (''wdis'') soit uniformément (''udis''), que l'on
-         coupe en deux sous-blocs. Le sens de la découpe (verticalement
-         ou horizontalement) est soit aléatoire uniforme (''udis'') soit
+         Rectangular Dissection. Graphe planaire aléatoire connexe
+         dont les sommets correspondent à certains points d'une grille
+         p×q (p colonne et q lignes) et les arêtes à des lignes
+         horizontales ou verticales. Il est généré selon un processus
+         en n≥0 étapes similaires à ''wpsl'' (et ses variantes). Les
+         variantes ''wdisd'' et ''udisd'' correspondent au graphe
+         dual. À chaque étape du processus, on sélectionne
+         aléatoirement un bloc, soit proportionnellement à sa surface
+         (''wdis'') soit uniformément (''udis''), que l'on coupe en
+         deux sous-blocs. Le sens de la découpe (verticalement ou
+         horizontalement) est soit aléatoire uniforme (''udis'') soit
          selon une probabilité proportionnelle à la longueur des côtés
-         (''wdis''), préférant découper le plus grand côté. Il possède au
-         plus min{2n+4,p·q} sommets : 4 de degré 2, presque tous les
-         autres de degré 3 sauf quelques-uns de degré 4. Le dual possède
-         n+1 sommets. Il partage un grand nombre de propriétés communes
-         avec ''wpsl'', en particulier l'orientation. Tous les graphes
-         ''wpsl'' peuvent être générés par un ''wdis''.
+         (''wdis''), préférant découper le plus grand côté. Il possède
+         au plus min{2n+4,p·q} sommets : 4 de degré 2, presque tous
+         les autres de degré 3 sauf quelques-uns de degré 4. Le dual
+         possède n+1 sommets. Il partage un grand nombre de propriétés
+         communes avec ''wpsl'', en particulier l'orientation. Tous
+         les graphes ''wpsl'' peuvent être générés par un ''wdis''.
 
 ....  ''ngon p c x''
 
@@ -4486,7 +4489,7 @@ GRAPHES
 
 ....  ''mesh p q (= grid p q .)''
 
-         Grille 2D de p x q sommets, numérotés comme p colonnes de q
+         Grille 2D de p×q sommets, numérotés comme p colonnes de q
          lignes.
 
 ....  ''hypercube d (= grid 2 … 2 .)''
