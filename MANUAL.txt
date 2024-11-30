@@ -3228,7 +3228,7 @@ GRAPHES
          échiquier p × q (p colonnes de q lignes), deux cases étant
          connectées s'il existe un déplacement d'une case vers l'autre
          avec un saut de x cases selon un axe et y selon un autre. Le
-         « knight graph » classique est donc un ''chess 8 8 2 3'', et
+         « knight graph » classique est donc un ''chess 8 8 1 2'', et
          ''chess n 2 1 0'' correspond à ''ladder n''.
 
 ....  ''sat n m k''
@@ -3257,86 +3257,6 @@ GRAPHES
          une des variables parmi x_1,…,x_n,¬(x_1),…,¬(x_n). Ainsi
          chaque sommet d'une clique possède exactement un voisin (choisi
          aléatoirement uniforme) parmi les 2n extrémités d'arêtes.
-
-....  ''tree_fibo n (= calls_tree "…" f n .)''
-
-         Arbre des appels pour la fonction récursive calculant le
-         (n+1)-ième nombre f(n) de la suite de Fibonacci pour tout
-         n≥0. Il est défini par la récurrence f(n) = n si n<2, f(n) =
-         f(n-1) + f(n-2). L'arbre est orienté et possède 2f(n+1)-1 ≃
-         1.789*1.618^n sommets. Le nombre de feuilles vaut précisément
-         f(n), ce qui donne un moyen de le calculer en comptant les
-         feuilles avec ``[[-undirected]] [[-check deg]]``.
-
-         Ex : gengraph ''tree_fibo'' 10 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_fibo'' 10 -undirected -check deg
-
-         Une invocation ``''tree_fibo'' $n`` est équivalente à
-         l'invocation suivante de ''calls_tree'' :
-
-         !!! ''calls_tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f $n .
-
-....  ''tree_part n k''
-
-         Arbre des appels pour la fonction récursive calculant le nombre
-         p(n,k) de partitions de l'entier n>0 en 0<k≤n parts. Il est
-         défini par la récurrence p(n,k) = 1 si k=1, p(n,k) = p(n-1,k-1)
-         si n<2k, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon. L'arbre est
-         orienté et le nombre de feuilles vaut précisément p(n,k), ce
-         qui donne un moyen de le calculer en comptant les feuilles avec
-         ``[[-undirected]] [[-check deg]]``.
-
-         Ex : gengraph ''tree_part'' 22 6 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_part'' 22 6 -undirected -check deg
-
-         Il existe deux variantes (``[[-variant]] 1`` et ``-variant
-         2``), calculant également p(n,k), avec des récurrences
-         légèrement différentes.
-
-         • Pour ``-variant 1`` elle est : p(n,k) = 0 si n<k, p(n,k) =
-           1 si k=1 ou k=n, et p(n,k) = p(n-1,k-1) + p(n-k,k)
-           sinon. Dans ce cas l'arbre est binaire complet (chaque
-           sommet a 0 ou 2 fils), mais le nombre de feuilles n'est
-           plus p(n,k), il est plus grand. De plus il a plus de
-           sommets que la variante par défaut (``-variant 0``).
-
-         • Pour ``-variant 2`` elle est : p(n,k) = 1 si k=1 ou k=n,
-           p(n,k) = p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) +
-           p(n-k,k) sinon. Elle est très proche de ``-variant 0`` avec
-           un nombre de feuilles égal à p(n,k) et un arbre qui est
-           binaire mais pas complet. Cette variante possède moins de
-           sommets ayant 1 fils que ``-variant 0``, et donc encore
-           moins de sommets que ``-variant 1``.
-
-         Les invocations des trois variantes sont équivalentes aux
-         invocations suivantes de ''calls_tree'' :
-
-         !!! ''calls_tree'' "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
-               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
-             ''calls_tree'' "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1;
-               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
-             ''calls_tree'' "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
-               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
-
-....  ''tree_binom n k (= calls_tree "…" binom n k .)''
-
-         Arbre des appels pour la fonction récursive calculant le
-         coefficient binomial binom(n,k) pour tous entiers n≥1 et
-         0≤k≤n. Il est défini par la récurrence binom(n,k) =
-         binom(n-1,k-1) + binom(n-1,k) si 0<k<n, et binom(n,k) = 1 si
-         k=0 ou k=n. L'arbre est un arbre binaire orienté et possède
-         binom(n,k) = n!/k!/(n-k)! feuilles, ce qui donne un moyen de
-         calculer ce nombre en comptant les feuilles avec
-         ``[[-undirected]] [[-check deg]]``.
-
-         Ex : gengraph ''tree_binom'' 5 2 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_binom'' 5 2 -undirected [[-format]] no -check deg
-
-         Une invocation ``''tree_binom'' $n $k`` est équivalente à
-         l'invocation suivante de ''calls_tree'' :
-
-         !!! ''calls_tree'' "binom(n, 0) = 1; binom(n, n) = 1;
-               binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom $n $k .
 
 ....  ''calls_tree <définition> f n_1 … n_k .''
 
@@ -5142,6 +5062,86 @@ GRAPHES
          où a est un réel minimisant |n-s(𝛼)| avec p(𝛼)=⌊exp(𝛼/t)⌋ et
          s(𝛼)=∑_{i=1}^{p(𝛼)} ⌊exp(𝛼)/i^t⌋. Ce sont les mêmes graphes
          que ceux générés par Brady-Cowen'06 ou ceux étudiés par Lu'01.
+
+....  ''tree_fibo n (= calls_tree "…" f n .)''
+
+         Arbre des appels pour la fonction récursive calculant le
+         (n+1)-ième nombre f(n) de la suite de Fibonacci pour tout
+         n≥0. Il est défini par la récurrence f(n) = n si n<2, f(n) =
+         f(n-1) + f(n-2). L'arbre est orienté et possède 2f(n+1)-1 ≃
+         1.789*1.618^n sommets. Le nombre de feuilles vaut précisément
+         f(n), ce qui donne un moyen de le calculer en comptant les
+         feuilles avec ``[[-undirected]] [[-check deg]]``.
+
+         Ex : gengraph ''tree_fibo'' 10 [[-label]] 1 [[-dot filter]] dot [[-visu]]
+              gengraph ''tree_fibo'' 10 -undirected -check deg
+
+         Une invocation ``''tree_fibo'' $n`` est équivalente à
+         l'invocation suivante de ''calls_tree'' :
+
+         !!! ''calls_tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f $n .
+
+....  ''tree_part n k''
+
+         Arbre des appels pour la fonction récursive calculant le nombre
+         p(n,k) de partitions de l'entier n>0 en 0<k≤n parts. Il est
+         défini par la récurrence p(n,k) = 1 si k=1, p(n,k) = p(n-1,k-1)
+         si n<2k, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon. L'arbre est
+         orienté et le nombre de feuilles vaut précisément p(n,k), ce
+         qui donne un moyen de le calculer en comptant les feuilles avec
+         ``[[-undirected]] [[-check deg]]``.
+
+         Ex : gengraph ''tree_part'' 22 6 [[-label]] 1 [[-dot filter]] dot [[-visu]]
+              gengraph ''tree_part'' 22 6 -undirected -check deg
+
+         Il existe deux variantes (``[[-variant]] 1`` et ``-variant
+         2``), calculant également p(n,k), avec des récurrences
+         légèrement différentes.
+
+         • Pour ``-variant 1`` elle est : p(n,k) = 0 si n<k, p(n,k) =
+           1 si k=1 ou k=n, et p(n,k) = p(n-1,k-1) + p(n-k,k)
+           sinon. Dans ce cas l'arbre est binaire complet (chaque
+           sommet a 0 ou 2 fils), mais le nombre de feuilles n'est
+           plus p(n,k), il est plus grand. De plus il a plus de
+           sommets que la variante par défaut (``-variant 0``).
+
+         • Pour ``-variant 2`` elle est : p(n,k) = 1 si k=1 ou k=n,
+           p(n,k) = p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) +
+           p(n-k,k) sinon. Elle est très proche de ``-variant 0`` avec
+           un nombre de feuilles égal à p(n,k) et un arbre qui est
+           binaire mais pas complet. Cette variante possède moins de
+           sommets ayant 1 fils que ``-variant 0``, et donc encore
+           moins de sommets que ``-variant 1``.
+
+         Les invocations des trois variantes ``''tree_part'' $n $k`` sont
+         équivalentes aux invocations suivantes de ''calls_tree'' :
+
+         !!! ''calls_tree'' "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
+               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
+             ''calls_tree'' "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1;
+               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
+             ''calls_tree'' "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
+               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
+
+....  ''tree_binom n k (= calls_tree "…" binom n k .)''
+
+         Arbre des appels pour la fonction récursive calculant le
+         coefficient binomial binom(n,k) pour tous entiers n≥1 et
+         0≤k≤n. Il est défini par la récurrence binom(n,k) =
+         binom(n-1,k-1) + binom(n-1,k) si 0<k<n, et binom(n,k) = 1 si
+         k=0 ou k=n. L'arbre est un arbre binaire orienté et possède
+         binom(n,k) = n!/k!/(n-k)! feuilles, ce qui donne un moyen de
+         calculer ce nombre en comptant les feuilles avec
+         ``[[-undirected]] [[-check deg]]``.
+
+         Ex : gengraph ''tree_binom'' 5 2 [[-label]] 1 [[-dot filter]] dot [[-visu]]
+              gengraph ''tree_binom'' 5 2 -undirected [[-format]] no -check deg
+
+         Une invocation ``''tree_binom'' $n $k`` est équivalente à
+         l'invocation suivante de ''calls_tree'' :
+
+         !!! ''calls_tree'' "binom(n, 0) = 1; binom(n, n) = 1;
+               binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom $n $k .
 
 ....  ''syracuse n (= collatz n 1 0 3 1 .)''
 

@@ -687,6 +687,6 @@ HISTORIQUE
         [[``-label``]].
       • Remplacement de ``[[-format]] latex-tkzgraph`` par ``-format
         tikz``, et de ``-dot scale`` par [[``-view scale``]].
-      • Redéfinition de [[``-xy mesh``]]
-      • Nouvelles options : [[``-xy meshw``]], [[``-xy meshh``]],
-        [[``-xy tree``]]
+      • Redéfinition de [[``-xy mesh``]].
+      • Nouvelles options : [[``-xy meshx``]], [[``-xy meshy``]],
+        [[``-xy tree``]].
