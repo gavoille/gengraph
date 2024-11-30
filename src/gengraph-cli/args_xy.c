@@ -77,7 +77,7 @@ void ParseXYArgs(query * Q)
     - ... = instructions supplémentaires
   */
   #define XY_CONFIG(name, type, params, ...) \
-    CASE_ARG(#name) { \
+    else if (ARG_EQ(#name)) { \
       XYConfig conf = { \
         (int[1]){ type }[0], \
         lit_array_len(Param, { va_args(params) }), (Param[]){ va_args(params) }, \
@@ -161,7 +161,7 @@ void ParseXYArgs(query * Q)
   XY_CONFIG(convex, XY_CONVEX, ())
   XY_CONFIG(convex2, XY_CONVEX2, ())
   XY_CONFIG(unique, , (), { Q->xy->unique = true; })
-  CASE_ARG("tree") {
+  else if (ARG_EQ("tree")) {
     if (QSTACK.cur < 2) {
       FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 2, QSTACK.cur);
     }
@@ -175,7 +175,7 @@ void ParseXYArgs(query * Q)
     free_graph(Q->xy->G);
     Q->xy->G = G;
   }
-  CASE_ARG("none") {
+  else if (ARG_EQ("none")) {
     free(Q->xy), Q->xy = NULL;
   }
 
