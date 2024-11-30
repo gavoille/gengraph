@@ -1,24 +1,25 @@
-BINDIR := _build
+BUILD := _build
+BINDIR := $(BUILD)
 SRC := $(shell find src -name '*.c' | sort)
 SRCSUBDIRS := $(shell cd src/ && find * -type d)
 CLIH_SRC := $(wildcard src/clih/*.c)
 MANUAL := MANUAL.txt CHANGELOG.txt
-DEPFILES := $(SRC:src/%.c=_build/obj/deps/%.dep)
+DEPFILES := $(SRC:src/%.c=$(BUILD)/obj/deps/%.dep)
 
-DEPPROG := _build/tools/dependencies
-LIB := _build/lib/libpcg_random.a _build/lib/handymacros.o
+DEPPROG := $(BUILD)/tools/dependencies
+LIB := $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
 CWARNINGS := -Wall -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-unused-local-typedefs
 CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/pcg-random/include -I lib/handymacros
-DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '_build/obj/deps/$(1).dep'
-LDLIBS := -L _build/lib -lpcg_random _build/lib/handymacros.o -lm `$(DEPPROG) --libs`
+DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
+LDLIBS := -L $(BUILD)/lib -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
 
 ifeq (,$(filter debug test,$(MAKECMDGOALS)))
-	OBJDIR := _build/obj/release
+	OBJDIR := $(BUILD)/obj/release
 	CPPFLAGS += -D NDEBUG
 	CFLAGS += -O2
 else
-	BINDIR := _build/debug
-	OBJDIR := _build/obj/debug
+	BINDIR := $(BUILD)/debug
+	OBJDIR := $(BUILD)/obj/debug
 	CFLAGS += -Og -g
 endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
@@ -27,10 +28,10 @@ CLIH_OBJ := $(CLIH_SRC:src/%.c=$(OBJDIR)/%.o)
 TESTSRC := $(wildcard test/*/*.c)
 TESTSUBDIRS := $(shell cd test/ && find * -type d)
 TESTCOMMONSRC := $(wildcard test/*.c)
-TESTDEPFILES := $(TESTCOMMONSRC:test/%.c=_build/test/%.dep)
-TESTOBJ := $(TESTCOMMONSRC:test/%.c=_build/test/%.o)
-TESTEXE := $(TESTSRC:test/%.c=_build/test/%)
-TESTDEPFLAGS = -MT '_build/test/$(1).o' -MMD -MP -MF '_build/test/$(1).dep'
+TESTDEPFILES := $(TESTCOMMONSRC:test/%.c=$(BUILD)/test/%.dep)
+TESTOBJ := $(TESTCOMMONSRC:test/%.c=$(BUILD)/test/%.o)
+TESTEXE := $(TESTSRC:test/%.c=$(BUILD)/test/%)
+TESTDEPFLAGS = -MT '$(BUILD)/test/$(1).o' -MMD -MP -MF '$(BUILD)/test/$(1).dep'
 
 CHROME=chromium
 
@@ -53,18 +54,18 @@ shEsc = $(1)='$(subst ','\'',$($(1)))'
 
 .SILENT:
 
-all: release doc-html _build/tools/clih/bash-completion
+all: release doc-html $(BUILD)/tools/clih/bash-completion
 
 release debug: bin
 bin: $(BINDIR)/gengraph $(MANUAL:%=$(BINDIR)/%)
 
 doc: doc-html doc-pdf
-doc-html: _build/gengraph.html
-doc-pdf: _build/gengraph.pdf
+doc-html: $(BUILD)/gengraph.html
+doc-pdf: $(BUILD)/gengraph.pdf
 
 clean:
-	echo 'Removing directory _build/...'
-	$(RM) -r _build
+	echo 'Removing directory $(BUILD)/...'
+	$(RM) -r $(BUILD)
 
 test: $(TESTEXE)
 
@@ -72,22 +73,22 @@ merge: gengraph.c
 gengraph.c: $(SRC) $(shell find src/ -name '*.h') $(MANUAL)
 	./gengraph merge
 
-split: _build/tools/gengraph_c-split
+split: $(BUILD)/tools/gengraph_c-split
 	./$<
-split-all: _build/tools/gengraph_c-compile split
+split-all: $(BUILD)/tools/gengraph_c-compile split
 	./$< $(MAKE) -$(MAKEFLAGS) CC='$(CC) -fdiagnostics-color'
-split-debug: _build/tools/gengraph_c-compile split
+split-debug: $(BUILD)/tools/gengraph_c-compile split
 	./$< $(MAKE) -$(MAKEFLAGS) debug CC='$(CC) -fdiagnostics-color'
 
 $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
 	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
 
-_build/lib/libpcg_random.a: | _build/lib/
+$(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling $@..."
 	cd lib/pcg-random/src; $(MAKE) -$(MAKEFLAGS); cd ../../..
-	mv lib/pcg-random/src/libpcg_random.a _build/lib/
-_build/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | _build/lib/
+	mv lib/pcg-random/src/libpcg_random.a $(BUILD)/lib/
+$(BUILD)/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | $(BUILD)/lib/
 	echo "Compiling HandyMacros..."
 	$(COMPILE.c) $< -o $@
 
@@ -95,37 +96,37 @@ $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo 'Copying $<...'
 	cp -f $< $@
 
-_build/gengraph.html: _build/tools/clih/generate-html-manual tools/clih/manual-template.html $(MANUAL) | _build/
+$(BUILD)/gengraph.html: $(BUILD)/tools/clih/generate-html-manual tools/clih/manual-template.html $(MANUAL) | $(BUILD)/
 	echo 'Generating $@...'
 	./$^ > $@
 
-_build/gengraph_base.pdf: _build/gengraph.html
+$(BUILD)/gengraph_base.pdf: $(BUILD)/gengraph.html
 	echo 'Generating $@ from $<...'
 	$(CHROME) --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=$@ $< 2> /dev/null || \
 		echo '>> Failed. Is Chromium installed?'
-_build/gengraph.pdf: _build/gengraph_base.pdf
+$(BUILD)/gengraph.pdf: $(BUILD)/gengraph_base.pdf
 	echo 'Compressing $< into $@...'
 	title=`head -1 MANUAL.txt` && title=$${title%% [–(]*}
 	gs -q -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -sOutputFile=$@ -c "[ /Title ($$title) /DOCINFO pdfmark" -f $<
 
 $(DEPPROG): CFLAGS := -std=gnu11 -O2 -Wall
 $(DEPPROG): LDLIBS :=
-_build/tools/gengraph_c-%: $(DEPPROG) $(LIB)
-_build/tools/clih/%: tools/clih/%.c $(CLIH_OBJ) $(DEPPROG) $(LIB) | _build/tools/clih/
+$(BUILD)/tools/gengraph_c-%: $(DEPPROG) $(LIB)
+$(BUILD)/tools/clih/%: tools/clih/%.c $(CLIH_OBJ) $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(CLIH_OBJ) $(LDLIBS) -o $@'
 	$(LINK.c) $< $(CLIH_OBJ) $(LDLIBS) -o $@
-_build/tools/%: tools/%.c | _build/tools/
+$(BUILD)/tools/%: tools/%.c | $(BUILD)/tools/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
 	$(LINK.c) $< $(LDLIBS) -o $@
 
-_build/test/%: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | _build/test/
+$(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | $(BUILD)/test/
 	echo 'Compiling $<...'
 	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@
 	$@
 
-$(BINDIR)/ _build/lib/ _build/tools/ _build/tools/clih/ $(OBJDIR)/ _build/obj/deps/ \
-		$(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/) \
-		_build/test/ $(TESTSUBDIRS:%=_build/test/%/):
+$(BINDIR)/ $(BUILD)/lib/ $(BUILD)/tools/ $(BUILD)/tools/clih/ $(OBJDIR)/ $(BUILD)/obj/deps/ \
+		$(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=$(BUILD)/obj/deps/%/) \
+		$(BUILD)/test/ $(TESTSUBDIRS:%=$(BUILD)/test/%/):
 	echo 'Creating directory $@...'
 	mkdir -p $@
 
@@ -134,7 +135,7 @@ include $(wildcard $(DEPFILES) $(TESTDEPFILES))
 .SECONDEXPANSION:
 
 $(OBJDIR)/obj-start: | $(OBJDIR)/
-	mkdir -p $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=_build/obj/deps/%/)
+	mkdir -p $(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=$(BUILD)/obj/deps/%/)
 	echo 'Compilation command is: $(COMPILE.c) -o $(OBJDIR)/**.o '$(call DEPFLAGS,**)' src/**.c'
 	touch $@
 .INTERMEDIATE: $(OBJDIR)/obj-start
@@ -143,12 +144,12 @@ $(OBJDIR)/%.o: src/%.c $(DEPPROG) | $(OBJDIR)/obj-start
 	echo 'Compiling $<...'
 	$(COMPILE.c) $(OUTPUT_OPTION) $(call DEPFLAGS,$*) $<
 
-_build/test/test-start: | _build/test/
-	mkdir -p $(TESTSUBDIRS:%=_build/test/%/)
+$(BUILD)/test/test-start: | $(BUILD)/test/
+	mkdir -p $(TESTSUBDIRS:%=$(BUILD)/test/%/)
 	touch $@
-.INTERMEDIATE: _build/test/test-start
+.INTERMEDIATE: $(BUILD)/test/test-start
 
-_build/test/%.o: test/%.c $(DEPPROG) | _build/test/test-start
+$(BUILD)/test/%.o: test/%.c $(DEPPROG) | $(BUILD)/test/test-start
 	echo 'Compiling $<...'
 	$(COMPILE.c) $(OUTPUT_OPTION) $(call TESTDEPFLAGS,$*) $<
 
@@ -181,12 +182,12 @@ install: all
 			fi
 		fi
 	fi
-	docFiles="_build/gengraph.html README.md LICENSE.md `echo README.*.md LICENSE.*.md`"
+	docFiles="$(BUILD)/gengraph.html README.md LICENSE.md `echo README.*.md LICENSE.*.md`"
 	echo "Installation configuration:"
 	[ "$$DESTDIR" ] && echo "   Actual root: $$DESTDIR" && DESTDIR="$$DESTDIR"/
-	echo "   _build/gengraph --> $$binpath"
+	echo "   $(BUILD)/gengraph --> $$binpath"
 	echo "   Data ($(MANUAL)) --> $$ourdatadir"
-	echo "   Documentation (_build/gengraph.html README.*.md LICENSE.*.md) --> $$docdir"
+	echo "   Documentation ($(BUILD)/gengraph.html README.*.md LICENSE.*.md) --> $$docdir"
 	echo "   Completion: $(if $(filter bash,$(completion)),Bash ($$datarootdir/bash-completion),none)"
 	echo "   Use relative paths from program (portable install): $(if $(portable_install),yes,no)"
 	if confirm "Proceed?"; then
@@ -208,7 +209,7 @@ install: all
 		if [ "$(if $(filter bash,$(completion)),yes)" ]; then
 			folder="$$DESTDIR$$datarootdir/bash-completion"
 			mkdir -p "$$folder/completions" "$$folder/helpers"
-			cp _build/tools/clih/bash-completion "$$folder/helpers/gengraph"
+			cp $(BUILD)/tools/clih/bash-completion "$$folder/helpers/gengraph"
 			cp tools/clih/bash-completion.sh "$$folder/completions/gengraph"
 			echo >> "$$folder/completions/gengraph" "_GENGRAPH_COMPLETE_HELPER='$$datarootdir/bash-completion/helpers/gengraph'"
 			echo >> "$$folder/completions/gengraph" "_GENGRAPH_MANUAL='$$ourdatadir/MANUAL.txt'"
