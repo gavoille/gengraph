@@ -678,7 +678,7 @@ HISTORIQUE
       • Correction d'un bug : le positionnement des sommets de ''rlt''
         était erroné (depuis la [[v6.0]]).
       • Nouveaux graphes : ''null (= empty 0)'', ''calls_tree'',
-        ''king p q''
+        ''king p q''.
       • Nouvelle opération : [[``-op iso``]].
       • Suppression du cas non planaire pour ''gabriel'' (points
         co-cycliques et diamétralement opposés créant des cliques).
@@ -688,6 +688,6 @@ HISTORIQUE
         [[``-label``]].
       • Remplacement de ``[[-format]] latex-tkzgraph`` par ``-format
         tikz``, et de ``-dot scale`` par [[``-view scale``]].
-      • Redéfinition de [[``-xy mesh``]]
+      • Redéfinition de [[``-xy mesh``]].
       • Nouvelles options : [[``-xy meshx``]], [[``-xy meshy``]],
-        [[``-xy tree``]]
+        [[``-xy tree``]].
