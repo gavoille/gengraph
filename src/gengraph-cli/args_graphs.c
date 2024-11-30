@@ -245,7 +245,7 @@ query * ParseGraphArgs(void)
     du nom de la fonction d'adjacence) doit être entourée de parenthèses.
   */
   #define GRAPH_CONFIG(names, adjFct, confFields, ...) \
-    CASE_ARG_IN(va_args(names)) { \
+    else if (ARG_IN(va_args(names))) { \
       Q = PutGraphConfig(adjFct, va_args(confFields)); \
       __VA_ARGS__ \
     }

@@ -13,15 +13,15 @@ static void ParseArgs_Option(void)
 /* Exécute une option à partir de ARGS.argv[ARGS.argi]. */
 {
   if (ParseMiscOptions() || ParseOutputSettingsOptions()) {
-  } CASE_ARG("-test") {
+  } else if (ARG_EQ("-test")) {
     ParseTestArgs();
   } else if (ParseGroupOptions() || ParseOutputGroupOptions()) {
   } else { // options qui requièrent un graphe sur la pile
     bool hasGraph = QSTACK.cur >= 1; // sans graphe, on peut quand même afficher l'aide
     if (ParseQueryMiscOptions(QSTACK.stack[QSTACK.cur])) {
-    } CASE_ARG("-xy") {
+    } else if (ARG_EQ("-xy")) {
       ParseXYArgs(QSTACK.stack[QSTACK.cur]);
-    } CASE_ARG("-check") {
+    } else if (ARG_EQ("-check")) {
       ParseCheckArgs();
       if (hasGraph) {
         if (CHECK.mode != CHECK_NONE) Check(QSTACK.stack[QSTACK.cur]);
