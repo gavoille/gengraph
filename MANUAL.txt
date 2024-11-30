@@ -2973,42 +2973,43 @@ GRAPHES
 
          Random Lattice Triangulation. Il s'agit d'un graphe planaire
          aléatoire construit à partir d'une triangulation de points
-         situés sur la grille p × q, soit p colonnes de q
-         lignes. Toutes les faces, sauf celle extérieure, sont des
-         triangles. Il possède pq sommets et (2p-1)(2q-1)-pq arêtes,
-         dont les 2(p+q-2) arêtes qui définissent le bord de la
-         grille, les autres étant à l'intérieur. Le paramètre d
-         contrôle la longueur maximum des arêtes suivant la norme
-         Lmax. Donc seuls les paires de points à distance Lmax <= d ne
-         peuvent être connectés.  Par exemple, si d=1, les arêtes
-         seront soit celles de la grille (verticales ou horizontales)
-         ou diagonales de chaque case. Si d<0, alors l'effet est
-         similaire à d=+∞, les arêtes entre toutes paires de points
-         étant possible. Si d=0, on obtient un stable. Si p=1 ou q=1
-         (et d≠0), on obtient un chemin.
+         situés sur la grille ``p`` × ``q``, soit ``p`` colonnes de
+         ``q`` lignes. Toutes les faces, sauf celle extérieure, sont des
+         triangles. Il possède ``pq`` sommets et
+         (2``p``-1)(2``q``-1)-``pq`` arêtes, dont les 2(``p``+``q``-2)
+         arêtes qui définissent le bord de la grille, les autres étant à
+         l'intérieur. Le paramètre ``d`` contrôle la longueur maximum
+         des arêtes suivant la norme Lmax (voir [[``-norm``]]). Donc
+         seules les paires de points à distance Lmax <= ``d`` peuvent
+         être connectées. Par exemple, si ``d``=1, les arêtes seront
+         soit celles de la grille (verticales ou horizontales) ou
+         diagonales de chaque case. Si ``d``<0, alors l'effet est
+         similaire à ``d``=+∞, les arêtes entre toutes paires de points
+         étant possibles. Si ``d``=0, on obtient un ''stable''. Si
+         ``p``=1 ou ``q``=1 (et ``d``≠0), on obtient un chemin.
 
          Ex : gengraph ''rlt'' 14 8 2 [[-view scale]] 0.1 [[-visu]]
 
          Il est difficile de générer de telles grilles aléatoirement
-         uniformément. Il faut pour cela utiliser une technique de
-         flips avec une chaîne de Markov dont le mixing time n'est pas
-         connu. Il est cependant bien connu que le milieu de chaque
-         arête e d'une triangulation quelconque T de points de la
-         grille a pour coordonnées (i+1/2,j) ou (i+1/2,j+1/2) où i,j
-         sont des entiers. Et inversement, chaque point « milieu » des
-         cases de la grille est toujours coupé par exactement une
-         arête de T. Il est aussi connu que si l'on parcourt les
-         points milieux de la grille de bas en haut et de gauche à
-         droite, alors il n'y a au plus que deux choix possibles pour
-         l'arête ayant ce milieu. Malheureusement, suivre ce parcours
-         et choisir aléatoirement l'une ou l'autre de ces arêtes ne
-         donne pas une distribution aléatoire uniforme.
+         uniformément. Il faut pour cela utiliser une technique de flips
+         avec une chaîne de Markov dont le mixing time n'est pas connu.
+         Il est cependant bien connu que le milieu de chaque arête e
+         d'une triangulation quelconque T de points de la grille a pour
+         coordonnées (i+1/2,j) ou (i+1/2,j+1/2) où i,j sont des entiers.
+         Et inversement, chaque point « milieu » des cases de la grille
+         est toujours coupé par exactement une arête de T. Il est aussi
+         connu que si l'on parcourt les points milieux de la grille de
+         bas en haut et de gauche à droite, alors il n'y a au plus que
+         deux choix possibles pour l'arête ayant ce milieu.
+         Malheureusement, suivre ce parcours et choisir aléatoirement
+         l'une ou l'autre de ces arêtes ne donne pas une distribution
+         aléatoire uniforme.
 
          La construction simplifiée utilisée ici est la suivante :
 
          Tant qu'il reste au moins un point milieu faire :
-         #. Choisir uniformément un point milieu M parmi les points milieu
-            restants
+         #. Choisir uniformément un point milieu M parmi les points
+            milieux restants
          #. Déterminer la liste L des arêtes possibles ayant pour milieu
             M (respectant la planarité et le critère de longueur)
          #. Choisir uniformément une arête de L et l'ajouter au graphe
@@ -5063,8 +5064,8 @@ GRAPHES
          proportionnelle à 1/i^t. Plus précisément, la distribution est
          la suivante :
 
-          • d_1=1, n_1=⌊exp(𝛼)⌋ + n-s(𝛼)
-          • d_i=i, n_i=⌊exp(𝛼)/i^t⌋ pour 2≤i≤p(𝛼)
+         • d_1=1, n_1=⌊exp(𝛼)⌋ + n-s(𝛼)
+         • d_i=i, n_i=⌊exp(𝛼)/i^t⌋ pour 2≤i≤p(𝛼)
 
          où a est un réel minimisant |n-s(𝛼)| avec p(𝛼)=⌊exp(𝛼/t)⌋ et
          s(𝛼)=∑_{i=1}^{p(𝛼)} ⌊exp(𝛼)/i^t⌋. Ce sont les mêmes graphes
