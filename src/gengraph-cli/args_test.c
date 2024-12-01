@@ -167,7 +167,7 @@ void ParseTestArgs(void)
     PutTestConfig((TestConfig){ &qtest_##test, __VA_ARGS__ })
 
   #define TEST_CONFIG(name, fct, confFields, ...) \
-    else if (ARG_EQ(name)) { \
+    CASE_ARG(name) { \
       PUT_TEST_CONFIG(fct, va_args(confFields)); \
       qtest_t * test = &SETT.tests[SETT.curTest]; (void)test; \
       __VA_ARGS__ \
@@ -178,7 +178,7 @@ void ParseTestArgs(void)
 
   if (false);
 
-  else if (ARG_EQ("true")) { // erreur si on utilise TEST_CONFIG() : « true » se transforme en « 1 » !
+  CASE_ARG("true") { // erreur si on utilise TEST_CONFIG() : « true » se transforme en « 1 » !
     PutTestConfig((TestConfig){ &qtest_true });
   }
   TEST_CONFIG("not", not, (PARAMS_TESTS, 1))
@@ -220,7 +220,7 @@ void ParseTestArgs(void)
   TEST_CONFIG("forest", forest, (PARAMS_INTSEL))
   TEST_CONFIG("is-forest", forest, (PARAMS_INTSEL_CONST, .sel = "t"))
   TEST_CONFIG("is-tree", forest, (PARAMS_INTSEL_CONST, .sel = "1"))
-  else if (ARG_EQ("cycle")) {
+  CASE_ARG("cycle") {
     PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "t");
     PUT_TEST_CONFIG(not, PARAMS_TESTS, 1);
     SETT.tests[SETT.curTest].name = ""; // pour que "cycle" ne soit affiché qu'une fois

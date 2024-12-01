@@ -129,7 +129,7 @@ void ParseCheckArgs(void)
   CheckHelp(1);
 
   #define CHECK_CONFIG(names, mode, confFields, ...) \
-    else if (ARG_IN(va_args(names))) { \
+    CASE_ARG_IN(va_args(names)) { \
       PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }); \
       __VA_ARGS__ \
     }

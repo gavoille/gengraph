@@ -7,16 +7,17 @@
 
 
 // Teste le paramètre actuel sur une ou plusieurs chaines de caractères
-#define ARG_EQ(str) (strcmp(ARGS.cur, str) == 0)
-#define ARG_IN(...) \
-  ((ARGS.caseI = index_of_str(ARGS.cur, { __VA_ARGS__ })) >= 0)
+#define CASE_ARG(str) \
+  else if (strcmp(ARGS.cur, str) == 0)
+#define CASE_ARG_IN(...) \
+  else if ((ARGS.caseI = index_of_str(ARGS.cur, { __VA_ARGS__ })) >= 0)
 
 
 typedef struct {
   int argc; // accès global à argc et argv
   cstring const * argv;
   cstring cur; // argument en cours (raccourci pour argv[argi])
-  int argi, caseI; // indices de l'argument en cours et du cas trouvé avec ARG_IN()
+  int argi, caseI; // indices de l'argument en cours et du cas trouvé avec CASE_ARG_IN()
 
   int stackLen, stack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
 

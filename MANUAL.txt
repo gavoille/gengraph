@@ -2973,43 +2973,42 @@ GRAPHES
 
          Random Lattice Triangulation. Il s'agit d'un graphe planaire
          aléatoire construit à partir d'une triangulation de points
-         situés sur la grille ``p`` × ``q``, soit ``p`` colonnes de
-         ``q`` lignes. Toutes les faces, sauf celle extérieure, sont des
-         triangles. Il possède ``pq`` sommets et
-         (2``p``-1)(2``q``-1)-``pq`` arêtes, dont les 2(``p``+``q``-2)
-         arêtes qui définissent le bord de la grille, les autres étant à
-         l'intérieur. Le paramètre ``d`` contrôle la longueur maximum
-         des arêtes suivant la norme Lmax (voir [[``-norm``]]). Donc
-         seules les paires de points à distance Lmax <= ``d`` peuvent
-         être connectées. Par exemple, si ``d``=1, les arêtes seront
-         soit celles de la grille (verticales ou horizontales) ou
-         diagonales de chaque case. Si ``d``<0, alors l'effet est
-         similaire à ``d``=+∞, les arêtes entre toutes paires de points
-         étant possibles. Si ``d``=0, on obtient un ''stable''. Si
-         ``p``=1 ou ``q``=1 (et ``d``≠0), on obtient un chemin.
+         situés sur la grille p × q, soit p colonnes de q
+         lignes. Toutes les faces, sauf celle extérieure, sont des
+         triangles. Il possède pq sommets et (2p-1)(2q-1)-pq arêtes,
+         dont les 2(p+q-2) arêtes qui définissent le bord de la
+         grille, les autres étant à l'intérieur. Le paramètre d
+         contrôle la longueur maximum des arêtes suivant la norme
+         Lmax. Donc seuls les paires de points à distance Lmax <= d ne
+         peuvent être connectés.  Par exemple, si d=1, les arêtes
+         seront soit celles de la grille (verticales ou horizontales)
+         ou diagonales de chaque case. Si d<0, alors l'effet est
+         similaire à d=+∞, les arêtes entre toutes paires de points
+         étant possible. Si d=0, on obtient un stable. Si p=1 ou q=1
+         (et d≠0), on obtient un chemin.
 
          Ex : gengraph ''rlt'' 14 8 2 [[-view scale]] 0.1 [[-visu]]
 
          Il est difficile de générer de telles grilles aléatoirement
-         uniformément. Il faut pour cela utiliser une technique de flips
-         avec une chaîne de Markov dont le mixing time n'est pas connu.
-         Il est cependant bien connu que le milieu de chaque arête e
-         d'une triangulation quelconque T de points de la grille a pour
-         coordonnées (i+1/2,j) ou (i+1/2,j+1/2) où i,j sont des entiers.
-         Et inversement, chaque point « milieu » des cases de la grille
-         est toujours coupé par exactement une arête de T. Il est aussi
-         connu que si l'on parcourt les points milieux de la grille de
-         bas en haut et de gauche à droite, alors il n'y a au plus que
-         deux choix possibles pour l'arête ayant ce milieu.
-         Malheureusement, suivre ce parcours et choisir aléatoirement
-         l'une ou l'autre de ces arêtes ne donne pas une distribution
-         aléatoire uniforme.
+         uniformément. Il faut pour cela utiliser une technique de
+         flips avec une chaîne de Markov dont le mixing time n'est pas
+         connu. Il est cependant bien connu que le milieu de chaque
+         arête e d'une triangulation quelconque T de points de la
+         grille a pour coordonnées (i+1/2,j) ou (i+1/2,j+1/2) où i,j
+         sont des entiers. Et inversement, chaque point « milieu » des
+         cases de la grille est toujours coupé par exactement une
+         arête de T. Il est aussi connu que si l'on parcourt les
+         points milieux de la grille de bas en haut et de gauche à
+         droite, alors il n'y a au plus que deux choix possibles pour
+         l'arête ayant ce milieu. Malheureusement, suivre ce parcours
+         et choisir aléatoirement l'une ou l'autre de ces arêtes ne
+         donne pas une distribution aléatoire uniforme.
 
          La construction simplifiée utilisée ici est la suivante :
 
          Tant qu'il reste au moins un point milieu faire :
-         #. Choisir uniformément un point milieu M parmi les points
-            milieux restants
+         #. Choisir uniformément un point milieu M parmi les points milieu
+            restants
          #. Déterminer la liste L des arêtes possibles ayant pour milieu
             M (respectant la planarité et le critère de longueur)
          #. Choisir uniformément une arête de L et l'ajouter au graphe
@@ -3223,14 +3222,15 @@ GRAPHES
          s'intersectant sur 1-p sommets. Si n_1 ou n_2 est négatif, alors
          on aura un cycle plutôt qu'une clique.
 
-....  ''chess p q x y''
+....  ''chess p q u v''
 
-         Graphe composé de p × q sommets représentant les cases d'un
-         échiquier p × q (p colonnes de q lignes), deux cases étant
-         connectées s'il existe un déplacement d'une case vers l'autre
-         avec un saut de x cases selon un axe et y selon un autre. Le
-         « knight graph » classique est donc un ''chess 8 8 1 2'', et
-         ''chess n 2 1 0'' correspond à ''ladder n''.
+         Graphe géométrique composé de pq sommets représentant les
+         cases d'un échiquier p×q (p colonnes de q lignes), deux cases
+         étant connectées s'il existe un déplacement d'une case vers
+         l'autre avec un saut de u cases selon un des axes et v selon
+         l'autre. Le « knight graph » classique est donc un ''chess 8
+         8 1 2'' (voir ''knight 8 8''), ''chess n 2 0 1'' correspond à
+         ''ladder n'', et ''chess p q 0 1'' correspond à ''mesh p q''.
 
 ....  ''sat n m k''
 
@@ -3258,6 +3258,86 @@ GRAPHES
          une des variables parmi x_1,…,x_n,¬(x_1),…,¬(x_n). Ainsi
          chaque sommet d'une clique possède exactement un voisin (choisi
          aléatoirement uniforme) parmi les 2n extrémités d'arêtes.
+
+....  ''tree_fibo n (= calls_tree "…" f n .)''
+
+         Arbre des appels pour la fonction récursive calculant le
+         (n+1)-ième nombre f(n) de la suite de Fibonacci pour tout
+         n≥0. Il est défini par la récurrence f(n) = n si n<2, f(n) =
+         f(n-1) + f(n-2). L'arbre est orienté et possède 2f(n+1)-1 ≃
+         1.789*1.618^n sommets. Le nombre de feuilles vaut précisément
+         f(n), ce qui donne un moyen de le calculer en comptant les
+         feuilles avec ``[[-undirected]] [[-check deg]]``.
+
+         Ex : gengraph ''tree_fibo'' 10 [[-label]] 1 [[-dot filter]] dot [[-visu]]
+              gengraph ''tree_fibo'' 10 -undirected -check deg
+
+         Une invocation ``''tree_fibo'' $n`` est équivalente à
+         l'invocation suivante de ''calls_tree'' :
+
+         !!! ''calls_tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f $n .
+
+....  ''tree_part n k''
+
+         Arbre des appels pour la fonction récursive calculant le nombre
+         p(n,k) de partitions de l'entier n>0 en 0<k≤n parts. Il est
+         défini par la récurrence p(n,k) = 1 si k=1, p(n,k) = p(n-1,k-1)
+         si n<2k, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon. L'arbre est
+         orienté et le nombre de feuilles vaut précisément p(n,k), ce
+         qui donne un moyen de le calculer en comptant les feuilles avec
+         ``[[-undirected]] [[-check deg]]``.
+
+         Ex : gengraph ''tree_part'' 22 6 [[-label]] 1 [[-dot filter]] dot [[-visu]]
+              gengraph ''tree_part'' 22 6 -undirected -check deg
+
+         Il existe deux variantes (``[[-variant]] 1`` et ``-variant
+         2``), calculant également p(n,k), avec des récurrences
+         légèrement différentes.
+
+         • Pour ``-variant 1`` elle est : p(n,k) = 0 si n<k, p(n,k) =
+           1 si k=1 ou k=n, et p(n,k) = p(n-1,k-1) + p(n-k,k)
+           sinon. Dans ce cas l'arbre est binaire complet (chaque
+           sommet a 0 ou 2 fils), mais le nombre de feuilles n'est
+           plus p(n,k), il est plus grand. De plus il a plus de
+           sommets que la variante par défaut (``-variant 0``).
+
+         • Pour ``-variant 2`` elle est : p(n,k) = 1 si k=1 ou k=n,
+           p(n,k) = p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) +
+           p(n-k,k) sinon. Elle est très proche de ``-variant 0`` avec
+           un nombre de feuilles égal à p(n,k) et un arbre qui est
+           binaire mais pas complet. Cette variante possède moins de
+           sommets ayant 1 fils que ``-variant 0``, et donc encore
+           moins de sommets que ``-variant 1``.
+
+         Les invocations des trois variantes sont équivalentes aux
+         invocations suivantes de ''calls_tree'' :
+
+         !!! ''calls_tree'' "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
+               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
+             ''calls_tree'' "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1;
+               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
+             ''calls_tree'' "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
+               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
+
+....  ''tree_binom n k (= calls_tree "…" binom n k .)''
+
+         Arbre des appels pour la fonction récursive calculant le
+         coefficient binomial binom(n,k) pour tous entiers n≥1 et
+         0≤k≤n. Il est défini par la récurrence binom(n,k) =
+         binom(n-1,k-1) + binom(n-1,k) si 0<k<n, et binom(n,k) = 1 si
+         k=0 ou k=n. L'arbre est un arbre binaire orienté et possède
+         binom(n,k) = n!/k!/(n-k)! feuilles, ce qui donne un moyen de
+         calculer ce nombre en comptant les feuilles avec
+         ``[[-undirected]] [[-check deg]]``.
+
+         Ex : gengraph ''tree_binom'' 5 2 [[-label]] 1 [[-dot filter]] dot [[-visu]]
+              gengraph ''tree_binom'' 5 2 -undirected [[-format]] no -check deg
+
+         Une invocation ``''tree_binom'' $n $k`` est équivalente à
+         l'invocation suivante de ''calls_tree'' :
+
+         !!! ''calls_tree'' "binom(n, 0) = 1; binom(n, n) = 1;
+               binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom $n $k .
 
 ....  ''calls_tree <définition> f n_1 … n_k .''
 
@@ -4647,12 +4727,13 @@ GRAPHES
 
 ....  ''cross (= banana 1 4)''
 
-         Cross Graph, arbre à six sommets en forme de croix chrétienne.
+         Cross Graph, arbre à six sommets en forme de croix
+         chrétienne.
 
 ....  ''knight p q (= chess p q 1 2)''
 
-         Graphe des déplacements possibles du chevalier dans un échiquier
-         p q.
+         Graphe des déplacements possibles du chevalier dans un
+         échiquier p q.
 
 ....  ''antelope p q (= chess p q 3 4)''
 
@@ -4662,9 +4743,9 @@ GRAPHES
 
 ....  ''camel p q (= chess p q 1 3)''
 
-         Graphe des déplacements possibles d'un chameau dans un échiquier
-         p q, un chameau étant une pièce hypothétique se déplaçant de 1
-         case selon un axe et 3 de selon l'autre.
+         Graphe des déplacements possibles d'un chameau dans un
+         échiquier p q, un chameau étant une pièce hypothétique se
+         déplaçant de 1 case selon un axe et 3 de selon l'autre.
 
 ....  ''giraffe p q (= chess p q 1 4)''
 
@@ -4674,9 +4755,14 @@ GRAPHES
 
 ....  ''zebra p q (= chess p q 2 3)''
 
-         Graphe des déplacements possibles d'un zèbre dans un échiquier p
-         q, un zèbre étant une pièce hypothétique se déplaçant de 2
-         cases selon un axe et de 3 selon l'autre.
+         Graphe des déplacements possibles d'un zèbre dans un
+         échiquier p q, un zèbre étant une pièce hypothétique se
+         déplaçant de 2 cases selon un axe et de 3 selon l'autre.
+
+....  ''king p q (= udg pq 1 -norm Lmax -xy meshx p)''
+
+         Graphe des déplacements possibles d'un roi dans un échiquier
+         p q. Il correspond à une grille p×q avec les diagonales.
 
 ....  ''petersen (= kneser 5 2 0)''
 
@@ -5057,92 +5143,12 @@ GRAPHES
          proportionnelle à 1/i^t. Plus précisément, la distribution est
          la suivante :
 
-         • d_1=1, n_1=⌊exp(𝛼)⌋ + n-s(𝛼)
-         • d_i=i, n_i=⌊exp(𝛼)/i^t⌋ pour 2≤i≤p(𝛼)
+          • d_1=1, n_1=⌊exp(𝛼)⌋ + n-s(𝛼)
+          • d_i=i, n_i=⌊exp(𝛼)/i^t⌋ pour 2≤i≤p(𝛼)
 
          où a est un réel minimisant |n-s(𝛼)| avec p(𝛼)=⌊exp(𝛼/t)⌋ et
          s(𝛼)=∑_{i=1}^{p(𝛼)} ⌊exp(𝛼)/i^t⌋. Ce sont les mêmes graphes
          que ceux générés par Brady-Cowen'06 ou ceux étudiés par Lu'01.
-
-....  ''tree_fibo n (= calls_tree "…" f n .)''
-
-         Arbre des appels pour la fonction récursive calculant le
-         (n+1)-ième nombre f(n) de la suite de Fibonacci pour tout
-         n≥0. Il est défini par la récurrence f(n) = n si n<2, f(n) =
-         f(n-1) + f(n-2). L'arbre est orienté et possède 2f(n+1)-1 ≃
-         1.789*1.618^n sommets. Le nombre de feuilles vaut précisément
-         f(n), ce qui donne un moyen de le calculer en comptant les
-         feuilles avec ``[[-undirected]] [[-check deg]]``.
-
-         Ex : gengraph ''tree_fibo'' 10 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_fibo'' 10 -undirected -check deg
-
-         Une invocation ``''tree_fibo'' $n`` est équivalente à
-         l'invocation suivante de ''calls_tree'' :
-
-         !!! ''calls_tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f $n .
-
-....  ''tree_part n k''
-
-         Arbre des appels pour la fonction récursive calculant le nombre
-         p(n,k) de partitions de l'entier n>0 en 0<k≤n parts. Il est
-         défini par la récurrence p(n,k) = 1 si k=1, p(n,k) = p(n-1,k-1)
-         si n<2k, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon. L'arbre est
-         orienté et le nombre de feuilles vaut précisément p(n,k), ce
-         qui donne un moyen de le calculer en comptant les feuilles avec
-         ``[[-undirected]] [[-check deg]]``.
-
-         Ex : gengraph ''tree_part'' 22 6 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_part'' 22 6 -undirected -check deg
-
-         Il existe deux variantes (``[[-variant]] 1`` et ``-variant
-         2``), calculant également p(n,k), avec des récurrences
-         légèrement différentes.
-
-         • Pour ``-variant 1`` elle est : p(n,k) = 0 si n<k, p(n,k) =
-           1 si k=1 ou k=n, et p(n,k) = p(n-1,k-1) + p(n-k,k)
-           sinon. Dans ce cas l'arbre est binaire complet (chaque
-           sommet a 0 ou 2 fils), mais le nombre de feuilles n'est
-           plus p(n,k), il est plus grand. De plus il a plus de
-           sommets que la variante par défaut (``-variant 0``).
-
-         • Pour ``-variant 2`` elle est : p(n,k) = 1 si k=1 ou k=n,
-           p(n,k) = p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) +
-           p(n-k,k) sinon. Elle est très proche de ``-variant 0`` avec
-           un nombre de feuilles égal à p(n,k) et un arbre qui est
-           binaire mais pas complet. Cette variante possède moins de
-           sommets ayant 1 fils que ``-variant 0``, et donc encore
-           moins de sommets que ``-variant 1``.
-
-         Les invocations des trois variantes ``''tree_part'' $n $k`` sont
-         équivalentes aux invocations suivantes de ''calls_tree'' :
-
-         !!! ''calls_tree'' "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
-               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
-             ''calls_tree'' "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1;
-               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
-             ''calls_tree'' "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
-               p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
-
-....  ''tree_binom n k (= calls_tree "…" binom n k .)''
-
-         Arbre des appels pour la fonction récursive calculant le
-         coefficient binomial binom(n,k) pour tous entiers n≥1 et
-         0≤k≤n. Il est défini par la récurrence binom(n,k) =
-         binom(n-1,k-1) + binom(n-1,k) si 0<k<n, et binom(n,k) = 1 si
-         k=0 ou k=n. L'arbre est un arbre binaire orienté et possède
-         binom(n,k) = n!/k!/(n-k)! feuilles, ce qui donne un moyen de
-         calculer ce nombre en comptant les feuilles avec
-         ``[[-undirected]] [[-check deg]]``.
-
-         Ex : gengraph ''tree_binom'' 5 2 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_binom'' 5 2 -undirected [[-format]] no -check deg
-
-         Une invocation ``''tree_binom'' $n $k`` est équivalente à
-         l'invocation suivante de ''calls_tree'' :
-
-         !!! ''calls_tree'' "binom(n, 0) = 1; binom(n, n) = 1;
-               binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom $n $k .
 
 ....  ''syracuse n (= collatz n 1 0 3 1 .)''
 

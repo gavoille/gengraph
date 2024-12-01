@@ -8,9 +8,11 @@
 bool ParseOutputSettingsOptions(void)
 /* Options de réglage de la sortie, qui ne modifient aucune requête. */
 {
-  if (ARG_EQ("-width")) {
+  if (false) {
+
+  } CASE_ARG("-width") {
     NextArg("m", "%d", &FORMAT.width); FORMAT.width = max(0, FORMAT.width);
-  } else if (ARG_EQ("-label")) {
+  } CASE_ARG("-label") {
     cstring arg = NextArg("b");
     int b, d, pos = -1;
     sscanf(arg, "%d ,%d %n", &b, &d, &pos);
@@ -28,43 +30,44 @@ bool ParseOutputSettingsOptions(void)
     FORMAT.label.type = abs(b);
     FORMAT.label.depth = d;
     FORMAT.label.near = b < 0;
-  } else if (ARG_EQ("-header")) {
+  } CASE_ARG("-header") {
     FORMAT.header = true;
-  } else if (ARG_EQ("-noheader")) {
+  } CASE_ARG("-noheader") {
     FORMAT.header = false;
-  } else if (ARG_EQ("-vsize")) {
+  } CASE_ARG("-vsize") {
     FORMAT.vSize = 1;
-  } else if (ARG_EQ("-caption")) {
+  } CASE_ARG("-caption") {
     VIEW.caption = NextArg("titre");
     if (VIEW.caption[0] == '\0') {
       VIEW.caption = NULL;
     }
 
-  } else if (ARG_EQ("-vcolor")) {
+  } CASE_ARG("-vcolor") {
     NextArg("mode");
     CheckHelp(1);
-    if (ARG_IN(
+    if (false) {
+    } CASE_ARG_IN(
           [VCOLOR_NONE] = "none", [VCOLOR_DEG] = "deg", [VCOLOR_DEGR] = "degr",
           [VCOLOR_DEGM] = "degm", [VCOLOR_RANDG] = "randg", [VCOLOR_KCOLOR] = "kcolor",
-        )) {
+        ) {
       COLOR.vColor = ARGS.caseI;
       if (ARGS.caseI == VCOLOR_NONE) {
         COLOR.list = false;
       } else if (ARGS.caseI == VCOLOR_KCOLOR) {
         NextArg("k", "%d", &COLOR.k);
       }
-    } else if (ARG_EQ("pal")) {
+    } CASE_ARG("pal") {
       COLOR.pal = NextArg("grad");
       if (COLOR.pal[0] == '\0') {
         COLOR.pal = NULL;
       }
-    } else if (ARG_EQ("list")) {
+    } CASE_ARG("list") {
       COLOR.list = !COLOR.list;
     } else {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
 
-  } else if (ARG_EQ("-view")) {
+  } CASE_ARG("-view") {
     NextArg("option");
     CheckHelp(1);
     bool enable = true;
@@ -73,13 +76,14 @@ bool ParseOutputSettingsOptions(void)
       NextArg("option");
       CheckHelp(1);
     }
-    if (ARG_EQ("vsize")) {
+    if (false) {
+    } CASE_ARG("vsize") {
       if (enable) {
         NextArg("f", "%lf", &VIEW.vSize);
       } else {
         VIEW.vSize = 1.;
       }
-    } else if (ARG_EQ("scale")) {
+    } CASE_ARG("scale") {
       if (enable) {
         VIEW.scale = NextArg("s");
         if (strcmp(VIEW.scale, "auto") != 0) { // on vérifie le format
@@ -94,21 +98,21 @@ bool ParseOutputSettingsOptions(void)
       } else {
         VIEW.scale = NULL;
       }
-    } else if (ARG_EQ("pos")) {
+    } CASE_ARG("pos") {
       VIEW.noPos = !enable;
-    } else if (ARG_EQ("grid")) {
+    } CASE_ARG("grid") {
       if (enable) {
         NextArg("p", "%d", &VIEW.grid);
       } else {
         VIEW.grid = 0;
       }
-    } else if (ARG_EQ("zero")) {
+    } CASE_ARG("zero") {
       VIEW.zero = enable;
-    } else if (ARG_EQ("border")) {
+    } CASE_ARG("border") {
       VIEW.border = enable;
     }
 
-  } else if (ARG_EQ("-format")) {
+  } CASE_ARG("-format") {
     cstring type = NextArg("type");
     FORMAT.format = index_of_str(type, {
         [GG_F_AUTO] = "auto", [GG_F_NO] = "no",
@@ -131,16 +135,17 @@ bool ParseOutputSettingsOptions(void)
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur); // le format n'a pas été trouvé
     }
 
-  } else if (ARG_EQ("-dot")) {
+  } CASE_ARG("-dot") {
     NextArg("option");
     CheckHelp(1);
-    if (ARG_EQ("len")) {
+    if (false) {
+    } CASE_ARG("len") {
       NextArg("p", "%lf", &VIEW.dot.eLen);
-    } else if (ARG_EQ("filter")) {
+    } CASE_ARG("filter") {
       VIEW.dot.filter = NextArg("f");
-    } else if (ARG_EQ("dir")) {
+    } CASE_ARG("dir") {
       VIEW.dot.dirtype = NextArg("type");
-    } else if (ARG_EQ("attr")) {
+    } CASE_ARG("attr") {
       VIEW.dot.attr = NextArg("s");
     } else {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
@@ -200,12 +205,14 @@ void OpenFile(cstring filePath)
 bool ParseOutputOptions(void)
 /* Options qui causent l'écriture d'une requête. */
 {
-  if (ARG_EQ("-output")) {
+  if (false) {
+
+  } CASE_ARG("-output") {
     cstring filename = NextArg("fichier");
     Output(filename, QSTACK.stack[QSTACK.cur]);
     FreeLastQuery();
 
-  } else if (ARG_IN("-visu", "-visu-as")) {
+  } CASE_ARG_IN("-visu", "-visu-as") {
     cstring filename = ARGS.caseI == 0 ? getenv("GENGRAPH_VISU") : NextArg("fichier");
     if (filename == NULL) filename = "gg-visu.pdf";
     int oldFormat = FORMAT.format;
@@ -226,7 +233,9 @@ bool ParseOutputOptions(void)
 bool ParseOutputGroupOptions(void)
 /* Options qui causent l'écriture d'un groupe de requêtes. */
 {
-  if (ARG_EQ("-output-group")) {
+  if (false) {
+
+  } CASE_ARG("-output-group") {
     cstring filename = NextArg("fichier");
     query_group_t QG = GetQueryGroup();
     OutputGroup(filename, QG);

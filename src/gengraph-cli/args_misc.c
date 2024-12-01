@@ -31,27 +31,29 @@ int GetLabelPos(cstring label)
 bool ParseMiscOptions(void)
 /* Options qui ne modifient aucune requête. */
 {
+  if (false) {
+
   // Aide
-  if (ARG_IN("-help", "?")) {
+  } CASE_ARG_IN("-help", "?") {
     if (ARGS.argi + 1 < ARGS.argc) {
       HelpAPropos();
     } else {
       Help();
     }
-  } else if (ARG_IN("-list", "-list-options", "-list-graphs")) {
+  } CASE_ARG_IN("-list", "-list-options", "-list-graphs") {
     ListCommands(ARGS.caseI);
-  } else if (ARG_EQ("-version")) {
+  } CASE_ARG("-version") {
     Version();
-  } else if (ARG_EQ("-html")) {
+  } CASE_ARG("-html") {
     SETT.htmlHelp = true;
 
   // Contrôle du flux de commandes
-  } else if (ARG_EQ("-while")) {
+  } CASE_ARG("-while") {
     cstring label = NextArg("étiquette");
     if (QSTACK.cur > 0 && CallCurTest(QSTACK.stack[QSTACK.cur])) {
       ARGS.argi = GetLabelPos(label) - 1;
     }
-  } else if (ARG_EQ("-n-times")) {
+  } CASE_ARG("-n-times") {
     int const pos = ARGS.argi,
       labelPos = GetLabelPos(NextArg("étiquette"));
     int n; NextArg("n", "%d", &n);
@@ -60,23 +62,23 @@ bool ParseMiscOptions(void)
       ParseArgs(labelPos, pos);
     }
     ARGS.argi = endPos;
-  } else if (ARG_EQ("-quit")) {
+  } CASE_ARG("-quit") {
     if (ARGS.argi + 1 < ARGS.argc) {
       Warning(GGWARN_QUITTING);
     }
     exit(EXIT_SUCCESS);
 
   // Accessoires
-  } else if (ARG_EQ("-chrono-reset")) {
+  } CASE_ARG("-chrono-reset") {
     TopChrono(4);
-  } else if (ARG_EQ("-chrono")) {
+  } CASE_ARG("-chrono") {
     printf("Chronometer value: %s\n", TopChrono(-4));
-  } else if (ARG_EQ("-print")) {
+  } CASE_ARG("-print") {
     printf("%s\n", Clih_formatAndWrap(NextArg("texte")).s);
-  } else if (ARG_EQ("-pause")) {
+  } CASE_ARG("-pause") {
     scanf("%*[^\n]");
     scanf("%*1[\n]");
-  } else if (ARG_EQ("-print-seeds")) {
+  } CASE_ARG("-print-seeds") {
     printf("Main seed: %" PRIu64 "\n", FORMAT.mainSeed);
     if (QSTACK.cur > 0) {
       printf("Query seeds: ");
@@ -85,7 +87,7 @@ bool ParseMiscOptions(void)
     }
 
   // Réglages pour la génération des graphes
-  } else if (ARG_EQ("-seed-bits")) {
+  } CASE_ARG("-seed-bits") {
     char const * arg = NextArg("b");
     if (strcmp(arg, "-") == 0) {
       SETT.seedBits = 64;
@@ -95,10 +97,10 @@ bool ParseMiscOptions(void)
       SETT.seedBits = max(0, min(SETT.seedBits, 64));
     }
     InitMainSeed();
-  } else if (ARG_EQ("-main-seed")) {
+  } CASE_ARG("-main-seed") {
     NextArg("s", "%" SCNu64, &FORMAT.mainSeed);
     pcg32_srandom(0, FORMAT.mainSeed); // arguments : position dans la séquence aléatoire, numéro de séquence
-  } else if (ARG_EQ("-xy-as-default")) {
+  } CASE_ARG("-xy-as-default") {
     if (QSTACK.stack[QSTACK.cur]->xy == NULL) {
       free(QSTACK.stack[0]->xy), QSTACK.stack[0]->xy = NULL;
     } else {
@@ -110,7 +112,7 @@ bool ParseMiscOptions(void)
     }
 
   // Réglages pour l'analyse des graphes
-  } else if (ARG_EQ("-prop")) {
+  } CASE_ARG("-prop") {
     cstring propName = NextArg("propriété");
     CheckHelp(1);
     if (strcmp(propName, "prop") != 0) {
@@ -133,31 +135,33 @@ bool ParseMiscOptions(void)
 bool ParseQueryMiscOptions(query * Q)
 /* Options qui modifient la requête au sommet de la pile, sans la consommer. */
 {
+  if (false) {
+
   // Génération
-  if (ARG_EQ("-fast")) {
+  } CASE_ARG("-fast") {
     Q->genMode = GENMODE_FAST;
-  } else if (ARG_EQ("-seed")) {
+  } CASE_ARG("-seed") {
     NextArg("s", "%" SCNu64, &Q->seed);
     pcg32_srandom_r(&Q->rng, 0, Q->seed);
     InitQuerySubSeeds(Q);
 
   // Paramétrage de requête
-  } else if (ARG_EQ("-id")) {
+  } CASE_ARG("-id") {
     NextArg("id", "%d", &Q->id);
     if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
-  } else if (ARG_EQ("-variant")) {
+  } CASE_ARG("-variant") {
     NextArg("v", "%d", &Q->variant);
-  } else if (ARG_EQ("-directed")) {
+  } CASE_ARG("-directed") {
     Q->directed = Q->loop = true;
-  } else if (ARG_EQ("-undirected")) {
+  } CASE_ARG("-undirected") {
     Q->directed = Q->loop = false;
-  } else if (ARG_EQ("-loop")) {
+  } CASE_ARG("-loop") {
     Q->loop = true;
-  } else if (ARG_EQ("-noloop")) {
+  } CASE_ARG("-noloop") {
     Q->loop = false;
 
   // Paramétrage géométrique
-  } else if (ARG_EQ("-norm")) {
+  } CASE_ARG("-norm") {
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
     }
@@ -178,16 +182,16 @@ bool ParseQueryMiscOptions(query * Q)
     }
 
   // Stockage
-  } else if (ARG_EQ("-store")) {
+  } CASE_ARG("-store") {
     MakeQueryStored(Q);
 
   // Analyse
-  } else if (ARG_EQ("-print-prop")) {
+  } CASE_ARG("-print-prop") {
     if (Q->id >= 0) {
       printf("[%d] ", Q->id);
     }
     printf("%s: %d\n", SETT.prop.name, SETT.prop.prop(Q));
-  } else if (ARG_EQ("-print-test")) {
+  } CASE_ARG("-print-test") {
     if (Q->id >= 0) {
       printf("[%d] ", Q->id);
     }
@@ -204,10 +208,12 @@ bool ParseQueryMiscOptions(query * Q)
 bool ParseStackOptions(void)
 /* Options qui modifient la pile. */
 {
-  if (ARG_EQ("-discard")) {
+  if (false) {
+
+  } CASE_ARG("-discard") {
     free_query(QSTACK.stack[QSTACK.cur]);
     --QSTACK.cur;
-  } else if (ARG_EQ("-dup")) {
+  } CASE_ARG("-dup") {
     ++QSTACK.cur;
     if (QSTACK.cur >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
@@ -226,13 +232,15 @@ bool ParseStackOptions(void)
 bool ParseGroupOptions(void)
 /* Options affectant le groupe de graphes au sommet de la pile. */
 {
-  if (ARG_EQ("-group")) {
+  if (false) {
+
+  } CASE_ARG("-group") {
     ++QSTACK.grpCur;
     if (QSTACK.grpCur >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
     }
     QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur + 1;
-  } else if (ARG_EQ("-group-n")) {
+  } CASE_ARG("-group-n") {
     if (QSTACK.grpCur + 1 >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
     }
@@ -243,11 +251,11 @@ bool ParseGroupOptions(void)
     }
     ++QSTACK.grpCur;
     QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur - n + 1;
-  } else if (ARG_EQ("-ungroup")) {
+  } CASE_ARG("-ungroup") {
     if (QSTACK.grpCur > 0) {
       --QSTACK.grpCur;
     }
-  } else if (ARG_EQ("-dup-group")) {
+  } CASE_ARG("-dup-group") {
     TOP_GROUP_BOUNDS(firstQ, nbQ);
     ++QSTACK.grpCur;
     if (QSTACK.cur + nbQ >= Q_STACK_LEN || QSTACK.grpCur >= Q_STACK_LEN) {
@@ -258,11 +266,11 @@ bool ParseGroupOptions(void)
       ++QSTACK.cur;
       QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[firstQ + i]);
     }
-  } else if (ARG_EQ("-forget-ids")) {
+  } CASE_ARG("-forget-ids") {
     for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
       QSTACK.stack[i]->id = -1;
     }
-  } else if (ARG_EQ("-shift-ids")) {
+  } CASE_ARG("-shift-ids") {
     int s; NextArg("s", "%d", &s);
     for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
       int * id = &QSTACK.stack[i]->id;
@@ -272,7 +280,7 @@ bool ParseGroupOptions(void)
     }
 
   // Traitements sur les graphes
-  } else if (ARG_IN("-sort", "-sort-inv")) {
+  } CASE_ARG_IN("-sort", "-sort-inv") {
     TOP_GROUP_BOUNDS(firstQ, nbQ);
     struct qval { int val; int index; } vals[nbQ];
     query * stack[nbQ];
@@ -284,7 +292,7 @@ bool ParseGroupOptions(void)
     for (int i = 0; i < nbQ; ++i) {
       QSTACK.stack[firstQ + i] = stack[vals[i].index];
     }
-  } else if (ARG_EQ("-extract")) {
+  } CASE_ARG("-extract") {
     int i = QSTACK.cur;
     while (!CallCurTest(QSTACK.stack[i])) {
       --i;
@@ -297,7 +305,7 @@ bool ParseGroupOptions(void)
       QSTACK.stack[i] = QSTACK.stack[i + 1];
     }
     QSTACK.stack[QSTACK.cur] = Q;
-  } else if (ARG_EQ("-extract-all")) {
+  } CASE_ARG("-extract-all") {
     TOP_GROUP_BOUNDS(firstQ, nbQ);
     if (QSTACK.grpCur + 1 >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
@@ -317,7 +325,7 @@ bool ParseGroupOptions(void)
     for (int i = j; i <= QSTACK.cur; ++i) {
       QSTACK.stack[i] = winners[i - j];
     }
-  } else if (ARG_EQ("-filter")) {
+  } CASE_ARG("-filter") {
     int j = QSTACK.grpSeps[QSTACK.grpCur] - 1;
     for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
       if (CallCurTest(QSTACK.stack[i])) {

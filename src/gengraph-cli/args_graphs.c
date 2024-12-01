@@ -245,7 +245,7 @@ query * ParseGraphArgs(void)
     du nom de la fonction d'adjacence) doit être entourée de parenthèses.
   */
   #define GRAPH_CONFIG(names, adjFct, confFields, ...) \
-    else if (ARG_IN(va_args(names))) { \
+    CASE_ARG_IN(va_args(names)) { \
       Q = PutGraphConfig(adjFct, va_args(confFields)); \
       __VA_ARGS__ \
     }
@@ -434,11 +434,11 @@ query * ParseGraphArgs(void)
     })
   GRAPH_CONFIG(("rlt"), rlt, (I_USER("p", "q", "d"), .xyType = XY_MESHY), {
       Q->xy->round = 0; // coordonnées entières
-      Q->xy->mesh.y = Q->param.i[1]; // nb de lignes
+      Q->xy->mesh.y = Q->param.i[1]; // nb de colonnes
     })
     // 4
   GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r", "p")))
-  GRAPH_CONFIG(("chess"), chess, (I_USER("p", "q", "x", "y")))
+  GRAPH_CONFIG(("chess"), chess, (I_USER("p", "q", "u", "v")))
     // 5
   GRAPH_CONFIG(("unok"), unok, (I_USER("n", "p", "q", "k_p", "k_q"), .pos = true))
     // Liste
