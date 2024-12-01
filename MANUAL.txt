@@ -4411,8 +4411,7 @@ GRAPHES
 
 ....  ''mesh p q (= grid p q .)''
 
-         Grille 2D de p×q sommets, numérotés comme p colonnes de q
-         lignes.
+         Grille 2D de pq sommets, numérotés en p colonnes de q lignes.
 
 ....  ''hypercube d (= grid 2 … 2 .)''
 
@@ -4653,37 +4652,36 @@ GRAPHES
 
 ....  ''knight p q (= chess p q 1 2)''
 
-         Graphe des déplacements possibles du chevalier dans un
-         échiquier p q.
+         Graphe des déplacements du chevalier dans un échiquier p×q.
 
 ....  ''antelope p q (= chess p q 3 4)''
 
-         Graphe des déplacements possibles d'une antilope dans un
-         échiquier p q, une antilope étant une pièce hypothétique se
-         déplaçant de 3 cases selon un axe et de 4 selon l'autre.
+         Graphe des déplacements d'une antilope dans un échiquier p×q,
+         une antilope étant une pièce hypothétique se déplaçant de 3
+         cases selon un axe et de 4 selon l'autre.
 
 ....  ''camel p q (= chess p q 1 3)''
 
-         Graphe des déplacements possibles d'un chameau dans un
-         échiquier p q, un chameau étant une pièce hypothétique se
-         déplaçant de 1 case selon un axe et 3 de selon l'autre.
+         Graphe des déplacements d'un chameau dans un échiquier p×q,
+         un chameau étant une pièce hypothétique se déplaçant de 1
+         case selon un axe et 3 de selon l'autre.
 
 ....  ''giraffe p q (= chess p q 1 4)''
 
-         Graphe des déplacements possibles d'une girafe dans un
-         échiquier p q, une girafe étant une pièce hypothétique se
-         déplaçant de 1 case selon un axe et de 4 selon l'autre.
+         Graphe des déplacements d'une girafe dans un échiquier p×q,
+         une girafe étant une pièce hypothétique se déplaçant de 1
+         case selon un axe et de 4 selon l'autre.
 
 ....  ''zebra p q (= chess p q 2 3)''
 
-         Graphe des déplacements possibles d'un zèbre dans un
-         échiquier p q, un zèbre étant une pièce hypothétique se
-         déplaçant de 2 cases selon un axe et de 3 selon l'autre.
+         Graphe des déplacements d'un zèbre dans un échiquier p×q, un
+         zèbre étant une pièce hypothétique se déplaçant de 2 cases
+         selon un axe et de 3 selon l'autre.
 
 ....  ''king p q (= udg pq 1 -norm Lmax -xy meshx p)''
 
-         Graphe des déplacements possibles d'un roi dans un échiquier
-         p q. Il correspond à une grille p×q avec les diagonales.
+         Graphe des déplacements d'un roi dans un échiquier p×q. Il
+         s'agit d'une grille p×q avec les diagonales.
 
 ....  ''petersen (= kneser 5 2 0)''
 

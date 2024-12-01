@@ -509,7 +509,7 @@ int PS1(graph* G, path* P, ps1_options options)
     pas seulement sur celles qui restent). Si on arrive ainsi à
     éliminer toutes les indéterminées on peut passer à la
     suite. Sinon, on ne peut pas faire grand chose à part essayer tous
-    les système possibles ... Voir MINISAT+ (système pseudo booléens)
+    les systèmes possibles ... Voir MINISAT+ (système pseudo booléens)
     et Sugar qui transforme du système linéaire ou CSP en SAT.
 
   - soit il n'y a plus d'interminées. Dans ce cas on peut déduire un
