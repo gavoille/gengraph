@@ -16,11 +16,11 @@ int grid(query* Q)
   case QUERY_NAME: {
     bool z = true; // z=vrai ssi toutes les dimensions sont <= 10
     int R[DIMAX], i = Q->i;
-    for (int k = 0; k < d; ++k) {
-      int b = Q->param.i[k + 1];
+    for (int k = d-1; k>=0; --k) {
+      int b = Q->param.i[d-k];
       R[k] = i % b;
       i /= b;
-      z = z && b <= 10;
+      z = z && (b <= 10);
     }
     name_vector(Q->name, R, d, z ? "" : ",", z ? "" : "()", 0, "%d");
     return 0;

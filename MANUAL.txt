@@ -2725,19 +2725,22 @@ GRAPHES
 
 ....  ''grid n_1 … n_k .''
 
-         Grille à k dimensions de taille n_1 × ⋯ × n_k. Si la taille n_i
-         est négative, alors cette dimension est cyclique. Par exemple,
-         ``''grid'' -10 .`` donnera un cycle à 10 sommets. L'option
-         [[``-directed``]] permet d'obtenir une k-orientation.
+         Grille à k dimensions de taille n_1 × ⋯ × n_k. L'ensemble des
+         sommets correspond à [0,n_1[ × ⋯ × [0,n_k[. Si la taille n_i
+         est négative, alors cette dimension est cyclique. Par
+         exemple, ``''grid'' -10 .`` donnera un cycle à 10
+         sommets. L'option [[``-directed``]] permet d'obtenir une
+         k-orientation.
 
 ....  ''ring n c_1 … c_k .''
 
-         Anneaux de cordes à n sommets chacun ayant k cordes de longueur
-         c_1,…,c_k. C'est-à-dire que chaque sommet de numéro u est
-         adjacent aux sommets de numéro u+cᵢ pour chaque i. Un cᵢ=1 permet
-         d'avoir un simple cycle, et de faire la différence avec les
-         autres anneaux. Par exemple, ``ring 10 5 2 .`` place chaque
-         sommet dans deux cycles de taille 2 (c₁=5) et 5 (c₂=2).
+         Anneaux de cordes à n sommets chacun ayant k cordes de
+         longueur c_1,…,c_k. C'est-à-dire que chaque sommet de numéro
+         u est adjacent aux sommets de numéro u+cᵢ pour chaque i. Un
+         cᵢ=1 permet d'avoir un simple cycle, et de faire la
+         différence avec les autres anneaux. Par exemple, ``ring 10 5
+         2 .`` place chaque sommet dans deux cycles de taille 2 (c₁=5)
+         et 5 (c₂=2).
 
          Chaque cᵢ peut être positif ou négatif. L'option
          [[``-directed``]] permet d'obtenir une k-orientation.
@@ -2746,15 +2749,16 @@ GRAPHES
 
          Graphe pouvant servir à la construction de graphes n-cage,
          c'est-à-dire aux plus petits graphes cubiques à n sommets de
-         maille donnée. Ils sont toujours hamiltoniens. Ils peuvent être
-         vus comme des anneaux de cordes irréguliers. Ils sont construits
-         à partir d'un cycle de longueur n découpé en n/k intervalles de
-         k>0 sommets. Le i-ème sommet de chaque intervalle, disons le
-         sommet numéro j du cycle, est adjacent au sommet numéro j+cᵢ du
-         cycle (modulo n). Chaque cᵢ peut être positif ou négatif. Il est
-         aussi possible de construire des graphes avec des sommets de
-         degré 4 comme ``''cage'' 8 0 2 .`` ou ''chvatal'', ou avec des
-         sommets de degré 2 comme ``''cage'' 4 2 0 .``.
+         maille donnée. Ils sont toujours hamiltoniens. Ils peuvent
+         être vus comme des anneaux de cordes irréguliers. Ils sont
+         construits à partir d'un cycle de longueur n découpé en n/k
+         intervalles de k>0 sommets. Le i-ème sommet de chaque
+         intervalle, disons le sommet numéro j du cycle, est adjacent
+         au sommet numéro j+cᵢ du cycle (modulo n). Chaque cᵢ peut
+         être positif ou négatif. Il est aussi possible de construire
+         des graphes avec des sommets de degré 4 comme ``''cage'' 8 0
+         2 .`` ou ''chvatal'', ou avec des sommets de degré 2 comme
+         ``''cage'' 4 2 0 .``.
 
 ....  ''arboricity n k''
 
@@ -4411,7 +4415,7 @@ GRAPHES
 
 ....  ''mesh p q (= grid p q .)''
 
-         Grille 2D de pq sommets, numérotés en p colonnes de q lignes.
+         Grille 2D de pq sommets qui sont [0,p[×[0,q[.
 
 ....  ''hypercube d (= grid 2 … 2 .)''
 
@@ -4431,7 +4435,7 @@ GRAPHES
 
 ....  ''torus p q (= grid -p -q .)''
 
-         Tore à p × q sommets, numérotés comme p colonnes de q lignes.
+         Tore à pq sommets qui sont [0,p[×[0,q[.
 
 ....  ''null (= ring 0 .)''
 
