@@ -146,8 +146,8 @@ int wpsl(query* Q)
   Notes:
 
   Le premier point a pas mal de chance de tomber sur un bord.  Par
-  exemple, ./gengraph split wpsl 1 9 9 -view scale 0.1 -visu permet de
-  voir qu'il y a 49 possibilités dont 24 points sur le bord, soit 50%
+  exemple, ./gengraph wpsl 1 9 9 -view scale 0.1 -visu permet de voir
+  qu'il y a 49 possibilités dont 24 points sur le bord, soit 50%
   environ. De manière générale, il y a pas loin de 50% de chance de
   tomber à une distance < (1/8)*p du bord pour une grille carrée p x
   p.

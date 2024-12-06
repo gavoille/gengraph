@@ -225,6 +225,20 @@ alk2Done: ;
 }
 
 
+/*
+  Si le graphe demandé est dans « names », cette macro appelle
+  PutGraphConfig(), éventuellement suivi d'autres instructions. Afin
+  de distinguer entre ces « éventuelles autres instructions » et les
+  champs à mettre dans la GraphConfig, la liste de ces derniers (à
+  l'exclusion du nom de la fonction d'adjacence) doit être entourée de
+  parenthèses.
+*/
+#define GRAPH_CONFIG(names, adjFct, confFields, ...)	\
+  else if (ARG_IN names) {				\
+    Q = PutGraphConfig(adjFct, va_args(confFields));	\
+    __VA_ARGS__						\
+  }
+
 query * ParseGraphArgs(void)
 /*
   Fait un switch sur l'argument actuel de la ligne de commande pour
@@ -236,19 +250,6 @@ query * ParseGraphArgs(void)
   query * Q = NULL;
 
   if ((Q = GraphConfigAlkane()) != NULL);
-
-  /*
-    Si le graphe demandé est dans « names », cette macro appelle
-    PutGraphConfig(), éventuellement suivi d'autres instructions. Afin de
-    distinguer entre ces « éventuelles autres instructions » et les champs
-    à mettre dans la GraphConfig, la liste de ces derniers (à l'exclusion
-    du nom de la fonction d'adjacence) doit être entourée de parenthèses.
-  */
-  #define GRAPH_CONFIG(names, adjFct, confFields, ...) \
-    else if (ARG_IN(va_args(names))) { \
-      Q = PutGraphConfig(adjFct, va_args(confFields)); \
-      __VA_ARGS__ \
-    }
 
   // Graphes externes
   GRAPH_CONFIG(("load"), load, (PARAMS_LOAD, I_PARAMS(0), .loop = true))
@@ -302,8 +303,6 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("gear"), gear, (I_PARAMS(2, 2, 0), I_USER("n")))
   GRAPH_CONFIG(("pstar"), pstar, (I_PARAMS(2), I_USER("n")))
   GRAPH_CONFIG(("paley"), paley, (I_USER("n")))
-  GRAPH_CONFIG(("comb", "centipede"), comb, (I_USER("n")))
-  GRAPH_CONFIG(("sunlet"), sunlet, (I_USER("n")))
   GRAPH_CONFIG(("mycielski"), mycielski, (I_USER("k")))
   GRAPH_CONFIG(("treep"), treep, (I_USER("p")))
   GRAPH_CONFIG(("halin"), halin, (I_USER("p")))
@@ -381,8 +380,6 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("linial"), linial, (I_USER("n", "t")))
   GRAPH_CONFIG(("linialc"), linialc, (I_USER("m", "t")))
   GRAPH_CONFIG(("expander"), expander, (I_USER("n", "k")))
-  GRAPH_CONFIG(("fan"), fan, (I_USER("p", "q")))
-  GRAPH_CONFIG(("split"), split, (I_USER("n", "k")))
   GRAPH_CONFIG(("behrend"), behrend, (I_USER("p", "k")))
   GRAPH_CONFIG(("turan"), turan, (I_USER("n", "r")))
   GRAPH_CONFIG(("klein"), klein, (I_USER("p", "q"), .pos = true))
@@ -497,6 +494,25 @@ query * ParseGraphArgs(void)
       Q->param.i[3] = Q->param.i[1] / 2;
     })
   GRAPH_CONFIG(("ladder"), grid, (I_PARAMS(2, 2), I_USER("n"), 2))
+  GRAPH_CONFIG(("fan"), grid, (I_PARAMS(1), I_USER("p"), 1), {
+      Q = PutGraphConfig(op_apex, I_USER("q"), QUERIES(Q));
+    })
+  GRAPH_CONFIG(("gem"), grid, (I_PARAMS(1, 4)), {
+      Q = PutGraphConfig(op_apex, I_PARAMS(1), QUERIES(Q));
+    })
+  GRAPH_CONFIG(("diamond"), grid, (I_PARAMS(1, 2)), {
+      Q = PutGraphConfig(op_apex, I_PARAMS(2), QUERIES(Q));
+    })
+  GRAPH_CONFIG(("comb", "centipede"), grid, (I_PARAMS(1), I_USER("n"), 1), {
+      Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
+    })
+  GRAPH_CONFIG(("egraph"), grid, (I_PARAMS(1, 3)), {
+      Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
+    })
+  GRAPH_CONFIG(("sunlet"), grid, (I_PARAMS(1), I_USER("n"), 1), {
+      Q->param.i[1] = -Q->param.i[1];
+      Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
+    })
   GRAPH_CONFIG(("johnson"), kneser, (I_PARAMS(0), I_USER("n", "k"), .not = true), {
       Q->param.i[2] = Q->param.i[1] - 2;
     })
@@ -510,6 +526,11 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("clique", "complete"), ring, (I_PARAMS(0), I_USER("n"), .not = true))
   GRAPH_CONFIG(("tournament"), ring, (I_PARAMS(0), I_USER("n"), .directed = true, .loop = -1, .not = true), {
       Q = PutGraphConfig(&op_half, QUERIES(Q), .directed = true);
+    })
+  GRAPH_CONFIG(("split"), ring, (I_PARAMS(0), I_USER("n", "k"), 1), { // ring n-k 0 -op apex -k
+      Q->param.i[0] = Q->param.i[1] - Q->param.i[2]; // n <- n-k
+      Q->param.i[1] = 0;
+      Q = PutGraphConfig(op_apex, I_PARAMS(-Q->param.i[2]), QUERIES(Q));
     })
   GRAPH_CONFIG(("cycle"), ring, (I_PARAMS(1, 1), I_USER("n")))
   GRAPH_CONFIG(("star-polygon"), ring, (I_PARAMS(1, 1), I_USER("n"), .pos = true, .xyType = XY_DISK))
@@ -683,7 +704,6 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("associahedron"), flip, (I_PARAMS(6)))
   GRAPH_CONFIG(("tietze"), flower_snark, (I_PARAMS(3)))
   GRAPH_CONFIG(("grotzsch"), mycielski, (I_PARAMS(4)))
-  GRAPH_CONFIG(("egraph"), comb, (I_PARAMS(3)))
       // 2
   GRAPH_CONFIG(("nauru"), pstar, (I_PARAMS(4, 2)))
   GRAPH_CONFIG(("hajos"), sierpinski, (I_PARAMS(2, 3)))
@@ -694,8 +714,6 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("desargues"), gpetersen, (I_PARAMS(10, 3)))
   GRAPH_CONFIG(("durer"), gpetersen, (I_PARAMS(6, 2)))
   GRAPH_CONFIG(("mobius-kantor"), gpetersen, (I_PARAMS(8, 3)))
-  GRAPH_CONFIG(("gem"), fan, (I_PARAMS(4, 1)))
-  GRAPH_CONFIG(("diamond"), fan, (I_PARAMS(2, 2)))
   GRAPH_CONFIG(("cross"), banana, (I_PARAMS(1, 4)))
   GRAPH_CONFIG(("tgraph", "fork"), banana, (I_PARAMS(1, 3)))
   GRAPH_CONFIG(("ygraph"), banana, (I_PARAMS(3, 1)))

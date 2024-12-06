@@ -1073,9 +1073,10 @@ OPTIONS
 
 ....     ``-op apex <n>``
 
-            Ajoute |n| sommets universels c-à-d connectés à tous les
-            sommets du graphe. Si n<0, les sommets ajoutés formeront
-            une clique, sinon un stable.
+            Ajoute |n| sommets universels au graphe absorbé,
+            c'est-à-dire connectés à tous les sommets du graphe. Si
+            n<0, les sommets ajoutés formeront une clique, sinon un
+            stable.
 
             Si le graphe est orienté, les sommets ajoutés recevront des
             arcs sortants vers les sommets du graphe absorbé.
@@ -3141,25 +3142,6 @@ GRAPHES
          sommets. Ce graphe ne possède pas de chemin induit à 5
          sommets ou plus.
 
-....  ''split n k''
-
-         Graphe scindé (dit aussi séparé, fendu ou /'/split/'/) à n
-         sommets et de clique maximum k. Il s'agit d'un graphe à n
-         sommets composé d'une ''clique'' à k sommets et d'un ensemble
-         indépendant de n-k sommets connectés chacun à tous ceux de la
-         clique. C'est un graphe triangulé (chordal) et un cas
-         particulier de ''kstar n k''. On peut montrer que presque
-         tous les graphes triangulés à n sommets sont des graphes scindés
-         (Bender et al. 1985). Si k≥n-1, alors il s'agit d'une clique,
-         et si k=n-2, il s'agit d'une clique moins une arête. Si k=1 il
-         s'agit d'une étoile à n-1 branches.
-
-....  ''fan p q''
-
-         Graphe de p+q sommets : un chemin de p sommets, tous connectés
-         à chacun des q autres sommets. Le graphe classique « fan n »
-         correspond à ``''fan'' n 1``.
-
 ....  ''flip n''
 
          Graphe des flips des triangulations d'un polygone convexe à n>2
@@ -3327,18 +3309,6 @@ GRAPHES
          avec x,y ∈ [0,n[ avec les 8 adjacences suivantes : (x+y,y),
          (x-y,y), (x,y+x), (x,y-x), (x+y+1,y), (x−y+1,y), (x,y+x+1) et
          (x,y−x+1), toutes ces opérations étant modulo n.
-
-....  ''comb n''
-....  ''centipede n''
-
-         Arbre de 2n sommets en forme de peigne, composé d'un chemin à n
-         sommets avec un sommet pendant à chacun d'eux. On peut
-         l'obtenir en supprimant une arête d'un ''sunlet n''.
-
-....  ''sunlet n''
-
-         Cycle à n sommets avec un sommet pendant à chacun d'eux. Un
-         ''sunlet 3'' est parfois appelé ''netgraph''.
 
 ....  ''parachute n''
 
@@ -4462,10 +4432,41 @@ GRAPHES
          indépendantes, c'est-à-dire de ``n`` copies de K₂. L'option
          [[``-directed``]] permet d'obtenir une 1-orientation.
 
+....  ''fan p q'' (= grid p . -op apex q)
+
+         Graphe de p+q sommets : un chemin de p sommets, tous connectés
+         à chacun des q autres sommets. Le graphe classique « fan n »
+         correspond à ``''fan'' n 1``.
+
 ....  ''windmill n (= ring n . -op star -1 -op apex 1)''
 
          Graphe composé de ``n`` graphes ''triangle'' ayant un sommet
          commun.
+
+....  ''split n k (= ring n-k . -op apex -k)''
+
+         Graphe scindé (dit aussi séparé, fendu ou /'/split/'/) à n
+         sommets et de clique maximum k. Il s'agit d'un graphe à n
+         sommets composé d'une ''clique'' à k sommets et d'un ensemble
+         indépendant de n-k sommets connectés chacun à tous ceux de la
+         clique. C'est un graphe triangulé (chordal) et un cas
+         particulier de ''kstar n k''. On peut montrer que presque
+         tous les graphes triangulés à n sommets sont des graphes
+         scindés (Bender et al. 1985). Si k≥n-1, alors il s'agit d'une
+         clique, et si k=n-2, il s'agit d'une clique moins une
+         arête. Si k=1 il s'agit d'une étoile à n-1 branches.
+
+....  ''comb n (= grid n . -op star -1)''
+....  ''centipede n (= grid n . -op star -1)''
+
+         Arbre de 2n sommets en forme de peigne, composé d'un chemin à
+         n sommets avec un sommet pendant à chacun d'eux. On peut
+         l'obtenir en supprimant une arête d'un ''sunlet n''.
+
+....  ''sunlet n (= grid -n . -op star -1)''
+
+         Cycle à n sommets avec un sommet pendant à chacun d'eux. Un
+         ''sunlet 3'' est parfois appelé ''netgraph''.
 
 ....  ''bipartite p q (= rpartite p q .)''
 
@@ -4632,11 +4633,11 @@ GRAPHES
          partage le côté d'un ''triangle''. C'est le graphe ''gear n''
          sans le sommet central. Pour n=3, c'est le graphe ''hajos''.
 
-....  ''gem (= fan 4 1)''
+....  ''gem (= grid 4 . -op apex 1)''
 
          Graphe à 5 sommets composé d'un chemin et d'un sommet universel.
 
-....  ''egraph (= comb 3)''
+....  ''egraph (= grid 3 . -op star -1)''
 
          Arbre à 6 sommets et 3 feuilles en forme de E.
 
@@ -4856,7 +4857,7 @@ GRAPHES
 
          Graphe échelle à n barreaux, soit une grille à 2 × n sommets.
 
-....  ''diamond (= fan 2 2)''
+....  ''diamond (= grid 2 . -op apex 2)''
 
          Clique à quatre sommets moins une arête. C'est un graphe
          allumette, c'est-à-dire planaire et distance unitaire.

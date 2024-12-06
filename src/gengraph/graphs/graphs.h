@@ -103,8 +103,8 @@ adjacency_t
 
 // Graphes de base
 adjacency_t
-  prime, paley, comb, sunlet, mycielski, ring, cage, gear, crown,
-    halfgraph, fan, parachute, split, chess, klein, rplg, butterfly,
+  prime, paley, mycielski, ring, cage, gear, crown,
+    halfgraph, parachute, chess, klein, rplg, butterfly,
     barbell, shuffle, thetagone, udg, hanoi, banana, flower_snark, biggs,
     linegraph, permutation, sat, gpetersen, antiprism, deltohedron, helm,
     haar, turan, kneser, rig, kout, expander, margulis,

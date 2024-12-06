@@ -68,32 +68,6 @@ int paley(query* Q)
 }
 
 
-int comb(query* Q)
-/*
-  Utilise i<j.
-  On pourrait utiliser "grid 1 n -star -1".
-*/
-{
-  int const n=Q->param.i[0];
-  switch(Q->code){
-  case QUERY_INIT: RET_n(2*n);
-  case QUERY_ADJ: RET_a( ((Q->j<n)&&(Q->j==Q->i+1))||(Q->j==Q->i+n) );
-  }
-  return 1;
-}
-
-
-int sunlet(query* Q)
-/*
-  Utilise i<j.
-  On pourrait utiliser: "grid 1 -n -star -1"
-*/
-{
-  if((Q->code==QUERY_ADJ)&&(Q->i==0)&&(Q->j==Q->param.i[0]-1)) RET_a(true);
-  return comb(Q);
-}
-
-
 int mycielski(query* Q)
 /*
   Utilise i<j.
@@ -314,53 +288,23 @@ int halfgraph(query* Q)
 }
 
 
-int fan(query* Q)
-/*
-  Utilise i<j.
-  On pourrait utiliser aussi: "grid 1 p -apex q"
-*/
-{
-  int const p=Q->param.i[0], q=Q->param.i[1];
-  switch(Q->code){
-  case QUERY_INIT: RET_n(p+q);
-  case QUERY_ADJ: RET_a(((Q->j==Q->i+1)&&(Q->j<p))||((Q->i<p)&&(Q->j>=p)));
-  }
-  return 1;
-}
-
-
 int parachute(query* Q)
 /*
   Utilise i<j.
-  Utilise fan().
-  Paramètre caché: Q->param.i[1].
 */
 {
   switch(Q->code){
 
   case QUERY_INIT:
-    Q->param.i[1]=2;
     RET_n(Q->param.i[0]+3);
 
-  case QUERY_ADJ:
+  case QUERY_ADJ:{
     if(Q->j==Q->n-1) RET_a(Q->i==Q->n-2);
-    return fan(Q); // ici i<j<n-1
+    int const p=Q->param.i[0];
+    RET_a(((Q->j==Q->i+1)&&(Q->j<p))||((Q->i<p)&&(Q->j>=p))); // ici i<j<n-1
+  }
   }
 
-  return 1;
-}
-
-
-int split(query* Q)
-/*
-  Utilise i<j.
-  On pourrait utiliser aussi: "ring p . -not -apex q"
-*/
-{
-  switch(Q->code){
-  case QUERY_INIT: RET_n(Q->param.i[0]);
-  case QUERY_ADJ: RET_a((Q->i<Q->param.i[1])||(Q->j<Q->param.i[1]));
-  }
   return 1;
 }
 
@@ -971,7 +915,6 @@ int deltohedron(query* Q)
 int helm(query* Q)
 /*
   Utilise i<j.
-  On pourrait faire "wheel n -star -1".
 */
 {
   int n=Q->param.i[0];
