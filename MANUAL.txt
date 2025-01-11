@@ -3144,10 +3144,10 @@ GRAPHES
 ....  ''sum-graph n''
 
          Graphe connexe à n sommets où i est adjacent à j ssi i+j < n.
-	 Il a la propriété d'avoir un nombre maximum de sommets de
-	 degré différent, soit n-1. Les deux sommets de même degré
-	 sont v et v+1, avec v=\ceil{n/2} et deg(v)=floor{n/2}. Le
-	 degré de i vaut deg(i) = n-i - (i<n/2) in {n-i,n-i-1}.
+         Il a la propriété d'avoir un nombre maximum de sommets de
+         degré différent, soit n-1. Les deux sommets de même degré
+         sont v et v+1, avec v=⎡n/2⎤ et deg(v)=⎣n/2⎦. Le degré de i
+         vaut deg(i) = n-i - (i<n/2) ∈ {n-i,n-i-1}.
 
 ....  ''flip n''
 
