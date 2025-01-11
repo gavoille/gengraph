@@ -72,6 +72,12 @@ void Clih_updateWinSize(int fd)
     struct winsize winSize;
     ioctl(fd, TIOCGWINSZ, &winSize);
     Clih_winSize = (Clih_WinSize){ winSize.ws_row, winSize.ws_col };
+    if (Clih_winSize.cols <= 0) {
+      Clih_winSize.cols = 120;
+    }
+    if (Clih_winSize.rows <= 0) {
+      Clih_winSize.rows = 40;
+    }
   }
 }
 
@@ -269,10 +275,14 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
   } else {
     return false;
   }
-  delimsStackPush("37");
+  #if !(defined(__APPLE__) || defined(MACOSX) || defined(macintosh) || defined(Macintosh))
+    delimsStackPush("37");
+  #endif
   printf("%s", Clih_format(line + indent + pos + 1).s);
   printIndented(inputFile, subIndent, indentToRemove, &Clih_format);
-  delimsStackPop();
+  #if !(defined(__APPLE__) || defined(MACOSX) || defined(macintosh) || defined(Macintosh))
+    delimsStackPop();
+  #endif
   return true;
 }
 
