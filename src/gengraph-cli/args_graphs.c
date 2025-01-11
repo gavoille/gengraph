@@ -284,7 +284,6 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("rgraph", "fish"), rgraph, ())
   GRAPH_CONFIG(("cricket"), cricket, ())
   GRAPH_CONFIG(("moth"), moth, ())
-  GRAPH_CONFIG(("dart"), dart, ())
   GRAPH_CONFIG(("antenna"), antenna, ())
   GRAPH_CONFIG(("suzuki"), suzuki, ())
   GRAPH_CONFIG(("bull"), bull, ())
@@ -298,7 +297,7 @@ query * ParseGraphArgs(void)
       Q->param.i[0] = t;
       for (int k = 1; k <= t; ++k) NextArg("l_i", "%d", &Q->param.i[k]);
     })*/
-    // 1
+    // 1 paramètre utilisateur
   GRAPH_CONFIG(("prime"), prime, (I_USER("n")))
   GRAPH_CONFIG(("gear"), gear, (I_PARAMS(2, 2, 0), I_USER("n")))
   GRAPH_CONFIG(("pstar"), pstar, (I_PARAMS(2), I_USER("n")))
@@ -313,6 +312,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("bpancake"), bpancake, (I_USER("n")))
   GRAPH_CONFIG(("crown"), crown, (I_USER("n")))
   GRAPH_CONFIG(("half-graph"), halfgraph, (I_USER("n")))
+  GRAPH_CONFIG(("sum-graph"), sumgraph, (I_USER("n")))
   GRAPH_CONFIG(("shuffle"), shuffle, (I_USER("d")))
   GRAPH_CONFIG(("flip"), flip, (I_USER("n")))
   GRAPH_CONFIG(("apollonian"), apollonian, (I_USER("n")))
@@ -360,7 +360,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("rplg"), rplg, (I_USER("n"), D_PARAMS(0.)), {
       NextArg("t", "%lf", &Q->param.d[0]);
     })
-    // 2
+    // 2 paramètres utilisateur
   GRAPH_CONFIG(("arboricity"), arboricity, (I_USER("n", "k")))
   GRAPH_CONFIG(("kout"), kout, (I_USER("n", "k")))
   GRAPH_CONFIG(("ktree"), ktree, (I_PARAMS(0), I_USER("n", "k")))
@@ -407,7 +407,7 @@ query * ParseGraphArgs(void)
       }
       CheckProba(Q->param.d[0]);
     })
-    // 3
+    // 3 paramètres utilisateur
   GRAPH_CONFIG(("sat"), sat, (I_USER("n", "m", "k")))
   GRAPH_CONFIG(("rarytree"), rarytree, (I_USER("n", "b", "z")))
   GRAPH_CONFIG(("barbell"), barbell, (I_USER("n_1", "n_2", "p")))
@@ -433,14 +433,14 @@ query * ParseGraphArgs(void)
       Q->xy->round = 0; // coordonnées entières
       Q->xy->mesh.y = Q->param.i[1]; // nb de lignes
     })
-    // 4
+    // 4 paramètres utilisateur
   GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r", "p")))
   GRAPH_CONFIG(("chess"), chess, (I_USER("p", "q", "u", "v"), .xyType = XY_MESHX), {
       Q->xy->mesh.x = Q->param.i[0];
     })
-    // 5
+    // 5 paramètres utilisateur
   GRAPH_CONFIG(("unok"), unok, (I_USER("n", "p", "q", "k_p", "k_q"), .pos = true))
-    // Liste
+    // Liste de paramètres
   GRAPH_CONFIG(("grid"), grid, (PARAMS_USERINTS))
   GRAPH_CONFIG(("ring"), ring, (PARAMS_USERINTS, I_USER("n")))
   GRAPH_CONFIG(("cage"), cage, (PARAMS_USERINTS, I_USER("n")))
@@ -696,7 +696,7 @@ query * ParseGraphArgs(void)
     // 3
   GRAPH_CONFIG(("arytree"), ringarytree, (I_PARAMS(0), I_USER("h", "k", "r")))
     // 0
-      // 1 paramètre fixe
+    // 1 paramètre fixe
   GRAPH_CONFIG(("biggs-smith"), biggs, (I_PARAMS(17)))
   GRAPH_CONFIG(("cube", "hexahedron"), crown, (I_PARAMS(4)))
   GRAPH_CONFIG(("octahedron"), antiprism, (I_PARAMS(3)))
@@ -704,7 +704,8 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("associahedron"), flip, (I_PARAMS(6)))
   GRAPH_CONFIG(("tietze"), flower_snark, (I_PARAMS(3)))
   GRAPH_CONFIG(("grotzsch"), mycielski, (I_PARAMS(4)))
-      // 2
+  GRAPH_CONFIG(("dart"), sumgraph, (I_PARAMS(5)))
+    // 2
   GRAPH_CONFIG(("nauru"), pstar, (I_PARAMS(4, 2)))
   GRAPH_CONFIG(("hajos"), sierpinski, (I_PARAMS(2, 3)))
   GRAPH_CONFIG(("netgraph"), sierpinski, (I_PARAMS(2, 3), .not = true))

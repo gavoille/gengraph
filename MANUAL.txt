@@ -1,4 +1,4 @@
-GenGraph v6.2 (novembre 2024) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.3 (janvier 2025) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 
@@ -3138,9 +3138,16 @@ GRAPHES
 
          Graphe biparti à 2n sommets où le i-ème sommet de la première
          partie de taille n est voisin au j-ème sommet de la seconde
-         partie ssi i≤j. Pour n=2, il s'agit de ''path'' à 4
-         sommets. Ce graphe ne possède pas de chemin induit à 5
-         sommets ou plus.
+         partie ssi i ≤ j. Pour n=2, il s'agit de ''path 4''. Ce
+         graphe ne possède pas de chemin induit à 5 sommets ou plus.
+
+....  ''sum-graph n''
+
+         Graphe connexe à n sommets où i est adjacent à j ssi i+j < n.
+	 Il a la propriété d'avoir un nombre maximum de sommets de
+	 degré différent, soit n-1. Les deux sommets de même degré
+	 sont v et v+1, avec v=\ceil{n/2} et deg(v)=floor{n/2}. Le
+	 degré de i vaut deg(i) = n-i - (i<n/2) in {n-i,n-i-1}.
 
 ....  ''flip n''
 
@@ -3423,13 +3430,6 @@ GRAPHES
          partageant une arête et de deux sommets pendants (degré 1)
          attachés à un sommet de degré trois.
 
-....  ''dart''
-
-         Dart Graph, graphe à cinq sommets composé de deux triangles
-         partageant une arête et d'un sommet pendant (degré 1) attaché à
-         un sommet de degré trois. Il peut être obtenu à partir du
-         graphe ''moth'' en supprimant un sommet pendant.
-
 ....  ''bull''
 
          Bull Graph, graphe à cinq sommets auto-complémentaire en forme
@@ -3448,7 +3448,7 @@ GRAPHES
 ....  ''suzuki''
 
          Graphe de Suzuki (2010). C'est l'unique graphe 1-planaire à
-         n=11 sommets et ayant le nombre optimal d'arêtes, soit 4n-8
+         n=11 sommets et ayant le nombre maximum d'arêtes, soit 4n-8
          arêtes (ici 36 donc).
 
 ....  ''harborth''
@@ -4486,9 +4486,16 @@ GRAPHES
 
 ....  ''kite (= banana 1 3 -op not)''
 
-         Kite Graph, graphe à cinq sommets composé de deux triangles
-         partageant une arête et d'un sommet pendant (degré 1) attaché à
-         un sommet de degré deux. C'est aussi un ''parachute 2''.
+         Kite Graph, graphe à 5 sommets composé de deux triangles
+         partageant une arête et d'un sommet pendant (degré 1) attaché
+         à un sommet de degré deux. C'est aussi un ''parachute 2''.
+
+....  ''dart (= sum-graph 5)''
+
+         Dart Graph, graphe à 5 sommets composé de deux triangles
+         partageant une arête et d'un sommet pendant (degré 1) attaché
+         à un sommet de degré trois. Il peut être obtenu aussi à
+         partir du graphe ''moth'' en supprimant un sommet pendant.
 
 ....  ''parapluie n (= parachute n -op not)''
 

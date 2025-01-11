@@ -267,15 +267,18 @@ int crown(query* Q)
 int halfgraph(query* Q)
 /*
   Utilise i<j.
+
+  i->j <=> i<=j-n.
 */
 {
-  int n = Q->param.i[0];
+  int const n = Q->param.i[0];
   switch (Q->code) {
-  case QUERY_INIT: RET_n(2 * n);
-  case QUERY_ADJ: RET_a(Q->i < n && Q->j >= n && Q->i <= Q->j - n);
+  case QUERY_INIT: RET_n(2*n);
+  case QUERY_ADJ: RET_a(Q->i <= Q->j - n);
   case QUERY_LIST: {
-    int const first_j = Q->i < n ? n + Q->i : 0,
-      last_j = Q->i < n ? n * 2 : Q->i + 1 - n;
+    int const
+      first_j = Q->i < n ? n + Q->i : 0,
+      last_j =  Q->i < n ? 2*n      : Q->i + 1 - n;
     Q->d = last_j - first_j;
     ALLOC(Q->L, Q->d);
     for (int j = first_j; j < last_j; ++j) {
@@ -284,6 +287,20 @@ int halfgraph(query* Q)
     return 0;
   }
   }
+  return 1;
+}
+
+
+int sumgraph(query* Q)
+/*
+  i-j <=> i+j < n.
+*/
+{
+  switch(Q->code){
+  case QUERY_INIT: RET_n(Q->param.i[0]);
+  case QUERY_ADJ: RET_a(Q->i+Q->j<Q->param.i[0]);
+  }
+
   return 1;
 }
 

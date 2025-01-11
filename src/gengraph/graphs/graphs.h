@@ -98,16 +98,16 @@ adjacency_t
   tutte, icosahedron, rdodecahedron, herschel, goldner_harary, triplex, jaws,
   starfish, fritsch, soifer, poussin, errera, kittell, frucht, moser,
   markstrom, robertson, heawood4, wiener_araya, zamfirescu, hatzel, harborth,
-  doily, cricket, moth, dart, antenna, suzuki, bull, hgraph, rgraph;
+  doily, cricket, moth, antenna, suzuki, bull, hgraph, rgraph;
 
 
 // Graphes de base
 adjacency_t
   prime, paley, mycielski, ring, cage, gear, crown,
-    halfgraph, parachute, chess, klein, rplg, butterfly,
-    barbell, shuffle, thetagone, udg, hanoi, banana, flower_snark, biggs,
-    linegraph, permutation, sat, gpetersen, antiprism, deltohedron, helm,
-    haar, turan, kneser, rig, kout, expander, margulis,
+  halfgraph, sumgraph, parachute, chess, klein, rplg, butterfly,
+  barbell, shuffle, thetagone, udg, hanoi, banana, flower_snark, biggs,
+  linegraph, permutation, sat, gpetersen, antiprism, deltohedron, helm,
+  haar, turan, kneser, rig, kout, expander, margulis,
   alkane,
   grid, clebsch,
   debruijn, kautz,

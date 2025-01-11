@@ -306,8 +306,6 @@ GFA(cricket, {0,1,2,3,1,4,GFA_END})
 
 GFA(moth, {0,1,2,3,4,1,5,1,3,GFA_END})
 
-GFA(dart, {0,1,2,3,4,1,3,GFA_END})
-
 GFA(antenna, {0,1,2,3,4,5,1,2,5,GFA_END})
 
 GFA(suzuki, {
