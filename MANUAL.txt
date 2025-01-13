@@ -3144,8 +3144,8 @@ GRAPHES
 ....  ''sum-graph n''
 
          Graphe connexe à n sommets où i est adjacent à j ssi i+j < n.
-         C'est l'unique graphe connexe où tous les degrés de ses
-         sommets différents, sauf deux. Le degré du sommet i vaut
+         C'est l'unique graphe connexe où tous les degrés des
+         sommets sont différents, sauf deux. Le degré du sommet i vaut
          deg(i) = n-i - (i<n/2) ∈ {n-i,n-i-1}. Les deux sommets de
          même degré sont v et v+1, avec v=⎡n/2⎤ et deg(v)=⎣n/2⎦.
 

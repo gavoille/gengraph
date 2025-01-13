@@ -1,5 +1,6 @@
 _*
 /gengraph.c
 /lib/**/*.o
+/lib/**/*.a
 /gg-visu*.*
 /gitlab.webloc

@@ -12,6 +12,7 @@ CWARNINGS := -Wall -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-forma
 CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/pcg-random/include -I lib/handymacros
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
 LDLIBS := -L $(BUILD)/lib -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
+MAKEFLAGS += --no-print-directory
 
 ifeq (,$(filter debug test,$(MAKECMDGOALS)))
 	OBJDIR := $(BUILD)/obj/release
@@ -66,6 +67,7 @@ doc-pdf: $(BUILD)/gengraph.pdf
 clean:
 	echo 'Removing directory $(BUILD)/...'
 	$(RM) -r $(BUILD)
+	cd lib/pcg-random/src; $(MAKE) -$(MAKEFLAGS) -s clean; cd ../../..
 
 test: $(TESTEXE)
 
@@ -85,9 +87,9 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
 
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
-	echo "Compiling $@..."
-	cd lib/pcg-random/src; $(MAKE) -$(MAKEFLAGS); cd ../../..
-	mv lib/pcg-random/src/libpcg_random.a $(BUILD)/lib/
+	echo "Compiling PCG Random..."
+	cd lib/pcg-random/src; $(MAKE) -$(MAKEFLAGS) -s; cd ../../..
+	cp lib/pcg-random/src/libpcg_random.a $(BUILD)/lib/
 $(BUILD)/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | $(BUILD)/lib/
 	echo "Compiling HandyMacros..."
 	$(COMPILE.c) $< -o $@
