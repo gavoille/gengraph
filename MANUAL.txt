@@ -3148,9 +3148,9 @@ GRAPHES
          sont différents, sauf deux. Le degré du sommet i vaut deg(i)
          = n-i - (i<n/2) ∈ {n-i,n-i-1}. Les deux sommets de même degré
          sont v et v+1, avec v=⎡n/2⎤ et deg(v)=⎣n/2⎦. Le graphe
-         complémentaire possède également la propriété des degrés
-         uniques sauf deux, mais comprend deux composantes connexes
-         dont un sommet isolé.
+         complémentaire de ''sum-graph n'', qui a aussi la propriété
+         des degrés uniques sauf deux, correpond au graphe composé
+         d'un sommet isolé et de ''sum-graph n-1''.
 
 ....  ''flip n''
 
