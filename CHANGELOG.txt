@@ -696,3 +696,5 @@ HISTORIQUE
    v6.3, janvier 2025 :
       • Nouveau graphe : ''sum-graph''.
       • Redéfinition des graphes : ''dart'', ''half-graph''.
+      • Changements mineurs dans ''mikado'' et ''kneser''.
+      • Correction d'un bug pour ''johnson''.

@@ -1000,6 +1000,7 @@ int turan(query* Q)
 int kneser(query* Q)
 /*
   sets[i][0..k[ sont les ensembles représentant les sommets.
+  NB: on doit avoir k>=1.
 */
 {
   int v,x,y;
@@ -1014,8 +1015,8 @@ int kneser(query* Q)
   }
 
   case QUERY_INIT:{
-    if((n<0)||(k<0)||(k>n)) RET_n(0);
-    SET_n(Binom(n,k)); // on a besoin de Q->n pour allouer sets
+    if(!((n>=k)&&(k>=1)&&(k>=r)&&(r>=0))) RET_n(0); // non défini
+    SET_n(Binom(n,k)); // on a besoin de Q->n pour allouer sets[]
     NALLOC2B(int,sets,Q->n,k); // on connaît Q->n
     if(Q->n==1) return 0; // si Q->n=1, fin: graphe à 1 sommet
     NALLOC(int,S,k);

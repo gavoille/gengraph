@@ -67,21 +67,22 @@ int mikado(query* Q)
   };
 
   int const n = abs(Q->param.i[0]);
-  bool const elimExtr = Q->param.i[0] < 0; // si on doit éliminer les extrémités
+  bool const elimExtr = (Q->param.i[0]<0); // si on doit éliminer les extrémités
   int const m = (n + 1) * (n + 2) / 2 - 1; // nombre maximum de points
 
   switch (Q->code) {
   case QUERY_INIT: {
 
-    int p = 2 * n; // p=nombre de points, n=nombre de segments
+    int p = 2*n; // p=nombre de points, n=nombre de segments
     // tirage de 2n points qui doit être valide : il ne faut pas deux
-    // segments colinéaires s'intersectant.
+    // segments colinéaires s'intersectant et pas de segments vides.
     Q->n = p;
     gen_points: {
-      InitXY(Q);
+      InitXY(Q); // tirage des 2n points
       for (int i = 1; i < n; ++i) { // pour chaque paire {i,j} de segments
         point const A = Q->xy->pos[i * 2];
         point const B = Q->xy->pos[i * 2 + 1];
+	if(A.x==B.x && A.y==B.y) goto gen_points; // pas de segment vide
         for (int j = 0; j < i; ++j) {
           point const C = Q->xy->pos[j * 2];
           point const D = Q->xy->pos[j * 2 + 1];

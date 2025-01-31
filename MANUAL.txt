@@ -3021,42 +3021,53 @@ GRAPHES
 
 ....  ''mikado n''
 
-         Graphe Mikado : graphe planaire aléatoire généré par le processus
-         suivant. On tire au hasard |n| segments de lignes dans le plan.
-         Les sommets sont les intersections et les extrémités des
-         segments, et les arêtes sont les sous-segments en deux sommets
-         consécutifs d'un même segment. Tout graphe planaire sans sommet
-         isolé peut être généré par ce procédé, chaque segment étant
-         précisément une arête. C'est un graphe géométrique. Pour le
-         dessiner, il suffit de dessiner les segments, puis d'ajouter les
-         intersections. Le tirage est réitéré tant qu'il y a deux segments
-         colinéaires s'intersectant. Si n<0, alors les sommets
-         correspondant à des extrémités de segments sont supprimés.
+         Graphe Mikado. C'est un graphe planaire aléatoire généré par
+         le processus suivant. On tire au hasard |n| segments de
+         lignes dans le plan, non vides et deux à eux s'intersectant
+         en au plus un point. Si n<0, alors les sommets correspondant
+         à des extrémités de segments sont supprimés, ce qui garantit
+         un degré minimum de deux. Par défaut les 2|n| extrémités sont
+         prises uniformément dans le carré [0,1]². Les sommets sont
+         les intersections et les extrémités des segments, et les
+         arêtes sont les sous-segments déterminés par deux sommets
+         consécutifs d'un même segment. Il a en moyenne n²/8.64
+         sommets. Tout graphe planaire (sans sommet isolé) peut être
+         généré par ce procédé, chaque segment étant précisément une
+         arête. Le tirage est réitéré tant qu'il y a deux segments
+         colinéaires s'intersectant. C'est un graphe géométrique dont
+         le dessin correspond aux segments et aux points
+         intersections.
 
-         Comme une ligne coupe au plus toutes les autres, le nombre de
-         sommets maximum vérifie Nmax(n) = Nmax(n-1) + (n+1) avec
-         Nmax(1)=2 car un segment a deux extrémités qui sont des sommets.
-         Cela fait Nmax(n) = 2 + 3 + ... + n + (n+1) = (n+1)*(n+2)/2-1. En
-         moyenne le nombre de sommets est binom(n,2)*1/3*p(4) =
-         n(n-1)*25/216 où p(4)=(5/6)^2 est la probabilité d'avoir 4 points
-         en position convexe. En effet, étant donné 4 points A,B,C,D en
-         position convexe, exactement une paire de segments sur ces 4
-         points peut s'intersecter parmi les 3 cas suivants : soit AB
-         intersecte CD, soit AC intersecte BD, soit AD intersecte BC. En
-         position non convexe, aucune intersection n'est possible. En
-         passant, la probabilité d'avoir n points du carré en position
-         convexe vaut p(n) = (binom{2(n-1)}{n-1}/n!)^2 [Valtr95].
+         Comme une ligne coupe au plus toutes les autres, le nombre
+         N(n) maximum de sommets du graphe vérifie N(n) = N(n-1) +
+         (n+1) avec N(1)=2, car un segment a deux extrémités qui sont
+         des sommets. Cela fait N(n) = 2+3+⋯+n+(n+1) = (n+1)*(n+2)/2 -
+         1. En moyenne, le nombre de sommets est binom(n,2)*p(4)/3 =
+         n(n-1)*25/216 = n(n-1)/8.64, où p(4)=(5/6)^2 est la
+         probabilité d'avoir 4 points en position convexe. En effet,
+         étant donné 4 points A,B,C,D en position convexe, exactement
+         une paire de segments sur ces 4 points peut s'intersecter
+         parmi les 3 cas suivants : soit AB intersecte CD, soit AC
+         intersecte BD, soit AD intersecte BC. En position non
+         convexe, aucune intersection n'est possible. En passant, la
+         probabilité d'avoir n points aléatoirement uniforme de [0,1]²
+         en position convexe vaut p(n) = (binom(2(n-1),n-1)/n!)²
+         [Valtr95].
 
 ....  ''kneser n k r''
 
-         Graphe de Kneser généralisé. Le graphe de Kneser K(n,k)
-         classique est obtenu avec r=0. Les sommets sont tous les
-         sous-ensembles à k éléments de [0,n[ (il faut donc 0≤k≤n).
-         Deux sommets sont adjacents ssi leurs ensembles correspondants
-         ont au plus r éléments en commun. Le nombre chromatique de
-         K(n,k), établi par Lovász, vaut n-2k+2 pour tout n≥2k-1>0. Le
-         graphe ''petersen'' est le graphe K(5,2). Ils ont un lien avec
-         les graphes ''johnson'' J(n,k) et ''odd''.
+         Graphe de Kneser généralisé. Les sommets sont tous les
+         sous-ensembles à k éléments de {1,…,n}, et deux sommets sont
+         adjacents ssi leurs sous-ensembles ont au plus r éléments en
+         commun. Il faut n≥k≥1 et k≥r≥0. Ils ont un lien avec les
+         graphes ''johnson'' J(n,k) et ''odd''. Le graphe de Kneser
+         K(n,k) classique est obtenu avec r=0.
+
+         Le graphe K(n,k) est régulier de degré binom(n-k,k). Il est
+         connexe si n>2k, sa clique maximum a ⎣n/k⎦ sommets, et son
+         nombre chromatique vaut n-2k+2 pour tout n≥2k-1>0 ( établi
+         par Lovász). K(n,1) est une clique et K(n,n-1) un
+         stable. K(5,2) est le graphe ''petersen''.
 
 ....  ''gpetersen n r''
 
@@ -3313,7 +3324,7 @@ GRAPHES
 
 ....  ''margulis n''
 
-         Graphe de Margulis à n^2 sommets. Il s'agit d'un expandeur avec
+         Graphe de Margulis à n² sommets. Il s'agit d'un expandeur avec
          λ₂ ≤ 5√2 (cf. graphe "expander n k") de degré maximum 8 et de
          degré minimum 2. Les sommets sont les paires d'entiers (x,y)
          avec x,y ∈ [0,n[ avec les 8 adjacences suivantes : (x+y,y),
@@ -3836,7 +3847,7 @@ GRAPHES
          peut aussi le définir comme le graphe ayant une arête entre i
          et j ssi |i-j| mod r ≠ 0. C'est la définition utilisée pour
          générer ce graphe. Il est régulier lorsque r divise n. Il
-         possède ⌊(r-1)n^2/(2r)⌋ arêtes et est de nombre chromatique
+         possède ⌊(r-1)n²/(2r)⌋ arêtes et est de nombre chromatique
          r. C'est le graphe sans clique de taille r+1 ayant le plus
          grand nombre d'arêtes. Lorsque n=r, il s'agit d'une
          ''clique''. Lorsque n=r+1, il s'agit d'une clique moins une
@@ -3944,7 +3955,7 @@ GRAPHES
          degré des sommets est ≤ 6k. Il peut comporter des croisements
          d'arêtes dès que k>1. Cependant, chaque arête ne peut être
          coupée que O(k²) fois. Plus précisément, c'est un t-planaire
-         pour t≤78k^2-6k (cf. [DMW19]). À partir de k=3 apparaît une
+         pour t≤78k²-6k (cf. [DMW19]). À partir de k=3 apparaît une
          composante connexe de taille linéaire.
 
 ....  ''mst n''
@@ -3959,14 +3970,15 @@ GRAPHES
 
 ....  ''thetagone n p k w''
 
-         Graphe géométrique défini à partir d'un ensemble de n points du
-         carré [0, 1]² (distribution par défaut). En général le graphe
-         est planaire et connexe avec des faces internes de longueur au
-         plus p (pour k diviseur de p et w=1). On peut interpréter les
-         paramètres comme suit : p≥3 est le nombre de côtés d'un polygone
-         régulier, k≥1 le nombre d'axes (ou de directions), et w∈[0,1] le
-         cône de visibilité. Toute valeur de p<3 est interprétée comme
-         une valeur infinie, et le polygone régulier correspondant
+         Graphe géométrique défini à partir d'un ensemble de n points
+         du plan (par défaut uniformément dans le carré [0,1]²). En
+         général le graphe est planaire et connexe avec des faces
+         internes de longueur au plus p (pour k diviseur de p et
+         w=1). On peut interpréter les paramètres comme suit : p≥3 est
+         le nombre de côtés d'un polygone régulier, k≥1 le nombre
+         d'axes (ou de directions), et w∈[0,1] le cône de
+         visibilité. Toute valeur de p<3 est interprétée comme une
+         valeur infinie, et le polygone régulier correspondant
          interprété comme un cercle. L'adjacence entre une paire de
          sommets est déterminée en temps O(kn).
 
@@ -4550,32 +4562,35 @@ GRAPHES
          Associaèdre (3D) : graphe planaire cubique à 14 sommets composé
          de 3 faces carrées et 6 faces pentagonales.
 
-....  ''johnson n k (= kneser n k k-2 -op not)''
+....  ''johnson n k (= kneser n k k-2 -op not, si k≥2)''
+....  ''johnson n k (= kneser n n-1 0 -op not, si k=1)''
 
          Graphe de Johnson J(n,k). Les sommets sont tous les
-         sous-ensembles à k éléments de [0,n[ (il faut donc 0≤k≤n). Deux
-         sommets sont adjacents ssi leurs ensembles correspondant ont
-         k-1 éléments en commun. La distance entre deux sommets est la
-         distance de Hamming entre les ensembles correspondant. Ils sont
-         réguliers de degré k(n-k), de diamètre min{k,n-k}, de
-         sommet-connectivité k(n-k). Ils sont aussi distance-réguliers.
-         J(n,1) est la clique K_n, J(n,2) est le complément du graphe de
-         Kneser K(n,2) et le graphe ligne de K_n. En fait, tout
-         sous-graphe induit de J(n,2) est un graphe ligne. J(4,2) est
-         l'octaèdre, J(5,2) le complément du graphe ''petersen''.
+         sous-ensembles à k éléments de {1,…,n}. Deux sommets sont
+         adjacents ssi leurs sous-ensembles ont k-1 éléments en
+         commun. Il faut n≥k≥1. La distance entre deux sommets est
+         donnée par la distance de Hamming entre les ensembles
+         correspondant. Ils sont réguliers de degré k(n-k), de
+         diamètre min{k,n-k}, de sommet-connectivité k(n-k). Ils sont
+         aussi distance-réguliers. J(n,1) est K_n, J(n,2) est le
+         complément du graphe de Kneser K(n,2) et aussi le graphe
+         ligne de K_n. En fait, tout sous-graphe induit de J(n,2) est
+         un graphe ligne. J(4,2) est l'octaèdre, J(5,2) le complément
+         du graphe ''petersen''.
 
 ....  ''odd n (= kneser 2n-1 n-1 0)''
 
          Odd graph de paramètre n>0. Il s'agit du graphe de Kneser
-         K(2n-1,n-1) dont les sommets correspondent aux binom(2n-1,n-1)
-         sous-ensembles à n-1 éléments de {0,…,2n-2}. Le plus petit
-         cycle impair est toujours de longueur 2n-1. Il est n-régulier
-         et son diamètre est n-1. Il est distance-transitif
-         (automorphisme entre paires de sommets à même distance) et donc
-         distance-régulier. Si n>3, il est hamiltonien et de maille 6.
-         Il n'est jamais un graphe de Cayley si n>2. Pour n=2, il
-         s'agit de K₃ et pour n=3 du graphe ''petersen'' (et donc non
-         hamiltonien).
+         K(2n-1,n-1) dont les sommets correspondent aux
+         binom(2n-1,n-1) sous-ensembles à n-1 éléments de {1,…,2n-1}
+         et sont adjacents s'ils ont au plus n-1 éléments en commun.
+         Le plus petit cycle impair est toujours de longueur 2n-1. Il
+         est n-régulier et son diamètre est n-1. Il est
+         distance-transitif (automorphisme entre paires de sommets à
+         même distance) et donc distance-régulier. Si n>3, il est
+         hamiltonien et de maille 6. Il n'est jamais un graphe de
+         Cayley si n>2. Pour n=2, il s'agit de K₃ et pour n=3 du
+         graphe ''petersen'' (et donc non hamiltonien).
 
 ....  ''biggs-smith (= biggs 17)''
 

@@ -514,7 +514,8 @@ query * ParseGraphArgs(void)
       Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
     })
   GRAPH_CONFIG(("johnson"), kneser, (I_PARAMS(0), I_USER("n", "k"), .not = true), {
-      Q->param.i[2] = Q->param.i[1] - 2;
+      if(Q->param.i[1]>1) Q->param.i[2] = Q->param.i[1]-2;
+      else Q->param.i[2] = 0, Q->param.i[1] = Q->param.i[0]-1;
     })
   GRAPH_CONFIG(("odd"), kneser, (I_PARAMS([2] = 0)), {
       int n; NextArg("n", "%d", &n);
