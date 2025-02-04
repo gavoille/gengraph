@@ -513,9 +513,10 @@ query * ParseGraphArgs(void)
       Q->param.i[1] = -Q->param.i[1];
       Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
     })
-  GRAPH_CONFIG(("johnson"), kneser, (I_PARAMS(0), I_USER("n", "k"), .not = true), {
+  GRAPH_CONFIG(("johnson"), kneser, (I_PARAMS(0), I_USER("n", "k")), {
       if(Q->param.i[1]>1) Q->param.i[2] = Q->param.i[1]-2;
       else Q->param.i[2] = 0, Q->param.i[1] = Q->param.i[0]-1;
+      Q = PutGraphConfig(op_not, QUERIES(Q));
     })
   GRAPH_CONFIG(("odd"), kneser, (I_PARAMS([2] = 0)), {
       int n; NextArg("n", "%d", &n);
@@ -526,7 +527,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("bipartite"), rpartite, (I_PARAMS(2), I_USER("p", "q"), 1))
   GRAPH_CONFIG(("clique", "complete"), ring, (I_PARAMS(0), I_USER("n"), .not = true))
   GRAPH_CONFIG(("tournament"), ring, (I_PARAMS(0), I_USER("n"), .directed = true, .loop = -1, .not = true), {
-      Q = PutGraphConfig(&op_half, QUERIES(Q), .directed = true);
+      Q = PutGraphConfig(op_half, QUERIES(Q), .directed = true);
     })
   GRAPH_CONFIG(("split"), ring, (I_PARAMS(0), I_USER("n", "k"), 1), { // ring n-k 0 -op apex -k
       Q->param.i[0] = Q->param.i[1] - Q->param.i[2]; // n <- n-k
