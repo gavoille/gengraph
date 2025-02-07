@@ -1093,9 +1093,11 @@ OPTIONS
 ....     ``-op cartesian-prod``
 
             Réalise le produit cartésien de deux graphes. Le produit
-            cartésien consiste à remplacer chaque sommet d'un des deux
-            graphes par une copie de l'autre graphe (c'est une opération
-            symétrique).
+            cartésien consiste à créer, pour chaque sommet u du premier
+            graphe et chaque sommet v du second, un sommet nommé (u,v),
+            qui se trouve à la fois dans une copie du premier graphe
+            (sommets de même v) et dans une copie du second (sommets de
+            même u).
 
 ....     ``-op half``
 
