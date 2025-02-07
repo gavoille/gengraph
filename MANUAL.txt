@@ -1,4 +1,4 @@
-GenGraph v6.3 (janvier 2025) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.3 (février 2025) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 
@@ -1090,6 +1090,13 @@ OPTIONS
             sommet est remplacé par un stable à r sommets, et chaque
             arête par un biparti complet K,,r,r,,.
 
+....     ``-op cartesian-prod``
+
+            Réalise le produit cartésien de deux graphes. Le produit
+            cartésien consiste à remplacer chaque sommet d'un des deux
+            graphes par une copie de l'autre graphe (c'est une opération
+            symétrique).
+
 ....     ``-op half``
 
             Ne garde que le triangle supérieur de la matrice d'adjacence,
@@ -1225,6 +1232,8 @@ OPTIONS
             lequel les arêtes sont cumulées au lieu d'être fusionnées. Si
             deux sommets sont adjacents dans plusieurs graphes, ils
             seront donc reliés par plusieurs arêtes parallèles.
+
+            Ex : gengraph ''path'' 11 [[-dup]] [[-op union-de]] [[-fast]] [[-op subdiv]] 4 [[-visu]]
 
 ....     ``-op line-graph``
 
@@ -2662,7 +2671,6 @@ OPTIONS
          cette commande n'a pas d'effet.
 
          Ex : gengraph ''cycle'' 10 **-n-times - 10** [[-op union-d]] [[-visu]]
-              gengraph ''path'' 11 **-n-times - 2** [[-op union-de]] [[-op subdiv]] 4 [[-fast]] -visu
 
 ....  ``-quit``
 
