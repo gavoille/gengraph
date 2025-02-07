@@ -515,10 +515,10 @@ query * ParseGraphArgs(void)
     })
   GRAPH_CONFIG(("johnson"), kneser, (I_PARAMS(0), I_USER("n", "k")), {
       if(Q->param.i[1]>1) Q->param.i[2] = Q->param.i[1]-2;
-      else Q->param.i[2] = 0, Q->param.i[1] = Q->param.i[0]-1;
+      else Q->param.i[1] = Q->param.i[0]-1;
       Q = PutGraphConfig(op_not, QUERIES(Q));
     })
-  GRAPH_CONFIG(("odd"), kneser, (I_PARAMS([2] = 0)), {
+  GRAPH_CONFIG(("odd"), kneser, (I_PARAMS(0, 0, 0)), {
       int n; NextArg("n", "%d", &n);
       Q->param.i[0] = 2 * n - 1;
       Q->param.i[1] = n - 1;
@@ -701,7 +701,7 @@ query * ParseGraphArgs(void)
     // 1 paramètre fixe
   GRAPH_CONFIG(("biggs-smith"), biggs, (I_PARAMS(17)))
   GRAPH_CONFIG(("cube", "hexahedron"), crown, (I_PARAMS(4)))
-  GRAPH_CONFIG(("octahedron"), antiprism, (I_PARAMS(3)))
+  GRAPH_CONFIG(("octahedron"), antiprism, (I_PARAMS(3, 1)))
   GRAPH_CONFIG(("dodecahedron"), gpetersen, (I_PARAMS(10, 2)))
   GRAPH_CONFIG(("associahedron"), flip, (I_PARAMS(6)))
   GRAPH_CONFIG(("tietze"), flower_snark, (I_PARAMS(3)))
