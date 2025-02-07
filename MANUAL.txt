@@ -1058,9 +1058,9 @@ OPTIONS
 
 ....     ``-op star <n>``
 
-            Ajoute des sommets pendants (c-à-d de degré 1) aux sommets du
-            graphe absorbé. Si le graphe est orienté, les nouveaux sommets
-            recevront un arc sortant seulement.
+            Ajoute des sommets pendants (c'est-à-dire de degré 1) aux
+            sommets du graphe absorbé. Si le graphe est orienté, les
+            nouveaux sommets recevront un arc sortant seulement.
 
             • Si n>0, alors n représente le nombre total de sommets
               ajoutés, chacun des n sommets étant connecté aléatoirement
@@ -2499,8 +2499,8 @@ OPTIONS
 ....  ``-vsize``
 
          Rend la taille des sommets proportionnelle à leur degré, alors
-         que par défaut elle est fixe (c-à-d identique pour tous les
-         sommets).
+         que par défaut elle est fixe (c'est-à-dire identique pour tous
+         les sommets).
 
          Cette option n'a d'effet qu'avec les formats graphiques : DOT et
          ses dérivés, HTML et TikZ. Elle peut être combinée avec

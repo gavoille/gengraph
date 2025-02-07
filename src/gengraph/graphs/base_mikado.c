@@ -82,7 +82,7 @@ int mikado(query* Q)
       for (int i = 1; i < n; ++i) { // pour chaque paire {i,j} de segments
         point const A = Q->xy->pos[i * 2];
         point const B = Q->xy->pos[i * 2 + 1];
-	if(A.x==B.x && A.y==B.y) goto gen_points; // pas de segment vide
+        if (A.x == B.x && A.y == B.y) goto gen_points; // pas de segment vide
         for (int j = 0; j < i; ++j) {
           point const C = Q->xy->pos[j * 2];
           point const D = Q->xy->pos[j * 2 + 1];
