@@ -1099,6 +1099,14 @@ OPTIONS
             (sommets de même v) et dans une copie du second (sommets de
             même u).
 
+....     ``-op tensor-prod``
+
+            Réalise le produit tensoriel de deux graphes. Ce produit
+            consiste à créer, pour chaque sommet u du premier graphe et
+            chaque sommet v du second, un sommet (u,v), connecté à
+            (u',v') si le premier graphe contient l'arête ``u-u'`` et si
+            le second contient l'arête ``v-v'``.
+
 ....     ``-op half``
 
             Ne garde que le triangle supérieur de la matrice d'adjacence,

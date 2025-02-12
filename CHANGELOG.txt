@@ -699,4 +699,5 @@ HISTORIQUE
       • Redéfinition des graphes : ''dart'', ''half-graph''.
       • Changements mineurs dans ''mikado'' et ''kneser''.
       • Correction d'un bug pour ''johnson''.
-      • Nouvelle opération : [[``-op cartesian-prod``]].
+      • Nouvelles opérations : [[``-op cartesian-prod``]], [[``-op
+        tensor-prod``]].

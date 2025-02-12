@@ -226,54 +226,88 @@ int op_blowup(query * Q)
 
 int op_cartesian_prod(query * Q)
 {
-  query * * subQ = Q->param.Q;
+  query * subQ1 = Q->param.Q[0],
+    * subQ2 = Q->param.Q[1];
 
   switch (Q->code) {
   case QUERY_INIT:
     if (opaux(Q) != 0) return 1;
-    RET_n(subQ[0]->n * subQ[1]->n);
+    RET_n(subQ1->n * subQ2->n);
 
   case QUERY_ADJ: {
-    int i0 = Q->i % subQ[0]->n,
-      i1 = Q->i / subQ[0]->n,
-      j0 = Q->j % subQ[0]->n,
-      j1 = Q->j / subQ[0]->n;
-    if (i0 == j0) {
-      if (i1 == j1) {
-        RET_a(QueryAdj(subQ[0], i0, j0) && QueryAdj(subQ[1], i1, j1));
+    int i1 = Q->i % subQ1->n,
+      i2 = Q->i / subQ1->n,
+      j1 = Q->j % subQ1->n,
+      j2 = Q->j / subQ1->n;
+    if (i1 == j1) {
+      if (i2 == j2) {
+        RET_a(QueryAdj(subQ1, i1, j1) && QueryAdj(subQ2, i2, j2));
       }
-      RET_a(QueryAdj(subQ[1], i1, j1));
-    } else if (i1 == j1) {
-      RET_a(QueryAdjOrdered(subQ[0], i0, j0));
+      RET_a(QueryAdj(subQ2, i2, j2));
+    } else if (i2 == j2) {
+      RET_a(QueryAdjOrdered(subQ1, i1, j1));
     }
     RET_a(false);
   }
 
   case QUERY_LIST: {
-    int i0 = Q->i % subQ[0]->n,
-      i1 = Q->i / subQ[0]->n;
-    QueryList(subQ[0], i0);
-    QueryList(subQ[1], i1);
-    Q->d = subQ[0]->d + subQ[1]->d;
+    int i1 = Q->i % subQ1->n,
+      i2 = Q->i / subQ1->n;
+    QueryList(subQ1, i1);
+    QueryList(subQ2, i2);
+    Q->d = subQ1->d + subQ2->d;
     ALLOC(Q->L, Q->d);
     int j = 0;
-    for (int k = 0; k < subQ[0]->d; ++k) {
-      Q->L[j] = subQ[0]->L[k] + i1 * subQ[0]->n;
+    for (int k = 0; k < subQ1->d; ++k) {
+      Q->L[j] = subQ1->L[k] + i2 * subQ1->n;
       ++j;
     }
-    for (int k = 0; k < subQ[1]->d; ++k) {
-      Q->L[j] = subQ[1]->L[k] * subQ[0]->n + i0;
+    for (int k = 0; k < subQ2->d; ++k) {
+      Q->L[j] = subQ2->L[k] * subQ1->n + i1;
       ++j;
     }
-    free(subQ[0]->L);
-    free(subQ[1]->L);
+    free(subQ1->L);
+    free(subQ2->L);
     return 0;
   }
 
   case QUERY_NAME: {
-    int i0 = Q->i % subQ[0]->n,
-      i1 = Q->i / subQ[0]->n;
-    sprintf(Q->name, "%s,%s", QueryName(subQ[0], i0), QueryName(subQ[1], i1));
+    int i1 = Q->i % subQ1->n,
+      i2 = Q->i / subQ1->n;
+    sprintf(Q->name, "%s,%s", QueryName(subQ1, i1), QueryName(subQ2, i2));
+    return 0;
+  }
+
+  case QUERY_END:
+    return opaux(Q);
+  }
+
+  return 1;
+}
+
+
+int op_tensor_prod(query * Q)
+{
+  query * subQ1 = Q->param.Q[0],
+    * subQ2 = Q->param.Q[1];
+
+  switch (Q->code) {
+  case QUERY_INIT:
+    if (opaux(Q) != 0) return 1;
+    RET_n(subQ1->n * subQ2->n);
+
+  case QUERY_ADJ: {
+    int i1 = Q->i % subQ1->n,
+      i2 = Q->i / subQ1->n,
+      j1 = Q->j % subQ1->n,
+      j2 = Q->j / subQ1->n;
+    RET_a(QueryAdj(subQ2, i2, j2) && QueryAdjOrdered(subQ1, i1, j1));
+  }
+
+  case QUERY_NAME: {
+    int i1 = Q->i % subQ1->n,
+      i2 = Q->i / subQ1->n;
+    sprintf(Q->name, "%s,%s", QueryName(subQ1, i1), QueryName(subQ2, i2));
     return 0;
   }
 
