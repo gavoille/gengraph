@@ -701,3 +701,5 @@ HISTORIQUE
       • Correction d'un bug pour ''johnson''.
       • Nouvelles opérations : [[``-op cartesian-prod``]], [[``-op
         tensor-prod``]].
+      • Remplacement de ``-vsize`` par [[``-vsize deg``]]. Ajout des
+        options [[``-vcolor none``]] et [[``-vsize none``]].

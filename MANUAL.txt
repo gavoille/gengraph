@@ -2395,8 +2395,8 @@ OPTIONS
 
 ....  ``-vcolor <mode> [<paramètre>]...``
 
-         Ces options permettent de modifier la couleur des sommets. Elles
-         n'ont d'effet qu'avec les formats graphiques : DOT et ses
+         Ces options permettent de modifier la couleur des sommets.
+         Elles n'ont d'effet qu'avec les formats graphiques : DOT et ses
          dérivés ainsi que HTML (voir [[``-format``]]).
 
          Les attributs par défaut des sommets (couleurs, formes, etc.)
@@ -2508,19 +2508,25 @@ OPTIONS
 
 ....  ``-vsize``
 
-         Rend la taille des sommets proportionnelle à leur degré, alors
-         que par défaut elle est fixe (c'est-à-dire identique pour tous
-         les sommets).
-
-         Cette option n'a d'effet qu'avec les formats graphiques : DOT et
-         ses dérivés, HTML et TikZ. Elle peut être combinée avec
-         [[``-vcolor``]].
+         Cette option permet d'individualiser la taille des sommets
+         selon un paramètre, alors que par défaut, tous les sommets ont
+         la même taille. Cela n'a d'effet qu'avec les formats
+         graphiques : DOT et ses dérivés, HTML et TikZ. ``-vsize`` peut
+         être combiné avec [[``-vcolor``]].
 
          Aux formats DOT et TikZ, lorsqu'il y a une étiquette dans le
-         sommet (mise en place par [[``-label``]]), elle impose à celui-ci
-         une taille minimale. On doit alors généralement utiliser
-         [[``-view vsize``]] pour voir les différences de taille mises en
-         place par ``-vsize``.
+         sommet (mise en place par [[``-label``]]), elle impose à
+         celui-ci une taille minimale. On doit alors généralement
+         utiliser [[``-view vsize``]] pour voir les différences de
+         taille mises en place par ``-vsize``.
+
+....     ``-vsize none``
+
+            Met fin à l'effet des options ``-vsize`` précédentes.
+
+....     ``-vsize deg``
+
+            Rend la taille des sommets proportionnelle à leur degré.
 
 ....  ``-view <option> [<paramètre>]...``
 ....  ``-view no <option>``

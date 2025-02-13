@@ -33,7 +33,15 @@ bool ParseOutputSettingsOptions(void)
   } else if (ARG_EQ("-noheader")) {
     FORMAT.header = false;
   } else if (ARG_EQ("-vsize")) {
-    FORMAT.vSize = 1;
+    NextArg("mode");
+    CheckHelp(1);
+    if (ARG_EQ("deg")) {
+      FORMAT.vSize = 1;
+    } else if (ARG_EQ("none")) {
+      FORMAT.vSize = 0;
+    } else {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
+    }
   } else if (ARG_EQ("-caption")) {
     VIEW.caption = NextArg("titre");
     if (VIEW.caption[0] == '\0') {
