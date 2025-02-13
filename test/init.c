@@ -66,3 +66,17 @@ void PopLastQuery(query * Q, graph * G)
   free_query(Q);
   --QSTACK.cur;
 }
+
+
+cmd_string GetTestPath(char const * exePath, char const * filename)
+/*
+  Fournit une chaine correspondant à exePath où le nom de fichier est
+  remplacé par filename.
+*/
+{
+  char const * lastSlash = strrchr(exePath, '/');
+  int filenamePos = lastSlash == NULL ? 0 : lastSlash + 1 - exePath;
+  cmd_string path;
+  sprintf(path.s, "%.*s%s", filenamePos, exePath, filename);
+  return path;
+}
