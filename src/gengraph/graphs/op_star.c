@@ -304,6 +304,25 @@ int op_tensor_prod(query * Q)
     RET_a(QueryAdj(subQ2, i2, j2) && QueryAdjOrdered(subQ1, i1, j1));
   }
 
+  case QUERY_LIST: {
+    int i1 = Q->i % subQ1->n,
+      i2 = Q->i / subQ1->n;
+    QueryList(subQ1, i1);
+    QueryList(subQ2, i2);
+    Q->d = subQ1->d * subQ2->d;
+    ALLOC(Q->L, Q->d);
+    int k = 0;
+    for (int j1 = 0; j1 < subQ1->d; ++j1) {
+      for (int j2 = 0; j2 < subQ2->d; ++j2) {
+        Q->L[k] = subQ2->L[j2] * subQ1->n + subQ1->L[j1];
+        ++k;
+      }
+    }
+    free(subQ1->L);
+    free(subQ2->L);
+    return 0;
+  }
+
   case QUERY_NAME: {
     int i1 = Q->i % subQ1->n,
       i2 = Q->i / subQ1->n;
