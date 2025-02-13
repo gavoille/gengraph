@@ -14,32 +14,12 @@ int main(void)
   assert(QSTACK.cur == 1);
 
   query * Q = QSTACK.stack[QSTACK.cur];
-  graph * G = GenQueryGraph(Q);
+  InitQuery(Q);
 
-  assert(0 <= G->n && G->n <= 20);
-  int n = G->n;
-  long m = CountEdges(G);
+  assert(0 <= Q->n && Q->n <= 20);
 
-  PopLastQuery(Q, G);
-
-
-  pcg32_srandom(0, FORMAT.mainSeed);
-
-
-  Run("mesh", "4", "5", "-op", "del-v", ".5", "-fast");
-
-  assert(QSTACK.cur == 1);
-
-  Q = QSTACK.stack[QSTACK.cur];
-  G = GenQueryGraph(Q);
-
-  assert(G->n == n);
-  assert(CountEdges(G) == m);
-
-  PopLastQuery(Q, G);
-
-
-  pcg32_srandom(0, FORMAT.mainSeed);
+  QueryCall(Q, END);
+  PopLastQuery(Q, NULL);
 
 
   Run("mesh", "4", "5", "-op", "del-v", "-4");
@@ -47,28 +27,12 @@ int main(void)
   assert(QSTACK.cur == 1);
 
   Q = QSTACK.stack[QSTACK.cur];
-  G = GenQueryGraph(Q);
+  InitQuery(Q);
 
-  assert(G->n == 16);
-  m = CountEdges(G);
+  assert(Q->n == 16);
 
-  PopLastQuery(Q, G);
-
-
-  pcg32_srandom(0, FORMAT.mainSeed);
-
-
-  Run("mesh", "4", "5", "-op", "del-v", "-4", "-fast");
-
-  assert(QSTACK.cur == 1);
-
-  Q = QSTACK.stack[QSTACK.cur];
-  G = GenQueryGraph(Q);
-
-  assert(G->n == 16);
-  assert(CountEdges(G) == m);
-
-  PopLastQuery(Q, G);
+  QueryCall(Q, END);
+  PopLastQuery(Q, NULL);
 
 
   DeinitTest();

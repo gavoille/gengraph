@@ -43,7 +43,7 @@ int main(void)
   sprintf(nStr, "%d", n);
 
 
-  Run("mikado", nStr, "-store");
+  Run("mikado", nStr);
 
   assert(QSTACK.cur == 1);
 
@@ -59,43 +59,11 @@ int main(void)
   PopLastQuery(Q, NULL);
 
 
-  Run("mikado", nStr, "-fast");
-
-  assert(QSTACK.cur == 1);
-
-  Q = QSTACK.stack[QSTACK.cur];
-  InitQuery(Q);
-
-  assert(n * 2 <= Q->n && Q->n <= MaxNumberOfVertices(n, false));
-  assert(CountQueryEdges(Q) == NumberOfEdgesWithExtr(n, Q->n));
-
-  CheckMikadoNodes(Q, false);
-
-  QueryCall(Q, END);
-  PopLastQuery(Q, NULL);
-
-
   n = randomu(30) + 20; // nombre de mikados entre 20 et 49
   sprintf(nStr, "-%d", n);
 
 
-  Run("mikado", nStr, "-store");
-
-  assert(QSTACK.cur == 1);
-
-  Q = QSTACK.stack[QSTACK.cur];
-  InitQuery(Q);
-
-  assert(0 <= Q->n && Q->n <= MaxNumberOfVertices(n, true));
-  assert(CountQueryEdges(Q) <= MaxNumberOfEdgesWithoutExtr(n, Q->n));
-
-  CheckMikadoNodes(Q, true);
-
-  QueryCall(Q, END);
-  PopLastQuery(Q, NULL);
-
-
-  Run("mikado", nStr, "-fast");
+  Run("mikado", nStr);
 
   assert(QSTACK.cur == 1);
 

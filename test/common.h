@@ -13,7 +13,7 @@ void ChangeMainSeed(uint64_t seed);
 
 void PopLastQuery(query * Q, graph * G);
 
-cmd_string GetTestPath(char const * exePath, char const * filename);
+cmd_string ChangeFilename(char const * origPath, char const * newFilename);
 
 
 #define Run(...) \

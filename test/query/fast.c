@@ -3,9 +3,6 @@
 #include <gengraph/algos/algos.h>
 
 
-#define MAX_ARGS 10
-
-
 void EnsureFilesAreIdentical(char const * filePath1, char const * filePath2)
 {
   FILE * file1 = fopen(filePath1, "rb"),
@@ -30,27 +27,32 @@ int main(int argc, char * argv[])
   char seedStr[32];
   sprintf(seedStr, "%" PRIu64, seed);
 
-  cmd_string outputFilename = GetTestPath(argv[0], "graph.gg"),
-    outputFilenameFast = GetTestPath(argv[0], "graph-fast.gg");
+  cmd_string outputFilename = ChangeFilename(argv[0], "graph.txt"),
+    outputFilenameFast = ChangeFilename(argv[0], "graph-fast.txt");
 
 
-  char const * commands[][MAX_ARGS] = {
+  #define MAX_ARGS 10
+  char const * graphCmds[][MAX_ARGS] = {
     { "caterpillar", "20" },
+    { "mikado", "20" },
+    { "mesh", "4", "5", "-op", "del-v", ".5" },
+    { "mesh", "4", "5", "-op", "del-v", "-4" },
   };
-  for (size_t i = 0; i < array_len(commands); ++i) {
+
+  for (size_t i = 0; i < array_len(graphCmds); ++i) {
     char const * argv[MAX_ARGS + 10] = { "gengraph", "-main-seed", seedStr };
     size_t k = 0; // nombre d'arguments
-    while (commands[i][k] != NULL) ++k;
+    while (k < MAX_ARGS && graphCmds[i][k] != NULL) ++k;
 
     char const * moreArgs[] = { "-output", outputFilename.s };
-    hm_memcpy(argv + 3, commands[i], k);
+    hm_memcpy(argv + 3, graphCmds[i], k);
     hm_memcpy(argv + 3 + k, moreArgs, array_len(moreArgs));
     ARGS.argc = 3 + k + array_len(moreArgs);
     ARGS.argv = argv;
     ParseArgs(1, ARGS.argc);
 
     char const * moreArgsFast[] = { "-op", "simplify", "-fast", "-output", outputFilenameFast.s };
-    hm_memcpy(argv + 3, commands[i], k);
+    hm_memcpy(argv + 3, graphCmds[i], k);
     hm_memcpy(argv + 3 + k, moreArgsFast, array_len(moreArgsFast));
     ARGS.argc = 3 + k + array_len(moreArgsFast);
     ARGS.argv = argv;
