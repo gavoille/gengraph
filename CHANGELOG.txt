@@ -703,3 +703,5 @@ HISTORIQUE
         tensor-prod``]].
       • Remplacement de ``-vsize`` par [[``-vsize deg``]]. Ajout des
         options [[``-vcolor none``]] et [[``-vsize none``]].
+      • Ajout du mode [[``-fast``]] et d'une variante pour
+        ''line-graph''.

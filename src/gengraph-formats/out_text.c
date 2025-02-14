@@ -1,4 +1,3 @@
-#include "gengraph-formats/format.h"
 #include "internal.h"
 #include "color.h"
 #include <gengraph/xy.h>
@@ -89,7 +88,7 @@ int * OutEdgesFast(FILE * file, query * Q)
     G = new_graph(Q->n);
     G->sym = false; // attention : à cause de ça, d<>G->d possiblement
     DegreesZero(G);
-    ALLOC0(dAlloc, G->n);
+    ALLOC0(dAlloc, G->n); // dAlloc[i] est la taille allouée pour G->L[i]
   }
   NALLOC0(int, d, Q->n); // degrés des sommets
 
@@ -97,18 +96,19 @@ int * OutEdgesFast(FILE * file, query * Q)
 
   query_edge_data qe_data = {};
   while (QueryEdge(Q, &qe_data)) {
-    OutAdj(file, Q, Q->i, Q->j, &cpt, &lastV);
+    int i = Q->i, j = Q->j; // car modifiés pour l'obtention du nom des sommets
+    OutAdj(file, Q, i, j, &cpt, &lastV);
 
     if (OUT.mem) {
-      if (G->d[Q->i] >= dAlloc[Q->i]) {
-        dAlloc[Q->i] = max(dAlloc[Q->i] + 1, dAlloc[Q->i] * 2);
-        REALLOC(G->L[Q->i], dAlloc[Q->i]);
+      if (G->d[i] >= dAlloc[i]) {
+        dAlloc[i] = max(dAlloc[i] + 1, dAlloc[i] * 2);
+        REALLOC(G->L[i], dAlloc[i]);
       }
-      AddArc(G, Q->i, Q->j);
+      AddArc(G, i, j);
     }
 
-    ++d[Q->i];
-    ++d[Q->j];
+    ++d[i];
+    ++d[j];
   }
 
   if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {

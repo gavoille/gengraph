@@ -749,48 +749,6 @@ int biggs(query* Q)
 }
 
 
-int linegraph(query* Q)
-/*
-  Chaque sommet i possède 2 couleurs prises dans [0,k[. Les sommets i
-  et j sont adjacents si une couleur de l'un est une couleur de
-  l'autre. Utilise cols[u].{i,j} pour la représentation des
-  couleurs du sommet u.
-*/
-{
-  switch(Q->code){
-
-  case QUERY_NAME:{
-    couple *cols=Q->data;
-    sprintf(Q->name,"(%d,%d)",cols[Q->i].i,cols[Q->j].j);
-    return 0;
-  }
-
-  case QUERY_INIT:{
-    SET_n(Q->param.i[0]);
-    int k=Q->param.i[1];
-    if(k<=0) RET_n(0);
-    NALLOC(couple,cols,Q->n);
-    for(int u=0;u<Q->n;u++){
-      cols[u].i=randomu_r(&Q->rng,k);
-      cols[u].j=randomu_r(&Q->rng,k);
-    }
-    Q->data=cols;
-    return 0;
-  }
-
-  case QUERY_ADJ:{
-    couple *cols=Q->data;
-    RET_a(
-          ((cols[Q->i].i==cols[Q->j].i)||(cols[Q->i].i==cols[Q->j].j)||
-           (cols[Q->i].j==cols[Q->j].i)||(cols[Q->i].j==cols[Q->j].j))
-          );
-  }
-  }
-
-  return 1;
-}
-
-
 int permutation(query* Q)
 /*
   wrap[i] = permutation du sommet i.

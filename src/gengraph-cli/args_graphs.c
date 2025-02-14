@@ -38,7 +38,7 @@ typedef struct {
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
   bool directed;
-  int loop;
+  int loop; // -1 pour forcer Q->loop=false, 1 pour forcer Q->loop=true
   bool not, pos;
   int xyType;
   bool isGroup;
@@ -252,8 +252,8 @@ query * ParseGraphArgs(void)
   if ((Q = GraphConfigAlkane()) != NULL);
 
   // Graphes externes
-  GRAPH_CONFIG(("load"), load, (PARAMS_LOAD, I_PARAMS(0), .loop = true))
-  GRAPH_CONFIG(("load-str"), load, (PARAMS_LOAD, I_PARAMS(1), .loop = true))
+  GRAPH_CONFIG(("load"), load, (PARAMS_LOAD, I_PARAMS(0), .loop = 1))
+  GRAPH_CONFIG(("load-str"), load, (PARAMS_LOAD, I_PARAMS(1), .loop = 1))
   GRAPH_CONFIG(("load+"), group_load, (PARAMS_LOAD, I_PARAMS(0), .isGroup = true))
   GRAPH_CONFIG(("load-str+"), group_load, (PARAMS_LOAD, I_PARAMS(1, 0), .isGroup = true))
 
@@ -376,7 +376,7 @@ query * ParseGraphArgs(void)
   GRAPH_CONFIG(("sierpinski"), sierpinski, (I_USER("n", "b")))
   GRAPH_CONFIG(("banana"), banana, (I_USER("n", "k")))
   GRAPH_CONFIG(("kpage"), kpage, (I_USER("n", "k")))
-  GRAPH_CONFIG(("line-graph"), linegraph, (I_USER("n", "k")))
+  GRAPH_CONFIG(("line-graph"), linegraph, (I_USER("n", "k"), .loop = 1))
   GRAPH_CONFIG(("linial"), linial, (I_USER("n", "t")))
   GRAPH_CONFIG(("linialc"), linialc, (I_USER("m", "t")))
   GRAPH_CONFIG(("expander"), expander, (I_USER("n", "k")))

@@ -4064,20 +4064,32 @@ GRAPHES
 
          Graphe ligne aléatoire à n sommets et de paramètre k>0 entier.
          Plus k est petit, plus le graphe est dense, le nombre d'arêtes
-         étant proportionnel à (n/k)². Si k=1, il s'agit d'une ''clique''
-         à n sommets. Ces graphes sont obtenus en choisissant, pour
-         chaque sommet, deux couleurs de [0,k[. Deux sommets sont
-         adjacents ssi ils possèdent la même couleur. Il contient le
-         graphe ''uno n k k'' comme sous-graphe. Ces graphes sont
-         sans griffe (c'est-à-dire sans ''claw'' induit). Tout graphe
-         ligne est claw-free, et les graphes lignes connexes avec un
-         nombre pair de sommets possèdent toujours un couplage parfait.
+         étant proportionnel à (n/k)². Si k=1, il s'agit d'une clique
+         avec boucles et doubles arêtes. Ces graphes sont obtenus en
+         choisissant, pour chaque sommet, deux couleurs de [0,k[. Deux
+         sommets sont adjacents ssi ils possèdent la même couleur. Il
+         contient le graphe ''uno n k k'' comme sous-graphe. Ces graphes
+         sont sans griffe (c'est-à-dire sans ''claw'' induit). Tout
+         graphe ligne est claw-free, et les graphes lignes connexes avec
+         un nombre pair de sommets possèdent toujours un couplage
+         parfait.
+
+         Si un sommet a deux fois la même couleur, alors il doit avoir
+         une boucle, c'est pourquoi [[``-loop``]] est activé par défaut
+         pour ce graphe. Si deux sommets ont la même paire de couleurs,
+         alors ils sont reliés par deux arêtes, ce que l'on ne peut voir
+         qu'avec [[``-fast``]]. Ces cas de sommets peuvent empêcher les
+         graphes d'être inversés avec [[``-op line-graph-root``]].
 
          On rappelle qu'un graphe G est le graphe ligne d'un graphe H si
          les sommets de G correspondent aux arêtes de H et où deux
          sommets de G sont adjacents ssi les arêtes correspondantes dans
-         H sont incidentes. On parle parfois de graphe adjoint. Voir
-         aussi [[``-op line-graph``]].
+         H sont incidentes. On parle parfois de graphe adjoint.
+
+         Il existe une variante : ``[[-variant]] 1``, calculant le
+         graphe ligne d'un graphe orienté, option qui devrait être
+         combinée avec [[``-directed``]]. Voir [[``-op line-graph``]]
+         pour la définition du graphe ligne d'un graphe orienté.
 
 ....  ''uno n p q''
 
