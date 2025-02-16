@@ -37,6 +37,7 @@ int main(int argc, char * argv[])
     { "mikado", "20" },
     { "mesh", "4", "5", "-op", "del-v", ".5" },
     { "mesh", "4", "5", "-op", "del-v", "-4" },
+    { "random", "15", ".3", "-op", "line-graph" },
   };
 
   for (size_t i = 0; i < array_len(graphCmds); ++i) {
@@ -50,6 +51,7 @@ int main(int argc, char * argv[])
     ARGS.argc = 3 + k + array_len(moreArgs);
     ARGS.argv = argv;
     ParseArgs(1, ARGS.argc);
+    assert(QSTACK.cur == 0);
 
     char const * moreArgsFast[] = { "-op", "simplify", "-fast", "-output", outputFilenameFast.s };
     hm_memcpy(argv + 3, graphCmds[i], k);
@@ -57,6 +59,7 @@ int main(int argc, char * argv[])
     ARGS.argc = 3 + k + array_len(moreArgsFast);
     ARGS.argv = argv;
     ParseArgs(1, ARGS.argc);
+    assert(QSTACK.cur == 0);
 
     EnsureFilesAreIdentical(outputFilename.s, outputFilenameFast.s);
   }
