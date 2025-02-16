@@ -33,6 +33,12 @@ int main(int argc, char * argv[])
 
   #define MAX_ARGS 10
   char const * graphCmds[][MAX_ARGS] = {
+    { "ring", "23", "4", "9", "." },
+    { "grid", "3", "4", "5", "." },
+    { "cage", "9", "0", "3", "." },
+    { "crown", "10" },
+    { "half-graph", "12" },
+    { "prime", "50" },
     { "caterpillar", "20" },
     { "mikado", "20" },
     { "mesh", "4", "5", "-op", "del-v", ".5" },
@@ -45,7 +51,7 @@ int main(int argc, char * argv[])
     size_t k = 0; // nombre d'arguments
     while (k < MAX_ARGS && graphCmds[i][k] != NULL) ++k;
 
-    char const * moreArgs[] = { "-output", outputFilename.s };
+    char const * moreArgs[] = { "-loop", "-output", outputFilename.s };
     hm_memcpy(argv + 3, graphCmds[i], k);
     hm_memcpy(argv + 3 + k, moreArgs, array_len(moreArgs));
     ARGS.argc = 3 + k + array_len(moreArgs);

@@ -150,8 +150,8 @@ int cage(query * Q)
   Q->param.i[2..k+2]=cordes c_i
 */
 {
-  DeclareSlice(int)
-  DeclareDynArr(int)
+  DeclareSlice(int);
+  DeclareDynArr(int);
   struct optim {
     Slice(int) * c_j; // c_i inversé
   };
