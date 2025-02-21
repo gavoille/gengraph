@@ -1090,6 +1090,20 @@ OPTIONS
             sommet est remplacé par un stable à r sommets, et chaque
             arête par un biparti complet K,,r,r,,.
 
+....     ``-op subst-e <u> <v>``
+
+            Remplace toutes les arêtes i-j d'un graphe par un autre
+            graphe, en fusionnant i et j avec respectivement les sommets
+            ``u`` et ``v`` du second graphe.
+
+            Ex : gengraph ''star'' 5 ''cycle'' 4 **-op subst-e 0 2** [[-visu]]
+
+            Cet exemple génère une étoile dont les 5 branches sont des
+            cycles de 4 sommets.
+
+            En orienté, substituer toutes les arêtes par un ``''path''
+            2`` est équivalent à utiliser [[``-op transpose``]].
+
 ....     ``-op cartesian-prod``
 
             Réalise le produit cartésien de deux graphes. Le produit
@@ -1157,7 +1171,7 @@ OPTIONS
             Si n<0, alors c'est équivalent à mettre |n·m| comme paramètre.
 
             Ex : gengraph ''clique'' 4 **-op subdiv 30** -visu
-                 gengraph ''binary'' 4 **-op variant 2 subdiv -2** -visu
+                 gengraph ''binary'' 4 **-op subdiv -2** -variant 2 -visu
 
             Cette opération stocke le graphe opérande pour s'exécuter.
 

@@ -189,7 +189,7 @@ int GetIndexLinear(int u, int const* T, int n)
 }
 
 int GetIndexDicho(int u, int const* T, int n)
-/* Comme GetIndexLinear(), mais suppose que T est trié est utilise bsearch(). */
+/* Comme GetIndexLinear(), mais suppose que T est trié et utilise bsearch(). */
 {
   int *t=BSEARCH(&u,T,n,fcmp_int);
   return t!=NULL? (int)(t-T) : -1;

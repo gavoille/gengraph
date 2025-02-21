@@ -37,7 +37,7 @@ int ringarytree(query* Q)
 
   case QUERY_INIT: // calcule Q->n
     if((h<0)||(k<0)||(r<0)) RET_n(0);
-    if((h==0)||(r==0)){ Q->n=1; return 0; }
+    if((h==0)||(r==0)) RET_n(1);
     if(k==0) Q->param.i[0]=h=1; // si k=0 et h>0, alors la hauteur est 1
     if(k<=1) Q->n=1+r*h;
     else{ // ici k>1, h>0 et r>0
@@ -66,7 +66,9 @@ int ringarytree(query* Q)
     }
     return 0;
 
-  case QUERY_ADJ:;
+  case QUERY_ADJ:{
+    if(Q->i==Q->j) RET_a(false); // sans ça, plantage
+
     // calcule le préfixe commun de P(i) et P(j)
     int const p=Q->param.i[3]; // p=0,1,2
     int x=Q->i,y=Q->j;// copies de i et j, NB: x<y
@@ -132,6 +134,7 @@ int ringarytree(query* Q)
       if((fx!=0)&&(fy!=k-1)) RET_a(false); // il faut x fils 0 et y fils d-1
     }
     return 0;
+  }
   }
 
   return 1;
