@@ -698,7 +698,7 @@ HISTORIQUE
       • Nouveau graphe : ''sum-graph''.
       • Redéfinition des graphes : ''dart'', ''half-graph''.
       • Changements mineurs dans ''mikado'' et ''kneser''.
-      • Correction d'un bug pour ''johnson''.
+      • Correction d'un bug pour ''johnson'' et pour ''octahedron''.
       • Nouvelles opérations : [[``-op cartesian-prod``]], [[``-op
         tensor-prod``]].
       • Remplacement de ``-vsize`` par [[``-vsize deg``]]. Ajout des
