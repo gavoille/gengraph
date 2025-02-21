@@ -7,14 +7,14 @@
 
 
 /*
-  Types de paramètres attendus par les graphes, qui reviennent plusieurs fois.
+  Groupes de paramètres spéciaux attendus par les graphes, qui reviennent plusieurs fois.
   Ce sont des drapeaux qui peuvent être combinés avec |.
 */
 enum {
-  PARAMS_USERINTS = 1,  // une liste d’entiers terminée par « . »
-  PARAMS_HYPERCUBE = 2, // un entier transformé en autant de « 2 »
-  PARAMS_LOAD = 4,      // un nom de fichier
-  PARAMS_GROUP = 8,     // un groupe de graphes
+  PARAMS_USERINTS = 1,  // une liste d’entiers terminée par « . », placée dans Q->param.i précédée de sa longueur
+  PARAMS_HYPERCUBE = 2, // un entier transformé en autant de « 2 », placés dans Q->param.i précédés de l'entier
+  PARAMS_LOAD = 4,      // un nom de fichier, placé dans Q->param.s
+  PARAMS_GROUP = 8,     // un groupe de graphes, placé dans Q->param.Q
 };
 
 /*
@@ -27,14 +27,14 @@ enum {
 typedef struct {
   adjacency_t * adjFct;
 
-  int prmType; // type de l'énumération ci-dessus
-  int nbQueries; // nombre de requêtes précédentes à mettre dans Q->param.Q
-  query * * Qarray; // liste de requêtes à absorber, pouvant se substituer à la pile (voir la macro QUERIES)
-  int nbFixedInts; int * iParams;  // valeurs fixes déterminées par « I_PARAMS(1, 2, 3, ...) » pour Q->param.i
+  int nbFixedInts1; int * iConst1;  // valeurs fixes déterminées par « I_CONST1(1, 2, 3, ...) » pour Q->param.i
   int nbUserInts; // nombre d'entiers à prendre sur la ligne de commande
   char const * * userIntsNames; // leurs noms donnés par « I_USER("n", "m", ...) » pour afficher en cas d'erreur
-  int userIntsPos; // leur position dans Q->param.i
-  int nbFloats; double * dParams; // valeurs fixes fournies par « D_PARAMS(1.2, 3.4, ...) » pour Q->param.d
+  int nbFixedInts2; int * iConst2; // valeurs fixes déterminées par « I_CONST2(1, 2, 3, ...) » pour Q->param.i
+  int nbFloats; double * dConst; // valeurs fixes fournies par « D_CONST(1.2, 3.4, ...) » pour Q->param.d
+  int nbQueries; // nombre de requêtes précédentes à mettre dans Q->param.Q
+  query * * Qarray; // liste de requêtes à absorber, pouvant se substituer à la pile (voir la macro QUERIES)
+  int special; // type de l'énumération ci-dessus
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
   bool directed;
@@ -51,14 +51,16 @@ typedef struct {
   non pas pour mettre une valeur fixe mais pour allouer une place dans
   laquelle écrire avec NextArg().
 */
-#define QUERIES(...) \
-  .nbQueries = lit_array_len(query *, { __VA_ARGS__ }), (query *[]){ __VA_ARGS__ }
-#define I_PARAMS(...) \
-  .nbFixedInts = lit_array_len(int, { __VA_ARGS__ }), (int[]){ __VA_ARGS__ }
+#define I_CONST1(...) \
+  .nbFixedInts1 = lit_array_len(int, { __VA_ARGS__ }), (int[]){ __VA_ARGS__ }
 #define I_USER(...) \
   .nbUserInts = lit_array_len(char const *, { __VA_ARGS__ }), (char const *[]){ __VA_ARGS__ }
-#define D_PARAMS(...) \
+#define I_CONST2(...) \
+  .nbFixedInts2 = lit_array_len(int, { __VA_ARGS__ }), (int[]){ __VA_ARGS__ }
+#define D_CONST(...) \
   .nbFloats = lit_array_len(double, { __VA_ARGS__ }), (double[]){ __VA_ARGS__ }
+#define QUERIES(...) \
+  .nbQueries = lit_array_len(query *, { __VA_ARGS__ }), (query *[]){ __VA_ARGS__ }
 
 
 static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
@@ -83,18 +85,25 @@ static query * PutGraphConfig(GraphConfig conf)
   query * Q = new_query();
 
   Q->adj = conf.adjFct;
-  Q->param.iLen = conf.nbFixedInts + conf.nbUserInts;
+
+  Q->param.iLen = conf.nbFixedInts1 + conf.nbUserInts + conf.nbFixedInts2;
   ALLOC(Q->param.i, Q->param.iLen);
-  if (conf.nbFixedInts > 0) {
-    memcpy(Q->param.i, conf.iParams, conf.userIntsPos * sizeof(*Q->param.i));
-    memcpy(Q->param.i + conf.userIntsPos + conf.nbUserInts, conf.iParams + conf.userIntsPos,
-      (conf.nbFixedInts - conf.userIntsPos) * sizeof(*Q->param.i));
+  if (conf.nbFixedInts1 > 0) {
+    hm_memcpy(Q->param.i, conf.iConst1, conf.nbFixedInts1);
   }
+  for (int paramNum = 0; paramNum < conf.nbUserInts; ++paramNum) {
+    NextArg(conf.userIntsNames[paramNum], "%d", &Q->param.i[conf.nbFixedInts1 + paramNum]);
+  }
+  if (conf.nbFixedInts2 > 0) {
+    hm_memcpy(Q->param.i + conf.nbFixedInts1 + conf.nbUserInts, conf.iConst2, conf.nbFixedInts2);
+  }
+
   if (conf.nbFloats > 0) {
     Q->param.dLen = conf.nbFloats;
     ALLOC(Q->param.d, Q->param.dLen);
-    memcpy(Q->param.d, conf.dParams, sizeof(*Q->param.d) * conf.nbFloats);
+    hm_memcpy(Q->param.d, conf.dConst, conf.nbFloats);
   }
+
   if (conf.nbQueries > 0) {
     if (conf.Qarray == NULL) {
       if (conf.nbQueries > QSTACK.cur) {
@@ -108,11 +117,7 @@ static query * PutGraphConfig(GraphConfig conf)
     }
   }
 
-  for (int paramNum = 0; paramNum < conf.nbUserInts; ++paramNum) {
-    NextArg(conf.userIntsNames[paramNum], "%d", &Q->param.i[conf.userIntsPos + paramNum]);
-  }
-
-  if ((conf.prmType & PARAMS_USERINTS) == PARAMS_USERINTS) {
+  if ((conf.special & PARAMS_USERINTS) == PARAMS_USERINTS) {
     int k = ARGS.argi;
     while (strcmp(NextArg("."), ".") != 0);
     int n = ARGS.argi - 1 - k, s = Q->param.iLen;
@@ -125,7 +130,7 @@ static query * PutGraphConfig(GraphConfig conf)
     }
     NextArg(".");
   }
-  if ((conf.prmType & PARAMS_HYPERCUBE) == PARAMS_HYPERCUBE) {
+  if ((conf.special & PARAMS_HYPERCUBE) == PARAMS_HYPERCUBE) {
     int d; NextArg("d", "%d", &d);
     int s = Q->param.iLen;
     Q->param.iLen += d + 1;
@@ -133,10 +138,10 @@ static query * PutGraphConfig(GraphConfig conf)
     Q->param.i[s] = d;
     for (int k = 1; k <= d; ++k) Q->param.i[s + k] = 2;
   }
-  if ((conf.prmType & PARAMS_LOAD) == PARAMS_LOAD) {
+  if ((conf.special & PARAMS_LOAD) == PARAMS_LOAD) {
     Q->param.s = strdup(NextArg("fichier"));
   }
-  if ((conf.prmType & PARAMS_GROUP) == PARAMS_GROUP) {
+  if ((conf.special & PARAMS_GROUP) == PARAMS_GROUP) {
     TOP_GROUP_BOUNDS(firstQ, nbQ);
     PutQueriesInQuery(Q, nbQ, QSTACK.stack + firstQ);
     PopQStackGroup();
@@ -233,20 +238,111 @@ alk2Done: ;
   l'exclusion du nom de la fonction d'adjacence) doit être entourée de
   parenthèses.
 */
-/*
-#define GRAPH_CONFIG(names, adjFct, confFields, ...)	\
-  else if (ARG_IN names) {				\
-    Q = PutGraphConfig(adjFct, va_args(confFields));	\
-    __VA_ARGS__						\
+#define GRAPH_CONFIG(names, adjFct, confFields, ...) \
+  if (ARG_IN names) {                                \
+    Q = PutGraphConfig(adjFct, va_args(confFields)); \
+    __VA_ARGS__                                      \
+    break;                                           \
   }
+
+/*
+  Voici un manuel complet sur l'utilisation de la macro GRAPH_CONFIG
+  pour les personnes préférant avoir toutes les explications centrées à
+  un endroit, plutôt que réparties dans différents bouts de code.
+
+  GRAPH_CONFIG facilite la construction d'une requête Q prête à être
+  utilisée pour générer un graphe, en utilisant les arguments de la
+  ligne de commande. Elle utilise la fonction PutGraphConfig et place la
+  requête ainsi créée dans la variable Q. Il est possible d'ajouter des
+  instructions arbitraires supplémentaires après cette construction
+  normalisée.
+
+  Voici l'explication des arguments à fournir à GRAPH_CONFIG.
+
+  Le premier argument (names) est une liste de noms entre parenthèses,
+  qui sont les noms acceptés sur la ligne de commande pour le graphe. La
+  plupart du temps, il n'y en a qu'un seul.
+
+  Le deuxième argument (adjFct) est la fonction d'adjacence du graphe.
+
+  Le troisième argument est le contenu à fournir pour remplir la
+  structure de type GraphConfig (définie plus haut) qui est fournie à la
+  fonction PutGraphConfig pour savoir comment remplir la requête Q. Le
+  premier champ de GraphConfig est en fait adjFct, le seul champ
+  obligatoire. Tous les autres champs sont optionnels (initialisés à 0
+  ou NULL par défaut), c'est pourquoi on peut indiquer des parenthèses
+  vides. Voici l'explication des différents éléments que l'on peut
+  fournir.
+  - Il y a trois tableaux de paramètres à remplir : Q->param.i,
+    Q->param.d et Q->param.Q. GRAPH_CONFIG permet d'allouer et remplir
+    facilement ces tableaux, à l'aide de diverses macros. Les macros en
+    question sont variadiques. Elles permettent d'éviter d'avoir à
+    rentrer séparément la liste des valeurs et sa longueur, ce qu'on est
+    obligé de faire en C si on n'utilise pas de macro. Il y a aussi les
+    drapeaux du champ .special, voir ci-après.
+  - Pour Q->param.i (les entiers, « int »), il y a trois macros I_* :
+    - I_CONST1(...) est une première liste d'entiers constants (plutôt
+      utile pour les graphes composés) ;
+    - I_USER(...) est une liste de noms de paramètres à lire sur la
+      ligne de commande, seul leur nombre importe pour préparer la
+      requête, les noms ne sont utilisés que dans les messages d'erreur
+      et devraient être les mêmes que ceux utilisés dans le manuel ;
+    - I_CONST2(...) est une seconde liste d'entiers constants, placés
+      après les entiers I_USER.
+    Ces trois macros permettent d'avoir des entiers fixes et lus sur la
+    ligne de commande, ordonnés comme suit :
+    { I_CONST1, I_USER, I_CONST2 }
+    Par exemple : I_CONST1(3, 5), I_USER("n", "k"), I_CONST2(8, 12)
+    donne : Q->param.i = (int[]){ 3, 5, n, k, 8, 12 }
+    (mais alloué sur le tas).
+  - Pour Q->param.d (les flottants, « double »), la macro D_CONST(...)
+    permet d'allouer une liste de flottants constants. Parfois, on
+    alloue des cases avec la valeur 0. pour pouvoir y placer après la
+    valeur d'un argument de la ligne de commande.
+  - Pour Q->param.Q (les requêtes), on peut utiliser :
+    - soit la macro QUERIES, à laquelle on fournit une liste de requêtes
+      à utiliser en paramètres (par exemple : QUERIES(Q1, Q2), où Q1 et
+      Q2 sont deux requêtes déjà préparées, probablement à l'aide de
+      PutGraphConfig) ;
+    - soit le champ .nbQueries, de type entier, qui spécifie un nombre
+      de requêtes à prendre sur la pile.
+    Notons qu'il n'est pas prévu de pouvoir combiner l'utilisation de
+    requêtes listées dans QUERIES, et l'utilisation de requêtes de la
+    pile.
+  - Le champ .special peut être la combinaison de quatre drapeaux, voir
+    leur déclaration en début de fichier :
+    - PARAMS_USERINTS permet de placer à la fin de Q->param.i une liste
+      d'entiers terminée par « . » sur la ligne de commande, précédée de
+      sa longueur ;
+    - PARAMS_HYPERCUBE permet de placer à la fin de Q->param.i une
+      séquence de 2 précédée de sa longueur, déterminée par le prochain
+      argument de la ligne de commande ;
+    - PARAMS_LOAD lit copie le prochain argument de la ligne de commande
+      dans Q->param.s ;
+    - PARAMS_GROUP place à la fin de Q->param.Q le groupe au sommet de
+      la pile de requêtes.
+  - Le champ .not permet d'envelopper la requête dans une opération
+    -op not après tous les traitements précédents et avant les suivants.
+  - Les valeurs des champs .directed, .loop et .isGroup sont transmises
+    aux champs correspondants dans Q. En fait, loop est un entier : -1
+    pour forcer l'absence de boucle (avec les graphes orientés), 1 pour
+    forcer la prise en compte des boucles (avec les graphes non
+    orientés).
+  - Si .pos est mis à true, cela cause l'allocation de Q->xy, conduisant
+    le graphe à être reconnu comme géométrique. Si une valeur est donnée
+    à .xyType, le comportement est le même, mais la valeur est en plus
+    copiée dans le champ Q->xy->type.
+
+  Le quatrième argument (argument variadique) de GRAPH_CONFIG est une
+  liste d'instructions arbitraires, spécialisées, à exécuter pour
+  transformer la requête Q après l'exécution de GraphConfig. Parfois, le
+  simple fait que l'ordre dans lequel PutGraphConfig fait les choses ne
+  convient pas peut pousser à avoir recours à ces instructions
+  spécialisées. Une autre utilisation notable est l'utilisation
+  d'opérations (pour des graphes composés). Ces instructions
+  spécialisées sont préférablement écrites entre parenthèses.
 */
 
-#define GRAPH_CONFIG(names, adjFct, confFields, ...)	\
-  if (ARG_IN names) {					\
-    Q = PutGraphConfig(adjFct, va_args(confFields));	\
-    __VA_ARGS__						\
-    break;						\
-  }
 
 query * ParseGraphArgs(void)
 /*
@@ -254,22 +350,25 @@ query * ParseGraphArgs(void)
   déterminer à quel graphe il correspond, et choisit la configuration à
   appliquer. La configuration donnée à PutGraphConfig() fait la majorité
   du travail, mais certains graphes ont des instructions spécifiques.
+
+  Voir ci-dessus pour l'utilisation de la macro GRAPH_CONFIG et tous ses
+  paramètres.
 */
 {
   query * Q = NULL;
 
-  do{
+  do {
 
     if ((Q = GraphConfigAlkane()) != NULL) break;
 
     // Graphes externes
-    GRAPH_CONFIG(("load"), load, (PARAMS_LOAD, I_PARAMS(0), .loop = 1));
-    GRAPH_CONFIG(("load-str"), load, (PARAMS_LOAD, I_PARAMS(1), .loop = 1));
-    GRAPH_CONFIG(("load+"), group_load, (PARAMS_LOAD, I_PARAMS(0), .isGroup = true));
-    GRAPH_CONFIG(("load-str+"), group_load, (PARAMS_LOAD, I_PARAMS(1, 0), .isGroup = true));
+    GRAPH_CONFIG(("load"), load, (I_CONST1(0), .special = PARAMS_LOAD, .loop = 1));
+    GRAPH_CONFIG(("load-str"), load, (I_CONST1(1), .special = PARAMS_LOAD, .loop = 1));
+    GRAPH_CONFIG(("load+"), group_load, (I_CONST1(0), .special = PARAMS_LOAD, .isGroup = true));
+    GRAPH_CONFIG(("load-str+"), group_load, (I_CONST1(1, 0), .special = PARAMS_LOAD, .isGroup = true));
 
     // Graphes de base
-    // 0 paramètre utilisateur
+      // 0 paramètre utilisateur
     GRAPH_CONFIG(("tutte"), tutte, ());
     GRAPH_CONFIG(("icosahedron"), icosahedron, ());
     GRAPH_CONFIG(("rdodecahedron"), rdodecahedron, ());
@@ -300,7 +399,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("bull"), bull, ());
     GRAPH_CONFIG(("harborth"), harborth, ());
     GRAPH_CONFIG(("doily"), doily, ());
-    GRAPH_CONFIG(("schlafli"), schlafli, (I_PARAMS(8, 4, 2, 3, 6, -1)));
+    GRAPH_CONFIG(("schlafli"), schlafli, (I_CONST1(8, 4, 2, 3, 6, -1)));
     /*GRAPH_CONFIG(("ngon2"), ngon2, (.pos = true), {
       Q->param.s = strdup(NextArg("s"));
       int t = strlen(Q->param.s) / 2 + 1;
@@ -309,10 +408,10 @@ query * ParseGraphArgs(void)
       for (int k = 1; k <= t; ++k) NextArg("l_i", "%d", &Q->param.i[k]);
       });*/
 
-    // 1 paramètre utilisateur
+      // 1 paramètre utilisateur
     GRAPH_CONFIG(("prime"), prime, (I_USER("n")));
-    GRAPH_CONFIG(("gear"), gear, (I_PARAMS(2, 2, 0), I_USER("n")));
-    GRAPH_CONFIG(("pstar"), pstar, (I_PARAMS(2), I_USER("n")));
+    GRAPH_CONFIG(("gear"), gear, (I_USER("n"), I_CONST2(2, 2, 0)));
+    GRAPH_CONFIG(("pstar"), pstar, (I_USER("n"), I_CONST2(2)));
     GRAPH_CONFIG(("paley"), paley, (I_USER("n")));
     GRAPH_CONFIG(("mycielski"), mycielski, (I_USER("k")));
     GRAPH_CONFIG(("treep"), treep, (I_USER("p")));
@@ -334,50 +433,43 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("rng"), rng, (I_USER("n"), .pos = true));
     GRAPH_CONFIG(("mst"), mst, (I_USER("n"), .pos = true));
     GRAPH_CONFIG(("mikado"), mikado, (I_USER("n"), .pos = true));
-    GRAPH_CONFIG(("antiprism"), antiprism, (I_PARAMS(1), I_USER("n")));
+    GRAPH_CONFIG(("antiprism"), antiprism, (I_USER("n"), I_CONST2(1)));
     GRAPH_CONFIG(("butterfly"), butterfly, (I_USER("d")));
-    GRAPH_CONFIG(("matching"), ring, (I_PARAMS(0), I_USER("n")), {
-	Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
-      });
-    GRAPH_CONFIG(("windmill"), ring, (I_PARAMS(0), I_USER("n")), {
-	Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
-	Q = PutGraphConfig(op_apex, I_PARAMS(1), QUERIES(Q));
-      });
     GRAPH_CONFIG(("polygon"), polygon, (I_USER("n")));
     GRAPH_CONFIG(("cactus"), cactus, (I_USER("n")));
     GRAPH_CONFIG(("helm"), helm, (I_USER("n")));
     GRAPH_CONFIG(("haar"), haar, (I_USER("n")));
     GRAPH_CONFIG(("margulis"), margulis, (I_USER("n")));
-    GRAPH_CONFIG(("parachute"), parachute, (I_PARAMS(0), I_USER("n")));
+    GRAPH_CONFIG(("parachute"), parachute, (I_USER("n"), I_CONST2(0)));
     GRAPH_CONFIG(("biggs"), biggs, (I_USER("n")));
-    GRAPH_CONFIG(("tree_fibo"), calls_tree, (I_PARAMS(1), I_USER("n"), 1, .directed = true), {
-	Q->param.s = strdup("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)");
-	Q->param.s2 = strdup("f");
+    GRAPH_CONFIG(("tree_fibo"), calls_tree, (I_CONST1(1), I_USER("n"), .directed = true), {
+        Q->param.s = strdup("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)");
+        Q->param.s2 = strdup("f");
       });
     GRAPH_CONFIG(("caterpillar"), caterpillar, (I_USER("n")));
     GRAPH_CONFIG(("deltohedron", "trapezohedron"), deltohedron, (I_USER("n")), {
-	Q->param.i[0] /= 2;
+        Q->param.i[0] /= 2;
       });
-    GRAPH_CONFIG(("udg"), udg, (I_USER("n"), D_PARAMS(0.), .pos = true), {
-	NextArg("r", "%lf", &Q->param.d[0]);
-	if (Q->param.d[0] < 0.) {
-	  Q->param.d[0] = sqrt(log(Q->param.i[0]) / Q->param.i[0]);
-	  /* Seuil théorique rc (cf. [EMY07], Theorem 6 avec d=p=2) :
-	     pour n=10,    rc=0.4798
-	     pour n=100,   rc=0.2145
-	     pour n=1000,  rc=0.08311
-	     pour n=10000, rc=0.03034 */
-	}
+    GRAPH_CONFIG(("udg"), udg, (I_USER("n"), D_CONST(0.), .pos = true), {
+        NextArg("r", "%lf", &Q->param.d[0]);
+        if (Q->param.d[0] < 0.) {
+          Q->param.d[0] = sqrt(log(Q->param.i[0]) / Q->param.i[0]);
+          /* Seuil théorique rc (cf. [EMY07], Theorem 6 avec d=p=2) :
+             pour n=10,    rc=0.4798
+             pour n=100,   rc=0.2145
+             pour n=1000,  rc=0.08311
+             pour n=10000, rc=0.03034 */
+        }
       });
-    GRAPH_CONFIG(("rplg"), rplg, (I_USER("n"), D_PARAMS(0.)), {
-	NextArg("t", "%lf", &Q->param.d[0]);
+    GRAPH_CONFIG(("rplg"), rplg, (I_USER("n"), D_CONST(0.)), {
+        NextArg("t", "%lf", &Q->param.d[0]);
       });
-    // 2 paramètres utilisateur
+      // 2 paramètres utilisateur
     GRAPH_CONFIG(("arboricity"), arboricity, (I_USER("n", "k")));
     GRAPH_CONFIG(("kout"), kout, (I_USER("n", "k")));
-    GRAPH_CONFIG(("ktree"), ktree, (I_PARAMS(0), I_USER("n", "k")));
-    GRAPH_CONFIG(("kpath"), ktree, (I_PARAMS(1), I_USER("n", "k")));
-    GRAPH_CONFIG(("kstar"), ktree, (I_PARAMS(2), I_USER("n", "k")));
+    GRAPH_CONFIG(("ktree"), ktree, (I_USER("n", "k"), I_CONST2(0)));
+    GRAPH_CONFIG(("kpath"), ktree, (I_USER("n", "k"), I_CONST2(1)));
+    GRAPH_CONFIG(("kstar"), ktree, (I_USER("n", "k"), I_CONST2(2)));
     GRAPH_CONFIG(("gpetersen"), gpetersen, (I_USER("n", "r")));
     GRAPH_CONFIG(("debruijn"), debruijn, (I_USER("d", "b")));
     GRAPH_CONFIG(("kautz"), kautz, (I_USER("d", "b")));
@@ -396,30 +488,30 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("turan"), turan, (I_USER("n", "r")));
     GRAPH_CONFIG(("klein"), klein, (I_USER("p", "q"), .pos = true));
     GRAPH_CONFIG(("knng"), knng, (I_USER("n", "k"), .pos = true));
-    GRAPH_CONFIG(("tree_part"), tree_part, (I_PARAMS(2), I_USER("n", "k"), 1, .directed = true));
-    GRAPH_CONFIG(("tree_binom"), calls_tree, (I_PARAMS(2), I_USER("n", "k"), 1, .directed = true), {
-	Q->param.s = strdup(
-			    "binom(n, 0) = 1; binom(n, n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)");
-	Q->param.s2 = strdup("binom");
+    GRAPH_CONFIG(("tree_part"), tree_part, (I_CONST1(2), I_USER("n", "k"), .directed = true));
+    GRAPH_CONFIG(("tree_binom"), calls_tree, (I_CONST1(2), I_USER("n", "k"), .directed = true), {
+        Q->param.s = strdup(
+          "binom(n, 0) = 1; binom(n, n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)");
+        Q->param.s2 = strdup("binom");
       });
-    GRAPH_CONFIG(("squashed"), squashed, (I_USER("n", "k"), D_PARAMS(0.)), {
-	NextArg("p", "%lf", &Q->param.d[0]);
-	if (Q->param.d[0] < 0) Q->param.d[0] = 1. / 3.; // proba par défaut
-	CheckProba(Q->param.d[0]);
+    GRAPH_CONFIG(("squashed"), squashed, (I_USER("n", "k"), D_CONST(0.)), {
+        NextArg("p", "%lf", &Q->param.d[0]);
+        if (Q->param.d[0] < 0) Q->param.d[0] = 1. / 3.; // proba par défaut
+        CheckProba(Q->param.d[0]);
       });
-    GRAPH_CONFIG(("rig"), rig, (I_USER("n", "k"), D_PARAMS(0.)), {
-	Q->param.i[0] = max(1, Q->param.i[0]); // n>0
-	Q->param.i[1] = max(1, Q->param.i[1]); // k>0
-	NextArg("p", "%lf", &Q->param.d[0]);
-	if (Q->param.d[0] < 0) {
-	  Q->param.d[0] = log((double)Q->param.i[0]) / Q->param.i[1];
-	  if (Q->param.i[1] > Q->param.i[0]) {
-	    Q->param.d[0] = sqrt(Q->param.d[0] / Q->param.i[0]);
-	  }
-	}
-	CheckProba(Q->param.d[0]);
+    GRAPH_CONFIG(("rig"), rig, (I_USER("n", "k"), D_CONST(0.)), {
+        Q->param.i[0] = max(1, Q->param.i[0]); // n>0
+        Q->param.i[1] = max(1, Q->param.i[1]); // k>0
+        NextArg("p", "%lf", &Q->param.d[0]);
+        if (Q->param.d[0] < 0) {
+          Q->param.d[0] = log((double)Q->param.i[0]) / Q->param.i[1];
+          if (Q->param.i[1] > Q->param.i[0]) {
+            Q->param.d[0] = sqrt(Q->param.d[0] / Q->param.i[0]);
+          }
+        }
+        CheckProba(Q->param.d[0]);
       });
-    // 3 paramètres utilisateur
+      // 3 paramètres utilisateur
     GRAPH_CONFIG(("sat"), sat, (I_USER("n", "m", "k")));
     GRAPH_CONFIG(("rarytree"), rarytree, (I_USER("n", "b", "z")));
     GRAPH_CONFIG(("barbell"), barbell, (I_USER("n_1", "n_2", "p")));
@@ -429,338 +521,342 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("pat"), pat, (I_USER("p", "q", "r"), .pos = true));
     GRAPH_CONFIG(("uno"), uno, (I_USER("n", "p", "q"), .pos = true));
     GRAPH_CONFIG(("ngon"), ngon, (I_USER("p", "c", "x"), .pos = true));
-    GRAPH_CONFIG(("wpsl"),  wpsl, (I_PARAMS(0), I_USER("n", "p", "q"), .pos = true));
-    GRAPH_CONFIG(("wpsld"), wpsl, (I_PARAMS(1), I_USER("n", "p", "q"), .pos = true));
-    GRAPH_CONFIG(("upsl"),  wpsl, (I_PARAMS(2), I_USER("n", "p", "q"), .pos = true));
-    GRAPH_CONFIG(("upsld"), wpsl, (I_PARAMS(3), I_USER("n", "p", "q"), .pos = true));
-    GRAPH_CONFIG(("wdis"),  wpsl, (I_PARAMS(4), I_USER("n", "p", "q"), .pos = true));
-    GRAPH_CONFIG(("wdisd"), wpsl, (I_PARAMS(5), I_USER("n", "p", "q"), .pos = true));
-    GRAPH_CONFIG(("udis"),  wpsl, (I_PARAMS(6), I_USER("n", "p", "q"), .pos = true));
-    GRAPH_CONFIG(("udisd"), wpsl, (I_PARAMS(7), I_USER("n", "p", "q"), .pos = true));
-    GRAPH_CONFIG(("thetagone"), thetagone, (I_USER("n", "p", "k"), D_PARAMS(0.), .pos = true), {
-	NextArg("w", "%lf", &Q->param.d[0]);
-	CheckProba(Q->param.d[0]);
+    GRAPH_CONFIG(("wpsl"),  wpsl, (I_USER("n", "p", "q"), I_CONST2(0), .pos = true));
+    GRAPH_CONFIG(("wpsld"), wpsl, (I_USER("n", "p", "q"), I_CONST2(1), .pos = true));
+    GRAPH_CONFIG(("upsl"),  wpsl, (I_USER("n", "p", "q"), I_CONST2(2), .pos = true));
+    GRAPH_CONFIG(("upsld"), wpsl, (I_USER("n", "p", "q"), I_CONST2(3), .pos = true));
+    GRAPH_CONFIG(("wdis"),  wpsl, (I_USER("n", "p", "q"), I_CONST2(4), .pos = true));
+    GRAPH_CONFIG(("wdisd"), wpsl, (I_USER("n", "p", "q"), I_CONST2(5), .pos = true));
+    GRAPH_CONFIG(("udis"),  wpsl, (I_USER("n", "p", "q"), I_CONST2(6), .pos = true));
+    GRAPH_CONFIG(("udisd"), wpsl, (I_USER("n", "p", "q"), I_CONST2(7), .pos = true));
+    GRAPH_CONFIG(("thetagone"), thetagone, (I_USER("n", "p", "k"), D_CONST(0.), .pos = true), {
+        NextArg("w", "%lf", &Q->param.d[0]);
+        CheckProba(Q->param.d[0]);
       });
     GRAPH_CONFIG(("rlt"), rlt, (I_USER("p", "q", "d"), .xyType = XY_MESHY), {
-	Q->xy->round = 0; // coordonnées entières
-	Q->xy->mesh.y = Q->param.i[1]; // nb de lignes
+        Q->xy->round = 0; // coordonnées entières
+        Q->xy->mesh.y = Q->param.i[1]; // nb de lignes
       });
-    // 4 paramètres utilisateur
+      // 4 paramètres utilisateur
     GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r", "p")));
     GRAPH_CONFIG(("chess"), chess, (I_USER("p", "q", "u", "v"), .xyType = XY_MESHX), {
-	Q->xy->mesh.x = Q->param.i[0];
+        Q->xy->mesh.x = Q->param.i[0];
       });
-    // 5 paramètres utilisateur
+      // 5 paramètres utilisateur
     GRAPH_CONFIG(("unok"), unok, (I_USER("n", "p", "q", "k_p", "k_q"), .pos = true));
-    // Liste de paramètres
-    GRAPH_CONFIG(("grid"), grid, (PARAMS_USERINTS));
-    GRAPH_CONFIG(("ring"), ring, (I_USER("n"), .prmType = PARAMS_USERINTS));
-    GRAPH_CONFIG(("cage"), cage, (PARAMS_USERINTS, I_USER("n")));
-    GRAPH_CONFIG(("bdrg"), bdrg, (PARAMS_USERINTS));
-    GRAPH_CONFIG(("fdrg"), fdrg, (PARAMS_USERINTS));
-    GRAPH_CONFIG(("ggosset"), ggosset, (PARAMS_USERINTS, I_USER("p")));
-    GRAPH_CONFIG(("rectree"), rectree, (PARAMS_USERINTS, I_USER("h")));
-    GRAPH_CONFIG(("rpartite"), rpartite, (PARAMS_USERINTS));
-    GRAPH_CONFIG(("aqua"), aqua, (PARAMS_USERINTS, .directed = true));
-    GRAPH_CONFIG(("collatz"), collatz, (PARAMS_USERINTS, I_USER("n"), .directed = true));
-    // Hypercube
-    GRAPH_CONFIG(("hypercube"), grid, (PARAMS_HYPERCUBE));
-    GRAPH_CONFIG(("clebsch"), clebsch, (PARAMS_HYPERCUBE));
-    // Autre
+      // Liste de paramètres
+    GRAPH_CONFIG(("grid"), grid, (.special = PARAMS_USERINTS));
+    GRAPH_CONFIG(("ring"), ring, (I_USER("n"), .special = PARAMS_USERINTS));
+    GRAPH_CONFIG(("cage"), cage, (I_USER("n"), .special = PARAMS_USERINTS));
+    GRAPH_CONFIG(("bdrg"), bdrg, (.special = PARAMS_USERINTS));
+    GRAPH_CONFIG(("fdrg"), fdrg, (.special = PARAMS_USERINTS));
+    GRAPH_CONFIG(("ggosset"), ggosset, (I_USER("p"), .special = PARAMS_USERINTS));
+    GRAPH_CONFIG(("rectree"), rectree, (I_USER("h"), .special = PARAMS_USERINTS));
+    GRAPH_CONFIG(("rpartite"), rpartite, (.special = PARAMS_USERINTS));
+    GRAPH_CONFIG(("aqua"), aqua, (.special = PARAMS_USERINTS, .directed = true));
+    GRAPH_CONFIG(("collatz"), collatz, (I_USER("n"), .special = PARAMS_USERINTS, .directed = true));
+      // Hypercube
+    GRAPH_CONFIG(("hypercube"), grid, (.special = PARAMS_HYPERCUBE));
+    GRAPH_CONFIG(("clebsch"), clebsch, (.special = PARAMS_HYPERCUBE));
+      // Autre
     GRAPH_CONFIG(("calls_tree"), calls_tree, (.directed = true), {
-	Q->param.s = strdup(NextArg("définition"));
-	Q->param.s2 = strdup(NextArg("f"));
-	// on fait comme pour PARAMS_USERINTS
-	int k = ARGS.argi;
-	while (strcmp(NextArg("."), ".") != 0);
-	Q->param.iLen = ARGS.argi - k;
-	ALLOC(Q->param.i, Q->param.iLen);
-	Q->param.i[0] = Q->param.iLen - 1;
-	ARGS.argi = k;
-	for (int t = 1; t <= Q->param.i[0]; ++t) {
-	  NextArg("n_i", "%d", &Q->param.i[t]);
-	}
-	NextArg(".");
-      })
+        Q->param.s = strdup(NextArg("définition"));
+        Q->param.s2 = strdup(NextArg("f"));
+        // on fait comme pour PARAMS_USERINTS
+        int k = ARGS.argi;
+        while (strcmp(NextArg("."), ".") != 0);
+        Q->param.iLen = ARGS.argi - k;
+        ALLOC(Q->param.i, Q->param.iLen);
+        Q->param.i[0] = Q->param.iLen - 1;
+        ARGS.argi = k;
+        for (int t = 1; t <= Q->param.i[0]; ++t) {
+          NextArg("n_i", "%d", &Q->param.i[t]);
+        }
+        NextArg(".");
+      });
 
-      // Graphes composés
-      GRAPH_CONFIG(("theta"), thetagone, (I_PARAMS(3, 0), I_USER("n"), D_PARAMS(0.), .pos = true), {
-	  NextArg("k", "%d", &Q->param.i[2]); Q->param.i[2] = max(1, Q->param.i[2]);
-	  Q->param.d[0] = 6. / Q->param.i[2];
-	});
-    GRAPH_CONFIG(("dtheta"), thetagone, (I_PARAMS(3, 0), I_USER("n"), D_PARAMS(0.), .pos = true), {
-	NextArg("k", "%d", &Q->param.i[2]); Q->param.i[2] = max(1, Q->param.i[2]);
-	Q->param.d[0] = 3. / Q->param.i[2];
+    // Graphes composés
+    GRAPH_CONFIG(("theta"), thetagone, (I_USER("n"), I_CONST2(3, 0), D_CONST(0.), .pos = true), {
+        NextArg("k", "%d", &Q->param.i[2]); Q->param.i[2] = max(1, Q->param.i[2]);
+        Q->param.d[0] = 6. / Q->param.i[2];
       });
-    GRAPH_CONFIG(("yao"), thetagone, (I_PARAMS(0, 0), I_USER("n"), D_PARAMS(0.), .pos = true), {
-	NextArg("k", "%d", &Q->param.i[2]); Q->param.i[2] = max(1, Q->param.i[2]);
-	Q->param.d[0] = 2. / Q->param.i[2];
+    GRAPH_CONFIG(("dtheta"), thetagone, (I_USER("n"), I_CONST2(3, 0), D_CONST(0.), .pos = true), {
+        NextArg("k", "%d", &Q->param.i[2]); Q->param.i[2] = max(1, Q->param.i[2]);
+        Q->param.d[0] = 3. / Q->param.i[2];
       });
-    GRAPH_CONFIG(("path"), grid, (I_PARAMS(1), I_USER("n"), 1));
-    GRAPH_CONFIG(("torus"), grid, (I_PARAMS(2), I_USER("p", "q"), 1), {
-	Q->param.i[1] *= -1;
-	Q->param.i[2] *= -1;
+    GRAPH_CONFIG(("yao"), thetagone, (I_USER("n"), I_CONST2(0, 0), D_CONST(0.), .pos = true), {
+        NextArg("k", "%d", &Q->param.i[2]); Q->param.i[2] = max(1, Q->param.i[2]);
+        Q->param.d[0] = 2. / Q->param.i[2];
       });
-    GRAPH_CONFIG(("mesh"), grid, (I_PARAMS(2), I_USER("p", "q"), 1));
-    GRAPH_CONFIG(("mobius"), ring, (I_PARAMS(2, 1, 0), I_USER("n")), {
-	Q->param.i[3] = Q->param.i[1] / 2;
+    GRAPH_CONFIG(("path"), grid, (I_CONST1(1), I_USER("n")));
+    GRAPH_CONFIG(("torus"), grid, (I_CONST1(2), I_USER("p", "q")), {
+        Q->param.i[1] *= -1;
+        Q->param.i[2] *= -1;
       });
-    GRAPH_CONFIG(("ladder"), grid, (I_PARAMS(2, 2), I_USER("n"), 2));
-    GRAPH_CONFIG(("fan"), grid, (I_PARAMS(1), I_USER("p"), 1), {
-	Q = PutGraphConfig(op_apex, I_USER("q"), QUERIES(Q));
+    GRAPH_CONFIG(("mesh"), grid, (I_CONST1(2), I_USER("p", "q")));
+    GRAPH_CONFIG(("mobius"), ring, (I_USER("n"), I_CONST2(2, 1, 0)), {
+        Q->param.i[3] = Q->param.i[1] / 2;
       });
-    GRAPH_CONFIG(("gem"), grid, (I_PARAMS(1, 4)), {
-	Q = PutGraphConfig(op_apex, I_PARAMS(1), QUERIES(Q));
+    GRAPH_CONFIG(("ladder"), grid, (I_CONST1(2, 2), I_USER("n")));
+    GRAPH_CONFIG(("matching"), ring, (I_USER("n"), I_CONST2(0)), {
+        Q = PutGraphConfig(op_star, I_CONST1(-1), QUERIES(Q));
       });
-    GRAPH_CONFIG(("diamond"), grid, (I_PARAMS(1, 2)), {
-	Q = PutGraphConfig(op_apex, I_PARAMS(2), QUERIES(Q));
+    GRAPH_CONFIG(("fan"), grid, (I_CONST1(1), I_USER("p")), {
+        Q = PutGraphConfig(op_apex, I_USER("q"), QUERIES(Q));
       });
-    GRAPH_CONFIG(("comb", "centipede"), grid, (I_PARAMS(1), I_USER("n"), 1), {
-	Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
+    GRAPH_CONFIG(("windmill"), ring, (I_USER("n"), I_CONST2(0)), {
+        Q = PutGraphConfig(op_star, I_CONST1(-1), QUERIES(Q));
+        Q = PutGraphConfig(op_apex, I_CONST1(1), QUERIES(Q));
       });
-    GRAPH_CONFIG(("egraph"), grid, (I_PARAMS(1, 3)), {
-	Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
+    GRAPH_CONFIG(("gem"), grid, (I_CONST1(1, 4)), {
+        Q = PutGraphConfig(op_apex, I_CONST1(1), QUERIES(Q));
       });
-    GRAPH_CONFIG(("sunlet"), grid, (I_PARAMS(1), I_USER("n"), 1), {
-	Q->param.i[1] = -Q->param.i[1];
-	Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q));
+    GRAPH_CONFIG(("diamond"), grid, (I_CONST1(1, 2)), {
+        Q = PutGraphConfig(op_apex, I_CONST1(2), QUERIES(Q));
       });
-    GRAPH_CONFIG(("johnson"), kneser, (I_PARAMS(0), I_USER("n", "k")), {
-	if(Q->param.i[1]>1) Q->param.i[2] = Q->param.i[1]-2;
-	else Q->param.i[1] = Q->param.i[0]-1;
-	Q = PutGraphConfig(op_not, QUERIES(Q));
+    GRAPH_CONFIG(("comb", "centipede"), grid, (I_CONST1(1), I_USER("n")), {
+        Q = PutGraphConfig(op_star, I_CONST1(-1), QUERIES(Q));
       });
-    GRAPH_CONFIG(("odd"), kneser, (I_PARAMS(0, 0, 0)), {
-	int n; NextArg("n", "%d", &n);
-	Q->param.i[0] = 2 * n - 1;
-	Q->param.i[1] = n - 1;
+    GRAPH_CONFIG(("egraph"), grid, (I_CONST1(1, 3)), {
+        Q = PutGraphConfig(op_star, I_CONST1(-1), QUERIES(Q));
       });
-    GRAPH_CONFIG(("star"), rpartite, (I_PARAMS(2, 1), I_USER("n"), 2));
-    GRAPH_CONFIG(("bipartite"), rpartite, (I_PARAMS(2), I_USER("p", "q"), 1));
-    GRAPH_CONFIG(("clique", "complete"), ring, (I_PARAMS(0), I_USER("n"), .not = true));
-    GRAPH_CONFIG(("tournament"), ring, (I_PARAMS(0), I_USER("n"), .directed = true, .loop = -1, .not = true), {
-	Q = PutGraphConfig(op_half, QUERIES(Q), .directed = true);
+    GRAPH_CONFIG(("sunlet"), grid, (I_CONST1(1), I_USER("n")), {
+        Q->param.i[1] = -Q->param.i[1];
+        Q = PutGraphConfig(op_star, I_CONST1(-1), QUERIES(Q));
       });
-    GRAPH_CONFIG(("split"), ring, (I_PARAMS(0), I_USER("n", "k"), 1), { // ring n-k 0 -op apex -k
-	Q->param.i[0] = Q->param.i[1] - Q->param.i[2]; // n <- n-k
-	Q->param.i[1] = 0;
-	Q = PutGraphConfig(op_apex, I_PARAMS(-Q->param.i[2]), QUERIES(Q));
+    GRAPH_CONFIG(("johnson"), kneser, (I_USER("n", "k"), I_CONST2(0)), {
+        if (Q->param.i[1] > 1) Q->param.i[2] = Q->param.i[1] - 2;
+        else Q->param.i[1] = Q->param.i[0]-1;
+        Q = PutGraphConfig(op_not, QUERIES(Q));
       });
-    GRAPH_CONFIG(("cycle"), ring, (I_PARAMS(1, 1), I_USER("n")));
-    GRAPH_CONFIG(("star-polygon"), ring, (I_PARAMS(1, 1), I_USER("n"), .pos = true, .xyType = XY_DISK));
-    GRAPH_CONFIG(("convex-polygon"), ring, (I_PARAMS(1, 1), I_USER("n"), .pos = true, .xyType = XY_CONVEX));
-    GRAPH_CONFIG(("stable", "empty"), ring, (I_PARAMS(0), I_USER("n")));
-    GRAPH_CONFIG(("null"), ring, (I_PARAMS(0, 0)));
-    GRAPH_CONFIG(("point"), ring, (I_PARAMS(0), I_USER("n"), .pos = true));
-    GRAPH_CONFIG(("random"), ring, (I_PARAMS(0), I_USER("n"), .not = true), {
-	double p; NextArg("p", "%lf", &p);
-	CheckProba(p);
-	Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));
+    GRAPH_CONFIG(("odd"), kneser, (I_CONST1(0, 0, 0)), {
+        int n; NextArg("n", "%d", &n);
+        Q->param.i[0] = 2 * n - 1;
+        Q->param.i[1] = n - 1;
       });
-    GRAPH_CONFIG(("cylinder"), grid, (I_PARAMS(2), I_USER("p", "q"), 1), {
-	Q->param.i[2] *= -1;
+    GRAPH_CONFIG(("star"), rpartite, (I_CONST1(2, 1), I_USER("n")));
+    GRAPH_CONFIG(("bipartite"), rpartite, (I_CONST1(2), I_USER("p", "q")));
+    GRAPH_CONFIG(("clique", "complete"), ring, (I_USER("n"), I_CONST2(0), .not = true));
+    GRAPH_CONFIG(("tournament"), ring, (I_USER("n"), I_CONST2(0), .directed = true, .loop = -1, .not = true), {
+        Q = PutGraphConfig(op_half, QUERIES(Q), .directed = true);
       });
-    GRAPH_CONFIG(("sunflower"), cage, (I_PARAMS(2, 2, 0), I_USER("n")), {
-	Q->param.i[1] *= 2;
+    GRAPH_CONFIG(("split"), ring, (I_CONST1(0), I_USER("n", "k")), {
+        Q->param.i[0] = Q->param.i[1] - Q->param.i[2]; // n <- n-k
+        Q->param.i[1] = 0;
+        Q = PutGraphConfig(op_apex, I_CONST1(-Q->param.i[2]), QUERIES(Q));
       });
-    GRAPH_CONFIG(("wheel"), ringarytree, (I_PARAMS(1, 0, 2), I_USER("n"), 2));
-    GRAPH_CONFIG(("tadpole", "dragon"), barbell, (I_PARAMS(0, 1, 0)), {
-	NextArg("n", "%d", &Q->param.i[0]); Q->param.i[0] *= -1;
-	NextArg("p", "%d", &Q->param.i[2]);
+    GRAPH_CONFIG(("cycle"), ring, (I_USER("n"), I_CONST2(1, 1)));
+    GRAPH_CONFIG(("star-polygon"), ring, (I_USER("n"), I_CONST2(1, 1), .pos = true, .xyType = XY_DISK));
+    GRAPH_CONFIG(("convex-polygon"), ring, (I_USER("n"), I_CONST2(1, 1), .pos = true, .xyType = XY_CONVEX));
+    GRAPH_CONFIG(("stable", "empty"), ring, (I_USER("n"), I_CONST2(0)));
+    GRAPH_CONFIG(("null"), ring, (I_CONST1(0, 0)));
+    GRAPH_CONFIG(("point"), ring, (I_USER("n"), I_CONST2(0), .pos = true));
+    GRAPH_CONFIG(("random"), ring, (I_USER("n"), I_CONST2(0), .not = true), {
+        double p; NextArg("p", "%lf", &p);
+        CheckProba(p);
+        Q = PutGraphConfig(&op_del_e, D_CONST(1. - p), QUERIES(Q));
       });
-    GRAPH_CONFIG(("pan"), barbell, (I_PARAMS(1, 1), I_USER("n")), {
-	Q->param.i[0] *= -1;
+    GRAPH_CONFIG(("cylinder"), grid, (I_CONST1(2), I_USER("p", "q")), {
+        Q->param.i[2] *= -1;
       });
-    GRAPH_CONFIG(("web"), ringarytree, (I_PARAMS([1] = 1, [3] = 2)), {
-	NextArg("n", "%d", &Q->param.i[2]);
-	NextArg("r", "%d", &Q->param.i[0]);
+    GRAPH_CONFIG(("sunflower"), cage, (I_USER("n"), I_CONST2(2, 2, 0)), {
+        Q->param.i[1] *= 2;
       });
-    GRAPH_CONFIG(("percolation"), udg, (I_PARAMS(0), D_PARAMS(1.), .pos = true, .xyType = XY_MESH), {
-	Q->xy->round = 0;
-	NextArg("a", "%d", &Q->xy->mesh.x);
-	NextArg("b", "%d", &Q->xy->mesh.y);
-	Q->param.i[0] = Q->xy->mesh.x * Q->xy->mesh.y; // nombre de sommets
-	double p; NextArg("p", "%lf", &p);
-	CheckProba(p);
-	Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(1. - p));
-	Q->xy->norm = NORM_L1;
+    GRAPH_CONFIG(("wheel"), ringarytree, (I_CONST1(1, 0), I_USER("n"), I_CONST2(2)));
+    GRAPH_CONFIG(("tadpole", "dragon"), barbell, (I_CONST1(0, 1, 0)), {
+        NextArg("n", "%d", &Q->param.i[0]); Q->param.i[0] *= -1;
+        NextArg("p", "%d", &Q->param.i[2]);
       });
-    GRAPH_CONFIG(("hudg"), udg, (I_USER("n"), D_PARAMS(0.), .pos = true, .xyType = XY_HYPER), { // paramétrage à revoir
-	NextArg("r", "%lf", &Q->param.d[0]);
-	Q->xy->power = Q->param.d[0];
-	Q->xy->norm = NORM_HYPER;
+    GRAPH_CONFIG(("pan"), barbell, (I_USER("n"), I_CONST2(1, 1)), {
+        Q->param.i[0] *= -1;
+      });
+    GRAPH_CONFIG(("web"), ringarytree, (I_CONST1(0, 1, 0, 2)), {
+        NextArg("n", "%d", &Q->param.i[2]);
+        NextArg("r", "%d", &Q->param.i[0]);
+      });
+    GRAPH_CONFIG(("percolation"), udg, (I_CONST1(0), D_CONST(1.), .pos = true, .xyType = XY_MESH), {
+        Q->xy->round = 0;
+        NextArg("a", "%d", &Q->xy->mesh.x);
+        NextArg("b", "%d", &Q->xy->mesh.y);
+        Q->param.i[0] = Q->xy->mesh.x * Q->xy->mesh.y; // nombre de sommets
+        double p; NextArg("p", "%lf", &p);
+        CheckProba(p);
+        Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_CONST(1. - p));
+        Q->xy->norm = NORM_L1;
+      });
+    GRAPH_CONFIG(("hudg"), udg, (I_USER("n"), D_CONST(0.), .pos = true, .xyType = XY_HYPER), { // paramétrage à revoir
+        NextArg("r", "%lf", &Q->param.d[0]);
+        Q->xy->power = Q->param.d[0];
+        Q->xy->norm = NORM_HYPER;
       });
     GRAPH_CONFIG(("plrg"), bdrg, (), {
-	int n; NextArg("n", "%d", &n);
-	double t; NextArg("t", "%lf", &t);
-	Q->param.i = power_law_seq(n, t, NULL);
-	if (Q->param.i == NULL) {
-	  cstring prevArg = ARGS.argv[ARGS.argi - 1];
-	  char vals[strlen(prevArg) + strlen(ARGS.cur) + 2];
-	  sprintf(vals, "%s %s", prevArg, ARGS.cur);
-	  FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, "n t", vals);
-	}
+        int n; NextArg("n", "%d", &n);
+        double t; NextArg("t", "%lf", &t);
+        Q->param.i = power_law_seq(n, t, NULL);
+        if (Q->param.i == NULL) {
+          cstring prevArg = ARGS.argv[ARGS.argi - 1];
+          char vals[strlen(prevArg) + strlen(ARGS.cur) + 2];
+          sprintf(vals, "%s %s", prevArg, ARGS.cur);
+          FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, "n t", vals);
+        }
       });
-    GRAPH_CONFIG(("cubic"), fdrg, (I_PARAMS(2, 3), I_USER("n"), 1));
-    GRAPH_CONFIG(("regular"), fdrg, (I_PARAMS(2), I_USER("n", "d"), 1));
-    GRAPH_CONFIG(("syracuse"), collatz, (I_PARAMS(4, 1, 0, 3, 1), I_USER("n"), .directed = true));
-    // Kakutami
-    GRAPH_CONFIG(("kakutami_3x+1"), collatz, (I_PARAMS(4, 1, 0, 6, 2), I_USER("n"), .directed = true));
-    GRAPH_CONFIG(("kakutami_5x+1"), collatz, (I_PARAMS(12,
-						       //       mod6  relation
-						       3, 0, //  0    div2
-						       30, 6, //  1    5x+1
-						       3, 0, //  2    div2
-						       2, 0, //  3    div3
-						       3, 0, //  4    div2
-						       30, 6, //  5    5x+1
-						       ), I_USER("n"), .directed = true));
-    GRAPH_CONFIG(("kakutami_7x+1"), collatz, (I_PARAMS(60,
-						       //         mod30  relation
-						       15,  0, //  0     div2
-						       210, 30, //  1     7x+1
-						       15,  0, //  2     div2
-						       10,  0, //  3     div3
-						       15,  0, //  4     div2
-						       6,  0, //  5     div5
-						       15,  0, //  6     div2
-						       210, 30, //  7     7x+1
-						       15,  0, //  8     div2
-						       10,  0, //  9     div3
-						       15,  0, // 10     div2
-						       210, 30, // 11     7x+1
-						       15,  0, // 12     div2
-						       210, 30, // 13     7x+1
-						       15,  0, // 14     div2
-						       10,  0, // 15     div3
-						       15,  0, // 16     div2
-						       210, 30, // 17     7x+1
-						       15,  0, // 18     div2
-						       210, 30, // 19     7x+1
-						       15,  0, // 20     div2
-						       10,  0, // 21     div3
-						       15,  0, // 22     div2
-						       210, 30, // 23     7x+1
-						       15,  0, // 24     div2
-						       6,  0, // 25     div5
-						       15,  0, // 26     div2
-						       10,  0, // 27     div3
-						       15,  0, // 28     div2
-						       210, 30, // 29     7x+1
-						       ), I_USER("n"), .directed = true));
-    GRAPH_CONFIG(("farkas"), collatz, (I_PARAMS(24,
-						//       mod12 relation
-						6, 0, //  0    div2
-						6, 6, //  1    (x+1)/2
-						6, 0, //  2    div2
-						4, 0, //  3    div3
-						6, 0, //  4    div2
-						6, 6, //  5    (x+1)/2
-						6, 0, //  6    div2
-						18, 6, //  7    (3x+1)/2
-						6, 0, //  8    div2
-						4, 0, //  9    div3
-						6, 0, // 10    div2
-						18, 6, // 11    (3x+1)/2
-						), I_USER("n"), .directed = true));
-    // 1 paramètre utilisateur
-    GRAPH_CONFIG(("tree"), arboricity, (I_PARAMS(1), I_USER("n")));
-    GRAPH_CONFIG(("rbinary"), rarytree, (I_PARAMS(2, 0), I_USER("n")));
-    GRAPH_CONFIG(("rbinaryz"), rarytree, (I_PARAMS(2, 1), I_USER("n")));
-    GRAPH_CONFIG(("outerplanar"), kpage, (I_PARAMS(1), I_USER("n")));
-    GRAPH_CONFIG(("squaregraph"), planar, (I_PARAMS(4, 4), I_USER("n")));
-    GRAPH_CONFIG(("prism"), gpetersen, (I_PARAMS(1), I_USER("n")));
-    GRAPH_CONFIG(("d-octahedron"), ring, (I_PARAMS(0), I_USER("d")), {
-	Q = PutGraphConfig(op_star, I_PARAMS(-1), QUERIES(Q), .not = true);
+    GRAPH_CONFIG(("cubic"), fdrg, (I_CONST1(2), I_USER("n"), I_CONST2(3)));
+    GRAPH_CONFIG(("regular"), fdrg, (I_CONST1(2), I_USER("n", "d")));
+    GRAPH_CONFIG(("syracuse"), collatz, (I_USER("n"), I_CONST2(4, 1, 0, 3, 1), .directed = true));
+      // Kakutami
+    GRAPH_CONFIG(("kakutami_3x+1"), collatz, (I_USER("n"), I_CONST2(4, 1, 0, 6, 2), .directed = true));
+    GRAPH_CONFIG(("kakutami_5x+1"), collatz, (I_USER("n"), I_CONST2(12,
+        //       mod6  relation
+         3, 0, //  0    div2
+        30, 6, //  1    5x+1
+         3, 0, //  2    div2
+         2, 0, //  3    div3
+         3, 0, //  4    div2
+        30, 6, //  5    5x+1
+      ), .directed = true));
+    GRAPH_CONFIG(("kakutami_7x+1"), collatz, (I_USER("n"), I_CONST2(60,
+        //         mod30  relation
+         15,  0, //  0     div2
+        210, 30, //  1     7x+1
+         15,  0, //  2     div2
+         10,  0, //  3     div3
+         15,  0, //  4     div2
+          6,  0, //  5     div5
+         15,  0, //  6     div2
+        210, 30, //  7     7x+1
+         15,  0, //  8     div2
+         10,  0, //  9     div3
+         15,  0, // 10     div2
+        210, 30, // 11     7x+1
+         15,  0, // 12     div2
+        210, 30, // 13     7x+1
+         15,  0, // 14     div2
+         10,  0, // 15     div3
+         15,  0, // 16     div2
+        210, 30, // 17     7x+1
+         15,  0, // 18     div2
+        210, 30, // 19     7x+1
+         15,  0, // 20     div2
+         10,  0, // 21     div3
+         15,  0, // 22     div2
+        210, 30, // 23     7x+1
+         15,  0, // 24     div2
+          6,  0, // 25     div5
+         15,  0, // 26     div2
+         10,  0, // 27     div3
+         15,  0, // 28     div2
+        210, 30, // 29     7x+1
+      ), .directed = true));
+    GRAPH_CONFIG(("farkas"), collatz, (I_USER("n"), I_CONST2(24,
+        //       mod12 relation
+         6, 0, //  0    div2
+         6, 6, //  1    (x+1)/2
+         6, 0, //  2    div2
+         4, 0, //  3    div3
+         6, 0, //  4    div2
+         6, 6, //  5    (x+1)/2
+         6, 0, //  6    div2
+        18, 6, //  7    (3x+1)/2
+         6, 0, //  8    div2
+         4, 0, //  9    div3
+         6, 0, // 10    div2
+        18, 6, // 11    (3x+1)/2
+        ), .directed = true));
+      // 1 paramètre utilisateur
+    GRAPH_CONFIG(("tree"), arboricity, (I_USER("n"), I_CONST2(1), ));
+    GRAPH_CONFIG(("rbinary"), rarytree, (I_USER("n"), I_CONST2(2, 0)));
+    GRAPH_CONFIG(("rbinaryz"), rarytree, (I_USER("n"), I_CONST2(2, 1)));
+    GRAPH_CONFIG(("outerplanar"), kpage, (I_USER("n"), I_CONST2(1)));
+    GRAPH_CONFIG(("squaregraph"), planar, (I_USER("n"), I_CONST2(4, 4)));
+    GRAPH_CONFIG(("prism"), gpetersen, (I_USER("n"), I_CONST2(1)));
+    GRAPH_CONFIG(("d-octahedron"), ring, (I_USER("d"), I_CONST2(0)), {
+        Q = PutGraphConfig(op_star, I_CONST1(-1), QUERIES(Q), .not = true);
       });
-    GRAPH_CONFIG(("nng"), knng, (I_PARAMS(1), I_USER("n"), .pos = true));
-    GRAPH_CONFIG(("binary"), ringarytree, (I_PARAMS(2, 2, 0), I_USER("h")));
-    GRAPH_CONFIG(("td-delaunay"), thetagone, (I_PARAMS(3, 3), I_USER("n"), D_PARAMS(1.), .pos = true));
+    GRAPH_CONFIG(("nng"), knng, (I_USER("n"), I_CONST2(1), .pos = true));
+    GRAPH_CONFIG(("binary"), ringarytree, (I_USER("h"), I_CONST2(2, 2, 0)));
+    GRAPH_CONFIG(("td-delaunay"), thetagone, (I_USER("n"), I_CONST2(3, 3), D_CONST(1.), .pos = true));
     GRAPH_CONFIG(("parapluie"), parachute, (I_USER("n"), .not = true));
-    // 2
-    GRAPH_CONFIG(("tw"), ktree, (I_PARAMS(0), I_USER("n", "k")), {
-	Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(.5));
+      // 2
+    GRAPH_CONFIG(("tw"), ktree, (I_USER("n", "k"), I_CONST2(0)), {
+        Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_CONST(.5));
       });
-    GRAPH_CONFIG(("pw"), ktree, (I_PARAMS(1), I_USER("n", "k")), {
-	Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_PARAMS(.5));
+    GRAPH_CONFIG(("pw"), ktree, (I_USER("n", "k"), I_CONST2(1)), {
+        Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_CONST(.5));
       });
-    GRAPH_CONFIG(("king"), udg, (I_USER("p", "q"), D_PARAMS(1.), .xyType = XY_MESHX), {
-	Q->xy->norm = NORM_LMAX;
-	Q->xy->mesh.x = Q->param.i[0];
-	Q->param.i[0] = Q->param.i[0] * Q->param.i[1];
+    GRAPH_CONFIG(("king"), udg, (I_USER("p", "q"), D_CONST(1.), .xyType = XY_MESHX), {
+        Q->xy->norm = NORM_LMAX;
+        Q->xy->mesh.x = Q->param.i[0];
+        Q->param.i[0] = Q->param.i[0] * Q->param.i[1];
       });
-    GRAPH_CONFIG(("knight"), chess, (I_PARAMS(1, 2), I_USER("p", "q"), .xyType = XY_MESHX), {
-	Q->xy->mesh.x = Q->param.i[0];
+    GRAPH_CONFIG(("knight"), chess, (I_USER("p", "q"), I_CONST2(1, 2), .xyType = XY_MESHX), {
+        Q->xy->mesh.x = Q->param.i[0];
       });
-    GRAPH_CONFIG(("camel"), chess, (I_PARAMS(1, 3), I_USER("p", "q"), .xyType = XY_MESHX), {
-	Q->xy->mesh.x = Q->param.i[0];
+    GRAPH_CONFIG(("camel"), chess, (I_USER("p", "q"), I_CONST2(1, 3), .xyType = XY_MESHX), {
+        Q->xy->mesh.x = Q->param.i[0];
       });
-    GRAPH_CONFIG(("giraffe"), chess, (I_PARAMS(1, 4), I_USER("p", "q"), .xyType = XY_MESHX), {
-	Q->xy->mesh.x = Q->param.i[0];
+    GRAPH_CONFIG(("giraffe"), chess, (I_USER("p", "q"), I_CONST2(1, 4), .xyType = XY_MESHX), {
+        Q->xy->mesh.x = Q->param.i[0];
       });
-    GRAPH_CONFIG(("zebra"), chess, (I_PARAMS(2, 3), I_USER("p", "q"), .xyType = XY_MESHX), {
-	Q->xy->mesh.x = Q->param.i[0];
+    GRAPH_CONFIG(("zebra"), chess, (I_USER("p", "q"), I_CONST2(2, 3), .xyType = XY_MESHX), {
+        Q->xy->mesh.x = Q->param.i[0];
       });
-    GRAPH_CONFIG(("antelope"), chess, (I_PARAMS(2, 4), I_USER("p", "q"), .xyType = XY_MESHX), {
-	Q->xy->mesh.x = Q->param.i[0];
+    GRAPH_CONFIG(("antelope"), chess, (I_USER("p", "q"), I_CONST2(2, 4), .xyType = XY_MESHX), {
+        Q->xy->mesh.x = Q->param.i[0];
       });
-    GRAPH_CONFIG(("lollipop"), barbell, (I_PARAMS(1, 0), I_USER("n")), {
-	NextArg("p", "%d", &Q->param.i[2]);
+    GRAPH_CONFIG(("lollipop"), barbell, (I_USER("n"), I_CONST2(1, 0)), {
+        NextArg("p", "%d", &Q->param.i[2]);
       });
-    // 3
-    GRAPH_CONFIG(("arytree"), ringarytree, (I_PARAMS(0), I_USER("h", "k", "r")));
-    // 0
-    // 1 paramètre fixe
-    GRAPH_CONFIG(("biggs-smith"), biggs, (I_PARAMS(17)));
-    GRAPH_CONFIG(("cube", "hexahedron"), crown, (I_PARAMS(4)));
-    GRAPH_CONFIG(("octahedron"), antiprism, (I_PARAMS(3, 1)));
-    GRAPH_CONFIG(("dodecahedron"), gpetersen, (I_PARAMS(10, 2)));
-    GRAPH_CONFIG(("associahedron"), flip, (I_PARAMS(6)));
-    GRAPH_CONFIG(("tietze"), flower_snark, (I_PARAMS(3)));
-    GRAPH_CONFIG(("grotzsch"), mycielski, (I_PARAMS(4)));
-    GRAPH_CONFIG(("dart"), sumgraph, (I_PARAMS(5)));
-    // 2
-    GRAPH_CONFIG(("nauru"), pstar, (I_PARAMS(4, 2)));
-    GRAPH_CONFIG(("hajos"), sierpinski, (I_PARAMS(2, 3)));
-    GRAPH_CONFIG(("netgraph"), sierpinski, (I_PARAMS(2, 3), .not = true));
-    GRAPH_CONFIG(("house"), grid, (I_PARAMS(1, 5), .not = true));
-    GRAPH_CONFIG(("tetrahedron"), ring, (I_PARAMS(4, 0), .not = true));
-    GRAPH_CONFIG(("triangle"), ring, (I_PARAMS(3, 1, 1)));
-    GRAPH_CONFIG(("desargues"), gpetersen, (I_PARAMS(10, 3)));
-    GRAPH_CONFIG(("durer"), gpetersen, (I_PARAMS(6, 2)));
-    GRAPH_CONFIG(("mobius-kantor"), gpetersen, (I_PARAMS(8, 3)));
-    GRAPH_CONFIG(("cross"), banana, (I_PARAMS(1, 4)));
-    GRAPH_CONFIG(("tgraph", "fork"), banana, (I_PARAMS(1, 3)));
-    GRAPH_CONFIG(("ygraph"), banana, (I_PARAMS(3, 1)));
-    GRAPH_CONFIG(("cuboctahedron"), linial, (I_PARAMS(4, 2)));
-    GRAPH_CONFIG(("kite"), banana, (I_PARAMS(1, 3), .not = true));
-    // 3
-    GRAPH_CONFIG(("claw"), rpartite, (I_PARAMS(2, 1, 3)));
-    GRAPH_CONFIG(("petersen"), kneser, (I_PARAMS(5, 2, 0)));
-    GRAPH_CONFIG(("banner"), barbell, (I_PARAMS(-4, 1, 1)));
-    GRAPH_CONFIG(("paw"), barbell, (I_PARAMS(-3, 1, 1)));
-    GRAPH_CONFIG(("theta0"), barbell, (I_PARAMS(-5, -5, -2)));
-    GRAPH_CONFIG(("utility"), rpartite, (I_PARAMS(2, 3, 3)));
-    GRAPH_CONFIG(("domino"), grid, (I_PARAMS(2, 2, 3)));
-    GRAPH_CONFIG(("hourglass"), barbell, (I_PARAMS(3, 3, 0)));
-    // 4
-    GRAPH_CONFIG(("wagner"), ring, (I_PARAMS(8, 2, 1, 4)));
-    GRAPH_CONFIG(("heawood"), cage, (I_PARAMS(14, 2, 5, -5)));
-    GRAPH_CONFIG(("franklin"), cage, (I_PARAMS(12, 2, 5, -5)));
-    // 5
-    GRAPH_CONFIG(("mcgee"), cage, (I_PARAMS(24, 3, 12, 7, -7)));
-    GRAPH_CONFIG(("bidiakis"), cage, (I_PARAMS(12, 3, -4, 6, 4)));
-    // 6
-    GRAPH_CONFIG(("dyck"), cage, (I_PARAMS(32, 4, 5, 0, 13, -13)));
-    GRAPH_CONFIG(("gosset"), ggosset, (I_PARAMS(8, 4, 2, 3, 6, -1)));
-    // 8
-    GRAPH_CONFIG(("pappus"), cage, (I_PARAMS(18, 6, 5, 7, -7, 7, -7, -5)));
-    GRAPH_CONFIG(("tutte-coexter"), cage, (I_PARAMS(30, 6, -7, 9, 13, -13, -9, 7)));
-    GRAPH_CONFIG(("gray"), cage, (I_PARAMS(54, 6, 7, -7, 25, -25, 13, -13)));
-    // 14
-    GRAPH_CONFIG(("chvatal"), cage, (I_PARAMS(12, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)));
+      // 3
+    GRAPH_CONFIG(("arytree"), ringarytree, (I_USER("h", "k", "r"), I_CONST2(0)));
+      // 0
+        // 1 paramètre fixe
+    GRAPH_CONFIG(("biggs-smith"), biggs, (I_CONST1(17)));
+    GRAPH_CONFIG(("cube", "hexahedron"), crown, (I_CONST1(4)));
+    GRAPH_CONFIG(("octahedron"), antiprism, (I_CONST1(3, 1)));
+    GRAPH_CONFIG(("dodecahedron"), gpetersen, (I_CONST1(10, 2)));
+    GRAPH_CONFIG(("associahedron"), flip, (I_CONST1(6)));
+    GRAPH_CONFIG(("tietze"), flower_snark, (I_CONST1(3)));
+    GRAPH_CONFIG(("grotzsch"), mycielski, (I_CONST1(4)));
+    GRAPH_CONFIG(("dart"), sumgraph, (I_CONST1(5)));
+      // 2
+    GRAPH_CONFIG(("nauru"), pstar, (I_CONST1(4, 2)));
+    GRAPH_CONFIG(("hajos"), sierpinski, (I_CONST1(2, 3)));
+    GRAPH_CONFIG(("netgraph"), sierpinski, (I_CONST1(2, 3), .not = true));
+    GRAPH_CONFIG(("house"), grid, (I_CONST1(1, 5), .not = true));
+    GRAPH_CONFIG(("tetrahedron"), ring, (I_CONST1(4, 0), .not = true));
+    GRAPH_CONFIG(("triangle"), ring, (I_CONST1(3, 1, 1)));
+    GRAPH_CONFIG(("desargues"), gpetersen, (I_CONST1(10, 3)));
+    GRAPH_CONFIG(("durer"), gpetersen, (I_CONST1(6, 2)));
+    GRAPH_CONFIG(("mobius-kantor"), gpetersen, (I_CONST1(8, 3)));
+    GRAPH_CONFIG(("cross"), banana, (I_CONST1(1, 4)));
+    GRAPH_CONFIG(("tgraph", "fork"), banana, (I_CONST1(1, 3)));
+    GRAPH_CONFIG(("ygraph"), banana, (I_CONST1(3, 1)));
+    GRAPH_CONFIG(("cuboctahedron"), linial, (I_CONST1(4, 2)));
+    GRAPH_CONFIG(("kite"), banana, (I_CONST1(1, 3), .not = true));
+      // 3
+    GRAPH_CONFIG(("claw"), rpartite, (I_CONST1(2, 1, 3)));
+    GRAPH_CONFIG(("petersen"), kneser, (I_CONST1(5, 2, 0)));
+    GRAPH_CONFIG(("banner"), barbell, (I_CONST1(-4, 1, 1)));
+    GRAPH_CONFIG(("paw"), barbell, (I_CONST1(-3, 1, 1)));
+    GRAPH_CONFIG(("theta0"), barbell, (I_CONST1(-5, -5, -2)));
+    GRAPH_CONFIG(("utility"), rpartite, (I_CONST1(2, 3, 3)));
+    GRAPH_CONFIG(("domino"), grid, (I_CONST1(2, 2, 3)));
+    GRAPH_CONFIG(("hourglass"), barbell, (I_CONST1(3, 3, 0)));
+      // 4
+    GRAPH_CONFIG(("wagner"), ring, (I_CONST1(8, 2, 1, 4)));
+    GRAPH_CONFIG(("heawood"), cage, (I_CONST1(14, 2, 5, -5)));
+    GRAPH_CONFIG(("franklin"), cage, (I_CONST1(12, 2, 5, -5)));
+      // 5 et plus
+    GRAPH_CONFIG(("mcgee"), cage, (I_CONST1(24, 3, 12, 7, -7)));
+    GRAPH_CONFIG(("bidiakis"), cage, (I_CONST1(12, 3, -4, 6, 4)));
+    GRAPH_CONFIG(("dyck"), cage, (I_CONST1(32, 4, 5, 0, 13, -13)));
+    GRAPH_CONFIG(("gosset"), ggosset, (I_CONST1(8, 4, 2, 3, 6, -1)));
+    GRAPH_CONFIG(("pappus"), cage, (I_CONST1(18, 6, 5, 7, -7, 7, -7, -5)));
+    GRAPH_CONFIG(("tutte-coexter"), cage, (I_CONST1(30, 6, -7, 9, 13, -13, -9, 7)));
+    GRAPH_CONFIG(("gray"), cage, (I_CONST1(54, 6, 7, -7, 25, -25, 13, -13)));
+    GRAPH_CONFIG(("chvatal"), cage, (I_CONST1(12, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)));
 
-  }while(false);
+  } while (false);
   
   InitQuerySeeds(Q);
   
@@ -773,6 +869,8 @@ query * ParseOperationArgs(void)
   Fait un switch sur l'argument de la ligne de commande suivant -op pour
   choisir la configuration à appliquer. ARGS.argi doit être sur "-op"
   quand cette fonction est appelée.
+
+  Voir plus haut pour l'utilisation de la macro GRAPH_CONFIG.
 */
 {
   NextArg("opération"); // va sur le paramètre juste après -op
@@ -780,52 +878,52 @@ query * ParseOperationArgs(void)
 
   query * Q = NULL;
 
-  do{
+  do {
 
-    // Opérations
+    // Opérations de base
     GRAPH_CONFIG(("not"), op_not, (.nbQueries = 1));
     GRAPH_CONFIG(("loop"), op_loop, (.nbQueries = 1, .loop = 1));
     GRAPH_CONFIG(("noloop"), op_noloop, (.nbQueries = 1));
-    GRAPH_CONFIG(("del-e"), op_del_e, (.nbQueries = 1, D_PARAMS(0.)), {
-	NextArg("p", "%lf", &Q->param.d[0]);
-	CheckProba(Q->param.d[0]);
+    GRAPH_CONFIG(("del-e"), op_del_e, (D_CONST(0.), .nbQueries = 1), {
+        NextArg("p", "%lf", &Q->param.d[0]);
+        CheckProba(Q->param.d[0]);
       });
-    GRAPH_CONFIG(("del-v"), op_del_v, (.nbQueries = 1, D_PARAMS(0.)), {
-	NextArg("p", "%lf", &Q->param.d[0]);
-	if (Q->param.d[0] >= 0.) CheckProba(Q->param.d[0]);
+    GRAPH_CONFIG(("del-v"), op_del_v, (D_CONST(0.), .nbQueries = 1), {
+        NextArg("p", "%lf", &Q->param.d[0]);
+        if (Q->param.d[0] >= 0.) CheckProba(Q->param.d[0]);
       });
     GRAPH_CONFIG(("permute"), op_permute, (.nbQueries = 1));
-    GRAPH_CONFIG(("redirect"), op_redirect, (.nbQueries = 1, D_PARAMS(0.)), {
-	NextArg("p", "%lf", &Q->param.d[0]);
-	CheckProba(Q->param.d[0]);
+    GRAPH_CONFIG(("redirect"), op_redirect, (D_CONST(0.), .nbQueries = 1), {
+        NextArg("p", "%lf", &Q->param.d[0]);
+        CheckProba(Q->param.d[0]);
       });
-    GRAPH_CONFIG(("half"), op_half, (.directed = true, .nbQueries = 1));
-    GRAPH_CONFIG(("transpose"), op_transpose, (.directed = true, .nbQueries = 1));
+    GRAPH_CONFIG(("half"), op_half, (.nbQueries = 1, .directed = true));
+    GRAPH_CONFIG(("transpose"), op_transpose, (.nbQueries = 1, .directed = true));
     GRAPH_CONFIG(("simplify"), op_simplify, (.nbQueries = 1));
-    GRAPH_CONFIG(("subdiv"), op_subdiv, (.nbQueries = 1, I_USER("n")));
-    GRAPH_CONFIG(("prune"), op_prune, (.nbQueries = 1, I_USER("d")));
+    GRAPH_CONFIG(("subdiv"), op_subdiv, (I_USER("n"), .nbQueries = 1));
+    GRAPH_CONFIG(("prune"), op_prune, (I_USER("d"), .nbQueries = 1));
     GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2));
-    GRAPH_CONFIG(("star"), op_star, (.nbQueries = 1, I_USER("n")));
-    GRAPH_CONFIG(("apex"), op_apex, (.nbQueries = 1, I_USER("n")));
-    GRAPH_CONFIG(("blow-up"), op_blowup, (.nbQueries = 1, I_USER("r")));
+    GRAPH_CONFIG(("star"), op_star, (I_USER("n"), .nbQueries = 1));
+    GRAPH_CONFIG(("apex"), op_apex, (I_USER("n"), .nbQueries = 1));
+    GRAPH_CONFIG(("blow-up"), op_blowup, (I_USER("r"), .nbQueries = 1));
     GRAPH_CONFIG(("cartesian-prod"), op_cartesian_prod, (.nbQueries = 2));
     GRAPH_CONFIG(("tensor-prod"), op_tensor_prod, (.nbQueries = 2));
-    GRAPH_CONFIG(("accessible"), op_accessible, (PARAMS_USERINTS, .nbQueries = 1));
+    GRAPH_CONFIG(("accessible"), op_accessible, (.nbQueries = 1, .special = PARAMS_USERINTS));
     GRAPH_CONFIG(("maincc"), op_maincc, (.nbQueries = 1));
     GRAPH_CONFIG(("line-graph"), op_linegraph, (.nbQueries = 1));
     GRAPH_CONFIG(("line-graph-root", "iligra"), op_linegraph_root, (.nbQueries = 1));
-    GRAPH_CONFIG(("union"), op_union, (PARAMS_GROUP));
-    GRAPH_CONFIG(("union-s"), op_union_s, (PARAMS_GROUP | PARAMS_USERINTS));
-    GRAPH_CONFIG(("union-de"), op_union_de, (PARAMS_GROUP));
+    GRAPH_CONFIG(("union"), op_union, (.special = PARAMS_GROUP));
+    GRAPH_CONFIG(("union-s"), op_union_s, (.special = PARAMS_GROUP | PARAMS_USERINTS));
+    GRAPH_CONFIG(("union-de"), op_union_de, (.special = PARAMS_GROUP));
     
     // Opérations composées
-    GRAPH_CONFIG(("identity"), op_del_v, (.nbQueries = 1, D_PARAMS(0.)));
-    GRAPH_CONFIG(("union-d"), op_union_s, (PARAMS_GROUP, I_PARAMS(0)));
+    GRAPH_CONFIG(("identity"), op_del_v, (D_CONST(0.), .nbQueries = 1));
+    GRAPH_CONFIG(("union-d"), op_union_s, (I_CONST1(0), .special = PARAMS_GROUP));
     
     // Opérations générant un groupe
     GRAPH_CONFIG(("cc+"), group_op_cc, (.nbQueries = 1, .isGroup = true));
     
-  }while(false);
+  } while (false);
   
   InitQuerySeeds(Q);
   

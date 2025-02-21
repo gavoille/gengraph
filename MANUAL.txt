@@ -4483,7 +4483,7 @@ GRAPHES
          indépendantes, c'est-à-dire de ``n`` copies de K₂. L'option
          [[``-directed``]] permet d'obtenir une 1-orientation.
 
-....  ''fan p q'' (= grid p . -op apex q)
+....  ''fan p q (= grid p . -op apex q)''
 
          Graphe de p+q sommets : un chemin de p sommets, tous connectés
          à chacun des q autres sommets. Le graphe classique « fan n »
