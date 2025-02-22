@@ -56,8 +56,8 @@ HISTORIQUE
       • Nouveaux formats : ``-format dot<type>``, ``-format xy``.
       • Suppression de ``-dotpdf`` (qui est maintenant : ``-format
         dotpdf``).
-      • Labeling pour : ''gpetersen'', ''gpstar'', ''pstar'', ''pancake'',
-        ''interval'', ''permutation''.
+      • Labeling pour : ''gpetersen'', ''gpstar'', ''pstar'',
+        ''pancake'', ''interval'', ''permutation''.
 
    v1.9, août 2010 :
       • Renommage de ``-h`` en [[``-list``]].
@@ -89,8 +89,8 @@ HISTORIQUE
         famille de graphes, et les commentaires.
       • Les formats ``list``/``matrix``/``smatrix`` utilisent un espace
         linéaire O(n+m) contre O(n²) auparavant.
-      • Les sommets sur le bord (graphes géométriques) ne sont plus coupés
-        (boîtes englobantes plus grandes).
+      • Les sommets sur le bord (graphes géométriques) ne sont plus
+        coupés (boîtes englobantes plus grandes).
       • Nouveaux graphes : ''kpage'', ''outerplanar n (= kpage n 1)'',
         ''rng'', ''nng'', ''fritsch'', ''soifer'', ''gray'', ''hajos''
         (qui avait été défini mais pas implémenté !), ''crown'',
@@ -118,17 +118,18 @@ HISTORIQUE
         ``-filter
         cut-vertex/biconnected/isub/all/minor-inv/isub-inv/sub-inv``.
       • Renommage de ``-algo iso/sub`` en ``-check iso/isub``.
-      • Extension de [[``-label <b>``]] à b=2 qui force l'affiche des noms
-        sous forme d'entiers, même avec ``-permute``.
+      • Extension de [[``-label <b>``]] à b=2 qui force l'affichage des
+        noms sous forme d'entiers, même avec ``-permute``.
       • Correction d'un bug pour ''house'' (qui ne marchait pas).
       • Nouveau graphe : ''windmill''.
 
    v2.2, novembre 2010 :
-      • Gestion des graphes orientés : lecture d'un fichier de graphe (ou
-        d'une famille avec arcs et arêtes).
+      • Gestion des graphes orientés : lecture d'un fichier de graphe
+        (ou d'une famille avec arcs et arêtes).
       • Nouvelles options : [[``-[un]directed``]], [[``-[no]loop``]],
         ``[[-check]] twdeg/tw``, ``[[-filter]] tw/id/hyperbol/rename``.
-      • Permet l'affichage de la valeur (``p``) dans l'option ``-filter``.
+      • Permet l'affichage de la valeur (``p``) dans l'option
+        ``-filter``.
       • Nouveau graphe : ''aqua''.
       • Correction du graphe ''tutte-coexter'' et suppression du graphe
         ``levi`` (qui en fait était le graphe de Tutte-Coexter).
@@ -161,24 +162,24 @@ HISTORIQUE
       • Nouveau graphe : ''mycielski''.
       • Le graphe ''grotzsch'' est maintenant défini à partir du graphe
         ''mycielski'' (la définition précédente était fausse).
-      • Bug détecté : ``''td-delaunay'' 500 [[-check gcolor]] [[-format]]
-        no [[-seed]] 7 | grep '>6'`` qui donne jusqu'à 7 couleurs ; le
-        nombre de couleurs affichées dans [[``-check gcolor``]] est
-        erroné.
+      • Bug détecté : ``''td-delaunay'' 500 [[-check gcolor]]
+        [[-format]] no [[-seed]] 7 | grep '>6'`` qui donne jusqu'à 7
+        couleurs ; le nombre de couleurs affichées dans [[``-check
+        gcolor``]] est erroné.
 
    v2.5, mars 2011 :
       • Nouveaux graphes : ''line-graph'', ''claw''.
 
    v2.6, juin 2011 :
-      • Amélioration du test ``[[-filter]] ps1`` : détection de cliques et
-        d'arbres.
+      • Amélioration du test ``[[-filter]] ps1`` : détection de cliques
+        et d'arbres.
 
    v2.7, octobre 2011 :
       • Nouvelle option : [[``-check bellman``]] (pour les géométriques
         seulement).
       • Ajout des champs ``xpos,ypos`` à la structure ``graph``.
-      • Nouveaux graphes : ''linial'', ''linialc'', ''cube'', ''diamond'',
-        ''theta0''.
+      • Nouveaux graphes : ''linial'', ''linialc'', ''cube'',
+        ''diamond'', ''theta0''.
 
    v2.8, novembre 2011 :
       • Nouveaux graphes : ''ggosset'', ''gosset'', ''rplg'',
@@ -190,8 +191,8 @@ HISTORIQUE
    v2.9, février 2013 :
       • Nouveau graphe : ''frucht'', ''halin''.
       • Correction d'un bug pour [[``-check gcolor``]] qui ne renvoyait
-        pas le nombre correct de couleurs, et qui de plus n'utilisait pas
-        l'heuristique du degré minimum.
+        pas le nombre correct de couleurs, et qui de plus n'utilisait
+        pas l'heuristique du degré minimum.
       • Correction d'un bug affectant ``''permutation'' [[-label]] 1``.
 
    v3.0, octobre 2013 :
@@ -201,7 +202,8 @@ HISTORIQUE
         ``-filter istree``, ``-filter cycle``.
       • Correction d'un bug dans ``-filter vertex``.
       • Amélioration de l'aide lors d'erreurs de paramètre comme :
-        ``-filter <F> vertex`` au lieu de [[``-filter <F> vertex <n>``]].
+        ``-filter <F> vertex`` au lieu de [[``-filter <F> vertex
+        <n>``]].
       • Amélioration de l'option [[``-header``]].
 
    v3.1, décembre 2013 :
@@ -219,8 +221,8 @@ HISTORIQUE
    v3.3, juillet 2014 :
       • Modification importante du code pour [[``-check ps1``]].
       • Modification des graphes ''linial'' et ''linialc''.
-      • Nouvelles options : [[``-check kcolor``]], [[``-vcolor kcolor``]],
-        ``-len``, [[``-check kcolorsat``]].
+      • Nouvelles options : [[``-check kcolor``]], [[``-vcolor
+        kcolor``]], ``-len``, [[``-check kcolorsat``]].
 
    v3.4, février 2015 :
       • Documentation et mise au point de l'option [[``-maincc``]].
@@ -230,8 +232,8 @@ HISTORIQUE
         [[``-vcolor deg``]].
       • Correction d'un bug avec l'option ``[[-label]] 1`` pour certains
         graphes (''outerplanar''…).
-      • Création du script ``dot2gen.awk`` pour convertir le format DOT en
-        format standard (voir ''load'').
+      • Création du script ``dot2gen.awk`` pour convertir le format DOT
+        en format standard (voir ''load'').
       • Nouvelles options : [[``-fast``]], [[``-caption``]].
       • Introduction du groupement d'arêtes/arcs ``i-(j k …)`` dans le
         format standard (il reste un bug si ce format est lu depuis
@@ -244,21 +246,21 @@ HISTORIQUE
         ``[[-check routing]] scenario […] cluster``.
       • Nouvelle variante de graphe : ``loadc <fichier>``.
       • Nouveaux graphes : ''octahedron'', ''turan'', ''hexahedron'',
-        ''tetrahedron'', ''deltohedron''=''trapezohedron'', ''antiprism'',
-        ''flip'', ''associahedron'', ''shuffle''.
+        ''tetrahedron'', ''deltohedron''=''trapezohedron'',
+        ''antiprism'', ''flip'', ''associahedron'', ''shuffle''.
       • Changements de nom (ajout du suffixe ``hedron``) pour :
         ''isocahedron'', ''dodecahedron'', ''cuboctahedron'',
         ''rdodecahedron''.
 
    v3.6, juin 2015 :
-      • Nouvelles options : [[``-version``]], [[``-variant``]], [[``-check
-        info``]], [[``-xy mesh``]], [[``-check routing tzrplg``]],
-        [[``-check routing dcr``]].
+      • Nouvelles options : [[``-version``]], [[``-variant``]],
+        [[``-check info``]], [[``-xy mesh``]], [[``-check routing
+        tzrplg``]], [[``-check routing dcr``]].
       • Nouveaux graphes : ''percolation'', ''hgraph'', ''cricket'',
         ''moth'', ''bull'', ''expander''.
       • Correction de bug dans ``-help ?``, dans ``-check girth`` (qui
-        donnait -1 pour un cycle de taille n), dans ''butterfly'' (mauvais
-        nombre de paramètres).
+        donnait -1 pour un cycle de taille n), dans ''butterfly''
+        (mauvais nombre de paramètres).
       • Vérification que le nombre de sommets n'est pas négatif pour
         plusieurs graphes dont ''tree'', ''kout'', etc., ce qui pouvait
         provoquer des erreurs.
@@ -303,29 +305,32 @@ HISTORIQUE
       • Correction d'un bug concernant ''rarytree'' lorsque b>2.
       • Correction d'un bug dans les statistiques pour [[``-check
         routing``]].
-      • Généralisation du graphe ''rarytree'' (augmentation du degré de la
-        racine).
-      • Nouveaux graphes : ''herschel'', ''goldner-harary'', ''rbinaryz'',
-        ''point'', ''empty'', ''apollonian'', ''dyck'', ''cross'',
-        ''tgraph'', ''bidiakis'', ''gear'', ''centipede'', ''harborth'',
-        ''sunflower'', ''planar'', ''squaregraph'', ''polygon''.
-      • Modification de certains graphes (''cage'', ''ring'', ''gabriel'',
-        ''nng'', ''rng'') afin que le test d'adjacence ne dépende plus de
-        ``N`` mais de ``PARAM[0]`` par exemple.
+      • Généralisation du graphe ''rarytree'' (augmentation du degré de
+        la racine).
+      • Nouveaux graphes : ''herschel'', ''goldner-harary'',
+        ''rbinaryz'', ''point'', ''empty'', ''apollonian'', ''dyck'',
+        ''cross'', ''tgraph'', ''bidiakis'', ''gear'', ''centipede'',
+        ''harborth'', ''sunflower'', ''planar'', ''squaregraph'',
+        ''polygon''.
+      • Modification de certains graphes (''cage'', ''ring'',
+        ''gabriel'', ''nng'', ''rng'') afin que le test d'adjacence ne
+        dépende plus de ``N`` mais de ``PARAM[0]`` par exemple.
       • Introduction du format ``%SEED`` pour l'option [[``-caption``]].
 
    v4.0, mars 2016 :
-      • Nouveaux graphes : ''pat'', ''star-polygon'', ''convex-polygon''.
-      • Nouvelles options : [[``-check kindepsat``]], [[``-xy circle``]],
-        ``-xy polar``, [[``-xy unif``]], [[``-xy convex``]], [[``-xy
-        ratio``]], [[``-xy zero``]].
+      • Nouveaux graphes : ''pat'', ''star-polygon'',
+        ''convex-polygon''.
+      • Nouvelles options : [[``-check kindepsat``]],
+        [[``-xy circle``]], ``-xy polar``, [[``-xy unif``]], [[``-xy
+        convex``]], [[``-xy ratio``]], [[``-xy zero``]].
       • Aide permettant les préfixes comme dans [[``-check routing
         cluster``]].
 
    v4.1, avril 2016 :
       • Nouvelles options : [[``-xy convex2``]], ``[[-check routing
         hdlbr]]/bc``.
-      • Nouveaux graphes : ''kstar'', ''split'', ''cactus'', ''squashed''.
+      • Nouveaux graphes : ''kstar'', ''split'', ''cactus'',
+        ''squashed''.
       • Suppression de ``-check paths2`` qui donnait toujours comme
         [[``-check paths``]].
       • Option [[``-check bellman``]] apparaît dans l'aide.
@@ -366,8 +371,8 @@ HISTORIQUE
         ''fdrg'' : ``-1`` devient ``.``.
       • Refonte du prototype des fonctions d'adjacence :
         ``adj(i,j)`` → ``adj(Q)``.
-      • Désactivation des options [[``-apex``]] et [[``-star``]] (et donc
-        de ''caterpillar'').
+      • Désactivation des options [[``-apex``]] et [[``-star``]] (et
+        donc de ''caterpillar'').
       • Finalisation de l'implémentation de ''fdrg'' (et donc de
         ''regular'' et ''cubic'').
       • Redéfinition des graphes : ''netgraph'', ''egraph'', ''sunlet'',
@@ -378,7 +383,8 @@ HISTORIQUE
       • Suppression d'un bug affectant [[``-xy mesh``]].
       • Correction du graphe ''interval'' qui renvoyait en fait un
         ''circle''.
-      • Génération d'une aide HTML à partir du source : ``gengraph.html``.
+      • Génération d'une aide HTML à partir du source :
+        ``gengraph.html``.
       • Nouvelle option : ``[[-norm]] poly <p>``.
 
    v4.6, septembre 2016 :
@@ -399,14 +405,15 @@ HISTORIQUE
       • Nouveau graphe : ''ngon''.
 
    v4.9, juin 2017 :
-      • Correction d'un bug pour l'option [[``-xy box``]] et amélioration
-        du dessin de la grille pour [[``-xy grid``]].
+      • Correction d'un bug pour l'option [[``-xy box``]] et
+        amélioration du dessin de la grille pour [[``-xy grid``]].
       • Généralisation de [[``-check bellman``]] aux graphes non valués.
       • Renommage des options : ``-dotfilter`` → [[``-dot filter``]],
-        ``-len`` → [[``-dot len``]], ``[[-filter]] hyperbol`` → ``-filter
-        hyper``.
+        ``-len`` → [[``-dot len``]], ``[[-filter]] hyperbol`` →
+        ``-filter hyper``.
       • Nouvelles options : ``-norm hyper``, [[``-xy hyper``]], ``-dot
-        scale``, [[``-label <b>``]] avec b=3 et b<0, [[``-check volm``]].
+        scale``, [[``-label <b>``]] avec b=3 et b<0, [[``-check
+        volm``]].
       • Nouveaux graphes : ''hudg'', ''hyperbolic''.
 
    v5.0, août 2017 :
@@ -422,13 +429,14 @@ HISTORIQUE
         utilisations multiples comme dans [[``-check stretch``]].
       • Amélioration de détails dans l'aide HTML (blocs ``!!!`` et
         ``Ex :``).
-      • Changement des paramètres (maintenant avec un ``.`` final) pour :
-        ''grid'', ''aqua'', ''rpartite'', ''cage'', ''ring'', ''ggosset''.
+      • Changement des paramètres (maintenant avec un ``.`` final)
+        pour : ''grid'', ''aqua'', ''rpartite'', ''cage'', ''ring'',
+        ''ggosset''.
       • Orientation corrigée avec [[``-directed``]] pour les graphes (et
-        leurs composés) utilisant une représentation implicite : ''kout'',
-        ''ktree'', ''kpath'', ''kpage'', ''hyperbolic'', ''cactus'',
-        ''planar'', ''rarytree'', ''apollonian'', ''expander'',
-        ''polygon''.
+        leurs composés) utilisant une représentation implicite :
+        ''kout'', ''ktree'', ''kpath'', ''kpage'', ''hyperbolic'',
+        ''cactus'', ''planar'', ''rarytree'', ''apollonian'',
+        ''expander'', ''polygon''.
       • Orientation supportée pour ''cage'' et ''ring'' (possibilité de
         cordes<0).
       • Nouveaux graphes : ''margulis'', ''collatz'', ''syracuse'',
@@ -439,19 +447,21 @@ HISTORIQUE
       • Inversion des lignes/colonnes dans ''uno'' et ''unok''.
       • Redéfinition du ''cuboctahedron'' à partir de ''linial''.
       • Aide sur le graphe ''chvatal'' qui était absente.
-      • ``[[-format]] xy`` : affichage de coordonnées entières si elles le
-        sont.
+      • ``[[-format]] xy`` : affichage de coordonnées entières si elles
+        le sont.
       • Bug corrigé pour [[``-label <b>``]] avec b<0 : affiche exclusif
         centré ou pas.
       • Bug corrigé pour ``-xy zero`` et ``-xy bord`` apparu à la
         [[v4.9]].
       • Définitions des graphes oubliés ''mobius-kantor'' et ''dragon''.
-      • Utilisation d'une version uniforme pour remplacer ``random()%k``.
+      • Utilisation d'une version uniforme pour remplacer
+        ``random()%k``.
       • Nouvelle option : ``-dot scale auto``.
 
    v5.2, juin 2019 :
-      • Nouveaux graphes : ''dart'', ''kite'', ''domino'', ''hourglass'',
-        ''antenna'', ''parachute'', ''parapluie'', ''klein''.
+      • Nouveaux graphes : ''dart'', ''kite'', ''domino'',
+        ''hourglass'', ''antenna'', ''parachute'', ''parapluie'',
+        ''klein''.
       • Graphes ''alkane'' : nouvelles abréviations, option ``[[-label]]
         1`` activée par défaut, correction d'un bug pour le graphe
         ``methane``.
@@ -490,16 +500,16 @@ HISTORIQUE
       Cette version est le fruit du travail conséquent d'un étudiant en
       stage (Sylvain Chiron). Elle apporte une innovation majeure : le
       traitement des graphes en notation polonaise inversée. Une seule
-      invocation de GenGraph permet ainsi de générer tous les graphes que
-      l'on souhaite et d'enchainer des traitements dessus. De plus,
+      invocation de GenGraph permet ainsi de générer tous les graphes
+      que l'on souhaite et d'enchainer des traitements dessus. De plus,
       l'étudiant a souhaité travailler sur le caractère convivial du
-      projet, aussi bien pour les utilisateurs que pour les développeurs.
-      Cela se manifeste par la création d'un dépôt du code source (lien
-      en haut du manuel) découpé en de nombreux fichiers, des procédures
-      automatisées pour la compilation, le débogage et l'installation, du
-      travail sur l'interactivité du programme et l'amélioration du
-      format de l'aide. En outre, quelques nouveaux algorithmes de
-      graphes sont disponibles.
+      projet, aussi bien pour les utilisateurs que pour les
+      développeurs. Cela se manifeste par la création d'un dépôt du code
+      source (lien en haut du manuel) découpé en de nombreux fichiers,
+      des procédures automatisées pour la compilation, le débogage et
+      l'installation, du travail sur l'interactivité du programme et
+      l'amélioration du format de l'aide. En outre, quelques nouveaux
+      algorithmes de graphes sont disponibles.
 
       Notez que cette nouvelle version apporte des changements
       syntaxiques importants, notamment : les options qui prenaient un
@@ -511,15 +521,15 @@ HISTORIQUE
       ci-dessous.
 
       Graphes :
-      • L'application peut désormais générer et gérer plusieurs graphes à
-        la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
+      • L'application peut désormais générer et gérer plusieurs graphes
+        à la fois : voir [[LECTURE DE LA LIGNE DE COMMANDE]].
       • Un nouveau graphe ''caterpillar'' remplace l'ancien algorithme
-        de graphe chenille (désactivé depuis la [[v4.5]]), qui n'était pas
-        uniforme.
+        de graphe chenille (désactivé depuis la [[v4.5]]), qui n'était
+        pas uniforme.
       • Correction du graphe ''parapluie'' qui n'acceptait aucun
         paramètre.
-      • Ajout du graphe ''triangle'' et du synonyme
-        ''complete (= clique)''.
+      • Ajout du graphe ''triangle'' et du synonyme ''complete
+        (= clique)''.
       • Ajout de variantes [[``-fast``]] pour les graphes ''ring'',
         ''grid'' et ''rpartite''.
 
@@ -527,10 +537,11 @@ HISTORIQUE
       • Nouvelles options : [[``-extract``]], [[``-extract-all``]],
         [[``-print-prop``]], [[``-print-test``]], [[``-prop``]],
         [[``-sort[-inv]``]], [[``-test``]], [[``-while``]].
-      • L'option [[``-filter``]] est modifiée pour utiliser et affecter la
-        nouvelle pile, et reposer sur les options génériques [[``-test``]]
-        et [[``-prop``]]. Elle ne permet plus d'afficher les valeurs, ce
-        qui est maintenant le rôle de l'option [[``-print-prop``]].
+      • L'option [[``-filter``]] est modifiée pour utiliser et affecter
+        la nouvelle pile, et reposer sur les options génériques
+        [[``-test``]] et [[``-prop``]]. Elle ne permet plus d'afficher
+        les valeurs, ce qui est maintenant le rôle de l'option
+        [[``-print-prop``]].
       • [[``-variant <v>``]] n'affecte plus que les graphes et les
         opérations. Pour les algorithmes, il faut utiliser l'écriture
         ``-check variant <v>``.
@@ -573,34 +584,36 @@ HISTORIQUE
 
       Formats :
       • Nouvelles options : ``[[-format]] auto``, [[``-output``]],
-        [[``-output-group``]], ``-output-union-d``, [[``-view border``]],
-        [[``-view no``]], [[``-visu-as``]].
-      • ''load'' lit maintenant correctement tous les graphes sur l'entrée
-        standard. De plus, le nouveau graphe ''load-str'' permet de
-        charger un graphe depuis sa description au format simple donnée
-        directement en paramètre. Ex : echo '0-1-(2 3) 4-5' | gengraph
-        ''load'' -
+        [[``-output-group``]], ``-output-union-d``, [[``-view
+        border``]], [[``-view no``]], [[``-visu-as``]].
+      • ''load'' lit maintenant correctement tous les graphes sur
+        l'entrée standard. De plus, le nouveau graphe ''load-str''
+        permet de charger un graphe depuis sa description au format
+        simple donnée directement en paramètre.
+        Ex : echo '0-1-(2 3) 4-5' | gengraph ''load'' -
              gengraph ''load-str'' '0-1-(2 3) 4-5'
       • Des groupes de graphes peuvent être directement chargés avec
         ''load+'' et ''load-str+''.
-      • Option ``-format dot<type>`` renommée en ``[[-format]] dot-<type>``.
+      • Option ``-format dot<type>`` renommée en ``[[-format]]
+        dot-<type>``.
       • Le format standard est maintenant plutôt appelé format simple
         (voir [[LE FORMAT PAR DÉFAUT]]). Il a de nouveaux alias :
         ``simple``, ``default``, ``classic`` et ``edges``.
-      • De nouveaux sucres sont pris en charge pour la lecture de graphes
-        au format simple (``i-*``, ``i->*`` et ``*->i``).
+      • De nouveaux sucres sont pris en charge pour la lecture de
+        graphes au format simple (``i-*``, ``i->*`` et ``*->i``).
       • Les options ``-visu`` et ``-visuh`` sont supplantées par
-        ``-format auto``, ``-output``, [[``-visu``]] et [[``-visu-as``]].
+        ``-format auto``, ``-output``, [[``-visu``]] et
+        [[``-visu-as``]].
       • [[``-vcolor``]], [[``-vsize``]], [[``-view vsize``]] et
-        [[``-caption``]] fonctionnent maintenant avec le format HTML, sauf
-        [[``-vcolor list``]].
+        [[``-caption``]] fonctionnent maintenant avec le format HTML,
+        sauf [[``-vcolor list``]].
 
       Dépôt :
       • Création d'un dépôt Git du projet.
       • Découpage du code en de nombreux fichiers.
       • Adoption explicite d'une licence de logiciel libre : CeCILL-C.
-      • Ajout de lisez-moi en anglais et en français expliquant notamment
-        comment installer le logiciel.
+      • Ajout de lisez-moi en anglais et en français expliquant
+        notamment comment installer le logiciel.
 
       Compilation et installation :
       • Ajout d'un ``Makefile`` pour compiler le projet et l'aide HTML.
@@ -612,16 +625,16 @@ HISTORIQUE
         ``tools/gengraph_c-split.c`` et ``tools/gengraph_c-compile.c``
         pour pouvoir travailler avec un fichier combiné ``gengraph.c``
         comme avant.
-      • Ajout de cibles ``install`` et ``uninstall`` dans le ``Makefile``
-        permettant d'installer et de désinstaller GenGraph.
+      • Ajout de cibles ``install`` et ``uninstall`` dans le
+        ``Makefile`` permettant d'installer et de désinstaller GenGraph.
 
       Aide et interactivité :
       • Nouvelles options : [[``-html``]], [[``-list-options``]],
         [[``-list-graphs``]].
       • L'aide intégrée et l'aide HTML utilisent un noyau commun en
         langage C pour l'analyse et le traitement.
-      • Ajout de formatage dans l'aide (notamment des couleurs dans l'aide
-        intégrée) et les messages d'erreur.
+      • Ajout de formatage dans l'aide (notamment des couleurs dans
+        l'aide intégrée) et les messages d'erreur.
       • Ajout d'un sommaire et de liens dans l'aide HTML.
       • L'aide intégrée ne fait plus appel aux programmes ``sed``,
         ``grep``, ``awk``, ``sort`` et ``more`` ; elle utilise le
@@ -637,20 +650,21 @@ HISTORIQUE
         ``clique-wl``, ''tournament''.
       • Nouvelle variante pour ''tree_part'' : ``-variant 2``.
       • Chaque requête a maintenant son propre générateur de nombres
-        aléatoires, de sorte à rendre la génération aléatoire plus stable
-        et contrôlable.
+        aléatoires, de sorte à rendre la génération aléatoire plus
+        stable et contrôlable.
       • L'option ``-seed`` devient [[``-main-seed``]]. Ajout des options
         [[``-seed``]], [[``-print-seeds``]] et [[``-seed-bits``]].
       • Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],
         [[``-op permute``]], [[``-op redirect``]], [[``-op blow-up``]],
         [[``-op union-s``]].
-      • Suppression des options ``-not``, ``-loop``, ``-dele``, ``-delv``,
-        ``-permute`` et ``-redirect``, remplacées par les nouvelles
-        opérations. Notez que le nouveau ``-op permute`` risque de
-        ralentir sensiblement la génération et que le nouveau ``-op
-        redirect`` requiert que le graphe soit chargé en mémoire.
+      • Suppression des options ``-not``, ``-loop``, ``-dele``,
+        ``-delv``, ``-permute`` et ``-redirect``, remplacées par les
+        nouvelles opérations. Notez que le nouveau ``-op permute``
+        risque de ralentir sensiblement la génération et que le nouveau
+        ``-op redirect`` requiert que le graphe soit chargé en mémoire.
       • Les boucles sont désormais conservées par défaut même pour les
-        graphes non orientés. Utiliser ``-op noloop`` pour les supprimer.
+        graphes non orientés. Utiliser ``-op noloop`` pour les
+        supprimer.
       • Suppression de ``-genc`` et ``loadc``, qui désormais n'apportent
         plus rien par rapport au mode [[``-fast``]].
       • L'option ``-gen`` est renommée en [[``-store``]].
@@ -670,11 +684,11 @@ HISTORIQUE
       • Ajout de la génération par liste d'adjacence (``-fast``) pour
         [[``-op union-s``]], ''crown'', ''half-graph'', ''prime'',
         ''cage''.
-      • Correction d'un bug important : les algorithmes [[``-check``]] ne
-        trouvaient plus les données géométriques des graphes (depuis la
-        [[v6.0]]).
-      • Correction d'un bug : plantage lors de la combinaison de ``-fast``
-        et d'une option [[``-vcolor``]] (depuis la [[v6.1]]).
+      • Correction d'un bug important : les algorithmes [[``-check``]]
+        ne trouvaient plus les données géométriques des graphes (depuis
+        la [[v6.0]]).
+      • Correction d'un bug : plantage lors de la combinaison de
+        ``-fast`` et d'une option [[``-vcolor``]] (depuis la [[v6.1]]).
       • Correction d'un bug : le positionnement des sommets de ''rlt''
         était erroné (depuis la [[v6.0]]).
       • Nouveaux graphes : ''null (= empty 0)'', ''calls_tree'',
