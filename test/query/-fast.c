@@ -48,6 +48,7 @@ int main(int argc, char * argv[])
     { { "mesh", "4", "5", "-op", "del-v", ".5" } },
     { { "mesh", "4", "5", "-op", "del-v", "-4" } },
     { { "random", "15", ".3", "-op", "line-graph" } },
+    { { "cycle", "4", "-dup", "-op", "subst-v", "0" } },
     { { "star", "5", "cycle", "6", "-op", "subst-e", "0", "3" } },
   };
 

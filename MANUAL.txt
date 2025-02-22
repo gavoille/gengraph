@@ -1101,9 +1101,9 @@ OPTIONS
 
 ....     ``-op subst-e <u> <v>``
 
-            Remplace toutes les arêtes i-j d'un graphe par un autre
-            graphe, en fusionnant i et j avec respectivement les sommets
-            ``u`` et ``v`` du second graphe.
+            Remplace toutes les arêtes i-j d'un graphe G par un graphe
+            H, en fusionnant i et j avec respectivement les sommets
+            ``u`` et ``v`` de H.
 
             Ex : gengraph ''star'' 5 ''cycle'' 4 **-op subst-e 0 2** [[-visu]]
 
@@ -1111,7 +1111,16 @@ OPTIONS
             cycles de 4 sommets.
 
             En orienté, substituer toutes les arêtes par un ``''path''
-            2`` est équivalent à utiliser [[``-op transpose``]].
+            2`` est équivalent à utiliser [[``-op transpose``]], sauf
+            que le graphe G est chargé en mémoire.
+
+            ``[[-op subdiv]] n`` est équivalent à ``path n+2 -op subst-e
+            0 n+1``.
+
+....     ``-op subst-v <v>``
+
+            Remplace tous les sommets u d'un graphe G par un graphe H,
+            en fusionnant u avec le sommet ``v`` de H.
 
 ....     ``-op cartesian-prod``
 
@@ -1182,6 +1191,8 @@ OPTIONS
 
             Ex : gengraph ''clique'' 4 **-op subdiv 30** -visu
                  gengraph ''binary'' 4 **-op subdiv -2** -variant 2 -visu
+
+            [[``-op subst-e``]] est une généralisation de la variante 0.
 
             Cette opération charge les graphes en mémoire.
 

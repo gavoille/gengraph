@@ -4,6 +4,10 @@
 
 
 /*
+  On transforme le graphe comme suit : les sommets du graphe d'origine
+  (Qbase) gardent leur numéro, et pour chaque arête du graphe Qbase, on
+  ajoute Qsubst->n - 2 sommets.
+
   Dans les commentaires ci-dessous, on appelle « sous-graphe » une
   instance de Qsubst dans le graphe retourné, moins les deux sommets v1
   et v2.
@@ -26,10 +30,10 @@ int op_subst_e(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (opaux(Q) != 0) return 1;
     if (v1 == v2) RET_error(GGERR_INVALID_PARAMETER);
     else if (v1 < 0) FatalError(GGERR_NEGATIVE_ID, v1);
     else if (v2 < 0) FatalError(GGERR_NEGATIVE_ID, v2);
+    if (opaux(Q) != 0) return 1;
     if (v1 >= Qsubst->n || v2 >= Qsubst->n) {
       QueryEnd(Qbase);
       QueryEnd(Qsubst);
@@ -201,10 +205,73 @@ int op_subst_e(query * Q)
       free(optim->vIndices[i]);
     }
     free(optim->vIndices);
-    QueryEnd(Qbase);
-    QueryEnd(Qsubst);
+    return opaux(Q);
+  }
+  }
+
+  return 1;
+}
+
+
+/*
+  On crée le graphe comme suit : on fait Qbase->n instances de Qsubst,
+  dont le v-ième sommet est le sommet du graphe Qbase.
+*/
+int op_subst_v(query * Q)
+{
+  query * Qbase = Q->param.Q[0],
+    * Qsubst = Q->param.Q[1];
+  int v = Q->param.i[0];
+
+  switch (Q->code) {
+  case QUERY_INIT:
+    if (v < 0) FatalError(GGERR_NEGATIVE_ID, v);
+    if (opaux(Q) != 0) return 1;
+    if (v >= Qsubst->n) {
+      QueryEnd(Qbase);
+      QueryEnd(Qsubst);
+      FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+    }
+    RET_n(Qbase->n * Qsubst->n);
+
+  case QUERY_ADJ: {
+    int iInBase = Q->i / Qsubst->n,
+      jInBase = Q->j / Qsubst->n,
+      iInSubst = Q->i % Qsubst->n,
+      jInSubst = Q->j % Qsubst->n;
+    bool adj = false;
+    if (iInSubst == v && jInSubst == v) {
+      adj = adj || QueryAdj(Qbase, iInBase, jInBase);
+    }
+    if (iInBase == jInBase) {
+      adj = adj || QueryAdjOrdered(Qsubst, iInSubst, jInSubst);
+    }
+    RET_a(adj);
+  }
+
+  case QUERY_LIST: {
+    int iInBase = Q->i / Qsubst->n,
+      iInSubst = Q->i % Qsubst->n;
+    QueryList(Qsubst, iInSubst);
+    Q->d = Qsubst->d;
+    Q->L = Qsubst->L;
+    for (int a = 0; a < Q->d; ++a) {
+      Q->L[a] += iInBase * Qsubst->n;
+    }
+    if (iInSubst == v) {
+      QueryList(Qbase, iInBase);
+      REALLOC(Q->L, Q->d + Qbase->d);
+      for (int a = 0; a < Qbase->d; ++a) {
+        Q->L[Q->d + a] = Qbase->L[a] * Qsubst->n + v;
+      }
+      Q->d += Qbase->d;
+      free(Qbase->L);
+    }
     return 0;
   }
+
+  case QUERY_END:
+    return opaux(Q);
   }
 
   return 1;

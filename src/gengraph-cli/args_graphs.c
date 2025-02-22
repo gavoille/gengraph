@@ -907,6 +907,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("apex"), op_apex, (I_USER("n"), .nbQueries = 1));
     GRAPH_CONFIG(("blow-up"), op_blowup, (I_USER("r"), .nbQueries = 1));
     GRAPH_CONFIG(("subst-e"), op_subst_e, (I_USER("u", "v"), .nbQueries = 2));
+    GRAPH_CONFIG(("subst-v"), op_subst_v, (I_USER("v"), .nbQueries = 2));
     GRAPH_CONFIG(("cartesian-prod"), op_cartesian_prod, (.nbQueries = 2));
     GRAPH_CONFIG(("tensor-prod"), op_tensor_prod, (.nbQueries = 2));
     GRAPH_CONFIG(("accessible"), op_accessible, (.nbQueries = 1, .special = PARAMS_USERINTS));
