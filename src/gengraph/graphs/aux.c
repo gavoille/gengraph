@@ -102,7 +102,7 @@ int opaux(query * Q)
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       TransferPropertiesToSubQ(Q, subQ);
-      InitQuery(subQ);
+      QueryInit(subQ);
     }
     return 0;
 
@@ -159,7 +159,7 @@ void opaux_stored_init(query * Q)
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * subQ = Q->param.Q[Qnum];
     TransferPropertiesToSubQ(Q, subQ);
-    InitQuery(subQ);
+    QueryInit(subQ);
     if (subQ->G == NULL) {
       subQ->G = GenQueryGraphNoInitEnd(subQ);
     }

@@ -55,12 +55,8 @@ int stored(query * Q)
 
   case QUERY_NAME:
     if (Q->param.QLen >= 1) {
-      query * subQ = Q->param.Q[0];
-      subQ->i = Q->i;
-      if (QueryCall(subQ, NAME) == 0) {
-        strcpy(Q->name, subQ->name);
-        return 0;
-      }
+      strcpy(Q->name, QueryName(Q->param.Q[0], Q->i));
+      return 0;
     }
     return 1;
 

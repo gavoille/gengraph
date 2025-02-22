@@ -42,7 +42,7 @@ static void OutputQuery(FILE * file, query * Q)
 {
   InitQueryLabeling(Q, 1);
 
-  InitQuery(Q);
+  QueryInit(Q);
 
   // la plupart des cas de -vcolor requièrent que le graphe soit stocké en mémoire
   OUT.mem = (COLOR.vColor >= VCOLOR_DEGM || COLOR.list) &&
@@ -119,7 +119,7 @@ static void OutputQuery(FILE * file, query * Q)
 
   free(d);
 
-  QueryCall(Q, END);
+  QueryEnd(Q);
 }
 
 

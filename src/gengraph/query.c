@@ -65,8 +65,11 @@ void free_query(query * Q)
 }
 
 
-void InitQuery(query * Q)
-/* Initialise une requête. Il ne faut alors plus modifier son paramétrage. */
+void QueryInit(query * Q)
+/*
+  Initialise une requête. Il ne faut alors plus modifier son paramétrage
+  (Q->param).
+*/
 {
   if (QueryCall(Q, INIT) != 0 && Q->error != GGERR_NOTHING) { // exécute l'init, vérifie code erreur
     FatalError(Q->error);
@@ -77,6 +80,20 @@ void InitQuery(query * Q)
   }
 }
 
+void QueryReinit(query * Q, query_edge_data * data)
+/*
+  Désalloue et réinitialise la requête et les données pour QueryEdge().
+  Aussi bien la requête que les données peuvent être omises (avec NULL).
+*/
+{
+  if (Q != NULL) {
+    QueryCall(Q, REINIT);
+  }
+  if (data != NULL) {
+    free(data->L);
+    *data = (query_edge_data){};
+  }
+}
 
 bool QueryEdge(query * Q, query_edge_data * data)
 /*
@@ -93,7 +110,7 @@ bool QueryEdge(query * Q, query_edge_data * data)
 
   Cette fonction risque de laisser un résidu (data->L) si elle n'est
   pas appelée jusqu'au bout. Dans le cas par exemple d'une opération
-  utilisant QueryEdge(), il faut appeler QueryEdgeReinit(data) dans son
+  utilisant QueryEdge(), il faut appeler QueryReinit(Q, data) dans son
   cas QUERY_END pour être sûr que ce résidu sera éliminé.
 */
 {
@@ -171,13 +188,6 @@ bool QueryEdge(query * Q, query_edge_data * data)
   return false;
 }
 
-void QueryEdgeReinit(query_edge_data * data)
-/* Désalloue et réinitialise les données pour QueryEdge(). */
-{
-  free(data->L);
-  *data = (query_edge_data){};
-}
-
 void QueryList(query * Q, int i)
 /*
   Exécute QUERY_LIST pour une requête, ou bien l'émule avec QUERY_ADJ si
@@ -221,6 +231,15 @@ string QueryName(query * Q, int i)
     sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
   }
   return Q->name;
+}
+
+void QueryEnd(query * Q)
+/*
+  Termine une requête. Sert à avoir une fonction normalisée dans le
+  style Query***(Q).
+*/
+{
+  QueryCall(Q, END);
 }
 
 
@@ -278,9 +297,9 @@ graph * GenQueryGraph(query * Q)
   un appel à free_query(Q).
 */
 {
-  InitQuery(Q);
+  QueryInit(Q);
   graph * G = GenQueryGraphNoInitEnd(Q);
-  QueryCall(Q, END); // effectue les désallocations spécifiques
+  QueryEnd(Q);
   return G;
 }
 
@@ -292,7 +311,7 @@ void MakeQueryStored(query * Q)
 */
 {
   if (Q->adj == stored) return;
-  InitQuery(Q);
+  QueryInit(Q);
   graph * G = GenQueryGraphNoInitEnd(Q);
 
   query * Q2 = new_query();

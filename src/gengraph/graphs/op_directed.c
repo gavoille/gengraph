@@ -61,7 +61,7 @@ int op_transpose(query * Q)
 
   case QUERY_REINIT:
   case QUERY_END:
-    QueryEdgeReinit(Q->data);
+    QueryReinit(subQ, Q->data);
     break;
   }
 

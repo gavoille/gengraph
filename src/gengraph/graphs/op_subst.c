@@ -20,8 +20,8 @@ int op_subst_e(query * Q)
     else if (v1 < 0) FatalError(GGERR_NEGATIVE_ID, v1);
     else if (v2 < 0) FatalError(GGERR_NEGATIVE_ID, v2);
     if (v1 >= Qsubst->n || v2 >= Qsubst->n) {
-      QueryCall(Qbase, END);
-      QueryCall(Qsubst, END);
+      QueryEnd(Qbase);
+      QueryEnd(Qsubst);
       FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
 
@@ -78,7 +78,7 @@ int op_subst_e(query * Q)
   case QUERY_END: {
     struct optim * optim = Q->data;
     free(optim->baseEdges);
-    QueryCall(Qsubst, END);
+    QueryEnd(Qsubst);
     return 0;
   }
   }

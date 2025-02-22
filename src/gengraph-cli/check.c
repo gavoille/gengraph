@@ -55,7 +55,7 @@ check_info CHECK = { .hash = H_PRIME };
 
 void Check(query* Q)
 {
-  InitQuery(Q); // on initialise la requête et on génère le graphe en mémoire
+  QueryInit(Q); // on initialise la requête et on génère le graphe en mémoire
   Q->G = GenQueryGraphNoInitEnd(Q);
 
   if (Q->xy != NULL && Q->xy->pos != NULL) { // on copie les données géométriques
@@ -375,7 +375,7 @@ void Check(query* Q)
     if(Q->G->n>0){
       cstring oldLoc=setlocale(LC_NUMERIC, "");
       printf("- features:");
-      QueryCall(Q, REINIT);
+      QueryReinit(Q, NULL);
       Q->i = Q->j = 0;
       if (QueryCall(Q, ADJ) == 0) printf(" adj");
       if (QueryCall(Q, EDGE) == 0) printf(" edge");
@@ -526,7 +526,7 @@ void Check(query* Q)
   default: assert(false);
   }
 
-  QueryCall(Q, END);
+  QueryEnd(Q);
   free_query(Q);
 
   free(CHECK.param.i);

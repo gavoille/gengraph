@@ -59,13 +59,13 @@ int main(void)
   assert(QSTACK.cur == 1);
 
   query * Q = QSTACK.stack[QSTACK.cur];
-  InitQuery(Q);
+  QueryInit(Q);
 
   assert(Q->n == 20);
   assert(CountQueryEdges(Q) == 19);
   CheckIsCaterpillar(Q);
 
-  QueryCall(Q, END);
+  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 
@@ -74,13 +74,13 @@ int main(void)
   assert(QSTACK.cur == 1);
 
   Q = QSTACK.stack[QSTACK.cur];
-  InitQuery(Q);
+  QueryInit(Q);
 
   assert(Q->n == 30);
   assert(CountQueryEdges(Q) == 29);
   CheckIsCaterpillar(Q);
 
-  QueryCall(Q, END);
+  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 

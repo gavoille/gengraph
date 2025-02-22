@@ -14,11 +14,11 @@ int main(void)
   assert(QSTACK.cur == 1);
 
   query * Q = QSTACK.stack[QSTACK.cur];
-  InitQuery(Q);
+  QueryInit(Q);
 
   assert(0 <= Q->n && Q->n <= 20);
 
-  QueryCall(Q, END);
+  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 
@@ -27,11 +27,11 @@ int main(void)
   assert(QSTACK.cur == 1);
 
   Q = QSTACK.stack[QSTACK.cur];
-  InitQuery(Q);
+  QueryInit(Q);
 
   assert(Q->n == 16);
 
-  QueryCall(Q, END);
+  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 

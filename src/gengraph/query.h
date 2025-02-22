@@ -98,7 +98,8 @@ typedef struct {
 } query_edge_data;
 
 
-// pour exécuter facilement une étape d'une requête
+// pour exécuter facilement une étape d'une requête, bas niveau ;
+// en général, il faut utiliser les fonctions haut niveau ci-dessous
 #define QueryCall(Q, step) ((Q)->code = QUERY_##step, (Q)->adj(Q))
 
 inline bool QueryAdj(query * Q, int i, int j)
@@ -127,11 +128,12 @@ query * new_query(void);
 query * clone_query(query const * Q);
 void free_query(query * Q);
 
-void InitQuery(query * Q);
+void QueryInit(query * Q);
+void QueryReinit(query * Q, query_edge_data * data);
 bool QueryEdge(query * Q, query_edge_data * data);
-void QueryEdgeReinit(query_edge_data * data);
 void QueryList(query * Q, int i);
 string QueryName(query * Q, int i);
+void QueryEnd(query * Q);
 
 graph * GenQueryGraphNoInitEnd(query * Q);
 graph * GenQueryGraph(query * Q);

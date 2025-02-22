@@ -48,14 +48,14 @@ int main(void)
   assert(QSTACK.cur == 1);
 
   query * Q = QSTACK.stack[QSTACK.cur];
-  InitQuery(Q);
+  QueryInit(Q);
 
   assert(n * 2 <= Q->n && Q->n <= MaxNumberOfVertices(n, false));
   assert(CountQueryEdges(Q) == NumberOfEdgesWithExtr(n, Q->n));
 
   CheckMikadoNodes(Q, false);
 
-  QueryCall(Q, END);
+  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 
@@ -68,14 +68,14 @@ int main(void)
   assert(QSTACK.cur == 1);
 
   Q = QSTACK.stack[QSTACK.cur];
-  InitQuery(Q);
+  QueryInit(Q);
 
   assert(0 <= Q->n && Q->n <= MaxNumberOfVertices(n, true));
   assert(CountQueryEdges(Q) <= MaxNumberOfEdgesWithoutExtr(n, Q->n));
 
   CheckMikadoNodes(Q, true);
 
-  QueryCall(Q, END);
+  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 
