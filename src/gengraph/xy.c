@@ -214,7 +214,7 @@ void InitXY(query* Q)
     break;
   }
 
-  case XY_MESHX:
+  case XY_MESH_X:
     // grille de largeur xy->mesh.x (et de hauteur indéterminée)
 
     for(i=0;i<Q->n;++i){
@@ -223,7 +223,7 @@ void InitXY(query* Q)
     }
     break;
 
-  case XY_MESHY:
+  case XY_MESH_Y:
     // grille de hauteur xy->mesh.y (et de largeur indéterminée)
 
     for(i=0;i<Q->n;++i){

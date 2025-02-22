@@ -533,13 +533,13 @@ query * ParseGraphArgs(void)
         NextArg("w", "%lf", &Q->param.d[0]);
         CheckProba(Q->param.d[0]);
       });
-    GRAPH_CONFIG(("rlt"), rlt, (I_USER("p", "q", "d"), .xyType = XY_MESHY), {
+    GRAPH_CONFIG(("rlt"), rlt, (I_USER("p", "q", "d"), .xyType = XY_MESH_Y), {
         Q->xy->round = 0; // coordonnées entières
         Q->xy->mesh.y = Q->param.i[1]; // nb de lignes
       });
       // 4 paramètres utilisateur
     GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r", "p")));
-    GRAPH_CONFIG(("chess"), chess, (I_USER("p", "q", "u", "v"), .xyType = XY_MESHX), {
+    GRAPH_CONFIG(("chess"), chess, (I_USER("p", "q", "u", "v"), .xyType = XY_MESH_X), {
         Q->xy->mesh.x = Q->param.i[0];
       });
       // 5 paramètres utilisateur
@@ -783,24 +783,24 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("pw"), ktree, (I_USER("n", "k"), I_CONST2(1)), {
         Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_CONST(.5));
       });
-    GRAPH_CONFIG(("king"), udg, (I_USER("p", "q"), D_CONST(1.), .xyType = XY_MESHX), {
+    GRAPH_CONFIG(("king"), udg, (I_USER("p", "q"), D_CONST(1.), .xyType = XY_MESH_X), {
         Q->xy->norm = NORM_LMAX;
         Q->xy->mesh.x = Q->param.i[0];
         Q->param.i[0] = Q->param.i[0] * Q->param.i[1];
       });
-    GRAPH_CONFIG(("knight"), chess, (I_USER("p", "q"), I_CONST2(1, 2), .xyType = XY_MESHX), {
+    GRAPH_CONFIG(("knight"), chess, (I_USER("p", "q"), I_CONST2(1, 2), .xyType = XY_MESH_X), {
         Q->xy->mesh.x = Q->param.i[0];
       });
-    GRAPH_CONFIG(("camel"), chess, (I_USER("p", "q"), I_CONST2(1, 3), .xyType = XY_MESHX), {
+    GRAPH_CONFIG(("camel"), chess, (I_USER("p", "q"), I_CONST2(1, 3), .xyType = XY_MESH_X), {
         Q->xy->mesh.x = Q->param.i[0];
       });
-    GRAPH_CONFIG(("giraffe"), chess, (I_USER("p", "q"), I_CONST2(1, 4), .xyType = XY_MESHX), {
+    GRAPH_CONFIG(("giraffe"), chess, (I_USER("p", "q"), I_CONST2(1, 4), .xyType = XY_MESH_X), {
         Q->xy->mesh.x = Q->param.i[0];
       });
-    GRAPH_CONFIG(("zebra"), chess, (I_USER("p", "q"), I_CONST2(2, 3), .xyType = XY_MESHX), {
+    GRAPH_CONFIG(("zebra"), chess, (I_USER("p", "q"), I_CONST2(2, 3), .xyType = XY_MESH_X), {
         Q->xy->mesh.x = Q->param.i[0];
       });
-    GRAPH_CONFIG(("antelope"), chess, (I_USER("p", "q"), I_CONST2(2, 4), .xyType = XY_MESHX), {
+    GRAPH_CONFIG(("antelope"), chess, (I_USER("p", "q"), I_CONST2(2, 4), .xyType = XY_MESH_X), {
         Q->xy->mesh.x = Q->param.i[0];
       });
     GRAPH_CONFIG(("lollipop"), barbell, (I_USER("n"), I_CONST2(1, 0)), {

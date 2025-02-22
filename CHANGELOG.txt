@@ -691,7 +691,7 @@ HISTORIQUE
       • Redéfinition de [[``-xy mesh``]], ''tree_fibo'',
         ''tree_binom'', ''diamond'', ''gem'', ''fan'', ''split'',
         ''egraph'', ''comb'', ''sunlet''.
-      • Nouvelles options : [[``-xy meshx``]], [[``-xy meshy``]],
+      • Nouvelles options : [[``-xy mesh-x``]], [[``-xy mesh-y``]],
         [[``-xy tree``]].
 
    v6.3, février 2025 :

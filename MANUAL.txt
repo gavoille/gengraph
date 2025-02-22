@@ -567,11 +567,11 @@ OPTIONS
 
             Place les sommets sur une grille carrée.
 
-....     ``-xy meshx <x>``
+....     ``-xy mesh-x <x>``
 
             Place les sommets sur une grille de ``x`` colonnes.
 
-....     ``-xy meshy <y>``
+....     ``-xy mesh-y <y>``
 
             Place les sommets sur une grille de ``y`` lignes.
 
@@ -4759,7 +4759,7 @@ GRAPHES
          zèbre étant une pièce hypothétique se déplaçant de 2 cases
          selon un axe et de 3 selon l'autre.
 
-....  ''king p q (= udg pq 1 -norm Lmax -xy meshx p)''
+....  ''king p q (= udg pq 1 -norm Lmax -xy mesh-x p)''
 
          Graphe des déplacements d'un roi dans un échiquier p×q. Il
          s'agit d'une grille p×q avec les diagonales.
