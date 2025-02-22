@@ -35,7 +35,7 @@ typedef struct {
   int vertex0; // voisinage du sommet à afficher pour -format vertex
   struct {     // -label : affichage des labels des sommets
     int type, depth;
-    bool near;   // si à côté plutôt que dedans
+    bool outer;   // si à côté plutôt que dedans
   } label;
   bool header; // -header
   int width;   // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne

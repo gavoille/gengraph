@@ -94,11 +94,11 @@ void OutHtmlEnd(FILE * file, query * Q, int * d)
   fprintf(file, "  manipulation: { enabled: true },\n"); // pour l'edition
   fprintf(file, "  layout: { randomSeed: %u },\n",(unsigned)RAND()); // pour un dessin dépendant de la seed de gengraph
   fprintf(file, "  nodes: {\n");
-  fprintf(file, "    shape: '%s',\n",(FORMAT.label.type==0||FORMAT.label.near)?"dot":"ellipse");
+  fprintf(file, "    shape: '%s',\n",(FORMAT.label.type==0||FORMAT.label.outer)?"dot":"ellipse");
   fprintf(file, "    size: %lf,\n",OUT.vSize); // n'a aucun effet s'il y a des libellés
-  if(FORMAT.label.type!=0 && !FORMAT.label.near) fprintf(file, "    font: { size: %lf },\n",OUT.vSize);
+  if(FORMAT.label.type!=0 && !FORMAT.label.outer) fprintf(file, "    font: { size: %lf },\n",OUT.vSize);
   fprintf(file, "    color: {\n");
-  fprintf(file, "      border: 'black', background: '%s',\n",(FORMAT.label.type!=0 && !FORMAT.label.near)?"#dddddd":"black");
+  fprintf(file, "      border: 'black', background: '%s',\n",(FORMAT.label.type!=0 && !FORMAT.label.outer)?"#dddddd":"black");
   fprintf(file, "      highlight: { border: 'red', background: '#ff7f7f' },\n");
   fprintf(file, "      hover: { border: 'blue', background: 'lightblue' }\n");
   fprintf(file, "    }\n");

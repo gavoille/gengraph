@@ -25,7 +25,7 @@ static double PosAspect(query const * Q)
   if (Q->xy != NULL && Q->xy->customBox) {
     w /= min(Q->xy->bbox.xMax - Q->xy->bbox.xMin, Q->xy->bbox.yMax - Q->xy->bbox.yMin);
   }
-  if (FORMAT.label.type != 0 && !FORMAT.label.near) {
+  if (FORMAT.label.type != 0 && !FORMAT.label.outer) {
     w *= 3; // augmente l'aspect si besoin des labels
   }
   return w;
@@ -165,7 +165,7 @@ FILE * OutDotInit(FILE * file, query * Q)
     }
   }
   fprintf(file, "\tnode [");
-  if(FORMAT.label.type==0||FORMAT.label.near) fprintf(file, "label=\"\", shape=point, "); // sans label centré
+  if(FORMAT.label.type==0||FORMAT.label.outer) fprintf(file, "label=\"\", shape=point, "); // sans label centré
   fprintf(file, "height=%.2lf, width=%.2lf];\n",OUT.vSize,OUT.vSize);
   if(strcmp(VIEW.dot.filter,"neato")==0) fprintf(file, "\tedge [len=%.2lf];\n",VIEW.dot.eLen);
   if(VIEW.dot.dirtype) fprintf(file, "\tedge [dir=%s];\n",VIEW.dot.dirtype);
@@ -189,7 +189,7 @@ void OutDotEnd(FILE * file, query * Q, int * d)
         if(usePos) fprintf(file, "pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
         if(usePos && FORMAT.label.type!=0) fprintf(file, ", ");
         if(FORMAT.label.type!=0){
-          fprintf(file, "%slabel=\"%s\"", (FORMAT.label.near)? "x": "", QueryName(Q,x));
+          fprintf(file, "%slabel=\"%s\"", (FORMAT.label.outer)? "x": "", QueryName(Q,x));
         }
         fprintf(file, "];\n");
       }

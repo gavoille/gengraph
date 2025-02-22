@@ -11,23 +11,26 @@ bool ParseOutputSettingsOptions(void)
   if (ARG_EQ("-width")) {
     NextArg("m", "%d", &FORMAT.width); FORMAT.width = max(0, FORMAT.width);
   } else if (ARG_EQ("-label")) {
-    cstring arg = NextArg("b");
-    int b, d, pos = -1;
-    sscanf(arg, "%d ,%d %n", &b, &d, &pos);
-    if (pos == strlen(arg)) {
-      if (b == 0 || d < 1) {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "b,d", arg);
+    int b;
+    NextArg("b");
+    if (ARG_EQ("depth")) {
+      NextArg("d", "%d", &FORMAT.label.depth);
+      if (FORMAT.label.depth < 1) {
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "d", ARGS.cur);
+      }
+      NextArg("b", "%d", &b);
+      if (abs(b) <= 1) {
+        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "b", ARGS.cur);
       }
     } else {
-      sscanf(arg, "%d %n", &b, &pos);
-      if (pos != strlen(arg)) {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "b", arg);
-      }
-      d = 1;
+      --ARGS.argi;
+      NextArg("b", "%d", &b);
+    }
+    if (b < -3 || b > 3) {
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "b", ARGS.cur);
     }
     FORMAT.label.type = abs(b);
-    FORMAT.label.depth = d;
-    FORMAT.label.near = b < 0;
+    FORMAT.label.outer = b < 0;
   } else if (ARG_EQ("-header")) {
     FORMAT.header = true;
   } else if (ARG_EQ("-noheader")) {

@@ -1925,7 +1925,7 @@ OPTIONS
               gengraph ''gabriel'' 30 **-caption "Exemple 2"** -visu
               gengraph ''gabriel'' 30 **-caption "graph with seed=%SEED%"** -visu
 
-....  ``-label <b>[,<d>]``
+....  ``-label [depth <d>] <b>``
 
          Active (``b``≠0) ou désactive (``b``=0, valeur par défaut)
          l'affichage du nom des sommets. Dans les formats textuels, les
@@ -1961,8 +1961,8 @@ OPTIONS
          |``b``|=1, cela implique une profondeur infinie. Si |``b``|=2
          ou 3, alors par défaut ``d``=1.
 
-         Ex : gengraph ''mesh'' 5 2 ''path'' 5 [[-op union-s]] 5 0 9 4 . **label 2,2** -visu
-              gengraph ''hypercube'' 3 [[-op star]] 3 **-label -2,2** -visu
+         Ex : gengraph ''mesh'' 5 2 ''path'' 5 [[-op union-s]] 5 0 9 4 . **-label depth 2 2** -visu
+              gengraph ''hypercube'' 3 [[-op star]] 3 **-label depth 2 -2** -visu
 
 ....  ``-prop <propriété>``
 

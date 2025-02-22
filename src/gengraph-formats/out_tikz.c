@@ -85,7 +85,7 @@ void OutTikzInit(FILE * file, query * Q)
   fprintf(file, "  \\tikzset{every node/.style={coordinate}}\n");
   for (int i = 0; i < Q->n; ++i) {
     fprintf(file, "  \\node (%d) at (%lf, %lf)", i, Q->xy->pos[i].x, Q->xy->pos[i].y);
-    if (FORMAT.label.type == 0 || FORMAT.label.near) {
+    if (FORMAT.label.type == 0 || FORMAT.label.outer) {
       fprintf(file, " {};\n");
     } else {
       fixed_str name = LatexEscape(QueryName(Q, i));
@@ -123,7 +123,7 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
       fprintf(file, "[minimum size=%.3lfpt] ", sz);
     }
     fprintf(file, "at (%d)", i);
-    if (FORMAT.label.type == 0 || FORMAT.label.near) {
+    if (FORMAT.label.type == 0 || FORMAT.label.outer) {
       fprintf(file, " {};\n");
     } else {
       fixed_str name = LatexEscape(QueryName(Q, i));
@@ -132,7 +132,7 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
   }
 
   // dessin des étiquettes extérieures
-  if (FORMAT.label.type != 0 && FORMAT.label.near) {
+  if (FORMAT.label.type != 0 && FORMAT.label.outer) {
     fprintf(file, "\n");
     fprintf(file, "\\tikzset{every node/.style={draw=none,minimum size=%.3lfpt}}\n", OUT.vSize);
     for (int i = 0; i < Q->n; ++i) {
