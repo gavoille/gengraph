@@ -198,13 +198,16 @@ void QueryList(query * Q, int i)
   if (QueryCall(Q, LIST) != 0) {
     ALLOC(Q->L, Q->n);
     Q->d = 0;
-    for (int j = 0; j < i; ++j) {
-      if (QueryAdj(Q, j, i)) {
-        Q->L[Q->d] = j;
-        ++Q->d;
+    int j = 0;
+    if (!Q->directed) { // on évite d'avoir à appeler QueryAdjOrdered en gérant l'inversion à la main
+      for (; j < i; ++j) {
+        if (QueryAdj(Q, j, i)) {
+          Q->L[Q->d] = j;
+          ++Q->d;
+        }
       }
     }
-    for (int j = i; j < Q->n; ++j) {
+    for (; j < Q->n; ++j) {
       if (QueryAdj(Q, i, j)) {
         Q->L[Q->d] = j;
         ++Q->d;

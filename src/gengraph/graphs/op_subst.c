@@ -1,12 +1,23 @@
 #include "common.h"
-#include "../graph.h"
+#include "../util/sort.h"
 #include "../algos/algos.h"
 
 
+/*
+  Dans les commentaires ci-dessous, on appelle « sous-graphe » une
+  instance de Qsubst dans le graphe retourné, moins les deux sommets v1
+  et v2.
+*/
 int op_subst_e(query * Q)
 {
+  struct v_index {
+    int j, vIndex;
+  };
   struct optim {
     couple * baseEdges; // la liste des arêtes du graphe d'origine (Qbase)
+    int * dbase; // les degrés des sommets de Qbase
+    // pour chaque arête i-j, le numéro du premier sommet du sous-graphe stocké comme vIndices[i][a].j
+    struct v_index * * vIndices;
   };
 
   query * Qbase = Q->param.Q[0],
@@ -28,56 +39,169 @@ int op_subst_e(query * Q)
     // prépare la structure optim
     long m = CountQueryEdges(Qbase);
     NALLOC(couple, baseEdges, m);
-    int edgeNum = 0;
+    NALLOC(struct v_index *, vIndices, Qbase->n);
+    NALLOC(int, dbase, Qbase->n);
+    int edgeNum = 0,
+      vIndex = Qbase->n;
+    QueryReinit(Qbase, NULL);
     for (int i = 0; i < Qbase->n; ++i) {
       QueryList(Qbase, i);
+      dbase[i] = Qbase->d;
+      ALLOC(vIndices[i], Qbase->d);
       for (int a = 0; a < Qbase->d; ++a) {
         int j = Qbase->L[a];
-        if (Q->directed || i < j) {
+        if (i == j) {
+        } else if (Q->directed || i < j) {
           baseEdges[edgeNum] = (couple){ i, j };
           ++edgeNum;
+          vIndices[i][a] = (struct v_index){ j, vIndex };
+          vIndex += Qsubst->n - 2;
+        } else { // arc symétrique avec i > j : on va chercher le vIndex précédemment enregistré
+          struct v_index * vIndexPtr = BSEARCH(&i, vIndices[j], dbase[j], fcmp_int);
+          vIndices[i][a] = (struct v_index){ j, vIndexPtr->vIndex };
         }
       }
       free(Qbase->L);
+      if (!Q->directed) {
+        SortIfNeeded(vIndices[i], Qbase->d, sizeof(*vIndices[i]), (fcmp_t)fcmp_int);
+      }
     }
-    INIT_OPTIM(.baseEdges = baseEdges);
+    if (Q->directed) { // en mode orienté, on a besoin des arcs symétriques
+      NALLOC0(int, dbaseSym, Qbase->n);
+      for (int i = 0; i < Qbase->n; ++i) {
+        for (int a = 0; a < dbase[i]; ++a) {
+          ++dbaseSym[vIndices[i][a].j];
+        }
+      }
+      for (int i = 0; i < Qbase->n; ++i) {
+        REALLOC(vIndices[i], dbase[i] + dbaseSym[i]);
+      }
+      free(dbaseSym);
+      int * dbase2 = hm_memdup(dbase, Qbase->n);
+      for (int i = 0; i < Qbase->n; ++i) {
+        for (int a = 0; a < dbase2[i]; ++a) {
+          int j = vIndices[i][a].j;
+          vIndices[j][dbase[j]] = (struct v_index){ -i - 1, vIndices[i][a].vIndex }; // sommet négatif pour différencier
+          ++dbase[j];
+        }
+      }
+      free(dbase2);
+    }
+    INIT_OPTIM(.baseEdges = baseEdges, .dbase = dbase, .vIndices = vIndices);
     RET_n(Qbase->n + m * (Qsubst->n - 2));
   }
 
+  #define EDGE_AND_SUBST(node) \
+    couple * node ## Edge = &optim->baseEdges[(Q->node - Qbase->n) / (Qsubst->n - 2)]; \
+    int node ## InSubst = (Q->node - Qbase->n) % (Qsubst->n - 2); \
+    node ## InSubst += node ## InSubst + 1 >= v1 && node ## InSubst + 1 >= v2 ? 2 : \
+      node ## InSubst >= v1 || node ## InSubst >= v2 ? 1 : 0;
+  #define V_OFFSET(node) (node > v1 && node > v2 ? 2 : node > v1 || node > v2 ? 1 : 0)
   case QUERY_ADJ: {
     struct optim * optim = Q->data;
     if (Q->i < Qbase->n && Q->j < Qbase->n) {
-      RET_a((QueryAdj(Qsubst, v1, v2) && QueryAdj(Qbase, Q->i, Q->j)) ||
-        (QueryAdj(Qsubst, v2, v1) && QueryAdjOrdered(Qbase, Q->j, Q->i)));
+      if (Q->i == Q->j) {
+        RET_a(QueryAdj(Qbase, Q->i, Q->j));
+      } else {
+        RET_a((QueryAdj(Qsubst, v1, v2) && QueryAdj(Qbase, Q->i, Q->j)) ||
+          (QueryAdj(Qsubst, v2, v1) && QueryAdjOrdered(Qbase, Q->j, Q->i)));
+      }
     } else if (Q->i < Qbase->n) {
-      couple * jEdge = &optim->baseEdges[(Q->j - Qbase->n) / (Qsubst->n - 2)];
-      int jInSubst = (Q->j - Qbase->n) % (Qsubst->n - 2);
-      jInSubst += jInSubst + 1 >= v1 && jInSubst + 1 >= v2 ? 2 : jInSubst >= v1 || jInSubst >= v2 ? 1 : 0;
+      EDGE_AND_SUBST(j);
       RET_a((jEdge->i == Q->i && QueryAdjOrdered(Qsubst, v1, jInSubst)) ||
         (jEdge->j == Q->i && QueryAdjOrdered(Qsubst, v2, jInSubst)));
     } else if (Q->j < Qbase->n) {
-      couple * iEdge = &optim->baseEdges[(Q->i - Qbase->n) / (Qsubst->n - 2)];
-      int iInSubst = (Q->i - Qbase->n) % (Qsubst->n - 2);
-      iInSubst += iInSubst + 1 >= v1 && iInSubst + 1 >= v2 ? 2 : iInSubst >= v1 || iInSubst >= v2 ? 1 : 0;
+      EDGE_AND_SUBST(i);
       RET_a((iEdge->i == Q->j && QueryAdjOrdered(Qsubst, iInSubst, v1)) ||
         (iEdge->j == Q->j && QueryAdjOrdered(Qsubst, iInSubst, v2)));
     } else {
-      couple * iEdge = &optim->baseEdges[(Q->i - Qbase->n) / (Qsubst->n - 2)];
-      couple * jEdge = &optim->baseEdges[(Q->j - Qbase->n) / (Qsubst->n - 2)];
-      if (iEdge != jEdge) {
-        RET_a(false);
-      }
-      int iInSubst = (Q->i - Qbase->n) % (Qsubst->n - 2);
-      iInSubst += iInSubst + 1 >= v1 && iInSubst + 1 >= v2 ? 2 : iInSubst >= v1 || iInSubst >= v2 ? 1 : 0;
-      int jInSubst = (Q->j - Qbase->n) % (Qsubst->n - 2);
-      jInSubst += jInSubst + 1 >= v1 && jInSubst + 1 >= v2 ? 2 : jInSubst >= v1 || jInSubst >= v2 ? 1 : 0;
-      RET_a(QueryAdj(Qsubst, iInSubst, jInSubst));
+      EDGE_AND_SUBST(i);
+      EDGE_AND_SUBST(j);
+      RET_a(iEdge == jEdge && QueryAdj(Qsubst, iInSubst, jInSubst));
     }
   }
+
+  case QUERY_LIST: {
+    struct optim * optim = Q->data;
+    if (Q->i < Qbase->n) {
+      QueryList(Qsubst, v1);
+      int d1 = Qsubst->d, * L1 = Qsubst->L;
+      QueryList(Qsubst, v2);
+      int d2 = Qsubst->d, * L2 = Qsubst->L;
+      int dbase1 = 0, dbase2 = 0;
+      for (int abase = 0; abase < optim->dbase[Q->i]; ++abase) {
+        int jInBase = optim->vIndices[Q->i][abase].j;
+        if ((!Q->directed && Q->i < jInBase) || (Q->directed && jInBase >= 0)) {
+          ++dbase1; // arc vers L1
+        } else {
+          ++dbase2; // arc vers L2
+        }
+      }
+      Q->d = dbase1 * d1 + dbase2 * d2;
+      ALLOC(Q->L, Q->d);
+      int a = 0;
+      for (int abase = 0; abase < optim->dbase[Q->i]; ++abase) {
+        int jInBase = optim->vIndices[Q->i][abase].j,
+          vIndex = optim->vIndices[Q->i][abase].vIndex;
+        if ((!Q->directed && Q->i < jInBase) || (Q->directed && jInBase >= 0)) {
+          for (int asubst = 0; asubst < d1; ++asubst) {
+            if (L1[asubst] == v1) {
+              Q->L[a] = Q->i;
+            } else if (L1[asubst] == v2) {
+              Q->L[a] = jInBase;
+            } else {
+              Q->L[a] = vIndex + L1[asubst] - V_OFFSET(L1[asubst]);
+            }
+            ++a;
+          }
+        } else {
+          jInBase = jInBase < 0 ? -jInBase - 1 : jInBase;
+          for (int asubst = 0; asubst < d2; ++asubst) {
+            if (L2[asubst] == v1) {
+              Q->L[a] = jInBase;
+            } else if (L2[asubst] == v2) {
+              Q->L[a] = Q->i;
+            } else {
+              Q->L[a] = vIndex + L2[asubst] - V_OFFSET(L2[asubst]);
+            }
+            ++a;
+          }
+        }
+      }
+      free(L1);
+      free(L2);
+    } else {
+      EDGE_AND_SUBST(i);
+      int vIndex = Q->i - (Q->i - Qbase->n) % (Qsubst->n - 2); // numéro du premier sommet dans le sous-graphe
+      QueryList(Qsubst, iInSubst);
+      Q->d = Qsubst->d;
+      ALLOC(Q->L, Q->d);
+      for (int a = 0; a < Q->d; ++a) {
+        int jInSubst = Qsubst->L[a];
+        if (jInSubst == v1) {
+          Q->L[a] = iEdge->i;
+        } else if (jInSubst == v2) {
+          Q->L[a] = iEdge->j;
+        } else {
+          Q->L[a] = vIndex + jInSubst - V_OFFSET(jInSubst);
+        }
+      }
+      free(Qsubst->L);
+    }
+    return 0;
+  }
+  #undef EDGE_AND_SUBST
+  #undef V_OFFSET
 
   case QUERY_END: {
     struct optim * optim = Q->data;
     free(optim->baseEdges);
+    free(optim->dbase);
+    for (int i = 0; i < Qbase->n; ++i) {
+      free(optim->vIndices[i]);
+    }
+    free(optim->vIndices);
+    QueryEnd(Qbase);
     QueryEnd(Qsubst);
     return 0;
   }
