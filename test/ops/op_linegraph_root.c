@@ -1,5 +1,4 @@
 #include "../common.h"
-#include <gengraph/algos/algos.h>
 
 
 int main(void)
@@ -12,18 +11,13 @@ int main(void)
 
   assert(QSTACK.cur == 2);
 
-  query * Q2 = QSTACK.stack[1]; // random
-  graph * G2 = GenQueryGraph(Q2);
+  query * Q1 = QSTACK.stack[1], // random
+    * Q2 = QSTACK.stack[2]; // -op line-graph-root
 
-  query * Q = QSTACK.stack[QSTACK.cur]; // -op line-graph-root
-  graph * G = GenQueryGraph(Q);
+  EnsureIsomorphic(Q1, Q2, true);
 
-  int * P = Isomorphism(G2, G);
-  assert(P != NULL);
-  free(P);
-
-  PopLastQuery(Q, G);
-  PopLastQuery(Q2, G2);
+  PopLastQuery(Q2, NULL);
+  PopLastQuery(Q1, NULL);
 
 
   DeinitTest();

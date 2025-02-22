@@ -1,6 +1,4 @@
 #include "../common.h"
-#include <gengraph/algos/algos.h>
-#include <gengraph-formats/format.h>
 
 
 int main(void)

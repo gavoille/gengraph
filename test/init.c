@@ -57,7 +57,7 @@ void ChangeMainSeed(uint64_t seed)
 void PopLastQuery(query * Q, graph * G)
 /*
   Libère la requête au sommet de la pile en supposant que c'est Q
-  et que son graphe est stocké dans G.
+  et que son graphe est stocké dans G (G peut être NULL).
 */
 {
   assert(Q == QSTACK.stack[QSTACK.cur]);

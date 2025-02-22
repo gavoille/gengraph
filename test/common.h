@@ -25,4 +25,7 @@ cmd_string ChangeFilename(char const * origPath, char const * newFilename);
   } while (false)
 
 
+void EnsureIsomorphic(query * Q1, query * Q2, bool initEnd);
+
+
 #endif

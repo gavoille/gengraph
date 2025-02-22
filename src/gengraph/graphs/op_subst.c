@@ -66,7 +66,7 @@ int op_subst_e(query * Q)
         SortIfNeeded(vIndices[i], Qbase->d, sizeof(*vIndices[i]), (fcmp_t)fcmp_int);
       }
     }
-    if (Q->directed) { // en mode orienté, on a besoin des arcs symétriques
+    if (Q->directed) { // en mode orienté, on a besoin des arcs opposés
       NALLOC0(int, dbaseSym, Qbase->n);
       for (int i = 0; i < Qbase->n; ++i) {
         for (int a = 0; a < dbase[i]; ++a) {
