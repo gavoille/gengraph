@@ -17,9 +17,9 @@ static void CopyIntsWithoutValue(int * dest, int * src, int size, int value)
 
 int op_linegraph(query * Q)
 {
-  DeclareSlice(int)
-  DeclareDynArr(int)
-  DeclareDynArr(couple)
+  DeclareSlice(int);
+  DeclareDynArr(int);
+  DeclareDynArr(couple);
   struct optim {
     couple * lineNodes; // extrémités de chaque nœud-ligne
     Slice(int) * incident; // pour chaque sommet, les numéros des nœuds-lignes incidents

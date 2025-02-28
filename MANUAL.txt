@@ -1252,8 +1252,7 @@ OPTIONS
 
 ....     ``-op union-d (= -op union-s .)``
 
-            Réalise l'union disjointe des graphes d'un groupe. Les
-            graphes absorbés demeurent complètement disjoints.
+            Réalise l'union disjointe des graphes d'un groupe.
 
 ....     ``-op union-s <v_1,1> … <v_1,k> … <v_n,1> … <v_n,k> .``
 
@@ -1279,6 +1278,13 @@ OPTIONS
             seront donc reliés par plusieurs arêtes parallèles.
 
             Ex : gengraph ''path'' 11 [[-dup]] [[-op union-de]] [[-fast]] [[-op subdiv]] 4 [[-visu]]
+
+....     ``-op diff``
+
+            Fait la différence des graphes d'un groupe. Une arête est
+            présente dans le graphe final si et seulement si elle est
+            présente dans le premier graphe et n'est présente dans aucun
+            des autres graphes du groupe.
 
 ....     ``-op line-graph``
 

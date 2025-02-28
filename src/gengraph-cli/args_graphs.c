@@ -238,12 +238,14 @@ alk2Done: ;
   l'exclusion du nom de la fonction d'adjacence) doit être entourée de
   parenthèses.
 */
-#define GRAPH_CONFIG(names, adjFct, confFields, ...) \
-  if (ARG_IN names) {                                \
-    Q = PutGraphConfig(adjFct, va_args(confFields)); \
-    __VA_ARGS__                                      \
-    break;                                           \
-  }
+#define GRAPH_CONFIG(names, adjFct, confFields, ...)   \
+  do {                                                 \
+    if (ARG_IN names) {                                \
+      Q = PutGraphConfig(adjFct, va_args(confFields)); \
+      __VA_ARGS__                                      \
+      break;                                           \
+    }                                                  \
+  } while (false)
 
 /*
   Voici un manuel complet sur l'utilisation de la macro GRAPH_CONFIG
@@ -917,6 +919,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("union"), op_union, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("union-s"), op_union_s, (.special = PARAMS_GROUP | PARAMS_USERINTS));
     GRAPH_CONFIG(("union-de"), op_union_de, (.special = PARAMS_GROUP));
+    GRAPH_CONFIG(("diff"), op_diff, (.special = PARAMS_GROUP));
     
     // Opérations composées
     GRAPH_CONFIG(("identity"), op_del_v, (D_CONST(0.), .nbQueries = 1));

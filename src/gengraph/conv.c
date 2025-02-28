@@ -127,6 +127,8 @@ graph * List2Graph(gdesc_t * L, int flags)
   - une pour calculer les degrés des sommets ;
   - une pour remplir G ;
   - éventuellement une pour libérer la liste L.
+
+  Pour les drapeaux : voir les valeurs commençant par GCONV_.
 */
 {
   // on calcule n, et on lit les valeurs min (=u) et valeur max (=v) de L
@@ -226,6 +228,8 @@ graph_or_group_t List2Group(gdesc_t * L, int flags)
   Construit et renvoie le groupe de graphes GG décrit par L,
   ou bien seulement le premier graphe G décrit par L si flags
   contient GCONV_SINGLE_GRAPH.
+
+  Pour les drapeaux : voir les valeurs commençant par GCONV_.
 */
 {
   if (L == NULL || L->type != T_NB) { // graphe seul

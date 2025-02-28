@@ -39,7 +39,7 @@ int op_union(query * Q)
       query * subQ = Q->param.Q[Qnum];
       QueryList(subQ, Q->i);
       // on trie la liste d'adjacence reçue pour l'unir avec les précédentes
-      SortIfNeeded(subQ->L, subQ->d, sizeof(*subQ->L), (fcmp_t)&fcmp_int);
+      SORT_NEEDED(subQ->L, subQ->d, fcmp_int);
       int * prevL = Q->L;
       int prevD = Q->d;
       ALLOC(Q->L, prevD + subQ->d);
@@ -96,7 +96,7 @@ int * UnionSApplyInv(int * resultD, int const * L, int const * vAssocInv, int Qn
   merges[k][Qnum] == j.
 */
 {
-  DeclareDynArr(int)
+  DeclareDynArr(int);
   int const d = *resultD; // longueur de L
   DynArr(int) result = {};
   for (int a = 0; a < d; ++a) {
@@ -297,4 +297,64 @@ int op_union_de(query * Q)
   }
 
   return op_union(Q);
+}
+
+
+int op_diff(query * Q)
+{
+  query * subQ0 = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_INIT:
+    if (opaux(Q) != 0) return 1;
+    RET_n(subQ0->n);
+
+  case QUERY_ADJ:
+    if (!QueryAdj(subQ0, Q->i, Q->j)) {
+      RET_a(false);
+    }
+    for (int Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
+      int n = Q->param.Q[Qnum]->n;
+      if (Q->i < n && Q->j < n && QueryAdj(Q->param.Q[Qnum], Q->i, Q->j)) {
+        RET_a(false);
+      }
+    }
+    RET_a(true);
+
+  case QUERY_LIST: {
+    QueryList(subQ0, Q->i);
+    Q->d = subQ0->d;
+    Q->L = subQ0->L;
+    SORT_NEEDED(Q->L, Q->d, fcmp_int);
+    for (int Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
+      if (Q->i < subQ->n) {
+        QueryList(subQ, Q->i);
+        SORT_NEEDED(subQ->L, subQ->d, fcmp_int);
+        int a0 = 0, a = 0, r = 0; // r : nombre d'arêtes retranchées
+        while (a0 < Q->d) {
+          if (a >= subQ->d || Q->L[a0] < subQ->L[a]) {
+            Q->L[a0 - r] = Q->L[a0]; // arête acceptée
+            ++a0;
+          } else if (Q->L[a0] > subQ->L[a]) {
+            ++a; // aucune arête enlevée
+          } else {
+            ++r; // arête sautée
+            ++a0;
+            ++a;
+          }
+        }
+        free(subQ->L);
+        Q->d -= r;
+      }
+    }
+    REALLOC(Q->L, Q->d);
+    return 0;
+  }
+
+  case QUERY_END:
+    return opaux(Q);
+  }
+
+  return 1;
 }

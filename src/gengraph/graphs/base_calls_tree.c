@@ -29,7 +29,8 @@ typedef struct {
   size_t start, end; // positions de début et de fin
 } FDLexUnit;
 
-DeclareSlice(FDLexUnit)
+DeclareSlice(FDLexUnit);
+DeclareDynArr(FDLexUnit);
 
 static size_t LexUnitSize(FDLexUnit unit)
 /*
@@ -47,7 +48,6 @@ Slice(FDLexUnit) LexifyFuncDef(char const * funcDef)
   lexicales.
 */
 {
-  DeclareDynArr(FDLexUnit)
   DynArr(FDLexUnit) result = {};
   size_t pos = 0;
   while (funcDef[pos] != '\0') {
@@ -150,7 +150,8 @@ typedef enum {
 } FDValueType;
 
 typedef struct FDExpression FDExpression;
-DeclareSlice(FDExpression)
+DeclareSlice(FDExpression);
+DeclareDynArr(FDExpression);
 
 // Expression obtenue par l'analyseur syntaxique
 typedef struct FDExpression {
@@ -177,7 +178,8 @@ typedef struct {
   FDExpression * value;
 } FDFuncCase;
 
-DeclareSlice(FDFuncCase)
+DeclareSlice(FDFuncCase);
+DeclareDynArr(FDFuncCase);
 
 /*
   Ces fonctions SyntacticTreeOf* constituent un analyseur syntaxique de
@@ -218,7 +220,6 @@ static FDExpression SyntacticTreeOfOneParam(FDLexReader * reader)
 
 static Slice(FDExpression) SyntacticTreeOfParams(FDLexReader * reader)
 {
-  DeclareDynArr(FDExpression)
   DynArr(FDExpression) result = {};
   FDLexUnit unit = ReadFDLex(reader);
   BacktrackFDLex(reader);
@@ -235,7 +236,6 @@ static Slice(FDExpression) SyntacticTreeOfParams(FDLexReader * reader)
 
 static Slice(FDExpression) SyntacticTreeOfGuards(FDLexReader * reader)
 {
-  DeclareDynArr(FDExpression)
   DynArr(FDExpression) result = {};
   while (ReadFDLex(reader).type == FD_LEX_OPEN_BRK) {
     FDExpression guard = { .type = FD_VAL_COMPAR };
@@ -257,7 +257,6 @@ static Slice(FDExpression) SyntacticTreeOfGuards(FDLexReader * reader)
 
 static Slice(FDExpression) SyntacticTreeOfArgs(FDLexReader * reader)
 {
-  DeclareDynArr(FDExpression)
   DynArr(FDExpression) result = {};
   FDLexUnit unit = ReadFDLex(reader);
   BacktrackFDLex(reader);
@@ -357,7 +356,6 @@ static FDFuncCase SyntacticTreeOfFuncCase(FDLexReader * reader)
 
 Slice(FDFuncCase) SyntacticTreeOfFuncDef(FDLexReader * reader)
 {
-  DeclareDynArr(FDFuncCase)
   DynArr(FDFuncCase) result = {};
   dynarr_push(&result, SyntacticTreeOfFuncCase(reader));
   FDLexUnit unit;
@@ -488,8 +486,8 @@ typedef struct {
   int value;
 } FDVarAssign;
 
-DeclareSlice(FDVarAssign)
-DeclareSlice(int)
+DeclareSlice(FDVarAssign);
+DeclareSlice(int);
 
 // Toutes les données sur un appel de fonction (utiles pour QUERY_NAME)
 typedef struct {
