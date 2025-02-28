@@ -920,6 +920,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("union-s"), op_union_s, (.special = PARAMS_GROUP | PARAMS_USERINTS));
     GRAPH_CONFIG(("union-de"), op_union_de, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("diff"), op_diff, (.special = PARAMS_GROUP));
+    GRAPH_CONFIG(("inter"), op_inter, (.special = PARAMS_GROUP));
     
     // Opérations composées
     GRAPH_CONFIG(("identity"), op_del_v, (D_CONST(0.), .nbQueries = 1));

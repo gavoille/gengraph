@@ -715,7 +715,7 @@ HISTORIQUE
       • Correction d'un bug pour ''johnson'' et pour ''octahedron''.
       • Nouvelles opérations : [[``-op cartesian-prod``]], [[``-op
         tensor-prod``]], [[``-op subst-e``]], [[``-op subst-v``]],
-        [[``-op diff``]].
+        [[``-op diff``]], [[``-op inter``]].
       • Remplacement de ``-vsize`` par [[``-vsize deg``]]. Ajout des
         options [[``-vcolor none``]] et [[``-vsize none``]].
       • Ajout du mode [[``-fast``]] et d'une variante pour

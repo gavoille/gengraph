@@ -81,7 +81,7 @@ int op_simplify(query * Q)
       Q->L = NULL;
       Q->d = 0;
     } else {
-      SORT_NEEDED(subQ->L, subQ->d, fcmp_int);
+      SORT_IF_NEEDED(subQ->L, subQ->d, fcmp_int);
       ALLOC(Q->L, subQ->d);
       Q->L[0] = subQ->L[0];
       Q->d = 1;

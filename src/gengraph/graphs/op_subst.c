@@ -67,7 +67,7 @@ int op_subst_e(query * Q)
       }
       free(Qbase->L);
       if (!Q->directed) {
-        SORT_NEEDED(vIndices[i], Qbase->d, fcmp_int);
+        SORT_IF_NEEDED(vIndices[i], Qbase->d, fcmp_int);
       }
     }
     if (Q->directed) { // en mode orienté, on a besoin des arcs opposés

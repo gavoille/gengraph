@@ -76,7 +76,7 @@ bool SortIfNeeded(void * T, size_t n, size_t w, fcmp_t fcmp);
 #define QSORT2(T1, T2, n, f) qsort2(T1,sizeof(*(T1)),T2,sizeof(*(T2)),n,(fcmp_t)(f))
 #define BSEARCH(v, T, n, f) bsearch(v,T,n,sizeof(*(T)),(fcmp_t)(f))
 
-#define SORT_NEEDED(T, n, f) SortIfNeeded(T,n,sizeof(*(T)),(fcmp_t)(f))
+#define SORT_IF_NEEDED(T, n, f) SortIfNeeded(T,n,sizeof(*(T)),(fcmp_t)(f))
 
 
 int GetIndexLinear(int u, int const* T, int n);

@@ -161,7 +161,7 @@ adjacency_t
   op_subst_e, op_subst_v,
   op_cartesian_prod, op_tensor_prod,
   op_accessible, op_maincc, group_op_cc,
-  op_union, op_union_s, op_union_de, op_diff;
+  op_union, op_union_s, op_union_de, op_diff, op_inter;
 
 
 #endif

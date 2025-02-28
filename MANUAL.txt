@@ -1252,7 +1252,9 @@ OPTIONS
 
 ....     ``-op union-d (= -op union-s .)``
 
-            Réalise l'union disjointe des graphes d'un groupe.
+            Réalise l'union disjointe des graphes d'un groupe. Le nombre
+            de sommets du graphe final est la somme des nombres de
+            sommets de tous les graphes du groupe.
 
 ....     ``-op union-s <v_1,1> … <v_1,k> … <v_n,1> … <v_n,k> .``
 
@@ -1284,7 +1286,17 @@ OPTIONS
             Fait la différence des graphes d'un groupe. Une arête est
             présente dans le graphe final si et seulement si elle est
             présente dans le premier graphe et n'est présente dans aucun
-            des autres graphes du groupe.
+            des autres graphes du groupe. Le nombre de sommet du graphe
+            final est hérité du premier graphe.
+
+....     ``-op inter``
+
+            Réalise l'intersection des graphes d'un groupe. Une arête
+            est présente dans le graphe final si et seulement si elle
+            est présente dans tous les graphes du groupe. Le nombre de
+            sommets du graphe final est celui du graphe du groupe qui a
+            le moins de sommets. Les noms des sommets (``[[-label]] 1``)
+            sont ceux du premier graphe.
 
 ....     ``-op line-graph``
 
