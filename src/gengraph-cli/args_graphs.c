@@ -342,7 +342,7 @@ alk2Done: ;
   convient pas peut pousser à avoir recours à ces instructions
   spécialisées. Une autre utilisation notable est l'utilisation
   d'opérations (pour des graphes composés). Ces instructions
-  spécialisées sont préférablement écrites entre parenthèses.
+  spécialisées sont préférablement écrites entre accolades.
 */
 
 
