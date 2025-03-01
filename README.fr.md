@@ -1,11 +1,11 @@
 # GenGraph — Générateur de graphes
 
-Programme libre en ligne de commande permettant de générer et traiter des
-graphes. Les graphes peuvent être remis en texte brut ainsi qu’au format
-[DOT](https://graphviz.org/doc/info/lang.html) de Graphviz. Grâce à ce
-dernier, il est possible d’obtenir des représentations des graphes aux
-formats PDF, Xfig, SVG, PNG et d’autres afin de les visualiser. Un autre
-format proposé est celui de document HTML utilisant
+Programme libre en ligne de commande permettant de générer et traiter
+des graphes. Les graphes peuvent être remis en texte brut ainsi qu’au
+format [DOT](https://graphviz.org/doc/info/lang.html) de Graphviz. Grâce
+à ce dernier, il est possible d’obtenir des représentations des graphes
+aux formats PDF, Xfig, SVG, PNG et d’autres afin de les visualiser. Un
+autre format proposé est celui de document HTML utilisant
 [vis.js](http://visjs.org/).
 
 ## Usage
@@ -15,8 +15,8 @@ gengraph [<graphe>|-<option> [<paramètre>]...]...
 ```
 
 La commande lit le fichier MANUAL.txt pour fournir de l’aide. Un manuel
-au format HTML est également généré, sous le nom `gengraph.html`, lors de
-la compilation.
+au format HTML est également généré, sous le nom `gengraph.html`, lors
+de la compilation.
 
 *À l’heure actuelle, l’aide n’est disponible qu’en français.*
 
@@ -38,8 +38,8 @@ de l’installation.
 
 La cible `uninstall` permet de désinstaller le programme.
 
-Sur macOS et les autres systèmes basés sur BSD, vous obtiendrez peut-être
-de meilleurs résultats en utilisant `gmake` plutôt que `make`.
+Sur macOS et les autres systèmes basés sur BSD, vous obtiendrez
+peut-être de meilleurs résultats en utilisant `gmake` plutôt que `make`.
 
 ### Dépendances
 
@@ -108,7 +108,7 @@ complétion doit être invoquée.
 ```
 make merge
 make split-all -j
-./gengraph split <args>...
+./gengraph /split <args>...
 ```
 
 La première commande crée le fichier `gengraph.c` par concaténation de
@@ -130,10 +130,10 @@ La cible alternative `split-debug` lance `make debug`. Les cibles
 
 La troisième commande est un raccourci pour exécuter `make split-all`
 puis lancer GenGraph avec les arguments fournis. Il y a également
-`./gengraph split-debug`.
+`./gengraph /split-debug`.
 
-Le fichier `gengraph.c` n’est pas prévu pour être compilé directement. La
-sortie des compilateurs est filtrée par un programme qui y ajoute les
+Le fichier `gengraph.c` n’est pas prévu pour être compilé directement.
+La sortie des compilateurs est filtrée par un programme qui y ajoute les
 numéros de ligne de `gengraph.c` visés par les messages.
 
 ### Obtenir le manuel au format PDF
@@ -146,8 +146,8 @@ make doc-pdf
 ```
 
 Cela génère `gengraph_base.pdf` avec Chromium, puis `gengraph.pdf` avec
-Ghostscript pour compresser et intituler le document. Il est conseillé de
-créer `gengraph_base.pdf` par soi-même afin de pouvoir le configurer.
+Ghostscript pour compresser et intituler le document. Il est conseillé
+de créer `gengraph_base.pdf` par soi-même afin de pouvoir le configurer.
 
 ## Contributions
 

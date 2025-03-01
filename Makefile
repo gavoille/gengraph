@@ -73,7 +73,7 @@ test: $(TESTEXE)
 
 merge: gengraph.c
 gengraph.c: $(SRC) $(shell find src/ -name '*.h') $(MANUAL)
-	./gengraph merge
+	./gengraph /merge
 
 split: $(BUILD)/tools/gengraph_c-split
 	./$<

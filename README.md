@@ -4,8 +4,8 @@ A free/libre command-line program to generate and process graphs.
 Supported formats for graphs are plain text and Graphviz’s
 [DOT](https://graphviz.org/doc/info/lang.html). The latter gives the
 ability to get visual representations of graphs in formats such as PDF,
-Xfig, SVG or PNG and others — cheers to the Graphviz project. HTML output
-using [vis.js](http://visjs.org/) is also available.
+Xfig, SVG or PNG and others — cheers to the Graphviz project. HTML
+output using [vis.js](http://visjs.org/) is also available.
 
 ## Usage
 
@@ -105,12 +105,13 @@ The last parameter is the command for which completion will be enabled.
 ```
 make merge
 make split-all -j
-./gengraph split <args>...
+./gengraph /split <args>...
 ```
 
-The first command creates the file `gengraph.c` that gathers the contents
-of all files within `src/`, and the manual and changelog files. This is
-because the creator of GenGraph is used to working with a lonely file.
+The first command creates the file `gengraph.c` that gathers the
+contents of all files within `src/`, and the manual and changelog files.
+This is because the creator of GenGraph is used to working with a lonely
+file.
 
 The second command updates the files in `src/` according to changes in
 `gengraph.c`; more exactly, it *overwrites* the files if their content
@@ -123,7 +124,7 @@ The alternative `split-debug` target launches `make debug`. Both
 invoked independently.
 
 The third command is a trick to run `make split-all` then run GenGraph
-with the given arguments. There is also `./gengraph split-debug`.
+with the given arguments. There is also `./gengraph /split-debug`.
 
 The `gengraph.c` file is not meant to be compiled directly. A program
 catches the output of compilers in order to show you the line numbers of
@@ -139,8 +140,8 @@ make doc-pdf
 ```
 
 It generates `gengraph_base.pdf` with Chromium, then `gengraph.pdf` with
-Ghostscript to compress and title the document. You are advised to create
-`gengraph_base.pdf` yourself to get access to more settings.
+Ghostscript to compress and title the document. You are advised to
+create `gengraph_base.pdf` yourself to get access to more settings.
 
 ## Contributing
 

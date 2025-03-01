@@ -11,7 +11,7 @@ merge() {
 }
 
 case "$1" in
-  merge)
+  /merge)
 	  echo "Merging src/**.h, src/**.c, MANUAL.txt, CHANGELOG.txt, into gengraph.c..."
 	  exec 3> gengraph.c
 	  for folder in src/gengraph src/gengraph-formats src/clih src/gengraph-cli; do
@@ -27,21 +27,21 @@ case "$1" in
 	  echo "Done."
 	  ;;
 
-  split)
+  /split)
     $MAKE split-all -j9 >& 2 || exit
     shift
     [ "$1" = -- ] && shift
     _build/gengraph "$@"
     ;;
 
-  debug|split-debug)
-    $MAKE "$1" -j9 >& 2 || exit
+  /debug|/split-debug)
+    $MAKE "${1:1}" -j9 >& 2 || exit
     shift
     [ "$1" = -- ] && shift
     _build/debug/gengraph "$@"
     ;;
 
-  backtrace)
+  /backtrace)
     $MAKE debug -j9 >& 2 || exit
     shift
     [ "$1" = -- ] && shift
@@ -53,7 +53,7 @@ case "$1" in
     $DEBUGGER run ${DEBUGGER##* } bt -- _build/debug/gengraph "$@" < /dev/null
     ;;
 
-  valgrind)
+  /valgrind)
     $MAKE debug -j9 >& 2 || exit
     shift
     [ "$1" = -- ] && shift
