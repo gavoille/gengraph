@@ -50,6 +50,10 @@ int main(int argc, char * argv[])
     { { "random", "15", ".3", "-op", "line-graph" } },
     { { "cycle", "4", "-dup", "-op", "subst-v", "0" } },
     { { "star", "5", "cycle", "6", "-op", "subst-e", "0", "3" } },
+    { { "random", "30", ".3", "-n-times", "-", "3", "-op", "union" } },
+    { { "random", "30", ".3", "-n-times", "-", "3", "-op", "union-d" } },
+    { { "random", "30", ".3", "-n-times", "-", "3", "-op", "diff" } },
+    { { "random", "30", ".3", "-n-times", "-", "3", "-op", "inter" } },
   };
 
   for (size_t i = 0; i < array_len(graphCmds); ++i) {
@@ -58,7 +62,7 @@ int main(int argc, char * argv[])
     while (k < MAX_ARGS && graphCmds[i].cmd[k] != NULL) ++k;
     char const * dirStr = graphCmds[i].directed ? "-directed" : "-undirected";
 
-    char const * moreArgs[] = { dirStr, "-loop", "-output", outputFilename.s };
+    char const * moreArgs[] = { dirStr, "-noloop", "-output", outputFilename.s };
     hm_memcpy(argv + 3, graphCmds[i].cmd, k);
     hm_memcpy(argv + 3 + k, moreArgs, array_len(moreArgs));
     ARGS.argc = 3 + k + array_len(moreArgs);
@@ -66,7 +70,8 @@ int main(int argc, char * argv[])
     ParseArgs(1, ARGS.argc);
     assert(QSTACK.cur == 0);
 
-    char const * moreArgsFast[] = { "-op", "simplify", dirStr, "-fast", "-output", outputFilenameFast.s };
+    char const * moreArgsFast[] = { "-op", "simplify", "-op", "noloop", dirStr, "-fast",
+      "-output", outputFilenameFast.s };
     hm_memcpy(argv + 3, graphCmds[i].cmd, k);
     hm_memcpy(argv + 3 + k, moreArgsFast, array_len(moreArgsFast));
     ARGS.argc = 3 + k + array_len(moreArgsFast);
