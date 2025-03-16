@@ -163,7 +163,7 @@ void ParseXYArgs(query * Q)
   XY_CONFIG(unique, , (), { Q->xy->unique = true; })
   else if (ARG_EQ("tree")) {
     if (QSTACK.cur < 2) {
-      FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 2, QSTACK.cur);
+      FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, QSTACK.cur, 2);
     }
     graph * G = GenQueryGraph(Q);
     free_query(Q);

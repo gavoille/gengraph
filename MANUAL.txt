@@ -1350,11 +1350,6 @@ OPTIONS
 
             Cette opération stocke le graphe opérande pour s'exécuter.
 
-            /!\À FINIR :/!\ pour l'heure, la fonctionnalité traite
-            correctement la plupart des cas. Pour d'autres, elle risque
-            de fournir un résultat incomplet voire incorrect, auquel cas
-            un message indique que le cas n'est pas pris en charge.
-
 ....     ``-op iso``
 
             Cette opération absorbe deux graphes et les charge en

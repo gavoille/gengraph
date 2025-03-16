@@ -720,3 +720,4 @@ HISTORIQUE
         options [[``-vcolor none``]] et [[``-vsize none``]].
       • Ajout du mode [[``-fast``]] et d'une variante pour
         ''line-graph''.
+      • Implémentation de [[``-op iligra``]] terminée.

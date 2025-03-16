@@ -93,7 +93,7 @@ static void PutCheckConfig(CheckConfig conf)
 {
   if (conf.nbGraphs > 0 && conf.nbGraphs >= QSTACK.cur) {
     // si conf.nbGraphs vaut 0, c'est peut-être « -check routing cluster ? » par exemple, qui est toujours valide
-    FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, conf.nbGraphs + 1, QSTACK.cur);
+    FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, QSTACK.cur, conf.nbGraphs + 1);
   }
 
   CHECK.mode = conf.value;

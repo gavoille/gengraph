@@ -108,7 +108,7 @@ static query * PutGraphConfig(GraphConfig conf)
     if (conf.Qarray == NULL) {
       if (conf.nbQueries > QSTACK.cur) {
         FatalError(conf.nbQueries == 1 ? GGERR_REQUIRES_GRAPH : GGERR_REQUIRES_MORE_GRAPHS,
-          GetCurInstrStr().s, conf.nbQueries, QSTACK.cur);
+          GetCurInstrStr().s, QSTACK.cur, conf.nbQueries);
       }
       PutQueriesInQuery(Q, conf.nbQueries, QSTACK.stack + (QSTACK.cur - conf.nbQueries + 1));
       QSTACK.cur -= conf.nbQueries;

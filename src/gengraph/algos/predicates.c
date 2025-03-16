@@ -57,6 +57,10 @@ int *Isomorphism(graph* G, graph* H)
     ALLOCZ(P,n,_i);
     return P;
   }
+  if(G->n==0){ // cas de graphe nul traité à part pour éviter un plantage
+    ALLOC(P,1); // on renvoie un élément car sinon on renverra NULL !
+    return P;
+  }
 
   param_bfs *param=new_param_bfs(); // pour le BFS
   int **profile,**profileG=NULL,**profileH;
@@ -378,9 +382,8 @@ bool GraphHasArc(graph const* G, int u, int v)
     return BSEARCH(&v,G->L[u],G->d[u],fcmp_int)!=NULL;
 
   // sinon, recherche séquentielle
-  int i;
-  for(i=G->d[u];i>0;)
-    if(G->L[u][--i]==v) return 1; // on a trouvé v dans la liste de u
+  for(int i=G->d[u]-1;i>=0;--i)
+    if(G->L[u][i]==v) return 1; // on a trouvé v dans la liste de u
   return 0;
 }
 

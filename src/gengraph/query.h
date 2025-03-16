@@ -140,7 +140,7 @@ graph * GenQueryGraph(query * Q);
 void MakeQueryStored(query * Q);
 
 
-adjacency_t stored; // utilisé pour un graphe déjà chargé
+adjacency_t stored_noname, stored; // utilisé pour un graphe déjà chargé
 
 
 #endif

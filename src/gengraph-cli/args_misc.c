@@ -239,7 +239,7 @@ bool ParseGroupOptions(void)
     int const nbQ = QSTACK.cur - QSTACK.grpSeps[QSTACK.grpCur] + 1;
     int n; NextArg("n", "%d", &n);
     if (n > nbQ) {
-      FatalError(GGERR_REQUIRES_MORE_GRAPHS, ARGS.argv[ARGS.stack[0]], n, nbQ);
+      FatalError(GGERR_REQUIRES_MORE_GRAPHS, ARGS.argv[ARGS.stack[0]], nbQ, n);
     }
     ++QSTACK.grpCur;
     QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur - n + 1;

@@ -87,7 +87,7 @@ static void PutTestConfig(TestConfig conf)
   switch (conf.paramsType) {
     case PARAMS_TESTS: {
       if (SETT.curTest + 1 < conf.intVal) {
-        FatalError(GGERR_REQUIRES_MORE_TESTS, test.name, conf.intVal, SETT.curTest + 1);
+        FatalError(GGERR_REQUIRES_MORE_TESTS, test.name, SETT.curTest + 1, conf.intVal);
       }
       NALLOCO(TestsArray, subTests, { .nbTests = conf.intVal });
       ALLOC(subTests->tests, conf.intVal);
@@ -110,8 +110,8 @@ static void PutTestConfig(TestConfig conf)
       break;
 
     case PARAMS_GRAPH: {
-      if (1 > QSTACK.cur) {
-        FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, 1, QSTACK.cur);
+      if (QSTACK.cur < 1) {
+        FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
       }
       struct test_data {
         graph * G; // le graphe absorbé par le test
