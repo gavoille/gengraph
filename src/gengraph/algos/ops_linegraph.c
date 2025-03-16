@@ -14,12 +14,17 @@ static int LineComponentSpecCase(graph const * restrict lineG, int lineNode1, in
     int nbNeighOfBoth, int neighOfBoth[restrict], bits_t isNeighOfOne[bitnslots(lineG->n)], bits_t isEnqueued[bitnslots(lineG->n)])
 /*
   Gère les cas particuliers de l'algorithme ILIGRA.
-  En cours d'implémentation...!!
-  nbNeighOfBoth vaut soit 1 soit 2.
+  Implémentation non terminée car je n'ai pas compris une petite partie
+  de l'article…
+
+  - nbNeighOfBoth vaut soit 1 soit 2, c'est la taille de neighOfBoth, la
+    liste des sommets adjacents à la fois à lineNode1 et lineNode2.
+  - isNeighOfOne indique si les sommets sont voisins d'un des deux
+    sommets.
+  - isEnqueued est un tableau initialisé avec des zéros, utilisé pour
+    faire un parcours en largeur.
 */
 {
-  Warning(GGWARN_NONHANDLED_CASE, "-op line-graph-root"); // malheureusement, il y a un fâcheux TODO plus bas
-
   // calcule l'ordre (nombre de nœuds) de la composante connexe, en s’arrêtant à 7
   int queueBegin = 0, queueEnd = 1;
   int queueOfNeighbs[7] = { lineNode1 };
@@ -59,19 +64,34 @@ static int LineComponentSpecCase(graph const * restrict lineG, int lineNode1, in
         return lineNode1;
       }
     } else if (!GraphHasArc(lineG, lineNode3, neighOfBoth[1])) {
-      if (compOrder == 4 || (compOrder >= 5 && fifthLnNotInOne)) {
+      if (compOrder == 4) {
         return lineNode2;
+      } else if (compOrder >= 5) {
+        Warning(GGWARN_NONHANDLED_CASE, "-op line-graph-root");
+        if (fifthLnNotInOne) {
+          return lineNode2;
+        }
       }
     }
   } else if (nbLn3Neighbs == 1) {
     if (nbNeighOfBoth == 1) {
-      if (compOrder == 4 || (compOrder >= 5 && fifthLnNotInOne)) {
+      if (compOrder == 4) {
         return lineNode2;
+      } else if (compOrder >= 5) {
+        Warning(GGWARN_NONHANDLED_CASE, "-op line-graph-root");
+        if (fifthLnNotInOne) {
+          return lineNode2;
+        }
       }
     } else if (!GraphHasArc(lineG, lineNode3, neighOfBoth[1])) {
       if (GraphHasArc(lineG, neighOfBoth[1], ln3Neighbs[0])) {
-        if (compOrder == 5 || (compOrder >= 6 && fifthLnNotInOne)) {
+        if (compOrder == 5) {
           return lineNode2;
+        } else if (compOrder >= 6) {
+          Warning(GGWARN_NONHANDLED_CASE, "-op line-graph-root");
+          if (fifthLnNotInOne) {
+            return lineNode2;
+          }
         }
       } else if (bit(isNeighOfOne, ln3Neighbs[0])) {
         return lineNode2;
@@ -88,12 +108,22 @@ static int LineComponentSpecCase(graph const * restrict lineG, int lineNode1, in
       return lineNode2;
     } else {
       if (nbNeighOfBoth == 1) {
-        if (compOrder == 5 || (compOrder >= 6 && fifthLnNotInOne)) {
+        if (compOrder == 5) {
           return lineNode2;
+        } else if (compOrder >= 6) {
+          Warning(GGWARN_NONHANDLED_CASE, "-op line-graph-root");
+          if (fifthLnNotInOne) {
+            return lineNode2;
+          }
         }
       } else if (!GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[1])) {
-        if (compOrder == 6 || (compOrder >= 7 && fifthLnNotInOne)) {
+        if (compOrder == 6) {
           return lineNode2;
+        } else if (compOrder >= 7) {
+          Warning(GGWARN_NONHANDLED_CASE, "-op line-graph-root");
+          if (fifthLnNotInOne) {
+            return lineNode2;
+          }
         }
       }
     }
