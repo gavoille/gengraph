@@ -95,12 +95,15 @@ int op_subst_e(query * Q)
     RET_n(Qbase->n + m * (Qsubst->n - 2));
   }
 
-  #define EDGE_AND_SUBST(node) \
-    couple * node ## Edge = &optim->baseEdges[(Q->node - Qbase->n) / (Qsubst->n - 2)]; \
+  #define EDGE_INDEX(node) ((Q->node - Qbase->n) / (Qsubst->n - 2))
+  #define EDGE(node) \
+    couple * node ## Edge = &optim->baseEdges[EDGE_INDEX(node)]
+  #define SUBST(node) \
     int node ## InSubst = (Q->node - Qbase->n) % (Qsubst->n - 2); \
     node ## InSubst += node ## InSubst + 1 >= v1 && node ## InSubst + 1 >= v2 ? 2 : \
-      node ## InSubst >= v1 || node ## InSubst >= v2 ? 1 : 0;
+      node ## InSubst >= v1 || node ## InSubst >= v2 ? 1 : 0
   #define V_OFFSET(node) (node > v1 && node > v2 ? 2 : node > v1 || node > v2 ? 1 : 0)
+
   case QUERY_ADJ: {
     struct optim * optim = Q->data;
     if (Q->i < Qbase->n && Q->j < Qbase->n) {
@@ -111,17 +114,20 @@ int op_subst_e(query * Q)
           (QueryAdj(Qsubst, v2, v1) && QueryAdjOrdered(Qbase, Q->j, Q->i)));
       }
     } else if (Q->i < Qbase->n) {
-      EDGE_AND_SUBST(j);
+      EDGE(j); SUBST(j);
       RET_a((jEdge->i == Q->i && QueryAdjOrdered(Qsubst, v1, jInSubst)) ||
         (jEdge->j == Q->i && QueryAdjOrdered(Qsubst, v2, jInSubst)));
     } else if (Q->j < Qbase->n) {
-      EDGE_AND_SUBST(i);
+      EDGE(i); SUBST(i);
       RET_a((iEdge->i == Q->j && QueryAdjOrdered(Qsubst, iInSubst, v1)) ||
         (iEdge->j == Q->j && QueryAdjOrdered(Qsubst, iInSubst, v2)));
     } else {
-      EDGE_AND_SUBST(i);
-      EDGE_AND_SUBST(j);
-      RET_a(iEdge == jEdge && QueryAdj(Qsubst, iInSubst, jInSubst));
+      int iEdgeI = EDGE_INDEX(i), jEdgeI = EDGE_INDEX(j);
+      if (iEdgeI != jEdgeI) {
+        RET_a(false);
+      }
+      SUBST(i); SUBST(j);
+      RET_a(QueryAdj(Qsubst, iInSubst, jInSubst));
     }
   }
 
@@ -175,7 +181,7 @@ int op_subst_e(query * Q)
       free(L1);
       free(L2);
     } else {
-      EDGE_AND_SUBST(i);
+      EDGE(i); SUBST(i);
       int vIndex = Q->i - (Q->i - Qbase->n) % (Qsubst->n - 2); // numéro du premier sommet dans le sous-graphe
       QueryList(Qsubst, iInSubst);
       Q->d = Qsubst->d;
@@ -194,7 +200,19 @@ int op_subst_e(query * Q)
     }
     return 0;
   }
-  #undef EDGE_AND_SUBST
+
+  case QUERY_NAME:
+    if (Q->i < Qbase->n) {
+      strcpy(Q->name, QueryName(Qbase, Q->i));
+    } else {
+      SUBST(i);
+      sprintf(Q->name, "%d:%s", EDGE_INDEX(i), QueryName(Qsubst, iInSubst));
+    }
+    return 0;
+
+  #undef EDGE_INDEX
+  #undef EDGE
+  #undef SUBST
   #undef V_OFFSET
 
   case QUERY_END: {
@@ -234,11 +252,13 @@ int op_subst_v(query * Q)
     }
     RET_n(Qbase->n * Qsubst->n);
 
+  #define BASE_AND_SUBST(node) \
+    int node ## InBase = Q->node / Qsubst->n, \
+      node ## InSubst = Q->node % Qsubst->n
+
   case QUERY_ADJ: {
-    int iInBase = Q->i / Qsubst->n,
-      jInBase = Q->j / Qsubst->n,
-      iInSubst = Q->i % Qsubst->n,
-      jInSubst = Q->j % Qsubst->n;
+    BASE_AND_SUBST(i);
+    BASE_AND_SUBST(j);
     bool adj = false;
     if (iInSubst == v && jInSubst == v) {
       adj = adj || QueryAdj(Qbase, iInBase, jInBase);
@@ -250,8 +270,7 @@ int op_subst_v(query * Q)
   }
 
   case QUERY_LIST: {
-    int iInBase = Q->i / Qsubst->n,
-      iInSubst = Q->i % Qsubst->n;
+    BASE_AND_SUBST(i);
     QueryList(Qsubst, iInSubst);
     Q->d = Qsubst->d;
     Q->L = Qsubst->L;
@@ -269,6 +288,18 @@ int op_subst_v(query * Q)
     }
     return 0;
   }
+
+  case QUERY_NAME: {
+    BASE_AND_SUBST(i);
+    if (iInSubst == v) {
+      strcpy(Q->name, QueryName(Qbase, iInBase));
+    } else {
+      sprintf(Q->name, "%s:%s", QueryName(Qbase, iInBase), QueryName(Qsubst, iInSubst));
+    }
+    return 0;
+  }
+
+  #undef BASE_AND_SUBST
 
   case QUERY_END:
     return opaux(Q);

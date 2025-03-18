@@ -1117,10 +1117,20 @@ OPTIONS
             ``[[-op subdiv]] n`` est équivalent à ``path n+2 -op subst-e
             0 n+1``.
 
+            Avec ``[[-label]] 1``, les sommets du graphe G gardent le
+            même nom, et les sommets du graphe H ont le format ``e:i``
+            où ``e`` est le numéro de l'arête substituée et ``i`` est le
+            nom d'origine du sommet.
+
 ....     ``-op subst-v <v>``
 
             Remplace tous les sommets u d'un graphe G par un graphe H,
             en fusionnant u avec le sommet ``v`` de H.
+
+            Avec ``[[-label]] 1``, les sommets du graphe G gardent le
+            même nom, et les sommets du graphe H ont le format ``u:i``
+            où ``i`` est le nom d'origine du sommet de G et ``i`` est le
+            nom d'origine du sommet de H.
 
 ....     ``-op cartesian-prod``
 
