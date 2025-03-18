@@ -1352,11 +1352,11 @@ OPTIONS
             cas (et donc même si le graphe en entrée n'est pas un graphe
             adjoint).
 
-            Le ''triangle'' est le seul graphe adjoint à avoir plusieurs
-            graphes racines : lui-même et la griffe (''claw''). Les
-            graphes ayant un seul graphe racine ont notamment la
-            propriété de ne pas contenir la griffe comme sous-graphe
-            induit.
+            Le ''triangle'' est le seul graphe adjoint connexe à avoir
+            plusieurs graphes racines : lui-même et la griffe
+            (''claw''). Les graphes ayant un seul graphe racine ont
+            notamment la propriété de ne pas contenir la griffe comme
+            sous-graphe induit.
 
             Cette opération stocke le graphe opérande pour s'exécuter.
 
