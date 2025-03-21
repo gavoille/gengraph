@@ -1345,6 +1345,12 @@ OPTIONS
             le nombre de sommets du graphe à traiter et m est son nombre
             d'arêtes.
 
+            /!\Attention :/!\ L'article sur ILIGRA semble ne pas prendre
+            en compte tous les cas de graphes lignes. Pour un graphe peu
+            dense, il se peut que l'utilisation de cette opération
+            conduise GenGraph à afficher un avertissement comme quoi le
+            résultat est peut-être faux.
+
             Une variante (``[[-variant]] 1``) permet d'exécuter la
             fonction sans vérifier que le graphe a bien un et un seul
             graphe racine, ce qui permet de baisser sa complexité à
