@@ -2771,6 +2771,8 @@ OPTIONS
          de répéter des traitements tant qu'il reste des graphes dans la
          pile.
 
+         Ex : gengraph ''random'' 30 .2 [[-n-times]] - 20 @1 [[-prop size]] [[-print-prop]] -test true [[-discard]] -while 1
+
 ....  ``-n-times <étiquette> <n>``
 
          Répète n-1 fois l’exécution à partir de l’étiquette indiquée,
