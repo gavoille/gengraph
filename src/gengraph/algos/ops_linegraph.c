@@ -114,13 +114,12 @@ static spec_case_ret LineComponentSpecCase(graph const * restrict lineG, int lin
     * ln3Neighbs = candNeighbs[choosenCand];
 
   /*
-    Il semble que l'article ne gère pas tous les cas ! J'ai dû en
-    rajouter ci-dessous. Aussi, il est imprécis : est-ce que le nœud
-    n_x, appelé lineNode4 ci-dessous, peut vraiment être choisi
-    n'importe comment ?
+    Il semble que l'article ne gère pas tous les cas ! J'en ai rajouté
+    ci-dessous. Aussi, il est imprécis : est-ce que le nœud n_x, appelé
+    lineNode4 ci-dessous, peut vraiment être choisi n'importe comment ?
   */
 
-  //printf("%d %d %d | %d %d %d\n", lineNode1, lineNode2, lineNode3, nbLn3Neighbs, nbNeighOfBoth, compOrder);
+  //fprintf(stderr, "%d %d %d | %d %d %d\n", lineNode1, lineNode2, lineNode3, nbLn3Neighbs, nbNeighOfBoth, compOrder);
 
   // ici commencent les tests : on renvoie un code indiquant quelle est
   // la première extrémité de n_u=lineNode3 dans le graphe racine
@@ -147,7 +146,8 @@ static spec_case_ret LineComponentSpecCase(graph const * restrict lineG, int lin
       if (compOrder == 4 && bit(isNeighOfOne, ln3Neighbs[0])) {
         // rajout dans la condition pour gérer le graphe racine load-str '0-1-3 1-4 2-4'
         return (spec_case_ret){ 1, choosenCand };
-      } else if (compOrder >= 5) {
+      } else if (compOrder >= 5 &&
+          (GraphHasArc(lineG, lineNode1, ln3Neighbs[0]) || GraphHasArc(lineG, lineNode2, ln3Neighbs[0]))) {
         int const hole[] = { lineNode1, lineNode2, lineNode3, ln3Neighbs[0] };
         int lineNode4 = GetNodeOutOf(compOrder, queueOfNeighbs, hole, isEnqueued);
         if (!bit(isNeighOfOne, lineNode4)) {
@@ -179,8 +179,9 @@ static spec_case_ret LineComponentSpecCase(graph const * restrict lineG, int lin
       return (spec_case_ret){ 1, choosenCand };
     } else {
       if (nbNeighOfBoth == 1) {
-        if (compOrder == 5 && (bit(isNeighOfOne, ln3Neighbs[0]) || bit(isNeighOfOne, ln3Neighbs[1]))) {
-          // rajout à la condition pour gérer le cas du graphe racine load-str '0-2 0-3 0-4 1-4 4-5'
+        if (compOrder == 5 && (bit(isNeighOfOne, ln3Neighbs[0]) && bit(isNeighOfOne, ln3Neighbs[1]))) {
+          // rajout à la condition pour gérer le cas des graphes racines load-str '0-2 0-3 0-4 1-4 4-5'
+          // et load-str '0-1-2 1-3 2-3-4'
           return (spec_case_ret){ 1, choosenCand };
         } else if (compOrder >= 6) {
           int const hole[] = { lineNode1, lineNode2, lineNode3, ln3Neighbs[0], ln3Neighbs[1] };
@@ -266,6 +267,7 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
     }
   }
 
+  int lineNode3 = -1;
   if (nbNeighOfBoth >= 1) {
     // indice dans neighOfBoth d'un nœud-ligne n_u qui serait incident à rootNode2 (plutôt qu'à rootNode1)
     int neigh = nbNeighOfBoth;
@@ -327,7 +329,7 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
       }
     }
     if (neigh < nbNeighOfBoth) { // n_u trouvé
-      int lineNode3 = neighOfBoth[neigh];
+      lineNode3 = neighOfBoth[neigh];
       if (data.nbDecEnds[lineNode3] == 0) { // un cas particulier a peut-être déjà décidé sa première extrémité
         firstEndFound(lineNode3, rootNode2);
       }
@@ -354,10 +356,15 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
     // voisins de lineNode1 sans neighOfBoth et sans lineNode2
     int nbSpecificNeigh = 0, * restrict specificNeigh = nodesBufs[nodesBufNum];
     bit_on(isNeighOfBoth, lineNode2);
+    if (lineNode3 >= 0 && data.linesEnds[lineNode3].i == rootNode1) {
+      // cette instruction n'est pas dans l'article ILIGRA mais semble nécessaire
+      // pour gérer le cas de graphe racine load-str '0-1 0-2 0-4 1-3'
+      bit_on(isNeighOfBoth, lineNode3);
+    }
     for (int neigh = 0; neigh < lineG->d[lineNode1]; ++neigh) {
-      int lineNode3 = lineG->L[lineNode1][neigh];
-      if (!bit(isNeighOfBoth, lineNode3)) {
-        specificNeigh[nbSpecificNeigh] = lineNode3;
+      int lineNode4 = lineG->L[lineNode1][neigh];
+      if (!bit(isNeighOfBoth, lineNode4)) {
+        specificNeigh[nbSpecificNeigh] = lineNode4;
         ++nbSpecificNeigh;
       }
     }
@@ -372,31 +379,31 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
   }
 
   /*for (int i = 0; i < lineG->n; ++i) {
-    printf("%d (", i);
-    if (data.nbDecEnds[i] == 1) printf("%d", data.linesEnds[i].i);
-    if (data.nbDecEnds[i] == 2) printf("%d %d", data.linesEnds[i].i, data.linesEnds[i].j);
-    printf(")\n");
+    fprintf(stderr, "%d (", i);
+    if (data.nbDecEnds[i] == 1) fprintf(stderr, "%d", data.linesEnds[i].i);
+    if (data.nbDecEnds[i] == 2) fprintf(stderr, "%d %d", data.linesEnds[i].i, data.linesEnds[i].j);
+    fprintf(stderr, ")\n");
   }*/
 
   // traite le reste de la composante connexe
   for (int beginHalfExamined = 0; beginHalfExamined < endHalfExamined; ++beginHalfExamined) {
-    int const lineNode3 = halfExamined[beginHalfExamined];
-    if (data.nbDecEnds[lineNode3] == 1) {
+    int const lineNode4 = halfExamined[beginHalfExamined];
+    if (data.nbDecEnds[lineNode4] == 1) {
       int const newRootNode = *data.nbRootNodes;
       ++*data.nbRootNodes; // pour un nœud-ligne avec déjà une extrémité, on crée l'autre extrémité
-      secondEndFound(lineNode3, newRootNode);
+      secondEndFound(lineNode4, newRootNode);
       int nbTouchedNeigh = 0, * restrict touchedNeigh = nodesBufs[nodesBufNum];
-      for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
-        int lineNode4 = lineG->L[lineNode3][neigh]; // chaque nœud-ligne voisin a une nouvelle extrémité connue
-        if (data.nbDecEnds[lineNode4] == 0) {
-          firstEndFound(lineNode4, newRootNode);
-        } else if (data.nbDecEnds[lineNode4] == 1 && data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].i) {
-          secondEndFound(lineNode4, newRootNode); // sauf s'il avait déjà une extrémité en commun
+      for (int neigh = 0; neigh < lineG->d[lineNode4]; ++neigh) {
+        int lineNode5 = lineG->L[lineNode4][neigh]; // chaque nœud-ligne voisin a une nouvelle extrémité connue
+        if (data.nbDecEnds[lineNode5] == 0) {
+          firstEndFound(lineNode5, newRootNode);
+        } else if (data.nbDecEnds[lineNode5] == 1 && data.linesEnds[lineNode4].i != data.linesEnds[lineNode5].i) {
+          secondEndFound(lineNode5, newRootNode); // sauf s'il avait déjà une extrémité en commun
         } else {
           continue;
         }
         if (data.checkIsLineGraph) {
-          touchedNeigh[nbTouchedNeigh] = lineNode4;
+          touchedNeigh[nbTouchedNeigh] = lineNode5;
           ++nbTouchedNeigh;
         }
       }
