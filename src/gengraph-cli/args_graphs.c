@@ -442,7 +442,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("helm"), helm, (I_USER("n")));
     GRAPH_CONFIG(("haar"), haar, (I_USER("n")));
     GRAPH_CONFIG(("margulis"), margulis, (I_USER("n")));
-    GRAPH_CONFIG(("parachute"), parachute, (I_USER("n"), I_CONST2(0)));
+    GRAPH_CONFIG(("parachute"), parachute, (I_USER("n")));
     GRAPH_CONFIG(("biggs"), biggs, (I_USER("n")));
     GRAPH_CONFIG(("tree_fibo"), calls_tree, (I_CONST1(1), I_USER("n"), .directed = true), {
         Q->param.s = strdup("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)");

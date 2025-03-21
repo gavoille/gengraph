@@ -56,12 +56,12 @@ void MakeGraphSym(graph * G);
 
 graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
 
-graph* MainCC(graph const* G);
+graph * MainCC(graph const* G);
 
-graph* Subdivision(graph* H, int n, int mode);
+graph * Subdivision(graph* H, int n, int mode);
 
-int *GreedyColor(graph* G, int* R);
-graph* GraphOfColor(graph const* G, int* col, int k);
+int * GreedyColor(graph* G, int* R);
+graph * GraphOfColor(graph const* G, int* col, int k);
 
 graph * RedirectEdges(pcg32_random_t * rng, graph const * G, double p);
 
@@ -70,10 +70,10 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
 
 
 // predicates.c
-int *Isomorphism(graph* G, graph* H);
-graph* Subgraph(graph* G, graph* H);
-int *Minor(graph* H, graph* G);
-int *InducedSubgraph(graph* H, graph* G);
+int * Isomorphism(graph* G, graph* H);
+graph * Subgraph(graph* G, graph* H);
+int * Minor(graph* H, graph* G);
+int * InducedSubgraph(graph* H, graph* G);
 bool GraphHasArc(graph const* G, int u, int v);
 bool IsClique(graph const * G, int subVLen, int subV[subVLen], bits_t markers[]);
 
