@@ -7,27 +7,6 @@
 #include <clih/clih.h>
 
 
-int GetLabelPos(cstring label)
-/*
-  Donne l'indice dans ARGS.argv de l'étiquette donnée en paramètre. En
-  particulier, pour les étiquettes spéciales (- et 0), l'indice est celui
-  de la commande correspondante (et pas d'une étiquette).
-*/
-{
-  int labelPos = ARGS.lastInstrPos, labelNum = -1, posInArg = -1;
-  sscanf(label, "%d %n", &labelNum, &posInArg);
-  if (posInArg >= strlen(label) && 0 <= labelNum && labelNum <= array_len(ARGS.labelsPos)) {
-    labelPos = labelNum == 0 ? 1 : ARGS.labelsPos[labelNum - 1];
-    if (labelPos <= 0) {
-      FatalError(GGERR_UNDEFINED_LABEL, labelNum);
-    }
-  } else if (strcmp(label, "-") != 0 || labelPos < 1) {
-    FatalError(GGERR_INVALID_LABEL, label, array_len(ARGS.labelsPos));
-  }
-  return labelPos;
-}
-
-
 bool ParseMiscOptions(void)
 /* Options qui ne modifient aucune requête. */
 {
@@ -46,23 +25,30 @@ bool ParseMiscOptions(void)
     SETT.htmlHelp = true;
 
   // Contrôle du flux de commandes
-  } else if (ARG_EQ("-while")) {
-    cstring label = NextArg("étiquette");
-    if (QSTACK.cur > 0 && CallCurTest(QSTACK.stack[QSTACK.cur])) {
-      ARGS.argi = GetLabelPos(label) - 1;
+  } else if (ARG_EQ("@while")) {
+    if (ARGS.nbBlockOpen <= 0) {
+      FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
     }
-  } else if (ARG_EQ("-n-times")) {
-    int const pos = ARGS.argi,
-      labelPos = GetLabelPos(NextArg("étiquette"));
+    if (QSTACK.cur > 0 && CallCurTest(QSTACK.stack[QSTACK.cur])) {
+      ARGS.argi = ARGS.blockOpen[ARGS.nbBlockOpen - 1];
+    } else {
+      --ARGS.nbBlockOpen;
+    }
+  } else if (ARG_EQ("@times")) {
+    if (ARGS.nbBlockOpen <= 0) {
+      FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
+    }
+    int const pos = ARGS.argi;
     int n; NextArg("n", "%d", &n);
     int const endPos = ARGS.argi;
     for (int i = 1; i < n; ++i) {
-      ParseArgs(labelPos, pos);
+      ParseArgs(ARGS.blockOpen[ARGS.nbBlockOpen - 1] + 1, pos);
     }
     ARGS.argi = endPos;
-  } else if (ARG_EQ("-quit")) {
+    --ARGS.nbBlockOpen;
+  } else if (ARG_EQ("@quit")) {
     if (ARGS.argi + 1 < ARGS.argc) {
-      Warning(GGWARN_QUITTING);
+      Warning(GGWARN_QUITTING, ARGS.cur);
     }
     exit(EXIT_SUCCESS);
 

@@ -1,4 +1,4 @@
-GenGraph v6.3 (février 2025) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.3 (mars 2025) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 
@@ -78,7 +78,7 @@ DESCRIPTION
       Ex : gengraph ''mesh'' 7 3 -op not
            gengraph ''mesh'' 50 50 [[-op del-e]] .5 -op maincc [[-fast]] -visu
            gengraph ''random'' 20 .1 [[-op line-graph]]
-           gengraph ''star'' 10 [[-group]] ''path'' 3 [[-n-times]] - 5 [[-op union-s]] 1 1 1 1 1 . [[-check iso]]
+           gengraph ''star'' 10 [[-group]] @ ''path'' 3 [[@times]] 5 [[-op union-s]] 1 1 1 1 1 . [[-check iso]]
 
       Certains algorithmes produisent un résultat au format Dimacs CNF
       compatible avec des solveurs SAT comme Glucose et MiniSat :
@@ -194,8 +194,8 @@ DESCRIPTION
 
       L'affichage final est équivalent à [[``-output-group``]] (avec
       tous les groupes concaténés) s'il y a plusieurs graphes et que le
-      format simple est actif, sinon il ressemble à ``@1 -output -
-      [[-print]] \'' [[-test true]] [[-while]] 1``, en affichant les
+      format simple est actif, sinon il ressemble à ``@ -output -
+      [[-print]] \'' [[-test true]] [[@while]]``, en affichant les
       graphes dans le sens inverse.
 
       Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
@@ -818,8 +818,8 @@ OPTIONS
          Le nom de la propriété est affiché, ainsi que l'identifiant du
          graphe ([[``-id``]]) s'il en a un.
 
-         Ex : gengraph … @1 [[-prop size]] **-print-prop** [[-discard]] [[-test true]] [[-while]] 1
-              gengraph … -prop … [[-sort]] @1 **-print-prop** -discard [[-n-times]] 1 10
+         Ex : gengraph … @ [[-prop size]] **-print-prop** [[-discard]] [[-test true]] [[@while]]
+              gengraph … -prop … [[-sort]] @ **-print-prop** -discard [[@times]] 10
 
          Le premier exemple affiche le nombre d'arêtes de chaque graphe.
          Le second exemple permet d'avoir les dix valeurs maximum pour
@@ -2133,7 +2133,7 @@ OPTIONS
 ....  ``-test <test> [<paramètre>]...``
 
          Définit le test à utiliser pour les options [[``-filter``]],
-         [[``-extract``]], [[``-extract-all``]], [[``-while``]] et
+         [[``-extract``]], [[``-extract-all``]], [[``@while``]] et
          [[``-print-test``]]. Chaque test est une fonction booléenne
          prenant en paramètre une requête de graphe. Il peut être
          inversé avec [[``-test not``]].
@@ -2168,8 +2168,8 @@ OPTIONS
             • ``%x=y``     →  congru à y modulo x
 
          Ex : gengraph … **[[-test order]] '5,7-13,>100'** -filter
-              gengraph … **-test order 5-10** -filter @1 \
-                -prop order -print-prop [[-discard]] **-test true** -while 1
+              gengraph … **-test order 5-10** -filter @ \
+                -prop order -print-prop [[-discard]] **-test true** @while
               gengraph … **-test cc %2=1** -filter
 
          Le premier exemple conserve les graphes ayant un ordre n
@@ -2188,7 +2188,7 @@ OPTIONS
 
 ....     ``-test true``
 
-            Toujours vrai (test par défaut). Avec [[``-while``]], cela
+            Toujours vrai (test par défaut). Avec [[``@while``]], cela
             sert aussi à faire le saut tant qu'il reste des graphes dans
             la pile.
 
@@ -2749,47 +2749,42 @@ OPTIONS
    CONTRÔLE DU FLUX DE COMMANDES
 
       Afin de recommencer l'exécution des commandes à partir d'une
-      certaine position, il est possible de placer des étiquettes dans
-      la liste des commandes. Elles doivent être préfixées avec le
-      symbole ``@``, et ne peuvent être que des (petits) entiers
-      strictement positifs. Pour donner une étiquette en paramètre à une
-      commande, il faut donner son numéro (sans le symbole ``@``). La
-      même étiquette peut être redéfinie plusieurs fois. Il y a deux
-      étiquettes spéciales, prédéfinies :
+      certaine position, il est possible d'ouvrir des blocs dans la
+      liste des commandes. Cela est fait en donnant le symbole ``@``
+      comme argument. Chaque instruction ``@while`` ou ``@times``
+      ferme un bloc.
 
-      • ``0`` : le début de la liste des commandes ;
-      • ``-`` : la commande précédente.
+....  ``@while``
 
-....  ``-while <étiquette>``
-
-         Relance l'exécution à partir de l’étiquette fournie tant que le
+         Répète l'exécution du bloc (délimité par ``@``) tant que le
          test défini avec [[``-test``]] est vrai pour le graphe au
          sommet de la pile.
 
          Si la pile est vide, le test n'est pas exécuté et est considéré
-         comme faux. ``[[-test true]] **-while étiquette**`` permet donc
-         de répéter des traitements tant qu'il reste des graphes dans la
+         comme faux. ``[[-test true]] **@while**`` permet donc de
+         répéter des traitements tant qu'il reste des graphes dans la
          pile.
 
-         Ex : gengraph ''random'' 30 .2 [[-n-times]] - 20 @1 [[-prop size]] [[-print-prop]] -test true [[-discard]] -while 1
+         Ex : gengraph @ ''random'' 30 .2 [[@times]] 20 @ [[-prop size]] [[-print-prop]] -test true [[-discard]] @while
 
-....  ``-n-times <étiquette> <n>``
+....  ``@times <n>``
 
-         Répète n-1 fois l’exécution à partir de l’étiquette indiquée,
-         de sorte que l’exécution soit faite n fois au total. Si n<2,
-         cette commande n'a pas d'effet.
+         Répète n-1 fois l’exécution du bloc (délimité par ``@``), de
+         sorte que l’exécution soit faite n fois au total. Si n<2, cette
+         commande n'a pas d'effet.
 
-         Ex : gengraph ''cycle'' 10 **-n-times - 10** [[-op union-d]] [[-visu]]
+         Ex : gengraph @ ''cycle'' 10 **@times 10** [[-op union-d]] [[-visu]]
 
-....  ``-quit``
+....  ``@quit``
 
          Termine brutalement le programme, sans traiter les commandes
          suivantes et en ignorant ce qui se trouve encore dans la pile.
 
          En fin de liste de commandes, cela peut servir à éviter de
-         générer et afficher les graphes encore dans la pile. ``-quit``
+         générer et afficher les graphes encore dans la pile. ``@quit``
          peut également être utile au milieu d'une longue liste de
-         commandes, afin de l'étudier ou de la déboguer.
+         commandes, afin de l'étudier ou de la déboguer sans avoir à
+         tout effacer.
 
    ACCESSOIRES
 

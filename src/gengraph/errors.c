@@ -45,10 +45,10 @@ void Error(int errorCode, ...)
       "signature incorrecte dans le paramètre de ``-xy surface``.",
     [GGERR_INVALID_CHRONO_NUM] =
       "numéro de chronomètre incorrect.",
-    [GGERR_INVALID_LABEL] =
-      "nom d'étiquette ``%s`` invalide, doit être un entier entre 1 et %d.",
-    [GGERR_UNDEFINED_LABEL] =
-      "étiquette ``@%d`` non définie.",
+    [GGERR_NO_OPEN_BLOCK] =
+      "aucun bloc n'est ouvert pour ``%s``.",
+    [GGERR_OPEN_BLOCKS_LIMIT] =
+      "seulement %d blocs peuvent être ouverts à la fois.",
     [GGERR_TOO_MANY_PARAMETERS] =
       "nombre de paramètres trop grand pour ``%s%s``.",
     [GGERR_INT_ABOVE_INT_MAX] =
@@ -183,7 +183,7 @@ void Warning(int warnCode, ...)
     [GGWARN_NONHANDLED_CASE] =
       "%s : cas non pris en charge.",
     [GGWARN_QUITTING] =
-      "arrêt brutal causé par l'option ``-quit``.",
+      "arrêt brutal causé par l'option ``%s``.",
     [GGWARN_EXECUTABLE_PATH_NOT_RELATIVE] =
       "le programme est compilé pour utiliser des chemins de dossiers relatifs pour trouver ses fichiers de données, "
       "mais il est impossible de trouver dans quel dossier il se trouve lui-même (aucun / ni \\ dans son chemin d'exécution). "

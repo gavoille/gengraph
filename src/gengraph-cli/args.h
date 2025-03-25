@@ -20,8 +20,7 @@ typedef struct {
 
   int stackLen, stack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
 
-  int lastInstrPos; // position du début de l'intruction précédente
-  int labelsPos[32]; // positions des étiquettes dans argv, pour les boucles
+  int nbBlockOpen, blockOpen[32]; // positions des ouvertures de blocs dans argv
 } args_data;
 
 extern args_data ARGS;

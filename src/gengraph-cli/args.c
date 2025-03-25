@@ -42,15 +42,17 @@ static void ParseArgs_Option(void)
 }
 
 
-static void ParseArgs_Label(void)
-/* Enregistre la position de l'étiquette qui se trouve dans ARGS.cur. */
+static void ParseArgs_BlockOpen(void)
+/*
+  Enregistre la position de l'ouverture de bloc qui se trouve à la
+  position ARGS.argi.
+*/
 {
-  int labelNum = -1, posInArg = -1;
-  sscanf(ARGS.cur, "@%d %n", &labelNum, &posInArg);
-  if (posInArg < strlen(ARGS.cur) || labelNum < 1 || array_len(ARGS.labelsPos) < labelNum) {
-    FatalError(GGERR_INVALID_LABEL, ARGS.cur + 1, array_len(ARGS.labelsPos));
+  if (ARGS.nbBlockOpen >= array_len(ARGS.blockOpen)) {
+    FatalError(GGERR_OPEN_BLOCKS_LIMIT, (int)array_len(ARGS.blockOpen));
   }
-  ARGS.labelsPos[labelNum - 1] = ARGS.argi;
+  ARGS.blockOpen[ARGS.nbBlockOpen] = ARGS.argi;
+  ++ARGS.nbBlockOpen;
 }
 
 
@@ -102,15 +104,14 @@ void ParseArgs(int begin, int end)
   for (ARGS.argi = begin; ARGS.argi < end; ++ARGS.argi) {
     ARGS.cur = ARGS.argv[ARGS.argi];
     CheckHelp(0);
-    if (strcmp(ARGS.cur, "-op") == 0) { // opération
+    if (ARG_EQ("-op")) { // opération
       UseQuery(ParseOperationArgs(), true);
-    } else if (strchr("-?", ARGS.cur[0]) != NULL) { // option
+    } else if (ARG_EQ("@")) { // ouverture de bloc
+      ParseArgs_BlockOpen();
+    } else if (strchr("-?@", ARGS.cur[0]) != NULL) { // option
       ParseArgs_Option();
-    } else if (ARGS.cur[0] == '@') { // étiquette
-      ParseArgs_Label();
     } else { // nom de graphe
       UseQuery(ParseGraphArgs(), false);
     }
-    ARGS.lastInstrPos = ARGS.stack[0];
   }
 }

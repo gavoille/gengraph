@@ -536,7 +536,7 @@ HISTORIQUE
       Algorithmes :
       • Nouvelles options : [[``-extract``]], [[``-extract-all``]],
         [[``-print-prop``]], [[``-print-test``]], [[``-prop``]],
-        [[``-sort[-inv]``]], [[``-test``]], [[``-while``]].
+        [[``-sort[-inv]``]], [[``-test``]], ``-while``.
       • L'option [[``-filter``]] est modifiée pour utiliser et affecter
         la nouvelle pile, et reposer sur les options génériques
         [[``-test``]] et [[``-prop``]]. Elle ne permet plus d'afficher
@@ -573,8 +573,8 @@ HISTORIQUE
       • Nouvelles options : [[``-chrono``]], [[``-chrono-reset``]],
         [[``-discard``]], [[``-dup``]], [[``-dup-group``]],
         [[``-forget-ids``]], ``-gen[c]``, [[``-group``]],
-        [[``-group-n``]], [[``-id``]], [[``-n-times``]], [[``-pause``]],
-        [[``-print``]], [[``-quit``]], [[``-shift-ids``]],
+        [[``-group-n``]], [[``-id``]], ``-n-times``, [[``-pause``]],
+        [[``-print``]], ``-quit``, [[``-shift-ids``]],
         [[``-ungroup``]], [[``-xy none``]], [[``-xy-as-default``]].
       • Suppression de l'option ``-shift`` (rendue obsolète par ``-op
         union-d`` et ``-output-union-d``).
@@ -708,7 +708,7 @@ HISTORIQUE
       • Nouvelles options : [[``-xy mesh-x``]], [[``-xy mesh-y``]],
         [[``-xy tree``]].
 
-   v6.3, février 2025 :
+   v6.3, mars 2025 :
       • Nouveau graphe : ''sum-graph''.
       • Redéfinition des graphes : ''dart'', ''half-graph''.
       • Changements mineurs dans ''mikado'' et ''kneser''.
@@ -718,5 +718,9 @@ HISTORIQUE
         [[``-op diff``]], [[``-op inter``]].
       • Remplacement de ``-vsize`` par [[``-vsize deg``]]. Ajout des
         options [[``-vcolor none``]] et [[``-vsize none``]].
-      • Ajout du mode [[``-fast``]] et d'une variante pour
+      • Ajout d'une variante et du mode [[``-fast``]] pour
         ''line-graph''.
+      • Renommage de ``-while``, ``-n-times`` et ``-quit`` en
+        [[``@while``]], [[``@times``]] et [[@quit]].
+      • ``@while`` et ``@times`` s'associent à des ouvertures de blocs
+        plutôt qu'à des étiquettes.
