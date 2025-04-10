@@ -19,7 +19,6 @@ enum {
 
 
 typedef int (*fcmp_t)(void const* P, void const* Q);
-typedef int (*fcmp_int_t)(int const* P, int const* Q);
 
 /*
   Remarques sur la technique à utiliser :
@@ -53,30 +52,30 @@ inline int _dblcmp(double p, double q, int dfl)
 { return p < q ? -1 : p > q ? 1 : dfl; }
 #define dblcmp(p, q, ...) _dblcmp(p, q, (int[1]){ __VA_ARGS__ }[0])
 
-int fcmp_int(int const *P, int const *Q);
-int fcmp_int_inv(int const *P, int const *Q);
-int fcmp_double(double const *P, double const *Q);
-int fcmp_angle(double const *P, double const *Q);
+int fcmp_int(void const *P, void const *Q);
+int fcmp_int_inv(void const *P, void const *Q);
+int fcmp_double(void const *P, void const *Q);
+int fcmp_angle(void const *P, void const *Q);
 
-fcmp_int_t fcmp_tabint(int const *T);
-fcmp_int_t fcmp_tabinteq(int const *T);
-fcmp_int_t fcmp_tabdbl(double const *T);
+fcmp_t fcmp_tabint(int const *T);
+fcmp_t fcmp_tabinteq(int const *T);
+fcmp_t fcmp_tabdbl(double const *T);
 
-int fcmp_point(point const *P, point const *Q);
-int fcmp_profile(int *const *P, int *const *Q);
-int fcmp_stretch(triplet const *P, triplet const *Q);
-int fcmp_edge(edge const *e1, edge const *e2);
+int fcmp_point(void const *P, void const *Q);
+int fcmp_profile(void const *P, void const *Q);
+int fcmp_stretch(void const *P, void const *Q);
+int fcmp_edge(void const *P, void const *Q);
 
 void qsort2(void* T1, size_t w1, void* T2, size_t w2, size_t n, fcmp_t fcmp);
 
 bool SortIfNeeded(void * T, size_t n, size_t w, fcmp_t fcmp);
 
 // Appel de qsort, qsort2 et bsearch avec la bonne taille d'élément
-#define QSORT(T, n, f) qsort(T,n,sizeof(*(T)),(fcmp_t)(f))
-#define QSORT2(T1, T2, n, f) qsort2(T1,sizeof(*(T1)),T2,sizeof(*(T2)),n,(fcmp_t)(f))
-#define BSEARCH(v, T, n, f) bsearch(v,T,n,sizeof(*(T)),(fcmp_t)(f))
+#define QSORT(T, n, f) qsort(T,n,sizeof(*(T)),f)
+#define QSORT2(T1, T2, n, f) qsort2(T1,sizeof(*(T1)),T2,sizeof(*(T2)),n,f)
+#define BSEARCH(v, T, n, f) bsearch(v,T,n,sizeof(*(T)),f)
 
-#define SORT_IF_NEEDED(T, n, f) SortIfNeeded(T,n,sizeof(*(T)),(fcmp_t)(f))
+#define SORT_IF_NEEDED(T, n, f) SortIfNeeded(T,n,sizeof(*(T)),f)
 
 
 int GetIndexLinear(int u, int const* T, int n);

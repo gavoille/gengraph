@@ -121,21 +121,21 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X);
 void PrintDistribution(int const* Z, int n, int r, cstring message);
 
 rs_cluster_tables *rs_cluster(graph const* G, int k);
-int rs_cluster_length(int u, int v, rs_cluster_tables *X);
+int rs_cluster_length(int u, int v, void *X);
 
 rs_dcr_tables *rs_dcr(graph const* G, int k);
-int rs_dcr_length(int u, int v, rs_dcr_tables *X);
+int rs_dcr_length(int u, int v, void *X);
 
-int rs_agmnt_length(int u, int v, rs_dcr_tables *X);
+int rs_agmnt_length(int u, int v, void *X);
 
 rs_tzrplg_tables *rs_tzrplg(graph const* G, double t);
-int rs_tzrplg_length(int u, int v, rs_tzrplg_tables *X);
+int rs_tzrplg_length(int u, int v, void *X);
 
 rs_bc_tables *rs_bc(graph* G, int k);
-int rs_bc_length(int u, int v, rs_bc_tables *X);
+int rs_bc_length(int u, int v, void *X);
 
 rs_hdlbr_tables *rs_hdlbr(graph const* G, int k);
-int rs_hdlbr_length(int u, int v, rs_hdlbr_tables *X);
+int rs_hdlbr_length(int u, int v, void *X);
 
 int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp);
 

@@ -43,26 +43,36 @@ extern inline bool CallCurTest(query * Q);
 
 /* Fonctions pour désallouer les données */
 
-static void free_prop_and_sel(PropAndSel * data)
+static void free_sel(void * ptr)
 {
+  intsel_t * sel = ptr;
+  free_intsel(sel);
+}
+
+static void free_prop_and_sel(void * ptr)
+{
+  PropAndSel * data = ptr;
   free_intsel(data->sel);
   free(data);
 }
 
-static void free_one_graph(graph * * Gptr)
+static void free_one_graph(void * ptr)
 {
+  graph * * Gptr = ptr;
   free_graph(*Gptr);
   free(Gptr);
 }
 
-static void free_graph_group_ptr(graph_group * GG)
+static void free_graph_group_ptr(void * ptr)
 {
+  graph_group * GG = ptr;
   free_graph_group(*GG);
   free(GG);
 }
 
-static void free_tests(TestsArray * tArr)
+static void free_tests(void * ptr)
 {
+  TestsArray * tArr = ptr;
   for (int i = 0; i < tArr->nbTests; ++i) {
     if (tArr->tests[i].free_data != NULL) {
       tArr->tests[i].free_data(tArr->tests[i].data);
@@ -76,7 +86,7 @@ static void free_tests(TestsArray * tArr)
 #define ASSIGN_DATA(test, data_, free) \
   do { \
     (test)->data = data_; \
-    (test)->free_data = (void (* )(void * data))(free); \
+    (test)->free_data = free; \
   } while (false);
 
 static void PutTestConfig(TestConfig conf)
@@ -102,11 +112,11 @@ static void PutTestConfig(TestConfig conf)
     } break;
 
     case PARAMS_INTSEL:
-      ASSIGN_DATA(&test, new_intsel(NextArg("sélecteur")), &free_intsel);
+      ASSIGN_DATA(&test, new_intsel(NextArg("sélecteur")), &free_sel);
       break;
 
     case PARAMS_INTSEL_CONST:
-      ASSIGN_DATA(&test, new_intsel(conf.sel), &free_intsel);
+      ASSIGN_DATA(&test, new_intsel(conf.sel), &free_sel);
       break;
 
     case PARAMS_GRAPH: {
@@ -282,7 +292,7 @@ cmd_string GetTestName(qtest_t test)
 /* Essaie de générer une description sympathique du test donné en paramètre. */
 {
   cmd_string name;
-  if (test.free_data == (void (* )(void * data))&free_tests) {
+  if (test.free_data == &free_tests) {
     TestsArray * subTests = test.data;
     if (test.name[0] == '\0') { // pour les alias composés
       name = GetTestName(subTests->tests[0]);
@@ -291,7 +301,7 @@ cmd_string GetTestName(qtest_t test)
     } else {
       sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);
     }
-  } else if (test.free_data == (void (* )(void * data))&free_intsel) {
+  } else if (test.free_data == &free_sel) {
     fixed_str selDesc = IntSelDesc((intsel_t *)test.data);
     sprintf(name.s, "%s%s%s", test.name, selDesc.s[0] == '\0' ? "" : " ", selDesc.s);
   } else if (strcmp(test.name, "prop") == 0) {

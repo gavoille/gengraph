@@ -177,9 +177,12 @@ void free_rs_cluster_tables(rs_cluster_tables *X)
 }
 
 
-int fcmp_contigue(contigue const *P, contigue const *Q)
+int fcmp_contigue(void const *P, void const *Q)
 /* Compare les champs .v d'une structure "contigue" (pour AGMNT). */
-{ return intcmp(P->v, Q->v); }
+{
+  contigue const *p = P, *q = Q;
+  return intcmp(p->v, q->v);
+}
 
 
 void free_rs_dcr_tables(rs_dcr_tables *X)
@@ -1154,7 +1157,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
 }
 
 
-int rs_cluster_length(int u, int v, rs_cluster_tables *X)
+int rs_cluster_length(int u, int v, void *tables)
 /*
   Renvoie le nombre de sauts du routage selon les tables générées par
   rs_cluster() pour router un message de u à v, ou bien -1 si la route
@@ -1175,6 +1178,8 @@ int rs_cluster_length(int u, int v, rs_cluster_tables *X)
   grande proba dans les RPLG.
 */
 {
+  rs_cluster_tables *X=tables;
+
   if(u<0){
     if(X==NULL) return 1;
     if(X->B==NULL) return 1;
@@ -1936,7 +1941,7 @@ static int rs_dcr_length_rec(int u, int v, int w, int a, rs_dcr_tables *X)
   return 1 + rs_dcr_length_rec(u,v,w,a,X);
 }
 
-int rs_dcr_length(int u, int v, rs_dcr_tables *X)
+int rs_dcr_length(int u, int v, void *tables)
 /*
   Renvoie le nombre de sauts du routage selon les tables générées par
   rs_dcr() pour router un message de u à v, ou bien -1 si la route n'a
@@ -1946,6 +1951,8 @@ int rs_dcr_length(int u, int v, rs_dcr_tables *X)
   où la gestion d'un en-tête est nécessaire.
 */
 {
+  rs_dcr_tables *X=tables;
+
   if(u<0){
     if(X==NULL) return 1;
     if(X->B==NULL) return 1;
@@ -2043,7 +2050,7 @@ static int rs_agmnt_length_rec(int u, int v, int s, int w, rs_dcr_tables *X)
 }
 
 
-int rs_agmnt_length(int u, int v, rs_dcr_tables *X)
+int rs_agmnt_length(int u, int v, void *tables)
 /*
   Renvoie le nombre de sauts du routage selon les tables générées par
   rs_dcr() pour AGMNT pour router un message de u à v, ou bien -1 si
@@ -2053,6 +2060,8 @@ int rs_agmnt_length(int u, int v, rs_dcr_tables *X)
   fonction recursive où la gestion d'un en-tête est nécessaire.
 */
 {
+  rs_dcr_tables *X=tables;
+
   if(u<0){
     if(rs_dcr_length(-1,0,X)==1) return 1;
     if(X->CONT==NULL) return 1;
@@ -2240,7 +2249,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
 }
 
 
-int rs_tzrplg_length(int u, int v, rs_tzrplg_tables *X)
+int rs_tzrplg_length(int u, int v, void *tables)
 /*
   Renvoie le nombre de sauts du routage selon les tables générées par
   rs_tzrplg() pour router un message de u à v, ou bien -1 si la route
@@ -2250,6 +2259,8 @@ int rs_tzrplg_length(int u, int v, rs_tzrplg_tables *X)
   d'erreur).
 */
 {
+  rs_tzrplg_tables *X=tables;
+
   if(u<0){
     if(X==NULL) return 1;
     if(X->B==NULL) return 1;
@@ -2500,7 +2511,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
 }
 
 
-int rs_bc_length(int u, int v, rs_bc_tables *X)
+int rs_bc_length(int u, int v, void *tables)
 /*
   Renvoie le nombre de sauts du routage selon les tables générées par
   rs_bc() pour router un message de u à v, ou bien -1 si la route n'a
@@ -2512,6 +2523,8 @@ int rs_bc_length(int u, int v, rs_bc_tables *X)
   pas-à-pas plutôt que de router dans l'arbre.
 */
 {
+  rs_bc_tables *X=tables;
+
   if(u<0){
     if(X==NULL) return 1;
     if(X->L==NULL) return 1;
@@ -2810,8 +2823,10 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
   return FAIL_ROUTING;
 }
 
-int rs_hdlbr_length(int u, int v, rs_hdlbr_tables *X)
+int rs_hdlbr_length(int u, int v, void *tables)
 {
+  rs_hdlbr_tables *X=tables;
+
   if(u<0){
     if(X==NULL) return 1;
     if(X->B==NULL) return 1;

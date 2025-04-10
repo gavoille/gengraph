@@ -9,18 +9,21 @@ extern inline int _intcmp(int p, int q, int dfl);
 extern inline int _dblcmp(double p, double q, int dfl);
 
 
-int fcmp_int(int const *P, int const *Q)
-{ return intcmp(*P, *Q); }
+int fcmp_int(void const *P, void const *Q)
+{ return intcmp(*(int const *)P, *(int const *)Q); }
 
-int fcmp_int_inv(int const *P, int const *Q)
-{ return intcmp(*Q, *P); }
+int fcmp_int_inv(void const *P, void const *Q)
+{ return intcmp(*(int const *)Q, *(int const *)P); }
 
-int fcmp_double(double const *P, double const *Q)
-{ return dblcmp(*P, *Q); }
+int fcmp_double(void const *P, void const *Q)
+{ return dblcmp(*(double const *)P, *(double const *)Q); }
 
-int fcmp_angle(double const *P, double const *Q)
+int fcmp_angle(void const *P, void const *Q)
 /* Compare deux angles <XP,YP> et <XQ,YQ> pour qsort2(). */
-{ return dblcmp(angle(P[0], P[1]), angle(Q[0], Q[1])); }
+{
+  double const *p = P, *q = Q;
+  return dblcmp(angle(p[0], p[1]), angle(q[0], q[1]));
+}
 
 
 static union {
@@ -28,26 +31,35 @@ static union {
   double const * d;
 } fcmp_T; // tableau global pour les comparaisons
 
-static int fcmp_tabint_internal(int const *P, int const *Q)
+static int fcmp_tabint_internal(void const *P, void const *Q)
 /*
   Compare T[*P] avec T[*Q] (avec T = fcmp_T.i).
   Les valeurs du tableau initial à trier (*P et *Q) doivent
   être des indices dans T, donc dans [0,|T|[.
 */
-{ return intcmp(fcmp_T.i[*P], fcmp_T.i[*Q]); }
+{
+  int const *p = P, *q = Q;
+  return intcmp(fcmp_T.i[*p], fcmp_T.i[*q]);
+}
 
-static int fcmp_tabinteq_internal(int const *P, int const *Q)
+static int fcmp_tabinteq_internal(void const *P, void const *Q)
 /*
   Comme fcmp_tabint(P,Q) mais rajoute un tri selon les indices
   *P et *Q en cas d'égalité.
 */
-{ return intcmp(fcmp_T.i[*P], fcmp_T.i[*Q], intcmp(*P, *Q)); }
+{
+  int const *p = P, *q = Q;
+  return intcmp(fcmp_T.i[*p], fcmp_T.i[*q], intcmp(*p, *q));
+}
 
-static int fcmp_tabdbl_internal(int const *P, int const *Q)
+static int fcmp_tabdbl_internal(void const *P, void const *Q)
 /* Comme fcmp_tabint_internal mais sur un tableau de doubles. */
-{ return dblcmp(fcmp_T.d[*P], fcmp_T.d[*Q]); }
+{
+  int const *p = P, *q = Q;
+  return dblcmp(fcmp_T.d[*p], fcmp_T.d[*q]);
+}
 
-fcmp_int_t fcmp_tabint(int const *T)
+fcmp_t fcmp_tabint(int const *T)
 /*
   Fournit la fonction pour trier un tableau d'indices sur un tableau d'entiers.
   Le tableau est enregistré dans une simple variable statique, par conséquent
@@ -58,30 +70,34 @@ fcmp_int_t fcmp_tabint(int const *T)
   return fcmp_tabint_internal;
 }
 
-fcmp_int_t fcmp_tabinteq(int const *T)
+fcmp_t fcmp_tabinteq(int const *T)
 {
   fcmp_T.i = T;
   return fcmp_tabinteq_internal;
 }
 
-fcmp_int_t fcmp_tabdbl(double const *T)
+fcmp_t fcmp_tabdbl(double const *T)
 {
   fcmp_T.d = T;
   return fcmp_tabdbl_internal;
 }
 
 
-int fcmp_point(point const *P, point const *Q)
+int fcmp_point(void const *P, void const *Q)
 /* Compare deux points (paire de deux flottants) selon x, puis selon y en cas d'égalité. */
-{ return dblcmp(P->x, Q->x, dblcmp(P->y, Q->y)); }
+{
+  point const *p = P, *q = Q;
+  return dblcmp(p->x, q->x, dblcmp(p->y, q->y));
+}
 
-int fcmp_profile(int *const *P, int *const *Q)
+int fcmp_profile(void const *P, void const *Q)
 /*
   Compare deux profils. Les profils de plus grande longueur sont classés
   avant les plus courts, ceux-ci étant plus discriminants.
 */
 {
-  int *A=*P, *B=*Q;
+  int *const *p=P, *const *q=Q;
+  int *A=*p, *B=*q;
 
   if(*A>*B) return -1; // si longueur(A)>longueur(B), alors A<B
   if(*A<*B) return 1; // si longueur(A)<longueur(B), alors A>B
@@ -97,16 +113,22 @@ int fcmp_profile(int *const *P, int *const *Q)
   return 0;
 }
 
-int fcmp_stretch(triplet const *P, triplet const *Q)
+int fcmp_stretch(void const *P, void const *Q)
 /*
   Compare les ratios P.x/P.y et Q.x/Q.y, dans le cas de ratios
   irréductibles. Sert pour routing_test().
 */
-{ return intcmp(P->x * Q->y, P->y * Q->x); }
+{
+  triplet const *p = P, *q = Q;
+  return intcmp(p->x * q->y, p->y * q->x);
+}
 
-int fcmp_edge(edge const *e1, edge const *e2)
+int fcmp_edge(void const *P, void const *Q)
 /* Compare les poids de deux arêtes. */
-{ return dblcmp(e1->w, e2->w); }
+{
+  edge const *e1 = P, *e2 = Q;
+  return dblcmp(e1->w, e2->w);
+}
 
 
 void qsort2(void* T1, size_t w1, void* T2, size_t w2, size_t n, fcmp_t fcmp)

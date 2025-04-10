@@ -15,6 +15,63 @@ view_settings VIEW = { .vSize = 1., .dot = { .eLen = 1., .filter = "neato" } };
 out_info OUT = {};
 
 
+static void GuessFormat(cstring filename)
+/*
+  Enregistre dans FORMAT.format et éventuellement VIEW.dot.format le format
+  correspondant au nom de fichier donné, si le format défini est « auto ».
+*/
+{
+  if (FORMAT.format == GG_F_AUTO) {
+    cstring lastDot = strrchr(filename, '.');
+    if (lastDot == NULL) {
+      FORMAT.format = GG_F_SIMPLE;
+    } else {
+      char ext[strlen(lastDot)];
+      strcpy(ext, lastDot + 1);
+      for (char * c = ext; *c != '\0'; ++c) *c = tolower(*c);
+      if (strcmp(ext, "txt") == 0 || strcmp(ext, "edges") == 0 || strcmp(ext, "gg") == 0) {
+        FORMAT.format = GG_F_SIMPLE;
+      } else if (strcmp(ext, "list") == 0) {
+        FORMAT.format = GG_F_LIST;
+      } else if (strcmp(ext, "mat") == 0) {
+        FORMAT.format = GG_F_MATRIX;
+      } else if (strcmp(ext, "smat") == 0) {
+        FORMAT.format = GG_F_SMATRIX;
+      } else if (strcmp(ext, "pos") == 0 || strcmp(ext, "xy") == 0) {
+        FORMAT.format = GG_F_XY;
+      } else if (strcmp(ext, "html") == 0 || strcmp(ext, "htm") == 0) {
+        FORMAT.format = GG_F_HTML;
+      } else if (strcmp(ext, "tex") == 0) {
+        FORMAT.format = GG_F_TIKZ;
+      } else {
+        FORMAT.format = GG_F_DOT;
+        VIEW.dot.format = strcmp(ext, "dot") == 0 || strcmp(ext, "gv") == 0 ? NULL : lastDot + 1;
+      }
+    }
+  }
+}
+
+
+static void OutputWrapper(cstring filename, void (* outFunc)(FILE * file, void * arg), void * arg)
+/*
+  Lance la fonction outFunc() (paramètre) en ouvrant le fichier de chemin filename
+  dans FORMAT.file (« - » pour la sortie standard).
+*/
+{
+  int prevFormat = FORMAT.format;
+  GuessFormat(filename);
+  FILE * file = strcmp(filename, "-") == 0 ? stdout : fopen(filename, "wb");
+  if (file == NULL) {
+    FatalError(GGERR_CANNOT_WRITE_TO_FILE, filename);
+  }
+  outFunc(file, arg);
+  if (file != stdout && (FORMAT.format != GG_F_DOT || VIEW.dot.format == NULL)) {
+    fclose(file); // dans le cas de -format dot-<type>, le fichier n'est pas fermé ici
+  }
+  FORMAT.format = prevFormat;
+}
+
+
 static void InitQueryLabeling(query * Q, int level)
 /*
   Initialise le champ Q->label de la requête et de ses sous-requêtes (qui
@@ -34,12 +91,14 @@ static void InitQueryLabeling(query * Q, int level)
 }
 
 
-static void OutputQuery(FILE * file, query * Q)
+static void Output_Callback(FILE * file, void * Qptr)
 /*
   Effectue l'écriture du graphe de Q dans le fichier file, en appelant les
   bonnes fonctions, avec les bons arguments.
 */
 {
+  query * Q = Qptr;
+
   InitQueryLabeling(Q, 1);
 
   QueryInit(Q);
@@ -123,69 +182,14 @@ static void OutputQuery(FILE * file, query * Q)
 }
 
 
-static void GuessFormat(cstring filename)
-/*
-  Enregistre dans FORMAT.format et éventuellement VIEW.dot.format le format
-  correspondant au nom de fichier donné, si le format défini est « auto ».
-*/
-{
-  if (FORMAT.format == GG_F_AUTO) {
-    cstring lastDot = strrchr(filename, '.');
-    if (lastDot == NULL) {
-      FORMAT.format = GG_F_SIMPLE;
-    } else {
-      char ext[strlen(lastDot)];
-      strcpy(ext, lastDot + 1);
-      for (char * c = ext; *c != '\0'; ++c) *c = tolower(*c);
-      if (strcmp(ext, "txt") == 0 || strcmp(ext, "edges") == 0 || strcmp(ext, "gg") == 0) {
-        FORMAT.format = GG_F_SIMPLE;
-      } else if (strcmp(ext, "list") == 0) {
-        FORMAT.format = GG_F_LIST;
-      } else if (strcmp(ext, "mat") == 0) {
-        FORMAT.format = GG_F_MATRIX;
-      } else if (strcmp(ext, "smat") == 0) {
-        FORMAT.format = GG_F_SMATRIX;
-      } else if (strcmp(ext, "pos") == 0 || strcmp(ext, "xy") == 0) {
-        FORMAT.format = GG_F_XY;
-      } else if (strcmp(ext, "html") == 0 || strcmp(ext, "htm") == 0) {
-        FORMAT.format = GG_F_HTML;
-      } else if (strcmp(ext, "tex") == 0) {
-        FORMAT.format = GG_F_TIKZ;
-      } else {
-        FORMAT.format = GG_F_DOT;
-        VIEW.dot.format = strcmp(ext, "dot") == 0 || strcmp(ext, "gv") == 0 ? NULL : lastDot + 1;
-      }
-    }
-  }
-}
-
-
-static void OutputWrapper(cstring filename, void (* outFunc)(FILE * file, void * arg), void * arg)
-/*
-  Lance la fonction outFunc() (paramètre) en ouvrant le fichier de chemin filename
-  dans FORMAT.file (« - » pour la sortie standard).
-*/
-{
-  int prevFormat = FORMAT.format;
-  GuessFormat(filename);
-  FILE * file = strcmp(filename, "-") == 0 ? stdout : fopen(filename, "wb");
-  if (file == NULL) {
-    FatalError(GGERR_CANNOT_WRITE_TO_FILE, filename);
-  }
-  outFunc(file, arg);
-  if (file != stdout && (FORMAT.format != GG_F_DOT || VIEW.dot.format == NULL)) {
-    fclose(file); // dans le cas de -format dot-<type>, le fichier n'est pas fermé ici
-  }
-  FORMAT.format = prevFormat;
-}
-
-static void OutputGroup_Callback(FILE * file, query_group_t * QG)
+static void OutputGroup_Callback(FILE * file, void * QGptr)
 /*
   Affiche les graphes du groupe QG, avec leurs identifiants. Les
   identifiants non définis sont remplacés par le premier identifiant
   libre dans le groupe.
 */
 {
+  query_group_t * QG = QGptr;
   if (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML || FORMAT.format == GG_F_TIKZ) {
     FatalError(GGERR_INVALID_FORMAT_FOR_OPTION, "-output-group");
   }
@@ -207,15 +211,16 @@ static void OutputGroup_Callback(FILE * file, query_group_t * QG)
       ++id;
     }
     fprintf(file, "[%d] ", Q->id);
-    OutputQuery(file, Q);
+    Output_Callback(file, Q);
   }
   if (QG->n <= 0) {
     fprintf(file, "\n");
   }
 }
 
+
 void Output(cstring filename, query * Q)
-{ OutputWrapper(filename, (void (* )(FILE *, void *))&OutputQuery, Q); }
+{ OutputWrapper(filename, &Output_Callback, Q); }
 
 void OutputGroup(cstring filename, query_group_t QG)
-{ OutputWrapper(filename, (void (* )(FILE *, void *))&OutputGroup_Callback, &QG); }
+{ OutputWrapper(filename, &OutputGroup_Callback, &QG); }

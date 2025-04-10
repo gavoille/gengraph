@@ -29,6 +29,6 @@ int main(int argc, char * argv[])
   #endif
 #endif
 #ifdef __clang__
-  if (cflags) printf("-Wcast-function-type -Wno-cast-function-type-strict -Wno-unknown-warning-option\n");
+  if (cflags) printf("-Wcast-function-type -Wno-unknown-warning-option\n");
 #endif
 }

@@ -420,7 +420,7 @@ void Check(query* Q)
 
     // construit, teste, puis libère les tables
     rs_cluster_tables *RT=rs_cluster(Q->G,k); // construit
-    routing_test(Q->G,RT,(rt_length)rs_cluster_length,-1,NULL); // teste
+    routing_test(Q->G,RT,rs_cluster_length,-1,NULL); // teste
     free_rs_cluster_tables(RT); // libère
   }break;
 
@@ -441,7 +441,7 @@ void Check(query* Q)
 
     // construit, teste, puis libère les tables
     rs_dcr_tables *RT=rs_dcr(Q->G,k);
-    routing_test(Q->G,RT,(rt_length)rs_dcr_length,-1,RT->dist);
+    routing_test(Q->G,RT,rs_dcr_length,-1,RT->dist);
     free_rs_dcr_tables(RT);
   }break;
 
@@ -462,7 +462,7 @@ void Check(query* Q)
 
     // construit, teste, puis libère les tables
     rs_dcr_tables *RT=rs_dcr(Q->G,k);
-    routing_test(Q->G,RT,(rt_length)rs_agmnt_length,-1,RT->dist);
+    routing_test(Q->G,RT,rs_agmnt_length,-1,RT->dist);
     free_rs_dcr_tables(RT);
   }break;
 
@@ -481,7 +481,7 @@ void Check(query* Q)
 
     // construit, teste, puis libère les tables
     rs_tzrplg_tables *RT=rs_tzrplg(Q->G,t);
-    routing_test(Q->G,RT,(rt_length)rs_tzrplg_length,-1,NULL); // routage
+    routing_test(Q->G,RT,rs_tzrplg_length,-1,NULL); // routage
     free_rs_tzrplg_tables(RT); // libère les tables
   }break;
 
@@ -499,7 +499,7 @@ void Check(query* Q)
 
     // construit, teste, puis libère les tables
     rs_bc_tables *RT=rs_bc(Q->G,k); // construit
-    routing_test(Q->G,RT,(rt_length)rs_bc_length,-1,RT->dist); // teste
+    routing_test(Q->G,RT,rs_bc_length,-1,RT->dist); // teste
     free_rs_bc_tables(RT); // libère les tables
   }break;
 
@@ -519,7 +519,7 @@ void Check(query* Q)
 
     // construit, teste, puis libère les tables
     rs_hdlbr_tables *RT=rs_hdlbr(Q->G,k);
-    routing_test(Q->G,RT,(rt_length)rs_hdlbr_length,-1,NULL); // routage
+    routing_test(Q->G,RT,rs_hdlbr_length,-1,NULL); // routage
     free_rs_hdlbr_tables(RT); // libère les tables
   }break;
 
