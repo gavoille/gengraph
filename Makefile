@@ -67,7 +67,7 @@ doc-pdf: $(BUILD)/gengraph.pdf
 clean:
 	echo 'Removing directory $(BUILD)/...'
 	$(RM) -r $(BUILD)
-	cd lib/pcg-random/src; $(MAKE) -$(MAKEFLAGS) -s clean; cd ../../..
+	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) clean; cd ../../..
 
 test: $(TESTEXE)
 
@@ -88,7 +88,7 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."
-	cd lib/pcg-random/src; $(MAKE) -$(MAKEFLAGS) -s; cd ../../..
+	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS); cd ../../..
 	cp lib/pcg-random/src/libpcg_random.a $(BUILD)/lib/
 $(BUILD)/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | $(BUILD)/lib/
 	echo "Compiling HandyMacros..."
