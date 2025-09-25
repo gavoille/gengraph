@@ -897,8 +897,7 @@ OPTIONS
       de commande par des accolades (chacune doit être entourée
       d'espaces). Ils peuvent également être générés par un groupe de
       graphes qui se reconnaît par le symbole ``+`` à sa fin, par
-      exemple ''load+''. Il y a aussi l'option plus archaïque
-      [[``-group``]].
+      exemple ''load+''.
 
       Concrètement, les groupes sont délimités par des séparateurs au
       sein de la pile. En l'absence de séparateur, la pile entière
@@ -912,7 +911,6 @@ OPTIONS
       supprimé, et le groupe précédent se trouve alors au sommet de la
       pile.
 
-....  ``-group``
 ....  ``{``
 
          Place un séparateur au sommet de la pile, créant un groupe de
@@ -925,22 +923,26 @@ OPTIONS
          Il est conseillé de placer cette accolade fermante avant
          l'instruction qui consomme le groupe.
 
-....  ``-group-n <n>``
+....  ``{before <n>``
 
-         Groupe les ``n`` graphes au sommet de la pile. Ils doivent tous
-         être préalablement dans le même groupe.
+         Crée un nouveau groupe commencé par les ``n`` graphes au sommet
+         de la pile. Ils doivent tous être préalablement dans le même
+         groupe.
 
 ....  ``-ungroup``
+....  ``}ungroup``
 
          Supprime le dernier séparateur, de sorte à concaténer le
          dernier et l'avant-dernier groupe. S'il n'y a qu'un seul
          groupe, cette option est simplement sans effet.
 
+         ``}ungroup`` est équivalent à ``[[}]] -ungroup``.
+
 ....  ``-forget-ids``
 
-         Supprime les identifiants de tous les graphes de la pile, de
-         sorte qu'ils soient regénérés à partir de zéro lors d'un
-         affichage de groupe ([[``-output-group``]]).
+         Supprime les identifiants de tous les graphes du groupe au
+         sommet de la pile, de sorte qu'ils soient regénérés à partir de
+         zéro lors d'un affichage de groupe ([[``-output-group``]]).
 
 ....  ``-shift-ids <s>``
 

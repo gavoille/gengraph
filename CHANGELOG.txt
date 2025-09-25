@@ -572,10 +572,10 @@ HISTORIQUE
       Options diverses :
       • Nouvelles options : [[``-chrono``]], [[``-chrono-reset``]],
         [[``-discard``]], [[``-dup``]], [[``-dup-group``]],
-        [[``-forget-ids``]], ``-gen[c]``, [[``-group``]],
-        [[``-group-n``]], [[``-id``]], ``-n-times``, [[``-pause``]],
-        [[``-print``]], ``-quit``, [[``-shift-ids``]],
-        [[``-ungroup``]], [[``-xy none``]], [[``-xy-as-default``]].
+        [[``-forget-ids``]], ``-gen[c]``, ``-group``, ``-group-n``,
+        [[``-id``]], ``-n-times``, [[``-pause``]], [[``-print``]],
+        ``-quit``, [[``-shift-ids``]], [[``-ungroup``]], [[``-xy
+        none``]], [[``-xy-as-default``]].
       • Suppression de l'option ``-shift`` (rendue obsolète par ``-op
         union-d`` et ``-output-union-d``).
       • Les options ``[[-xy]] vsize/grid/zero`` sont maintenant des
@@ -726,5 +726,6 @@ HISTORIQUE
         plutôt qu'à des étiquettes.
 
    v6.4, septembre 2025 :
-      • Ajout de la possibilité de délimiter les groupes avec [[``{``]]
-        et [[``}``]].
+      • Les groupes sont maintenant créés avec [[``{``]] et [[``}``]]
+        qui remplacent l'option ``-group``. L'option ``-group-n`` est
+        remplacée par [[``{before``]].

@@ -209,25 +209,28 @@ bool ParseStackOptions(void)
 }
 
 
+void CloseGroup(void)
+{
+  if (ARGS.nbOpenGroups <= 0) {
+    Warning(GGWARN_ORPHANED_GROUP_CLOSING, ARGS.argi);
+  } else {
+    --ARGS.nbOpenGroups;
+  }
+}
+
 bool ParseGroupOptions(void)
 /* Options affectant le groupe de graphes au sommet de la pile. */
 {
-  if (ARG_IN("-group", "{")) {
+  if (ARG_EQ("{")) {
     ++QSTACK.grpCur;
     if (QSTACK.grpCur >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
     }
     QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur + 1;
-    if (ARGS.caseI == 1) { // cas d'une accolade sur la ligne de commande
-      ++ARGS.nbOpenGroups;
-    }
+    ++ARGS.nbOpenGroups;
   } else if (ARG_EQ("}")) {
-    if (ARGS.nbOpenGroups <= 0) {
-      Warning(GGWARN_ORPHANED_GROUP_CLOSING, ARGS.argi);
-    } else {
-      --ARGS.nbOpenGroups;
-    }
-  } else if (ARG_EQ("-group-n")) {
+    CloseGroup();
+  } else if (ARG_EQ("{before")) {
     if (QSTACK.grpCur + 1 >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
     }
@@ -238,7 +241,11 @@ bool ParseGroupOptions(void)
     }
     ++QSTACK.grpCur;
     QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur - n + 1;
-  } else if (ARG_EQ("-ungroup")) {
+    ++ARGS.nbOpenGroups;
+  } else if (ARG_IN("}ungroup", "-ungroup")) {
+    if (ARGS.caseI == 0) { // cas de }ungroup
+      CloseGroup();
+    }
     if (QSTACK.grpCur > 0) {
       --QSTACK.grpCur;
     }
