@@ -190,6 +190,10 @@ void Warning(int warnCode, ...)
       "Les fichiers seront cherchés dans « %s ».",
     [GGWARN_CHANGELOG_NOT_FOUND] =
       "impossible d'ouvrir l'historique, il est conseillé de réinstaller l'application.",
+    [GGWARN_ORPHANED_GROUP_CLOSING] =
+      "fermeture de groupe sans ouverture préalable (argument n° %d).",
+    [GGWARN_MISSING_GROUP_CLOSING] =
+      "%d groupe(s) n'ont pas été fermés sur la ligne de commande.",
   };
   Clih_updateWinSize(STDERR_FILENO);
   Clih_ParserBuf buf;

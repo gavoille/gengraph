@@ -108,7 +108,7 @@ void ParseArgs(int begin, int end)
       UseQuery(ParseOperationArgs(), true);
     } else if (ARG_EQ("@")) { // ouverture de bloc
       ParseArgs_BlockOpen();
-    } else if (strchr("-?@", ARGS.cur[0]) != NULL) { // option
+    } else if (strchr("-?@{}", ARGS.cur[0]) != NULL) { // option
       ParseArgs_Option();
     } else { // nom de graphe
       UseQuery(ParseGraphArgs(), false);

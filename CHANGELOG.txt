@@ -721,6 +721,10 @@ HISTORIQUE
       • Ajout d'une variante et du mode [[``-fast``]] pour
         ''line-graph''.
       • Renommage de ``-while``, ``-n-times`` et ``-quit`` en
-        [[``@while``]], [[``@times``]] et [[@quit]].
+        [[``@while``]], [[``@times``]] et [[``@quit``]].
       • ``@while`` et ``@times`` s'associent à des ouvertures de blocs
         plutôt qu'à des étiquettes.
+
+   v6.4, septembre 2025 :
+      • Ajout de la possibilité de délimiter les groupes avec [[``{``]]
+        et [[``}``]].

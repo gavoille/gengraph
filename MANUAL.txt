@@ -1,4 +1,4 @@
-GenGraph v6.3 (mars 2025) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.4 (septembre 2025) – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 
@@ -78,7 +78,7 @@ DESCRIPTION
       Ex : gengraph ''mesh'' 7 3 -op not
            gengraph ''mesh'' 50 50 [[-op del-e]] .5 -op maincc [[-fast]] -visu
            gengraph ''random'' 20 .1 [[-op line-graph]]
-           gengraph ''star'' 10 [[-group]] @ ''path'' 3 [[@times]] 5 [[-op union-s]] 1 1 1 1 1 . [[-check iso]]
+           gengraph ''star'' 10 [[{]] @ ''path'' 3 [[@times]] 5 [[}]] [[-op union-s]] 1 1 1 1 1 . [[-check iso]]
 
       Certains algorithmes produisent un résultat au format Dimacs CNF
       compatible avec des solveurs SAT comme Glucose et MiniSat :
@@ -893,13 +893,18 @@ OPTIONS
    GROUPES DE REQUÊTES
 
       La pile de requêtes peut être divisée en plusieurs groupes de
-      requêtes. Concrètement, ces groupes sont délimités par des
-      séparateurs au sein de la pile, placés soit par une option comme
-      [[``-group``]] soit par un groupe de graphes comme ''load+''. En
-      l'absence de séparateur, la pile entière constitue un groupe. Les
-      séparateurs sont automatiquement supprimés lorsqu'un graphe du
-      groupe précédent est consommé, avant quoi un groupe de taille 0
-      peut subsister au sommet de la pile.
+      requêtes. Les groupes sont principalement délimités sur la ligne
+      de commande par des accolades (chacune doit être entourée
+      d'espaces). Ils peuvent également être générés par un groupe de
+      graphes qui se reconnaît par le symbole ``+`` à sa fin, par
+      exemple ''load+''. Il y a aussi l'option plus archaïque
+      [[``-group``]].
+
+      Concrètement, les groupes sont délimités par des séparateurs au
+      sein de la pile. En l'absence de séparateur, la pile entière
+      constitue un groupe. Les séparateurs sont automatiquement
+      supprimés lorsqu'un graphe du groupe précédent est consommé, avant
+      quoi un groupe de taille 0 peut subsister au sommet de la pile.
 
       Les options de cette section agissent sur le groupe au sommet de
       la pile (les options des autres sections ignorent les groupes). Si
@@ -908,9 +913,17 @@ OPTIONS
       pile.
 
 ....  ``-group``
+....  ``{``
 
          Place un séparateur au sommet de la pile, créant un groupe de
          taille nulle.
+
+....  ``}``
+
+         Ferme un groupe précédemment ouvert par [[``{``]]. En fait, le
+         seul effet est d'éviter un avertissement à la fin du programme.
+         Il est conseillé de placer cette accolade fermante avant
+         l'instruction qui consomme le groupe.
 
 ....  ``-group-n <n>``
 
@@ -2105,7 +2118,7 @@ OPTIONS
             vérifier si G contient l'un des 4 mineurs suivants :
 
             !!! gengraph ''clique'' 5 ''wagner'' ''prism'' 5 \
-                  [[-group]] ''hajos'' ''cycle'' 3 [[-op union]] \
+                  [[{]] ''hajos'' ''cycle'' 3 [[}]] [[-op union]] \
                   ''load'' G [[-test is-minor]] [[-filter]]
 
 ....     ``-prop hyper``

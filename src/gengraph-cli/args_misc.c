@@ -212,12 +212,21 @@ bool ParseStackOptions(void)
 bool ParseGroupOptions(void)
 /* Options affectant le groupe de graphes au sommet de la pile. */
 {
-  if (ARG_EQ("-group")) {
+  if (ARG_IN("-group", "{")) {
     ++QSTACK.grpCur;
     if (QSTACK.grpCur >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
     }
     QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur + 1;
+    if (ARGS.caseI == 1) { // cas d'une accolade sur la ligne de commande
+      ++ARGS.nbOpenGroups;
+    }
+  } else if (ARG_EQ("}")) {
+    if (ARGS.nbOpenGroups <= 0) {
+      Warning(GGWARN_ORPHANED_GROUP_CLOSING, ARGS.argi);
+    } else {
+      --ARGS.nbOpenGroups;
+    }
   } else if (ARG_EQ("-group-n")) {
     if (QSTACK.grpCur + 1 >= Q_STACK_LEN) {
       FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);

@@ -21,6 +21,7 @@ typedef struct {
   int stackLen, stack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
 
   int nbBlockOpen, blockOpen[32]; // positions des ouvertures de blocs dans argv
+  int nbOpenGroups; // nombre de groupes ouverts
 } args_data;
 
 extern args_data ARGS;

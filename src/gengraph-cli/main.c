@@ -54,6 +54,10 @@ int main(int argc, cstring argv[])
 
   ParseArgs(1, ARGS.argc); // tout se passe >>ici<<
 
+  if (ARGS.nbOpenGroups > 0) {
+    Warning(GGWARN_MISSING_GROUP_CLOSING, ARGS.nbOpenGroups);
+  }
+
   // on affiche sur la sortie standard ce qui reste, et on le désalloue
   if (QSTACK.cur == 1) {
     // Graphe seul
