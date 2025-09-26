@@ -4,6 +4,7 @@
 
 // Dans common.h
 extern inline void PopQStackGroup(void);
+extern inline void PopQStackEmptyNonGroup(void);
 
 
 cmd_string GetInvocationCmd(void)

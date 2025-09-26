@@ -34,7 +34,7 @@ void Error(int errorCode, ...)
     [GGERR_INVALID_PARAMETER] =
       "paramètre incorrect.",
     [GGERR_INVALID_INTSEL_COMP] =
-      "composant n° %d « ``%s`` » invalide dans le sélecteur d'entiers.",
+      "composant n° %d « ``%s`` » invalide dans le sélecteur d'entiers.",
     [GGERR_INVALID_PROBA] =
       "commande ``%s`` : la probabilité devrait être dans l'intervalle [0, 1].",
     [GGERR_INVALID_POLYGON_SIDES] =
@@ -68,13 +68,13 @@ void Error(int errorCode, ...)
     [GGERR_NEGATIVE_ID] =
       "les identifiants doivent être des entiers positifs (``%d`` fourni).",
     [GGERR_NO_MATCHING_QUERY] =
-      "aucune requête ne correspond, pour la commande ``%s`` (paramètre n° %d) et le test ``%s``.",
+      "aucune requête ne correspond, pour la commande ``%s`` (argument n° %d) et le test ``%s``.",
 
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",
     [GGERR_QUERY_STACK_FULL] =
       "cette version de l'application ne prend pas en charge l'empilement de plus de %d requêtes de graphes ou groupes "
-      "(dépassement avec le paramètre n° %d « ``%s`` »).",
+      "(dépassement avec l'argument n° %d « ``%s`` »).",
     [GGERR_ARITHMETIC_OVERFLOW] =
       "dépassement arithmétique.",
     [GGERR_INVALID_FUNCTION_CODE] =
@@ -99,6 +99,13 @@ void Error(int errorCode, ...)
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =
       "graphe vide ou DFS/BFS à partir d'un sommet non valide.",
 
+    [GGERR_NEEDS_OPEN_GROUP] =
+      "la commande ``%s`` (argument n° %d) requiert un groupe encore ouvert.",
+    [GGERR_REMOVE_OPEN_GROUP] =
+      "suppression d'un groupe encore ouvert.",
+    [GGERR_REQUIRES_CLOSED_GROUP] =
+      "``%s`` (argument n° %d) requiert un groupe fermé.",
+
     [GGERR_CANNOT_ACCESS_FILE] =
       "ouverture du fichier « %s » impossible.",
     [GGERR_CANNOT_WRITE_TO_FILE] =
@@ -113,8 +120,8 @@ void Error(int errorCode, ...)
       "graphe(s) non trouvé(s).",
     [GGERR_NON_ASCII_PRINTABLE_DATA] =
       "la description contient un caractère non ASCII ou non imprimable à la position %ld (``\\x%02X``).",
-    [GGERR_INVALID_FORMAT_FOR_OPTION] =
-      "format invalide pour l'option ``%s``.",
+    [GGERR_INVALID_FORMAT_FOR_GROUP] =
+      "format de sortie invalide pour un groupe.",
 
     [GGERR_SYNTAX_IDENTIFIER_OR_NUMBER] =
       "``%s`` : identifiant ou nombre attendu à la position %zu. Obtenu : ``%s``.",
@@ -190,8 +197,6 @@ void Warning(int warnCode, ...)
       "Les fichiers seront cherchés dans « %s ».",
     [GGWARN_CHANGELOG_NOT_FOUND] =
       "impossible d'ouvrir l'historique, il est conseillé de réinstaller l'application.",
-    [GGWARN_ORPHANED_GROUP_CLOSING] =
-      "fermeture de groupe sans ouverture préalable (argument n° %d).",
     [GGWARN_MISSING_GROUP_CLOSING] =
       "%d groupe(s) n'ont pas été fermés sur la ligne de commande.",
   };

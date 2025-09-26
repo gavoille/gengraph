@@ -187,19 +187,56 @@ bool ParseQueryMiscOptions(query * Q)
 }
 
 
+void OpenGroup(void)
+/* Ajoute un groupe vide ouvert au sommet de la pile. */
+{
+  ++QSTACK.grpCur;
+  if (QSTACK.grpCur >= Q_STACK_LEN) {
+    FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
+  }
+  QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1, GROUP_OPEN };
+}
+
+
 bool ParseStackOptions(void)
 /* Options qui modifient la pile. */
 {
   if (ARG_EQ("-discard")) {
-    free_query(QSTACK.stack[QSTACK.cur]);
-    --QSTACK.cur;
-  } else if (ARG_EQ("-dup")) {
-    ++QSTACK.cur;
-    if (QSTACK.cur >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
+    PopQStackEmptyNonGroup();
+    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
+      // on supprime le groupe complet
+      while (QSTACK.cur >= QSTACK.groups[QSTACK.grpCur].startPos) {
+        free_query(QSTACK.stack[QSTACK.cur]);
+      }
+      QSTACK.groups[QSTACK.grpCur].state = GROUP_NONE;
+    } else {
+      // on supprime la dernière requête
+      free_query(QSTACK.stack[QSTACK.cur]);
+      --QSTACK.cur;
     }
-    QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[QSTACK.cur - 1]);
-    QSTACK.stack[QSTACK.cur]->id = -1;
+  } else if (ARG_EQ("-dup")) {
+    PopQStackEmptyNonGroup();
+    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
+      // on duplique le groupe complet
+      TOP_GROUP_BOUNDS(firstQ, nbQ);
+      ++QSTACK.grpCur;
+      if (QSTACK.cur + nbQ >= Q_STACK_LEN) {
+        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
+      }
+      QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1, GROUP_CLOSED };
+      for (int i = 0; i < nbQ; ++i) {
+        ++QSTACK.cur;
+        QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[firstQ + i]);
+      }
+    } else {
+      // on duplique la dernière requête
+      ++QSTACK.cur;
+      if (QSTACK.cur >= Q_STACK_LEN) {
+        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
+      }
+      QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[QSTACK.cur - 1]);
+      QSTACK.stack[QSTACK.cur]->id = -1;
+    }
 
   } else {
     return false; // aucune option correspondante
@@ -209,64 +246,41 @@ bool ParseStackOptions(void)
 }
 
 
-void CloseGroup(void)
-{
-  if (ARGS.nbOpenGroups <= 0) {
-    Warning(GGWARN_ORPHANED_GROUP_CLOSING, ARGS.argi);
-  } else {
-    --ARGS.nbOpenGroups;
-  }
-}
-
 bool ParseGroupOptions(void)
 /* Options affectant le groupe de graphes au sommet de la pile. */
 {
   if (ARG_EQ("{")) {
-    ++QSTACK.grpCur;
-    if (QSTACK.grpCur >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
-    }
-    QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur + 1;
-    ++ARGS.nbOpenGroups;
+    PopQStackEmptyNonGroup();
+    OpenGroup();
   } else if (ARG_EQ("}")) {
-    CloseGroup();
-  } else if (ARG_EQ("{before")) {
-    if (QSTACK.grpCur + 1 >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
+    if (QSTACK.groups[QSTACK.grpCur].state != GROUP_OPEN) {
+      FatalError(GGERR_NEEDS_OPEN_GROUP, ARGS.argv[ARGS.stack[0]], ARGS.argi);
     }
-    int const nbQ = QSTACK.cur - QSTACK.grpSeps[QSTACK.grpCur] + 1;
+    QSTACK.groups[QSTACK.grpCur].state = GROUP_CLOSED;
+    OpenGroup();
+    QSTACK.groups[QSTACK.grpCur].state = GROUP_NONE;
+  } else if (ARG_EQ("{before")) {
+    int const nbQ = QSTACK.cur - QSTACK.groups[QSTACK.grpCur].startPos + 1;
     int n; NextArg("n", "%d", &n);
     if (n > nbQ) {
       FatalError(GGERR_REQUIRES_MORE_GRAPHS, ARGS.argv[ARGS.stack[0]], nbQ, n);
     }
-    ++QSTACK.grpCur;
-    QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur - n + 1;
-    ++ARGS.nbOpenGroups;
-  } else if (ARG_IN("}ungroup", "-ungroup")) {
-    if (ARGS.caseI == 0) { // cas de }ungroup
-      CloseGroup();
-    }
+    OpenGroup();
+    QSTACK.groups[QSTACK.grpCur].startPos = QSTACK.cur - n + 1;
+  } else if (ARG_EQ("-ungroup")) {
     if (QSTACK.grpCur > 0) {
+      if (QSTACK.grpCur > 1) {
+        QSTACK.groups[QSTACK.grpCur - 1].state = QSTACK.groups[QSTACK.grpCur].state;
+      }
       --QSTACK.grpCur;
     }
-  } else if (ARG_EQ("-dup-group")) {
-    TOP_GROUP_BOUNDS(firstQ, nbQ);
-    ++QSTACK.grpCur;
-    if (QSTACK.cur + nbQ >= Q_STACK_LEN || QSTACK.grpCur >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
-    }
-    QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur + 1;
-    for (int i = 0; i < nbQ; ++i) {
-      ++QSTACK.cur;
-      QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[firstQ + i]);
-    }
   } else if (ARG_EQ("-forget-ids")) {
-    for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
+    for (int i = QSTACK.groups[QSTACK.grpCur].startPos; i <= QSTACK.cur; ++i) {
       QSTACK.stack[i]->id = -1;
     }
   } else if (ARG_EQ("-shift-ids")) {
     int s; NextArg("s", "%d", &s);
-    for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
+    for (int i = QSTACK.groups[QSTACK.grpCur].startPos; i <= QSTACK.cur; ++i) {
       int * id = &QSTACK.stack[i]->id;
       if (*id >= 0) {
         *id = max(-1, *id + s);
@@ -290,7 +304,7 @@ bool ParseGroupOptions(void)
     int i = QSTACK.cur;
     while (!CallCurTest(QSTACK.stack[i])) {
       --i;
-      if (i < QSTACK.grpSeps[QSTACK.grpCur]) {
+      if (i < QSTACK.groups[QSTACK.grpCur].startPos) {
         FatalError(GGERR_NO_MATCHING_QUERY, ARGS.argv[ARGS.stack[0]], ARGS.argi, GetTestName(SETT.tests[SETT.curTest]).s);
       }
     }
@@ -314,17 +328,19 @@ bool ParseGroupOptions(void)
         ++j;
       }
     }
-    ++QSTACK.grpCur;
-    QSTACK.grpSeps[QSTACK.grpCur] = j;
+    OpenGroup();
+    QSTACK.groups[QSTACK.grpCur] = (group_info){ j, GROUP_CLOSED };
     for (int i = j; i <= QSTACK.cur; ++i) {
       QSTACK.stack[i] = winners[i - j];
     }
   } else if (ARG_EQ("-filter")) {
-    int j = QSTACK.grpSeps[QSTACK.grpCur] - 1;
-    for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
+    int j = QSTACK.groups[QSTACK.grpCur].startPos - 1;
+    for (int i = QSTACK.groups[QSTACK.grpCur].startPos; i <= QSTACK.cur; ++i) {
       if (CallCurTest(QSTACK.stack[i])) {
         ++j;
         QSTACK.stack[j] = QSTACK.stack[i];
+      } else {
+        free_query(QSTACK.stack[i]);
       }
     }
     QSTACK.cur = j;

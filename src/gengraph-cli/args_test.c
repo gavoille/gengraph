@@ -12,7 +12,6 @@ enum {
   PARAMS_INTSEL, // un sélecteur d'entiers
   PARAMS_INTSEL_CONST, // un sélecteur d'entiers fixe
   PARAMS_GRAPH, // un graphe et un booléen indiquant l'ordre (« a » ou « est »)
-  PARAMS_GROUP, // un groupe de graphes
 };
 
 // Configuration de base à appliquer pour un test (similaire à GraphConfig dans args_graphs.c)
@@ -61,13 +60,6 @@ static void free_one_graph(void * ptr)
   graph * * Gptr = ptr;
   free_graph(*Gptr);
   free(Gptr);
-}
-
-static void free_graph_group_ptr(void * ptr)
-{
-  graph_group * GG = ptr;
-  free_graph_group(*GG);
-  free(GG);
 }
 
 static void free_tests(void * ptr)
@@ -134,21 +126,6 @@ static void PutTestConfig(TestConfig conf)
       --QSTACK.cur;
       ASSIGN_DATA(&test, data, &free_one_graph);
     } break;
-
-    case PARAMS_GROUP: {
-      TOP_GROUP_BOUNDS(firstQ, nbQ);
-      NALLOCO(graph_group, GG, { .n = nbQ });
-      ALLOC(GG->g, nbQ);
-      for (int i = 0; i < nbQ; ++i) {
-        query * Q = QSTACK.stack[firstQ + i];
-        graph * G = GenQueryGraph(Q);
-        GG->g[i].id = Q->id;
-        GG->g[i].G = G;
-        free_query(Q);
-      }
-      PopQStackGroup();
-      ASSIGN_DATA(&test, GG, &free_graph_group_ptr);
-    } break;
   }
 
   ++SETT.curTest;
@@ -206,6 +183,10 @@ void ParseTestArgs(void)
       ASSIGN_DATA(test, data, &free_prop_and_sel);
     })
   TEST_CONFIG("same-id", same_id, (), {
+      PopQStackEmptyNonGroup();
+      if (QSTACK.groups[QSTACK.grpCur].state != GROUP_CLOSED) {
+        FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.argv[ARGS.stack[0]], ARGS.stack[0]);
+      }
       TOP_GROUP_BOUNDS(firstQ, nbQ);
       NALLOC(int, data, nbQ + 1);
       data[0] = nbQ;
@@ -218,11 +199,6 @@ void ParseTestArgs(void)
       ASSIGN_DATA(test, data, &free);
     })
   TEST_CONFIG("iso", iso, (PARAMS_GRAPH))
-  TEST_CONFIG("unique", unique, (), {
-      for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur; ++i) {
-        MakeQueryStored(QSTACK.stack[i]);
-      }
-    })
   TESTS_HAS_IS(minor)
   TESTS_HAS_IS(sub)
   TESTS_HAS_IS(isub)

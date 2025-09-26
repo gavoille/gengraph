@@ -173,7 +173,7 @@ void FreeLastQuery(void)
 }
 
 query_group_t GetQueryGroup(void)
-/* Obtient le groupe de requêtes au sommet de la pile, pour -output-group. */
+/* Obtient le groupe de requêtes au sommet de la pile. */
 {
   TOP_GROUP_BOUNDS(firstQ, nbQ);
   return (query_group_t){ nbQ, QSTACK.stack + firstQ };
@@ -209,12 +209,19 @@ void OpenFile(cstring filePath)
 
 
 bool ParseOutputOptions(void)
-/* Options qui causent l'écriture d'une requête. */
+/* Options qui causent l'écriture d'une requête ou d'un groupe. */
 {
   if (ARG_EQ("-output")) {
     cstring filename = NextArg("fichier");
-    Output(filename, QSTACK.stack[QSTACK.cur]);
-    FreeLastQuery();
+    PopQStackEmptyNonGroup();
+    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
+      query_group_t QG = GetQueryGroup();
+      OutputGroup(filename, QG);
+      FreeLastGroup();
+    } else {
+      Output(filename, QSTACK.stack[QSTACK.cur]);
+      FreeLastQuery();
+    }
 
   } else if (ARG_IN("-visu", "-visu-as")) {
     cstring filename = ARGS.caseI == 0 ? getenv("GENGRAPH_VISU") : NextArg("fichier");
@@ -225,23 +232,6 @@ bool ParseOutputOptions(void)
     FreeLastQuery();
     OpenFile(filename);
     FORMAT.format = oldFormat;
-
-  } else {
-    return false; // aucune option correspondante
-  }
-
-  return true;
-}
-
-
-bool ParseOutputGroupOptions(void)
-/* Options qui causent l'écriture d'un groupe de requêtes. */
-{
-  if (ARG_EQ("-output-group")) {
-    cstring filename = NextArg("fichier");
-    query_group_t QG = GetQueryGroup();
-    OutputGroup(filename, QG);
-    FreeLastGroup();
 
   } else {
     return false; // aucune option correspondante

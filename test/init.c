@@ -25,7 +25,7 @@ void InitTest(cstring title)
     Q->adj = &ring;
     ALLOC0(Q->param.i, 2);
     QSTACK.stack[0] = Q;
-    QSTACK.grpSeps[0] = 1; // sentinelle jamais modifiée
+    QSTACK.groups[0].startPos = 1; // sentinelle jamais modifiée
     // QSTACK.cur = QSTACK.grpCur = 0
   }
 

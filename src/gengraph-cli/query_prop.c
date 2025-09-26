@@ -17,7 +17,7 @@ static int qprop_groups(query * Q)
 
 
 static int qprop_group_size(query * Q)
-{ return QSTACK.cur - QSTACK.grpSeps[QSTACK.grpCur] + 1; }
+{ return QSTACK.cur - QSTACK.groups[QSTACK.grpCur].startPos + 1; }
 
 
 static int qprop_order(query * Q)

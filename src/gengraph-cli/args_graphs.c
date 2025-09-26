@@ -14,7 +14,7 @@ enum {
   PARAMS_USERINTS = 1,  // une liste d’entiers terminée par « . », placée dans Q->param.i précédée de sa longueur
   PARAMS_HYPERCUBE = 2, // un entier transformé en autant de « 2 », placés dans Q->param.i précédés de l'entier
   PARAMS_LOAD = 4,      // un nom de fichier, placé dans Q->param.s
-  PARAMS_GROUP = 8,     // un groupe de graphes, placé dans Q->param.Q
+  PARAMS_GROUP = 8,     // un groupe de graphes (ou les deux derniers graphes hors groupe), placé dans Q->param.Q
 };
 
 /*
@@ -142,9 +142,21 @@ static query * PutGraphConfig(GraphConfig conf)
     Q->param.s = strdup(NextArg("fichier"));
   }
   if ((conf.special & PARAMS_GROUP) == PARAMS_GROUP) {
+    PopQStackEmptyNonGroup();
     TOP_GROUP_BOUNDS(firstQ, nbQ);
-    PutQueriesInQuery(Q, nbQ, QSTACK.stack + firstQ);
-    PopQStackGroup();
+    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
+      PutQueriesInQuery(Q, nbQ, QSTACK.stack + firstQ);
+      PopQStackGroup();
+      if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
+        // ajoute un non-groupe vide si on se trouve après un groupe fermé
+        ++QSTACK.grpCur;
+        QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1 };
+      }
+    } else {
+      int takenQ = min(nbQ, 2);
+      QSTACK.cur -= takenQ;
+      PutQueriesInQuery(Q, takenQ, QSTACK.stack + QSTACK.cur + 1);
+    }
   }
 
   if (conf.not) {
@@ -322,7 +334,8 @@ alk2Done: ;
     - PARAMS_LOAD lit copie le prochain argument de la ligne de commande
       dans Q->param.s ;
     - PARAMS_GROUP place à la fin de Q->param.Q le groupe au sommet de
-      la pile de requêtes.
+      la pile de requêtes, ou les deux derniers graphes s'ils ne sont
+      pas inclus dans un groupe.
   - Le champ .not permet d'envelopper la requête dans une opération
     -op not après tous les traitements précédents et avant les suivants.
   - Les valeurs des champs .directed, .loop et .isGroup sont transmises

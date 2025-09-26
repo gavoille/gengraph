@@ -91,19 +91,6 @@ bool qtest_iso(query * Q, void * data)
 }
 
 
-bool qtest_unique(query * Q, void * data)
-{
-  for (int i = QSTACK.grpSeps[QSTACK.grpCur]; i <= QSTACK.cur && QSTACK.stack[i] != Q; ++i) {
-    int * P = Isomorphism(Q->G, QSTACK.stack[i]->G);
-    if (P != NULL) {
-      free(P);
-      return false;
-    }
-  }
-  return true;
-}
-
-
 bool qtest_minor(query * Q, void * data)
 {
   graph_pair_t G = GetGraphPair(Q, data);

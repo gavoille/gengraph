@@ -191,7 +191,7 @@ static void OutputGroup_Callback(FILE * file, void * QGptr)
 {
   query_group_t * QG = QGptr;
   if (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML || FORMAT.format == GG_F_TIKZ) {
-    FatalError(GGERR_INVALID_FORMAT_FOR_OPTION, "-output-group");
+    FatalError(GGERR_INVALID_FORMAT_FOR_GROUP);
   }
   bool usedIds[QG->n];
   memset(usedIds, 0, sizeof(usedIds));

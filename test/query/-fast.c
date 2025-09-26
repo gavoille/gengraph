@@ -31,7 +31,7 @@ int main(int argc, char * argv[])
     outputFilenameFast = ChangeFilename(argv[0], "graph-fast.txt");
 
 
-  #define MAX_ARGS 10
+  #define MAX_ARGS 20
   struct {
     char const * cmd[MAX_ARGS];
     bool directed;
@@ -50,14 +50,14 @@ int main(int argc, char * argv[])
     { { "random", "15", ".3", "-op", "line-graph" } },
     { { "cycle", "4", "-dup", "-op", "subst-v", "0" } },
     { { "star", "5", "cycle", "6", "-op", "subst-e", "0", "3" } },
-    { { "random", "30", ".3", "-n-times", "-", "3", "-op", "union" } },
-    { { "random", "30", ".3", "-n-times", "-", "3", "-op", "union-d" } },
-    { { "random", "30", ".3", "-n-times", "-", "3", "-op", "diff" } },
-    { { "random", "30", ".3", "-n-times", "-", "3", "-op", "inter" } },
+    { { "{", "@", "random", "30", ".3", "@times", "3", "}", "-op", "union" } },
+    { { "{", "@", "random", "30", ".3", "@times", "3", "}", "-op", "union-d" } },
+    { { "{", "@", "random", "30", ".3", "@times", "3", "}", "-op", "diff" } },
+    { { "{", "@", "random", "30", ".3", "@times", "3", "}", "-op", "inter" } },
   };
 
   for (size_t i = 0; i < array_len(graphCmds); ++i) {
-    char const * argv[MAX_ARGS + 10] = { "gengraph", "-main-seed", seedStr };
+    char const * argv[MAX_ARGS * 2] = { "gengraph", "-main-seed", seedStr };
     size_t k = 0; // nombre d'arguments
     while (k < MAX_ARGS && graphCmds[i].cmd[k] != NULL) ++k;
     char const * dirStr = graphCmds[i].directed ? "-directed" : "-undirected";

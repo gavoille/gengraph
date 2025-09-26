@@ -15,7 +15,7 @@ static void ParseArgs_Option(void)
   if (ParseMiscOptions() || ParseOutputSettingsOptions()) {
   } else if (ARG_EQ("-test")) {
     ParseTestArgs();
-  } else if (ParseGroupOptions() || ParseOutputGroupOptions()) {
+  } else if (ParseGroupOptions()) {
   } else { // options qui requièrent un graphe sur la pile
     bool hasGraph = QSTACK.cur >= 1; // sans graphe, on peut quand même afficher l'aide
     if (ParseQueryMiscOptions(QSTACK.stack[QSTACK.cur])) {
@@ -35,8 +35,19 @@ static void ParseArgs_Option(void)
     if (!hasGraph) { // l'action a été faite sur le graphe vide initial
       FatalError(GGERR_REQUIRES_GRAPH, ARGS.argv[ARGS.stack[0]]);
     }
-    while (QSTACK.grpCur > 0 && QSTACK.grpSeps[QSTACK.grpCur] > QSTACK.cur + 1) {
-      --QSTACK.grpCur; // supprime les groupes dont le séparateur a été dépassé
+    while (QSTACK.grpCur > 0 && QSTACK.groups[QSTACK.grpCur].startPos > QSTACK.cur + 1) {
+      if (QSTACK.groups[QSTACK.grpCur].state == GROUP_OPEN) {
+        FatalError(GGERR_REMOVE_OPEN_GROUP);
+      }
+      --QSTACK.grpCur; // supprime les groupes dont le début a été dépassé
+    }
+    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
+      // ajoute un non-groupe vide
+      ++QSTACK.grpCur;
+      if (QSTACK.grpCur >= Q_STACK_LEN) {
+        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
+      }
+      QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1 };
     }
   }
 }
@@ -60,18 +71,25 @@ static void TakeGraphGroup(query * Q)
 /* Place sur la pile les graphes du groupe généré par Q->adj. */
 {
   Q->adj(Q);
+  PopQStackEmptyNonGroup();
   if (Q->error > 0) {
     FatalError(Q->error);
-  } else if (QSTACK.cur + Q->param.QLen >= Q_STACK_LEN || QSTACK.grpCur + 1 >= Q_STACK_LEN) {
+  } else if (QSTACK.cur + Q->param.QLen >= Q_STACK_LEN || QSTACK.grpCur + 2 >= Q_STACK_LEN) {
     FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
   }
-  ++QSTACK.grpCur; // ajoute un groupe
-  QSTACK.grpSeps[QSTACK.grpCur] = QSTACK.cur + 1; // place le séparateur
-  memcpy(QSTACK.stack + QSTACK.cur + 1, Q->param.Q, Q->param.QLen * sizeof(*QSTACK.stack)); // met les graphes dans le groupe
+  // ajoute un groupe
+  ++QSTACK.grpCur;
+  QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1, GROUP_CLOSED };
+  // met les graphes dans le groupe
+  memcpy(QSTACK.stack + QSTACK.cur + 1, Q->param.Q, Q->param.QLen * sizeof(*QSTACK.stack));
   QSTACK.cur += Q->param.QLen;
+  // désalloue la requête
   free(Q->param.Q), Q->param.Q = NULL;
   Q->param.QLen = 0;
   free_query(Q);
+  // ajoute un non-groupe vide
+  ++QSTACK.grpCur;
+  QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1 };
 }
 
 static void UseQuery(query * Q, bool isOperation)

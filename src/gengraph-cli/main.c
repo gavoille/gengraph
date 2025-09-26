@@ -48,14 +48,21 @@ int main(int argc, cstring argv[])
     Q->adj = &ring;
     ALLOC0(Q->param.i, 2);
     QSTACK.stack[0] = Q;
-    QSTACK.grpSeps[0] = 1; // sentinelle jamais modifiée
+    QSTACK.groups[0].startPos = 1; // sentinelle jamais modifiée
     // QSTACK.cur = QSTACK.grpCur = 0
   }
 
   ParseArgs(1, ARGS.argc); // tout se passe >>ici<<
 
-  if (ARGS.nbOpenGroups > 0) {
-    Warning(GGWARN_MISSING_GROUP_CLOSING, ARGS.nbOpenGroups);
+  // avertissement pour les groupes non fermés
+  int nbOpenGroups = 0;
+  for (int i = 1; i <= QSTACK.grpCur; ++i) {
+    if (QSTACK.groups[i].state == GROUP_OPEN) {
+      ++nbOpenGroups;
+    }
+  }
+  if (nbOpenGroups > 0) {
+    Warning(GGWARN_MISSING_GROUP_CLOSING, nbOpenGroups);
   }
 
   // on affiche sur la sortie standard ce qui reste, et on le désalloue
@@ -65,7 +72,6 @@ int main(int argc, cstring argv[])
     FreeLastQuery();
   } else if (QSTACK.cur > 1 && (FORMAT.format == GG_F_SIMPLE || FORMAT.format == GG_F_AUTO)) {
     // Groupe de graphes au format simple
-    QSTACK.grpCur = 0;
     OutputGroup("-", (query_group_t){ QSTACK.cur, QSTACK.stack + 1 });
     for (int i = 1; i <= QSTACK.cur; ++i) {
       free_query(QSTACK.stack[i]);

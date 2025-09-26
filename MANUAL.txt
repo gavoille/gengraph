@@ -192,11 +192,11 @@ DESCRIPTION
       la requête est consommée par une opération telle que
       [[``-check``]], [[``-store``]] ou [[``-output``]].
 
-      L'affichage final est équivalent à [[``-output-group``]] (avec
-      tous les groupes concaténés) s'il y a plusieurs graphes et que le
-      format simple est actif, sinon il ressemble à ``@ -output -
-      [[-print]] \'' [[-test true]] [[@while]]``, en affichant les
-      graphes dans le sens inverse.
+      L'affichage final est équivalent à mettre tous les graphes dans un
+      unique groupe puis utiliser [[``-output``]] s'il y a plusieurs
+      graphes et que le format simple est actif, sinon il ressemble à
+      ``@ -output - [[-print]] \'' [[-test true]] [[@while]]``, en
+      affichant les graphes dans le sens inverse.
 
       Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
              [[-label]] 2 ''path'' 30 [[-op permute]] -output path.svg \
@@ -864,16 +864,27 @@ OPTIONS
 
 ....  ``-discard``
 
-         Supprime le graphe au sommet de la pile.
+         Supprime le graphe ou le groupe fermé qui se trouve au sommet
+         de la pile.
 
 ....  ``-dup``
 
-         Duplique le graphe au sommet de la pile.
+         Duplique le graphe ou le groupe fermé qui se trouve au sommet
+         de la pile.
 
 ....  ``-output <fichier>``
 
          Écrit le graphe dans ``fichier`` et le dépile. ``fichier`` peut
          être ``-`` pour désigner la sortie standard.
+
+         Cette option permet également d'écrire un groupe de graphes
+         fermé se trouvant au sommet de la pile. Chaque graphe sera
+         précédé de son identifiant entre crochets. Les identifiants non
+         définis sont remplacés par le premier identifiant libre dans le
+         groupe. Le groupe est consommé. Cela ne fonctionne qu'avec les
+         formats texte, c'est-à-dire non visuels. Avec le format simple
+         ([[``-format``]]), les graphes pourront être chargés par la
+         suite avec ''load'' ou ''load+''.
 
 ....  ``-visu-as <fichier>``
 ....  ``-visu``
@@ -893,35 +904,29 @@ OPTIONS
    GROUPES DE REQUÊTES
 
       La pile de requêtes peut être divisée en plusieurs groupes de
-      requêtes. Les groupes sont principalement délimités sur la ligne
-      de commande par des accolades (chacune doit être entourée
-      d'espaces). Ils peuvent également être générés par un groupe de
-      graphes qui se reconnaît par le symbole ``+`` à sa fin, par
-      exemple ''load+''.
+      requêtes. Les groupes sont créés sur la ligne de commande à l'aide
+      d'accolades (chacune doit être entourée d'espaces). Ils peuvent
+      également être générés par un groupe de graphes qui se reconnaît
+      par le symbole ``+`` à sa fin, par exemple ''load+''. Les graphes
+      précédant le premier groupe ou situés après un groupe constituent
+      également une sorte de groupe, parfois appelé non-groupe.
 
-      Concrètement, les groupes sont délimités par des séparateurs au
-      sein de la pile. En l'absence de séparateur, la pile entière
-      constitue un groupe. Les séparateurs sont automatiquement
-      supprimés lorsqu'un graphe du groupe précédent est consommé, avant
-      quoi un groupe de taille 0 peut subsister au sommet de la pile.
-
-      Les options de cette section agissent sur le groupe au sommet de
-      la pile (les options des autres sections ignorent les groupes). Si
-      un groupe est consommé, cela signifie que son séparateur est
-      supprimé, et le groupe précédent se trouve alors au sommet de la
-      pile.
+      Les options de cette section agissent sur le groupe (ou le
+      non-groupe) actuellement ouvert. Les options des autres sections
+      ignorent les groupes, et causent leur suppression si le graphe qui
+      les précède est consommé. Notez toutefois que les options
+      [[``-dup``]], [[``-discard``]] et [[``-output``]] peuvent traiter
+      des groupes.
 
 ....  ``{``
 
-         Place un séparateur au sommet de la pile, créant un groupe de
-         taille nulle.
+         Ouvre un nouveau groupe.
 
 ....  ``}``
 
-         Ferme un groupe précédemment ouvert par [[``{``]]. En fait, le
-         seul effet est d'éviter un avertissement à la fin du programme.
-         Il est conseillé de placer cette accolade fermante avant
-         l'instruction qui consomme le groupe.
+         Ferme un groupe précédemment ouvert par [[``{``]], et commence
+         un nouveau non-groupe. Pour fermer un groupe, il est nécessaire
+         d'avoir consommé (ou dégroupé) les groupes qui s'y trouvent.
 
 ....  ``{before <n>``
 
@@ -930,30 +935,21 @@ OPTIONS
          groupe.
 
 ....  ``-ungroup``
-....  ``}ungroup``
 
-         Supprime le dernier séparateur, de sorte à concaténer le
-         dernier et l'avant-dernier groupe. S'il n'y a qu'un seul
-         groupe, cette option est simplement sans effet.
-
-         ``}ungroup`` est équivalent à ``[[}]] -ungroup``.
+         Fusionne l'avant-dernier et le dernier groupe, en adoptant
+         l'état du dernier (ouvert ou non-groupe).
 
 ....  ``-forget-ids``
 
-         Supprime les identifiants de tous les graphes du groupe au
-         sommet de la pile, de sorte qu'ils soient regénérés à partir de
-         zéro lors d'un affichage de groupe ([[``-output-group``]]).
+         Supprime les identifiants de tous les graphes du groupe, de
+         sorte qu'ils soient regénérés à partir de zéro lors d'un
+         affichage de groupe ([[``-output``]]).
 
 ....  ``-shift-ids <s>``
 
          Ajoute l'entier ``s`` à tous les identifiants du groupe. ``s``
-         peut être négatif ; les identifiants inférieurs à −s sont
+         peut être négatif ; les identifiants inférieurs à −``s`` sont
          éliminés.
-
-....  ``-dup-group``
-
-         Crée un groupe formé des mêmes graphes que le groupe au sommet
-         de la pile.
 
 ....  ``-extract``
 
@@ -981,19 +977,6 @@ OPTIONS
          graphe ayant la plus grande valeur (``-sort``) ou la plus
          petite (``-sort-inv``).
 
-....  ``-output-group <fichier>``
-
-         Écrit le groupe de graphes dans ``fichier`` sous la forme d'un
-         groupe, c'est-à-dire précédés de leur identifiant entre
-         crochets. Les identifiants non définis sont remplacés par le
-         premier identifiant libre dans le groupe. Le groupe est
-         consommé.
-
-         Cette option ne fonctionne qu'avec les formats texte,
-         c'est-à-dire non visuels. Avec le format simple
-         ([[``-format``]]), les graphes pourront être chargés par la
-         suite avec ''load'' ou ''load+''.
-
    OPÉRATIONS ET ALGORITHMES
 
 ....  ``-op <mode> [<paramètre>]...``
@@ -1002,10 +985,11 @@ OPTIONS
          comme une requête de graphe, qui a absorbé un ou plusieurs
          graphes au sommet de la pile. Le nombre de graphes absorbés,
          s'il n'est pas indiqué explicitement dans la description de
-         l'opération, est de 1. Il peut aussi s'agir du groupe au sommet
-         de la pile (voir [[GROUPES DE REQUÊTES]]). Ces graphes sont
-         tout bonnement extraits de la pile pour devenir les paramètres
-         de l'opération.
+         l'opération, est de 1. Une opération peut également accepter un
+         groupe (voir [[GROUPES DE REQUÊTES]]) ; hors de tout groupe,
+         elle prendra les deux graphes au sommet de la pile. Les graphes
+         absorbés sont tout bonnement extraits de la pile pour devenir
+         les paramètres de l'opération.
 
          Le caractère orienté ou non orienté ([[``-[un]directed``]]) est
          déterminé par l'opération. Plusieurs opérations peuvent être
@@ -2047,7 +2031,8 @@ OPTIONS
 
 ....     ``-prop groups``
 
-            Nombre de groupes dans la pile.
+            Nombre de groupes dans la pile (y compris les groupes
+            ouverts et les non-groupes).
 
 ....     ``-prop group-size``
 
@@ -2266,12 +2251,6 @@ OPTIONS
             Dans cet exemple, le graphe ''triangle'' est absorbé par le
             test. N'est laissé sur la pile que le graphe ''cube'' car
             c'est le seul qui n'est pas isomorphe au triangle.
-
-....     ``-test unique``
-
-            Existence d'un isomorphisme à un des graphes précédents dans
-            le groupe de graphes. Ce test est très lent, voir [[``-check
-            iso``]].
 
 ....     ``-test has-minor``
 ....     ``-test is-minor``

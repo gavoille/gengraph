@@ -22,7 +22,7 @@ enum {
 };
 
 
-// Groupe de requêtes, utile pour -output-group
+// Groupe de requêtes
 typedef struct {
   int n; // nombre de requêtes
   query * * QG; // liste des requêtes

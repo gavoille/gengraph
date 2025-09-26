@@ -728,4 +728,11 @@ HISTORIQUE
    v6.4, septembre 2025 :
       • Les groupes sont maintenant créés avec [[``{``]] et [[``}``]]
         qui remplacent l'option ``-group``. L'option ``-group-n`` est
-        remplacée par [[``{before``]].
+        remplacée par [[``{before``]]. Il y a maintenant trois types de
+        groupes : ouverts, fermés et non-groupes.
+      • Suppression des options [[``-dup-group``]] et
+        [[``-output-group``]], dont les fonctionnalités sont reprises
+        par [[``-dup``]] et [[``-output``]]. [[``-discard``]] peut
+        également traiter les groupes.
+      • Les opérations qui prenaient un groupe en paramètre peuvent
+        maintenant également fonctionner comme opérateurs binaires.
