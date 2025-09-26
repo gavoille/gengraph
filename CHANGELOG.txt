@@ -571,7 +571,7 @@ HISTORIQUE
 
       Options diverses :
       • Nouvelles options : [[``-chrono``]], [[``-chrono-reset``]],
-        [[``-discard``]], [[``-dup``]], [[``-dup-group``]],
+        [[``-discard``]], [[``-dup``]], ``-dup-group``,
         [[``-forget-ids``]], ``-gen[c]``, ``-group``, ``-group-n``,
         [[``-id``]], ``-n-times``, [[``-pause``]], [[``-print``]],
         ``-quit``, [[``-shift-ids``]], [[``-ungroup``]], [[``-xy
@@ -584,8 +584,8 @@ HISTORIQUE
 
       Formats :
       • Nouvelles options : ``[[-format]] auto``, [[``-output``]],
-        [[``-output-group``]], ``-output-union-d``, [[``-view
-        border``]], [[``-view no``]], [[``-visu-as``]].
+        ``-output-group``, ``-output-union-d``, [[``-view border``]],
+        [[``-view no``]], [[``-visu-as``]].
       • ''load'' lit maintenant correctement tous les graphes sur
         l'entrée standard. De plus, le nouveau graphe ''load-str''
         permet de charger un graphe depuis sa description au format
