@@ -100,7 +100,7 @@ void Error(int errorCode, ...)
       "graphe vide ou DFS/BFS à partir d'un sommet non valide.",
 
     [GGERR_NEEDS_OPEN_GROUP] =
-      "la commande ``%s`` (argument n° %d) requiert un groupe encore ouvert.",
+      "la commande ``%s`` (argument n° %d) requiert un groupe ouvert, sans sous-groupe.",
     [GGERR_REMOVE_OPEN_GROUP] =
       "suppression d'un groupe encore ouvert.",
     [GGERR_REQUIRES_CLOSED_GROUP] =

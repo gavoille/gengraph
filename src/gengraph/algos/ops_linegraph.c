@@ -55,13 +55,18 @@ static spec_case_ret LineComponentSpecCase(graph const * restrict lineG, int lin
   - isEnqueued est un tableau initialisé avec des zéros, utilisé pour
     faire un parcours en largeur.
 
-  Renvoie le premier voisin de neighOfBoth[0]=lineNode3 dans le graphe
-  racine :
+  Renvoie un code donnant une information sur le premier voisin de
+  neighOfBoth[0]=lineNode3 dans le graphe racine :
   - 0 si c'est l'extrémité commune à lineNode1 et lineNode2 ;
   - 1 si c'est l'autre extrémité de lineNode1 ;
   - -1 si on laisse à la suite de l'algorithme le soin de déterminer
     cette première extrémité ;
   - -2 si, tout compte fait, on n'a pas un graphe ligne.
+
+  Dans le cas où on renvoie 0 ou 1, cela signifie que lineNode3 ne forme
+  pas une clique avec les autres nœuds de neighOfBoth. Si on renvoie -1,
+  lineNode3 sera de toute façon connecté à rootNode1 (comme si on avait
+  renvoyé 0).
 */
 {
   // tous les cas du papier sont pris en compte… mais il semble qu'il y a bien d'autres cas
@@ -118,8 +123,6 @@ static spec_case_ret LineComponentSpecCase(graph const * restrict lineG, int lin
     ci-dessous. Aussi, il est imprécis : est-ce que le nœud n_x, appelé
     lineNode4 ci-dessous, peut vraiment être choisi n'importe comment ?
   */
-
-  //fprintf(stderr, "%d %d %d | %d %d %d\n", lineNode1, lineNode2, lineNode3, nbLn3Neighbs, nbNeighOfBoth, compOrder);
 
   // ici commencent les tests : on renvoie un code indiquant quelle est
   // la première extrémité de n_u=lineNode3 dans le graphe racine
@@ -377,13 +380,6 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
     firstEndFound(neighOfBoth[neigh], rootNode1); // les voisins communs restants sont incidents à rootNode1
     bit_off(isNeighOfBoth, neighOfBoth[neigh]);
   }
-
-  /*for (int i = 0; i < lineG->n; ++i) {
-    fprintf(stderr, "%d (", i);
-    if (data.nbDecEnds[i] == 1) fprintf(stderr, "%d", data.linesEnds[i].i);
-    if (data.nbDecEnds[i] == 2) fprintf(stderr, "%d %d", data.linesEnds[i].i, data.linesEnds[i].j);
-    fprintf(stderr, ")\n");
-  }*/
 
   // traite le reste de la composante connexe
   for (int beginHalfExamined = 0; beginHalfExamined < endHalfExamined; ++beginHalfExamined) {

@@ -403,7 +403,8 @@ bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen], bits_t m
   sous-graphe induit par subV. Pour avoir une clique, il faut |subE|=|subV|².
 */
 {
-  for (int vNum = 0; vNum < subVLen; ++vNum) {
+  bool result = true;
+  for (int vNum = 0; vNum < subVLen && result; ++vNum) {
     int v = subV[vNum], deg = G->d[v];
     bit_on(markers, v);
     for (int adjNum = 0; adjNum < deg; ++adjNum) {
@@ -411,7 +412,8 @@ bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen], bits_t m
     }
     for (int vNum2 = 0; vNum2 < subVLen; ++vNum2) {
       if (!bit(markers, subV[vNum2])) {
-        return false;
+        result = false;
+        break;
       }
     }
     bit_off(markers, v); // un memset() complet augmenterait la complexité
@@ -419,5 +421,5 @@ bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen], bits_t m
       bit_off(markers, G->L[v][adjNum]);
     }
   }
-  return true;
+  return result;
 }
