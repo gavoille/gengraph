@@ -10,205 +10,6 @@ typedef struct {
   couple * restrict linesEnds; // identifiants des extrémités
 } root_graph_data;
 
-typedef struct {
-  int rootNode; // l'indice du nœud du graphe racine à utiliser comme voisin de n_u, ou bien un code d'erreur
-  int neigh; // l'indice du nœud (dit n_u) choisi parmi les voisins communs de n_1 et n_2
-} spec_case_ret;
-
-static int GetNodeOutOf_(int nbNodes, int const setOfNodes[nbNodes],
-    int nbInHole, int const nodesOfHole[nbInHole], bits_t inHole[])
-/*
-  Renvoie le premier élément de setOfNodes qui n'est pas dans
-  nodesOfHole. Utilise le tableau de bits inSet pour plus d'efficacité :
-  il doit être donné initialisé avec des zéros, et il est rendu avec
-  seulement des zéros également.
-*/
-{
-  for (int nIndex = 0; nIndex < nbInHole; ++nIndex) {
-    bit_on(inHole, nodesOfHole[nIndex]);
-  }
-  int retNode = -1;
-  for (int nIndex = 0; nIndex < nbNodes; ++nIndex) {
-    if (!bit(inHole, setOfNodes[nIndex])) {
-      retNode = setOfNodes[nIndex];
-      break;
-    }
-  }
-  for (int nIndex = 0; nIndex < nbInHole; ++nIndex) {
-    bit_off(inHole, nodesOfHole[nIndex]);
-  }
-  return retNode;
-}
-#define GetNodeOutOf(nbNodes, setOfNodes, nodesOfHole, inHole) \
-  GetNodeOutOf_(nbNodes, setOfNodes, array_len(nodesOfHole), nodesOfHole, inHole)
-
-static spec_case_ret LineComponentSpecCase(graph const * restrict lineG, int lineNode1, int lineNode2,
-    int nbNeighOfBoth, int neighOfBoth[restrict], bits_t isNeighOfOne[bitnslots(lineG->n)],
-    bits_t isEnqueued[bitnslots(lineG->n)])
-/*
-  Gère les cas particuliers de l'algorithme ILIGRA.
-
-  - nbNeighOfBoth vaut soit 1 soit 2, c'est la taille de neighOfBoth, la
-    liste des sommets adjacents à la fois à lineNode1 et lineNode2.
-  - isNeighOfOne indique si les sommets sont voisins d'un des deux
-    sommets.
-  - isEnqueued est un tableau initialisé avec des zéros, utilisé pour
-    faire un parcours en largeur.
-
-  Renvoie un code donnant une information sur le premier voisin de
-  neighOfBoth[0]=lineNode3 dans le graphe racine :
-  - 0 si c'est l'extrémité commune à lineNode1 et lineNode2 ;
-  - 1 si c'est l'autre extrémité de lineNode1 ;
-  - -1 si on laisse à la suite de l'algorithme le soin de déterminer
-    cette première extrémité ;
-  - -2 si, tout compte fait, on n'a pas un graphe ligne.
-
-  Dans le cas où on renvoie 0 ou 1, cela signifie que lineNode3 ne forme
-  pas une clique avec les autres nœuds de neighOfBoth. Si on renvoie -1,
-  lineNode3 sera de toute façon connecté à rootNode1 (comme si on avait
-  renvoyé 0).
-*/
-{
-  // tous les cas du papier sont pris en compte… mais il semble qu'il y a bien d'autres cas
-  Warning(GGWARN_NONHANDLED_CASE, "-op line-graph-root");
-
-  // calcule l'ordre (nombre de nœuds) de la composante connexe, en s’arrêtant à 7
-  int queueBegin = 0, queueEnd = 1;
-  int queueOfNeighbs[7] = { lineNode1 };
-  int const orderLimit = array_len(queueOfNeighbs);
-  bit_on(isEnqueued, lineNode1);
-  while (queueBegin < queueEnd && queueEnd < orderLimit) {
-    int lineNode = queueOfNeighbs[queueBegin];
-    ++queueBegin;
-    for (int neigh = 0; neigh < lineG->d[lineNode] && queueEnd < orderLimit; ++neigh) {
-      int neighNode = lineG->L[lineNode][neigh];
-      if (!bit(isEnqueued, neighNode)) {
-         queueOfNeighbs[queueEnd] = lineG->L[lineNode][neigh];
-         ++queueEnd;
-         bit_on(isEnqueued, neighNode);
-      }
-    }
-  }
-  for (int queueIndex = 0; queueIndex < queueEnd; ++queueIndex) {
-    bit_off(isEnqueued, queueOfNeighbs[queueIndex]);
-  }
-  int const compOrder = queueEnd;
-
-  /*
-    n_u est le nom donné au nœud dans l'article sur ILIGRA.
-    Ce n'est pas précisé dans l'article, mais j'ai l'impression qu'il
-    faut choisir comme n_u le voisin qui a le moins de voisins. Avant,
-    l'algorithme choisissait toujours neighOfBoth[0], mais cela ne
-    gérait pas le cas du graphe racine load-str '0-1-2-0 0-3-4'.
-  */
-  int nbCandNeighbs[2] = {}, candNeighbs[2][3]; // voisins des candidats excluant lineNode1 et lineNode2
-  for (int candidate = 0; candidate < nbNeighOfBoth; ++candidate) {
-    int lnCand = neighOfBoth[candidate];
-    for (int neigh = 0; neigh < lineG->d[lnCand] && nbCandNeighbs[candidate] < 3; ++neigh) {
-      int lineNode = lineG->L[lnCand][neigh];
-      if (lineNode != lineNode1 && lineNode != lineNode2) {
-        candNeighbs[candidate][nbCandNeighbs[candidate]] = lineNode;
-        ++nbCandNeighbs[candidate];
-      }
-    }
-  }
-  int const choosenCand = nbNeighOfBoth == 1 || nbCandNeighbs[0] <= nbCandNeighbs[1] ? 0 : 1,
-    otherCand = 1 - choosenCand,
-    lineNode3 = neighOfBoth[choosenCand]; // n_u choisi dans J
-  int const nbLn3Neighbs = nbCandNeighbs[choosenCand],
-    * ln3Neighbs = candNeighbs[choosenCand];
-
-  /*
-    Il semble que l'article ne gère pas tous les cas ! J'en ai rajouté
-    ci-dessous. Aussi, il est imprécis : est-ce que le nœud n_x, appelé
-    lineNode4 ci-dessous, peut vraiment être choisi n'importe comment ?
-  */
-
-  // ici commencent les tests : on renvoie un code indiquant quelle est
-  // la première extrémité de n_u=lineNode3 dans le graphe racine
-  if (nbLn3Neighbs == 0) {
-    if (nbNeighOfBoth == 1) {
-      if (compOrder == 3) {
-        return (spec_case_ret){ -2 }; // cas du triangle : pas de graphe racine unique
-      } else if (compOrder >= 4) {
-        return (spec_case_ret){ 0, choosenCand };
-      }
-    } else if (!GraphHasArc(lineG, lineNode3, neighOfBoth[otherCand])) {
-      if (compOrder == 4) {
-        return (spec_case_ret){ 1, choosenCand };
-      } else if (compOrder >= 5) {
-        int const hole[] = { lineNode1, lineNode2, lineNode3, neighOfBoth[otherCand] };
-        int lineNode4 = GetNodeOutOf(compOrder, queueOfNeighbs, hole, isEnqueued);
-        if (!bit(isNeighOfOne, lineNode4)) {
-          return (spec_case_ret){ 1, choosenCand };
-        }
-      }
-    }
-  } else if (nbLn3Neighbs == 1) {
-    if (nbNeighOfBoth == 1) {
-      if (compOrder == 4 && bit(isNeighOfOne, ln3Neighbs[0])) {
-        // rajout dans la condition pour gérer le graphe racine load-str '0-1-3 1-4 2-4'
-        return (spec_case_ret){ 1, choosenCand };
-      } else if (compOrder >= 5 &&
-          (GraphHasArc(lineG, lineNode1, ln3Neighbs[0]) || GraphHasArc(lineG, lineNode2, ln3Neighbs[0]))) {
-        int const hole[] = { lineNode1, lineNode2, lineNode3, ln3Neighbs[0] };
-        int lineNode4 = GetNodeOutOf(compOrder, queueOfNeighbs, hole, isEnqueued);
-        if (!bit(isNeighOfOne, lineNode4)) {
-          return (spec_case_ret){ 1, choosenCand };
-        }
-      }
-    } else if (!GraphHasArc(lineG, lineNode3, neighOfBoth[otherCand])) {
-      if (GraphHasArc(lineG, neighOfBoth[otherCand], ln3Neighbs[0])) {
-        if (compOrder == 5) {
-          return (spec_case_ret){ 1, choosenCand };
-        } else if (compOrder >= 6) {
-          int const hole[] = { lineNode1, lineNode2, lineNode3, neighOfBoth[otherCand], ln3Neighbs[0] };
-          int lineNode4 = GetNodeOutOf(compOrder, queueOfNeighbs, hole, isEnqueued);
-          if (!bit(isNeighOfOne, lineNode4)) {
-            return (spec_case_ret){ 1, choosenCand };
-          }
-        }
-      } else if (bit(isNeighOfOne, ln3Neighbs[0])) {
-        return (spec_case_ret){ 1, choosenCand };
-      }
-    }
-  } else if (nbLn3Neighbs == 2) {
-    if (!GraphHasArc(lineG, ln3Neighbs[0], ln3Neighbs[1])) {
-      if (nbNeighOfBoth == 1 || !GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[otherCand])) {
-        return (spec_case_ret){ 1, choosenCand };
-      }
-    } else if ((GraphHasArc(lineG, lineNode1, ln3Neighbs[0]) && GraphHasArc(lineG, lineNode1, ln3Neighbs[1])) ||
-        (GraphHasArc(lineG, lineNode2, ln3Neighbs[0]) && GraphHasArc(lineG, lineNode2, ln3Neighbs[1]))) {
-      return (spec_case_ret){ 1, choosenCand };
-    } else {
-      if (nbNeighOfBoth == 1) {
-        if (compOrder == 5 && (bit(isNeighOfOne, ln3Neighbs[0]) && bit(isNeighOfOne, ln3Neighbs[1]))) {
-          // rajout à la condition pour gérer le cas des graphes racines load-str '0-2 0-3 0-4 1-4 4-5'
-          // et load-str '0-1-2 1-3 2-3-4'
-          return (spec_case_ret){ 1, choosenCand };
-        } else if (compOrder >= 6) {
-          int const hole[] = { lineNode1, lineNode2, lineNode3, ln3Neighbs[0], ln3Neighbs[1] };
-          int lineNode4 = GetNodeOutOf(compOrder, queueOfNeighbs, hole, isEnqueued);
-          if (!bit(isNeighOfOne, lineNode4)) {
-            return (spec_case_ret){ 1, choosenCand };
-          }
-        }
-      } else if (!GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[otherCand])) {
-        if (compOrder == 6) {
-          return (spec_case_ret){ 1, choosenCand };
-        } else if (compOrder >= 7) {
-          int const hole[] = { lineNode1, lineNode2, lineNode3, neighOfBoth[otherCand], ln3Neighbs[0], ln3Neighbs[1] };
-          int lineNode4 = GetNodeOutOf(compOrder, queueOfNeighbs, hole, isEnqueued);
-          if (!bit(isNeighOfOne, lineNode4)) {
-            return (spec_case_ret){ 1, choosenCand };
-          }
-        }
-      }
-    }
-  }
-  return (spec_case_ret){ -1, choosenCand }; // aucun cas correspondant : l'algorithme se débrouillera
-}
-
 static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode1,
     int nodesBufs[][data.lineG->n], bits_t bitsBufs[][bitnslots(data.lineG->n)])
 /*
@@ -275,34 +76,31 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
     // indice dans neighOfBoth d'un nœud-ligne n_u qui serait incident à rootNode2 (plutôt qu'à rootNode1)
     int neigh = nbNeighOfBoth;
     if (nbNeighOfBoth <= 2) {
-      // s'il n'y a qu'un ou deux voisins communs, d'abord bien que non
-      // clairement précisé par l'article, il faut que les deux voisins
-      // communs ne soient pas adjacents, sinon on obtient une erreur
-      // avec ce cas de graphe racine : load-str '0-1-4-0 4-2-0-3'
-      if (nbNeighOfBoth != 2 || !GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[1])) {
-        // n_u aurait au moins 5 voisins et ils sont tous également voisins
-        // de lineNode1 ou lineNode2 (théorème 3)
-        for (neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
-          int lineNode3 = neighOfBoth[neigh], nbNeigh = lineG->d[lineNode3];
-          if (nbNeigh < 5) goto not_between_both;
-          for (int neigh2 = 0; neigh2 < lineG->d[lineNode3]; ++neigh2) {
-            int lineNode4 = lineG->L[lineNode3][neigh2];
-            if (!bit(isNeighOfOne, lineNode4)) {
-              goto not_between_both;
-            }
+      // s'il y a un ou deux voisins communs
+      int nbOtherNeigh[2] = {}; // voisins de lineNode3 et soit lineNode1 soit lineNode2 mais pas les deux
+      for (neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
+        int lineNode3 = neighOfBoth[neigh];
+        for (int neigh2 = 0; neigh2 < lineG->d[lineNode3]; ++neigh2) {
+          int lineNode4 = lineG->L[lineNode3][neigh2];
+          if (bit(isNeighOfOne, lineNode4) && !bit(isNeighOfBoth, lineNode4)) {
+            ++nbOtherNeigh[neigh];
+          }
+        }
+        nbOtherNeigh[neigh] -= 2; // on enlève lineNode1 et lineNode2
+      }
+      bool isEdge = nbNeighOfBoth == 2 && GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[1]);
+      for (neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
+        int lineNode3 = neighOfBoth[neigh], nbNeigh = lineG->d[lineNode3];
+        // condition faite maison (le théorème 3 et la gestion des cas particuliers
+        // de l'article ILIGRA sont incorrects)
+        if (nbOtherNeigh[neigh] >= 3 ||
+            (nbOtherNeigh[neigh] == 2 && !isEdge) ||
+            (nbOtherNeigh[neigh] + 2 == nbNeigh && nbNeighOfBoth == 2 &&
+              nbOtherNeigh[1 - neigh] == 0)) {
+          if (data.checkIsLineGraph && isEdge) {
+            return false; // si on a une clique de 4 (possible avec le cas >=3), on n'a pas un graphe ligne
           }
           break; // n_u trouvé
-        not_between_both: ;
-        }
-      }
-      if (neigh >= nbNeighOfBoth) { // n_u non trouvé : cas particulier
-        spec_case_ret info = LineComponentSpecCase(lineG, lineNode1, lineNode2,
-            nbNeighOfBoth, neighOfBoth, isNeighOfOne, bitsBufs[2]);
-        if (info.rootNode == -2) {
-          return false; // cas invalide
-        } else if (info.rootNode >= 0) {
-          neigh = info.neigh; // n_u choisi dans J
-          firstEndFound(neighOfBoth[neigh], ((int[]){ rootNode1, rootNode2 }[info.rootNode]));
         }
       }
     } else {
@@ -333,9 +131,7 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
     }
     if (neigh < nbNeighOfBoth) { // n_u trouvé
       lineNode3 = neighOfBoth[neigh];
-      if (data.nbDecEnds[lineNode3] == 0) { // un cas particulier a peut-être déjà décidé sa première extrémité
-        firstEndFound(lineNode3, rootNode2);
-      }
+      firstEndFound(lineNode3, rootNode2);
       bit_off(isNeighOfBoth, lineNode3); // on le retire de l'ensemble pour ne garder que la clique
       --nbNeighOfBoth;
       SWAP(neighOfBoth[neigh], neighOfBoth[nbNeighOfBoth]);
@@ -358,12 +154,7 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
     }
     // voisins de lineNode1 sans neighOfBoth et sans lineNode2
     int nbSpecificNeigh = 0, * restrict specificNeigh = nodesBufs[nodesBufNum];
-    bit_on(isNeighOfBoth, lineNode2);
-    if (lineNode3 >= 0 && data.linesEnds[lineNode3].i == rootNode1) {
-      // cette instruction n'est pas dans l'article ILIGRA mais semble nécessaire
-      // pour gérer le cas de graphe racine load-str '0-1 0-2 0-4 1-3'
-      bit_on(isNeighOfBoth, lineNode3);
-    }
+    bit_on(isNeighOfBoth, lineNode2); // pour exclure lineNode2
     for (int neigh = 0; neigh < lineG->d[lineNode1]; ++neigh) {
       int lineNode4 = lineG->L[lineNode1][neigh];
       if (!bit(isNeighOfBoth, lineNode4)) {

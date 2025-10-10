@@ -187,8 +187,6 @@ void Warning(int warnCode, ...)
   static cstring const messages[] = {
     [GGWARN_NOTHING] =
       "rien.",
-    [GGWARN_NONHANDLED_CASE] =
-      "%s : cas non pris en charge.",
     [GGWARN_QUITTING] =
       "arrêt brutal causé par l'option ``%s``.",
     [GGWARN_EXECUTABLE_PATH_NOT_RELATIVE] =
