@@ -77,30 +77,53 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
     int neigh = nbNeighOfBoth;
     if (nbNeighOfBoth <= 2) {
       // s'il y a un ou deux voisins communs
-      int nbOtherNeigh[2] = {}; // voisins de lineNode3 et soit lineNode1 soit lineNode2 mais pas les deux
+      if (data.checkIsLineGraph && lineG->d[lineNode1] == 2 &&
+          lineG->d[lineNode2] == 2 && lineG->d[neighOfBoth[0]] == 2) {
+        return false; // lineG est un triangle
+      }
+      // voisins de lineNode3 et soit lineNode1 soit lineNode2 mais pas les deux
+      int nbOtherNeigh[2] = {}, otherNeigh[2][2];
       for (neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
         int lineNode3 = neighOfBoth[neigh];
         for (int neigh2 = 0; neigh2 < lineG->d[lineNode3]; ++neigh2) {
           int lineNode4 = lineG->L[lineNode3][neigh2];
-          if (bit(isNeighOfOne, lineNode4) && !bit(isNeighOfBoth, lineNode4)) {
+          if (bit(isNeighOfOne, lineNode4) && !bit(isNeighOfBoth, lineNode4) &&
+              lineNode4 != lineNode1 && lineNode4 != lineNode2) {
+            if (nbOtherNeigh[neigh] < 2) {
+              otherNeigh[neigh][nbOtherNeigh[neigh]] = lineNode4;
+            }
             ++nbOtherNeigh[neigh];
           }
         }
-        nbOtherNeigh[neigh] -= 2; // on enlève lineNode1 et lineNode2
       }
       bool isEdge = nbNeighOfBoth == 2 && GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[1]);
       for (neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
         int lineNode3 = neighOfBoth[neigh], nbNeigh = lineG->d[lineNode3];
-        // condition faite maison (le théorème 3 et la gestion des cas particuliers
-        // de l'article ILIGRA sont incorrects)
-        if (nbOtherNeigh[neigh] >= 3 ||
-            (nbOtherNeigh[neigh] == 2 && !isEdge) ||
-            (nbOtherNeigh[neigh] + 2 == nbNeigh && nbNeighOfBoth == 2 &&
-              nbOtherNeigh[1 - neigh] == 0)) {
+        // conditions faites maison (le théorème 3 et la gestion des cas particuliers
+        // de l'article sur ILIGRA sont incorrects)
+        if (nbOtherNeigh[neigh] >= 3) {
           if (data.checkIsLineGraph && isEdge) {
-            return false; // si on a une clique de 4 (possible avec le cas >=3), on n'a pas un graphe ligne
+            return false; // lineNode1, lineNode2 et neighOfBoth forment une clique : invalide
           }
           break; // n_u trouvé
+        } else if (nbOtherNeigh[neigh] == 2 && !isEdge) {
+          int on1 = otherNeigh[neigh][0], on2 = otherNeigh[neigh][1];
+          if (!GraphHasArc(lineG, on1, on2) ||
+              GraphHasArc(lineG, lineNode1, on1) == GraphHasArc(lineG, lineNode1, on2)) {
+            break; // n_u trouvé
+          }
+        } else if (nbOtherNeigh[neigh] + 2 == nbNeigh && nbNeighOfBoth == 2 &&
+            nbOtherNeigh[1 - neigh] == 0) {
+          break; // n_u trouvé
+        } else if (nbOtherNeigh[neigh] == 1 && nbNeigh == 3) {
+          int lineNode4 = otherNeigh[neigh][0], neigh2 = 0;
+          while (neigh2 < lineG->d[lineNode4] &&
+              is_among(int, lineG->L[lineNode4][neigh2], { lineNode1, lineNode2, lineNode3 })) {
+            ++neigh2;
+          }
+          if (neigh2 < lineG->d[lineNode4] && !bit(isNeighOfOne, lineG->L[lineNode4][neigh2])) {
+            break; // n_u trouvé
+          }
         }
       }
     } else {
