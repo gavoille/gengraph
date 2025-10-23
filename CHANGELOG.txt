@@ -655,7 +655,7 @@ HISTORIQUE
       • L'option ``-seed`` devient [[``-main-seed``]]. Ajout des options
         [[``-seed``]], [[``-print-seeds``]] et [[``-seed-bits``]].
       • Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],
-        [[``-op permute``]], [[``-op redirect``]], [[``-op blow-up``]],
+        ``-op permute``, [[``-op redirect``]], [[``-op blow-up``]],
         [[``-op union-s``]].
       • Suppression des options ``-not``, ``-loop``, ``-dele``,
         ``-delv``, ``-permute`` et ``-redirect``, remplacées par les
@@ -736,3 +736,5 @@ HISTORIQUE
         également traiter les groupes.
       • Les opérations qui prenaient un groupe en paramètre peuvent
         maintenant également fonctionner comme opérateurs binaires.
+      • ``-op permute`` est renommé en [[``-op shuffle``]] et laisse
+        place à un nouveau [[``-op permute``]].

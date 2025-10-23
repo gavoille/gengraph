@@ -765,7 +765,7 @@ int permutation(query* Q)
   case QUERY_INIT:{ // permutation aléatoire de [0,n[ dans wrap
     SET_n(Q->param.i[0]);
     NALLOCZ(int,wrap,Q->n,_i);
-    PermuteR(&Q->rng,wrap,Q->n);
+    ShuffleR(&Q->rng,wrap,Q->n);
     Q->data=wrap;
     return 0;
   }
@@ -1136,7 +1136,7 @@ int expander(query* Q)
     int c,t;
     for(c=0;c<k;){ // répète k fois, pour chaque cycle
       for(t=0;t<Q->n;t++) rep[T[t]][c]=T[(t+1)%Q->n]; // suit et copie le cycle c
-      if(++c<k) PermuteR(&Q->rng,T,Q->n-1); // permutation aléatoire (inutile le dernier coup)
+      if(++c<k) ShuffleR(&Q->rng,T,Q->n-1); // permutation aléatoire (inutile le dernier coup)
       // seul Q->n-1 éléments ont besoin d'être permutés (permutation circulaire)
     }
 

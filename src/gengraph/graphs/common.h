@@ -57,5 +57,7 @@ adjacency_t graphxyaux;
 void opaux_stored_init(query * Q);
 adjacency_t opaux, opaux_unary_samev;
 
+void TransferPropertiesToSubQ(query * Q, query * subQ);
+
 
 #endif

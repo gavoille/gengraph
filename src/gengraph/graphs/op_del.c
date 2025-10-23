@@ -5,9 +5,9 @@
 
 static int VertexAssocAux(query * Q)
 /*
-  Prend en charge les opérations supprimant des sommets (-op del-v) ou changeant leurs
-  numéros (-op permute). Le numéro de chaque sommet du résultat dans le graphe
-  d'origine est donné par le tableau vAssoc.
+  Prend en charge les opérations supprimant des sommets (-op del-v) ou changeant
+  leurs numéros (-op permute). Le tableau vAssoc donne, pour chaque sommet, son
+  nouveau numéro.
 */
 {
   struct optim {
@@ -146,7 +146,7 @@ int op_del_v(query * Q)
         vAssoc[i] = i;
       }
       for (int i = 0; i < r; ++i){
-        int j = randomu_r(&Q->rng, subQ->n - i); // un peu comme Permute()
+        int j = randomu_r(&Q->rng, subQ->n - i); // un peu comme Shuffle()
         SWAP(vAssoc[subQ->n - 1 - i], vAssoc[j]);
       }
       Q->n = subQ->n - r;
@@ -161,14 +161,51 @@ int op_del_v(query * Q)
 
 int op_permute(query * Q)
 {
+  query * subQ = Q->param.Q[0],
+    * permQ = Q->param.Q[1];
+
+  if (Q->code == QUERY_INIT) {
+    TransferPropertiesToSubQ(Q, subQ);
+    QueryInit(subQ);
+    permQ->directed = true;
+    QueryInit(permQ);
+    if (permQ->n > subQ->n) {
+      RET_error(GGERR_INVALID_PARAMETER);
+    }
+    Q->n = subQ->n;
+    NALLOCZ(int, vAssoc, Q->n, _i);
+    NALLOCZ(int, vAssocInv, Q->n, _i);
+    query_edge_data qe_data = {};
+    while (QueryEdge(permQ, &qe_data)) {
+      int i = permQ->i, j = permQ->j;
+      if (vAssoc[i] != i || vAssocInv[j] != j) {
+        RET_error(GGERR_INVALID_PARAMETER);
+      }
+      vAssoc[i] = j;
+      vAssocInv[j] = i;
+    }
+    for (int i = 0; i < Q->n; ++i) {
+      if ((vAssoc[i] == i) != (vAssocInv[i] == i)) {
+        RET_error(GGERR_INVALID_PARAMETER);
+      }
+    }
+    QueryReinit(subQ, &qe_data);
+    Q->data = vAssoc;
+    free(vAssocInv); // recalculé après, malheureusement...
+  }
+
+  return VertexAssocAux(Q);
+}
+
+
+
+int op_shuffle(query * Q)
+{
   if (Q->code == QUERY_INIT) {
     if (opaux(Q) != 0) return 1;
     Q->n = Q->param.Q[0]->n;
-    NALLOC(int, vAssoc, Q->n);
-    for (int i = 0; i < Q->n; ++i) {
-      vAssoc[i] = i;
-    }
-    PermuteR(&Q->rng, vAssoc, Q->n);
+    NALLOCZ(int, vAssoc, Q->n, _i);
+    ShuffleR(&Q->rng, vAssoc, Q->n);
     Q->data = vAssoc;
   }
 

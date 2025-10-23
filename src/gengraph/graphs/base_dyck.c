@@ -24,7 +24,7 @@ int arboricity(query* Q)
       T[0]=0; // racine = 0 plutôt que -1, car P[-1] n'existe pas !
       for(int v=0;v<Q->n;v++) rep[P[v]][t]=P[T[v]]; // copie et permute le père
       rep[P[0]][t]=-1; // père de la racine = -1
-      if(++t<k) PermuteR(&Q->rng,P,Q->n); // si pas fini, on permute aléatoirement P
+      if(++t<k) ShuffleR(&Q->rng,P,Q->n); // si pas fini, on permute aléatoirement P
     }
 
     free(T);

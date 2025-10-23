@@ -187,7 +187,7 @@ int bdrg(query* Q)
     NALLOC(int,T,c); // T=tableau des demi-arêtes
     for(u=k=0;u<Q->n;u++) // parcourt tous les arcs et remplit T
       for(p=0;p<Q->G->d[u];p++) T[k++]=u;
-    PermuteR(&Q->rng,T,c); // mélange aléatoire les demi-arêtes
+    ShuffleR(&Q->rng,T,c); // mélange aléatoire les demi-arêtes
     DegreesZero(Q->G); // pour AddEdge
     for(p=0;p<c;){ // parcourt T et ajoute les arêtes simples
       u=T[p++]; v=T[p++]; if(u==v) continue; // pas de boucle
