@@ -87,8 +87,8 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
     int neigh = nbNeighOfBoth; // indice de lineNode3 dans neighOfBoth
     if (nbNeighOfBoth == 1) { // s'il y a un voisin commun
       int lineNode3 = neighOfBoth[0];
-      if (lineG->d[lineNode1] == 2 && lineG->d[lineNode2] == 2 &&
-          lineG->d[lineNode3] == 2) {
+      if (data.checkIsLineGraph && lineG->d[lineNode1] == 2 &&
+          lineG->d[lineNode2] == 2 && lineG->d[lineNode3] == 2) {
         return false; // lineG est un triangle
       }
       if (!AllHaveBitOn(lineG->d[lineNode3], lineG->L[lineNode3], isNeighOfOne)) {
@@ -106,11 +106,24 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
           }
         }
         if (nbOtherNeigh == 2) {
-          if (!GraphHasArc(lineG, otherNeigh[0], otherNeigh[1]) ||
-              GraphHasArc(lineG, lineNode1, otherNeigh[0]) == GraphHasArc(lineG, lineNode1, otherNeigh[1])) {
-            neigh = 0;
+          int lineNode4 = otherNeigh[0], lineNode5 = otherNeigh[1];
+          bits_t * neighOfLn4 = bitsBufs[2]; // voisins de lineNode4
+          for (int neigh2 = 0; neigh2 < lineG->d[lineNode4]; ++neigh2) {
+            bit_on(neighOfLn4, lineG->L[lineNode4][neigh2]);
           }
-        } else {
+          if (!bit(neighOfLn4, lineNode5)) {
+            neigh = 0; // les deux voisins ne sont pas liés : triangle
+          }
+          for (int neigh2 = 0; neigh2 < lineG->d[lineNode5]; ++neigh2) {
+            int lineNode6 = lineG->L[lineNode5][neigh2];
+            if (lineNode6 != lineNode3 && bit(neighOfLn4, lineNode6)) {
+              neigh = 0; // un voisin commun : triangle
+            }
+          }
+          for (int neigh2 = 0; neigh2 < lineG->d[lineNode4]; ++neigh2) {
+            bit_off(neighOfLn4, lineG->L[lineNode4][neigh2]); // remet à zéro
+          }
+        } else if (nbOtherNeigh == 1) {
           int lineNode4 = otherNeigh[0], neigh2, lineNode5;
           for (neigh2 = 0; neigh2 < lineG->d[lineNode4]; ++neigh2) {
             lineNode5 = lineG->L[lineNode4][neigh2];
@@ -118,8 +131,8 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
               break;
             }
           }
-          if (neigh2 < lineG->d[lineNode4] && !bit(isNeighOfOne, lineG->L[lineNode4][neigh2])) {
-            neigh = 0;
+          if (neigh2 < lineG->d[lineNode4] && !bit(isNeighOfOne, lineNode5)) {
+            neigh = 0; // un voisin adjacent à ni lineNode1 ni lineNode2
           }
         }
       }
