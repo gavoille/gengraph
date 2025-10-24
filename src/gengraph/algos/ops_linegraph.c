@@ -87,8 +87,8 @@ static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode
     int neigh = nbNeighOfBoth; // indice de lineNode3 dans neighOfBoth
     if (nbNeighOfBoth == 1) { // s'il y a un voisin commun
       int lineNode3 = neighOfBoth[0];
-      if (data.checkIsLineGraph && lineG->d[lineNode1] == 2 &&
-          lineG->d[lineNode2] == 2 && lineG->d[lineNode3] == 2) {
+      if (lineG->d[lineNode1] == 2 && lineG->d[lineNode2] == 2 &&
+          lineG->d[lineNode3] == 2) {
         return false; // lineG est un triangle
       }
       if (!AllHaveBitOn(lineG->d[lineNode3], lineG->L[lineNode3], isNeighOfOne)) {

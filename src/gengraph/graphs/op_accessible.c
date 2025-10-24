@@ -67,7 +67,7 @@ int op_accessible(query * Q)
     break;
   }
 
-  return stored_noname(Q);
+  return stored(Q);
 }
 
 

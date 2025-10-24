@@ -792,23 +792,23 @@ OPTIONS
 
          Stocke le graphe en mémoire. Cela requiert un espace en O(n+m),
          où n est le nombre de sommets et m le nombre d'arêtes. Le
-         graphe est remplacé dans la pile par un graphe ''load'' déjà
-         chargé, la plupart de ses attributs étant conservés.
+         graphe est remplacé dans la pile par un graphe déjà chargé, la
+         plupart de ses attributs étant conservés.
 
-         Ex : gengraph ''random'' 50 .05 **-store** [[-fast]] [[-dup]] [[-op maincc]] -fast
+         Ex : gengraph ''random'' 50 .05 **-store** [[-dup]] [[-op maincc]] [[-fast]]
 
          Cet exemple génère un graphe aléatoire à 50 sommets. Il est
-         stocké, mis en mode ``-fast``, puis dupliqué de sorte qu'il en
-         existe deux instances. La seconde instance est absorbée par
-         l'opération ``-op maincc`` qui extrait la principale composante
-         connexe du graphe. À la fin, se trouvent dans la pile le
-         résultat de cette opération ainsi que le graphe d'origine, qui
-         sont donc affichés comme un groupe sur la sortie standard. De
-         cette manière, la matrice d'adjacence du graphe d'origine n'est
-         parcourue entièrement qu'une seule fois : au moment du stockage
-         avec ``-store``, les autres parcours (causés par ``-dup``,
-         ``-op maincc -fast`` et l'affichage final) travaillant tous sur
-         la liste d'adjacence.
+         stocké (et mis automatiquement en mode ``-fast``), puis
+         dupliqué de sorte qu'il en existe deux instances. La seconde
+         instance est absorbée par l'opération ``-op maincc`` qui
+         extrait la principale composante connexe du graphe. À la fin,
+         se trouvent dans la pile le résultat de cette opération ainsi
+         que le graphe d'origine, qui sont donc affichés comme un groupe
+         sur la sortie standard. De cette manière, la matrice
+         d'adjacence du graphe d'origine n'est parcourue entièrement
+         qu'une seule fois : au moment du stockage avec ``-store``, les
+         autres parcours (causés par ``-dup``, ``-op maincc -fast`` et
+         l'affichage final) travaillant tous sur la liste d'adjacence.
 
 ....  ``-print-prop``
 
