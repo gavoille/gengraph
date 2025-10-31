@@ -29,7 +29,7 @@ int stored(query * Q)
       goto not_in_order;
     }
     int curN = optim->curN;
-    if ((curN > 0 && Q->G->L[i][curN - 1] >= j) || (curN < Q->G->d[i] && Q->G->L[i][curN] + 1 < j)) {
+    if (curN > 0 && Q->G->L[i][curN - 1] > j) {
       goto not_in_order;
     }
     while (curN < Q->G->d[i] && Q->G->L[i][curN] < j) {
@@ -52,9 +52,6 @@ int stored(query * Q)
     ALLOC(Q->L, Q->d);
     memcpy(Q->L, Q->G->L[Q->i], Q->d * sizeof(*Q->L));
     return 0;
-
-  case QUERY_END:
-    return opaux(Q);
   }
 
   return 1;
