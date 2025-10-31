@@ -37,7 +37,7 @@ int op_linegraph(query * Q)
     while (QueryEdge(subQ, &qe_data)) {
       // on rajoute le nœud-ligne dans la liste des incidents à subQ->i
       dynarr_push(&incident[subQ->i], Q->n);
-      if (!Q->directed) {
+      if (!Q->directed && subQ->i != subQ->j) {
         // on rajoute le nœud-ligne dans la liste des incidents à subQ->j
         dynarr_push(&incident[subQ->j], Q->n);
       }
@@ -74,17 +74,21 @@ int op_linegraph(query * Q)
   case QUERY_LIST: {
     struct optim * optim = Q->data;
     int subI = optim->lineNodes[Q->i].i, subJ = optim->lineNodes[Q->i].j;
-    if (!Q->directed) {
+    if (Q->directed) {
+      Q->d = optim->incident[subJ].len;
+      ALLOC(Q->L, Q->d);
+      memcpy(Q->L, optim->incident[subJ].data, optim->incident[subJ].len * sizeof(*Q->L));
+    } else if (subI == subJ) {
+      Q->d = optim->incident[subI].len;
+      ALLOC(Q->L, Q->d);
+      memcpy(Q->L, optim->incident[subI].data, Q->d * sizeof(*Q->L));
+    } else {
       Q->d = optim->incident[subI].len + optim->incident[subJ].len - 2;
       ALLOC(Q->L, Q->d);
       CopyIntsWithoutValue(Q->L,
           optim->incident[subI].data, optim->incident[subI].len, Q->i);
       CopyIntsWithoutValue(Q->L + optim->incident[subI].len - 1,
           optim->incident[subJ].data, optim->incident[subJ].len, Q->i);
-    } else {
-      Q->d = optim->incident[subJ].len;
-      ALLOC(Q->L, Q->d);
-      memcpy(Q->L, optim->incident[subJ].data, optim->incident[subJ].len * sizeof(*Q->L));
     }
     return 0;
   }
@@ -113,13 +117,16 @@ int op_linegraph(query * Q)
 int op_linegraph_root(query * Q)
 {
   if (Q->code == QUERY_INIT) {
+    if (Q->directed) {
+      FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH);
+    }
     opaux_stored_init(Q);
 
     query * subQ = Q->param.Q[0];
-    Q->G = RootOfLineGraph(subQ->G, (Q->variant & 1) == 0);
+    Q->G = RootOfLineGraph(subQ->G, (Q->variant & 1) != 1);
     if (Q->G == NULL) Q->G = new_graph(0);
 
-    free_graph(subQ->G), subQ->G = NULL;
+    QueryEnd(subQ);
   }
 
   return stored(Q);

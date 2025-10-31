@@ -136,7 +136,7 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
   return nbNeighOfBoth;
 }
 
-static bool RootOfComposedLineComponent(root_graph_data data, int const lineNode1,
+static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNode1,
     int nodesBufs[][data.lineG->n], bits_t bitsBufs[][bitnslots(data.lineG->n)])
 /*
   Appelée par RootOfLineGraph() pour une composante connexe.
@@ -291,6 +291,9 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
 */
 {
   assert(lineG != NULL && lineG->sym);
+  if (checkIsLineGraph && !GraphIsSimple(lineG)) {
+    FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH);
+  }
   graph * rootG = NULL;
   root_graph_data data = { lineG, checkIsLineGraph, (int[1]){} };
   ALLOC0(data.nbDecEnds, lineG->n); // nombre d'extrémités identifiées (décidées) dans le graphe racine
@@ -306,7 +309,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
       data.linesEnds[lineNode] = (couple){ *data.nbRootNodes, *data.nbRootNodes + 1 };
       *data.nbRootNodes += 2;
     } else {
-      bool isLineGraph = RootOfComposedLineComponent(data, lineNode, nodesBufs, bitsBufs);
+      bool isLineGraph = RootOfLineConnectedComponent(data, lineNode, nodesBufs, bitsBufs);
       if (!isLineGraph) {
         goto let_it_free;
       }

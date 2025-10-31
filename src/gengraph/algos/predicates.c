@@ -388,6 +388,32 @@ bool GraphHasArc(graph const* G, int u, int v)
 }
 
 
+bool GraphIsSimple(graph const * G)
+/*
+  Indique si G est un graphe simple, c'est-à-dire n'a ni boucle ni
+  arête multiple. Complexité : O(n+m).
+*/
+{
+  NALLOC0(bits_t, neighb, bitnslots(G->n));
+  for (int i = 0; i < G->n; ++i) {
+    for (int a = 0; a < G->d[i]; ++a) {
+      int j = G->L[i][a];
+      if (i == j || bit(neighb, j)) {
+        free(neighb);
+        return false;
+      } else {
+        bit_on(neighb, j);
+      }
+    }
+    for (int a = 0; a < G->d[i]; ++a) {
+      bit_off(neighb, G->L[i][a]);
+    }
+  }
+  free(neighb);
+  return true;
+}
+
+
 bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen], bits_t markers[restrict])
 /*
   Indique si les nœuds de subV forment une clique dans G. On cherche une
