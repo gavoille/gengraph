@@ -91,6 +91,8 @@ void TransferPropertiesToSubQ(query * Q, query * subQ)
   standard.
 */
 {
+  subQ->genMode = Q->genMode;
+  subQ->loop = Q->loop;
   subQ->directed = Q->directed;
 }
 
