@@ -39,6 +39,9 @@ query * clone_query(query const * Q)
     Q2->param.s2 = strdup(Q->param.s2);
   }
   ALLOCZ(Q2->param.Q, Q2->param.QLen, clone_query(Q->param.Q[_i]));
+  if (Q->param.sel != NULL) {
+    Q2->param.sel = clone_intsel(Q->param.sel);
+  }
 
   if (Q->G != NULL) {
     Q2->G = clone_graph(Q->G);
