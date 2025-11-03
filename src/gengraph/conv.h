@@ -7,9 +7,8 @@
 
 // Drapeaux modifiant le comportement des fonctions de chargement de graphe
 enum {
-  GCONV_AUTO_SHIFT = 1,   // décaler automatiquement des numéros de sommet s'il n'y a pas de sommet 0
-  GCONV_SINGLE_GRAPH = 2, // premier graphe seulement
-  GCONV_DONT_FREE = 4,    // ne pas libérer la liste à la fin
+  GCONV_SINGLE_GRAPH = 1, // premier graphe seulement
+  GCONV_DONT_FREE = 2,    // ne pas libérer la liste à la fin
 };
 
 

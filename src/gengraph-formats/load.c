@@ -11,7 +11,7 @@ int load(query * Q)
 */
 {
   if (Q->code == QUERY_INIT) {
-    Q->G = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s, GCONV_AUTO_SHIFT | GCONV_SINGLE_GRAPH).G;
+    Q->G = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s, GCONV_SINGLE_GRAPH).G;
     if (!Q->G->sym) Q->directed = true; // si le graphe est asymétrique
   }
 
@@ -21,7 +21,7 @@ int load(query * Q)
 
 int group_load(query * Q)
 {
-  graph_group GG = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s, GCONV_AUTO_SHIFT).GG;
+  graph_group GG = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s, 0).GG;
   Q->param.QLen = GG.n;
   ALLOC(Q->param.Q, GG.n);
   for (int i = 0; i < GG.n; ++i) {

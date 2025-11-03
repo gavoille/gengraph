@@ -738,4 +738,10 @@ HISTORIQUE
         maintenant également fonctionner comme opérateurs binaires.
       • ``-op permute`` est renommé en [[``-op shuffle``]] et laisse
         place à un nouveau [[``-op permute``]].
-      • Nouvelle opération : [[``-op filter-deg``]].
+      • Nouvelles opérations : [[``-op filter-v``]] et [[``-op
+        filter-deg``]].
+      • Les numéros de sommets ne sont plus décalés lors du chargement
+        d'un graphe au format simple (''load''). Précédemment, le sommet
+        de plus petit numéro présent dans l'entrée devenait le sommet
+        n° 0. À présent, il faut utiliser ``-op filter-v`` pour obtenir
+        ce comportement.

@@ -131,75 +131,67 @@ graph * List2Graph(gdesc_t * L, int flags)
   Pour les drapeaux : voir les valeurs commençant par GCONV_.
 */
 {
-  // on calcule n, et on lit les valeurs min (=u) et valeur max (=v) de L
-  int n, u = INT_MAX, v = -1;
+  assert(L == NULL || L->type == T_NODE || L->type == T_UNIN);
+
+  // on détermine n à partir du plus haut numéro de sommet
+  int n = 0;
   for (gdesc_t * p = L; p != NULL; p = p->next) {
-    int x = p->item;
-    if (x >= 0) {
-      if (x < u) u = x;
-      if (x > v) v = x;
+    int v = p->item;
+    if (v >= 0 && v >= n) {
+      n = v + 1;
     }
   }
-  if (L == NULL) u = 0;
-  if (flags & GCONV_AUTO_SHIFT) { // on décale les valeurs dans [0,n[
-    for (gdesc_t * p = L; p != NULL; p = p->next) {
-      p->item -= u;
-    }
-    n = L == NULL ? 0 : v + 1 - u;
-  } else {
-    n = v + 1;
-  }
 
-  NALLOC0(int, D, n);
+  NALLOC0(int, d, n);
 
-  // lit les degrés (sortants) des sommets, et les met dans le tableau D
-  assert(L == NULL || L->type == T_NODE);
-  bool x = true; // x vrai ssi on n'est PAS dans un groupe
+  // lit les degrés (sortants) des sommets, et les met dans le tableau d
+  int u;
+  bool notInGroup = true; // vrai ssi on n'est PAS dans un groupe
   for (gdesc_t * p = L; p != NULL; p = p->next) {
     int v = p->item;
     switch (p->type) {
-      case T_NODE:  x = true; break;
-      case T_EDGE:  ++D[u]; if (u != v) ++D[v]; break; // u-v
-      case T_ARC:   ++D[u]; break;                     // u->v
+      case T_NODE:  notInGroup = true; break;
+      case T_EDGE:  ++d[u]; if (u != v) ++d[v]; break; // u-v
+      case T_ARC:   ++d[u]; break;                     // u->v
       case T_OPENE:                                    // u-(v
-        ++D[u]; if (u != v) ++D[v];
-        x = false;
+        ++d[u]; if (u != v) ++d[v];
+        notInGroup = false;
         break;
-      case T_OPENA: ++D[u]; x = false; break;          // u->(v
+      case T_OPENA: ++d[u]; notInGroup = false; break; // u->(v
       case T_UNIV:                                     // u-*
-        D[u] += n - 2;
-        for (int w = 0; w < n; ++w) ++D[w];
+        d[u] += n - 2;
+        for (int w = 0; w < n; ++w) ++d[w];
         break;
-      case T_UNOUT: D[u] += n - 1; break;              // u->*
+      case T_UNOUT: d[u] += n - 1; break;              // u->*
       case T_UNIN:                                     // *->u
-        x = true;
-        for (int w = 0; w < n; ++w) ++D[w];
-        --D[v];
+        notInGroup = true;
+        for (int w = 0; w < n; ++w) ++d[w];
+        --d[v];
         break;
       default: assert(false);
     }
-    if (x && v >= 0) u = v;
+    if (notInGroup && v >= 0) u = v;
   }
 
   graph * G = new_graph(n); // graphe renvoyé
   for (int u = 0; u < n; ++u) {
-    ALLOC(G->L[u], D[u]);
+    ALLOC(G->L[u], d[u]);
     G->d[u] = 0;
   }
 
   // remplit G
-  x = true; // x vrai ssi on n'est PAS dans un groupe
+  notInGroup = true; // vrai ssi on n'est PAS dans un groupe
   for (gdesc_t * p = L; p != NULL; p = p->next) {
     int v = p->item;
     switch (p->type) {
-      case T_NODE:  x = true; break;
+      case T_NODE:  notInGroup = true; break;
       case T_EDGE:  if (u == v) AddArc(G, u, v); else AddEdge(G, u, v); break;
       case T_ARC:   AddArc(G, u, v); G->sym = false; break;
       case T_OPENE:
         if (u == v) AddArc(G, u, v); else AddEdge(G, u, v);
-        x = false;
+        notInGroup = false;
         break;
-      case T_OPENA: AddArc(G, u, v); G->sym = false; x = false; break;
+      case T_OPENA: AddArc(G, u, v); G->sym = false; notInGroup = false; break;
       case T_UNIV:
         for (int w = 0; w < n; ++w) if (w != u) AddEdge(G, u, w);
         break;
@@ -208,18 +200,18 @@ graph * List2Graph(gdesc_t * L, int flags)
         G->sym = false;
         break;
       case T_UNIN:
-        x = true;
+        notInGroup = true;
         for (int w = 0; w < n; ++w) if (w != v) AddArc(G, w, v);
         G->sym = false;
         break;
       default: assert(false);
     }
-    if (x && v >= 0) u = v;
+    if (notInGroup && v >= 0) u = v;
   }
 
-  if (!(flags & GCONV_DONT_FREE)) GDesc_Free(L);
+  if ((flags & GCONV_DONT_FREE) != GCONV_DONT_FREE) GDesc_Free(L);
 
-  free(D);
+  free(d);
   return G;
 }
 
@@ -234,15 +226,16 @@ graph_or_group_t List2Group(gdesc_t * L, int flags)
 {
   if (L == NULL || L->type != T_NB) { // graphe seul
     graph * G = List2Graph(L, flags);
-    return flags & GCONV_SINGLE_GRAPH ? (graph_or_group_t){ .G = G } : (graph_or_group_t){ .GG = Graph2Group(G) };
+    return (flags & GCONV_SINGLE_GRAPH) == GCONV_SINGLE_GRAPH ?
+      (graph_or_group_t){ .G = G } : (graph_or_group_t){ .GG = Graph2Group(G) };
   }
 
   graph_group GG = { .n = L->item };
   L = L->next;
 
   if (GG.n <= 0) {
-    if (flags & GCONV_SINGLE_GRAPH) FatalError(GGERR_NO_GRAPH_FOUND);
-    if (!(flags & GCONV_DONT_FREE)) GDesc_Free(L);
+    if ((flags & GCONV_SINGLE_GRAPH) == GCONV_SINGLE_GRAPH) FatalError(GGERR_NO_GRAPH_FOUND);
+    if ((flags & GCONV_DONT_FREE) != GCONV_DONT_FREE) GDesc_Free(L);
     return (graph_or_group_t){ .GG = GG };
   } else if (flags & GCONV_SINGLE_GRAPH) {
     GG.n = 1;
@@ -261,10 +254,10 @@ graph_or_group_t List2Group(gdesc_t * L, int flags)
     *dEnd = L; // recolle
   }
 
-  if (!(flags & GCONV_DONT_FREE)) GDesc_Free(L);
+  if ((flags & GCONV_DONT_FREE) != GCONV_DONT_FREE) GDesc_Free(L);
 
   // extrait le premier graphe
-  if (flags & GCONV_SINGLE_GRAPH) {
+  if ((flags & GCONV_SINGLE_GRAPH) == GCONV_SINGLE_GRAPH) {
     graph * G = GG.g[0].G;
     free(GG.g);
     return (graph_or_group_t){ .G = G };

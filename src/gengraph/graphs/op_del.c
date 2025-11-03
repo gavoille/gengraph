@@ -160,6 +160,28 @@ int op_del_v(query * Q)
 }
 
 
+int op_filter_v(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    if (opaux(Q) != 0) return 1;
+    int subN = Q->param.Q[0]->n;
+    NALLOC(int, vAssoc, subN); // numéro du sommet associé dans le graphe absorbé
+    int i, j = 0;
+    for (i = 0; i < subN; ++i) {
+      if (IntSelMatch(Q->param.sel, i)) {
+        vAssoc[j] = i;
+        ++j;
+      }
+    }
+    Q->n = j;
+    REALLOC(vAssoc, Q->n);
+    Q->data = vAssoc;
+  }
+
+  return VertexAssocAux(Q);
+}
+
+
 int op_filter_deg(query * Q)
 {
   if (Q->code == QUERY_INIT) {

@@ -907,6 +907,9 @@ query * ParseOperationArgs(void)
         NextArg("p", "%lf", &Q->param.d[0]);
         if (Q->param.d[0] >= 0.) CheckProba(Q->param.d[0]);
       });
+    GRAPH_CONFIG(("filter-v"), op_filter_v, (.nbQueries = 1), {
+        Q->param.sel = new_intsel(NextArg("sélecteur"));
+      });
     GRAPH_CONFIG(("filter-deg"), op_filter_deg, (.nbQueries = 1), {
         Q->param.sel = new_intsel(NextArg("sélecteur"));
       });
