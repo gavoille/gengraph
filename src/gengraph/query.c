@@ -59,6 +59,7 @@ void free_query(query * Q)
     free_query(Q->param.Q[i]);
   }
   free(Q->param.Q);
+  free_intsel(Q->param.sel);
   free_graph(Q->G);
   free(Q->data);
   free(Q);

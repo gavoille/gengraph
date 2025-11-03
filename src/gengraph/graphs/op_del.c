@@ -1,6 +1,7 @@
 #include "common.h"
 #include "../util/misc.h"
 #include "../util/query.h"
+#include "../selectors.h"
 
 
 static int VertexAssocAux(query * Q)
@@ -164,29 +165,22 @@ int op_filter_deg(query * Q)
   if (Q->code == QUERY_INIT) {
     if (opaux(Q) != 0) return 1;
     query * subQ = Q->param.Q[0];
-    double p = Q->param.d[0];
+    NALLOC0(int, d, subQ->n);
     NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
-    if (p > 0.) {
-      uint64_t const thresh = p * (UINT32_MAX + 1.);
-      int i, j = 0;
-      for (i = 0; i < subQ->n; ++i) {
-        if (RAND_r(&Q->rng) >= thresh) {
-          vAssoc[j] = i;
-          ++j;
-        }
-      }
-      Q->n = j;
-    } else {
-      int r = min(-(int)p, subQ->n);
-      for (int i = 0; i < subQ->n; ++i) {
-        vAssoc[i] = i;
-      }
-      for (int i = 0; i < r; ++i){
-        int j = randomu_r(&Q->rng, subQ->n - i); // un peu comme Shuffle()
-        SWAP(vAssoc[subQ->n - 1 - i], vAssoc[j]);
-      }
-      Q->n = subQ->n - r;
+    query_edge_data qe_data = {};
+    while (QueryEdge(subQ, &qe_data)) {
+      ++d[subQ->i];
+      ++d[subQ->j];
     }
+    int i, j = 0;
+    for (i = 0; i < subQ->n; ++i) {
+      if (IntSelMatch(Q->param.sel, d[i])) {
+        vAssoc[j] = i;
+        ++j;
+      }
+    }
+    free(d);
+    Q->n = j;
     REALLOC(vAssoc, Q->n);
     Q->data = vAssoc;
   }
@@ -203,6 +197,7 @@ int op_permute(query * Q)
   if (Q->code == QUERY_INIT) {
     TransferPropertiesToSubQ(Q, subQ);
     QueryInit(subQ);
+    TransferPropertiesToSubQ(Q, permQ);
     permQ->directed = true;
     QueryInit(permQ);
     if (permQ->n > subQ->n) {

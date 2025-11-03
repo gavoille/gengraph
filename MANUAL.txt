@@ -1050,6 +1050,12 @@ OPTIONS
             −``p`` sommets si ``p`` est un entier négatif. Les arêtes
             incidentes aux sommets supprimés sont également supprimées.
 
+....     ``-op filter-deg <sélecteur>``
+
+            Supprime tous les sommets dont le degré n'est pas compris
+            dans ``sélecteur``. Voir [[``-test``]] pour le format de
+            ``sélecteur``.
+
 ....     ``-op permute``
 
             Permute les numéros des sommets selon un deuxième graphe,

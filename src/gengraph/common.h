@@ -123,6 +123,10 @@ inline double our_fmax(double x, double y) { return x > y ? x : y; }
 
 // Utilisé par ALLOC() et cie
 inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz)
+/*
+  Un realloc() sécurisé et à comportement défini. On peut l'appeler avec
+  buf=NULL pour faire un simple malloc().
+*/
 {
   if (nMemb == 0 || membSz == 0) { // comportement de realloc() indéfini
     free(buf);
@@ -135,6 +139,7 @@ inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz)
   return buf;
 }
 inline void * CallocChecked(size_t nMemb, size_t membSz)
+/* Un calloc() sécurisé et à comportement défini. */
 {
   if (nMemb == 0 || membSz == 0) return NULL; // on préfère éviter l'allocation dans ce cas
   void * buf = calloc(nMemb, membSz);

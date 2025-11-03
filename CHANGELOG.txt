@@ -738,3 +738,4 @@ HISTORIQUE
         maintenant également fonctionner comme opérateurs binaires.
       • ``-op permute`` est renommé en [[``-op shuffle``]] et laisse
         place à un nouveau [[``-op permute``]].
+      • Nouvelle opération : [[``-op filter-deg``]].

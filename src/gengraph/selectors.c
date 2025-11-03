@@ -83,6 +83,9 @@ intsel_t * new_intsel(cstring desc)
   return sel;
 }
 
+intsel_t * clone_intsel(intsel_t * sel)
+{ return memdup(sel, sizeof(*sel) + sel->nb * sizeof(*sel->comp)); }
+
 void free_intsel(intsel_t * sel)
 { free(sel); }
 

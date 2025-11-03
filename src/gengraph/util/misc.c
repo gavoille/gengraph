@@ -50,7 +50,6 @@ void Free2(void * * buf, size_t dim1)
   }
 }
 
-
 /*** Fin common.h ***/
 
 
