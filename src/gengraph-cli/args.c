@@ -32,23 +32,23 @@ static void ParseArgs_Option(void)
       FatalError(GGERR_UNKNOWN_OPTION, ARGS.cur); // option non reconnue
     }
     // on est revenu d’une option, l'aide n'a donc pas été demandée
-    if (!hasGraph) { // l'action a été faite sur le graphe vide initial
+    if (!hasGraph) { // l'action a été faite sur le graphe vide sentinelle
       FatalError(GGERR_REQUIRES_GRAPH, ARGS.argv[ARGS.stack[0]]);
     }
-    while (QSTACK.grpCur > 0 && QSTACK.groups[QSTACK.grpCur].startPos > QSTACK.cur + 1) {
-      if (QSTACK.groups[QSTACK.grpCur].state == GROUP_OPEN) {
-        FatalError(GGERR_REMOVE_OPEN_GROUP);
-      }
-      --QSTACK.grpCur; // supprime les groupes dont le début a été dépassé
+  }
+  while (QSTACK.grpCur > 0 && QSTACK.groups[QSTACK.grpCur].startPos > QSTACK.cur + 1) {
+    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_OPEN) {
+      FatalError(GGERR_REMOVE_OPEN_GROUP);
     }
-    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
-      // ajoute un non-groupe vide
-      ++QSTACK.grpCur;
-      if (QSTACK.grpCur >= Q_STACK_LEN) {
-        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
-      }
-      QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1 };
+    --QSTACK.grpCur; // supprime les groupes dont le début a été dépassé
+  }
+  if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
+    // ajoute un non-groupe vide
+    ++QSTACK.grpCur;
+    if (QSTACK.grpCur >= Q_STACK_LEN) {
+      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
     }
+    QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1 };
   }
 }
 

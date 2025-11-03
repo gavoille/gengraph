@@ -11,7 +11,7 @@ typedef struct {
 } root_graph_data;
 
 static bool AllHaveBitOn(int n, int const T[n], bits_t bits[])
-/* Renvoie vrai si et seulement si, pour chaque i dans T, bits[i] vaut vrai. */
+/* Renvoie vrai si et seulement si, pour chaque j dans T, bits[j] vaut vrai. */
 {
   for (int i = 0; i < n; ++i) {
     if (!bit(bits, T[i])) {
