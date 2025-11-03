@@ -68,7 +68,7 @@ void PopLastQuery(query * Q, graph * G)
 }
 
 
-cmd_string ChangeFilename(char const * origPath, char const * newFilename)
+fixed_str ChangeFilename(char const * origPath, char const * newFilename)
 /*
   Fournit une chaine correspondant à origPath où le nom de fichier est
   remplacé par newFilename.
@@ -76,7 +76,7 @@ cmd_string ChangeFilename(char const * origPath, char const * newFilename)
 {
   char const * lastSlash = strrchr(origPath, '/');
   int filenamePos = lastSlash == NULL ? 0 : lastSlash + 1 - origPath;
-  cmd_string path;
+  fixed_str path;
   sprintf(path.s, "%.*s%s", filenamePos, origPath, newFilename);
   return path;
 }

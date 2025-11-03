@@ -5,7 +5,7 @@
 #include "common.h"
 
 
-cmd_string GetInvocationCmd(void);
+fixed_str GetInvocationCmd(void);
 
 cstring TopChrono(int i);
 

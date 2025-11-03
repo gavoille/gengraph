@@ -7,7 +7,7 @@ int main(int argc, char * argv[])
   // ChangeMainSeed(0);
 
 
-  cmd_string filename;
+  fixed_str filename;
 
   // on teste juste que les écritures de graphes ne causent pas de plantage
 

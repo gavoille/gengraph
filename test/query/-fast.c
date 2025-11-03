@@ -27,7 +27,7 @@ int main(int argc, char * argv[])
   char seedStr[32];
   sprintf(seedStr, "%" PRIu64, seed);
 
-  cmd_string outputFilename = ChangeFilename(argv[0], "graph-nonfast.txt"),
+  fixed_str outputFilename = ChangeFilename(argv[0], "graph-nonfast.txt"),
     outputFilenameFast = ChangeFilename(argv[0], "graph-fast.txt");
 
 

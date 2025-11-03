@@ -19,7 +19,7 @@ void CheckHelp(int level);
 cstring _NextArg(cstring desc, ScanfElem toScan);
 #define NextArg(desc, ...) _NextArg(desc, (ScanfElem){ __VA_ARGS__ })
 void HelpOnSection(void);
-cmd_string GetCurInstrStr(void);
+fixed_str GetCurInstrStr(void);
 
 void Help(void);
 void HelpAPropos(void);

@@ -412,7 +412,7 @@ void Check(query* Q)
     if(k==-2) k=Q->G->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // k=0: valeur impossible
-      cmd_string kStr; sprintf(kStr.s, "%d", k);
+      fixed_str kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     if(CHECK.variant!=0) printf("- variant: %d\n",CHECK.variant);
@@ -433,7 +433,7 @@ void Check(query* Q)
     if(k==-2) k=Q->G->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // il faut k>0
-      cmd_string kStr; sprintf(kStr.s, "%d", k);
+      fixed_str kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     if(CHECK.variant!=0) printf("- variant: %d\n",CHECK.variant);
@@ -455,7 +455,7 @@ void Check(query* Q)
     if(k==-2) k=Q->G->n;
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // il faut k>0
-      cmd_string kStr; sprintf(kStr.s, "%d", k);
+      fixed_str kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     Bar();
@@ -473,7 +473,7 @@ void Check(query* Q)
     double t=CHECK.param.d[0]; // t=paramètre (exposant du RPLG)
     if(((CHECK.variant<2)&&(0<t)&&(t<2)) || // valeurs impossibles
         ((CHECK.variant==2)&&(t<1))) {
-      cmd_string valsStr; sprintf(valsStr.s, "%d %lg", CHECK.variant, t);
+      fixed_str valsStr; sprintf(valsStr.s, "%d %lg", CHECK.variant, t);
       FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, "v t", valsStr.s); // valeurs impossibles
     }
     printf("- parameter: %g\n",t);
@@ -492,7 +492,7 @@ void Check(query* Q)
     int k=CHECK.param.i[0]; // k=paramètre
     printf("- parameter: %d\n",k); // ici k>=0, toujours
     if(k<0) { // k=0 est possible
-      cmd_string kStr; sprintf(kStr.s, "%d", k);
+      fixed_str kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     Bar();
@@ -512,7 +512,7 @@ void Check(query* Q)
     k=min(k,Q->G->n); // pas plus que le nombre de sommets
     printf("- parameter: %d\n",k); // ici k>=1, toujours
     if(k<1) { // k<=0: valeur impossible
-      cmd_string kStr; sprintf(kStr.s, "%d", k);
+      fixed_str kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     Bar();

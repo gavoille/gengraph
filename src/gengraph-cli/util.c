@@ -7,13 +7,13 @@ extern inline void PopQStackGroup(void);
 extern inline void PopQStackEmptyNonGroup(void);
 
 
-cmd_string GetInvocationCmd(void)
+fixed_str GetInvocationCmd(void)
 /*
   Fournit la commande qui a appelé le programme.
   Les paramètres contenant des espaces sont mis entre apostrophes.
 */
 {
-  cmd_string cmd;
+  fixed_str cmd;
   int pos = sprintf(cmd.s, strchr(ARGS.argv[0], ' ') != NULL ? "'%s'" : "%s", ARGS.argv[0]);
   for (int argNum = 1; argNum < ARGS.argc; ++argNum) {
     cstring arg = ARGS.argv[argNum];

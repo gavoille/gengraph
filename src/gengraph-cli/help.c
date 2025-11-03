@@ -5,10 +5,10 @@
 #include <unistd.h>
 
 
-static cmd_string GetFilePath(cstring filename, cstring folder)
+static fixed_str GetFilePath(cstring filename, cstring folder)
 /* Obtient le chemin vers un fichier du programme. */
 {
-  cmd_string filePath;
+  fixed_str filePath;
   int len = strlen(folder);
   if (len > 0 && folder[len - 1] == '/') {
     --len;
@@ -19,7 +19,7 @@ static cmd_string GetFilePath(cstring filename, cstring folder)
       lastSep = strrchr(ARGS.argv[0], '\\');
     }
     if (lastSep != NULL) {
-      snprintf(filePath.s, CMDMAX, "%.*s/%s/%.*s/%s",
+      snprintf(filePath.s, sizeof(filePath.s), "%.*s/%s/%.*s/%s",
         (int)(lastSep - ARGS.argv[0]), ARGS.argv[0], APP_PATHS.toRoot, len, folder, filename);
       return filePath;
     }
@@ -29,15 +29,15 @@ static cmd_string GetFilePath(cstring filename, cstring folder)
       alreadyWarned = true;
     }
   }
-  snprintf(filePath.s, CMDMAX, "%.*s/%s", len, folder, filename);
+  snprintf(filePath.s, sizeof(filePath.s), "%.*s/%s", len, folder, filename);
   return filePath;
 }
 
-cmd_string PathToUrl(cstring path)
+fixed_str PathToUrl(cstring path)
 /* Transforme un chemin en URL commençant par file://. */
 {
   cstring wd = getenv("PWD");
-  cmd_string url;
+  fixed_str url;
   if (path[0] == '/' || (path[0] != '\0' && path[1] == ':') || wd == NULL) {
     sprintf(url.s, "file://%s", path);
   } else {
@@ -86,7 +86,7 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 void OpenHtmlHelp(cstring anchor)
 /* Tente d'ouvrir l'aide HTML à l'ancre spécifiée. */
 {
-  cmd_string url = PathToUrl(GetFilePath("gengraph.html", APP_PATHS.doc).s);
+  fixed_str url = PathToUrl(GetFilePath("gengraph.html", APP_PATHS.doc).s);
   if (anchor != NULL) {
     sprintf(url.s + strlen(url.s), "#%s", anchor);
   }
@@ -163,7 +163,7 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
 void HelpOnSection(void)
 /* Affiche la section du manuel correspondant à la commande en cours. */
 {
-  cmd_string instr = GetCurInstrStr();
+  fixed_str instr = GetCurInstrStr();
   if (SETT.htmlHelp) {
     for (int pos = 0; instr.s[pos] != '\0'; ++pos) {
       if (instr.s[pos] == ' ') {
@@ -182,13 +182,13 @@ void HelpOnSection(void)
   }
 }
 
-cmd_string GetCurInstrStr(void)
+fixed_str GetCurInstrStr(void)
 /*
   Renvoie le texte de la commande actuelle, correspondant à la
   concaténation des paramètres pointés par ARGS.stack.
 */
 {
-  cmd_string str;
+  fixed_str str;
   int pos = sprintf(str.s, "%s", ARGS.argv[ARGS.stack[0]]);
   for (int level = 1; level < ARGS.stackLen; ++level) {
     pos += sprintf(str.s + pos, " %s", ARGS.argv[ARGS.stack[level]]);
@@ -240,7 +240,7 @@ void ListCommands(int mode)
 */
 {
   if (SETT.htmlHelp) {
-    cmd_string htmlId; // identifiant spécial appréhendé en JavaScript
+    fixed_str htmlId; // identifiant spécial appréhendé en JavaScript
     sprintf(htmlId.s, "-html%s", ARGS.cur);
     OpenHtmlHelp(htmlId.s);
   }

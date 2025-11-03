@@ -1,8 +1,8 @@
-#ifndef GENGRAPH_FORMATS_SELECTORS_H
-#define GENGRAPH_FORMATS_SELECTORS_H
+#ifndef GENGRAPH_SELECTORS_H
+#define GENGRAPH_SELECTORS_H
 
 
-#include "internal.h"
+#include <gengraph/common.h>
 
 
 // Type opaque pour le filtrage d'entiers (principalement pour load et -test prop)

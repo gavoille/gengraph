@@ -11,11 +11,6 @@
 #define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
 
 
-// Chaine à longueur maximale fixe pour le retour certaines fonctions (semblable à cmd_string de GenGraph CLI)
-typedef struct {
-  char s[1024];
-} fixed_str;
-
 // Renvoyé par ComputeDegInfo()
 struct deg_info {
   int minDeg, maxDeg;

@@ -108,6 +108,11 @@
 typedef char * string; // chaînes de caractères terminées par '\0'
 typedef char const * cstring;
 
+// Chaine à longueur maximale fixe, utilisée notamment pour le retour de certaines fonctions
+typedef struct {
+  char s[1024];
+} fixed_str;
+
 
 /*** Dans util/misc.c ***/
 

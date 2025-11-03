@@ -58,7 +58,7 @@ inline bool CallCurTest(query * Q)
   return test->test(Q, test->data);
 }
 void ParseTestArgs(void);
-cmd_string GetTestName(qtest_t test);
+fixed_str GetTestName(qtest_t test);
 
 // args_xy.c
 void ParseXYArgs(query * Q);

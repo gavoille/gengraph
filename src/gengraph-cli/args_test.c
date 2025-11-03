@@ -1,7 +1,7 @@
 #include "args.h"
 #include <gengraph/conv.h>
 #include <gengraph/query.h>
-#include <gengraph-formats/selectors.h>
+#include <gengraph/selectors.h>
 
 
 // Types de paramètres communément attendus par les tests
@@ -264,10 +264,10 @@ void ParseTestArgs(void)
 }
 
 
-cmd_string GetTestName(qtest_t test)
+fixed_str GetTestName(qtest_t test)
 /* Essaie de générer une description sympathique du test donné en paramètre. */
 {
-  cmd_string name;
+  fixed_str name;
   if (test.free_data == &free_tests) {
     TestsArray * subTests = test.data;
     if (test.name[0] == '\0') { // pour les alias composés
