@@ -6,6 +6,40 @@
 #include "exploration.h"
 
 
+bool IsSameGraph(graph const * G, graph const * H)
+/*
+  Indique si G et H ont le même nombre de sommets et les mêmes arêtes.
+  G et H ne doivent pas être seulement isomorphes mais identiques, avec
+  les mêmes numéros de sommets, quoique les arêtes peuvent être
+  ordonnées différemment dans chaque L[i].
+*/
+{
+  if (G->n != H->n) {
+    return false;
+  }
+  for (int i = 0; i < G->n; ++i) {
+    if (G->d[i] != H->d[i]) {
+      return false;
+    }
+  }
+  NALLOC0(int, neighCount, G->n); // associe à chaque sommet le nombre d'arêtes allant de i vers lui
+  for (int i = 0; i < G->n; ++i) {
+    for (int a = 0; a < G->d[i]; ++a) {
+      ++neighCount[G->L[i][a]];
+      --neighCount[H->L[i][a]];
+    }
+    for (int a = 0; a < G->d[i]; ++a) {
+      if (neighCount[G->L[i][a]] != 0 || neighCount[H->L[i][a]] != 0) {
+        free(neighCount);
+        return false;
+      }
+    }
+  }
+  free(neighCount);
+  return true;
+}
+
+
 int *Isomorphism(graph* G, graph* H)
 /*
   Renvoie un tableau P <> NULL ssi G est isomorphe à H. Si tel est le
@@ -79,13 +113,13 @@ int *Isomorphism(graph* G, graph* H)
         if(i>0) profile[u][i+2]++; // compte les sommets à distance i>0 de v
         param->D[v]=-1; // réinitialise les distances pour les BFS suivants
       }
-      profile[u][0]=t; // taille du profile
+      profile[u][0]=t; // taille du profil
       profile[u][1]=u; // nom du sommet, pour qsort()
       profile[u][2]=param->cycle; // maille
     }
     QSORT(profile,n,fcmp_profile); // trie les profiles
 
-    if(M==H){ profileH=profile; break; } // on s'arête si M=H
+    if(M==H){ profileH=profile; break; } // on s'arrête si M=H
     profileG=profile; // on refait la boucle pour H
     M=H;
   }

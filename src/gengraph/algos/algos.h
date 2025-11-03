@@ -70,6 +70,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
 
 
 // predicates.c
+bool IsSameGraph(graph const* G, graph const* H);
 int * Isomorphism(graph* G, graph* H);
 graph * Subgraph(graph* G, graph* H);
 int * Minor(graph* H, graph* G);

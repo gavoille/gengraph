@@ -24,6 +24,9 @@ int main(int argc, char * argv[])
 
 #if defined __GNUC__ && __GNUC__ >= 8
   if (cflags) printf("-Wcast-function-type\n");
+  #if __GNUC__ > 8 || (__GNUC__ == 8 && __GNUC_MINOR__ >= 2)
+    if (cflags) printf("-Wno-alloc-size-larger-than\n");
+  #endif
   #if __GNUC__ > 13 || (__GNUC__ == 13 && __GNUC_MINOR__ >= 2)
     if (cflags) printf("-Wno-unused-result\n");
   #endif

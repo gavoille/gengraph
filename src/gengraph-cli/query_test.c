@@ -81,6 +81,13 @@ bool qtest_same_id(query * Q, void * data)
 }
 
 
+bool qtest_same(query * Q, void * data)
+{
+  graph_pair_t G = GetGraphPair(Q, data);
+  return IsSameGraph(G.G2, G.G1);
+}
+
+
 bool qtest_iso(query * Q, void * data)
 {
   graph_pair_t G = GetGraphPair(Q, data);

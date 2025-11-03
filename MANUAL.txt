@@ -2265,6 +2265,14 @@ OPTIONS
             Cet exemple charge les graphes du fichier ``F1`` et supprime
             ceux dont l'identifiant se trouve également dans ``F2``.
 
+....     ``-test same``
+
+            Égalité entre le graphe et le graphe absorbé. Ils doivent
+            avoir les mêmes numéros de sommets et les mêmes arêtes, seul
+            l'ordre des arêtes peut être différent.
+
+            Ex : gengraph ''null'' @ [[-discard]] ''random'' 5 .5 [[-op maincc]] ''triangle'' **-test same** [[@while]]
+
 ....     ``-test iso``
 
             Existence d'un isomorphisme au graphe absorbé. Ce test est
@@ -2783,7 +2791,7 @@ OPTIONS
          répéter des traitements tant qu'il reste des graphes dans la
          pile.
 
-         Ex : gengraph @ ''random'' 30 .2 [[@times]] 20 @ [[-prop size]] [[-print-prop]] -test true [[-discard]] @while
+         Ex : gengraph @ ''random'' 30 .2 [[@times]] 20 @ [[-prop size]] [[-print-prop]] -test true [[-discard]] **@while**
 
 ....  ``@times <n>``
 

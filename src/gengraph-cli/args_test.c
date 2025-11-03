@@ -198,6 +198,7 @@ void ParseTestArgs(void)
       PopQStackGroup();
       ASSIGN_DATA(test, data, &free);
     })
+  TEST_CONFIG("same", same, (PARAMS_GRAPH))
   TEST_CONFIG("iso", iso, (PARAMS_GRAPH))
   TESTS_HAS_IS(minor)
   TESTS_HAS_IS(sub)

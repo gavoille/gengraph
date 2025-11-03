@@ -745,3 +745,4 @@ HISTORIQUE
         de plus petit numéro présent dans l'entrée devenait le sommet
         n° 0. À présent, il faut utiliser ``-op filter-v`` pour obtenir
         ce comportement.
+      • Nouveau test : [[``-test same``]].
