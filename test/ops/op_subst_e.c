@@ -4,7 +4,7 @@
 int main(void)
 {
   InitTest("-op subst-e");
-  // ChangeMainSeed(0);
+  // ChangeMainSeed(0ul);
 
 
   Run("star", "4", "cycle", "6", "-op", "subst-e", "0", "3", "-fast");

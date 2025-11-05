@@ -35,7 +35,7 @@ void CheckMikadoNodes(query * Q, bool withoutExtr)
 int main(void)
 {
   InitTest("mikado");
-  // ChangeMainSeed(0);
+  // ChangeMainSeed(0ul);
 
 
   int n = randomu(30) + 20; // nombre de mikados entre 20 et 49

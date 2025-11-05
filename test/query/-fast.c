@@ -20,7 +20,7 @@ void EnsureFilesAreIdentical(char const * filePath1, char const * filePath2)
 int main(int argc, char * argv[])
 {
   InitTest("-fast");
-  // ChangeMainSeed(0);
+  // ChangeMainSeed(0ul);
 
 
   uint64_t seed = RAND64();

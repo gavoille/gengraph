@@ -746,3 +746,5 @@ HISTORIQUE
         n° 0. À présent, il faut utiliser ``-op filter-v`` pour obtenir
         ce comportement.
       • Nouveau test : [[``-test same``]].
+      • L'opération [[``-op iligra``]] est désormais correcte pour tous
+        les graphes.

@@ -51,7 +51,7 @@ void CheckIsCaterpillar(query * Q)
 int main(void)
 {
   InitTest("caterpillar");
-  // ChangeMainSeed(0);
+  // ChangeMainSeed(0ul);
 
 
   Run("caterpillar", "20");

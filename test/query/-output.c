@@ -4,7 +4,7 @@
 int main(int argc, char * argv[])
 {
   InitTest("-output");
-  // ChangeMainSeed(0);
+  // ChangeMainSeed(0ul);
 
 
   fixed_str filename;

@@ -4,7 +4,7 @@
 int main(void)
 {
   InitTest("-op transpose");
-  // ChangeMainSeed(0);
+  // ChangeMainSeed(0ul);
 
 
   Run("random", "40", ".25", "-directed", "-dup", "-op", "transpose", "-op", "transpose", "-fast");

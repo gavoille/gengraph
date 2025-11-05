@@ -5,7 +5,7 @@
 void EnsureSameGraph(query * Q1, query * Q2)
 /*
   Assure (avec assert()) que Q1 et Q2 ont le même nombre de sommets et
-  exactement les mêmes arêtes. Utilise QueryList().
+  exactement les mêmes arêtes, dans le même ordre. Utilise QueryList().
 */
 {
   assert(Q1->n == Q2->n);

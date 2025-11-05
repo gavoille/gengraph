@@ -5,7 +5,7 @@
 int main(void)
 {
   InitTest("-op line-graph");
-  // ChangeMainSeed(0);
+  // ChangeMainSeed(0ul);
 
 
   Run("random", "15", ".3", "-dup", "-op", "line-graph");

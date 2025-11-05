@@ -22,7 +22,7 @@ void Ensure2QueriesAreSame(void)
 int main(void)
 {
   InitTest("-op inter");
-  // ChangeMainSeed(0);
+  // ChangeMainSeed(0ul);
 
 
   Run("mesh", "4", "4", "cycle", "16", "-op", "inter", "-fast");
