@@ -69,6 +69,9 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
       }
       if (!allNeighOfOne) {
         // il y a un voisin connecté à ni lineNode1 ni lineNode2 : triangle impossible
+        if (nbNeighOfBoth == 2) {
+          return 1 - result; // s'il y a un autre candidat, il faut donc le choisir
+        }
       } else if (lineG->d[lineNode3] >= 5) {
         // il y a au moins trois autres voisins : triangle
         return result;
@@ -81,6 +84,10 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
             ++nbOtherNeigh;
           }
         }
+        if (nbNeighOfBoth == 2 && nbOtherNeigh >= 1 && !GraphHasArc(lineG, neighOfBoth[1 - result], otherNeigh[0])) {
+          // l'autre candidat n'est pas voisin : triangle
+          return result;
+        }
         if (nbOtherNeigh == 2) { // deux autres voisins
           int lineNode4 = otherNeigh[0], lineNode5 = otherNeigh[1];
           bits_t * neighOfLn4 = otherBitBuf; // voisins de lineNode4
@@ -88,9 +95,8 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
             bit_on(neighOfLn4, lineG->L[lineNode4][neigh]);
           }
           bool isResult = false;
-          if (!bit(neighOfLn4, lineNode5) ||
-              (nbNeighOfBoth == 2 && !bit(neighOfLn4, neighOfBoth[1 - result]))) {
-            isResult = true; // les deux nœuds ne sont pas liés, ou l'autre candidat n'est pas voisin : triangle
+          if (!bit(neighOfLn4, lineNode5)) {
+            isResult = true; // les deux nœuds ne sont pas liés : triangle
           } else {
             for (int neigh = 0; neigh < lineG->d[lineNode5]; ++neigh) {
               int lineNode6 = lineG->L[lineNode5][neigh];
@@ -108,24 +114,15 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
           }
         } else if (nbOtherNeigh == 1) { // un autre voisin
           int lineNode4 = otherNeigh[0], neigh;
-          bool adjOtherCand = false;
           for (neigh = 0; neigh < lineG->d[lineNode4]; ++neigh) {
             int lineNode5 = lineG->L[lineNode4][neigh];
-            if (lineNode5 == neighOfBoth[1 - result]) {
-              adjOtherCand = true;
-            } else if (lineNode5 != lineNode1 && lineNode5 != lineNode2 && lineNode5 != lineNode3) {
+            if (lineNode5 != lineNode1 && lineNode5 != lineNode2 && !bit(isNeighOfBoth, lineNode5)) {
               if (!bit(isNeighOfOne, lineNode5)) {
                 return result; // un voisin adjacent à ni lineNode1 ni lineNode2
               }
               break;
             }
           }
-          if (neigh == lineG->d[lineNode4] && nbNeighOfBoth == 2 && !adjOtherCand) {
-            return result; // pas d'autre voisin alors qu'on a un autre candidat non adjacent
-          }
-        } else if (nbNeighOfBoth == 2 && lineG->d[lineNode1] == 3 && lineG->d[lineNode2] == 3) {
-          // pas d'autre voisin mais un autre candidat, et lineNode1 et lineNode2 n'ont pas d'autre voisin
-          return result;
         }
       }
     }
