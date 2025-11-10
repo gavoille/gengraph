@@ -84,7 +84,8 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
             ++nbOtherNeigh;
           }
         }
-        if (nbNeighOfBoth == 2 && nbOtherNeigh >= 1 && !GraphHasArc(lineG, neighOfBoth[1 - result], otherNeigh[0])) {
+        if (nbNeighOfBoth == 2 && nbOtherNeigh >= 1 &&
+            !GraphHasArc(lineG, neighOfBoth[1 - result], otherNeigh[0])) {
           // l'autre candidat n'est pas voisin : triangle
           return result;
         }
@@ -137,17 +138,16 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
 static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNode1,
     int nodesBufs[][data.lineG->n], bits_t bitsBufs[][bitnslots(data.lineG->n)])
 /*
-  Appelée par RootOfLineGraph() pour une composante connexe.
-  Renvoie faux si le graphe ne peut pas être un graphe ligne.
-  N'alloue rien sur le tas. bitsBufs est initialement rempli de zéros,
-  et l'est également à la fin.
+  Appelée par RootOfLineGraph() pour une composante connexe. Renvoie
+  faux si le graphe ne peut pas être un graphe ligne. N'alloue rien sur
+  le tas. bitsBufs est initialement rempli de zéros, et l'est également
+  à la fin.
 
-  La grosse partie consiste à traiter complètement le nœud-ligne donné
-  en paramètre (lineNode1). Traiter un nœud-ligne consiste à déterminer
-  quelle est son extrémité commune avec chacun de ses voisins.
-  Ensuite, une boucle traite le reste de la composante connexe,
-  car il est alors facile de traiter un nœud-ligne dont une extrémité
-  est déjà décidée.
+  La grosse partie consiste à trouver quels nœuds-lignes sont incidents
+  à la première extrémité du nœud-ligne donné en paramètre (lineNode1).
+  Ensuite, une boucle traite le reste de la composante connexe, en
+  créant la seconde extrémité d'un nœud et déterminant les nœuds-lignes
+  incidents, jusqu'à ce que tous les nœuds-lignes aient deux extrémités.
 */
 {
   graph const * lineG = data.lineG;
@@ -168,11 +168,10 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
     } while (false)
 
   int const lineNode2 = lineG->L[lineNode1][0], // lineNode2 est un voisin de lineNode1
-    rootNode1 = *data.nbRootNodes, rootNode2 = rootNode1 + 1;
-  *data.nbRootNodes += 2;
-  data.linesEnds[lineNode1] = (couple){ rootNode1, rootNode2 }; // lineNode1 est placé entre deux nouveaux nœuds
-  data.nbDecEnds[lineNode1] = 2;
-  firstEndFound(lineNode2, rootNode1);
+    firstRootNode = *data.nbRootNodes;
+  ++*data.nbRootNodes;
+  firstEndFound(lineNode1, firstRootNode); // lineNode1 et lineNode2 sont tous les deux connectés à un nouveau nœud
+  firstEndFound(lineNode2, firstRootNode);
 
   bits_t * restrict isNeighOfOne = bitsBufs[0], // union des voisins de lineNode1 et de lineNode2
     * restrict isNeighOfBoth = bitsBufs[1]; // intersection
@@ -189,9 +188,6 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
       ++nbNeighOfBoth;
     } else { // nœud voisin de lineNode1 mais pas de lineNode2
       bit_on(isNeighOfOne, lineNode3);
-      if (lineNode3 != lineNode2) {
-        firstEndFound(lineNode3, rootNode2);
-      }
     }
   }
 
@@ -204,7 +200,6 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
   } else if (indexOfSpecial < nbNeighOfBoth) {
     // n_u de l'article, qui forme un triangle avec lineNode1 et lineNode2
     int lineNode3 = neighOfBoth[indexOfSpecial];
-    firstEndFound(lineNode3, rootNode2);
     bit_off(isNeighOfBoth, lineNode3); // on le retire de l'ensemble pour ne garder que la clique
     --nbNeighOfBoth;
     swap(&neighOfBoth[indexOfSpecial], &neighOfBoth[nbNeighOfBoth]);
@@ -219,28 +214,12 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
   }
 
   bits_t * restrict cliqueMarkers = bitsBufs[3];
-  if (data.checkIsLineGraph) {
-    if (!IsClique(lineG, nbNeighOfBoth, neighOfBoth, cliqueMarkers)) {
-      return false;
-    }
-    // voisins de lineNode1 sans neighOfBoth et sans lineNode2
-    int nbSpecificNeigh = 0, * restrict specificNeigh = nodesBufs[nodesBufNum];
-    bit_on(isNeighOfBoth, lineNode2); // pour exclure lineNode2
-    for (int neigh = 0; neigh < lineG->d[lineNode1]; ++neigh) {
-      int lineNode4 = lineG->L[lineNode1][neigh];
-      if (!bit(isNeighOfBoth, lineNode4)) {
-        specificNeigh[nbSpecificNeigh] = lineNode4;
-        ++nbSpecificNeigh;
-      }
-    }
-    bit_off(isNeighOfBoth, lineNode2);
-    if (!IsClique(lineG, nbSpecificNeigh, specificNeigh, cliqueMarkers)) {
-      return false;
-    }
+  if (data.checkIsLineGraph && !IsClique(lineG, nbNeighOfBoth, neighOfBoth, cliqueMarkers)) {
+    return false;
   }
   for (int neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
-    firstEndFound(neighOfBoth[neigh], rootNode1); // les voisins communs restants sont incidents à rootNode1
-    bit_off(isNeighOfBoth, neighOfBoth[neigh]); // remet à zéro
+    firstEndFound(neighOfBoth[neigh], firstRootNode); // les voisins communs restants sont incidents à rootNode1
+    bit_off(isNeighOfBoth, neighOfBoth[neigh]); // remet tout à zéro
   }
 
   // traite le reste de la composante connexe
