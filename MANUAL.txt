@@ -2789,13 +2789,14 @@ OPTIONS
          Cette commande peut aussi servir à générer des graphes
          aléatoires jusqu'à en obtenir un qui respecte certains
          critères. L'exemple ci-dessous génère un petit graphe ligne
-         connexe qui n'a qu'un seul graphe racine.
+         connexe d'au moins un sommet et qui n'a qu'un seul graphe
+         racine.
 
          Ex : gengraph ''null'' ''null'' @ \
                   -discard -discard \
                   ''random'' 5 .5 [[-op maincc]] \
                   [[-dup]] [[-op line-graph]] \
-                  ''triangle'' [[-test same]] \
+                  ''triangle'' [[-test same]] [[-test order 0]] [[-test or]] \
                 **@while**
 
 ....  ``@times <n>``
