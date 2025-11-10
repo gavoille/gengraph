@@ -2786,6 +2786,18 @@ OPTIONS
 
          Ex : gengraph @ ''random'' 30 .2 [[@times]] 20 @ [[-prop size]] [[-print-prop]] -test true [[-discard]] **@while**
 
+         Cette commande peut aussi servir à générer des graphes
+         aléatoires jusqu'à en obtenir un qui respecte certains
+         critères. L'exemple ci-dessous génère un petit graphe ligne
+         connexe qui n'a qu'un seul graphe racine.
+
+         Ex : gengraph ''null'' ''null'' @ \
+                  -discard -discard \
+                  ''random'' 5 .5 [[-op maincc]] \
+                  [[-dup]] [[-op line-graph]] \
+                  ''triangle'' [[-test same]] \
+                **@while**
+
 ....  ``@times <n>``
 
          Répète n-1 fois l’exécution du bloc (délimité par ``@``), de
