@@ -736,9 +736,6 @@ HISTORIQUE
         également traiter les groupes.
       • Les opérations qui prenaient un groupe en paramètre peuvent
         maintenant également fonctionner comme opérateurs binaires.
-      • ``-op permute`` est renommé en [[``-op permute-random``]] (ou
-        ``-op shuffle``) et laisse place à un nouveau [[``-op
-        permute``]].
       • Nouvelles opérations : [[``-op filter-v``]] et [[``-op
         filter-deg``]].
       • Les numéros de sommets ne sont plus décalés lors du chargement
@@ -750,3 +747,6 @@ HISTORIQUE
       • L'opération [[``-op iligra``]] est désormais correcte pour tous
         les graphes.
       • Nouveau graphe : ''random-permutation''.
+      • ``-op permute`` est renommé en [[``-op permute-random``]] (ou
+        ``-op shuffle``) et laisse place à un nouveau [[``-op
+        permute``]].
