@@ -915,7 +915,11 @@ query * ParseOperationArgs(void)
         Q->param.sel = new_intsel(NextArg("sélecteur"));
       });
     GRAPH_CONFIG(("permute"), op_permute, (.nbQueries = 2));
-    GRAPH_CONFIG(("permute-random", "shuffle"), op_shuffle, (.nbQueries = 1));
+    GRAPH_CONFIG(("permute-random", "shuffle"), op_permute, (.nbQueries = 1), {
+        Q->param.QLen = 2;
+        REALLOC(Q->param.Q, 2);
+        Q->param.Q[1] = PutGraphConfig(random_permutation, I_CONST1(-1));
+      });
     GRAPH_CONFIG(("redirect"), op_redirect, (D_CONST(0.), .nbQueries = 1), {
         NextArg("p", "%lf", &Q->param.d[0]);
         CheckProba(Q->param.d[0]);

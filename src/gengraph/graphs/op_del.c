@@ -221,6 +221,10 @@ int op_permute(query * Q)
     QueryInit(subQ);
     TransferPropertiesToSubQ(Q, permQ);
     permQ->directed = true;
+    adjacency_t random_permutation;
+    if (permQ->adj == random_permutation && permQ->param.i[0] < 0) {
+      permQ->param.i[0] = subQ->n; // pour faire fonctionner -op shuffle
+    }
     QueryInit(permQ);
     if (permQ->n > subQ->n) {
       RET_error(GGERR_INVALID_PARAMETER);
@@ -245,20 +249,6 @@ int op_permute(query * Q)
     QueryReinit(subQ, &qe_data);
     Q->data = vAssoc;
     free(vAssocInv); // recalculé après, malheureusement...
-  }
-
-  return VertexAssocAux(Q);
-}
-
-
-int op_shuffle(query * Q)
-{
-  if (Q->code == QUERY_INIT) {
-    if (opaux(Q) != 0) return 1;
-    Q->n = Q->param.Q[0]->n;
-    NALLOCZ(int, vAssoc, Q->n, _i);
-    PermuteR(&Q->rng, vAssoc, Q->n);
-    Q->data = vAssoc;
   }
 
   return VertexAssocAux(Q);
