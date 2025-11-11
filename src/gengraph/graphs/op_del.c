@@ -147,7 +147,7 @@ int op_del_v(query * Q)
         vAssoc[i] = i;
       }
       for (int i = 0; i < r; ++i){
-        int j = randomu_r(&Q->rng, subQ->n - i); // un peu comme Shuffle()
+        int j = randomu_r(&Q->rng, subQ->n - i); // un peu comme Permute()
         SWAP(vAssoc[subQ->n - 1 - i], vAssoc[j]);
       }
       Q->n = subQ->n - r;
@@ -257,7 +257,7 @@ int op_shuffle(query * Q)
     if (opaux(Q) != 0) return 1;
     Q->n = Q->param.Q[0]->n;
     NALLOCZ(int, vAssoc, Q->n, _i);
-    ShuffleR(&Q->rng, vAssoc, Q->n);
+    PermuteR(&Q->rng, vAssoc, Q->n);
     Q->data = vAssoc;
   }
 

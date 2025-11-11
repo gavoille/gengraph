@@ -107,7 +107,7 @@ adjacency_t
   halfgraph, sumgraph, parachute, chess, klein, rplg, butterfly,
   barbell, shuffle, thetagone, udg, hanoi, banana, flower_snark, biggs,
   permutation, sat, gpetersen, antiprism, deltohedron, helm, haar,
-  turan, kneser, rig, kout, expander, margulis,
+  turan, kneser, rig, kout, expander, margulis, random_permutation,
   alkane,
   grid, clebsch,
   debruijn, kautz,

@@ -127,7 +127,7 @@ color_data GetColorData(query * Q, int * d)
   } break;
   case VCOLOR_RANDG:{
     NALLOCZ(int,T,Q->n,_i);
-    Shuffle(T,Q->n); // T=permutation aléatoire
+    Permute(T,Q->n); // T=permutation aléatoire
     D=GreedyColor(Q->G,T); // calcule les couleurs selon l'ordre T
     y=1+Q->G->int1;
     free(T); // on n'a plus besoin de T

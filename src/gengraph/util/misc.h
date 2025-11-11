@@ -78,7 +78,7 @@ inline void RandomChangePos(pcg32_random_t * rng, uint64_t seed, uint64_t oldPos
 }
 
 
-inline void _ShuffleR(pcg32_random_t * rng, void * T, int n, int sz)
+inline void _PermuteR(pcg32_random_t * rng, void * T, int n, int sz)
 /*
   Permute aléatoirement les n premiers éléments de T. En mettant la fonction
   en ligne (inline), le compilateur devrait optimiser les memcpy().
@@ -92,8 +92,8 @@ inline void _ShuffleR(pcg32_random_t * rng, void * T, int n, int sz)
     memcpy((char *)T + j * sz, swapper, sz);
   }
 }
-#define Shuffle(T, n) _ShuffleR(NULL, T, n, sizeof(*(T)))
-#define ShuffleR(rng, T, n) _ShuffleR(rng, T, n, sizeof(*(T)))
+#define Permute(T, n) _PermuteR(NULL, T, n, sizeof(*(T)))
+#define PermuteR(rng, T, n) _PermuteR(rng, T, n, sizeof(*(T)))
 
 
 inline int lg(unsigned long n)

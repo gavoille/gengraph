@@ -1074,6 +1074,7 @@ OPTIONS
             Ex1 : gengraph ''cycle'' 6 ''load-str'' '0 3->1->2->4->3' **-op permute** [[-label 2]] [[-visu]]
             Ex2 : gengraph ''triangle'' ''clique'' 4 [[-op union-s]] 2 0 . ''load-str'' 0-2 **-op permute** -label 2 -visu
 
+....     ``-op permute-random``
 ....     ``-op shuffle``
 
             Permute aléatoirement les numéros de sommets. Les numéros de
@@ -4549,6 +4550,17 @@ GRAPHES
          soit linéaire, la génération de tous les successeurs prend un
          temps quadratique en le nombre de sommets final du graphe si
          n<0, et O(kn²) si n>0.
+
+....  ''random-permutation n''
+
+         Graphe aléatoire pouvant être utilisé par l'opération [[``-op
+         permute``]]. Les deux exemples suivants sont équivalents :
+
+         Ex1 : gengraph ... [[-op permute-random]]
+         Ex2 : gengraph ... ''random-permutation'' $n -op permute
+
+         où ``$n`` est le nombre de sommets du graphe précédent sur la
+         pile.
 
    GRAPHES COMPOSÉS
 

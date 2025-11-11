@@ -208,7 +208,7 @@ void InitXY(query* Q)
 
     NALLOC(int,P,Q->n);
     for(i=0;i<Q->n;++i) xy->pos[i].x=(double)(P[i]=i); // initialise aussi P[i]
-    Shuffle(P,Q->n); // modifie P[i]
+    Permute(P,Q->n); // modifie P[i]
     for(i=0;i<Q->n;++i) xy->pos[i].y=(double)P[i];
     free(P);
     break;

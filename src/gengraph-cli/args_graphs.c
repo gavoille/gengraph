@@ -479,6 +479,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("rplg"), rplg, (I_USER("n"), D_CONST(0.)), {
         NextArg("t", "%lf", &Q->param.d[0]);
       });
+    GRAPH_CONFIG(("random-permutation"), random_permutation, (I_USER("n"), .directed = true));
       // 2 paramètres utilisateur
     GRAPH_CONFIG(("arboricity"), arboricity, (I_USER("n", "k")));
     GRAPH_CONFIG(("kout"), kout, (I_USER("n", "k")));
@@ -914,7 +915,7 @@ query * ParseOperationArgs(void)
         Q->param.sel = new_intsel(NextArg("sélecteur"));
       });
     GRAPH_CONFIG(("permute"), op_permute, (.nbQueries = 2));
-    GRAPH_CONFIG(("shuffle"), op_shuffle, (.nbQueries = 1));
+    GRAPH_CONFIG(("permute-random", "shuffle"), op_shuffle, (.nbQueries = 1));
     GRAPH_CONFIG(("redirect"), op_redirect, (D_CONST(0.), .nbQueries = 1), {
         NextArg("p", "%lf", &Q->param.d[0]);
         CheckProba(Q->param.d[0]);
@@ -941,7 +942,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("union-de"), op_union_de, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("diff"), op_diff, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("inter"), op_inter, (.special = PARAMS_GROUP));
-    
+  
     // Opérations composées
     GRAPH_CONFIG(("identity"), op_del_v, (D_CONST(0.), .nbQueries = 1));
     GRAPH_CONFIG(("union-d"), op_union_s, (I_CONST1(0), .special = PARAMS_GROUP));

@@ -765,7 +765,7 @@ int permutation(query* Q)
   case QUERY_INIT:{ // permutation aléatoire de [0,n[ dans wrap
     SET_n(Q->param.i[0]);
     NALLOCZ(int,wrap,Q->n,_i);
-    ShuffleR(&Q->rng,wrap,Q->n);
+    PermuteR(&Q->rng,wrap,Q->n);
     Q->data=wrap;
     return 0;
   }
@@ -1136,7 +1136,7 @@ int expander(query* Q)
     int c,t;
     for(c=0;c<k;){ // répète k fois, pour chaque cycle
       for(t=0;t<Q->n;t++) rep[T[t]][c]=T[(t+1)%Q->n]; // suit et copie le cycle c
-      if(++c<k) ShuffleR(&Q->rng,T,Q->n-1); // permutation aléatoire (inutile le dernier coup)
+      if(++c<k) PermuteR(&Q->rng,T,Q->n-1); // permutation aléatoire (inutile le dernier coup)
       // seul Q->n-1 éléments ont besoin d'être permutés (permutation circulaire)
     }
 
@@ -1174,6 +1174,57 @@ int margulis(query* Q)
     if((u==x)&&(v==(y+x+1)%n))   RET_a(true);
     if((u==x)&&(v==(y-x+1+n)%n)) RET_a(true);
     RET_a(false);
+  }
+
+  return 1;
+}
+
+
+int random_permutation(query * Q)
+{
+  struct optim {
+    int * vAssoc, * vAssocInv;
+  };
+
+  switch (Q->code) {
+  case QUERY_INIT: {
+    Q->n = Q->param.i[0];
+    NALLOCZ(int, vAssoc, Q->n, _i);
+    PermuteR(&Q->rng, vAssoc, Q->n);
+    NALLOC(int, vAssocInv, Q->n);
+    for (int i = 0; i < Q->n; ++i) {
+      vAssocInv[vAssoc[i]] = i;
+    }
+    INIT_OPTIM(.vAssoc = vAssoc, .vAssocInv = vAssocInv);
+    return 0;
+  }
+
+  case QUERY_ADJ: {
+    struct optim * optim = Q->data;
+    RET_a(optim->vAssoc[Q->i] == Q->j || (!Q->directed && optim->vAssoc[Q->j] == Q->i));
+  }
+
+  case QUERY_LIST: {
+    struct optim * optim = Q->data;
+    if (Q->directed || optim->vAssoc[Q->i] == Q->i) {
+      Q->d = 1;
+      ALLOC(Q->L, 1);
+      Q->L[0] = optim->vAssoc[Q->i];
+    } else {
+      Q->d = 2;
+      ALLOC(Q->L, 2);
+      Q->L[0] = optim->vAssoc[Q->i];
+      Q->L[1] = optim->vAssocInv[Q->i];
+    }
+    return 0;
+  }
+
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    free(optim->vAssoc);
+    free(optim->vAssocInv);
+    return 0;
+  }
   }
 
   return 1;

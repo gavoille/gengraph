@@ -2118,7 +2118,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   if(CHECK.variant<2) D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi);
   if(CHECK.variant==2){ // permutation aléatoire
     ALLOCZ(D,n,_i);
-    Shuffle(D,n);
+    Permute(D,n);
   }
 
   // calcule core_size, dépend de CHECK.variant et de t
