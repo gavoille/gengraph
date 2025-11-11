@@ -103,11 +103,10 @@ $(BUILD)/gengraph.html: $(BUILD)/tools/clih/generate-html-manual tools/clih/manu
 	./$^ > $@
 
 $(BUILD)/gengraph_base.pdf: $(BUILD)/gengraph.html
-	echo 'Generating $@ from $<...'
-	$(CHROME) --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=$@ $< 2> /dev/null || \
-		echo '>> Failed. Is Chromium installed?'
+	echo 'Generating $@ from $< with $(CHROME)...'
+	$(CHROME) --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=$@ $< 2> /dev/null || echo '>> Failed.'
 $(BUILD)/gengraph.pdf: $(BUILD)/gengraph_base.pdf
-	echo 'Compressing $< into $@...'
+	echo 'Compressing $< into $@ with gs...'
 	title=`head -1 MANUAL.txt` && title=$${title%% [–(]*}
 	gs -q -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -sOutputFile=$@ -c "[ /Title ($$title) /DOCINFO pdfmark" -f $<
 
