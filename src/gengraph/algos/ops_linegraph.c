@@ -213,8 +213,7 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
     bit_off(isNeighOfOne, lineG->L[lineNode2][neigh]);
   }
 
-  bits_t * restrict cliqueMarkers = bitsBufs[3];
-  if (data.checkIsLineGraph && !IsClique(lineG, nbNeighOfBoth, neighOfBoth, cliqueMarkers)) {
+  if (data.checkIsLineGraph && !IsClique(lineG, nbNeighOfBoth, neighOfBoth)) {
     return false;
   }
   for (int neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
@@ -229,7 +228,7 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
       int const newRootNode = *data.nbRootNodes;
       ++*data.nbRootNodes; // pour un nœud-ligne avec déjà une extrémité, on crée l'autre extrémité
       secondEndFound(lineNode4, newRootNode);
-      int nbTouchedNeigh = 0, * restrict touchedNeigh = nodesBufs[nodesBufNum];
+      int nbTouchedNeigh = 0, * restrict touchedNeigh = data.checkIsLineGraph ? nodesBufs[nodesBufNum] : NULL;
       for (int neigh = 0; neigh < lineG->d[lineNode4]; ++neigh) {
         int lineNode5 = lineG->L[lineNode4][neigh]; // chaque nœud-ligne voisin a une nouvelle extrémité connue
         if (data.nbDecEnds[lineNode5] == 0) {
@@ -244,7 +243,7 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
           ++nbTouchedNeigh;
         }
       }
-      if (data.checkIsLineGraph && !IsClique(lineG, nbTouchedNeigh, touchedNeigh, cliqueMarkers)) {
+      if (data.checkIsLineGraph && !IsClique(lineG, nbTouchedNeigh, touchedNeigh)) {
         return false;
       }
     }
@@ -278,7 +277,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   typedef int ints_for_nodes[lineG->n];
   typedef bits_t bits_for_nodes[bitnslots(lineG->n)];
   NALLOC(ints_for_nodes, nodesBufs, checkIsLineGraph ? 3 : 2); // pour plus de simplicité, on alloue tous les tableaux d'un coup
-  NALLOC0(bits_for_nodes, bitsBufs, checkIsLineGraph ? 4 : 3);
+  NALLOC0(bits_for_nodes, bitsBufs, 3);
   for (int lineNode = 0; lineNode < lineG->n; ++lineNode) {
     if (data.nbDecEnds[lineNode] >= 2) { // nœud-ligne déjà traité
     } else if (lineG->d[lineNode] <= 0) { // nœud-ligne isolé

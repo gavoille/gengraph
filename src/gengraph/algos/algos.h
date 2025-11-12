@@ -77,7 +77,7 @@ int * Minor(graph* H, graph* G);
 int * InducedSubgraph(graph* H, graph* G);
 bool GraphHasArc(graph const* G, int u, int v);
 bool GraphIsSimple(graph const * G);
-bool IsClique(graph const * G, int subVLen, int subV[subVLen], bits_t markers[]);
+bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen]);
 
 
 // props.c

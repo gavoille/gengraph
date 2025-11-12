@@ -448,38 +448,44 @@ bool GraphIsSimple(graph const * G)
 }
 
 
-bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen], bits_t markers[restrict])
+bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen])
 /*
-  Indique si les nœuds de subV forment une clique dans G. On cherche une
-  clique orientée : chaque sommet doit avoir un arc vers chaque autre sommet.
-  Le tableau markers doit être rempli avec des zéros et sa taille doit être
-  bitnslots(G->n). Il est demandé en paramètre pour diminuer la complexité d'un
-  appel à IsClique() ; son contenu est remis à zéro à la fin de l'algorithme.
+  Indique si les nœuds de subV forment une clique dans G. Les arêtes
+  doivent être symétriques. Le tableau markers doit être de taille
+  bitnslots(G->n). Il est demandé en paramètre pour diminuer la
+  complexité d'un appel à IsClique() ; son contenu est remis à zéro à la
+  fin de l'algorithme.
 
-  Technique : pour chaque nœud, on crée l'ensemble de ses voisins sous la forme
-  d'un tableau de bits. Si un élément de subV n'est pas dans l'ensemble, alors
-  on renvoie faux.
-  Complexité en temps : O(|subV| + |subE|) où subE est l'ensemble des arcs du
-  sous-graphe induit par subV. Pour avoir une clique, il faut |subE|=|subV|².
+  Technique : dans le tableau de bits markers, on met à 1 le bit
+  correspondant à chaque sommet de subV. Puis pour chaque sommet de
+  subV : on met à 0 les bits correspondant à ce sommet et chacun de ses
+  voisins, puis on vérifie s'il reste un bit à 1 dans subV. Si oui, on
+  renvoie faux, sinon on réactive les bits pour le sommet suivant.
+  Complexité en temps : O(|subV| + |subE|) où subE est l'ensemble des
+  arcs du sous-graphe induit par subV. Pour avoir une clique, il faut
+  |subE|=|subV|×(|subV|-1).
 */
 {
   bool result = true;
-  for (int vNum = 0; vNum < subVLen && result; ++vNum) {
+  NALLOC(bits_t, markers, bitnslots(G->n));
+  for (int vNum = 0; vNum < subVLen; ++vNum) {
+    bit_on(markers, subV[vNum]);
+  }
+  for (int vNum = 0; vNum < subVLen; ++vNum) {
     int v = subV[vNum], deg = G->d[v];
-    bit_on(markers, v);
-    for (int adjNum = 0; adjNum < deg; ++adjNum) {
-      bit_on(markers, G->L[v][adjNum]);
-    }
-    for (int vNum2 = 0; vNum2 < subVLen; ++vNum2) {
-      if (!bit(markers, subV[vNum2])) {
-        result = false;
-        break;
-      }
-    }
-    bit_off(markers, v); // un memset() complet augmenterait la complexité
+    bit_off(markers, v);
     for (int adjNum = 0; adjNum < deg; ++adjNum) {
       bit_off(markers, G->L[v][adjNum]);
     }
+    for (int vNum2 = 0; vNum2 < subVLen; ++vNum2) {
+      if (bit(markers, subV[vNum2])) {
+        result = false;
+        goto done;
+      }
+      bit_on(markers, subV[vNum2]);
+    }
   }
+done:
+  free(markers);
   return result;
 }
