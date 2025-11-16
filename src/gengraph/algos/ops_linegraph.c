@@ -17,10 +17,9 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
   L'une des parties les plus compliquées de l'algorithme consiste à
   déterminer si, au sein de neighOfBoth (les voisins communs à lineNode1
   et lineNode2), il y a un nœud-ligne qui doit former un triangle avec
-  lineNode1 et lineNode2 dans le graphe racine. Cette arête sera alors
-  incidente à rootNode1, alors que toutes les autres seront incidentes à
-  rootNode2. Ce nœud-ligne particulier est nommé n_u dans l'article sur
-  ILIGRA.
+  lineNode1 et lineNode2 dans le graphe racine, et donc n'est pas
+  incident à firstRootNode contrairement à tous les autres. Ce
+  nœud-ligne particulier est nommé n_u dans l'article sur ILIGRA.
 
   Cette fonction renvoie :
   - -1 si le graphe est invalide (triangle ou pas un graphe ligne) ;
@@ -65,6 +64,7 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
       for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
         if (!bit(isNeighOfOne, lineG->L[lineNode3][neigh])) {
           allNeighOfOne = false;
+          break;
         }
       }
       if (!allNeighOfOne) {
@@ -76,45 +76,45 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
         // il y a au moins trois autres voisins : triangle
         return result;
       } else {
-        int nbOtherNeigh = 0, otherNeigh[2]; // voisins de lineNode3 et de soit lineNode1 soit lineNode2
+        int nbNeighLn3 = 0, neighLn3[2]; // voisins de lineNode3 sauf lineNode1 et lineNode2
         for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
           int lineNode4 = lineG->L[lineNode3][neigh];
           if (lineNode4 != lineNode1 && lineNode4 != lineNode2) {
-            otherNeigh[nbOtherNeigh] = lineNode4;
-            ++nbOtherNeigh;
+            neighLn3[nbNeighLn3] = lineNode4;
+            ++nbNeighLn3;
           }
         }
-        if (nbNeighOfBoth == 2 && nbOtherNeigh >= 1 &&
-            !GraphHasArc(lineG, neighOfBoth[1 - result], otherNeigh[0])) {
+        if (nbNeighOfBoth == 2 && nbNeighLn3 >= 1 &&
+            !GraphHasArc(lineG, neighOfBoth[1 - result], neighLn3[0])) {
           // l'autre candidat n'est pas voisin : triangle
           return result;
         }
-        if (nbOtherNeigh == 2) { // deux autres voisins
-          int lineNode4 = otherNeigh[0], lineNode5 = otherNeigh[1];
-          bits_t * neighOfLn4 = otherBitBuf; // voisins de lineNode4
+        if (nbNeighLn3 == 2) { // deux autres voisins
+          int lineNode4 = neighLn3[0], lineNode5 = neighLn3[1];
+          bits_t * neighLn4 = otherBitBuf; // voisins de lineNode4
           for (int neigh = 0; neigh < lineG->d[lineNode4]; ++neigh) {
-            bit_on(neighOfLn4, lineG->L[lineNode4][neigh]);
+            bit_on(neighLn4, lineG->L[lineNode4][neigh]);
           }
           bool isResult = false;
-          if (!bit(neighOfLn4, lineNode5)) {
+          if (!bit(neighLn4, lineNode5)) {
             isResult = true; // les deux nœuds ne sont pas liés : triangle
           } else {
             for (int neigh = 0; neigh < lineG->d[lineNode5]; ++neigh) {
               int lineNode6 = lineG->L[lineNode5][neigh];
-              if (bit(neighOfLn4, lineNode6) && !bit(isNeighOfBoth, lineNode6)) {
+              if (bit(neighLn4, lineNode6) && !bit(isNeighOfBoth, lineNode6)) {
                 isResult = true; // un voisin commun hors de neighOfBoth : triangle
                 break;
               }
             }
           }
           for (int neigh = 0; neigh < lineG->d[lineNode4]; ++neigh) {
-            bit_off(neighOfLn4, lineG->L[lineNode4][neigh]); // remet à zéro
+            bit_off(neighLn4, lineG->L[lineNode4][neigh]); // remet à zéro
           }
           if (isResult) {
             return result;
           }
-        } else if (nbOtherNeigh == 1) { // un autre voisin
-          int lineNode4 = otherNeigh[0], neigh;
+        } else if (nbNeighLn3 == 1) { // un autre voisin
+          int lineNode4 = neighLn3[0], neigh;
           for (neigh = 0; neigh < lineG->d[lineNode4]; ++neigh) {
             int lineNode5 = lineG->L[lineNode4][neigh];
             if (lineNode5 != lineNode1 && lineNode5 != lineNode2 && !bit(isNeighOfBoth, lineNode5)) {
