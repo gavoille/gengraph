@@ -1360,8 +1360,8 @@ OPTIONS
 ....     ``-op iligra``
 
             Calcule le graphe racine (/'/root graph/'/) dont le graphe
-            est adjoint (voir [[``-op line-graph``]]), s'il y en a un et
-            un seul — sans quoi le graphe ''null'' sera remis.
+            est un graphe ligne (voir [[``-op line-graph``]]), s'il y en
+            a un et un seul — sans quoi le graphe ''null'' sera remis.
             L'algorithme ne prend en charge que les graphes simples non
             orientés.
 
@@ -1370,15 +1370,17 @@ OPTIONS
             d'arêtes.
 
             Une variante (``[[-variant]] 1``) permet d'exécuter la
-            fonction sans vérifier que le graphe a bien un et un seul
-            graphe racine, ce qui permet de baisser sa complexité à
-            O(n). Un graphe sera alors fourni en sortie dans tous les
-            cas (et donc même si le graphe en entrée n'est pas un graphe
-            adjoint ou n'est pas simple).
+            fonction en sautant certaines vérifications nécessaires pour
+            garantir que le graphe est bien un graphe ligne simple, ce
+            qui permet de baisser sa complexité à O(n). Un graphe non
+            nul (incorrect) risque alors d'être fourni en sortie même si
+            le graphe en entrée n'est pas un graphe ligne ou n'est pas
+            simple. Cette variante est donc utile si on sait déjà qu'on
+            a un graphe ligne simple.
 
-            Le ''triangle'' est le seul graphe adjoint connexe à avoir
+            Le ''triangle'' est le seul graphe ligne connexe à avoir
             plusieurs graphes racines : lui-même et la griffe
-            (''claw''). Les graphes adjoints ont notamment la propriété
+            (''claw''). Les graphes lignes ont notamment la propriété
             de ne pas contenir la griffe comme sous-graphe induit.
 
             Cette opération stocke le graphe opérande pour s'exécuter.

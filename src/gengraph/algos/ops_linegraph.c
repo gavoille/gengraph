@@ -58,6 +58,9 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
       nbNeighOfBoth == 1) {
     // s'il y a un ou deux voisins communs, l'un d'eux risque de former un triangle ;
     // si on a deux voisins communs non adjacents, l'un des deux forme forcément un triangle
+    if (lineG->d[lineNode1] == 2 && lineG->d[lineNode2] == 2 && lineG->d[neighOfBoth[0]] == 2) {
+      return -1; // le graphe est un triangle
+    }
     for (int result = 0; result < nbNeighOfBoth; ++result) {
       int lineNode3 = neighOfBoth[result];
       bool allNeighOfOne = true;
@@ -151,9 +154,7 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
 */
 {
   graph const * lineG = data.lineG;
-  int nodesBufNum = 0;
-  int endHalfExamined = 0, * restrict halfExamined = nodesBufs[nodesBufNum]; // liste des nœuds-lignes ayant nbDecEnds à 1
-  ++nodesBufNum;
+  int endHalfExamined = 0, * restrict halfExamined = nodesBufs[0]; // liste des nœuds-lignes ayant nbDecEnds à 1
 
   #define firstEndFound(lineNodeExpr, end) \
     do { \
@@ -170,13 +171,15 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
   int const lineNode2 = lineG->L[lineNode1][0], // lineNode2 est un voisin de lineNode1
     firstRootNode = *data.nbRootNodes;
   ++*data.nbRootNodes;
+  if (data.nbDecEnds[lineNode2] != 0) {
+    return false; // la composante connexe a connu un traitement partiel
+  }
   firstEndFound(lineNode1, firstRootNode); // lineNode1 et lineNode2 sont tous les deux connectés à un nouveau nœud
   firstEndFound(lineNode2, firstRootNode);
 
   bits_t * restrict isNeighOfOne = bitsBufs[0], // union des voisins de lineNode1 et de lineNode2
     * restrict isNeighOfBoth = bitsBufs[1]; // intersection
-  int nbNeighOfBoth = 0, * restrict neighOfBoth = nodesBufs[nodesBufNum];
-  ++nodesBufNum;
+  int nbNeighOfBoth = 0, * restrict neighOfBoth = nodesBufs[1];
   for (int neigh = 0; neigh < lineG->d[lineNode2]; ++neigh) {
     bit_on(isNeighOfOne, lineG->L[lineNode2][neigh]);
   }
@@ -194,9 +197,7 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
   int indexOfSpecial = GetLineNodeDoingTriangle(lineG, lineNode1, lineNode2,
       nbNeighOfBoth, neighOfBoth, isNeighOfBoth, isNeighOfOne, bitsBufs[2]);
   if (indexOfSpecial < 0) {
-    if (data.checkIsLineGraph) {
-      return false;
-    }
+    return false;
   } else if (indexOfSpecial < nbNeighOfBoth) {
     // n_u de l'article, qui forme un triangle avec lineNode1 et lineNode2
     int lineNode3 = neighOfBoth[indexOfSpecial];
@@ -217,31 +218,36 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
     return false;
   }
   for (int neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
+    if (data.nbDecEnds[neighOfBoth[neigh]] != 0) {
+      return false; // la composante connexe a connu un traitement partiel
+    }
     firstEndFound(neighOfBoth[neigh], firstRootNode); // les voisins communs restants sont incidents à rootNode1
     bit_off(isNeighOfBoth, neighOfBoth[neigh]); // remet tout à zéro
   }
 
   // traite le reste de la composante connexe
   for (int beginHalfExamined = 0; beginHalfExamined < endHalfExamined; ++beginHalfExamined) {
-    int const lineNode4 = halfExamined[beginHalfExamined];
-    if (data.nbDecEnds[lineNode4] == 1) {
+    int const lineNode3 = halfExamined[beginHalfExamined];
+    if (data.nbDecEnds[lineNode3] == 1) {
       int const newRootNode = *data.nbRootNodes;
       ++*data.nbRootNodes; // pour un nœud-ligne avec déjà une extrémité, on crée l'autre extrémité
-      secondEndFound(lineNode4, newRootNode);
-      int nbTouchedNeigh = 0, * restrict touchedNeigh = data.checkIsLineGraph ? nodesBufs[nodesBufNum] : NULL;
-      for (int neigh = 0; neigh < lineG->d[lineNode4]; ++neigh) {
-        int lineNode5 = lineG->L[lineNode4][neigh]; // chaque nœud-ligne voisin a une nouvelle extrémité connue
-        if (data.nbDecEnds[lineNode5] == 0) {
-          firstEndFound(lineNode5, newRootNode);
-        } else if (data.nbDecEnds[lineNode5] == 1 && data.linesEnds[lineNode4].i != data.linesEnds[lineNode5].i) {
-          secondEndFound(lineNode5, newRootNode); // sauf s'il avait déjà une extrémité en commun
+      secondEndFound(lineNode3, newRootNode);
+      int nbTouchedNeigh = 0, * restrict touchedNeigh = nodesBufs[1];
+      for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
+        int lineNode4 = lineG->L[lineNode3][neigh]; // chaque nœud-ligne voisin a une nouvelle extrémité connue
+        if (data.nbDecEnds[lineNode4] == 0) {
+          firstEndFound(lineNode4, newRootNode);
+        } else if (data.nbDecEnds[lineNode4] == 1 && data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].i) {
+          secondEndFound(lineNode4, newRootNode); // sauf s'il avait déjà une extrémité en commun
         } else {
+          if (data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].i &&
+              data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].j) {
+            return false; // le voisin a ses deux extrémités déterminées mais aucune en commun
+          }
           continue;
         }
-        if (data.checkIsLineGraph) {
-          touchedNeigh[nbTouchedNeigh] = lineNode5;
-          ++nbTouchedNeigh;
-        }
+        touchedNeigh[nbTouchedNeigh] = lineNode4;
+        ++nbTouchedNeigh;
       }
       if (data.checkIsLineGraph && !IsClique(lineG, nbTouchedNeigh, touchedNeigh)) {
         return false;
@@ -276,7 +282,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   ALLOC(data.linesEnds, lineG->n); // identifiants des extrémités
   typedef int ints_for_nodes[lineG->n];
   typedef bits_t bits_for_nodes[bitnslots(lineG->n)];
-  NALLOC(ints_for_nodes, nodesBufs, checkIsLineGraph ? 3 : 2); // pour plus de simplicité, on alloue tous les tableaux d'un coup
+  NALLOC(ints_for_nodes, nodesBufs, 2); // pour plus de simplicité, on alloue tous les tableaux d'un coup
   NALLOC0(bits_for_nodes, bitsBufs, 3);
   for (int lineNode = 0; lineNode < lineG->n; ++lineNode) {
     if (data.nbDecEnds[lineNode] >= 2) { // nœud-ligne déjà traité
