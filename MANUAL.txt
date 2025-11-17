@@ -2125,7 +2125,7 @@ OPTIONS
             vérifier si G contient l'un des 4 mineurs suivants :
 
             !!! gengraph ''clique'' 5 ''wagner'' ''prism'' 5 \
-                  [[{]] ''hajos'' ''cycle'' 3 [[}]] [[-op union]] \
+                  ''hajos'' ''cycle'' 3 [[-op union]] \
                   ''load'' G [[-test is-minor]] [[-filter]]
 
 ....     ``-prop hyper``
