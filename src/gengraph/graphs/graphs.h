@@ -95,10 +95,11 @@
 
 // Graphes fixes
 adjacency_t
-  tutte, icosahedron, rdodecahedron, herschel, goldner_harary, triplex, jaws,
-  starfish, fritsch, soifer, poussin, errera, kittell, frucht, moser,
-  markstrom, robertson, heawood4, wiener_araya, zamfirescu, hatzel, harborth,
-  doily, cricket, moth, antenna, suzuki, bull, hgraph, rgraph;
+  tutte, icosahedron, rdodecahedron, herschel, goldner_harary, triplex,
+  jaws, starfish, fritsch, soifer, poussin, errera, kittell, frucht,
+  moser, markstrom, robertson, heawood4, wiener_araya, zamfirescu,
+  hatzel, harborth, doily, cricket, moth, antenna, suzuki, bull, hgraph,
+  rgraph;
 
 
 // Graphes de base
