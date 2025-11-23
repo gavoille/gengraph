@@ -7,7 +7,8 @@ typedef struct {
   bool checkIsLineGraph; // vérifier si le graphe est bien un graphe ligne
   int * restrict nbRootNodes; // nombre de sommets dans le graphe racine (ce n'est pas un tableau, juste une référence)
   int8_t * restrict nbDecEnds; // nombre d'extrémités identifiées (décidées) dans le graphe racine
-  couple * restrict linesEnds; // identifiants des extrémités
+  couple * restrict linesEnds; // pour chaque nœud-ligne, l'arête correspondante dans le graphe racine
+  bits_t * restrict onlyOneClique; // pour chaque nœud-ligne, mis à vrai lorsqu'il est détecté comme étant dans une seule clique
 } root_graph_data;
 
 static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1, int lineNode2,
@@ -217,12 +218,22 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
   if (data.checkIsLineGraph && !IsClique(lineG, nbNeighOfBoth, neighOfBoth)) {
     return false;
   }
+  if (lineG->d[lineNode1] == nbNeighOfBoth + 1) {
+    bit_on(data.onlyOneClique, lineNode1);
+  }
+  if (lineG->d[lineNode2] == nbNeighOfBoth + 1) {
+    bit_on(data.onlyOneClique, lineNode2);
+  }
   for (int neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
-    if (data.nbDecEnds[neighOfBoth[neigh]] != 0) {
+    int lineNode3 = neighOfBoth[neigh];
+    if (data.nbDecEnds[lineNode3] != 0) {
       return false; // la composante connexe a connu un traitement partiel
     }
-    firstEndFound(neighOfBoth[neigh], firstRootNode); // les voisins communs restants sont incidents à rootNode1
-    bit_off(isNeighOfBoth, neighOfBoth[neigh]); // remet tout à zéro
+    firstEndFound(lineNode3, firstRootNode); // les voisins communs restants sont incidents à rootNode1
+    if (lineG->d[lineNode3] == nbNeighOfBoth + 1) {
+      bit_on(data.onlyOneClique, lineNode3);
+    }
+    bit_off(isNeighOfBoth, lineNode3); // remet tout à zéro
   }
 
   // traite le reste de la composante connexe
@@ -232,25 +243,35 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
       int const newRootNode = *data.nbRootNodes;
       ++*data.nbRootNodes; // pour un nœud-ligne avec déjà une extrémité, on crée l'autre extrémité
       secondEndFound(lineNode3, newRootNode);
-      int nbTouchedNeigh = 0, * restrict touchedNeigh = nodesBufs[1];
-      for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
-        int lineNode4 = lineG->L[lineNode3][neigh]; // chaque nœud-ligne voisin a une nouvelle extrémité connue
-        if (data.nbDecEnds[lineNode4] == 0) {
-          firstEndFound(lineNode4, newRootNode);
-        } else if (data.nbDecEnds[lineNode4] == 1 && data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].i) {
-          secondEndFound(lineNode4, newRootNode); // sauf s'il avait déjà une extrémité en commun
-        } else {
-          if (data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].i &&
-              data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].j) {
-            return false; // le voisin a ses deux extrémités déterminées mais aucune en commun
+      if (!bit(data.onlyOneClique, lineNode3)) {
+        int nbTouchedNeigh = 0, * restrict touchedNeigh = nodesBufs[1];
+        for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
+          int lineNode4 = lineG->L[lineNode3][neigh]; // chaque nœud-ligne voisin a une nouvelle extrémité connue
+          if (data.nbDecEnds[lineNode4] == 0) {
+            firstEndFound(lineNode4, newRootNode);
+          } else if (data.nbDecEnds[lineNode4] == 1 && data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].i) {
+            secondEndFound(lineNode4, newRootNode); // sauf s'il avait déjà une extrémité en commun
+          } else {
+            if (data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].i &&
+                data.linesEnds[lineNode3].i != data.linesEnds[lineNode4].j) {
+              return false; // le voisin a ses deux extrémités déterminées mais aucune en commun
+            }
+            continue;
           }
-          continue;
+          touchedNeigh[nbTouchedNeigh] = lineNode4;
+          ++nbTouchedNeigh;
         }
-        touchedNeigh[nbTouchedNeigh] = lineNode4;
-        ++nbTouchedNeigh;
-      }
-      if (data.checkIsLineGraph && !IsClique(lineG, nbTouchedNeigh, touchedNeigh)) {
-        return false;
+        if (data.checkIsLineGraph && !IsClique(lineG, nbTouchedNeigh, touchedNeigh)) {
+          return false;
+        }
+        for (int neigh = 0; neigh < nbTouchedNeigh; ++neigh) {
+          int lineNode4 = touchedNeigh[neigh];
+          if (data.nbDecEnds[lineNode4] == 1 && lineG->d[lineNode4] == nbTouchedNeigh) {
+            // le nœud-ligne a juste besoin d'une autre extrémité, et pas que ses voisins soient explorés
+            // (on ne crée pas l'extrémité directement pour avoir un meilleur ordre des sommets)
+            bit_on(data.onlyOneClique, lineNode4);
+          }
+        }
       }
     }
   }
@@ -262,24 +283,30 @@ static bool RootOfLineConnectedComponent(root_graph_data data, int const lineNod
 
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
 /*
-  Renvoie le graphe racine d'un graphe ligne s'il en existe un et un seul.
-  Le graphe ligne doit être simple et non orienté, sinon le résultat est imprévu (plantage possible).
+  Renvoie le graphe racine d'un graphe ligne simple et non orienté, s'il
+  en existe un et un seul.
+
   Définition du graphe racine :
-  - Chaque nœud (dit nœud-ligne) de lineG devient une arête dans le graphe rootG renvoyé et réciproquement.
-  - Chaque nœud voisin dans lineG devient une arête ayant une extrémité en commun dans rootG et réciproquement.
+  - Chaque nœud (dit nœud-ligne) de lineG devient une arête dans le
+    graphe rootG renvoyé et réciproquement.
+  - Chaque nœud voisin dans lineG devient une arête ayant une extrémité
+    en commun dans rootG et réciproquement.
   - Il n'y a pas de nœud isolé.
+
   L'algorithme utilisé est ILIGRA (Inverse LIne GRaph Algorithm).
-  Complexité temporelle : O(n) s'il n'est pas nécessaire de vérifier que le graphe est un graphe ligne, sinon O(n+m).
+  Complexité temporelle : O(n) s'il n'est pas nécessaire de vérifier que
+  le graphe est un graphe ligne, sinon O(n+m).
 */
 {
   assert(lineG != NULL && lineG->sym);
-  if (checkIsLineGraph && !GraphIsSimple(lineG)) {
+  if (!lineG->sym || (checkIsLineGraph && !GraphIsSimple(lineG))) {
     FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH);
   }
   graph * rootG = NULL;
   root_graph_data data = { lineG, checkIsLineGraph, (int[1]){} };
-  ALLOC0(data.nbDecEnds, lineG->n); // nombre d'extrémités identifiées (décidées) dans le graphe racine
-  ALLOC(data.linesEnds, lineG->n); // identifiants des extrémités
+  ALLOC0(data.nbDecEnds, lineG->n);
+  ALLOC(data.linesEnds, lineG->n);
+  ALLOC0(data.onlyOneClique, bitnslots(lineG->n));
   typedef int ints_for_nodes[lineG->n];
   typedef bits_t bits_for_nodes[bitnslots(lineG->n)];
   NALLOC(ints_for_nodes, nodesBufs, 2); // pour plus de simplicité, on alloue tous les tableaux d'un coup
@@ -303,5 +330,6 @@ let_it_free:
   free(bitsBufs);
   free(data.nbDecEnds);
   free(data.linesEnds);
+  free(data.onlyOneClique);
   return rootG;
 }
