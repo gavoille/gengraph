@@ -746,7 +746,8 @@ HISTORIQUE
       • Nouveau test : [[``-test same``]].
       • L'opération [[``-op iligra``]] est désormais correcte pour tous
         les graphes.
-      • Nouveau graphe : ''random-permutation''.
+      • Nouvelle variante pour [[``-op del-e``]].
+      • Nouveaux graphes : ''random-permutation'', ''random2''.
       • ``-op permute`` est renommé en [[``-op permute-random``]] (ou
         ``-op shuffle``) et laisse place à un nouveau [[``-op
         permute``]].

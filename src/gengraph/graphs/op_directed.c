@@ -26,10 +26,6 @@ int op_half(query * Q)
     REALLOC(Q->L, Q->d);
     return 0;
   }
-
-  case QUERY_END:
-    Q->param.Q[0]->G = NULL;
-    break;
   }
 
   return opaux_unary_samev(Q);

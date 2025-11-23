@@ -986,10 +986,10 @@ OPTIONS
          graphes au sommet de la pile. Le nombre de graphes absorbés,
          s'il n'est pas indiqué explicitement dans la description de
          l'opération, est de 1. Une opération peut également accepter un
-         groupe (voir [[GROUPES DE REQUÊTES]]) ; hors de tout groupe,
-         elle prendra les deux graphes au sommet de la pile. Les graphes
-         absorbés sont tout bonnement extraits de la pile pour devenir
-         les paramètres de l'opération.
+         groupe (voir [[GROUPES DE REQUÊTES]]) ; si elle n'est pas
+         précédée par un groupe, elle prendra les deux graphes au sommet
+         de la pile. Les graphes absorbés sont tout bonnement extraits
+         de la pile pour devenir les paramètres de l'opération.
 
          Le caractère orienté ou non orienté ([[``-[un]directed``]]) est
          déterminé par l'opération. Plusieurs opérations peuvent être
@@ -1043,6 +1043,9 @@ OPTIONS
 ....     ``-op del-e <p>``
 
             Supprime chaque arête avec une probabilité ``p``.
+
+            Si ``p``<0, −``p`` est la proportion d'arêtes supprimées.
+            Cette variante charge les graphes en mémoire.
 
 ....     ``-op del-v <p>``
 
@@ -4811,7 +4814,13 @@ GRAPHES
 ....  ''random n p (= ring n . -op not -op del-e 1-p)''
 
          Graphe aléatoire à n sommets et dont la probabilité d'avoir une
-         arête entre chaque paire de sommets ``i-j`` est p.
+         arête entre chaque paire de sommets ``i-j`` est p. Il s'agit du
+         graphe aléatoire binomial d'Erdős et Rényi.
+
+....  ''random2 n p (= ring n . -op not -op del-e p-1)''
+
+         Graphe aléatoire à n sommets de densité ``p``. Il s'agit du
+         graphe aléatoire uniforme d'Erdős et Rényi.
 
 ....  ''netgraph (= sierpinski 2 3 -op not)''
 

@@ -672,6 +672,11 @@ query * ParseGraphArgs(void)
         CheckProba(p);
         Q = PutGraphConfig(&op_del_e, D_CONST(1. - p), QUERIES(Q));
       });
+    GRAPH_CONFIG(("random2"), ring, (I_USER("n"), I_CONST2(0), .not = true), {
+        double p; NextArg("p", "%lf", &p);
+        CheckProba(p);
+        Q = PutGraphConfig(&op_del_e, D_CONST(p - 1.), QUERIES(Q));
+      });
     GRAPH_CONFIG(("cylinder"), grid, (I_CONST1(2), I_USER("p", "q")), {
         Q->param.i[2] *= -1;
       });
@@ -902,7 +907,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("noloop"), op_noloop, (.nbQueries = 1));
     GRAPH_CONFIG(("del-e"), op_del_e, (D_CONST(0.), .nbQueries = 1), {
         NextArg("p", "%lf", &Q->param.d[0]);
-        CheckProba(Q->param.d[0]);
+        CheckProba(fabs(Q->param.d[0]));
       });
     GRAPH_CONFIG(("del-v"), op_del_v, (D_CONST(0.), .nbQueries = 1), {
         NextArg("p", "%lf", &Q->param.d[0]);

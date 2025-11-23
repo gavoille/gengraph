@@ -1,4 +1,5 @@
 #include "common.h"
+#include "../graph.h"
 #include "../util/misc.h"
 #include "../util/query.h"
 #include "../selectors.h"
@@ -78,7 +79,7 @@ static int VertexAssocAux(query * Q)
 }
 
 
-int op_del_e(query * Q)
+int op_del_e_pos(query * Q)
 {
   struct optim {
     uint64_t threshold; // seuil à partir duquel l'arête est conservée
@@ -87,9 +88,9 @@ int op_del_e(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (opaux(Q) != 0) return 1;
+    if (opaux_unary_samev(Q) != 0) return 1;
     INIT_OPTIM(.threshold = Q->param.d[0] * (UINT32_MAX + 1.), .lastEdge = -1);
-    break;
+    return 0;
 
   case QUERY_ADJ: {
     struct optim * optim = Q->data;
@@ -121,6 +122,66 @@ int op_del_e(query * Q)
   }
 
   return opaux_unary_samev(Q);
+}
+
+int op_del_e_neg(query * Q)
+{
+  query * subQ = Q->param.Q[0];
+  DeclareDynArr(couple);
+
+  switch (Q->code) {
+  case QUERY_INIT:
+    if (opaux_unary_samev(Q) != 0) return 1;
+    DynArr(couple) subEdges = {};
+    query_edge_data qe_data = {};
+    while (QueryEdge(subQ, &qe_data)) {
+      dynarr_push(&subEdges, (couple){ subQ->i, subQ->j });
+    }
+    QueryReinit(subQ, &qe_data);
+    long m = round((Q->param.d[0] + 1.) * subEdges.len);
+    Q->G = new_graph(Q->n);
+    graph * G = Q->G;
+    if (Q->directed) {
+      G->sym = false;
+    }
+    hm_memset(G->d, 0, G->n);
+    for (long k = 0; k < m; ++k) {
+      long chosenEdge = k + randomu_r(&Q->rng, subEdges.len - k);
+      swap(&subEdges.data[k], &subEdges.data[chosenEdge]);
+      couple e = subEdges.data[k];
+      ++G->d[e.i];
+      if (!Q->directed) {
+        ++G->d[e.j];
+      }
+    }
+    for (int i = 0; i < G->n; ++i) {
+      ALLOC(G->L[i], G->d[i]);
+      G->d[i] = 0;
+    }
+    subEdges.len = m;
+    dynarr_shrink(&subEdges);
+    for_slice (couple, e, subEdges) {
+      AddArc(G, e.i, e.j);
+      if (!Q->directed) {
+        AddArc(G, e.j, e.i);
+      }
+    }
+    free(subEdges.data);
+    break;
+
+  case QUERY_NAME:
+    return opaux_unary_samev(Q);
+  }
+
+  return stored(Q);
+}
+
+int op_del_e(query * Q)
+{
+  if (Q->param.d[0] < 0) {
+    return op_del_e_neg(Q);
+  }
+  return op_del_e_pos(Q);
 }
 
 
