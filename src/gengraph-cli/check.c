@@ -384,7 +384,7 @@ void Check(query* Q)
       printf("\n");
       printf("- simple and undirected: %s\n",info.simpleUndir?"yes":"no");
       printf("- geometric (X,Y positions): %s\n",Q->G->pos!=NULL?"yes":"no");
-      printf("- edge-weights: %s\n",Q->G->W?"yes":"no");
+      printf("- edge weights: %s\n",Q->G->W?"yes":"no");
       printf("- #nodes: %'d\n",Q->G->n);
       printf("- #arcs: %'d\n",info.nbEdges);
       printf("- #self-loops: %'d\n",info.nbLoops);

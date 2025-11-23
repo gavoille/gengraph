@@ -6,7 +6,7 @@ int rpartite(query* Q)
   Utilise i<j.
 
   Les sommets sont numérotés consécutivement dans chacune des
-  parts. Utilise un tableau wrap: wrap[k]=a_1+...+a_k
+  parts. Utilise un tableau wrap : wrap[k]=a_1+...+a_k
   est la k-ième somme partielle, avec wrap[0]=0. Donc les sommets de
   la part i sont numérotés de wrap[i-1] à wrap[i] (exclu).
 */
@@ -31,48 +31,59 @@ int rpartite(query* Q)
     int *wrap=Q->data;
     /*
       Pour calculer l'adjacence, avec i<j, on calcule les numéros de
-      la part de i et de j: adjacent ssi part(i)<>part(j). Pour cela,
+      la part de i et de j : adjacent ssi part(i)<>part(j). Pour cela,
       on fait une recherche dichotomique de la part de i (c'est-à-dire
       d'un k tq wrap[k]<=i<wrap[k+1]). La complexité est O(log(r)),
       r=#parts.
     */
 
-    // Cherche la part de i dans [s,r[: au départ c'est dans [0,r[
+    // Cherche la part de i dans [s,r[ : au départ c'est dans [0,r[
     s=0;
-    k=r/2;
-    while(s<r){
+    k=r>>1;
+    while(s+1<r){
       if(Q->i<wrap[k]){
         if(Q->j>=wrap[k]) RET_a(true); // i et j sont dans des parts <>
-        r=k; // ici i<j<wrap[k]: on cherche dans [s,k[
-        k=(s+k)>>1;
+        r=k; // ici i<j<wrap[k] : on cherche dans [s,k[
       }else{ // ici wrap[k]<=i<j
         if(Q->j<wrap[k+1]) RET_a(false); // i et j sont dans la part k
-        s=k; // ici wrap[k]<=i<j: on cherche dans [k,r]
-        k=(k+r)>>1;
+        s=k; // ici wrap[k]<=i<j : on cherche dans [k,r]
       }
+      k=(s+r)>>1;
     }
-    RET_a((Q->j>=wrap[k+1])); // ici i est dans la part k. On vérifie si j aussi
+    RET_a(Q->j>=wrap[k+1]); // ici i est dans la part k. On vérifie si j aussi
   }
 
   case QUERY_LIST: {
     int * wrap = Q->data;
-    for (k = 1; wrap[k] <= Q->i; ++k);
-    s = wrap[k];
-    Q->d = 0;
+    // recherche dichotomique pour trouver la part de Q->i
+    s = 0;
+    while (s + 1 < r) {
+      k = (s + r) >> 1;
+      if (Q->i < wrap[k]) {
+        r = k;
+      } else {
+        s = k;
+      }
+    }
+    k = s;
+    // Q->i est maintenant dans la part k
+    s = wrap[k + 1];
+    int d = 0;
     if (Q->directed) {
       ALLOC(Q->L, Q->n - s);
     } else {
-      ALLOC(Q->L, Q->n - (wrap[k] - wrap[k - 1]));
-      int s2 = wrap[k - 1];
-      for (int j = 0; j < s2; ++j) {
-        Q->L[Q->d] = j;
-        ++Q->d;
+      ALLOC(Q->L, Q->n - (wrap[k + 1] - wrap[k]));
+      r = wrap[k];
+      for (int j = 0; j < r; ++j) {
+        Q->L[d] = j;
+        ++d;
       }
     }
     for (int j = s; j < Q->n; ++j) {
-      Q->L[Q->d] = j;
-      ++Q->d;
+      Q->L[d] = j;
+      ++d;
     }
+    Q->d = d;
     return 0;
   }
   }
