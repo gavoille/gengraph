@@ -29,7 +29,6 @@ int name_of_your_graph(query * Q)
 Only these two codes are mandatory. The possible codes are described in
 the following table.
 
-|----------------------------------------------|
 | Code | Specific input | Output | Description |
 |:----:|:--------------:|:------:|-------------|
 | `QUERY_INIT` | None | `Q->n` | Checks validity of arguments, initializes and returns the number of vertices. |
@@ -39,6 +38,9 @@ the following table.
 | `QUERY_LIST` | `Q->i` | `Q->d`, `Q->L` | Returns the neighbors of a vertex. |
 | `QUERY_EDGE` | None | `Q->i`, `Q->j` | Gives the next edge (or `-1, -1` if all were given). |
 | `QUERY_NAME` | `Q->i` | `Q->name` | Gives the name of a vertex. |
+
+All the command-line parameters are in the substruct `Q->param` of the
+`query` structure.
 
 You can store local data in `Q->data` (this is required for `QUERY_EDGE`
 to function). If `Q->data` contains a struct, it should probably be
@@ -51,7 +53,7 @@ examples.
 
 The function should return 0 on success and 1 on failure, but
 `QUERY_REINIT`, `QUERY_ADJ` and `QUERY_END` are considered to be always
-successful.
+successful, and other codes should either always fail or always succeed.
 
 You can use `graphaux_rep` auxiliary function for graphs where all
 vertices have a small degree. The macros `NEW_REP` and `REP_MATRIX` can
@@ -65,7 +67,21 @@ together).
 
 ### Create the command
 
-Open the file `src/gengraph-cli/args_graphs.h` and use the
+Open the file `src/gengraph-cli/args_graphs.c` and use the
 `GRAPH_CONFIG` macro to create the command for your graph class, in the
 function `ParseGraphArgs`. Before the function is a long comment
 explaining what the arguments of `GRAPH_CONFIG` are.
+
+## How to add a new operation?
+
+The process is the same as for new graph classes. The prefix of files is
+`op`, and functions should also have this prefix.
+
+The parameter queries are stored in `Q->param.Q`. To read them, you must
+use the wrapper API declared in `src/gengraph/query.h`: `QueryInit`,
+`QueryAdj`, `QueryList`… Note that the `QueryList` and `QueryEdge`
+functions never fail (they use `QueryAdj` as fallback). Functions of the
+file `aux.c` are very helpful, especially `opaux` to init/end all
+parameter queries.
+
+The command must be added in the function `ParseOperationArgs`.
