@@ -3910,7 +3910,7 @@ GRAPHES
 
          Arbre à n·(k+1)+1 sommets composés de n>0 copies d'étoiles à k
          branches connectées, par une feuille, à un unique sommet. Si
-         k=0, il s'agit d'un ''stable'' à k+1 sommets.
+         k=0, il s'agit d'un ''stable'' à n+1 sommets.
 
 ....  ''moser''
 
