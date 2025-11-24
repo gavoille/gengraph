@@ -207,8 +207,13 @@ bool ParseStackOptions(void)
       // on supprime le groupe complet
       while (QSTACK.cur >= QSTACK.groups[QSTACK.grpCur].startPos) {
         free_query(QSTACK.stack[QSTACK.cur]);
+        --QSTACK.cur;
       }
-      QSTACK.groups[QSTACK.grpCur].state = GROUP_NONE;
+      if (QSTACK.groups[QSTACK.grpCur - 1].state == GROUP_CLOSED) {
+        QSTACK.groups[QSTACK.grpCur].state = GROUP_NONE;
+      } else {
+        --QSTACK.grpCur;
+      }
     } else {
       // on supprime la dernière requête
       free_query(QSTACK.stack[QSTACK.cur]);
@@ -254,7 +259,7 @@ bool ParseGroupOptions(void)
     OpenGroup();
   } else if (ARG_EQ("}")) {
     if (QSTACK.groups[QSTACK.grpCur].state != GROUP_OPEN) {
-      FatalError(GGERR_NEEDS_OPEN_GROUP, ARGS.argv[ARGS.stack[0]], ARGS.argi);
+      FatalError(GGERR_REQUIRES_OPEN_GROUP, ARGS.cur, ARGS.argi);
     }
     QSTACK.groups[QSTACK.grpCur].state = GROUP_CLOSED;
     OpenGroup();
@@ -265,15 +270,19 @@ bool ParseGroupOptions(void)
     if (n > nbQ) {
       FatalError(GGERR_REQUIRES_MORE_GRAPHS, ARGS.argv[ARGS.stack[0]], nbQ, n);
     }
-    OpenGroup();
-    QSTACK.groups[QSTACK.grpCur].startPos = QSTACK.cur - n + 1;
-  } else if (ARG_EQ("-ungroup")) {
-    if (QSTACK.grpCur > 0) {
-      if (QSTACK.grpCur > 1) {
-        QSTACK.groups[QSTACK.grpCur - 1].state = QSTACK.groups[QSTACK.grpCur].state;
-      }
-      --QSTACK.grpCur;
+    int startPos = QSTACK.cur - n + 1;
+    if (QSTACK.groups[QSTACK.grpCur].startPos == startPos) {
+      QSTACK.groups[QSTACK.grpCur].state = GROUP_OPEN;
+    } else {
+      OpenGroup();
+      QSTACK.groups[QSTACK.grpCur].startPos = startPos;
     }
+  } else if (ARG_EQ("-ungroup")) {
+    if (QSTACK.grpCur <= 0 || QSTACK.groups[QSTACK.grpCur].state != GROUP_NONE ||
+        QSTACK.groups[QSTACK.grpCur - 1].state != GROUP_CLOSED) {
+      FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.cur, ARGS.argi);
+    }
+    QSTACK.groups[QSTACK.grpCur - 1].state = GROUP_NONE;
   } else if (ARG_EQ("-forget-ids")) {
     for (int i = QSTACK.groups[QSTACK.grpCur].startPos; i <= QSTACK.cur; ++i) {
       QSTACK.stack[i]->id = -1;

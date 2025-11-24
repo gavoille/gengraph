@@ -12,6 +12,7 @@ extern inline void CheckProba(double p);
 static void ParseArgs_Option(void)
 /* Exécute une option à partir de ARGS.argv[ARGS.argi]. */
 {
+  int const initialArgI = ARGS.argi;
   if (ParseMiscOptions() || ParseOutputSettingsOptions()) {
   } else if (ARG_EQ("-test")) {
     ParseTestArgs();
@@ -38,7 +39,7 @@ static void ParseArgs_Option(void)
   }
   while (QSTACK.grpCur > 0 && QSTACK.groups[QSTACK.grpCur].startPos > QSTACK.cur + 1) {
     if (QSTACK.groups[QSTACK.grpCur].state == GROUP_OPEN) {
-      FatalError(GGERR_REMOVE_OPEN_GROUP);
+      FatalError(GGERR_OPEN_GROUP_DESTROYED, ARGS.argv[initialArgI], initialArgI);
     }
     --QSTACK.grpCur; // supprime les groupes dont le début a été dépassé
   }
@@ -49,6 +50,10 @@ static void ParseArgs_Option(void)
       FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
     }
     QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1 };
+  }
+  while (QSTACK.grpCur > 0 && QSTACK.groups[QSTACK.grpCur].state == GROUP_NONE &&
+      QSTACK.groups[QSTACK.grpCur - 1].state != GROUP_CLOSED) {
+    --QSTACK.grpCur; // fusionne les non-groupes en fin de pile
   }
 }
 

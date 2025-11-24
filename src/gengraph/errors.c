@@ -99,12 +99,12 @@ void Error(int errorCode, ...)
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =
       "graphe vide ou DFS/BFS à partir d'un sommet non valide.",
 
-    [GGERR_NEEDS_OPEN_GROUP] =
+    [GGERR_REQUIRES_OPEN_GROUP] =
       "la commande ``%s`` (argument n° %d) requiert un groupe ouvert, sans sous-groupe.",
-    [GGERR_REMOVE_OPEN_GROUP] =
-      "suppression d'un groupe encore ouvert.",
+    [GGERR_OPEN_GROUP_DESTROYED] =
+      "le début d'un groupe encore ouvert a été dépassé suite à l'exécution de la commande ``%s`` (argument n° %d).",
     [GGERR_REQUIRES_CLOSED_GROUP] =
-      "``%s`` (argument n° %d) requiert un groupe fermé.",
+      "la commande ``%s`` (argument n° %d) requiert un groupe fermé.",
 
     [GGERR_CANNOT_ACCESS_FILE] =
       "ouverture du fichier « %s » impossible.",

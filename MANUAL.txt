@@ -905,11 +905,12 @@ OPTIONS
 
       La pile de requêtes peut être divisée en plusieurs groupes de
       requêtes. Les groupes sont créés sur la ligne de commande à l'aide
-      d'accolades (chacune doit être entourée d'espaces). Ils peuvent
-      également être générés par un groupe de graphes qui se reconnaît
-      par le symbole ``+`` à sa fin, par exemple ''load+''. Les graphes
-      précédant le premier groupe ou situés après un groupe constituent
-      également une sorte de groupe, parfois appelé non-groupe.
+      d'accolades (chacune doit être entourée d'espaces pour constituer
+      un argument sur la ligne de commande). Ils peuvent également être
+      générés par un groupe de graphes qui se reconnaît par le symbole
+      ``+`` à sa fin, par exemple ''load+''. Les graphes précédant le
+      premier groupe ou situés après un groupe constituent également une
+      sorte de groupe, parfois appelé non-groupe.
 
       Les options de cette section agissent sur le groupe (ou le
       non-groupe) actuellement ouvert. Les options des autres sections
@@ -936,8 +937,7 @@ OPTIONS
 
 ....  ``-ungroup``
 
-         Fusionne l'avant-dernier et le dernier groupe, en adoptant
-         l'état du dernier (ouvert ou non-groupe).
+         Dégroupe le dernier groupe fermé.
 
 ....  ``-forget-ids``
 
