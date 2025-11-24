@@ -396,6 +396,10 @@ void FreeFuncDef(Slice(FDFuncCase) funcDef)
       FreeFDExpression(expr);
     }
     free(fc.params.data);
+    for_slice (FDExpression, expr, fc.guards) {
+      FreeFDExpression(expr);
+    }
+    free(fc.guards.data);
     if (fc.value != NULL) {
       FreeFDExpression(*fc.value);
       free(fc.value);
