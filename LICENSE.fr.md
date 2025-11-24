@@ -1,6 +1,6 @@
 # Informations de licence du logiciel GenGraph
 
-**Copyright © 2024 Cyril Gavoille**
+**Copyright © 2025 Cyril Gavoille**
 
 Ce projet est un logiciel libre. Vous pouvez le redistribuer et
 le modifier sous les termes de la licence libre CeCILL-C,
