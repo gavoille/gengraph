@@ -5,7 +5,8 @@
 void EnsureSameGraph(query * Q1, query * Q2, bool initEnd)
 /*
   Assure (avec assert()) que Q1 et Q2 ont le même nombre de sommets et
-  exactement les mêmes arêtes, dans le même ordre. Utilise QueryList().
+  les mêmes arêtes. Utilise QueryList(). Fait le même travail que la
+  fonction IsSameGraph.
 
   initEnd indique s'il faut appeler QueryInit et QueryEnd sur les deux
   requêtes, ou si cela est fait par ailleurs.
@@ -19,7 +20,16 @@ void EnsureSameGraph(query * Q1, query * Q2, bool initEnd)
   for (int i = 0; i < Q1->n; ++i) {
     QueryList(Q1, i);
     QueryList(Q2, i);
-    assert(Q1->d == Q2->d && memcmp(Q1->L, Q2->L, Q1->d * sizeof(*Q1->L)) == 0);
+    assert(Q1->d == Q2->d);
+    NALLOC0(int, k, Q1->n);
+    for (int a = 0; a < Q1->d; ++a) {
+      ++k[Q1->L[a]];
+      --k[Q2->L[a]];
+    }
+    for (int a = 0; a < Q1->d; ++a) {
+      assert(k[Q1->L[a]] == 0 && k[Q2->L[a]] == 0);
+    }
+    free(k);
     free(Q1->L);
     free(Q2->L);
   }
@@ -47,4 +57,23 @@ void EnsureIsomorphic(query * Q1, query * Q2, bool initEnd)
 
   free_graph(G1);
   free_graph(G2);
+}
+
+
+void RawEnsureGroupStates(int nbQueries, int nbGroups, group_info const groups[nbGroups])
+/*
+  Assure qu'on a bien nbQueries requêtes sur la pile, un premier groupe,
+  puis les groupes contenus dans le tableau groups.
+
+  Il ne faut pas utiliser cette fonction, plutôt la macro
+  EnsureGroupStates.
+*/
+{
+  assert(QSTACK.cur == nbQueries);
+  assert(QSTACK.groups[0].startPos == 1 && QSTACK.groups[0].state == GROUP_NONE);
+  assert(QSTACK.grpCur == nbGroups);
+  for (int i = 0; i < nbGroups; ++i) {
+    assert(QSTACK.groups[i + 1].startPos == groups[i].startPos);
+    assert(QSTACK.groups[i + 1].state == groups[i].state);
+  }
 }

@@ -271,7 +271,8 @@ bool ParseGroupOptions(void)
       FatalError(GGERR_REQUIRES_MORE_GRAPHS, ARGS.argv[ARGS.stack[0]], nbQ, n);
     }
     int startPos = QSTACK.cur - n + 1;
-    if (QSTACK.groups[QSTACK.grpCur].startPos == startPos) {
+    if (QSTACK.grpCur > 0 && QSTACK.groups[QSTACK.grpCur].state == GROUP_NONE &&
+        QSTACK.groups[QSTACK.grpCur].startPos == startPos) {
       QSTACK.groups[QSTACK.grpCur].state = GROUP_OPEN;
     } else {
       OpenGroup();

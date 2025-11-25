@@ -11,7 +11,7 @@ bool IsSameGraph(graph const * G, graph const * H)
   Indique si G et H ont le même nombre de sommets et les mêmes arêtes.
   G et H ne doivent pas être seulement isomorphes mais identiques, avec
   les mêmes numéros de sommets, quoique les arêtes peuvent être
-  ordonnées différemment dans chaque L[i].
+  ordonnées différemment dans chaque L[i]. Complexité : O(n+m).
 */
 {
   if (G->n != H->n) {
