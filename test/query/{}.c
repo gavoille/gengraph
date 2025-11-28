@@ -3,7 +3,7 @@
 
 int main(int argc, char * argv[])
 {
-  InitTest("{}");
+  InitTest("{ }");
   // ChangeMainSeed(0ul);
 
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include <gengraph/util/misc.h>
 #include <gengraph/algos/algos.h>
 
 
@@ -39,6 +40,7 @@ void EnsureSameGraph(query * Q1, query * Q2, bool initEnd)
   }
 }
 
+
 void EnsureIsomorphic(query * Q1, query * Q2, bool initEnd)
 /*
   Assure (avec assert()) que Q1 et Q2 sont isomorphes, en chargeant les
@@ -57,6 +59,28 @@ void EnsureIsomorphic(query * Q1, query * Q2, bool initEnd)
 
   free_graph(G1);
   free_graph(G2);
+}
+
+
+void QuickCheckISub(query * Q1, query * Q2, int const vAssoc[], int nbChecks)
+/*
+  Assure que certaines adjacences de Q1 et Q2 correspondent, sachant que
+  Q2 doit être un sous-graphe induit de Q1 et chaque sommet u de Q2
+  correspond au sommet vAssoc[u] de Q1.
+*/
+{
+  assert(Q1->n >= Q2->n);
+  for (int i = 0; i < nbChecks; ++i) {
+    int u = randomu(Q2->n), v = randomu(Q2->n - 1);
+    if (v >= u) {
+      ++v;
+    } else {
+      swap(&u, &v); // sans ça, on devrait utiliser QueryAdjOrdered
+    }
+    bool a1 = QueryAdj(Q1, vAssoc[u], vAssoc[v]),
+      a2 = QueryAdj(Q2, u, v);
+    assert(a1 == a2);
+  }
 }
 
 

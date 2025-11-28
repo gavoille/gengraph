@@ -730,10 +730,10 @@ HISTORIQUE
         qui remplacent l'option ``-group``. L'option ``-group-n`` est
         remplacée par [[``{before``]]. Il y a maintenant trois types de
         groupes : ouverts, fermés et non-groupes.
-      • Suppression des options [[``-dup-group``]] et
-        [[``-output-group``]], dont les fonctionnalités sont reprises
-        par [[``-dup``]] et [[``-output``]]. [[``-discard``]] peut
-        également traiter les groupes.
+      • Suppression des options ``-dup-group`` et ``-output-group``,
+        dont les fonctionnalités sont reprises par [[``-dup``]] et
+        [[``-output``]]. [[``-discard``]] peut également traiter les
+        groupes.
       • Les opérations qui prenaient un groupe en paramètre peuvent
         maintenant également fonctionner comme opérateurs binaires.
       • Nouvelles opérations : [[``-op filter-v``]] et [[``-op

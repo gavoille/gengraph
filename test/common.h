@@ -28,6 +28,8 @@ fixed_str ChangeFilename(char const * origPath, char const * newFilename);
 void EnsureSameGraph(query * Q1, query * Q2, bool initEnd);
 void EnsureIsomorphic(query * Q1, query * Q2, bool initEnd);
 
+void QuickCheckISub(query * Q1, query * Q2, int const vAssoc[], int nbChecks);
+
 void RawEnsureGroupStates(int nbQueries, int nbGroups, group_info const groups[nbGroups]);
 #define EnsureGroupStates(nbQueries, ...) \
   RawEnsureGroupStates(nbQueries, lit_array_len(group_info const, __VA_ARGS__), (group_info const[])__VA_ARGS__)
