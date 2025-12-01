@@ -53,17 +53,19 @@ void PrintGraphMatrix(graph const* G, bool t)
 
 void PrintGraph(graph* G)
 /*
-  Affiche un graphe au format standard sous forme compacte.
-  N'affiche rien si le graphe est vide ou si G=NULL. Utilise FORMAT.width.
-  Effet de bord : le graphe est trié par ordre croissant, et donc
-  G->sort vrai en sortie.
+  Affiche un graphe au format standard sous forme compacte. N'affiche
+  rien si le graphe est vide ou si G=NULL. Utilise FORMAT.width. Effet
+  de bord : le graphe est trié par ordre croissant, et donc G->sort vrai
+  en sortie.
 */
 {
   if((G==NULL)||(G->n<=0)) return; // ne rien faire si le graphe est vide
 
   SortGraph(G); // ordre croissant
+
   int const n=G->n;
-  NALLOC0(int,P,n); // P[u]=0
+  NALLOC0(int,P,n);
+
   bool *isol=NULL;
   if(!G->sym){
     ALLOCZ(isol,n,true);
@@ -71,13 +73,15 @@ void PrintGraph(graph* G)
       for(int a=0;a<G->d[i];++a)
         isol[G->L[i][a]]=false; // marque les sommets en bout d'arc
   }
+
   int i,u,ligne;
   i=u=ligne=0;
   while(i<n){
     // si u=i, alors u=tête d'un nouveau chemin
     int v=-1;
-    while((v<u)&&(P[u]<G->d[u])) v=G->L[u][P[u]++];
-    if(v<u){ // on n'a pas trouvé v => fin d'un chemin
+    if(G->sym) while((v<u)&&(P[u]<G->d[u])) v=G->L[u][P[u]++];
+    else if(P[u]<G->d[u]) v=G->L[u][P[u]++];
+    if((v<0)||((G->sym)&&(v<u))){ // on n'a pas trouvé v => fin d'un chemin
       if(G->d[u]==0 && (G->sym || isol[u])){ // cas des sommets isolés
         printf(ligne==0? "%d" : " %d",u);
         if(++ligne==FORMAT.width){ printf("\n"); ligne=0; }
