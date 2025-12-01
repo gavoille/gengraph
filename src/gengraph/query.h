@@ -23,16 +23,17 @@ struct query {
   // utilisé par les générateurs
   adjacency_t * adj; // fonction d'adjacence
   int genMode; // une valeur GENMODE_*
-  bool loop; // si les boucles sont prises
+  bool loop; // si les boucles sont activées en mode non -fast
   int label; // le mode d'étiquetage : 1=QUERY_NAME, 2=numéros, 3=positions
 
   // informations accessoires, pour l'interface
   cstring gName; // nom du graphe donné sur la ligne de commande
   cstring gType; // type du graphe : "" ou "-op " (à mettre en préfixe du nom)
 
-  // pour identifier la requête au sein de la pile
-  int id; // négatif si aucun
+  // informations de gestion
+  int id; // l'identifiant (-id), négatif si aucun
   bool isGroup; // vrai si adj n'est pas une fonction d'adjacence mais génère un groupe de graphes
+  int refs; // le nombre de fois que la requête est référencée (voir free_query)
 
   // données sur le graphe
   bool directed; // graphe orienté ou non

@@ -250,12 +250,13 @@ DESCRIPTION
       non orienté) et en appelant adj(i,j) pour chaque paire ou couple
       de sommets. Complexité en temps : O(n²).
 
-      Il y a deux autres modes de génération, qui ne sont disponibles
-      que pour certains graphes, et qui peuvent être activés avec
-      l'option [[``-fast``]]. Le premier de ces modes fournit une par
-      une les arêtes du graphe. Le second fournit le voisinage des
-      sommets, ce qui permet de parcourir la liste d'adjacence du
-      graphe. Complexité en temps : O(n+m) (m étant le nombre d'arêtes).
+      Il y a deux autres modes de génération. Soit un seul des deux est
+      disponible, soit aucun. Si un de ces modes est disponible, il peut
+      être activé avec l'option [[``-fast``]]. Le premier de ces modes
+      fournit une par une les arêtes du graphe. Le second fournit le
+      voisinage des sommets, ce qui permet de parcourir la liste
+      d'adjacence du graphe. Complexité en temps : O(n+m) (m étant le
+      nombre d'arêtes).
 
       L'option [[``-check info``]] permet de savoir quels modes sont
       disponibles pour un graphe.
@@ -1262,11 +1263,6 @@ OPTIONS
             comme ''load+'', il s'agit d'un groupe de graphes : le
             graphe absorbé sera remplacé sur la pile par le groupe des
             graphes correspondant à ses composantes connexes.
-            L'algorithme est exécuté dès la lecture de cette commande :
-            les graphes sont immédiatement stockés en mémoire.
-
-            Actuellement, cette opération requiert que le graphe absorbé
-            soit préalablement stocké, par exemple avec [[``-store``]].
 
 ....     ``-op union``
 

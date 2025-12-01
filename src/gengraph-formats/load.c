@@ -12,7 +12,9 @@ int load(query * Q)
 {
   if (Q->code == QUERY_INIT) {
     Q->G = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s, GCONV_SINGLE_GRAPH).G;
-    if (!Q->G->sym) Q->directed = true; // si le graphe est asymétrique
+    if (!Q->G->sym) {
+      Q->directed = true;
+    }
   }
 
   return stored(Q);

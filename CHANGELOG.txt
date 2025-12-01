@@ -750,5 +750,5 @@ HISTORIQUE
         les graphes.
       • Nouvelle variante pour [[``-op del-e``]].
       • Nouveaux graphes : ''random-permutation'', ''random2''.
-      • [[``-op accessible``]] fonctionne maintenant de façon
-        paresseuse.
+      • [[``-op accessible``]] et [[``-op cc+``]] ne stockent plus les
+        graphes en mémoire.

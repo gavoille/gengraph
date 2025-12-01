@@ -64,10 +64,9 @@ static rectangle BoundingBox(int n, point const pos[n])
 
 int LoadXY(query_xy* xy, int n)
 /*
-  Remplit le tableau xy->pos à partir d'un fichier (xy->file),
-  et renvoie le nombre de points lus.
-  Le paramètre n est le nombre de positions voulues.
-  xy->pos doit être déjà alloué et de taille n.
+  Remplit le tableau xy->pos à partir d'un fichier (xy->file), et
+  renvoie le nombre de points lus. Le paramètre n est le nombre de
+  positions voulues. xy->pos doit être déjà alloué et de taille n.
 */
 {
   FILE * f = stdin;
@@ -79,8 +78,9 @@ int LoadXY(query_xy* xy, int n)
   }
   while (fscanf(f, " //%*[^\n]%c", &c) > 0); // saute les commentaires
   i = fscanf(f, "%d", &n2); // lit n2
-  if (n2 < 0 || i < 0) n2 = 0;
-  for (i = 0; i < n && i < n2 && !feof(f); ++i) {
+  if (i <= 0 || n2 < 0) n2 = 0;
+  if (n2 > n) n2 = n;
+  for (i = 0; i < n2 && !feof(f); ++i) {
     while (fscanf(f, " //%*[^\n]%c", &c) > 0);
     if (fscanf(f, "%lf %lf", &xy->pos[i].x, &xy->pos[i].y) < 2) break;
   }
@@ -88,7 +88,7 @@ int LoadXY(query_xy* xy, int n)
     xy->pos[i2] = (point){ -1., -1. };
   }
   if (f != stdin) fclose(f);
-  return i; // i=minimum entre n et le nb de valeurs lues
+  return i; // i=le nb de valeurs lues
 }
 
 

@@ -72,6 +72,9 @@ int op_accessible(query * Q)
       }
     }
     Q->data = vAssoc;
+
+    free(queue);
+    free(enqueued);
   }
 
   return VertexAssocAux(Q);
@@ -110,9 +113,9 @@ int op_maincc(query * Q)
         ++u;
       }
     }
+    Q->data = vAssoc;
 
     free(ufData);
-    Q->data = vAssoc;
   }
 
   return VertexAssocAux(Q);
@@ -121,46 +124,55 @@ int op_maincc(query * Q)
 
 int group_op_cc(query * Q)
 {
+  if (opaux(Q) != 0) return 1;
+
   query * subQ = Q->param.Q[0];
-  graph * G = subQ->G;
-  if (G == NULL) {
-    FatalError(GGERR_STORE_REQUIRED, Q->gType, Q->gName);
+  NALLOC0(int, bufs, subQ->n * 3);
+  int * ufParent = bufs,
+    * ufHeight = bufs + subQ->n;
+  GetCCGroups(subQ, ufParent, ufHeight);
+
+  int * ccIndex = bufs + subQ->n, // la composante connexe pi sera dans Q->param.Q[ccIndex[pi]]
+    * ccSize = bufs + subQ->n * 2;
+  Q->param.QLen = 0;
+  for (int i = 0; i < subQ->n; ++i) {
+    int pi = UF_Find(i, ufParent);
+    if (ccSize[pi] == 0) {
+      ccIndex[pi] = Q->param.QLen;
+      ++Q->param.QLen;
+    }
+    ++ccSize[pi];
   }
-  if (G->n <= 0) {
-    free_query(subQ);
-    Q->param.QLen = 0;
-    free(Q->param.Q), Q->param.Q = NULL;
-    return 0;
+
+  REALLOC(Q->param.Q, Q->param.QLen);
+  for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    query * newQ = new_query();
+    newQ->adj = &VertexAssocAux;
+    newQ->gName = Q->gName;
+    newQ->gType = Q->gType;
+    ALLOC(newQ->param.Q, 1);
+    newQ->param.Q[0] = subQ;
+    ++subQ->refs;
+    TransferPropertiesToSubQ(subQ, newQ);
+    newQ->n = 0;
+    Q->param.Q[Qnum] = newQ;
   }
-  MakeGraphSym(G);
-  param_dfs * data = dfs(G, 0, NULL);
-  Q->param.QLen = data->nc;
-  REALLOC(Q->param.Q, data->nc);
-  NALLOC0(int, ccSize, data->nc);
-  for (int i = 0; i < G->n; ++i) {
-    ++ccSize[data->C[i]];
+
+  for (int i = 0; i < subQ->n; ++i) {
+    if (ccSize[i] > 0) {
+      NALLOC(int, vAssoc, ccSize[i]);
+      Q->param.Q[ccIndex[i]]->data = vAssoc;
+    }
   }
-  NALLOC(int *, ccV, data->nc);
-  for (int i = 0; i < data->nc; ++i) {
-    ALLOC(ccV[i], ccSize[i]);
+  for (int i = 0; i < subQ->n; ++i) {
+    int pi = UF_Find(i, ufParent);
+    query * newQ = Q->param.Q[ccIndex[pi]];
+    int * vAssoc = newQ->data;
+    vAssoc[newQ->n] = i;
+    ++newQ->n;
   }
-  hm_memset(ccSize, 0, data->nc);
-  for (int i = 0; i < G->n; ++i) {
-    int cc = data->C[i];
-    ccV[cc][ccSize[cc]] = i;
-    ++ccSize[cc];
-  }
-  for (int i = 0; i < data->nc; ++i) {
-    query * newQ = Q->param.Q[i] = new_query();
-    newQ->adj = &stored;
-    newQ->gName = subQ->gName;
-    newQ->gType = subQ->gType;
-    newQ->directed = subQ->directed;
-    newQ->G = ExtractSubgraph(G, ccV[i], ccSize[i], 0);
-  }
-  free(ccSize);
-  FREE2(ccV, data->nc);
-  free_query(subQ);
-  free_param_dfs(data);
+
+  free(bufs);
+
   return 0;
 }

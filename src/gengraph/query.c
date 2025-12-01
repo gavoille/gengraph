@@ -53,6 +53,8 @@ query * clone_query(query const * Q)
 void free_query(query * Q)
 {
   if (Q == NULL) return;
+  --Q->refs;
+  if (Q->refs > 0) return;
   free_query_xy(Q->xy);
   free(Q->param.i);
   free(Q->param.d);
