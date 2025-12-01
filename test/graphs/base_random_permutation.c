@@ -19,6 +19,24 @@ int main(void)
 
   assert(Q->n == n);
   bool in[n], out[n];
+
+  // Test du mode non -fast
+  all_zero(in);
+  all_zero(out);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) {
+      if (QueryAdj(Q, i, j)) {
+        assert(!out[i] && !in[j]);
+        out[i] = true;
+        in[j] = true;
+      }
+    }
+  }
+  for (int i = 0; i < n; ++i) {
+    assert(in[i] == out[i]);
+  }
+
+  // Test du mode -fast
   all_zero(in);
   all_zero(out);
   for (int i = 0; i < n; ++i) {
