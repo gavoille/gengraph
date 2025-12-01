@@ -15,6 +15,7 @@
 #define RAND01()     (pcg32_random() / (UINT32_MAX + 1.)) // réel aléatoire dans [0, 1[
 #define RAND64()     ((uint64_t)pcg32_random() << 32 | pcg32_random()) // entier aléatoire sur 64 bits
 #define RANDbit()    (pcg32_random() & 1) // bit aléatoire
+// on n'utilise pas pcg64_random qui n'existe pas sur système 32 bits
 
 // les mêmes, réentrantes
 #define RAND_r(rng)       pcg32_random_r(rng)

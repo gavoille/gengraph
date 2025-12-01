@@ -1089,7 +1089,7 @@ OPTIONS
             Redirige chaque arête ``i-j`` ou ``i->j``, avec une
             probabilité ``p``, en ``i-k`` ou ``i->k``, où k est choisi
             aléatoirement parmi les sommets. Cette opération peut créer
-            et supprimer des boucles.
+            et supprimer des boucles et des arêtes parallèles.
 
             Cette opération charge les graphes en mémoire.
 
