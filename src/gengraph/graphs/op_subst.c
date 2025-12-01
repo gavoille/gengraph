@@ -35,8 +35,6 @@ int op_subst_e(query * Q)
     else if (v2 < 0) FatalError(GGERR_NEGATIVE_ID, v2);
     if (opaux(Q) != 0) return 1;
     if (v1 >= Qsubst->n || v2 >= Qsubst->n) {
-      QueryEnd(Qbase);
-      QueryEnd(Qsubst);
       FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
 
@@ -246,8 +244,6 @@ int op_subst_v(query * Q)
     if (v < 0) FatalError(GGERR_NEGATIVE_ID, v);
     if (opaux(Q) != 0) return 1;
     if (v >= Qsubst->n) {
-      QueryEnd(Qbase);
-      QueryEnd(Qsubst);
       FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
     RET_n(Qbase->n * Qsubst->n);

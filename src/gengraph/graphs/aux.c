@@ -187,12 +187,6 @@ int opaux(query * Q)
       QueryReinit(Q->param.Q[Qnum], NULL);
     }
     return 0;
-
-  case QUERY_END:
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      QueryEnd(Q->param.Q[Qnum]);
-    }
-    return 0;
   }
 
   return 1;
@@ -240,7 +234,7 @@ void opaux_stored_init(query * Q)
     TransferPropertiesToSubQ(Q, subQ);
     QueryInit(subQ);
     if (subQ->G == NULL) {
-      subQ->G = GenQueryGraphNoInitEnd(subQ);
+      subQ->G = GenQueryGraph(subQ);
     }
   }
 }

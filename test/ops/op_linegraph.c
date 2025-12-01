@@ -12,19 +12,15 @@ int main(void)
 
   assert(QSTACK.cur == 2);
 
-  query * Q2 = QSTACK.stack[1]; // random
+  query * Q1 = QSTACK.stack[1], // random
+    * Q2 = QSTACK.stack[2]; // -op line-graph
+  QueryInit(Q1);
   QueryInit(Q2);
-  int n = CountQueryEdges(Q2);
 
-  query * Q = QSTACK.stack[QSTACK.cur]; // -op line-graph
-  QueryInit(Q);
+  assert(Q2->n == CountQueryEdges(Q1));
 
-  assert(Q->n == n);
-
-  QueryEnd(Q);
-  PopLastQuery(Q, NULL);
-  QueryEnd(Q2);
   PopLastQuery(Q2, NULL);
+  PopLastQuery(Q1, NULL);
 
 
   DeinitTest();

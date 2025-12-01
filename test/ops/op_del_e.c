@@ -31,8 +31,6 @@ int main(void)
     assert(a1 || !a2);
   }
 
-  QueryEnd(Q2);
-  QueryEnd(Q1);
   PopLastQuery(Q2, NULL);
   PopLastQuery(Q1, NULL);
 
@@ -48,7 +46,6 @@ int main(void)
   long m = round(105 * (1. - prop));
   assert(CountQueryEdges(Q) == m);
 
-  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 

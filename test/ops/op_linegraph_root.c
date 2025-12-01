@@ -58,14 +58,11 @@ int main(void)
       QueryInit(Q3);
 
       if (!HasIsolatedNode(Q1) && !HasIsolatedTriangle(Q2)) {
-        EnsureIsomorphic(Q1, Q3, false);
+        EnsureIsomorphic(Q1, Q3);
       }
 
-      QueryEnd(Q3);
       PopLastQuery(Q3, NULL);
-      QueryEnd(Q2);
       PopLastQuery(Q2, NULL);
-      QueryEnd(Q1);
       PopLastQuery(Q1, NULL);
     }
   }

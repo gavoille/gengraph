@@ -16,7 +16,6 @@ int main(void)
 
   assert(0 <= Q->n && Q->n <= 20);
 
-  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 
@@ -29,7 +28,6 @@ int main(void)
 
   assert(Q->n == 16);
 
-  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 

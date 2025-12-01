@@ -34,9 +34,9 @@ int main(int argc, char * argv[])
   Run("load+", filename.s);
   EnsureGroupStates(7, { { 2, GROUP_CLOSED }, { 5, GROUP_CLOSED }, { 8 } });
 
-  EnsureSameGraph(QSTACK.stack[2], QSTACK.stack[5], true);
-  EnsureSameGraph(QSTACK.stack[3], QSTACK.stack[6], true);
-  EnsureSameGraph(QSTACK.stack[4], QSTACK.stack[7], true);
+  EnsureSameGraph(QSTACK.stack[2], QSTACK.stack[5]);
+  EnsureSameGraph(QSTACK.stack[3], QSTACK.stack[6]);
+  EnsureSameGraph(QSTACK.stack[4], QSTACK.stack[7]);
 
   Run("-discard", "-discard");
   assert(QSTACK.cur == 1 && QSTACK.grpCur == 0);
@@ -59,7 +59,6 @@ int main(int argc, char * argv[])
   query * Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
   assert(Q->n == 21);
-  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 

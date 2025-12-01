@@ -32,7 +32,7 @@ struct query {
 
   // informations de gestion
   bool isGroup; // vrai si adj n'est pas une fonction d'adjacence mais génère un groupe de graphes
-  bool isInitialized; // vrai après un appel à QueryInit, revient à faux après un appel à QueryEnd
+  bool isInitialized; // devient vrai après que QueryInit a été appelée
   int id; // l'identifiant (-id), négatif si aucun
   int refs; // le nombre de fois que la requête est référencée (voir free_query)
 
@@ -137,9 +137,7 @@ void QueryReinit(query * Q, query_edge_data * data);
 bool QueryEdge(query * Q, query_edge_data * data);
 void QueryList(query * Q, int i);
 string QueryName(query * Q, int i);
-void QueryEnd(query * Q);
 
-graph * GenQueryGraphNoInitEnd(query * Q);
 graph * GenQueryGraph(query * Q);
 void MakeQueryStored(query * Q);
 

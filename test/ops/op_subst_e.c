@@ -15,7 +15,7 @@ int main(void)
   query * Q1 = QSTACK.stack[1], // -op subst-e
     * Q2 = QSTACK.stack[2]; // -op union-s
 
-  EnsureIsomorphic(Q1, Q2, true);
+  EnsureIsomorphic(Q1, Q2);
 
   PopLastQuery(Q2, NULL);
   PopLastQuery(Q1, NULL);

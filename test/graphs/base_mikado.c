@@ -55,7 +55,6 @@ int main(void)
 
   CheckMikadoNodes(Q, false);
 
-  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 
@@ -75,7 +74,6 @@ int main(void)
 
   CheckMikadoNodes(Q, true);
 
-  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 

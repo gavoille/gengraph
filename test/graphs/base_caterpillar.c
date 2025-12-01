@@ -65,7 +65,6 @@ int main(void)
   assert(CountQueryEdges(Q) == 19);
   CheckIsCaterpillar(Q);
 
-  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 
@@ -80,7 +79,6 @@ int main(void)
   assert(CountQueryEdges(Q) == 29);
   CheckIsCaterpillar(Q);
 
-  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 

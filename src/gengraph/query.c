@@ -55,6 +55,9 @@ void free_query(query * Q)
   if (Q == NULL) return;
   --Q->refs;
   if (Q->refs > 0) return;
+  if (Q->isInitialized) {
+    QueryCall(Q, END);
+  }
   free_query_xy(Q->xy);
   free(Q->param.i);
   free(Q->param.d);
@@ -65,14 +68,16 @@ void free_query(query * Q)
   }
   free(Q->param.Q);
   free_intsel(Q->param.sel);
+  free(Q->data);
+  free_graph(Q->G);
   free(Q);
 }
 
 
 void QueryInit(query * Q)
 /*
-  Initialise une requête. Il ne faut alors plus modifier son paramétrage
-  (Q->param).
+  Initialise une requête (si elle n'avait pas déjà été initialisée). Il
+  ne faut alors plus modifier son paramétrage.
 */
 {
   if (Q->isInitialized) {
@@ -246,30 +251,15 @@ string QueryName(query * Q, int i)
   return Q->name;
 }
 
-void QueryEnd(query * Q)
-/* Termine une requête. Centralise certaines désallocations. */
-{
-  if (!Q->isInitialized || Q->refs > 1) {
-    return;
-  }
 
-  QueryCall(Q, END);
-
-  free(Q->data);
-  Q->data = NULL;
-  free_graph(Q->G);
-  Q->G = NULL;
-
-  Q->isInitialized = false;
-}
-
-
-graph * GenQueryGraphNoInitEnd(query * Q)
+graph * GenQueryGraph(query * Q)
 /*
   Génère et renvoie le graphe correspondant à une requête,
   en utilisant ou non le mode -fast comme spécifié dans la requête.
 */
 {
+  QueryInit(Q);
+
   graph * G = new_graph(Q->n);
   G->sym = false;
   DegreesZero(G);
@@ -303,24 +293,10 @@ graph * GenQueryGraphNoInitEnd(query * Q)
     }
   }
 
-  if (!Q->directed) MakeGraphSym(G); // nécessaire pour certains algorithmes et opérations
+  if (!Q->directed) {
+    MakeGraphSym(G); // nécessaire pour certains algorithmes et opérations
+  }
 
-  return G;
-}
-
-graph * GenQueryGraph(query * Q)
-/*
-  Comme GenQueryGraph(Q), mais se préoccupe en plus d'initialiser
-  et de terminer la requête.
-
-  Cette fonction n'appelle pas elle-même free_query(Q). Néanmoins,
-  après son exécution, la requête est de toute façon à nettoyer par
-  un appel à free_query(Q).
-*/
-{
-  QueryInit(Q);
-  graph * G = GenQueryGraphNoInitEnd(Q);
-  QueryEnd(Q);
   return G;
 }
 
@@ -332,8 +308,7 @@ void MakeQueryStored(query * Q)
 */
 {
   if (Q->adj == stored) return;
-  QueryInit(Q);
-  graph * G = GenQueryGraphNoInitEnd(Q);
+  graph * G = GenQueryGraph(Q);
 
   query * Q2 = new_query();
   Q2->gName = "stored";

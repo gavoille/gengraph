@@ -177,8 +177,6 @@ static void Output_Callback(FILE * file, void * Qptr)
   }
 
   free(d);
-
-  QueryEnd(Q);
 }
 
 

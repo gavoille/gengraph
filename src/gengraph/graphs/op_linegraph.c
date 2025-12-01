@@ -126,7 +126,8 @@ int op_linegraph_root(query * Q)
     Q->G = RootOfLineGraph(subQ->G, (Q->variant & 1) != 1);
     if (Q->G == NULL) Q->G = new_graph(0);
 
-    QueryEnd(subQ);
+    free_query(subQ);
+    Q->param.QLen = 0;
   }
 
   return stored(Q);

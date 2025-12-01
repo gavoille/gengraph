@@ -40,9 +40,6 @@ int main(void)
 
   QuickCheckISub(Q1, Q3, vAssoc, 30);
 
-  QueryEnd(Q3);
-  QueryEnd(Q2);
-  QueryEnd(Q1);
   PopLastQuery(Q3, NULL);
   PopLastQuery(Q2, NULL);
   PopLastQuery(Q1, NULL);

@@ -33,11 +33,11 @@ the following table.
 |:----:|:--------------:|:------:|-------------|
 | `QUERY_INIT` | None | `Q->n` | Checks validity of arguments, initializes and returns the number of vertices. |
 | `QUERY_REINIT` | None | None | Reinitializes local data, for a new sequence of `QUERY_EDGE` calls. |
-| `QUERY_END` | None | None | Frees memory stored in `Q->data`. |
 | `QUERY_ADJ` | `Q->i`, `Q->j` | `Q->a` | Tells if the two vertices are adjacent. |
 | `QUERY_LIST` | `Q->i` | `Q->d`, `Q->L` | Returns the neighbors of a vertex. |
 | `QUERY_EDGE` | None | `Q->i`, `Q->j` | Gives the next edge (or `-1, -1` if all were given). |
 | `QUERY_NAME` | `Q->i` | `Q->name` | Gives the name of a vertex. |
+| `QUERY_END` | None | None | Frees memory stored in `Q->data`. |
 
 All the command-line parameters are in the substruct `Q->param` of the
 `query` structure.
@@ -81,7 +81,8 @@ The parameter queries are stored in `Q->param.Q`. To read them, you must
 use the wrapper API declared in `src/gengraph/query.h`: `QueryInit`,
 `QueryAdj`, `QueryList`… Note that the `QueryList` and `QueryEdge`
 functions never fail (they use `QueryAdj` as fallback). Functions of the
-file `aux.c` are very helpful, especially `opaux` to init/end all
-parameter queries.
+file `aux.c` are very helpful, especially `opaux` to init all parameter
+queries. `QueryEnd` does not exist because the end is handled by
+`free_query`.
 
 The command must be added in the function `ParseOperationArgs`.

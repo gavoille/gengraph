@@ -53,7 +53,6 @@ int main(void)
     assert(in[i] == out[i]);
   }
 
-  QueryEnd(Q);
   PopLastQuery(Q, NULL);
 
 

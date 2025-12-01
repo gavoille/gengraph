@@ -55,8 +55,7 @@ check_info CHECK = { .hash = H_PRIME };
 
 void Check(query* Q)
 {
-  QueryInit(Q); // on initialise la requête et on génère le graphe en mémoire
-  Q->G = GenQueryGraphNoInitEnd(Q);
+  Q->G = GenQueryGraph(Q); // on génère le graphe en mémoire
 
   if (Q->xy != NULL && Q->xy->pos != NULL) { // on copie les données géométriques
     ALLOC(Q->G->pos, Q->G->n);
@@ -526,7 +525,6 @@ void Check(query* Q)
   default: assert(false);
   }
 
-  QueryEnd(Q);
   free_query(Q);
 
   free(CHECK.param.i);
