@@ -146,6 +146,7 @@ int group_op_cc(query * Q)
 
   free(Q->param.Q);
   ALLOC(Q->param.Q, Q->param.QLen);
+  --subQ->refs;
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * newQ = new_query();
     newQ->adj = &VertexAssocAux;
