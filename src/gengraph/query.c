@@ -11,7 +11,7 @@ extern inline bool QueryAdjOrdered(query * Q, int i, int j);
 query * new_query(void)
 {
   NALLOCO(query, Q, {
-    .id = -1,
+    .id = -1, .refs = 1,
     .inheritedSeed = true,
     .i = -1, .j = -1,
     .n = -1, .d = -1, .a = -1,
@@ -65,8 +65,6 @@ void free_query(query * Q)
   }
   free(Q->param.Q);
   free_intsel(Q->param.sel);
-  free_graph(Q->G);
-  free(Q->data);
   free(Q);
 }
 
@@ -77,9 +75,15 @@ void QueryInit(query * Q)
   (Q->param).
 */
 {
+  if (Q->isInitialized) {
+    return;
+  }
+
   if (QueryCall(Q, INIT) != 0 && Q->error != GGERR_NOTHING) { // exécute l'init, vérifie code erreur
     FatalError(Q->error);
   }
+
+  Q->isInitialized = true;
 
   if (Q->xy != NULL && Q->xy->pos == NULL) {
     InitXY(Q); // utile même pour les algorithmes (-check bellman)
@@ -243,12 +247,20 @@ string QueryName(query * Q, int i)
 }
 
 void QueryEnd(query * Q)
-/*
-  Termine une requête. Sert à avoir une fonction normalisée dans le
-  style Query***(Q).
-*/
+/* Termine une requête. Centralise certaines désallocations. */
 {
+  if (!Q->isInitialized || Q->refs > 1) {
+    return;
+  }
+
   QueryCall(Q, END);
+
+  free(Q->data);
+  Q->data = NULL;
+  free_graph(Q->G);
+  Q->G = NULL;
+
+  Q->isInitialized = false;
 }
 
 

@@ -31,8 +31,9 @@ struct query {
   cstring gType; // type du graphe : "" ou "-op " (à mettre en préfixe du nom)
 
   // informations de gestion
-  int id; // l'identifiant (-id), négatif si aucun
   bool isGroup; // vrai si adj n'est pas une fonction d'adjacence mais génère un groupe de graphes
+  bool isInitialized; // vrai après un appel à QueryInit, revient à faux après un appel à QueryEnd
+  int id; // l'identifiant (-id), négatif si aucun
   int refs; // le nombre de fois que la requête est référencée (voir free_query)
 
   // données sur le graphe

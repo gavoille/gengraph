@@ -144,7 +144,8 @@ int group_op_cc(query * Q)
     ++ccSize[pi];
   }
 
-  REALLOC(Q->param.Q, Q->param.QLen);
+  free(Q->param.Q);
+  ALLOC(Q->param.Q, Q->param.QLen);
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * newQ = new_query();
     newQ->adj = &VertexAssocAux;
@@ -152,6 +153,7 @@ int group_op_cc(query * Q)
     newQ->gType = Q->gType;
     ALLOC(newQ->param.Q, 1);
     newQ->param.Q[0] = subQ;
+    newQ->param.QLen = 1;
     ++subQ->refs;
     TransferPropertiesToSubQ(subQ, newQ);
     newQ->n = 0;

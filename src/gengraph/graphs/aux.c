@@ -183,11 +183,14 @@ int opaux(query * Q)
     return 0;
 
   case QUERY_REINIT:
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      QueryReinit(Q->param.Q[Qnum], NULL);
+    }
+    return 0;
+
   case QUERY_END:
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      query * subQ = Q->param.Q[Qnum];
-      subQ->code = Q->code;
-      subQ->adj(subQ);
+      QueryEnd(Q->param.Q[Qnum]);
     }
     return 0;
   }
