@@ -1249,20 +1249,12 @@ OPTIONS
             sommets. S'il y en a plusieurs, celles ayant les numéros de
             sommet les plus grands sont ignorées.
 
-            Si le graphe absorbé ne nomme pas lui-même ses sommets
-            (``[[-label]] 1``), cette opération leur donne comme nom leur
-            identifiant dans le graphe absorbé.
-
 ....     ``-op accessible <u_1> … <u_n> .``
 
             Ne conserve que le sous-graphe accessible depuis au moins un
             des sommets dont l'identifiant se trouve dans l'ensemble
             {u_1,…,u_n}. Dans un graphe non orienté, il s'agit des
             composantes connexes contenant ces sommets.
-
-            Le nommage fonctionne comme avec [[``-op maincc``]].
-
-            Cette opération charge les graphes en mémoire.
 
 ....     ``-op cc+``
 

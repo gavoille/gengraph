@@ -4,97 +4,93 @@
 #include "../algos/exploration.h"
 
 
-static void MarkAllAccessible(graph const * G, bool * acc, int u)
+static void GetCCGroups(query * Q, int ufParent[Q->n], int ufHeight[Q->n])
+/*
+  Utilise QueryEdge et l'union-find pour déterminer les composantes
+  connexes de Q. Après l'exécution de cette fonction, ufHeight peut être
+  oublié et l'appel UF_Find(i, ufParent) donne la composante connexe de
+  i.
+*/
 {
-  acc[u] = true;
-  for (int a = 0; a < G->d[u]; ++a) {
-    int v = G->L[u][a];
-    if (!acc[v]) {
-      MarkAllAccessible(G, acc, v);
+  for (int u = 0; u < Q->n; ++u) {
+    ufParent[u] = u;
+  }
+  query_edge_data qe_data = {};
+  while (QueryEdge(Q, &qe_data)) {
+    int pi = UF_Find(Q->i, ufParent),
+      pj = UF_Find(Q->j, ufParent);
+    if (pi != pj) {
+      UF_Union(pi, pj, ufParent, ufHeight);
     }
   }
 }
 
+
 int op_accessible(query * Q)
 {
-  struct optim {
-    struct stored_optim stored_optim;
-    int * vMap;
-  };
+  if (Q->code == QUERY_INIT) {
+    if (opaux(Q) != 0) return 1;
 
-  query * subQ = Q->param.Q[0];
-
-  switch (Q->code) {
-  case QUERY_INIT: {
-    opaux_stored_init(Q);
-
-    int k = Q->param.i[0];
-    for (int pi = 1; pi <= k; ++pi) {
-      if (Q->param.i[pi] < 0) FatalError(GGERR_NEGATIVE_ID, Q->param.i[pi]);
-      if (Q->param.i[pi] >= subQ->n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+    query * subQ = Q->param.Q[0];
+    NALLOC(int, queue, subQ->n);
+    NALLOC0(bits_t, enqueued, bitnslots(subQ->n));
+    int queueBegin = 0, queueEnd = 0;
+    for (int pi = 1; pi <= Q->param.i[0]; ++pi) {
+      int i = Q->param.i[pi];
+      if (!bit(enqueued, i)) {
+        if (i < 0) {
+          FatalError(GGERR_NEGATIVE_ID, i);
+        }
+        if (i >= subQ->n) {
+          FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+        }
+        queue[queueEnd] = i;
+        ++queueEnd;
+        bit_on(enqueued, i);
+      }
     }
 
-    if (!Q->directed) MakeGraphSym(subQ->G);
-    NALLOC0(bool, acc, subQ->n);
-    for (int pi = 1; pi <= k; ++pi) {
-      MarkAllAccessible(subQ->G, acc, Q->param.i[pi]);
+    while (queueBegin < queueEnd) {
+      QueryList(subQ, queue[queueBegin]);
+      ++queueBegin;
+      for (int a = 0; a < subQ->d; ++a) {
+        int i = subQ->L[a];
+        if (!bit(enqueued, i)) {
+          queue[queueEnd] = i;
+          ++queueEnd;
+          bit_on(enqueued, i);
+        }
+      }
     }
-    NALLOC(int, vMap, subQ->n);
+
+    NALLOC(int, vAssoc, subQ->n);
     Q->n = 0;
-    for (int u = 0; u < subQ->n; ++u) {
-      if (acc[u]) {
-        vMap[Q->n] = u;
+    for (int i = 0; i < subQ->n; ++i) {
+      if (bit(enqueued, i)) {
+        vAssoc[Q->n] = i;
         ++Q->n;
       }
     }
-    free(acc);
-    REALLOC(vMap, Q->n);
-    INIT_OPTIM(.vMap = vMap);
-
-    Q->G = ExtractSubgraph(subQ->G, vMap, Q->n, 0);
-    free_graph(subQ->G), subQ->G = NULL;
-    break;
+    Q->data = vAssoc;
   }
 
-  case QUERY_NAME: {
-    struct optim * optim = Q->data;
-    strcpy(Q->name, QueryName(subQ, optim->vMap[Q->i]));
-    return 0;
-  }
-
-  case QUERY_END:
-    free(((struct optim *)Q->data)->vMap);
-    break;
-  }
-
-  return stored(Q);
+  return VertexAssocAux(Q);
 }
 
 
 int op_maincc(query * Q)
 {
-  struct optim {
-    int * vMap, * vMapInv; // correspondance entre un sommet de l'opération et un sommet
-  };                       // du graphe opérande, dans un sens et dans l'autre
-
-  query * subQ = Q->param.Q[0];
-
-  switch (Q->code) {
-  case QUERY_INIT: {
+  if (Q->code == QUERY_INIT) {
     if (opaux(Q) != 0) return 1;
+
+    query * subQ = Q->param.Q[0];
     NALLOC0(int, ufData, subQ->n * 2);
     int * ufParent = ufData,
       * ufHeight = ufData + subQ->n;
-    for (int u = 0; u < subQ->n; ++u) ufParent[u] = u;
-    query_edge_data qe_data = {};
-    while (QueryEdge(subQ, &qe_data)) {
-      int pi = UF_Find(subQ->i, ufParent), pj = UF_Find(subQ->j, ufParent);
-      if (pi != pj) {
-        UF_Union(pi, pj, ufParent, ufHeight);
-      }
-    }
+    GetCCGroups(subQ, ufParent, ufHeight);
+
     int * ccSize = ufHeight;
-    memset(ccSize, 0, subQ->n * sizeof(*ccSize));
+    hm_memset(ccSize, 0, subQ->n);
     int ccNum = 0;
     Q->n = 0;
     for (int i = 0; i < subQ->n; ++i) {
@@ -105,52 +101,21 @@ int op_maincc(query * Q)
         ccNum = pi;
       }
     }
-    NALLOC(int, vMap, Q->n);
-    NALLOC(int, vMapInv, subQ->n);
+
+    NALLOC(int, vAssoc, Q->n);
     int u = 0;
     for (int i = 0; i < subQ->n; ++i) {
       if (UF_Find(i, ufParent) == ccNum) {
-        vMap[u] = i;
-        vMapInv[i] = u;
+        vAssoc[u] = i;
         ++u;
       }
     }
+
     free(ufData);
-    INIT_OPTIM(.vMap = vMap, .vMapInv = vMapInv);
-    return 0;
+    Q->data = vAssoc;
   }
 
-  case QUERY_ADJ: {
-    struct optim * optim = Q->data;
-    RET_a(QueryAdj(subQ, optim->vMap[Q->i], optim->vMap[Q->j]));
-  }
-
-  case QUERY_LIST: {
-    struct optim * optim = Q->data;
-    QueryList(subQ, optim->vMap[Q->i]);
-    Q->L = subQ->L;
-    Q->d = subQ->d;
-    for (int i = 0; i < Q->d; ++i) {
-      Q->L[i] = optim->vMapInv[Q->L[i]];
-    }
-    return 0;
-  }
-
-  case QUERY_NAME: {
-    struct optim * optim = Q->data;
-    strcpy(Q->name, QueryName(subQ, optim->vMap[Q->i]));
-    return 0;
-  }
-
-  case QUERY_END: {
-    struct optim * optim = Q->data;
-    free(optim->vMap);
-    free(optim->vMapInv);
-    return opaux(Q);
-  }
-  }
-
-  return 1;
+  return VertexAssocAux(Q);
 }
 
 
@@ -158,7 +123,9 @@ int group_op_cc(query * Q)
 {
   query * subQ = Q->param.Q[0];
   graph * G = subQ->G;
-  if (G == NULL) FatalError(GGERR_STORE_REQUIRED, Q->gType, Q->gName);
+  if (G == NULL) {
+    FatalError(GGERR_STORE_REQUIRED, Q->gType, Q->gName);
+  }
   if (G->n <= 0) {
     free_query(subQ);
     Q->param.QLen = 0;
@@ -177,7 +144,7 @@ int group_op_cc(query * Q)
   for (int i = 0; i < data->nc; ++i) {
     ALLOC(ccV[i], ccSize[i]);
   }
-  memset(ccSize, 0, data->nc * sizeof(*ccSize));
+  hm_memset(ccSize, 0, data->nc);
   for (int i = 0; i < G->n; ++i) {
     int cc = data->C[i];
     ccV[cc][ccSize[cc]] = i;

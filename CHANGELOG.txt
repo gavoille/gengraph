@@ -736,8 +736,10 @@ HISTORIQUE
         groupes.
       • Les opérations qui prenaient un groupe en paramètre peuvent
         maintenant également fonctionner comme opérateurs binaires.
-      • Nouvelles opérations : [[``-op filter-v``]] et [[``-op
-        filter-deg``]].
+      • Nouvelles opérations : [[``-op filter-deg``]], [[``-op
+        filter-v``]], [[``-op permute``]].
+      • L'ancien ``-op permute`` est renommé en [[``-op
+        permute-random``]] (= ``-op shuffle``).
       • Les numéros de sommets ne sont plus décalés lors du chargement
         d'un graphe au format simple (''load''). Précédemment, le sommet
         de plus petit numéro présent dans l'entrée devenait le sommet
@@ -748,6 +750,5 @@ HISTORIQUE
         les graphes.
       • Nouvelle variante pour [[``-op del-e``]].
       • Nouveaux graphes : ''random-permutation'', ''random2''.
-      • ``-op permute`` est renommé en [[``-op permute-random``]] (ou
-        ``-op shuffle``) et laisse place à un nouveau [[``-op
-        permute``]].
+      • [[``-op accessible``]] fonctionne maintenant de façon
+        paresseuse.

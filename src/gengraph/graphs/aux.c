@@ -85,6 +85,80 @@ int graphxyaux(query * Q)
 }
 
 
+int VertexAssocAux(query * Q)
+/*
+  Prend en charge les opérations supprimant des sommets (-op del-v) ou changeant
+  leurs numéros (-op permute). Le tableau vAssoc donne, pour chaque sommet, son
+  nouveau numéro.
+*/
+{
+  struct optim {
+    int * vAssoc, * vAssocInv; // association entre les sommets du résultat et ceux du paramètre,
+  };                           // dans un sens et dans l'autre
+
+  query * subQ = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_INIT: {
+    int * vAssoc = Q->data;
+    NALLOC(int, vAssocInv, subQ->n); // calcul de la correspondance de sommets dans l'autre sens
+    memset(vAssocInv, -1, subQ->n * sizeof(*vAssocInv));
+    for (int i = 0; i < Q->n; ++i) {
+      vAssocInv[vAssoc[i]] = i;
+    }
+    INIT_OPTIM(.vAssoc = vAssoc, .vAssocInv = vAssocInv);
+    if (subQ->xy != NULL && Q->xy == NULL) {
+      // on garde les données géométriques du graphe sous-jacent
+      Q->xy = new_query_xy();
+      Q->xy->type = XY_USER;
+      ALLOC(Q->xy->pos, Q->n);
+      for (int i = 0; i < Q->n; ++i) {
+        Q->xy->pos[i] = subQ->xy->pos[vAssoc[i]];
+      }
+    }
+    return 0;
+  }
+
+  case QUERY_ADJ: {
+    struct optim * optim = Q->data;
+    RET_a(QueryAdjOrdered(subQ, optim->vAssoc[Q->i], optim->vAssoc[Q->j]));
+  }
+
+  case QUERY_LIST: {
+    struct optim * optim = Q->data;
+    QueryList(subQ, optim->vAssoc[Q->i]);
+    ALLOC(Q->L, subQ->d);
+    Q->d = 0;
+    for (int a = 0; a < subQ->d; ++a) {
+      int j = optim->vAssocInv[subQ->L[a]];
+      if (j >= 0) {
+        Q->L[Q->d] = j;
+        ++Q->d;
+      }
+    }
+    REALLOC(Q->L, Q->d);
+    free(subQ->L);
+    return 0;
+  }
+
+  case QUERY_NAME: {
+    int * vAssoc = Q->data;
+    strcpy(Q->name, QueryName(subQ, vAssoc[Q->i]));
+    return 0;
+  }
+
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    free(optim->vAssoc);
+    free(optim->vAssocInv);
+    return opaux(Q);
+  }
+  }
+
+  return 1;
+}
+
+
 void TransferPropertiesToSubQ(query * Q, query * subQ)
 /*
   Transfère à une sous-requête certaines propriétés, appliquant un
