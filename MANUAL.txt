@@ -1155,10 +1155,9 @@ OPTIONS
             Remplace tous les sommets u d'un graphe G par un graphe H,
             en fusionnant u avec le sommet ``v`` de H.
 
-            Avec ``[[-label]] 1``, les sommets du graphe G gardent le
-            même nom, et les sommets du graphe H ont le format ``u:i``
-            où ``i`` est le nom d'origine du sommet de G et ``i`` est le
-            nom d'origine du sommet de H.
+            Avec ``[[-label]] 1``, les sommets fusionnés gardent leur
+            nom dans G, et les sommets du graphe H ont le format ``u:i``
+            où ``u`` est leur nom dans G et ``i`` est leur nom dans H.
 
 ....     ``-op cartesian-prod``
 

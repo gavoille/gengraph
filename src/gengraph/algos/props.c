@@ -74,6 +74,7 @@ long CountQueryEdges(query * Q)
   while (QueryEdge(Q, &qe_data)) {
     ++m;
   }
+  QueryReinit(Q, &qe_data); // généralement pas nécessaire...
   return m;
 }
 

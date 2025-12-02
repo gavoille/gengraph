@@ -19,9 +19,14 @@ query * new_query(void)
   return Q;
 }
 
-query * clone_query(query const * Q)
+query * clone_query(query * Q)
 /* Clone une requête qui n'a pas commencé à être traitée. */
 {
+  if (Q->isInitialized) {
+    ++Q->refs;
+    return Q;
+  }
+
   NALLOCO(query, Q2, *Q);
 
   if (Q->xy != NULL) {

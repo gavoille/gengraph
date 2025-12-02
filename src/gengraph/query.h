@@ -129,7 +129,7 @@ inline bool QueryAdjOrdered(query * Q, int i, int j)
 
 
 query * new_query(void);
-query * clone_query(query const * Q);
+query * clone_query(query * Q);
 void free_query(query * Q);
 
 void QueryInit(query * Q);

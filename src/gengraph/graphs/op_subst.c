@@ -45,7 +45,6 @@ int op_subst_e(query * Q)
     NALLOC(int, dbase, Qbase->n);
     int edgeNum = 0,
       vIndex = Qbase->n;
-    QueryReinit(Qbase, NULL);
     for (int i = 0; i < Qbase->n; ++i) {
       QueryList(Qbase, i);
       dbase[i] = Qbase->d;
