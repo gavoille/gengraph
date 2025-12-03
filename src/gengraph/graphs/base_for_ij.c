@@ -63,6 +63,7 @@ int for_ij(query * Q)
 
     graph * G = Q->G = new_graph(Q->n);
     G->sym = false;
+    hm_memset(G->d, 0, G->n);
     for_slice (couple, edge, edges) {
       ++G->d[edge.i];
     }
