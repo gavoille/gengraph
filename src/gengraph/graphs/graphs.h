@@ -143,7 +143,7 @@ adjacency_t
   rlt,
   mikado,
   caterpillar,
-  for_ij;
+  for_graph;
 
 
 // Graphes orientés

@@ -600,13 +600,26 @@ query * ParseGraphArgs(void)
         }
         NextArg(".");
       });
-    GRAPH_CONFIG(("for-ij"), for_ij, (), {
-        char const * names[] = { "i_init", "i_end", "i_step", "j_init", "j_end", "j_step", "u", "v" };
-        Q->param.sLen = array_len(names);
-        ALLOC(Q->param.s, array_len(names));
-        for (int i = 0; i < array_len(names); ++i) {
-          Q->param.s[i] = strdup(NextArg(names[i]));
+    GRAPH_CONFIG(("for-graph"), for_graph, (), {
+        char const * argNames[] = { "name", "begin", "end", "step" };
+        int const varSlots = 4;
+        int k = ARGS.argi;
+        while (strcmp(NextArg("."), ".") != 0);
+        int listLen = ARGS.argi - 1 - k, nbVars = listLen / varSlots;
+        if (listLen % varSlots != 0) {
+          char argName[32];
+          snprintf(argName, array_len(argName), "%s_%d", argNames[listLen % varSlots], nbVars + 1);
+          FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, argName);
         }
+        ARGS.argi = k;
+        Q->param.sLen = listLen + 2;
+        ALLOC(Q->param.s, Q->param.sLen);
+        for (int i = 0; i < listLen; ++i) {
+          Q->param.s[i] = strdup(NextArg(argNames[i % varSlots]));
+        }
+        NextArg(".");
+        Q->param.s[listLen] = strdup(NextArg("u"));
+        Q->param.s[listLen + 1] = strdup(NextArg("v"));
       });
 
     // Graphes composés

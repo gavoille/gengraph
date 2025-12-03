@@ -4469,23 +4469,25 @@ GRAPHES
 
          L'option [[``-directed``]] permet d'obtenir une 1-orientation.
 
-....  ''for-ij i_init i_end i_step j_init j_end j_step u v''
+....  ''for-graph <name_1> <begin_1> <end_1> <step_1> … <name_n> <begin_n> <end_n> <step_n> . u v''
 
          Graphe obtenu en connectant les sommets ``u`` et ``v``,
-         calculés à partir de deux variables ``i`` et ``j``, qui sont
-         les deux itérateurs de deux boucles « pour » imbriquées. Chaque
-         argument est une expression numérique entière pouvant utiliser
-         ``i`` et ``j``. Le nombre de sommets est un de plus que le
-         plus grand numéro de sommet calculé, cependant toute arête dont
-         une extrémité est négative est complètement ignorée. Ce graphe
-         est toujours stocké en mémoire lors de sa génération.
+         calculés à partir de ``n`` variables qui sont les itérateurs de
+         ``n`` boucles « pour » imbriquées. Chaque argument est une
+         expression numérique entière pouvant utiliser les noms
+         ``name_i`` donnés précédemment. Le nombre de sommets est un de
+         plus que le plus grand numéro de sommet calculé, cependant
+         toute arête dont une extrémité est négative est complètement
+         ignorée. Ce graphe est toujours stocké en mémoire lors de sa
+         génération.
 
          Ex : gengraph { @ ''clique'' $k [[@times]] $((k+1)) } [[-op union-d]] \
-                ''for-ij'' 0 $k 1 i $k 1 "(i*$k)+j" "((j+1)*$k)+i" \
+                ''for-graph'' i 0 $k 1 j i $k 1 . "(i*$k)+j" "((j+1)*$k)+i" \
                 [[-op union]] [[-fast]] [[-label]] -1 [[-visu]]
 
-         Cet exemple permet d'obtenir k+1 cliques de taille k, dont
-         chaque sommet est adjacent à un seul sommet d'une autre clique.
+         Cet exemple permet d'obtenir ``$k``+1 cliques de taille ``$k``,
+         dont chaque sommet est adjacent à un seul sommet d'une des
+         autres clique.
 
          L'évaluation des opérateurs se fait toujours de droite à
          gauche, des parenthèses sont donc généralement nécessaires. Les
@@ -4493,7 +4495,7 @@ GRAPHES
          ]-2^^31^^, 2^^31^^[.
 
          Chaque boucle « pour » s'arrête quand la valeur ``end`` est
-         atteinte ou dépassée. ``end`` peut être inférieur à ``init``,
+         atteinte ou dépassée. ``end`` peut être inférieur à ``begin``,
          auquel cas il faudrait que ``step`` soit négatif.
 
    GRAPHES ORIENTÉS
