@@ -4480,14 +4480,21 @@ GRAPHES
          une extrémité est négative est complètement ignorée. Ce graphe
          est toujours stocké en mémoire lors de sa génération.
 
-         Ex : gengraph { @ ''clique'' 4 [[@times]] 5 } [[-op union-d]] \
-                ''for-ij'' 0 4 1 i 4 1 '(i*4)+j' '((j+1)*4)+i' \
+         Ex : gengraph { @ ''clique'' $k [[@times]] $((k+1)) } [[-op union-d]] \
+                ''for-ij'' 0 $k 1 i $k 1 "(i*$k)+j" "((j+1)*$k)+i" \
                 [[-op union]] [[-fast]] [[-label]] -1 [[-visu]]
+
+         Cet exemple permet d'obtenir k+1 cliques de taille k, dont
+         chaque sommet est adjacent à un seul sommet d'une autre clique.
 
          L'évaluation des opérateurs se fait toujours de droite à
          gauche, des parenthèses sont donc généralement nécessaires. Les
          entiers lus ou calculés doivent tous être dans l'intervalle
          ]-2^^31^^, 2^^31^^[.
+
+         Chaque boucle « pour » s'arrête quand la valeur ``end`` est
+         atteinte ou dépassée. ``end`` peut être inférieur à ``init``,
+         auquel cas il faudrait que ``step`` soit négatif.
 
    GRAPHES ORIENTÉS
 

@@ -47,18 +47,17 @@ int op_union(query * Q)
         if (subA >= subQ->d || (prevA < prevD && prevL[prevA] < subQ->L[subA])) {
           Q->L[Q->d] = prevL[prevA];
           ++prevA;
-          ++Q->d;
         } else if (prevA >= prevD || subQ->L[subA] < prevL[prevA]) {
           Q->L[Q->d] = subQ->L[subA];
           ++subA;
-          ++Q->d;
         } else { // prevL[prevA] == subQ->L[subA] : fusion
           Q->L[Q->d] = prevL[prevA];
           ++prevA;
           ++subA;
-          ++Q->d;
         }
+        ++Q->d;
       }
+      free(prevL);
       free(subQ->L);
     }
     REALLOC(Q->L, Q->d);
@@ -79,7 +78,7 @@ int op_union(query * Q)
 }
 
 
-int * UnionSApplyInv(int * resultD, int const * L, int const * vAssocInv, int Qnum, int nm, int nQ, int const (* merges)[nQ])
+static int * UnionSApplyInv(int * resultD, int const * L, int const * vAssocInv, int Qnum, int nm, int nQ, int const (* merges)[nQ])
 /*
   Transforme un voisinage pour une sous-requête d'-op union-s en
   voisinage pour l'opération. L, de longueur *resultD, est le
