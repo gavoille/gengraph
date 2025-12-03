@@ -17,6 +17,8 @@
 */
 inline int iceil(int x, int y) { return x/y + (((x<0)!=(y>0))&&(x%y!=0)); }
 
+int IntPower(int nb, int exp);
+
 
 inline double angle(double x, double y)
 /*

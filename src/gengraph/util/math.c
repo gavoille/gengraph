@@ -4,6 +4,17 @@
 
 extern inline int iceil(int x, int y);
 
+int IntPower(int nb, int exp)
+/* Calcule une puissance entière, par dichotomie. */
+{
+  if (exp == 0) {
+    return 1;
+  } else if (exp % 2 == 1) {
+    return nb * IntPower(nb, exp / 2) * IntPower(nb, exp / 2);
+  }
+  return IntPower(nb, exp / 2) * IntPower(nb, exp / 2);
+}
+
 
 extern inline double angle(double x, double y);
 

@@ -48,7 +48,7 @@ struct query {
   struct {
     int * i; size_t iLen; // paramètres entiers du graphe et leur nombre
     double * d; size_t dLen; // paramètres flottants du graphe et leur nombre
-    string s, s2; // paramètres chaînes de caractères
+    string * s;  size_t sLen; // paramètres chaînes de caractères
     query * * Q; size_t QLen; // paramètres requêtes et leur nombre
     intsel_t * sel; // paramètre sélecteur
   } param; // paramètres fournis lors de la création de la requête

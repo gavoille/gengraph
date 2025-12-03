@@ -13,7 +13,7 @@
 enum {
   PARAMS_USERINTS = 1,  // une liste d’entiers terminée par « . », placée dans Q->param.i précédée de sa longueur
   PARAMS_HYPERCUBE = 2, // un entier transformé en autant de « 2 », placés dans Q->param.i précédés de l'entier
-  PARAMS_LOAD = 4,      // un nom de fichier, placé dans Q->param.s
+  PARAMS_LOAD = 4,      // un nom de fichier, placé dans Q->param.s[0]
   PARAMS_GROUP = 8,     // un groupe de graphes (ou les deux derniers graphes hors groupe), placé dans Q->param.Q
 };
 
@@ -139,7 +139,9 @@ static query * PutGraphConfig(GraphConfig conf)
     for (int k = 1; k <= d; ++k) Q->param.i[s + k] = 2;
   }
   if ((conf.special & PARAMS_LOAD) == PARAMS_LOAD) {
-    Q->param.s = strdup(NextArg("fichier"));
+    Q->param.sLen = 1;
+    ALLOC(Q->param.s, 1);
+    Q->param.s[0] = strdup(NextArg("fichier"));
   }
   if ((conf.special & PARAMS_GROUP) == PARAMS_GROUP) {
     PopQStackEmptyNonGroup();
@@ -331,7 +333,7 @@ alk2Done: ;
     - PARAMS_HYPERCUBE permet de placer à la fin de Q->param.i une
       séquence de 2 précédée de sa longueur, déterminée par le prochain
       argument de la ligne de commande ;
-    - PARAMS_LOAD lit copie le prochain argument de la ligne de commande
+    - PARAMS_LOAD copie le prochain argument de la ligne de commande
       dans Q->param.s ;
     - PARAMS_GROUP place à la fin de Q->param.Q le groupe au sommet de
       la pile de requêtes, ou les deux derniers graphes s'ils ne sont
@@ -416,8 +418,10 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("doily"), doily, ());
     GRAPH_CONFIG(("schlafli"), schlafli, (I_CONST1(8, 4, 2, 3, 6, -1)));
     /*GRAPH_CONFIG(("ngon2"), ngon2, (.pos = true), {
-      Q->param.s = strdup(NextArg("s"));
-      int t = strlen(Q->param.s) / 2 + 1;
+      Q->param.sLen = 1;
+      ALLOC(Q->param.s, 1);
+      Q->param.s[0] = strdup(NextArg("s"));
+      int t = strlen(Q->param.s[0]) / 2 + 1;
       REALLOC(Q->param.i, Q->param.iLen = t + 1);
       Q->param.i[0] = t;
       for (int k = 1; k <= t; ++k) NextArg("l_i", "%d", &Q->param.i[k]);
@@ -458,8 +462,10 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("parachute"), parachute, (I_USER("n")));
     GRAPH_CONFIG(("biggs"), biggs, (I_USER("n")));
     GRAPH_CONFIG(("tree_fibo"), calls_tree, (I_CONST1(1), I_USER("n"), .directed = true), {
-        Q->param.s = strdup("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)");
-        Q->param.s2 = strdup("f");
+        Q->param.sLen = 2;
+        ALLOC(Q->param.s, 2);
+        Q->param.s[0] = strdup("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)");
+        Q->param.s[1] = strdup("f");
       });
     GRAPH_CONFIG(("caterpillar"), caterpillar, (I_USER("n")));
     GRAPH_CONFIG(("deltohedron", "trapezohedron"), deltohedron, (I_USER("n")), {
@@ -506,9 +512,11 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("knng"), knng, (I_USER("n", "k"), .pos = true));
     GRAPH_CONFIG(("tree_part"), tree_part, (I_CONST1(2), I_USER("n", "k"), .directed = true));
     GRAPH_CONFIG(("tree_binom"), calls_tree, (I_CONST1(2), I_USER("n", "k"), .directed = true), {
-        Q->param.s = strdup(
+        Q->param.sLen = 2;
+        ALLOC(Q->param.s, 2);
+        Q->param.s[0] = strdup(
           "binom(n, 0) = 1; binom(n, n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)");
-        Q->param.s2 = strdup("binom");
+        Q->param.s[1] = strdup("binom");
       });
     GRAPH_CONFIG(("squashed"), squashed, (I_USER("n", "k"), D_CONST(0.)), {
         NextArg("p", "%lf", &Q->param.d[0]);
@@ -576,8 +584,10 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("clebsch"), clebsch, (.special = PARAMS_HYPERCUBE));
       // Autre
     GRAPH_CONFIG(("calls_tree"), calls_tree, (.directed = true), {
-        Q->param.s = strdup(NextArg("définition"));
-        Q->param.s2 = strdup(NextArg("f"));
+        Q->param.sLen = 2;
+        ALLOC(Q->param.s, 2);
+        Q->param.s[0] = strdup(NextArg("définition"));
+        Q->param.s[1] = strdup(NextArg("f"));
         // on fait comme pour PARAMS_USERINTS
         int k = ARGS.argi;
         while (strcmp(NextArg("."), ".") != 0);
@@ -589,6 +599,14 @@ query * ParseGraphArgs(void)
           NextArg("n_i", "%d", &Q->param.i[t]);
         }
         NextArg(".");
+      });
+    GRAPH_CONFIG(("for-ij"), for_ij, (), {
+        char const * names[] = { "i_init", "i_end", "i_step", "j_init", "j_end", "j_step", "u", "v" };
+        Q->param.sLen = array_len(names);
+        ALLOC(Q->param.s, array_len(names));
+        for (int i = 0; i < array_len(names); ++i) {
+          Q->param.s[i] = strdup(NextArg(names[i]));
+        }
       });
 
     // Graphes composés

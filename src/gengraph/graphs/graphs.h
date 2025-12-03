@@ -142,7 +142,8 @@ adjacency_t
   tree_part, calls_tree,
   rlt,
   mikado,
-  caterpillar;
+  caterpillar,
+  for_ij;
 
 
 // Graphes orientés

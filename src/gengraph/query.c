@@ -34,15 +34,10 @@ query * clone_query(query * Q)
   }
 
   ALLOC(Q2->param.i, Q2->param.iLen);
-  memcpy(Q2->param.i, Q->param.i, Q2->param.iLen * sizeof(*Q2->param.i));
+  hm_memcpy(Q2->param.i, Q->param.i, Q2->param.iLen);
   ALLOC(Q2->param.d, Q2->param.dLen);
-  memcpy(Q2->param.d, Q->param.d, Q2->param.dLen * sizeof(*Q2->param.d));
-  if (Q->param.s != NULL) {
-    Q2->param.s = strdup(Q->param.s);
-  }
-  if (Q->param.s2 != NULL) {
-    Q2->param.s2 = strdup(Q->param.s2);
-  }
+  hm_memcpy(Q2->param.d, Q->param.d, Q2->param.dLen);
+  ALLOCZ(Q2->param.s, Q2->param.sLen, strdup(Q->param.s[_i]));
   ALLOCZ(Q2->param.Q, Q2->param.QLen, clone_query(Q->param.Q[_i]));
   if (Q->param.sel != NULL) {
     Q2->param.sel = clone_intsel(Q->param.sel);
@@ -66,8 +61,10 @@ void free_query(query * Q)
   free_query_xy(Q->xy);
   free(Q->param.i);
   free(Q->param.d);
+  for (int i = 0; i < Q->param.sLen; ++i) {
+    free(Q->param.s[i]);
+  }
   free(Q->param.s);
-  free(Q->param.s2);
   for (int i = 0; i < Q->param.QLen; ++i) {
     free_query(Q->param.Q[i]);
   }

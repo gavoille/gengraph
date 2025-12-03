@@ -749,6 +749,7 @@ HISTORIQUE
       • L'opération [[``-op iligra``]] est désormais correcte pour tous
         les graphes.
       • Nouvelle variante pour [[``-op del-e``]].
-      • Nouveaux graphes : ''random-permutation'', ''random2''.
+      • Nouveaux graphes : ''for-ij'', ''random-permutation'',
+        ''random2''.
       • [[``-op accessible``]] et [[``-op cc+``]] ne stockent plus les
         graphes en mémoire.

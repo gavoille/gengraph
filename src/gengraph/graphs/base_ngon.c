@@ -146,7 +146,7 @@ int ngon2(query* Q)
 
   paramètres:
   Q->param.i[0] = s = nombre de segments, ex: 3
-  Q->param.s = mot binaire de longueur 2(s-1), ex: "1100"
+  Q->param.s[0] = mot binaire de longueur 2(s-1), ex: "1100"
   Q->param.i[i] = nombre d'arêtes du segment entre les points C_{i-1} et C_i, i=1..s
     si >=0, étoile dans le segment i depuis C_{i-1}
     sinon, étoile dans le segment i depuis C_i

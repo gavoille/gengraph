@@ -4,14 +4,15 @@
 
 int load(query * Q)
 /*
-  Graphe défini par sa description au format standard, dans un fichier ou directement
-  dans Q->param.s. C'est un graphe utilisant "stored", c'est-à-dire qu'à
-  l'initialisation, il est chargé en mémoire dans la variable Q->G, et les tests
-  d'adjacence sont émulés à partir de cette donnée.
+  Graphe défini par sa description au format standard, dans un fichier
+  ou directement dans Q->param.s[0]. C'est un graphe utilisant "stored",
+  c'est-à-dire qu'à l'initialisation, il est chargé en mémoire dans la
+  variable Q->G, et les tests d'adjacence sont émulés à partir de cette
+  donnée.
 */
 {
   if (Q->code == QUERY_INIT) {
-    Q->G = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s, GCONV_SINGLE_GRAPH).G;
+    Q->G = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s[0], GCONV_SINGLE_GRAPH).G;
     if (!Q->G->sym) {
       Q->directed = true;
     }
@@ -23,7 +24,7 @@ int load(query * Q)
 
 int group_load(query * Q)
 {
-  graph_group GG = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s, 0).GG;
+  graph_group GG = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s[0], 0).GG;
   Q->param.QLen = GG.n;
   ALLOC(Q->param.Q, GG.n);
   for (int i = 0; i < GG.n; ++i) {
