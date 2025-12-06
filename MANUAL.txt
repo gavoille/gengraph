@@ -78,7 +78,7 @@ DESCRIPTION
       Ex : gengraph ''mesh'' 7 3 -op not
            gengraph ''mesh'' 50 50 [[-op del-e]] .5 -op maincc [[-fast]] -visu
            gengraph ''random'' 20 .1 [[-op line-graph]]
-           gengraph ''star'' 10 [[{]] @ ''path'' 3 [[@times]] 5 [[}]] [[-op union-s]] 1 1 1 1 1 . [[-check iso]]
+           gengraph ''star'' 10 [[\[]] @ ''path'' 3 [[@times]] 5 [[\]]] [[-op union-s]] 1 1 1 1 1 . [[-check iso]]
 
       Certains algorithmes produisent un résultat au format Dimacs CNF
       compatible avec des solveurs SAT comme Glucose et MiniSat :
@@ -920,17 +920,17 @@ OPTIONS
       [[``-dup``]], [[``-discard``]] et [[``-output``]] peuvent traiter
       des groupes.
 
-....  ``{``
+....  ``[``
 
          Ouvre un nouveau groupe.
 
-....  ``}``
+....  ``]``
 
-         Ferme un groupe précédemment ouvert par [[``{``]], et commence
+         Ferme un groupe précédemment ouvert par [[``[``]], et commence
          un nouveau non-groupe. Pour fermer un groupe, il est nécessaire
          d'avoir consommé (ou dégroupé) les groupes qui s'y trouvent.
 
-....  ``{before <n>``
+....  ``[before <n>``
 
          Crée un nouveau groupe commencé par les ``n`` graphes au sommet
          de la pile. Ils doivent tous être préalablement dans le même
@@ -939,6 +939,11 @@ OPTIONS
 ....  ``-ungroup``
 
          Dégroupe le dernier groupe fermé.
+
+....  ``]ungroup``
+
+         Équivalent à ``] -ungroup`` : ferme un groupe et le dégroupe
+         immédiatement.
 
 ....  ``-forget-ids``
 
@@ -4481,7 +4486,7 @@ GRAPHES
          ignorée. Ce graphe est toujours stocké en mémoire lors de sa
          génération.
 
-         Ex : gengraph { @ ''clique'' $k [[@times]] $((k+1)) } [[-op union-d]] \
+         Ex : gengraph [[\[]] @ ''clique'' $k [[@times]] $((k+1)) [[\]]] [[-op union-d]] \
                 ''for-graph'' i 0 $k 1 j i $k 1 . "(i*$k)+j" "((j+1)*$k)+i" \
                 [[-op union]] [[-fast]] [[-label]] -1 [[-visu]]
 

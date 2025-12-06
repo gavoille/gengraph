@@ -22,17 +22,17 @@ int main(void)
 
 
   Run("mesh", "4", "4", "cycle", "16", "-op", "inter", "-fast");
-  Run("{", "@", "path", "4", "@times", "4", "}", "-op", "union-d", "-fast");
+  Run("[", "@", "path", "4", "@times", "4", "]", "-op", "union-d", "-fast");
 
   Ensure2QueriesAreSame(); // -op inter vs -op union-d
 
 
-  Run("random", "25", ".4", "-dup", "{before", "1", "clique", "30", "}", "-op", "inter");
+  Run("random", "25", ".4", "-dup", "[before", "1", "clique", "30", "]", "-op", "inter");
 
   Ensure2QueriesAreSame(); // random vs -op inter
 
 
-  Run("empty", "20", "-dup", "{before", "1", "random", "25", ".4", "}", "-op", "inter");
+  Run("empty", "20", "-dup", "[before", "1", "random", "25", ".4", "]", "-op", "inter");
 
   Ensure2QueriesAreSame(); // empty vs -op inter
 

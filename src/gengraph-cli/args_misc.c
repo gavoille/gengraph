@@ -254,17 +254,17 @@ bool ParseStackOptions(void)
 bool ParseGroupOptions(void)
 /* Options affectant le groupe de graphes au sommet de la pile. */
 {
-  if (ARG_EQ("{")) {
+  if (ARG_EQ("[")) {
     PopQStackEmptyNonGroup();
     OpenGroup();
-  } else if (ARG_EQ("}")) {
+  } else if (ARG_EQ("]")) {
     if (QSTACK.groups[QSTACK.grpCur].state != GROUP_OPEN) {
       FatalError(GGERR_REQUIRES_OPEN_GROUP, ARGS.cur, ARGS.argi);
     }
     QSTACK.groups[QSTACK.grpCur].state = GROUP_CLOSED;
     OpenGroup();
     QSTACK.groups[QSTACK.grpCur].state = GROUP_NONE;
-  } else if (ARG_EQ("{before")) {
+  } else if (ARG_EQ("[before")) {
     int const nbQ = QSTACK.cur - QSTACK.groups[QSTACK.grpCur].startPos + 1;
     int n; NextArg("n", "%d", &n);
     if (n > nbQ) {
@@ -284,6 +284,11 @@ bool ParseGroupOptions(void)
       FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.cur, ARGS.argi);
     }
     QSTACK.groups[QSTACK.grpCur - 1].state = GROUP_NONE;
+  } else if (ARG_EQ("]ungroup")) {
+    if (QSTACK.groups[QSTACK.grpCur].state != GROUP_OPEN) {
+      FatalError(GGERR_REQUIRES_OPEN_GROUP, ARGS.cur, ARGS.argi);
+    }
+    QSTACK.groups[QSTACK.grpCur].state = GROUP_NONE;
   } else if (ARG_EQ("-forget-ids")) {
     for (int i = QSTACK.groups[QSTACK.grpCur].startPos; i <= QSTACK.cur; ++i) {
       QSTACK.stack[i]->id = -1;
@@ -297,7 +302,7 @@ bool ParseGroupOptions(void)
       }
     }
 
-  // Traitements sur les graphes
+  // Traitements sur les groupes de graphes
   } else if (ARG_IN("-sort", "-sort-inv")) {
     TOP_GROUP_BOUNDS(firstQ, nbQ);
     struct qval { int val; int index; } vals[nbQ];

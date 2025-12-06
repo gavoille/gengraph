@@ -10,7 +10,7 @@ int main(void)
   int const n = 10;
   char nStr[32];
   sprintf(nStr, "%d", n);
-  Run("{", "random", nStr, ".5", "random-permutation", nStr, "}", "-dup", "-op", "permute");
+  Run("[", "random", nStr, ".5", "random-permutation", nStr, "]", "-dup", "-op", "permute");
 
   assert(QSTACK.cur == 3);
 
