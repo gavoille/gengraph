@@ -8,10 +8,11 @@ int headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, headingLevelsNb = array_len(he
 
 InitReplacementData(rmDelimsData, (
     { CLIH_CODE, "" }, { CLIH_QUERY, "" }, { CLIH_SUP, "" }, { CLIH_SUB, "" },
-    { CLIH_BOLD, "" }, { CLIH_ITALIC, "" }, { CLIH_BIG, "" }, { CLIH_UNDERLINE, "" }, { CLIH_STRIKE, "" },
+    { CLIH_BOLD, "" }, { CLIH_ITALIC, "" }, { CLIH_BIG, "" },
+    { CLIH_UNDERLINE, "" }, { CLIH_STRIKE, "" },
     { CLIH_WARNING, "" }, { CLIH_ERROR, "" },
     { CLIH_LINK_OPEN, "" }, { CLIH_LINK_CLOSE, "" },
-    { CLIH_ANCHOR_OPEN, "", .escapeAfter = true }, { CLIH_ANCHOR_CLOSE, "", .escapeAfter = true },
+    { CLIH_ANCHOR_OPEN, "" }, { CLIH_ANCHOR_CLOSE, "" },
     { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI },
   ), "\\");
 
@@ -73,10 +74,11 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
   while (*src != '\0') {
     if (data->escapeStr != NULL && has_prefix(src, data->escapeStr)) {
       // La chaine d'échappement permet d'échapper le premier caractère de n'importe quelle unité,
-      // ainsi que son premier caractère bien qu'elle n'ait pas forcément besoin d'être échappée.
+      // ainsi que son premier caractère bien qu'elle n'ait pas forcément besoin d'être échappée
+      // si elle n'est pas devant un premier caractère d'unité.
       src += escapeLen;
       int strNum = 0;
-      while (strNum < data->nbUnits && !has_prefix(src, data->units[strNum].src)) {
+      while (strNum < data->nbUnits && *src != data->units[strNum].src[0]) {
         ++strNum;
       }
       if (strNum >= data->nbUnits && !has_prefix(src, data->escapeStr)) {
@@ -95,9 +97,6 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
         ReplUnit * unit = &data->units[strNum];
         int srcLen = strlen(unit->src);
         src += srcLen;
-        if (unit->escapeAfter && has_prefix(src, data->escapeStr)) {
-          src += escapeLen;
-        }
         while (unit->dest == NULL) {
           --unit;
           --strNum;
@@ -163,6 +162,19 @@ Clih_ParserBuf replaceAll(char const * text, ReplacementData const * data)
 }
 
 
+bool isOpeningBracketForOption(char const * const * brackets, char const * inText, int inPos)
+{
+  if (inText[inPos + 1] == '\0' || isspace(inText[inPos + 1])) {
+    return false;
+  }
+  char const * openingBrk = strchr(brackets[0], inText[inPos]);
+  if (openingBrk == NULL) {
+    return false;
+  }
+  char const * closingBrk = brackets[1] + (openingBrk - brackets[0]);
+  return strchr(inText + inPos, *closingBrk) != NULL;
+}
+
 bool getOptionCase(OptionCasesState * state)
 {
   if (state->nextPosStack[0].depth < 0) {
@@ -178,7 +190,7 @@ bool getOptionCase(OptionCasesState * state)
   if (outPos > 0 && outText[outPos - 1] == '\0') {
     outText[outPos - 1] = ' ';
   }
-  char const * const * brackets = state->canonical ? (char const * const[]){ "[(<", ">)]" } : (char const * const[]){ "[(", ")]" };
+  char const * const * brackets = state->canonical ? (char const * const[]){ "[(<", "])>" } : (char const * const[]){ "[(", "])" };
   for (int inPos = initialPos->in; inText[inPos] != '\0'; ++inPos) {
     char inCrt = inText[inPos];
     if (isspace(inCrt)) {
@@ -210,8 +222,8 @@ bool getOptionCase(OptionCasesState * state)
         outText[outPos] = ' ';
         ++outPos;
       }
-    // Ce qui suit est un fouillis qui ne gère même pas bien tous les cas
-    } else if (strchr(brackets[0], inCrt) != NULL) {
+    // Ce qui suit est un fouillis qui ne gère correctement que quelques cas de base
+    } else if (isOpeningBracketForOption(brackets, inText, inPos)) {
       if (takenDepth == depth) {
         if (inCrt == '[') {
           OptionCasesStatePos * nextPos = &state->nextPosStack[state->stackLen];

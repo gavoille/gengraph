@@ -36,7 +36,6 @@ typedef Clih_ParserBuf TextProcessor(char const * text);
 typedef struct {
   char const * src, * dest, * closingDest;
   TextProcessor * callback;
-  bool escapeAfter;
   char const * openingStartInSrc;
   char * openingStartInDest;
   bool isOpen;

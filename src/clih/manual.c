@@ -52,12 +52,13 @@ Clih_WinSize Clih_winSize = { 40, 120 };
 
 static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans format()
-    { CLIH_CODE, "\33[95m", "" }, { CLIH_QUERY, "", "" }, { CLIH_SUP, "^(", ")" }, { CLIH_SUB, "_(", ")" },
+    { CLIH_CODE, "\33[95m", "" }, { CLIH_QUERY, "", "" },
+    { CLIH_SUP, "^(", ")" }, { CLIH_SUB, "_(", ")" },
     { CLIH_BOLD, "\33[1m", "" }, { CLIH_ITALIC, "\33[3m", "" }, { CLIH_BIG, "\33[92m", "" },
     { CLIH_UNDERLINE, "\33[4m", "" }, { CLIH_STRIKE, "\33[9m", "" },
     { CLIH_WARNING, "\33[93m", "" }, { CLIH_ERROR, "\33[31m", "" },
     { CLIH_LINK_OPEN, "\33[94m", "" }, { CLIH_LINK_CLOSE },
-    { CLIH_ANCHOR_OPEN, "", .escapeAfter = true }, { CLIH_ANCHOR_CLOSE, "", .escapeAfter = true },
+    { CLIH_ANCHOR_OPEN, "" }, { CLIH_ANCHOR_CLOSE, "" },
     { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, { "\33#", "\33[33m", "" },
   ), "\\");
 static char delimsStack[12][8];
