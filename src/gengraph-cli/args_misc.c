@@ -205,6 +205,7 @@ void FreeLastGroup(void)
   int pos = QSTACK.groupSeps[QSTACK.grpCur - 1].pos;
   while (QSTACK.cur >= pos) {
     free_query(QSTACK.stack[QSTACK.cur]);
+    --QSTACK.cur;
   }
   QSTACK.grpCur -= 2;
 }

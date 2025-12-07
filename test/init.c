@@ -1,7 +1,6 @@
 #include "common.h"
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-cli/util.h>
-#include <gengraph-cli/seed.h>
 #include <gengraph-formats/format.h>
 
 
@@ -24,9 +23,9 @@ void InitTest(cstring title)
     query * Q = new_query();
     Q->adj = &ring;
     ALLOC0(Q->param.i, 2);
-    QSTACK.stack[0] = Q;
-    QSTACK.groups[0].startPos = 1; // sentinelle jamais modifiée
-    // QSTACK.cur = QSTACK.grpCur = 0
+    QSTACK.stack[0] = Q; // sentinelle jamais modifiée
+    // QSTACK.cur = 0
+    QSTACK.grpCur = -1;
   }
 
   printf("Test %s... Seed: %" PRIu64 "\n", title, FORMAT.mainSeed);

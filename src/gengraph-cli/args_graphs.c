@@ -149,6 +149,7 @@ static query * PutGraphConfig(GraphConfig conf)
       group_info info = GetCurrentGroupInfo();
       PutQueriesInQuery(Q, info.nbQ, QSTACK.stack + info.firstQ);
       --QSTACK.grpCur;
+      QSTACK.cur -= info.nbQ;
     } else {
       int nbAvailQ = QSTACK.grpCur < 0 ? QSTACK.cur : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1,
         nbTakenQ = min(nbAvailQ, 2);

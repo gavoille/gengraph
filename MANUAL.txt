@@ -866,7 +866,7 @@ OPTIONS
 ....  ``-discard``
 
          Supprime le graphe ou le groupe fermé qui se trouve au sommet
-         de la pile.
+         de la pile. Sans effet si la pile est vide.
 
 ....  ``-dup``
 
@@ -883,9 +883,10 @@ OPTIONS
          précédé de son identifiant entre crochets. Les identifiants non
          définis sont remplacés par le premier identifiant libre dans le
          groupe. Le groupe est consommé. Cela ne fonctionne qu'avec les
-         formats texte, c'est-à-dire non visuels. Avec le format simple
-         ([[``-format``]]), les graphes pourront être chargés par la
-         suite avec ''load'' ou ''load+''.
+         formats texte, c'est-à-dire non visuels.
+
+         Avec le format simple ([[``-format``]]), le ou les graphes
+         pourront être chargés par la suite avec ''load'' ou ''load+''.
 
 ....  ``-visu-as <fichier>``
 ....  ``-visu``
@@ -904,21 +905,24 @@ OPTIONS
 
    GROUPES DE REQUÊTES
 
-      La pile de requêtes peut être divisée en plusieurs groupes de
-      requêtes. Les groupes sont créés sur la ligne de commande à l'aide
-      d'accolades (chacune doit être entourée d'espaces pour constituer
-      un argument sur la ligne de commande). Ils peuvent également être
-      générés par un groupe de graphes qui se reconnaît par le symbole
-      ``+`` à sa fin, par exemple ''load+''. Les graphes précédant le
-      premier groupe ou situés après un groupe constituent également une
-      sorte de groupe, parfois appelé non-groupe.
+      Des requêtes de graphes consécutives sur la pile peuvent être
+      regroupées à l'aide de crochets. Chaque crochet doit être entouré
+      d'espaces pour constituer un argument sur la ligne de commande.
+      Des groupes sont également générés par des commandes qui se
+      reconnaissent par le symbole ``+`` à la fin de leur nom, par
+      exemple ''load+''.
 
-      Les options de cette section agissent sur le groupe (ou le
-      non-groupe) actuellement ouvert. Les options des autres sections
-      ignorent les groupes, et causent leur suppression si le graphe qui
-      les précède est consommé. Notez toutefois que les options
-      [[``-dup``]], [[``-discard``]] et [[``-output``]] peuvent traiter
-      des groupes.
+      Les groupes peuvent servir d'arguments à certaines commandes,
+      notamment les opérations ensemblistes telles que [[``-op
+      union-d``]], mais également [[``-dup``]], [[``-discard``]] et
+      [[``-output``]]. Ils servent aussi à limiter l'effet des
+      commandes ci-dessous à une partie des requêtes de la pile.
+
+      Un groupe peut être vide, mais si le graphe qui le précède est
+      consommé, le groupe vide est supprimé. S'il n'avait pas été fermé,
+      c'est une erreur. Par ailleurs, un groupe ne peut être fermé que
+      si tous les groupes qu'il contenait ont été dégroupés ou enlevés
+      de la pile.
 
 ....  ``[``
 
@@ -926,19 +930,18 @@ OPTIONS
 
 ....  ``]``
 
-         Ferme un groupe précédemment ouvert par [[``[``]], et commence
-         un nouveau non-groupe. Pour fermer un groupe, il est nécessaire
-         d'avoir consommé (ou dégroupé) les groupes qui s'y trouvent.
+         Ferme le dernier groupe encore ouvert.
 
 ....  ``[before <n>``
 
-         Crée un nouveau groupe commencé par les ``n`` graphes au sommet
-         de la pile. Ils doivent tous être préalablement dans le même
-         groupe.
+         Crée un nouveau groupe commencé par les ``n`` requêtes au
+         sommet de la pile. Ces requêtes doivent toutes être situées
+         après le dernier séparateur de groupe.
 
 ....  ``-ungroup``
 
-         Dégroupe le dernier groupe fermé.
+         Dégroupe le dernier groupe fermé. Sans effet si le dernier
+         groupe est encore ouvert ou s'il n'y a aucun groupe.
 
 ....  ``]ungroup``
 
@@ -962,19 +965,23 @@ OPTIONS
          Place au sommet de la pile le premier graphe du groupe pour
          lequel le test défini avec [[``-test``]] est vrai, en
          commençant l'analyse à partir du sommet de la pile. Si aucun
-         graphe ne correspond, c'est une erreur fatale.
+         graphe ne correspond, c'est une erreur fatale. Si le graphe
+         trouvé était au sein d'un groupe imbriqué, il en est sorti et
+         la taille du groupe diminue de 1.
 
 ....  ``-extract-all``
 
          Place dans un groupe au sommet de la pile tous les graphes du
          groupe pour lesquels le test défini avec [[``-test``]] est
          vrai, en préservant l'ordre relatif des graphes dans les deux
-         groupes.
+         groupes. Les graphes peuvent être extraits de groupes
+         imbriqués.
 
 ....  ``-filter``
 
          Supprime tous les graphes du groupe pour lesquels le test
-         défini avec [[``-test``]] est faux.
+         défini avec [[``-test``]] est faux. Équivalent à ``[[-test
+         not]] [[-extract-all]] [[-discard]] -test not``.
 
 ....  ``-sort[-inv]``
 
@@ -982,6 +989,10 @@ OPTIONS
          définie avec [[``-prop``]]. Au sommet de la pile se trouvera le
          graphe ayant la plus grande valeur (``-sort``) ou la plus
          petite (``-sort-inv``).
+
+         S'il y a des groupes imbriqués, les graphes se trouvant entre
+         chaque paire de séparateurs de groupe consécutifs sont triés
+         indépendamment.
 
    OPÉRATIONS ET ALGORITHMES
 
@@ -2046,14 +2057,12 @@ OPTIONS
 
 ....     ``-prop groups``
 
-            Nombre de groupes dans la pile (y compris les groupes
-            ouverts et les non-groupes).
+            Nombre de groupes dans la pile (ouverts et fermés).
 
 ....     ``-prop group-size``
 
-            Taille du groupe au sommet de la pile. Ce groupe peut être
-            de taille 0, sinon c'est celui du graphe au sommet de la
-            pile.
+            Nombre de graphes dans le groupe au sommet de la pile (y
+            compris les groupes imbriqués).
 
 ....     ``-prop order``
 
@@ -2262,7 +2271,7 @@ OPTIONS
             avoir les mêmes numéros de sommets et les mêmes arêtes, seul
             l'ordre des arêtes peut être différent.
 
-            Ex : gengraph ''null'' @ [[-discard]] ''random'' 5 .5 [[-op maincc]] ''triangle'' **-test same** [[@while]]
+            Ex : gengraph @ [[-discard]] ''random'' 5 .5 [[-op maincc]] ''triangle'' **-test same** [[@while]]
 
 ....     ``-test iso``
 
@@ -2786,11 +2795,12 @@ OPTIONS
 
          Cette commande peut aussi servir à générer des graphes
          aléatoires jusqu'à en obtenir un qui respecte certains
-         critères. L'exemple ci-dessous génère un petit graphe ligne
-         connexe d'au moins un sommet et qui n'a qu'un seul graphe
-         racine.
+         critères. L'exemple ci-dessous génère un petit graphe aléatoire
+         connexe et son graphe ligne jusqu'à ce que ce dernier
+         garantisse l'unicité du graphe racine (utile pour tester
+         l'inversion de graphe ligne, [[``-op line-graph-root``]]).
 
-         Ex : gengraph ''null'' ''null'' @ \
+         Ex : gengraph @ \
                   -discard -discard \
                   ''random'' 5 .5 [[-op maincc]] \
                   [[-dup]] [[-op line-graph]] \

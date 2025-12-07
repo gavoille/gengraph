@@ -122,8 +122,7 @@ $(BUILD)/tools/%: tools/%.c | $(BUILD)/tools/
 
 $(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | $(BUILD)/test/
 	echo 'Compiling $<...'
-	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@
-	$@
+	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@ && $@
 
 $(BINDIR)/ $(BUILD)/lib/ $(BUILD)/tools/ $(BUILD)/tools/clih/ $(OBJDIR)/ $(BUILD)/obj/deps/ \
 		$(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=$(BUILD)/obj/deps/%/) \

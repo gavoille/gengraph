@@ -73,20 +73,19 @@ void QuickCheckISub(query * Q1, query * Q2, int const vAssoc[], int nbChecks)
 }
 
 
-void RawEnsureGroupStates(int nbQueries, int nbGroups, group_info const groups[nbGroups])
+void RawEnsureGroupSeps(int nbQueries, int nbSeps, group_separator const seps[nbSeps])
 /*
-  Assure qu'on a bien nbQueries requêtes sur la pile, un premier groupe,
-  puis les groupes contenus dans le tableau groups.
+  Assure qu'on a bien nbQueries requêtes sur la pile, ainsi que les
+  séparateurs de groupe contenus dans le tableau seps.
 
   Il ne faut pas utiliser cette fonction, plutôt la macro
-  EnsureGroupStates.
+  EnsureGroupSeps.
 */
 {
   assert(QSTACK.cur == nbQueries);
-  assert(QSTACK.groups[0].startPos == 1 && QSTACK.groups[0].state == GROUP_NONE);
-  assert(QSTACK.grpCur == nbGroups);
-  for (int i = 0; i < nbGroups; ++i) {
-    assert(QSTACK.groups[i + 1].startPos == groups[i].startPos);
-    assert(QSTACK.groups[i + 1].state == groups[i].state);
+  assert(QSTACK.grpCur + 1 == nbSeps);
+  for (int i = 0; i < nbSeps; ++i) {
+    assert(QSTACK.groupSeps[i].type == seps[i].type);
+    assert(QSTACK.groupSeps[i].pos == seps[i].pos);
   }
 }

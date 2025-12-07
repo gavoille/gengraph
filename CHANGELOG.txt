@@ -726,25 +726,25 @@ HISTORIQUE
         plutôt qu'à des étiquettes.
 
    v6.4, septembre 2025 :
-      • Les groupes sont maintenant créés avec [[``{``]] et [[``}``]]
+      • Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]
         qui remplacent l'option ``-group``. L'option ``-group-n`` est
-        remplacée par [[``{before``]]. Il y a maintenant trois types de
-        groupes : ouverts, fermés et non-groupes.
+        remplacée par [[``[before``]]. Les requêtes sont donc par défaut
+        en dehors de tout groupe.
       • Suppression des options ``-dup-group`` et ``-output-group``,
         dont les fonctionnalités sont reprises par [[``-dup``]] et
         [[``-output``]]. [[``-discard``]] peut également traiter les
         groupes.
       • Les opérations qui prenaient un groupe en paramètre peuvent
         maintenant également fonctionner comme opérateurs binaires.
-      • Nouvelles opérations : [[``-op filter-deg``]], [[``-op
-        filter-v``]], [[``-op permute``]].
-      • L'ancien ``-op permute`` est renommé en [[``-op
-        permute-random``]] (= ``-op shuffle``).
       • Les numéros de sommets ne sont plus décalés lors du chargement
         d'un graphe au format simple (''load''). Précédemment, le sommet
         de plus petit numéro présent dans l'entrée devenait le sommet
         n° 0. À présent, il faut utiliser ``-op filter-v`` pour obtenir
         ce comportement.
+      • Nouvelles opérations : [[``-op filter-deg``]], [[``-op
+        filter-v``]], [[``-op permute``]].
+      • L'ancien ``-op permute`` est renommé en [[``-op
+        permute-random``]] (= ``-op shuffle``).
       • Nouveau test : [[``-test same``]].
       • L'opération [[``-op iligra``]] est désormais correcte pour tous
         les graphes.
