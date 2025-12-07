@@ -4484,13 +4484,13 @@ GRAPHES
 
          L'option [[``-directed``]] permet d'obtenir une 1-orientation.
 
-....  ''for-graph <name_1> <begin_1> <end_1> <step_1> … <name_n> <begin_n> <end_n> <step_n> . u v''
+....  ''for-graph <nom_1> <début_1> <fin_1> <pas_1> … <nom_n> <début_n> <fin_n> <pas_n> . u v''
 
          Graphe obtenu en connectant les sommets ``u`` et ``v``,
          calculés à partir de ``n`` variables qui sont les itérateurs de
          ``n`` boucles « pour » imbriquées. Chaque argument est une
          expression numérique entière pouvant utiliser les noms
-         ``name_i`` donnés précédemment. Le nombre de sommets est un de
+         ``nom_i`` donnés précédemment. Le nombre de sommets est un de
          plus que le plus grand numéro de sommet calculé, cependant
          toute arête dont une extrémité est négative est complètement
          ignorée. Ce graphe est toujours stocké en mémoire lors de sa
@@ -4509,9 +4509,9 @@ GRAPHES
          entiers lus ou calculés doivent tous être dans l'intervalle
          ]-2^^31^^, 2^^31^^[.
 
-         Chaque boucle « pour » s'arrête quand la valeur ``end`` est
-         atteinte ou dépassée. ``end`` peut être inférieur à ``begin``,
-         auquel cas il faudrait que ``step`` soit négatif.
+         Chaque boucle « pour » s'arrête quand la valeur ``fin_i`` est
+         atteinte ou dépassée. ``fin_i`` peut être inférieur à
+         ``début_i``, auquel cas il faudrait que ``pas_i`` soit négatif.
 
    GRAPHES ORIENTÉS
 
