@@ -165,32 +165,7 @@ bool ParseOutputSettingsOptions(void)
 }
 
 
-void FreeLastQuery(void)
-/* Libère la dernière requête. */
-{
-  free_query(QSTACK.stack[QSTACK.cur]);
-  --QSTACK.cur;
-}
-
-query_group_t GetQueryGroup(void)
-/* Obtient le groupe de requêtes au sommet de la pile. */
-{
-  TOP_GROUP_BOUNDS(firstQ, nbQ);
-  return (query_group_t){ nbQ, QSTACK.stack + firstQ };
-}
-
-void FreeLastGroup(void)
-/* Supprime le groupe au sommet de la pile. */
-{
-  TOP_GROUP_BOUNDS(firstQ, nbQ);
-  for (int i = 0; i < nbQ; ++i) {
-    free_query(QSTACK.stack[firstQ + i]);
-  }
-  PopQStackGroup();
-}
-
-
-void OpenFile(cstring filePath)
+static void VisuFile(cstring filePath)
 /* Essaie d'ouvrir un fichier avec le logiciel configuré par l'utilisateur. */
 {
   cstring dflOpener = getenv("FILE_OPENER");
@@ -213,9 +188,9 @@ bool ParseOutputOptions(void)
 {
   if (ARG_EQ("-output")) {
     cstring filename = NextArg("fichier");
-    PopQStackEmptyNonGroup();
-    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
-      query_group_t QG = GetQueryGroup();
+    if (HasClosedGroupAtEnd()) {
+      int firstQ = QSTACK.groupSeps[QSTACK.grpCur - 1].pos;
+      query_group_t QG = { .n = QSTACK.cur - firstQ + 1, .QG = QSTACK.stack + firstQ };
       OutputGroup(filename, QG);
       FreeLastGroup();
     } else {
@@ -230,7 +205,7 @@ bool ParseOutputOptions(void)
     FORMAT.format = GG_F_AUTO;
     Output(filename, QSTACK.stack[QSTACK.cur]);
     FreeLastQuery();
-    OpenFile(filename);
+    VisuFile(filename);
     FORMAT.format = oldFormat;
 
   } else {

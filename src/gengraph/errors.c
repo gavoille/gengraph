@@ -73,8 +73,9 @@ void Error(int errorCode, ...)
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",
     [GGERR_QUERY_STACK_FULL] =
-      "cette version de l'application ne prend pas en charge l'empilement de plus de %d requêtes de graphes ou groupes "
-      "(dépassement avec l'argument n° %d « ``%s`` »).",
+      "cette version de l'application ne prend pas en charge l'empilement de plus de "
+        "%d requêtes de graphes ou séparateurs de groupes "
+        "(dépassement avec l'argument n° %d « ``%s`` »).",
     [GGERR_ARITHMETIC_OVERFLOW] =
       "dépassement arithmétique.",
     [GGERR_INVALID_FUNCTION_CODE] =
@@ -191,8 +192,9 @@ void Warning(int warnCode, ...)
       "arrêt brutal causé par l'option ``%s``.",
     [GGWARN_EXECUTABLE_PATH_NOT_RELATIVE] =
       "le programme est compilé pour utiliser des chemins de dossiers relatifs pour trouver ses fichiers de données, "
-      "mais il est impossible de trouver dans quel dossier il se trouve lui-même (aucun / ni \\ dans son chemin d'exécution). "
-      "Les fichiers seront cherchés dans « %s ».",
+        "mais il est impossible de trouver dans quel dossier il se trouve lui-même "
+        "(aucun / ni \\ dans son chemin d'exécution). "
+        "Les fichiers seront cherchés dans « %s ».",
     [GGWARN_CHANGELOG_NOT_FOUND] =
       "impossible d'ouvrir l'historique, il est conseillé de réinstaller l'application.",
     [GGWARN_MISSING_GROUP_CLOSING] =

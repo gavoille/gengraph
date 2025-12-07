@@ -1,6 +1,5 @@
 #include "args.h"
 #include "util.h"
-#include "seed.h"
 #include <gengraph/util/sort.h>
 #include <gengraph/xy.h>
 #include <gengraph-formats/format.h>
@@ -187,14 +186,48 @@ bool ParseQueryMiscOptions(query * Q)
 }
 
 
-void OpenGroup(void)
-/* Ajoute un groupe vide ouvert au sommet de la pile. */
+void FreeLastQuery(void)
+/* Libère la dernière requête. */
+{
+  free_query(QSTACK.stack[QSTACK.cur]);
+  --QSTACK.cur;
+}
+
+void FreeLastGroup(void)
+/*
+  Supprime le groupe au sommet de la pile (et les requêtes qu'il
+  contient), en supposant que la pile est terminée par un groupe fermé.
+*/
+{
+  assert(QSTACK.grpCur >= 1);
+  assert(QSTACK.groupSeps[QSTACK.grpCur].type == GROUP_CLOSING);
+  assert(QSTACK.groupSeps[QSTACK.grpCur - 1].type == GROUP_OPENING);
+  int pos = QSTACK.groupSeps[QSTACK.grpCur - 1].pos;
+  while (QSTACK.cur >= pos) {
+    free_query(QSTACK.stack[QSTACK.cur]);
+  }
+  QSTACK.grpCur -= 2;
+}
+
+
+static void AddGroupSeparator(int type)
+/* Ajoute un séparateur de groupe au sommet de la pile. */
 {
   ++QSTACK.grpCur;
   if (QSTACK.grpCur >= Q_STACK_LEN) {
-    FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
+    FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
   }
-  QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1, GROUP_OPEN };
+  QSTACK.groupSeps[QSTACK.grpCur] = (group_separator){ .type = type, .pos = QSTACK.cur + 1 };
+}
+
+bool HasClosedGroupAtEnd(void)
+/* Indique si la pile est terminée par un groupe fermé. */
+{
+  if (QSTACK.grpCur < 0) {
+    return false;
+  }
+  group_separator lastSep = QSTACK.groupSeps[QSTACK.grpCur];
+  return lastSep.type == GROUP_CLOSING && lastSep.pos >= QSTACK.cur + 1;
 }
 
 
@@ -202,42 +235,31 @@ bool ParseStackOptions(void)
 /* Options qui modifient la pile. */
 {
   if (ARG_EQ("-discard")) {
-    PopQStackEmptyNonGroup();
-    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
-      // on supprime le groupe complet
-      while (QSTACK.cur >= QSTACK.groups[QSTACK.grpCur].startPos) {
-        free_query(QSTACK.stack[QSTACK.cur]);
-        --QSTACK.cur;
-      }
-      if (QSTACK.groups[QSTACK.grpCur - 1].state == GROUP_CLOSED) {
-        QSTACK.groups[QSTACK.grpCur].state = GROUP_NONE;
-      } else {
-        --QSTACK.grpCur;
-      }
-    } else {
-      // on supprime la dernière requête
-      free_query(QSTACK.stack[QSTACK.cur]);
-      --QSTACK.cur;
+    if (HasClosedGroupAtEnd()) {
+      FreeLastGroup();
+    } else if (QSTACK.cur > 0) {
+      FreeLastQuery();
     }
   } else if (ARG_EQ("-dup")) {
-    PopQStackEmptyNonGroup();
-    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
+    if (HasClosedGroupAtEnd()) {
       // on duplique le groupe complet
-      TOP_GROUP_BOUNDS(firstQ, nbQ);
-      ++QSTACK.grpCur;
+      group_separator openSep = QSTACK.groupSeps[QSTACK.grpCur - 1];
+      assert(openSep.type == GROUP_OPENING);
+      int nbQ = QSTACK.cur - openSep.pos + 1;
       if (QSTACK.cur + nbQ >= Q_STACK_LEN) {
-        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
+        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
       }
-      QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1, GROUP_CLOSED };
+      AddGroupSeparator(GROUP_OPENING);
       for (int i = 0; i < nbQ; ++i) {
         ++QSTACK.cur;
-        QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[firstQ + i]);
+        QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[openSep.pos + i]);
       }
+      AddGroupSeparator(GROUP_CLOSING);
     } else {
       // on duplique la dernière requête
       ++QSTACK.cur;
       if (QSTACK.cur >= Q_STACK_LEN) {
-        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
+        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
       }
       QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[QSTACK.cur - 1]);
       QSTACK.stack[QSTACK.cur]->id = -1;
@@ -251,114 +273,138 @@ bool ParseStackOptions(void)
 }
 
 
+static int ExtractAll(bool invertTest)
+/*
+  Place au sommet de la pile les graphes pour lequel le test actuel est
+  vrai (ou faux si invertTest est vrai). Seul le groupe actuel est
+  parcouru (voir GetCurrentGroupInfo). Les séparateurs de groupe sont
+  décalés du nombre de graphes retirés avant eux. L'indice du premier
+  graphe extrait est retourné.
+*/
+{
+  group_info info = GetCurrentGroupInfo();
+  query * winners[info.nbQ];
+  int newPos = info.firstQ, grp = info.sepIndex;
+  for (int oldPos = info.firstQ; oldPos <= QSTACK.cur; ++oldPos) {
+    while (QSTACK.groupSeps[grp].pos <= oldPos) {
+      QSTACK.groupSeps[grp].pos -= oldPos - newPos;
+      ++grp;
+    }
+    if (CallCurTest(QSTACK.stack[oldPos]) != invertTest) {
+      winners[oldPos - newPos] = QSTACK.stack[oldPos];
+    } else {
+      QSTACK.stack[newPos] = QSTACK.stack[oldPos];
+      ++newPos;
+    }
+  }
+  for (int i = newPos; i <= QSTACK.cur; ++i) {
+    QSTACK.stack[i] = winners[i - newPos];
+  }
+  return newPos;
+}
+
+
 bool ParseGroupOptions(void)
 /* Options affectant le groupe de graphes au sommet de la pile. */
 {
+  // Actions sur les séparateurs de groupes
   if (ARG_EQ("[")) {
-    PopQStackEmptyNonGroup();
-    OpenGroup();
+    AddGroupSeparator(GROUP_OPENING);
   } else if (ARG_EQ("]")) {
-    if (QSTACK.groups[QSTACK.grpCur].state != GROUP_OPEN) {
-      FatalError(GGERR_REQUIRES_OPEN_GROUP, ARGS.cur, ARGS.argi);
+    if (QSTACK.grpCur < 0 || QSTACK.groupSeps[QSTACK.grpCur].type != GROUP_OPENING) {
+      FatalError(GGERR_REQUIRES_OPEN_GROUP, ARGS.argv[ARGS.stack[0]], ARGS.stack[0]);
     }
-    QSTACK.groups[QSTACK.grpCur].state = GROUP_CLOSED;
-    OpenGroup();
-    QSTACK.groups[QSTACK.grpCur].state = GROUP_NONE;
+    AddGroupSeparator(GROUP_CLOSING);
   } else if (ARG_EQ("[before")) {
-    int const nbQ = QSTACK.cur - QSTACK.groups[QSTACK.grpCur].startPos + 1;
-    int n; NextArg("n", "%d", &n);
-    if (n > nbQ) {
+    int const nbQ = QSTACK.grpCur < 0 ? QSTACK.cur : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1;
+    int n;
+    NextArg("n", "%d", &n);
+    if (nbQ < n) {
       FatalError(GGERR_REQUIRES_MORE_GRAPHS, ARGS.argv[ARGS.stack[0]], nbQ, n);
     }
-    int startPos = QSTACK.cur - n + 1;
-    if (QSTACK.grpCur > 0 && QSTACK.groups[QSTACK.grpCur].state == GROUP_NONE &&
-        QSTACK.groups[QSTACK.grpCur].startPos == startPos) {
-      QSTACK.groups[QSTACK.grpCur].state = GROUP_OPEN;
-    } else {
-      OpenGroup();
-      QSTACK.groups[QSTACK.grpCur].startPos = startPos;
-    }
+    AddGroupSeparator(GROUP_OPENING);
+    QSTACK.groupSeps[QSTACK.grpCur].pos -= n;
   } else if (ARG_EQ("-ungroup")) {
-    if (QSTACK.grpCur <= 0 || QSTACK.groups[QSTACK.grpCur].state != GROUP_NONE ||
-        QSTACK.groups[QSTACK.grpCur - 1].state != GROUP_CLOSED) {
-      FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.cur, ARGS.argi);
+    if (QSTACK.grpCur >= 0 && QSTACK.groupSeps[QSTACK.grpCur].type == GROUP_CLOSING) {
+      assert(QSTACK.grpCur >= 1 && QSTACK.groupSeps[QSTACK.grpCur - 1].type == GROUP_OPENING);
+      QSTACK.grpCur -= 2;
     }
-    QSTACK.groups[QSTACK.grpCur - 1].state = GROUP_NONE;
   } else if (ARG_EQ("]ungroup")) {
-    if (QSTACK.groups[QSTACK.grpCur].state != GROUP_OPEN) {
+    if (QSTACK.grpCur < 0 || QSTACK.groupSeps[QSTACK.grpCur].type != GROUP_OPENING) {
       FatalError(GGERR_REQUIRES_OPEN_GROUP, ARGS.cur, ARGS.argi);
     }
-    QSTACK.groups[QSTACK.grpCur].state = GROUP_NONE;
+    --QSTACK.grpCur;
+
+  // Actions sur les identifiants des requêtes
   } else if (ARG_EQ("-forget-ids")) {
-    for (int i = QSTACK.groups[QSTACK.grpCur].startPos; i <= QSTACK.cur; ++i) {
-      QSTACK.stack[i]->id = -1;
+    group_info info = GetCurrentGroupInfo();
+    for (int i = 0; i < info.nbQ; ++i) {
+      QSTACK.stack[info.firstQ + i]->id = -1;
     }
   } else if (ARG_EQ("-shift-ids")) {
-    int s; NextArg("s", "%d", &s);
-    for (int i = QSTACK.groups[QSTACK.grpCur].startPos; i <= QSTACK.cur; ++i) {
-      int * id = &QSTACK.stack[i]->id;
+    int s;
+    NextArg("s", "%d", &s);
+    group_info info = GetCurrentGroupInfo();
+    for (int i = 0; i < info.nbQ; ++i) {
+      int * id = &QSTACK.stack[info.firstQ + i]->id;
       if (*id >= 0) {
         *id = max(-1, *id + s);
       }
     }
 
-  // Traitements sur les groupes de graphes
+  // Traitements sur les groupes
   } else if (ARG_IN("-sort", "-sort-inv")) {
-    TOP_GROUP_BOUNDS(firstQ, nbQ);
-    struct qval { int val; int index; } vals[nbQ];
-    query * stack[nbQ];
-    for (int i = 0; i < nbQ; ++i) {
-      stack[i] = QSTACK.stack[firstQ + i];
+    bool isInv = ARGS.caseI != 0;
+    group_info info = GetCurrentGroupInfo();
+    struct qval { int val; int index; } vals[info.nbQ];
+    query * stack[info.nbQ];
+    for (int i = 0; i < info.nbQ; ++i) {
+      stack[i] = QSTACK.stack[info.firstQ + i];
       vals[i] = (struct qval){ SETT.prop.prop(stack[i]), i };
     }
-    QSORT(vals, nbQ, ARGS.caseI == 0 ? fcmp_int : fcmp_int_inv);
-    for (int i = 0; i < nbQ; ++i) {
-      QSTACK.stack[firstQ + i] = stack[vals[i].index];
+    for (int grp = QSTACK.grpCur; grp >= info.sepIndex; --grp) {
+      int firstQ = grp < 0 ? 1 : QSTACK.groupSeps[grp].pos,
+        nbQ = (grp >= QSTACK.grpCur ? QSTACK.cur + 1 : QSTACK.groupSeps[grp + 1].pos) - firstQ;
+      QSORT(vals + firstQ, nbQ, isInv ? fcmp_int_inv : fcmp_int);
+    }
+    for (int i = 0; i < info.nbQ; ++i) {
+      QSTACK.stack[info.firstQ + i] = stack[vals[i].index];
     }
   } else if (ARG_EQ("-extract")) {
+    group_info info = GetCurrentGroupInfo();
     int i = QSTACK.cur;
     while (!CallCurTest(QSTACK.stack[i])) {
       --i;
-      if (i < QSTACK.groups[QSTACK.grpCur].startPos) {
-        FatalError(GGERR_NO_MATCHING_QUERY, ARGS.argv[ARGS.stack[0]], ARGS.argi, GetTestName(SETT.tests[SETT.curTest]).s);
+      if (i < info.firstQ) {
+        FatalError(GGERR_NO_MATCHING_QUERY, ARGS.argv[ARGS.stack[0]], ARGS.stack[0], GetTestName(SETT.tests[SETT.curTest]).s);
       }
     }
+    // décale tous les séparateurs situés après le graphe trouvé
+    int grp = info.sepIndex;
+    while (grp <= QSTACK.grpCur && QSTACK.groupSeps[grp].pos <= i) {
+      ++grp;
+    }
+    while (grp <= QSTACK.grpCur) {
+      --QSTACK.groupSeps[grp].pos;
+      ++grp;
+    }
+    // décale tous les graphes situés après le graphe trouvé
     query * Q = QSTACK.stack[i];
     for (; i < QSTACK.cur; ++i) {
       QSTACK.stack[i] = QSTACK.stack[i + 1];
     }
     QSTACK.stack[QSTACK.cur] = Q;
   } else if (ARG_EQ("-extract-all")) {
-    TOP_GROUP_BOUNDS(firstQ, nbQ);
-    if (QSTACK.grpCur + 1 >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.argi, ARGS.cur);
-    }
-    query * winners[nbQ];
-    int j = firstQ;
-    for (int i = firstQ; i <= QSTACK.cur; ++i) {
-      if (CallCurTest(QSTACK.stack[i])) {
-        winners[i - j] = QSTACK.stack[i];
-      } else {
-        QSTACK.stack[j] = QSTACK.stack[i];
-        ++j;
-      }
-    }
-    OpenGroup();
-    QSTACK.groups[QSTACK.grpCur] = (group_info){ j, GROUP_CLOSED };
-    for (int i = j; i <= QSTACK.cur; ++i) {
-      QSTACK.stack[i] = winners[i - j];
-    }
+    int firstQ = ExtractAll(false);
+    AddGroupSeparator(GROUP_OPENING);
+    QSTACK.groupSeps[QSTACK.grpCur].pos = firstQ;
+    AddGroupSeparator(GROUP_CLOSING);
   } else if (ARG_EQ("-filter")) {
-    int j = QSTACK.groups[QSTACK.grpCur].startPos - 1;
-    for (int i = QSTACK.groups[QSTACK.grpCur].startPos; i <= QSTACK.cur; ++i) {
-      if (CallCurTest(QSTACK.stack[i])) {
-        ++j;
-        QSTACK.stack[j] = QSTACK.stack[i];
-      } else {
-        free_query(QSTACK.stack[i]);
-      }
+    int firstQ = ExtractAll(true);
+    for (int i = firstQ; i <= QSTACK.cur; ++i) {
+      free_query(QSTACK.stack[i]);
     }
-    QSTACK.cur = j;
+    QSTACK.cur = firstQ - 1;
 
   } else {
     return false; // aucune option correspondante

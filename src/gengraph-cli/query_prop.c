@@ -1,4 +1,5 @@
 #include "query_prop.h"
+#include "util.h"
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/exploration.h>
 #include <gengraph/query.h>
@@ -13,11 +14,19 @@ static int qprop_id(query * Q)
 
 
 static int qprop_groups(query * Q)
-{ return QSTACK.grpCur + 1; }
+{
+  int nbGroups = 0;
+  for (int grp = 0; grp <= QSTACK.grpCur; ++grp) {
+    if (QSTACK.groupSeps[grp].type == GROUP_OPENING) {
+      ++nbGroups;
+    }
+  }
+  return nbGroups;
+}
 
 
 static int qprop_group_size(query * Q)
-{ return QSTACK.cur - QSTACK.groups[QSTACK.grpCur].startPos + 1; }
+{ return GetCurrentGroupInfo().nbQ; }
 
 
 static int qprop_order(query * Q)

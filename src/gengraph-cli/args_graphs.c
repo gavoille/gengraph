@@ -1,5 +1,5 @@
 #include "args.h"
-#include "seed.h"
+#include "util.h"
 #include <gengraph/util/math.h>
 #include <gengraph/xy.h>
 #include <gengraph/graphs/graphs.h>
@@ -144,20 +144,16 @@ static query * PutGraphConfig(GraphConfig conf)
     Q->param.s[0] = strdup(NextArg("fichier"));
   }
   if ((conf.special & PARAMS_GROUP) == PARAMS_GROUP) {
-    PopQStackEmptyNonGroup();
-    TOP_GROUP_BOUNDS(firstQ, nbQ);
-    if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
-      PutQueriesInQuery(Q, nbQ, QSTACK.stack + firstQ);
-      PopQStackGroup();
-      if (QSTACK.groups[QSTACK.grpCur].state == GROUP_CLOSED) {
-        // ajoute un non-groupe vide si on se trouve après un groupe fermé
-        ++QSTACK.grpCur;
-        QSTACK.groups[QSTACK.grpCur] = (group_info){ QSTACK.cur + 1 };
-      }
+    if (HasClosedGroupAtEnd()) {
+      --QSTACK.grpCur;
+      group_info info = GetCurrentGroupInfo();
+      PutQueriesInQuery(Q, info.nbQ, QSTACK.stack + info.firstQ);
+      --QSTACK.grpCur;
     } else {
-      int takenQ = min(nbQ, 2);
-      QSTACK.cur -= takenQ;
-      PutQueriesInQuery(Q, takenQ, QSTACK.stack + QSTACK.cur + 1);
+      int nbAvailQ = QSTACK.grpCur < 0 ? QSTACK.cur : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1,
+        nbTakenQ = min(nbAvailQ, 2);
+      QSTACK.cur -= nbTakenQ;
+      PutQueriesInQuery(Q, nbTakenQ, QSTACK.stack + QSTACK.cur + 1);
     }
   }
 

@@ -7,7 +7,9 @@
 
 fixed_str GetInvocationCmd(void);
 
+
 cstring TopChrono(int i);
+
 
 inline void Ruling(cstring s, int n)
 {
@@ -15,8 +17,22 @@ inline void Ruling(cstring s, int n)
     printf("%s", s);
   }
 }
+
 inline void Bar(void) // barre de séparation
 { Ruling("―", 80); printf("\n"); }
+
+
+void InitMainSeed(void);
+
+void InitQuerySubSeeds(query * Q);
+void InitQuerySeeds(query * Q);
+
+
+typedef struct {
+  int sepIndex, firstQ, nbQ; // indice du séparateur ouvrant, indice de la première requête dans la pile, nombre de requêtes
+} group_info;
+
+group_info GetCurrentGroupInfo(void);
 
 
 #endif

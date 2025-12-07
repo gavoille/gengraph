@@ -1,4 +1,5 @@
 #include "args.h"
+#include "util.h"
 #include <gengraph/conv.h>
 #include <gengraph/query.h>
 #include <gengraph/selectors.h>
@@ -75,11 +76,11 @@ static void free_tests(void * ptr)
 }
 
 
-#define ASSIGN_DATA(test, data_, free) \
-  do { \
-    (test)->data = data_; \
-    (test)->free_data = free; \
-  } while (false);
+static void AssignData(qtest_t * test, void * data, void (* free_data)(void * data))
+{
+  test->data = data;
+  test->free_data = free_data;
+}
 
 static void PutTestConfig(TestConfig conf)
 /* Met en place les données d'une option -test à partir de la configuration conf. */
@@ -94,21 +95,21 @@ static void PutTestConfig(TestConfig conf)
       NALLOCO(TestsArray, subTests, { .nbTests = conf.intVal });
       ALLOC(subTests->tests, conf.intVal);
       memcpy(subTests->tests, SETT.tests + (SETT.curTest + 1 - conf.intVal), conf.intVal * sizeof(*subTests->tests));
-      ASSIGN_DATA(&test, subTests, &free_tests);
+      AssignData(&test, subTests, &free_tests);
       SETT.curTest -= conf.intVal;
     } break;
 
     case PARAMS_INT: {
       NALLOCO(int, val, conf.intVal);
-      ASSIGN_DATA(&test, val, &free);
+      AssignData(&test, val, &free);
     } break;
 
     case PARAMS_INTSEL:
-      ASSIGN_DATA(&test, new_intsel(NextArg("sélecteur")), &free_sel);
+      AssignData(&test, new_intsel(NextArg("sélecteur")), &free_sel);
       break;
 
     case PARAMS_INTSEL_CONST:
-      ASSIGN_DATA(&test, new_intsel(conf.sel), &free_sel);
+      AssignData(&test, new_intsel(conf.sel), &free_sel);
       break;
 
     case PARAMS_GRAPH: {
@@ -124,7 +125,7 @@ static void PutTestConfig(TestConfig conf)
       NALLOCO(struct test_data, data, { G, conf.has });
       free_query(Q);
       --QSTACK.cur;
-      ASSIGN_DATA(&test, data, &free_one_graph);
+      AssignData(&test, data, &free_one_graph);
     } break;
   }
 
@@ -176,27 +177,27 @@ void ParseTestArgs(void)
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
       NALLOCO(long, thresh, (long)(p * (UINT32_MAX + 1.) - 1.));
-      ASSIGN_DATA(test, thresh, &free);
+      AssignData(test, thresh, &free);
     })
   TEST_CONFIG("prop", prop, (PARAMS_INTSEL), {
       NALLOCO(PropAndSel, data, { SETT.prop, SETT.tests[SETT.curTest].data });
-      ASSIGN_DATA(test, data, &free_prop_and_sel);
+      AssignData(test, data, &free_prop_and_sel);
     })
   TEST_CONFIG("same-id", same_id, (), {
-      PopQStackEmptyNonGroup();
-      if (QSTACK.groups[QSTACK.grpCur].state != GROUP_CLOSED) {
+      if (!HasClosedGroupAtEnd()) {
         FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.argv[ARGS.stack[0]], ARGS.stack[0]);
       }
-      TOP_GROUP_BOUNDS(firstQ, nbQ);
-      NALLOC(int, data, nbQ + 1);
-      data[0] = nbQ;
-      for (int i = 0; i < nbQ; ++i) {
-        query * Q = QSTACK.stack[firstQ + i];
+      --QSTACK.grpCur;
+      group_info info = GetCurrentGroupInfo();
+      NALLOC(int, data, info.nbQ + 1);
+      data[0] = info.nbQ;
+      for (int i = 0; i < info.nbQ; ++i) {
+        query * Q = QSTACK.stack[info.firstQ + i];
         data[i + 1] = Q->id;
         free_query(Q);
       }
-      PopQStackGroup();
-      ASSIGN_DATA(test, data, &free);
+      --QSTACK.grpCur;
+      AssignData(test, data, &free);
     })
   TEST_CONFIG("same", same, (PARAMS_GRAPH))
   TEST_CONFIG("iso", iso, (PARAMS_GRAPH))
@@ -216,13 +217,13 @@ void ParseTestArgs(void)
       int i = 0;
       while (strcmp(QPROPS[i].name, "gcolor") != 0) ++i;
       NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
-      ASSIGN_DATA(test, data, &free_prop_and_sel);
+      AssignData(test, data, &free_prop_and_sel);
     })
   TEST_CONFIG("connected", prop, (PARAMS_INTSEL_CONST, .sel = "1"), {
       int i = 0;
       while (strcmp(QPROPS[i].name, "cc") != 0) ++i;
       NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
-      ASSIGN_DATA(test, data, &free_prop_and_sel);
+      AssignData(test, data, &free_prop_and_sel);
     })
   TEST_CONFIG("biconnected", biconnected, ())
   TEST_CONFIG("ps1", ps1, (PARAMS_INT, 0))
@@ -244,7 +245,7 @@ void ParseTestArgs(void)
         NextArg("u_i", "%d", &data[i * 2]);
         NextArg("v_i", "%d", &data[i * 2 + 1]);
       }
-      ASSIGN_DATA(test, data, &free);
+      AssignData(test, data, &free);
     })
   TEST_CONFIG("tw2", tw2, ())
 
@@ -256,7 +257,7 @@ void ParseTestArgs(void)
       qtest_t * test = &SETT.tests[SETT.curTest];
       test->name = "prop";
       NALLOCO(PropAndSel, data, { QPROPS[i], test->data });
-      ASSIGN_DATA(test, data, &free_prop_and_sel);
+      AssignData(test, data, &free_prop_and_sel);
 
     } else {
       FatalError(GGERR_UNKNOWN_SUBOPTION, "-test", ARGS.cur);

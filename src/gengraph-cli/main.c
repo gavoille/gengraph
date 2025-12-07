@@ -8,7 +8,6 @@
 
 #include "common.h"
 #include "util.h"
-#include "seed.h"
 #include "args.h"
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-formats/format.h>
@@ -34,7 +33,9 @@ int main(int argc, cstring argv[])
   ARGS.argc = argc;
   ARGS.argv = argv;
 
-  if (ARGS.argc <= 1) Help();
+  if (ARGS.argc <= 1) {
+    Help();
+  }
 
   SETT.prop = QPROPS[0]; // propriété et test par défaut
   SETT.tests[0] = (qtest_t){ "true", &qtest_true };
@@ -47,18 +48,24 @@ int main(int argc, cstring argv[])
     query * Q = new_query();
     Q->adj = &ring;
     ALLOC0(Q->param.i, 2);
-    QSTACK.stack[0] = Q;
-    QSTACK.groups[0].startPos = 1; // sentinelle jamais modifiée
-    // QSTACK.cur = QSTACK.grpCur = 0
+    QSTACK.stack[0] = Q; // sentinelle jamais modifiée
+    // QSTACK.cur = 0
+    QSTACK.grpCur = -1;
   }
 
   ParseArgs(1, ARGS.argc); // tout se passe >>ici<<
 
   // avertissement pour les groupes non fermés
-  int nbOpenGroups = 0;
-  for (int i = 1; i <= QSTACK.grpCur; ++i) {
-    if (QSTACK.groups[i].state == GROUP_OPEN) {
-      ++nbOpenGroups;
+  int nbOpenGroups = 0, depth = 0;
+  for (int grp = QSTACK.grpCur; grp >= 0; --grp) {
+    if (QSTACK.groupSeps[grp].type == GROUP_OPENING) {
+      if (depth <= 0) {
+        ++nbOpenGroups;
+      } else {
+        --depth;
+      }
+    } else {
+      ++depth;
     }
   }
   if (nbOpenGroups > 0) {
@@ -79,7 +86,9 @@ int main(int argc, cstring argv[])
   } else {
     // Groupe de graphes dans un autre format
     for (int i = 1; i <= QSTACK.cur; ++i) {
-      if (i > 1) printf("\n");
+      if (i > 1) {
+        printf("\n");
+      }
       Output("-", QSTACK.stack[i]);
       free_query(QSTACK.stack[i]);
     }
