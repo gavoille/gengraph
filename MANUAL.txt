@@ -78,7 +78,7 @@ DESCRIPTION
       Ex : gengraph ''mesh'' 7 3 -op not
            gengraph ''mesh'' 50 50 [[-op del-e]] .5 -op maincc [[-fast]] -visu
            gengraph ''random'' 20 .1 [[-op line-graph]]
-           gengraph ''star'' 10 [[\[]] @ ''path'' 3 [[@times]] 5 [[\]]] [[-op union-s]] 1 1 1 1 1 . [[-check iso]]
+           gengraph ''star'' 10 [[\[]] [[{]] ''path'' 3 [[}times]] 5 [[\]]] [[-op union-s]] 1 1 1 1 1 . [[-check iso]]
 
       Certains algorithmes produisent un résultat au format Dimacs CNF
       compatible avec des solveurs SAT comme Glucose et MiniSat :
@@ -195,7 +195,7 @@ DESCRIPTION
       L'affichage final est équivalent à mettre tous les graphes dans un
       unique groupe puis utiliser [[``-output``]] s'il y a plusieurs
       graphes et que le format simple est actif, sinon il ressemble à
-      ``@ -output - [[-print]] \'' [[-test true]] [[@while]]``, en
+      ``[[{]] -output - [[-print]] \'' [[-test true]] [[}while]]``, en
       affichant les graphes dans le sens inverse.
 
       Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
@@ -260,6 +260,12 @@ DESCRIPTION
 
       L'option [[``-check info``]] permet de savoir quels modes sont
       disponibles pour un graphe.
+
+      Certaines classes de graphes ne permettent pas une génération
+      paresseuse par matrice d'adjacence, auquel cas le graphe entier
+      (ou ses arêtes) est stocké en mémoire, nécessitant un espace en
+      O(n+m). L'exécution d'algorithmes nécessite également un stockage
+      du graphe en mémoire la plupart du temps.
 
    APPELS À DES PROGRAMMES EXTERNES
 
@@ -819,8 +825,8 @@ OPTIONS
          Le nom de la propriété est affiché, ainsi que l'identifiant du
          graphe ([[``-id``]]) s'il en a un.
 
-         Ex : gengraph … @ [[-prop size]] **-print-prop** [[-discard]] [[-test true]] [[@while]]
-              gengraph … -prop … [[-sort]] @ **-print-prop** -discard [[@times]] 10
+         Ex : gengraph … [[{]] [[-prop size]] **-print-prop** [[-discard]] [[-test true]] [[}while]]
+              gengraph … -prop … [[-sort]] { **-print-prop** -discard [[}times]] 10
 
          Le premier exemple affiche le nombre d'arêtes de chaque graphe.
          Le second exemple permet d'avoir les dix valeurs maximum pour
@@ -1377,12 +1383,13 @@ OPTIONS
 
             Une variante (``[[-variant]] 1``) permet d'exécuter la
             fonction en sautant certaines vérifications nécessaires pour
-            garantir que le graphe est bien un graphe ligne simple, ce
-            qui permet de baisser sa complexité à O(n). Un graphe non
-            nul (incorrect) risque alors d'être fourni en sortie même si
-            le graphe en entrée n'est pas un graphe ligne ou n'est pas
-            simple. Cette variante est donc utile si on sait déjà qu'on
-            a un graphe ligne simple.
+            garantir que le graphe est bien un graphe ligne simple. Cela
+            peut significativement améliorer les performances (bien que
+            la complexité dans le pire des cas reste la même). Un graphe
+            non nul (incorrect) risque alors d'être fourni en sortie
+            même si le graphe en entrée n'est pas un graphe ligne ou
+            n'est pas simple. Cette variante est donc utile si on sait
+            déjà qu'on a un graphe ligne simple.
 
             Le ''triangle'' est le seul graphe ligne connexe à avoir
             plusieurs graphes racines : lui-même et la griffe
@@ -2157,7 +2164,7 @@ OPTIONS
 ....  ``-test <test> [<paramètre>]...``
 
          Définit le test à utiliser pour les options [[``-filter``]],
-         [[``-extract``]], [[``-extract-all``]], [[``@while``]] et
+         [[``-extract``]], [[``-extract-all``]], [[``}while``]] et
          [[``-print-test``]]. Chaque test est une fonction booléenne
          prenant en paramètre une requête de graphe. Il peut être
          inversé avec [[``-test not``]].
@@ -2192,8 +2199,8 @@ OPTIONS
             • ``%x=y``     →  congru à y modulo x
 
          Ex : gengraph … **[[-test order]] '5,7-13,>100'** -filter
-              gengraph … **-test order 5-10** -filter @ \
-                -prop order -print-prop [[-discard]] **-test true** @while
+              gengraph … **-test order 5-10** -filter [[{]] \
+                -prop order -print-prop [[-discard]] **-test true** }while
               gengraph … **-test cc %2=1** -filter
 
          Le premier exemple conserve les graphes ayant un ordre n
@@ -2212,7 +2219,7 @@ OPTIONS
 
 ....     ``-test true``
 
-            Toujours vrai (test par défaut). Avec [[``@while``]], cela
+            Toujours vrai (test par défaut). Avec [[``}while``]], cela
             sert aussi à faire le saut tant qu'il reste des graphes dans
             la pile.
 
@@ -2271,7 +2278,7 @@ OPTIONS
             avoir les mêmes numéros de sommets et les mêmes arêtes, seul
             l'ordre des arêtes peut être différent.
 
-            Ex : gengraph @ [[-discard]] ''random'' 5 .5 [[-op maincc]] ''triangle'' **-test same** [[@while]]
+            Ex : gengraph [[{]] [[-discard]] ''random'' 5 .5 [[-op maincc]] ''triangle'' **-test same** [[}while]]
 
 ....     ``-test iso``
 
@@ -2774,24 +2781,24 @@ OPTIONS
 
    CONTRÔLE DU FLUX DE COMMANDES
 
-      Afin de recommencer l'exécution des commandes à partir d'une
-      certaine position, il est possible d'ouvrir des blocs dans la
-      liste des commandes. Cela est fait en donnant le symbole ``@``
-      comme argument. Chaque instruction ``@while`` ou ``@times``
-      ferme un bloc.
+....  ``{``
 
-....  ``@while``
+         Dénote un début de bloc au sein de la liste des commandes. Un
+         tel bloc est fermé par une instruction [[``}while``]] ou
+         [[``}times``]]. Les blocs peuvent être imbriqués.
 
-         Répète l'exécution du bloc (délimité par ``@``) tant que le
-         test défini avec [[``-test``]] est vrai pour le graphe au
-         sommet de la pile.
+....  ``}while``
+
+         Répète l'exécution à l'accolade correspondante (voir [[``{``]])
+         tant que le test défini avec [[``-test``]] est vrai pour le
+         graphe au sommet de la pile.
 
          Si la pile est vide, le test n'est pas exécuté et est considéré
-         comme faux. ``[[-test true]] **@while**`` permet donc de
+         comme faux. ``[[-test true]] **}while**`` permet donc de
          répéter des traitements tant qu'il reste des graphes dans la
          pile.
 
-         Ex : gengraph @ ''random'' 30 .2 [[@times]] 20 @ [[-prop size]] [[-print-prop]] -test true [[-discard]] **@while**
+         Ex : gengraph { ''random'' 30 .2 [[}times]] 20 { [[-prop size]] [[-print-prop]] -test true [[-discard]] **}while**
 
          Cette commande peut aussi servir à générer des graphes
          aléatoires jusqu'à en obtenir un qui respecte certains
@@ -2800,28 +2807,28 @@ OPTIONS
          garantisse l'unicité du graphe racine (utile pour tester
          l'inversion de graphe ligne, [[``-op line-graph-root``]]).
 
-         Ex : gengraph @ \
+         Ex : gengraph { \
                   -discard -discard \
                   ''random'' 5 .5 [[-op maincc]] \
                   [[-dup]] [[-op line-graph]] \
                   ''triangle'' [[-test same]] [[-test order 0]] [[-test or]] \
-                **@while**
+                **}while**
 
-....  ``@times <n>``
+....  ``}times <n>``
 
-         Répète n-1 fois l’exécution du bloc (délimité par ``@``), de
-         sorte que l’exécution soit faite n fois au total. Si n<2, cette
-         commande n'a pas d'effet.
+         Répète n-1 fois l’exécution du bloc (commencé par [[``{``]]),
+         de sorte que l’exécution soit faite n fois au total. Si n<2,
+         cette commande n'a pas d'effet.
 
-         Ex : gengraph @ ''cycle'' 10 **@times 10** [[-op union-d]] [[-visu]]
+         Ex : gengraph { ''cycle'' 10 **}times 10** [[-op union-d]] [[-visu]]
 
-....  ``@quit``
+....  ``{quit}``
 
          Termine brutalement le programme, sans traiter les commandes
          suivantes et en ignorant ce qui se trouve encore dans la pile.
 
          En fin de liste de commandes, cela peut servir à éviter de
-         générer et afficher les graphes encore dans la pile. ``@quit``
+         générer et afficher les graphes encore dans la pile. ``{quit}``
          peut également être utile au milieu d'une longue liste de
          commandes, afin de l'étudier ou de la déboguer sans avoir à
          tout effacer.
@@ -4496,7 +4503,7 @@ GRAPHES
          ignorée. Ce graphe est toujours stocké en mémoire lors de sa
          génération.
 
-         Ex : gengraph [[\[]] @ ''clique'' $k [[@times]] $((k+1)) [[\]]] [[-op union-d]] \
+         Ex : gengraph [[\[]] [[{]] ''clique'' $k [[}times]] $((k+1)) [[\]]] [[-op union-d]] \
                 ''for-graph'' i 0 $k 1 j i $k 1 . "(i*$k)+j" "((j+1)*$k)+i" \
                 [[-op union]] [[-fast]] [[-label]] -1 [[-visu]]
 

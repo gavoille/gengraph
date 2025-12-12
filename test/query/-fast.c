@@ -50,10 +50,10 @@ int main(int argc, char * argv[])
     { { "random", "15", ".3", "-op", "line-graph" } },
     { { "cycle", "4", "-dup", "-op", "subst-v", "0" } },
     { { "star", "5", "cycle", "6", "-op", "subst-e", "0", "3" } },
-    { { "[", "@", "random", "30", ".3", "@times", "3", "]", "-op", "union" } },
-    { { "[", "@", "random", "30", ".3", "@times", "3", "]", "-op", "union-d" } },
-    { { "[", "@", "random", "30", ".3", "@times", "3", "]", "-op", "diff" } },
-    { { "[", "@", "random", "30", ".3", "@times", "3", "]", "-op", "inter" } },
+    { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "union" } },
+    { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "union-d" } },
+    { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "diff" } },
+    { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "inter" } },
   };
 
   for (size_t i = 0; i < array_len(graphCmds); ++i) {

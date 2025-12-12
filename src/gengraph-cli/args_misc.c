@@ -24,7 +24,13 @@ bool ParseMiscOptions(void)
     SETT.htmlHelp = true;
 
   // Contrôle du flux de commandes
-  } else if (ARG_EQ("@while")) {
+  } else if (ARG_EQ("{")) {
+    if (ARGS.nbBlockOpen >= array_len(ARGS.blockOpen)) {
+      FatalError(GGERR_OPEN_BLOCKS_LIMIT, (int)array_len(ARGS.blockOpen));
+    }
+    ARGS.blockOpen[ARGS.nbBlockOpen] = ARGS.argi;
+    ++ARGS.nbBlockOpen;
+  } else if (ARG_EQ("}while")) {
     if (ARGS.nbBlockOpen <= 0) {
       FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
     }
@@ -33,7 +39,7 @@ bool ParseMiscOptions(void)
     } else {
       --ARGS.nbBlockOpen;
     }
-  } else if (ARG_EQ("@times")) {
+  } else if (ARG_EQ("}times")) {
     if (ARGS.nbBlockOpen <= 0) {
       FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
     }
@@ -45,7 +51,7 @@ bool ParseMiscOptions(void)
     }
     ARGS.argi = endPos;
     --ARGS.nbBlockOpen;
-  } else if (ARG_EQ("@quit")) {
+  } else if (ARG_EQ("{quit}")) {
     if (ARGS.argi + 1 < ARGS.argc) {
       Warning(GGWARN_QUITTING, ARGS.cur);
     }

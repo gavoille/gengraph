@@ -8,7 +8,7 @@ int main(void)
 
 
   Run("star", "4", "cycle", "6", "-op", "subst-e", "0", "3", "-fast");
-  Run("[", "@", "cycle", "6", "@times", "4", "]", "-op", "union-s", "0", "0", "0", "0", ".", "-fast");
+  Run("[", "{", "cycle", "6", "}times", "4", "]", "-op", "union-s", "0", "0", "0", "0", ".", "-fast");
 
   assert(QSTACK.cur == 2);
 

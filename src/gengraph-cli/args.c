@@ -68,20 +68,6 @@ static void ParseOptionArgs(void)
 }
 
 
-static void ParseArgs_BlockOpen(void)
-/*
-  Enregistre la position de l'ouverture de bloc qui se trouve à la
-  position ARGS.argi.
-*/
-{
-  if (ARGS.nbBlockOpen >= array_len(ARGS.blockOpen)) {
-    FatalError(GGERR_OPEN_BLOCKS_LIMIT, (int)array_len(ARGS.blockOpen));
-  }
-  ARGS.blockOpen[ARGS.nbBlockOpen] = ARGS.argi;
-  ++ARGS.nbBlockOpen;
-}
-
-
 static void TakeGraphGroup(query * Q)
 /* Place sur la pile les graphes du groupe généré par Q->adj. */
 {
@@ -138,9 +124,7 @@ void ParseArgs(int begin, int end)
     CheckHelp(0);
     if (ARG_EQ("-op")) { // opération
       UseQuery(ParseOperationArgs(), true);
-    } else if (ARG_EQ("@")) { // ouverture de bloc
-      ParseArgs_BlockOpen();
-    } else if (strchr("-?@[]", ARGS.cur[0]) != NULL) { // option
+    } else if (strchr("-?{}[]", ARGS.cur[0]) != NULL) { // option
       ParseOptionArgs();
     } else { // nom de graphe
       UseQuery(ParseGraphArgs(), false);

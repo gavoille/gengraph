@@ -22,7 +22,7 @@ int main(void)
 
 
   Run("mesh", "4", "4", "cycle", "16", "-op", "inter", "-fast");
-  Run("[", "@", "path", "4", "@times", "4", "]", "-op", "union-d", "-fast");
+  Run("[", "{", "path", "4", "}times", "4", "]", "-op", "union-d", "-fast");
 
   Ensure2QueriesAreSame(); // -op inter vs -op union-d
 

@@ -721,7 +721,7 @@ HISTORIQUE
       • Ajout d'une variante et du mode [[``-fast``]] pour
         ''line-graph''.
       • Renommage de ``-while``, ``-n-times`` et ``-quit`` en
-        [[``@while``]], [[``@times``]] et [[``@quit``]].
+        ``@while``, ``@times`` et ``@quit``.
       • ``@while`` et ``@times`` s'associent à des ouvertures de blocs
         plutôt qu'à des étiquettes.
 
@@ -736,20 +736,25 @@ HISTORIQUE
         groupes.
       • Les opérations qui prenaient un groupe en paramètre peuvent
         maintenant également fonctionner comme opérateurs binaires.
-      • Les numéros de sommets ne sont plus décalés lors du chargement
-        d'un graphe au format simple (''load''). Précédemment, le sommet
-        de plus petit numéro présent dans l'entrée devenait le sommet
-        n° 0. À présent, il faut utiliser ``-op filter-v`` pour obtenir
-        ce comportement.
+      • Les blocs de contrôle du flux de commandes sont maintenant
+        ouverts avec des accolades [[``{``]]. ``@while``, ``@times`` et
+        ``@quit`` sont renommés en [[``}while``]], [[``}times``]] et
+        [[``{quit}``]].
       • Nouvelles opérations : [[``-op filter-deg``]], [[``-op
         filter-v``]], [[``-op permute``]].
       • L'ancien ``-op permute`` est renommé en [[``-op
         permute-random``]] (= ``-op shuffle``).
       • Nouveau test : [[``-test same``]].
-      • L'opération [[``-op iligra``]] est désormais correcte pour tous
-        les graphes.
-      • Nouvelle variante pour [[``-op del-e``]].
       • Nouveaux graphes : ''for-graph'', ''random-permutation'',
         ''random2''.
+      • L'opération [[``-op iligra``]] est désormais correcte pour tous
+        les graphes. Cependant, la prétendue très bonne complexité de sa
+        variante était fausse.
+      • Nouvelle variante pour [[``-op del-e``]].
       • [[``-op accessible``]] et [[``-op cc+``]] ne stockent plus les
         graphes en mémoire.
+      • Les numéros de sommets ne sont plus décalés lors du chargement
+        d'un graphe au format simple (''load''). Précédemment, le sommet
+        de plus petit numéro présent dans l'entrée devenait le sommet
+        n° 0. À présent, il faut utiliser ``-op filter-v`` pour obtenir
+        ce comportement.
