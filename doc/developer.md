@@ -80,23 +80,24 @@ The process is the same as for new graph classes. The prefix of files is
 The parameter queries are stored in `Q->param.Q`. To read them, you must
 use the wrapper API declared in `src/gengraph/query.h`: `QueryInit`,
 `QueryAdj`, `QueryList`… Note that the `QueryList` and `QueryEdge`
-functions never fail (they use `QueryAdj` as fallback). Functions of the
-file `aux.c` are very helpful, especially `opaux` to init all parameter
-queries. `QueryEnd` does not exist because the end is handled by
-`free_query`.
+functions never fail (they use `QueryList` and `QueryAdj` as fallback).
+Functions of the file `aux.c` are very helpful, especially `opaux` to
+init all parameter queries. `QueryEnd` does not exist because the end is
+handled by `free_query`.
 
 The command must be added in the function `ParseOperationArgs`.
 
-## Debug
+## How to run GenGraph with a debugger or Valgrind?
 
+You can run any of these commands:
 ```
-make debug -j9
+make debug -j9 && lldb _build/debug/gengraph <some situation>...
 ./gengraph /debug <let’s experiment>...
 ./gengraph /backtrace <what makes it crash>...
 ./gengraph /valgrind <triggering suspicious memory management>...
 ```
 
-## How to run and understand tests?
+## How to run and use tests?
 
 ```
 make test -j9
