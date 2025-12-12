@@ -27,7 +27,7 @@
 #define CLIH_LINK_CLOSE "]]]"
 #define CLIH_ANCHOR_OPEN "[["
 #define CLIH_ANCHOR_CLOSE "]]"
-#define CLIH_UL_LI "• "
+#define CLIH_UL_LI "- "
 #define CLIH_OL_LI "#. "
 #define CLIH_ESCAPE "\\"
 

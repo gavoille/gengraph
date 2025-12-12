@@ -12,7 +12,7 @@ static InitReplacementData(delimiters, (
     { CLIH_WARNING, "<span class=\"warning\">", "</span>" }, { CLIH_ERROR },
     { CLIH_LINK_OPEN, "<a href=\"%s\">", "</a>", &escapeHtml }, { CLIH_LINK_CLOSE },
     { CLIH_ANCHOR_OPEN, "<a href=\"#%s\">", "</a>", &genHtmlId }, { CLIH_ANCHOR_CLOSE },
-    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI },
+    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, // Pour permettre l’échappement
   ), "\\", &escapeHtml);
 
 static bool linksInQueries = true;

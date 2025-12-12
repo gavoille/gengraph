@@ -82,8 +82,8 @@ DESCRIPTION
 
       Certains algorithmes produisent un résultat au format Dimacs CNF
       compatible avec des solveurs SAT comme Glucose et MiniSat :
-      • [[[https://www.labri.fr/perso/lsimon/fr/research/glucose/]]]
-      • [[[http://minisat.se/]]]
+      - [[[https://www.labri.fr/perso/lsimon/fr/research/glucose/]]]
+      - [[[http://minisat.se/]]]
 
    LE FORMAT PAR DÉFAUT
 
@@ -169,21 +169,21 @@ DESCRIPTION
       Les lignes de la section [[USAGE]] ci-dessus présentent de manière
       simplifiée comment utiliser le logiciel. Mais, plus généralement :
 
-      • chaque paramètre donné à GenGraph sur la ligne de commande est
+      - chaque paramètre donné à GenGraph sur la ligne de commande est
         soit un début de commande soit un paramètre de commande ;
-      • une commande est soit un type de graphe à construire (nom
+      - une commande est soit un type de graphe à construire (nom
         et paramètres), soit une option (commençant par ``-``) ;
-      • ces commandes sont lues et traitées l'une après l'autre ;
-      • chaque graphe à construire est placé au sommet d'une /'/pile
+      - ces commandes sont lues et traitées l'une après l'autre ;
+      - chaque graphe à construire est placé au sommet d'une /'/pile
         de requêtes/'/, traitée en notation polonaise inversée ;
-      • les effets des options de la section [[REQUÊTES]] ci-dessous
+      - les effets des options de la section [[REQUÊTES]] ci-dessous
         s'appliquent au graphe au sommet de la pile, tandis que celles
         de la section [[GROUPES DE REQUÊTES]] s'appliquent au groupe de
         graphes au sommet de la pile (par défaut toute la pile) ;
-      • les options de la section [[RÉGLAGES GLOBAUX]] plus bas
+      - les options de la section [[RÉGLAGES GLOBAUX]] plus bas
         affectent les générations de graphes suivantes, et sont
         écrasées par une nouvelle occurrence de la même option ;
-      • si la pile de requêtes n'est pas vide à la fin du programme,
+      - si la pile de requêtes n'est pas vide à la fin du programme,
         les graphes correspondants sont générés et affichés sur la
         sortie standard, en commençant par le plus profond.
 
@@ -204,23 +204,23 @@ DESCRIPTION
 
       Dans cette commande d'exemple :
 
-      • l'option ``-format dot-svg`` définit le format de sortie
+      - l'option ``-format dot-svg`` définit le format de sortie
         à utiliser désormais ;
-      • ``''caterpillar'' 50`` empile un graphe chenille à 50 sommets
+      - ``''caterpillar'' 50`` empile un graphe chenille à 50 sommets
         (sans le générer) ;
-      • ``-output caterpillar.svg`` génère le graphe, l'enregistre
+      - ``-output caterpillar.svg`` génère le graphe, l'enregistre
         dans ``caterpillar.svg`` (au format ``dot-svg`` précédemment
         spécifié) et le dépile ;
-      • ``-label 2`` définit le mode d'étiquetage à utiliser désormais ;
-      • ``''path'' 30`` empile un chemin à 30 sommets (sans le
+      - ``-label 2`` définit le mode d'étiquetage à utiliser désormais ;
+      - ``''path'' 30`` empile un chemin à 30 sommets (sans le
         générer) ;
-      • ``-op shuffle`` programme la permutation des sommets du graphe
+      - ``-op shuffle`` programme la permutation des sommets du graphe
         ``''path'' 30`` qui vient d'être empilé ;
-      • ``-output path.svg`` génère le graphe, l'enregistre dans
+      - ``-output path.svg`` génère le graphe, l'enregistre dans
         ``path.svg`` (toujours au format ``dot-svg``) et le dépile ;
-      • ``-format simple`` définit le format de sortie à utiliser
+      - ``-format simple`` définit le format de sortie à utiliser
         désormais ;
-      • ``''stable'' 100`` empile un stable à 100 sommets.
+      - ``''stable'' 100`` empile un stable à 100 sommets.
 
       Il reste alors dans la pile le stable à 100 sommets. Il est donc
       généré puis affiché, au format simple comme défini à la fin,
@@ -453,13 +453,13 @@ OPTIONS
          ''rng'', ''nng''…). Par défaut, c'est la norme euclidienne
          (``L2``) qui est utilisée. Les valeurs possibles pour ℓ sont :
 
-          • ``L1``        →  |x|+|y|, distance de Manhattan
-          • ``L2``        →  √(x²+y²), norme euclidienne
-          • ``Lp <p>``    →  (|x|^p+|y|^p)^(1/p), norme Lp avec ``p``>0
-          • ``Lmax``      →  max{|x|,|y|}
-          • ``Lmin``      →  min{|x|,|y|}
-          • ``poly <p>``  →  distance polygonale de paramètre ``p``
-          • ``hyper``     →  distance hyperbolique
+          - ``L1``        →  |x|+|y|, distance de Manhattan
+          - ``L2``        →  √(x²+y²), norme euclidienne
+          - ``Lp <p>``    →  (|x|^p+|y|^p)^(1/p), norme Lp avec ``p``>0
+          - ``Lmax``      →  max{|x|,|y|}
+          - ``Lmin``      →  min{|x|,|y|}
+          - ``poly <p>``  →  distance polygonale de paramètre ``p``
+          - ``hyper``     →  distance hyperbolique
 
          Dans certains cas, il s'agit de pseudo-norme ou
          pseudo-distance. Par exemple, la norme ``Lmin`` ne vérifie pas
@@ -745,9 +745,9 @@ OPTIONS
             suivant du suivant) ou le côté -2 selon l'une des trois
             coutures suivantes :
 
-            • ``h`` (handle)   = couture orientée ou anse
-            • ``c`` (crosscap) = couture non orientée
-            • ``b`` (border)   = aucune couture
+            - ``h`` (handle)   = couture orientée ou anse
+            - ``c`` (crosscap) = couture non orientée
+            - ``b`` (border)   = aucune couture
 
             La caractéristique d'Euler de la surface (ou sa courbure)
             vaut 2-|s| = 2-2g. Certaines signatures ont des synonymes :
@@ -1026,10 +1026,10 @@ OPTIONS
          Il y a deux types d'opérations, distinguées par la façon dont
          la génération fonctionne :
 
-         • certaines opérations agissent en mémoire : dans ce cas, elles
+         - certaines opérations agissent en mémoire : dans ce cas, elles
            exécutent [[``-store``]] sur chaque graphe absorbé, puis
            génèrent leur propre graphe, en mémoire ;
-         • les autres opérations utilisent les modes de génération
+         - les autres opérations utilisent les modes de génération
            paresseux de leurs opérandes pour prendre également en charge
            un ou plusieurs modes de génération paresseux.
 
@@ -1122,10 +1122,10 @@ OPTIONS
             sommets du graphe absorbé. Si le graphe est orienté, les
             nouveaux sommets recevront un arc sortant seulement.
 
-            • Si n>0, alors n représente le nombre total de sommets
+            - Si n>0, alors n représente le nombre total de sommets
               ajoutés, chacun des n sommets étant connecté aléatoirement
               uniformément à un sommet du graphe absorbé.
-            • Si n<0, alors |n| sommets sont ajoutés à chacun des
+            - Si n<0, alors |n| sommets sont ajoutés à chacun des
               sommets du graphe.
 
             Avec ``[[-label]] 1``, les nouveaux sommets portent le nom
@@ -1236,13 +1236,13 @@ OPTIONS
             possibles (``[[-variant]] <v>``), avec m le nombre d'arêtes
             du graphe initial :
 
-            • v=0 (valeur par défaut) : subdivision uniforme, chaque
+            - v=0 (valeur par défaut) : subdivision uniforme, chaque
               arête étant remplacée par un chemin comprenant ``n``
               sommets internes ;
-            • v=1 : subdivision comprenant un total de ``n`` nouveaux
+            - v=1 : subdivision comprenant un total de ``n`` nouveaux
               sommets répartis aléatoirement uniformément sur les m
               arêtes du graphe ;
-            • v=2 : comme v=1 sauf que chaque arête est subdivisée au
+            - v=2 : comme v=1 sauf que chaque arête est subdivisée au
               moins une fois (il faut donc que n≥m).
 
             Si n<0, alors c'est équivalent à mettre |n·m| comme
@@ -1442,14 +1442,14 @@ OPTIONS
             effectué un tri puis un parcours de sa liste d'adjacence.
             Indique :
 
-            • l'identification du graphe (noms de graphes et
+            - l'identification du graphe (noms de graphes et
               d'opérations impliqués avec graines) et ses
               fonctionnalités (matrice d'adjacence, arêtes, liste
               d'adjacence pour [[``-fast``]] ; noms pour ``[[-label]]
               1``) ;
-            • si le graphe est orienté, s'il contient des boucles, des
+            - si le graphe est orienté, s'il contient des boucles, des
               multi-arêtes, etc. ;
-            • l'occupation mémoire du graphe, le temps de génération ou
+            - l'occupation mémoire du graphe, le temps de génération ou
               de chargement et le temps de parcours.
 
             Le graphe lui-même n'est pas affiché.
@@ -1715,26 +1715,26 @@ OPTIONS
             Les scénarii possibles sont (n=nombre de sommets du
             graphe) :
 
-            • ``scenario none``     → aucun routage (scénario par défaut)
-            • ``scenario all``      → n(n-1) routages possibles
-            • ``scenario edges``    → tous les routages entre voisins
-            • ``scenario npairs``   → n paires aléatoires de sommets différents
-            • ``scenario one u``    → n-1 routages depuis u (choix aléatoire si -1)
-            • ``scenario pair u v`` → routage de u à v (choix aléatoire si -1)
-            • ``scenario pair -p``  → routage depuis p>0 paires aléatoires
-            • ``scenario until s``  → routage jusqu'à l'étirement s ou plus
+            - ``scenario none``     → aucun routage (scénario par défaut)
+            - ``scenario all``      → n(n-1) routages possibles
+            - ``scenario edges``    → tous les routages entre voisins
+            - ``scenario npairs``   → n paires aléatoires de sommets différents
+            - ``scenario one u``    → n-1 routages depuis u (choix aléatoire si -1)
+            - ``scenario pair u v`` → routage de u à v (choix aléatoire si -1)
+            - ``scenario pair -p``  → routage depuis p>0 paires aléatoires
+            - ``scenario until s``  → routage jusqu'à l'étirement s ou plus
 
             Les fonctions de hachage h:[0,n[->[0,k[ possibles
             (``shuffle`` et ``mod`` atteignent le nombre de collisions
             minimum de ⎡n/k⎤) sont :
 
-            • ``hash prime``   → h(x)=((a·x+b)%p)%k où 0<a,b<p sont aléatoires
+            - ``hash prime``   → h(x)=((a·x+b)%p)%k où 0<a,b<p sont aléatoires
                              et p=2^31-1 est premier (hachage par défaut)
-            • ``hash mix``     → h(x)=mix(a,b,x)%k où a,b sont aléatoires sur 32 bits
+            - ``hash mix``     → h(x)=mix(a,b,x)%k où a,b sont aléatoires sur 32 bits
                              et mix() est la fonction mélange de Bob Jenkins (2006)
-            • ``hash shuffle`` → h(x)=𝜋(x)%k où 𝜋(x) est une permutation de [0,n[
+            - ``hash shuffle`` → h(x)=𝜋(x)%k où 𝜋(x) est une permutation de [0,n[
                              basée sur deux entiers aléatoires de [0,n[
-            • ``hash mod``     → h(x)=(x+a)%k où a est aléatoire dans [0,k[
+            - ``hash mod``     → h(x)=(x+a)%k où a est aléatoire dans [0,k[
 
 ....        ``-check routing cluster <k>``
 
@@ -1767,11 +1767,11 @@ OPTIONS
                comme suit (pour activer les bits désirés, il faut faire
                la somme des valeurs entre crochets) :
 
-               • bit 0 [1] : le routage est réalisé sans les boules de
+               - bit 0 [1] : le routage est réalisé sans les boules de
                  voisinage, ce qui réduit la taille moyenne mais
                  augmente l'étirement maximum.
 
-               • bit 1 [2] : le routage dans le cluster est réalisé dans
+               - bit 1 [2] : le routage dans le cluster est réalisé dans
                  l'étoile couvrant le cluster, sans les autres arêtes du
                  cluster. Cela réduit la taille des tables sans modifier
                  l'étirement maximum. Si de plus k=1, le routage est
@@ -1779,11 +1779,11 @@ OPTIONS
                  réduit au minimum la taille moyenne des tables (2 en
                  moyenne).
 
-               • bit 2 [4] : les tables des sommets voisins du cluster
+               - bit 2 [4] : les tables des sommets voisins du cluster
                  sont vides. L'étirement devient ≤ 7 au lieu de 5 au
                  maximum, mais la taille des tables est réduite.
 
-               • bit 3 [8] : les tables des sommets voisins du cluster
+               - bit 3 [8] : les tables des sommets voisins du cluster
                  ne contiennent que des sommets qui ne sont pas dans le
                  cluster. L'étirement ≤ 5 est préservé, mais
                  généralement la taille maximum des tables est réduite,
@@ -1869,9 +1869,9 @@ OPTIONS
                destination. Les landmarks sont les sommets de plus haut
                degré. Par défaut, leur nombre vaut :
 
-               • si t>1.5, ⎡n^((t-2)/(2t-3))⎤
-               • si t=0,   ⎡√n⎤
-               • si t<0,   |t|
+               - si t>1.5, ⎡n^((t-2)/(2t-3))⎤
+               - si t=0,   ⎡√n⎤
+               - si t<0,   |t|
 
                Avec ``[[-check]] variant 1`` et t>1.5, alors les
                landmarks sont tous les sommets de degré > n^1/(2t-3).
@@ -1975,9 +1975,9 @@ OPTIONS
          à la C++ (``//``). Par défaut aucun préambule n'est affiché.
          Les informations affichées sont :
 
-         • l'heure, la date et la graine du générateur d'aléatoire ;
-         • la ligne de commande qui a produit la génération du graphe ;
-         • le nombre de sommets, d'arêtes, les degrés maximum et minimum.
+         - l'heure, la date et la graine du générateur d'aléatoire ;
+         - la ligne de commande qui a produit la génération du graphe ;
+         - le nombre de sommets, d'arêtes, les degrés maximum et minimum.
 
          Avec la plupart des formats, le nombre d'arêtes (et les degrés
          min et max) n'est pas déterminé avant l'affichage du graphe.
@@ -2009,13 +2009,13 @@ OPTIONS
          les formats graphiques : au centre si ``b``>0, à côté du sommet
          sinon.
 
-         • Si |``b``|=1, les noms seront déterminés par le graphe. Par
+         - Si |``b``|=1, les noms seront déterminés par le graphe. Par
            exemple, pour un ''hypercube'', ce sont des mots binaires. Si
            le graphe ne donne pas de nom à ses sommets, l'effet est
            identique à |``b``|=2.
-         • Si |``b``|=2, les noms seront sous forme d'entiers de [0,n[.
+         - Si |``b``|=2, les noms seront sous forme d'entiers de [0,n[.
            Avec les formats textuels, c'est identique à ``b``=0.
-         • Si |``b``|=3, les noms seront les coordonnées des points
+         - Si |``b``|=3, les noms seront les coordonnées des points
            lorsqu'elles existent (voir [[``-xy``]]) ; sinon, l'effet est
            identique à |``b``|=2.
 
@@ -2189,14 +2189,14 @@ OPTIONS
          codes séparés par des ``,`` (interprétées comme « ou »),
          respectant l'un de ces formats (avec ``x`` et ``y`` entiers) :
 
-            • ``x`` ou ``=x``  →  égal à x
-            • ``<x``       →  inférieur à x
-            • ``>x``       →  supérieur à x
-            • ``<=x``      →  inférieur ou égal à x
-            • ``>=x``      →  supérieur ou égal à x
-            • ``x-y``      →  dans l'intervalle [x, y]
-            • ``%x``       →  divisible par x
-            • ``%x=y``     →  congru à y modulo x
+            - ``x`` ou ``=x``  →  égal à x
+            - ``<x``       →  inférieur à x
+            - ``>x``       →  supérieur à x
+            - ``<=x``      →  inférieur ou égal à x
+            - ``>=x``      →  supérieur ou égal à x
+            - ``x-y``      →  dans l'intervalle [x, y]
+            - ``%x``       →  divisible par x
+            - ``%x=y``     →  congru à y modulo x
 
          Ex : gengraph … **[[-test order]] '5,7-13,>100'** -filter
               gengraph … **-test order 5-10** -filter [[{]] \
@@ -2403,10 +2403,10 @@ OPTIONS
             l'arête, si l'un des 4 cas suivants se produit (il n'y a pas
             d'arête entre u et v dans les autres cas) :
 
-            • ``v<`` → la composante de v est incluse dans celle de u
-            • ``v>`` → la composante de v contient celle de u
-            • ``v=`` → les composantes de u et v sont les mêmes
-            • ``v|`` → les composantes de u et v sont disjointes
+            - ``v<`` → la composante de v est incluse dans celle de u
+            - ``v>`` → la composante de v contient celle de u
+            - ``v=`` → les composantes de u et v sont les mêmes
+            - ``v|`` → les composantes de u et v sont disjointes
 
             Parmi les règles, on trouve par exemple : si deux nœuds du
             graphe des conflits u=(C∪Q,Q) et v=(C'∪Q',Q') sont
@@ -2444,25 +2444,25 @@ OPTIONS
          Spécifie le format de sortie. Les valeurs possibles pour
          ``type`` sont :
 
-         • ``auto`` (par défaut) : essaie de déterminer le type en
+         - ``auto`` (par défaut) : essaie de déterminer le type en
            fonction de l'extension de nom de fichier ;
-         • ``simple``, ``standard``, ``default``, ``classic`` ou
+         - ``simple``, ``standard``, ``default``, ``classic`` ou
            ``edges`` : format par défaut (voir la section [[LE FORMAT
            PAR DÉFAUT]]), c'est en principe le plus compact ;
-         • ``list`` : liste d'adjacence ;
-         • ``matrix`` : matrice d'adjacence ;
-         • ``smatrix`` : matrice supérieure, diagonale comprise ;
-         • ``vertex <i>`` : liste des voisins du sommet ``i`` ;
-         • ``dot`` : format de Graphviz, proche du format simple ;
-         • ``dot-<type>`` : format ``type`` obtenu par génération du DOT
+         - ``list`` : liste d'adjacence ;
+         - ``matrix`` : matrice d'adjacence ;
+         - ``smatrix`` : matrice supérieure, diagonale comprise ;
+         - ``vertex <i>`` : liste des voisins du sommet ``i`` ;
+         - ``dot`` : format de Graphviz, proche du format simple ;
+         - ``dot-<type>`` : format ``type`` obtenu par génération du DOT
            puis conversion avec le programme ``dot`` de Graphviz ;
-         • ``html`` : document HTML dynamique utilisant vis.js
+         - ``html`` : document HTML dynamique utilisant vis.js
            (cf. [[[https://visjs.org/]]]) ;
-         • ``tikz`` : document LaTeX utilisant le paquetage TikZ
+         - ``tikz`` : document LaTeX utilisant le paquetage TikZ
            (requiert un graphe géométrique, voir [[``-xy``]]) ;
-         • ``xy`` : positions X,Y qui ont été utilisées pour le graphe
+         - ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
-         • ``no`` : ne rien afficher, à utiliser en combinaison avec
+         - ``no`` : ne rien afficher, à utiliser en combinaison avec
            [[``-header``]].
 
          Le choix ``auto`` conduit à utiliser le format simple pour la
@@ -2471,14 +2471,14 @@ OPTIONS
          [[``-visu``]]), le mappage est le suivant (en ignorant la
          casse) :
 
-         • ``.txt``, ``.edges`` ou ``.gg`` : format simple ;
-         • ``.list``, ``.mat`` ou ``.smat`` : format ``list``,
+         - ``.txt``, ``.edges`` ou ``.gg`` : format simple ;
+         - ``.list``, ``.mat`` ou ``.smat`` : format ``list``,
            ``matrix`` ou ``smatrix`` ;
-         • ``.xy`` ou ``.pos`` : format ``xy`` ;
-         • ``.dot`` ou ``.gv`` : format ``dot`` ;
-         • ``.htm`` ou ``.html`` : format ``html`` ;
-         • ``.tex`` : format ``tikz`` ;
-         • autre : format ``dot-<type>``.
+         - ``.xy`` ou ``.pos`` : format ``xy`` ;
+         - ``.dot`` ou ``.gv`` : format ``dot`` ;
+         - ``.htm`` ou ``.html`` : format ``html`` ;
+         - ``.tex`` : format ``tikz`` ;
+         - autre : format ``dot-<type>``.
 
          Le format HTML requiert le fichier ``vis-network.min.js``. Il
          est cherché dans le répertoire du document ainsi que dans un
@@ -2490,15 +2490,15 @@ OPTIONS
 
          À propos du format DOT :
 
-         • Les options [[``-dot``]] permettent de paramétrer la
+         - Les options [[``-dot``]] permettent de paramétrer la
            génération faite avec ce format.
-         • Les positions affichées dans le format DOT (``[pos="…"]``)
+         - Les positions affichées dans le format DOT (``[pos="…"]``)
            diffèrent d'un facteur proportionnel à √n par rapport aux
            positions originales du graphe (qui peuvent être affichées
            par ``-format xy`` ou ``[[-label]] -3``). Ce facteur permet
            de garder une taille raisonnable pour les sommets car sous
            DOT les sommets ont une taille fixe minimale.
-         • Le choix d'un format ``dot-<type>`` conduit GenGraph à faire
+         - Le choix d'un format ``dot-<type>`` conduit GenGraph à faire
            un tube vers ``dot -T <type> -K <filtre>``. Les valeurs les
            plus utilisées de ``type`` sont : ``pdf``, ``ps``, ``fig``,
            ``svg`` (formats vectoriels, fortement recommandés) ; et
@@ -2676,9 +2676,9 @@ OPTIONS
             On peut aussi mettre ``auto`` qui calcule automatiquement un
             facteur d'échelle (symétrique en X et Y) qui vaut :
 
-            • au format DOT : 1/√n, ou 1/max(ΔX,ΔY) dans le cas d'un
+            - au format DOT : 1/√n, ou 1/max(ΔX,ΔY) dans le cas d'un
               graphe géométrique ;
-            • au format TikZ : √n×(ΔX+ΔY).
+            - au format TikZ : √n×(ΔX+ΔY).
 
             Ex : gengraph ''gabriel'' 10 [[-label]] -3 **-view scale 3,2** [[-visu]]
 
@@ -2740,15 +2740,15 @@ OPTIONS
             dans le code DOT. ``type`` doit être l'un des mots clés
             suivants :
 
-            • ``back`` : l'arc inverse sera affiché, comme si on avait
+            - ``back`` : l'arc inverse sera affiché, comme si on avait
               mis ``B->A`` (note : en DOT, ``A<-B`` n'est pas autorisé).
               C'est très utile en combinaison avec l'option
               [[``-directed``]]. Voir aussi le graphe [[``-op
               transpose``]].
-            • ``both`` : ``A<->B`` sera affiché.
-            • ``none`` : ``A--B`` sera affiché (cas non orienté par
+            - ``both`` : ``A<->B`` sera affiché.
+            - ``none`` : ``A--B`` sera affiché (cas non orienté par
               défaut).
-            • ``forward`` : ``A->B`` sera affiché (cas orienté par
+            - ``forward`` : ``A->B`` sera affiché (cas orienté par
               défaut).
 
             L'exemple ci-après affiche un arbre avec une orientation
@@ -3510,9 +3510,9 @@ GRAPHES
          carbone (C), les atomes d'hydrogène (H) étant des sommets
          pendants de sorte que chaque atome C soit de degré 4.
 
-         • Les topologies type≠``normal`` ne sont définies qu'à partir
+         - Les topologies type≠``normal`` ne sont définies qu'à partir
            d'une certaine valeur de n.
-         • Les alkalins, de formule C_n H_{2n+2} si type≠``cyclo``, sont
+         - Les alkalins, de formule C_n H_{2n+2} si type≠``cyclo``, sont
            des arbres de 3n+2 sommets, alors que les cycloalkalins, de
            formule C_n H_{2n} si type=``cyclo``, ont 3n sommets et
            possèdent un cycle.
@@ -4345,7 +4345,7 @@ GRAPHES
          paramètres. Elles ont p, 3p ou 4p sommets. Il y a trois cas
          selon la valeur de x.
 
-         • Le premier cas est x≥0. Si x&4=0, alors la triangulation a 3p
+         - Le premier cas est x≥0. Si x&4=0, alors la triangulation a 3p
            sommets (avec p>0) et est composée d'un triangle équilatéral
            central. Si x&4≠0, alors la triangulation a 4p sommets et est
            composée d'un carré central avec une diagonale. La
@@ -4361,13 +4361,13 @@ GRAPHES
            sinon. Si x&8≠0 alors la triangulation est asymétrique. On
            remplace c par p-c pour un arc AB sur deux.
 
-         • Si x=-1, alors il s'agit d'une autre triangulation. Elle a p
+         - Si x=-1, alors il s'agit d'une autre triangulation. Elle a p
            sommets et est symétrique par rapport à un axe horizontal
            comprenant trois ''fan'' : un depuis le point 0 vers tous
            ceux de [c,n-c], un depuis c vers tous ceux de [0,c], et
            enfin un depuis n-c vers tous ceux de [n-c,n].
 
-         • Si x=-2, alors il s'agit de la triangulation récursive à 3p
+         - Si x=-2, alors il s'agit de la triangulation récursive à 3p
            sommets. Le paramètre c n'a pas de rôle. Chacun des trois
            arcs est coupé en deux récursivement. Si p n'est pas une
            puissance de deux, alors le graphe peut ne pas être une
@@ -5309,8 +5309,8 @@ GRAPHES
          proportionnelle à 1/i^t. Plus précisément, la distribution est
          la suivante :
 
-         • d_1=1, n_1=⌊exp(𝛼)⌋ + n-s(𝛼)
-         • d_i=i, n_i=⌊exp(𝛼)/i^t⌋ pour 2≤i≤p(𝛼)
+         - d_1=1, n_1=⌊exp(𝛼)⌋ + n-s(𝛼)
+         - d_i=i, n_i=⌊exp(𝛼)/i^t⌋ pour 2≤i≤p(𝛼)
 
          où a est un réel minimisant |n-s(𝛼)| avec p(𝛼)=⌊exp(𝛼/t)⌋ et
          s(𝛼)=∑_{i=1}^{p(𝛼)} ⌊exp(𝛼)/i^t⌋. Ce sont les mêmes graphes
@@ -5351,14 +5351,14 @@ GRAPHES
          2``), calculant également p(n,k), avec des récurrences
          légèrement différentes.
 
-         • Pour ``-variant 1`` elle est : p(n,k) = 0 si n<k, p(n,k) =
+         - Pour ``-variant 1`` elle est : p(n,k) = 0 si n<k, p(n,k) =
            1 si k=1 ou k=n, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon.
            Dans ce cas l'arbre est binaire complet (chaque sommet a 0 ou
            2 fils), mais le nombre de feuilles n'est plus p(n,k), il est
            plus grand. De plus il a plus de sommets que la variante par
            défaut (``-variant 0``).
 
-         • Pour ``-variant 2`` elle est : p(n,k) = 1 si k=1 ou k=n,
+         - Pour ``-variant 2`` elle est : p(n,k) = 1 si k=1 ou k=n,
            p(n,k) = p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) +
            p(n-k,k) sinon. Elle est très proche de ``-variant 0`` avec
            un nombre de feuilles égal à p(n,k) et un arbre qui est

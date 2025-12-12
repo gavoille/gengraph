@@ -59,7 +59,8 @@ static InitReplacementData(delimiters, (
     { CLIH_WARNING, "\33[93m", "" }, { CLIH_ERROR, "\33[31m", "" },
     { CLIH_LINK_OPEN, "\33[94m", "" }, { CLIH_LINK_CLOSE },
     { CLIH_ANCHOR_OPEN, "" }, { CLIH_ANCHOR_CLOSE, "" },
-    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, { "\33#", "\33[33m", "" },
+    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, // Pour permettre l’échappement
+    { "\33#", "\33[33m", "" }, // Placé par checkAndFormatList()
   ), "\\");
 static char delimsStack[12][8];
 static int delimsStackLen = 0;
