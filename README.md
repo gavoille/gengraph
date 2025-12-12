@@ -1,11 +1,12 @@
 # GenGraph — Graph Generator
 
-A free/libre command-line program to generate and process graphs.
-Supported formats for graphs are plain text and Graphviz’s
-[DOT](https://graphviz.org/doc/info/lang.html). The latter gives the
-ability to get visual representations of graphs in formats such as PDF,
-Xfig, SVG or PNG and others — cheers to the Graphviz project. HTML
-output using [vis.js](http://visjs.org/) is also available.
+GenGraph is a free/libre command-line program to generate and process
+graphs. Supported formats for graphs are plain text, Graphviz’s
+[DOT](https://graphviz.org/doc/info/lang.html) (allowing export to PDF,
+SVG, Xfig, PNG, etc.), and HTML using [vis.js](http://visjs.org/).
+GenGraph is very lightweight and efficient. It may process graphs
+without storing them in memory. It already offers many common or
+specialized algorithms, and new ones are added regularly.
 
 ## Usage
 
@@ -50,87 +51,16 @@ On macOS and other BSD-based systems, you may get better results using
 
 GenGraph uses a few GNU C extensions, which became part of C23.
 
-If you don’t want to use GNU Make, you can actually get the `gengraph`
-executable with a command such as:
-```
-cc -o gengraph -I src `find src -name \*.c` -lm
-```
+### Supported platforms
 
-### Target platforms
-
-GenGraph has been compiled and tested on:
+GenGraph has been successfully tested on:
 - macOS 13 (Ventura) with [MacPorts](https://www.macports.org/) (ARM64)
-- GNU/Linux Debian 10 (Buster) (x86_64)
+- GNU/Linux Debian 12 (Bookworm) (x86_64)
 - GNU/Linux Manjaro (x86_64)
 - Windows XP SP3 with [Cygwin](https://cygwin.org/) (x86)
-- Android 10 with [Termux](https://termux.dev/) (ARM32)
+- Android 11 with [Termux](https://termux.dev/) (ARM64)
 
-## Debug
-
-```
-make debug -j9
-./gengraph /debug <let’s experiment>...
-./gengraph /backtrace <what makes it crash>...
-./gengraph /valgrind <triggering suspicious memory management>...
-```
-
-### Testing
-
-```
-make test -j9
-```
-Look at segfaults, failed assertions and other errors in the output.
-
-To get a backtrace, you have to ignore errors to keep the executable,
-then use the debugger:
-```
-make test -j9 -i
-lldb _build/test/...
-run
-bt
-```
-
-## Various tools
-
-### Testing Bash completion
-
-```
-source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MANUAL.txt ./gengraph
-```
-
-The last parameter is the command for which completion will be enabled.
-
-### Working with a single source file
-
-```
-make merge
-make split-all -j
-./gengraph /split <args>...
-```
-
-The first command creates the file `gengraph.c` that gathers the
-contents of all files within `src/`, and the manual and changelog files.
-This is because the creator of GenGraph is used to working with a lonely
-file.
-
-The second command updates the files in `src/` according to changes in
-`gengraph.c`; more exactly, it *overwrites* the files if their content
-is different (the program does not check which is more recent).
-It may create non-existing files and will ask before removing files.
-Then it launches `make` to compile the program and the docs.
-
-The alternative `split-debug` target launches `make debug`. Both
-`split-all` and `split-debug` depend on the `split` target which can be
-invoked independently.
-
-The third command is a trick to run `make split-all` then run GenGraph
-with the given arguments. There is also `./gengraph /split-debug`.
-
-The `gengraph.c` file is not meant to be compiled directly. A program
-catches the output of compilers in order to show you the line numbers of
-`gengraph.c` which are targeted by the messages.
-
-### Getting the manual in PDF format
+### Manual in PDF format
 
 You can use the print functionality of your web browser. Note that the
 HTML version of the manual has CSS rules dedicated to printing. There is

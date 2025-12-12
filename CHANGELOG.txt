@@ -725,7 +725,7 @@ HISTORIQUE
       • ``@while`` et ``@times`` s'associent à des ouvertures de blocs
         plutôt qu'à des étiquettes.
 
-   v6.4, septembre 2025 :
+   v6.4, décembre 2025 :
       • Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]
         qui remplacent l'option ``-group``. L'option ``-group-n`` est
         remplacée par [[``[before``]]. Les requêtes sont donc par défaut

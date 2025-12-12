@@ -86,3 +86,71 @@ queries. `QueryEnd` does not exist because the end is handled by
 `free_query`.
 
 The command must be added in the function `ParseOperationArgs`.
+
+## Debug
+
+```
+make debug -j9
+./gengraph /debug <let’s experiment>...
+./gengraph /backtrace <what makes it crash>...
+./gengraph /valgrind <triggering suspicious memory management>...
+```
+
+## How to run and understand tests?
+
+```
+make test -j9
+```
+Look at segfaults, failed assertions and other errors in the output.
+
+To get a backtrace, you have to ignore errors to keep the executable,
+then use the debugger:
+```
+make test -j9 -i
+lldb _build/test/...
+run
+bt
+```
+
+## How to test Bash completion?
+
+```
+source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MANUAL.txt ./gengraph
+```
+
+The last argument (`./gengraph` above) is the command for which completion will be enabled.
+
+## How to work with a single source file?
+
+This is a quite obsolete feature but probably still works. GenGraph was
+initially entirely coded in a single C source file called `gengraph.c`,
+containing up to 26,000 lines of code (including the manual). Then, a
+new contributor split this file into more than 100 source files. The
+creator of GenGraph couldn’t directly adopt this new organization, so a
+transitional system was developed to help him.
+
+It works with the following commands:
+```
+make merge
+make split-all -j
+./gengraph /split <args>...
+```
+
+The first command creates the file `gengraph.c` that gathers the
+contents of all files within `src/`, and the manual and changelog files.
+
+The second command updates the files in `src/` according to changes in
+`gengraph.c`; more exactly, it *overwrites* the files if their content
+is different (the program does not check which is more recent).
+It may create non-existing files and will ask before removing files.
+Then it launches `make` to compile the program and the docs, applying a
+filter on the output to add the line numbers of `gengraph.c` along with
+the compiler’s messages.
+
+The alternative `split-debug` target launches `make debug`. Both
+`split-all` and `split-debug` depend on the `split` target which can be
+invoked independently.
+
+The third command is a shortcut to run `make split-all`, then run
+GenGraph with the given arguments. There is also `./gengraph
+/split-debug`.
