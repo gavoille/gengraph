@@ -81,8 +81,8 @@ enum {
 void PrintSeeds(query * Q, FILE * file);
 void Header(FILE * file, query * Q, int flags, cstring prefix, int * d);
 
-void Output(cstring filename, query * Q);
-void OutputGroup(cstring filename, query_group_t QG);
+void Output(cstring filename, query * Q, bool freeQ);
+void OutputGroup(cstring filename, query_group_t QG, bool freeQ);
 
 void PrintGraph(graph* G);
 

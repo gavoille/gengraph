@@ -73,24 +73,22 @@ int main(int argc, cstring argv[])
   }
 
   // on affiche sur la sortie standard ce qui reste, et on le désalloue
-  if (QSTACK.cur == 1) {
-    // Graphe seul
-    Output("-", QSTACK.stack[QSTACK.cur]);
-    FreeLastQuery();
+  if (FORMAT.format == GG_F_DOT && VIEW.dot.format != NULL) {
+    // format dot-<type> : erreur
+    FatalError(GGERR_INVALID_FORMAT_FOR_STDOUT);
+  } else if (QSTACK.cur == 1) {
+    // graphe seul
+    Output("-", QSTACK.stack[QSTACK.cur], true);
   } else if (QSTACK.cur > 1 && (FORMAT.format == GG_F_SIMPLE || FORMAT.format == GG_F_AUTO)) {
-    // Groupe de graphes au format simple
-    OutputGroup("-", (query_group_t){ QSTACK.cur, QSTACK.stack + 1 });
-    for (int i = 1; i <= QSTACK.cur; ++i) {
-      free_query(QSTACK.stack[i]);
-    }
+    // groupe de graphes au format simple
+    OutputGroup("-", (query_group_t){ QSTACK.cur, QSTACK.stack + 1 }, true);
   } else {
-    // Groupe de graphes dans un autre format
+    // groupe de graphes dans un autre format
     for (int i = 1; i <= QSTACK.cur; ++i) {
       if (i > 1) {
         printf("\n");
       }
-      Output("-", QSTACK.stack[i]);
-      free_query(QSTACK.stack[i]);
+      Output("-", QSTACK.stack[i], true);
     }
   }
   free_query(QSTACK.stack[0]);

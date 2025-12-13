@@ -192,14 +192,7 @@ bool ParseQueryMiscOptions(query * Q)
 }
 
 
-void FreeLastQuery(void)
-/* Libère la dernière requête. */
-{
-  free_query(QSTACK.stack[QSTACK.cur]);
-  --QSTACK.cur;
-}
-
-void FreeLastGroup(void)
+static void FreeLastGroup(void)
 /*
   Supprime le groupe au sommet de la pile (et les requêtes qu'il
   contient), en supposant que la pile est terminée par un groupe fermé.
@@ -245,7 +238,8 @@ bool ParseStackOptions(void)
     if (HasClosedGroupAtEnd()) {
       FreeLastGroup();
     } else if (QSTACK.cur > 0) {
-      FreeLastQuery();
+      free_query(QSTACK.stack[QSTACK.cur]);
+      --QSTACK.cur;
     }
   } else if (ARG_EQ("-dup")) {
     if (HasClosedGroupAtEnd()) {
@@ -365,14 +359,17 @@ bool ParseGroupOptions(void)
     group_info info = GetCurrentGroupInfo();
     struct qval { int val; int index; } vals[info.nbQ];
     query * stack[info.nbQ];
+    int oldCur = QSTACK.cur;
     for (int i = 0; i < info.nbQ; ++i) {
-      stack[i] = QSTACK.stack[info.firstQ + i];
+      QSTACK.cur = info.firstQ + i;
+      stack[i] = QSTACK.stack[QSTACK.cur];
       vals[i] = (struct qval){ SETT.prop.prop(stack[i]), i };
     }
+    QSTACK.cur = oldCur;
     for (int grp = QSTACK.grpCur; grp >= info.sepIndex; --grp) {
       int firstQ = grp < 0 ? 1 : QSTACK.groupSeps[grp].pos,
         nbQ = (grp >= QSTACK.grpCur ? QSTACK.cur + 1 : QSTACK.groupSeps[grp + 1].pos) - firstQ;
-      QSORT(vals + firstQ, nbQ, isInv ? fcmp_int_inv : fcmp_int);
+      QSORT(vals + firstQ - info.firstQ, nbQ, isInv ? fcmp_int_inv : fcmp_int);
     }
     for (int i = 0; i < info.nbQ; ++i) {
       QSTACK.stack[info.firstQ + i] = stack[vals[i].index];

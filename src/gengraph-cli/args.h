@@ -37,8 +37,6 @@ query * ParseGraphArgs(void);
 query * ParseOperationArgs(void);
 
 // args_misc.c
-void FreeLastQuery(void);
-void FreeLastGroup(void);
 bool HasClosedGroupAtEnd(void);
 bool ParseMiscOptions(void);
 bool ParseQueryMiscOptions(query * Q);

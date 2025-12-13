@@ -1,6 +1,5 @@
 #include "check.h"
 #include "check_print.h"
-#include "util.h"
 #include "help.h"
 #include <gengraph/xy.h>
 #include <gengraph/util/math.h>

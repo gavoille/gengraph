@@ -1,5 +1,4 @@
 #include "check_print.h"
-#include "util.h"
 #include <gengraph/util/math.h>
 #include <gengraph/util/sort.h>
 

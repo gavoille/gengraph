@@ -17,8 +17,9 @@ out_info OUT = {};
 
 static void GuessFormat(cstring filename)
 /*
-  Enregistre dans FORMAT.format et éventuellement VIEW.dot.format le format
-  correspondant au nom de fichier donné, si le format défini est « auto ».
+  Enregistre dans FORMAT.format et éventuellement VIEW.dot.format le
+  format correspondant au nom de fichier donné, si le format défini est
+  « auto ».
 */
 {
   if (FORMAT.format == GG_F_AUTO) {
@@ -52,10 +53,10 @@ static void GuessFormat(cstring filename)
 }
 
 
-static void OutputWrapper(cstring filename, void (* outFunc)(FILE * file, void * arg), void * arg)
+static void OutputWrapper(cstring filename, void (* outFunc)(FILE * file, void * arg, bool freeQ), void * arg, bool freeQ)
 /*
-  Lance la fonction outFunc() (paramètre) en ouvrant le fichier de chemin filename
-  dans FORMAT.file (« - » pour la sortie standard).
+  Lance la fonction outFunc() (en paramètre) en ouvrant le fichier de
+  chemin filename dans FORMAT.file (« - » pour la sortie standard).
 */
 {
   int prevFormat = FORMAT.format;
@@ -63,10 +64,12 @@ static void OutputWrapper(cstring filename, void (* outFunc)(FILE * file, void *
   FILE * file = strcmp(filename, "-") == 0 ? stdout : fopen(filename, "wb");
   if (file == NULL) {
     FatalError(GGERR_CANNOT_WRITE_TO_FILE, filename);
+  } else if (file == stdout && FORMAT.format == GG_F_DOT && VIEW.dot.format != NULL) {
+    FatalError(GGERR_INVALID_FORMAT_FOR_STDOUT);
   }
-  outFunc(file, arg);
+  outFunc(file, arg, freeQ);
   if (file != stdout && (FORMAT.format != GG_F_DOT || VIEW.dot.format == NULL)) {
-    fclose(file); // dans le cas de -format dot-<type>, le fichier n'est pas fermé ici
+    fclose(file); // dans le cas de -format dot-<type>, le fichier est fermé ailleurs
   }
   FORMAT.format = prevFormat;
 }
@@ -74,10 +77,10 @@ static void OutputWrapper(cstring filename, void (* outFunc)(FILE * file, void *
 
 static void InitQueryLabeling(query * Q, int level)
 /*
-  Initialise le champ Q->label de la requête et de ses sous-requêtes (qui
-  existent avec les opérations), en fonction de FORMAT.label. level est le
-  niveau d'imbrication de la requête, augmenté de 1 à chaque appel
-  récursif.
+  Initialise le champ Q->label de la requête et de ses sous-requêtes
+  (qui existent avec les opérations), en fonction de FORMAT.label. level
+  est le niveau d'imbrication de la requête, augmenté de 1 à chaque
+  appel récursif.
 */
 {
   if (level < FORMAT.label.depth || FORMAT.label.type == 1) {
@@ -91,10 +94,10 @@ static void InitQueryLabeling(query * Q, int level)
 }
 
 
-static void Output_Callback(FILE * file, void * Qptr)
+static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
 /*
-  Effectue l'écriture du graphe de Q dans le fichier file, en appelant les
-  bonnes fonctions, avec les bons arguments.
+  Effectue l'écriture du graphe de Q dans le fichier file, en appelant
+  les bonnes fonctions, avec les bons arguments.
 */
 {
   query * Q = Qptr;
@@ -177,10 +180,14 @@ static void Output_Callback(FILE * file, void * Qptr)
   }
 
   free(d);
+
+  if (freeQ) {
+    free_query(Q);
+  }
 }
 
 
-static void OutputGroup_Callback(FILE * file, void * QGptr)
+static void OutputGroup_Callback(FILE * file, void * QGptr, bool freeQ)
 /*
   Affiche les graphes du groupe QG, avec leurs identifiants. Les
   identifiants non définis sont remplacés par le premier identifiant
@@ -209,7 +216,7 @@ static void OutputGroup_Callback(FILE * file, void * QGptr)
       ++id;
     }
     fprintf(file, "[%d] ", Q->id);
-    Output_Callback(file, Q);
+    Output_Callback(file, Q, freeQ);
   }
   if (QG->n <= 0) {
     fprintf(file, "\n");
@@ -217,8 +224,8 @@ static void OutputGroup_Callback(FILE * file, void * QGptr)
 }
 
 
-void Output(cstring filename, query * Q)
-{ OutputWrapper(filename, &Output_Callback, Q); }
+void Output(cstring filename, query * Q, bool freeQ)
+{ OutputWrapper(filename, &Output_Callback, Q, freeQ); }
 
-void OutputGroup(cstring filename, query_group_t QG)
-{ OutputWrapper(filename, &OutputGroup_Callback, &QG); }
+void OutputGroup(cstring filename, query_group_t QG, bool freeQ)
+{ OutputWrapper(filename, &OutputGroup_Callback, &QG, freeQ); }

@@ -123,6 +123,8 @@ void Error(int errorCode, ...)
       "la description contient un caractère non ASCII ou non imprimable à la position %ld (``\\x%02X``).",
     [GGERR_INVALID_FORMAT_FOR_GROUP] =
       "format de sortie invalide pour un groupe.",
+    [GGERR_INVALID_FORMAT_FOR_STDOUT] =
+      "format invalide pour la sortie standard.",
 
     [GGERR_SYNTAX_IDENTIFIER_OR_NUMBER] =
       "``%s`` : identifiant ou nombre attendu à la position %zu. Obtenu : ``%s``.",
