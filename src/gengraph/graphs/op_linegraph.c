@@ -130,5 +130,5 @@ int op_linegraph_root(query * Q)
     Q->param.QLen = 0;
   }
 
-  return stored(Q);
+  return stored_noname(Q);
 }

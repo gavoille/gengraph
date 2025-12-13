@@ -329,6 +329,10 @@ void MakeQueryStored(query * Q)
 
   SWAP(*Q, *Q2);
 
+  ALLOC(Q->param.Q, 1);
+  Q->param.Q[0] = Q2; // sert pour QUERY_NAME
+  Q->param.QLen = 1;
+
   Q->adj = stored;
   Q->genMode = GENMODE_FAST;
   Q->G = G;

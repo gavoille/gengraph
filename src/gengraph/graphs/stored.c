@@ -3,8 +3,11 @@
 #include "../algos/algos.h"
 
 
-int stored(query * Q)
-/* À utiliser lorsque le graphe est déjà chargé dans Q->G. */
+int stored_noname(query * Q)
+/*
+  À utiliser par les opérations chargeant leur graphe dans Q->G, lorsque
+  les sommets de l'opérande ne se retrouvent pas dans le résultat.
+*/
 {
   struct optim { struct stored_optim optim; };
 
@@ -55,4 +58,16 @@ int stored(query * Q)
   }
 
   return 1;
+}
+
+
+int stored(query * Q)
+/* À utiliser lorsque le graphe est déjà chargé dans Q->G. */
+{
+  if (Q->code == QUERY_NAME && Q->param.QLen >= 1 && Q->i < Q->param.Q[0]->n) {
+    strcpy(Q->name, QueryName(Q->param.Q[0], Q->i));
+    return 0;
+  }
+
+  return stored_noname(Q);
 }
