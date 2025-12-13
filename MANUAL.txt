@@ -164,39 +164,57 @@ DESCRIPTION
       par ``//`` (comme en C++). Certaines options activent la
       génération de tels commentaires dans la sortie.
 
+   LES REQUÊTES DE GRAPHES
+
+      La génération d'un graphe passe par la création d'une
+      /'/requête/'/ de graphe. GenGraph permet de manipuler, combiner et
+      organiser de nombreuses requêtes : chaque requête nouvellement
+      créée est stockée dans la /'/pile des requêtes/'/.
+
+      Toute requête est dans l'un des états suivants :
+
+      - **paramétrable** : la requête peut être paramétrée par des
+        options et n'est pas prête à être utilisée ;
+      - **initialisée** : le paramétrage de la requête est fixé et elle
+        peut être utilisée ;
+      - **consommée** : la requête est utilisée et supprimée ;
+      - **absorbée** : la requête a été enlevée de la pile mais n'a pas
+        été supprimée, elle est devenue le paramètre d'une opération.
+
+      Les requêtes sont créées par les commandes de graphe (voir
+      [[GRAPHES]]) et les commandes d'opération (voir [[``-op``]]).
+
+      On utilise souvent dans ce manuel le terme « graphe » pour
+      désigner soit une requête (qui peut provenir d'une opération),
+      soit une classe de graphes.
+
    LECTURE DE LA LIGNE DE COMMANDE
 
-      Les lignes de la section [[USAGE]] ci-dessus présentent de manière
-      simplifiée comment utiliser le logiciel. Mais, plus généralement :
+      Les arguments donnés à GenGraph sur la ligne de commande décrivent
+      des /'/commandes/'/ que GenGraph doit exécuter séquentiellement.
+      Chaque argument est soit un début de commande soit un argument de
+      commande. L'ordre des commandes doit respecter la notation
+      polonaise inversée afin d'exploiter la pile des requêtes.
 
-      - chaque paramètre donné à GenGraph sur la ligne de commande est
-        soit un début de commande soit un paramètre de commande ;
-      - une commande est soit un type de graphe à construire (nom
-        et paramètres), soit une option (commençant par ``-``) ;
-      - ces commandes sont lues et traitées l'une après l'autre ;
-      - chaque graphe à construire est placé au sommet d'une /'/pile
-        de requêtes/'/, traitée en notation polonaise inversée ;
-      - les effets des options de la section [[REQUÊTES]] ci-dessous
-        s'appliquent au graphe au sommet de la pile, tandis que celles
-        de la section [[GROUPES DE REQUÊTES]] s'appliquent au groupe de
-        graphes au sommet de la pile (par défaut toute la pile) ;
-      - les options de la section [[RÉGLAGES GLOBAUX]] plus bas
-        affectent les générations de graphes suivantes, et sont
-        écrasées par une nouvelle occurrence de la même option ;
-      - si la pile de requêtes n'est pas vide à la fin du programme,
-        les graphes correspondants sont générés et affichés sur la
-        sortie standard, en commençant par le plus profond.
+      Une commande est soit un type de graphe à construire (nom et
+      arguments), soit une option (commençant le plus souvent par
+      ``-``). Une option peut affecter le graphe au sommet de la pile
+      (voir [[REQUÊTES]]), tout un groupe de graphes (voir [[GROUPES DE
+      REQUÊTES]]) ou encore des variables globales (voir [[RÉGLAGES
+      GLOBAUX]]).
 
-      NB : on parle indifféremment de pile de graphes ou de pile de
-      requêtes, les graphes n'étant généralement générés que lorsque
-      la requête est consommée par une opération telle que
-      [[``-check``]], [[``-store``]] ou [[``-output``]].
+      Si la pile de requêtes n'est pas vide à la fin du programme, les
+      graphes restants sont affichés sur la sortie standard, en
+      commençant par le plus profond.
 
-      L'affichage final est équivalent à mettre tous les graphes dans un
-      unique groupe puis utiliser [[``-output``]] s'il y a plusieurs
-      graphes et que le format simple est actif, sinon il ressemble à
-      ``[[{]] -output - [[-print]] \'' [[-test true]] [[}while]]``, en
-      affichant les graphes dans le sens inverse.
+      - Si le format choisi avec [[``-format``]] requiert l'exécution du
+        programme ``dot`` de Graphviz, c'est une erreur.
+      - S'il y a plusieurs graphes et que le format simple est actif,
+        il se produit un affichage de groupe, comme si on avait mis tous
+        les graphes dans un unique groupe puis utilisé [[``-output``]].
+      - Sinon, la sortie est affichée pour chaque graphe. On pourrait
+        obtenir le même résultat avec ``[[-prop stack]] [[-sort-inv]]
+        [[{]] -output - [[-print]] \'' [[-test true]] [[}while]]``.
 
       Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
              [[-label]] 2 ''path'' 30 [[-op shuffle]] -output path.svg \
@@ -223,24 +241,23 @@ DESCRIPTION
       - ``''stable'' 100`` empile un stable à 100 sommets.
 
       Il reste alors dans la pile le stable à 100 sommets. Il est donc
-      généré puis affiché, au format simple comme défini à la fin,
-      et avec l'étiquetage défini par ``-label 2`` (mais qui, avec
-      le format simple, a le même effet que la valeur par défaut).
-      Notez que ce ``''stable'' 100`` aurait pu être placé n'importe
-      où ailleurs sur la ligne de commande, sauf entre l'empilement
-      d'un graphe et le dépilement correspondant avec ``-output``,
-      sans que cela change le résultat ; le stable serait alors
-      resté au fond de la pile sans être modifié, jusqu'à être généré
-      et affiché à la fin, en utilisant les réglages en vigueur à ce
-      moment-là (``-label 2 -format simple``).
+      affiché, au format simple comme défini à la fin, et avec
+      l'étiquetage défini par ``-label 2`` (mais qui, avec le format
+      simple, a le même effet que la valeur par défaut). Notez que ce
+      ``''stable'' 100`` aurait pu être placé n'importe où ailleurs sur
+      la ligne de commande, sauf entre l'empilement d'un graphe et le
+      dépilement correspondant avec ``-output``, sans que cela change le
+      résultat ; le stable serait alors resté au fond de la pile sans
+      être modifié, jusqu'à être généré et affiché à la fin, en
+      utilisant les réglages en vigueur à ce moment-là (``-label 2
+      -format simple``).
 
-   COMMENT LES GRAPHES SONT-ILS GÉNÉRÉS ?
+   LES MODES DE GÉNÉRATION DES GRAPHES
 
       Plusieurs modes de génération peuvent exister pour un même graphe.
-      Ils sont tous paresseux : aucun ne stocke le graphe entier en
-      mémoire (sauf pour certains graphes de taille O(n)) et ne
-      requièrent au pire qu'une structure de données en O(n) (n étant le
-      nombre de sommets).
+      Ils sont tous paresseux : ils peuvent être exécutés sans stocker
+      le graphe entier en mémoire, et ne requièrent au pire qu'une
+      structure de données en O(n) (n étant le nombre de sommets).
 
       Le mode par défaut, qui fonctionne pour tous les graphes, est la
       matrice d'adjacence : le générateur appelle une fonction adj(i,j)
@@ -261,30 +278,29 @@ DESCRIPTION
       L'option [[``-check info``]] permet de savoir quels modes sont
       disponibles pour un graphe.
 
-      Certaines classes de graphes ne permettent pas une génération
-      paresseuse par matrice d'adjacence, auquel cas le graphe entier
-      (ou ses arêtes) est stocké en mémoire, nécessitant un espace en
-      O(n+m). L'exécution d'algorithmes nécessite également un stockage
-      du graphe en mémoire la plupart du temps.
+      Certaines opérations et de rares classes de graphes ne permettent
+      pas une génération paresseuse par matrice d'adjacence, auquel cas
+      le graphe entier (ou ses arêtes) est stocké en mémoire,
+      nécessitant un espace en O(n+m). L'exécution d'algorithmes
+      nécessite également un stockage du graphe en mémoire la plupart du
+      temps.
 
    APPELS À DES PROGRAMMES EXTERNES
 
-      GenGraph est voulu léger et avec un minimum de dépendances.
+      GenGraph est voulu léger et avec un minimum de dépendances. Il ne
+      requiert normalement pas autre chose qu'un environnement POSIX, un
+      compilateur GCC ou Clang et GNU Make pour être compilé et
+      fonctionner.
 
-      Pour la visualisation de graphes, l'application fait appel au
-      programme ``dot`` de Graphviz ([[[https://graphviz.org/]]]), qui
-      doit donc être installé pour que cette fonction soit mise en
-      œuvre.
+      Le rendu avec ``[[-format]] dot-<type>`` fait appel au programme
+      ``dot`` de Graphviz ([[[https://graphviz.org/]]]), qui doit donc
+      être installé pour que cette fonction soit mise en œuvre.
 
       Le programme ``less`` est parfois sollicité pour l'affichage de
       l'aide en ligne de commande (dite aide intégrée), mais il n'est
       pas requis. Dans tous les cas, il est possible de rediriger la
       sortie avec un tube (``|``) dans la commande, vers ``less -RS``,
       ``tee`` ou autre.
-
-      GenGraph ne requiert normalement pas autre chose qu'un
-      environnement POSIX, un compilateur GCC ou Clang et GNU Make pour
-      être compilé et fonctionner.
 
 
 OPTIONS
@@ -364,11 +380,9 @@ OPTIONS
 
    REQUÊTES
 
-      Ces options s'appliquent aux requêtes de graphe au sommet de la
-      pile. La plupart n'affectent que le graphe tout au sommet, mais
-      certaines consomment plusieurs graphes (cas de [[``-check
-      iso``]]). Les options affectant un nombre variable de graphes sont
-      présentées dans la section suivante ([[GROUPES DE REQUÊTES]]).
+      Ces options affectent le graphe au sommet de la pile, ou
+      éventuellement un groupe s'il est fermé et se trouve au sommet de
+      la pile.
 
 ....  ``-directed``
 ....  ``-undirected``
@@ -434,9 +448,7 @@ OPTIONS
 
          Cet exemple permet de calculer le nombre de composantes
          connexes sur un sous-graphe contenu dans un fichier, le tout en
-         temps linéaire. D'autres graphes peuvent supporter une
-         génération rapide si elle est implantée dans l'initialisation
-         de la fonction d'adjacence.
+         temps linéaire.
 
 ....  ``-variant <v>``
 
