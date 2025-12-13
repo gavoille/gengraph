@@ -44,14 +44,6 @@ enum {
     CHECK_RS_HDLBR,
 };
 
-// Codes pour les fonctions de hachage (-check routing hash)
-enum {
-  H_PRIME,
-  H_SHUFFLE,
-  H_MIX,
-  H_MOD,
-};
-
 
 typedef struct {
   int mode; // une des valeurs ci-dessus
@@ -62,8 +54,6 @@ typedef struct {
   } param;
 
   int variant; // valeur donnée dans la syntaxe « -check variant <v> »
-
-  int hash; // fonction de hachage par défaut pour le routage
 } check_info;
 
 extern check_info CHECK;

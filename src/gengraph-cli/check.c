@@ -1,4 +1,5 @@
 #include "check.h"
+#include "check_print.h"
 #include "util.h"
 #include "help.h"
 #include <gengraph/xy.h>
@@ -11,46 +12,7 @@
 #include <locale.h>
 
 
-void PrintMorphism(cstring s, int const* P, int n)
-/*
-  Affiche le tableau P de n éléments sous la forme :
-  0->i0   1->i1 ... 7->i7
-  8->i8   9->i9 ...
-  ...
-  où i_j=P[i].
-*/
-{
-  int const k=8; // nombre de "->" affichés par ligne
-  printf("%s",s);
-  for(int i=0;i<n;++i)
-    printf("%d->%d%s",i,P[i],(((i%k)<(k-1))&&(i<n-1))?"\t":"\n");
-}
-
-
-typedef struct {
-  cstring initialFmt, finalFmt;
-  int n;
-} print_array_data;
-
-void PrintArray(void * arg, int z, int const T[])
-/*
-  Utilisé comme fonction de rappel pour afficher le contenu de T de taille z.
-  Compte le nombre d'invocations dans le champ n.
-*/
-{
-  if (z <= 0) return;
-  print_array_data * data = arg;
-  printf(data->initialFmt, z);
-  for (int i = 0; i < z; ++i) {
-    printf(i == 0 ? "%d" : " %d", T[i]);
-  }
-  printf(data->finalFmt, z);
-  printf("\n");
-  ++data->n;
-}
-
-
-check_info CHECK = { .hash = H_PRIME };
+check_info CHECK = {};
 
 
 void Check(query* Q)
@@ -100,7 +62,7 @@ void Check(query* Q)
     printf("#component: %d%s\n",p->nc,(p->nc==1)?" (connected)":"");
     printf("#cut-vertex: %d%s\n",p->na,
            ((p->nc==1)&&(p->na==0)&&(Q->G->n>2))?" (biconnected)":"");
-    if(p->nc>1) PrintDistribution(p->C,Q->G->n,-2,"- composant");
+    if(p->nc>1) PrintDistribution(p->C,Q->G->n,-2,"- component");
 
     if(CHECK.mode==CHECK_DFS){
       printf("root:");
@@ -531,7 +493,5 @@ void Check(query* Q)
   free(CHECK.param.d);
   free_graph(CHECK.param.G);
 
-  CHECK = (check_info){ // réinitialise les paramètres pour une éventuelle prochaine sollicitation
-    .hash = H_PRIME,
-  };
+  CHECK = (check_info){}; // réinitialise les paramètres pour une éventuelle prochaine sollicitation
 }

@@ -20,6 +20,15 @@ inline int iceil(int x, int y) { return x/y + (((x<0)!=(y>0))&&(x%y!=0)); }
 int IntPower(int nb, int exp);
 
 
+inline double StdDev(double s1, double s2, int n)
+/*
+  Donne l'écart type calculé à partir de la somme s1 et de la somme
+  s2 du carré de n valeurs. Si n<=0, alors on retourne NaN. On
+  utilise la formule écart_type(X) := √(Σ(X^2)-Σ(X)^2).
+*/
+{ return n>0? sqrt(s2/n - s1/n*s1/n) : nan(""); }
+
+
 inline double angle(double x, double y)
 /*
   Renvoie l'angle de [0,2𝜋[ en radians du point de coordonnées

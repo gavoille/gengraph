@@ -1,0 +1,53 @@
+#include "common.h"
+
+
+#define PLURAL(n) ((n) >= 2 ? "s" : "")
+
+/*
+  Affiche un format utilisant _i dans [0 ; n[. On affiche les K1
+  premières valeurs et les K2 dernières valeurs. La complexité est
+  O(min(n, K1+K2)).
+
+  Ex : SHOW_SEQ(10, 3, 2, "%d", _i * _i) affichera "[ 0 1 2 ... 64 81 ]".
+*/
+#define SHOW_SEQ(n, K1, K2, ...)             \
+  do {                                       \
+    int _n = n, _K1 = K1, _K2 = K2;          \
+    printf("[");                             \
+    for (int _i = 0; _i < _n; ++_i) {        \
+      if (_i == _K1 && _n > _K1 + _K2 + 1) { \
+        printf(" ...");                      \
+        _i = _n - _K2;                       \
+      }                                      \
+      printf(" " __VA_ARGS__);               \
+    }                                        \
+    printf(" ]\n");                          \
+  } while (false)
+
+
+void PrintMorphism(cstring s, int const *P, int n);
+
+
+typedef struct {
+  cstring initialFmt, finalFmt;
+  int n;
+} print_array_data;
+
+void PrintArray(void * arg, int z, int const T[]);
+
+
+void MinMaxMoy(int n, void const *data,
+  int (*get)(int i, void const *data), bool (*test)(int i, void const *data), char const *str);
+
+int MMM_UniqueInt(int i, void const *data);
+int MMM_Int(int i, void const *data);
+bool MMM_IntNotZero(int i, void const *data);
+
+
+int *FreqMinMax(int *k2, int const T[], int n, cstring str);
+
+
+#define LEN_DISTRIB 60 // longueur max pour l'affichage des distributions
+#define DISTRIB_RULING(x) Ruling("▪",min((int)(LEN_DISTRIB*x),(int)LEN_DISTRIB-5))
+
+void PrintDistribution(int const Z[], int n, int r, cstring message);

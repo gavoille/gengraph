@@ -161,13 +161,15 @@ int VertexAssocAux(query * Q)
 
 void TransferPropertiesToSubQ(query * Q, query * subQ)
 /*
-  Transfère à une sous-requête certaines propriétés, appliquant un
-  standard.
+  Transfère à une sous-requête certaines propriétés, définissant un
+  certain standard.
 */
 {
-  subQ->genMode = Q->genMode;
-  subQ->loop = Q->loop;
-  subQ->directed = Q->directed;
+  if (!subQ->initialized) {
+    subQ->genMode = Q->genMode;
+    subQ->loop = Q->loop;
+    subQ->directed = Q->directed;
+  }
 }
 
 int opaux(query * Q)

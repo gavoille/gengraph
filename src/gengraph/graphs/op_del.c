@@ -206,7 +206,9 @@ int op_permute(query * Q)
     TransferPropertiesToSubQ(Q, subQ);
     QueryInit(subQ);
     TransferPropertiesToSubQ(Q, permQ);
-    permQ->directed = true;
+    if (!permQ->initialized) {
+      permQ->directed = true;
+    }
     adjacency_t random_permutation;
     if (permQ->adj == random_permutation && permQ->param.i[0] < 0) {
       permQ->param.i[0] = subQ->n; // pour faire fonctionner -op shuffle

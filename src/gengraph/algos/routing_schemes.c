@@ -2,8 +2,9 @@
 #include "../util/misc.h"
 #include "../util/math.h"
 #include "../util/sort.h"
+#include "../query.h"
 #include "algos.h"
-#include <gengraph-cli/check.h>
+#include <gengraph-cli/check_print.h>
 #include <gengraph-cli/util.h>
 
 #include <locale.h>
@@ -12,33 +13,47 @@
 #define FAIL_ROUTING -1000000 // constante suffisamment <0 pour provoquer un échec de routage
 
 
-#define PLURAL(n) ((n) >= 2 ? "s" : "")
+/* Fonctions à passer en argument à MinMaxMoy */
+static int MMM_TableSize(int i, void const *data)
+{
+  table *const *T=data;
+  return T[i]->n;
+}
 
-/*
-  Affiche un format utilisant _i dans [0 ; n[. On affiche les K1 premières valeurs
-  et les K2 dernières valeurs. La complexité est O(min(n, K1+K2)).
+static int MMM_TableSizeMinusOne(int i, void const *data)
+{
+  table *const *T=data;
+  return T[i]->n-1;
+}
 
-  Ex : SHOW_SEQ(10, 3, 2, "%d", _i * _i) affichera "[ 0 1 2 ... 64 81 ]".
-*/
-#define SHOW_SEQ(n, K1, K2, ...)             \
-  do {                                       \
-    int _n = n, _K1 = K1, _K2 = K2;          \
-    printf("[");                             \
-    for (int _i = 0; _i < _n; ++_i) {        \
-      if (_i == _K1 && _n > _K1 + _K2 + 1) { \
-        printf(" ...");                      \
-        _i = _n - _K2;                       \
-      }                                      \
-      printf(" " __VA_ARGS__);               \
-    }                                        \
-    printf(" ]\n");                          \
-  } while (false)
+static bool MMM_TableNotNull(int i, void const *data)
+{
+  table *const *T=data;
+  return T[i]!=NULL;
+}
+
+typedef struct { int const *C; table *const * T; } MMM_indirect_tables;
+
+static int MMM_IndirectTableSize(int i, void const *data)
+{
+  MMM_indirect_tables const *T=data;
+  return T->T[T->C[i]]->n;
+}
+
+static bool MMM_IndirectTableNotNull(int i, void const *data)
+{
+  MMM_indirect_tables const *T=data;
+  return T->T[T->C[i]]!=NULL;
+}
+
+#define MINMAXMOY_INDIRECT(n, C, T, str) \
+  MinMaxMoy(n, &(MMM_indirect_tables){C,T}, MMM_IndirectTableSize, MMM_IndirectTableNotNull, str)
 
 
-routing_scenario SCENARIO;
+routing_scenario RS_SCENARIO;
 
 
-void RS_Start(cstring nom, cstring type, graph *G, query const *Q)
+void RS_Start(cstring name, cstring type, graph *G, query const *Q)
 /*
   Partie commune à tous les schémas de routage.
   - nom: est le nom du schéma
@@ -48,7 +63,7 @@ void RS_Start(cstring nom, cstring type, graph *G, query const *Q)
 {
   printf("\nROUTING SCHEME\n");
   Bar();
-  printf("- name: %s\n",nom);
+  printf("- name: %s\n",name);
   printf("- type: %s\n",type);
   printf("- command: %s\n",GetInvocationCmd().s);
   printf("- date: %s\n",CurDateTimeStr());
@@ -72,9 +87,9 @@ void RS_Start(cstring nom, cstring type, graph *G, query const *Q)
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "n pairs", [SC_PAIR] = "pair",
         [SC_EDGES] = "edges", [SC_ONE] = "one-to-all", [SC_UV] = "u->v",
       };
-  printf("- hash: %s\n- scenario: ", TAKE_IF_PRESENT(hashNames, CHECK.hash, "?"));
-  if(SCENARIO.mode==SC_UNTIL) printf("until stretch ≥ %g\n", SCENARIO.stretch);
-  else printf("%s\n", TAKE_IF_PRESENT(scenarioNames, SCENARIO.mode, "?"));
+  printf("- hash: %s\n- scenario: ", TAKE_IF_PRESENT(hashNames, RS_SCENARIO.hash, "?"));
+  if(RS_SCENARIO.mode==SC_UNTIL) printf("until stretch ≥ %lg\n", RS_SCENARIO.stretch);
+  else printf("%s\n", TAKE_IF_PRESENT(scenarioNames, RS_SCENARIO.mode, "?"));
 }
 
 
@@ -265,164 +280,6 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X)
 }
 
 
-static inline double StdDev(double s1, double s2, int n)
-/*
-  Donne l'écart type calculé à partir de la somme s1 et de la somme
-  s2 du carré de n valeurs. Si n<=0, alors on retourne NaN. On
-  utilise la formule écart_type(X) := √(Σ(X^2)-Σ(X)^2).
-*/
-{ return n>0? sqrt(s2/n - s1/n*s1/n) : nan(""); }
-
-/* Affiche le min/max, la moyenne et l'écart type d'un tableau
-   d'entiers vérifiant une certaine condition. Si la condition n'est
-   jamais vérifiée (moyenne sur aucun terme), alors les min/max et la
-   moyenne sont évalués à 0, et on ajoute le texte "(undefined)". Le
-   term et la condition peuvent dépendre d'un indice _i. Si str
-   commence par "- ", alors les tirets "- " ne sont pas affichés (pour
-   être cohérent avec PrintDistribution()).
-
-   Ex:  MINMAXMOY(T[_i],n,T[_i]>0,"size of T");
-
-   Calcule la moyenne des termes T[_i] tq T[_i]>0 pour i=0..n-1, le
-   texte sert pour l'affichage.
-*/
-#define MINMAXMOY(term,n,condition,str)                                \
-  do{                                                                  \
-    int _i,_m0,_m1,_cpt,_t;                                            \
-    long _sum=0,_sum2=0;                                               \
-    cstring _str=str,_r="- ";                                          \
-    for(_i=_cpt=0;_i<(n);_i++)                                         \
-      if(condition){                                                   \
-        _t=term; _sum += _t; _sum2 += _t*_t;                           \
-        if(_cpt) _m0=min(_m0,_t), _m1=max(_m1,_t);                     \
-        else _m0=_m1=_t;                                               \
-        _cpt++;                                                        \
-      }                                                                \
-    if(_cpt==0) _m0=_m1=0;                                             \
-    double _avg=_cpt?(double)_sum/_cpt:0;                              \
-    if(has_prefix(_str,_r)) _str+=2, _r="";                             \
-    printf("%sminimum %s: %d%s\n",_r,_str,_m0,_cpt?"":" (undefined)"); \
-    printf("%smaximum %s: %d%s\n",_r,_str,_m1,_cpt?"":" (undefined)"); \
-    printf("%saverage %s: %.2lf",_r,_str,_avg);                        \
-    if(_cpt) printf(" ± %.2lf (%ld/%d)\n",StdDev(_sum,_sum2,_cpt),_sum,_cpt); \
-    else printf(" (undefined)\n");                                     \
-  }while(false)
-
-
-static int* FreqMinMax(int *k2, int const T[], int n, cstring str)
-/* Calcule puis affiche la fréquence, le min et le max d'un tableau
-   d'entiers.
-
-   Ex: F=FreqMinMax(&k,T,n,"size of T");
-
-   calcule dans F la fréquence des éléments du tableau T à n éléments,
-   les valeurs de T étant des entiers de [0,k[. Le texte sert pour
-   l'affichage. S'il commence par "- ", alors le tiret "- " n'est pas
-   affiché (pour être cohérent avec MINMAXMOY() et
-   PrintDistribution()).
-*/
-{
-  int *F=SortInt(T,NULL,n,0,k2,SORT_FREQv);
-  int k=*k2,u,v,i=0;
-  cstring r="- ";
-  for(u=v=F[i];i<k;++i) u=min(u,F[i]), v=max(v,F[i]);
-  if(has_prefix(str,r)) str+=2, r="";
-  printf("%sbalance ratio of the frequency %s: %.0lf%% (ceil{n/k}=%d max=%d min=%d)\n",
-    r,str,100.*u/(double)v,iceil(n,k),v,u);
-  return F;
-}
-
-
-#define STR_DISTRIB "▪" // caractère pour affichage des distributions
-#define LEN_DISTRIB 60. // longueur max pour l'affichage des distributions
-#define RULING(x) Ruling(STR_DISTRIB,min((int)(LEN_DISTRIB*x),(int)LEN_DISTRIB-5))
-
-
-void PrintDistribution(int const Z[], int n, int r, cstring message)
-/*
-  Affiche la distribution des valeurs entières contenues dans le
-  tableau Z (de taille n>0) selon r>0 intervalles et avec le message
-  m. Les intervalles consécutifs nuls sont regroupés. Donc le nombre
-  d'intervalles affichés peut être < r. Si r<0, alors on affiche
-  toutes les valeurs (de fréquence non nulle) plutôt que des
-  intervalles. En plus de la distribution, on affiche la valeur min,
-  max et la moyenne avec l'écart type, sauf si r=-2. Si message
-  commence par "- " alors le tiret n'est pas affiché.
-
-  Exemple avec r=10 et m="routing table size":
-
-  - routing table size distribution: 10 ranges
-    [339,381[   01% ▪ [× 168]
-    [381,423[   08% ▪▪▪▪ [× 698]
-    [423,465[   15% ▪▪▪▪▪▪▪▪▪ [× 1282]
-    [465,507[   57% ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪ [× 4848]
-    [507,549[   11% ▪▪▪▪▪▪ [× 975]
-    [549,591[   02% ▪ [× 230]
-    [591,633[   02% ▪ [× 182]
-    [633,675[   00%  [× 18]
-    [675,717[   00%  [× 4]
-    [717,752[   00%  [× 1]
-  - minimum routing table size: 339
-  - maximum routing table size: 751
-  - average routing table size: 481.48 ± 13.84 (4047360/8406)
-*/
-{
-  if((n<=0)||(Z==NULL)){ printf("- empty distribution\n"); return; }
-  int i,j,k,m0,m1; // calcule m0=min_i{Z[i]} et m1=max_i{Z[i]}
-  int const b0=(r==-2);
-  int const b1=(r<0);
-  if(b1) r=n;
-
-  m0=m1=Z[0];
-  for(i=1;i<n;++i) m0=min(m0,Z[i]),m1=max(m1,Z[i]);
-  int d=(++m1)-m0; // d=|[m0,m1[| = plage des valeurs de Z, d>=1
-  r=min(r,d); // r=nombre d'intervalles maximum, ne peut dépasser d
-  d=iceil(d,r); /* d=ceil(d/r)=taille des intervalles sauf le dernier
-                   qui est plus court. NB: d>=1 car d>=r>=1 */
-
-  /* calcule la distribution F de Z */
-
-  NALLOC0(int,F,r); // initialise F
-  for(i=0;i<n;++i) F[(Z[i]-m0)/d]++; // compte les valeurs de chaque intervalle
-  for(i=k=0;i<r;k++,i=j){ // k=nombre d'intervalles (ou valeurs) qui vont être affichés
-    j=i+1;
-    if(F[i]==0){
-      while((j<r)&&(F[j]==0)) j++; // j=prochain intervalle
-      if(j==r) break;
-    }
-  }
-  int b3=2;
-  cstring tiret="- ";
-  if(strncmp(message,tiret,2)) b3=0; else tiret=""; // *tiret=0 -> Bus error: 10
-  printf("%s%s distribution: %d %s%s\n",
-         tiret,message+b3,k,b1?"value":"range",PLURAL(k));
-
-  /* affichage des intervalles (ou valeurs) de F, éventuellement en
-     fusionnant les intervalles vides consécutifs */
-
-  double x;
-  for(i=0;i<r;){
-    j=i+1;
-    if(F[i]==0){
-      while((j<r)&&(F[j]==0)) j++; // j=prochain intervalle
-      if(j==r) break;
-    }
-    x=(double)F[i]/(double)n;
-    if(b1){ if(F[i]) printf("%8d: ",m0+i*d); else printf("%6c... ",' '); }
-    else printf("  [%d,%d[ \t",m0+i*d,min(m0+j*d,m1));
-    printf("%02i%% ",(int)(100*x));
-    RULING(x);
-    printf(" [× %d]\n",F[i]);
-    i=j; // ici j>=i+1
-  }
-  free(F); // ne sert plus à rien
-  if(b0) return;
-
-  // affichage min/max/moy écart type pour Z
-  MINMAXMOY(Z[_i],n,1,message);
-}
-
-
 /*
   Calcul rapide d'un hash sur 32-bits, d'après Bob Jenkins (2006),
   disponible ici: http://burtleburtle.net/bob/c/lookup3.c
@@ -548,9 +405,9 @@ int hash_shuffle(int u, int n)
 int *MakeHash(int *H, int n, int k, int M)
 /*
   Calcule un hash h:[0,n[->[0,k[ avec k<=n selon la méthode M (voir la
-  variable CHECK.hash). Remplit et renvoie le tableau H de taille n (ou bien
-  un nouveau tableau alloué si H=NULL). Si M n'est pas une valeur
-  reconnue, on fait comme si M=H_MOD. On renvoie NULL si n<=0. En
+  variable RS_SCENARIO.hash). Remplit et renvoie le tableau H de taille n
+  (ou bien un nouveau tableau alloué si H=NULL). Si M n'est pas une
+  valeur reconnue, on fait comme si M=H_MOD. On renvoie NULL si n<=0. En
   général, il faut éviter de faire un modulo (%) qui est jusqu'à 200
   fois plus lent qu'une addition entière.
 
@@ -600,10 +457,10 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   k>0. On renvoie les tables calculées. Le stretch est toujours <=
   5. Cependant lorsque k=1 le stretch devient <= 3.
 
-  Si bit-0 de CHECK.variant=1, alors les tables B sont vides.
-  Si bit-1 de CHECK.variant=1, alors les tables W sont vides.
-  Si bit-2 de CHECK.variant=1, alors les tables B des voisins du cluster sont vides.
-  Si bit-3 de CHECK.variant=1, alors les tables B des voisins du cluster n'ont pas de sommets du cluster.
+  Si bit-0 de RS_SCENARIO.variant=1, alors les tables B sont vides.
+  Si bit-1 de RS_SCENARIO.variant=1, alors les tables W sont vides.
+  Si bit-2 de RS_SCENARIO.variant=1, alors les tables B des voisins du cluster sont vides.
+  Si bit-3 de RS_SCENARIO.variant=1, alors les tables B des voisins du cluster n'ont pas de sommets du cluster.
 */
 {
   int const n=G->n;
@@ -622,7 +479,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   for(u=v=center=0;u<n;u++)
     if(G->d[u]>v) v=G->d[center=u];
 
-  if((CHECK.variant&2)&&(k<v+1)) FatalError(GGERR_INVALID_PARAMETER); // paramètres incohérents
+  if((RS_SCENARIO.variant&2)&&(k<v+1)) FatalError(GGERR_INVALID_PARAMETER); // paramètres incohérents
   k=min(k,v+1); // k=taille effective du cluster=#colors
   printf("- cluster size: %d",k);
   printf(" (ceil{√n}=%d)\n",(int)ceil(sqrt(n)));
@@ -724,7 +581,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   // construit le hash H[u]=0..k-1 de chaque sommet u=0..n-1
   // le sommet C[i] est en charge des sommets de hash i=0..k-1
 
-  MakeHash(H,n,k,CHECK.hash);
+  MakeHash(H,n,k,RS_SCENARIO.hash);
   F=FreqMinMax(&k,H,n,"the hash");
   DEBUG(PRINTT(H,n);PRINTT(F,k););
   printf("- time to compute stats and hash: %s\n",TopChrono(1));
@@ -769,7 +626,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
        plutôt et éviter de futurs problèmes. Dans la variante "boules
        vides" on ne touche pas à l'arbre. */
 
-    if(CHECK.variant&1){ // variante "boules vides"
+    if(RS_SCENARIO.variant&1){ // variante "boules vides"
       if(X0->P[u]==-2) continue; // on ne fait rien si u est dans C
       B[u]=new_table(0); // on crée une table B[u] vide, NB: B[u]->n=0
       B[u]->vpd=X0->P[u]; // voisin par défaut est le père de u
@@ -821,11 +678,11 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
 
     if(r==0){ // si u voisin de C, alors B[u] contient certains voisins de u mais pas u
       B[u]->vpd=v; // v=voisin de u dans C
-      if(CHECK.variant&4){ // alors B[u] = boule vide (sans u)
+      if(RS_SCENARIO.variant&4){ // alors B[u] = boule vide (sans u)
         B[u]->n=B[u]->radius=0; // NB: B[u]->node et B[u]->dist sont à NULL par new_table(0)
         continue;
       }
-      if(CHECK.variant&8){ // alors B[u] = voisins de u pas dans C
+      if(RS_SCENARIO.variant&8){ // alors B[u] = voisins de u pas dans C
         ALLOC(B[u]->node,G->d[u]); // taille deg(u) pour avoir suffisamment de place
         B[u]->n=0; // sert d'indice pour B[u]->node
         for(i=0;i<G->d[u];++i){
@@ -861,7 +718,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   printf("- maximum non-cluster ball size: %d\n",bmax);
   printf("- average non-cluster ball size: %.2lf (%d/%d)\n",
          (double)bsum/(double)n,bsum,n);
-  MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
+  MinMaxMoy(n,B,MMM_TableSize,MMM_TableNotNull,"table B size");
 
   /*************************/
   /* optimise les tables B */
@@ -907,7 +764,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
     }
   }
   printf("- time to clean tables B: %s\n",TopChrono(1));
-  MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
+  MinMaxMoy(n,B,MMM_TableSize,MMM_TableNotNull,"table B size");
 
   DEBUG(for(u=0;u<n;u++)
           if(B[u]){
@@ -1080,7 +937,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
     par défaut. NB: Le nom du sommet de couleur i est C[i]. On ne se
     sert pas de W[u]->dist. Si W[u] est vide, alors on ne la supprime
     pas de façon à avoir le port par défaut. Dans le cas bit-1 de
-    CHECK.variant=1, toutes les tables sont vides (routage dans l'étoile
+    RS_SCENARIO.variant=1, toutes les tables sont vides (routage dans l'étoile
     sans table pour le center et les feuilles).
   */
 
@@ -1090,7 +947,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
     W[u]=new_table(0); // table W pour u, NB: W[u]->n=0
     ALLOC(W[u]->node,k-1); // au plus k-1 voisins
     W[u]->vpd=center; // voisin par défaut = center
-    if(CHECK.variant&2) continue; // toutes les tables W seront vides
+    if(RS_SCENARIO.variant&2) continue; // toutes les tables W seront vides
     for(j=0;j<G->d[u];j++){ // pour chaque voisin de u
       v=G->L[u][j]; // v=j-ème voisin de u
       if(B[v]||(v==center)) continue; // on veut v dans C et v<>center
@@ -1131,10 +988,10 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   }
 
   // affiche taille min/max et moyenne/écart type des différentes tables
-  MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
-  MINMAXMOY(S[C[_i]]->n,k,S[C[_i]],"table S size");
-  MINMAXMOY(R[C[_i]]->n,k,R[C[_i]],"table R size");
-  MINMAXMOY(W[C[_i]]->n,k,W[C[_i]],"table W size");
+  MinMaxMoy(n,B,MMM_TableSize,MMM_TableNotNull,"table B size");
+  MINMAXMOY_INDIRECT(k,C,S,"table S size");
+  MINMAXMOY_INDIRECT(k,C,R,"table R size");
+  MINMAXMOY_INDIRECT(k,C,W,"table W size");
 
   // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
@@ -1164,7 +1021,7 @@ int rs_cluster_length(int u, int v, void *tables)
   n'a pu être déterminée. Dans X on a toutes les tables nécessaire au
   schéma, notamment les tables B,S,R,W. Si u<0 alors on teste la
   validité des tables (et on renvoie une valeur non-nulle en cas
-  d'erreur). L'algorithme dépend du bit-1 de CHECK.variant.
+  d'erreur). L'algorithme dépend du bit-1 de RS_SCENARIO.variant.
 
   Amélioration possible: Lorsque u a des voisins dans C, alors, plutôt
   que d'aller vers ->vdp, choisir un landmark de C parmi un ensemble
@@ -1234,13 +1091,13 @@ int rs_cluster_length(int u, int v, void *tables)
     i=GetIndexDicho(X->H[v],X->W[u]->node,X->W[u]->n);
     // si H[v] est dans W[u]: u -> C[H[v]] -> v
     // si H[v] pas dans W[u]: u -> center -> v
-    if((i>=0)||((CHECK.variant&2)&&(u==X->center))) u=X->C[X->H[v]];
+    if((i>=0)||((RS_SCENARIO.variant&2)&&(u==X->center))) u=X->C[X->H[v]];
     else u=X->W[u]->vpd;
     DEBUG(
           if(u==X->C[X->H[v]])
-            printf("%s: u -> C[H[v]]=%d\n",(CHECK.variant&2)?"sans tables W":"H[v] in W[u]",u);
+            printf("%s: u -> C[H[v]]=%d\n",(RS_SCENARIO.variant&2)?"sans tables W":"H[v] in W[u]",u);
           else
-            printf("%s: u -> W[u]->vpd=%d\n",(CHECK.variant&2)?"sans tables W":"H[v] not in W[u]",u);
+            printf("%s: u -> W[u]->vpd=%d\n",(RS_SCENARIO.variant&2)?"sans tables W":"H[v] not in W[u]",u);
           );
     return 1 + rs_cluster_length(u,v,X);
   }
@@ -1256,9 +1113,9 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
   Calcule pour le graphe G le routing scheme DCR ou AGMNT de paramètre
   k>0 correspondant au nombre de couleurs. On renvoie les tables ainsi
   calculées. Le stretch est toujours <= 5 (DCR) ou <=3 pour AGMNT. La
-  distinction entre DCR et AGMNT se fait par le bit-2 de CHECK.variant. Les
+  distinction entre DCR et AGMNT se fait par le bit-2 de RS_SCENARIO.variant. Les
   champs ->CONT et ->F qui sont également NULL pour DCR. Le bit-0 de
-  CHECK.variant est réservé au choix des landmarks de plus haut degré,
+  RS_SCENARIO.variant est réservé au choix des landmarks de plus haut degré,
   variante valable aussi bien pour DCR que pour AGMNT.
 
   Si une couleur n'existe pas, alors cela marche quand même: les
@@ -1312,7 +1169,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
 */
 {
   int const n=G->n;
-  int const agmnt=CHECK.variant&4; // agmnt vrai ssi c'est le schéma AGMNT, sinon c'est DCR
+  int const agmnt=RS_SCENARIO.variant&4; // agmnt vrai ssi c'est le schéma AGMNT, sinon c'est DCR
   int u,v,w,i,j,t,c,nc,nl;
 
   printf("\n%s\n",agmnt? "AGMNT" : "DCR");
@@ -1331,11 +1188,11 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
   // C[u]=0..k-1, couleur du sommet u
   // u est landmark ssi C[u]=0
 
-  DEBUG(PRINT(CHECK.hash););
-  int *H=MakeHash(NULL,n,k,CHECK.hash);
+  DEBUG(PRINT(RS_SCENARIO.hash););
+  int *H=MakeHash(NULL,n,k,RS_SCENARIO.hash);
   NALLOC(int,C,n);
 
-  if((CHECK.variant&1)&&(k>1)){
+  if((RS_SCENARIO.variant&1)&&(k>1)){
     // variante où les landmarks sont les sommets de plus haut
     // degré. On va les colorier 0 puis colorier les autres sommets
     // avec une couleur de 1 à k-1. NB: il faut au moins 2 couleurs, k>1.
@@ -1825,11 +1682,11 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
   }
 
   // affiche taille min/max et moyenne/écart type des différentes tables
-  MINMAXMOY(B[_i]->n-1,n,1,"table B size"); // on retire u de B[u] pour le routage
-  if(agmnt) MINMAXMOY(K[_i],n,1,"inverse table B size");
-  MINMAXMOY(Z1[_i],n,1,"landmark table size");
-  MINMAXMOY(k-1,n,1,"table W size");
-  MINMAXMOY(Z2[_i],n,1,"own color/hash table size");
+  MinMaxMoy(n,B,MMM_TableSizeMinusOne,NULL,"table B size"); // on retire u de B[u] pour le routage
+  if(agmnt) MinMaxMoy(n,K,MMM_Int,NULL,"inverse table B size");
+  MinMaxMoy(n,Z1,MMM_Int,NULL,"landmark table size");
+  MinMaxMoy(n,&(int){k-1},MMM_UniqueInt,NULL,"table W size");
+  MinMaxMoy(n,Z2,MMM_Int,NULL,"own color/hash table size");
 
   // pointeurs qui ne servent plus à rien
   free(Z1);
@@ -2083,7 +1940,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   paramètre t attendu (power-law exponent) est celui du graphe G
   fournit. Les performances de ce schéma sont meilleures si le
   paramètre t est le bon, mais marche quel que soit t>1.5. Les valeurs
-  de t et de CHECK.variant permettent de calculer le nombre de landmarks.
+  de t et de RS_SCENARIO.variant permettent de calculer le nombre de landmarks.
   L'ensemble des landmarks est aussi nommé "core" du graphe par Chung
   & Lu.
 
@@ -2113,20 +1970,20 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   // C[i]=liste des landmarks, i=0..core_size-1
 
   // calcule D = liste triée (ordre croissant) des degrés des sommets
-  // ou permutation aléatoire des sommets (si CHECK.variant=2)
+  // ou permutation aléatoire des sommets (si RS_SCENARIO.variant=2)
   int *D;
-  if(CHECK.variant<2) D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi);
-  if(CHECK.variant==2){ // permutation aléatoire
+  if(RS_SCENARIO.variant<2) D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi);
+  if(RS_SCENARIO.variant==2){ // permutation aléatoire
     ALLOCZ(D,n,_i);
     Permute(D,n);
   }
 
-  // calcule core_size, dépend de CHECK.variant et de t
-  if((CHECK.variant==0)&&(t>1.5)){
+  // calcule core_size, dépend de RS_SCENARIO.variant et de t
+  if((RS_SCENARIO.variant==0)&&(t>1.5)){
     gamma=(double)(t-2.0)/(double)(2.0*t-3.0);
     core_size=ceil(pow(n,gamma));
   }
-  if((CHECK.variant==1)&&(t>1.5)){
+  if((RS_SCENARIO.variant==1)&&(t>1.5)){
     // C = { u : deg(u)>(n^gamma')/4 }, gamma'=(1-gamma)/(t-1)=1/(2t-3)
     gamma=1.0/(double)(2.0*t-3.0);
     u=ceil(pow(n,gamma));
@@ -2135,7 +1992,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
     while((i>=0)&&(G->d[D[i--]]>u));
     core_size=i/4;
   }
-  if((CHECK.variant==2)&&(t>0)) core_size=(int)t;
+  if((RS_SCENARIO.variant==2)&&(t>0)) core_size=(int)t;
   if(t<0) core_size=(int)(-t);
   if(t==0) core_size=ceil(sqrt(n));
 
@@ -2151,8 +2008,8 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   SHOW_SEQ(core_size,10,2,"%d",G->d[D[n-_i-1]]);
   free(D); // ne sert plus à rien
   printf("- core size: %d",core_size);
-  if((CHECK.variant==0)&&(t>1.5)) printf(" (n^%g)",gamma);
-  if((CHECK.variant==1)&&(t>1.5)) printf(" (deg>n^%g)",gamma);
+  if((RS_SCENARIO.variant==0)&&(t>1.5)) printf(" (n^%g)",gamma);
+  if((RS_SCENARIO.variant==1)&&(t>1.5)) printf(" (deg>n^%g)",gamma);
   if(t==0) printf(" (sqrt(n))");
   printf("\n");
   printf("- sum of cluster's degrees: %d",u);
@@ -2229,8 +2086,8 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   }
 
   // affiche taille min/max et moyenne/écart type des différentes tables
-  MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
-  MINMAXMOY(L[_i]->n,n,L[_i],"table L size");
+  MinMaxMoy(n,B,MMM_TableSize,MMM_TableNotNull,"table B size");
+  MinMaxMoy(n,L,MMM_TableSize,MMM_TableNotNull,"table L size");
 
   // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
@@ -2685,7 +2542,7 @@ rs_hdlbr_tables *rs_hdlbr(graph const* G, int k)
   printf("- time to compute inverse ball sizes: %s\n",TopChrono(1));
 
   // H[u]=0..k-1, hash du sommet u
-  int *H=MakeHash(NULL,n,k,CHECK.hash);
+  int *H=MakeHash(NULL,n,k,RS_SCENARIO.hash);
 
   /*
     On ne construit pas la table couleur car elle n'est pas nécessaire
@@ -2716,10 +2573,10 @@ rs_hdlbr_tables *rs_hdlbr(graph const* G, int k)
   }
 
   // affiche taille min/max et moyenne/écart type des différentes tables
-  MINMAXMOY(B[_i]->n,n,B[_i],"table B size");
-  MINMAXMOY(D[_i],n,1,"inverse ball size");
-  MINMAXMOY(L[_i]->n,n,L[_i],"table L size");
-  MINMAXMOY(F[_i],k,F[_i],"table Color size");
+  MinMaxMoy(n,B,MMM_TableSize,MMM_TableNotNull,"table B size");
+  MinMaxMoy(n,D,MMM_Int,NULL,"inverse ball size");
+  MinMaxMoy(n,L,MMM_TableSize,MMM_TableNotNull,"table L size");
+  MinMaxMoy(k,F,MMM_Int,MMM_IntNotZero,"table Color size");
   free(D);
   free(F);
 
@@ -2845,7 +2702,7 @@ static long route_uv(graph const* G, int u, int v, int h, int hmax,
 /*
   Remplit la table de statistiques stat[][] et aussi de distance
   dist[][] des sommets testés avec h=longueur du routage de u à v
-  (dépend aussi de SCENARIO.dist). Dans le scenario SC_EDGES les
+  (dépend aussi de RS_SCENARIO.dist). Dans le scenario SC_EDGES les
   distances ne sont pas mise à jour (la distance étant toujours
   1). Renvoie une valeur <0 si une erreur est survenue ou bien la
   distance entre u et v sinon. Le tableau n'est pas remplit si une
@@ -2865,10 +2722,10 @@ static long route_uv(graph const* G, int u, int v, int h, int hmax,
   int j,k,l,t;
 
   // calcule k=dist(u,v)
-  if(SCENARIO.mode==SC_EDGES) k=1; // pas de bfs() dans ce cas
+  if(RS_SCENARIO.mode==SC_EDGES) k=1; // pas de bfs() dans ce cas
   else{ // est-ce que dist(u,v) est déjà connue ?
     if((dist[u]==NULL)&&(dist[v]==NULL)){
-      if(SCENARIO.dist){ // on calcule et stocke dist[u]
+      if(RS_SCENARIO.dist){ // on calcule et stocke dist[u]
         bfs(G,u,X);
         ALLOCZ(dist[u],G->n,X->D[_i]); // alloue dist[u] et y copie X->D[]
       }else{ // ici on ne stocke pas dist[u]
@@ -2908,7 +2765,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   Teste un scenario de routage pour le graphe G avec les tables de
   routage T et la fonction de longueur length(), puis affiche les
   distributions des longueurs de route, de distance et de stretch. Le
-  scenario est décrit par la variable globale SCENARIO. La matrice
+  scenario est décrit par la variable globale RS_SCENARIO. La matrice
   distp[][] est une matrice partielle de distances du graphe
   (éventuellement calculées lors de la construction de T), permettant
   d'accélérer les tests. En effet, pour calculer le stretch on doit
@@ -2941,7 +2798,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   done
 */
 {
-  if(SCENARIO.mode==SC_NONE) return 0;
+  if(RS_SCENARIO.mode==SC_NONE) return 0;
 
   TopChrono(1);
   cstring oldLocale=setlocale(LC_NUMERIC, "");
@@ -2976,7 +2833,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   NALLOCZ(int,M,n,-1); // par défaut M[k]<0
   if(hmax<0) hmax=n<<1;
 
-  switch(SCENARIO.mode){
+  switch(RS_SCENARIO.mode){
 
   case SC_ALL:
     p=(long)n*(long)(n-1); // cast "(long)" important
@@ -2991,7 +2848,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   case SC_UNTIL:
     p=s=(long)n*(long)(n-1); // cast "(long)" important
     if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(GGERR_ARITHMETIC_OVERFLOW); // dépassement arithmétique, p est trop grand
-    printf("- all pairs until stretch ≥ %g ...",SCENARIO.stretch);
+    printf("- all pairs until stretch ≥ %g ...",RS_SCENARIO.stretch);
     fflush(stdout);
     t=randomu(n);
     for(i=0;i<n;++i)
@@ -3001,7 +2858,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
         h=length(u,v,T);
         k=route_uv(G,u,v,h,hmax,dist,stat,L,M,X); // k=dist(u,v)
         if(k<0){ err++; continue; }
-        if(h>=(k*SCENARIO.stretch)){ // stop: stretch max atteint
+        if(h>=(k*RS_SCENARIO.stretch)){ // stop: stretch max atteint
           s=(long)i*(long)(n-1)+(long)(j+(j<i)); // s=#paires testées
           i=j=n; // pour arrêter les deux boucles. NB: après i>n
         }
@@ -3010,8 +2867,8 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   case SC_PAIR:
   case SC_NPAIRS:
-    x=(SCENARIO.mode==SC_NPAIRS);
-    p=x?n:SCENARIO.u;
+    x=(RS_SCENARIO.mode==SC_NPAIRS);
+    p=x?n:RS_SCENARIO.u;
     printf("- %srandom pairs: %'ld pair%s ...",x?"n ":"",p,PLURAL(p));
     fflush(stdout);
     for(i=0;i<p;++i){
@@ -3036,7 +2893,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     break;
 
   case SC_ONE:
-    u=SCENARIO.u;
+    u=RS_SCENARIO.u;
     if(u>=n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     p=n-1;
     if(u<0) u=randomu(n);
@@ -3047,8 +2904,8 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     break;
 
   case SC_UV:
-    u=SCENARIO.u;
-    v=SCENARIO.v;
+    u=RS_SCENARIO.u;
+    v=RS_SCENARIO.v;
     if((u>=n)||(v>=n)) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     if(u<0) u=randomu(n);
     if(v<0) v=randomu(n);
@@ -3061,8 +2918,8 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     FatalError(GGERR_INVALID_FUNCTION_CODE, "routing_test()");
   }
 
-  printf(" %s (%s)\n",((SCENARIO.mode==SC_UNTIL)&&(i==n))?"not found":"Ok",TopChrono(1));
-  if(SCENARIO.mode==SC_UNTIL){
+  printf(" %s (%s)\n",((RS_SCENARIO.mode==SC_UNTIL)&&(i==n))?"not found":"Ok",TopChrono(1));
+  if(RS_SCENARIO.mode==SC_UNTIL){
     printf("- #tested routings: %'ld",s);
     if(s==p) printf(" (all the pairs)");
     printf("\n");
@@ -3129,7 +2986,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     if(F[i]==0L) continue;
     x=(double)F[i]/(double)p;
     printf("    %d \t%02i%% ",i,(int)(100.0*x));
-    RULING(x);
+    DISTRIB_RULING(x);
     printf(" [× %ld]\n",F[i]);
   }
   printf("- average route length: %.02lf ± %.02lf (%ld/%ld)\n",s/(double)p,StdDev(s,s2,p),s,p);
@@ -3151,7 +3008,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     if(F[i]==0) continue;
     x=F[i]/(double)p;
     printf("    %d \t%02i%% ",i,(int)(100.0*x));
-    RULING(x);
+    DISTRIB_RULING(x);
     printf(" [× %ld]\n",F[i]);
   }
   printf("- average distance: %.02lf ± %.02lf (%ld/%ld)\n",s/(double)p,StdDev(s,s2,p),s,p);
@@ -3199,7 +3056,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     x=(double)(P[i].z)/(double)p;
     printf("  %0.3lf (%d/%d)",1.0+(double)P[i].x/(double)P[i].y,P[i].x+P[i].y,P[i].y);
     printf("\t%02i%% ",(int)(100.0*x));
-    RULING(x);
+    DISTRIB_RULING(x);
     printf(" [× %ld]\n",P[i].z);
   }
   free(P);

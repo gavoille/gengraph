@@ -32,7 +32,7 @@ struct query {
 
   // informations de gestion
   bool isGroup; // vrai si adj n'est pas une fonction d'adjacence mais génère un groupe de graphes
-  bool isInitialized; // devient vrai après que QueryInit a été appelée
+  bool initialized; // devient vrai après que QueryInit a été appelée
   int id; // l'identifiant (-id), négatif si aucun
   int refs; // le nombre de fois que la requête est référencée (voir free_query)
 

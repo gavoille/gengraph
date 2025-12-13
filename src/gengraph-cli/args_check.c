@@ -18,50 +18,53 @@ typedef struct {
 
 static void ParseRoutingArgs(void)
 /*
-  Met en place les données d'une option -check routing à partir des arguments
-  de la ligne de commande. ARGS.argi doit être sur "routing" quand cette fonction
-  est appelée.
+  Met en place les données d'une option -check routing à partir des
+  arguments de la ligne de commande. ARGS.argi doit être sur "routing"
+  quand cette fonction est appelée.
 */
 {
+  RS_SCENARIO.variant = CHECK.variant;
+  RS_SCENARIO.hash = H_PRIME;
+
   NextArg("schéma");
 
   if (strcmp(ARGS.cur, "hash") == 0) {
-    CHECK.hash = index_of_str(NextArg("h"),
+    RS_SCENARIO.hash = index_of_str(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
-    if (CHECK.hash < 0) {
+    if (RS_SCENARIO.hash < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", ARGS.cur);
     }
     NextArg("schéma");
   }
 
-  SCENARIO.mode = SC_NONE; // par défaut aucun scénario
-  SCENARIO.dist = 1; // par défaut on stocke les distances
+  RS_SCENARIO.mode = SC_NONE; // par défaut aucun scénario
+  RS_SCENARIO.dist = 1; // par défaut on stocke les distances
   if (strcmp(ARGS.cur, "scenario") == 0) {
     NextArg("s");
     if (strcmp(ARGS.cur, "nomem") == 0) {
-      SCENARIO.dist = 0;
+      RS_SCENARIO.dist = 0;
       NextArg("s");
     }
-    SCENARIO.mode = index_of_str(ARGS.cur, {
+    RS_SCENARIO.mode = index_of_str(ARGS.cur, {
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
         [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
       });
-    if (SCENARIO.mode < 0) {
+    if (RS_SCENARIO.mode < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing scenario", ARGS.cur);
     }
-    switch (SCENARIO.mode) {
+    switch (RS_SCENARIO.mode) {
     case SC_ONE:
-      NextArg("u", "%d", &SCENARIO.u);
+      NextArg("u", "%d", &RS_SCENARIO.u);
       break;
     case SC_UNTIL:
-      NextArg("s", "%lf", &SCENARIO.stretch);
+      NextArg("s", "%lf", &RS_SCENARIO.stretch);
       break;
     case SC_PAIR: {
       long p = atol(NextArg("u ou p"));
-      SCENARIO.u = abs((int)p);
+      RS_SCENARIO.u = abs((int)p);
       if (p >= 0) {
-        NextArg("v", "%d", &SCENARIO.v);
-        SCENARIO.mode = SC_UV;
+        NextArg("v", "%d", &RS_SCENARIO.v);
+        RS_SCENARIO.mode = SC_UV;
       } else if (-p > INT_MAX) {
         FatalError(GGERR_INT_ABOVE_INT_MAX, ARGS.cur);
       }

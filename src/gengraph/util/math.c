@@ -16,6 +16,9 @@ int IntPower(int nb, int exp)
 }
 
 
+extern inline double StdDev(double s1, double s2, int n);
+
+
 extern inline double angle(double x, double y);
 
 extern inline double det(double a1, double a2, double b1, double b2);

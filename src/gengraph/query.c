@@ -22,7 +22,7 @@ query * new_query(void)
 query * clone_query(query * Q)
 /* Clone une requête qui n'a pas commencé à être traitée. */
 {
-  if (Q->isInitialized) {
+  if (Q->initialized) {
     ++Q->refs;
     return Q;
   }
@@ -55,7 +55,7 @@ void free_query(query * Q)
   if (Q == NULL) return;
   --Q->refs;
   if (Q->refs > 0) return;
-  if (Q->isInitialized) {
+  if (Q->initialized) {
     QueryCall(Q, END);
   }
   free_query_xy(Q->xy);
@@ -82,7 +82,7 @@ void QueryInit(query * Q)
   ne faut alors plus modifier son paramétrage.
 */
 {
-  if (Q->isInitialized) {
+  if (Q->initialized) {
     return;
   }
 
@@ -90,7 +90,7 @@ void QueryInit(query * Q)
     FatalError(Q->error);
   }
 
-  Q->isInitialized = true;
+  Q->initialized = true;
 
   if (Q->xy != NULL && Q->xy->pos == NULL) {
     InitXY(Q); // utile même pour les algorithmes (-check bellman)

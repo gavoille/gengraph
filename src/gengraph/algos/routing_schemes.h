@@ -12,9 +12,10 @@ typedef struct query query;
 typedef struct {
   int mode,u,v,dist;
   double stretch;
+  int variant,hash;
 } routing_scenario;
 
-extern routing_scenario SCENARIO;
+extern routing_scenario RS_SCENARIO;
 
 
 /* type pour une fonction f(u,v,T) renvoyant la longueur d'une route
@@ -97,7 +98,7 @@ typedef struct {
 } rs_hdlbr_tables;
 
 
-// pour SCENARIO.mode
+// pour RS_SCENARIO.mode
 enum {
   SC_NONE,
   SC_ALL,
@@ -107,6 +108,14 @@ enum {
   SC_EDGES,
   SC_UV,
   SC_UNTIL,
+};
+
+// Codes pour les fonctions de hachage (-check routing hash)
+enum {
+  H_PRIME,
+  H_SHUFFLE,
+  H_MIX,
+  H_MOD,
 };
 
 
