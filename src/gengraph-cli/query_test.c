@@ -61,6 +61,14 @@ bool qtest_random(query * Q, void * data)
 { return RAND() <= *(long *)data; }
 
 
+bool qtest_init(query * Q, void * data)
+{ return Q->initialized; }
+
+
+bool qtest_store(query * Q, void * data)
+{ return Q->adj == stored; }
+
+
 bool qtest_prop(query * Q, void * data)
 {
   struct {

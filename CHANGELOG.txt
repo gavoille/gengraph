@@ -752,7 +752,6 @@ HISTORIQUE
         filter-v``]], [[``-op permute``]].
       - L'ancien ``-op permute`` est renommé en [[``-op
         permute-random``]] (= ``-op shuffle``).
-      - Nouveau test : [[``-test same``]].
       - Nouveaux graphes : ''for-graph'', ''random-permutation'',
         ''random2''.
       - L'opération [[``-op iligra``]] est désormais correcte pour tous
@@ -771,5 +770,7 @@ HISTORIQUE
       - Nouvelle option : [[``-init``]].
       - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],
         expliquant les différents états des requêtes.
+      - Nouveaux tests : [[``-test same``]], [[``-test init``]],
+        [[``-test store``]].
       - [[``-prop order``]] et [[``-prop size``]] ne stockent plus le
         graphe.

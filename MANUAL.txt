@@ -296,12 +296,11 @@ DESCRIPTION
       L'option [[``-check info``]] permet de savoir quels modes sont
       disponibles pour un graphe.
 
-      Certaines opérations et de rares classes de graphes ne permettent
-      pas une génération paresseuse par matrice d'adjacence, auquel cas
-      le graphe entier (ou ses arêtes) est stocké en mémoire,
-      nécessitant un espace en O(n+m). L'exécution d'algorithmes
-      nécessite également un stockage du graphe en mémoire la plupart du
-      temps.
+      Certaines opérations ne permettent pas une génération paresseuse
+      par matrice d'adjacence, auquel cas le graphe entier (ou ses
+      arêtes) est stocké en mémoire, nécessitant un espace en O(n+m).
+      L'exécution d'algorithmes nécessite également un stockage du
+      graphe en mémoire la plupart du temps.
 
    APPELS À DES PROGRAMMES EXTERNES
 
@@ -2292,6 +2291,14 @@ OPTIONS
 ....     ``-test random <p>``
 
             Vrai avec une probabilité ``p`` (entre 0 et 1).
+
+....     ``-test init``
+
+            Si le graphe est initialisé ([[``-init``]]).
+
+....     ``-test store``
+
+            Si le graphe est stocké ([[``-store``]]).
 
 ....     ``-test prop <sélecteur>``
 ....     ``-test <propriété> <sélecteur>``

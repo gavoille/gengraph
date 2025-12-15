@@ -179,6 +179,8 @@ void ParseTestArgs(void)
       NALLOCO(long, thresh, (long)(p * (UINT32_MAX + 1.) - 1.));
       AssignData(test, thresh, &free);
     })
+  TEST_CONFIG("init", init, ())
+  TEST_CONFIG("store", store, ())
   TEST_CONFIG("prop", prop, (PARAMS_INTSEL), {
       NALLOCO(PropAndSel, data, { SETT.prop, SETT.tests[SETT.curTest].data });
       AssignData(test, data, &free_prop_and_sel);
