@@ -16,22 +16,17 @@
 <!-- présentation uniforme de tous les sujets -->
 
 <table><tr><td><b>Mots-clés</b></td><td>:</td><td>
-<!-- INSÉREZ LES MOTS-CLÉS -->
-<!-- APRÈS CE COMMENTAIRE  -->
-
-Langage C, théorie des graphes, algorithmique, tests, développement logiciel, interface en ligne de commande.
+  <!-- INSÉREZ LES MOTS-CLÉS -->
+  <!-- APRÈS CE COMMENTAIRE  -->
+  Langage C, théorie des graphes, algorithmique, tests, gestion des exceptions, interface en ligne de commande.
 
 </td></tr></table>
 
 <h2>Référence client</h2>
 
-<p>
-Cyril Gavoille, Université de Bordeaux
-</p>
+<p>Cyril Gavoille, Université de Bordeaux</p>
 
-<p>
-<a href="mailto:gavoille@labri.fr">gavoille@labri.fr</a>
-</p>
+<p><a href="mailto:gavoille@labri.fr">gavoille@labri.fr</a></p>
 
 <h2>Domaine</h2>
 
@@ -40,20 +35,20 @@ Cyril Gavoille, Université de Bordeaux
   <caption>Un graphe de Gabriel à 2000 sommets généré par GenGraph et rendu par Graphviz</caption>
 </figure>
 <p>
-GenGraph est un générateur de graphes en ligne de commande, écrit en langage C
-et comportant plus de 30 000 lignes de code. Il reçoit en paramètres le nom
-d’une classe de graphes adjoint d’arguments, et donne en retour les arêtes
-correspondantes. Par exemple :
+  GenGraph est un générateur de graphes en ligne de commande, écrit en langage C
+  et comportant plus de 30 000 lignes de code. Il reçoit en paramètres le nom
+  d’une classe de graphes adjoint d’arguments, et donne en retour les arêtes
+  correspondantes. Par exemple :
 </p>
 <pre>
 $ gengraph cycle 5
 0-1 0-4 1-2-3-4
 </pre>
 <p>
-Il accepte de nombreuses options permettant entre autres l’application
-d’opérations, l’affichage du résultat d’algorithmes, l’application de
-filtres sur des groupes de graphes, la génération de positions pour les
-sommets ou encore le rendu avec Graphviz.
+  Il accepte de nombreuses options permettant entre autres l’application
+  d’opérations, l’affichage du résultat d’algorithmes, l’application de
+  filtres sur des groupes de graphes, la génération de positions pour les
+  sommets ou encore le rendu avec Graphviz.
 </p>
 <p>
 Le manuel en ligne :
@@ -63,31 +58,31 @@ Le manuel en ligne :
 <h2>Problématique</h2>
 
 <p>
-GenGraph est conçu comme un programme simple, efficace et avec un minimum de
-dépendances pour offrir une assistance aux informaticiens dans la manipulation
-de graphes. Nous cherchons constamment à l’enrichir de nouvelles
-fonctionnalités, simples ou complexes, très connues ou plus spécifiques.
+  GenGraph est conçu comme un programme simple, efficace et avec un minimum de
+  dépendances pour offrir une assistance aux informaticiens dans la manipulation
+  de graphes. Nous cherchons constamment à l’enrichir de nouvelles
+  fonctionnalités, simples ou complexes, très connues ou plus spécifiques.
 </p>
 <p>
-GenGraph a aussi des lacunes techniques, notamment le manque de tests assurant
-sa stabilité, une architecture complexe trop peu documentée et une gestion des
-erreurs très rudimentaire (« erreur fatale »). Trop peu de détails sont donnés
-sur les erreurs, et on ne peut pas réaliser des tests négatifs propres ni
-envisager une version interactive de GenGraph qui ne s’arrêterait pas à chaque
-erreur.
+  GenGraph a aussi des lacunes techniques, notamment le manque de tests assurant
+  sa stabilité, une architecture complexe trop peu documentée et une gestion des
+  erreurs très rudimentaire (« erreur fatale »). Nous voudrions donner plus de
+  détails sur les erreurs, pouvoir réaliser des tests négatifs (c’est-à-dire des
+  tests de cas d’erreur) élaborés, et mettre en place un mode interactif qui
+  traiterait correctement les erreurs.
 </p>
 
 <h2>Environnement technique</h2>
 
 <p>
-Très rudimentaire : un environnement POSIX (Cygwin requis sous Windows), avec
-un EDI prenant en charge clangd (nous utilisons VS Code). Pour la construction
-du programme et l’exécution des tests, nous utilisons un Makefile GNU. Graphviz
-requis pour la visualisation de graphes.
+  Très rudimentaire : un environnement POSIX (Cygwin requis sous Windows), avec
+  un EDI prenant en charge clangd (nous utilisons VS Code). Pour la construction
+  du programme et l’exécution des tests, nous utilisons un Makefile GNU.
+  Graphviz requis pour la visualisation de graphes.
 </p>
 <p>
-Nous comptons sur la macro <code>assert</code> pour faire fonctionner les tests,
-et sur <code>setjmp</code> pour gérer les exceptions.
+  Nous comptons sur la macro <code>assert</code> pour faire fonctionner les
+  tests, et sur <code>setjmp</code> pour gérer les exceptions.
 </p>
 
 <h2>Objectifs</h2>
@@ -95,14 +90,13 @@ et sur <code>setjmp</code> pour gérer les exceptions.
 <!-- INSÉREZ LA DESCRIPTION DE CE QUE VOUS   -->
 <!-- ATTENDEZ QUE LES ÉTUDIANTS VOUS RENDENT -->
 
-<p>
-Les tâches suivantes sont les plus prioritaires :
-</p>
+<p>Les tâches suivantes sont les plus prioritaires :</p>
 <ol>
   <li>
-    Écrire de nombreux tests unitaires, notamment pour les classes de graphes.
-    Corriger les nouvelles anomalies détectées. Mettre en place l’exécution
-    automatisée des tests (intégration continue) sur la forge logicielle.
+    Écrire de nombreux tests unitaires, pour les classes de graphes et les
+    diverses options. Corriger les nouvelles anomalies détectées. Mettre en
+    place l’exécution automatisée des tests (intégration continue) sur la forge
+    logicielle.
   </li>
   <li>
     Ajouter de nouveaux algorithmes que nous proposons, qu’ils soient connus et
@@ -121,8 +115,8 @@ Les tâches suivantes sont les plus prioritaires :
   </li>
 </ol>
 <p>
-Nous proposerons d’autres tâches moins prioritaires, mais que les étudiant·es
-pourront très bien choisir si elles les motivent davantage. Par exemple :
+  Nous proposerons d’autres tâches moins prioritaires, que les étudiant·es
+  pourront choisir si elles les motivent davantage. Par exemple :
 </p>
 <ol>
   <li>
@@ -132,9 +126,10 @@ pourront très bien choisir si elles les motivent davantage. Par exemple :
     disponible, peut être bien plus efficace : O(n + m) au lieu de O(n²).
   </li>
   <li>
-    Implémenter dans toutes les classes de graphes qui ont des données
-    intermédiaires la copie d’une requête de graphe déjà initialisée, afin
-    d’étendre la portée de la génération paresseuse de graphes.
+    Retravailler l’implémentation de certains algorithmes pour qu’elle puisse
+    se faire sans que le graphe soit jamais stocké en mémoire. La plupart des
+    algorithmes exigent le stockage de la liste d'adjacence complète ; cela peut
+    parfois être évité sans augmenter la durée d’exécution.
   </li>
   <li>
     Ajouter la possibilité d’exécuter des commandes écrites dans un fichier (un
@@ -143,14 +138,25 @@ pourront très bien choisir si elles les motivent davantage. Par exemple :
   <li>
     Alléger la syntaxe induite par la commande <code>-test</code> de GenGraph.
   </li>
+  <li>
+    Séparer l’analyse syntaxique des commandes de GenGraph de leur analyse
+    sémantique (c’est-à-dire leur exécution). Actuellement, les commandes sont
+    lues et exécutées immédiatement, ce qui empêche notamment de sauter des
+    commandes selon une condition.
+  </li>
 </ol>
 
-<!--
 <h2>Autres éléments de contexte</h2>
 
-<p> ##-Optionel : Collaboration / existant / références / etc... 
+<!--
+##-Optionel : Collaboration / existant / références / etc.
 Cette section peut rester vide
-</p>
 -->
+<p>
+  Sylvain Chiron, un ancien étudiant ayant travaillé sur GenGraph lors d’un
+  stage en 2023 et continuant de contribuer depuis, est celui qui maitrise le
+  mieux l’architecture actuelle de GenGraph et participera ainsi à l’encadrement
+  des étudiant·es.
+</p>
 
 </body></html>
