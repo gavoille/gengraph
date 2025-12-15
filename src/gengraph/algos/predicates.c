@@ -2,41 +2,58 @@
 #include "../util/misc.h"
 #include "../util/sort.h"
 #include "../util/sets.h"
+#include "../query.h"
 #include "../conv.h"
 #include "exploration.h"
 
 
-bool IsSameGraph(graph const * G, graph const * H)
+bool IsSameGraph(query * Q1, query * Q2)
 /*
-  Indique si G et H ont le même nombre de sommets et les mêmes arêtes.
-  G et H ne doivent pas être seulement isomorphes mais identiques, avec
-  les mêmes numéros de sommets, quoique les arêtes peuvent être
-  ordonnées différemment dans chaque L[i]. Complexité : O(n+m).
+  Indique si Q1 et Q2 ont le même nombre de sommets et les mêmes arêtes.
+  Q1 et Q2 ne doivent pas être seulement isomorphes mais identiques,
+  avec les mêmes numéros de sommets, quoique les arêtes peuvent être
+  ordonnées différemment dans chaque L[i].
 */
 {
-  if (G->n != H->n) {
+  QueryInit(Q1);
+  QueryInit(Q2);
+  if (Q1->n != Q2->n || Q1->directed != Q2->directed) {
     return false;
   }
-  for (int i = 0; i < G->n; ++i) {
-    if (G->d[i] != H->d[i]) {
-      return false;
-    }
-  }
-  NALLOC0(int, neighCount, G->n); // associe à chaque sommet le nombre d'arêtes allant de i vers lui
-  for (int i = 0; i < G->n; ++i) {
-    for (int a = 0; a < G->d[i]; ++a) {
-      ++neighCount[G->L[i][a]];
-      --neighCount[H->L[i][a]];
-    }
-    for (int a = 0; a < G->d[i]; ++a) {
-      if (neighCount[G->L[i][a]] != 0 || neighCount[H->L[i][a]] != 0) {
-        free(neighCount);
-        return false;
+  if (Q1->genMode == GENMODE_FAST && Q2->genMode == GENMODE_FAST) {
+  } else {
+    for (int i = 0; i < Q1->n; ++i) {
+      for (int j = Q1->directed ? 0 : i; j < Q1->n; ++j) {
+        if (QueryAdj(Q1, i, j) != QueryAdj(Q2, i, j)) {
+          return false;
+        }
       }
     }
   }
+  NALLOC0(int, neighCount, Q1->n); // associe à chaque sommet le nombre d'arêtes allant de i vers lui
+  bool same = true;
+  for (int i = 0; i < Q1->n && same; ++i) {
+    QueryList(Q1, i);
+    QueryList(Q2, i);
+    if (Q1->d != Q2->d) {
+      same = false;
+    } else {
+      for (int a = 0; a < Q1->d; ++a) {
+        ++neighCount[Q1->L[a]];
+        --neighCount[Q2->L[a]];
+      }
+      for (int a = 0; a < Q1->d; ++a) {
+        if (neighCount[Q1->L[a]] != 0) {
+          same = false;
+          break;
+        }
+      }
+    }
+    free(Q1->L);
+    free(Q2->L);
+  }
   free(neighCount);
-  return true;
+  return same;
 }
 
 

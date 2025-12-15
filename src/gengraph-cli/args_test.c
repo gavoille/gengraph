@@ -13,6 +13,7 @@ enum {
   PARAMS_INTSEL, // un sélecteur d'entiers
   PARAMS_INTSEL_CONST, // un sélecteur d'entiers fixe
   PARAMS_GRAPH, // un graphe et un booléen indiquant l'ordre (« a » ou « est »)
+  PARAMS_QUERY, // une requête de graphe
 };
 
 // Configuration de base à appliquer pour un test (similaire à GraphConfig dans args_graphs.c)
@@ -43,11 +44,8 @@ extern inline bool CallCurTest(query * Q);
 
 /* Fonctions pour désallouer les données */
 
-static void free_sel(void * ptr)
-{
-  intsel_t * sel = ptr;
-  free_intsel(sel);
-}
+static void free_intsel_void(void * ptr)
+{ free_intsel(ptr); }
 
 static void free_prop_and_sel(void * ptr)
 {
@@ -56,12 +54,15 @@ static void free_prop_and_sel(void * ptr)
   free(data);
 }
 
-static void free_one_graph(void * ptr)
+static void free_graph_container(void * ptr)
 {
   graph * * Gptr = ptr;
   free_graph(*Gptr);
   free(Gptr);
 }
+
+static void free_query_void(void * ptr)
+{ free_query(ptr); }
 
 static void free_tests(void * ptr)
 {
@@ -105,11 +106,11 @@ static void PutTestConfig(TestConfig conf)
     } break;
 
     case PARAMS_INTSEL:
-      AssignData(&test, new_intsel(NextArg("sélecteur")), &free_sel);
+      AssignData(&test, new_intsel(NextArg("sélecteur")), &free_intsel_void);
       break;
 
     case PARAMS_INTSEL_CONST:
-      AssignData(&test, new_intsel(conf.sel), &free_sel);
+      AssignData(&test, new_intsel(conf.sel), &free_intsel_void);
       break;
 
     case PARAMS_GRAPH: {
@@ -125,8 +126,16 @@ static void PutTestConfig(TestConfig conf)
       NALLOCO(struct test_data, data, { G, conf.has });
       free_query(Q);
       --QSTACK.cur;
-      AssignData(&test, data, &free_one_graph);
+      AssignData(&test, data, &free_graph_container);
     } break;
+
+    case PARAMS_QUERY:
+      if (QSTACK.cur < 1) {
+        FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
+      }
+      AssignData(&test, QSTACK.stack[QSTACK.cur], &free_query_void);
+      --QSTACK.cur;
+      break;
   }
 
   ++SETT.curTest;
@@ -201,7 +210,7 @@ void ParseTestArgs(void)
       --QSTACK.grpCur;
       AssignData(test, data, &free);
     })
-  TEST_CONFIG("same", same, (PARAMS_GRAPH))
+  TEST_CONFIG("same", same, (PARAMS_QUERY))
   TEST_CONFIG("iso", iso, (PARAMS_GRAPH))
   TESTS_HAS_IS(minor)
   TESTS_HAS_IS(sub)
@@ -281,7 +290,7 @@ fixed_str GetTestName(qtest_t test)
     } else {
       sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);
     }
-  } else if (test.free_data == &free_sel) {
+  } else if (test.free_data == &free_intsel_void) {
     fixed_str selDesc = IntSelDesc((intsel_t *)test.data);
     sprintf(name.s, "%s%s%s", test.name, selDesc.s[0] == '\0' ? "" : " ", selDesc.s);
   } else if (strcmp(test.name, "prop") == 0) {

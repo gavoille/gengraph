@@ -1,3 +1,7 @@
+#ifndef GENGRAPH_CLI_CHECK_PRINT_H
+#define GENGRAPH_CLI_CHECK_PRINT_H
+
+
 #include "util.h"
 
 
@@ -51,3 +55,6 @@ int *FreqMinMax(int *k2, int const T[], int n, cstring str);
 #define DISTRIB_RULING(x) Ruling("▪",min((int)(LEN_DISTRIB*x),(int)LEN_DISTRIB-5))
 
 void PrintDistribution(int const Z[], int n, int r, cstring message);
+
+
+#endif
