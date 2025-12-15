@@ -123,7 +123,7 @@ inline int lg(unsigned long n)
 */
 {
 #if __STDC_VERSION__ >= 202311L
-  return stdc_first_leading_zeroul(n);
+  return stdc_first_leading_zero_ul(n);
 #elif defined BSD || (defined(__APPLE__) && defined(__MACH__))
   return flsl(n);
 #else

@@ -51,6 +51,12 @@ On macOS and other BSD-based systems, you may get better results using
 
 GenGraph uses a few GNU C extensions, which became part of C23.
 
+If you don’t want to use GNU Make, you can actually get a `gengraph2`
+executable with a command such as:
+```
+cc -o gengraph2 -I src -I lib/pcg-random/include -I lib/handymacros -D NDEBUG `find src lib -name \*.c` -lm
+```
+
 ### Supported platforms
 
 GenGraph has been successfully tested on:

@@ -7,12 +7,13 @@
 
 
 /*
-  Groupes de paramètres spéciaux attendus par les graphes, qui reviennent plusieurs fois.
-  Ce sont des drapeaux qui peuvent être combinés avec |.
+  Groupes de paramètres spéciaux attendus par les graphes, qui
+  reviennent plusieurs fois. Ce sont des drapeaux qui peuvent être
+  combinés avec |.
 */
 enum {
-  PARAMS_USERINTS = 1,  // une liste d’entiers terminée par « . », placée dans Q->param.i précédée de sa longueur
-  PARAMS_HYPERCUBE = 2, // un entier transformé en autant de « 2 », placés dans Q->param.i précédés de l'entier
+  PARAMS_USERINTS = 1,  // une liste d’entiers terminée par « . », placée dans Q->param.i et précédée de sa longueur
+  PARAMS_HYPERCUBE = 2, // un entier transformé en autant de « 2 », placés dans Q->param.i et précédés de l'entier
   PARAMS_LOAD = 4,      // un nom de fichier, placé dans Q->param.s[0]
   PARAMS_GROUP = 8,     // un groupe de graphes (ou les deux derniers graphes hors groupe), placé dans Q->param.Q
 };
@@ -68,10 +69,9 @@ static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
 {
   REALLOC(Q->param.Q, Q->param.QLen + n);
   for (int i = 0; i < n; ++i) {
-    query * subQ = Qarray[i];
-    Q->param.Q[Q->param.QLen + i] = subQ;
+    Q->param.Q[Q->param.QLen] = Qarray[i];
+    ++Q->param.QLen;
   }
-  Q->param.QLen += n;
 }
 
 

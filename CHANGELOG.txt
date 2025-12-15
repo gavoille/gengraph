@@ -658,8 +658,6 @@ HISTORIQUE
         bibliothèque PCG Random ([[[https://www.pcg-random.org/]]]).
       - L'option ``-seed`` devient [[``-main-seed``]]. Ajout des options
         [[``-seed``]], [[``-print-seeds``]] et [[``-seed-bits``]].
-      - La commande pour compiler GenGraph sans utiliser GNU Make ne
-        fonctionne plus à cause de l'utilisation d'une bibliothèque.
       - Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],
         ``-op permute``, [[``-op redirect``]], [[``-op blow-up``]],
         [[``-op union-s``]].

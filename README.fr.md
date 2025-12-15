@@ -52,6 +52,12 @@ peut-être de meilleurs résultats en utilisant `gmake` plutôt que `make`.
 
 GenGraph utilise quelques extensions GNU du C, standardisées dans C23.
 
+Si vous préférez ne pas utiliser GNU Make, vous pouvez en fait obtenir
+un exécutable `gengraph2` avec une commande telle que :
+```
+cc -o gengraph2 -I src -I lib/pcg-random/include -I lib/handymacros -D NDEBUG `find src lib -name \*.c` -lm
+```
+
 ### Systèmes pris en charge
 
 GenGraph a été testé avec succès sur :
