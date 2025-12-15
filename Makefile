@@ -92,7 +92,7 @@ $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	cp lib/pcg-random/src/libpcg_random.a $(BUILD)/lib/
 $(BUILD)/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | $(BUILD)/lib/
 	echo "Compiling HandyMacros..."
-	$(COMPILE.c) $< -o $@
+	$(CC) -c $< -o $@
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo 'Copying $<...'
