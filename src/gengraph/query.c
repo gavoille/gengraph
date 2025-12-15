@@ -276,8 +276,7 @@ graph * GenQueryGraph(query * Q)
         dAlloc[Q->i] = max(4, dAlloc[Q->i] * 3 / 2);
         REALLOC(G->L[Q->i], dAlloc[Q->i]);
       }
-      G->L[Q->i][G->d[Q->i]] = Q->j;
-      ++G->d[Q->i];
+      AddArc(G, Q->i, Q->j);
     }
 
     free(dAlloc);
@@ -289,7 +288,9 @@ graph * GenQueryGraph(query * Q)
     for (int i = 0; i < Q->n; ++i) {
       ALLOC(G->L[i], G->n);
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-        if (QueryAdj(Q, i, j)) AddArc(G, i, j);
+        if (QueryAdj(Q, i, j)) {
+          AddArc(G, i, j);
+        }
       }
       REALLOC(G->L[i], G->d[i]);
     }

@@ -67,7 +67,7 @@ void ParseXYArgs(query * Q)
   "-xy" quand cette fonction est appelée.
 */
 {
-  InitializedIsError(Q); // -xy est invalide sur une requête déjà initialisée
+  InitializedIsError(Q, false); // -xy est invalide sur une requête déjà initialisée
 
   NextArg("option"); // va sur le paramètre juste après -xy
   CheckHelp(1);

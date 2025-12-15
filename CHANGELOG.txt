@@ -769,3 +769,7 @@ HISTORIQUE
         ce comportement.
       - Renommage de ``-format no`` en ``[[-format]] none``.
       - Nouvelle option : [[``-init``]].
+      - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],
+        expliquant les différents états des requêtes.
+      - [[``-prop order``]] et [[``-prop size``]] ne stockent plus le
+        graphe.

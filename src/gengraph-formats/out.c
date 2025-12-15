@@ -199,10 +199,12 @@ static void OutputGroup_Callback(FILE * file, void * QGptr, bool freeQ)
     FatalError(GGERR_INVALID_FORMAT_FOR_GROUP);
   }
   bool usedIds[QG->n];
-  memset(usedIds, 0, sizeof(usedIds));
+  all_bits_off(usedIds);
   for (int i = 0; i < QG->n; ++i) {
     int id = QG->QG[i]->id;
-    if (0 <= id && id < QG->n) usedIds[id] = true;
+    if (0 <= id && id < QG->n) {
+      usedIds[id] = true;
+    }
   }
   int id = 0;
   for (int i = 0; i < QG->n; ++i) {
@@ -211,12 +213,18 @@ static void OutputGroup_Callback(FILE * file, void * QGptr, bool freeQ)
     }
     query * Q = QG->QG[i];
     if (Q->id < 0) {
-      while (usedIds[id]) ++id;
+      while (usedIds[id]) {
+        ++id;
+      }
       Q->id = id;
       ++id;
     }
     fprintf(file, "[%d] ", Q->id);
+    int refs = Q->refs; // décrémenté si freeQ est vrai
     Output_Callback(file, Q, freeQ);
+    if (refs > 1 && Q->id < QG->n && !usedIds[Q->id]) {
+      Q->id = -1;
+    }
   }
   if (QG->n <= 0) {
     fprintf(file, "\n");

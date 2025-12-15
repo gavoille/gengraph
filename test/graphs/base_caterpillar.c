@@ -54,7 +54,7 @@ int main(void)
   // ChangeMainSeed(0ul);
 
 
-  Run("caterpillar", "20");
+  Run("caterpillar", "20", "-fast");
 
   assert(QSTACK.cur == 1);
 
@@ -68,7 +68,7 @@ int main(void)
   PopLastQuery(Q, NULL);
 
 
-  Run("caterpillar", "30");
+  Run("caterpillar", "30", "-fast");
 
   assert(QSTACK.cur == 1);
 

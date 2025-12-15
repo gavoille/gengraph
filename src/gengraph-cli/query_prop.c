@@ -31,16 +31,13 @@ static int qprop_group_size(query * Q)
 
 static int qprop_order(query * Q)
 {
-  MakeQueryStored(Q);
-  return Q->G->n;
+  QueryInit(Q);
+  return Q->n;
 }
 
 
 static int qprop_size(query * Q)
-{
-  MakeQueryStored(Q);
-  return CountEdges(Q->G);
-}
+{ return CountQueryEdges(Q); }
 
 
 static int qprop_cc(query * Q)

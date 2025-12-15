@@ -64,17 +64,25 @@ long CountEdges(graph* G)
 }
 
 long CountQueryEdges(query * Q)
-/*
-  Compte le nombre d'arêtes d'une requête Q en utilisant QUERY_EDGE.
-  La requête doit déjà être initialisée.
-*/
+/* Compte le nombre d'arêtes d'une requête Q. */
 {
+  QueryInit(Q);
   long m = 0;
-  query_edge_data qe_data = {};
-  while (QueryEdge(Q, &qe_data)) {
-    ++m;
+  if (Q->genMode == GENMODE_FAST) {
+    query_edge_data qe_data = {};
+    while (QueryEdge(Q, &qe_data)) {
+      ++m;
+    }
+    QueryReinit(Q, &qe_data); // normalement pas nécessaire...
+  } else {
+    for (int i = 0; i < Q->n; ++i) {
+      for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
+        if (QueryAdj(Q, i, j)) {
+          ++m;
+        }
+      }
+    }
   }
-  QueryReinit(Q, &qe_data); // généralement pas nécessaire...
   return m;
 }
 

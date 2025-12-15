@@ -83,7 +83,7 @@ int op_iso(query * Q)
 
   case QUERY_NAME: {
     struct optim * optim = Q->data;
-    sprintf(Q->name, "%d|%d", Q->i, optim->iso[Q->i]);
+    sprintf(Q->name, "%s|%s", QueryName(subQ1, Q->i), QueryName(subQ2, optim->iso[Q->i]));
     return 0;
   }
 

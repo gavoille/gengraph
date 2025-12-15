@@ -42,8 +42,7 @@ int main(void)
   char nStr[4];
   sprintf(nStr, "%d", n);
 
-
-  Run("mikado", nStr);
+  Run("mikado", nStr, "-fast");
 
   assert(QSTACK.cur == 1);
 
@@ -61,8 +60,7 @@ int main(void)
   n = randomu(30) + 20; // nombre de mikados entre 20 et 49
   sprintf(nStr, "-%d", n);
 
-
-  Run("mikado", nStr);
+  Run("mikado", nStr, "-fast");
 
   assert(QSTACK.cur == 1);
 

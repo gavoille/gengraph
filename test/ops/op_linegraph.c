@@ -8,7 +8,7 @@ int main(void)
   // ChangeMainSeed(0ul);
 
 
-  Run("random", "15", ".3", "-dup", "-op", "line-graph");
+  Run("random", "15", ".3", "-dup", "-op", "line-graph", "-fast");
 
   assert(QSTACK.cur == 2);
 

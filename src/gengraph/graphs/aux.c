@@ -7,11 +7,13 @@ extern inline struct rep_optim * new_rep(int n, int k);
 int graphaux_rep(query * Q, struct rep_optim * optim)
 /*
   Fonction auxiliaire pour les graphes utilisant la struct rep_optim,
-  c'est-à-dire la représentation par k-orientation. Chaque sommet u a une
-  liste d'au plus k voisins stockés dans Q->rep[u][0..k[ où k=|Q->k|.
-  Cette k-orientation peut comprendre des boucles et des arcs symétriques.
+  c'est-à-dire la représentation par k-orientation. Chaque sommet u a
+  une liste d'au plus k voisins stockés dans Q->rep[u][0..k[ où
+  k=|Q->k|. Cette k-orientation peut comprendre des boucles et des arcs
+  symétriques.
 
-  L'objet de type struct rep_optim doit être alloué au tout début de Q->data.
+  L'objet de type struct rep_optim doit être alloué au tout début de
+  Q->data.
 */
 {
   switch (Q->code) {
@@ -22,11 +24,11 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
 
   case QUERY_ADJ: {
     /*
-      Le résultat (renvoyé dans Q->a) dépend de Q->directed : si le graphe
-      doit être non orienté (Q->directed faux), alors on fait un double
-      test. La fonction modifie Q->a et renvoie toujours 0. On n'arrête le
-      parcours de Q->rep[Q->i][t] que lorsque t=k-1. Si k<0, on
-      arrête le parcours à la première valeur <0 rencontrée ou si
+      Le résultat (renvoyé dans Q->a) dépend de Q->directed : si le
+      graphe doit être non orienté (Q->directed faux), alors on fait un
+      double test. La fonction modifie Q->a et renvoie toujours 0. On
+      n'arrête le parcours de Q->rep[Q->i][t] que lorsque t=k-1. Si k<0,
+      on arrête le parcours à la première valeur <0 rencontrée ou si
       t=|k|-1.
     */
     REP_MATRIX(optim, rep);
@@ -142,8 +144,8 @@ int VertexAssocAux(query * Q)
   }
 
   case QUERY_NAME: {
-    int * vAssoc = Q->data;
-    strcpy(Q->name, QueryName(subQ, vAssoc[Q->i]));
+    struct optim * optim = Q->data;
+    strcpy(Q->name, QueryName(subQ, optim->vAssoc[Q->i]));
     return 0;
   }
 

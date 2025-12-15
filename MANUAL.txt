@@ -195,9 +195,9 @@ DESCRIPTION
       [[``-prop``]]).
 
       À partir du moment où une requête est initialisée, on ne peut plus
-      lui appliquer les options [[``-fast``]], [[``-variant``]],
-      [[``-[un]directed``]], [[``-[no]loop``]], [[``-xy``]] et
-      [[``-norm``]].
+      lui appliquer les options [[``-seed``]], [[``-fast``]],
+      [[``-variant``]], [[``-[un]directed``]], [[``-[no]loop``]],
+      [[``-xy``]] et [[``-norm``]].
 
       Par abus de langage, on désigne souvent par le terme « graphe »
       une requête (qui peut provenir d'une opération), ou encore une
@@ -437,6 +437,9 @@ OPTIONS
          cas i=j, ouvrant la porte à de nombreuses boucles inattendues
          si elles n'étaient pas désactivées par défaut.
 
+         Avec le mode [[``-fast``]], [[``-op noloop``]] permet de se
+         débarrasser des boucles.
+
 ....  ``-fast``
 
          Programme la génération rapide du graphe en passant par la
@@ -449,7 +452,7 @@ OPTIONS
          lente que la configuration par défaut qui utilise la matrice
          d'adjacence directement, sans émulation. Dans les autres cas,
          la génération est généralement plus rapide puisqu'elle passe à
-         O(m) ou O(n+m), au lieu de O(n²).
+         O(n+m) au lieu de O(n²).
 
          L'option [[``-check info``]] permet de savoir quels modes de
          génération sont disponibles pour un graphe. Le temps pris par
@@ -557,8 +560,7 @@ OPTIONS
             Effectue un redimensionnement des positions de sorte
             qu'elles se situent dans le rectangle [0, w] × [0, h]. En
             prenant w=h=1, les coordonnées seront renormalisées dans le
-            carré [0, 1]². Cette opération est effectuée juste avant la
-            génération des arêtes, mais après avoir effectué les
+            carré [0, 1]². Cette opération est effectuée après les
             opérations [[``-xy noise``]] et [[``-xy load``]]
             éventuellement programmées.
 
@@ -921,7 +923,8 @@ OPTIONS
          entièrement copiées dans une nouvelle requête. Si une requête
          est en mode initialisée ou stockée, c'est un simple comptage de
          références qui est fait, de sorte que c'est la même requête qui
-         se trouve plusieurs fois dans la pile.
+         se trouve plusieurs fois dans la pile (la modification de son
+         identifiant est alors interdite).
 
 ....  ``-output <fichier>``
 
@@ -1091,8 +1094,7 @@ OPTIONS
             Reprend le graphe tel quel (identité). Cela peut servir à
             appliquer au graphe une géométrie avec [[``-xy``]],
             indépendante de celle du graphe sous-jacent, cette dernière
-            étant utilisée pour déterminer les arêtes si le graphe est
-            géométrique.
+            pouvant être utilisée pour déterminer les arêtes du graphe.
 
 ....     ``-op not``
 
@@ -1141,7 +1143,7 @@ OPTIONS
             graphe peut avoir moins de sommets que le premier mais ne
             doit pas en avoir plus.
 
-            Ex1 : gengraph ''cycle'' 6 ''load-str'' '0 3->1->2->4->3' **-op permute** [[-label 2]] [[-visu]]
+            Ex1 : gengraph ''cycle'' 6 ''load-str'' '3->1->2->4->3' **-op permute** [[-label]] 2 [[-visu]]
             Ex2 : gengraph ''triangle'' ''clique'' 4 [[-op union-s]] 2 0 . ''load-str'' 0-2 **-op permute** -label 2 -visu
 
 ....     ``-op permute-random (= ''random-permutation'' n -op permute)``
@@ -1440,12 +1442,12 @@ OPTIONS
             (''claw''). Les graphes lignes ont notamment la propriété
             de ne pas contenir la griffe comme sous-graphe induit.
 
-            Cette opération stocke le graphe opérande pour s'exécuter.
+            Cette opération charge les graphes en mémoire.
 
 ....     ``-op iso``
 
             Cette opération absorbe deux graphes et les charge en
-            mémoire.
+            mémoire lors de son initialisation.
 
             Si les deux graphes ne sont pas isomorphes, elle donne le
             graphe ''null''. Sinon, elle donne le premier graphe.
@@ -2087,16 +2089,16 @@ OPTIONS
          l'heure actuelle, ces propriétés sont toutes des nombres
          entiers.
 
-         Certaines propriétés requièrent que le graphe soit chargé en
-         mémoire pour être calculées, auquel cas le stockage du graphe
-         est implicitement déclenché, afin qu'il fonctionne comme un
-         graphe ''load''.
+         La plupart des propriétés requièrent que le graphe soit stocké
+         pour être calculées. Si la requête n'était pas déjà dans l'état
+         stockée, elle y passe, comme si on lui avait appliqué l'option
+         [[``-store``]].
 
 ....     ``-prop id``
 
             Identifiant du graphe (voir [[``-id``]]).
 
-            Ex : gengraph ''tutte'' -id 42 **-prop id** -print-prop -discard
+            Ex : gengraph ''tutte'' [[-id]] 42 **-prop id** -print-prop [[-discard]]
 
             Cet exemple affiche 42.
 
@@ -2108,12 +2110,14 @@ OPTIONS
 
 ....     ``-prop groups``
 
-            Nombre de groupes dans la pile (ouverts et fermés).
+            Nombre de groupes dans la pile (qu'ils soient ouverts ou
+            fermés).
 
 ....     ``-prop group-size``
 
-            Nombre de graphes dans le groupe au sommet de la pile (y
-            compris les groupes imbriqués).
+            Nombre de graphes dans le dernier groupe encore ouvert (en
+            comptant les graphes se trouvant dans des groupes
+            imbriqués).
 
 ....     ``-prop order``
 
@@ -3483,9 +3487,9 @@ GRAPHES
          Voir ''tree_fibo'', ''tree_part'' et ''tree_binom'' pour des
          exemples.
 
-         /!\Attention :/!\ Les priorités des opérateurs ne sont pas
-         respectées dans l'analyse de la définition de fonction,
-         veuillez mettre des parenthèses.
+         /!\Attention :/!\ L'évaluation des opérateurs se fait toujours
+         de droite à gauche (contrainte de l'analyseur LL), il faut
+         donc constamment mettre des parenthèses.
 
          Ex : gengraph ''calls_tree'' "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2);
                   syr(n) = syr((3 * n) + 1)" syr 42 . -label 1 -visu
@@ -4544,8 +4548,7 @@ GRAPHES
          ``nom_i`` donnés précédemment. Le nombre de sommets est un de
          plus que le plus grand numéro de sommet calculé, cependant
          toute arête dont une extrémité est négative est complètement
-         ignorée. Ce graphe est toujours stocké en mémoire lors de sa
-         génération.
+         ignorée.
 
          Ex : gengraph [[\[]] [[{]] ''clique'' $k [[}times]] $((k+1)) [[\]]] [[-op union-d]] \
                 ''for-graph'' i 0 $k 1 j i $k 1 . "(i*$k)+j" "((j+1)*$k)+i" \
@@ -4553,16 +4556,19 @@ GRAPHES
 
          Cet exemple permet d'obtenir ``$k``+1 cliques de taille ``$k``,
          dont chaque sommet est adjacent à un seul sommet d'une des
-         autres clique.
+         autres cliques.
 
-         L'évaluation des opérateurs se fait toujours de droite à
-         gauche, des parenthèses sont donc généralement nécessaires. Les
-         entiers lus ou calculés doivent tous être dans l'intervalle
-         ]-2^^31^^, 2^^31^^[.
+         L'évaluation des opérateurs se fait toujours de droite à gauche
+         (contrainte de l'analyseur LL), des parenthèses sont donc
+         généralement nécessaires. Les entiers lus ou calculés doivent
+         tous être dans l'intervalle ]-2^^31^^, 2^^31^^[.
 
          Chaque boucle « pour » s'arrête quand la valeur ``fin_i`` est
          atteinte ou dépassée. ``fin_i`` peut être inférieur à
          ``début_i``, auquel cas il faudrait que ``pas_i`` soit négatif.
+
+         En mode non [[``-fast``]], ce graphe est stocké en mémoire lors
+         de son initialisation.
 
    GRAPHES ORIENTÉS
 

@@ -121,14 +121,18 @@ bool ParseMiscOptions(void)
 }
 
 
-void InitializedIsError(query * Q)
+void InitializedIsError(query * Q, bool onlyMultiRefs)
 /*
   Certaines options ne doivent pas pouvoir être appliquées sur une
   requête déjà initialisée, car sa génération risquerait alors tout
   bonnement de faire planter le programme.
+
+  Parfois, le problème est seulement que l'effet de l'option se
+  répercuterait sur les différentes références de la requête, auquel cas
+  onlyMultiRefs doit être mis à vrai.
 */
 {
-  if (Q->initialized) {
+  if (Q->initialized && (!onlyMultiRefs || Q->refs > 1)) {
     FatalError(GGERR_INVALID_ON_INITIALIZED, ARGS.argv[ARGS.stack[0]], Q->gType, Q->gName);
   }
 }
@@ -141,37 +145,38 @@ bool ParseQueryMiscOptions(query * Q)
 {
   // Génération
   if (ARG_EQ("-fast")) {
-    InitializedIsError(Q);
+    InitializedIsError(Q, false);
     Q->genMode = GENMODE_FAST;
   } else if (ARG_EQ("-seed")) {
-    InitializedIsError(Q);
+    InitializedIsError(Q, false);
     NextArg("s", "%" SCNu64, &Q->seed);
     pcg32_srandom_r(&Q->rng, 0, Q->seed);
     InitQuerySubSeeds(Q);
 
   // Paramétrage de requête
   } else if (ARG_EQ("-id")) {
+    InitializedIsError(Q, true);
     NextArg("id", "%d", &Q->id);
     if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
   } else if (ARG_EQ("-variant")) {
-    InitializedIsError(Q);
+    InitializedIsError(Q, false);
     NextArg("v", "%d", &Q->variant);
   } else if (ARG_EQ("-directed")) {
-    InitializedIsError(Q);
+    InitializedIsError(Q, false);
     Q->directed = Q->loop = true;
   } else if (ARG_EQ("-undirected")) {
-    InitializedIsError(Q);
+    InitializedIsError(Q, false);
     Q->directed = Q->loop = false;
   } else if (ARG_EQ("-loop")) {
-    InitializedIsError(Q);
+    InitializedIsError(Q, false);
     Q->loop = true;
   } else if (ARG_EQ("-noloop")) {
-    InitializedIsError(Q);
+    InitializedIsError(Q, false);
     Q->loop = false;
 
   // Paramétrage géométrique
   } else if (ARG_EQ("-norm")) {
-    InitializedIsError(Q);
+    InitializedIsError(Q, false);
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
     }
@@ -368,16 +373,19 @@ bool ParseGroupOptions(void)
   } else if (ARG_EQ("-forget-ids")) {
     group_info info = GetCurrentGroupInfo();
     for (int i = 0; i < info.nbQ; ++i) {
-      QSTACK.stack[info.firstQ + i]->id = -1;
+      query * Q = QSTACK.stack[info.firstQ + i];
+      InitializedIsError(Q, true);
+      Q->id = -1;
     }
   } else if (ARG_EQ("-shift-ids")) {
     int s;
     NextArg("s", "%d", &s);
     group_info info = GetCurrentGroupInfo();
     for (int i = 0; i < info.nbQ; ++i) {
-      int * id = &QSTACK.stack[info.firstQ + i]->id;
-      if (*id >= 0) {
-        *id = max(-1, *id + s);
+      query * Q = QSTACK.stack[info.firstQ + i];
+      InitializedIsError(Q, true);
+      if (Q->id >= 0) {
+        Q->id = max(-1, Q->id + s);
       }
     }
 
