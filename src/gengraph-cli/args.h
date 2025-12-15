@@ -37,7 +37,9 @@ query * ParseGraphArgs(void);
 query * ParseOperationArgs(void);
 
 // args_misc.c
+void EnsureSpaceInQStack(int nbNewQ);
 bool HasClosedGroupAtEnd(void);
+void InitializedIsError(query * Q);
 bool ParseMiscOptions(void);
 bool ParseQueryMiscOptions(query * Q);
 bool ParseStackOptions(void);

@@ -313,8 +313,8 @@ void MakeQueryStored(query * Q)
   graph * G = GenQueryGraph(Q);
 
   query * Q2 = new_query();
-  Q2->gName = "stored";
-  Q2->gType = "";
+  Q2->gName = Q->gName;
+  Q2->gType = Q->gType;
   Q2->seed = Q->seed;
   Q2->inheritedSeed = false;
   Q2->rng = Q->rng;
@@ -336,4 +336,5 @@ void MakeQueryStored(query * Q)
   Q->adj = stored;
   Q->genMode = GENMODE_FAST;
   Q->G = G;
+  QueryInit(Q);
 }

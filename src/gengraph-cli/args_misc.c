@@ -121,13 +121,30 @@ bool ParseMiscOptions(void)
 }
 
 
+void InitializedIsError(query * Q)
+/*
+  Certaines options ne doivent pas pouvoir être appliquées sur une
+  requête déjà initialisée, car sa génération risquerait alors tout
+  bonnement de faire planter le programme.
+*/
+{
+  if (Q->initialized) {
+    FatalError(GGERR_INVALID_ON_INITIALIZED, ARGS.argv[ARGS.stack[0]], Q->gType, Q->gName);
+  }
+}
+
 bool ParseQueryMiscOptions(query * Q)
-/* Options qui modifient la requête au sommet de la pile, sans la consommer. */
+/*
+  Options qui modifient ou analysent la requête au sommet de la pile,
+  sans la consommer.
+*/
 {
   // Génération
   if (ARG_EQ("-fast")) {
+    InitializedIsError(Q);
     Q->genMode = GENMODE_FAST;
   } else if (ARG_EQ("-seed")) {
+    InitializedIsError(Q);
     NextArg("s", "%" SCNu64, &Q->seed);
     pcg32_srandom_r(&Q->rng, 0, Q->seed);
     InitQuerySubSeeds(Q);
@@ -137,18 +154,24 @@ bool ParseQueryMiscOptions(query * Q)
     NextArg("id", "%d", &Q->id);
     if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
   } else if (ARG_EQ("-variant")) {
+    InitializedIsError(Q);
     NextArg("v", "%d", &Q->variant);
   } else if (ARG_EQ("-directed")) {
+    InitializedIsError(Q);
     Q->directed = Q->loop = true;
   } else if (ARG_EQ("-undirected")) {
+    InitializedIsError(Q);
     Q->directed = Q->loop = false;
   } else if (ARG_EQ("-loop")) {
+    InitializedIsError(Q);
     Q->loop = true;
   } else if (ARG_EQ("-noloop")) {
+    InitializedIsError(Q);
     Q->loop = false;
 
   // Paramétrage géométrique
   } else if (ARG_EQ("-norm")) {
+    InitializedIsError(Q);
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
     }
@@ -168,7 +191,9 @@ bool ParseQueryMiscOptions(query * Q)
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
 
-  // Stockage
+  // Changement d'état
+  } else if (ARG_EQ("-init")) {
+    QueryInit(Q);
   } else if (ARG_EQ("-store")) {
     MakeQueryStored(Q);
 
@@ -210,6 +235,13 @@ static void FreeLastGroup(void)
 }
 
 
+void EnsureSpaceInQStack(int nbNewQ)
+{
+  if (QSTACK.cur + nbNewQ >= Q_STACK_LEN) {
+    FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
+  }
+}
+
 static void AddGroupSeparator(int type)
 /* Ajoute un séparateur de groupe au sommet de la pile. */
 {
@@ -227,7 +259,7 @@ bool HasClosedGroupAtEnd(void)
     return false;
   }
   group_separator lastSep = QSTACK.groupSeps[QSTACK.grpCur];
-  return lastSep.type == GROUP_CLOSING && lastSep.pos >= QSTACK.cur + 1;
+  return lastSep.type == GROUP_CLOSING && lastSep.pos > QSTACK.cur;
 }
 
 
@@ -247,9 +279,7 @@ bool ParseStackOptions(void)
       group_separator openSep = QSTACK.groupSeps[QSTACK.grpCur - 1];
       assert(openSep.type == GROUP_OPENING);
       int nbQ = QSTACK.cur - openSep.pos + 1;
-      if (QSTACK.cur + nbQ >= Q_STACK_LEN) {
-        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
-      }
+      EnsureSpaceInQStack(nbQ);
       AddGroupSeparator(GROUP_OPENING);
       for (int i = 0; i < nbQ; ++i) {
         ++QSTACK.cur;
@@ -258,10 +288,8 @@ bool ParseStackOptions(void)
       AddGroupSeparator(GROUP_CLOSING);
     } else {
       // on duplique la dernière requête
+      EnsureSpaceInQStack(1);
       ++QSTACK.cur;
-      if (QSTACK.cur >= Q_STACK_LEN) {
-        FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
-      }
       QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[QSTACK.cur - 1]);
       QSTACK.stack[QSTACK.cur]->id = -1;
     }

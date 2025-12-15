@@ -76,6 +76,8 @@ int main(int argc, cstring argv[])
   if (FORMAT.format == GG_F_DOT && VIEW.dot.format != NULL) {
     // format dot-<type> : erreur
     FatalError(GGERR_INVALID_FORMAT_FOR_STDOUT);
+  } else if (FORMAT.format == GG_F_NONE) {
+    // aucun format : rien à faire
   } else if (QSTACK.cur == 1) {
     // graphe seul
     Output("-", QSTACK.stack[QSTACK.cur], true);

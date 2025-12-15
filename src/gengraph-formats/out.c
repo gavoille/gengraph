@@ -115,7 +115,7 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
   int * d = NULL; // degrés des sommets
 
   switch (FORMAT.format) {
-  case GG_F_NO:
+  case GG_F_NONE:
     if (FORMAT.header) {
       d = CountDegs(Q);
       Header(file, Q, HEADER_BASE | HEADER_EDGES, "//", d);

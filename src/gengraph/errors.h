@@ -38,6 +38,7 @@ enum {
   GGERR_NONINJECTIVE_REL_C,
   GGERR_NEGATIVE_ID,
   GGERR_NO_MATCHING_QUERY,
+  GGERR_INVALID_ON_INITIALIZED,
 
   // concernant la mémoire ou d'autres problèmes divers
   GGERR_NOT_ENOUGH_MEMORY,

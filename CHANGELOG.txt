@@ -602,15 +602,18 @@ HISTORIQUE
       - De nouveaux sucres sont pris en charge pour la lecture de
         graphes au format simple (``i-*``, ``i->*`` et ``*->i``).
       - Les options ``-visu`` et ``-visuh`` sont supplantées par
-        ``-format auto``, ``-output``, [[``-visu``]] et
-        [[``-visu-as``]].
+        ``-format auto``, ``-output``, [[``-visu``]] et ``-visu-as``.
       - [[``-vcolor``]], [[``-vsize``]], [[``-view vsize``]] et
         [[``-caption``]] fonctionnent maintenant avec le format HTML,
         sauf [[``-vcolor list``]].
 
       Dépôt :
       - Création d'un dépôt Git du projet.
-      - Découpage du code en de nombreux fichiers.
+      - Découpage du code en de très nombreux fichiers. Quatre
+        sous-projets sont envisagés : une bibliothèque Clih
+        (/'/command-line interface help/'/), une bibliothèque GenGraph,
+        une bibliothèque GenGraph Formats et le programme GenGraph CLI.
+        Mais seule Clih est indépendante des autres pour l'instant.
       - Adoption explicite d'une licence de logiciel libre : CeCILL-C.
       - Ajout de lisez-moi en anglais et en français expliquant
         notamment comment installer le logiciel.
@@ -651,17 +654,21 @@ HISTORIQUE
       - Nouvelle variante pour ''tree_part'' : ``-variant 2``.
       - Chaque requête a maintenant son propre générateur de nombres
         aléatoires, de sorte à rendre la génération aléatoire plus
-        stable et contrôlable.
+        stable et contrôlable. GenGraph utilise pour cela la petite
+        bibliothèque PCG Random ([[[https://www.pcg-random.org/]]]).
       - L'option ``-seed`` devient [[``-main-seed``]]. Ajout des options
         [[``-seed``]], [[``-print-seeds``]] et [[``-seed-bits``]].
+      - La commande pour compiler GenGraph sans utiliser GNU Make ne
+        fonctionne plus à cause de l'utilisation d'une bibliothèque.
       - Nouvelles opérations : [[``-op loop``]], [[``-op noloop``]],
         ``-op permute``, [[``-op redirect``]], [[``-op blow-up``]],
         [[``-op union-s``]].
       - Suppression des options ``-not``, ``-loop``, ``-dele``,
         ``-delv``, ``-permute`` et ``-redirect``, remplacées par les
-        nouvelles opérations. Notez que le nouveau ``-op permute``
-        risque de ralentir sensiblement la génération et que le nouveau
-        ``-op redirect`` requiert que le graphe soit chargé en mémoire.
+        nouvelles opérations. Notez que le nouveau ``-op permute`` peut
+        avec certains graphes ralentir la génération d'un facteur O(log
+        n), et que le nouveau ``-op redirect`` requiert que le graphe
+        soit chargé en mémoire.
       - Les boucles sont désormais conservées par défaut même pour les
         graphes non orientés. Utiliser ``-op noloop`` pour les
         supprimer.
@@ -673,7 +680,8 @@ HISTORIQUE
       - Les formats ``matrix``, ``smatrix``, ``list`` et ``vertex``
         ne requièrent plus que le graphe soit stocké en mémoire.
       - Correction du calcul de ``[[-norm]] hyper`` et de ''gabriel''.
-      - Nouvelle option ``-norm Lp p``.
+      - Nouvelle option : ``-norm Lp p``.
+      - GenGraph a ses premiers tests unitaires.
 
    v6.2, novembre 2024 :
       - Le mode [[``-fast``]] ne stocke plus le graphe en mémoire.
@@ -750,7 +758,8 @@ HISTORIQUE
       - L'opération [[``-op iligra``]] est désormais correcte pour tous
         les graphes. Cependant, la prétendue très bonne complexité de sa
         variante était fausse.
-      - Nouvelle variante pour [[``-op del-e``]].
+      - Nouvelle variante pour [[``-op del-e``]] (avec argument
+        négatif).
       - [[``-op accessible``]] et [[``-op cc+``]] ne stockent plus les
         graphes en mémoire.
       - Les numéros de sommets ne sont plus décalés lors du chargement
@@ -758,3 +767,5 @@ HISTORIQUE
         de plus petit numéro présent dans l'entrée devenait le sommet
         n° 0. À présent, il faut utiliser ``-op filter-v`` pour obtenir
         ce comportement.
+      - Renommage de ``-format no`` en ``[[-format]] none``.
+      - Nouvelle option : [[``-init``]].

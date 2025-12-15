@@ -175,18 +175,33 @@ DESCRIPTION
 
       - **paramétrable** : la requête peut être paramétrée par des
         options et n'est pas prête à être utilisée ;
-      - **initialisée** : le paramétrage de la requête est fixé et elle
-        peut être utilisée ;
+      - /'/initialisée/'/ : le paramétrage de la requête est fixé, ses
+        calculs globaux ont été effectués, et elle peut être utilisée et
+        dupliquée sans utiliser plus de mémoire ;
+      - /'/stockée/'/ : la requête occupe un espace en O(n+m) mais peut
+        être lue en O(n+m) ;
       - **consommée** : la requête est utilisée et supprimée ;
       - **absorbée** : la requête a été enlevée de la pile mais n'a pas
-        été supprimée, elle est devenue le paramètre d'une opération.
+        été supprimée, elle est devenue le paramètre d'une opération ou
+        d'un test, et sera consommée avec.
 
       Les requêtes sont créées par les commandes de graphe (voir
       [[GRAPHES]]) et les commandes d'opération (voir [[``-op``]]).
+      Elles sont automatiquement initialisées au moment d'être
+      consommées, et ne sont généralement pas stockées. Les options
+      [[``-init``]] et [[``-store``]] permettent de forcer
+      l'initialisation et le stockage. Ceux-ci peuvent également être
+      déclenchés par un test ou une propriété (voir [[``-test``]] et
+      [[``-prop``]]).
 
-      On utilise souvent dans ce manuel le terme « graphe » pour
-      désigner soit une requête (qui peut provenir d'une opération),
-      soit une classe de graphes.
+      À partir du moment où une requête est initialisée, on ne peut plus
+      lui appliquer les options [[``-fast``]], [[``-variant``]],
+      [[``-[un]directed``]], [[``-[no]loop``]], [[``-xy``]] et
+      [[``-norm``]].
+
+      Par abus de langage, on désigne souvent par le terme « graphe »
+      une requête (qui peut provenir d'une opération), ou encore une
+      classe de graphes proposée par GenGraph.
 
    LECTURE DE LA LIGNE DE COMMANDE
 
@@ -211,34 +226,37 @@ DESCRIPTION
         programme ``dot`` de Graphviz, c'est une erreur.
       - S'il y a plusieurs graphes et que le format simple est actif,
         il se produit un affichage de groupe, comme si on avait mis tous
-        les graphes dans un unique groupe puis utilisé [[``-output``]].
-      - Sinon, la sortie est affichée pour chaque graphe. On pourrait
-        obtenir le même résultat avec ``[[-prop stack]] [[-sort-inv]]
-        [[{]] -output - [[-print]] \'' [[-test true]] [[}while]]``.
+        les graphes dans un unique groupe puis utilisé ``[[-output]]
+        -``.
+      - Sinon, chaque graphe est affiché. On pourrait obtenir le même
+        résultat avec ``[[-prop stack]] [[-sort-inv]] [[{]] -output -
+        [[-print]] \'' [[-test true]] [[}while]]``.
 
-      Ex : gengraph [[-format]] dot-svg ''caterpillar'' 50 -output caterpillar.svg \
+      Ex : gengraph -format dot-svg ''caterpillar'' 50 -output caterpillar.svg \
              [[-label]] 2 ''path'' 30 [[-op shuffle]] -output path.svg \
              -format simple ''stable'' 100
 
-      Dans cette commande d'exemple :
+      Voici comment interpréter cette commande d'exemple.
 
-      - l'option ``-format dot-svg`` définit le format de sortie
-        à utiliser désormais ;
-      - ``''caterpillar'' 50`` empile un graphe chenille à 50 sommets
-        (sans le générer) ;
-      - ``-output caterpillar.svg`` génère le graphe, l'enregistre
-        dans ``caterpillar.svg`` (au format ``dot-svg`` précédemment
-        spécifié) et le dépile ;
-      - ``-label 2`` définit le mode d'étiquetage à utiliser désormais ;
-      - ``''path'' 30`` empile un chemin à 30 sommets (sans le
-        générer) ;
-      - ``-op shuffle`` programme la permutation des sommets du graphe
-        ``''path'' 30`` qui vient d'être empilé ;
-      - ``-output path.svg`` génère le graphe, l'enregistre dans
-        ``path.svg`` (toujours au format ``dot-svg``) et le dépile ;
-      - ``-format simple`` définit le format de sortie à utiliser
-        désormais ;
-      - ``''stable'' 100`` empile un stable à 100 sommets.
+      #. L'option ``-format dot-svg`` définit le format de sortie à
+         utiliser désormais.
+      #. ``''caterpillar'' 50`` empile un graphe chenille à 50 sommets
+         (sans le générer).
+      #. ``-output caterpillar.svg`` consomme le graphe en
+         l'enregistrant dans ``caterpillar.svg`` (au format ``dot-svg``
+         précédemment spécifié). Il est donc généré puis dépilé.
+      #. ``-label 2`` définit le mode d'étiquetage à utiliser désormais.
+      #. ``''path'' 30`` empile un chemin à 30 sommets (sans le
+         générer).
+      #. ``-op shuffle`` programme la permutation des sommets du graphe
+         ``''path'' 30`` qui vient d'être empilé. Ce dernier graphe est
+         absorbé par une nouvelle requête qui prend sa place dans la
+         pile.
+      #. ``-output path.svg`` consomme le graphe en l'enregistrant dans
+         ``path.svg`` (toujours au format ``dot-svg``).
+      #. ``-format simple`` définit le format de sortie à utiliser
+         désormais ;
+      #. ``''stable'' 100`` empile un stable à 100 sommets.
 
       Il reste alors dans la pile le stable à 100 sommets. Il est donc
       affiché, au format simple comme défini à la fin, et avec
@@ -807,12 +825,19 @@ OPTIONS
             par défaut seront néanmoins utilisées. Voir aussi [[``-view
             pos``]].
 
+....  ``-init``
+
+         Initialise la requête, la faisant passer en état initialisée.
+         Cela peut être intéressant si elle est par la suite dupliquée
+         (voir [[``-dup``]]), car l'initialisation (parfois couteuse) ne
+         sera alors pas réeffectuée, et du comptage de références est
+         fait plutôt qu'une vraie copie.
+
 ....  ``-store``
 
          Stocke le graphe en mémoire. Cela requiert un espace en O(n+m),
-         où n est le nombre de sommets et m le nombre d'arêtes. Le
-         graphe est remplacé dans la pile par un graphe déjà chargé, la
-         plupart de ses attributs étant conservés.
+         où n est le nombre de sommets et m le nombre d'arêtes. La
+         requête passe en état /'/stockée/'/.
 
          Ex : gengraph ''random'' 50 .05 **-store** [[-dup]] [[-op maincc]] [[-fast]]
 
@@ -826,8 +851,9 @@ OPTIONS
          sur la sortie standard. De cette manière, la matrice
          d'adjacence du graphe d'origine n'est parcourue entièrement
          qu'une seule fois : au moment du stockage avec ``-store``, les
-         autres parcours (causés par ``-dup``, ``-op maincc -fast`` et
-         l'affichage final) travaillant tous sur la liste d'adjacence.
+         autres parcours (causés par l'initialisation d'``-op maincc``
+         et l'affichage de chacune des deux requêtes) travaillant tous
+         sur la liste d'adjacence.
 
 ....  ``-print-prop``
 
@@ -883,13 +909,19 @@ OPTIONS
 
 ....  ``-discard``
 
-         Supprime le graphe ou le groupe fermé qui se trouve au sommet
+         Supprime la requête ou le groupe fermé qui se trouve au sommet
          de la pile. Sans effet si la pile est vide.
 
 ....  ``-dup``
 
-         Duplique le graphe ou le groupe fermé qui se trouve au sommet
+         Duplique la requête ou le groupe fermé qui se trouve au sommet
          de la pile.
+
+         Si une requête est en état paramétrable, ses données sont
+         entièrement copiées dans une nouvelle requête. Si une requête
+         est en mode initialisée ou stockée, c'est un simple comptage de
+         références qui est fait, de sorte que c'est la même requête qui
+         se trouve plusieurs fois dans la pile.
 
 ....  ``-output <fichier>``
 
@@ -1035,8 +1067,8 @@ OPTIONS
          ``-xy``, certaines opérations recopient les positions des
          sommets du graphe qu'elles absorbent.
 
-         Il y a deux types d'opérations, distinguées par la façon dont
-         la génération fonctionne :
+         Il y a deux types d'opérations, distingués par la façon dont la
+         génération fonctionne :
 
          - certaines opérations agissent en mémoire : dans ce cas, elles
            exécutent [[``-store``]] sur chaque graphe absorbé, puis
@@ -1051,7 +1083,7 @@ OPTIONS
          [[``-fast``]], qui va généralement utiliser la génération par
          liste ou par arêtes des graphes absorbés, éventuellement
          émulée par la génération par matrice. Pour éviter la lente
-         émulation, il est souvent préférable d'utiliser ``-store`` sur
+         émulation, il peut être préférable d'utiliser ``-store`` sur
          les opérandes.
 
 ....     ``-op identity (= -op del-v 0)``
@@ -2474,7 +2506,7 @@ OPTIONS
            (requiert un graphe géométrique, voir [[``-xy``]]) ;
          - ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
-         - ``no`` : ne rien afficher, à utiliser en combinaison avec
+         - ``none`` : ne rien afficher, à utiliser en combinaison avec
            [[``-header``]].
 
          Le choix ``auto`` conduit à utiliser le format simple pour la
@@ -4687,7 +4719,7 @@ GRAPHES
          clique. C'est un graphe triangulé (chordal) et un cas
          particulier de ''kstar n k''. On peut montrer que presque tous
          les graphes triangulés à n sommets sont des graphes scindés
-         (Bender et al. 1985), par forcément complets. Si k≥n-1, alors
+         (Bender et al. 1985), pas forcément complets. Si k≥n-1, alors
          il s'agit d'une clique, et si k=n-2, il s'agit d'une clique
          moins une arête. Si k=1 il s'agit d'une étoile à n-1 branches.
 

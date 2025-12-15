@@ -8,7 +8,7 @@
 // Codes pour les formats de sortie possibles (-format)
 enum {
   GG_F_AUTO,
-  GG_F_NO,
+  GG_F_NONE,
 
   GG_F_SIMPLE, // format par défaut, dit aussi standard ou simple (liste d'arêtes)
   GG_F_LIST,

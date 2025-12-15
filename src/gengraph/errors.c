@@ -69,6 +69,8 @@ void Error(int errorCode, ...)
       "les identifiants doivent être des entiers positifs (``%d`` fourni).",
     [GGERR_NO_MATCHING_QUERY] =
       "aucune requête ne correspond, pour la commande ``%s`` (argument n° %d) et le test ``%s``.",
+    [GGERR_INVALID_ON_INITIALIZED] =
+      "option ``%s`` invalide sur le graphe ``%s%s``, car il a déjà été initialisé.",
 
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",

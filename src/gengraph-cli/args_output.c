@@ -122,7 +122,7 @@ bool ParseOutputSettingsOptions(void)
   } else if (ARG_EQ("-format")) {
     cstring type = NextArg("type");
     FORMAT.format = index_of_str(type, {
-        [GG_F_AUTO] = "auto", [GG_F_NO] = "no",
+        [GG_F_AUTO] = "auto", [GG_F_NONE] = "none",
         [GG_F_SIMPLE] = "simple", [GG_F_LIST] = "list", [GG_F_MATRIX] = "matrix",
         [GG_F_SMATRIX] = "smatrix", [GG_F_XY] = "xy",
         [GG_F_DOT] = "dot", [GG_F_HTML] = "html", [GG_F_TIKZ] = "tikz",

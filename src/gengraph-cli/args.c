@@ -105,9 +105,7 @@ static void UseQuery(query * Q, bool isOperation)
   Q->gName = ARGS.argv[ARGS.stack[isOperation ? 1 : 0]];
   Q->gType = isOperation ? "-op " : "";
   if (!Q->isGroup) {
-    if (QSTACK.cur + 1 >= Q_STACK_LEN) {
-      FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
-    }
+    EnsureSpaceInQStack(1);
     ++QSTACK.cur;
     QSTACK.stack[QSTACK.cur] = Q;
   } else {
