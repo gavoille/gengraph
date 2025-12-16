@@ -535,13 +535,13 @@ HISTORIQUE
 
       Algorithmes :
       - Nouvelles options : [[``-extract``]], [[``-extract-all``]],
-        [[``-print-prop``]], [[``-print-test``]], [[``-prop``]],
+        ``-print-prop``, ``-print-test``, [[``-prop``]],
         [[``-sort[-inv]``]], [[``-test``]], ``-while``.
       - L'option [[``-filter``]] est modifiée pour utiliser et affecter
         la nouvelle pile, et reposer sur les options génériques
         [[``-test``]] et [[``-prop``]]. Elle ne permet plus d'afficher
         les valeurs, ce qui est maintenant le rôle de l'option
-        [[``-print-prop``]].
+        ``-print-prop``.
       - [[``-variant <v>``]] n'affecte plus que les graphes et les
         opérations. Pour les algorithmes, il faut utiliser l'écriture
         ``-check variant <v>``.
@@ -732,26 +732,26 @@ HISTORIQUE
         plutôt qu'à des étiquettes.
 
    v6.4, décembre 2025 :
-      - Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]
-        qui remplacent l'option ``-group``. L'option ``-group-n`` est
-        remplacée par [[``[before``]]. Les requêtes sont donc par défaut
-        en dehors de tout groupe.
-      - Suppression des options ``-dup-group`` et ``-output-group``,
-        dont les fonctionnalités sont reprises par [[``-dup``]] et
-        [[``-output``]]. [[``-discard``]] peut également traiter les
-        groupes.
+      Cette version, en plus d'apporter un certain nombre de nouveautés,
+      rend la syntaxe de GenGraph plus intuitive et plus flexible (mais
+      incompatible avec celle des précédentes versions) pour les tests
+      et propriétés, les groupes et les blocs de contrôle.
+
+      Graphes :
+      - Nouveaux graphes : ''for-graph'', ''random-permutation'',
+        ''random2''.
+      - Nouvelle option : [[``-init``]].
+      - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],
+        expliquant les différents états des requêtes.
+      - Correction d'une fuite de mémoire avec ''calls_tree''.
+
+      Opérations :
       - Les opérations qui prenaient un groupe en paramètre peuvent
         maintenant également fonctionner comme opérateurs binaires.
-      - Les blocs de contrôle du flux de commandes sont maintenant
-        ouverts avec des accolades [[``{``]]. ``@while``, ``@times`` et
-        ``@quit`` sont renommés en [[``}while``]], [[``}times``]] et
-        [[``{quit}``]].
       - Nouvelles opérations : [[``-op filter-deg``]], [[``-op
         filter-v``]], [[``-op permute``]].
       - L'ancien ``-op permute`` est renommé en [[``-op
         permute-random``]] (= ``-op shuffle``).
-      - Nouveaux graphes : ''for-graph'', ''random-permutation'',
-        ''random2''.
       - L'opération [[``-op iligra``]] est désormais correcte pour tous
         les graphes. Cependant, la prétendue très bonne complexité de sa
         variante était fausse.
@@ -759,16 +759,38 @@ HISTORIQUE
         négatif).
       - [[``-op accessible``]] et [[``-op cc+``]] ne stockent plus les
         graphes en mémoire.
-      - Les numéros de sommets ne sont plus décalés lors du chargement
-        d'un graphe au format simple (''load''). Précédemment, le sommet
-        de plus petit numéro présent dans l'entrée devenait le sommet
-        n° 0. À présent, il faut utiliser ``-op filter-v`` pour obtenir
-        ce comportement.
-      - Renommage de ``-format no`` en ``[[-format]] none``.
-      - Nouvelle option : [[``-init``]].
-      - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],
-        expliquant les différents états des requêtes.
+      - Correction d'une fuite de mémoire avec [[``-op union``]].
+
+      Algorithmes :
+      - Les tests et les propriétés sont maintenant spécifiés
+        directement avec les commandes qui les utilisent, il devient
+        inutile d'utiliser [[``-test``]] et [[``-prop``]]. Les tests
+        sont terminés par un point (pour permettre la composition).
       - Nouveaux tests : [[``-test same``]], [[``-test init``]],
         [[``-test store``]].
       - [[``-prop order``]] et [[``-prop size``]] ne stockent plus le
         graphe.
+
+      Formats :
+      - Les numéros de sommets ne sont plus décalés lors du chargement
+        d'un graphe au format simple (''load''). Précédemment, le sommet
+        de plus petit numéro présent dans l'entrée devenait le sommet
+        n° 0. À présent, il faut utiliser [[``-op filter-v``]] pour
+        obtenir ce comportement.
+      - Renommage de ``-format no`` en ``[[-format]] none``.
+
+      Groupes :
+      - Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]
+        qui remplacent l'option ``-group``. L'option ``-group-n`` est
+        remplacée par [[``[before``]]. Les requêtes sont donc par défaut
+        en dehors de tout groupe.
+      - Suppression des options ``-dup-group`` et ``-output-group``,
+        dont les fonctionnalités sont reprises par [[``-dup``]] et
+        [[``-output``]]. [[``-discard``]] peut maintenant également
+        traiter les groupes.
+
+      Blocs de contrôle :
+      - Les blocs de contrôle du flux de commandes sont maintenant
+        ouverts avec des accolades [[``{``]]. ``@while``, ``@times`` et
+        ``@quit`` sont renommés en [[``}while``]], [[``}times``]] et
+        [[``{quit}``]].
