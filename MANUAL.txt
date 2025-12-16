@@ -133,11 +133,11 @@ DESCRIPTION
       le même graphe avec l'expression ``2-(1 3 4 5) 1-0-3``. En voici
       une représentation graphique possible :
 
-      Ex :       1
-                / \
-             4-2   0
-              / \ /
-             5   3
+      !!!     1
+             / \
+          4-2   0
+           / \ /
+          5   3
 
       Il y a également des sucres pour les sommets universels : écrire
       ``i-*``, ``i->*`` ou ``*->i`` permet de connecter le sommet i à
@@ -157,8 +157,8 @@ DESCRIPTION
       Le seul sucre susceptible d'être utilisé lors de l'écriture de
       graphes au format simple par GenGraph est celui qui concerne les
       arêtes consécutives d'un chemin (``i-j-k``). Les autres (étoiles
-      et sommets universels) sont reconnus lors de la lecture (voir
-      [[GRAPHES EXTERNES]]).
+      et sommets universels) sont seulement reconnus lors de la lecture
+      (voir [[GRAPHES EXTERNES]]).
 
       Il peut aussi y avoir des commentaires de fin de ligne, préfixés
       par ``//`` (comme en C++). Certaines options activent la
@@ -177,9 +177,9 @@ DESCRIPTION
         options et n'est pas prête à être utilisée ;
       - /'/initialisée/'/ : le paramétrage de la requête est fixé, ses
         calculs globaux ont été effectués, et elle peut être utilisée et
-        dupliquée sans utiliser plus de mémoire ;
-      - /'/stockée/'/ : la requête occupe un espace en O(n+m) mais peut
-        être lue en O(n+m) ;
+        dupliquée ([[``-dup``]]) sans occuper plus de mémoire ;
+      - /'/stockée/'/ : la requête occupe un espace en O(n+m) mais le
+        graphe peut être lu en O(n+m) ;
       - **consommée** : la requête est utilisée et supprimée ;
       - **absorbée** : la requête a été enlevée de la pile mais n'a pas
         été supprimée, elle est devenue le paramètre d'une opération ou
@@ -191,8 +191,8 @@ DESCRIPTION
       consommées, et ne sont généralement pas stockées. Les options
       [[``-init``]] et [[``-store``]] permettent de forcer
       l'initialisation et le stockage. Ceux-ci peuvent également être
-      déclenchés par un test ou une propriété (voir [[``-test``]] et
-      [[``-prop``]]).
+      déclenchés par un test ou le calcul d'une propriété (voir
+      [[``-test``]] et [[``-prop``]]).
 
       À partir du moment où une requête est initialisée, on ne peut plus
       lui appliquer les options [[``-seed``]], [[``-fast``]],
