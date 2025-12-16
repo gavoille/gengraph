@@ -62,8 +62,14 @@ static InitReplacementData(delimiters, (
     { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, // Pour permettre l’échappement
     { "\33#", "\33[33m", "" }, // Placé par checkAndFormatList()
   ), "\\");
-static char delimsStack[12][8];
-static int delimsStackLen = 0;
+
+
+typedef struct {
+  char stack[12][8];
+  int len;
+} DelimsStack;
+
+DelimsStack delimsStack = {};
 
 
 void Clih_updateWinSize(int fd)
@@ -84,30 +90,24 @@ void Clih_updateWinSize(int fd)
 }
 
 
-static inline void delimsStackPush(char const * formattingCode)
+static void delimsStackPush(char const * formattingCode)
 {
-  assert(delimsStackLen < array_len(delimsStack));
-  sprintf(delimsStack[delimsStackLen], "%.*s", (int)(array_len(*delimsStack) - 1), formattingCode);
-  ++delimsStackLen;
+  assert(delimsStack.len < array_len(delimsStack.stack));
+  sprintf(delimsStack.stack[delimsStack.len], "%.*s", (int)(array_len(*delimsStack.stack) - 1), formattingCode);
+  ++delimsStack.len;
 }
 
-static inline void delimsStackPop()
+static void delimsStackPop()
 {
-  assert(delimsStackLen > 0);
-  --delimsStackLen;
-}
-
-static inline void assignDelimsStack(char dest[][8], int * destLen, char const src[][8], int srcLen)
-{
-  *destLen = srcLen;
-  memcpy(dest, src, srcLen * sizeof(*src));
+  assert(delimsStack.len > 0);
+  --delimsStack.len;
 }
 
 static int sprintDelimsStack(char * buf)
 {
   int pos = sprintf(buf, "\33[0");
-  for (int delimNum = 0; delimNum < delimsStackLen; ++delimNum) {
-    pos += sprintf(buf + pos, ";%s", delimsStack[delimNum]);
+  for (int delimNum = 0; delimNum < delimsStack.len; ++delimNum) {
+    pos += sprintf(buf + pos, ";%s", delimsStack.stack[delimNum]);
   }
   pos += sprintf(buf + pos, "m");
   return pos;
@@ -158,7 +158,7 @@ static Clih_ParserBuf format(char const * text)
           replState.dest = query + sprintf(query, "%s", formatQuery(query).s);
         }
       } else if (unit->isOpen) {
-        char delim[array_len(*delimsStack)];
+        char delim[array_len(*delimsStack.stack)];
         sprintf(delim, "%.*s", (int)(strlen(unit->dest) - 3), unit->dest + 2);
         delimsStackPush(delim);
       } else {
@@ -184,29 +184,25 @@ Clih_ParserBuf Clih_format(char const * text)
 Clih_ParserBuf Clih_formatAndWrap(char const * text)
 {
   int indent = strspn(text, " ");
-  #define assignDelimsStack(dest, src) \
-    assignDelimsStack(dest##delimsStack, &dest##delimsStackLen, src##delimsStack, src##delimsStackLen);
-  char my_delimsStack[array_len(delimsStack)][array_len(*delimsStack)];
-  int my_delimsStackLen;
-  assignDelimsStack(my_, );
+  DelimsStack myDStack = delimsStack; // Pile à l’endroit du dernier espace vu
   Clih_ParserBuf inBuf;
   int inPos = sprintDelimsStack(inBuf.s);
   strcpy(inBuf.s + inPos, format(text).s);
-  char old_delimsStack[array_len(delimsStack)][array_len(*delimsStack)];
-  int old_delimsStackLen = delimsStackLen; // C'est vraiment trop complexe…
-  assignDelimsStack(old_, );
-  assignDelimsStack(, my_);
+  DelimsStack oldDStack = delimsStack;
+  delimsStack = myDStack;
   Clih_ParserBuf outBuf;
   int outPos = 0, curCol = 0, outLastSpacePos = -1, lastSpaceCol = -1;
-  bool inCode = false;
+  bool inCode = false; // Indique si on est dans un code d’échappement ANSI
   for (inPos = 0; inBuf.s[inPos] != '\0'; ++inPos) {
     if (curCol + 1 >= Clih_winSize.cols && lastSpaceCol > indent) {
       char nextLineBeg[outPos - outLastSpacePos];
-      sprintf(nextLineBeg, "%.*s", outPos - (outLastSpacePos + 1), outBuf.s + outLastSpacePos + 1);
+      sprintf(nextLineBeg, "%.*s", outPos - outLastSpacePos - 1, outBuf.s + outLastSpacePos + 1);
       outPos = outLastSpacePos + sprintf(outBuf.s + outLastSpacePos, "\33[0m\n");
-      assignDelimsStack(, my_);
-      outPos += sprintDelimsStack(outBuf.s + outPos); // La complexité vient de la nécessité de faire ça
-      assignDelimsStack(my_, );
+      DelimsStack tmpDStack = delimsStack;
+      delimsStack = myDStack;
+      // La complexité de cette fonction vient de la nécessité de faire cet affichage en début de ligne
+      outPos += sprintDelimsStack(outBuf.s + outPos);
+      delimsStack = tmpDStack;
       outPos += sprintf(outBuf.s + outPos, "%*s%s", indent, "", nextLineBeg);
       curCol = curCol - (lastSpaceCol + 1) + indent;
       lastSpaceCol = indent;
@@ -214,11 +210,11 @@ Clih_ParserBuf Clih_formatAndWrap(char const * text)
     if (has_prefix(inBuf.s + inPos, "\33[")) {
       inCode = true;
       int inPos2 = inPos + 2;
-      char delim[array_len(*delimsStack)];
+      char delim[array_len(*delimsStack.stack)];
       int subPos;
       while (sscanf(inBuf.s + inPos2, "%[0-9]%n;%n", delim, &subPos, &subPos) == 1) {
         if (strcmp(delim, "0") == 0) {
-          delimsStackLen = 0;
+          delimsStack.len = 0;
         } else {
           delimsStackPush(delim);
         }
@@ -231,7 +227,7 @@ Clih_ParserBuf Clih_formatAndWrap(char const * text)
       if (isspace(inBuf.s[inPos])) {
         outLastSpacePos = outPos;
         lastSpaceCol = curCol;
-        assignDelimsStack(my_, );
+        myDStack = delimsStack;
       }
     } else if (inBuf.s[inPos] == 'm') {
       inCode = false;
@@ -243,7 +239,7 @@ Clih_ParserBuf Clih_formatAndWrap(char const * text)
     --outPos;
   }
   strcpy(outBuf.s + outPos, "\33[0m");
-  assignDelimsStack(, old_);
+  delimsStack = oldDStack;
   return outBuf;
 }
 
