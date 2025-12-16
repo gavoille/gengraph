@@ -162,7 +162,7 @@ Clih_ParserBuf replaceAll(char const * text, ReplacementData const * data)
 }
 
 
-bool isOpeningBracketForOption(char const * const * brackets, char const * inText, int inPos)
+static bool isOpeningBracketForOption(char const * const * brackets, char const * inText, int inPos)
 {
   if (inText[inPos + 1] == '\0' || isspace(inText[inPos + 1])) {
     return false;
@@ -173,6 +173,12 @@ bool isOpeningBracketForOption(char const * const * brackets, char const * inTex
   }
   char const * closingBrk = brackets[1] + (openingBrk - brackets[0]);
   return strchr(inText + inPos, *closingBrk) != NULL;
+}
+
+static bool isListEllipsis(char const * str)
+{
+  return has_prefix(str, "...") || has_prefix(str, "…") ||
+    strcmp(str, ".") == 0 || has_prefix(str, ". ");
 }
 
 bool getOptionCase(OptionCasesState * state)
@@ -239,7 +245,7 @@ bool getOptionCase(OptionCasesState * state)
       }
       ++depth;
     } else if (depth > 0 && strchr(brackets[1], inCrt) != NULL) {
-      if (!state->canonical && (has_prefix(inText + inPos + 1, "...") || has_prefix(inText + inPos + 1, "…"))) {
+      if (!state->canonical && isListEllipsis(inText + inPos + 1)) {
         return state->stackLen > 0 && getOptionCase(state);
       }
       --depth;
@@ -276,7 +282,7 @@ bool getOptionCase(OptionCasesState * state)
         }
         ++state->stackLen;
         --takenDepth;
-      } else if (has_prefix(inText + inPos, "...") || has_prefix(inText + inPos, "…")) {
+      } else if (isListEllipsis(inText + inPos)) {
         if (outPos > 0 && outText[outPos - 1] == ' ') {
           --outPos;
         }

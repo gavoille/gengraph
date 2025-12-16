@@ -770,6 +770,11 @@ HISTORIQUE
         [[``-test store``]].
       - [[``-prop order``]] et [[``-prop size``]] ne stockent plus le
         graphe.
+      - Suppression de ``-test forest``, et renommage de ``-test
+        is-forest`` et ``-test is-tree`` en [[``-test forest``]] et
+        [[``-test tree``]]. Au lieu d'écrire ``-test forest <sélecteur>
+        .``, il faut maintenant écrire ``-test forest cc <sélecteur> and
+        .``.
 
       Formats :
       - Les numéros de sommets ne sont plus décalés lors du chargement

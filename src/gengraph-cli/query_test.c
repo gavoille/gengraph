@@ -152,7 +152,7 @@ bool qtest_forest(query * Q, void * data)
   param_dfs * p = dfs(Q->G, 0, NULL);
   int c = p->nc; // nb de cc
   free_param_dfs(p);
-  return IntSelMatch(data, c) && CountEdges(Q->G) == Q->G->n - c;
+  return CountEdges(Q->G) == Q->G->n - c;
 }
 
 

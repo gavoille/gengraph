@@ -233,11 +233,21 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
   TESTS_HAS_IS(sub)
   TESTS_HAS_IS(isub)
   TEST_CONFIG("deg", deg, (PARAMS_INTSEL))
-  TEST_CONFIG("forest", forest, (PARAMS_INTSEL))
-  TEST_CONFIG("is-forest", forest, (PARAMS_INTSEL_CONST, .sel = "t"))
-  TEST_CONFIG("is-tree", forest, (PARAMS_INTSEL_CONST, .sel = "1"))
+  TEST_CONFIG("forest", forest, ())
+  if (ARG_EQ("tree")) {
+    qtest_t forestTest = NEW_TEST(forest),
+      ccTest = NEW_TEST(prop, PARAMS_INTSEL_CONST, .sel = "1");
+    NALLOCO(PropAndSel, ccData, { QPROPS[GetPropIndex("cc", false)], ccTest.data });
+    AssignData(&ccTest, ccData, &free_prop_and_sel);
+    forestTest.name = "tree";
+    qtest_t tests[] = { forestTest, ccTest };
+    qtest_t andTest = NEW_TEST(and, PARAMS_TESTS, 2, .testsStack = &(TestsArray){ tests, 2 });
+    andTest.name = ""; // pour que seulement "tree" soit affiché
+    return andTest;
+  }
+  TEST_CONFIG("tree", forest, (PARAMS_INTSEL_CONST, .sel = "1"))
   if (ARG_EQ("cycle")) {
-    qtest_t forestTest = NEW_TEST(forest, PARAMS_INTSEL_CONST, .sel = "t"),
+    qtest_t forestTest = NEW_TEST(forest),
       notTest = NEW_TEST(not, PARAMS_TESTS, 1, .testsStack = &(TestsArray){ &forestTest, 1 });
     notTest.name = ""; // pour que "cycle" ne soit affiché qu'une fois
     return notTest;

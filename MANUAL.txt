@@ -70,7 +70,7 @@ DESCRIPTION
       Exécution d'algorithme sur un graphe.
 
       Ex : gengraph ''cycle'' 3 -directed [[-check bfs]] 0
-           gengraph ''tutte'' [[-prop diameter]] [[-print-prop]]
+           gengraph ''tutte'' [[-prop diameter]]
            gengraph ''linial'' 7 3 [[-check kcolorsat]] 3 | glucose -model
 
       Application d'opérations en notation polonaise inversée.
@@ -229,8 +229,8 @@ DESCRIPTION
         les graphes dans un unique groupe puis utilisé ``[[-output]]
         -``.
       - Sinon, chaque graphe est affiché. On pourrait obtenir le même
-        résultat avec ``[[-prop stack]] [[-sort-inv]] [[{]] -output -
-        [[-print]] \'' [[-test true]] [[}while]]``.
+        résultat avec ``[[-sort-inv]] stack [[{]] -output - [[-print]]
+        \'' [[}while]] true .``.
 
       Ex : gengraph -format dot-svg ''caterpillar'' 50 -output caterpillar.svg \
              [[-label]] 2 ''path'' 30 [[-op shuffle]] -output path.svg \
@@ -856,26 +856,6 @@ OPTIONS
          et l'affichage de chacune des deux requêtes) travaillant tous
          sur la liste d'adjacence.
 
-....  ``-print-prop``
-
-         Affiche la valeur définie préalablement avec [[``-prop``]] pour
-         le graphe au sommet de la pile, sans le dépiler. Le graphe est
-         préalablement stocké si nécessaire, comme avec [[``-store``]].
-         Le nom de la propriété est affiché, ainsi que l'identifiant du
-         graphe ([[``-id``]]) s'il en a un.
-
-         Ex : gengraph … [[{]] [[-prop size]] **-print-prop** [[-discard]] [[-test true]] [[}while]]
-              gengraph … -prop … [[-sort]] { **-print-prop** -discard [[}times]] 10
-
-         Le premier exemple affiche le nombre d'arêtes de chaque graphe.
-         Le second exemple permet d'avoir les dix valeurs maximum pour
-         la propriété, en sondant tous les graphes de la pile.
-
-....  ``-print-test``
-
-         Affiche le résultat du test préalablement défini avec
-         [[``-test``]], dans le même style que [[``-print-prop``]].
-
 ....  ``-id <id>``
 
          Donne au graphe l'identifiant ``id``, qui doit être un entier
@@ -1012,39 +992,48 @@ OPTIONS
          peut être négatif ; les identifiants inférieurs à −``s`` sont
          éliminés.
 
-....  ``-extract``
+....  ``-extract <test> .``
 
          Place au sommet de la pile le premier graphe du groupe pour
-         lequel le test défini avec [[``-test``]] est vrai, en
-         commençant l'analyse à partir du sommet de la pile. Si aucun
-         graphe ne correspond, c'est une erreur fatale. Si le graphe
-         trouvé était au sein d'un groupe imbriqué, il en est sorti et
-         la taille du groupe diminue de 1.
+         lequel le ``test`` indiqué est vrai (voir [[``-test``]] pour
+         les différents tests possibles), en commençant l'analyse à
+         partir du sommet de la pile. Si aucun graphe ne correspond,
+         c'est une erreur fatale. Si le graphe trouvé était au sein d'un
+         groupe imbriqué, il en est sorti et la taille du groupe diminue
+         de 1.
 
-....  ``-extract-all``
+....  ``-extract-all <test> .``
 
          Place dans un groupe au sommet de la pile tous les graphes du
-         groupe pour lesquels le test défini avec [[``-test``]] est
-         vrai, en préservant l'ordre relatif des graphes dans les deux
-         groupes. Les graphes peuvent être extraits de groupes
-         imbriqués.
+         groupe pour lesquels le ``test`` indiqué est vrai (voir
+         [[``-test``]] pour les différents tests possibles) est vrai, en
+         préservant l'ordre relatif des graphes dans les deux groupes.
+         Les graphes peuvent être extraits de groupes imbriqués, faisant
+         diminuer la taille de ceux-ci.
 
-....  ``-filter``
+....  ``-filter <test> .``
 
-         Supprime tous les graphes du groupe pour lesquels le test
-         défini avec [[``-test``]] est faux. Équivalent à ``[[-test
-         not]] [[-extract-all]] [[-discard]] -test not``.
+         Supprime tous les graphes du groupe pour lesquels le ``test``
+         indiqué est faux (voir [[``-test``]] pour les différents tests
+         possibles). Équivalent à ``[[-extract-all]] <test> not .
+         [[-discard]]``.
 
-....  ``-sort[-inv]``
+....  ``-sort[-inv] <propriété>``
 
-         Trie les graphes du groupe selon la valeur préalablement
-         définie avec [[``-prop``]]. Au sommet de la pile se trouvera le
-         graphe ayant la plus grande valeur (``-sort``) ou la plus
-         petite (``-sort-inv``).
+         Trie les graphes du groupe selon la propriété indiquée (voir
+         [[``-prop``]] pour les différentes propriétés disponibles). Au
+         sommet de la pile se trouvera le graphe ayant la plus grande
+         valeur (``-sort``) ou la plus petite (``-sort-inv``).
 
          S'il y a des groupes imbriqués, les graphes se trouvant entre
          chaque paire de séparateurs de groupe consécutifs sont triés
          indépendamment.
+
+         Ex : gengraph … **-sort** degmin { [[-prop degmin]] [[-discard]] [[}times]] 10
+
+         Cet exemple permet d'avoir les dix valeurs maximum pour la
+         propriété « degré minimum », en sondant tous les graphes de la
+         pile (ou du dernier groupe encore ouvert).
 
    OPÉRATIONS ET ALGORITHMES
 
@@ -1474,12 +1463,12 @@ OPTIONS
          dessous.
 
          Certaines options ``-check <propriété>`` font redondance avec
-         la combinaison ``[[-prop]] <propriété> [[-print-prop]]``, mais
+         la commande ``[[-prop]] <propriété>`` équivalente, mais
          affichent davantage d'informations, par exemple le nombre de
          tests effectués. Aussi, lorsqu'il n'y a pas d'option ``-check``
          de même nom, ``-check <propriété>`` est un alias pour ``-prop
-         <propriété> -print-prop -discard``, afin de conserver certaines
-         options ``-check`` datant d'avant GenGraph v6.0.
+         <propriété> -discard``, afin de conserver certaines options
+         ``-check`` datant d'avant GenGraph v6.0.
 
 ....     ``-check info``
 
@@ -2083,21 +2072,27 @@ OPTIONS
 
 ....  ``-prop <propriété>``
 
-         Définit la propriété utilisée pour les options
-         [[``-print-prop``]], [[``-sort``]] et [[``-test prop``]]. À
-         l'heure actuelle, ces propriétés sont toutes des nombres
-         entiers.
+         Calcule et affiche, pour le graphe au sommet de la pile, la
+         valeur de la ``propriété`` donnée, sans dépiler la requête. Le
+         graphe est préalablement initialisé ou stocké si nécessaire,
+         comme avec [[``-init``]] ou [[``-store``]]. Le nom de la
+         propriété est affiché, ainsi que l'identifiant du graphe
+         ([[``-id``]]) s'il en a un. La requête reste sur la pile.
 
-         La plupart des propriétés requièrent que le graphe soit stocké
-         pour être calculées. Si la requête n'était pas déjà dans l'état
-         stockée, elle y passe, comme si on lui avait appliqué l'option
-         [[``-store``]].
+         À l'heure actuelle, ces propriétés sont toutes des nombres
+         entiers. Les mêmes propriétés peuvent être utilisées pour
+         l'option [[``-sort[-inv]``]] et également pour des tests avec
+         sélecteur (voir [[``-test``]]).
+
+         Ex : gengraph … [[{]] **-prop** size [[-discard]] [[}while]] true .
+
+         Cet exemple affiche le nombre d'arêtes de chaque graphe.
 
 ....     ``-prop id``
 
             Identifiant du graphe (voir [[``-id``]]).
 
-            Ex : gengraph ''tutte'' [[-id]] 42 **-prop id** -print-prop [[-discard]]
+            Ex : gengraph ''tutte'' [[-id]] 42 **-prop id** [[-discard]]
 
             Cet exemple affiche 42.
 
@@ -2133,8 +2128,8 @@ OPTIONS
 
 ....     ``-prop deg[min|max]``
 
-            Degré minimum ou maximum du graphe. Voir aussi
-            [[``-check deg``]].
+            Degré minimum ou maximum du graphe. Voir aussi [[``-check
+            deg``]].
 
 ....     ``-prop radius``
 
@@ -2184,7 +2179,7 @@ OPTIONS
 
             !!! gengraph ''clique'' 5 ''wagner'' ''prism'' 5 \
                   ''hajos'' ''cycle'' 3 [[-op union]] \
-                  ''load'' G [[-test is-minor]] [[-filter]]
+                  ''load'' G [[-filter]] is-minor .
 
 ....     ``-prop hyper``
 
@@ -2202,39 +2197,35 @@ OPTIONS
 
             Voir aussi [[``-check clique``]].
 
-....     ``-prop prop``
+....  ``-test <test> [<paramètre>]... ... <test> [<paramètre>]... .``
 
-            Propriété actuelle, définie avec [[``-prop``]]. Une commande
-            ``-prop prop`` est sans effet ; mais la commande [[``-test
-            prop``]] permet d'utiliser la propriété actuelle.
+         Affiche, pour le graphe au sommet de la pile, le résultat d'un
+         test, c'est-à-dire une propriété booléenne. Cette option
+         fonctionne comme [[``-prop``]]. Cependant, les tests peuvent
+         prendre des paramètres, et même être composés en notation
+         polonaise inversée avec des opérateurs booléens (donnés dans la
+         liste de tests plus bas). S'il n'y a pas d'opérateur booléen
+         (test non composé), il ne faut fournir qu'un seul test. La
+         description du test complet (composé ou non) doit toujours être
+         terminée par un point.
 
-....  ``-test <test> [<paramètre>]...``
+         Les tests listés ci-dessous peuvent également être utilisés
+         avec les options [[``-filter``]], [[``-extract``]],
+         [[``-extract-all``]] et [[``}while``]].
 
-         Définit le test à utiliser pour les options [[``-filter``]],
-         [[``-extract``]], [[``-extract-all``]], [[``}while``]] et
-         [[``-print-test``]]. Chaque test est une fonction booléenne
-         prenant en paramètre une requête de graphe. Il peut être
-         inversé avec [[``-test not``]].
+         Certains tests absorbent le graphe se trouvant au sommet de la
+         pile afin de l'utiliser comme paramètre. La description du test
+         parle alors d'un « graphe absorbé ».
 
-         La plupart des tests requièrent que le graphe soit
-         préalablement stocké. Ainsi, si un graphe à tester n'est pas
-         encore stocké, alors il est stocké comme si on lui avait
-         appliqué l'option [[``-store``]].
-
-         Certains tests absorbent le graphe ou le groupe de graphes se
-         trouvant au sommet de la pile afin de l'utiliser comme
-         paramètre. La description du test parle alors d'un « graphe
-         absorbé » ou « groupe absorbé ». Chaque graphe absorbé est
-         immédiatement stocké.
-
-         Certains tests demandent en paramètre un sélecteur de nombres
-         entiers, notamment [[``-test prop``]] et ``-test <propriété>``.
-         Par exemple, ``-test id 5-8 [[-filter]]`` conduit à ne garder
-         dans la pile que les graphes dont l'identifiant se situe entre
-         5 et 8. De manière générale, un sélecteur est soit ``t`` (pour
-         « true ») pour accepter toutes les valeurs, soit une suite de
-         codes séparés par des ``,`` (interprétées comme « ou »),
-         respectant l'un de ces formats (avec ``x`` et ``y`` entiers) :
+         Il est possible de tester si la valeur d'une propriété de
+         l'option [[``-prop``]] se trouve dans un ensemble d'entiers
+         donné (voir ``-test <propriété>``). Par exemple, ``-filter id
+         5-8 .`` conduit à ne garder dans la pile (ou le groupe) que les
+         graphes dont l'identifiant se situe entre 5 et 8. De manière
+         générale, un sélecteur est soit ``t`` (pour « true ») pour
+         accepter toutes les valeurs, soit une suite de codes séparés
+         par des ``,`` (interprétées comme « ou »), respectant l'un de
+         ces formats (avec ``x`` et ``y`` entiers) :
 
             - ``x`` ou ``=x``  →  égal à x
             - ``<x``       →  inférieur à x
@@ -2245,10 +2236,10 @@ OPTIONS
             - ``%x``       →  divisible par x
             - ``%x=y``     →  congru à y modulo x
 
-         Ex : gengraph … **[[-test order]] '5,7-13,>100'** -filter
-              gengraph … **-test order 5-10** -filter [[{]] \
-                -prop order -print-prop [[-discard]] **-test true** }while
-              gengraph … **-test cc %2=1** -filter
+         Ex : gengraph … -filter order '5,7-13,>100' .
+              gengraph … -filter order 5-10 . [[{]] \
+                [[-prop order]] [[-discard]] }while true .
+              gengraph … -filter cc %2=1 .
 
          Le premier exemple conserve les graphes ayant un ordre n
          vérifiant soit n=5, soit 7 ≤ n ≤ 13, soit n>100. Le deuxième
@@ -2259,95 +2250,83 @@ OPTIONS
          des guillemets comme dans ``'>14'``) avec les interpréteurs de
          commandes les plus courants.
 
-         Il est possible de combiner plusieurs tests en notation
-         polonaise inversée, à l'aide de [[``-test and``]] par exemple.
-         À cette fin, une (petite) pile de tests est maintenue, ses
-         éléments étant libérés lorsqu'elle déborde.
-
-....     ``-test true``
+....     ``-test true .``
 
             Toujours vrai (test par défaut). Avec [[``}while``]], cela
             sert aussi à faire le saut tant qu'il reste des graphes dans
             la pile.
 
-....     ``-test not``
+....     ``-test not .``
 
-            Contraire du test précédemment défini.
+            Contraire du test précédent.
 
-....     ``-test and``
+....     ``-test and .``
 
-            Si les deux tests précédemment définis sont vrais.
+            Si les deux tests précédents sont vrais.
 
-....     ``-test or``
+....     ``-test or .``
 
-            Si au moins l'un des deux tests précédemment définis est
-            vrai.
+            Si au moins l'un des deux tests précédents est vrai.
 
-....     ``-test xor``
+....     ``-test xor .``
 
-            Si exactement un des deux tests précédemment définis est
-            vrai.
+            Si exactement un des deux tests précédents est vrai.
 
-....     ``-test random <p>``
+....     ``-test random <p> .``
 
             Vrai avec une probabilité ``p`` (entre 0 et 1).
 
-....     ``-test init``
+....     ``-test init .``
 
             Si le graphe est initialisé ([[``-init``]]).
 
-....     ``-test store``
+....     ``-test store .``
 
             Si le graphe est stocké ([[``-store``]]).
 
-....     ``-test prop <sélecteur>``
-....     ``-test <propriété> <sélecteur>``
-....     -test stack|id|groups|group-size|order|size|cc|degmin|degmax|radius|diameter|degenerate|gcolor|girth|cut-vertex|tw|hyper <sélecteur> ....
+....     ``-test <propriété> <sélecteur> .``
+....     -test stack|id|groups|group-size|order|size|cc|degmin|degmax|radius|diameter|degenerate|gcolor|girth|cut-vertex|tw|hyper <sélecteur> . ....
 
             Présence, dans ``sélecteur``, de la valeur de la propriété.
+            Les propriétés acceptées sont celles de l'option
+            [[``-prop``]].
 
-            ``-test prop`` utilise la propriété qui a été définie
-            précédemment avec [[``-prop``]], en vigueur au moment de la
-            mise en place du test. La deuxième variante permet de tester
-            directement n'importe quelle propriété acceptée également
-            par ``-prop``.
-
-            Ex : gengraph ''clique'' 5 [[-prop size]] [[-print-prop]] **-test prop =10** [[-print-test]] [[-discard]]
+            Ex : gengraph ''clique'' 5 [[-prop size]] **-test size 10 .** [[-discard]]
 
             Cet exemple affiche 10, puis oui.
 
-....     ``-test same-id``
+....     ``-test same-id .``
 
             Égalité entre l'identifiant du graphe et celui d'un graphe
             du groupe absorbé. Les graphes absorbés ne sont pas
             stockés ; seul leur identifiant est conservé pour les tests.
 
-            Ex : gengraph ''load+'' F1 ''load+'' F2 **-test same-id** [[-test not]] [[-filter]]
+            Ex : gengraph ''load+'' F1 ''load+'' F2 [[-filter]] **same-id** not .
 
             Cet exemple charge les graphes du fichier ``F1`` et supprime
             ceux dont l'identifiant se trouve également dans ``F2``.
 
-....     ``-test same``
+....     ``-test same .``
 
             Égalité entre le graphe et le graphe absorbé. Ils doivent
             avoir les mêmes numéros de sommets et les mêmes arêtes, seul
             l'ordre des arêtes peut être différent.
 
-            Ex : gengraph [[{]] [[-discard]] ''random'' 5 .5 [[-op maincc]] ''triangle'' **-test same** [[}while]]
+            Ex : gengraph [[{]] [[-discard]] ''random'' 5 .5 [[-op maincc]] ''triangle'' [[}while]] **same** .
 
-....     ``-test iso``
+....     ``-test iso .``
 
             Existence d'un isomorphisme au graphe absorbé. Ce test est
             très lent, voir [[``-check iso``]].
 
-            Ex : gengraph ''cycle'' 3 ''complete'' 3 ''cube'' ''triangle'' **-test iso** [[-test not]] [[-filter]]
+            Ex : gengraph ''cycle'' 3 ''complete'' 3 ''cube'' ''triangle'' [[-filter]] **iso** not .
 
             Dans cet exemple, le graphe ''triangle'' est absorbé par le
             test. N'est laissé sur la pile que le graphe ''cube'' car
             c'est le seul qui n'est pas isomorphe au triangle.
 
-....     ``-test has-minor``
-....     ``-test is-minor``
+....     ``-test has-minor .``
+....     ``-test is-minor .``
 
             Présence du graphe absorbé comme mineur du graphe
             (``has-minor``), ou au contraire, présence du graphe comme
@@ -2358,8 +2337,8 @@ OPTIONS
 
             Voir [[``-prop tw``]] pour un exemple.
 
-....     ``-test has-sub``
-....     ``-test is-sub``
+....     ``-test has-sub .``
+....     ``-test is-sub .``
 
             Si le graphe a le même nombre de sommets que le graphe
             absorbé, présence de ce dernier comme sous-graphe couvrant
@@ -2368,46 +2347,41 @@ OPTIONS
             par un sous-graphe H s'ils ont le même nombre de sommets et
             si chaque arête de H se retrouve dans G.
 
-....     ``-test has-isub``
-....     ``-test is-isub``
+....     ``-test has-isub .``
+....     ``-test is-isub .``
 
             Présence du graphe absorbé comme sous-graphe induit du
             graphe (``has-isub``), ou au contraire, présence du graphe
             comme sous-graphe induit du graphe absorbé (``is-isub``).
 
-....     ``-test deg <sélecteur>``
+....     ``-test deg <sélecteur> .``
 
             Si tous les degrés du graphe sont compris dans l'ensemble
-            déterminé par ``sélecteur``. Ainsi, ``-test deg 4-7`` est
-            vrai pour tous les graphes avec un degré minimum d'au moins
-            4 et un degré maximum d'au plus 7.
+            déterminé par ``sélecteur``. Ainsi, ``deg 4-7`` est vrai
+            pour tous les graphes avec un degré minimum d'au moins 4 et
+            un degré maximum d'au plus 7.
 
-....     ``-test forest <sélecteur>``
-
-            Si le graphe est une forêt dont le nombre d'arbres est
-            dans l'ensemble déterminé par ``sélecteur``.
-
-....     ``-test is-forest (= -test forest t)``
+....     ``-test forest .``
 
             Si le graphe est une forêt.
 
-....     ``-test is-tree (= -test forest 1)``
+....     ``-test tree . (= -test forest cc 1 and .)``
 
             Si le graphe est un arbre.
 
-....     ``-test cycle (= -test forest t -test not)``
+....     ``-test cycle . (= -test forest not .)``
 
             Présence d'un cycle dans le graphe.
 
-....     ``-test bipartite (= -test gcolor <3)``
+....     ``-test bipartite . (= -test gcolor '<3' .)``
 
             Si le graphe est biparti.
 
-....     ``-test connected (= -test cc 1)``
+....     ``-test connected . (= -test cc 1 .)``
 
             Connexité du graphe.
 
-....     ``-test biconnected``
+....     ``-test biconnected .``
 
             2-connexité du graphe. Un graphe G est k-connexe s'il n'y a
             pas d'ensemble avec <k sommets qui déconnecte G ou laisse G
@@ -2415,10 +2389,10 @@ OPTIONS
             possède pas de sommet d'articulation et a plus de 2 sommets.
             Les cliques de taille k+1 sont k-connexes.
 
-....     ``-test ps1``
-....     ``-test ps1b``
-....     ``-test ps1c``
-....     ``-test ps1x <n> <u_1> <v_1> … <u_n> <v_n>``
+....     ``-test ps1 .``
+....     ``-test ps1b .``
+....     ``-test ps1c .``
+....     ``-test ps1x <n> <u_1> <v_1> … <u_n> <v_n> .``
 
             Test ``ps1``, correspondant à la fonction f(G,{}) décrite
             ci-après.
@@ -2486,7 +2460,7 @@ OPTIONS
             Dans tous les cas, si G n'est pas connexe, le résultat n'est
             pas déterminé.
 
-....     ``-test tw2``
+....     ``-test tw2 .``
 
             Si la largeur arborescente du graphe est ≤ 2. L'algorithme
             est en O(n²). Ce test peut être utilisé pour relever (plus
@@ -2842,18 +2816,18 @@ OPTIONS
          tel bloc est fermé par une instruction [[``}while``]] ou
          [[``}times``]]. Les blocs peuvent être imbriqués.
 
-....  ``}while``
+....  ``}while <test> .``
 
          Répète l'exécution à l'accolade correspondante (voir [[``{``]])
-         tant que le test défini avec [[``-test``]] est vrai pour le
-         graphe au sommet de la pile.
+         tant que le test indiqué est vrai pour le graphe au sommet de
+         la pile. Les tests possibles sont ceux de l'option
+         [[``-test``]].
 
          Si la pile est vide, le test n'est pas exécuté et est considéré
-         comme faux. ``[[-test true]] **}while**`` permet donc de
-         répéter des traitements tant qu'il reste des graphes dans la
-         pile.
+         comme faux. ``}while true .`` permet donc de répéter des
+         traitements tant qu'il reste des graphes dans la pile.
 
-         Ex : gengraph { ''random'' 30 .2 [[}times]] 20 { [[-prop size]] [[-print-prop]] -test true [[-discard]] **}while**
+         Ex : gengraph { ''random'' 30 .2 [[}times]] 20 { [[-prop size]] [[-discard]] **}while** true .
 
          Cette commande peut aussi servir à générer des graphes
          aléatoires jusqu'à en obtenir un qui respecte certains
@@ -2866,8 +2840,8 @@ OPTIONS
                   -discard -discard \
                   ''random'' 5 .5 [[-op maincc]] \
                   [[-dup]] [[-op line-graph]] \
-                  ''triangle'' [[-test same]] [[-test order 0]] [[-test or]] \
-                **}while**
+                  ''triangle'' \
+                **}while** same order 0 or .
 
 ....  ``}times <n>``
 
