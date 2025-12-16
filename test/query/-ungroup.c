@@ -33,7 +33,7 @@ int main(int argc, char * argv[])
   Run("[before", "4", "]", "-discard");
   EnsureGroupSeps(0, {});
 
-  Run("null", "null", "[", "null", "empty", "1", "-test", "order", "0", "-filter", "]ungroup");
+  Run("null", "null", "[", "null", "empty", "1", "-filter", "order", "0", ".", "]ungroup");
   EnsureGroupSeps(3, {});
 
   Run("-discard", "-discard", "-discard");

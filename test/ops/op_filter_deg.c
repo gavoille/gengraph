@@ -1,4 +1,5 @@
 #include "../common.h"
+#include <gengraph/graph.h>
 
 
 int main(void)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include <gengraph/graph.h>
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-cli/util.h>
 #include <gengraph-formats/format.h>
@@ -10,11 +11,11 @@ settings SETT = { .seedBits = 64 };
 
 
 void InitTest(cstring title)
-/* Fait la même initialisation que le main() de gengraph-cli/main.c, puis affiche un entête. */
+/*
+  Fait la même initialisation que le main() de gengraph-cli/main.c, puis
+  affiche un entête.
+*/
 {
-  SETT.prop = QPROPS[0]; // propriété et test par défaut
-  SETT.tests[0] = (qtest_t){ "true", &qtest_true };
-
   TopChrono(0); // initialise tous les chronomètres internes
 
   InitMainSeed(); // initialisation vraiment aléatoire sur 64 bits
@@ -33,16 +34,7 @@ void InitTest(cstring title)
 
 
 void DeinitTest(void)
-{
-  free_query(QSTACK.stack[0]);
-
-  // on désalloue les tests
-  for (int i = 0; i <= SETT.curTest; ++i) {
-    if (SETT.tests[i].free_data != NULL) {
-      SETT.tests[i].free_data(SETT.tests[i].data);
-    }
-  }
-}
+{ free_query(QSTACK.stack[0]); }
 
 
 void ChangeMainSeed(uint64_t seed)
@@ -60,7 +52,6 @@ void PopLastQuery(query * Q, graph * G)
 */
 {
   assert(Q == QSTACK.stack[QSTACK.cur]);
-
   free_graph(G);
   free_query(Q);
   --QSTACK.cur;

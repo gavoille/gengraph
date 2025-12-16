@@ -1,4 +1,5 @@
 #include "../common.h"
+#include <gengraph/algos/algos.h>
 
 
 int main(int argc, char * argv[])
@@ -47,9 +48,9 @@ int main(int argc, char * argv[])
       { GROUP_OPENING, 5 }, { GROUP_CLOSING, 8 },
     });
 
-  EnsureSameGraph(QSTACK.stack[2], QSTACK.stack[5]);
-  EnsureSameGraph(QSTACK.stack[3], QSTACK.stack[6]);
-  EnsureSameGraph(QSTACK.stack[4], QSTACK.stack[7]);
+  assert(IsSameGraph(QSTACK.stack[2], QSTACK.stack[5]));
+  assert(IsSameGraph(QSTACK.stack[3], QSTACK.stack[6]));
+  assert(IsSameGraph(QSTACK.stack[4], QSTACK.stack[7]));
 
   Run("-discard", "-discard");
   EnsureGroupSeps(1, {});

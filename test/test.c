@@ -1,35 +1,7 @@
 #include "common.h"
+#include <gengraph/graph.h>
 #include <gengraph/util/misc.h>
 #include <gengraph/algos/algos.h>
-
-
-void EnsureSameGraph(query * Q1, query * Q2)
-/*
-  Assure (avec assert()) que Q1 et Q2 ont le même nombre de sommets et
-  les mêmes arêtes. Utilise QueryList(). Fait le même travail que la
-  fonction IsSameGraph.
-*/
-{
-  QueryInit(Q1);
-  QueryInit(Q2);
-  assert(Q1->n == Q2->n);
-  for (int i = 0; i < Q1->n; ++i) {
-    QueryList(Q1, i);
-    QueryList(Q2, i);
-    assert(Q1->d == Q2->d);
-    NALLOC0(int, k, Q1->n);
-    for (int a = 0; a < Q1->d; ++a) {
-      ++k[Q1->L[a]];
-      --k[Q2->L[a]];
-    }
-    for (int a = 0; a < Q1->d; ++a) {
-      assert(k[Q1->L[a]] == 0 && k[Q2->L[a]] == 0);
-    }
-    free(k);
-    free(Q1->L);
-    free(Q2->L);
-  }
-}
 
 
 void EnsureIsomorphic(query * Q1, query * Q2)

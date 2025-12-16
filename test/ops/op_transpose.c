@@ -1,4 +1,5 @@
 #include "../common.h"
+#include <gengraph/algos/algos.h>
 
 
 int main(void)
@@ -14,7 +15,7 @@ int main(void)
   query * Q1 = QSTACK.stack[1], // random
     * Q2 = QSTACK.stack[2]; // -op transpose
 
-  EnsureSameGraph(Q1, Q2);
+  assert(IsSameGraph(Q1, Q2));
 
   PopLastQuery(Q2, NULL);
   PopLastQuery(Q1, NULL);

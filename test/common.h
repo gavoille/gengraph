@@ -25,7 +25,6 @@ fixed_str ChangeFilename(char const * origPath, char const * newFilename);
   } while (false)
 
 
-void EnsureSameGraph(query * Q1, query * Q2);
 void EnsureIsomorphic(query * Q1, query * Q2);
 
 void QuickCheckISub(query * Q1, query * Q2, int const vAssoc[], int nbChecks);
