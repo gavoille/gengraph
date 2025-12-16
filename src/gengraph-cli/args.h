@@ -2,7 +2,7 @@
 #define GENGRAPH_CLI_ARGS_H
 
 
-#include "settings.h"
+#include "query_test.h"
 #include "help.h"
 
 
@@ -54,12 +54,9 @@ void ParseCheckArgs(void);
 query * ExecCheckAndGetGraph(query * Q);
 
 // args_test.c
-inline bool CallCurTest(query * Q)
-{
-  qtest_t * test = &SETT.tests[SETT.curTest];
-  return test->test(Q, test->data);
-}
-void ParseTestArgs(void);
+int GetPropIndex(char const * propName, bool mustBeProp);
+void free_test(qtest_t test);
+qtest_t ParseTestArgs(void);
 fixed_str GetTestName(qtest_t test);
 
 // args_xy.c

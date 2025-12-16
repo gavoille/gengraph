@@ -186,18 +186,15 @@ void ParseCheckArgs(void)
 
   else {
     // on vérifie si une propriété correspond
-    qprop_t prop = SETT.prop;
-    if (strcmp(ARGS.cur, "prop") != 0) {
-      int i = 0;
-      while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, ARGS.cur) != 0) ++i;
-      prop = QPROPS[i];
-    }
-    if (prop.name != NULL) {
+    int i = GetPropIndex(ARGS.cur, false);
+    if (i >= 0) {
       if (QSTACK.cur > 0) {
+        // même comportement qu'avec -prop
         query * Q = QSTACK.stack[QSTACK.cur];
         if (Q->id >= 0) {
           printf("[%d] ", Q->id);
         }
+        qprop_t prop = QPROPS[i];
         printf("%s: %d\n", prop.name, prop.prop(Q));
       }
       CHECK.mode = CHECK_NONE;

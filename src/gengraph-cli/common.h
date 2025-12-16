@@ -5,7 +5,14 @@
 #include <gengraph/common.h>
 
 
-#define Q_STACK_LEN 256 // taille maximale de la pile de requêtes (allouée statiquement)
+/*
+  Taille maximale de la pile des requêtes, de la pile des séparateurs de
+  groupes et de la pile des tests. Les trois sont allouées statiquement
+  et dépasser la taille est une erreur. On peut au besoin augmenter
+  cette valeur. On pourrait également songer à faire de l'allocation
+  dynamique.
+*/
+#define Q_STACK_LEN 256 // taille maximale de la pile des requêtes, de la pile (allouée statiquement)
 
 typedef struct query query;
 
@@ -33,6 +40,16 @@ extern query_stack QSTACK;
 #define TOP_GROUP_BOUNDS(firstQ, nbQ) \
   int const firstQ = QSTACK.groups[QSTACK.grpCur].startPos, \
     nbQ = QSTACK.cur - firstQ + 1
+
+
+// Réglages indépendants d'une requête spécifique
+// (il n'y en a pas beaucoup ici, beaucoup plus dans GenGraph Formats)
+typedef struct {
+  int seedBits;  // nombre de bits utilisés pour les valeurs aléatoires (-seed-bits)
+  bool htmlHelp; // aide HTML activée avec -html
+} settings;
+
+extern settings SETT;
 
 
 #endif

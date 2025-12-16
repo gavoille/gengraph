@@ -40,10 +40,7 @@ static void RemoveGroupsAfterStack(void)
 static void ParseOptionArgs(void)
 /* Exécute une option à partir de ARGS.argv[ARGS.argi]. */
 {
-  if (ParseMiscOptions() || ParseOutputSettingsOptions()) {
-  } else if (ARG_EQ("-test")) {
-    ParseTestArgs();
-  } else if (ParseGroupOptions()) {
+  if (ParseMiscOptions() || ParseOutputSettingsOptions() || ParseGroupOptions()) {
   } else { // options qui requièrent un graphe sur la pile
     bool hasGraph = QSTACK.cur >= 1; // sans graphe, on peut quand même afficher l'aide
     if (ParseQueryMiscOptions(QSTACK.stack[QSTACK.cur])) {
@@ -52,7 +49,9 @@ static void ParseOptionArgs(void)
     } else if (ARG_EQ("-check")) {
       ParseCheckArgs();
       if (hasGraph) {
-        if (CHECK.mode != CHECK_NONE) Check(QSTACK.stack[QSTACK.cur]);
+        if (CHECK.mode != CHECK_NONE) { // on a CHECK_NONE si on a utilisé -check pour calculer une propriété
+          Check(QSTACK.stack[QSTACK.cur]);
+        }
         --QSTACK.cur;
       }
     } else if (ParseStackOptions() || ParseOutputOptions()) {
@@ -75,13 +74,13 @@ static void TakeGraphGroup(query * Q)
   if (Q->error != GGERR_NOTHING) {
     FatalError(Q->error);
   } else if (QSTACK.cur + Q->param.QLen >= Q_STACK_LEN || QSTACK.grpCur + 2 >= Q_STACK_LEN) {
-    FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
+    FatalError(GGERR_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
   }
   // ouvre le groupe
   ++QSTACK.grpCur;
   QSTACK.groupSeps[QSTACK.grpCur] = (group_separator){ .type = GROUP_OPENING, .pos = QSTACK.cur + 1 };
   // met les graphes dans le groupe
-  hm_memcpy(QSTACK.stack + QSTACK.cur + 1, Q->param.Q, Q->param.QLen);
+  memcpy(QSTACK.stack + QSTACK.cur + 1, Q->param.Q, Q->param.QLen * sizeof(*QSTACK.stack));
   QSTACK.cur += Q->param.QLen;
   // désalloue la requête
   free(Q->param.Q), Q->param.Q = NULL;

@@ -34,11 +34,13 @@ bool ParseMiscOptions(void)
     if (ARGS.nbBlockOpen <= 0) {
       FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
     }
-    if (QSTACK.cur > 0 && CallCurTest(QSTACK.stack[QSTACK.cur])) {
+    qtest_t test = ParseTestArgs();
+    if (QSTACK.cur > 0 && test.test(QSTACK.stack[QSTACK.cur], test.data)) {
       ARGS.argi = ARGS.blockOpen[ARGS.nbBlockOpen - 1];
     } else {
       --ARGS.nbBlockOpen;
     }
+    free_test(test);
   } else if (ARG_EQ("}times")) {
     if (ARGS.nbBlockOpen <= 0) {
       FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
@@ -75,7 +77,7 @@ bool ParseMiscOptions(void)
       printf("\n");
     }
 
-  // Réglages pour la génération des graphes
+  // Réglages pour les prochaines requêtes
   } else if (ARG_EQ("-seed-bits")) {
     char const * arg = NextArg("b");
     if (strcmp(arg, "-") == 0) {
@@ -98,19 +100,6 @@ bool ParseMiscOptions(void)
       }
       *QSTACK.stack[0]->xy = *QSTACK.stack[QSTACK.cur]->xy;
       QSTACK.stack[0]->xy->pos = NULL;
-    }
-
-  // Réglages pour l'analyse des graphes
-  } else if (ARG_EQ("-prop")) {
-    cstring propName = NextArg("propriété");
-    CheckHelp(1);
-    if (strcmp(propName, "prop") != 0) {
-      int i = 0;
-      while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, propName) != 0) ++i;
-      if (QPROPS[i].name == NULL) {
-        FatalError(GGERR_UNKNOWN_SUBOPTION, "-prop", propName);
-      }
-      SETT.prop = QPROPS[i];
     }
 
   } else {
@@ -203,16 +192,19 @@ bool ParseQueryMiscOptions(query * Q)
     MakeQueryStored(Q);
 
   // Analyse
-  } else if (ARG_EQ("-print-prop")) {
+  } else if (ARG_EQ("-prop")) {
+    qprop_t prop = QPROPS[GetPropIndex(NextArg("propriété"), true)];
     if (Q->id >= 0) {
       printf("[%d] ", Q->id);
     }
-    printf("%s: %d\n", SETT.prop.name, SETT.prop.prop(Q));
-  } else if (ARG_EQ("-print-test")) {
+    printf("%s: %d\n", prop.name, prop.prop(Q));
+  } else if (ARG_EQ("-test")) {
+    qtest_t test = ParseTestArgs();
     if (Q->id >= 0) {
       printf("[%d] ", Q->id);
     }
-    printf("%s: %s\n", GetTestName(SETT.tests[SETT.curTest]).s, CallCurTest(Q) ? "yes" : "no");
+    printf("%s: %s\n", GetTestName(test).s, test.test(Q, test.data) ? "yes" : "no");
+    free_test(test);
     
   } else {
     return false; // aucune option correspondante
@@ -243,7 +235,7 @@ static void FreeLastGroup(void)
 void EnsureSpaceInQStack(int nbNewQ)
 {
   if (QSTACK.cur + nbNewQ >= Q_STACK_LEN) {
-    FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
+    FatalError(GGERR_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
   }
 }
 
@@ -252,7 +244,7 @@ static void AddGroupSeparator(int type)
 {
   ++QSTACK.grpCur;
   if (QSTACK.grpCur >= Q_STACK_LEN) {
-    FatalError(GGERR_QUERY_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
+    FatalError(GGERR_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
   }
   QSTACK.groupSeps[QSTACK.grpCur] = (group_separator){ .type = type, .pos = QSTACK.cur + 1 };
 }
@@ -307,7 +299,7 @@ bool ParseStackOptions(void)
 }
 
 
-static int ExtractAll(bool invertTest)
+static int ExtractAll(qtest_t test, bool invertTest)
 /*
   Place au sommet de la pile les graphes pour lequel le test actuel est
   vrai (ou faux si invertTest est vrai). Seul le groupe actuel est
@@ -324,7 +316,7 @@ static int ExtractAll(bool invertTest)
       QSTACK.groupSeps[grp].pos -= oldPos - newPos;
       ++grp;
     }
-    if (CallCurTest(QSTACK.stack[oldPos]) != invertTest) {
+    if (test.test(QSTACK.stack[oldPos], test.data) != invertTest) {
       winners[oldPos - newPos] = QSTACK.stack[oldPos];
     } else {
       QSTACK.stack[newPos] = QSTACK.stack[oldPos];
@@ -392,6 +384,7 @@ bool ParseGroupOptions(void)
   // Traitements sur les groupes
   } else if (ARG_IN("-sort", "-sort-inv")) {
     bool isInv = ARGS.caseI != 0;
+    qprop_t prop = QPROPS[GetPropIndex(NextArg("propriété"), true)];
     group_info info = GetCurrentGroupInfo();
     struct qval { int val; int index; } vals[info.nbQ];
     query * stack[info.nbQ];
@@ -399,7 +392,7 @@ bool ParseGroupOptions(void)
     for (int i = 0; i < info.nbQ; ++i) {
       QSTACK.cur = info.firstQ + i;
       stack[i] = QSTACK.stack[QSTACK.cur];
-      vals[i] = (struct qval){ SETT.prop.prop(stack[i]), i };
+      vals[i] = (struct qval){ prop.prop(stack[i]), i };
     }
     QSTACK.cur = oldCur;
     for (int grp = QSTACK.grpCur; grp >= info.sepIndex; --grp) {
@@ -411,14 +404,16 @@ bool ParseGroupOptions(void)
       QSTACK.stack[info.firstQ + i] = stack[vals[i].index];
     }
   } else if (ARG_EQ("-extract")) {
+    qtest_t test = ParseTestArgs();
     group_info info = GetCurrentGroupInfo();
     int i = QSTACK.cur;
-    while (!CallCurTest(QSTACK.stack[i])) {
+    while (!test.test(QSTACK.stack[i], test.data)) {
       --i;
       if (i < info.firstQ) {
-        FatalError(GGERR_NO_MATCHING_QUERY, ARGS.argv[ARGS.stack[0]], ARGS.stack[0], GetTestName(SETT.tests[SETT.curTest]).s);
+        FatalError(GGERR_NO_MATCHING_QUERY, ARGS.argv[ARGS.stack[0]], ARGS.stack[0], GetTestName(test).s);
       }
     }
+    free_test(test);
     // décale tous les séparateurs situés après le graphe trouvé
     int grp = info.sepIndex;
     while (grp <= QSTACK.grpCur && QSTACK.groupSeps[grp].pos <= i) {
@@ -430,17 +425,19 @@ bool ParseGroupOptions(void)
     }
     // décale tous les graphes situés après le graphe trouvé
     query * Q = QSTACK.stack[i];
-    for (; i < QSTACK.cur; ++i) {
-      QSTACK.stack[i] = QSTACK.stack[i + 1];
-    }
+    memmove(QSTACK.stack + i, QSTACK.stack + i + 1, (QSTACK.cur - i) * sizeof(*QSTACK.stack));
     QSTACK.stack[QSTACK.cur] = Q;
   } else if (ARG_EQ("-extract-all")) {
-    int firstQ = ExtractAll(false);
+    qtest_t test = ParseTestArgs();
+    int firstQ = ExtractAll(test, false);
+    free_test(test);
     AddGroupSeparator(GROUP_OPENING);
     QSTACK.groupSeps[QSTACK.grpCur].pos = firstQ;
     AddGroupSeparator(GROUP_CLOSING);
   } else if (ARG_EQ("-filter")) {
-    int firstQ = ExtractAll(true);
+    qtest_t test = ParseTestArgs();
+    int firstQ = ExtractAll(test, true);
+    free_test(test);
     for (int i = firstQ; i <= QSTACK.cur; ++i) {
       free_query(QSTACK.stack[i]);
     }

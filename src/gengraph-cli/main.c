@@ -37,9 +37,6 @@ int main(int argc, cstring argv[])
     Help();
   }
 
-  SETT.prop = QPROPS[0]; // propriété et test par défaut
-  SETT.tests[0] = (qtest_t){ "true", &qtest_true };
-
   TopChrono(0); // initialise tous les chronomètres internes
 
   InitMainSeed();
@@ -94,11 +91,4 @@ int main(int argc, cstring argv[])
     }
   }
   free_query(QSTACK.stack[0]);
-
-  // on désalloue les tests
-  for (int i = 0; i <= SETT.curTest; ++i) {
-    if (SETT.tests[i].free_data != NULL) {
-      SETT.tests[i].free_data(SETT.tests[i].data);
-    }
-  }
 }

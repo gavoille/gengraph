@@ -1,6 +1,7 @@
 #include "args.h"
 #include <gengraph/xy.h>
-#include <gengraph-formats/format.h>
+#include <gengraph/graph.h>
+#include <gengraph/query.h>
 
 
 // Utilisé en interne par la macro PARAM

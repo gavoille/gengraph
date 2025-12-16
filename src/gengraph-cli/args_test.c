@@ -5,27 +5,6 @@
 #include <gengraph/selectors.h>
 
 
-// Types de paramètres communément attendus par les tests
-enum {
-  PARAMS_NONE,
-  PARAMS_TESTS, // les tests précédents
-  PARAMS_INT, // une valeur entière fixe
-  PARAMS_INTSEL, // un sélecteur d'entiers
-  PARAMS_INTSEL_CONST, // un sélecteur d'entiers fixe
-  PARAMS_GRAPH, // un graphe et un booléen indiquant l'ordre (« a » ou « est »)
-  PARAMS_QUERY, // une requête de graphe
-};
-
-// Configuration de base à appliquer pour un test (similaire à GraphConfig dans args_graphs.c)
-typedef struct {
-  fqtest_t * test;
-  int paramsType;
-  int intVal; // valeur de PARAMS_INT, ou nombre de tests à prendre avec PARAMS_TESTS
-  cstring sel; // sélecteur de PARAMS_INTSEL_CONST
-  bool has; // relation « a G comme ... » ou « est ... de G »
-} TestConfig;
-
-
 // Structure de -test prop
 typedef struct {
   qprop_t prop;
@@ -39,10 +18,54 @@ typedef struct {
 } TestsArray;
 
 
-extern inline bool CallCurTest(query * Q);
+// Types de paramètres communément attendus par les tests
+enum {
+  PARAMS_NONE, // aucun (valeur par défaut)
+  PARAMS_TESTS, // les tests précédents
+  PARAMS_INT, // une valeur entière fixe
+  PARAMS_INTSEL, // un sélecteur d'entiers
+  PARAMS_INTSEL_CONST, // un sélecteur d'entiers fixe
+  PARAMS_GRAPH, // un graphe et un booléen indiquant l'ordre (« a » ou « est »)
+  PARAMS_QUERY, // une requête de graphe
+};
+
+// Configuration de base à appliquer pour un test (similaire à GraphConfig dans args_graphs.c)
+typedef struct {
+  fqtest_t * test;
+  int paramsType; // valeur de l'énumération ci-dessus
+  int intVal; // valeur de PARAMS_INT, ou nombre de tests à prendre avec PARAMS_TESTS
+  cstring sel; // sélecteur de PARAMS_INTSEL_CONST
+  bool has; // relation « a G comme ... » ou « est ... de G » pour PARAMS_GRAPH
+  TestsArray * testsStack; // la pile de tests dans laquelle piocher avec PARAMS_TESTS
+} TestConfig;
 
 
-/* Fonctions pour désallouer les données */
+int GetPropIndex(char const * propName, bool mustBeProp)
+/*
+  Renvoie l'indice dans QPROPS de la propriété dont le nom est propName.
+  Si ce nom n'est pas trouvé, soit c'est une erreur fatale (si
+  mustBeProp est vrai), soit on renvoie -1. Si mustBeProp est vrai, il
+  faut avoir propName=ARGS.cur.
+*/
+{
+  if (mustBeProp) {
+    CheckHelpTestProp(true);
+  }
+  int i = 0;
+  while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, propName) != 0) {
+    ++i;
+  }
+  if (QPROPS[i].name != NULL) {
+    return i;
+  }
+  if (mustBeProp) {
+    FatalError(GGERR_INVALID_TEST_OR_PROP, propName, ARGS.argi);
+  }
+  return -1;
+}
+
+
+/* Fonctions pour désallouer les données d'un test */
 
 static void free_intsel_void(void * ptr)
 { free_intsel(ptr); }
@@ -68,9 +91,7 @@ static void free_tests(void * ptr)
 {
   TestsArray * tArr = ptr;
   for (int i = 0; i < tArr->nbTests; ++i) {
-    if (tArr->tests[i].free_data != NULL) {
-      tArr->tests[i].free_data(tArr->tests[i].data);
-    }
+    free_test(tArr->tests[i]);
   }
   free(tArr->tests);
   free(tArr);
@@ -78,122 +99,118 @@ static void free_tests(void * ptr)
 
 
 static void AssignData(qtest_t * test, void * data, void (* free_data)(void * data))
+/*
+  Fonction pour affecter facilement des données à un test, sans écraser
+  les autres champs du test.
+*/
 {
   test->data = data;
   test->free_data = free_data;
 }
 
-static void PutTestConfig(TestConfig conf)
-/* Met en place les données d'une option -test à partir de la configuration conf. */
+static qtest_t new_test(TestConfig conf)
+/*
+  Met en place les données d'un test à partir de la configuration conf.
+*/
 {
   qtest_t test = { ARGS.cur, conf.test };
 
   switch (conf.paramsType) {
-    case PARAMS_TESTS: {
-      if (SETT.curTest + 1 < conf.intVal) {
-        FatalError(GGERR_REQUIRES_MORE_TESTS, test.name, SETT.curTest + 1, conf.intVal);
-      }
-      NALLOCO(TestsArray, subTests, { .nbTests = conf.intVal });
-      ALLOC(subTests->tests, conf.intVal);
-      memcpy(subTests->tests, SETT.tests + (SETT.curTest + 1 - conf.intVal), conf.intVal * sizeof(*subTests->tests));
-      AssignData(&test, subTests, &free_tests);
-      SETT.curTest -= conf.intVal;
-    } break;
-
-    case PARAMS_INT: {
-      NALLOCO(int, val, conf.intVal);
-      AssignData(&test, val, &free);
-    } break;
-
-    case PARAMS_INTSEL:
-      AssignData(&test, new_intsel(NextArg("sélecteur")), &free_intsel_void);
-      break;
-
-    case PARAMS_INTSEL_CONST:
-      AssignData(&test, new_intsel(conf.sel), &free_intsel_void);
-      break;
-
-    case PARAMS_GRAPH: {
-      if (QSTACK.cur < 1) {
-        FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
-      }
-      struct test_data {
-        graph * G; // le graphe absorbé par le test
-        bool has; // si la variante has-* est utilisée plutôt que is-*
-      };
-      query * Q = QSTACK.stack[QSTACK.cur];
-      graph * G = GenQueryGraph(Q);
-      NALLOCO(struct test_data, data, { G, conf.has });
-      free_query(Q);
-      --QSTACK.cur;
-      AssignData(&test, data, &free_graph_container);
-    } break;
-
-    case PARAMS_QUERY:
-      if (QSTACK.cur < 1) {
-        FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
-      }
-      AssignData(&test, QSTACK.stack[QSTACK.cur], &free_query_void);
-      --QSTACK.cur;
-      break;
-  }
-
-  ++SETT.curTest;
-  if (SETT.curTest >= array_len(SETT.tests)) {
-    if (SETT.tests[0].free_data != NULL) {
-      SETT.tests[0].free_data(SETT.tests[0].data);
+  case PARAMS_TESTS: {
+    if (conf.testsStack->nbTests < conf.intVal) {
+      FatalError(GGERR_REQUIRES_MORE_TESTS, test.name, conf.testsStack->nbTests, conf.intVal);
     }
-    memmove(SETT.tests, SETT.tests + 1, (array_len(SETT.tests) - 1) * sizeof(*SETT.tests));
-    SETT.curTest = array_len(SETT.tests) - 1;
+    NALLOCO(TestsArray, subTests, { .nbTests = conf.intVal });
+    ALLOC(subTests->tests, conf.intVal);
+    hm_memcpy(subTests->tests, conf.testsStack->tests + (conf.testsStack->nbTests - conf.intVal), conf.intVal);
+    AssignData(&test, subTests, &free_tests);
+    subTests->nbTests -= conf.intVal;
+  } break;
+
+  case PARAMS_INT: {
+    NALLOCO(int, val, conf.intVal);
+    AssignData(&test, val, &free);
+  } break;
+
+  case PARAMS_INTSEL:
+    AssignData(&test, new_intsel(NextArg("sélecteur")), &free_intsel_void);
+    break;
+
+  case PARAMS_INTSEL_CONST:
+    AssignData(&test, new_intsel(conf.sel), &free_intsel_void);
+    break;
+
+  case PARAMS_GRAPH: {
+    if (QSTACK.cur < 1) {
+      FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
+    }
+    struct test_data {
+      graph * G; // le graphe absorbé par le test
+      bool has; // si la variante has-* est utilisée plutôt que is-*
+    };
+    query * Q = QSTACK.stack[QSTACK.cur];
+    graph * G = GenQueryGraph(Q);
+    NALLOCO(struct test_data, data, { G, conf.has });
+    free_query(Q);
+    --QSTACK.cur;
+    AssignData(&test, data, &free_graph_container);
+  } break;
+
+  case PARAMS_QUERY:
+    if (QSTACK.cur < 1) {
+      FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
+    }
+    AssignData(&test, QSTACK.stack[QSTACK.cur], &free_query_void);
+    --QSTACK.cur;
+    break;
   }
-  SETT.tests[SETT.curTest] = test;
+
+  return test;
+}
+
+void free_test(qtest_t test)
+{
+  if (test.free_data != NULL) {
+    test.free_data(test.data);
+  }
 }
 
 
-void ParseTestArgs(void)
+static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
 /*
-  Fait un switch sur l'argument de la ligne de commande suivant -test
-  pour choisir la configuration à appliquer. ARGS.argi doit être sur
-  "-test" quand cette fonction est appelée.
+  Renvoie le test corespondant à l'argument actuel sur la ligne de
+  commande. Pour cela, la fonction fait un switch sur cet argument afin
+  de choisir la configuration à appliquer.
 */
 {
-  NextArg("test"); // va sur le paramètre juste après -test
-  CheckHelp(1);
-
-  #define PUT_TEST_CONFIG(test, ...) \
-    PutTestConfig((TestConfig){ &qtest_##test, __VA_ARGS__ })
+  #define NEW_TEST(test, ...) \
+    new_test((TestConfig){ &qtest_##test, __VA_ARGS__ })
 
   #define TEST_CONFIG(name, fct, confFields, ...) \
-    else if (ARG_EQ(name)) { \
-      PUT_TEST_CONFIG(fct, va_args(confFields)); \
-      qtest_t * test = &SETT.tests[SETT.curTest]; (void)test; \
+    if (ARG_EQ(name)) { \
+      qtest_t test = NEW_TEST(fct, va_args(confFields)); \
       __VA_ARGS__ \
+      return test; \
     }
   #define TESTS_HAS_IS(name) \
     TEST_CONFIG("has-" #name, name, (PARAMS_GRAPH, .has = true)) \
     TEST_CONFIG("is-" #name, name, (PARAMS_GRAPH, .has = false))
 
-  if (false);
-
-  else if (ARG_EQ("true")) { // erreur si on utilise TEST_CONFIG() : « true » se transforme en « 1 » !
-    PutTestConfig((TestConfig){ &qtest_true });
+  if (ARG_EQ("true")) { // erreur si on utilise TEST_CONFIG() : « true » se transforme en « 1 » !
+    return new_test((TestConfig){ &qtest_true });
   }
-  TEST_CONFIG("not", not, (PARAMS_TESTS, 1))
-  TEST_CONFIG("and", and, (PARAMS_TESTS, 2))
-  TEST_CONFIG("or", or, (PARAMS_TESTS, 2))
-  TEST_CONFIG("xor", xor, (PARAMS_TESTS, 2))
+  TEST_CONFIG("not", not, (PARAMS_TESTS, 1, .testsStack = testsStack))
+  TEST_CONFIG("and", and, (PARAMS_TESTS, 2, .testsStack = testsStack))
+  TEST_CONFIG("or", or, (PARAMS_TESTS, 2, .testsStack = testsStack))
+  TEST_CONFIG("xor", xor, (PARAMS_TESTS, 2, .testsStack = testsStack))
   TEST_CONFIG("random", random, (), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
       NALLOCO(long, thresh, (long)(p * (UINT32_MAX + 1.) - 1.));
-      AssignData(test, thresh, &free);
+      AssignData(&test, thresh, &free);
     })
   TEST_CONFIG("init", init, ())
   TEST_CONFIG("store", store, ())
-  TEST_CONFIG("prop", prop, (PARAMS_INTSEL), {
-      NALLOCO(PropAndSel, data, { SETT.prop, SETT.tests[SETT.curTest].data });
-      AssignData(test, data, &free_prop_and_sel);
-    })
   TEST_CONFIG("same-id", same_id, (), {
       if (!HasClosedGroupAtEnd()) {
         FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.argv[ARGS.stack[0]], ARGS.stack[0]);
@@ -208,7 +225,7 @@ void ParseTestArgs(void)
         free_query(Q);
       }
       --QSTACK.grpCur;
-      AssignData(test, data, &free);
+      AssignData(&test, data, &free);
     })
   TEST_CONFIG("same", same, (PARAMS_QUERY))
   TEST_CONFIG("iso", iso, (PARAMS_GRAPH))
@@ -219,22 +236,21 @@ void ParseTestArgs(void)
   TEST_CONFIG("forest", forest, (PARAMS_INTSEL))
   TEST_CONFIG("is-forest", forest, (PARAMS_INTSEL_CONST, .sel = "t"))
   TEST_CONFIG("is-tree", forest, (PARAMS_INTSEL_CONST, .sel = "1"))
-  else if (ARG_EQ("cycle")) {
-    PUT_TEST_CONFIG(forest, PARAMS_INTSEL_CONST, .sel = "t");
-    PUT_TEST_CONFIG(not, PARAMS_TESTS, 1);
-    SETT.tests[SETT.curTest].name = ""; // pour que "cycle" ne soit affiché qu'une fois
+  if (ARG_EQ("cycle")) {
+    qtest_t forestTest = NEW_TEST(forest, PARAMS_INTSEL_CONST, .sel = "t"),
+      notTest = NEW_TEST(not, PARAMS_TESTS, 1, .testsStack = &(TestsArray){ &forestTest, 1 });
+    notTest.name = ""; // pour que "cycle" ne soit affiché qu'une fois
+    return notTest;
   }
   TEST_CONFIG("bipartite", prop, (PARAMS_INTSEL_CONST, .sel = "<3"), {
-      int i = 0;
-      while (strcmp(QPROPS[i].name, "gcolor") != 0) ++i;
-      NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
-      AssignData(test, data, &free_prop_and_sel);
+      int i = GetPropIndex("gcolor", false);
+      NALLOCO(PropAndSel, data, { QPROPS[i], test.data });
+      AssignData(&test, data, &free_prop_and_sel);
     })
   TEST_CONFIG("connected", prop, (PARAMS_INTSEL_CONST, .sel = "1"), {
-      int i = 0;
-      while (strcmp(QPROPS[i].name, "cc") != 0) ++i;
-      NALLOCO(PropAndSel, data, { QPROPS[i], SETT.tests[SETT.curTest].data });
-      AssignData(test, data, &free_prop_and_sel);
+      int i = GetPropIndex("cc", false);
+      NALLOCO(PropAndSel, data, { QPROPS[i], test.data });
+      AssignData(&test, data, &free_prop_and_sel);
     })
   TEST_CONFIG("biconnected", biconnected, ())
   TEST_CONFIG("ps1", ps1, (PARAMS_INT, 0))
@@ -256,39 +272,77 @@ void ParseTestArgs(void)
         NextArg("u_i", "%d", &data[i * 2]);
         NextArg("v_i", "%d", &data[i * 2 + 1]);
       }
-      AssignData(test, data, &free);
+      AssignData(&test, data, &free);
     })
   TEST_CONFIG("tw2", tw2, ())
 
-  else {
-    int i = 0;
-    while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, ARGS.cur) != 0) ++i;
-    if (QPROPS[i].name != NULL) { // il y a une propriété qui correspond au nom donné par l'utilisateur
-      PUT_TEST_CONFIG(prop, PARAMS_INTSEL); // on utilise -test prop
-      qtest_t * test = &SETT.tests[SETT.curTest];
-      test->name = "prop";
-      NALLOCO(PropAndSel, data, { QPROPS[i], test->data });
-      AssignData(test, data, &free_prop_and_sel);
-
-    } else {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-test", ARGS.cur);
-    }
+  int i = GetPropIndex(ARGS.cur, false);
+  if (i >= 0) { // il y a une propriété qui correspond au nom donné par l'utilisateur
+    qtest_t test = NEW_TEST(prop, PARAMS_INTSEL);
+    test.name = "prop";
+    NALLOCO(PropAndSel, data, { QPROPS[i], test.data });
+    AssignData(&test, data, &free_prop_and_sel);
+    return test;
   }
+
+  FatalError(GGERR_INVALID_TEST_OR_PROP, ARGS.cur, ARGS.argi);
+}
+
+qtest_t ParseTestArgs(void)
+/*
+  Renvoie le test correspondant aux arguments de la ligne de commande.
+  Il peut être composé en notation polonaise inversée (avec des tests
+  comme « not » ou « and ») et doit dans tous les cas être terminé par
+  un argument ".". ARGS.argi doit se trouver sur l'argument précédant le
+  test lors de l'appel de cette fonction.
+*/
+{
+  qtest_t tests[Q_STACK_LEN];
+  TestsArray testsStack = { tests };
+
+  while (true) {
+    NextArg(testsStack.nbTests == 1 ? "." : "test"); // va sur le nom du test
+
+    if (ARG_EQ(".")) {
+      break;
+    }
+
+    CheckHelpTestProp(false);
+
+    int testArgI = ARGS.argi;
+    qtest_t test = ParseTestComponentArgs(&testsStack);
+    if (testsStack.nbTests >= array_len(tests)) {
+      FatalError(GGERR_STACK_FULL, Q_STACK_LEN, testArgI, ARGS.argv[testArgI]);
+    }
+    tests[testsStack.nbTests] = test;
+    ++testsStack.nbTests;
+  }
+
+  if (testsStack.nbTests != 1) {
+    FatalError(GGERR_INVALID_TESTS_STACK_SIZE, ARGS.cur, ARGS.argi, 1, testsStack.nbTests);
+  }
+  return tests[0];
 }
 
 
 fixed_str GetTestName(qtest_t test)
-/* Essaie de générer une description sympathique du test donné en paramètre. */
+/*
+  Essaie de générer une description sympathique du test donné en
+  paramètre.
+*/
 {
   fixed_str name;
   if (test.free_data == &free_tests) {
     TestsArray * subTests = test.data;
-    if (test.name[0] == '\0') { // pour les alias composés
-      name = GetTestName(subTests->tests[0]);
+    if (test.name[0] == '\0') { // pour les alias composés (comme « cycle »)
+      return GetTestName(subTests->tests[0]);
     } else if (subTests->nbTests == 1) {
-      sprintf(name.s, "%s (%s)", test.name, GetTestName(subTests->tests[0]).s);
-    } else {
       sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);
+    } else {
+      int pos = sprintf(name.s, "%s", test.name);
+      for (int i = 0; i < subTests->nbTests; ++i) {
+        pos += sprintf(name.s + pos, " (%s)", GetTestName(subTests->tests[i]).s);
+      }
     }
   } else if (test.free_data == &free_intsel_void) {
     fixed_str selDesc = IntSelDesc((intsel_t *)test.data);

@@ -33,7 +33,7 @@ static fixed_str GetFilePath(cstring filename, cstring folder)
   return filePath;
 }
 
-fixed_str PathToUrl(cstring path)
+static fixed_str PathToUrl(cstring path)
 /* Transforme un chemin en URL commençant par file://. */
 {
   cstring wd = getenv("PWD");
@@ -47,7 +47,7 @@ fixed_str PathToUrl(cstring path)
 }
 
 
-void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
+static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 /*
   Essaie d'exécuter less pour afficher la sortie.
   Ferme les fichiers fournis dans le processus qui exécute less.
@@ -83,7 +83,7 @@ void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 }
 #define SetPrintToLess(...) _SetPrintToLess(array_len((FILE * []){ __VA_ARGS__ }), (FILE * []){ __VA_ARGS__ })
 
-void OpenHtmlHelp(cstring anchor)
+static void OpenHtmlHelp(cstring anchor)
 /* Tente d'ouvrir l'aide HTML à l'ancre spécifiée. */
 {
   fixed_str url = PathToUrl(GetFilePath("gengraph.html", APP_PATHS.doc).s);
@@ -105,17 +105,30 @@ void OpenHtmlHelp(cstring anchor)
 
 void CheckHelp(int level)
 /*
-  Met à jour ARGS.stack, puis vérifie si l'aide est demandée par un point
-  d'interrogation dans le paramètre suivant sur la ligne de commande.
+  Met à jour ARGS.stack, puis vérifie si l'aide est demandée par un
+  point d'interrogation dans le paramètre suivant sur la ligne de
+  commande.
 
-  Le paramètre level doit valoir 0 pour une option de premier niveau (-check),
-  1 ou 2 pour un niveau supérieur (-check routing, -check routing cluster).
+  Le paramètre level doit valoir 0 pour une option de premier niveau
+  (-check), 1 ou 2 pour un niveau supérieur (-check routing, -check
+  routing cluster).
 */
 {
   ARGS.stack[level] = ARGS.argi;
   ARGS.stackLen = level + 1;
   if (ARGS.argi + 1 < ARGS.argc && strcmp(ARGS.argv[ARGS.argi + 1], "?") == 0) {
-    HelpOnSection();
+    HelpOnSection(GetCurInstrStr().s);
+    exit(EXIT_SUCCESS);
+  }
+}
+
+void CheckHelpTestProp(bool isProp)
+{
+  if (ARGS.argi + 1 < ARGS.argc && strcmp(ARGS.argv[ARGS.argi + 1], "?") == 0) {
+    char const * primaryOption = isProp || GetPropIndex(ARGS.cur, false) >= 0 ? "-prop" : "-test";
+    char option[strlen(primaryOption) + strlen(ARGS.cur) + 2];
+    sprintf(option, "%s %s", primaryOption, ARGS.cur);
+    HelpOnSection(option);
     exit(EXIT_SUCCESS);
   }
 }
@@ -160,25 +173,24 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
   return ARGS.cur;
 }
 
-void HelpOnSection(void)
+void HelpOnSection(char const * instr)
 /* Affiche la section du manuel correspondant à la commande en cours. */
 {
-  fixed_str instr = GetCurInstrStr();
   if (SETT.htmlHelp) {
-    for (int pos = 0; instr.s[pos] != '\0'; ++pos) {
-      if (instr.s[pos] == ' ') {
-        instr.s[pos] = '_';
-      }
+    char htmlInstr[strlen(instr) + 1];
+    for (int pos = 0; instr[pos] != '\0'; ++pos) {
+      htmlInstr[pos] = instr[pos] == ' ' ? '_' : instr[pos];
     }
-    OpenHtmlHelp(instr.s);
+    htmlInstr[array_len(htmlInstr) - 1] = '\0';
+    OpenHtmlHelp(htmlInstr);
   }
   Clih_updateWinSize(STDOUT_FILENO);
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
-  bool success = Clih_printSection(manual, instr.s);
+  bool success = Clih_printSection(manual, instr);
   fclose(manual);
   if (!success) {
-    FatalError(GGERR_HELP_SECTION_NOT_FOUND, instr.s);
+    FatalError(GGERR_HELP_SECTION_NOT_FOUND, instr);
   }
 }
 
