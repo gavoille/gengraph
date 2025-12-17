@@ -26,8 +26,8 @@ static cstring VertexName(query * Q, int i)
 
 static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
 /*
-  Écrit l'adjacence i-j ou i->j dans file, pour les formats d'arêtes. Pour
-  *cpt et *lastV, voir leur déclaration dans OutEdges().
+  Écrit l'adjacence i-j ou i->j dans file, pour les formats d'arêtes.
+  Pour *cpt et *lastV, voir leur déclaration dans OutEdges().
 */
 {
   switch (FORMAT.format) {
@@ -53,6 +53,10 @@ static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
   case GG_F_HTML:
     fprintf(file, "  { from: %d, to: %d },\n", i, j);
     break;
+
+  case GG_F_GRAPHML:
+    fprintf(file, "    <edge source=\"%d\" target=\"%d\"/>\n", i, j);
+    break;
   }
 }
 
@@ -75,11 +79,11 @@ static void OutIsol(FILE * file, query * Q, int i, int * cpt)
 int * OutEdgesFast(FILE * file, query * Q)
 /*
   Écrit les arêtes du graphe de Q dans le fichier file, en prenant en
-  charge quatre formats de FORMAT.format : simple, dot, html et tikz. Mode
-  -fast.
+  charge quatre formats de FORMAT.format : simple, dot, html et tikz.
+  Mode -fast.
 
-  En même temps, compte les degrés, et éventuellement charge le graphe en
-  mémoire.
+  En même temps, compte les degrés, et éventuellement charge le graphe
+  en mémoire.
 */
 {
   graph * G;
@@ -135,11 +139,11 @@ int * OutEdgesFast(FILE * file, query * Q)
 int * OutEdges(FILE * file, query * Q)
 /*
   Écrit les arêtes du graphe de Q dans le fichier file, en prenant en
-  charge quatre formats de FORMAT.format : simple, dot, html et tikz. Mode
-  non -fast.
+  charge quatre formats de FORMAT.format : simple, dot, html et tikz.
+  Mode non -fast.
 
-  En même temps, compte les degrés, et éventuellement charge le graphe en
-  mémoire.
+  En même temps, compte les degrés, et éventuellement charge le graphe
+  en mémoire.
 */
 {
   graph * G;
@@ -187,8 +191,8 @@ int * OutEdges(FILE * file, query * Q)
 int * OutList(FILE * file, query * Q)
 /*
   Écrit dans le fichier file la liste d'adjacence de Q, ou celle d'un
-  sommet seulement si FORMAT.vertex0>=0. En même temps, compte les degrés
-  et les renvoie.
+  sommet seulement si FORMAT.vertex0>=0. En même temps, compte les
+  degrés et les renvoie.
 */
 {
   NALLOC0(int, d, Q->n);

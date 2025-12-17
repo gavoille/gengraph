@@ -52,8 +52,8 @@ static fixed_str TikzScale(query * Q)
 
 void OutTikzInit(FILE * file, query * Q)
 /*
-  Début de la sortie du format LaTeX Tkz-Graph : entête TeX et positions
-  des sommets.
+  Début de la sortie du format LaTeX utilisant TikZ : entête TeX et
+  positions des sommets.
 */
 {
   if (Q->xy == NULL || Q->xy->pos == NULL) {
@@ -99,7 +99,7 @@ void OutTikzInit(FILE * file, query * Q)
 
 
 void OutTikzEnd(FILE * file, query * Q, int * d)
-/* Fin de la sortie du format LaTeX Tkz-Graph. */
+/* Fin de la sortie du format LaTeX utilisant TikZ. */
 {
   fprintf(file, "  };\n");
   fprintf(file, "\n");

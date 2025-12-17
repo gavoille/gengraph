@@ -60,5 +60,8 @@ void OutHtmlEnd(FILE * file, query * Q, int * d);
 void OutTikzInit(FILE * file, query * Q);
 void OutTikzEnd(FILE * file, query * Q, int * d);
 
+void OutGraphmlInit(FILE * file, query * Q);
+void OutGraphmlEnd(FILE * file, query * Q, int * d);
+
 
 #endif

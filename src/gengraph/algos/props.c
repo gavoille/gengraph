@@ -192,24 +192,24 @@ int *Prune(graph const* G, int *z, int code)
 /*
   Renvoie un ordre d'élimination des sommets par degré minimum. Le
   résultat est un tableau T de taille G->n de sorte que u=T[i] est un
-  sommet de degré minimum du graphe G_i défini par:
+  sommet de degré minimum du graphe G_i défini par :
 
-           G_i := G \ { T[0] ∪ ... ∪ T[i-1] }
+           G_i := G \ { T[0], ..., T[i-1] }
 
-  Le graphe G n'est pas modifié. La complexité est linéaire,
-  i.e. O(n+m). Si *z<>NULL, on retourne dans z une valeur dépendante
-  de code, comme ceci:
+  Le graphe G n'est pas modifié. La complexité est linéaire, i.e.
+  O(n+m). Si z<>NULL, on retourne dans z une valeur dépendante de code,
+  comme ceci :
 
-  - Si code=0, alors en retour, z vaut le degré maximum rencontré,
-    soit la dégénérescence du graphe, ou encore la valeur max_i
+  - Si code=0, alors en retour, z vaut le degré maximum rencontré, soit
+    la dégénérescence du graphe, ou encore la valeur max_i
     deg_{G_i}(T[i]).
 
   - Si code=1, alors en entrée z vaut un seuil si bien que seuls les
-    sommets u de degré <= z sont placés dans T, et le processus
-    s'arrête. Au retour z vaut le nombre de sommets placés
-    correctement dans T. Si *z=NULL, alors on ne fait rien et on
-    renvoie NULL. On peut ainsi facilement supprimer tous les sommets
-    isolés d'un graphe, voir -op prune.
+    sommets u de degré <= *z sont placés dans T, et le processus
+    s'arrête. Au retour, *z vaut le nombre de sommets placés
+    correctement dans T. Si z=NULL, alors on ne fait rien et on renvoie
+    NULL. On peut ainsi facilement supprimer tous les sommets isolés
+    d'un graphe, voir -op prune.
 */
 {
   int i,j,u,v,d,k,p,r,t,c;

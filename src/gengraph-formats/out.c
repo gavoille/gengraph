@@ -44,6 +44,8 @@ static void GuessFormat(cstring filename)
         FORMAT.format = GG_F_HTML;
       } else if (strcmp(ext, "tex") == 0) {
         FORMAT.format = GG_F_TIKZ;
+      } else if (strcmp(ext, "graphml") == 0 || strcmp(ext, "xml") == 0) {
+        FORMAT.format = GG_F_GRAPHML;
       } else {
         FORMAT.format = GG_F_DOT;
         VIEW.dot.format = strcmp(ext, "dot") == 0 || strcmp(ext, "gv") == 0 ? NULL : lastDot + 1;
@@ -176,6 +178,12 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
     OUT.indentS = "    ";
     d = edgesFct(file, Q);
     OutTikzEnd(file, Q, d);
+    break;
+
+  case GG_F_GRAPHML:
+    OutGraphmlInit(file, Q);
+    d = edgesFct(file, Q);
+    OutGraphmlEnd(file, Q, d);
     break;
   }
 
