@@ -26,8 +26,8 @@ static fixed_str LatexEscape(cstring str)
 
 static fixed_str TikzScale(query * Q)
 /*
-  Essaie de calculer une échelle pour un ratio correct entre la taille de
-  l'image TikZ et la taille des nœuds.
+  Essaie de calculer une échelle pour un ratio correct entre la taille
+  de l'image TikZ et la taille des nœuds.
 */
 {
   fixed_str buf = { "" };
@@ -37,12 +37,10 @@ static fixed_str TikzScale(query * Q)
     sprintf(buf.s, "[scale=%.3lf]", 2. * sqrt(Q->n) / max(1., sideMean));
   } else {
     double xScale, yScale;
-    int pos = -1;
-    sscanf(VIEW.scale, "%lf %n", &xScale, &pos);
-    if (pos == strlen(VIEW.scale)) {
+    int nbValues = sscanf(VIEW.scale, "%lf ,%lf", &xScale, &yScale);
+    if (nbValues == 1) {
       sprintf(buf.s, "[scale=%.3lf]", xScale);
     } else {
-      sscanf(VIEW.scale, "%lf ,%lf", &xScale, &yScale);
       sprintf(buf.s, "[xscale=%.3lf,yscale=%.3lf]", xScale, yScale);
     }
   }
@@ -84,7 +82,7 @@ void OutTikzInit(FILE * file, query * Q)
 
   fprintf(file, "  \\tikzset{every node/.style={coordinate}}\n");
   for (int i = 0; i < Q->n; ++i) {
-    fprintf(file, "  \\node (%d) at (%lf, %lf)", i, Q->xy->pos[i].x, Q->xy->pos[i].y);
+    fprintf(file, "  \\node (%d) at (%.3lf, %.3lf)", i, Q->xy->pos[i].x, Q->xy->pos[i].y);
     if (FORMAT.label.type == 0 || FORMAT.label.outer) {
       fprintf(file, " {};\n");
     } else {

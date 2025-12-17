@@ -2482,6 +2482,8 @@ OPTIONS
          - ``matrix`` : matrice d'adjacence ;
          - ``smatrix`` : matrice supérieure, diagonale comprise ;
          - ``vertex <i>`` : liste des voisins du sommet ``i`` ;
+         - ``xy`` : positions X,Y qui ont été utilisées pour le graphe
+           géométrique ;
          - ``dot`` : format de Graphviz, proche du format simple ;
          - ``dot-<type>`` : format ``type`` obtenu par génération du DOT
            puis conversion avec le programme ``dot`` de Graphviz ;
@@ -2489,8 +2491,7 @@ OPTIONS
            (cf. [[[https://visjs.org/]]]) ;
          - ``tikz`` : document LaTeX utilisant le paquetage TikZ
            (requiert un graphe géométrique, voir [[``-xy``]]) ;
-         - ``xy`` : positions X,Y qui ont été utilisées pour le graphe
-           géométrique ;
+         - ``graphml`` : document XML au format GraphML ;
          - ``none`` : ne rien afficher, à utiliser en combinaison avec
            [[``-header``]].
 
@@ -2507,10 +2508,11 @@ OPTIONS
          - ``.dot`` ou ``.gv`` : format ``dot`` ;
          - ``.htm`` ou ``.html`` : format ``html`` ;
          - ``.tex`` : format ``tikz`` ;
+         - ``.graphml`` ou ``.xml`` : format ``graphml`` ;
          - autre : format ``dot-<type>``.
 
-         Le format HTML requiert le fichier ``vis-network.min.js``. Il
-         est cherché dans le répertoire du document ainsi que dans un
+         Le format HTML s'appuie sur le fichier ``vis-network.min.js``.
+         Il est cherché dans le répertoire du document ainsi que dans un
          dépôt officiel sur Internet. Lorsque les sommets ont des
          positions, le rendu est fixe et similaire à celui obtenu avec
          DOT. Sinon, les positions sont générées par la bibliothèque, et

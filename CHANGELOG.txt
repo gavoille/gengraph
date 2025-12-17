@@ -783,6 +783,7 @@ HISTORIQUE
         n° 0. À présent, il faut utiliser [[``-op filter-v``]] pour
         obtenir ce comportement.
       - Renommage de ``-format no`` en ``[[-format]] none``.
+      - Nouveau format : ``[[-format]] graphml``.
 
       Groupes :
       - Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]
