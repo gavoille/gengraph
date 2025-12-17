@@ -2014,10 +2014,12 @@ OPTIONS
             pile n'est pas terminée par un groupe fermé.
 
 ....     ``-prop order``
+....     ``-prop vertices``
 
             Ordre du graphe, c'est-à-dire son nombre n de sommets.
 
 ....     ``-prop size``
+....     ``-prop edges``
 
             Taille du graphe, c'est-à-dire son nombre m d'arêtes.
 
@@ -2178,6 +2180,21 @@ OPTIONS
 
             Si exactement un test parmi ``test1`` et ``test2`` est vrai.
 
+....     ``-test <{> <test> }and .``
+
+            Raccourci pour faire une conjonction de tests utilisant tout
+            un groupe. Requiert qu'un groupe fermé se trouve à la fin de
+            la pile, et le supprime après qu'il a été vidé. Hormis ces
+            précisions, et le fait que ça fonctionne avec un groupe d'un
+            seul élément, c'est identique à :
+
+            !!! <test> [[{]] <test> and [[}while]] cl-grp-size '>0' .
+
+....     ``-test <{> <test> }or .``
+
+            Comme [[``-test }and``]], mais pour faire une disjonction.
+            Voir [[``-test same-id``]] pour un exemple.
+
 ....     ``-test random <p> .``
 
             Vrai avec une probabilité ``p`` (entre 0 et 1).
@@ -2207,12 +2224,11 @@ OPTIONS
             requête absorbée. Cette dernière n'est pas stockée, seul son
             identifiant est conservé pour les tests.
 
-            Ex : gengraph ''load+'' F1 ''load+'' F2 \
-                   [[-filter]] **same-id** [[{]] **same-id** or [[}while]] cl-grp-size '>0' not .
+            Ex : gengraph ''load+'' F1 ''load+'' F2 [[-filter]] [[{]] **same-id** }or not .
 
             Cet exemple charge les graphes du fichier ``F1`` et supprime
             ceux dont l'identifiant se trouve également dans ``F2``, à
-            condition que ``F2`` contienne au moins deux graphes.
+            condition que ``F2`` contienne au moins un graphe.
 
 ....     ``-test same .``
 

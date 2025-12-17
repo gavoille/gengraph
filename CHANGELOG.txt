@@ -766,8 +766,10 @@ HISTORIQUE
         directement avec les commandes qui les utilisent, il devient
         inutile d'utiliser [[``-test``]] et [[``-prop``]]. Les tests
         sont terminés par un point (pour permettre la composition).
+      - La description d'un test peut maintenant comporter blocs de
+        contrôle.
       - Nouveaux tests : [[``-test same``]], [[``-test init``]],
-        [[``-test store``]].
+        [[``-test store``]], [[``-test }and``]], [[``-test }or``]].
       - [[``-prop order``]] et [[``-prop size``]] ne stockent plus le
         graphe.
       - Suppression de ``-test forest``, et renommage de ``-test
@@ -777,7 +779,8 @@ HISTORIQUE
         .``.
       - Renommage de ``-prop group-size`` en [[``-prop grp-size``]] et
         ajout de [[``-prop cl-grp-size``]].
-      - La description d'un test peut maintenant comporter des boucles.
+      - Ajout de synonymes [[``-prop vertices``]] (= ``-prop order``) et
+        [[``-prop edges``]] (= ``-prop size``).
 
       Formats :
       - Les numéros de sommets ne sont plus décalés lors du chargement

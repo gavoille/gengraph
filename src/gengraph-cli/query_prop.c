@@ -183,6 +183,7 @@ static int qprop_clique(query * Q)
 qprop_t const QPROPS[] = {
     PROP(stack), PROP(id), PROP(groups), { "grp-size", &qprop_grp_size },
     { "cl-grp-size", &qprop_cl_grp_size }, PROP(order), PROP(size), PROP(cc),
+    { "vertices", &qprop_order }, { "edges", &qprop_size },
     PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter),
     PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &qprop_cutvertex },
     PROP(tw), PROP(hyper), PROP(clique),

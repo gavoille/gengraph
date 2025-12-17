@@ -1,4 +1,5 @@
 #include "args.h"
+#include "util.h"
 #include <gengraph/conv.h>
 #include <gengraph/query.h>
 #include <gengraph/selectors.h>
@@ -294,6 +295,15 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
   FatalError(GGERR_INVALID_TEST_OR_PROP, ARGS.cur, ARGS.argi);
 }
 
+static void AddTestOnStack(TestsArray * testsStack, qtest_t test, int testArgI)
+{
+  if (testsStack->nbTests >= Q_STACK_LEN) {
+    FatalError(GGERR_STACK_FULL, Q_STACK_LEN, testArgI, ARGS.argv[testArgI]);
+  }
+  testsStack->tests[testsStack->nbTests] = test;
+  ++testsStack->nbTests;
+}
+
 static void ParseTestArgsRec(int begin, int end, void * data)
 /*
   Lit les tests de la ligne de commande de façon en agissant sur
@@ -305,20 +315,33 @@ static void ParseTestArgsRec(int begin, int end, void * data)
   TestsArray * testsStack = data;
   int firstBlockOpen = ARGS.nbBlockOpen;
 
-  while (true) {
-    if (ARG_EQ(".")) {
-      break;
-    } else if (ParseControlFlowOptions(firstBlockOpen, &ParseTestArgsRec, testsStack)) {
+  ARGS.argi = begin - 1;
+  NextArg("test");
+  while (ARGS.argi < end && !ARG_EQ(".")) {
+    if (ParseControlFlowOptions(firstBlockOpen, &ParseTestArgsRec, testsStack)) {
+    } else if (ARG_IN("}and", "}or")) {
+      if (ARGS.nbBlockOpen <= firstBlockOpen) {
+        FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
+      } else if (!HasClosedGroupAtEnd()) {
+        FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.cur, ARGS.argi);
+      }
+      fqtest_t * fqtest = (fqtest_t *[]){ &qtest_and, &qtest_or }[ARGS.caseI];
+      int grp = QSTACK.grpCur - 1,
+        begin = ARGS.blockOpen[ARGS.nbBlockOpen - 1] + 1,
+        end = ARGS.argi;
+      while (QSTACK.grpCur >= grp && QSTACK.cur >= QSTACK.groupSeps[grp].pos) {
+        ParseTestArgsRec(begin, end, testsStack);
+        qtest_t test = new_test((TestConfig){ fqtest, PARAMS_TESTS, 2, .testsStack = testsStack });
+        AddTestOnStack(testsStack, test, end);
+      }
+      --ARGS.nbBlockOpen;
+      QSTACK.grpCur = min(grp - 1, QSTACK.grpCur);
     } else {
       CheckHelpTestProp(false);
 
       int testArgI = ARGS.argi;
       qtest_t test = ParseTestComponentArgs(testsStack);
-      if (testsStack->nbTests >= Q_STACK_LEN) {
-        FatalError(GGERR_STACK_FULL, Q_STACK_LEN, testArgI, ARGS.argv[testArgI]);
-      }
-      testsStack->tests[testsStack->nbTests] = test;
-      ++testsStack->nbTests;
+      AddTestOnStack(testsStack, test, testArgI);
 
       RemoveGroupsAfterStack();
     }
@@ -339,8 +362,7 @@ qtest_t ParseTestArgs(void)
   TestsArray testsStack = { tests };
   int firstBlockOpen = ARGS.nbBlockOpen;
 
-  NextArg("test");
-  ParseTestArgsRec(ARGS.argi, ARGS.argc, &testsStack);
+  ParseTestArgsRec(ARGS.argi + 1, ARGS.argc, &testsStack);
 
   if (testsStack.nbTests != 1) {
     FatalError(GGERR_INVALID_TESTS_STACK_SIZE, ARGS.cur, ARGS.argi, 1, testsStack.nbTests);
