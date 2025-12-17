@@ -1,6 +1,5 @@
 #include "query_test.h"
 #include <gengraph/util/misc.h>
-#include <gengraph/util/sort.h>
 #include <gengraph/query.h>
 #include <gengraph/selectors.h>
 #include <gengraph/conv.h>
@@ -81,11 +80,8 @@ bool qtest_prop(query * Q, void * data)
 
 bool qtest_same_id(query * Q, void * data)
 {
-  struct {
-    int nbIds;
-    int ids[];
-  } * testData = data;
-  return BSEARCH(&Q->id, testData->ids, testData->nbIds, fcmp_int) != NULL;
+  int * id = data;
+  return Q->id >= 0 && Q->id == *id;
 }
 
 

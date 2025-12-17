@@ -32,6 +32,7 @@ typedef struct {
   int sepIndex, firstQ, nbQ; // indice du séparateur ouvrant, indice de la première requête dans la pile, nombre de requêtes
 } group_info;
 
+bool HasClosedGroupAtEnd(void);
 group_info GetCurrentGroupInfo(void);
 
 

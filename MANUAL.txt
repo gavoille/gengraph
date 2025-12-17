@@ -1996,11 +1996,16 @@ OPTIONS
             Nombre de groupes dans la pile (qu'ils soient ouverts ou
             fermés).
 
-....     ``-prop group-size``
+....     ``-prop grp-size``
 
-            Nombre de graphes dans le dernier groupe encore ouvert (en
-            comptant les graphes se trouvant dans des groupes
+            Nombre de requêtes dans le dernier groupe encore ouvert (en
+            comptant les requêtes se trouvant dans des groupes
             imbriqués).
+
+....     ``-prop cl-grp-size``
+
+            Nombre de requêtes dans le dernier groupe fermé. Si la pile
+            n'est pas terminée par un groupe fermé, c'est une erreur.
 
 ....     ``-prop order``
 

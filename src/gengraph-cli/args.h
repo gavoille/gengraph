@@ -37,12 +37,13 @@ query * ParseGraphArgs(void);
 query * ParseOperationArgs(void);
 
 // args_misc.c
-void EnsureSpaceInQStack(int nbNewQ);
-bool HasClosedGroupAtEnd(void);
-void InitializedIsError(query * Q, bool onlyMultiRefs);
+bool ParseControlFlowOptions(int firstBlockOpen,
+  void (* parseFct)(int begin, int end, void * data), void * data);
 bool ParseMiscOptions(void);
 bool ParseAlgoOptions(void);
+void InitializedIsError(query * Q, bool onlyMultiRefs);
 bool ParseQueryOptions(query * Q);
+void EnsureSpaceInQStack(int nbNewQ);
 bool ParseStackOptions(void);
 bool ParseGroupOptions(void);
 

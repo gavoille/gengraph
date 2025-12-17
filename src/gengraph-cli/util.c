@@ -157,6 +157,16 @@ void InitQuerySeeds(query * Q)
 }
 
 
+bool HasClosedGroupAtEnd(void)
+/* Indique si la pile est terminée par un groupe fermé. */
+{
+  if (QSTACK.grpCur < 0) {
+    return false;
+  }
+  group_separator lastSep = QSTACK.groupSeps[QSTACK.grpCur];
+  return lastSep.type == GROUP_CLOSING && lastSep.pos > QSTACK.cur;
+}
+
 group_info GetCurrentGroupInfo(void)
 /*
   Fournit des informations sur le groupe actuel. Il s'agit du dernier

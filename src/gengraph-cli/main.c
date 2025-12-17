@@ -52,7 +52,10 @@ int main(int argc, cstring argv[])
 
   ParseArgs(1, ARGS.argc); // tout se passe >>ici<<
 
-  // avertissement pour les groupes non fermés
+  // avertissement pour les blocs et groupes non fermés
+  if (ARGS.nbBlockOpen > 0) {
+    Warning(GGWARN_MISSING_BLOCK_CLOSING, ARGS.nbBlockOpen);
+  }
   int nbOpenGroups = 0, depth = 0;
   for (int grp = QSTACK.grpCur; grp >= 0; --grp) {
     if (QSTACK.groupSeps[grp].type == GROUP_OPENING) {

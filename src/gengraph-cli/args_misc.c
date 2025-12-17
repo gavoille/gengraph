@@ -6,6 +6,55 @@
 #include <clih/clih.h>
 
 
+static void ParseArgs_Callback(int begin, int end, void * data)
+{ ParseArgs(begin, end); }
+
+bool ParseControlFlowOptions(int firstBlockOpen,
+  void (* parseFct)(int begin, int end, void * data), void * data)
+/*
+  Exécute les options de contrôle du flux de commandes. Ces options
+  fonctionnent au milieu des commandes principales, mais également au
+  sein des tests. firstBlockOpen est l'indice, dans ARGS.blockOpen, de
+  la première ouverture de bloc utilisable. L'option « }times » appelle
+  parseFct avec data.
+*/
+{
+  if (ARG_EQ("{")) {
+    if (ARGS.nbBlockOpen >= array_len(ARGS.blockOpen)) {
+      FatalError(GGERR_OPEN_BLOCKS_LIMIT, (int)array_len(ARGS.blockOpen));
+    }
+    ARGS.blockOpen[ARGS.nbBlockOpen] = ARGS.argi;
+    ++ARGS.nbBlockOpen;
+  } else if (ARG_EQ("}while")) {
+    if (ARGS.nbBlockOpen <= firstBlockOpen) {
+      FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
+    }
+    qtest_t test = ParseTestArgs();
+    if (QSTACK.cur > 0 && test.test(QSTACK.stack[QSTACK.cur], test.data)) {
+      ARGS.argi = ARGS.blockOpen[ARGS.nbBlockOpen - 1];
+    } else {
+      --ARGS.nbBlockOpen;
+    }
+    free_test(test);
+  } else if (ARG_EQ("}times")) {
+    if (ARGS.nbBlockOpen <= firstBlockOpen) {
+      FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
+    }
+    int const pos = ARGS.argi;
+    int n; NextArg("n", "%d", &n);
+    int const endPos = ARGS.argi;
+    for (int i = 1; i < n; ++i) {
+      parseFct(ARGS.blockOpen[ARGS.nbBlockOpen - 1] + 1, pos, data);
+    }
+    ARGS.argi = endPos;
+    --ARGS.nbBlockOpen;
+  } else {
+    return false;
+  }
+  return true;
+}
+
+
 bool ParseMiscOptions(void)
 /* Options qui ne modifient aucune requête. */
 {
@@ -24,35 +73,7 @@ bool ParseMiscOptions(void)
     SETT.htmlHelp = true;
 
   // Contrôle du flux de commandes
-  } else if (ARG_EQ("{")) {
-    if (ARGS.nbBlockOpen >= array_len(ARGS.blockOpen)) {
-      FatalError(GGERR_OPEN_BLOCKS_LIMIT, (int)array_len(ARGS.blockOpen));
-    }
-    ARGS.blockOpen[ARGS.nbBlockOpen] = ARGS.argi;
-    ++ARGS.nbBlockOpen;
-  } else if (ARG_EQ("}while")) {
-    if (ARGS.nbBlockOpen <= 0) {
-      FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
-    }
-    qtest_t test = ParseTestArgs();
-    if (QSTACK.cur > 0 && test.test(QSTACK.stack[QSTACK.cur], test.data)) {
-      ARGS.argi = ARGS.blockOpen[ARGS.nbBlockOpen - 1];
-    } else {
-      --ARGS.nbBlockOpen;
-    }
-    free_test(test);
-  } else if (ARG_EQ("}times")) {
-    if (ARGS.nbBlockOpen <= 0) {
-      FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
-    }
-    int const pos = ARGS.argi;
-    int n; NextArg("n", "%d", &n);
-    int const endPos = ARGS.argi;
-    for (int i = 1; i < n; ++i) {
-      ParseArgs(ARGS.blockOpen[ARGS.nbBlockOpen - 1] + 1, pos);
-    }
-    ARGS.argi = endPos;
-    --ARGS.nbBlockOpen;
+  } else if (ParseControlFlowOptions(0, &ParseArgs_Callback, NULL)) {
   } else if (ARG_EQ("{quit}")) {
     if (ARGS.argi + 1 < ARGS.argc) {
       Warning(GGWARN_QUITTING, ARGS.cur);
@@ -257,16 +278,6 @@ static void AddGroupSeparator(int type)
     FatalError(GGERR_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
   }
   QSTACK.groupSeps[QSTACK.grpCur] = (group_separator){ .type = type, .pos = QSTACK.cur + 1 };
-}
-
-bool HasClosedGroupAtEnd(void)
-/* Indique si la pile est terminée par un groupe fermé. */
-{
-  if (QSTACK.grpCur < 0) {
-    return false;
-  }
-  group_separator lastSep = QSTACK.groupSeps[QSTACK.grpCur];
-  return lastSep.type == GROUP_CLOSING && lastSep.pos > QSTACK.cur;
 }
 
 

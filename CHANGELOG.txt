@@ -775,6 +775,8 @@ HISTORIQUE
         [[``-test tree``]]. Au lieu d'écrire ``-test forest <sélecteur>
         .``, il faut maintenant écrire ``-test forest cc <sélecteur> and
         .``.
+      - Renommage de ``-prop group-size`` en [[``-prop grp-size``]] et
+        ajout de [[``-prop cl-grp-size``]].
 
       Formats :
       - Les numéros de sommets ne sont plus décalés lors du chargement

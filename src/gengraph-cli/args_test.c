@@ -1,5 +1,4 @@
 #include "args.h"
-#include "util.h"
 #include <gengraph/conv.h>
 #include <gengraph/query.h>
 #include <gengraph/selectors.h>
@@ -212,19 +211,13 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
   TEST_CONFIG("init", init, ())
   TEST_CONFIG("store", store, ())
   TEST_CONFIG("same-id", same_id, (), {
-      if (!HasClosedGroupAtEnd()) {
-        FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.argv[ARGS.stack[0]], ARGS.stack[0]);
+      if (QSTACK.cur < 1) {
+        FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
       }
-      --QSTACK.grpCur;
-      group_info info = GetCurrentGroupInfo();
-      NALLOC(int, data, info.nbQ + 1);
-      data[0] = info.nbQ;
-      for (int i = 0; i < info.nbQ; ++i) {
-        query * Q = QSTACK.stack[info.firstQ + i];
-        data[i + 1] = Q->id;
-        free_query(Q);
-      }
-      --QSTACK.grpCur;
+      query * Q = QSTACK.stack[QSTACK.cur];
+      NALLOCO(int, data, Q->id);
+      free_query(Q);
+      --QSTACK.cur;
       AssignData(&test, data, &free);
     })
   TEST_CONFIG("same", same, (PARAMS_QUERY))
@@ -298,6 +291,36 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
   FatalError(GGERR_INVALID_TEST_OR_PROP, ARGS.cur, ARGS.argi);
 }
 
+static void ParseTestArgsRec(int begin, int end, void * data)
+/*
+  Lit les tests de la ligne de commande de façon en agissant sur
+  testsStack. La lecture des arguments commence à la position begin et
+  se termine soit au "." marqueur de fin s'il est rencontré soit à
+  l'arrivée à la position end.
+*/
+{
+  TestsArray * testsStack = data;
+  int firstBlockOpen = ARGS.nbBlockOpen;
+
+  while (true) {
+    if (ARG_EQ(".")) {
+      break;
+    } else if (ParseControlFlowOptions(firstBlockOpen, &ParseTestArgsRec, testsStack)) {
+    } else {
+      CheckHelpTestProp(false);
+
+      int testArgI = ARGS.argi;
+      qtest_t test = ParseTestComponentArgs(testsStack);
+      if (testsStack->nbTests >= Q_STACK_LEN) {
+        FatalError(GGERR_STACK_FULL, Q_STACK_LEN, testArgI, ARGS.argv[testArgI]);
+      }
+      testsStack->tests[testsStack->nbTests] = test;
+      ++testsStack->nbTests;
+    }
+    NextArg(testsStack->nbTests == 1 && ARGS.nbBlockOpen <= firstBlockOpen ? "." : "test"); // test suivant
+  }
+}
+
 qtest_t ParseTestArgs(void)
 /*
   Renvoie le test correspondant aux arguments de la ligne de commande.
@@ -309,27 +332,16 @@ qtest_t ParseTestArgs(void)
 {
   qtest_t tests[Q_STACK_LEN];
   TestsArray testsStack = { tests };
+  int firstBlockOpen = ARGS.nbBlockOpen;
 
-  while (true) {
-    NextArg(testsStack.nbTests == 1 ? "." : "test"); // va sur le nom du test
-
-    if (ARG_EQ(".")) {
-      break;
-    }
-
-    CheckHelpTestProp(false);
-
-    int testArgI = ARGS.argi;
-    qtest_t test = ParseTestComponentArgs(&testsStack);
-    if (testsStack.nbTests >= array_len(tests)) {
-      FatalError(GGERR_STACK_FULL, Q_STACK_LEN, testArgI, ARGS.argv[testArgI]);
-    }
-    tests[testsStack.nbTests] = test;
-    ++testsStack.nbTests;
-  }
+  NextArg("test");
+  ParseTestArgsRec(ARGS.argi, ARGS.argc, &testsStack);
 
   if (testsStack.nbTests != 1) {
     FatalError(GGERR_INVALID_TESTS_STACK_SIZE, ARGS.cur, ARGS.argi, 1, testsStack.nbTests);
+  } else if (ARGS.nbBlockOpen > firstBlockOpen) {
+    Warning(GGWARN_MISSING_BLOCK_CLOSING, ARGS.nbBlockOpen - firstBlockOpen);
+    ARGS.nbBlockOpen = firstBlockOpen;
   }
   return tests[0];
 }

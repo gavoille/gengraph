@@ -25,8 +25,17 @@ static int qprop_groups(query * Q)
 }
 
 
-static int qprop_group_size(query * Q)
+static int qprop_grp_size(query * Q)
 { return GetCurrentGroupInfo().nbQ; }
+
+
+static int qprop_cl_grp_size(query * Q)
+{
+  if (!HasClosedGroupAtEnd()) {
+    FatalError(GGERR_REQUIRES_CLOSED_GROUP, "-prop cl-grp-size");
+  }
+  return QSTACK.groupSeps[QSTACK.grpCur].pos - QSTACK.groupSeps[QSTACK.grpCur - 1].pos;
+}
 
 
 static int qprop_order(query * Q)
@@ -172,8 +181,10 @@ static int qprop_clique(query * Q)
 #define PROP(prop) { #prop, &qprop_##prop }
 
 qprop_t const QPROPS[] = {
-    PROP(stack), PROP(id), PROP(groups), { "group-size", &qprop_group_size }, PROP(order), PROP(size), PROP(cc),
-    PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter), PROP(degenerate), PROP(gcolor), PROP(girth),
-    { "cut-vertex", &qprop_cutvertex }, PROP(tw), PROP(hyper), PROP(clique),
+    PROP(stack), PROP(id), PROP(groups), { "grp-size", &qprop_grp_size },
+    { "cl-grp-size", &qprop_cl_grp_size }, PROP(order), PROP(size), PROP(cc),
+    PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter),
+    PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &qprop_cutvertex },
+    PROP(tw), PROP(hyper), PROP(clique),
     {} // élément vide pour détecter la fin
   };
