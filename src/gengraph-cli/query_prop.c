@@ -32,7 +32,7 @@ static int qprop_grp_size(query * Q)
 static int qprop_cl_grp_size(query * Q)
 {
   if (!HasClosedGroupAtEnd()) {
-    FatalError(GGERR_REQUIRES_CLOSED_GROUP, "-prop cl-grp-size");
+    return -1;
   }
   return QSTACK.groupSeps[QSTACK.grpCur].pos - QSTACK.groupSeps[QSTACK.grpCur - 1].pos;
 }

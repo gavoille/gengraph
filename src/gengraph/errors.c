@@ -111,7 +111,7 @@ void Error(int errorCode, ...)
     [GGERR_OPEN_GROUP_DESTROYED] =
       "le début d'un groupe encore ouvert a été dépassé suite à l'exécution de la commande ``%s`` (argument n° %d).",
     [GGERR_REQUIRES_CLOSED_GROUP] =
-      "la commande ``%s`` requiert un groupe fermé.",
+      "la commande ``%s`` (argument n° %d) requiert un groupe fermé.",
 
     [GGERR_CANNOT_ACCESS_FILE] =
       "ouverture du fichier « %s » impossible.",

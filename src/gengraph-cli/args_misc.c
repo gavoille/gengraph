@@ -371,6 +371,11 @@ bool ParseGroupOptions(void)
     }
     AddGroupSeparator(GROUP_OPENING);
     QSTACK.groupSeps[QSTACK.grpCur].pos -= n;
+  } else if (ARG_EQ("[open")) {
+    if (!HasClosedGroupAtEnd()) {
+      FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.argv[ARGS.stack[0]], ARGS.stack[0]);
+    }
+    --QSTACK.grpCur;
   } else if (ARG_EQ("-ungroup")) {
     if (QSTACK.grpCur >= 0 && QSTACK.groupSeps[QSTACK.grpCur].type == GROUP_CLOSING) {
       assert(QSTACK.grpCur >= 1 && QSTACK.groupSeps[QSTACK.grpCur - 1].type == GROUP_OPENING);

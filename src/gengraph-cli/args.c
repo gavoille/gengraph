@@ -9,7 +9,7 @@ args_data ARGS = {};
 extern inline void CheckProba(double p);
 
 
-static void RemoveGroupsAfterStack(void)
+void RemoveGroupsAfterStack(void)
 /*
   Supprime les groupes situés au-delà de la fin de la pile : les
   fermetures de groupe au-delà de la fin de la pile sont placées juste

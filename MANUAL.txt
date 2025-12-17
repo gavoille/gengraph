@@ -970,6 +970,12 @@ OPTIONS
          sommet de la pile. Ces requêtes doivent toutes être situées
          après le dernier séparateur de groupe.
 
+....  ``[open``
+
+         Rouvre le groupe précédent. Si la pile n'est pas terminée par
+         un groupe fermé, c'est une erreur. ``]open`` annule ainsi
+         l'effet d'une option [[``]``]] située juste avant lui.
+
 ....  ``-ungroup``
 
          Dégroupe le dernier groupe fermé. Sans effet si le dernier
@@ -2004,8 +2010,8 @@ OPTIONS
 
 ....     ``-prop cl-grp-size``
 
-            Nombre de requêtes dans le dernier groupe fermé. Si la pile
-            n'est pas terminée par un groupe fermé, c'est une erreur.
+            Nombre de requêtes dans le dernier groupe fermé, ou -1 si la
+            pile n'est pas terminée par un groupe fermé.
 
 ....     ``-prop order``
 
@@ -2097,7 +2103,7 @@ OPTIONS
 
             Voir aussi [[``-check clique``]].
 
-....  ``-test <test> [<paramètre>]... ... <test> [<paramètre>]... .``
+....  ``-test <test> … <test> .``
 
          Affiche, pour le graphe au sommet de la pile, le résultat d'un
          test, c'est-à-dire une propriété booléenne. Cette option
@@ -2117,15 +2123,15 @@ OPTIONS
          pile afin de l'utiliser comme paramètre. La description du test
          parle alors d'un « graphe absorbé ».
 
-         Il est possible de tester si la valeur d'une propriété de
-         l'option [[``-prop``]] se trouve dans un ensemble d'entiers
-         donné (voir ``-test <propriété>``). Par exemple, ``-filter id
-         5-8 .`` conduit à ne garder dans la pile (ou le groupe) que les
-         graphes dont l'identifiant se situe entre 5 et 8. De manière
-         générale, un sélecteur est soit ``t`` (pour « true ») pour
-         accepter toutes les valeurs, soit une suite de codes séparés
-         par des ``,`` (interprétées comme « ou »), respectant l'un de
-         ces formats (avec ``x`` et ``y`` entiers) :
+         Certaines options permettent de tester si une valeur, notamment
+         d'une propriété de l'option [[``-prop``]], se trouve dans un
+         ensemble d'entiers donné. Par exemple, ``-filter id 5-8 .``
+         conduit à ne garder dans la pile (ou le groupe) que les graphes
+         dont l'identifiant se situe entre 5 et 8. De manière générale,
+         un sélecteur est soit ``t`` (pour « true ») pour accepter
+         toutes les valeurs, soit une suite de codes séparés par des
+         ``,`` (interprétées comme « ou »), respectant l'un de ces
+         formats (avec ``x`` et ``y`` entiers) :
 
             - ``x`` ou ``=x``  →  égal à x
             - ``<x``       →  inférieur à x
@@ -2156,21 +2162,21 @@ OPTIONS
             sert aussi à faire le saut tant qu'il reste des graphes dans
             la pile.
 
-....     ``-test not .``
+....     ``-test <test> not .``
 
-            Contraire du test précédent.
+            Contraire de ``test``.
 
-....     ``-test and .``
+....     ``-test <test1> <test2> and .``
 
-            Si les deux tests précédents sont vrais.
+            Si ``test1`` et ``test2`` sont vrais.
 
-....     ``-test or .``
+....     ``-test <test1> <test2> or .``
 
-            Si au moins l'un des deux tests précédents est vrai.
+            Si au moins un test parmi ``test1`` et ``test2`` est vrai.
 
-....     ``-test xor .``
+....     ``-test <test1> <test2> xor .``
 
-            Si exactement un des deux tests précédents est vrai.
+            Si exactement un test parmi ``test1`` et ``test2`` est vrai.
 
 ....     ``-test random <p> .``
 
@@ -2197,14 +2203,16 @@ OPTIONS
 
 ....     ``-test same-id .``
 
-            Égalité entre l'identifiant du graphe et celui d'un graphe
-            du groupe absorbé. Les graphes absorbés ne sont pas
-            stockés ; seul leur identifiant est conservé pour les tests.
+            Égalité entre l'identifiant de la requête et celui d'une
+            requête absorbée. Cette dernière n'est pas stockée, seul son
+            identifiant est conservé pour les tests.
 
-            Ex : gengraph ''load+'' F1 ''load+'' F2 [[-filter]] **same-id** not .
+            Ex : gengraph ''load+'' F1 ''load+'' F2 \
+                   [[-filter]] **same-id** [[{]] **same-id** or [[}while]] cl-grp-size '>0' not .
 
             Cet exemple charge les graphes du fichier ``F1`` et supprime
-            ceux dont l'identifiant se trouve également dans ``F2``.
+            ceux dont l'identifiant se trouve également dans ``F2``, à
+            condition que ``F2`` contienne au moins deux graphes.
 
 ....     ``-test same .``
 
@@ -2822,6 +2830,9 @@ OPTIONS
             Ex : gengraph ''tree'' 20 **-dot attr '0 [color=red]; 0--1 [color=blue];'** [[-visu]]
 
    CONTRÔLE DU FLUX DE COMMANDES
+
+      Ces options (hormis [[``{quit}``]]) peuvent également être
+      utilisées au sein de la description d'un test.
 
 ....  ``{``
 

@@ -48,11 +48,14 @@ int main(int argc, char * argv[])
       { GROUP_OPENING, 5 }, { GROUP_CLOSING, 8 },
     });
 
+  Run("[open");
+  EnsureGroupSeps(7, { { GROUP_OPENING, 2 }, { GROUP_CLOSING, 5 }, { GROUP_OPENING, 5 } });
+
   assert(IsSameGraph(QSTACK.stack[2], QSTACK.stack[5]));
   assert(IsSameGraph(QSTACK.stack[3], QSTACK.stack[6]));
   assert(IsSameGraph(QSTACK.stack[4], QSTACK.stack[7]));
 
-  Run("-discard", "-discard");
+  Run("]", "-discard", "-discard");
   EnsureGroupSeps(1, {});
 
   Run("-discard", "[", "[", "empty", "1", "empty", "2");

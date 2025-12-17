@@ -777,6 +777,7 @@ HISTORIQUE
         .``.
       - Renommage de ``-prop group-size`` en [[``-prop grp-size``]] et
         ajout de [[``-prop cl-grp-size``]].
+      - La description d'un test peut maintenant comporter des boucles.
 
       Formats :
       - Les numéros de sommets ne sont plus décalés lors du chargement
@@ -796,6 +797,7 @@ HISTORIQUE
         dont les fonctionnalités sont reprises par [[``-dup``]] et
         [[``-output``]]. [[``-discard``]] peut maintenant également
         traiter les groupes.
+      - Ajout des options [[``[open``]] et [[``]ungroup``]].
 
       Blocs de contrôle :
       - Les blocs de contrôle du flux de commandes sont maintenant

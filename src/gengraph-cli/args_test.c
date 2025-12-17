@@ -316,6 +316,8 @@ static void ParseTestArgsRec(int begin, int end, void * data)
       }
       testsStack->tests[testsStack->nbTests] = test;
       ++testsStack->nbTests;
+
+      RemoveGroupsAfterStack();
     }
     NextArg(testsStack->nbTests == 1 && ARGS.nbBlockOpen <= firstBlockOpen ? "." : "test"); // test suivant
   }
@@ -347,23 +349,27 @@ qtest_t ParseTestArgs(void)
 }
 
 
-fixed_str GetTestName(qtest_t test)
+static fixed_str GetTestNameRec(qtest_t test, int depth)
 /*
   Essaie de générer une description sympathique du test donné en
-  paramètre.
+  paramètre. On ne va pas à une profondeur de plus de 2.
 */
 {
   fixed_str name;
-  if (test.free_data == &free_tests) {
+  if (depth >= 2) {
+    strcpy(name.s, "…");
+  } else if (test.free_data == &free_tests) {
     TestsArray * subTests = test.data;
     if (test.name[0] == '\0') { // pour les alias composés (comme « cycle »)
-      return GetTestName(subTests->tests[0]);
+      return GetTestNameRec(subTests->tests[0], depth + 1);
     } else if (subTests->nbTests == 2) {
-      sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);
+      sprintf(name.s, "(%s) %s (%s)",
+        GetTestNameRec(subTests->tests[0], depth + 1).s, test.name,
+        GetTestNameRec(subTests->tests[1], depth + 1).s);
     } else {
       int pos = sprintf(name.s, "%s", test.name);
       for (int i = 0; i < subTests->nbTests; ++i) {
-        pos += sprintf(name.s + pos, " (%s)", GetTestName(subTests->tests[i]).s);
+        pos += sprintf(name.s + pos, " (%s)", GetTestNameRec(subTests->tests[i], depth + 1).s);
       }
     }
   } else if (test.free_data == &free_intsel_void) {
@@ -377,3 +383,6 @@ fixed_str GetTestName(qtest_t test)
   }
   return name;
 }
+
+fixed_str GetTestName(qtest_t test)
+{ return GetTestNameRec(test, 0); }
