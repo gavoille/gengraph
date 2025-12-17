@@ -116,6 +116,8 @@ static void UseQuery(query * Q, bool isOperation)
 void ParseArgs(int begin, int end)
 /* Exécute les commandes de ARGS.argv[begin..end[. */
 {
+  int oldArgc = ARGS.argc;
+  ARGS.argc = end;
   for (ARGS.argi = begin; ARGS.argi < end; ++ARGS.argi) {
     ARGS.cur = ARGS.argv[ARGS.argi];
     CheckHelp(0);
@@ -127,4 +129,5 @@ void ParseArgs(int begin, int end)
       UseQuery(ParseGraphArgs(), false);
     }
   }
+  ARGS.argc = oldArgc;
 }

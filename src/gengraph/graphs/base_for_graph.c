@@ -31,7 +31,7 @@ static couple ForGraphNextEdge(query * Q, int nbVars, FDVarAssign vars[nbVars],
       ++varIndex;
       vars[varIndex].value = EVAL(varIndex * VAR_SLOTS + 1, varIndex);
       varsEnds[varIndex] = EVAL(varIndex * VAR_SLOTS + 2, varIndex);
-      varsInvertDir[varIndex] = varsEnds[varIndex] < vars[varIndex].value;
+      varsInvertDir[varIndex] = EVAL(varIndex * VAR_SLOTS + 3, varIndex) < 0;
     }
     if ((!varsInvertDir[varIndex] && vars[varIndex].value >= varsEnds[varIndex]) ||
         (varsInvertDir[varIndex] && vars[varIndex].value <= varsEnds[varIndex])) {

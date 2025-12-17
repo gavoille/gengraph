@@ -4546,9 +4546,9 @@ GRAPHES
          généralement nécessaires. Les entiers lus ou calculés doivent
          tous être dans l'intervalle ]-2^^31^^, 2^^31^^[.
 
-         Chaque boucle « pour » s'arrête quand la valeur ``fin_i`` est
-         atteinte ou dépassée. ``fin_i`` peut être inférieur à
-         ``début_i``, auquel cas il faudrait que ``pas_i`` soit négatif.
+         Chaque boucle « pour » de n° i s'arrête quand la valeur
+         ``fin_i`` est atteinte ou dépassée. Le sens dans lequel elle
+         doit être dépassée est déterminé par le signe de ``pas_i``.
 
          En mode non [[``-fast``]], ce graphe est stocké en mémoire lors
          de son initialisation.

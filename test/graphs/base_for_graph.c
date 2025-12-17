@@ -1,0 +1,33 @@
+#include "../common.h"
+
+
+int main(void)
+{
+  InitTest("for-graph");
+  // ChangeMainSeed(0ul);
+
+
+  Run("for-graph", "i", "0", "40", "3", "j", "i+7", "40", "7", ".", "i", "j", "-fast");
+
+  assert(QSTACK.cur == 1);
+
+  query * Q = QSTACK.stack[QSTACK.cur];
+  QueryInit(Q);
+
+  assert(Q->n == 40);
+  query_edge_data qe_data = {};
+  for (int i = 0; i < 40; i += 3) {
+    for (int j = i + 7; j < 40; j += 7) {
+      bool hasEdge = QueryEdge(Q, &qe_data);
+      assert(hasEdge);
+      assert(Q->i == i);
+      assert(Q->j == j);
+    }
+  }
+  assert(!QueryEdge(Q, &qe_data));
+
+  PopLastQuery(Q, NULL);
+
+
+  DeinitTest();
+}
