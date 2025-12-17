@@ -167,6 +167,16 @@ static qtest_t new_test(TestConfig conf)
   return test;
 }
 
+static qtest_t new_prop_test(char const * propName, TestConfig conf)
+/* Crée un test pour une propriété. */
+{
+  qtest_t test = new_test(conf);
+  int propIndex = GetPropIndex("cc", false);
+  NALLOCO(PropAndSel, data, { QPROPS[propIndex], test.data });
+  AssignData(&test, data, &free_prop_and_sel);
+  return test;
+}
+
 void free_test(qtest_t test)
 {
   if (test.free_data != NULL) {
@@ -184,6 +194,8 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
 {
   #define NEW_TEST(test, ...) \
     new_test((TestConfig){ &qtest_##test, __VA_ARGS__ })
+  #define NEW_PROP_TEST(propName, ...) \
+    new_prop_test(propName, (TestConfig){ &qtest_prop, __VA_ARGS__ })
 
   #define TEST_CONFIG(name, fct, confFields, ...) \
     if (ARG_EQ(name)) { \
@@ -229,32 +241,25 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
   TEST_CONFIG("forest", forest, ())
   if (ARG_EQ("tree")) {
     qtest_t forestTest = NEW_TEST(forest),
-      ccTest = NEW_TEST(prop, PARAMS_INTSEL_CONST, .sel = "1");
-    NALLOCO(PropAndSel, ccData, { QPROPS[GetPropIndex("cc", false)], ccTest.data });
-    AssignData(&ccTest, ccData, &free_prop_and_sel);
-    forestTest.name = "tree";
-    qtest_t tests[] = { forestTest, ccTest };
-    qtest_t andTest = NEW_TEST(and, PARAMS_TESTS, 2, .testsStack = &(TestsArray){ tests, 2 });
-    andTest.name = ""; // pour que seulement "tree" soit affiché
+      ccTest = NEW_PROP_TEST("cc", PARAMS_INTSEL_CONST, .sel = "1");
+    TestsArray testsStack = { (qtest_t[]){ forestTest, ccTest }, 2 };
+    qtest_t andTest = NEW_TEST(and, PARAMS_TESTS, 2, .testsStack = &testsStack);
+    andTest.name = ""; // pour que seulement « tree » soit affiché
     return andTest;
   }
   TEST_CONFIG("tree", forest, (PARAMS_INTSEL_CONST, .sel = "1"))
   if (ARG_EQ("cycle")) {
     qtest_t forestTest = NEW_TEST(forest),
       notTest = NEW_TEST(not, PARAMS_TESTS, 1, .testsStack = &(TestsArray){ &forestTest, 1 });
-    notTest.name = ""; // pour que "cycle" ne soit affiché qu'une fois
+    notTest.name = ""; // pour que « cycle » ne soit affiché qu'une fois
     return notTest;
   }
-  TEST_CONFIG("bipartite", prop, (PARAMS_INTSEL_CONST, .sel = "<3"), {
-      int i = GetPropIndex("gcolor", false);
-      NALLOCO(PropAndSel, data, { QPROPS[i], test.data });
-      AssignData(&test, data, &free_prop_and_sel);
-    })
-  TEST_CONFIG("connected", prop, (PARAMS_INTSEL_CONST, .sel = "1"), {
-      int i = GetPropIndex("cc", false);
-      NALLOCO(PropAndSel, data, { QPROPS[i], test.data });
-      AssignData(&test, data, &free_prop_and_sel);
-    })
+  if (ARG_EQ("bipartite")) {
+    return NEW_PROP_TEST("gcolor", PARAMS_INTSEL_CONST, .sel = "<3");
+  }
+  if (ARG_EQ("connected")) {
+    return NEW_PROP_TEST("connected", PARAMS_INTSEL_CONST, .sel = "1");
+  }
   TEST_CONFIG("biconnected", biconnected, ())
   TEST_CONFIG("ps1", ps1, (PARAMS_INT, 0))
   TEST_CONFIG("ps1b", ps1, (PARAMS_INT, 1))
@@ -279,12 +284,10 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
     })
   TEST_CONFIG("tw2", tw2, ())
 
-  int i = GetPropIndex(ARGS.cur, false);
-  if (i >= 0) { // il y a une propriété qui correspond au nom donné par l'utilisateur
-    qtest_t test = NEW_TEST(prop, PARAMS_INTSEL);
-    test.name = "prop";
-    NALLOCO(PropAndSel, data, { QPROPS[i], test.data });
-    AssignData(&test, data, &free_prop_and_sel);
+  if (GetPropIndex(ARGS.cur, false) >= 0) {
+    // il y a une propriété qui correspond au nom donné par l'utilisateur
+    qtest_t test = NEW_PROP_TEST(ARGS.cur, PARAMS_INTSEL);
+    test.name = "prop"; // pour faire la différence avec les alias tels que « connected »
     return test;
   }
 
@@ -361,7 +364,7 @@ static fixed_str GetTestNameRec(qtest_t test, int depth)
   } else if (test.free_data == &free_tests) {
     TestsArray * subTests = test.data;
     if (test.name[0] == '\0') { // pour les alias composés (comme « cycle »)
-      return GetTestNameRec(subTests->tests[0], depth + 1);
+      return GetTestNameRec(subTests->tests[0], depth);
     } else if (subTests->nbTests == 2) {
       sprintf(name.s, "(%s) %s (%s)",
         GetTestNameRec(subTests->tests[0], depth + 1).s, test.name,

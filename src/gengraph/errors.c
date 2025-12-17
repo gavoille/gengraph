@@ -104,7 +104,7 @@ void Error(int errorCode, ...)
     [GGERR_NONEXISTING_VERTEX] =
       "sommet n'appartenant pas au graphe.",
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =
-      "graphe vide ou DFS/BFS à partir d'un sommet non valide.",
+      "DFS/BFS à partir d'un sommet non valide.",
 
     [GGERR_REQUIRES_OPEN_GROUP] =
       "la commande ``%s`` (argument n° %d) requiert un groupe ouvert, sans sous-groupe.",

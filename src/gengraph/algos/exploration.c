@@ -32,8 +32,8 @@ param_bfs *bfs(graph const* G, int source, param_bfs* X)
   Effectue un parcours en largeur (BFS) d'un graphe G (orienté ou non)
   depuis le sommet source. Les résultats du parcours (comme les
   distances à la source, le père, le nombre de sommets parcourus,
-  etc.) sont stockées dans la variable X qui est renvoyée. Si X=NULL,
-  X est d'abord allouée.
+  etc.) sont stockés dans la variable X qui est renvoyée. Si X=NULL,
+  X est d'abord alloué.
 
   On peut également réaliser un BFS seulement sur un sous-ensemble de
   sommets (sous-graphe), limiter le parcours à une profondeur donnée
@@ -113,10 +113,11 @@ param_bfs *bfs(graph const* G, int source, param_bfs* X)
 */
 {
   int const n=G->n;
+  if(X==NULL) X=new_param_bfs(); // NB: X->n=X->clean=0, X->P=X->file=NULL
+  if(n==0) return X;
   if((source<0)||(source>=n)) FatalError(GGERR_NONEXISTING_VERTEX_DFS_BFS); // au cas où
   int i,u,v,d,ff,tf,h;
 
-  if(X==NULL) X=new_param_bfs(); // NB: X->n=X->clean=0, X->P=X->file=NULL
   if(X->P==NULL) ALLOC(X->P,n); // alloue tableau si P==NULL
   if(X->file==NULL) ALLOC(X->file,n); // alloue la file
 
@@ -258,12 +259,14 @@ param_dfs *dfs(graph const* G, int source, param_dfs *X)
 {
   if(G==NULL) return NULL;
   int const n=G->n;
+  bool r=false;
+  if(X==NULL){ r=true; X=new_param_dfs(n); }
+  if(n==0) return X;
   if((source<0)||(source>=n)) FatalError(GGERR_NONEXISTING_VERTEX_DFS_BFS); // au cas où
 
-  int u,i,d,v,k,t,r=0;
+  int u,i,d,v,k,t;
   int tete,nc,na,b;
 
-  if(X==NULL){ r=1; X=new_param_dfs(n); }
   if(X->C==NULL) ALLOCZ(X->C,n,-1);
   for(i=0;i<n;++i) X->A[i]=0;
 
