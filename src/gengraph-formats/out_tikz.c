@@ -103,6 +103,7 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
   fprintf(file, "\n");
 
   color_data colData = GetColorData(Q, d);
+
   struct vsize_deg_info sizeInfo;
   if (FORMAT.vSize == 1 && Q->n > 0) { // taille en fonction du degré
     sizeInfo = GetInfoForDegVSize(Q->n, d);
@@ -117,7 +118,7 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
       fprintf(file, "[fill={rgb,255:red,%d;green,%d;blue,%d}] ", col.r, col.g, col.b);
     }
     if (FORMAT.vSize == 1) {
-      double sz = sizeInfo.smin + sizeInfo.alpha * (d[i] - sizeInfo.minDeg);
+      double sz = sizeInfo.minSize + sizeInfo.stepSize * (d[i] - sizeInfo.minDeg);
       fprintf(file, "[minimum size=%.3lfpt] ", sz);
     }
     fprintf(file, "at (%d)", i);
@@ -136,7 +137,7 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
     for (int i = 0; i < Q->n; ++i) {
       fprintf(file, "  \\node ");
       if (FORMAT.vSize == 1) {
-        double sz = sizeInfo.smin + sizeInfo.alpha * (d[i] - sizeInfo.minDeg);
+        double sz = sizeInfo.minSize + sizeInfo.stepSize * (d[i] - sizeInfo.minDeg);
         fprintf(file, "[minimum size=%lfpt] ", sz + NODE_PADDING);
       }
       fixed_str name = LatexEscape(QueryName(Q, i));

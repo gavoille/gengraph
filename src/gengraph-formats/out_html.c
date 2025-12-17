@@ -64,7 +64,7 @@ void OutHtmlEnd(FILE * file, query * Q, int * d)
       fprintf(file, ", x: %lf, y: %lf, fixed: true", Q->xy->pos[u].x*1000, Q->xy->pos[u].y*1000);
     }
     if(FORMAT.vSize==1){
-      double sz=sizeInfo.smin + sizeInfo.alpha*(d[u]-sizeInfo.minDeg);
+      double sz=sizeInfo.minSize + sizeInfo.stepSize*(d[u]-sizeInfo.minDeg);
       fprintf(file, ", size: %lf, font: { size: %lf }",sz,sz);
     }
     fprintf(file, " },\n");

@@ -83,6 +83,8 @@ bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen]);
 // props.c
 graph_info GraphMainInfo(graph* G);
 
+int * CountDegs(query * Q);
+
 long CountEdges(graph* G);
 long CountQueryEdges(query * Q);
 int ExtremeDegree(graph const* G, bool wantsMax);

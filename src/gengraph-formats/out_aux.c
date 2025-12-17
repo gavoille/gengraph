@@ -5,35 +5,6 @@
 #include <gengraph-cli/util.h>
 
 
-int * CountDegs(query * Q)
-/* Compte les degrés des sommets du graphe de Q et les renvoie. */
-{
-  NALLOC0(int, d, Q->n);
-  if (Q->genMode != GENMODE_FAST) { // mode -fast
-    for (int i = 0; i < Q->n; ++i) {
-      QueryList(Q, i);
-      for (int a = 0; a < Q->d; ++a) {
-        int j = Q->L[a];
-        if (Q->directed || i <= j) {
-          ++d[i];
-          ++d[j];
-        }
-      }
-    }
-
-  } else { // mode normal
-    for (int i = 0; i < Q->n; ++i) {
-      for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-        if (QueryAdj(Q, i, j)) {
-          ++d[i];
-          ++d[j];
-        }
-      }
-    }
-  }
-  return d;
-}
-
 struct deg_info ComputeDegInfo(int n, int * d)
 /*
   Calcule le degré min, le degré max et le nombre d'arêtes correspondant
@@ -53,9 +24,9 @@ struct deg_info ComputeDegInfo(int n, int * d)
 struct vsize_deg_info GetInfoForDegVSize(int n, int *d)
 {
   struct deg_info info = ComputeDegInfo(n, d);
-  struct vsize_deg_info sizeInfo = { .minDeg = info.minDeg, .smin = OUT.vSize };
-  sizeInfo.alpha = info.maxDeg == info.minDeg ? 0. :
-      sizeInfo.smin * (VSIZEK - 1.) / (info.maxDeg - info.minDeg);
+  struct vsize_deg_info sizeInfo = { .minDeg = info.minDeg, .minSize = OUT.vSize };
+  sizeInfo.stepSize = info.maxDeg == info.minDeg ? 0. :
+      sizeInfo.minSize * (VSIZEK - 1.) / (info.maxDeg - info.minDeg);
   return sizeInfo;
 }
 
@@ -63,8 +34,10 @@ struct vsize_deg_info GetInfoForDegVSize(int n, int *d)
 static bool PrintSeedsAux(query * Q, FILE * file, int code)
 /*
   Fonction récursive auxiliaire de la fonction PrintSeeds() ci-dessous.
-  code == 1 : parenthèse requise devant.
-  code == 2 : virgule requise devant.
+
+  - code == 1 : parenthèse requise devant.
+  - code == 2 : virgule requise devant.
+
   Renvoie vrai si une écriture a été faite (ce qui requiert de fermer la
   parenthèse ou de rajouter une virgule).
 */
@@ -103,9 +76,13 @@ void Header(FILE * file, query * Q, int flags, cstring prefix, int * d)
   préfixée par prefix.
 */
 {
-  // affichage de la date, nom du graphe, ligne de commande et de n
-  if (flags & HEADER_BASE) {
+  bool surroundings = flags != 0 && strcmp(prefix, " ") != 0;
+  if (surroundings) {
     fprintf(file, "%s\n", prefix);
+  }
+
+  // affichage de la date, nom du graphe, ligne de commande et de n
+  if ((flags & HEADER_BASE) == HEADER_BASE) {
     fprintf(file, "%s %s\n", prefix, CurDateTimeStr());
     fprintf(file, "%s %s\n", prefix, GetInvocationCmd().s);
     fprintf(file, "%s main seed: %" PRIu64 "\n", prefix, FORMAT.mainSeed);
@@ -116,15 +93,22 @@ void Header(FILE * file, query * Q, int flags, cstring prefix, int * d)
   }
 
   // affichage du nombre d'arêtes, maxdeg et mindeg
-  if (flags & HEADER_EDGES) {
+  if ((flags & HEADER_EDGES) == HEADER_EDGES) {
     struct deg_info info = ComputeDegInfo(Q->n, d);
-    if (!(flags & HEADER_BASE)) fprintf(file, "%s\n%s", prefix, prefix);
+    if ((flags & HEADER_BASE) != HEADER_BASE) {
+      fprintf(file, "%s", prefix);
+    }
     fprintf(file, " m=%ld", info.nbEdges);
     fprintf(file, " maxdeg=%d", info.maxDeg);
     fprintf(file, " mindeg=%d", info.minDeg);
   }
 
-  if (flags != 0) fprintf(file, "\n%s\n", prefix);
+  if (flags != 0) {
+    fprintf(file, "\n");
+    if (surroundings) {
+      fprintf(file, "%s\n", prefix);
+    }
+  }
 }
 
 
@@ -145,4 +129,25 @@ fixed_str FormatCaption(query * Q, cstring caption)
     }
     *bufPtr = '\0';
     return buf;
+}
+
+
+void ComputePixelsScales(query * Q, double * xScale, double * yScale)
+/*
+  Calcule une l'échelle pour des coordonnées dont l'unité est le pixel.
+  Si VIEW.scale="auto", on met les sommets dans une boîte de taille
+  500×500.
+*/
+{
+  if (VIEW.scale == NULL || Q->xy == NULL || Q->xy->pos == NULL) {
+    *xScale = *yScale = 1.;
+  } else if (strcmp(VIEW.scale, "auto") == 0) {
+    *xScale = 500. / (Q->xy->bbox.xMax - Q->xy->bbox.xMin);
+    *yScale = 500. / (Q->xy->bbox.yMax - Q->xy->bbox.yMin);
+  } else {
+    int nbValues = sscanf(VIEW.scale, "%lf ,%lf", xScale, yScale);
+    if (nbValues == 1) {
+      *yScale = *xScale;
+    }
+  }
 }

@@ -789,7 +789,7 @@ HISTORIQUE
         n° 0. À présent, il faut utiliser [[``-op filter-v``]] pour
         obtenir ce comportement.
       - Renommage de ``-format no`` en ``[[-format]] none``.
-      - Nouveaux formats : ``graphml``, ``tgf``.
+      - Nouveaux formats : ``gml``, ``graphml``, ``tgf``.
 
       Groupes :
       - Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]

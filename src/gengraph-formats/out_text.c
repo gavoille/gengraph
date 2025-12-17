@@ -54,6 +54,13 @@ static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
     fprintf(file, "  { from: %d, to: %d },\n", i, j);
     break;
 
+  case GG_F_GML:
+    fprintf(file, "  edge [\n");
+    fprintf(file, "    source %d\n", i);
+    fprintf(file, "    target %d\n", j);
+    fprintf(file, "  ]\n");
+    break;
+
   case GG_F_GRAPHML:
     fprintf(file, "    <edge source=\"%d\" target=\"%d\"/>\n", i, j);
     break;
@@ -79,14 +86,33 @@ static void OutIsol(FILE * file, query * Q, int i, int * cpt)
   }
 }
 
+static void OutEdgesEnd(FILE * file, query * Q, graph * G, int * d, int * cpt)
+/* Fin des fonctions OutEdges et OutEdgesFast. */
+{
+  if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
+    for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
+      if (d[i] == 0) {
+        OutIsol(file, Q, i, cpt);
+      }
+    }
+  }
+
+  if (*cpt > 0) {
+    fprintf(file, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
+  }
+
+  if (OUT.mem) {
+    if (!Q->directed) MakeGraphSym(G);
+    if (Q->G != NULL) free_graph(Q->G);
+    Q->G = G;
+  }
+}
+
 int * OutEdgesFast(FILE * file, query * Q)
 /*
-  Écrit les arêtes du graphe de Q dans le fichier file, en prenant en
-  charge quatre formats de FORMAT.format : simple, dot, html et tikz.
-  Mode -fast.
-
-  En même temps, compte les degrés, et éventuellement charge le graphe
-  en mémoire.
+  Écrit les arêtes du graphe de Q dans le fichier file, pour les formats
+  textuels listant les arêtes uniformément. En même temps, compte les
+  degrés, et éventuellement charge le graphe en mémoire. Mode -fast.
 */
 {
   graph * G;
@@ -118,35 +144,23 @@ int * OutEdgesFast(FILE * file, query * Q)
     ++d[j];
   }
 
-  if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
-    for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
-      if (d[i] == 0) OutIsol(file, Q, i, &cpt);
-    }
-  }
-
-  if (cpt > 0) fprintf(file, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
-
   if (OUT.mem) {
     free(dAlloc);
     for (int i = 0; i < Q->n; ++i) {
       REALLOC(G->L[i], G->d[i]);
     }
-    if (!Q->directed) MakeGraphSym(G);
-    if (Q->G != NULL) free_graph(Q->G);
-    Q->G = G;
   }
+
+  OutEdgesEnd(file, Q, G, d, &cpt);
 
   return d;
 }
 
 int * OutEdges(FILE * file, query * Q)
 /*
-  Écrit les arêtes du graphe de Q dans le fichier file, en prenant en
-  charge quatre formats de FORMAT.format : simple, dot, html et tikz.
-  Mode non -fast.
-
-  En même temps, compte les degrés, et éventuellement charge le graphe
-  en mémoire.
+  Écrit les arêtes du graphe de Q dans le fichier file, pour les formats
+  textuels listant les arêtes uniformément. En même temps, compte les
+  degrés, et éventuellement charge le graphe en mémoire. Mode non -fast.
 */
 {
   graph * G;
@@ -158,6 +172,7 @@ int * OutEdges(FILE * file, query * Q)
   NALLOC0(int, d, Q->n); // degrés des sommets
 
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
+
   for (int i = 0; i < Q->n; ++i) {
     if (OUT.mem) ALLOC(G->L[i], G->n);
     for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
@@ -173,19 +188,7 @@ int * OutEdges(FILE * file, query * Q)
     if (OUT.mem) REALLOC(G->L[i], G->d[i]);
   }
 
-  if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
-    for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
-      if (d[i] == 0) OutIsol(file, Q, i, &cpt);
-    }
-  }
-
-  if (cpt > 0) fprintf(file, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
-
-  if (OUT.mem) {
-    if (!Q->directed) MakeGraphSym(G);
-    if (Q->G != NULL) free_graph(Q->G);
-    Q->G = G;
-  }
+  OutEdgesEnd(file, Q, G, d, &cpt);
 
   return d;
 }
@@ -276,7 +279,7 @@ void OutXY(FILE * file, query * Q)
   if (Q->xy == NULL || Q->xy->pos == NULL) {
     FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format xy");
   }
-  char fmt[17] = "%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 chiffres après le point
+  char fmt[32] = "%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 chiffres après le point
   fprintf(file, "%d\n", Q->n); // nombre de sommets final
   point const * pos = Q->xy->pos;
   if (Q->xy->round >= DBL_DIG) { // par défaut vérifie si que coordonnées entières

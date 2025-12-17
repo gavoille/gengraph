@@ -1,6 +1,6 @@
-#include "gengraph-formats/format.h"
 #include "internal.h"
 #include "color.h"
+#include <gengraph/algos/algos.h>
 
 #include <ctype.h>
 
@@ -22,38 +22,41 @@ static void GuessFormat(cstring filename)
   « auto ».
 */
 {
-  if (FORMAT.format == GG_F_AUTO) {
-    cstring lastDot = strrchr(filename, '.');
-    if (lastDot == NULL) {
-      FORMAT.format = GG_F_SIMPLE;
-    } else {
-      char ext[strlen(lastDot)];
-      strcpy(ext, lastDot + 1);
-      for (char * c = ext; *c != '\0'; ++c) *c = tolower(*c);
-      if (strcmp(ext, "txt") == 0 || strcmp(ext, "edges") == 0 || strcmp(ext, "gg") == 0) {
-        FORMAT.format = GG_F_SIMPLE;
-      } else if (strcmp(ext, "list") == 0) {
-        FORMAT.format = GG_F_LIST;
-      } else if (strcmp(ext, "mat") == 0) {
-        FORMAT.format = GG_F_MATRIX;
-      } else if (strcmp(ext, "smat") == 0) {
-        FORMAT.format = GG_F_SMATRIX;
-      } else if (strcmp(ext, "pos") == 0 || strcmp(ext, "xy") == 0) {
-        FORMAT.format = GG_F_XY;
-      } else if (strcmp(ext, "html") == 0 || strcmp(ext, "htm") == 0) {
-        FORMAT.format = GG_F_HTML;
-      } else if (strcmp(ext, "tex") == 0) {
-        FORMAT.format = GG_F_TIKZ;
-      } else if (strcmp(ext, "graphml") == 0 || strcmp(ext, "xml") == 0) {
-        FORMAT.format = GG_F_GRAPHML;
-      } else if (strcmp(ext, "tgf") == 0) {
-        FORMAT.format = GG_F_TGF;
-      } else {
-        FORMAT.format = GG_F_DOT;
-        VIEW.dot.format = strcmp(ext, "dot") == 0 || strcmp(ext, "gv") == 0 ? NULL : lastDot + 1;
+  if (FORMAT.format != GG_F_AUTO) {
+    return;
+  }
+  cstring lastDot = strrchr(filename, '.');
+  if (lastDot == NULL) {
+    FORMAT.format = GG_F_SIMPLE;
+    return;
+  }
+  char ext[strlen(lastDot)];
+  strcpy(ext, lastDot + 1);
+  for (char * c = ext; *c != '\0'; ++c) {
+    *c = tolower(*c);
+  }
+  char const * allExts[][4] = {
+      [GG_F_SIMPLE] = { "txt", "edges", "gg" },
+      [GG_F_LIST] = { "list" },
+      [GG_F_MATRIX] = { "mat" },
+      [GG_F_SMATRIX] = { "smat" },
+      [GG_F_XY] = { "pos", "xy" },
+      [GG_F_HTML] = { "html", "htm" },
+      [GG_F_TIKZ] = { "tex" },
+      [GG_F_GML] = { "gml" },
+      [GG_F_GRAPHML] = { "graphml" },
+      [GG_F_TGF] = { "tgf" },
+    };
+  for (int i = 0; i < array_len(allExts); ++i) {
+    for (int j = 0; allExts[i][j] != NULL; ++j) {
+      if (strcmp(ext, allExts[i][j]) == 0) {
+        FORMAT.format = i;
+        return;
       }
     }
   }
+  FORMAT.format = GG_F_DOT;
+  VIEW.dot.format = strcmp(ext, "dot") == 0 || strcmp(ext, "gv") == 0 ? NULL : lastDot + 1;
 }
 
 
@@ -120,9 +123,13 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
 
   switch (FORMAT.format) {
   case GG_F_NONE:
+  case GG_F_XY:
     if (FORMAT.header) {
       d = CountDegs(Q);
       Header(file, Q, HEADER_BASE | HEADER_EDGES, "//", d);
+    }
+    if (FORMAT.format == GG_F_XY) {
+      OutXY(file, Q);
     }
     break;
 
@@ -150,14 +157,6 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
     if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//", d);
     break;
 
-  case GG_F_XY:
-    if (FORMAT.header) {
-      d = CountDegs(Q);
-      Header(file, Q, HEADER_BASE | HEADER_EDGES, "//", d);
-    }
-    OutXY(file, Q);
-    break;
-
   case GG_F_DOT:
     file = OutDotInit(file, Q);
     OUT.termS = ";";
@@ -180,6 +179,12 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
     OUT.indentS = "    ";
     d = edgesFct(file, Q);
     OutTikzEnd(file, Q, d);
+    break;
+
+  case GG_F_GML:
+    OutGmlInit(file, Q);
+    d = edgesFct(file, Q);
+    OutGmlEnd(file, Q, d);
     break;
 
   case GG_F_GRAPHML:

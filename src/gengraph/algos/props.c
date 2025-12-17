@@ -45,6 +45,37 @@ graph_info GraphMainInfo(graph* G)
 }
 
 
+int * CountDegs(query * Q)
+/*
+  Compte les degrés des sommets du graphe de Q et les renvoie dans un
+  tableau de taille Q->n alloué sur le tas. Les boucles sont comptées
+  deux fois.
+*/
+{
+  QueryInit(Q);
+  NALLOC0(int, d, Q->n);
+  if (Q->genMode == GENMODE_FAST) { // mode -fast
+    query_edge_data qe_data = {};
+    while (QueryEdge(Q, &qe_data)) {
+      ++d[Q->i];
+      ++d[Q->j];
+    }
+    QueryReinit(Q, &qe_data);
+
+  } else { // mode normal
+    for (int i = 0; i < Q->n; ++i) {
+      for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
+        if (QueryAdj(Q, i, j)) {
+          ++d[i];
+          ++d[j];
+        }
+      }
+    }
+  }
+  return d;
+}
+
+
 long CountEdges(graph* G)
 /*
   Retourne le nombre d'arêtes d'un graphe G, en divisant par deux si le graphe

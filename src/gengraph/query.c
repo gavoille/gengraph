@@ -83,6 +83,7 @@ void QueryInit(query * Q)
 */
 {
   if (Q->initialized) {
+    QueryReinit(Q, NULL);
     return;
   }
 

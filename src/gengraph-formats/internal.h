@@ -20,7 +20,8 @@ struct deg_info {
 // Renvoyé par GetInfoForDegVSize()
 struct vsize_deg_info {
   int minDeg;
-  double smin, alpha;
+  double minSize, // taille pour le sommet le plus petit
+    stepSize; // augmentation de la taille pour chaque unité de plus
 };
 
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
@@ -40,10 +41,10 @@ graph_or_group_t Path2Group(cstring path, int flags);
 graph_or_group_t String2Group(cstring str, int flags);
 
 
-int * CountDegs(query * Q);
 struct deg_info ComputeDegInfo(int n, int * d);
 struct vsize_deg_info GetInfoForDegVSize(int n, int * d);
 fixed_str FormatCaption(query * Q, cstring caption);
+void ComputePixelsScales(query * Q, double * xScale, double * yScale);
 
 int * OutEdgesFast(FILE * file, query * Q);
 int * OutEdges(FILE * file, query * Q);
@@ -60,6 +61,9 @@ void OutHtmlEnd(FILE * file, query * Q, int * d);
 
 void OutTikzInit(FILE * file, query * Q);
 void OutTikzEnd(FILE * file, query * Q, int * d);
+
+void OutGmlInit(FILE * file, query * Q);
+void OutGmlEnd(FILE * file, query * Q, int * d);
 
 void OutGraphmlInit(FILE * file, query * Q);
 void OutGraphmlEnd(FILE * file, query * Q, int * d);

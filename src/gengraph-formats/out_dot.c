@@ -199,7 +199,7 @@ void OutDotEnd(FILE * file, query * Q, int * d)
       struct vsize_deg_info sizeInfo=GetInfoForDegVSize(Q->n, d);
       fprintf(file, "\n");
       for(int x=0;x<Q->n;x++){
-        double w=sizeInfo.smin + sizeInfo.alpha*(d[x]-sizeInfo.minDeg);
+        double w=sizeInfo.minSize + sizeInfo.stepSize*(d[x]-sizeInfo.minDeg);
         fprintf(file, "\t%d [height=%.2lf, width=%.2lf];\n",x,w,w);
       }
     }

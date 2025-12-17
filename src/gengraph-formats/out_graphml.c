@@ -21,17 +21,7 @@ void OutGraphmlInit(FILE * file, query * Q)
   fprintf(file, "  <graph id=\"%s\" edgedefault=\"%sdirected\">\n", Q->gName, Q->directed ? "" : "un");
 
   double xScale, yScale;
-  if (VIEW.scale == NULL || Q->xy == NULL || Q->xy->pos == NULL) {
-    xScale = yScale = 1.;
-  } else if (strcmp(VIEW.scale, "auto") == 0) {
-    xScale = 500. / (Q->xy->bbox.xMax - Q->xy->bbox.xMin);
-    yScale = 500. / (Q->xy->bbox.yMax - Q->xy->bbox.yMin);
-  } else {
-    int nbValues = sscanf(VIEW.scale, "%lf ,%lf", &xScale, &yScale);
-    if (nbValues == 1) {
-      yScale = xScale;
-    }
-  }
+  ComputePixelsScales(Q, &xScale, &yScale);
   for (int i = 0; i < Q->n; ++i) {
     if (Q->xy == NULL || Q->xy->pos == NULL) {
       fprintf(file, "    <node id=\"%d\"/>\n", i);

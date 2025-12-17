@@ -519,13 +519,18 @@ OPTIONS
          Cette option contrôle la façon dont sont générées les
          coordonnées des sommets. Elle rend le graphe géométrique s'il
          ne l'était pas. Par défaut, les positions sont tirées
-         aléatoirement uniformément dans le carré [0, 1]² ([[``-xy
-         unif``]]), mais cela peut être changé grâce aux autres options
-         ``-xy``. Notez bien que, même si c'est improbable, deux sommets
-         peuvent avoir les mêmes positions (voir l'option [[``-xy
-         unique``]]).
+         aléatoirement uniformément dans le carré [0, 1]² (comme avec
+         [[``-xy unif``]]), mais cela peut être changé grâce aux autres
+         options ``-xy``. Notez bien que, même si c'est improbable, deux
+         sommets peuvent avoir les mêmes positions (voir l'option
+         [[``-xy unique``]]).
 
          Ex : gengraph ''path'' 20 **-xy unique** [[-visu]]
+
+         Les positions sont également utilisées pour le rendu dans des
+         formats graphiques : DOT et ses dérivés, HTML, TikZ, GML et
+         GraphML (voir [[``-format``]]). Ce rendu peut être contrôlé
+         avec [[``-view pos``]] et [[``-view scale``]].
 
 ....     ``-xy load <fichier>``
 
@@ -2526,8 +2531,9 @@ OPTIONS
            (cf. [[[https://visjs.org/]]]) ;
          - ``tikz`` : document LaTeX utilisant le paquetage TikZ
            (requiert un graphe géométrique, voir [[``-xy``]]) ;
+         - ``gml`` : Graph Modelling Language, un format textuel ;
          - ``graphml`` : document XML au format GraphML ;
-         - ``tgf`` : Trivial Graph Format ;
+         - ``tgf`` : Trivial Graph Format, un format textuel ;
          - ``none`` : ne rien afficher, à utiliser en combinaison avec
            [[``-header``]].
 
@@ -2544,6 +2550,7 @@ OPTIONS
          - ``.dot`` ou ``.gv`` : format ``dot`` ;
          - ``.htm`` ou ``.html`` : format ``html`` ;
          - ``.tex`` : format ``tikz`` ;
+         - ``.gml`` : format ``gml`` ;
          - ``.graphml`` ou ``.xml`` : format ``graphml`` ;
          - ``.tgf`` : format ``tgf`` ;
          - autre : format ``dot-<type>``.
@@ -2556,10 +2563,14 @@ OPTIONS
          l'initialisation du document dans le navigateur peut commencer
          à devenir longue dès qu'il y a plus d'une centaine de sommets.
 
+         Le format GraphML utilise la norme du logiciel yEd pour les
+         positions de ses sommets.
+
          À propos du format DOT :
 
-         - Les options [[``-dot``]] permettent de paramétrer la
-           génération faite avec ce format.
+         - C'est le format graphique que GenGraph privilégie, de
+           nombreuses options ne fonctionnant qu'avec ce format,
+           notamment les options [[``-dot``]].
          - Les positions affichées dans le format DOT (``[pos="…"]``)
            diffèrent d'un facteur proportionnel à √n par rapport aux
            positions originales du graphe (qui peuvent être affichées
@@ -2586,7 +2597,7 @@ OPTIONS
 
          Ces options permettent de modifier la couleur des sommets.
          Elles n'ont d'effet qu'avec les formats graphiques : DOT et ses
-         dérivés ainsi que HTML (voir [[``-format``]]).
+         dérivés, HTML et TikZ (voir [[``-format``]]).
 
          Les attributs par défaut des sommets (couleurs, formes, etc.)
          peuvent également être modifiés en fournissant des options à
@@ -2700,8 +2711,8 @@ OPTIONS
          Cette option permet d'individualiser la taille des sommets
          selon un paramètre, alors que par défaut, tous les sommets ont
          la même taille. Cela n'a d'effet qu'avec les formats
-         graphiques : DOT et ses dérivés, HTML et TikZ. ``-vsize`` peut
-         être combiné avec [[``-vcolor``]].
+         graphiques : DOT et ses dérivés, HTML, TikZ et GML. ``-vsize``
+         peut bien entendu être combiné avec [[``-vcolor``]].
 
          Aux formats DOT et TikZ, lorsqu'il y a une étiquette dans le
          sommet (mise en place par [[``-label``]]), elle impose à
@@ -2735,14 +2746,15 @@ OPTIONS
 
 ....     ``-view scale <s>|<x>,<y>|auto``
 
-            Spécifie le facteur d'échelle pour les formats DOT et TikZ.
-            Cela permet d'écarter ou rapprocher les sommets les uns des
-            autres. L'argument est soit un nombre ``s``, soit deux
-            nombres ``x,y``, pour un facteur d'échelle identique ou pas
-            en X et Y. Une valeur négative permet de changer le sens du
-            rendu. Par défaut, aucune échelle n'est appliquée (``s``=1).
-            On peut aussi mettre ``auto`` qui calcule automatiquement un
-            facteur d'échelle (symétrique en X et Y) qui vaut :
+            Spécifie le facteur d'échelle pour les formats DOT, TikZ,
+            GML et GraphML. Cela permet d'écarter ou rapprocher les
+            sommets les uns des autres. L'argument est soit un nombre
+            ``s``, soit deux nombres ``x,y``, pour un facteur d'échelle
+            identique ou pas en X et Y. Une valeur négative permet de
+            changer le sens du rendu. Par défaut, aucune échelle n'est
+            appliquée (``s``=1). On peut aussi mettre ``auto`` qui
+            calcule automatiquement un facteur d'échelle (symétrique en
+            X et Y) qui vaut :
 
             - au format DOT : 1/√n, ou 1/max(ΔX,ΔY) dans le cas d'un
               graphe géométrique ;
