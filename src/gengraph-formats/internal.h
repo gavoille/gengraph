@@ -50,6 +50,7 @@ int * OutEdges(FILE * file, query * Q);
 int * OutList(FILE * file, query * Q);
 int * OutMatrix(FILE * file, query * Q, bool smatrix);
 void OutXY(FILE * file, query * Q);
+void OutTgfInit(FILE * file, query * Q);
 
 FILE * OutDotInit(FILE * file, query * Q);
 void OutDotEnd(FILE * file, query * Q, int * d);

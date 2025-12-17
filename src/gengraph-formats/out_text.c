@@ -57,6 +57,9 @@ static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
   case GG_F_GRAPHML:
     fprintf(file, "    <edge source=\"%d\" target=\"%d\"/>\n", i, j);
     break;
+
+  case GG_F_TGF:
+    fprintf(file, "%d %d\n", i, j);
   }
 }
 
@@ -290,4 +293,17 @@ void OutXY(FILE * file, query * Q)
   for (int x = 0; x < Q->n; ++x) { // affiche les coordonnées au format fmt
     fprintf(file, fmt, pos[x].x, pos[x].y);
   }
+}
+
+
+void OutTgfInit(FILE * file, query * Q)
+{
+  for (int i = 0; i < Q->n; ++i) {
+    if (FORMAT.label.type != 0) {
+      fprintf(file, "%d %s\n", i, QueryName(Q, i));
+    } else {
+      fprintf(file, "%d\n", i);
+    }
+  }
+  fprintf(file, "#\n");
 }

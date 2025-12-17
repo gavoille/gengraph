@@ -20,6 +20,7 @@ enum {
   GG_F_HTML,
   GG_F_TIKZ,
   GG_F_GRAPHML,
+  GG_F_TGF,
 };
 
 

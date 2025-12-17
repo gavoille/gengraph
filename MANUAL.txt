@@ -2527,6 +2527,7 @@ OPTIONS
          - ``tikz`` : document LaTeX utilisant le paquetage TikZ
            (requiert un graphe géométrique, voir [[``-xy``]]) ;
          - ``graphml`` : document XML au format GraphML ;
+         - ``tgf`` : Trivial Graph Format ;
          - ``none`` : ne rien afficher, à utiliser en combinaison avec
            [[``-header``]].
 
@@ -2544,6 +2545,7 @@ OPTIONS
          - ``.htm`` ou ``.html`` : format ``html`` ;
          - ``.tex`` : format ``tikz`` ;
          - ``.graphml`` ou ``.xml`` : format ``graphml`` ;
+         - ``.tgf`` : format ``tgf`` ;
          - autre : format ``dot-<type>``.
 
          Le format HTML s'appuie sur le fichier ``vis-network.min.js``.
