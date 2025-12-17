@@ -1959,117 +1959,6 @@ OPTIONS
                de u à v consiste simplement à router dans l'arbre de L
                qui minimise la distance de u à v.
 
-   RÉGLAGES GLOBAUX
-
-      Ces options ne touchent pas à la pile de requêtes. La plupart
-      servent à paramétrer le comportement des options s'appliquant aux
-      requêtes.
-
-....  ``-main-seed <s>``
-
-         Réinitialiser le générateur d'aléatoire principal avec la
-         graine ``s``, qui doit être un nombre entier positif sur 64
-         bits. Cela donne la possibilité de retrouver une suite
-         aléatoire.
-
-         Au lancement, GenGraph initialise son générateur avec une
-         graine aléatoire sur 16 bits produite par la technologie
-         ``arc4random``. Cette graine peut être affichée avec
-         [[``-print-seeds``]]. Voir aussi [[``-seed-bits``]] pour
-         générer une graine aléatoire sur davantage de bits.
-
-         Pour la graine du générateur utilisé pour le contenu des
-         graphes, voir [[``-seed``]].
-
-....  ``-seed-bits <b>``
-
-         Configure le nombre de bits à utiliser pour les graines des
-         générateurs de nombres aléatoires. ``b`` peut valoir ``-`` pour
-         le maximum (c'est-à-dire 64). Dès que cette option est
-         utilisée, le générateur d'aléatoire principal est réinitialisé
-         avec une nouvelle graine produite par ``arc4random``.
-
-         Par défaut, les graines sont sur 16 bits seulement (<65536)
-         afin d'être plus faciles à manipuler.
-
-....  ``-width <m>``
-
-         Limite à ``m`` le nombre d'arêtes et de sommets isolés affichés
-         par ligne. Cette option n'a d'effet que sur les formats simple,
-         DOT et TikZ. Par exemple, ``-width 1`` affiche une arête (ou un
-         sommet isolé) par ligne. L'option ``-width 0`` affiche tout sur
-         une seule ligne. La valeur par défaut est 12.
-
-....  ``-header``
-....  ``-noheader``
-
-         Active ou désactive l'affichage d'un préambule joint au graphe
-         et aux résultats de [[``-check``]]. Ce préambule donne
-         certaines informations sur le graphe, sous forme de commentaire
-         à la C++ (``//``). Par défaut aucun préambule n'est affiché.
-         Les informations affichées sont :
-
-         - l'heure, la date et la graine du générateur d'aléatoire ;
-         - la ligne de commande qui a produit la génération du graphe ;
-         - le nombre de sommets, d'arêtes, les degrés maximum et minimum.
-
-         Avec la plupart des formats, le nombre d'arêtes (et les degrés
-         min et max) n'est pas déterminé avant l'affichage du graphe.
-         Pour cette raison, ces nombres ne sont affichés qu'après le
-         graphe.
-
-         Pour n'avoir que le préambule, utiliser ``-header`` avec
-         l'option ``[[-format]] no``. Voir aussi [[``-check info``]].
-
-....  ``-caption <titre>``
-
-         Permet d'ajouter une légende à un graphe avec les formats
-         graphiques. Il est possible d'afficher la graine principale de
-         l'aléatoire avec le code ``%SEED%`` (voir [[``-main-seed``]]).
-
-         Ex : gengraph ''gabriel'' 30 **-caption ex1** [[-visu]]
-              gengraph ''gabriel'' 30 **-caption "Exemple 2"** -visu
-              gengraph ''gabriel'' 30 **-caption "graph with seed=%SEED%"** -visu
-
-....  ``-label [depth <d>] <b>``
-
-         Active (``b``≠0) ou désactive (``b``=0, valeur par défaut)
-         l'affichage du nom des sommets. Dans les formats textuels, les
-         numéros de sommet sont remplacés par le nom tel que décrit
-         ci-dessous.
-
-         Les valeurs possibles de l'entier ``b`` sont dans [-3,3]. Le
-         signe de ``b`` ne détermine que la position des étiquettes dans
-         les formats graphiques : au centre si ``b``>0, à côté du sommet
-         sinon.
-
-         - Si |``b``|=1, les noms seront déterminés par le graphe. Par
-           exemple, pour un ''hypercube'', ce sont des mots binaires. Si
-           le graphe ne donne pas de nom à ses sommets, l'effet est
-           identique à |``b``|=2.
-         - Si |``b``|=2, les noms seront sous forme d'entiers de [0,n[.
-           Avec les formats textuels, c'est identique à ``b``=0.
-         - Si |``b``|=3, les noms seront les coordonnées des points
-           lorsqu'elles existent (voir [[``-xy``]]) ; sinon, l'effet est
-           identique à |``b``|=2.
-
-         Ex : gengraph ''petersen'' **-label 1** [[-width]] 1
-              gengraph ''petersen'' **-label 1** [[-format]] dot | grep label
-              gengraph ''petersen'' **-label 1** [[-dot len]] 2 [[-visu]]
-              gengraph ''gabriel'' 30 [[-view]] no pos **-label 1** -visu
-              gengraph ''gabriel'' 30 **-label -3** [[-view scale]] 4 [[-xy round]] 2 -visu
-
-         Le paramètre ``d`` peut devenir utile lors de l'usage
-         d'opérations : il détermine à quelle profondeur s'applique le
-         type de nom choisi. Cette notion vient du fait que les
-         opérations demandent généralement à leurs graphes opérandes les
-         noms de leurs sommets pour générer leurs propres noms. Si
-         |``b``|=1, cela implique une profondeur infinie. Si |``b``|=2
-         ou 3, alors par défaut ``d``=1.
-
-         Ex : gengraph ''mesh'' 5 2 ''path'' 5 [[-op union-s]] 5 0 9 4 . **-label depth 2 2** -visu
-              gengraph ''hypercube'' 3 [[-op star]] 3 **-label depth 2 -2** -visu
-
 ....  ``-prop <propriété>``
 
          Calcule et affiche, pour le graphe au sommet de la pile, la
@@ -2175,11 +2064,17 @@ OPTIONS
             petites valeurs de ``tw``, des alternatives sont possibles
             (voir [[``-check tw``]] et [[``-test tw2``]]). Pour savoir
             si un graphe G a une largeur arborescente de 3, il suffit de
-            vérifier si G contient l'un des 4 mineurs suivants :
+            s'assurer que G ne contient aucun des 4 mineurs suivants :
 
             !!! gengraph ''clique'' 5 ''wagner'' ''prism'' 5 \
-                  ''hajos'' ''cycle'' 3 [[-op union]] \
+                  ''hajos'' ''triangle'' [[-op union]] \
                   ''load'' G [[-filter]] is-minor .
+
+            Dans cette commande, le graphe ``''load'' G`` est absorbé
+            par le test, et le filtre s'applique sur les quatre requêtes
+            précédentes (la dernière étant l'union de ''hajos'' et
+            ''triangle''). Si la pile est vide après l'exécution du
+            filtre, alors ``G`` a une largeur arborescente d'au plus 3.
 
 ....     ``-prop hyper``
 
@@ -2466,6 +2361,117 @@ OPTIONS
             est en O(n²). Ce test peut être utilisé pour relever (plus
             rapidement qu'avec [[``-test has-minor``]]) les graphes sans
             mineur K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
+
+   RÉGLAGES GLOBAUX
+
+      Ces options ne touchent pas à la pile de requêtes. La plupart
+      servent à paramétrer le comportement des options s'appliquant aux
+      requêtes.
+
+....  ``-main-seed <s>``
+
+         Réinitialiser le générateur d'aléatoire principal avec la
+         graine ``s``, qui doit être un nombre entier positif sur 64
+         bits. Cela donne la possibilité de retrouver une suite
+         aléatoire.
+
+         Au lancement, GenGraph initialise son générateur avec une
+         graine aléatoire sur 16 bits produite par la technologie
+         ``arc4random``. Cette graine peut être affichée avec
+         [[``-print-seeds``]]. Voir aussi [[``-seed-bits``]] pour
+         générer une graine aléatoire sur davantage de bits.
+
+         Pour la graine du générateur utilisé pour le contenu des
+         graphes, voir [[``-seed``]].
+
+....  ``-seed-bits <b>``
+
+         Configure le nombre de bits à utiliser pour les graines des
+         générateurs de nombres aléatoires. ``b`` peut valoir ``-`` pour
+         le maximum (c'est-à-dire 64). Dès que cette option est
+         utilisée, le générateur d'aléatoire principal est réinitialisé
+         avec une nouvelle graine produite par ``arc4random``.
+
+         Par défaut, les graines sont sur 16 bits seulement (<65536)
+         afin d'être plus faciles à manipuler.
+
+....  ``-width <m>``
+
+         Limite à ``m`` le nombre d'arêtes et de sommets isolés affichés
+         par ligne. Cette option n'a d'effet que sur les formats simple,
+         DOT et TikZ. Par exemple, ``-width 1`` affiche une arête (ou un
+         sommet isolé) par ligne. L'option ``-width 0`` affiche tout sur
+         une seule ligne. La valeur par défaut est 12.
+
+....  ``-header``
+....  ``-noheader``
+
+         Active ou désactive l'affichage d'un préambule joint au graphe
+         et aux résultats de [[``-check``]]. Ce préambule donne
+         certaines informations sur le graphe, sous forme de commentaire
+         à la C++ (``//``). Par défaut aucun préambule n'est affiché.
+         Les informations affichées sont :
+
+         - l'heure, la date et la graine du générateur d'aléatoire ;
+         - la ligne de commande qui a produit la génération du graphe ;
+         - le nombre de sommets, d'arêtes, les degrés maximum et minimum.
+
+         Avec la plupart des formats, le nombre d'arêtes (et les degrés
+         min et max) n'est pas déterminé avant l'affichage du graphe.
+         Pour cette raison, ces nombres ne sont affichés qu'après le
+         graphe.
+
+         Pour n'avoir que le préambule, utiliser ``-header`` avec
+         l'option ``[[-format]] no``. Voir aussi [[``-check info``]].
+
+....  ``-caption <titre>``
+
+         Permet d'ajouter une légende à un graphe avec les formats
+         graphiques. Il est possible d'afficher la graine principale de
+         l'aléatoire avec le code ``%SEED%`` (voir [[``-main-seed``]]).
+
+         Ex : gengraph ''gabriel'' 30 **-caption ex1** [[-visu]]
+              gengraph ''gabriel'' 30 **-caption "Exemple 2"** -visu
+              gengraph ''gabriel'' 30 **-caption "graph with seed=%SEED%"** -visu
+
+....  ``-label [depth <d>] <b>``
+
+         Active (``b``≠0) ou désactive (``b``=0, valeur par défaut)
+         l'affichage du nom des sommets. Dans les formats textuels, les
+         numéros de sommet sont remplacés par le nom tel que décrit
+         ci-dessous.
+
+         Les valeurs possibles de l'entier ``b`` sont dans [-3,3]. Le
+         signe de ``b`` ne détermine que la position des étiquettes dans
+         les formats graphiques : au centre si ``b``>0, à côté du sommet
+         sinon.
+
+         - Si |``b``|=1, les noms seront déterminés par le graphe. Par
+           exemple, pour un ''hypercube'', ce sont des mots binaires. Si
+           le graphe ne donne pas de nom à ses sommets, l'effet est
+           identique à |``b``|=2.
+         - Si |``b``|=2, les noms seront sous forme d'entiers de [0,n[.
+           Avec les formats textuels, c'est identique à ``b``=0.
+         - Si |``b``|=3, les noms seront les coordonnées des points
+           lorsqu'elles existent (voir [[``-xy``]]) ; sinon, l'effet est
+           identique à |``b``|=2.
+
+         Ex : gengraph ''petersen'' **-label 1** [[-width]] 1
+              gengraph ''petersen'' **-label 1** [[-format]] dot | grep label
+              gengraph ''petersen'' **-label 1** [[-dot len]] 2 [[-visu]]
+              gengraph ''gabriel'' 30 [[-view]] no pos **-label 1** -visu
+              gengraph ''gabriel'' 30 **-label -3** [[-view scale]] 4 [[-xy round]] 2 -visu
+
+         Le paramètre ``d`` peut devenir utile lors de l'usage
+         d'opérations : il détermine à quelle profondeur s'applique le
+         type de nom choisi. Cette notion vient du fait que les
+         opérations demandent généralement à leurs graphes opérandes les
+         noms de leurs sommets pour générer leurs propres noms. Si
+         |``b``|=1, cela implique une profondeur infinie. Si |``b``|=2
+         ou 3, alors par défaut ``d``=1.
+
+         Ex : gengraph ''mesh'' 5 2 ''path'' 5 [[-op union-s]] 5 0 9 4 . **-label depth 2 2** -visu
+              gengraph ''hypercube'' 3 [[-op star]] 3 **-label depth 2 -2** -visu
 
 ....  ``-format <type>``
 ....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|html|tikz|xy|no ....

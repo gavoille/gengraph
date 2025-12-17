@@ -41,7 +41,8 @@ void EnsureSpaceInQStack(int nbNewQ);
 bool HasClosedGroupAtEnd(void);
 void InitializedIsError(query * Q, bool onlyMultiRefs);
 bool ParseMiscOptions(void);
-bool ParseQueryMiscOptions(query * Q);
+bool ParseAlgoOptions(void);
+bool ParseQueryOptions(query * Q);
 bool ParseStackOptions(void);
 bool ParseGroupOptions(void);
 

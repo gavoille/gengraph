@@ -124,7 +124,7 @@ static qtest_t new_test(TestConfig conf)
     ALLOC(subTests->tests, conf.intVal);
     hm_memcpy(subTests->tests, conf.testsStack->tests + (conf.testsStack->nbTests - conf.intVal), conf.intVal);
     AssignData(&test, subTests, &free_tests);
-    subTests->nbTests -= conf.intVal;
+    conf.testsStack->nbTests -= conf.intVal;
   } break;
 
   case PARAMS_INT: {
@@ -346,7 +346,7 @@ fixed_str GetTestName(qtest_t test)
     TestsArray * subTests = test.data;
     if (test.name[0] == '\0') { // pour les alias composés (comme « cycle »)
       return GetTestName(subTests->tests[0]);
-    } else if (subTests->nbTests == 1) {
+    } else if (subTests->nbTests == 2) {
       sprintf(name.s, "(%s) %s (%s)", GetTestName(subTests->tests[0]).s, test.name, GetTestName(subTests->tests[1]).s);
     } else {
       int pos = sprintf(name.s, "%s", test.name);

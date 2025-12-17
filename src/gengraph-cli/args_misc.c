@@ -110,6 +110,31 @@ bool ParseMiscOptions(void)
 }
 
 
+bool ParseAlgoOptions(void)
+/* Options qui exécutent un algorithme. */
+{
+  if (ARG_EQ("-prop")) {
+    qprop_t prop = QPROPS[GetPropIndex(NextArg("propriété"), true)];
+    query * Q = QSTACK.stack[QSTACK.cur];
+    if (Q->id >= 0) {
+      printf("[%d] ", Q->id);
+    }
+    printf("%s: %d\n", prop.name, prop.prop(Q));
+  } else if (ARG_EQ("-test")) {
+    qtest_t test = ParseTestArgs();
+    query * Q = QSTACK.stack[QSTACK.cur];
+    if (Q->id >= 0) {
+      printf("[%d] ", Q->id);
+    }
+    printf("%s: %s\n", GetTestName(test).s, test.test(Q, test.data) ? "yes" : "no");
+    free_test(test);
+  } else {
+    return false;
+  }
+  return true;
+}
+
+
 void InitializedIsError(query * Q, bool onlyMultiRefs)
 /*
   Certaines options ne doivent pas pouvoir être appliquées sur une
@@ -126,10 +151,10 @@ void InitializedIsError(query * Q, bool onlyMultiRefs)
   }
 }
 
-bool ParseQueryMiscOptions(query * Q)
+bool ParseQueryOptions(query * Q)
 /*
-  Options qui modifient ou analysent la requête au sommet de la pile,
-  sans la consommer.
+  Options qui modifient la requête au sommet de la pile, sans la
+  consommer.
 */
 {
   // Génération
@@ -190,21 +215,6 @@ bool ParseQueryMiscOptions(query * Q)
     QueryInit(Q);
   } else if (ARG_EQ("-store")) {
     MakeQueryStored(Q);
-
-  // Analyse
-  } else if (ARG_EQ("-prop")) {
-    qprop_t prop = QPROPS[GetPropIndex(NextArg("propriété"), true)];
-    if (Q->id >= 0) {
-      printf("[%d] ", Q->id);
-    }
-    printf("%s: %d\n", prop.name, prop.prop(Q));
-  } else if (ARG_EQ("-test")) {
-    qtest_t test = ParseTestArgs();
-    if (Q->id >= 0) {
-      printf("[%d] ", Q->id);
-    }
-    printf("%s: %s\n", GetTestName(test).s, test.test(Q, test.data) ? "yes" : "no");
-    free_test(test);
     
   } else {
     return false; // aucune option correspondante

@@ -423,14 +423,14 @@ graph* GraphOfColor(graph const* G, int* col, int k)
   de C sont triées (C->sort vrai).
 */
 {
-  if((k<0)||(col==NULL)||(G==NULL)) return NULL;
+  if (G->n<=0) return new_graph(0);
+  if((k<0)||(G==NULL)||(col==NULL)) return NULL;
 
   int const n=G->n;
   int u,v,cu,cv,i,d;
 
   // matrice d'adjacence inférieure à 0
-  NALLOC2B(bool,M,k,k); // matrice d'adjacence du graphe des couleurs
-  memset(M,0,k*sizeof(*M));
+  NALLOC2B0(bool,M,k,k); // matrice d'adjacence du graphe des couleurs
 
   for(u=0;u<n;u++) // parcourt G et remplit la partie inférieure de M
     for(i=0,d=G->d[u];i<d;++i){

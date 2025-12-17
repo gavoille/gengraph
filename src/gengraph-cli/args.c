@@ -43,7 +43,7 @@ static void ParseOptionArgs(void)
   if (ParseMiscOptions() || ParseOutputSettingsOptions() || ParseGroupOptions()) {
   } else { // options qui requièrent un graphe sur la pile
     bool hasGraph = QSTACK.cur >= 1; // sans graphe, on peut quand même afficher l'aide
-    if (ParseQueryMiscOptions(QSTACK.stack[QSTACK.cur])) {
+    if (ParseQueryOptions(QSTACK.stack[QSTACK.cur]) || ParseAlgoOptions()) {
     } else if (ARG_EQ("-xy")) {
       ParseXYArgs(QSTACK.stack[QSTACK.cur]);
     } else if (ARG_EQ("-check")) {
@@ -59,7 +59,8 @@ static void ParseOptionArgs(void)
       FatalError(GGERR_UNKNOWN_OPTION, ARGS.cur); // option non reconnue
     }
     // on est revenu d’une option, l'aide n'a donc pas été demandée
-    if (!hasGraph) { // l'action a été faite sur le graphe vide sentinelle
+    if (!hasGraph && strcmp(ARGS.argv[ARGS.stack[0]], "-discard") != 0) {
+      // l'action a été faite sur le graphe vide sentinelle
       FatalError(GGERR_REQUIRES_GRAPH, ARGS.argv[ARGS.stack[0]]);
     }
   }

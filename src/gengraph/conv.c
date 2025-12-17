@@ -37,7 +37,8 @@ graph * Matrix2Graph(int n, bool M[n][n])
   retour sont triées et les champs ->m et ->sort sont mis à jour.
 */
 {
-  if (M == NULL || n <= 0) return NULL;
+  if (M == NULL) return NULL;
+  if (n <= 0) return new_graph(0);
   graph * G = new_fullgraph(n);
   int m = 0;
 
