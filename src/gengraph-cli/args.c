@@ -74,8 +74,8 @@ static void TakeGraphGroup(query * Q)
   Q->adj(Q);
   if (Q->error != GGERR_NOTHING) {
     FatalError(Q->error);
-  } else if (QSTACK.cur + Q->param.QLen >= Q_STACK_LEN || QSTACK.grpCur + 2 >= Q_STACK_LEN) {
-    FatalError(GGERR_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
+  } else if (QSTACK.cur + Q->param.QLen >= STACK_LEN || QSTACK.grpCur + 2 >= STACK_LEN) {
+    FatalError(GGERR_STACK_FULL, STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
   }
   // ouvre le groupe
   ++QSTACK.grpCur;

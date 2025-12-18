@@ -187,12 +187,17 @@ DESCRIPTION
 
       Les requêtes sont créées par les commandes de graphe (voir
       [[GRAPHES]]) et les commandes d'opération (voir [[``-op``]]).
-      Elles sont automatiquement initialisées au moment d'être
-      consommées, et ne sont généralement pas stockées. Les options
-      [[``-init``]] et [[``-store``]] permettent de forcer
-      l'initialisation et le stockage. Ceux-ci peuvent également être
-      déclenchés par un test ou le calcul d'une propriété (voir
-      [[``-test``]] et [[``-prop``]]).
+
+      Si les performances ne vous préoccupent pas, vous n'avez
+      généralement pas besoin de penser aux deux états en italique : en
+      effet, les requêtes sont automatiquement initialisées au moment
+      d'être consommées, et ne sont le plus souvent pas stockées.
+      L'initialisation et le stockage peuvent cependant être déclenchés,
+      pour une requête demeurant sur la pile, par :
+
+      - l'usage des options [[``-init``]] et [[``-store``]] ;
+      - le calcul d'un test ou d'une propriété (voir [[``-test``]] et
+        [[``-prop``]]).
 
       À partir du moment où une requête est initialisée, on ne peut plus
       lui appliquer les options [[``-seed``]], [[``-fast``]],
@@ -318,6 +323,20 @@ DESCRIPTION
       pas requis. Dans tous les cas, il est possible de rediriger la
       sortie avec un tube (``|``) dans la commande, vers ``less -RS``,
       ``tee`` ou autre.
+
+   LIMITES DE CAPACITÉ
+
+      Les algorithmes les plus efficaces de GenGraph peuvent traiter
+      rapidement des graphes comportant de très nombreux sommets et
+      arêtes. Les nombres de sommets et les degrés sont stockés sur des
+      entiers signés de 4 octets, donc doivent toujours être inférieurs
+      à 2^^31^^ (un peu plus de 2 milliards). Les nombres d'arêtes sont
+      stockés sur 8 octets.
+
+      Les piles de requêtes, de tests, de séparateurs de groupes et
+      d'ouvertures de blocs ont une taille maximale fixe de 256 pour
+      simplifier l'implémentation. Au besoin, nous pourrions augmenter
+      cette limite ou passer à une taille dynamique.
 
 
 OPTIONS

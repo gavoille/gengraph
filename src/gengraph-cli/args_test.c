@@ -297,8 +297,8 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
 
 static void AddTestOnStack(TestsArray * testsStack, qtest_t test, int testArgI)
 {
-  if (testsStack->nbTests >= Q_STACK_LEN) {
-    FatalError(GGERR_STACK_FULL, Q_STACK_LEN, testArgI, ARGS.argv[testArgI]);
+  if (testsStack->nbTests >= STACK_LEN) {
+    FatalError(GGERR_STACK_FULL, STACK_LEN, testArgI, ARGS.argv[testArgI]);
   }
   testsStack->tests[testsStack->nbTests] = test;
   ++testsStack->nbTests;
@@ -358,7 +358,7 @@ qtest_t ParseTestArgs(void)
   test lors de l'appel de cette fonction.
 */
 {
-  qtest_t tests[Q_STACK_LEN];
+  qtest_t tests[STACK_LEN];
   TestsArray testsStack = { tests };
   int firstBlockOpen = ARGS.nbBlockOpen;
 

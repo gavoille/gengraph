@@ -12,7 +12,7 @@
   cette valeur. On pourrait également songer à faire de l'allocation
   dynamique.
 */
-#define Q_STACK_LEN 256 // taille maximale de la pile des requêtes, de la pile (allouée statiquement)
+#define STACK_LEN 256 // taille maximale des piles allouées statiquement, notamment la pile de requêtes
 
 typedef struct query query;
 
@@ -27,10 +27,10 @@ typedef struct {
 } group_separator;
 
 typedef struct {
-  query * stack[Q_STACK_LEN]; // pile des graphes (ou des requêtes de graphes)
+  query * stack[STACK_LEN]; // pile des graphes (ou des requêtes de graphes)
   int cur; // numéro de l'élément actuel (= taille de la pile, car à l'indice zéro il y a une sentinelle)
 
-  group_separator groupSeps[Q_STACK_LEN]; // pile des séparateurs de groupes de graphes
+  group_separator groupSeps[STACK_LEN]; // pile des séparateurs de groupes de graphes
   int grpCur; // numéro du dernier séparateur
 } query_stack;
 

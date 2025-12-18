@@ -265,8 +265,8 @@ static void FreeLastGroup(void)
 
 void EnsureSpaceInQStack(int nbNewQ)
 {
-  if (QSTACK.cur + nbNewQ >= Q_STACK_LEN) {
-    FatalError(GGERR_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
+  if (QSTACK.cur + nbNewQ >= STACK_LEN) {
+    FatalError(GGERR_STACK_FULL, STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
   }
 }
 
@@ -274,8 +274,8 @@ static void AddGroupSeparator(int type)
 /* Ajoute un séparateur de groupe au sommet de la pile. */
 {
   ++QSTACK.grpCur;
-  if (QSTACK.grpCur >= Q_STACK_LEN) {
-    FatalError(GGERR_STACK_FULL, Q_STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
+  if (QSTACK.grpCur >= STACK_LEN) {
+    FatalError(GGERR_STACK_FULL, STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
   }
   QSTACK.groupSeps[QSTACK.grpCur] = (group_separator){ .type = type, .pos = QSTACK.cur + 1 };
 }
