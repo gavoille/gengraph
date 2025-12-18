@@ -1,4 +1,5 @@
 #include "algos.h"
+#include "../util/sort.h"
 #include "../conv.h"
 
 
@@ -10,6 +11,25 @@ typedef struct {
   couple * restrict linesEnds; // pour chaque nœud-ligne, l'arête correspondante dans le graphe racine
   bits_t * restrict onlyOneClique; // pour chaque nœud-ligne, mis à vrai lorsqu'il est détecté comme étant dans une seule clique
 } root_graph_data;
+
+static bool OtherNeighOfOne(int queueLen, int const queue[queueLen],
+  int holeLen, int const hole[holeLen], bits_t isNeighOfOne[])
+/*
+  Indique si queue contient un élément qui n'est pas dans hole mais a
+  son bit à vrai dans isNeighOfOne. Si queueLen <= holeLen, on renvoie
+  faux parce qu'on suppose que tous les éléments de hole se trouvent
+  dans queue.
+*/
+{
+  if (queueLen <= holeLen) {
+    return false;
+  }
+  int const * lineNode = queue;
+  while (GetIndexLinear(*lineNode, hole, holeLen) >= 0) {
+    ++lineNode;
+  }
+  return bit(isNeighOfOne, *lineNode);
+}
 
 static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1, int lineNode2,
     int nbNeighOfBoth, int neighOfBoth[nbNeighOfBoth], bits_t isNeighOfBoth[], bits_t isNeighOfOne[],
@@ -55,85 +75,92 @@ static int GetLineNodeDoingTriangle(graph const * restrict lineG, int lineNode1,
       }
       return result;
     }
-  } else if ((nbNeighOfBoth == 2 && !GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[1])) ||
-      nbNeighOfBoth == 1) {
-    // s'il y a un ou deux voisins communs, l'un d'eux risque de former un triangle ;
-    // si on a deux voisins communs non adjacents, l'un des deux forme forcément un triangle
-    if (lineG->d[lineNode1] == 2 && lineG->d[lineNode2] == 2 && lineG->d[neighOfBoth[0]] == 2) {
-      return -1; // le graphe est un triangle
-    }
-    for (int result = 0; result < nbNeighOfBoth; ++result) {
-      int lineNode3 = neighOfBoth[result];
-      bool allNeighOfOne = true;
-      for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
-        if (!bit(isNeighOfOne, lineG->L[lineNode3][neigh])) {
-          allNeighOfOne = false;
-          break;
-        }
-      }
-      if (!allNeighOfOne) {
+    return nbNeighOfBoth;
+
+  } else if (nbNeighOfBoth == 2 && GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[1])) {
+    // deux voisins communs mais adjacents : triangle impossible
+    return nbNeighOfBoth;
+
+  } else if (nbNeighOfBoth == 1 && lineG->d[lineNode1] == 2 &&
+      lineG->d[lineNode2] == 2 && lineG->d[neighOfBoth[0]] == 2) {
+    return -1; // le graphe est un triangle
+  }
+
+  // s'il y a deux voisins communs non adjacents, l'un des deux forme forcément un triangle ;
+  // s'il y a un seul voisin commun, il est possible qu'il forme un triangle
+  for (int candidate = 0; candidate < nbNeighOfBoth; ++candidate) {
+    int lineNode3 = neighOfBoth[candidate];
+    for (int neigh = 0; neigh < lineG->d[lineNode3] && neigh < 5; ++neigh) {
+      if (!bit(isNeighOfOne, lineG->L[lineNode3][neigh])) {
         // il y a un voisin connecté à ni lineNode1 ni lineNode2 : triangle impossible
-        if (nbNeighOfBoth == 2) {
-          return 1 - result; // s'il y a un autre candidat, il faut donc le choisir
-        }
-      } else if (lineG->d[lineNode3] >= 5) {
-        // il y a au moins trois autres voisins : triangle
-        return result;
-      } else {
-        int nbNeighLn3 = 0, neighLn3[2]; // voisins de lineNode3 sauf lineNode1 et lineNode2
-        for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
-          int lineNode4 = lineG->L[lineNode3][neigh];
-          if (lineNode4 != lineNode1 && lineNode4 != lineNode2) {
-            neighLn3[nbNeighLn3] = lineNode4;
-            ++nbNeighLn3;
-          }
-        }
-        if (nbNeighOfBoth == 2 && nbNeighLn3 >= 1 &&
-            !GraphHasArc(lineG, neighOfBoth[1 - result], neighLn3[0])) {
-          // l'autre candidat n'est pas voisin : triangle
-          return result;
-        }
-        if (nbNeighLn3 == 2) { // deux autres voisins
-          int lineNode4 = neighLn3[0], lineNode5 = neighLn3[1];
-          bits_t * neighLn4 = otherBitBuf; // voisins de lineNode4
-          for (int neigh = 0; neigh < lineG->d[lineNode4]; ++neigh) {
-            bit_on(neighLn4, lineG->L[lineNode4][neigh]);
-          }
-          bool isResult = false;
-          if (!bit(neighLn4, lineNode5)) {
-            isResult = true; // les deux nœuds ne sont pas liés : triangle
-          } else {
-            for (int neigh = 0; neigh < lineG->d[lineNode5]; ++neigh) {
-              int lineNode6 = lineG->L[lineNode5][neigh];
-              if (bit(neighLn4, lineNode6) && !bit(isNeighOfBoth, lineNode6)) {
-                isResult = true; // un voisin commun hors de neighOfBoth : triangle
-                break;
-              }
-            }
-          }
-          for (int neigh = 0; neigh < lineG->d[lineNode4]; ++neigh) {
-            bit_off(neighLn4, lineG->L[lineNode4][neigh]); // remet à zéro
-          }
-          if (isResult) {
-            return result;
-          }
-        } else if (nbNeighLn3 == 1) { // un autre voisin
-          int lineNode4 = neighLn3[0], neigh;
-          for (neigh = 0; neigh < lineG->d[lineNode4]; ++neigh) {
-            int lineNode5 = lineG->L[lineNode4][neigh];
-            if (lineNode5 != lineNode1 && lineNode5 != lineNode2 && !bit(isNeighOfBoth, lineNode5)) {
-              if (!bit(isNeighOfOne, lineNode5)) {
-                return result; // un voisin adjacent à ni lineNode1 ni lineNode2
-              }
-              break;
-            }
-          }
-        }
+        return nbNeighOfBoth == 2 ? 1 - candidate : nbNeighOfBoth;
+        // s'il y a un autre candidat, il faut donc le choisir
       }
     }
-    if (nbNeighOfBoth == 2) {
-      // on a un graphe ayant une symétrie, qui nous invite à choisir n'importe lequel des deux voisins communs
-      return 0;
+    if (lineG->d[lineNode3] >= 5) {
+      // il y a au moins trois autres voisins : triangle
+      return candidate;
+    }
+  }
+  // ici, chaque voisin commun a au maximum deux autres voisins
+
+  // parcours en largeur pour capturer jusqu'à 7 sommets de la composante connexe
+  int queueBegin = 0, queueEnd = 1;
+  int queue[7] = { lineNode1 };
+  bits_t * isEnqueued = otherBitBuf;
+  int const queueSize = array_len(queue);
+  bit_on(isEnqueued, lineNode1);
+  while (queueBegin < queueEnd && queueEnd < queueSize) {
+    int lineNode = queue[queueBegin];
+    ++queueBegin;
+    for (int neigh = 0; neigh < lineG->d[lineNode] && queueEnd < queueSize; ++neigh) {
+      int neighNode = lineG->L[lineNode][neigh];
+      if (!bit(isEnqueued, neighNode)) {
+         queue[queueEnd] = lineG->L[lineNode][neigh];
+         ++queueEnd;
+         bit_on(isEnqueued, neighNode);
+      }
+    }
+  }
+  for (int queueIndex = 0; queueIndex < queueEnd; ++queueIndex) {
+    bit_off(isEnqueued, queue[queueIndex]); // remet à zéro
+  }
+
+  for (int candidate = 0; candidate < nbNeighOfBoth; ++candidate) {
+    int lineNode3 = neighOfBoth[candidate],
+      nbNeighLn3 = 0, neighLn3[2]; // voisins de lineNode3 sauf lineNode1 et lineNode2
+    for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
+      int lineNode4 = lineG->L[lineNode3][neigh];
+      if (lineNode4 != lineNode1 && lineNode4 != lineNode2) {
+        neighLn3[nbNeighLn3] = lineNode4;
+        ++nbNeighLn3;
+      }
+    }
+    if (nbNeighOfBoth == 2 && nbNeighLn3 >= 1 &&
+        !GraphHasArc(lineG, neighOfBoth[1 - candidate], neighLn3[0])) {
+      // l'autre candidat n'est pas voisin : triangle
+      return candidate;
+    }
+    if (nbNeighLn3 == 2) { // deux autres voisins
+      int lineNode4 = neighLn3[0], lineNode5 = neighLn3[1];
+      if (lineG->d[lineNode4] > lineG->d[lineNode5]) {
+        swap(&lineNode4, &lineNode5);
+      }
+      if (!GraphHasArc(lineG, lineNode4, lineNode5) ||
+          GraphHasArc(lineG, lineNode1, lineNode4) == GraphHasArc(lineG, lineNode1, lineNode5)) {
+        // les deux nœuds ne sont pas liés, ou forment un triangle avec un des deux premiers : triangle
+        return candidate;
+      }
+    }
+    if (nbNeighLn3 >= 1) {
+      int hole[6] = { lineNode1, lineNode2 }, holeLen = 2;
+      hm_memcpy(hole + holeLen, neighOfBoth, nbNeighOfBoth);
+      holeLen += nbNeighOfBoth;
+      hm_memcpy(hole + holeLen, neighLn3, nbNeighLn3);
+      holeLen += nbNeighLn3;
+      if (!OtherNeighOfOne(queueEnd, queue, holeLen, hole, isNeighOfOne)) {
+        return candidate;
+      }
     }
   }
   return nbNeighOfBoth;
