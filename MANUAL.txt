@@ -229,8 +229,8 @@ DESCRIPTION
         les graphes dans un unique groupe puis utilisé ``[[-output]]
         -``.
       - Sinon, chaque graphe est affiché. On pourrait obtenir le même
-        résultat avec ``[[-sort-inv]] stack [[{]] -output - [[-print]]
-        \'' [[}while]] true .``.
+        résultat avec ``[[-sort-inv]] [[p|stack]] [[{]] -output -
+        [[-print]] \'' [[}while]] [[t|true]] .``.
 
       Ex : gengraph -format dot-svg ''caterpillar'' 50 -output caterpillar.svg \
              [[-label]] 2 ''path'' 30 [[-op shuffle]] -output path.svg \
@@ -1984,7 +1984,7 @@ OPTIONS
          l'option [[``-sort[-inv]``]] et également pour des tests avec
          sélecteur (voir [[``-test``]]).
 
-         Ex : gengraph … [[{]] **-prop** size [[-discard]] [[}while]] true .
+         Ex : gengraph … [[{]] **-prop** size [[-discard]] [[}while]] [[t|true]] .
 
          Cet exemple affiche le nombre d'arêtes de chaque graphe.
 
@@ -2086,7 +2086,7 @@ OPTIONS
 
             !!! gengraph ''clique'' 5 ''wagner'' ''prism'' 5 \
                   ''hajos'' ''triangle'' [[-op union]] \
-                  ''load'' G [[-filter]] is-minor .
+                  ''load'' G [[-filter]] [[t|is-minor]] .
 
             Dans cette commande, le graphe ``''load'' G`` est absorbé
             par le test, et le filtre s'applique sur les quatre requêtes
@@ -2132,13 +2132,13 @@ OPTIONS
 
          Certaines options permettent de tester si une valeur, notamment
          d'une propriété de l'option [[``-prop``]], se trouve dans un
-         ensemble d'entiers donné. Par exemple, ``-filter id 5-8 .``
-         conduit à ne garder dans la pile (ou le groupe) que les graphes
-         dont l'identifiant se situe entre 5 et 8. De manière générale,
-         un sélecteur est soit ``t`` (pour « true ») pour accepter
-         toutes les valeurs, soit une suite de codes séparés par des
-         ``,`` (interprétées comme « ou »), respectant l'un de ces
-         formats (avec ``x`` et ``y`` entiers) :
+         ensemble d'entiers donné. Par exemple, ``-filter [[p|id]] 5-8
+         .`` conduit à ne garder dans la pile (ou le groupe) que les
+         graphes dont l'identifiant se situe entre 5 et 8. De manière
+         générale, un sélecteur est soit ``t`` (pour « true ») pour
+         accepter toutes les valeurs, soit une suite de codes séparés
+         par des ``,`` (interprétées comme « ou »), respectant l'un de
+         ces formats (avec ``x`` et ``y`` entiers) :
 
             - ``x`` ou ``=x``  →  égal à x
             - ``<x``       →  inférieur à x
@@ -2149,9 +2149,9 @@ OPTIONS
             - ``%x``       →  divisible par x
             - ``%x=y``     →  congru à y modulo x
 
-         Ex : gengraph … -filter order '5,7-13,>100' .
+         Ex : gengraph … -filter [[p|order]] '5,7-13,>100' .
               gengraph … -filter order 5-10 . [[{]] \
-                [[-prop order]] [[-discard]] }while true .
+                [[-prop order]] [[-discard]] }while [[t|true]] .
               gengraph … -filter cc %2=1 .
 
          Le premier exemple conserve les graphes ayant un ordre n
@@ -2193,7 +2193,7 @@ OPTIONS
             précisions, et le fait que ça fonctionne avec un groupe d'un
             seul élément, c'est identique à :
 
-            !!! <test> [[{]] <test> and [[}while]] cl-grp-size '>0' .
+            !!! <test> [[{]] <test> and [[}while]] [[p|cl-grp-size]] '>0' .
 
 ....     ``-test <{> <test> }or .``
 
@@ -2878,8 +2878,10 @@ OPTIONS
          [[``-test``]].
 
          Si la pile est vide, le test n'est pas exécuté et est considéré
-         comme faux. ``}while true .`` permet donc de répéter des
-         traitements tant qu'il reste des graphes dans la pile.
+         comme faux. ``}while [[t|true]] .`` permet donc de répéter des
+         traitements tant qu'il reste des graphes dans la pile. Pour un
+         groupe, il faut utiliser ``}while [[p|grp-size]] '>0' .`` ou
+         ``}while [[p|cl-grp-size]] '>0' .``.
 
          Ex : gengraph { ''random'' 30 .2 [[}times]] 20 { [[-prop size]] [[-discard]] **}while** true .
 
@@ -2895,7 +2897,7 @@ OPTIONS
                   ''random'' 5 .5 [[-op maincc]] \
                   [[-dup]] [[-op line-graph]] \
                   ''triangle'' \
-                **}while** same order 0 or .
+                **}while** [[t|same]] [[p|order]] 0 [[t|or]] .
 
 ....  ``}times <n>``
 

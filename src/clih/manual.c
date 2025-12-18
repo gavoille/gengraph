@@ -57,7 +57,8 @@ static InitReplacementData(delimiters, (
     { CLIH_BOLD, "\33[1m", "" }, { CLIH_ITALIC, "\33[3m", "" }, { CLIH_BIG, "\33[92m", "" },
     { CLIH_UNDERLINE, "\33[4m", "" }, { CLIH_STRIKE, "\33[9m", "" },
     { CLIH_WARNING, "\33[93m", "" }, { CLIH_ERROR, "\33[31m", "" },
-    { CLIH_LINK_OPEN, "\33[94m", "" }, { CLIH_LINK_CLOSE },
+    { CLIH_LINK_OPEN, "\33[94m", "", .closingSrc = CLIH_LINK_CLOSE },
+    { CLIH_PROP_ANCHOR_OPEN, "" }, { CLIH_TEST_ANCHOR_OPEN, "" },
     { CLIH_ANCHOR_OPEN, "" }, { CLIH_ANCHOR_CLOSE, "" },
     { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, // Pour permettre l’échappement
     { "\33#", "\33[33m", "" }, // Placé par checkAndFormatList()

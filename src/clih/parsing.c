@@ -12,6 +12,7 @@ InitReplacementData(rmDelimsData, (
     { CLIH_UNDERLINE, "" }, { CLIH_STRIKE, "" },
     { CLIH_WARNING, "" }, { CLIH_ERROR, "" },
     { CLIH_LINK_OPEN, "" }, { CLIH_LINK_CLOSE, "" },
+    { CLIH_PROP_ANCHOR_OPEN, "" }, { CLIH_TEST_ANCHOR_OPEN, "" },
     { CLIH_ANCHOR_OPEN, "" }, { CLIH_ANCHOR_CLOSE, "" },
     { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI },
   ), "\\");
@@ -66,6 +67,12 @@ extern inline bool isUlStart(int indent, char const * line);
 extern inline bool isOlStart(int indent, char const * line);
 
 
+static bool replUnitMatches(char const  * src, ReplUnit const * unit)
+{
+  return ((!unit->isOpen || unit->closingSrc == NULL) && has_prefix(src, unit->src)) ||
+    (unit->isOpen && unit->closingSrc != NULL && has_prefix(src, unit->closingSrc));
+}
+
 ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
 {
   char const * src = state->src;
@@ -86,7 +93,7 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
       }
     } else {
       int strNum = 0;
-      while (strNum < data->nbUnits && !has_prefix(src, data->units[strNum].src)) {
+      while (strNum < data->nbUnits && !replUnitMatches(src, &data->units[strNum])) {
         ++strNum;
       }
       if (strNum < data->nbUnits) {
@@ -95,7 +102,7 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
           dest = state->dest + sprintf(state->dest, "%s", data->plainTextProcessor(state->dest).s);
         }
         ReplUnit * unit = &data->units[strNum];
-        int srcLen = strlen(unit->src);
+        int srcLen = strlen(unit->isOpen && unit->closingSrc != NULL ? unit->closingSrc : unit->src);
         src += srcLen;
         while (unit->dest == NULL) {
           --unit;

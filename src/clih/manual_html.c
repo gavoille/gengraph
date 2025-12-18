@@ -9,9 +9,12 @@ static InitReplacementData(delimiters, (
     { CLIH_SUP, "<sup>", "</sup>" }, { CLIH_SUB, "<sub>", "</sub>" },
     { CLIH_BOLD, "<strong>", "</strong>" }, { CLIH_ITALIC, "<em>", "</em>" }, { CLIH_BIG, "<big>", "</big>" },
     { CLIH_UNDERLINE, "<u>", "</u>" }, { CLIH_STRIKE, "<s>", "</s>" },
-    { CLIH_WARNING, "<span class=\"warning\">", "</span>" }, { CLIH_ERROR },
-    { CLIH_LINK_OPEN, "<a href=\"%s\">", "</a>", &escapeHtml }, { CLIH_LINK_CLOSE },
-    { CLIH_ANCHOR_OPEN, "<a href=\"#%s\">", "</a>", &genHtmlId }, { CLIH_ANCHOR_CLOSE },
+    { CLIH_WARNING, "<span class=\"warning\">", "</span>" },
+    { CLIH_ERROR, "<span class=\"error\">", "</span>" },
+    { CLIH_LINK_OPEN, "<a href=\"%s\">", "</a>", &escapeHtml, CLIH_LINK_CLOSE },
+    { CLIH_PROP_ANCHOR_OPEN, "<a href=\"#-prop_%s\">", "</a>", &genHtmlId, CLIH_ANCHOR_CLOSE },
+    { CLIH_TEST_ANCHOR_OPEN, "<a href=\"#-test_%s\">", "</a>", &genHtmlId, CLIH_ANCHOR_CLOSE },
+    { CLIH_ANCHOR_OPEN, "<a href=\"#%s\">", "</a>", &genHtmlId, CLIH_ANCHOR_CLOSE },
     { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, // Pour permettre l’échappement
   ), "\\", &escapeHtml);
 

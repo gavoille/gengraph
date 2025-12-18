@@ -25,6 +25,8 @@
 #define CLIH_ERROR "(!)"
 #define CLIH_LINK_OPEN "[[["
 #define CLIH_LINK_CLOSE "]]]"
+#define CLIH_TEST_ANCHOR_OPEN "[[t|"
+#define CLIH_PROP_ANCHOR_OPEN "[[p|"
 #define CLIH_ANCHOR_OPEN "[["
 #define CLIH_ANCHOR_CLOSE "]]"
 #define CLIH_UL_LI "- "
@@ -34,8 +36,11 @@
 typedef Clih_ParserBuf TextProcessor(char const * text);
 
 typedef struct {
+  // À définir lors de l'initialisation
   char const * src, * dest, * closingDest;
   TextProcessor * callback;
+  char const * closingSrc;
+  // Utilisé lors de l'analyse
   char const * openingStartInSrc;
   char * openingStartInDest;
   bool isOpen;
