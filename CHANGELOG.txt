@@ -733,9 +733,11 @@ HISTORIQUE
 
    v6.4, décembre 2025 :
       Cette version, en plus d'apporter un certain nombre de nouveautés,
-      rend la syntaxe de GenGraph plus intuitive et plus flexible (mais
-      incompatible avec celle des précédentes versions) pour les tests
-      et propriétés, les groupes et les blocs de contrôle.
+      rend la syntaxe de GenGraph plus classique, plus simple et plus
+      flexible pour les tests et propriétés, les groupes et les blocs de
+      contrôle. La compatibilité avec la syntaxe précédente est à
+      nouveau rompue, mais la nouvelle syntaxe devrait mieux résister à
+      l'épreuve du temps.
 
       Graphes :
       - Nouveaux graphes : ''for-graph'', ''random-permutation'',
@@ -764,19 +766,20 @@ HISTORIQUE
       Algorithmes :
       - Les tests et les propriétés sont maintenant spécifiés
         directement avec les commandes qui les utilisent, il devient
-        inutile d'utiliser [[``-test``]] et [[``-prop``]]. Les tests
-        sont terminés par un point (pour permettre la composition).
-      - La description d'un test peut maintenant comporter blocs de
+        inutile d'utiliser ``-test`` et ``-prop``. Les tests sont
+        terminés par un point (pour permettre la composition).
+      - ``-print-prop`` et ``-print-test`` sont renommés en
+        [[``-test``]] et [[``-prop``]].
+      - La description d'un test peut maintenant comporter des blocs de
         contrôle.
       - Nouveaux tests : [[``-test same``]], [[``-test init``]],
         [[``-test store``]], [[``-test }and``]], [[``-test }or``]].
       - [[``-prop order``]] et [[``-prop size``]] ne stockent plus le
         graphe.
       - Suppression de ``-test forest``, et renommage de ``-test
-        is-forest`` et ``-test is-tree`` en [[``-test forest``]] et
-        [[``-test tree``]]. Au lieu d'écrire ``-test forest <sélecteur>
-        .``, il faut maintenant écrire ``-test forest cc <sélecteur> and
-        .``.
+        is-forest/is-tree`` en ``-test [[t|forest]]/[[t|tree]]``. Au
+        lieu d'écrire ``-test forest <sélecteur> .``, il faut maintenant
+        écrire ``-test forest [[p|cc]] <sélecteur> [[t|and]] .``.
       - Renommage de ``-prop group-size`` en [[``-prop grp-size``]] et
         ajout de [[``-prop cl-grp-size``]].
       - Ajout de synonymes [[``-prop vertices``]] (= ``-prop order``) et
@@ -789,7 +792,7 @@ HISTORIQUE
         n° 0. À présent, il faut utiliser [[``-op filter-v``]] pour
         obtenir ce comportement.
       - Renommage de ``-format no`` en ``[[-format]] none``.
-      - Nouveaux formats : ``gml``, ``graphml``, ``tgf``.
+      - Nouveaux formats de sortie : ``gml``, ``graphml``, ``tgf``.
 
       Groupes :
       - Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]
@@ -802,7 +805,7 @@ HISTORIQUE
         traiter les groupes.
       - Ajout des options [[``[open``]] et [[``]ungroup``]].
 
-      Blocs de contrôle :
+      Contrôle du flux de commandes :
       - Les blocs de contrôle du flux de commandes sont maintenant
         ouverts avec des accolades [[``{``]]. ``@while``, ``@times`` et
         ``@quit`` sont renommés en [[``}while``]], [[``}times``]] et
