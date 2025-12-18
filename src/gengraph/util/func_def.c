@@ -560,7 +560,6 @@ FDExprResult FDEvalExpression(FDFuncEval funcEval, FDExpression expr, int index,
     FDFuncEval funcEval2 = { funcEval.funcDef, funcEval.funcCases, expr.call.ident,
         .rep = funcEval.rep, .calls = funcEval.calls, .graphClass = funcEval.graphClass };
     funcEval2.vars = slice_new(FDVarAssign, expr.call.args.len);
-    hm_memset(funcEval2.vars.data, 0, funcEval2.vars.len);
     for (int argNum = 0; argNum < funcEval2.vars.len; ++argNum) {
       FDExprResult eval = FDEvalExpression(funcEval, expr.call.args.data[argNum], index, parent);
       funcEval2.vars.data[argNum] = (FDVarAssign){ .value = eval.value };

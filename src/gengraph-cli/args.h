@@ -34,6 +34,7 @@ void RemoveGroupsAfterStack(void);
 void ParseArgs(int begin, int end);
 
 // args_graphs.c
+int * GetUserInts(int * userInts, size_t * len, char const * userName);
 query * ParseGraphArgs(void);
 query * ParseOperationArgs(void);
 

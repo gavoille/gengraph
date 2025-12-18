@@ -104,6 +104,7 @@ static void PutCheckConfig(CheckConfig conf)
   for (int paramNum = 0; paramNum < conf.nbInts; ++paramNum) {
     NextArg(conf.intsNames[paramNum], "%d", &CHECK.param.i[paramNum]);
   }
+
   if (conf.nbGraphs >= 1) {
     query * Q = QSTACK.stack[QSTACK.cur];
     CHECK.param.G = GenQueryGraph(Q);
@@ -155,7 +156,6 @@ void ParseCheckArgs(void)
   CHECK_CONFIG(("volm"), VOLM, ())
   CHECK_CONFIG(("clique"), CLIQUE, ())
   // 1 entier en paramètre
-  CHECK_CONFIG(("bfs"), BFS, (I_USER("s")))
   CHECK_CONFIG(("dfs"), DFS, (I_USER("s")))
   CHECK_CONFIG(("bellman"), BELLMAN, (I_USER("s")))
   CHECK_CONFIG(("kcolor"), KCOLOR, (I_USER("k")))
@@ -170,6 +170,9 @@ void ParseCheckArgs(void)
   CHECK_CONFIG(("isub"), ISUB, (.nbGraphs = 1))
   CHECK_CONFIG(("minor"), MINOR, (.nbGraphs = 1))
   // cas particuliers
+  CHECK_CONFIG(("bfs"), BFS, (), {
+      CHECK.param.i = GetUserInts(NULL, NULL, "s_%d");
+    })
   CHECK_CONFIG(("ps1x"), PS1x, (I_USER("n")), {
       if (CHECK.param.i[0] < 0) {
         FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "n", ARGS.cur);

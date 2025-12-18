@@ -30,24 +30,32 @@ void Check(query* Q)
   switch(CHECK.mode){
 
   case CHECK_BFS:{
-    param_bfs *p=bfs(Q->G,CHECK.param.i[0],NULL);
-    int t,c;
-    printf("root=%d\n",p->root);
-    printf("rad[%d]=%d\n",p->root,p->radius);
-    printf("cycle[%d]=%d%s\n",p->root,p->cycle,(p->cycle<0)?" (undefined)":"");
+    param_bfs *p=bfs2(Q->G,CHECK.param.i[0],CHECK.param.i+1,NULL);
+    int i,c;
+    printf("roots:");
+    for(i=0;i<p->nroots;++i) printf(" %d", p->roots[i]);
+    printf("\n");
+    if(p->nroots==1){
+      printf("rad[%d]=%d\n",p->roots[0],p->radius);
+      if(p->cycle>=0) printf("cycle[%d]=%d\n",p->roots[0],p->cycle);
+      else printf("cycle[%d]=undefined\n",p->roots[0]);
+    }
     printf("#vertices traversed=%d\n",p->n);
-    printf("distance:\n");
+    printf("distances:\n");
     for(int k=0;k<=p->radius;k++){
       printf(" d=%d:",k);
-      for(c=t=0;t<Q->G->n;t++) if(p->D[t]==k){ c++; printf(" %d",t); }
+      for(c=i=0;i<Q->G->n;i++) if(p->D[i]==k){ c++; printf(" %d",i); }
       printf("  (×%d)\n",c);
     }
-    printf("vertices not connected to the source:");
-    for(t=c=0;t<Q->G->n;t++) if(p->D[t]<0) printf(" %d",t), c++;
+    printf("vertices not connected to the sources:");
+    for(i=c=0;i<Q->G->n;i++) if(p->D[i]<0) printf(" %d",i), c++;
     if(c==0) printf(" none\n");
     else printf("  (×%d)\n",c);
     printf("parent:");
-    for(int k=0;k<Q->G->n;k++) printf(" %d",p->P[k]);
+    for(i=0;i<Q->G->n;i++){
+      if(p->D[i]<0 || p->P[i]<0) printf(" -");
+      else printf(" %d",p->P[i]);
+    }
     printf("\n");
     free_param_bfs(p);
   }break;
@@ -85,16 +93,6 @@ void Check(query* Q)
       if(m==Q->G->n-1) printf(" (hamiltonian path!)");
       printf("\n");
       PrintDistribution(p->H,Q->G->n,-2,"- depth");
-
-      /*
-      // détail des hauteurs
-      int h,c;
-      for(h=0;h<=m;h++){
-        printf(" h=%d:",h);
-        for(i=c=0;i<Q->G->n;++i) if(p->H[i]==h) printf(" %d",i), c++;
-        printf("  (×%d)\n",c);
-      }
-      */
     }
 
     free_param_dfs(p);

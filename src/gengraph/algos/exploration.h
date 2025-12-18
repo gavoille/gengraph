@@ -7,32 +7,37 @@
 
 // Structure de données pour le BFS
 typedef struct {
-  int root;  // racine ou source du BFS.
-  int radius;// excentricité du sommet source.
+  int nroots;// nombre de racines/sources.
+  int const *roots;// racines/sources du BFS.
+  int root;  // racine s'il n'y en a qu'une seule.
+  int radius;// excentricité du sommet source s'il n'y en a qu'un seul.
+  int cycle; /* longueur du plus petit cycle passant par la source (s'il
+                n'y en a qu'une seule) rencontré lors du parcours. Cette
+                valeur (>2) est indépendante du parcours spécifique des
+                voisins (i.e. de tout BFS). Elle ne dépend que de la
+                structure non étiquetée du graphe et de la source. Si
+                cycle<0, alors cette longueur est infinie. On peut
+                déterminer la maille du graphe en prenant le minimum
+                obtenu pour chacun des sommets du graphe comme
+                source. */
   int *D;    /* D[u]=distance entre u et root. Les sommets u avec
                 D[u]=-1 sont à une distance infinie de root (situation
                 initiale par défaut). En entrée, les sommets avec
-                D[u]=-2 sont considérés comme inexsitant dans le
+                D[u]=-2 sont considérés comme inexistants dans le
                 graphe. Si D=NULL, D est alloué puis initialisé à
                 -1. */
   int *P;    /* P[u]=père de u dans un arbre BFS de racine root, avec
                 P[root]=-1. Seuls les sommets u<>root avec D[u]>=0 ont
                 un père défini. Si P=NULL, alors P est alloué. Il
                 n'est pas nécessaire de l'initialiser. */
+  int *B;    /* B[u]=branche de u, c'est-à-dire le voisin de root qui
+                est son ascendant. Nécessaire pour savoir si root est
+                dans un cycle. */
   int n;     /* nombre de sommets parcourus = nombre d'éléments dans
                 la file */
-  int *file; /* contenu de la file = liste des n sommets parcourus. La
+  int *queue;/* contenu de la file = liste des n sommets parcourus. La
                 taille de ce tableau est toujours le nombre de sommets
                 du graphe. */
-  int cycle; /* longueur du plus petit cycle passant par la source
-                rencontré lors du parcours. Cette valeur (>2) est
-                indépendente du parcours spécifique des voisins (ie de
-                tout BFS). Elle ne dépend que de la structure
-                non-étiquetée du graphe et de la source. Si cycle<0,
-                alors cette longueur est infinie.  On peut déterminer
-                la maille du graphe en prennant le minimum obtenu pour
-                chacun des sommets du graphe comme source. Cette
-                valeur n'est pas correcte si le graphe est orienté. */
   int clean; /* permet d'initialiser à -1 les sommets parcourus dans
                 le précédent bfs(). Par défaut, clean=0, et le tableau
                 D n'est pas initialisé (sauf si D=NULL, dans ce cas il
@@ -43,19 +48,20 @@ typedef struct {
                 sont pas visités (vmax ou hmax >0). Si clean=1, alors
                 on force l'initialisation complète de D à -1, puis on
                 passe clean=2 (pour les appels suivants). */
-  int tf;    /* tête de file, ie nombre d'éléments parcourus dont tous
+  int tf;    /* tête de file, i.e. nombre d'éléments parcourus dont tous
                 les voisins ont été enfilés (tf<=n). */
-  int cont;  /* cont=1 si on poursuit le bfs() précédant là où on
+  int cont;  /* cont=1 si on poursuit le bfs() précédent là où on
                 s'était arrêté dans le cas d'un arrêt par hmax. Par
                 défaut cont=0. Après le 1er bfs() où cont=1, cont
                 passe à 2. Cela sert à augmenter progressivement la
                 hauteur jusqu'à obtenir une certaine condition. */
-  int vmax;  // arrête le parcours lorsque vmax sommets on été parcourus
+  int vmax;  // arrête le parcours lorsque vmax sommets ont été parcourus
   int hmax;  // arrête le parcours lorsqu'un sommet de hauteur > hmax est atteint
 } param_bfs;
 
 param_bfs *new_param_bfs(void);
 void free_param_bfs(param_bfs* X);
+param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param_bfs* X);
 param_bfs *bfs(graph const* G, int source, param_bfs* X);
 
 
@@ -84,7 +90,7 @@ typedef struct param_bellman {
   double *dist; // tableau de distance: dist[u]
 
   // variables internes pour Bellman_Ford()
-  int *file; // file des sommets à traiter
+  int *queue; // file des sommets à traiter
   int *mark; // pour avoir si un sommet est dans la file
   int multiple; // pour appels multiples sur le même graphe (valeurs 0,1,2)
   double wmin; // pour appels multiples, poids minimum > 0

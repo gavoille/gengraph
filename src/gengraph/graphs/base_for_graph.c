@@ -85,7 +85,7 @@ int for_graph(query * Q)
 
     NALLOC(FDVarAssign, vars, nbVars);
     for (int i = 0; i < nbVars; ++i) {
-      vars[i].identStr = Q->param.s[i * VAR_SLOTS];
+      vars[i] = (FDVarAssign){ .identStr = Q->param.s[i * VAR_SLOTS] };
     }
     NALLOC(int, varsEnds, nbVars);
     NALLOC(bool, varsInvertDir, nbVars);

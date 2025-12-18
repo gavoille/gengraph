@@ -653,12 +653,12 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
       if(v==center){ // il faut vérifier si u n'a pas de sommet v dans C à distance r
         // on part des sommets i les plus éloignés de u, donc à distance r
         // NB: il y a toujours dans X->D au moins un sommet à distance < r, c'est u
-        while((X->D[X->file[i]]==r)&&(X0->P[X->file[i]]!=-2)) i--;
-        if(X0->P[X->file[i]]==-2){ // on a trouvé un sommet dans C à distance r
-          v=X->file[i]; // v=sommet dans C le plus proche de u
+        while((X->D[X->queue[i]]==r)&&(X0->P[X->queue[i]]!=-2)) i--;
+        if(X0->P[X->queue[i]]==-2){ // on a trouvé un sommet dans C à distance r
+          v=X->queue[i]; // v=sommet dans C le plus proche de u
           t=X->P[v]; // t=dernier sommet de B[u] avant C (=père de v dans le BFS de u)
           X0->P[t]=v; // modifie le père de t dans tree(center) pour accélérér les tests suivants
-          while(X->D[X->file[i]]==r) i--; // on peut effacer les sommets de i+1 à X->n-1
+          while(X->D[X->queue[i]]==r) i--; // on peut effacer les sommets de i+1 à X->n-1
           B[u]->n=i; // la taille de B[u] est i+1 avec u, donc i sans u
           r--; // r=dist(u,v)-1=dist(u,t)
         }
@@ -711,7 +711,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
     B[u]->radius=r; // rayon de la boule
 
     // copie les sommets (et leur distance) du BFS couvrant B[u] en supprimant u
-    ALLOCZ(B[u]->node,B[u]->n,X->file[_i+1]); // B[u]->node[i]=i-ème sommet de B[u]
+    ALLOCZ(B[u]->node,B[u]->n,X->queue[_i+1]); // B[u]->node[i]=i-ème sommet de B[u]
     ALLOCZ(B[u]->dist,B[u]->n,X->D[B[u]->node[_i]]); // B[u]->dist[i]=distance du i-ème à u
   }
   printf("- time to construct tables B: %s\n",TopChrono(1));
@@ -745,7 +745,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
         X->hmax=(B[u]->radius)-1;
         bfs(G,v,X); // calcule un BFS depuis v de profondeur rayon de B[u] -1
         for(i=0;i<X->n;++i){ // passe en revue les sommets du bfs(v...)
-          t=X->file[i]; // t=sommet du bfs(v,...)
+          t=X->queue[i]; // t=sommet du bfs(v,...)
           r=GetIndexLinear(t,B[u]->node,B[u]->n); // r=indice tq B[u]->node[r]=t
           if((r>=0)&&(B[u]->dist[r]==1+X->D[t])) B[u]->node[r]=-1; // supprime t
         }
@@ -812,7 +812,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
        S[u]->vpd<0. */
     for(j=1;(j<X->n)&&(S[u]->n<t);j++){ // pour chaque v du bfs(), v<>u
       // lorsque S[u] contient t sommets, on peut s'arrêter.
-      v=X->file[j]; // v=j-ème sommet de la file, v<>u
+      v=X->queue[j]; // v=j-ème sommet de la file, v<>u
       if((H[v]==i)&&(v!=center)){ // v a le bon hash et v<>center
         S[u]->node[S[u]->n]=v;
         S[u]->dist[S[u]->n]=X->D[v];
@@ -1238,8 +1238,8 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
     if(C[u]) S[u]=NULL; // C[u]=0 ssi u landmark
     else{
       S[u]=bfs(G,u,NULL);
-      free(S[u]->file); // libère les pointeurs inutilisés
-      S[u]->file=NULL;  // important pour le free_param_bfs() plus tard
+      free(S[u]->queue); // libère les pointeurs inutilisés
+      S[u]->queue=NULL;  // important pour le free_param_bfs() plus tard
     }
   printf("- time to construct landmark bfs (array S): %s\n",TopChrono(1));
 
@@ -1316,7 +1316,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
 
       X->hmax++; // couche suivante (au départ hmax=0)
       bfs(G,u,X); // on parcourt tous les sommets jusqu'à distance (incluse) hmax de u
-      for(j=0,i=X->tf;i<X->n;++i) T[j++]=X->file[i]; // copie la dernière couche dans T
+      for(j=0,i=X->tf;i<X->n;++i) T[j++]=X->queue[i]; // copie la dernière couche dans T
       if((c+j>=k)||(X->n>=n)) QSORT(T,j,fcmp_int); // trie la dernière couche (=T), obligé à cause de W[u]
       /* on ne trie T que si on a le potentiel pour avoir terminé:
          avoir toutes les couleurs ou avoir visité tout le graphe.  Si
@@ -1351,16 +1351,16 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
 
     }while((c<k)&&(X->n<n));
 
-    // on construit B[u] à partir de X->file et de T
+    // on construit B[u] à partir de X->queue et de T
     B[u]=new_table(X->tf+i); // table de B[u]
     B[u]->vpd=t; // t=+proche landmark de u=W[u]->node[0]
     B[u]->radius=X->hmax; // rayon de B[u], ne sert à rien pour DCR
 
     // construit B[u]
     // j=indice pour B[u]->node[]
-    // t=indice pour X->file[]
-    for(j=t=0;t<X->tf;j++){ // copie X->file sauf la dernière couche
-      v=X->file[t++];
+    // t=indice pour X->queue[]
+    for(j=t=0;t<X->tf;j++){ // copie X->queue sauf la dernière couche
+      v=X->queue[t++];
       B[u]->node[j]=v; if(agmnt) K[v]++; // car v dans B[u]
       B[u]->dist[j]=X->D[v];
     }
@@ -2062,7 +2062,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
       bfs(G,u,X);
       B[u]->n=(X->n)-1; // taille de B[u] (sans u)
       // copie les sommets (et leur distance) du bfs() en supprimant u
-      ALLOCZ(B[u]->node,B[u]->n,X->file[_i+1]); // =i-ème sommet de B[u]
+      ALLOCZ(B[u]->node,B[u]->n,X->queue[_i+1]); // =i-ème sommet de B[u]
       ALLOCZ(B[u]->dist,B[u]->n,X->D[B[u]->node[_i]]); // =distance du i-ème à u
     }
     // si B est vide alors:
@@ -2215,7 +2215,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   T_bfs->hmax=k;
   bfs(G,center,T_bfs);
   int core_size=T_bfs->n; // taille du coeur
-  NALLOCZ(int,C,core_size,T_bfs->file[_i]); // C=liste des sommets du coeur
+  NALLOCZ(int,C,core_size,T_bfs->queue[_i]); // C=liste des sommets du coeur
   printf("- core: "); SHOW_SEQ(T_bfs->n,10,2,"%d",C[_i]);
   printf("- core size: %d\n",core_size);
 
@@ -2517,7 +2517,7 @@ rs_hdlbr_tables *rs_hdlbr(graph const* G, int k)
     B[u]->n=X->n; // NB: ici X->node[0]={u}
     // si u est landmark alors B[u]={u}, sinon on remplace dans B[u]
     // le sommet u par l(u). Dans tous les cas, |B[u]| = X->n.
-    ALLOCZ(B[u]->node,B[u]->n,X->file[_i]); // B[u]->node[i]=i-ème sommet de B[u]
+    ALLOCZ(B[u]->node,B[u]->n,X->queue[_i]); // B[u]->node[i]=i-ème sommet de B[u]
     ALLOCZ(B[u]->dist,B[u]->n,X->D[B[u]->node[_i]]); // B[u]->dist[i]=distance du i-ème à u
     i=L[u]->vpd; // i=indice de l(u)
     if(Core[i]!=u){ // si u n'est pas un landmark

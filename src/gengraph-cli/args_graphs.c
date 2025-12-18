@@ -75,6 +75,35 @@ static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
 }
 
 
+int * GetUserInts(int * userInts, size_t * len, char const * userName)
+/*
+  Lit sur la ligne de commande une liste d'entiers terminée par "." et
+  l'ajoute à la fin d'userInts qui doit être de taille *len. userInts
+  est réalloué et renvoyé. userInts et len peuvent tous les deux être
+  NULL. userName est le nom de paramètre, affiché en cas d'erreur. Il
+  peut contenir "%d", remplacé par le numéro d'entier lu.
+*/
+{
+  int k = ARGS.argi;
+  while (strcmp(NextArg("."), ".") != 0);
+  int n = ARGS.argi - 1 - k, s = 0;
+  if (len != NULL) {
+    s = *len;
+    *len += 1 + n;
+  }
+  REALLOC(userInts, s + 1 + n);
+  userInts[s] = n;
+  ARGS.argi = k;
+  char argName[strlen(userName) + 16];
+  for (int t = 1; t <= n; ++t) {
+    sprintf(argName, userName, t);
+    NextArg(argName, "%d", &userInts[s + t]);
+  }
+  NextArg(".");
+  return userInts;
+}
+
+
 static query * PutGraphConfig(GraphConfig conf)
 #define PutGraphConfig(...) PutGraphConfig((GraphConfig){ __VA_ARGS__ })
 /*
@@ -118,17 +147,7 @@ static query * PutGraphConfig(GraphConfig conf)
   }
 
   if ((conf.special & PARAMS_USERINTS) == PARAMS_USERINTS) {
-    int k = ARGS.argi;
-    while (strcmp(NextArg("."), ".") != 0);
-    int n = ARGS.argi - 1 - k, s = Q->param.iLen;
-    Q->param.iLen += 1 + n;
-    REALLOC(Q->param.i, Q->param.iLen);
-    Q->param.i[s] = n;
-    ARGS.argi = k;
-    for (int t = 1; t <= n; ++t) {
-      NextArg("entier_i", "%d", &Q->param.i[s + t]);
-    }
-    NextArg(".");
+    Q->param.i = GetUserInts(Q->param.i, &Q->param.iLen, "entier_%d");
   }
   if ((conf.special & PARAMS_HYPERCUBE) == PARAMS_HYPERCUBE) {
     int d; NextArg("d", "%d", &d);
@@ -585,17 +604,7 @@ query * ParseGraphArgs(void)
         ALLOC(Q->param.s, 2);
         Q->param.s[0] = strdup(NextArg("définition"));
         Q->param.s[1] = strdup(NextArg("f"));
-        // on fait comme pour PARAMS_USERINTS
-        int k = ARGS.argi;
-        while (strcmp(NextArg("."), ".") != 0);
-        Q->param.iLen = ARGS.argi - k;
-        ALLOC(Q->param.i, Q->param.iLen);
-        Q->param.i[0] = Q->param.iLen - 1;
-        ARGS.argi = k;
-        for (int t = 1; t <= Q->param.i[0]; ++t) {
-          NextArg("n_i", "%d", &Q->param.i[t]);
-        }
-        NextArg(".");
+        Q->param.i = GetUserInts(Q->param.i, &Q->param.iLen, "n_%d");
       });
     GRAPH_CONFIG(("for-graph"), for_graph, (), {
         char const * argNames[] = { "name", "begin", "end", "step" };

@@ -7,9 +7,9 @@
 
 int SetCmp(int *T1, int *T2, int n1, int n2);
 
-int NextPermutation(int* P, int n, int const *C);
-int NextSet(int* S, int n, int k);
-int NextArrangement(int* S, int* P, int n, int k);
+bool NextPermutation(int* P, int n, int const *C);
+bool NextSet(int* S, int n, int k);
+bool NextArrangement(int* S, int* P, int n, int k);
 int* NextPart(int* S, int n, int s, int* C);
 int* NextIntPartition(int* S, int n, int* t);
 int* RandomIntPartition(int* S, int n);

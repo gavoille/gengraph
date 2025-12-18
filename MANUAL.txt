@@ -1497,7 +1497,7 @@ OPTIONS
          affichent davantage d'informations, par exemple le nombre de
          tests effectués. Aussi, lorsqu'il n'y a pas d'option ``-check``
          de même nom, ``-check <propriété>`` est un alias pour ``-prop
-         <propriété> -discard``, afin de conserver certaines options
+         <propriété> [[-discard]]``, afin de conserver certaines options
          ``-check`` datant d'avant GenGraph v6.0.
 
 ....     ``-check info``
@@ -1518,14 +1518,14 @@ OPTIONS
 
             Le graphe lui-même n'est pas affiché.
 
-....     ``-check bfs <s>``
+....     ``-check bfs <s_1> … <s_n> .``
 
-            Effectue un parcours en largeur d'abord sur le graphe depuis
-            le sommet ``s``. La distribution des distances depuis ``s``
-            est affichée, ainsi que l'arborescence (-1 indique que le
-            sommet n'a pas de père). La longueur du plus petit cycle
-            passant par ``s`` est aussi donnée. Elle vaut -1 s'il
-            n'existe pas.
+            Effectue un parcours en largeur d'abord sur le graphe en
+            partant des sommets ``s_i``. La distribution des distances
+            depuis le plus proche ``s_i`` est affichée, ainsi que
+            l'arborescence (``-`` indique que le sommet n'a pas de
+            père). Si ``n``=1, la longueur du plus petit cycle passant
+            par ``s_1`` est aussi donnée.
 
 ....     ``-check bellman <s>``
 
@@ -1560,7 +1560,7 @@ OPTIONS
             Calcule la distribution du nombre de sommets des boules
             fermées de rayon ``r`` des sommets.
 
-            Ex : gengraph ''tree'' 1000 [[-format]] no **-check ball 3**
+            Ex : gengraph ''tree'' 1000 **-check ball 3**
 
 ....     ``-check ncc``
 ....     ``-check connected``
@@ -1575,7 +1575,7 @@ OPTIONS
             Effectue un parcours en profondeur d'abord de toutes les
             composantes connexes du graphe généré depuis le sommet
             ``s``. Complète l'affichage de [[``-check ncc``]] en
-            affichant en plus l'arborescence (-1 indique une racine)
+            affichant en plus l'arborescence (``-`` indique une racine)
             ainsi que la distribution de profondeur des sommets.
 
 ....     ``-check deg``
@@ -1608,8 +1608,7 @@ OPTIONS
             pouvant avoir plusieurs couleurs sans que cela nuise à la
             validité du résultat. Les contraintes sont décrites au
             format Dimacs CNF. On peut alors envoyer le résultat à un
-            solveur SAT comme MiniSat ou Glucose. Le graphe n'est pas
-            affiché, et donc ``[[-format]] no`` n'est pas nécessaire.
+            solveur SAT comme MiniSat ou Glucose.
 
             Ex : gengraph ''linial'' 6 3 **-check kcolorsat 3** | glucose -model
 
@@ -1620,8 +1619,7 @@ OPTIONS
             sommet numéroté i-1 est dans la solution ou pas. Les
             contraintes sont décrites au format Dimacs CNF. On peut
             alors envoyer le résultat à un solveur SAT comme MiniSat ou
-            Glucose. Le graphe n'est pas affiché, et donc
-            ``[[-format]] no`` n'est pas nécessaire.
+            Glucose.
 
             Pour le problème clique de taille k, il suffit de chercher
             un ensemble indépendant de taille k pour le complément du
@@ -2475,7 +2473,7 @@ OPTIONS
          graphe.
 
          Pour n'avoir que le préambule, utiliser ``-header`` avec
-         l'option ``[[-format]] no``. Voir aussi [[``-check info``]].
+         l'option ``[[-format]] none``. Voir aussi [[``-check info``]].
 
 ....  ``-caption <titre>``
 
@@ -5494,7 +5492,7 @@ GRAPHES
          deg]]``.
 
          Ex : gengraph ''tree_binom'' 5 2 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_binom'' 5 2 -undirected [[-format]] no -check deg
+              gengraph ''tree_binom'' 5 2 -undirected -check deg
 
          Une invocation ``''tree_binom'' $n $k`` est équivalente à
          l'invocation suivante de ''calls_tree'' :

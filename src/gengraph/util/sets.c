@@ -50,18 +50,18 @@ int SetCmp(int *T1, int *T2, int n1, int n2)
 }
 
 
-int NextPermutation(int* P, int n, int const *C)
+bool NextPermutation(int* P, int n, int const *C)
 /*
   Génère, à partir d'une permutation P de [0,n[, la prochaine
   permutation dans l'ordre lexicographique suivant les contraintes
-  (intervalles de positions) définies par le tableau C. On ne permute les
-  éléments de P que si leurs positions sont dans l'intervalle
+  (intervalles de positions) définies par le tableau C. On ne permute
+  les éléments de P que si leurs positions sont dans l'intervalle
   [C[t-1],C[t][ pour un certain indice t, en posant C[-1]=0 par
-  convention. Mettre C=NULL s'il n'y a pas de contrainte
-  particulière. On renvoie 1 si la prochaine permutation a pu être
-  déterminée et 0 sinon, c'est-à-dire si P était la dernière
-  permutation. Dans ce dernier cas la permutation la plus petite selon
-  l'ordre lexicographique est renvoyée, soit P[i]=i.
+  convention. Mettre C=NULL s'il n'y a pas de contrainte particulière.
+  On renvoie 1 si la prochaine permutation a pu être déterminée et 0
+  sinon, c'est-à-dire si P était la dernière permutation. Dans ce
+  dernier cas la permutation la plus petite selon l'ordre
+  lexicographique est renvoyée, soit P[i]=i.
 
   La fonction continue de fonctionner si C=NULL et si les valeurs de P
   ne sont pas strictement dans [0,n[, à savoir construire la prochaine
@@ -69,25 +69,24 @@ int NextPermutation(int* P, int n, int const *C)
   C<>NULL (voir l'exemple ci-après). Cependant, lorsque la dernière
   permutation est atteinte, la plus petite devient P[i]=i.
 
-  On peut allouer et initialiser P avec ALLOCZ(P,k,_i) ou, si le
-  tableau P existe déjà, avec NextSet(P,-1,k). Les valeurs de C
-  doivent être croissantes. Les zéros en début du tableau C n'ont pas
-  d'effet, de même que les valeurs égales consécutives. L'algorithme
-  est en O(n) même en moyenne.
+  On peut allouer et initialiser P avec ALLOCZ(P,k,_i) ou, si le tableau
+  P existe déjà, avec NextSet(P,-1,k). Les valeurs de C doivent être
+  croissantes. Les zéros en début du tableau C n'ont pas d'effet, de
+  même que les valeurs égales consécutives. L'algorithme est en O(n)
+  même en moyenne.
 
   On l'utilise comme ceci:
 
   Ex1: C=NULL.
 
-    NextSet(P,-1,n);
-    do{
+    NextSet(P,-1,n); do{
       ...;
       PRINTT(P,n); // traitement de P
       ...;
     }while(NextPermutation(P,n,C));
 
-  Ex2: C={2,3,5}, ce qui signifie qu'on ne peut permuter que les
-  indices {0,1}{2}{3,4}:
+  Ex2: C={2,3,5}, ce qui signifie qu'on ne peut permuter que les indices
+  {0,1}{2}{3,4}:
 
                    0 1 2 3 4  (positions dans P)
               P = {a,b,c,d,e}
@@ -96,35 +95,35 @@ int NextPermutation(int* P, int n, int const *C)
                   {b,a,c,e,d}
 
   Attention ! la permutation doit être initialement compatible avec C,
-  c'est-à-dire une permutation qui peut être obtenue à partir de la
-  plus petite P[i]=i. Sinon le résultat peut ne plus être une
-  permutation. Par exemple, si P={3,2,1,0,4} et C={3,5}, alors
-  NextPermutation(P,5,C) donnera P={0,1,2,4,0}. Pour l'éviter, il
-  faudrait mettre un qsort() comme suggéré dans le source.
+  c'est-à-dire une permutation qui peut être obtenue à partir de la plus
+  petite P[i]=i. Sinon le résultat peut ne plus être une permutation.
+  Par exemple, si P={3,2,1,0,4} et C={3,5}, alors NextPermutation(P,5,C)
+  donnera P={0,1,2,4,0}. Pour l'éviter, il faudrait mettre un qsort()
+  comme suggéré dans le source.
 
-  Évidemment, il y a beaucoup moins de permutations dès que le nombre
-  de contraintes augmente. Par exemple, si C contient k intervalles de
-  même longueur, alors le nombre de permutations sera de (n/k)!^k au
-  lieu de n!. Le rapport des deux nombres est d'environ k^n.
+  Évidemment, il y a beaucoup moins de permutations dès que le nombre de
+  contraintes augmente. Par exemple, si C contient k intervalles de même
+  longueur, alors le nombre de permutations sera de (n/k)!^k au lieu de
+  n!. Le rapport des deux nombres est d'environ k^n.
 
   Concrêtement, pour :
   - n=9 et k=3, on a 216 permutations au lieu de 362.880 (k^n=19.683)
-  - n=12 et k=3, on a 13.824 permutations au lieu de 479.001.600 (k^n=531.441)
+  - n=12 et k=3, on a 13.824 permutations au lieu de 479.001.600
+    (k^n=531.441)
 
   Le dernier élément de C doit être égale à n (sentinelle), le premier
-  étant omis car il vaut toujours 0. Donc C est un tableau avec au
-  plus n éléments. Si C=NULL, alors il n'y a pas de contrainte
-  particulière, ce qui est identique à poser C[0]=n.
+  étant omis car il vaut toujours 0. Donc C est un tableau avec au plus
+  n éléments. Si C=NULL, alors il n'y a pas de contrainte particulière,
+  ce qui est identique à poser C[0]=n.
 
   On se base sur l'algorithme classique appliqué sur les positions i,j
   de l'intervalle [a,b[ = [C[t-1],C[t][ :
 
-  1. Trouver le plus grand index i∈[a,b-1[ tel que P[i] < P[i+1].
-     S'il n'existe pas, c'est que P est la plus grande permutation.
+  1. Trouver le plus grand index i∈[a,b-1[ tel que P[i] < P[i+1]. S'il
+     n'existe pas, c'est que P est la plus grande permutation.
   2. Trouver le plus grand indice j∈[a,b[ tel que P[i] < P[j].
   3. Échanger P[i] avec P[j].
   4. Renverser la suite de P[i+1] jusqu'au dernier élément P[b-1].
-
 */
 {
   int const T[]={n}; // sert si C=NULL
@@ -139,7 +138,7 @@ int NextPermutation(int* P, int n, int const *C)
     if(i>=0) break; // ici on a trouvé un i tq P[i]<P[i+1]
     for(c=a;c<b;c++) P[c]=c; // on réinitialise P[a]...P[b-1]
     // qsort(P+a,b-a,sizeof(*P),fcmp_int);
-    if(b==n) return 0; // alors on a fini d'examiner C
+    if(b==n) return false; // alors on a fini d'examiner C
     a=b, b=C[++j]; // [a,b[=nouvel intervalle
   }
 
@@ -152,11 +151,11 @@ int NextPermutation(int* P, int n, int const *C)
   // étape 4: renverse P[i+1]...P[b-1]
   for(++i,--b;i<b;i++,b--) SWAP(P[i],P[b]);
 
-  return 1;
+  return true;
 }
 
 
-int NextSet(int* S, int n, int k)
+bool NextSet(int* S, int n, int k)
 /*
   Calcule les sous-ensembles de k entiers de [0,n[. Si n<0, alors S
   est initialisé au plus petit ensemble possible, soit S={0,1,2,
@@ -195,21 +194,21 @@ int NextSet(int* S, int n, int k)
 
   if(n<0){
     for(;i<k;++i) S[i]=i;
-    return 1;
+    return true;
   }
 
   while(i<k){
     s=++S[j=i++];
-    if(i==k){ if(s<n) return 1; }
-    else{ if(s<S[i]) return 1; }
+    if(i==k){ if(s<n) return true; }
+    else{ if(s<S[i]) return true; }
     S[j]=j;
   }
 
-  return 0;
+  return false;
 }
 
 
-int NextArrangement(int* S, int* P, int n, int k)
+bool NextArrangement(int* S, int* P, int n, int k)
 /*
   Permet de générer tous les arrangements de k entiers de
   [0,n[. L'arrangement est représenté par les tableaux S et P de k
@@ -230,17 +229,15 @@ int NextArrangement(int* S, int* P, int n, int k)
   if(n<0){
     int i;
     for(i=0;i<k;++i) S[i]=P[i]=i;
-    return 1;
+    return true;
   }
   if(!NextPermutation(P,k,NULL)) return NextSet(S,n,k);
-  return 1;
+  return true;
 }
 
 
 int* NextPart(int* S, int n, int s, int* C)
 /*
-  NON UTILISÉ
-
   Permet de générer toutes les suites S de n>0 entiers >=0 dont la
   somme fait s et dont la i-ème part S[i] ne dépasse pas C[i]. Il faut
   que s <= ∑_{i=0}^{n-1} C[i], n=1 est possible, de même que C[i]=s.
@@ -370,6 +367,8 @@ int* NextIntPartition(int* S, int n, int* t)
 
 int* RandomIntPartition(int* S, int n)
 /*
+  NON UTILISÉ
+
   Produit une partition aléatoire uniforme de l'entier n>0. Le tableau
   S doit être de taille n au moins. Si S=NULL, il est alloué et
   renvoyé. En retour S[i] représente le nombre de fois où la valeur

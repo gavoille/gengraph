@@ -25,7 +25,7 @@ int calls_tree(query * Q)
     FDLexUnit firstFuncName = FindFuncNameLex(funcDef, funcCases, Q->param.s[1], Q->param.i[0]);
     Slice(FDVarAssign) initArgs = slice_new(FDVarAssign, Q->param.i[0]);
     for (int argNum = 0; argNum < initArgs.len; ++argNum) {
-      initArgs.data[argNum].value = Q->param.i[1 + argNum];
+      initArgs.data[argNum] = (FDVarAssign){ .value = Q->param.i[1 + argNum] };
     }
     FDFuncEval funcEval = { funcDef, funcCases, firstFuncName, initArgs, .graphClass = "calls_tree" };
     // on lance l'analyse sémantique d'abord pour le nombre de sommets, ensuite pour les arêtes
