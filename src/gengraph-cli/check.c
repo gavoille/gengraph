@@ -106,18 +106,20 @@ void Check(query* Q)
     printf("sources:");
     for(int i=0;i<p->nsources;++i) printf(" %d", p->sources[i]);
     printf("\n");
+    int const nfigures=floor(log10(Q->G->n-1))+1;
+    bool const stretches=Q->xy!=NULL && p->nsources==1;
     for(int k=0;k<Q->G->n;k++){
       if(p->dist[k]==DBL_MAX) p->dist[k]=INFINITY; // p->dist[k]=inf
-      printf("dist[%d]=%lf \tparent=%d",k,p->dist[k],p->parent[k]);
-      if(Q->xy!=NULL && p->nsources==1){ // compare à distance euclienne si graphe géométrique
+      printf("dist[%*d]=%-15lf parent=%-*d",nfigures,k,p->dist[k],stretches?nfigures+5:0,p->parent[k]);
+      if(stretches){ // compare à distance euclienne si graphe géométrique
         dk=hypot(Q->G->pos[p->source].x-Q->G->pos[k].x,Q->G->pos[p->source].y-Q->G->pos[k].y);
         sk=(dk==0)? 1 : p->dist[k]/dk;
         if(sk>s) s=sk,u=k,d=dk; // vrai une fois car s=0 au départ
-        printf(" \tstretch=%lf (=%lf/%lf)",sk,dk,p->dist[k]);
+        printf(" stretch=%lf (=%lf/%lf)",sk,dk,p->dist[k]);
       }
       printf("\n");
     }
-    if(Q->xy!=NULL && p->nsources==1){ // compare à distance euclienne si graphe géométrique
+    if(stretches){ // compare à distance euclienne si graphe géométrique
       t=p->dist[u]; // ici stretch s = s(k->u) = d/t
       printf("maximum stretch: %lf",s);
       if(d==0) printf("\n"); else printf(" (=%lf/%lf)\n",t,d);
