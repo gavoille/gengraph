@@ -764,7 +764,8 @@ HISTORIQUE
       - Correction d'une fuite de mémoire avec [[``-op union``]].
 
       Algorithmes :
-      - [[``-check bfs``]] accepte maintenant plusieurs sommets sources.
+      - [[``-check bfs``]] et [[``-check bellman``]] acceptent
+        maintenant plusieurs sommets sources.
       - ``-check bfs`` : correction du calcul du cycle du sommet source.
       - Les tests et les propriétés sont maintenant spécifiés
         directement avec les commandes qui les utilisent, il devient

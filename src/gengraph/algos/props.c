@@ -550,7 +550,7 @@ int * GetGraphVolm(graph* G)
   NALLOC(int,M,G->n); // M[u]=volume monotone de u
   int v;
   for(int u=0;u<G->n;u++){
-    Bellman_Ford(G,u,p);
+    BellmanFord(G,u,p);
     // calcule la densité (nombre d'arcs) de la boule couverte par l'arbre de racine u
     M[u]=G->d[u];
     for(v=0;v<G->n;v++) if(p->parent[v]>=0) M[u] += G->d[v];
@@ -595,7 +595,7 @@ stretch_info_pair GetGraphStretch(graph const* G)
 
   for(int z=0;z<G->n;z++){ // pour tous les sommets dans l'ordre DFS
     int u,v=order[z]; // pour toutes les sources v
-    Bellman_Ford(G,v,p);
+    BellmanFord(G,v,p);
     double sv=0,dv; // sv=stretch max pour la source v
     for(int w=0;w<G->n;w++){
       double dw=hypot(G->pos[v].x-G->pos[w].x,G->pos[v].y-G->pos[w].y);

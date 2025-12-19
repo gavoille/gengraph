@@ -139,9 +139,7 @@ param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param
     if(X->cont==1) X->cont=2; // la prochaine fois on continue
     X->nroots=nsources;
     X->roots=sources;
-    if(nsources==1){
-      X->root=sources[0];
-    }
+    if(nsources==1) X->root=sources[0];
     for(ff=0;ff<nsources;++ff){
       int source=sources[ff];
       if(X->D[source]==0) X->D[source]=-1; // la source sera forcément ajoutée mais sans doublon
@@ -363,17 +361,12 @@ param_dfs *dfs(graph const* G, int source, param_dfs *X)
 
 param_bellman *new_param_bellman(int n)
 {
-  NALLOC(param_bellman,p,1);
-  p->n=n;
-  p->source=-1;
-  p->parent=p->queue=p->mark=NULL;
-  p->dist=NULL; // type double* incompatible avec int*
-  p->multiple=0; // valeurs par défaut
+  NALLOCO(param_bellman,p,{.n=n,.source=-1});
   if(n>0){
     ALLOC(p->parent,n);
     ALLOC(p->dist,n);
     ALLOC(p->queue,n);
-    ALLOC(p->mark,n);
+    ALLOC(p->mark,bitnslots(n));
   }
   return p;
 }
@@ -422,11 +415,11 @@ bool InitWeights(graph* G, int code)
   return true;
 }
 
-double MinPositiveWeight(graph const* G)
+static double MinPositiveWeight(graph const* G)
 /*
   Calcule le plus petit poids du graphe strictement positif.
-  Renvoie 0 s'il n'existe pas. TODO: On devrait tenir compte des
-  sommets éteints?
+  Renvoie 0 s'il n'existe pas. TODO : On devrait tenir compte des
+  sommets éteints ?
 */
 {
   double w,wmin=INFINITY;
@@ -442,136 +435,129 @@ double MinPositiveWeight(graph const* G)
   return wmin;
 }
 
-param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
+param_bellman* BellmanFord2(graph const* G, int nsources, int const sources[nsources], param_bellman *p)
 /*
   Calcule les distances du sommet source à tous les autres de G selon
-  l'algorithme de Bellman-Ford. La complexité est O(nm) dans le pire
-  des cas, mais cette variante, inspirée de Sedgewick & Wayne avec une
-  file (voir [SW11b]) est O(n+m) en pratique. On peut même accélérer
-  le calcul en se basant sur un appel précédent sur le même graphe
-  mais une racine différente à condition que les distances soient
-  symétriques. Il faut alors mettre p->multiple=1 (qui après le
-  premier appel passe à 2). Ne tient pas compte des sommets éteints.
+  l'algorithme de Bellman-Ford. La complexité est O(nm) dans le pire des
+  cas, mais cette variante, inspirée de Sedgewick & Wayne avec une file
+  (voir [SW11b]) est O(n+m) en pratique. On peut même accélérer le
+  calcul en se basant sur un appel précédent sur le même graphe mais une
+  racine différente à condition que les distances soient symétriques. Il
+  faut alors mettre p->multiple=1 (qui après le premier appel passe à
+  2). Ne tient pas compte des sommets éteints. Les appels multiples ne
+  fonctionnent qu'en ayant une seule source à la fois.
 
   https://algs4.cs.princeton.edu/code/
   https://algs4.cs.princeton.edu/44sp/BellmanFordSP.java.html
 
   Renvoie le résultat dans la variable p et est aussi allouée et
   renvoyée si p=NULL. Le résultat est deux tableaux: p->parent et
-  p->dist. Il permet d'avoir des poids négatifs sur les arcs,
-  cependant il ne doit pas avoir de cycle absorbant sinon le programme
-  boucle car il n'y a pas de détection.
+  p->dist. Il permet d'avoir des poids négatifs sur les arcs, cependant
+  il ne doit pas avoir de cycle absorbant sinon le programme boucle car
+  il n'y a pas de détection.
 
   Principe
   --------
 
-  Classiquement, l'algorithme Bellman-Ford est le suivant:
+  Classiquement, l'algorithme Bellman-Ford est le suivant :
 
   1) Initialiser les tableaux dist[] et parent[]
 
-  2) Répéter n-1 fois:
-       Pour tout les arcs (u,v) de G:
-          relax(u,v)
+  2) Répéter n-1 fois: Pour tout les arcs (u,v) de G: relax(u,v)
 
-  où relax(u,v) correspond à:
-   si dist[u]+w(u,v)<dist[v], alors:
+  où relax(u,v) correspond à: si dist[u]+w(u,v)<dist[v], alors:
    - dist[v]=dist[u]+w(u,v)
    - parent[v]=u
 
-  La variante implémentée ici consiste à traiter uniquement les
-  sommets v qui ont mené à une relaxation (u,v), c'est-à-dire aux
-  sommets dont la distance a diminué, et ainsi d'éviter de répéter
-  n-1 fois la relaxation de tous les arcs. Les sommets à traiter sont
-  gérés par une file. Les sommets dans la file sont marqués ce qui
-  permet de n'ajouter que les sommets qui ne sont pas eux-mêmes à
-  traiter.
+  La variante implémentée ici consiste à traiter uniquement les sommets
+  v qui ont mené à une relaxation (u,v), c'est-à-dire aux sommets dont
+  la distance a diminué, et ainsi d'éviter de répéter n-1 fois la
+  relaxation de tous les arcs. Les sommets à traiter sont gérés par une
+  file. Les sommets dans la file sont marqués ce qui permet de n'ajouter
+  que les sommets qui ne sont pas eux-mêmes à traiter.
 
   Utilisations multiples
   ----------------------
 
-  L'algorithme peut être accéléré si un appel sur le même graphe a
-  déjà eut lieu, depuis une autre source. L'idée est que si l'on
-  dispose d'une "bonne" borne supérieure lors de l'initialisation de
-  dist[], alors le nombre de sommets à traiter sera réduit. Par défaut
-  p->multiple=0 ce qui conduit au comportement normal (sans appel
-  multiple) avec une initialisation complète des tableaux p->dist[],
-  p->parent[] et p->mark[]. Si p->multiple=1, alors on effectue aussi
-  l'initialisation normale mais on passe ensuite à p->multiple=2. Si
-  p->multiple=2, alors p->dist[] et p->parent[] sont alors mises à
-  jour. Il faut cependant faire très attention de ne pas mettre une
-  mise à jour trop basse des distances. Par exemple si la nouvelle
-  source est de degré 1, la nouvelle distance à son voisin sera, après
-  la mise jour, exacte. La boucle while s'arêtera après avoir visité
-  le voisin de la source, sans propager les relax() et traiter ce
-  voisin comme il se doit, ce qui est incorrect. De manière générale
-  le problème survient si la nouvelle source est séparée d'une partie
-  du graphe par un ensemble de sommets dont les distances mises à jour
-  se trouvent être exactes. La propagation des relax() ne se fera pas
-  dans une partie du graphe. Pour y remédier, il faut légèrement
-  surestimer ces distances. On ajoute alors aux distances la valeur du
-  plus petit poids strictement positif et 0 si tous les poids étaient
-  nuls ou négatifs.
+  L'algorithme peut être accéléré si un appel sur le même graphe a déjà
+  eu lieu, depuis une autre source. L'idée est que si l'on dispose d'une
+  "bonne" borne supérieure lors de l'initialisation de dist[], alors le
+  nombre de sommets à traiter sera réduit. Par défaut p->multiple=0 ce
+  qui conduit au comportement normal (sans appel multiple) avec une
+  initialisation complète des tableaux p->dist[], p->parent[] et
+  p->mark[]. Si p->multiple=1, alors on effectue aussi l'initialisation
+  normale mais on passe ensuite à p->multiple=2. Si p->multiple=2, alors
+  p->dist[] et p->parent[] sont alors mises à jour. Il faut cependant
+  faire très attention de ne pas mettre une mise à jour trop basse des
+  distances. Par exemple si la nouvelle source est de degré 1, la
+  nouvelle distance à son voisin sera, après la mise jour, exacte. La
+  boucle while s'arêtera après avoir visité le voisin de la source, sans
+  propager les relax() et traiter ce voisin comme il se doit, ce qui est
+  incorrect. De manière générale le problème survient si la nouvelle
+  source est séparée d'une partie du graphe par un ensemble de sommets
+  dont les distances mises à jour se trouvent être exactes. La
+  propagation des relax() ne se fera pas dans une partie du graphe. Pour
+  y remédier, il faut légèrement surestimer ces distances. On ajoute
+  alors aux distances la valeur du plus petit poids strictement positif
+  et 0 si tous les poids étaient nuls ou négatifs.
 
-  Le surcoût en temps est O(n) pour la mise à jour de la
-  distance. Pour la mise à jour de la forêt cela coûte le nombre
-  d'arcs du plus court chemin entre les deux sources. Le gain est donc
-  appréciable pour de multiples appels à Bellman_Ford(), comme pour le
-  calcul du stretch de graphes géométriques par exemple.
+  Le surcoût en temps est O(n) pour la mise à jour de la distance. Pour
+  la mise à jour de la forêt cela coûte le nombre d'arcs du plus court
+  chemin entre les deux sources. Le gain est donc appréciable pour de
+  multiples appels à BellmanFord(), comme pour le calcul du stretch de
+  graphes géométriques par exemple.
 
-  Exemple d'utilisations multiples:
+  Exemple d'utilisations multiples :
 
     param_bellman *p=new_param_bellman(n); // par défaut p->multiple=0
     p->multiple=1; // pour appels multiples
 
-    for(s=...){ // pour différentes sources s
-      Bellman_Ford(G,s,p);
-      // traitement du résultat p
+    for(s=...){ // pour différentes sources s BellmanFord(G,s,p); //
+      traitement du résultat p
       ...;
       }
     free_param_bellman(p);
 
   Plus précisément, lors de l'initialisation, on réoriente les arcs
-  allant de source à p->source, ce qui a pour effet de former une
-  forêt dont la nouvelle racine est source (et non plus p->source).
-  Les distances sont mises à jour en tenant compte de la distance
-  p->dist[source]. Pour être correct il faut que le chemin de
-  p->source à source soit de même coût que le chemin inverse de source
-  à q->source, ce qui est le cas si le graphe est symétrique. Rien
-  n'est recalculé si source=p->source.
+  allant de source à p->source, ce qui a pour effet de former une forêt
+  dont la nouvelle racine est source (et non plus p->source). Les
+  distances sont mises à jour en tenant compte de la distance
+  p->dist[source]. Pour être correct il faut que le chemin de p->source
+  à source soit de même coût que le chemin inverse de source à
+  q->source, ce qui est le cas si le graphe est symétrique. Rien n'est
+  recalculé si source=p->source.
 
-  Pour la mise à jour des distances, on commence par ajouter à tous
-  les sommets w0+wmin, soit la distance w0=p->dist[source] entre
-  l'ancienne et la nouvelle source qu'on surestime avec le poids
-  minimum wmin qui est >0. En effet, la distance à v par rapport à la
-  nouvelle source est au plus la distance par rapport à l'ancienne
-  distance + la distance entre les sources (w0).
+  Pour la mise à jour des distances, on commence par ajouter à tous les
+  sommets w0+wmin, soit la distance w0=p->dist[source] entre l'ancienne
+  et la nouvelle source qu'on surestime avec le poids minimum wmin qui
+  est >0. En effet, la distance à v par rapport à la nouvelle source est
+  au plus la distance par rapport à l'ancienne distance + la distance
+  entre les sources (w0).
 
-  La surestimation par wmin fait qu'aucune distance n'est exacte ce
-  qui va bien propager les relax() à tout le graphe. Pour les
-  distances des sommets v du chemin de la nouvelle source à
-  l'ancienne, on fait comme ceci: soit dv la distance d'origine entre
-  ancienne source et v, c'est p->dist[v] avant toute modification. La
-  distance exacte depuis la nouvelle source est: w0 - dv. Il faut donc
-  mettre à jour avec: p->dist[v] = w0 - dv + wmin pour avoir une
-  légère surestimation de la distance. Comme entre-temps on a posé
-  p->dist[v] += (w0+wmin), on a dv = p->dist[v] - (w0+wmin). Au final,
-  il faut donc poser:
+  La surestimation par wmin fait qu'aucune distance n'est exacte ce qui
+  va bien propager les relax() à tout le graphe. Pour les distances des
+  sommets v du chemin de la nouvelle source à l'ancienne, on fait comme
+  ceci : soit dv la distance d'origine entre ancienne source et v, c'est
+  p->dist[v] avant toute modification. La distance exacte depuis la
+  nouvelle source est: w0 - dv. Il faut donc mettre à jour avec:
+  p->dist[v] = w0 - dv + wmin pour avoir une légère surestimation de la
+  distance. Comme entre-temps on a posé p->dist[v] += (w0+wmin), on a dv
+  = p->dist[v] - (w0+wmin). Au final, il faut donc poser :
 
-     p->dist[v] = w0 - dv + wmin
-                = w0 - (p->dist[v]-(w0+wmin)) + wmin
-                = 2(w0+wmin) - p->dist[v].
+     p->dist[v] = w0 - dv + wmin = w0 - (p->dist[v]-(w0+wmin)) + wmin =
+                2(w0+wmin) - p->dist[v].
 
-  NB: À la fin de la boucle while, tous les sommets de la composante
-  connexe ont été traité et donc plus aucun sommet n'est dans la
-  file. Donc mark[u]=1 pour tous les u, ce qui correspond à
-  l'initialisation normale. On a donc pas besoin de s'en occuper de
-  son initialisation pour les appels multiples.
+  NB : À la fin de la boucle while, tous les sommets de la composante
+  connexe ont été traité et donc plus aucun sommet n'est dans la file.
+  Donc mark[u]=1 pour tous les u, ce qui correspond à l'initialisation
+  normale. On a donc pas besoin de s'en occuper de son initialisation
+  pour les appels multiples.
 */
 {
   if(G==NULL) return NULL;
   if(G->W==NULL) return NULL;
   int const n=G->n;
-  if((source<0)||(source>=n)) return NULL;
+  for(int i=0;i<nsources;++i) if((sources[i]<0)||(sources[i]>=n)) return NULL;
   if(p==NULL) p=new_param_bellman(n);
 
   int u,v,i,front,back,d;
@@ -583,13 +569,15 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
     for(u=0;u<n;u++){
       p->dist[u]=INFINITY; // +∞
       p->parent[u]=-1; // pères non définis, y compris pour la source
-      p->mark[u]=1; // mark[u]=0 ssi u est dans la file
+      bit_on(p->mark,u); // mark[u]=faux ssi u est dans la file
     }
     if(p->multiple==1){ // si appels multiples
       p->multiple=2; // pour les appels suivants
       p->wmin=MinPositiveWeight(G); // calcule wmin, +petit poids>0 s'il existe
     }
   }else{ // initialisations pour appels multiples
+    if(nsources!=1 || p->nsources!=1) return NULL; // ne fonctionne qu'avec une seule source
+    int source=sources[0];
     if(source==p->source) return p; // ne devrait pas arriver
     // mise à jour des distances en tenant compte de la nouvelle racine
     w=p->dist[source]+p->wmin; // distance entre ancienne et nouvelle source + wmin
@@ -607,33 +595,48 @@ param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p)
     }
   }
 
-  p->source=source; // mémorise la source
-  p->dist[source]=0; // distance nulle pour la source
-  p->parent[source]=-1; // la source n'a pas de parent
-  if(n==1) return p; // fin dans ce cas, p->mark est correct
-
+  if(nsources==1) p->source=sources[0]; // mémorise la source
+  p->nsources=nsources;
+  p->sources=sources;
   front=back=0; // indices pour la file: front=lecture, back=écriture
-  p->queue[back++]=source; // empile la source dans la file. NB: n>1=back
-  p->mark[source]=0; // source est dans la file
+  for(i=0;i<nsources;++i){
+    int source=sources[i];
+    p->dist[source]=0; // distance nulle pour la source
+    p->parent[source]=-1; // la source n'a pas de parent
+    p->queue[back++]=source; // empile la source dans la file. NB : n>1=back
+    bit_off(p->mark,source); // source est dans la file
+  }
 
   while(front!=back){ // tant qu'il y a des sommets à traiter
     u=p->queue[front++]; if(front==n) front=0; // défile u
-    p->mark[u]=1; // u n'est plus dans la file
+    bit_on(p->mark,u); // u n'est plus dans la file
     d=G->d[u]; // d=degré de u
     for(i=0;i<d;++i){ // pour tous les voisins v de u
-      v=G->L[u][i]; // ici: si v est éteint, il faut le sauter
+      v=G->L[u][i]; // ici : si v est éteint, il faut le sauter
       w=p->dist[u]+G->W[u][i];
       if(w<p->dist[v]){ // relax(u,v)
         p->parent[v]=u;
         p->dist[v]=w;
-        if(p->mark[v]){ // enfiler v s'il n'y est pas
+        if(bit(p->mark,v)){ // enfiler v s'il n'y est pas
           p->queue[back++]=v; if(back==n) back=0;
-          p->mark[v]=0; // v est dans la file
+          bit_off(p->mark,v); // v est dans la file
         }
       }
     }
   }
 
+  return p;
+}
+
+
+param_bellman* BellmanFord(graph const* G, int source, param_bellman *p)
+/*
+  Raccourci pour un Bellman-Ford avec une seule source. Le champ
+  ->sources est mis à NULL.
+*/
+{
+  p = BellmanFord2(G, 1, &source, p);
+  p->sources = NULL;
   return p;
 }
 

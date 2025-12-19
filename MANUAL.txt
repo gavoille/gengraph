@@ -69,7 +69,7 @@ DESCRIPTION
 
       Exécution d'algorithme sur un graphe.
 
-      Ex : gengraph ''cycle'' 3 -directed [[-check bfs]] 0
+      Ex : gengraph ''cycle'' 3 -directed [[-check bfs]] 0 .
            gengraph ''tutte'' [[-prop diameter]]
            gengraph ''linial'' 7 3 [[-check kcolorsat]] 3 | glucose -model
 
@@ -1527,24 +1527,25 @@ OPTIONS
             père). Si ``n``=1, la longueur du plus petit cycle passant
             par ``s_1`` est aussi donnée.
 
-....     ``-check bellman <s>``
+....     ``-check bellman <s_1> … <s_n> .``
 
-            Calcule les plus courts chemins depuis le sommet ``s`` par
-            l'algorithme de Bellman-Ford. Si le graphe est géométrique,
-            le poids de chaque arête correspond à la distance
-            euclidienne entre ses extrémités, sinon il vaut 1 et le
-            résultat sera similaire à un BFS. Dans le cas géométrique,
-            l'étirement maximum depuis ``s`` est calculé, ainsi qu'un
-            chemin le réalisant. L'implémentation à l'aide d'une file
-            prend un temps linéaire en pratique.
+            Calcule les plus courts chemins depuis les sommets ``s_i``
+            avec l'algorithme de Bellman-Ford. Si le graphe est
+            géométrique, le poids de chaque arête correspond à la
+            distance euclidienne entre ses extrémités, sinon il vaut 1
+            et le résultat sera similaire à un BFS. Dans le cas
+            géométrique et si ``n``=1, l'étirement maximum depuis
+            ``s_1`` est calculé, ainsi qu'un chemin le réalisant.
+            L'implémentation à l'aide d'une file prend un temps linéaire
+            en pratique.
 
 ....     ``-check stretch``
 
-            Calcule, comme [[``-check bellman <s>``]], l'étirement d'un
-            graphe géométrique depuis chaque source ``s``. On affiche
-            une source atteignant l'étirement maximum, mais aussi une
-            source atteignant l'étirement minimum, ainsi qu'un chemin
-            réalisant ces étirements.
+            Calcule, comme [[``-check bellman <s> .``]], l'étirement
+            d'un graphe géométrique depuis chaque source ``s``. On
+            affiche une source atteignant l'étirement maximum, mais
+            aussi une source atteignant l'étirement minimum, ainsi qu'un
+            chemin réalisant ces étirements.
 
 ....     ``-check volm``
 

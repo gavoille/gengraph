@@ -102,12 +102,14 @@ void Check(query* Q)
     if(!InitWeights(Q->G, Q->xy!=NULL? IW_GEO : IW_UNW)) FatalError(GGERR_INVALID_PARAMETER);
     int u;
     double dk,sk,d,t,s=0;
-    param_bellman *p=Bellman_Ford(Q->G,CHECK.param.i[0],NULL);
-    printf("source=%d\n",p->source);
+    param_bellman *p=BellmanFord2(Q->G,CHECK.param.i[0],CHECK.param.i+1,NULL);
+    printf("sources:");
+    for(int i=0;i<p->nsources;++i) printf(" %d", p->sources[i]);
+    printf("\n");
     for(int k=0;k<Q->G->n;k++){
       if(p->dist[k]==DBL_MAX) p->dist[k]=INFINITY; // p->dist[k]=inf
       printf("dist[%d]=%lf \tparent=%d",k,p->dist[k],p->parent[k]);
-      if(Q->xy!=NULL){ // compare à distance euclienne si graphe géométrique
+      if(Q->xy!=NULL && p->nsources==1){ // compare à distance euclienne si graphe géométrique
         dk=hypot(Q->G->pos[p->source].x-Q->G->pos[k].x,Q->G->pos[p->source].y-Q->G->pos[k].y);
         sk=(dk==0)? 1 : p->dist[k]/dk;
         if(sk>s) s=sk,u=k,d=dk; // vrai une fois car s=0 au départ
@@ -115,8 +117,8 @@ void Check(query* Q)
       }
       printf("\n");
     }
-    t=p->dist[u]; // ici stretch s = s(k->u) = d/t
-    if(Q->xy!=NULL){ // compare à distance euclienne si graphe géométrique
+    if(Q->xy!=NULL && p->nsources==1){ // compare à distance euclienne si graphe géométrique
+      t=p->dist[u]; // ici stretch s = s(k->u) = d/t
       printf("maximum stretch: %lf",s);
       if(d==0) printf("\n"); else printf(" (=%lf/%lf)\n",t,d);
       printf("maximum stretch pair: %d->%d\n",u,p->source);
@@ -126,8 +128,8 @@ void Check(query* Q)
         printf("->%d",u);
         u=p->parent[u];
       }
+      printf("\n");
     }
-    printf("\n");
     free_param_bellman(p);
   }break;
 

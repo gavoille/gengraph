@@ -10,6 +10,7 @@ typedef struct {
   int nbInts; // nombre d’entiers de la ligne de commande
   char const * * intsNames; // noms donnés dans I_USER("n", ...) pour afficher en cas d'erreur
   int nbGraphs; // nombre de graphes à absorber
+  bool intsList; // pour récupérer une liste d'entiers terminée par "." sur la ligne de commande
 } CheckConfig;
 
 #define I_USER(...) \
@@ -100,9 +101,15 @@ static void PutCheckConfig(CheckConfig conf)
 
   CHECK.mode = conf.value;
 
-  ALLOC(CHECK.param.i, conf.nbInts);
-  for (int paramNum = 0; paramNum < conf.nbInts; ++paramNum) {
-    NextArg(conf.intsNames[paramNum], "%d", &CHECK.param.i[paramNum]);
+  if (conf.nbInts > 0) {
+    ALLOC(CHECK.param.i, conf.nbInts);
+    for (int paramNum = 0; paramNum < conf.nbInts; ++paramNum) {
+      NextArg(conf.intsNames[paramNum], "%d", &CHECK.param.i[paramNum]);
+    }
+  }
+  if (conf.intsList) {
+    size_t iLen = conf.nbInts;
+    CHECK.param.i = GetUserInts(CHECK.param.i, &iLen, "s_%d");
   }
 
   if (conf.nbGraphs >= 1) {
@@ -157,22 +164,21 @@ void ParseCheckArgs(void)
   CHECK_CONFIG(("clique"), CLIQUE, ())
   // 1 entier en paramètre
   CHECK_CONFIG(("dfs"), DFS, (I_USER("s")))
-  CHECK_CONFIG(("bellman"), BELLMAN, (I_USER("s")))
   CHECK_CONFIG(("kcolor"), KCOLOR, (I_USER("k")))
   CHECK_CONFIG(("kcolorsat"), KCOLORSAT, (I_USER("k")))
   CHECK_CONFIG(("kindepsat"), KINDEPSAT, (I_USER("k")))
   CHECK_CONFIG(("ball"), BALL, (I_USER("r")))
   // 2 entiers
   CHECK_CONFIG(("paths"), PATHS, (I_USER("x", "y")))
+  // liste d'entiers
+  CHECK_CONFIG(("bfs"), BFS, (.intsList = true))
+  CHECK_CONFIG(("bellman"), BELLMAN, (.intsList = true))
   // 1 graphe en paramètre
   CHECK_CONFIG(("iso"), ISO, (.nbGraphs = 1))
   CHECK_CONFIG(("sub", "span"), SUB, (.nbGraphs = 1))
   CHECK_CONFIG(("isub"), ISUB, (.nbGraphs = 1))
   CHECK_CONFIG(("minor"), MINOR, (.nbGraphs = 1))
   // cas particuliers
-  CHECK_CONFIG(("bfs"), BFS, (), {
-      CHECK.param.i = GetUserInts(NULL, NULL, "s_%d");
-    })
   CHECK_CONFIG(("ps1x"), PS1x, (I_USER("n")), {
       if (CHECK.param.i[0] < 0) {
         FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "n", ARGS.cur);

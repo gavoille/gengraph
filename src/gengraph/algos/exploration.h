@@ -85,13 +85,15 @@ param_dfs *dfs(graph const* G, int source, param_dfs *X);
 // Pour Bellman-Ford
 typedef struct param_bellman {
   int n;        // nombre de sommets du graphe
-  int source;   // source
+  int nsources; // nombre de sources
+  int const *sources; // sources
+  int source;   // source s'il n'y en a qu'une
   int *parent;  // tableau des parents: parent[u], -1 si pas de père
   double *dist; // tableau de distance: dist[u]
 
-  // variables internes pour Bellman_Ford()
+  // variables internes pour BellmanFord()
   int *queue; // file des sommets à traiter
-  int *mark; // pour avoir si un sommet est dans la file
+  bits_t *mark; // pour savoir si un sommet est dans la file
   int multiple; // pour appels multiples sur le même graphe (valeurs 0,1,2)
   double wmin; // pour appels multiples, poids minimum > 0
 } param_bellman;
@@ -111,7 +113,8 @@ enum {
 param_bellman *new_param_bellman(int n);
 void free_param_bellman(param_bellman* p);
 bool InitWeights(graph* G, int code);
-param_bellman* Bellman_Ford(graph const* G, int source, param_bellman *p);
+param_bellman* BellmanFord2(graph const* G, int nsources, int const sources[nsources], param_bellman *p);
+param_bellman* BellmanFord(graph const* G, int source, param_bellman *p);
 
 
 #endif
