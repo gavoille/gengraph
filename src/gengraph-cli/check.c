@@ -103,6 +103,7 @@ void Check(query* Q)
     int u;
     double dk,sk,d,t,s=0;
     param_bellman *p=BellmanFord2(Q->G,CHECK.param.i[0],CHECK.param.i+1,NULL);
+    if(p==NULL) FatalError(GGERR_INVALID_PARAMETER);
     printf("sources:");
     for(int i=0;i<p->nsources;++i) printf(" %d", p->sources[i]);
     printf("\n");

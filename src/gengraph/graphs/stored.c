@@ -35,11 +35,11 @@ int stored_noname(query * Q)
     if (curN > 0 && Q->G->L[i][curN - 1] > j) {
       goto not_in_order;
     }
-    while (curN < Q->G->d[i] && Q->G->L[i][curN] < j) {
+    while (curN < Q->G->d[i] && Q->G->L[i][curN] <= j) {
       ++curN; // exécuté au plus une fois, sauf s'il y a des arêtes parallèles
     }
     optim->curN = curN;
-    RET_a(curN < Q->G->d[i] && Q->G->L[i][curN] == j);
+    RET_a(curN > 0 && Q->G->L[i][curN - 1] == j);
 
   not_in_order:
     // zut, les adjacences ne sont pas demandées dans l'ordre, on n'a plus qu'à faire une recherche dichotomique

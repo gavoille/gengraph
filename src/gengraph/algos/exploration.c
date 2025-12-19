@@ -135,14 +135,12 @@ param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param
     ff=X->n;
   }else{
     tf=0; // tf=tête de file, pointe sur la tête
-    ff=0;
     if(X->cont==1) X->cont=2; // la prochaine fois on continue
     X->nroots=nsources;
     X->roots=sources;
     if(nsources==1) X->root=sources[0];
     for(ff=0;ff<nsources;++ff){
-      int source=sources[ff];
-      if(X->D[source]==0) X->D[source]=-1; // la source sera forcément ajoutée mais sans doublon
+      if(X->D[sources[ff]]==0) X->D[sources[ff]]=-1; // la source sera forcément ajoutée mais sans doublon
     }
     for(ff=0;ff<nsources;++ff){ // ff=fin de file, pointe sur prochain élément libre
       int source=sources[ff];
@@ -153,11 +151,11 @@ param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param
         X->queue[ff]=source; // enfile le sommet (=source), même s'il est supprimé
       }
     }
-    X->cycle=-1;
+    X->cycle=n+1;
   }
 
-  int const hmax=(X->hmax==-1)? n : X->hmax; // si X->hmax non défini
-  int const vmax=(X->vmax==-1)? n : X->vmax; // si X->vmax non défini
+  int const hmax=(X->hmax<0)? n : X->hmax; // si X->hmax non défini
+  int const vmax=(X->vmax<0)? n + 1 : X->vmax; // si X->vmax non défini
 
   while(tf<ff){
     u=X->queue[tf]; // défile la tête de file
@@ -173,14 +171,14 @@ param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param
         X->D[v]=X->D[u]+1; // hauteur(v)=1+hauteur(père(v))
         X->B[v]=(X->D[u]==0)? v:X->B[u];
         X->queue[ff++]=v; // enfile v
-        if(ff>vmax){ tf=ff; i=d; } // fin si parcouru vmax sommets
+        if(ff>=vmax){ tf=ff; i=d; } // fin si vmax sommets atteints
       }else if(X->nroots==1){
         if(G->sym){
           if(v!=X->root && X->B[v]!=X->B[u]){ // cycle passant par root
-            X->cycle=X->D[u]+X->D[v]+1;
+            X->cycle=min(X->cycle,X->D[u]+X->D[v]+1);
           }
         }else if(v==X->root){
-          X->cycle=X->D[u]+1;
+          X->cycle=min(X->cycle,X->D[u]+1);
         }
       }
     }
@@ -188,7 +186,8 @@ param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param
 
   X->n=ff;  // nb de sommets parcourus
   X->tf=tf; // nb de sommets parcourus dont les voisins ont été enfilés
-  X->radius=X->D[u]; // hauteur du dernier sommet défilé (le plus éloigné)
+  X->radius=(ff>0)? X->D[X->queue[ff-1]]:0; // hauteur du dernier sommet enfilé (le plus éloigné)
+  if(X->cycle>n) X->cycle=-1; // cycle non trouvé
 
   /* c'est une mauvaise idée de faire ici un REALLOC(X->queue,ff)
      car lors d'appels suivants avec la même structure, X->queue n'aura
