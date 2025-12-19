@@ -36,6 +36,7 @@ typedef struct {
   int nbQueries; // nombre de requêtes précédentes à mettre dans Q->param.Q
   query * * Qarray; // liste de requêtes à absorber, pouvant se substituer à la pile (voir la macro QUERIES)
   int special; // type de l'énumération ci-dessus
+  char const * userIntsFormat; // nom utilisé avec PARAMS_USERINTS, affiché en cas d'erreur
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
   bool directed;
@@ -147,7 +148,8 @@ static query * PutGraphConfig(GraphConfig conf)
   }
 
   if ((conf.special & PARAMS_USERINTS) == PARAMS_USERINTS) {
-    Q->param.i = GetUserInts(Q->param.i, &Q->param.iLen, "entier_%d");
+    char const * argFormat = conf.userIntsFormat == NULL ? "entier_%d" : conf.userIntsFormat;
+    Q->param.i = GetUserInts(Q->param.i, &Q->param.iLen, argFormat);
   }
   if ((conf.special & PARAMS_HYPERCUBE) == PARAMS_HYPERCUBE) {
     int d; NextArg("d", "%d", &d);
@@ -585,20 +587,20 @@ query * ParseGraphArgs(void)
       // 5 paramètres utilisateur
     GRAPH_CONFIG(("unok"), unok, (I_USER("n", "p", "q", "k_p", "k_q"), .pos = true));
       // Liste de paramètres
-    GRAPH_CONFIG(("grid"), grid, (.special = PARAMS_USERINTS));
-    GRAPH_CONFIG(("ring"), ring, (I_USER("n"), .special = PARAMS_USERINTS));
-    GRAPH_CONFIG(("cage"), cage, (I_USER("n"), .special = PARAMS_USERINTS));
-    GRAPH_CONFIG(("bdrg"), bdrg, (.special = PARAMS_USERINTS));
-    GRAPH_CONFIG(("fdrg"), fdrg, (.special = PARAMS_USERINTS));
-    GRAPH_CONFIG(("ggosset"), ggosset, (I_USER("p"), .special = PARAMS_USERINTS));
-    GRAPH_CONFIG(("rectree"), rectree, (I_USER("h"), .special = PARAMS_USERINTS));
-    GRAPH_CONFIG(("rpartite"), rpartite, (.special = PARAMS_USERINTS));
-    GRAPH_CONFIG(("aqua"), aqua, (.special = PARAMS_USERINTS, .directed = true));
-    GRAPH_CONFIG(("collatz"), collatz, (I_USER("n"), .special = PARAMS_USERINTS, .directed = true));
+    GRAPH_CONFIG(("grid"), grid, (.special = PARAMS_USERINTS, "n_%d"));
+    GRAPH_CONFIG(("ring"), ring, (I_USER("n"), .special = PARAMS_USERINTS, "c_%d"));
+    GRAPH_CONFIG(("cage"), cage, (I_USER("n"), .special = PARAMS_USERINTS, "c_%d"));
+    GRAPH_CONFIG(("bdrg"), bdrg, (.special = PARAMS_USERINTS, "n|d_i"));
+    GRAPH_CONFIG(("fdrg"), fdrg, (.special = PARAMS_USERINTS, "n|d_i"));
+    GRAPH_CONFIG(("ggosset"), ggosset, (I_USER("p"), .special = PARAMS_USERINTS, "d|v_i"));
+    GRAPH_CONFIG(("rectree"), rectree, (I_USER("h"), .special = PARAMS_USERINTS, "f_%d"));
+    GRAPH_CONFIG(("rpartite"), rpartite, (.special = PARAMS_USERINTS, "a_%d"));
+    GRAPH_CONFIG(("aqua"), aqua, (.special = PARAMS_USERINTS, "c_%d", .directed = true));
+    GRAPH_CONFIG(("collatz"), collatz, (I_USER("n"), .special = PARAMS_USERINTS, "a|b_i", .directed = true));
       // Hypercube
     GRAPH_CONFIG(("hypercube"), grid, (.special = PARAMS_HYPERCUBE));
     GRAPH_CONFIG(("clebsch"), clebsch, (.special = PARAMS_HYPERCUBE));
-      // Autre
+      // Expressions
     GRAPH_CONFIG(("calls_tree"), calls_tree, (.directed = true), {
         Q->param.sLen = 2;
         ALLOC(Q->param.s, 2);
@@ -979,12 +981,12 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("subst-v"), op_subst_v, (I_USER("v"), .nbQueries = 2));
     GRAPH_CONFIG(("cartesian-prod"), op_cartesian_prod, (.nbQueries = 2));
     GRAPH_CONFIG(("tensor-prod"), op_tensor_prod, (.nbQueries = 2));
-    GRAPH_CONFIG(("accessible"), op_accessible, (.nbQueries = 1, .special = PARAMS_USERINTS));
+    GRAPH_CONFIG(("accessible"), op_accessible, (.nbQueries = 1, .special = PARAMS_USERINTS, "u_%d"));
     GRAPH_CONFIG(("maincc"), op_maincc, (.nbQueries = 1));
     GRAPH_CONFIG(("line-graph"), op_linegraph, (.nbQueries = 1));
     GRAPH_CONFIG(("line-graph-root", "iligra"), op_linegraph_root, (.nbQueries = 1));
     GRAPH_CONFIG(("union"), op_union, (.special = PARAMS_GROUP));
-    GRAPH_CONFIG(("union-s"), op_union_s, (.special = PARAMS_GROUP | PARAMS_USERINTS));
+    GRAPH_CONFIG(("union-s"), op_union_s, (.special = PARAMS_GROUP | PARAMS_USERINTS, "v_i,j"));
     GRAPH_CONFIG(("union-de"), op_union_de, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("diff"), op_diff, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("inter"), op_inter, (.special = PARAMS_GROUP));

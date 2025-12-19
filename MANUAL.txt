@@ -3059,7 +3059,7 @@ GRAPHES
 
 ....  ''rectree h f_1 f_2 … f_d .''
 
-         Arbre récursif de hauteur h où chaque nœud profondeur < h à
+         Arbre récursif de hauteur h où chaque nœud de profondeur < h a
          exactement d fils, le i-ème fils étant la racine d'un arbre
          similaire de profondeur h-fᵢ. Il faut fᵢ>0. Ainsi ``''rectree''
          h 1 1 .`` est un arbre binaire complet de hauteur h. Le graphe
