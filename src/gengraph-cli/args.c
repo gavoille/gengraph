@@ -11,10 +11,10 @@ extern inline void CheckProba(double p);
 
 void RemoveGroupsAfterStack(void)
 /*
-  Supprime les groupes situés au-delà de la fin de la pile : les
+  Supprime les groupes situés au-delà de la fin de la pile : les groupes
+  dont le début est au-delà de la fin de la pile sont supprimés, et les
   fermetures de groupe au-delà de la fin de la pile sont placées juste
-  après la fin de la pile, et les groupes dont le début est au-delà de
-  la fin de la pile sont supprimés.
+  après la fin de la pile.
 */
 {
   int depth = 0;

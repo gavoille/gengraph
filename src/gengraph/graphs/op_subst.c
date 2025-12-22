@@ -78,7 +78,8 @@ int op_subst_e(query * Q)
         REALLOC(vIndices[i], dbase[i] + dbaseSym[i]);
       }
       free(dbaseSym);
-      int * dbase2 = hm_memdup(dbase, Qbase->n);
+      NALLOC(int, dbase2, Qbase->n);
+      hm_memcpy(dbase2, dbase, Qbase->n);
       for (int i = 0; i < Qbase->n; ++i) {
         for (int a = 0; a < dbase2[i]; ++a) {
           int j = vIndices[i][a].j;

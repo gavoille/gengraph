@@ -331,11 +331,10 @@ static int ExtractAll(qtest_t test, bool invertTest)
 {
   group_info info = GetCurrentGroupInfo();
   query * winners[info.nbQ];
-  int newPos = info.firstQ, grp = info.sepIndex;
+  int newPos = info.firstQ, grp = info.sepIndex + 1;
   for (int oldPos = info.firstQ; oldPos <= QSTACK.cur; ++oldPos) {
-    while (QSTACK.groupSeps[grp].pos <= oldPos) {
+    for (; grp <= QSTACK.grpCur && QSTACK.groupSeps[grp].pos <= oldPos; ++grp) {
       QSTACK.groupSeps[grp].pos -= oldPos - newPos;
-      ++grp;
     }
     if (test.test(QSTACK.stack[oldPos], test.data) != invertTest) {
       winners[oldPos - newPos] = QSTACK.stack[oldPos];
@@ -343,6 +342,9 @@ static int ExtractAll(qtest_t test, bool invertTest)
       QSTACK.stack[newPos] = QSTACK.stack[oldPos];
       ++newPos;
     }
+  }
+  for (; grp <= QSTACK.grpCur; ++grp) {
+    QSTACK.groupSeps[grp].pos = newPos;
   }
   for (int i = newPos; i <= QSTACK.cur; ++i) {
     QSTACK.stack[i] = winners[i - newPos];

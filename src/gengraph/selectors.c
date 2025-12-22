@@ -84,7 +84,12 @@ intsel_t * new_intsel(cstring desc)
 }
 
 intsel_t * clone_intsel(intsel_t * sel)
-{ return memdup(sel, sizeof(*sel) + sel->nb * sizeof(*sel->comp)); }
+{
+  size_t size = sizeof(*sel) + sel->nb * sizeof(*sel->comp);
+  intsel_t * sel2 = ReallocChecked(NULL, 1, size);
+  memcpy(sel2, sel, size);
+  return sel2;
+}
 
 void free_intsel(intsel_t * sel)
 { free(sel); }
