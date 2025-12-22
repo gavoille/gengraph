@@ -7,10 +7,12 @@ extern inline struct rep_optim * new_rep(int n, int k);
 int graphaux_rep(query * Q, struct rep_optim * optim)
 /*
   Fonction auxiliaire pour les graphes utilisant la struct rep_optim,
-  c'est-à-dire la représentation par k-orientation. Chaque sommet u a
-  une liste d'au plus k voisins stockés dans Q->rep[u][0..k[ où
-  k=|Q->k|. Cette k-orientation peut comprendre des boucles et des arcs
-  symétriques.
+  c'est-à-dire la représentation par k-orientation. Fournit
+  QUERY_REINIT, QUERY_ADJ et QUERY_EDGE.
+
+  Chaque sommet u a une liste d'au plus k voisins stockés dans
+  Q->rep[u][0..k[ où k=|optim->k|. Cette k-orientation peut comprendre
+  des boucles et des arcs symétriques.
 
   L'objet de type struct rep_optim doit être alloué au tout début de
   Q->data.
@@ -32,20 +34,23 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
       t=|k|-1.
     */
     REP_MATRIX(optim, rep);
-    bool const b=(optim->k<0);
-    int const k=abs(optim->k);
+    bool const b = optim->k < 0;
+    int const k = abs(optim->k);
 
     // cherche j dans rep[i]
-    for(int t=0;t<k;t++){
-      if(rep[Q->i][t]<0){ if(b) break; }
-      else if(rep[Q->i][t]==Q->j) RET_a(true);
+    for (int t = 0; t < k; ++t) {
+      if (rep[Q->i][t] < 0) {
+        if (b) break;
+      } else if (rep[Q->i][t] == Q->j) RET_a(true);
     }
-    if(Q->directed) RET_a(false); // on s'arrête là si orienté
+    if (Q->directed) RET_a(false); // on s'arrête là si orienté
 
     // cherche i dans rep[j] si non orienté
-    for(int t=0;t<k;t++){
-      if(rep[Q->j][t]<0){ if(b) break; }
-      else if(rep[Q->j][t]==Q->i) RET_a(true);
+    for (int t = 0; t < k; ++t) {
+      if (rep[Q->j][t] < 0) {
+        if(b) break;
+      }
+      else if (rep[Q->j][t] == Q->i) RET_a(true);
     }
     RET_a(false);
   }

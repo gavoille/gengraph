@@ -107,6 +107,7 @@ typedef struct {
 
 DeclareSlice(FDFuncCase);
 
+FDExpression SyntacticTreeOfOneGuard(FDLexReader * reader);
 FDExpression * SyntacticTreeOfExpression(FDLexReader * reader);
 Slice(FDFuncCase) SyntacticTreeOfFuncDef(FDLexReader * reader);
 
@@ -155,5 +156,6 @@ typedef struct {
 
 FDLexUnit FindFuncNameLex(char const * funcDef, Slice(FDFuncCase) funcCases, char const * funcName, int nbParams);
 bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase);
+bool FDEvalGuard(FDFuncEval funcEval, FDExpression guard);
 FDExprResult FDEvalExpression(FDFuncEval funcEval, FDExpression expr, int index, int parent);
 FDExprResult FDEvalCall(FDFuncEval funcEval, int index, int parent);

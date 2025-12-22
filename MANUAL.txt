@@ -7,7 +7,7 @@ USAGE
       !!! +'+**gengraph [-html] [-help|?|-list|-version]**+'+
           +'+**gengraph -help|? <mot>**+'+
           +'+**gengraph <graphe>|-<option> [<paramètre>]... ?**+'+
-          +'+**gengraph [<graphe>|-<option> [<paramètre>]...]...**+'+
+          +'+**gengraph <graphe>|-<option> [<paramètre>]... … <graphe>|-<option> [<paramètre]...**+'+
 
 
 DESCRIPTION
@@ -4594,33 +4594,33 @@ GRAPHES
 
          L'option [[``-directed``]] permet d'obtenir une 1-orientation.
 
-....  ''for-graph <nom_1> <début_1> <fin_1> <pas_1> … <nom_n> <début_n> <fin_n> <pas_n> . u v''
+....  ''for-graph <nom_1> <début_1> <fin_1> <pas_1> … <nom_n> <début_n> <fin_n> <pas_n> . <garde_1> … <garde_n> . u v''
 
          Graphe obtenu en connectant les sommets ``u`` et ``v``,
          calculés à partir de ``n`` variables qui sont les itérateurs de
          ``n`` boucles « pour » imbriquées. Chaque argument est une
-         expression numérique entière pouvant utiliser les noms
-         ``nom_i`` donnés précédemment. Le nombre de sommets est un de
-         plus que le plus grand numéro de sommet calculé, cependant
-         toute arête dont une extrémité est négative est complètement
-         ignorée.
+         expression numérique entière pouvant utiliser les noms de
+         variable ``nom_i`` donnés précédemment. Le nombre de sommets
+         est un de plus que le plus grand numéro de sommet calculé,
+         cependant toute arête dont une extrémité est négative est
+         complètement ignorée. L'arête est également ignorée si l'une
+         des gardes n'est pas satisfaite.
 
          Ex : gengraph [[\[]] [[{]] ''clique'' $k [[}times]] $((k+1)) [[\]]] [[-op union-d]] \
-                ''for-graph'' i 0 $k 1 j i $k 1 . "(i*$k)+j" "((j+1)*$k)+i" \
+                ''for-graph'' i 0 $k 1 j i $k 1 . . "(i*$k)+j" "((j+1)*$k)+i" \
                 [[-op union]] [[-fast]] [[-label]] -1 [[-visu]]
 
          Cet exemple permet d'obtenir ``$k``+1 cliques de taille ``$k``,
          dont chaque sommet est adjacent à un seul sommet d'une des
          autres cliques.
 
-         L'évaluation des opérateurs se fait toujours de droite à gauche
-         (contrainte de l'analyseur LL), des parenthèses sont donc
-         généralement nécessaires. Les entiers lus ou calculés doivent
-         tous être dans l'intervalle ]-2^^31^^, 2^^31^^[.
+         L'analyseur d'expressions et de gardes est le même que pour
+         ''calls_tree'' et a donc les mêmes fonctionnalités et
+         contraintes.
 
-         Chaque boucle « pour » de n° i s'arrête quand la valeur
-         ``fin_i`` est atteinte ou dépassée. Le sens dans lequel elle
-         doit être dépassée est déterminé par le signe de ``pas_i``.
+         Chaque boucle « pour » n° i s'arrête quand la valeur ``fin_i``
+         est atteinte ou dépassée. Le sens dans lequel elle doit être
+         dépassée est déterminé par le signe de ``pas_i``.
 
          En mode non [[``-fast``]], ce graphe est stocké en mémoire lors
          de son initialisation.

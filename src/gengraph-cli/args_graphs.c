@@ -608,26 +608,38 @@ query * ParseGraphArgs(void)
         Q->param.s[1] = strdup(NextArg("f"));
         Q->param.i = GetUserInts(Q->param.i, &Q->param.iLen, "n_%d");
       });
-    GRAPH_CONFIG(("for-graph"), for_graph, (), {
+    GRAPH_CONFIG(("for-graph"), for_graph, (I_CONST1(0)), {
         char const * argNames[] = { "name", "begin", "end", "step" };
         int const varSlots = 4;
-        int k = ARGS.argi;
+        int oldArgI1 = ARGS.argi; // on détermine la longueur de la première liste
         while (strcmp(NextArg("."), ".") != 0);
-        int listLen = ARGS.argi - 1 - k, nbVars = listLen / varSlots;
-        if (listLen % varSlots != 0) {
+        int varsListLen = ARGS.argi - 1 - oldArgI1, nbVars = varsListLen / varSlots;
+        if (varsListLen % varSlots != 0) { // on s'assure de sa validité
           char argName[32];
-          snprintf(argName, array_len(argName), "%s_%d", argNames[listLen % varSlots], nbVars + 1);
+          snprintf(argName, array_len(argName), "%s_%d", argNames[varsListLen % varSlots], nbVars + 1);
           FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, argName);
         }
-        ARGS.argi = k;
-        Q->param.sLen = listLen + 2;
-        ALLOC(Q->param.s, Q->param.sLen);
-        for (int i = 0; i < listLen; ++i) {
-          Q->param.s[i] = strdup(NextArg(argNames[i % varSlots]));
+        int oldArgI2 = ARGS.argi; // on détermine la longueur de la seconde liste
+        while (strcmp(NextArg("."), ".") != 0);
+        int guardsListLen = ARGS.argi - 1 - oldArgI2;
+        ARGS.argi = oldArgI1;
+        Q->param.sLen = varsListLen + guardsListLen + 2;
+        ALLOC(Q->param.s, Q->param.sLen); // on stocke les chaines
+        int k = 0;
+        for (int i = 0; i < varsListLen; ++i) {
+          Q->param.s[k] = strdup(NextArg(argNames[i % varSlots]));
+          ++k;
         }
         NextArg(".");
-        Q->param.s[listLen] = strdup(NextArg("u"));
-        Q->param.s[listLen + 1] = strdup(NextArg("v"));
+        for (int i = 0; i < guardsListLen; ++i) {
+          Q->param.s[k] = strdup(NextArg("guard_i"));
+          ++k;
+        }
+        NextArg(".");
+        Q->param.s[k] = strdup(NextArg("u"));
+        ++k;
+        Q->param.s[k] = strdup(NextArg("v"));
+        Q->param.i[0] = varsListLen / varSlots;
       });
 
     // Graphes composés

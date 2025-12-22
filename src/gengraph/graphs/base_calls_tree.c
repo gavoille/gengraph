@@ -16,11 +16,13 @@ int calls_tree(query * Q)
     if (Q->variant < 0 || Q->variant > 1) {
       FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
     }
+
     // on récupère l'arbre syntaxique, en passant par la décomposition lexicale
     Slice(FDLexUnit) lexUnits = FDLexify(funcDef);
     FDLexReader reader = { .funcDef = funcDef, .units = lexUnits, .graphClass = "calls_tree" };
     Slice(FDFuncCase) funcCases = SyntacticTreeOfFuncDef(&reader);
     free(lexUnits.data);
+
     // on prépare les arguments pour l'analyse sémantique
     FDLexUnit firstFuncName = FindFuncNameLex(funcDef, funcCases, Q->param.s[1], Q->param.i[0]);
     Slice(FDVarAssign) initArgs = slice_new(FDVarAssign, Q->param.i[0]);
@@ -28,12 +30,14 @@ int calls_tree(query * Q)
       initArgs.data[argNum] = (FDVarAssign){ .value = Q->param.i[1 + argNum] };
     }
     FDFuncEval funcEval = { funcDef, funcCases, firstFuncName, initArgs, .graphClass = "calls_tree" };
+
     // on lance l'analyse sémantique d'abord pour le nombre de sommets, ensuite pour les arêtes
     Q->n = FDEvalCall(funcEval, 0, -1).index;
     NEW_REP(Q, 1, rep);
     funcEval.rep = (void *)rep;
     ALLOC(funcEval.calls, Q->n);
     FDEvalCall(funcEval, 0, -1);
+
     // on désalloue
     free(initArgs.data);
     FreeFuncDef(funcCases);

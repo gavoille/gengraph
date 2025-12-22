@@ -158,18 +158,23 @@ static Slice(FDExpression) SyntacticTreeOfParams(FDLexReader * reader)
   return slice_on(FDExpression, result);
 }
 
+FDExpression SyntacticTreeOfOneGuard(FDLexReader * reader)
+{
+  FDExpression guard = { .type = FD_VAL_COMPAR };
+  guard.op.expr1 = SyntacticTreeOfExpression(reader);
+  guard.op.op = ReadFDLex(reader);
+  if (guard.op.op.type != FD_LEX_COMPAR) {
+    FDSyntaxError(GGERR_SYNTAX_COMPARATOR, reader, guard.op.op);
+  }
+  guard.op.expr2 = SyntacticTreeOfExpression(reader);
+  return guard;
+}
+
 static Slice(FDExpression) SyntacticTreeOfGuards(FDLexReader * reader)
 {
   DynArr(FDExpression) result = {};
   while (ReadFDLex(reader).type == FD_LEX_OPEN_BRK) {
-    FDExpression guard = { .type = FD_VAL_COMPAR };
-    guard.op.expr1 = SyntacticTreeOfExpression(reader);
-    guard.op.op = ReadFDLex(reader);
-    if (guard.op.op.type != FD_LEX_COMPAR) {
-      FDSyntaxError(GGERR_SYNTAX_COMPARATOR, reader, guard.op.op);
-    }
-    guard.op.expr2 = SyntacticTreeOfExpression(reader);
-    dynarr_push(&result, guard);
+    dynarr_push(&result, SyntacticTreeOfOneGuard(reader));
     FDLexUnit unit = ReadFDLex(reader);
     if (unit.type != FD_LEX_CLOS_BRK) {
       FDSyntaxError(GGERR_SYNTAX_CLOSING_SQ_BRK, reader, unit);
@@ -446,7 +451,7 @@ bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase)
     FDExpression param = funcCase.params.data[argNum];
     FDVarAssign * var = &funcEval->vars.data[argNum];
     if (param.type == FD_VAL_VARIABLE) {
-      var->identUnit = param.ident;
+      var->identUnit = param.ident; // on met en place le nom de variable
       // si le nom a déjà été utilisé, il faut que les deux arguments soient égaux
       char varName1[FDLexUnitSize(param.ident)];
       GetFDLexToken(funcEval->funcDef, param.ident, varName1);
@@ -469,25 +474,31 @@ bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase)
     }
   }
   for_slice (FDExpression, guard, funcCase.guards) {
-    int value1 = FDEvalExpression(*funcEval, *guard.op.expr1, -2, -2).value,
-      value2 = FDEvalExpression(*funcEval, *guard.op.expr2, -2, -2).value;
-    char opStr[FDLexUnitSize(guard.op.op)];
-    GetFDLexToken(funcEval->funcDef, guard.op.op, opStr);
-    bool compar = false;
-    str_switch (opStr) {
-    case_start;
-    case_str("<") compar = value1 < value2;
-    case_str(">") compar = value1 > value2;
-    case_str("<=") compar = value1 <= value2;
-    case_str(">=") compar = value1 >= value2;
-    case_str("=") compar = value1 == value2;
-    case_str("<>") compar = value1 != value2;
-    } hm_end
-    if (!compar) {
+    if (!FDEvalGuard(*funcEval, guard)) {
       return false;
     }
   }
   return true;
+}
+
+bool FDEvalGuard(FDFuncEval funcEval, FDExpression guard)
+/* Évalue une garde. */
+{
+  // -2 pour interdire les appels, voir FDEvalCall
+  int value1 = FDEvalExpression(funcEval, *guard.op.expr1, -2, -2).value,
+    value2 = FDEvalExpression(funcEval, *guard.op.expr2, -2, -2).value;
+  char opStr[FDLexUnitSize(guard.op.op)];
+  GetFDLexToken(funcEval.funcDef, guard.op.op, opStr);
+  str_switch (opStr) {
+  case_start;
+  case_str("<") return value1 < value2;
+  case_str(">") return value1 > value2;
+  case_str("<=") return value1 <= value2;
+  case_str(">=") return value1 >= value2;
+  case_str("=") return value1 == value2;
+  case_str("<>") return value1 != value2;
+  } hm_end
+  return false; // on ne devrait jamais arriver là
 }
 
 FDExprResult FDEvalExpression(FDFuncEval funcEval, FDExpression expr, int index, int parent)
