@@ -25,6 +25,10 @@ typedef struct {
 
 extern args_data ARGS;
 
+typedef struct query_xy query_xy;
+
+extern query_xy * default_xy;
+
 
 inline void CheckProba(double p)
 /* Vérifie que p est bien une probabilité. */
@@ -39,12 +43,14 @@ query * ParseGraphArgs(void);
 query * ParseOperationArgs(void);
 
 // args_misc.c
+query * GetLastQuery(void);
+query * GetLastQNonInit(bool onlyMultiRefs);
 bool ParseControlFlowOptions(int firstBlockOpen,
   void (* parseFct)(int begin, int end, void * data), void * data);
 bool ParseMiscOptions(void);
+void PrintProp(qprop_t prop);
 bool ParseAlgoOptions(void);
-void InitializedIsError(query * Q, bool onlyMultiRefs);
-bool ParseQueryOptions(query * Q);
+bool ParseQueryOptions(void);
 void EnsureSpaceInQStack(int nbNewQ);
 bool ParseStackOptions(void);
 bool ParseGroupOptions(void);
@@ -55,7 +61,6 @@ bool ParseOutputOptions(void);
 
 // args_check.c
 void ParseCheckArgs(void);
-query * ExecCheckAndGetGraph(query * Q);
 
 // args_test.c
 int GetPropIndex(char const * propName, bool mustBeProp);
@@ -64,7 +69,7 @@ qtest_t ParseTestArgs(void);
 fixed_str GetTestName(qtest_t test);
 
 // args_xy.c
-void ParseXYArgs(query * Q);
+void ParseXYArgs(void);
 
 
 #endif

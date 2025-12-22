@@ -136,7 +136,7 @@ static query * PutGraphConfig(GraphConfig conf)
 
   if (conf.nbQueries > 0) {
     if (conf.Qarray == NULL) {
-      if (conf.nbQueries > QSTACK.cur) {
+      if (conf.nbQueries > QSTACK.cur + 1) {
         FatalError(conf.nbQueries == 1 ? GGERR_REQUIRES_GRAPH : GGERR_REQUIRES_MORE_GRAPHS,
           GetCurInstrStr().s, QSTACK.cur, conf.nbQueries);
       }
@@ -172,7 +172,7 @@ static query * PutGraphConfig(GraphConfig conf)
       --QSTACK.grpCur;
       QSTACK.cur -= info.nbQ;
     } else {
-      int nbAvailQ = QSTACK.grpCur < 0 ? QSTACK.cur : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1,
+      int nbAvailQ = QSTACK.grpCur < 0 ? QSTACK.cur + 1 : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1,
         nbTakenQ = min(nbAvailQ, 2);
       QSTACK.cur -= nbTakenQ;
       PutQueriesInQuery(Q, nbTakenQ, QSTACK.stack + QSTACK.cur + 1);
@@ -191,11 +191,10 @@ static query * PutGraphConfig(GraphConfig conf)
   }
   Q->isGroup = conf.isGroup;
 
-  if (conf.pos || conf.xyType != XY_NONE || QSTACK.stack[0]->xy != NULL) {
+  if (default_xy != NULL) {
+    Q->xy = clone_query_xy(default_xy, 0);
+  } else if (conf.pos || conf.xyType != XY_NONE) {
     Q->xy = new_query_xy();
-  }
-  if (QSTACK.stack[0]->xy != NULL) {
-    *Q->xy = *QSTACK.stack[0]->xy;
   }
   if (conf.xyType != XY_NONE) {
     Q->xy->type = conf.xyType;

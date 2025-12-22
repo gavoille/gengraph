@@ -8,11 +8,10 @@ int main(void)
 
 
   Run("random", "20", ".5", "-dup", "-op", "filter-v", "4,9-13,>=17");
+  assert(QSTACK.cur == 1);
 
-  assert(QSTACK.cur == 2);
-
-  query * Q1 = QSTACK.stack[1], // random
-    * Q2 = QSTACK.stack[2]; // -op filter-v
+  query * Q1 = QSTACK.stack[0], // random
+    * Q2 = QSTACK.stack[1]; // -op filter-v
   QueryInit(Q1);
   QueryInit(Q2);
 

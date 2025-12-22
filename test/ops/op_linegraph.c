@@ -9,11 +9,10 @@ int main(void)
 
 
   Run("random", "15", ".3", "-dup", "-op", "line-graph", "-fast");
+  assert(QSTACK.cur == 1);
 
-  assert(QSTACK.cur == 2);
-
-  query * Q1 = QSTACK.stack[1], // random
-    * Q2 = QSTACK.stack[2]; // -op line-graph
+  query * Q1 = QSTACK.stack[0], // random
+    * Q2 = QSTACK.stack[1]; // -op line-graph
   QueryInit(Q1);
   QueryInit(Q2);
 

@@ -5,7 +5,7 @@
 #include <gengraph-formats/format.h>
 
 
-query_stack QSTACK = {};
+query_stack QSTACK = { .cur = -1, .grpCur = -1 };
 
 settings SETT = { .seedBits = 64 };
 
@@ -20,21 +20,13 @@ void InitTest(cstring title)
 
   InitMainSeed(); // initialisation vraiment aléatoire sur 64 bits
 
-  { // on initialise la pile avec un graphe vide, pour l'accès à l'aide (utiliser ce graphe est une erreur)
-    query * Q = new_query();
-    Q->adj = &ring;
-    ALLOC0(Q->param.i, 2);
-    QSTACK.stack[0] = Q; // sentinelle jamais modifiée
-    // QSTACK.cur = 0
-    QSTACK.grpCur = -1;
-  }
-
   printf("Test %s... Seed: %" PRIu64 "\n", title, FORMAT.mainSeed);
 }
 
 
 void DeinitTest(void)
-{ free_query(QSTACK.stack[0]); }
+/* Ne fait plus rien actuellement. */
+{}
 
 
 void ChangeMainSeed(uint64_t seed)

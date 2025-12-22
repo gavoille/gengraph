@@ -29,7 +29,7 @@ query_xy * clone_query_xy(query_xy const * xy, int n)
   NALLOCO(query_xy, xy2, *xy);
   if (xy->pos != NULL) {
     ALLOC(xy2->pos, n);
-    memcpy(xy2->pos, xy->pos, n * sizeof(*xy2->pos));
+    hm_memcpy(xy2->pos, xy->pos, n);
   }
   if (xy->G != NULL) {
     xy2->G = clone_graph(xy->G);

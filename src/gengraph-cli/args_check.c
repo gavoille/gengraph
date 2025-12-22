@@ -29,7 +29,7 @@ static void ParseRoutingArgs(void)
 
   NextArg("schéma");
 
-  if (strcmp(ARGS.cur, "hash") == 0) {
+  if (ARG_EQ("hash")) {
     RS_SCENARIO.hash = index_of_str(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
     if (RS_SCENARIO.hash < 0) {
@@ -40,9 +40,9 @@ static void ParseRoutingArgs(void)
 
   RS_SCENARIO.mode = SC_NONE; // par défaut aucun scénario
   RS_SCENARIO.dist = 1; // par défaut on stocke les distances
-  if (strcmp(ARGS.cur, "scenario") == 0) {
+  if (ARG_EQ("scenario")) {
     NextArg("s");
-    if (strcmp(ARGS.cur, "nomem") == 0) {
+    if (ARG_EQ("nomem")) {
       RS_SCENARIO.dist = 0;
       NextArg("s");
     }
@@ -94,8 +94,10 @@ static void ParseRoutingArgs(void)
 static void PutCheckConfig(CheckConfig conf)
 /* Met en place les données d'une option -check à partir de la configuration conf. */
 {
-  if (conf.nbGraphs > 0 && conf.nbGraphs >= QSTACK.cur) {
-    // si conf.nbGraphs vaut 0, c'est peut-être « -check routing cluster ? » par exemple, qui est toujours valide
+  // on exige conf.nbGraphs + 1 requêtes
+  if (conf.nbGraphs > 0 && conf.nbGraphs > QSTACK.cur) {
+    // on ne traite pas ici le cas conf.nbGraphs=0, pour prendre en charge
+    // l'aide avec par exemple « -check routing cluster ? »
     FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, QSTACK.cur, conf.nbGraphs + 1);
   }
 
@@ -112,7 +114,7 @@ static void PutCheckConfig(CheckConfig conf)
     CHECK.param.i = GetUserInts(CHECK.param.i, &iLen, "s_%d");
   }
 
-  if (conf.nbGraphs >= 1) {
+  if (conf.nbGraphs >= 1) { // pour l'instant, on n'accepte d'absorber qu'un seul graphe…!
     query * Q = QSTACK.stack[QSTACK.cur];
     CHECK.param.G = GenQueryGraph(Q);
     Q->G = NULL;
@@ -131,7 +133,7 @@ void ParseCheckArgs(void)
 {
   NextArg("mode"); // va sur le paramètre juste après -check
 
-  if (strcmp(ARGS.cur, "variant") == 0) {
+  if (ARG_EQ("variant")) {
     NextArg("v", "%d", &CHECK.variant);
     NextArg("mode");
   }
@@ -197,16 +199,7 @@ void ParseCheckArgs(void)
     // on vérifie si une propriété correspond
     int i = GetPropIndex(ARGS.cur, false);
     if (i >= 0) {
-      if (QSTACK.cur > 0) {
-        // même comportement qu'avec -prop
-        query * Q = QSTACK.stack[QSTACK.cur];
-        if (Q->id >= 0) {
-          printf("[%d] ", Q->id);
-        }
-        qprop_t prop = QPROPS[i];
-        printf("%s: %d\n", prop.name, prop.prop(Q));
-      }
-      CHECK.mode = CHECK_NONE;
+      PrintProp(QPROPS[i]);
 
     } else { // aucune correspondance trouvée
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);

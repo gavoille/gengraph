@@ -55,8 +55,7 @@ int main(void)
 
 
   Run("caterpillar", "20", "-fast");
-
-  assert(QSTACK.cur == 1);
+  assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
@@ -69,8 +68,7 @@ int main(void)
 
 
   Run("caterpillar", "30", "-fast");
-
-  assert(QSTACK.cur == 1);
+  assert(QSTACK.cur == 0);
 
   Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);

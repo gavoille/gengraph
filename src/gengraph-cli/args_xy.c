@@ -61,17 +61,17 @@ static void PutXYConfig(query * Q, XYConfig conf)
 }
 
 
-void ParseXYArgs(query * Q)
+void ParseXYArgs(void)
 /*
   Fait un switch sur l'argument de la ligne de commande suivant -xy
   pour choisir la configuration à appliquer. ARGS.argi doit être sur
   "-xy" quand cette fonction est appelée.
 */
 {
-  InitializedIsError(Q, false); // -xy est invalide sur une requête déjà initialisée
-
   NextArg("option"); // va sur le paramètre juste après -xy
   CheckHelp(1);
+
+  query * Q = GetLastQNonInit(false);
 
   /*
     - name = mot-clé de la ligne de commande
@@ -165,8 +165,8 @@ void ParseXYArgs(query * Q)
   XY_CONFIG(convex2, XY_CONVEX2, ())
   XY_CONFIG(unique, , (), { Q->xy->unique = true; })
   else if (ARG_EQ("tree")) {
-    if (QSTACK.cur < 2) {
-      FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, QSTACK.cur, 2);
+    if (QSTACK.cur < 1) {
+      FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, QSTACK.cur + 1, 2);
     }
     graph * G = GenQueryGraph(Q);
     free_query(Q);

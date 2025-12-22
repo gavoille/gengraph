@@ -3,8 +3,6 @@
 #include "../util/func_def.h"
 
 
-DeclareDynArr(couple);
-
 #define VAR_SLOTS 4
 
 
@@ -77,30 +75,16 @@ static couple ForGraphNextEdge(query * Q, int nbVars, FDVarAssign vars[nbVars], 
 }
 
 
-struct optim {
-  FDExpression * exprs;
-  FDVarAssign * vars;
-  bool isStart;
-  int * varsEnds;
-  bool * varsInvertDir;
-};
-
-
-static void FreeForGraph(query * Q, struct optim * optim)
-/* Fait les désallocations en fin de calcul de for-graph. */
-{
-  for (int i = 0; i < Q->param.sLen; ++i) {
-    FreeFDExpression(optim->exprs[i]);
-  }
-  free(optim->exprs);
-  free(optim->vars);
-  free(optim->varsEnds);
-  free(optim->varsInvertDir);
-}
-
-
 int for_graph(query * Q)
 {
+  struct optim {
+    FDExpression * exprs;
+    FDVarAssign * vars;
+    bool isStart;
+    int * varsEnds;
+    bool * varsInvertDir;
+  };
+
   int const nbVars = Q->param.i[0],
     nbGuards = Q->param.sLen - nbVars * VAR_SLOTS - 2;
 
@@ -138,43 +122,12 @@ int for_graph(query * Q)
     couple edge;
     Q->n = 0;
 
-    if (Q->genMode == GENMODE_FAST) {
-      do { // on fait un parcours pour déterminer Q->n
-        edge = ForGraphNextEdge(Q, nbVars, vars, nbGuards, exprs, &isStart, varsEnds, varsInvertDir);
-      } while (edge.i >= 0);
-
-      INIT_OPTIM(.exprs = exprs, .vars = vars, .isStart = true, .varsEnds = varsEnds, .varsInvertDir = varsInvertDir);
-      return 0;
-    }
-
-    DynArr(couple) edges = {};
-    while (true) {
+    do { // on fait un parcours pour déterminer Q->n
       edge = ForGraphNextEdge(Q, nbVars, vars, nbGuards, exprs, &isStart, varsEnds, varsInvertDir);
-      if (edge.i < 0) {
-        break;
-      }
-      dynarr_push(&edges, edge);
-    }
+    } while (edge.i >= 0);
 
-    struct optim optim = { .exprs = exprs, .vars = vars, .varsEnds = varsEnds, .varsInvertDir = varsInvertDir };
-    FreeForGraph(Q, &optim);
-
-    graph * G = Q->G = new_graph(Q->n);
-    G->sym = false;
-    hm_memset(G->d, 0, G->n);
-    for_slice (couple, edge, edges) {
-      ++G->d[edge.i];
-    }
-    for (int i = 0; i < G->n; ++i) {
-      ALLOC(G->L[i], G->d[i]);
-      G->d[i] = 0;
-    }
-    for_slice (couple, edge, edges) {
-      AddArc(G, edge.i, edge.j);
-    }
-    free(edges.data);
-
-    return stored(Q);
+    INIT_OPTIM(.exprs = exprs, .vars = vars, .isStart = true, .varsEnds = varsEnds, .varsInvertDir = varsInvertDir);
+    return 0;
   }
 
   case QUERY_REINIT: {
@@ -183,11 +136,7 @@ int for_graph(query * Q)
   }
 
   case QUERY_ADJ:
-    if (Q->G == NULL) {
-      // le message devrait dire : « l'algorithme requiert que le graphe soit stocké, utiliser -store »
-      // pour le moment où on aura des algorithmes fonctionnant en mode paresseux
-      FatalError(GGERR_INVALID_PARAMETER);
-    }
+    MakeQueryStored(Q);
     return stored(Q);
 
   case QUERY_EDGE: {
@@ -198,13 +147,17 @@ int for_graph(query * Q)
     return 0;
   }
 
-  case QUERY_END:
-    if (Q->genMode == GENMODE_FAST) {
-      FreeForGraph(Q, Q->data);
-      return 0;
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    for (int i = 0; i < Q->param.sLen; ++i) {
+      FreeFDExpression(optim->exprs[i]);
     }
-
-    return stored(Q);
+    free(optim->exprs);
+    free(optim->vars);
+    free(optim->varsEnds);
+    free(optim->varsInvertDir);
+    return 0;
+  }
   }
 
   return 1;

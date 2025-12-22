@@ -10,10 +10,10 @@ int main(int argc, char * argv[])
   EnsureGroupSeps(0, {});
 
   Run("null", "[", "null", "null", "null", "]", "null", "null", "[", "null", "]");
-  EnsureGroupSeps(7, { { GROUP_OPENING, 2 }, { GROUP_CLOSING, 5 }, { GROUP_OPENING, 7 }, { GROUP_CLOSING, 8 } });
+  EnsureGroupSeps(7, { { GROUP_OPENING, 1 }, { GROUP_CLOSING, 4 }, { GROUP_OPENING, 6 }, { GROUP_CLOSING, 7 } });
 
   Run("-ungroup");
-  EnsureGroupSeps(7, { { GROUP_OPENING, 2 }, { GROUP_CLOSING, 5 } });
+  EnsureGroupSeps(7, { { GROUP_OPENING, 1 }, { GROUP_CLOSING, 4 } });
 
   Run("-ungroup");
   EnsureGroupSeps(7, {});
@@ -22,10 +22,10 @@ int main(int argc, char * argv[])
   EnsureGroupSeps(0, {});
 
   Run("[", "null", "[", "null", "null", "]", "null");
-  EnsureGroupSeps(4, { { GROUP_OPENING, 1 }, { GROUP_OPENING, 2 }, { GROUP_CLOSING, 4 } });
+  EnsureGroupSeps(4, { { GROUP_OPENING, 0 }, { GROUP_OPENING, 1 }, { GROUP_CLOSING, 3 } });
 
   Run("-ungroup");
-  EnsureGroupSeps(4, { { GROUP_OPENING, 1 } });
+  EnsureGroupSeps(4, { { GROUP_OPENING, 0 } });
 
   Run("]", "-ungroup");
   EnsureGroupSeps(4, {});

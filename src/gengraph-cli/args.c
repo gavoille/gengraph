@@ -5,6 +5,8 @@
 
 args_data ARGS = {};
 
+query_xy * default_xy = NULL;
+
 
 extern inline void CheckProba(double p);
 
@@ -42,26 +44,18 @@ static void ParseOptionArgs(void)
 {
   if (ParseMiscOptions() || ParseOutputSettingsOptions() || ParseGroupOptions()) {
   } else { // options qui requièrent un graphe sur la pile
-    bool hasGraph = QSTACK.cur >= 1; // sans graphe, on peut quand même afficher l'aide
-    if (ParseQueryOptions(QSTACK.stack[QSTACK.cur]) || ParseAlgoOptions()) {
+    if (ParseQueryOptions() || ParseAlgoOptions()) {
     } else if (ARG_EQ("-xy")) {
-      ParseXYArgs(QSTACK.stack[QSTACK.cur]);
+      ParseXYArgs();
     } else if (ARG_EQ("-check")) {
       ParseCheckArgs();
-      if (hasGraph) {
-        if (CHECK.mode != CHECK_NONE) { // on a CHECK_NONE si on a utilisé -check pour calculer une propriété
-          Check(QSTACK.stack[QSTACK.cur]);
-        }
-        --QSTACK.cur;
+      if (CHECK.mode != CHECK_NONE) { // on a CHECK_NONE si on a utilisé -check pour calculer une propriété
+        Check(GetLastQuery());
       }
+      --QSTACK.cur;
     } else if (ParseStackOptions() || ParseOutputOptions()) {
     } else {
       FatalError(GGERR_UNKNOWN_OPTION, ARGS.cur); // option non reconnue
-    }
-    // on est revenu d’une option, l'aide n'a donc pas été demandée
-    if (!hasGraph && strcmp(ARGS.argv[ARGS.stack[0]], "-discard") != 0) {
-      // l'action a été faite sur le graphe vide sentinelle
-      FatalError(GGERR_REQUIRES_GRAPH, ARGS.argv[ARGS.stack[0]]);
     }
   }
   RemoveGroupsAfterStack();

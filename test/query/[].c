@@ -11,22 +11,22 @@ int main(int argc, char * argv[])
   EnsureGroupSeps(0, {});
 
   Run("null", "[", "null", "null");
-  EnsureGroupSeps(3, { { GROUP_OPENING, 2 } });
+  EnsureGroupSeps(3, { { GROUP_OPENING, 1 } });
 
   Run("null", "]");
-  EnsureGroupSeps(4, { { GROUP_OPENING, 2 }, { GROUP_CLOSING, 5 } });
+  EnsureGroupSeps(4, { { GROUP_OPENING, 1 }, { GROUP_CLOSING, 4 } });
 
   Run("[", "null", "null", "]");
   EnsureGroupSeps(6, {
-      { GROUP_OPENING, 2 }, { GROUP_CLOSING, 5 },
-      { GROUP_OPENING, 5 }, { GROUP_CLOSING, 7 },
+      { GROUP_OPENING, 1 }, { GROUP_CLOSING, 4 },
+      { GROUP_OPENING, 4 }, { GROUP_CLOSING, 6 },
     });
 
   Run("-dup");
   EnsureGroupSeps(8, {
-      { GROUP_OPENING, 2 }, { GROUP_CLOSING, 5 },
-      { GROUP_OPENING, 5 }, { GROUP_CLOSING, 7 },
-      { GROUP_OPENING, 7 }, { GROUP_CLOSING, 9 },
+      { GROUP_OPENING, 1 }, { GROUP_CLOSING, 4 },
+      { GROUP_OPENING, 4 }, { GROUP_CLOSING, 6 },
+      { GROUP_OPENING, 6 }, { GROUP_CLOSING, 8 },
     });
 
   Run("-discard", "-discard", "-discard");
@@ -34,41 +34,41 @@ int main(int argc, char * argv[])
 
   Run("random", "10", ".5", "random", "15", ".4", "[before", "2", "random", "20", ".3", "]", "-dup");
   EnsureGroupSeps(7, {
-      { GROUP_OPENING, 2 }, { GROUP_CLOSING, 5 },
-      { GROUP_OPENING, 5 }, { GROUP_CLOSING, 8 },
+      { GROUP_OPENING, 1 }, { GROUP_CLOSING, 4 },
+      { GROUP_OPENING, 4 }, { GROUP_CLOSING, 7 },
     });
 
   fixed_str filename = ChangeFilename(argv[0], "group-{}.txt");
   Run("-output", filename.s);
-  EnsureGroupSeps(4, { { GROUP_OPENING, 2 }, { GROUP_CLOSING, 5 } });
+  EnsureGroupSeps(4, { { GROUP_OPENING, 1 }, { GROUP_CLOSING, 4 } });
 
   Run("load+", filename.s);
   EnsureGroupSeps(7, {
-      { GROUP_OPENING, 2 }, { GROUP_CLOSING, 5 },
-      { GROUP_OPENING, 5 }, { GROUP_CLOSING, 8 },
+      { GROUP_OPENING, 1 }, { GROUP_CLOSING, 4 },
+      { GROUP_OPENING, 4 }, { GROUP_CLOSING, 7 },
     });
 
   Run("[open");
-  EnsureGroupSeps(7, { { GROUP_OPENING, 2 }, { GROUP_CLOSING, 5 }, { GROUP_OPENING, 5 } });
+  EnsureGroupSeps(7, { { GROUP_OPENING, 1 }, { GROUP_CLOSING, 4 }, { GROUP_OPENING, 4 } });
 
+  assert(IsSameGraph(QSTACK.stack[1], QSTACK.stack[4]));
   assert(IsSameGraph(QSTACK.stack[2], QSTACK.stack[5]));
   assert(IsSameGraph(QSTACK.stack[3], QSTACK.stack[6]));
-  assert(IsSameGraph(QSTACK.stack[4], QSTACK.stack[7]));
 
   Run("]", "-discard", "-discard");
   EnsureGroupSeps(1, {});
 
   Run("-discard", "[", "[", "empty", "1", "empty", "2");
-  EnsureGroupSeps(2, { { GROUP_OPENING, 1 }, { GROUP_OPENING, 1 } });
+  EnsureGroupSeps(2, { { GROUP_OPENING, 0 }, { GROUP_OPENING, 0 } });
 
   Run("]");
-  EnsureGroupSeps(2, { { GROUP_OPENING, 1 }, { GROUP_OPENING, 1 }, { GROUP_CLOSING, 3 } });
+  EnsureGroupSeps(2, { { GROUP_OPENING, 0 }, { GROUP_OPENING, 0 }, { GROUP_CLOSING, 2 } });
 
   Run("-op", "union-d");
-  EnsureGroupSeps(1, { { GROUP_OPENING, 1 } });
+  EnsureGroupSeps(1, { { GROUP_OPENING, 0 } });
 
   Run("empty", "3", "empty", "4", "[before", "1");
-  EnsureGroupSeps(3, { { GROUP_OPENING, 1 }, { GROUP_OPENING, 3 } });
+  EnsureGroupSeps(3, { { GROUP_OPENING, 0 }, { GROUP_OPENING, 2 } });
 
   Run("empty", "5", "empty", "6", "]", "-op", "union-d", "]", "-op", "union-d");
   EnsureGroupSeps(1, {});

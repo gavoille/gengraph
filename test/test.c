@@ -54,7 +54,7 @@ void RawEnsureGroupSeps(int nbQueries, int nbSeps, group_separator const seps[nb
   EnsureGroupSeps.
 */
 {
-  assert(QSTACK.cur == nbQueries);
+  assert(QSTACK.cur + 1 == nbQueries);
   assert(QSTACK.grpCur + 1 == nbSeps);
   for (int i = 0; i < nbSeps; ++i) {
     assert(QSTACK.groupSeps[i].type == seps[i].type);

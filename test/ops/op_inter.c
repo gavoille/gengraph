@@ -4,10 +4,10 @@
 
 void Ensure2QueriesAreSame(void)
 {
-  assert(QSTACK.cur == 2);
+  assert(QSTACK.cur == 1);
 
-  query * Q1 = QSTACK.stack[1],
-    * Q2 = QSTACK.stack[2];
+  query * Q1 = QSTACK.stack[0],
+    * Q2 = QSTACK.stack[1];
 
   assert(IsSameGraph(Q1, Q2));
 

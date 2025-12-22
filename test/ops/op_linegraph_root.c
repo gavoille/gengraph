@@ -46,12 +46,11 @@ int main(void)
   for (int i = 0; i < array_len(nbTests); ++i) {
     for (int j = 0; j < nbTests[i]; ++j) {
       Run("random", randomArgs[i][0], randomArgs[i][1], "-dup", "-op", "line-graph", "-dup", "-op", "line-graph-root");
+      assert(QSTACK.cur == 2);
 
-      assert(QSTACK.cur == 3);
-
-      query * Q1 = QSTACK.stack[1], // random
-        * Q2 = QSTACK.stack[2], // -op line-graph
-        * Q3 = QSTACK.stack[3]; // -op line-graph-root
+      query * Q1 = QSTACK.stack[0], // random
+        * Q2 = QSTACK.stack[1], // -op line-graph
+        * Q3 = QSTACK.stack[2]; // -op line-graph-root
 
       QueryInit(Q1);
       QueryInit(Q2);

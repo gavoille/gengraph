@@ -9,11 +9,10 @@ int main(void)
 
 
   Run("random", "20", ".5", "-dup", "-op", "filter-deg", "<9,>11");
+  assert(QSTACK.cur == 1);
 
-  assert(QSTACK.cur == 2);
-
-  query * Q1 = QSTACK.stack[1], // random
-    * Q2 = QSTACK.stack[2]; // -op filter-v
+  query * Q1 = QSTACK.stack[0], // random
+    * Q2 = QSTACK.stack[1]; // -op filter-v
   graph * G1 = GenQueryGraph(Q1),
     * G2 = GenQueryGraph(Q2);
 

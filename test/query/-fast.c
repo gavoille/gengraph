@@ -50,6 +50,8 @@ int main(int argc, char * argv[])
     { { "random", "15", ".3", "-op", "line-graph" } },
     { { "cycle", "4", "-dup", "-op", "subst-v", "0" } },
     { { "star", "5", "cycle", "6", "-op", "subst-e", "0", "3" } },
+    { { "random-permutation", "20" } },
+    { { "for-graph", "i", "0", "10", "1", "j", "i+1", "10", "2", ".", "i * j <> 12", ".", "i", "j" } },
     { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "union" } },
     { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "union-d" } },
     { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "diff" } },
@@ -68,7 +70,7 @@ int main(int argc, char * argv[])
     ARGS.argc = 3 + k + array_len(moreArgs);
     ARGS.argv = argv;
     ParseArgs(1, ARGS.argc);
-    assert(QSTACK.cur == 0);
+    assert(QSTACK.cur == -1);
 
     char const * moreArgsFast[] = { "-op", "simplify", "-op", "noloop", dirStr, "-fast",
       "-output", outputFilenameFast.s };
@@ -77,7 +79,7 @@ int main(int argc, char * argv[])
     ARGS.argc = 3 + k + array_len(moreArgsFast);
     ARGS.argv = argv;
     ParseArgs(1, ARGS.argc);
-    assert(QSTACK.cur == 0);
+    assert(QSTACK.cur == -1);
 
     EnsureFilesAreIdentical(outputFilename.s, outputFilenameFast.s);
   }

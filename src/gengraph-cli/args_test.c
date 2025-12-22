@@ -29,9 +29,9 @@ enum {
   PARAMS_QUERY, // une requête de graphe
 };
 
-// Configuration de base à appliquer pour un test (similaire à GraphConfig dans args_graphs.c)
+// Configuration générique à appliquer pour un test
 typedef struct {
-  fqtest_t * test;
+  fqtest_t * test; // fonction du test
   int paramsType; // valeur de l'énumération ci-dessus
   int intVal; // valeur de PARAMS_INT, ou nombre de tests à prendre avec PARAMS_TESTS
   cstring sel; // sélecteur de PARAMS_INTSEL_CONST
@@ -141,14 +141,11 @@ static qtest_t new_test(TestConfig conf)
     break;
 
   case PARAMS_GRAPH: {
-    if (QSTACK.cur < 1) {
-      FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
-    }
     struct test_data {
       graph * G; // le graphe absorbé par le test
       bool has; // si la variante has-* est utilisée plutôt que is-*
     };
-    query * Q = QSTACK.stack[QSTACK.cur];
+    query * Q = GetLastQuery();
     graph * G = GenQueryGraph(Q);
     NALLOCO(struct test_data, data, { G, conf.has });
     free_query(Q);
@@ -157,10 +154,7 @@ static qtest_t new_test(TestConfig conf)
   } break;
 
   case PARAMS_QUERY:
-    if (QSTACK.cur < 1) {
-      FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
-    }
-    AssignData(&test, QSTACK.stack[QSTACK.cur], &free_query_void);
+    AssignData(&test, GetLastQuery(), &free_query_void);
     --QSTACK.cur;
     break;
   }
@@ -198,6 +192,12 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
   #define NEW_PROP_TEST(propName, ...) \
     new_prop_test(propName, (TestConfig){ &qtest_prop, __VA_ARGS__ })
 
+  /*
+    - name = mot-clé de la ligne de commande
+    - type = le nom de la fonction de test, sans le préfixe « qtest_ »
+    - confFields = autres champs de la structure TestConfig
+    - ... = instructions supplémentaires
+  */
   #define TEST_CONFIG(name, fct, confFields, ...) \
     if (ARG_EQ(name)) { \
       qtest_t test = NEW_TEST(fct, va_args(confFields)); \
@@ -224,10 +224,7 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
   TEST_CONFIG("init", init, ())
   TEST_CONFIG("store", store, ())
   TEST_CONFIG("same-id", same_id, (), {
-      if (QSTACK.cur < 1) {
-        FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
-      }
-      query * Q = QSTACK.stack[QSTACK.cur];
+      query * Q = GetLastQuery();
       NALLOCO(int, data, Q->id);
       free_query(Q);
       --QSTACK.cur;

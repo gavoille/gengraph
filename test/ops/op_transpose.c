@@ -10,10 +10,10 @@ int main(void)
 
   Run("random", "40", ".25", "-directed", "-dup", "-op", "transpose", "-op", "transpose", "-fast");
 
-  assert(QSTACK.cur == 2);
+  assert(QSTACK.cur == 1);
 
-  query * Q1 = QSTACK.stack[1], // random
-    * Q2 = QSTACK.stack[2]; // -op transpose
+  query * Q1 = QSTACK.stack[0], // random
+    * Q2 = QSTACK.stack[1]; // -op transpose
 
   assert(IsSameGraph(Q1, Q2));
 

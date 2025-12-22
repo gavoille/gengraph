@@ -11,10 +11,10 @@ int main(void)
 
   Run("random", "10", ".5", "-dup", "-op", "del-e", ".5");
 
-  assert(QSTACK.cur == 2);
+  assert(QSTACK.cur == 1);
 
-  query * Q1 = QSTACK.stack[1],
-    * Q2 = QSTACK.stack[2];
+  query * Q1 = QSTACK.stack[0],
+    * Q2 = QSTACK.stack[1];
   QueryInit(Q1); // random
   QueryInit(Q2); // -op del-e
 
@@ -35,7 +35,7 @@ int main(void)
   PopLastQuery(Q1, NULL);
 
 
-  double prop = (double)RAND() / UINT32_MAX;
+  double prop = RAND01();
   char propStr[32];
   sprintf(propStr, "-%lf", prop);
   Run("clique", "15", "-op", "del-e", propStr);

@@ -80,7 +80,7 @@ bool ParseOutputSettingsOptions(void)
     NextArg("option");
     CheckHelp(1);
     bool enable = true;
-    if (strcmp(ARGS.cur, "no") == 0) {
+    if (ARG_EQ("no")) {
       enable = false;
       NextArg("option");
       CheckHelp(1);
@@ -197,16 +197,18 @@ bool ParseOutputOptions(void)
       QSTACK.cur = firstQ - 1;
       QSTACK.grpCur -= 2;
     } else {
-      Output(filename, QSTACK.stack[QSTACK.cur], true);
+      Output(filename, GetLastQuery(), true);
       --QSTACK.cur;
     }
 
   } else if (ARG_IN("-visu", "-visu-as")) {
     cstring filename = ARGS.caseI == 0 ? getenv("GENGRAPH_VISU") : NextArg("fichier");
-    if (filename == NULL) filename = "gg-visu.pdf";
+    if (filename == NULL) {
+      filename = "gg-visu.pdf";
+    }
     int oldFormat = FORMAT.format;
     FORMAT.format = GG_F_AUTO;
-    Output(filename, QSTACK.stack[QSTACK.cur], true);
+    Output(filename, GetLastQuery(), true);
     --QSTACK.cur;
     VisuFile(filename);
     FORMAT.format = oldFormat;

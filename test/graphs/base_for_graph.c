@@ -8,7 +8,7 @@ int main(void)
 
 
   Run("for-graph", "i", "0", "40", "3", "j", "i+7", "40", "7", ".", ".", "i", "j", "-fast");
-  assert(QSTACK.cur == 1);
+  assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
@@ -29,7 +29,7 @@ int main(void)
 
 
   Run("for-graph", "k", "0", "8", "1", ".", "k <> 3", "k % 3 < 2", ".", "k", "k + 1", "-directed", "-fast");
-  assert(QSTACK.cur == 1);
+  assert(QSTACK.cur == 0);
 
   Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);

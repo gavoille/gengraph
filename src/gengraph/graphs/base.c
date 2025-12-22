@@ -1191,9 +1191,12 @@ int random_permutation(query * Q)
     Q->n = Q->param.i[0];
     NALLOCZ(int, vAssoc, Q->n, _i);
     PermuteR(&Q->rng, vAssoc, Q->n);
-    NALLOC(int, vAssocInv, Q->n);
-    for (int i = 0; i < Q->n; ++i) {
-      vAssocInv[vAssoc[i]] = i;
+    int * vAssocInv = NULL;
+    if (!Q->directed) {
+      ALLOC(vAssocInv, Q->n);
+      for (int i = 0; i < Q->n; ++i) {
+        vAssocInv[vAssoc[i]] = i;
+      }
     }
     INIT_OPTIM(.vAssoc = vAssoc, .vAssocInv = vAssocInv);
     return 0;

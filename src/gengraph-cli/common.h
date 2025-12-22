@@ -16,6 +16,12 @@
 
 typedef struct query query;
 
+/*
+  Notons que dans la pile des séparateurs de groupes, une fermeture a
+  toujours l'ouverture correspondante juste avant elle. Cependant, il
+  peut y avoir des ouvertures sans fermeture. Voir aussi
+  GetCurrentGroupInfo().
+*/
 enum {
   GROUP_OPENING, // ouverture de groupe
   GROUP_CLOSING, // fermeture de groupe
@@ -35,11 +41,6 @@ typedef struct {
 } query_stack;
 
 extern query_stack QSTACK;
-
-// Déclare firstQ et nbQ, donnant les bornes du groupe actuellement ouvert
-#define TOP_GROUP_BOUNDS(firstQ, nbQ) \
-  int const firstQ = QSTACK.groups[QSTACK.grpCur].startPos, \
-    nbQ = QSTACK.cur - firstQ + 1
 
 
 // Réglages indépendants d'une requête spécifique

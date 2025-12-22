@@ -12,11 +12,11 @@ int main(void)
   sprintf(nStr, "%d", n);
   Run("[", "random", nStr, ".5", "random-permutation", nStr, "]", "-dup", "-op", "permute");
 
-  assert(QSTACK.cur == 3);
+  assert(QSTACK.cur == 2);
 
-  query * Q1 = QSTACK.stack[1], // random
-    * Q2 = QSTACK.stack[2], // random-permutation
-    * Q3 = QSTACK.stack[3]; // -op permute
+  query * Q1 = QSTACK.stack[0], // random
+    * Q2 = QSTACK.stack[1], // random-permutation
+    * Q3 = QSTACK.stack[2]; // -op permute
   QueryInit(Q1);
   QueryInit(Q2);
   QueryInit(Q3);

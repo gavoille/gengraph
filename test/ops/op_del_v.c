@@ -8,8 +8,7 @@ int main(void)
 
 
   Run("mesh", "4", "5", "-op", "del-v", ".5");
-
-  assert(QSTACK.cur == 1);
+  assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
@@ -20,8 +19,7 @@ int main(void)
 
 
   Run("mesh", "4", "5", "-op", "del-v", "-4");
-
-  assert(QSTACK.cur == 1);
+  assert(QSTACK.cur == 0);
 
   Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);

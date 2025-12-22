@@ -6,7 +6,7 @@
 
 
 static int qprop_stack(query * Q)
-{ return QSTACK.cur; }
+{ return QSTACK.cur + 1; }
 
 
 static int qprop_id(query * Q)

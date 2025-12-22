@@ -43,8 +43,7 @@ int main(void)
   sprintf(nStr, "%d", n);
 
   Run("mikado", nStr, "-fast");
-
-  assert(QSTACK.cur == 1);
+  assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
@@ -61,8 +60,7 @@ int main(void)
   sprintf(nStr, "-%d", n);
 
   Run("mikado", nStr, "-fast");
-
-  assert(QSTACK.cur == 1);
+  assert(QSTACK.cur == 0);
 
   Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);

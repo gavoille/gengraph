@@ -10,10 +10,10 @@ int main(void)
   Run("star", "4", "cycle", "6", "-op", "subst-e", "0", "3", "-fast");
   Run("[", "{", "cycle", "6", "}times", "4", "]", "-op", "union-s", "0", "0", "0", "0", ".", "-fast");
 
-  assert(QSTACK.cur == 2);
+  assert(QSTACK.cur == 1);
 
-  query * Q1 = QSTACK.stack[1], // -op subst-e
-    * Q2 = QSTACK.stack[2]; // -op union-s
+  query * Q1 = QSTACK.stack[0], // -op subst-e
+    * Q2 = QSTACK.stack[1]; // -op union-s
 
   EnsureIsomorphic(Q1, Q2);
 

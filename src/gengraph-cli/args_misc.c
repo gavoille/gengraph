@@ -6,6 +6,42 @@
 #include <clih/clih.h>
 
 
+query * GetLastQuery(void)
+/*
+  Renvoie la requête au sommet de la pile, en vérifiant qu'il y en a
+  une.
+*/
+{
+  if (QSTACK.cur < 0) {
+    FatalError(GGERR_REQUIRES_GRAPH, GetCurInstrStr().s);
+  }
+  return QSTACK.stack[QSTACK.cur];
+}
+
+static void InitializedIsError(query * Q, bool onlyMultiRefs)
+/*
+  Vérifie que la requête Q n'est pas initialisée. Les requêtes
+  initialisées sont ainsi verrouillées, car sinon leur génération
+  risquerait tout bonnement de faire planter le programme. Parfois, le
+  problème est seulement que l'effet de l'option se répercuterait sur
+  les différentes références de la requête, auquel cas onlyMultiRefs
+  doit être mis à vrai.
+*/
+{
+  if (Q->initialized && (!onlyMultiRefs || Q->refs > 1)) {
+    FatalError(GGERR_INVALID_ON_INITIALIZED, GetCurInstrStr().s, Q->gType, Q->gName);
+  }
+}
+
+query * GetLastQNonInit(bool onlyMultiRefs)
+/* Appelle GetLastQuery() puis InitializedIsError(onlyMultiRefs). */
+{
+  query * Q = GetLastQuery();
+  InitializedIsError(Q, onlyMultiRefs);
+  return Q;
+}
+
+
 static void ParseArgs_Callback(int begin, int end, void * data)
 { ParseArgs(begin, end); }
 
@@ -30,7 +66,7 @@ bool ParseControlFlowOptions(int firstBlockOpen,
       FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
     }
     qtest_t test = ParseTestArgs();
-    if (QSTACK.cur > 0 && test.test(QSTACK.stack[QSTACK.cur], test.data)) {
+    if (QSTACK.cur >= 0 && test.test(QSTACK.stack[QSTACK.cur], test.data)) {
       ARGS.argi = ARGS.blockOpen[ARGS.nbBlockOpen - 1];
     } else {
       --ARGS.nbBlockOpen;
@@ -92,7 +128,7 @@ bool ParseMiscOptions(void)
     scanf("%*1[\n]");
   } else if (ARG_EQ("-print-seeds")) {
     printf("Main seed: %" PRIu64 "\n", FORMAT.mainSeed);
-    if (QSTACK.cur > 0) {
+    if (QSTACK.cur >= 0) {
       printf("Query seeds: ");
       PrintSeeds(QSTACK.stack[QSTACK.cur], stdout);
       printf("\n");
@@ -113,14 +149,11 @@ bool ParseMiscOptions(void)
     NextArg("s", "%" SCNu64, &FORMAT.mainSeed);
     pcg32_srandom(0, FORMAT.mainSeed); // arguments : position dans la séquence aléatoire, numéro de séquence
   } else if (ARG_EQ("-xy-as-default")) {
-    if (QSTACK.stack[QSTACK.cur]->xy == NULL) {
-      free(QSTACK.stack[0]->xy), QSTACK.stack[0]->xy = NULL;
-    } else {
-      if (QSTACK.stack[0]->xy == NULL) {
-        ALLOC(QSTACK.stack[0]->xy, 1);
-      }
-      *QSTACK.stack[0]->xy = *QSTACK.stack[QSTACK.cur]->xy;
-      QSTACK.stack[0]->xy->pos = NULL;
+    query * Q = GetLastQNonInit(false);
+    free_query_xy(default_xy);
+    default_xy = NULL;
+    if (Q->xy != NULL) {
+      default_xy = clone_query_xy(Q->xy,0);
     }
 
   } else {
@@ -131,19 +164,23 @@ bool ParseMiscOptions(void)
 }
 
 
+void PrintProp(qprop_t prop)
+{
+  query * Q = GetLastQuery();
+  if (Q->id >= 0) {
+    printf("[%d] ", Q->id);
+  }
+  printf("%s: %d\n", prop.name, prop.prop(Q));
+}
+
 bool ParseAlgoOptions(void)
 /* Options qui exécutent un algorithme. */
 {
   if (ARG_EQ("-prop")) {
-    qprop_t prop = QPROPS[GetPropIndex(NextArg("propriété"), true)];
-    query * Q = QSTACK.stack[QSTACK.cur];
-    if (Q->id >= 0) {
-      printf("[%d] ", Q->id);
-    }
-    printf("%s: %d\n", prop.name, prop.prop(Q));
+    PrintProp(QPROPS[GetPropIndex(NextArg("propriété"), true)]);
   } else if (ARG_EQ("-test")) {
     qtest_t test = ParseTestArgs();
-    query * Q = QSTACK.stack[QSTACK.cur];
+    query * Q = GetLastQuery();
     if (Q->id >= 0) {
       printf("[%d] ", Q->id);
     }
@@ -156,23 +193,7 @@ bool ParseAlgoOptions(void)
 }
 
 
-void InitializedIsError(query * Q, bool onlyMultiRefs)
-/*
-  Certaines options ne doivent pas pouvoir être appliquées sur une
-  requête déjà initialisée, car sa génération risquerait alors tout
-  bonnement de faire planter le programme.
-
-  Parfois, le problème est seulement que l'effet de l'option se
-  répercuterait sur les différentes références de la requête, auquel cas
-  onlyMultiRefs doit être mis à vrai.
-*/
-{
-  if (Q->initialized && (!onlyMultiRefs || Q->refs > 1)) {
-    FatalError(GGERR_INVALID_ON_INITIALIZED, ARGS.argv[ARGS.stack[0]], Q->gType, Q->gName);
-  }
-}
-
-bool ParseQueryOptions(query * Q)
+bool ParseQueryOptions(void)
 /*
   Options qui modifient la requête au sommet de la pile, sans la
   consommer.
@@ -180,38 +201,38 @@ bool ParseQueryOptions(query * Q)
 {
   // Génération
   if (ARG_EQ("-fast")) {
-    InitializedIsError(Q, false);
+    query * Q = GetLastQNonInit(false);
     Q->genMode = GENMODE_FAST;
   } else if (ARG_EQ("-seed")) {
-    InitializedIsError(Q, false);
+    query * Q = GetLastQNonInit(false);
     NextArg("s", "%" SCNu64, &Q->seed);
     pcg32_srandom_r(&Q->rng, 0, Q->seed);
     InitQuerySubSeeds(Q);
 
   // Paramétrage de requête
   } else if (ARG_EQ("-id")) {
-    InitializedIsError(Q, true);
+    query * Q = GetLastQNonInit(true);
     NextArg("id", "%d", &Q->id);
     if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
   } else if (ARG_EQ("-variant")) {
-    InitializedIsError(Q, false);
+    query * Q = GetLastQNonInit(false);
     NextArg("v", "%d", &Q->variant);
   } else if (ARG_EQ("-directed")) {
-    InitializedIsError(Q, false);
+    query * Q = GetLastQNonInit(false);
     Q->directed = Q->loop = true;
   } else if (ARG_EQ("-undirected")) {
-    InitializedIsError(Q, false);
+    query * Q = GetLastQNonInit(false);
     Q->directed = Q->loop = false;
   } else if (ARG_EQ("-loop")) {
-    InitializedIsError(Q, false);
+    query * Q = GetLastQNonInit(false);
     Q->loop = true;
   } else if (ARG_EQ("-noloop")) {
-    InitializedIsError(Q, false);
+    query * Q = GetLastQNonInit(false);
     Q->loop = false;
 
   // Paramétrage géométrique
   } else if (ARG_EQ("-norm")) {
-    InitializedIsError(Q, false);
+    query * Q = GetLastQNonInit(false);
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
     }
@@ -233,9 +254,9 @@ bool ParseQueryOptions(query * Q)
 
   // Changement d'état
   } else if (ARG_EQ("-init")) {
-    QueryInit(Q);
+    QueryInit(GetLastQuery());
   } else if (ARG_EQ("-store")) {
-    MakeQueryStored(Q);
+    MakeQueryStored(GetLastQuery());
     
   } else {
     return false; // aucune option correspondante
@@ -287,7 +308,7 @@ bool ParseStackOptions(void)
   if (ARG_EQ("-discard")) {
     if (HasClosedGroupAtEnd()) {
       FreeLastGroup();
-    } else if (QSTACK.cur > 0) {
+    } else if (QSTACK.cur >= 0) {
       free_query(QSTACK.stack[QSTACK.cur]);
       --QSTACK.cur;
     }
@@ -307,8 +328,9 @@ bool ParseStackOptions(void)
     } else {
       // on duplique la dernière requête
       EnsureSpaceInQStack(1);
+      query * Q = GetLastQuery();
       ++QSTACK.cur;
-      QSTACK.stack[QSTACK.cur] = clone_query(QSTACK.stack[QSTACK.cur - 1]);
+      QSTACK.stack[QSTACK.cur] = clone_query(Q);
       QSTACK.stack[QSTACK.cur]->id = -1;
     }
 
@@ -324,7 +346,7 @@ static int ExtractAll(qtest_t test, bool invertTest)
 /*
   Place au sommet de la pile les graphes pour lequel le test actuel est
   vrai (ou faux si invertTest est vrai). Seul le groupe actuel est
-  parcouru (voir GetCurrentGroupInfo). Les séparateurs de groupe sont
+  parcouru (voir GetCurrentGroupInfo). Les séparateurs de groupes sont
   décalés du nombre de graphes retirés avant eux. L'indice du premier
   graphe extrait est retourné.
 */
@@ -365,7 +387,7 @@ bool ParseGroupOptions(void)
     }
     AddGroupSeparator(GROUP_CLOSING);
   } else if (ARG_EQ("[before")) {
-    int const nbQ = QSTACK.grpCur < 0 ? QSTACK.cur : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1;
+    int const nbQ = QSTACK.grpCur < 0 ? QSTACK.cur + 1 : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1;
     int n;
     NextArg("n", "%d", &n);
     if (nbQ < n) {
