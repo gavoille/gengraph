@@ -2984,7 +2984,20 @@ OPTIONS
 ....  ``-print-seeds``
 
          Affiche la graine du générateur d'aléatoire principal, ainsi
-         que celle de la requête au sommet de la pile s'il y en a une.
+         que celle de la requête au sommet de la pile (et de ses
+         sous-requêtes si c'est une opération) s'il y en a une.
+
+....  ``-print-stack[-tree]``
+
+         Affiche la liste des requêtes et des séparateurs de groupes
+         présents sur la pile. Les noms des graphes et des opérations (y
+         compris ceux des sous-requêtes) sont affichés.
+
+         - Avec ``-print-stack``, toute la pile est affichée sur une
+           seule ligne.
+         - Avec ``-print-stack-tree``, il n'y a qu'une requête ou un
+           séparateur de groupe par ligne. Les graines des requêtes sont
+           également affichées.
 
 
 GRAPHES

@@ -31,9 +31,9 @@ struct vsize_deg_info GetInfoForDegVSize(int n, int *d)
 }
 
 
-static bool PrintSeedsAux(query * Q, FILE * file, int code)
+static bool PrintGraphNameAux(query * Q, FILE * file, int code, bool seed)
 /*
-  Fonction récursive auxiliaire de la fonction PrintSeeds() ci-dessous.
+  Fonction récursive auxiliaire de la fonction PrintGraphName() ci-dessous.
 
   - code == 1 : parenthèse requise devant.
   - code == 2 : virgule requise devant.
@@ -44,13 +44,19 @@ static bool PrintSeedsAux(query * Q, FILE * file, int code)
 {
   bool hasChild = false;
   if (!Q->inheritedSeed) {
-    if (code == 1) fprintf(file, "(");
-    else if (code == 2) fprintf(file, ", ");
-    fprintf(file, "%s%s:%" PRIu64, Q->gType, Q->gName, Q->seed);
+    if (code == 1) {
+      fprintf(file, "(");
+    } else if (code == 2) {
+      fprintf(file, ", ");
+    }
+    fprintf(file, "%s%s", Q->gType, Q->gName);
+    if (seed) {
+      fprintf(file, ":%" PRIu64, Q->seed);
+    }
   }
   int subCode = 1;
   for (size_t i = 0; i < Q->param.QLen; ++i) {
-    if (PrintSeedsAux(Q->param.Q[i], file, subCode)) {
+    if (PrintGraphNameAux(Q->param.Q[i], file, subCode, seed)) {
       hasChild = true;
       subCode = 2;
     }
@@ -61,12 +67,13 @@ static bool PrintSeedsAux(query * Q, FILE * file, int code)
   return !Q->inheritedSeed || hasChild;
 }
 
-void PrintSeeds(query * Q, FILE * file)
+void PrintGraphName(query * Q, FILE * file, bool seed)
 /*
-  Affiche récursivement les graines de Q et de ses sous-requêtes, en
-  affichant les noms. Les graines héritées sont sautées.
+  Affiche récursivement les noms de Q et de ses sous-requêtes, en
+  affichant les graines si seed est vrai. Les sous-requêtes dont les
+  graines sont héritées sont sautées.
 */
-{ PrintSeedsAux(Q, file, 0); }
+{ PrintGraphNameAux(Q, file, 0, seed); }
 
 
 void Header(FILE * file, query * Q, cstring prefix, int d[Q->n])
@@ -90,7 +97,7 @@ void Header(FILE * file, query * Q, cstring prefix, int d[Q->n])
   fprintf(file, "%s %s\n", prefix, GetInvocationCmd().s);
   fprintf(file, "%s main seed: %" PRIu64 "\n", prefix, FORMAT.mainSeed);
   fprintf(file, "%s query seeds: ", prefix);
-  PrintSeeds(Q, file);
+  PrintGraphName(Q, file, true);
   fprintf(file, "\n");
 
   // affichage de n, du nombre d'arêtes, de maxdeg et de mindeg

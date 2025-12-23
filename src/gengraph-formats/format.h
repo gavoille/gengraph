@@ -81,7 +81,7 @@ enum {
 };
 
 
-void PrintSeeds(query * Q, FILE * file);
+void PrintGraphName(query * Q, FILE * file, bool seed);
 void Header(FILE * file, query * Q, cstring prefix, int d[Q->n]);
 
 void Output(cstring filename, query * Q, bool freeQ);

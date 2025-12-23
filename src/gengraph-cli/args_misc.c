@@ -42,6 +42,51 @@ query * GetLastQNonInit(bool onlyMultiRefs)
 }
 
 
+static void PrintStack(bool tree)
+/*
+  Sortie de l'option -print-stack[-tree] : affiche la pile, c'est-à-dire
+  les requêtes avec leurs graines et requêtes absorbées ainsi que les
+  séparateurs de groupes.
+*/
+{
+  if (QSTACK.cur < 0 && QSTACK.grpCur < 0) {
+    printf("The stack is empty.\n");
+  } else if (ARGS.caseI == 0) {
+    int grp = 0;
+    char const * prefix = "";
+    for (int q = 0; q <= QSTACK.cur + 1; ++q) {
+      while (QSTACK.groupSeps[grp].pos == q) {
+        printf("%s%s", prefix, QSTACK.groupSeps[grp].type == GROUP_OPENING ? "[" : "]");
+        prefix = " ";
+        ++grp;
+      }
+      if (q <= QSTACK.cur) {
+        printf("%s", prefix);
+        PrintGraphName(QSTACK.stack[q], stdout, false);
+        prefix = " ";
+      }
+    }
+    printf("\n");
+  } else {
+    int grp = 0, level = 0;
+    for (int q = 0; q <= QSTACK.cur + 1; ++q) {
+      while (QSTACK.groupSeps[grp].pos == q) {
+        bool opening = QSTACK.groupSeps[grp].type == GROUP_OPENING;
+        level += opening ? 0 : -1;
+        printf("%*s%s\n", level * 2, "", opening ? "[" : "]");
+        level += opening ? 1 : 0;
+        ++grp;
+      }
+      if (q <= QSTACK.cur) {
+        printf("%*s", level * 2, "");
+        PrintGraphName(QSTACK.stack[q], stdout, true);
+        printf("\n");
+      }
+    }
+  }
+}
+
+
 static void ParseArgs_Callback(int begin, int end, void * data)
 { ParseArgs(begin, end); }
 
@@ -130,9 +175,11 @@ bool ParseMiscOptions(void)
     printf("Main seed: %" PRIu64 "\n", FORMAT.mainSeed);
     if (QSTACK.cur >= 0) {
       printf("Query seeds: ");
-      PrintSeeds(QSTACK.stack[QSTACK.cur], stdout);
+      PrintGraphName(QSTACK.stack[QSTACK.cur], stdout, true);
       printf("\n");
     }
+  } else if (ARG_IN("-print-stack", "-print-stack-tree")) {
+    PrintStack(ARGS.caseI >= 1);
 
   // Réglages pour les prochaines requêtes
   } else if (ARG_EQ("-seed-bits")) {

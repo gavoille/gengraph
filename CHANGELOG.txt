@@ -801,14 +801,16 @@ HISTORIQUE
       - Le calcul des degrés et le stockage du graphe (lorsqu'ils sont
         requis) sont maintenant faits antérieurement à l'écriture plutôt
         qu'en même temps (voir [[``-output``]]). En plus de nettoyer le
-        code, cela a permis les améliorations des trois tirets suivants.
+        code, cela a permis les améliorations des quatre tirets
+        suivants.
       - Le préambule ([[``-header``]]) est maintenant toujours complet
         en haut des fichiers de sortie.
       - [[``-vsize deg``]] fonctionne désormais correctement avec le
-        format TikZ. Avec les formats DOT et TikZ, les attributs des
-        sommets sont maintenant écrits avant les arêtes.
-      - ``-format vertex`` ne parcourt plus que le sommet demandé, et
-        est ainsi bien plus rapide.
+        format TikZ.
+      - Avec les formats DOT et TikZ, les attributs des sommets sont
+        maintenant écrits avant les arêtes.
+      - ``-format vertex`` ne parcourt plus que le voisinage du sommet
+        demandé, et est ainsi bien plus rapide.
 
       Groupes :
       - Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]
@@ -821,8 +823,10 @@ HISTORIQUE
         traiter les groupes.
       - Ajout des options [[``[open``]] et [[``]ungroup``]].
 
-      Contrôle du flux de commandes :
+      Autres :
       - Les blocs de contrôle du flux de commandes sont maintenant
         ouverts avec des accolades [[``{``]]. ``@while``, ``@times`` et
         ``@quit`` sont renommés en [[``}while``]], [[``}times``]] et
         [[``{quit}``]].
+      - Nouvelle option : [[``-print-stack[-tree]``]].
+      - Nouvelle section du manuel : [[LIMITES DE CAPACITÉ]].
