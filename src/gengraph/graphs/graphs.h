@@ -28,40 +28,6 @@
   est possible de renseigner Q->error. On s'aperçoit donc si une
   fonctionnalité est codée en testant si le code de retour est 0 ou 1.
 
-  Rem1 : Plutôt que d'utiliser "return 0" à la fin de chaque "case", on
-  pourrait mettre un "break" puis un "return 0" en dehors du "switch"
-  avec aussi un "default: return 1". Cependant un "return" direct est
-  plus rapide, ce qui peut être important pour QUERY_ADJ et QUERY_NAME
-  par exemple. Note : en fait, le compilateur fait déjà l'optimisation.
-
-  Rem2 : Attention aux subtilités de l'instruction "switch". Les
-  différents "case" correspondent à des étiquettes comme un "goto".
-  Pour éviter les soucis, chaque "case" contenant des déclarations doit
-  avoir son bloc. Notons que les déclarations avec initialisation ne
-  sont pas valides juste après un "case" (avant C23). Voici un résumé :
-
-    (incorrect)        (valide)           (valide)           (souhaité)
-
-  case QUERY_ADJ:    case QUERY_ADJ:    case QUERY_ADJ:;    case QUERY_ADJ: {
-    int k=42;          int k;             int k=42;           int k=42;
-    ...;               k=42;              ...;                  ...;
-                       ...;                                 }
-
-  (TODO : Vraiment utile ? On a le débogueur pour savoir d'où vient l'erreur.)
-  Rem3 : Il faut éviter de traiter l'erreur directement dans QUERY_INIT
-  avec FatalError(...) car les fonctions peuvent s'appeler en cascade, et
-  on peut ne plus comprendre d'où vient l'erreur. C'est à l'appelant
-  de gérer l'erreur en récupérant le code d'erreur et en prenant la
-  décision qui s'impose. Dans la plupart des cas on peut se contenter
-  de renvoyer le graphe vide avec RET_n(0) si les paramètres sont
-  incorrects. Si l'on souhaite renvoyer une erreur particulière on
-  peut (devrait) faire :
-
-    case QUERY_INIT:
-      ...
-      if (...) RET_error(GGERR_*);
-      ...
-
   Les différentes fonctionnalités sont (pour Q->code) :
 
     QUERY_INIT : détermine Q->n, initialise la fonction
@@ -77,18 +43,18 @@
   une erreur grave, si l'option -directed est présente.
 
   Les fonctions d'adjacence ne doivent pas utiliser de variables
-  statiques, elles doivent être « réentrantes » pour le bon fonctionnement
-  du système de requêtes. Si les pré-calculs sont les bienvenus dans
-  QUERY_INIT pour optimiser QUERY_ADJ, leurs résultats doivent être
-  stockés dans Q. Le champ Q->data est prévu pour recevoir ces données.
-  Les macros INIT_OPTIM() et NEW_REP() sont conçues pour aider
-  (voir leur utilisation dans les fonctions existantes).
+  statiques, elles doivent être « réentrantes » pour le bon
+  fonctionnement du système de requêtes. Si les pré-calculs sont les
+  bienvenus dans QUERY_INIT pour optimiser QUERY_ADJ, leurs résultats
+  doivent être stockés dans Q. Le champ Q->data est prévu pour recevoir
+  ces données. Les macros INIT_OPTIM() et NEW_REP() sont conçues pour
+  aider (voir leur utilisation dans les fonctions existantes).
 
   Il faut le plus souvent, lors de l'initialisation avec QUERY_INIT,
-  avoir le test "if(Q->n<1){ Q->n=0; return 0; }" ou encore utiliser
-  la macro "TEST_n();" (le cas "Q->n=0" dans le "if(Q->n<1)" est
-  important) permettant de générer le graphe vide sans rien faire d'autre
-  surtout pour les graphes allouant de la mémoire (rep, pos...) et qui
+  avoir le test "if(Q->n<1){ Q->n=0; return 0; }" ou encore utiliser la
+  macro "TEST_n();" (le cas "Q->n=0" dans le "if(Q->n<1)" est important)
+  permettant de générer le graphe vide sans rien faire d'autre surtout
+  pour les graphes allouant de la mémoire (rep, pos...) et qui
   nécessitent que Q->n>0.
 */
 
@@ -154,7 +120,7 @@ adjacency_t
 
 // Opérations
 adjacency_t
-  op_not, op_loop, op_noloop, op_simplify,
+  op_not, op_loop, op_noloop, op_simplify, op_sort,
   op_subdiv, op_prune, op_redirect, op_iso,
   op_del_e, op_del_v, op_filter_v, op_filter_deg, op_permute,
   op_half, op_transpose,

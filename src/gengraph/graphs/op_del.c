@@ -21,7 +21,7 @@ int op_del_e_pos(query * Q)
     struct optim * optim = Q->data;
     opaux_unary_samev(Q);
     QueryRandomChangePos(Q, Q->i, Q->j, &optim->lastEdge, 1);
-    RET_a(RAND_r(&Q->rng) >= optim->threshold && Q->a);
+    RET_a(RAND_r(&Q->rng) >= optim->threshold ? Q->a : 0);
   }
 
   case QUERY_LIST: {
@@ -33,7 +33,7 @@ int op_del_e_pos(query * Q)
     for (int a = 0; a < subQ->d; ++a) {
       int j = subQ->L[a];
       int ii = Q->i, jj = j;
-      if (!Q->directed && ii > jj) SWAP(ii, jj);
+      if (!Q->directed && ii > jj) swap(&ii, &jj);
       QueryRandomChangePos(Q, ii, jj, &optim->lastEdge, 1);
       if (RAND_r(&Q->rng) >= optim->threshold) {
         Q->L[Q->d] = j;

@@ -36,23 +36,24 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
     REP_MATRIX(optim, rep);
     bool const b = optim->k < 0;
     int const k = abs(optim->k);
+    Q->a = 0;
 
     // cherche j dans rep[i]
     for (int t = 0; t < k; ++t) {
       if (rep[Q->i][t] < 0) {
         if (b) break;
-      } else if (rep[Q->i][t] == Q->j) RET_a(true);
+      } else if (rep[Q->i][t] == Q->j) ++Q->a;;
     }
-    if (Q->directed) RET_a(false); // on s'arrête là si orienté
+    if (Q->directed) return 0; // on s'arrête là si orienté
 
     // cherche i dans rep[j] si non orienté
     for (int t = 0; t < k; ++t) {
       if (rep[Q->j][t] < 0) {
         if(b) break;
       }
-      else if (rep[Q->j][t] == Q->i) RET_a(true);
+      else if (rep[Q->j][t] == Q->i) ++Q->a;
     }
-    RET_a(false);
+    return 0;
   }
 
   case QUERY_EDGE: {

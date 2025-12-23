@@ -17,14 +17,14 @@ int op_cartesian_prod(query * Q)
       j1 = Q->j % subQ1->n,
       j2 = Q->j / subQ1->n;
     if (i1 == j1) {
-      if (i2 == j2) {
-        RET_a(QueryAdj(subQ1, i1, j1) && QueryAdj(subQ2, i2, j2));
+      if (i2 == j2) { // boucles
+        RET_a(QueryAdj(subQ1, i1, j1) + QueryAdj(subQ2, i2, j2));
       }
       RET_a(QueryAdj(subQ2, i2, j2));
     } else if (i2 == j2) {
       RET_a(QueryAdjOrdered(subQ1, i1, j1));
     }
-    RET_a(false);
+    RET_a(0);
   }
 
   case QUERY_LIST: {
@@ -78,7 +78,7 @@ int op_tensor_prod(query * Q)
       i2 = Q->i / subQ1->n,
       j1 = Q->j % subQ1->n,
       j2 = Q->j / subQ1->n;
-    RET_a(QueryAdj(subQ2, i2, j2) && QueryAdjOrdered(subQ1, i1, j1));
+    RET_a(min(QueryAdj(subQ2, i2, j2), QueryAdjOrdered(subQ1, i1, j1)));
   }
 
   case QUERY_LIST: {

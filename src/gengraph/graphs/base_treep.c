@@ -95,7 +95,7 @@ int treep(query* Q)
 
   case QUERY_ADJ:{
     int *wrap=Q->data;
-    RET_a(((wrap[Q->i]==Q->j)||(wrap[Q->j]==Q->i))); // arbre
+    RET_a(((wrap[Q->i]==Q->j)||(wrap[Q->j]==Q->i))? 1:0); // arbre
     return 0;
   }
   }
@@ -111,7 +111,7 @@ int halin(query* Q)
 {
   int const p=Q->param.i[0]; // p=#feuilles
   if((Q->code==QUERY_ADJ)&&(Q->i<p)&&(Q->j<p)) // cycle
-    RET_a(((Q->j==((Q->i+1)%p))||(Q->i==((Q->j+1)%p))));
+    RET_a(((Q->j==((Q->i+1)%p))||(Q->i==((Q->j+1)%p)))? 1:0);
 
   return treep(Q); // arbre
 }

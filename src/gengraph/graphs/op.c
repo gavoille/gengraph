@@ -6,7 +6,7 @@ int op_not(query * Q)
 {
   if (Q->code == QUERY_ADJ) {
     opaux_unary_samev(Q);
-    RET_a(!Q->a);
+    RET_a(Q->a == 0 ? 1 : 0);
   }
   return opaux_unary_samev(Q);
 }
@@ -17,25 +17,21 @@ int op_loop(query * Q)
   switch (Q->code) {
   case QUERY_ADJ:
     opaux_unary_samev(Q);
-    RET_a(Q->i == Q->j || Q->a);
+    RET_a(Q->i == Q->j ? max(1, Q->a) : Q->a);
 
   case QUERY_LIST: {
     query * subQ = Q->param.Q[0];
     QueryList(subQ, Q->i);
     Q->L = subQ->L;
     Q->d = subQ->d;
-    bool loopFound = false;
     for (int a = 0; a < Q->d; ++a) {
       if (Q->L[a] == Q->i) {
-        loopFound = true;
-        break;
+        return 0; // boucle trouvée, pas besoin d'en rajouter une
       }
     }
-    if (!loopFound) {
-      REALLOC(Q->L, Q->d + 1);
-      Q->L[Q->d] = Q->i;
-      ++Q->d;
-    }
+    REALLOC(Q->L, Q->d + 1);
+    Q->L[Q->d] = Q->i;
+    ++Q->d;
     return 0;
   }
   }
@@ -47,8 +43,11 @@ int op_noloop(query * Q)
 {
   switch (Q->code) {
   case QUERY_ADJ:
+    if (Q->i == Q->j) {
+      RET_a(0);
+    }
     opaux_unary_samev(Q);
-    RET_a(Q->i != Q->j && Q->a);
+    return 0;
 
   case QUERY_LIST: {
     query * subQ = Q->param.Q[0];
@@ -74,26 +73,53 @@ int op_noloop(query * Q)
 
 int op_simplify(query * Q)
 {
-  if (Q->code == QUERY_LIST) {
-    query * subQ = Q->param.Q[0];
+  query * subQ = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_ADJ:
+    RET_a(min(QueryAdj(subQ, Q->i, Q->j), 1));
+  case QUERY_LIST: {
     QueryList(subQ, Q->i);
-    if (subQ->d == 0) {
-      Q->L = NULL;
-      Q->d = 0;
-    } else {
-      SORT_IF_NEEDED(subQ->L, subQ->d, fcmp_int);
-      ALLOC(Q->L, subQ->d);
-      Q->L[0] = subQ->L[0];
-      Q->d = 1;
-      for (int subA = 1; subA < subQ->d; ++subA) {
-        if (subQ->L[subA] != subQ->L[subA - 1]) {
-          Q->L[Q->d] = subQ->L[subA];
-          ++Q->d;
-        }
+    Q->d = subQ->d;
+    Q->L = subQ->L;
+    if (Q->d <= 0) {
+      return 0;
+    }
+    NALLOC0(bits_t, marked, Q->n);
+    Q->d = 0;
+    for (int a = 0; a < subQ->d; ++a) {
+      int j = Q->L[a];
+      if (!bit(marked, j)) {
+        bit_on(marked, j);
+        Q->L[Q->d] = j;
+        ++Q->d;
       }
     }
-    free(subQ->L);
+    free(marked);
+    REALLOC(Q->L, Q->d);
+    subQ->L = NULL;
     return 0;
+  }
+  }
+
+  return opaux_unary_samev(Q);
+}
+
+
+int op_sort(query * Q)
+{
+  switch (Q->code) {
+  case QUERY_LIST: {
+    query * subQ = Q->param.Q[0];
+    QueryList(subQ, Q->i);
+    Q->d = subQ->d;
+    Q->L = subQ->L;
+    subQ->L = NULL;
+    SORT_IF_NEEDED(Q->L, Q->d, fcmp_int);
+  }
+
+  case QUERY_EDGE:
+    return 1;
   }
 
   return opaux_unary_samev(Q);

@@ -16,7 +16,7 @@ int debruijn(query* Q)
   case QUERY_ADJ:;
     int const x=Q->j-(Q->i*b)%Q->n;
     int const y=Q->i-(Q->j*b)%Q->n;
-    RET_a(((0<=x)&&(x<b))||((0<=y)&&(y<b)));
+    RET_a(((0<=x)&&(x<b))||((0<=y)&&(y<b))? 1:0);
   }
 
   return 1;

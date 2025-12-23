@@ -54,9 +54,9 @@ int gabriel(query* Q)
 
     for(int k=0;k<n;k++){
       if(k == Q->i || k == Q->j) continue; // on saute les points i et j
-      if(dist_pq(Q->xy,C,pos[k])<=r) RET_a(false);
+      if(dist_pq(Q->xy,C,pos[k])<=r) RET_a(0);
     }
-    RET_a(true);
+    RET_a(1);
   }
 
   return graphxyaux(Q);
@@ -461,7 +461,7 @@ int sgabriel(query* Q)
     // z<n (-> 0, un des points est dans le disque)
 
     free(cz), free(cj);
-    RET_a((z==n));
+    RET_a((z==n)? 1:0);
   }
 
   return graphxyaux(Q);

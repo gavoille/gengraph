@@ -124,9 +124,10 @@ long SizeOfGraph(graph const * G)
 
 void GraphRealloc(graph* G, int const* D)
 /*
-  Redimensionne le graphe G à G->n sommets suivant le tableau de degrés D.
-  Le degré G->d[u] est initialisé au minimum de G->d[u] et D[u].
-  G->sort n'est pas changé car l'ordre des listes G->L n'est pas modifié.
+  Redimensionne le graphe G à G->n sommets suivant le tableau de degrés
+  D. Le degré G->d[u] est initialisé au minimum de G->d[u] et D[u].
+  G->sort n'est pas changé car l'ordre des listes G->L n'est pas
+  modifié.
 
   Pour plonger G dans un graphe complet faire :
     NALLOCZ(int,D,G->n,G->n-1);

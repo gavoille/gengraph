@@ -4,8 +4,8 @@
 #include "algos/algos.h"
 
 
-extern inline bool QueryAdj(query * Q, int i, int j);
-extern inline bool QueryAdjOrdered(query * Q, int i, int j);
+extern inline int QueryAdj(query * Q, int i, int j);
+extern inline int QueryAdjOrdered(query * Q, int i, int j);
 
 
 query * new_query(void)
@@ -161,13 +161,15 @@ bool QueryEdge(query * Q, query_edge_data * data)
 
   case QUERY_ADJ:
     do {
-      while (true) {
+      while (data->a <= 0) {
         ++data->j;
         if (data->j >= Q->n) break;
-        if (QueryAdj(Q, data->i, data->j)) {
-          Q->i = data->i, Q->j = data->j;
-          return true;
-        }
+        data->a = QueryAdj(Q, data->i, data->j);
+      }
+      if (data->a > 0) {
+        --data->a;
+        Q->i = data->i, Q->j = data->j;
+        return true;
       }
       ++data->i;
       data->j = Q->directed ? -1 : data->i - 1;
@@ -266,11 +268,10 @@ graph * GenQueryGraph(query * Q)
   graph * G = new_graph(Q->n);
   G->sym = false;
   DegreesZero(G);
+  hm_memset(G->L, 0, G->n); // pour le bon fonctionnement de REALLOC()
+  NALLOC0(int, dAlloc, G->n); // espace alloué pour chaque sommet
 
   if (Q->genMode == GENMODE_FAST) { // mode -fast
-    memset(G->L, 0, G->n * sizeof(*G->L)); // pour le bon fonctionnement de REALLOC()
-    NALLOC0(int, dAlloc, G->n); // espace alloué pour chaque sommet
-
     query_edge_data qe_data = {};
     while (QueryEdge(Q, &qe_data)) {
       if (G->d[Q->i] >= dAlloc[Q->i]) {
@@ -280,21 +281,24 @@ graph * GenQueryGraph(query * Q)
       AddArc(G, Q->i, Q->j);
     }
 
-    free(dAlloc);
-    for (int i = 0; i < G->n; ++i) {
-      REALLOC(G->L[i], G->d[i]);
-    }
-
   } else { // mode normal
     for (int i = 0; i < Q->n; ++i) {
-      ALLOC(G->L[i], G->n);
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-        if (QueryAdj(Q, i, j)) {
+        QueryAdj(Q, i, j);
+        if (G->d[i] + Q->a > dAlloc[i]) {
+          dAlloc[i] = max(max(4, G->d[i] + Q->a), dAlloc[i] * 3 / 2);
+          REALLOC(G->L[i], dAlloc[i]);
+        }
+        for (int k = 0; k < Q->a; ++k) {
           AddArc(G, i, j);
         }
       }
-      REALLOC(G->L[i], G->d[i]);
     }
+  }
+
+  free(dAlloc);
+  for (int i = 0; i < G->n; ++i) {
+    REALLOC(G->L[i], G->d[i]);
   }
 
   if (!Q->directed) {
@@ -329,7 +333,7 @@ void MakeQueryStored(query * Q)
     Q2->xy->type = XY_USER;
   }
 
-  SWAP(*Q, *Q2);
+  swap(Q, Q2);
 
   ALLOC(Q->param.Q, 1);
   Q->param.Q[0] = Q2; // sert pour QUERY_NAME

@@ -102,8 +102,10 @@ static void OutEdgesEnd(FILE * file, query * Q, graph * G, int * d, int * cpt)
   }
 
   if (OUT.mem) {
-    if (!Q->directed) MakeGraphSym(G);
-    if (Q->G != NULL) free_graph(Q->G);
+    if (!Q->directed) {
+      MakeGraphSym(G);
+    }
+    free_graph(Q->G);
     Q->G = G;
   }
 }
@@ -176,14 +178,13 @@ int * OutEdges(FILE * file, query * Q)
   for (int i = 0; i < Q->n; ++i) {
     if (OUT.mem) ALLOC(G->L[i], G->n);
     for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-      if (QueryAdj(Q, i, j)) {
+      QueryAdj(Q, i, j);
+      for (int k = 0; k < Q->a; ++k) {
         OutAdj(file, Q, i, j, &cpt, &lastV);
-
         if (OUT.mem) AddArc(G, i, j);
-
-        ++d[i];
-        ++d[j];
       }
+      d[i] += Q->a;
+      d[j] += Q->a;
     }
     if (OUT.mem) REALLOC(G->L[i], G->d[i]);
   }
@@ -228,11 +229,15 @@ int * OutList(FILE * file, query * Q)
       bool show = FORMAT.vertex0 < 0 || i == FORMAT.vertex0;
       if (show) fprintf(file, "%s:", QueryName(Q, i));
       for (int j = 0; j < Q->n; ++j) {
-        if (QueryAdjOrdered(Q, i, j)) {
-          if (show) fprintf(file, " %s", QueryName(Q, j));
-          ++d[i];
-          ++d[j];
+        QueryAdjOrdered(Q, i, j);
+        if (show) {
+          QueryName(Q, j);
+          for (int k = 0; k < Q->a; ++k) {
+            fprintf(file, " %s", Q->name);
+          }
         }
+        d[i] += Q->a;
+        d[j] += Q->a;
       }
       if (show) fprintf(file, "\n");
     }
@@ -259,11 +264,11 @@ int * OutMatrix(FILE * file, query * Q, bool smatrix)
       if (smatrix && j < i) {
         fprintf(file, " ");
       } else {
-        bool adj = QueryAdjOrdered(Q, i, j);
-        fprintf(file, adj ? "1" : "0");
-        if (adj && (i <= j || Q->directed)) {
-          ++d[i];
-          ++d[j];
+        QueryAdjOrdered(Q, i, j);
+        fprintf(file, Q->a > 9 ? "+" : "%d", Q->a);
+        if (i <= j || Q->directed) {
+          d[i] += Q->a;
+          d[j] += Q->a;
         }
       }
     }
@@ -300,6 +305,7 @@ void OutXY(FILE * file, query * Q)
 
 
 void OutTgfInit(FILE * file, query * Q)
+/* Début de la sortie du format TGF. */
 {
   for (int i = 0; i < Q->n; ++i) {
     if (FORMAT.label.type != 0) {

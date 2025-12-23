@@ -284,11 +284,11 @@ DESCRIPTION
 
       Le mode par défaut, qui fonctionne pour tous les graphes, est la
       matrice d'adjacence : le générateur appelle une fonction adj(i,j)
-      qui lui indique si les sommets i et j (entiers entre 0 et n-1)
-      sont adjacents. Le graphe est produit en parcourant la matrice
-      d'adjacence du graphe (seulement le triangle supérieur dans le cas
-      non orienté) et en appelant adj(i,j) pour chaque paire ou couple
-      de sommets. Complexité en temps : O(n²).
+      qui lui indique combien d'arcs vont du sommet i au sommet j
+      (entiers entre 0 et n−1). Le graphe est produit en parcourant la
+      matrice d'adjacence du graphe (seulement le triangle supérieur
+      dans le cas non orienté) et en appelant adj(i,j) pour chaque paire
+      ou couple de sommets. Complexité en temps : O(n²).
 
       Il y a deux autres modes de génération. Soit un seul des deux est
       disponible, soit aucun. Si un de ces modes est disponible, il peut
@@ -477,11 +477,9 @@ OPTIONS
          chacun des deux types de génération peut être mesuré avec
          ``-check info`` ou [[``-chrono``]].
 
-         Alors que le mode de génération par défaut fournit toujours les
-         arêtes dans l'ordre lexicographique et sans doublon, celui-ci
-         est susceptible de générer des multi-arêtes et d'utiliser un
-         autre ordre. [[``-op simplify``]] permet d'obtenir le même
-         résultat qu'avec le mode de génération par défaut.
+         Le mode de génération par défaut fournit toujours les arêtes
+         dans l'ordre lexicographique. Cela n'est pas garanti avec
+         [[``-fast``]], à moins d'utiliser [[``-op sort``]].
 
          Ex : gengraph ''load'' fichier [[-op del-v]] 0.3 **-fast** [[-check ncc]]
 
@@ -1129,7 +1127,8 @@ OPTIONS
 
 ....     ``-op del-e <p>``
 
-            Supprime chaque arête avec une probabilité ``p``.
+            Supprime chaque arête avec une probabilité ``p``. Toutefois,
+            chaque multi-arête est considérée comme une seule arête.
 
             Si ``p``<0, −``p`` est la proportion d'arêtes supprimées.
             Cette variante charge les graphes en mémoire.
@@ -1186,10 +1185,10 @@ OPTIONS
             sommets du graphe absorbé. Si le graphe est orienté, les
             nouveaux sommets recevront un arc sortant seulement.
 
-            - Si n>0, alors n représente le nombre total de sommets
-              ajoutés, chacun des n sommets étant connecté aléatoirement
-              uniformément à un sommet du graphe absorbé.
-            - Si n<0, alors |n| sommets sont ajoutés à chacun des
+            - Si ``n``>0, alors ``n`` représente le nombre total de
+              sommets ajoutés, chacun des ``n`` sommets étant connecté
+              aléatoirement uniformément à un sommet du graphe absorbé.
+            - Si ``n``<0, alors −``n`` sommets sont ajoutés à chacun des
               sommets du graphe.
 
             Avec ``[[-label]] 1``, les nouveaux sommets portent le nom
@@ -1197,9 +1196,10 @@ OPTIONS
 
 ....     ``-op apex <n>``
 
-            Ajoute |n| sommets universels au graphe absorbé,
-            c'est-à-dire connectés à tous les sommets du graphe. Si n<0,
-            les sommets ajoutés formeront une clique, sinon un stable.
+            Ajoute |``n``| sommets universels au graphe absorbé,
+            c'est-à-dire connectés à tous les sommets du graphe. Si
+            ``n``<0, les sommets ajoutés formeront une clique, sinon un
+            stable.
 
             Si le graphe est orienté, les sommets ajoutés recevront des
             arcs sortants vers les sommets du graphe absorbé.
@@ -1251,8 +1251,8 @@ OPTIONS
             cartésien consiste à créer, pour chaque sommet u du premier
             graphe et chaque sommet v du second, un sommet nommé (u,v),
             qui se trouve à la fois dans une copie du premier graphe
-            (sommets de même v) et dans une copie du second (sommets de
-            même u).
+            (contenant les sommets de même v) et dans une copie du
+            second (contenant les sommets de même u).
 
 ....     ``-op tensor-prod``
 
@@ -1279,19 +1279,20 @@ OPTIONS
 
 ....     ``-op simplify``
 
-            Simplifie le graphe : fusionne les arêtes parallèles (arêtes
-            reliant le même couple de sommets). Aussi, les arêtes sont
-            triées. Cependant, les boucles sont conservées ; utiliser
+            Simplifie le graphe : remplace chaque multi-arête (groupe
+            d'arêtes reliant le même couple de sommets) par une simple
+            arête. Cependant, les boucles sont conservées ; utiliser
             [[``-op noloop``]] pour s'en débarrasser.
 
-            Bien entendu, cet algorithme n'a pas d'intérêt avec le mode
-            de génération par matrice qui est le mode par défaut (voir
-            [[``-fast``]]) puisque celui-ci ne peut pas générer d'arêtes
-            parallèles. Cet algorithme est à combiner avec le mode
-            ``-fast``.
+            Le procédé consiste à éliminer les voisins vus précédemment
+            dans la liste d'adjacence.
 
-            Le procédé consiste à parcourir la liste d'adjacence triée
-            du graphe.
+....     ``-op sort``
+
+            Trie le voisinage de chaque sommet. Cette opération interdit
+            la génération arête par arête, et trie les arêtes lors de la
+            génération par liste. Si elle n'est pas combinée avec
+            l'option [[``-fast``]], elle est sans effet.
 
 ....     ``-op subdiv <n>``
 
@@ -2148,6 +2149,9 @@ OPTIONS
          pile afin de l'utiliser comme paramètre. La description du test
          parle alors d'un « graphe absorbé ».
 
+         Il est possible d'imbriquer des blocs de contrôle dans les
+         tests : voir [[CONTRÔLE DU FLUX DE COMMANDES]].
+
          Certaines options permettent de tester si une valeur, notamment
          d'une propriété de l'option [[``-prop``]], se trouve dans un
          ensemble d'entiers donné. Par exemple, ``-filter [[p|id]] 5-8
@@ -2586,8 +2590,8 @@ OPTIONS
 
          À propos du format DOT :
 
-         - C'est le format graphique que GenGraph privilégie, de
-           nombreuses options ne fonctionnant qu'avec ce format,
+         - C'est le format graphique que GenGraph privilégie : de
+           nombreuses options ne fonctionnent qu'avec ce format,
            notamment les options [[``-dot``]].
          - Les positions affichées dans le format DOT (``[pos="…"]``)
            diffèrent d'un facteur proportionnel à √n par rapport aux
@@ -2602,6 +2606,10 @@ OPTIONS
            ``jpg``, ``gif`` et ``png`` (formats matriciels,
            déconseillés). Utiliser ``dot -T.`` (ou ``man dot``) pour
            voir tous les formats.
+
+         Les formats ``matrix`` et ``smatrix`` ignorent l'option
+         [[``-fast``]]. Un ``+`` dans la sortie signifie qu'il y a plus
+         de 9 arêtes parallèles entre deux sommets.
 
 ....  ``-xy-as-default``
 
@@ -2919,7 +2927,7 @@ OPTIONS
 
 ....  ``}times <n>``
 
-         Répète n-1 fois l’exécution du bloc (commencé par [[``{``]]),
+         Répète n−1 fois l’exécution du bloc (commencé par [[``{``]]),
          de sorte que l’exécution soit faite n fois au total. Si n<2,
          cette commande n'a pas d'effet.
 
@@ -4309,9 +4317,9 @@ GRAPHES
          chaque sommet, deux couleurs de [0,k[. Deux sommets sont
          adjacents ssi ils possèdent la même couleur. Il contient le
          graphe ''uno n k k'' comme sous-graphe. Ces graphes sont sans
-         griffe (c'est-à-dire sans ''claw'' induit). Tout graphe ligne
-         est claw-free, et les graphes lignes connexes avec un nombre
-         pair de sommets possèdent toujours un couplage parfait.
+         griffe (c'est-à-dire sans ''claw'' induit, /'/claw-free/'/), et
+         les graphes lignes connexes avec un nombre pair de sommets
+         possèdent toujours un couplage parfait.
 
          Si un sommet a deux fois la même couleur, alors il doit avoir
          une boucle, c'est pourquoi [[``-loop``]] est activé par défaut
@@ -4622,8 +4630,8 @@ GRAPHES
          est atteinte ou dépassée. Le sens dans lequel elle doit être
          dépassée est déterminé par le signe de ``pas_i``.
 
-         En mode non [[``-fast``]], ce graphe est stocké en mémoire lors
-         de son initialisation.
+         Ce graphe passe en état stocké à partir du moment où on tente
+         de le lire autrement qu'arête par arête.
 
    GRAPHES ORIENTÉS
 

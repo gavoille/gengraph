@@ -20,7 +20,7 @@ int name_of_your_graph(query * Q)
   case QUERY_INIT:
     RET_n(0);
   case QUERY_ADJ:
-    RET_a(false);
+    RET_a(0);
   }
   return 1;
 }

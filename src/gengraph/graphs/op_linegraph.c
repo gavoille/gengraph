@@ -5,14 +5,14 @@
 
 static void CopyIntsWithoutValue(int * dest, int * src, int size, int value)
 /*
-  Copy src de taille size dans dest en omettant une fois la valeur value,
-  supposée présente dans src.
+  Copy src de taille size dans dest en omettant une fois la valeur
+  value, supposée présente dans src.
 */
 {
   int pos = 0;
   while (src[pos] != value) ++pos;
-  memcpy(dest, src, pos * sizeof(*src));
-  memcpy(dest + pos, src + pos + 1, (size - pos - 1) * sizeof(*src));
+  hm_memcpy(dest, src, pos);
+  hm_memcpy(dest + pos, src + pos + 1, size - pos - 1);
 }
 
 int op_linegraph(query * Q)
@@ -60,15 +60,15 @@ int op_linegraph(query * Q)
     struct optim * optim = Q->data;
     couple * lineNodes = optim->lineNodes;
     if (Q->directed || Q->i == Q->j) {
-      RET_a(lineNodes[Q->i].j == lineNodes[Q->j].i);
-    } else {
-      for (int i = 0; i < 4; ++i) { // teste toutes les paires
-        if ((&lineNodes[Q->i].i)[i >> 1] == (&lineNodes[Q->j].i)[i & 1]) {
-          RET_a(true);
-        }
-      }
-      RET_a(false);
+      RET_a(lineNodes[Q->i].j == lineNodes[Q->j].i ? 1 : 0);
     }
+    Q->a = 0;
+    for (int i = 0; i < 4; ++i) { // teste toutes les paires
+      if ((&lineNodes[Q->i].i)[i >> 1] == (&lineNodes[Q->j].i)[i & 1]) {
+        ++Q->a;
+      }
+    }
+    return 0;
   }
 
   case QUERY_LIST: {
@@ -77,11 +77,11 @@ int op_linegraph(query * Q)
     if (Q->directed) {
       Q->d = optim->incident[subJ].len;
       ALLOC(Q->L, Q->d);
-      memcpy(Q->L, optim->incident[subJ].data, optim->incident[subJ].len * sizeof(*Q->L));
+      hm_memcpy(Q->L, optim->incident[subJ].data, optim->incident[subJ].len);
     } else if (subI == subJ) {
       Q->d = optim->incident[subI].len;
       ALLOC(Q->L, Q->d);
-      memcpy(Q->L, optim->incident[subI].data, Q->d * sizeof(*Q->L));
+      hm_memcpy(Q->L, optim->incident[subI].data, Q->d);
     } else {
       Q->d = optim->incident[subI].len + optim->incident[subJ].len - 2;
       ALLOC(Q->L, Q->d);

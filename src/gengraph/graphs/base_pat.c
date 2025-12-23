@@ -69,10 +69,10 @@ int pat(query* Q)
     int const yi = (Q->i%pq)/p;
     int const yj = (Q->j%pq)/p;
 
-    if(zj==zi) RET_a( ((xj>=xi)&&(yj<=yi)) || ((xj<=xi)&&(yj>=yi)) );
+    if(zj==zi) RET_a( ((xj>=xi)&&(yj<=yi)) || ((xj<=xi)&&(yj>=yi))? 1:0 );
     // ici: zj>zi
 
-    RET_a( ((xj>=xi)&&(yj==yi)) || ((xj==xi)&&(yj>=yi)) );
+    RET_a( ((xj>=xi)&&(yj==yi)) || ((xj==xi)&&(yj>=yi))? 1:0 );
   }
 
   return 1;

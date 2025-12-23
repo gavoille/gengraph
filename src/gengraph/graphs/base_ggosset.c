@@ -56,7 +56,7 @@ int ggosset(query* Q)
     int (*rep)[d]=optim->rep;
     // calcule le produit scalaire de rep[i] et rep[j]
     for(p=t=0;t<d;t++) p += rep[Q->i][t]*rep[Q->j][t];
-    RET_a( (p==Q->param.i[0]) );
+    RET_a( (p==Q->param.i[0])? 1:0 );
   }
 
   case QUERY_INIT:{

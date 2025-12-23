@@ -133,11 +133,11 @@ int flip(query* Q)
     while((V[k]==U[k-1])&&(h>0)) h += 1-2*V[--k];
 
     // problème ?
-    if((V[--k]==0)||(h>0)) RET_a(false);
+    if((V[--k]==0)||(h>0)) RET_a(0);
 
     // préfixe
     while((k>=0)&&(U[k]==V[k])) k--;
-    RET_a((k<0));
+    RET_a((k<0)? 1:0);
   }
   }
 

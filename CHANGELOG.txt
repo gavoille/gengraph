@@ -732,12 +732,10 @@ HISTORIQUE
         plutôt qu'à des étiquettes.
 
    v6.4, décembre 2025 :
-      Cette version, en plus d'apporter un certain nombre de nouveautés,
-      rend la syntaxe de GenGraph plus classique, plus simple et plus
-      flexible pour les tests et propriétés, les groupes et les blocs de
-      contrôle. La compatibilité avec la syntaxe précédente est à
-      nouveau rompue, mais la nouvelle syntaxe devrait mieux résister à
-      l'épreuve du temps.
+      Cette version apporte un grand nombre de nouveautés et
+      d'améliorations. Notamment, la syntaxe est à nouveau changée pour
+      les tests, les propriétés, les groupes et les blocs de contrôle,
+      afin de devenir plus classique, plus simple et plus flexible.
 
       Graphes :
       - Nouveaux graphes : ''for-graph'', ''random-permutation'',
@@ -745,15 +743,19 @@ HISTORIQUE
       - Nouvelle option : [[``-init``]].
       - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],
         expliquant les différents états des requêtes.
+      - Les multigraphes sont maintenant pris en charge même sans le
+        mode [[``-fast``]].
       - Correction d'une fuite de mémoire avec ''calls_tree''.
 
       Opérations :
       - Les opérations qui prenaient un groupe en paramètre peuvent
         maintenant également fonctionner comme opérateurs binaires.
       - Nouvelles opérations : [[``-op filter-deg``]], [[``-op
-        filter-v``]], [[``-op permute``]].
+        filter-v``]], [[``-op permute``]], [[``-op sort``]].
       - L'ancien ``-op permute`` est renommé en [[``-op
         permute-random``]] (= ``-op shuffle``).
+      - [[``-op simplify``]] ne trie plus les arêtes afin de gagner en
+        efficacité (utiliser [[``-op sort``]]).
       - L'opération [[``-op iligra``]] est désormais correcte pour tous
         les graphes. Cependant, la prétendue très bonne complexité de sa
         variante était fausse.
@@ -775,18 +777,16 @@ HISTORIQUE
         [[``-test``]] et [[``-prop``]].
       - La description d'un test peut maintenant comporter des blocs de
         contrôle.
-      - Nouveaux tests : [[``-test same``]], [[``-test init``]],
-        [[``-test store``]], [[``-test }and``]], [[``-test }or``]].
-      - [[``-prop order``]] et [[``-prop size``]] ne stockent plus le
-        graphe.
+      - Nouveaux tests : ``-test
+        [[t|same]]/[[t|init]]/[[t|store]]/[[t|}and]]/[[t|}or]]``.
+      - ``-prop [[p|order]]/[[p|size]]`` ne stockent plus le graphe et
+        ont de nouveaux synonymes : ``-prop vertices/edges``.
       - Suppression de ``-test forest``, et renommage de ``-test
         is-forest/is-tree`` en ``-test [[t|forest]]/[[t|tree]]``. Au
         lieu d'écrire ``-test forest <sélecteur> .``, il faut maintenant
         écrire ``-test forest [[p|cc]] <sélecteur> [[t|and]] .``.
       - Renommage de ``-prop group-size`` en [[``-prop grp-size``]] et
         ajout de [[``-prop cl-grp-size``]].
-      - Ajout de synonymes [[``-prop vertices``]] (= ``-prop order``) et
-        [[``-prop edges``]] (= ``-prop size``).
 
       Formats :
       - Les numéros de sommets ne sont plus décalés lors du chargement
@@ -796,6 +796,8 @@ HISTORIQUE
         obtenir ce comportement.
       - Renommage de ``-format no`` en ``[[-format]] none``.
       - Nouveaux formats de sortie : ``gml``, ``graphml``, ``tgf``.
+      - Les formats ``matrix`` et ``smatrix`` prennent maintenant en
+        charge les multigraphes.
 
       Groupes :
       - Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]

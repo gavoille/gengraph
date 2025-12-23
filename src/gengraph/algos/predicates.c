@@ -20,8 +20,8 @@ bool IsSameGraph(query * Q1, query * Q2)
   if (Q1->n != Q2->n || Q1->directed != Q2->directed) {
     return false;
   }
-  if (Q1->genMode == GENMODE_FAST && Q2->genMode == GENMODE_FAST) {
-  } else {
+
+  if (Q1->genMode != GENMODE_FAST || Q2->genMode != GENMODE_FAST) {
     for (int i = 0; i < Q1->n; ++i) {
       for (int j = Q1->directed ? 0 : i; j < Q1->n; ++j) {
         if (QueryAdj(Q1, i, j) != QueryAdj(Q2, i, j)) {
@@ -29,7 +29,9 @@ bool IsSameGraph(query * Q1, query * Q2)
         }
       }
     }
+    return true;
   }
+
   NALLOC0(int, neighCount, Q1->n); // associe à chaque sommet le nombre d'arêtes allant de i vers lui
   bool same = true;
   for (int i = 0; i < Q1->n && same; ++i) {
@@ -420,22 +422,42 @@ int *InducedSubgraph(graph* H, graph* G)
 }
 
 
-bool GraphHasArc(graph const* G, int u, int v)
+int GraphHasArc(graph const * G, int u, int v)
 /*
-  Renvoie vrai ssi dans le graphe G le sommet v apparaît dans la liste
-  d'adjacence de u. Si les listes du graphe G sont triées (G->sort est
-  vrai), une dichotomie est effectuée (donc en log(deg(u))) sinon
-  c'est un parcours séquentiel (en deg(u)).
+  Renvoie le nombre d'occurrences du sommet v au sein de la liste des
+  voisins de u. Si les listes du graphe G sont triées (G->sort est
+  vrai), une dichotomie est effectuée (donc en log(d(u))), sinon c'est
+  un parcours séquentiel (en d(u)).
+
+  Le nom GraphHasArc est historique, datant d'avant la prise en charge
+  des multigraphes.
 */
 {
-  // recherche dichotomique si le graphe est trié
-  if(G->sort)
-    return BSEARCH(&v,G->L[u],G->d[u],fcmp_int)!=NULL;
+  if (G->sort) { // graphe trié : recherche dichotomique
+    int * p = BSEARCH(&v, G->L[u], G->d[u], fcmp_int);
+    if (p == NULL) {
+      return 0;
+    }
+    int a = 1;
+    int const * endOfL = G->L[u] + G->d[u];
+    for (int * p2 = p + 1; p2 < endOfL && *p2 == v; ++p2) {
+      ++a;
+    }
+    while (p > G->L[u] && *(p - 1) == v) {
+      ++a;
+      --p; // attention : si p < G->L[u], il n'est pas standard de le comparer à G->L[u] !
+    }
+    return a;
+  }
 
   // sinon, recherche séquentielle
-  for(int i=G->d[u]-1;i>=0;--i)
-    if(G->L[u][i]==v) return 1; // on a trouvé v dans la liste de u
-  return 0;
+  int a = 0;
+  for (int k = 0; k < G->d[u]; ++k) {
+    if (G->L[u][k] == v) {
+      ++a; // on a trouvé v dans la liste de u
+    }
+  }
+  return a;
 }
 
 

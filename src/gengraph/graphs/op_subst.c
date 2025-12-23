@@ -107,22 +107,24 @@ int op_subst_e(query * Q)
     if (Q->i < Qbase->n && Q->j < Qbase->n) {
       if (Q->i == Q->j) {
         RET_a(QueryAdj(Qbase, Q->i, Q->j));
+      } else if (Q->directed) {
+        RET_a(QueryAdj(Qsubst, v1, v2) * QueryAdj(Qbase, Q->i, Q->j) +
+          QueryAdj(Qsubst, v2, v1) * QueryAdj(Qbase, Q->j, Q->i));
       } else {
-        RET_a((QueryAdj(Qsubst, v1, v2) && QueryAdj(Qbase, Q->i, Q->j)) ||
-          (QueryAdj(Qsubst, v2, v1) && QueryAdjOrdered(Qbase, Q->j, Q->i)));
+        RET_a(QueryAdj(Qsubst, v1, v2) * QueryAdj(Qbase, Q->i, Q->j));
       }
     } else if (Q->i < Qbase->n) {
       EDGE(j); SUBST(j);
-      RET_a((jEdge->i == Q->i && QueryAdjOrdered(Qsubst, v1, jInSubst)) ||
-        (jEdge->j == Q->i && QueryAdjOrdered(Qsubst, v2, jInSubst)));
+      RET_a((jEdge->i == Q->i ? QueryAdjOrdered(Qsubst, v1, jInSubst) : 0) +
+        (jEdge->j == Q->i ? QueryAdjOrdered(Qsubst, v2, jInSubst) : 0));
     } else if (Q->j < Qbase->n) {
       EDGE(i); SUBST(i);
-      RET_a((iEdge->i == Q->j && QueryAdjOrdered(Qsubst, iInSubst, v1)) ||
-        (iEdge->j == Q->j && QueryAdjOrdered(Qsubst, iInSubst, v2)));
+      RET_a((iEdge->i == Q->j ? QueryAdjOrdered(Qsubst, iInSubst, v1) : 0) +
+        (iEdge->j == Q->j ? QueryAdjOrdered(Qsubst, iInSubst, v2) : 0));
     } else {
       int iEdgeI = EDGE_INDEX(i), jEdgeI = EDGE_INDEX(j);
       if (iEdgeI != jEdgeI) {
-        RET_a(false);
+        RET_a(0);
       }
       SUBST(i); SUBST(j);
       RET_a(QueryAdj(Qsubst, iInSubst, jInSubst));
@@ -255,14 +257,14 @@ int op_subst_v(query * Q)
   case QUERY_ADJ: {
     BASE_AND_SUBST(i);
     BASE_AND_SUBST(j);
-    bool adj = false;
+    Q->a = 0;
     if (iInSubst == v && jInSubst == v) {
-      adj = adj || QueryAdj(Qbase, iInBase, jInBase);
+      Q->a += QueryAdj(Qbase, iInBase, jInBase);
     }
     if (iInBase == jInBase) {
-      adj = adj || QueryAdjOrdered(Qsubst, iInSubst, jInSubst);
+      Q->a += QueryAdjOrdered(Qsubst, iInSubst, jInSubst);
     }
-    RET_a(adj);
+    return 0;
   }
 
   case QUERY_LIST: {

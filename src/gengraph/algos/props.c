@@ -65,10 +65,9 @@ int * CountDegs(query * Q)
   } else { // mode normal
     for (int i = 0; i < Q->n; ++i) {
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-        if (QueryAdj(Q, i, j)) {
-          ++d[i];
-          ++d[j];
-        }
+        QueryAdj(Q, i, j);
+        d[i] += Q->a;
+        d[j] += Q->a;
       }
     }
   }
@@ -108,9 +107,7 @@ long CountQueryEdges(query * Q)
   } else {
     for (int i = 0; i < Q->n; ++i) {
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-        if (QueryAdj(Q, i, j)) {
-          ++m;
-        }
+        m += QueryAdj(Q, i, j);
       }
     }
   }
@@ -141,9 +138,11 @@ int Treewidth(graph* H, int code)
 */
 {
   if(H==NULL) return 0;
+  if(!GraphIsSimple(H)) FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH);
   int n,j,t,tw,l,v,n1;
-  int d,r,i,u,k;
+  int d,i,u,k;
   int d0,r0,i0,u0;
+  long r;
   graph* G;
 
   H->int1=0;
@@ -166,7 +165,7 @@ int Treewidth(graph* H, int code)
     ...
    */
 
-  NALLOCZ(int,P,n,_i); // permutation initiales des sommets
+  NALLOCZ(int,P,n,_i); // permutation initiale des sommets
   NALLOCZ(int,D,n,n1);
 
   do{
@@ -175,7 +174,6 @@ int Treewidth(graph* H, int code)
     k=0; // tw par défaut si G sans d'arêtes
 
     for(j=0;j<n1;j++){ // n-1 fois
-
       H->int1++;
       u0=P[i0=j];
       d0=r0=G->d[u0];
@@ -200,7 +198,7 @@ int Treewidth(graph* H, int code)
         u=G->L[u0][i];
         for(t=i+1;t<d0;t++){
           v=G->L[u0][t];
-          if(!GraphHasArc(G,u,v)) AddEdge(G,u,v);
+          if(GraphHasArc(G,u,v) == 0) AddEdge(G,u,v);
         }
       }
 

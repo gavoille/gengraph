@@ -49,7 +49,7 @@ inline void AddEdge(graph * G, int u, int v)
 
 inline void DegreesZero(graph * G)
 /* Met à zéro tous les degrés d'un graphe. */
-{ memset(G->d, 0, G->n * sizeof(*G->d)); }
+{ hm_memset(G->d, 0, G->n); }
 
 long SizeOfGraph(graph const * G);
 void GraphRealloc(graph* G, int const* D);

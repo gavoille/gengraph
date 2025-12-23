@@ -21,8 +21,9 @@ int linegraph(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    SET_n(Q->param.i[0]);
+    if (Q->variant < 0 || Q->variant > 1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
     if (k <= 0) RET_n(0);
+    SET_n(Q->param.i[0]);
     NALLOC(couple, colors, Q->n);
     NALLOC0(DynArr(int), vertices, k);
     for (int u = 0; u < Q->n; ++u) {
@@ -30,7 +31,7 @@ int linegraph(query * Q)
       colors[u].j = randomu_r(&Q->rng, k);
       dynarr_push(&vertices[colors[u].i], u);
       if (colors[u].i != colors[u].j) {
-        dynarr_push(&vertices[colors[u].j], u); 
+        dynarr_push(&vertices[colors[u].j], u);
       }
     }
     NALLOC(Slice(int), vertices_slices, k);
@@ -46,16 +47,16 @@ int linegraph(query * Q)
     struct optim * optim = Q->data;
     couple * colors = optim->colors;
     if (Q->i == Q->j) {
-      RET_a(colors[Q->i].i == colors[Q->i].j);
+      RET_a(colors[Q->i].i == colors[Q->i].j ? 1 : 0);
     }
-    if ((Q->variant & 1) == 1) {
-      RET_a(colors[Q->i].j == colors[Q->j].i);
+    if (Q->variant == 1) {
+      RET_a(colors[Q->i].j == colors[Q->j].i ? 1 : 0);
     }
     RET_a(
-      colors[Q->i].i == colors[Q->j].i ||
-      colors[Q->i].i == colors[Q->j].j ||
-      colors[Q->i].j == colors[Q->j].i ||
-      colors[Q->i].j == colors[Q->j].j
+      (colors[Q->i].i == colors[Q->j].i ? 1 : 0) +
+      (colors[Q->i].i == colors[Q->j].j ? 1 : 0) +
+      (colors[Q->i].j == colors[Q->j].i ? 1 : 0) +
+      (colors[Q->i].j == colors[Q->j].j ? 1 : 0)
     );
   }
 
@@ -66,7 +67,7 @@ int linegraph(query * Q)
       optim->vertices[optim->colors[Q->i].i],
       optim->vertices[optim->colors[Q->i].j]
     };
-    if ((Q->variant & 1) == 1) {
+    if (Q->variant == 1) {
       Q->d = neighbIJ[1].len;
       ALLOC(Q->L, Q->d);
       int const color = optim->colors[Q->i].j;

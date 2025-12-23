@@ -6,7 +6,7 @@ int op_half(query * Q)
   switch (Q->code) {
   case QUERY_ADJ:
     if (Q->i > Q->j) {
-      RET_a(false);
+      RET_a(0);
     }
     break;
 
@@ -43,9 +43,8 @@ int op_transpose(query * Q)
     break;
   }
 
-  case QUERY_ADJ: {
+  case QUERY_ADJ:
     RET_a(QueryAdjOrdered(subQ, Q->j, Q->i));
-  }
 
   case QUERY_EDGE:
     if (QueryEdge(subQ, Q->data)) {

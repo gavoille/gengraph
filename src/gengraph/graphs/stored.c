@@ -1,4 +1,5 @@
 #include "common.h"
+#include "../util/sort.h"
 #include "../graph.h"
 #include "../algos/algos.h"
 
@@ -25,21 +26,27 @@ int stored_noname(query * Q)
 
   case QUERY_ADJ: {
     struct stored_optim * optim = Q->data;
-    register int i = Q->i, j = Q->j;
+    int i = Q->i, j = Q->j;
     if (optim->prevI < i) {
       *optim = (struct stored_optim){ i }; // changement de sommet, remise de curN à zéro
     } else if (optim->prevI > i) {
       goto not_in_order;
     }
     int curN = optim->curN;
-    if (curN > 0 && Q->G->L[i][curN - 1] > j) {
+    if (curN > 0 && Q->G->L[i][curN - 1] >= j) {
       goto not_in_order;
     }
-    while (curN < Q->G->d[i] && Q->G->L[i][curN] <= j) {
-      ++curN; // exécuté au plus une fois, sauf s'il y a des arêtes parallèles
+
+    // optimisation pour une lecture des adjacences dans l'ordre
+    while (curN < Q->G->d[i] && Q->G->L[i][curN] < j) {
+      ++curN; // n'est jamais exécuté si toutes les adjacences sont demandées dans l'ordre
     }
-    optim->curN = curN;
-    RET_a(curN > 0 && Q->G->L[i][curN - 1] == j);
+    Q->a = 0;
+    while (curN < Q->G->d[i] && Q->G->L[i][curN] == j) {
+      ++curN;
+      ++Q->a;
+    }
+    return 0;
 
   not_in_order:
     // zut, les adjacences ne sont pas demandées dans l'ordre, on n'a plus qu'à faire une recherche dichotomique

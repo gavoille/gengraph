@@ -136,7 +136,35 @@ int for_graph(query * Q)
   }
 
   case QUERY_ADJ:
-    MakeQueryStored(Q);
+    if (Q->G == NULL) { // pas de matrice d'adjacence pour ce graphe, alors on le génère
+      struct optim * optim = Q->data;
+      graph * G = Q->G = new_graph(Q->n);
+      G->sym = false;
+      hm_memset(G->d, 0, G->n);
+      optim->isStart = true; // attention : dysfonctionnement si QUERY_ADJ est utilisé au milieu d'une série de QUERY_EDGE
+      while (true) {
+        couple edge = ForGraphNextEdge(Q, nbVars, optim->vars, nbGuards, optim->exprs,
+            &optim->isStart, optim->varsEnds, optim->varsInvertDir);
+        if (edge.i < 0) {
+          break;
+        }
+        ++G->d[edge.i];
+      }
+      for (int i = 0; i < G->n; ++i) {
+        ALLOC(G->L[i], G->d[i]);
+        G->d[i] = 0;
+      }
+      optim->isStart = true;
+      while (true) {
+        couple edge = ForGraphNextEdge(Q, nbVars, optim->vars, nbGuards, optim->exprs,
+            &optim->isStart, optim->varsEnds, optim->varsInvertDir);
+        if (edge.i < 0) {
+          break;
+        }
+        AddArc(G, edge.i, edge.j);
+      }
+      Q->G = G;
+    }
     return stored(Q);
 
   case QUERY_EDGE: {

@@ -21,14 +21,14 @@ int op_union(query * Q)
   }
 
   case QUERY_ADJ:
+    Q->a = 0;
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
-      if (Q->i < subQ->n && Q->j < subQ->n &&
-          QueryAdj(subQ, Q->i, Q->j)) {
-        RET_a(true);
+      if (Q->i < subQ->n && Q->j < subQ->n) {
+        Q->a = max(Q->a, QueryAdj(subQ, Q->i, Q->j));
       }
     }
-    RET_a(false);
+    return 0;
 
   case QUERY_LIST:
     Q->L = NULL;
@@ -196,22 +196,23 @@ int op_union_s(query * Q)
     vassoc_t * vAssoc = optim->vAssoc;
     int iQnum = vAssoc[Q->i].Qnum, jQnum = vAssoc[Q->j].Qnum;
     if (iQnum >= 0 && jQnum >= 0) { // sommets non fusionnés
-      RET_a(iQnum == jQnum && QueryAdjOrdered(Q->param.Q[iQnum], vAssoc[Q->i].i, vAssoc[Q->j].i));
+      RET_a(iQnum == jQnum ? QueryAdjOrdered(Q->param.Q[iQnum], vAssoc[Q->i].i, vAssoc[Q->j].i) : 0);
     } else if (iQnum < 0 && jQnum < 0) { // sommets fusionnés
+      Q->a = 0;
       for (int Qnum = 0; Qnum < nQ; ++Qnum) {
-        if (merges[Q->i][Qnum] >= 0 && merges[Q->j][Qnum] >= 0 &&
-            QueryAdjOrdered(Q->param.Q[Qnum], merges[Q->i][Qnum], merges[Q->j][Qnum])) {
-          RET_a(true);
+        if (merges[Q->i][Qnum] >= 0 && merges[Q->j][Qnum] >= 0) {
+          Q->a += QueryAdjOrdered(Q->param.Q[Qnum], merges[Q->i][Qnum], merges[Q->j][Qnum]);
         }
       }
+      return 0;
     } else if (iQnum < 0) {
-      RET_a(merges[Q->i][jQnum] >= 0 &&
-          QueryAdjOrdered(Q->param.Q[jQnum], merges[Q->i][jQnum], vAssoc[Q->j].i));
+      RET_a(merges[Q->i][jQnum] >= 0 ?
+          QueryAdjOrdered(Q->param.Q[jQnum], merges[Q->i][jQnum], vAssoc[Q->j].i) : 0);
     } else if (jQnum < 0) {
-      RET_a(merges[Q->j][iQnum] >= 0 &&
-          QueryAdjOrdered(Q->param.Q[iQnum], merges[Q->j][iQnum], vAssoc[Q->i].i));
+      RET_a(merges[Q->j][iQnum] >= 0 ?
+          QueryAdjOrdered(Q->param.Q[iQnum], merges[Q->j][iQnum], vAssoc[Q->i].i) : 0);
     }
-    RET_a(false);
+    RET_a(0);
   }
 
   case QUERY_LIST: {
@@ -274,7 +275,18 @@ int op_union_s(query * Q)
 
 int op_union_de(query * Q)
 {
-  if (Q->code == QUERY_LIST) {
+  switch (Q->code) {
+  case QUERY_ADJ:
+    Q->a = 0;
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
+      if (Q->i < subQ->n && Q->j < subQ->n) {
+        Q->a += QueryAdj(subQ, Q->i, Q->j);
+      }
+    }
+    return 0;
+
+  case QUERY_LIST:
     Q->L = NULL;
     Q->d = 0;
     int dAlloc = 0;
@@ -313,15 +325,15 @@ int op_diff(query * Q)
 
   case QUERY_ADJ:
     if (!QueryAdj(subQ0, Q->i, Q->j)) {
-      RET_a(false);
+      RET_a(0);
     }
     for (int Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
       int n = Q->param.Q[Qnum]->n;
       if (Q->i < n && Q->j < n && QueryAdj(Q->param.Q[Qnum], Q->i, Q->j)) {
-        RET_a(false);
+        RET_a(0);
       }
     }
-    RET_a(true);
+    RET_a(1);
 
   case QUERY_LIST:
     QueryList(subQ0, Q->i);
@@ -389,10 +401,10 @@ int op_inter(query * Q)
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       if (!QueryAdj(subQ, Q->i, Q->j)) {
-        RET_a(false);
+        RET_a(0);
       }
     }
-    RET_a(true);
+    RET_a(1);
   }
 
   case QUERY_LIST:

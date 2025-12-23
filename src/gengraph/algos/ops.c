@@ -62,14 +62,13 @@ void SortGraphIfNeeded(graph* G)
 
 void RemoveVertex(graph* G, int u)
 /*
-  Supprime toutes les occurrences du sommet u dans le graphe G non
-  null, sans renuméroter les sommets et sans réallouer les
-  listes. Après cet appel, les listes de G ne sont plus forcément
-  triées, mais la liste de G->L[u] existe toujours. Simplement G->d[u]
-  est à zéro.
+  Supprime toutes les occurrences du sommet u dans le graphe G non NULL,
+  sans renuméroter les sommets et sans réallouer les listes. Après cet
+  appel, les listes de G ne sont plus forcément triées, mais la liste de
+  G->L[u] existe toujours. Simplement G->d[u] est à zéro.
 
-  Effet de bord: modifie G->sort, G->d[.], G->L[.].
-  Attention ! G->n n'est pas modifié.
+  Effet de bord : modifie G->sort, G->d, G->L. Attention ! G->n n'est
+  pas modifié.
 */
 {
   int const du=G->d[u];

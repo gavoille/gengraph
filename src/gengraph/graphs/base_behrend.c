@@ -71,14 +71,14 @@ int behrend(query* Q)
     int *wrap=Q->data;
     int si=Q->i/p; // stable de i
     int sj=Q->j/p; // stable de j
-    if(si==sj) RET_a(false); // pas adjacent
+    if(si==sj) RET_a(0); // pas adjacent
     a=Q->i%p; // rang de i dans son stable
     b=Q->j%p; // rang de j dans son stable
     if((si==0)&&(sj==k-1)){ SWAP(a,b); sj=1; } // NB: sj-si=1
-    if(sj-si>1) RET_a(false); // pas adjacent
+    if(sj-si>1) RET_a(0); // pas adjacent
     // ici i-j ssi b=a+s mod p
     s=(b-a+p)%p;
-    RET_a(BSEARCH(&s,wrap+1,wrap[0],fcmp_int)!=NULL);
+    RET_a(BSEARCH(&s,wrap+1,wrap[0],fcmp_int)!=NULL? 1:0);
   }
   }
   return 1;

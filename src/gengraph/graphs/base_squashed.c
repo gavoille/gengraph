@@ -97,9 +97,9 @@ int squashed(query* Q)
     while(k--)
       if(rep[Q->i][k]==1-rep[Q->j][k]){
         a++;
-        if(a>1) RET_a(false); // pas adjacent
+        if(a>1) RET_a(0); // pas adjacent
       }
-    RET_a(a>0);
+    RET_a(a>0? 1:0);
   }
   }
 

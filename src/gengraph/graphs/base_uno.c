@@ -29,7 +29,7 @@ int uno(query* Q)
 
   case QUERY_ADJ:{
     point const *pos=Q->xy->pos;
-    RET_a((pos[Q->i].x==pos[Q->j].x)||(pos[Q->i].y==pos[Q->j].y));
+    RET_a((pos[Q->i].x==pos[Q->j].x)||(pos[Q->i].y==pos[Q->j].y)? 1:0);
   }
   }
 

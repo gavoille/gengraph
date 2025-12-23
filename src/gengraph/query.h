@@ -62,7 +62,7 @@ struct query {
   int error; // code d'erreur, 0 si tout est ok, >0 sinon
   int n, d; // nombre de sommets du graphe (QUERY_INIT), degré du sommet demandé (QUERY_LIST)
   int * L; // voisins du sommet demandé (QUERY_LIST)
-  bool a; // adjacence : est-ce que i a un arc vers j ? (QUERY_ADJ)
+  int a; // adjacence : combien y a-t-il d'arcs de i vers j ? (QUERY_ADJ)
   graph * G; // graphe (utilisé par les graphes basés sur stored)
   char name[NAMEMAX]; // nom du sommet i (QUERY_NAME)
 
@@ -99,6 +99,7 @@ typedef struct {
   int i, j; // dernière arête renvoyée par le générateur, en mode QUERY_ADJ
   int * L; // voisinage du sommet en cours, pour le mode QUERY_LIST
   int d, a; // degré et indice de voisin, pour le mode QUERY_LIST
+            // avec le mode QUERY_ADJ, .a est le nombre d'arêtes parallèles restantes
 } query_edge_data;
 
 
@@ -106,23 +107,25 @@ typedef struct {
 // en général, il faut utiliser les fonctions haut niveau ci-dessous
 #define QueryCall(Q, step) ((Q)->code = QUERY_##step, (Q)->adj(Q))
 
-inline bool QueryAdj(query * Q, int i, int j)
+inline int QueryAdj(query * Q, int i, int j)
 /* Exécute l'étape QUERY_ADJ. */
 {
   Q->code = QUERY_ADJ;
   Q->i = i, Q->j = j;
   if (!Q->loop && i == j) {
-    Q->a = false;
+    Q->a = 0;
   } else {
     Q->adj(Q);
   }
   return Q->a;
 }
 
-inline bool QueryAdjOrdered(query * Q, int i, int j)
+inline int QueryAdjOrdered(query * Q, int i, int j)
 /* Exécute l'étape QUERY_ADJ, en réordonnant i et j si le graphe est non orienté. */
 {
-  if (!Q->directed && i > j) SWAP(i, j); // nécessaire pour beaucoup de graphes
+  if (!Q->directed && i > j) {
+    return QueryAdj(Q, j, i); // inversion nécessaire pour beaucoup de graphes
+  }
   return QueryAdj(Q, i, j);
 }
 

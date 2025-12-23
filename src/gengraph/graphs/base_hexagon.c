@@ -88,7 +88,7 @@ int whexagon(query* Q)
     if((Q->i<t)&&(Q->j<t)) return hexagon(Q);
 
     // teste si i et j sont hors l'hexagone
-    if((Q->i>=t)&&(Q->j>=t)) RET_a(false);
+    if((Q->i>=t)&&(Q->j>=t)) RET_a(0);
 
     // on a i dans l'hexagone et j en dehors car i<j
     lj=(Q->j-t)/q;cj=(Q->j-t)%q; // j est le centre de l'hexagone (lj,cj)
@@ -99,7 +99,7 @@ int whexagon(query* Q)
     if(((p&1)==0)&&(Q->i>=p*t)) Q->i++; // on recorrige
     li=Q->i/t;ci=Q->i%t; // (li,ci) coordonnées de i
 
-    RET_a( ((li==lj)||(li==(lj+1))) && (abs(2*cj+1+(lj&1)-ci)<2) );
+    RET_a( ((li==lj)||(li==(lj+1))) && (abs(2*cj+1+(lj&1)-ci)<2)? 1:0 );
   }
 
   return 1;

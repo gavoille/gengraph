@@ -159,11 +159,11 @@ int mikado(query* Q)
   case QUERY_ADJ: {
     struct optim * optim = Q->data;
     vdata v1 = optim->v[Q->i], v2 = optim->v[Q->j];
-    if (v1.seg[0] == v2.seg[0]) RET_a(abs(v1.pos[0] - v2.pos[0]) == 1);
-    if (v1.seg[0] == v2.seg[1]) RET_a(abs(v1.pos[0] - v2.pos[1]) == 1);
-    if (v1.seg[1] == v2.seg[0]) RET_a(abs(v1.pos[1] - v2.pos[0]) == 1);
-    if (v1.seg[1] == v2.seg[1]) RET_a(abs(v1.pos[1] - v2.pos[1]) == 1);
-    RET_a(false);
+    if (v1.seg[0] == v2.seg[0]) RET_a(abs(v1.pos[0] - v2.pos[0]) == 1 ? 1 : 0);
+    if (v1.seg[0] == v2.seg[1]) RET_a(abs(v1.pos[0] - v2.pos[1]) == 1 ? 1 : 0);
+    if (v1.seg[1] == v2.seg[0]) RET_a(abs(v1.pos[1] - v2.pos[0]) == 1 ? 1 : 0);
+    if (v1.seg[1] == v2.seg[1]) RET_a(abs(v1.pos[1] - v2.pos[1]) == 1 ? 1 : 0);
+    RET_a(0);
   }
 
   case QUERY_LIST: {

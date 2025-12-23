@@ -37,13 +37,13 @@ int aqua(query* Q)
   }
 
   case QUERY_ADJ:{
-    if(Q->i==Q->j) RET_a(false);
+    if(Q->i==Q->j) RET_a(0);
     int (*rep)[n]=Q->data;
 
     // compte et mémorise les différences entre rep[i] et rep[j]: il y en a au moins 2
     for(k=0,x=y=-1;k<n;k++)
       if(rep[Q->i][k]!=rep[Q->j][k]){
-        if((x>=0)&&(y>=0)) RET_a(false); // si plus de 2 différences, alors pas d'arc
+        if((x>=0)&&(y>=0)) RET_a(0); // si plus de 2 différences, alors pas d'arc
         if(x<0) x=k; else if(y<0) y=k;
       }
 
@@ -52,10 +52,10 @@ int aqua(query* Q)
     for(t=0;t<2;t++){ // les deux cas sont identiques en inversant x et y
       k=min(C[y],rep[Q->i][x]+rep[Q->i][y]) - rep[Q->i][y];
       if((rep[Q->j][y]==rep[Q->i][y]+k)&&
-         (rep[Q->j][x]==rep[Q->i][x]-k)) RET_a(true);
+         (rep[Q->j][x]==rep[Q->i][x]-k)) RET_a(1);
       SWAP(x,y); // inverse x et y
     }
-    RET_a(false);
+    RET_a(0);
   }
   }
 

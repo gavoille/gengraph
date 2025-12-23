@@ -51,25 +51,25 @@ int alkane(query* Q)
   case QUERY_ADJ:;
     int i=Q->i,j=Q->j;
     if((i<n)&&(n<=j)){ // i dans C et j dans H
-      if(b) RET_a(true); // cas du methane qui n'a qu'un seul C
+      if(b) RET_a(1); // cas du methane qui n'a qu'un seul C
       j-=n;
-      if(j<3*wrap[1]) RET_a(j/3==i); // deg(j)=1
+      if(j<3*wrap[1]) RET_a(j/3==i? 1:0); // deg(j)=1
       j-=3*wrap[1],i-=wrap[1];
-      if(j<1*wrap[2]) RET_a(j/1==i); // deg(j)=3
+      if(j<1*wrap[2]) RET_a(j/1==i? 1:0); // deg(j)=3
       j-=1*wrap[2],i-=wrap[2]+wrap[3];
-      RET_a(j/2==i);                    // deg(j)=2
+      RET_a(j/2==i? 1:0);                    // deg(j)=2
     }
-    if(j>=n) RET_a(false); // i et j >=n => pas d'arête
+    if(j>=n) RET_a(0); // i et j >=n => pas d'arête
 
     switch(type){ // i et j sont dans C
 
     case ALK_NOR:
       // 0-2-...-1
-      RET_a((j-i==n-1)||((j==i+1)&&(i>=1)));
+      RET_a((j-i==n-1)||((j==i+1)&&(i>=1))? 1:0);
 
     case ALK_CYC:
       // 0-1-2-...-0
-      RET_a((j-i==n-1)||(j==i+1));
+      RET_a((j-i==n-1)||(j==i+1)? 1:0);
 
     case ALK_ISO:
       // 0
@@ -77,7 +77,7 @@ int alkane(query* Q)
       // 1-3-4-...-2
       RET_a( ((i<2)&&(j==3))||
              ((i==2)&&(j==n-1))||
-             ((j==i+1)&&(i>=3))
+             ((j==i+1)&&(i>=3))? 1:0
              );
 
     case ALK_NEO:
@@ -88,7 +88,7 @@ int alkane(query* Q)
       // 2
       RET_a( ((i<3)&&(j==4))||
              ((i==3)&&(j==n-1))||
-             ((j==i+1)&&(i>=4))
+             ((j==i+1)&&(i>=4))? 1:0
              );
 
     case ALK_SEC:
@@ -101,7 +101,7 @@ int alkane(query* Q)
              ((i==2)&&(j==n-1))||
              ((i==3)&&(j==a))||
              ((j==i+1)&&(i>=3)&&(j<a))||
-             ((j==i+1)&&(i>=a))
+             ((j==i+1)&&(i>=a))? 1:0
              );
 
     case ALK_TER:
@@ -120,7 +120,7 @@ int alkane(query* Q)
              ((i==4)&&(j==b))||
              ((j==i+1)&&(i>=4)&&(j<a))||
              ((j==i+1)&&(i>=a)&&(j<b))||
-             ((j==i+1)&&(i>=b))
+             ((j==i+1)&&(i>=b))? 1:0
              );
     }
 

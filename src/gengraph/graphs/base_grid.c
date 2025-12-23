@@ -43,7 +43,7 @@ int grid(query* Q)
   }
 
   case QUERY_ADJ: {
-    if (Q->directed && Q->j > Q->i) RET_a(false);
+    if (Q->directed && Q->j > Q->i) RET_a(0);
     bool * wrap = Q->data;
     int z = 0, k = 0, b = 0;
     while (k < d && b < 2) {
@@ -57,7 +57,7 @@ int grid(query* Q)
       Q->j /= p;
       ++k;
     }
-    RET_a(b == 1 && z == d - 1);
+    RET_a(b == 1 && z == d - 1 ? 1 : 0);
   }
 
   case QUERY_LIST: {
@@ -100,7 +100,7 @@ int grid(query* Q)
 
 int clebsch(query* Q)
 {
-  if((Q->code==QUERY_ADJ)&&((Q->i|Q->j)==Q->n-1)&&((Q->i&Q->j)==0)) RET_a(true);
+  if((Q->code==QUERY_ADJ)&&((Q->i|Q->j)==Q->n-1)&&((Q->i&Q->j)==0)) RET_a(1);
   // sommets opposés
   return grid(Q);
 }

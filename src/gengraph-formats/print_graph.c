@@ -33,17 +33,17 @@ void PrintGraphMatrix(graph const* G, bool t)
 */
 {
   int const n=G->n;
-  NALLOC0(bool,M,n);
+  NALLOC0(int,M,n);
 
   int z=0;
   for(int u=0;u<n;u++){
     int d=G->d[u];
     if(t) z=u;
-    for(int i=0;i<d;++i) M[G->L[u][i]]=true;
+    for(int i=0;i<d;++i) ++M[G->L[u][i]];
     for(int i=0;i<n;++i)
       if(i<z) printf(" ");
-      else printf("%c",M[i]? '1':'0');
-    for(int i=0;i<d;++i) M[G->L[u][i]]=false; // remet rapidement M[] tout à 0
+      else printf(M[i]>9? "+":"%d",M[i]);
+    for(int i=0;i<d;++i) M[G->L[u][i]]=0; // remet rapidement M[] tout à 0
     printf("\n");
   }
 

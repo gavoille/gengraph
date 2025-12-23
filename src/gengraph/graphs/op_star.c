@@ -39,10 +39,10 @@ int op_star(query * Q)
     } else if (Q->i < subQ->n) {
       RET_a(!Q->directed &&
           (n <= 0 ? (Q->j - subQ->n) / -n == Q->i :
-            optim->parents[Q->j - subQ->n] == Q->i));
+            optim->parents[Q->j - subQ->n] == Q->i) ? 1 : 0);
     } else {
-      RET_a(n <= 0 ? (Q->i - subQ->n) / -n == Q->j :
-          optim->parents[Q->i - subQ->n] == Q->j);
+      RET_a((n <= 0 ? (Q->i - subQ->n) / -n == Q->j :
+          optim->parents[Q->i - subQ->n] == Q->j) ? 1 : 0);
     }
   }
 
@@ -129,11 +129,11 @@ int op_apex(query * Q)
     if (Q->i < subQ->n && Q->j < subQ->n) {
       RET_a(QueryAdj(subQ, Q->i, Q->j));
     } else if (Q->i >= subQ->n && Q->j >= subQ->n) {
-      RET_a(n < 0);
+      RET_a(n < 0 ? 1 : 0);
     } else if (Q->i < subQ->n && Q->j >= subQ->n) {
-      RET_a(!Q->directed);
+      RET_a(Q->directed ? 0 : 1);
     }
-    RET_a(true);
+    RET_a(1);
 
   case QUERY_LIST: {
     int nApex = abs(n);

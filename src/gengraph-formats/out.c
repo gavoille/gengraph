@@ -93,7 +93,7 @@ static void InitQueryLabeling(query * Q, int level)
   if (level < FORMAT.label.depth || FORMAT.label.type == 1) {
     Q->label = 1;
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      InitQueryLabeling(Q->param.Q[Qnum], level + 1);
+      InitQueryLabeling(Q->param.Q[Qnum], Q->adj == stored ? level : level + 1);
     }
   } else {
     Q->label = FORMAT.label.type;

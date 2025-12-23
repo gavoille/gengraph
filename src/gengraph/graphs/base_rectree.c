@@ -95,17 +95,17 @@ int rectree(query* Q)
       y--; // y est dans l'un des sous-arbres
       if(x==0){ // x est la racine
         for(i=s=0;i<d;++i){
-          if(y==s) RET_a(true); // y fils i de x
+          if(y==s) RET_a(1); // y fils i de x
           s += n_rectree(p-f[i],f,d); // taille du fils i
         }
-        RET_a(false); // y n'est pas un fils de x
+        RET_a(0); // y n'est pas un fils de x
       }
       x--; // x est dans l'un des sous-arbres
       for(i=s=0;i<d;++i){ // trouver le sous-arbre contenant x
         n=n_rectree(p-f[i],f,d); // taille du fils i
         if((s<=x)&&(x<s+n)){ // x est dans le le fils i
           x -= s, y -= s; // renumérote x,y à partir de s
-          if(y>=n) RET_a(false); // y est dans un sous-arbre différent
+          if(y>=n) RET_a(0); // y est dans un sous-arbre différent
           // x et y sont dans le même sous-arbre, le fils i
           p -= f[i]; // hauteur du fils i
           break; // sort du for(i=...)

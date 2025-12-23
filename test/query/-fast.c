@@ -72,7 +72,7 @@ int main(int argc, char * argv[])
     ParseArgs(1, ARGS.argc);
     assert(QSTACK.cur == -1);
 
-    char const * moreArgsFast[] = { "-op", "simplify", "-op", "noloop", dirStr, "-fast",
+    char const * moreArgsFast[] = { "-op", "sort", "-op", "noloop", dirStr, "-fast",
       "-output", outputFilenameFast.s };
     hm_memcpy(argv + 3, graphCmds[i].cmd, k);
     hm_memcpy(argv + 3 + k, moreArgsFast, array_len(moreArgsFast));

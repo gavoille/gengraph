@@ -982,6 +982,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("half"), op_half, (.nbQueries = 1, .directed = true));
     GRAPH_CONFIG(("transpose"), op_transpose, (.nbQueries = 1, .directed = true));
     GRAPH_CONFIG(("simplify"), op_simplify, (.nbQueries = 1));
+    GRAPH_CONFIG(("sort"), op_sort, (.nbQueries = 1));
     GRAPH_CONFIG(("subdiv"), op_subdiv, (I_USER("n"), .nbQueries = 1));
     GRAPH_CONFIG(("prune"), op_prune, (I_USER("d"), .nbQueries = 1));
     GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2));
