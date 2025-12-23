@@ -7,7 +7,7 @@
 #include <ctype.h>
 
 
-void OutHtmlInit(FILE * file, query * Q)
+void OutHtmlInit(FILE * file, query * Q, int d[Q->n])
 /* Début de la sortie du format HTML. */
 {
   OUT.vSize = 11. * VIEW.vSize;
@@ -15,6 +15,11 @@ void OutHtmlInit(FILE * file, query * Q)
   #define VISJS_JS "vis-network.min.js"
   #define VISJS_CDN_URL "https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.7/standalone/umd/"
   fprintf(file, "<!DOCTYPE html>\n");
+  if (FORMAT.header) {
+    fprintf(file, "<!--\n");
+    Header(file, Q, " ", d);
+    fprintf(file, "-->\n");
+  }
   fprintf(file, "<html lang=\"fr\">\n");
   fprintf(file, "<head>\n");
   fprintf(file, "<meta charset=\"utf-8\" />\n");
@@ -42,7 +47,7 @@ void OutHtmlInit(FILE * file, query * Q)
 }
 
 
-void OutHtmlEnd(FILE * file, query * Q, int * d)
+void OutHtmlEnd(FILE * file, query * Q, int d[Q->n])
 /* Fin de la sortie du format HTML. */
 {
   fprintf(file, "]);\n\n"); // fin de E = [...]
@@ -114,10 +119,4 @@ void OutHtmlEnd(FILE * file, query * Q, int * d)
   fprintf(file, "\n};\n</script>\n");
   fprintf(file, "</body>\n");
   fprintf(file, "</html>\n");
-
-  if (FORMAT.header) {
-    fprintf(file, "<!--\n");
-    Header(file, Q, HEADER_BASE | HEADER_EDGES, "--", d);
-    fprintf(file, "-->\n");
-  }
 }

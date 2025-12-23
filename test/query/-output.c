@@ -1,4 +1,5 @@
 #include "../common.h"
+#include <gengraph/util/misc.h>
 
 
 int main(int argc, char * argv[])
@@ -7,41 +8,67 @@ int main(int argc, char * argv[])
   // ChangeMainSeed(0ul);
 
 
-  fixed_str filename;
+  uint64_t seed = RAND64();
+  char seedStr[32];
+  sprintf(seedStr, "%" PRIu64, seed);
 
-  // on teste juste que les écritures de graphes ne causent pas de plantage
 
-  filename = ChangeFilename(argv[0], "graph-output.gg");
-  Run("random", "30", ".3", "-output", filename.s);
+  #define MAX_ARGS 20
+  struct {
+    char const * cmd[MAX_ARGS];
+    char const * filename;
+  } graphCmds[] = {
+    { { "random", "30", ".3" }, "graph-output.gg" },
+    { { "ring", "50", "8", "5", "9", "." }, "graph-output.list" },
+    { { "grid", "5", "5", "5", ".", "-format", "vertex", "124" }, "graph-output-vertex.txt" },
+    { { "random", "30", ".3" }, "graph-output.mat" },
+    { { "random", "30", ".3" }, "graph-output.smat" },
+    { { "gabriel", "80" }, "graph-output.pos" },
+    { { "random", "30", ".3" }, "graph-output.gv" },
+    { { "random", "30", ".3" }, "graph-output.html" },
+    { { "gabriel", "80" }, "graph-output.tex" },
+    { { "random", "30", ".3" }, "graph-output.gml" },
+    { { "random", "30", ".3" }, "graph-output.graphml" },
+    { { "random", "30", ".3" }, "graph-output.tgf" },
+    { { "random", "30", ".3" }, "graph-output.pdf" },
+    { { "random", "30", ".3" }, "graph-output.png" },
+  };
 
-  filename = ChangeFilename(argv[0], "graph-output.list");
-  Run("ring", "50", "8", "5", "9", ".", "-fast", "-output", filename.s);
+  for (size_t i = 0; i < array_len(graphCmds); ++i) {
+    fixed_str filename = ChangeFilename(argv[0], graphCmds[i].filename);
 
-  filename = ChangeFilename(argv[0], "graph-output.mat");
-  Run("random", "30", ".3", "-directed", "-output", filename.s);
+    char const * ggArgv[MAX_ARGS * 2] = { "gengraph", "-main-seed", seedStr, "-format", "auto" };
+    size_t nbArgs = 0; // nombre d'arguments
+    while (nbArgs < MAX_ARGS && graphCmds[i].cmd[nbArgs] != NULL) ++nbArgs;
+    hm_memcpy(ggArgv + 5, graphCmds[i].cmd, nbArgs);
 
-  filename = ChangeFilename(argv[0], "graph-output.smat");
-  Run("random", "30", ".3", "-output", filename.s);
+    // on teste juste que les écritures de graphes ne causent pas de plantage,
+    // en combinant les options -directed, -fast, -vsize deg et -header, activées ou non
+    for (int j = 0; j < 16; ++j) {
+      int k = 5 + nbArgs;
+      ggArgv[k] = (j & 1) == 1 ? "-directed" : "-undirected";
+      ++k;
+      if ((j & 2) == 2) {
+        ggArgv[k] = "-fast";
+        ++k;
+      }
+      ggArgv[k] = "-vsize";
+      k++;
+      ggArgv[k] = (j & 4) == 4 ? "deg" : "none";
+      ++k;
+      ggArgv[k] = (j & 8) == 8 ? "-header" : "-noheader";
+      ++k;
+      ggArgv[k] = "-output";
+      ++k;
+      ggArgv[k] = filename.s;
+      ++k;
+      ARGS.argc = k;
+      ARGS.argv = ggArgv;
+      ParseArgs(1, ARGS.argc);
+      assert(QSTACK.cur == -1);
+    }
+  }
 
-  filename = ChangeFilename(argv[0], "graph-output-vertex.txt");
-  Run("grid", "5", "5", "5", ".",
-    "-format", "vertex", "124", "-output", filename.s, "-format", "auto");
 
-  filename = ChangeFilename(argv[0], "graph-output.pos");
-  Run("gabriel", "80", "-output", filename.s);
-
-  filename = ChangeFilename(argv[0], "graph-output.gv");
-  Run("random", "30", ".3", "-output", filename.s);
-
-  filename = ChangeFilename(argv[0], "graph-output.html");
-  Run("random", "30", ".3", "-directed", "-output", filename.s);
-
-  filename = ChangeFilename(argv[0], "graph-output.tex");
-  Run("gabriel", "80", "-output", filename.s);
-
-  filename = ChangeFilename(argv[0], "graph-output.pdf");
-  Run("random", "30", ".3", "-output", filename.s);
-
-  filename = ChangeFilename(argv[0], "graph-output.png");
-  Run("random", "30", ".3", "-output", filename.s);
+  DeinitTest();
 }

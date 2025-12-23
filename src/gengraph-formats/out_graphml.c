@@ -2,13 +2,13 @@
 #include <gengraph/xy.h>
 
 
-void OutGraphmlInit(FILE * file, query * Q)
+void OutGraphmlInit(FILE * file, query * Q, int d[Q->n])
 /* Début de la sortie du format GraphML. */
 {
   fprintf(file, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
   if (FORMAT.header) {
     fprintf(file, "<!--\n");
-    Header(file, Q, HEADER_BASE, " ", NULL);
+    Header(file, Q, " ", d);
     fprintf(file, "-->\n");
   }
   fprintf(file, "<graphml xmlns=\"http://graphml.graphdrawing.org/xmlns\"\n"
@@ -23,7 +23,7 @@ void OutGraphmlInit(FILE * file, query * Q)
   double xScale, yScale;
   ComputePixelsScales(Q, &xScale, &yScale);
   for (int i = 0; i < Q->n; ++i) {
-    if (Q->xy == NULL || Q->xy->pos == NULL) {
+    if (Q->xy == NULL) {
       fprintf(file, "    <node id=\"%d\"/>\n", i);
     } else {
       fprintf(file, "    <node id=\"%d\">\n", i);
@@ -39,14 +39,9 @@ void OutGraphmlInit(FILE * file, query * Q)
 }
 
 
-void OutGraphmlEnd(FILE * file, query * Q, int * d)
+void OutGraphmlEnd(FILE * file, query * Q, int d[Q->n])
 /* Fin de la sortie du format GraphML. */
 {
   fprintf(file, "  </graph>\n");
   fprintf(file, "</graphml>\n");
-  if (FORMAT.header) {
-    fprintf(file, "<!--\n");
-    Header(file, Q, HEADER_EDGES, " ", d);
-    fprintf(file, "-->\n");
-  }
 }

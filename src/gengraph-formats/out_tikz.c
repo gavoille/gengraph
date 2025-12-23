@@ -48,17 +48,19 @@ static fixed_str TikzScale(query * Q)
 }
 
 
-void OutTikzInit(FILE * file, query * Q)
+void OutTikzInit(FILE * file, query * Q, int d[Q->n])
 /*
   Début de la sortie du format LaTeX utilisant TikZ : entête TeX et
   positions des sommets.
 */
 {
-  if (Q->xy == NULL || Q->xy->pos == NULL) {
+  if (Q->xy == NULL) {
     FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format tikz");
   }
 
-  if (FORMAT.header) Header(file, Q, HEADER_BASE, "%", NULL);
+  if (FORMAT.header) {
+    Header(file, Q, "%", d);
+  }
 
   OUT.vSize = 4. * VIEW.vSize;
 
@@ -80,30 +82,7 @@ void OutTikzInit(FILE * file, query * Q)
   fprintf(file, "  \\node at (1, 1) {};\n");
   fprintf(file, "\n");
 
-  fprintf(file, "  \\tikzset{every node/.style={coordinate}}\n");
-  for (int i = 0; i < Q->n; ++i) {
-    fprintf(file, "  \\node (%d) at (%.3lf, %.3lf)", i, Q->xy->pos[i].x, Q->xy->pos[i].y);
-    if (FORMAT.label.type == 0 || FORMAT.label.outer) {
-      fprintf(file, " {};\n");
-    } else {
-      fixed_str name = LatexEscape(QueryName(Q, i));
-      fprintf(file, " {$%s$};\n", name.s);
-    }
-  }
-
-  fprintf(file, "\n");
-  fprintf(file, "  \\graph {\n");
-}
-
-
-void OutTikzEnd(FILE * file, query * Q, int * d)
-/* Fin de la sortie du format LaTeX utilisant TikZ. */
-{
-  fprintf(file, "  };\n");
-  fprintf(file, "\n");
-
   color_data colData = GetColorData(Q, d);
-
   struct vsize_deg_info sizeInfo;
   if (FORMAT.vSize == 1 && Q->n > 0) { // taille en fonction du degré
     sizeInfo = GetInfoForDegVSize(Q->n, d);
@@ -112,16 +91,16 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
   // dessin des sommets avec ou sans étiquette à l'intérieur
   fprintf(file, "  \\tikzset{every node/.style={vertex}}\n");
   for (int i = 0; i < Q->n; ++i) {
-    fprintf(file, "  \\node ");
+    fprintf(file, "  \\node (%d)", i);
     if (colData.nb > 0) {
       color col = colData.colors[colData.vColIndices[i]];
-      fprintf(file, "[fill={rgb,255:red,%d;green,%d;blue,%d}] ", col.r, col.g, col.b);
+      fprintf(file, " [fill={rgb,255:red,%d;green,%d;blue,%d}]", col.r, col.g, col.b);
     }
     if (FORMAT.vSize == 1) {
       double sz = sizeInfo.minSize + sizeInfo.stepSize * (d[i] - sizeInfo.minDeg);
-      fprintf(file, "[minimum size=%.3lfpt] ", sz);
+      fprintf(file, " [minimum size=%.3lfpt]", sz);
     }
-    fprintf(file, "at (%d)", i);
+    fprintf(file, " at (%.3lf, %.3lf)", Q->xy->pos[i].x, Q->xy->pos[i].y);
     if (FORMAT.label.type == 0 || FORMAT.label.outer) {
       fprintf(file, " {};\n");
     } else {
@@ -135,15 +114,25 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
     fprintf(file, "\n");
     fprintf(file, "\\tikzset{every node/.style={draw=none,minimum size=%.3lfpt}}\n", OUT.vSize);
     for (int i = 0; i < Q->n; ++i) {
-      fprintf(file, "  \\node ");
+      fprintf(file, "  \\node");
       if (FORMAT.vSize == 1) {
         double sz = sizeInfo.minSize + sizeInfo.stepSize * (d[i] - sizeInfo.minDeg);
-        fprintf(file, "[minimum size=%lfpt] ", sz + NODE_PADDING);
+        fprintf(file, " [minimum size=%lfpt]", sz + NODE_PADDING);
       }
       fixed_str name = LatexEscape(QueryName(Q, i));
       fprintf(file, " at (%d) [above left] {$%s$};\n", i, name.s);
     }
   }
+
+  fprintf(file, "\n");
+  fprintf(file, "  \\graph {\n");
+}
+
+
+void OutTikzEnd(FILE * file, query * Q, int d[Q->n])
+/* Fin de la sortie du format LaTeX utilisant TikZ. */
+{
+  fprintf(file, "  };\n");
 
   if (VIEW.caption != NULL) { // légende
     double x = (Q->xy->bbox.xMin + Q->xy->bbox.xMax) / 2.,
@@ -157,6 +146,4 @@ void OutTikzEnd(FILE * file, query * Q, int * d)
   fprintf(file, "\\end{tikzpicture}\n");
   fprintf(file, "\n");
   fprintf(file, "\\end{document}\n");
-
-  if (FORMAT.header) Header(file, Q, HEADER_EDGES, "%", d);
 }

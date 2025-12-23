@@ -82,7 +82,7 @@ enum {
 
 
 void PrintSeeds(query * Q, FILE * file);
-void Header(FILE * file, query * Q, int flags, cstring prefix, int * d);
+void Header(FILE * file, query * Q, cstring prefix, int d[Q->n]);
 
 void Output(cstring filename, query * Q, bool freeQ);
 void OutputGroup(cstring filename, query_group_t QG, bool freeQ);

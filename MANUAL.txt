@@ -204,6 +204,11 @@ DESCRIPTION
       [[``-variant``]], [[``-[un]directed``]], [[``-[no]loop``]],
       [[``-xy``]], [[``-norm``]] et [[``-xy-as-default``]].
 
+      Les seules options consommant une requête sont [[``-output``]],
+      [[``-visu[-as]``]] et [[``-check``]]. Pour éviter de perdre la
+      requête, il faut la dupliquer avec ``-dup`` avant d'utiliser ces
+      options.
+
       Par abus de langage, on désigne souvent par le terme « graphe »
       une requête (qui peut provenir d'une opération), ou encore une
       classe de graphes proposée par GenGraph.
@@ -942,12 +947,23 @@ OPTIONS
          Avec le format simple ([[``-format``]]), le ou les graphes
          pourront être chargés par la suite avec ''load'' ou ''load+''.
 
+         Avec la plupart des options [[``-vcolor``]], la requête est
+         /'/stockée/'/ (comme avec [[``-store``]]) avant d'être
+         enregistrée. Sinon, avec les options [[``-header``]],
+         [[``-vsize deg``]] et [[``-vcolor deg[r]``]], un premier
+         parcours du graphe a lieu avant l'enregistrement des arêtes,
+         pour déterminer les degrés des sommets. Dans ce dernier cas,
+         ``-store`` peut permettre d'éviter un deuxième parcours complet
+         d'une grande matrice d'adjacence :
+
+         Ex : gengraph -header ''random'' 10000 .01 -store **-output fichier**
+
 ....  ``-visu-as <fichier>``
 ....  ``-visu``
 
-         Enregistre le graphe dans ``fichier`` et essaie de l'ouvrir. Le
-         format est forcément déterminé par l'extension comme avec
-         ``[[-format]] auto``.
+         Enregistre le graphe dans ``fichier`` (comme [[``-output``]])
+         et essaie de l'ouvrir. Le format est forcément déterminé par
+         l'extension comme avec ``[[-format]] auto``.
 
          La variable d'environnement ``FILE_OPENER`` peut être définie
          pour déterminer le programme auquel fournir le chemin vers le
@@ -2466,14 +2482,10 @@ OPTIONS
          à la C++ (``//``). Par défaut aucun préambule n'est affiché.
          Les informations affichées sont :
 
-         - l'heure, la date et la graine du générateur d'aléatoire ;
+         - l'heure, la date et les graines de génération d'aléatoire ;
          - la ligne de commande qui a produit la génération du graphe ;
-         - le nombre de sommets, d'arêtes, les degrés maximum et minimum.
-
-         Avec la plupart des formats, le nombre d'arêtes (et les degrés
-         min et max) n'est pas déterminé avant l'affichage du graphe.
-         Pour cette raison, ces nombres ne sont affichés qu'après le
-         graphe.
+         - le nombre de sommets, d'arêtes, les degrés maximum et
+           minimum.
 
          Pour n'avoir que le préambule, utiliser ``-header`` avec
          l'option ``[[-format]] none``. Voir aussi [[``-check info``]].

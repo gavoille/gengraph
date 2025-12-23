@@ -140,6 +140,9 @@ bool ParseOutputSettingsOptions(void)
     } else if (strcmp(type, "vertex") == 0) {
       FORMAT.format = GG_F_LIST;
       NextArg("i", "%d", &FORMAT.vertex0);
+      if (FORMAT.vertex0 < 0) {
+        FatalError(GGERR_NEGATIVE_ID, FORMAT.vertex0);
+      }
     } else {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur); // le format n'a pas été trouvé
     }

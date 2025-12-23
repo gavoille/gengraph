@@ -69,45 +69,39 @@ void PrintSeeds(query * Q, FILE * file)
 { PrintSeedsAux(Q, file, 0); }
 
 
-void Header(FILE * file, query * Q, int flags, cstring prefix, int * d)
+void Header(FILE * file, query * Q, cstring prefix, int d[Q->n])
 /*
-  Affiche un préambule pour la requête Q dans le fichier file. Les
-  éléments du préambule sont déterminés par flags. Chaque ligne est
-  préfixée par prefix.
+  Affiche un préambule pour la requête Q dans le fichier file, si le
+  booléen FORMAT.header est à vrai. Chaque ligne est commencée par
+  prefix suivi d'une espace. d doit contenir les degrés du graphe.
 */
 {
-  bool surroundings = flags != 0 && strcmp(prefix, " ") != 0;
+  if (!FORMAT.header) {
+    return;
+  }
+
+  bool surroundings = strcmp(prefix, " ") != 0;
   if (surroundings) {
     fprintf(file, "%s\n", prefix);
   }
 
-  // affichage de la date, nom du graphe, ligne de commande et de n
-  if ((flags & HEADER_BASE) == HEADER_BASE) {
-    fprintf(file, "%s %s\n", prefix, CurDateTimeStr());
-    fprintf(file, "%s %s\n", prefix, GetInvocationCmd().s);
-    fprintf(file, "%s main seed: %" PRIu64 "\n", prefix, FORMAT.mainSeed);
-    fprintf(file, "%s query seeds: ", prefix);
-    PrintSeeds(Q, file);
-    fprintf(file, "\n");
-    fprintf(file, "%s n=%d", prefix, Q->n);
-  }
+  // affichage de la date, de la ligne de commande et des graines avec le nom du graphe
+  fprintf(file, "%s %s\n", prefix, CurDateTimeStr());
+  fprintf(file, "%s %s\n", prefix, GetInvocationCmd().s);
+  fprintf(file, "%s main seed: %" PRIu64 "\n", prefix, FORMAT.mainSeed);
+  fprintf(file, "%s query seeds: ", prefix);
+  PrintSeeds(Q, file);
+  fprintf(file, "\n");
 
-  // affichage du nombre d'arêtes, maxdeg et mindeg
-  if ((flags & HEADER_EDGES) == HEADER_EDGES) {
-    struct deg_info info = ComputeDegInfo(Q->n, d);
-    if ((flags & HEADER_BASE) != HEADER_BASE) {
-      fprintf(file, "%s", prefix);
-    }
-    fprintf(file, " m=%ld", info.nbEdges);
-    fprintf(file, " maxdeg=%d", info.maxDeg);
-    fprintf(file, " mindeg=%d", info.minDeg);
-  }
+  // affichage de n, du nombre d'arêtes, de maxdeg et de mindeg
+  struct deg_info info = ComputeDegInfo(Q->n, d);
+  fprintf(file, "%s n=%d", prefix, Q->n);
+  fprintf(file, " m=%ld", info.nbEdges);
+  fprintf(file, " maxdeg=%d", info.maxDeg);
+  fprintf(file, " mindeg=%d\n", info.minDeg);
 
-  if (flags != 0) {
-    fprintf(file, "\n");
-    if (surroundings) {
-      fprintf(file, "%s\n", prefix);
-    }
+  if (surroundings) {
+    fprintf(file, "%s\n", prefix);
   }
 }
 

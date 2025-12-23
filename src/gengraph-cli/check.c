@@ -24,7 +24,7 @@ void Check(query* Q)
   }
 
   if (FORMAT.header) { // on affiche éventuellement un entête
-    Header(stdout, Q, HEADER_BASE | HEADER_EDGES, "//", Q->G->d);
+    Header(stdout, Q, "//", Q->G->d);
   }
 
   switch(CHECK.mode){

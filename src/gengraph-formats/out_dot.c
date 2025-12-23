@@ -84,15 +84,19 @@ static void ClosePipe(FILE * file)
 }
 
 
-FILE * OutDotInit(FILE * file, query * Q)
+FILE * OutDotInit(FILE * file, query * Q, int d[Q->n])
 /* Début de la sortie du format DOT. */
 {
   if (VIEW.dot.format!=NULL) file = PipeDot(file);
-  if(FORMAT.header) Header(file,Q,HEADER_BASE,"//",NULL);
+
+  Header(file,Q,"//",d);
+
   fprintf(file, "%sgraph {\n",(Q->directed)?"di":"");
+
   if(VIEW.caption!=NULL){
     fprintf(file, "\tgraph [label=\"%s\"];\n",FormatCaption(Q,VIEW.caption).s);
   }
+
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
   OUT.vSize = (usePos ? .05 : .12) * VIEW.vSize;
   if(VIEW.scale!=NULL){ // si "auto" on calcule une échelle en fonction de √n ou des BB
@@ -109,19 +113,37 @@ FILE * OutDotInit(FILE * file, query * Q)
     }
     fprintf(file, "\tgraph [scale=\"%s\"];\n",dotscale);
   }
+
   if(COLOR.list){
     fprintf(file, "\tgraph [layout=nop, splines=line];\n");
     fprintf(file, "\tnode [height=1.0, width=0.4, style=filled, shape=rectangle];\n");
+
+    color_data colData=GetColorData(Q, d);
+    if(colData.nb>0){ // couleur des sommets
+      fprintf(file, "\n");
+      for(int x=0;x<colData.nb;x++){
+        color c=colData.colors[x];
+        char label=' ';
+        for(int z=0;z<array_len(COLOR.rgb);z++) // on essaie de trouver la lettre correspondant à c
+          if(memcmp(&COLOR.rgb[z], &c, sizeof(c)) == 0) { label=COLOR.chars[z]; break; }
+        fprintf(file, "\t%d [pos=\"%d,0\", color=\"#%02x%02x%02x\", label=\"%c\", fontcolor=%s];\n",
+          x,10+28*x,c.r,c.g,c.b,label,(c.r+c.g+c.b<150)?"white":"black");
+      }
+      free(colData.colors);
+      free(colData.vColIndices);
+    }
+
     return file;
   }
+
   if(usePos){
     rectangle bbox=Q->xy->bbox;
     double const w=PosAspect(Q);
-    // layout=nop: pour dire à dot de ne pas re-calculer les positions
+    // layout=nop : pour dire à dot de ne pas recalculer les positions
     fprintf(file, "\tgraph [layout=nop, splines=line, bb=\"%.2lf,%.2lf,%.2lf,%.2lf\"];\n",
            w*bbox.xMin-2*VSIZEK*OUT.vSize,w*bbox.yMin-2*VSIZEK*OUT.vSize,
            w*bbox.xMax+2*VSIZEK*OUT.vSize,w*bbox.yMax+2*VSIZEK*OUT.vSize);
-    // si on ne met pas le "2*" on a des sommets tronqués ...
+    // si on ne met pas le "2*" on a des sommets tronqués...
 
     /* affiche éventuellement une sous-grille carrée, avant le
        graphe pour qu'elle apparaisse en arrière-plan. Le nombre
@@ -164,70 +186,58 @@ FILE * OutDotInit(FILE * file, query * Q)
       fprintf(file, "\n\t}\n\n");
     }
   }
+
   fprintf(file, "\tnode [");
   if(FORMAT.label.type==0||FORMAT.label.outer) fprintf(file, "label=\"\", shape=point, "); // sans label centré
   fprintf(file, "height=%.2lf, width=%.2lf];\n",OUT.vSize,OUT.vSize);
+
   if(strcmp(VIEW.dot.filter,"neato")==0) fprintf(file, "\tedge [len=%.2lf];\n",VIEW.dot.eLen);
   if(VIEW.dot.dirtype) fprintf(file, "\tedge [dir=%s];\n",VIEW.dot.dirtype);
   if(VIEW.dot.attr) fprintf(file, "\n// -dot attr\n%s\n\n",VIEW.dot.attr);
   fprintf(file, "\n");
-  return file;
-}
 
-
-void OutDotEnd(FILE * file, query * Q, int * d)
-/* Fin de la sortie du format DOT. */
-{
-  if(!COLOR.list){ // court-circuite l'affichage du graphe si "-vcolor list"
-    bool const usePos = Q->xy != NULL && !VIEW.noPos;
-    if(usePos || FORMAT.label.type!=0){ // affiche les labels des sommets
-      // NB: si Q->xy!=NULL, alors Q->xy->pos existe forcément
-      double w=PosAspect(Q);
-      fprintf(file, "\n");
-      for(int x=0;x<Q->n;x++){
-        fprintf(file, "\t%d [",x);
-        if(usePos) fprintf(file, "pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
-        if(usePos && FORMAT.label.type!=0) fprintf(file, ", ");
-        if(FORMAT.label.type!=0){
-          fprintf(file, "%slabel=\"%s\"", (FORMAT.label.outer)? "x": "", QueryName(Q,x));
-        }
-        fprintf(file, "];\n");
+  if(usePos || FORMAT.label.type!=0){ // affiche les positions et étiquettes des sommets
+    // NB : si Q->xy!=NULL, alors Q->xy->pos existe forcément
+    double w=PosAspect(Q);
+    fprintf(file, "\n");
+    for(int x=0;x<Q->n;x++){
+      fprintf(file, "\t%d [",x);
+      if(usePos) fprintf(file, "pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
+      if(usePos && FORMAT.label.type!=0) fprintf(file, ", ");
+      if(FORMAT.label.type!=0){
+        fprintf(file, "%slabel=\"%s\"", (FORMAT.label.outer)? "x": "", QueryName(Q,x));
       }
+      fprintf(file, "];\n");
     }
+  }
 
-    if(FORMAT.vSize==1 && Q->n>0){ // taille en fonction du degré
-      struct vsize_deg_info sizeInfo=GetInfoForDegVSize(Q->n, d);
-      fprintf(file, "\n");
-      for(int x=0;x<Q->n;x++){
-        double w=sizeInfo.minSize + sizeInfo.stepSize*(d[x]-sizeInfo.minDeg);
-        fprintf(file, "\t%d [height=%.2lf, width=%.2lf];\n",x,w,w);
-      }
+  if(FORMAT.vSize==1){ // taille en fonction du degré
+    struct vsize_deg_info sizeInfo=GetInfoForDegVSize(Q->n, d);
+    fprintf(file, "\n");
+    for(int x=0;x<Q->n;x++){
+      double w=sizeInfo.minSize + sizeInfo.stepSize*(d[x]-sizeInfo.minDeg);
+      fprintf(file, "\t%d [height=%.2lf, width=%.2lf];\n",x,w,w);
     }
   }
 
   color_data colData=GetColorData(Q, d);
   if(colData.nb>0){ // couleur des sommets
     fprintf(file, "\n");
-    if(COLOR.list){
-      for(int x=0;x<colData.nb;x++){
-        color c=colData.colors[x];
-        char label=' ';
-        for(int z=0;z<array_len(COLOR.rgb);z++) // on essaie de trouver la lettre correspondant à c
-          if(memcmp(&COLOR.rgb[z], &c, sizeof(c)) == 0) { label=COLOR.chars[z]; break; }
-        fprintf(file, "\t%d [pos=\"%d,0\", color=\"#%02x%02x%02x\", label=\"%c\", fontcolor=%s];\n",
-          x,10+28*x,c.r,c.g,c.b,label,(c.r+c.g+c.b<150)?"white":"black");
-      }
-    }else{
-      for(int x=0;x<Q->n;x++){
-        color c=colData.colors[colData.vColIndices[x]]; // c=couleur du degré (ou du rang) de x
-        fprintf(file, "\t%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",x,c.r,c.g,c.b);
-      }
+    for(int x=0;x<Q->n;x++){
+      color c=colData.colors[colData.vColIndices[x]]; // c=couleur du degré (ou du rang) de x
+      fprintf(file, "\t%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",x,c.r,c.g,c.b);
     }
     free(colData.colors);
     free(colData.vColIndices);
   }
 
+  return file;
+}
+
+
+void OutDotEnd(FILE * file, query * Q, int d[Q->n])
+/* Fin de la sortie du format DOT. */
+{
   fprintf(file, "}\n");
-  if(FORMAT.header) Header(file,Q,HEADER_EDGES,"//",d); // affiche les arêtes
   if(VIEW.dot.format!=NULL) ClosePipe(file);
 }

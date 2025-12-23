@@ -26,7 +26,6 @@ struct vsize_deg_info {
 
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
 typedef struct {
-  bool mem; // indique si le graphe doit être stocké en mémoire
   cstring termS, // terminateur de terme : "" (pour standard) ou ";" (dot)
     edgeS, // caractères pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
     indentS; // indentation en début de ligne de description d'arêtes
@@ -46,27 +45,28 @@ struct vsize_deg_info GetInfoForDegVSize(int n, int * d);
 fixed_str FormatCaption(query * Q, cstring caption);
 void ComputePixelsScales(query * Q, double * xScale, double * yScale);
 
-int * OutEdgesFast(FILE * file, query * Q);
-int * OutEdges(FILE * file, query * Q);
-int * OutList(FILE * file, query * Q);
-int * OutMatrix(FILE * file, query * Q, bool smatrix);
+void OutEdgesFast(FILE * file, query * Q);
+void OutEdges(FILE * file, query * Q);
+void OutVertex(FILE * file, query * Q, int i);
+void OutList(FILE * file, query * Q);
+void OutMatrix(FILE * file, query * Q, bool smatrix);
 void OutXY(FILE * file, query * Q);
 void OutTgfInit(FILE * file, query * Q);
 
-FILE * OutDotInit(FILE * file, query * Q);
-void OutDotEnd(FILE * file, query * Q, int * d);
+FILE * OutDotInit(FILE * file, query * Q, int d[Q->n]);
+void OutDotEnd(FILE * file, query * Q, int d[Q->n]);
 
-void OutHtmlInit(FILE * file, query * Q);
-void OutHtmlEnd(FILE * file, query * Q, int * d);
+void OutHtmlInit(FILE * file, query * Q, int d[Q->n]);
+void OutHtmlEnd(FILE * file, query * Q, int d[Q->n]);
 
-void OutTikzInit(FILE * file, query * Q);
-void OutTikzEnd(FILE * file, query * Q, int * d);
+void OutTikzInit(FILE * file, query * Q, int d[Q->n]);
+void OutTikzEnd(FILE * file, query * Q, int d[Q->n]);
 
-void OutGmlInit(FILE * file, query * Q);
-void OutGmlEnd(FILE * file, query * Q, int * d);
+void OutGmlInit(FILE * file, query * Q, int d[Q->n]);
+void OutGmlEnd(FILE * file, query * Q, int d[Q->n]);
 
-void OutGraphmlInit(FILE * file, query * Q);
-void OutGraphmlEnd(FILE * file, query * Q, int * d);
+void OutGraphmlInit(FILE * file, query * Q, int d[Q->n]);
+void OutGraphmlEnd(FILE * file, query * Q, int d[Q->n]);
 
 
 #endif

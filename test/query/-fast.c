@@ -60,23 +60,22 @@ int main(int argc, char * argv[])
 
   for (size_t i = 0; i < array_len(graphCmds); ++i) {
     char const * argv[MAX_ARGS * 2] = { "gengraph", "-main-seed", seedStr };
-    size_t k = 0; // nombre d'arguments
-    while (k < MAX_ARGS && graphCmds[i].cmd[k] != NULL) ++k;
+    size_t nbArgs = 0;
+    while (nbArgs < MAX_ARGS && graphCmds[i].cmd[nbArgs] != NULL) ++nbArgs;
+    hm_memcpy(argv + 3, graphCmds[i].cmd, nbArgs);
     char const * dirStr = graphCmds[i].directed ? "-directed" : "-undirected";
 
     char const * moreArgs[] = { dirStr, "-noloop", "-output", outputFilename.s };
-    hm_memcpy(argv + 3, graphCmds[i].cmd, k);
-    hm_memcpy(argv + 3 + k, moreArgs, array_len(moreArgs));
-    ARGS.argc = 3 + k + array_len(moreArgs);
+    hm_memcpy(argv + 3 + nbArgs, moreArgs, array_len(moreArgs));
+    ARGS.argc = 3 + nbArgs + array_len(moreArgs);
     ARGS.argv = argv;
     ParseArgs(1, ARGS.argc);
     assert(QSTACK.cur == -1);
 
     char const * moreArgsFast[] = { "-op", "sort", "-op", "noloop", dirStr, "-fast",
       "-output", outputFilenameFast.s };
-    hm_memcpy(argv + 3, graphCmds[i].cmd, k);
-    hm_memcpy(argv + 3 + k, moreArgsFast, array_len(moreArgsFast));
-    ARGS.argc = 3 + k + array_len(moreArgsFast);
+    hm_memcpy(argv + 3 + nbArgs, moreArgsFast, array_len(moreArgsFast));
+    ARGS.argc = 3 + nbArgs + array_len(moreArgsFast);
     ARGS.argv = argv;
     ParseArgs(1, ARGS.argc);
     assert(QSTACK.cur == -1);

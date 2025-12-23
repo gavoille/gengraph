@@ -109,98 +109,107 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
 {
   query * Q = Qptr;
 
+  // la plupart des cas de -vcolor requièrent que le graphe soit stocké en mémoire
+  if ((COLOR.vColor >= VCOLOR_DEGM || COLOR.list) &&
+      (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML)) {
+    MakeQueryStored(Q);
+  }
+  QueryInit(Q);
   InitQueryLabeling(Q, 1);
 
-  QueryInit(Q);
-
-  // la plupart des cas de -vcolor requièrent que le graphe soit stocké en mémoire
-  OUT.mem = (COLOR.vColor >= VCOLOR_DEGM || COLOR.list) &&
-      (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML);
-
-  int * (* edgesFct)(FILE *, query *) = // fonction pour écrire des arêtes
-      Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges;
-  int * d = NULL; // degrés des sommets
+  void (* edgesFct)(FILE *, query *) = // fonction pour écrire des arêtes
+    Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges;
+  int * d = // degrés des sommets
+    Q->adj == stored ? Q->G->d :
+    FORMAT.header || FORMAT.vSize == 1 || COLOR.vColor != VCOLOR_NONE ? CountDegs(Q) : NULL;
 
   switch (FORMAT.format) {
   case GG_F_NONE:
   case GG_F_XY:
-    if (FORMAT.header) {
-      d = CountDegs(Q);
-      Header(file, Q, HEADER_BASE | HEADER_EDGES, "//", d);
-    }
+    Header(file, Q, "//", d);
     if (FORMAT.format == GG_F_XY) {
       OutXY(file, Q);
     }
     break;
 
   case GG_F_SIMPLE:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//", NULL);
+    Header(file, Q, "//", d);
     OUT.termS = OUT.indentS = "";
     OUT.edgeS = Q->directed ? "->" : "-";
-    d = edgesFct(file, Q);
-    if (Q->n <= 0) fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
-    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//", d);
+    edgesFct(file, Q);
+    if (Q->n <= 0) {
+      fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
+    }
     break;
 
   case GG_F_LIST:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//", NULL);
-    d = OutList(file, Q);
-    if (Q->n <= 0) fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
-    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//", d);
+    Header(file, Q, "//", d);
+    if (FORMAT.vertex0 >= Q->n) { // sommet non présent dans le graphe
+      fprintf(file, "\n");
+    } else if (FORMAT.vertex0 >= 0) { // -format vertex avec sommet dans le graphe
+      OutVertex(file, Q, FORMAT.vertex0);
+    } else { // -format list
+      OutList(file, Q);
+      if (Q->n <= 0) {
+        fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
+      }
+    }
     break;
 
   case GG_F_MATRIX:
   case GG_F_SMATRIX:
-    if (FORMAT.header) Header(file, Q, HEADER_BASE, "//", NULL);
-    d = OutMatrix(file, Q, FORMAT.format == GG_F_SMATRIX);
-    if (Q->n <= 0) fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
-    if (FORMAT.header) Header(file, Q, HEADER_EDGES, "//", d);
+    Header(file, Q, "//", d);
+    OutMatrix(file, Q, FORMAT.format == GG_F_SMATRIX);
+    if (Q->n <= 0) {
+      fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
+    }
     break;
 
   case GG_F_DOT:
-    file = OutDotInit(file, Q);
+    file = OutDotInit(file, Q, d);
     OUT.termS = ";";
     OUT.edgeS = Q->directed ? "->" : "--";
     OUT.indentS = "\t";
-    d = edgesFct(file, Q);
+    edgesFct(file, Q);
     OutDotEnd(file, Q, d);
     break;
 
   case GG_F_HTML:
-    OutHtmlInit(file, Q);
-    d = edgesFct(file, Q);
+    OutHtmlInit(file, Q, d);
+    edgesFct(file, Q);
     OutHtmlEnd(file, Q, d);
     break;
 
   case GG_F_TIKZ:
-    OutTikzInit(file, Q);
+    OutTikzInit(file, Q, d);
     OUT.termS = ",";
     OUT.edgeS = Q->directed ? " -> " : " -- ";
     OUT.indentS = "    ";
-    d = edgesFct(file, Q);
+    edgesFct(file, Q);
     OutTikzEnd(file, Q, d);
     break;
 
   case GG_F_GML:
-    OutGmlInit(file, Q);
-    d = edgesFct(file, Q);
+    OutGmlInit(file, Q, d);
+    edgesFct(file, Q);
     OutGmlEnd(file, Q, d);
     break;
 
   case GG_F_GRAPHML:
-    OutGraphmlInit(file, Q);
-    d = edgesFct(file, Q);
+    OutGraphmlInit(file, Q, d);
+    edgesFct(file, Q);
     OutGraphmlEnd(file, Q, d);
     break;
 
   case GG_F_TGF:
     OutTgfInit(file, Q);
-    d = edgesFct(file, Q);
+    edgesFct(file, Q);
     break;
   }
 
-  free(d);
-
+  if (Q->adj != stored) {
+    free(d);
+  }
   if (freeQ) {
     free_query(Q);
   }

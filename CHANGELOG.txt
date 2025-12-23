@@ -798,6 +798,17 @@ HISTORIQUE
       - Nouveaux formats de sortie : ``gml``, ``graphml``, ``tgf``.
       - Les formats ``matrix`` et ``smatrix`` prennent maintenant en
         charge les multigraphes.
+      - Le calcul des degrés et le stockage du graphe (lorsqu'ils sont
+        requis) sont maintenant faits antérieurement à l'écriture plutôt
+        qu'en même temps (voir [[``-output``]]). En plus de nettoyer le
+        code, cela a permis les améliorations des trois tirets suivants.
+      - Le préambule ([[``-header``]]) est maintenant toujours complet
+        en haut des fichiers de sortie.
+      - [[``-vsize deg``]] fonctionne désormais correctement avec le
+        format TikZ. Avec les formats DOT et TikZ, les attributs des
+        sommets sont maintenant écrits avant les arêtes.
+      - ``-format vertex`` ne parcourt plus que le sommet demandé, et
+        est ainsi bien plus rapide.
 
       Groupes :
       - Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]

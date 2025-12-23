@@ -17,11 +17,11 @@ static void PrintGmlEscapedStr(FILE * file, char const * str)
 }
 
 
-void OutGmlInit(FILE * file, query * Q)
+void OutGmlInit(FILE * file, query * Q, int d[Q->n])
 /* Début de la sortie du format GML. */
 {
   if (FORMAT.header) {
-    Header(file, Q, HEADER_BASE, "#", NULL);
+    Header(file, Q, "#", d);
     fprintf(file, "Creator \"GenGraph\"\n");
   }
 
@@ -34,9 +34,7 @@ void OutGmlInit(FILE * file, query * Q)
 
   OUT.vSize = 30. * VIEW.vSize;
   struct vsize_deg_info sizeInfo;
-  int * d = NULL;
-  if (FORMAT.vSize == 1 && Q->n > 0) { // taille en fonction du degré
-    d = CountDegs(Q);
+  if (FORMAT.vSize == 1) { // taille en fonction du degré
     sizeInfo = GetInfoForDegVSize(Q->n, d);
   }
 
@@ -69,16 +67,9 @@ void OutGmlInit(FILE * file, query * Q)
     }
     fprintf(file, "  ]\n");
   }
-
-  free(d);
 }
 
 
-void OutGmlEnd(FILE * file, query * Q, int * d)
+void OutGmlEnd(FILE * file, query * Q, int d[Q->n])
 /* Fin de la sortie du format GML. */
-{
-  fprintf(file, "]\n");
-  if (FORMAT.header) {
-    Header(file, Q, HEADER_EDGES, "#", d);
-  }
-}
+{ fprintf(file, "]\n"); }
