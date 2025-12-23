@@ -118,8 +118,8 @@ inline int lg(unsigned long n)
      return k;
 
   La fonction est standardisée dans C++20 et C23. Sous certains systèmes
-  (notamment BSD et Darwin), il y a la fonction fls() (find last set). Il
-  y a aussi l'extension GNU __builtin_clz() (count leading zeros).
+  (notamment BSD et Darwin), il y a la fonction fls() (find last set).
+  Il y a aussi l'extension GNU __builtin_clz() (count leading zeros).
 */
 {
 #if __STDC_VERSION__ >= 202311L

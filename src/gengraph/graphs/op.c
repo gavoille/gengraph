@@ -1,5 +1,6 @@
 #include "common.h"
 #include "../util/sort.h"
+#include "../util/misc.h"
 
 
 int op_not(query * Q)
@@ -109,13 +110,27 @@ int op_simplify(query * Q)
 int op_sort(query * Q)
 {
   switch (Q->code) {
+  case QUERY_INIT: {
+    if (opaux_unary_samev(Q) != 0) {
+      return 1;
+    }
+    NALLOC0(int, counts, Q->n);
+    Q->data = counts;
+    return 0;
+  }
+
   case QUERY_LIST: {
     query * subQ = Q->param.Q[0];
     QueryList(subQ, Q->i);
     Q->d = subQ->d;
     Q->L = subQ->L;
     subQ->L = NULL;
-    SORT_IF_NEEDED(Q->L, Q->d, fcmp_int);
+    if (Q->d * lg(Q->d) < Q->n) { // petit degré : tri rapide
+      SORT_IF_NEEDED(Q->L, Q->d, fcmp_int);
+    } else { // grand degré : tri par comptage
+      CountingSort(Q->d, Q->L, Q->n, Q->data);
+    }
+    return 0;
   }
 
   case QUERY_EDGE:

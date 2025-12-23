@@ -353,8 +353,10 @@ void Check(query* Q)
       printf("- #self-loops: %'d\n",info.nbLoops);
       printf("- #multi-arcs: %'d\n",info.nbMulti);
       printf("- #asymmetric relations: %'d\n",info.nbAsym);
-      printf("- #node IDs < 0: %'d\n",info.nbNegIds);
-      printf("- #node IDs ≥ n: %'d\n",info.nbOverIds);
+      DEBUG({
+        printf("- #node IDs < 0: %'d\n",info.nbNegIds);
+        printf("- #node IDs ≥ n: %'d\n",info.nbOverIds);
+      });
       printf("- maximum degree: %'d\n",info.degMax);
       printf("- minimum degree: %'d\n",info.degMin);
       printf("- #isolated nodes: %'d\n",info.nbIsol);

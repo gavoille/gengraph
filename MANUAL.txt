@@ -202,7 +202,7 @@ DESCRIPTION
       À partir du moment où une requête est initialisée, on ne peut plus
       lui appliquer les options [[``-seed``]], [[``-fast``]],
       [[``-variant``]], [[``-[un]directed``]], [[``-[no]loop``]],
-      [[``-xy``]] et [[``-norm``]].
+      [[``-xy``]], [[``-norm``]] et [[``-xy-as-default``]].
 
       Par abus de langage, on désigne souvent par le terme « graphe »
       une requête (qui peut provenir d'une opération), ou encore une
@@ -294,7 +294,7 @@ DESCRIPTION
       disponible, soit aucun. Si un de ces modes est disponible, il peut
       être activé avec l'option [[``-fast``]]. Le premier de ces modes
       fournit une par une les arêtes du graphe. Le second fournit le
-      voisinage des sommets, ce qui permet de parcourir la liste
+      voisinage d'un sommet donné, ce qui permet de parcourir la liste
       d'adjacence du graphe. Complexité en temps : O(n+m) (m étant le
       nombre d'arêtes).
 
@@ -479,7 +479,7 @@ OPTIONS
 
          Le mode de génération par défaut fournit toujours les arêtes
          dans l'ordre lexicographique. Cela n'est pas garanti avec
-         [[``-fast``]], à moins d'utiliser [[``-op sort``]].
+         ``-fast``, à moins d'utiliser [[``-op sort``]].
 
          Ex : gengraph ''load'' fichier [[-op del-v]] 0.3 **-fast** [[-check ncc]]
 
@@ -1384,11 +1384,11 @@ OPTIONS
 ....     ``-op union-de``
 
             Réalise l'union des sommets et l'union disjointe des arêtes
-            des graphes d'un groupe. La seule différence par rapport à
-            [[``-op union``]] se trouve avec le mode [[``-fast``]], avec
-            lequel les arêtes sont cumulées au lieu d'être fusionnées.
-            Si deux sommets sont adjacents dans plusieurs graphes, ils
-            seront donc reliés par plusieurs arêtes parallèles.
+            des graphes d'un groupe. La différence par rapport à [[``-op
+            union``]] est que les arêtes sont cumulées au lieu d'être
+            fusionnées. Si deux sommets sont adjacents dans plusieurs
+            graphes, ils seront donc reliés par plusieurs arêtes
+            parallèles.
 
             Ex : gengraph ''path'' 11 [[-dup]] [[-op union-de]] [[-fast]] [[-op subdiv]] 4 [[-visu]]
 
@@ -1516,8 +1516,6 @@ OPTIONS
               multi-arêtes, etc. ;
             - l'occupation mémoire du graphe, le temps de génération ou
               de chargement et le temps de parcours.
-
-            Le graphe lui-même n'est pas affiché.
 
 ....     ``-check bfs <s_1> … <s_n> .``
 
@@ -2541,9 +2539,9 @@ OPTIONS
            ``edges`` : format par défaut (voir la section [[LE FORMAT
            PAR DÉFAUT]]), c'est en principe le plus compact ;
          - ``list`` : liste d'adjacence ;
+         - ``vertex <i>`` : liste des voisins du sommet ``i`` ;
          - ``matrix`` : matrice d'adjacence ;
          - ``smatrix`` : matrice supérieure, diagonale comprise ;
-         - ``vertex <i>`` : liste des voisins du sommet ``i`` ;
          - ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
          - ``dot`` : format de Graphviz, proche du format simple ;
@@ -4324,9 +4322,9 @@ GRAPHES
          Si un sommet a deux fois la même couleur, alors il doit avoir
          une boucle, c'est pourquoi [[``-loop``]] est activé par défaut
          pour ce graphe. Si deux sommets ont la même paire de couleurs,
-         alors ils sont reliés par deux arêtes, ce que l'on ne peut voir
-         qu'avec [[``-fast``]]. Ces cas de sommets peuvent empêcher les
-         graphes d'être inversés avec [[``-op line-graph-root``]].
+         alors ils sont reliés par deux arêtes parallèles. Ces cas de
+         sommets peuvent empêcher les graphes d'être inversés avec
+         [[``-op line-graph-root``]].
 
          On rappelle qu'un graphe G est le graphe ligne d'un graphe H si
          les sommets de G correspondent aux arêtes de H et où deux
@@ -4335,8 +4333,11 @@ GRAPHES
 
          Il existe une variante : ``[[-variant]] 1``, calculant le
          graphe ligne d'un graphe orienté, option qui devrait être
-         combinée avec [[``-directed``]]. Voir [[``-op line-graph``]]
-         pour la définition du graphe ligne d'un graphe orienté.
+         combinée avec [[``-directed``]]. Il n'y a alors d'arc entre
+         deux sommets i et j que si la seconde couleur de i est égale à
+         la première couleur de j.
+
+         Voir aussi [[``-op line-graph``]].
 
 ....  ''uno n p q''
 

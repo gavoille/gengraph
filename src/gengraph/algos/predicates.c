@@ -12,7 +12,8 @@ bool IsSameGraph(query * Q1, query * Q2)
   Indique si Q1 et Q2 ont le même nombre de sommets et les mêmes arêtes.
   Q1 et Q2 ne doivent pas être seulement isomorphes mais identiques,
   avec les mêmes numéros de sommets, quoique les arêtes peuvent être
-  ordonnées différemment dans chaque L[i].
+  ordonnées différemment dans les listes d'adjacence. Pour chaque mode
+  -fast, cette fonction utilise QueryList.
 */
 {
   QueryInit(Q1);
@@ -22,16 +23,43 @@ bool IsSameGraph(query * Q1, query * Q2)
   }
 
   if (Q1->genMode != GENMODE_FAST || Q2->genMode != GENMODE_FAST) {
-    for (int i = 0; i < Q1->n; ++i) {
-      for (int j = Q1->directed ? 0 : i; j < Q1->n; ++j) {
-        if (QueryAdj(Q1, i, j) != QueryAdj(Q2, i, j)) {
-          return false;
+    if (Q1->genMode == GENMODE_FAST) {
+      swap(&Q1, &Q2);
+    } else if (Q2->genMode != GENMODE_FAST) {
+      // mode non -fast pour les deux requêtes
+      for (int i = 0; i < Q1->n; ++i) {
+        for (int j = Q1->directed ? 0 : i; j < Q1->n; ++j) {
+          if (QueryAdj(Q1, i, j) != QueryAdj(Q2, i, j)) {
+            return false;
+          }
         }
       }
+      return true;
     }
-    return true;
+
+    // seule Q2 est en mode -fast ;
+    // cela permet de tester si QueryList et QueryAdj génèrent bien le même graphe
+    NALLOC0(int, neighCount, Q1->n);
+    bool same = true;
+    for (int i = 0; i < Q1->n && same; ++i) {
+      QueryList(Q2, i);
+      for (int a = 0; a < Q2->d; ++a) {
+        ++neighCount[Q2->L[a]];
+      }
+      free(Q2->L);
+      for (int j = Q1->directed ? 0 : i; j < Q1->n; ++j) {
+        if (QueryAdj(Q1, i, j) != neighCount[j]) {
+          same = false;
+          break;
+        }
+        neighCount[j] = 0;
+      }
+    }
+    free(neighCount);
+    return same;
   }
 
+  // mode -fast pour les deux requêtes, algorithme en O(n+m)
   NALLOC0(int, neighCount, Q1->n); // associe à chaque sommet le nombre d'arêtes allant de i vers lui
   bool same = true;
   for (int i = 0; i < Q1->n && same; ++i) {

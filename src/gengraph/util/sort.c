@@ -187,7 +187,7 @@ void qsort2(void* T1, size_t w1, void* T2, size_t w2, size_t n, fcmp_t fcmp)
 
 bool SortIfNeeded(void * T, size_t n, size_t w, fcmp_t fcmp)
 /*
-  Trie T de longueur n est dont chaque élément fait w octets (comme
+  Trie T de longueur n et dont chaque élément fait w octets (comme
   qsort()), mais vérifie préalablement si le tableau était déjà trié.
   Renvoie vrai si le tri a été fait, c'est-à-dire si le tableau n'était
   pas encore trié.
@@ -200,6 +200,29 @@ bool SortIfNeeded(void * T, size_t n, size_t w, fcmp_t fcmp)
     }
   }
   return false;
+}
+
+
+void CountingSort(size_t n, int T[n], int limit, int counts[limit])
+/*
+  Trie T par comptage. Toutes ses valeurs doivent être comprises dans
+  [0 ; limit[. counts doit être initialisé avec des zéros et est remis
+  tout à zéro également (ce tableau n'est pas alloué dans la fonction
+  pour pouvoir être utilisé plusieurs fois, pour trier la liste
+  d'adjacence d'un graphe notamment).
+*/
+{
+  for (int i = 0; i < n; ++i) {
+    ++counts[T[i]];
+  }
+  int i = 0;
+  for (int j = 0; j < limit; ++j) {
+    while (counts[j] > 0) {
+      T[i] = j;
+      ++i;
+      --counts[j];
+    }
+  }
 }
 
 

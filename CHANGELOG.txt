@@ -754,8 +754,8 @@ HISTORIQUE
         filter-v``]], [[``-op permute``]], [[``-op sort``]].
       - L'ancien ``-op permute`` est renommé en [[``-op
         permute-random``]] (= ``-op shuffle``).
-      - [[``-op simplify``]] ne trie plus les arêtes afin de gagner en
-        efficacité (utiliser [[``-op sort``]]).
+      - [[``-op simplify``]] ne trie plus les arêtes (pour trier,
+        utiliser [[``-op sort``]]).
       - L'opération [[``-op iligra``]] est désormais correcte pour tous
         les graphes. Cependant, la prétendue très bonne complexité de sa
         variante était fausse.

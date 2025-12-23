@@ -7,7 +7,9 @@
 int stored_noname(query * Q)
 /*
   À utiliser par les opérations chargeant leur graphe dans Q->G, lorsque
-  les sommets de l'opérande ne se retrouvent pas dans le résultat.
+  les sommets de l'opérande ne se retrouvent pas dans le résultat. Si
+  Q->data contient déjà des données, il faut que celles-ci soient
+  commencées par un objet disponible de type struct stored_optim.
 */
 {
   struct optim { struct stored_optim optim; };
@@ -17,7 +19,7 @@ int stored_noname(query * Q)
   case QUERY_INIT: {
     assert(Q->G != NULL);
     if (!Q->directed) MakeGraphSym(Q->G);
-    SortGraphIfNeeded(Q->G); // pour optimisation de QUERY_ADJ
+    SortGraph(Q->G); // pour optimisation de QUERY_ADJ
     if (Q->data == NULL) { // les fonctions d'adjacence utilisant stored() peuvent avoir leur propre « optim »
       INIT_OPTIM();
     }

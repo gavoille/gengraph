@@ -20,7 +20,7 @@ settings SETT = { .seedBits = 16 };
 
 int main(int argc, cstring argv[])
 {
-  DEBUG(
+  DEBUG({
     // précaution utile car sinon on peut chercher longtemps une erreur
     // alors qu'elle provient simplement d'effets de bord liés au débogage,
     // potentiellement étranges dans certaines situations
@@ -28,7 +28,7 @@ int main(int argc, cstring argv[])
       "//////////////////////////////////////\n"
       "//!!! WARNING !!! DEBUGGING MODE !!!//\n"
       "//////////////////////////////////////\n");
-  );
+  });
 
   ARGS.argc = argc;
   ARGS.argv = argv;

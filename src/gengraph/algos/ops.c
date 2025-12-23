@@ -8,54 +8,26 @@
 void SortGraph(graph* G)
 /*
   Force le tri (même si G->sort vrai) des listes d'adjacence d'un graphe
-  G, c'est-à-dire pour chaque sommet u, G->L[u] est une liste
-  d'entiers triés par ordre croissant.
+  G, c'est-à-dire pour chaque sommet u, G->L[u] est une liste d'entiers
+  triés par ordre croissant.
 
-  Les petites listes sont triées avec un tri rapide en O(d×log(d)),
-  les longues sont triées avec un tri par comptage en O(d+n).
+  Les petites listes sont triées avec un tri rapide en O(d×log(d)), les
+  longues sont triées avec un tri par comptage en O(d+n).
 
-  Si le tri rapide est utilisé à chaque fois, la complexité est à peu près
-  en O(n+m*log(m/n)).
+  Si le tri rapide est utilisé à chaque fois, la complexité est à peu
+  près en O(n+m*log(m/n)).
 */
 {
   if (G == NULL) return;
   NALLOC0(int, counts, G->n);
   for (int u = 0; u < G->n; ++u) {
     if (G->d[u] * lg(G->d[u]) < G->n) { // petit degré : tri rapide
-      QSORT(G->L[u], G->d[u], fcmp_int);
+      SORT_IF_NEEDED(G->L[u], G->d[u], fcmp_int);
     } else { // grand degré : tri par comptage
-      for (int a = 0; a < G->d[u]; ++a) {
-        ++counts[G->L[u][a]];
-      }
-      int a = 0;
-      for (int v = 0; v < G->n; ++v) {
-        while (counts[v] > 0) {
-          G->L[u][a] = v;
-          ++a;
-          --counts[v];
-        }
-      }
+      CountingSort(G->d[u], G->L[u], G->n, counts);
     }
   }
   free(counts);
-  G->sort = true;
-}
-
-void SortGraphIfNeeded(graph* G)
-/*
-  Trie un graphe en commençant par vérifier s'il n'est pas déjà trié.
-  Pour cela, la fonction fait potentiellement un parcours complet du graphe en O(n+m).
-*/
-{
-  if (G == NULL || G->sort) return;
-  for (int u = 0; u < G->n; ++u) {
-    for (int i = 1; i < G->d[u]; ++i) {
-      if (G->L[u][i - 1] > G->L[u][i]) {
-        SortGraph(G);
-        return;
-      }
-    }
-  }
   G->sort = true;
 }
 

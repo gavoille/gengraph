@@ -1216,7 +1216,7 @@ int random_permutation(query * Q)
 
   case QUERY_LIST: {
     struct optim * optim = Q->data;
-    if (Q->directed || optim->vAssoc[Q->i] == Q->i) {
+    if (Q->directed || optim->vAssoc[Q->i] == Q->i || optim->vAssoc[Q->i] == optim->vAssocInv[Q->i]) {
       Q->d = 1;
       ALLOC(Q->L, 1);
       Q->L[0] = optim->vAssoc[Q->i];

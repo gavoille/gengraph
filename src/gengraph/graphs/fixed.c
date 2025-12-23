@@ -11,7 +11,21 @@ enum {
 };
 
 
-static int GraphFromArray(query* Q, int const* T)
+static void AddToList(query * Q, int j, bits_t added[bitnslots(Q->n)])
+/*
+  Ajoute j à Q->L s'il n'y est pas déjà (d'après added), pour la
+  génération de liste d'adjacence.
+*/
+{
+  if (!bit(added, j)) {
+    bit_on(added, j);
+    Q->L[Q->d] = j;
+    ++Q->d;
+  }
+}
+
+
+static int GraphFromArray(query * Q, int const T[])
 /*
   Fonction d'adjacence générique pour des graphes de petite
   taille et sans paramètre. Plutôt que d'utiliser une matrice ou une
@@ -19,54 +33,54 @@ static int GraphFromArray(query* Q, int const* T)
 
   En gros, GraphFromArray(Q,T) fait Q->a=1 ssi Q->i et Q->j se suivent
   dans le tableau T, c'est-à-dire s'il existe un indice k tel que
-  T[k]=Q->i et T[k+1]=Q->j ou le contraire.  Cette fonction suppose
+  T[k]=Q->i et T[k+1]=Q->j ou le contraire. Cette fonction suppose
   que Q->i < Q->j. Les arêtes du graphe sont ainsi couvertes par des
   chemins éventuellement non élémentaires. La fonction renvoie
   toujours 0 si tout s'est bien passé et 1 sinon, comme une fonction
-  d'ajacence standard.
+  d'adjacence standard.
 
   Les valeurs négatives du tableau ont des significations
-  particulières (voir ci-dessous la signification des codes GFA_xxx).
-  Le principe de l'algorithme de décodage est le suivant: on lit le
+  particulières (voir ci-dessus la signification des codes GFA_xxx).
+  Le principe de l'algorithme de décodage est le suivant : on lit le
   tableau T progressivement valeur après valeur, et soit x le dernier
   sommet mémorisé, c'est-à-dire une valeur entière >=0. Si on lit une
   valeur y>=0 alors y est un sommet et le graphe possède l'arête
   x-y. On remplace alors x par y et on continue la lecture de T. Si
   y<0, c'est un code GFA_xxx et le comportement est alors spécifique
-  comme décrit ci-dessous:
+  comme décrit ci-dessous :
 
-  GFA_END: fin du tableau et donc du graphe.
+  GFA_END : fin du tableau et donc du graphe.
 
-  GFA_CUT: fin d'une séquence. Le prochain sommet lu ne sera pas
-     connecté au dernier sommet mémorisé du tableau. Sans ce code, la
-     prochaine valeur >=0 lue est toujours connectée au dernier sommet
-     mémorisé. En fait, toute valeur <0 qui n'est pas un des codes
-     reconnus à le même effet que GFA_CUT.
+  GFA_CUT : fin d'une séquence. Le prochain sommet lu ne sera pas
+    connecté au dernier sommet mémorisé du tableau. Sans ce code, la
+    prochaine valeur >=0 lue est toujours connectée au dernier sommet
+    mémorisé. En fait, toute valeur <0 qui n'est pas un des codes
+    reconnus à le même effet que GFA_CUT.
 
-  GFA_PATH: chemin de sommets consécutifs, "a,GFA_PATH,n" représente
-      un chemin de n arêtes suivant le sommet a. C'est équivalent à
-      "a,a+1,...,a+n,GFA_CUT".
+  GFA_PATH : chemin de sommets consécutifs, "a,GFA_PATH,n" représente
+    un chemin de n arêtes suivant le sommet a. C'est équivalent à
+    "a,a+1,...,a+n,GFA_CUT".
 
-  GFA_HAM: cycle Hamiltonien, équivalent à
-  "0,GFA_PATH,Q->n-1,Q->n-1,0,GFA_CUT".
+  GFA_HAM : cycle hamiltonien, équivalent à
+    "0,GFA_PATH,Q->n-1,Q->n-1,0,GFA_CUT".
 
-  GFA_STAR: étoile. La séquence "a,GFA_STAR,a_1,...,a_n,GFA_CUT"
-      représente une étoile de centre a et de feuilles a_1,...,a_n.
-      C'est équivalent à "a,a_1,a,a_2,a,...,a,a_n,GFA_CUT". On peut
-      remplacer le GFA_CUT par n'importe qu'elle valeur négative qui
-      peut ainsi être enchaînée.
+  GFA_STAR : étoile. La séquence "a,GFA_STAR,a_1,...,a_n,GFA_CUT"
+    représente une étoile de centre a et de feuilles a_1,...,a_n.
+    C'est équivalent à "a,a_1,a,a_2,a,...,a,a_n,GFA_CUT". On peut
+    remplacer le GFA_CUT par n'importe quelle valeur négative qui
+    peut ainsi être enchaînée.
 
-  GFA_WHEEL: comme GFA_STAR, sauf qu'en plus les sommets a_i,a_{i+1}
-      sont adjacents. Attention ! a_n et a_1 ne sont pas adjacents.
+  GFA_WHEEL : comme GFA_STAR, sauf qu'en plus les sommets a_i,a_{i+1}
+    sont adjacents. Attention ! a_n et a_1 ne sont pas adjacents.
 
   Une bonne stratégie pour trouver un code assez court pour un graphe
   (c'est-à-dire un tableau T de petite taille) est de l'éplucher par
   degré maximum jusqu'à obtenir des chemins ou cycles (non forcément
   simples). Les sommets ainsi épluchés peuvent être codés par GFA_STAR
-  ou GFA_WHEEL, les chemins et de cycles par GFA_PATH.
+  ou GFA_WHEEL, les chemins et les cycles par GFA_PATH.
 
-    Ex:        5-6-7
-               |  /      -> code = 0,GFA_PATH,10,GFA_CUT,4,8,GFA_END
+    Ex :       5-6-7
+               |  /      -> code = 0,GFA_PATH,10,4,8,GFA_END
        0-1-2-3-4-8-9-10
 
   Les sommets isolés n'ont pas à être codés. Cependant, pour
@@ -76,49 +90,57 @@ static int GraphFromArray(query* Q, int const* T)
   "n-1,GFA_CUT," par exemple en début du tableau T.
 */
 {
-  int const i=Q->i;
-  int const j=Q->j;
-  int k,a,n;
-  switch(Q->code){
-
+  switch (Q->code) {
   case QUERY_INIT:
-    for(k=n=0;T[k]!=GFA_END;k++) n=max(n,T[k]);
-    RET_n(n+1);
+    Q->n = 0;
+    for (int k = 0; T[k] != GFA_END; ++k) {
+      Q->n = max(Q->n, T[k] + 1);
+    }
+    return 0;
 
-  case QUERY_ADJ:
-    for(k=0;;){
-      switch(T[k]){
+  case QUERY_ADJ: {
+    int const i = Q->i;
+    int const j = Q->j;
 
+    int n, a;
+    for (int k = 0; ; ) {
+      switch (T[k]) {
       case GFA_END:
         RET_a(0); // adjacence non trouvée
 
       case GFA_PATH:
-        a=T[k-1];
-        n=T[++k];
-        if((a<=i)&&(i<a+n)&&(j==i+1)) RET_a(1); // suppose que i<j
-        k++;
+        a = T[k - 1];
+        n = T[k + 1];
+        if (a <= i && i < a + n && j == i + 1) { // suppose que i<j
+          RET_a(1);
+        }
+        k += 2;
         break;
 
       case GFA_HAM:
-        if(j==i+1) RET_a(1); // suppose que i<j
-        if((i==0)&&(j==(Q->n-1))) RET_a(1);
-        k++;
+        if (j == i + 1 || (i == 0 && j == Q->n - 1)) { // suppose que i<j
+          RET_a(1);
+        }
+        ++k;
         break;
 
       case GFA_STAR:
-        a=T[k-1];
-        while(T[++k]>=0){
-          if((i==a)&&(j==T[k])) RET_a(1);
-          if((j==a)&&(i==T[k])) RET_a(1);
+        a = T[k - 1];
+        for (++k; T[k] >= 0; ++k){
+          if ((i == a && j == T[k]) || (j == a && i == T[k])) {
+            RET_a(1);
+          }
         }
         break;
 
       case GFA_WHEEL:
-        a=n=T[k-1];
-        while(T[++k]>=0){
-          if(((i==a)||(i==n))&&(j==T[k])) RET_a(1);
-          if(((j==a)||(j==n))&&(i==T[k])) RET_a(1);
-          n=T[k];
+        a = n = T[k - 1];
+        for (++k; T[k] >= 0; ++k){
+          if (((i == a || i == n) && j == T[k]) ||
+              ((j == a || j == n) && i == T[k])) {
+            RET_a(1);
+          }
+          n = T[k];
         }
         break;
 
@@ -126,11 +148,80 @@ static int GraphFromArray(query* Q, int const* T)
         /* ici T[k+1] existe car T[k]<>GFA_END. Si T[k]<0 alors cela
            aura le même effet que de lire GFA_CUT, à savoir le lien
            T[k]-T[k+1] est coupé puisque i et j sont >0. */
-        if((i==T[k])&&(j==T[k+1])) RET_a(1);
-        if((j==T[k])&&(i==T[k+1])) RET_a(1);
-        k++;
+        if ((i == T[k] && j == T[k + 1]) || (j == T[k] && i == T[k + 1])) {
+          RET_a(1);
+        }
+        ++k;
       }
     }
+  }
+
+  case QUERY_LIST: {
+    int const i = Q->i;
+    NALLOC0(bits_t, added, bitnslots(Q->n)); // pour éviter d'ajouter la même arête deux fois
+    ALLOC(Q->L, Q->n);
+    Q->d = 0;
+
+    int n, a, j;
+    for (int k = 0; ; ) {
+      switch (T[k]) {
+      case GFA_END:
+        REALLOC(Q->L, Q->d);
+        return 0;
+
+      case GFA_PATH:
+        a = T[k - 1];
+        n = T[k + 1];
+        if (a < i && i <= a + n) {
+          AddToList(Q, i - 1, added);
+        }
+        if (a <= i && i < a + n) {
+          AddToList(Q, i + 1, added);
+        }
+        k += 2;
+        break;
+
+      case GFA_HAM:
+        AddToList(Q, i == 0 ? Q->n - 1 : i - 1, added);
+        AddToList(Q, i == Q->n - 1 ? 0 : i + 1, added);
+        ++k;
+        break;
+
+      case GFA_STAR:
+        a = T[k - 1];
+        for (++k; T[k] >= 0; ++k){
+          if (i == a) {
+            AddToList(Q, T[k], added);
+          } else if (i == T[k]) {
+            AddToList(Q, a, added);
+          }
+        }
+        break;
+
+      case GFA_WHEEL:
+        a = j = T[k - 1];
+        for (++k; T[k] >= 0; ++k){
+          if (i == a || i == j) {
+            AddToList(Q, T[k], added);
+          } else if (i == T[k]) {
+            AddToList(Q, a, added);
+            AddToList(Q, j, added);
+          }
+          j = T[k];
+        }
+        break;
+
+      default:
+        if (i == T[k] && T[k + 1] >= 0) {
+          AddToList(Q, T[k + 1], added);
+        }
+        if (i == T[k + 1] && T[k] >= 0) {
+          AddToList(Q, T[k], added);
+        }
+        ++k;
+      }
+    }
+  }
   }
 
   return 1;
