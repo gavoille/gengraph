@@ -801,7 +801,7 @@ HISTORIQUE
       - Le calcul des degrés et le stockage du graphe (lorsqu'ils sont
         requis) sont maintenant faits antérieurement à l'écriture plutôt
         qu'en même temps (voir [[``-output``]]). En plus de nettoyer le
-        code, cela a permis les améliorations des quatre tirets
+        code, cela a permis les améliorations décrites aux quatre points
         suivants.
       - Le préambule ([[``-header``]]) est maintenant toujours complet
         en haut des fichiers de sortie.

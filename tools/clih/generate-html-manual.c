@@ -17,6 +17,7 @@ int main(int argc, char const * const argv[])
     exit(EXIT_FAILURE);
   }
 
+  Clih_contentsTitle = "SOMMAIRE";
   Clih_printHtmlManual(template, manual, history);
 
   fclose(template);

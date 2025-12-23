@@ -1,6 +1,8 @@
 #include "parsing.h"
 
 
+char const * Clih_contentsTitle = "CONTENTS";
+
 static TextProcessor escapeHtml, genHtmlId;
 
 
@@ -217,8 +219,14 @@ static bool checkAndPrintList(FILE * inputFile, int indent, char * line)
 static void printTemplatePart(FILE * inputFile)
 {
   Clih_ParserBuf line;
+  char const * tag = "{{contentstitle}}";
   while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && strcmp(line.s, "....\n") != 0) {
-    printf("%s", line.s);
+    char const * start = line.s, * end;
+    while ((end = strstr(start, tag)) != NULL) {
+      printf("%.*s%s", (int)(end - start), start, Clih_contentsTitle);
+      start = end + strlen(tag);
+    }
+    printf("%s", start);
   }
 }
 
@@ -252,6 +260,7 @@ static void printToc(FILE * manual, FILE * history)
   Clih_ParserBuf line;
   int levelsStack[10] = {}, curLevelIndex = -1;
   linksInQueries = false;
+  printf("\n    <h1 id=\"%s\">%s</h1>\n", Clih_contentsTitle, Clih_contentsTitle);
   #define indent ((curLevelIndex + 2) * 4), ""
   printf("    <nav class=\"toc\">\n");
   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
@@ -365,7 +374,6 @@ void Clih_printHtmlManual(FILE * template, FILE * manual, FILE * history)
 
   rewind(manual);
   printHeader(manual);
-  printTemplatePart(template);
   long afterHeader = ftell(manual);
   printToc(manual, history);
 

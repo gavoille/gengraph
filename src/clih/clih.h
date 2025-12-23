@@ -41,6 +41,7 @@ void Clih_printCompletion(FILE * manual, char const * cmd);
 
 
 extern Clih_WinSize Clih_winSize;
+extern char const * Clih_contentsTitle;
 
 
 #endif
