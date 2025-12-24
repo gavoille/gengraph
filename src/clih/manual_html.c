@@ -1,7 +1,17 @@
 #include "parsing.h"
 
 
-char const * Clih_contentsTitle = "CONTENTS";
+char const * Clih_specialTexts[CLIH_TEXT_END] = {
+    [CLIH_TEXT_CONTENTS_TITLE] = "CONTENTS",
+    [CLIH_TEXT_PREVIOUS_LINK_TOOLTIP] = "Back to previous link",
+    [CLIH_TEXT_NEXT_LINK_TOOLTIP] = "Return to next position",
+  };
+
+static char const * tags[CLIH_TEXT_END] = {
+    [CLIH_TEXT_CONTENTS_TITLE] = "{{contentstitle}}",
+    [CLIH_TEXT_PREVIOUS_LINK_TOOLTIP] = "{{previouslinktooltip}}",
+    [CLIH_TEXT_NEXT_LINK_TOOLTIP] = "{{nextlinktooltip}}",
+  };
 
 static TextProcessor escapeHtml, genHtmlId;
 
@@ -216,15 +226,26 @@ static bool checkAndPrintList(FILE * inputFile, int indent, char * line)
 }
 
 
+static int findTag(char const * text, char const * * strPtr)
+{
+  for (int tagNum = 0; tagNum < CLIH_TEXT_END; ++tagNum) {
+    *strPtr = strstr(text, tags[tagNum]);
+    if (*strPtr != NULL) {
+      return tagNum;
+    }
+  }
+  return CLIH_TEXT_END;
+}
+
 static void printTemplatePart(FILE * inputFile)
 {
   Clih_ParserBuf line;
-  char const * tag = "{{contentstitle}}";
   while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && strcmp(line.s, "....\n") != 0) {
     char const * start = line.s, * end;
-    while ((end = strstr(start, tag)) != NULL) {
-      printf("%.*s%s", (int)(end - start), start, Clih_contentsTitle);
-      start = end + strlen(tag);
+    int tagNum;
+    while ((tagNum = findTag(start, &end)) != CLIH_TEXT_END) {
+      printf("%.*s%s", (int)(end - start), start, Clih_specialTexts[tagNum]);
+      start = end + strlen(tags[tagNum]);
     }
     printf("%s", start);
   }
@@ -260,7 +281,7 @@ static void printToc(FILE * manual, FILE * history)
   Clih_ParserBuf line;
   int levelsStack[10] = {}, curLevelIndex = -1;
   linksInQueries = false;
-  printf("\n    <h1 id=\"%s\">%s</h1>\n", Clih_contentsTitle, Clih_contentsTitle);
+  printf("\n    <h1 id=\"%s\">%s</h1>\n", Clih_specialTexts[CLIH_TEXT_CONTENTS_TITLE], Clih_specialTexts[CLIH_TEXT_CONTENTS_TITLE]);
   #define indent ((curLevelIndex + 2) * 4), ""
   printf("    <nav class=\"toc\">\n");
   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {

@@ -33,16 +33,52 @@ static fixed_str GetFilePath(cstring filename, cstring folder)
   return filePath;
 }
 
+static fixed_str Cygpath(cstring path)
+/*
+  Appelle le programme cygpath afin de transformer un chemin Unix en
+  chemin Windows dans un environnement Cygwin ou MSYS. Hors Cygwin ou
+  MSYS, l'exécution de cygpath échoue et path est renvoyé tel quel.
+*/
+{
+  int pipeFd[2];
+  pipe(pipeFd);
+  if (fork() == 0) {
+    close(pipeFd[0]);
+    dup2(pipeFd[1], STDOUT_FILENO);
+    close(pipeFd[1]);
+    execlp("cygpath", "cygpath", "-m", path, NULL);
+    printf("\n");
+    exit(EXIT_FAILURE);
+  }
+  close(pipeFd[1]);
+  fixed_str result;
+  int len = 0;
+  char crt;
+  while (read(pipeFd[0], &crt, 1) == 1 && crt != '\n' && crt != '\0') {
+    result.s[len] = crt;
+    ++len;
+  }
+  close(pipeFd[0]);
+  if (len == 0) {
+    strcpy(result.s, path);
+  } else {
+    result.s[len] = '\0';
+  }
+  return result;
+}
+
 static fixed_str PathToUrl(cstring path)
 /* Transforme un chemin en URL commençant par file://. */
 {
   cstring wd = getenv("PWD");
-  fixed_str url;
+  fixed_str absolutePath;
   if (path[0] == '/' || (path[0] != '\0' && path[1] == ':') || wd == NULL) {
-    sprintf(url.s, "file://%s", path);
+    strcpy(absolutePath.s, path);
   } else {
-    sprintf(url.s, "file://%s/%s", wd, path);
+    sprintf(absolutePath.s, "%s/%s", wd, path);
   }
+  fixed_str url;
+  sprintf(url.s, "file://%s", Cygpath(absolutePath.s).s);
   return url;
 }
 
@@ -96,8 +132,8 @@ static void OpenHtmlHelp(cstring anchor)
     execl(dflOpener, dflOpener, url.s, NULL);
   }
   cstring const urlOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
-  for (int num = 0; num < array_len(urlOpeners); ++num) { // on en essaie plein
-    execlp(urlOpeners[num], urlOpeners[num], url.s, NULL);
+  for_array (cstring, opener, urlOpeners) { // on en essaie plein
+    execlp(opener, opener, url.s, NULL);
   }
   FatalError(GGERR_CANNOT_OPEN_URL);
 }

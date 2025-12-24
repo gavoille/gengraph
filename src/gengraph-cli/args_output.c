@@ -180,8 +180,8 @@ static void VisuFile(cstring filePath)
       execl(dflOpener, dflOpener, filePath, NULL);
     }
     cstring const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
-    for (int num = 0; num < array_len(fileOpeners); ++num) { // on en essaie plein
-      execlp(fileOpeners[num], fileOpeners[num], filePath, NULL);
+    for_array (cstring, opener, fileOpeners) { // on en essaie plein
+      execlp(opener, opener, filePath, NULL);
     }
     FatalError(GGERR_CANNOT_OPEN_FILE);
   }

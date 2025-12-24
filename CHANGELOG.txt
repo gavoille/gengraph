@@ -830,3 +830,5 @@ HISTORIQUE
         [[``{quit}``]].
       - Nouvelle option : [[``-print-stack[-tree]``]].
       - Nouvelle section du manuel : [[LIMITES DE CAPACITÉ]].
+      - Correction de l'URL générée pour ouvrir le manuel avec l'option
+        [[``-html``]] sous Windows/Cygwin.

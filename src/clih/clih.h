@@ -23,6 +23,13 @@ enum { // Commandes acceptées par Clih_printHeadings()
   CLIH_INSTR_CODE = 2, // Commençant par ``
 };
 
+enum { // Codes de textes spéciaux stockées dans Clih_specialTexts
+  CLIH_TEXT_CONTENTS_TITLE,
+  CLIH_TEXT_PREVIOUS_LINK_TOOLTIP,
+  CLIH_TEXT_NEXT_LINK_TOOLTIP,
+  CLIH_TEXT_END,
+};
+
 
 void Clih_updateWinSize(int fd);
 
@@ -41,7 +48,7 @@ void Clih_printCompletion(FILE * manual, char const * cmd);
 
 
 extern Clih_WinSize Clih_winSize;
-extern char const * Clih_contentsTitle;
+extern char const * Clih_specialTexts[CLIH_TEXT_END];
 
 
 #endif

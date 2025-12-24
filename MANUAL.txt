@@ -360,10 +360,10 @@ OPTIONS
 ....  ``-<option>|<graphe> [<paramètre>]... ?``
 
          Affiche l'aide intégrée, lue depuis le fichier ``MANUAL.txt``.
-         Si ``terme`` est précisé, alors les options et noms de graphe
-         contenant ``terme`` sont affichés. La variante
-         ``-<option>|<graphe> ?`` affiche une aide détaillée sur une
-         option ou un graphe précis.
+         Si ``terme`` est précisé, alors les descriptions d'options et
+         de classes de graphes contenant ``terme`` sont affichées. La
+         variante ``-<option>|<graphe> ?`` affiche une aide détaillée
+         sur une option ou un graphe précis.
 
          La première variante tente de solliciter ``less`` (plus
          précisément ``less -RS``) pour faciliter la visualisation, mais
@@ -377,9 +377,9 @@ OPTIONS
               gengraph **?** hedron | tee
               gengraph **?** planaire | sed 's,\x1B\\\[[0-9;]*[a-zA-Z]\,,g' > planaires.txt
 
-         La dernière commande supprime les codes ANSI de formatage du
-         manuel prévus pour le terminal, et enregistre le résultat dans
-         un fichier.
+         La dernière de ces commandes d'exemple supprime les codes ANSI
+         de formatage du manuel prévus pour le terminal, et enregistre
+         le résultat dans un fichier.
 
          /!\Attention :/!\ Le caractère ``?`` est un métacaractère pour
          la plupart des interpréteurs de commandes. Il risque d'être
@@ -414,10 +414,18 @@ OPTIONS
 ....  ``-html``
 
          Utilise l'aide HTML plutôt que l'aide intégrée pour les options
-         [[``-help|? [<terme>]``]], [[``-list``]] et les paramètres
-         incorrects. La variable d'environnement ``URL_OPENER`` peut
-         être définie pour déterminer le programme auquel fournir le
-         chemin vers le fichier.
+         [[``-help|?``]], [[``-<option>|<graphe> ?``]], [[``-list``]] et
+         les paramètres incorrects. ``-html`` n'a pas encore d'effet
+         avec l'option [[``-help|? <terme>``]]. La variable
+         d'environnement ``URL_OPENER`` peut être définie pour
+         déterminer le programme auquel fournir le chemin vers le
+         fichier.
+
+         L'option ``-html`` fonctionne bien avec la commande
+         ``xdg-open`` sous GNU/Linux. Les commandes par défaut des
+         autres environnements ne prennent pas en charge l'ouverture
+         d'URL avec une ancre et donc se contentent d'ouvrir la page
+         sans la faire défiler jusqu'à la section voulue.
 
    REQUÊTES
 

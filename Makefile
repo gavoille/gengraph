@@ -67,6 +67,7 @@ doc-pdf: $(BUILD)/gengraph.pdf
 clean:
 	echo 'Removing directory $(BUILD)/...'
 	$(RM) -r $(BUILD)
+	echo 'Cleaning PCG Random...'
 	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) clean; cd ../../..
 
 test: $(TESTEXE)

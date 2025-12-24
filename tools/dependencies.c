@@ -12,14 +12,12 @@ int main(int argc, char * argv[])
   }
 
   if (!cflags && !libs) {
-    fprintf(stderr, "%s: Dependencies for GenGraph\n   Only --cflags and --libs options are recognized.\n", argv[0]);
+    fprintf(stderr, "Dependencies for GenGraph\n   Only --cflags and --libs options are recognized.\n");
   }
 
-#ifdef __GLIBC__
-  if (__GLIBC__ < 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ < 36)) {
-    if (cflags) printf("-isystem /usr/include/bsd -DLIBBSD_OVERLAY\n");
-    if (libs) printf("-lbsd\n");
-  }
+#if defined __GLIBC__ && (__GLIBC__ < 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ < 36))
+  if (cflags) printf("-isystem /usr/include/bsd -DLIBBSD_OVERLAY\n");
+  if (libs) printf("-lbsd\n");
 #endif
 
 #if defined __GNUC__ && __GNUC__ >= 8
@@ -30,8 +28,7 @@ int main(int argc, char * argv[])
   #if __GNUC__ > 13 || (__GNUC__ == 13 && __GNUC_MINOR__ >= 2)
     if (cflags) printf("-Wno-unused-result\n");
   #endif
-#endif
-#ifdef __clang__
+#elif defined __clang__
   if (cflags) printf("-Wcast-function-type -Wno-unknown-warning-option\n");
 #endif
 }
