@@ -8,7 +8,6 @@
 void printHeader(FILE * inputFile);
 void printHeading(FILE * inputFile, int level, char * line);
 void printManual(FILE * manual, bool singleSection);
-void printHistory(FILE * history);
 
 
 #endif

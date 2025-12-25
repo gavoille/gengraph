@@ -124,7 +124,7 @@ graph_or_group_t Path2Group(cstring path, int flags)
 
   FILE * f = strcmp(path, "-") == 0 ? stdin : fopen(path, "r");
   if (f == NULL) {
-    cstring r = strchr(path, ':'); // est-ce <fichier>:<sélecteur> ?
+    cstring r = strrchr(path, ':'); // est-ce <fichier>:<sélecteur> ?
     if (r == NULL) FatalError(GGERR_CANNOT_ACCESS_FILE, path);
     char path2[r - path + 1];
     sprintf(path2, "%.*s", (int)(r - path), path);

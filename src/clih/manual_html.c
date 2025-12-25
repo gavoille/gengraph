@@ -61,9 +61,9 @@ static void removeHistoryHeadingColon(char * line)
 
 static Clih_ParserBuf genHistoryHtmlId(char const * text)
 {
-    Clih_ParserBuf strippedLine = replaceAll(text, &rmDelimsData), idPart = {};
-    sscanf(strippedLine.s, "%[^,;: \t]", idPart.s);
-    return genHtmlId(idPart.s);
+  Clih_ParserBuf strippedLine = replaceAll(text, &rmDelimsData), idPart = {};
+  sscanf(strippedLine.s, "%[^,;: \t]", idPart.s);
+  return genHtmlId(idPart.s);
 }
 
 static Clih_ParserBuf formatQuery(char const * text)
@@ -276,14 +276,12 @@ static void printHeader(FILE * inputFile)
 }
 
 
-static void printToc(FILE * manual, FILE * history)
+static void printTocOfFile(FILE * manual, bool history)
 {
   Clih_ParserBuf line;
-  int levelsStack[10] = {}, curLevelIndex = -1;
+  int levelsStack[10] = {}, curLevelIndex = 0;
   linksInQueries = false;
-  printf("\n    <h1 id=\"%s\">%s</h1>\n", Clih_specialTexts[CLIH_TEXT_CONTENTS_TITLE], Clih_specialTexts[CLIH_TEXT_CONTENTS_TITLE]);
   #define indent ((curLevelIndex + 2) * 4), ""
-  printf("    <nav class=\"toc\">\n");
   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
     int headingLevel = getHeadingLevel(line.s);
     if (headingLevel > 0) {
@@ -299,20 +297,25 @@ static void printToc(FILE * manual, FILE * history)
         }
         printf("%*s</li>\n", indent);
       }
-      trimLineFeed(line.s);
       int prefixLen = headingPrefixesLen[headingLevel];
       char const * text = line.s + prefixLen;
-      printf("%*s<li\n%*s  ><a href=\"#%s\">%s", indent, indent, genHtmlId(text).s, htmlFormat(text).s);
-      if (headingLevel >= INSTR_FIRST_LEVEL) {
-        while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL && has_prefix(line.s, headingPrefixes[headingLevel]) &&
-            isNonPrefix(line.s[prefixLen])) {
-          if (*getHintSuffix(line.s) == '\0') {
-            trimLineFeed(line.s);
-            printf(" | %s", htmlFormat(line.s + prefixLen).s);
+      if (history && getHeadingLevel(line.s) == 3) {
+        removeHistoryHeadingColon(line.s);
+        printf("%*s<li\n%*s  ><a href=\"#%s\">%s</a>", indent, indent, genHistoryHtmlId(text).s, htmlFormat(text).s);
+      } else {
+        trimLineFeed(line.s);
+        printf("%*s<li\n%*s  ><a href=\"#%s\">%s", indent, indent, genHtmlId(text).s, htmlFormat(text).s);
+        if (headingLevel >= INSTR_FIRST_LEVEL) {
+          while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL && has_prefix(line.s, headingPrefixes[headingLevel]) &&
+              isNonPrefix(line.s[prefixLen])) {
+            if (*getHintSuffix(line.s) == '\0') {
+              trimLineFeed(line.s);
+              printf(" | %s", htmlFormat(line.s + prefixLen).s);
+            }
           }
         }
+        printf("</a>\n");
       }
-      printf("</a>\n");
     }
   }
   while (curLevelIndex > 0) {
@@ -321,26 +324,21 @@ static void printToc(FILE * manual, FILE * history)
     printf("%*s  </ul>\n", indent);
   }
   printf("%*s</li>\n", indent);
-  if (fgets(line.s, CLIH_BUF_LEN, history) != NULL) {
-    trimLineFeed(line.s);
-    printf("%*s<li\n%*s  ><a href=\"#%s\">%s</a>\n%*s  <ul>\n",
-      indent, indent, genHtmlId(line.s).s, escapeHtml(line.s).s, indent);
-    while (fgets(line.s, CLIH_BUF_LEN, history) != NULL) {
-      if (getHeadingLevel(line.s) == 2) {
-        removeHistoryHeadingColon(line.s);
-        char * heading = line.s + headingPrefixesLen[2];
-        printf("%*s    <li><a href=\"#%s\">%s</a></li>\n", indent, genHistoryHtmlId(heading).s, htmlFormat(heading).s);
-      }
-    }
-    printf("%*s  </ul>\n%*s</li>\n", indent, indent);
-  }
-  printf("      </ul>\n    </nav>\n");
   #undef indent
   linksInQueries = true;
 }
 
+static void printToc(FILE * manual, FILE * history)
+{
+  printf("\n    <h1 id=\"%s\">%s</h1>\n", Clih_specialTexts[CLIH_TEXT_CONTENTS_TITLE], Clih_specialTexts[CLIH_TEXT_CONTENTS_TITLE]);
+  printf("    <nav class=\"toc\">\n      <ul>\n");
+  printTocOfFile(manual, false);
+  printTocOfFile(history, true);
+  printf("      </ul>\n    </nav>\n");
+}
 
-static void printHtmlManual(FILE * manual)
+
+static void printHtmlManual(FILE * manual, bool history)
 {
   Clih_ParserBuf idsStack[headingLevelsNb + 1];
   int idsStackLen = 1;
@@ -349,12 +347,16 @@ static void printHtmlManual(FILE * manual)
   long beforeLine = ftell(manual);
   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
     int indent = strspn(line.s, " "), headingLevel = getHeadingLevel(line.s);
-    if (headingLevel > 0) {
+    char const * afterPrefix = line.s + headingPrefixesLen[headingLevel];
+    if (history && headingLevel == 3) {
+      removeHistoryHeadingColon(line.s);
+      printf("    <h3 id=\"%s\">%s</h3>\n", genHistoryHtmlId(afterPrefix).s, htmlFormat(afterPrefix).s);
+    } else if (headingLevel > 0) {
       while (idsStackLen < headingLevel) {
         idsStack[idsStackLen].s[0] = '\0';
         ++idsStackLen;
       }
-      idsStack[headingLevel] = genHtmlId(line.s + headingPrefixesLen[headingLevel]);
+      idsStack[headingLevel] = genHtmlId(afterPrefix);
       idsStackLen = headingLevel + 1;
       printHeading(manual, headingLevel, beforeLine, idsStack[headingLevel - 1].s);
     } else if (checkAndPrintPre(manual, indent, line.s)) {
@@ -364,25 +366,6 @@ static void printHtmlManual(FILE * manual)
       printf("    <p>\n      %s\n    </p>\n", htmlFormat(line.s + indent).s);
     }
     beforeLine = ftell(manual);
-  }
-}
-
-
-static void printHtmlHistory(FILE * history)
-{
-  printHeading(history, 1, ftell(history), NULL);
-  Clih_ParserBuf line;
-  while (fgets(line.s, CLIH_BUF_LEN, history) != NULL) {
-    int indent = strspn(line.s, " ");
-    if (indent == headingPrefixesLen[2] && isNonPrefix(line.s[headingPrefixesLen[2]])) {
-      removeHistoryHeadingColon(line.s);
-      printf("    <h3 id=\"%s\">%s</h3>\n", genHistoryHtmlId(line.s + indent).s, htmlFormat(line.s + indent).s);
-    } else if (checkAndPrintPre(history, indent, line.s)) {
-    } else if (checkAndPrintList(history, indent, line.s)) {
-    } else if (line.s[indent] != '\n' && line.s[indent] != '\0') {
-      getIndented(history, line.s, indent);
-      printf("    <p>\n      %s\n    </p>\n", htmlFormat(line.s + indent).s);
-    }
   }
 }
 
@@ -399,10 +382,10 @@ void Clih_printHtmlManual(FILE * template, FILE * manual, FILE * history)
   printToc(manual, history);
 
   fseek(manual, afterHeader, SEEK_SET);
-  printHtmlManual(manual);
+  printHtmlManual(manual, false);
 
   rewind(history);
-  printHtmlHistory(history);
+  printHtmlManual(history, true);
 
   printTemplatePart(template);
 }

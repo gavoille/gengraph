@@ -5,46 +5,6 @@
 #include <sys/ioctl.h>
 
 
-/*
-  Pour le formatage
-  -----------------
-  En C, \e n'est pas standard, il faut utiliser \33.
-
-  Effacer :
-    \ec   -> réinitialiser (effacer) complètement la console (comme clear)
-    \e[2J -> écrire un écran de lignes vides
-    \e[K  -> effacer la fin de la ligne
-
-  Déplacer le curseur :
-    \e[H        -> tout en haut à gauche
-    \e[<n><dir> -> de n cases dans la direction dir
-    Directions : A -> haut ; B -> bas ; C -> droite ; D -> gauche
-
-  Mise en forme :
-    \e[<1>;<2>;...;<n>m
-    Possibilités : soit <mode> entre 0 et 9 ; soit <cible><couleur> avec couleur entre 0 et 7
-    Cibles : 3 ou 9 -> texte ; 4 ou 10 -> fond
-    Commandes Bash pour tout voir :
-      for i in `seq 0 9`; do
-        echo -ne '\\e['$i'm -> \e['$i'mHello, World!\e[0m\t\t'
-        echo -ne '\\e[33;40;'$i'm -> \e[33;40;'$i'mHello, World!\e[0m\n'
-      done
-      for i in `seq 0 7`; do
-        echo -ne '\\e[3'$i'm -> \e[3'$i'mHello, World!\e[0m\t\t'
-        echo -ne '\\e[4'$i'm -> \e[4'$i'mHello, World!\e[0m\n'
-      done
-      for i in `seq 0 7`; do
-        echo -ne '\\e[9'$i'm -> \e[9'$i'mHello, World!\e[0m\t\t'
-        echo -ne '\\e[10'$i'm -> \e[10'$i'mHello, World!\e[0m\n'
-      done
-
-  Tableaux :
-    ┌┬┬─┐
-    ├┼┤ │
-    └┴┴─┘
-*/
-
-
 static TextProcessor formatQuery;
 
 
@@ -174,17 +134,18 @@ static Clih_ParserBuf format(char const * text)
 Clih_ParserBuf Clih_format(char const * text)
 {
   Clih_ParserBuf inBuf = format(text), outBuf;
-  int pos = sprintDelimsStack(outBuf.s), len = strlen(inBuf.s);
-  if (len > 0 && inBuf.s[len - 1] == '\n') {
-    --len;
-  }
-  sprintf(outBuf.s + pos, "%.*s\33[0m\n", len, inBuf.s);
+  int pos = sprintDelimsStack(outBuf.s);
+  trimLineFeed(inBuf.s);
+  sprintf(outBuf.s + pos, "%s\33[0m\n", inBuf.s);
   return outBuf;
 }
 
 Clih_ParserBuf Clih_formatAndWrap(char const * text)
 {
   int indent = strspn(text, " ");
+  if (has_prefix(text + indent, "\33#")) { // Cas d'une puce
+    indent += 2;
+  }
   DelimsStack myDStack = delimsStack; // Pile à l’endroit du dernier espace vu
   Clih_ParserBuf inBuf;
   int inPos = sprintDelimsStack(inBuf.s);
@@ -385,6 +346,6 @@ void Clih_printManual(FILE * manual, FILE * history)
   printManual(manual, false);
   if (history != NULL) {
     printf("\n\n");
-    printHistory(history);
+    printManual(history, false);
   }
 }
