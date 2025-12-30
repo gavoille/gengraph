@@ -997,10 +997,21 @@ OPTIONS
       commandes ci-dessous à une partie des requêtes de la pile.
 
       Un groupe peut être vide, mais si le graphe qui le précède est
-      consommé, le groupe vide est supprimé. S'il n'avait pas été fermé,
-      c'est une erreur. Par ailleurs, un groupe ne peut être fermé que
-      si tous les groupes qu'il contenait ont été dégroupés ou enlevés
-      de la pile.
+      consommé (plaçant la fin de la pile avant le début du groupe), le
+      groupe vide est supprimé. S'il n'avait pas été fermé, c'est une
+      erreur. Par ailleurs, un groupe ne peut être fermé que si tous les
+      groupes qu'il contenait ont été dégroupés ou enlevés de la pile.
+
+      Ex : gengraph ''random2'' 50 .5 [[\[]] \
+               [[{]] ''random'' 50 .5 [[}times]] 10 \
+               [[-extract-all]] [[p|size]] '<600' . [[-prop cl-grp-size]] [[-op union]] \
+             [[\]]] [[-op inter]] [[-op tensor-prod]]
+
+      Cet exemple affiche le résultat d'un produit tensoriel entre un
+      graphe aléatoire uniforme, et l'intersection de dix graphes
+      aléatoires binomiaux mais en ayant pris l'union de ceux de moins
+      de 400 arêtes (dont la quantité est affichée avant de les absorber
+      dans l'opération).
 
 ....  ``[``
 
@@ -1019,7 +1030,7 @@ OPTIONS
 ....  ``[open``
 
          Rouvre le groupe précédent. Si la pile n'est pas terminée par
-         un groupe fermé, c'est une erreur. ``]open`` annule ainsi
+         un groupe fermé, c'est une erreur. ``]open`` annulerait ainsi
          l'effet d'une option [[``]``]] située juste avant lui.
 
 ....  ``-ungroup``
@@ -1067,7 +1078,7 @@ OPTIONS
 
          Supprime tous les graphes du groupe pour lesquels le ``test``
          indiqué est faux (voir [[``-test``]] pour les différents tests
-         possibles). Équivalent à ``[[-extract-all]] <test> not .
+         possibles). Équivalent à ``[[-extract-all]] <test> [[t|not]] .
          [[-discard]]``.
 
 ....  ``-sort[-inv] <propriété>``
@@ -4662,7 +4673,8 @@ GRAPHES
 
          Chaque boucle « pour » n° i s'arrête quand la valeur ``fin_i``
          est atteinte ou dépassée. Le sens dans lequel elle doit être
-         dépassée est déterminé par le signe de ``pas_i``.
+         dépassée est déterminé par le signe de ``pas_i`` (au moment où
+         ``nom_i`` vaut ``début_i``).
 
          Ce graphe passe en état stocké à partir du moment où on tente
          de le lire autrement qu'arête par arête.

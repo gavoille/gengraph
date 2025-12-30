@@ -44,6 +44,7 @@ query * ParseOperationArgs(void);
 
 // args_misc.c
 query * GetLastQuery(void);
+void InitializedIsError(query * Q, bool onlyMultiRefs);
 query * GetLastQNonInit(bool onlyMultiRefs);
 bool ParseControlFlowOptions(int firstBlockOpen,
   void (* parseFct)(int begin, int end, void * data), void * data);
@@ -51,6 +52,8 @@ bool ParseMiscOptions(void);
 void PrintProp(qprop_t prop);
 bool ParseAlgoOptions(void);
 bool ParseQueryOptions(void);
+
+// args_stack.c
 void EnsureSpaceInQStack(int nbNewQ);
 bool ParseStackOptions(void);
 bool ParseGroupOptions(void);

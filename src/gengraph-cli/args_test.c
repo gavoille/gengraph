@@ -166,7 +166,7 @@ static qtest_t new_prop_test(char const * propName, TestConfig conf)
 /* Crée un test pour une propriété. */
 {
   qtest_t test = new_test(conf);
-  int propIndex = GetPropIndex("cc", false);
+  int propIndex = GetPropIndex(propName, false);
   NALLOCO(PropAndSel, data, { QPROPS[propIndex], test.data });
   AssignData(&test, data, &free_prop_and_sel);
   return test;
