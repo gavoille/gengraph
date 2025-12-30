@@ -2,7 +2,7 @@
 #define GENGRAPH_SELECTORS_H
 
 
-#include <gengraph/common.h>
+#include "common.h"
 
 
 // Type opaque pour le filtrage d'entiers (principalement pour load et -test prop)

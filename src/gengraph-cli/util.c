@@ -4,19 +4,17 @@
 #include <gengraph-formats/format.h>
 
 
-fixed_str GetInvocationCmd(void)
+void PrintInvocationCmd(FILE * file)
 /*
-  Fournit la commande qui a appelé le programme.
+  Écrit dans file la commande qui a appelé le programme.
   Les paramètres contenant des espaces sont mis entre apostrophes.
 */
 {
-  fixed_str cmd;
-  int pos = sprintf(cmd.s, strchr(ARGS.argv[0], ' ') != NULL ? "'%s'" : "%s", ARGS.argv[0]);
+  fprintf(file, strchr(ARGS.argv[0], ' ') != NULL ? "'%s'" : "%s", ARGS.argv[0]);
   for (int argNum = 1; argNum < ARGS.argc; ++argNum) {
     cstring arg = ARGS.argv[argNum];
-    pos += sprintf(cmd.s + pos, strchr(arg, ' ') != NULL ? " '%s'" : " %s", arg);
+    fprintf(file, strchr(arg, ' ') != NULL ? " '%s'" : " %s", arg);
   }
-  return cmd;
 }
 
 

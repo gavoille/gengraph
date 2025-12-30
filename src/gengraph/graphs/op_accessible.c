@@ -1,7 +1,6 @@
 #include "common.h"
 #include "../util/misc.h"
 #include "../algos/algos.h"
-#include "../algos/exploration.h"
 
 
 static void GetCCGroups(query * Q, int ufParent[Q->n], int ufHeight[Q->n])

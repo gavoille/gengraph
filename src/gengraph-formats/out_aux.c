@@ -2,7 +2,6 @@
 #include <gengraph/util/misc.h>
 #include <gengraph/xy.h>
 #include <gengraph/algos/algos.h>
-#include <gengraph-cli/util.h>
 
 
 struct deg_info ComputeDegInfo(int n, int * d)
@@ -94,7 +93,9 @@ void Header(FILE * file, query * Q, cstring prefix, int d[Q->n])
 
   // affichage de la date, de la ligne de commande et des graines avec le nom du graphe
   fprintf(file, "%s %s\n", prefix, CurDateTimeStr());
-  fprintf(file, "%s %s\n", prefix, GetInvocationCmd().s);
+  if (FORMAT.printCmd != NULL) {
+    fprintf(file, "%s ", prefix); FORMAT.printCmd(file); printf("\n");
+  }
   fprintf(file, "%s main seed: %" PRIu64 "\n", prefix, FORMAT.mainSeed);
   fprintf(file, "%s query seeds: ", prefix);
   PrintGraphName(Q, file, true);

@@ -5,10 +5,7 @@
 #include <ctype.h>
 
 
-format_settings FORMAT = {
-    .vertex0 = -1,
-    .width = 12,
-  };
+format_settings FORMAT = { .vertex0 = -1, .width = 12 };
 
 view_settings VIEW = { .vSize = 1., .dot = { .eLen = 1., .filter = "neato" } };
 

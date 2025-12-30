@@ -38,12 +38,13 @@ typedef struct {
   int vertex0; // voisinage du sommet à afficher pour -format vertex
   struct {     // -label : affichage des labels des sommets
     int type, depth;
-    bool outer;   // si à côté plutôt que dedans
+    bool outer;  // si à côté plutôt que dedans
   } label;
   bool header; // -header
   int width;   // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne
   int vSize;   // code pour la taille des sommets (actuellement, soit 0 soit 1) : -vsize
-  uint64_t mainSeed;// graine principale (-main-seed) à afficher dans l'en-tête
+  uint64_t mainSeed; // graine principale (-main-seed) à afficher dans l'en-tête
+  void (* printCmd)(FILE * file); // fonction pour écrire la commande d'invocation du programme
 } format_settings;
 
 extern format_settings FORMAT;

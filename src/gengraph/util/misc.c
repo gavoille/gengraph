@@ -112,8 +112,8 @@ cstring CurDateTimeStr(void)
 */
 {
   static char date[32];
-  strftime(date, array_len(date), "%d/%m/%Y - %H:%M:%S", localtime((time_t[]){ time(NULL) }));
-  date[array_len(date) - 1] = '\0';
+  int written = strftime(date, array_len(date), "%d/%m/%Y - %H:%M:%S", localtime((time_t[]){ time(NULL) }));
+  if (written == 0) date[0] = '\0';
   return date;
 }
 

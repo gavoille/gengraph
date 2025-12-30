@@ -2,7 +2,6 @@
 #include "color.h"
 #include <gengraph/xy.h>
 #include <gengraph/util/misc.h>
-#include <gengraph-cli/util.h>
 
 #include <ctype.h>
 
@@ -23,7 +22,9 @@ void OutHtmlInit(FILE * file, query * Q, int d[Q->n])
   fprintf(file, "<html lang=\"fr\">\n");
   fprintf(file, "<head>\n");
   fprintf(file, "<meta charset=\"utf-8\" />\n");
-  fprintf(file, "<title>%s</title>\n\n",GetInvocationCmd().s);
+  if (FORMAT.printCmd != NULL) {
+    fprintf(file, "<title>"); FORMAT.printCmd(file); fprintf(file, "</title>\n\n");
+  }
   fprintf(file, "<script>\n");
   fprintf(file, "  function load_script(url) {\n");
   fprintf(file, "    var elem=document.createElement('script');\n");

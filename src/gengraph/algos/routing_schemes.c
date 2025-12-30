@@ -65,7 +65,7 @@ void RS_Start(cstring name, cstring type, graph *G, query const *Q)
   Bar();
   printf("- name: %s\n",name);
   printf("- type: %s\n",type);
-  printf("- command: %s\n",GetInvocationCmd().s);
+  printf("- command: "); PrintInvocationCmd(stdout); printf("\n");
   printf("- date: %s\n",CurDateTimeStr());
   printf("- seed: %" PRIu64 "\n",Q->seed);
   printf("- time for loading/generating the graph: %s\n",TopChrono(1));

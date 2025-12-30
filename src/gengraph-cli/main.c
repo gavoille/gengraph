@@ -9,7 +9,6 @@
 #include "common.h"
 #include "util.h"
 #include "args.h"
-#include <gengraph/graphs/graphs.h>
 #include <gengraph-formats/format.h>
 
 
@@ -32,6 +31,8 @@ int main(int argc, cstring argv[])
 
   ARGS.argc = argc;
   ARGS.argv = argv;
+
+  FORMAT.printCmd = &PrintInvocationCmd;
 
   if (ARGS.argc <= 1) {
     Help();

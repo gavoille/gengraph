@@ -329,7 +329,7 @@ void Check(query* Q)
   } break;
 
   case CHECK_INFO:{
-    printf("- command: %s\n",GetInvocationCmd().s);
+    printf("- command: "); PrintInvocationCmd(stdout); printf("\n");
     printf("- main seed: %" PRIu64 "\n", FORMAT.mainSeed);
     printf("- query seeds: "); PrintGraphName(Q, stdout, true); printf("\n");
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
