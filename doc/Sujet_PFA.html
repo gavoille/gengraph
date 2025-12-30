@@ -127,22 +127,25 @@ Le manuel en ligne :
   </li>
   <li>
     Retravailler l’implémentation de certains algorithmes pour qu’elle puisse
-    se faire sans que le graphe soit jamais stocké en mémoire. La plupart des
-    algorithmes exigent le stockage de la liste d'adjacence complète ; cela peut
-    parfois être évité sans augmenter la durée d’exécution.
+    se faire sans que le graphe soit jamais stocké en mémoire. Actuellement, la
+    plupart des algorithmes exigent le stockage de la liste d'adjacence
+    complète ; cela peut parfois être évité sans augmenter la durée d’exécution.
   </li>
   <li>
     Ajouter la possibilité d’exécuter des commandes écrites dans un fichier (un
     « script GenGraph »).
   </li>
   <li>
-    Alléger la syntaxe induite par la commande <code>-test</code> de GenGraph.
+    Augmenter la
+    <a href="https://fr.wikipedia.org/wiki/R%C3%A9flexion_(informatique)">réflexivité</a>.
+    L’analyse des commandes de GenGraph est actuellement très rudimentaire :
+    elles sont parcourues et exécutées immédiatement. Il conviendrait de séparer
+    l’analyse syntaxique de l’analyse sémantique, et de créer des structures
+    pour faire le lien entre les deux, ce qui permettrait l’introspection lors
+    de l’analyse sémantique.
   </li>
   <li>
-    Séparer l’analyse syntaxique des commandes de GenGraph de leur analyse
-    sémantique (c’est-à-dire leur exécution). Actuellement, les commandes sont
-    lues et exécutées immédiatement, ce qui empêche notamment de sauter des
-    commandes selon une condition.
+    Proposer et mettre en œuvre d’autres améliorations du code du projet.
   </li>
 </ol>
 <p>
