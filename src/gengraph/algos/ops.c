@@ -2,7 +2,6 @@
 #include "../util/misc.h"
 #include "../util/sort.h"
 #include "../conv.h"
-#include "exploration.h"
 
 
 void SortGraph(graph* G)
@@ -151,32 +150,33 @@ graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags)
 /*
   Construit, à partir d'un graphe G et d'une liste T de k sommets, un
   nouveau graphe S, renvoyé par la fonction, correspondant au
-  sous-graphe de G induit par les sommets de T (si inclusive) ou de G\T
-  (si !inclusive). Les sommets du graphe S sont dans [0,k[ (ou [0,n-k[ si
-  !inclusive). Renvoie NULL si le graphe résultant est vide.
+  sous-graphe de G induit par les sommets de T, ou de G\T si flags ne
+  contient pas GRAPH_EXCLUSIVE. Les sommets du graphe S sont dans [0,k[
+  (ou [0,n-k[ en mode exclusif).
 
-  Effet de bord: S->pint1 est alloué si T<>NULL. Dans ce cas on
-  renvoie dans S->pint1 un tableau X de taille G->n indiquant la
-  renumérotation de G: pour tout sommet u de G (u dans [0,G->n[)
-  S->pint1[u]=0 si u est un sommet absent de S et S->pint1[u]=d>0 si
-  u est numéroté d-1>=0 dans S. Le nombre d'arêtes S->m du graphe S
-  renvoyé est à jour. L'ordre relatif des listes de G est préservé. En
-  particulier, si G->sort, alors le sous-graphe sera aussi
-  trié. G->sym est aussi copié.
+  Effet de bord : S->pint1 est alloué si T<>NULL. Dans ce cas on renvoie
+  dans S->pint1 un tableau X de taille G->n indiquant la renumérotation
+  de G : pour tout sommet u de G (u dans [0,G->n[) S->pint1[u]<0 si u
+  est un sommet absent de S et S->pint1[u]=d>=0 si u est numéroté d dans
+  S. Le nombre d'arêtes S->m du graphe S renvoyé est à jour. L'ordre
+  relatif des listes de G est préservé. En particulier, si G->sort,
+  alors le sous-graphe sera aussi trié. G->sym est aussi copié.
 */
 {
   if (G == NULL) return NULL;
   int const n = G->n;
-  bool const inclusive = !(flags & GRAPH_EXCLUSIVE);
+  bool const inclusive = (flags & GRAPH_EXCLUSIVE) != GRAPH_EXCLUSIVE;
   int ns = inclusive ? k : n - k;
-  if (ns <= 0) return NULL;
 
-  NALLOC(int, X, n);
-  for (int i = 0; i < n; ++i) X[i] = inclusive ? -1 : 0;
-  if (T != NULL) for (int i = 0; i < k; ++i) X[T[i]] = inclusive ? 0 : -1;
+  NALLOCZ(int, X, n, inclusive ? -1 : 0);
+  if (T != NULL) {
+    for (int i = 0; i < k; ++i) {
+      X[T[i]] = inclusive ? 0 : -1;
+    }
+  }
   int d = 0;
   for (int i = 0; i < n; ++i) {
-    if (X[i] == 0) {
+    if (X[i] >= 0) {
       X[i] = d;
       ++d;
     }
@@ -185,7 +185,6 @@ graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags)
   // ici X[i]=d (>=0) si i doit être renuméroté en d
 
   graph * S = new_graph(ns);
-  DegreesZero(S);
   S->sort = G->sort;
   S->sym = G->sym;
 
@@ -199,6 +198,7 @@ graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags)
       }
       m += ds;
       ALLOC(S->L[s], ds);
+      S->d[s] = 0;
       for (int i = 0; i < d; ++i) {
         int v = G->L[u][i];
         if (X[v] >= 0) AddArc(S, s, X[v]);
@@ -207,36 +207,13 @@ graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags)
     }
   }
 
-  if (flags & GRAPH_KEEP_TABLE) S->pint1 = X;
-  else free(X);
+  if ((flags & GRAPH_KEEP_TABLE) == GRAPH_KEEP_TABLE) {
+    S->pint1 = X;
+  } else {
+    free(X);
+  }
   S->m = S->sym ? m >> 1 : m;
   return S;
-}
-
-
-graph* MainCC(graph const* G)
-/* Renvoie la composante connexe principale de G. */
-{
-  graph const* G2=G;
-  graph* G3;
-  if(!G->sym){ G3=clone_graph(G); MakeGraphSym(G3); G2=G3; }
-  param_dfs *p=dfs(G2,0,NULL);
-  if(!G->sym) free_graph(G3);
-  int d0,d1,n,c;
-  c=n=d0=d1=0;
-  for(int i=0;i<p->nc;++i){ // détermine c=la plus grosse cc
-    // d1-d0=nb de sommets de la cc numéro i
-    d1=(i+1<p->nc)? p->d[p->R[i+1]] : G->n;
-    if(d1-d0>n){ n=d1-d0; c=i; } // n=nb de sommets de cc max
-    d0=d1;
-  }
-  c=p->C[p->R[c]]; // c=couleur de la composante max
-  NALLOC(int,T,n); // T=sommets de G à garder
-  for(int i=0,j=0;i<G->n;++i) if(p->C[i]==c) T[j++]=i;
-  free_param_dfs(p);
-  G3=ExtractSubgraph(G,T,n,0);
-  free(T);
-  return G3;
 }
 
 

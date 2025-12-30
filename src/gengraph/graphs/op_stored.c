@@ -30,7 +30,6 @@ int op_prune(query * Q)
     int * T = Prune(subQ->G, &k, 1); // T[0..k[ = liste des sommets à supprimer
     Q->G = ExtractSubgraph(subQ->G, T, k, GRAPH_EXCLUSIVE);
     free(T);
-    if (Q->G == NULL) Q->G = new_graph(0);
 
     free_graph(subQ->G), subQ->G = NULL;
   }

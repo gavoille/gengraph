@@ -12,8 +12,8 @@ typedef struct query query;
 
 // Drapeaux pour ExtractSubgraph()
 enum {
-  GRAPH_EXCLUSIVE = 1, // inverser la liste de sommets
-  GRAPH_KEEP_TABLE = 2, // conserver le tableau paramètre dans pint1
+  GRAPH_EXCLUSIVE = 1, // supprimer les sommets donnés plutôt que les sommets non donnés
+  GRAPH_KEEP_TABLE = 2, // enregistrer dans pint1 l'association des sommets
 };
 
 // Codes pour Subdivision()
@@ -54,8 +54,6 @@ void MakeGraphAsym(graph * G);
 void MakeGraphSym(graph * G);
 
 graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
-
-graph * MainCC(graph const* G);
 
 graph * Subdivision(graph* H, int n, int mode);
 

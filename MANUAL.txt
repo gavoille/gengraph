@@ -1263,8 +1263,8 @@ OPTIONS
             2`` est équivalent à utiliser [[``-op transpose``]], sauf
             que le graphe G est chargé en mémoire.
 
-            ``[[-op subdiv]] n`` est équivalent à ``path n+2 -op subst-e
-            0 n+1``.
+            ``[[-op subdiv]] n`` est équivalent à ``''path'' n+2 -op
+            subst-e 0 n+1``.
 
             Avec ``[[-label]] 1``, les sommets du graphe G gardent le
             même nom, et les sommets du graphe H ont le format ``e:i``
@@ -1329,26 +1329,27 @@ OPTIONS
             génération par liste. Si elle n'est pas combinée avec
             l'option [[``-fast``]], elle est sans effet.
 
-....     ``-op subdiv <n>``
+....     ``-op subdiv <n'>``
 
             Subdivise uniformément le graphe de sorte que chaque arête
-            possède ``n`` nouveaux sommets. Les variantes suivantes sont
-            possibles (``[[-variant]] <v>``), avec m le nombre d'arêtes
-            du graphe initial :
+            possède ``n'`` nouveaux sommets. Les variantes suivantes
+            sont possibles (``[[-variant]] <v>``), avec m le nombre
+            d'arêtes du graphe initial :
 
-            - v=0 (valeur par défaut) : subdivision uniforme, chaque
-              arête étant remplacée par un chemin comprenant ``n``
+            - ``v``=0 (valeur par défaut) : subdivision uniforme, chaque
+              arête étant remplacée par un chemin comprenant ``n'``
               sommets internes ;
-            - v=1 : subdivision comprenant un total de ``n`` nouveaux
-              sommets répartis aléatoirement uniformément sur les m
-              arêtes du graphe ;
-            - v=2 : comme v=1 sauf que chaque arête est subdivisée au
-              moins une fois (il faut donc que n≥m).
+            - ``v``=1 : subdivision comprenant un total de ``n'``
+              nouveaux sommets répartis aléatoirement uniformément sur
+              les m arêtes du graphe ;
+            - ``v``=2 : comme ``v``=1 sauf que chaque arête est
+              subdivisée au moins une fois (il faut donc avoir
+              ``n'``≥m).
 
-            Si n<0, alors c'est équivalent à mettre |n·m| comme
-            paramètre.
+            Si ``n'``<0, alors c'est équivalent à mettre −``n'``·m
+            comme paramètre.
 
-            Ex : gengraph ''clique'' 4 **-op subdiv 30** -visu
+            Ex : gengraph ''clique'' 4 **-op subdiv 30** [[-visu]]
                  gengraph ''binary'' 4 **-op subdiv -2** -variant 2 -visu
 
             [[``-op subst-e``]] est une généralisation de la variante 0.

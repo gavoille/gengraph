@@ -73,6 +73,9 @@ static bool replUnitMatches(char const  * src, ReplUnit const * unit)
     (unit->isOpen && unit->closingSrc != NULL && has_prefix(src, unit->closingSrc));
 }
 
+static bool replUnitFirstChar(char crt, ReplUnit const * unit)
+{ return crt == unit->src[0] || (unit->closingSrc != NULL && crt == unit->closingSrc[0]); }
+
 ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
 {
   char const * src = state->src;
@@ -85,7 +88,7 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
       // si elle n'est pas devant un premier caractère d'unité.
       src += escapeLen;
       int strNum = 0;
-      while (strNum < data->nbUnits && *src != data->units[strNum].src[0]) {
+      while (strNum < data->nbUnits && !replUnitFirstChar(*src, &data->units[strNum])) {
         ++strNum;
       }
       if (strNum >= data->nbUnits && !has_prefix(src, data->escapeStr)) {
