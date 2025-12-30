@@ -1010,8 +1010,8 @@ OPTIONS
       Cet exemple affiche le résultat d'un produit tensoriel entre un
       graphe aléatoire uniforme, et l'intersection de dix graphes
       aléatoires binomiaux mais en ayant pris l'union de ceux de moins
-      de 400 arêtes (dont la quantité est affichée avant de les absorber
-      dans l'opération).
+      de 600 arêtes (le nombre de graphe unis est affiché avant leur
+      absorption par l'opération).
 
 ....  ``[``
 
@@ -1372,6 +1372,10 @@ OPTIONS
             sommets. S'il y en a plusieurs, celles ayant les numéros de
             sommet les plus grands sont ignorées.
 
+            Pour déterminer les composantes connexes, les arêtes du
+            graphe absorbé sont parcourues à l'initialisation, et un
+            union-find est effectué sur les sommets.
+
 ....     ``-op accessible <u_1> … <u_n> .``
 
             Ne conserve que le sous-graphe accessible depuis au moins un
@@ -1379,12 +1383,18 @@ OPTIONS
             {u_1,…,u_n}. Dans un graphe non orienté, il s'agit des
             composantes connexes contenant ces sommets.
 
+            L'algorithme consiste à faire un parcours en largeur lors de
+            l'initialisation de la requête.
+
 ....     ``-op cc+``
 
             Crée un groupe constitué des composantes connexes. Tout
             comme ''load+'', il s'agit d'un groupe de graphes : le
             graphe absorbé sera remplacé sur la pile par le groupe des
             graphes correspondant à ses composantes connexes.
+
+            L'algorithme utilisé est le même que celui d'[[``-op
+            maincc``]] : parcours des arêtes, union-find.
 
 ....     ``-op union``
 

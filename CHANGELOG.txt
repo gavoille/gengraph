@@ -773,9 +773,10 @@ HISTORIQUE
 
 ....  v6.4, décembre 2025 :
          Cette version apporte un grand nombre de nouveautés et
-         d'améliorations. Notamment, la syntaxe est à nouveau changée pour
-         les tests, les propriétés, les groupes et les blocs de contrôle,
-         afin de devenir plus classique, plus simple et plus flexible.
+         d'améliorations. Notamment, les jeunes syntaxes des tests,
+         propriétés, groupes et blocs de contrôle sont changées afin de
+         devenir plus classiques, plus simples et plus flexibles. Elles
+         sont désormais prêtes à résister à l'épreuve du temps.
 
          Graphes :
          - Nouveaux graphes : ''for-graph'', ''random-permutation'',
@@ -809,7 +810,8 @@ HISTORIQUE
          Algorithmes :
          - [[``-check bfs``]] et [[``-check bellman``]] acceptent
            maintenant plusieurs sommets sources.
-         - ``-check bfs`` : correction du calcul du cycle du sommet source.
+         - ``-check bfs`` : correction du calcul du cycle du sommet
+           source.
          - Les tests et les propriétés sont maintenant spécifiés
            directement avec les commandes qui les utilisent, il devient
            inutile d'utiliser ``-test`` et ``-prop``. Les tests sont

@@ -79,6 +79,19 @@ It generates `gengraph_base.pdf` with Chromium, then `gengraph.pdf` with
 Ghostscript to compress and title the document. You are advised to
 create `gengraph_base.pdf` yourself to get access to more settings.
 
+## Subprojects
+
+This repository actually holds 4 subprojects:
+- GenGraph Lib: a library of graph classes and graph algorithms;
+- GenGraph Formats: a library of file formats for graphs;
+- GenGraph CLI: the command-line interface to process graphs;
+- Clih (command-line interface help): a small library for help features.
+
+Currently, Clih is independent, but the 3 other subprojects are
+dependent on all others. More work has to be done to divide GenGraph Lib
+into more subprojects (GenGraph Main, GenGraph Graphs and GenGraph
+Algos), get a nice dependencies graph and offer a more decent API.
+
 ## Contributing
 
 GenGraph is licensed under CeCILL-C, a French license with weak copyleft
