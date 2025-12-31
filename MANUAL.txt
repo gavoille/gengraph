@@ -209,6 +209,10 @@ DESCRIPTION
       requête, il faut la dupliquer avec ``-dup`` avant d'utiliser ces
       options.
 
+      Lorsqu'une requête est stockée, les données de la requête
+      initialisée sont néanmoins gardées en mémoire pour garantir le
+      fonctionnement de l'option ``[[-label]] 1``.
+
       Par abus de langage, on désigne souvent par le terme « graphe »
       une requête (qui peut provenir d'une opération), ou encore une
       classe de graphes proposée par GenGraph.
@@ -931,7 +935,8 @@ OPTIONS
 ....  ``-dup``
 
          Duplique la requête ou le groupe fermé qui se trouve au sommet
-         de la pile.
+         de la pile. La nouvelle requête est placée au sommet de la pile
+         et son éventuel identifiant est supprimé.
 
          Si une requête est en état paramétrable, ses données sont
          entièrement copiées dans une nouvelle requête. Si une requête
@@ -3021,13 +3026,13 @@ OPTIONS
 
          Affiche la liste des requêtes et des séparateurs de groupes
          présents sur la pile. Les noms des graphes et des opérations (y
-         compris ceux des sous-requêtes) sont affichés.
+         compris ceux des requêtes absorbées) sont affichés.
 
          - Avec ``-print-stack``, toute la pile est affichée sur une
            seule ligne.
          - Avec ``-print-stack-tree``, il n'y a qu'une requête ou un
-           séparateur de groupe par ligne. Les graines des requêtes sont
-           également affichées.
+           séparateur de groupe par ligne. Les graines des requêtes et
+           leurs éventuels identifiants sont également affichés.
 
 
 GRAPHES

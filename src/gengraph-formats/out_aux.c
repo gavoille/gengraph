@@ -32,7 +32,8 @@ struct vsize_deg_info GetInfoForDegVSize(int n, int *d)
 
 static bool PrintGraphNameAux(query * Q, FILE * file, int code, bool seed)
 /*
-  Fonction récursive auxiliaire de la fonction PrintGraphName() ci-dessous.
+  Fonction récursive auxiliaire de la fonction PrintGraphName()
+  ci-dessous.
 
   - code == 1 : parenthèse requise devant.
   - code == 2 : virgule requise devant.
@@ -41,6 +42,10 @@ static bool PrintGraphNameAux(query * Q, FILE * file, int code, bool seed)
   parenthèse ou de rajouter une virgule).
 */
 {
+  if (Q->adj == stored && Q->param.QLen == 1) {
+    return PrintGraphNameAux(Q->param.Q[0], file, code, seed);
+  }
+
   bool hasChild = false;
   if (!Q->inheritedSeed) {
     if (code == 1) {

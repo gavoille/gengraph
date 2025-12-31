@@ -54,7 +54,7 @@ static void PrintStack(bool tree)
     int grp = 0;
     char const * prefix = "";
     for (int q = 0; q <= QSTACK.cur + 1; ++q) {
-      while (QSTACK.groupSeps[grp].pos == q) {
+      while (grp <= QSTACK.grpCur && QSTACK.groupSeps[grp].pos == q) {
         printf("%s%s", prefix, QSTACK.groupSeps[grp].type == GROUP_OPENING ? "[" : "]");
         prefix = " ";
         ++grp;
@@ -69,7 +69,7 @@ static void PrintStack(bool tree)
   } else {
     int grp = 0, level = 0;
     for (int q = 0; q <= QSTACK.cur + 1; ++q) {
-      while (QSTACK.groupSeps[grp].pos == q) {
+      while (grp <= QSTACK.grpCur && QSTACK.groupSeps[grp].pos == q) {
         bool opening = QSTACK.groupSeps[grp].type == GROUP_OPENING;
         level += opening ? 0 : -1;
         printf("%*s%s\n", level * 2, "", opening ? "[" : "]");
@@ -78,7 +78,11 @@ static void PrintStack(bool tree)
       }
       if (q <= QSTACK.cur) {
         printf("%*s", level * 2, "");
-        PrintGraphName(QSTACK.stack[q], stdout, true);
+        query * Q = QSTACK.stack[q];
+        if (Q->id >= 0) {
+          printf("[%d] ", Q->id);
+        }
+        PrintGraphName(Q, stdout, true);
         printf("\n");
       }
     }
