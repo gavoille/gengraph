@@ -969,7 +969,7 @@ OPTIONS
          ``-store`` peut permettre d'éviter un deuxième parcours complet
          d'une grande matrice d'adjacence :
 
-         Ex : gengraph -header ''random'' 10000 .01 -store **-output fichier**
+         Ex : gengraph -header ''random'' 10000 .01 -store **-output fichier** [[-chrono]]
 
 ....  ``-visu-as <fichier>``
 ....  ``-visu``

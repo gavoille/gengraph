@@ -786,8 +786,9 @@ HISTORIQUE
            expliquant les différents états des requêtes.
          - Les multigraphes sont maintenant pris en charge même sans le
            mode [[``-fast``]].
-         - Ajout du mode de génération par liste pour la plupart des
-           graphes de base sans paramètre.
+         - Ajout du mode de génération par liste (utilisable avec
+           ``-fast``) pour la plupart des graphes de base sans
+           paramètre.
 
          Opérations :
          - Les opérations qui prenaient un groupe en paramètre peuvent
@@ -853,9 +854,9 @@ HISTORIQUE
            format TikZ.
          - Avec les formats DOT et TikZ, les attributs des sommets sont
            maintenant écrits avant les arêtes.
-         - Avec ``-format vertex``, seul le voisinage du sommet demandé
-           est parcouru lors de l'écriture du graphe, ce qui est bien
-           plus rapide.
+         - Avec ``-format vertex``, l'écriture ne cause plus un parcours
+           complet du graphe mais seulement du voisinage du sommet
+           demandé.
 
          Groupes :
          - Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]
@@ -865,7 +866,7 @@ HISTORIQUE
          - Suppression des options ``-dup-group`` et ``-output-group``,
            dont les fonctionnalités sont reprises par [[``-dup``]] et
            [[``-output``]]. [[``-discard``]] peut maintenant également
-           traiter les groupes.
+           s'appliquer aux groupes.
          - Ajout des options [[``[open``]] et [[``]ungroup``]].
 
          Autres :

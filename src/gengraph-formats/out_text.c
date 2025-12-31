@@ -86,7 +86,7 @@ static void OutIsol(FILE * file, query * Q, int i, int * cpt)
   }
 }
 
-static void OutEdgesEnd(FILE * file, query * Q, bits_t found[bitnslots(Q->n)], int * cpt)
+static void OutEdgesEnd(FILE * file, query * Q, bits_t * found, int * cpt)
 /* Fin des fonctions OutEdges et OutEdgesFast. */
 {
   if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
@@ -100,6 +100,8 @@ static void OutEdgesEnd(FILE * file, query * Q, bits_t found[bitnslots(Q->n)], i
   if (*cpt > 0) {
     fprintf(file, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
   }
+
+  free(found);
 }
 
 void OutEdgesFast(FILE * file, query * Q)
@@ -120,8 +122,6 @@ void OutEdgesFast(FILE * file, query * Q)
   }
 
   OutEdgesEnd(file, Q, found, &cpt);
-
-  free(found);
 }
 
 void OutEdges(FILE * file, query * Q)
@@ -145,8 +145,6 @@ void OutEdges(FILE * file, query * Q)
   }
 
   OutEdgesEnd(file, Q, found, &cpt);
-
-  free(found);
 }
 
 

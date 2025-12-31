@@ -76,10 +76,10 @@ void free_query(query * Q)
 }
 
 
-static void CheckAlloc(int * alloc, int size, int needed, int * * array)
+static void CheckAlloc(int * alloc, int size, int * * array)
 {
-  if (size < needed) {
-    *alloc = max(max(4, needed), *alloc * 3 / 2);
+  if (size >= *alloc) {
+    *alloc = max(4, *alloc * 3 / 2);
     REALLOC(*array, *alloc);
   }
 }
@@ -229,7 +229,7 @@ void QueryList(query * Q, int i)
     if (!Q->directed) { // on évite d'avoir à appeler QueryAdjOrdered en gérant l'inversion à la main
       for (; j < i; ++j) {
         if (QueryAdj(Q, j, i)) {
-          CheckAlloc(&dAlloc, d, d + 1, &L);
+          CheckAlloc(&dAlloc, d, &L);
           L[d] = j;
           ++d;
         }
@@ -237,7 +237,7 @@ void QueryList(query * Q, int i)
     }
     for (; j < Q->n; ++j) {
       if (QueryAdj(Q, i, j)) {
-        CheckAlloc(&dAlloc, d, d + 1, &L);
+        CheckAlloc(&dAlloc, d, &L);
         L[d] = j;
         ++d;
       }
@@ -278,32 +278,41 @@ graph * GenQueryGraph(query * Q)
 
   graph * G = new_graph(Q->n);
   G->sym = false;
-  DegreesZero(G);
-  hm_memset(G->L, 0, G->n); // pour le bon fonctionnement de REALLOC()
-  NALLOC0(int, dAlloc, G->n); // espace alloué pour chaque sommet
 
   if (Q->genMode == GENMODE_FAST) { // mode -fast
+    DegreesZero(G);
+    hm_memset(G->L, 0, G->n); // pour le bon fonctionnement de REALLOC()
+    NALLOC0(int, dAlloc, G->n); // espace alloué pour chaque sommet
+
     query_edge_data qe_data = {};
     while (QueryEdge(Q, &qe_data)) {
-      CheckAlloc(&dAlloc[Q->i], G->d[Q->i], G->d[Q->i] + 1, &G->L[Q->i]);
+      CheckAlloc(&dAlloc[Q->i], G->d[Q->i], &G->L[Q->i]);
       AddArc(G, Q->i, Q->j);
     }
 
+    free(dAlloc);
+    for (int i = 0; i < G->n; ++i) {
+      REALLOC(G->L[i], G->d[i]);
+    }
+
   } else { // mode normal
+    NALLOC(int, counts, G->n);
     for (int i = 0; i < Q->n; ++i) {
+      G->d[i] = 0;
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
-        QueryAdj(Q, i, j);
-        CheckAlloc(&dAlloc[i], G->d[i], G->d[i] + Q->a, &G->L[i]);
-        for (int k = 0; k < Q->a; ++k) {
+        counts[j] = QueryAdj(Q, i, j);
+        G->d[i] += counts[j];
+      }
+      ALLOC(G->L[i], G->d[i]);
+      G->d[i] = 0;
+      for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
+        while (counts[j] > 0) {
           AddArc(G, i, j);
+          --counts[j];
         }
       }
     }
-  }
-
-  free(dAlloc);
-  for (int i = 0; i < G->n; ++i) {
-    REALLOC(G->L[i], G->d[i]);
+    free(counts);
   }
 
   if (!Q->directed) {
