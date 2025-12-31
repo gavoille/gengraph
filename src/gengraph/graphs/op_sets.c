@@ -35,30 +35,32 @@ int op_union(query * Q)
     Q->d = 0;
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
-      QueryList(subQ, Q->i);
-      // on trie la liste d'adjacence reçue pour l'unir avec les précédentes
-      SORT_IF_NEEDED(subQ->L, subQ->d, fcmp_int);
-      int * prevL = Q->L;
-      int prevD = Q->d;
-      ALLOC(Q->L, prevD + subQ->d);
-      Q->d = 0;
-      int prevA = 0, subA = 0;
-      while (prevA < prevD || subA < subQ->d) {
-        if (subA >= subQ->d || (prevA < prevD && prevL[prevA] < subQ->L[subA])) {
-          Q->L[Q->d] = prevL[prevA];
-          ++prevA;
-        } else if (prevA >= prevD || subQ->L[subA] < prevL[prevA]) {
-          Q->L[Q->d] = subQ->L[subA];
-          ++subA;
-        } else { // prevL[prevA] == subQ->L[subA] : fusion
-          Q->L[Q->d] = prevL[prevA];
-          ++prevA;
-          ++subA;
+      if (Q->i < subQ->n) {
+        QueryList(subQ, Q->i);
+        // on trie la liste d'adjacence reçue pour l'unir avec les précédentes
+        SORT_IF_NEEDED(subQ->L, subQ->d, fcmp_int);
+        int * prevL = Q->L;
+        int prevD = Q->d;
+        ALLOC(Q->L, prevD + subQ->d);
+        Q->d = 0;
+        int prevA = 0, subA = 0;
+        while (prevA < prevD || subA < subQ->d) {
+          if (subA >= subQ->d || (prevA < prevD && prevL[prevA] < subQ->L[subA])) {
+            Q->L[Q->d] = prevL[prevA];
+            ++prevA;
+          } else if (prevA >= prevD || subQ->L[subA] < prevL[prevA]) {
+            Q->L[Q->d] = subQ->L[subA];
+            ++subA;
+          } else { // prevL[prevA] == subQ->L[subA] : fusion
+            Q->L[Q->d] = prevL[prevA];
+            ++prevA;
+            ++subA;
+          }
+          ++Q->d;
         }
-        ++Q->d;
+        free(prevL);
+        free(subQ->L);
       }
-      free(prevL);
-      free(subQ->L);
     }
     REALLOC(Q->L, Q->d);
     return 0;

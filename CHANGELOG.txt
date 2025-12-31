@@ -806,13 +806,16 @@ HISTORIQUE
            négatif).
          - [[``-op accessible``]] et [[``-op cc+``]] ne stockent plus
            les graphes en mémoire.
-         - Correction d'une fuite de mémoire avec [[``-op union``]].
+         - Correction de bugs avec ``[[-op union]] [[-fast]]``.
 
          Algorithmes :
          - [[``-check bfs``]] et [[``-check bellman``]] acceptent
            maintenant plusieurs sommets sources.
          - ``-check bfs`` : correction du calcul du cycle du sommet
-           source.
+           source. Avec les graphes non orientés, le premier cycle
+           trouvé était toujours choisi, peu importe que le sommet
+           source en fasse partie ou non. Avec les graphes orientés, ce
+           calcul n'était pas encore implémenté.
          - Les tests et les propriétés sont maintenant spécifiés
            directement avec les commandes qui les utilisent, il devient
            inutile d'utiliser ``-test`` et ``-prop``. Les tests sont
