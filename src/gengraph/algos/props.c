@@ -229,11 +229,11 @@ int *Prune(graph const* G, int *z, int code)
   O(n+m). Si z<>NULL, on retourne dans z une valeur dépendante de code,
   comme ceci :
 
-  - Si code=0, alors en retour, z vaut le degré maximum rencontré, soit
+  - Si code=0, alors en retour, *z vaut le degré maximum rencontré, soit
     la dégénérescence du graphe, ou encore la valeur max_i
     deg_{G_i}(T[i]).
 
-  - Si code=1, alors en entrée z vaut un seuil si bien que seuls les
+  - Si code=1, alors en entrée *z vaut un seuil si bien que seuls les
     sommets u de degré <= *z sont placés dans T, et le processus
     s'arrête. Au retour, *z vaut le nombre de sommets placés
     correctement dans T. Si z=NULL, alors on ne fait rien et on renvoie
@@ -246,7 +246,7 @@ int *Prune(graph const* G, int *z, int code)
   int const n1=n-1;
 
   /*
-    1. On construit les tableaux suivants:
+    1. On construit les tableaux suivants :
 
     T[0..n[ = tableau de sommets supprimés par degré minimum (le résultat)
     R[0..n[ = tableau de positions dans T des sommets (T[i]=u <=> R[u]=i)
@@ -264,7 +264,7 @@ int *Prune(graph const* G, int *z, int code)
 
   /* initialise T,R,D,P en temps O(n) */
   NALLOCZ(int,D,n,G->d[_i]);
-  int *R=SortInt(D,NULL,n,0,NULL,SORT_INDEXe);
+  int *R=SortInt(D,NULL,n,0,NULL,NULL,SORT_INDEXe);
   NALLOC(int,T,n); for(u=0;u<n;u++) T[R[u]]=u;
   NALLOCZ(int,P,n,-1);
   for(i=n1;i>=0;i--) P[D[T[i]]]=i; // i=n-1,...,0
@@ -275,7 +275,7 @@ int *Prune(graph const* G, int *z, int code)
     u=T[i]; // u = sommet de degré (D[u]) minimum
     if(D[u]>c){
       if(code==0) c=D[u]; // mémorise le plus grand degré rencontré
-      else if(code==1) break;  // deg min trop grand, on sort
+      else if(code==1) break; // deg min trop grand, on sort
     }
     d=G->d[u]; // d = deg(u)
     for(j=0;j<d;j++){ // pour chaque voisin

@@ -133,52 +133,15 @@ int for_graph(query * Q)
   case QUERY_REINIT: {
     struct optim * optim = Q->data;
     optim->isStart = true;
+    return 0;
   }
 
-  case QUERY_ADJ:
-    if (Q->G == NULL) { // pas de matrice d'adjacence pour ce graphe, alors on le génère
-      struct optim * optim = Q->data;
-
-      graph * G = Q->G = new_graph(Q->n);
-      G->sym = false;
-      hm_memset(G->d, 0, G->n);
-
-      NALLOC(FDVarAssign, vars, nbVars); // on alloue de nouveaux tableaux afin d'éviter
-      NALLOC(int, varsEnds, nbVars);     // de perturber un parcours éventuellement en cours
-      NALLOC(bool, varsInvertDir, nbVars);
-      hm_memcpy(vars, optim->vars, nbVars);
-
-      bool isStart = true;
-      while (true) {
-        couple edge = ForGraphNextEdge(Q, nbVars, vars, nbGuards, optim->exprs,
-            &isStart, varsEnds, varsInvertDir);
-        if (edge.i < 0) {
-          break;
-        }
-        ++G->d[edge.i];
-      }
-
-      for (int i = 0; i < G->n; ++i) {
-        ALLOC(G->L[i], G->d[i]);
-        G->d[i] = 0;
-      }
-
-      isStart = true;
-      while (true) {
-        couple edge = ForGraphNextEdge(Q, nbVars, vars, nbGuards, optim->exprs,
-            &isStart, varsEnds, varsInvertDir);
-        if (edge.i < 0) {
-          break;
-        }
-        AddArc(G, edge.i, edge.j);
-      }
-
-      free(vars);
-      free(varsEnds);
-      free(varsInvertDir);
-
-      Q->G = G;
-    }
+  case QUERY_ADJ: // mode indisponible, donc on applique -store
+    Q->genMode = GENMODE_FAST;
+    query Qcopy = *Q;
+    MakeQueryStored(Q);
+    Q->code = QUERY_ADJ;
+    Q->i = Qcopy.i, Q->j = Qcopy.j;
     return stored(Q);
 
   case QUERY_EDGE: {

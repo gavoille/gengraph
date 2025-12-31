@@ -242,7 +242,7 @@ graph* Subgraph(graph* G, graph* H)
   - H->int1 contient le nombre total de tests effectués,
   - S->pint1 contient l'isomorphisme de S vers G, et donc de H vers G.
 
-  L'algorithme est le suivant: on teste d'abord si la séquence des
+  L'algorithme est le suivant : on teste d'abord si la séquence des
   degrés de H est bien supérieure à celle de G (ceci prend un temps
   O(n)). Si c'est le cas, on effectue, pour tous les sous-graphes S de
   H qui ont autant d'arêtes que G, un test d'isomorphisme entre S et G
@@ -254,8 +254,11 @@ graph* Subgraph(graph* G, graph* H)
   if(n!=G->n) return NULL; // pas le même nombre de sommets
 
   // on trie en O(n) les deux listes
-  int* const Eh=SortInt(H->d,NULL,n,0,NULL,SORT_INC);
-  int* const Eg=SortInt(G->d,NULL,n,0,NULL,SORT_INC);
+  int maxD=0; for(int i=0;i<G->n;++i) maxD=max(maxD,G->d[i]);
+  NALLOC0(int, F, maxD);
+  int* const Eh=SortInt(H->d,NULL,n,0,&maxD,F,SORT_INC);
+  int* const Eg=SortInt(G->d,NULL,n,0,&maxD,F,SORT_INC);
+  free(F);
   int i;
 
   // on s'arrête si, pour un rang i donné, degH(i)<degG(i)

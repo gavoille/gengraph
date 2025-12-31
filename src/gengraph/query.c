@@ -76,6 +76,14 @@ void free_query(query * Q)
 }
 
 
+static void CheckAlloc(int * alloc, int size, int needed, int * * array)
+{
+  if (size < needed) {
+    *alloc = max(max(4, needed), *alloc * 3 / 2);
+    REALLOC(*array, *alloc);
+  }
+}
+
 void QueryInit(query * Q)
 /*
   Initialise une requête (si elle n'avait pas déjà été initialisée). Il
@@ -216,24 +224,27 @@ void QueryList(query * Q, int i)
 {
   Q->i = i;
   if (QueryCall(Q, LIST) != 0) {
-    ALLOC(Q->L, Q->n);
-    Q->d = 0;
-    int j = 0;
+    int * L = NULL; // on n'agit pas directement sur Q->L et Q->d au cas où les appels les modifient
+    int d = 0, dAlloc = 0, j = 0;
     if (!Q->directed) { // on évite d'avoir à appeler QueryAdjOrdered en gérant l'inversion à la main
       for (; j < i; ++j) {
         if (QueryAdj(Q, j, i)) {
-          Q->L[Q->d] = j;
-          ++Q->d;
+          CheckAlloc(&dAlloc, d, d + 1, &L);
+          L[d] = j;
+          ++d;
         }
       }
     }
     for (; j < Q->n; ++j) {
       if (QueryAdj(Q, i, j)) {
-        Q->L[Q->d] = j;
-        ++Q->d;
+        CheckAlloc(&dAlloc, d, d + 1, &L);
+        L[d] = j;
+        ++d;
       }
     }
-    REALLOC(Q->L, Q->d);
+    Q->d = d;
+    REALLOC(L, d);
+    Q->L = L;
   }
 }
 
@@ -274,10 +285,7 @@ graph * GenQueryGraph(query * Q)
   if (Q->genMode == GENMODE_FAST) { // mode -fast
     query_edge_data qe_data = {};
     while (QueryEdge(Q, &qe_data)) {
-      if (G->d[Q->i] >= dAlloc[Q->i]) {
-        dAlloc[Q->i] = max(4, dAlloc[Q->i] * 3 / 2);
-        REALLOC(G->L[Q->i], dAlloc[Q->i]);
-      }
+      CheckAlloc(&dAlloc[Q->i], G->d[Q->i], G->d[Q->i] + 1, &G->L[Q->i]);
       AddArc(G, Q->i, Q->j);
     }
 
@@ -285,10 +293,7 @@ graph * GenQueryGraph(query * Q)
     for (int i = 0; i < Q->n; ++i) {
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
         QueryAdj(Q, i, j);
-        if (G->d[i] + Q->a > dAlloc[i]) {
-          dAlloc[i] = max(max(4, G->d[i] + Q->a), dAlloc[i] * 3 / 2);
-          REALLOC(G->L[i], dAlloc[i]);
-        }
+        CheckAlloc(&dAlloc[i], G->d[i], G->d[i] + Q->a, &G->L[i]);
         for (int k = 0; k < Q->a; ++k) {
           AddArc(G, i, j);
         }

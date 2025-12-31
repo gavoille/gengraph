@@ -128,7 +128,7 @@ int op_sort(query * Q)
     if (Q->d * lg(Q->d) < Q->n) { // petit degré : tri rapide
       SORT_IF_NEEDED(Q->L, Q->d, fcmp_int);
     } else { // grand degré : tri par comptage
-      CountingSort(Q->d, Q->L, Q->n, Q->data);
+      SortInt(Q->L, Q->L, Q->d, 0, &Q->n, Q->data, SORT_INC);
     }
     return 0;
   }

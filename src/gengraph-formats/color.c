@@ -142,7 +142,7 @@ color_data GetColorData(query * Q, int * d)
     y=info.maxDeg-info.minDeg+1; // y=nb a priori de couleurs nécessaires
     ALLOCZ(D,Q->n,d[_i]-info.minDeg);
     if(COLOR.vColor==VCOLOR_DEGR){
-      int *R=SortInt(D,NULL,Q->n,0,&y,SORT_INC_RANK);
+      int *R=SortInt(D,NULL,Q->n,0,&y,NULL,SORT_INC_RANK);
       // après SortInt(), y=nb de degrés différents
       free(D);
       D=R; // on substitue R à D

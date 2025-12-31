@@ -496,7 +496,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
 
   // trie selon les listes des degrés H: Z[i]=indice dans H du degré de rank i
   r=v-u+1; // H[i] valeur dans [u,v]=[u,u+r[
-  Z=SortInt(H,NULL,v,u,&r,SORT_INDEXi); // H[Z[v-1]]=+grand degré parmi les v voisins du center
+  Z=SortInt(H,NULL,v,u,&r,NULL,SORT_INDEXi); // H[Z[v-1]]=+grand degré parmi les v voisins du center
   free(H); // H ne sert plus à rien, seul Z sert encore
 
   // remplit C selon les degrés décroissant
@@ -1198,7 +1198,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
     // avec une couleur de 1 à k-1. NB: il faut au moins 2 couleurs, k>1.
     for(u=0;u<n;u++) C[u]=1; // au départ les sommets n'ont pas de couleur
     t=iceil(n,k); // t=nombre de landmarks, estimé à la moyenne
-    int *D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi); // trie le degré des sommets
+    int *D=SortInt(G->d,NULL,n,1,NULL,NULL,SORT_INDEXi); // trie le degré des sommets
     for(i=0;i<t;++i) C[D[n-i-1]]=0; // le i-ème sommet de plus haut degré est un landmark
     for(u=0;u<n;u++) if(C[u]) C[u]=1+randomu(k-1); // colorie dans [1,k[ les sommets non landmark
   }else
@@ -1972,7 +1972,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   // calcule D = liste triée (ordre croissant) des degrés des sommets
   // ou permutation aléatoire des sommets (si RS_SCENARIO.variant=2)
   int *D;
-  if(RS_SCENARIO.variant<2) D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi);
+  if(RS_SCENARIO.variant<2) D=SortInt(G->d,NULL,n,1,NULL,NULL,SORT_INDEXi);
   if(RS_SCENARIO.variant==2){ // permutation aléatoire
     ALLOCZ(D,n,_i);
     Permute(D,n);
@@ -2441,7 +2441,7 @@ rs_hdlbr_tables *rs_hdlbr(graph const* G, int k)
   // Core=liste des landmarks, les k sommets de plus haut degré
 
   // récupère la liste des identifiants des noeuds triée par degré
-  int *D=SortInt(G->d,NULL,n,1,NULL,SORT_INDEXi); // D=liste triée par degrés croissant des noeuds
+  int *D=SortInt(G->d,NULL,n,1,NULL,NULL,SORT_INDEXi); // D=liste triée par degrés croissant des noeuds
 
   // Core=liste des landmarks=liste des sommets de plus haut degré
   NALLOCZ(int,Core,k,D[n-_i-1]);

@@ -23,7 +23,7 @@ void SortGraph(graph* G)
     if (G->d[u] * lg(G->d[u]) < G->n) { // petit degré : tri rapide
       SORT_IF_NEEDED(G->L[u], G->d[u], fcmp_int);
     } else { // grand degré : tri par comptage
-      CountingSort(G->d[u], G->L[u], G->n, counts);
+      SortInt(G->L[u], G->L[u], G->d[u], 0, &G->n, counts, SORT_INC);
     }
   }
   free(counts);

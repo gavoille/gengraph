@@ -106,7 +106,7 @@ int *FreqMinMax(int *k2, int const T[], int n, cstring str)
   affiché (pour être cohérent avec MinMaxMoy() et PrintDistribution()).
 */
 {
-  int *F=SortInt(T,NULL,n,0,k2,SORT_FREQv);
+  int *F=SortInt(T,NULL,n,0,k2,NULL,SORT_FREQv);
   int k=*k2,u,v,i=0;
   cstring r="- ";
   for(u=v=F[i];i<k;++i) u=min(u,F[i]), v=max(v,F[i]);

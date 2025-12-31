@@ -203,29 +203,6 @@ bool SortIfNeeded(void * T, size_t n, size_t w, fcmp_t fcmp)
 }
 
 
-void CountingSort(size_t n, int T[n], int limit, int counts[limit])
-/*
-  Trie T par comptage. Toutes ses valeurs doivent être comprises dans
-  [0 ; limit[. counts doit être initialisé avec des zéros et est remis
-  tout à zéro également (ce tableau n'est pas alloué dans la fonction
-  pour pouvoir être utilisé plusieurs fois, pour trier la liste
-  d'adjacence d'un graphe notamment).
-*/
-{
-  for (int i = 0; i < n; ++i) {
-    ++counts[T[i]];
-  }
-  int i = 0;
-  for (int j = 0; j < limit; ++j) {
-    while (counts[j] > 0) {
-      T[i] = j;
-      ++i;
-      --counts[j];
-    }
-  }
-}
-
-
 int GetIndexLinear(int u, int const* T, int n)
 /* Renvoie l'indice de n dans T de taille n, ou -1 si non trouvé. */
 {
@@ -241,7 +218,7 @@ int GetIndexDicho(int u, int const* T, int n)
 }
 
 
-int *SortInt(int const T[], int* R, int n, int a, int* m, int code)
+int *SortInt(int const T[], int* R, int n, int a, int* m, int* F, int code)
 /*
   Trie par ordre croissant un tableau T non NULL de taille n>0 dont
   les valeurs sont des entiers de [a,a+*m[ si m<>NULL. Sinon, les
@@ -255,8 +232,14 @@ int *SortInt(int const T[], int* R, int n, int a, int* m, int code)
   fonction. Pour être compétitif avec qsort() pour m=n il faut,
   théoriquement, n>32.
 
+  F peut être NULL, auquel cas il est alloué et désalloué par la
+  fonction. Pour éviter cette surcharge lorsqu'on effectue de nombreux
+  appels, il est possible de passer un tableau qui doit être de taille m
+  et initialisé avec des zéros. Il sera également remis à zéro avant la
+  fin, sauf s'il est renvoyé.
+
   L'opération de tri dépend de "code" qui est interprétée comme suit
-  (la complexité est le nombre d'étapes dans les boucles "for"):
+  (la complexité est le nombre d'étapes dans les boucles "for") :
 
     v = valeur d'un élément de T, v dans [a,a+m[
     d = nombre de valeurs v distinctes de T, d dans [1,min(n,m)]
@@ -264,123 +247,127 @@ int *SortInt(int const T[], int* R, int n, int a, int* m, int code)
     i = indice du tableau R, i dans [0..n[
     r = rang dans un tableau, r dans [0..d[
 
-  - code=SORT_FREQv: renvoie un tableau F[0..m[ de fréquence des
+  - code=SORT_FREQv : renvoie le tableau F[0..m[ de fréquence des
     valeurs de T, c'est-à-dire que F[i] est le nombre de fois où la
-    valeur i+a apparaît dans T. Le tableau R n'est pas utilisé (et
-    peut donc être NULL) et la variable m n'est pas
-    modifiée. Complexité: m+n.
+    valeur i+a apparaît dans T. Le tableau R n'est pas utilisé et la
+    variable m n'est pas modifiée. Complexité : m+n.
 
-    Ex: T = [12 11 12 13 12 15 16 13]  avec n=8, a=10, m=7
-        F = [0 1 3 2 0 1 1] de taille m
+    Ex : T = [12 11 12 13 12 15 16 13]  avec n=8, a=10, m=7
+         F = [0 1 3 2 0 1 1] de taille m
 
-  - code=SORT_FREQe: renvoie dans R[0..n[ un tableau de fréquence des
+  - code=SORT_FREQe : renvoie dans R[0..n[ un tableau de fréquence des
     éléments de T, c'est-à-dire où R[e] est le nombre de fois où T[e]
-    apparaît dans T. La variable m n'est pas modifiée. Complexité:
+    apparaît dans T. La variable m n'est pas modifiée. Complexité :
     m+2n.
 
-    Ex: T = [12 11 12 13 12 15 16 13]  avec n=8, a=10, m=7
-        R = [ 3  1  3  2  3  1  1  2] de taille n
+    Ex : T = [12 11 12 13 12 15 16 13]  avec n=8, a=10, m=7
+         R = [ 3  1  3  2  3  1  1  2] de taille n
 
-  - code=SORT_INC ou SORT_DEC: renvoie dans R[0..n[ le tableau T trié
-    par ordre croissant (ou décroissant). La variable m n'est pas
-    modifiée. Complexité: 2m+2n.
+  - code=SORT_INC ou SORT_DEC : renvoie dans R[0..n[ le tableau T trié
+    par ordre croissant (ou décroissant). Dans ce cas, on peut avoir
+    R=T. La variable m n'est pas modifiée. Complexité : 2m+2n.
 
-    Ex: T = [12 11 12 13 12 15 16 13]  avec n=8, a=10, m=7
-        R = [11 12 12 12 13 13 15 16] de taille n
+    Ex : T = [12 11 12 13 12 15 16 13]  avec n=8, a=10, m=7
+         R = [11 12 12 12 13 13 15 16] de taille n
 
-  - code=SORT_INC_RANK ou SORT_DEC_RANK: renvoie dans R[0..n[ un
+  - code=SORT_INC_RANK ou SORT_DEC_RANK : renvoie dans R[0..n[ un
     tableau de rangs où R[e] est le rang r dans [0..d[ de l'élément
     T[e] dans la version triée dans l'ordre croissant (ou décroissant)
-    de T. Le tableau R est modifié et on renvoie d dans m. Complexité:
+    de T. Le tableau R est modifié et on renvoie d dans m. Complexité :
     3m+2n.
 
-    Ex: T = [12 11 12 13 12 15 16 13]  avec n=8, a=10, m=7
-        R = [ 1  0  1  2  1  3  5  2] et m=5
+    Ex : T = [12 11 12 13 12 15 16 13]  avec n=8, a=10, m=7
+         R = [ 1  0  1  2  1  3  5  2] et m=5
 
-  - code=SORT_INDEXi: renvoie dans R[0..n[ un tableau d'indices où
+  - code=SORT_INDEXi : renvoie dans R[0..n[ un tableau d'indices où
     R[i]=e est l'élément de T en position i dans la version triée par
     ordre croissant de T. Pour obtenir un tri de T il suffit de lister
     T[R[i]] pour i=0..n-1. La variable m n'est pas modifiée.
-    Complexité: 2m+2n.
+    Complexité : 2m+2n.
 
-    Ex: T = [12 11 12 13 12 18 15 11]  avec n=8, a=10, m=9
-        R = [ 1  7  0  2  4  3  6  5]
+    Ex : T = [12 11 12 13 12 18 15 11]  avec n=8, a=10, m=9
+         R = [ 1  7  0  2  4  3  6  5]
 
-  - code=SORT_INDEXe: renvoie dans R[0..n[ un tableau d'indices où
+  - code=SORT_INDEXe : renvoie dans R[0..n[ un tableau d'indices où
     R[e] est la position de T[e] dans la version triée par ordre
-    croissant de T. La variable m n'est pas modifiée. Complexité:
+    croissant de T. La variable m n'est pas modifiée. Complexité :
     2m+2n.
 
-    Ex: T = [12 11 12 13 12 18 15 11]  avec n=8, a=10, m=9
-        R = [ 2  0  3  5  4  7  6  1]
+    Ex : T = [12 11 12 13 12 18 15 11]  avec n=8, a=10, m=9
+         R = [ 2  0  3  5  4  7  6  1]
 */
 {
   int i,r,t;
   int k=(m==NULL)? n:*m;
 
   // initialise F[0..m[
-  NALLOC0(int,F,k); // coût: m
+  int* F2=F;
+  if(F2==NULL) ALLOC0(F2,k); // coût : m
 
   // calcule F[i]=fréquence de la valeur v=i+a dans T
-  for(i=0;i<n;++i) F[T[i]-a]++; // coût: n
+  for(i=0;i<n;++i) ++F2[T[i]-a]; // coût : n
 
-  if(code==SORT_FREQv) return F;
+  if(code==SORT_FREQv) return F2;
 
   // alloue R, si nécessaire
   if(R==NULL) ALLOC(R,n);
 
   if(code==SORT_FREQe){
-    for(i=0;i<n;++i) R[i]=F[T[i]-a]; // coût: n
-    free(F); return R;
+    for(i=0;i<n;++i) R[i]=F2[T[i]-a]; // coût : n
+    goto done;
   }
 
   if(code==SORT_INC){ // R=tableau T trié, ordre croissant
-    for(i=r=0;i<k;++i) for(t=F[i];t>0;t--) R[r++]=i+a; // coût: m+n
-    free(F); return R;
+    for(i=r=0;i<k;++i) for(;F2[i]>0;--F2[i]) R[r++]=i+a; // coût : m+n
+    if(F==NULL) free(F2);
+    return R;
   }
 
   if(code==SORT_DEC){ // R=tableau T trié, ordre décroissant
-    for(i=0,r=n;i<k;++i) for(t=F[i];t>0;t--) R[--r]=i+a; // coût: m+n
-    free(F); return R;
+    for(i=0,r=n;i<k;++i) for(;F2[i]>0;--F2[i]) R[--r]=i+a; // coût : m+n
+    if(F==NULL) free(F2);
+    return R;
   }
 
   /* calcule F[i]=nombre de valeurs de T qui sont < i+a.
-     Ex:  T = [2 1 2 3 2 8 5]  avec n=7, m=9, a=0
+     Ex : T = [2 1 2 3 2 8 5]  avec n=7, m=9, a=0
           F = [0 0 1 4 5 5 6 6 6]
   */
-  for(i=r=0;i<k;++i){ t=F[i]; F[i]=r; r += t; } // coût: m
+  for(i=r=0;i<k;++i){ t=F2[i]; F2[i]=r; r += t; } // coût : m
 
   if(code==SORT_INDEXi){
-  for(i=0;i<n;++i) R[F[T[i]-a]++]=i; // coût: n
-    free(F); return R;
+    for(i=0;i<n;++i) R[F2[T[i]-a]++]=i; // coût : n
+    goto done;
   }
 
   if(code==SORT_INDEXe){
-    for(i=0;i<n;++i) R[i]=F[T[i]-a]++; // coût: n
-    free(F); return R;
+    for(i=0;i<n;++i) R[i]=F2[T[i]-a]++; // coût : n
+    goto done;
   }
 
   // pour SORT_INC_RANK ou SORT_DEC_RANK
   // calcule dans F[i] le rang dans [0,d[ du nb de valeurs < i+a
 
-  for(t=r=-1,i=0;i<k;++i){ // coût: m
-    if(F[i]!=t) { t=F[i]; r++; }
-    F[i]=r;
+  for(t=r=-1,i=0;i<k;++i){ // coût : m
+    if(F2[i]!=t) { t=F2[i]; ++r; }
+    F2[i]=r;
   }
   if(m!=NULL) *m=r+1; // m=nb de valeurs différentes de T
 
   if(code==SORT_INC_RANK){
-    for(i=0;i<n;++i) R[i]=F[T[i]-a]; // coût: n
-    free(F); return R;
+    for(i=0;i<n;++i) R[i]=F2[T[i]-a]; // coût : n
+    goto done;
   }
 
   if(code==SORT_DEC_RANK){
-    for(i=0;i<n;++i) R[i]=r-F[T[i]-a]; // coût: n
-    free(F); return R;
+    for(i=0;i<n;++i) R[i]=r-F2[T[i]-a]; // coût : n
+    goto done;
   }
 
-  free(F);
-  free(R);
   FatalError(GGERR_INVALID_FUNCTION_CODE, "SortInt()");
-  return NULL;
+
+done:
+  if(F==NULL) free(F2);
+  else hm_memset(F2, 0, k); // coût : m
+  return R;
 }

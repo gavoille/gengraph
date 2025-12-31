@@ -1,6 +1,7 @@
 #include "common.h"
 #include "../util/misc.h"
 #include "../util/sort.h"
+#include "../graph.h"
 
 
 int graphical(int const* S, int k)
