@@ -507,7 +507,7 @@ void InitXY(query* Q)
     }
 
     NALLOC0(bits_t, marks, bitnslots(Q->n));
-    TreeXY(Q->xy, Q->xy->vertex, marks, 0.f, 0);
+    TreeXY(Q->xy, Q->xy->vertex, marks, 0., 0);
     for (int i = 0; i < Q->n; ++i) {
       if (!bit(marks, i)) {
         FatalError(GGERR_NOT_CONNECTED_GRAPH, Q->xy->vertex);

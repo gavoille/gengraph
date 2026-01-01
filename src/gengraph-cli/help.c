@@ -209,6 +209,20 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
   return ARGS.cur;
 }
 
+bool HasThisNextArg(cstring str)
+/*
+  Si le prochain argument de la ligne de commande est str, avance vers
+  lui et renvoie vrai. Sinon, renvoie faux.
+*/
+{
+  if (ARGS.argi + 1 >= ARGS.argc || strcmp(ARGS.argv[ARGS.argi + 1], str) != 0) {
+    return false;
+  }
+  ++ARGS.argi;
+  ARGS.cur = ARGS.argv[ARGS.argi];
+  return true;
+}
+
 void HelpOnSection(char const * instr)
 /* Affiche la section du manuel correspondant à la commande en cours. */
 {

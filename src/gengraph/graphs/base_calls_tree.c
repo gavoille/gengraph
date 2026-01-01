@@ -79,28 +79,3 @@ int calls_tree(query * Q)
   struct optim * optim = Q->data;
   return graphaux_rep(Q, optim->rep);
 }
-
-
-int tree_part(query * Q)
-{
-  if (Q->code == QUERY_INIT) {
-    if (Q->variant < 0 || Q->variant > 2) {
-      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
-    }
-    int const n = Q->param.i[1],
-      k = Q->param.i[2];
-    if (n <= 0 || k <= 0 || k > n) RET_n(0);
-    ALLOC(Q->param.s, 2);
-    char const * funcDefs[] = {
-        "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1); p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
-        "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1; p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
-        "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1); p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
-      };
-    Q->param.s[0] = StrDup(funcDefs[Q->variant]);
-    Q->param.s[1] = StrDup("p");
-    Q->variant = 0;
-    Q->adj = calls_tree;
-  }
-
-  return calls_tree(Q);
-}

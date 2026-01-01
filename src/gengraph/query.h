@@ -52,7 +52,7 @@ struct query {
     query * * Q; size_t QLen; // paramètres requêtes et leur nombre
     intsel_t * sel; // paramètre sélecteur
   } param; // paramètres fournis lors de la création de la requête
-  int variant; // paramètre obtenu par l'option -variant
+  int variant; // paramètre obtenu avec le mot clef variant
 
   // pour un appel particulier
   int code; // code QUERY_* correspondant à l'énumération ci-dessous

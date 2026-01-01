@@ -35,8 +35,10 @@ typedef struct {
   int nbFloats; double * dConst; // valeurs fixes fournies par « D_CONST(1.2, 3.4, ...) » pour Q->param.d
   int nbQueries; // nombre de requêtes précédentes à mettre dans Q->param.Q
   query * * Qarray; // liste de requêtes à absorber, pouvant se substituer à la pile (voir la macro QUERIES)
+  int nbStrs; char const * * sConst; // chaînes fixes fournies par « S_CONST("…", ...) » pour Q->param.s
   int special; // type de l'énumération ci-dessus
   char const * userIntsFormat; // nom utilisé avec PARAMS_USERINTS, affiché en cas d'erreur
+  bool variant; // si le graphe/l'opération accepte des variantes avec le mot-clé « variant »
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
   bool directed;
@@ -61,6 +63,8 @@ typedef struct {
   .nbFixedInts2 = lit_array_len(int, { __VA_ARGS__ }), (int[]){ __VA_ARGS__ }
 #define D_CONST(...) \
   .nbFloats = lit_array_len(double, { __VA_ARGS__ }), (double[]){ __VA_ARGS__ }
+#define S_CONST(...) \
+  .nbStrs = lit_array_len(char const *, { __VA_ARGS__ }), (char const *[]){ __VA_ARGS__ }
 #define QUERIES(...) \
   .nbQueries = lit_array_len(query *, { __VA_ARGS__ }), (query *[]){ __VA_ARGS__ }
 
@@ -134,6 +138,11 @@ static query * PutGraphConfig(GraphConfig conf)
     hm_memcpy(Q->param.d, conf.dConst, conf.nbFloats);
   }
 
+  if (conf.nbStrs > 0) {
+    Q->param.sLen = conf.nbStrs;
+    ALLOCZ(Q->param.s, Q->param.sLen, StrDup(conf.sConst[_i]));
+  }
+
   if (conf.nbQueries > 0) {
     if (conf.Qarray == NULL) {
       if (conf.nbQueries > QSTACK.cur + 1) {
@@ -160,9 +169,9 @@ static query * PutGraphConfig(GraphConfig conf)
     for (int k = 1; k <= d; ++k) Q->param.i[s + k] = 2;
   }
   if ((conf.special & PARAMS_LOAD) == PARAMS_LOAD) {
-    Q->param.sLen = 1;
-    ALLOC(Q->param.s, 1);
-    Q->param.s[0] = StrDup(NextArg("fichier"));
+    ++Q->param.sLen;
+    REALLOC(Q->param.s, Q->param.sLen);
+    Q->param.s[Q->param.sLen - 1] = StrDup(NextArg("fichier"));
   }
   if ((conf.special & PARAMS_GROUP) == PARAMS_GROUP) {
     if (HasClosedGroupAtEnd()) {
@@ -177,6 +186,10 @@ static query * PutGraphConfig(GraphConfig conf)
       QSTACK.cur -= nbTakenQ;
       PutQueriesInQuery(Q, nbTakenQ, QSTACK.stack + QSTACK.cur + 1);
     }
+  }
+
+  if (conf.variant) {
+    Q->variant = -1; // marqueur pour ReadVariant
   }
 
   if (conf.not) {
@@ -201,6 +214,22 @@ static query * PutGraphConfig(GraphConfig conf)
   }
 
   return Q;
+}
+
+
+static void ReadVariant(query * Q)
+/*
+  Lit l'éventuel mot-clé « variant » après une commande de graphe ou
+  d'opération, pour définir le numéro de variante à utiliser. Seuls
+  quelques graphes et opérations l'acceptent : il faut mettre leur
+  champ variant à true dans la GraphConfig.
+*/
+{
+  if (Q->variant < 0 && HasThisNextArg("variant")) {
+    NextArg("v", "%d", &Q->variant);
+  } else {
+    Q->variant = 0;
+  }
 }
 
 
@@ -434,9 +463,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("harborth"), harborth, ());
     GRAPH_CONFIG(("doily"), doily, ());
     GRAPH_CONFIG(("schlafli"), schlafli, (I_CONST1(8, 4, 2, 3, 6, -1)));
-    /*GRAPH_CONFIG(("ngon2"), ngon2, (.pos = true), {
-      Q->param.sLen = 1;
-      ALLOC(Q->param.s, 1);
+    /*GRAPH_CONFIG(("ngon2"), ngon2, (S_CONST(NULL), .pos = true), {
       Q->param.s[0] = StrDup(NextArg("s"));
       int t = strlen(Q->param.s[0]) / 2 + 1;
       REALLOC(Q->param.i, Q->param.iLen = t + 1);
@@ -478,12 +505,9 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("margulis"), margulis, (I_USER("n")));
     GRAPH_CONFIG(("parachute"), parachute, (I_USER("n")));
     GRAPH_CONFIG(("biggs"), biggs, (I_USER("n")));
-    GRAPH_CONFIG(("tree-fibo"), calls_tree, (I_CONST1(1), I_USER("n"), .directed = true), {
-        Q->param.sLen = 2;
-        ALLOC(Q->param.s, 2);
-        Q->param.s[0] = StrDup("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)");
-        Q->param.s[1] = StrDup("f");
-      });
+    GRAPH_CONFIG(("tree-fibo"), calls_tree, (I_CONST1(1), I_USER("n"),
+        .variant = true, .directed = true,
+        S_CONST("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)", "f")));
     GRAPH_CONFIG(("caterpillar"), caterpillar, (I_USER("n")));
     GRAPH_CONFIG(("deltohedron", "trapezohedron"), deltohedron, (I_USER("n")), {
         Q->param.i[0] /= 2;
@@ -519,7 +543,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("sierpinski"), sierpinski, (I_USER("n", "b")));
     GRAPH_CONFIG(("banana"), banana, (I_USER("n", "k")));
     GRAPH_CONFIG(("kpage"), kpage, (I_USER("n", "k")));
-    GRAPH_CONFIG(("line-graph"), linegraph, (I_USER("n", "k"), .loop = 1));
+    GRAPH_CONFIG(("line-graph"), linegraph, (I_USER("n", "k"), .variant = true, .loop = 1));
     GRAPH_CONFIG(("linial"), linial, (I_USER("n", "t")));
     GRAPH_CONFIG(("linialc"), linialc, (I_USER("m", "t")));
     GRAPH_CONFIG(("expander"), expander, (I_USER("n", "k")));
@@ -527,14 +551,24 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("turan"), turan, (I_USER("n", "r")));
     GRAPH_CONFIG(("klein"), klein, (I_USER("p", "q"), .pos = true));
     GRAPH_CONFIG(("knng"), knng, (I_USER("n", "k"), .pos = true));
-    GRAPH_CONFIG(("tree-part"), tree_part, (I_CONST1(2), I_USER("n", "k"), .directed = true));
-    GRAPH_CONFIG(("tree-binom"), calls_tree, (I_CONST1(2), I_USER("n", "k"), .directed = true), {
-        Q->param.sLen = 2;
-        ALLOC(Q->param.s, 2);
-        Q->param.s[0] = StrDup(
-          "binom(n, 0) = 1; binom(n, n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)");
-        Q->param.s[1] = StrDup("binom");
+    GRAPH_CONFIG(("tree-part"), calls_tree, (I_CONST1(2), I_USER("n", "k"),
+        .variant = true, .directed = true, S_CONST(NULL, "p"),
+      ), {
+        ReadVariant(Q);
+        if (Q->variant < 0 || 2 < Q->variant) {
+          FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
+        }
+        char const * funcDefs[] = {
+            "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1); p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
+            "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1; p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
+            "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1); p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
+          };
+        Q->param.s[0] = StrDup(funcDefs[Q->variant]);
+        Q->variant = -1;
       });
+    GRAPH_CONFIG(("tree-binom"), calls_tree, (I_CONST1(2), I_USER("n", "k"),
+        .variant = true, .directed = true,
+        S_CONST("binom(n, 0) = 1; binom(n, n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)", "binom")));
     GRAPH_CONFIG(("squashed"), squashed, (I_USER("n", "k"), D_CONST(0.)), {
         NextArg("p", "%lf", &Q->param.d[0]);
         if (Q->param.d[0] < 0) Q->param.d[0] = 1. / 3.; // proba par défaut
@@ -600,9 +634,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("hypercube"), grid, (.special = PARAMS_HYPERCUBE));
     GRAPH_CONFIG(("clebsch"), clebsch, (.special = PARAMS_HYPERCUBE));
       // Expressions
-    GRAPH_CONFIG(("calls-tree"), calls_tree, (.directed = true), {
-        Q->param.sLen = 2;
-        ALLOC(Q->param.s, 2);
+    GRAPH_CONFIG(("calls-tree"), calls_tree, (S_CONST(NULL, NULL), .variant = true, .directed = true), {
         Q->param.s[0] = StrDup(NextArg("définition"));
         Q->param.s[1] = StrDup(NextArg("f"));
         Q->param.i = GetUserInts(Q->param.i, &Q->param.iLen, "n_%d");
@@ -928,9 +960,11 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("chvatal"), cage, (I_CONST1(12, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)));
 
   } while (false);
-  
-  InitQuerySeeds(Q);
-  
+
+  if (Q != NULL) {
+    ReadVariant(Q);
+    InitQuerySeeds(Q);
+  }
   return Q;
 }
 
@@ -983,7 +1017,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("transpose"), op_transpose, (.nbQueries = 1, .directed = true));
     GRAPH_CONFIG(("simplify"), op_simplify, (.nbQueries = 1));
     GRAPH_CONFIG(("sort"), op_sort, (.nbQueries = 1));
-    GRAPH_CONFIG(("subdiv"), op_subdiv, (I_USER("n"), .nbQueries = 1));
+    GRAPH_CONFIG(("subdiv"), op_subdiv, (I_USER("n"), .nbQueries = 1, .variant = true));
     GRAPH_CONFIG(("prune"), op_prune, (I_USER("d"), .nbQueries = 1));
     GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2));
     GRAPH_CONFIG(("star"), op_star, (I_USER("n"), .nbQueries = 1));
@@ -996,7 +1030,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("accessible"), op_accessible, (.nbQueries = 1, .special = PARAMS_USERINTS, "u_%d"));
     GRAPH_CONFIG(("maincc"), op_maincc, (.nbQueries = 1));
     GRAPH_CONFIG(("line-graph"), op_linegraph, (.nbQueries = 1));
-    GRAPH_CONFIG(("line-graph-root", "iligra"), op_linegraph_root, (.nbQueries = 1));
+    GRAPH_CONFIG(("line-graph-root", "iligra"), op_linegraph_root, (.nbQueries = 1, .variant = true));
     GRAPH_CONFIG(("union"), op_union, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("union-s"), op_union_s, (.special = PARAMS_GROUP | PARAMS_USERINTS, "v_i,j"));
     GRAPH_CONFIG(("union-de"), op_union_de, (.special = PARAMS_GROUP));
@@ -1011,8 +1045,10 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("cc+"), group_op_cc, (.nbQueries = 1, .isGroup = true));
     
   } while (false);
-  
-  InitQuerySeeds(Q);
-  
+
+  if (Q != NULL) {
+    ReadVariant(Q);
+    InitQuerySeeds(Q);
+  }
   return Q;
 }

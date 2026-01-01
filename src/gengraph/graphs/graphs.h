@@ -105,7 +105,7 @@ adjacency_t
   treep, halin,
   bdrg, fdrg,
   interval, circle,
-  tree_part, calls_tree,
+  calls_tree,
   rlt,
   mikado,
   caterpillar,

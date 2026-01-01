@@ -36,8 +36,6 @@ static void PutXYConfig(query * Q, XYConfig conf)
 {
   if (Q->xy == NULL) {
     Q->xy = new_query_xy();
-  } else if (Q->xy->pos != NULL) {
-    free(Q->xy->pos), Q->xy->pos = NULL; // arrive avec -store
   }
   if (conf.xyType != XY_NONE) {
     Q->xy->type = conf.xyType;
@@ -80,16 +78,15 @@ void ParseXYArgs(void)
     - ... = instructions supplémentaires
   */
   #define XY_CONFIG(name, type, params, ...) \
-    else if (ARG_EQ(#name)) { \
+    if (ARG_EQ(#name)) { \
       XYConfig conf = { \
         (int[1]){ type }[0], \
         lit_array_len(Param, { va_args(params) }), (Param[]){ va_args(params) }, \
       }; \
       PutXYConfig(Q, conf); \
       __VA_ARGS__ \
+      return; \
     }
-
-  if (false);
 
   XY_CONFIG(unif, XY_UNIF, ())
   XY_CONFIG(load, XY_FILE, (PARAM(file, "fichier")))
@@ -164,7 +161,7 @@ void ParseXYArgs(void)
   XY_CONFIG(convex, XY_CONVEX, ())
   XY_CONFIG(convex2, XY_CONVEX2, ())
   XY_CONFIG(unique, , (), { Q->xy->unique = true; })
-  else if (ARG_EQ("tree")) {
+  if (ARG_EQ("tree")) {
     if (QSTACK.cur < 1) {
       FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, QSTACK.cur + 1, 2);
     }
@@ -177,12 +174,12 @@ void ParseXYArgs(void)
     PutXYConfig(Q, conf);
     free_graph(Q->xy->G);
     Q->xy->G = G;
+    return;
   }
-  else if (ARG_EQ("none")) {
+  if (ARG_EQ("none")) {
     free(Q->xy), Q->xy = NULL;
+    return;
   }
 
-  else {
-    FatalError(GGERR_UNKNOWN_SUBOPTION, "-xy", ARGS.cur); // l'option après -xy n'a pas été trouvée
-  }
+  FatalError(GGERR_UNKNOWN_SUBOPTION, "-xy", ARGS.cur); // l'option après -xy n'a pas été trouvée
 }

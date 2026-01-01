@@ -264,9 +264,6 @@ bool ParseQueryOptions(void)
     query * Q = GetLastQNonInit(true);
     NextArg("id", "%d", &Q->id);
     if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
-  } else if (ARG_EQ("-variant")) {
-    query * Q = GetLastQNonInit(false);
-    NextArg("v", "%d", &Q->variant);
   } else if (ARG_EQ("-directed")) {
     query * Q = GetLastQNonInit(false);
     Q->directed = Q->loop = true;

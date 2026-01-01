@@ -51,8 +51,11 @@ void Free2(void * * buf, size_t dim1)
 }
 
 char * StrDup(char const * str)
-/* strdup utilisant nos fonctions d'allocation. */
+/* strdup utilisant nos fonctions d'allocation et gérant le cas NULL. */
 {
+  if (str == NULL) {
+    return NULL;
+  }
   size_t size = strlen(str) + 1;
   NALLOC(char, copy, size);
   hm_memcpy(copy, str, size);

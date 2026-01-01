@@ -268,7 +268,7 @@ HISTORIQUE
            ''rdodecahedron''.
 
 ....  v3.6, juin 2015 :
-         - Nouvelles options : [[``-version``]], [[``-variant``]],
+         - Nouvelles options : [[``-version``]], ``-variant``,
            [[``-check info``]], [[``-xy mesh``]], [[``-check routing
            tzrplg``]], [[``-check routing dcr``]].
          - Nouveaux graphes : ''percolation'', ''hgraph'', ''cricket'',
@@ -573,7 +573,7 @@ HISTORIQUE
            génériques [[``-test``]] et [[``-prop``]]. Elle ne permet
            plus d'afficher les valeurs, ce qui est maintenant le rôle de
            l'option ``-print-prop``.
-         - [[``-variant <v>``]] n'affecte plus que les graphes et les
+         - ``-variant <v>`` n'affecte plus que les graphes et les
            opérations. Pour les algorithmes, il faut utiliser l'écriture
            ``-check variant <v>``.
          - Les options [[``-check``]] qui prenaient un fichier de graphe
@@ -793,6 +793,9 @@ HISTORIQUE
            et ''tree-part'') et ''flower-snark'' sont maintenant écrits
            avec un trait d'union plutôt qu'un tiret bas, pour suivre la
            même convention que les autres graphes.
+         - L'option ``-variant`` est supprimée, la variante doit
+           maintenant être spécifiée à la fin des paramètres du graphe
+           ou de l'opération avec le mot clef ``variant``.
 
          Opérations :
          - Les opérations qui prenaient un groupe en paramètre peuvent
@@ -820,6 +823,9 @@ HISTORIQUE
            trouvé était toujours choisi, peu importe que le sommet
            source en fasse partie ou non. Avec les graphes orientés, ce
            calcul n'était pas encore implémenté.
+         - Avec [[``-check``]], la spécification de variante avec
+           ``variant <v>`` doit maintenant être faite à la toute fin des
+           paramètres, comme pour les graphes et les opérations.
          - Les tests et les propriétés sont maintenant spécifiés
            directement avec les commandes qui les utilisent, il devient
            inutile d'utiliser ``-test`` et ``-prop``. Les tests sont

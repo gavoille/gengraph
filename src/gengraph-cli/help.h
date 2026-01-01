@@ -25,6 +25,7 @@ void CheckHelp(int level);
 void CheckHelpTestProp(bool isProp);
 cstring _NextArg(cstring desc, ScanfElem toScan);
 #define NextArg(desc, ...) _NextArg(desc, (ScanfElem){ __VA_ARGS__ })
+bool HasThisNextArg(cstring str);
 void HelpOnSection(char const * instr);
 fixed_str GetCurInstrStr(void);
 

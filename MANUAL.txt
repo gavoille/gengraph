@@ -201,8 +201,8 @@ DESCRIPTION
 
       À partir du moment où une requête est initialisée, on ne peut plus
       lui appliquer les options [[``-seed``]], [[``-fast``]],
-      [[``-variant``]], [[``-[un]directed``]], [[``-[no]loop``]],
-      [[``-xy``]], [[``-norm``]] et [[``-xy-as-default``]].
+      [[``-[un]directed``]], [[``-[no]loop``]], [[``-xy``]],
+      [[``-norm``]] et [[``-xy-as-default``]].
 
       Les seules options consommant une requête sont [[``-output``]],
       [[``-visu[-as]``]] et [[``-check``]]. Pour éviter de perdre la
@@ -503,12 +503,6 @@ OPTIONS
          Cet exemple permet de calculer le nombre de composantes
          connexes sur un sous-graphe contenu dans un fichier, le tout en
          temps linéaire.
-
-....  ``-variant <v>``
-
-         Demande la variante ``v`` du graphe. Ce paramètre est utilisé
-         par certaines classes de graphes, par exemple ''tree-part''. La
-         valeur par défaut est v=0.
 
 ....  ``-norm <ℓ> [<paramètre>]``
 ....  -norm [L1|L2|Lp <p>|Lmax|Lmin|poly <p>|hyper] ....
@@ -1334,28 +1328,27 @@ OPTIONS
             génération par liste. Si elle n'est pas combinée avec
             l'option [[``-fast``]], elle est sans effet.
 
-....     ``-op subdiv <n'>``
+....     ``-op subdiv <k> [variant <v>]``
 
             Subdivise uniformément le graphe de sorte que chaque arête
-            possède ``n'`` nouveaux sommets. Les variantes suivantes
-            sont possibles (``[[-variant]] <v>``), avec m le nombre
-            d'arêtes du graphe initial :
+            possède ``k`` nouveaux sommets. Les variantes suivantes sont
+            possibles, avec m le nombre d'arêtes du graphe initial :
 
             - ``v``=0 (valeur par défaut) : subdivision uniforme, chaque
-              arête étant remplacée par un chemin comprenant ``n'``
+              arête étant remplacée par un chemin comprenant ``k``
               sommets internes ;
-            - ``v``=1 : subdivision comprenant un total de ``n'``
+            - ``v``=1 : subdivision comprenant un total de ``k``
               nouveaux sommets répartis aléatoirement uniformément sur
               les m arêtes du graphe ;
             - ``v``=2 : comme ``v``=1 sauf que chaque arête est
               subdivisée au moins une fois (il faut donc avoir
-              ``n'``≥m).
+              ``k``≥m).
 
-            Si ``n'``<0, alors c'est équivalent à mettre −``n'``·m
+            Si ``k``<0, alors c'est équivalent à mettre −``k``·m
             comme paramètre.
 
             Ex : gengraph ''clique'' 4 **-op subdiv 30** [[-visu]]
-                 gengraph ''binary'' 4 **-op subdiv -2** -variant 2 -visu
+                 gengraph ''binary'' 4 **-op subdiv -2 variant 2** -visu
 
             [[``-op subst-e``]] est une généralisation de la variante 0.
 
@@ -1484,8 +1477,8 @@ OPTIONS
 
             Voir aussi ''line-graph''.
 
-....     ``-op line-graph-root``
-....     ``-op iligra``
+....     ``-op line-graph-root [variant <v>]``
+....     ``-op iligra [variant <v>]``
 
             Calcule le graphe racine (/'/root graph/'/) dont le graphe
             est un graphe ligne (voir [[``-op line-graph``]]), s'il y en
@@ -1497,11 +1490,11 @@ OPTIONS
             le nombre de sommets du graphe à traiter et m est son nombre
             d'arêtes.
 
-            Une variante (``[[-variant]] 1``) permet d'exécuter la
-            fonction en sautant certaines vérifications nécessaires pour
-            garantir que le graphe est bien un graphe ligne simple. Cela
-            peut significativement améliorer les performances (bien que
-            la complexité dans le pire des cas reste la même). Un graphe
+            Une variante (``v``=1) permet d'exécuter la fonction en
+            sautant certaines vérifications nécessaires pour garantir
+            que le graphe est bien un graphe ligne simple. Cela peut
+            significativement améliorer les performances (bien que la
+            complexité dans le pire des cas reste la même). Un graphe
             non nul (incorrect) risque alors d'être fourni en sortie
             même si le graphe en entrée n'est pas un graphe ligne ou
             n'est pas simple. Cette variante est donc utile si on sait
@@ -1525,8 +1518,8 @@ OPTIONS
             [[``-label 1``]] : les numéros de sommets des deux graphes
             seront affichés.
 
-....  ``-check [variant <v>] <mode> [<paramètre>]...``
-....  -check [variant <v>] [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kindepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] ....
+....  ``-check <mode> [<paramètre>]... [variant <v>]``
+....  -check [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kindepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] [variant <v>] ....
 ....  -check radius|diameter|girth ....
 
          Stocke le graphe sous la forme d'une liste d'adjacence (comme
@@ -1536,7 +1529,7 @@ OPTIONS
 
          Le paramètre ``v`` permet de contrôler certaines
          fonctionnalités des algorithmes, la valeur par défaut étant
-         v=0. Par exemple, ``-check variant 1 routing cluster -1``
+         ``v``=0. Par exemple, ``-check routing cluster -1 variant 1``
          calcule une variante du schéma de routage ``cluster``.
 
          Certaines options absorbent le graphe au sommet de la pile afin
@@ -1800,8 +1793,8 @@ OPTIONS
             directement la taille de la plus grande clique (dite clique
             maxim__um__).
 
-....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètre>]...``
-....     -check [variant <v>] routing [hash [prime|mix|shuffle|mod\]] [scenario [nomem] [none|all|edges|npairs|one <u>|pair <u> <v>|pair -<p>|until <s>\]] [cluster <k>|dcr <k>|agmnt <k>|tzrplg <t>|hdlbr <k>|bc <k>] ....
+....     ``-check routing [hash <h>] [scenario [nomem] <s>] <schéma> [<paramètre>]... [variant <v>]``
+....     -check routing [hash [prime|mix|shuffle|mod\]] [scenario [nomem] [none|all|edges|npairs|one <u>|pair <u> <v>|pair -<p>|until <s>\]] [cluster <k>|dcr <k>|agmnt <k>|tzrplg <t>|hdlbr <k>|bc <k>] [variant <v>] ....
 
             Construit les tables de routage pour le graphe selon le
             schéma de routage ``schéma``, ce schéma pouvant comporter
@@ -1875,10 +1868,10 @@ OPTIONS
                tables est réduite dans le cas de graphes power-law
                (comme RPLG).
 
-               Il existe plusieurs variantes (``[[-check]] variant
-               <v>``) où chacun des bits de ``v`` mis à 1 est interprété
-               comme suit (pour activer les bits désirés, il faut faire
-               la somme des valeurs entre crochets) :
+               Il existe plusieurs variantes, où chacun des bits de
+               ``v`` mis à 1 est interprété comme suit (pour activer les
+               bits désirés, il faut faire la somme des valeurs entre
+               crochets) :
 
                - bit 0 [1] : le routage est réalisé sans les boules de
                  voisinage, ce qui réduit la taille moyenne mais
@@ -1933,15 +1926,14 @@ OPTIONS
                entrées en moyenne. Si k=-2, le nombre de couleurs est
                initialisé à n. Les valeurs de k>n sont possibles, il
                s'agit alors d'un routage de plus courts chemins comme
-               pour le cas k=n ou k=1. Il existe une variante
-               (``[[-check]] variant 1``) lorsque k>1 qui a pour effet
-               de choisir les landmarks comme les sommets de plus haut
-               degré. Plus précisément, les ⎡n/k⎤ sommets de plus haut
-               degré sont coloriés 0 et les autres coloriés
-               aléatoirement dans [1,k[. Dans cette variante, la borne
-               sur l'étirement est toujours garantie mais plus sur le
-               nombre maximum d'entrées. Cependant, pour certains
-               graphes, l'étirement moyen est amélioré.
+               pour le cas k=n ou k=1. Il existe une variante (``v``=1)
+               lorsque k>1 qui a pour effet de choisir les landmarks
+               comme les sommets de plus haut degré. Plus précisément,
+               les ⎡n/k⎤ sommets de plus haut degré sont coloriés 0 et
+               les autres coloriés aléatoirement dans [1,k[. Dans cette
+               variante, la borne sur l'étirement est toujours garantie
+               mais plus sur le nombre maximum d'entrées. Cependant,
+               pour certains graphes, l'étirement moyen est amélioré.
 
 ....        ``-check routing agmnt <k>``
 
@@ -1962,8 +1954,8 @@ OPTIONS
                même nombre d'entrées que « dcr », bien que plus
                complexes. Le temps de calcul des tables est plus
                important que pour « dcr ». Toutes les variantes de
-               « dcr » (``[[-check]] variant <v>``, k<0) s'appliquent
-               aussi à « agmnt ».
+               [[``-check routing dcr``]] » s'appliquent aussi à
+               « agmnt ».
 
 ....        ``-check routing tzrplg <t>``
 
@@ -1986,11 +1978,14 @@ OPTIONS
                - si t=0,   ⎡√n⎤
                - si t<0,   |t|
 
-               Avec ``[[-check]] variant 1`` et t>1.5, alors les
-               landmarks sont tous les sommets de degré > n^1/(2t-3).
-               Avec ``-check variant 2`` et t>0, alors les landmarks
-               sont ``t`` sommets choisis aléatoirement. L'étirement est
-               ≤ 3 si un seul landmark est choisi.
+               Variantes :
+
+               - avec ``v``=1 et t>1.5, alors les landmarks sont tous
+                 les sommets de degré > n^1/(2t-3) ;
+               - avec ``v``=2 et t>0, alors les landmarks sont ``t``
+                 sommets choisis aléatoirement.
+
+               L'étirement est ≤ 3 si un seul landmark est choisi.
 
 ....        ``-check routing hdlbr <k>``
 
@@ -3596,14 +3591,14 @@ GRAPHES
          sommet d'une clique possède exactement un voisin (choisi
          aléatoirement uniforme) parmi les 2n extrémités d'arêtes.
 
-....  ''calls-tree <définition> f n_1 … n_k .''
+....  ''calls-tree <définition> f n_1 … n_k . [variant v]''
 
          Arbre des appels pour la fonction récursive définie par la
          chaine ``définition``, en partant de ``f(n_1, …, n_k)``.
 
-         La variante ``[[-variant]] 1`` permet d'obtenir des étiquettes
-         plus détaillées (avec ``[[-label]] 1``), avec nom de fonction
-         et valeur.
+         La variante ``v``=1 permet d'obtenir des étiquettes plus
+         détaillées (avec ``[[-label]] 1``), avec nom de fonction et
+         valeur.
 
          Voir ''tree-fibo'', ''tree-part'' et ''tree-binom'' pour des
          exemples.
@@ -4366,7 +4361,7 @@ GRAPHES
 
          Ex : gengraph ''pat'' 4 4 4 [[-check kindepsat]] 8 | glucose -model
 
-....  ''line-graph n k''
+....  ''line-graph n k [variant v]''
 
          Graphe ligne aléatoire à n sommets et de paramètre k>0 entier.
          Plus k est petit, plus le graphe est dense, le nombre d'arêtes
@@ -4391,11 +4386,11 @@ GRAPHES
          sommets de G sont adjacents ssi les arêtes correspondantes dans
          H sont incidentes. On parle parfois de graphe adjoint.
 
-         Il existe une variante : ``[[-variant]] 1``, calculant le
-         graphe ligne d'un graphe orienté, option qui devrait être
-         combinée avec [[``-directed``]]. Il n'y a alors d'arc entre
-         deux sommets i et j que si la seconde couleur de i est égale à
-         la première couleur de j.
+         Il existe une variante : ``v``=1, calculant le graphe ligne
+         d'un graphe orienté, option qui devrait être combinée avec
+         [[``-directed``]]. Il n'y a alors d'arc entre deux sommets i et
+         j que si la seconde couleur de i est égale à la première
+         couleur de j.
 
          Voir aussi [[``-op line-graph``]].
 
@@ -5509,7 +5504,7 @@ GRAPHES
 
          !!! ''calls-tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f $n .
 
-....  ''tree-part n k''
+....  ''tree-part n k [variant v] (= calls-tree "…" p n k .)''
 
          Arbre des appels pour la fonction récursive calculant le nombre
          p(n,k) de partitions de l'entier n>0 en 0<k≤n parts. Il est
@@ -5522,27 +5517,25 @@ GRAPHES
          Ex : gengraph ''tree-part'' 22 6 [[-label]] 1 [[-dot filter]] dot [[-visu]]
               gengraph ''tree-part'' 22 6 -undirected -check deg
 
-         Il existe deux variantes (``[[-variant]] 1`` et ``-variant
-         2``), calculant également p(n,k), avec des récurrences
-         légèrement différentes.
+         Il existe deux variantes, calculant également p(n,k), avec des
+         récurrences légèrement différentes.
 
-         - Pour ``-variant 1`` elle est : p(n,k) = 0 si n<k, p(n,k) =
-           1 si k=1 ou k=n, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon.
-           Dans ce cas l'arbre est binaire complet (chaque sommet a 0 ou
-           2 fils), mais le nombre de feuilles n'est plus p(n,k), il est
-           plus grand. De plus il a plus de sommets que la variante par
-           défaut (``-variant 0``).
+         - Pour ``v``=1 elle est : p(n,k) = 0 si n<k, p(n,k) = 1 si k=1
+           ou k=n, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon. Dans ce cas
+           l'arbre est binaire complet (chaque sommet a 0 ou 2 fils),
+           mais le nombre de feuilles n'est plus p(n,k), il est plus
+           grand. De plus il a plus de sommets que la variante par
+           défaut (``v``=0).
 
-         - Pour ``-variant 2`` elle est : p(n,k) = 1 si k=1 ou k=n,
-           p(n,k) = p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) +
-           p(n-k,k) sinon. Elle est très proche de ``-variant 0`` avec
-           un nombre de feuilles égal à p(n,k) et un arbre qui est
-           binaire mais pas complet. Cette variante possède moins de
-           sommets ayant 1 fils que ``-variant 0``, et donc encore moins
-           de sommets que ``-variant 1``.
+         - Pour ``v``=2 elle est : p(n,k) = 1 si k=1 ou k=n, p(n,k) =
+           p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon.
+           Elle est très proche de ``v``=0 avec un nombre de feuilles
+           égal à p(n,k) et un arbre qui est binaire mais pas complet.
+           Cette variante possède moins de sommets ayant 1 fils que
+           ``v``=0, et donc encore moins de sommets que ``v``=1.
 
-         Les invocations des trois variantes ``''tree-part'' $n $k`` sont
-         équivalentes aux invocations suivantes de ''calls-tree'' :
+         Les invocations des trois variantes ``''tree-part'' $n $k``
+         sont équivalentes aux invocations suivantes de ''calls-tree'' :
 
          !!! ''calls-tree'' "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
                p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .

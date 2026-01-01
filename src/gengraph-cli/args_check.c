@@ -24,7 +24,6 @@ static void ParseRoutingArgs(void)
   quand cette fonction est appelée.
 */
 {
-  RS_SCENARIO.variant = CHECK.variant;
   RS_SCENARIO.hash = H_PRIME;
 
   NextArg("schéma");
@@ -141,61 +140,61 @@ void ParseCheckArgs(void)
   CheckHelp(1);
 
   #define CHECK_CONFIG(names, mode, confFields, ...) \
-    else if (ARG_IN(va_args(names))) { \
+    if (ARG_IN(va_args(names))) { \
       PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }); \
       __VA_ARGS__ \
+      break; \
     }
 
-  if (false);
+  do {
 
-  // pas de paramètre
-  CHECK_CONFIG(("info"), INFO, (), {
-      TopChrono(0);
-    })
-  CHECK_CONFIG(("deg", "edge", "edges"), DEG, ())
-  CHECK_CONFIG(("degenerate"), DEGENERATE, ())
-  CHECK_CONFIG(("gcolor"), GCOLOR, ())
-  CHECK_CONFIG(("ps1"), PS1, ())
-  CHECK_CONFIG(("ps1b"), PS1b, ())
-  CHECK_CONFIG(("ps1c"), PS1c, ())
-  CHECK_CONFIG(("twdeg"), TWDEG, ())
-  CHECK_CONFIG(("tw"), TW, ())
-  CHECK_CONFIG(("stretch"), STRETCH, ())
-  CHECK_CONFIG(("ncc", "connected"), NCC, ())
-  CHECK_CONFIG(("volm"), VOLM, ())
-  CHECK_CONFIG(("clique"), CLIQUE, ())
-  // 1 entier en paramètre
-  CHECK_CONFIG(("dfs"), DFS, (I_USER("s")))
-  CHECK_CONFIG(("kcolor"), KCOLOR, (I_USER("k")))
-  CHECK_CONFIG(("kcolorsat"), KCOLORSAT, (I_USER("k")))
-  CHECK_CONFIG(("kindepsat"), KINDEPSAT, (I_USER("k")))
-  CHECK_CONFIG(("ball"), BALL, (I_USER("r")))
-  // 2 entiers
-  CHECK_CONFIG(("paths"), PATHS, (I_USER("x", "y")))
-  // liste d'entiers
-  CHECK_CONFIG(("bfs"), BFS, (.intsList = true))
-  CHECK_CONFIG(("bellman"), BELLMAN, (.intsList = true))
-  // 1 graphe en paramètre
-  CHECK_CONFIG(("iso"), ISO, (.nbGraphs = 1))
-  CHECK_CONFIG(("sub", "span"), SUB, (.nbGraphs = 1))
-  CHECK_CONFIG(("isub"), ISUB, (.nbGraphs = 1))
-  CHECK_CONFIG(("minor"), MINOR, (.nbGraphs = 1))
-  // cas particuliers
-  CHECK_CONFIG(("ps1x"), PS1x, (I_USER("n")), {
-      if (CHECK.param.i[0] < 0) {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "n", ARGS.cur);
-      }
-      REALLOC(CHECK.param.i, 1 + CHECK.param.i[0] * 2);
-      for (int k = 1; k <= CHECK.param.i[0]; ++k) {
-        NextArg("u_i", "%d", &CHECK.param.i[2 * k - 1]);
-        NextArg("v_i", "%d", &CHECK.param.i[2 * k]);
-      }
-    })
-  CHECK_CONFIG(("routing"), RS, (), {
-      ParseRoutingArgs();
-    })
+    // pas de paramètre
+    CHECK_CONFIG(("info"), INFO, (), {
+        TopChrono(0);
+      })
+    CHECK_CONFIG(("deg", "edge", "edges"), DEG, ())
+    CHECK_CONFIG(("degenerate"), DEGENERATE, ())
+    CHECK_CONFIG(("gcolor"), GCOLOR, ())
+    CHECK_CONFIG(("ps1"), PS1, ())
+    CHECK_CONFIG(("ps1b"), PS1b, ())
+    CHECK_CONFIG(("ps1c"), PS1c, ())
+    CHECK_CONFIG(("twdeg"), TWDEG, ())
+    CHECK_CONFIG(("tw"), TW, ())
+    CHECK_CONFIG(("stretch"), STRETCH, ())
+    CHECK_CONFIG(("ncc", "connected"), NCC, ())
+    CHECK_CONFIG(("volm"), VOLM, ())
+    CHECK_CONFIG(("clique"), CLIQUE, ())
+    // 1 entier en paramètre
+    CHECK_CONFIG(("dfs"), DFS, (I_USER("s")))
+    CHECK_CONFIG(("kcolor"), KCOLOR, (I_USER("k")))
+    CHECK_CONFIG(("kcolorsat"), KCOLORSAT, (I_USER("k")))
+    CHECK_CONFIG(("kindepsat"), KINDEPSAT, (I_USER("k")))
+    CHECK_CONFIG(("ball"), BALL, (I_USER("r")))
+    // 2 entiers
+    CHECK_CONFIG(("paths"), PATHS, (I_USER("x", "y")))
+    // liste d'entiers
+    CHECK_CONFIG(("bfs"), BFS, (.intsList = true))
+    CHECK_CONFIG(("bellman"), BELLMAN, (.intsList = true))
+    // 1 graphe en paramètre
+    CHECK_CONFIG(("iso"), ISO, (.nbGraphs = 1))
+    CHECK_CONFIG(("sub", "span"), SUB, (.nbGraphs = 1))
+    CHECK_CONFIG(("isub"), ISUB, (.nbGraphs = 1))
+    CHECK_CONFIG(("minor"), MINOR, (.nbGraphs = 1))
+    // cas particuliers
+    CHECK_CONFIG(("ps1x"), PS1x, (I_USER("n")), {
+        if (CHECK.param.i[0] < 0) {
+          FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "n", ARGS.cur);
+        }
+        REALLOC(CHECK.param.i, 1 + CHECK.param.i[0] * 2);
+        for (int k = 1; k <= CHECK.param.i[0]; ++k) {
+          NextArg("u_i", "%d", &CHECK.param.i[2 * k - 1]);
+          NextArg("v_i", "%d", &CHECK.param.i[2 * k]);
+        }
+      })
+    CHECK_CONFIG(("routing"), RS, (), {
+        ParseRoutingArgs();
+      })
 
-  else {
     // on vérifie si une propriété correspond
     int i = GetPropIndex(ARGS.cur, false);
     if (i >= 0) {
@@ -204,5 +203,11 @@ void ParseCheckArgs(void)
     } else { // aucune correspondance trouvée
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
+
+  } while (false);
+
+  if (HasThisNextArg("variant")) {
+    NextArg("v", "%d", &CHECK.variant);
+    RS_SCENARIO.variant = CHECK.variant;
   }
 }
