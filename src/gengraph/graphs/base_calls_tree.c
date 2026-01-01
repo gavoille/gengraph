@@ -19,7 +19,7 @@ int calls_tree(query * Q)
 
     // on récupère l'arbre syntaxique, en passant par la décomposition lexicale
     Slice(FDLexUnit) lexUnits = FDLexify(funcDef);
-    FDLexReader reader = { .funcDef = funcDef, .units = lexUnits, .graphClass = "calls_tree" };
+    FDLexReader reader = { .funcDef = funcDef, .units = lexUnits, .graphClass = "calls-tree" };
     Slice(FDFuncCase) funcCases = SyntacticTreeOfFuncDef(&reader);
     free(lexUnits.data);
 
@@ -29,7 +29,7 @@ int calls_tree(query * Q)
     for (int argNum = 0; argNum < initArgs.len; ++argNum) {
       initArgs.data[argNum] = (FDVarAssign){ .value = Q->param.i[1 + argNum] };
     }
-    FDFuncEval funcEval = { funcDef, funcCases, firstFuncName, initArgs, .graphClass = "calls_tree" };
+    FDFuncEval funcEval = { funcDef, funcCases, firstFuncName, initArgs, .graphClass = "calls-tree" };
 
     // on lance l'analyse sémantique d'abord pour le nombre de sommets, ensuite pour les arêtes
     Q->n = FDEvalCall(funcEval, 0, -1).index;

@@ -38,7 +38,7 @@ DESCRIPTION
 
       Ex : gengraph ''tutte''
            gengraph ''hypercube'' 8
-           gengraph ''tree_fibo'' 10 [[-label]] 1
+           gengraph ''tree-fibo'' 10 [[-label]] 1
 
       Génération de graphe dans un format graphique.
 
@@ -507,7 +507,7 @@ OPTIONS
 ....  ``-variant <v>``
 
          Demande la variante ``v`` du graphe. Ce paramètre est utilisé
-         par certaines classes de graphes, par exemple ''tree_part''. La
+         par certaines classes de graphes, par exemple ''tree-part''. La
          valeur par défaut est v=0.
 
 ....  ``-norm <ℓ> [<paramètre>]``
@@ -781,7 +781,7 @@ OPTIONS
             parcours en profondeur fonctionne.
 
             Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-label]] -1 [[-format]] tikz
-                 gengraph ''tree_fibo'' 10 -op transpose -dup **-xy tree 0 0** [[-view scale]] .05,-.1 -label 1 [[-visu]]
+                 gengraph ''tree-fibo'' 10 -op transpose -dup **-xy tree 0 0** [[-view scale]] .05,-.1 -label 1 [[-visu]]
 
 ....     ``-xy ratio <r>``
 
@@ -3596,7 +3596,7 @@ GRAPHES
          sommet d'une clique possède exactement un voisin (choisi
          aléatoirement uniforme) parmi les 2n extrémités d'arêtes.
 
-....  ''calls_tree <définition> f n_1 … n_k .''
+....  ''calls-tree <définition> f n_1 … n_k .''
 
          Arbre des appels pour la fonction récursive définie par la
          chaine ``définition``, en partant de ``f(n_1, …, n_k)``.
@@ -3605,14 +3605,14 @@ GRAPHES
          plus détaillées (avec ``[[-label]] 1``), avec nom de fonction
          et valeur.
 
-         Voir ''tree_fibo'', ''tree_part'' et ''tree_binom'' pour des
+         Voir ''tree-fibo'', ''tree-part'' et ''tree-binom'' pour des
          exemples.
 
          /!\Attention :/!\ L'évaluation des opérateurs se fait toujours
          de droite à gauche (contrainte de l'analyseur LL), il faut
          donc constamment mettre des parenthèses.
 
-         Ex : gengraph ''calls_tree'' "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2);
+         Ex : gengraph ''calls-tree'' "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2);
                   syr(n) = syr((3 * n) + 1)" syr 42 . -label 1 -visu
 
          Il est possible de spécifier plusieurs gardes pour un même cas
@@ -4208,7 +4208,7 @@ GRAPHES
 
          Ex : gengraph ''klein'' -3 -4 [[-label]] -1 [[-xy noise]] .3 .7 [[-dot len]] 1 [[-visu]]
 
-....  ''flower_snark n''
+....  ''flower-snark n''
 
          Graphe cubique à 4n sommets construit de la manière suivante :
          1) on part de n étoiles disjointes à 3 feuilles, la i-ème ayant
@@ -4684,7 +4684,7 @@ GRAPHES
          autres cliques.
 
          L'analyseur d'expressions et de gardes est le même que pour
-         ''calls_tree'' et a donc les mêmes fonctionnalités et
+         ''calls-tree'' et a donc les mêmes fonctionnalités et
          contraintes.
 
          Chaque boucle « pour » n° i s'arrête quand la valeur ``fin_i``
@@ -5112,7 +5112,7 @@ GRAPHES
          (crossing number) est 2. C'est le complément du graphe ligne de
          K₅. Voir aussi ''gpetersen''.
 
-....  ''tietze (= flower_snark 3)''
+....  ''tietze (= flower-snark 3)''
 
          Graphe de Tietze. Il est cubique avec 12 sommets. Il possède un
          chemin hamiltonien, mais pas de cycle. Il peut être plongé sur
@@ -5491,7 +5491,7 @@ GRAPHES
          s(𝛼)=∑_{i=1}^{p(𝛼)} ⌊exp(𝛼)/i^t⌋. Ce sont les mêmes graphes
          que ceux générés par Brady-Cowen'06 ou ceux étudiés par Lu'01.
 
-....  ''tree_fibo n (= calls_tree "…" f n .)''
+....  ''tree-fibo n (= calls-tree "…" f n .)''
 
          Arbre des appels pour la fonction récursive calculant le
          (n+1)-ième nombre f(n) de la suite de Fibonacci pour tout n≥0.
@@ -5501,15 +5501,15 @@ GRAPHES
          f(n), ce qui donne un moyen de le calculer en comptant les
          feuilles avec ``[[-undirected]] [[-check deg]]``.
 
-         Ex : gengraph ''tree_fibo'' 10 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_fibo'' 10 -undirected -check deg
+         Ex : gengraph ''tree-fibo'' 10 [[-label]] 1 [[-dot filter]] dot [[-visu]]
+              gengraph ''tree-fibo'' 10 -undirected -check deg
 
-         Une invocation ``''tree_fibo'' $n`` est équivalente à
-         l'invocation suivante de ''calls_tree'' :
+         Une invocation ``''tree-fibo'' $n`` est équivalente à
+         l'invocation suivante de ''calls-tree'' :
 
-         !!! ''calls_tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f $n .
+         !!! ''calls-tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f $n .
 
-....  ''tree_part n k''
+....  ''tree-part n k''
 
          Arbre des appels pour la fonction récursive calculant le nombre
          p(n,k) de partitions de l'entier n>0 en 0<k≤n parts. Il est
@@ -5519,8 +5519,8 @@ GRAPHES
          qui donne un moyen de le calculer en comptant les feuilles avec
          ``[[-undirected]] [[-check deg]]``.
 
-         Ex : gengraph ''tree_part'' 22 6 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_part'' 22 6 -undirected -check deg
+         Ex : gengraph ''tree-part'' 22 6 [[-label]] 1 [[-dot filter]] dot [[-visu]]
+              gengraph ''tree-part'' 22 6 -undirected -check deg
 
          Il existe deux variantes (``[[-variant]] 1`` et ``-variant
          2``), calculant également p(n,k), avec des récurrences
@@ -5541,17 +5541,17 @@ GRAPHES
            sommets ayant 1 fils que ``-variant 0``, et donc encore moins
            de sommets que ``-variant 1``.
 
-         Les invocations des trois variantes ``''tree_part'' $n $k`` sont
-         équivalentes aux invocations suivantes de ''calls_tree'' :
+         Les invocations des trois variantes ``''tree-part'' $n $k`` sont
+         équivalentes aux invocations suivantes de ''calls-tree'' :
 
-         !!! ''calls_tree'' "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
+         !!! ''calls-tree'' "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
                p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
-             ''calls_tree'' "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1;
+             ''calls-tree'' "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1;
                p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
-             ''calls_tree'' "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
+             ''calls-tree'' "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1);
                p(n, k) = p(n - 1, k - 1) + p(n - k, k)" p $n $k .
 
-....  ''tree_binom n k (= calls_tree "…" binom n k .)''
+....  ''tree-binom n k (= calls-tree "…" binom n k .)''
 
          Arbre des appels pour la fonction récursive calculant le
          coefficient binomial binom(n,k) pour tous entiers n≥1 et 0≤k≤n.
@@ -5562,13 +5562,13 @@ GRAPHES
          nombre en comptant les feuilles avec ``[[-undirected]] [[-check
          deg]]``.
 
-         Ex : gengraph ''tree_binom'' 5 2 [[-label]] 1 [[-dot filter]] dot [[-visu]]
-              gengraph ''tree_binom'' 5 2 -undirected -check deg
+         Ex : gengraph ''tree-binom'' 5 2 [[-label]] 1 [[-dot filter]] dot [[-visu]]
+              gengraph ''tree-binom'' 5 2 -undirected -check deg
 
-         Une invocation ``''tree_binom'' $n $k`` est équivalente à
-         l'invocation suivante de ''calls_tree'' :
+         Une invocation ``''tree-binom'' $n $k`` est équivalente à
+         l'invocation suivante de ''calls-tree'' :
 
-         !!! ''calls_tree'' "binom(n, 0) = 1; binom(n, n) = 1;
+         !!! ''calls-tree'' "binom(n, 0) = 1; binom(n, n) = 1;
                binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)" binom $n $k .
 
 ....  ''syracuse n (= collatz n 1 0 3 1 .)''

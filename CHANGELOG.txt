@@ -102,7 +102,7 @@ HISTORIQUE
          - Nouveaux graphes : ''kpage'', ''outerplanar n (= kpage n
            1)'', ''rng'', ''nng'', ''fritsch'', ''soifer'', ''gray'',
            ''hajos'' (qui avait été défini mais pas implémenté !),
-           ''crown'', ''moser'', ''tietze'', ''flower_snark'',
+           ''crown'', ''moser'', ''tietze'', ``flower_snark``,
            ''markstrom'', ''clebsch'', ''robertson'', ''kittell'',
            ''rarytree'', ''rbinary'', ''poussin'', ''errera''.
          - Les graphes de ''gabriel'' (ainsi que ''rng'' et ''nng'')
@@ -513,8 +513,8 @@ HISTORIQUE
          - Nouvelles options : ``-check prune``, [[``-dot dir``]].
 
 ....  v5.4, février 2023 :
-         - Nouveaux graphes : ''tree_fibo'', ''tree_part'',
-           ''tree_binom''.
+         - Nouveaux graphes : ``tree_fibo``, ``tree_part``,
+           ``tree_binom``.
          - Nouvelles options : [[``-dot attr``]], [[``-check ball``]].
          - Génération rapide ([[``-fast``]]) pour tous les graphes basés
            sur une k-orientation et unification pour ceux basés sur
@@ -689,7 +689,7 @@ HISTORIQUE
 ....  v6.1, octobre 2024 :
          - Nouveaux graphes : ''half-graph'', ''mikado'', ``random-wl``,
            ``clique-wl``, ''tournament''.
-         - Nouvelle variante pour ''tree_part'' : ``-variant 2``.
+         - Nouvelle variante pour ``tree_part`` : ``-variant 2``.
          - Chaque requête a maintenant son propre générateur de nombres
            aléatoires, de sorte à rendre la génération aléatoire plus
            stable et contrôlable. GenGraph utilise pour cela la petite
@@ -737,7 +737,7 @@ HISTORIQUE
            [[v6.1]]).
          - Correction d'un bug : le positionnement des sommets de
            ''rlt'' était erroné (depuis la [[v6.0]]).
-         - Nouveaux graphes : ''null (= empty 0)'', ''calls_tree'',
+         - Nouveaux graphes : ''null (= empty 0)'', ``calls_tree``,
            ''king p q''.
          - Nouvelle opération : [[``-op iso``]].
          - Suppression du cas non planaire pour ''gabriel'' (points
@@ -748,8 +748,8 @@ HISTORIQUE
            [[``-label``]].
          - Remplacement de ``[[-format]] latex-tkzgraph`` par ``-format
            tikz``, et de ``-dot scale`` par [[``-view scale``]].
-         - Redéfinition de [[``-xy mesh``]], ''tree_fibo'',
-           ''tree_binom'', ''diamond'', ''gem'', ''fan'', ''split'',
+         - Redéfinition de [[``-xy mesh``]], ``tree_fibo``,
+           ``tree_binom``, ''diamond'', ''gem'', ''fan'', ''split'',
            ''egraph'', ''comb'', ''sunlet''.
          - Nouvelles options : [[``-xy mesh-x``]], [[``-xy mesh-y``]],
            [[``-xy tree``]].
@@ -789,6 +789,10 @@ HISTORIQUE
          - Ajout du mode de génération par liste (utilisable avec
            ``-fast``) pour la plupart des graphes de base sans
            paramètre.
+         - ''calls-tree'' (et ses dérivés ''tree-fibo'', ''tree-binom''
+           et ''tree-part'') et ''flower-snark'' sont maintenant écrits
+           avec un trait d'union plutôt qu'un tiret bas, pour suivre la
+           même convention que les autres graphes.
 
          Opérations :
          - Les opérations qui prenaient un groupe en paramètre peuvent

@@ -463,7 +463,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("shuffle"), shuffle, (I_USER("d")));
     GRAPH_CONFIG(("flip"), flip, (I_USER("n")));
     GRAPH_CONFIG(("apollonian"), apollonian, (I_USER("n")));
-    GRAPH_CONFIG(("flower_snark"), flower_snark, (I_USER("n")));
+    GRAPH_CONFIG(("flower-snark"), flower_snark, (I_USER("n")));
     GRAPH_CONFIG(("gabriel"), gabriel, (I_USER("n"), .pos = true));
     //GRAPH_CONFIG(("sgabriel"), sgabriel, (I_USER("n"), .pos = true));
     GRAPH_CONFIG(("rng"), rng, (I_USER("n"), .pos = true));
@@ -478,7 +478,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("margulis"), margulis, (I_USER("n")));
     GRAPH_CONFIG(("parachute"), parachute, (I_USER("n")));
     GRAPH_CONFIG(("biggs"), biggs, (I_USER("n")));
-    GRAPH_CONFIG(("tree_fibo"), calls_tree, (I_CONST1(1), I_USER("n"), .directed = true), {
+    GRAPH_CONFIG(("tree-fibo"), calls_tree, (I_CONST1(1), I_USER("n"), .directed = true), {
         Q->param.sLen = 2;
         ALLOC(Q->param.s, 2);
         Q->param.s[0] = StrDup("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)");
@@ -527,8 +527,8 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("turan"), turan, (I_USER("n", "r")));
     GRAPH_CONFIG(("klein"), klein, (I_USER("p", "q"), .pos = true));
     GRAPH_CONFIG(("knng"), knng, (I_USER("n", "k"), .pos = true));
-    GRAPH_CONFIG(("tree_part"), tree_part, (I_CONST1(2), I_USER("n", "k"), .directed = true));
-    GRAPH_CONFIG(("tree_binom"), calls_tree, (I_CONST1(2), I_USER("n", "k"), .directed = true), {
+    GRAPH_CONFIG(("tree-part"), tree_part, (I_CONST1(2), I_USER("n", "k"), .directed = true));
+    GRAPH_CONFIG(("tree-binom"), calls_tree, (I_CONST1(2), I_USER("n", "k"), .directed = true), {
         Q->param.sLen = 2;
         ALLOC(Q->param.s, 2);
         Q->param.s[0] = StrDup(
@@ -600,7 +600,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("hypercube"), grid, (.special = PARAMS_HYPERCUBE));
     GRAPH_CONFIG(("clebsch"), clebsch, (.special = PARAMS_HYPERCUBE));
       // Expressions
-    GRAPH_CONFIG(("calls_tree"), calls_tree, (.directed = true), {
+    GRAPH_CONFIG(("calls-tree"), calls_tree, (.directed = true), {
         Q->param.sLen = 2;
         ALLOC(Q->param.s, 2);
         Q->param.s[0] = StrDup(NextArg("définition"));

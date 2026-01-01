@@ -271,8 +271,7 @@ GFA(goldner_harary, {
     4,9,5,GFA_CUT,
     8,9,7,GFA_END})
 
-
-  // proche d'un flower_snark 3
+// proche d'un flower-snark 3
 GFA(triplex, {
     0,GFA_PATH,8,8,0,
     9,GFA_STAR,0,3,6,GFA_CUT,
@@ -284,8 +283,7 @@ GFA(jaws, {
     9,8,13,12,17,3,4,18,11,10,9,19,6,
     19,18,GFA_CUT,16,17,GFA_END})
 
-
-  // proche d'un flower_snark 5
+// proche d'un flower-snark 5
 GFA(starfish, {
     0,1,2,3,4,0,GFA_CUT,
     5,6,7,8,9,5,GFA_CUT,
