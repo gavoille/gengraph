@@ -5,8 +5,6 @@
 #include "../common.h"
 
 
-int SetCmp(int *T1, int *T2, int n1, int n2);
-
 bool NextPermutation(int* P, int n, int const *C);
 bool NextSet(int* S, int n, int k);
 bool NextArrangement(int* S, int* P, int n, int k);

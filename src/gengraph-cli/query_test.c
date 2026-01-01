@@ -1,8 +1,6 @@
 #include "query_test.h"
 #include <gengraph/util/misc.h>
 #include <gengraph/query.h>
-#include <gengraph/selectors.h>
-#include <gengraph/conv.h>
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/path.h>
 #include <gengraph/algos/exploration.h>
@@ -175,7 +173,7 @@ bool qtest_ps1(query * Q, void * data)
     options.xData = testData->vals;
   }
   path * P = new_path(Q->G, NULL, Q->G->n);
-  int v = PS1(Q->G, P, options);
+  bool v = PS1(Q->G, P, options);
   free_path(P);
   return v;
 }

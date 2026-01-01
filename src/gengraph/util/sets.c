@@ -2,54 +2,6 @@
 #include "misc.h"
 
 
-int SetCmp(int *T1, int *T2, int n1, int n2)
-/*
-  Compare deux tableaux d'entiers T1 et T2 de taille n1 et n2 triés
-  par ordre croissant. Les tableaux peuvent être de taille nulle. La
-  valeur renvoyée est un entier interprété en binaire comme suit:
-
-  bit-0: 1 ssi T1 intersecte T2 (possède au moins 1 élément commun)
-  bit-1: 1 ssi T1 égale T2
-  bit-2: 1 ssi T1 est strictement inclus dans T2
-  bit-3: 1 ssi T2 est strictement inclus dans T1
-
-  Les valeurs possibles sont donc: 0,1,2,3,4,5,8,9 (=[0,9]\{6,7})
-  La complexité est O(n1+n2).
-*/
-{
-  if(n1==0) return (n2==0)? 2:4;
-  if(n2==0) return 8;
-  // ici T1 et T2 contiennent au moins 1 élément
-
-  if((T1[n1-1]<T2[0])||(T2[n2-1]<T1[0])) return 0; // cas trivial de disjonction
-
-  int i1,i2,r;
-  i1=i2=0;
-  r=14; // tous les bits à 1 sauf b0
-
-  while((i1<n1)&&(i2<n2)){
-    if(T1[i1]==T2[i2]){
-      i1++; i2++; // T1 et T2 ont un élément en commun
-      r |= 1; continue; // met b0
-    }
-    r &= 13; // annule b1 (15-2) car T1<>T2
-    if(T1[i1]<T2[i2]){
-      i1++; // T1 contient des éléments qui ne sont pas dans T2
-      r &= 11; // annule b2 (15-4) car T1 ne peux pas contenir T1
-    }else{
-      i2++; // T2 contient des éléments qui ne sont pas dans T1
-      r &= 7; // annule b3 (15-8) car T2 ne peux pas contenir T1
-    }
-  }
-
-  if(i1<n1) r &= 9; // annule b2 et b1 (15-4-2)
-  if(i2<n2) r &= 5; // annule b3 et b1 (15-8-2)
-  if(r&2)   r &= 3; // annule b3 et b2 (15-8-4)
-
-  return r;
-}
-
-
 bool NextPermutation(int* P, int n, int const *C)
 /*
   Génère, à partir d'une permutation P de [0,n[, la prochaine

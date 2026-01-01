@@ -1,6 +1,8 @@
 #include "check_print.h"
 #include <gengraph/util/math.h>
 #include <gengraph/util/sort.h>
+#include <gengraph/algos/path.h>
+#include <gengraph-formats/format.h>
 
 
 void PrintMorphism(cstring s, int const *P, int n)
@@ -199,4 +201,55 @@ void PrintDistribution(int const Z[], int n, int r, cstring message)
 
   // affichage min/max/moy écart type pour Z
   MinMaxMoy(n,Z,MMM_Int,NULL,message);
+}
+
+
+void PrintConflict(conflict const* c)
+/* Affiche le graphe des conflits, et rien si c->G->n=0. */
+{
+  if(c->G->n==0) return;
+
+  int u,v,i,t,d;
+  cstring const T1="|=><", T2="-01*", T3="_/.";
+
+  printf("code (x,y) [comp] node-path-paire: node[type]\n");
+  for(u=0;u<c->G->n;u++){
+    t=c->code[u];
+    if(c->nbzi>0){ // si on a des zéros indépendants
+      if(t==0) t=2; // c'est un zéro indépendant
+      else if(t==PS1_CONFC) t=0; // c'est un zéro marqué -> remet sa valeur d'origine
+    }
+    printf(" %c ",T2[t+1]);
+    if(c->paire[u]==u)
+      printf("(%d,%d) [",c->x[u],c->y[u]);
+    else printf("\t [");
+    for(v=0;v<c->tcomp[u];v++){
+      printf("%d",c->comp[u][v]);
+      if((c->n>9)&&(v<c->tcomp[u]-1)) printf(",");
+    }
+    printf("]\t%s%d",(v<5)?"\t":"",u);
+    if(u>c->path[u]) printf("%c \t:",T3[1]); else{
+      printf("%c",T3[0]);
+      if(u>c->paire[u]) printf("%c\t:",T3[1]); else{
+        printf("%c%c\t:",T3[0],T3[2]);
+      }
+    }
+    for(i=0,d=min(c->G->d[u],FORMAT.width);i<d;++i){
+      v=c->G->L[u][i];
+      t=(v>>PS1_LCONF);
+      printf(" %d%c",v&PS1_CONFMASK,T1[t]);
+    }
+    if(c->G->d[u]>FORMAT.width) printf("...");
+    printf("\n");
+  }
+  printf("#nodes in conflict graph: %d\n",c->G->n);
+  printf("#heavy indep. components: %d\n",c->nbzi);
+  printf("#unspecified values: %d\n",c->nbi);
+  if(c->outmem){
+    printf("!!! Out of Memory !!!\n");
+    if(c->ncmax>=PS1_NCMAX)
+      printf("#nodes in conflict graph exceeded (%d)\n",PS1_CONFMAX);
+    else
+      printf("#maximal components exceeded (%d)\n",PS1_NCMAX);
+  }
 }

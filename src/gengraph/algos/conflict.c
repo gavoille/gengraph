@@ -1,107 +1,57 @@
 #include "path.h"
-#include "../util/sets.h"
 #include "algos.h"
 #include "exploration.h"
-#include <gengraph-formats/format.h>
 
 
-#define LCONF 9  // nb de bits pour coder un sommet dans le graphe des conflits
-#define CONFMAX (1<<LCONF) // = 2^LCONF = nb max de sommets du graphe des conflits
-#define CONFMASK (CONFMAX-1) // = CONFMAX-1 = mask pour un sommet
-#define CONFC 2 // constante pour modifier le code des noeuds à 0. Il faut CONFC>1
-#define NCMAX 512 // taille maximum de la liste de composantes maximales. NCMAX<CONFMAX
-
-/* ensemble de variables pour gérer le graphe des conflits */
-typedef struct {
-  int n;   // nb de sommets du graphe d'origine, sert pour la règle 5
-  int nbi; // nb de nœuds avec code=-1 (indéterminée)
-  int nbzi;// nb de nœuds de code 0 indépendants
-  int outmem; // 1 ssi il y a eut un dépassement de CONFMAX ou NCMAX
-  int paire[CONFMAX]; // 1er nœud de la paire xy
-  int path[CONFMAX];  // 1er nœud du chemin P, ne sert que pour PrintConflict()
-  int code[CONFMAX];  // code du nœud i. Valeurs possibles: -1,0,1
-  int nbc[CONFMAX];   // nb de nœuds de la paire i dont le code est <1
-  int *comp[CONFMAX];  // liste des nœuds de la composante de i
-  int *cmax[NCMAX+1]; // liste des composantes maximales
-  int tmax[NCMAX+1]; // taille des composantes maximales
-  int ncmax; // taille de la liste cmax
-  int nodemax; // noeud correspondant à la composante maximale de la liste cmax
-  int valmax; // valeur (VRAI/FAUX) des composantes maximales
-  int tcomp[CONFMAX]; // taille de comp[i]
-  int x[CONFMAX],y[CONFMAX]; // paire du noeud i, ne sert que pour PrintConflict()
-  graph* G; // graphe des conflits
-  /* Attention! les noeuds des listes d'adjacence de G peuvent être >
-     CONFMAX et donc aussi > G->n. On s'en sert pour coder un type
-     d'arête. Donc si u est un noeud de G et v=G->L[u][i], alors le
-     i-ème voisin de u est (v&CONFMASK) et le type de l'arête uv est
-     (v>>LCONF). */
-} conflict;
-
-
-void PrintConflict(conflict const* c)
+static int SetCmp(int *T1, int *T2, int n1, int n2)
 /*
-  Affiche le graphe des conflits, et rien si c->G->n=0.
+  Compare deux tableaux d'entiers T1 et T2 de taille n1 et n2 triés
+  par ordre croissant. Les tableaux peuvent être de taille nulle. La
+  valeur renvoyée est un entier interprété en binaire comme suit:
+
+  bit-0: 1 ssi T1 intersecte T2 (possède au moins 1 élément commun)
+  bit-1: 1 ssi T1 égale T2
+  bit-2: 1 ssi T1 est strictement inclus dans T2
+  bit-3: 1 ssi T2 est strictement inclus dans T1
+
+  Les valeurs possibles sont donc: 0,1,2,3,4,5,8,9 (=[0,9]\{6,7})
+  La complexité est O(n1+n2).
 */
 {
-  if(c->G->n==0) return;
+  if(n1==0) return (n2==0)? 2:4;
+  if(n2==0) return 8;
+  // ici T1 et T2 contiennent au moins 1 élément
 
-  int u,v,i,t,d;
-  cstring const T1="|=><", T2="-01*", T3="_/.";
+  if((T1[n1-1]<T2[0])||(T2[n2-1]<T1[0])) return 0; // cas trivial de disjonction
 
-  // UTF-8:
-  // cstring const T3="━┛o";
-  // \xe2\x94\x80: ─
-  // \xe2\x94\x81: ━
-  // \xe2\x94\x98: ┘
-  // \xe2\x94\x99: ┙
-  // \xe2\x94\x9a: ┚
-  // \xe2\x94\x9b: ┛
+  int i1,i2,r;
+  i1=i2=0;
+  r=14; // tous les bits à 1 sauf b0
 
-  printf("code (x,y) [comp] node-path-paire: node[type]\n");
-  for(u=0;u<c->G->n;u++){
-    t=c->code[u];
-    if(c->nbzi>0){ // si on a des zéros indépendants
-      if(t==0) t=2; // c'est un zéro indépendant
-      else if(t==CONFC) t=0; // c'est un zéro marqué -> remet sa valeur d'origine
+  while((i1<n1)&&(i2<n2)){
+    if(T1[i1]==T2[i2]){
+      i1++; i2++; // T1 et T2 ont un élément en commun
+      r |= 1; continue; // met b0
     }
-    printf(" %c ",T2[t+1]);
-    if(c->paire[u]==u)
-      printf("(%d,%d) [",c->x[u],c->y[u]);
-    else printf("\t [");
-    for(v=0;v<c->tcomp[u];v++){
-      printf("%d",c->comp[u][v]);
-      if((c->n>9)&&(v<c->tcomp[u]-1)) printf(",");
+    r &= 13; // annule b1 (15-2) car T1<>T2
+    if(T1[i1]<T2[i2]){
+      i1++; // T1 contient des éléments qui ne sont pas dans T2
+      r &= 11; // annule b2 (15-4) car T1 ne peux pas contenir T1
+    }else{
+      i2++; // T2 contient des éléments qui ne sont pas dans T1
+      r &= 7; // annule b3 (15-8) car T2 ne peux pas contenir T1
     }
-    printf("]\t%s%d",(v<5)?"\t":"",u);
-    if(u>c->path[u]) printf("%c \t:",T3[1]); else{
-      printf("%c",T3[0]);
-      if(u>c->paire[u]) printf("%c\t:",T3[1]); else{
-        printf("%c%c\t:",T3[0],T3[2]);
-      }
-    }
-    for(i=0,d=min(c->G->d[u],FORMAT.width);i<d;++i){
-      v=c->G->L[u][i];
-      t=(v>>LCONF);
-      printf(" %d%c",v&CONFMASK,T1[t]);
-    }
-    if(c->G->d[u]>FORMAT.width) printf("...");
-    printf("\n");
   }
-  printf("#nodes in conflict graph: %d\n",c->G->n);
-  printf("#heavy indep. components: %d\n",c->nbzi);
-  printf("#unspecified values: %d\n",c->nbi);
-  if(c->outmem){
-    printf("!!! Out of Memory !!!\n");
-    if(c->ncmax>=NCMAX)
-      printf("#nodes in conflict graph exceeded (%d)\n",CONFMAX);
-    else
-      printf("#maximal components exceeded (%d)\n",NCMAX);
-  }
-  return;
+
+  if(i1<n1) r &= 9; // annule b2 et b1 (15-4-2)
+  if(i2<n2) r &= 5; // annule b3 et b1 (15-8-2)
+  if(r&2)   r &= 3; // annule b3 et b2 (15-8-4)
+
+  return r;
 }
 
 
-void ps1_delxy(conflict const* c, int w)
+static void ps1_delxy(conflict const* c, int w)
 /*
   Supprime du graphe des conflits c la dernière paire créee, et met
   ainsi à jour c. Ici w est l'indice du premier noeud de la dernière
@@ -116,11 +66,11 @@ void ps1_delxy(conflict const* c, int w)
 
   for(u=w;u<c->G->n;u++){
     for(i=0;i<c->G->d[u];++i){ // pour tous les arcs v->u
-      v=c->G->L[u][i]&CONFMASK; // v est le i-ème voisin de u
+      v=c->G->L[u][i]&PS1_CONFMASK; // v est le i-ème voisin de u
       if(v<w) // seulement pour les noeuds v avant w
         for(j=0;j<c->G->d[v];j++)
           // on cherche et supprime u de la liste de v
-          if((c->G->L[v][j]&CONFMASK)==u)
+          if((c->G->L[v][j]&PS1_CONFMASK)==u)
             c->G->L[v][j]=c->G->L[v][--(c->G->d[v])]; // supprime u
     }
     free(c->G->L[u]); // supprime la liste de u
@@ -128,11 +78,10 @@ void ps1_delxy(conflict const* c, int w)
   }
 
   c->G->n=w; // met à jour le nombre de noeuds du graphe des conflits
-  return;
 }
 
 
-int ps1_addmax(int* C, int t, conflict* c)
+static bool ps1_addmax(int* C, int t, conflict* c)
 /*
   Ajoute une composante C (de taille t) à la liste des composantes
   maximales déjà rencontrées, et maintient cette propriété. Il faut
@@ -142,7 +91,7 @@ int ps1_addmax(int* C, int t, conflict* c)
 
   Algorithme:
     1. Pour toute composante X de L (=la liste):
-       1.1. Si C est inclue ou égale à X alors FIN
+       1.1. Si C est inclus ou égal à X alors FIN
        1.2. Si C contient X alors supprimer X de L
     2. Ajouter C à L
 
@@ -157,7 +106,7 @@ int ps1_addmax(int* C, int t, conflict* c)
   parallèles ... et alors [À FINIR] (TODO) ? Bon, bah en fait c'est
   possible. Q1 peut se réduire à une arête xy et Q2 à xzy (un sommet
   de plus). Et avec Q1 c'est vrai, mais avec Q2 cela devient faux. On
-  a des contre-exemple avec des sommets (z) de degré deux.
+  a des contre-exemples avec des sommets (z) de degré deux.
 */
 {
   int **L=c->cmax,n=c->ncmax; // L=liste et n=|L|
@@ -167,7 +116,7 @@ int ps1_addmax(int* C, int t, conflict* c)
   // on passe en revue chaque composante la liste L
   for(i=0;i<n;++i){
     r=SetCmp(C,L[i],t,T[i]); // compare C et L[i]
-    if(r&6) return 0; // C est strictement contenu (&4) ou égal (&2) à L[i]
+    if(r&6) return false; // C est strictement contenu (&4) ou égal (&2) à L[i]
     if((r&8)&&(n>0)){ // L[i] est contenu (strictement) dans C et L non vide
       free(L[i]); // libère ce tableau de sommets précédemment alloué par un ps1_addmax()
       // si L[i] dernier élément de L (i=n-1), alors il n'y a plus rien à faire
@@ -184,27 +133,27 @@ int ps1_addmax(int* C, int t, conflict* c)
   ALLOCZ(L[n],t,C[_i]); // alloue et copie C dans L[i]
   T[n]=t; // taille de C
   c->ncmax=n+1; // nouvelle taille de L
-  return 1; // on a ajouté C à L
+  return true; // on a ajouté C à L
 }
 
 
-int ps1_push(int x, int v, conflict* c)
+static bool ps1_push(int x, int v, conflict* c)
 /*
   Affecte la valeur v (=0 ou 1) dans le noeud x et propage, en
   appliquant les règles décrites ci-après, à tous ses voisins et
-  récursivement à tout le graphe. Renvoie 1 si une contradiction
+  récursivement à tout le graphe. Renvoie vrai si une contradiction
   apparaît, ou bien si tous les noeuds de la paire de x ont pour code
-  1. Sinon, on renvoie 0 (terminaison standard).
+  1. Sinon, on renvoie faux (terminaison standard).
 
-  Attention! Il faut appliquer cette fonction que si la paire de x est
+  Attention ! Il faut appliquer cette fonction que si la paire de x est
   complète. Donc il ne faut pas l'appliquer si on vient de créer le
   noeud x, car on n'est pas sûr de ne pas faire un "Out of Memory" un
   peu plus tard sur la même paire.
 
-  Effet de bord: met à jour plusieurs champs de la variable c, mais ne
+  Effet de bord : met à jour plusieurs champs de la variable c, mais ne
   modifie pas le graphe c->G.
 
-  Règles pour l'arc x->y:
+  Règles pour l'arc x->y :
 
   x=noeud x
   y=noeud y
@@ -212,14 +161,14 @@ int ps1_push(int x, int v, conflict* c)
   t=type de l'arête: 0=(Tx|Ty), 1=(|Tx|=|Ty|), 2=(Tx<Ty), 3=(Tx>Ty)
   c=graphe des conflits
 
-  (Attention! "Tx|Ty" signifie que les composantes Tx et Ty sont
+  (Attention ! "Tx|Ty" signifie que les composantes Tx et Ty sont
   disjointes.)
 
-  règle 1: si Tx|Ty (disjoint) et v=0, alors écrire 1 dans y
-  règle 2: si Tx=Ty, alors écrire v dans y
-  règle 3: si Tx<Ty et v=0, alors écrire 0 dans y
-  règle 4: si Tx>Ty et v=1, alors écrire 1 dans y
-  règle 5: si Tx|Ty, v=1 et |Tx|+|Ty|=n, alors écrire 0 dans y
+  règle 1 : si Tx|Ty (disjoint) et v=0, alors écrire 1 dans y
+  règle 2 : si Tx=Ty, alors écrire v dans y
+  règle 3 : si Tx<Ty et v=0, alors écrire 0 dans y
+  règle 4 : si Tx>Ty et v=1, alors écrire 1 dans y
+  règle 5 : si Tx|Ty, v=1 et |Tx|+|Ty|=n, alors écrire 0 dans y
 
   On applique également la "règle du dernier -1", à savoir si la paire
   de x, après avoir écrit v, possède exactement 1 seul noeud de valeur
@@ -233,29 +182,29 @@ int ps1_push(int x, int v, conflict* c)
 {
   int i,d,y,t;
 
-  if(c->code[x]==v) return 0; // rien à faire
-  if(c->code[x]==1-v) return 1; // contradiction
+  if(c->code[x]==v) return false; // rien à faire
+  if(c->code[x]==1-v) return true; // contradiction
   // ici on a code[x]==-1
   c->code[x]=v; // écrit la valeur v
   c->nbi--; // et une valeur indéterminée en moins !
   t=(c->nbc[c->paire[x]] -= v); // diminue seulement si on a écrit 1
-  if(t==0) return 1; // la paire de x est bonne, elle contient que des 1 !
+  if(t==0) return true; // la paire de x est bonne, elle contient que des 1 !
 
   // applique les règles 1-5 à tous les arcs sortant de x
   for(i=0,d=c->G->d[x];i<d;++i){ // pour tous les voisins de x
     y=c->G->L[x][i]; // y=i-ème voisin de x
-    t=(y>>LCONF); // t=type de l'arc x->y: 0,1,2,3
-    y &= CONFMASK; // y=numéro du noeud voisin de x
+    t=(y>>PS1_LCONF); // t=type de l'arc x->y: 0,1,2,3
+    y &= PS1_CONFMASK; // y=numéro du noeud voisin de x
 
     // applique les règles
     switch(t){
     case 0:
-      if((v==0)&&(ps1_push(y,1,c))) return 1; // règle 1
-      if((v==1)&&(c->tcomp[x]+c->tcomp[y]==c->n)&&(ps1_push(y,0,c))) return 1; // règle 5
+      if((v==0)&&(ps1_push(y,1,c))) return true; // règle 1
+      if((v==1)&&(c->tcomp[x]+c->tcomp[y]==c->n)&&(ps1_push(y,0,c))) return true; // règle 5
       break;
-    case 1: if(ps1_push(y,v,c)) return 1; break; // règle 2
-    case 2: if((v==0)&&(ps1_push(y,0,c))) return 1; break; // règle 3
-    case 3: if((v==1)&&(ps1_push(y,1,c))) return 1; break; // règle 4
+    case 1: if(ps1_push(y,v,c)) return true; break; // règle 2
+    case 2: if((v==0)&&(ps1_push(y,0,c))) return true; break; // règle 3
+    case 3: if((v==1)&&(ps1_push(y,1,c))) return true; break; // règle 4
     }
   }
 
@@ -268,11 +217,11 @@ int ps1_push(int x, int v, conflict* c)
     return ps1_push(x,0,c); // écrit 0 dans le noeud x
   }
 
-  return 0;
+  return false;
 }
 
 
-int PS1(graph* G, path* P, ps1_options options)
+bool PS1(graph* G, path* P, ps1_options options)
 /*
   P est un chemin d'un graphe G, et G\P est formé d'une seule
   composante connexe. Il faut G et P <> NULL (initialisés avec
@@ -536,7 +485,7 @@ int PS1(graph* G, path* P, ps1_options options)
         ++recLevel_debug;
         lineNum_debug=0;
         int u,v;
-        if(options.printConflict) recLevel_debug=lineNum_debug=0;
+        if(!options.nestedCall) recLevel_debug=lineNum_debug=0;
         printf("\n");
         PRINTS();printf("version=%d G=%p n=%d ",options.version,G,G->n);PRINTT(P->P,P->n);
         PRINTS();printf("G=");
@@ -559,7 +508,7 @@ int PS1(graph* G, path* P, ps1_options options)
   if(n-(P->n)<3){
     DEBUG(PRINTS();printf("-> n-|P|<3, moins de 3 sommets hors P\n"););
     DEBUG(recLevel_debug--;);
-    return 1;
+    return true;
   }
   /* Par hypothèse P est léger, donc la composante hors de P est
      lourde. Il suffit de prendre un chemin entre ces au plus deux
@@ -572,7 +521,7 @@ int PS1(graph* G, path* P, ps1_options options)
   if((!P->n)&&(n<6)&&(CountEdges(G)<10)){
     DEBUG(PRINTS();printf("-> |P|=0 et n<6 et pas K₅\n"););
     DEBUG(recLevel_debug--;);
-    return 1;
+    return true;
   }
 
   /* ici on a au moins 3 sommets de G qui sont hors de P, et P est non
@@ -582,7 +531,7 @@ int PS1(graph* G, path* P, ps1_options options)
   if(CountEdges(G)==((n*(n-1))>>1)){
     DEBUG(PRINTS();printf("-> clique avec > 2 sommets hors P\n"););
     DEBUG(recLevel_debug--;);
-    return 0;
+    return false;
   }
   /* Ici G est clique avec n>4 et n-|P|>2. Dans le cas où tous les
      poids sont à 1 (sommets et arêtes) alors, il n'existe aucun
@@ -593,7 +542,7 @@ int PS1(graph* G, path* P, ps1_options options)
   if(CountEdges(G)<=n){
     DEBUG(PRINTS();printf("-> m<=n\n"););
     DEBUG(recLevel_debug--;);
-    return 1;
+    return true;
   }
   /* Dans ce cas, il s'agit d'un arbre avec un cycle. Soit C la
      composante lourde de G\P, et x une des extrémités de P. La
@@ -618,15 +567,16 @@ int PS1(graph* G, path* P, ps1_options options)
   NALLOC(int,M,n); // pour la compatiblité des chemins P et Q
 
   conflict c; // ensembles de variables pour gérér le graphe des conflits
-  int npaire,npath,goodxy;
+  int npaire,npath;
+  bool goodxy;
   // npaire = 1er noeud dans le graphe des conflits de la paire courante
   // npath = 1er noeud dans GC du chemin courant pour la paire courante
-  // goodxy = 1 ssi la paire xy est bonne, ie. tous les chemins et comp. sont ok
+  // goodxy = vrai ssi la paire xy est bonne, ie. tous les chemins et comp. sont ok
 
   if(options.version>0){
     c.n=n; // nombre de sommets du graphe G
-    c.G=new_graph(CONFMAX); // graphe des conflits, alloue G->d et G->L
-    c.G->n=c.nbi=c.nbzi=c.ncmax=c.outmem=0; // c.G->n=nb de noeuds déjà crées
+    c.G=new_graph(PS1_CONFMAX); // graphe des conflits, alloue G->d et G->L
+    c.G->n=c.nbi=c.nbzi=c.ncmax=c.outmem=0; // c.G->n=nb de noeuds déjà créés
   }
 
   // pour toutes les paires de sommets x,y de G avec y pas dans P
@@ -643,7 +593,7 @@ int PS1(graph* G, path* P, ps1_options options)
       */
 
       (G->int1)++; // +1 pour chaque paire testée
-      goodxy=1; // par défaut on suppose la paire xy comme bonne
+      goodxy=true; // par défaut on suppose la paire xy comme bonne
 
       // calcule le 1er chemin entre x et y
       Q->P[0]=x; Q->P[1]=y; // initialise les extrémités du chemin Q
@@ -673,7 +623,7 @@ int PS1(graph* G, path* P, ps1_options options)
             if(P->V[G->L[u][v]]>=0) continue; // si v est dans P
             if(Q->V[G->L[u][v]]>=0) continue; // si v est dans Q
             DEBUG(PRINTS();printf("-> chemin Q non parallèle à P\n"););
-            goodxy=0; // cette paire n'est pas bonne
+            goodxy=false; // cette paire n'est pas bonne
             goto nextxy; // aller à la prochaine paire
           }
         }
@@ -731,7 +681,7 @@ int PS1(graph* G, path* P, ps1_options options)
              - si version=3: comme version=1 mais avec l'écriture
                de valeurs dans le graphe des conflits -> 1
           */
-          u=PS1(C,R,(ps1_options){options.version%2});
+          u=PS1(C,R,(ps1_options){options.version%2,.nestedCall=true});
 
           DEBUG(PRINTS();printf("PS1(CuQ,Q)=%d\n",u););
           DEBUG(if(c.outmem){PRINTS();printf("PROBLEME MEMOIRE !\n");});
@@ -761,71 +711,71 @@ int PS1(graph* G, path* P, ps1_options options)
             exactement une seule composante, alors c->nodemax sera
             forcément le noeud de la dernière composante ajoutée et
             c->valmax sa valeur (VRAIE/FAUSSE). */
-            if(c.ncmax>=NCMAX){ // dépassement du nb de composantes maximales
+            if(c.ncmax>=PS1_NCMAX){ // dépassement du nb de composantes maximales
               c.outmem=1; // Ouf of Memory
               /* la paire xy n'est pas complète. On l'enlève, sinon
                  l'analyse des conflits pourrait ne va pas être correcte */
               ps1_delxy(&c,npaire); // supprime la dernière paire créee
-              goodxy=0; // cette paire n'est pas bonne
+              goodxy=false; // cette paire n'est pas bonne
               goto nextxy; // change de paire
             }
           }
           // ici outmem=0
 
-        if(u) goto nextC; // si u=VRAI, on a finit le traitement de la composante
-        goodxy=0; // une composante n'est pas bonne pour la paire xy
-        if(options.version==0) goto nextxy; // si pas graphe de conflits, alors changer de paire
+          if(u) goto nextC; // si u=VRAI, on a fini le traitement de la composante
+          goodxy=false; // une composante n'est pas bonne pour la paire xy
+          if(options.version==0) goto nextxy; // si pas graphe de conflits, alors changer de paire
 
-        // ici u=FAUX et version>0
-        // on va donc essayer d'ajouter le noeud w au graphe des conflits
-        // ici pas de problème de mémoire, donc on ajoute le noeud w
+          // ici u=FAUX et version>0
+          // on va donc essayer d'ajouter le noeud w au graphe des conflits
+          // ici pas de problème de mémoire, donc on ajoute le noeud w
 
-        (c.G->n)++; // un noeud de plus
-        if(c.G->n==CONFMAX){ // Out of Memory
-          c.outmem=1;
-          ps1_delxy(&c,npaire); // supprime la dernière paire créee, qui n'est pas bonne
-          goto nextxy; // ici goodxy=0
-        }
-        // ici v=|T|, d=|Q|, w=nouveau noeud à créer
-
-        /* Attention! ne pas utiliser ps1_push(w,...) juste après la
-           création de w, car on est pas certain que la paire de w
-           sera complète ... On ne peut faire ps1_push(w,...)
-           seulement après le while(NextPath...). Idem pour
-           l'application de la règle du max ! */
-
-        // initialise le nouveau noeud w
-
-        DEBUG(PRINTS();printf("Ajout du nœud %d dans le graphe des conflits\n",w););
-
-        c.x[w]=x; c.y[w]=y; // mémorise la paire x,y (pour l'affichage)
-        c.path[w]=npath; c.paire[w]=npaire; // w rattaché à npath et à npaire
-        c.code[w]=-1; c.nbi++; // un noeud de plus à valeur = -1
-        (c.nbc[npaire])++; // un noeud de plus à valeur < 1 pour cette paire
-        c.G->d[w]=0; // initialise le degré de w
-        ALLOC(c.G->L[w],CONFMAX); // crée la liste des voisins de w
-        ALLOCZ(c.comp[w],v-d,T[d+(_i)]); // crée & copie la composante de w
-        c.tcomp[w]=v-d; // taille de la composante de w
-
-        // y a-t-il des arcs vers les noeuds précédant w ?
-        // calcule les arêtes sortantes de w et de leurs types
-
-        for(u=0;u<w;u++){ // pour chaque noeud < w, v=type de l'arc
-          if(u>=npath) v=0; // test rapide: si u>=napth, alors clique
-          else{ // sinon calcule l'intersection des composantes
-            v=SetCmp(c.comp[u],c.comp[w],c.tcomp[u],c.tcomp[w]);
-            // ici les valeurs possibles pour SetCmp: 0,1,3,5,9 car T1 et T2 != {}
-            if(v==1) v=-2; // si v=1, T1 intersecte T2, et donc pas d'arête u-w
-            // avant: v: 0=disjoint, 3=égalité, 5=T1 sub T2, 9=T2 sub T1
-            v >>= 1; v -= (v==4); // rem: si avant v=-2, alors après v=-1
-            // après: v: 0=disjoint, 1=égalité, 2=T1 sub T2, 3=T2 sub T1
-          } // si v<0, alors pas d'arête
-          if(v>=0){ // ajoute les arcs u->w et w->u
-            AddArc(c.G,u,(v<<LCONF)|w); // u->w
-            if(v>1) v ^= 1; // si v=2, alors v->3, et si v=3, alors v->2
-            AddArc(c.G,w,(v<<LCONF)|u); // w->u (asymétrie pour v=2,3)
+          if(c.G->n+1==PS1_CONFMAX){ // Out of Memory
+            c.outmem=1;
+            ps1_delxy(&c,npaire); // supprime la dernière paire créée, qui n'est pas bonne
+            goto nextxy; // ici goodxy=false
           }
-        } // fin du for(u=...)
+          (c.G->n)++; // un noeud de plus
+          // ici v=|T|, d=|Q|, w=nouveau noeud à créer
+
+          /* Attention! ne pas utiliser ps1_push(w,...) juste après la
+            création de w, car on est pas certain que la paire de w
+            sera complète ... On ne peut faire ps1_push(w,...)
+            seulement après le while(NextPath...). Idem pour
+            l'application de la règle du max ! */
+
+          // initialise le nouveau noeud w
+
+          DEBUG(PRINTS();printf("Ajout du nœud %d dans le graphe des conflits\n",w););
+
+          c.x[w]=x; c.y[w]=y; // mémorise la paire x,y (pour l'affichage)
+          c.path[w]=npath; c.paire[w]=npaire; // w rattaché à npath et à npaire
+          c.code[w]=-1; c.nbi++; // un noeud de plus à valeur = -1
+          (c.nbc[npaire])++; // un noeud de plus à valeur < 1 pour cette paire
+          c.G->d[w]=0; // initialise le degré de w
+          ALLOC(c.G->L[w],PS1_CONFMAX); // crée la liste des voisins de w
+          ALLOCZ(c.comp[w],v-d,T[d+(_i)]); // crée & copie la composante de w
+          c.tcomp[w]=v-d; // taille de la composante de w
+
+          // y a-t-il des arcs vers les noeuds précédant w ?
+          // calcule les arêtes sortantes de w et de leurs types
+
+          for(u=0;u<w;u++){ // pour chaque noeud < w, v=type de l'arc
+            if(u>=npath) v=0; // test rapide: si u>=napth, alors clique
+            else{ // sinon calcule l'intersection des composantes
+              v=SetCmp(c.comp[u],c.comp[w],c.tcomp[u],c.tcomp[w]);
+              // ici les valeurs possibles pour SetCmp: 0,1,3,5,9 car T1 et T2 != {}
+              if(v==1) v=-2; // si v=1, T1 intersecte T2, et donc pas d'arête u-w
+              // avant: v: 0=disjoint, 3=égalité, 5=T1 sub T2, 9=T2 sub T1
+              v >>= 1; v -= (v==4); // rem: si avant v=-2, alors après v=-1
+              // après: v: 0=disjoint, 1=égalité, 2=T1 sub T2, 3=T2 sub T1
+            } // si v<0, alors pas d'arête
+            if(v>=0){ // ajoute les arcs u->w et w->u
+              AddArc(c.G,u,(v<<PS1_LCONF)|w); // u->w
+              if(v>1) v ^= 1; // si v=2, alors v->3, et si v=3, alors v->2
+              AddArc(c.G,w,(v<<PS1_LCONF)|u); // w->u (asymétrie pour v=2,3)
+            }
+          } // fin du for(u=...)
 
         nextC:; // prochaine composante (next i)
         } // fin du for(i=0...)
@@ -833,14 +783,14 @@ int PS1(graph* G, path* P, ps1_options options)
       nextQ:; // prochain chemin Q
       }while(NextPath(G,Q,0));
 
-      /* si ici goodxy=1, c'est que pour la paire xy, tous les chemins
+      /* si ici goodxy=true, c'est que pour la paire xy, tous les chemins
          entre xy sont parallèles à P et qu'on a jamais vue de
          composante à FAUX. Dans ce cas on a trouvé une bonne paire et
          on a fini. */
 
       if(goodxy) goto fin_ps1; // termine l'algo.
       if(options.version==0) goto nextxy; // si pas graphe des conflits
-      // ici version>0 et goodxy=0
+      // ici version>0 et goodxy=false
 
       /* Ici on a examiné tous les chemins Q pour la paire xy et on
       crée au moins un noeud dans le graphe des conflits. Ici tous les
@@ -880,7 +830,7 @@ int PS1(graph* G, path* P, ps1_options options)
           goto nextxy;
         }
         // applique la règle du max: on écrit 0 dans la composante maximale
-        if(ps1_push(c.nodemax,0,&c)){ goodxy=1; goto fin_ps1; } // fin si contradiction
+        if(ps1_push(c.nodemax,0,&c)){ goodxy=true; goto fin_ps1; } // fin si contradiction
       }
 
       // règle d'influence des voisins + règle du dernier -1
@@ -892,12 +842,12 @@ int PS1(graph* G, path* P, ps1_options options)
         else // code=-1
           if(c.nbc[c.paire[v]]==1){ // règle du dernier -1
             // tous les sommets sont à 1, sauf u qui est ici a -1
-            if(ps1_push(u,0,&c)){ goodxy=1; goto fin_ps1; } // fin si contradiction
+            if(ps1_push(u,0,&c)){ goodxy=true; goto fin_ps1; } // fin si contradiction
             else break; // on peut sortir du for(u...), on a tout testé
           }
 
         for(i=0,d=c.G->d[u];i<d;++i){ // scan tous les voisins v de u
-          v=c.G->L[u][i]&CONFMASK; // v=i-ème voisin de u
+          v=c.G->L[u][i]&PS1_CONFMASK; // v=i-ème voisin de u
           w=c.code[v]; if(w<0) continue; // on ne déduit rien
           /* efface le code de v pour pouvoir le réécrire avec
              ps1_push().  Il faut prendre des précaution pour que c
@@ -907,7 +857,7 @@ int PS1(graph* G, path* P, ps1_options options)
           c.nbi++; // met à jour le nombre d'indéterminées
           c.nbc[c.paire[v]] += w; // augmente s'il y avait 1
           // réécrit le code pour v
-          if(ps1_push(v,w,&c)){ goodxy=1; goto fin_ps1; } // fin si contradiction
+          if(ps1_push(v,w,&c)){ goodxy=true; goto fin_ps1; } // fin si contradiction
           /* NB: la propagation de cette écriture va tester l'arc
              v->u et donc modifier éventuellement le code de u */
         }
@@ -917,7 +867,7 @@ int PS1(graph* G, path* P, ps1_options options)
     } // fin du for(x,y=...)
 
   // Ici on a testé toutes paires xy et aucune n'est bonne
-  // NB: goodxy=0
+  // NB: goodxy=false
 
   if((options.version>0)&&(!c.outmem)){
 
@@ -943,7 +893,7 @@ int PS1(graph* G, path* P, ps1_options options)
         v=options.xData[1];
         options.xData+=2;
         options.xDataLen-=2;
-        if(ps1_push(u,v,&c)){ goodxy=1; goto fin_ps1; } // fin si contradiction
+        if(ps1_push(u,v,&c)){ goodxy=true; goto fin_ps1; } // fin si contradiction
       goto loop_ps1;
       }
     }
@@ -963,32 +913,23 @@ int PS1(graph* G, path* P, ps1_options options)
     for(u=0;u<c.G->n;u++){ // pour chaque noeud du graphe des conflits
       if(c.code[u]) continue; // saute le noeud si pas 0
       for(i=0,d=c.G->d[u];i<d;++i){ // scan tous les voisins u (qui est forcément à 0)
-        v=c.G->L[u][i]; w=c.code[v&CONFMASK];
-        if(!((w==0)||(w==CONFC))) continue; // on ne regarde que les voisins de code=0
-        if((v>>LCONF)==3) break; // ici i<d
+        v=c.G->L[u][i]; w=c.code[v&PS1_CONFMASK];
+        if(!((w==0)||(w==PS1_CONFC))) continue; // on ne regarde que les voisins de code=0
+        if((v>>PS1_LCONF)==3) break; // ici i<d
       }
       if(i==d){ // on a trouvé un noeud u de code 0 et sans aucun arc u->v avec v<u
         c.nbzi++; // un de plus
         for(i=0,d=c.G->d[u];i<d;++i){ // modifie le code de tous les voisins à 0 de u
-          v=c.G->L[u][i]&CONFMASK; // v=voisin de u
-          if(c.code[v]==0) c.code[v]=CONFC; // on ne modifie pas deux fois un voisin
+          v=c.G->L[u][i]&PS1_CONFMASK; // v=voisin de u
+          if(c.code[v]==0) c.code[v]=PS1_CONFC; // on ne modifie pas deux fois un voisin
         }
-      }else c.code[u]=CONFC; // u n'est pas bon, on ne laisse pas la valeur 0
+      }else c.code[u]=PS1_CONFC; // u n'est pas bon, on ne laisse pas la valeur 0
     }
 
   }
   // ici on a fini le traitement du graphe des conflits
 
- fin_ps1: // termine l'algo avec goodxy=0 ou 1
-
-  if(options.version>0){ // affichage et libération du graphe des conflits
-    if((!goodxy)&&(options.printConflict)) PrintConflict(&c); // affiche le 1er niveau de récurrence
-    // efface la liste des composantes maximales
-    for(u=0;u<c.ncmax;u++) free(c.cmax[u]);
-    // efface le graphe des conflits
-    for(u=0;u<c.G->n;u++) free(c.comp[u]);
-    free_graph(c.G); // c.G->L après c.G->n n'ont pas été alloués ou sont déjà libérés
-  }
+ fin_ps1: // termine l'algo avec goodxy=false ou true
 
   // efface les tableaux alloués
   free_path(Q);
@@ -997,6 +938,22 @@ int PS1(graph* G, path* P, ps1_options options)
   free(T);
   free(M);
 
+  if(options.version>0){ // affichage et libération du graphe des conflits
+    if(options.cfl!=NULL) *options.cfl=c;
+    else free_conflict(&c);
+  }
+
   DEBUG(recLevel_debug--;);
   return goodxy;
+}
+
+
+void free_conflict(conflict const* c)
+{
+  int u;
+  // efface la liste des composantes maximales
+  for(u=0;u<c->ncmax;u++) free(c->cmax[u]);
+  // efface le graphe des conflits
+  for(u=0;u<c->G->n;u++) free(c->comp[u]);
+  free_graph(c->G); // c.G->L après c.G->n n'ont pas été alloués ou sont déjà libérés
 }

@@ -57,4 +57,9 @@ int *FreqMinMax(int *k2, int const T[], int n, cstring str);
 void PrintDistribution(int const Z[], int n, int r, cstring message);
 
 
+typedef struct conflict conflict;
+
+void PrintConflict(conflict const* c);
+
+
 #endif

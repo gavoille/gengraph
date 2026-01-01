@@ -94,7 +94,7 @@ Ce dépôt abrite en fait 4 sous-projets :
 
 Actuellement, Clih est indépendant, mais les 3 autres sous-projets
 dépendent de tous les autres. Il reste du travail à faire pour diviser
-GenGraph Lib en plus de sous-projets (GenGraph Main, GenGraph Graphs et
+GenGraph Lib en plus de sous-projets (GenGraph Core, GenGraph Graphs et
 GenGraph Algos), obtenir un bon graphe de dépendances et offrir une API
 plus décente.
 

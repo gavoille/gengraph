@@ -89,7 +89,7 @@ This repository actually holds 4 subprojects:
 
 Currently, Clih is independent, but the 3 other subprojects are
 dependent on all others. More work has to be done to divide GenGraph Lib
-into more subprojects (GenGraph Main, GenGraph Graphs and GenGraph
+into more subprojects (GenGraph Core, GenGraph Graphs and GenGraph
 Algos), get a nice dependencies graph and offer a more decent API.
 
 ## Contributing

@@ -203,14 +203,19 @@ void Check(query* Q)
   case CHECK_PS1b:
   case CHECK_PS1c:
   case CHECK_PS1x:{
-    ps1_options options={CHECK.mode-CHECK_PS1, .printConflict=true};
+    conflict c;
+    ps1_options options={CHECK.mode-CHECK_PS1,.cfl=&c};
     if(CHECK.mode==CHECK_PS1x){
       options.xDataLen=CHECK.param.i[0];
       options.xData=CHECK.param.i+1;
     }
     path *P=new_path(Q->G,NULL,Q->G->n);
-    int v=PS1(Q->G,P,options);
+    bool v=PS1(Q->G,P,options);
     free_path(P);
+    if(CHECK.mode!=CHECK_PS1){
+      if(!v) PrintConflict(&c);
+      free_conflict(&c);
+    }
     printf("#tests: %d\nPS1: %s\n",Q->G->int1,v?"yes (PS1 for sure)":"no (probably not PS1)");
   }break;
 
