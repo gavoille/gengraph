@@ -142,7 +142,7 @@ int op_del_v(query * Q)
     Q->data = vAssoc;
   }
 
-  return VertexAssocAux(Q);
+  return opaux_vassoc(Q);
 }
 
 
@@ -164,7 +164,7 @@ int op_filter_v(query * Q)
     Q->data = vAssoc;
   }
 
-  return VertexAssocAux(Q);
+  return opaux_vassoc(Q);
 }
 
 
@@ -193,7 +193,7 @@ int op_filter_deg(query * Q)
     Q->data = vAssoc;
   }
 
-  return VertexAssocAux(Q);
+  return opaux_vassoc(Q);
 }
 
 
@@ -239,5 +239,5 @@ int op_permute(query * Q)
     free(vAssocInv); // recalculé après, malheureusement...
   }
 
-  return VertexAssocAux(Q);
+  return opaux_vassoc(Q);
 }

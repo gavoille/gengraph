@@ -78,7 +78,8 @@ int op_simplify(query * Q)
 
   switch (Q->code) {
   case QUERY_ADJ:
-    RET_a(min(QueryAdj(subQ, Q->i, Q->j), 1));
+    RET_a(QueryAdj(subQ, Q->i, Q->j) >= 1 ? 1 : 0);
+
   case QUERY_LIST: {
     QueryList(subQ, Q->i);
     Q->d = subQ->d;

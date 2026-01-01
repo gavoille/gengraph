@@ -162,7 +162,7 @@ static query * PutGraphConfig(GraphConfig conf)
   if ((conf.special & PARAMS_LOAD) == PARAMS_LOAD) {
     Q->param.sLen = 1;
     ALLOC(Q->param.s, 1);
-    Q->param.s[0] = strdup(NextArg("fichier"));
+    Q->param.s[0] = StrDup(NextArg("fichier"));
   }
   if ((conf.special & PARAMS_GROUP) == PARAMS_GROUP) {
     if (HasClosedGroupAtEnd()) {
@@ -437,7 +437,7 @@ query * ParseGraphArgs(void)
     /*GRAPH_CONFIG(("ngon2"), ngon2, (.pos = true), {
       Q->param.sLen = 1;
       ALLOC(Q->param.s, 1);
-      Q->param.s[0] = strdup(NextArg("s"));
+      Q->param.s[0] = StrDup(NextArg("s"));
       int t = strlen(Q->param.s[0]) / 2 + 1;
       REALLOC(Q->param.i, Q->param.iLen = t + 1);
       Q->param.i[0] = t;
@@ -481,8 +481,8 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("tree_fibo"), calls_tree, (I_CONST1(1), I_USER("n"), .directed = true), {
         Q->param.sLen = 2;
         ALLOC(Q->param.s, 2);
-        Q->param.s[0] = strdup("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)");
-        Q->param.s[1] = strdup("f");
+        Q->param.s[0] = StrDup("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)");
+        Q->param.s[1] = StrDup("f");
       });
     GRAPH_CONFIG(("caterpillar"), caterpillar, (I_USER("n")));
     GRAPH_CONFIG(("deltohedron", "trapezohedron"), deltohedron, (I_USER("n")), {
@@ -531,9 +531,9 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("tree_binom"), calls_tree, (I_CONST1(2), I_USER("n", "k"), .directed = true), {
         Q->param.sLen = 2;
         ALLOC(Q->param.s, 2);
-        Q->param.s[0] = strdup(
+        Q->param.s[0] = StrDup(
           "binom(n, 0) = 1; binom(n, n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)");
-        Q->param.s[1] = strdup("binom");
+        Q->param.s[1] = StrDup("binom");
       });
     GRAPH_CONFIG(("squashed"), squashed, (I_USER("n", "k"), D_CONST(0.)), {
         NextArg("p", "%lf", &Q->param.d[0]);
@@ -603,8 +603,8 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("calls_tree"), calls_tree, (.directed = true), {
         Q->param.sLen = 2;
         ALLOC(Q->param.s, 2);
-        Q->param.s[0] = strdup(NextArg("définition"));
-        Q->param.s[1] = strdup(NextArg("f"));
+        Q->param.s[0] = StrDup(NextArg("définition"));
+        Q->param.s[1] = StrDup(NextArg("f"));
         Q->param.i = GetUserInts(Q->param.i, &Q->param.iLen, "n_%d");
       });
     GRAPH_CONFIG(("for-graph"), for_graph, (I_CONST1(0)), {
@@ -626,18 +626,18 @@ query * ParseGraphArgs(void)
         ALLOC(Q->param.s, Q->param.sLen); // on stocke les chaines
         int k = 0;
         for (int i = 0; i < varsListLen; ++i) {
-          Q->param.s[k] = strdup(NextArg(argNames[i % varSlots]));
+          Q->param.s[k] = StrDup(NextArg(argNames[i % varSlots]));
           ++k;
         }
         NextArg(".");
         for (int i = 0; i < guardsListLen; ++i) {
-          Q->param.s[k] = strdup(NextArg("guard_i"));
+          Q->param.s[k] = StrDup(NextArg("guard_i"));
           ++k;
         }
         NextArg(".");
-        Q->param.s[k] = strdup(NextArg("u"));
+        Q->param.s[k] = StrDup(NextArg("u"));
         ++k;
-        Q->param.s[k] = strdup(NextArg("v"));
+        Q->param.s[k] = StrDup(NextArg("v"));
         Q->param.i[0] = varsListLen / varSlots;
       });
 

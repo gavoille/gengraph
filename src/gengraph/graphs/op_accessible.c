@@ -76,7 +76,7 @@ int op_accessible(query * Q)
     free(enqueued);
   }
 
-  return VertexAssocAux(Q);
+  return opaux_vassoc(Q);
 }
 
 
@@ -117,7 +117,7 @@ int op_maincc(query * Q)
     free(ufData);
   }
 
-  return VertexAssocAux(Q);
+  return opaux_vassoc(Q);
 }
 
 
@@ -148,7 +148,7 @@ int group_op_cc(query * Q)
   --subQ->refs;
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * newQ = new_query();
-    newQ->adj = &VertexAssocAux;
+    newQ->adj = &opaux_vassoc;
     newQ->gName = Q->gName;
     newQ->gType = Q->gType;
     ALLOC(newQ->param.Q, 1);

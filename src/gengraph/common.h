@@ -149,5 +149,7 @@ inline void * CallocChecked(size_t nMemb, size_t membSz)
 void * Malloc2Checked(size_t dim1, size_t dim2, size_t membSz, size_t align);
 void Free2(void * * buf, size_t dim1);
 
+char * StrDup(char const * str);
+
 
 #endif

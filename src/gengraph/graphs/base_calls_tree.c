@@ -96,8 +96,8 @@ int tree_part(query * Q)
         "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1; p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
         "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1); p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
       };
-    Q->param.s[0] = strdup(funcDefs[Q->variant]);
-    Q->param.s[1] = strdup("p");
+    Q->param.s[0] = StrDup(funcDefs[Q->variant]);
+    Q->param.s[1] = StrDup("p");
     Q->variant = 0;
     Q->adj = calls_tree;
   }

@@ -2893,8 +2893,8 @@ OPTIONS
 
             - ``back`` : l'arc inverse sera affiché, comme si on avait
               mis ``B->A`` (note : en DOT, ``A<-B`` n'est pas autorisé).
-              C'est très utile en combinaison avec l'option
-              [[``-directed``]]. Voir aussi le graphe [[``-op
+              La combinaison ``[[-directed]] -dot dir back`` était ainsi
+              très utile avant la création de l'opération [[``-op
               transpose``]].
             - ``both`` : ``A<->B`` sera affiché.
             - ``none`` : ``A--B`` sera affiché (cas non orienté par

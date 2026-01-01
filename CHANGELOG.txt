@@ -781,9 +781,9 @@ HISTORIQUE
          Graphes :
          - Nouveaux graphes : ''for-graph'', ''random-permutation'',
            ''random2''.
-         - Nouvelle option : [[``-init``]].
          - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],
            expliquant les différents états des requêtes.
+         - Nouvelle option : [[``-init``]].
          - Les multigraphes sont maintenant pris en charge même sans le
            mode [[``-fast``]].
          - Ajout du mode de génération par liste (utilisable avec

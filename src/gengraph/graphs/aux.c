@@ -93,10 +93,11 @@ int graphxyaux(query * Q)
 }
 
 
-int VertexAssocAux(query * Q)
+int opaux_vassoc(query * Q)
 /*
-  Prend en charge les opérations supprimant des sommets (-op del-v) ou changeant
-  leurs numéros (-op permute). Le tableau vAssoc donne, pour chaque sommet, son
+  Prend en charge les opérations supprimant des sommets (-op del-v) ou
+  changeant leurs numéros (-op permute). À l'initialisation, Q->data
+  doit pointer vers un tableau vAssoc qui donne, pour chaque sommet, son
   nouveau numéro.
 */
 {
@@ -110,7 +111,7 @@ int VertexAssocAux(query * Q)
   case QUERY_INIT: {
     int * vAssoc = Q->data;
     NALLOC(int, vAssocInv, subQ->n); // calcul de la correspondance de sommets dans l'autre sens
-    memset(vAssocInv, -1, subQ->n * sizeof(*vAssocInv));
+    hm_memset(vAssocInv, -1, subQ->n);
     for (int i = 0; i < Q->n; ++i) {
       vAssocInv[vAssoc[i]] = i;
     }
