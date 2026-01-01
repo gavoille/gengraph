@@ -192,14 +192,19 @@ static bool CreateFirstEnd(root_graph_data * data, int const lineNode1,
   rempli de zéros, et l'est également à la fin.
 */
 {
-  assert(data->nbDecEnds[lineNode1] == 0);
+  assert(data->nbDecEnds[lineNode1] == 0 && data->lineG->d[lineNode1] > 0);
 
   graph const * lineG = data->lineG;
 
   int lineNode2 = lineG->L[lineNode1][0]; // voisin de lineNode1 ayant le plus petit degré
+  if (data->nbDecEnds[lineNode2] >= 2) {
+    return false; // pas de place pour une extrémité commune avec lineNode1 : pas un graphe ligne
+  }
   for (int neigh = 1; neigh < lineG->d[lineNode1]; ++neigh) {
     int lineNode3 = lineG->L[lineNode1][neigh];
-    if (lineG->d[lineNode3] < lineG->d[lineNode2]) {
+    if (data->nbDecEnds[lineNode3] >= 2) {
+      return false;
+    } else if (lineG->d[lineNode3] < lineG->d[lineNode2]) {
       lineNode2 = lineNode3;
     }
   }
