@@ -21,7 +21,7 @@ int linegraph(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (Q->variant < 0 || Q->variant > 1) FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
+    if (Q->variant < 0 || Q->variant > 1) FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
     if (k <= 0) RET_n(0);
     SET_n(Q->param.i[0]);
     NALLOC(couple, colors, Q->n);

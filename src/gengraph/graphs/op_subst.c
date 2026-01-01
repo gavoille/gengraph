@@ -10,7 +10,7 @@
   ajoute Qsubst->n - 2 sommets.
 
   Dans les commentaires ci-dessous, on appelle « sous-graphe » une
-  instance de Qsubst dans le graphe retourné, moins les deux sommets v1
+  instance de Qsubst dans le graphe résultat, moins les deux sommets v1
   et v2.
 */
 int op_subst_e(query * Q)

@@ -40,7 +40,7 @@ void Error(int errorCode, ...)
     [GGERR_INVALID_POLYGON_SIDES] =
       "nombre de côtés du polygone incorrect.",
     [GGERR_INVALID_VARIANT_NUM] =
-      "numéro de variante (option ``%s``) incorrect : %d.",
+      "numéro de variante ``%d`` incorrect pour la commande ``%s%s``.",
     [GGERR_INVALID_XY_SURFACE] =
       "signature incorrecte dans le paramètre de ``-xy surface``.",
     [GGERR_INVALID_CHRONO_NUM] =

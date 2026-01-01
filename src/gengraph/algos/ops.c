@@ -217,7 +217,7 @@ graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags)
 }
 
 
-graph* Subdivision(graph* H, int n, int mode)
+graph* Subdivision(pcg32_random_t* rng, graph* H, int n, int mode)
 /*
   Renvoie une subdivision G du graphe H. La subdivision dépend de la
   valeur du mode. On renvoie une copie de H si H est sans arête.
@@ -238,7 +238,7 @@ graph* Subdivision(graph* H, int n, int mode)
   int i,j,e,u,v,s,t;
   int* R;
 
-  // Construit un tableau R tq R[i] soit le nombre de fois dontoù l'arête
+  // Construit un tableau R tq R[i] soit le nombre de fois où l'arête
   // i doit être subdivisée, i=0..m-1
 
   if(mode==SUBDIV_UNIF){ // subdivisions uniformes
@@ -261,15 +261,18 @@ graph* Subdivision(graph* H, int n, int mode)
      // R[i] est le nombre de 0 dans chaque bloc
 
     t=-1; // sentinelle
-    if(mode==SUBDIV_RAND)   t=n+m-1,s=1;
-    if(mode==SUBDIV_RAND1){ t=n, s=0; if(n<m) return clone_graph(H); }
-    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, "-op subdiv", mode);
+    if(mode==SUBDIV_RAND) t=n+m-1, s=1;
+    if(mode==SUBDIV_RAND1){
+      if(n<m) return clone_graph(H);
+      t=n, s=0;
+    }
+    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, mode, "-op ", "subdiv");
 
-    R=Dyck(NULL,NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
+    R=Dyck(rng,NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
     for(e=i=j=0;i<t;++i) // calcule la longueur des blocs
       if(R[i]) R[j++]=i-e,e=i+s; // un bloc à chaque 1 trouvé
     R[j]=i-e; // pour le dernier bloc (comme s'il y avait eu un 1)
-    u=H->n+n; // // nombre de sommets du graphe final G
+    u=H->n+n; // nombre de sommets du graphe final G
   }
 
   // Étant donné le tableau R, construit une subdivision de H où

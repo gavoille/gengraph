@@ -55,7 +55,7 @@ void MakeGraphSym(graph * G);
 
 graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
 
-graph * Subdivision(graph* H, int n, int mode);
+graph * Subdivision(pcg32_random_t* rng, graph* H, int n, int mode);
 
 int * GreedyColor(graph* G, int* R);
 graph * GraphOfColor(graph const* G, int* col, int k);

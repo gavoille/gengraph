@@ -14,7 +14,7 @@ int calls_tree(query * Q)
   switch (Q->code) {
   case QUERY_INIT: {
     if (Q->variant < 0 || Q->variant > 1) {
-      FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
+      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
     }
 
     // on récupère l'arbre syntaxique, en passant par la décomposition lexicale
@@ -85,7 +85,7 @@ int tree_part(query * Q)
 {
   if (Q->code == QUERY_INIT) {
     if (Q->variant < 0 || Q->variant > 2) {
-      FatalError(GGERR_INVALID_VARIANT_NUM, "-variant", Q->variant);
+      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
     }
     int const n = Q->param.i[1],
       k = Q->param.i[2];
