@@ -1,4 +1,5 @@
 #include "common.h"
+#include "../util/query.h"
 
 
 int rng(query* Q)

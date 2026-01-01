@@ -133,7 +133,7 @@ int ktree(query* Q)
       p += k; // p=nom réel du père dans le graphe
       rep[t][0]=p; // remplit avec le père lui-même
       x=0; // x=indice des pères pour rep[p], x=0..k-1
-      y=(w>0)? 1:0; // y=prochain indice des pères pour rep[t]. Si w=0 on saute le père
+      y=(w>0)? 1:0; // y=prochain indice des pères pour rep[t]. Si w=0 on écrase le père
       while(x<k && y<k){
         rep[t][y]=rep[p][x++];
         if(w!=x) y++;
@@ -141,6 +141,7 @@ int ktree(query* Q)
     }
 
     free(T);  // libère l'arbre
+    SimplifyRep(Q->directed, Q->n, k, rep); // supprime les arêtes redondantes
     return 0;
   }
 

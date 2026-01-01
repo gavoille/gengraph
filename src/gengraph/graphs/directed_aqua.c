@@ -1,4 +1,5 @@
 #include "common.h"
+#include "../util/query.h"
 #include "../util/sets.h"
 
 

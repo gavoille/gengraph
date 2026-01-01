@@ -1,5 +1,6 @@
 #include "common.h"
 #include "../util/misc.h"
+#include "../util/query.h"
 #include "../util/sort.h"
 #include "../graph.h"
 #include "../xy.h"

@@ -72,8 +72,9 @@ int main(int argc, char * argv[])
     ParseArgs(1, ARGS.argc);
     assert(QSTACK.cur == -1);
 
-    char const * moreArgsFast[] = { "-op", "sort", "-op", "noloop", dirStr, "-fast",
-      "-output", outputFilenameFast.s };
+    // on fait intervenir -store pour garantir d'utiliser QUERY_EDGE si disponible
+    char const * moreArgsFast[] = { "-fast", "-store", "-op", "sort",
+      "-op", "noloop", dirStr, "-fast", "-output", outputFilenameFast.s };
     hm_memcpy(argv + 3 + nbArgs, moreArgsFast, array_len(moreArgsFast));
     ARGS.argc = 3 + nbArgs + array_len(moreArgsFast);
     ARGS.argv = argv;

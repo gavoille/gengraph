@@ -1,6 +1,7 @@
 #include "common.h"
 #include "../graph.h"
 #include "../util/misc.h"
+#include "../util/query.h"
 #include "../selectors.h"
 
 

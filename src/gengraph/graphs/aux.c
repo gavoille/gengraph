@@ -42,19 +42,22 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
     for (int t = 0; t < k; ++t) {
       if (rep[Q->i][t] < 0) {
         if (b) break;
-      } else if (rep[Q->i][t] == Q->j) ++Q->a;
+      } else if (rep[Q->i][t] == Q->j) {
+        ++Q->a;
+      }
     }
+
     if (Q->directed) return 0; // on s'arrête là si orienté
 
     // cherche i dans rep[j] si non orienté
-    int a2 = 0;
     for (int t = 0; t < k; ++t) {
       if (rep[Q->j][t] < 0) {
-        if(b) break;
+        if (b) break;
       }
-      else if (rep[Q->j][t] == Q->i) ++a2;
+      else if (rep[Q->j][t] == Q->i) {
+        ++Q->a;
+      }
     }
-    Q->a = max(Q->a, a2);
 
     return 0;
   }
@@ -83,9 +86,59 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
   return 1;
 }
 
+void SimplifyRep(bool directed, int n, int k, int rep[n][abs(k)])
+/*
+  Simplifie une k-orientation : pour chaque arc i->j, supprime tous les
+  autres arcs i->j, et également tous les arcs j->i si !directed et i<j.
+*/
+{
+  bool b = k < 0;
+  k = abs(k);
+  NALLOC0(bits_t, found, bitnslots(k));
+  for (int i = 0; i < n; ++i) {
+    int new_ai = 0;
+    for (int ai = 0; ai < k; ++ai) {
+      int j = rep[i][ai];
+      if (j < 0) {
+        if (b) break;
+      } else if (!bit(found, j)) {
+        rep[i][new_ai] = j;
+        ++new_ai;
+        bit_on(found, j);
+        if (!directed && i < j) {
+          int new_aj = 0;
+          for (int aj = 0; aj < k; ++aj) {
+            int i2 = rep[j][aj];
+            if (i2 < 0) {
+              if (b) break;
+            } else if (i2 != i) {
+              rep[j][new_aj] = i2;
+              ++new_aj;
+            }
+          }
+          int limit = b ? min(new_aj + 1, k) : k;
+          while (new_aj < limit) {
+            rep[j][new_aj] = -1;
+            ++new_aj;
+          }
+        }
+      }
+    }
+    for (int ai = 0; ai < new_ai; ++ai) {
+      bit_off(found, rep[i][ai]);
+    }
+    int limit = b ? min(new_ai + 1, k) : k;
+    while (new_ai < limit) {
+      rep[i][new_ai] = -1;
+      ++new_ai;
+    }
+  }
+  free(found);
+}
+
 
 int graphxyaux(query * Q)
-/* Fonction auxiliaire pour les graphes géométriques. */
+/* Fonction auxiliaire pour certains graphes géométriques. */
 {
   if (Q->code == QUERY_INIT) {
     SET_n(Q->param.i[0]);

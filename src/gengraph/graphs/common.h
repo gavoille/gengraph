@@ -2,7 +2,7 @@
 #define GENGRAPH_GRAPHS_COMMON_H
 
 
-#include "../util/query.h"
+#include "../query.h"
 #include "decl.h"
 
 
@@ -58,6 +58,7 @@ adjacency_t opaux_vassoc;
 void opaux_stored_init(query * Q);
 adjacency_t opaux, opaux_unary_samev;
 
+void SimplifyRep(bool directed, int n, int k, int rep[n][abs(k)]);
 void TransferPropertiesToSubQ(query * Q, query * subQ);
 
 

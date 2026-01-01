@@ -1,6 +1,7 @@
 #include "common.h"
 #include "../util/misc.h"
 #include "../util/math.h"
+#include "../xy.h"
 
 
 int rlt(query* Q)
