@@ -98,19 +98,15 @@ int rarytree(query* Q)
 
 int ktree(query* Q)
 /*
-  rep[i][0...k[ sont les k pères du sommet i. Cette fonction
-  utilise un 3e paramètre caché, Q->param.i[2] qui vaut 0, 1 ou 2
-  suivant s'il faut générer un arbre aléatoire (ktree), un chemin
-  (kpath) ou une étoile (kstar).
-
-  FIXME : Cette fonction semble erronée. Elle plantait avant que rep
-  soit placé dans Q->data (au lieu de Q->rep). En mode débogage, en essayant
-  par exemple ktree 10 5, on voit que parfois on a y=k.
+  rep[i][0...k[ sont les k pères du sommet i. Cette fonction utilise un
+  3e paramètre caché, Q->param.i[2] qui vaut 0, 1 ou 2 suivant s'il faut
+  générer un arbre aléatoire (ktree), un chemin (kpath) ou une étoile
+  (kstar).
 */
 {
   if(Q->code==QUERY_INIT){ // calcule Q->n et rep[i][0..k[
     int const n=Q->param.i[0], k=Q->param.i[1];
-    if((k<0)||(n<=k)) RET_n(0);
+    if((k<0)||(n<=k)) RET_error(GGERR_INVALID_PARAMETER);
     SET_n(n);
 
     int t,p,w,x,y,*T;
@@ -137,9 +133,8 @@ int ktree(query* Q)
       p += k; // p=nom réel du père dans le graphe
       rep[t][0]=p; // remplit avec le père lui-même
       x=0; // x=indice des pères pour rep[p], x=0..k-1
-      y=(w>0); // y=prochain indice des pères pour rep[t]. Si w=0 on saute le père
-      while(x<k){
-        DEBUG( printf("rep[%d][%d] <- rep[%d][%d] ; w=%d\n", t, y, p, x, w); );
+      y=(w>0)? 1:0; // y=prochain indice des pères pour rep[t]. Si w=0 on saute le père
+      while(x<k && y<k){
         rep[t][y]=rep[p][x++];
         if(w!=x) y++;
       }

@@ -42,17 +42,20 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
     for (int t = 0; t < k; ++t) {
       if (rep[Q->i][t] < 0) {
         if (b) break;
-      } else if (rep[Q->i][t] == Q->j) ++Q->a;;
+      } else if (rep[Q->i][t] == Q->j) ++Q->a;
     }
     if (Q->directed) return 0; // on s'arrête là si orienté
 
     // cherche i dans rep[j] si non orienté
+    int a2 = 0;
     for (int t = 0; t < k; ++t) {
       if (rep[Q->j][t] < 0) {
         if(b) break;
       }
-      else if (rep[Q->j][t] == Q->i) ++Q->a;
+      else if (rep[Q->j][t] == Q->i) ++a2;
     }
+    Q->a = max(Q->a, a2);
+
     return 0;
   }
 

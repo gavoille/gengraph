@@ -87,7 +87,7 @@ int op_simplify(query * Q)
     if (Q->d <= 0) {
       return 0;
     }
-    NALLOC0(bits_t, marked, Q->n);
+    NALLOC0(bits_t, marked, bitnslots(Q->n));
     Q->d = 0;
     for (int a = 0; a < subQ->d; ++a) {
       int j = Q->L[a];

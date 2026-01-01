@@ -95,14 +95,18 @@ static int qprop_diameter(query * Q)
   MakeQueryStored(Q);
   int const n = Q->G->n;
   int x = -1;
-  // FIXME : peut-on faire pareil que radius et girth avec clean ?
+  param_bfs * p = new_param_bfs();
+  p->clean = 1;
   for (int u = 0; u < n; ++u) {
-    param_bfs * p = bfs(Q->G, u, NULL);
+    bfs(Q->G, u, p);
     x = max(x, p->radius);
     int pn = p->n;
-    free_param_bfs(p);
-    if (pn < n) return -1; // non connexe
+    if (pn < n) {
+      x = -1; // non connexe
+      break;
+    }
   }
+  free_param_bfs(p);
   return x;
 }
 
