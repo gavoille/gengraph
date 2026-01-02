@@ -93,7 +93,6 @@ You can run any of these commands:
 ```
 make debug -j9 && lldb _build/debug/gengraph <some situation>...
 ./gengraph /debug <let’s experiment>...
-./gengraph /backtrace <what makes it crash>...
 ./gengraph /valgrind <triggering suspicious memory management>...
 ```
 
@@ -111,6 +110,13 @@ make test -j9 -i
 lldb _build/test/...
 run
 bt
+```
+
+You can also check for memory leaks if Valgrind is installed on your
+system:
+```
+make clean-test
+make test -j9 PROFILER="valgrind -q"
 ```
 
 ## How to test Bash completion?

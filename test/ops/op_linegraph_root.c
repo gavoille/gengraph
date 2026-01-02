@@ -60,9 +60,7 @@ int main(void)
         EnsureIsomorphic(Q1, Q3);
       }
 
-      PopLastQuery(Q3, NULL);
-      PopLastQuery(Q2, NULL);
-      PopLastQuery(Q1, NULL);
+      ClearStacks();
     }
   }
 

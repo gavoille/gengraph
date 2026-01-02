@@ -1,6 +1,7 @@
 #include "args.h"
 #include "util.h"
 #include "check.h"
+#include <gengraph/query.h>
 #include <gengraph/algos/routing_schemes.h>
 
 
@@ -116,7 +117,6 @@ static void PutCheckConfig(CheckConfig conf)
   if (conf.nbGraphs >= 1) { // pour l'instant, on n'accepte d'absorber qu'un seul graphe…!
     query * Q = QSTACK.stack[QSTACK.cur];
     CHECK.param.G = GenQueryGraph(Q);
-    Q->G = NULL;
     free_query(Q);
     --QSTACK.cur;
   }

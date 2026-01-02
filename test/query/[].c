@@ -76,7 +76,7 @@ int main(int argc, char * argv[])
   query * Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
   assert(Q->n == 21);
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   DeinitTest();

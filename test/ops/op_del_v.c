@@ -15,7 +15,7 @@ int main(void)
 
   assert(0 <= Q->n && Q->n <= 20);
 
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   Run("mesh", "4", "5", "-op", "del-v", "-4");
@@ -26,7 +26,7 @@ int main(void)
 
   assert(Q->n == 16);
 
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   DeinitTest();

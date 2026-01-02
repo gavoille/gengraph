@@ -64,7 +64,7 @@ int main(void)
   assert(CountQueryEdges(Q) == 19);
   CheckIsCaterpillar(Q);
 
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   Run("caterpillar", "30", "-fast");
@@ -77,7 +77,7 @@ int main(void)
   assert(CountQueryEdges(Q) == 29);
   CheckIsCaterpillar(Q);
 
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   DeinitTest();

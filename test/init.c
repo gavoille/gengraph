@@ -37,16 +37,14 @@ void ChangeMainSeed(uint64_t seed)
 }
 
 
-void PopLastQuery(query * Q, graph * G)
-/*
-  Libère la requête au sommet de la pile en supposant que c'est Q
-  et que son graphe est stocké dans G (G peut être NULL).
-*/
+void ClearStacks(void)
+/* Vide les piles de requêtes et de séparateurs de groupes. */
 {
-  assert(Q == QSTACK.stack[QSTACK.cur]);
-  free_graph(G);
-  free_query(Q);
-  --QSTACK.cur;
+  while (QSTACK.cur >= 0) {
+    free_query(QSTACK.stack[QSTACK.cur]);
+    --QSTACK.cur;
+  }
+  QSTACK.grpCur = -1;
 }
 
 

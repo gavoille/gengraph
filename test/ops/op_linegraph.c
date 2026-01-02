@@ -18,8 +18,7 @@ int main(void)
 
   assert(Q2->n == CountQueryEdges(Q1));
 
-  PopLastQuery(Q2, NULL);
-  PopLastQuery(Q1, NULL);
+  ClearStacks();
 
 
   DeinitTest();

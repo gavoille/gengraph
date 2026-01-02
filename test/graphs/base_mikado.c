@@ -53,7 +53,7 @@ int main(void)
 
   CheckMikadoNodes(Q, false);
 
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   n = randomu(30) + 20; // nombre de mikados entre 20 et 49
@@ -70,7 +70,7 @@ int main(void)
 
   CheckMikadoNodes(Q, true);
 
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   DeinitTest();

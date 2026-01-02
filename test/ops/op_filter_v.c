@@ -20,8 +20,7 @@ int main(void)
   assert(Q2->n == array_len(vAssoc));
   QuickCheckISub(Q1, Q2, vAssoc, 20);
 
-  PopLastQuery(Q2, NULL);
-  PopLastQuery(Q1, NULL);
+  ClearStacks();
 
 
   DeinitTest();

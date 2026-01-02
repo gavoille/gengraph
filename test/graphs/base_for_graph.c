@@ -25,7 +25,7 @@ int main(void)
   }
   assert(!QueryEdge(Q, &qe_data));
 
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   Run("for-graph", "k", "0", "8", "1", ".", "k <> 3", "k % 3 < 2", ".", "k", "k + 1", "-directed", "-fast");

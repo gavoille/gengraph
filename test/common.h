@@ -11,7 +11,7 @@ void DeinitTest(void);
 
 void ChangeMainSeed(uint64_t seed);
 
-void PopLastQuery(query * Q, graph * G);
+void ClearStacks(void);
 
 fixed_str ChangeFilename(char const * origPath, char const * newFilename);
 

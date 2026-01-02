@@ -127,8 +127,6 @@ void free_rs_tzrplg_tables(rs_tzrplg_tables *X);
 void free_rs_bc_tables(rs_bc_tables *X);
 void free_rs_hdlbr_tables(rs_hdlbr_tables *X);
 
-void PrintDistribution(int const* Z, int n, int r, cstring message);
-
 rs_cluster_tables *rs_cluster(graph const* G, int k);
 int rs_cluster_length(int u, int v, void *X);
 

@@ -17,8 +17,7 @@ int main(void)
 
   assert(IsSameGraph(Q1, Q2));
 
-  PopLastQuery(Q2, NULL);
-  PopLastQuery(Q1, NULL);
+  ClearStacks();
 
 
   DeinitTest();

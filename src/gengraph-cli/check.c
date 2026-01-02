@@ -16,14 +16,17 @@ check_info CHECK = {};
 
 void Check(query* Q)
 {
-  Q->G = GenQueryGraph(Q); // on génère le graphe en mémoire
-
-  if (Q->xy != NULL && Q->xy->pos != NULL) { // on copie les données géométriques
-    ALLOC(Q->G->pos, Q->G->n);
-    memcpy(Q->G->pos, Q->xy->pos, Q->n * sizeof(*Q->G->pos));
+  QueryInit(Q);
+  if (Q->G == NULL) {
+    Q->G = GenQueryGraph(Q); // on génère le graphe en mémoire
   }
 
-  if (FORMAT.header) { // on affiche éventuellement un entête
+  if (Q->xy != NULL) { // on copie les données géométriques
+    ALLOC(Q->G->pos, Q->G->n);
+    hm_memcpy(Q->G->pos, Q->xy->pos, Q->n);
+  }
+
+  if (FORMAT.header) { // on affiche éventuellement un préambule
     Header(stdout, Q, "//", Q->G->d);
   }
 

@@ -28,8 +28,9 @@ int main(void)
   }
   QuickCheckISub(Q1, Q2, vAssoc, 20);
 
-  PopLastQuery(Q2, G2);
-  PopLastQuery(Q1, G1);
+  ClearStacks();
+  free_graph(G1);
+  free_graph(G2);
 
 
   DeinitTest();

@@ -31,8 +31,7 @@ int main(void)
     assert(a1 || !a2);
   }
 
-  PopLastQuery(Q2, NULL);
-  PopLastQuery(Q1, NULL);
+  ClearStacks();
 
 
   double prop = RAND01();
@@ -46,7 +45,7 @@ int main(void)
   long m = round(105 * (1. - prop));
   assert(CountQueryEdges(Q) == m);
 
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   DeinitTest();

@@ -24,40 +24,35 @@ int main(void)
     bit_on(&found, Q->j);
   }
 
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   Run("tree-fibo", "4", "-fast", "load-str", "1->0 2->1 3->2 4->2 5->1 6->0 7->6 8->6", "-fast");
   assert(QSTACK.cur == 1);
   assert(IsSameGraph(QSTACK.stack[0], QSTACK.stack[1]));
-  PopLastQuery(QSTACK.stack[QSTACK.cur], NULL);
-  PopLastQuery(QSTACK.stack[QSTACK.cur], NULL);
+  ClearStacks();
 
 
   Run("tree-binom", "4", "2", "-fast", "load-str", "1->0 2->1 3->1 4->3 5->3 6->0 7->6 8->7 9->7 10->6", "-fast");
   assert(QSTACK.cur == 1);
   assert(IsSameGraph(QSTACK.stack[0], QSTACK.stack[1]));
-  PopLastQuery(QSTACK.stack[QSTACK.cur], NULL);
-  PopLastQuery(QSTACK.stack[QSTACK.cur], NULL);
+  ClearStacks();
 
 
   Run("tree-part", "6", "3", "-fast", "load-str", "1->0 2->1 3->1 4->3 5->0 6->5 7->6", "-fast");
   assert(QSTACK.cur == 1);
   assert(IsSameGraph(QSTACK.stack[0], QSTACK.stack[1]));
-  PopLastQuery(QSTACK.stack[QSTACK.cur], NULL);
-  PopLastQuery(QSTACK.stack[QSTACK.cur], NULL);
+  ClearStacks();
 
   Run("tree-part", "6", "3", "variant", "1", "-fast", "load-str", "1->0 2->1 3->1 4->3 5->3 6->0", "-fast");
   assert(QSTACK.cur == 1);
   assert(IsSameGraph(QSTACK.stack[0], QSTACK.stack[1]));
-  PopLastQuery(QSTACK.stack[QSTACK.cur], NULL);
-  PopLastQuery(QSTACK.stack[QSTACK.cur], NULL);
+  ClearStacks();
 
   Run("tree-part", "6", "3", "variant", "2", "-fast", "load-str", "1->0 2->1 3->1 4->3 5->0", "-fast");
   assert(QSTACK.cur == 1);
   assert(IsSameGraph(QSTACK.stack[0], QSTACK.stack[1]));
-  PopLastQuery(QSTACK.stack[QSTACK.cur], NULL);
-  PopLastQuery(QSTACK.stack[QSTACK.cur], NULL);
+  ClearStacks();
 
 
   DeinitTest();

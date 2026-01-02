@@ -32,7 +32,7 @@ int main(void)
     assert(in[i] == out[i]);
   }
 
-  PopLastQuery(Q, NULL);
+  ClearStacks();
 
 
   DeinitTest();

@@ -3,8 +3,9 @@
 
 
 #include "common.h"
-#include <gengraph/query.h>
 
+
+typedef struct graph graph;
 
 /* Codes pour les algorithmes via l'option -check, enregistrés dans CHECK.mode. */
 enum {
@@ -44,7 +45,6 @@ enum {
     CHECK_RS_HDLBR,
 };
 
-
 typedef struct {
   int mode; // une des valeurs ci-dessus
   struct {
@@ -52,8 +52,7 @@ typedef struct {
     double * d; // paramètres flottants
     graph * G; // graphe paramètre
   } param;
-
-  int variant; // valeur donnée dans la syntaxe « -check variant <v> »
+  int variant; // valeur donnée avec le mot clef « variant »
 } check_info;
 
 extern check_info CHECK;

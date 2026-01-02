@@ -51,7 +51,7 @@ pathToRoot := $(prefix)
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug bin doc doc-html doc-pdf clean test merge split split-all split-debug install uninstall
+.PHONY: all release debug bin doc doc-html doc-pdf clean test clean-test merge split split-all split-debug install uninstall
 
 .SILENT:
 
@@ -71,6 +71,8 @@ clean:
 	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) clean; cd ../../..
 
 test: $(TESTEXE)
+clean-test:
+	$(RM) $(TESTEXE)
 
 merge: gengraph.c
 gengraph.c: $(SRC) $(shell find src/ -name '*.h') $(MANUAL)
@@ -123,7 +125,7 @@ $(BUILD)/tools/%: tools/%.c | $(BUILD)/tools/
 
 $(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | $(BUILD)/test/
 	echo 'Compiling $<...'
-	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@ && $@
+	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@ && $(PROFILER) $@
 
 $(BINDIR)/ $(BUILD)/lib/ $(BUILD)/tools/ $(BUILD)/tools/clih/ $(OBJDIR)/ $(BUILD)/obj/deps/ \
 		$(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=$(BUILD)/obj/deps/%/) \
