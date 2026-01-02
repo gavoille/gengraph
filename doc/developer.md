@@ -1,5 +1,62 @@
 # GenGraph developer manual
 
+## How to read the graph of a query?
+
+One way is to store it in memory: use `GenQueryGraph(Q)` to get the
+graph of `Q` in a structure. Call this graph `G`, then:
+- `G->n` is the order;
+- `G->d[v]` is the degree of vertex `v`;
+- `G->L[v][a]` is `v`’s `a`-th neighbor;
+- `G->sym` is `true` for an undirected graph.
+
+The preferred way is to avoid storing graphs in memory and use the
+following functions:
+- `QueryInit(Q)`, must be called first to initialize the query (if the
+  query is already initialized, it calls `QueryReinit(Q, NULL)`);
+- `QueryReinit(Q, &qe_data)` can be used to restart edge browsing or
+  free the memory used within `qe_data` (either argument may be `NULL`);
+- `QueryAdjOrdered(Q, i, j)` gives the number of edges from `i` to `j`;
+- if `Q->directed` is `true` or you know that `i < j`, then you can use
+  `QueryAdj(Q, i, j)` directly for better performance;
+- `QueryList(Q, i)` fills `Q->d` and `Q->L` with the degree and the list
+  of neighbors of `i` (must be followed by `free(Q->L)`);
+- `QueryEdge(Q, &qe_data)` assigns the next edge to `Q->i` and `Q->j`,
+  and returns `false` when all edges were passed;
+- `QueryName(Q, i)` gives the name of a vertex (stored in `Q->name`).
+
+The order (number of vertices) of the graph is stored in `Q->n` after
+the call `QueryInit(Q)`. Initialization may also determine the positions
+of vertices, stored in `Q->xy->pos`. `Q->directed` tells if the graph is
+directed or not.
+
+Browsing the edges must be done like this:
+```c
+query_edge_data qe_data = {};
+while (QueryEdge(Q, &qe_data)) {
+  // Use Q->i and Q->j
+}
+QueryReinit(Q, &qe_data); // Not necessary if you reached the end of the list of edges
+```
+
+`Q->genMode` gives a hint about how the user wants you to browse the
+graph, but it’s not mandatory to follow it. If you want to support
+several modes:
+- `GENMODE_NORMAL`: you should browse with `QueryAdj`;
+- `GENMODE_FAST`: you should browse with `QueryEdge`, or `QueryList` if
+  it’s better for you.
+
+All GenGraph graph classes provide adjacency matrix access, so a
+`QueryAdj` call quickly calls the function of the graph class. However,
+`QueryList` may be emulated with `QueryAdj` if the graph class does not
+provide adjacency list browsing, and `QueryEdge` may be emulated with
+`QueryList` or even `QueryAdj`. Emulations add much overhead, but are a
+good simple solution.
+
+If your need is just to print a graph to standard output, use
+`Output("-", Q, false)` from GenGraph Formats, or `PrintGraph(G)`. The
+`PrintGraph` functions are for debugging and have no header declaring
+them, so just copy the prototypes in the files where you use them.
+
 ## How to add a new graph class?
 
 There are three files to edit.
@@ -78,12 +135,10 @@ The process is the same as for new graph classes. The prefix of files is
 `op`, and functions should also have this prefix.
 
 The parameter queries are stored in `Q->param.Q`. To read them, you must
-use the wrapper API declared in `src/gengraph/query.h`: `QueryInit`,
-`QueryAdj`, `QueryList`… Note that the `QueryList` and `QueryEdge`
-functions never fail (they use `QueryList` and `QueryAdj` as fallback).
-Functions of the file `aux.c` are very helpful, especially `opaux` to
-init all parameter queries. `QueryEnd` does not exist because the end is
-handled by `free_query`.
+use the wrapper API presented above. Functions of the file `aux.c` are
+very helpful, especially `opaux` to init all parameter queries (look at
+existing usages). `QueryEnd` does not exist because the end is handled
+by `free_query`.
 
 The command must be added in the function `ParseOperationArgs`.
 

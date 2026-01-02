@@ -149,6 +149,93 @@ int graphxyaux(query * Q)
 }
 
 
+void TransferPropertiesToSubQ(query * Q, query * subQ)
+/*
+  Transfère à une sous-requête certaines propriétés, définissant un
+  certain standard.
+*/
+{
+  if (!subQ->initialized) {
+    subQ->genMode = Q->genMode;
+    subQ->loop = Q->loop;
+    subQ->directed = Q->directed;
+  }
+}
+
+int opaux(query * Q)
+/* Fonction auxiliaire pour les opérations (op). */
+{
+  switch (Q->code) {
+  case QUERY_INIT: // initialise tous les sous-graphes
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
+      TransferPropertiesToSubQ(Q, subQ);
+      QueryInit(subQ);
+    }
+    return 0;
+
+  case QUERY_REINIT:
+    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      QueryReinit(Q->param.Q[Qnum], NULL);
+    }
+    return 0;
+  }
+
+  return 1;
+}
+
+int opaux_unary_samev(query * Q)
+/*
+  Fonction auxiliaire pour les opérations unaires ne modifiant pas les
+  sommets.
+*/
+{
+  query * subQ = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_INIT:
+    if (opaux(Q) != 0) return 1;
+    if (subQ->xy != NULL && Q->xy == NULL) {
+      Q->xy = new_query_xy();
+      Q->xy->type = XY_USER;
+      ALLOC(Q->xy->pos, subQ->n);
+      memcpy(Q->xy->pos, subQ->xy->pos, subQ->n * sizeof(*Q->xy->pos));
+    }
+    RET_n(subQ->n);
+
+  case QUERY_ADJ:
+    RET_a(QueryAdj(subQ, Q->i, Q->j));
+
+  case QUERY_NAME:
+    strcpy(Q->name, QueryName(subQ, Q->i));
+    return 0;
+
+  case QUERY_REINIT:
+  case QUERY_END:
+    return opaux(Q);
+  }
+
+  return 1;
+}
+
+void opaux_stored_init(query * Q)
+/*
+  Fonction auxiliaire pour les opérations qui requièrent que les graphes
+  des opérandes soient générés. Elle génère les graphes des
+  sous-requêtes en utilisant le générateur.
+*/
+{
+  for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    query * subQ = Q->param.Q[Qnum];
+    TransferPropertiesToSubQ(Q, subQ);
+    QueryInit(subQ);
+    if (subQ->G == NULL) {
+      subQ->G = GenQueryGraph(subQ);
+    }
+  }
+}
+
+
 int opaux_vassoc(query * Q)
 /*
   Prend en charge les opérations supprimant des sommets (-op del-v) ou
@@ -221,87 +308,4 @@ int opaux_vassoc(query * Q)
   }
 
   return 1;
-}
-
-
-void TransferPropertiesToSubQ(query * Q, query * subQ)
-/*
-  Transfère à une sous-requête certaines propriétés, définissant un
-  certain standard.
-*/
-{
-  if (!subQ->initialized) {
-    subQ->genMode = Q->genMode;
-    subQ->loop = Q->loop;
-    subQ->directed = Q->directed;
-  }
-}
-
-int opaux(query * Q)
-/* Fonction auxiliaire pour les opérations (op). */
-{
-  switch (Q->code) {
-  case QUERY_INIT: // initialise tous les sous-graphes
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      query * subQ = Q->param.Q[Qnum];
-      TransferPropertiesToSubQ(Q, subQ);
-      QueryInit(subQ);
-    }
-    return 0;
-
-  case QUERY_REINIT:
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      QueryReinit(Q->param.Q[Qnum], NULL);
-    }
-    return 0;
-  }
-
-  return 1;
-}
-
-int opaux_unary_samev(query * Q)
-/* Fonction auxiliaire pour les opérations unaires ne modifiant pas les sommets. */
-{
-  query * subQ = Q->param.Q[0];
-
-  switch (Q->code) {
-  case QUERY_INIT:
-    if (opaux(Q) != 0) return 1;
-    if (subQ->xy != NULL && Q->xy == NULL) {
-      Q->xy = new_query_xy();
-      Q->xy->type = XY_USER;
-      ALLOC(Q->xy->pos, subQ->n);
-      memcpy(Q->xy->pos, subQ->xy->pos, subQ->n * sizeof(*Q->xy->pos));
-    }
-    RET_n(subQ->n);
-
-  case QUERY_ADJ:
-    RET_a(QueryAdj(subQ, Q->i, Q->j));
-
-  case QUERY_NAME:
-    strcpy(Q->name, QueryName(subQ, Q->i));
-    return 0;
-
-  case QUERY_REINIT:
-  case QUERY_END:
-    return opaux(Q);
-  }
-
-  return 1;
-}
-
-void opaux_stored_init(query * Q)
-/*
-  Fonction auxiliaire pour les opérations qui requièrent que les graphes des opérandes
-  soient générés. Elle génère les graphes des sous-requêtes en utilisant le générateur.
-*/
-{
-  for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-    query * subQ = Q->param.Q[Qnum];
-    TransferPropertiesToSubQ(Q, subQ);
-    QueryInit(subQ);
-    if (subQ->G == NULL) {
-      subQ->G = GenQueryGraph(subQ);
-    }
-  }
 }

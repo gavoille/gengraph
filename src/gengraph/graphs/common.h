@@ -54,9 +54,9 @@ inline struct rep_optim * new_rep(int n, int k)
 // Fonctions auxiliaires
 int graphaux_rep(query * Q, struct rep_optim * optim);
 adjacency_t graphxyaux;
-adjacency_t opaux_vassoc;
-void opaux_stored_init(query * Q);
 adjacency_t opaux, opaux_unary_samev;
+void opaux_stored_init(query * Q);
+adjacency_t opaux_vassoc;
 
 void SimplifyRep(bool directed, int n, int k, int rep[n][abs(k)]);
 void TransferPropertiesToSubQ(query * Q, query * subQ);

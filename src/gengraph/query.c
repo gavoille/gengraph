@@ -250,8 +250,8 @@ void QueryList(query * Q, int i)
 
 string QueryName(query * Q, int i)
 /*
-  Fournit le nom associé à un sommet, en fonction de Q->label. Seul le cas
-  Q->label=1 conduit à l'exécution de QUERY_NAME.
+  Fournit le nom associé à un sommet, en fonction de Q->label. Seul le
+  cas Q->label=1 conduit à l'exécution de QUERY_NAME.
 
   Cette fonction est susceptible d'être appelée récursivement si
   Q->label=1.
