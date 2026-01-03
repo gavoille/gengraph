@@ -546,12 +546,11 @@ int * GetGraphVolm(graph* G)
   param_bellman *p=new_param_bellman(G->n);
   HalfGraph(G,1); // u->v avec u<v, attention! G est modifié
   NALLOC(int,M,G->n); // M[u]=volume monotone de u
-  int v;
   for(int u=0;u<G->n;u++){
     BellmanFord(G,u,p);
     // calcule la densité (nombre d'arcs) de la boule couverte par l'arbre de racine u
     M[u]=G->d[u];
-    for(v=0;v<G->n;v++) if(p->parent[v]>=0) M[u] += G->d[v];
+    for(int v=0;v<G->n;v++) if(p->parent[v]>=0) M[u] += G->d[v];
   }
   free_param_bellman(p);
   return M;

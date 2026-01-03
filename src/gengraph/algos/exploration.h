@@ -98,21 +98,8 @@ typedef struct param_bellman {
   double wmin; // pour appels multiples, poids minimum > 0
 } param_bellman;
 
-/*
-  Pour la génération des poids des arêtes. On pourrait faire un RANDOM dans [a,b].
-  Si le graphe est géométrique, on pourrait de manière générale prendre toutes les
-  façons de générer des points en 2D produites par par -xy et prendre la norme
-  entre les extrémités des arêtes.
-*/
-enum {
-  IW_UNW,  // graphe valué uniformément
-  IW_GEO,  // graphe euclidien
-  IW_R01,  // valuations aléatoires dans [0,1]
-};
-
 param_bellman *new_param_bellman(int n);
 void free_param_bellman(param_bellman* p);
-bool InitWeights(graph* G, int code);
 param_bellman* BellmanFord2(graph const* G, int nsources, int const sources[nsources], param_bellman *p);
 param_bellman* BellmanFord(graph const* G, int source, param_bellman *p);
 

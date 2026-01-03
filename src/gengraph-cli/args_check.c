@@ -152,6 +152,7 @@ void ParseCheckArgs(void)
     CHECK_CONFIG(("info"), INFO, (), {
         TopChrono(0);
       })
+    CHECK_CONFIG(("weights"), WEIGHTS, ())
     CHECK_CONFIG(("deg", "edge", "edges"), DEG, ())
     CHECK_CONFIG(("degenerate"), DEGENERATE, ())
     CHECK_CONFIG(("gcolor"), GCOLOR, ())

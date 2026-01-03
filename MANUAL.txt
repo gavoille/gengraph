@@ -891,10 +891,10 @@ OPTIONS
 
 ....  ``-id <id>``
 
-         Donne au graphe l'identifiant ``id``, qui doit être un entier
-         positif. Plusieurs graphes peuvent avoir le même identifiant,
-         mais alors il est impossible de les distinguer, ou bien le
-         graphe le plus proche du sommet de la pile masque les autres.
+         Donne à la requêt l'identifiant ``id``. Donner un ``id``
+         négatif pour supprimer l'identifiant. Plusieurs requêtes
+         peuvent avoir le même identifiant, auquel cas elles ne sont
+         simplement pas distinguables par ce moyen.
 
 ....  ``-seed <s>``
 
@@ -1561,6 +1561,12 @@ OPTIONS
             - l'occupation mémoire du graphe, le temps de génération ou
               de chargement et le temps de parcours.
 
+....     ``-check weights``
+
+            Affiche les valeurs/poids des arêtes, une arête par ligne,
+            dans un but de débogage. Utiliser l'option [[``-weights``]]
+            pour les configurer.
+
 ....     ``-check bfs <s_1> … <s_n> .``
 
             Effectue un parcours en largeur d'abord sur le graphe en
@@ -1573,31 +1579,31 @@ OPTIONS
 ....     ``-check bellman <s_1> … <s_n> .``
 
             Calcule les plus courts chemins depuis les sommets ``s_i``
-            avec l'algorithme de Bellman-Ford. Si le graphe est
-            géométrique, le poids de chaque arête correspond à la
-            distance euclidienne entre ses extrémités, sinon il vaut 1
-            et le résultat sera similaire à un BFS. Dans le cas
-            géométrique et si ``n``=1, l'étirement maximum depuis
-            ``s_1`` est calculé, ainsi qu'un chemin le réalisant.
-            L'implémentation à l'aide d'une file prend un temps linéaire
-            en pratique.
+            avec l'algorithme de Bellman-Ford. Utiliser [[``-weights``]]
+            pour configurer les valeurs des arêtes. Avec ``-weights
+            unif``, le résultat sera similaire à un BFS. Avec ``-weights
+            geom`` et si ``n``=1, l'étirement maximum depuis ``s_1`` est
+            calculé, ainsi qu'un chemin le réalisant. L'implémentation à
+            l'aide d'une file prend un temps linéaire en pratique.
 
 ....     ``-check stretch``
 
             Calcule, comme [[``-check bellman <s> .``]], l'étirement
-            d'un graphe géométrique depuis chaque source ``s``. On
-            affiche une source atteignant l'étirement maximum, mais
-            aussi une source atteignant l'étirement minimum, ainsi qu'un
-            chemin réalisant ces étirements.
+            depuis chaque source ``s`` (plus intéressant avec
+            ``[[-weights]] geom``). On affiche une source atteignant
+            l'étirement maximum, mais aussi une source atteignant
+            l'étirement minimum, ainsi qu'un chemin réalisant ces
+            étirements.
 
 ....     ``-check volm``
 
             Calcule la distribution du volume monotone des sommets. Le
             volume monotone d'un sommet u est le nombre d'arcs du
-            sous-graphe des sommets accessibles depuis u dans le graphe
-            où seuls les arcs u->v avec u<v ont été gardés. Cette mesure
-            dépend de la numérotation des sommets. À utiliser en
-            combinaison avec l'option [[``-op shuffle``]].
+            sous-graphe des sommets accessibles depuis u. Si le graphe
+            est non orienté, seuls les arcs u->v avec u<v sont gardés.
+            Cette mesure dépend de la numérotation des sommets. À
+            utiliser en combinaison avec l'option [[``-op
+            permute-random``]].
 
 ....     ``-check ball <r>``
 
@@ -1779,9 +1785,10 @@ OPTIONS
             Ex : gengraph ''random'' 12 .5 **-check tw** [[-chrono]]
 
             Cet exemple donne 5 en environ 750 millions de tests.
-            Parfois, l'utilisation de [[``-op shuffle``]] peut accélérer
-            le traitement, car partir d'un ordre d'élimination déjà bon
-            permet d'éliminer rapidement beaucoup d'ordres possibles.
+            Parfois, l'utilisation de [[``-op permute-random``]] peut
+            accélérer le traitement, car partir d'un ordre d'élimination
+            déjà bon permet d'éliminer rapidement beaucoup d'ordres
+            possibles.
 
 ....     ``-check clique``
 
@@ -2461,6 +2468,35 @@ OPTIONS
             est en O(n²). Ce test peut être utilisé pour relever (plus
             rapidement qu'avec [[``-test has-minor``]]) les graphes sans
             mineur K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
+
+....  ``-weights [default|unif|geom|rand01|file <fichier>]``
+
+         Définit quelles valeurs/poids donner aux arêtes du graphe lors
+         de l'exécution de la prochaine commande [[``-check``]].
+
+         - ``default`` (valeur par défaut) : équivalent à ``geom`` si le
+           graphe est géométrique, sinon ``unif``.
+         - ``unif`` : 1 pour chaque arête.
+         - ``geom`` : distance euclidienne entre les deux extrémités.
+           Échoue si le graphe n'est pas géométrique (utiliser
+           [[``-xy``]]).
+         - ``rand01`` : nombre aléatoire entre 0 et 1.
+         - ``file`` : valeurs indiquées dans le fichier ``fichier``
+           (``-`` pour l'entrée standard). Le fichier doit contenir une
+           liste de nombres à virgules séparés les uns des autres par
+           des caractères d'espacement. Les valeurs sont affectées aux
+           arêtes prises dans l'ordre lexicographique. La lecture échoue
+           si la fin du fichier ou un caractère invalide est atteint
+           avant que suffisamment de valeurs aient été lues.
+
+         Utiliser ``rand01`` avec un graphe non orienté ou encore
+         ``file`` cause un tri des arêtes dans chaque voisinage. Notez
+         que sans [[``-fast``]], les arêtes sont de toute façon toujours
+         triées, sinon il faut utiliser ``[[-op sort]] -fast`` pour voir
+         les arêtes dans l'ordre lexicographique.
+
+         [[``-check weights``]] permet d'afficher les valeurs des
+         arêtes.
 
    RÉGLAGES GLOBAUX
 

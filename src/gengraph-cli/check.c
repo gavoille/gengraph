@@ -14,6 +14,15 @@
 check_info CHECK = {};
 
 
+static void InitWeightsForCheck(query * Q)
+{
+  CHECK.iwMode = InitWeights(Q->G, CHECK.iwMode, CHECK.iwFile);
+  if (CHECK.iwMode == IW_FAIL) {
+    FatalError(GGERR_INIT_WEIGHTS_FAILED, GetCurInstrStr().s);
+  }
+}
+
+
 void Check(query* Q)
 {
   QueryInit(Q);
@@ -102,7 +111,7 @@ void Check(query* Q)
   }break;
 
   case CHECK_BELLMAN:{
-    if(!InitWeights(Q->G, Q->xy!=NULL? IW_GEO : IW_UNW)) FatalError(GGERR_INVALID_PARAMETER);
+    InitWeightsForCheck(Q);
     int u;
     double dk,sk,d,t,s=0;
     param_bellman *p=BellmanFord2(Q->G,CHECK.param.i[0],CHECK.param.i+1,NULL);
@@ -111,11 +120,11 @@ void Check(query* Q)
     for(int i=0;i<p->nsources;++i) printf(" %d", p->sources[i]);
     printf("\n");
     int const nfigures=floor(log10(Q->G->n-1))+1;
-    bool const stretches=Q->xy!=NULL && p->nsources==1;
+    bool const stretches=CHECK.iwMode==IW_GEO && p->nsources==1;
     for(int k=0;k<Q->G->n;k++){
       if(p->dist[k]==DBL_MAX) p->dist[k]=INFINITY; // p->dist[k]=inf
       printf("dist[%*d]=%-15lf parent=%-*d",nfigures,k,p->dist[k],stretches?nfigures+5:0,p->parent[k]);
-      if(stretches){ // compare à distance euclienne si graphe géométrique
+      if(stretches){ // compare à distance euclienne si distances géométriques
         dk=hypot(Q->G->pos[p->source].x-Q->G->pos[k].x,Q->G->pos[p->source].y-Q->G->pos[k].y);
         sk=(dk==0)? 1 : p->dist[k]/dk;
         if(sk>s) s=sk,u=k,d=dk; // vrai une fois car s=0 au départ
@@ -123,7 +132,7 @@ void Check(query* Q)
       }
       printf("\n");
     }
-    if(stretches){ // compare à distance euclienne si graphe géométrique
+    if(stretches){ // compare à distance euclienne si distances géométriques
       t=p->dist[u]; // ici stretch s = s(k->u) = d/t
       printf("maximum stretch: %lf",s);
       if(d==0) printf("\n"); else printf(" (=%lf/%lf)\n",t,d);
@@ -140,7 +149,7 @@ void Check(query* Q)
   }break;
 
   case CHECK_STRETCH: {
-    if(!InitWeights(Q->G,IW_GEO)) FatalError(GGERR_NOT_GEOMETRIC_GRAPH, GetCurInstrStr().s);
+    InitWeightsForCheck(Q);
     stretch_info_pair info=GetGraphStretch(Q->G);
     if(Q->G->n==0) printf("maximum stretch: %lf (empty graph)\n",info.max.s);
     else{
@@ -236,8 +245,8 @@ void Check(query* Q)
   }break;
 
   case CHECK_VOLM: {
-    if(!InitWeights(Q->G, Q->xy!=NULL? IW_GEO : IW_UNW)) FatalError(GGERR_INVALID_PARAMETER);
-    int * M = GetGraphVolm(Q->G);
+    InitWeightsForCheck(Q);
+    int *M=GetGraphVolm(Q->G);
     PrintDistribution(M,Q->G->n,10,"monotonic volume");
     free(M);
   } break;
@@ -372,6 +381,18 @@ void Check(query* Q)
     }else printf("- null graph\n");
     printf("- memory space: %'ld bytes\n",SizeOfGraph(Q->G));
   }break;
+
+  case CHECK_WEIGHTS: {
+    InitWeightsForCheck(Q);
+    for (int u = 0; u < Q->G->n; ++u) {
+      for (int a = 0; a < Q->G->d[u]; ++a) {
+        int v = Q->G->L[u][a];
+        if (!Q->G->sym || u <= v) {
+          printf("%d%s%d: %lf\n", u, Q->G->sym ? "-" : "->", v, Q->G->W[u][a]);
+        }
+      }
+    }
+  } break;
 
   #define RS_NI_FP "name-independent, fixed-port model"
   #define RS_L_FP  "labeled, fixed-port model"

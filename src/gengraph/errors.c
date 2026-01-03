@@ -86,6 +86,8 @@ void Error(int errorCode, ...)
       "dépassement arithmétique.",
     [GGERR_INVALID_FUNCTION_CODE] =
       "code inconnu dans la fonction ``%s``.",
+    [GGERR_INIT_WEIGHTS_FAILED] =
+      "échec de l'initialisation des valeurs des arêtes pour ``%s``.",
     [GGERR_UNKNOWN_ERROR] =
       "erreur inconnue…",
 

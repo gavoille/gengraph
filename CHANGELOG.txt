@@ -826,6 +826,8 @@ HISTORIQUE
          - Avec [[``-check``]], la spécification de variante avec
            ``variant <v>`` doit maintenant être faite à la toute fin des
            paramètres, comme pour les graphes et les opérations.
+         - Nouvelle option [[``-weights``]], et nouvel algorithme
+           [[``-check weights``]].
          - Les tests et les propriétés sont maintenant spécifiés
            directement avec les commandes qui les utilisent, il devient
            inutile d'utiliser ``-test`` et ``-prop``. Les tests sont

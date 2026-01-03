@@ -1,5 +1,7 @@
 #include "graph.h"
+#include "util/misc.h"
 #include "xy.h"
+#include "algos/algos.h"
 
 
 graph* new_graph(int n)
@@ -62,30 +64,27 @@ graph* new_fullgraph(int n)
 }
 
 graph * clone_graph(graph const * H)
-/*
-  Clone complètement H. Comme avec free_graph(), les tableaux doivent être
-  alloués ou à NULL.
-*/
+/* Clone complètement H. G->d et G->L doivent être remplis. */
 {
   NALLOCO(graph, G, *H);
   int const n = G->n;
   ALLOC(G->d, n);
-  memcpy(G->d, H->d, n * sizeof(*G->d));
+  hm_memcpy(G->d, H->d, n);
   ALLOC(G->L, n);
   for (int u = 0; u < n; ++u) {
     ALLOC(G->L[u], G->d[u]);
-    memcpy(G->L[u], H->L[u], G->d[u] * sizeof(*G->L[u]));
+    hm_memcpy(G->L[u], H->L[u], G->d[u]);
   }
   if (H->W != NULL) {
     ALLOC(G->W, n);
     for (int u = 0; u < n; ++u) {
       ALLOC(G->W[u], G->d[u]);
-      memcpy(G->W[u], H->W[u], G->d[u] * sizeof(*G->W[u]));
+      hm_memcpy(G->W[u], H->W[u], G->d[u]);
     }
   }
   if (H->pos != NULL) {
     ALLOC(G->pos, G->n);
-    memcpy(G->pos, H->pos, G->n * sizeof(*G->pos));
+    hm_memcpy(G->pos, H->pos, G->n);
   }
   return G;
 }
@@ -112,13 +111,15 @@ extern inline void DegreesZero(graph * const G);
 
 
 long SizeOfGraph(graph const * G)
-/* Donne la taille mémoire (nombre d'octets) utilisé par le graphe G. */
+/*
+  Donne la taille mémoire (nombre d'octets) utilisée par le graphe G.
+*/
 {
   int const n=G->n;
   long t=sizeof(*G) + n*sizeof(*G->d) + n*sizeof(*G->L);
   if(G->W!=NULL) t += n*sizeof(*G->W);
   if(G->pos!=NULL) t += n*sizeof(*G->pos);
-  for(int u=0;u<n;u++) t += G->d[u]*sizeof(**G->L);
+  for(int u=0;u<n;u++) t += G->d[u]*(sizeof(**G->L) + (G->W!=NULL? sizeof(**G->W):0));
   return t;
 }
 
@@ -143,7 +144,96 @@ void GraphRealloc(graph* G, int const* D)
   for(int u=0;u<n;u++){
     int d=D[u];
     REALLOC(G->L[u],d);
+    if(G->W!=NULL) REALLOC(G->W[u],d);
     G->d[u]=min(G->d[u],d);
   }
   G->m=-1; // le nombre d'arêtes n'est plus à jour
+}
+
+
+int InitWeights(graph * G, int code, char const * filepath)
+/*
+  Initialise le poids des arcs du graphe G, c'est-à-dire le tableau
+  G->W, qui est éventuellement alloué. L'initialisation dépend de code
+  (cf. l'enum IW_xxx). filepath n'est utilisé qu'avec IW_FILE.
+
+  Retourne le code effectivement utilisé (différent du code initial si
+  c'était IW_DFL), ou IW_FAIL en cas d'échec.
+
+  Effet de bord : les arêtes de G sont possiblement triées.
+*/
+{
+  if (G == NULL || (code == IW_GEO && G->pos == NULL)) {
+    return IW_FAIL;
+  }
+  if (code == IW_DFL && G->pos != NULL) {
+    code = IW_GEO;
+  }
+
+  if (G->W != NULL) {
+    for (int u = 0; u < G->n; ++u) {
+      free(G->W[u]);
+    }
+  } else {
+    ALLOC(G->W, G->n);
+  }
+  for (int u = 0; u < G->n; ++u) {
+    ALLOC(G->W[u], G->d[u]);
+  }
+
+  int * A = NULL; // pour chaque sommet, le nombre de voisins déjà traités
+  if ((code == IW_R01 && G->sym) || code == IW_FILE) {
+    SortGraph(G);
+    if (G->sym) {
+      ALLOC0(A, G->n);
+    }
+  }
+
+  FILE * file;
+  if (code == IW_FILE) {
+    file = strcmp(filepath, "-") == 0 ? stdin : fopen(filepath, "rb");
+    if (!file) {
+      free(A);
+      return IW_FAIL;
+    }
+  }
+
+  // parcourt tous les arcs de G
+  for (int u = 0; u < G->n; ++u) {
+    for (int a = A != NULL ? A[u] : 0; a < G->d[u]; ++a) {
+      int v = G->L[u][a];
+      double w;
+      switch (code) {
+      case IW_GEO:
+        w = hypot(G->pos[u].x - G->pos[v].x, G->pos[u].y - G->pos[v].y);
+        break;
+      case IW_R01:
+        w = RAND01();
+        break;
+      case IW_FILE:
+        if (fscanf(file, "%lf", &w) != 1) {
+          free(A);
+          fclose(file);
+          return IW_FAIL;
+        }
+        break;
+      default:
+        w = 1.;
+      }
+      G->W[u][a] = w;
+      if (A != NULL) {
+        assert(A[v] < G->d[v] && G->L[v][A[v]] == u);
+        G->W[v][A[v]] = w;
+        ++A[v];
+      }
+    }
+  }
+
+  free(A);
+
+  if (code == IW_FILE && file != stdin) {
+    fclose(file);
+  }
+
+  return code;
 }

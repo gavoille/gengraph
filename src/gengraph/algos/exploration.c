@@ -1,5 +1,4 @@
 #include "exploration.h"
-#include "../util/misc.h"
 #include "../xy.h"
 
 
@@ -382,37 +381,6 @@ void free_param_bellman(param_bellman* p)
   return;
 }
 
-bool InitWeights(graph* G, int code)
-/*
-  Initialise le poids des arcs du graphe G, c'est-à-dire le tableau
-  G->W, qui est éventuellement alloué. L'initialisation dépend de code
-  (cf. l'enum IW_xxx). Retourne vrai ssi tout s'est bien passé.
-*/
-{
-  if(G==NULL) return false;
-  if((code==IW_GEO)&&(G->pos==NULL)) return false;
-
-  int const n=G->n;
-  if(G->W==NULL) ALLOC0(G->W,n);
-
-  // parcourt tous les arcs de G
-  for(int u=0;u<n;u++){
-    int d=G->d[u];
-    free(G->W[u]);
-    ALLOC(G->W[u],d);
-    for(int i=0;i<d;++i){
-      int v=G->L[u][i];
-      switch(code){
-      case IW_GEO: G->W[u][i]=hypot(G->pos[u].x-G->pos[v].x,G->pos[u].y-G->pos[v].y); break;
-      case IW_UNW: G->W[u][i]=1; break;
-      case IW_R01: G->W[u][i]=RAND01(); break;
-      default: assert(false);
-      }
-    }
-  }
-
-  return true;
-}
 
 static double MinPositiveWeight(graph const* G)
 /*

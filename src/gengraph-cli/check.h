@@ -36,6 +36,7 @@ enum {
   CHECK_KINDEPSAT,
   CHECK_CLIQUE,
   CHECK_INFO,
+  CHECK_WEIGHTS,
   CHECK_RS,
     CHECK_RS_CLUSTER,
     CHECK_RS_DCR,
@@ -53,6 +54,9 @@ typedef struct {
     graph * G; // graphe paramètre
   } param;
   int variant; // valeur donnée avec le mot clef « variant »
+
+  int iwMode; // mode d'initialisation des valeurs des arêtes (option -weights)
+  char const * iwFile; // chemin d'un fichier dans lequel lire les valeurs
 } check_info;
 
 extern check_info CHECK;

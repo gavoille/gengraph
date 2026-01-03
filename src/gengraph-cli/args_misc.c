@@ -1,5 +1,7 @@
 #include "args.h"
 #include "util.h"
+#include "check.h"
+#include <gengraph/graph.h>
 #include <gengraph/xy.h>
 #include <gengraph-formats/format.h>
 #include <clih/clih.h>
@@ -184,7 +186,7 @@ bool ParseMiscOptions(void)
   } else if (ARG_IN("-print-stack", "-print-stack-tree")) {
     PrintStack(ARGS.caseI >= 1);
 
-  // Réglages pour les prochaines requêtes
+  // Réglages pour les prochaines commandes
   } else if (ARG_EQ("-seed-bits")) {
     char const * arg = NextArg("b");
     if (strcmp(arg, "-") == 0) {
@@ -204,6 +206,16 @@ bool ParseMiscOptions(void)
     default_xy = NULL;
     if (Q->xy != NULL) {
       default_xy = clone_query_xy(Q->xy,0);
+    }
+  } else if (ARG_EQ("-weights")) {
+    CHECK.iwMode = index_of_str(NextArg("mode"), {
+        [IW_DFL] = "default", [IW_UNW] = "unif", [IW_GEO] = "geom",
+        [IW_R01] = "rand01", [IW_FILE] = "file",
+      });
+    if (CHECK.iwMode < 0) {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
+    } else if (CHECK.iwMode == IW_FILE) {
+      CHECK.iwFile = NextArg("file");
     }
 
   } else {
@@ -263,7 +275,9 @@ bool ParseQueryOptions(void)
   } else if (ARG_EQ("-id")) {
     query * Q = GetLastQNonInit(true);
     NextArg("id", "%d", &Q->id);
-    if (Q->id < 0) FatalError(GGERR_NEGATIVE_ID, Q->id);
+    if (Q->id < 0) {
+      Q->id = -1;
+    }
   } else if (ARG_EQ("-directed")) {
     query * Q = GetLastQNonInit(false);
     Q->directed = Q->loop = true;

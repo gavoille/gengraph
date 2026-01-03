@@ -55,4 +55,22 @@ long SizeOfGraph(graph const * G);
 void GraphRealloc(graph* G, int const* D);
 
 
+/*
+  Pour la génération des poids des arêtes. On pourrait faire un RAND
+  dans [a,b]. Si le graphe est géométrique, on pourrait de manière
+  générale prendre toutes les façons de générer des points en 2D
+  produites par -xy et prendre la norme entre les extrémités des arêtes.
+*/
+enum {
+  IW_FAIL = -1, // échec du calcul des valuations
+  IW_DFL,  // par défaut : GEO pour un graphe géométrique, sinon UNW
+  IW_UNW,  // graphe valué uniformément
+  IW_GEO,  // graphe euclidien
+  IW_R01,  // valuations aléatoires dans [0,1]
+  IW_FILE, // valuations lues dans un fichier
+};
+
+int InitWeights(graph * G, int code, char const * filepath);
+
+
 #endif

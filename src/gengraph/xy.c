@@ -73,7 +73,7 @@ int LoadXY(query_xy* xy, int n)
   int n2, i;
   char c;
   if (strcmp(xy->file, "-") != 0) {
-    f = fopen(xy->file, "r"); // ouvre en lecture
+    f = fopen(xy->file, "rb"); // ouvre en lecture
     if (f == NULL) FatalError(GGERR_CANNOT_ACCESS_FILE, xy->file);
   }
   while (fscanf(f, " //%*[^\n]%c", &c) > 0); // saute les commentaires

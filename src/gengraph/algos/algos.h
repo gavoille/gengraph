@@ -45,7 +45,7 @@ typedef struct {
 
 
 // ops.c
-void SortGraph(graph* G);
+void SortGraph(graph * G);
 
 void RemoveVertex(graph* G, int u);
 

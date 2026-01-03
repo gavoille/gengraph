@@ -4,7 +4,54 @@
 #include "../conv.h"
 
 
-void SortGraph(graph* G)
+static void StoreWeights(double * * W, int * counts, int d, int const L[d], double const inW[d])
+/*
+  Stocke dans W les poids inW du voisinage L. W est un double pointeur
+  car on prend en charge les multigraphes. Ne fait rien si W=NULL.
+  Sinon, W et counts doivent être de taille n (le nombre de sommets du
+  graphe) et counts doit être initialisé avec des zéros. counts est
+  rendu tout à zéro. Complexité : O(d).
+*/
+{
+  if (W == NULL) return;
+  for (int a = 0; a < d; ++a) {
+    ++counts[L[a]];
+  }
+  for (int a = 0; a < d; ++a) {
+    int v = L[a];
+    if (W[v] == NULL) {
+      ALLOC(W[v], counts[v]);
+      counts[v] = 0;
+    }
+    W[v][counts[v]] = inW[a];
+    ++counts[v];
+  }
+  for (int a = 0; a < d; ++a) {
+    counts[L[a]] = 0;
+  }
+}
+
+static void RestoreWeights(double * * W, int * counts, int d, int const L[d], double outW[d])
+/*
+  Fait le contraire de StoreWeights : remet dans outW les poids stockés
+  dans W pour le voisinage L.
+*/
+{
+  if (W == NULL) return;
+  for (int a = 0; a < d; ++a) {
+    int v = L[a];
+    outW[a] = W[v][counts[v]];
+    ++counts[v];
+  }
+  for (int a = 0; a < d; ++a) {
+    int v = L[a];
+    free(W[v]);
+    W[v] = NULL;
+    counts[v] = 0;
+  }
+}
+
+void SortGraph(graph * G)
 /*
   Force le tri (même si G->sort vrai) des listes d'adjacence d'un graphe
   G, c'est-à-dire pour chaque sommet u, G->L[u] est une liste d'entiers
@@ -14,19 +61,29 @@ void SortGraph(graph* G)
   longues sont triées avec un tri par comptage en O(d+n).
 
   Si le tri rapide est utilisé à chaque fois, la complexité est à peu
-  près en O(n+m*log(m/n)).
+  près de O(n+m*log(m/n)).
+
+  La réassignation des valeurs des arêtes est prise en charge si
+  G->W<>NULL.
 */
 {
   if (G == NULL) return;
   NALLOC0(int, counts, G->n);
+  double * * W = NULL;
+  if (G->W != NULL) {
+    ALLOC(W, G->n);
+  }
   for (int u = 0; u < G->n; ++u) {
+    StoreWeights(W, counts, G->d[u], G->L[u], G->W[u]);
     if (G->d[u] * lg(G->d[u]) < G->n) { // petit degré : tri rapide
       SORT_IF_NEEDED(G->L[u], G->d[u], fcmp_int);
     } else { // grand degré : tri par comptage
       SortInt(G->L[u], G->L[u], G->d[u], 0, &G->n, counts, SORT_INC);
     }
+    RestoreWeights(W, counts, G->d[u], G->L[u], G->W[u]);
   }
   free(counts);
+  free(W);
   G->sort = true;
 }
 
@@ -65,7 +122,7 @@ void HalfGraph(graph* G, int code)
   croissant et les tables raccourcies (realloc). Cela permet de faire
   des parcours de graphe deux fois plus rapidement, par exemple, pour
   vérifier qu'une coloration est propre. Le champ ->sym est mis à
-  jour. L'exécution est plus rapide si code=0.
+  jour. L'exécution est plus rapide si code=0. G->W est géré.
 */
 {
   if(G==NULL || !G->sym) return;
@@ -81,10 +138,12 @@ void HalfGraph(graph* G, int code)
       if(G->L[u][i]>=u) break;
     if(code){ // il faut v>u
       while((i<d)&&(G->L[u][i]==u)) i++; // les boucles
-      memmove(G->L[u],G->L[u]+i,(G->d[u]-i)*sizeof(int));
-      i=G->d[u]-i;
+      D[u]=G->d[u]-i;
+      hm_memmove(G->L[u],G->L[u]+i,D[u]);
+      if(G->W!=NULL) hm_memmove(G->W[u],G->W[u]+i,D[u]);
+    }else{
+      D[u]=i; // coupe la liste à i
     }
-    D[u]=i; // coupe la liste à i
   }
 
   GraphRealloc(G,D); // modifie toutes les listes d'adjacence
