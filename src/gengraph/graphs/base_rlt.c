@@ -80,7 +80,7 @@ int rlt(query* Q)
           if((j==Rj)&&(di>1)) continue; // AR même colonne et A,R pas voisins
           if((i==Ri)&&(dj>1)) continue; // AR même ligne et A,R pas voisins
           if(max(di,dj)>d) continue; // [AR] est trop long
-          if(pgcd(di,dj)!=1) continue; // ]AR[ contient un point entier
+          if(gcd(di,dj)!=1) continue; // ]AR[ contient un point entier
           A.x=j;B.x=2*Rj-j;
           // est-ce que ]AB[ intersecte une arête de E ?
           for(k=0;k<nE;k+=4){ // pour toutes les arêtes e=(E0,E1) de E

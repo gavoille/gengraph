@@ -500,6 +500,10 @@ bool PS1(graph* G, path* P, ps1_options options)
 
   int const n=G->n;
 
+  if(options.version>0 && options.cfl!=NULL){
+    options.cfl->n=-1; // pour indiquer que la structure n'a pas été remplie
+  }
+
   /* Ici on élimine un certain nombre de cas faciles à tester.
      Attention ! vérifier que G est dans PS1 dans ces cas là ne suffit
      pas (ce qui revient à vérifier que PS1(G,{})=VRAI). Il faut être
@@ -949,11 +953,17 @@ bool PS1(graph* G, path* P, ps1_options options)
 
 
 void free_conflict(conflict const* c)
+/*
+  Libère les données du graphe des conflits. La structure conflict
+  elle-même n'est pas désallouée car généralement allouée sur la pile.
+  Si c->n<0, on ne fait rien car c'est un marqueur d'absence de donnée.
+*/
 {
+  if(c->n<0) return;
   int u;
   // efface la liste des composantes maximales
   for(u=0;u<c->ncmax;u++) free(c->cmax[u]);
   // efface le graphe des conflits
   for(u=0;u<c->G->n;u++) free(c->comp[u]);
-  free_graph(c->G); // c.G->L après c.G->n n'ont pas été alloués ou sont déjà libérés
+  free_graph(c->G); // c.G->L après c.G->n n'ont pas été alloués ou ont déjà été libérés
 }

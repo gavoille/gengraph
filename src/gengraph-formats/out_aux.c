@@ -80,6 +80,20 @@ void PrintGraphName(query * Q, FILE * file, bool seed)
 { PrintGraphNameAux(Q, file, 0, seed); }
 
 
+cstring CurDateTimeStr(void)
+/*
+  Renvoie la date et l'heure actuelles sous forme de chaîne de
+  caractères. Il ne faut pas faire de free() sur le pointeur retourné.
+*/
+{
+  static char date[32];
+  int written = strftime(date, array_len(date),
+      "%d/%m/%Y - %H:%M:%S", localtime(&(time_t){ time(NULL) }));
+  if (written == 0) date[0] = '\0';
+  return date;
+}
+
+
 void Header(FILE * file, query * Q, cstring prefix, int d[Q->n])
 /*
   Affiche un préambule pour la requête Q dans le fichier file, si le

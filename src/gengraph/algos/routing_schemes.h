@@ -8,6 +8,27 @@
 typedef struct query query;
 
 
+// pour le champ mode de routing_scenario
+enum {
+  SC_NONE,
+  SC_ALL,
+  SC_ONE,
+  SC_NPAIRS,
+  SC_PAIR,
+  SC_EDGES,
+  SC_UV,
+  SC_UNTIL,
+};
+
+// pour le champ hash de routing_scenario
+enum {
+  H_PRIME,
+  H_SHUFFLE,
+  H_MIX,
+  H_MOD,
+};
+
+
 // scénario de routage
 typedef struct {
   int mode,u,v,dist;
@@ -40,7 +61,7 @@ typedef struct {
   table **W; // tables des voisins dans le cluster
   int *H; // hashs des sommets
   int *C; // pour routage vers voisins de couleur i
-  int center; // centre du cluster (pour RS_SCENARIO.variant=1)
+  int center; // centre du cluster (pour scenario.variant=1)
 } rs_cluster_tables;
 
 
@@ -95,29 +116,6 @@ typedef struct {
   int core_size;
 } rs_hdlbr_tables;
 
-
-// pour RS_SCENARIO.mode
-enum {
-  SC_NONE,
-  SC_ALL,
-  SC_ONE,
-  SC_NPAIRS,
-  SC_PAIR,
-  SC_EDGES,
-  SC_UV,
-  SC_UNTIL,
-};
-
-// Codes pour les fonctions de hachage (-check routing hash)
-enum {
-  H_PRIME,
-  H_SHUFFLE,
-  H_MIX,
-  H_MOD,
-};
-
-
-void RS_Start(routing_scenario scenario, cstring name, cstring type, graph *G, query const *Q);
 
 rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k);
 rt_length rs_cluster_length;

@@ -117,19 +117,6 @@ int UF_Find(int x, int* parent)
 extern inline void UF_Union(int x, int y, int* parent, int* height);
 
 
-cstring CurDateTimeStr(void)
-/*
-  Renvoie la date et l'heure actuelles sous forme de chaîne de
-  caractères. Il ne faut pas faire de free() sur le pointeur retourné.
-*/
-{
-  static char date[32];
-  int written = strftime(date, array_len(date), "%d/%m/%Y - %H:%M:%S", localtime((time_t[]){ time(NULL) }));
-  if (written == 0) date[0] = '\0';
-  return date;
-}
-
-
 int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code)
 /*
   Utilise le rng fourni, ou le générateur d'aléatoire principal si

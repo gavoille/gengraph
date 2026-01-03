@@ -70,10 +70,10 @@ bool SegmentsInters(point p1, point q1, point p2, point q2)
 }
 
 
-int pgcd(int a, int b)
+int gcd(int a, int b)
 /*
   Renvoie le plus grand commun diviseur de a et b. NB: a et b premier
-  entre eux ssi |pgcd(a,b)|=1.
+  entre eux ssi |gcd(a,b)|=1.
 */
 {
   while(a!=0){ int c=a; a=b%a; b=c; }

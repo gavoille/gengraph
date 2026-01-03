@@ -3,6 +3,7 @@
 #include "help.h"
 #include <gengraph/xy.h>
 #include <gengraph/util/math.h>
+#include <gengraph/util/misc.h>
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/path.h>
 #include <gengraph/algos/routing_schemes.h>
@@ -20,6 +21,47 @@ static void InitWeightsForCheck(query * Q)
   if (CHECK.iwMode == IW_FAIL) {
     FatalError(GGERR_INIT_WEIGHTS_FAILED, GetCurInstrStr().s);
   }
+}
+
+
+static void RS_Start(cstring name, cstring type, graph *G, query const *Q)
+/*
+  Vérifications et affichages faits pour tous les schémas de routage, au
+  début de la procédure.
+  - name : le nom du schéma
+  - type : sa catégorie (name-independent...)
+  - G : le graphe sur lequel le schéma doit être appliqué
+*/
+{
+  printf("\nROUTING SCHEME\n");
+  Bar();
+  printf("- name: %s\n",name);
+  printf("- type: %s\n",type);
+  printf("- command: "); PrintInvocationCmd(stdout); printf("\n");
+  printf("- date: %s\n",CurDateTimeStr());
+  printf("- seed: %" PRIu64 "\n",Q->seed);
+  printf("- time for loading/generating the graph: %s\n",TopChrono(1));
+  if(CountEdges(G)<1) FatalError(GGERR_NO_EDGE_IN_GRAPH); // il faut au moins 1 arête
+  param_dfs *X=dfs(G,0,NULL);
+  int c=X->nc;
+  free_param_dfs(X);
+  if(c!=1) FatalError(GGERR_NOT_CONNECTED_GRAPH, 0); // il doit être connexe
+  printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
+  graph_info info=GraphMainInfo(G);
+  printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
+  printf("- #nodes: %d\n",G->n);
+  printf("- #edges: %ld\n",G->m); // G->m est a jour
+  printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
+  if(!info.simpleUndir) FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH); // le graphe doit être simple
+  static cstring const hashNames[] =
+      { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" },
+    scenarioNames[] = {
+        [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "n pairs", [SC_PAIR] = "pair",
+        [SC_EDGES] = "edges", [SC_ONE] = "one-to-all", [SC_UV] = "u->v",
+      };
+  printf("- hash: %s\n- scenario: ", TAKE_IF_PRESENT(hashNames, CHECK.rscen.hash, "?"));
+  if(CHECK.rscen.mode==SC_UNTIL) printf("until stretch ≥ %lg\n", CHECK.rscen.stretch);
+  else printf("%s\n", TAKE_IF_PRESENT(scenarioNames, CHECK.rscen.mode, "?"));
 }
 
 
@@ -398,7 +440,7 @@ void Check(query* Q)
   #define RS_L_FP  "labeled, fixed-port model"
 
   case CHECK_RS_CLUSTER:{
-    RS_Start(CHECK.rscen,"cluster",RS_NI_FP,Q->G,Q);
+    RS_Start("cluster",RS_NI_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -419,7 +461,7 @@ void Check(query* Q)
   }break;
 
   case CHECK_RS_DCR:{
-    RS_Start(CHECK.rscen,"dcr",RS_NI_FP,Q->G,Q);
+    RS_Start("dcr",RS_NI_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -440,7 +482,7 @@ void Check(query* Q)
   }break;
 
   case CHECK_RS_AGMNT:{
-    RS_Start(CHECK.rscen,"agmnt",RS_NI_FP,Q->G,Q);
+    RS_Start("agmnt",RS_NI_FP,Q->G,Q);
 
     // paramètre
     CHECK.variant |= 4; // bit-2 à 1 ssi AGMNT
@@ -461,7 +503,7 @@ void Check(query* Q)
   }break;
 
   case CHECK_RS_TZRPLG:{
-    RS_Start(CHECK.rscen,"tz rplg",RS_L_FP,Q->G,Q);
+    RS_Start("tz rplg",RS_L_FP,Q->G,Q);
 
     // paramètre
     double t=CHECK.param.d[0]; // t=paramètre (exposant du RPLG)
@@ -480,7 +522,7 @@ void Check(query* Q)
   }break;
 
   case CHECK_RS_BC:{
-    RS_Start(CHECK.rscen,"bc",RS_L_FP,Q->G,Q);
+    RS_Start("bc",RS_L_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -498,7 +540,7 @@ void Check(query* Q)
   }break;
 
   case CHECK_RS_HDLBR:{
-    RS_Start(CHECK.rscen,"hdlbr",RS_NI_FP,Q->G,Q);
+    RS_Start("hdlbr",RS_NI_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre

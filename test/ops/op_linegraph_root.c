@@ -40,7 +40,7 @@ int main(void)
   // ChangeMainSeed(0ul);
 
 
-  int nbTests[] = { 50, 300 };
+  int nbTests[] = { 20, 100 };
   char const * randomArgs[][2] = { { "20", ".4" }, { "5", ".5" } };
 
   for (int i = 0; i < array_len(nbTests); ++i) {

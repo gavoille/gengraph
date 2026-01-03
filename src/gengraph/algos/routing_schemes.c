@@ -50,46 +50,6 @@ static bool MMM_IndirectTableNotNull(int i, void const *data)
   MinMaxMoy(n, &(MMM_indirect_tables){C,T}, MMM_IndirectTableSize, MMM_IndirectTableNotNull, str)
 
 
-void RS_Start(routing_scenario scenario, cstring name, cstring type, graph *G, query const *Q)
-/*
-  Partie commune à tous les schémas de routage.
-  - nom: est le nom du schéma
-  - type: sa catégorie (name-independent ...)
-  - G: le graphe sur lequel le schéma doit être appliqué
-*/
-{
-  printf("\nROUTING SCHEME\n");
-  Bar();
-  printf("- name: %s\n",name);
-  printf("- type: %s\n",type);
-  printf("- command: "); PrintInvocationCmd(stdout); printf("\n");
-  printf("- date: %s\n",CurDateTimeStr());
-  printf("- seed: %" PRIu64 "\n",Q->seed);
-  printf("- time for loading/generating the graph: %s\n",TopChrono(1));
-  if(CountEdges(G)<1) FatalError(GGERR_NO_EDGE_IN_GRAPH); // il faut au moins 1 arête
-  param_dfs *X=dfs(G,0,NULL);
-  int c=X->nc;
-  free_param_dfs(X);
-  if(c!=1) FatalError(GGERR_NOT_CONNECTED_GRAPH, 0); // il doit être connexe
-  printf("- checking connectivity: Ok (%s)\n",TopChrono(1));
-  graph_info info=GraphMainInfo(G);
-  printf("- checking graph type: simple and undirected (%s)\n",TopChrono(1));
-  printf("- #nodes: %d\n",G->n);
-  printf("- #edges: %ld\n",G->m); // G->m est a jour
-  printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
-  if(!info.simpleUndir) FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH); // le graphe doit être simple
-  static cstring const hashNames[] =
-      { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" },
-    scenarioNames[] = {
-        [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "n pairs", [SC_PAIR] = "pair",
-        [SC_EDGES] = "edges", [SC_ONE] = "one-to-all", [SC_UV] = "u->v",
-      };
-  printf("- hash: %s\n- scenario: ", TAKE_IF_PRESENT(hashNames, scenario.hash, "?"));
-  if(scenario.mode==SC_UNTIL) printf("until stretch ≥ %lg\n", scenario.stretch);
-  else printf("%s\n", TAKE_IF_PRESENT(scenarioNames, scenario.mode, "?"));
-}
-
-
 int nca_bfs(int u, int v, param_bfs const *X)
 /*
   Calcule le plus petit ancêtre commun entre u et v dans l'arbre donné
@@ -402,7 +362,7 @@ int hash_shuffle(int u, int n)
 int *MakeHash(int *H, int n, int k, int M)
 /*
   Calcule un hash h:[0,n[->[0,k[ avec k<=n selon la méthode M (voir la
-  variable RS_SCENARIO.hash). Remplit et renvoie le tableau H de taille n
+  variable scenario.hash). Remplit et renvoie le tableau H de taille n
   (ou bien un nouveau tableau alloué si H=NULL). Si M n'est pas une
   valeur reconnue, on fait comme si M=H_MOD. On renvoie NULL si n<=0. En
   général, il faut éviter de faire un modulo (%) qui est jusqu'à 200
@@ -454,10 +414,10 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
   k>0. On renvoie les tables calculées. Le stretch est toujours <=
   5. Cependant lorsque k=1 le stretch devient <= 3.
 
-  Si bit-0 de RS_SCENARIO.variant=1, alors les tables B sont vides.
-  Si bit-1 de RS_SCENARIO.variant=1, alors les tables W sont vides.
-  Si bit-2 de RS_SCENARIO.variant=1, alors les tables B des voisins du cluster sont vides.
-  Si bit-3 de RS_SCENARIO.variant=1, alors les tables B des voisins du cluster n'ont pas de sommets du cluster.
+  Si bit-0 de scenario.variant=1, alors les tables B sont vides.
+  Si bit-1 de scenario.variant=1, alors les tables W sont vides.
+  Si bit-2 de scenario.variant=1, alors les tables B des voisins du cluster sont vides.
+  Si bit-3 de scenario.variant=1, alors les tables B des voisins du cluster n'ont pas de sommets du cluster.
 */
 {
   int const n=G->n;
@@ -934,7 +894,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
     par défaut. NB: Le nom du sommet de couleur i est C[i]. On ne se
     sert pas de W[u]->dist. Si W[u] est vide, alors on ne la supprime
     pas de façon à avoir le port par défaut. Dans le cas bit-1 de
-    RS_SCENARIO.variant=1, toutes les tables sont vides (routage dans l'étoile
+    scenario.variant=1, toutes les tables sont vides (routage dans l'étoile
     sans table pour le center et les feuilles).
   */
 
@@ -1018,7 +978,7 @@ int rs_cluster_length(routing_scenario scenario, int u, int v, void *tables)
   n'a pu être déterminée. Dans X on a toutes les tables nécessaire au
   schéma, notamment les tables B,S,R,W. Si u<0 alors on teste la
   validité des tables (et on renvoie une valeur non-nulle en cas
-  d'erreur). L'algorithme dépend du bit-1 de RS_SCENARIO.variant.
+  d'erreur). L'algorithme dépend du bit-1 de scenario.variant.
 
   Amélioration possible: Lorsque u a des voisins dans C, alors, plutôt
   que d'aller vers ->vdp, choisir un landmark de C parmi un ensemble
@@ -1110,9 +1070,9 @@ rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k)
   Calcule pour le graphe G le routing scheme DCR ou AGMNT de paramètre
   k>0 correspondant au nombre de couleurs. On renvoie les tables ainsi
   calculées. Le stretch est toujours <= 5 (DCR) ou <=3 pour AGMNT. La
-  distinction entre DCR et AGMNT se fait par le bit-2 de RS_SCENARIO.variant. Les
+  distinction entre DCR et AGMNT se fait par le bit-2 de scenario.variant. Les
   champs ->CONT et ->F qui sont également NULL pour DCR. Le bit-0 de
-  RS_SCENARIO.variant est réservé au choix des landmarks de plus haut degré,
+  scenario.variant est réservé au choix des landmarks de plus haut degré,
   variante valable aussi bien pour DCR que pour AGMNT.
 
   Si une couleur n'existe pas, alors cela marche quand même: les
@@ -1937,7 +1897,7 @@ rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t)
   paramètre t attendu (power-law exponent) est celui du graphe G
   fournit. Les performances de ce schéma sont meilleures si le
   paramètre t est le bon, mais marche quel que soit t>1.5. Les valeurs
-  de t et de RS_SCENARIO.variant permettent de calculer le nombre de landmarks.
+  de t et de scenario.variant permettent de calculer le nombre de landmarks.
   L'ensemble des landmarks est aussi nommé "core" du graphe par Chung
   & Lu.
 
@@ -1967,7 +1927,7 @@ rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t)
   // C[i]=liste des landmarks, i=0..core_size-1
 
   // calcule D = liste triée (ordre croissant) des degrés des sommets
-  // ou permutation aléatoire des sommets (si RS_SCENARIO.variant=2)
+  // ou permutation aléatoire des sommets (si scenario.variant=2)
   int *D;
   if(scenario.variant<2) D=SortInt(G->d,NULL,n,1,NULL,NULL,SORT_INDEXi);
   if(scenario.variant==2){ // permutation aléatoire
@@ -1975,7 +1935,7 @@ rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t)
     Permute(D,n);
   }
 
-  // calcule core_size, dépend de RS_SCENARIO.variant et de t
+  // calcule core_size, dépend de scenario.variant et de t
   if((scenario.variant==0)&&(t>1.5)){
     gamma=(double)(t-2.0)/(double)(2.0*t-3.0);
     core_size=ceil(pow(n,gamma));
@@ -2700,7 +2660,7 @@ static long route_uv(routing_scenario scenario, graph const* G,
 /*
   Remplit la table de statistiques stat[][] et aussi de distance
   dist[][] des sommets testés avec h=longueur du routage de u à v
-  (dépend aussi de RS_SCENARIO.dist). Dans le scenario SC_EDGES les
+  (dépend aussi de scenario.dist). Dans le scenario SC_EDGES les
   distances ne sont pas mise à jour (la distance étant toujours
   1). Renvoie une valeur <0 si une erreur est survenue ou bien la
   distance entre u et v sinon. Le tableau n'est pas remplit si une
@@ -2763,7 +2723,7 @@ int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length
   Teste un scenario de routage pour le graphe G avec les tables de
   routage T et la fonction de longueur length(), puis affiche les
   distributions des longueurs de route, de distance et de stretch. Le
-  scenario est décrit par la variable globale RS_SCENARIO. La matrice
+  scenario est décrit par la variable globale scenario. La matrice
   distp[][] est une matrice partielle de distances du graphe
   (éventuellement calculées lors de la construction de T), permettant
   d'accélérer les tests. En effet, pour calculer le stretch on doit
@@ -3038,7 +2998,7 @@ int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length
     if(stat[k])
       for(j=0;j<=M[k];j++)
         if(stat[k][j]){
-          if(k){ u=pgcd(k,j); e.x=j/u; e.y=k/u; }
+          if(k){ u=gcd(k,j); e.x=j/u; e.y=k/u; }
           else{ e.x=0; e.y=1; } // pour dist=0, le stretch est 1+0
           e.z=stat[k][j];
           ptr=BSEARCH(&e,P,t,fcmp_stretch);
@@ -3062,7 +3022,7 @@ int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length
   // stretch moyen, écart type et stretch max
   /* on pourrait l'avoir directement avec P[], mais l'avantage avec
      stat[][] est qu'on peut aussi avoir la distance max qui atteint
-     le stretch max. On perd l'info dans P[] à cause du pgcd). */
+     le stretch max. On perd l'info dans P[] à cause du gcd). */
 
   double r=0,r2=0; // r=somme total des stretch, r2=somme du carré des stretch
   double smax=1; // smax=stretch max

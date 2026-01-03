@@ -93,7 +93,7 @@ bool LinesParallel(point p1, point q1, point p2, point q2);
 bool SegmentsInters(point p1, point q1, point p2, point q2);
 
 
-int pgcd(int a, int b);
+int gcd(int a, int b);
 
 int* power_law_seq(int n, double t, int *T);
 
