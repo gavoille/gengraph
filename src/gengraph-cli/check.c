@@ -398,7 +398,7 @@ void Check(query* Q)
   #define RS_L_FP  "labeled, fixed-port model"
 
   case CHECK_RS_CLUSTER:{
-    RS_Start("cluster",RS_NI_FP,Q->G,Q);
+    RS_Start(CHECK.rscen,"cluster",RS_NI_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -413,13 +413,13 @@ void Check(query* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_cluster_tables *RT=rs_cluster(Q->G,k); // construit
-    routing_test(Q->G,RT,rs_cluster_length,-1,NULL); // teste
+    rs_cluster_tables *RT=rs_cluster(CHECK.rscen,Q->G,k); // construit
+    routing_test(CHECK.rscen,Q->G,RT,rs_cluster_length,-1,NULL); // teste
     free_rs_cluster_tables(RT); // libère
   }break;
 
   case CHECK_RS_DCR:{
-    RS_Start("dcr",RS_NI_FP,Q->G,Q);
+    RS_Start(CHECK.rscen,"dcr",RS_NI_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -434,13 +434,13 @@ void Check(query* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_dcr_tables *RT=rs_dcr(Q->G,k);
-    routing_test(Q->G,RT,rs_dcr_length,-1,RT->dist);
+    rs_dcr_tables *RT=rs_dcr(CHECK.rscen,Q->G,k);
+    routing_test(CHECK.rscen,Q->G,RT,rs_dcr_length,-1,RT->dist);
     free_rs_dcr_tables(RT);
   }break;
 
   case CHECK_RS_AGMNT:{
-    RS_Start("agmnt",RS_NI_FP,Q->G,Q);
+    RS_Start(CHECK.rscen,"agmnt",RS_NI_FP,Q->G,Q);
 
     // paramètre
     CHECK.variant |= 4; // bit-2 à 1 ssi AGMNT
@@ -455,13 +455,13 @@ void Check(query* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_dcr_tables *RT=rs_dcr(Q->G,k);
-    routing_test(Q->G,RT,rs_agmnt_length,-1,RT->dist);
+    rs_dcr_tables *RT=rs_dcr(CHECK.rscen,Q->G,k);
+    routing_test(CHECK.rscen,Q->G,RT,rs_agmnt_length,-1,RT->dist);
     free_rs_dcr_tables(RT);
   }break;
 
   case CHECK_RS_TZRPLG:{
-    RS_Start("tz rplg",RS_L_FP,Q->G,Q);
+    RS_Start(CHECK.rscen,"tz rplg",RS_L_FP,Q->G,Q);
 
     // paramètre
     double t=CHECK.param.d[0]; // t=paramètre (exposant du RPLG)
@@ -474,13 +474,13 @@ void Check(query* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_tzrplg_tables *RT=rs_tzrplg(Q->G,t);
-    routing_test(Q->G,RT,rs_tzrplg_length,-1,NULL); // routage
+    rs_tzrplg_tables *RT=rs_tzrplg(CHECK.rscen,Q->G,t);
+    routing_test(CHECK.rscen,Q->G,RT,rs_tzrplg_length,-1,NULL); // routage
     free_rs_tzrplg_tables(RT); // libère les tables
   }break;
 
   case CHECK_RS_BC:{
-    RS_Start("bc",RS_L_FP,Q->G,Q);
+    RS_Start(CHECK.rscen,"bc",RS_L_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -493,12 +493,12 @@ void Check(query* Q)
 
     // construit, teste, puis libère les tables
     rs_bc_tables *RT=rs_bc(Q->G,k); // construit
-    routing_test(Q->G,RT,rs_bc_length,-1,RT->dist); // teste
+    routing_test(CHECK.rscen,Q->G,RT,rs_bc_length,-1,RT->dist); // teste
     free_rs_bc_tables(RT); // libère les tables
   }break;
 
   case CHECK_RS_HDLBR:{
-    RS_Start("hdlbr",RS_NI_FP,Q->G,Q);
+    RS_Start(CHECK.rscen,"hdlbr",RS_NI_FP,Q->G,Q);
 
     // paramètre
     int k=CHECK.param.i[0]; // k=paramètre
@@ -512,8 +512,8 @@ void Check(query* Q)
     Bar();
 
     // construit, teste, puis libère les tables
-    rs_hdlbr_tables *RT=rs_hdlbr(Q->G,k);
-    routing_test(Q->G,RT,rs_hdlbr_length,-1,NULL); // routage
+    rs_hdlbr_tables *RT=rs_hdlbr(CHECK.rscen,Q->G,k);
+    routing_test(CHECK.rscen,Q->G,RT,rs_hdlbr_length,-1,NULL); // routage
     free_rs_hdlbr_tables(RT); // libère les tables
   }break;
 

@@ -7,13 +7,12 @@
 static void StoreWeights(double * * W, int * counts, int d, int const L[d], double const inW[d])
 /*
   Stocke dans W les poids inW du voisinage L. W est un double pointeur
-  car on prend en charge les multigraphes. Ne fait rien si W=NULL.
-  Sinon, W et counts doivent être de taille n (le nombre de sommets du
-  graphe) et counts doit être initialisé avec des zéros. counts est
-  rendu tout à zéro. Complexité : O(d).
+  car on prend en charge les multigraphes. W et counts doivent être de
+  taille n (le nombre de sommets du graphe) et counts doit être
+  initialisé avec des zéros. counts est rendu tout à zéro. Complexité :
+  O(d).
 */
 {
-  if (W == NULL) return;
   for (int a = 0; a < d; ++a) {
     ++counts[L[a]];
   }
@@ -37,7 +36,6 @@ static void RestoreWeights(double * * W, int * counts, int d, int const L[d], do
   dans W pour le voisinage L.
 */
 {
-  if (W == NULL) return;
   for (int a = 0; a < d; ++a) {
     int v = L[a];
     outW[a] = W[v][counts[v]];
@@ -70,17 +68,15 @@ void SortGraph(graph * G)
   if (G == NULL) return;
   NALLOC0(int, counts, G->n);
   double * * W = NULL;
-  if (G->W != NULL) {
-    ALLOC(W, G->n);
-  }
+  if (G->W != NULL) ALLOC(W, G->n);
   for (int u = 0; u < G->n; ++u) {
-    StoreWeights(W, counts, G->d[u], G->L[u], G->W[u]);
+    if (W != NULL) StoreWeights(W, counts, G->d[u], G->L[u], G->W[u]);
     if (G->d[u] * lg(G->d[u]) < G->n) { // petit degré : tri rapide
       SORT_IF_NEEDED(G->L[u], G->d[u], fcmp_int);
     } else { // grand degré : tri par comptage
       SortInt(G->L[u], G->L[u], G->d[u], 0, &G->n, counts, SORT_INC);
     }
-    RestoreWeights(W, counts, G->d[u], G->L[u], G->W[u]);
+    if (W != NULL) RestoreWeights(W, counts, G->d[u], G->L[u], G->W[u]);
   }
   free(counts);
   free(W);

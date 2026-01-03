@@ -50,10 +50,7 @@ static bool MMM_IndirectTableNotNull(int i, void const *data)
   MinMaxMoy(n, &(MMM_indirect_tables){C,T}, MMM_IndirectTableSize, MMM_IndirectTableNotNull, str)
 
 
-routing_scenario RS_SCENARIO;
-
-
-void RS_Start(cstring name, cstring type, graph *G, query const *Q)
+void RS_Start(routing_scenario scenario, cstring name, cstring type, graph *G, query const *Q)
 /*
   Partie commune à tous les schémas de routage.
   - nom: est le nom du schéma
@@ -87,9 +84,9 @@ void RS_Start(cstring name, cstring type, graph *G, query const *Q)
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "n pairs", [SC_PAIR] = "pair",
         [SC_EDGES] = "edges", [SC_ONE] = "one-to-all", [SC_UV] = "u->v",
       };
-  printf("- hash: %s\n- scenario: ", TAKE_IF_PRESENT(hashNames, RS_SCENARIO.hash, "?"));
-  if(RS_SCENARIO.mode==SC_UNTIL) printf("until stretch ≥ %lg\n", RS_SCENARIO.stretch);
-  else printf("%s\n", TAKE_IF_PRESENT(scenarioNames, RS_SCENARIO.mode, "?"));
+  printf("- hash: %s\n- scenario: ", TAKE_IF_PRESENT(hashNames, scenario.hash, "?"));
+  if(scenario.mode==SC_UNTIL) printf("until stretch ≥ %lg\n", scenario.stretch);
+  else printf("%s\n", TAKE_IF_PRESENT(scenarioNames, scenario.mode, "?"));
 }
 
 
@@ -451,7 +448,7 @@ int *MakeHash(int *H, int n, int k, int M)
 }
 
 
-rs_cluster_tables *rs_cluster(graph const* G, int k)
+rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
 /*
   Calcule pour le graphe G le routing scheme cluster de paramètre
   k>0. On renvoie les tables calculées. Le stretch est toujours <=
@@ -479,7 +476,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   for(u=v=center=0;u<n;u++)
     if(G->d[u]>v) v=G->d[center=u];
 
-  if((RS_SCENARIO.variant&2)&&(k<v+1)) FatalError(GGERR_INVALID_PARAMETER); // paramètres incohérents
+  if((scenario.variant&2)&&(k<v+1)) FatalError(GGERR_INVALID_PARAMETER); // paramètres incohérents
   k=min(k,v+1); // k=taille effective du cluster=#colors
   printf("- cluster size: %d",k);
   printf(" (ceil{√n}=%d)\n",(int)ceil(sqrt(n)));
@@ -581,7 +578,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
   // construit le hash H[u]=0..k-1 de chaque sommet u=0..n-1
   // le sommet C[i] est en charge des sommets de hash i=0..k-1
 
-  MakeHash(H,n,k,RS_SCENARIO.hash);
+  MakeHash(H,n,k,scenario.hash);
   F=FreqMinMax(&k,H,n,"the hash");
   DEBUG(PRINTT(H,n);PRINTT(F,k););
   printf("- time to compute stats and hash: %s\n",TopChrono(1));
@@ -626,7 +623,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
        plutôt et éviter de futurs problèmes. Dans la variante "boules
        vides" on ne touche pas à l'arbre. */
 
-    if(RS_SCENARIO.variant&1){ // variante "boules vides"
+    if(scenario.variant&1){ // variante "boules vides"
       if(X0->P[u]==-2) continue; // on ne fait rien si u est dans C
       B[u]=new_table(0); // on crée une table B[u] vide, NB: B[u]->n=0
       B[u]->vpd=X0->P[u]; // voisin par défaut est le père de u
@@ -678,11 +675,11 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
 
     if(r==0){ // si u voisin de C, alors B[u] contient certains voisins de u mais pas u
       B[u]->vpd=v; // v=voisin de u dans C
-      if(RS_SCENARIO.variant&4){ // alors B[u] = boule vide (sans u)
+      if(scenario.variant&4){ // alors B[u] = boule vide (sans u)
         B[u]->n=B[u]->radius=0; // NB: B[u]->node et B[u]->dist sont à NULL par new_table(0)
         continue;
       }
-      if(RS_SCENARIO.variant&8){ // alors B[u] = voisins de u pas dans C
+      if(scenario.variant&8){ // alors B[u] = voisins de u pas dans C
         ALLOC(B[u]->node,G->d[u]); // taille deg(u) pour avoir suffisamment de place
         B[u]->n=0; // sert d'indice pour B[u]->node
         for(i=0;i<G->d[u];++i){
@@ -947,7 +944,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
     W[u]=new_table(0); // table W pour u, NB: W[u]->n=0
     ALLOC(W[u]->node,k-1); // au plus k-1 voisins
     W[u]->vpd=center; // voisin par défaut = center
-    if(RS_SCENARIO.variant&2) continue; // toutes les tables W seront vides
+    if(scenario.variant&2) continue; // toutes les tables W seront vides
     for(j=0;j<G->d[u];j++){ // pour chaque voisin de u
       v=G->L[u][j]; // v=j-ème voisin de u
       if(B[v]||(v==center)) continue; // on veut v dans C et v<>center
@@ -1014,7 +1011,7 @@ rs_cluster_tables *rs_cluster(graph const* G, int k)
 }
 
 
-int rs_cluster_length(int u, int v, void *tables)
+int rs_cluster_length(routing_scenario scenario, int u, int v, void *tables)
 /*
   Renvoie le nombre de sauts du routage selon les tables générées par
   rs_cluster() pour router un message de u à v, ou bien -1 si la route
@@ -1063,7 +1060,7 @@ int rs_cluster_length(int u, int v, void *tables)
     if(i>=0){ DEBUG(printf("in B[u]\n");); return X->B[u]->dist[i];}
     // si v pas dans B[u]: u -> B[u]->vpd -> v
     DEBUG(printf("via B[u]->vpd=%d\n",X->B[u]->vpd););
-    return 1 + rs_cluster_length(X->B[u]->vpd,v,X);
+    return 1 + rs_cluster_length(scenario,X->B[u]->vpd,v,X);
   }
 
   // si u est dans C
@@ -1091,15 +1088,15 @@ int rs_cluster_length(int u, int v, void *tables)
     i=GetIndexDicho(X->H[v],X->W[u]->node,X->W[u]->n);
     // si H[v] est dans W[u]: u -> C[H[v]] -> v
     // si H[v] pas dans W[u]: u -> center -> v
-    if((i>=0)||((RS_SCENARIO.variant&2)&&(u==X->center))) u=X->C[X->H[v]];
+    if((i>=0)||((scenario.variant&2)&&(u==X->center))) u=X->C[X->H[v]];
     else u=X->W[u]->vpd;
     DEBUG(
           if(u==X->C[X->H[v]])
-            printf("%s: u -> C[H[v]]=%d\n",(RS_SCENARIO.variant&2)?"sans tables W":"H[v] in W[u]",u);
+            printf("%s: u -> C[H[v]]=%d\n",(scenario.variant&2)?"sans tables W":"H[v] in W[u]",u);
           else
-            printf("%s: u -> W[u]->vpd=%d\n",(RS_SCENARIO.variant&2)?"sans tables W":"H[v] not in W[u]",u);
+            printf("%s: u -> W[u]->vpd=%d\n",(scenario.variant&2)?"sans tables W":"H[v] not in W[u]",u);
           );
-    return 1 + rs_cluster_length(u,v,X);
+    return 1 + rs_cluster_length(scenario,u,v,X);
   }
 
   // y'a un problème
@@ -1108,7 +1105,7 @@ int rs_cluster_length(int u, int v, void *tables)
 }
 
 
-rs_dcr_tables *rs_dcr(graph const* G, int k)
+rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k)
 /*
   Calcule pour le graphe G le routing scheme DCR ou AGMNT de paramètre
   k>0 correspondant au nombre de couleurs. On renvoie les tables ainsi
@@ -1169,7 +1166,7 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
 */
 {
   int const n=G->n;
-  int const agmnt=RS_SCENARIO.variant&4; // agmnt vrai ssi c'est le schéma AGMNT, sinon c'est DCR
+  int const agmnt=scenario.variant&4; // agmnt vrai ssi c'est le schéma AGMNT, sinon c'est DCR
   int u,v,w,i,j,t,c,nc,nl;
 
   printf("\n%s\n",agmnt? "AGMNT" : "DCR");
@@ -1188,11 +1185,11 @@ rs_dcr_tables *rs_dcr(graph const* G, int k)
   // C[u]=0..k-1, couleur du sommet u
   // u est landmark ssi C[u]=0
 
-  DEBUG(PRINT(RS_SCENARIO.hash););
-  int *H=MakeHash(NULL,n,k,RS_SCENARIO.hash);
+  DEBUG(PRINT(scenario.hash););
+  int *H=MakeHash(NULL,n,k,scenario.hash);
   NALLOC(int,C,n);
 
-  if((RS_SCENARIO.variant&1)&&(k>1)){
+  if((scenario.variant&1)&&(k>1)){
     // variante où les landmarks sont les sommets de plus haut
     // degré. On va les colorier 0 puis colorier les autres sommets
     // avec une couleur de 1 à k-1. NB: il faut au moins 2 couleurs, k>1.
@@ -1798,7 +1795,7 @@ static int rs_dcr_length_rec(int u, int v, int w, int a, rs_dcr_tables *X)
   return 1 + rs_dcr_length_rec(u,v,w,a,X);
 }
 
-int rs_dcr_length(int u, int v, void *tables)
+int rs_dcr_length(routing_scenario scenario, int u, int v, void *tables)
 /*
   Renvoie le nombre de sauts du routage selon les tables générées par
   rs_dcr() pour router un message de u à v, ou bien -1 si la route n'a
@@ -1907,7 +1904,7 @@ static int rs_agmnt_length_rec(int u, int v, int s, int w, rs_dcr_tables *X)
 }
 
 
-int rs_agmnt_length(int u, int v, void *tables)
+int rs_agmnt_length(routing_scenario scenario, int u, int v, void *tables)
 /*
   Renvoie le nombre de sauts du routage selon les tables générées par
   rs_dcr() pour AGMNT pour router un message de u à v, ou bien -1 si
@@ -1920,7 +1917,7 @@ int rs_agmnt_length(int u, int v, void *tables)
   rs_dcr_tables *X=tables;
 
   if(u<0){
-    if(rs_dcr_length(-1,0,X)==1) return 1;
+    if(rs_dcr_length(scenario,-1,0,X)==1) return 1;
     if(X->CONT==NULL) return 1;
     if(X->F==NULL) return 1;
     return 0;
@@ -1930,7 +1927,7 @@ int rs_agmnt_length(int u, int v, void *tables)
 }
 
 
-rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
+rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t)
 /*
   Calcule les tables de routage selon le schéma tz_rplg pour le graphe
   G, une adaptation du schéma de Thorup et Zwick avec les landmarks
@@ -1972,18 +1969,18 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   // calcule D = liste triée (ordre croissant) des degrés des sommets
   // ou permutation aléatoire des sommets (si RS_SCENARIO.variant=2)
   int *D;
-  if(RS_SCENARIO.variant<2) D=SortInt(G->d,NULL,n,1,NULL,NULL,SORT_INDEXi);
-  if(RS_SCENARIO.variant==2){ // permutation aléatoire
+  if(scenario.variant<2) D=SortInt(G->d,NULL,n,1,NULL,NULL,SORT_INDEXi);
+  if(scenario.variant==2){ // permutation aléatoire
     ALLOCZ(D,n,_i);
     Permute(D,n);
   }
 
   // calcule core_size, dépend de RS_SCENARIO.variant et de t
-  if((RS_SCENARIO.variant==0)&&(t>1.5)){
+  if((scenario.variant==0)&&(t>1.5)){
     gamma=(double)(t-2.0)/(double)(2.0*t-3.0);
     core_size=ceil(pow(n,gamma));
   }
-  if((RS_SCENARIO.variant==1)&&(t>1.5)){
+  if((scenario.variant==1)&&(t>1.5)){
     // C = { u : deg(u)>(n^gamma')/4 }, gamma'=(1-gamma)/(t-1)=1/(2t-3)
     gamma=1.0/(double)(2.0*t-3.0);
     u=ceil(pow(n,gamma));
@@ -1992,7 +1989,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
     while((i>=0)&&(G->d[D[i--]]>u));
     core_size=i/4;
   }
-  if((RS_SCENARIO.variant==2)&&(t>0)) core_size=(int)t;
+  if((scenario.variant==2)&&(t>0)) core_size=(int)t;
   if(t<0) core_size=(int)(-t);
   if(t==0) core_size=ceil(sqrt(n));
 
@@ -2008,8 +2005,8 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
   SHOW_SEQ(core_size,10,2,"%d",G->d[D[n-_i-1]]);
   free(D); // ne sert plus à rien
   printf("- core size: %d",core_size);
-  if((RS_SCENARIO.variant==0)&&(t>1.5)) printf(" (n^%g)",gamma);
-  if((RS_SCENARIO.variant==1)&&(t>1.5)) printf(" (deg>n^%g)",gamma);
+  if((scenario.variant==0)&&(t>1.5)) printf(" (n^%g)",gamma);
+  if((scenario.variant==1)&&(t>1.5)) printf(" (deg>n^%g)",gamma);
   if(t==0) printf(" (sqrt(n))");
   printf("\n");
   printf("- sum of cluster's degrees: %d",u);
@@ -2106,7 +2103,7 @@ rs_tzrplg_tables *rs_tzrplg(graph const* G, double t)
 }
 
 
-int rs_tzrplg_length(int u, int v, void *tables)
+int rs_tzrplg_length(routing_scenario scenario, int u, int v, void *tables)
 /*
   Renvoie le nombre de sauts du routage selon les tables générées par
   rs_tzrplg() pour router un message de u à v, ou bien -1 si la route
@@ -2368,7 +2365,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
 }
 
 
-int rs_bc_length(int u, int v, void *tables)
+int rs_bc_length(routing_scenario scenario, int u, int v, void *tables)
 /*
   Renvoie le nombre de sauts du routage selon les tables générées par
   rs_bc() pour router un message de u à v, ou bien -1 si la route n'a
@@ -2414,7 +2411,7 @@ int rs_bc_length(int u, int v, void *tables)
 }
 
 
-rs_hdlbr_tables *rs_hdlbr(graph const* G, int k)
+rs_hdlbr_tables *rs_hdlbr(routing_scenario scenario, graph const* G, int k)
 /*
   Calcule les tables de routage selon le schéma HDLBR pour le graphe
   G, une adaptation du schéma tz_rplg en name-independant.
@@ -2542,7 +2539,7 @@ rs_hdlbr_tables *rs_hdlbr(graph const* G, int k)
   printf("- time to compute inverse ball sizes: %s\n",TopChrono(1));
 
   // H[u]=0..k-1, hash du sommet u
-  int *H=MakeHash(NULL,n,k,RS_SCENARIO.hash);
+  int *H=MakeHash(NULL,n,k,scenario.hash);
 
   /*
     On ne construit pas la table couleur car elle n'est pas nécessaire
@@ -2680,7 +2677,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
   return FAIL_ROUTING;
 }
 
-int rs_hdlbr_length(int u, int v, void *tables)
+int rs_hdlbr_length(routing_scenario scenario, int u, int v, void *tables)
 {
   rs_hdlbr_tables *X=tables;
 
@@ -2697,8 +2694,9 @@ int rs_hdlbr_length(int u, int v, void *tables)
 }
 
 
-static long route_uv(graph const* G, int u, int v, int h, int hmax,
-                     int **dist, long **stat, int* L, int* M, param_bfs *X)
+static long route_uv(routing_scenario scenario, graph const* G,
+  int u, int v, int h, int hmax, int **dist, long **stat,
+  int* L, int* M, param_bfs *X)
 /*
   Remplit la table de statistiques stat[][] et aussi de distance
   dist[][] des sommets testés avec h=longueur du routage de u à v
@@ -2722,10 +2720,10 @@ static long route_uv(graph const* G, int u, int v, int h, int hmax,
   int j,k,l,t;
 
   // calcule k=dist(u,v)
-  if(RS_SCENARIO.mode==SC_EDGES) k=1; // pas de bfs() dans ce cas
+  if(scenario.mode==SC_EDGES) k=1; // pas de bfs() dans ce cas
   else{ // est-ce que dist(u,v) est déjà connue ?
     if((dist[u]==NULL)&&(dist[v]==NULL)){
-      if(RS_SCENARIO.dist){ // on calcule et stocke dist[u]
+      if(scenario.dist){ // on calcule et stocke dist[u]
         bfs(G,u,X);
         ALLOCZ(dist[u],G->n,X->D[_i]); // alloue dist[u] et y copie X->D[]
       }else{ // ici on ne stocke pas dist[u]
@@ -2760,7 +2758,7 @@ static long route_uv(graph const* G, int u, int v, int h, int hmax,
 }
 
 
-int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
+int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length, int hmax, int** distp)
 /*
   Teste un scenario de routage pour le graphe G avec les tables de
   routage T et la fonction de longueur length(), puis affiche les
@@ -2798,7 +2796,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   done
 */
 {
-  if(RS_SCENARIO.mode==SC_NONE) return 0;
+  if(scenario.mode==SC_NONE) return 0;
 
   TopChrono(1);
   cstring oldLocale=setlocale(LC_NUMERIC, "");
@@ -2806,7 +2804,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   Bar();
 
   // vérification de la table T
-  if(length(-1,0,T)) return 1;
+  if(length(scenario,-1,0,T)) return 1;
 
   int const n=G->n;
   int u,v,i,j,k,t,h;
@@ -2833,7 +2831,7 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
   NALLOCZ(int,M,n,-1); // par défaut M[k]<0
   if(hmax<0) hmax=n<<1;
 
-  switch(RS_SCENARIO.mode){
+  switch(scenario.mode){
 
   case SC_ALL:
     p=(long)n*(long)(n-1); // cast "(long)" important
@@ -2842,23 +2840,23 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
     fflush(stdout);
     for(u=0;u<n;u++)
       for(v=0;v<n;v++)
-        if(u!=v) err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
+        if(u!=v) err += (route_uv(scenario,G,u,v,length(scenario,u,v,T),hmax,dist,stat,L,M,X)<0);
     break;
 
   case SC_UNTIL:
     p=s=(long)n*(long)(n-1); // cast "(long)" important
     if(2*lg(n)>(int)(8*sizeof(p)-1)) FatalError(GGERR_ARITHMETIC_OVERFLOW); // dépassement arithmétique, p est trop grand
-    printf("- all pairs until stretch ≥ %g ...",RS_SCENARIO.stretch);
+    printf("- all pairs until stretch ≥ %g ...",scenario.stretch);
     fflush(stdout);
     t=randomu(n);
     for(i=0;i<n;++i)
       for(j=0;j<n;j++){
         if(i==j) continue;
         u=(i+t)%n,v=(j+t)%n;
-        h=length(u,v,T);
-        k=route_uv(G,u,v,h,hmax,dist,stat,L,M,X); // k=dist(u,v)
+        h=length(scenario,u,v,T);
+        k=route_uv(scenario,G,u,v,h,hmax,dist,stat,L,M,X); // k=dist(u,v)
         if(k<0){ err++; continue; }
-        if(h>=(k*RS_SCENARIO.stretch)){ // stop: stretch max atteint
+        if(h>=(k*scenario.stretch)){ // stop: stretch max atteint
           s=(long)i*(long)(n-1)+(long)(j+(j<i)); // s=#paires testées
           i=j=n; // pour arrêter les deux boucles. NB: après i>n
         }
@@ -2867,15 +2865,15 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
 
   case SC_PAIR:
   case SC_NPAIRS:
-    x=(RS_SCENARIO.mode==SC_NPAIRS);
-    p=x?n:RS_SCENARIO.u;
+    x=(scenario.mode==SC_NPAIRS);
+    p=x?n:scenario.u;
     printf("- %srandom pairs: %'ld pair%s ...",x?"n ":"",p,PLURAL(p));
     fflush(stdout);
     for(i=0;i<p;++i){
       u=randomu(n);
       v=randomu(n-1); // NB: n>=2 car au moins une arête
       if(v>=u) v++; // u,v aléatoires dans [0,n[ avec u<>v
-      err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
+      err += (route_uv(scenario,G,u,v,length(scenario,u,v,T),hmax,dist,stat,L,M,X)<0);
     }
     break;
 
@@ -2887,39 +2885,39 @@ int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp)
       p=G->d[u];
       for(i=0;i<p;++i){
         v=G->L[u][i];
-        err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
+        err += (route_uv(scenario,G,u,v,length(scenario,u,v,T),hmax,dist,stat,L,M,X)<0);
       }
     }
     break;
 
   case SC_ONE:
-    u=RS_SCENARIO.u;
+    u=scenario.u;
     if(u>=n) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     p=n-1;
     if(u<0) u=randomu(n);
     printf("- one-to-all pairs from %d: %'ld pair%s ...",u,p,PLURAL(p));
     fflush(stdout);
     for(v=0;v<n;v++)
-      if(u!=v) err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
+      if(u!=v) err += (route_uv(scenario,G,u,v,length(scenario,u,v,T),hmax,dist,stat,L,M,X)<0);
     break;
 
   case SC_UV:
-    u=RS_SCENARIO.u;
-    v=RS_SCENARIO.v;
+    u=scenario.u;
+    v=scenario.v;
     if((u>=n)||(v>=n)) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     if(u<0) u=randomu(n);
     if(v<0) v=randomu(n);
     printf("- routing from %d to %d: 1 pair ...",u,v);
     fflush(stdout);
-    err += (route_uv(G,u,v,length(u,v,T),hmax,dist,stat,L,M,X)<0);
+    err += (route_uv(scenario,G,u,v,length(scenario,u,v,T),hmax,dist,stat,L,M,X)<0);
     break;
 
   default:
     FatalError(GGERR_INVALID_FUNCTION_CODE, "routing_test()");
   }
 
-  printf(" %s (%s)\n",((RS_SCENARIO.mode==SC_UNTIL)&&(i==n))?"not found":"Ok",TopChrono(1));
-  if(RS_SCENARIO.mode==SC_UNTIL){
+  printf(" %s (%s)\n",((scenario.mode==SC_UNTIL)&&(i==n))?"not found":"Ok",TopChrono(1));
+  if(scenario.mode==SC_UNTIL){
     printf("- #tested routings: %'ld",s);
     if(s==p) printf(" (all the pairs)");
     printf("\n");

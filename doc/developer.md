@@ -151,6 +151,10 @@ make debug -j9 && lldb _build/debug/gengraph <some situation>...
 ./gengraph /valgrind <triggering suspicious memory management>...
 ```
 
+The `/debug` mode of the `gengraph` script just runs the debug version
+of GenGraph: the `NDEBUG` macro is undefined, so `assert` checks are
+done and the statements within `DEBUG(...)` are run.
+
 ## How to run and use tests?
 
 ```

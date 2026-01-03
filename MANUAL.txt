@@ -2469,10 +2469,12 @@ OPTIONS
             rapidement qu'avec [[``-test has-minor``]]) les graphes sans
             mineur K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
 
-....  ``-weights [default|unif|geom|rand01|file <fichier>]``
+....  ``-weights <mode>``
+....  -weights [default|unif|geom|rand01|file <fichier>] ....
 
          Définit quelles valeurs/poids donner aux arêtes du graphe lors
          de l'exécution de la prochaine commande [[``-check``]].
+         ``mode`` doit être l'une des valeurs suivantes :
 
          - ``default`` (valeur par défaut) : équivalent à ``geom`` si le
            graphe est géométrique, sinon ``unif``.
@@ -2481,13 +2483,13 @@ OPTIONS
            Échoue si le graphe n'est pas géométrique (utiliser
            [[``-xy``]]).
          - ``rand01`` : nombre aléatoire entre 0 et 1.
-         - ``file`` : valeurs indiquées dans le fichier ``fichier``
-           (``-`` pour l'entrée standard). Le fichier doit contenir une
-           liste de nombres à virgules séparés les uns des autres par
-           des caractères d'espacement. Les valeurs sont affectées aux
-           arêtes prises dans l'ordre lexicographique. La lecture échoue
-           si la fin du fichier ou un caractère invalide est atteint
-           avant que suffisamment de valeurs aient été lues.
+         - ``file <fichier>`` : valeurs indiquées dans le fichier
+           ``fichier`` (``-`` pour l'entrée standard). Le fichier doit
+           contenir une liste de nombres à virgules séparés les uns des
+           autres par des caractères d'espacement. Les valeurs sont
+           affectées aux arêtes prises dans l'ordre lexicographique. La
+           lecture échoue si la fin du fichier ou un caractère invalide
+           est atteint avant que suffisamment de valeurs aient été lues.
 
          Utiliser ``rand01`` avec un graphe non orienté ou encore
          ``file`` cause un tri des arêtes dans chaque voisinage. Notez

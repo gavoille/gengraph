@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include <gengraph/algos/routing_schemes.h>
 
 
 typedef struct graph graph;
@@ -54,6 +55,7 @@ typedef struct {
     graph * G; // graphe paramètre
   } param;
   int variant; // valeur donnée avec le mot clef « variant »
+  routing_scenario rscen; // scénario de routage pour -check routing
 
   int iwMode; // mode d'initialisation des valeurs des arêtes (option -weights)
   char const * iwFile; // chemin d'un fichier dans lequel lire les valeurs

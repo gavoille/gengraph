@@ -25,47 +25,47 @@ static void ParseRoutingArgs(void)
   quand cette fonction est appelée.
 */
 {
-  RS_SCENARIO.hash = H_PRIME;
+  CHECK.rscen.hash = H_PRIME;
 
   NextArg("schéma");
 
   if (ARG_EQ("hash")) {
-    RS_SCENARIO.hash = index_of_str(NextArg("h"),
+    CHECK.rscen.hash = index_of_str(NextArg("h"),
         { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" });
-    if (RS_SCENARIO.hash < 0) {
+    if (CHECK.rscen.hash < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", ARGS.cur);
     }
     NextArg("schéma");
   }
 
-  RS_SCENARIO.mode = SC_NONE; // par défaut aucun scénario
-  RS_SCENARIO.dist = 1; // par défaut on stocke les distances
+  CHECK.rscen.mode = SC_NONE; // par défaut aucun scénario
+  CHECK.rscen.dist = 1; // par défaut on stocke les distances
   if (ARG_EQ("scenario")) {
     NextArg("s");
     if (ARG_EQ("nomem")) {
-      RS_SCENARIO.dist = 0;
+      CHECK.rscen.dist = 0;
       NextArg("s");
     }
-    RS_SCENARIO.mode = index_of_str(ARGS.cur, {
+    CHECK.rscen.mode = index_of_str(ARGS.cur, {
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
         [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
       });
-    if (RS_SCENARIO.mode < 0) {
+    if (CHECK.rscen.mode < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing scenario", ARGS.cur);
     }
-    switch (RS_SCENARIO.mode) {
+    switch (CHECK.rscen.mode) {
     case SC_ONE:
-      NextArg("u", "%d", &RS_SCENARIO.u);
+      NextArg("u", "%d", &CHECK.rscen.u);
       break;
     case SC_UNTIL:
-      NextArg("s", "%lf", &RS_SCENARIO.stretch);
+      NextArg("s", "%lf", &CHECK.rscen.stretch);
       break;
     case SC_PAIR: {
       long p = atol(NextArg("u ou p"));
-      RS_SCENARIO.u = abs((int)p);
+      CHECK.rscen.u = abs((int)p);
       if (p >= 0) {
-        NextArg("v", "%d", &RS_SCENARIO.v);
-        RS_SCENARIO.mode = SC_UV;
+        NextArg("v", "%d", &CHECK.rscen.v);
+        CHECK.rscen.mode = SC_UV;
       } else if (-p > INT_MAX) {
         FatalError(GGERR_INT_ABOVE_INT_MAX, ARGS.cur);
       }
@@ -209,6 +209,6 @@ void ParseCheckArgs(void)
 
   if (HasThisNextArg("variant")) {
     NextArg("v", "%d", &CHECK.variant);
-    RS_SCENARIO.variant = CHECK.variant;
+    CHECK.rscen.variant = CHECK.variant;
   }
 }

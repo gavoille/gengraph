@@ -8,19 +8,17 @@
 typedef struct query query;
 
 
-// scénario pour l'option "-check routing"
+// scénario de routage
 typedef struct {
   int mode,u,v,dist;
   double stretch;
   int variant,hash;
 } routing_scenario;
 
-extern routing_scenario RS_SCENARIO;
-
 
 /* type pour une fonction f(u,v,T) renvoyant la longueur d'une route
    de u vers v étant donné la table de routage globale T */
-typedef int (*rt_length)(int, int, void*);
+typedef int rt_length(routing_scenario scenario, int u, int v, void* X);
 
 
 // structure de données pour la table de routage d'un sommet
@@ -119,32 +117,31 @@ enum {
 };
 
 
-void RS_Start(cstring nom, cstring type, graph *G, query const *Q);
+void RS_Start(routing_scenario scenario, cstring name, cstring type, graph *G, query const *Q);
 
+rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k);
+rt_length rs_cluster_length;
 void free_rs_cluster_tables(rs_cluster_tables *X);
+
+rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k);
+rt_length rs_dcr_length;
 void free_rs_dcr_tables(rs_dcr_tables *X);
+
+rt_length rs_agmnt_length;
+
+rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t);
+rt_length rs_tzrplg_length;
 void free_rs_tzrplg_tables(rs_tzrplg_tables *X);
-void free_rs_bc_tables(rs_bc_tables *X);
-void free_rs_hdlbr_tables(rs_hdlbr_tables *X);
-
-rs_cluster_tables *rs_cluster(graph const* G, int k);
-int rs_cluster_length(int u, int v, void *X);
-
-rs_dcr_tables *rs_dcr(graph const* G, int k);
-int rs_dcr_length(int u, int v, void *X);
-
-int rs_agmnt_length(int u, int v, void *X);
-
-rs_tzrplg_tables *rs_tzrplg(graph const* G, double t);
-int rs_tzrplg_length(int u, int v, void *X);
 
 rs_bc_tables *rs_bc(graph* G, int k);
-int rs_bc_length(int u, int v, void *X);
+rt_length rs_bc_length;
+void free_rs_bc_tables(rs_bc_tables *X);
 
-rs_hdlbr_tables *rs_hdlbr(graph const* G, int k);
-int rs_hdlbr_length(int u, int v, void *X);
+rs_hdlbr_tables *rs_hdlbr(routing_scenario scenario, graph const* G, int k);
+rt_length rs_hdlbr_length;
+void free_rs_hdlbr_tables(rs_hdlbr_tables *X);
 
-int routing_test(graph* G, void* T, rt_length length, int hmax, int** distp);
+int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length, int hmax, int** distp);
 
 
 #endif
