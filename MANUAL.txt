@@ -2777,7 +2777,7 @@ OPTIONS
             Par exemple, pour avoir tous les sommets blancs, on peut
             faire :
 
-            Ex : gengraph gabriel 30 [[-vcolor deg]] **-vcolor pal w** [[-visu]]
+            Ex : gengraph ''gabriel 30'' [[-vcolor deg]] **-vcolor pal w** [[-visu]]
 
             La palette par défaut correspond au mot ``grad`` suivant :
             ``redjykugfocatbhsqvmpinzxlw``. On peut visualiser la

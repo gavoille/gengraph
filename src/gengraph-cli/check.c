@@ -6,7 +6,6 @@
 #include <gengraph/util/misc.h>
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/path.h>
-#include <gengraph/algos/routing_schemes.h>
 #include <gengraph-formats/format.h>
 
 #include <locale.h>

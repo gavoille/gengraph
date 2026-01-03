@@ -2,7 +2,10 @@
 #define GENGRAPH_ALGOS_EXPLORATION_H
 
 
-#include "../graph.h"
+#include "../common.h"
+
+
+typedef struct graph graph;
 
 
 // Structure de données pour le BFS

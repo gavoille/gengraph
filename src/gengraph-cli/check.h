@@ -52,7 +52,7 @@ typedef struct {
   struct {
     int * i; // paramètres entiers
     double * d; // paramètres flottants
-    graph * G; // graphe paramètre
+    graph * G; // second graphe, utilisé par exemple par -check iso
   } param;
   int variant; // valeur donnée avec le mot clef « variant »
   routing_scenario rscen; // scénario de routage pour -check routing

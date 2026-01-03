@@ -8,7 +8,7 @@
 #define PLURAL(n) ((n) >= 2 ? "s" : "")
 
 /*
-  Affiche un format utilisant _i dans [0 ; n[. On affiche les K1
+  Affiche un format utilisant _i dans [0, n[. On affiche les K1
   premières valeurs et les K2 dernières valeurs. La complexité est
   O(min(n, K1+K2)).
 
@@ -32,9 +32,10 @@
 void PrintMorphism(cstring s, int const *P, int n);
 
 
+// Données pour le premier argument de PrintArray
 typedef struct {
-  cstring initialFmt, finalFmt;
-  int n;
+  cstring initialFmt, finalFmt; // préfixe et suffixe de chaque affichage
+  int n; // incrémenté de 1 à chaque appel de PrintArray
 } print_array_data;
 
 void PrintArray(void * arg, int z, int const T[]);

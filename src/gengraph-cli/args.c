@@ -1,6 +1,6 @@
 #include "args.h"
 #include "check.h"
-#include <gengraph-formats/format.h>
+#include <gengraph/query.h>
 
 
 args_data ARGS = {};
@@ -15,8 +15,8 @@ void RemoveGroupsAfterStack(void)
 /*
   Supprime les groupes situés au-delà de la fin de la pile : les groupes
   dont le début est au-delà de la fin de la pile sont supprimés, et les
-  fermetures de groupe au-delà de la fin de la pile sont placées juste
-  après la fin de la pile.
+  fermetures de groupe au-delà de la fin de la pile sont placées à la
+  fin de la pile.
 */
 {
   int depth = 0;

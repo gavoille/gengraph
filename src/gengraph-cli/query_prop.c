@@ -3,6 +3,7 @@
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/exploration.h>
 #include <gengraph/query.h>
+#include <gengraph/graph.h>
 
 
 static int qprop_stack(query * Q)

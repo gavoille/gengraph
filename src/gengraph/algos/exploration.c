@@ -1,4 +1,5 @@
 #include "exploration.h"
+#include "../graph.h"
 #include "../xy.h"
 
 

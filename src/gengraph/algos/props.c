@@ -3,6 +3,7 @@
 #include "../util/sets.h"
 #include "../query.h"
 #include "../xy.h"
+#include "../graph.h"
 #include "exploration.h"
 
 

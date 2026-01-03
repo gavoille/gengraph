@@ -24,7 +24,10 @@ void PrintMorphism(cstring s, int const *P, int n)
 void PrintArray(void * arg, int z, int const T[])
 /*
   Utilisé comme fonction de rappel pour afficher le contenu de T de
-  taille z. Compte le nombre d'invocations dans le champ n.
+  taille z. arg doit pointer vers une structure de type print_array_data
+  correctement initialisée. Le nombre d'invocations est compté dans le
+  champ n. initialFmt et finalFmt peuvent contenir %d pour afficher la
+  valeur de z.
 */
 {
   if (z <= 0) return;
