@@ -109,24 +109,52 @@ void RemoveVertex(graph* G, int u)
 }
 
 
+static void SimplifyGraph(graph * G)
+/* Ne garde qu'une seule occurrence de chaque arc, en O(n+m). */
+{
+  NALLOC0(bits_t, found, bitnslots(G->n));
+  for (int u = 0; u < G->n; ++u) {
+    int newA = 0;
+    for (int a = 0; a < G->d[u]; ++a) {
+      int v = G->L[u][a];
+      if (!bit(found, v)) {
+        G->L[u][newA] = v;
+        ++newA;
+        bit_on(found, v);
+      }
+    }
+    if (newA != G->d[u]) {
+      G->d[u] = newA;
+      REALLOC(G->L[u], newA);
+    }
+    for (int a = 0; a < G->d[u]; ++a) {
+      bit_off(found, G->L[u][a]);
+    }
+  }
+  free(found);
+}
+
 void HalfGraph(graph* G, int code)
 /*
-  Transforme G en un graphe asymétrique (si G->sym)
-  en ne gardant que les arcs u->v tels que v<u si code=0 ou
-  bien tels que u<v si code=1. En particulier les boucles sont
-  supprimées. Les listes d'adjacence sont aussi triées par ordre
-  croissant et les tables raccourcies (realloc). Cela permet de faire
-  des parcours de graphe deux fois plus rapidement, par exemple, pour
-  vérifier qu'une coloration est propre. Le champ ->sym est mis à
-  jour. L'exécution est plus rapide si code=0. G->W est géré.
+  Transforme G en un graphe simple asymétrique (si G->sym) en ne gardant
+  qu'une occurrence de chaque arc u->v tel que v<u si code=0 ou bien u<v
+  si code=1. En particulier les boucles sont supprimées. Les listes
+  d'adjacence sont aussi triées par ordre croissant et les tables
+  raccourcies (realloc). Cela permet de faire des parcours de graphe
+  deux fois plus rapidement, par exemple, pour vérifier qu'une
+  coloration est propre. Le champ ->sym est mis à jour. L'exécution est
+  plus rapide si code=0. G->W est géré.
 */
 {
-  if(G==NULL || !G->sym) return;
+  if(G==NULL) return;
+
+  SortGraph(G); // trie par ordre croissant les listes
+  SimplifyGraph(G); // supprime les arêtes parallèles
+
+  if(!G->sym) return;
 
   int const n=G->n;
   NALLOC(int,D,n); // tableau des nouveaux degrés
-
-  SortGraph(G); // trie par ordre croissant les listes
 
   for(int u=0;u<n;u++){
     int d=G->d[u], i;

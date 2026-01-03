@@ -8,7 +8,7 @@
 
 typedef struct graph graph;
 
-// Codes pour les algorithmes via l'option -check, enregistrés dans CHECK.mode.
+// Codes pour les algorithmes via l'option -check, enregistrés dans CHECK.mode
 enum {
   CHECK_NONE,
   CHECK_BFS,
