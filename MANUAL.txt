@@ -1561,11 +1561,15 @@ OPTIONS
             - l'occupation mémoire du graphe, le temps de génération ou
               de chargement et le temps de parcours.
 
-....     ``-check weights``
+....     ``-check weights [variant <v>]``
 
             Affiche les valeurs/poids des arêtes, une arête par ligne,
             dans un but de débogage. Utiliser l'option [[``-weights``]]
             pour les configurer.
+
+            Ajouter ``variant 1`` conduit à utiliser le code de format
+            ``%lf`` plutôt que ``%lg`` pour afficher les valeurs avec
+            ``printf``.
 
 ....     ``-check bfs <s_1> … <s_n> .``
 

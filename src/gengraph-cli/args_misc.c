@@ -63,7 +63,7 @@ static void PrintStack(bool tree)
       }
       if (q <= QSTACK.cur) {
         printf("%s", prefix);
-        PrintGraphName(QSTACK.stack[q], stdout, false);
+        PrintGraphName(stdout, QSTACK.stack[q], false);
         prefix = " ";
       }
     }
@@ -84,7 +84,7 @@ static void PrintStack(bool tree)
         if (Q->id >= 0) {
           printf("[%d] ", Q->id);
         }
-        PrintGraphName(Q, stdout, true);
+        PrintGraphName(stdout, Q, true);
         printf("\n");
       }
     }
@@ -180,7 +180,7 @@ bool ParseMiscOptions(void)
     printf("Main seed: %" PRIu64 "\n", FORMAT.mainSeed);
     if (QSTACK.cur >= 0) {
       printf("Query seeds: ");
-      PrintGraphName(QSTACK.stack[QSTACK.cur], stdout, true);
+      PrintGraphName(stdout, QSTACK.stack[QSTACK.cur], true);
       printf("\n");
     }
   } else if (ARG_IN("-print-stack", "-print-stack-tree")) {

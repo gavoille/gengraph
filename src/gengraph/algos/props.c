@@ -27,7 +27,7 @@ graph_info GraphMainInfo(graph* G)
     info.degMax=max(info.degMax,d);
     info.degMin=min(info.degMin,d);
     if(d==0) info.nbIsol++;
-    info.nbEdges+=d;
+    info.nbArcs+=d;
     int w=-1; // w=voisin précédant le voisin courant v
     for(int i=0;i<d;++i){ // pour chaque voisin
       int v=G->L[u][i];

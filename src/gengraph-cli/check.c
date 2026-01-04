@@ -389,7 +389,7 @@ void Check(query* Q)
   case CHECK_INFO:{
     printf("- command: "); PrintInvocationCmd(stdout); printf("\n");
     printf("- main seed: %" PRIu64 "\n", FORMAT.mainSeed);
-    printf("- query seeds: "); PrintGraphName(Q, stdout, true); printf("\n");
+    printf("- query seeds: "); PrintGraphName(stdout, Q, true); printf("\n");
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
     graph_info info=GraphMainInfo(Q->G);
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));
@@ -400,14 +400,15 @@ void Check(query* Q)
       Q->i = Q->j = 0;
       if (QueryCall(Q, ADJ) == 0) printf(" adj");
       if (QueryCall(Q, EDGE) == 0) printf(" edge");
+      Q->i = Q->j = 0;
       if (QueryCall(Q, LIST) == 0) { free(Q->L); printf(" list"); }
       if (QueryCall(Q, NAME) == 0) printf(" name");
       printf("\n");
       printf("- simple and undirected: %s\n",info.simpleUndir?"yes":"no");
       printf("- geometric (X,Y positions): %s\n",Q->G->pos!=NULL?"yes":"no");
-      printf("- edge weights: %s\n",Q->G->W?"yes":"no");
+      if (Q->G->W!=NULL) printf("- edge weights: yes\n");
       printf("- #nodes: %'d\n",Q->G->n);
-      printf("- #arcs: %'d\n",info.nbEdges);
+      printf("- #arcs: %'d\n",info.nbArcs);
       printf("- #self-loops: %'d\n",info.nbLoops);
       printf("- #multi-arcs: %'d\n",info.nbMulti);
       printf("- #asymmetric relations: %'d\n",info.nbAsym);
@@ -429,7 +430,8 @@ void Check(query* Q)
       for (int a = 0; a < Q->G->d[u]; ++a) {
         int v = Q->G->L[u][a];
         if (!Q->G->sym || u <= v) {
-          printf("%d%s%d: %lf\n", u, Q->G->sym ? "-" : "->", v, Q->G->W[u][a]);
+          printf("%d%s%d: ", u, Q->G->sym ? "-" : "->", v);
+          printf(CHECK.variant == 1 ? "%lf\n" : "%lg\n", Q->G->W[u][a]);
         }
       }
     }

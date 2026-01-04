@@ -30,7 +30,7 @@ struct vsize_deg_info GetInfoForDegVSize(int n, int *d)
 }
 
 
-static bool PrintGraphNameAux(query * Q, FILE * file, int code, bool seed)
+static bool PrintGraphNameAux(FILE * file, query * Q, int code, bool seed)
 /*
   Fonction récursive auxiliaire de la fonction PrintGraphName()
   ci-dessous.
@@ -43,7 +43,7 @@ static bool PrintGraphNameAux(query * Q, FILE * file, int code, bool seed)
 */
 {
   if (Q->adj == stored && Q->param.QLen == 1) {
-    return PrintGraphNameAux(Q->param.Q[0], file, code, seed);
+    return PrintGraphNameAux(file, Q->param.Q[0], code, seed);
   }
 
   bool hasChild = false;
@@ -60,7 +60,7 @@ static bool PrintGraphNameAux(query * Q, FILE * file, int code, bool seed)
   }
   int subCode = 1;
   for (size_t i = 0; i < Q->param.QLen; ++i) {
-    if (PrintGraphNameAux(Q->param.Q[i], file, subCode, seed)) {
+    if (PrintGraphNameAux(file, Q->param.Q[i], subCode, seed)) {
       hasChild = true;
       subCode = 2;
     }
@@ -71,13 +71,13 @@ static bool PrintGraphNameAux(query * Q, FILE * file, int code, bool seed)
   return !Q->inheritedSeed || hasChild;
 }
 
-void PrintGraphName(query * Q, FILE * file, bool seed)
+void PrintGraphName(FILE * file, query * Q, bool seed)
 /*
   Affiche récursivement les noms de Q et de ses sous-requêtes, en
   affichant les graines si seed est vrai. Les sous-requêtes dont les
   graines sont héritées sont sautées.
 */
-{ PrintGraphNameAux(Q, file, 0, seed); }
+{ PrintGraphNameAux(file, Q, 0, seed); }
 
 
 cstring CurDateTimeStr(void)
@@ -119,7 +119,7 @@ void Header(FILE * file, query * Q, cstring prefix, int d[Q->n])
   }
   fprintf(file, "%s main seed: %" PRIu64 "\n", prefix, FORMAT.mainSeed);
   fprintf(file, "%s query seeds: ", prefix);
-  PrintGraphName(Q, file, true);
+  PrintGraphName(file, Q, true);
   fprintf(file, "\n");
 
   // affichage de n, du nombre d'arêtes, de maxdeg et de mindeg

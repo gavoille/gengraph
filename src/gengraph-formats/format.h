@@ -82,7 +82,7 @@ enum {
 };
 
 
-void PrintGraphName(query * Q, FILE * file, bool seed);
+void PrintGraphName(FILE * file, query * Q, bool seed);
 cstring CurDateTimeStr(void);
 void Header(FILE * file, query * Q, cstring prefix, int d[Q->n]);
 
