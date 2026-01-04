@@ -121,11 +121,12 @@ int ring(query* Q)
 
   case QUERY_ADJ:{
     bool const b=!Q->directed;
+    Q->a=0;
     for(int u=0;u<t;u++){
-      if(Q->j==(Q->i+chords[u])%n) RET_a(1);
-      if(b && (Q->i==(Q->j+chords[u])%n)) RET_a(1);
+      if(Q->j==(Q->i+chords[u])%n) ++Q->a;
+      if(b && Q->i==(Q->j+chords[u])%n) ++Q->a;
     }
-    RET_a(0);
+    return 0;
   }
 
   case QUERY_LIST:{
