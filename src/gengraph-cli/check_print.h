@@ -32,13 +32,14 @@
 void PrintMorphism(cstring s, int const *P, int n);
 
 
-// Données pour le premier argument de PrintArray
+// Données pour le premier argument de PrintArrayCallback
 typedef struct {
   cstring initialFmt, finalFmt; // préfixe et suffixe de chaque affichage
-  int n; // incrémenté de 1 à chaque appel de PrintArray
+  int n; // incrémenté de 1 à chaque appel de PrintArrayCallback
 } print_array_data;
 
-void PrintArray(void * arg, int z, int const T[]);
+void PrintArrayCallback(void * arg, int z, int const T[z]);
+void PrintArray(char const * msg, int z, int const T[z]);
 
 
 void MinMaxMoy(int n, void const *data,

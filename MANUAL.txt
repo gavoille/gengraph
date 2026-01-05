@@ -1,4 +1,4 @@
-GenGraph v6.4 (décembre 2025) – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.4 (janvier 2025) [dev] – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
 
 
@@ -1648,11 +1648,13 @@ OPTIONS
             est inutile de spécifier plus d'une source avec un graphe
             connexe non orienté.
 
-....     ``-check deg``
-....     ``-check edge[s]``
+....     ``-check deg [variant <v>]``
+....     ``-check edges [variant <v>]``
 
-            Affiche la distribution des degrés et le nombre d'arêtes du
-            graphe.
+            Affiche le nombre d'arêtes et la distribution des degrés (y
+            compris entrants et sortants avec un graphe orienté) du
+            graphe. Avec ``variant 1``, la liste des degrés est
+            également affichée.
 
 ....     ``-check degenerate``
 

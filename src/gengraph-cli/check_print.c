@@ -21,7 +21,7 @@ void PrintMorphism(cstring s, int const *P, int n)
 }
 
 
-void PrintArray(void * arg, int z, int const T[])
+void PrintArrayCallback(void * arg, int z, int const T[z])
 /*
   Utilisé comme fonction de rappel pour afficher le contenu de T de
   taille z. arg doit pointer vers une structure de type print_array_data
@@ -40,6 +40,10 @@ void PrintArray(void * arg, int z, int const T[])
   printf("\n");
   ++data->n;
 }
+
+void PrintArray(char const * msg, int z, int const T[z])
+/* Affiche le contenu de T de taille z, précédé de msg. */
+{ PrintArrayCallback(&(print_array_data){ msg, "" }, z, T); }
 
 
 void MinMaxMoy(int n, void const *data,

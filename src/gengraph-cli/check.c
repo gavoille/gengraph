@@ -85,9 +85,7 @@ void Check(query* Q)
   case CHECK_BFS:{
     param_bfs *p=bfs2(Q->G,CHECK.param.i[0],CHECK.param.i+1,NULL);
     int i,c;
-    printf("roots:");
-    for(i=0;i<p->nroots;++i) printf(" %d", p->roots[i]);
-    printf("\n");
+    PrintArray("roots: ",p->nroots,p->roots);
     if(p->nroots==1){
       printf("rad[%d]=%d\n",p->roots[0],p->radius);
       if(p->cycle>=0) printf("cycle[%d]=%d\n",p->roots[0],p->cycle);
@@ -118,9 +116,7 @@ void Check(query* Q)
     param_dfs *p;
     if(CHECK.mode==CHECK_DFS){
       p=dfs(Q->G,CHECK.param.i[0],CHECK.param.i+1,NULL);
-      printf("sources:");
-      for(int i=0;i<CHECK.param.i[0];++i) printf(" %d", CHECK.param.i[i+1]);
-      printf("\n");
+      PrintArray("sources: ",CHECK.param.i[0],CHECK.param.i+1);
     }else{
       p=dfs(Q->G,0,NULL,NULL);
     }
@@ -129,16 +125,14 @@ void Check(query* Q)
     if(p->nc>1){
       PrintDistribution(p->C,Q->G->n,-2,"- component");
       if(CHECK.mode==CHECK_DFS){
-        printf("component:");
-        for(int i=0;i<Q->G->n;++i) printf(" %d",p->C[i]);
-        printf("\n");
+        PrintArray("component: ",Q->G->n,p->C);
       }
     }
     printf("#cut-vertices: %d%s\n",p->na,
       ((p->nc==1)&&(p->na==0)&&(Q->G->n>2))?" (biconnected)":"");
 
     if(CHECK.mode==CHECK_DFS){
-      if(p->na){
+      if(p->na>0){
         printf("cut-vertices:");
         for(int i=0;i<Q->G->n;++i) if(bit(p->A, i)) printf(" %d",i);
         printf("\n");
@@ -148,22 +142,16 @@ void Check(query* Q)
         printf("#CFCs: %d\n",p->ncfc);
         if(p->ncfc>1){
           PrintDistribution(p->CFC,Q->G->n,-2,"- CFC");
-          printf("CFC:");
-          for(int i=0;i<Q->G->n;++i) printf(" %d",p->CFC[i]);
-          printf("\n");
+          PrintArray("CFC: ",Q->G->n,p->CFC);
         }
       }
 
       int *order=DFSOrder(p,Q->G->n);
-      printf("visit order:");
-      for(int i=0;i<Q->G->n;++i) printf(" %d",order[i]);
-      free(order);
-      printf("\nvisit start date:");
-      for(int i=0;i<Q->G->n;++i) printf(" %d",p->db[i]);
-      printf("\nvisit end date:");
-      for(int i=0;i<Q->G->n;++i) printf(" %d",p->de[i]);
+      PrintArray("visit order: ",Q->G->n,order);
+      PrintArray("visit start date: ",Q->G->n,p->db);
+      PrintArray("visit end date: ",Q->G->n,p->de);
 
-      printf("\nparent:");
+      printf("parent:");
       int m=-1; // profondeur max
       for(int i=0;i<Q->G->n;++i){
         if(p->P[i]<0) printf(" -");
@@ -243,8 +231,36 @@ void Check(query* Q)
   } break;
 
   case CHECK_DEG:
-    printf("#edges: %ld\n",CountEdges(Q->G));
-    PrintDistribution(Q->G->d,Q->G->n,-1,"- degree");
+    printf("#edges: %ld\n", CountEdges(Q->G));
+    if (Q->G->sym) {
+      PrintDistribution(Q->G->d, Q->G->n, -1, "- degree");
+      if (CHECK.variant == 1) {
+        PrintArray("degree: ", Q->G->n, Q->G->d);
+      }
+    } else {
+      PrintDistribution(Q->G->d, Q->G->n, -1, "- out-degree");
+      if (CHECK.variant == 1) {
+        PrintArray("out-degree: ", Q->G->n, Q->G->d);
+      }
+      NALLOC0(int, D, Q->G->n);
+      for (int u = 0; u < Q->G->n; ++u) {
+        for (int a = 0; a < Q->G->d[u]; ++a) {
+          ++D[Q->G->L[u][a]];
+        }
+      }
+      PrintDistribution(D, Q->G->n, -1, "- in-degree");
+      if (CHECK.variant == 1) {
+        PrintArray("in-degree: ", Q->G->n, D);
+      }
+      for (int u = 0; u < Q->G->n; ++u) {
+        D[u] += Q->G->d[u];
+      }
+      PrintDistribution(D, Q->G->n, -1, "- total degree");
+      if (CHECK.variant == 1) {
+        PrintArray("total degree: ", Q->G->n, D);
+      }
+      free(D);
+    }
     break;
 
   case CHECK_DEGENERATE:{
@@ -414,7 +430,7 @@ void Check(query* Q)
     SortGraph(Q->G);
     printf("All maximal cliques:\n");
     print_array_data printData = { "- ", " (%d vertices)" };
-    MaximalCliques(Q->G, &PrintArray, &printData);
+    MaximalCliques(Q->G, &PrintArrayCallback, &printData);
     printf("%d in total\n", printData.n);
   } break;
 

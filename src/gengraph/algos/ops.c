@@ -300,7 +300,7 @@ graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags)
 }
 
 
-graph* Subdivision(pcg32_random_t* rng, graph* H, int n, int mode)
+graph* Subdivision(pcg32_random_t* rng, graph* H, int k, int mode)
 /*
   Renvoie une subdivision G du graphe H. La subdivision dépend de la
   valeur du mode. On renvoie une copie de H si H est sans arête.
@@ -315,18 +315,18 @@ graph* Subdivision(pcg32_random_t* rng, graph* H, int n, int mode)
   un nouveau sommet, il faut donc n>=H->m.
 */
 {
-  int const m=CountEdges(H); // calcule le nombre d'arêtes de H
+  long const m=CountEdges(H); // calcule le nombre d'arêtes de H
   if(m<1) return clone_graph(H); // rien à faire
 
-  int i,j,e,u,v,s,t;
   int* R;
+  int n;
 
   // Construit un tableau R tq R[i] soit le nombre de fois où l'arête
   // i doit être subdivisée, i=0..m-1
 
   if(mode==SUBDIV_UNIF){ // subdivisions uniformes
-    ALLOCZ(R,m,n); // R[i]=n
-    u=H->n+n*H->m; // nombre de sommets du graphe final G
+    ALLOCZ(R,m,k); // R[i]=n
+    n=H->n+k*H->m; // nombre de sommets du graphe final G
   }
   else{ // subdivisions aléatoires
      // On tire aléatoirement m-1 valeurs 1 dans un mot binaire R de
@@ -343,40 +343,47 @@ graph* Subdivision(pcg32_random_t* rng, graph* H, int n, int mode)
      // m=5, n=6, |R|=10, R = 0010110001 = [00|0||000|] -> R = 2,1,0,3,0
      // R[i] est le nombre de 0 dans chaque bloc
 
-    t=-1; // sentinelle
-    if(mode==SUBDIV_RAND) t=n+m-1, s=1;
-    if(mode==SUBDIV_RAND1){
-      if(n<m) return clone_graph(H);
-      t=n, s=0;
+    int t, s; // sentinelle
+    if(mode==SUBDIV_RAND) t=k+m-1, s=1;
+    else if(mode==SUBDIV_RAND1){
+      if(k<m) return clone_graph(H);
+      t=k, s=0;
     }
-    if(t<0) FatalError(GGERR_INVALID_VARIANT_NUM, mode, "-op ", "subdiv");
+    else FatalError(GGERR_INVALID_VARIANT_NUM, mode, "-op ", "subdiv");
 
     R=Dyck(rng,NULL,t,m-1,DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
-    for(e=i=j=0;i<t;++i) // calcule la longueur des blocs
+    int i, j=0, e=0;
+    for(i=0;i<t;++i) // calcule la longueur des blocs
       if(R[i]) R[j++]=i-e,e=i+s; // un bloc à chaque 1 trouvé
     R[j]=i-e; // pour le dernier bloc (comme s'il y avait eu un 1)
-    u=H->n+n; // nombre de sommets du graphe final G
+    n=H->n+k; // nombre de sommets du graphe final G
   }
 
   // Étant donné le tableau R, construit une subdivision de H où
   // l'arête i est subdivisée R[i] fois.
 
-  graph* G=new_fullgraph(u); // le graphe final
+  graph* G=new_graph(n); // le graphe final
+  G->sym=H->sym;
 
-  t=H->n; // t = prochain sommet à créer
-  s=t-1;  // s = dernier sommet créé
-  e=0;    // e = indice de l'arête dans R
+  int u;
+  for(u=0;u<H->n;++u) ALLOC(G->L[u],H->d[u]);
+  for(;u<n;++u) ALLOC(G->L[u],G->sym? 2:1);
+  DegreesZero(G);
 
-  for(u=0;u<H->n;u++){ // parcourt toutes les arêtes de H
-    for(i=0;i<H->d[u];++i){
-      v=H->L[u][i]; // ici (u,v) est une arête de H
-      if(u>=v) continue; // pour garantir que u<v
-      s=u; // sommet d'origine
-      for(j=0;j<R[e];j++,t++){ // pour chaque nouveau sommet
-        AddEdge(G,s,t);
+  int t=H->n, e=0; // t = prochain sommet à créer, e = indice de l'arête dans R
+  void (*addEdge)(graph *G, int u, int v)=H->sym? AddEdge:AddArc;
+
+  for(u=0;u<H->n;++u){ // parcourt toutes les arêtes de H
+    for(int i=0;i<H->d[u];++i){
+      int v=H->L[u][i]; // ici (u,v) est une arête de H
+      if(H->sym && u>=v) continue; // pour garantir que u<v
+      int s=u; // sommet d'origine
+      for(int j=0;j<R[e];++j){ // pour chaque nouveau sommet
+        addEdge(G,s,t);
         s=t;
+        ++t;
       }
-      AddEdge(G,s,v); // connexion à v
+      addEdge(G,s,v); // connexion à v
       e++; // arête suivante
     }
   }

@@ -279,17 +279,17 @@ int opaux_vassoc(query * Q)
   case QUERY_LIST: {
     struct optim * optim = Q->data;
     QueryList(subQ, optim->vAssoc[Q->i]);
-    ALLOC(Q->L, subQ->d);
+    Q->L = subQ->L;
+    subQ->L = NULL;
     Q->d = 0;
     for (int a = 0; a < subQ->d; ++a) {
-      int j = optim->vAssocInv[subQ->L[a]];
+      int j = optim->vAssocInv[Q->L[a]];
       if (j >= 0) {
         Q->L[Q->d] = j;
         ++Q->d;
       }
     }
     REALLOC(Q->L, Q->d);
-    free(subQ->L);
     return 0;
   }
 

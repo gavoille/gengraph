@@ -771,7 +771,7 @@ HISTORIQUE
          - ``@while`` et ``@times`` s'associent à des ouvertures de
            blocs plutôt qu'à des étiquettes.
 
-....  v6.4, décembre 2025 :
+....  v6.4, janvier 2025 :
          Cette version apporte un grand nombre de nouveautés et
          d'améliorations. Notamment, les jeunes syntaxes des tests,
          propriétés, groupes et blocs de contrôle sont changées afin de
@@ -789,10 +789,10 @@ HISTORIQUE
          - Ajout du mode de génération par liste (utilisable avec
            ``-fast``) pour la plupart des graphes de base sans
            paramètre.
-         - ''calls-tree'' (et ses dérivés ''tree-fibo'', ''tree-binom''
-           et ''tree-part'') et ''flower-snark'' sont maintenant écrits
-           avec un trait d'union plutôt qu'un tiret bas, pour suivre la
-           même convention que les autres graphes.
+         - ''calls-tree'' (ainsi que ses dérivés ''tree-fibo'',
+           ''tree-binom'' et ''tree-part'') et ''flower-snark'' sont
+           maintenant écrits avec un trait d'union plutôt qu'un tiret
+           bas, pour suivre la même convention que les autres graphes.
          - L'option ``-variant`` est supprimée, la variante doit
            maintenant être spécifiée à la fin des paramètres du graphe
            ou de l'opération avec le mot clef ``variant``.
@@ -829,6 +829,9 @@ HISTORIQUE
          - Avec [[``-check``]], la spécification de variante avec
            ``variant <v>`` doit maintenant être faite à la toute fin des
            paramètres, comme pour les graphes et les opérations.
+         - [[``-check deg``]] affiche maintenant la distribution des
+           degrés entrants et totaux avec les graphes orientés, et
+           propose une variante affichant les listes de degrés.
          - Nouvelle option [[``-weights``]], et nouvel algorithme
            [[``-check weights``]].
          - Les tests et les propriétés sont maintenant spécifiés

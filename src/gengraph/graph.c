@@ -41,7 +41,7 @@ graph* new_subgraph(graph const* G)
 graph* new_fullgraph(int n)
 /*
   Renvoie un graphe G comme new_graph(n), mais en plus alloue G->L[u]
-  de taille max{n-1,1}, et initialise G->d[u]=0 pour tous les sommets
+  de taille max{n-1,0}, et initialise G->d[u]=0 pour tous les sommets
   u. Une fois le graphe construit, on peut redimensionner le graphe
   grâce à GraphRealloc, comme dans l'exemple:
 
@@ -57,7 +57,7 @@ graph* new_fullgraph(int n)
 {
   if(n<1) return NULL;
   graph* const G=new_graph(n);
-  int const n1=max(n-1,1);
+  int const n1=max(n-1,0);
   for(int u=0;u<n;u++) ALLOC(G->L[u],n1);
   DegreesZero(G);
   return G;
