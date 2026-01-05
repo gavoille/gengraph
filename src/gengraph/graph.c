@@ -182,7 +182,7 @@ int InitWeights(graph * G, int code, char const * filepath)
   }
 
   int * A = NULL; // pour chaque sommet, le nombre de voisins déjà traités
-  if ((code == IW_R01 && G->sym) || code == IW_FILE) {
+  if (((code == IW_R01 || code == IW_RM11) && G->sym) || code == IW_FILE) {
     SortGraph(G);
     if (G->sym) {
       ALLOC0(A, G->n);
@@ -208,7 +208,10 @@ int InitWeights(graph * G, int code, char const * filepath)
         w = hypot(G->pos[u].x - G->pos[v].x, G->pos[u].y - G->pos[v].y);
         break;
       case IW_R01:
-        w = RAND01();
+        w = (double)RAND() / UINT32_MAX;
+        break;
+      case IW_RM11:
+        w = ((double)RAND() / UINT32_MAX - .5) * 2.;
         break;
       case IW_FILE:
         if (fscanf(file, "%lf", &w) != 1) {

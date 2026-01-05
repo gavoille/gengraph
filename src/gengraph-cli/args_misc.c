@@ -210,7 +210,7 @@ bool ParseMiscOptions(void)
   } else if (ARG_EQ("-weights")) {
     CHECK.iwMode = index_of_str(NextArg("mode"), {
         [IW_DFL] = "default", [IW_UNW] = "unif", [IW_GEO] = "geom",
-        [IW_R01] = "rand01", [IW_FILE] = "file",
+        [IW_R01] = "rand01", [IW_RM11] = "randm11", [IW_FILE] = "file",
       });
     if (CHECK.iwMode < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);

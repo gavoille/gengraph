@@ -2493,8 +2493,9 @@ OPTIONS
 ....  -weights [default|unif|geom|rand01|file <fichier>] ....
 
          Définit quelles valeurs/poids donner aux arêtes du graphe lors
-         de l'exécution de la prochaine commande [[``-check``]].
-         ``mode`` doit être l'une des valeurs suivantes :
+         de l'exécution de la prochaine commande [[``-check``]]. Ces
+         valeurs sont en virgule flottante. ``mode`` doit être l'un des
+         mots suivants :
 
          - ``default`` (valeur par défaut) : équivalent à ``geom`` si le
            graphe est géométrique, sinon ``unif``.
@@ -2502,7 +2503,8 @@ OPTIONS
          - ``geom`` : distance euclidienne entre les deux extrémités.
            Échoue si le graphe n'est pas géométrique (utiliser
            [[``-xy``]]).
-         - ``rand01`` : nombre aléatoire entre 0 et 1.
+         - ``rand01`` : nombre aléatoire dans [0, 1].
+         - ``randm11`` : nombre aléatoire dans [−1, 1].
          - ``file <fichier>`` : valeurs indiquées dans le fichier
            ``fichier`` (``-`` pour l'entrée standard). Le fichier doit
            contenir une liste de nombres à virgules séparés les uns des
@@ -2511,11 +2513,11 @@ OPTIONS
            lecture échoue si la fin du fichier ou un caractère invalide
            est atteint avant que suffisamment de valeurs aient été lues.
 
-         Utiliser ``rand01`` avec un graphe non orienté ou encore
-         ``file`` cause un tri des arêtes dans chaque voisinage. Notez
-         que sans [[``-fast``]], les arêtes sont de toute façon toujours
-         triées, sinon il faut utiliser ``[[-op sort]] -fast`` pour voir
-         les arêtes dans l'ordre lexicographique.
+         Utiliser ``rand01``/``randm11`` avec un graphe non orienté ou
+         encore ``file`` cause un tri des arêtes dans chaque voisinage.
+         Notez que sans [[``-fast``]], les arêtes sont de toute façon
+         toujours triées ; sinon il faut utiliser ``[[-op sort]] -fast``
+         pour voir les arêtes dans l'ordre lexicographique.
 
          [[``-check weights``]] permet d'afficher les valeurs des
          arêtes.

@@ -67,6 +67,7 @@ enum {
   IW_UNW,  // graphe valué uniformément
   IW_GEO,  // graphe euclidien
   IW_R01,  // valuations aléatoires dans [0,1]
+  IW_RM11, // valuations aléatoires dans [-1,1]
   IW_FILE, // valuations lues dans un fichier
 };
 
