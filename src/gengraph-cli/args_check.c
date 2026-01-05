@@ -166,7 +166,6 @@ void ParseCheckArgs(void)
     CHECK_CONFIG(("volm"), VOLM, ())
     CHECK_CONFIG(("clique"), CLIQUE, ())
     // 1 entier en paramètre
-    CHECK_CONFIG(("dfs"), DFS, (I_USER("s")))
     CHECK_CONFIG(("kcolor"), KCOLOR, (I_USER("k")))
     CHECK_CONFIG(("kcolorsat"), KCOLORSAT, (I_USER("k")))
     CHECK_CONFIG(("kindepsat"), KINDEPSAT, (I_USER("k")))
@@ -175,6 +174,7 @@ void ParseCheckArgs(void)
     CHECK_CONFIG(("paths"), PATHS, (I_USER("x", "y")))
     // liste d'entiers
     CHECK_CONFIG(("bfs"), BFS, (.intsList = true))
+    CHECK_CONFIG(("dfs"), DFS, (.intsList = true))
     CHECK_CONFIG(("bellman"), BELLMAN, (.intsList = true))
     // 1 graphe en paramètre
     CHECK_CONFIG(("iso"), ISO, (.nbGraphs = 1))

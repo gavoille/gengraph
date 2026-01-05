@@ -58,7 +58,6 @@ void MinMaxMoy(int n, void const *data,
 {
   int m0,m1,cpt=0;
   long sum=0,sqsum=0;
-  cstring r="- ";
   for(int i=0;i<n;i++){
     if(test==NULL || test(i,data)){
       int t=get(i,data);
@@ -69,8 +68,9 @@ void MinMaxMoy(int n, void const *data,
     }
   }
   if(cpt==0) m0=m1=0;
-  double avg=cpt!=0?(double)sum/cpt:0;
+  cstring r="- ";
   if(has_prefix(str,r)) str+=2, r="";
+  double avg=cpt!=0?(double)sum/cpt:0;
   printf("%sminimum %s: %d%s\n",r,str,m0,cpt?"":" (undefined)");
   printf("%smaximum %s: %d%s\n",r,str,m1,cpt?"":" (undefined)");
   printf("%saverage %s: %.2lf",r,str,avg);
@@ -133,7 +133,7 @@ void PrintDistribution(int const Z[], int n, int r, cstring message)
   max et la moyenne avec l'écart type, sauf si r=-2. Si message
   commence par "- " alors le tiret n'est pas affiché.
 
-  Exemple avec r=10 et m="routing table size":
+  Exemple avec r=10 et m="routing table size" :
 
   - routing table size distribution: 10 ranges
     [339,381[   01% ▪ [× 168]
@@ -176,10 +176,10 @@ void PrintDistribution(int const Z[], int n, int r, cstring message)
     }
   }
   int b3=2;
-  cstring tiret="- ";
-  if(strncmp(message,tiret,2)) b3=0; else tiret=""; // *tiret=0 -> Bus error: 10
+  cstring dash="- ";
+  if(strncmp(message,dash,2)) b3=0; else dash="";
   printf("%s%s distribution: %d %s%s\n",
-         tiret,message+b3,k,b1?"value":"range",PLURAL(k));
+         dash,message+b3,k,b1?"value":"range",PLURAL(k));
 
   /* affichage des intervalles (ou valeurs) de F, éventuellement en
      fusionnant les intervalles vides consécutifs */

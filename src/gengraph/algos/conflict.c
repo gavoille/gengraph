@@ -645,7 +645,7 @@ bool PS1(graph* G, path* P, ps1_options options)
            composantes de G\(QuP) */
         for(u=0;u<n;u++) // initialise le dfs
           if((P->V[u]<0)&&(Q->V[u]<0)) p->C[u]=-1; else p->C[u]=-2;
-        dfs(G,0,p); // calcule les composantes de G\(QuP)
+        dfs(G,0,NULL,p); // calcule les composantes de G\(QuP)
         DEBUG(PRINTS();printf("#composantes dans G\\(QuP) à tester: %d\n",p->nc););
         /* si aucune composante inutile de tester récursivement ce
            chemin, G\(QuP) est vide. On peut passer au prochain chemin */

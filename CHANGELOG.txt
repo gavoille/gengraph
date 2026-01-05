@@ -816,13 +816,16 @@ HISTORIQUE
          - Correction de bugs avec ``[[-op union]] [[-fast]]``.
 
          Algorithmes :
-         - [[``-check bfs``]] et [[``-check bellman``]] acceptent
-           maintenant plusieurs sommets sources.
+         - [[``-check bfs``]], [[``-check dfs``]] et [[``-check
+           bellman``]] acceptent maintenant plusieurs sommets sources.
          - ``-check bfs`` : correction du calcul du cycle du sommet
            source. Avec les graphes non orientés, le premier cycle
            trouvé était toujours choisi, peu importe que le sommet
            source en fasse partie ou non. Avec les graphes orientés, ce
            calcul n'était pas encore implémenté.
+         - ``[[-check ncc]]/dfs`` affichent davantage d'informations et
+           calculent correctement les composantes connexes des graphes
+           orientés.
          - Avec [[``-check``]], la spécification de variante avec
            ``variant <v>`` doit maintenant être faite à la toute fin des
            paramètres, comme pour les graphes et les opérations.

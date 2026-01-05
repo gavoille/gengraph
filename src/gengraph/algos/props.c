@@ -586,7 +586,7 @@ stretch_info_pair GetGraphStretch(graph const* G)
   param_bellman *p=new_param_bellman(G->n); p->multiple=1; // pour appels multiples
 
   // pour le DFS
-  param_dfs *q=dfs(G,0,NULL); // DFS dans G depuis 0
+  param_dfs *q=dfs(G,0,NULL,NULL); // DFS dans G
   NALLOC(int,order,G->n);
   for(int u=0;u<G->n;u++) order[q->d[u]]=u; // order[t]=u ssi dfs[u]=t
   free_param_dfs(q);

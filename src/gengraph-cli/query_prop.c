@@ -53,7 +53,7 @@ static int qprop_size(query * Q)
 static int qprop_cc(query * Q)
 {
   MakeQueryStored(Q);
-  param_dfs * p = dfs(Q->G, 0, NULL);
+  param_dfs * p = dfs(Q->G, 0, NULL, NULL);
   int nbCC = p->nc;
   free_param_dfs(p);
   return nbCC;
@@ -135,7 +135,7 @@ static int qprop_gcolor(query * Q)
 static int qprop_cutvertex(query * Q)
 {
   MakeQueryStored(Q);
-  param_dfs * p = dfs(Q->G, 0, NULL);
+  param_dfs * p = dfs(Q->G, 0, NULL, NULL);
   int x = p->na;
   free_param_dfs(p);
   return x;

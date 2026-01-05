@@ -2200,7 +2200,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   /* calcule les composantes connexes de H, via un DFS */
   param_dfs* H_dfs=new_param_dfs(n);
   ALLOCZ(H_dfs->C,n,S[_i]); // copie S dans ->C pour les sommets interdits
-  H_dfs=dfs(H,0,H_dfs); // DFS depuis un sommet arbitraire
+  H_dfs=dfs(H,0,NULL,H_dfs); // DFS
   int const nc=H_dfs->nc; // sauvegarde le nombre de composantes de H
   printf("- time to construct and to traverse (dfs) T\\C: %s\n",TopChrono(1));
 
@@ -2208,10 +2208,11 @@ rs_bc_tables *rs_bc(graph* G, int k)
   // au départ couleur[u] est un indice
   // à la fin couleur[u] est un sommet source de dfs sur H
 
-  int *couleur=H_dfs->C; // couleur[u]=componsante du sommet u de H
+  int* R=DFSRoots(H_dfs,n); // racine de chaque composante connexe
+  int *couleur=H_dfs->C; // couleur[u]=composante du sommet u de H
   for(u=0;u<n;u++){
     if(S[u]==-2) continue;
-    couleur[u]=H_dfs->R[couleur[u]];
+    couleur[u]=R[couleur[u]];
   }
 
   /*** calcule la liste L des BFS ***/
@@ -2270,17 +2271,20 @@ rs_bc_tables *rs_bc(graph* G, int k)
   // lance un BFS depuis chaque composante de H, à partir des racines
   // R[i] (du dfs de H) qui sont leur propre représentant
   for(i=x=0;i<nc;++i){ // x=nombre de BFS calculés dans H
-    u=H_dfs->R[i];
+    u=R[i];
     if(u==UF_Find(u,couleur)){
       bfs(H,u,H_bfs); // superpose les BFS de H
       x++;
     }
   }
+
+  free(R);
+  free_param_dfs(H_dfs);
+  free_graph(H);
+
   printf("- #components of T\\C: %d\n",nc);
   printf("- #components of H: %d\n",x);
   printf("- time to construct the bfs forest for H: %s\n",TopChrono(1));
-  free_param_dfs(H_dfs);
-  free_graph(H);
   Bar();
 
   // taille totale des tables

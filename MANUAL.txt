@@ -1519,7 +1519,7 @@ OPTIONS
             seront affichés.
 
 ....  ``-check <mode> [<paramètre>]... [variant <v>]``
-....  -check [info|bfs <s>|bellman <s>|stretch|volm|ball <r>|ncc|connected|dfs <s>|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kindepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] [variant <v>] ....
+....  -check [info|bfs <s_1> … <s_n> .|bellman <s_1> … <s_n> .|stretch|volm|ball <r>|ncc|connected|dfs <s_1> … <s_n> .|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kindepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] [variant <v>] ....
 ....  -check radius|diameter|girth ....
 
          Stocke le graphe sous la forme d'une liste d'adjacence (comme
@@ -1578,7 +1578,8 @@ OPTIONS
             depuis le plus proche ``s_i`` est affichée, ainsi que
             l'arborescence (``-`` indique que le sommet n'a pas de
             père). Si ``n``=1, la longueur du plus petit cycle passant
-            par ``s_1`` est aussi donnée.
+            par ``s_1`` est aussi donnée. Les sommets non accessibles
+            depuis l'une des sources ne sont pas parcourus.
 
 ....     ``-check bellman <s_1> … <s_n> .``
 
@@ -1620,17 +1621,32 @@ OPTIONS
 ....     ``-check connected``
 
             Donne le nombre de composantes connexes, leur taille s'il y
-            en a plusieurs, ainsi que le nombre de points d'articulation
-            du graphe. Ces informations sont aussi affichées avec
-            ``[[-check dfs]] 0``.
+            en a plusieurs, le nombre de composantes fortement connexes
+            si le graphe est orienté ainsi que le nombre de points
+            d'articulation du graphe. Ces informations sont aussi
+            affichées avec ``[[-check dfs]] .``. ``-check ncc`` est plus
+            adapté à de très grands graphes car n'affiche pas
+            d'information sur les sommets individuels.
 
-....     ``-check dfs <s>``
+....     ``-check dfs <s_1> … <s_n> .``
 
             Effectue un parcours en profondeur d'abord de toutes les
-            composantes connexes du graphe généré depuis le sommet
-            ``s``. Complète l'affichage de [[``-check ncc``]] en
-            affichant en plus l'arborescence (``-`` indique une racine)
-            ainsi que la distribution de profondeur des sommets.
+            composantes connexes du graphe généré. Complète l'affichage
+            de [[``-check ncc``]] en affichant en plus les points
+            d'articulation, l'ordre de parcours, les dates de début et
+            de fin de visite, l'arborescence (``-`` indique une racine)
+            ainsi que la distribution de profondeur des sommets. Si le
+            graphe est orienté, le contenu des composantes fortement
+            connexes (calculé par l'algorithme de Tarjan) est également
+            affiché.
+
+            Contrairement à [[``-check bfs``]], cet algorithme parcourt
+            forcément tous les sommets. Indiquer des sources ``s_1 …
+            s_n`` permet de choisir à partir de quels sommets les
+            composantes sont parcourues. ``-check dfs 0 .`` est
+            identique à ``-check dfs .`` (pour un graphe non nul) et il
+            est inutile de spécifier plus d'une source avec un graphe
+            connexe non orienté.
 
 ....     ``-check deg``
 ....     ``-check edge[s]``

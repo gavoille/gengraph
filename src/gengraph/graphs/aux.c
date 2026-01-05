@@ -96,41 +96,41 @@ void SimplifyRep(bool directed, int n, int k, int rep[n][abs(k)])
   k = abs(k);
   NALLOC0(bits_t, found, bitnslots(k));
   for (int i = 0; i < n; ++i) {
-    int new_ai = 0;
+    int newAi = 0;
     for (int ai = 0; ai < k; ++ai) {
       int j = rep[i][ai];
       if (j < 0) {
         if (b) break;
       } else if (!bit(found, j)) {
-        rep[i][new_ai] = j;
-        ++new_ai;
+        rep[i][newAi] = j;
+        ++newAi;
         bit_on(found, j);
         if (!directed && i < j) {
-          int new_aj = 0;
+          int newAj = 0;
           for (int aj = 0; aj < k; ++aj) {
             int i2 = rep[j][aj];
             if (i2 < 0) {
               if (b) break;
             } else if (i2 != i) {
-              rep[j][new_aj] = i2;
-              ++new_aj;
+              rep[j][newAj] = i2;
+              ++newAj;
             }
           }
-          int limit = b ? min(new_aj + 1, k) : k;
-          while (new_aj < limit) {
-            rep[j][new_aj] = -1;
-            ++new_aj;
+          int limit = b ? min(newAj + 1, k) : k;
+          while (newAj < limit) {
+            rep[j][newAj] = -1;
+            ++newAj;
           }
         }
       }
     }
-    for (int ai = 0; ai < new_ai; ++ai) {
+    for (int ai = 0; ai < newAi; ++ai) {
       bit_off(found, rep[i][ai]);
     }
-    int limit = b ? min(new_ai + 1, k) : k;
-    while (new_ai < limit) {
-      rep[i][new_ai] = -1;
-      ++new_ai;
+    int limit = b ? min(newAi + 1, k) : k;
+    while (newAi < limit) {
+      rep[i][newAi] = -1;
+      ++newAi;
     }
   }
   free(found);

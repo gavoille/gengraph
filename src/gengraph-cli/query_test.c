@@ -143,7 +143,7 @@ bool qtest_deg(query * Q, void * data)
 bool qtest_forest(query * Q, void * data)
 {
   MakeQueryStored(Q);
-  param_dfs * p = dfs(Q->G, 0, NULL);
+  param_dfs * p = dfs(Q->G, 0, NULL, NULL);
   int c = p->nc; // nb de cc
   free_param_dfs(p);
   return CountEdges(Q->G) == Q->G->n - c;
@@ -153,7 +153,7 @@ bool qtest_forest(query * Q, void * data)
 bool qtest_biconnected(query * Q, void * data)
 {
   MakeQueryStored(Q);
-  param_dfs * p = dfs(Q->G, 0, NULL);
+  param_dfs * p = dfs(Q->G, 0, NULL, NULL);
   int b = p->nc == 1 && p->na == 0 && Q->G->n > 2;
   free_param_dfs(p);
   return b;

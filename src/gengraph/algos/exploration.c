@@ -1,4 +1,5 @@
 #include "exploration.h"
+#include "../util/misc.h"
 #include "../graph.h"
 #include "../xy.h"
 
@@ -138,7 +139,7 @@ param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param
     if(X->cont==1) X->cont=2; // la prochaine fois on continue
     X->nroots=nsources;
     X->roots=sources;
-    if(nsources==1) X->root=sources[0];
+    if(nsources==1){ X->root=sources[0]; X->roots=&X->root; }
     for(ff=0;ff<nsources;++ff){
       if(X->D[sources[ff]]==0) X->D[sources[ff]]=-1; // la source sera forcément ajoutée mais sans doublon
     }
@@ -186,7 +187,7 @@ param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param
 
   X->n=ff;  // nb de sommets parcourus
   X->tf=tf; // nb de sommets parcourus dont les voisins ont été enfilés
-  X->radius=(ff>0)? X->D[X->queue[ff-1]]:0; // hauteur du dernier sommet enfilé (le plus éloigné)
+  X->radius=(ff>0)? X->D[X->queue[ff-1]]:-1; // hauteur du dernier sommet enfilé (le plus éloigné)
   if(X->cycle>n) X->cycle=-1; // cycle non trouvé
 
   /* c'est une mauvaise idée de faire ici un REALLOC(X->queue,ff)
@@ -196,16 +197,7 @@ param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param
   return X;
 }
 
-param_bfs *bfs(graph const* G, int source, param_bfs* X)
-/*
-  Raccourci pour un BFS avec une seule source. Le champ ->roots est mis
-  à NULL.
-*/
-{
-  X = bfs2(G, 1, &source, X);
-  X->roots = NULL;
-  return X;
-}
+extern inline param_bfs *bfs(graph const* G, int source, param_bfs* X);
 
 
 param_dfs *new_param_dfs(int n)
@@ -218,10 +210,11 @@ param_dfs *new_param_dfs(int n)
   if(n>0){
     // X->C est alloué par l'utilisateur ou par dfs()
     ALLOC(X->P,n);
-    ALLOC(X->R,n);
-    ALLOC(X->A,n);
     ALLOC(X->d,n);
+    ALLOC(X->db,n);
+    ALLOC(X->de,n);
     ALLOC(X->H,n);
+    ALLOC(X->A, bitnslots(n));
   }
   return X;
 }
@@ -230,33 +223,136 @@ void free_param_dfs(param_dfs* X)
 {
   if(X==NULL) return;
   free(X->C);
+  free(X->CFC);
   free(X->P);
-  free(X->R);
-  free(X->A);
   free(X->d);
+  free(X->db);
+  free(X->de);
   free(X->H);
+  free(X->A);
   free(X);
 }
 
-param_dfs *dfs(graph const* G, int source, param_dfs *X)
-/*
-  Effectue un parcours en profondeur de toutes les composantes
-  connexes du graphe G depuis le sommet source, avec la date de
-  première visite. Version non récursive. On détermine également tous
-  les sommets d'articulations (voir la définition de param_dfs pour
-  lire le résultat), ainsi que les composantes connexes. On l'utilise
-  comme suit:
+typedef struct {
+  int *stack; // pile du parcours
+  int *next; // indice du prochain voisin à visiter
+  int *level; // pour déterminer les points d'articulation
+  int t, t2; // dates de parcours
+  // suite pour graphe orienté
+  int *sameCC, *roots; // pour calculer les composantes connexes
+  int *waiting, *waitingBegin, *cfcLevel; // pour calculer les composantes fortement connexes
+  int waitingEnd;
+} dfs_data;
 
-  param_dfs *p=dfs(G,s,NULL); // DFS dans G depuis s
+void dfs_aux(graph const* G, param_dfs *X, dfs_data *Y, int source)
+/*
+  Continue le DFS dans G à partir de source, en explorant (avec un
+  algorithme itératif) tous les sommets accessibles depuis la source.
+*/
+{
+  if(X->C[source]!=-1) return; // si ==-2 ou >=0 alors on saute le sommet
+
+  int tete=-1;
+  Y->stack[++tete]=source;
+  Y->next[source]=0; // premier voisin à visiter
+  X->P[source]=-1;
+  X->H[source]=0;
+  if(!G->sym){
+    Y->roots[X->nc]=source; // racine
+    Y->sameCC[X->nc]=X->nc;
+  }
+
+  while(tete>=0){ // tant que la pile n'est pas vide
+    int u=Y->stack[tete], // u=sommet courant
+      i=Y->next[u]; // indice du prochain voisin de u à visiter
+    if(i==0){
+      X->C[u]=X->nc; // couleur de la composante courante
+      if(!G->sym){
+        Y->waiting[Y->waitingEnd]=u; // pour obtenir la CFC
+        Y->waitingBegin[u]=Y->waitingEnd;
+        ++Y->waitingEnd;
+        Y->cfcLevel[u]=Y->t;
+      }
+      X->d[u]=Y->t; // position du sommet dans le parcours
+      Y->level[u]=Y->t;
+      ++Y->t;
+      X->db[u]=Y->t2; // date de début de visite
+      ++Y->t2;
+    }
+    int d=G->d[u]; // degré de u
+    bool b=true; // sentinelle pour savoir si on a trouvé un v
+    while(i<d){ // on cherche le prochain voisin v de u non visité
+      int v=G->L[u][i]; // pour tous les voisins v de u
+      ++i;
+      if(X->C[v]==-1){ // si v est à visiter
+        if((u==source)&&(Y->t>X->d[u]+1)&&(!bit(X->A, u))){
+          ++X->na;
+          bit_on(X->A, u); // u=cut-vertex
+        }
+        X->P[v]=u; // père(v)=u
+        X->H[v]=X->H[u]+1; // mise à jour de la profondeur
+        Y->stack[++tete]=v; // on empile v
+        Y->next[v]=0; // le prochain voisin de v à visiter
+        b=false;
+        Y->next[u]=i; // le prochain voisin de u à visiter
+        break;
+      }else if(X->C[v]!=-2){ // v a été parcouru
+        if(X->C[v]!=X->nc){ // autre composante (dans un graphe orienté)
+          Y->sameCC[X->C[v]]=X->nc; // il va falloir fusionner les deux composantes
+        }
+        if((X->C[v]>=0)&&(v!=X->P[u])){ // (u,v) est un arc de retour
+          Y->level[u]=min(Y->level[u],X->d[v]);
+          if(!G->sym && X->CFC[v]<0){
+            Y->cfcLevel[u]=min(Y->cfcLevel[u],X->d[v]);
+          }
+        }
+      }
+    }
+    if(b){
+      --tete; // il n'y a plus de voisin v : on dépile u pour toujours
+      X->de[u]=Y->t2; // date de fin de visite
+      ++Y->t2;
+      if(!G->sym && Y->cfcLevel[u]==X->d[u]){
+        int j=Y->waitingBegin[u];
+        for(int k=j;k<Y->waitingEnd;++k) X->CFC[Y->waiting[k]]=X->ncfc;
+        Y->waitingEnd=j;
+        ++X->ncfc;
+      }
+      int v=X->P[u];
+      if(v>=0){ // si u n'est pas une racine, il a un père v
+        Y->level[v]=min(Y->level[v],Y->level[u]); // met à jour level du père de u
+        if(!G->sym) Y->cfcLevel[v]=min(Y->cfcLevel[v],Y->cfcLevel[u]);
+        if((v!=source)&&(Y->level[u]>=X->d[v])&&(!bit(X->A, v))){
+          ++X->na;
+          bit_on(X->A, v); // v=cut-vertex
+        }
+      }
+    }
+  } // fin du while(i<d)
+
+  ++X->nc; // ici nc=nb de composantes visitées
+}
+
+param_dfs *dfs(graph const* G, int nsources, int const sources[nsources], param_dfs *X)
+/*
+  Effectue un parcours en profondeur de toutes les composantes connexes
+  du graphe G, en partant des éventuels sommets sources donnés puis de
+  tous les sommets. L'ordre d'accès et les dates de début et fin de
+  visite sont enregistrés. Version non récursive. On détermine également
+  tous les sommets d'articulation (voir la définition de param_dfs pour
+  lire le résultat), ainsi que les composantes connexes. On l'utilise
+  comme suit :
+
+  param_dfs *p=dfs(G,0,NULL,NULL); // DFS dans G
   ...
   free_param_dfs(p);
 
-  ou alors, pour un DFS dans G évitant les sommets de T:
+  ou alors, pour un DFS dans G évitant les sommets de T :
 
   param_dfs *p=new_param_dfs(G->n);
   ALLOCZ(p->C,G->n,-1);
   for(i=0;i<G->n;++i) p->C[T[i]]=-2;
-  dfs(G,s,p);
+  dfs(G,0,NULL,p);
   ...
   free_param_dfs(p);
 
@@ -266,16 +362,15 @@ param_dfs *dfs(graph const* G, int source, param_dfs *X)
   tableau est alloué et initialisé à -1. Il sera libéré par
   free_param_dfs(p).
 
+  Pour lister les sommets dans l'ordre du parcours DFS, il suffit de
+  faire :
 
-  Pour lister les sommets dans l'ordre du parcours dfs, il suffit de
-  faire:
-
-  param_dfs *p=dfs(G,s,NULL); // DFS dans G depuis s
+  param_dfs *p=dfs(G,0,NULL,NULL); // DFS dans G
   NALLOC(int,order,G->n); // order[t]=u ssi dfs[u]=t
-  for(u=0;u<G->n;u++) order[p->d[u]]=u;
+  for(u=0;u<G->n;++u) order[p->d[u]]=u;
   free(order);
 
-  for(t=0;t<G->n;t++){
+  for(t=0;t<G->n;++t){
      u=order[t];
      ...; // traitement des sommets u dans l'ordre dfs
   }
@@ -284,77 +379,83 @@ param_dfs *dfs(graph const* G, int source, param_dfs *X)
 {
   if(G==NULL) return NULL;
   int const n=G->n;
-  bool r=false;
-  if(X==NULL){ r=true; X=new_param_dfs(n); }
-  if(n==0) return X;
-  if((source<0)||(source>=n)) FatalError(GGERR_NONEXISTING_VERTEX_DFS_BFS); // au cas où
-
-  int u,i,d,v,k,t;
-  int tete,nc,na,b;
+  if(X==NULL) X=new_param_dfs(n);
+  for(int i=0;i<nsources;++i){
+    if((sources[i]<0)||(sources[i]>=n)) FatalError(GGERR_NONEXISTING_VERTEX_DFS_BFS);
+  }
+  X->nroots=nsources;
+  X->roots=sources;
 
   if(X->C==NULL) ALLOCZ(X->C,n,-1);
-  for(i=0;i<n;++i) X->A[i]=0;
+  hm_memset(X->A, 0, bitnslots(n));
 
-  nc=na=0;
-  NALLOC(int,pile,n);  // pile
-  NALLOC(int,next,n);  // next[u]=prochain voisin de u à visiter
-  NALLOC(int,level,n); // level[u]=...
-  t=tete=-1;
+  X->nc=X->na=0;
+  NALLOC(int,buf,n*(G->sym? 3:8)); // on alloue tous les tableaux d'un coup
+  dfs_data Y={buf, buf+n, buf+n*2};
+  if(!G->sym){
+    if(X->CFC==NULL) ALLOC(X->CFC,n);
+    hm_memset(X->CFC,-1,n);
+    Y.sameCC=buf+n*3, Y.roots=buf+n*4;
+    Y.waiting=buf+n*5, Y.waitingBegin=buf+n*6, Y.cfcLevel=buf+n*7;
+  }
 
-  for(k=0;k<n;k++,source=(source+1)%n)
-    // on essaye tous les sommets à partir de source
-    if(X->C[source]==-1){ // si ==-2 ou >=0 alors on saute le sommet
-      pile[++tete]=source;
-      next[source]=0; // premier voisin à visiter
-      X->P[source]=-1;
-      X->H[source]=0;
-      X->R[nc]=source;
+  // on lance le DFS depuis toutes les sources données, puis depuis tous les sommets
+  for(int k=0;k<nsources;++k) dfs_aux(G,X,&Y,sources[k]);
+  for(int u=0;u<n;++u) dfs_aux(G,X,&Y,u);
 
-      while(tete>=0){ // tant que la pile n'est pas vide
-        u=pile[tete]; // u=sommet courant
-        i=next[u]; // indice du prochain voisin de u à visiter
-        if(i==0){
-          X->C[u]=nc; // couleur de la composante courante
-          level[u]=X->d[u]=++t; // date de début de visite
-        }
-        d=G->d[u]; // degré de u
-        b=1; // sentiennelle pour savoir si on a trouvé un v
-        while(i<d){ // on cherche le prochain voisin v de u non visité
-          v=G->L[u][i++]; // pour tous les voisins v de u
-          if(X->C[v]==-1){ // si v n'a jamais été visité
-            if((u==source)&&(t>X->d[u])&&(!X->A[u])) na++,X->A[u]=1; // u=cut-vertex
-            X->P[v]=u; // père(v)=u
-            X->H[v]=X->H[u]+1; // mise à jour de la profondeur
-            pile[++tete]=v; // on empile v
-            next[v]=b=0; // le prochain voisin de v à visiter
-            next[u]=i; // le prochain voisin de u à visiter
-            break;
-          } else // v existe et a déjà été visité
-            if((X->C[v]>=0)&&(v!=X->P[u])) // si (u,v) est un arc de retour
-              level[u]=min(level[u],X->d[v]);
-        }
-        if(b){ --tete; // il n'y a plus de voisin v: on dépile u pour toujours
-          if((v=(X->P[u]))>=0){ // si u n'est pas une racine, il a un père v
-            level[v]=min(level[v],level[u]); // met à jour level du père de u
-            if((v!=source)&&(level[u]>=X->d[v])&&(!X->A[v])) na++,X->A[v]=1; // v=cut-vertex
-          }
-        }
-      } // fin du while(i<d)
-
-      nc++; // ici nc=nb de composantes visitées
+  if(!G->sym){ // le graphe est orienté, il faut fusionner les composantes en cc
+    int *C=buf;
+    for(int c=0;c<X->nc;++c) C[c]=-1;
+    int c2=0; // nouveau numéro de composante
+    for(int i=0;i<X->nc;++i){
+      int c=UF_Find(X->C[Y.roots[i]],Y.sameCC);
+      if(C[c]<0){
+        C[c]=c2;
+        ++c2;
+      }
     }
+    X->nc=c2;
+    for(int u=0;u<n;++u) X->C[u]=C[Y.sameCC[X->C[u]]];
+  }
 
-  X->nc=nc;
-  X->na=na;
-  free(pile);
-  free(next);
-  free(level);
-
-  /* on réduit le tableau ->R au minimum que si dfs() l'a
-     alloué. Sinon, il ne faut pas toucher aux pointeurs de X */
-  if(r) REALLOC(X->R,nc);
-
+  free(buf);
   return X;
+}
+
+int * DFSOrder(param_dfs * X, int n)
+/*
+  Retourne un tableau order de taille n contenant les sommets dans
+  l'ordre de parcours du DFS dont les données sont contenues dans X et
+  qui a été exécuté sur un graphe de n sommets.
+*/
+{
+  NALLOC(int, order, n);
+  for (int u = 0; u < n; ++u) {
+    order[X->d[u]] = u;
+  }
+  return order;
+}
+
+int * DFSRoots(param_dfs * X, int n)
+/*
+  Retourne un tableau R de taille X->nc contenant, pour chaque
+  composante connexe, sa racine dans le DFS d'un graphe de n sommets
+  dont les données sont contenues dans X. Les racines sont les sommets u
+  sans parent c'est-à-dire ayant X->P[u]<0. Dans un graphe orienté, il
+  peut y avoir plusieurs racines pour une même composante connexe,
+  auquel cas celle qui a été atteinte en premier est prise.
+*/
+{
+  NALLOCZ(int, R, X->nc, -1);
+  for (int u = 0; u < n; ++u) {
+    if (X->P[u] < 0) {
+      int c = X->C[u];
+      if (R[c] < 0 || X->d[u] < X->d[R[c]]) {
+        R[X->C[u]] = u;
+      }
+    }
+  }
+  return R;
 }
 
 
@@ -563,9 +664,9 @@ param_bellman* BellmanFord2(graph const* G, int nsources, int const sources[nsou
     }
   }
 
-  if(nsources==1) p->source=sources[0]; // mémorise la source
   p->nsources=nsources;
-  p->sources=sources;
+  p->sources=sources; // mémorise les source
+  if(nsources==1){ p->source=sources[0]; p->sources=&p->source; }
   front=back=0; // indices pour la file: front=lecture, back=écriture
   for(i=0;i<nsources;++i){
     int source=sources[i];
@@ -596,22 +697,12 @@ param_bellman* BellmanFord2(graph const* G, int nsources, int const sources[nsou
   return p;
 }
 
-
-param_bellman* BellmanFord(graph const* G, int source, param_bellman *p)
-/*
-  Raccourci pour un Bellman-Ford avec une seule source. Le champ
-  ->sources est mis à NULL.
-*/
-{
-  p = BellmanFord2(G, 1, &source, p);
-  p->sources = NULL;
-  return p;
-}
+inline param_bellman* BellmanFord(graph const* G, int source, param_bellman *p);
 
 
 /*
-  À faire (TODO) : algorithme A* (incluant Dijkstra) et l'implémentation du
-  tas paresseux avec un tas binaire
+  À faire (TODO) : algorithme A* (incluant Dijkstra) et l'implémentation
+  du tas paresseux avec un tas binaire.
 
   Dijkstra(G,W,s):
 

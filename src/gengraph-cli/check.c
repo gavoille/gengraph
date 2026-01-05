@@ -41,7 +41,7 @@ static void RS_Start(cstring name, cstring type, graph *G, query const *Q)
   printf("- seed: %" PRIu64 "\n",Q->seed);
   printf("- time for loading/generating the graph: %s\n",TopChrono(1));
   if(CountEdges(G)<1) FatalError(GGERR_NO_EDGE_IN_GRAPH); // il faut au moins 1 arête
-  param_dfs *X=dfs(G,0,NULL);
+  param_dfs *X=dfs(G,0,NULL,NULL);
   int c=X->nc;
   free_param_dfs(X);
   if(c!=1) FatalError(GGERR_NOT_CONNECTED_GRAPH, 0); // il doit être connexe
@@ -115,37 +115,69 @@ void Check(query* Q)
 
   case CHECK_DFS:
   case CHECK_NCC:{
-    if(Q->G->n<=0) printf("Empty graph\n");
-    int s=CHECK.mode==CHECK_DFS ? CHECK.param.i[0] : 0;
-    if(CHECK.mode==CHECK_DFS) printf("source: %d\n",s);
-    param_dfs *p=dfs(Q->G,s,NULL);
-    printf("#component: %d%s\n",p->nc,(p->nc==1)?" (connected)":"");
-    printf("#cut-vertex: %d%s\n",p->na,
-           ((p->nc==1)&&(p->na==0)&&(Q->G->n>2))?" (biconnected)":"");
-    if(p->nc>1) PrintDistribution(p->C,Q->G->n,-2,"- component");
+    param_dfs *p;
+    if(CHECK.mode==CHECK_DFS){
+      p=dfs(Q->G,CHECK.param.i[0],CHECK.param.i+1,NULL);
+      printf("sources:");
+      for(int i=0;i<CHECK.param.i[0];++i) printf(" %d", CHECK.param.i[i+1]);
+      printf("\n");
+    }else{
+      p=dfs(Q->G,0,NULL,NULL);
+    }
+
+    printf("#components: %d%s\n",p->nc,(p->nc==1)?" (connected)":"");
+    if(p->nc>1){
+      PrintDistribution(p->C,Q->G->n,-2,"- component");
+      if(CHECK.mode==CHECK_DFS){
+        printf("component:");
+        for(int i=0;i<Q->G->n;++i) printf(" %d",p->C[i]);
+        printf("\n");
+      }
+    }
+    printf("#cut-vertices: %d%s\n",p->na,
+      ((p->nc==1)&&(p->na==0)&&(Q->G->n>2))?" (biconnected)":"");
 
     if(CHECK.mode==CHECK_DFS){
-      printf("root:");
-      for(int i=0;i<p->nc;++i) printf(" %d",p->R[i]);
-      if(p->na) printf("\ncut-vertex:");
-      for(int i=0;i<Q->G->n;++i) if(p->A[i]) printf(" %d",i);
-      if(p->nc>1){
-        printf("\ncomponent:");
-        for(int i=0;i<Q->G->n;++i) printf(" %d",p->C[i]);
+      if(p->na){
+        printf("cut-vertices:");
+        for(int i=0;i<Q->G->n;++i) if(bit(p->A, i)) printf(" %d",i);
+        printf("\n");
       }
 
+      if(p->CFC!=NULL){
+        printf("#CFCs: %d\n",p->ncfc);
+        if(p->ncfc>1){
+          PrintDistribution(p->CFC,Q->G->n,-2,"- CFC");
+          printf("CFC:");
+          for(int i=0;i<Q->G->n;++i) printf(" %d",p->CFC[i]);
+          printf("\n");
+        }
+      }
+
+      int *order=DFSOrder(p,Q->G->n);
+      printf("visit order:");
+      for(int i=0;i<Q->G->n;++i) printf(" %d",order[i]);
+      free(order);
+      printf("\nvisit start date:");
+      for(int i=0;i<Q->G->n;++i) printf(" %d",p->db[i]);
+      printf("\nvisit end date:");
+      for(int i=0;i<Q->G->n;++i) printf(" %d",p->de[i]);
+
       printf("\nparent:");
-      int m=0;
+      int m=-1; // profondeur max
       for(int i=0;i<Q->G->n;++i){
         if(p->P[i]<0) printf(" -");
         else printf(" %d",p->P[i]);
-        m=max(m,p->H[i]); // max depth
+        m=max(m,p->H[i]);
       }
 
       printf("\ndepth: %d",m);
       if(m==Q->G->n-1) printf(" (hamiltonian path!)");
       printf("\n");
-      PrintDistribution(p->H,Q->G->n,-2,"- depth");
+      if(Q->G->n>0) PrintDistribution(p->H,Q->G->n,-2,"- depth");
+
+    }else if(p->CFC!=NULL){
+      printf("#CFCs: %d\n",p->ncfc);
     }
 
     free_param_dfs(p);
@@ -192,7 +224,7 @@ void Check(query* Q)
   case CHECK_STRETCH: {
     InitWeightsForCheck(Q);
     stretch_info_pair info=GetGraphStretch(Q->G);
-    if(Q->G->n==0) printf("maximum stretch: %lf (empty graph)\n",info.max.s);
+    if(Q->G->n==0) printf("maximum stretch: %lf (null graph)\n",info.max.s);
     else{
       cstring const names[]={"maximum", "minimum max."};
       for(int i=0;i<2;++i){

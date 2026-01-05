@@ -65,24 +65,34 @@ typedef struct {
 param_bfs *new_param_bfs(void);
 void free_param_bfs(param_bfs* X);
 param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param_bfs* X);
-param_bfs *bfs(graph const* G, int source, param_bfs* X);
+
+inline param_bfs *bfs(graph const* G, int source, param_bfs* X)
+/* Raccourci pour un BFS avec une seule source. */
+{ return bfs2(G, 1, &source, X); }
 
 
 // Structure de données pour le DFS
 typedef struct{
-  int nc; // nc=nombre de composantes connexes du graphe
-  int na; // na=nombre de sommets d'articulation (ou cut-vertex)
-  int *C; // C[u]=couleur de la composante de u, entier de [0,nc[ ou sommet supprimé
-  int *P; // P[u]=parent de u dans une forêt couvrante, P[racine]=-1
-  int *R; // R[i]=i-ème sommet racine dans la forêt couvrante, i dans [0,nc[
-  int *d; // d[u]=date de début de visite du sommet u, entier de [0,n[ (permutation)
-  int *A; // A[u]=vrai ssi u est un sommet d'articulation, u dans [0,n[
-  int *H; // H[u]=profondeur de u dans l'arborescence, H[racine]=0
+  int nroots; // nombre de sources données à la fonction
+  int const *roots; // sources données à la fonction
+  int nc;  // nc=nombre de composantes connexes du graphe
+  int na;  // na=nombre de sommets d'articulation (ou cut-vertex)
+  int *C;  // C[u]=couleur de la composante de u, entier de [0,nc[ ou sommet supprimé
+  int ncfc;// ncfc=nombre de composantes fortement connexes (pour un graphe orienté)
+  int *CFC;// CFC[u]=couleur de la composante fortement connexe de u (pour un graphe orienté)
+  int *P;  // P[u]=parent de u dans une forêt couvrante, P[racine]=-1
+  int *d;  // d[u]=indice du sommet u dans l'ordre de parcours du DFS, entier de [0,n[ (permutation)
+  int *db; // db[u]=date de début de visite du sommet u, entier de [0,n*2[
+  int *de; // de[u]=date de fin de visite du sommet u, entier de [0,n*2[
+  int *H;  // H[u]=profondeur de u dans l'arborescence, H[racine]=0
+  bits_t *A;  // bit(A, u)=vrai ssi u est un sommet d'articulation
 } param_dfs;
 
 param_dfs *new_param_dfs(int n);
 void free_param_dfs(param_dfs* X);
-param_dfs *dfs(graph const* G, int source, param_dfs *X);
+param_dfs *dfs(graph const* G, int nsources, int const sources[nsources], param_dfs *X);
+int * DFSOrder(param_dfs * X, int n);
+int * DFSRoots(param_dfs * X, int n);
 
 
 // Pour Bellman-Ford
@@ -104,7 +114,10 @@ typedef struct param_bellman {
 param_bellman *new_param_bellman(int n);
 void free_param_bellman(param_bellman* p);
 param_bellman* BellmanFord2(graph const* G, int nsources, int const sources[nsources], param_bellman *p);
-param_bellman* BellmanFord(graph const* G, int source, param_bellman *p);
+
+inline param_bellman* BellmanFord(graph const* G, int source, param_bellman *p)
+/* Raccourci pour un Bellman-Ford avec une seule source. */
+{ return BellmanFord2(G, 1, &source, p); }
 
 
 #endif
