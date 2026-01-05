@@ -188,12 +188,12 @@ static query * PutGraphConfig(GraphConfig conf)
     }
   }
 
-  if (conf.variant) {
-    Q->variant = -1; // marqueur pour ReadVariant
-  }
-
   if (conf.not) {
     Q = PutGraphConfig(&op_not, QUERIES(Q));
+  }
+
+  if (conf.variant) {
+    Q->variant = -1; // marqueur pour ReadVariant
   }
 
   if (conf.directed) {
@@ -217,16 +217,20 @@ static query * PutGraphConfig(GraphConfig conf)
 }
 
 
-static void ReadVariant(query * Q)
+static void ReadVariant(query * Q, int minV, int maxV)
 /*
   Lit l'éventuel mot-clé « variant » après une commande de graphe ou
   d'opération, pour définir le numéro de variante à utiliser. Seuls
   quelques graphes et opérations l'acceptent : il faut mettre leur
-  champ variant à true dans la GraphConfig.
+  champ variant à true dans la GraphConfig. Si minV<maxV, une
+  vérification est faite sur la valeur lue.
 */
 {
   if (Q->variant < 0 && HasThisNextArg("variant")) {
     NextArg("v", "%d", &Q->variant);
+    if (minV < maxV && (Q->variant < minV || maxV < Q->variant)) {
+      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
+    }
   } else {
     Q->variant = 0;
   }
@@ -554,10 +558,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("tree-part"), calls_tree, (I_CONST1(2), I_USER("n", "k"),
         .variant = true, .directed = true, S_CONST(NULL, "p"),
       ), {
-        ReadVariant(Q);
-        if (Q->variant < 0 || 2 < Q->variant) {
-          FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
-        }
+        ReadVariant(Q, 0, 2);
         char const * funcDefs[] = {
             "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1); p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
             "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1; p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
@@ -749,15 +750,13 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("stable", "empty"), ring, (I_USER("n"), I_CONST2(0)));
     GRAPH_CONFIG(("null"), ring, (I_CONST1(0, 0)));
     GRAPH_CONFIG(("point"), ring, (I_USER("n"), I_CONST2(0), .pos = true));
-    GRAPH_CONFIG(("random"), ring, (I_USER("n"), I_CONST2(0), .not = true), {
+    GRAPH_CONFIG(("random"), ring, (I_USER("n"), I_CONST2(0), .variant = true, .not = true), {
         double p; NextArg("p", "%lf", &p);
         CheckProba(p);
-        Q = PutGraphConfig(&op_del_e, D_CONST(1. - p), QUERIES(Q));
-      });
-    GRAPH_CONFIG(("random2"), ring, (I_USER("n"), I_CONST2(0), .not = true), {
-        double p; NextArg("p", "%lf", &p);
-        CheckProba(p);
-        Q = PutGraphConfig(&op_del_e, D_CONST(p - 1.), QUERIES(Q));
+        ReadVariant(Q, 0, 1);
+        p = Q->variant == 0 ? 1. - p : p - 1.;
+        Q->variant = 0;
+        Q = PutGraphConfig(&op_del_e, D_CONST(p), QUERIES(Q));
       });
     GRAPH_CONFIG(("cylinder"), grid, (I_CONST1(2), I_USER("p", "q")), {
         Q->param.i[2] *= -1;
@@ -962,7 +961,7 @@ query * ParseGraphArgs(void)
   } while (false);
 
   if (Q != NULL) {
-    ReadVariant(Q);
+    ReadVariant(Q, 0, 0);
     InitQuerySeeds(Q);
   }
   return Q;
@@ -1047,7 +1046,7 @@ query * ParseOperationArgs(void)
   } while (false);
 
   if (Q != NULL) {
-    ReadVariant(Q);
+    ReadVariant(Q, 0, 0);
     InitQuerySeeds(Q);
   }
   return Q;

@@ -5077,16 +5077,17 @@ GRAPHES
          u-w. L'option [[``-directed``]] permet d'obtenir une
          2-orientation.
 
-....  ''random n p (= ring n . -op not -op del-e 1-p)''
+....  ''random n p [variant v] (= ring n . -op not -op del-e p')''
 
-         Graphe aléatoire à n sommets et dont la probabilité d'avoir une
-         arête entre chaque paire de sommets ``i-j`` est p. Il s'agit du
-         graphe aléatoire binomial d'Erdős et Rényi.
+         Graphe aléatoire à n sommets suivant l'un des standards d'Erdős
+         et Rényi.
 
-....  ''random2 n p (= ring n . -op not -op del-e p-1)''
-
-         Graphe aléatoire à n sommets de densité ``p``. Il s'agit du
-         graphe aléatoire uniforme d'Erdős et Rényi.
+         - Si ``v``=0, c'est un graphe aléatoire binomial : la
+           probabilité d'avoir une arête entre chaque paire ou couple de
+           sommets est de ``p`` (``p'``=1−``p``).
+         - Si ``v``=1, c'est un graphe aléatoire uniforme : le graphe
+           sera de densité ``p`` (``p'``=``p``−1) et la complexité en
+           mémoire est de O(n²).
 
 ....  ''netgraph (= sierpinski 2 3 -op not)''
 

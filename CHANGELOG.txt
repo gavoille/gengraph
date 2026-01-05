@@ -779,8 +779,8 @@ HISTORIQUE
          sont désormais prêtes à résister à l'épreuve du temps.
 
          Graphes :
-         - Nouveaux graphes : ''for-graph'', ''random-permutation'',
-           ''random2''.
+         - Nouveaux graphes : ''for-graph'', ''random-permutation''.
+         - Nouvelle variante pour ''random''.
          - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],
            expliquant les différents états des requêtes.
          - Nouvelle option : [[``-init``]].
