@@ -5484,7 +5484,7 @@ GRAPHES
          seulement si k≥2. En fait, ce n'est pas tout à fait le graphe
          de Yao (voir ''thetagone'').
 
-....  ''percolation a b p (= udg a·b 1 -norm L1 -op del-e 1-p -xy mesh a b)''
+....  ''percolation a b p (= udg a·b 1 -norm L1 -op del-e 1-p -xy mesh-x a)''
 
          Grille de percolation à coordonnées entières (i,j) de [0,a[ ×
          [0,b[ où p représente la probabilité d'existence de chaque

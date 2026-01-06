@@ -207,28 +207,28 @@ void InitXY(query* Q)
     // permutation de [0,Q->n[
 
     NALLOC(int,P,Q->n);
-    for(i=0;i<Q->n;++i) xy->pos[i].x=(double)(P[i]=i); // initialise aussi P[i]
+    for(i=0;i<Q->n;++i) xy->pos[i].x=P[i]=i; // initialise aussi P[i]
     Permute(P,Q->n); // modifie P[i]
-    for(i=0;i<Q->n;++i) xy->pos[i].y=(double)P[i];
+    for(i=0;i<Q->n;++i) xy->pos[i].y=P[i];
     free(P);
     break;
   }
 
   case XY_MESH_X:
-    // grille de largeur xy->mesh.x (et de hauteur indéterminée)
+    // grille de largeur xy->mesh (et de hauteur indéterminée)
 
     for(i=0;i<Q->n;++i){
-      xy->pos[i].x=(double)(i%xy->mesh.x);
-      xy->pos[i].y=(double)(i/xy->mesh.x);
+      xy->pos[i].x=i%xy->mesh;
+      xy->pos[i].y=(int)(i/xy->mesh);
     }
     break;
 
   case XY_MESH_Y:
-    // grille de hauteur xy->mesh.y (et de largeur indéterminée)
+    // grille de hauteur xy->mesh (et de largeur indéterminée)
 
     for(i=0;i<Q->n;++i){
-      xy->pos[i].x=(double)(i/xy->mesh.y);
-      xy->pos[i].y=(double)(i%xy->mesh.y);
+      xy->pos[i].x=(int)(i/xy->mesh);
+      xy->pos[i].y=i%xy->mesh;
     }
     break;
 
@@ -236,16 +236,15 @@ void InitXY(query* Q)
     // On construit le point en remplissant les bords successifs, donc
     // selon un L à partir du point (0,0).
 
-    int x,y;
-    for(i=x=y=0;i<Q->n;++i){
+    int x=0,y=0;
+    for(i=0;i<Q->n;++i){
       // ajoute le point courant (x,y)
-      xy->pos[i].x=(double)x;
-      xy->pos[i].y=(double)y;
+      xy->pos[i].x=x;
+      xy->pos[i].y=y;
       // calcule le prochain point
       if(y==0) y=x+1, x=0; // on commence un nouveau bord
-      else
-	if(x<y) x++; // on continue sur la même ligne
-	else y--;    // on prend le virage
+      else if(x<y) x++; // on continue sur la même ligne
+      else y--;    // on prend le virage
     }
     break;
   }

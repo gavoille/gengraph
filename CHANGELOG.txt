@@ -781,8 +781,6 @@ HISTORIQUE
          Graphes :
          - Nouveaux graphes : ''for-graph'', ''random-permutation''.
          - Nouvelle variante pour ''random''.
-         - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],
-           expliquant les différents états des requêtes.
          - Nouvelle option : [[``-init``]].
          - Les multigraphes sont maintenant pris en charge même sans le
            mode [[``-fast``]].
@@ -796,6 +794,8 @@ HISTORIQUE
          - L'option ``-variant`` est supprimée, la variante doit
            maintenant être spécifiée à la fin des paramètres du graphe
            ou de l'opération avec le mot clef ``variant``.
+         - Réparation du graphe ''percolation'', cassé depuis la
+           [[v6.0]].
 
          Opérations :
          - Les opérations qui prenaient un groupe en paramètre peuvent
@@ -894,12 +894,16 @@ HISTORIQUE
            s'appliquer aux groupes.
          - Ajout des options [[``[open``]] et [[``]ungroup``]].
 
+         Aide :
+         - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],
+           expliquant les différents états des requêtes.
+         - Nouvelle section du manuel : [[LIMITES DE CAPACITÉ]].
+         - Correction de l'URL générée pour ouvrir le manuel avec
+           l'option [[``-html``]] sous Windows/Cygwin.
+
          Autres :
          - Les blocs de contrôle du flux de commandes sont maintenant
            ouverts avec des accolades [[``{``]]. ``@while``, ``@times``
            et ``@quit`` sont renommés en [[``}while``]], [[``}times``]]
            et [[``{quit}``]].
          - Nouvelle option : [[``-print-stack[-tree]``]].
-         - Nouvelle section du manuel : [[LIMITES DE CAPACITÉ]].
-         - Correction de l'URL générée pour ouvrir le manuel avec
-           l'option [[``-html``]] sous Windows/Cygwin.

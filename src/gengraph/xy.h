@@ -35,7 +35,7 @@ typedef struct query_xy {
   bool unique; // vrai ssi on élimine les points doubles
   int poly; // nombre de côtés du polygone régulier pour -xy polygon
   double ratio; // ratio pour les options -xy polar, circle, convex
-  struct { int x,y; } mesh; // dimensions de la grille pour options -xy mesh[x|y]
+  int mesh; // largeur de la grille avec options -xy mesh-[x|y]
   graph * G; // graphe pour -xy tree
   int vertex; // sommet racine pour -xy tree
   int direction; // direction pour -xy tree (0 : ordonnées, 1 : abscisses)

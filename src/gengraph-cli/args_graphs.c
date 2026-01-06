@@ -611,12 +611,12 @@ query * ParseGraphArgs(void)
       });
     GRAPH_CONFIG(("rlt"), rlt, (I_USER("p", "q", "d"), .xyType = XY_MESH_Y), {
         Q->xy->round = 0; // coordonnées entières
-        Q->xy->mesh.y = Q->param.i[1]; // nb de lignes
+        Q->xy->mesh = Q->param.i[1]; // nb de lignes
       });
       // 4 paramètres utilisateur
     GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r", "p")));
     GRAPH_CONFIG(("chess"), chess, (I_USER("p", "q", "u", "v"), .xyType = XY_MESH_X), {
-        Q->xy->mesh.x = Q->param.i[0];
+        Q->xy->mesh = Q->param.i[0];
       });
       // 5 paramètres utilisateur
     GRAPH_CONFIG(("unok"), unok, (I_USER("n", "p", "q", "k_p", "k_q"), .pos = true));
@@ -745,8 +745,8 @@ query * ParseGraphArgs(void)
         Q = PutGraphConfig(op_apex, I_CONST1(-Q->param.i[2]), QUERIES(Q));
       });
     GRAPH_CONFIG(("cycle"), ring, (I_USER("n"), I_CONST2(1, 1)));
-    GRAPH_CONFIG(("star-polygon"), ring, (I_USER("n"), I_CONST2(1, 1), .pos = true, .xyType = XY_DISK));
-    GRAPH_CONFIG(("convex-polygon"), ring, (I_USER("n"), I_CONST2(1, 1), .pos = true, .xyType = XY_CONVEX));
+    GRAPH_CONFIG(("star-polygon"), ring, (I_USER("n"), I_CONST2(1, 1), .xyType = XY_DISK));
+    GRAPH_CONFIG(("convex-polygon"), ring, (I_USER("n"), I_CONST2(1, 1), .xyType = XY_CONVEX));
     GRAPH_CONFIG(("stable", "empty"), ring, (I_USER("n"), I_CONST2(0)));
     GRAPH_CONFIG(("null"), ring, (I_CONST1(0, 0)));
     GRAPH_CONFIG(("point"), ring, (I_USER("n"), I_CONST2(0), .pos = true));
@@ -776,17 +776,19 @@ query * ParseGraphArgs(void)
         NextArg("n", "%d", &Q->param.i[2]);
         NextArg("r", "%d", &Q->param.i[0]);
       });
-    GRAPH_CONFIG(("percolation"), udg, (I_CONST1(0), D_CONST(1.), .pos = true, .xyType = XY_MESH), {
+    GRAPH_CONFIG(("percolation"), udg, (I_CONST1(0), D_CONST(1.), .xyType = XY_MESH_X), {
         Q->xy->round = 0;
-        NextArg("a", "%d", &Q->xy->mesh.x);
-        NextArg("b", "%d", &Q->xy->mesh.y);
-        Q->param.i[0] = Q->xy->mesh.x * Q->xy->mesh.y; // nombre de sommets
+        int a, b;
+        NextArg("a", "%d", &a);
+        NextArg("b", "%d", &b);
+        Q->param.i[0] = a * b; // nombre de sommets
         double p; NextArg("p", "%lf", &p);
         CheckProba(p);
-        Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_CONST(1. - p));
+        Q->xy->mesh = a;
         Q->xy->norm = NORM_L1;
+        Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_CONST(1. - p));
       });
-    GRAPH_CONFIG(("hudg"), udg, (I_USER("n"), D_CONST(0.), .pos = true, .xyType = XY_HYPER), { // paramétrage à revoir
+    GRAPH_CONFIG(("hudg"), udg, (I_USER("n"), D_CONST(0.), .xyType = XY_HYPER), { // paramétrage à revoir
         NextArg("r", "%lf", &Q->param.d[0]);
         Q->xy->power = Q->param.d[0];
         Q->xy->norm = NORM_HYPER;
@@ -887,23 +889,23 @@ query * ParseGraphArgs(void)
       });
     GRAPH_CONFIG(("king"), udg, (I_USER("p", "q"), D_CONST(1.), .xyType = XY_MESH_X), {
         Q->xy->norm = NORM_LMAX;
-        Q->xy->mesh.x = Q->param.i[0];
+        Q->xy->mesh = Q->param.i[0];
         Q->param.i[0] = Q->param.i[0] * Q->param.i[1];
       });
     GRAPH_CONFIG(("knight"), chess, (I_USER("p", "q"), I_CONST2(1, 2), .xyType = XY_MESH_X), {
-        Q->xy->mesh.x = Q->param.i[0];
+        Q->xy->mesh = Q->param.i[0];
       });
     GRAPH_CONFIG(("camel"), chess, (I_USER("p", "q"), I_CONST2(1, 3), .xyType = XY_MESH_X), {
-        Q->xy->mesh.x = Q->param.i[0];
+        Q->xy->mesh = Q->param.i[0];
       });
     GRAPH_CONFIG(("giraffe"), chess, (I_USER("p", "q"), I_CONST2(1, 4), .xyType = XY_MESH_X), {
-        Q->xy->mesh.x = Q->param.i[0];
+        Q->xy->mesh = Q->param.i[0];
       });
     GRAPH_CONFIG(("zebra"), chess, (I_USER("p", "q"), I_CONST2(2, 3), .xyType = XY_MESH_X), {
-        Q->xy->mesh.x = Q->param.i[0];
+        Q->xy->mesh = Q->param.i[0];
       });
     GRAPH_CONFIG(("antelope"), chess, (I_USER("p", "q"), I_CONST2(2, 4), .xyType = XY_MESH_X), {
-        Q->xy->mesh.x = Q->param.i[0];
+        Q->xy->mesh = Q->param.i[0];
       });
     GRAPH_CONFIG(("lollipop"), barbell, (I_USER("n"), I_CONST2(1, 0)), {
         NextArg("p", "%d", &Q->param.i[2]);
