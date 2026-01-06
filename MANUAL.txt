@@ -1165,7 +1165,8 @@ OPTIONS
             chaque multi-arête est considérée comme une seule arête.
 
             Si ``p``<0, −``p`` est la proportion d'arêtes supprimées.
-            Cette variante charge les graphes en mémoire.
+            Cette variante charge en mémoire les arêtes du graphe
+            absorbé.
 
 ....     ``-op del-v <p>``
 

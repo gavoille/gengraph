@@ -61,6 +61,7 @@ fcmp_t fcmp_tabint(int const *T);
 fcmp_t fcmp_tabinteq(int const *T);
 fcmp_t fcmp_tabdbl(double const *T);
 
+int fcmp_couple(void const *P, void const *Q);
 int fcmp_point(void const *P, void const *Q);
 int fcmp_profile(void const *P, void const *Q);
 int fcmp_stretch(void const *P, void const *Q);

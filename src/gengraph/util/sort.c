@@ -61,9 +61,10 @@ static int fcmp_tabdbl_internal(void const *P, void const *Q)
 
 fcmp_t fcmp_tabint(int const *T)
 /*
-  Fournit la fonction pour trier un tableau d'indices sur un tableau d'entiers.
-  Le tableau est enregistré dans une simple variable statique, par conséquent
-  on ne peut pas espérer trier plusieurs tableaux d'indices simultanément.
+  Fournit la fonction pour trier un tableau d'indices sur un tableau
+  d'entiers. Le tableau est enregistré dans une simple variable
+  statique, par conséquent on ne peut pas espérer trier plusieurs
+  tableaux d'indices simultanément.
 */
 {
   fcmp_T.i = T;
@@ -83,8 +84,18 @@ fcmp_t fcmp_tabdbl(double const *T)
 }
 
 
+int fcmp_couple(void const *P, void const *Q)
+/* Compare deux couples d'entiers. */
+{
+  couple const *p = P, *q = Q;
+  return p->i != q->i ? intcmp(p->i, q->i) : intcmp(p->j, q->j);
+}
+
 int fcmp_point(void const *P, void const *Q)
-/* Compare deux points (paire de deux flottants) selon x, puis selon y en cas d'égalité. */
+/*
+  Compare deux points (paire de deux flottants) selon x, puis selon y en
+  cas d'égalité.
+*/
 {
   point const *p = P, *q = Q;
   return dblcmp(p->x, q->x, dblcmp(p->y, q->y));
@@ -211,7 +222,10 @@ int GetIndexLinear(int u, int const* T, int n)
 }
 
 int GetIndexDicho(int u, int const* T, int n)
-/* Comme GetIndexLinear(), mais suppose que T est trié et utilise bsearch(). */
+/*
+  Comme GetIndexLinear(), mais suppose que T est trié et utilise
+  bsearch().
+*/
 {
   int *t=BSEARCH(&u,T,n,fcmp_int);
   return t!=NULL? (int)(t-T) : -1;

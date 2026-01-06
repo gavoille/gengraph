@@ -720,7 +720,7 @@ HISTORIQUE
          - Nouvelle option : ``-norm Lp p``.
          - GenGraph a ses premiers tests unitaires.
 
-....  v6.2, novembre 2024 :
+....  v6.2, décembre 2024 :
          - Le mode [[``-fast``]] ne stocke plus le graphe en mémoire.
          - Suppression d'``-output-union-d``, qui ne présente plus
            d'intérêt par rapport à ``[[-op union-d]] -fast``.
@@ -754,7 +754,7 @@ HISTORIQUE
          - Nouvelles options : [[``-xy mesh-x``]], [[``-xy mesh-y``]],
            [[``-xy tree``]].
 
-....  v6.3, mars 2025 :
+....  v6.3, avril 2025 :
          - Nouveau graphe : ''sum-graph''.
          - Redéfinition des graphes : ''dart'', ''half-graph''.
          - Changements mineurs dans ''mikado'' et ''kneser''.
@@ -813,6 +813,8 @@ HISTORIQUE
            négatif).
          - [[``-op accessible``]] et [[``-op cc+``]] ne stockent plus
            les graphes en mémoire.
+         - [[``-op subdiv``]] traite maintenant correctement les graphes
+           orientés.
          - Correction de bugs avec ``[[-op union]] [[-fast]]``.
 
          Algorithmes :

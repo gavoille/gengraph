@@ -104,7 +104,7 @@ long CountQueryEdges(query * Q)
     while (QueryEdge(Q, &qe_data)) {
       ++m;
     }
-    QueryReinit(Q, &qe_data); // normalement pas nécessaire...
+    QueryReinit(Q, &qe_data);
   } else {
     for (int i = 0; i < Q->n; ++i) {
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {

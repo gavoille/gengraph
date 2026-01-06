@@ -384,11 +384,10 @@ graph* Subdivision(pcg32_random_t* rng, graph* H, int k, int mode)
         ++t;
       }
       addEdge(G,s,v); // connexion à v
-      e++; // arête suivante
+      ++e; // arête suivante
     }
   }
   free(R);
-  GraphRealloc(G,G->d);
   return G;
 }
 
