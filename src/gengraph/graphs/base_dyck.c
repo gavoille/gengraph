@@ -76,13 +76,13 @@ int cactus(query* Q)
 int rarytree(query* Q)
 /*
   Utilise rep[0] pour le père. Les sommets sont numérotés selon un
-  DFS modifié: on pose les fils avant la récursivité (voir Dyck()).
+  DFS modifié : on pose les fils avant la récursivité (voir Dyck()).
 */
 {
   if(Q->code==QUERY_INIT){
     int const n=Q->param.i[0]; if(n<=0) RET_n(0);
-    int const z=Q->param.i[2]; if((z!=0)&&(z!=1)) RET_n(0); // z=0 ou 1
-    int b=Q->param.i[1]; if(b<2) RET_n(0);
+    int const z=Q->param.i[2]; if((z!=0)&&(z!=1)) RET_error(GGERR_INVALID_PARAMETER); // z=0 ou 1
+    int b=Q->param.i[1]; if(b<2) RET_error(GGERR_INVALID_PARAMETER);
     int *B=Dyck(&Q->rng,NULL,n,b-1,DYCK_KTREE); // B=arbre b-aire aléatoire avec n noeuds internes
     SET_n(b*n+1+z);
     NEW_REP(Q,1,rep);

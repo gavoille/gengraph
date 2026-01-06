@@ -518,14 +518,6 @@ query * ParseGraphArgs(void)
       });
     GRAPH_CONFIG(("udg"), udg, (I_USER("n"), D_CONST(0.), .pos = true), {
         NextArg("r", "%lf", &Q->param.d[0]);
-        if (Q->param.d[0] < 0.) {
-          Q->param.d[0] = sqrt(log(Q->param.i[0]) / Q->param.i[0]);
-          /* Seuil théorique rc (cf. [EMY07], Theorem 6 avec d=p=2) :
-             pour n=10,    rc=0.4798
-             pour n=100,   rc=0.2145
-             pour n=1000,  rc=0.08311
-             pour n=10000, rc=0.03034 */
-        }
       });
     GRAPH_CONFIG(("rplg"), rplg, (I_USER("n"), D_CONST(0.)), {
         NextArg("t", "%lf", &Q->param.d[0]);
@@ -613,8 +605,8 @@ query * ParseGraphArgs(void)
         Q->xy->round = 0; // coordonnées entières
         Q->xy->mesh = Q->param.i[1]; // nb de lignes
       });
+    GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r"), .variant = true));
       // 4 paramètres utilisateur
-    GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r", "p")));
     GRAPH_CONFIG(("chess"), chess, (I_USER("p", "q", "u", "v"), .xyType = XY_MESH_X), {
         Q->xy->mesh = Q->param.i[0];
       });

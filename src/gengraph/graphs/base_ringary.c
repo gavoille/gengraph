@@ -13,36 +13,37 @@ int ringarytree(query* Q)
   Principe: on calcule P(i) et P(j) en parallèle, lettre par lettre,
   et on décide de l'adjacence de i-j, avec i<j, si:
 
-  - si p=0 (seulement connexion dans l'arbre): P(j)=P(i),x
+  - si v=0 (seulement connexion dans l'arbre): P(j)=P(i),x
     c'est-à-dire que P(j) contient une seule lettre supplémentaire par
     rapport à P(i)
 
-  - si p=1 (p=0 et chemin entre noeuds de même niveau):
+  - si v=1 (p=0 et chemin entre noeuds de même niveau):
     P(i)=C,x_1,...,x_k
     P(j)=C,y_1,...,y_k
     y_1=1+x_1
-    y_t=0 et x_t=k-1 pour tout t>1
+    x_t=k-1 et y_t=0 pour tout t>1
 
-  - si p=2 (p=1 et cycle entre noeuds de même niveau):
+  - si v=2 (v=1 et cycle entre noeuds de même niveau):
     x_1=0 et y_1=r-1 ou k-1 (suivant si C={} ou pas)
     x_t=0 et y_t=k-1 pour tout t>1
-
 */
 {
   int h=Q->param.i[0];
   int const k=Q->param.i[1];
   int const r=Q->param.i[2];
+  int const v=Q->variant; // p=0,1,2
 
   switch(Q->code){
 
   case QUERY_INIT: // calcule Q->n
-    if((h<0)||(k<0)||(r<0)) RET_n(0);
+    if((h<0)||(k<0)||(r<0)||(v<0)||(v>2)) RET_error(GGERR_INVALID_PARAMETER);
     if((h==0)||(r==0)) RET_n(1);
     if(k==0) Q->param.i[0]=h=1; // si k=0 et h>0, alors la hauteur est 1
     if(k<=1) Q->n=1+r*h;
     else{ // ici k>1, h>0 et r>0
       int t; // taille sous-arbre = 1+r+r^2+...+r^{h-1} = (r^h-1)/(k-1)
-      for(t=0,Q->n=1;t<h;t++) Q->n *= k; // après cette boucle, Q->n=r^h
+      Q->n=1;
+      for(t=0;t<h;t++) Q->n *= k; // après cette boucle, Q->n=r^h
       Q->n=1+r*(Q->n-1)/(k-1); // Q->n=racine + r x (taille sous-arbre)
     }
     return 0;
@@ -57,7 +58,7 @@ int ringarytree(query* Q)
       Q->name[0]='\0';
       while(Q->i>0){
         Q->i--;t--;t/=d;
-        p+=sprintf(Q->name+p,"%d",Q->i/t); // écrit le numéro du fils f=i/t
+        p+=snprintf(Q->name+p,NAMEMAX,"%d",Q->i/t); // écrit le numéro du fils f=i/t
         if(p>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
         Q->i%=t;
         d=k; // maintenant d=k
@@ -70,7 +71,6 @@ int ringarytree(query* Q)
     if(Q->i==Q->j) RET_a(0); // sans ça, plantage
 
     // calcule le préfixe commun de P(i) et P(j)
-    int const p=Q->param.i[3]; // p=0,1,2
     int x=Q->i,y=Q->j;// copies de i et j, NB: x<y
     int t=Q->n; // t=taille de T, l'arbre où x et y sont
     int d=r;    // d=nombre de fils de la racine de T, d=r puis d=k
@@ -112,18 +112,26 @@ int ringarytree(query* Q)
     */
 
     // fx=fy: x et y sont dans le même arbre T
-    if(fx==fy) RET_a(((y-1)%((t-1)/d)==0)? 1:0); // y fils de x ?
-    if(p<=0) RET_a(0);
+    if(fx==fy) RET_a((y>0 && (y-1)%((t-1)/d)==0)? 1:0); // y fils de x ? y>0 pour cas orienté
+    if(v<=0) RET_a(0);
 
     // fx<>fy: x et y sont dans des sous-arbres différents
 
-    // si 1er et dernier sous-arbres (voisins dans le cycle), on échange x et y
-    if((p==2)&&(fx==0)){
-      int const b=(t==(Q->n-1)/r)? r:k; // fx,fy fils de niveau 1 ou > 1 ?
-      if(fy==b-1){ SWAP(x,y); fy=1; }
+    // calcule dans t2 la taille de l'arbre de y
+    int t2=t, y2=y;
+    while(y2>0){
+      t2=(t2-1)/d;
+      y2=(y2-1)%t2;
+      d=k;
     }
-
-    if(fy-fx>1) RET_a(0); // sous-arbres qui ne sont pas voisins
+    // si toujours 1er et dernier fils (voisins dans le cycle), on échange x et y
+    if(!Q->directed && v==2 && Q->i<=h && Q->j==Q->n-t2){
+      SWAP(x,y);
+    }else{
+      int const b=(t==(Q->n-1)/r)? r:k; // fx,fy fils de niveau 1 ou > 1 ?
+      if((fx+1)%b!=fy || (x==0 && Q->i>Q->j)) RET_a(0);
+      // sous-arbres qui ne sont pas voisins, ou pas dans le bon sens en orienté
+    }
 
     // x et y sont dans des sous-arbres voisins, chacun de taille t
 
@@ -131,8 +139,46 @@ int ringarytree(query* Q)
       if((x==0)&&(y==0)) RET_a(1); // racines voisines
       if((x==0)||(y==0)) RET_a(0); // pas même niveau
       x--,y--,t--,t/=k,fx=x/t,fy=y/t,x%=t,y%=t; // met à jour x,y,t,fx,fy
-      if((fx!=0)&&(fy!=k-1)) RET_a(0); // il faut x fils 0 et y fils d-1
+      if((fx!=k-1)||(fy!=0)) RET_a(0); // il faut x fils k-1 et y fils 0
     }
+  }
+
+  case QUERY_LIST:{
+    int x=Q->i, // numéro de i dans le sous-arbre
+      t=Q->n, // taille du sous-arbre
+      d=r, // nombre de fils de la racine du sous-arbre
+      fx=0, // numéro du fils contenant x
+      level=0, // profondeur
+      levelsFirst=1, levelsLast=1; // nombre de niveaux depuis lesquels i est le premier ou dernier fils
+    while(x>0){
+      --x;
+      t=(t-1)/d;
+      fx=x/t;
+      ++level;
+      levelsFirst=fx==0? levelsFirst+1:0;
+      levelsLast=fx==d-1? levelsLast+1:0;
+      x%=t;
+      d=k;
+    }
+    bool father=!Q->directed && Q->i>0,
+      nocyclepath=v==0 || Q->i==0 || (r==1 && (level==1 || k==1));
+    int d1=father? 1:0,
+      d2=t<=1? 0:d,
+      d3=nocyclepath || (v==1 && Q->i==Q->n-t)? 0:1,
+      d4=nocyclepath || Q->directed || (v==1 && Q->i<=h) || (level==1 && r==2) || (level==2 && r*k==2)? 0:1;
+    Q->d=d1+d2+d3+d4;
+    ALLOC(Q->L, Q->d);
+    if(father) Q->L[0]=Q->i-fx*t-1;
+    int t2=(t-1)/d;
+    for(int a=0;a<d2;++a){
+      Q->L[d1+a]=Q->i+1+t2*a;
+    }
+    if(d3==0);
+    else if(Q->i!=Q->n-t) Q->L[d1+d2]=Q->i+t+levelsLast;
+    else Q->L[d1+d2]=level;
+    if(d4==0);
+    else if(Q->i!=level) Q->L[d1+d2+d3]=Q->i-t-levelsFirst;
+    else Q->L[d1+d2+d3]=Q->n-t;
     return 0;
   }
   }

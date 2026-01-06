@@ -585,14 +585,26 @@ int udg(query* Q)
   pas forcément symétrique en i,j.
 */
 {
-  if(Q->code==QUERY_ADJ){
-    if(dist_ij(Q)<=Q->param.d[0]) RET_a(1);
-    if(Q->i>Q->j) RET_a(0);
-    SWAP(Q->i,Q->j);
-    return udg(Q);
+  switch (Q->code) {
+  case QUERY_INIT:
+    if (Q->param.d[0] < 0.) {
+      Q->param.d[0] = sqrt(log(Q->param.i[0]) / Q->param.i[0]);
+      /* Seuil théorique rc (cf. [EMY07], Theorem 6 avec d=p=2) :
+          pour n=10,    rc=0.4798
+          pour n=100,   rc=0.2145
+          pour n=1000,  rc=0.08311
+          pour n=10000, rc=0.03034 */
+    }
+    return graphxyaux(Q);
+
+  case QUERY_ADJ:
+    if (dist_ij(Q) <= Q->param.d[0]) RET_a(1);
+    if (Q->i >= Q->j) RET_a(0);
+    SWAP(Q->i, Q->j);
+    RET_a(dist_ij(Q) <= Q->param.d[0] ? 1 : 0);
   }
 
-  return graphxyaux(Q);
+  return 1;
 }
 
 

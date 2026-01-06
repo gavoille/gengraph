@@ -796,6 +796,8 @@ HISTORIQUE
            ou de l'opération avec le mot clef ``variant``.
          - Réparation du graphe ''percolation'', cassé depuis la
            [[v6.0]].
+         - Ajout d'un mode ``-fast`` pour ''ringarytree'' et correction
+           des deux variantes.
 
          Opérations :
          - Les opérations qui prenaient un groupe en paramètre peuvent

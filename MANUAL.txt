@@ -316,7 +316,7 @@ DESCRIPTION
 
       GenGraph est voulu léger et avec un minimum de dépendances. Il ne
       requiert normalement pas autre chose qu'un environnement POSIX, un
-      compilateur GCC ou Clang et GNU Make pour être compilé et
+      compilateur C23 (ou GCC/Clang) et GNU Make pour être compilé et
       fonctionner.
 
       Le rendu avec ``[[-format]] dot-<type>`` fait appel au programme
@@ -1107,33 +1107,26 @@ OPTIONS
          de la pile. Les graphes absorbés sont tout bonnement extraits
          de la pile pour devenir les paramètres de l'opération.
 
-         Le caractère orienté ou non orienté ([[``-[un]directed``]]) est
-         déterminé par l'opération. Plusieurs opérations peuvent être
-         enchainées, et le paramètre de la requête qui est encore sur la
-         pile prime.
+         En général, l'opération transmet à ses opérandes son mode de
+         génération ([[``-fast``]]), son caractère orienté ou non
+         orienté ([[``-[un]directed``]]) et l'activation des boucles
+         ([[``-[no]loop``]] sans ``-fast``), sauf si les requêtes
+         étaient déjà initialisées ([[``-init``]]) avant leur
+         absorption.
 
          Si elles ne sont pas elles-mêmes paramétrées par une option
          ``-xy``, certaines opérations recopient les positions des
          sommets du graphe qu'elles absorbent.
 
-         Il y a deux types d'opérations, distingués par la façon dont la
-         génération fonctionne :
-
-         - certaines opérations agissent en mémoire : dans ce cas, elles
-           exécutent [[``-store``]] sur chaque graphe absorbé, puis
-           génèrent leur propre graphe, en mémoire ;
-         - les autres opérations utilisent les modes de génération
-           paresseux de leurs opérandes pour prendre également en charge
-           un ou plusieurs modes de génération paresseux.
-
-         En l'absence de précision ci-dessous, l'opération prend en
-         charge la génération paresseuse (au moins la génération par
-         matrice). La plupart des opérations prennent en charge un mode
-         [[``-fast``]], qui va généralement utiliser la génération par
-         liste ou par arêtes des graphes absorbés, éventuellement
-         émulée par la génération par matrice. Pour éviter la lente
-         émulation, il peut être préférable d'utiliser ``-store`` sur
-         les opérandes.
+         Les opérations utilisent les modes de génération paresseux de
+         leurs opérandes pour prendre également en charge un ou
+         plusieurs modes de génération paresseux (au moins la génération
+         par matrice, sauf quelques rares exceptions). La plupart des
+         opérations prennent en charge un mode [[``-fast``]], qui va
+         généralement utiliser la génération par liste ou par arêtes des
+         graphes absorbés, éventuellement émulée par la génération par
+         matrice. Pour éviter la lente émulation, il peut être
+         préférable d'utiliser [[``-store``]] sur les opérandes.
 
 ....     ``-op identity (= -op del-v 0)``
 
@@ -1930,7 +1923,7 @@ OPTIONS
                k>0 représentant le nombre de couleurs. C'est une
                simplification du schéma « agmnt ». L'étirement est
                toujours ≤ 5 et le nombre d'entrées des tables est en
-               moyenne f(k,n) = 2n/k + (k-1)·(H(k)+1) où H(k) ~
+               moyenne f(k,n) = 2n/k + (k-1)·(H(k)+1) où H(k) ≈
                ln(k)+0.577… est le k-ième nombre harmonique. Le principe
                du schéma est le suivant. Chaque sommet possède une
                couleur, un entier aléatoire de [0,k[, les sommets
@@ -3166,15 +3159,15 @@ GRAPHES
          sont numérotés selon un parcours en profondeur modifié : tous
          les fils du sommet en cours sont numérotés avant l'étape de
          récursivité. Si n=1, alors le graphe est une étoile à b+z
-         feuilles. Le dessin avec ``dot`` ne respecte pas le plongement
-         de l'arbre. L'option [[``-directed``]] permet d'obtenir une
-         1-orientation.
+         feuilles. Utiliser ``[[-dot filter]] dot`` pour voir le
+         plongement de l'arbre avec le format DOT. L'option
+         [[``-directed``]] permet d'obtenir une 1-orientation.
 
-....  ''ringarytree h k r p''
+....  ''ringarytree h k r [variant <v>]''
 
          Arbre de hauteur h où chaque nœud de profondeur < h a
          exactement k fils, sauf la racine qui en possède r. Lorsque
-         p>0, un chemin (si p=1) ou un cycle (si p=2) est ajouté entre
+         v>0, un chemin (si v=1) ou un cycle (si v=2) est ajouté entre
          les sommets de même profondeur. Notez que ``''ringarytree'' h 1
          r 0`` génère une étoile de degré r où chaque branche est de
          longueur h. Numérotés selon un parcours en profondeur, le nom
@@ -4307,7 +4300,7 @@ GRAPHES
          sont adjacents si leurs points sont à distance ≤ r. Il s'agit
          de la distance selon la norme L2 (par défaut), mais cela peut
          être changé par l'option [[``-norm``]]. Le graphe devient
-         connexe avec grande probabilité lorsque r=rc ~ √(ln(n)/n). Si
+         connexe avec grande probabilité lorsque r=rc ≈ √(ln(n)/n). Si
          r<0, alors le rayon est initialisé à rc. Un UDG (unit disk
          graph) est normalement un graphe d'intersection de disques
          fermés de rayon 1.
@@ -4613,7 +4606,7 @@ GRAPHES
 
          Graphe régulier de p·k sommets possédant un très grand nombre
          de cycles de longueur k arête-disjoints où p,k ≥ 2. Si p est
-         premier, il en possède exactement p·c! = p^{2-o(1)} où c ~
+         premier, il en possède exactement p·c! = p^{2-o(1)} où c ≈
          log(p)/loglog(p). Son degré est 2c! si k>2 ou c! si k=2. Le
          graphe est défini que p soit premier ou pas. Il est construit à
          partir de k stables S_0,…,S_{k-1} de chacun p sommets. Chacun
