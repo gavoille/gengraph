@@ -3,23 +3,6 @@
 #include "../algos/algos.h"
 
 
-int op_subdiv(query * Q)
-{
-  if (Q->code == QUERY_INIT) {
-    opaux_stored_init(Q);
-
-    query * subQ = Q->param.Q[0];
-    int n = Q->param.i[0];
-    if (n < 0) n = -n * CountEdges(subQ->G);
-    Q->G = Subdivision(&Q->rng, subQ->G, n, Q->variant); // Q->variant=0 par défaut
-
-    free_graph(subQ->G), subQ->G = NULL;
-  }
-
-  return stored_noname(Q);
-}
-
-
 int op_prune(query * Q)
 {
   if (Q->code == QUERY_INIT) {

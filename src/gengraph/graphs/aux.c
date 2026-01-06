@@ -2,6 +2,22 @@
 #include "../xy.h"
 
 
+int graphaux_storefast(query * Q)
+/*
+  Fonction auxiliaire pour stocker un graphe en mode -fast, ce qui est
+  une solution de repli quand le graphe ne peut pas avoir de mode
+  QUERY_ADJ efficace.
+*/
+{
+  Q->genMode = GENMODE_FAST;
+  query Qcopy = *Q;
+  MakeQueryStored(Q);
+  Q->code = Qcopy.code;
+  Q->i = Qcopy.i, Q->j = Qcopy.j;
+  return stored(Q);
+}
+
+
 extern inline struct rep_optim * new_rep(int n, int k);
 
 int graphaux_rep(query * Q, struct rep_optim * optim)

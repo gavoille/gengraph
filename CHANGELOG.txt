@@ -811,11 +811,13 @@ HISTORIQUE
            complexité de sa variante était fausse.
          - Nouvelle variante pour [[``-op del-e``]] (avec argument
            négatif).
+         - Correction de bugs avec ``[[-op union]] [[-fast]]``.
          - [[``-op accessible``]] et [[``-op cc+``]] ne stockent plus
            les graphes en mémoire.
-         - [[``-op subdiv``]] traite maintenant correctement les graphes
+         - [[``-op subdiv``]] sans ``-fast`` ne stocke plus le graphe en
+           mémoire.
+         - ``-op subdiv`` traite maintenant correctement les graphes
            orientés.
-         - Correction de bugs avec ``[[-op union]] [[-fast]]``.
 
          Algorithmes :
          - [[``-check bfs``]], [[``-check dfs``]] et [[``-check

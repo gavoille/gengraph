@@ -136,13 +136,8 @@ int for_graph(query * Q)
     return 0;
   }
 
-  case QUERY_ADJ: // mode indisponible, donc on applique -store
-    Q->genMode = GENMODE_FAST;
-    query Qcopy = *Q;
-    MakeQueryStored(Q);
-    Q->code = QUERY_ADJ;
-    Q->i = Qcopy.i, Q->j = Qcopy.j;
-    return stored(Q);
+  case QUERY_ADJ:
+    return graphaux_storefast(Q);
 
   case QUERY_EDGE: {
     struct optim * optim = Q->data;

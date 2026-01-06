@@ -1,4 +1,5 @@
 #include "common.h"
+#include "../util/misc.h"
 #include "../util/sort.h"
 #include "../graph.h"
 #include "../algos/algos.h"
@@ -302,6 +303,170 @@ int op_subst_v(query * Q)
 
   case QUERY_END:
     return opaux(Q);
+  }
+
+  return 1;
+}
+
+
+int op_blowup(query * Q)
+{
+  query * subQ = Q->param.Q[0];
+  int r = Q->param.i[0];
+
+  switch (Q->code) {
+  case QUERY_INIT:
+    if (r < 0) RET_error(GGERR_INVALID_PARAMETER);
+    if (opaux(Q) != 0) return 1;
+    RET_n(subQ->n * r);
+
+  case QUERY_ADJ:
+    RET_a(QueryAdj(subQ, Q->i / r, Q->j / r));
+
+  case QUERY_LIST:
+    QueryList(subQ, Q->i / r);
+    Q->d = subQ->d * r;
+    ALLOC(Q->L, Q->d);
+    for (int subA = 0; subA < subQ->d; ++subA) {
+      int a = subA * r, j = subQ->L[subA] * r;
+      for (int k = 0; k < r; ++k) {
+        Q->L[a + k] = j + k;
+      }
+    }
+    free(subQ->L);
+    return 0;
+
+  case QUERY_NAME:
+    sprintf(Q->name, "%s.%i", QueryName(subQ, Q->i / r), Q->i % r);
+    return 0;
+
+  case QUERY_END:
+    return opaux(Q);
+  }
+
+  return 1;
+}
+
+
+static int * GetSubdivDistribution(pcg32_random_t * rng, long m, int k, int z)
+/*
+  Construit un tableau R tq R[i] soit le nombre de fois où l'arête
+  e doit être subdivisée, e=0..m-1. k est le nombre de subdivisions
+  voulues, z le nombre minimum de subdivisions de chaque arête.
+*/
+{
+  if (z < 0) { // subdivisions uniformes
+    NALLOCZ(int, R, m, k);
+    return R;
+
+  } else if (z * m >= k) { // k au minimum
+    NALLOCZ(int, R, m, z);
+    return R;
+  }
+
+  /*
+    Subdivisions aléatoires :
+
+    On tire aléatoirement m-1 valeurs 1 dans un mot binaire R de
+    longueur t=k+m*(1-z)-1, ce qui va créer m blocs. Pour le dernier
+    bloc, on fait comme s'il y avait un dernier 1 à la fin de R. On
+    réécrit ensuite au début de R, dans R[i], la longueur du bloc i.
+
+    Ex : z=0
+    m=5, k=6, |R|=10, R = 0010110001(1) = [00|0||000|] -> R = 2,1,0,3,0
+    R[i] est le nombre de 0 dans chaque bloc
+
+    Ex : z=1
+    m=5, k=7, |R|=6, R = 011101(1) = [00 0 0 00 0] -> R = 2,1,1,2,1
+    R[i] est le nombre de 0 avec le 1 dans chaque bloc
+  */
+
+  long t = k + m * (1 - z) - 1;
+  int * R = Dyck(rng, NULL, t, m - 1, DYCK_BINOM); // tirage uniforme de m-1 valeurs 1 parmi t
+  long i, j = 0, e = 0;
+  for (i = 0; i < t; ++i) { // calcule la longueur des blocs
+    if (R[i] != 0) {
+      R[j] = i - e + z; // un bloc à chaque 1 trouvé
+      e = i + 1;
+      ++j;
+    }
+  }
+  R[j] = i - e; // pour le dernier bloc (comme s'il y avait eu un 1)
+  return R;
+}
+
+int op_subdiv(query * Q)
+{
+  struct optim {
+    int i, j; // l'arête de subQ atteinte
+    long e; // numéro de l'arête de subQ atteinte
+    int s; // nombre d'arêtes déjà transmises pour e
+    int u; // numéro du prochain sommet à créer
+    int * distrib; // pour chaque arête de subQ, nombre de subdivisions
+    query_edge_data qe_data; // pour parcourir subQ
+  };
+
+  query * subQ = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_INIT: {
+    if (Q->variant < 0 || 2 < Q->variant) {
+      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
+    }
+    if (opaux(Q) != 0) return 1;
+    subQ->genMode = GENMODE_FAST; // sans cela, les boucles peuvent causer un plantage
+    long m = CountQueryEdges(subQ),
+      k = Q->param.i[0] < 0 ? -Q->param.i[0] * m : Q->param.i[0];
+    int z = Q->variant - 1;
+    int * distrib = GetSubdivDistribution(&Q->rng, m, k, z);
+    INIT_OPTIM(.e = -1, .u = subQ->n, .distrib = distrib);
+    RET_n(subQ->n + (Q->variant == 0 ? m * k : max(k, z * m)));
+  }
+
+  case QUERY_REINIT: {
+    struct optim * optim = Q->data;
+    optim->e = -1;
+    optim->u = subQ->n;
+    QueryReinit(subQ, &optim->qe_data);
+    return 0;
+  }
+
+  case QUERY_ADJ:
+    return graphaux_storefast(Q);
+
+  case QUERY_EDGE: {
+    struct optim * optim = Q->data;
+    if (optim->e < 0 || optim->s >= optim->distrib[optim->e]) {
+      if (!QueryEdge(subQ, &optim->qe_data)) {
+        Q->i = Q->j = -1;
+        return 0;
+      }
+      optim->i = subQ->i, optim->j = subQ->j;
+      ++optim->e;
+      optim->s = 0;
+    } else {
+      ++optim->u;
+      ++optim->s;
+    }
+    Q->i = optim->s == 0 ? optim->i : optim->u - 1;
+    Q->j = optim->s == optim->distrib[optim->e] ? optim->j : optim->u;
+    return 0;
+  }
+
+  case QUERY_NAME:
+    if (Q->i < subQ->n) {
+      strcpy(Q->name, QueryName(subQ, Q->i));
+    } else {
+      sprintf(Q->name, "+%d", Q->i - subQ->n);
+    }
+    return 0;
+
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    QueryReinit(subQ, &optim->qe_data);
+    free(optim->distrib);
+    return opaux(Q);
+  }
   }
 
   return 1;

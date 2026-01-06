@@ -16,13 +16,6 @@ enum {
   GRAPH_KEEP_TABLE = 2, // enregistrer dans pint1 l'association des sommets
 };
 
-// Codes pour Subdivision()
-enum {
-  SUBDIV_UNIF,
-  SUBDIV_RAND,
-  SUBDIV_RAND1,
-};
-
 // Informations fournies par GraphMainInfo()
 typedef struct {
   int nbLoops, nbMulti, // nombre de boucles et de multi-arcs
@@ -54,8 +47,6 @@ void MakeGraphAsym(graph * G);
 void MakeGraphSym(graph * G);
 
 graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
-
-graph * Subdivision(pcg32_random_t* rng, graph* H, int k, int mode);
 
 int * GreedyColor(graph* G, int* R);
 graph * GraphOfColor(graph const* G, int* col, int k);

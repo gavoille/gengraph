@@ -289,7 +289,9 @@ DESCRIPTION
       Plusieurs modes de génération peuvent exister pour un même graphe.
       Ils sont tous paresseux : ils peuvent être exécutés sans stocker
       le graphe entier en mémoire, et ne requièrent au pire qu'une
-      structure de données en O(n) (n étant le nombre de sommets).
+      structure de données en O(n) (n étant le nombre de sommets), à
+      part avec quelques rares classes de graphes et opérations qui le
+      précisent dans leur description.
 
       Le mode par défaut, qui fonctionne pour tous les graphes, est la
       matrice d'adjacence : le générateur appelle une fonction adj(i,j)
@@ -309,12 +311,6 @@ DESCRIPTION
 
       L'option [[``-check info``]] permet de savoir quels modes sont
       disponibles pour un graphe.
-
-      Certaines opérations ne permettent pas une génération paresseuse
-      par matrice d'adjacence, auquel cas le graphe entier (ou ses
-      arêtes) est stocké en mémoire, nécessitant un espace en O(n+m).
-      L'exécution d'algorithmes nécessite également un stockage du
-      graphe en mémoire la plupart du temps.
 
    APPELS À DES PROGRAMMES EXTERNES
 
@@ -1342,8 +1338,7 @@ OPTIONS
               nouveaux sommets répartis aléatoirement uniformément sur
               les m arêtes du graphe ;
             - ``v``=2 : comme ``v``=1 sauf que chaque arête est
-              subdivisée au moins une fois (il faut donc avoir
-              ``k``≥m).
+              subdivisée au moins une fois (il faut donc avoir ``k``≥m).
 
             Si ``k``<0, alors c'est équivalent à mettre −``k``·m
             comme paramètre.
@@ -1353,7 +1348,11 @@ OPTIONS
 
             [[``-op subst-e``]] est une généralisation de la variante 0.
 
-            Cette opération charge les graphes en mémoire.
+            Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
+            partir de 0 après un signe « + ».
+
+            Cette opération passe en état stockée à partir du moment où
+            on tente de lire son résultat autrement qu'arête par arête.
 
 ....     ``-op prune <d>``
 
