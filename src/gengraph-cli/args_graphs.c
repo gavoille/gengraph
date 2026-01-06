@@ -38,9 +38,9 @@ typedef struct {
   int nbStrs; char const * * sConst; // chaînes fixes fournies par « S_CONST("…", ...) » pour Q->param.s
   int special; // type de l'énumération ci-dessus
   char const * userIntsFormat; // nom utilisé avec PARAMS_USERINTS, affiché en cas d'erreur
-  bool variant; // si le graphe/l'opération accepte des variantes avec le mot-clé « variant »
 
   // si les valeurs suivantes sont différentes de zéro, elles déterminent la valeur par défaut dans la requête
+  int variant; // numéro de variante, mettre -1 pour lire sur la ligne de commande (avec le mot clef « variant »)
   bool directed;
   int loop; // -1 pour forcer Q->loop=false, 1 pour forcer Q->loop=true
   bool not, pos;
@@ -192,10 +192,7 @@ static query * PutGraphConfig(GraphConfig conf)
     Q = PutGraphConfig(&op_not, QUERIES(Q));
   }
 
-  if (conf.variant) {
-    Q->variant = -1; // marqueur pour ReadVariant
-  }
-
+  Q->variant = conf.variant;
   if (conf.directed) {
     Q->directed = Q->loop = true;
   }
@@ -221,9 +218,9 @@ static void ReadVariant(query * Q, int minV, int maxV)
 /*
   Lit l'éventuel mot-clé « variant » après une commande de graphe ou
   d'opération, pour définir le numéro de variante à utiliser. Seuls
-  quelques graphes et opérations l'acceptent : il faut mettre leur
-  champ variant à true dans la GraphConfig. Si minV<maxV, une
-  vérification est faite sur la valeur lue.
+  quelques graphes et opérations l'acceptent : il faut mettre leur champ
+  variant à -1 dans la GraphConfig. Si minV<maxV, une vérification est
+  faite sur la valeur lue.
 */
 {
   if (Q->variant < 0 && HasThisNextArg("variant")) {
@@ -510,7 +507,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("parachute"), parachute, (I_USER("n")));
     GRAPH_CONFIG(("biggs"), biggs, (I_USER("n")));
     GRAPH_CONFIG(("tree-fibo"), calls_tree, (I_CONST1(1), I_USER("n"),
-        .variant = true, .directed = true,
+        .variant = -1, .directed = true,
         S_CONST("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)", "f")));
     GRAPH_CONFIG(("caterpillar"), caterpillar, (I_USER("n")));
     GRAPH_CONFIG(("deltohedron", "trapezohedron"), deltohedron, (I_USER("n")), {
@@ -539,7 +536,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("sierpinski"), sierpinski, (I_USER("n", "b")));
     GRAPH_CONFIG(("banana"), banana, (I_USER("n", "k")));
     GRAPH_CONFIG(("kpage"), kpage, (I_USER("n", "k")));
-    GRAPH_CONFIG(("line-graph"), linegraph, (I_USER("n", "k"), .variant = true, .loop = 1));
+    GRAPH_CONFIG(("line-graph"), linegraph, (I_USER("n", "k"), .variant = -1, .loop = 1));
     GRAPH_CONFIG(("linial"), linial, (I_USER("n", "t")));
     GRAPH_CONFIG(("linialc"), linialc, (I_USER("m", "t")));
     GRAPH_CONFIG(("expander"), expander, (I_USER("n", "k")));
@@ -548,7 +545,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("klein"), klein, (I_USER("p", "q"), .pos = true));
     GRAPH_CONFIG(("knng"), knng, (I_USER("n", "k"), .pos = true));
     GRAPH_CONFIG(("tree-part"), calls_tree, (I_CONST1(2), I_USER("n", "k"),
-        .variant = true, .directed = true, S_CONST(NULL, "p"),
+        .variant = -1, .directed = true, S_CONST(NULL, "p"),
       ), {
         ReadVariant(Q, 0, 2);
         char const * funcDefs[] = {
@@ -560,7 +557,7 @@ query * ParseGraphArgs(void)
         Q->variant = -1;
       });
     GRAPH_CONFIG(("tree-binom"), calls_tree, (I_CONST1(2), I_USER("n", "k"),
-        .variant = true, .directed = true,
+        .variant = -1, .directed = true,
         S_CONST("binom(n, 0) = 1; binom(n, n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)", "binom")));
     GRAPH_CONFIG(("squashed"), squashed, (I_USER("n", "k"), D_CONST(0.)), {
         NextArg("p", "%lf", &Q->param.d[0]);
@@ -605,7 +602,7 @@ query * ParseGraphArgs(void)
         Q->xy->round = 0; // coordonnées entières
         Q->xy->mesh = Q->param.i[1]; // nb de lignes
       });
-    GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r"), .variant = true));
+    GRAPH_CONFIG(("ringarytree"), ringarytree, (I_USER("h", "k", "r", "p")));
       // 4 paramètres utilisateur
     GRAPH_CONFIG(("chess"), chess, (I_USER("p", "q", "u", "v"), .xyType = XY_MESH_X), {
         Q->xy->mesh = Q->param.i[0];
@@ -627,7 +624,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("hypercube"), grid, (.special = PARAMS_HYPERCUBE));
     GRAPH_CONFIG(("clebsch"), clebsch, (.special = PARAMS_HYPERCUBE));
       // Expressions
-    GRAPH_CONFIG(("calls-tree"), calls_tree, (S_CONST(NULL, NULL), .variant = true, .directed = true), {
+    GRAPH_CONFIG(("calls-tree"), calls_tree, (S_CONST(NULL, NULL), .variant = -1, .directed = true), {
         Q->param.s[0] = StrDup(NextArg("définition"));
         Q->param.s[1] = StrDup(NextArg("f"));
         Q->param.i = GetUserInts(Q->param.i, &Q->param.iLen, "n_%d");
@@ -742,7 +739,7 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("stable", "empty"), ring, (I_USER("n"), I_CONST2(0)));
     GRAPH_CONFIG(("null"), ring, (I_CONST1(0, 0)));
     GRAPH_CONFIG(("point"), ring, (I_USER("n"), I_CONST2(0), .pos = true));
-    GRAPH_CONFIG(("random"), ring, (I_USER("n"), I_CONST2(0), .variant = true, .not = true), {
+    GRAPH_CONFIG(("random"), ring, (I_USER("n"), I_CONST2(0), .variant = -1, .not = true), {
         double p; NextArg("p", "%lf", &p);
         CheckProba(p);
         ReadVariant(Q, 0, 1);
@@ -1010,7 +1007,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("transpose"), op_transpose, (.nbQueries = 1, .directed = true));
     GRAPH_CONFIG(("simplify"), op_simplify, (.nbQueries = 1));
     GRAPH_CONFIG(("sort"), op_sort, (.nbQueries = 1));
-    GRAPH_CONFIG(("subdiv"), op_subdiv, (I_USER("n"), .nbQueries = 1, .variant = true));
+    GRAPH_CONFIG(("subdiv"), op_subdiv, (I_USER("n"), .nbQueries = 1, .variant = -1));
     GRAPH_CONFIG(("prune"), op_prune, (I_USER("d"), .nbQueries = 1));
     GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2));
     GRAPH_CONFIG(("star"), op_star, (I_USER("n"), .nbQueries = 1));
@@ -1023,7 +1020,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("accessible"), op_accessible, (.nbQueries = 1, .special = PARAMS_USERINTS, "u_%d"));
     GRAPH_CONFIG(("maincc"), op_maincc, (.nbQueries = 1));
     GRAPH_CONFIG(("line-graph"), op_linegraph, (.nbQueries = 1));
-    GRAPH_CONFIG(("line-graph-root", "iligra"), op_linegraph_root, (.nbQueries = 1, .variant = true));
+    GRAPH_CONFIG(("line-graph-root", "iligra"), op_linegraph_root, (.nbQueries = 1, .variant = -1));
     GRAPH_CONFIG(("union"), op_union, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("union-s"), op_union_s, (.special = PARAMS_GROUP | PARAMS_USERINTS, "v_i,j"));
     GRAPH_CONFIG(("union-de"), op_union_de, (.special = PARAMS_GROUP));

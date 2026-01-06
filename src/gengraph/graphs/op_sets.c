@@ -288,7 +288,7 @@ int op_union_de(query * Q)
     }
     return 0;
 
-  case QUERY_LIST:
+  case QUERY_LIST: {
     Q->L = NULL;
     Q->d = 0;
     int dAlloc = 0;
@@ -299,12 +299,13 @@ int op_union_de(query * Q)
         dAlloc = max(Q->d + subQ->d, dAlloc * 3 / 2);
         REALLOC(Q->L, dAlloc);
       }
-      memcpy(Q->L + Q->d, subQ->L, subQ->d * sizeof(*Q->L));
+      hm_memcpy(Q->L + Q->d, subQ->L, subQ->d);
       Q->d += subQ->d;
       free(subQ->L);
     }
     REALLOC(Q->L, Q->d);
     return 0;
+  }
   }
 
   return op_union(Q);

@@ -260,7 +260,7 @@ string QueryName(query * Q, int i)
   sprintf(Q->name, "%d", i); // par défaut name="i"
   if (Q->label == 1) {
     Q->i = i;
-    QueryCall(Q, NAME); // éventuellement, ne fait rien
+    QueryCall(Q, NAME); // éventuellement, ceci ne fait rien
   } else if (Q->label == 3 && Q->xy != NULL) {
     sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
   }

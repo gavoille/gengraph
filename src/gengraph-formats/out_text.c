@@ -154,9 +154,10 @@ void OutVertex(FILE * file, query * Q, int i)
   graphe de la requête Q.
 */
 {
+  fprintf(file, "%s:", QueryName(Q, i));
+
   if (Q->genMode == GENMODE_FAST) { // mode -fast
     QueryList(Q, i);
-    fprintf(file, "%s:", QueryName(Q, i));
     for (int a = 0; a < Q->d; ++a) {
       fprintf(file, " %s", QueryName(Q, Q->L[a]));
     }
@@ -164,16 +165,16 @@ void OutVertex(FILE * file, query * Q, int i)
     free(Q->L);
 
   } else { // mode normal
-    fprintf(file, "%s:", QueryName(Q, i));
     for (int j = 0; j < Q->n; ++j) {
       QueryAdjOrdered(Q, i, j);
       QueryName(Q, j);
       for (int k = 0; k < Q->a; ++k) {
         fprintf(file, " %s", Q->name);
       }
-      fprintf(file, "\n");
     }
   }
+
+  fprintf(file, "\n");
 }
 
 void OutList(FILE * file, query * Q)

@@ -3163,11 +3163,11 @@ GRAPHES
          plongement de l'arbre avec le format DOT. L'option
          [[``-directed``]] permet d'obtenir une 1-orientation.
 
-....  ''ringarytree h k r [variant <v>]''
+....  ''ringarytree h k r p''
 
          Arbre de hauteur h où chaque nœud de profondeur < h a
          exactement k fils, sauf la racine qui en possède r. Lorsque
-         v>0, un chemin (si v=1) ou un cycle (si v=2) est ajouté entre
+         p>0, un chemin (si p=1) ou un cycle (si p=2) est ajouté entre
          les sommets de même profondeur. Notez que ``''ringarytree'' h 1
          r 0`` génère une étoile de degré r où chaque branche est de
          longueur h. Numérotés selon un parcours en profondeur, le nom

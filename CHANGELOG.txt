@@ -797,7 +797,7 @@ HISTORIQUE
          - Réparation du graphe ''percolation'', cassé depuis la
            [[v6.0]].
          - Ajout d'un mode ``-fast`` pour ''ringarytree'' et correction
-           des deux variantes.
+           des cas ``p``>0.
 
          Opérations :
          - Les opérations qui prenaient un groupe en paramètre peuvent

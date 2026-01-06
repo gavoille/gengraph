@@ -31,12 +31,12 @@ int ringarytree(query* Q)
   int h=Q->param.i[0];
   int const k=Q->param.i[1];
   int const r=Q->param.i[2];
-  int const v=Q->variant; // p=0,1,2
+  int const p=Q->param.i[3]; // p=0,1,2
 
   switch(Q->code){
 
   case QUERY_INIT: // calcule Q->n
-    if((h<0)||(k<0)||(r<0)||(v<0)||(v>2)) RET_error(GGERR_INVALID_PARAMETER);
+    if((h<0)||(k<0)||(r<0)||(p<0)||(p>2)) RET_error(GGERR_INVALID_PARAMETER);
     if((h==0)||(r==0)) RET_n(1);
     if(k==0) Q->param.i[0]=h=1; // si k=0 et h>0, alors la hauteur est 1
     if(k<=1) Q->n=1+r*h;
@@ -113,7 +113,7 @@ int ringarytree(query* Q)
 
     // fx=fy: x et y sont dans le même arbre T
     if(fx==fy) RET_a((y>0 && (y-1)%((t-1)/d)==0)? 1:0); // y fils de x ? y>0 pour cas orienté
-    if(v<=0) RET_a(0);
+    if(p<=0) RET_a(0);
 
     // fx<>fy: x et y sont dans des sous-arbres différents
 
@@ -125,7 +125,7 @@ int ringarytree(query* Q)
       d=k;
     }
     // si toujours 1er et dernier fils (voisins dans le cycle), on échange x et y
-    if(!Q->directed && v==2 && Q->i<=h && Q->j==Q->n-t2){
+    if(!Q->directed && p==2 && Q->i<=h && Q->j==Q->n-t2){
       SWAP(x,y);
     }else{
       int const b=(t==(Q->n-1)/r)? r:k; // fx,fy fils de niveau 1 ou > 1 ?
@@ -161,11 +161,11 @@ int ringarytree(query* Q)
       d=k;
     }
     bool father=!Q->directed && Q->i>0,
-      nocyclepath=v==0 || Q->i==0 || (r==1 && (level==1 || k==1));
+      nocyclepath=p==0 || Q->i==0 || (r==1 && (level==1 || k==1));
     int d1=father? 1:0,
       d2=t<=1? 0:d,
-      d3=nocyclepath || (v==1 && Q->i==Q->n-t)? 0:1,
-      d4=nocyclepath || Q->directed || (v==1 && Q->i<=h) || (level==1 && r==2) || (level==2 && r*k==2)? 0:1;
+      d3=nocyclepath || (p==1 && Q->i==Q->n-t)? 0:1,
+      d4=nocyclepath || Q->directed || (p==1 && Q->i<=h) || (level==1 && r==2) || (level==2 && r*k==2)? 0:1;
     Q->d=d1+d2+d3+d4;
     ALLOC(Q->L, Q->d);
     if(father) Q->L[0]=Q->i-fx*t-1;
