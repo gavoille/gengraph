@@ -218,8 +218,7 @@ bool HasThisNextArg(cstring str)
   if (ARGS.argi + 1 >= ARGS.argc || strcmp(ARGS.argv[ARGS.argi + 1], str) != 0) {
     return false;
   }
-  ++ARGS.argi;
-  ARGS.cur = ARGS.argv[ARGS.argi];
+  NextArg(str);
   return true;
 }
 
@@ -236,7 +235,9 @@ void HelpOnSection(char const * instr)
   }
   Clih_updateWinSize(STDOUT_FILENO);
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
-  if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
+  if (manual == NULL) {
+    FatalError(GGERR_CANNOT_ACCESS_MANUAL);
+  }
   bool success = Clih_printSection(manual, instr);
   fclose(manual);
   if (!success) {

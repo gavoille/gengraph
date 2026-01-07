@@ -825,8 +825,8 @@ HISTORIQUE
          - L'option ``-variant`` est supprimée, la variante doit
            maintenant être spécifiée à la fin des paramètres du graphe
            ou de l'opération avec le mot clef ``variant``.
-         - Réparation du graphe ``''percolation''``, cassé depuis la
-           [[v6.0]].
+         - Réparation des graphes ``''percolation''`` et ``''rig''``,
+           cassés depuis la [[v6.0]].
          - Ajout d'un mode ``-fast`` pour ``''ringarytree''`` et
            correction des cas ``p``>0.
 

@@ -1036,51 +1036,43 @@ int rig(query* Q)
   sets[i][1...t_i] = ensemble associé au sommet i
 */
 {
-  int x,y,k,t;
+  int k=Q->param.i[1];
 
   switch(Q->code){
 
-  case QUERY_END:
-    FREE2(Q->data,Q->n), Q->data=NULL;
-    return 0;
-
   case QUERY_NAME:{
-    int **sets=Q->data;
-    name_vector(Q->name,sets[Q->i]+1,sets[Q->i][0],",","{}",1,"%d");
+    bits_t (*sets)[bitnslots(k)]=Q->data;
+    NALLOC(int,S,k);
+    int t=0; // longueur de S
+    for(int y=0;y<k;++y){
+      if(bit(sets[Q->i],y)){
+        S[t]=y;
+        ++t;
+      }
+    }
+    name_vector(Q->name,S,t,",","{}",1,"%d");
+    free(S);
     return 0;
   }
 
   case QUERY_INIT:{
     SET_n(Q->param.i[0]);
     double const p=Q->param.d[0];
-    k=Q->param.i[1];
-    NALLOC(int,S,k+1); // ensemble S[1...k] temporaire pour un sommet
-    NALLOC(int*,sets,Q->n);
-    for(x=0;x<Q->n;x++){ // pour chaque sommet x
-      t=0; for(y=1;y<=k;y++) if(RAND01_r(&Q->rng)<p) S[++t]=y; // t=taille de S
-      ALLOC(sets[x],t+1); // espace pour le sommet x
-      sets[x][0]=t; // écrit S dans sets[x][1...t]
-      for(y=1;y<=t;y++) sets[x][y]=S[y];
+    NALLOC2B0(bits_t,sets,Q->n,bitnslots(k));
+    for(int i=0;i<Q->n;++i){ // pour chaque sommet i
+      for(int y=0;y<k;++y){
+        if(RAND01_r(&Q->rng)<p) bit_on(sets[i],y);
+      }
     }
-    free(S);
+    Q->data=sets;
     return 0;
   }
 
   case QUERY_ADJ:{
-    int **sets=Q->data;
-    /*
-      Détermine si l'intersection de sets[i][1...] et
-      sets[j][1...]  est vide ou pas.  L'algorithme utilise le fait
-      que les éléments de sets sont rangés dans un ordre croissant.
-    */
-
-    x=y=1; // indices pour les ensemble de i et j
-    k=sets[Q->i][0]; // taille de l'ensemble de i
-    t=sets[Q->i][0]; // taille de l'ensemble de j
-
-    while((x<=k)&&(y<=t)){
-      if(sets[Q->i][x]==sets[Q->j][y]) RET_a(1);
-      if(sets[Q->i][x]<sets[Q->j][y]) x++; else y++;
+    bits_t (*sets)[bitnslots(k)]=Q->data;
+    // détermine si l'intersection de sets[i] et sets[j] est vide ou pas
+    for(int y=0;y<bitnslots(k);++y){
+      if((sets[Q->i][y] & sets[Q->j][y]) != 0) RET_a(1);
     }
     RET_a(0);
   }
