@@ -5,15 +5,21 @@ static TextProcessor escapeHtml, genHtmlId;
 
 
 char const * Clih_specialTexts[CLIH_TEXT_END] = {
-    [CLIH_TEXT_CONTENTS_TITLE] = "CONTENTS",
+    [CLIH_TEXT_META_AUTHOR] = "",
+    [CLIH_TEXT_META_DESCRIPTION] = "",
+    [CLIH_TEXT_META_KEYWORDS] = "",
+    [CLIH_TEXT_TOC_TITLE] = "CONTENTS",
     [CLIH_TEXT_PREVIOUS_LINK_TOOLTIP] = "Back to previous link",
     [CLIH_TEXT_NEXT_LINK_TOOLTIP] = "Return to next position",
   };
 
 static char const * tags[CLIH_TEXT_END] = {
-    [CLIH_TEXT_CONTENTS_TITLE] = "{{contentstitle}}",
-    [CLIH_TEXT_PREVIOUS_LINK_TOOLTIP] = "{{previouslinktooltip}}",
-    [CLIH_TEXT_NEXT_LINK_TOOLTIP] = "{{nextlinktooltip}}",
+    [CLIH_TEXT_META_AUTHOR] = "{{meta-author}}",
+    [CLIH_TEXT_META_DESCRIPTION] = "{{meta-description}}",
+    [CLIH_TEXT_META_KEYWORDS] = "{{meta-keywords}}",
+    [CLIH_TEXT_TOC_TITLE] = "{{toc-title}}",
+    [CLIH_TEXT_PREVIOUS_LINK_TOOLTIP] = "{{previous-link-tooltip}}",
+    [CLIH_TEXT_NEXT_LINK_TOOLTIP] = "{{next-link-tooltip}}",
   };
 
 static InitReplacementData(delimiters, (
@@ -298,7 +304,7 @@ static void printTocOfFile(FILE * manual, bool history)
 
 static void printToc(FILE * manual, FILE * history)
 {
-  printf("\n    <h1 id=\"%s\">%s</h1>\n", Clih_specialTexts[CLIH_TEXT_CONTENTS_TITLE], Clih_specialTexts[CLIH_TEXT_CONTENTS_TITLE]);
+  printf("\n    <h1 id=\"%s\">%s</h1>\n", Clih_specialTexts[CLIH_TEXT_TOC_TITLE], Clih_specialTexts[CLIH_TEXT_TOC_TITLE]);
   printf("    <nav class=\"toc\">\n      <ul>\n");
   printTocOfFile(manual, false);
   printTocOfFile(history, true);
