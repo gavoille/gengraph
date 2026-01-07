@@ -5,24 +5,24 @@
 #include <sys/ioctl.h>
 
 
-static TextProcessor formatQuery;
-
-
 Clih_WinSize Clih_winSize = { 40, 120 };
 
 static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans format()
-    { CLIH_CODE, "\33[95m", "" }, { CLIH_QUERY, "", "" },
+    { CLIH_CODE, "\33[95m", "" },
     { CLIH_SUP, "^(", ")" }, { CLIH_SUB, "_(", ")" },
     { CLIH_BOLD, "\33[1m", "" }, { CLIH_ITALIC, "\33[3m", "" }, { CLIH_BIG, "\33[92m", "" },
     { CLIH_UNDERLINE, "\33[4m", "" }, { CLIH_STRIKE, "\33[9m", "" },
     { CLIH_WARNING, "\33[93m", "" }, { CLIH_ERROR, "\33[31m", "" },
     { CLIH_LINK_OPEN, "\33[94m", "", .closingSrc = CLIH_LINK_CLOSE },
-    { CLIH_PROP_ANCHOR_OPEN, "" }, { CLIH_TEST_ANCHOR_OPEN, "" },
-    { CLIH_ANCHOR_OPEN, "" }, { CLIH_ANCHOR_CLOSE, "" },
+    { CLIH_PROP_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { CLIH_TEST_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { CLIH_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { CLIH_QUERY, "\33[33m", "" },
+    { CLIH_ALIAS_OPEN, "\33[2;3m(=", ")", .closingSrc = CLIH_ALIAS_CLOSE },
     { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, // Pour permettre l’échappement
     { "\33#", "\33[33m", "" }, // Placé par checkAndFormatList()
-  ), "\\");
+  ), CLIH_ESCAPE);
 
 
 typedef struct {
@@ -74,73 +74,17 @@ static int sprintDelimsStack(char * buf)
   return pos;
 }
 
-static Clih_ParserBuf formatQuery(char const * text)
-{
-  Clih_ParserBuf buf;
-  if (text[0] == '-') {
-    char const * paramsEnd = strstr(text, " (= ");
-    if (paramsEnd == NULL) {
-      int pos = sprintf(buf.s, "\33[95m%s", text);
-      sprintDelimsStack(buf.s + pos);
-    } else {
-      int pos = sprintf(buf.s, "\33[95m%.*s", (int)(paramsEnd - text), text);
-      delimsStackPush("2;3");
-      pos += sprintDelimsStack(buf.s + pos);
-      pos += sprintf(buf.s + pos, "\33[2;3m (= \33[95m");
-      char const * equiv = paramsEnd + lit_strlen(" (= "),
-        * equivParamsEnd = strchr(equiv, ')');
-      if (equivParamsEnd == NULL) {
-        equivParamsEnd = equiv + strlen(equiv);
-      }
-      pos += sprintf(buf.s + pos, "%.*s", (int)(equivParamsEnd - equiv), equiv);
-      delimsStackPop();
-      pos += sprintDelimsStack(buf.s + pos);
-      sprintf(buf.s + pos, "%s", equivParamsEnd);
-    }
-  } else {
-    char const * wordEnd = strchr(text, ' ');
-    if (wordEnd == NULL) {
-      wordEnd = text + strlen(text);
-    }
-    int pos = sprintf(buf.s, "\33[33m%.*s", (int)(wordEnd - text), text);
-    pos += sprintDelimsStack(buf.s + pos);
-    char const * paramsEnd = strstr(wordEnd, " (= ");
-    if (paramsEnd == NULL) {
-      strcpy(buf.s + pos, wordEnd);
-    } else {
-      pos += sprintf(buf.s + pos, "%.*s\33[2;3m (= \33[33m", (int)(paramsEnd - wordEnd), wordEnd);
-      char const * equiv = paramsEnd + lit_strlen(" (= ");
-      wordEnd = strpbrk(equiv, " )");
-      if (wordEnd == NULL) {
-        strcpy(buf.s + pos, equiv);
-      } else {
-        delimsStackPush("2;3");
-        pos += sprintf(buf.s + pos, "%.*s", (int)(wordEnd - equiv), equiv);
-        pos += sprintDelimsStack(buf.s + pos);
-        pos += sprintf(buf.s + pos, "%s", wordEnd);
-        delimsStackPop();
-      }
-      sprintDelimsStack(buf.s + pos);
-    }
-  }
-  return buf;
-}
-
 static Clih_ParserBuf format(char const * text)
 {
   Clih_ParserBuf buf;
   ReplacementState replState = { text, buf.s };
   ReplUnit * unit;
   while ((unit = replace(&replState, &delimiters)) != NULL) {
-    if (unit->closingDest != NULL && unit->closingDest[0] == '\0') {
-      if (strcmp(unit->src, CLIH_QUERY) == 0) {
-        if (!unit->isOpen) {
-          char * query = unit->openingStartInDest;
-          replState.dest = query + sprintf(query, "%s", formatQuery(query).s);
-        }
-      } else if (unit->isOpen) {
+    if (unit->closingDest != NULL && has_prefix(unit->dest, "\33[")) {
+      if (unit->isOpen) {
         char delim[array_len(*delimsStack.stack)];
-        sprintf(delim, "%.*s", (int)(strlen(unit->dest) - 3), unit->dest + 2);
+        char const * endDelim = strchr(unit->dest, 'm');
+        sprintf(delim, "%.*s", endDelim == NULL ? 0 : (int)(endDelim - unit->dest - 2), unit->dest + 2);
         delimsStackPush(delim);
       } else {
         delimsStackPop();

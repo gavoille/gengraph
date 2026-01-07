@@ -115,7 +115,7 @@ bool Clih_printHeadings(FILE * manual, int accepted)
         endPos = pos;
       }
     } else if (headingLevel == INSTR_FIRST_LEVEL && *getHintSuffix(line.s) == '\0') {
-      if (line.s[headingPrefixesLen[INSTR_FIRST_LEVEL]] == '\'') {
+      if (has_prefix(line.s + headingPrefixesLen[INSTR_FIRST_LEVEL], "``''")) {
         ++nbMainInstr;
       } else {
         ++nbCodeInstr;

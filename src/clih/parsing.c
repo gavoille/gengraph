@@ -7,15 +7,18 @@ char const * headingPrefixes[] = { NULL, "", "   ", "....  ", "....     ", "....
 int headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, headingLevelsNb = array_len(headingPrefixes) - 1;
 
 InitReplacementData(rmDelimsData, (
-    { CLIH_CODE, "" }, { CLIH_QUERY, "" }, { CLIH_SUP, "" }, { CLIH_SUB, "" },
+    { CLIH_CODE, "" }, { CLIH_SUP, "" }, { CLIH_SUB, "" },
     { CLIH_BOLD, "" }, { CLIH_ITALIC, "" }, { CLIH_BIG, "" },
     { CLIH_UNDERLINE, "" }, { CLIH_STRIKE, "" },
     { CLIH_WARNING, "" }, { CLIH_ERROR, "" },
-    { CLIH_LINK_OPEN, "" }, { CLIH_LINK_CLOSE, "" },
-    { CLIH_PROP_ANCHOR_OPEN, "" }, { CLIH_TEST_ANCHOR_OPEN, "" },
-    { CLIH_ANCHOR_OPEN, "" }, { CLIH_ANCHOR_CLOSE, "" },
+    { CLIH_LINK_OPEN, "", .closingSrc = CLIH_LINK_CLOSE },
+    { CLIH_PROP_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { CLIH_TEST_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { CLIH_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { CLIH_QUERY, "" },
+    { CLIH_ALIAS_OPEN, "(=", ")", .closingSrc = CLIH_ALIAS_CLOSE },
     { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI },
-  ), "\\");
+  ), CLIH_ESCAPE);
 
 
 bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
@@ -107,41 +110,31 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
         ReplUnit * unit = &data->units[strNum];
         int srcLen = strlen(unit->isOpen && unit->closingSrc != NULL ? unit->closingSrc : unit->src);
         src += srcLen;
-        while (unit->dest == NULL) {
-          --unit;
-          --strNum;
-        }
-        char const * replacement = unit->dest;
-        if (unit->closingDest != NULL) {
+        char const * replacement = unit->isOpen && unit->closingDest != NULL ? unit->closingDest : unit->dest;
+        if (unit->callback != NULL) {
           if (!unit->isOpen) {
             unit->openingStartInSrc = src;
             unit->openingStartInDest = dest;
-            unit->isOpen = true;
-            if (unit->callback != NULL) {
-              replacement = "";
-            }
+            replacement = "";
           } else {
-            if (unit->callback != NULL) {
-              // Si une fonction de transformation est fournie, le délimiteur d'ouverture n'a pas été ajouté dans dest.
-              // Ici, on a atteint le délimiteur de fermeture dans src.
-              // On commence par sauvegarder le contenu qui se trouve entre les délimiteurs.
-              size_t srcContentLen = src - srcLen - unit->openingStartInSrc,
-                destContentLen = dest - unit->openingStartInDest;
-              char srcContent[srcContentLen + 1], destContent[destContentLen + 1];
-              memcpy(srcContent, unit->openingStartInSrc, srcContentLen * sizeof(*srcContent));
-              memcpy(destContent, unit->openingStartInDest, destContentLen * sizeof(*destContent));
-              srcContent[srcContentLen] = '\0';
-              destContent[destContentLen] = '\0';
-              dest = unit->openingStartInDest;
-              // Le contenu source est donné à la fonction de transformation.
-              // La valeur de retour est donnée en paramètre au délimiteur d'ouverture.
-              // Puis le contenu destination est réécrit (déplacé). Le délimiteur de fin sera écrit juste après.
-              dest += sprintf(dest, unit->dest, unit->callback(srcContent).s);
-              dest += sprintf(dest, "%s", destContent);
-            }
-            unit->isOpen = false;
-            replacement = unit->closingDest;
+            // Si une fonction de transformation est fournie, le délimiteur d'ouverture n'a pas été ajouté dans dest.
+            // Ici, on a atteint le délimiteur de fermeture dans src.
+            // On commence par sauvegarder le contenu qui se trouve entre les délimiteurs.
+            size_t srcContentLen = src - srcLen - unit->openingStartInSrc,
+              destContentLen = dest - unit->openingStartInDest;
+            char srcContent[srcContentLen + 1], destContent[destContentLen + 1];
+            sprintf(srcContent, "%.*s", (int)srcContentLen, unit->openingStartInSrc);
+            sprintf(destContent, "%.*s", (int)destContentLen, unit->openingStartInDest);
+            dest = unit->openingStartInDest;
+            // Le contenu source est donné à la fonction de transformation.
+            // La valeur de retour est donnée en paramètre au délimiteur d'ouverture.
+            // Puis le contenu destination est réécrit (déplacé). Le délimiteur de fin sera écrit juste après.
+            dest += sprintf(dest, unit->dest, unit->callback(srcContent).s);
+            dest += sprintf(dest, "%s", destContent);
           }
+        }
+        if (unit->closingDest != NULL || unit->closingSrc != NULL) {
+          unit->isOpen = !unit->isOpen;
         }
         dest += sprintf(dest, "%s", replacement);
         *state = (ReplacementState){ .src = src, .dest = dest };

@@ -13,7 +13,6 @@
 #define INSTR_FIRST_LEVEL 3
 
 #define CLIH_CODE "``"
-#define CLIH_QUERY "''"
 #define CLIH_SUP "^^"
 #define CLIH_SUB ",,"
 #define CLIH_BOLD "**"
@@ -29,6 +28,9 @@
 #define CLIH_PROP_ANCHOR_OPEN "[[p|"
 #define CLIH_ANCHOR_OPEN "[["
 #define CLIH_ANCHOR_CLOSE "]]"
+#define CLIH_QUERY "''"
+#define CLIH_ALIAS_OPEN "((="
+#define CLIH_ALIAS_CLOSE "))"
 #define CLIH_UL_LI "- "
 #define CLIH_OL_LI "#. "
 #define CLIH_ESCAPE "\\"

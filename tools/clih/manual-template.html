@@ -53,8 +53,7 @@
       font-family: "Patua One", "Open Sans", sans-serif;
       font-weight: normal;
     }
-    h3 code,
-    h3 .query {
+    h3 code {
       font-weight: bold;
     }
     h1 { margin: 1em 0 1.4rem   -2rem; font-size:   2rem; }
@@ -198,20 +197,12 @@
       color: #a40;
     }
     .query {
-      font-family: monospace;
-      font-size: .9em;
-    }
-    .query a.queryMain {
       color: #887000;
     }
-    .equiv {
+    .alias {
       color: #606060;
       font-size: .9em;
       font-style: italic;
-    }
-    pre .query,
-    code .query {
-      font-size: inherit;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -261,10 +252,10 @@
       .warning {
         color: orange;
       }
-      .query a.queryMain {
+      .query {
         color: #e6d029;
       }
-      .equiv {
+      .alias {
         color: #c0c0c0;
       }
     }
