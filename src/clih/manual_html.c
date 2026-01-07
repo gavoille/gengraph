@@ -1,6 +1,9 @@
 #include "parsing.h"
 
 
+static TextProcessor escapeHtml, genHtmlId;
+
+
 char const * Clih_specialTexts[CLIH_TEXT_END] = {
     [CLIH_TEXT_CONTENTS_TITLE] = "CONTENTS",
     [CLIH_TEXT_PREVIOUS_LINK_TOOLTIP] = "Back to previous link",
@@ -12,9 +15,6 @@ static char const * tags[CLIH_TEXT_END] = {
     [CLIH_TEXT_PREVIOUS_LINK_TOOLTIP] = "{{previouslinktooltip}}",
     [CLIH_TEXT_NEXT_LINK_TOOLTIP] = "{{nextlinktooltip}}",
   };
-
-static TextProcessor escapeHtml, genHtmlId;
-
 
 static InitReplacementData(delimiters, (
     { CLIH_CODE, "<code>", "</code>" }, { CLIH_QUERY, "", "" },
@@ -30,7 +30,18 @@ static InitReplacementData(delimiters, (
     { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, // Pour permettre l’échappement
   ), "\\", &escapeHtml);
 
-static bool linksInQueries = true;
+static InitReplacementData(delimitersNoLinks, (
+    { CLIH_CODE, "<code>", "</code>" }, { CLIH_QUERY, "", "" },
+    { CLIH_SUP, "<sup>", "</sup>" }, { CLIH_SUB, "<sub>", "</sub>" },
+    { CLIH_BOLD, "<strong>", "</strong>" }, { CLIH_ITALIC, "<em>", "</em>" }, { CLIH_BIG, "<big>", "</big>" },
+    { CLIH_UNDERLINE, "<u>", "</u>" }, { CLIH_STRIKE, "<s>", "</s>" },
+    { CLIH_WARNING, "<span class=\"warning\">", "</span>" },
+    { CLIH_ERROR, "<span class=\"error\">", "</span>" },
+    { CLIH_LINK_OPEN, "" }, { CLIH_LINK_CLOSE, "" },
+    { CLIH_PROP_ANCHOR_OPEN, "" }, { CLIH_TEST_ANCHOR_OPEN, "" },
+    { CLIH_ANCHOR_OPEN, "" }, { CLIH_ANCHOR_CLOSE, "" },
+    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI },
+  ), "\\", &escapeHtml);
 
 
 static Clih_ParserBuf escapeHtml(char const * text)
@@ -66,57 +77,69 @@ static Clih_ParserBuf genHistoryHtmlId(char const * text)
   return genHtmlId(idPart.s);
 }
 
-static Clih_ParserBuf formatQuery(char const * text)
+static Clih_ParserBuf formatQuery(char const * text, bool linksInQueries)
 {
   Clih_ParserBuf buf, word, id;
-  char const * wordEnd = strchr(text, ' ');
-  if (wordEnd == NULL) {
-    strcpy(word.s, text);
-  } else {
-    sprintf(word.s, "%.*s", (int)(wordEnd - text), text);
+  char const * wordClass = text[0] == '-' ? "" : " class=\"queryMain\"",
+    * wordEnd = strchr(text, ' ');
+  if (wordEnd != NULL && text[0] == '-') {
+    wordEnd = strchr(wordEnd + 1, ' ');
   }
+  if (wordEnd == NULL) {
+    wordEnd = text + strlen(text);
+  }
+  sprintf(word.s, "%.*s", (int)(wordEnd - text), text);
   int pos;
   if (linksInQueries) {
     getOptionCase(&(OptionCasesState){ word.s, id.s, .canonical = true, .spaces2us = true });
-    pos = sprintf(buf.s, "<span class=\"query\"><a href=\"#%s\">%s</a>", id.s, word.s);
+    pos = sprintf(buf.s, "<span class=\"query\"><a%s href=\"#%s\">%s</a>", wordClass, id.s, word.s);
   } else {
-    pos = sprintf(buf.s, "<span class=\"query\"><span>%s</span>", word.s);
+    pos = sprintf(buf.s, "<span class=\"query\"><span%s>%s</span>", wordClass, word.s);
   }
-  if (wordEnd != NULL) {
-    char const * paramsEnd = strstr(wordEnd, " (= ");
-    if (paramsEnd == NULL) {
-      pos += sprintf(buf.s + pos, "%s", wordEnd);
-    } else {
-      pos += sprintf(buf.s + pos, "%.*s<span class=\"equiv\"> (= ", (int)(paramsEnd - wordEnd), wordEnd);
-      char const * equiv = paramsEnd + lit_strlen(" (= ");
-      wordEnd = strpbrk(equiv, " )");
-      sprintf(word.s, "%.*s", (int)(wordEnd - equiv), equiv);
-      if (linksInQueries) {
-        getOptionCase(&(OptionCasesState){ word.s, id.s, .canonical = true, .spaces2us = true });
-        pos += sprintf(buf.s + pos, "<a href=\"#%s\">%s</a>", id.s, word.s);
-      } else {
-        pos += sprintf(buf.s + pos, "<span>%s</span>", word.s);
-      }
-      pos += sprintf(buf.s + pos, "%s</span>", wordEnd);
+  char const * paramsEnd = strstr(wordEnd, " (= ");
+  if (paramsEnd == NULL) {
+    pos += sprintf(buf.s + pos, "%s", wordEnd);
+  } else {
+    pos += sprintf(buf.s + pos, "%.*s<span class=\"equiv\"> (= ", (int)(paramsEnd - wordEnd), wordEnd);
+    char const * equiv = paramsEnd + lit_strlen(" (= ");
+    wordClass = text[0] == '-' ? "" : " class=\"queryMain\"";
+    wordEnd = strpbrk(equiv, " )");
+    if (wordEnd != NULL && equiv[0] == '-') {
+      wordEnd = strpbrk(wordEnd + 1, " )");
     }
+    if (wordEnd == NULL) {
+      wordEnd = equiv + strlen(equiv);
+    }
+    sprintf(word.s, "%.*s", (int)(wordEnd - equiv), equiv);
+    if (linksInQueries) {
+      getOptionCase(&(OptionCasesState){ word.s, id.s, .canonical = true, .spaces2us = true });
+      pos += sprintf(buf.s + pos, "<a%s href=\"#%s\">%s</a>", wordClass, id.s, word.s);
+    } else {
+      pos += sprintf(buf.s + pos, "<span%s>%s</span>", wordClass, word.s);
+    }
+    pos += sprintf(buf.s + pos, "%s</span>", wordEnd);
   }
   sprintf(buf.s + pos, "</span>");
   return buf;
 }
 
-static Clih_ParserBuf htmlFormat(char const * text)
+static Clih_ParserBuf htmlFormatLinks(char const * text, bool linksInQueries)
 {
   Clih_ParserBuf buf;
   ReplacementState replState = { text, buf.s };
   ReplUnit * unit;
-  while ((unit = replace(&replState, &delimiters)) != NULL) {
+  ReplacementData * data = linksInQueries ? &delimiters : &delimitersNoLinks;
+  while ((unit = replace(&replState, data)) != NULL) {
     if (strcmp(unit->src, CLIH_QUERY) == 0 && !unit->isOpen) {
       char * query = unit->openingStartInDest;
-      replState.dest = query + sprintf(query, "%s", formatQuery(query).s);
+      replState.dest = query + sprintf(query, "%s", formatQuery(query, linksInQueries).s);
     }
   }
   return buf;
 }
+
+static Clih_ParserBuf htmlFormat(char const * text)
+{ return htmlFormatLinks(text, true); }
 
 
 static void printHeading(FILE * inputFile, int level, long posInFile, char const * baseId)
@@ -280,7 +303,6 @@ static void printTocOfFile(FILE * manual, bool history)
 {
   Clih_ParserBuf line;
   int levelsStack[10] = {}, curLevelIndex = 0;
-  linksInQueries = false;
   #define indent ((curLevelIndex + 2) * 4), ""
   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
     int headingLevel = getHeadingLevel(line.s);
@@ -301,16 +323,16 @@ static void printTocOfFile(FILE * manual, bool history)
       char const * text = line.s + prefixLen;
       if (history && getHeadingLevel(line.s) == 3) {
         removeHistoryHeadingColon(line.s);
-        printf("%*s<li\n%*s  ><a href=\"#%s\">%s</a>", indent, indent, genHistoryHtmlId(text).s, htmlFormat(text).s);
+        printf("%*s<li\n%*s  ><a href=\"#%s\">%s</a>", indent, indent, genHistoryHtmlId(text).s, htmlFormatLinks(text, false).s);
       } else {
         trimLineFeed(line.s);
-        printf("%*s<li\n%*s  ><a href=\"#%s\">%s", indent, indent, genHtmlId(text).s, htmlFormat(text).s);
+        printf("%*s<li\n%*s  ><a href=\"#%s\">%s", indent, indent, genHtmlId(text).s, htmlFormatLinks(text, false).s);
         if (headingLevel >= INSTR_FIRST_LEVEL) {
           while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL && has_prefix(line.s, headingPrefixes[headingLevel]) &&
               isNonPrefix(line.s[prefixLen])) {
             if (*getHintSuffix(line.s) == '\0') {
               trimLineFeed(line.s);
-              printf(" | %s", htmlFormat(line.s + prefixLen).s);
+              printf(" | %s", htmlFormatLinks(line.s + prefixLen, false).s);
             }
           }
         }
@@ -325,7 +347,6 @@ static void printTocOfFile(FILE * manual, bool history)
   }
   printf("%*s</li>\n", indent);
   #undef indent
-  linksInQueries = true;
 }
 
 static void printToc(FILE * manual, FILE * history)

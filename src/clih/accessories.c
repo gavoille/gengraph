@@ -8,7 +8,7 @@ bool Clih_printSection(FILE * manual, char const * instr)
   Clih_ParserBuf line;
   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
     headingLevel = getHeadingLevel(line.s);
-    if (headingLevel >= INSTR_FIRST_LEVEL && *getHintSuffix(line.s) == '\0') {
+    if (headingLevel > 0 && *getHintSuffix(line.s) == '\0') {
       if (lastHeadingPos < 0) {
         lastHeadingPos = lastPos;
       }
@@ -123,11 +123,11 @@ bool Clih_printHeadings(FILE * manual, int accepted)
     }
     pos = ftell(manual);
   }
-  if (nbMainInstr == 0 && nbCodeInstr == 0) {
+  if (nbMainInstr == 0 || nbCodeInstr == 0) {
     return false;
   }
-  long startPos = (accepted & CLIH_INSTR_CODE) != 0 ? codeInstrStartPos : mainInstrStartPos;
-  if ((accepted & CLIH_INSTR_MAIN) == 0) {
+  long startPos = (accepted & CLIH_INSTR_CODE) == CLIH_INSTR_CODE ? codeInstrStartPos : mainInstrStartPos;
+  if ((accepted & CLIH_INSTR_MAIN) != CLIH_INSTR_MAIN) {
     endPos = mainInstrStartPos;
   }
   if (endPos < 0) {
@@ -135,11 +135,12 @@ bool Clih_printHeadings(FILE * manual, int accepted)
   }
   rewind(manual);
   printHeader(manual);
-  pos = ftell(manual);
-  while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
+  fseek(manual, startPos, SEEK_SET);
+  pos = startPos;
+  while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL && pos < endPos) {
     trimLineFeed(line.s);
     int headingLevel = getHeadingLevel(line.s);
-    if (headingLevel <= 0 || pos < startPos || endPos <= pos) {
+    if (headingLevel <= 0) {
     } else if (headingLevel <= 2) {
       printf(headingLevel == 1 ? "\n\n" : "\n");
       printHeading(manual, headingLevel, line.s);

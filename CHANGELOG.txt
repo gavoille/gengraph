@@ -902,6 +902,8 @@ HISTORIQUE
          - Nouvelle section du manuel : [[LIMITES DE CAPACITÉ]].
          - Correction de l'URL générée pour ouvrir le manuel avec
            l'option [[``-html``]] sous Windows/Cygwin.
+         - Amélioration du rendu des titres de section de graphes et
+           opérations, avec notamment plus de liens en HTML.
 
          Autres :
          - Les blocs de contrôle du flux de commandes sont maintenant

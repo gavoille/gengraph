@@ -1128,27 +1128,59 @@ OPTIONS
          matrice. Pour éviter la lente émulation, il peut être
          préférable d'utiliser [[``-store``]] sur les opérandes.
 
-....     ``-op identity (= -op del-v 0)``
+....     ''-op identity (= -op del-v 0)''
 
             Reprend le graphe tel quel (identité). Cela peut servir à
             appliquer au graphe une géométrie avec [[``-xy``]],
             indépendante de celle du graphe sous-jacent, cette dernière
             pouvant être utilisée pour déterminer les arêtes du graphe.
 
-....     ``-op not``
+....     ''-op not''
 
             Calcule le complémentaire.
 
-....     ``-op loop``
+....     ''-op loop''
 
             Ajoute une boucle sur tous les sommets qui n'en avaient pas
             encore. Active [[``-loop``]].
 
-....     ``-op noloop``
+....     ''-op noloop''
 
             Supprime les boucles.
 
-....     ``-op del-e <p>``
+....     ''-op half''
+
+            Ne garde que le triangle supérieur de la matrice
+            d'adjacence, c'est-à-dire que toutes les adjacences i->j
+            avec i>j sont supprimées. Cela n'a normalement d'effet
+            qu'avec les graphes orientés, aussi cette opération est
+            [[``-directed``]] par défaut.
+
+....     ''-op transpose''
+
+            Transpose le graphe : retourne tous les arcs dans l'autre
+            sens. Cela n'est bien entendu utile qu'avec les graphes
+            orientés, c'est pourquoi cette opération est
+            [[``-directed``]] par défaut.
+
+....     ''-op simplify''
+
+            Simplifie le graphe : remplace chaque multi-arête (groupe
+            d'arêtes reliant le même couple de sommets) par une simple
+            arête. Cependant, les boucles sont conservées ; utiliser
+            [[``-op noloop``]] pour s'en débarrasser.
+
+            Le procédé consiste à éliminer les voisins vus précédemment
+            dans la liste d'adjacence.
+
+....     ''-op sort''
+
+            Trie le voisinage de chaque sommet. Cette opération interdit
+            la génération arête par arête, et trie les arêtes lors de la
+            génération par liste. Si elle n'est pas combinée avec
+            l'option [[``-fast``]], elle est sans effet.
+
+....     ''-op del-e p''
 
             Supprime chaque arête avec une probabilité ``p``. Toutefois,
             chaque multi-arête est considérée comme une seule arête.
@@ -1157,25 +1189,25 @@ OPTIONS
             Cette variante charge en mémoire les arêtes du graphe
             absorbé.
 
-....     ``-op del-v <p>``
+....     ''-op del-v p''
 
             Supprime chaque sommet avec une probabilité ``p``, ou
             −``p`` sommets si ``p`` est un entier négatif. Les arêtes
             incidentes aux sommets supprimés sont également supprimées.
 
-....     ``-op filter-v <sélecteur>``
+....     ''-op filter-v <sélecteur>''
 
             Supprime tous les sommets dont le numéro n'est pas compris
             dans ``sélecteur``. Voir [[``-test``]] pour le format de
             ``sélecteur``.
 
-....     ``-op filter-deg <sélecteur>``
+....     ''-op filter-deg <sélecteur>''
 
             Supprime tous les sommets dont le degré n'est pas compris
             dans ``sélecteur``. Voir [[``-test``]] pour le format de
             ``sélecteur``.
 
-....     ``-op permute``
+....     ''-op permute''
 
             Permute les numéros des sommets selon un deuxième graphe,
             toujours considéré comme orienté, dont chaque sommet doit
@@ -1187,14 +1219,14 @@ OPTIONS
             Ex1 : gengraph ''cycle'' 6 ''load-str'' '3->1->2->4->3' **-op permute** [[-label]] 2 [[-visu]]
             Ex2 : gengraph ''triangle'' ''clique'' 4 [[-op union-s]] 2 0 . ''load-str'' 0-2 **-op permute** -label 2 -visu
 
-....     ``-op permute-random (= ''random-permutation'' n -op permute)``
-....     ``-op shuffle (= ''random-permutation'' n -op permute)``
+....     ''-op permute-random (= random-permutation n [[-op permute]])''
+....     ''-op shuffle (= random-permutation n [[-op permute]])''
 
             Permute aléatoirement les numéros de sommets. Les numéros de
             sommets demeurent dans [0, n[ où n est le nombre de sommets
             du graphe.
 
-....     ``-op redirect <p>``
+....     ''-op redirect p''
 
             Redirige chaque arête ``i-j`` ou ``i->j``, avec une
             probabilité ``p``, en ``i-k`` ou ``i->k``, où k est choisi
@@ -1203,7 +1235,7 @@ OPTIONS
 
             Cette opération charge les graphes en mémoire.
 
-....     ``-op star <n>``
+....     ''-op star n''
 
             Ajoute des sommets pendants (c'est-à-dire de degré 1) aux
             sommets du graphe absorbé. Si le graphe est orienté, les
@@ -1218,7 +1250,7 @@ OPTIONS
             Avec ``[[-label]] 1``, les nouveaux sommets portent le nom
             de leur voisin précédé de « + ».
 
-....     ``-op apex <n>``
+....     ''-op apex n''
 
             Ajoute |``n``| sommets universels au graphe absorbé,
             c'est-à-dire connectés à tous les sommets du graphe. Si
@@ -1231,13 +1263,13 @@ OPTIONS
             Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
             partir de 0 après un signe « + ».
 
-....     ``-op blow-up <r>``
+....     ''-op blow-up r''
 
-            Réalise le /'/blow-up/'/ de paramètre r. Il faut r≥0. Chaque
-            sommet est remplacé par un stable à r sommets, et chaque
-            arête par un biparti complet K,,r,r,,.
+            Réalise le /'/blow-up/'/ de paramètre ``r``. Il faut
+            ``r``≥0. Chaque sommet est remplacé par un stable à ``r``
+            sommets, et chaque arête par un biparti complet K,,r,r,,.
 
-....     ``-op subst-e <u> <v>``
+....     ''-op subst-e u v''
 
             Remplace toutes les arêtes i-j d'un graphe G par un graphe
             H, en fusionnant i et j avec respectivement les sommets
@@ -1260,7 +1292,7 @@ OPTIONS
             où ``e`` est le numéro de l'arête substituée et ``i`` est le
             nom d'origine du sommet.
 
-....     ``-op subst-v <v>``
+....     ''-op subst-v v''
 
             Remplace tous les sommets u d'un graphe G par un graphe H,
             en fusionnant u avec le sommet ``v`` de H.
@@ -1269,56 +1301,7 @@ OPTIONS
             nom dans G, et les sommets du graphe H ont le format ``u:i``
             où ``u`` est leur nom dans G et ``i`` est leur nom dans H.
 
-....     ``-op cartesian-prod``
-
-            Réalise le produit cartésien de deux graphes. Le produit
-            cartésien consiste à créer, pour chaque sommet u du premier
-            graphe et chaque sommet v du second, un sommet nommé (u,v),
-            qui se trouve à la fois dans une copie du premier graphe
-            (contenant les sommets de même v) et dans une copie du
-            second (contenant les sommets de même u).
-
-....     ``-op tensor-prod``
-
-            Réalise le produit tensoriel de deux graphes. Ce produit
-            consiste à créer, pour chaque sommet u du premier graphe et
-            chaque sommet v du second, un sommet (u,v), connecté à
-            (u',v') si le premier graphe contient l'arête ``u-u'`` et si
-            le second contient l'arête ``v-v'``.
-
-....     ``-op half``
-
-            Ne garde que le triangle supérieur de la matrice
-            d'adjacence, c'est-à-dire que toutes les adjacences i->j
-            avec i>j sont supprimées. Cela n'a normalement d'effet
-            qu'avec les graphes orientés, aussi cette opération est
-            [[``-directed``]] par défaut.
-
-....     ``-op transpose``
-
-            Transpose le graphe : retourne tous les arcs dans l'autre
-            sens. Cela n'est bien entendu utile qu'avec les graphes
-            orientés, c'est pourquoi cette opération est
-            [[``-directed``]] par défaut.
-
-....     ``-op simplify``
-
-            Simplifie le graphe : remplace chaque multi-arête (groupe
-            d'arêtes reliant le même couple de sommets) par une simple
-            arête. Cependant, les boucles sont conservées ; utiliser
-            [[``-op noloop``]] pour s'en débarrasser.
-
-            Le procédé consiste à éliminer les voisins vus précédemment
-            dans la liste d'adjacence.
-
-....     ``-op sort``
-
-            Trie le voisinage de chaque sommet. Cette opération interdit
-            la génération arête par arête, et trie les arêtes lors de la
-            génération par liste. Si elle n'est pas combinée avec
-            l'option [[``-fast``]], elle est sans effet.
-
-....     ``-op subdiv <k> [variant <v>]``
+....     ''-op subdiv k [variant v]''
 
             Subdivise uniformément le graphe de sorte que chaque arête
             possède ``k`` nouveaux sommets. Les variantes suivantes sont
@@ -1347,7 +1330,7 @@ OPTIONS
             Cette opération passe en état stockée à partir du moment où
             on tente de lire son résultat autrement qu'arête par arête.
 
-....     ``-op prune <d>``
+....     ''-op prune d''
 
             Supprime récursivement tous les sommets de degré ≤ ``d``,
             de sorte qu'il n'en reste aucun après la suppression.
@@ -1356,7 +1339,24 @@ OPTIONS
 
             Cette opération charge les graphes en mémoire.
 
-....     ``-op maincc``
+....     ''-op cartesian-prod''
+
+            Réalise le produit cartésien de deux graphes. Le produit
+            cartésien consiste à créer, pour chaque sommet u du premier
+            graphe et chaque sommet v du second, un sommet nommé (u,v),
+            qui se trouve à la fois dans une copie du premier graphe
+            (contenant les sommets de même v) et dans une copie du
+            second (contenant les sommets de même u).
+
+....     ''-op tensor-prod''
+
+            Réalise le produit tensoriel de deux graphes. Ce produit
+            consiste à créer, pour chaque sommet u du premier graphe et
+            chaque sommet v du second, un sommet (u,v), connecté à
+            (u',v') si le premier graphe contient l'arête ``u-u'`` et si
+            le second contient l'arête ``v-v'``.
+
+....     ''-op maincc''
 
             Ne conserve que la composante connexe principale du graphe,
             c'est-à-dire celle qui comporte le plus grand nombre de
@@ -1367,7 +1367,7 @@ OPTIONS
             graphe absorbé sont parcourues à l'initialisation, et un
             union-find est effectué sur les sommets.
 
-....     ``-op accessible <u_1> … <u_n> .``
+....     ''-op accessible <u_1> … <u_n> .''
 
             Ne conserve que le sous-graphe accessible depuis au moins un
             des sommets dont l'identifiant se trouve dans l'ensemble
@@ -1377,7 +1377,7 @@ OPTIONS
             L'algorithme consiste à faire un parcours en largeur lors de
             l'initialisation de la requête.
 
-....     ``-op cc+``
+....     ''-op cc+''
 
             Crée un groupe constitué des composantes connexes. Tout
             comme ''load+'', il s'agit d'un groupe de graphes : le
@@ -1387,7 +1387,7 @@ OPTIONS
             L'algorithme utilisé est le même que celui d'[[``-op
             maincc``]] : parcours des arêtes, union-find.
 
-....     ``-op union``
+....     ''-op union''
 
             Réalise l'union des graphes d'un groupe, c'est-à-dire que
             les sommets sont fusionnés de sorte que le graphe a autant
@@ -1398,13 +1398,13 @@ OPTIONS
             Les noms des sommets (``[[-label]] 1``) sont ceux du premier
             graphe absorbé qui a le plus de sommets.
 
-....     ``-op union-d (= -op union-s .)``
+....     ''-op union-d (= -op union-s .)''
 
             Réalise l'union disjointe des graphes d'un groupe. Le nombre
             de sommets du graphe final est la somme des nombres de
             sommets de tous les graphes du groupe.
 
-....     ``-op union-s <v_1,1> … <v_1,k> … <v_n,1> … <v_n,k> .``
+....     ''-op union-s v_1,1 … v_1,k … v_n,1 … v_n,k .''
 
             Réalise une union semi-disjointe. k est le nombre de graphes
             du groupe absorbé, et n est le nombre de sommets pour
@@ -1418,7 +1418,7 @@ OPTIONS
 
             Ex : gengraph ''cycle'' 10 ''path'' 6 **-op union-s 0 0 5 5 .** [[-fast]] [[-label]] -1 [[-visu]]
 
-....     ``-op union-de``
+....     ''-op union-de''
 
             Réalise l'union des sommets et l'union disjointe des arêtes
             des graphes d'un groupe. La différence par rapport à [[``-op
@@ -1429,7 +1429,7 @@ OPTIONS
 
             Ex : gengraph ''path'' 11 [[-dup]] [[-op union-de]] [[-fast]] [[-op subdiv]] 4 [[-visu]]
 
-....     ``-op diff``
+....     ''-op diff''
 
             Fait la différence des graphes d'un groupe. Une arête est
             présente dans le graphe final si et seulement si elle est
@@ -1437,7 +1437,7 @@ OPTIONS
             des autres graphes du groupe. Le nombre de sommet du graphe
             final est hérité du premier graphe.
 
-....     ``-op inter``
+....     ''-op inter''
 
             Réalise l'intersection des graphes d'un groupe. Une arête
             est présente dans le graphe final si et seulement si elle
@@ -1446,7 +1446,7 @@ OPTIONS
             le moins de sommets. Les noms des sommets (``[[-label]] 1``)
             sont ceux du premier graphe.
 
-....     ``-op line-graph``
+....     ''-op line-graph''
 
             Calcule le graphe ligne dit aussi graphe adjoint. Les arêtes
             deviennent les sommets, et sont connectées aux arêtes avec
@@ -1470,8 +1470,8 @@ OPTIONS
 
             Voir aussi ''line-graph''.
 
-....     ``-op line-graph-root [variant <v>]``
-....     ``-op iligra [variant <v>]``
+....     ''-op line-graph-root [variant v]''
+....     ''-op iligra [variant v]''
 
             Calcule le graphe racine (/'/root graph/'/) dont le graphe
             est un graphe ligne (voir [[``-op line-graph``]]), s'il y en
@@ -1500,7 +1500,7 @@ OPTIONS
 
             Cette opération charge les graphes en mémoire.
 
-....     ``-op iso``
+....     ''-op iso''
 
             Cette opération absorbe deux graphes et les charge en
             mémoire lors de son initialisation.
@@ -2382,19 +2382,19 @@ OPTIONS
 
             Si le graphe est une forêt.
 
-....     ``-test tree . (= -test forest cc 1 and .)``
+....     ``-test tree . (= -test [[t|forest]] [[p|cc]] 1 [[t|and]] .)``
 
             Si le graphe est un arbre.
 
-....     ``-test cycle . (= -test forest not .)``
+....     ``-test cycle . (= -test [[t|forest]] [[t|not]] .)``
 
             Présence d'un cycle dans le graphe.
 
-....     ``-test bipartite . (= -test gcolor '<3' .)``
+....     ``-test bipartite . (= -test [[p|gcolor]] '<3' .)``
 
             Si le graphe est biparti.
 
-....     ``-test connected . (= -test cc 1 .)``
+....     ``-test connected . (= -test [[p|cc]] 1 .)``
 
             Connexité du graphe.
 
@@ -4864,34 +4864,34 @@ GRAPHES
 
          Stable, graphe vide à n sommets.
 
-....  ''clique n (= ring n . -op not)''
-....  ''complete n (= ring n . -op not)''
+....  ''clique n (= ring n . [[-op not]])''
+....  ''complete n (= ring n . [[-op not]])''
 
          Graphe complet à n sommets K_{n}, c'est-à-dire dont tous les
          sommets sont universels, connectés deux à deux.
 
-....  ''tournament n (= ring n . -op not -op half -directed -noloop)''
+....  ''tournament n (= ring n . [[-op not]] [[-op half]] [[-directed]] [[-noloop]])''
 
          Tournoi : graphe complet orienté à n sommets.
 
-....  ''matching n (= ring n . -op star -1)''
+....  ''matching n (= ring n . [[-op star]] -1)''
 
          Couplage de taille ``n`` : graphe composé de ``n`` arêtes
          indépendantes, c'est-à-dire de ``n`` copies de K₂. L'option
          [[``-directed``]] permet d'obtenir une 1-orientation.
 
-....  ''fan p q (= grid p . -op apex q)''
+....  ''fan p q (= grid p . [[-op apex]] q)''
 
          Graphe de p+q sommets : un chemin de p sommets, tous connectés
          à chacun des q autres sommets. Le graphe classique « fan n »
          correspond à ``''fan'' n 1``.
 
-....  ''windmill n (= ring n . -op star -1 -op apex 1)''
+....  ''windmill n (= ring n . [[-op star]] -1 [[-op apex]] 1)''
 
          Graphe composé de ``n`` graphes ''triangle'' ayant un sommet
          commun.
 
-....  ''split n k (= ring n-k . -op apex -k)''
+....  ''split n k (= ring n-k . [[-op apex]] -k)''
 
          Graphe scindé (dit aussi séparé, fendu ou /'/split/'/) complet
          à n sommets et de clique maximum k. Il s'agit d'un graphe à n
@@ -4904,14 +4904,14 @@ GRAPHES
          il s'agit d'une clique, et si k=n-2, il s'agit d'une clique
          moins une arête. Si k=1 il s'agit d'une étoile à n-1 branches.
 
-....  ''comb n (= grid n . -op star -1)''
-....  ''centipede n (= grid n . -op star -1)''
+....  ''comb n (= grid n . [[-op star]] -1)''
+....  ''centipede n (= grid n . [[-op star]] -1)''
 
          Arbre de 2n sommets en forme de peigne, composé d'un chemin à n
          sommets avec un sommet pendant à chacun d'eux. On peut
          l'obtenir en supprimant une arête d'un ''sunlet n''.
 
-....  ''sunlet n (= grid -n . -op star -1)''
+....  ''sunlet n (= grid -n . [[-op star]] -1)''
 
          Cycle à n sommets avec un sommet pendant à chacun d'eux. Un
          ''sunlet 3'' est parfois appelé ''netgraph''.
@@ -4931,7 +4931,7 @@ GRAPHES
          Graphe planaire à 6 sommets composé de deux carrés partageant
          une arête.
 
-....  ''kite (= banana 1 3 -op not)''
+....  ''kite (= banana 1 3 [[-op not]])''
 
          Kite Graph, graphe à 5 sommets composé de deux triangles
          partageant une arête et d'un sommet pendant (degré 1) attaché à
@@ -4944,7 +4944,7 @@ GRAPHES
          un sommet de degré trois. Il peut être obtenu aussi à partir du
          graphe ''moth'' en supprimant un sommet pendant.
 
-....  ''parapluie n (= parachute n -op not)''
+....  ''parapluie n (= parachute n [[-op not]])''
 
          Graphe planaire à n+3 sommets, complémentaire du parachute. Le
          graphe parapluie classique correspond à n=4.
@@ -4969,7 +4969,7 @@ GRAPHES
          triangulaires. Il s'agit de deux pyramides dont la base à 4
          sommets est commune. C'est aussi le graphe ''johnson 4 2''.
 
-....  ''d-octahedron d (= ring d . -op star -1 -op not)''
+....  ''d-octahedron d (= ring d . [[-op star]] -1 [[-op not]])''
 
          Octaèdre de dimension d : obtenu à partir d'un octaèdre de
          dimension d-1 auquel on ajoute deux sommets universels,
@@ -4977,7 +4977,7 @@ GRAPHES
          sommets. L\'''octahedron'' classique est obtenu avec d=3, pour
          d=2 il s'agit d'un carré.
 
-....  ''tetrahedron (= ring 4 . -op not)''
+....  ''tetrahedron (= ring 4 . [[-op not]])''
 
          Tétraèdre : pyramide composée de 4 faces triangulaires. C'est
          aussi une ''clique'' à 4 sommets.
@@ -5074,7 +5074,8 @@ GRAPHES
          u-w. L'option [[``-directed``]] permet d'obtenir une
          2-orientation.
 
-....  ''random n p [variant v] (= ring n . -op not -op del-e p')''
+....  ''random n p [variant 0] (= ring n . [[-op not]] [[-op del-e]] 1-p)''
+....  ''random n p variant 1 (= ring n . [[-op not]] [[-op del-e]] p-1)''
 
          Graphe aléatoire à n sommets suivant l'un des standards d'Erdős
          et Rényi.
@@ -5086,7 +5087,7 @@ GRAPHES
            sera de densité ``p`` (``p'``=``p``−1) et la complexité en
            mémoire est de O(n²).
 
-....  ''netgraph (= sierpinski 2 3 -op not)''
+....  ''netgraph (= sierpinski 2 3 [[-op not]])''
 
          Graphe à 6 sommets composé d'un triangle avec un sommet pendant
          à chacun d'eux. C'est le complémentaire du graphe ''hajos''. On
@@ -5099,12 +5100,12 @@ GRAPHES
          partage le côté d'un ''triangle''. C'est le graphe ''gear n''
          sans le sommet central. Pour n=3, c'est le graphe ''hajos''.
 
-....  ''gem (= grid 4 . -op apex 1)''
+....  ''gem (= grid 4 . [[-op apex]] 1)''
 
          Graphe à 5 sommets composé d'un chemin et d'un sommet
          universel.
 
-....  ''egraph (= grid 3 . -op star -1)''
+....  ''egraph (= grid 3 . [[-op star]] -1)''
 
          Arbre à 6 sommets et 3 feuilles en forme de E.
 
@@ -5150,7 +5151,7 @@ GRAPHES
          zèbre étant une pièce hypothétique se déplaçant de 2 cases
          selon un axe et de 3 selon l'autre.
 
-....  ''king p q (= udg pq 1 -norm Lmax -xy mesh-x p)''
+....  ''king p q (= udg pq 1 [[-norm]] Lmax [[-xy mesh-x]] p)''
 
          Graphe des déplacements d'un roi dans un échiquier p×q. Il
          s'agit d'une grille p×q avec les diagonales.
@@ -5298,7 +5299,7 @@ GRAPHES
          ''netgraph'', un ''sunflower 3'' ou encore ``''cage'' 6 2 0
          .``.
 
-....  ''house (= grid 5 . -op not)''
+....  ''house (= grid 5 . [[-op not]])''
 
          Graphe planaire à 5 sommets en forme de maison. C'est le
          complémentaire d'un chemin à 5 sommets.
@@ -5325,7 +5326,7 @@ GRAPHES
 
          Graphe échelle à n barreaux, soit une grille à 2 × n sommets.
 
-....  ''diamond (= grid 2 . -op apex 2)''
+....  ''diamond (= grid 2 . [[-op apex]] 2)''
 
          Clique à quatre sommets moins une arête. C'est un graphe
          allumette, c'est-à-dire planaire et distance unitaire.
@@ -5374,14 +5375,14 @@ GRAPHES
          plongement de l'arbre. L'option [[``-directed``]] permet
          d'obtenir une 1-orientation.
 
-....  ''tw n k (= ktree n k -op del-e .5)''
+....  ''tw n k (= ktree n k [[-op del-e]] .5)''
 
          Graphe de largeur arborescente au plus k aléatoire à n sommets.
          Il s'agit d'un k-arbre partiel aléatoire dont la probabilité
          d'avoir une arête est 1/2. L'option [[``-directed``]] permet
          d'obtenir une k-orientation.
 
-....  ''pw n k (= kpath n k -op del-e .5)''
+....  ''pw n k (= kpath n k [[-op del-e]] .5)''
 
          Graphe de pathwidth au plus k, aléatoire et avec n sommets.
 
@@ -5477,7 +5478,7 @@ GRAPHES
          seulement si k≥2. En fait, ce n'est pas tout à fait le graphe
          de Yao (voir ''thetagone'').
 
-....  ''percolation a b p (= udg a·b 1 -norm L1 -op del-e 1-p -xy mesh-x a)''
+....  ''percolation a b p (= udg a·b 1 [[-norm]] L1 [[-op del-e]] 1-p [[-xy mesh-x]] a)''
 
          Grille de percolation à coordonnées entières (i,j) de [0,a[ ×
          [0,b[ où p représente la probabilité d'existence de chaque
@@ -5485,13 +5486,13 @@ GRAPHES
          del-e]] 1-p`` est qu'ici le graphe est géométrique, donc
          dessiné selon une grille avec ``dot``.
 
-....  ''hudg n r (= udg n r -norm hyper -xy hyper r)''
+....  ''hudg n r (= udg n r [[-norm]] hyper [[-xy hyper]] r)''
 
          Graphe géométrique aléatoire hyperbolique sur n points du
          disque unité. Deux sommets sont adjacents si leurs points sont
          à distance hyperbolique ≤ r. /!\[À FINIR]/!\
 
-....  ''point n (= ring n . -xy unif)''
+....  ''point n (= ring n . [[-xy unif]])''
 
          Graphe géométrique composé de n points du plan, sans aucune
          arête. Ce graphe permet de visualiser la distribution des
@@ -5502,12 +5503,12 @@ GRAPHES
               gengraph ''point'' 1000 -xy seed 3 -0.1 -visu
               gengraph ''point'' 1000 [[-xy disk]] -visu
 
-....  ''star-polygon n (= ring n 1 . -xy disk)''
+....  ''star-polygon n (= ring n 1 . [[-xy disk]])''
 
          Polygone « star-shaped » aléatoire à n côtés contenu dans le
          disque unité (voir [[``-xy ratio``]]).
 
-....  ''convex-polygon n (= ring n 1 . -xy convex)''
+....  ''convex-polygon n (= ring n 1 . [[-xy convex]])''
 
          Polygone convexe aléatoire à n côtés contenu dans le disque
          unité (voir [[``-xy ratio``]]). Voir aussi le graphe

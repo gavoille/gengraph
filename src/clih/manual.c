@@ -77,11 +77,31 @@ static int sprintDelimsStack(char * buf)
 static Clih_ParserBuf formatQuery(char const * text)
 {
   Clih_ParserBuf buf;
-  char const * wordEnd = strchr(text, ' ');
-  if (wordEnd == NULL) {
-    int pos = sprintf(buf.s, "\33[33m%s", text);
-    sprintDelimsStack(buf.s + pos);
+  if (text[0] == '-') {
+    char const * paramsEnd = strstr(text, " (= ");
+    if (paramsEnd == NULL) {
+      int pos = sprintf(buf.s, "\33[95m%s", text);
+      sprintDelimsStack(buf.s + pos);
+    } else {
+      int pos = sprintf(buf.s, "\33[95m%.*s", (int)(paramsEnd - text), text);
+      delimsStackPush("2;3");
+      pos += sprintDelimsStack(buf.s + pos);
+      pos += sprintf(buf.s + pos, "\33[2;3m (= \33[95m");
+      char const * equiv = paramsEnd + lit_strlen(" (= "),
+        * equivParamsEnd = strchr(equiv, ')');
+      if (equivParamsEnd == NULL) {
+        equivParamsEnd = equiv + strlen(equiv);
+      }
+      pos += sprintf(buf.s + pos, "%.*s", (int)(equivParamsEnd - equiv), equiv);
+      delimsStackPop();
+      pos += sprintDelimsStack(buf.s + pos);
+      sprintf(buf.s + pos, "%s", equivParamsEnd);
+    }
   } else {
+    char const * wordEnd = strchr(text, ' ');
+    if (wordEnd == NULL) {
+      wordEnd = text + strlen(text);
+    }
     int pos = sprintf(buf.s, "\33[33m%.*s", (int)(wordEnd - text), text);
     pos += sprintDelimsStack(buf.s + pos);
     char const * paramsEnd = strstr(wordEnd, " (= ");
