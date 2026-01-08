@@ -1,4 +1,5 @@
-#include "internal.h"
+#include "out.h"
+#include "format.h"
 #include "color.h"
 #include <gengraph/xy.h>
 #include <gengraph/util/misc.h>

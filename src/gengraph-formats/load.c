@@ -1,5 +1,5 @@
-#include "internal.h"
-#include <gengraph/graphs/common.h>
+#include "in.h"
+#include <gengraph/query.h>
 
 
 int load(query * Q)
@@ -37,5 +37,6 @@ int group_load(query * Q)
     newQ->directed = !newQ->G->sym;
     Q->param.Q[i] = newQ;
   }
+  free(GG.g);
   return 0;
 }

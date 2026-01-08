@@ -1,7 +1,7 @@
 #include "args.h"
 #include "util.h"
-#include <gengraph/conv.h>
 #include <gengraph/query.h>
+#include <gengraph/graph.h>
 #include <gengraph/selectors.h>
 
 

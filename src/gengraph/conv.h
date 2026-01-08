@@ -5,80 +5,10 @@
 #include "graph.h"
 
 
-// Drapeaux modifiant le comportement des fonctions de chargement de graphe
-enum {
-  GCONV_SINGLE_GRAPH = 1, // premier graphe seulement
-  GCONV_DONT_FREE = 2,    // ne pas libérer la liste à la fin
-};
-
-
-// Groupe de graphes avec identifiant (pour -test et load+)
-typedef struct {
-  int n;
-  struct {
-    int id;
-    graph * G;
-  } * g;
-} graph_group;
-
-// Soit un graphe seul, soit un groupe
-typedef union {
-  graph * G;
-  graph_group GG;
-} graph_or_group_t;
-
-
-// Types pour gdesc_t, conçus pour correspondre au format standard
-enum {
-  // fondamentaux
-  T_NODE,  // u : item est un sommet u
-  T_EDGE,  // -v : item est un sommet v connecté au précédent de la liste par une arête
-  T_ARC,   // ->v : item est un sommet v connecté au précédent de la liste par un arc
-
-  // sucres
-  T_OPENE, // -(v ... : item est le premier sommet v d'un groupe d'arêtes
-  T_OPENA, // ->(v ... : item est le premier sommet v d'un groupe d'arcs
-  T_UNIV,  // -* : item=-1 et le sommet précédent est universel u-(0 ... n-1) sauf u-u
-  T_UNOUT, // ->* : item=-1 et le sommet précédent est universel u->(0 ... n-1) sauf u->u
-  T_UNIN,  // *->u : item est un sommet universel (0 ... n-1)-> sauf u->u
-
-  // pour les groupes
-  T_ID,    // [i] : item est l'identifiant d'un nouveau graphe d'un groupe
-  T_NB,    // (en tête de description) item est le nombre de graphes du groupe
-};
-
-// Liste chaînée décrivant un graphe ou un groupe de graphes
-typedef struct gdesc_t gdesc_t;
-struct gdesc_t {
-  int type, item;
-  gdesc_t * next;
-};
-
-
-graph_group new_graph_group(int n);
-void free_graph_group(graph_group GG);
-
-inline gdesc_t * * GDesc_Insert(gdesc_t * * l, int v, int t)
-/*
-  Écrit (v,t) dans *l, en utilisant la valeur initiale de *l pour ->next.
-  Renvoie un pointeur sur le nouvel élément ->next.
-*/
-{
-  NALLOCO(gdesc_t, elem, { .item = v, .type = t, .next = *l });
-  *l = elem;
-  return &elem->next;
-}
-void GDesc_Free(gdesc_t * l);
-
 graph * Matrix2Graph(int n, bool M[n][n]);
 bool * Graph2Matrix(graph const * G);
 graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges);
 couple * Graph2Edges(graph* G);
-
-graph * List2Graph(gdesc_t * L, int flags);
-graph_or_group_t List2Group(gdesc_t * L, int flags);
-
-graph_group Graph2Group(graph * G);
 
 
 #endif

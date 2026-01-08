@@ -1,11 +1,10 @@
-#ifndef GENGRAPH_FORMATS_INTERNAL_H
-#define GENGRAPH_FORMATS_INTERNAL_H
+#ifndef GENGRAPH_FORMATS_OUT_H
+#define GENGRAPH_FORMATS_OUT_H
 
 // Fichier à ne pas inclure depuis l'extérieur de GenGraph Formats
 
 
-#include "format.h"
-#include <gengraph/conv.h>
+#include <gengraph/query.h>
 
 
 #define VSIZEK 5.5 // rapport entre taille max et min des sommets (-vsize)
@@ -33,11 +32,6 @@ typedef struct {
 } out_info;
 
 extern out_info OUT;
-
-
-gdesc_t * File2List(FILE * f, bool (* idFilter)(void * arg, int id), void * arg);
-graph_or_group_t Path2Group(cstring path, int flags);
-graph_or_group_t String2Group(cstring str, int flags);
 
 
 struct deg_info ComputeDegInfo(int n, int * d);

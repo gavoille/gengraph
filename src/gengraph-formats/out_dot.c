@@ -1,4 +1,5 @@
-#include "internal.h"
+#include "out.h"
+#include "format.h"
 #include "color.h"
 #include <gengraph/xy.h>
 
@@ -6,11 +7,13 @@
 #include <unistd.h>
 
 
+/*
+  Coefficient par lequel sont multipliées les coordonnées des points
+  dans le cas des graphes géométriques et le format DOT. Plus la
+  valeur est élevée, plus les sommets paraissent petits et les arêtes
+  fines et longues
+*/
 #define C32 32
-/* Coefficient par lequel sont multipliées les coordonnées des points
-   dans le cas des graphes géométriques et le format DOT. Plus la
-   valeur est élevée, plus les sommets paraissent petits et les arêtes
-   fines et longues */
 
 
 static double PosAspect(query const * Q)

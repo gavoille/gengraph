@@ -1,5 +1,218 @@
-#include "internal.h"
+#include "in.h"
 #include <gengraph/selectors.h>
+
+
+static graph_group Graph2Group(graph * G)
+/* Renvoie un groupe composé d'un seul graphe G d'id 0. */
+{
+  graph_group GG = { .n = 1 };
+  ALLOC(GG.g, 1);
+  GG.g[0].id = 0;
+  GG.g[0].G = G;
+  return GG;
+}
+
+
+// Types pour gdesc_t, conçus pour correspondre au format standard
+enum {
+  // fondamentaux
+  T_NODE,  // u : item est un sommet u
+  T_EDGE,  // -v : item est un sommet v connecté au précédent de la liste par une arête
+  T_ARC,   // ->v : item est un sommet v connecté au précédent de la liste par un arc
+
+  // sucres
+  T_OPENE, // -(v ... : item est le premier sommet v d'un groupe d'arêtes
+  T_OPENA, // ->(v ... : item est le premier sommet v d'un groupe d'arcs
+  T_UNIV,  // -* : item=-1 et le sommet précédent est universel u-(0 ... n-1) sauf u-u
+  T_UNOUT, // ->* : item=-1 et le sommet précédent est universel u->(0 ... n-1) sauf u->u
+  T_UNIN,  // *->u : item est un sommet universel (0 ... n-1)-> sauf u->u
+
+  // pour les groupes
+  T_ID,    // [i] : item est l'identifiant d'un nouveau graphe d'un groupe
+  T_NB,    // (en tête de description) item est le nombre de graphes du groupe
+};
+
+// Liste chaînée décrivant un graphe ou un groupe de graphes
+typedef struct gdesc_t gdesc_t;
+struct gdesc_t {
+  int type, item;
+  gdesc_t * next;
+};
+
+
+static gdesc_t * * GDesc_Insert(gdesc_t * * l, int v, int t)
+/*
+  Écrit (v,t) dans *l, en utilisant la valeur initiale de *l pour
+  ->next. Renvoie un pointeur sur le nouvel élément ->next.
+*/
+{
+  NALLOCO(gdesc_t, elem, { .item = v, .type = t, .next = *l });
+  *l = elem;
+  return &elem->next;
+}
+
+static void GDesc_Free(gdesc_t * l)
+{
+  while (l != NULL) {
+    gdesc_t * p = l;
+    l = l->next;
+    free(p);
+  }
+}
+
+
+static graph * List2Graph(gdesc_t * L, int flags)
+/*
+  Retourne le graphe G défini par L (qui ne doit pas contenir un groupe
+  de graphes mais bien un seul graphe).
+
+  Pour calculer les graphes (et leurs listes d'adjacence), on effectue
+  plusieurs passes sur L :
+  - une pour déterminer n ;
+  - une pour calculer les degrés des sommets ;
+  - une pour remplir G ;
+  - éventuellement une pour libérer la liste L.
+
+  Pour les drapeaux : voir les valeurs commençant par GCONV_.
+*/
+{
+  assert(L == NULL || L->type == T_NODE || L->type == T_UNIN);
+
+  // on détermine n à partir du plus haut numéro de sommet
+  int n = 0;
+  for (gdesc_t * p = L; p != NULL; p = p->next) {
+    int v = p->item;
+    if (v >= 0 && v >= n) {
+      n = v + 1;
+    }
+  }
+
+  NALLOC0(int, d, n);
+
+  // lit les degrés (sortants) des sommets, et les met dans le tableau d
+  int u;
+  bool notInGroup = true; // vrai ssi on n'est PAS dans un groupe
+  for (gdesc_t * p = L; p != NULL; p = p->next) {
+    int v = p->item;
+    switch (p->type) {
+      case T_NODE:  notInGroup = true; break;
+      case T_EDGE:  ++d[u]; if (u != v) ++d[v]; break; // u-v
+      case T_ARC:   ++d[u]; break;                     // u->v
+      case T_OPENE:                                    // u-(v
+        ++d[u]; if (u != v) ++d[v];
+        notInGroup = false;
+        break;
+      case T_OPENA: ++d[u]; notInGroup = false; break; // u->(v
+      case T_UNIV:                                     // u-*
+        d[u] += n - 2;
+        for (int w = 0; w < n; ++w) ++d[w];
+        break;
+      case T_UNOUT: d[u] += n - 1; break;              // u->*
+      case T_UNIN:                                     // *->u
+        notInGroup = true;
+        for (int w = 0; w < n; ++w) ++d[w];
+        --d[v];
+        break;
+      default: assert(false);
+    }
+    if (notInGroup && v >= 0) u = v;
+  }
+
+  graph * G = new_graph(n); // graphe renvoyé
+  for (int u = 0; u < n; ++u) {
+    ALLOC(G->L[u], d[u]);
+    G->d[u] = 0;
+  }
+
+  // remplit G
+  notInGroup = true; // vrai ssi on n'est PAS dans un groupe
+  for (gdesc_t * p = L; p != NULL; p = p->next) {
+    int v = p->item;
+    switch (p->type) {
+      case T_NODE:  notInGroup = true; break;
+      case T_EDGE:  if (u == v) AddArc(G, u, v); else AddEdge(G, u, v); break;
+      case T_ARC:   AddArc(G, u, v); G->sym = false; break;
+      case T_OPENE:
+        if (u == v) AddArc(G, u, v); else AddEdge(G, u, v);
+        notInGroup = false;
+        break;
+      case T_OPENA: AddArc(G, u, v); G->sym = false; notInGroup = false; break;
+      case T_UNIV:
+        for (int w = 0; w < n; ++w) if (w != u) AddEdge(G, u, w);
+        break;
+      case T_UNOUT:
+        for (int w = 0; w < n; ++w) if (w != u) AddArc(G, u, w);
+        G->sym = false;
+        break;
+      case T_UNIN:
+        notInGroup = true;
+        for (int w = 0; w < n; ++w) if (w != v) AddArc(G, w, v);
+        G->sym = false;
+        break;
+      default: assert(false);
+    }
+    if (notInGroup && v >= 0) u = v;
+  }
+
+  if ((flags & GCONV_DONT_FREE) != GCONV_DONT_FREE) GDesc_Free(L);
+
+  free(d);
+  return G;
+}
+
+graph_or_group_t List2Group(gdesc_t * L, int flags)
+/*
+  Construit et renvoie le groupe de graphes GG décrit par L,
+  ou bien seulement le premier graphe G décrit par L si flags
+  contient GCONV_SINGLE_GRAPH.
+
+  Pour les drapeaux : voir les valeurs commençant par GCONV_.
+*/
+{
+  if (L == NULL || L->type != T_NB) { // graphe seul
+    graph * G = List2Graph(L, flags);
+    return (flags & GCONV_SINGLE_GRAPH) == GCONV_SINGLE_GRAPH ?
+      (graph_or_group_t){ .G = G } : (graph_or_group_t){ .GG = Graph2Group(G) };
+  }
+
+  graph_group GG = { .n = L->item };
+  gdesc_t * elem = L->next;
+
+  if (GG.n <= 0) {
+    if ((flags & GCONV_SINGLE_GRAPH) == GCONV_SINGLE_GRAPH) FatalError(GGERR_NO_GRAPH_FOUND);
+    if ((flags & GCONV_DONT_FREE) != GCONV_DONT_FREE) GDesc_Free(L);
+    return (graph_or_group_t){ .GG = GG };
+  } else if (flags & GCONV_SINGLE_GRAPH) {
+    GG.n = 1;
+  }
+
+  ALLOC(GG.g, GG.n);
+
+  for (int i = 0; i < GG.n; ++i) { // pour chaque graphe
+    if (elem == NULL || elem->type != T_ID) FatalError(GGERR_INVALID_GRAPH_GROUP_FORMAT);
+    GG.g[i].id = elem->item;
+    gdesc_t * * dStart = &elem->next, * * dEnd; // début et fin de description du graphe i
+    do {
+      dEnd = &elem->next; // cherche la fin du graphe i
+      elem = elem->next;
+    } while (elem != NULL && elem->type != T_ID);
+    // ici le graphe i va de *dStart à *dEnd=elem non inclus
+    *dEnd = NULL; // tronque
+    GG.g[i].G = List2Graph(*dStart, flags | GCONV_DONT_FREE);
+    *dEnd = elem; // recolle
+  }
+
+  if ((flags & GCONV_DONT_FREE) != GCONV_DONT_FREE) GDesc_Free(L);
+
+  // extrait le premier graphe
+  if ((flags & GCONV_SINGLE_GRAPH) == GCONV_SINGLE_GRAPH) {
+    graph * G = GG.g[0].G;
+    free(GG.g);
+    return (graph_or_group_t){ .G = G };
+  }
+
+  return (graph_or_group_t){ .GG = GG };
+}
 
 
 gdesc_t * File2List(FILE * f, bool (* idFilter)(void * arg, int id), void * arg)

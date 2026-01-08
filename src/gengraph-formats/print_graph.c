@@ -1,4 +1,5 @@
-#include "internal.h"
+#include "format.h"
+#include <gengraph/graph.h>
 #include <gengraph/algos/algos.h>
 
 

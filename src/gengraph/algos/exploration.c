@@ -366,15 +366,13 @@ param_dfs *dfs(graph const* G, int nsources, int const sources[nsources], param_
   faire :
 
   param_dfs *p=dfs(G,0,NULL,NULL); // DFS dans G
-  NALLOC(int,order,G->n); // order[t]=u ssi dfs[u]=t
-  for(u=0;u<G->n;++u) order[p->d[u]]=u;
-  free(order);
-
+  int *order=DFSOrder(p,G->n);
   for(t=0;t<G->n;++t){
      u=order[t];
      ...; // traitement des sommets u dans l'ordre dfs
   }
   free_param_dfs(p);
+  free(order);
 */
 {
   if(G==NULL) return NULL;
@@ -697,7 +695,7 @@ param_bellman* BellmanFord2(graph const* G, int nsources, int const sources[nsou
   return p;
 }
 
-inline param_bellman* BellmanFord(graph const* G, int source, param_bellman *p);
+extern inline param_bellman* BellmanFord(graph const* G, int source, param_bellman *p);
 
 
 /*

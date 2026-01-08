@@ -1,5 +1,7 @@
-#include "internal.h"
+#include "out.h"
+#include "format.h"
 #include "color.h"
+#include <gengraph/graph.h>
 #include <gengraph/algos/algos.h>
 
 #include <ctype.h>

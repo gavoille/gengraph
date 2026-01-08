@@ -184,7 +184,8 @@ make test -j9 PROFILER="valgrind -q"
 source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MANUAL.txt ./gengraph
 ```
 
-The last argument (`./gengraph` above) is the command for which completion will be enabled.
+The last argument (`./gengraph` above) is the command for which
+completion will be enabled.
 
 ## How to work with a single source file?
 
