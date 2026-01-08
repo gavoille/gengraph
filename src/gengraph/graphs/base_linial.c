@@ -43,7 +43,7 @@ int linial(query* Q)
       for(u=1,k=0;u<t;u++,k++) if(rep[Q->i][u]!=rep[Q->j][k]) break;
       if(u==t) RET_a(1);
     }
-    if(Q->i<Q->j){ SWAP(Q->i,Q->j); return linial(Q); }
+    if(Q->i<Q->j){ swap(&Q->i,&Q->j); return linial(Q); }
     RET_a(0);
   }
   }

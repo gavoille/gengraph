@@ -61,7 +61,7 @@ int nca_bfs(int u, int v, param_bfs const *X)
   on les remontes tous les deux.
 */
 {
-  if(X->D[u]<X->D[v]) SWAP(u,v);
+  if(X->D[u]<X->D[v]) swap(&u,&v);
 
   // ici u est plus profond que v (ou à même profondeur)
   while(X->D[u]!=X->D[v]) u=X->P[u];

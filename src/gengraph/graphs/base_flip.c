@@ -128,7 +128,7 @@ int flip(query* Q)
 
     // calcule suffixe
     while(U[k]==V[k]) k--;
-    if(V[k]) SWAP(U,V); // échange U et V
+    if(V[k]) swap(&U,&V); // échange U et V
 
     // k=position du 0 dans V
     while((V[k]==U[k-1])&&(h>0)) h += 1-2*V[--k];

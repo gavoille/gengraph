@@ -15,13 +15,6 @@
 #include <time.h>
 
 
-#define SWAP(x, y)         \
-  do {                     \
-    typeof(x) _inv = (x);  \
-    (x) = (y), (y) = _inv; \
-  } while (false)
-
-
 /*
   Renvoie la valeur de T[index] si présente, sinon dfl.
   T doit être un tableau déclaré dans le bloc, pour que sa taille soit connue.

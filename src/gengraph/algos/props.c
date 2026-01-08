@@ -646,8 +646,8 @@ int Hyperbolicity(graph const* G)
           int d1=D[u][v]+D[x][y],
             d2=D[u][x]+D[v][y],
             d3=D[u][y]+D[v][x];
-          if(d1<d2) SWAP(d1,d2);
-          if(d1<d3) SWAP(d1,d3);
+          if(d1<d2) swap(&d1,&d2);
+          if(d1<d3) swap(&d1,&d3);
           if(d2<d3) d2=d3; // on se fiche de d3
           if(d1-d2>h) h=d1-d2;
         }

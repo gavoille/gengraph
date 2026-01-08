@@ -91,7 +91,7 @@ int planar(query* Q)
       for(u=0,b+=c;u<c;u++) // le reste de l'ancienne face extérieure
         if(C[(b+u*s)%c]>=0) T[a++]=C[(b+u*s)%c];
 
-      SWAP(C,T); // échange C et T
+      swap(&C,&T); // échange C et T
       c=a; // nouvelle taille de C
     }
 

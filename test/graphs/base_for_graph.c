@@ -46,6 +46,8 @@ int main(void)
     assert(!edge);
   }
 
+  ClearStacks();
+
 
   DeinitTest();
 }

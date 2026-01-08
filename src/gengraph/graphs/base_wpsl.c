@@ -3,65 +3,6 @@
 #include "../xy.h"
 
 
-/*
-  Pour le débuggage de wpsl(). Affiche tous les coins et les blocs et
-  vérifie la cohérence.
-*/
-#define wpsl_DEBUG                                                      \
-  do{                                                                   \
-    int e,u,v,i,j,c1,c2,s0,s1;                                          \
-    cstring s="/!\\ impossible /!\\";                                   \
-    printf("COINS: %d\n",zn);                                           \
-    for(u=e=0;u<zn;u++){                                                \
-      printf("%d. (%d,%d) ",u,Z[u].d[0],Z[u].d[1]);                     \
-      for(i=k=e=0;i<4;++i){                                             \
-        if(Z[u].B[i]) printf("%d ",(int)(Z[u].B[i]-T));                 \
-        else printf("N "),e++;                                          \
-      }                                                                 \
-      if(e==4) printf("%s\n",s);                                        \
-      printf("\n");                                                     \
-      for(v=u+1,e=1;v<zn;v++)                                           \
-        e=e&&((Z[u].d[0]!=Z[v].d[0])||(Z[u].d[1]!=Z[v].d[1]));          \
-      if(e==0) printf("%s\n",s);                                        \
-      for(i=j=0;i<4;++i){                                               \
-        if(Z[u].B[i]==NULL) continue;                                   \
-        j=1-j;e=0;                                                      \
-        if(i==0) s0=+1,s1=+1;                                           \
-        if(i==1) s0=-1,s1=+1;                                           \
-        if(i==2) s0=-1,s1=-1;                                           \
-        if(i==3) s0=+1,s1=-1;                                           \
-        if(s0*Z[u].B[i]->C[i]->d[0]>=s0*Z[u].d[0]) e=1;                 \
-        if(s1*Z[u].B[i]->C[i]->d[1]>=s1*Z[u].d[1]) e=2;                 \
-        if(!( ((s0*Z[u].B[i]->C[i^2]->d[0]>=s0*Z[u].d[0])&&             \
-               (Z[u].B[i]->C[i^2]->d[1]==Z[u].d[1]))||                  \
-              ((s1*Z[u].B[i]->C[i^2]->d[1]>=s1*Z[u].d[1])&&             \
-               (Z[u].B[i]->C[i^2]->d[0]==Z[u].d[0])) )) e=3;            \
-        if(s1*Z[u].B[i]->C[i^2]->d[1-j]<s1*Z[u].d[1-j]) e=4;            \
-        if(e) printf("i=%d, j=%d, e=%d: %s\n",i,j,e,s);                 \
-      }                                                                 \
-    }                                                                   \
-    printf("BLOCS: %d\n",tn);                                           \
-    for(u=0;u<tn;u++){                                                  \
-      printf("%d. sum=%lu ",u,T[u].sum);                                \
-      printf("left=");                                                  \
-      if(T[u].left) printf("%d ", (int)(T[u].left-T));                  \
-      else printf("N ");                                                \
-      printf("right=");                                                 \
-      if(T[u].right) printf("%d ",(int)(T[u].right-T));                 \
-      else printf("N ");                                                \
-      for(i=0,e=1,j=1;i<4;i++,j=1-j){                                   \
-        if(T[u].C[i]==NULL){ printf("N "),e=0;continue; }               \
-        printf("(%d,%d) ",T[u].C[i]->d[0],T[u].C[i]->d[1]);             \
-        c1=(i+1)&3, c2=(i+2)&3; if(i%3) SWAP(c1,c2);                    \
-        e=e&&(T[u].C[c1]->d[j]<T[u].C[c2]->d[j]);                       \
-        e=e&&(T[u].C[c1]->d[1-j]==T[u].C[c2]->d[1-j]);                  \
-      }                                                                 \
-      printf("\n");                                                     \
-      if(e==0) printf("%s\n",s);                                        \
-    }                                                                   \
-  }while(0)
-
-
 /* Structure "bloc" pour wpsl():
 
    Un bloc est défini par ses 4 coins, qui sont des points de la
@@ -129,6 +70,67 @@ typedef struct _wpsl_coin{
   int d[2];        // coordonnées du coin (=point de la grille)
   wpsl_bloc *B[4]; // blocs incidents (4 pointeurs)
 } wpsl_coin;
+
+
+/*
+  Pour le débuggage de wpsl(). Affiche tous les coins et les blocs et
+  vérifie la cohérence.
+*/
+#ifndef NDEBUG // pour éviter un avertissement
+static void wpsl_DEBUG(int zn, wpsl_coin const Z[zn], int tn, wpsl_bloc const T[tn])
+{
+  int e,u,v,i,j,k,c1,c2,s0,s1;
+  cstring s="/!\\ impossible /!\\";
+  printf("COINS: %d\n",zn);
+  for(u=e=0;u<zn;u++){
+    printf("%d. (%d,%d) ",u,Z[u].d[0],Z[u].d[1]);
+    for(i=k=e=0;i<4;++i){
+      if(Z[u].B[i]) printf("%d ",(int)(Z[u].B[i]-T));
+      else printf("N "),e++;
+    }
+    if(e==4) printf("%s\n",s);
+    printf("\n");
+    for(v=u+1,e=1;v<zn;v++)
+      e=e&&((Z[u].d[0]!=Z[v].d[0])||(Z[u].d[1]!=Z[v].d[1]));
+    if(e==0) printf("%s\n",s);
+    for(i=j=0;i<4;++i){
+      if(Z[u].B[i]==NULL) continue;
+      j=1-j;e=0;
+      if(i==0) s0=+1,s1=+1;
+      if(i==1) s0=-1,s1=+1;
+      if(i==2) s0=-1,s1=-1;
+      if(i==3) s0=+1,s1=-1;
+      if(s0*Z[u].B[i]->C[i]->d[0]>=s0*Z[u].d[0]) e=1;
+      if(s1*Z[u].B[i]->C[i]->d[1]>=s1*Z[u].d[1]) e=2;
+      if(!( ((s0*Z[u].B[i]->C[i^2]->d[0]>=s0*Z[u].d[0])&&
+              (Z[u].B[i]->C[i^2]->d[1]==Z[u].d[1]))||
+            ((s1*Z[u].B[i]->C[i^2]->d[1]>=s1*Z[u].d[1])&&
+              (Z[u].B[i]->C[i^2]->d[0]==Z[u].d[0])) )) e=3;
+      if(s1*Z[u].B[i]->C[i^2]->d[1-j]<s1*Z[u].d[1-j]) e=4;
+      if(e) printf("i=%d, j=%d, e=%d: %s\n",i,j,e,s);
+    }
+  }
+  printf("BLOCS: %d\n",tn);
+  for(u=0;u<tn;u++){
+    printf("%d. sum=%lu ",u,T[u].sum);
+    printf("left=");
+    if(T[u].left) printf("%d ", (int)(T[u].left-T));
+    else printf("N ");
+    printf("right=");
+    if(T[u].right) printf("%d ",(int)(T[u].right-T));
+    else printf("N ");
+    for(i=0,e=1,j=1;i<4;i++,j=1-j){
+      if(T[u].C[i]==NULL){ printf("N "),e=0;continue; }
+      printf("(%d,%d) ",T[u].C[i]->d[0],T[u].C[i]->d[1]);
+      c1=(i+1)&3, c2=(i+2)&3; if(i%3) swap(&c1,&c2);
+      e=e&&(T[u].C[c1]->d[j]<T[u].C[c2]->d[j]);
+      e=e&&(T[u].C[c1]->d[1-j]==T[u].C[c2]->d[1-j]);
+    }
+    printf("\n");
+    if(e==0) printf("%s\n",s);
+  }
+}
+#endif
 
 
 int wpsl(query* Q)
@@ -363,7 +365,7 @@ int wpsl(query* Q)
 
     for(;n--;){
 
-      DEBUG(PRINT(n);wpsl_DEBUG;PAUSE(););
+      DEBUG(PRINT(n);wpsl_DEBUG(zn,Z,tn,T);PAUSE(););
 
       // choisit un bloc B dans T
       if(unif) B=T+randomu_r(&Q->rng,tn); // tirage uniforme dans T
@@ -476,7 +478,7 @@ int wpsl(query* Q)
 
       for(i=j=0;i<4;++i){ // pour chaque bord i=0..3
         j=1-j; // j=1,0,1,0: dimension du bord i: X (=0) ou Y (=1)
-        c1=(i+1)&3, c2=(i+2)&3; if(i%3) SWAP(c1,c2);
+        c1=(i+1)&3, c2=(i+2)&3; if(i%3) swap(&c1,&c2);
         c3=(c1+2)&3, i1=b1=c1, i2=b2=c2, i3=c3, i0=(i2+2)&3;
 
         // avant c[i]
@@ -554,7 +556,7 @@ int wpsl(query* Q)
 
     } // fin du répéter n fois ...
 
-    DEBUG(printf("Fin:\n");wpsl_DEBUG;PAUSE(););
+    DEBUG(printf("Fin:\n");wpsl_DEBUG(zn,Z,tn,T);PAUSE(););
 
     ////////////////////////////////////////////////
     // ici les tableaux T et Z ont été construits //

@@ -16,7 +16,7 @@ void QueryRandomChangePos(query * Q, int i, int j, long * lastEdge, int nPerEdge
 */
 {
   int const n = Q->n;
-  if (!Q->directed && i > j) SWAP(i, j);
+  if (!Q->directed && i > j) swap(&i, &j);
   long const curEdge = Q->directed ? i * n + j :
       n * (n + 1) / 2 - (n - i) * (n - i + 1) / 2 - i + j;
   RandomChangePos(&Q->rng, Q->seed, (*lastEdge + 1) * nPerEdge, curEdge * nPerEdge);

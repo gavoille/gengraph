@@ -192,7 +192,7 @@ int bdrg(query* Q)
     DegreesZero(Q->G); // pour AddEdge
     for(p=0;p<c;){ // parcourt T et ajoute les arêtes simples
       u=T[p++]; v=T[p++]; if(u==v) continue; // pas de boucle
-      if(Q->G->d[u]>Q->G->d[v]) SWAP(u,v); // pour une recherche plus rapide
+      if(Q->G->d[u]>Q->G->d[v]) swap(&u,&v); // pour une recherche plus rapide
       if(GetIndexLinear(v,Q->G->L[u],Q->G->d[u])<0) // v dans Q->G->L[u] ?
         AddEdge(Q->G,u,v); // non: ajoute u-v et met à jour la taille des listes
     }
@@ -207,8 +207,8 @@ int bdrg(query* Q)
 // Échange dans list[] les mini-sommets u1 et u2 tout en mettant à
 // jour pos[].
 #define SWAP_MINI_SOMMET(u1,u2)        \
-  SWAP(list[pos[u1]],list[pos[u2]]);   \
-  SWAP(pos[u1],pos[u2]);
+  swap(&list[pos[u1]],&list[pos[u2]]);   \
+  swap(&pos[u1],&pos[u2]);
 
 // Vérifie si les l'arêtes entre les sommets vi et vj formeraient une
 // boucle ou une multi-arête. Si c'est le cas, on met t=1, sinon t=0.

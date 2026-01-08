@@ -135,7 +135,7 @@ int op_del_v(query * Q)
       }
       for (int i = 0; i < r; ++i){
         int j = randomu_r(&Q->rng, subQ->n - i); // un peu comme Permute()
-        SWAP(vAssoc[subQ->n - 1 - i], vAssoc[j]);
+        swap(&vAssoc[subQ->n - 1 - i], &vAssoc[j]);
       }
       Q->n = subQ->n - r;
     }

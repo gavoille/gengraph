@@ -571,7 +571,7 @@ int thetagone(query* Q)
       n'est pas symétrique.
     */
     if(Q->i>Q->j) RET_a(0); // pas d'arêtes i-j ni j-i
-    SWAP(Q->i,Q->j);
+    swap(&Q->i,&Q->j);
     return thetagone(Q);
   }
 
@@ -600,7 +600,7 @@ int udg(query* Q)
   case QUERY_ADJ:
     if (dist_ij(Q) <= Q->param.d[0]) RET_a(1);
     if (Q->i >= Q->j) RET_a(0);
-    SWAP(Q->i, Q->j);
+    swap(&Q->i, &Q->j);
     RET_a(dist_ij(Q) <= Q->param.d[0] ? 1 : 0);
   }
 

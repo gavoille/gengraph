@@ -126,7 +126,7 @@ int ringarytree(query* Q)
     }
     // si toujours 1er et dernier fils (voisins dans le cycle), on échange x et y
     if(!Q->directed && p==2 && Q->i<=h && Q->j==Q->n-t2){
-      SWAP(x,y);
+      swap(&x,&y);
     }else{
       int const b=(t==(Q->n-1)/r)? r:k; // fx,fy fils de niveau 1 ou > 1 ?
       if((fx+1)%b!=fy || (x==0 && Q->i>Q->j)) RET_a(0);

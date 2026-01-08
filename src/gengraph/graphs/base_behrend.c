@@ -74,7 +74,7 @@ int behrend(query* Q)
     if(si==sj) RET_a(0); // pas adjacent
     a=Q->i%p; // rang de i dans son stable
     b=Q->j%p; // rang de j dans son stable
-    if((si==0)&&(sj==k-1)){ SWAP(a,b); sj=1; } // NB: sj-si=1
+    if((si==0)&&(sj==k-1)){ swap(&a,&b); sj=1; } // NB: sj-si=1
     if(sj-si>1) RET_a(0); // pas adjacent
     // ici i-j ssi b=a+s mod p
     s=(b-a+p)%p;

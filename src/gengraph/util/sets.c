@@ -98,10 +98,10 @@ bool NextPermutation(int* P, int n, int const *C)
   for(j=c=i+1;c<b;c++) if(P[i]<P[c]) j=c;
 
   // étape 3: échange P[i] et P[j]
-  SWAP(P[i],P[j]);
+  swap(&P[i],&P[j]);
 
   // étape 4: renverse P[i+1]...P[b-1]
-  for(++i,--b;i<b;i++,b--) SWAP(P[i],P[b]);
+  for(++i,--b;i<b;i++,b--) swap(&P[i],&P[b]);
 
   return true;
 }

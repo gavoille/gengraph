@@ -54,7 +54,7 @@ int aqua(query* Q)
       k=min(C[y],rep[Q->i][x]+rep[Q->i][y]) - rep[Q->i][y];
       if((rep[Q->j][y]==rep[Q->i][y]+k)&&
          (rep[Q->j][x]==rep[Q->i][x]-k)) RET_a(1);
-      SWAP(x,y); // inverse x et y
+      swap(&x,&y); // inverse x et y
     }
     RET_a(0);
   }
