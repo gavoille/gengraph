@@ -834,7 +834,8 @@ HISTORIQUE
          - Les opérations qui prenaient un groupe en paramètre peuvent
            maintenant également fonctionner comme opérateurs binaires.
          - Nouvelles opérations : ``''-op filter-deg''``, ``''-op
-           filter-v''``, ``''-op permute''``, ``''-op sort''``.
+           filter-v''``, ``''-op permute''``, ``''-op sort''``, ``''-op
+           subdiv-random''``.
          - L'ancien ``-op permute`` est renommé en ``''-op
            permute-random''`` ((= ``''-op shuffle''``)).
          - ``''-op simplify''`` ne trie plus les arêtes (pour trier,
@@ -847,10 +848,7 @@ HISTORIQUE
          - Correction de bugs avec ``''-op union'' [[-fast]]``.
          - ``''-op accessible''`` et ``''-op cc+''`` ne stockent plus
            les graphes en mémoire.
-         - ``''-op subdiv''`` sans ``-fast`` ne stocke plus le graphe en
-           mémoire.
-         - ``''-op subdiv''`` traite maintenant correctement les graphes
-           orientés.
+         - Redéfinition d'``''-op subdiv''``.
          - Redéfinition d'``''-op loop''`` et suppression d'``-op
            noloop`` (utiliser ``''-op loop'' 0``).
 

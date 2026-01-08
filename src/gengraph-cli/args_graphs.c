@@ -1013,7 +1013,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("transpose"), op_transpose, (.nbQueries = 1, .directed = true));
     GRAPH_CONFIG(("simplify"), op_simplify, (.nbQueries = 1));
     GRAPH_CONFIG(("sort"), op_sort, (.nbQueries = 1));
-    GRAPH_CONFIG(("subdiv"), op_subdiv, (I_USER("n"), .nbQueries = 1, .variant = -1));
+    GRAPH_CONFIG(("subdiv-random"), op_subdiv, (I_USER("k", "z"), .nbQueries = 1));
     GRAPH_CONFIG(("prune"), op_prune, (I_USER("d"), .nbQueries = 1));
     GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2));
     GRAPH_CONFIG(("star"), op_star, (I_USER("n"), .nbQueries = 1));
@@ -1035,6 +1035,7 @@ query * ParseOperationArgs(void)
   
     // Opérations composées
     GRAPH_CONFIG(("identity"), op_del_v, (D_CONST(0.), .nbQueries = 1));
+    GRAPH_CONFIG(("subdiv"), op_subdiv, (I_CONST1(0), I_USER("k"), .nbQueries = 1));
     GRAPH_CONFIG(("union-d"), op_union_s, (I_CONST1(0), .special = PARAMS_GROUP));
     
     // Opérations générant un groupe

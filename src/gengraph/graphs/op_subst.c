@@ -355,11 +355,7 @@ static int * GetSubdivDistribution(pcg32_random_t * rng, long m, int k, int z)
   voulues, z le nombre minimum de subdivisions de chaque arête.
 */
 {
-  if (z < 0) { // subdivisions uniformes
-    NALLOCZ(int, R, m, k);
-    return R;
-
-  } else if (z * m >= k) { // k au minimum
+  if (z * m >= k) { // k au minimum
     NALLOCZ(int, R, m, z);
     return R;
   }
@@ -391,7 +387,7 @@ static int * GetSubdivDistribution(pcg32_random_t * rng, long m, int k, int z)
       ++j;
     }
   }
-  R[j] = i - e; // pour le dernier bloc (comme s'il y avait eu un 1)
+  R[j] = i - e + z; // pour le dernier bloc (comme s'il y avait eu un 1)
   return R;
 }
 
@@ -410,17 +406,17 @@ int op_subdiv(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (Q->variant < 0 || 2 < Q->variant) {
-      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
-    }
     if (opaux(Q) != 0) return 1;
+    int z = Q->param.i[1];
+    if (z < 0) {
+      RET_error(GGERR_INVALID_PARAMETER);
+    }
     subQ->genMode = GENMODE_FAST; // sans cela, les boucles peuvent causer un plantage
     long m = CountQueryEdges(subQ),
       k = Q->param.i[0] < 0 ? -Q->param.i[0] * m : Q->param.i[0];
-    int z = Q->variant - 1;
     int * distrib = GetSubdivDistribution(&Q->rng, m, k, z);
     INIT_OPTIM(.e = -1, .u = subQ->n, .distrib = distrib);
-    RET_n(subQ->n + (Q->variant == 0 ? m * k : max(k, z * m)));
+    RET_n(subQ->n + max(k, z * m));
   }
 
   case QUERY_REINIT: {

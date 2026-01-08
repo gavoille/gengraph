@@ -1217,8 +1217,8 @@ OPTIONS
             graphe peut avoir moins de sommets que le premier mais ne
             doit pas en avoir plus.
 
-            Ex1 : gengraph ''cycle'' 6 ''load-str'' '3->1->2->4->3' **-op permute** [[-label]] 2 [[-visu]]
-            Ex2 : gengraph ''triangle'' ''clique'' 4 ''-op union-s'' 2 0 . ''load-str'' 0-2 **-op permute** -label 2 -visu
+            Ex1 : gengraph ''cycle'' 6 ''load-str'' '3->1->2->4->3' ''-op permute'' [[-label]] 2 [[-visu]]
+            Ex2 : gengraph ''triangle'' ''clique'' 4 ''-op union-s'' 2 0 . ''load-str'' 0-2 ''-op permute'' -label 2 -visu
 
 ....     ``''-op permute-random''`` ((= ``''random-permutation'' n ''-op permute''``))
 ....     ``''-op shuffle''`` ((= ``''random-permutation'' n ''-op permute''``))
@@ -1276,7 +1276,7 @@ OPTIONS
             H, en fusionnant i et j avec respectivement les sommets
             ``u`` et ``v`` de H.
 
-            Ex : gengraph ''star'' 5 ''cycle'' 4 **-op subst-e 0 2** [[-visu]]
+            Ex : gengraph ''star'' 5 ''cycle'' 4 ''-op subst-e'' 0 2 [[-visu]]
 
             Cet exemple génère une étoile dont les 5 branches sont des
             cycles de 4 sommets.
@@ -1293,6 +1293,8 @@ OPTIONS
             où ``e`` est le numéro de l'arête substituée et ``i`` est le
             nom d'origine du sommet.
 
+            Cette opération charge le graphe G en mémoire.
+
 ....     ``''-op subst-v'' v``
 
             Remplace tous les sommets u d'un graphe G par un graphe H,
@@ -1302,28 +1304,26 @@ OPTIONS
             nom dans G, et les sommets du graphe H ont le format ``u:i``
             où ``u`` est leur nom dans G et ``i`` est leur nom dans H.
 
-....     ``''-op subdiv'' k [variant v]``
+....     ``''-op subdiv'' z`` ((= ``''-op subdiv-random'' 0 z``))
 
             Subdivise uniformément le graphe de sorte que chaque arête
-            possède ``k`` nouveaux sommets. Les variantes suivantes sont
-            possibles, avec m le nombre d'arêtes du graphe initial :
+            possède ``k`` nouveaux sommets.
 
-            - ``v``=0 (valeur par défaut) : subdivision uniforme, chaque
-              arête étant remplacée par un chemin comprenant ``k``
-              sommets internes ;
-            - ``v``=1 : subdivision comprenant un total de ``k``
-              nouveaux sommets répartis aléatoirement uniformément sur
-              les m arêtes du graphe ;
-            - ``v``=2 : comme ``v``=1 sauf que chaque arête est
-              subdivisée au moins une fois (il faut donc avoir ``k``≥m).
+            Ex : gengraph ''clique'' 4 ''-op subdiv'' 30 [[-visu]]
 
-            Si ``k``<0, alors c'est équivalent à mettre −``k``·m
-            comme paramètre.
+            Cette opération est généralisée par ``''-op
+            subdiv-random''`` mais également par ``''-op subst-e''``.
 
-            Ex : gengraph ''clique'' 4 **-op subdiv 30** [[-visu]]
-                 gengraph ''binary'' 4 **-op subdiv -2 variant 2** -visu
+....     ``''-op subdiv-random'' k z``
 
-            ``''-op subst-e''`` est une généralisation de la variante 0.
+            Subdivise aléatoirement le graphe en rajoutant ``k`` sommets
+            au milieu des arêtes et au moins ``z`` par arête. Si
+            ``k``<0, alors c'est équivalent à mettre −``k``·m comme
+            paramètre, où m est le nombre d'arêtes du graphe absorbé.
+            ``z`` prime sur ``k`` en cas de conflit (c'est-à-dire si
+            ``z``·m<``k``).
+
+            Ex : gengraph ''binary'' 4 ''-op subdiv-random'' -2 1 [[-visu]]
 
             Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
             partir de 0 après un signe « + ».
@@ -1336,7 +1336,7 @@ OPTIONS
             Supprime récursivement tous les sommets de degré ≤ ``d``,
             de sorte qu'il n'en reste aucun après la suppression.
 
-            Ex : gengraph ''mesh'' 10 10 ''-op del-v'' .3 **-op prune 1** -visu
+            Ex : gengraph ''mesh'' 10 10 ''-op del-v'' .3 ''-op prune'' 1 -visu
 
             Cette opération charge les graphes en mémoire.
 
@@ -1417,7 +1417,7 @@ OPTIONS
 
             Le « s » dans le nom signifie « selected ».
 
-            Ex : gengraph ''cycle'' 10 ''path'' 6 **-op union-s 0 0 5 5 .** [[-fast]] [[-label]] -1 [[-visu]]
+            Ex : gengraph ''cycle'' 10 ''path'' 6 ''-op union-s'' 0 0 5 5 . [[-fast]] [[-label]] -1 [[-visu]]
 
 ....     ``''-op union-de''``
 
