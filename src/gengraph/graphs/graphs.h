@@ -120,7 +120,7 @@ adjacency_t
 
 // Opérations
 adjacency_t
-  op_not, op_loop, op_noloop, op_simplify, op_sort,
+  op_not, op_loop, op_simplify, op_sort,
   op_prune, op_redirect, op_iso,
   op_del_e, op_del_v, op_filter_v, op_filter_deg, op_permute,
   op_half, op_transpose,

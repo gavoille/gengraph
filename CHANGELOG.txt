@@ -724,7 +724,7 @@ HISTORIQUE
          - L'option ``-seed`` devient [[``-main-seed``]]. Ajout des
            options [[``-seed``]], [[``-print-seeds``]] et
            [[``-seed-bits``]].
-         - Nouvelles opérations : ``''-op loop''``, ``''-op noloop''``,
+         - Nouvelles opérations : ``''-op loop''``, ``-op noloop``,
            ``''-op permute''``, ``''-op redirect''``, ``''-op
            blow-up''``, ``''-op union-s''``.
          - Suppression des options ``-not``, ``-loop``, ``-dele``,
@@ -734,8 +734,8 @@ HISTORIQUE
            d'un facteur O(log n), et que le nouveau ``''-op redirect''``
            cause le chargement du graphe en mémoire.
          - Les boucles sont désormais conservées par défaut même pour
-           les graphes non orientés. Utiliser ``''-op noloop''`` pour
-           les supprimer.
+           les graphes non orientés. Utiliser ``-op noloop`` pour les
+           supprimer.
          - Suppression de ``-genc`` et ``loadc``, qui désormais
            n'apportent plus rien par rapport au mode [[``-fast``]].
          - L'option ``-gen`` est renommée en [[``-store``]].
@@ -851,6 +851,8 @@ HISTORIQUE
            mémoire.
          - ``''-op subdiv''`` traite maintenant correctement les graphes
            orientés.
+         - Redéfinition d'``''-op loop''`` et suppression d'``-op
+           noloop`` (utiliser ``''-op loop'' 0``).
 
          Algorithmes :
          - [[``-check bfs``]], [[``-check dfs``]] et [[``-check

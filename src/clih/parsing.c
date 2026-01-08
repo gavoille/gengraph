@@ -210,7 +210,7 @@ bool getOptionCase(OptionCasesState * state)
         ++inPos;
       }
       if (depth == 0) {
-        if (islower(inText[inPos + 1]) && (strchr(" _\n", inText[inPos + 2]) != NULL || inText[inPos + 2] == '\0')) {
+        if (islower(inText[inPos + 1]) && (strchr(" _|\n", inText[inPos + 2]) != NULL || inText[inPos + 2] == '\0')) {
           if (state->canonical) {
             break; // Stoppe sur lettre seule ou lettre avec indice
           } else {

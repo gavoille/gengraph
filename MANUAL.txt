@@ -468,7 +468,7 @@ OPTIONS
          cas i=j, ouvrant la porte à de nombreuses boucles inattendues
          si elles n'étaient pas désactivées par défaut.
 
-         Avec le mode [[``-fast``]], ``''-op noloop''`` permet de se
+         Avec le mode [[``-fast``]], ``''-op loop'' 0`` permet de se
          débarrasser des boucles.
 
 ....  ``-fast``
@@ -1142,14 +1142,12 @@ OPTIONS
 
             Calcule le complémentaire.
 
-....     ``''-op loop''``
+....     ``''-op loop'' k|+d|-d``
 
-            Ajoute une boucle sur tous les sommets qui n'en avaient pas
-            encore. Active [[``-loop``]].
-
-....     ``''-op noloop''``
-
-            Supprime les boucles.
+            Laisse exactement ``k`` boucles à chaque sommet, ou ajoute
+            ``d`` boucles à chaque sommet (avec ``+``), ou supprime
+            ``d`` boucles de chaque sommet (avec ``-``). Active
+            [[``-loop``]].
 
 ....     ``''-op half''``
 
@@ -1171,7 +1169,7 @@ OPTIONS
             Simplifie le graphe : remplace chaque multi-arête (groupe
             d'arêtes reliant le même couple de sommets) par une simple
             arête. Cependant, les boucles sont conservées ; utiliser
-            ``''-op noloop''`` pour s'en débarrasser.
+            ``''-op loop'' 0`` pour s'en débarrasser.
 
             Le procédé consiste à éliminer les voisins vus précédemment
             dans la liste d'adjacence.

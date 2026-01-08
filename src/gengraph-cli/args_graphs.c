@@ -223,7 +223,10 @@ static void ReadVariant(query * Q, int minV, int maxV)
   faite sur la valeur lue.
 */
 {
-  if (Q->variant < 0 && HasThisNextArg("variant")) {
+  if (Q->variant >= 0) {
+    return;
+  }
+  if (HasThisNextArg("variant")) {
     NextArg("v", "%d", &Q->variant);
     if (minV < maxV && (Q->variant < minV || maxV < Q->variant)) {
       FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
@@ -977,8 +980,11 @@ query * ParseOperationArgs(void)
 
     // Opérations de base
     GRAPH_CONFIG(("not"), op_not, (.nbQueries = 1));
-    GRAPH_CONFIG(("loop"), op_loop, (.nbQueries = 1, .loop = 1));
-    GRAPH_CONFIG(("noloop"), op_noloop, (.nbQueries = 1));
+    GRAPH_CONFIG(("loop"), op_loop, (I_USER("k|+d|-d"), .nbQueries = 1, .loop = 1), {
+        if (ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || Q->param.i[0] < 0) {
+          Q->variant = 1;
+        }
+      });
     GRAPH_CONFIG(("del-e"), op_del_e, (D_CONST(0.), .nbQueries = 1), {
         NextArg("p", "%lf", &Q->param.d[0]);
         CheckProba(fabs(Q->param.d[0]));

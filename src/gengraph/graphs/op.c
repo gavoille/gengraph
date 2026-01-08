@@ -13,57 +13,51 @@ int op_not(query * Q)
 }
 
 
-int op_loop(query * Q)
+static void AddLoopsToList(query * Q, int k, int i)
 {
-  switch (Q->code) {
-  case QUERY_ADJ:
-    opaux_unary_samev(Q);
-    RET_a(Q->i == Q->j ? max(1, Q->a) : Q->a);
-
-  case QUERY_LIST: {
-    query * subQ = Q->param.Q[0];
-    QueryList(subQ, Q->i);
-    Q->L = subQ->L;
-    Q->d = subQ->d;
-    for (int a = 0; a < Q->d; ++a) {
-      if (Q->L[a] == Q->i) {
-        return 0; // boucle trouvée, pas besoin d'en rajouter une
-      }
-    }
-    REALLOC(Q->L, Q->d + 1);
-    Q->L[Q->d] = Q->i;
+  REALLOC(Q->L, Q->d + k);
+  for (int j = 0; j < k; ++j) {
+    Q->L[Q->d] = i;
     ++Q->d;
-    return 0;
   }
-  }
-
-  return opaux_unary_samev(Q);
 }
 
-int op_noloop(query * Q)
+int op_loop(query * Q)
 {
+  int k = Q->param.i[0];
+
   switch (Q->code) {
   case QUERY_ADJ:
-    if (Q->i == Q->j) {
-      RET_a(0);
-    }
     opaux_unary_samev(Q);
-    return 0;
+    RET_a(Q->i != Q->j ? Q->a : Q->variant == 0 ? k : max(0, Q->a + k));
 
   case QUERY_LIST: {
     query * subQ = Q->param.Q[0];
     QueryList(subQ, Q->i);
     Q->L = subQ->L;
     Q->d = subQ->d;
-    int a = 0;
-    for (int subA = 0; subA < Q->d; ++subA) {
-      if (Q->L[subA] != Q->i) {
-        Q->L[a] = Q->L[subA];
-        ++a;
-      }
+    if (Q->variant == 1 && k >= 0) {
+      AddLoopsToList(Q, k, Q->i);
+      return 0;
     }
-    Q->d = a;
-    REALLOC(Q->L, Q->d);
+    k = abs(k);
+    int newA = 0;
+    for (int a = 0; a < Q->d; ++a) {
+      if (Q->L[a] == Q->i) {
+        --k;
+        if ((k < 0) == (Q->variant == 0)) {
+          continue;
+        }
+      }
+      Q->L[newA] = Q->L[a];
+      ++newA;
+    }
+    if (Q->variant == 0 && k > 0) {
+      AddLoopsToList(Q, k, Q->i);
+    } else {
+      Q->d = newA;
+      REALLOC(Q->L, newA);
+    }
     return 0;
   }
   }
