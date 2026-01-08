@@ -8,7 +8,7 @@ int op_cartesian_prod(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     RET_n(subQ1->n * subQ2->n);
 
   case QUERY_ADJ: {
@@ -70,7 +70,7 @@ int op_tensor_prod(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     RET_n(subQ1->n * subQ2->n);
 
   case QUERY_ADJ: {

@@ -182,5 +182,5 @@ bool qtest_ps1(query * Q, void * data)
 bool qtest_tw2(query * Q, void * data)
 {
   MakeQueryStored(Q);
-  return Treewidth(Q->G, 0) <= 2;
+  return Treewidth(Q->G, false) <= 2;
 }

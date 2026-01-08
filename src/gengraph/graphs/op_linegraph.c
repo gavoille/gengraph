@@ -29,7 +29,7 @@ int op_linegraph(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     Q->n = 0;
     DynArr(couple) lineNodes = {};
     NALLOC0(DynArr(int), incident, subQ->n);

@@ -35,7 +35,7 @@ int op_subst_e(query * Q)
     if (v1 == v2) RET_error(GGERR_INVALID_PARAMETER);
     else if (v1 < 0) FatalError(GGERR_NEGATIVE_ID, v1);
     else if (v2 < 0) FatalError(GGERR_NEGATIVE_ID, v2);
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     if (v1 >= Qsubst->n || v2 >= Qsubst->n) {
       FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
@@ -246,7 +246,7 @@ int op_subst_v(query * Q)
   switch (Q->code) {
   case QUERY_INIT:
     if (v < 0) FatalError(GGERR_NEGATIVE_ID, v);
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     if (v >= Qsubst->n) {
       FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     }
@@ -317,7 +317,7 @@ int op_blowup(query * Q)
   switch (Q->code) {
   case QUERY_INIT:
     if (r < 0) RET_error(GGERR_INVALID_PARAMETER);
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     RET_n(subQ->n * r);
 
   case QUERY_ADJ:
@@ -406,7 +406,7 @@ int op_subdiv(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     int z = Q->param.i[1];
     if (z < 0) {
       RET_error(GGERR_INVALID_PARAMETER);

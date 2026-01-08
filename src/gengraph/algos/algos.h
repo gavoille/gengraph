@@ -51,8 +51,6 @@ graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
 int * GreedyColor(graph* G, int* R);
 graph * GraphOfColor(graph const* G, int* col, int k);
 
-graph * RedirectEdges(pcg32_random_t * rng, graph const * G, double p);
-
 // ops_linegraph.c
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
 
@@ -77,7 +75,7 @@ long CountEdges(graph* G);
 long CountQueryEdges(query * Q);
 int ExtremeDegree(graph const* G, bool wantsMax);
 
-int Treewidth(graph* H, int code);
+int Treewidth(graph* H, bool exact);
 int *Prune(graph const* G, int *z, int code);
 
 void kColorSat(graph* G, int k);

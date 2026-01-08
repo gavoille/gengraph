@@ -169,7 +169,7 @@ static int qprop_hyper(query * Q)
 static int qprop_tw(query * Q)
 {
   MakeQueryStored(Q);
-  return Treewidth(Q->G, 1);
+  return Treewidth(Q->G, true);
 }
 
 

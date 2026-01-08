@@ -291,7 +291,7 @@ int *SortInt(int const T[], int* R, int n, int a, int* m, int* F, int code)
     3m+2n.
 
     Ex : T = [12 11 12 13 12 15 16 13]  avec n=8, a=10, m=7
-         R = [ 1  0  1  2  1  3  5  2] et m=5
+         R = [ 1  0  1  2  1  3  4  2] et m=5
 
   - code=SORT_INDEXi : renvoie dans R[0..n[ un tableau d'indices où
     R[i]=e est l'élément de T en position i dans la version triée par
@@ -343,9 +343,9 @@ int *SortInt(int const T[], int* R, int n, int a, int* m, int* F, int code)
     return R;
   }
 
-  /* calcule F[i]=nombre de valeurs de T qui sont < i+a.
+  /* calcule F2[i]=nombre de valeurs de T qui sont < i+a.
      Ex : T = [2 1 2 3 2 8 5]  avec n=7, m=9, a=0
-          F = [0 0 1 4 5 5 6 6 6]
+         F2 = [0 0 1 4 5 5 6 6 6]
   */
   for(i=r=0;i<k;++i){ t=F2[i]; F2[i]=r; r += t; } // coût : m
 
@@ -360,7 +360,7 @@ int *SortInt(int const T[], int* R, int n, int a, int* m, int* F, int code)
   }
 
   // pour SORT_INC_RANK ou SORT_DEC_RANK
-  // calcule dans F[i] le rang dans [0,d[ du nb de valeurs < i+a
+  // calcule dans F2[i] le rang dans [0,d[ du nb de valeurs < i+a
 
   for(t=r=-1,i=0;i<k;++i){ // coût : m
     if(F2[i]!=t) { t=F2[i]; ++r; }

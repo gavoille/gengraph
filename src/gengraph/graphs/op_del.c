@@ -114,7 +114,7 @@ int op_del_e(query * Q)
 int op_del_v(query * Q)
 {
   if (Q->code == QUERY_INIT) {
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     query * subQ = Q->param.Q[0];
     double p = Q->param.d[0];
     NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
@@ -150,7 +150,7 @@ int op_del_v(query * Q)
 int op_filter_v(query * Q)
 {
   if (Q->code == QUERY_INIT) {
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     int subN = Q->param.Q[0]->n;
     NALLOC(int, vAssoc, subN); // numéro du sommet associé dans le graphe absorbé
     int i, j = 0;
@@ -172,7 +172,7 @@ int op_filter_v(query * Q)
 int op_filter_deg(query * Q)
 {
   if (Q->code == QUERY_INIT) {
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     query * subQ = Q->param.Q[0];
     NALLOC0(int, d, subQ->n);
     NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
@@ -241,4 +241,45 @@ int op_permute(query * Q)
   }
 
   return opaux_vassoc(Q);
+}
+
+
+int op_redirect(query * Q)
+{
+  struct optim {
+    query_edge_data qe_data; // pour parcourir subQ
+  };
+
+  query * subQ = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_REINIT: {
+    struct optim * optim = Q->data;
+    QueryReinit(subQ, &optim->qe_data);
+    pcg32_srandom_r(&Q->rng, 0, Q->seed);
+    return 0;
+  }
+
+  case QUERY_ADJ:
+    return graphaux_storefast(Q);
+
+  case QUERY_EDGE: {
+    struct optim * optim = Q->data;
+    QueryEdge(subQ, &optim->qe_data);
+    Q->i = subQ->i;
+    Q->j = subQ->j;
+    if (Q->i >= 0 && RAND01_r(&Q->rng) < Q->param.d[0]) {
+      Q->j = randomu_r(&Q->rng, Q->n);
+    }
+    return 0;
+  }
+
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    QueryReinit(subQ, &optim->qe_data);
+    break;
+  }
+  }
+
+  return opaux_unary_samev(Q);
 }

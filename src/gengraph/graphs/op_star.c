@@ -16,7 +16,7 @@ int op_star(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     if (n <= 0) {
       Q->n = subQ->n * (-n + 1);
     } else {
@@ -122,7 +122,7 @@ int op_apex(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     RET_n(subQ->n + abs(n));
 
   case QUERY_ADJ:

@@ -323,13 +323,13 @@ void Check(query* Q)
   case CHECK_TWDEG:{
     int k;
     int *T=Prune(Q->G,&k,0);
-    printf("treewidth <= %d\n",Treewidth(Q->G,0));
+    printf("treewidth <= %d\n",Treewidth(Q->G,false));
     printf("treewidth >= %d\n",k);
     free(T);
   }break;
 
   case CHECK_TW:{
-    int k=Treewidth(Q->G,1);
+    int k=Treewidth(Q->G,true);
     printf("#tests: %d\ntreewidth: %d\n",Q->G->int1,k);
   }break;
 

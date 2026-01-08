@@ -21,22 +21,6 @@ int op_prune(query * Q)
 }
 
 
-int op_redirect(query * Q)
-{
-  if (Q->code == QUERY_INIT) {
-    opaux_stored_init(Q);
-
-    query * subQ = Q->param.Q[0];
-    double p = Q->param.d[0];
-    Q->G = RedirectEdges(&Q->rng, subQ->G, p);
-
-    free_graph(subQ->G), subQ->G = NULL;
-  }
-
-  return stored(Q);
-}
-
-
 int op_iso(query * Q)
 {
   struct optim {

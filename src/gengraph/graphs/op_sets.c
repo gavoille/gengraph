@@ -6,7 +6,7 @@ int op_union(query * Q)
 {
   switch (Q->code) {
   case QUERY_INIT: {
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     Q->n = 0;
     query * firstFullQ = NULL; // première sous-requête ayant le plus de sommets
     for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
@@ -131,7 +131,7 @@ int op_union_s(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
 
     if ((nQ != 0 && Q->param.i[0] % nQ != 0) ||
         (nQ == 0 && Q->param.i[0] > 0)) { // nombre de sommets à fusionner pas cohérent
@@ -318,7 +318,7 @@ int op_diff(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     if (Q->param.QLen < 1) {
       char opName[strlen(Q->gType) + strlen(Q->gName) + 1];
       sprintf(opName, "%s%s", Q->gType, Q->gName);
@@ -384,7 +384,7 @@ int op_inter(query * Q)
 {
   switch (Q->code) {
   case QUERY_INIT: {
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     if (Q->param.QLen < 1) {
       char opName[strlen(Q->gType) + strlen(Q->gName) + 1];
       sprintf(opName, "%s%s", Q->gType, Q->gName);

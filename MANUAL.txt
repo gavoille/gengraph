@@ -1234,7 +1234,8 @@ OPTIONS
             aléatoirement parmi les sommets. Cette opération peut créer
             et supprimer des boucles et des arêtes parallèles.
 
-            Cette opération charge les graphes en mémoire.
+            Cette opération passe en état stockée à partir du moment où
+            on tente de lire son résultat autrement qu'arête par arête.
 
 ....     ``''-op star'' n``
 

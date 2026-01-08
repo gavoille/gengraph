@@ -76,7 +76,7 @@ int main(int argc, char * argv[])
 
     // on fait intervenir -store pour garantir d'utiliser QUERY_EDGE si disponible
     char const * moreArgsFast[] = { "-fast", "-store", "-op", "sort",
-      "-op", "noloop", dirStr, "-fast", "-output", outputFilenameFast.s };
+      "-op", "loop", "0", dirStr, "-fast", "-output", outputFilenameFast.s };
     hm_memcpy(argv + 3 + nbArgs, moreArgsFast, array_len(moreArgsFast));
     ARGS.argc = 3 + nbArgs + array_len(moreArgsFast);
     ARGS.argv = argv;

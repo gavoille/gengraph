@@ -807,6 +807,12 @@ HISTORIQUE
          devenir plus classiques, plus simples et plus flexibles. Elles
          sont désormais prêtes à résister à l'épreuve du temps.
 
+         Autres nouveautés en lumière : la prise en charge des
+         multigraphes sans [[``-fast``]], la possibilité de faire du
+         comptage de références avec ``[[-init]] [[-dup]]``, et une
+         meilleure prise en charge des graphes valués avec
+         [[``-weights``]].
+
          Graphes :
          - Nouveaux graphes : ``''for-graph''``,
            ``''random-permutation''``.
@@ -838,6 +844,7 @@ HISTORIQUE
            subdiv-random''``.
          - L'ancien ``-op permute`` est renommé en ``''-op
            permute-random''`` ((= ``''-op shuffle''``)).
+         - Redéfinition d'``''-op subdiv''``.
          - ``''-op simplify''`` ne trie plus les arêtes (pour trier,
            utiliser ``''-op sort''``).
          - L'opération ``''-op iligra''`` est désormais correcte pour
@@ -848,7 +855,6 @@ HISTORIQUE
          - Correction de bugs avec ``''-op union'' [[-fast]]``.
          - ``''-op accessible''`` et ``''-op cc+''`` ne stockent plus
            les graphes en mémoire.
-         - Redéfinition d'``''-op subdiv''``.
          - Redéfinition d'``''-op loop''`` et suppression d'``-op
            noloop`` (utiliser ``''-op loop'' 0``).
 

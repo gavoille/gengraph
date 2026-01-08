@@ -28,7 +28,7 @@ static void GetCCGroups(query * Q, int ufParent[Q->n], int ufHeight[Q->n])
 int op_accessible(query * Q)
 {
   if (Q->code == QUERY_INIT) {
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
 
     query * subQ = Q->param.Q[0];
     NALLOC(int, queue, subQ->n);
@@ -83,7 +83,7 @@ int op_accessible(query * Q)
 int op_maincc(query * Q)
 {
   if (Q->code == QUERY_INIT) {
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
 
     query * subQ = Q->param.Q[0];
     NALLOC0(int, ufData, subQ->n * 2);
@@ -123,7 +123,7 @@ int op_maincc(query * Q)
 
 int group_op_cc(query * Q)
 {
-  if (opaux(Q) != 0) return 1;
+  opaux(Q);
 
   query * subQ = Q->param.Q[0];
   NALLOC0(int, bufs, subQ->n * 3);

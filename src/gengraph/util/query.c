@@ -6,13 +6,15 @@
 
 void QueryRandomChangePos(query * Q, int i, int j, long * lastEdge, int nPerEdge)
 /*
-  Positionne le générateur de la requête Q pour les valeurs de l'arête (i, j),
-  sachant que la précédente arête générée est *lastEdge et que nPerEdge valeurs
-  sont générées pour une arête.
+  Positionne le générateur de la requête Q pour les valeurs de l'arête
+  (i, j), sachant que la précédente arête générée est *lastEdge et que
+  nPerEdge valeurs sont générées pour une arête. *lastEdge doit valoir
+  -1 si aucune arête n'a encore été générée et il est mis à jour par la
+  fonction.
 
-  Pour calculer le numéro de l'arête (curEdge) dans le cas non orienté, on
-  calcule la taille du triangle de la matrice d'adjacence et on en retire la
-  partie à ne pas compter.
+  Pour calculer le numéro de l'arête (curEdge) dans le cas non orienté,
+  on calcule la taille du triangle de la matrice d'adjacence et on en
+  retire la partie à ne pas compter.
 */
 {
   int const n = Q->n;

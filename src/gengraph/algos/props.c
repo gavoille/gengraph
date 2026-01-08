@@ -130,10 +130,10 @@ int ExtremeDegree(graph const* G, bool wantsMax)
 }
 
 
-int Treewidth(graph* H, int code)
+int Treewidth(graph* H, bool exact)
 /*
-  Calcul approché ou exact de la treewidth de H. Si code=0, on
-  calcule une borne supérieure (heuristique degmin). Si code=1 on
+  Calcul approché ou exact de la treewidth de H. Si exact=false, on
+  calcule une borne supérieure (heuristique degmin). Si exact=true on
   calcule la valeur exacte. H n'est pas modifié. Dans H->int1 on
   renvoie le nb de tests effectués.
 */
@@ -149,7 +149,7 @@ int Treewidth(graph* H, int code)
   H->int1=0;
   n=H->n;
   n1=n-1;
-  tw=(code==1)? Treewidth(H,0) : min(n1,CountEdges(H));
+  tw=exact? Treewidth(H,false) : min(n1,CountEdges(H));
 
   /* tw=upper bound sur tw. On a intérêt d'avoir la valeur la plus
      faible possible, car on va alors éliminer les mauvais ordres
@@ -178,7 +178,7 @@ int Treewidth(graph* H, int code)
       H->int1++;
       u0=P[i0=j];
       d0=r0=G->d[u0];
-      if(code==0){
+      if(!exact){
         for(i=j;i<n1;++i){
           u=P[i]; d=G->d[u];
           if(d<=d0){
@@ -208,7 +208,7 @@ int Treewidth(graph* H, int code)
     tw=min(tw,k);
   nextP:
     free_graph(G);
-    if((code==0)||(tw<2)) break; /* si tw(G)=0 ou 1, alors on ne
+    if((!exact)||(tw<2)) break; /* si tw(G)=0 ou 1, alors on ne
                                     trouvera pas plus petit */
   }while(NextPermutation(P,n,NULL));
 

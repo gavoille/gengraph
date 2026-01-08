@@ -210,7 +210,7 @@ int opaux_unary_samev(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (opaux(Q) != 0) return 1;
+    opaux(Q);
     if (subQ->xy != NULL && Q->xy == NULL) {
       Q->xy = new_query_xy();
       Q->xy->type = XY_USER;

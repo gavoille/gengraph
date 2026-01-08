@@ -395,22 +395,3 @@ graph* GraphOfColor(graph const* G, int* col, int k)
   free(M);
   return C;
 }
-
-
-graph * RedirectEdges(pcg32_random_t * rng, graph const * G, double p)
-/*
-  Renvoie une copie de G dans laquelle chaque arête i->j est redirigée,
-  avec une probabilité p, en i->k avec k choisi aléatoirement.
-*/
-{
-  graph * H = clone_graph(G);
-  MakeGraphAsym(H);
-  for (int i = 0; i < H->n; ++i) {
-    for (int a = 0; a < H->d[i]; ++a) {
-      if (RAND01_r(rng) < p) {
-        H->L[i][a] = randomu_r(rng, H->n);
-      }
-    }
-  }
-  return H;
-}
