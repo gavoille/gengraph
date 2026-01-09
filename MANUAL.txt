@@ -1208,7 +1208,7 @@ OPTIONS
             dans ``sélecteur``. Voir [[``-test``]] pour le format de
             ``sélecteur``.
 
-....     ``''-op permute''``
+....     ``''-op permute'' [variant v]``
 
             Permute les numéros des sommets selon un deuxième graphe,
             toujours considéré comme orienté, dont chaque sommet doit
@@ -1216,6 +1216,8 @@ OPTIONS
             un arc depuis le sommet qui prend son numéro. Ce deuxième
             graphe peut avoir moins de sommets que le premier mais ne
             doit pas en avoir plus.
+
+            Si ``v``=1, les sommets isolés sans boucle sont supprimés.
 
             Ex1 : gengraph ''cycle'' 6 ''load-str'' '3->1->2->4->3' ''-op permute'' [[-label]] 2 [[-visu]]
             Ex2 : gengraph ''triangle'' ''clique'' 4 ''-op union-s'' 2 0 . ''load-str'' 0-2 ''-op permute'' -label 2 -visu

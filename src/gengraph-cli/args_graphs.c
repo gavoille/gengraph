@@ -303,13 +303,11 @@ alk2Done: ;
   parenthèses.
 */
 #define GRAPH_CONFIG(names, adjFct, confFields, ...)   \
-  do {                                                 \
-    if (ARG_IN names) {                                \
-      Q = PutGraphConfig(adjFct, va_args(confFields)); \
-      __VA_ARGS__                                      \
-      break;                                           \
-    }                                                  \
-  } while (false)
+  if (ARG_IN names) {                                \
+    Q = PutGraphConfig(adjFct, va_args(confFields)); \
+    __VA_ARGS__                                      \
+    break;                                           \
+  }
 
 /*
   Voici un manuel complet sur l'utilisation de la macro GRAPH_CONFIG
@@ -952,12 +950,12 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("gray"), cage, (I_CONST1(54, 6, 7, -7, 25, -25, 13, -13)));
     GRAPH_CONFIG(("chvatal"), cage, (I_CONST1(12, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3)));
 
+    return NULL;
+
   } while (false);
 
-  if (Q != NULL) {
-    ReadVariant(Q, 0, 0);
-    InitQuerySeeds(Q);
-  }
+  ReadVariant(Q, 0, 0);
+  InitQuerySeeds(Q);
   return Q;
 }
 
@@ -999,7 +997,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("filter-deg"), op_filter_deg, (.nbQueries = 1), {
         Q->param.sel = new_intsel(NextArg("sélecteur"));
       });
-    GRAPH_CONFIG(("permute"), op_permute, (.nbQueries = 2));
+    GRAPH_CONFIG(("permute"), op_permute, (.nbQueries = 2, .variant = -1));
     GRAPH_CONFIG(("permute-random", "shuffle"), op_permute, (.nbQueries = 1), {
         Q->param.QLen = 2;
         REALLOC(Q->param.Q, 2);
@@ -1032,20 +1030,20 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("union-de"), op_union_de, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("diff"), op_diff, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("inter"), op_inter, (.special = PARAMS_GROUP));
-  
+
     // Opérations composées
     GRAPH_CONFIG(("identity"), op_del_v, (D_CONST(0.), .nbQueries = 1));
     GRAPH_CONFIG(("subdiv"), op_subdiv, (I_CONST1(0), I_USER("k"), .nbQueries = 1));
     GRAPH_CONFIG(("union-d"), op_union_s, (I_CONST1(0), .special = PARAMS_GROUP));
-    
+
     // Opérations générant un groupe
     GRAPH_CONFIG(("cc+"), group_op_cc, (.nbQueries = 1, .isGroup = true));
-    
+
+    return NULL;
+
   } while (false);
 
-  if (Q != NULL) {
-    ReadVariant(Q, 0, 0);
-    InitQuerySeeds(Q);
-  }
+  ReadVariant(Q, 0, 0);
+  InitQuerySeeds(Q);
   return Q;
 }

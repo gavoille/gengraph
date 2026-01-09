@@ -230,10 +230,13 @@ int op_prune(query * Q)
 
 int op_permute(query * Q)
 {
-  query * subQ = Q->param.Q[0],
-    * permQ = Q->param.Q[1];
-
   if (Q->code == QUERY_INIT) {
+    if (Q->variant < 0 || 1 < Q->variant) {
+      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
+    }
+
+    query * subQ = Q->param.Q[0],
+      * permQ = Q->param.Q[1];
     TransferPropertiesToSubQ(Q, subQ);
     QueryInit(subQ);
     TransferPropertiesToSubQ(Q, permQ);
@@ -248,26 +251,38 @@ int op_permute(query * Q)
     if (permQ->n > subQ->n) {
       RET_error(GGERR_INVALID_PARAMETER);
     }
-    Q->n = subQ->n;
-    NALLOCZ(int, vAssoc, Q->n, _i);
-    NALLOCZ(int, vAssocInv, Q->n, _i);
+
+    int n = subQ->n;
+    NALLOCZ(int, vAssoc, n, -1);
+    NALLOCZ(int, vAssocInv, n, -1);
     query_edge_data qe_data = {};
     while (QueryEdge(permQ, &qe_data)) {
       int i = permQ->i, j = permQ->j;
-      if (vAssoc[i] != i || vAssocInv[j] != j) {
+      if (vAssoc[i] >= 0 || vAssocInv[j] >= 0) {
         RET_error(GGERR_INVALID_PARAMETER);
       }
       vAssoc[i] = j;
       vAssocInv[j] = i;
     }
-    for (int i = 0; i < Q->n; ++i) {
-      if ((vAssoc[i] == i) != (vAssocInv[i] == i)) {
+    int newI = 0;
+    for (int i = 0; i < n; ++i) {
+      bool kept = vAssoc[i] >= 0;
+      if (kept != (vAssocInv[i] >= 0)) {
         RET_error(GGERR_INVALID_PARAMETER);
+      }
+      if (Q->variant == 1) {
+        if (kept) {
+          vAssoc[newI] = vAssoc[i];
+          ++newI;
+        }
+      } else if (!kept) {
+        vAssoc[i] = vAssocInv[i] = i;
       }
     }
     QueryReinit(subQ, &qe_data);
     Q->data = vAssoc;
     free(vAssocInv); // recalculé après, malheureusement...
+    Q->n = Q->variant == 1 ? newI : n;
   }
 
   return opaux_vassoc(Q);
