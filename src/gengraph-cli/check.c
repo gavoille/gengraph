@@ -265,7 +265,7 @@ void Check(query* Q)
 
   case CHECK_DEGENERATE:{
     int k;
-    int *T=Prune(Q->G,&k,0);
+    int *T=Prune(Q->G,&k,false);
     printf("Degenerate: %d\n",k);
     for(int i=0;i<Q->G->n;++i) printf("%d ",T[i]);
     printf("\n");
@@ -273,7 +273,7 @@ void Check(query* Q)
   }break;
 
   case CHECK_GCOLOR:{
-    int *T=Prune(Q->G,NULL,0);
+    int *T=Prune(Q->G,NULL,false);
     int *C=GreedyColor(Q->G,T);
     printf("#colors: %d\n",1+Q->G->int1);
     PrintMorphism("Coloring (node->color):\n",C,Q->G->n);
@@ -322,7 +322,7 @@ void Check(query* Q)
 
   case CHECK_TWDEG:{
     int k;
-    int *T=Prune(Q->G,&k,0);
+    int *T=Prune(Q->G,&k,false);
     printf("treewidth <= %d\n",Treewidth(Q->G,false));
     printf("treewidth >= %d\n",k);
     free(T);

@@ -48,9 +48,9 @@ graph_info GraphMainInfo(graph* G)
 
 int * CountDegs(query * Q)
 /*
-  Compte les degrés des sommets du graphe de Q et les renvoie dans un
-  tableau de taille Q->n alloué sur le tas. Les boucles sont comptées
-  deux fois.
+  Compte les degrés non orientés des sommets du graphe de Q et les
+  renvoie dans un tableau de taille Q->n alloué sur le tas. Les boucles
+  sont comptées deux fois.
 */
 {
   QueryInit(Q);
@@ -69,6 +69,36 @@ int * CountDegs(query * Q)
         QueryAdj(Q, i, j);
         d[i] += Q->a;
         d[j] += Q->a;
+      }
+    }
+  }
+  return d;
+}
+
+int * CountOutDegs(query * Q)
+/*
+  Compte les degrés sortants des sommets du graphe de Q et les renvoie
+  dans un tableau de taille Q->n alloué sur le tas. Les boucles sont
+  comptées deux fois.
+*/
+{
+  if (!Q->directed) {
+    return CountDegs(Q);
+  }
+  QueryInit(Q);
+  NALLOC0(int, d, Q->n);
+  if (Q->genMode == GENMODE_FAST) { // mode -fast
+    query_edge_data qe_data = {};
+    while (QueryEdge(Q, &qe_data)) {
+      ++d[Q->i];
+    }
+    QueryReinit(Q, &qe_data);
+
+  } else { // mode normal
+    for (int i = 0; i < Q->n; ++i) {
+      for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
+        QueryAdj(Q, i, j);
+        d[i] += Q->a;
       }
     }
   }
@@ -218,7 +248,7 @@ int Treewidth(graph* H, bool exact)
 }
 
 
-int *Prune(graph const* G, int *z, int code)
+int *Prune(graph const* G, int *z, bool threshold)
 /*
   Renvoie un ordre d'élimination des sommets par degré minimum. Le
   résultat est un tableau T de taille G->n de sorte que u=T[i] est un
@@ -227,16 +257,16 @@ int *Prune(graph const* G, int *z, int code)
            G_i := G \ { T[0], ..., T[i-1] }
 
   Le graphe G n'est pas modifié. La complexité est linéaire, i.e.
-  O(n+m). Si z<>NULL, on retourne dans z une valeur dépendante de code,
-  comme ceci :
+  O(n+m). Si z<>NULL, on retourne dans z une valeur dépendante de
+  threshold, comme ceci :
 
-  - Si code=0, alors en retour, *z vaut le degré maximum rencontré, soit
-    la dégénérescence du graphe, ou encore la valeur max_i
-    deg_{G_i}(T[i]).
+  - Si threshold=false, alors en retour, *z vaut le degré maximum
+    rencontré, soit la dégénérescence du graphe, ou encore la valeur
+    max_i deg_{G_i}(T[i]).
 
-  - Si code=1, alors en entrée *z vaut un seuil si bien que seuls les
-    sommets u de degré <= *z sont placés dans T, et le processus
-    s'arrête. Au retour, *z vaut le nombre de sommets placés
+  - Si threshold=true, alors en entrée *z vaut un seuil si bien que
+    seuls les sommets u de degré <= *z sont placés dans T, et le
+    processus s'arrête. Au retour, *z vaut le nombre de sommets placés
     correctement dans T. Si z=NULL, alors on ne fait rien et on renvoie
     NULL. On peut ainsi facilement supprimer tous les sommets isolés
     d'un graphe, voir -op prune.
@@ -261,22 +291,22 @@ int *Prune(graph const* G, int *z, int code)
   */
 
   if(n<1) return NULL; // rien à faire dans ce cas
-  if(code==1 && z==NULL) return NULL; // rien à faire
+  if(threshold && z==NULL) return NULL; // rien à faire
 
   /* initialise T,R,D,P en temps O(n) */
   NALLOCZ(int,D,n,G->d[_i]);
   int *R=SortInt(D,NULL,n,0,NULL,NULL,SORT_INDEXe);
   NALLOC(int,T,n); for(u=0;u<n;u++) T[R[u]]=u;
   NALLOCZ(int,P,n,-1);
-  for(i=n1;i>=0;i--) P[D[T[i]]]=i; // i=n-1,...,0
-  c=0; if(code==1) c=*z; // c=0 par défaut sauf si code=1
+  for(i=n1;i>=0;--i) P[D[T[i]]]=i; // i=n-1,...,0
+  c=0; if(threshold) c=*z; // c=0 par défaut sauf si code=1
 
   /* parcourt G en temps O(n+m) */
   for(i=0;i<n1;++i){ // pour chaque sommet, pas besoin de faire le dernier
     u=T[i]; // u = sommet de degré (D[u]) minimum
     if(D[u]>c){
-      if(code==0) c=D[u]; // mémorise le plus grand degré rencontré
-      else if(code==1) break; // deg min trop grand, on sort
+      if(threshold) break; // deg min trop grand, on sort
+      else c=D[u]; // mémorise le plus grand degré rencontré
     }
     d=G->d[u]; // d = deg(u)
     for(j=0;j<d;j++){ // pour chaque voisin
@@ -286,7 +316,7 @@ int *Prune(graph const* G, int *z, int code)
         k=D[v]--; // le degré de v diminue, k=D[v] juste avant
         p=P[k--]++; // on va échanger v et T[p]. Les sommets de degré k commencent juste après
         if(P[k]<0) P[k]=p; // y'a un sommet de degré k en plus
-        if(p>i){  // si p est avant i, ne rien faire. Cel arrive que si k=0
+        if(p>i){  // si p est avant i, ne rien faire. Cela arrive que si k=0
           t=T[p]; // t = 1er sommet de de degré k
           T[p]=v; // dans T, on avance v en position p (à la place de t donc)
           T[r]=t; // on met t à la place de v
@@ -297,10 +327,86 @@ int *Prune(graph const* G, int *z, int code)
     }
   }
 
-  if(z && code==0) *z=c; // renvoie la dégénérescence
-  if(z && code==1){
-    if(i==n1 && c>=0) i++; // gère le dernier sommet
-    *z=i; // renvoie le nombre de valeurs dans T
+  if(z!=NULL){
+    if(threshold){
+      if(i==n1 && c>=0) i++; // gère le dernier sommet
+      *z=i; // renvoie le nombre de valeurs dans T
+    }else *z=c; // renvoie la dégénérescence
+  }
+
+  free(R);
+  free(D);
+  free(P);
+  return T;
+}
+
+
+int *PruneQuery(query *Q, int *z, bool threshold)
+/* Comme Prune mais sur une requête. */
+{
+  QueryInit(Q);
+
+  int i,j,u,v,d,k,p,r,t,c;
+  int const n=Q->n;
+  int const n1=n-1;
+
+  /*
+    1. On construit les tableaux suivants :
+
+    T[0..n[ = tableau de sommets supprimés par degré minimum (le résultat)
+    R[0..n[ = tableau de positions dans T des sommets (T[i]=u <=> R[u]=i)
+    D[0..n[ = tableau des degrés des sommets (D[u]=deg dans G_i)
+    P[0..n[ = tableau des positions dans T du premier sommet de degré donné
+
+    2. On traite les sommets dans l'ordre T[0], T[1], ... Supposons
+    que u = T[i]. Alors, pour chaque voisin v dans G, encore existant
+    (donc situé après i dans le tableau T), on met à jour les tables
+    T,R,D,P mais sans modifier G.
+  */
+
+  if(n<1) return NULL; // rien à faire dans ce cas
+  if(threshold && z==NULL) return NULL; // rien à faire
+
+  /* initialise T,R,D,P en temps O(n) */
+  int *D=CountOutDegs(Q);
+  int *R=SortInt(D,NULL,n,0,NULL,NULL,SORT_INDEXe);
+  NALLOC(int,T,n); for(u=0;u<n;u++) T[R[u]]=u;
+  NALLOCZ(int,P,n,-1);
+  for(i=n1;i>=0;--i) P[D[T[i]]]=i; // i=n-1,...,0
+  c=0; if(threshold) c=*z; // c=0 par défaut sauf si code=1
+
+  /* parcourt G en temps O(n+m) */
+  for(i=0;i<n1;++i){ // pour chaque sommet, pas besoin de faire le dernier
+    u=T[i]; // u = sommet de degré (D[u]) minimum
+    if(D[u]>c){
+      if(threshold) break; // deg min trop grand, on sort
+      else c=D[u]; // mémorise le plus grand degré rencontré
+    }
+    QueryList(Q,u);
+    d=Q->d; // d = deg(u)
+    for(j=0;j<d;j++){ // pour chaque voisin
+      v=Q->L[j]; // v=voisin de u
+      r=R[v]; // v=T[r]
+      if(r>i){ // mettre à jour que si v existe encore
+        k=D[v]--; // le degré de v diminue, k=D[v] juste avant
+        p=P[k--]++; // on va échanger v et T[p]. Les sommets de degré k commencent juste après
+        if(P[k]<0) P[k]=p; // y'a un sommet de degré k en plus
+        if(p>i){  // si p est avant i, ne rien faire. Cela arrive que si k=0
+          t=T[p]; // t = 1er sommet de de degré k
+          T[p]=v; // dans T, on avance v en position p (à la place de t donc)
+          T[r]=t; // on met t à la place de v
+          R[v]=p; // on met à jour la nouvelle position de v dans T
+          R[t]=r; // on met à jour la nouvelle position de t dans T
+        }
+      }
+    }
+  }
+
+  if(z!=NULL){
+    if(threshold){
+      if(i==n1 && c>=0) i++; // gère le dernier sommet
+      *z=i; // renvoie le nombre de valeurs dans T
+    }else *z=c; // renvoie la dégénérescence
   }
 
   free(R);
@@ -393,7 +499,7 @@ void kIndepSat(graph* G, int k)
   int const m=CountEdges(G);
   int i,j,t,d,b;
 
-  // il faut entrer le nombre exactes de variables et de clauses
+  // il faut entrer le nombre exact de variables et de clauses
   printf("p cnf %d %d\n",n+(n+1)*(k+1),m+n+2+k*(k+1)/2+k*(2*n+1-k));
 
   /* numéros des variables: attention de ne surtout pas utiliser la

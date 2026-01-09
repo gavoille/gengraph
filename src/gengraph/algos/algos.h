@@ -43,7 +43,6 @@ void SortGraph(graph * G);
 void RemoveVertex(graph* G, int u);
 
 void HalfGraph(graph* G, int code);
-void MakeGraphAsym(graph * G);
 void MakeGraphSym(graph * G);
 
 graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
@@ -70,13 +69,15 @@ bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen]);
 graph_info GraphMainInfo(graph* G);
 
 int * CountDegs(query * Q);
+int * CountOutDegs(query * Q);
 
 long CountEdges(graph* G);
 long CountQueryEdges(query * Q);
 int ExtremeDegree(graph const* G, bool wantsMax);
 
 int Treewidth(graph* H, bool exact);
-int *Prune(graph const* G, int *z, int code);
+int *Prune(graph const* G, int *z, bool threshold);
+int *PruneQuery(query *Q, int *z, bool threshold);
 
 void kColorSat(graph* G, int k);
 void kIndepSat(graph* G, int k);

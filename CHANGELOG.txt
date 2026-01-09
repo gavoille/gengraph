@@ -853,8 +853,8 @@ HISTORIQUE
          - Nouvelle variante pour ``''-op del-e''`` (avec argument
            négatif).
          - Correction de bugs avec ``''-op union'' [[-fast]]``.
-         - ``''-op accessible''`` et ``''-op cc+''`` ne stockent plus
-           les graphes en mémoire.
+         - ``''-op accessible''``, ``''-op cc+''`` et ``''-op prune''``
+           ne stockent plus les graphes en mémoire.
          - Redéfinition d'``''-op loop''`` et suppression d'``-op
            noloop`` (utiliser ``''-op loop'' 0``).
 

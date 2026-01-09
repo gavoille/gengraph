@@ -1,8 +1,9 @@
 #include "common.h"
-#include "../graph.h"
 #include "../util/misc.h"
 #include "../util/query.h"
 #include "../selectors.h"
+#include "../graph.h"
+#include "../algos/algos.h"
 
 
 int op_del_e_pos(query * Q)
@@ -189,6 +190,35 @@ int op_filter_deg(query * Q)
       }
     }
     free(d);
+    Q->n = j;
+    REALLOC(vAssoc, Q->n);
+    Q->data = vAssoc;
+  }
+
+  return opaux_vassoc(Q);
+}
+
+
+int op_prune(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux(Q);
+    query * subQ = Q->param.Q[0];
+    int k = Q->param.i[0];
+    int * T = PruneQuery(subQ, &k, true);
+    int subN = subQ->n;
+    NALLOC0(bits_t, toRemove, bitnslots(subN));
+    for (int i = 0; i < k; ++i) {
+      bit_on(toRemove, T[i]);
+    }
+    NALLOC(int, vAssoc, subN); // numéro du sommet associé dans le graphe absorbé
+    int i, j = 0;
+    for (i = 0; i < subN; ++i) {
+      if (!bit(toRemove, i)) {
+        vAssoc[j] = i;
+        ++j;
+      }
+    }
     Q->n = j;
     REALLOC(vAssoc, Q->n);
     Q->data = vAssoc;

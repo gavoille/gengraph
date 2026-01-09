@@ -121,7 +121,7 @@ color_data GetColorData(query * Q, int * d)
   int y; // nb de couleurs
   switch(COLOR.vColor){
   case VCOLOR_DEGM:{
-    int *T=Prune(Q->G,NULL,0);
+    int *T=Prune(Q->G,NULL,false);
     D=GreedyColor(Q->G,T); // calcule les couleurs selon l'ordre T
     y=1+Q->G->int1;
     free(T); // on n'a plus besoin de T

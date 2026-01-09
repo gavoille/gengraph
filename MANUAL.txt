@@ -1335,11 +1335,11 @@ OPTIONS
 ....     ``''-op prune'' d``
 
             Supprime récursivement tous les sommets de degré ≤ ``d``,
-            de sorte qu'il n'en reste aucun après la suppression.
+            de sorte qu'il n'en reste aucun après la suppression. Si le
+            graphe est orienté, c'est le degré sortant qui est pris en
+            compte.
 
             Ex : gengraph ''mesh'' 10 10 ''-op del-v'' .3 ''-op prune'' 1 -visu
-
-            Cette opération charge les graphes en mémoire.
 
 ....     ``''-op cartesian-prod''``
 

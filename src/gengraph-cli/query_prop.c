@@ -116,7 +116,7 @@ static int qprop_degenerate(query * Q)
 {
   MakeQueryStored(Q);
   int x;
-  free(Prune(Q->G, &x, 0));
+  free(Prune(Q->G, &x, false));
   return x;
 }
 
@@ -124,7 +124,7 @@ static int qprop_degenerate(query * Q)
 static int qprop_gcolor(query * Q)
 {
   MakeQueryStored(Q);
-  int * T = Prune(Q->G, NULL, 0);
+  int * T = Prune(Q->G, NULL, false);
   int * C = GreedyColor(Q->G, T);
   free(T);
   free(C);

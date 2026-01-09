@@ -284,6 +284,9 @@ bool ParseQueryOptions(void)
   } else if (ARG_EQ("-undirected")) {
     query * Q = GetLastQNonInit(false);
     Q->directed = Q->loop = false;
+    if (Q->adj == &load) {
+      Q->param.i[0] |= 2;
+    }
   } else if (ARG_EQ("-loop")) {
     query * Q = GetLastQNonInit(false);
     Q->loop = true;

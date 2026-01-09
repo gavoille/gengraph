@@ -12,8 +12,8 @@ int load(query * Q)
 */
 {
   if (Q->code == QUERY_INIT) {
-    Q->G = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s[0], GCONV_SINGLE_GRAPH).G;
-    if (!Q->G->sym) {
+    Q->G = ((Q->param.i[0] & 1) == 1 ? String2Group : Path2Group)(Q->param.s[0], GCONV_SINGLE_GRAPH).G;
+    if (!Q->G->sym && (Q->param.i[0] & 2) != 2) {
       Q->directed = true;
     }
   }

@@ -175,34 +175,8 @@ void HalfGraph(graph* G, int code)
   G->sym=false; // G est désormais asymétrique
 }
 
-void MakeGraphAsym(graph * G)
-/*
-  Rend G asymétrique en supprimant tous les arcs u->v tels que v<u.
-  Contrairement à HalfGraph(), cette fonction ne fait pas de tri.
-*/
-{
-  if (G == NULL || !G->sym) return;
-  for (int u = 0; u < G->n; ++u) {
-    int d = 0;
-    for (int a = 0; a < G->d[u]; ++a) {
-      int v = G->L[u][a];
-      if (v >= u) {
-        G->L[u][d] = v;
-        ++d;
-      }
-    }
-    REALLOC(G->L[u], d);
-    G->d[u] = d;
-  }
-  G->sym = false;
-}
-
 void MakeGraphSym(graph * G)
-/*
-  Contraire de MakeGraphAsym() : duplique les arcs de G pour en faire un
-  graphe symétrique. Utile pour faire une exploration en non orienté. Les
-  boucles ne sont pas dupliquées.
-*/
+/* Duplique les arcs de G pour en faire un graphe symétrique. */
 {
   if (G == NULL || G->sym) return;
   NALLOC0(int, d, G->n);
