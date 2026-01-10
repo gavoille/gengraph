@@ -15,13 +15,13 @@ int op_del_e_pos(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    op_identity(Q);
+    opaux_unary_samev(Q);
     INIT_OPTIM(.threshold = Q->param.d[0] * (UINT32_MAX + 1.), .lastEdge = -1);
     return 0;
 
   case QUERY_ADJ: {
     struct optim * optim = Q->data;
-    op_identity(Q);
+    opaux_unary_samev(Q);
     QueryRandomChangePos(Q, Q->i, Q->j, &optim->lastEdge, 1);
     RET_a(RAND_r(&Q->rng) >= optim->threshold ? Q->a : 0);
   }
@@ -48,7 +48,7 @@ int op_del_e_pos(query * Q)
   }
   }
 
-  return op_identity(Q);
+  return opaux_unary_samev(Q);
 }
 
 int op_del_e_neg(query * Q)
@@ -58,7 +58,7 @@ int op_del_e_neg(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    op_identity(Q);
+    opaux_unary_samev(Q);
     DynArr(couple) subEdges = {};
     query_edge_data qe_data = {};
     while (QueryEdge(subQ, &qe_data)) {
@@ -66,11 +66,9 @@ int op_del_e_neg(query * Q)
     }
     QueryReinit(subQ, &qe_data);
     long m = round((Q->param.d[0] + 1.) * subEdges.len);
-    Q->G = new_graph(Q->n);
-    graph * G = Q->G;
-    if (Q->directed) {
-      G->sym = false;
-    }
+    graph * G = new_graph(Q->n);
+    Q->G = G;
+    G->sym = !Q->directed;
     hm_memset(G->d, 0, G->n);
     for (long k = 0; k < m; ++k) {
       long chosenEdge = k + randomu_r(&Q->rng, subEdges.len - k);
@@ -97,7 +95,7 @@ int op_del_e_neg(query * Q)
     break;
 
   case QUERY_NAME:
-    return op_identity(Q);
+    return opaux_unary_samev(Q);
   }
 
   return stored(Q);
@@ -326,5 +324,5 @@ int op_redirect(query * Q)
   }
   }
 
-  return op_identity(Q);
+  return opaux_unary_samev(Q);
 }

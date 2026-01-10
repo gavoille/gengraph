@@ -200,6 +200,39 @@ int opaux(query * Q)
   return 1;
 }
 
+int opaux_unary_samev(query * Q)
+/*
+  Fonction auxiliaire pour les opérations ne modifiant pas les sommets.
+*/
+{
+  query * subQ = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_INIT:
+    opaux(Q);
+    if (subQ->xy != NULL && Q->xy == NULL) {
+      Q->xy = new_query_xy();
+      Q->xy->type = XY_USER;
+      ALLOC(Q->xy->pos, subQ->n);
+      hm_memcpy(Q->xy->pos, subQ->xy->pos, subQ->n);
+    }
+    RET_n(subQ->n);
+
+  case QUERY_ADJ:
+    RET_a(QueryAdj(subQ, Q->i, Q->j));
+
+  case QUERY_NAME:
+    strcpy(Q->name, QueryName(subQ, Q->i));
+    return 0;
+
+  case QUERY_REINIT:
+  case QUERY_END:
+    return opaux(Q);
+  }
+
+  return 1;
+}
+
 void opaux_stored_init(query * Q)
 /*
   Fonction auxiliaire pour les opérations qui requièrent que les graphes

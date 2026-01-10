@@ -453,14 +453,14 @@ int *InducedSubgraph(graph* H, graph* G)
 }
 
 
-int GraphHasArc(graph const * G, int u, int v)
+int GraphArcsFromTo(graph const * G, int u, int v)
 /*
   Renvoie le nombre d'occurrences du sommet v au sein de la liste des
   voisins de u. Si les listes du graphe G sont triées (G->sort est
   vrai), une dichotomie est effectuée (donc en log(d(u))), sinon c'est
   un parcours séquentiel (en d(u)).
 
-  Le nom GraphHasArc est historique, datant d'avant la prise en charge
+  Le nom GraphArcsFromTo est historique, datant d'avant la prise en charge
   des multigraphes.
 */
 {

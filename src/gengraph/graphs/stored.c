@@ -54,7 +54,7 @@ int stored_noname(query * Q)
     RET_a(
       // si le graphe est symétrique, on cherche dans la liste d'adjacence la plus courte
       Q->G->sym && Q->G->d[i] > Q->G->d[j] ?
-        GraphHasArc(Q->G, j, i) : GraphHasArc(Q->G, i, j)
+        GraphArcsFromTo(Q->G, j, i) : GraphArcsFromTo(Q->G, i, j)
     );
   }
 

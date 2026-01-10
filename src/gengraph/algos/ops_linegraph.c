@@ -81,7 +81,7 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
     }
     return nbNeighOfBoth;
 
-  } else if (nbNeighOfBoth == 2 && GraphHasArc(lineG, neighOfBoth[0], neighOfBoth[1]) != 0) {
+  } else if (nbNeighOfBoth == 2 && GraphArcsFromTo(lineG, neighOfBoth[0], neighOfBoth[1]) != 0) {
     // deux voisins communs mais adjacents : triangle impossible
     return nbNeighOfBoth;
 
@@ -123,7 +123,7 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
       }
     }
     if (nbNeighOfBoth == 2 && nbNeighLn3 >= 1 &&
-        GraphHasArc(lineG, neighOfBoth[1 - candidate], neighLn3[0]) == 0) {
+        GraphArcsFromTo(lineG, neighOfBoth[1 - candidate], neighLn3[0]) == 0) {
       // l'autre candidat n'est pas voisin : triangle
       return candidate;
     }
@@ -132,8 +132,9 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
       if (lineG->d[lineNode4] > lineG->d[lineNode5]) {
         swap(&lineNode4, &lineNode5);
       }
-      if (GraphHasArc(lineG, lineNode4, lineNode5) == 0 ||
-          (GraphHasArc(lineG, lineNode1, lineNode4) != 0) == (GraphHasArc(lineG, lineNode1, lineNode5) != 0)) {
+      if (GraphArcsFromTo(lineG, lineNode4, lineNode5) == 0 ||
+          (GraphArcsFromTo(lineG, lineNode1, lineNode4) != 0) ==
+            (GraphArcsFromTo(lineG, lineNode1, lineNode5) != 0)) {
         // les deux nœuds ne sont pas liés, ou forment un triangle avec un des deux premiers : triangle
         return candidate;
       }
@@ -329,43 +330,6 @@ static bool ProcessHalfExamined(root_graph_data * data, int touchedNeigh[restric
 }
 
 
-static int * GetNodesSorted(graph const * G)
-/*
-  Fournit la liste des sommets de G triés par degré croissant en O(n),
-  en faisant un tri par comptage. Échoue si un degré est supérieur ou
-  égal à G->n.
-*/
-{
-  NALLOC0(int, degCounts, G->n);
-  for (int lineNode = 0; lineNode < G->n; ++lineNode) {
-    int deg = G->d[lineNode];
-    if (deg >= G->n) {
-      FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH);
-    }
-    ++degCounts[deg];
-  }
-
-  NALLOC(int, degIndices, G->n);
-  int degIndex = 0;
-  for (int deg = 0; deg < G->n; ++deg) {
-    degIndices[deg] = degIndex;
-    degIndex += degCounts[deg];
-  }
-
-  NALLOC(int, lineNodesSorted, G->n);
-  for (int lineNode = 0; lineNode < G->n; ++lineNode) {
-    int * degIndex = &degIndices[G->d[lineNode]];
-    lineNodesSorted[*degIndex] = lineNode;
-    ++*degIndex;
-  }
-
-  free(degCounts);
-  free(degIndices);
-
-  return lineNodesSorted;
-}
-
-
 graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
 /*
   Renvoie le graphe racine d'un graphe ligne simple et non orienté, s'il
@@ -389,7 +353,6 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   }
 
   graph * rootG = NULL;
-  bool isLineGraph;
   root_graph_data data = { lineG, checkIsLineGraph, .bfs_info = new_param_bfs() };
   ALLOC0(data.nbDecEnds, lineG->n);
   ALLOC(data.linesEnds, lineG->n);
@@ -401,39 +364,12 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   NALLOC(int, nodesBuf, lineG->n);
   NALLOC0(bits_for_nodes, bitsBufs, 3);
 
-  // on essaie d'optimiser en commençant par traiter les sommets de petit degré
-  int * lineNodesSorted = GetNodesSorted(lineG);
-  long degSum = 0;
   for (int lineNode = 0; lineNode < lineG->n; ++lineNode) {
-    degSum += lineG->d[lineNode];
-  }
-
-  int threshDeg = ceil(pow((double)degSum / lineG->n, .6));
-  for (int index = 0; index < lineG->n; ++index) {
-    int lineNode = lineNodesSorted[index],
-      deg = lineG->d[lineNode];
-    if (data.nbDecEnds[lineNode] >= 2) { // nœud-ligne déjà traité
-    } else if (deg <= 0) { // nœud-ligne isolé
+    if (lineG->d[lineNode] <= 0) { // nœud-ligne isolé
       data.nbDecEnds[lineNode] = 2;
       data.linesEnds[lineNode] = (couple){ data.nbRootNodes, data.nbRootNodes + 1 };
       data.nbRootNodes += 2;
-    } else if (deg >= threshDeg) {
-      break; // tous les sommets restants ont un grand degré
     } else if (data.nbDecEnds[lineNode] == 0) {
-      isLineGraph = CreateFirstEnd(&data, lineNode, nodesBuf, bitsBufs);
-      if (!isLineGraph) {
-        goto let_it_free;
-      }
-    }
-  }
-  isLineGraph = ProcessHalfExamined(&data, nodesBuf);
-  if (!isLineGraph) {
-    goto let_it_free;
-  }
-
-  for (int index = 0; index < lineG->n; ++index) {
-    int lineNode = lineNodesSorted[index];
-    if (data.nbDecEnds[lineNode] == 0) {
       bool isLineGraph =
           CreateFirstEnd(&data, lineNode, nodesBuf, bitsBufs) &&
             ProcessHalfExamined(&data, nodesBuf);
@@ -446,7 +382,6 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   rootG = Edges2Graph(data.nbRootNodes, lineG->n, data.linesEnds);
 
 let_it_free:
-  free(lineNodesSorted);
   free(nodesBuf);
   free(bitsBufs);
   free(data.nbDecEnds);

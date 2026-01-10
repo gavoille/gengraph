@@ -616,8 +616,8 @@ HISTORIQUE
            et ``%x=y`` ont été ajoutés.
 
          Opérations :
-         - L'option [[``-op``]] permet de placer des opérations sur la
-           pile de requêtes.
+         - La nouvelle option ``-op`` permet de placer des opérations
+           sur la pile de requêtes.
          - ``''-op simplify''``, ``''-op maincc''``, ``''-op subdiv''``
            et ``''-op prune''`` supplantent les options de ``-check`` du
            même nom pour plus de fonctionnalités.

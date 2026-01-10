@@ -215,7 +215,7 @@ int Treewidth(graph* H, bool exact)
             // calcule r=nb d'arêtes dans N(u)
             for(r=l=0;l<d;l++)
               for(t=l+1;t<d;t++)
-                r += GraphHasArc(G,G->L[u][l],G->L[u][t]);
+                r += GraphArcsFromTo(G,G->L[u][l],G->L[u][t]);
             if((d<d0)||(r<r0)){ d0=d;r0=r;i0=i;u0=u; }
           }
         } // fin for(i=...)
@@ -229,7 +229,7 @@ int Treewidth(graph* H, bool exact)
         u=G->L[u0][i];
         for(t=i+1;t<d0;t++){
           v=G->L[u0][t];
-          if(GraphHasArc(G,u,v) == 0) AddEdge(G,u,v);
+          if(GraphArcsFromTo(G,u,v) == 0) AddEdge(G,u,v);
         }
       }
 

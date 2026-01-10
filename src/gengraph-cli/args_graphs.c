@@ -977,7 +977,7 @@ query * ParseOperationArgs(void)
   do {
 
     // Opérations de base
-    GRAPH_CONFIG(("identity"), op_identity, (D_CONST(0.), .nbQueries = 1));
+    GRAPH_CONFIG(("identity"), op_loop, (I_CONST1(0), .nbQueries = 1, .variant = 1));
     GRAPH_CONFIG(("not"), op_not, (.nbQueries = 1));
     GRAPH_CONFIG(("loop"), op_loop, (I_USER("k|+d|-d"), .nbQueries = 1, .loop = 1), {
         if (ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || Q->param.i[0] < 0) {

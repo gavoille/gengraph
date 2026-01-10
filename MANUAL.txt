@@ -1128,70 +1128,6 @@ OPTIONS
       Pour éviter la lente émulation, il peut être préférable d'utiliser
       [[``-store``]] sur les opérandes.
 
-....  UNAIRES INCLASSABLES
-
-....     ``''-op identity''``
-
-            Reprend le graphe tel quel (identité). Cela peut servir à
-            appliquer au graphe une géométrie avec [[``-xy``]],
-            indépendante de celle du graphe sous-jacent, cette dernière
-            pouvant être utilisée pour déterminer les arêtes du graphe.
-
-....     ``''-op line-graph''``
-
-            Calcule le graphe ligne dit aussi graphe adjoint. Les arêtes
-            deviennent les sommets, et sont connectées aux arêtes avec
-            lesquelles elles avaient une extrémité en commun. Dans le
-            graphe adjoint d'un graphe orienté, les arcs devenus sommets
-            ont des arcs sortants vers les arcs sortants de leur sommet
-            destination, c'est-à-dire qu'on obtient la transformation
-            suivante :
-
-            !!! 1->2->3
-
-            !!! (1,2)->(2,3)
-
-            L'algorithme utilisé est en O(n+m×d), avec n, m et d
-            respectivement le nombre de sommets, le nombre d'arêtes et
-            le degré sortant maximum du graphe à traiter.
-
-            Les noms des sommets (``[[-label]] 1``) sont composés des
-            identifiants des extrémités des arêtes dans le graphe
-            absorbé.
-
-            Voir aussi ``''line-graph''``.
-
-....     ``''-op line-graph-root'' [variant v]``
-....     ``''-op iligra'' [variant v]``
-
-            Calcule le graphe racine (/'/root graph/'/) dont le graphe
-            est un graphe ligne (voir ``''-op line-graph''``), s'il y en
-            a un et un seul — sans quoi le graphe ``''null''`` sera
-            remis. L'algorithme ne prend en charge que les graphes
-            simples non orientés.
-
-            La fonction utilise l'algorithme ILIGRA, en O(n+m) où n est
-            le nombre de sommets du graphe à traiter et m est son nombre
-            d'arêtes.
-
-            Une variante (``v``=1) permet d'exécuter la fonction en
-            sautant certaines vérifications nécessaires pour garantir
-            que le graphe est bien un graphe ligne simple. Cela peut
-            significativement améliorer les performances (bien que la
-            complexité dans le pire des cas reste la même). Un graphe
-            non nul (incorrect) risque alors d'être fourni en sortie
-            même si le graphe en entrée n'est pas un graphe ligne ou
-            n'est pas simple. Cette variante est donc utile si on sait
-            déjà qu'on a un graphe ligne simple.
-
-            Le ``''triangle''`` est le seul graphe ligne connexe à avoir
-            plusieurs graphes racines : lui-même et la griffe
-            (``''claw''``). Les graphes lignes ont notamment la
-            propriété de ne pas contenir la griffe comme sous-graphe
-            induit.
-
-            Cette opération charge les graphes en mémoire.
-
 ....  ARÊTES
 
          Ces opérations absorbent un graphe et agissent sur ses arêtes.
@@ -1540,6 +1476,70 @@ OPTIONS
             L'intérêt par rapport à [[``-check iso``]] se trouve avec
             [[``-label 1``]] : les numéros de sommets des deux graphes
             seront affichés.
+
+....  AUTRES
+
+....     ``''-op identity''`` ((= ``''-op loop'' +0``))
+
+            Reprend le graphe tel quel (identité). Cela peut servir à
+            appliquer au graphe une géométrie avec [[``-xy``]],
+            indépendante de celle du graphe sous-jacent, cette dernière
+            pouvant être utilisée pour déterminer les arêtes du graphe.
+
+....     ``''-op line-graph''``
+
+            Calcule le graphe ligne dit aussi graphe adjoint. Les arêtes
+            deviennent les sommets, et sont connectées aux arêtes avec
+            lesquelles elles avaient une extrémité en commun. Dans le
+            graphe adjoint d'un graphe orienté, les arcs devenus sommets
+            ont des arcs sortants vers les arcs sortants de leur sommet
+            destination, c'est-à-dire qu'on obtient la transformation
+            suivante :
+
+            !!! 1->2->3
+
+            !!! (1,2)->(2,3)
+
+            L'algorithme utilisé est en O(n+m×d), avec n, m et d
+            respectivement le nombre de sommets, le nombre d'arêtes et
+            le degré sortant maximum du graphe à traiter.
+
+            Les noms des sommets (``[[-label]] 1``) sont composés des
+            identifiants des extrémités des arêtes dans le graphe
+            absorbé.
+
+            Voir aussi ``''line-graph''``.
+
+....     ``''-op line-graph-root'' [variant v]``
+....     ``''-op iligra'' [variant v]``
+
+            Calcule le graphe racine (/'/root graph/'/) dont le graphe
+            est un graphe ligne (voir ``''-op line-graph''``), s'il y en
+            a un et un seul — sans quoi le graphe ``''null''`` sera
+            remis. L'algorithme ne prend en charge que les graphes
+            simples non orientés.
+
+            La fonction utilise l'algorithme ILIGRA, en O(n+m) où n est
+            le nombre de sommets du graphe à traiter et m est son nombre
+            d'arêtes.
+
+            Une variante (``v``=1) permet d'exécuter la fonction en
+            sautant certaines vérifications nécessaires pour garantir
+            que le graphe est bien un graphe ligne simple. Cela peut
+            significativement améliorer les performances (bien que la
+            complexité dans le pire des cas reste la même). Un graphe
+            non nul (incorrect) risque alors d'être fourni en sortie
+            même si le graphe en entrée n'est pas un graphe ligne ou
+            n'est pas simple. Cette variante est donc utile si on sait
+            déjà qu'on a un graphe ligne simple.
+
+            Le ``''triangle''`` est le seul graphe ligne connexe à avoir
+            plusieurs graphes racines : lui-même et la griffe
+            (``''claw''``). Les graphes lignes ont notamment la
+            propriété de ne pas contenir la griffe comme sous-graphe
+            induit.
+
+            Cette opération charge les graphes en mémoire.
 
    ALGORITHMES
 
