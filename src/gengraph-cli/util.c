@@ -169,7 +169,8 @@ group_info GetCurrentGroupInfo(void)
 /*
   Fournit des informations sur le groupe actuel. Il s'agit du dernier
   groupe qui n'a pas été fermé, ou l'ensemble de la pile si tous les
-  groupes ont été fermés.
+  groupes ont été fermés (auquel cette fonction retourne sepIndex=-1 et
+  firstQ=0).
 */
 {
   group_info info;
@@ -183,7 +184,7 @@ group_info GetCurrentGroupInfo(void)
       ++depth;
     }
   } while (depth >= 0);
-  info.firstQ = info.sepIndex < 0 ? 1 : QSTACK.groupSeps[info.sepIndex].pos;
+  info.firstQ = info.sepIndex < 0 ? 0 : QSTACK.groupSeps[info.sepIndex].pos;
   info.nbQ = QSTACK.cur - info.firstQ + 1;
   return info;
 }

@@ -840,8 +840,8 @@ HISTORIQUE
          - Les opérations qui prenaient un groupe en paramètre peuvent
            maintenant également fonctionner comme opérateurs binaires.
          - Nouvelles opérations : ``''-op filter-deg''``, ``''-op
-           filter-v''``, ``''-op permute''``, ``''-op sort''``, ``''-op
-           subdiv-random''``.
+           filter-v''``, ``''-op names''``, ``''-op permute''``, ``''-op
+           sort''``, ``''-op subdiv-random''``.
          - L'ancien ``-op permute`` est renommé en ``''-op
            permute-random''`` ((= ``''-op shuffle''``)).
          - Redéfinition d'``''-op subdiv''``.
@@ -857,6 +857,7 @@ HISTORIQUE
            ne stockent plus les graphes en mémoire.
          - Redéfinition d'``''-op loop''`` et suppression d'``-op
            noloop`` (utiliser ``''-op loop'' 0``).
+         - Redéfinition d'``''-op iso''``.
 
          Algorithmes :
          - [[``-check bfs``]], [[``-check dfs``]] et [[``-check
@@ -895,7 +896,7 @@ HISTORIQUE
            maintenant écrire ``-test forest [[p|cc]] <sélecteur>
            [[t|and]] .``.
          - Renommage de ``-prop group-size`` en [[``-prop grp-size``]]
-           et ajout de [[``-prop cl-grp-size``]].
+           et ajout de ``-prop [[p|cl-grp-size]]/[[p|group-id]]``.
 
          Formats :
          - Les numéros de sommets ne sont plus décalés lors du
@@ -931,7 +932,8 @@ HISTORIQUE
            dont les fonctionnalités sont reprises par [[``-dup``]] et
            [[``-output``]]. [[``-discard``]] peut maintenant également
            s'appliquer aux groupes.
-         - Ajout des options [[``[open``]] et [[``]ungroup``]].
+         - Ajout des options [[``[open``]], [[``]ungroup``]],
+           [[``-group-id``]] et [[``-to-group``]].
 
          Aide :
          - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],

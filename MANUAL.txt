@@ -1011,6 +1011,9 @@ OPTIONS
       de 600 arêtes (le nombre de graphe unis est affiché avant leur
       absorption par l'opération).
 
+      L'état des groupes sur la pile pouvant être complexe à déterminer,
+      l'option [[``-print-stack[-tree]``]] permet de le visualiser.
+
 ....  ``[``
 
          Ouvre un nouveau groupe.
@@ -1040,6 +1043,13 @@ OPTIONS
 
          Équivalent à ``] -ungroup`` : ferme un groupe et le dégroupe
          immédiatement.
+
+....  ``-group-id <id>``
+
+         Donne l'identifiant ``id`` (un entier positif ou nul) au
+         dernier groupe ouvert, pour les options [[``-to-group``]] et
+         [[``-prop group-id``]]. Donner un entier négatif pour supprimer
+         l'identifiant.
 
 ....  ``-forget-ids``
 
@@ -1095,6 +1105,18 @@ OPTIONS
          Cet exemple permet d'avoir les dix valeurs maximum pour la
          propriété « degré minimum », en sondant tous les graphes de la
          pile (ou du dernier groupe encore ouvert).
+
+....  ``-to-group <id>``
+
+         Prend la requête se trouvant au sommet de la pile et la déplace
+         à la fin du groupe d'identifiant ``id``, qui doit être fermé.
+
+         Cela peut être un moyen simple de stocker dans un groupe tous
+         les graphes ayant fait partie d'un calcul, pour les afficher à
+         la fin par exemple :
+
+         Ex : gengraph [[\[]] [[-group-id]] 0 [[\]]] ''random'' 20 .5 [[-dup]] **-to-group 0** \
+                ''random-permutation'' 20 -dup **-to-group 0** ''-op permute''
 
    OPÉRATIONS
 
@@ -1449,7 +1471,10 @@ OPTIONS
 ....  ISOMORPHISME
 
          Ces opérations prennent en entrée ou fournissent en sortie un
-         isomorphisme, c'est-à-dire un graphe orienté.
+         isomorphisme, c'est-à-dire un graphe orienté. Le calcul d'un
+         isomorphisme passe par le stockage en mémoire des graphes, mais
+         est de toute façon bien trop lent pour s'appliquer à de grands
+         graphes.
 
 ....     ``''-op permute'' [variant v]``
 
@@ -1468,14 +1493,15 @@ OPTIONS
 
 ....     ``''-op iso''``
 
-            Cette opération absorbe deux graphes et les charge en
-            mémoire lors de son initialisation.
+            Fournit l'isomorphisme permettant de passer du premier
+            graphe au second. Si les deux graphes absorbés ne sont pas
+            isomorphes, cette opération fournit un graphe ``''null''``.
 
-            Si les deux graphes ne sont pas isomorphes, elle donne le
-            graphe ``''null''``. Sinon, elle donne le premier graphe.
-            L'intérêt par rapport à [[``-check iso``]] se trouve avec
-            [[``-label 1``]] : les numéros de sommets des deux graphes
-            seront affichés.
+            Ex : gengraph ''random'' 20 .5 [[-dup]] ''-op shuffle'' **-op iso**
+
+            Cet exemple est un moyen détourné d'obtenir le graphe
+            ``''random-permutation''`` sous-jacent à ``''-op
+            shuffle''``.
 
 ....  AUTRES
 
@@ -1483,8 +1509,16 @@ OPTIONS
 
             Reprend le graphe tel quel (identité). Cela peut servir à
             appliquer au graphe une géométrie avec [[``-xy``]],
-            indépendante de celle du graphe sous-jacent, cette dernière
-            pouvant être utilisée pour déterminer les arêtes du graphe.
+            indépendante de celle du graphe absorbé, cette dernière
+            pouvant être utilisée par celui-ci pour déterminer ses
+            arêtes.
+
+....     ``''-op names''``
+
+            Absorbe deux graphes et retourne le premier. Lors de
+            l'affichage du nom avec [[``-label``]], les noms issus des
+            deux graphes sont affichés. Les deux graphes doivent avoir
+            le même nombre de sommets.
 
 ....     ``''-op line-graph''``
 
@@ -2107,11 +2141,17 @@ OPTIONS
 
 ....     ``-prop id``
 
-            Identifiant du graphe (voir [[``-id``]]).
+            Identifiant du graphe (voir [[``-id``]]), −1 si absent.
 
-            Ex : gengraph ''tutte'' [[-id]] 42 **-prop id** [[-discard]]
+            Ex : gengraph ''tutte'' -id 42 **-prop id** [[-discard]]
 
             Cet exemple affiche 42.
+
+....     ``-prop group-id``
+
+            Identifiant du groupe du graphe au sommet de la pile (voir
+            [[``-group-id``]]), −1 si absent. Si un groupe est vide, son
+            identifiant ne peut pas être affiché par cette commande.
 
 ....     ``-prop stack``
 

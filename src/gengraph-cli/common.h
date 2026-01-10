@@ -29,7 +29,8 @@ enum {
 
 typedef struct {
   int type; // valeur de l'énumération ci-dessus
-  int pos; // position dans la pile de la requête avant laquelle se situe
+  int pos; // position dans la pile de la requête avant laquelle se situe le séparateur
+  int id; // -1 si aucun ID, seul l'ID de l'ouverture compte
 } group_separator;
 
 typedef struct {

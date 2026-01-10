@@ -256,11 +256,18 @@ int op_permute(query * Q)
     query_edge_data qe_data = {};
     while (QueryEdge(permQ, &qe_data)) {
       int i = permQ->i, j = permQ->j;
-      if (vAssoc[i] >= 0 || vAssocInv[j] >= 0) {
+      if (vAssoc[j] >= 0 || vAssocInv[i] >= 0) {
         RET_error(GGERR_INVALID_PARAMETER);
       }
-      vAssoc[i] = j;
-      vAssocInv[j] = i;
+      vAssoc[j] = i;
+      vAssocInv[i] = j;
+      if (!permQ->directed) {
+        if (vAssoc[i] >= 0 || vAssocInv[j] >= 0) {
+          RET_error(GGERR_INVALID_PARAMETER);
+        }
+        vAssoc[i] = j;
+        vAssocInv[j] = i;
+      }
     }
     int newI = 0;
     for (int i = 0; i < n; ++i) {

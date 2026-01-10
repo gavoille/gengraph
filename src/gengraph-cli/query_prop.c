@@ -14,6 +14,26 @@ static int qprop_id(query * Q)
 { return Q->id; }
 
 
+static int qprop_group_id(query * Q)
+{
+  int sepIndex = QSTACK.grpCur;
+  while (sepIndex >= 0 && QSTACK.groupSeps[sepIndex].pos > QSTACK.cur) {
+    --sepIndex;
+  }
+  ++sepIndex;
+  int depth = 0;
+  do {
+    --sepIndex;
+    if (sepIndex < 0 || QSTACK.groupSeps[sepIndex].type == GROUP_OPENING) {
+      --depth;
+    } else {
+      ++depth;
+    }
+  } while (depth >= 0);
+  return sepIndex < 0 ? -1 : QSTACK.groupSeps[sepIndex].id;
+}
+
+
 static int qprop_groups(query * Q)
 {
   int nbGroups = 0;
@@ -186,8 +206,9 @@ static int qprop_clique(query * Q)
 #define PROP(prop) { #prop, &qprop_##prop }
 
 qprop_t const QPROPS[] = {
-    PROP(stack), PROP(id), PROP(groups), { "grp-size", &qprop_grp_size },
-    { "cl-grp-size", &qprop_cl_grp_size }, PROP(order), PROP(size), PROP(cc),
+    PROP(stack), PROP(id), PROP(groups), { "group-id", &qprop_group_id },
+    { "grp-size", &qprop_grp_size }, { "cl-grp-size", &qprop_cl_grp_size },
+    PROP(order), PROP(size), PROP(cc),
     { "vertices", &qprop_order }, { "edges", &qprop_size },
     PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter),
     PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &qprop_cutvertex },

@@ -977,7 +977,6 @@ query * ParseOperationArgs(void)
   do {
 
     // Opérations de base
-    GRAPH_CONFIG(("identity"), op_loop, (I_CONST1(0), .nbQueries = 1, .variant = 1));
     GRAPH_CONFIG(("not"), op_not, (.nbQueries = 1));
     GRAPH_CONFIG(("loop"), op_loop, (I_USER("k|+d|-d"), .nbQueries = 1, .loop = 1), {
         if (ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || Q->param.i[0] < 0) {
@@ -1014,7 +1013,7 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("sort"), op_sort, (.nbQueries = 1));
     GRAPH_CONFIG(("subdiv-random"), op_subdiv, (I_USER("k", "z"), .nbQueries = 1));
     GRAPH_CONFIG(("prune"), op_prune, (I_USER("d"), .nbQueries = 1));
-    GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2));
+    GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2, .directed = true));
     GRAPH_CONFIG(("star"), op_star, (I_USER("n"), .nbQueries = 1));
     GRAPH_CONFIG(("apex"), op_apex, (I_USER("n"), .nbQueries = 1));
     GRAPH_CONFIG(("blow-up"), op_blowup, (I_USER("r"), .nbQueries = 1));
@@ -1031,8 +1030,10 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("union-de"), op_union_de, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("diff"), op_diff, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("inter"), op_inter, (.special = PARAMS_GROUP));
+    GRAPH_CONFIG(("names"), op_names, (.nbQueries = 2));
 
     // Opérations composées
+    GRAPH_CONFIG(("identity"), op_loop, (I_CONST1(0), .nbQueries = 1, .variant = 1));
     GRAPH_CONFIG(("subdiv"), op_subdiv, (I_CONST1(0), I_USER("k"), .nbQueries = 1));
     GRAPH_CONFIG(("union-d"), op_union_s, (I_CONST1(0), .special = PARAMS_GROUP));
 

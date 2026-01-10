@@ -57,14 +57,19 @@ static void PrintStack(bool tree)
     char const * prefix = "";
     for (int q = 0; q <= QSTACK.cur + 1; ++q) {
       while (grp <= QSTACK.grpCur && QSTACK.groupSeps[grp].pos == q) {
-        printf("%s%s", prefix, QSTACK.groupSeps[grp].type == GROUP_OPENING ? "[" : "]");
-        prefix = " ";
+        if (QSTACK.groupSeps[grp].type == GROUP_OPENING) {
+          printf("%s[", prefix);
+          prefix = " ";
+        } else {
+          printf(" ]");
+          prefix = "; ";
+        }
         ++grp;
       }
       if (q <= QSTACK.cur) {
         printf("%s", prefix);
         PrintGraphName(stdout, QSTACK.stack[q], false);
-        prefix = " ";
+        prefix = "; ";
       }
     }
     printf("\n");

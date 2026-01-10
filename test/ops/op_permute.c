@@ -33,7 +33,7 @@ int main(void)
     QueryList(Q2, i);
     for (int a = 0; a < Q2->d; ++a) {
       int j = Q2->L[a];
-      vAssoc[i] = j;
+      vAssoc[j] = i;
     }
     free(Q2->L);
   }

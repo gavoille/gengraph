@@ -182,8 +182,9 @@ void MakeGraphSym(graph * G)
   NALLOC0(int, d, G->n);
   for (int u = 0; u < G->n; ++u) {
     for (int a = 0; a < G->d[u]; ++a) {
-      if (G->L[u][a] != u) {
-        ++d[G->L[u][a]]; // on compte les degrés à rajouter
+      int * L = G->L[u];
+      if (L[a] != u) {
+        ++d[L[a]]; // on compte les degrés à rajouter
       }
     }
   }
@@ -193,8 +194,9 @@ void MakeGraphSym(graph * G)
   }
   for (int u = 0; u < G->n; ++u) {
     for (int a = 0; a < d[u]; ++a) {
-      if (G->L[u][a] != u) {
-        AddArc(G, G->L[u][a], u); // on ajoute les arcs
+      int * L = G->L[u];
+      if (L[a] != u) {
+        AddArc(G, L[a], u); // on ajoute les arcs
       }
     }
   }

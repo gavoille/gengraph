@@ -347,7 +347,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   le graphe est un graphe ligne, sinon O(n+m).
 */
 {
-  assert(lineG != NULL && lineG->sym);
+  assert(lineG != NULL);
   if (!lineG->sym || (checkIsLineGraph && !GraphIsSimple(lineG))) {
     FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH);
   }
