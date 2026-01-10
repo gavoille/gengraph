@@ -74,11 +74,12 @@ static void searchInManual(FILE * manual)
     rewind(manual);
     while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
       int headingLevel = getHeadingLevel(line.s);
-      if (headingLevel >= INSTR_FIRST_LEVEL && line.s[headingPrefixesLen[headingLevel]] != '#') {
-        Clih_ParserBuf option_buf = replaceAll(line.s + headingPrefixesLen[headingLevel], &rmDelimsData), option;
-        trimLineFeed(option_buf.s);
-        *getHintSuffix(option_buf.s) = '\0';
-        OptionCasesState state = { option_buf.s, option.s };
+      char * text = line.s + headingPrefixesLen[headingLevel];
+      if (headingLevel > 0 && isInstructionHeading(text) && text[0] != '#') {
+        Clih_ParserBuf optionBuf = replaceAll(text, &rmDelimsData), option;
+        trimLineFeed(optionBuf.s);
+        *getHintSuffix(optionBuf.s) = '\0';
+        OptionCasesState state = { optionBuf.s, option.s };
         while (getOptionCase(&state)) {
           Clih_ParserBuf words[depth + 1];
           int nbRead = 0, pos = 0, subPos;

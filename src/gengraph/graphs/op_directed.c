@@ -28,7 +28,7 @@ int op_half(query * Q)
   }
   }
 
-  return opaux_unary_samev(Q);
+  return op_identity(Q);
 }
 
 
@@ -60,5 +60,5 @@ int op_transpose(query * Q)
     break;
   }
 
-  return opaux_unary_samev(Q);
+  return op_identity(Q);
 }

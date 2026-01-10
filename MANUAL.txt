@@ -186,7 +186,7 @@ DESCRIPTION
         d'un test, et sera consommée avec.
 
       Les requêtes sont créées par les commandes de graphe (voir
-      [[GRAPHES]]) et les commandes d'opération (voir [[``-op``]]).
+      [[GRAPHES]]) et les commandes d'opération (voir [[OPÉRATIONS]]).
 
       Si les performances ne vous préoccupent pas, vous n'avez
       généralement pas besoin de penser aux deux états en italique : en
@@ -1096,58 +1096,109 @@ OPTIONS
          propriété « degré minimum », en sondant tous les graphes de la
          pile (ou du dernier groupe encore ouvert).
 
-   OPÉRATIONS ET ALGORITHMES
+   OPÉRATIONS
 
-....  ``-op <mode> [<paramètre>]...``
+      Ces options placent sur la pile une opération, qui fonctionne
+      comme une requête de graphe, qui a absorbé un ou plusieurs graphes
+      au sommet de la pile. Le nombre de graphes absorbés, s'il n'est
+      pas indiqué explicitement dans la description de l'opération, est
+      de 1. Une opération peut également accepter un groupe (voir
+      [[GROUPES DE REQUÊTES]]) ; si elle n'est pas précédée par un
+      groupe, elle prendra les deux graphes au sommet de la pile. Les
+      graphes absorbés sont tout bonnement extraits de la pile pour
+      devenir les paramètres de l'opération.
 
-         Ces options placent sur la pile une opération, qui fonctionne
-         comme une requête de graphe, qui a absorbé un ou plusieurs
-         graphes au sommet de la pile. Le nombre de graphes absorbés,
-         s'il n'est pas indiqué explicitement dans la description de
-         l'opération, est de 1. Une opération peut également accepter un
-         groupe (voir [[GROUPES DE REQUÊTES]]) ; si elle n'est pas
-         précédée par un groupe, elle prendra les deux graphes au sommet
-         de la pile. Les graphes absorbés sont tout bonnement extraits
-         de la pile pour devenir les paramètres de l'opération.
+      En général, l'opération transmet à ses opérandes son mode de
+      génération ([[``-fast``]]), son caractère orienté ou non orienté
+      ([[``-[un]directed``]]) et l'activation des boucles
+      ([[``-[no]loop``]] sans ``-fast``), sauf si les requêtes étaient
+      déjà initialisées ([[``-init``]]) avant leur absorption.
 
-         En général, l'opération transmet à ses opérandes son mode de
-         génération ([[``-fast``]]), son caractère orienté ou non
-         orienté ([[``-[un]directed``]]) et l'activation des boucles
-         ([[``-[no]loop``]] sans ``-fast``), sauf si les requêtes
-         étaient déjà initialisées ([[``-init``]]) avant leur
-         absorption.
+      Si elles ne sont pas elles-mêmes paramétrées par une option
+      ``-xy``, certaines opérations recopient les positions des sommets
+      du graphe qu'elles absorbent.
 
-         Si elles ne sont pas elles-mêmes paramétrées par une option
-         ``-xy``, certaines opérations recopient les positions des
-         sommets du graphe qu'elles absorbent.
+      Les opérations utilisent les modes de génération paresseux de
+      leurs opérandes pour prendre également en charge un ou plusieurs
+      modes de génération paresseux (au moins la génération par matrice,
+      sauf quelques rares exceptions). La plupart des opérations
+      prennent en charge un mode [[``-fast``]], qui va généralement
+      utiliser la génération par liste ou par arêtes des graphes
+      absorbés, éventuellement émulée par la génération par matrice.
+      Pour éviter la lente émulation, il peut être préférable d'utiliser
+      [[``-store``]] sur les opérandes.
 
-         Les opérations utilisent les modes de génération paresseux de
-         leurs opérandes pour prendre également en charge un ou
-         plusieurs modes de génération paresseux (au moins la génération
-         par matrice, sauf quelques rares exceptions). La plupart des
-         opérations prennent en charge un mode [[``-fast``]], qui va
-         généralement utiliser la génération par liste ou par arêtes des
-         graphes absorbés, éventuellement émulée par la génération par
-         matrice. Pour éviter la lente émulation, il peut être
-         préférable d'utiliser [[``-store``]] sur les opérandes.
+....  UNAIRES INCLASSABLES
 
-....     ``''-op identity''`` ((= ``''-op del-v'' 0``))
+....     ``''-op identity''``
 
             Reprend le graphe tel quel (identité). Cela peut servir à
             appliquer au graphe une géométrie avec [[``-xy``]],
             indépendante de celle du graphe sous-jacent, cette dernière
             pouvant être utilisée pour déterminer les arêtes du graphe.
 
+....     ``''-op line-graph''``
+
+            Calcule le graphe ligne dit aussi graphe adjoint. Les arêtes
+            deviennent les sommets, et sont connectées aux arêtes avec
+            lesquelles elles avaient une extrémité en commun. Dans le
+            graphe adjoint d'un graphe orienté, les arcs devenus sommets
+            ont des arcs sortants vers les arcs sortants de leur sommet
+            destination, c'est-à-dire qu'on obtient la transformation
+            suivante :
+
+            !!! 1->2->3
+
+            !!! (1,2)->(2,3)
+
+            L'algorithme utilisé est en O(n+m×d), avec n, m et d
+            respectivement le nombre de sommets, le nombre d'arêtes et
+            le degré sortant maximum du graphe à traiter.
+
+            Les noms des sommets (``[[-label]] 1``) sont composés des
+            identifiants des extrémités des arêtes dans le graphe
+            absorbé.
+
+            Voir aussi ``''line-graph''``.
+
+....     ``''-op line-graph-root'' [variant v]``
+....     ``''-op iligra'' [variant v]``
+
+            Calcule le graphe racine (/'/root graph/'/) dont le graphe
+            est un graphe ligne (voir ``''-op line-graph''``), s'il y en
+            a un et un seul — sans quoi le graphe ``''null''`` sera
+            remis. L'algorithme ne prend en charge que les graphes
+            simples non orientés.
+
+            La fonction utilise l'algorithme ILIGRA, en O(n+m) où n est
+            le nombre de sommets du graphe à traiter et m est son nombre
+            d'arêtes.
+
+            Une variante (``v``=1) permet d'exécuter la fonction en
+            sautant certaines vérifications nécessaires pour garantir
+            que le graphe est bien un graphe ligne simple. Cela peut
+            significativement améliorer les performances (bien que la
+            complexité dans le pire des cas reste la même). Un graphe
+            non nul (incorrect) risque alors d'être fourni en sortie
+            même si le graphe en entrée n'est pas un graphe ligne ou
+            n'est pas simple. Cette variante est donc utile si on sait
+            déjà qu'on a un graphe ligne simple.
+
+            Le ``''triangle''`` est le seul graphe ligne connexe à avoir
+            plusieurs graphes racines : lui-même et la griffe
+            (``''claw''``). Les graphes lignes ont notamment la
+            propriété de ne pas contenir la griffe comme sous-graphe
+            induit.
+
+            Cette opération charge les graphes en mémoire.
+
+....  ARÊTES
+
+         Ces opérations absorbent un graphe et agissent sur ses arêtes.
+
 ....     ``''-op not''``
 
             Calcule le complémentaire.
-
-....     ``''-op loop'' k|+d|-d``
-
-            Laisse exactement ``k`` boucles à chaque sommet, ou ajoute
-            ``d`` boucles à chaque sommet (avec ``+``), ou supprime
-            ``d`` boucles de chaque sommet (avec ``-``). Active
-            [[``-loop``]].
 
 ....     ``''-op half''``
 
@@ -1174,13 +1225,6 @@ OPTIONS
             Le procédé consiste à éliminer les voisins vus précédemment
             dans la liste d'adjacence.
 
-....     ``''-op sort''``
-
-            Trie le voisinage de chaque sommet. Cette opération interdit
-            la génération arête par arête, et trie les arêtes lors de la
-            génération par liste. Si elle n'est pas combinée avec
-            l'option [[``-fast``]], elle est sans effet.
-
 ....     ``''-op del-e'' p``
 
             Supprime chaque arête avec une probabilité ``p``. Toutefois,
@@ -1189,6 +1233,86 @@ OPTIONS
             Si ``p``<0, −``p`` est la proportion d'arêtes supprimées.
             Cette variante charge en mémoire les arêtes du graphe
             absorbé.
+
+....     ``''-op redirect'' p``
+
+            Redirige chaque arête ``i-j`` ou ``i->j``, avec une
+            probabilité ``p``, en ``i-k`` ou ``i->k``, où k est choisi
+            aléatoirement parmi les sommets. Cette opération peut créer
+            et supprimer des boucles et des arêtes parallèles.
+
+            Cette opération passe en état stockée à partir du moment où
+            on tente de lire son résultat autrement qu'arête par arête.
+
+....     ``''-op subst-e'' u v``
+
+            Remplace toutes les arêtes i-j d'un graphe G par un graphe
+            H, en fusionnant i et j avec respectivement les sommets
+            ``u`` et ``v`` de H.
+
+            Ex : gengraph ''star'' 5 ''cycle'' 4 ''-op subst-e'' 0 2 [[-visu]]
+
+            Cet exemple génère une étoile dont les 5 branches sont des
+            cycles de 4 sommets.
+
+            En orienté, substituer toutes les arêtes par un ``''path''
+            2`` est équivalent à utiliser ``''-op transpose''``, sauf
+            que le graphe G est chargé en mémoire.
+
+            ``''-op subdiv'' z`` est équivalent à ``''path'' z+2 ''-op
+            subst-e'' 0 z+1``.
+
+            Avec ``[[-label]] 1``, les sommets du graphe G gardent le
+            même nom, et les sommets du graphe H ont le format ``e:i``
+            où ``e`` est le numéro de l'arête substituée et ``i`` est le
+            nom d'origine du sommet.
+
+            Cette opération charge le graphe G en mémoire.
+
+....     ``''-op subdiv'' z`` ((= ``''-op subdiv-random'' 0 z``))
+
+            Subdivise uniformément le graphe de sorte que chaque arête
+            possède ``k`` nouveaux sommets.
+
+            Ex : gengraph ''clique'' 4 ''-op subdiv'' 30 [[-visu]]
+
+            Cette opération est généralisée par ``''-op
+            subdiv-random''`` mais également par ``''-op subst-e''``.
+
+....     ``''-op subdiv-random'' k z``
+
+            Subdivise aléatoirement le graphe en rajoutant ``k`` sommets
+            au milieu des arêtes et au moins ``z`` par arête. Si
+            ``k``<0, alors c'est équivalent à mettre −``k``·m comme
+            paramètre, où m est le nombre d'arêtes du graphe absorbé.
+            ``z`` prime sur ``k`` en cas de conflit (c'est-à-dire si
+            ``z``·m<``k``).
+
+            Ex : gengraph ''binary'' 4 ''-op subdiv-random'' -2 1 [[-visu]]
+
+            Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
+            partir de 0 après un signe « + ».
+
+            Cette opération passe en état stockée à partir du moment où
+            on tente de lire son résultat autrement qu'arête par arête.
+
+....  SOMMETS
+
+         Ces opérations absorbent un graphe et agissent sur ses sommets.
+
+....     ``''-op loop'' k|+d|-d``
+
+            Laisse exactement ``k`` boucles à chaque sommet, ou ajoute
+            ``d`` boucles à chaque sommet (avec ``+``), ou supprime
+            ``d`` boucles de chaque sommet (avec ``-``). Active
+            [[``-loop``]].
+
+....     ``''-op sort''``
+
+            Trie le voisinage de chaque sommet. Cette opération interdit
+            la génération arête par arête, et trie les arêtes lors de la
+            génération par liste. Si elle n'est pas combinée avec
+            l'option [[``-fast``]], elle est sans effet.
 
 ....     ``''-op del-v'' p``
 
@@ -1208,36 +1332,12 @@ OPTIONS
             dans ``sélecteur``. Voir [[``-test``]] pour le format de
             ``sélecteur``.
 
-....     ``''-op permute'' [variant v]``
-
-            Permute les numéros des sommets selon un deuxième graphe,
-            toujours considéré comme orienté, dont chaque sommet doit
-            soit être isolé soit avoir un arc vers son nouveau numéro et
-            un arc depuis le sommet qui prend son numéro. Ce deuxième
-            graphe peut avoir moins de sommets que le premier mais ne
-            doit pas en avoir plus.
-
-            Si ``v``=1, les sommets isolés sans boucle sont supprimés.
-
-            Ex1 : gengraph ''cycle'' 6 ''load-str'' '3->1->2->4->3' ''-op permute'' [[-label]] 2 [[-visu]]
-            Ex2 : gengraph ''triangle'' ''clique'' 4 ''-op union-s'' 2 0 . ''load-str'' 0-2 ''-op permute'' -label 2 -visu
-
 ....     ``''-op permute-random''`` ((= ``''random-permutation'' n ''-op permute''``))
 ....     ``''-op shuffle''`` ((= ``''random-permutation'' n ''-op permute''``))
 
             Permute aléatoirement les numéros de sommets. Les numéros de
             sommets demeurent dans [0, n[ où n est le nombre de sommets
             du graphe.
-
-....     ``''-op redirect'' p``
-
-            Redirige chaque arête ``i-j`` ou ``i->j``, avec une
-            probabilité ``p``, en ``i-k`` ou ``i->k``, où k est choisi
-            aléatoirement parmi les sommets. Cette opération peut créer
-            et supprimer des boucles et des arêtes parallèles.
-
-            Cette opération passe en état stockée à partir du moment où
-            on tente de lire son résultat autrement qu'arête par arête.
 
 ....     ``''-op star'' n``
 
@@ -1273,31 +1373,6 @@ OPTIONS
             ``r``≥0. Chaque sommet est remplacé par un stable à ``r``
             sommets, et chaque arête par un biparti complet K,,r,r,,.
 
-....     ``''-op subst-e'' u v``
-
-            Remplace toutes les arêtes i-j d'un graphe G par un graphe
-            H, en fusionnant i et j avec respectivement les sommets
-            ``u`` et ``v`` de H.
-
-            Ex : gengraph ''star'' 5 ''cycle'' 4 ''-op subst-e'' 0 2 [[-visu]]
-
-            Cet exemple génère une étoile dont les 5 branches sont des
-            cycles de 4 sommets.
-
-            En orienté, substituer toutes les arêtes par un ``''path''
-            2`` est équivalent à utiliser ``''-op transpose''``, sauf
-            que le graphe G est chargé en mémoire.
-
-            ``''-op subdiv'' n`` est équivalent à ``''path'' n+2 ''-op
-            subst-e'' 0 n+1``.
-
-            Avec ``[[-label]] 1``, les sommets du graphe G gardent le
-            même nom, et les sommets du graphe H ont le format ``e:i``
-            où ``e`` est le numéro de l'arête substituée et ``i`` est le
-            nom d'origine du sommet.
-
-            Cette opération charge le graphe G en mémoire.
-
 ....     ``''-op subst-v'' v``
 
             Remplace tous les sommets u d'un graphe G par un graphe H,
@@ -1306,33 +1381,6 @@ OPTIONS
             Avec ``[[-label]] 1``, les sommets fusionnés gardent leur
             nom dans G, et les sommets du graphe H ont le format ``u:i``
             où ``u`` est leur nom dans G et ``i`` est leur nom dans H.
-
-....     ``''-op subdiv'' z`` ((= ``''-op subdiv-random'' 0 z``))
-
-            Subdivise uniformément le graphe de sorte que chaque arête
-            possède ``k`` nouveaux sommets.
-
-            Ex : gengraph ''clique'' 4 ''-op subdiv'' 30 [[-visu]]
-
-            Cette opération est généralisée par ``''-op
-            subdiv-random''`` mais également par ``''-op subst-e''``.
-
-....     ``''-op subdiv-random'' k z``
-
-            Subdivise aléatoirement le graphe en rajoutant ``k`` sommets
-            au milieu des arêtes et au moins ``z`` par arête. Si
-            ``k``<0, alors c'est équivalent à mettre −``k``·m comme
-            paramètre, où m est le nombre d'arêtes du graphe absorbé.
-            ``z`` prime sur ``k`` en cas de conflit (c'est-à-dire si
-            ``z``·m<``k``).
-
-            Ex : gengraph ''binary'' 4 ''-op subdiv-random'' -2 1 [[-visu]]
-
-            Avec ``[[-label]] 1``, les nouveaux sommets sont numérotés à
-            partir de 0 après un signe « + ».
-
-            Cette opération passe en état stockée à partir du moment où
-            on tente de lire son résultat autrement qu'arête par arête.
 
 ....     ``''-op prune'' d``
 
@@ -1359,6 +1407,11 @@ OPTIONS
             chaque sommet v du second, un sommet (u,v), connecté à
             (u',v') si le premier graphe contient l'arête ``u-u'`` et si
             le second contient l'arête ``v-v'``.
+
+....  CONNEXITÉ
+
+         Ces opérations absorbent un graphe et fournissent un résultat
+         dépendant de l'existence de chemins entre les sommets.
 
 ....     ``''-op maincc''``
 
@@ -1390,6 +1443,13 @@ OPTIONS
 
             L'algorithme utilisé est le même que celui d'``''-op
             maincc''`` : parcours des arêtes, union-find.
+
+....  ENSEMBLISTES
+
+         Ces opérations absorbent un groupe de graphes, ou les deux
+         graphes les précédant (au maximum, et sans sortir du groupe ou
+         rentrer dans un groupe imbriqué) si elles ne sont pas précédées
+         par un groupe.
 
 ....     ``''-op union''``
 
@@ -1450,60 +1510,25 @@ OPTIONS
             le moins de sommets. Les noms des sommets (``[[-label]] 1``)
             sont ceux du premier graphe.
 
-....     ``''-op line-graph''``
+....  ISOMORPHISME
 
-            Calcule le graphe ligne dit aussi graphe adjoint. Les arêtes
-            deviennent les sommets, et sont connectées aux arêtes avec
-            lesquelles elles avaient une extrémité en commun. Dans le
-            graphe adjoint d'un graphe orienté, les arcs devenus sommets
-            ont des arcs sortants vers les arcs sortants de leur sommet
-            destination, c'est-à-dire qu'on obtient la transformation
-            suivante :
+         Ces opérations prennent en entrée ou fournissent en sortie un
+         isomorphisme, c'est-à-dire un graphe orienté.
 
-            !!! 1->2->3
+....     ``''-op permute'' [variant v]``
 
-            !!! (1,2)->(2,3)
+            Permute les numéros des sommets selon un deuxième graphe,
+            toujours considéré comme orienté, dont chaque sommet doit
+            soit être isolé soit avoir un arc vers son nouveau numéro et
+            un arc depuis le sommet qui prend son numéro. Ce deuxième
+            graphe peut avoir moins de sommets que le premier mais ne
+            doit pas en avoir plus.
 
-            L'algorithme utilisé est en O(n+m×d), avec n, m et d
-            respectivement le nombre de sommets, le nombre d'arêtes et
-            le degré sortant maximum du graphe à traiter.
+            Si ``v``=1, les sommets absents ou isolés et sans boucle
+            sont supprimés.
 
-            Les noms des sommets (``[[-label]] 1``) sont composés des
-            identifiants des extrémités des arêtes dans le graphe
-            absorbé.
-
-            Voir aussi ``''line-graph''``.
-
-....     ``''-op line-graph-root'' [variant v]``
-....     ``''-op iligra'' [variant v]``
-
-            Calcule le graphe racine (/'/root graph/'/) dont le graphe
-            est un graphe ligne (voir ``''-op line-graph''``), s'il y en
-            a un et un seul — sans quoi le graphe ``''null''`` sera
-            remis. L'algorithme ne prend en charge que les graphes
-            simples non orientés.
-
-            La fonction utilise l'algorithme ILIGRA, en O(n+m) où n est
-            le nombre de sommets du graphe à traiter et m est son nombre
-            d'arêtes.
-
-            Une variante (``v``=1) permet d'exécuter la fonction en
-            sautant certaines vérifications nécessaires pour garantir
-            que le graphe est bien un graphe ligne simple. Cela peut
-            significativement améliorer les performances (bien que la
-            complexité dans le pire des cas reste la même). Un graphe
-            non nul (incorrect) risque alors d'être fourni en sortie
-            même si le graphe en entrée n'est pas un graphe ligne ou
-            n'est pas simple. Cette variante est donc utile si on sait
-            déjà qu'on a un graphe ligne simple.
-
-            Le ``''triangle''`` est le seul graphe ligne connexe à avoir
-            plusieurs graphes racines : lui-même et la griffe
-            (``''claw''``). Les graphes lignes ont notamment la
-            propriété de ne pas contenir la griffe comme sous-graphe
-            induit.
-
-            Cette opération charge les graphes en mémoire.
+            Ex1 : gengraph ''cycle'' 6 ''load-str'' '3->1->2->4->3' ''-op permute'' [[-label]] 2 [[-visu]]
+            Ex2 : gengraph ''triangle'' ''clique'' 4 ''-op union-s'' 2 0 . ''load-str'' 0-2 ''-op permute'' -label 2 -visu
 
 ....     ``''-op iso''``
 
@@ -1515,6 +1540,8 @@ OPTIONS
             L'intérêt par rapport à [[``-check iso``]] se trouve avec
             [[``-label 1``]] : les numéros de sommets des deux graphes
             seront affichés.
+
+   ALGORITHMES
 
 ....  ``-check <mode> [<paramètre>]... [variant <v>]``
 ....  -check [info|bfs <s_1> … <s_n> .|bellman <s_1> … <s_n> .|stretch|volm|ball <r>|ncc|connected|dfs <s_1> … <s_n> .|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kindepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] [variant <v>] ....
@@ -1769,9 +1796,9 @@ OPTIONS
             ont le même nombre de sommets, le test est équivalent à
             celui du sous-graphe ([[``-check sub``]]). Dans le cas
             positif, un modèle de H dans G est fourni. L'exemple
-            ci-dessous teste si le graphe H = cube est un mineur de G =
-            K,,3,7,,. La réponse est non, après 2 729 118 tests en 16"
-            environ.
+            ci-dessous teste si le graphe H = ``''cube''`` est un mineur
+            de G = K,,3,7,,. La réponse est non, après 2 729 118 tests
+            en 16" environ.
 
             Ex : gengraph ''bipartite'' 3 7 ''cube'' **-check minor**
 

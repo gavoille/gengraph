@@ -271,8 +271,8 @@ static void printTocOfFile(FILE * manual, bool history)
         printf("%*s</li>\n", indent);
       }
       int prefixLen = headingPrefixesLen[headingLevel];
-      char const * text = line.s + prefixLen;
-      if (history && getHeadingLevel(line.s) == 3) {
+      char * text = line.s + prefixLen;
+      if (history && headingLevel == 3) {
         removeHistoryHeadingColon(line.s);
         Clih_ParserBuf formatted = replaceAll(text, &delimitersNoLinks);
         printf("%*s<li\n%*s  ><a href=\"#%s\">%s</a>", indent, indent, genHistoryHtmlId(text).s, formatted.s);
@@ -280,7 +280,7 @@ static void printTocOfFile(FILE * manual, bool history)
         trimLineFeed(line.s);
         Clih_ParserBuf formatted = replaceAll(text, &delimitersNoLinks);
         printf("%*s<li\n%*s  ><a href=\"#%s\">%s", indent, indent, genHtmlId(text).s, formatted.s);
-        if (headingLevel >= INSTR_FIRST_LEVEL) {
+        if (isInstructionHeading(text)) {
           while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL && has_prefix(line.s, headingPrefixes[headingLevel]) &&
               isNonPrefix(line.s[prefixLen])) {
             if (*getHintSuffix(line.s) == '\0') {

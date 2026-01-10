@@ -10,8 +10,6 @@
 #include <ctype.h>
 
 
-#define INSTR_FIRST_LEVEL 3
-
 #define CLIH_CODE "``"
 #define CLIH_SUP "^^"
 #define CLIH_SUB ",,"
@@ -88,6 +86,9 @@ inline bool isNonPrefix(char crt)
 
 int getHeadingLevel(char const * line);
 char * getHintSuffix(char * line);
+
+inline bool isInstructionHeading(char * text)
+{ return has_prefix(text, CLIH_CODE) || *getHintSuffix(text) != '\0'; }
 
 bool isExampleStart(int indent, char const * line, int * pos);
 

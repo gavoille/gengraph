@@ -58,6 +58,8 @@ char * getHintSuffix(char * line)
   return line + (suffixPos > 0 && has_prefix(line + suffixPos, " ....") ? suffixPos : lineLen);
 }
 
+extern inline bool isInstructionHeading(char * text);
+
 bool isExampleStart(int indent, char const * line, int * pos)
 {
   return indent >= 6 &&

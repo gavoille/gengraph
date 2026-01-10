@@ -200,40 +200,6 @@ int opaux(query * Q)
   return 1;
 }
 
-int opaux_unary_samev(query * Q)
-/*
-  Fonction auxiliaire pour les opérations unaires ne modifiant pas les
-  sommets.
-*/
-{
-  query * subQ = Q->param.Q[0];
-
-  switch (Q->code) {
-  case QUERY_INIT:
-    opaux(Q);
-    if (subQ->xy != NULL && Q->xy == NULL) {
-      Q->xy = new_query_xy();
-      Q->xy->type = XY_USER;
-      ALLOC(Q->xy->pos, subQ->n);
-      memcpy(Q->xy->pos, subQ->xy->pos, subQ->n * sizeof(*Q->xy->pos));
-    }
-    RET_n(subQ->n);
-
-  case QUERY_ADJ:
-    RET_a(QueryAdj(subQ, Q->i, Q->j));
-
-  case QUERY_NAME:
-    strcpy(Q->name, QueryName(subQ, Q->i));
-    return 0;
-
-  case QUERY_REINIT:
-  case QUERY_END:
-    return opaux(Q);
-  }
-
-  return 1;
-}
-
 void opaux_stored_init(query * Q)
 /*
   Fonction auxiliaire pour les opérations qui requièrent que les graphes
@@ -287,6 +253,10 @@ int opaux_vassoc(query * Q)
     return 0;
   }
 
+  case QUERY_REINIT:
+    QueryReinit(subQ, NULL);
+    break;
+
   case QUERY_ADJ: {
     struct optim * optim = Q->data;
     RET_a(QueryAdjOrdered(subQ, optim->vAssoc[Q->i], optim->vAssoc[Q->j]));
@@ -308,6 +278,15 @@ int opaux_vassoc(query * Q)
     REALLOC(Q->L, Q->d);
     return 0;
   }
+
+  case QUERY_EDGE:
+    if (QueryCall(subQ, EDGE) != 0) {
+      return 1;
+    }
+    struct optim * optim = Q->data;
+    Q->i = optim->vAssocInv[subQ->i];
+    Q->j = optim->vAssocInv[subQ->j];
+    return 0;
 
   case QUERY_NAME: {
     struct optim * optim = Q->data;

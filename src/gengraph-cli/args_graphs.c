@@ -977,6 +977,7 @@ query * ParseOperationArgs(void)
   do {
 
     // Opérations de base
+    GRAPH_CONFIG(("identity"), op_identity, (D_CONST(0.), .nbQueries = 1));
     GRAPH_CONFIG(("not"), op_not, (.nbQueries = 1));
     GRAPH_CONFIG(("loop"), op_loop, (I_USER("k|+d|-d"), .nbQueries = 1, .loop = 1), {
         if (ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || Q->param.i[0] < 0) {
@@ -1032,7 +1033,6 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("inter"), op_inter, (.special = PARAMS_GROUP));
 
     // Opérations composées
-    GRAPH_CONFIG(("identity"), op_del_v, (D_CONST(0.), .nbQueries = 1));
     GRAPH_CONFIG(("subdiv"), op_subdiv, (I_CONST1(0), I_USER("k"), .nbQueries = 1));
     GRAPH_CONFIG(("union-d"), op_union_s, (I_CONST1(0), .special = PARAMS_GROUP));
 

@@ -15,13 +15,13 @@ int op_del_e_pos(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (opaux_unary_samev(Q) != 0) return 1;
+    op_identity(Q);
     INIT_OPTIM(.threshold = Q->param.d[0] * (UINT32_MAX + 1.), .lastEdge = -1);
     return 0;
 
   case QUERY_ADJ: {
     struct optim * optim = Q->data;
-    opaux_unary_samev(Q);
+    op_identity(Q);
     QueryRandomChangePos(Q, Q->i, Q->j, &optim->lastEdge, 1);
     RET_a(RAND_r(&Q->rng) >= optim->threshold ? Q->a : 0);
   }
@@ -48,7 +48,7 @@ int op_del_e_pos(query * Q)
   }
   }
 
-  return opaux_unary_samev(Q);
+  return op_identity(Q);
 }
 
 int op_del_e_neg(query * Q)
@@ -58,7 +58,7 @@ int op_del_e_neg(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (opaux_unary_samev(Q) != 0) return 1;
+    op_identity(Q);
     DynArr(couple) subEdges = {};
     query_edge_data qe_data = {};
     while (QueryEdge(subQ, &qe_data)) {
@@ -97,7 +97,7 @@ int op_del_e_neg(query * Q)
     break;
 
   case QUERY_NAME:
-    return opaux_unary_samev(Q);
+    return op_identity(Q);
   }
 
   return stored(Q);
@@ -326,5 +326,5 @@ int op_redirect(query * Q)
   }
   }
 
-  return opaux_unary_samev(Q);
+  return op_identity(Q);
 }
