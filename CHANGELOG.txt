@@ -841,7 +841,7 @@ HISTORIQUE
            maintenant également fonctionner comme opérateurs binaires.
          - Nouvelles opérations : ``''-op filter-deg''``, ``''-op
            filter-v''``, ``''-op giso-names''``, ``''-op names''``,
-           ``''-op permute''``, ``''-op sort''``, ``''-op
+           ``''-op apply-giso''``, ``''-op sort''``, ``''-op
            subdiv-random''``.
          - L'ancien ``-op permute`` est renommé en ``''-op
            permute-random''`` ((= ``''-op shuffle''``)).
@@ -858,7 +858,9 @@ HISTORIQUE
            ne stockent plus les graphes en mémoire.
          - Redéfinition d'``''-op loop''`` et suppression d'``-op
            noloop`` (utiliser ``''-op loop'' 0``).
-         - Redéfinition d'``''-op iso''``.
+         - Redéfinition d'``''-op iso''``. Utiliser ``''-op iso'' ''-op
+           giso-names''`` pour obtenir le même résultat que
+           précédemment.
 
          Algorithmes :
          - [[``-check bfs``]], [[``-check dfs``]] et [[``-check

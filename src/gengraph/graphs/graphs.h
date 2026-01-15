@@ -121,8 +121,7 @@ adjacency_t
 // Opérations
 adjacency_t
   op_not, op_loop, op_simplify, op_sort, op_names,
-  op_del_e, op_del_v, op_filter_v, op_filter_deg, op_prune, op_permute,
-    op_redirect,
+  op_del_e, op_del_v, op_filter_v, op_filter_deg, op_prune, op_redirect,
   op_half, op_transpose,
   op_linegraph, op_linegraph_root,
   op_star, op_apex,
@@ -130,7 +129,7 @@ adjacency_t
   op_cartesian_prod, op_tensor_prod,
   op_accessible, op_maincc, group_op_cc,
   op_union, op_union_s, op_union_de, op_diff, op_inter,
-  op_giso_names, op_iso;
+  op_apply_giso, op_giso_names, op_iso;
 
 
 #endif

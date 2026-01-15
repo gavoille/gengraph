@@ -3,6 +3,143 @@
 #include "../algos/algos.h"
 
 
+typedef struct vllist vllist;
+struct vllist {
+  int v;
+  vllist * next;
+};
+
+static vllist * VllistPrepend(vllist * l, int v)
+{
+  NALLOCO(vllist, newL, { v, l });
+  return newL;
+}
+
+static void VllistFree(vllist * l)
+{
+  while (l != NULL) {
+    vllist * next = l->next;
+    free(l);
+    l = next;
+  }
+}
+
+
+int op_apply_giso(query * Q)
+{
+  struct optim {
+    vllist * * vAssoc, * * vAssocInv; // comme dans opaux_vassoc, mais généralisé
+  };
+
+  query * subQ = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_INIT: {
+    if (Q->variant < 0 || 1 < Q->variant) {
+      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
+    }
+
+    query * permQ = Q->param.Q[1];
+    TransferPropertiesToSubQ(Q, subQ);
+    QueryInit(subQ);
+    if (!permQ->initialized) {
+      TransferPropertiesToSubQ(Q, permQ);
+      permQ->directed = true;
+    }
+    adjacency_t random_permutation;
+    if (permQ->adj == random_permutation && permQ->param.i[0] < 0) {
+      permQ->param.i[0] = subQ->n; // pour faire fonctionner -op permute
+    }
+    QueryInit(permQ);
+    if (permQ->n > subQ->n) {
+      RET_error(GGERR_INVALID_PARAMETER);
+    }
+
+    int n = subQ->n;
+    NALLOC0(vllist *, vAssoc, n);
+    NALLOC0(vllist *, vAssocInv, n);
+    query_edge_data qe_data = {};
+    while (QueryEdge(permQ, &qe_data)) {
+      int i = permQ->i, j = permQ->j;
+      vAssoc[j] = VllistPrepend(vAssoc[j], i);
+      vAssocInv[i] = VllistPrepend(vAssocInv[i], j);
+      if (!permQ->directed) {
+        vAssoc[i] = VllistPrepend(vAssoc[i], j);
+        vAssocInv[j] = VllistPrepend(vAssocInv[j], i);
+      }
+    }
+    QueryReinit(subQ, &qe_data);
+
+    // gestion des sommets isolés sans boucle
+    int newI = 0;
+    for (int i = 0; i < n; ++i) {
+      bool assigned = vAssocInv[i] != NULL;
+      if (Q->variant == 1) {
+        if (assigned) {
+          vAssoc[newI] = vAssoc[i];
+          ++newI;
+        } else {
+          VllistFree(vAssoc[i]);
+        }
+      } else if (!assigned) {
+        vAssoc[i] = VllistPrepend(vAssoc[i], i);
+        vAssocInv[i] = VllistPrepend(vAssocInv[i], i);
+      }
+    }
+
+    INIT_OPTIM(.vAssoc = vAssoc, .vAssocInv = vAssocInv);
+    RET_n(Q->variant == 1 ? newI : n);
+  }
+
+  case QUERY_ADJ: {
+    struct optim * optim = Q->data;
+    int a = 0;
+    for (vllist * il = optim->vAssoc[Q->i]; il != NULL; il = il->next) {
+      for (vllist * jl = optim->vAssoc[Q->j]; jl != NULL; jl = jl->next) {
+        a += QueryAdj(subQ, il->v, jl->v);
+      }
+    }
+    RET_a(a);
+  }
+
+  case QUERY_LIST: {
+    struct optim * optim = Q->data;
+    vllist * result = NULL;
+    int d = 0;
+    for (vllist * il = optim->vAssoc[Q->i]; il != NULL; il = il->next) {
+      QueryList(subQ, il->v);
+      for (int a = 0; a < subQ->d; ++a) {
+        for (vllist * jl = optim->vAssocInv[subQ->L[a]]; jl != NULL; jl = jl->next) {
+          result = VllistPrepend(result, jl->v);
+          ++d;
+        }
+      }
+      free(subQ->L);
+    }
+    Q->d = d;
+    ALLOC(Q->L, d);
+    int a;
+    vllist * l;
+    for (a = d - 1, l = result; l != NULL; --a, l = l->next) {
+      Q->L[a] = result->v;
+    }
+    return 0;
+  }
+
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    for (int i = 0; i < Q->n; ++i) {
+      VllistFree(optim->vAssoc[i]);
+      VllistFree(optim->vAssocInv[i]);
+    }
+    return 0;
+  }
+  }
+
+  return 1;
+}
+
+
 static query * GetGIsoSubQ(query * Q, int i)
 { return Q->param.QLen == 2 ? Q->param.Q[i] : Q->param.Q[0]->param.Q[i]; }
 

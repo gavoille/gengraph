@@ -997,12 +997,6 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("filter-deg"), op_filter_deg, (.nbQueries = 1), {
         Q->param.sel = new_intsel(NextArg("sélecteur"));
       });
-    GRAPH_CONFIG(("permute"), op_permute, (.nbQueries = 2, .variant = -1));
-    GRAPH_CONFIG(("permute-random", "shuffle"), op_permute, (.nbQueries = 1), {
-        Q->param.QLen = 2;
-        REALLOC(Q->param.Q, 2);
-        Q->param.Q[1] = PutGraphConfig(random_permutation, I_CONST1(-1));
-      });
     GRAPH_CONFIG(("redirect"), op_redirect, (D_CONST(0.), .nbQueries = 1), {
         NextArg("p", "%lf", &Q->param.d[0]);
         CheckProba(Q->param.d[0]);
@@ -1030,13 +1024,19 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("diff"), op_diff, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("inter"), op_inter, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("names"), op_names, (.nbQueries = 2));
-    GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2, .directed = true));
+    GRAPH_CONFIG(("apply-giso"), op_apply_giso, (.nbQueries = 2, .variant = -1));
     GRAPH_CONFIG(("giso-names"), op_giso_names, (.nbQueries = 1));
+    GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2, .directed = true));
 
     // Opérations composées
     GRAPH_CONFIG(("identity"), op_loop, (I_CONST1(0), .nbQueries = 1, .variant = 1));
     GRAPH_CONFIG(("subdiv"), op_subdiv, (I_CONST1(0), I_USER("k"), .nbQueries = 1));
     GRAPH_CONFIG(("union-d"), op_union_s, (I_CONST1(0), .special = PARAMS_GROUP));
+    GRAPH_CONFIG(("permute"), op_apply_giso, (.nbQueries = 1), {
+        Q->param.QLen = 2;
+        REALLOC(Q->param.Q, 2);
+        Q->param.Q[1] = PutGraphConfig(random_permutation, I_CONST1(-1));
+      });
 
     // Opérations générant un groupe
     GRAPH_CONFIG(("cc+"), group_op_cc, (.nbQueries = 1, .isGroup = true));
