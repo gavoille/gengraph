@@ -122,7 +122,7 @@ int op_linegraph_root(query * Q)
     } else if (Q->variant < 0 || 1 < Q->variant) {
       FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
     }
-    opaux_stored_init(Q);
+    opaux_stored_init(Q, true);
 
     query * subQ = Q->param.Q[0];
     Q->G = RootOfLineGraph(subQ->G, Q->variant == 0);

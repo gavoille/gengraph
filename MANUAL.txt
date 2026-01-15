@@ -1471,10 +1471,13 @@ OPTIONS
 ....  ISOMORPHISME
 
          Ces opérations prennent en entrée ou fournissent en sortie un
-         isomorphisme, c'est-à-dire un graphe orienté. Le calcul d'un
-         isomorphisme passe par le stockage en mémoire des graphes, mais
-         est de toute façon bien trop lent pour s'appliquer à de grands
-         graphes.
+         isomorphisme généralisé, c'est-à-dire un graphe orienté sans
+         multi-arête liant chaque sommet à son nouveau numéro en
+         permettant la suppression, la duplication et la fusion de
+         sommets. Le calcul d'un isomorphisme généralisé passe par le
+         stockage en mémoire des graphes, mais est de toute façon bien
+         trop lent pour s'appliquer à de grands graphes. Il ne transfère
+         pas de propriétés (comme le caractère orienté) à ses opérandes.
 
 ....     ``''-op permute'' [variant v]``
 
@@ -1490,6 +1493,17 @@ OPTIONS
 
             Ex1 : gengraph ''cycle'' 6 ''load-str'' '3->1->2->4->3' ''-op permute'' [[-label]] 2 [[-visu]]
             Ex2 : gengraph ''triangle'' ''clique'' 4 ''-op union-s'' 2 0 . ''load-str'' 0-2 ''-op permute'' -label 2 -visu
+
+....     ``''-op giso-names''``
+
+            Fournit le graphe d'origine d'un isomorphisme généralisé en
+            donnant aux sommets les étiquettes des deux graphes (avec
+            ``[[-label]] 1``). Le graphe absorbé par cette opération
+            doit être une opération produisant un isomorphisme
+            généralisé qui a elle-même absorbé deux graphes. ''-op
+            giso-names'' ne transmet pas ses propriétés (comme le
+            caractère orienté) à son opérande mais aux deux opérandes de
+            ce dernier.
 
 ....     ``''-op iso''``
 

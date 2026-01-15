@@ -41,6 +41,7 @@ enum {
   GGERR_INVALID_ON_INITIALIZED,
   GGERR_INVALID_TESTS_STACK_SIZE,
   GGERR_INVALID_TEST_OR_PROP,
+  GGERR_NEEDS_GISO,
 
   // concernant la mémoire ou d'autres problèmes divers
   GGERR_NOT_ENOUGH_MEMORY,

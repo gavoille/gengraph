@@ -1013,7 +1013,6 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("sort"), op_sort, (.nbQueries = 1));
     GRAPH_CONFIG(("subdiv-random"), op_subdiv, (I_USER("k", "z"), .nbQueries = 1));
     GRAPH_CONFIG(("prune"), op_prune, (I_USER("d"), .nbQueries = 1));
-    GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2, .directed = true));
     GRAPH_CONFIG(("star"), op_star, (I_USER("n"), .nbQueries = 1));
     GRAPH_CONFIG(("apex"), op_apex, (I_USER("n"), .nbQueries = 1));
     GRAPH_CONFIG(("blow-up"), op_blowup, (I_USER("r"), .nbQueries = 1));
@@ -1031,6 +1030,8 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("diff"), op_diff, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("inter"), op_inter, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("names"), op_names, (.nbQueries = 2));
+    GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2, .directed = true));
+    GRAPH_CONFIG(("giso-names"), op_giso_names, (.nbQueries = 1));
 
     // Opérations composées
     GRAPH_CONFIG(("identity"), op_loop, (I_CONST1(0), .nbQueries = 1, .variant = 1));

@@ -840,8 +840,9 @@ HISTORIQUE
          - Les opérations qui prenaient un groupe en paramètre peuvent
            maintenant également fonctionner comme opérateurs binaires.
          - Nouvelles opérations : ``''-op filter-deg''``, ``''-op
-           filter-v''``, ``''-op names''``, ``''-op permute''``, ``''-op
-           sort''``, ``''-op subdiv-random''``.
+           filter-v''``, ``''-op giso-names''``, ``''-op names''``,
+           ``''-op permute''``, ``''-op sort''``, ``''-op
+           subdiv-random''``.
          - L'ancien ``-op permute`` est renommé en ``''-op
            permute-random''`` ((= ``''-op shuffle''``)).
          - Redéfinition d'``''-op subdiv''``.

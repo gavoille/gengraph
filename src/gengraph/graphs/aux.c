@@ -233,16 +233,19 @@ int opaux_unary_samev(query * Q)
   return 1;
 }
 
-void opaux_stored_init(query * Q)
+void opaux_stored_init(query * Q, bool transfer)
 /*
   Fonction auxiliaire pour les opérations qui requièrent que les graphes
   des opérandes soient générés. Elle génère les graphes des
-  sous-requêtes en utilisant le générateur.
+  sous-requêtes en utilisant le générateur. Si transfer=true,
+  TransferPropertiesToSubQ est appelée pour chaque opérande.
 */
 {
   for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * subQ = Q->param.Q[Qnum];
-    TransferPropertiesToSubQ(Q, subQ);
+    if (transfer) {
+      TransferPropertiesToSubQ(Q, subQ);
+    }
     QueryInit(subQ);
     if (subQ->G == NULL) {
       subQ->G = GenQueryGraph(subQ);

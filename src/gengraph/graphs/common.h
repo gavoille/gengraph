@@ -56,7 +56,7 @@ adjacency_t graphaux_storefast;
 int graphaux_rep(query * Q, struct rep_optim * optim);
 adjacency_t graphxyaux;
 adjacency_t opaux, opaux_unary_samev;
-void opaux_stored_init(query * Q);
+void opaux_stored_init(query * Q, bool transfer);
 adjacency_t opaux_vassoc;
 
 void SimplifyRep(bool directed, int n, int k, int rep[n][abs(k)]);

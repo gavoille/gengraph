@@ -70,11 +70,13 @@ void Error(int errorCode, ...)
     [GGERR_NO_MATCHING_QUERY] =
       "aucune requête ne correspond, pour la commande ``%s`` (argument n° %d) et le test ``%s``.",
     [GGERR_INVALID_ON_INITIALIZED] =
-      "option ``%s`` invalide sur le graphe ``%s%s``, car il a déjà été initialisé.",
+      "option ``%s`` invalide sur le graphe ''%s%s'', car il a déjà été initialisé.",
     [GGERR_INVALID_TESTS_STACK_SIZE] =
       "à l'argument ``%s`` (n° %d), la pile de tests devrait contenir exactement %d test mais en contient %d.",
     [GGERR_INVALID_TEST_OR_PROP] =
       "test ou propriété inexistant : « ``%s`` » (argument n° %d).",
+    [GGERR_NEEDS_GISO] =
+      "l'opération ''%s%s'' ne peut s'appliquer qu'à un isomorphisme.",
 
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",
