@@ -33,8 +33,8 @@ typedef struct {
   char const * * userIntsNames; // leurs noms donnés par « I_USER("n", "m", ...) » pour afficher en cas d'erreur
   int nbFixedInts2; int * iConst2; // valeurs fixes déterminées par « I_CONST2(1, 2, 3, ...) » pour Q->param.i
   int nbFloats; double * dConst; // valeurs fixes fournies par « D_CONST(1.2, 3.4, ...) » pour Q->param.d
-  int nbQueries; // nombre de requêtes précédentes à mettre dans Q->param.Q
-  query * * Qarray; // liste de requêtes à absorber, pouvant se substituer à la pile (voir la macro QUERIES)
+  int nbUserQueries; // nombre de requêtes précédentes à mettre dans Q->param.Q
+  int nbFixedQueries; query * * Qarray; // liste de requêtes à absorber, pouvant se substituer à la pile (voir la macro QUERIES)
   int nbStrs; char const * * sConst; // chaînes fixes fournies par « S_CONST("…", ...) » pour Q->param.s
   int special; // type de l'énumération ci-dessus
   char const * userIntsFormat; // nom utilisé avec PARAMS_USERINTS, affiché en cas d'erreur
@@ -66,7 +66,7 @@ typedef struct {
 #define S_CONST(...) \
   .nbStrs = lit_array_len(char const *, { __VA_ARGS__ }), (char const *[]){ __VA_ARGS__ }
 #define QUERIES(...) \
-  .nbQueries = lit_array_len(query *, { __VA_ARGS__ }), (query *[]){ __VA_ARGS__ }
+  .nbFixedQueries = lit_array_len(query *, { __VA_ARGS__ }), (query *[]){ __VA_ARGS__ }
 
 
 static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
@@ -143,17 +143,16 @@ static query * PutGraphConfig(GraphConfig conf)
     ALLOCZ(Q->param.s, Q->param.sLen, StrDup(conf.sConst[_i]));
   }
 
-  if (conf.nbQueries > 0) {
-    if (conf.Qarray == NULL) {
-      if (conf.nbQueries > QSTACK.cur + 1) {
-        FatalError(conf.nbQueries == 1 ? GGERR_REQUIRES_GRAPH : GGERR_REQUIRES_MORE_GRAPHS,
-          GetCurInstrStr().s, QSTACK.cur, conf.nbQueries);
-      }
-      PutQueriesInQuery(Q, conf.nbQueries, QSTACK.stack + (QSTACK.cur - conf.nbQueries + 1));
-      QSTACK.cur -= conf.nbQueries;
-    } else {
-      PutQueriesInQuery(Q, conf.nbQueries, conf.Qarray);
+  if (conf.nbUserQueries > 0) {
+    if (conf.nbUserQueries > QSTACK.cur + 1) {
+      FatalError(conf.nbUserQueries == 1 ? GGERR_REQUIRES_GRAPH : GGERR_REQUIRES_MORE_GRAPHS,
+        GetCurInstrStr().s, QSTACK.cur, conf.nbUserQueries);
     }
+    PutQueriesInQuery(Q, conf.nbUserQueries, QSTACK.stack + (QSTACK.cur - conf.nbUserQueries + 1));
+    QSTACK.cur -= conf.nbUserQueries;
+  }
+  if (conf.nbFixedQueries > 0) {
+    PutQueriesInQuery(Q, conf.nbFixedQueries, conf.Qarray);
   }
 
   if ((conf.special & PARAMS_USERINTS) == PARAMS_USERINTS) {
@@ -189,7 +188,7 @@ static query * PutGraphConfig(GraphConfig conf)
   }
 
   if (conf.not) {
-    Q = PutGraphConfig(&op_not, QUERIES(Q));
+    Q = PutGraphConfig(op_not, QUERIES(Q));
   }
 
   Q->variant = conf.variant;
@@ -746,7 +745,7 @@ query * ParseGraphArgs(void)
         ReadVariant(Q, 0, 1);
         p = Q->variant == 0 ? 1. - p : p - 1.;
         Q->variant = 0;
-        Q = PutGraphConfig(&op_del_e, D_CONST(p), QUERIES(Q));
+        Q = PutGraphConfig(op_del_e, D_CONST(p), QUERIES(Q));
       });
     GRAPH_CONFIG(("cylinder"), grid, (I_CONST1(2), I_USER("p", "q")), {
         Q->param.i[2] *= -1;
@@ -776,7 +775,7 @@ query * ParseGraphArgs(void)
         CheckProba(p);
         Q->xy->mesh = a;
         Q->xy->norm = NORM_L1;
-        Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_CONST(1. - p));
+        Q = PutGraphConfig(op_del_e, QUERIES(Q), D_CONST(1. - p));
       });
     GRAPH_CONFIG(("hudg"), udg, (I_USER("n"), D_CONST(0.), .xyType = XY_HYPER), { // paramétrage à revoir
         NextArg("r", "%lf", &Q->param.d[0]);
@@ -872,10 +871,10 @@ query * ParseGraphArgs(void)
     GRAPH_CONFIG(("parapluie"), parachute, (I_USER("n"), .not = true));
       // 2
     GRAPH_CONFIG(("tw"), ktree, (I_USER("n", "k"), I_CONST2(0)), {
-        Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_CONST(.5));
+        Q = PutGraphConfig(op_del_e, QUERIES(Q), D_CONST(.5));
       });
     GRAPH_CONFIG(("pw"), ktree, (I_USER("n", "k"), I_CONST2(1)), {
-        Q = PutGraphConfig(&op_del_e, QUERIES(Q), D_CONST(.5));
+        Q = PutGraphConfig(op_del_e, QUERIES(Q), D_CONST(.5));
       });
     GRAPH_CONFIG(("king"), udg, (I_USER("p", "q"), D_CONST(1.), .xyType = XY_MESH_X), {
         Q->xy->norm = NORM_LMAX;
@@ -977,69 +976,72 @@ query * ParseOperationArgs(void)
   do {
 
     // Opérations de base
-    GRAPH_CONFIG(("not"), op_not, (.nbQueries = 1));
-    GRAPH_CONFIG(("loop"), op_loop, (I_USER("k|+d|-d"), .nbQueries = 1, .loop = 1), {
+    GRAPH_CONFIG(("not"), op_not, (.nbUserQueries = 1));
+    GRAPH_CONFIG(("loop"), op_loop, (I_USER("k|+d|-d"), .nbUserQueries = 1, .loop = 1), {
         if (ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || Q->param.i[0] < 0) {
           Q->variant = 1;
         }
       });
-    GRAPH_CONFIG(("del-e"), op_del_e, (D_CONST(0.), .nbQueries = 1), {
+    GRAPH_CONFIG(("del-e"), op_del_e, (D_CONST(0.), .nbUserQueries = 1), {
         NextArg("p", "%lf", &Q->param.d[0]);
         CheckProba(fabs(Q->param.d[0]));
       });
-    GRAPH_CONFIG(("del-v"), op_del_v, (D_CONST(0.), .nbQueries = 1), {
+    GRAPH_CONFIG(("del-v"), op_del_v, (D_CONST(0.), .nbUserQueries = 1), {
         NextArg("p", "%lf", &Q->param.d[0]);
         if (Q->param.d[0] >= 0.) CheckProba(Q->param.d[0]);
       });
-    GRAPH_CONFIG(("filter-v"), op_filter_v, (.nbQueries = 1), {
+    GRAPH_CONFIG(("filter-v"), op_filter_v, (.nbUserQueries = 1), {
         Q->param.sel = new_intsel(NextArg("sélecteur"));
       });
-    GRAPH_CONFIG(("filter-deg"), op_filter_deg, (.nbQueries = 1), {
+    GRAPH_CONFIG(("filter-deg"), op_filter_deg, (.nbUserQueries = 1), {
         Q->param.sel = new_intsel(NextArg("sélecteur"));
       });
-    GRAPH_CONFIG(("redirect"), op_redirect, (D_CONST(0.), .nbQueries = 1), {
+    GRAPH_CONFIG(("redirect"), op_redirect, (D_CONST(0.), .nbUserQueries = 1), {
         NextArg("p", "%lf", &Q->param.d[0]);
         CheckProba(Q->param.d[0]);
       });
-    GRAPH_CONFIG(("half"), op_half, (.nbQueries = 1, .directed = true));
-    GRAPH_CONFIG(("transpose"), op_transpose, (.nbQueries = 1, .directed = true));
-    GRAPH_CONFIG(("simplify"), op_simplify, (.nbQueries = 1));
-    GRAPH_CONFIG(("sort"), op_sort, (.nbQueries = 1));
-    GRAPH_CONFIG(("subdiv-random"), op_subdiv, (I_USER("k", "z"), .nbQueries = 1));
-    GRAPH_CONFIG(("prune"), op_prune, (I_USER("d"), .nbQueries = 1));
-    GRAPH_CONFIG(("star"), op_star, (I_USER("n"), .nbQueries = 1));
-    GRAPH_CONFIG(("apex"), op_apex, (I_USER("n"), .nbQueries = 1));
-    GRAPH_CONFIG(("blow-up"), op_blowup, (I_USER("r"), .nbQueries = 1));
-    GRAPH_CONFIG(("subst-e"), op_subst_e, (I_USER("u", "v"), .nbQueries = 2));
-    GRAPH_CONFIG(("subst-v"), op_subst_v, (I_USER("v"), .nbQueries = 2));
-    GRAPH_CONFIG(("cartesian-prod"), op_cartesian_prod, (.nbQueries = 2));
-    GRAPH_CONFIG(("tensor-prod"), op_tensor_prod, (.nbQueries = 2));
-    GRAPH_CONFIG(("accessible"), op_accessible, (.nbQueries = 1, .special = PARAMS_USERINTS, "u_%d"));
-    GRAPH_CONFIG(("maincc"), op_maincc, (.nbQueries = 1));
-    GRAPH_CONFIG(("line-graph"), op_linegraph, (.nbQueries = 1));
-    GRAPH_CONFIG(("line-graph-root", "iligra"), op_linegraph_root, (.nbQueries = 1, .variant = -1));
+    GRAPH_CONFIG(("half"), op_half, (.nbUserQueries = 1, .directed = true));
+    GRAPH_CONFIG(("transpose"), op_transpose, (.nbUserQueries = 1, .directed = true));
+    GRAPH_CONFIG(("simplify"), op_simplify, (.nbUserQueries = 1));
+    GRAPH_CONFIG(("sort"), op_sort, (.nbUserQueries = 1));
+    GRAPH_CONFIG(("subdiv-random"), op_subdiv, (I_USER("k", "z"), .nbUserQueries = 1));
+    GRAPH_CONFIG(("prune"), op_prune, (I_USER("d"), .nbUserQueries = 1));
+    GRAPH_CONFIG(("star"), op_star, (I_USER("n"), .nbUserQueries = 1));
+    GRAPH_CONFIG(("apex"), op_apex, (I_USER("n"), .nbUserQueries = 1));
+    GRAPH_CONFIG(("blow-up"), op_blowup, (I_USER("r"), .nbUserQueries = 1));
+    GRAPH_CONFIG(("subst-e"), op_subst_e, (I_USER("u", "v"), .nbUserQueries = 2));
+    GRAPH_CONFIG(("subst-v"), op_subst_v, (I_USER("v"), .nbUserQueries = 2));
+    GRAPH_CONFIG(("cartesian-prod"), op_cartesian_prod, (.nbUserQueries = 2));
+    GRAPH_CONFIG(("tensor-prod"), op_tensor_prod, (.nbUserQueries = 2));
+    GRAPH_CONFIG(("accessible"), op_accessible, (.nbUserQueries = 1, .special = PARAMS_USERINTS, "u_%d"));
+    GRAPH_CONFIG(("maincc"), op_maincc, (.nbUserQueries = 1));
+    GRAPH_CONFIG(("line-graph"), op_linegraph, (.nbUserQueries = 1));
+    GRAPH_CONFIG(("line-graph-root", "iligra"), op_linegraph_root, (.nbUserQueries = 1, .variant = -1));
     GRAPH_CONFIG(("union"), op_union, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("union-s"), op_union_s, (.special = PARAMS_GROUP | PARAMS_USERINTS, "v_i,j"));
     GRAPH_CONFIG(("union-de"), op_union_de, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("diff"), op_diff, (.special = PARAMS_GROUP));
     GRAPH_CONFIG(("inter"), op_inter, (.special = PARAMS_GROUP));
-    GRAPH_CONFIG(("names"), op_names, (.nbQueries = 2));
-    GRAPH_CONFIG(("apply-giso"), op_apply_giso, (.nbQueries = 2, .variant = -1));
-    GRAPH_CONFIG(("giso-names"), op_giso_names, (.nbQueries = 1));
-    GRAPH_CONFIG(("iso"), op_iso, (.nbQueries = 2, .directed = true));
+    GRAPH_CONFIG(("names"), op_names, (.nbUserQueries = 2));
+    GRAPH_CONFIG(("apply-giso"), op_apply_giso, (.nbUserQueries = 2, .variant = -1));
+    GRAPH_CONFIG(("giso-names"), op_giso_names, (.nbUserQueries = 1));
+    GRAPH_CONFIG(("iso"), op_iso, (.nbUserQueries = 2, .directed = true));
 
     // Opérations composées
-    GRAPH_CONFIG(("identity"), op_loop, (I_CONST1(0), .nbQueries = 1, .variant = 1));
-    GRAPH_CONFIG(("subdiv"), op_subdiv, (I_CONST1(0), I_USER("k"), .nbQueries = 1));
+    GRAPH_CONFIG(("identity"), op_loop, (I_CONST1(0), .nbUserQueries = 1, .variant = 1));
+    GRAPH_CONFIG(("subdiv"), grid, (I_CONST1(1), I_USER("k")), {
+        Q->param.i[1] += 2;
+        Q = PutGraphConfig(op_subst_e, I_CONST1(0, Q->param.i[1] - 1), .nbUserQueries = 1, QUERIES(Q));
+      });
     GRAPH_CONFIG(("union-d"), op_union_s, (I_CONST1(0), .special = PARAMS_GROUP));
-    GRAPH_CONFIG(("permute"), op_apply_giso, (.nbQueries = 1), {
+    GRAPH_CONFIG(("permute"), op_apply_giso, (.nbUserQueries = 1), {
         Q->param.QLen = 2;
         REALLOC(Q->param.Q, 2);
         Q->param.Q[1] = PutGraphConfig(random_permutation, I_CONST1(-1));
       });
 
     // Opérations générant un groupe
-    GRAPH_CONFIG(("cc+"), group_op_cc, (.nbQueries = 1, .isGroup = true));
+    GRAPH_CONFIG(("cc+"), group_op_cc, (.nbUserQueries = 1, .isGroup = true));
 
     return NULL;
 

@@ -843,8 +843,6 @@ HISTORIQUE
            filter-v''``, ``''-op giso-names''``, ``''-op names''``,
            ``''-op apply-giso''``, ``''-op sort''``, ``''-op
            subdiv-random''``.
-         - L'ancien ``-op permute`` est renommé en ``''-op
-           permute-random''`` ((= ``''-op shuffle''``)).
          - Redéfinition d'``''-op subdiv''``.
          - ``''-op simplify''`` ne trie plus les arêtes (pour trier,
            utiliser ``''-op sort''``).
