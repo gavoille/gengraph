@@ -208,35 +208,114 @@ int op_giso_names(query * Q)
 }
 
 
-int op_iso(query * Q)
+static int opaux_giso(query * Q)
 {
   query * subQ1 = Q->param.Q[0], * subQ2 = Q->param.Q[1];
 
   switch (Q->code) {
-  case QUERY_INIT: {
-    opaux_stored_init(Q, false);
+  case QUERY_ADJ: {
+    int * vAssoc = Q->data;
+    RET_a(vAssoc[Q->i] == Q->j ? 1 : 0);
+  }
 
-    int * iso = Isomorphism(subQ1->G, subQ2->G);
-    if (iso == NULL) {
-      Q->G = new_graph(0);
+  case QUERY_LIST: {
+    int * vAssoc = Q->data;
+    if (vAssoc[Q->i] < 0) {
+      Q->d = 0;
+      Q->L = NULL;
     } else {
-      Q->G = new_graph(subQ1->n);
-      Q->G->sym = false;
-      for (int i = 0; i < Q->G->n; ++i) {
-        Q->G->d[i] = 1;
-        ALLOC(Q->G->L[i], 1);
-        Q->G->L[i][0] = iso[i];
-      }
-      free(iso);
+      Q->d = 1;
+      ALLOC(Q->L, 1);
+      Q->L[0] = vAssoc[Q->i];
     }
-    break;
+    return 0;
   }
 
   case QUERY_NAME: {
-    sprintf(Q->name, "%s|%s", QueryName(subQ1, Q->i), QueryName(subQ2, Q->G->L[Q->i][0]));
+    int * vAssoc = Q->data;
+    if (vAssoc[Q->i] < 0) {
+      strcpy(Q->name, QueryName(subQ1, Q->i));
+    } else {
+      sprintf(Q->name, "%s|%s", QueryName(subQ1, Q->i), QueryName(subQ2, vAssoc[Q->i]));
+    }
     return 0;
   }
   }
 
-  return stored(Q);
+  return 1;
+}
+
+
+int op_iso(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux_stored_init(Q, false);
+    query * subQ1 = Q->param.Q[0], * subQ2 = Q->param.Q[1];
+    int * vAssoc = Isomorphism(subQ1->G, subQ2->G);
+    if (vAssoc == NULL) {
+      RET_n(0);
+    }
+    Q->data = vAssoc;
+    RET_n(subQ1->n);
+  }
+
+  return opaux_giso(Q);
+}
+
+
+int op_span(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux_stored_init(Q, false);
+    query * subQ1 = Q->param.Q[0], * subQ2 = Q->param.Q[1];
+    graph * S = Subgraph(subQ2->G, subQ1->G);
+    if (S == NULL) {
+      RET_n(0);
+    }
+    Q->data = S->pint1;
+    S->pint1 = NULL;
+    free_graph(S);
+    RET_n(subQ1->n);
+  }
+
+  return opaux_giso(Q);
+}
+
+
+int op_isub(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux_stored_init(Q, false);
+    query * subQ1 = Q->param.Q[0], * subQ2 = Q->param.Q[1];
+    int * vAssocInv = InducedSubgraph(subQ2->G, subQ1->G);
+    if (vAssocInv == NULL) {
+      RET_n(0);
+    }
+    NALLOCZ(int, vAssoc, subQ1->n, -1);
+    for (int i = 0; i < subQ2->n; ++i) {
+      vAssoc[vAssocInv[i]] = i;
+    }
+    free(vAssocInv);
+    Q->data = vAssoc;
+    RET_n(subQ1->n);
+  }
+
+  return opaux_giso(Q);
+}
+
+
+int op_minor(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux_stored_init(Q, false);
+    query * subQ1 = Q->param.Q[0], * subQ2 = Q->param.Q[1];
+    int * vAssoc = Minor(subQ2->G, subQ1->G);
+    if (vAssoc == NULL) {
+      RET_n(0);
+    }
+    Q->data = vAssoc;
+    RET_n(subQ1->n);
+  }
+
+  return opaux_giso(Q);
 }

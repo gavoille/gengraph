@@ -1026,6 +1026,9 @@ query * ParseOperationArgs(void)
     GRAPH_CONFIG(("apply-giso"), op_apply_giso, (.nbUserQueries = 2, .variant = -1));
     GRAPH_CONFIG(("giso-names"), op_giso_names, (.nbUserQueries = 1));
     GRAPH_CONFIG(("iso"), op_iso, (.nbUserQueries = 2, .directed = true));
+    GRAPH_CONFIG(("span"), op_span, (.nbUserQueries = 2, .directed = true));
+    GRAPH_CONFIG(("isub"), op_isub, (.nbUserQueries = 2, .directed = true));
+    GRAPH_CONFIG(("minor"), op_minor, (.nbUserQueries = 2, .directed = true));
 
     // Opérations composées
     GRAPH_CONFIG(("identity"), op_loop, (I_CONST1(0), .nbUserQueries = 1, .variant = 1));

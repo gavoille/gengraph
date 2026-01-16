@@ -129,7 +129,7 @@ adjacency_t
   op_cartesian_prod, op_tensor_prod,
   op_accessible, op_maincc, group_op_cc,
   op_union, op_union_s, op_union_de, op_diff, op_inter,
-  op_apply_giso, op_giso_names, op_iso;
+  op_apply_giso, op_giso_names, op_iso, op_span, op_isub, op_minor;
 
 
 #endif

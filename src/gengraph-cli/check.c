@@ -383,7 +383,7 @@ void Check(query* Q)
     graph* H=CHECK.param.G;
     graph* S=Subgraph(Q->G,H);
     printf("#tests: %d\n",H->int1);
-    if(S==NULL) printf("G is not a subgraph of H.\n");
+    if(S==NULL) printf("G is not a spanning subgraph of H.\n");
     else{
       printf("Subgraph S of H isomorphic to G:\n");
       PrintGraph(S);

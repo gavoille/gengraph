@@ -1514,6 +1514,25 @@ OPTIONS
             ``''random-permutation''`` sous-jacent à ``''-op
             permute''``.
 
+....     ``''-op span''``
+
+            Fournit l'isomorphisme permettant de passer du premier
+            graphe au second, qui doit être un sous-graphe du premier
+            ayant le même nombre de sommets.
+
+....     ``''-op isub''``
+
+            Fournit l'isomorphisme généralisé permettant de passer du
+            premier graphe au second, qui doit être un sous-graphe
+            induit du premier.
+
+....     ``''-op minor''``
+
+            Fournit l'isomorphisme généralisé permettant de passer du
+            premier graphe au second. Le second graphe doit pouvoir
+            obtenu du premier en supprimant des sommets ou en
+            contractant des arêtes.
+
 ....  AUTRES
 
 ....     ``''-op identity''`` ((= ``''-op loop'' +0``))
@@ -1787,7 +1806,7 @@ OPTIONS
 
 ....     ``-check iso``
 
-            Absorbe un graphe H et cherche si le graphe G est isomorphe
+            Absorbe deux graphes G et H puis cherche si G est isomorphe
             à H. Si oui, l'isomorphisme de G à H est donné. Le nombre de
             tests affiché est le nombre de fois où les graphes ont été
             comparés, la comparaison prenant un temps linéaire en la
@@ -1814,7 +1833,7 @@ OPTIONS
 ....     ``-check sub``
 ....     ``-check span``
 
-            Absorbe un graphe H et cherche si le graphe G est un
+            Absorbe deux graphes G et H puis cherche si G est un
             sous-graphe couvrant de H (donc avec le même nombre de
             sommets). S'ils ont le même nombre d'arêtes, le test est
             équivalent à l'isomorphisme ([[``-check iso``]]). Le nombre
@@ -1828,14 +1847,14 @@ OPTIONS
 
 ....     ``-check isub``
 
-            Absorbe un graphe H et cherche si le graphe G est un
+            Absorbe deux graphes G et H puis cherche si G est un
             sous-graphe induit de H. Contrairement à l'option [[``-check
             sub``]], G et H n'ont pas forcément le même nombre de
             sommets.
 
 ....     ``-check minor``
 
-            Absorbe un graphe H et cherche si le graphe G contient H
+            Absorbe deux graphes G et H puis cherche si G contient H
             comme mineur. Les graphes peuvent être non connexes. S'ils
             ont le même nombre de sommets, le test est équivalent à
             celui du sous-graphe ([[``-check sub``]]). Dans le cas

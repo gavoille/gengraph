@@ -840,8 +840,9 @@ HISTORIQUE
          - Les opérations qui prenaient un groupe en paramètre peuvent
            maintenant également fonctionner comme opérateurs binaires.
          - Nouvelles opérations : ``''-op filter-deg''``, ``''-op
-           filter-v''``, ``''-op giso-names''``, ``''-op names''``,
-           ``''-op apply-giso''``, ``''-op sort''``, ``''-op
+           filter-v''``, ``''-op giso-names''``, ``''-op isub''``,
+           ``''-op minor''``, ``''-op names''``, ``''-op apply-giso''``,
+           ``''-op sort''``, ``''-op span''``, ``''-op
            subdiv-random''``.
          - Redéfinition d'``''-op subdiv''``.
          - ``''-op simplify''`` ne trie plus les arêtes (pour trier,
