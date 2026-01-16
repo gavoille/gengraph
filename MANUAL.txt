@@ -1044,11 +1044,11 @@ OPTIONS
          Équivalent à ``] -ungroup`` : ferme un groupe et le dégroupe
          immédiatement.
 
-....  ``-group-id <id>``
+....  ``-grp-id <id>``
 
          Donne l'identifiant ``id`` (un entier positif ou nul) au
          dernier groupe ouvert, pour les options [[``-to-group``]] et
-         [[``-prop group-id``]]. Donner un entier négatif pour supprimer
+         [[``-prop grp-id``]]. Donner un entier négatif pour supprimer
          l'identifiant.
 
 ....  ``-forget-ids``
@@ -1115,7 +1115,7 @@ OPTIONS
          les graphes ayant fait partie d'un calcul, pour les afficher à
          la fin par exemple :
 
-         Ex : gengraph [[\[]] [[-group-id]] 0 [[\]]] ''random'' 20 .5 [[-dup]] **-to-group 0** \
+         Ex : gengraph [[\[]] [[-grp-id]] 0 [[\]]] ''random'' 20 .5 [[-dup]] **-to-group 0** \
                 ''random-permutation'' 20 -dup **-to-group 0** ''-op apply-giso''
 
    OPÉRATIONS
@@ -2159,10 +2159,10 @@ OPTIONS
 
             Cet exemple affiche 42.
 
-....     ``-prop group-id``
+....     ``-prop grp-id``
 
             Identifiant du groupe du graphe au sommet de la pile (voir
-            [[``-group-id``]]), −1 si absent. Si un groupe est vide, son
+            [[``-grp-id``]]), −1 si absent. Si un groupe est vide, son
             identifiant ne peut pas être affiché par cette commande.
 
 ....     ``-prop stack``

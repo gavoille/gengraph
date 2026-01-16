@@ -14,7 +14,7 @@ static int qprop_id(query * Q)
 { return Q->id; }
 
 
-static int qprop_group_id(query * Q)
+static int qprop_grp_id(query * Q)
 {
   int sepIndex = QSTACK.grpCur;
   while (sepIndex >= 0 && QSTACK.groupSeps[sepIndex].pos > QSTACK.cur) {
@@ -206,7 +206,7 @@ static int qprop_clique(query * Q)
 #define PROP(prop) { #prop, &qprop_##prop }
 
 qprop_t const QPROPS[] = {
-    PROP(stack), PROP(id), PROP(groups), { "group-id", &qprop_group_id },
+    PROP(stack), PROP(id), PROP(groups), { "grp-id", &qprop_grp_id },
     { "grp-size", &qprop_grp_size }, { "cl-grp-size", &qprop_cl_grp_size },
     PROP(order), PROP(size), PROP(cc),
     { "vertices", &qprop_order }, { "edges", &qprop_size },

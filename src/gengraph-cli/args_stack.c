@@ -150,7 +150,7 @@ bool ParseGroupOptions(void)
     --QSTACK.grpCur;
 
   // Actions sur les identifiants
-  } else if (ARG_EQ("-group-id")) {
+  } else if (ARG_EQ("-grp-id")) {
     int grp = GetCurrentGroupInfo().sepIndex;
     if (grp < 0) {
       FatalError(GGERR_REQUIRES_OPEN_GROUP, ARGS.argv[ARGS.stack[0]], ARGS.argi);
@@ -251,7 +251,7 @@ bool ParseGroupOptions(void)
     }
     if (grp > QSTACK.grpCur) {
       char testName[32];
-      sprintf(testName, "group-id =%d", id);
+      sprintf(testName, "grp-id =%d", id);
       FatalError(GGERR_NO_MATCHING_QUERY, ARGS.argv[ARGS.stack[0]], ARGS.stack[0], testName);
     }
     ++grp;

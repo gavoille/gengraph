@@ -899,7 +899,7 @@ HISTORIQUE
            maintenant écrire ``-test forest [[p|cc]] <sélecteur>
            [[t|and]] .``.
          - Renommage de ``-prop group-size`` en [[``-prop grp-size``]]
-           et ajout de ``-prop [[p|cl-grp-size]]/[[p|group-id]]``.
+           et ajout de ``-prop [[p|cl-grp-size]]/[[p|grp-id]]``.
 
          Formats :
          - Les numéros de sommets ne sont plus décalés lors du
@@ -936,7 +936,7 @@ HISTORIQUE
            [[``-output``]]. [[``-discard``]] peut maintenant également
            s'appliquer aux groupes.
          - Ajout des options [[``[open``]], [[``]ungroup``]],
-           [[``-group-id``]] et [[``-to-group``]].
+           [[``-grp-id``]] et [[``-to-group``]].
 
          Aide :
          - Nouvelle section du manuel : [[LES REQUÊTES DE GRAPHES]],

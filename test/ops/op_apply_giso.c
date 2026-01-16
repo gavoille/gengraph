@@ -3,20 +3,20 @@
 
 int main(void)
 {
-  InitTest("-op permute");
+  InitTest("-op apply-giso");
   // ChangeMainSeed(0ul);
 
 
   int const n = 10;
   char nStr[32];
   sprintf(nStr, "%d", n);
-  Run("[", "random", nStr, ".5", "random-permutation", nStr, "]", "-dup", "-op", "permute");
+  Run("[", "random", nStr, ".5", "random-permutation", nStr, "]", "-dup", "-op", "apply-giso");
 
   assert(QSTACK.cur == 2);
 
   query * Q1 = QSTACK.stack[0], // random
     * Q2 = QSTACK.stack[1], // random-permutation
-    * Q3 = QSTACK.stack[2]; // -op permute
+    * Q3 = QSTACK.stack[2]; // -op apply-giso
   QueryInit(Q1);
   QueryInit(Q2);
   QueryInit(Q3);

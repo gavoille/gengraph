@@ -257,9 +257,8 @@ void opaux_stored_init(query * Q, bool transfer)
 int opaux_vassoc(query * Q)
 /*
   Prend en charge les opérations supprimant des sommets (-op del-v) ou
-  changeant leurs numéros (-op permute). À l'initialisation, Q->data
-  doit pointer vers un tableau vAssoc qui donne, pour chaque sommet, son
-  nouveau numéro.
+  changeant leurs numéros. À l'initialisation, Q->data doit pointer vers
+  un tableau vAssoc qui donne, pour chaque sommet, son ancien numéro.
 */
 {
   struct optim {
