@@ -3,12 +3,12 @@ HISTORIQUE
    GenGraph v1 (2007)
 
 ....  v1.2, octobre 2007 :
-         - Première version disponible.
+         - Début de l'historique.
 
 ....  v1.3, octobre 2008 :
          - Options : ``-shift``, [[``-width``]].
          - Correction d'un bug pour les graphes de ``''permutation''``.
-         - Accélération du test d'ajacence pour les arbres, de O(n) à
+         - Accélération du test d'adjacence pour les arbres, de O(n) à
            O(1), grâce à la représentation implicite.
          - Nouveaux graphes : ``''outerplanar''``, ``''sat''``.
 
