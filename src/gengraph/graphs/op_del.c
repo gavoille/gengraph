@@ -228,39 +228,36 @@ int op_prune(query * Q)
 
 int op_redirect(query * Q)
 {
-  struct optim {
-    query_edge_data qe_data; // pour parcourir subQ
-  };
-
   query * subQ = Q->param.Q[0];
 
   switch (Q->code) {
-  case QUERY_REINIT: {
-    struct optim * optim = Q->data;
-    QueryReinit(subQ, &optim->qe_data);
-    pcg32_srandom_r(&Q->rng, 0, Q->seed);
+  case QUERY_INIT: {
+    opaux_unary_samev(Q);
+    NALLOCO(query_edge_data, qe_data, {});
+    Q->data = qe_data;
     return 0;
   }
+
+  case QUERY_REINIT:
+    QueryReinit(subQ, Q->data);
+    pcg32_srandom_r(&Q->rng, 0, Q->seed);
+    return 0;
 
   case QUERY_ADJ:
     return graphaux_storefast(Q);
 
-  case QUERY_EDGE: {
-    struct optim * optim = Q->data;
-    QueryEdge(subQ, &optim->qe_data);
+  case QUERY_EDGE:
+    QueryEdge(subQ, Q->data);
     Q->i = subQ->i;
     Q->j = subQ->j;
     if (Q->i >= 0 && RAND01_r(&Q->rng) < Q->param.d[0]) {
       Q->j = randomu_r(&Q->rng, Q->n);
     }
     return 0;
-  }
 
-  case QUERY_END: {
-    struct optim * optim = Q->data;
-    QueryReinit(subQ, &optim->qe_data);
+  case QUERY_END:
+    QueryReinit(subQ, Q->data);
     break;
-  }
   }
 
   return opaux_unary_samev(Q);
