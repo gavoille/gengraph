@@ -636,8 +636,8 @@ HISTORIQUE
            [[``-id``]], ``-n-times``, [[``-pause``]], [[``-print``]],
            ``-quit``, [[``-shift-ids``]], [[``-ungroup``]], [[``-xy
            none``]], [[``-xy-as-default``]].
-         - Suppression de l'option ``-shift`` (rendue obsolète par ''-op
-           union-d'' et ``-output-union-d``).
+         - Suppression de l'option ``-shift`` (rendue obsolète par
+           ``''-op union-d''`` et ``-output-union-d``).
          - Les options ``[[-xy]] vsize/grid/zero`` sont maintenant des
            options de [[``-view``]], et ``-pos`` est remplacé par
            [[``-view pos``]].
@@ -744,7 +744,7 @@ HISTORIQUE
          - Les formats ``matrix``, ``smatrix``, ``list`` et ``vertex``
            ne requièrent plus que le graphe soit stocké en mémoire.
          - Correction du calcul de ``[[-norm]] hyper`` et de
-           ''gabriel''.
+           ``''gabriel''``.
          - Nouvelle option : ``-norm Lp p``.
          - GenGraph a ses premiers tests unitaires.
 
@@ -951,6 +951,7 @@ HISTORIQUE
            requêtes.
 
          Autres :
+         - Le dépôt du code source est passé sur GitLab.com.
          - Les blocs de contrôle du flux de commandes sont maintenant
            ouverts avec des accolades [[``{``]]. ``@while``, ``@times``
            et ``@quit`` sont renommés en [[``}while``]], [[``}times``]]

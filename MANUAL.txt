@@ -1,5 +1,5 @@
-GenGraph v6.4 (janvier 2026) [dev] – © Cyril Gavoille, licence CeCILL-C
-[[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitub.u-bordeaux.fr/cygavoil/gengraph]]]
+GenGraph v6.4 (janvier 2026) – © Cyril Gavoille, licence CeCILL-C
+[[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitlab.com/gavoille/gengraph]]]
 
 
 USAGE
@@ -1408,28 +1408,28 @@ OPTIONS
 
 ....     ``''-op union''``
 
-            Réalise l'union des graphes d'un groupe, c'est-à-dire que
-            les sommets sont fusionnés de sorte que le graphe a autant
-            de sommets que le graphe absorbé qui a le plus de sommets,
-            et il y a une adjacence entre deux sommets si elle existe
-            dans au moins un des graphes absorbés.
+            Réalise l'union des graphes, c'est-à-dire que les sommets
+            sont fusionnés de sorte que le graphe a autant de sommets
+            que le graphe absorbé qui a le plus de sommets, et il y a
+            entre chaque couple de sommets autant d'arêtes que dans le
+            graphe absorbé qui en a le plus.
 
             Les noms des sommets (``[[-label]] 1``) sont ceux du premier
             graphe absorbé qui a le plus de sommets.
 
 ....     ``''-op union-d''`` ((= ``''-op union-s'' .``))
 
-            Réalise l'union disjointe des graphes d'un groupe. Le nombre
-            de sommets du graphe final est la somme des nombres de
-            sommets de tous les graphes du groupe.
+            Réalise l'union disjointe des graphes. Le nombre de sommets
+            du graphe final est la somme des nombres de sommets de tous
+            les graphes du groupe.
 
 ....     ``''-op union-s'' v_1,1 … v_1,k … v_n,1 … v_n,k .``
 
-            Réalise une union semi-disjointe. k est le nombre de graphes
-            du groupe absorbé, et n est le nombre de sommets pour
-            lesquels une union est réalisée. v_i,j est le numéro du
-            sommet pris dans le graphe n° j pour le sommet n° i. Un
-            nombre négatif peut être fourni pour ne pas prendre de
+            Réalise une union semi-disjointe. ``k`` est le nombre de
+            graphes absorbés, et ``n`` est le nombre de sommets pour
+            lesquels une union est réalisée. ``v_i,j`` est le numéro du
+            sommet pris dans le graphe n° ``j`` pour le sommet n° ``i``.
+            Un nombre négatif peut être fourni pour ne pas prendre de
             sommet dans le graphe. Un même sommet peut apparaître
             plusieurs fois dans la liste et sera alors dupliqué.
 
@@ -1440,30 +1440,29 @@ OPTIONS
 ....     ``''-op union-de''``
 
             Réalise l'union des sommets et l'union disjointe des arêtes
-            des graphes d'un groupe. La différence par rapport à ``''-op
-            union''`` est que les arêtes sont cumulées au lieu d'être
-            fusionnées. Si deux sommets sont adjacents dans plusieurs
-            graphes, ils seront donc reliés par plusieurs arêtes
-            parallèles.
+            des graphes. La différence par rapport à ``''-op union''``
+            est que les arêtes sont cumulées au lieu d'être fusionnées.
+            Si deux sommets sont adjacents dans plusieurs graphes, ils
+            seront donc reliés par plusieurs arêtes parallèles.
 
             Ex : gengraph ''path'' 11 [[-dup]] ''-op union-de'' [[-fast]] ''-op subdiv'' 4 [[-visu]]
 
 ....     ``''-op diff''``
 
-            Fait la différence des graphes d'un groupe. Une arête est
+            Soustrait du premier graphe les autres. Une arête est
             présente dans le graphe final si et seulement si elle est
             présente dans le premier graphe et n'est présente dans aucun
-            des autres graphes du groupe. Le nombre de sommet du graphe
+            des autres graphes du groupe. Le nombre de sommets du graphe
             final est hérité du premier graphe.
 
 ....     ``''-op inter''``
 
-            Réalise l'intersection des graphes d'un groupe. Une arête
-            est présente dans le graphe final si et seulement si elle
-            est présente dans tous les graphes du groupe. Le nombre de
-            sommets du graphe final est celui du graphe du groupe qui a
-            le moins de sommets. Les noms des sommets (``[[-label]] 1``)
-            sont ceux du premier graphe.
+            Réalise l'intersection des graphes. Une arête est présente
+            dans le graphe final si et seulement si elle est présente
+            dans tous les graphes du groupe. Le nombre de sommets du
+            graphe final est celui du graphe du groupe qui a le moins de
+            sommets. Les noms des sommets (``[[-label]] 1``) sont ceux
+            du premier graphe.
 
 ....  ISOMORPHISME
 
@@ -1478,15 +1477,9 @@ OPTIONS
 
 ....     ``''-op apply-giso'' [variant v]``
 
-            Permute les numéros des sommets selon un deuxième graphe,
-            toujours considéré comme orienté, dont chaque sommet doit
-            soit être isolé soit avoir un arc vers son nouveau numéro et
-            un arc depuis le sommet qui prend son numéro. Ce deuxième
-            graphe peut avoir moins de sommets que le premier mais ne
-            doit pas en avoir plus.
-
-            Si ``v``=1, les sommets absents ou isolés et sans boucle
-            sont supprimés.
+            Applique à un graphe G l'isomorphisme généralisé décrit par
+            le graphe H. Si ``v``=1, les sommets absents ou isolés et
+            sans boucle sont supprimés.
 
             Ex1 : gengraph ''cycle'' 6 ''load-str'' '3->1->2->4->3' ''-op apply-giso'' [[-label]] 2 [[-visu]]
             Ex2 : gengraph ''triangle'' ''clique'' 4 ''-op union-s'' 2 0 . ''load-str'' 0-2 ''-op apply-giso'' -label 2 -visu
@@ -1497,8 +1490,8 @@ OPTIONS
             donnant aux sommets les étiquettes des deux graphes (avec
             ``[[-label]] 1``). Le graphe absorbé par cette opération
             doit être une opération produisant un isomorphisme
-            généralisé qui a elle-même absorbé deux graphes. ''-op
-            giso-names'' ne transmet pas ses propriétés (comme le
+            généralisé qui a elle-même absorbé deux graphes. ``''-op
+            giso-names''`` ne transmet pas ses propriétés (comme le
             caractère orienté) à son opérande mais aux deux opérandes de
             ce dernier.
 
@@ -1529,7 +1522,7 @@ OPTIONS
 ....     ``''-op minor''``
 
             Fournit l'isomorphisme généralisé permettant de passer du
-            premier graphe au second. Le second graphe doit pouvoir
+            premier graphe au second. Le second graphe doit pouvoir être
             obtenu du premier en supprimant des sommets ou en
             contractant des arêtes.
 
