@@ -253,12 +253,12 @@ static void printHeader(FILE * inputFile)
 static void printTocOfFile(FILE * manual, bool history)
 {
   Clih_ParserBuf line;
-  int levelsStack[10] = {}, curLevelIndex = 0;
+  int levelsStack[10] = { [1] = 1 }, curLevelIndex = 1;
   #define indent ((curLevelIndex + 2) * 4), ""
   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
     int headingLevel = getHeadingLevel(line.s);
     if (headingLevel > 0) {
-      if (curLevelIndex < 0 || levelsStack[curLevelIndex] < headingLevel) {
+      if (levelsStack[curLevelIndex] < headingLevel) {
         printf("%*s  <ul>\n", indent);
         ++curLevelIndex;
         levelsStack[curLevelIndex] = headingLevel;
@@ -293,7 +293,7 @@ static void printTocOfFile(FILE * manual, bool history)
       }
     }
   }
-  while (curLevelIndex > 0) {
+  while (curLevelIndex > 1) {
     printf("%*s</li>\n", indent);
     --curLevelIndex;
     printf("%*s  </ul>\n", indent);
