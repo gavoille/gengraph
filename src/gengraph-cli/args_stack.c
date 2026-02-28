@@ -225,6 +225,7 @@ bool ParseGroupOptions(void)
     qprop_t prop = QPROPS[GetPropIndex(NextArg("propriété"), true)];
     group_info info = GetCurrentGroupInfo();
     struct qval { int val; int index; } vals[info.nbQ];
+    memset(vals, 0, sizeof(vals));
     query * stack[info.nbQ];
     int oldCur = QSTACK.cur;
     for (int i = 0; i < info.nbQ; ++i) {
