@@ -7,6 +7,8 @@ OBJS = pcg-advance-8.o pcg-advance-16.o pcg-advance-32.o pcg-advance-64.o \
 CPPFLAGS += -I../include
 CFLAGS += -O3
 CFLAGS   += -std=c99
+AR ?= ar
+RANLIB ?= RANLIB
 
 all: libpcg_random.a
 
@@ -14,8 +16,8 @@ clean:
 	rm -f *.a *.o
 
 libpcg_random.a: $(OBJS)
-	ar rc $@ $^
-	ranlib $@
+	$(AR) rc $@ $^
+	$(RANLIB) $@
 
 # RNGs at different sizes
 

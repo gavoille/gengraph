@@ -5,6 +5,8 @@ SRCSUBDIRS := $(shell cd src/ && find * -type d)
 CLIH_SRC := $(wildcard src/clih/*.c)
 MANUAL := MANUAL.txt CHANGELOG.txt
 DEPFILES := $(SRC:src/%.c=$(BUILD)/obj/deps/%.dep)
+AR ?= ar
+RANLIB ?= ranlib 
 
 DEPPROG := $(BUILD)/tools/dependencies
 LIB := $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
@@ -14,14 +16,19 @@ DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
 LDLIBS := -L $(BUILD)/lib -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
 MAKEFLAGS += --no-print-directory
 
-ifeq (,$(filter debug test,$(MAKECMDGOALS)))
+ifeq (,$(filter debug test build-test html-coverage,$(MAKECMDGOALS)))
 	OBJDIR := $(BUILD)/obj/release
 	CPPFLAGS += -D NDEBUG
 	CFLAGS += -O2
 else
 	BINDIR := $(BUILD)/debug
 	OBJDIR := $(BUILD)/obj/debug
-	CFLAGS += -Og -g
+	CFLAGS += -Og -g -fprofile-arcs -ftest-coverage 
+	LDLIBS += -lgcov
+	ifeq ($(USE_ASAN),1)
+        CFLAGS += -fsanitize=address,undefined -fno-omit-frame-pointer
+        LDLIBS += -fsanitize=address,undefined
+    endif
 endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
 CLIH_OBJ := $(CLIH_SRC:src/%.c=$(OBJDIR)/%.o)
@@ -51,7 +58,7 @@ pathToRoot := $(prefix)
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug bin doc doc-html doc-pdf clean test clean-test merge split split-all split-debug install uninstall
+.PHONY: all release debug bin doc doc-html doc-pdf clean test clean-test merge split split-all split-debug install uninstall build-test html-coverage
 
 .SILENT:
 
@@ -69,10 +76,18 @@ clean:
 	$(RM) -r $(BUILD)
 	echo 'Cleaning PCG Random...'
 	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) clean; cd ../../..
+	rm -rf coverage.* *.json *.html .gitlab-ci-local *.xml
 
-test: $(TESTEXE)
+build-test: $(TESTEXE)
+
+test: build-test 
+	./run-tests.sh
+
 clean-test:
 	$(RM) $(TESTEXE)
+
+html-coverage: test
+	gcovr --html-details coverage.html --exclude-directory $(BUILD)/test 
 
 merge: gengraph.c
 gengraph.c: $(SRC) $(shell find src/ -name '*.h') $(MANUAL)
@@ -91,7 +106,7 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."
-	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS); cd ../../..
+	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) AR=$(AR) RANLIB=$(RANLIB); cd ../../..
 	cp lib/pcg-random/src/libpcg_random.a $(BUILD)/lib/
 $(BUILD)/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | $(BUILD)/lib/
 	echo "Compiling HandyMacros..."
@@ -125,7 +140,7 @@ $(BUILD)/tools/%: tools/%.c | $(BUILD)/tools/
 
 $(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | $(BUILD)/test/
 	echo 'Compiling $<...'
-	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@ && $(PROFILER) $@
+	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@ 
 
 $(BINDIR)/ $(BUILD)/lib/ $(BUILD)/tools/ $(BUILD)/tools/clih/ $(OBJDIR)/ $(BUILD)/obj/deps/ \
 		$(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=$(BUILD)/obj/deps/%/) \
@@ -258,3 +273,4 @@ uninstall:
 		echo "   $(MAKE) uninstall -e"
 	fi
 	echo
+	
