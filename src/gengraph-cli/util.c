@@ -113,7 +113,7 @@ extern inline void Bar(void);
 void InitMainSeed(void)
 /* Initialise le générateur d'aléatoire principal et sa graine. */
 {
-  uint64_t mask = SETT.seedBits >= 64 ? -1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
+  uint64_t mask = SETT.seedBits >= 64 ? (uint64_t)-1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
   FORMAT.mainSeed = ((uint64_t)arc4random() << 32 | arc4random()) & mask; // initialisation vraiment aléatoire
   pcg32_srandom(0, FORMAT.mainSeed); // arguments : position dans la séquence aléatoire, numéro de séquence
 }
@@ -149,7 +149,7 @@ void InitQuerySeeds(query * Q)
 {
   if (Q == NULL) return;
   Q->inheritedSeed = false;
-  uint64_t mask = SETT.seedBits >= 64 ? -1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
+  uint64_t mask = SETT.seedBits >= 64 ? (uint64_t)-1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
   Q->seed = RAND64() & mask;
   InitQuerySubSeeds(Q);
 }

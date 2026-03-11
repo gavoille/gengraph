@@ -4,3 +4,6 @@ _*
 /lib/**/*.a
 /gg-visu*.*
 /gitlab.webloc
+.gitlab-ci-local*
+.env
+tags

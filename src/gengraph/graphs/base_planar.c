@@ -29,7 +29,7 @@ int planar(query* Q)
     NALLOCZ(int,D,k,2);  // D[u]=degré du sommet u, 2 par défaut
 
     // initialisation de la 1ère face = 1ère face extérieure
-    int fr=(w)? 3+randomu_r(&Q->rng,f-2) : f; // fr=taille de la 1ère face
+    int fr=(w)? (int)(3+randomu_r(&Q->rng,f-2)) : f; // fr=taille de la 1ère face
     for(Q->n=0;Q->n<fr;Q->n++){
       A[Q->n]=(Q->n+1)%fr; // père vers le prochain du cycle
       C[Q->n]=Q->n; // face extérieure
@@ -41,7 +41,7 @@ int planar(query* Q)
     // ici Q->n est le nouveau sommet courant
 
     while((--n)>0){ // tant qu'il reste une face à faire
-      fr=(w)? 3+randomu_r(&Q->rng,f-2) : f; // fr=taille de la nouvelle face
+      fr=(w)? (int)(3+randomu_r(&Q->rng,f-2)) : f; // fr=taille de la nouvelle face
       k=randomu_r(&Q->rng,c); // C[k]=un sommet de C au hasard
       A[Q->n]=C[k]; // 1er père de C[k]
       D[C[k]]++; // un voisin de plus pour C[k]

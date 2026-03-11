@@ -43,7 +43,7 @@ int main(void)
   int nbTests[] = { 20, 100 };
   char const * randomArgs[][2] = { { "20", ".4" }, { "5", ".5" } };
 
-  for (int i = 0; i < array_len(nbTests); ++i) {
+  for (size_t i = 0; i < array_len(nbTests); ++i) {
     for (int j = 0; j < nbTests[i]; ++j) {
       Run("random", randomArgs[i][0], randomArgs[i][1], "-dup", "-op", "line-graph", "-dup", "-op", "line-graph-root");
       assert(QSTACK.cur == 2);

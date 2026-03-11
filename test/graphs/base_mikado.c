@@ -15,7 +15,7 @@ long NumberOfEdgesWithExtr(int n, int nV)
 { return n + (nV - (long)n * 2) * 2; }
 
 long MaxNumberOfEdgesWithoutExtr(int n, int nV)
-{ return nV * 2; }
+{ (void)n; return nV * 2; }
 
 
 void CheckMikadoNodes(query * Q, bool withoutExtr)

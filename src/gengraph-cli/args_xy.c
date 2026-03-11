@@ -131,7 +131,7 @@ void ParseXYArgs(void)
           { "square", "bb" }, { "plane", "bb" }, { "cylinder", "hb" }, { "mobius", "cb" },
           { "torus", "hh" }, { "klein", "ch" }, { "projective", "cc" },
         };
-      for (int aliasNum = 0; aliasNum < array_len(aliases); ++aliasNum) {
+      for (size_t aliasNum = 0; aliasNum < array_len(aliases); ++aliasNum) {
         if (strcmp(sig, aliases[aliasNum][0]) == 0) {
           sig = aliases[aliasNum][1];
           break;

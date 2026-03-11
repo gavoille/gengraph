@@ -79,7 +79,7 @@ static void searchInManual(FILE * manual)
         Clih_ParserBuf optionBuf = replaceAll(text, &rmDelimsData), option;
         trimLineFeed(optionBuf.s);
         *getHintSuffix(optionBuf.s) = '\0';
-        OptionCasesState state = { optionBuf.s, option.s };
+        OptionCasesState state = { .inText = optionBuf.s, .outText = option.s };
         while (getOptionCase(&state)) {
           Clih_ParserBuf words[depth + 1];
           int nbRead = 0, pos = 0, subPos;

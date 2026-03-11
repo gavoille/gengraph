@@ -7,7 +7,7 @@
 
 
 static int qprop_stack(query * Q)
-{ return QSTACK.cur + 1; }
+{ (void)Q; return QSTACK.cur + 1; }
 
 
 static int qprop_id(query * Q)
@@ -16,6 +16,7 @@ static int qprop_id(query * Q)
 
 static int qprop_grp_id(query * Q)
 {
+  (void)Q;
   int sepIndex = QSTACK.grpCur;
   while (sepIndex >= 0 && QSTACK.groupSeps[sepIndex].pos > QSTACK.cur) {
     --sepIndex;
@@ -36,6 +37,7 @@ static int qprop_grp_id(query * Q)
 
 static int qprop_groups(query * Q)
 {
+  (void)Q;
   int nbGroups = 0;
   for (int grp = 0; grp <= QSTACK.grpCur; ++grp) {
     if (QSTACK.groupSeps[grp].type == GROUP_OPENING) {
@@ -47,11 +49,12 @@ static int qprop_groups(query * Q)
 
 
 static int qprop_grp_size(query * Q)
-{ return GetCurrentGroupInfo().nbQ; }
+{ (void)Q; return GetCurrentGroupInfo().nbQ; }
 
 
 static int qprop_cl_grp_size(query * Q)
 {
+  (void)Q;
   if (!HasClosedGroupAtEnd()) {
     return -1;
   }

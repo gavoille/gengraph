@@ -53,11 +53,12 @@ typedef struct {
   TextProcessor * plainTextProcessor;
 } ReplacementData;
 
-#define InitReplacementData(varName, strs, ...) \
+#define InitReplacementData(varName, strs, escapeStr, plainTextProcessor) \
   ReplacementData varName = { \
     sizeof((ReplUnit[]){ va_args(strs) }) / sizeof(ReplUnit), \
     (ReplUnit[]){ va_args(strs) }, \
-    __VA_ARGS__ \
+    escapeStr, \
+	plainTextProcessor, \
   }
 
 typedef struct {
@@ -110,7 +111,7 @@ bool getOptionCase(OptionCasesState * state);
 
 void trimLineFeed(char * line);
 
-void printIndented(FILE * inputFile, int indent, int indentToRemove, TextProcessor processor);
+void printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProcessor processor);
 void getIndented(FILE * inputFile, char * buf, int indent);
 
 

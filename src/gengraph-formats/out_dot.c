@@ -127,7 +127,7 @@ FILE * OutDotInit(FILE * file, query * Q, int d[Q->n])
       for(int x=0;x<colData.nb;x++){
         color c=colData.colors[x];
         char label=' ';
-        for(int z=0;z<array_len(COLOR.rgb);z++) // on essaie de trouver la lettre correspondant à c
+        for(size_t z=0;z<array_len(COLOR.rgb);z++) // on essaie de trouver la lettre correspondant à c
           if(memcmp(&COLOR.rgb[z], &c, sizeof(c)) == 0) { label=COLOR.chars[z]; break; }
         fprintf(file, "\t%d [pos=\"%d,0\", color=\"#%02x%02x%02x\", label=\"%c\", fontcolor=%s];\n",
           x,10+28*x,c.r,c.g,c.b,label,(c.r+c.g+c.b<150)?"white":"black");
@@ -241,6 +241,7 @@ FILE * OutDotInit(FILE * file, query * Q, int d[Q->n])
 void OutDotEnd(FILE * file, query * Q, int d[Q->n])
 /* Fin de la sortie du format DOT. */
 {
+  (void)d;
   fprintf(file, "}\n");
   if(VIEW.dot.format!=NULL) ClosePipe(file);
 }

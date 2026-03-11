@@ -95,7 +95,7 @@ int for_graph(query * Q)
     }
 
     NALLOC(FDExpression, exprs, Q->param.sLen);
-    for (int i = 0; i < Q->param.sLen; ++i) {
+    for (int i = 0; i < (int)Q->param.sLen; ++i) {
       if (i / VAR_SLOTS < Q->param.i[0] && i % VAR_SLOTS == 0) {
         exprs[i].type = FD_VAL_NONE; // nom de variable, pas une expression
       } else {
@@ -149,7 +149,7 @@ int for_graph(query * Q)
 
   case QUERY_END: {
     struct optim * optim = Q->data;
-    for (int i = 0; i < Q->param.sLen; ++i) {
+    for (size_t i = 0; i < Q->param.sLen; ++i) {
       FreeFDExpression(optim->exprs[i]);
     }
     free(optim->exprs);

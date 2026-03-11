@@ -133,6 +133,7 @@ void OutTikzInit(FILE * file, query * Q, int d[Q->n])
 void OutTikzEnd(FILE * file, query * Q, int d[Q->n])
 /* Fin de la sortie du format LaTeX utilisant TikZ. */
 {
+  (void)d;
   fprintf(file, "  };\n");
 
   if (VIEW.caption != NULL) { // légende

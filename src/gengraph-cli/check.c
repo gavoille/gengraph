@@ -429,7 +429,7 @@ void Check(query* Q)
     MakeGraphSym(Q->G);
     SortGraph(Q->G);
     printf("All maximal cliques:\n");
-    print_array_data printData = { "- ", " (%d vertices)" };
+    print_array_data printData = { .initialFmt = "- ", .finalFmt = " (%d vertices)" };
     MaximalCliques(Q->G, &PrintArrayCallback, &printData);
     printf("%d in total\n", printData.n);
   } break;

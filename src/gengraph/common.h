@@ -20,7 +20,7 @@
   T doit être un tableau déclaré dans le bloc, pour que sa taille soit connue.
 */
 #define TAKE_IF_PRESENT(T, index, dfl) \
-  (0 <= (index) && (index) < array_len(T) && (T)[index] != NULL ? (T)[index] : (dfl))
+  (0 <= (index) && (index) < (int)array_len(T) && (T)[index] != NULL ? (T)[index] : (dfl))
 
 
 /*

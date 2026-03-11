@@ -73,4 +73,4 @@ void OutGmlInit(FILE * file, query * Q, int d[Q->n])
 
 void OutGmlEnd(FILE * file, query * Q, int d[Q->n])
 /* Fin de la sortie du format GML. */
-{ fprintf(file, "]\n"); }
+{ (void)d; fprintf(file, "]\n"); }

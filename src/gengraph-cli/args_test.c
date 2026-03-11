@@ -113,7 +113,7 @@ static qtest_t new_test(TestConfig conf)
   Met en place les données d'un test à partir de la configuration conf.
 */
 {
-  qtest_t test = { ARGS.cur, conf.test };
+  qtest_t test = { .name = ARGS.cur, .test = conf.test };
 
   switch (conf.paramsType) {
   case PARAMS_TESTS: {
@@ -187,10 +187,10 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
   de choisir la configuration à appliquer.
 */
 {
-  #define NEW_TEST(test, ...) \
-    new_test((TestConfig){ &qtest_##test, __VA_ARGS__ })
+  #define NEW_TEST(test_name, ...) \
+    new_test((TestConfig){ .test = &qtest_##test_name, __VA_ARGS__ })
   #define NEW_PROP_TEST(propName, ...) \
-    new_prop_test(propName, (TestConfig){ &qtest_prop, __VA_ARGS__ })
+    new_prop_test(propName, (TestConfig){ .test = &qtest_prop, __VA_ARGS__ })
 
   /*
     - name = mot-clé de la ligne de commande
@@ -209,12 +209,12 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
     TEST_CONFIG("is-" #name, name, (PARAMS_GRAPH, .has = false))
 
   if (ARG_EQ("true")) { // erreur si on utilise TEST_CONFIG() : « true » se transforme en « 1 » !
-    return new_test((TestConfig){ &qtest_true });
+    return new_test((TestConfig){ .test = &qtest_true });
   }
-  TEST_CONFIG("not", not, (PARAMS_TESTS, 1, .testsStack = testsStack))
-  TEST_CONFIG("and", and, (PARAMS_TESTS, 2, .testsStack = testsStack))
-  TEST_CONFIG("or", or, (PARAMS_TESTS, 2, .testsStack = testsStack))
-  TEST_CONFIG("xor", xor, (PARAMS_TESTS, 2, .testsStack = testsStack))
+  TEST_CONFIG("not", not, (.paramsType = PARAMS_TESTS, .intVal = 1, .testsStack = testsStack))
+  TEST_CONFIG("and", and, (.paramsType = PARAMS_TESTS, .intVal = 2, .testsStack = testsStack))
+  TEST_CONFIG("or", or, (.paramsType = PARAMS_TESTS, .intVal = 2, .testsStack = testsStack))
+  TEST_CONFIG("xor", xor, (.paramsType = PARAMS_TESTS, .intVal = 2, .testsStack = testsStack))
   TEST_CONFIG("random", random, (), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
@@ -284,7 +284,7 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
 
   if (GetPropIndex(ARGS.cur, false) >= 0) {
     // il y a une propriété qui correspond au nom donné par l'utilisateur
-    qtest_t test = NEW_PROP_TEST(ARGS.cur, PARAMS_INTSEL);
+    qtest_t test = NEW_PROP_TEST(ARGS.cur, .paramsType = PARAMS_INTSEL);
     test.name = "prop"; // pour faire la différence avec les alias tels que « connected »
     return test;
   }
@@ -310,7 +310,7 @@ static void ParseTestArgsRec(int begin, int end, void * data)
 */
 {
   TestsArray * testsStack = data;
-  int firstBlockOpen = ARGS.nbBlockOpen;
+  size_t firstBlockOpen = ARGS.nbBlockOpen;
 
   ARGS.argi = begin - 1;
   NextArg("test");
@@ -356,8 +356,8 @@ qtest_t ParseTestArgs(void)
 */
 {
   qtest_t tests[STACK_LEN];
-  TestsArray testsStack = { tests };
-  int firstBlockOpen = ARGS.nbBlockOpen;
+  TestsArray testsStack = { .tests = tests };
+  size_t firstBlockOpen = ARGS.nbBlockOpen;
 
   ParseTestArgsRec(ARGS.argi + 1, ARGS.argc, &testsStack);
 

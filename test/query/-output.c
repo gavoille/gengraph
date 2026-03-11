@@ -4,6 +4,7 @@
 
 int main(int argc, char * argv[])
 {
+  (void)argc;
   InitTest("-output");
   // ChangeMainSeed(0ul);
 

@@ -61,11 +61,11 @@ void free_query(query * Q)
   free_query_xy(Q->xy);
   free(Q->param.i);
   free(Q->param.d);
-  for (int i = 0; i < Q->param.sLen; ++i) {
+  for (size_t i = 0; i < Q->param.sLen; ++i) {
     free(Q->param.s[i]);
   }
   free(Q->param.s);
-  for (int i = 0; i < Q->param.QLen; ++i) {
+  for (size_t i = 0; i < Q->param.QLen; ++i) {
     free_query(Q->param.Q[i]);
   }
   free(Q->param.Q);

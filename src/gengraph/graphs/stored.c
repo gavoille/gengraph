@@ -29,7 +29,7 @@ int stored_noname(query * Q)
     struct stored_optim * optim = Q->data;
     int i = Q->i, j = Q->j;
     if (optim->prevI < i) {
-      *optim = (struct stored_optim){ i }; // changement de sommet, remise de curN à zéro
+      *optim = (struct stored_optim){ .prevI = i }; // changement de sommet, remise de curN à zéro
     } else if (optim->prevI > i) {
       goto not_in_order;
     }

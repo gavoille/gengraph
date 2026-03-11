@@ -127,7 +127,7 @@ static void MaximumCliqueAux_BruteForce(maximum_clique_data * data, int z, int L
 int * MaximumClique(graph const * G)
 /* Renvoie une clique maximum sous la forme d'une liste de numéros de sommets terminée par -1. */
 {
-  maximum_clique_data data_ = { G->n, Graph2Matrix(G) }, * data = &data_;
+  maximum_clique_data data_ = { .n = G->n, .M = Graph2Matrix(G) }, * data = &data_;
   bool (* M)[G->n] = (void *)data->M;
   for (int u = 0; u < G->n; ++u) { // rend la matrice symétrique
     for (int v = u + 1; v < G->n; ++v) {

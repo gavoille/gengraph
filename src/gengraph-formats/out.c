@@ -46,8 +46,8 @@ static void GuessFormat(cstring filename)
       [GG_F_GRAPHML] = { "graphml" },
       [GG_F_TGF] = { "tgf" },
     };
-  for (int i = 0; i < array_len(allExts); ++i) {
-    for (int j = 0; allExts[i][j] != NULL; ++j) {
+  for (size_t i = 0; i < array_len(allExts); ++i) {
+    for (size_t j = 0; allExts[i][j] != NULL; ++j) {
       if (strcmp(ext, allExts[i][j]) == 0) {
         FORMAT.format = i;
         return;
@@ -91,7 +91,7 @@ static void InitQueryLabeling(query * Q, int level)
 {
   if (level < FORMAT.label.depth || FORMAT.label.type == 1) {
     Q->label = 1;
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       InitQueryLabeling(Q->param.Q[Qnum], Q->adj == stored ? level : level + 1);
     }
   } else {

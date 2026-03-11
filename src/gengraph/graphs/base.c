@@ -1071,7 +1071,7 @@ int rig(query* Q)
   case QUERY_ADJ:{
     bits_t (*sets)[bitnslots(k)]=Q->data;
     // détermine si l'intersection de sets[i] et sets[j] est vide ou pas
-    for(int y=0;y<bitnslots(k);++y){
+    for(size_t y=0;y<bitnslots(k);++y){
       if((sets[Q->i][y] & sets[Q->j][y]) != 0) RET_a(1);
     }
     RET_a(0);

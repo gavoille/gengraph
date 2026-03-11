@@ -34,7 +34,7 @@ void * Malloc2Checked(size_t dim1, size_t dim2, size_t membSz, size_t align)
   void * * buf = malloc(beg + dim1 * rowSz);
   if (buf == NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   char * ptr = (char *)buf + beg;
-  for (int i = 0; i < dim1; ++i) {
+  for (size_t i = 0; i < dim1; ++i) {
     buf[i] = ptr;
     ptr += rowSz;
   }
@@ -45,7 +45,7 @@ void Free2(void * * buf, size_t dim1)
 /* Utilisé par FREE2(). */
 {
   if (buf != NULL) {
-    for (int i = 0; i < dim1; ++i) free(buf[i]);
+    for (size_t i = 0; i < dim1; ++i) free(buf[i]);
     free(buf);
   }
 }
@@ -263,7 +263,7 @@ int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code)
   else                 r=k, s=m, t=n;
 
   for(i=0;s>0;s--,i++){ // pour chaque case de B
-    uint64_t q = rng == NULL ? randomu(s) : randomu_r(rng, s);
+    int q = rng == NULL ? (int)randomu(s) : (int)randomu_r(rng, s);
     if(q<t) B[i]=r,t--; // B[i] = r avec proba t/s
     else B[i]=0;
   }

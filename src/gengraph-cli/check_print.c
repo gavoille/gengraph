@@ -43,7 +43,7 @@ void PrintArrayCallback(void * arg, int z, int const T[z])
 
 void PrintArray(char const * msg, int z, int const T[z])
 /* Affiche le contenu de T de taille z, précédé de msg. */
-{ PrintArrayCallback(&(print_array_data){ msg, "" }, z, T); }
+{ PrintArrayCallback(&(print_array_data){ .initialFmt = msg, .finalFmt = "" }, z, T); }
 
 
 void MinMaxMoy(int n, void const *data,
@@ -85,6 +85,7 @@ void MinMaxMoy(int n, void const *data,
 /* Fonctions à passer en argument à MinMaxMoy() */
 int MMM_UniqueInt(int i, void const *data)
 {
+  (void)i;
   int const *T=data;
   return *T;
 }

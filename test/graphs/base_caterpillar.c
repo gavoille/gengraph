@@ -20,7 +20,7 @@ void CheckIsCaterpillar(query * Q)
       j = parent[i];
     if (!isInPath[j]) {
       bool pathEndFound = false;
-      for (int k = 0; k < array_len(pathEnds); ++k) {
+      for (size_t k = 0; k < array_len(pathEnds); ++k) {
         if (pathEnds[k] == parent[j] || pathEnds[k] < 0) {
           pathEndFound = true;
           pathEnds[k] = j;

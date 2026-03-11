@@ -19,6 +19,7 @@ void EnsureFilesAreIdentical(char const * filePath1, char const * filePath2)
 
 int main(int argc, char * argv[])
 {
+  (void)argc;
   InitTest("-fast");
   // ChangeMainSeed(0ul);
 
@@ -36,28 +37,28 @@ int main(int argc, char * argv[])
     char const * cmd[MAX_ARGS];
     bool directed;
   } graphCmds[] = {
-    { { "ring", "23", "4", "9", "." } },
-    { { "grid", "3", "4", "5", "." } },
-    { { "cage", "9", "0", "3", "." } },
-    { { "crown", "10" } },
-    { { "half-graph", "12" } },
-    { { "prime", "50" } },
-    { { "caterpillar", "20" } },
-    { { "mikado", "20" } },
-    { { "random", "30", ".1", "-op", "transpose" }, true },
-    { { "mesh", "4", "5", "-op", "del-v", ".5" } },
-    { { "mesh", "4", "5", "-op", "del-v", "-4" } },
-    { { "random", "15", ".3", "-op", "line-graph" } },
-    { { "cycle", "4", "-dup", "-op", "subst-v", "0" } },
-    { { "star", "5", "cycle", "6", "-op", "subst-e", "0", "3" } },
-    { { "ringarytree", "5", "4", "3", "2" } },
-    { { "ringarytree", "5", "3", "4", "1" } },
-    { { "random-permutation", "20" }, true },
-    { { "for-graph", "i", "0", "10", "1", "j", "i+1", "10", "2", ".", "i * j <> 12", ".", "i", "j" } },
-    { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "union" } },
-    { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "union-d" } },
-    { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "diff" } },
-    { { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "inter" } },
+    { .cmd = { "ring", "23", "4", "9", "." } },
+    { .cmd = { "grid", "3", "4", "5", "." } },
+    { .cmd = { "cage", "9", "0", "3", "." } },
+    { .cmd = { "crown", "10" } },
+    { .cmd = { "half-graph", "12" } },
+    { .cmd = { "prime", "50" } },
+    { .cmd = { "caterpillar", "20" } },
+    { .cmd = { "mikado", "20" } },
+    { .cmd = { "random", "30", ".1", "-op", "transpose" }, true },
+    { .cmd = { "mesh", "4", "5", "-op", "del-v", ".5" } },
+    { .cmd = { "mesh", "4", "5", "-op", "del-v", "-4" } },
+    { .cmd = { "random", "15", ".3", "-op", "line-graph" } },
+    { .cmd = { "cycle", "4", "-dup", "-op", "subst-v", "0" } },
+    { .cmd = { "star", "5", "cycle", "6", "-op", "subst-e", "0", "3" } },
+    { .cmd = { "ringarytree", "5", "4", "3", "2" } },
+    { .cmd = { "ringarytree", "5", "3", "4", "1" } },
+    { .cmd = { "random-permutation", "20" }, true },
+    { .cmd = { "for-graph", "i", "0", "10", "1", "j", "i+1", "10", "2", ".", "i * j <> 12", ".", "i", "j" } },
+    { .cmd = { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "union" } },
+    { .cmd = { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "union-d" } },
+    { .cmd = { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "diff" } },
+    { .cmd = { "[", "{", "random", "30", ".3", "}times", "3", "]", "-op", "inter" } },
   };
 
   for (size_t i = 0; i < array_len(graphCmds); ++i) {
