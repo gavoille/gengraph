@@ -89,7 +89,7 @@ void OutHtmlEnd(FILE * file, query * Q, int d[Q->n])
       fprintf(file, "  locale: 'pt-br',\n");
     } else {
       cstring const supportedLangs[] = { "en", "de", "es", "fr", "it", "nl", "ru" };
-      for (int langNum = 0; langNum < array_len(supportedLangs); ++langNum) {
+      for (size_t langNum = 0; langNum < array_len(supportedLangs); ++langNum) {
         if (has_prefix(lang, supportedLangs[langNum]) && !isalnum(lang[strlen(supportedLangs[langNum])])) {
           fprintf(file, "  locale: '%s',\n", supportedLangs[langNum]);
           break;

@@ -38,7 +38,7 @@ int main(void)
   QueryReinit(NULL, &qe_data);
   while (QueryEdge(Q, &qe_data)) {
     assert (Q->i + 1 == Q->j);
-    assert(Q->i < array_len(edges));
+    assert((size_t)Q->i < array_len(edges));
     assert(edges[Q->i]);
     edges[Q->i] = false;
   }

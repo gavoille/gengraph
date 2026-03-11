@@ -50,6 +50,7 @@ static void PrintStack(bool tree)
   séparateurs de groupes.
 */
 {
+  (void)tree;
   if (QSTACK.cur < 0 && QSTACK.grpCur < 0) {
     printf("The stack is empty.\n");
   } else if (ARGS.caseI == 0) {
@@ -98,9 +99,9 @@ static void PrintStack(bool tree)
 
 
 static void ParseArgs_Callback(int begin, int end, void * data)
-{ ParseArgs(begin, end); }
+{ (void)data, ParseArgs(begin, end); }
 
-bool ParseControlFlowOptions(int firstBlockOpen,
+bool ParseControlFlowOptions(size_t firstBlockOpen,
   void (* parseFct)(int begin, int end, void * data), void * data)
 /*
   Exécute les options de contrôle du flux de commandes. Ces options

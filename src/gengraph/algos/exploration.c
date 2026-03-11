@@ -389,7 +389,7 @@ param_dfs *dfs(graph const* G, int nsources, int const sources[nsources], param_
 
   X->nc=X->na=0;
   NALLOC(int,buf,n*(G->sym? 3:8)); // on alloue tous les tableaux d'un coup
-  dfs_data Y={buf, buf+n, buf+n*2};
+  dfs_data Y={.stack = buf, .next = buf+n, .level = buf+n*2};
   if(!G->sym){
     if(X->CFC==NULL) ALLOC(X->CFC,n);
     hm_memset(X->CFC,-1,n);

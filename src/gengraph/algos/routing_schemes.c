@@ -1765,6 +1765,7 @@ int rs_dcr_length(routing_scenario scenario, int u, int v, void *tables)
   où la gestion d'un en-tête est nécessaire.
 */
 {
+  (void)scenario;
   rs_dcr_tables *X=tables;
 
   if(u<0){
@@ -2073,6 +2074,7 @@ int rs_tzrplg_length(routing_scenario scenario, int u, int v, void *tables)
   d'erreur).
 */
 {
+  (void)scenario;
   rs_tzrplg_tables *X=tables;
 
   if(u<0){
@@ -2341,6 +2343,7 @@ int rs_bc_length(routing_scenario scenario, int u, int v, void *tables)
   pas-à-pas plutôt que de router dans l'arbre.
 */
 {
+  (void)scenario;
   rs_bc_tables *X=tables;
 
   if(u<0){
@@ -2643,6 +2646,7 @@ static int rs_hdlbr_length_rec(int u, int v, rs_hdlbr_tables *X, int lv)
 
 int rs_hdlbr_length(routing_scenario scenario, int u, int v, void *tables)
 {
+  (void)scenario;
   rs_hdlbr_tables *X=tables;
 
   if(u<0){

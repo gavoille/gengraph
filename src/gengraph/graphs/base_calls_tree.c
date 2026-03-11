@@ -26,7 +26,7 @@ int calls_tree(query * Q)
     // on prépare les arguments pour l'analyse sémantique
     FDLexUnit firstFuncName = FindFuncNameLex(funcDef, funcCases, Q->param.s[1], Q->param.i[0]);
     Slice(FDVarAssign) initArgs = slice_new(FDVarAssign, Q->param.i[0]);
-    for (int argNum = 0; argNum < initArgs.len; ++argNum) {
+    for (size_t argNum = 0; argNum < initArgs.len; ++argNum) {
       initArgs.data[argNum] = (FDVarAssign){ .value = Q->param.i[1 + argNum] };
     }
     FDFuncEval funcEval = { funcDef, funcCases, firstFuncName, initArgs, .graphClass = "calls-tree" };

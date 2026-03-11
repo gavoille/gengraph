@@ -173,7 +173,7 @@ void qsort2(void* T1, size_t w1, void* T2, size_t w2, size_t n, fcmp_t fcmp)
   size_t const w=w1+w2; // taille en octets d'un couple <T1[i],T2[i]>
   void *T=ReallocChecked(NULL, n, w);
   char *t,*t1,*t2; // l'incrémentation de void* n'est pas standard, mais sizeof(char)=1 est garanti
-  int i;
+  size_t i;
 
   // fusionne T1 et T2 dans T
   t=T; t1=T1; t2=T2;

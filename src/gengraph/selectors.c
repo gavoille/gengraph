@@ -52,7 +52,7 @@ intsel_t * new_intsel(cstring desc)
     intsel_comp_t * comp = &sel->comp[compNum];
     int * vals = comp->vals;
     cstring compDesc = desc + pos;
-    int const compLen = compNum + 1 == sel->nb ? strlen(compDesc) : strchr(compDesc, ',') - compDesc;
+    int const compLen = compNum + 1 == sel->nb ? (int const)strlen(compDesc) : strchr(compDesc, ',') - compDesc;
     int subPos;
     bool noMatch = false;
     #define TEST(format, nbVals, type_, ...) \

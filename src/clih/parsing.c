@@ -7,18 +7,25 @@ char const * headingPrefixes[] = { NULL, "", "   ", "....  ", "....     ", "....
 int headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, headingLevelsNb = array_len(headingPrefixes) - 1;
 
 InitReplacementData(rmDelimsData, (
-    { CLIH_CODE, "" }, { CLIH_SUP, "" }, { CLIH_SUB, "" },
-    { CLIH_BOLD, "" }, { CLIH_ITALIC, "" }, { CLIH_BIG, "" },
-    { CLIH_UNDERLINE, "" }, { CLIH_STRIKE, "" },
-    { CLIH_WARNING, "" }, { CLIH_ERROR, "" },
-    { CLIH_LINK_OPEN, "", .closingSrc = CLIH_LINK_CLOSE },
-    { CLIH_PROP_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
-    { CLIH_TEST_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
-    { CLIH_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
-    { CLIH_QUERY, "" },
-    { CLIH_ALIAS_OPEN, "(=", ")", .closingSrc = CLIH_ALIAS_CLOSE },
-    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI },
-  ), CLIH_ESCAPE);
+    { .src = CLIH_CODE, .dest =  "" },
+	{ .src = CLIH_SUP, .dest =  "" },
+	{ .src = CLIH_SUB, .dest =  "" },
+    { .src = CLIH_BOLD, .dest =  "" },
+	{ .src = CLIH_ITALIC, .dest =  "" },
+	{ .src = CLIH_BIG, .dest =  "" },
+    { .src = CLIH_UNDERLINE, .dest =  "" },
+	{ .src = CLIH_STRIKE, .dest =  "" },
+    { .src = CLIH_WARNING, .dest =  "" },
+	{ .src = CLIH_ERROR, .dest =  "" },
+    { .src = CLIH_LINK_OPEN, .dest =  "", .closingSrc = CLIH_LINK_CLOSE },
+    { .src = CLIH_PROP_ANCHOR_OPEN, .dest =  "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_TEST_ANCHOR_OPEN, .dest =  "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_ANCHOR_OPEN, .dest =  "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_QUERY, .dest =  "" },
+    { .src = CLIH_ALIAS_OPEN, .dest =  "(=", .closingDest =  ")", .closingSrc = CLIH_ALIAS_CLOSE },
+    { .src = CLIH_UL_LI, .dest =  CLIH_UL_LI },
+	{ .src = CLIH_OL_LI, .dest =  CLIH_OL_LI },
+  ), CLIH_ESCAPE, NULL);
 
 
 bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
@@ -303,7 +310,10 @@ bool getOptionCase(OptionCasesState * state)
     initialPos->depth = -1;
   }
   if (state->spaces2us) {
-    InitReplacementData(idReplData, ({ " ", "_" }, { " ", "_" }));
+    InitReplacementData(idReplData, (
+	  { .src = " ", .dest =  "_" },
+	  { .src = " ", .dest =  "_" }
+	), NULL, NULL);
     Clih_ParserBuf outBuf = replaceAll(outText, &idReplData);
     strcpy(outText, outBuf.s);
   }
@@ -320,7 +330,7 @@ void trimLineFeed(char * line)
 }
 
 
-void printIndented(FILE * inputFile, int indent, int indentToRemove, TextProcessor processor)
+void printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProcessor processor)
 {
   Clih_ParserBuf line;
   long beforeLine = ftell(inputFile);

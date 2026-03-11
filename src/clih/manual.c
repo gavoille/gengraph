@@ -9,25 +9,31 @@ Clih_WinSize Clih_winSize = { 40, 120 };
 
 static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans format()
-    { CLIH_CODE, "\33[95m", "" },
-    { CLIH_SUP, "^(", ")" }, { CLIH_SUB, "_(", ")" },
-    { CLIH_BOLD, "\33[1m", "" }, { CLIH_ITALIC, "\33[3m", "" }, { CLIH_BIG, "\33[92m", "" },
-    { CLIH_UNDERLINE, "\33[4m", "" }, { CLIH_STRIKE, "\33[9m", "" },
-    { CLIH_WARNING, "\33[93m", "" }, { CLIH_ERROR, "\33[31m", "" },
-    { CLIH_LINK_OPEN, "\33[94m", "", .closingSrc = CLIH_LINK_CLOSE },
-    { CLIH_PROP_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
-    { CLIH_TEST_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
-    { CLIH_ANCHOR_OPEN, "", .closingSrc = CLIH_ANCHOR_CLOSE },
-    { CLIH_QUERY, "\33[33m", "" },
-    { CLIH_ALIAS_OPEN, "\33[2;3m(=", ")", .closingSrc = CLIH_ALIAS_CLOSE },
-    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, // Pour permettre l’échappement
-    { "\33#", "\33[33m", "" }, // Placé par checkAndFormatList()
-  ), CLIH_ESCAPE);
+    { .src =  CLIH_CODE, .dest =  "\33[95m", .closingDest =  "" },
+    { .src =  CLIH_SUP, .dest =  "^(", .closingDest =  ")" },
+	{ .src =  CLIH_SUB, .dest =  "_(", .closingDest =  ")" },
+    { .src =  CLIH_BOLD, .dest =  "\33[1m", .closingDest =  "" },
+	{ .src =  CLIH_ITALIC, .dest =  "\33[3m", .closingDest =  "" },
+	{ .src =  CLIH_BIG, .dest =  "\33[92m", .closingDest =  "" },
+    { .src =  CLIH_UNDERLINE, .dest =  "\33[4m", .closingDest =  "" },
+	{ .src =  CLIH_STRIKE, .dest =  "\33[9m", .closingDest =  "" },
+    { .src =  CLIH_WARNING, .dest =  "\33[93m", .closingDest =  "" },
+	{ .src =  CLIH_ERROR, .dest =  "\33[31m", .closingDest =  "" },
+    { .src =  CLIH_LINK_OPEN, .dest =  "\33[94m", .closingDest =  "", .closingSrc = CLIH_LINK_CLOSE },
+    { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src =  CLIH_QUERY, .dest =  "\33[33m", .closingDest =  "" },
+    { .src =  CLIH_ALIAS_OPEN, .dest =  "\33[2;3m(=", .closingDest =  ")", .closingSrc = CLIH_ALIAS_CLOSE },
+    { .src = CLIH_UL_LI, .dest = CLIH_UL_LI },
+	{ .src = CLIH_OL_LI, .dest = CLIH_OL_LI }, // Pour permettre l’échappement
+    { .src =  "\33#", .dest =  "\33[33m", .closingDest =  "" }, // Placé par checkAndFormatList()
+  ), CLIH_ESCAPE, NULL);
 
 
 typedef struct {
   char stack[12][8];
-  int len;
+  size_t len;
 } DelimsStack;
 
 DelimsStack delimsStack = {};
@@ -67,7 +73,7 @@ static void delimsStackPop()
 static int sprintDelimsStack(char * buf)
 {
   int pos = sprintf(buf, "\33[0");
-  for (int delimNum = 0; delimNum < delimsStack.len; ++delimNum) {
+  for (size_t delimNum = 0; delimNum < delimsStack.len; ++delimNum) {
     pos += sprintf(buf + pos, ";%s", delimsStack.stack[delimNum]);
   }
   pos += sprintf(buf + pos, "m");

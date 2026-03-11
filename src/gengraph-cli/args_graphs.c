@@ -263,7 +263,7 @@ static query * GraphConfigAlkane(void)
       [ALK_NEO] = "neo", [ALK_SEC] = "sec", [ALK_TER] = "tert",
     }; // on accepte soit le mot complet, soit juste les deux premières lettres, soit juste "n"
   int typeArgLen = strlen(typeArg);
-  for (int alkType = 0; alkType < array_len(alkTypesStr); ++alkType) {
+  for (size_t alkType = 0; alkType < array_len(alkTypesStr); ++alkType) {
     if (strcmp(typeArg, alkTypesStr[alkType]) == 0 || (typeArgLen == 2 && has_prefix(alkTypesStr[alkType], typeArg))) {
       typeVal = alkType;
       goto alk1Done;
@@ -301,9 +301,9 @@ alk2Done: ;
   l'exclusion du nom de la fonction d'adjacence) doit être entourée de
   parenthèses.
 */
-#define GRAPH_CONFIG(names, adjFct, confFields, ...)   \
+#define GRAPH_CONFIG(names, adjFunction, confFields, ...)   \
   if (ARG_IN names) {                                \
-    Q = PutGraphConfig(adjFct, va_args(confFields)); \
+    Q = PutGraphConfig(.adjFct = adjFunction, va_args(confFields)); \
     __VA_ARGS__                                      \
     break;                                           \
   }

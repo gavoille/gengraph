@@ -163,7 +163,7 @@ typedef long double long_double;
          _type val, tmp; \
          bool val_len_initialized; \
          size_t val_len, tmp_len; \
-      } _data = { expr };
+      } _data = { .val = expr };
 #define case_start if (false)
 #define case_default else
 
@@ -203,7 +203,7 @@ typedef long double long_double;
    for (type var_name = (init); var_name cond; var_name update)
 
 #define for_size(type, var_name, array, nb_elems) \
-   for (struct { type const * ptr; type const * end_ptr; bool finished; } _data = { array, _data.ptr + (nb_elems) }; \
+   for (struct { type const * ptr; type const * end_ptr; bool finished; } _data = { .ptr = array, .end_ptr = _data.ptr + (nb_elems) }; \
          !_data.finished; _data.finished = true) \
       for (type var_name; _data.ptr != _data.end_ptr && (var_name = *_data.ptr, true); ++_data.ptr)
 #define for_array(type, var_name, array) \

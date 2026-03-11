@@ -43,6 +43,7 @@ void OutGraphmlInit(FILE * file, query * Q, int d[Q->n])
 void OutGraphmlEnd(FILE * file, query * Q, int d[Q->n])
 /* Fin de la sortie du format GraphML. */
 {
+  (void)d;
   fprintf(file, "  </graph>\n");
   fprintf(file, "</graphml>\n");
 }

@@ -183,7 +183,7 @@ int opaux(query * Q)
 {
   switch (Q->code) {
   case QUERY_INIT: // initialise tous les sous-graphes
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       TransferPropertiesToSubQ(Q, subQ);
       QueryInit(subQ);
@@ -191,7 +191,7 @@ int opaux(query * Q)
     return 0;
 
   case QUERY_REINIT:
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       QueryReinit(Q->param.Q[Qnum], NULL);
     }
     return 0;
@@ -241,7 +241,7 @@ void opaux_stored_init(query * Q, bool transfer)
   TransferPropertiesToSubQ est appelée pour chaque opérande.
 */
 {
-  for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+  for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * subQ = Q->param.Q[Qnum];
     if (transfer) {
       TransferPropertiesToSubQ(Q, subQ);

@@ -23,42 +23,57 @@ static char const * tags[CLIH_TEXT_END] = {
   };
 
 static InitReplacementData(delimiters, (
-    { CLIH_CODE, "<code>", "</code>" },
-    { CLIH_SUP, "<sup>", "</sup>" }, { CLIH_SUB, "<sub>", "</sub>" },
-    { CLIH_BOLD, "<strong>", "</strong>" }, { CLIH_ITALIC, "<em>", "</em>" },
-    { CLIH_BIG, "<big>", "</big>" },
-    { CLIH_UNDERLINE, "<u>", "</u>" }, { CLIH_STRIKE, "<s>", "</s>" },
-    { CLIH_WARNING, "<span class=\"warning\">", "</span>" },
-    { CLIH_ERROR, "<span class=\"error\">", "</span>" },
-    { CLIH_LINK_OPEN, "<a href=\"%s\">", "</a>", &escapeHtml, CLIH_LINK_CLOSE },
-    { CLIH_PROP_ANCHOR_OPEN, "<a href=\"#-prop_%s\">", "</a>", &genHtmlId, CLIH_ANCHOR_CLOSE },
-    { CLIH_TEST_ANCHOR_OPEN, "<a href=\"#-test_%s\">", "</a>", &genHtmlId, CLIH_ANCHOR_CLOSE },
-    { CLIH_ANCHOR_OPEN, "<a href=\"#%s\">", "</a>", &genHtmlId, CLIH_ANCHOR_CLOSE },
-    { CLIH_QUERY, "<a class=\"query\" href=\"#%s\">", "</a>", &genHtmlId },
-    { CLIH_ALIAS_OPEN, "<span class=\"alias\">(=", ")</span>", .closingSrc = CLIH_ALIAS_CLOSE },
-    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI }, // Pour permettre l’échappement
+    { .src = CLIH_CODE, .dest =  "<code>", .closingDest =  "</code>" },
+    { .src = CLIH_SUP, .dest =  "<sup>", .closingDest =  "</sup>" },
+	{ .src = CLIH_SUB, .dest =  "<sub>", .closingDest =  "</sub>" },
+    { .src = CLIH_BOLD, .dest =  "<strong>", .closingDest =  "</strong>" },
+	{ .src = CLIH_ITALIC, .dest =  "<em>", .closingDest =  "</em>" },
+    { .src = CLIH_BIG, .dest =  "<big>", .closingDest =  "</big>" },
+    { .src = CLIH_UNDERLINE, .dest =  "<u>", .closingDest =  "</u>" },
+	{ .src = CLIH_STRIKE, .dest =  "<s>", .closingDest =  "</s>" },
+    { .src = CLIH_WARNING, .dest =  "<span class=\"warning\">", .closingDest =  "</span>" },
+    { .src = CLIH_ERROR, .dest =  "<span class=\"error\">", .closingDest =  "</span>" },
+    { .src = CLIH_LINK_OPEN, .dest =  "<a href=\"%s\">", .closingDest =  "</a>", .callback =  &escapeHtml, .closingSrc = CLIH_LINK_CLOSE },
+    { .src = CLIH_PROP_ANCHOR_OPEN, .dest =  "<a href=\"#-prop_%s\">", .closingDest =  "</a>", .callback =  &genHtmlId, .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_TEST_ANCHOR_OPEN, .dest =  "<a href=\"#-test_%s\">", .closingDest =  "</a>", .callback =  &genHtmlId, .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_ANCHOR_OPEN, .dest =  "<a href=\"#%s\">", .closingDest =  "</a>", .callback =  &genHtmlId, .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_QUERY, .dest =  "<a class=\"query\" href=\"#%s\">", .closingDest =  "</a>", .callback =  &genHtmlId },
+    { .src = CLIH_ALIAS_OPEN, .dest =  "<span class=\"alias\">(=", .closingDest =  ")</span>", .closingSrc = CLIH_ALIAS_CLOSE },
+    { .src = CLIH_UL_LI, .dest =  CLIH_UL_LI },
+	{ .src = CLIH_OL_LI, .dest =  CLIH_OL_LI}, // Pour permettre l’échappement
   ), CLIH_ESCAPE, &escapeHtml);
 
 static InitReplacementData(delimitersNoLinks, (
-    { CLIH_CODE, "<code>", "</code>" },
-    { CLIH_SUP, "<sup>", "</sup>" }, { CLIH_SUB, "<sub>", "</sub>" },
-    { CLIH_BOLD, "<strong>", "</strong>" }, { CLIH_ITALIC, "<em>", "</em>" },
-    { CLIH_BIG, "<big>", "</big>" },
-    { CLIH_UNDERLINE, "<u>", "</u>" }, { CLIH_STRIKE, "<s>", "</s>" },
-    { CLIH_WARNING, "<span class=\"warning\">", "</span>" },
-    { CLIH_ERROR, "<span class=\"error\">", "</span>" },
-    { CLIH_LINK_OPEN, "" }, { CLIH_LINK_CLOSE, "" },
-    { CLIH_PROP_ANCHOR_OPEN, "" }, { CLIH_TEST_ANCHOR_OPEN, "" },
-    { CLIH_ANCHOR_OPEN, "" }, { CLIH_ANCHOR_CLOSE, "" },
-    { CLIH_QUERY, "" },
-    { CLIH_ALIAS_OPEN, "<span class=\"alias\">(=", ")</span>", .closingSrc = CLIH_ALIAS_CLOSE },
-    { CLIH_UL_LI, CLIH_UL_LI }, { CLIH_OL_LI, CLIH_OL_LI },
+    { .src = CLIH_CODE, .dest =  "<code>", .closingDest =  "</code>" },
+    { .src = CLIH_SUP, .dest =  "<sup>", .closingDest =  "</sup>" },
+	{ .src = CLIH_SUB, .dest =  "<sub>", .closingDest =  "</sub>" },
+    { .src = CLIH_BOLD, .dest =  "<strong>", .closingDest =  "</strong>" },
+	{ .src = CLIH_ITALIC, .dest =  "<em>", .closingDest =  "</em>" },
+    { .src = CLIH_BIG, .dest =  "<big>", .closingDest =  "</big>" },
+    { .src = CLIH_UNDERLINE, .dest =  "<u>", .closingDest =  "</u>" },
+	{ .src = CLIH_STRIKE, .dest =  "<s>", .closingDest =  "</s>" },
+    { .src = CLIH_WARNING, .dest =  "<span class=\"warning\">", .closingDest =  "</span>" },
+    { .src = CLIH_ERROR, .dest =  "<span class=\"error\">", .closingDest =  "</span>" },
+    { .src = CLIH_LINK_OPEN, .dest =  "", .closingDest =  NULL },
+	{ .src = CLIH_LINK_CLOSE, .dest =  "", .closingDest =  NULL },
+    { .src = CLIH_PROP_ANCHOR_OPEN, .dest =  "", .closingDest =  NULL },
+	{ .src = CLIH_TEST_ANCHOR_OPEN, .dest =  "", .closingDest =  NULL },
+    { .src = CLIH_ANCHOR_OPEN, .dest =  "", .closingDest =  NULL },
+	{ .src = CLIH_ANCHOR_CLOSE, .dest =  "", .closingDest =  NULL },
+    { .src = CLIH_QUERY, .dest =  "", .closingDest =  NULL },
+    { .src = CLIH_ALIAS_OPEN, .dest =  "<span class=\"alias\">(=", .closingDest =  ")</span>", .closingSrc = CLIH_ALIAS_CLOSE },
+    { .src = CLIH_UL_LI, .dest =  CLIH_UL_LI},
+	{ .src = CLIH_OL_LI, .dest =  CLIH_OL_LI },
   ), CLIH_ESCAPE, &escapeHtml);
 
 
 static Clih_ParserBuf escapeHtml(char const * text)
 {
-  InitReplacementData(entities, ({ "&", "&amp;" }, { "<", "&lt;" }, { "\"", "&quot;" }));
+  InitReplacementData(entities, (
+	{ .src = "&", .dest =  "&amp;" },
+	{ .src = "<", .dest =  "&lt;" },
+	{ .src = "\"", .dest =  "&quot;" },
+  ), NULL, NULL);
   return replaceAll(text, &entities);
 }
 
@@ -232,7 +247,7 @@ static void printMetadata(FILE * inputFile)
   if (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL) {
     trimLineFeed(line.s);
     char const * titleEndPtr = strstr(line.s, " – ");
-    int titleEndPos = titleEndPtr == NULL ? strlen(line.s) : titleEndPtr - line.s;
+    int titleEndPos = titleEndPtr == NULL ? (int)strlen(line.s) : (int)(titleEndPtr - line.s);
     printf("  <title>%.*s</title>\n", titleEndPos, line.s);
   }
 }

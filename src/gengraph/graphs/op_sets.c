@@ -9,7 +9,7 @@ int op_union(query * Q)
     opaux(Q);
     Q->n = 0;
     query * firstFullQ = NULL; // première sous-requête ayant le plus de sommets
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       if (Q->n < subQ->n) {
         Q->n = subQ->n;
@@ -22,7 +22,7 @@ int op_union(query * Q)
 
   case QUERY_ADJ:
     Q->a = 0;
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       if (Q->i < subQ->n && Q->j < subQ->n) {
         Q->a = max(Q->a, QueryAdj(subQ, Q->i, Q->j));
@@ -33,7 +33,7 @@ int op_union(query * Q)
   case QUERY_LIST:
     Q->L = NULL;
     Q->d = 0;
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       if (Q->i < subQ->n) {
         QueryList(subQ, Q->i);
@@ -241,6 +241,7 @@ int op_union_s(query * Q)
       Q->L = UnionSApplyInv(&Q->d, subQ->L, optim->vAssocInv[iAssoc.Qnum], iAssoc.Qnum, nm, nQ, merges);
       free(subQ->L);
     }
+	break;
   }
 
   case QUERY_NAME: {
@@ -280,7 +281,7 @@ int op_union_de(query * Q)
   switch (Q->code) {
   case QUERY_ADJ:
     Q->a = 0;
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       if (Q->i < subQ->n && Q->j < subQ->n) {
         Q->a += QueryAdj(subQ, Q->i, Q->j);
@@ -292,7 +293,7 @@ int op_union_de(query * Q)
     Q->L = NULL;
     Q->d = 0;
     int dAlloc = 0;
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       QueryList(subQ, Q->i);
       if (Q->d + subQ->d > dAlloc) {
@@ -330,7 +331,7 @@ int op_diff(query * Q)
     if (!QueryAdj(subQ0, Q->i, Q->j)) {
       RET_a(0);
     }
-    for (int Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
       int n = Q->param.Q[Qnum]->n;
       if (Q->i < n && Q->j < n && QueryAdj(Q->param.Q[Qnum], Q->i, Q->j)) {
         RET_a(0);
@@ -343,7 +344,7 @@ int op_diff(query * Q)
     Q->d = subQ0->d;
     Q->L = subQ0->L;
     SORT_IF_NEEDED(Q->L, Q->d, fcmp_int);
-    for (int Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       if (Q->i < subQ->n) {
         QueryList(subQ, Q->i);
@@ -391,7 +392,7 @@ int op_inter(query * Q)
       FatalError(GGERR_REQUIRES_GRAPH, opName);
     }
     Q->n = Q->param.Q[0]->n;
-    for (int Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
       int subN = Q->param.Q[Qnum]->n;
       if (Q->n > subN) {
         Q->n = subN;
@@ -401,7 +402,7 @@ int op_inter(query * Q)
   }
 
   case QUERY_ADJ: {
-    for (int Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       if (!QueryAdj(subQ, Q->i, Q->j)) {
         RET_a(0);
@@ -415,7 +416,7 @@ int op_inter(query * Q)
     Q->L = Q->param.Q[0]->L;
     Q->d = Q->param.Q[0]->d;
     SORT_IF_NEEDED(Q->L, Q->d, fcmp_int);
-    for (int Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
+    for (size_t Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
       query * subQ = Q->param.Q[Qnum];
       QueryList(subQ, Q->i);
       SORT_IF_NEEDED(subQ->L, subQ->d, fcmp_int);

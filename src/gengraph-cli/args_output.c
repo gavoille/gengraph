@@ -99,7 +99,7 @@ bool ParseOutputSettingsOptions(void)
           int pos1 = -1, pos2 = -1;
           sscanf(VIEW.scale, "%lf %n", &xScale, &pos1);
           sscanf(VIEW.scale, "%lf ,%lf %n", &xScale, &yScale, &pos2);
-          if (pos1 != strlen(VIEW.scale) && pos2 != strlen(VIEW.scale)) {
+          if ((size_t)pos1 != strlen(VIEW.scale) && (size_t)pos2 != strlen(VIEW.scale)) {
             FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "s", VIEW.scale);
           }
         }

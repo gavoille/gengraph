@@ -192,12 +192,12 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
     int pos = -1;
     sprintf(format, "%s %%n", toScan.format);
     int nbRead = sscanf(ARGS.cur, format, toScan.ptr, &pos);
-    if (nbRead < 1 || pos != strlen(ARGS.cur)) {
+    if (nbRead < 1 || (size_t)pos != strlen(ARGS.cur)) {
       if (strchr(ARGS.cur, '/') && strcmp(toScan.format, "%lf") == 0) {
         // traite les fractions
         double nb1, nb2;
         nbRead = sscanf(ARGS.cur, "%lf / %lf %n", &nb1, &nb2, &pos);
-        if (nbRead < 2 || pos != strlen(ARGS.cur)) {
+        if (nbRead < 2 || (size_t)pos != strlen(ARGS.cur)) {
           FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, desc, ARGS.cur);
         }
         memcpy(toScan.ptr, (double[]){ nb1 / nb2 }, sizeof(double));
@@ -253,7 +253,7 @@ fixed_str GetCurInstrStr(void)
 {
   fixed_str str;
   int pos = sprintf(str.s, "%s", ARGS.argv[ARGS.stack[0]]);
-  for (int level = 1; level < ARGS.stackLen; ++level) {
+  for (size_t level = 1; level < ARGS.stackLen; ++level) {
     pos += sprintf(str.s + pos, " %s", ARGS.argv[ARGS.stack[level]]);
   }
   return str;

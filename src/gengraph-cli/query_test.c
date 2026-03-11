@@ -23,7 +23,7 @@ static graph_pair_t GetGraphPair(query * Q, void * data)
 
 
 bool qtest_true(query * Q, void * data)
-{ return true; }
+{ (void)Q; (void)data; return true; }
 
 
 bool qtest_not(query * Q, void * data)
@@ -55,15 +55,15 @@ bool qtest_xor(query * Q, void * data)
 
 
 bool qtest_random(query * Q, void * data)
-{ return RAND() <= *(long *)data; }
+{ (void)Q; return RAND() <= *(long *)data; }
 
 
 bool qtest_init(query * Q, void * data)
-{ return Q->initialized; }
+{ (void)data; return Q->initialized; }
 
 
 bool qtest_store(query * Q, void * data)
-{ return Q->adj == stored; }
+{ (void)data; return Q->adj == stored; }
 
 
 bool qtest_prop(query * Q, void * data)
@@ -142,6 +142,7 @@ bool qtest_deg(query * Q, void * data)
 
 bool qtest_forest(query * Q, void * data)
 {
+  (void)data;
   MakeQueryStored(Q);
   param_dfs * p = dfs(Q->G, 0, NULL, NULL);
   int c = p->nc; // nb de cc
@@ -152,6 +153,7 @@ bool qtest_forest(query * Q, void * data)
 
 bool qtest_biconnected(query * Q, void * data)
 {
+  (void)data;
   MakeQueryStored(Q);
   param_dfs * p = dfs(Q->G, 0, NULL, NULL);
   int b = p->nc == 1 && p->na == 0 && Q->G->n > 2;
@@ -167,7 +169,7 @@ bool qtest_ps1(query * Q, void * data)
     int version, len;
     int vals[];
   } * testData = data;
-  ps1_options options = { testData->version };
+  ps1_options options = { .version = testData->version };
   if (testData->version == 3) {
     options.xDataLen = testData->len;
     options.xData = testData->vals;
@@ -181,6 +183,7 @@ bool qtest_ps1(query * Q, void * data)
 
 bool qtest_tw2(query * Q, void * data)
 {
+  (void)data;
   MakeQueryStored(Q);
   return Treewidth(Q->G, false) <= 2;
 }

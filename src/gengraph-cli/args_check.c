@@ -15,7 +15,7 @@ typedef struct {
 } CheckConfig;
 
 #define I_USER(...) \
-  .nbInts = lit_array_len(char const *, { __VA_ARGS__ }), (char const *[]){ __VA_ARGS__ }
+  .nbInts = lit_array_len(char const *, { __VA_ARGS__ }), .intsNames = (char const *[]){ __VA_ARGS__ }
 
 
 static void ParseRoutingArgs(void)
@@ -141,7 +141,7 @@ void ParseCheckArgs(void)
 
   #define CHECK_CONFIG(names, mode, confFields, ...) \
     if (ARG_IN(va_args(names))) { \
-      PutCheckConfig((CheckConfig){ CHECK_##mode, va_args(confFields) }); \
+      PutCheckConfig((CheckConfig){ .value = CHECK_##mode, va_args(confFields) }); \
       __VA_ARGS__ \
       break; \
     }
