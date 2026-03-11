@@ -1,0 +1,20 @@
+FROM --platform=$BUILDPLATFORM crazymax/osxcross:latest-ubuntu AS osxcross
+
+LABEL maintainer="Raphaël Bourgouin"
+LABEL description="A docker image to test gengraph compilation on macos"
+LABEL version=1.0
+
+FROM ubuntu:noble
+
+RUN apt-get update && apt-get --no-install-recommends install -y clang lld libc6-dev make && apt-get clean
+
+ENV PATH="/osxcross/bin:$PATH"
+ENV LD_LIBRARY_PATH="/osxcross/lib:$LD_LIBRARY_PATH"
+
+COPY --from=osxcross /osxcross /osxcross
+
+RUN useradd app
+USER app
+WORKDIR /app
+
+ENV CC=o64-clang

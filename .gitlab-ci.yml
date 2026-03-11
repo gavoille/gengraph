@@ -1,0 +1,327 @@
+# This file is a template, and might need editing before it works on your project.
+# This is a sample GitLab CI/CD configuration file that should run without any modifications.
+# It demonstrates a basic 3 stage CI/CD pipeline. Instead of real tests or scripts,
+# it uses echo commands to simulate the pipeline execution.
+#
+# A pipeline is composed of independent jobs that run scripts, grouped into stages.
+# Stages run in sequential order, but jobs within stages run in parallel.
+#
+# For more information, see: https://docs.gitlab.com/ee/ci/yaml/#stages
+#
+# You can copy and paste this template into a new `.gitlab-ci.yml` file.
+# You should not add this template to an existing `.gitlab-ci.yml` file by using the `include:` keyword.
+#
+# To contribute improvements to CI/CD templates, please follow the Development guide at:
+# https://docs.gitlab.com/development/cicd/templates/
+# This specific template is located at:
+# https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
+
+variables:
+  MACOS_COMPILE_IMAGE: $CI_REGISTRY_IMAGE/macos-compiler:latest
+  TEST_IMAGE: $CI_REGISTRY_IMAGE/test:latest
+
+stages:          # List of stages for jobs, and their order of execution
+  - docker
+  - build
+  - test
+  - report
+  - sonarqube
+
+.build-docker-images:
+  image: docker:24.0.5-cli
+  stage: docker
+  needs: []
+  services:
+    - docker:24.0.5-dind
+  variables: 
+    IMAGE: ""
+    DOCKERFILE: ""
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker build -t $IMAGE -f $DOCKERFILE --build-arg COVERITY_TOKEN=$COVERITY_TOKEN .
+    - docker push $IMAGE
+
+build-macos-image:
+  extends: .build-docker-images
+  variables:
+    IMAGE: $MACOS_COMPILE_IMAGE
+    DOCKERFILE: docker/Dockerfile.macos
+  rules: 
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+      - docker/Dockerfile.macos
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+      changes:
+      - docker/Dockerfile.macos
+
+build-test-image:
+  extends: .build-docker-images
+  variables:
+    IMAGE: $TEST_IMAGE
+    DOCKERFILE: docker/Dockerfile.test
+  rules:
+    - changes:
+      - docker/Dockerfile.test
+
+.build-for-testing:
+  image: $TEST_IMAGE
+  stage: build
+  rules: 
+    - when: always
+  needs: 
+    - job: build-test-image
+      optional: true
+  variables:
+    OPTIONS: ""
+  script:
+    - make -j build-test "$OPTIONS"
+  artifacts:
+    untracked: true
+    when: on_success
+    access: all
+    expire_in: 2 hrs
+    paths:
+      - _build/
+
+build-test:       # This job runs in the build stage, which runs first.
+  extends: .build-for-testing
+
+build-asan:       
+  extends: .build-for-testing
+  variables:
+    OPTIONS: USE_ASAN=1
+
+.build-different-os:
+  stage: build
+  needs: []
+  rules: 
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+  script: 
+    - make -j
+
+build-ubuntu:
+  extends: .build-different-os
+  image: ubuntu:latest
+  script:
+    - apt update 
+    - apt install make gcc -y 
+    - !reference [.build-different-os, script]
+
+build-arch:
+  extends: .build-different-os
+  image: archlinux:latest
+  script:
+    - yes | pacman -Sy make gcc || echo "ouais cool"
+    - !reference [.build-different-os, script]
+
+build-fedora:
+  extends: .build-different-os
+  image: fedora:latest
+  script: 
+    - yes | dnf install make gcc || echo "ouais tkt"
+    - !reference [.build-different-os, script]
+
+build-macos: 
+  stage: build
+  image: $MACOS_COMPILE_IMAGE
+  needs: 
+    - job: build-macos-image
+      optional: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+  script: 
+    - make _build/tools/dependencies CC=clang
+    - make -j _build/gengraph AR=/osxcross/bin/aarch64-apple-darwin25.1-ar RANLIB=/osxcross/bin/aarch64-apple-darwin25.1-ranlib
+
+.test: 
+  stage: test 
+  image: $TEST_IMAGE 
+  needs: 
+    - job: build-test
+  rules: 
+    - when: always
+  variables: 
+    SECTION: ""
+  script:
+    - ./run-tests.sh "$SECTION"
+    - gcovr --json cov-"$SECTION".json --exclude-directory _build/test
+  artifacts:
+    untracked: true
+    when: always
+    access: all
+    expire_in: 2 hrs
+    paths:
+      - cov-*.json
+
+test-graphs:
+  extends: .test
+  variables: 
+    SECTION: graphs
+
+test-ops:
+  extends: .test
+  variables: 
+    SECTION: ops 
+    
+
+test-query:
+  extends: .test
+  variables: 
+    SECTION: query
+
+.asan:   
+  image: $TEST_IMAGE
+  stage: test    
+  needs: 
+    - job: build-asan
+  rules: 
+    - when: always
+  variables: 
+    SECTION: ""
+  script:
+    - ./run-tests.sh "$SECTION"
+  allow_failure: true
+
+asan-graphs: 
+  extends: .asan
+  variables:
+    SECTION: graphs
+
+asan-ops: 
+  extends: .asan
+  variables:
+    SECTION: ops
+
+asan-query: 
+  extends: .asan
+  variables:
+    SECTION: query 
+
+.valgrind: 
+  image: $TEST_IMAGE
+  stage: test
+  needs: 
+    - job: build-test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+  variables:
+    SECTION: ""
+  script: 
+    - VALGRIND=1 ./run-tests.sh "$SECTION"
+  artifacts:
+    untracked: true
+    when: always
+    access: all 
+    expire_in: 2 hrs
+    paths: 
+      - valgrind-*.xml
+
+valgrind-graphs:
+  extends: .valgrind
+  variables: 
+    SECTION: graphs
+
+valgrind-ops:
+  extends: .valgrind
+  variables: 
+    SECTION: ops
+
+valgrind-query:
+  extends: .valgrind
+  variables: 
+    SECTION: query
+
+coverage:
+  image: $TEST_IMAGE
+  stage: report
+  needs: 
+    - job: test-graphs
+    - job: test-ops
+    - job: test-query
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+  script: 
+    - gcovr --cobertura --json-add-tracefile "cov-*.json" > coverage.xml
+  artifacts:
+    untracked: true
+    when: on_success
+    access: all
+    name: global-cov-report
+    expire_in: 2 hrs
+    paths:
+      - coverage.xml
+
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+
+cppcheck: 
+  image: $TEST_IMAGE
+  stage: report
+  needs: 
+    - job: build-test-image
+      optional: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+  script: 
+    - CPPCHECK_OPT=" -v -f --language=c --platform=unix64 --enable=all --xml --xml-version=2  --suppress=checkersReport --suppress=missingIncludeSystem"
+    - cppcheck $CPPCHECK_OPT ./src 2> cppcheck.xml
+    - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
+  artifacts:
+    untracked: true
+    when: on_success
+    access: all
+    name: cppcheck-report
+    expire_in: 2 hrs
+    paths:
+      - cppcheck.xml
+    
+    reports:
+      codequality: cppcheck.json
+
+coverity:
+  image: $TEST_IMAGE
+  stage: report
+  needs: 
+    - job: build-test-image
+      optional: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+  script: 
+    - cov-build --dir cov-int make -j 
+    - tar czf coverity.tgz cov-int
+    - curl --form token="$COVERITY_TOKEN" --form email=gavoille@labri.fr --form file=@coverity.tgz --form version="$CI_COMMIT_SHORT_SHA" --form description="" https://scan.coverity.com/builds?project=GenGraph
+
+sonarqube:
+  stage: sonarqube
+  variables: 
+    GIT_DEPTH: "0"
+  needs: 
+    - job: cppcheck
+    - job: coverage
+    - job: valgrind-graphs
+    - job: valgrind-query
+    - job: valgrind-ops
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+  image: 
+    name: sonarsource/sonar-scanner-cli:11
+    entrypoint: [""]
+  script: 
+    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}" -Dsonar.branch.name="${CI_COMMIT_BRANCH}"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH

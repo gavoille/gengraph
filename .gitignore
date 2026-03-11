@@ -6,4 +6,12 @@ _*
 /gitlab.webloc
 .gitlab-ci-local*
 .env
+*.gcov
+*.html
+*.css
+*.js
+*.json
+*.xml
+cppcheck-report.xml
+vgcore*
 tags

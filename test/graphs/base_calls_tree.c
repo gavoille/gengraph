@@ -7,7 +7,6 @@ int main(void)
   InitTest("calls-tree");
   // ChangeMainSeed(0ul);
 
-
   Run("calls-tree", "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2); syr(n) = syr((3 * n) + 1)", "syr", "42", ".", "-fast");
   assert(QSTACK.cur == 0);
 
