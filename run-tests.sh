@@ -10,13 +10,15 @@ fi
 export UBSAN_OPTIONS=halt_on_error=1,exitcode=40
 export ASAN_OPTIONS=halt_on_error=1,exitcode=40
 
+options="--leak-check=full --show-reachable=yes --track-origins=yes --error-exitcode=69"
+
 last_exit_code=0
 n=0
 
 for exe in $TEST_FILES; do
 
   if [ -n "$VALGRIND" ]; then
-    valgrind --leak-check=full --xml=yes --xml-file=valgrind-$SUBDIR-$n.xml ./$exe
+    valgrind $options ./$exe
   else
     ./$exe
   fi
