@@ -18,6 +18,7 @@
 
 variables:
   REGISTRY: docker.io
+  REGISTRY_USER: bourgouin
   MACOS_COMPILE_IMAGE: $REGISTRY/$REGISTRY_USER/gengraph-macos-image:latest
   TEST_IMAGE: $REGISTRY/$REGISTRY_USER/gengraph-test-image:latest
 
