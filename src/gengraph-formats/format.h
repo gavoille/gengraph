@@ -22,6 +22,7 @@ enum {
   GG_F_GML,
   GG_F_GRAPHML,
   GG_F_TGF,
+  GG_F_VRML,
 };
 
 

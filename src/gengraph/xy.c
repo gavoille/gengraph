@@ -8,7 +8,7 @@
 query_xy * new_query_xy(void)
 {
   NALLOCO(query_xy, xy, {
-    .bbox = { .xMax = 1., .yMax = 1. },
+    .bbox = { .xMax = 1., .yMax = 1., .zMax = 1. },
     .type = XY_UNIF,
     .norm = NORM_L2, .normLp = 2., .normPoly = 3,
     .round = DBL_DIG,
@@ -16,6 +16,7 @@ query_xy * new_query_xy(void)
       // round et signifie aucun arrondi
     .noise.r = -1.,
     .ratio = 1.,
+    .dim = 2.,
   });
   return xy;
 }
@@ -47,16 +48,25 @@ void free_query_xy(query_xy * xy)
 }
 
 
-static rectangle BoundingBox(int n, point const pos[n])
-/* Renvoie la boîte englobante correspondant aux points donnés. */
+static rectangle BoundingBox(int n, point const pos[n], int dim)
 {
-  if (n <= 0) return (rectangle){};
-  rectangle bbox = { pos[0].x, pos[0].y, pos[0].x, pos[0].y };
+  if (n <= 0) return (rectangle){0};
+  rectangle bbox = { pos[0].x, pos[0].y, pos[0].x, pos[0].y,
+                     0.0, 0.0 };  // initialise zMin/zMax à 0
+  if (dim >= 3) {
+    bbox.zMin = pos[0].z;
+    bbox.zMax = pos[0].z;
+  }
   for (int i = 1; i < n; ++i) {
+    // x...
     bbox.xMin = min(bbox.xMin, pos[i].x);
-    bbox.yMin = min(bbox.yMin, pos[i].y);
     bbox.xMax = max(bbox.xMax, pos[i].x);
+    bbox.yMin = min(bbox.yMin, pos[i].y);
     bbox.yMax = max(bbox.yMax, pos[i].y);
+    if (dim >= 3) {
+      bbox.zMin = min(bbox.zMin, pos[i].z);
+      bbox.zMax = max(bbox.zMax, pos[i].z);
+    }
   }
   return bbox;
 }
@@ -82,10 +92,14 @@ int LoadXY(query_xy* xy, int n)
   if (n2 > n) n2 = n;
   for (i = 0; i < n2 && !feof(f); ++i) {
     while (fscanf(f, " //%*[^\n]%c", &c) > 0);
-    if (fscanf(f, "%lf %lf", &xy->pos[i].x, &xy->pos[i].y) < 2) break;
+    if (xy->dim == 3) {
+      if (fscanf(f, "%lf %lf %lf", &xy->pos[i].x, &xy->pos[i].y, &xy->pos[i].z) < 3) break;
+    } else {
+      if (fscanf(f, "%lf %lf", &xy->pos[i].x, &xy->pos[i].y) < 2) break;
+    }
   }
   for (int i2 = i; i2 < n; ++i2) {
-    xy->pos[i2] = (point){ -1., -1. };
+    xy->pos[i2] = (point){ -1., -1., 0.0 };
   }
   if (f != stdin) fclose(f);
   return i; // i=le nb de valeurs lues
@@ -114,8 +128,8 @@ double TreeXY(query_xy * xy, int vertex, bits_t marks[], double startPos, int de
   }
   if (endPos < startPos) endPos = startPos;
   xy->pos[vertex] = xy->direction == 0 ?
-      (point){ (startPos + endPos) / 2., depth } :
-      (point){ depth, (startPos + endPos) / 2. };
+      (point){ (startPos + endPos) / 2., depth, 0. } :
+      (point){ depth, (startPos + endPos) / 2., 0. };
   return endPos;
 }
 
@@ -149,6 +163,7 @@ void InitXY(query* Q)
   *************************************/
 
   REALLOC(xy->pos, Q->n);
+  for (int i = 0; i < Q->n; ++i) xy->pos[i].z = 0.0;
 
   switch(xy->type){ // type de génération des points
 
@@ -167,6 +182,7 @@ void InitXY(query* Q)
     for(i=0;i<Q->n;++i){
       xy->pos[i].x=RAND01_r(rng);
       xy->pos[i].y=xy->ratio*RAND01_r(rng);
+      if (xy->dim >= 3) xy->pos[i].z = RAND01_r(rng);
     }
     break;
 
@@ -516,7 +532,23 @@ void InitXY(query* Q)
     break;
   }
 
+  case XY_SPHERE: {
+    for(i=0;i<Q->n;++i){
+      double theta = M_2xPI * RAND01_r(rng);
+      double phi = acos(2 * RAND01_r(rng) - 1);
+      double r = pow(RAND01_r(rng), 1./3); // pour uniforme dans la boule
+      xy->pos[i].x = r * sin(phi) * cos(theta);
+      xy->pos[i].y = r * sin(phi) * sin(theta);
+      xy->pos[i].z = r * cos(phi);
+    }
+    break;
+  }
+
+
   }// fin du switch(xy->type)
+
+
+
 
 
   /*************************************
@@ -533,18 +565,27 @@ void InitXY(query* Q)
       xy->pos[i].y += sy*sin(sx); // décale y
     }
 
-  if(xy->customBox){ // "box" doit être après "noise"
-    rectangle bbox=BoundingBox(Q->n,xy->pos); // calcule les BB
-    if(Q->n<2) sx=sy=0;
-    else{
-      sx=(xy->bbox.xMax-xy->bbox.xMin)/(bbox.xMax-bbox.xMin);
-      sy=(xy->bbox.yMax-xy->bbox.yMin)/(bbox.yMax-bbox.yMin);
+if(xy->customBox){
+  rectangle bbox = BoundingBox(Q->n, xy->pos, xy->dim);
+  double sx = 1.0, sy = 1.0, sz = 1.0;
+  if(Q->n >= 2){
+    sx = (xy->bbox.xMax - xy->bbox.xMin) / (bbox.xMax - bbox.xMin);
+    sy = (xy->bbox.yMax - xy->bbox.yMin) / (bbox.yMax - bbox.yMin);
+    if (xy->dim >= 3) {
+      double denom_z = bbox.zMax - bbox.zMin;
+      if (denom_z != 0.0)
+        sz = (xy->bbox.zMax - xy->bbox.zMin) / denom_z;
+      else
+        sz = 1.0;
     }
-    for(i=0;i<Q->n;++i){
-      xy->pos[i].x=sx*(xy->pos[i].x-bbox.xMin)+xy->bbox.xMin;
-      xy->pos[i].y=sy*(xy->pos[i].y-bbox.yMin)+xy->bbox.yMin;
-    } // ici les BB sont obsolètes
   }
+  for(i=0; i<Q->n; ++i){
+    xy->pos[i].x = sx * (xy->pos[i].x - bbox.xMin) + xy->bbox.xMin;
+    xy->pos[i].y = sy * (xy->pos[i].y - bbox.yMin) + xy->bbox.yMin;
+    if (xy->dim >= 3)
+      xy->pos[i].z = sz * (xy->pos[i].z - bbox.zMin) + xy->bbox.zMin;
+  }
+}
 
   if(xy->round<DBL_DIG){ // arrondit éventuellement les coordonnées
     sx=pow(10,xy->round);
@@ -574,5 +615,5 @@ void InitXY(query* Q)
   }
 
   // on (re)calcule les BB
-  xy->bbox=BoundingBox(Q->n,xy->pos);
+  xy->bbox = BoundingBox(Q->n, xy->pos, xy->dim);
 }

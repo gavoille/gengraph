@@ -35,11 +35,13 @@ int gabriel(query* Q)
       C=(point){
         ((1-dv)*pu.x + (1-du)*pv.x)/K,
         ((1-dv)*pu.y + (1-du)*pv.y)/K,
+        0.0
       };
     }else{ // si c'est une norme, le centre est au milieu du segment i-j
       C=(point){
         (pu.x+pv.x)/2,
         (pu.y+pv.y)/2,
+        (pu.z+pv.z)/2
       };
     }
 
@@ -403,7 +405,7 @@ static point surface_image(query_xy const *xy, point u, int *C)
   }
 
   // À FINIR (TODO): il reste à ajouter le point v au polygone final
-  point v={x,y};
+  point v={x,y, 0.0};
   u.x += x;
   u.y += y;
   return v;
@@ -423,9 +425,9 @@ int sgabriel(query* Q)
   if(Q->code==QUERY_ADJ){
     int const n=Q->param.i[0];
     point const *pos=Q->xy->pos;
-    double const dmax=Norme_dxy(Q->xy,2,2); // distance max dans la surface [-1,-1]x[+1,+1]
-    point const pi={pos[Q->i].x,pos[Q->i].y}; // pi=point i
-    point const pj={pos[Q->j].x,pos[Q->j].y}; // pj=point j
+    double const dmax=Norme_dxy(Q->xy,2,2,0.0); // distance max dans la surface [-1,-1]x[+1,+1]
+    point const pi={pos[Q->i].x,pos[Q->i].y, pos[Q->i].z}; // pi=point i
+    point const pj={pos[Q->j].x,pos[Q->j].y, pos[Q->j].z}; // pj=point j
 
     NALLOC(int,cj,Q->xy->surface.size+1);
     NALLOC(int,cz,Q->xy->surface.size+1);
@@ -441,7 +443,7 @@ int sgabriel(query* Q)
       if(surface_geodesic(pi,pj,cj)<0) continue; // la géodésique n'existe pas
       m=surface_image(Q->xy,pj,cj); // m=pj(cj)
       m.x=(m.x+pi.x)/2, m.y=(m.y+pi.y)/2; // m=milieu entre pi et pj(cj)
-      r=Norme_dxy(Q->xy,fabs(m.x-pos[Q->i].x),fabs(m.y-pos[Q->i].y)); // r=distance(pi,m)
+      r=Norme_dxy(Q->xy,fabs(m.x-pos[Q->i].x),fabs(m.y-pos[Q->i].y),0.0); // r=distance(pi,m)
       // il faut vérifier qu'aucun sommet est dans le disque de rayon r autour de m
       for(;z<n;z++){ // NB: ici z=0
         if(z==Q->j) continue;

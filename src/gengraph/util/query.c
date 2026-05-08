@@ -26,7 +26,7 @@ void QueryRandomChangePos(query * Q, int i, int j, long * lastEdge, int nPerEdge
 }
 
 
-double Norme_dxy(query_xy const* xy, double dx, double dy)
+double Norme_dxy(query_xy const* xy, double dx, double dy, double dz)
 /*
   Calcule la distance définie par xy->norm entre (0,0) et le point
   (dx,dy). Attention! fabs() n'est pas appliquée à dx et dy. Donc,
@@ -61,21 +61,60 @@ double Norme_dxy(query_xy const* xy, double dx, double dy)
   fonctions dist_ij() ou dist_pq() qui dépendent alors des points et
   pas seulement de la norme du vecteur différence.
 */
+
+
+
+/*
+  Calcule la distance définie par xy->norm entre l’origine et le point
+  (dx, dy, dz). Les paramètres dx, dy, dz sont supposés être les valeurs
+  absolues des différences de coordonnées (sauf pour NORM_HYPER et
+  NORM_POLY qui restent en 2D). Si xy->dim < 3, dz est ignoré.
+*/
+
+
 {
-  switch(xy->norm){
-  case NORM_L1:   return (dx+dy);       // norme L1
-  case NORM_L2:   return hypot(dx,dy);  // norme L2
-  case NORM_LP:   return pow(           // norme Lp
-			     pow(dx,xy->normLp)+pow(dy,xy->normLp),
-			     1.0/xy->normLp);
-  case NORM_LMAX: return max(dx,dy);   // norme Lmax
-  case NORM_LMIN: return min(dx,dy);   // norme Lmin
-  case NORM_POLY:;                     // norme polygonale
-    double const p0=M_2xPI/xy->normPoly; // NB: ici Q->normPoly>=3
-    double const a=atan2(dy,dx);
-    return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
-  case NORM_HYPER: return 2*atanh(hypot(dx,dy)); // norme hyperbolique
-  default: return NORM_FAIL;           // norme indéterminée
+  switch (xy->norm) {
+  case NORM_L1:
+    return dx + dy + (xy->dim >= 3 ? dz : 0.0);
+
+  case NORM_L2: {
+    double d2 = dx*dx + dy*dy;
+    if (xy->dim >= 3) d2 += dz*dz;
+    return sqrt(d2);
+  }
+
+  case NORM_LP: {
+    double sum = pow(dx, xy->normLp) + pow(dy, xy->normLp);
+    if (xy->dim >= 3) sum += pow(dz, xy->normLp);
+    return pow(sum, 1.0 / xy->normLp);
+  }
+
+  case NORM_LMAX:
+    if (xy->dim >= 3)
+      return max(max(dx, dy), dz);
+    else
+      return max(dx, dy);
+
+  case NORM_LMIN:
+    if (xy->dim >= 3)
+      return min(min(dx, dy), dz);
+    else
+      return min(dx, dy);
+
+  case NORM_POLY:
+    // Norme polygonale 2D uniquement
+    {
+      double const p0 = M_2xPI / xy->normPoly;
+      double const a  = atan2(dy, dx);
+      return hypot(dx, dy) * cos(a - p0 * floor(a / p0 + 0.5));
+    }
+
+  case NORM_HYPER:
+    // Distance hyperbolique depuis l’origine (2D)
+    return 2.0 * atanh(hypot(dx, dy));
+
+  default:
+    return NORM_FAIL; // norme indéterminée
   }
 }
 
@@ -97,16 +136,21 @@ double dist_pq(query_xy const* xy, point p, point q)
   est tirée de: https://en.wikipedia.org/wiki/Poincar%C3%A9_disk_model
 */
 {
-  double const dx=p.x - q.x;
-  double const dy=p.y - q.y;
-  if(xy->norm==NORM_HYPER){
+  double const dx = p.x - q.x;
+  double const dy = p.y - q.y;
+  double const dz = p.z - q.z;            // -- ajouté pour la 3D
+
+  if (xy->norm == NORM_HYPER) {
+    // La distance hyperbolique utilise une formule 2D spécifique
     double const u = p.x*p.x + p.y*p.y;
     double const v = q.x*q.x + q.y*q.y;
-    double const r = dx*dx+dy*dy;
-    if(r<1) return acosh(1. + 2.*r/(1-u)/(1-v));
+    double const r = dx*dx + dy*dy;
+    if (r < 1.0) return acosh(1.0 + 2.0 * r / ((1.0 - u) * (1.0 - v)));
     return INFINITY;
   }
-  return Norme_dxy(xy,fabs(dx),fabs(dy));
+
+  // Pour toutes les autres normes, on passe les valeurs absolues
+  return Norme_dxy(xy, fabs(dx), fabs(dy), fabs(dz));
 }
 
 

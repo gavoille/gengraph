@@ -45,6 +45,7 @@ static void GuessFormat(cstring filename)
       [GG_F_GML] = { "gml" },
       [GG_F_GRAPHML] = { "graphml" },
       [GG_F_TGF] = { "tgf" },
+      [GG_F_VRML] = { "wrl" },
     };
   for (size_t i = 0; i < array_len(allExts); ++i) {
     for (size_t j = 0; allExts[i][j] != NULL; ++j) {
@@ -204,7 +205,15 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
     OutTgfInit(file, Q);
     edgesFct(file, Q);
     break;
+
+  case GG_F_VRML:
+    OutVrmlInit(file, Q, d);
+    OutVrmlEdges(file, Q);
+    OutVrmlEnd(file, Q, d);
+    break;
+
   }
+
 
   if (Q->adj != stored) {
     free(d);

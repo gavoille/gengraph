@@ -850,6 +850,45 @@ OPTIONS
             round``. Ceci est réalisé à l'aide d'un tri des points,
             l'ordre n'est donc pas préservé.
 
+....     ``-xy dim <d>``
+
+            Fixe la dimension des coordonnées des points à ``d``
+            (``2`` ou ``3``). Par défaut, les graphes sont en 2D. Si
+            ``d=3``, une troisième coordonnée ``z`` est utilisée pour
+            tous les sommets. Les graphes initialement 2D sont automatiquement
+            convertis en 3D avec ``z=0`` si ``-xy dim 3`` est utilisé,
+            ce qui permet de les visualiser dans un espace 3D sans
+            effort.
+
+            Ex : gengraph ''gabriel'' 30 **-xy dim 3** -format vrml
+                 gengraph ''hypercube'' 4 **-xy dim 3** -format vrml
+
+            Note : plusieurs classes de graphes comme ``grid`` (et donc
+            ``hypercube``), ``ring`` (``cycle``, ``cage``…) et
+            ``pancake`` disposent d’un placement 3D dédié plus lisible
+            lorsqu’on utilise simplement ``-xy dim 3`` sans autre option
+            ``-xy``.
+
+....     ``-xy sphere``
+
+            Génère les points aléatoirement uniformément dans la boule
+            unité de centre (0,0,0) lorsque ``dim`` est 3, ou dans le
+            disque unité si ``dim`` est 2.  Cette option est
+            particulièrement utile pour visualiser des graphes non
+            géométriques en 3D.
+
+            Ex : gengraph ''mycielski'' 4 **-xy dim 3 -xy sphere** -format vrml
+
+....     ``-xy depth <d>``
+
+            Définit la profondeur (coordonnée ``zMax``) pour l'option
+            [[``-xy box``]] lorsque la dimension est 3.  Par défaut,
+            ``zMax`` vaut 1,0.  Utiliser ``-xy depth 0.5`` avec ``-xy
+            box 2 2`` permet d'obtenir un rectangle de dimensions
+            2×2×0,5.
+
+            Ex : gengraph ''point'' 10 **-xy dim 3 -xy box 2 2 -xy depth 0.5**
+
 ....     ``-xy none``
 
             Supprime toutes les données géométriques de la requête. Pour
@@ -2718,7 +2757,7 @@ OPTIONS
               gengraph ''hypercube'' 3 ''-op star'' 3 **-label depth 2 -2** -visu
 
 ....  ``-format <type>``
-....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|html|tikz|xy|no ....
+....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|html|vrml|tikz|xy|no ....
 
          Spécifie le format de sortie. Les valeurs possibles pour
          ``type`` sont :
@@ -2763,6 +2802,7 @@ OPTIONS
          - ``.gml`` : format ``gml`` ;
          - ``.graphml`` ou ``.xml`` : format ``graphml`` ;
          - ``.tgf`` : format ``tgf`` ;
+         - ``.wrl`` : format ``vrml`` ;
          - autre : format ``dot-<type>``.
 
          Le format HTML s'appuie sur le fichier ``vis-network.min.js``.
@@ -2772,6 +2812,15 @@ OPTIONS
          DOT. Sinon, les positions sont générées par la bibliothèque, et
          l'initialisation du document dans le navigateur peut commencer
          à devenir longue dès qu'il y a plus d'une centaine de sommets.
+
+         Le format VRML (Virtual Reality Modeling Language) produit un
+         fichier ``.wrl`` visualisable en 3D avec des outils comme
+         FreeWRL, view3dscene ou Castle Model Viewer. Les sommets sont
+         représentés par des sphères et les arêtes par des lignes. Ce
+         format **nécessite que le graphe soit géométrique**, c’est-à-dire
+         qu’il possède des positions (voir [[``-xy``]]). Sans option
+         ``-xy`` explicite, une erreur est levée. Les couleurs des sommets
+         définies par [[``-vcolor``]] sont prises en charge.
 
          Le format GraphML utilise la norme du logiciel yEd pour les
          positions de ses sommets.

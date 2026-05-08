@@ -619,7 +619,7 @@ int wpsl(query* Q)
       SET_n(tn); // = nombre de sommets dans ce cas
       free(Q->xy->pos);
       ALLOCZ(Q->xy->pos,Q->n,
-        ((point){T[_i].C[0]->d[0]+T[_i].C[2]->d[0],T[_i].C[0]->d[1]+T[_i].C[2]->d[1]}));
+        ((point){T[_i].C[0]->d[0]+T[_i].C[2]->d[0],T[_i].C[0]->d[1]+T[_i].C[2]->d[1], 0.0}));
       NEW_REP(Q,4,rep);
       for (int i=0; i<Q->n; i++)
         memcpy(rep[i], (int[]){ -1, -1, -1, -1 }, sizeof(int[4]));
@@ -657,7 +657,7 @@ int wpsl(query* Q)
       */
 
       SET_n(zn); // = nombre de sommets dans ce cas
-      ALLOCZ(Q->xy->pos,Q->n,((point){Z[_i].d[0],Z[_i].d[1]}));
+      ALLOCZ(Q->xy->pos,Q->n,((point){Z[_i].d[0],Z[_i].d[1], 0.0}));
       NEW_REP(Q,2,rep);
       for (int i=0; i<Q->n; i++)
         rep[i][0]=rep[i][1]=-1;

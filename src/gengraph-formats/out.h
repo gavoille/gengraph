@@ -62,5 +62,9 @@ void OutGmlEnd(FILE * file, query * Q, int d[Q->n]);
 void OutGraphmlInit(FILE * file, query * Q, int d[Q->n]);
 void OutGraphmlEnd(FILE * file, query * Q, int d[Q->n]);
 
+void OutVrmlInit(FILE * file, query * Q, int d[Q->n]);
+void OutVrmlEdges(FILE * file, query * Q);
+void OutVrmlEnd(FILE * file, query * Q, int d[Q->n]);
+
 
 #endif

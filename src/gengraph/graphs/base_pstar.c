@@ -84,10 +84,51 @@ int pancake(query* Q)
     name_vector(Q->name,rep[Q->i],Q->param.i[0]," ","",1,(Q->param.i[1]<0)?"%+d":"%d");
     return 0;
 
-  case QUERY_INIT:
-    gpstar(Q); // génère les n! permutations
-    Q->param.i[1]=1; // signe>0
+  case QUERY_INIT: {
+    gpstar(Q);                  // génère les n! permutations
+    Q->param.i[1] = 1;         // signe positif pour pancake
+
+    // Si l'utilisateur a activé -xy dim >=2, on pré-remplit les positions
+    if (Q->xy != NULL && Q->xy->dim >= 2) {
+        int const n = Q->param.i[0];   // nombre d'éléments permutés
+        int (*rep)[n] = Q->data;       // tableau n! x n
+        free(Q->xy->pos);
+        Q->xy->pos = malloc(Q->n * sizeof(point));
+
+        if (n == 3) {
+            // Cas particulier n=3 : le graphe est un 6-cycle.
+            // On place les sommets en hexagone régulier dans l'ordre du cycle.
+            int order[6]; // indices dans rep des permutations du cycle
+            int perm_ref[6][3] = {
+                {1,2,3}, {2,1,3}, {3,1,2}, {1,3,2}, {2,3,1}, {3,2,1}
+            };
+            for (int i = 0; i < 6; ++i) {
+                for (int j = 0; j < Q->n; ++j) {
+                    if (rep[j][0] == perm_ref[i][0] &&
+                        rep[j][1] == perm_ref[i][1] &&
+                        rep[j][2] == perm_ref[i][2]) {
+                        order[i] = j;
+                        break;
+                    }
+                }
+            }
+            for (int i = 0; i < 6; ++i) {
+                double angle = i * 2.0 * M_PI / 6.0;
+                Q->xy->pos[order[i]] = (point){ cos(angle), sin(angle), 0.0 };
+            }
+        } else {
+            // n >= 4 : projection sur les trois premiers éléments normalisés
+            for (int i = 0; i < Q->n; ++i) {
+                double x = (n > 0) ? (double)rep[i][0] / n : 0.5;
+                double y = (n > 1) ? (double)rep[i][1] / n : 0.5;
+                double z = (n > 2) ? (double)rep[i][2] / n : 0.5;
+                Q->xy->pos[i] = (point){ x, y, z };
+            }
+        }
+        Q->xy->type = XY_USER;   // empêche InitXY de régénérer les positions
+    }
     return 0;
+  }
 
   case QUERY_ADJ:{
     // test d'adjacence à partir de rep[i] et rep[j]

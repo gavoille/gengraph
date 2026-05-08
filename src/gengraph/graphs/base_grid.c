@@ -40,6 +40,52 @@ int grid(query* Q)
       Q->n *= p;
     }
     Q->data = wrap;
+
+    
+
+    // Si l'utilisateur a activé -xy dim >=2, on pré-remplit les positions
+    if (Q->xy != NULL && Q->xy->dim >= 2) {
+        int *sizes = Q->param.i + 1; // tailles de chaque dimension (positives)
+        free(Q->xy->pos);
+        Q->xy->pos = malloc(Q->n * sizeof(point));
+        // Vecteurs de décalage pour les dimensions supplémentaires (k >= 3)
+        // Choisis pour être linéairement indépendants et éviter toute superposition.
+        double const shifts[][3] = {
+            { 0.3,  0.1,  0.0},  // k = 3
+            {-0.1,  0.3,  0.1},  // k = 4
+            { 0.2, -0.2,  0.3},  // k = 5
+            {-0.3, -0.1,  0.2},  // k = 6
+            { 0.1, -0.3, -0.1},  // k = 7
+            {-0.2,  0.2, -0.3},  // k = 8
+            // … à compléter jusqu’à DIMAX si nécessaire
+        };
+        for (int i = 0; i < Q->n; ++i) {
+            int remaining = i;
+            double x = 0.0, y = 0.0, z = 0.0;
+            // On parcourt les dimensions de 0 (la plus rapide) à d-1
+            for (int k = 0; k < d; ++k) {
+                int b = sizes[k];
+                int coord = remaining % b;
+                remaining /= b;
+                if (k == 0)          x = coord;
+                else if (k == 1)     y = coord;
+                else if (k == 2)     z = coord;
+                else if (k - 3 < (int)(sizeof(shifts)/sizeof(shifts[0]))) {
+                    // Ajoute un décalage proportionnel à la coordonnée
+                    x += coord * shifts[k-3][0];
+                    y += coord * shifts[k-3][1];
+                    z += coord * shifts[k-3][2];
+                }
+                // Si trop de dimensions, on ignore les supplémentaires
+                // (elles seront projetées orthogonalement, ce qui peut entraîner
+                //  des superpositions, mais on ne peut pas tout représenter en 3D)
+            }
+            Q->xy->pos[i].x = x;
+            Q->xy->pos[i].y = y;
+            Q->xy->pos[i].z = z;
+        }
+        Q->xy->type = XY_USER;
+    }
     return 0;
   }
 

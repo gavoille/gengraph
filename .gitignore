@@ -12,6 +12,7 @@ _*
 *.js
 *.json
 *.xml
+*.wrl
 cppcheck-report.xml
 vgcore*
 tags

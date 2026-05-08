@@ -8,7 +8,7 @@
 
 void QueryRandomChangePos(query * Q, int i, int j, long * lastEdge, int nPerEdge);
 
-double Norme_dxy(query_xy const* xy, double dx, double dy);
+double Norme_dxy(query_xy const* xy, double dx, double dy, double dz);
 double dist_pq(query_xy const* Qxy, point P, point Q);
 
 // distance entre les points Q->xy->pos[Q->i] et Q->xy->pos[Q->j]

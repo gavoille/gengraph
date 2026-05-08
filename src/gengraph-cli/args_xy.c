@@ -181,5 +181,23 @@ void ParseXYArgs(void)
     return;
   }
 
+ if (ARG_EQ("dim")) {
+    if (Q->xy == NULL) Q->xy = new_query_xy();
+    Q->xy->dim = atoi(NextArg("d"));
+    return;
+  }
+
+  if (ARG_EQ("sphere")) {
+    if (Q->xy == NULL) Q->xy = new_query_xy();
+    Q->xy->type = XY_SPHERE;
+    return;
+  }
+
+  if (ARG_EQ("depth")) {
+    if (Q->xy == NULL) Q->xy = new_query_xy(); 
+    Q->xy->bbox.zMax = atof(NextArg("d"));
+    return;
+  }
+
   FatalError(GGERR_UNKNOWN_SUBOPTION, "-xy", ARGS.cur); // l'option après -xy n'a pas été trouvée
 }

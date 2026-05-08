@@ -6,21 +6,23 @@
 
 
 #define SURFACEMAX 256 // nombre maximum de coutures d'une surface
-
+#define POS(i) (Q->xy->pos[i])
 
 typedef struct graph graph;
 typedef struct query query;
 
-typedef struct point { // Coordonnées 2D
-  double x, y;
+typedef struct point { // Coordonnées 3D
+  double x, y, z;
 } point;
 
-typedef struct { // Boîte
-  double xMin, yMin, xMax, yMax;
+typedef struct {
+  double xMin, yMin, zMin;
+  double xMax, yMax, zMax;
 } rectangle;
 
 // Paramètres et données spécifiques aux requêtes de graphes géométriques (champ de query)
 typedef struct query_xy {
+  int dim;
   point * pos; // coordonnées des points (tableau)
   rectangle bbox; // boîte englobante (définie soit par -xy box soit lors du calcul des coordonnées)
 
@@ -81,6 +83,7 @@ enum {
   XY_HYPER,   // points selon une loi en puissance dans le disque unité
   XY_CONVEX,  // points dans le disque en position convexe
   XY_CONVEX2, // variante de XY_CONVEX
+  XY_SPHERE,  // points aléatoires uniformément dans la boule unité
   XY_TREE,    // points organisés pour décrire agréablement un arbre
   XY_USER,    // points définis par la fonction d'adjacence
 };
