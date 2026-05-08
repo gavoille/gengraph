@@ -5537,21 +5537,25 @@ GRAPHES
          [[``-norm``]]). Ce graphe est une forêt couvrante du graphe
          ``''rng''`` de degré au plus 6 (si la norme est ``L2``).
 
-....  ``''td-delaunay'' n`` ((= ``''thetagone'' n 3 3 1``))
+....  ``''td-delaunay'' n``
 
-         Triangulation de Delaunay utilisant la distance triangulaire
-         (TD=Triangular Distance). Ce n'est malheureusement pas toujours
-         une triangulation, les sommets du bord pouvant être de degré
-         un. Il s'agit d'un graphe planaire défini à partir d'un
-         ensemble de n points aléatoires du carré [0, 1]² (distribution
-         par défaut). Ce graphe a un étirement de 2 par rapport à la
-         distance euclidienne entre deux sommets du graphe. Ce graphe,
-         introduit par Chew en 1986, est le même que le graphe
-         « demi-theta_6 », qui est un « theta-graph » utilisant 3 des 6
-         cônes. La dissymétrie qui peut apparaître entre les bords droit
-         et gauche du dessin est liée au fait que chaque sommet n'a
-         qu'une seule bissectrice de cône dirigée vers la droite, alors
-         qu'il y en a deux obliques vers la gauche.
+         Triangulation de Delaunay de `n` points aléatoires uniformes dans le carré [0, 1]².
+         La distribution des points peut être modifiée par les options ``-xy`` (par exemple
+         ``-xy unif``, ``-xy mesh``, ``-xy circle``, ``-xy load``, etc.). L’algorithme
+         utilisé est celui de Bowyer‑Watson ; sa complexité moyenne est O(n log n) et sa
+         complexité mémoire O(n²) (matrice d’adjacence).
+
+         Le résultat est une triangulation planaire, connexe, qui vérifie la propriété du
+         **cercle vide** : pour tout triangle, aucun autre point ne se trouve à l’intérieur
+         du cercle circonscrit. Les sommets du bord ont un degré au moins égal à 3
+         (sauf pour les très petites valeurs de `n`).
+
+         Remarque : si tous les points sont exactement sur un même cercle (par exemple
+         avec `-xy circle` ou `-xy cycle`), l’algorithme ne produit pas une triangulation
+         correcte (des arêtes peuvent se croiser). Pour obtenir un résultat valide, ajoutez
+         une très faible perturbation aléatoire avec l’option `-xy noise`.
+
+         Ex : gengraph td-delaunay 30 -xy circle -xy noise 0.001 0.5 -visu
 
 ....  ``''theta'' n k`` ((= ``''thetagone'' n 3 k 6/k``))
 
