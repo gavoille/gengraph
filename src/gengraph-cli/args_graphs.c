@@ -867,7 +867,7 @@ query * ParseGraphArgs(void)
       });
     GRAPH_CONFIG(("nng"), knng, (I_USER("n"), I_CONST2(1), .pos = true));
     GRAPH_CONFIG(("binary"), ringarytree, (I_USER("h"), I_CONST2(2, 2, 0)));
-    GRAPH_CONFIG(("td-delaunay"), thetagone, (I_USER("n"), I_CONST2(3, 3), D_CONST(1.), .pos = true));
+    GRAPH_CONFIG(("td-delaunay"), td_delaunay, (I_USER("n"), .pos = true));
     GRAPH_CONFIG(("parapluie"), parachute, (I_USER("n"), .not = true));
       // 2
     GRAPH_CONFIG(("tw"), ktree, (I_USER("n", "k"), I_CONST2(0)), {
