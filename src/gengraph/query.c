@@ -329,7 +329,7 @@ void MakeQueryStored(query * Q)
   notamment pour -store, -prop et -test.
 */
 {
-  if (Q->adj == stored) return;
+  if (Q->methods == stored) return;
   graph * G = GenQueryGraph(Q);
 
   query * Q2 = new_query();
@@ -353,7 +353,7 @@ void MakeQueryStored(query * Q)
   Q->param.Q[0] = Q2; // sert pour QUERY_NAME
   Q->param.QLen = 1;
 
-  Q->adj = stored;
+  Q->methods = stored;
   Q->genMode = GENMODE_FAST;
   Q->G = G;
   QueryInit(Q);

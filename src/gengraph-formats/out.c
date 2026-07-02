@@ -92,7 +92,7 @@ static void InitQueryLabeling(query * Q, int level)
   if (level < FORMAT.label.depth || FORMAT.label.type == 1) {
     Q->label = 1;
     for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      InitQueryLabeling(Q->param.Q[Qnum], Q->adj == stored ? level : level + 1);
+      InitQueryLabeling(Q->param.Q[Qnum], Q->methods == stored ? level : level + 1);
     }
   } else {
     Q->label = FORMAT.label.type;
@@ -119,7 +119,7 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
   void (* edgesFct)(FILE *, query *) = // fonction pour écrire des arêtes
     Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges;
   int * d = // degrés des sommets
-    Q->adj == stored ? Q->G->d :
+    Q->methods == stored ? Q->G->d :
     FORMAT.header || FORMAT.vSize == 1 || COLOR.vColor != VCOLOR_NONE ? CountDegs(Q) : NULL;
 
   switch (FORMAT.format) {
@@ -206,7 +206,7 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
     break;
   }
 
-  if (Q->adj != stored) {
+  if (Q->methods != stored) {
     free(d);
   }
   if (freeQ) {

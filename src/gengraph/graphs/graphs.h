@@ -60,7 +60,7 @@
 
 
 // Graphes fixes
-adjacency_t
+query_methods
   tutte, icosahedron, rdodecahedron, herschel, goldner_harary, triplex,
   jaws, starfish, fritsch, soifer, poussin, errera, kittell, frucht,
   moser, markstrom, robertson, heawood4, wiener_araya, zamfirescu,
@@ -69,7 +69,7 @@ adjacency_t
 
 
 // Graphes de base
-adjacency_t
+query_methods
   prime, paley, mycielski, ring, cage, gear, crown,
   halfgraph, sumgraph, parachute, chess, klein, rplg, butterfly,
   barbell, shuffle, thetagone, udg, hanoi, banana, flower_snark, biggs,
@@ -113,13 +113,13 @@ adjacency_t
 
 
 // Graphes orientés
-adjacency_t
+query_methods
   collatz,
   aqua;
 
 
 // Opérations
-adjacency_t
+query_methods
   op_not, op_loop, op_simplify, op_sort, op_names,
   op_del_e, op_del_v, op_filter_v, op_filter_deg, op_prune, op_redirect,
   op_half, op_transpose,

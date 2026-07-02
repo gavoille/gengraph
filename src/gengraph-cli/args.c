@@ -63,9 +63,9 @@ static void ParseOptionArgs(void)
 
 
 static void TakeGraphGroup(query * Q)
-/* Place sur la pile les graphes du groupe généré par Q->adj. */
+/* Place sur la pile les graphes du groupe généré par Q->methods. */
 {
-  Q->adj(Q);
+  Q->methods(Q);
   if (Q->error != GGERR_NOTHING) {
     FatalError(Q->error);
   } else if (QSTACK.cur + Q->param.QLen >= STACK_LEN || QSTACK.grpCur + 2 >= STACK_LEN) {

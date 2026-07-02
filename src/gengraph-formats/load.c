@@ -29,7 +29,7 @@ int group_load(query * Q)
   ALLOC(Q->param.Q, GG.n);
   for (int i = 0; i < GG.n; ++i) {
     query * newQ = new_query();
-    newQ->adj = &stored;
+    newQ->methods = &stored;
     newQ->gName = Q->gName;
     newQ->gType = Q->gType;
     newQ->id = GG.g[i].id;
