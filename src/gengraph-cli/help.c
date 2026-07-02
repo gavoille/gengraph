@@ -51,7 +51,7 @@ static fixed_str Cygpath(cstring path)
     exit(EXIT_FAILURE);
   }
   close(pipeFd[1]);
-  fixed_str result = {0};
+  fixed_str result = {};
   int len = 0;
   char crt;
   while (read(pipeFd[0], &crt, 1) == 1 && crt != '\n' && crt != '\0') {

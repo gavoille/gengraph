@@ -26,9 +26,9 @@ else
 	CFLAGS += -Og -g -fprofile-arcs -ftest-coverage 
 	LDLIBS += -lgcov
 	ifeq ($(USE_ASAN),1)
-        CFLAGS += -fsanitize=address,undefined -fno-omit-frame-pointer
-        LDLIBS += -fsanitize=address,undefined
-    endif
+		CFLAGS += -fsanitize=address,undefined -fno-omit-frame-pointer
+		LDLIBS += -fsanitize=address,undefined
+	endif
 endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
 CLIH_OBJ := $(CLIH_SRC:src/%.c=$(OBJDIR)/%.o)
@@ -58,7 +58,7 @@ pathToRoot := $(prefix)
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug bin doc doc-html doc-pdf clean test clean-test merge split split-all split-debug install uninstall build-test html-coverage
+.PHONY: all release debug bin doc doc-html doc-pdf clean build-test test clean-test html-coverage merge split split-all split-debug install uninstall
 
 .SILENT:
 
@@ -76,11 +76,12 @@ clean:
 	$(RM) -r $(BUILD)
 	echo 'Cleaning PCG Random...'
 	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) clean; cd ../../..
-	rm -rf coverage.* *.json *.html .gitlab-ci-local *.xml
+	echo 'Removing testing and profiling logs...'
+	$(RM) -r coverage.* *.json *.html .gitlab-ci-local *.xml
 
 build-test: $(TESTEXE)
 
-test: build-test 
+test: build-test
 	./run-tests.sh
 
 clean-test:
