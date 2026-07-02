@@ -11,14 +11,14 @@ static InitReplacementData(delimiters, (
     // "" en troisième cause l’ajout dans la pile dans format()
     { .src =  CLIH_CODE, .dest =  "\33[95m", .closingDest =  "" },
     { .src =  CLIH_SUP, .dest =  "^(", .closingDest =  ")" },
-	{ .src =  CLIH_SUB, .dest =  "_(", .closingDest =  ")" },
+    { .src =  CLIH_SUB, .dest =  "_(", .closingDest =  ")" },
     { .src =  CLIH_BOLD, .dest =  "\33[1m", .closingDest =  "" },
-	{ .src =  CLIH_ITALIC, .dest =  "\33[3m", .closingDest =  "" },
-	{ .src =  CLIH_BIG, .dest =  "\33[92m", .closingDest =  "" },
+    { .src =  CLIH_ITALIC, .dest =  "\33[3m", .closingDest =  "" },
+    { .src =  CLIH_BIG, .dest =  "\33[92m", .closingDest =  "" },
     { .src =  CLIH_UNDERLINE, .dest =  "\33[4m", .closingDest =  "" },
-	{ .src =  CLIH_STRIKE, .dest =  "\33[9m", .closingDest =  "" },
+    { .src =  CLIH_STRIKE, .dest =  "\33[9m", .closingDest =  "" },
     { .src =  CLIH_WARNING, .dest =  "\33[93m", .closingDest =  "" },
-	{ .src =  CLIH_ERROR, .dest =  "\33[31m", .closingDest =  "" },
+    { .src =  CLIH_ERROR, .dest =  "\33[31m", .closingDest =  "" },
     { .src =  CLIH_LINK_OPEN, .dest =  "\33[94m", .closingDest =  "", .closingSrc = CLIH_LINK_CLOSE },
     { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
     { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
@@ -26,7 +26,7 @@ static InitReplacementData(delimiters, (
     { .src =  CLIH_QUERY, .dest =  "\33[33m", .closingDest =  "" },
     { .src =  CLIH_ALIAS_OPEN, .dest =  "\33[2;3m(=", .closingDest =  ")", .closingSrc = CLIH_ALIAS_CLOSE },
     { .src = CLIH_UL_LI, .dest = CLIH_UL_LI },
-	{ .src = CLIH_OL_LI, .dest = CLIH_OL_LI }, // Pour permettre l’échappement
+    { .src = CLIH_OL_LI, .dest = CLIH_OL_LI }, // Pour permettre l’échappement
     { .src =  "\33#", .dest =  "\33[33m", .closingDest =  "" }, // Placé par checkAndFormatList()
   ), CLIH_ESCAPE, NULL);
 

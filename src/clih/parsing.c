@@ -8,15 +8,15 @@ int headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, headingLevelsNb = array_len(he
 
 InitReplacementData(rmDelimsData, (
     { .src = CLIH_CODE, .dest =  "" },
-	{ .src = CLIH_SUP, .dest =  "" },
-	{ .src = CLIH_SUB, .dest =  "" },
+    { .src = CLIH_SUP, .dest =  "" },
+    { .src = CLIH_SUB, .dest =  "" },
     { .src = CLIH_BOLD, .dest =  "" },
-	{ .src = CLIH_ITALIC, .dest =  "" },
-	{ .src = CLIH_BIG, .dest =  "" },
+    { .src = CLIH_ITALIC, .dest =  "" },
+    { .src = CLIH_BIG, .dest =  "" },
     { .src = CLIH_UNDERLINE, .dest =  "" },
-	{ .src = CLIH_STRIKE, .dest =  "" },
+    { .src = CLIH_STRIKE, .dest =  "" },
     { .src = CLIH_WARNING, .dest =  "" },
-	{ .src = CLIH_ERROR, .dest =  "" },
+    { .src = CLIH_ERROR, .dest =  "" },
     { .src = CLIH_LINK_OPEN, .dest =  "", .closingSrc = CLIH_LINK_CLOSE },
     { .src = CLIH_PROP_ANCHOR_OPEN, .dest =  "", .closingSrc = CLIH_ANCHOR_CLOSE },
     { .src = CLIH_TEST_ANCHOR_OPEN, .dest =  "", .closingSrc = CLIH_ANCHOR_CLOSE },
@@ -24,7 +24,7 @@ InitReplacementData(rmDelimsData, (
     { .src = CLIH_QUERY, .dest =  "" },
     { .src = CLIH_ALIAS_OPEN, .dest =  "(=", .closingDest =  ")", .closingSrc = CLIH_ALIAS_CLOSE },
     { .src = CLIH_UL_LI, .dest =  CLIH_UL_LI },
-	{ .src = CLIH_OL_LI, .dest =  CLIH_OL_LI },
+    { .src = CLIH_OL_LI, .dest =  CLIH_OL_LI },
   ), CLIH_ESCAPE, NULL);
 
 
@@ -311,9 +311,9 @@ bool getOptionCase(OptionCasesState * state)
   }
   if (state->spaces2us) {
     InitReplacementData(idReplData, (
-	  { .src = " ", .dest =  "_" },
-	  { .src = " ", .dest =  "_" }
-	), NULL, NULL);
+      { .src = " ", .dest =  "_" },
+      { .src = " ", .dest =  "_" }
+    ), NULL, NULL);
     Clih_ParserBuf outBuf = replaceAll(outText, &idReplData);
     strcpy(outText, outBuf.s);
   }

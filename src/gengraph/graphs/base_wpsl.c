@@ -41,7 +41,7 @@ typedef struct _wpsl_bloc{
   quatres blocs B[0..3] numérotés ainsi:
 
           ^ Y=d[1]                 │
-          │        	       B[3]│B[2]
+          │                    B[3]│B[2]
           │                  ──────c──────
           │       X=d[0]       B[0]│B[1]
         (0,0)───────>              │

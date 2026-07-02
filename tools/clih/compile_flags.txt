@@ -1,4 +1,7 @@
 -I../../src
 -Wall
+-Wextra
 -Wwrite-strings
 -Wcast-qual
+-Wno-unused-local-typedefs
+-std=gnu23

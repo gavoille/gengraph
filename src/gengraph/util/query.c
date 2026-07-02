@@ -65,9 +65,8 @@ double Norme_dxy(query_xy const* xy, double dx, double dy)
   switch(xy->norm){
   case NORM_L1:   return (dx+dy);       // norme L1
   case NORM_L2:   return hypot(dx,dy);  // norme L2
-  case NORM_LP:   return pow(           // norme Lp
-			     pow(dx,xy->normLp)+pow(dy,xy->normLp),
-			     1.0/xy->normLp);
+  case NORM_LP:                         // norme Lp
+    return pow(pow(dx,xy->normLp)+pow(dy,xy->normLp), 1.0/xy->normLp);
   case NORM_LMAX: return max(dx,dy);   // norme Lmax
   case NORM_LMIN: return min(dx,dy);   // norme Lmin
   case NORM_POLY:;                     // norme polygonale

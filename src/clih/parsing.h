@@ -58,7 +58,7 @@ typedef struct {
     sizeof((ReplUnit[]){ va_args(strs) }) / sizeof(ReplUnit), \
     (ReplUnit[]){ va_args(strs) }, \
     escapeStr, \
-	plainTextProcessor, \
+    plainTextProcessor, \
   }
 
 typedef struct {

@@ -227,7 +227,7 @@ int GetIndexDicho(int u, int const* T, int n)
   bsearch().
 */
 {
-  int *t=BSEARCH(&u,T,n,fcmp_int);
+  int const *t=BSEARCH(&u,T,n,fcmp_int);
   return t!=NULL? (int)(t-T) : -1;
 }
 

@@ -11,7 +11,7 @@ RANLIB ?= ranlib
 DEPPROG := $(BUILD)/tools/dependencies
 LIB := $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
 CWARNINGS := -Wall -Wextra -Werror -Wwrite-strings -Wcast-qual -Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-unused-local-typedefs
-CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/pcg-random/include -I lib/handymacros
+CFLAGS := -std=gnu23 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/pcg-random/include -I lib/handymacros
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
 LDLIBS := -L $(BUILD)/lib -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
 MAKEFLAGS += --no-print-directory

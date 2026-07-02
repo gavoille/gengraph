@@ -34,7 +34,9 @@ static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
   switch (FORMAT.format) {
   case GG_F_DOT:
     if (COLOR.list) break;
-	__attribute__ ((fallthrough));
+#if __STDC_VERSION__ >= 202311L
+    [[fallthrough]];
+#endif
   case GG_F_SIMPLE:
   case GG_F_TIKZ:
     if (i != *lastV) { // nécessité d'écrire i

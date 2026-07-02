@@ -139,7 +139,7 @@ void Header(FILE * file, query * Q, cstring prefix, int d[Q->n])
 fixed_str FormatCaption(query * Q, cstring caption)
 /* Renvoie la légende formatée. La chaîne renvoyée est à désallouer. */
 {
-	(void)Q;
+    (void)Q;
     fixed_str buf;
     string bufPtr = buf.s;
     for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
