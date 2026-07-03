@@ -3567,9 +3567,9 @@ GRAPHES
          0 est la même que celle d'obtenir 1, soit (1-p)/2. Deux sommets
          sont adjacents si la distance de Hamming entre leurs mots vaut
          1 avec la convention que la distance à la lettre '*' est nulle.
-         Lorsque que p=0, le graphe généré est un sous-graphe
-         isométrique de l'``''hypercube''`` où certains sommets sont
-         dupliqués en sommets jumeaux non adjacents (ce sont les sommets
+         Lorsque p=0, le graphe généré est un sous-graphe isométrique de
+         l'``''hypercube''`` où certains sommets sont dupliqués en
+         sommets jumeaux non adjacents (ce sont les sommets
          correspondant au même mot). En particulier, le graphe est
          biparti et la distance entre deux sommets est donnée par la
          distance de Hamming entre leurs mots, sauf s'ils ont le même

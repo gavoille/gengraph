@@ -4,15 +4,53 @@
 #include <gengraph/xy.h>
 
 
-extern inline bool IntBoundsChecker(int val, int i, query * Q, void * data);
-extern inline int IntBoundsGenerator(int i, query * Q, void * data);
-extern inline bool IntBoundsChecker2(int val, int i, query * Q, void * data);
-extern inline int IntBoundsGenerator2(int i, query * Q, void * data);
+bool IntBoundsChecker(int * val, int i, query * Q, void * data)
+{
+  (void)i; (void)Q;
+  int * bounds = data;
+  return bounds[0] <= *val && *val <= bounds[1];
+}
 
-extern inline void IntListItemNameFrom1(int i, query * Q, char const * format, void * data, char buf[]);
+int IntBoundsGenerator(int i, query * Q, void * data)
+{
+  (void)i; (void)Q;
+  int * bounds = data;
+  return randomu(bounds[1] - bounds[0] + 1) + bounds[0];
+}
 
-extern inline bool ProbaChecker(double val, int i, query * Q, void * data);
-extern inline double ProbaGenerator(int i, query * Q, void * data);
+bool IntBoundsChecker2(int * val, int i, query * Q, void * data)
+{
+  (void)i; (void)Q;
+  struct { int minVal, paramIndex, shift; } * info = data;
+  return info->minVal <= *val && *val <= Q->param.i[info->paramIndex] + info->shift;
+}
+
+int IntBoundsGenerator2(int i, query * Q, void * data)
+{
+  (void)i; (void)Q;
+  struct { int minVal, paramIndex, shift; } * info = data;
+  return randomu(Q->param.i[info->paramIndex] + info->shift - info->minVal + 1) + info->minVal;
+}
+
+
+void IntListItemNameFrom1(int i, query * Q, char const * format, void * data, char buf[])
+{
+  (void)Q; (void)data;
+  sprintf(buf, format, i + 1);
+}
+
+
+bool ProbaChecker(double * val, int i, query * Q, void * data)
+{
+  (void)i; (void)Q; (void)data;
+  return 0. <= *val && *val <= 1.;
+}
+
+double ProbaGenerator(int i, query * Q, void * data)
+{
+  (void)i; (void)Q; (void)data;
+  return (double)RAND64() / UINT64_MAX;
+}
 
 
 static void InitQueryXY(query * Q)
@@ -46,7 +84,7 @@ static void QueryParamIntsCL(query * Q, query_param param)
   for (int j = 0; j < param.nbIntVals; ++j) {
     int_val_info info = param.intVals[j];
     NextArg(info.name, "%d", &Q->param.i[i]);
-    if (info.checker != NULL && !info.checker(Q->param.i[i], -1, Q, info.data)) {
+    if (info.checker != NULL && !info.checker(&Q->param.i[i], -1, Q, info.data)) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
     }
     ++i;
@@ -68,7 +106,7 @@ static void QueryParamIntListCL(query * Q, query_param param)
     char valName[32];
     info.getName(j, Q, info.getNameFormat, info.data, valName);
     NextArg(valName, "%d", &Q->param.i[i]);
-    if (info.checker != NULL && !info.checker(Q->param.i[i], j, Q, info.data)) {
+    if (info.checker != NULL && !info.checker(&Q->param.i[i], j, Q, info.data)) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, valName, ARGS.cur);
     }
     ++i;
@@ -86,7 +124,7 @@ static void QueryParamFloatsCL(query * Q, query_param param)
   for (int j = 0; j < param.nbFloatVals; ++j) {
     float_val_info info = param.floatVals[j];
     NextArg(info.name, "%lf", &Q->param.d[i]);
-    if (info.checker != NULL && !info.checker(Q->param.d[i], -1, Q, info.data)) {
+    if (info.checker != NULL && !info.checker(&Q->param.d[i], -1, Q, info.data)) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
     }
     ++i;

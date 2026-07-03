@@ -3,55 +3,51 @@
 #include <gengraph/query.h>
 
 
-inline bool IntBoundsChecker(int val, int i, query * Q, void * data)
-{
-  (void)i; (void)Q;
-  int * bounds = data;
-  return bounds[0] <= val && val <= bounds[1];
-}
+bool IntBoundsChecker(int * val, int i, query * Q, void * data);
+int IntBoundsGenerator(int i, query * Q, void * data);
+bool IntBoundsChecker2(int * val, int i, query * Q, void * data);
+int IntBoundsGenerator2(int i, query * Q, void * data);
 
-inline int IntBoundsGenerator(int i, query * Q, void * data)
-{
-  (void)i; (void)Q;
-  int * bounds = data;
-  return randomu(bounds[1] - bounds[0] + 1) + bounds[0];
-}
+void IntListItemNameFrom1(int i, query * Q, char const * format, void * data, char buf[]);
 
-inline bool IntBoundsChecker2(int val, int i, query * Q, void * data)
-{
-  (void)i; (void)Q;
-  int * info = data;
-  return info[0] <= val && val < Q->param.i[info[1]];
-}
-
-inline int IntBoundsGenerator2(int i, query * Q, void * data)
-{
-  (void)i; (void)Q;
-  int * info = data;
-  return randomu(Q->param.i[info[1]] - info[0] + 1) + info[0];
-}
+bool ProbaChecker(double * val, int i, query * Q, void * data);
+double ProbaGenerator(int i, query * Q, void * data);
 
 
-inline void IntListItemNameFrom1(int i, query * Q, char const * format, void * data, char buf[])
-{
-  (void)Q; (void)data;
-  sprintf(buf, format, i + 1);
-}
+/*
+  Informations sur les valeurs des paramètres. La fonction checker
+  vérifie si la valeur fournie est correcte et peut éventuellement la
+  modifier. La fonction generator génère une valeur aléatoire pour le
+  paramètre (utile pour les tests).
+*/
+
+typedef struct {
+  char const * name;
+  bool (* checker)(int * val, int i, query * Q, void * data);
+  int (* generator)(int i, query * Q, void * data);
+  void * data;
+} int_val_info;
+
+typedef struct {
+  void (* getName)(int i, query * Q, char const * format, void * data, char buf[]);
+  char const * getNameFormat;
+  bool (* checker)(int * val, int i, query * Q, void * data);
+  int (* generator)(int i, query * Q, void * data);
+  void * data;
+} int_list_info;
+
+typedef struct {
+  char const * name;
+  bool (* checker)(double * val, int i, query * Q, void * data);
+  double (* generator)(int i, query * Q, void * data);
+  void * data;
+} float_val_info;
 
 
-inline bool ProbaChecker(double val, int i, query * Q, void * data)
-{
-  (void)i; (void)Q; (void)data;
-  return 0. <= val && val <= 1.;
-}
-
-inline double ProbaGenerator(int i, query * Q, void * data)
-{
-  (void)i; (void)Q; (void)data;
-  return (double)RAND64() / UINT64_MAX;
-}
-
-
+/*
+  Type de paramètre, pour query_param. Chacun est associé à une macro
+  QP_*.
+*/
 typedef enum {
   QPARAM_NOTHING,
   QPARAM_CONST_INTS,
@@ -62,28 +58,9 @@ typedef enum {
   QPARAM_XY_MESH,
 } query_param_type;
 
-typedef struct {
-  char const * name;
-  bool (* checker)(int val, int i, query * Q, void * data);
-  int (* generator)(int i, query * Q, void * data);
-  void * data;
-} int_val_info;
-
-typedef struct {
-  void (* getName)(int i, query * Q, char const * format, void * data, char buf[]);
-  char const * getNameFormat;
-  bool (* checker)(int val, int i, query * Q, void * data);
-  int (* generator)(int i, query * Q, void * data);
-  void * data;
-} int_list_info;
-
-typedef struct {
-  char const * name;
-  bool (* checker)(double val, int i, query * Q, void * data);
-  double (* generator)(int i, query * Q, void * data);
-  void * data;
-} float_val_info;
-
+/*
+  Données sur un paramètre de requête, dans une configuration de requête
+*/
 typedef struct {
   query_param_type type;
   union {
@@ -102,17 +79,19 @@ typedef struct {
     };
     struct {
       int type;
-      int paramIndex; // Q->xy->mesh sera pioché dans Q->param.i[xyMeshParamIndex]
+      int paramIndex; // Q->xy->mesh sera pioché dans Q->param.i[paramIndex]
       int round;
     } xyMesh;
   };
 } query_param;
 
+
+// Configuration de requête
 typedef struct {
   int nbNames, nbParams;
-  char const * * names;
-  query_methods * methods;
-  query_param * params;
+  char const * * names; // noms du graphe sur la ligne de commande
+  query_methods * methods; // la fonction des méthodes du graphe
+  query_param * params; // les paramètres de la requête
 } query_config;
 
 
@@ -167,9 +146,9 @@ typedef struct {
 #define QC_INT_BOUNDS(minVal, maxVal) \
   .checker = IntBoundsChecker, .generator = IntBoundsGenerator, .data = (int[]){ minVal, maxVal }
 
-// Pour forcer les entiers à être dans l'intervalle [minVal, Q->param.i[bounder]]
-#define QC_INT_BOUNDS2(minVal, bounder) \
-  .checker = IntBoundsChecker2, .generator = IntBoundsGenerator2, .data = (int[]){ minVal, bounder }
+// Pour forcer les entiers à être dans l'intervalle [minVal, Q->param.i[paramIndex] + shift]
+#define QC_INT_BOUNDS2(minVal, paramIndex, shift) \
+  .checker = IntBoundsChecker2, .generator = IntBoundsGenerator2, .data = (int[]){ minVal, paramIndex, shift }
 
 // Pour forcer les flottants à être une probabilité dans l'intervalle [0, 1]
 #define QC_FLOAT_PROBA() \

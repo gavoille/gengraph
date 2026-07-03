@@ -3,16 +3,39 @@
 #include <gengraph/graphs/graphs.h>
 
 
-bool RigProbaChecker(double val, int i, query * Q, void * data)
+bool RigProbaChecker(double * val, int i, query * Q, void * data)
 {
   (void)i; (void)data;
-  if (val < 0.) {
-    Q->param.d[0] = log((double)Q->param.i[0]) / Q->param.i[1];
+  if (*val < 0.) {
+    *val = log((double)Q->param.i[0]) / Q->param.i[1];
     if (Q->param.i[1] > Q->param.i[0]) {
-      Q->param.d[0] = sqrt(Q->param.d[0] / Q->param.i[0]);
+      *val = sqrt(*val / Q->param.i[0]);
     }
   }
-  return ProbaChecker(Q->param.d[0], i, Q, data);
+  return ProbaChecker(val, i, Q, data);
+}
+
+
+bool GPetersenChecker(int * val, int i, query * Q, void * data)
+{
+  (void)i; (void)data;
+  return 0 <= *val && *val < Q->param.i[0] / 2;
+}
+
+int GPetersenGenerator(int i, query * Q, void * data)
+{
+  (void)i; (void)data;
+  return randomu(Q->param.i[0] / 2);
+}
+
+
+bool SquashedProbaChecker(double * val, int i, query * Q, void * data)
+{
+  (void)i; (void)data;
+  if (*val < 0.) {
+    *val = 1. / 3.;
+  }
+  return ProbaChecker(val, i, Q, data);
 }
 
 
@@ -86,7 +109,7 @@ static query_config const graphConfs[] = {
     ktree,
     QP_INTS(
       { "n", QC_INT_BOUNDS(0, INT_MAX) },
-      { "k", QC_INT_BOUNDS2(0, 0) },
+      { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(0),
   ),
@@ -95,7 +118,7 @@ static query_config const graphConfs[] = {
     ktree,
     QP_INTS(
       { "n", QC_INT_BOUNDS(0, INT_MAX) },
-      { "k", QC_INT_BOUNDS2(0, 0) },
+      { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(1),
   ),
@@ -104,7 +127,7 @@ static query_config const graphConfs[] = {
     ktree,
     QP_INTS(
       { "n", QC_INT_BOUNDS(0, INT_MAX) },
-      { "k", QC_INT_BOUNDS2(0, 0) },
+      { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(2),
   ),
@@ -160,6 +183,44 @@ static query_config const graphConfs[] = {
     mikado,
     QP_INTS({ "n" }),
     QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("kneser"),
+    kneser,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(1, INT_MAX) },
+      { "k", QC_INT_BOUNDS2(1, 0, 0) },
+      { "r", QC_INT_BOUNDS2(0, 1, 0) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("gpetersen"),
+    gpetersen,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(2, INT_MAX) },
+      { "r", .checker = GPetersenChecker, .generator = GPetersenGenerator },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("squashed"),
+    squashed,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(2, INT_MAX) },
+      { "k", QC_INT_BOUNDS2(1, 0, -1) },
+    ),
+    QP_FLOATS(
+      { "p", .checker = SquashedProbaChecker, .generator = ProbaGenerator },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("antiprism"),
+    antiprism,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX) }),
+  ),
+  QUERY_CONFIG(
+    ("rpartite"),
+    rpartite,
+    QP_INT_LIST("a_%d", QC_INT_BOUNDS(1, INT_MAX)),
   ),
 };
 
