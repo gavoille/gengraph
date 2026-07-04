@@ -3673,7 +3673,7 @@ GRAPHES
 ....  ``''prime'' n``
 
          Graphe à n sommets tel que i est adjacent à j ssi i>1 et j
-         divisible par i. Avec ``-directed``, les arcs vont des
+         divisible par i. Avec [[``-directed``]], les arcs vont des
          diviseurs vers les multiples.
 
 ....  ``''paley'' n``
@@ -3744,12 +3744,12 @@ GRAPHES
          sommet d'une clique possède exactement un voisin (choisi
          aléatoirement uniforme) parmi les 2n extrémités d'arêtes.
 
-....  ``''calls-tree'' <définition> f n_1 … n_k . [variant v]``
+....  ``''calls-tree'' [normal|ext] <définition> f n_1 … n_k .``
 
          Arbre des appels pour la fonction récursive définie par la
          chaine ``définition``, en partant de ``f(n_1, …, n_k)``.
 
-         La variante ``v``=1 permet d'obtenir des étiquettes plus
+         La variante ``ext`` permet d'obtenir des étiquettes plus
          détaillées (avec ``[[-label]] 1``), avec nom de fonction et
          valeur.
 
@@ -3774,7 +3774,7 @@ GRAPHES
 
 ....  ``''kout'' n k``
 
-         Graphe à n sommets k-dégénéré crée par le processus aléatoire
+         Graphe à n sommets k-dégénéré créé par le processus aléatoire
          suivant : les sommets sont ajoutés dans l'ordre croissant de
          leur numéro, i=0,1,…,n-1. Le sommet i est connecté à d voisins
          qui sont pris aléatoirement uniformément parmi les sommets dont
@@ -3849,7 +3849,8 @@ GRAPHES
              iso       C─ ⋯ ─C    ≥4        tert   C─C─C─ ⋯ ─C   ≥7
                      C─┘                             └─C─ ⋯ ─C
 
-         Il est possible d'utiliser les alias suivants :
+         Il est possible d'utiliser les alias suivants, où ``t`` est à
+         remplacer par l'un des six types :
 
          !!! n-alkane n ......... (= ''alkane'' normal n)
              cyclo-alkane n ..... (= ''alkane'' cyclo n)
@@ -3929,7 +3930,7 @@ GRAPHES
 ....  ``''antenna''``
 
          Antenna Graph, graphe planaire à six sommets formé du graphe
-         house et d'un sommet pendant attaché à son toit. Plus
+         ``''house''`` et d'un sommet pendant attaché à son toit. Plus
          précisément, il est composé d'un carré, d'un triangle
          partageant une arête et d'un sommet pendant au sommet de degré
          2 du triangle. C'est le complémentaire du graphe formé d'un
@@ -4082,8 +4083,8 @@ GRAPHES
          sommets qui sont tous les mots de d lettres sur un alphabet de
          b lettres. Le sommet (x_1,…,x_d) est voisin des sommets
          (x_2,…,x_d,*). Ce graphe est hamiltonien, de diamètre d et le
-         degré de chaque sommet est 2b, 2b-1 ou 2b-2. Pour d=3 et b=2,
-         le graphe est planaire.
+         degré de chaque sommet est 2b, 2b-1 ou 2b-2. ``''debruijn'' 3
+         2`` est planaire.
 
 ....  ``''kautz'' d b``
 
@@ -4835,7 +4836,7 @@ GRAPHES
 
          Cet exemple permet d'obtenir ``$k``+1 cliques de taille ``$k``,
          dont chaque sommet est adjacent à un seul sommet d'une des
-         autres cliques.
+         autres cliques. ``k`` ci-dessus est une variable du shell.
 
          L'analyseur d'expressions et de gardes est le même que pour
          ``''calls-tree''`` et a donc les mêmes fonctionnalités et

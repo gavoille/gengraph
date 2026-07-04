@@ -1,6 +1,67 @@
 #include "args_query.h"
+#include "args.h"
 #include <gengraph/xy.h>
 #include <gengraph/graphs/graphs.h>
+
+
+static query * ParseAlkaneArgs(void)
+/* Analyse les arguments pour les graphes alkane. */
+{
+  int argLen = strlen(ARGS.cur);
+
+  // on ne s'embête pas si on n'a pas le suffixe "ane"
+  if (argLen < 3 || strcmp(ARGS.cur + argLen - 3, "ane") != 0) {
+    return NULL;
+  }
+
+  cstring typeArg, specArg = ARGS.cur;
+  char typeArgBuf[argLen + 1], specArgBuf[argLen + 1];
+  int typeVal, nbAtoms;
+  if (strcmp(specArg, "alkane") == 0) {
+    typeArg = NextArg("type");
+  } else if (sscanf(ARGS.cur, "%[^-]-%[^\n]", typeArgBuf, specArgBuf) == 2) {
+    typeArg = typeArgBuf;
+    specArg = specArgBuf;
+  } else {
+    typeVal = ALK_NOR;
+    goto alk1Done;
+  }
+  cstring const alkTypesStr[] = {
+      [ALK_NOR] = "normal", [ALK_CYC] = "cyclo", [ALK_ISO] = "iso",
+      [ALK_NEO] = "neo", [ALK_SEC] = "sec", [ALK_TER] = "tert",
+    }; // on accepte soit le mot complet, soit juste les deux premières lettres, soit juste "n"
+  int typeArgLen = strlen(typeArg);
+  for (size_t alkType = 0; alkType < array_len(alkTypesStr); ++alkType) {
+    if (strcmp(typeArg, alkTypesStr[alkType]) == 0 || (typeArgLen == 2 && has_prefix(alkTypesStr[alkType], typeArg))) {
+      typeVal = alkType;
+      goto alk1Done;
+    }
+  }
+  if (strcmp(typeArg, "n") != 0) {
+    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "type", ARGS.cur);
+  }
+  typeVal = ALK_NOR;
+alk1Done:
+
+  if (strcmp(specArg, "alkane") == 0) {
+    NextArg("n", "%d", &nbAtoms);
+    goto alk2Done;
+  }
+  nbAtoms = index_of_str(specArg,
+      { NULL, "methane", "ethane", "propane", "butane", "pentane", "hexane", "heptane", "octane", "nonane" });
+  if (nbAtoms < 0) {
+    return NULL;
+  }
+alk2Done: ;
+
+  query * Q = new_query();
+  Q->methods = alkane;
+  Q->param.iLen = 2;
+  ALLOC(Q->param.i, Q->param.iLen);
+  Q->param.i[0] = typeVal;
+  Q->param.i[1] = nbAtoms;
+  return Q;
+}
 
 
 bool RigProbaChecker(double * val, int i, query * Q, void * data)
@@ -39,76 +100,107 @@ bool SquashedProbaChecker(double * val, int i, query * Q, void * data)
 }
 
 
+bool GGossetChecker(int * val, int i, query * Q, void * data)
+{
+  (void)Q; (void)data;
+  if (i % 2 == 0) {
+    return 1 <= *val;
+  }
+  return true;
+}
+
+int GGossetGenerator(int i, query * Q, void * data)
+{
+  (void)Q; (void)data;
+  if (i % 2 == 0) {
+    return randomu(15) + 1;
+  }
+  return randomu(31) - 15;
+}
+
+
 static query_config const graphConfs[] = {
   // Graphes de base
   QUERY_CONFIG(
     ("grid"),
     grid,
-    QP_INT_LIST("n_%d"),
+    QP_INT_LIST(
+      ("k", QC_INT_BOUNDS_GEN(0, 7)),
+      "n_%d", QC_INT_BOUNDS_GEN(-255, 255),
+    ),
   ),
   QUERY_CONFIG(
     ("ring"),
     ring,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX) }),
-    QP_INT_LIST("c_%d"),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INT_LIST(
+      ("k", QC_INT_BOUNDS_GEN(0, 31)),
+      "c_%d", QC_INT_BOUNDS_GEN(-127, 127)
+    ),
   ),
   QUERY_CONFIG(
     ("cage"),
     cage,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX) }),
-    QP_INT_LIST("c_%d"),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INT_LIST(
+      ("k", QC_INT_BOUNDS_GEN(0, 31)),
+      "c_%d", QC_INT_BOUNDS_GEN(-127, 127),
+    ),
   ),
   QUERY_CONFIG(
     ("arboricity"),
     arboricity,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX) },
-      { "k", QC_INT_BOUNDS(1, INT_MAX) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
     ),
   ),
   QUERY_CONFIG(
     ("rarytree"),
     rarytree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX) },
-      { "b", QC_INT_BOUNDS(2, INT_MAX) },
-      { "z", QC_INT_BOUNDS(0, 1) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "b", QC_INT_BOUNDS(2, INT_MAX, 1, 255) },
+      { "z", QC_INT_BOUNDS(0, 1, 0, 1) },
     ),
   ),
   QUERY_CONFIG(
     ("ringarytree"),
     ringarytree,
     QP_INTS(
-      { "h", QC_INT_BOUNDS(0, INT_MAX) },
-      { "k", QC_INT_BOUNDS(0, INT_MAX) },
-      { "r", QC_INT_BOUNDS(0, INT_MAX) },
-      { "p", QC_INT_BOUNDS(0, 2) },
+      { "h", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
+      { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "p", QC_INT_BOUNDS(0, 2, 0, 2) },
     ),
   ),
   QUERY_CONFIG(
     ("rectree"),
     rectree,
-    QP_INTS({ "h", QC_INT_BOUNDS(0, INT_MAX) }),
-    QP_INT_LIST("f_%d", QC_INT_BOUNDS(1, INT_MAX)),
+    QP_INTS({ "h", QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_INT_LIST(
+      ("d", QC_INT_BOUNDS_GEN(0, 15)),
+      "f_%d", QC_INT_BOUNDS(1, INT_MAX, 1, 7),
+    ),
   ),
   QUERY_CONFIG(
     ("kpage"),
     kpage,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX) },
-      { "k", QC_INT_BOUNDS(1, INT_MAX) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
     ),
   ),
   QUERY_CONFIG(
     ("cactus"),
     cactus,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
   ),
   QUERY_CONFIG(
     ("ktree"),
     ktree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
       { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(0),
@@ -117,7 +209,7 @@ static query_config const graphConfs[] = {
     ("kpath"),
     ktree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
       { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(1),
@@ -126,7 +218,7 @@ static query_config const graphConfs[] = {
     ("kstar"),
     ktree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
       { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(2),
@@ -135,60 +227,60 @@ static query_config const graphConfs[] = {
     ("rig"),
     rig,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX) },
-      { "k", QC_INT_BOUNDS(1, INT_MAX) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 255) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 0, 15) },
     ),
     QP_FLOATS({ "p", .checker = RigProbaChecker, .generator = ProbaGenerator }),
   ),
   QUERY_CONFIG(
     ("apollonian"),
     apollonian,
-    QP_INTS({ "n", QC_INT_BOUNDS(4, INT_MAX) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(4, INT_MAX, 4, 255) }),
   ),
   QUERY_CONFIG(
     ("polygon"),
     polygon,
-    QP_INTS({ "n", QC_INT_BOUNDS(3, INT_MAX) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(3, INT_MAX, 3, 255) }),
   ),
   QUERY_CONFIG(
     ("planar"),
     planar,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX) },
-      { "f", QC_INT_BOUNDS(3, INT_MAX) },
-      { "d" },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "f", QC_INT_BOUNDS(3, INT_MAX, 3, 15) },
+      { "d", QC_INT_BOUNDS_GEN(-127, 127) },
     ),
   ),
   QUERY_CONFIG(
     ("hyperbolic"),
     hyperbolic,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(3, INT_MAX) },
-      { "k", QC_INT_BOUNDS(2, INT_MAX) },
-      { "h", QC_INT_BOUNDS(1, INT_MAX) },
+      { "p", QC_INT_BOUNDS(3, INT_MAX, 3, 255) },
+      { "k", QC_INT_BOUNDS(2, INT_MAX, 2, 255) },
+      { "h", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
     ),
   ),
   QUERY_CONFIG(
     ("rlt"),
     rlt,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX) },
-      { "d" },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "d", QC_INT_BOUNDS_GEN(-255, 255) },
     ),
     QP_XY_MESH(XY_MESH_Y, 1, 0),
   ),
   QUERY_CONFIG(
     ("mikado"),
     mikado,
-    QP_INTS({ "n" }),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-255, 255) }),
     QP_XY_DFL(),
   ),
   QUERY_CONFIG(
     ("kneser"),
     kneser,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
       { "k", QC_INT_BOUNDS2(1, 0, 0) },
       { "r", QC_INT_BOUNDS2(0, 1, 0) },
     ),
@@ -197,7 +289,7 @@ static query_config const graphConfs[] = {
     ("gpetersen"),
     gpetersen,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(2, INT_MAX) },
+      { "n", QC_INT_BOUNDS(2, INT_MAX, 2, 255) },
       { "r", .checker = GPetersenChecker, .generator = GPetersenGenerator },
     ),
   ),
@@ -205,7 +297,7 @@ static query_config const graphConfs[] = {
     ("squashed"),
     squashed,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(2, INT_MAX) },
+      { "n", QC_INT_BOUNDS(2, INT_MAX, 2, 255) },
       { "k", QC_INT_BOUNDS2(1, 0, -1) },
     ),
     QP_FLOATS(
@@ -215,15 +307,248 @@ static query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("antiprism"),
     antiprism,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_CONST_INTS(1),
   ),
   QUERY_CONFIG(
     ("rpartite"),
     rpartite,
-    QP_INT_LIST("a_%d", QC_INT_BOUNDS(1, INT_MAX)),
+    QP_INT_LIST(
+      ("k", QC_INT_BOUNDS_GEN(0, 31)),
+      "a_%d", QC_INT_BOUNDS(1, INT_MAX, 1, 31),
+    ),
+  ),
+  QUERY_CONFIG(
+    ("ggosset"),
+    ggosset,
+    QP_INTS({ "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INT_LIST(
+      ("k", QC_INT_BOUNDS_GEN(0, 7)),
+      "d_%d v_%d", .checker = GGossetChecker, .generator = GGossetGenerator,
+    ),
+  ),
+  QUERY_CONFIG(
+    ("schlafli"),
+    schlafli,
+    QP_CONST_INTS(8, 4, 2, 3, 6, -1),
+  ),
+  QUERY_CONFIG(
+    ("crown"),
+    crown,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("half-graph"),
+    halfgraph,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("sum-graph"),
+    sumgraph,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("flip"),
+    flip,
+    QP_INTS({ "n", QC_INT_BOUNDS(3, INT_MAX, 3, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("interval"),
+    interval,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("circle"),
+    circle,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("permutation"),
+    permutation,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("prime"),
+    prime,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("paley"),
+    paley,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("mycielski"),
+    mycielski,
+    QP_INTS({ "k", QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+  ),
+  QUERY_CONFIG(
+    ("barbell"),
+    barbell,
+    QP_INTS(
+      { "n_1", QC_INT_BOUNDS_GEN(-127, 127) },
+      { "n_2", QC_INT_BOUNDS_GEN(-127, 127) },
+      { "p", QC_INT_BOUNDS_GEN(-127, 127) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("chess"),
+    chess,
+    QP_INTS(
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "u", QC_INT_BOUNDS_GEN(-127, 127) },
+      { "v", QC_INT_BOUNDS_GEN(-127, 127) },
+    ),
+    QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
+  ),
+  QUERY_CONFIG(
+    ("sat"),
+    sat,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 15) },
+      { "m", QC_INT_BOUNDS(1, INT_MAX, 1, 15) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 3) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("calls-tree"),
+    calls_tree,
+    QP_VARIANT("normal", "ext"),
+    QP_STRINGS(
+      { "définition", "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2); syr(n) = syr((3 * n) + 1)" },
+      { "f", "syr" },
+    ),
+    QP_INT_LIST(
+      ("k", QC_INT_BOUNDS_GEN(1, 1)),
+      "n_%d", QC_INT_BOUNDS_GEN(1, 1000000),
+    ),
+  ),
+  QUERY_CONFIG(
+    ("kout"),
+    kout,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(2, INT_MAX, 2, 255) },
+      { "k", QC_INT_BOUNDS2(1, 0, -1) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("expander"),
+    expander,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("margulis"),
+    margulis,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, (1 << (sizeof(int) * CHAR_BIT / 2)) - 1, 0, 31) }),
+  ),
+  QUERY_CONFIG(
+    ("parachute"),
+    parachute,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX - 3, 0, 255) }),
+  ),
+  QUERY_CONFIG(("icosahedron"), icosahedron),
+  QUERY_CONFIG(("rdodecahedron"), rdodecahedron),
+  QUERY_CONFIG(
+    ("deltohedron", "trapezohedron"),
+    deltohedron,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(("tutte"), tutte),
+  QUERY_CONFIG(("hgraph"), hgraph),
+  QUERY_CONFIG(("rgraph", "fish"), rgraph),
+  QUERY_CONFIG(("cricket"), cricket),
+  QUERY_CONFIG(("moth"), moth),
+  QUERY_CONFIG(("bull"), bull),
+  QUERY_CONFIG(("antenna"), antenna),
+  QUERY_CONFIG(("suzuki"), suzuki),
+  QUERY_CONFIG(("harborth"), harborth),
+  QUERY_CONFIG(("doily"), doily),
+  QUERY_CONFIG(("herschel"), herschel),
+  QUERY_CONFIG(("goldner-harary"), goldner_harary),
+  QUERY_CONFIG(("triplex"), triplex),
+  QUERY_CONFIG(("jaws"), jaws),
+  QUERY_CONFIG(("starfish"), starfish),
+  QUERY_CONFIG(("fritsch"), fritsch),
+  QUERY_CONFIG(("soifer"), soifer),
+  QUERY_CONFIG(("poussin"), poussin),
+  QUERY_CONFIG(("heawood4"), heawood4),
+  QUERY_CONFIG(("errera"), errera),
+  QUERY_CONFIG(("kittell"), kittell),
+  QUERY_CONFIG(("frucht"), frucht),
+  QUERY_CONFIG(
+    ("treep"),
+    treep,
+    QP_INTS({ "p", QC_INT_BOUNDS(3, INT_MAX, 3, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("halin"),
+    halin,
+    QP_INTS({ "p", QC_INT_BOUNDS(3, INT_MAX, 3, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("butterfly"),
+    butterfly,
+    QP_INTS({ "d", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("shuffle"),
+    shuffle,
+    QP_INTS({ "d", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("debruijn"),
+    debruijn,
+    QP_INTS(
+      { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 6) },
+      { "b", QC_INT_BOUNDS(1, INT_MAX, 1, 6) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("kautz"),
+    kautz,
+    QP_INTS(
+      { "d", QC_INT_BOUNDS(1, INT_MAX, 1, 6) },
+      { "b", QC_INT_BOUNDS(2, INT_MAX, 2, 6) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("linial"),
+    linial,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(2, INT_MAX, 2, 15) },
+      { "t", QC_INT_BOUNDS2(1, 0, 0) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("linialc"),
+    linialc,
+    QP_INTS(
+      { "m", QC_INT_BOUNDS(2, INT_MAX, 2, 15) },
+      { "t", QC_INT_BOUNDS2(0, 0, 0) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("pancake"),
+    pancake,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
+  ),
+  QUERY_CONFIG(
+    ("bpancake"),
+    bpancake,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
   ),
 };
 
 
 query * ParseGraphArgs(void)
-{ return ParseQueryArgs(array_len(graphConfs), graphConfs); }
+{
+  query * Q = ParseAlkaneArgs();
+  if (Q != NULL) {
+    return Q;
+  }
+  return ParseQueryArgs(array_len(graphConfs), graphConfs);
+}

@@ -8,7 +8,7 @@ int IntBoundsGenerator(int i, query * Q, void * data);
 bool IntBoundsChecker2(int * val, int i, query * Q, void * data);
 int IntBoundsGenerator2(int i, query * Q, void * data);
 
-void IntListItemNameFrom1(int i, query * Q, char const * format, void * data, char buf[]);
+void IntListItemNameFrom1(int i, query * Q, char const * format, char buf[]);
 
 bool ProbaChecker(double * val, int i, query * Q, void * data);
 double ProbaGenerator(int i, query * Q, void * data);
@@ -29,11 +29,21 @@ typedef struct {
 } int_val_info;
 
 typedef struct {
-  void (* getName)(int i, query * Q, char const * format, void * data, char buf[]);
-  char const * getNameFormat;
-  bool (* checker)(int * val, int i, query * Q, void * data);
-  int (* generator)(int i, query * Q, void * data);
-  void * data;
+  // pour la longueur de la liste
+  struct {
+    char const * name;
+    bool (* checker)(int * val, int i, query * Q, void * data);
+    int (* generator)(int i, query * Q, void * data);
+    void * data;
+  } nbVals;
+  // pour chaque élément
+  struct {
+    void (* getName)(int i, query * Q, char const * format, char buf[]);
+    char const * getNameFormat; // pour l'argument format de getName
+    bool (* checker)(int * val, int i, query * Q, void * data);
+    int (* generator)(int i, query * Q, void * data);
+    void * data;
+  } item;
 } int_list_info;
 
 typedef struct {
@@ -42,6 +52,10 @@ typedef struct {
   double (* generator)(int i, query * Q, void * data);
   void * data;
 } float_val_info;
+
+typedef struct {
+  char const * name, * genValue; // valeur par défaut lorsque générée
+} str_val_info;
 
 
 /*
@@ -54,6 +68,8 @@ typedef enum {
   QPARAM_INTS,
   QPARAM_INT_LIST,
   QPARAM_FLOATS,
+  QPARAM_STRINGS,
+  QPARAM_VARIANT,
   QPARAM_XY_DFL,
   QPARAM_XY_MESH,
 } query_param_type;
@@ -77,6 +93,14 @@ typedef struct {
       int nbFloatVals;
       float_val_info * floatVals;
     };
+    struct {
+      int nbStrVals;
+      str_val_info * strVals;
+    };
+    struct {
+      int nb;
+      char const * * names;
+    } variant;
     struct {
       int type;
       int paramIndex; // Q->xy->mesh sera pioché dans Q->param.i[paramIndex]
@@ -117,8 +141,13 @@ typedef struct {
   }
 
 // Une liste d'entiers terminée par "."
-#define QP_INT_LIST(nameFormat, ...) \
-  (query_param){ QPARAM_INT_LIST, .intList = { IntListItemNameFrom1, nameFormat, __VA_ARGS__ } }
+#define QP_INT_LIST(nbValsInfo, nameFormat, ...) \
+  (query_param){ QPARAM_INT_LIST, \
+    .intList = { \
+      .nbVals = { va_args(nbValsInfo) }, \
+      .item = { IntListItemNameFrom1, nameFormat, __VA_ARGS__ }, \
+    }, \
+  }
 
 // Une liste de flottants de longueur fixe
 #define QP_FLOATS(...) \
@@ -126,6 +155,24 @@ typedef struct {
     QPARAM_FLOATS, \
     .nbFloatVals = sizeof((float_val_info[]){ __VA_ARGS__ }) / sizeof(float_val_info), \
     .floatVals = (float_val_info[]){ __VA_ARGS__ }, \
+  }
+
+// Une liste de chaines de caractères de longueur fixe
+#define QP_STRINGS(...) \
+  (query_param){ \
+    QPARAM_STRINGS, \
+    .nbStrVals = sizeof((str_val_info[]){ __VA_ARGS__ }) / sizeof(str_val_info), \
+    .strVals = (str_val_info[]){ __VA_ARGS__ }, \
+  }
+
+// Un nom de variante déterminant la valeur de Q->variant
+#define QP_VARIANT(...) \
+  (query_param){ \
+    QPARAM_VARIANT, \
+    .variant = { \
+      .nb = sizeof((char const *[]){ __VA_ARGS__ }) / sizeof(char const *), \
+      .names = (char const *[]){ __VA_ARGS__ }, \
+    }, \
   }
 
 // Le positionnement par défaut
@@ -143,8 +190,12 @@ typedef struct {
 */
 
 // Pour forcer les entiers à être dans un intervalle
-#define QC_INT_BOUNDS(minVal, maxVal) \
-  .checker = IntBoundsChecker, .generator = IntBoundsGenerator, .data = (int[]){ minVal, maxVal }
+#define QC_INT_BOUNDS(minVal, maxVal, genMinVal, genMaxVal) \
+  .checker = IntBoundsChecker, .generator = IntBoundsGenerator, .data = (int[]){ minVal, maxVal, genMinVal, genMaxVal }
+
+// Pour forcer les entiers à être dans un intervalle, avec le générateur seulement
+#define QC_INT_BOUNDS_GEN(genMinVal, genMaxVal) \
+  .checker = IntBoundsChecker, .generator = IntBoundsGenerator, .data = (int[]){ INT_MIN, INT_MAX, genMinVal, genMaxVal }
 
 // Pour forcer les entiers à être dans l'intervalle [minVal, Q->param.i[paramIndex] + shift]
 #define QC_INT_BOUNDS2(minVal, paramIndex, shift) \
