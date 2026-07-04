@@ -64,6 +64,20 @@ void IntListItemNameFrom1(int i, query * Q, char const * format, char buf[])
 }
 
 
+bool FloatBoundsChecker(double * val, int i, query * Q, void * data)
+{
+  (void)i; (void)Q;
+  double * bounds = data;
+  return bounds[0] <= *val && *val <= bounds[1];
+}
+
+double FloatBoundsGenerator(int i, query * Q, void * data)
+{
+  (void)i; (void)Q;
+  double * bounds = data;
+  return (double)RAND64() / UINT64_MAX * (bounds[3] - bounds[2]) + bounds[2];
+}
+
 bool ProbaChecker(double * val, int i, query * Q, void * data)
 {
   (void)i; (void)Q; (void)data;
@@ -88,7 +102,8 @@ static void InitQueryXY(query * Q)
 }
 
 
-static void QueryParamConstIntsCL(query * Q, query_param param)
+static void QueryParamConstInts(query * Q, query_param param)
+/* Ajoute des constantes à Q->param.i (QP_CONST_INTS). */
 {
   size_t i = Q->param.iLen;
   Q->param.iLen += param.nbCstIntVals;
@@ -160,6 +175,29 @@ static void QueryParamIntListCL(query * Q, query_param param)
   NextArg(".");
 }
 
+static void QueryParamHypercubeCL(query * Q, query_param param)
+/*
+  Lit un entier sur la ligne de commande et le transforme en autant de 2
+  (QP_HYPERCUBE).
+*/
+{
+  int_val_info info = param.intVals[0];
+  int nb;
+  NextArg(info.name, "%d", &nb);
+  if (info.checker != NULL && !info.checker(&nb, -1, Q, info.data)) {
+    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
+  }
+
+  size_t i = Q->param.iLen;
+  Q->param.iLen += 1 + nb;
+  REALLOC(Q->param.i, Q->param.iLen);
+  Q->param.i[i] = nb;
+  for (int j = 0; j < nb; ++j) {
+    ++i;
+    Q->param.i[i] = 2;
+  }
+}
+
 static void QueryParamFloatsCL(query * Q, query_param param)
 /*
   Lit un nombre fixe de flottants sur la ligne de commande (QP_FLOATS).
@@ -211,18 +249,19 @@ static void QueryParamVariantCL(query * Q, query_param param)
   }
 }
 
-static void QueryParamXYDflCL(query * Q, query_param param)
-/* Met en place un positionnement des sommets par défaut. */
+static void QueryParamLoop(query * Q, query_param param)
+/* Affecte une nouvelle valeur à Q->loop. */
+{ Q->loop = param.loop; }
+
+static void QueryParamXYDfl(query * Q, query_param param)
+/* Met en place un positionnement des sommets par défaut (QP_XY_DFL). */
 {
   (void)param;
   InitQueryXY(Q);
 }
 
-static void QueryParamXYMeshCL(query * Q, query_param param)
-/*
-  Met en place un positionnement des sommets sur filet avec largeur
-  verticale.
-*/
+static void QueryParamXYMesh(query * Q, query_param param)
+/* Met en place un positionnement des sommets sur filet (QP_XY_MESH). */
 {
   InitQueryXY(Q);
   Q->xy->type = param.xyMesh.type;
@@ -239,14 +278,16 @@ static query * QueryParamsCommandLine(query_config conf)
 */
 {
   static void (* applyParam[])(query * Q, query_param param) = {
-    [QPARAM_CONST_INTS] = QueryParamConstIntsCL,
+    [QPARAM_CONST_INTS] = QueryParamConstInts,
     [QPARAM_INTS] = QueryParamIntsCL,
     [QPARAM_INT_LIST] = QueryParamIntListCL,
+    [QPARAM_HYPERCUBE] = QueryParamHypercubeCL,
     [QPARAM_FLOATS] = QueryParamFloatsCL,
     [QPARAM_STRINGS] = QueryParamStringsCL,
     [QPARAM_VARIANT] = QueryParamVariantCL,
-    [QPARAM_XY_DFL] = QueryParamXYDflCL,
-    [QPARAM_XY_MESH] = QueryParamXYMeshCL,
+    [QPARAM_LOOP] = QueryParamLoop,
+    [QPARAM_XY_DFL] = QueryParamXYDfl,
+    [QPARAM_XY_MESH] = QueryParamXYMesh,
   };
   query * Q = new_query();
   Q->methods = conf.methods;

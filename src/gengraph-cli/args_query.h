@@ -10,6 +10,8 @@ int IntBoundsGenerator2(int i, query * Q, void * data);
 
 void IntListItemNameFrom1(int i, query * Q, char const * format, char buf[]);
 
+bool FloatBoundsChecker(double * val, int i, query * Q, void * data);
+double FloatBoundsGenerator(int i, query * Q, void * data);
 bool ProbaChecker(double * val, int i, query * Q, void * data);
 double ProbaGenerator(int i, query * Q, void * data);
 
@@ -67,9 +69,11 @@ typedef enum {
   QPARAM_CONST_INTS,
   QPARAM_INTS,
   QPARAM_INT_LIST,
+  QPARAM_HYPERCUBE,
   QPARAM_FLOATS,
   QPARAM_STRINGS,
   QPARAM_VARIANT,
+  QPARAM_LOOP,
   QPARAM_XY_DFL,
   QPARAM_XY_MESH,
 } query_param_type;
@@ -101,9 +105,10 @@ typedef struct {
       int nb;
       char const * * names;
     } variant;
+    int loop;
     struct {
       int type;
-      int paramIndex; // Q->xy->mesh sera pioché dans Q->param.i[paramIndex]
+      int paramIndex; // Q->param.i[paramIndex] sera affecté à Q->xy->mesh
       int round;
     } xyMesh;
   };
@@ -149,6 +154,14 @@ typedef struct {
     }, \
   }
 
+// Un entier transformé en autant de 2, pour hypercube
+#define QP_HYPERCUBE(valName, minVal, maxVal, genMinVal, genMaxVal) \
+  (query_param){ \
+    QPARAM_HYPERCUBE, \
+    .nbIntVals = 1, \
+    .intVals = (int_val_info[]){ { .name = valName, .data = (int[]){ minVal, maxVal, genMinVal, genMaxVal } } }, \
+  }
+
 // Une liste de flottants de longueur fixe
 #define QP_FLOATS(...) \
   (query_param){ \
@@ -175,6 +188,9 @@ typedef struct {
     }, \
   }
 
+// Une nouvelle valeur pour Q->loop
+#define QP_LOOP(val) (query_param){ QPARAM_LOOP, .loop = val }
+
 // Le positionnement par défaut
 #define QP_XY_DFL() \
   (query_param){ QPARAM_XY_DFL }
@@ -200,6 +216,14 @@ typedef struct {
 // Pour forcer les entiers à être dans l'intervalle [minVal, Q->param.i[paramIndex] + shift]
 #define QC_INT_BOUNDS2(minVal, paramIndex, shift) \
   .checker = IntBoundsChecker2, .generator = IntBoundsGenerator2, .data = (int[]){ minVal, paramIndex, shift }
+
+// Pour forcer les flottants à être dans un intervalle
+#define QC_FLOAT_BOUNDS(minVal, maxVal, genMinVal, genMaxVal) \
+  .checker = FloatBoundsChecker, .generator = FloatBoundsGenerator, .data = (double[]){ minVal, maxVal, genMinVal, genMaxVal }
+
+// Pour forcer les flottants à être dans un intervalle, avec le générateur seulement
+#define QC_FLOAT_BOUNDS_GEN(genMinVal, genMaxVal) \
+  .checker = FloatBoundsChecker, .generator = FloatBoundsGenerator, .data = (double[]){ DBL_MIN, DBL_MAX, genMinVal, genMaxVal }
 
 // Pour forcer les flottants à être une probabilité dans l'intervalle [0, 1]
 #define QC_FLOAT_PROBA() \

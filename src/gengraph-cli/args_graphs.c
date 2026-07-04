@@ -541,6 +541,179 @@ static query_config const graphConfs[] = {
     bpancake,
     QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
   ),
+  QUERY_CONFIG(
+    ("gpstar"),
+    gpstar,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+      { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("pstar"),
+    pstar,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
+    QP_CONST_INTS(2),
+  ),
+  QUERY_CONFIG(
+    ("hexagon"),
+    hexagon,
+    QP_INTS(
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("whexagon"),
+    whexagon,
+    QP_INTS(
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("hanoi"),
+    hanoi,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
+      { "b", QC_INT_BOUNDS(2, INT_MAX, 2, 15) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("sierpinski"),
+    sierpinski,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 15) },
+      { "b", QC_INT_BOUNDS(3, INT_MAX, 3, 15) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("banana"),
+    banana,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 255) },
+      { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+    ),
+  ),
+  QUERY_CONFIG(("moser"), moser),
+  QUERY_CONFIG(("markstrom"), markstrom),
+  QUERY_CONFIG(("robertson"), robertson),
+  QUERY_CONFIG(("wiener-araya"), wiener_araya),
+  QUERY_CONFIG(("zamfirescu"), zamfirescu),
+  QUERY_CONFIG(("hatzel"), hatzel),
+  QUERY_CONFIG(
+    ("clebsch"),
+    clebsch,
+    QP_HYPERCUBE("n", 0, INT_MAX, 0, 31),
+  ),
+  QUERY_CONFIG(
+    ("gear"),
+    gear,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_CONST_INTS(2, 2, 0),
+  ),
+  QUERY_CONFIG(
+    ("helm"),
+    helm,
+    QP_INTS({ "n", QC_INT_BOUNDS(3, INT_MAX, 3, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("haar"),
+    haar,
+    QP_INTS({ "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("turan"),
+    turan,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+      { "r", QC_INT_BOUNDS2(1, 0, 0) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("klein"),
+    klein,
+    QP_INTS(
+      { "p", QC_INT_BOUNDS_GEN(-63, 63) },
+      { "q", QC_INT_BOUNDS_GEN(-63, 63) },
+    ),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("flower-snark"),
+    flower_snark,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("biggs"),
+    biggs,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("udg"),
+    udg,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_FLOATS({ "r", QC_FLOAT_BOUNDS_GEN(-.5, 1.5) }),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("gabriel"),
+    gabriel,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("rng"),
+    rng,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("knng"),
+    knng,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "k", QC_INT_BOUNDS2(0, 0, -1) },
+    ),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("mst"),
+    mst,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("thetagone"),
+    thetagone,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "p", QC_INT_BOUNDS(3, INT_MAX, 3, 63) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 63) },
+    ),
+    QP_FLOATS({ "w", QC_FLOAT_PROBA() }),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("pat"),
+    pat,
+    QP_INTS(
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
+      { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
+    ),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("line-graph"),
+    linegraph,
+    QP_LOOP(1),
+    QP_VARIANT("undir", "dir"),
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+    ),
+  ),
 };
 
 

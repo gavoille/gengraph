@@ -4182,16 +4182,17 @@ GRAPHES
          graphe peut aussi être vu comme un mur de p rangées de q
          briques, chaque brique étant représentée par un cycle de
          longueur 6. Il possède (p+1)·(2p+2)-2 sommets et est de degré
-         maximum 3. Sont dual est le graphe whexagon.
+         maximum 3. Sont dual est le graphe ``''whexagon''``.
 
          Ex : gengraph ''hexagon'' 20 20 ''-op del-e'' 0.2 ''-op maincc'' [[-visu]]
 
 ....  ``''whexagon'' p q``
 
-         Comme le graphe ``''hexagon'' p q`` sauf que chaque hexagone est
-         remplacé par une roue de taille 6 (chaque hexagone possède un
-         sommet connecté à ses 6 sommets). C'est le dual de l'hexagone.
-         Il possède p·q sommets de plus que l'``''hexagon'' p q``.
+         Comme le graphe ``''hexagon'' p q`` sauf que chaque hexagone
+         est remplacé par une roue de taille 6 (à chaque hexagone est
+         ajouté un sommet central connecté à ses 6 sommets). C'est le
+         dual de l'hexagone. Il possède p·q sommets de plus que
+         l'``''hexagon'' p q``.
 
 ....  ``''hanoi'' n b``
 
@@ -4519,7 +4520,7 @@ GRAPHES
 
          Ex : gengraph ''pat'' 4 4 4 [[-check kindepsat]] 8 | glucose -model
 
-....  ``''line-graph'' n k [variant v]``
+....  ``''line-graph'' [undir|dir] n k``
 
          Graphe ligne aléatoire à n sommets et de paramètre k>0 entier.
          Plus k est petit, plus le graphe est dense, le nombre d'arêtes
@@ -4544,10 +4545,10 @@ GRAPHES
          sommets de G sont adjacents ssi les arêtes correspondantes dans
          H sont incidentes. On parle parfois de graphe adjoint.
 
-         Il existe une variante : ``v``=1, calculant le graphe ligne
-         d'un graphe orienté, option qui devrait être combinée avec
-         [[``-directed``]]. Il n'y a alors d'arc entre deux sommets i et
-         j que si la seconde couleur de i est égale à la première
+         La variante ``dir`` permet de calculer le graphe ligne d'un
+         graphe orienté, option qui devrait être combinée avec
+         [[``-directed``]]. Il n'y aura alors d'arc entre deux sommets i
+         et j que si la seconde couleur de i est égale à la première
          couleur de j.
 
          Voir aussi ``''-op line-graph''``.
