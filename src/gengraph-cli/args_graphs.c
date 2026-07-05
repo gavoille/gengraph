@@ -946,5 +946,6 @@ query * ParseGraphArgs(void)
   if (Q != NULL) {
     return Q;
   }
+
   return ParseQueryArgs(array_len(graphConfs), graphConfs);
 }

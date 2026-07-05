@@ -20,18 +20,34 @@ int IntBoundsGenerator(int i, query * Q, void * data)
   return randomu(bounds[3] - bounds[2] + 1) + bounds[2];
 }
 
-bool IntBoundsChecker2(int * val, int i, query * Q, void * data)
+bool IntBounds2Checker(int * val, int i, query * Q, void * data)
 {
   (void)i; (void)Q;
   struct { int minVal, paramIndex, shift; } * info = data;
   return info->minVal <= *val && *val <= Q->param.i[info->paramIndex] + info->shift;
 }
 
-int IntBoundsGenerator2(int i, query * Q, void * data)
+int IntBounds2Generator(int i, query * Q, void * data)
 {
   (void)i; (void)Q;
   struct { int minVal, paramIndex, shift; } * info = data;
   return randomu(Q->param.i[info->paramIndex] + info->shift - info->minVal + 1) + info->minVal;
+}
+
+bool VertexNumChecker(int * val, int i, query * Q, void * data)
+{
+  (void)i; (void)Q;
+  int * queryIndex = data;
+  query * subQ = Q->param.Q[*queryIndex];
+  return 0 <= *val && (!subQ->initialized || *val < subQ->n);
+}
+
+int VertexNumGenerator(int i, query * Q, void * data)
+{
+  (void)i; (void)Q;
+  int * queryIndex = data;
+  query * subQ = Q->param.Q[*queryIndex];
+  return randomu(subQ->initialized ? subQ->n : 16);
 }
 
 
@@ -115,7 +131,10 @@ static void QueryParamIntsCL(query * Q, query_param param)
 }
 
 static void QueryParamIntListCL(query * Q, query_param param)
-/* Lit une liste d'entiers sur la ligne de commande (QP_INT_LIST). */
+/*
+  Lit une liste de n-uplets d'entiers sur la ligne de commande. Met les
+  entiers dans Q->param.i précédés de leur nombre (QP_INT_LIST).
+*/
 {
   int nbVals = 0;
   while (strcmp(NextArg("."), ".") != 0) {
@@ -197,7 +216,7 @@ static void QueryParamFloatsCL(query * Q, query_param param)
 
 static void QueryParamStringsCL(query * Q, query_param param)
 /*
-  Lit un nombre fixe de chaine de caractères sur la ligne de commande
+  Lit un nombre fixe de chaines de caractères sur la ligne de commande
   (QP_STRINGS).
 */
 {
@@ -213,8 +232,9 @@ static void QueryParamStringsCL(query * Q, query_param param)
 
 static void QueryParamStringListCL(query * Q, query_param param)
 /*
-  Lit une liste de chaines de caractères sur la ligne de commande
-  (QP_STRING_LIST).
+  Lit une liste de n-uplets de chaines de caractères sur la ligne de
+  commande. Les chaines sont mises dans Q->param.s et leur nombre dans
+  Q->param.i (QP_STRING_LIST).
 */
 {
   int nbVals = 0;
@@ -235,7 +255,7 @@ static void QueryParamStringListCL(query * Q, query_param param)
   ++Q->param.iLen;
   REALLOC(Q->param.i, Q->param.iLen);
 
-  Q->param.i[Q->param.iLen - 1] = nbTuples;
+  Q->param.i[Q->param.iLen - 1] = nbVals;
   for (int j = 0; j < nbVals; ++j) {
     int valIndex = j % info.item.tupleLen,
       tupleIndex = j / info.item.tupleLen;
@@ -266,6 +286,46 @@ static void QueryParamVariantCL(query * Q, query_param param)
     Q->variant = index;
   } else {
     --ARGS.argi;
+  }
+}
+
+static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
+/* Place les requêtes de Qarray à la fin de Q->param.Q. */
+{
+  REALLOC(Q->param.Q, Q->param.QLen + n);
+  memcpy(Q->param.Q + Q->param.QLen, Qarray, n * sizeof(*Qarray));
+  Q->param.QLen += n;
+}
+
+static void QueryParamQueries(query * Q, query_param param)
+/* Prend un nombre fixe de requêtes sur la pile (QP_QUERIES). */
+{
+  int nbQueries = param.nbQueries;
+  if (nbQueries > QSTACK.cur + 1) {
+    FatalError(nbQueries == 1 ? GGERR_REQUIRES_GRAPH : GGERR_REQUIRES_MORE_GRAPHS,
+      GetCurInstrStr().s, QSTACK.cur, nbQueries);
+  }
+  PutQueriesInQuery(Q, nbQueries, QSTACK.stack + (QSTACK.cur - nbQueries + 1));
+  QSTACK.cur -= nbQueries;
+}
+
+static void QueryParamQueryGroup(query * Q, query_param param)
+/*
+  Prend un groupe de requêtes, ou un nombre maximum de requêtes, sur la
+  pile (QP_QUERY_GROUP).
+*/
+{
+  if (HasClosedGroupAtEnd()) {
+    --QSTACK.grpCur;
+    group_info info = GetCurrentGroupInfo();
+    PutQueriesInQuery(Q, info.nbQ, QSTACK.stack + info.firstQ);
+    --QSTACK.grpCur;
+    QSTACK.cur -= info.nbQ;
+  } else {
+    int nbAvail = QSTACK.grpCur < 0 ? QSTACK.cur + 1 : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1,
+      nbTaken = min(nbAvail, param.nbQueries);
+    QSTACK.cur -= nbTaken;
+    PutQueriesInQuery(Q, nbTaken, QSTACK.stack + QSTACK.cur + 1);
   }
 }
 
@@ -323,6 +383,8 @@ static query * QueryParamsCommandLine(query_config conf)
     [QPARAM_FLOATS] = QueryParamFloatsCL,
     [QPARAM_STRINGS] = QueryParamStringsCL,
     [QPARAM_STRING_LIST] = QueryParamStringListCL,
+    [QPARAM_QUERIES] = QueryParamQueries,
+    [QPARAM_QUERY_GROUP] = QueryParamQueryGroup,
     [QPARAM_VARIANT] = QueryParamVariantCL,
     [QPARAM_GEN_GROUP] = QueryParamGenGroup,
     [QPARAM_DIRECTED] = QueryParamDirected,

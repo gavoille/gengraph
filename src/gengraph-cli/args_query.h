@@ -5,8 +5,10 @@
 
 bool IntBoundsChecker(int * val, int i, query * Q, void * data);
 int IntBoundsGenerator(int i, query * Q, void * data);
-bool IntBoundsChecker2(int * val, int i, query * Q, void * data);
-int IntBoundsGenerator2(int i, query * Q, void * data);
+bool IntBounds2Checker(int * val, int i, query * Q, void * data);
+int IntBounds2Generator(int i, query * Q, void * data);
+bool VertexNumChecker(int * val, int i, query * Q, void * data);
+int VertexNumGenerator(int i, query * Q, void * data);
 
 bool FloatBoundsChecker(double * val, int i, query * Q, void * data);
 double FloatBoundsGenerator(int i, query * Q, void * data);
@@ -89,6 +91,8 @@ typedef enum {
   QPARAM_FLOATS,
   QPARAM_STRINGS,
   QPARAM_STRING_LIST,
+  QPARAM_QUERIES,
+  QPARAM_QUERY_GROUP,
   QPARAM_VARIANT,
   QPARAM_GEN_GROUP,
   QPARAM_DIRECTED,
@@ -121,6 +125,7 @@ typedef struct {
       str_val_info * strVals;
     };
     str_list_info strList;
+    int nbQueries;
     struct {
       int nb;
       char const * * names;
@@ -146,7 +151,9 @@ typedef struct {
 
 /*
   Macros pour des paramètres à insérer dans la requête : à utiliser avec
-  les ... de QUERY_CONFIG.
+  les ... de QUERY_CONFIG. Ce sont des instructions exécutées
+  séquentiellement, indiquant ce qu'il faut faire avec la ligne de
+  commande et la requête.
 */
 
 // Des entiers constants
@@ -165,7 +172,7 @@ typedef struct {
     .intVals = (int_val_info[]){ __VA_ARGS__ }, \
   }
 
-// Une liste d'entiers terminée par "."
+// Une liste de n-uplets d'entiers terminée par "."
 #define QP_INT_LIST_INDEXED(nbItemsInfo, firstIndex, ...) \
   (query_param){ QPARAM_INT_LIST, \
     .intList = { \
@@ -204,7 +211,7 @@ typedef struct {
     .strVals = (str_val_info[]){ __VA_ARGS__ }, \
   }
 
-// Une liste de chaînes de caractères terminée par "."
+// Une liste de n-uplets de chaînes de caractères terminée par "."
 #define QP_STRING_LIST(nbItemsInfo, ...) \
   (query_param){ QPARAM_STRING_LIST, \
     .strList = { \
@@ -212,6 +219,12 @@ typedef struct {
       .item = { ListValueNameFrom1, lit_array_len(str_val_info, { __VA_ARGS__ }), (str_val_info[]){ __VA_ARGS__ } }, \
     }, \
   }
+
+// Un nombre fixe de requêtes prises sur la pile
+#define QP_QUERIES(nb) (query_param){ QPARAM_QUERIES, .nbQueries = nb }
+
+// Un groupe de requêtes, ou jusqu'à deux requêtes précédentes en l'absence de groupe
+#define QP_QUERY_GROUP() (query_param){ QPARAM_QUERY_GROUP, .nbQueries = 2 }
 
 // Un nom de variante déterminant la valeur de Q->variant
 #define QP_VARIANT(...) \
@@ -256,7 +269,10 @@ typedef struct {
 
 // Pour forcer les entiers à être dans l'intervalle [minVal, Q->param.i[paramIndex] + shift]
 #define QC_INT_BOUNDS2(minVal, paramIndex, shift) \
-  .checker = IntBoundsChecker2, .generator = IntBoundsGenerator2, .data = (int[]){ minVal, paramIndex, shift }
+  .checker = IntBounds2Checker, .generator = IntBounds2Generator, .data = (int[]){ minVal, paramIndex, shift }
+
+#define QC_VERTEX_NUM(queryIndex) \
+  .checker = VertexNumChecker, .generator = VertexNumGenerator, .data = (int[]){ queryIndex }
 
 // Pour forcer les flottants à être dans un intervalle
 #define QC_FLOAT_BOUNDS(minVal, maxVal, genMinVal, genMaxVal) \

@@ -957,3 +957,7 @@ HISTORIQUE
            et ``@quit`` sont renommés en [[``}while``]], [[``}times``]]
            et [[``{quit}``]].
          - Nouvelle option : [[``-print-stack[-tree]``]].
+
+....  v6.5, janvier 2026 :
+         - Réécriture de la lecture des paramètres de graphes pour
+           tester facilement qu'ils fonctionnent tous.
