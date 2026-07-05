@@ -4819,7 +4819,7 @@ GRAPHES
 
          L'option [[``-directed``]] permet d'obtenir une 1-orientation.
 
-....  ``''for-graph'' <nom_1> <début_1> <fin_1> <pas_1> … <nom_n> <début_n> <fin_n> <pas_n> . <garde_1> … <garde_n> . u v``
+....  ``''for-graph'' <nom_1> <début_1> <fin_1> <pas_1> … <nom_n> <début_n> <fin_n> <pas_n> . <garde_1> … <garde_g> . u v``
 
          Graphe obtenu en connectant les sommets ``u`` et ``v``,
          calculés à partir de ``n`` variables qui sont les itérateurs de

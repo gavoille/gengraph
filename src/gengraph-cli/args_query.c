@@ -35,35 +35,6 @@ int IntBoundsGenerator2(int i, query * Q, void * data)
 }
 
 
-void IntListItemNameFrom1(int i, query * Q, char const * format, char buf[])
-{
-  (void)Q;
-
-  // format peut contenir plusieurs variables, par exemple "d_%d v_%d"
-  int nbTokens = 1;
-  for (int j = 0; format[j] != '\0'; ++j) {
-    if (format[j] == ' ') {
-      ++nbTokens;
-    }
-  }
-  int tokenIndex = i % nbTokens, indexInList = i / nbTokens;
-
-  char const * tokenBeg = format;
-  for (int j = 0; j < tokenIndex; ++j) {
-    tokenBeg = strchr(tokenBeg, ' ') + 1;
-  }
-
-  if (tokenIndex == nbTokens - 1) {
-    sprintf(buf, tokenBeg, indexInList + 1);
-  } else {
-    char const * tokenEnd = strchr(tokenBeg, ' ');
-    char subFormat[tokenEnd - tokenBeg + 1];
-    sprintf(subFormat, "%.*s", (int)(tokenEnd - tokenBeg), tokenBeg);
-    sprintf(buf, subFormat, indexInList + 1);
-  }
-}
-
-
 bool FloatBoundsChecker(double * val, int i, query * Q, void * data)
 {
   (void)i; (void)Q;
@@ -88,6 +59,19 @@ double ProbaGenerator(int i, query * Q, void * data)
 {
   (void)i; (void)Q; (void)data;
   return (double)RAND64() / UINT64_MAX;
+}
+
+
+void ListValueNameFrom0(int i, query * Q, char const * format, char buf[])
+{
+  (void)Q;
+  sprintf(buf, format, i);
+}
+
+void ListValueNameFrom1(int i, query * Q, char const * format, char buf[])
+{
+  (void)Q;
+  sprintf(buf, format, i + 1);
 }
 
 
@@ -133,24 +117,16 @@ static void QueryParamIntsCL(query * Q, query_param param)
 static void QueryParamIntListCL(query * Q, query_param param)
 /* Lit une liste d'entiers sur la ligne de commande (QP_INT_LIST). */
 {
-  int_list_info info = param.intList;
-
-  // getNameFormat peut contenir plusieurs variables, par exemple "d_%d v_%d"
-  int nbTokens = 1;
-  for (int i = 0; info.item.getNameFormat[i] != 0; ++i) {
-    if (info.item.getNameFormat[i] == ' ') {
-      ++nbTokens;
-    }
-  }
-
   int nbVals = 0;
   while (strcmp(NextArg("."), ".") != 0) {
     ++nbVals;
   }
-  if (info.nbVals.checker != NULL && !info.nbVals.checker(&nbVals, -1, Q, info.nbVals.data)) {
-    char nbValsStr[32];
-    sprintf(nbValsStr, "%d", nbVals);
-    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.nbVals.name, nbValsStr);
+  int_list_info info = param.intList;
+  int nbTuples = nbVals / info.item.tupleLen;
+  if (info.nbItems.checker != NULL && !info.nbItems.checker(&nbTuples, -1, Q, info.nbItems.data)) {
+    char nbTuplesStr[32];
+    sprintf(nbTuplesStr, "%d", nbTuples);
+    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.nbItems.name, nbTuplesStr);
   }
   ARGS.argi -= nbVals + 1;
   size_t i = Q->param.iLen;
@@ -159,17 +135,20 @@ static void QueryParamIntListCL(query * Q, query_param param)
 
   Q->param.i[i] = nbVals;
   for (int j = 0; j < nbVals; ++j) {
+    int valIndex = j % info.item.tupleLen,
+      tupleIndex = j / info.item.tupleLen;
     char valName[32];
-    info.item.getName(j, Q, info.item.getNameFormat, valName);
+    info.item.getName(tupleIndex, Q, info.item.val[valIndex].name, valName);
     ++i;
     NextArg(valName, "%d", &Q->param.i[i]);
-    if (info.item.checker != NULL && !info.item.checker(&Q->param.i[i], j, Q, info.item.data)) {
+    if (info.item.val[valIndex].checker != NULL &&
+        !info.item.val[valIndex].checker(&Q->param.i[i], tupleIndex, Q, info.item.val[valIndex].data)) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, valName, ARGS.cur);
     }
   }
-  if (nbVals % nbTokens != 0) {
+  if (nbVals % info.item.tupleLen != 0) {
     char valName[32];
-    info.item.getName(nbVals, Q, info.item.getNameFormat, valName);
+    info.item.getName(nbVals / info.item.tupleLen, Q, info.item.val[nbVals % info.item.tupleLen].name, valName);
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
   }
   NextArg(".");
@@ -232,6 +211,47 @@ static void QueryParamStringsCL(query * Q, query_param param)
   }
 }
 
+static void QueryParamStringListCL(query * Q, query_param param)
+/*
+  Lit une liste de chaines de caractères sur la ligne de commande
+  (QP_STRING_LIST).
+*/
+{
+  int nbVals = 0;
+  while (strcmp(NextArg("."), ".") != 0) {
+    ++nbVals;
+  }
+  str_list_info info = param.strList;
+  int nbTuples = nbVals / info.item.tupleLen;
+  if (info.nbItems.checker != NULL && !info.nbItems.checker(&nbTuples, -1, Q, info.nbItems.data)) {
+    char nbTuplesStr[32];
+    sprintf(nbTuplesStr, "%d", nbTuples);
+    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.nbItems.name, nbTuplesStr);
+  }
+  ARGS.argi -= nbVals + 1;
+  size_t i = Q->param.sLen;
+  Q->param.sLen += nbVals;
+  REALLOC(Q->param.s, Q->param.sLen);
+  ++Q->param.iLen;
+  REALLOC(Q->param.i, Q->param.iLen);
+
+  Q->param.i[Q->param.iLen - 1] = nbTuples;
+  for (int j = 0; j < nbVals; ++j) {
+    int valIndex = j % info.item.tupleLen,
+      tupleIndex = j / info.item.tupleLen;
+    char valName[32];
+    info.item.getName(tupleIndex, Q, info.item.val[valIndex].name, valName);
+    Q->param.s[i] = StrDup(NextArg(valName));
+    ++i;
+  }
+  if (nbVals % info.item.tupleLen != 0) {
+    char valName[32];
+    info.item.getName(nbVals / info.item.tupleLen, Q, info.item.val[nbVals % info.item.tupleLen].name, valName);
+    FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
+  }
+  NextArg(".");
+}
+
 static void QueryParamVariantCL(query * Q, query_param param)
 /*
   Lit le nom d'une variante sur la ligne de commande et stocke la valeur
@@ -249,9 +269,27 @@ static void QueryParamVariantCL(query * Q, query_param param)
   }
 }
 
+static void QueryParamDirected(query * Q, query_param param)
+/* Rend le graphe orienté et avec boucles par défaut (QP_DIRECTED). */
+{
+  (void)param;
+  Q->directed = true;
+  Q->loop = true;
+}
+
 static void QueryParamLoop(query * Q, query_param param)
-/* Affecte une nouvelle valeur à Q->loop. */
+/* Affecte une nouvelle valeur à Q->loop (QP_LOOP). */
 { Q->loop = param.loop; }
+
+static void QueryParamGenGroup(query * Q, query_param param)
+/*
+  Configure la requête pour qu'elle génère un groupe plutôt qu'un seul
+  graphe (QP_GEN_GROUP).
+*/
+{
+  (void)param;
+  Q->isGroup = true;
+}
 
 static void QueryParamXYDfl(query * Q, query_param param)
 /* Met en place un positionnement des sommets par défaut (QP_XY_DFL). */
@@ -284,7 +322,10 @@ static query * QueryParamsCommandLine(query_config conf)
     [QPARAM_HYPERCUBE] = QueryParamHypercubeCL,
     [QPARAM_FLOATS] = QueryParamFloatsCL,
     [QPARAM_STRINGS] = QueryParamStringsCL,
+    [QPARAM_STRING_LIST] = QueryParamStringListCL,
     [QPARAM_VARIANT] = QueryParamVariantCL,
+    [QPARAM_GEN_GROUP] = QueryParamGenGroup,
+    [QPARAM_DIRECTED] = QueryParamDirected,
     [QPARAM_LOOP] = QueryParamLoop,
     [QPARAM_XY_DFL] = QueryParamXYDfl,
     [QPARAM_XY_MESH] = QueryParamXYMesh,

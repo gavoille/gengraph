@@ -8,12 +8,13 @@ int IntBoundsGenerator(int i, query * Q, void * data);
 bool IntBoundsChecker2(int * val, int i, query * Q, void * data);
 int IntBoundsGenerator2(int i, query * Q, void * data);
 
-void IntListItemNameFrom1(int i, query * Q, char const * format, char buf[]);
-
 bool FloatBoundsChecker(double * val, int i, query * Q, void * data);
 double FloatBoundsGenerator(int i, query * Q, void * data);
 bool ProbaChecker(double * val, int i, query * Q, void * data);
 double ProbaGenerator(int i, query * Q, void * data);
+
+void ListValueNameFrom0(int i, query * Q, char const * format, char buf[]);
+void ListValueNameFrom1(int i, query * Q, char const * format, char buf[]);
 
 
 /*
@@ -37,14 +38,12 @@ typedef struct {
     bool (* checker)(int * val, int i, query * Q, void * data);
     int (* generator)(int i, query * Q, void * data);
     void * data;
-  } nbVals;
-  // pour chaque élément
+  } nbItems;
+  // pour chaque élément, qui peut être un n-uplet
   struct {
     void (* getName)(int i, query * Q, char const * format, char buf[]);
-    char const * getNameFormat; // pour l'argument format de getName
-    bool (* checker)(int * val, int i, query * Q, void * data);
-    int (* generator)(int i, query * Q, void * data);
-    void * data;
+    int tupleLen;
+    int_val_info * val; // name utilisé pour format
   } item;
 } int_list_info;
 
@@ -56,8 +55,25 @@ typedef struct {
 } float_val_info;
 
 typedef struct {
-  char const * name, * genValue; // valeur par défaut lorsque générée
+  char const * name;
+  char const * genValue; // valeur par défaut lorsque générée
 } str_val_info;
+
+typedef struct {
+  // pour la longueur de la liste
+  struct {
+    char const * name;
+    bool (* checker)(int * val, int i, query * Q, void * data);
+    int (* generator)(int i, query * Q, void * data);
+    void * data;
+  } nbItems;
+  // pour chaque élément, qui peut être un n-uplet
+  struct {
+    void (* getName)(int i, query * Q, char const * format, char buf[]);
+    int tupleLen;
+    str_val_info * val; // name utilisé pour format
+  } item;
+} str_list_info;
 
 
 /*
@@ -72,7 +88,10 @@ typedef enum {
   QPARAM_HYPERCUBE,
   QPARAM_FLOATS,
   QPARAM_STRINGS,
+  QPARAM_STRING_LIST,
   QPARAM_VARIANT,
+  QPARAM_GEN_GROUP,
+  QPARAM_DIRECTED,
   QPARAM_LOOP,
   QPARAM_XY_DFL,
   QPARAM_XY_MESH,
@@ -101,11 +120,12 @@ typedef struct {
       int nbStrVals;
       str_val_info * strVals;
     };
+    str_list_info strList;
     struct {
       int nb;
       char const * * names;
     } variant;
-    int loop;
+    bool loop;
     struct {
       int type;
       int paramIndex; // Q->param.i[paramIndex] sera affecté à Q->xy->mesh
@@ -133,7 +153,7 @@ typedef struct {
 #define QP_CONST_INTS(...) \
   (query_param){ \
     QPARAM_CONST_INTS, \
-    .nbCstIntVals = sizeof((int[]){ __VA_ARGS__ }) / sizeof(int), \
+    .nbCstIntVals = lit_array_len(int, { __VA_ARGS__ }), \
     .cstIntVals = (int[]){ __VA_ARGS__ }, \
   }
 
@@ -141,18 +161,24 @@ typedef struct {
 #define QP_INTS(...) \
   (query_param){ \
     QPARAM_INTS, \
-    .nbIntVals = sizeof((int_val_info[]){ __VA_ARGS__ }) / sizeof(int_val_info), \
+    .nbIntVals = lit_array_len(int_val_info, { __VA_ARGS__ }), \
     .intVals = (int_val_info[]){ __VA_ARGS__ }, \
   }
 
 // Une liste d'entiers terminée par "."
-#define QP_INT_LIST(nbValsInfo, nameFormat, ...) \
+#define QP_INT_LIST_INDEXED(nbItemsInfo, firstIndex, ...) \
   (query_param){ QPARAM_INT_LIST, \
     .intList = { \
-      .nbVals = { va_args(nbValsInfo) }, \
-      .item = { IntListItemNameFrom1, nameFormat, __VA_ARGS__ }, \
+      .nbItems = { va_args(nbItemsInfo) }, \
+      .item = { \
+        ListValueNameFrom ## firstIndex, \
+        lit_array_len(int_val_info, { __VA_ARGS__ }), \
+        (int_val_info[]){ __VA_ARGS__ }, \
+      }, \
     }, \
   }
+#define QP_INT_LIST(nbItemsInfo, ...) QP_INT_LIST_INDEXED(nbItemsInfo, 1, __VA_ARGS__)
+#define QP_INT_LIST0(nbItemsInfo, ...) QP_INT_LIST_INDEXED(nbItemsInfo, 0, __VA_ARGS__)
 
 // Un entier transformé en autant de 2, pour hypercube
 #define QP_HYPERCUBE(valName, minVal, maxVal, genMinVal, genMaxVal) \
@@ -166,16 +192,25 @@ typedef struct {
 #define QP_FLOATS(...) \
   (query_param){ \
     QPARAM_FLOATS, \
-    .nbFloatVals = sizeof((float_val_info[]){ __VA_ARGS__ }) / sizeof(float_val_info), \
+    .nbFloatVals = lit_array_len(float_val_info, { __VA_ARGS__ }), \
     .floatVals = (float_val_info[]){ __VA_ARGS__ }, \
   }
 
-// Une liste de chaines de caractères de longueur fixe
+// Une liste de chaînes de caractères de longueur fixe
 #define QP_STRINGS(...) \
   (query_param){ \
     QPARAM_STRINGS, \
-    .nbStrVals = sizeof((str_val_info[]){ __VA_ARGS__ }) / sizeof(str_val_info), \
+    .nbStrVals = lit_array_len(str_val_info, { __VA_ARGS__ }), \
     .strVals = (str_val_info[]){ __VA_ARGS__ }, \
+  }
+
+// Une liste de chaînes de caractères terminée par "."
+#define QP_STRING_LIST(nbItemsInfo, ...) \
+  (query_param){ QPARAM_STRING_LIST, \
+    .strList = { \
+      .nbItems = { va_args(nbItemsInfo) }, \
+      .item = { ListValueNameFrom1, lit_array_len(str_val_info, { __VA_ARGS__ }), (str_val_info[]){ __VA_ARGS__ } }, \
+    }, \
   }
 
 // Un nom de variante déterminant la valeur de Q->variant
@@ -183,10 +218,16 @@ typedef struct {
   (query_param){ \
     QPARAM_VARIANT, \
     .variant = { \
-      .nb = sizeof((char const *[]){ __VA_ARGS__ }) / sizeof(char const *), \
+      .nb = lit_array_len(char const *, { __VA_ARGS__ }), \
       .names = (char const *[]){ __VA_ARGS__ }, \
     }, \
   }
+
+// Pour générer un groupe plutôt qu'un seul graphe
+#define QP_GEN_GROUP() (query_param){ QPARAM_GEN_GROUP }
+
+// Pour rendre le graphe orienté par défaut
+#define QP_DIRECTED() (query_param){ QPARAM_DIRECTED }
 
 // Une nouvelle valeur pour Q->loop
 #define QP_LOOP(val) (query_param){ QPARAM_LOOP, .loop = val }
@@ -234,8 +275,8 @@ typedef struct {
 
 #define QUERY_CONFIG(names, methods, ...) \
   (query_config){ \
-    sizeof((char const *[]){ va_args(names) }) / sizeof(char const *), \
-    sizeof((query_param[]){ __VA_ARGS__ }) / sizeof(query_param), \
+    lit_array_len(char const *, { va_args(names) }), \
+    lit_array_len(query_param, { __VA_ARGS__ }), \
     (char const *[]){ va_args(names) }, \
     methods, \
     (query_param[]){ __VA_ARGS__ }, \
