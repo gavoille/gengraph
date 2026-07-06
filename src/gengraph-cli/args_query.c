@@ -4,94 +4,120 @@
 #include <gengraph/xy.h>
 
 
-/* Vérificateurs et générateurs pour les structures *_info */
+/*
+  Vérificateurs et générateurs pour les structures *_info.
 
-bool IntBoundsChecker(int * val, int i, query * Q, void * data)
+  - *val est la valeur à contrôler et adapter.
+  - valIndex est la position éventuelle de la valeur dans un n-uplet, ou
+    -1.
+  - Q est la requête pour laquelle la valeur a été lue.
+  - data sont des données de paramétrage.
+*/
+
+bool IntBoundsChecker(int * val, int valIndex, query * Q, void * data)
 {
-  (void)i; (void)Q;
+  (void)valIndex; (void)Q;
   int * bounds = data;
   return bounds[0] <= *val && *val <= bounds[1];
 }
 
-int IntBoundsGenerator(int i, query * Q, void * data)
+int IntBoundsGenerator(int valIndex, query * Q, void * data)
 {
-  (void)i; (void)Q;
+  (void)valIndex; (void)Q;
   int * bounds = data;
   return randomu(bounds[3] - bounds[2] + 1) + bounds[2];
 }
 
-bool IntBounds2Checker(int * val, int i, query * Q, void * data)
+bool IntBounds2Checker(int * val, int valIndex, query * Q, void * data)
 {
-  (void)i; (void)Q;
+  (void)valIndex; (void)Q;
   struct { int minVal, paramIndex, shift; } * info = data;
   return info->minVal <= *val && *val <= Q->param.i[info->paramIndex] + info->shift;
 }
 
-int IntBounds2Generator(int i, query * Q, void * data)
+int IntBounds2Generator(int valIndex, query * Q, void * data)
 {
-  (void)i; (void)Q;
+  (void)valIndex; (void)Q;
   struct { int minVal, paramIndex, shift; } * info = data;
   return randomu(Q->param.i[info->paramIndex] + info->shift - info->minVal + 1) + info->minVal;
 }
 
-bool VertexNumChecker(int * val, int i, query * Q, void * data)
+bool VertexNumChecker(int * val, int valIndex, query * Q, void * data)
 {
-  (void)i; (void)Q;
+  (void)valIndex; (void)Q;
   int * queryIndex = data;
   query * subQ = Q->param.Q[*queryIndex];
   return 0 <= *val && (!subQ->initialized || *val < subQ->n);
 }
 
-int VertexNumGenerator(int i, query * Q, void * data)
+int VertexNumGenerator(int valIndex, query * Q, void * data)
 {
-  (void)i; (void)Q;
+  (void)valIndex; (void)Q;
   int * queryIndex = data;
   query * subQ = Q->param.Q[*queryIndex];
   return randomu(subQ->initialized ? subQ->n : 16);
 }
 
-
-bool FloatBoundsChecker(double * val, int i, query * Q, void * data)
+bool VertexNumGroupChecker(int * val, int valIndex, query * Q, void * data)
 {
-  (void)i; (void)Q;
+  (void)Q; (void)data;
+  query * subQ = Q->param.Q[valIndex];
+  return 0 <= *val && (!subQ->initialized || *val < subQ->n);
+}
+
+int VertexNumGroupGenerator(int valIndex, query * Q, void * data)
+{
+  (void)Q; (void)data;
+  query * subQ = Q->param.Q[valIndex];
+  return randomu(subQ->initialized ? subQ->n : 16);
+}
+
+
+bool FloatBoundsChecker(double * val, int valIndex, query * Q, void * data)
+{
+  (void)valIndex; (void)Q;
   double * bounds = data;
   return bounds[0] <= *val && *val <= bounds[1];
 }
 
-double FloatBoundsGenerator(int i, query * Q, void * data)
+double FloatBoundsGenerator(int valIndex, query * Q, void * data)
 {
-  (void)i; (void)Q;
+  (void)valIndex; (void)Q;
   double * bounds = data;
   return (double)RAND64() / UINT64_MAX * (bounds[3] - bounds[2]) + bounds[2];
 }
 
-bool ProbaChecker(double * val, int i, query * Q, void * data)
+bool ProbaChecker(double * val, int valIndex, query * Q, void * data)
 {
-  (void)i; (void)Q; (void)data;
+  (void)valIndex; (void)Q; (void)data;
   return 0. <= *val && *val <= 1.;
 }
 
-double ProbaGenerator(int i, query * Q, void * data)
+double ProbaGenerator(int valIndex, query * Q, void * data)
 {
-  (void)i; (void)Q; (void)data;
+  (void)valIndex; (void)Q; (void)data;
   return (double)RAND64() / UINT64_MAX;
 }
 
 
-void ListValueNameFrom0(int i, query * Q, char const * format, char buf[])
+void ListValueNameFrom1(int tupleIndex, int valIndex, query * Q, char const * format, char buf[])
 {
   (void)Q;
-  sprintf(buf, format, i);
+  sprintf(buf, format, tupleIndex + 1, valIndex + 1);
 }
 
-void ListValueNameFrom1(int i, query * Q, char const * format, char buf[])
+void ListValueNameFrom0(int tupleIndex, int valIndex, query * Q, char const * format, char buf[])
 {
   (void)Q;
-  sprintf(buf, format, i + 1);
+  sprintf(buf, format, tupleIndex, valIndex);
 }
 
 
 static void InitQueryXY(query * Q)
+/*
+  Initialise Q->xy, en prenant la valeur par défaut si disponible.
+  Fonction à appeler au besoin, pour les paramètres géométriques.
+*/
 {
   if (Q->xy != NULL) {
   } else if (default_xy != NULL) {
@@ -101,6 +127,46 @@ static void InitQueryXY(query * Q)
   }
 }
 
+
+static void ReadIntVal(query * Q, int_val_info info, int * val)
+/* Lit sur la ligne de commande un entier placé dans *val. */
+{
+  NextArg(info.name, "%d", val);
+  if (info.checker != NULL && !info.checker(val, -1, Q, info.data)) {
+    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
+  }
+}
+
+static int GetListNbVals(query * Q, int_val_info info, int tupleLen)
+/*
+  Fournit le nombre de valeurs de la liste terminée par "." sur la ligne
+  de commande, en vérifiant la validité de ce nombre.
+*/
+{
+  int nbVals = 0;
+  while (strcmp(NextArg("."), ".") != 0) {
+    ++nbVals;
+  }
+  int nbTuples = nbVals / tupleLen;
+  if (info.checker != NULL && !info.checker(&nbTuples, -1, Q, info.data)) {
+    char nbTuplesStr[32];
+    sprintf(nbTuplesStr, "%d", nbTuples);
+    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, nbTuplesStr);
+  }
+  ARGS.argi -= nbVals + 1;
+  return nbVals;
+}
+
+static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
+/* Place les requêtes de Qarray à la fin de Q->param.Q. */
+{
+  REALLOC(Q->param.Q, Q->param.QLen + n);
+  memcpy(Q->param.Q + Q->param.QLen, Qarray, n * sizeof(*Qarray));
+  Q->param.QLen += n;
+}
+
+
+static query * QueryParamsCommandLine(query_config conf);
 
 static void QueryParamConstInts(query * Q, query_param param)
 /* Ajoute des constantes à Q->param.i (QP_CONST_INTS). */
@@ -121,14 +187,28 @@ static void QueryParamIntsCL(query * Q, query_param param)
   Q->param.iLen += param.nbIntVals;
   REALLOC(Q->param.i, Q->param.iLen);
   for (int j = 0; j < param.nbIntVals; ++j) {
-    int_val_info info = param.intVals[j];
-    NextArg(info.name, "%d", &Q->param.i[i]);
-    if (info.checker != NULL && !info.checker(&Q->param.i[i], -1, Q, info.data)) {
-      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
-    }
+    ReadIntVal(Q, param.intVals[j], &Q->param.i[i]);
     ++i;
   }
 }
+
+static void QueryParamIntAddCL(query * Q, query_param param)
+/*
+  Lit un entier sur la ligne de commande et l'ajoute à un entier de
+  Q->param.i (QP_INT_ADD).
+*/
+{
+  int val;
+  ReadIntVal(Q, param.intAdd.val, &val);
+  Q->param.i[param.intAdd.index] += val;
+}
+
+static void QueryParamIntAddToSubQ(query * Q, query_param param)
+/*
+  Ajoute un entier de Q->param.i à un entier d'une sous-requête
+  (QP_INT_ADD_TO_SUBQ).
+*/
+{ Q->param.Q[param.intAddSubQ.subQIndex]->param.i[param.intAddSubQ.indexInSubQ] += Q->param.i[param.intAddSubQ.indexInQ]; }
 
 static void QueryParamIntListCL(query * Q, query_param param)
 /*
@@ -136,38 +216,32 @@ static void QueryParamIntListCL(query * Q, query_param param)
   entiers dans Q->param.i précédés de leur nombre (QP_INT_LIST).
 */
 {
-  int nbVals = 0;
-  while (strcmp(NextArg("."), ".") != 0) {
-    ++nbVals;
-  }
   int_list_info info = param.intList;
-  int nbTuples = nbVals / info.item.tupleLen;
-  if (info.nbItems.checker != NULL && !info.nbItems.checker(&nbTuples, -1, Q, info.nbItems.data)) {
-    char nbTuplesStr[32];
-    sprintf(nbTuplesStr, "%d", nbTuples);
-    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.nbItems.name, nbTuplesStr);
-  }
-  ARGS.argi -= nbVals + 1;
+  bool tuplesParamLen = info.item.tupleLenFromParamI >= 0;
+  int tupleLen = tuplesParamLen ? Q->param.i[info.item.tupleLenFromParamI] : info.item.tupleLen;
+  int nbVals = GetListNbVals(Q, info.nbItems, tupleLen);
   size_t i = Q->param.iLen;
   Q->param.iLen += nbVals + 1;
   REALLOC(Q->param.i, Q->param.iLen);
 
   Q->param.i[i] = nbVals;
   for (int j = 0; j < nbVals; ++j) {
-    int valIndex = j % info.item.tupleLen,
-      tupleIndex = j / info.item.tupleLen;
+    int valIndex = j % tupleLen,
+      tupleIndex = j / tupleLen,
+      valIndex2 = tuplesParamLen ? 0 : valIndex;
     char valName[32];
-    info.item.getName(tupleIndex, Q, info.item.val[valIndex].name, valName);
+    info.item.getName(tupleIndex, valIndex, Q, info.item.vals[valIndex2].name, valName);
     ++i;
     NextArg(valName, "%d", &Q->param.i[i]);
-    if (info.item.val[valIndex].checker != NULL &&
-        !info.item.val[valIndex].checker(&Q->param.i[i], tupleIndex, Q, info.item.val[valIndex].data)) {
+    if (info.item.vals[valIndex2].checker != NULL &&
+        !info.item.vals[valIndex2].checker(&Q->param.i[i], valIndex, Q, info.item.vals[valIndex2].data)) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, valName, ARGS.cur);
     }
   }
-  if (nbVals % info.item.tupleLen != 0) {
+  int nextValIndex = nbVals % tupleLen;
+  if (nextValIndex != 0) {
     char valName[32];
-    info.item.getName(nbVals / info.item.tupleLen, Q, info.item.val[nbVals % info.item.tupleLen].name, valName);
+    info.item.getName(nbVals / tupleLen, nextValIndex, Q, info.item.vals[nextValIndex].name, valName);
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
   }
   NextArg(".");
@@ -237,18 +311,8 @@ static void QueryParamStringListCL(query * Q, query_param param)
   Q->param.i (QP_STRING_LIST).
 */
 {
-  int nbVals = 0;
-  while (strcmp(NextArg("."), ".") != 0) {
-    ++nbVals;
-  }
   str_list_info info = param.strList;
-  int nbTuples = nbVals / info.item.tupleLen;
-  if (info.nbItems.checker != NULL && !info.nbItems.checker(&nbTuples, -1, Q, info.nbItems.data)) {
-    char nbTuplesStr[32];
-    sprintf(nbTuplesStr, "%d", nbTuples);
-    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.nbItems.name, nbTuplesStr);
-  }
-  ARGS.argi -= nbVals + 1;
+  int nbVals = GetListNbVals(Q, info.nbItems, info.item.tupleLen);
   size_t i = Q->param.sLen;
   Q->param.sLen += nbVals;
   REALLOC(Q->param.s, Q->param.sLen);
@@ -260,41 +324,31 @@ static void QueryParamStringListCL(query * Q, query_param param)
     int valIndex = j % info.item.tupleLen,
       tupleIndex = j / info.item.tupleLen;
     char valName[32];
-    info.item.getName(tupleIndex, Q, info.item.val[valIndex].name, valName);
+    info.item.getName(tupleIndex, valIndex, Q, info.item.vals[valIndex].name, valName);
     Q->param.s[i] = StrDup(NextArg(valName));
     ++i;
   }
-  if (nbVals % info.item.tupleLen != 0) {
+  int nextValIndex = nbVals % info.item.tupleLen;
+  if (nextValIndex != 0) {
     char valName[32];
-    info.item.getName(nbVals / info.item.tupleLen, Q, info.item.val[nbVals % info.item.tupleLen].name, valName);
+    info.item.getName(nbVals / info.item.tupleLen, nextValIndex, Q, info.item.vals[nextValIndex].name, valName);
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
   }
   NextArg(".");
 }
 
-static void QueryParamVariantCL(query * Q, query_param param)
+static void QueryParamIntSelCL(query * Q, query_param param)
+/* Lit un sélecteur d'entiers (QP_INTSEL). */
+{ Q->param.sel = new_intsel(NextArg(param.valName)); }
+
+static void QueryParamQueryConfigCL(query * Q, query_param param)
 /*
-  Lit le nom d'une variante sur la ligne de commande et stocke la valeur
-  correspondante dans Q->variant (QP_VARIANT).
+  Ajoute une requête particulière, en configurant ses paramètres avec la
+  ligne de commande (QP_QUERY_CONFIG).
 */
 {
-  if (ARGS.argi + 1 >= ARGS.argc) {
-    return;
-  }
-  int index = index_in_str_array(NextArg("variant"), param.variant.names, param.variant.nb);
-  if (index >= 0) {
-    Q->variant = index;
-  } else {
-    --ARGS.argi;
-  }
-}
-
-static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
-/* Place les requêtes de Qarray à la fin de Q->param.Q. */
-{
-  REALLOC(Q->param.Q, Q->param.QLen + n);
-  memcpy(Q->param.Q + Q->param.QLen, Qarray, n * sizeof(*Qarray));
-  Q->param.QLen += n;
+  query * subQ = QueryParamsCommandLine(param.queryConfig);
+  PutQueriesInQuery(Q, 1, &subQ);
 }
 
 static void QueryParamQueries(query * Q, query_param param)
@@ -315,18 +369,63 @@ static void QueryParamQueryGroup(query * Q, query_param param)
   pile (QP_QUERY_GROUP).
 */
 {
+  int nbTaken;
   if (HasClosedGroupAtEnd()) {
     --QSTACK.grpCur;
     group_info info = GetCurrentGroupInfo();
     PutQueriesInQuery(Q, info.nbQ, QSTACK.stack + info.firstQ);
     --QSTACK.grpCur;
     QSTACK.cur -= info.nbQ;
+    nbTaken = info.nbQ;
   } else {
-    int nbAvail = QSTACK.grpCur < 0 ? QSTACK.cur + 1 : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1,
-      nbTaken = min(nbAvail, param.nbQueries);
+    int nbAvail = QSTACK.grpCur < 0 ? QSTACK.cur + 1 : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1;
+    nbTaken = min(nbAvail, param.nbQueries);
     QSTACK.cur -= nbTaken;
     PutQueriesInQuery(Q, nbTaken, QSTACK.stack + QSTACK.cur + 1);
   }
+  ++Q->param.iLen;
+  REALLOC(Q->param.i, Q->param.iLen);
+  Q->param.i[Q->param.iLen - 1] = nbTaken;
+}
+
+static void QueryParamVariantCL(query * Q, query_param param)
+/*
+  Lit le nom d'une variante sur la ligne de commande et stocke la valeur
+  correspondante dans Q->variant (QP_VARIANT).
+*/
+{
+  if (ARGS.argi + 1 >= ARGS.argc) {
+    return;
+  }
+  int index = index_in_str_array(NextArg("variant"), param.variant.names, param.variant.nb);
+  if (index >= 0) {
+    Q->variant = index;
+  } else {
+    --ARGS.argi;
+  }
+}
+
+static void QueryParamRelIntVariantCL(query * Q, query_param param)
+/*
+  Lit un entier, le stocke et passe la variante à 1 s'il est signé, à 0
+  sinon (QP_RELINT_VARIANT).
+*/
+{
+  ++Q->param.iLen;
+  REALLOC(Q->param.i, Q->param.iLen);
+  int * val = &Q->param.i[Q->param.iLen - 1];
+  ReadIntVal(Q, param.intVal, val);
+  Q->variant = ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || *val < 0 ? 1 : 0;
+}
+
+static void QueryParamGenGroup(query * Q, query_param param)
+/*
+  Configure la requête pour qu'elle génère un groupe plutôt qu'un seul
+  graphe (QP_GEN_GROUP).
+*/
+{
+  (void)param;
+  Q->isGroup = true;
 }
 
 static void QueryParamDirected(query * Q, query_param param)
@@ -340,16 +439,6 @@ static void QueryParamDirected(query * Q, query_param param)
 static void QueryParamLoop(query * Q, query_param param)
 /* Affecte une nouvelle valeur à Q->loop (QP_LOOP). */
 { Q->loop = param.loop; }
-
-static void QueryParamGenGroup(query * Q, query_param param)
-/*
-  Configure la requête pour qu'elle génère un groupe plutôt qu'un seul
-  graphe (QP_GEN_GROUP).
-*/
-{
-  (void)param;
-  Q->isGroup = true;
-}
 
 static void QueryParamXYDfl(query * Q, query_param param)
 /* Met en place un positionnement des sommets par défaut (QP_XY_DFL). */
@@ -378,14 +467,19 @@ static query * QueryParamsCommandLine(query_config conf)
   static void (* applyParam[])(query * Q, query_param param) = {
     [QPARAM_CONST_INTS] = QueryParamConstInts,
     [QPARAM_INTS] = QueryParamIntsCL,
+    [QPARAM_INT_ADD] = QueryParamIntAddCL,
+    [QPARAM_INT_ADD_TO_SUBQ] = QueryParamIntAddToSubQ,
     [QPARAM_INT_LIST] = QueryParamIntListCL,
     [QPARAM_HYPERCUBE] = QueryParamHypercubeCL,
     [QPARAM_FLOATS] = QueryParamFloatsCL,
     [QPARAM_STRINGS] = QueryParamStringsCL,
     [QPARAM_STRING_LIST] = QueryParamStringListCL,
+    [QPARAM_INTSEL] = QueryParamIntSelCL,
+    [QPARAM_QUERY_CONFIG] = QueryParamQueryConfigCL,
     [QPARAM_QUERIES] = QueryParamQueries,
     [QPARAM_QUERY_GROUP] = QueryParamQueryGroup,
     [QPARAM_VARIANT] = QueryParamVariantCL,
+    [QPARAM_RELINT_VARIANT] = QueryParamRelIntVariantCL,
     [QPARAM_GEN_GROUP] = QueryParamGenGroup,
     [QPARAM_DIRECTED] = QueryParamDirected,
     [QPARAM_LOOP] = QueryParamLoop,

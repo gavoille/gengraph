@@ -67,39 +67,37 @@ alk2Done: ;
 }
 
 
-static bool RigProbaChecker(double * val, int i, query * Q, void * data)
+static bool RigProbaChecker(double * val, int valIndex, query * Q, void * data)
 {
-  (void)i; (void)data;
   if (*val < 0.) {
     *val = log((double)Q->param.i[0]) / Q->param.i[1];
     if (Q->param.i[1] > Q->param.i[0]) {
       *val = sqrt(*val / Q->param.i[0]);
     }
   }
-  return ProbaChecker(val, i, Q, data);
+  return ProbaChecker(val, valIndex, Q, data);
 }
 
 
-static bool GPetersenChecker(int * val, int i, query * Q, void * data)
+static bool GPetersenChecker(int * val, int valIndex, query * Q, void * data)
 {
-  (void)i; (void)data;
+  (void)valIndex; (void)data;
   return 0 <= *val && *val < Q->param.i[0] / 2;
 }
 
-static int GPetersenGenerator(int i, query * Q, void * data)
+static int GPetersenGenerator(int valIndex, query * Q, void * data)
 {
-  (void)i; (void)data;
+  (void)valIndex; (void)data;
   return randomu(Q->param.i[0] / 2);
 }
 
 
-static bool SquashedProbaChecker(double * val, int i, query * Q, void * data)
+static bool SquashedProbaChecker(double * val, int valIndex, query * Q, void * data)
 {
-  (void)i; (void)data;
   if (*val < 0.) {
     *val = 1. / 3.;
   }
-  return ProbaChecker(val, i, Q, data);
+  return ProbaChecker(val, valIndex, Q, data);
 }
 
 

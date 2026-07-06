@@ -48,7 +48,18 @@ static query_config const opConfs[] = {
       { "v", QC_VERTEX_NUM(1) },
     ),
   ),
-  // subdiv
+  QUERY_CONFIG(
+    ("subdiv"),
+    op_subst_e,
+    QP_QUERIES(1),
+    QP_CONST_INTS(0, 1),
+    QP_INT_ADD(1, "z", QC_INT_BOUNDS(0, INT_MAX - 2, 0, 3)),
+    QP_QUERY_CONFIG(
+      grid,
+      QP_CONST_INTS(1, 1),
+    ),
+    QP_INT_ADD_TO_SUBQ(1, 1, 1),
+  ),
   QUERY_CONFIG(
     ("subdiv-random"),
     op_subdiv,
@@ -57,6 +68,141 @@ static query_config const opConfs[] = {
       { "k", QC_INT_BOUNDS_GEN(-1, 3) },
       { "z", QC_INT_BOUNDS_GEN(0, 3) },
     ),
+  ),
+
+  // Sommets
+  QUERY_CONFIG(
+    ("loop"),
+    op_loop,
+    QP_QUERIES(1),
+    QP_RELINT_VARIANT("k|+d|-d", QC_INT_BOUNDS_GEN(-3, 3)),
+    QP_LOOP(true),
+  ),
+  QUERY_CONFIG(
+    ("sort"),
+    op_sort,
+    QP_QUERIES(1),
+  ),
+  QUERY_CONFIG(
+    ("del-v"),
+    op_del_v,
+    QP_QUERIES(1),
+    QP_FLOATS({ "p", QC_FLOAT_BOUNDS(-DBL_MAX, 1., -15., 1.) }),
+  ),
+  QUERY_CONFIG(
+    ("filter-v"),
+    op_filter_v,
+    QP_QUERIES(1),
+    QP_INTSEL("sélecteur"),
+  ),
+  QUERY_CONFIG(
+    ("filter-deg"),
+    op_filter_deg,
+    QP_QUERIES(1),
+    QP_INTSEL("sélecteur"),
+  ),
+  QUERY_CONFIG(
+    ("permute"),
+    op_apply_giso,
+    QP_QUERIES(1),
+    QP_QUERY_CONFIG(
+      random_permutation,
+      QP_CONST_INTS(-1), // hack pour demander à prendre le nombre de sommets
+    ),
+  ),
+  QUERY_CONFIG(
+    ("star"),
+    op_star,
+    QP_QUERIES(1),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-3, 3) }),
+  ),
+  QUERY_CONFIG(
+    ("apex"),
+    op_apex,
+    QP_QUERIES(1),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-3, 3) }),
+  ),
+  QUERY_CONFIG(
+    ("blow-up"),
+    op_blowup,
+    QP_QUERIES(1),
+    QP_INTS({ "r", QC_INT_BOUNDS(0, INT_MAX, 0, 3) }),
+  ),
+  QUERY_CONFIG(
+    ("subst-v"),
+    op_subst_v,
+    QP_QUERIES(2),
+    QP_INTS({ "v", QC_VERTEX_NUM(1) }),
+  ),
+  QUERY_CONFIG(
+    ("cartesian-prod"),
+    op_cartesian_prod,
+    QP_QUERIES(2),
+  ),
+  QUERY_CONFIG(
+    ("tensor-prod"),
+    op_tensor_prod,
+    QP_QUERIES(2),
+  ),
+
+  // Connexité
+  QUERY_CONFIG(
+    ("maincc"),
+    op_maincc,
+    QP_QUERIES(1),
+  ),
+  QUERY_CONFIG(
+    ("accessible"),
+    op_accessible,
+    QP_QUERIES(1),
+    QP_INT_LIST(
+      ("n", QC_INT_BOUNDS_GEN(0, 3)),
+      { "u_%d", QC_VERTEX_NUM(0) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("cc++"),
+    group_op_cc,
+    QP_QUERIES(1),
+    QP_GEN_GROUP(),
+  ),
+
+  // Ensemblistes
+  QUERY_CONFIG(
+    ("union"),
+    op_union,
+    QP_QUERY_GROUP(),
+  ),
+  QUERY_CONFIG(
+    ("union-d"),
+    op_union_s,
+    QP_QUERY_GROUP(),
+    QP_CONST_INTS(0),
+  ),
+  QUERY_CONFIG(
+    ("union-s"),
+    op_union_s,
+    QP_QUERY_GROUP(),
+    QP_TUPLES_PARAM_LEN(
+      ("n", QC_INT_BOUNDS_GEN(0, 3)),
+      0,
+      { "v_%d,%d", QC_VERTEX_NUM_GROUP() },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("union-de"),
+    op_union_de,
+    QP_QUERY_GROUP(),
+  ),
+  QUERY_CONFIG(
+    ("diff"),
+    op_diff,
+    QP_QUERY_GROUP(),
+  ),
+  QUERY_CONFIG(
+    ("inter"),
+    op_inter,
+    QP_QUERY_GROUP(),
   ),
 };
 

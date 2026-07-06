@@ -3,20 +3,22 @@
 #include <gengraph/query.h>
 
 
-bool IntBoundsChecker(int * val, int i, query * Q, void * data);
-int IntBoundsGenerator(int i, query * Q, void * data);
-bool IntBounds2Checker(int * val, int i, query * Q, void * data);
-int IntBounds2Generator(int i, query * Q, void * data);
-bool VertexNumChecker(int * val, int i, query * Q, void * data);
-int VertexNumGenerator(int i, query * Q, void * data);
+bool IntBoundsChecker(int * val, int valIndex, query * Q, void * data);
+int IntBoundsGenerator(int valIndex, query * Q, void * data);
+bool IntBounds2Checker(int * val, int valIndex, query * Q, void * data);
+int IntBounds2Generator(int valIndex, query * Q, void * data);
+bool VertexNumChecker(int * val, int valIndex, query * Q, void * data);
+int VertexNumGenerator(int valIndex, query * Q, void * data);
+bool VertexNumGroupChecker(int * val, int valIndex, query * Q, void * data);
+int VertexNumGroupGenerator(int valIndex, query * Q, void * data);
 
-bool FloatBoundsChecker(double * val, int i, query * Q, void * data);
-double FloatBoundsGenerator(int i, query * Q, void * data);
-bool ProbaChecker(double * val, int i, query * Q, void * data);
-double ProbaGenerator(int i, query * Q, void * data);
+bool FloatBoundsChecker(double * val, int valIndex, query * Q, void * data);
+double FloatBoundsGenerator(int valIndex, query * Q, void * data);
+bool ProbaChecker(double * val, int valIndex, query * Q, void * data);
+double ProbaGenerator(int valIndex, query * Q, void * data);
 
-void ListValueNameFrom0(int i, query * Q, char const * format, char buf[]);
-void ListValueNameFrom1(int i, query * Q, char const * format, char buf[]);
+void ListValueNameFrom1(int tupleIndex, int valIndex, query * Q, char const * format, char buf[]);
+void ListValueNameFrom0(int tupleIndex, int valIndex, query * Q, char const * format, char buf[]);
 
 
 /*
@@ -28,31 +30,27 @@ void ListValueNameFrom1(int i, query * Q, char const * format, char buf[]);
 
 typedef struct {
   char const * name;
-  bool (* checker)(int * val, int i, query * Q, void * data);
-  int (* generator)(int i, query * Q, void * data);
+  bool (* checker)(int * val, int valIndex, query * Q, void * data);
+  int (* generator)(int valIndex, query * Q, void * data);
   void * data;
 } int_val_info;
 
 typedef struct {
   // pour la longueur de la liste
-  struct {
-    char const * name;
-    bool (* checker)(int * val, int i, query * Q, void * data);
-    int (* generator)(int i, query * Q, void * data);
-    void * data;
-  } nbItems;
+  int_val_info nbItems;
   // pour chaque élément, qui peut être un n-uplet
   struct {
-    void (* getName)(int i, query * Q, char const * format, char buf[]);
+    void (* getName)(int tupleIndex, int valIndex, query * Q, char const * format, char buf[]);
     int tupleLen;
-    int_val_info * val; // name utilisé pour format
+    int tupleLenFromParamI; // >=0 si la longueur du n-uplet est à prendre dans Q->param.i
+    int_val_info * vals; // name utilisé pour format
   } item;
 } int_list_info;
 
 typedef struct {
   char const * name;
-  bool (* checker)(double * val, int i, query * Q, void * data);
-  double (* generator)(int i, query * Q, void * data);
+  bool (* checker)(double * val, int valIndex, query * Q, void * data);
+  double (* generator)(int valIndex, query * Q, void * data);
   void * data;
 } float_val_info;
 
@@ -63,19 +61,25 @@ typedef struct {
 
 typedef struct {
   // pour la longueur de la liste
-  struct {
-    char const * name;
-    bool (* checker)(int * val, int i, query * Q, void * data);
-    int (* generator)(int i, query * Q, void * data);
-    void * data;
-  } nbItems;
+  int_val_info nbItems;
   // pour chaque élément, qui peut être un n-uplet
   struct {
-    void (* getName)(int i, query * Q, char const * format, char buf[]);
+    void (* getName)(int tupleIndex, int valIndex, query * Q, char const * format, char buf[]);
     int tupleLen;
-    str_val_info * val; // name utilisé pour format
+    str_val_info * vals; // name utilisé pour format
   } item;
 } str_list_info;
+
+
+typedef struct query_param query_param;
+
+// Configuration de requête
+typedef struct {
+  int nbNames, nbParams;
+  char const * * names; // noms du graphe sur la ligne de commande
+  query_methods * methods; // la fonction des méthodes du graphe
+  query_param * params; // les paramètres de la requête
+} query_config;
 
 
 /*
@@ -86,14 +90,19 @@ typedef enum {
   QPARAM_NOTHING,
   QPARAM_CONST_INTS,
   QPARAM_INTS,
+  QPARAM_INT_ADD,
+  QPARAM_INT_ADD_TO_SUBQ,
   QPARAM_INT_LIST,
   QPARAM_HYPERCUBE,
   QPARAM_FLOATS,
   QPARAM_STRINGS,
   QPARAM_STRING_LIST,
+  QPARAM_INTSEL,
+  QPARAM_QUERY_CONFIG,
   QPARAM_QUERIES,
   QPARAM_QUERY_GROUP,
   QPARAM_VARIANT,
+  QPARAM_RELINT_VARIANT,
   QPARAM_GEN_GROUP,
   QPARAM_DIRECTED,
   QPARAM_LOOP,
@@ -104,33 +113,58 @@ typedef enum {
 /*
   Données sur un paramètre de requête, dans une configuration de requête
 */
-typedef struct {
+typedef struct query_param {
   query_param_type type;
   union {
+    // QP_CONST_INTS
     struct {
       int nbCstIntVals;
       int const * cstIntVals;
     };
+    // QP_INTS, QP_HYPERCUBE
     struct {
       int nbIntVals;
       int_val_info * intVals;
     };
+    // QP_INT_ADD
+    struct {
+      int index;
+      int_val_info val;
+    } intAdd;
+    // QP_INT_ADD_TO_SUBQ
+    struct {
+      int subQIndex, indexInSubQ, indexInQ;
+    } intAddSubQ;
+    // QP_INT_LIST
     int_list_info intList;
+    // QP_FLOATS
     struct {
       int nbFloatVals;
       float_val_info * floatVals;
     };
+    // QP_STRINGS
     struct {
       int nbStrVals;
       str_val_info * strVals;
     };
+    // QP_STRING_LIST
     str_list_info strList;
+    // QP_INTSEL
+    char const * valName;
+    // QP_QUERY_CONFIG
+    query_config queryConfig;
+    // QP_QUERIES
     int nbQueries;
+    // QP_VARIANT
     struct {
       int nb;
       char const * * names;
     } variant;
+    // QP_RELINT_VARIANT
+    int_val_info intVal;
+    // QP_LOOP
     bool loop;
+    // QP_XY_MESH
     struct {
       int type;
       int paramIndex; // Q->param.i[paramIndex] sera affecté à Q->xy->mesh
@@ -138,15 +172,6 @@ typedef struct {
     } xyMesh;
   };
 } query_param;
-
-
-// Configuration de requête
-typedef struct {
-  int nbNames, nbParams;
-  char const * * names; // noms du graphe sur la ligne de commande
-  query_methods * methods; // la fonction des méthodes du graphe
-  query_param * params; // les paramètres de la requête
-} query_config;
 
 
 /*
@@ -172,20 +197,49 @@ typedef struct {
     .intVals = (int_val_info[]){ __VA_ARGS__ }, \
   }
 
-// Une liste de n-uplets d'entiers terminée par "."
+// L'ajout d'un entier utilisateur à un entier existant
+#define QP_INT_ADD(intIndex, ...) \
+  (query_param){ \
+    QPARAM_INT_ADD, \
+    .intAdd = { intIndex, { __VA_ARGS__ } }, \
+  }
+
+// L'ajout d'un entier de la requête à un entier existant dans une sous-requête
+#define QP_INT_ADD_TO_SUBQ(subQI, iInSQ, iInQ) \
+  (query_param){ QPARAM_INT_ADD_TO_SUBQ, .intAddSubQ = { subQI, iInSQ, iInQ } }
+
+// Une liste de n-uplets d'entiers terminée par ".", indexés à partir de 1 ou 0
 #define QP_INT_LIST_INDEXED(nbItemsInfo, firstIndex, ...) \
-  (query_param){ QPARAM_INT_LIST, \
+  (query_param){ \
+    QPARAM_INT_LIST, \
     .intList = { \
       .nbItems = { va_args(nbItemsInfo) }, \
       .item = { \
-        ListValueNameFrom ## firstIndex, \
-        lit_array_len(int_val_info, { __VA_ARGS__ }), \
+        .getName = ListValueNameFrom ## firstIndex, \
+        .tupleLen = lit_array_len(int_val_info, { __VA_ARGS__ }), \
+        .tupleLenFromParamI = -1, \
+        .vals = (int_val_info[]){ __VA_ARGS__ }, \
+      }, \
+    }, \
+  }
+// Il faut utiliser ces deux macros, pas la précédente
+#define QP_INT_LIST(nbItemsInfo, ...) QP_INT_LIST_INDEXED(nbItemsInfo, 1, __VA_ARGS__)
+#define QP_INT_LIST0(nbItemsInfo, ...) QP_INT_LIST_INDEXED(nbItemsInfo, 0, __VA_ARGS__)
+
+// Une liste de n-uplets d'entiers terminée par ".", la longueur des n-uplets étant Q->param.i[paramIndex]
+#define QP_TUPLES_PARAM_LEN(nbItemsInfo, paramIndex, ...) \
+  (query_param){ \
+    QPARAM_INT_LIST, \
+    .intList = { \
+      .nbItems = { va_args(nbItemsInfo) }, \
+      .item = { \
+        .getName = ListValueNameFrom1, \
+        .tupleLen = -1, \
+        .tupleLenFromParamI = paramIndex, \
         (int_val_info[]){ __VA_ARGS__ }, \
       }, \
     }, \
   }
-#define QP_INT_LIST(nbItemsInfo, ...) QP_INT_LIST_INDEXED(nbItemsInfo, 1, __VA_ARGS__)
-#define QP_INT_LIST0(nbItemsInfo, ...) QP_INT_LIST_INDEXED(nbItemsInfo, 0, __VA_ARGS__)
 
 // Un entier transformé en autant de 2, pour hypercube
 #define QP_HYPERCUBE(valName, minVal, maxVal, genMinVal, genMaxVal) \
@@ -213,12 +267,20 @@ typedef struct {
 
 // Une liste de n-uplets de chaînes de caractères terminée par "."
 #define QP_STRING_LIST(nbItemsInfo, ...) \
-  (query_param){ QPARAM_STRING_LIST, \
+  (query_param){ \
+    QPARAM_STRING_LIST, \
     .strList = { \
       .nbItems = { va_args(nbItemsInfo) }, \
       .item = { ListValueNameFrom1, lit_array_len(str_val_info, { __VA_ARGS__ }), (str_val_info[]){ __VA_ARGS__ } }, \
     }, \
   }
+
+// Un sélecteur d'entiers
+#define QP_INTSEL(name) (query_param){ QPARAM_INTSEL, .valName = name }
+
+// Une requête prédéfinie
+#define QP_QUERY_CONFIG(methods, ...) \
+  (query_param){ QPARAM_QUERY_CONFIG, .queryConfig = QUERY_CONFIG((), methods, __VA_ARGS__) }
 
 // Un nombre fixe de requêtes prises sur la pile
 #define QP_QUERIES(nb) (query_param){ QPARAM_QUERIES, .nbQueries = nb }
@@ -235,6 +297,9 @@ typedef struct {
       .names = (char const *[]){ __VA_ARGS__ }, \
     }, \
   }
+
+// Un entier, et la variante 1 s'il est signé (entier relatif), 0 sinon
+#define QP_RELINT_VARIANT(...) (query_param){ QPARAM_RELINT_VARIANT, .intVal = { __VA_ARGS__ } }
 
 // Pour générer un groupe plutôt qu'un seul graphe
 #define QP_GEN_GROUP() (query_param){ QPARAM_GEN_GROUP }
@@ -271,8 +336,13 @@ typedef struct {
 #define QC_INT_BOUNDS2(minVal, paramIndex, shift) \
   .checker = IntBounds2Checker, .generator = IntBounds2Generator, .data = (int[]){ minVal, paramIndex, shift }
 
+// Pour demander aux entiers d'être un numéro de sommet de la sous-requête
 #define QC_VERTEX_NUM(queryIndex) \
   .checker = VertexNumChecker, .generator = VertexNumGenerator, .data = (int[]){ queryIndex }
+
+// Pour demander aux entiers d'être un numéro de sommet de la sous-requête correspondant à leur position dans un n-uplet
+#define QC_VERTEX_NUM_GROUP() \
+  .checker = VertexNumGroupChecker, .generator = VertexNumGroupGenerator
 
 // Pour forcer les flottants à être dans un intervalle
 #define QC_FLOAT_BOUNDS(minVal, maxVal, genMinVal, genMaxVal) \

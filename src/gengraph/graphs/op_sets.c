@@ -125,18 +125,14 @@ int op_union_s(query * Q)
     int * * vAssocInv; // vAssocInv[Qnum][subQ->i] est un numéro de sommet
   };
 
-  int nQ = Q->param.QLen; // nombre de sous-requêtes
-  int (* merges)[nQ] = (void *)(Q->param.i + 1); // sommets à fusionner
-  int nm = nQ == 0 ? 0 : Q->param.i[0] / nQ; // nombre de sommets résultant d'une fusion
+  int nQ = Q->param.QLen; // nombre de sous-requêtes (aussi dans Q->param.i[0])
+  int (* merges)[nQ] = (void *)(Q->param.i + 2); // sommets à fusionner
+  int nm = nQ == 0 ? 0 : Q->param.i[1] / nQ; // nombre de sommets résultant d'une fusion
 
   switch (Q->code) {
   case QUERY_INIT: {
     opaux(Q);
 
-    if ((nQ != 0 && Q->param.i[0] % nQ != 0) ||
-        (nQ == 0 && Q->param.i[0] > 0)) { // nombre de sommets à fusionner pas cohérent
-      RET_error(GGERR_INVALID_PARAMETER);
-    }
     for (int Qnum = 0; Qnum < nQ; ++Qnum) {
       for (int k = 0; k < nm; ++k) {
         if (merges[k][Qnum] >= Q->param.Q[Qnum]->n) {
