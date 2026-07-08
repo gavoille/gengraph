@@ -204,6 +204,64 @@ static query_config const opConfs[] = {
     op_inter,
     QP_QUERY_GROUP(),
   ),
+
+  // Isomorphisme
+  QUERY_CONFIG(
+    ("apply-giso"),
+    op_apply_giso,
+    QP_QUERIES(2),
+    QP_VARIANT("keep-isol", "rm-isol"),
+  ),
+  QUERY_CONFIG(
+    ("giso-names"),
+    op_giso_names,
+    QP_QUERIES(1),
+  ),
+  QUERY_CONFIG(
+    ("iso"),
+    op_iso,
+    QP_QUERIES(2),
+  ),
+  QUERY_CONFIG(
+    ("span"),
+    op_span,
+    QP_QUERIES(2),
+  ),
+  QUERY_CONFIG(
+    ("isub"),
+    op_isub,
+    QP_QUERIES(2),
+  ),
+  QUERY_CONFIG(
+    ("minor"),
+    op_minor,
+    QP_QUERIES(2),
+  ),
+
+  // Autres
+  QUERY_CONFIG(
+    ("identity"),
+    op_loop,
+    QP_QUERIES(1),
+    QP_CONST_VARIANT(1),
+    QP_CONST_INTS(0),
+  ),
+  QUERY_CONFIG(
+    ("names"),
+    op_names,
+    QP_QUERIES(2),
+  ),
+  QUERY_CONFIG(
+    ("line-graph"),
+    op_linegraph,
+    QP_QUERIES(1),
+  ),
+  QUERY_CONFIG(
+    ("line-graph-root", "iligra"),
+    op_linegraph_root,
+    QP_QUERIES(1),
+    QP_VARIANT("check", "no-check"),
+  ),
 };
 
 

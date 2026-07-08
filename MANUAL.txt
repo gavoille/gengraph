@@ -1475,11 +1475,12 @@ OPTIONS
          pour s'appliquer à de grands graphes. Il ne transfère pas de
          propriétés (comme le caractère orienté) à ses opérandes.
 
-....     ``''-op apply-giso'' [variant v]``
+....     ``''-op apply-giso'' [keep-isol|rm-isol]``
 
             Applique à un graphe G l'isomorphisme généralisé décrit par
-            le graphe H. Si ``v``=1, les sommets absents ou isolés et
-            sans boucle sont supprimés.
+            le graphe H. Avec la variante ``rm-isol``, les sommets de H
+            qui sont soit absents soit isolés et sans boucle sont
+            supprimés de G.
 
             Ex1 : gengraph ''cycle'' 6 ''load-str'' '3->1->2->4->3' ''-op apply-giso'' [[-label]] 2 [[-visu]]
             Ex2 : gengraph ''triangle'' ''clique'' 4 ''-op union-s'' 2 0 . ''load-str'' 0-2 ''-op apply-giso'' -label 2 -visu
@@ -1567,8 +1568,8 @@ OPTIONS
 
             Voir aussi ``''line-graph''``.
 
-....     ``''-op line-graph-root'' [variant v]``
-....     ``''-op iligra'' [variant v]``
+....     ``''-op line-graph-root'' [check|no-check]``
+....     ``''-op iligra'' [check|no-check]``
 
             Calcule le graphe racine (/'/root graph/'/) dont le graphe
             est un graphe ligne (voir ``''-op line-graph''``), s'il y en
@@ -1580,7 +1581,7 @@ OPTIONS
             le nombre de sommets du graphe à traiter et m est son nombre
             d'arêtes.
 
-            Une variante (``v``=1) permet d'exécuter la fonction en
+            La variante ``no-check`` permet d'exécuter la fonction en
             sautant certaines vérifications nécessaires pour garantir
             que le graphe est bien un graphe ligne simple. Cela peut
             significativement améliorer les performances (bien que la

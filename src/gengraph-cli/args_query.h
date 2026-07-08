@@ -101,6 +101,7 @@ typedef enum {
   QPARAM_QUERY_CONFIG,
   QPARAM_QUERIES,
   QPARAM_QUERY_GROUP,
+  QPARAM_CONST_VARIANT,
   QPARAM_VARIANT,
   QPARAM_RELINT_VARIANT,
   QPARAM_GEN_GROUP,
@@ -155,6 +156,8 @@ typedef struct query_param {
     query_config queryConfig;
     // QP_QUERIES
     int nbQueries;
+    // QP_CONST_VARIANT
+    int cstVariant;
     // QP_VARIANT
     struct {
       int nb;
@@ -287,6 +290,13 @@ typedef struct query_param {
 
 // Un groupe de requêtes, ou jusqu'à deux requêtes précédentes en l'absence de groupe
 #define QP_QUERY_GROUP() (query_param){ QPARAM_QUERY_GROUP, .nbQueries = 2 }
+
+// Un numéro de variante constant
+#define QP_CONST_VARIANT(variant) \
+  (query_param){ \
+    QPARAM_CONST_VARIANT, \
+    .cstVariant = variant, \
+  }
 
 // Un nom de variante déterminant la valeur de Q->variant
 #define QP_VARIANT(...) \

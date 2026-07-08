@@ -388,6 +388,10 @@ static void QueryParamQueryGroup(query * Q, query_param param)
   Q->param.i[Q->param.iLen - 1] = nbTaken;
 }
 
+static void QueryParamConstVariant(query * Q, query_param param)
+/* Affecte une constante à la valeur de variante (QP_CONST_VARIANT). */
+{ Q->variant = param.cstVariant; }
+
 static void QueryParamVariantCL(query * Q, query_param param)
 /*
   Lit le nom d'une variante sur la ligne de commande et stocke la valeur
@@ -478,6 +482,7 @@ static query * QueryParamsCommandLine(query_config conf)
     [QPARAM_QUERY_CONFIG] = QueryParamQueryConfigCL,
     [QPARAM_QUERIES] = QueryParamQueries,
     [QPARAM_QUERY_GROUP] = QueryParamQueryGroup,
+    [QPARAM_CONST_VARIANT] = QueryParamConstVariant,
     [QPARAM_VARIANT] = QueryParamVariantCL,
     [QPARAM_RELINT_VARIANT] = QueryParamRelIntVariantCL,
     [QPARAM_GEN_GROUP] = QueryParamGenGroup,
