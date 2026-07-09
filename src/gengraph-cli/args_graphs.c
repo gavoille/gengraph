@@ -67,6 +67,8 @@ alk2Done: ;
 }
 
 
+/* Vérificateurs et générateurs spécifiques */
+
 static bool RigProbaChecker(double * val, int valIndex, query * Q, void * data)
 {
   if (*val < 0.) {
@@ -77,7 +79,6 @@ static bool RigProbaChecker(double * val, int valIndex, query * Q, void * data)
   }
   return ProbaChecker(val, valIndex, Q, data);
 }
-
 
 static bool GPetersenChecker(int * val, int valIndex, query * Q, void * data)
 {
@@ -90,7 +91,6 @@ static int GPetersenGenerator(int valIndex, query * Q, void * data)
   (void)valIndex; (void)data;
   return randomu(Q->param.i[0] / 2);
 }
-
 
 static bool SquashedProbaChecker(double * val, int valIndex, query * Q, void * data)
 {

@@ -39,6 +39,7 @@ void ParseArgs(int begin, int end);
 
 // args_graphs.c
 query * ParseGraphArgs(void);
+query * ParseCompoundGraphArgs(void);
 query * ParseOperationArgs(void);
 
 // args_misc.c

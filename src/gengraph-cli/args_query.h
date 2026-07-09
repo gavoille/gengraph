@@ -88,6 +88,9 @@ typedef struct {
 */
 typedef enum {
   QPARAM_NOTHING,
+  QPARAM_GEN_GROUP,
+  QPARAM_DIRECTED,
+  QPARAM_LOOP,
   QPARAM_CONST_INTS,
   QPARAM_INTS,
   QPARAM_INT_MODIFY,
@@ -99,15 +102,13 @@ typedef enum {
   QPARAM_STRINGS,
   QPARAM_STRING_LIST,
   QPARAM_INTSEL,
+  QPARAM_QUERY_MODIFY,
   QPARAM_QUERY_CONFIG,
   QPARAM_QUERIES,
   QPARAM_QUERY_GROUP,
   QPARAM_CONST_VARIANT,
   QPARAM_VARIANT,
   QPARAM_RELINT_VARIANT,
-  QPARAM_GEN_GROUP,
-  QPARAM_DIRECTED,
-  QPARAM_LOOP,
   QPARAM_XY_DFL,
   QPARAM_XY_MESH,
 } query_param_type;
@@ -118,6 +119,8 @@ typedef enum {
 typedef struct query_param {
   query_param_type type;
   union {
+    // QP_LOOP
+    bool loop;
     // QP_CONST_INTS
     struct {
       int nbCstIntVals;
@@ -158,6 +161,8 @@ typedef struct query_param {
     str_list_info strList;
     // QP_INTSEL
     char const * valName;
+    // QP_QUERY_MODIFY
+    void (* queryModify)(query * Q);
     // QP_QUERY_CONFIG
     query_config queryConfig;
     // QP_QUERIES
@@ -171,8 +176,6 @@ typedef struct query_param {
     } variant;
     // QP_RELINT_VARIANT
     int_val_info intVal;
-    // QP_LOOP
-    bool loop;
     // QP_XY_MESH
     struct {
       int type;
@@ -190,6 +193,15 @@ typedef struct query_param {
   commande et la requête.
 */
 
+// Pour générer un groupe plutôt qu'un seul graphe
+#define QP_GEN_GROUP() (query_param){ QPARAM_GEN_GROUP }
+
+// Pour rendre le graphe orienté par défaut
+#define QP_DIRECTED() (query_param){ QPARAM_DIRECTED }
+
+// Une nouvelle valeur pour Q->loop
+#define QP_LOOP(val) (query_param){ QPARAM_LOOP, .loop = val }
+
 // Des entiers constants
 #define QP_CONST_INTS(...) \
   (query_param){ \
@@ -198,6 +210,7 @@ typedef struct query_param {
     .cstIntVals = (int[]){ __VA_ARGS__ }, \
   }
 
+// La modification d'une valeur entière en fonction d'elle-même, avec une fonction
 #define QP_INT_MODIFY(index_, modify_) \
   (query_param){ QPARAM_INT_MODIFY, .intModify = { .index = index_, .modify = modify_ } }
 
@@ -290,6 +303,9 @@ typedef struct query_param {
 // Un sélecteur d'entiers
 #define QP_INTSEL(name) (query_param){ QPARAM_INTSEL, .valName = name }
 
+// Une modification arbitraire de la requête
+#define QP_QUERY_MODIFY(modify) (query_param){ QPARAM_QUERY_MODIFY, .queryModify = modify }
+
 // Une requête prédéfinie
 #define QP_QUERY_CONFIG(methods, ...) \
   (query_param){ QPARAM_QUERY_CONFIG, .queryConfig = QUERY_CONFIG((), methods, __VA_ARGS__) }
@@ -319,15 +335,6 @@ typedef struct query_param {
 
 // Un entier, et la variante 1 s'il est signé (entier relatif), 0 sinon
 #define QP_RELINT_VARIANT(...) (query_param){ QPARAM_RELINT_VARIANT, .intVal = { __VA_ARGS__ } }
-
-// Pour générer un groupe plutôt qu'un seul graphe
-#define QP_GEN_GROUP() (query_param){ QPARAM_GEN_GROUP }
-
-// Pour rendre le graphe orienté par défaut
-#define QP_DIRECTED() (query_param){ QPARAM_DIRECTED }
-
-// Une nouvelle valeur pour Q->loop
-#define QP_LOOP(val) (query_param){ QPARAM_LOOP, .loop = val }
 
 // Le positionnement par défaut
 #define QP_XY_DFL() \

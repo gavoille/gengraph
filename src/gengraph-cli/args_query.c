@@ -168,6 +168,28 @@ static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
 
 static query * QueryParamsCommandLine(query_config conf);
 
+static void QueryParamGenGroup(query * Q, query_param param)
+/*
+  Configure la requête pour qu'elle génère un groupe plutôt qu'un seul
+  graphe (QP_GEN_GROUP).
+*/
+{
+  (void)param;
+  Q->isGroup = true;
+}
+
+static void QueryParamDirected(query * Q, query_param param)
+/* Rend le graphe orienté et avec boucles par défaut (QP_DIRECTED). */
+{
+  (void)param;
+  Q->directed = true;
+  Q->loop = true;
+}
+
+static void QueryParamLoop(query * Q, query_param param)
+/* Affecte une nouvelle valeur à Q->loop (QP_LOOP). */
+{ Q->loop = param.loop; }
+
 static void QueryParamConstInts(query * Q, query_param param)
 /* Ajoute des constantes à Q->param.i (QP_CONST_INTS). */
 {
@@ -345,6 +367,13 @@ static void QueryParamIntSelCL(query * Q, query_param param)
 /* Lit un sélecteur d'entiers (QP_INTSEL). */
 { Q->param.sel = new_intsel(NextArg(param.valName)); }
 
+static void QueryParamQueryModify(query * Q, query_param param)
+/*
+  Exécute une fonction sur la requête, dans le but de la modifier
+  arbitrairement (QP_QUERY_MODIFY).
+*/
+{ param.queryModify(Q); }
+
 static void QueryParamQueryConfigCL(query * Q, query_param param)
 /*
   Ajoute une requête particulière, en configurant ses paramètres avec la
@@ -426,28 +455,6 @@ static void QueryParamRelIntVariantCL(query * Q, query_param param)
   Q->variant = ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || *val < 0 ? 1 : 0;
 }
 
-static void QueryParamGenGroup(query * Q, query_param param)
-/*
-  Configure la requête pour qu'elle génère un groupe plutôt qu'un seul
-  graphe (QP_GEN_GROUP).
-*/
-{
-  (void)param;
-  Q->isGroup = true;
-}
-
-static void QueryParamDirected(query * Q, query_param param)
-/* Rend le graphe orienté et avec boucles par défaut (QP_DIRECTED). */
-{
-  (void)param;
-  Q->directed = true;
-  Q->loop = true;
-}
-
-static void QueryParamLoop(query * Q, query_param param)
-/* Affecte une nouvelle valeur à Q->loop (QP_LOOP). */
-{ Q->loop = param.loop; }
-
 static void QueryParamXYDfl(query * Q, query_param param)
 /* Met en place un positionnement des sommets par défaut (QP_XY_DFL). */
 {
@@ -473,6 +480,9 @@ static query * QueryParamsCommandLine(query_config conf)
 */
 {
   static void (* applyParam[])(query * Q, query_param param) = {
+    [QPARAM_GEN_GROUP] = QueryParamGenGroup,
+    [QPARAM_DIRECTED] = QueryParamDirected,
+    [QPARAM_LOOP] = QueryParamLoop,
     [QPARAM_CONST_INTS] = QueryParamConstInts,
     [QPARAM_INTS] = QueryParamIntsCL,
     [QPARAM_INT_MODIFY] = QueryParamIntModify,
@@ -484,15 +494,13 @@ static query * QueryParamsCommandLine(query_config conf)
     [QPARAM_STRINGS] = QueryParamStringsCL,
     [QPARAM_STRING_LIST] = QueryParamStringListCL,
     [QPARAM_INTSEL] = QueryParamIntSelCL,
+    [QPARAM_QUERY_MODIFY] = QueryParamQueryModify,
     [QPARAM_QUERY_CONFIG] = QueryParamQueryConfigCL,
     [QPARAM_QUERIES] = QueryParamQueries,
     [QPARAM_QUERY_GROUP] = QueryParamQueryGroup,
     [QPARAM_CONST_VARIANT] = QueryParamConstVariant,
     [QPARAM_VARIANT] = QueryParamVariantCL,
     [QPARAM_RELINT_VARIANT] = QueryParamRelIntVariantCL,
-    [QPARAM_GEN_GROUP] = QueryParamGenGroup,
-    [QPARAM_DIRECTED] = QueryParamDirected,
-    [QPARAM_LOOP] = QueryParamLoop,
     [QPARAM_XY_DFL] = QueryParamXYDfl,
     [QPARAM_XY_MESH] = QueryParamXYMesh,
   };

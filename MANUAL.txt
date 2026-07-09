@@ -5183,18 +5183,18 @@ GRAPHES
          u-w. L'option [[``-directed``]] permet d'obtenir une
          2-orientation.
 
-....  ``''random'' n p [variant 0]`` ((= ``''ring'' n . ''-op not'' ''-op del-e'' 1-p``))
-....  ``''random'' n p variant 1`` ((= ``''ring'' n . ''-op not'' ''-op del-e'' p-1``))
+....  ``''random'' [binom] n p`` ((= ``''ring'' n . ''-op not'' ''-op del-e'' 1-p``))
+....  ``''random'' unif n p`` ((= ``''ring'' n . ''-op not'' ''-op del-e'' p-1``))
 
          Graphe aléatoire à n sommets suivant l'un des standards d'Erdős
          et Rényi.
 
-         - Si ``v``=0, c'est un graphe aléatoire binomial : la
-           probabilité d'avoir une arête entre chaque paire ou couple de
-           sommets est de ``p`` (``p'``=1−``p``).
-         - Si ``v``=1, c'est un graphe aléatoire uniforme : le graphe
-           sera de densité ``p`` (``p'``=``p``−1) et la complexité en
-           mémoire est de O(n²).
+         - La variante ``binom`` (par défaut) donne un graphe aléatoire
+           binomial : la probabilité d'avoir une arête entre chaque
+           paire ou couple de sommets est de ``p`` (``p'``=1−``p``).
+         - La variante ``unif`` donne un graphe aléatoire uniforme : le
+           graphe sera de densité ``p`` (``p'``=``p``−1) et la
+           complexité en mémoire est de O(n²).
 
 ....  ``''netgraph''`` ((= ``''sierpinski'' 2 3 ''-op not''``))
 
@@ -5208,7 +5208,7 @@ GRAPHES
          Tournesol à n pétales. C'est un graphe planaire-extérieur à 2n
          sommets composé d'un ``''cycle''`` de longueur n≥3 où chaque
          arête partage le côté d'un ``''triangle''``. C'est le graphe
-         ````''gear''`` n`` sans le sommet central. Pour n=3, c'est le
+         ``''gear'' n`` sans le sommet central. Pour n=3, c'est le
          graphe ``''hajos''``.
 
 ....  ``''gem''`` ((= ``''grid'' 4 . ''-op apex'' 1``))
