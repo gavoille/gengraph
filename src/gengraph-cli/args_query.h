@@ -90,6 +90,7 @@ typedef enum {
   QPARAM_NOTHING,
   QPARAM_CONST_INTS,
   QPARAM_INTS,
+  QPARAM_INT_MODIFY,
   QPARAM_INT_ADD,
   QPARAM_INT_ADD_TO_SUBQ,
   QPARAM_INT_LIST,
@@ -127,6 +128,11 @@ typedef struct query_param {
       int nbIntVals;
       int_val_info * intVals;
     };
+    // QP_INT_MODIFY
+    struct {
+      int index;
+      int (* modify)(int val);
+    } intModify;
     // QP_INT_ADD
     struct {
       int index;
@@ -191,6 +197,9 @@ typedef struct query_param {
     .nbCstIntVals = lit_array_len(int, { __VA_ARGS__ }), \
     .cstIntVals = (int[]){ __VA_ARGS__ }, \
   }
+
+#define QP_INT_MODIFY(index_, modify_) \
+  (query_param){ QPARAM_INT_MODIFY, .intModify = { .index = index_, .modify = modify_ } }
 
 // Une liste d'entiers de longueur fixe
 #define QP_INTS(...) \

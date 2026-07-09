@@ -587,7 +587,7 @@ static query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("clebsch"),
     clebsch,
-    QP_HYPERCUBE("n", 0, INT_MAX, 0, 31),
+    QP_HYPERCUBE("n", 0, INT_MAX, 0, 15),
   ),
   QUERY_CONFIG(
     ("gear"),
@@ -902,8 +902,6 @@ static query_config const graphConfs[] = {
     QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
   ),
 
-  // Graphes composés
-
   // Graphes externes
   QUERY_CONFIG(
     ("load"),
@@ -945,5 +943,10 @@ query * ParseGraphArgs(void)
     return Q;
   }
 
-  return ParseQueryArgs(array_len(graphConfs), graphConfs);
+  Q = ParseQueryArgs(array_len(graphConfs), graphConfs);
+  if (Q != NULL) {
+    return Q;
+  }
+
+  return ParseCompoundGraphArgs();
 }

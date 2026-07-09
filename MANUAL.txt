@@ -4978,7 +4978,7 @@ GRAPHES
          Graphe complet à n sommets K_{n}, c'est-à-dire dont tous les
          sommets sont universels, connectés deux à deux.
 
-....  ``''tournament'' n`` ((= ``''ring'' n . ''-op not'' ''-op half'' [[-directed]] [[-noloop]]``))
+....  ``''tournament'' n`` ((= ``''ring'' n . ''-op not'' ''-op half'' [[-noloop]]``))
 
          Tournoi : graphe complet orienté à n sommets.
 

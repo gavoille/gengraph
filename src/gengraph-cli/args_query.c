@@ -192,6 +192,10 @@ static void QueryParamIntsCL(query * Q, query_param param)
   }
 }
 
+static void QueryParamIntModify(query * Q, query_param param)
+/* Modifie un entier en utilisant une fonction (QP_INT_MODIFY). */
+{ Q->param.i[param.intModify.index] = param.intModify.modify(Q->param.i[param.intModify.index]); }
+
 static void QueryParamIntAddCL(query * Q, query_param param)
 /*
   Lit un entier sur la ligne de commande et l'ajoute à un entier de
@@ -471,6 +475,7 @@ static query * QueryParamsCommandLine(query_config conf)
   static void (* applyParam[])(query * Q, query_param param) = {
     [QPARAM_CONST_INTS] = QueryParamConstInts,
     [QPARAM_INTS] = QueryParamIntsCL,
+    [QPARAM_INT_MODIFY] = QueryParamIntModify,
     [QPARAM_INT_ADD] = QueryParamIntAddCL,
     [QPARAM_INT_ADD_TO_SUBQ] = QueryParamIntAddToSubQ,
     [QPARAM_INT_LIST] = QueryParamIntListCL,
