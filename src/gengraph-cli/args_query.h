@@ -94,10 +94,9 @@ typedef enum {
   QPARAM_CONST_INTS,
   QPARAM_INTS,
   QPARAM_INT_MODIFY,
-  QPARAM_INT_ADD,
-  QPARAM_INT_ADD_TO_SUBQ,
   QPARAM_INT_LIST,
   QPARAM_HYPERCUBE,
+  QPARAM_CONST_FLOATS,
   QPARAM_FLOATS,
   QPARAM_STRINGS,
   QPARAM_STRING_LIST,
@@ -136,17 +135,13 @@ typedef struct query_param {
       int index;
       int (* modify)(int val);
     } intModify;
-    // QP_INT_ADD
-    struct {
-      int index;
-      int_val_info val;
-    } intAdd;
-    // QP_INT_ADD_TO_SUBQ
-    struct {
-      int subQIndex, indexInSubQ, indexInQ;
-    } intAddSubQ;
     // QP_INT_LIST
     int_list_info intList;
+    // QP_CONST_FLOATS
+    struct {
+      int nbCstFloatVals;
+      int const * cstFloatVals;
+    };
     // QP_FLOATS
     struct {
       int nbFloatVals;
@@ -162,7 +157,10 @@ typedef struct query_param {
     // QP_INTSEL
     char const * valName;
     // QP_QUERY_MODIFY
-    void (* queryModify)(query * Q);
+    struct {
+      void (* modify)(query * Q, void * data);
+      void * data;
+    } queryModify;
     // QP_QUERY_CONFIG
     query_config queryConfig;
     // QP_QUERIES
@@ -222,17 +220,6 @@ typedef struct query_param {
     .intVals = (int_val_info[]){ __VA_ARGS__ }, \
   }
 
-// L'ajout d'un entier utilisateur à un entier existant
-#define QP_INT_ADD(intIndex, ...) \
-  (query_param){ \
-    QPARAM_INT_ADD, \
-    .intAdd = { intIndex, { __VA_ARGS__ } }, \
-  }
-
-// L'ajout d'un entier de la requête à un entier existant dans une sous-requête
-#define QP_INT_ADD_TO_SUBQ(subQI, iInSQ, iInQ) \
-  (query_param){ QPARAM_INT_ADD_TO_SUBQ, .intAddSubQ = { subQI, iInSQ, iInQ } }
-
 // Une liste de n-uplets d'entiers terminée par ".", indexés à partir de 1 ou 0
 #define QP_INT_LIST_INDEXED(nbItemsInfo, firstIndex, ...) \
   (query_param){ \
@@ -274,6 +261,14 @@ typedef struct query_param {
     .intVals = (int_val_info[]){ { .name = valName, .data = (int[]){ minVal, maxVal, genMinVal, genMaxVal } } }, \
   }
 
+// Des flottants constants (de type double)
+#define QP_CONST_FLOATS(...) \
+  (query_param){ \
+    QPARAM_CONST_FLOATS, \
+    .nbCstFloatVals = lit_array_len(double, { __VA_ARGS__ }), \
+    .cstFloatVals = (int[]){ __VA_ARGS__ }, \
+  }
+
 // Une liste de flottants de longueur fixe
 #define QP_FLOATS(...) \
   (query_param){ \
@@ -304,7 +299,8 @@ typedef struct query_param {
 #define QP_INTSEL(name) (query_param){ QPARAM_INTSEL, .valName = name }
 
 // Une modification arbitraire de la requête
-#define QP_QUERY_MODIFY(modify) (query_param){ QPARAM_QUERY_MODIFY, .queryModify = modify }
+#define QP_QUERY_MODIFY(modify_, data_) \
+  (query_param){ QPARAM_QUERY_MODIFY, .queryModify = { .modify = modify_, .data = data_ } }
 
 // Une requête prédéfinie
 #define QP_QUERY_CONFIG(methods, ...) \

@@ -5363,7 +5363,7 @@ GRAPHES
          symétrique, c'est-à-dire qui est à la fois arête et sommet
          transitif. Il est aussi torique, c'est-à-dire de genre 1.
 
-....  ``''pappus''`` ((= ``''cage'' 18 5 7 -7 7 -7 5 .``))
+....  ``''pappus''`` ((= ``''cage'' 18 5 7 -7 7 -7 -5 .``))
 
          Graphe de Pappus. C'est un graphe cubique à 18 sommets, de
          maille 6 et de diamètre 4.

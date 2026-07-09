@@ -218,24 +218,6 @@ static void QueryParamIntModify(query * Q, query_param param)
 /* Modifie un entier en utilisant une fonction (QP_INT_MODIFY). */
 { Q->param.i[param.intModify.index] = param.intModify.modify(Q->param.i[param.intModify.index]); }
 
-static void QueryParamIntAddCL(query * Q, query_param param)
-/*
-  Lit un entier sur la ligne de commande et l'ajoute à un entier de
-  Q->param.i (QP_INT_ADD).
-*/
-{
-  int val;
-  ReadIntVal(Q, param.intAdd.val, &val);
-  Q->param.i[param.intAdd.index] += val;
-}
-
-static void QueryParamIntAddToSubQ(query * Q, query_param param)
-/*
-  Ajoute un entier de Q->param.i à un entier d'une sous-requête
-  (QP_INT_ADD_TO_SUBQ).
-*/
-{ Q->param.Q[param.intAddSubQ.subQIndex]->param.i[param.intAddSubQ.indexInSubQ] += Q->param.i[param.intAddSubQ.indexInQ]; }
-
 static void QueryParamIntListCL(query * Q, query_param param)
 /*
   Lit une liste de n-uplets d'entiers sur la ligne de commande. Met les
@@ -296,12 +278,24 @@ static void QueryParamHypercubeCL(query * Q, query_param param)
   }
 }
 
+static void QueryParamConstFloats(query * Q, query_param param)
+/* Ajoute des constantes à Q->param.d (QP_CONST_FLOATS). */
+{
+  size_t i = Q->param.dLen;
+  Q->param.dLen += param.nbCstFloatVals;
+  REALLOC(Q->param.d, Q->param.dLen);
+  for (int j = 0; j < param.nbCstFloatVals; ++j) {
+    Q->param.d[i] = param.cstFloatVals[j];
+    ++i;
+  }
+}
+
 static void QueryParamFloatsCL(query * Q, query_param param)
 /*
   Lit un nombre fixe de flottants sur la ligne de commande (QP_FLOATS).
 */
 {
-  size_t i = Q->param.iLen;
+  size_t i = Q->param.dLen;
   Q->param.dLen += param.nbFloatVals;
   REALLOC(Q->param.d, Q->param.dLen);
   for (int j = 0; j < param.nbFloatVals; ++j) {
@@ -372,7 +366,7 @@ static void QueryParamQueryModify(query * Q, query_param param)
   Exécute une fonction sur la requête, dans le but de la modifier
   arbitrairement (QP_QUERY_MODIFY).
 */
-{ param.queryModify(Q); }
+{ param.queryModify.modify(Q, param.queryModify.data); }
 
 static void QueryParamQueryConfigCL(query * Q, query_param param)
 /*
@@ -486,10 +480,9 @@ static query * QueryParamsCommandLine(query_config conf)
     [QPARAM_CONST_INTS] = QueryParamConstInts,
     [QPARAM_INTS] = QueryParamIntsCL,
     [QPARAM_INT_MODIFY] = QueryParamIntModify,
-    [QPARAM_INT_ADD] = QueryParamIntAddCL,
-    [QPARAM_INT_ADD_TO_SUBQ] = QueryParamIntAddToSubQ,
     [QPARAM_INT_LIST] = QueryParamIntListCL,
     [QPARAM_HYPERCUBE] = QueryParamHypercubeCL,
+    [QPARAM_CONST_FLOATS] = QueryParamConstFloats,
     [QPARAM_FLOATS] = QueryParamFloatsCL,
     [QPARAM_STRINGS] = QueryParamStringsCL,
     [QPARAM_STRING_LIST] = QueryParamStringListCL,

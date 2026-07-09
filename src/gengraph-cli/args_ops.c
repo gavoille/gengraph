@@ -3,6 +3,15 @@
 #include <gengraph/graphs/graphs.h>
 
 
+static void SubdivModify(query * Q, void * data)
+{
+  (void)data;
+  int z = Q->param.i[1];
+  Q->param.Q[1]->param.i[1] = z + 2;
+  Q->param.i[1] = z + 1;
+}
+
+
 static query_config const opConfs[] = {
   // Arêtes
   QUERY_CONFIG(
@@ -52,13 +61,13 @@ static query_config const opConfs[] = {
     ("subdiv"),
     op_subst_e,
     QP_QUERIES(1),
-    QP_CONST_INTS(0, 1),
-    QP_INT_ADD(1, "z", QC_INT_BOUNDS(0, INT_MAX - 2, 0, 3)),
+    QP_CONST_INTS(0),
+    QP_INTS({ "z", QC_INT_BOUNDS(0, INT_MAX - 2, 0, 3) }),
     QP_QUERY_CONFIG(
       grid,
-      QP_CONST_INTS(1, 1),
+      QP_CONST_INTS(1, 0),
     ),
-    QP_INT_ADD_TO_SUBQ(1, 1, 1),
+    QP_QUERY_MODIFY(SubdivModify, NULL),
   ),
   QUERY_CONFIG(
     ("subdiv-random"),

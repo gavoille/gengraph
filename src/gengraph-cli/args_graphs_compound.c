@@ -12,8 +12,17 @@ static int IntNegative(int nb)
 static int IntTimes2(int nb)
 { return nb * 2; }
 
-static void JohnsonModify(query * Q)
+static void SplitModify(query * Q, void * data)
 {
+  (void)data;
+  int k = Q->param.i[0];
+  Q->param.i[0] = -k;
+  Q->param.Q[0]->param.i[0] -= k;
+}
+
+static void JohnsonModify(query * Q, void * data)
+{
+  (void)data;
   if (Q->param.i[1] <= 1) {
     Q->param.i[1] = Q->param.i[0] - 1;
   } else {
@@ -21,20 +30,30 @@ static void JohnsonModify(query * Q)
   }
 }
 
-static void OddModify(query * Q)
+static void OddModify(query * Q, void * data)
 {
-  Q->param.i[1] = Q->param.i[0] - 1;
-  Q->param.i[0] = Q->param.i[0] * 2 - 1;
+  (void)data;
+  int n = Q->param.i[0];
+  Q->param.i[0] = n * 2 - 1;
+  Q->param.i[1] = n - 1;
 }
 
-static void RandomModify(query * Q)
+static void RandomModify(query * Q, void * data)
 {
+  (void)data;
   if (Q->variant == 0) {
     Q->param.d[0] = 1. - Q->param.d[0];
   } else {
     Q->param.d[0] = Q->param.d[0] - 1.;
     Q->variant = 0;
   }
+}
+
+static void KingModify(query * Q, void * data)
+{
+  (void)data;
+  Q->xy->norm = NORM_LMAX;
+  Q->param.i[0] = Q->param.i[0] * Q->param.i[1];
 }
 
 
@@ -160,8 +179,7 @@ static query_config const compoundGraphConfs[] = {
       QP_CONST_INTS(0),
     ),
     QP_INTS({ "k", QC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
-    QP_INT_MODIFY(0, IntNegative),
-    QP_INT_ADD_TO_SUBQ(0, 0, 0),
+    QP_QUERY_MODIFY(SplitModify, NULL),
   ),
   QUERY_CONFIG(
     ("comb", "centipede"),
@@ -280,7 +298,7 @@ static query_config const compoundGraphConfs[] = {
         { "k", QC_INT_BOUNDS(1, INT_MAX, 0, 7) },
       ),
       QP_CONST_INTS(0),
-      QP_QUERY_MODIFY(JohnsonModify),
+      QP_QUERY_MODIFY(JohnsonModify, NULL),
     ),
   ),
   QUERY_CONFIG(
@@ -288,7 +306,7 @@ static query_config const compoundGraphConfs[] = {
     kneser,
     QP_INTS({ "n", QC_INT_BOUNDS(1, INT_MAX, 1, 7) }),
     QP_CONST_INTS(0, 0),
-    QP_QUERY_MODIFY(OddModify),
+    QP_QUERY_MODIFY(OddModify, NULL),
   ),
   QUERY_CONFIG(
     ("biggs-smith"),
@@ -337,7 +355,7 @@ static query_config const compoundGraphConfs[] = {
       ),
     ),
     QP_FLOATS({ "p", QC_FLOAT_PROBA() }),
-    QP_QUERY_MODIFY(RandomModify),
+    QP_QUERY_MODIFY(RandomModify, NULL),
   ),
   QUERY_CONFIG(
     ("netgraph"),
@@ -437,6 +455,131 @@ static query_config const compoundGraphConfs[] = {
     ),
     QP_CONST_INTS(2, 3),
     QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
+  ),
+  QUERY_CONFIG(
+    ("king"),
+    udg,
+    QP_INTS(
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+    ),
+    QP_CONST_FLOATS(1.),
+    QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
+    QP_QUERY_MODIFY(KingModify, NULL),
+  ),
+  QUERY_CONFIG(
+    ("petersen"),
+    kneser,
+    QP_CONST_INTS(5, 2, 0),
+  ),
+  QUERY_CONFIG(
+    ("tietze"),
+    flower_snark,
+    QP_CONST_INTS(3),
+  ),
+  QUERY_CONFIG(
+    ("mobius-kantor"),
+    gpetersen,
+    QP_CONST_INTS(8, 3),
+  ),
+  QUERY_CONFIG(
+    ("dodecahedron"),
+    gpetersen,
+    QP_CONST_INTS(10, 2),
+  ),
+  QUERY_CONFIG(
+    ("desargues"),
+    gpetersen,
+    QP_CONST_INTS(10, 3),
+  ),
+  QUERY_CONFIG(
+    ("durer"),
+    gpetersen,
+    QP_CONST_INTS(6, 2),
+  ),
+  QUERY_CONFIG(
+    ("prism"),
+    gpetersen,
+    QP_INTS({ "n", QC_INT_BOUNDS(2, INT_MAX, 2, 63) }),
+    QP_CONST_INTS(1),
+  ),
+  QUERY_CONFIG(
+    ("cylinder"),
+    grid,
+    QP_CONST_INTS(2),
+    QP_INTS(
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+    ),
+    QP_INT_MODIFY(2, IntNegative),
+  ),
+  QUERY_CONFIG(
+    ("nauru"),
+    pstar,
+    QP_CONST_INTS(4, 2),
+  ),
+  QUERY_CONFIG(
+    ("heawood"),
+    cage,
+    QP_CONST_INTS(14, 2, 5, -5),
+  ),
+  QUERY_CONFIG(
+    ("franklin"),
+    cage,
+    QP_CONST_INTS(12, 2, 5, -5),
+  ),
+  QUERY_CONFIG(
+    ("mcgee"),
+    cage,
+    QP_CONST_INTS(24, 3, 12, 7, -7),
+  ),
+  QUERY_CONFIG(
+    ("bidiakis"),
+    cage,
+    QP_CONST_INTS(12, 3, -4, 6, 4),
+  ),
+  QUERY_CONFIG(
+    ("dyck"),
+    cage,
+    QP_CONST_INTS(32, 4, 5, 0, 13, -13),
+  ),
+  QUERY_CONFIG(
+    ("pappus"),
+    cage,
+    QP_CONST_INTS(18, 6, 5, 7, -7, 7, -7, -5),
+  ),
+  QUERY_CONFIG(
+    ("tutte-coexter"),
+    cage,
+    QP_CONST_INTS(30, 6, -7, 9, 13, -13, -9, 7),
+  ),
+  QUERY_CONFIG(
+    ("gray"),
+    cage,
+    QP_CONST_INTS(54, 6, 7, -7, 25, -25, 13, -13),
+  ),
+  QUERY_CONFIG(
+    ("chvatal"),
+    cage,
+    QP_CONST_INTS(12, 12, 3, 6, 3, 6, 6, 3, 6, -3, 3, -3, 3, 3),
+  ),
+  QUERY_CONFIG(
+    ("grotzsch"),
+    mycielski,
+    QP_CONST_INTS(4),
+  ),
+  QUERY_CONFIG(
+    ("hajos"),
+    sierpinski,
+    QP_CONST_INTS(2, 3),
+  ),
+  QUERY_CONFIG(
+    ("house"),
+    op_not,
+    QP_QUERY_CONFIG(
+      grid,
+      QP_CONST_INTS(1, 5),
+    ),
   ),
 };
 
