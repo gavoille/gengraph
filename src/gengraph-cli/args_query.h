@@ -140,7 +140,7 @@ typedef struct query_param {
     // QP_CONST_FLOATS
     struct {
       int nbCstFloatVals;
-      int const * cstFloatVals;
+      double const * cstFloatVals;
     };
     // QP_FLOATS
     struct {
@@ -266,7 +266,7 @@ typedef struct query_param {
   (query_param){ \
     QPARAM_CONST_FLOATS, \
     .nbCstFloatVals = lit_array_len(double, { __VA_ARGS__ }), \
-    .cstFloatVals = (int[]){ __VA_ARGS__ }, \
+    .cstFloatVals = (double[]){ __VA_ARGS__ }, \
   }
 
 // Une liste de flottants de longueur fixe

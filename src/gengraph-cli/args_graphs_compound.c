@@ -56,6 +56,25 @@ static void KingModify(query * Q, void * data)
   Q->param.i[0] = Q->param.i[0] * Q->param.i[1];
 }
 
+static void MobiusModify(query * Q, void * data)
+{
+  (void)data;
+  Q->param.i[3] = Q->param.i[0] / 2;
+}
+
+static void WebModify(query * Q, void * data)
+{
+  (void)data;
+  int const i[] = { Q->param.i[1], 1, Q->param.i[0], 2 };
+  memcpy(Q->param.i, i, sizeof(i));
+}
+
+static void ThetaModify(query * Q, void * data)
+{
+  (void)data;
+  Q->param.d[0] = 6. / Q->param.i[2];
+}
+
 
 
 static query_config const compoundGraphConfs[] = {
@@ -580,6 +599,171 @@ static query_config const compoundGraphConfs[] = {
       grid,
       QP_CONST_INTS(1, 5),
     ),
+  ),
+  QUERY_CONFIG(
+    ("wagner"),
+    ring,
+    QP_CONST_INTS(8, 2, 1, 4),
+  ),
+  QUERY_CONFIG(
+    ("mobius"),
+    ring,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_CONST_INTS(2, 1, 0),
+    QP_QUERY_MODIFY(MobiusModify, NULL),
+  ),
+  QUERY_CONFIG(
+    ("ladder"),
+    grid,
+    QP_CONST_INTS(2, 2),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-255, 255) }),
+  ),
+  QUERY_CONFIG(
+    ("diamond"),
+    op_apex,
+    QP_QUERY_CONFIG(
+      grid,
+      QP_CONST_INTS(1, 2),
+    ),
+    QP_CONST_INTS(2),
+  ),
+  QUERY_CONFIG(
+    ("gosset"),
+    ggosset,
+    QP_CONST_INTS(8, 4, 2, 3, 6, -1),
+  ),
+  QUERY_CONFIG(
+    ("wheel"),
+    ringarytree,
+    QP_CONST_INTS(1, 0),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_CONST_INTS(2),
+  ),
+  QUERY_CONFIG(
+    ("web"),
+    ringarytree,
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+    ),
+    QP_CONST_INTS(1, 2),
+    QP_QUERY_MODIFY(WebModify, NULL),
+  ),
+  QUERY_CONFIG(
+    ("binary"),
+    ringarytree,
+    QP_INTS({ "h", QC_INT_BOUNDS(0, sizeof(int) * CHAR_BIT - 1, 0, 7) }),
+    QP_CONST_INTS(2, 2, 0),
+  ),
+  QUERY_CONFIG(
+    ("arytree"),
+    ringarytree,
+    QP_INTS(
+      { "h", QC_INT_BOUNDS(0, sizeof(int) * CHAR_BIT - 1, 0, 7) },
+      { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 3) },
+      { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+    ),
+    QP_CONST_INTS(0),
+  ),
+  QUERY_CONFIG(
+    ("rbinary"),
+    rarytree,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    QP_CONST_INTS(2, 0),
+  ),
+  QUERY_CONFIG(
+    ("rbinaryz"),
+    rarytree,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    QP_CONST_INTS(2, 1),
+  ),
+  QUERY_CONFIG(
+    ("tw"),
+    op_del_e,
+    QP_QUERY_CONFIG(
+      ktree,
+      QP_INTS(
+        { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 255) },
+        { "k", QC_INT_BOUNDS2(0, 0, -1) },
+      ),
+      QP_CONST_INTS(0),
+    ),
+    QP_CONST_FLOATS(.5),
+  ),
+  QUERY_CONFIG(
+    ("pw"),
+    op_del_e,
+    QP_QUERY_CONFIG(
+      ktree,
+      QP_INTS(
+        { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 255) },
+        { "k", QC_INT_BOUNDS2(0, 0, -1) },
+      ),
+      QP_CONST_INTS(1),
+    ),
+    QP_CONST_FLOATS(.5),
+  ),
+  QUERY_CONFIG(
+    ("tadpole", "dragon"),
+    barbell,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INT_MODIFY(0, IntNegative),
+    QP_CONST_INTS(1),
+    QP_INTS({ "p", QC_INT_BOUNDS_GEN(-127, 127) }),
+  ),
+  QUERY_CONFIG(
+    ("lollipop"),
+    barbell,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_CONST_INTS(1),
+    QP_INTS({ "p", QC_INT_BOUNDS_GEN(-127, 127) }),
+  ),
+  QUERY_CONFIG(
+    ("pan"),
+    barbell,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INT_MODIFY(0, IntNegative),
+    QP_CONST_INTS(1, 1),
+  ),
+  QUERY_CONFIG(
+    ("banner"),
+    barbell,
+    QP_CONST_INTS(-4, 1, 1),
+  ),
+  QUERY_CONFIG(
+    ("paw"),
+    barbell,
+    QP_CONST_INTS(-3, 1, 1),
+  ),
+  QUERY_CONFIG(
+    ("theta0"),
+    barbell,
+    QP_CONST_INTS(-5, -5, -2),
+  ),
+  QUERY_CONFIG(
+    ("nng"),
+    knng,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_CONST_INTS(1),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("td-delaunay"),
+    thetagone,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_CONST_INTS(3, 3),
+    QP_CONST_FLOATS(1.),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("theta"),
+    thetagone,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_CONST_INTS(3),
+    QP_INTS({ "k", QC_INT_BOUNDS(1, INT_MAX, 1, 63) }),
+    QP_CONST_FLOATS(0.),
+    QP_QUERY_MODIFY(ThetaModify, NULL),
+    QP_XY_DFL(),
   ),
 };
 

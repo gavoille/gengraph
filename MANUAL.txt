@@ -5526,7 +5526,7 @@ GRAPHES
 
 ....  ``''theta0''`` ((= ``''barbell'' -5 -5 -2``))
 
-         Graphe Theta_0. C'est un graphe à 7 sommets série-parallèle
+         Graphe Theta,,0,,. C'est un graphe à 7 sommets série-parallèle
          obtenu à partir d'un ``''cycle'' 6`` et en connectant deux
          sommets antipodaux par un ``''path'' 3``. C'est un graphe
          allumette, c'est-à-dire planaire et distance unitaire.

@@ -141,8 +141,8 @@ static query_config const graphConfs[] = {
     ("rarytree"),
     rarytree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "b", QC_INT_BOUNDS(2, INT_MAX, 1, 255) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "b", QC_INT_BOUNDS(2, INT_MAX, 1, 31) },
       { "z", QC_INT_BOUNDS(0, 1, 0, 1) },
     ),
   ),
@@ -150,9 +150,9 @@ static query_config const graphConfs[] = {
     ("ringarytree"),
     ringarytree,
     QP_INTS(
-      { "h", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
-      { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
-      { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "h", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+      { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 3) },
+      { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
       { "p", QC_INT_BOUNDS(0, 2, 0, 2) },
     ),
   ),
@@ -182,7 +182,7 @@ static query_config const graphConfs[] = {
     ("ktree"),
     ktree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
       { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(0),
@@ -191,7 +191,7 @@ static query_config const graphConfs[] = {
     ("kpath"),
     ktree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
       { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(1),
@@ -200,7 +200,7 @@ static query_config const graphConfs[] = {
     ("kstar"),
     ktree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
       { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(2),
@@ -209,8 +209,8 @@ static query_config const graphConfs[] = {
     ("rig"),
     rig,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 255) },
-      { "k", QC_INT_BOUNDS(1, INT_MAX, 0, 15) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 15) },
     ),
     QP_FLOATS({ "p", .checker = RigProbaChecker, .generator = ProbaGenerator }),
   ),
