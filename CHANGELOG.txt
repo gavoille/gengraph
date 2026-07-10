@@ -958,6 +958,8 @@ HISTORIQUE
            et [[``{quit}``]].
          - Nouvelle option : [[``-print-stack[-tree]``]].
 
-....  v6.5, janvier 2026 :
+....  v6.5, juillet 2026 :
          - Réécriture de la lecture des paramètres de graphes pour
-           tester facilement qu'ils fonctionnent tous.
+           tester facilement qu'ils ne plantent pas.
+         - Changement de la syntaxe des variantes : utilisation de mots
+           clés.

@@ -308,6 +308,18 @@ static void QueryParamFloatsCL(query * Q, query_param param)
   }
 }
 
+static void QueryParamConstStrings(query * Q, query_param param)
+/* Ajoute des constantes à Q->param.s (QP_CONST_STRINGS). */
+{
+  size_t i = Q->param.sLen;
+  Q->param.sLen += param.nbCstStrVals;
+  REALLOC(Q->param.s, Q->param.sLen);
+  for (int j = 0; j < param.nbCstStrVals; ++j) {
+    Q->param.s[i] = StrDup(param.cstStrVals[j]);
+    ++i;
+  }
+}
+
 static void QueryParamStringsCL(query * Q, query_param param)
 /*
   Lit un nombre fixe de chaines de caractères sur la ligne de commande
@@ -449,11 +461,14 @@ static void QueryParamRelIntVariantCL(query * Q, query_param param)
   Q->variant = ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || *val < 0 ? 1 : 0;
 }
 
-static void QueryParamXYDfl(query * Q, query_param param)
-/* Met en place un positionnement des sommets par défaut (QP_XY_DFL). */
+static void QueryParamXY(query * Q, query_param param)
+/*
+  Met en place un positionnement des sommets avec un type donné (QP_XY).
+*/
 {
   (void)param;
   InitQueryXY(Q);
+  Q->xy->type = param.xyType;
 }
 
 static void QueryParamXYMesh(query * Q, query_param param)
@@ -484,6 +499,7 @@ static query * QueryParamsCommandLine(query_config conf)
     [QPARAM_HYPERCUBE] = QueryParamHypercubeCL,
     [QPARAM_CONST_FLOATS] = QueryParamConstFloats,
     [QPARAM_FLOATS] = QueryParamFloatsCL,
+    [QPARAM_CONST_STRINGS] = QueryParamConstStrings,
     [QPARAM_STRINGS] = QueryParamStringsCL,
     [QPARAM_STRING_LIST] = QueryParamStringListCL,
     [QPARAM_INTSEL] = QueryParamIntSelCL,
@@ -494,7 +510,7 @@ static query * QueryParamsCommandLine(query_config conf)
     [QPARAM_CONST_VARIANT] = QueryParamConstVariant,
     [QPARAM_VARIANT] = QueryParamVariantCL,
     [QPARAM_RELINT_VARIANT] = QueryParamRelIntVariantCL,
-    [QPARAM_XY_DFL] = QueryParamXYDfl,
+    [QPARAM_XY] = QueryParamXY,
     [QPARAM_XY_MESH] = QueryParamXYMesh,
   };
   query * Q = new_query();

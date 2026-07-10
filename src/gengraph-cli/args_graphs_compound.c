@@ -1,7 +1,64 @@
 #include "args_query.h"
 #include "args.h"
+#include <gengraph/util/math.h>
 #include <gengraph/graphs/graphs.h>
 #include <gengraph/xy.h>
+
+
+/* Vérificateurs et générateurs spécifiques */
+
+static bool DThetaChecker(int * val, int valIndex, query * Q, void * data)
+{
+  (void)valIndex; (void)Q; (void)data;
+  if (*val < 2 || *val % 2 != 0) {
+    return false;
+  }
+  *val /= 2;
+  return true;
+}
+
+static int DThetaGenerator(int valIndex, query * Q, void * data)
+{
+  (void)valIndex; (void)Q; (void)data;
+  return randomu(31) + 1;
+}
+
+static bool RegularChecker(int * val, int valIndex, query * Q, void * data)
+{
+  (void)valIndex; (void)data;
+  return *val >= 0 && (*val % 2 == 0 || Q->param.i[1] % 2 == 0);
+}
+
+static int RegularGenerator(int valIndex, query * Q, void * data)
+{
+  (void)valIndex; (void)data;
+  return Q->param.i[1] % 2 == 0 ? randomu(32) : randomu(16) * 2;
+}
+
+static bool CubicChecker(int * val, int valIndex, query * Q, void * data)
+{
+  (void)valIndex; (void)Q; (void)data;
+  return *val >= 0 && *val % 2 == 0;
+}
+
+static int CubicGenerator(int valIndex, query * Q, void * data)
+{
+  (void)valIndex; (void)Q; (void)data;
+  return randomu(16) * 2;
+}
+
+static bool PlrgChecker(double * val, int valIndex, query * Q, void * data)
+{
+  (void)valIndex; (void)data;
+  int n = Q->param.i[0];
+  free(Q->param.i);
+  Q->param.i = power_law_seq(n, *val, NULL);
+  if (Q->param.i == NULL) {
+    return false;
+  }
+  Q->param.iLen = Q->param.i[0] + 1;
+  return true;
+}
 
 
 /* Fonctions pour adapter les valeurs */
@@ -53,7 +110,7 @@ static void KingModify(query * Q, void * data)
 {
   (void)data;
   Q->xy->norm = NORM_LMAX;
-  Q->param.i[0] = Q->param.i[0] * Q->param.i[1];
+  Q->param.i[0] *= Q->param.i[1];
 }
 
 static void MobiusModify(query * Q, void * data)
@@ -73,6 +130,46 @@ static void ThetaModify(query * Q, void * data)
 {
   (void)data;
   Q->param.d[0] = 6. / Q->param.i[2];
+}
+
+static void DThetaModify(query * Q, void * data)
+{
+  (void)data;
+  Q->param.d[0] = 3. / Q->param.i[2];
+}
+
+static void YaoModify(query * Q, void * data)
+{
+  (void)data;
+  Q->param.d[0] = 2. / Q->param.i[2];
+}
+
+static void PercolationModify(query * Q, void * data)
+{
+  (void)data;
+  query * subQ = Q->param.Q[0];
+  subQ->param.i[0] *= subQ->param.i[1];
+  subQ->xy->norm = NORM_L1;
+  Q->param.d[0] = 1. - Q->param.d[0];
+}
+
+static void HudgModify(query * Q, void * data)
+{
+  (void)data;
+  Q->xy->power = Q->param.d[0];
+  Q->xy->norm = NORM_HYPER;
+}
+
+static void TreePartModify(query * Q, void * data)
+{
+  (void)data;
+  char const * funcDefs[] = {
+      "p(n, 1) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1); p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
+      "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1; p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
+      "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1); p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
+    };
+  Q->param.s[0] = StrDup(funcDefs[Q->variant]);
+  Q->variant = 0;
 }
 
 
@@ -764,6 +861,218 @@ static query_config const compoundGraphConfs[] = {
     QP_CONST_FLOATS(0.),
     QP_QUERY_MODIFY(ThetaModify, NULL),
     QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("dtheta"),
+    thetagone,
+    QP_INTS({ "n",  QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_CONST_INTS(3),
+    QP_INTS({ "k", .checker = DThetaChecker, .generator = DThetaGenerator }),
+    QP_CONST_FLOATS(0.),
+    QP_QUERY_MODIFY(DThetaModify, NULL),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("yao"),
+    thetagone,
+    QP_INTS({ "n",  QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_CONST_INTS(0),
+    QP_INTS({ "k", QC_INT_BOUNDS(1, INT_MAX, 1, 63) }),
+    QP_CONST_FLOATS(0.),
+    QP_QUERY_MODIFY(YaoModify, NULL),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("percolation"),
+    op_del_e,
+    QP_QUERY_CONFIG(
+      udg,
+      QP_INTS(
+        { "a", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+        { "b", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      ),
+      QP_CONST_FLOATS(1.),
+      QP_XY_MESH(XY_MESH_X, 0, 0),
+    ),
+    QP_FLOATS({ "p", QC_FLOAT_PROBA() }),
+    QP_QUERY_MODIFY(PercolationModify, NULL),
+  ),
+  QUERY_CONFIG(
+    ("hudg"),
+    udg,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_FLOATS({ "r", QC_FLOAT_BOUNDS_GEN(-.5, 1.5) }),
+    QP_XY(XY_HYPER),
+    QP_QUERY_MODIFY(HudgModify, NULL),
+  ),
+  QUERY_CONFIG(
+    ("point"),
+    ring,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_CONST_INTS(0),
+    QP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
+    ("star-polygon"),
+    ring,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_CONST_INTS(1, 1),
+    QP_XY(XY_DISK),
+  ),
+  QUERY_CONFIG(
+    ("convex-polygon"),
+    ring,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_CONST_INTS(1, 1),
+    QP_XY(XY_CONVEX),
+  ),
+  QUERY_CONFIG(
+    ("regular"),
+    fdrg,
+    QP_CONST_INTS(2),
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "d", .checker = RegularChecker, .generator = RegularGenerator },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("cubic"),
+    fdrg,
+    QP_CONST_INTS(2),
+    QP_INTS({ "n", .checker = CubicChecker, .generator = CubicGenerator }),
+    QP_CONST_INTS(3),
+  ),
+  QUERY_CONFIG(
+    ("plrg"),
+    bdrg,
+    QP_INTS({ "n", QC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+    QP_FLOATS({ "t", .checker = PlrgChecker, .generator = FloatBoundsGenerator, .data = (double[]){ 0., DBL_MAX, 1., 5. } }),
+  ),
+
+  // Graphes orientés composés
+  QUERY_CONFIG(
+    ("tree-fibo"),
+    calls_tree,
+    QP_DIRECTED(),
+    QP_VARIANT("normal", "ext"),
+    QP_CONST_STRINGS("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)", "f"),
+    QP_CONST_INTS(1),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
+  ),
+  QUERY_CONFIG(
+    ("tree-part"),
+    calls_tree,
+    QP_DIRECTED(),
+    QP_VARIANT("a", "b", "c"),
+    QP_CONST_STRINGS(NULL, "p"),
+    QP_QUERY_MODIFY(TreePartModify, NULL),
+    QP_VARIANT("normal", "ext"),
+    QP_CONST_INTS(2),
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+      { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("tree-binom"),
+    calls_tree,
+    QP_DIRECTED(),
+    QP_VARIANT("normal", "ext"),
+    QP_CONST_STRINGS("binom(n, 0) = 1; binom(n, n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)", "binom"),
+    QP_CONST_INTS(2),
+    QP_INTS(
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+      { "k", QC_INT_BOUNDS2(0, 1, 0) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("syracuse"),
+    collatz,
+    QP_DIRECTED(),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_CONST_INTS(4, 1, 0, 3, 1),
+  ),
+  QUERY_CONFIG(
+    ("kakutami_3x+1"),
+    collatz,
+    QP_DIRECTED(),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_CONST_INTS(4, 1, 0, 6, 2),
+  ),
+  QUERY_CONFIG(
+    ("kakutami_5x+1"),
+    collatz,
+    QP_DIRECTED(),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_CONST_INTS(12,
+      //       mod6  relation
+       3, 0, //  0    div2
+      30, 6, //  1    5x+1
+       3, 0, //  2    div2
+       2, 0, //  3    div3
+       3, 0, //  4    div2
+      30, 6, //  5    5x+1
+    ),
+  ),
+  QUERY_CONFIG(
+    ("kakutami_7x+1"),
+    collatz,
+    QP_DIRECTED(),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_CONST_INTS(60,
+      //         mod30  relation
+       15,  0, //  0     div2
+      210, 30, //  1     7x+1
+       15,  0, //  2     div2
+       10,  0, //  3     div3
+       15,  0, //  4     div2
+        6,  0, //  5     div5
+       15,  0, //  6     div2
+      210, 30, //  7     7x+1
+       15,  0, //  8     div2
+       10,  0, //  9     div3
+       15,  0, // 10     div2
+      210, 30, // 11     7x+1
+       15,  0, // 12     div2
+      210, 30, // 13     7x+1
+       15,  0, // 14     div2
+       10,  0, // 15     div3
+       15,  0, // 16     div2
+      210, 30, // 17     7x+1
+       15,  0, // 18     div2
+      210, 30, // 19     7x+1
+       15,  0, // 20     div2
+       10,  0, // 21     div3
+       15,  0, // 22     div2
+      210, 30, // 23     7x+1
+       15,  0, // 24     div2
+        6,  0, // 25     div5
+       15,  0, // 26     div2
+       10,  0, // 27     div3
+       15,  0, // 28     div2
+      210, 30, // 29     7x+1
+    ),
+  ),
+  QUERY_CONFIG(
+    ("farkas"),
+    collatz,
+    QP_DIRECTED(),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_CONST_INTS(24,
+      //       mod12 relation
+       6, 0, //  0    div2
+       6, 6, //  1    (x+1)/2
+       6, 0, //  2    div2
+       4, 0, //  3    div3
+       6, 0, //  4    div2
+       6, 6, //  5    (x+1)/2
+       6, 0, //  6    div2
+      18, 6, //  7    (3x+1)/2
+       6, 0, //  8    div2
+       4, 0, //  9    div3
+       6, 0, // 10    div2
+      18, 6, // 11    (3x+1)/2
+    ),
   ),
 };
 

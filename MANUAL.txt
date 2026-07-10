@@ -3745,34 +3745,6 @@ GRAPHES
          sommet d'une clique possède exactement un voisin (choisi
          aléatoirement uniforme) parmi les 2n extrémités d'arêtes.
 
-....  ``''calls-tree'' [normal|ext] <définition> f n_1 … n_k .``
-
-         Arbre des appels pour la fonction récursive définie par la
-         chaine ``définition``, en partant de ``f(n_1, …, n_k)``.
-
-         La variante ``ext`` permet d'obtenir des étiquettes plus
-         détaillées (avec ``[[-label]] 1``), avec nom de fonction et
-         valeur.
-
-         Voir ``''tree-fibo''``, ``''tree-part''`` et ``''tree-binom''``
-         pour des exemples.
-
-         /!\Attention :/!\ L'évaluation des opérateurs se fait toujours
-         de droite à gauche (contrainte de l'analyseur LL), il faut
-         donc constamment mettre des parenthèses.
-
-         Ex : gengraph ''calls-tree'' "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2);
-                  syr(n) = syr((3 * n) + 1)" syr 42 . -label 1 -visu
-
-         Il est possible de spécifier plusieurs gardes pour un même cas
-         de fonction, chacune entre crochets. Il est possible de
-         combiner l'usage de plusieurs fonctions avec des noms
-         différents. Les opérateurs de garde pris en charge sont ``= <>
-         < > <= >=``. Les opérateurs de calcul pris en charge sont ``+ -
-         * / % ^``. La division utilisée est la division entière. Toutes
-         les valeurs spécifiées ou calculées doivent être des entiers
-         compris dans l'intervalle ]-2^^31^^, 2^^31^^[.
-
 ....  ``''kout'' n k``
 
          Graphe à n sommets k-dégénéré créé par le processus aléatoire
@@ -4926,6 +4898,34 @@ GRAPHES
          temps quadratique en le nombre de sommets final du graphe si
          n<0, et O(kn²) si n>0.
 
+....  ``''calls-tree'' [normal|ext] <définition> f n_1 … n_k .``
+
+         Arbre des appels pour la fonction récursive définie par la
+         chaine ``définition``, en partant de ``f(n_1, …, n_k)``.
+
+         La variante ``ext`` permet d'obtenir des étiquettes plus
+         détaillées (avec ``[[-label]] 1``), avec nom de fonction et
+         valeur.
+
+         Voir ``''tree-fibo''``, ``''tree-part''`` et ``''tree-binom''``
+         pour des exemples.
+
+         /!\Attention :/!\ L'évaluation des opérateurs se fait toujours
+         de droite à gauche (contrainte de l'analyseur LL), il faut
+         donc constamment mettre des parenthèses.
+
+         Ex : gengraph ''calls-tree'' "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2);
+                  syr(n) = syr((3 * n) + 1)" syr 42 . -label 1 -visu
+
+         Il est possible de spécifier plusieurs gardes pour un même cas
+         de fonction, chacune entre crochets. Il est possible de
+         combiner l'usage de plusieurs fonctions avec des noms
+         différents. Les opérateurs de garde pris en charge sont ``= <>
+         < > <= >=``. Les opérateurs de calcul pris en charge sont ``+ -
+         * / % ^``. La division utilisée est la division entière. Toutes
+         les valeurs spécifiées ou calculées doivent être des entiers
+         compris dans l'intervalle ]-2^^31^^, 2^^31^^[.
+
 ....  ``''random-permutation'' n``
 
          Graphe aléatoire pouvant être utilisé par l'opération ``''-op
@@ -5262,7 +5262,7 @@ GRAPHES
          zèbre étant une pièce hypothétique se déplaçant de 2 cases
          selon un axe et de 3 selon l'autre.
 
-....  ``''king'' p q`` ((= ``''udg'' pq 1 [[-norm]] Lmax [[-xy mesh-x]] p``))
+....  ``''king'' p q`` ((= ``''udg'' pq 1 [[-xy mesh-x]] p [[-norm]] Lmax``))
 
          Graphe des déplacements d'un roi dans un échiquier p×q. Il
          s'agit d'une grille p×q avec les diagonales.
@@ -5590,7 +5590,7 @@ GRAPHES
          seulement si k≥2. En fait, ce n'est pas tout à fait le graphe
          de Yao (voir ``''thetagone''``).
 
-....  ``''percolation'' a b p`` ((= ``''udg'' a·b 1 [[-norm]] L1 ''-op del-e'' 1-p [[-xy mesh-x]] a``))
+....  ``''percolation'' a b p`` ((= ``''udg'' a·b 1 [[-xy mesh-x]] a [[-norm]] L1 ''-op del-e'' 1-p``))
 
          Grille de percolation à coordonnées entières (i,j) de [0,a[ ×
          [0,b[ où p représente la probabilité d'existence de chaque
@@ -5598,7 +5598,7 @@ GRAPHES
          del-e'' 1-p`` est qu'ici le graphe est géométrique, donc
          dessiné selon une grille avec ``dot``.
 
-....  ``''hudg'' n r`` ((= ``''udg'' n r [[-norm]] hyper [[-xy hyper]] r``))
+....  ``''hudg'' n r`` ((= ``''udg'' n r [[-xy hyper]] r [[-norm]] hyper``))
 
          Graphe géométrique aléatoire hyperbolique sur n points du
          disque unité. Deux sommets sont adjacents si leurs points sont
@@ -5643,7 +5643,7 @@ GRAPHES
 ....  ``''plrg'' n t`` ((= ``''bdrg'' n_1 d_1 … n_k d_k .``))
 
          Power-Law Random Graph (ou scale-free graph). Graphe aléatoire
-         à n sommets dont la distribution des degrés suit une loi en
+         à n>0 sommets dont la distribution des degrés suit une loi en
          puissance d'exposant t>0 (typiquement un réel t∈]2,3[), la
          probabilité qu'un sommet soit de degré i>0 étant
          proportionnelle à 1/i^t. Plus précisément, la distribution est
@@ -5652,7 +5652,7 @@ GRAPHES
          - d_1=1, n_1=⌊exp(𝛼)⌋ + n-s(𝛼)
          - d_i=i, n_i=⌊exp(𝛼)/i^t⌋ pour 2≤i≤p(𝛼)
 
-         où a est un réel minimisant |n-s(𝛼)| avec p(𝛼)=⌊exp(𝛼/t)⌋ et
+         où 𝛼 est un réel minimisant |n-s(𝛼)| avec p(𝛼)=⌊exp(𝛼/t)⌋ et
          s(𝛼)=∑_{i=1}^{p(𝛼)} ⌊exp(𝛼)/i^t⌋. Ce sont les mêmes graphes
          que ceux générés par Brady-Cowen'06 ou ceux étudiés par Lu'01.
 
@@ -5674,7 +5674,7 @@ GRAPHES
 
          !!! ''calls-tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f $n .
 
-....  ``''tree-part'' n k [variant v]`` ((= ``''calls-tree'' "…" p n k .``))
+....  ``''tree-part'' [a|b|c] n k`` ((= ``''calls-tree'' "…" p n k .``))
 
          Arbre des appels pour la fonction récursive calculant le nombre
          p(n,k) de partitions de l'entier n>0 en 0<k≤n parts. Il est
@@ -5687,22 +5687,23 @@ GRAPHES
          Ex : gengraph ''tree-part'' 22 6 [[-label]] 1 [[-dot filter]] dot [[-visu]]
               gengraph ''tree-part'' 22 6 -undirected -check deg
 
-         Il existe deux variantes, calculant également p(n,k), avec des
-         récurrences légèrement différentes.
+         La variante par défaut est ``a``. Il en existe deux autres,
+         calculant également p(n,k), avec des récurrences légèrement
+         différentes.
 
-         - Pour ``v``=1 elle est : p(n,k) = 0 si n<k, p(n,k) = 1 si k=1
-           ou k=n, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon. Dans ce cas
-           l'arbre est binaire complet (chaque sommet a 0 ou 2 fils),
-           mais le nombre de feuilles n'est plus p(n,k), il est plus
-           grand. De plus il a plus de sommets que la variante par
-           défaut (``v``=0).
-
-         - Pour ``v``=2 elle est : p(n,k) = 1 si k=1 ou k=n, p(n,k) =
+         - Variante ``b`` : p(n,k) = 0 si n<k, p(n,k) = 1 si k=1 ou k=n,
+           et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon. Dans ce cas, l'arbre
+           est binaire complet (chaque sommet a 0 ou 2 fils), mais le
+           nombre de feuilles n'est plus p(n,k), il est plus grand. De
+           plus, il a plus de sommets que la variante par défaut
+           (``a``).
+         - Variante ``c`` : p(n,k) = 1 si k=1 ou k=n, p(n,k) =
            p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon.
            Elle est très proche de ``v``=0 avec un nombre de feuilles
            égal à p(n,k) et un arbre qui est binaire mais pas complet.
-           Cette variante possède moins de sommets ayant 1 fils que
-           ``v``=0, et donc encore moins de sommets que ``v``=1.
+           Cette variante possède moins de sommets ayant 1 fils que la
+           variante ``a``, et donc encore moins de sommets que la
+           variante ``b``.
 
          Les invocations des trois variantes ``''tree-part'' $n $k``
          sont équivalentes aux invocations suivantes de

@@ -395,19 +395,6 @@ static query_config const graphConfs[] = {
     ),
   ),
   QUERY_CONFIG(
-    ("calls-tree"),
-    calls_tree,
-    QP_VARIANT("normal", "ext"),
-    QP_STRINGS(
-      { "définition", "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2); syr(n) = syr((3 * n) + 1)" },
-      { "f", "syr" },
-    ),
-    QP_INT_LIST(
-      ("k", QC_INT_BOUNDS_GEN(1, 1)),
-      { "n_%d", QC_INT_BOUNDS_GEN(1, 1000000) },
-    ),
-  ),
-  QUERY_CONFIG(
     ("kout"),
     kout,
     QP_INTS(
@@ -893,6 +880,20 @@ static query_config const graphConfs[] = {
       ("k", QC_INT_BOUNDS_GEN(0, 15)),
       { "a_%d", QC_INT_BOUNDS_GEN(-31, 31) },
       { "b_%d", QC_INT_BOUNDS_GEN(-31, 31) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("calls-tree"),
+    calls_tree,
+    QP_DIRECTED(),
+    QP_VARIANT("normal", "ext"),
+    QP_STRINGS(
+      { "définition", "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2); syr(n) = syr((3 * n) + 1)" },
+      { "f", "syr" },
+    ),
+    QP_INT_LIST(
+      ("k", QC_INT_BOUNDS_GEN(1, 1)),
+      { "n_%d", QC_INT_BOUNDS_GEN(1, 1000000) },
     ),
   ),
   QUERY_CONFIG(

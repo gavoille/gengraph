@@ -98,6 +98,7 @@ typedef enum {
   QPARAM_HYPERCUBE,
   QPARAM_CONST_FLOATS,
   QPARAM_FLOATS,
+  QPARAM_CONST_STRINGS,
   QPARAM_STRINGS,
   QPARAM_STRING_LIST,
   QPARAM_INTSEL,
@@ -108,7 +109,7 @@ typedef enum {
   QPARAM_CONST_VARIANT,
   QPARAM_VARIANT,
   QPARAM_RELINT_VARIANT,
-  QPARAM_XY_DFL,
+  QPARAM_XY,
   QPARAM_XY_MESH,
 } query_param_type;
 
@@ -147,6 +148,11 @@ typedef struct query_param {
       int nbFloatVals;
       float_val_info * floatVals;
     };
+    // QP_CONST_STRINGS
+    struct {
+      int nbCstStrVals;
+      char const * * cstStrVals;
+    };
     // QP_STRINGS
     struct {
       int nbStrVals;
@@ -174,6 +180,8 @@ typedef struct query_param {
     } variant;
     // QP_RELINT_VARIANT
     int_val_info intVal;
+    // QP_XY
+    int xyType;
     // QP_XY_MESH
     struct {
       int type;
@@ -277,6 +285,14 @@ typedef struct query_param {
     .floatVals = (float_val_info[]){ __VA_ARGS__ }, \
   }
 
+// Des chaines de caractères constantes
+#define QP_CONST_STRINGS(...) \
+  (query_param){ \
+    QPARAM_CONST_STRINGS, \
+    .nbCstStrVals = lit_array_len(char const *, { __VA_ARGS__ }), \
+    .cstStrVals = (char const *[]){ __VA_ARGS__ }, \
+  }
+
 // Une liste de chaînes de caractères de longueur fixe
 #define QP_STRINGS(...) \
   (query_param){ \
@@ -299,8 +315,8 @@ typedef struct query_param {
 #define QP_INTSEL(name) (query_param){ QPARAM_INTSEL, .valName = name }
 
 // Une modification arbitraire de la requête
-#define QP_QUERY_MODIFY(modify_, data_) \
-  (query_param){ QPARAM_QUERY_MODIFY, .queryModify = { .modify = modify_, .data = data_ } }
+#define QP_QUERY_MODIFY(modify_, ...) \
+  (query_param){ QPARAM_QUERY_MODIFY, .queryModify = { .modify = modify_, .data = __VA_ARGS__ } }
 
 // Une requête prédéfinie
 #define QP_QUERY_CONFIG(methods, ...) \
@@ -333,8 +349,10 @@ typedef struct query_param {
 #define QP_RELINT_VARIANT(...) (query_param){ QPARAM_RELINT_VARIANT, .intVal = { __VA_ARGS__ } }
 
 // Le positionnement par défaut
-#define QP_XY_DFL() \
-  (query_param){ QPARAM_XY_DFL }
+#define QP_XY_DFL() (query_param){ QPARAM_XY, .xyType = XY_UNIF }
+
+// Un type de positionnement donné
+#define QP_XY(type) (query_param){ QPARAM_XY, .xyType = type }
 
 // Un positionnement en filet avec largeur verticale définie par un des paramètres entiers
 #define QP_XY_MESH(type, paramIndex, round) \
