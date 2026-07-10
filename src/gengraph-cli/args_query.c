@@ -330,7 +330,7 @@ static void QueryParamStringsCL(query * Q, query_param param)
   Q->param.sLen += param.nbStrVals;
   REALLOC(Q->param.s, Q->param.sLen);
   for (int j = 0; j < param.nbStrVals; ++j) {
-    str_val_info info = param.strVals[i];
+    str_val_info info = param.strVals[j];
     Q->param.s[i] = StrDup(NextArg(info.name));
     ++i;
   }
