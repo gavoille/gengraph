@@ -16,6 +16,29 @@
 
 
 /*
+  À mettre dans les switch, avant les cas non précédés de break ou return.
+  Par exemple :
+
+    switch (something) {
+    case 1:
+      printf("OK\n");
+      FALLTHROUGH;
+    case 2:
+      printf("OK\n");
+      break;
+    case 3:
+      printf("KO\n");
+      break;
+    }
+*/
+#if __STDC_VERSION__ >= 202311L
+  #define FALLTHROUGH [[fallthrough]]
+#else
+  #define FALLTHROUGH __attribute__((fallthrough))
+#endif
+
+
+/*
   Renvoie la valeur de T[index] si présente, sinon dfl.
   T doit être un tableau déclaré dans le bloc, pour que sa taille soit connue.
 */

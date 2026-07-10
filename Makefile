@@ -1,3 +1,6 @@
+AR ?= ar
+RANLIB ?= ranlib 
+
 BUILD := _build
 BINDIR := $(BUILD)
 SRC := $(shell find src -name '*.c' | sort)
@@ -5,8 +8,6 @@ SRCSUBDIRS := $(shell cd src/ && find * -type d)
 CLIH_SRC := $(wildcard src/clih/*.c)
 MANUAL := MANUAL.txt CHANGELOG.txt
 DEPFILES := $(SRC:src/%.c=$(BUILD)/obj/deps/%.dep)
-AR ?= ar
-RANLIB ?= ranlib 
 
 DEPPROG := $(BUILD)/tools/dependencies
 LIB := $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
@@ -81,13 +82,10 @@ clean:
 	$(RM) -r coverage.* *.json *.html .gitlab-ci-local *.xml
 
 build-test: $(TESTEXE)
-
 test: build-test
 	./run-tests.sh
-
 clean-test:
 	$(RM) $(TESTEXE)
-
 html-coverage: test
 	gcovr --html-details coverage.html --exclude-directory $(BUILD)/test 
 
