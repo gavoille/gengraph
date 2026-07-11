@@ -84,7 +84,7 @@ double FloatBoundsGenerator(int valIndex, query * Q, void * data)
 {
   (void)valIndex; (void)Q;
   double * bounds = data;
-  return (double)RAND64() / UINT64_MAX * (bounds[3] - bounds[2]) + bounds[2];
+  return (double)RAND64() / (double)UINT64_MAX * (bounds[3] - bounds[2]) + bounds[2];
 }
 
 bool ProbaChecker(double * val, int valIndex, query * Q, void * data)
@@ -96,7 +96,7 @@ bool ProbaChecker(double * val, int valIndex, query * Q, void * data)
 double ProbaGenerator(int valIndex, query * Q, void * data)
 {
   (void)valIndex; (void)Q; (void)data;
-  return (double)RAND64() / UINT64_MAX;
+  return (double)RAND64() / (double)UINT64_MAX;
 }
 
 
