@@ -41,7 +41,7 @@ int main(void)
 
 
   int nbTests[] = { 20, 100 };
-  char const * randomArgs[][2] = { { "20", ".4" }, { "5", ".5" } };
+  char const * randomArgs[][2] = { { "15", ".4" }, { "5", ".5" } };
 
   for (size_t i = 0; i < array_len(nbTests); ++i) {
     for (int j = 0; j < nbTests[i]; ++j) {

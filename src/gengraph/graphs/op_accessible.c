@@ -148,7 +148,7 @@ int group_op_cc(query * Q)
   --subQ->refs;
   for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * newQ = new_query();
-    newQ->adj = &opaux_vassoc;
+    newQ->methods = &opaux_vassoc;
     newQ->gName = Q->gName;
     newQ->gType = Q->gType;
     ALLOC(newQ->param.Q, 1);

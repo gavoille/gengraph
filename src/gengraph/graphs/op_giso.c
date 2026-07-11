@@ -26,8 +26,8 @@ int op_apply_giso(query * Q)
       TransferPropertiesToSubQ(Q, permQ);
       permQ->directed = true;
     }
-    adjacency_t random_permutation;
-    if (permQ->adj == random_permutation && permQ->param.i[0] < 0) {
+    query_methods random_permutation;
+    if (permQ->methods == random_permutation && permQ->param.i[0] < 0) {
       permQ->param.i[0] = subQ->n; // pour faire fonctionner -op permute
     }
     QueryInit(permQ);

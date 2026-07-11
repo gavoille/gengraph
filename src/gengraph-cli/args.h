@@ -37,11 +37,6 @@ inline void CheckProba(double p)
 void RemoveGroupsAfterStack(void);
 void ParseArgs(int begin, int end);
 
-// args_graphs.c
-int * GetUserInts(int * userInts, size_t * len, char const * userName);
-query * ParseGraphArgs(void);
-query * ParseOperationArgs(void);
-
 // args_misc.c
 query * GetLastQuery(void);
 void InitializedIsError(query * Q, bool onlyMultiRefs);

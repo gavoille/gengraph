@@ -85,8 +85,8 @@ int for_graph(query * Q)
     bool * varsInvertDir;
   };
 
-  int const nbVars = Q->param.i[0],
-    nbGuards = Q->param.sLen - nbVars * VAR_SLOTS - 2;
+  int const nbVars = Q->param.i[0] / VAR_SLOTS,
+    nbGuards = Q->param.sLen - Q->param.i[0] - 2;
 
   switch (Q->code) {
   case QUERY_INIT: {
@@ -96,7 +96,7 @@ int for_graph(query * Q)
 
     NALLOC(FDExpression, exprs, Q->param.sLen);
     for (int i = 0; i < (int)Q->param.sLen; ++i) {
-      if (i / VAR_SLOTS < Q->param.i[0] && i % VAR_SLOTS == 0) {
+      if (i / VAR_SLOTS < nbVars && i % VAR_SLOTS == 0) {
         exprs[i].type = FD_VAL_NONE; // nom de variable, pas une expression
       } else {
         Slice(FDLexUnit) lexUnits = FDLexify(Q->param.s[i]);

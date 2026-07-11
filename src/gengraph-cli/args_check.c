@@ -18,6 +18,35 @@ typedef struct {
   .nbInts = lit_array_len(char const *, { __VA_ARGS__ }), .intsNames = (char const *[]){ __VA_ARGS__ }
 
 
+static int * GetUserInts(int * userInts, size_t * len, char const * userName)
+/*
+  Lit sur la ligne de commande une liste d'entiers terminée par "." et
+  l'ajoute à la fin d'userInts qui doit être de taille *len. userInts
+  est réalloué et renvoyé. userInts et len peuvent tous les deux être
+  NULL. userName est le nom de paramètre, affiché en cas d'erreur. Il
+  peut contenir "%d", remplacé par le numéro d'entier lu.
+*/
+{
+  int k = ARGS.argi;
+  while (strcmp(NextArg("."), ".") != 0);
+  int n = ARGS.argi - 1 - k, s = 0;
+  if (len != NULL) {
+    s = *len;
+    *len += 1 + n;
+  }
+  REALLOC(userInts, s + 1 + n);
+  userInts[s] = n;
+  ARGS.argi = k;
+  char argName[strlen(userName) + 16];
+  for (int t = 1; t <= n; ++t) {
+    sprintf(argName, userName, t);
+    NextArg(argName, "%d", &userInts[s + t]);
+  }
+  NextArg(".");
+  return userInts;
+}
+
+
 static void ParseRoutingArgs(void)
 /*
   Met en place les données d'une option -check routing à partir des

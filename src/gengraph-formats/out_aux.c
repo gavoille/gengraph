@@ -43,7 +43,7 @@ static bool PrintGraphNameAux(FILE * file, query * Q, int code, bool seed)
   parenthèse ou de rajouter une virgule).
 */
 {
-  if (Q->adj == stored && Q->param.QLen == 1) {
+  if (Q->methods == stored && Q->param.QLen == 1) {
     return PrintGraphNameAux(file, Q->param.Q[0], code, seed);
   }
 

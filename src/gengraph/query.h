@@ -16,12 +16,12 @@ typedef struct graph graph;
 typedef struct query query;
 typedef struct query_xy query_xy;
 
-typedef int adjacency_t(query * Q);
+typedef int query_methods(query * Q);
 
 /* Paramètres et données d'une requête de la pile de requêtes. */
 struct query {
   // utilisé par les générateurs
-  adjacency_t * adj; // fonction d'adjacence
+  query_methods * methods; // méthodes de la requête, gérées par une seule fonction
   int genMode; // une valeur GENMODE_*
   bool loop; // si les boucles sont activées en mode non -fast
   int label; // le mode d'étiquetage : 1=QUERY_NAME, 2=numéros, 3=positions
@@ -31,7 +31,7 @@ struct query {
   cstring gType; // type du graphe : "" ou "-op " (à mettre en préfixe du nom)
 
   // informations de gestion
-  bool isGroup; // vrai si adj n'est pas une fonction d'adjacence mais génère un groupe de graphes
+  bool isGroup; // vrai si methods n'est pas une fonction de méthodes mais génère un groupe de graphes
   bool initialized; // devient vrai après que QueryInit a été appelée
   int id; // l'identifiant (-id), négatif si aucun
   int refs; // le nombre de fois que la requête est référencée (voir free_query)
@@ -40,7 +40,7 @@ struct query {
   bool directed; // graphe orienté ou non
   query_xy * xy; // données pour les graphes géométriques
 
-  // utilisé par les fonctions d'adjacence
+  // utilisé par les méthodes
   uint64_t seed; // graine utilisée (définie à la création ou via -seed)
   bool inheritedSeed; // si la graine est héritée du parent (cas des graphes composés)
   pcg32_random_t rng; // générateur de nombres aléatoires, utilisé pour générer le graphe
@@ -58,7 +58,7 @@ struct query {
   int code; // code QUERY_* correspondant à l'énumération ci-dessous
   int i, j; // paire/couple de sommets interrogé, ou retourné (QUERY_EDGE)
 
-  // données remises par les fonctions d'adjacence
+  // données remises par les méthodes
   int error; // code d'erreur, 0 si tout est ok, >0 sinon
   int n, d; // nombre de sommets du graphe (QUERY_INIT), degré du sommet demandé (QUERY_LIST)
   int * L; // voisins du sommet demandé (QUERY_LIST)
@@ -66,7 +66,7 @@ struct query {
   graph * G; // graphe (utilisé par les graphes basés sur stored)
   char name[NAMEMAX]; // nom du sommet i (QUERY_NAME)
 
-  // données internes des fonctions d'adjacence
+  // données internes des méthodes
   void * data; // free_query() appelle free(data), ce qui aide dans la plupart des cas
 };
 
@@ -76,10 +76,10 @@ enum {
   GENMODE_FAST,   // -fast : génération des arêtes
 };
 
-// Codes de requête donnés aux fonctions d'adjacence ainsi qu'à Out()
+// Codes de requête pour identifier la méthode de Q->methods, utilisés aussi par Out()
 enum {
-  QUERY_INIT,   // résultat dans ->n, initialise la fonction
-  QUERY_END,    // termine la fonction
+  QUERY_INIT,   // résultat dans ->n, initialise la requête
+  QUERY_END,    // déinitialise la requête (appelé par free_query)
   QUERY_REINIT, // réinitialise (pour QUERY_EDGE)
 
   QUERY_ADJ,    // résultat dans ->a
@@ -105,7 +105,7 @@ typedef struct {
 
 // pour exécuter facilement une étape d'une requête, bas niveau ;
 // en général, il faut utiliser les fonctions haut niveau ci-dessous
-#define QueryCall(Q, step) ((Q)->code = QUERY_##step, (Q)->adj(Q))
+#define QueryCall(Q, step) ((Q)->code = QUERY_##step, (Q)->methods(Q))
 
 inline int QueryAdj(query * Q, int i, int j)
 /* Exécute l'étape QUERY_ADJ. */
@@ -115,7 +115,7 @@ inline int QueryAdj(query * Q, int i, int j)
   if (!Q->loop && i == j) {
     Q->a = 0;
   } else {
-    Q->adj(Q);
+    Q->methods(Q);
   }
   return Q->a;
 }
@@ -145,7 +145,7 @@ graph * GenQueryGraph(query * Q);
 void MakeQueryStored(query * Q);
 
 
-adjacency_t stored_noname, stored; // utilisé pour un graphe déjà chargé
+query_methods stored_noname, stored; // utilisé pour un graphe déjà chargé
 
 
 #endif

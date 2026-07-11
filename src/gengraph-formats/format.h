@@ -92,7 +92,7 @@ void OutputGroup(cstring filename, query_group_t QG, bool freeQ);
 void PrintGraph(graph* G);
 
 
-adjacency_t load, group_load;
+query_methods load, group_load;
 
 
 #endif

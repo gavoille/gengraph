@@ -44,12 +44,12 @@ int main(void)
   assert(IsSameGraph(QSTACK.stack[0], QSTACK.stack[1]));
   ClearStacks();
 
-  Run("tree-part", "6", "3", "variant", "1", "-fast", "load-str", "1->0 2->1 3->1 4->3 5->3 6->0", "-fast");
+  Run("tree-part", "b", "6", "3", "-fast", "load-str", "1->0 2->1 3->1 4->3 5->3 6->0", "-fast");
   assert(QSTACK.cur == 1);
   assert(IsSameGraph(QSTACK.stack[0], QSTACK.stack[1]));
   ClearStacks();
 
-  Run("tree-part", "6", "3", "variant", "2", "-fast", "load-str", "1->0 2->1 3->1 4->3 5->0", "-fast");
+  Run("tree-part", "c", "6", "3", "-fast", "load-str", "1->0 2->1 3->1 4->3 5->0", "-fast");
   assert(QSTACK.cur == 1);
   assert(IsSameGraph(QSTACK.stack[0], QSTACK.stack[1]));
   ClearStacks();

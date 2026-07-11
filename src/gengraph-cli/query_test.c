@@ -63,7 +63,7 @@ bool qtest_init(query * Q, void * data)
 
 
 bool qtest_store(query * Q, void * data)
-{ (void)data; return Q->adj == stored; }
+{ (void)data; return Q->methods == stored; }
 
 
 bool qtest_prop(query * Q, void * data)
