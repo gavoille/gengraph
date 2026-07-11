@@ -70,15 +70,15 @@ int kpage(query* Q)
       }
     }
 
-    DEBUG(
-          for(p=0;p<k;p++){
-            printf("――――――――――\n");
-            printf("page %d:\n",p);
-            for(u=0;u<Q->n;u++)
-              printf("%d: %d %d\n",u,rep[u][2*p],rep[u][2*p+1]);
-          }
-          printf("――――――――――\n");
-          );
+    /*DEBUG(
+      for(p=0;p<k;p++){
+        printf("――――――――――\n");
+        printf("page %d:\n",p);
+        for(u=0;u<Q->n;u++)
+          printf("%d: %d %d\n",u,rep[u][2*p],rep[u][2*p+1]);
+      }
+      printf("――――――――――\n");
+    );*/
 
     free(T);
     return 0;

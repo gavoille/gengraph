@@ -126,7 +126,7 @@ typedef struct query_param {
       int nbCstIntVals;
       int const * cstIntVals;
     };
-    // QP_INTS, QP_HYPERCUBE
+    // QP_INTS
     struct {
       int nbIntVals;
       int_val_info * intVals;
@@ -138,6 +138,8 @@ typedef struct query_param {
     } intModify;
     // QP_INT_LIST
     int_list_info intList;
+    // QP_HYPERCUBE, QP_RELINT_VARIANT
+    int_val_info intVal;
     // QP_CONST_FLOATS
     struct {
       int nbCstFloatVals;
@@ -178,8 +180,6 @@ typedef struct query_param {
       int nb;
       char const * * names;
     } variant;
-    // QP_RELINT_VARIANT
-    int_val_info intVal;
     // QP_XY
     int xyType;
     // QP_XY_MESH
@@ -265,8 +265,7 @@ typedef struct query_param {
 #define QP_HYPERCUBE(valName, minVal, maxVal, genMinVal, genMaxVal) \
   (query_param){ \
     QPARAM_HYPERCUBE, \
-    .nbIntVals = 1, \
-    .intVals = (int_val_info[]){ { .name = valName, .data = (int[]){ minVal, maxVal, genMinVal, genMaxVal } } }, \
+    .intVal = { .name = valName, .data = (int[]){ minVal, maxVal, genMinVal, genMaxVal } }, \
   }
 
 // Des flottants constants (de type double)
@@ -409,4 +408,11 @@ typedef struct query_param {
   }
 
 
+query * QueryParamsCommandLine(query_config conf);
+query * QueryParamsAutoGen(query_config conf);
+
 query * ParseQueryArgs(int nbConfs, query_config const confs[nbConfs]);
+
+
+extern query_config const graphConfs[], compoundGraphConfs[], opConfs[];
+extern size_t const graphConfsLen, compoundGraphConfsLen, opConfsLen;

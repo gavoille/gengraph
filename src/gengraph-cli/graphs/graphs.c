@@ -102,14 +102,14 @@ static bool SquashedProbaChecker(double * val, int valIndex, query * Q, void * d
 }
 
 
-static query_config const graphConfs[] = {
+query_config const graphConfs[] = {
   // Graphes de base
   QUERY_CONFIG(
     ("grid"),
     grid,
     QP_INT_LIST(
-      ("k", QC_INT_BOUNDS_GEN(0, 7)),
-      { "n_%d", QC_INT_BOUNDS_GEN(-255, 255) },
+      ("k", QC_INT_BOUNDS_GEN(0, 3)),
+      { "n_%d", QC_INT_BOUNDS_GEN(-15, 15) },
     ),
   ),
   QUERY_CONFIG(
@@ -117,7 +117,7 @@ static query_config const graphConfs[] = {
     ring,
     QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
     QP_INT_LIST(
-      ("k", QC_INT_BOUNDS_GEN(0, 31)),
+      ("k", QC_INT_BOUNDS_GEN(0, 15)),
       { "c_%d", QC_INT_BOUNDS_GEN(-127, 127) },
     ),
   ),
@@ -160,9 +160,9 @@ static query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("rectree"),
     rectree,
-    QP_INTS({ "h", QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_INTS({ "h", QC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
     QP_INT_LIST(
-      ("d", QC_INT_BOUNDS_GEN(0, 15)),
+      ("d", QC_INT_BOUNDS_GEN(0, 7)),
       { "f_%d", QC_INT_BOUNDS(1, INT_MAX, 1, 7) },
     ),
   ),
@@ -247,9 +247,9 @@ static query_config const graphConfs[] = {
     ("rlt"),
     rlt,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "d", QC_INT_BOUNDS_GEN(-255, 255) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
+      { "d", QC_INT_BOUNDS_GEN(-1, 15) },
     ),
     QP_XY_MESH(XY_MESH_Y, 1, 0),
   ),
@@ -334,7 +334,7 @@ static query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("flip"),
     flip,
-    QP_INTS({ "n", QC_INT_BOUNDS(3, INT_MAX, 3, 255) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(3, INT_MAX, 3, 7) }),
   ),
   QUERY_CONFIG(
     ("interval"),
@@ -364,7 +364,7 @@ static query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("mycielski"),
     mycielski,
-    QP_INTS({ "k", QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    QP_INTS({ "k", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
   ),
   QUERY_CONFIG(
     ("barbell"),
@@ -463,12 +463,12 @@ static query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("butterfly"),
     butterfly,
-    QP_INTS({ "d", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INTS({ "d", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
   ),
   QUERY_CONFIG(
     ("shuffle"),
     shuffle,
-    QP_INTS({ "d", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INTS({ "d", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
   ),
   QUERY_CONFIG(
     ("debruijn"),
@@ -490,7 +490,7 @@ static query_config const graphConfs[] = {
     ("linial"),
     linial,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(2, INT_MAX, 2, 15) },
+      { "n", QC_INT_BOUNDS(2, INT_MAX, 2, 7) },
       { "t", QC_INT_BOUNDS2(1, 0, 0) },
     ),
   ),
@@ -498,7 +498,7 @@ static query_config const graphConfs[] = {
     ("linialc"),
     linialc,
     QP_INTS(
-      { "m", QC_INT_BOUNDS(2, INT_MAX, 2, 15) },
+      { "m", QC_INT_BOUNDS(2, INT_MAX, 2, 7) },
       { "t", QC_INT_BOUNDS2(0, 0, 0) },
     ),
   ),
@@ -554,8 +554,8 @@ static query_config const graphConfs[] = {
     ("sierpinski"),
     sierpinski,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 15) },
-      { "b", QC_INT_BOUNDS(3, INT_MAX, 3, 15) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 7) },
+      { "b", QC_INT_BOUNDS(3, INT_MAX, 3, 7) },
     ),
   ),
   QUERY_CONFIG(
@@ -575,7 +575,7 @@ static query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("clebsch"),
     clebsch,
-    QP_HYPERCUBE("n", 0, INT_MAX, 0, 15),
+    QP_HYPERCUBE("n", 0, INT_MAX, 0, 7),
   ),
   QUERY_CONFIG(
     ("gear"),
@@ -936,6 +936,7 @@ static query_config const graphConfs[] = {
     QP_CONST_INTS(1),
   ),
 };
+size_t const graphConfsLen = array_len(graphConfs);
 
 
 query * ParseGraphArgs(void)
@@ -945,7 +946,7 @@ query * ParseGraphArgs(void)
     return Q;
   }
 
-  Q = ParseQueryArgs(array_len(graphConfs), graphConfs);
+  Q = ParseQueryArgs(graphConfsLen, graphConfs);
   if (Q != NULL) {
     return Q;
   }

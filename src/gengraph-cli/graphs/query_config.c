@@ -112,6 +112,8 @@ void ListValueNameFrom0(int tupleIndex, int valIndex, query * Q, char const * fo
   sprintf(buf, format, tupleIndex, valIndex);
 }
 
+/* Fin des vérificateurs et générateurs */
+
 
 static void InitQueryXY(query * Q)
 /*
@@ -127,6 +129,8 @@ static void InitQueryXY(query * Q)
   }
 }
 
+
+/* Fonctions utilitaires */
 
 static void ReadIntVal(query * Q, int_val_info info, int * val)
 /* Lit sur la ligne de commande un entier placé dans *val. */
@@ -157,6 +161,19 @@ static int GetListNbVals(query * Q, int_val_info info, int tupleLen)
   return nbVals;
 }
 
+static void AddHypercubeArgs(query * Q, int nb)
+/* Ajoute des 2 à Q->param.i. */
+{
+  size_t i = Q->param.iLen;
+  Q->param.iLen += 1 + nb;
+  REALLOC(Q->param.i, Q->param.iLen);
+  Q->param.i[i] = nb;
+  for (int j = 0; j < nb; ++j) {
+    ++i;
+    Q->param.i[i] = 2;
+  }
+}
+
 static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
 /* Place les requêtes de Qarray à la fin de Q->param.Q. */
 {
@@ -166,7 +183,10 @@ static void PutQueriesInQuery(query * Q, int n, query * Qarray[n])
 }
 
 
-static query * QueryParamsCommandLine(query_config conf);
+/*
+  Fonctions pour l'exécution d'une instruction de construction de
+  requête décrite par la structure query_param
+*/
 
 static void QueryParamGenGroup(query * Q, query_param param)
 /*
@@ -214,6 +234,19 @@ static void QueryParamIntsCL(query * Q, query_param param)
   }
 }
 
+static void QueryParamIntsAG(query * Q, query_param param)
+/* Génère un nombre fixe d'entiers (QP_INTS). */
+{
+  size_t i = Q->param.iLen;
+  Q->param.iLen += param.nbIntVals;
+  REALLOC(Q->param.i, Q->param.iLen);
+  for (int j = 0; j < param.nbIntVals; ++j) {
+    int_val_info info = param.intVals[j];
+    Q->param.i[i] = info.generator(-1, Q, info.data);
+    ++i;
+  }
+}
+
 static void QueryParamIntModify(query * Q, query_param param)
 /* Modifie un entier en utilisant une fonction (QP_INT_MODIFY). */
 { Q->param.i[param.intModify.index] = param.intModify.modify(Q->param.i[param.intModify.index]); }
@@ -255,27 +288,50 @@ static void QueryParamIntListCL(query * Q, query_param param)
   NextArg(".");
 }
 
+static void QueryParamIntListAG(query * Q, query_param param)
+/*
+  Génère une liste de n-uplets d'entiers sur la ligne de commande. Met
+  les entiers dans Q->param.i précédés de leur nombre (QP_INT_LIST).
+*/
+{
+  int_list_info info = param.intList;
+  bool tuplesParamLen = info.item.tupleLenFromParamI >= 0;
+  int tupleLen = tuplesParamLen ? Q->param.i[info.item.tupleLenFromParamI] : info.item.tupleLen;
+  int nbTuples = info.nbItems.generator(-1, Q, info.nbItems.data),
+    nbVals = nbTuples * tupleLen;
+  size_t i = Q->param.iLen;
+  Q->param.iLen += nbVals + 1;
+  REALLOC(Q->param.i, Q->param.iLen);
+  Q->param.i[i] = nbVals;
+  for (int j = 0; j < nbVals; ++j) {
+    int valIndex = tuplesParamLen ? 0 : j % tupleLen;
+    int_val_info valInfo = info.item.vals[valIndex];
+    ++i;
+    Q->param.i[i] = valInfo.generator(valIndex, Q, valInfo.data);
+  }
+}
+
 static void QueryParamHypercubeCL(query * Q, query_param param)
 /*
   Lit un entier sur la ligne de commande et le transforme en autant de 2
   (QP_HYPERCUBE).
 */
 {
-  int_val_info info = param.intVals[0];
+  int_val_info info = param.intVal;
   int nb;
   NextArg(info.name, "%d", &nb);
   if (info.checker != NULL && !info.checker(&nb, -1, Q, info.data)) {
     FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
   }
+  AddHypercubeArgs(Q, nb);
+}
 
-  size_t i = Q->param.iLen;
-  Q->param.iLen += 1 + nb;
-  REALLOC(Q->param.i, Q->param.iLen);
-  Q->param.i[i] = nb;
-  for (int j = 0; j < nb; ++j) {
-    ++i;
-    Q->param.i[i] = 2;
-  }
+static void QueryParamHypercubeAG(query * Q, query_param param)
+/* Ajoute des 2 à Q->param.i (QP_HYPERCUBE). */
+{
+  int_val_info info = param.intVal;
+  int nb = info.generator(-1, Q, info.data);
+  AddHypercubeArgs(Q, nb);
 }
 
 static void QueryParamConstFloats(query * Q, query_param param)
@@ -308,6 +364,21 @@ static void QueryParamFloatsCL(query * Q, query_param param)
   }
 }
 
+static void QueryParamFloatsAG(query * Q, query_param param)
+/*
+  Lit un nombre fixe de flottants sur la ligne de commande (QP_FLOATS).
+*/
+{
+  size_t i = Q->param.dLen;
+  Q->param.dLen += param.nbFloatVals;
+  REALLOC(Q->param.d, Q->param.dLen);
+  for (int j = 0; j < param.nbFloatVals; ++j) {
+    float_val_info info = param.floatVals[j];
+    Q->param.d[i] = info.generator(-1, Q, info.data);
+    ++i;
+  }
+}
+
 static void QueryParamConstStrings(query * Q, query_param param)
 /* Ajoute des constantes à Q->param.s (QP_CONST_STRINGS). */
 {
@@ -332,6 +403,22 @@ static void QueryParamStringsCL(query * Q, query_param param)
   for (int j = 0; j < param.nbStrVals; ++j) {
     str_val_info info = param.strVals[j];
     Q->param.s[i] = StrDup(NextArg(info.name));
+    ++i;
+  }
+}
+
+static void QueryParamStringsAG(query * Q, query_param param)
+/*
+  Ajoute un nombre fixe de chaines de caractères à Q->param.s
+  (QP_STRINGS). En l'occurrence, les chaines aussi sont fixes.
+*/
+{
+  size_t i = Q->param.sLen;
+  Q->param.sLen += param.nbStrVals;
+  REALLOC(Q->param.s, Q->param.sLen);
+  for (int j = 0; j < param.nbStrVals; ++j) {
+    str_val_info info = param.strVals[j];
+    Q->param.s[i] = StrDup(info.genValue);
     ++i;
   }
 }
@@ -369,9 +456,40 @@ static void QueryParamStringListCL(query * Q, query_param param)
   NextArg(".");
 }
 
+static void QueryParamStringListAG(query * Q, query_param param)
+/*
+  Génère une liste de n-uplets de chaines de caractères sur la ligne de
+  commande. Met la longueur dans Q->param.i (QP_STRING_LIST). En fait,
+  c'est une liste fixe qui est utilisée.
+*/
+{
+  str_list_info info = param.strList;
+  int tupleLen = info.item.tupleLen,
+    nbTuples = info.nbItems.generator(-1, Q, info.nbItems.data),
+    nbVals = nbTuples * tupleLen;
+  size_t i = Q->param.sLen;
+  Q->param.sLen += nbVals;
+  REALLOC(Q->param.s, Q->param.sLen);
+  ++Q->param.iLen;
+  REALLOC(Q->param.i, Q->param.iLen);
+  Q->param.i[Q->param.iLen - 1] = nbVals;
+  for (int j = 0; j < nbVals; ++j) {
+    int valIndex = j % tupleLen;
+    Q->param.s[i] = StrDup(info.item.vals[valIndex].genValue);
+    ++i;
+  }
+}
+
 static void QueryParamIntSelCL(query * Q, query_param param)
 /* Lit un sélecteur d'entiers (QP_INTSEL). */
 { Q->param.sel = new_intsel(NextArg(param.valName)); }
+
+static void QueryParamIntSelAG(query * Q, query_param param)
+/* Ajoute un sélecteur d'entiers (QP_INTSEL). */
+{
+  (void)param;
+  Q->param.sel = new_intsel("t");
+}
 
 static void QueryParamQueryModify(query * Q, query_param param)
 /*
@@ -387,6 +505,16 @@ static void QueryParamQueryConfigCL(query * Q, query_param param)
 */
 {
   query * subQ = QueryParamsCommandLine(param.queryConfig);
+  PutQueriesInQuery(Q, 1, &subQ);
+}
+
+static void QueryParamQueryConfigAG(query * Q, query_param param)
+/*
+  Ajoute une requête particulière, en configurant ses paramètres avec la
+  ligne de commande (QP_QUERY_CONFIG).
+*/
+{
+  query * subQ = QueryParamsAutoGen(param.queryConfig);
   PutQueriesInQuery(Q, 1, &subQ);
 }
 
@@ -448,6 +576,10 @@ static void QueryParamVariantCL(query * Q, query_param param)
   }
 }
 
+static void QueryParamVariantAG(query * Q, query_param param)
+/* Choisit une variante au hasard (QP_VARIANT). */
+{ Q->variant = randomu(param.variant.nb); }
+
 static void QueryParamRelIntVariantCL(query * Q, query_param param)
 /*
   Lit un entier, le stocke et passe la variante à 1 s'il est signé, à 0
@@ -459,6 +591,20 @@ static void QueryParamRelIntVariantCL(query * Q, query_param param)
   int * val = &Q->param.i[Q->param.iLen - 1];
   ReadIntVal(Q, param.intVal, val);
   Q->variant = ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || *val < 0 ? 1 : 0;
+}
+
+static void QueryParamRelIntVariantAG(query * Q, query_param param)
+/*
+  Stocke un entier et passe la variante à 1 à deux chances sur trois, à
+  0 sinon (QP_RELINT_VARIANT).
+*/
+{
+  ++Q->param.iLen;
+  REALLOC(Q->param.i, Q->param.iLen);
+  int * val = &Q->param.i[Q->param.iLen - 1];
+  int_val_info info = param.intVal;
+  *val = info.generator(-1, Q, info.data);
+  Q->variant = randomu(3) >= 1 ? 1 : 0;
 }
 
 static void QueryParamXY(query * Q, query_param param)
@@ -481,7 +627,7 @@ static void QueryParamXYMesh(query * Q, query_param param)
 }
 
 
-static query * QueryParamsCommandLine(query_config conf)
+query * QueryParamsCommandLine(query_config conf)
 /*
   Prépare la requête correspondant à la configuration fournie et aux
   arguments de la ligne de commande. Le nom du graphe est déjà fixé, on
@@ -510,6 +656,48 @@ static query * QueryParamsCommandLine(query_config conf)
     [QPARAM_CONST_VARIANT] = QueryParamConstVariant,
     [QPARAM_VARIANT] = QueryParamVariantCL,
     [QPARAM_RELINT_VARIANT] = QueryParamRelIntVariantCL,
+    [QPARAM_XY] = QueryParamXY,
+    [QPARAM_XY_MESH] = QueryParamXYMesh,
+  };
+  query * Q = new_query();
+  Q->methods = conf.methods;
+  for (int i = 0; i < conf.nbParams; ++i) {
+    query_param param = conf.params[i];
+    applyParam[param.type](Q, param);
+  }
+  InitQuerySeeds(Q);
+  return Q;
+}
+
+query * QueryParamsAutoGen(query_config conf)
+/*
+  Prépare la requête correspondant à la configuration fournie et aux
+  arguments de la ligne de commande. Le nom du graphe est déjà fixé, on
+  ne gère ici que les paramètres.
+*/
+{
+  static void (* applyParam[])(query * Q, query_param param) = {
+    [QPARAM_GEN_GROUP] = QueryParamGenGroup,
+    [QPARAM_DIRECTED] = QueryParamDirected,
+    [QPARAM_LOOP] = QueryParamLoop,
+    [QPARAM_CONST_INTS] = QueryParamConstInts,
+    [QPARAM_INTS] = QueryParamIntsAG,
+    [QPARAM_INT_MODIFY] = QueryParamIntModify,
+    [QPARAM_INT_LIST] = QueryParamIntListAG,
+    [QPARAM_HYPERCUBE] = QueryParamHypercubeAG,
+    [QPARAM_CONST_FLOATS] = QueryParamConstFloats,
+    [QPARAM_FLOATS] = QueryParamFloatsAG,
+    [QPARAM_CONST_STRINGS] = QueryParamConstStrings,
+    [QPARAM_STRINGS] = QueryParamStringsAG,
+    [QPARAM_STRING_LIST] = QueryParamStringListAG,
+    [QPARAM_INTSEL] = QueryParamIntSelAG,
+    [QPARAM_QUERY_MODIFY] = QueryParamQueryModify,
+    [QPARAM_QUERY_CONFIG] = QueryParamQueryConfigAG,
+    [QPARAM_QUERIES] = QueryParamQueries,
+    [QPARAM_QUERY_GROUP] = QueryParamQueryGroup,
+    [QPARAM_CONST_VARIANT] = QueryParamConstVariant,
+    [QPARAM_VARIANT] = QueryParamVariantAG,
+    [QPARAM_RELINT_VARIANT] = QueryParamRelIntVariantAG,
     [QPARAM_XY] = QueryParamXY,
     [QPARAM_XY_MESH] = QueryParamXYMesh,
   };

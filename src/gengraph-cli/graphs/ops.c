@@ -13,7 +13,7 @@ static void SubdivModify(query * Q, void * data)
 }
 
 
-static query_config const opConfs[] = {
+query_config const opConfs[] = {
   // Arêtes
   QUERY_CONFIG(
     ("not"),
@@ -273,6 +273,7 @@ static query_config const opConfs[] = {
     QP_VARIANT("check", "no-check"),
   ),
 };
+size_t const opConfsLen = array_len(opConfs);
 
 
 query * ParseOperationArgs(void)
@@ -280,5 +281,5 @@ query * ParseOperationArgs(void)
   NextArg("opération"); // va sur l'argument juste après -op
   CheckHelp(1);
 
-  return ParseQueryArgs(array_len(opConfs), opConfs);
+  return ParseQueryArgs(opConfsLen, opConfs);
 }

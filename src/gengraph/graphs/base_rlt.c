@@ -30,20 +30,22 @@ int rlt(query* Q)
 
     int d=Q->param.i[2];
     if(d<0) d=2*Q->n; // d=+∞
-    d=2*d-1; // d=1->1, d=2->3, d=3->5, etc.
+    if(d!=0) d=2*d-1; // d=1->1, d=2->3, d=3->5, etc.
 
     int const m=(2*p-1)*(2*q-1)-p*q; // m=nombre d'arêtes=nombre de points dans M
     int const mod2=(~1); // mask (avec &) pour entier pair inférieur
 
-    // t=nombre de points maximum que l'on peut mettre dans L
-    int t=(p&1); t=(p==1)? 1 : p*(q-t)/2+t;
+    // max(t1,t2)=nombre de points maximum que l'on peut mettre dans L
+    int t1=(p&1); t1=(p==1)? 1 : p*(q-t1)/2+t1;
+    int t2=(q&1); t2=(q==1)? 1 : q*(p-t2)/2+t2;
 
     NALLOC(int,M,2*m); // M=liste de points milieu de chaque arête
     NALLOC(int,E,4*m); // E=liste des segments [AB] qui sont des arêtes
-    NALLOC(int,L,2*t); // L=liste des points A possibles pour un point R de M
-    Q->G=new_graph(Q->n); // NB: les degrés sont nuls
+    NALLOC(int,L,2*max(t1,t2)); // L=liste des points A possibles pour un point R de M
+    Q->G=new_graph(Q->n);
+    DegreesZero(Q->G);
 
-    int i,j,k,u,v;
+    int i,j,k,t,u,v;
     int Ri,Rj,i0,i1,j0,j1,di,dj;
     point A,B,E0,E1;
     int nM=0;

@@ -174,7 +174,7 @@ static void TreePartModify(query * Q, void * data)
 
 
 
-static query_config const compoundGraphConfs[] = {
+query_config const compoundGraphConfs[] = {
   // Graphes composés
   QUERY_CONFIG(
     ("mesh"),
@@ -1075,7 +1075,8 @@ static query_config const compoundGraphConfs[] = {
     ),
   ),
 };
+size_t const compoundGraphConfsLen = array_len(compoundGraphConfs);
 
 
 query * ParseCompoundGraphArgs(void)
-{ return ParseQueryArgs(array_len(compoundGraphConfs), compoundGraphConfs); }
+{ return ParseQueryArgs(compoundGraphConfsLen, compoundGraphConfs); }

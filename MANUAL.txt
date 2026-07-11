@@ -3430,6 +3430,8 @@ GRAPHES
 
 ....  ``''hyperbolic'' p k h``
 
+         /!\[À FINIR]/!\
+
          Graphe issu du pavage du plan hyperbolique ou euclidien par des
          polygones réguliers à p≥3 côtés où chaque sommet est de degré
          k≥2. Le graphe est construit par couches successives de
@@ -3442,9 +3444,9 @@ GRAPHES
          Sans être les mêmes graphes, il y a des similarités avec les
          graphes ``''planar'' n f d``. Pour paver le plan hyperbolique,
          représentable sur le disque de Poincaré, il faut 1/p + 1/k <
-         1/2. Dans ce cas, le graphe est d'hyperbolicté O(p). Pour paver
-         le plan euclidien, il faut prendre p=k=4 (grille carrée), p=3
-         et k=6 (grille triangulaire), ou p=6 et k=3 (grille
+         1/2. Dans ce cas, le graphe est d'hyperbolicité O(p). Pour
+         paver le plan euclidien, il faut prendre p=k=4 (grille carrée),
+         p=3 et k=6 (grille triangulaire), ou p=6 et k=3 (grille
          hexagonale). Si k≤3 et p≤5, alors le graphe n'existe que pour
          certaines valeurs de h≤3. Le cas k=3, p=4, h=2 correspond au
          ``''cube''``, et k=3, p=5, h=3 est le graphe dodécaèdre
