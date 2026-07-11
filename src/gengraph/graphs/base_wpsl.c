@@ -73,10 +73,9 @@ typedef struct _wpsl_coin{
 
 
 /*
-  Pour le débuggage de wpsl(). Affiche tous les coins et les blocs et
+  Pour le débogage de wpsl(). Affiche tous les coins et les blocs et
   vérifie la cohérence.
 */
-#ifndef NDEBUG // pour éviter un avertissement
 static void wpsl_DEBUG(int zn, wpsl_coin const Z[zn], int tn, wpsl_bloc const T[tn])
 {
   int e,u,v,i,j,k,c1,c2,s0,s1;
@@ -130,7 +129,6 @@ static void wpsl_DEBUG(int zn, wpsl_coin const Z[zn], int tn, wpsl_bloc const T[
     if(e==0) printf("%s\n",s);
   }
 }
-#endif
 
 
 int wpsl(query* Q)
@@ -365,7 +363,8 @@ int wpsl(query* Q)
 
     for(;n--;){
 
-      DEBUG(PRINT(n);wpsl_DEBUG(zn,Z,tn,T);PAUSE(););
+      (void)wpsl_DEBUG;
+      //DEBUG(PRINT(n);wpsl_DEBUG(zn,Z,tn,T);PAUSE(););
 
       // choisit un bloc B dans T
       if(unif) B=T+randomu_r(&Q->rng,tn); // tirage uniforme dans T
@@ -556,7 +555,7 @@ int wpsl(query* Q)
 
     } // fin du répéter n fois ...
 
-    DEBUG(printf("Fin:\n");wpsl_DEBUG(zn,Z,tn,T);PAUSE(););
+    //DEBUG(printf("Fin:\n");wpsl_DEBUG(zn,Z,tn,T);PAUSE(););
 
     ////////////////////////////////////////////////
     // ici les tableaux T et Z ont été construits //

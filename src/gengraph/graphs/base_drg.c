@@ -85,11 +85,11 @@ int graphical(int const* S, int k)
   NALLOCZ(int,d,k,S[2*_i+1]); // d[0] ... d[k-1]: les d_i
   QSORT2(d,n,k,fcmp_int_inv); // trie les valeurs par ordre décroissant
 
-  DEBUG(
-        PRINT(k);
-        PRINTT(n,k);
-        PRINTT(d,k);
-        );
+  /*DEBUG(
+    PRINT(k);
+    PRINTT(n,k);
+    PRINTT(d,k);
+  );*/
 
   /* fusionne les valeurs de d_i identiques pour avoir une séquence
      strictement décroissante */
@@ -99,11 +99,11 @@ int graphical(int const* S, int k)
   // ici on a écrit j+1 valeurs dans n[] et d[]
   k=j+1; // réajuste k, il n'a pas pu augmenter (même si k=1)
 
-  DEBUG(
-        PRINT(k);
-        PRINTT(n,k);
-        PRINTT(d,k);
-        );
+  /*DEBUG(
+    PRINT(k);
+    PRINTT(n,k);
+    PRINTT(d,k);
+  );*/
 
   m=0; // m = somme des degrés des sommets = ∑_i n_i*d_i
   v=0; // v = valeur retournée = nombre total de sommets = ∑_i n_i

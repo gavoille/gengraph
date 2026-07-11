@@ -74,7 +74,7 @@ query_methods
   halfgraph, sumgraph, parachute, chess, klein, rplg, butterfly,
   barbell, shuffle, thetagone, udg, hanoi, banana, flower_snark, biggs,
   permutation, sat, gpetersen, antiprism, deltohedron, helm, haar,
-  turan, kneser, rig, kout, expander, margulis, random_permutation,
+  turan, kneser, rig, kout, expander, margulis,
   alkane,
   grid, clebsch,
   debruijn, kautz,
@@ -105,7 +105,6 @@ query_methods
   treep, halin,
   bdrg, fdrg,
   interval, circle,
-  calls_tree,
   rlt,
   mikado,
   caterpillar,
@@ -114,8 +113,10 @@ query_methods
 
 // Graphes orientés
 query_methods
+  aqua,
   collatz,
-  aqua;
+  calls_tree,
+  random_permutation;
 
 
 // Opérations
