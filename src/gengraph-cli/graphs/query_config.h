@@ -52,6 +52,7 @@ typedef struct {
     int tupleLenFromParamI; // >=0 si la longueur du n-uplet est à prendre dans Q->param.i
     int_val_info * vals; // name utilisé pour format
   } item;
+  bool (* checker)(int * vals, qc_info qcInfo);
 } int_list_info;
 
 typedef struct {
@@ -236,8 +237,8 @@ typedef struct query_param {
     .intVals = (int_val_info[]){ __VA_ARGS__ }, \
   }
 
-// Une liste de n-uplets d'entiers terminée par ".", indexés à partir de 1 ou 0
-#define QP_INT_LIST_INDEXED(nbItemsInfo, firstIndex, ...) \
+// Une liste de n-uplets d'entiers terminée par ".", version étendue avec un vérificateur global
+#define QP_INT_LIST_EXT(nbItemsInfo, checker_, firstIndex, ...) \
   (query_param){ \
     QPARAM_INT_LIST, \
     .intList = { \
@@ -248,11 +249,13 @@ typedef struct query_param {
         .tupleLenFromParamI = -1, \
         .vals = (int_val_info[]){ __VA_ARGS__ }, \
       }, \
+      .checker = checker_, \
     }, \
   }
-// Il faut utiliser ces deux macros, pas la précédente
-#define QP_INT_LIST(nbItemsInfo, ...) QP_INT_LIST_INDEXED(nbItemsInfo, 1, __VA_ARGS__)
-#define QP_INT_LIST0(nbItemsInfo, ...) QP_INT_LIST_INDEXED(nbItemsInfo, 0, __VA_ARGS__)
+
+// Macros plus courantes que la précédente
+#define QP_INT_LIST(nbItemsInfo, ...) QP_INT_LIST_EXT(nbItemsInfo, NULL, 1, __VA_ARGS__)
+#define QP_INT_LIST0(nbItemsInfo, ...) QP_INT_LIST_EXT(nbItemsInfo, NULL, 0, __VA_ARGS__)
 
 // Une liste de n-uplets d'entiers terminée par ".", la longueur des n-uplets étant Q->param.i[paramIndex]
 #define QP_TUPLES_PARAM_LEN(nbItemsInfo, paramIndex, ...) \

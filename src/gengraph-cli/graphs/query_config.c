@@ -277,6 +277,9 @@ static void QueryParamIntListCL(query * Q, query_param param)
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
   }
   NextArg(".");
+  if (info.checker != NULL && !info.checker(Q->param.i + i + 1 - nbVals, (qc_info){ nbVals / tupleLen, tupleLen, Q })) {
+    FatalErrorSeeHelp(GGERR_INVALID_LIST_SEE_HELP, ARGS.argi);
+  }
 }
 
 static void QueryParamIntListAG(query * Q, query_param param)

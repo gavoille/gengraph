@@ -157,4 +157,7 @@ enum {
 int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code);
 
 
+int IsGraphicalSeq(int const* S, int k);
+
+
 #endif

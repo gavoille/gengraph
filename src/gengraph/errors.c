@@ -31,6 +31,8 @@ void Error(int errorCode, ...)
       "paramètre ``%s``, valeur ``%s`` invalide. Voici l'aide sur la commande.",
     [GGERR_INVALID_VALUES_SEE_HELP] =
       "paramètres ``%s``, valeurs ``%s`` invalides. Voici l'aide sur la commande.",
+    [GGERR_INVALID_LIST_SEE_HELP] =
+      "liste invalide, terminée à l'argument n° %d. Voici l'aide sur la commande.",
     [GGERR_INVALID_PARAMETER] =
       "paramètre incorrect.",
     [GGERR_INVALID_INTSEL_COMP] =

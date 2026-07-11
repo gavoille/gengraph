@@ -117,6 +117,15 @@ static int NotZeroGenerator(void * data, qc_info qcInfo)
   return result >= 0 ? result + 1 : result;
 }
 
+static bool FdrgListChecker(int * vals, qc_info qcInfo)
+{ return IsGraphicalSeq(vals, qcInfo.tupleIndex) >= 0; }
+
+static int FdrgGenerator(void * data, qc_info qcInfo)
+{
+  (void)data;
+  return 4 - qcInfo.tupleIndex * 2 - qcInfo.valIndex;
+}
+
 static bool CollatzChecker(int * val, void * data, qc_info qcInfo)
 {
   (void)data;
@@ -873,10 +882,12 @@ query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("fdrg"),
     fdrg,
-    QP_INT_LIST(
-      ("k", QC_INT_BOUNDS_GEN(0, 3)),
-      { "n_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "d_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+    QP_INT_LIST_EXT(
+      ("k", QC_INT_BOUNDS_GEN(2, 2)),
+      FdrgListChecker,
+      1,
+      { "n_%d", .checker = IntBoundsChecker, .generator = FdrgGenerator, .data = (int[]){ 0, INT_MAX } },
+      { "d_%d", .checker = IntBoundsChecker, .generator = FdrgGenerator, .data = (int[]){ 0, INT_MAX } },
     ),
   ),
   QUERY_CONFIG(
@@ -910,7 +921,7 @@ query_config const graphConfs[] = {
     aqua,
     QP_DIRECTED(),
     QP_INT_LIST(
-      ("n", QC_INT_BOUNDS_GEN(0, 31)),
+      ("n", QC_INT_BOUNDS_GEN(0, 7)),
       { "c_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
   ),
