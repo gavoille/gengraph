@@ -116,6 +116,7 @@ int ring(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
+    if(n<=0) RET_n(0);
     for(int u=0;u<t;u++) chords[u]=(chords[u]%n+n)%n; // première valeur positive
     RET_n(n);
 
@@ -418,8 +419,8 @@ int rplg(query* Q)
   switch (Q->code) {
   case QUERY_INIT: {
     SET_n(Q->param.i[0]);
-    int const t = Q->param.d[0];
-    if (t <= 1) FatalError(GGERR_INVALID_PARAMETER);
+    double const t = Q->param.d[0];
+    if (t <= 1.) FatalError(GGERR_INVALID_PARAMETER);
     double const n = Q->n, c = 1. / (t - 1.);
     double s = 0;
 

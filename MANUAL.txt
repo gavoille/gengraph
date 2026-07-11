@@ -4849,11 +4849,11 @@ GRAPHES
 
          Graphe de Collatz généralisé. Il est basé sur la relation C : x
          ↦ (aᵢ·x + bᵢ)/k, définie pour tout entiers x>0, où i = x%k et
-         où aᵢ,bᵢ sont entiers (pas forcément positifs). Il faut aᵢ·i +
-         bᵢ ≡ 0 (mod k) pour tout i pour que C(x) soit entier, sinon
-         ⌊C(x)⌋ est considérée et C⁻¹ n'est plus forcément injective.
-         Les entiers générés forment les sommets du graphe, les arcs
-         étant les relations x→C(x).
+         où aᵢ,bᵢ sont entiers (pas forcément positifs). Si n>0, il faut
+         aᵢ·i + bᵢ ≡ 0 (mod k) pour tout i pour que C(x) soit entier,
+         sinon ⌊C(x)⌋ serait considérée et C⁻¹ ne serait plus forcément
+         injective. Les entiers générés forment les sommets du graphe,
+         les arcs étant les relations x→C(x).
 
          Le graphe pour le problème « 3x+1 », défini par la relation
          x↦x/2 si x≡0 (mod 2) et x↦x/2 si x≡1 (mod 2), est donc le

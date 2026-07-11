@@ -14,103 +14,93 @@
   - data sont des données de paramétrage.
 */
 
-bool IntBoundsChecker(int * val, int valIndex, query * Q, void * data)
+bool IntBoundsChecker(int * val, void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q;
+  (void)qcInfo;
   int * bounds = data;
   return bounds[0] <= *val && *val <= bounds[1];
 }
 
-int IntBoundsGenerator(int valIndex, query * Q, void * data)
+int IntBoundsGenerator(void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q;
+  (void)qcInfo;
   int * bounds = data;
   return randomu(bounds[3] - bounds[2] + 1) + bounds[2];
 }
 
-bool IntBounds2Checker(int * val, int valIndex, query * Q, void * data)
+bool IntBounds2Checker(int * val, void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q;
   struct { int minVal, paramIndex, shift; } * info = data;
-  return info->minVal <= *val && *val <= Q->param.i[info->paramIndex] + info->shift;
+  return info->minVal <= *val && *val <= qcInfo.Q->param.i[info->paramIndex] + info->shift;
 }
 
-int IntBounds2Generator(int valIndex, query * Q, void * data)
+int IntBounds2Generator(void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q;
   struct { int minVal, paramIndex, shift; } * info = data;
-  return randomu(Q->param.i[info->paramIndex] + info->shift - info->minVal + 1) + info->minVal;
+  return randomu(qcInfo.Q->param.i[info->paramIndex] + info->shift - info->minVal + 1) + info->minVal;
 }
 
-bool VertexNumChecker(int * val, int valIndex, query * Q, void * data)
+bool VertexNumChecker(int * val, void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q;
   int * queryIndex = data;
-  query * subQ = Q->param.Q[*queryIndex];
+  query * subQ = qcInfo.Q->param.Q[*queryIndex];
   return 0 <= *val && (!subQ->initialized || *val < subQ->n);
 }
 
-int VertexNumGenerator(int valIndex, query * Q, void * data)
+int VertexNumGenerator(void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q;
   int * queryIndex = data;
-  query * subQ = Q->param.Q[*queryIndex];
+  query * subQ = qcInfo.Q->param.Q[*queryIndex];
   return randomu(subQ->initialized ? subQ->n : 16);
 }
 
-bool VertexNumGroupChecker(int * val, int valIndex, query * Q, void * data)
+bool VertexNumGroupChecker(int * val, void * data, qc_info qcInfo)
 {
-  (void)Q; (void)data;
-  query * subQ = Q->param.Q[valIndex];
+  (void)data;
+  query * subQ = qcInfo.Q->param.Q[qcInfo.valIndex];
   return 0 <= *val && (!subQ->initialized || *val < subQ->n);
 }
 
-int VertexNumGroupGenerator(int valIndex, query * Q, void * data)
+int VertexNumGroupGenerator(void * data, qc_info qcInfo)
 {
-  (void)Q; (void)data;
-  query * subQ = Q->param.Q[valIndex];
+  (void)data;
+  query * subQ = qcInfo.Q->param.Q[qcInfo.valIndex];
   return randomu(subQ->initialized ? subQ->n : 16);
 }
 
 
-bool FloatBoundsChecker(double * val, int valIndex, query * Q, void * data)
+bool FloatBoundsChecker(double * val, void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q;
+  (void)qcInfo;
   double * bounds = data;
   return bounds[0] <= *val && *val <= bounds[1];
 }
 
-double FloatBoundsGenerator(int valIndex, query * Q, void * data)
+double FloatBoundsGenerator(void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q;
+  (void)qcInfo;
   double * bounds = data;
   return (double)RAND64() / (double)UINT64_MAX * (bounds[3] - bounds[2]) + bounds[2];
 }
 
-bool ProbaChecker(double * val, int valIndex, query * Q, void * data)
+bool ProbaChecker(double * val, void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q; (void)data;
+  (void)data; (void)qcInfo;
   return 0. <= *val && *val <= 1.;
 }
 
-double ProbaGenerator(int valIndex, query * Q, void * data)
+double ProbaGenerator(void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q; (void)data;
+  (void)data; (void)qcInfo;
   return (double)RAND64() / (double)UINT64_MAX;
 }
 
 
-void ListValueNameFrom1(int tupleIndex, int valIndex, query * Q, char const * format, char buf[])
-{
-  (void)Q;
-  sprintf(buf, format, tupleIndex + 1, valIndex + 1);
-}
+void ListValueNameFrom1(char const * format, char buf[], qc_info qcInfo)
+{ sprintf(buf, format, qcInfo.tupleIndex + 1, qcInfo.valIndex + 1); }
 
-void ListValueNameFrom0(int tupleIndex, int valIndex, query * Q, char const * format, char buf[])
-{
-  (void)Q;
-  sprintf(buf, format, tupleIndex, valIndex);
-}
+void ListValueNameFrom0(char const * format, char buf[], qc_info qcInfo)
+{ sprintf(buf, format, qcInfo.tupleIndex, qcInfo.valIndex); }
 
 /* Fin des vérificateurs et générateurs */
 
@@ -136,7 +126,7 @@ static void ReadIntVal(query * Q, int_val_info info, int * val)
 /* Lit sur la ligne de commande un entier placé dans *val. */
 {
   NextArg(info.name, "%d", val);
-  if (info.checker != NULL && !info.checker(val, -1, Q, info.data)) {
+  if (info.checker != NULL && !info.checker(val, info.data, (qc_info){ -1, -1, Q })) {
     FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
   }
 }
@@ -152,7 +142,7 @@ static int GetListNbVals(query * Q, int_val_info info, int tupleLen)
     ++nbVals;
   }
   int nbTuples = nbVals / tupleLen;
-  if (info.checker != NULL && !info.checker(&nbTuples, -1, Q, info.data)) {
+  if (info.checker != NULL && !info.checker(&nbTuples, info.data, (qc_info){ -1, -1, Q })) {
     char nbTuplesStr[32];
     sprintf(nbTuplesStr, "%d", nbTuples);
     FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, nbTuplesStr);
@@ -242,7 +232,7 @@ static void QueryParamIntsAG(query * Q, query_param param)
   REALLOC(Q->param.i, Q->param.iLen);
   for (int j = 0; j < param.nbIntVals; ++j) {
     int_val_info info = param.intVals[j];
-    Q->param.i[i] = info.generator(-1, Q, info.data);
+    Q->param.i[i] = info.generator(info.data, (qc_info){ -1, -1, Q });
     ++i;
   }
 }
@@ -270,19 +260,20 @@ static void QueryParamIntListCL(query * Q, query_param param)
     int valIndex = j % tupleLen,
       tupleIndex = j / tupleLen,
       valIndex2 = tuplesParamLen ? 0 : valIndex;
+    qc_info qcInfo = { tupleIndex, valIndex, Q };
     char valName[32];
-    info.item.getName(tupleIndex, valIndex, Q, info.item.vals[valIndex2].name, valName);
+    info.item.getName(info.item.vals[valIndex2].name, valName, qcInfo);
     ++i;
     NextArg(valName, "%d", &Q->param.i[i]);
     if (info.item.vals[valIndex2].checker != NULL &&
-        !info.item.vals[valIndex2].checker(&Q->param.i[i], valIndex, Q, info.item.vals[valIndex2].data)) {
+        !info.item.vals[valIndex2].checker(&Q->param.i[i], info.item.vals[valIndex2].data, qcInfo)) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, valName, ARGS.cur);
     }
   }
   int nextValIndex = nbVals % tupleLen;
   if (nextValIndex != 0) {
     char valName[32];
-    info.item.getName(nbVals / tupleLen, nextValIndex, Q, info.item.vals[nextValIndex].name, valName);
+    info.item.getName(info.item.vals[nextValIndex].name, valName, (qc_info){ nbVals / tupleLen, nextValIndex, Q });
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
   }
   NextArg(".");
@@ -297,7 +288,7 @@ static void QueryParamIntListAG(query * Q, query_param param)
   int_list_info info = param.intList;
   bool tuplesParamLen = info.item.tupleLenFromParamI >= 0;
   int tupleLen = tuplesParamLen ? Q->param.i[info.item.tupleLenFromParamI] : info.item.tupleLen;
-  int nbTuples = info.nbItems.generator(-1, Q, info.nbItems.data),
+  int nbTuples = info.nbItems.generator(info.nbItems.data, (qc_info){ -1, -1, Q }),
     nbVals = nbTuples * tupleLen;
   size_t i = Q->param.iLen;
   Q->param.iLen += nbVals + 1;
@@ -307,7 +298,7 @@ static void QueryParamIntListAG(query * Q, query_param param)
     int valIndex = tuplesParamLen ? 0 : j % tupleLen;
     int_val_info valInfo = info.item.vals[valIndex];
     ++i;
-    Q->param.i[i] = valInfo.generator(valIndex, Q, valInfo.data);
+    Q->param.i[i] = valInfo.generator(valInfo.data, (qc_info){ j / tupleLen, j % tupleLen, Q });
   }
 }
 
@@ -320,7 +311,7 @@ static void QueryParamHypercubeCL(query * Q, query_param param)
   int_val_info info = param.intVal;
   int nb;
   NextArg(info.name, "%d", &nb);
-  if (info.checker != NULL && !info.checker(&nb, -1, Q, info.data)) {
+  if (info.checker != NULL && !info.checker(&nb, info.data, (qc_info){ -1, -1, Q })) {
     FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
   }
   AddHypercubeArgs(Q, nb);
@@ -330,7 +321,7 @@ static void QueryParamHypercubeAG(query * Q, query_param param)
 /* Ajoute des 2 à Q->param.i (QP_HYPERCUBE). */
 {
   int_val_info info = param.intVal;
-  int nb = info.generator(-1, Q, info.data);
+  int nb = info.generator(info.data, (qc_info){ -1, -1, Q });
   AddHypercubeArgs(Q, nb);
 }
 
@@ -357,7 +348,7 @@ static void QueryParamFloatsCL(query * Q, query_param param)
   for (int j = 0; j < param.nbFloatVals; ++j) {
     float_val_info info = param.floatVals[j];
     NextArg(info.name, "%lf", &Q->param.d[i]);
-    if (info.checker != NULL && !info.checker(&Q->param.d[i], -1, Q, info.data)) {
+    if (info.checker != NULL && !info.checker(&Q->param.d[i], info.data, (qc_info){ -1, -1, Q })) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
     }
     ++i;
@@ -374,7 +365,7 @@ static void QueryParamFloatsAG(query * Q, query_param param)
   REALLOC(Q->param.d, Q->param.dLen);
   for (int j = 0; j < param.nbFloatVals; ++j) {
     float_val_info info = param.floatVals[j];
-    Q->param.d[i] = info.generator(-1, Q, info.data);
+    Q->param.d[i] = info.generator(info.data, (qc_info){ -1, -1, Q });
     ++i;
   }
 }
@@ -443,14 +434,15 @@ static void QueryParamStringListCL(query * Q, query_param param)
     int valIndex = j % info.item.tupleLen,
       tupleIndex = j / info.item.tupleLen;
     char valName[32];
-    info.item.getName(tupleIndex, valIndex, Q, info.item.vals[valIndex].name, valName);
+    info.item.getName(info.item.vals[valIndex].name, valName, (qc_info){ tupleIndex, valIndex, Q });
     Q->param.s[i] = StrDup(NextArg(valName));
     ++i;
   }
   int nextValIndex = nbVals % info.item.tupleLen;
   if (nextValIndex != 0) {
     char valName[32];
-    info.item.getName(nbVals / info.item.tupleLen, nextValIndex, Q, info.item.vals[nextValIndex].name, valName);
+    qc_info qcInfo = { nbVals / info.item.tupleLen, nextValIndex, Q };
+    info.item.getName(info.item.vals[nextValIndex].name, valName, qcInfo);
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
   }
   NextArg(".");
@@ -465,7 +457,7 @@ static void QueryParamStringListAG(query * Q, query_param param)
 {
   str_list_info info = param.strList;
   int tupleLen = info.item.tupleLen,
-    nbTuples = info.nbItems.generator(-1, Q, info.nbItems.data),
+    nbTuples = info.nbItems.generator(info.nbItems.data, (qc_info){ -1, -1, Q }),
     nbVals = nbTuples * tupleLen;
   size_t i = Q->param.sLen;
   Q->param.sLen += nbVals;
@@ -603,7 +595,7 @@ static void QueryParamRelIntVariantAG(query * Q, query_param param)
   REALLOC(Q->param.i, Q->param.iLen);
   int * val = &Q->param.i[Q->param.iLen - 1];
   int_val_info info = param.intVal;
-  *val = info.generator(-1, Q, info.data);
+  *val = info.generator(info.data, (qc_info){ -1, -1, Q });
   Q->variant = randomu(3) >= 1 ? 1 : 0;
 }
 

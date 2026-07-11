@@ -70,35 +70,77 @@ alk2Done: ;
 
 /* Vérificateurs et générateurs spécifiques */
 
-static bool RigProbaChecker(double * val, int valIndex, query * Q, void * data)
+static bool RigProbaChecker(double * val, void * data, qc_info qcInfo)
 {
   if (*val < 0.) {
+    query * Q = qcInfo.Q;
     *val = log((double)Q->param.i[0]) / Q->param.i[1];
     if (Q->param.i[1] > Q->param.i[0]) {
       *val = sqrt(*val / Q->param.i[0]);
     }
   }
-  return ProbaChecker(val, valIndex, Q, data);
+  return ProbaChecker(val, data, qcInfo);
 }
 
-static bool GPetersenChecker(int * val, int valIndex, query * Q, void * data)
+static bool GPetersenChecker(int * val, void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)data;
-  return 0 <= *val && *val < Q->param.i[0] / 2;
+  (void)data;
+  return 0 <= *val && *val < qcInfo.Q->param.i[0] / 2;
 }
 
-static int GPetersenGenerator(int valIndex, query * Q, void * data)
+static int GPetersenGenerator(void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)data;
-  return randomu(Q->param.i[0] / 2);
+  (void)data;
+  return randomu(qcInfo.Q->param.i[0] / 2);
 }
 
-static bool SquashedProbaChecker(double * val, int valIndex, query * Q, void * data)
+static bool SquashedProbaChecker(double * val, void * data, qc_info qcInfo)
 {
   if (*val < 0.) {
     *val = 1. / 3.;
   }
-  return ProbaChecker(val, valIndex, Q, data);
+  return ProbaChecker(val, data, qcInfo);
+}
+
+static bool NotZeroChecker(int * val, void * data, qc_info qcInfo)
+{
+  (void)qcInfo;
+  int * bounds = data;
+  return *val != 0 && bounds[0] <= *val && *val <= bounds[1];
+}
+
+static int NotZeroGenerator(void * data, qc_info qcInfo)
+{
+  (void)qcInfo;
+  int * bounds = data;
+  int result = randomu(bounds[3] - bounds[2]) + bounds[2];
+  return result >= 0 ? result + 1 : result;
+}
+
+static bool CollatzChecker(int * val, void * data, qc_info qcInfo)
+{
+  (void)data;
+  query * Q = qcInfo.Q;
+  if (Q->param.i[0] <= 0) {
+    return true;
+  }
+  int i = qcInfo.tupleIndex, k = Q->param.i[1] / 2,
+    a = Q->param.i[2 + i * 2], b = *val;
+  return (a * i + b) % k == 0;
+}
+
+static int CollatzGenerator(void * data, qc_info qcInfo)
+{
+  (void)data;
+  query * Q = qcInfo.Q;
+  if (Q->param.i[0] <= 0) {
+    return randomu(63) - 31;
+  }
+  int i = qcInfo.tupleIndex, k = Q->param.i[1] / 2,
+    a = Q->param.i[2 + i * 2], b = -a * i;
+  int moreK = (31 - b) / k, lessK = (-31 - b) / k;
+  b += (randomu(moreK - lessK + 1) + lessK) * k;
+  return b;
 }
 
 
@@ -143,7 +185,7 @@ query_config const graphConfs[] = {
     rarytree,
     QP_INTS(
       { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "b", QC_INT_BOUNDS(2, INT_MAX, 1, 31) },
+      { "b", QC_INT_BOUNDS(2, INT_MAX, 2, 31) },
       { "z", QC_INT_BOUNDS(0, 1, 0, 1) },
     ),
   ),
@@ -160,7 +202,7 @@ query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("rectree"),
     rectree,
-    QP_INTS({ "h", QC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
+    QP_INTS({ "h", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
     QP_INT_LIST(
       ("d", QC_INT_BOUNDS_GEN(0, 7)),
       { "f_%d", QC_INT_BOUNDS(1, INT_MAX, 1, 7) },
@@ -234,13 +276,13 @@ query_config const graphConfs[] = {
       { "d", QC_INT_BOUNDS_GEN(-127, 127) },
     ),
   ),
-  QUERY_CONFIG(
+  QUERY_CONFIG_NOT_READY(
     ("hyperbolic"),
     hyperbolic,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(3, INT_MAX, 3, 255) },
-      { "k", QC_INT_BOUNDS(2, INT_MAX, 2, 255) },
-      { "h", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+      { "p", QC_INT_BOUNDS(3, INT_MAX, 3, 15) },
+      { "k", QC_INT_BOUNDS(2, INT_MAX, 2, 15) },
+      { "h", QC_INT_BOUNDS(1, INT_MAX, 1, 15) },
     ),
   ),
   QUERY_CONFIG(
@@ -256,14 +298,14 @@ query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("mikado"),
     mikado,
-    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-255, 255) }),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-127, 127) }),
     QP_XY_DFL(),
   ),
   QUERY_CONFIG(
     ("kneser"),
     kneser,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 7) },
       { "k", QC_INT_BOUNDS2(1, 0, 0) },
       { "r", QC_INT_BOUNDS2(0, 1, 0) },
     ),
@@ -306,8 +348,8 @@ query_config const graphConfs[] = {
     ggosset,
     QP_INTS({ "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
     QP_INT_LIST(
-      ("k", QC_INT_BOUNDS_GEN(0, 7)),
-      { "d_%d", QC_INT_BOUNDS(1, INT_MAX, 1, 15) },
+      ("k", QC_INT_BOUNDS_GEN(0, 3)),
+      { "d_%d", QC_INT_BOUNDS(1, INT_MAX, 1, 3) },
       { "v_%d", QC_INT_BOUNDS_GEN(-15, 15) },
     ),
   ),
@@ -379,10 +421,10 @@ query_config const graphConfs[] = {
     ("chess"),
     chess,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "u", QC_INT_BOUNDS_GEN(-127, 127) },
-      { "v", QC_INT_BOUNDS_GEN(-127, 127) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "u", QC_INT_BOUNDS_GEN(-31, 31) },
+      { "v", QC_INT_BOUNDS_GEN(-31, 31) },
     ),
     QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
   ),
@@ -474,8 +516,8 @@ query_config const graphConfs[] = {
     ("debruijn"),
     debruijn,
     QP_INTS(
-      { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 6) },
-      { "b", QC_INT_BOUNDS(1, INT_MAX, 1, 6) },
+      { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 3) },
+      { "b", QC_INT_BOUNDS(1, INT_MAX, 1, 3) },
     ),
   ),
   QUERY_CONFIG(
@@ -510,7 +552,7 @@ query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("bpancake"),
     bpancake,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 3) }),
   ),
   QUERY_CONFIG(
     ("gpstar"),
@@ -542,7 +584,7 @@ query_config const graphConfs[] = {
       { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
     ),
   ),
-  QUERY_CONFIG(
+  QUERY_CONFIG_NOT_READY(
     ("hanoi"),
     hanoi,
     QP_INTS(
@@ -554,16 +596,16 @@ query_config const graphConfs[] = {
     ("sierpinski"),
     sierpinski,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 7) },
-      { "b", QC_INT_BOUNDS(3, INT_MAX, 3, 7) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 5) },
+      { "b", QC_INT_BOUNDS(3, INT_MAX, 3, 5) },
     ),
   ),
   QUERY_CONFIG(
     ("banana"),
     banana,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 255) },
-      { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 31) },
+      { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
   ),
   QUERY_CONFIG(("moser"), moser),
@@ -817,22 +859,22 @@ query_config const graphConfs[] = {
     ("rplg"),
     rplg,
     QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
-    QP_FLOATS({ "t", QC_FLOAT_BOUNDS(1., DBL_MAX, 1., 5.) }),
+    QP_FLOATS({ "t", QC_FLOAT_BOUNDS(1.1, DBL_MAX, 1.1, 5.) }),
   ),
   QUERY_CONFIG(
     ("bdrg"),
     bdrg,
     QP_INT_LIST(
-      ("k", QC_INT_BOUNDS_GEN(0, 4)),
-      { "n_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "d_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      ("k", QC_INT_BOUNDS_GEN(0, 3)),
+      { "n_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+      { "d_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
     ),
   ),
   QUERY_CONFIG(
     ("fdrg"),
     fdrg,
     QP_INT_LIST(
-      ("k", QC_INT_BOUNDS_GEN(0, 4)),
+      ("k", QC_INT_BOUNDS_GEN(0, 3)),
       { "n_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
       { "d_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
@@ -879,8 +921,8 @@ query_config const graphConfs[] = {
     QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
     QP_INT_LIST0(
       ("k", QC_INT_BOUNDS_GEN(0, 15)),
-      { "a_%d", QC_INT_BOUNDS_GEN(-31, 31) },
-      { "b_%d", QC_INT_BOUNDS_GEN(-31, 31) },
+      { "a_%d", .checker = NotZeroChecker, .generator = NotZeroGenerator, .data = (int[]){ INT_MIN, INT_MAX, -31, 31 } },
+      { "b_%d", .checker = CollatzChecker, .generator = CollatzGenerator },
     ),
   ),
   QUERY_CONFIG(

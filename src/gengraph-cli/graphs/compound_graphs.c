@@ -7,9 +7,9 @@
 
 /* Vérificateurs et générateurs spécifiques */
 
-static bool DThetaChecker(int * val, int valIndex, query * Q, void * data)
+static bool DThetaChecker(int * val, void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q; (void)data;
+  (void)data; (void)qcInfo;
   if (*val < 2 || *val % 2 != 0) {
     return false;
   }
@@ -17,39 +17,40 @@ static bool DThetaChecker(int * val, int valIndex, query * Q, void * data)
   return true;
 }
 
-static int DThetaGenerator(int valIndex, query * Q, void * data)
+static int DThetaGenerator(void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q; (void)data;
+  (void)data; (void)qcInfo;
   return randomu(31) + 1;
 }
 
-static bool RegularChecker(int * val, int valIndex, query * Q, void * data)
+static bool RegularChecker(int * val, void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)data;
-  return *val >= 0 && (*val % 2 == 0 || Q->param.i[1] % 2 == 0);
+  (void)data;
+  return *val >= 0 && (*val % 2 == 0 || qcInfo.Q->param.i[1] % 2 == 0);
 }
 
-static int RegularGenerator(int valIndex, query * Q, void * data)
+static int RegularGenerator(void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)data;
-  return Q->param.i[1] % 2 == 0 ? randomu(32) : randomu(16) * 2;
+  (void)data;
+  return qcInfo.Q->param.i[1] % 2 == 0 ? randomu(32) : randomu(16) * 2;
 }
 
-static bool CubicChecker(int * val, int valIndex, query * Q, void * data)
+static bool CubicChecker(int * val, void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q; (void)data;
+  (void)data; (void)qcInfo;
   return *val >= 0 && *val % 2 == 0;
 }
 
-static int CubicGenerator(int valIndex, query * Q, void * data)
+static int CubicGenerator(void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)Q; (void)data;
+  (void)data; (void)qcInfo;
   return randomu(16) * 2;
 }
 
-static bool PlrgChecker(double * val, int valIndex, query * Q, void * data)
+static bool PlrgChecker(double * val, void * data, qc_info qcInfo)
 {
-  (void)valIndex; (void)data;
+  (void)data;
+  query * Q = qcInfo.Q;
   int n = Q->param.i[0];
   free(Q->param.i);
   Q->param.i = power_law_seq(n, *val, NULL);
