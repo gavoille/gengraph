@@ -239,14 +239,14 @@ int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code)
   int i,r,s,t;
 
   if(R==NULL){
-    int size = (int[]){
+    int const sizes[] = {
         [DYCK_BINOM] = n,
         [DYCK_WALK] = m,
         [DYCK_WORD] = m,
         [DYCK_TREE] = m-n+1,
         [DYCK_KTREE] = m+1,
-      }[code];
-    ALLOC(R,size);
+      };
+    ALLOC(R,sizes[code]);
   }
   if((code==DYCK_BINOM)||(code==DYCK_WALK)) B=R;
   else ALLOC(B,m);

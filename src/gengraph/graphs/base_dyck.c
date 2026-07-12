@@ -18,9 +18,10 @@ int arboricity(query* Q)
     NEW_REP(Q,k,rep);
     NALLOCZ(int,P,Q->n,_i); // P=permutation aléatoire
     NALLOC(int,T,Q->n);     // T=arbre aléatoire
+    int dyckLen=Q->n==1? 1:Q->n-1;
 
     for(int t=0;t<k;){ // pour chaque arbre
-      Dyck(&Q->rng,T,Q->n-1,1,DYCK_TREE); // calcule un arbre aléatoire T
+      Dyck(&Q->rng,T,dyckLen,1,DYCK_TREE); // calcule un arbre aléatoire T
       T[0]=0; // racine = 0 plutôt que -1, car P[-1] n'existe pas !
       for(int v=0;v<Q->n;v++) rep[P[v]][t]=P[T[v]]; // copie et permute le père
       rep[P[0]][t]=-1; // père de la racine = -1
@@ -51,7 +52,8 @@ int cactus(query* Q)
     int u,z,t;
     NEW_REP(Q,2,rep);
     NALLOC(int,T,Q->n); // T=arbre DFS aléatoire
-    Dyck(&Q->rng,T,Q->n-1,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
+    int dyckLen=Q->n==1? 1:Q->n-1;
+    Dyck(&Q->rng,T,dyckLen,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
     for(u=0;u<Q->n;u++) rep[u][0]=T[u],rep[u][1]=-1; // père0 = T[u], père1 = -1 au départ
     for(u=1;u<Q->n;u++){ // parcourt les sommets u de T selon le DFS, sauf la racine
       if(u-T[u]>1){ // ici u démarre une nouvelle branche

@@ -177,7 +177,7 @@ query_config const graphConfs[] = {
     cage,
     QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
     QP_INT_LIST(
-      ("k", QC_INT_BOUNDS_GEN(0, 31)),
+      ("k", QC_INT_BOUNDS_GEN(1, 15)),
       { "c_%d", QC_INT_BOUNDS_GEN(-127, 127) },
     ),
   ),
@@ -525,16 +525,16 @@ query_config const graphConfs[] = {
     ("debruijn"),
     debruijn,
     QP_INTS(
-      { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 3) },
-      { "b", QC_INT_BOUNDS(1, INT_MAX, 1, 3) },
+      { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 5) },
+      { "b", QC_INT_BOUNDS(1, INT_MAX, 1, 5) },
     ),
   ),
   QUERY_CONFIG(
     ("kautz"),
     kautz,
     QP_INTS(
-      { "d", QC_INT_BOUNDS(1, INT_MAX, 1, 6) },
-      { "b", QC_INT_BOUNDS(2, INT_MAX, 2, 6) },
+      { "d", QC_INT_BOUNDS(1, INT_MAX, 1, 4) },
+      { "b", QC_INT_BOUNDS(2, INT_MAX, 2, 4) },
     ),
   ),
   QUERY_CONFIG(

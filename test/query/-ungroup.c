@@ -1,7 +1,7 @@
 #include "../common.h"
 
 
-int main()
+int main(void)
 {
   InitTest("-ungroup");
   // ChangeMainSeed(0ul);

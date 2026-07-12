@@ -116,9 +116,9 @@ int ring(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if(n<=0) RET_n(0);
+    SET_n(n);
     for(int u=0;u<t;u++) chords[u]=(chords[u]%n+n)%n; // première valeur positive
-    RET_n(n);
+    return 0;
 
   case QUERY_ADJ:{
     bool const b=!Q->directed;
