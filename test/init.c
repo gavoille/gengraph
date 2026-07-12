@@ -60,3 +60,27 @@ fixed_str ChangeFilename(char const * origPath, char const * newFilename)
   sprintf(path.s, "%.*s%s", filenamePos, origPath, newFilename);
   return path;
 }
+
+
+void PrintQueryParam(query * Q, int indent)
+/* Affiche récursivement le contenu de Q->param. */
+{
+  printf("\n%*sparam.i[%zu]:", indent, "", Q->param.iLen);
+  for (size_t i = 0; i < Q->param.iLen; ++i) {
+    printf(" %d", Q->param.i[i]);
+  }
+  printf("\n%*sparam.d[%zu]:", indent, "", Q->param.dLen);
+  for (size_t i = 0; i < Q->param.dLen; ++i) {
+    printf(" %lf", Q->param.d[i]);
+  }
+  printf("\n%*sparam.s[%zu]:", indent, "", Q->param.sLen);
+  for (size_t i = 0; i < Q->param.sLen; ++i) {
+    printf(" s[%zu]=\"%s\"", i, Q->param.s[i]);
+  }
+  printf("\n%*sparam.Q[%zu]:", indent, "", Q->param.QLen);
+  for (size_t i = 0; i < Q->param.QLen; ++i) {
+    printf("\n%*s  Q[%zu]:", indent, "", i);
+    PrintQueryParam(Q, indent + 4);
+  }
+  printf("\n");
+}

@@ -4096,7 +4096,7 @@ GRAPHES
          Neighborhood graph des cycles colorés. Il s'agit d'une variante
          du graphe ``''linial'' n t``. La différence est que les sommets
          du cycle n'ont plus forcément des identités uniques, mais
-         seulement une m-coloration avec m≤n. Il faut m≥t≥0 et m≥2.
+         seulement une m-coloration avec m≤n. Il faut m≥t>0 et m≥2.
          L'adjacence est identique, mais les sommets sont les t-uplets
          (x_1,…,x_t) d'entiers de [0,m[ tels que x_i≠x_{i+1}. Il s'agit
          donc d'un sous-graphe induit de ``''linialc'' m t``, lui-même
@@ -4557,9 +4557,9 @@ GRAPHES
          k_p·k_q/2. Le temps de génération des n points est en O(npq)
          contre O(n) pour uno, mais une optimisation (algorithme par
          rejets) fait qu'il est très souvent en O(n+p+q), dans les cas
-         peu dense par exemple. Si k_p ou k_q=1, le graphe est une union
-         de cliques, et si k_p=k_q=2 et n=2p=2q, c'est une union de
-         cycles.
+         peu denses par exemple. Si k_p ou k_q=1, le graphe est une
+         union de cliques, et si k_p=k_q=2 et n=2p=2q, c'est une union
+         de cycles.
 
          Ex : gengraph ''unok'' 200 100 100 3 2 [[-visu]]
 

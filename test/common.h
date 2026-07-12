@@ -6,6 +6,8 @@
 #include <gengraph-cli/args/args.h>
 
 
+/* init.c */
+
 void InitTest(cstring title);
 void DeinitTest(void);
 
@@ -14,6 +16,9 @@ void ChangeMainSeed(uint64_t seed);
 void ClearStacks(void);
 
 fixed_str ChangeFilename(char const * origPath, char const * newFilename);
+
+void PrintQueryParam(query * Q, int indent);
+
 
 
 #define Run(...) \
@@ -24,6 +29,8 @@ fixed_str ChangeFilename(char const * origPath, char const * newFilename);
     ParseArgs(1, ARGS.argc); \
   } while (false)
 
+
+/* test.c */
 
 void EnsureIsomorphic(query * Q1, query * Q2);
 

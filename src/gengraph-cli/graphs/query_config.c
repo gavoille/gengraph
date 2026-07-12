@@ -40,6 +40,21 @@ int IntBounds2Generator(void * data, qc_info qcInfo)
   return randomu(qcInfo.Q->param.i[info->paramIndex] + info->shift - info->minVal + 1) + info->minVal;
 }
 
+bool NotZeroChecker(int * val, void * data, qc_info qcInfo)
+{
+  (void)qcInfo;
+  int * bounds = data;
+  return *val != 0 && bounds[0] <= *val && *val <= bounds[1];
+}
+
+int NotZeroGenerator(void * data, qc_info qcInfo)
+{
+  (void)qcInfo;
+  int * bounds = data;
+  int result = randomu(bounds[3] - bounds[2]) + bounds[2];
+  return result >= 0 ? result + 1 : result;
+}
+
 bool VertexNumChecker(int * val, void * data, qc_info qcInfo)
 {
   int * queryIndex = data;

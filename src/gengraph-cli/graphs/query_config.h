@@ -14,6 +14,8 @@ bool IntBoundsChecker(int * val, void * data, qc_info qcInfo);
 int IntBoundsGenerator(void * data, qc_info qcInfo);
 bool IntBounds2Checker(int * val, void * data, qc_info qcInfo);
 int IntBounds2Generator(void * data, qc_info qcInfo);
+bool NotZeroChecker(int * val, void * data, qc_info qcInfo);
+int NotZeroGenerator(void * data, qc_info qcInfo);
 bool VertexNumChecker(int * val, void * data, qc_info qcInfo);
 int VertexNumGenerator(void * data, qc_info qcInfo);
 bool VertexNumGroupChecker(int * val, void * data, qc_info qcInfo);
@@ -385,6 +387,10 @@ typedef struct query_param {
 // Pour forcer les entiers à être dans l'intervalle [minVal, Q->param.i[paramIndex] + shift]
 #define QC_INT_BOUNDS2(minVal, paramIndex, shift) \
   .checker = IntBounds2Checker, .generator = IntBounds2Generator, .data = (int[]){ minVal, paramIndex, shift }
+
+// Pour forcer les entiers à être dans un intervalle et non nuls
+#define QC_INT_NOT_ZERO(minVal, maxVal, genMinVal, genMaxVal) \
+  .checker = NotZeroChecker, .generator = NotZeroGenerator, .data = (int[]){ minVal, maxVal, genMinVal, genMaxVal }
 
 // Pour demander aux entiers d'être un numéro de sommet de la sous-requête
 #define QC_VERTEX_NUM(queryIndex) \
