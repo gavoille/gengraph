@@ -45,23 +45,23 @@ build-macos-image:
   extends: .build-docker-images
   variables:
     IMAGE: $MACOS_COMPILE_IMAGE
-    DOCKERFILE: docker/Dockerfile.macos
+    DOCKERFILE: tools/docker/Dockerfile.macos
   rules: 
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
-      - docker/Dockerfile.macos
+      - $DOCKERFILE
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
       changes:
-      - docker/Dockerfile.macos
+      - $DOCKERFILE
 
 build-test-image:
   extends: .build-docker-images
   variables:
     IMAGE: $TEST_IMAGE
-    DOCKERFILE: docker/Dockerfile.test
+    DOCKERFILE: tools/docker/Dockerfile.test
   rules:
     - changes:
-      - docker/Dockerfile.test
+      - $DOCKERFILE
 
 .build-for-testing:
   image: $TEST_IMAGE

@@ -1,7 +1,7 @@
 FROM gcc:latest
 
 LABEL maintainer="Raphaël Bourgouin"
-LABEL description="A docker image to build and run tests on gengraph"
+LABEL description="A docker image to build and run tests on GenGraph"
 LABEL version=1.0
 
 ARG COVERITY_TOKEN=token

@@ -1,7 +1,7 @@
 FROM --platform=$BUILDPLATFORM crazymax/osxcross:latest-ubuntu AS osxcross
 
 LABEL maintainer="Raphaël Bourgouin"
-LABEL description="A docker image to test gengraph compilation on macos"
+LABEL description="A docker image to test GenGraph compilation on macOS"
 LABEL version=1.0
 
 FROM ubuntu:noble
