@@ -1,5 +1,5 @@
-#include "query_config.h"
 #include "graphs.h"
+#include "query_config.h"
 #include "../help.h"
 #include <gengraph/graphs/graphs.h>
 

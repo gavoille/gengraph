@@ -1,6 +1,6 @@
 #include "args.h"
-#include "util.h"
-#include "check.h"
+#include "../util.h"
+#include "../check.h"
 #include <gengraph/graph.h>
 #include <gengraph/xy.h>
 #include <gengraph-formats/format.h>

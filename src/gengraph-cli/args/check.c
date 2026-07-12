@@ -1,6 +1,6 @@
 #include "args.h"
-#include "util.h"
-#include "check.h"
+#include "../util.h"
+#include "../check.h"
 #include <gengraph/query.h>
 #include <gengraph/algos/routing_schemes.h>
 

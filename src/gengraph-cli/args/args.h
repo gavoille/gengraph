@@ -1,9 +1,9 @@
-#ifndef GENGRAPH_CLI_ARGS_H
-#define GENGRAPH_CLI_ARGS_H
+#ifndef GENGRAPH_CLI_ARGS_ARGS_H
+#define GENGRAPH_CLI_ARGS_ARGS_H
 
 
-#include "query_test.h"
-#include "help.h"
+#include "../query_test.h"
+#include "../help.h"
 
 
 // Teste le paramètre actuel sur une ou plusieurs chaines de caractères
@@ -37,7 +37,8 @@ inline void CheckProba(double p)
 void RemoveGroupsAfterStack(void);
 void ParseArgs(int begin, int end);
 
-// args_misc.c
+
+// misc.c
 query * GetLastQuery(void);
 void InitializedIsError(query * Q, bool onlyMultiRefs);
 query * GetLastQNonInit(bool onlyMultiRefs);
@@ -48,25 +49,30 @@ void PrintProp(qprop_t prop);
 bool ParseAlgoOptions(void);
 bool ParseQueryOptions(void);
 
-// args_stack.c
+
+// stack.c
 void EnsureSpaceInQStack(int nbNewQ);
 bool ParseStackOptions(void);
 bool ParseGroupOptions(void);
 
-// args_output.c
+
+// output.c
 bool ParseOutputSettingsOptions(void);
 bool ParseOutputOptions(void);
 
-// args_check.c
+
+// check.c
 void ParseCheckArgs(void);
 
-// args_test.c
+
+// test.c
 int GetPropIndex(char const * propName, bool mustBeProp);
 void free_test(qtest_t test);
 qtest_t ParseTestArgs(void);
 fixed_str GetTestName(qtest_t test);
 
-// args_xy.c
+
+// xy.c
 void ParseXYArgs(void);
 
 

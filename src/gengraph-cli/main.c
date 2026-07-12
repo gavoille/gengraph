@@ -8,7 +8,7 @@
 
 #include "common.h"
 #include "util.h"
-#include "args.h"
+#include "args/args.h"
 #include <gengraph-formats/format.h>
 
 

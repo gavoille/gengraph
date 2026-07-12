@@ -1,7 +1,7 @@
-#include "query_config.h"
 #include "graphs.h"
-#include "../args.h"
+#include "query_config.h"
 #include "../util.h"
+#include "../args/args.h"
 #include <gengraph/xy.h>
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-formats/format.h>

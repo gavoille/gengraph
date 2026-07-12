@@ -1,5 +1,5 @@
 #include "args.h"
-#include "util.h"
+#include "../util.h"
 #include <gengraph-formats/format.h>
 #include <gengraph-formats/color.h>
 

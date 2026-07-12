@@ -1,5 +1,5 @@
 #include "args.h"
-#include "util.h"
+#include "../util.h"
 #include <gengraph/util/sort.h>
 #include <gengraph/query.h>
 

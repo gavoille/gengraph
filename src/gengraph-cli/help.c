@@ -1,4 +1,4 @@
-#include "args.h"
+#include "args/args.h"
 #include "config.h"
 #include <clih/clih.h>
 

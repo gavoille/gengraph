@@ -3,7 +3,7 @@
 
 
 #include <gengraph/query.h>
-#include <gengraph-cli/args.h>
+#include <gengraph-cli/args/args.h>
 
 
 void InitTest(cstring title);
