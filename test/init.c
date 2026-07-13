@@ -80,7 +80,7 @@ void PrintQueryParam(query * Q, int indent)
   printf("\n%*sparam.Q[%zu]:", indent, "", Q->param.QLen);
   for (size_t i = 0; i < Q->param.QLen; ++i) {
     printf("\n%*s  Q[%zu]:", indent, "", i);
-    PrintQueryParam(Q, indent + 4);
+    PrintQueryParam(Q->param.Q[i], indent + 4);
   }
   printf("\n");
 }

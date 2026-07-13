@@ -5640,7 +5640,7 @@ GRAPHES
 ....  ``''cubic'' n`` ((= ``''fdrg'' n 3 .``))
 
          Graphe cubique aléatoire à n sommets asymptotiquement uniforme.
-         Il faut que n soit pair.
+         Il faut n pair et n>3.
 
 ....  ``''plrg'' n t`` ((= ``''bdrg'' n_1 d_1 … n_k d_k .``))
 
@@ -5701,10 +5701,10 @@ GRAPHES
            (``a``).
          - Variante ``c`` : p(n,k) = 1 si k=1 ou k=n, p(n,k) =
            p(n-1,k-1) si n<2k, et p(n,k) = p(n-1,k-1) + p(n-k,k) sinon.
-           Elle est très proche de ``v``=0 avec un nombre de feuilles
-           égal à p(n,k) et un arbre qui est binaire mais pas complet.
-           Cette variante possède moins de sommets ayant 1 fils que la
-           variante ``a``, et donc encore moins de sommets que la
+           Elle est très proche de la variante ``a`` avec un nombre de
+           feuilles égal à p(n,k) et un arbre qui est binaire mais pas
+           complet. Cette variante possède moins de sommets ayant 1 fils
+           que la variante ``a``, et donc encore moins de sommets que la
            variante ``b``.
 
          Les invocations des trois variantes ``''tree-part'' $n $k``

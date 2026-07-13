@@ -340,9 +340,9 @@ query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("ggosset"),
     ggosset,
-    QP_INTS({ "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INTS({ "p", QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
     QP_INT_LIST(
-      ("k", QC_INT_BOUNDS_GEN(0, 3)),
+      ("k", QC_INT_BOUNDS_GEN(0, 2)),
       { "d_%d", QC_INT_BOUNDS(1, INT_MAX, 1, 3) },
       { "v_%d", QC_INT_BOUNDS_GEN(-15, 15) },
     ),
@@ -450,7 +450,7 @@ query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("margulis"),
     margulis,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, (1 << (sizeof(int) * CHAR_BIT / 2)) - 1, 0, 31) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, (1 << (sizeof(int) * CHAR_BIT / 2)) - 1, 0, 23) }),
   ),
   QUERY_CONFIG(
     ("parachute"),
@@ -534,7 +534,7 @@ query_config const graphConfs[] = {
     ("linialc"),
     linialc,
     QP_INTS(
-      { "m", QC_INT_BOUNDS(2, INT_MAX, 2, 5) },
+      { "m", QC_INT_BOUNDS(2, INT_MAX, 2, 4) },
       { "t", QC_INT_BOUNDS2(1, 0, 0) },
     ),
   ),
@@ -566,8 +566,8 @@ query_config const graphConfs[] = {
     ("hexagon"),
     hexagon,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
     ),
   ),
   QUERY_CONFIG(

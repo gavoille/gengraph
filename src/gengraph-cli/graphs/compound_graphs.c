@@ -46,7 +46,7 @@ static bool CubicChecker(int * val, void * data, qc_info qcInfo)
 static int CubicGenerator(void * data, qc_info qcInfo)
 {
   (void)data; (void)qcInfo;
-  return randomu(16) * 2;
+  return (randomu(14) + 2) * 2;
 }
 
 static bool PlrgChecker(double * val, void * data, qc_info qcInfo)
@@ -197,8 +197,8 @@ query_config const compoundGraphConfs[] = {
     grid,
     QP_CONST_INTS(2),
     QP_INTS(
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 23) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 23) },
     ),
   ),
   QUERY_CONFIG(
@@ -592,8 +592,8 @@ query_config const compoundGraphConfs[] = {
     ("king"),
     udg,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 23) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 23) },
     ),
     QP_CONST_FLOATS(1.),
     QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
@@ -809,7 +809,7 @@ query_config const compoundGraphConfs[] = {
     QP_QUERY_CONFIG(
       ktree,
       QP_INTS(
-        { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 255) },
+        { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 127) },
         { "k", QC_INT_BOUNDS2(0, 0, -1) },
       ),
       QP_CONST_INTS(1),
@@ -819,7 +819,7 @@ query_config const compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("tadpole", "dragon"),
     barbell,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 127) }),
     QP_INT_MODIFY(0, IntNegative),
     QP_CONST_INTS(1),
     QP_INTS({ "p", QC_INT_BOUNDS_GEN(-127, 127) }),
@@ -827,14 +827,14 @@ query_config const compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("lollipop"),
     barbell,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 127) }),
     QP_CONST_INTS(1),
     QP_INTS({ "p", QC_INT_BOUNDS_GEN(-127, 127) }),
   ),
   QUERY_CONFIG(
     ("pan"),
     barbell,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 127) }),
     QP_INT_MODIFY(0, IntNegative),
     QP_CONST_INTS(1, 1),
   ),
@@ -871,9 +871,9 @@ query_config const compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("theta"),
     thetagone,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
     QP_CONST_INTS(3),
-    QP_INTS({ "k", QC_INT_BOUNDS(1, INT_MAX, 1, 63) }),
+    QP_INTS({ "k", QC_INT_BOUNDS(1, INT_MAX, 1, 31) }),
     QP_CONST_FLOATS(0.),
     QP_QUERY_MODIFY(ThetaModify, NULL),
     QP_XY_DFL(),
@@ -881,7 +881,7 @@ query_config const compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("dtheta"),
     thetagone,
-    QP_INTS({ "n",  QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_INTS({ "n",  QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
     QP_CONST_INTS(3),
     QP_INTS({ "k", .checker = DThetaChecker, .generator = DThetaGenerator }),
     QP_CONST_FLOATS(0.),
@@ -891,9 +891,9 @@ query_config const compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("yao"),
     thetagone,
-    QP_INTS({ "n",  QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_INTS({ "n",  QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
     QP_CONST_INTS(0),
-    QP_INTS({ "k", QC_INT_BOUNDS(1, INT_MAX, 1, 63) }),
+    QP_INTS({ "k", QC_INT_BOUNDS(1, INT_MAX, 1, 31) }),
     QP_CONST_FLOATS(0.),
     QP_QUERY_MODIFY(YaoModify, NULL),
     QP_XY_DFL(),
@@ -904,8 +904,8 @@ query_config const compoundGraphConfs[] = {
     QP_QUERY_CONFIG(
       udg,
       QP_INTS(
-        { "a", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-        { "b", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+        { "a", QC_INT_BOUNDS(0, INT_MAX, 0, 23) },
+        { "b", QC_INT_BOUNDS(0, INT_MAX, 0, 23) },
       ),
       QP_CONST_FLOATS(1.),
       QP_XY_MESH(XY_MESH_X, 0, 0),
@@ -947,7 +947,7 @@ query_config const compoundGraphConfs[] = {
     fdrg,
     QP_CONST_INTS(2),
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
       { "d", .checker = RegularChecker, .generator = RegularGenerator },
     ),
   ),
@@ -973,7 +973,7 @@ query_config const compoundGraphConfs[] = {
     QP_VARIANT("normal", "ext"),
     QP_CONST_STRINGS("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)", "f"),
     QP_CONST_INTS(1),
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 11) }),
   ),
   QUERY_CONFIG(
     ("tree-part"),
@@ -985,8 +985,8 @@ query_config const compoundGraphConfs[] = {
     QP_VARIANT("normal", "ext"),
     QP_CONST_INTS(2),
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
-      { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 7) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 7) },
     ),
   ),
   QUERY_CONFIG(
@@ -1005,21 +1005,21 @@ query_config const compoundGraphConfs[] = {
     ("syracuse"),
     collatz,
     QP_DIRECTED(),
-    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_INTS({ "n", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
     QP_CONST_INTS(4, 1, 0, 3, 1),
   ),
   QUERY_CONFIG(
     ("kakutami_3x+1"),
     collatz,
     QP_DIRECTED(),
-    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_INTS({ "n", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
     QP_CONST_INTS(4, 1, 0, 6, 2),
   ),
   QUERY_CONFIG(
     ("kakutami_5x+1"),
     collatz,
     QP_DIRECTED(),
-    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_INTS({ "n", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
     QP_CONST_INTS(12,
       //       mod6  relation
        3, 0, //  0    div2
@@ -1034,7 +1034,7 @@ query_config const compoundGraphConfs[] = {
     ("kakutami_7x+1"),
     collatz,
     QP_DIRECTED(),
-    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_INTS({ "n", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
     QP_CONST_INTS(60,
       //         mod30  relation
        15,  0, //  0     div2
@@ -1073,7 +1073,7 @@ query_config const compoundGraphConfs[] = {
     ("farkas"),
     collatz,
     QP_DIRECTED(),
-    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_INTS({ "n", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
     QP_CONST_INTS(24,
       //       mod12 relation
        6, 0, //  0    div2

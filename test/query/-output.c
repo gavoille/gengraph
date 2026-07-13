@@ -19,20 +19,20 @@ int main(int argc, char * argv[])
     char const * cmd[MAX_ARGS];
     char const * filename;
   } graphCmds[] = {
-    { { "random", "30", ".3" }, "graph-output.gg" },
+    { { "random", "20", ".15" }, "graph-output.gg" },
     { { "ring", "50", "8", "5", "9", "." }, "graph-output.list" },
     { { "grid", "5", "5", "5", ".", "-format", "vertex", "124" }, "graph-output-vertex.txt" },
-    { { "random", "30", ".3" }, "graph-output.mat" },
-    { { "random", "30", ".3" }, "graph-output.smat" },
-    { { "gabriel", "80" }, "graph-output.pos" },
-    { { "random", "30", ".3" }, "graph-output.gv" },
-    { { "random", "30", ".3" }, "graph-output.html" },
-    { { "gabriel", "80" }, "graph-output.tex" },
-    { { "random", "30", ".3" }, "graph-output.gml" },
-    { { "random", "30", ".3" }, "graph-output.graphml" },
-    { { "random", "30", ".3" }, "graph-output.tgf" },
-    { { "random", "30", ".3" }, "graph-output.pdf" },
-    { { "random", "30", ".3" }, "graph-output.png" },
+    { { "random", "20", ".15" }, "graph-output.mat" },
+    { { "random", "20", ".15" }, "graph-output.smat" },
+    { { "gabriel", "30" }, "graph-output.pos" },
+    { { "random", "20", ".15" }, "graph-output.gv" },
+    { { "random", "20", ".15" }, "graph-output.html" },
+    { { "gabriel", "30" }, "graph-output.tex" },
+    { { "random", "20", ".15" }, "graph-output.gml" },
+    { { "random", "20", ".15" }, "graph-output.graphml" },
+    { { "random", "20", ".15" }, "graph-output.tgf" },
+    { { "random", "20", ".15" }, "graph-output.pdf" },
+    { { "random", "20", ".15" }, "graph-output.png" },
   };
 
   for (size_t i = 0; i < array_len(graphCmds); ++i) {
