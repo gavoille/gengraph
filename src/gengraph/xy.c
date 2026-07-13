@@ -348,7 +348,7 @@ void InitXY(query* Q)
     int t,j,k,b=RANDbit_r(rng); // b=0 ou 1
 
     // on suppose que les points P(0) ... P(i-1) sont déjà en
-    // position convexes, l'intérieur contenant l'origine (0,0), on
+    // positions convexes, l'intérieur contenant l'origine (0,0), on
     // souhaite placer un nouveau point Q=P(i)
 
     for(i=0;i<Q->n;++i){
@@ -365,7 +365,7 @@ void InitXY(query* Q)
       // peuvent maintenant être en dehors du cercle de rayon 1.
       if(i<3) tx=(2*i+b)*M_2xPI/6 + fmod(tx,M_2xPI/6);
 
-      DEBUG(printf("tx=%.02lf %03.0lf\n",tx,360*tx/M_2xPI););
+      //DEBUG(printf("tx=%.02lf %03.0lf\n",tx,360*tx/M_2xPI););
 
       // cherche k dans [0,i] tq P(k-1) < Q < P(k). Si Q est le plus
       // grand des points, alors k=i. Si c'est le plus petit, k=0.
@@ -377,7 +377,7 @@ void InitXY(query* Q)
         if(ty==tx) tx=nextafter(tx,7); // évite les angles égaux. NB: tx < 2𝜋 < 7
         if(tx<ty) break;
       }
-      DEBUG(PRINT(k););
+      //DEBUG(PRINT(k););
 
       // S=[sx,sy[ segment d'angle tx où l'on cherche Q
       // D1=droite contenant Q passant par (0,0) contenant S
@@ -394,7 +394,7 @@ void InitXY(query* Q)
       // et e=1-(b/a)^2. Si xy->ratio=1, alors r(t)=1.
 
       d=xy->ratio/sqrt(1-(1-xy->ratio*xy->ratio)*b1*b1); // d=r(tx)
-      DEBUG(PRINT(d););
+      //DEBUG(PRINT(d););
       mx=d*b1;
       my=d*a1;
 
@@ -402,15 +402,17 @@ void InitXY(query* Q)
       sx=nextafter(0,1); // borne inf de S
       sy=hypot(mx,my);   // borne sup de S
 
-      // on réfuit S en fonction des trois droites définies par les
+      // on réduit S en fonction des trois droites définies par les
       // 4 points successifs P(k-2), P(k-1), P(k), P(k+1)
       if(i>2){ // rien à faire si i=0,1 ou 2
 
-        /* Il est possible d'avoir P(k-2)=P(k+1) lorsque i=3. Pour
-            les trois droites successives [P(k-2),P(k-1)],
-            [P(k-1),P(k)] et enfin [P(k),P(k+1)], on va calculer leur
-            droite D2, puis l'intersection entre D1 et D2. On calcule
-            ensuite une nouvelle borne pour sx,sy. */
+        /*
+          Il est possible d'avoir P(k-2)=P(k+1) lorsque i=3. Pour
+          les trois droites successives [P(k-2),P(k-1)],
+          [P(k-1),P(k)] et enfin [P(k),P(k+1)], on va calculer leur
+          droite D2, puis l'intersection entre D1 et D2. On calcule
+          ensuite une nouvelle borne pour sx,sy.
+        */
 
         j=(k-2+i)%i; // au départ A=P(k-2) et B=P(k-1).
         for(t=-1;t<=1;t++){ // on répète trois fois: t=-1,0,+1
@@ -434,15 +436,15 @@ void InitXY(query* Q)
           // que les vecteurs (b1,a1) et (x,y) sont dans le même
           // sens ou opposé ?  même sens <=> (b1*x>0)&&(a1*y>0)
           if((b1*x>0)&&(a1*y>0)){ // si même sens, on modifie sx ou sy
-            DEBUG(printf("sx=%lf sy=%lf -> ",sx,sy););
+            //DEBUG(printf("sx=%lf sy=%lf -> ",sx,sy););
             h=hypot(x,y);
             if(t) sy=min(sy,h); // t=-1 ou +1
             else sx=max(sx,h);  // t=0
-            DEBUG(printf("sx=%lf sy=%lf h=%lf t=%d\n",sx,sy,h,t););
+            //DEBUG(printf("sx=%lf sy=%lf h=%lf t=%d\n",sx,sy,h,t););
           }
         }
         // ici sx<sy sinon les points ne sont pas en position convexe
-        DEBUG(if(sx>sy) printf("problème: sx>sy\n"););
+        //DEBUG(if(sx>sy) printf("problème: sx>sy\n"););
       }
 
       // insère le point Q entre P(k-1) et P(k) en décalant
@@ -458,13 +460,13 @@ void InitXY(query* Q)
       xy->pos[k].x=sx*cos(tx);
       xy->pos[k].y=sx*sin(tx);
 
-      DEBUG(
-            PRINT(i);
-            for(t=0;t<=i;t++)
-              printf("point %d: %+.02lf %+.02lf \t%+.02lf %03.lf\n",
-                      t,xy->pos[t].x,xy->pos[t].y,angle(xy->pos[t].x,xy->pos[t].y),
-                      360*angle(xy->pos[t].x,xy->pos[t].y)/M_2xPI);printf("\n");
-            );
+      /*DEBUG(
+        PRINT(i);
+        for(t=0;t<=i;t++)
+          printf("point %d: %+.02lf %+.02lf \t%+.02lf %03.lf\n",
+                  t,xy->pos[t].x,xy->pos[t].y,angle(xy->pos[t].x,xy->pos[t].y),
+                  360*angle(xy->pos[t].x,xy->pos[t].y)/M_2xPI);printf("\n");
+      );*/
     }
     break;
   }

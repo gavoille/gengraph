@@ -145,7 +145,7 @@ query_config const graphConfs[] = {
     grid,
     QP_INT_LIST(
       ("k", QC_INT_BOUNDS_GEN(0, 3)),
-      { "n_%d", QC_INT_BOUNDS_GEN(-15, 15) },
+      { "n_%d", QC_INT_BOUNDS_GEN(-11, 11) },
     ),
   ),
   QUERY_CONFIG(
@@ -170,8 +170,8 @@ query_config const graphConfs[] = {
     ("arboricity"),
     arboricity,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 127) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 127) },
     ),
   ),
   QUERY_CONFIG(
@@ -187,7 +187,7 @@ query_config const graphConfs[] = {
     ("ringarytree"),
     ringarytree,
     QP_INTS(
-      { "h", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+      { "h", QC_INT_BOUNDS(0, INT_MAX, 0, 5) },
       { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 3) },
       { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
       { "p", QC_INT_BOUNDS(0, 2, 0, 2) },
@@ -206,8 +206,8 @@ query_config const graphConfs[] = {
     ("kpage"),
     kpage,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 127) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 127) },
     ),
   ),
   QUERY_CONFIG(
@@ -219,7 +219,7 @@ query_config const graphConfs[] = {
     ("ktree"),
     ktree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 127) },
       { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(0),
@@ -228,7 +228,7 @@ query_config const graphConfs[] = {
     ("kpath"),
     ktree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 127) },
       { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(1),
@@ -237,7 +237,7 @@ query_config const graphConfs[] = {
     ("kstar"),
     ktree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 127) },
       { "k", QC_INT_BOUNDS2(0, 0, -1) },
     ),
     QP_CONST_INTS(2),
@@ -265,9 +265,9 @@ query_config const graphConfs[] = {
     ("planar"),
     planar,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "f", QC_INT_BOUNDS(3, INT_MAX, 3, 15) },
-      { "d", QC_INT_BOUNDS_GEN(-127, 127) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 127) },
+      { "f", QC_INT_BOUNDS(3, INT_MAX, 3, 7) },
+      { "d", QC_INT_BOUNDS_GEN(-1, 31) },
     ),
   ),
   QUERY_CONFIG_NOT_READY(
@@ -292,7 +292,7 @@ query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("mikado"),
     mikado,
-    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-127, 127) }),
+    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-63, 63) }),
     QP_XY_DFL(),
   ),
   QUERY_CONFIG(
@@ -415,10 +415,10 @@ query_config const graphConfs[] = {
     ("chess"),
     chess,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
-      { "u", QC_INT_BOUNDS_GEN(-31, 31) },
-      { "v", QC_INT_BOUNDS_GEN(-31, 31) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "u", QC_INT_BOUNDS_GEN(-15, 15) },
+      { "v", QC_INT_BOUNDS_GEN(-15, 15) },
     ),
     QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
   ),
@@ -443,8 +443,8 @@ query_config const graphConfs[] = {
     ("expander"),
     expander,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 255) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 127) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 127) },
     ),
   ),
   QUERY_CONFIG(
@@ -510,8 +510,8 @@ query_config const graphConfs[] = {
     ("debruijn"),
     debruijn,
     QP_INTS(
-      { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 5) },
-      { "b", QC_INT_BOUNDS(1, INT_MAX, 1, 5) },
+      { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 4) },
+      { "b", QC_INT_BOUNDS(1, INT_MAX, 1, 4) },
     ),
   ),
   QUERY_CONFIG(
@@ -526,7 +526,7 @@ query_config const graphConfs[] = {
     ("linial"),
     linial,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(2, INT_MAX, 2, 7) },
+      { "n", QC_INT_BOUNDS(2, INT_MAX, 2, 4) },
       { "t", QC_INT_BOUNDS2(1, 0, 0) },
     ),
   ),
@@ -541,7 +541,7 @@ query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("pancake"),
     pancake,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 5) }),
   ),
   QUERY_CONFIG(
     ("bpancake"),
@@ -566,16 +566,16 @@ query_config const graphConfs[] = {
     ("hexagon"),
     hexagon,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
   ),
   QUERY_CONFIG(
     ("whexagon"),
     whexagon,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
     ),
   ),
   QUERY_CONFIG_NOT_READY(
@@ -590,8 +590,8 @@ query_config const graphConfs[] = {
     ("sierpinski"),
     sierpinski,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 5) },
-      { "b", QC_INT_BOUNDS(3, INT_MAX, 3, 5) },
+      { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 3) },
+      { "b", QC_INT_BOUNDS(3, INT_MAX, 3, 7) },
     ),
   ),
   QUERY_CONFIG(
@@ -641,8 +641,8 @@ query_config const graphConfs[] = {
     ("klein"),
     klein,
     QP_INTS(
-      { "p", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -63, 63) },
-      { "q", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -63, 63) },
+      { "p", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) },
+      { "q", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) },
     ),
     QP_XY_DFL(),
   ),
@@ -654,7 +654,7 @@ query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("biggs"),
     biggs,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 127) }),
   ),
   QUERY_CONFIG(
     ("udg"),
@@ -694,9 +694,9 @@ query_config const graphConfs[] = {
     ("thetagone"),
     thetagone,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
-      { "p", QC_INT_BOUNDS(3, INT_MAX, 3, 63) },
-      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 63) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "p", QC_INT_BOUNDS(3, INT_MAX, 3, 31) },
+      { "k", QC_INT_BOUNDS(1, INT_MAX, 1, 31) },
     ),
     QP_FLOATS({ "w", QC_FLOAT_PROBA() }),
     QP_XY_DFL(),
@@ -705,9 +705,9 @@ query_config const graphConfs[] = {
     ("pat"),
     pat,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
-      { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 15) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 11) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 11) },
+      { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 11) },
     ),
     QP_XY_DFL(),
   ),
@@ -860,7 +860,7 @@ query_config const graphConfs[] = {
     bdrg,
     QP_INT_LIST(
       ("k", QC_INT_BOUNDS_GEN(0, 3)),
-      { "n_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+      { "n_%d", QC_INT_BOUNDS(1, INT_MAX, 1, 7) },
       { "d_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
     ),
   ),
@@ -906,17 +906,17 @@ query_config const graphConfs[] = {
     aqua,
     QP_DIRECTED(),
     QP_INT_LIST(
-      ("n", QC_INT_BOUNDS_GEN(0, 7)),
-      { "c_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      ("n", QC_INT_BOUNDS(1, INT_MAX, 1, 5)),
+      { "c_%d", QC_INT_BOUNDS(0, INT_MAX, 0, 11) },
     ),
   ),
   QUERY_CONFIG(
     ("collatz"),
     collatz,
     QP_DIRECTED(),
-    QP_INTS({ "n", QC_INT_BOUNDS_GEN(-31, 31) }),
+    QP_INTS({ "n", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
     QP_INT_LIST0(
-      ("k", QC_INT_BOUNDS_GEN(0, 15)),
+      ("k", QC_INT_BOUNDS(1, INT_MAX, 1, 15)),
       { "a_%d", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) },
       { "b_%d", .checker = CollatzChecker, .generator = CollatzGenerator },
     ),

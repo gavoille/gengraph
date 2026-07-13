@@ -22,7 +22,7 @@ int aqua(query* Q)
 
   case QUERY_INIT:{
     x=*C; // s=Q->param.i[1]=premier terme=la somme
-    if(n<0) n=0;
+    if(n<=0) RET_n(0);
     int *S=NextPart(NULL,n,x,C);
     Q->n=0; // calcule une fois Q->n pour ALLOC2()
     do Q->n++; while(NextPart(S,n,x,C));

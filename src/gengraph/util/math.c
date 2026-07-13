@@ -156,7 +156,6 @@ int* power_law_seq(int n, double t, int *T)
     T[j++]=(int)(e/pow(i,t)); // NB: si i=1, T[1]=floor(exp(b))
     T[j++]=i;
   }
-  DEBUG(PRINT(j););
 
   T[1]+=r; // correction pour les sommets de degré 1
 

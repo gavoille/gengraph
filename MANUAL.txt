@@ -1475,7 +1475,7 @@ OPTIONS
          pour s'appliquer à de grands graphes. Il ne transfère pas de
          propriétés (comme le caractère orienté) à ses opérandes.
 
-....     ``''-op apply-giso'' [keep-isol|rm-isol]``
+....     ``''-op apply-giso'' [|keep-isol|rm-isol]``
 
             Applique à un graphe G l'isomorphisme généralisé décrit par
             le graphe H. Avec la variante ``rm-isol``, les sommets de H
@@ -1568,8 +1568,8 @@ OPTIONS
 
             Voir aussi ``''line-graph''``.
 
-....     ``''-op line-graph-root'' [check|no-check]``
-....     ``''-op iligra'' [check|no-check]``
+....     ``''-op line-graph-root'' [|check|no-check]``
+....     ``''-op iligra'' [|check|no-check]``
 
             Calcule le graphe racine (/'/root graph/'/) dont le graphe
             est un graphe ligne (voir ``''-op line-graph''``), s'il y en
@@ -4495,7 +4495,7 @@ GRAPHES
 
          Ex : gengraph ''pat'' 4 4 4 [[-check kindepsat]] 8 | glucose -model
 
-....  ``''line-graph'' [undir|dir] n k``
+....  ``''line-graph'' [|undir|dir] n k``
 
          Graphe ligne aléatoire à n sommets et de paramètre k>0 entier.
          Plus k est petit, plus le graphe est dense, le nombre d'arêtes
@@ -4734,7 +4734,7 @@ GRAPHES
 
          Bounded Degree Random Graph. Graphe aléatoire dont la
          distribution des degrés des sommets est fixée par les paires
-         (nᵢ,dᵢ) signifiant qu'il y a nᵢ sommets de degré au plus dᵢ.
+         (nᵢ,dᵢ) signifiant qu'il y a nᵢ>0 sommets de degré au plus dᵢ.
          Ainsi ``''bdrg'' n 3 .`` génère un graphe sous-cubique
          aléatoire à n sommets, si n est pair. Les sommets sont
          dupliqués selon leur distribution de degré puis un couplage
@@ -4849,11 +4849,11 @@ GRAPHES
 
          Graphe de Collatz généralisé. Il est basé sur la relation C : x
          ↦ (aᵢ·x + bᵢ)/k, définie pour tout entiers x>0, où i = x%k et
-         où aᵢ,bᵢ sont entiers (pas forcément positifs). Si n>0, il faut
-         aᵢ·i + bᵢ ≡ 0 (mod k) pour tout i pour que C(x) soit entier,
-         sinon ⌊C(x)⌋ serait considérée et C⁻¹ ne serait plus forcément
-         injective. Les entiers générés forment les sommets du graphe,
-         les arcs étant les relations x→C(x).
+         où aᵢ,bᵢ sont entiers (pas forcément positifs). Il faut n≠0. Si
+         n>0, il faut aᵢ·i + bᵢ ≡ 0 (mod k) pour tout i pour que C(x)
+         soit entier, sinon ⌊C(x)⌋ serait considérée et C⁻¹ ne serait
+         plus forcément injective. Les entiers générés forment les
+         sommets du graphe, les arcs étant les relations x→C(x).
 
          Le graphe pour le problème « 3x+1 », défini par la relation
          x↦x/2 si x≡0 (mod 2) et x↦x/2 si x≡1 (mod 2), est donc le
@@ -4900,7 +4900,7 @@ GRAPHES
          temps quadratique en le nombre de sommets final du graphe si
          n<0, et O(kn²) si n>0.
 
-....  ``''calls-tree'' [normal|ext] <définition> f n_1 … n_k .``
+....  ``''calls-tree'' [|normal|ext] <définition> f n_1 … n_k .``
 
          Arbre des appels pour la fonction récursive définie par la
          chaine ``définition``, en partant de ``f(n_1, …, n_k)``.
@@ -5185,7 +5185,7 @@ GRAPHES
          u-w. L'option [[``-directed``]] permet d'obtenir une
          2-orientation.
 
-....  ``''random'' [binom] n p`` ((= ``''ring'' n . ''-op not'' ''-op del-e'' 1-p``))
+....  ``''random'' [|binom] n p`` ((= ``''ring'' n . ''-op not'' ''-op del-e'' 1-p``))
 ....  ``''random'' unif n p`` ((= ``''ring'' n . ''-op not'' ''-op del-e'' p-1``))
 
          Graphe aléatoire à n sommets suivant l'un des standards d'Erdős
@@ -5632,7 +5632,7 @@ GRAPHES
 ....  ``''regular'' n d`` ((= ``''fdrg'' n d .``))
 
          Graphe d-régulier aléatoire à n sommets asymptotiquement
-         uniforme. Il faut que n·d soit pair. L'algorithme est de
+         uniforme. Il faut que n·d soit pair et n>d. L'algorithme est de
          complexité O(n·d²) et pour être asymptotiquement uniforme, il
          faut d=o(√n). On obtient nécessairement un ``''matching''`` si
          d=1, un ``''stable''`` si d=0, un ``''cycle''`` si d=2 et n<6.
@@ -5676,7 +5676,7 @@ GRAPHES
 
          !!! ''calls-tree'' "f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)" f $n .
 
-....  ``''tree-part'' [a|b|c] n k`` ((= ``''calls-tree'' "…" p n k .``))
+....  ``''tree-part'' [|a|b|c] n k`` ((= ``''calls-tree'' "…" p n k .``))
 
          Arbre des appels pour la fonction récursive calculant le nombre
          p(n,k) de partitions de l'entier n>0 en 0<k≤n parts. Il est

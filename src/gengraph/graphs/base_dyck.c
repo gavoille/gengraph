@@ -18,7 +18,7 @@ int arboricity(query* Q)
     NEW_REP(Q,k,rep);
     NALLOCZ(int,P,Q->n,_i); // P=permutation aléatoire
     NALLOC(int,T,Q->n);     // T=arbre aléatoire
-    int dyckLen=Q->n==1? 1:Q->n-1;
+    int dyckLen=max(1,Q->n-1);
 
     for(int t=0;t<k;){ // pour chaque arbre
       Dyck(&Q->rng,T,dyckLen,1,DYCK_TREE); // calcule un arbre aléatoire T
@@ -52,8 +52,7 @@ int cactus(query* Q)
     int u,z,t;
     NEW_REP(Q,2,rep);
     NALLOC(int,T,Q->n); // T=arbre DFS aléatoire
-    int dyckLen=Q->n==1? 1:Q->n-1;
-    Dyck(&Q->rng,T,dyckLen,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
+    Dyck(&Q->rng,T,max(1,Q->n-1),1,DYCK_TREE); // calcule un arbre DFS aléatoire T
     for(u=0;u<Q->n;u++) rep[u][0]=T[u],rep[u][1]=-1; // père0 = T[u], père1 = -1 au départ
     for(u=1;u<Q->n;u++){ // parcourt les sommets u de T selon le DFS, sauf la racine
       if(u-T[u]>1){ // ici u démarre une nouvelle branche
@@ -112,7 +111,7 @@ int ktree(query* Q)
     SET_n(n);
 
     int t,p,w,x,y,*T;
-    if(Q->param.i[2]==0) T=Dyck(&Q->rng,NULL,Q->n-k-1,1,DYCK_TREE); // arbre de n-k noeuds
+    if(Q->param.i[2]==0) T=Dyck(&Q->rng,NULL,max(1,Q->n-k-1),1,DYCK_TREE); // arbre de n-k noeuds
     if(Q->param.i[2]==1) ALLOCZ(T,Q->n-k,_i-1); // chemin de n-k noeuds
     if(Q->param.i[2]==2) ALLOC0(T,Q->n-k); // une étoile à n-k noeuds
     NEW_REP(Q,k,rep);
@@ -144,6 +143,93 @@ int ktree(query* Q)
 
     free(T);  // libère l'arbre
     SimplifyRep(Q->directed, Q->n, k, rep); // supprime les arêtes redondantes
+    return 0;
+  }
+
+  return graphaux_rep(Q, Q->data);
+}
+
+
+int kpage(query* Q)
+/*
+  Utilise rep[] pour la représentation implicite. Chaque sommet i
+  possède 2k pères: rep[i][2p] et rep[i][2p+1] sont les 2 pères du
+  sommet i de la page p (p-ème outerplanar), p=0...k-1. Pour le
+  générer, on fait l'union de k outerplanars connexes enracinés et
+  plan ("outer-plan" en fait). Chacun est numérotés selon un parcours
+  de la face extérieure avec une permutation circulaire aléatoire,
+  sauf le premier. Pour l'adjacence on fait comme pour un graphe
+  d'arboricité 2k. Le pagenumber d'un ne peut dépasser ceil(n/2), mais
+  des valeurs de k plus grandes sont quand même autorisées.
+
+  Le tirage de chaque outerplanar est construit à partir d'un arbre
+  bicolorié (couleur 0 ou 1). Le 2e parent de u existe si u est
+  colorié (disons à 1). Il vaut alors le prochain sommet non-related
+  de u. On ne tient pas compte de la dernière branche, ces sommets
+  n'ayant jamais de 2e parent. Ce tirage est uniforme sur les
+  "outer-plan" connexes.
+*/
+{
+  if(Q->code==QUERY_INIT){
+    SET_n(Q->param.i[0]);
+    int u,p,q,t,z,k,c;
+    k=Q->param.i[1]; // k=nombre de pages <= ceil{n/2}
+    if(k<1) RET_n(0); // il faut k>0
+    NEW_REP(Q,k<<1,rep);
+    NALLOC(int,T,Q->n); // T=arbre aléatoire
+    int dyckLen=max(1,Q->n-1);
+    /*
+      On veut, pour chaque page p:
+      rep[u][2p+0]=père1 de u
+      rep[u][2p+1]=père2 de u
+    */
+
+    for(p=q=0;p<k;p++,q++){ // pour chaque page p=0...k-1. Attention! q=2*p
+      Dyck(&Q->rng,T,dyckLen,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
+
+      // c=permutation circulaire aléatoire pour les noms de sommets
+      if(p) c=randomu_r(&Q->rng,Q->n); else c=0; // aucune permutation pour p=0
+
+      // calcule le père1 des sommets, le père dans T
+      rep[c][q]=-1; // la racine n'a pas de père
+      for(t=1;t<Q->n;t++) // parcourt les sommets t de T selon le DFS, sauf la racine
+        rep[(t+c)%Q->n][q]=(T[t]+c)%Q->n;
+
+      // calcule le père2 des sommets
+
+      /* Principe: le sommet courant est t. Chaque fois qu'on démarre
+         une nouvelle branche (t-T[t]>1), alors on parcourt les
+         sommets u allant de t-1 à T[t] non compris (la branche donc)
+         et décide pour chaque u de le connecter ou pas vers t (t qui
+         est donc le prochain non-related de u). NB: On ne parcourt
+         qu'au plus deux fois chacun des sommets. */
+
+      q++; // pour le père2
+      rep[c][q]=-1; // la racine n'a pas de père
+      for(t=1;t<Q->n;t++){ // parcourt les sommets t de T selon le DFS, sauf la racine
+        u=(t+c)%Q->n; // u=sommet du graphe correspondant à t
+        rep[u][q]=-1; // par défaut, pas de père2
+        if(t-T[t]>1){ // ici t démarre une nouvelle branche
+          z=t-1; // z=dernier sommet de la branche précédante
+          while(z!=T[t]){ // z parcourt la branche précédante
+            if(RANDbit_r(&Q->rng)) rep[(z+c)%Q->n][q]=u; // ajoute un voisin vers u si coloré
+            z=T[z]; // z descend le long de la branche
+          }
+        }
+      }
+    }
+
+    /*DEBUG(
+      for(p=0;p<k;p++){
+        printf("――――――――――\n");
+        printf("page %d:\n",p);
+        for(u=0;u<Q->n;u++)
+          printf("%d: %d %d\n",u,rep[u][2*p],rep[u][2*p+1]);
+      }
+      printf("――――――――――\n");
+    );*/
+
+    free(T);
     return 0;
   }
 

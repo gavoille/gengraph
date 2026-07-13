@@ -26,13 +26,15 @@ static int DThetaGenerator(void * data, qc_info qcInfo)
 static bool RegularChecker(int * val, void * data, qc_info qcInfo)
 {
   (void)data;
-  return *val >= 0 && (*val % 2 == 0 || qcInfo.Q->param.i[1] % 2 == 0);
+  int n = qcInfo.Q->param.i[1];
+  return *val >= 0 && *val < n && (*val % 2 == 0 || n % 2 == 0);
 }
 
 static int RegularGenerator(void * data, qc_info qcInfo)
 {
   (void)data;
-  return qcInfo.Q->param.i[1] % 2 == 0 ? randomu(32) : randomu(16) * 2;
+  int n = qcInfo.Q->param.i[1];
+  return n % 2 == 0 ? randomu(n) : randomu((n + 1) / 2) * 2;
 }
 
 static bool CubicChecker(int * val, void * data, qc_info qcInfo)
@@ -48,6 +50,7 @@ static int CubicGenerator(void * data, qc_info qcInfo)
 }
 
 static bool PlrgChecker(double * val, void * data, qc_info qcInfo)
+/* Attention : modifie la requête. */
 {
   (void)data;
   query * Q = qcInfo.Q;
@@ -59,6 +62,18 @@ static bool PlrgChecker(double * val, void * data, qc_info qcInfo)
   }
   Q->param.iLen = Q->param.i[0] + 1;
   return true;
+}
+
+static double PlrgGenerator(void * data, qc_info qcInfo)
+{
+  (void)data;
+  query * Q = qcInfo.Q;
+  int n = Q->param.i[0];
+  double t = (double)RAND64() / UINT64_MAX * 4. + 1.;
+  free(Q->param.i);
+  Q->param.i = power_law_seq(n, t, NULL);
+  assert(Q->param.i != NULL);
+  return t;
 }
 
 
@@ -182,14 +197,14 @@ query_config const compoundGraphConfs[] = {
     grid,
     QP_CONST_INTS(2),
     QP_INTS(
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
   ),
   QUERY_CONFIG(
     ("hypercube"),
     grid,
-    QP_HYPERCUBE("d", 0, INT_MAX, 0, 15),
+    QP_HYPERCUBE("d", 0, INT_MAX, 0, 7),
   ),
   QUERY_CONFIG(
     ("path"),
@@ -213,8 +228,8 @@ query_config const compoundGraphConfs[] = {
     grid,
     QP_CONST_INTS(2),
     QP_INTS(
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     QP_INT_MODIFY(1, IntNegative),
     QP_INT_MODIFY(2, IntNegative),
@@ -421,7 +436,7 @@ query_config const compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("odd"),
     kneser,
-    QP_INTS({ "n", QC_INT_BOUNDS(1, INT_MAX, 1, 7) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(1, INT_MAX, 1, 5) }),
     QP_CONST_INTS(0, 0),
     QP_QUERY_MODIFY(OddModify, NULL),
   ),
@@ -450,7 +465,7 @@ query_config const compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("outerplanar"),
     kpage,
-    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 127) }),
     QP_CONST_INTS(1),
   ),
   QUERY_CONFIG(
@@ -527,8 +542,8 @@ query_config const compoundGraphConfs[] = {
     ("knight"),
     chess,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     QP_CONST_INTS(1, 2),
     QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
@@ -537,8 +552,8 @@ query_config const compoundGraphConfs[] = {
     ("antelope"),
     chess,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     QP_CONST_INTS(3, 4),
     QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
@@ -547,8 +562,8 @@ query_config const compoundGraphConfs[] = {
     ("camel"),
     chess,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     QP_CONST_INTS(1, 3),
     QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
@@ -557,8 +572,8 @@ query_config const compoundGraphConfs[] = {
     ("giraffe"),
     chess,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     QP_CONST_INTS(1, 4),
     QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
@@ -567,8 +582,8 @@ query_config const compoundGraphConfs[] = {
     ("zebra"),
     chess,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     QP_CONST_INTS(2, 3),
     QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
@@ -577,8 +592,8 @@ query_config const compoundGraphConfs[] = {
     ("king"),
     udg,
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     QP_CONST_FLOATS(1.),
     QP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
@@ -625,8 +640,8 @@ query_config const compoundGraphConfs[] = {
     grid,
     QP_CONST_INTS(2),
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     QP_INT_MODIFY(2, IntNegative),
   ),
@@ -741,8 +756,8 @@ query_config const compoundGraphConfs[] = {
     ("web"),
     ringarytree,
     QP_INTS(
-      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 23) },
+      { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 23) },
     ),
     QP_CONST_INTS(1, 2),
     QP_QUERY_MODIFY(WebModify, NULL),
@@ -757,7 +772,7 @@ query_config const compoundGraphConfs[] = {
     ("arytree"),
     ringarytree,
     QP_INTS(
-      { "h", QC_INT_BOUNDS(0, sizeof(int) * CHAR_BIT - 1, 0, 7) },
+      { "h", QC_INT_BOUNDS(0, INT_MAX, 0, 5) },
       { "k", QC_INT_BOUNDS(0, INT_MAX, 0, 3) },
       { "r", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
     ),
@@ -781,7 +796,7 @@ query_config const compoundGraphConfs[] = {
     QP_QUERY_CONFIG(
       ktree,
       QP_INTS(
-        { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 255) },
+        { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 127) },
         { "k", QC_INT_BOUNDS2(0, 0, -1) },
       ),
       QP_CONST_INTS(0),
@@ -889,8 +904,8 @@ query_config const compoundGraphConfs[] = {
     QP_QUERY_CONFIG(
       udg,
       QP_INTS(
-        { "a", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
-        { "b", QC_INT_BOUNDS(0, INT_MAX, 0, 63) },
+        { "a", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+        { "b", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
       ),
       QP_CONST_FLOATS(1.),
       QP_XY_MESH(XY_MESH_X, 0, 0),
@@ -947,7 +962,7 @@ query_config const compoundGraphConfs[] = {
     ("plrg"),
     bdrg,
     QP_INTS({ "n", QC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
-    QP_FLOATS({ "t", .checker = PlrgChecker, .generator = FloatBoundsGenerator, .data = (double[]){ 0., DBL_MAX, 1., 5. } }),
+    QP_FLOATS({ "t", .checker = PlrgChecker, .generator = PlrgGenerator }),
   ),
 
   // Graphes orientés composés
