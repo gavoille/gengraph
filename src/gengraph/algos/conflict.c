@@ -771,7 +771,7 @@ bool PS1(graph* G, path* P, ps1_options options)
               // ici les valeurs possibles pour SetCmp: 0,1,3,5,9 car T1 et T2 != {}
               if(v==1) v=-2; // si v=1, T1 intersecte T2, et donc pas d'arête u-w
               // avant: v: 0=disjoint, 3=égalité, 5=T1 sub T2, 9=T2 sub T1
-              v >>= 1; v -= (v==4); // rem: si avant v=-2, alors après v=-1
+              v = (v < 0) ? -((-v + 1) >> 1) : v >> 1; v -= (v==4); // rem: si avant v=-2, alors après v=-1
               // après: v: 0=disjoint, 1=égalité, 2=T1 sub T2, 3=T2 sub T1
             } // si v<0, alors pas d'arête
             if(v>=0){ // ajoute les arcs u->w et w->u
