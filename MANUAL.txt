@@ -4056,10 +4056,12 @@ GRAPHES
 
          Graphe de De Bruijn de dimension d≥0 et de base b>0. Il a b^d
          sommets qui sont tous les mots de d lettres sur un alphabet de
-         b lettres. Le sommet (x_1,…,x_d) est voisin des sommets
-         (x_2,…,x_d,*). Ce graphe est hamiltonien, de diamètre d et le
-         degré de chaque sommet est 2b, 2b-1 ou 2b-2. ``''debruijn'' 3
-         2`` est planaire.
+         b lettres. Le sommet u=(x_1,…,x_d) est voisin de tout sommet
+         v=(x_2,…,x_d,*). En orienté, l’arc est de u vers v. Ce graphe
+         est hamiltonien, de diamètre d et le degré de chaque sommet est
+         2b, 2b-1 ou 2b-2. ``''debruijn'' 3 2`` est planaire.
+
+         Ex : gengraph ''debruijn'' 3 2 [[-directed]] [[-label]] -1 [[-visu]]
 
 ....  ``''kautz'' d b``
 

@@ -8,7 +8,7 @@ int main(void)
 
 
   int const n = 20;
-  Run("random-permutation", "20");
+  Run("random-permutation", "20", "-fast");
   assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];

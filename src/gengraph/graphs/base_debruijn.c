@@ -1,22 +1,29 @@
 #include "common.h"
+#include "../util/query.h"
 
 
 int debruijn(query* Q)
 {
   int const d=Q->param.i[0], b=Q->param.i[1];
-  int k;
 
   switch(Q->code){
 
   case QUERY_INIT:
     if((d<0)||(b<1)) RET_n(0); // il faut d>=0 et b>=1
-    for(Q->n=1,k=0;k<d;k++) Q->n *= b;
+    Q->n=1;
+    for(int k=0;k<d;k++) Q->n *= b;
     return 0;
 
-  case QUERY_ADJ:;
+  case QUERY_ADJ:{
     int const x=Q->j-(Q->i*b)%Q->n;
     int const y=Q->i-(Q->j*b)%Q->n;
-    RET_a(((0<=x)&&(x<b))||((0<=y)&&(y<b))? 1:0);
+    RET_a(((!Q->directed)&&(0<=x)&&(x<b))||((0<=y)&&(y<b))? 1:0);
+  }
+
+  case QUERY_NAME:{
+    name_base(Q->name, Q->i, b, d, ",", "()", 1);
+    return 0;
+  }
   }
 
   return 1;
