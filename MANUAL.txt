@@ -476,7 +476,7 @@ OPTIONS
          Programme la génération rapide du graphe en passant par la
          génération arête par arête plutôt que par la matrice
          d'adjacence. Dans ce cas, le générateur regardera d'abord si le
-         graphe offre une génération arête par arête. Si ce n’est pas le
+         graphe offre une génération arête par arête. Si ce n'est pas le
          cas, elle est émulée en utilisant la liste d'adjacence si
          disponible, et sinon la matrice d'adjacence. Notez que dans ce
          dernier cas, [[``-fast``]] rendra en fait la génération plus
@@ -640,12 +640,17 @@ OPTIONS
             Place les sommets sur une grille carrée.
 
 ....     ``-xy mesh-x <x>``
-
-            Place les sommets sur une grille de ``x`` colonnes.
-
 ....     ``-xy mesh-y <y>``
 
-            Place les sommets sur une grille de ``y`` lignes.
+            Place les sommets sur une grille de ``x`` colonnes ou ``y``
+            lignes.
+
+....     ``-xy bricks-x <x>``
+....     ``-xy bricks-y <y>``
+
+            Place les sommets sur un mur de briques de ``x`` colonnes ou
+            ``y`` lignes. C'est un positionnement adapté aux hexagones,
+            par exemple ``''hexagon''``.
 
 ....     ``-xy cycle``
 
@@ -2221,14 +2226,14 @@ OPTIONS
 
             Rayon du graphe, ou -1 si le graphe n'est pas connexe. Le
             rayon est la profondeur du plus petit arbre couvrant le
-            graphe, c’est-à-dire la plus petite distance à laquelle se
+            graphe, c'est-à-dire la plus petite distance à laquelle se
             trouve un sommet de tous les autres.
 
 ....     ``-prop diameter``
 
             Diamètre du graphe, ou -1 si le graphe n'est pas connexe. Le
             diamètre est la profondeur du plus grand arbre couvrant le
-            graphe obtenu par un parcours en largeur, c’est-à-dire la
+            graphe obtenu par un parcours en largeur, c'est-à-dire la
             plus grande distance entre deux de ses sommets.
 
 ....     ``-prop degenerate``
@@ -3117,8 +3122,8 @@ OPTIONS
 
 ....  ``}times <n>``
 
-         Répète n−1 fois l’exécution du bloc (commencé par [[``{``]]),
-         de sorte que l’exécution soit faite n fois au total. Si n<2,
+         Répète n−1 fois l'exécution du bloc (commencé par [[``{``]]),
+         de sorte que l'exécution soit faite n fois au total. Si n<2,
          cette commande n'a pas d'effet.
 
          Ex : gengraph { ''cycle'' 10 **}times 10** ''-op union-d'' [[-visu]]
@@ -3147,7 +3152,7 @@ OPTIONS
 
 ....  ``-pause``
 
-         Saute une ligne de texte de l’entrée standard. Cela permet de
+         Saute une ligne de texte de l'entrée standard. Cela permet de
          faire des scripts interactifs.
 
 ....  ``-chrono``
@@ -4057,7 +4062,7 @@ GRAPHES
          Graphe de De Bruijn de dimension d≥0 et de base b>0. Il a b^d
          sommets qui sont tous les mots de d lettres sur un alphabet de
          b lettres. Le sommet u=(x_1,…,x_d) est voisin de tout sommet
-         v=(x_2,…,x_d,*). En orienté, l’arc est de u vers v. Ce graphe
+         v=(x_2,…,x_d,*). En orienté, l'arc est de u vers v. Ce graphe
          est hamiltonien, de diamètre d et le degré de chaque sommet est
          2b, 2b-1 ou 2b-2. ``''debruijn'' 3 2`` est planaire.
 

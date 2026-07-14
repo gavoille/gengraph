@@ -632,7 +632,7 @@ static void QueryParamXYMesh(query * Q, query_param param)
 {
   InitQueryXY(Q);
   Q->xy->type = param.xyMesh.type;
-  Q->xy->mesh = Q->param.i[param.xyMesh.paramIndex];
+  Q->xy->width = Q->param.i[param.xyMesh.paramIndex];
   Q->xy->round = param.xyMesh.round;
 }
 

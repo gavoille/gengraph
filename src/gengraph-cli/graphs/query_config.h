@@ -196,7 +196,7 @@ typedef struct query_param {
     // QP_XY_MESH
     struct {
       int type;
-      int paramIndex; // Q->param.i[paramIndex] sera affecté à Q->xy->mesh
+      int paramIndex; // Q->param.i[paramIndex] sera affecté à Q->xy->width
       int round;
     } xyMesh;
   };

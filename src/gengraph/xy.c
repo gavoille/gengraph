@@ -214,24 +214,6 @@ void InitXY(query* Q)
     break;
   }
 
-  case XY_MESH_X:
-    // grille de largeur xy->mesh (et de hauteur indéterminée)
-
-    for(i=0;i<Q->n;++i){
-      xy->pos[i].x=i%xy->mesh;
-      xy->pos[i].y=(int)(i/xy->mesh);
-    }
-    break;
-
-  case XY_MESH_Y:
-    // grille de hauteur xy->mesh (et de largeur indéterminée)
-
-    for(i=0;i<Q->n;++i){
-      xy->pos[i].x=(int)(i/xy->mesh);
-      xy->pos[i].y=i%xy->mesh;
-    }
-    break;
-
   case XY_MESH:{
     // On construit le point en remplissant les bords successifs, donc
     // selon un L à partir du point (0,0).
@@ -245,6 +227,64 @@ void InitXY(query* Q)
       if(y==0) y=x+1, x=0; // on commence un nouveau bord
       else if(x<y) x++; // on continue sur la même ligne
       else y--;    // on prend le virage
+    }
+    break;
+  }
+
+  case XY_MESH_X:
+    // grille de largeur xy->width (et de hauteur indéterminée)
+
+    for(i=0;i<Q->n;++i){
+      xy->pos[i].x=i%xy->width;
+      xy->pos[i].y=(int)(i/xy->width);
+    }
+    break;
+
+  case XY_MESH_Y:
+    // grille de hauteur xy->width (et de largeur indéterminée)
+
+    for(i=0;i<Q->n;++i){
+      xy->pos[i].x=(int)(i/xy->width);
+      xy->pos[i].y=i%xy->width;
+    }
+    break;
+
+  case XY_BRICKS_X:{
+    // mur de briques de largeur xy->width (et de hauteur adaptée),
+    // fonctionne bien avec les hexagones
+
+    int i=0, j=0; // j : ligne en cours
+    while(i<Q->n){
+      int y=xy->width*2+(j==0? 1:2), // nombre de points sur la ligne
+        x=i+y>Q->n? 1:0; // première abscisse sur la ligne
+      int k=0;
+      while(k<y && i<Q->n){
+        xy->pos[i].x=x+k;
+        xy->pos[i].y=j;
+        ++i;
+        ++k;
+      }
+      ++j;
+    }
+    break;
+  }
+
+  case XY_BRICKS_Y:{
+    // mur de briques de hauteur xy->width (et de largeur adaptée),
+    // fonctionne bien avec les hexagones
+
+    int i=0, j=0; // j : colonne en cours
+    while(i<Q->n){
+      int x=xy->width*2+(j==0? 1:2), // nombre de points sur la colonne
+        y=i+x>Q->n? 1:0; // première ordonnée sur la colonne
+      int k=0;
+      while(k<x && i<Q->n){
+        xy->pos[i].x=j;
+        xy->pos[i].y=y+k;
+        ++i;
+        ++k;
+      }
+      ++j;
     }
     break;
   }

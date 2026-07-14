@@ -35,7 +35,7 @@ typedef struct query_xy {
   bool unique; // vrai ssi on élimine les points doubles
   int poly; // nombre de côtés du polygone régulier pour -xy polygon
   double ratio; // ratio pour les options -xy polar, circle, convex
-  int mesh; // largeur de la grille avec options -xy mesh-[x|y]
+  int width; // largeur de la grille avec options -xy mesh-[x|y]
   graph * G; // graphe pour -xy tree
   int vertex; // sommet racine pour -xy tree
   int direction; // direction pour -xy tree (0 : ordonnées, 1 : abscisses)
@@ -66,23 +66,25 @@ enum {
 
 // Codes pour le champ type indiquant le type de distribution/génération des points (pos)
 enum {
-  XY_NONE,    // ne pas modifier le paramètre
-  XY_FILE,    // points lus à partir d'un fichier
-  XY_UNIF,    // points selon une loi uniforme
-  XY_SEED,    // points selon une loi en puissance
-  XY_PERM,    // points selon une permutation 𝜋, (i,𝜋(i))
-  XY_MESH,    // points sur une grille carrée
-  XY_MESH_X,   // points sur une grille avec mesh.x colonnes
-  XY_MESH_Y,   // points sur une grille avec mesh.y lignes
-  XY_CIRCLE,  // points aléatoires sur un cercle de rayon 1
-  XY_CYCLE,   // points réguliers sur un cercle de rayon 1
-  XY_RPOLY,   // points aléatoire dans un polygone convexe régulier
-  XY_DISK,    // points dans le disque unité triés selon l'angle
-  XY_HYPER,   // points selon une loi en puissance dans le disque unité
-  XY_CONVEX,  // points dans le disque en position convexe
-  XY_CONVEX2, // variante de XY_CONVEX
-  XY_TREE,    // points organisés pour décrire agréablement un arbre
-  XY_USER,    // points définis par la fonction d'adjacence
+  XY_NONE,     // ne pas modifier le paramètre
+  XY_FILE,     // points lus à partir d'un fichier
+  XY_UNIF,     // points selon une loi uniforme
+  XY_SEED,     // points selon une loi en puissance
+  XY_PERM,     // points selon une permutation 𝜋, (i,𝜋(i))
+  XY_MESH,     // points sur une grille carrée au maximum
+  XY_MESH_X,   // points sur une grille avec xy->width colonnes
+  XY_MESH_Y,   // points sur une grille avec xy->width lignes
+  XY_BRICKS_X, // points sur un mur de briques avec xy->width colonnes
+  XY_BRICKS_Y, // points sur un mur de briques avec xy->width lignes
+  XY_CIRCLE,   // points aléatoires sur un cercle de rayon 1
+  XY_CYCLE,    // points réguliers sur un cercle de rayon 1
+  XY_RPOLY,    // points aléatoire dans un polygone convexe régulier
+  XY_DISK,     // points dans le disque unité triés selon l'angle
+  XY_HYPER,    // points selon une loi en puissance dans le disque unité
+  XY_CONVEX,   // points dans le disque en position convexe
+  XY_CONVEX2,  // variante de XY_CONVEX
+  XY_TREE,     // points organisés pour décrire agréablement un arbre
+  XY_USER,     // points définis par la fonction d'adjacence
 };
 
 
