@@ -559,3 +559,46 @@ done:
   free(markers);
   return result;
 }
+
+
+bool IsReversedEliminationOrder(const graph * G, int * order)
+/*
+  Indique si l'ordre fourni est, pour le graphe G, un ordre
+  d'élimination inversé (c'est-à-dire à parcourir depuis la fin). Cet
+  ordre est retourné par LexBFS pour les graphes cordaux, qui peuvent
+  donc être identifiés par l'association de ces deux fonctions.
+
+  Un ordre d'élimination est un ordre tel que, pour chaque sommet, tous
+  ses voisins qui se situent après dans l'ordre forment une clique.
+  L'algorithme est en O(n+m).
+*/
+{
+  NALLOC0(bits_t, neighbs, bitnslots(G->n));
+  NALLOC(int, precNeighbs, G->n);
+  bool result = true;
+  for (int i = G->n - 1; i >= 0; --i) {
+    int v = order[i];
+    for (int a = 0; a < G->d[v]; ++a) {
+      bit_on(neighbs, G->L[v][a]);
+    }
+    int nbPrecNeighbs = 0;
+    for (int j = i - 1; j >= 0; --j) {
+      int u = order[j];
+      if (bit(neighbs, u)) {
+        precNeighbs[nbPrecNeighbs] = u;
+        ++nbPrecNeighbs;
+      }
+    }
+    if (!IsClique(G, nbPrecNeighbs, precNeighbs)) {
+      result = false;
+      goto done;
+    }
+    for (int a = 0; a < G->d[v]; ++a) {
+      bit_off(neighbs, G->L[v][a]);
+    }
+  }
+done:
+  free(neighbs);
+  free(precNeighbs);
+  return result;
+}

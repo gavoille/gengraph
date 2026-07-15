@@ -63,6 +63,7 @@ int * InducedSubgraph(graph* H, graph* G);
 int GraphArcsFromTo(graph const * G, int u, int v);
 bool GraphIsSimple(graph const * G);
 bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen]);
+bool IsReversedEliminationOrder(graph const * G, int * order);
 
 
 // props.c

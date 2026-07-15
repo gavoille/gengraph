@@ -1669,6 +1669,12 @@ OPTIONS
             par ``s_1`` est aussi donnée. Les sommets non accessibles
             depuis l'une des sources ne sont pas parcourus.
 
+....     ``-check lexbfs``
+
+            Effectue un parcours en largeur lexicographique. L'ordre de
+            visite est affiché, et il est indiqué si le graphe est
+            chordal.
+
 ....     ``-check bellman <s_1> … <s_n> .``
 
             Calcule les plus courts chemins depuis les sommets ``s_i``
@@ -3212,13 +3218,12 @@ GRAPHES
 
 ....  ``''ring'' n c_1 … c_k .``
 
-         Anneaux de cordes à n sommets chacun ayant k cordes de
-         longueur c_1,…,c_k. C'est-à-dire que chaque sommet de numéro
-         u est adjacent aux sommets de numéro u+cᵢ pour chaque i. Un
-         cᵢ=1 permet d'avoir un simple cycle, et de faire la
-         différence avec les autres anneaux. Par exemple, ``ring 10 5
-         2 .`` place chaque sommet dans deux cycles de taille 2 (c₁=5)
-         et 5 (c₂=2).
+         Anneaux de cordes à n sommets chacun ayant k cordes de longueur
+         c_1,…,c_k. C'est-à-dire que chaque sommet de numéro u est
+         adjacent aux sommets de numéro u+cᵢ pour chaque i. Un cᵢ=1
+         permet d'avoir un simple cycle, et de faire la différence avec
+         les autres anneaux. Par exemple, ``''ring'' 10 5 2 .`` place
+         chaque sommet dans deux cycles de taille 2 (c₁=5) et 5 (c₂=2).
 
          Chaque cᵢ peut être positif ou négatif. L'option
          [[``-directed``]] permet d'obtenir une k-orientation.
@@ -4064,7 +4069,8 @@ GRAPHES
          b lettres. Le sommet u=(x_1,…,x_d) est voisin de tout sommet
          v=(x_2,…,x_d,*). En orienté, l'arc est de u vers v. Ce graphe
          est hamiltonien, de diamètre d et le degré de chaque sommet est
-         2b, 2b-1 ou 2b-2. ``''debruijn'' 3 2`` est planaire.
+         2b (ou 2b-1 ou 2b-2 lorsqu'il est simplifié). ``''debruijn'' 3
+         2`` est planaire.
 
          Ex : gengraph ''debruijn'' 3 2 [[-directed]] [[-label]] -1 [[-visu]]
 

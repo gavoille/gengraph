@@ -209,6 +209,14 @@ void Check(query* Q)
     free_param_bellman(p);
   }break;
 
+  case CHECK_LEXBFS: {
+    int * order = LexBFS(Q->G);
+    PrintArray("visit order: ", Q->G->n, order);
+    bool elimination = IsReversedEliminationOrder(Q->G, order);
+    printf("is reversed elimination order: %s\n", elimination ? "true (chordal graph)" : "false");
+    free(order);
+  } break;
+
   case CHECK_STRETCH: {
     InitWeightsForCheck(Q);
     stretch_info_pair info=GetGraphStretch(Q->G);

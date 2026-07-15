@@ -120,4 +120,7 @@ inline param_bellman* BellmanFord(graph const* G, int source, param_bellman *p)
 { return BellmanFord2(G, 1, &source, p); }
 
 
+int * LexBFS(graph const * G);
+
+
 #endif

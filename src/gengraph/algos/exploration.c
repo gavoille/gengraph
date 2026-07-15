@@ -698,6 +698,78 @@ param_bellman* BellmanFord2(graph const* G, int nsources, int const sources[nsou
 extern inline param_bellman* BellmanFord(graph const* G, int source, param_bellman *p);
 
 
+int * LexBFS(graph const * G)
+/*
+  Effectue un parcours en largeur lexicographique (LexBFS). La technique
+  est celle des ensembles expliquée sur Wikipédia (juillet 2026). Le
+  LexBFS consiste à explorer d'abord les premiers voisins vus ou le plus
+  vus.
+
+  L'algorithme s'appuie sur une partition des sommets restant à
+  explorer. À chaque visite, les sommets voisins du sommet visité sont
+  mis dans une nouvelle part placée juste avant celle dont ils faisaient
+  partie. On utilise -1 pour séparer les parts. Complexité : O(n²+m).
+*/
+{
+  NALLOC(int, order, G->n);
+
+  typedef int partition_t[G->n * 2];
+  NALLOC(partition_t, partition, 2); // ensembles de sommets séparés par des -1
+  int partSizes[2] = { G->n };
+  for (int i = 0; i < G->n; ++i) {
+    partition[0][i] = i;
+  }
+  NALLOC0(bits_t, neighbs, bitnslots(G->n));
+
+  for (int i = 0; i < G->n; ++i) {
+    int pp = i % 2, np = (i + 1) % 2, // partitions précédente et suivante
+      v = partition[pp][0]; // sommet actuel
+    order[i] = v;
+
+    for (int a = 0; a < G->d[v]; ++a) {
+      bit_on(neighbs, G->L[v][a]);
+    }
+
+    int j = 1, k = 0; // position du début de l'ensemble en cours
+    while (j < partSizes[pp]) { // on place les voisins dans un ensemble précédant chacun
+      int j2;
+      for (int step = 0; step < 2; ++step) {
+        for (j2 = j; j2 < partSizes[pp] && partition[pp][j2] >= 0; ++j2) {
+          if (bit(neighbs, partition[pp][j2]) == (step == 0)) {
+            partition[np][k] = partition[pp][j2];
+            ++k;
+          }
+        }
+        partition[np][k] = -1;
+        ++k;
+      }
+      j = j2 + 1;
+    }
+    partSizes[np] = k;
+
+    bool emptySet = true; // si on est au début d'un ensemble, c'est-à-dire qu'on le voit vide pour l'instant
+    k = 0;
+    for (j = 0; j < partSizes[np]; ++j) { // on supprime les ensembles vides
+      partition[np][k] = partition[np][j];
+      if (!emptySet || partition[np][j] >= 0) {
+        ++k;
+      }
+      emptySet = partition[np][j] < 0;
+    }
+    partSizes[np] = emptySet && k > 0 ? k - 1 : k;
+
+    for (int a = 0; a < G->d[v]; ++a) {
+      bit_off(neighbs, G->L[v][a]); // remise à zéro
+    }
+  }
+  // ici, on a partSizes[G->n % 2] = 0
+
+  free(partition);
+  free(neighbs);
+  return order;
+}
+
+
 /*
   À faire (TODO) : algorithme A* (incluant Dijkstra) et l'implémentation
   du tas paresseux avec un tas binaire.

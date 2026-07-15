@@ -194,6 +194,7 @@ void ParseCheckArgs(void)
     CHECK_CONFIG(("ncc", "connected"), NCC, ())
     CHECK_CONFIG(("volm"), VOLM, ())
     CHECK_CONFIG(("clique"), CLIQUE, ())
+    CHECK_CONFIG(("lexbfs"), LEXBFS, ())
     // 1 entier en paramètre
     CHECK_CONFIG(("kcolor"), KCOLOR, (I_USER("k")))
     CHECK_CONFIG(("kcolorsat"), KCOLORSAT, (I_USER("k")))

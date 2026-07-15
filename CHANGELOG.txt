@@ -963,5 +963,6 @@ HISTORIQUE
            tester facilement qu'ils ne plantent pas.
          - Changement de la syntaxe des variantes : utilisation de mots
            clés.
-         - Ajout d'étiquettes et d'un mode orienté à ``''debruijn''``.
+         - Ajout d'étiquettes et de la b-orientation à ``''debruijn''``.
          - Ajout des options [[``-xy bricks-[x|y]``]].
+         - Nouvel algorithme : [[``-check lexbfs``]].
