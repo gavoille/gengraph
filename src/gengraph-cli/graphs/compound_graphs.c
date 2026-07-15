@@ -640,8 +640,8 @@ query_config const compoundGraphConfs[] = {
     grid,
     QP_CONST_INTS(2),
     QP_INTS(
-      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 31) },
+      { "p", QC_INT_BOUNDS(0, INT_MAX, 0, 23) },
+      { "q", QC_INT_BOUNDS(0, INT_MAX, 0, 23) },
     ),
     QP_INT_MODIFY(2, IntNegative),
   ),
@@ -796,7 +796,7 @@ query_config const compoundGraphConfs[] = {
     QP_QUERY_CONFIG(
       ktree,
       QP_INTS(
-        { "n", QC_INT_BOUNDS(1, INT_MAX, 0, 127) },
+        { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 127) },
         { "k", QC_INT_BOUNDS2(0, 0, -1) },
       ),
       QP_CONST_INTS(0),

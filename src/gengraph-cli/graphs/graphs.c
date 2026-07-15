@@ -82,6 +82,22 @@ static bool RigProbaChecker(double * val, void * data, qc_info qcInfo)
   return ProbaChecker(val, data, qcInfo);
 }
 
+static bool PlanarFacesChecker(int * val, void * data, qc_info qcInfo)
+{
+  (void)data; (void)qcInfo;
+  return *val <= -3 || 3 <= *val;
+}
+
+static int PlanarFacesGenerator(void * data, qc_info qcInfo)
+{
+  (void)data; (void)qcInfo;
+  int f = randomu(11) - 7;
+  if (f >= -2) {
+    return f + 5;
+  }
+  return f;
+}
+
 static bool GPetersenChecker(int * val, void * data, qc_info qcInfo)
 {
   (void)data;
@@ -266,7 +282,7 @@ query_config const graphConfs[] = {
     planar,
     QP_INTS(
       { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 127) },
-      { "f", QC_INT_BOUNDS(3, INT_MAX, 3, 7) },
+      { "f", .checker = PlanarFacesChecker, .generator = PlanarFacesGenerator },
       { "d", QC_INT_BOUNDS_GEN(-1, 31) },
     ),
   ),

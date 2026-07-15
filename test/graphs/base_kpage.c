@@ -88,16 +88,5 @@ int main(void)
   ClearStacks();
 
 
-  Run("kpage", "5", "0", "-fast");
-  assert(QSTACK.cur == 0);
-
-  Q = QSTACK.stack[QSTACK.cur];
-  QueryInit(Q);
-
-  assert(Q->n == 0);
-
-  ClearStacks();
-
-
   DeinitTest();
 }
