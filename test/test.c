@@ -45,6 +45,33 @@ void QuickCheckISub(query * Q1, query * Q2, int const vAssoc[], int nbChecks)
 }
 
 
+void EnsureConnected(query * Q)
+{
+  bool visited[Q->n];
+  all_zero(visited);
+  int queue[Q->n];
+  int qh = 0, qt = 0;
+
+  visited[0] = true;
+  queue[qt++] = 0;
+
+  while (qh < qt) {
+    int v = queue[qh++];
+    QueryList(Q, v);
+    for (int a = 0; a < Q->d; ++a) {
+      int u = Q->L[a];
+      if (!visited[u]) {
+        visited[u] = true;
+        queue[qt++] = u;
+      }
+    }
+    free(Q->L);
+  }
+
+  assert(qt == Q->n);
+}
+
+
 void RawEnsureGroupSeps(int nbQueries, int nbSeps, group_separator const seps[nbSeps])
 /*
   Assure qu'on a bien nbQueries requêtes sur la pile, ainsi que les

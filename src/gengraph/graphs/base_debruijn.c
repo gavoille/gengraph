@@ -1,4 +1,5 @@
 #include "common.h"
+#include "../util/math.h"
 #include "../util/query.h"
 
 
@@ -8,25 +9,25 @@ int debruijn(query* Q)
 
   switch(Q->code){
 
-  case QUERY_INIT:
+  case QUERY_INIT:{
     if((d<0)||(b<1)) RET_n(0); // il faut d>=0 et b>=1
-    Q->n=1;
-    for(int k=0;k<d;k++) Q->n *= b;
+    Q->n=IntPower(b, d);
+    NEW_REP(Q,b,rep);
+    for(int i=0;i<Q->n;++i){
+      int x=i*b%Q->n;
+      for(int j=0;j<b;++j){
+        rep[i][j]=x+j;
+      }
+    }
     return 0;
-
-  case QUERY_ADJ:{
-    int const x=Q->j-(Q->i*b)%Q->n;
-    int const y=Q->i-(Q->j*b)%Q->n;
-    RET_a(((!Q->directed)&&(0<=x)&&(x<b))||((0<=y)&&(y<b))? 1:0);
   }
 
-  case QUERY_NAME:{
+  case QUERY_NAME:
     name_base(Q->name, Q->i, b, d, ",", "()", 1);
     return 0;
   }
-  }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }
 
 
@@ -43,11 +44,12 @@ int kautz(query* Q)
    y = #sommets du Kautz    = b*(b-1)^(d-1)
 */
 {
+  int const d=Q->param.i[0],
+    b=Q->param.i[1];
+
   switch(Q->code){
 
   case QUERY_INIT:{
-    int d=Q->param.i[0],
-      b=Q->param.i[1];
     if((d<1)||(b<2)) RET_n(0); // il faut d>=1 et b>=2
     Q->n=b;
     int t=b-1, x=Q->n;
@@ -81,10 +83,15 @@ int kautz(query* Q)
 
   case QUERY_ADJ:{
     int *words=Q->data;
-    Q->n=Q->param.i[2]; // modifie le nb de sommets
-    Q->i=words[Q->i];
-    Q->j=words[Q->j];
-    debruijn(Q); // adjacence écrite dans Q->a
+    int n=Q->param.i[2], // modifie le nb de sommets
+       i=words[Q->i],
+       j=words[Q->j];
+
+    // issu d'une ancienne version de QUERY_ADJ de debruijn
+    int const x=j-(i*b)%n;
+    int const y=i-(j*b)%n;
+    Q->a=((0<=x)&&(x<b))||((0<=y)&&(y<b))? 1:0;
+
     Q->n=Q->param.i[3]; // rétablit le nb de sommets
     return 0;
   }

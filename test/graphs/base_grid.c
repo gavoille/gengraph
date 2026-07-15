@@ -2,33 +2,6 @@
 #include <gengraph/algos/algos.h>
 
 
-static void EnsureConnected(query * Q)
-{
-  bool visited[Q->n];
-  memset(visited, 0, sizeof(visited));
-  int queue[Q->n];
-  int qh = 0, qt = 0;
-
-  visited[0] = true;
-  queue[qt++] = 0;
-
-  while (qh < qt) {
-    int v = queue[qh++];
-    QueryList(Q, v);
-    for (int a = 0; a < Q->d; ++a) {
-      int u = Q->L[a];
-      if (!visited[u]) {
-        visited[u] = true;
-        queue[qt++] = u;
-      }
-    }
-    free(Q->L);
-  }
-
-  assert(qt == Q->n);
-}
-
-
 int main(void)
 {
   InitTest("grid");
@@ -46,23 +19,15 @@ int main(void)
 
   EnsureConnected(Q);
 
-  int deg2 = 0, deg3 = 0, deg4 = 0;
+  int degs[5] = {};
   for (int i = 0; i < Q->n; ++i) {
     QueryList(Q, i);
-    if (Q->d == 2) {
-      ++deg2;
-    } else if (Q->d == 3) {
-      ++deg3;
-    } else if (Q->d == 4) {
-      ++deg4;
-    } else {
-      assert(false);
-    }
+    assert(2 <= Q->d && Q->d <= 4);
+    ++degs[Q->d];
     free(Q->L);
   }
 
-  assert(deg2 == 4);
-  assert(deg2 + deg3 + deg4 == Q->n);
+  assert(degs[2] == 4 && degs[4] == 2);
 
   ClearStacks();
 

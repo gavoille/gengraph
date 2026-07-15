@@ -36,6 +36,8 @@ void EnsureIsomorphic(query * Q1, query * Q2);
 
 void QuickCheckISub(query * Q1, query * Q2, int const vAssoc[], int nbChecks);
 
+void EnsureConnected(query * Q);
+
 void RawEnsureGroupSeps(int nbQueries, int nbSeps, group_separator const seps[nbSeps]);
 #define EnsureGroupSeps(nbQueries, ...) \
   RawEnsureGroupSeps(nbQueries, lit_array_len(group_separator const, __VA_ARGS__), (group_separator const[])__VA_ARGS__)
