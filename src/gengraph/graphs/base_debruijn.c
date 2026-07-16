@@ -23,7 +23,7 @@ int debruijn(query* Q)
   }
 
   case QUERY_NAME:
-    name_base(Q->name, Q->i, b, d, ",", "()", 1);
+    name_base(Q->name, Q->i, b, d, b <= 10 ? "" : ",", b <= 10 ? "" : "()", 0);
     return 0;
   }
 
@@ -83,17 +83,14 @@ int kautz(query* Q)
 
   case QUERY_ADJ:{
     int *words=Q->data;
-    int n=Q->param.i[2], // modifie le nb de sommets
+    int n=Q->param.i[2],
        i=words[Q->i],
        j=words[Q->j];
 
     // issu d'une ancienne version de QUERY_ADJ de debruijn
     int const x=j-(i*b)%n;
     int const y=i-(j*b)%n;
-    Q->a=((0<=x)&&(x<b))||((0<=y)&&(y<b))? 1:0;
-
-    Q->n=Q->param.i[3]; // rétablit le nb de sommets
-    return 0;
+    RET_a(((0<=x)&&(x<b))||((0<=y)&&(y<b))? 1:0);
   }
   }
 

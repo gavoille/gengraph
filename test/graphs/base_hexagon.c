@@ -1,4 +1,5 @@
 #include "../common.h"
+#include <gengraph/util/misc.h>
 #include <gengraph/algos/algos.h>
 
 
@@ -8,8 +9,12 @@ int main(void)
   // ChangeMainSeed(0ul);
 
 
-  int const p = 2, q = 2;
-  Run("hexagon", "2", "2", "-fast");
+  int const p = randomu(3) + 2, q = randomu(3) + 2;
+  char pStr[4], qStr[4];
+  sprintf(pStr, "%d", p);
+  sprintf(qStr, "%d", q);
+
+  Run("hexagon", pStr, qStr, "-fast");
   assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];
@@ -21,13 +26,17 @@ int main(void)
 
   EnsureConnected(Q);
 
-  for (int i = 0; i < Q->n; ++i) {
-    QueryList(Q, i);
-    for (int a = 0; a < Q->d; ++a) {
-      assert(Q->L[a] != i);
+  int i = 0, curLevel = 0;
+  while (i < Q->n) {
+    int nbOnLevel = p * 2 + (curLevel == 0 || i + p * 2 + 1 >= Q->n ? 1 : 2),
+      firstOnNextLevel = i + nbOnLevel * 2 > Q->n && curLevel % 2 == 1 ? 1 : 0;
+    bool lastLevel = i + nbOnLevel >= Q->n;
+    for (int iOnLevel = 0; iOnLevel < nbOnLevel; ++iOnLevel) {
+      assert(iOnLevel + 1 == nbOnLevel || QueryAdj(Q, i, i + 1) == 1);
+      assert(lastLevel || iOnLevel % 2 != curLevel % 2 || QueryAdj(Q, i, i + nbOnLevel - firstOnNextLevel) == 1);
+      ++i;
     }
-    assert(Q->d == 2 || Q->d == 3);
-    free(Q->L);
+    ++curLevel;
   }
 
   ClearStacks();

@@ -525,6 +525,7 @@ query_config const graphConfs[] = {
   QUERY_CONFIG(
     ("debruijn"),
     debruijn,
+    QP_LOOP(true),
     QP_INTS(
       { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 4) },
       { "b", QC_INT_BOUNDS(1, INT_MAX, 1, 4) },

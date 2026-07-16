@@ -256,7 +256,7 @@ void InitXY(query* Q)
     int i=0, j=0; // j : ligne en cours
     while(i<Q->n){
       int y=xy->width*2+(j==0? 1:2), // nombre de points sur la ligne
-        x=i+y>Q->n? 1:0; // première abscisse sur la ligne
+        x=i+y>=Q->n && j%2==0? 1:0; // première abscisse sur la ligne
       int k=0;
       while(k<y && i<Q->n){
         xy->pos[i].x=x+k;
@@ -276,7 +276,7 @@ void InitXY(query* Q)
     int i=0, j=0; // j : colonne en cours
     while(i<Q->n){
       int x=xy->width*2+(j==0? 1:2), // nombre de points sur la colonne
-        y=i+x>Q->n? 1:0; // première ordonnée sur la colonne
+        y=i+x>=Q->n && j%2==0? 1:0; // première ordonnée sur la colonne
       int k=0;
       while(k<x && i<Q->n){
         xy->pos[i].x=j;
