@@ -19,7 +19,7 @@ static int RingarySize(int h, int k, int r)
 int main(void)
 {
   InitTest("ringarytree");
-  ChangeMainSeed(1ull);
+  // ChangeMainSeed(0ul);
 
 
   int const h = 2, k = 2, r = 3;

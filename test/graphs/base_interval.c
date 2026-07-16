@@ -5,7 +5,7 @@
 int main(void)
 {
   InitTest("interval");
-  ChangeMainSeed(1ull);
+  // ChangeMainSeed(0ul);
 
 
   int const n = 12;

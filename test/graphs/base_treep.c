@@ -5,7 +5,7 @@
 int main(void)
 {
   InitTest("treep");
-  ChangeMainSeed(1ull);
+  // ChangeMainSeed(0ul);
 
 
   int const p = 6;

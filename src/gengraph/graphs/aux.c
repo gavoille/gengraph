@@ -69,8 +69,7 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
     for (int t = 0; t < k; ++t) {
       if (rep[Q->j][t] < 0) {
         if (b) break;
-      }
-      else if (rep[Q->j][t] == Q->i) {
+      } else if (rep[Q->j][t] == Q->i && Q->i != Q->j) {
         ++Q->a;
       }
     }

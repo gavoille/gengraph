@@ -9,14 +9,14 @@ int main(void)
 
 
   int const b = 2;
-  Run("debruijn", "3", "2");
+  Run("debruijn", "4", "3");
   assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
 
-  assert(Q->n == 8);
-  assert(CountQueryEdges(Q) == 13);
+  assert(Q->n == 81);
+  assert(CountQueryEdges(Q) == 240);
 
   for (int i = 0; i < Q->n; ++i) {
     for (int j = i + 1; j < Q->n; ++j) {

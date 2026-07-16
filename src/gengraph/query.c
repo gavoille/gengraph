@@ -228,7 +228,8 @@ void QueryList(query * Q, int i)
     int d = 0, dAlloc = 0, j = 0;
     if (!Q->directed) { // on évite d'avoir à appeler QueryAdjOrdered en gérant l'inversion à la main
       for (; j < i; ++j) {
-        if (QueryAdj(Q, j, i)) {
+        int a = QueryAdj(Q, j, i);
+        for (int k = 0; k < a; ++k) {
           CheckAlloc(&dAlloc, d, &L);
           L[d] = j;
           ++d;
@@ -236,7 +237,8 @@ void QueryList(query * Q, int i)
       }
     }
     for (; j < Q->n; ++j) {
-      if (QueryAdj(Q, i, j)) {
+      int a = QueryAdj(Q, i, j);
+      for (int k = 0; k < a; ++k) {
         CheckAlloc(&dAlloc, d, &L);
         L[d] = j;
         ++d;

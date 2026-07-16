@@ -20,7 +20,7 @@ static void CheckNoSelfLoops(query * Q)
 int main(void)
 {
   InitTest("kpage");
-  ChangeMainSeed(1ull);
+  // ChangeMainSeed(0ul);
 
 
   Run("kpage", "5", "1", "-fast");

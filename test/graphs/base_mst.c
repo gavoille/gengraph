@@ -5,7 +5,7 @@
 int main(void)
 {
   InitTest("mst");
-  ChangeMainSeed(1ull);
+  // ChangeMainSeed(0ul);
 
 
   Run("mst", "12", "-fast");
