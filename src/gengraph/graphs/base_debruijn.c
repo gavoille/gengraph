@@ -44,6 +44,11 @@ int kautz(query* Q)
    y = #sommets du Kautz    = b*(b-1)^(d-1)
 */
 {
+  struct optim {
+    int *words;
+    int nDeb; // #sommets de De Bruijn
+  };
+
   int const d=Q->param.i[0],
     b=Q->param.i[1];
 
@@ -51,18 +56,11 @@ int kautz(query* Q)
 
   case QUERY_INIT:{
     if((d<1)||(b<2)) RET_n(0); // il faut d>=1 et b>=2
-    Q->n=b;
-    int t=b-1, x=Q->n;
-    for(int k=1;k<d;k++){
-      Q->n *= t;
-      x *= b;
-    }
-    TEST_n(); // fin si n<0
-    Q->param.i[2]=x;    // #sommets de De Bruijn
-    Q->param.i[3]=Q->n; // #sommets de Kautz
+    Q->n=b*IntPower(b-1,d-1);
+    int t=b-1, x=IntPower(b,d);
     NALLOC(int,words,Q->n);
 
-    for(int u=0;u<Q->n;u++){ // pour tous les sommets faire ..
+    for(int u=0;u<Q->n;u++){
       /* On voit un sommet u comme (r,s2...sd) avec r dans [0,b[ et
          s_i de [0,b-1[. On le convertit en (x1,...,xd) avec xd=r et
          x_(d-1)=s2 ou s2+1 suivant si s2<r ou pas, etc. */
@@ -77,20 +75,24 @@ int kautz(query* Q)
       }
       words[u]=x;
     }
-    Q->data=words;
+    INIT_OPTIM(.words = words, .nDeb = x);
     return 0;
   }
 
   case QUERY_ADJ:{
-    int *words=Q->data;
-    int n=Q->param.i[2],
-       i=words[Q->i],
-       j=words[Q->j];
+    struct optim * optim = Q->data;
+    int i=optim->words[Q->i],
+       j=optim->words[Q->j];
 
     // issu d'une ancienne version de QUERY_ADJ de debruijn
-    int const x=j-(i*b)%n;
-    int const y=i-(j*b)%n;
+    int const x=j-(i*b)%optim->nDeb;
+    int const y=i-(j*b)%optim->nDeb;
     RET_a(((0<=x)&&(x<b))||((0<=y)&&(y<b))? 1:0);
+  }
+
+  case QUERY_END:{
+    struct optim * optim = Q->data;
+    free(optim->words);
   }
   }
 

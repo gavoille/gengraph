@@ -559,11 +559,13 @@ query_config const graphConfs[] = {
     ("pancake"),
     pancake,
     QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 5) }),
+    QP_CONST_INTS(1),
   ),
   QUERY_CONFIG(
     ("bpancake"),
     bpancake,
     QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 3) }),
+    QP_CONST_INTS(-1),
   ),
   QUERY_CONFIG(
     ("gpstar"),
@@ -645,6 +647,7 @@ query_config const graphConfs[] = {
     ("haar"),
     haar,
     QP_INTS({ "n", QC_INT_BOUNDS(1, INT_MAX, 1, 255) }),
+    QP_CONST_INTS(0),
   ),
   QUERY_CONFIG(
     ("turan"),

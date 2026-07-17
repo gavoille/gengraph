@@ -86,7 +86,6 @@ int pancake(query* Q)
 
   case QUERY_INIT:
     gpstar(Q); // génère les n! permutations
-    Q->param.i[1]=1; // signe>0
     return 0;
 
   case QUERY_ADJ:{
@@ -112,7 +111,6 @@ int bpancake(query* Q)
 */
 {
   if(Q->code==QUERY_INIT){
-    Q->param.i[1]=-1; // signe<0
     int const n=Q->param.i[0];
     int k,p,q,t,c,u;
     if(n<=0) RET_n(0);

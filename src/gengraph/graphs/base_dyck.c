@@ -17,11 +17,11 @@ int arboricity(query* Q)
     if(k<1) RET_n(0);       // il faut k>0
     NEW_REP(Q,k,rep);
     NALLOCZ(int,P,Q->n,_i); // P=permutation aléatoire
-    NALLOC(int,T,Q->n);     // T=arbre aléatoire
-    int dyckLen=max(1,Q->n-1);
+    NALLOC(int,T,max(2,Q->n));     // T=arbre aléatoire
+    int dyckParam=max(1,Q->n-1);
 
     for(int t=0;t<k;){ // pour chaque arbre
-      Dyck(&Q->rng,T,dyckLen,1,DYCK_TREE); // calcule un arbre aléatoire T
+      Dyck(&Q->rng,T,dyckParam,1,DYCK_TREE); // calcule un arbre aléatoire T
       T[0]=0; // racine = 0 plutôt que -1, car P[-1] n'existe pas !
       for(int v=0;v<Q->n;v++) rep[P[v]][t]=P[T[v]]; // copie et permute le père
       rep[P[0]][t]=-1; // père de la racine = -1
@@ -51,7 +51,7 @@ int cactus(query* Q)
     SET_n(Q->param.i[0]);
     int u,z,t;
     NEW_REP(Q,2,rep);
-    NALLOC(int,T,Q->n); // T=arbre DFS aléatoire
+    NALLOC(int,T,max(2,Q->n)); // T=arbre DFS aléatoire
     Dyck(&Q->rng,T,max(1,Q->n-1),1,DYCK_TREE); // calcule un arbre DFS aléatoire T
     for(u=0;u<Q->n;u++) rep[u][0]=T[u],rep[u][1]=-1; // père0 = T[u], père1 = -1 au départ
     for(u=1;u<Q->n;u++){ // parcourt les sommets u de T selon le DFS, sauf la racine
@@ -109,12 +109,13 @@ int ktree(query* Q)
     int const n=Q->param.i[0], k=Q->param.i[1];
     if((k<0)||(n<=k)) RET_error(GGERR_INVALID_PARAMETER);
     SET_n(n);
+    NEW_REP(Q,k,rep);
+    if(k==0) return 0;
 
     int t,p,w,x,y,*T;
     if(Q->param.i[2]==0) T=Dyck(&Q->rng,NULL,max(1,Q->n-k-1),1,DYCK_TREE); // arbre de n-k noeuds
     if(Q->param.i[2]==1) ALLOCZ(T,Q->n-k,_i-1); // chemin de n-k noeuds
     if(Q->param.i[2]==2) ALLOC0(T,Q->n-k); // une étoile à n-k noeuds
-    NEW_REP(Q,k,rep);
 
     /* Chacun des k+1 sommets de la racine (numéros de 0 à k) ont pour
        pères tous les autres sommets (=> clique) */
@@ -176,8 +177,8 @@ int kpage(query* Q)
     k=Q->param.i[1]; // k=nombre de pages <= ceil{n/2}
     if(k<1) RET_n(0); // il faut k>0
     NEW_REP(Q,k<<1,rep);
-    NALLOC(int,T,Q->n); // T=arbre aléatoire
-    int dyckLen=max(1,Q->n-1);
+    NALLOC(int,T,max(2,Q->n)); // T=arbre aléatoire
+    int dyckParam=max(1,Q->n-1);
     /*
       On veut, pour chaque page p:
       rep[u][2p+0]=père1 de u
@@ -185,7 +186,7 @@ int kpage(query* Q)
     */
 
     for(p=q=0;p<k;p++,q++){ // pour chaque page p=0...k-1. Attention! q=2*p
-      Dyck(&Q->rng,T,dyckLen,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
+      Dyck(&Q->rng,T,dyckParam,1,DYCK_TREE); // calcule un arbre DFS aléatoire T
 
       // c=permutation circulaire aléatoire pour les noms de sommets
       if(p) c=randomu_r(&Q->rng,Q->n); else c=0; // aucune permutation pour p=0

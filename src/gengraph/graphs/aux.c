@@ -109,7 +109,7 @@ void SimplifyRep(bool directed, int n, int k, int rep[n][abs(k)])
 {
   bool b = k < 0;
   k = abs(k);
-  NALLOC0(bits_t, found, bitnslots(k));
+  NALLOC0(bits_t, found, bitnslots(n));
   for (int i = 0; i < n; ++i) {
     int newAi = 0;
     for (int ai = 0; ai < k; ++ai) {

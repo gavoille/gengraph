@@ -14,7 +14,7 @@ int main(void)
   sprintf(pStr, "%d", p);
   sprintf(qStr, "%d", q);
 
-  Run("hexagon", pStr, qStr, "-fast");
+  Run("hexagon", pStr, qStr);
   assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];
