@@ -372,7 +372,7 @@ int klein(query* Q)
     if(p==0 || q==0) FatalError(GGERR_INT_IS_ZERO, p == 0 ? "p" : "q", Q->gType, Q->gName);
     SET_n(p*q);
     free(Q->xy->pos);
-    ALLOCZ(Q->xy->pos,Q->n,((point){_i%q,_i/q})); // fixe les coordonnées X et Y
+    ALLOCZ(Q->xy->pos,Q->n,((point){_i%q,(int)(_i/q)})); // fixe les coordonnées X et Y
     Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
     InitXY(Q); // pour les options -xy noise/scale ...
     return 0;
@@ -438,6 +438,12 @@ int rplg(query* Q)
     struct optim * optim = Q->data;
     QueryRandomChangePos(Q, Q->i, Q->j, &optim->lastEdge, 1);
     RET_a(RAND01_r(&Q->rng) < optim->drep[Q->i] * optim->drep[Q->j] / optim->sum ? 1 : 0);
+  }
+
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    free(optim->drep);
+    return 0;
   }
   }
 
@@ -998,6 +1004,7 @@ int kneser(query* Q)
     if(!((n>=k)&&(k>=1)&&(k>=r)&&(r>=0))) RET_n(0); // non défini
     SET_n(Binom(n,k)); // on a besoin de Q->n pour allouer sets[]
     NALLOC2B(int,sets,Q->n,k); // on connaît Q->n
+    Q->data=sets;
     if(Q->n==1) return 0; // si Q->n=1, fin: graphe à 1 sommet
     NALLOC(int,S,k);
     NextSet(S,-1,k); // premier sous-ensemble
@@ -1006,7 +1013,6 @@ int kneser(query* Q)
       NextSet(S,n,k); // sous-ensemble suivant
     }
     free(S);
-    Q->data=sets;
     return 0;
   }
 

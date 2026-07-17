@@ -1,7 +1,7 @@
 #include "common.h"
 
 
-int n_rectree(int h, int const *f, int d)
+static int n_rectree(int h, int const *f, int d, int *T)
 /*
   Fonction auxiliaire pour rectree() renvoyant le nombre t[h] de
   sommets d'un arbre de hauteur h, chaque fils f_i étant un arbre
@@ -9,25 +9,17 @@ int n_rectree(int h, int const *f, int d)
 
   Cette fonction utilise une technique de mémorisation qui fait que le
   temps de calcul est en O(h+d), ce qui en général est bien plus petit
-  que le nombre final de sommets de l'arbre, soit t[h]. Si f=NULL,
-  alors le tableau static interne t[] est libéré. Et dans ce cas la
+  que le nombre final de sommets de l'arbre, soit T[h]. Si f=NULL,
+  alors le tableau statique interne T[] est libéré. Et dans ce cas la
   fonction renvoie 0.
 */
 {
-  static int *t=NULL;
-  static int hmax=-1; // hauteur max = taille-1 de t[]
   int i;
-
-  if(f==NULL){ free(t); hmax=-1; return 0; }
   if(h<0) return 1;
-
-  if(h>hmax){ // il faut agrandir le tableau existant
-    REALLOC(t,h+1);
-    for(i=hmax+1;i<=h;++i) t[i]=1;
-    hmax=h;
+  if((h>0)&&(T[h]==1)){
+    for(i=0;i<d;++i) T[h] += n_rectree(h-f[i],f,d,T);
   }
-  if((h>0)&&(t[h]==1)) for(i=0;i<d;++i) t[h] += n_rectree(h-f[i],f,d);
-  return t[h];
+  return T[h];
 }
 
 
@@ -57,10 +49,14 @@ int rectree(query* Q)
 
   switch(Q->code){
 
-  case QUERY_INIT: // calcule Q->n
+  case QUERY_INIT:{ // calcule Q->n
     if((h<0)||(d<0)) RET_error(GGERR_INVALID_PARAMETER); // il faut h>=0 et d>=0
     for(i=0;i<d;++i) if(f[i]<=0) RET_error(GGERR_INVALID_PARAMETER); // il faut f[i]>0
-    RET_n(n_rectree(h,f,d));
+    NALLOC(int,T,h+1);
+    for(i=0;i<=h;++i) T[i]=1;
+    Q->data=T;
+    RET_n(n_rectree(h,f,d,T));
+  }
 
   case QUERY_NAME: // nom du sommet i
     if(Q->i==0) strcpy(Q->name,"ε"); // pour la racine
@@ -72,7 +68,7 @@ int rectree(query* Q)
       while(x>0){
         x--;
         for(i=s=0;i<d;++i){ // parcourt les fils
-          n=n_rectree(p-f[i],f,d); // taille du fils i
+          n=n_rectree(p-f[i],f,d,Q->data); // taille du fils i
           if((s<=x)&&(x<s+n)){ // x est dans le le fils i
             t += sprintf(Q->name+t,"%d",i); // écrit le numéro du fils i
             if(t>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG); // nom trop long
@@ -87,7 +83,7 @@ int rectree(query* Q)
     }
     return 0;
 
-  case QUERY_ADJ:;
+  case QUERY_ADJ:
     // calcule le préfixe commun de P(i) et P(j)
     x=Q->i, y=Q->j;// copies de i et j, NB: x<y
 
@@ -96,13 +92,13 @@ int rectree(query* Q)
       if(x==0){ // x est la racine
         for(i=s=0;i<d;++i){
           if(y==s) RET_a(1); // y fils i de x
-          s += n_rectree(p-f[i],f,d); // taille du fils i
+          s += n_rectree(p-f[i],f,d,Q->data); // taille du fils i
         }
         RET_a(0); // y n'est pas un fils de x
       }
       x--; // x est dans l'un des sous-arbres
       for(i=s=0;i<d;++i){ // trouver le sous-arbre contenant x
-        n=n_rectree(p-f[i],f,d); // taille du fils i
+        n=n_rectree(p-f[i],f,d,Q->data); // taille du fils i
         if((s<=x)&&(x<s+n)){ // x est dans le le fils i
           x -= s, y -= s; // renumérote x,y à partir de s
           if(y>=n) RET_a(0); // y est dans un sous-arbre différent

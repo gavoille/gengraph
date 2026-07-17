@@ -93,6 +93,7 @@ int kautz(query* Q)
   case QUERY_END:{
     struct optim * optim = Q->data;
     free(optim->words);
+    return 0;
   }
   }
 
