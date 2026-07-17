@@ -442,7 +442,9 @@ int rplg(query* Q)
 
   case QUERY_END: {
     struct optim * optim = Q->data;
-    free(optim->drep);
+    if (optim != NULL) {
+      free(optim->drep);
+    }
     return 0;
   }
   }

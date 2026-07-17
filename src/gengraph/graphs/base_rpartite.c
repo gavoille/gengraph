@@ -17,13 +17,13 @@ int rpartite(query* Q)
   case QUERY_INIT:{
     if(r<=0) RET_n(0);
     NALLOC(int,wrap,r+1);
+    Q->data=wrap;
     Q->n=wrap[0]=0;
     for(k=1;k<=r;k++){
       if(Q->param.i[k]<=0) RET_n(0);
       Q->n += Q->param.i[k];
       wrap[k]=Q->n;
     }
-    Q->data=wrap;
     return 0;
   }
 

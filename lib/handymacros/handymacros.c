@@ -1,6 +1,15 @@
 #include "handymacros.h"
 
 
+CFUNC extern inline void * hm_malloc_dfl(size_t nb_elems, size_t elem_size);
+CFUNC extern inline void * hm_calloc_dfl(size_t nb_elems, size_t elem_size);
+CFUNC extern inline void * hm_realloc_dfl(void * buf, size_t nb_elems, size_t elem_size);
+
+void * (* hm_malloc)(size_t nb_elems, size_t elem_size) = &hm_malloc_dfl;
+void * (* hm_calloc)(size_t nb_elems, size_t elem_size) = &hm_calloc_dfl;
+void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size) = &hm_realloc_dfl;
+
+
 CFUNC extern inline void swap_blocks(void * val1, void * val2, size_t size);
 
 
@@ -35,6 +44,38 @@ DefMinMax(long, l)
 DefMinMax(size_t, z)
 
 
+static void msort_merge(void * src, void * dest, size_t len, size_t item_size, comparator_t cmp)
+{
+   size_t const half_len = len / 2;
+   size_t index1 = 0, index2 = half_len;
+   for (size_t index = 0; index < len; ++index) {
+      if (index2 >= len || (index1 < half_len && cmp((byte *)src + index1 * item_size, (byte *)src + index2 * item_size) <= 0)) {
+         memcpy((byte *)dest + index * item_size, (byte *)src + index1 * item_size, item_size);
+         ++index1;
+      } else {
+         memcpy((byte *)dest + index * item_size, (byte *)src + index2 * item_size, item_size);
+         ++index2;
+      }
+   }
+}
+
+static void msort_rec(void * array, void * buf, size_t len, size_t item_size, comparator_t cmp)
+{
+   if (len >= 3) {
+      size_t const half_len = len / 2;
+      msort_rec(buf, array, half_len, item_size, cmp);
+      msort_rec((byte *)buf + half_len * item_size, (byte *)array + half_len * item_size, len - half_len, item_size, cmp);
+   }
+   msort_merge(buf, array, len, item_size, cmp);
+}
+
+CFUNC void msort(void * array, void * buf, size_t len, size_t item_size, comparator_t cmp)
+{
+   memcpy(buf, array, len * item_size);
+   msort_rec(array, buf, len, item_size, cmp);
+}
+
+
 /*--- Containers ---*/
 
 CFUNC void * _array_of_list(void * list, size_t item_size, size_t offset)
@@ -63,7 +104,7 @@ CFUNC void _dynarr_grow(DynArr(void) * dynarr_addr, size_t item_size)
 {
    if (dynarr_addr->len > dynarr_addr->capac) {
       dynarr_addr->capac = zmax(dynarr_addr->len, (dynarr_addr->capac + 1) * 3 / 2);
-      dynarr_addr->data = realloc(dynarr_addr->data, sizeof(byte[dynarr_addr->capac][item_size]));
+      dynarr_addr->data = hm_realloc(dynarr_addr->data, dynarr_addr->capac, item_size);
    }
 }
 
@@ -76,7 +117,7 @@ CFUNC void _dynarr_pop(DynArr(void) * dynarr_addr, size_t item_size)
    --dynarr_addr->len;
    if (dynarr_addr->len < dynarr_addr->capac / 2) {
       dynarr_addr->capac = dynarr_addr->capac * 2 / 3;
-      dynarr_addr->data = realloc(dynarr_addr->data, sizeof(byte[dynarr_addr->capac][item_size]));
+      dynarr_addr->data = hm_realloc(dynarr_addr->data, dynarr_addr->capac, item_size);
    }
 }
 
@@ -84,7 +125,7 @@ CFUNC void _dynarr_pop(DynArr(void) * dynarr_addr, size_t item_size)
 CFUNC void _deque_realloc(Deque(void) * deque_addr, size_t old_neg_capac, size_t old_pos_capac,
       size_t new_neg_capac, size_t new_pos_capac, size_t item_size)
 {
-   void * buf = malloc(sizeof(byte[new_neg_capac + new_pos_capac][item_size]));
+   void * buf = hm_malloc(new_neg_capac + new_pos_capac, item_size);
    memcpy((byte *)buf + new_neg_capac * item_size, (byte *)deque_addr->buf + old_neg_capac * item_size,
       zmin(new_pos_capac, old_pos_capac) * item_size);
    free(deque_addr->buf);
@@ -148,11 +189,11 @@ CFUNC void _deque_shift(Deque(void) * deque_addr, size_t item_size)
 CFUNC extern inline void _deque_unshift(Deque(void) * deque_addr, void const * value, size_t item_size);
 
 
-CFUNC void * _list_of_array(void const * array, size_t nb_elems, size_t item_size, size_t offset, size_t full_size)
+CFUNC void * _list_of_array(void const * array, size_t nb_elems, size_t item_size, size_t offset, size_t elem_size)
 {
    List(byte) list, * cur = &list;
    for (size_t value_num = 0; value_num < nb_elems; ++value_num) {
-      *cur = (List(byte))malloc(full_size);
+      *cur = (List(byte))hm_malloc(1, elem_size);
       memcpy((byte *)*cur + offset, (byte const *)array + value_num * item_size, item_size);
       cur = &(*cur)->next;
    }
@@ -160,9 +201,9 @@ CFUNC void * _list_of_array(void const * array, size_t nb_elems, size_t item_siz
    return list;
 }
 
-CFUNC extern inline void * _list_of_slice(Slice(void) slice, size_t item_size, size_t offset, size_t full_size);
+CFUNC extern inline void * _list_of_slice(Slice(void) slice, size_t item_size, size_t offset, size_t elem_size);
 
-CFUNC extern inline void * * _list_cons(void const * item, size_t item_size, void * list_addr, size_t offset, size_t full_size);
+CFUNC extern inline void * * _list_cons(void const * item, size_t item_size, void * list_addr, size_t offset, size_t elem_size);
 
 CFUNC extern inline void * * _list_decons(void * list_addr);
 

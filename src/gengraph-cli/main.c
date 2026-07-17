@@ -29,6 +29,8 @@ int main(int argc, cstring argv[])
       "//////////////////////////////////////\n");
   });
 
+  Init();
+
   ARGS.argc = argc;
   ARGS.argv = argv;
 

@@ -51,7 +51,7 @@
   T[]. Sort une erreur en cas de dépassement mémoire.
   calloc() est plus efficace que malloc() + memset().
 */
-#define ALLOC(T, n) ((void)(T = ReallocChecked(NULL, n, sizeof(*T))))
+#define ALLOC(T, n) ((void)(T = MallocChecked(n, sizeof(*T))))
 #define ALLOC0(T, n) ((void)(T = CallocChecked(n, sizeof(*T))))
 
 /*
@@ -130,14 +130,36 @@ typedef struct {
 } fixed_str;
 
 
-/*** Dans util/misc.c ***/
-
 inline double our_fmin(double x, double y) { return x < y ? x : y; } // les fonctions fmin/fmax de math.h ne sont pas « inline »
 inline double our_fmax(double x, double y) { return x > y ? x : y; }
 #define min(x, y) _Generic((x) + (y), int: imin, long: lmin, double: our_fmin)(x, y)
 #define max(x, y) _Generic((x) + (y), int: imax, long: lmax, double: our_fmax)(x, y)
 
+
 // Utilisé par ALLOC() et cie
+
+inline void * MallocChecked(size_t nMemb, size_t membSz)
+/* Un calloc() sécurisé et à comportement défini. */
+{
+  if (nMemb == 0 || membSz == 0) {
+    return NULL; // on préfère éviter l'allocation dans ce cas
+  } else if (INTPTR_MAX / nMemb < membSz) { // la multiplication causerait un dépassement de capacité
+    FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  }
+  void * buf = malloc(nMemb * membSz);
+  if (buf == NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  return buf;
+}
+
+inline void * CallocChecked(size_t nMemb, size_t membSz)
+/* Un calloc() sécurisé et à comportement défini. */
+{
+  if (nMemb == 0 || membSz == 0) return NULL; // on préfère éviter l'allocation dans ce cas
+  void * buf = calloc(nMemb, membSz);
+  if (buf == NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);
+  return buf;
+}
+
 inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz)
 /*
   Un realloc() sécurisé et à comportement défini. On peut l'appeler avec
@@ -154,18 +176,15 @@ inline void * ReallocChecked(void * buf, size_t nMemb, size_t membSz)
   if (buf == NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);
   return buf;
 }
-inline void * CallocChecked(size_t nMemb, size_t membSz)
-/* Un calloc() sécurisé et à comportement défini. */
-{
-  if (nMemb == 0 || membSz == 0) return NULL; // on préfère éviter l'allocation dans ce cas
-  void * buf = calloc(nMemb, membSz);
-  if (buf == NULL) FatalError(GGERR_NOT_ENOUGH_MEMORY);
-  return buf;
-}
+
 void * Malloc2Checked(size_t dim1, size_t dim2, size_t membSz, size_t align);
 void Free2(void * * buf, size_t dim1);
 
+
 char * StrDup(char const * str);
+
+
+void Init(void);
 
 
 #endif

@@ -16,6 +16,8 @@ void InitTest(cstring title)
   affiche un entête.
 */
 {
+  Init();
+
   TopChrono(0); // initialise tous les chronomètres internes
 
   InitMainSeed(); // initialisation vraiment aléatoire sur 64 bits
