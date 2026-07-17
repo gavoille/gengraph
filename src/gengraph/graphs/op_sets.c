@@ -237,7 +237,7 @@ int op_union_s(query * Q)
       Q->L = UnionSApplyInv(&Q->d, subQ->L, optim->vAssocInv[iAssoc.Qnum], iAssoc.Qnum, nm, nQ, merges);
       free(subQ->L);
     }
-    break;
+    return 0;
   }
 
   case QUERY_NAME: {

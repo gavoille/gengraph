@@ -20,15 +20,16 @@ int main(void)
   query * Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
 
-  int const expectedN = (p + 1) * ((q << 1) + 2) - 2;
+  int const expectedN = (p + 1) * ((q * 2) + 2) - 2,
+    expectedM = 6 + 5 * ((p - 1) / 2 + q - 1 + p / 2) + 3 * (p - 1) * (q - 1);
   assert(Q->n == expectedN);
-  assert(CountQueryEdges(Q) == 19);
+  assert(CountQueryEdges(Q) == expectedM);
 
   EnsureConnected(Q);
 
   int i = 0, curLevel = 0;
   while (i < Q->n) {
-    int nbOnLevel = p * 2 + (curLevel == 0 || i + p * 2 + 1 >= Q->n ? 1 : 2),
+    int nbOnLevel = q * 2 + (curLevel == 0 || i + q * 2 + 1 >= Q->n ? 1 : 2),
       firstOnNextLevel = i + nbOnLevel * 2 > Q->n && curLevel % 2 == 1 ? 1 : 0;
     bool lastLevel = i + nbOnLevel >= Q->n;
     for (int iOnLevel = 0; iOnLevel < nbOnLevel; ++iOnLevel) {

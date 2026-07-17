@@ -175,8 +175,9 @@ You can also check for memory leaks if Valgrind is installed on your
 system:
 ```
 make clean-test
-make test -j9 PROFILER="valgrind -q"
+make test -j9 VALGRIND=1
 ```
+This will leave detailed XML files in the root folder.
 
 ## How to test Bash completion?
 

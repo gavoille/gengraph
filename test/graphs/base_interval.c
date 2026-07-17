@@ -1,5 +1,8 @@
 #include "../common.h"
+#include <gengraph/util/misc.h>
+#include <gengraph/graph.h>
 #include <gengraph/algos/algos.h>
+#include <gengraph/algos/exploration.h>
 
 
 int main(void)
@@ -8,8 +11,11 @@ int main(void)
   // ChangeMainSeed(0ul);
 
 
-  int const n = 12;
-  Run("interval", "12", "-fast");
+  int const n = randomu(5) + 11;
+  char nStr[4];
+  sprintf(nStr, "%d", n);
+
+  Run("interval", nStr);
   assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];
@@ -17,22 +23,11 @@ int main(void)
 
   assert(Q->n == n);
 
-  for (int i = 0; i < Q->n; ++i) {
-    QueryList(Q, i);
-    for (int a = 0; a < Q->d; ++a) {
-      assert(Q->L[a] != i);
-    }
-    free(Q->L);
-  }
-
-  for (int i = 0; i < Q->n; ++i) {
-    for (int j = 0; j < Q->n; ++j) {
-      assert(QueryAdj(Q, i, j) == QueryAdj(Q, j, i));
-    }
-  }
-
-  long m = CountQueryEdges(Q);
-  assert(0 <= m && m <= (long)n * (n - 1) / 2);
+  graph * G = GenQueryGraph(Q);
+  int * order = LexBFS(G);
+  assert(IsReversedEliminationOrder(G, order));
+  free(order);
+  free_graph(G);
 
   ClearStacks();
 

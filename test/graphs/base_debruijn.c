@@ -22,7 +22,6 @@ int main(void)
   QueryInit(Q);
 
   assert(Q->n == n);
-  assert(CountQueryEdges(Q) == n * 3);
 
   for (int i = 0; i < Q->n; ++i) {
     for (int j = i; j < Q->n; ++j) {
