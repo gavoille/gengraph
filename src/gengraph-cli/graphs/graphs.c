@@ -689,6 +689,12 @@ query_config const graphConfs[] = {
     QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
     QP_XY_DFL(),
   ),
+  QUERY_CONFIG_NOT_READY(
+    ("sgabriel"),
+    sgabriel,
+    QP_INTS({ "n", QC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    QP_XY_DFL(),
+  ),
   QUERY_CONFIG(
     ("rng"),
     rng,

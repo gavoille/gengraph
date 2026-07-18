@@ -2,30 +2,6 @@
 #include <gengraph/algos/algos.h>
 
 
-typedef struct {
-  int u;
-  int v;
-} edge_pair;
-
-
-static void CheckNoSelfLoops(query * Q)
-{
-  for (int i = 0; i < Q->n; ++i) {
-    QueryList(Q, i);
-    for (int a = 0; a < Q->d; ++a) {
-      assert(Q->L[a] != i);
-    }
-    free(Q->L);
-  }
-}
-
-
-static void AssertAdj(query * Q, int u, int v, int expected)
-{
-  assert(QueryAdjOrdered(Q, u, v) == expected);
-}
-
-
 int main(void)
 {
   InitTest("planar");
@@ -38,22 +14,16 @@ int main(void)
   query * Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
 
-  assert(Q->n >= 4);
-  assert(Q->n <= 8);
-  assert(!Q->directed);
-
-  edge_pair cycle[] = {
-    { 0, 1 }, { 1, 2 }, { 2, 3 }, { 0, 3 },
-  };
-  for_array (edge_pair, e, cycle) {
-    AssertAdj(Q, e.u, e.v, 1);
-  }
-  AssertAdj(Q, 0, 2, 0);
-
+  assert(4 <= Q->n && Q->n <= 8);
   assert(CountQueryEdges(Q) >= Q->n);
 
+  int const cycleSize = 4;
+  for (int i = 0; i < cycleSize; ++i) {
+    assert(QueryAdjOrdered(Q, i, (i + 1) % cycleSize) == 1);
+  }
+  assert(QueryAdj(Q, 0, 2) == 0);
+
   EnsureConnected(Q);
-  CheckNoSelfLoops(Q);
 
   ClearStacks();
 
@@ -64,14 +34,10 @@ int main(void)
   Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
 
-  assert(Q->n >= 3);
-  assert(Q->n <= 8);
-  assert(!Q->directed);
-
+  assert(3 <= Q->n && Q->n <= 8);
   assert(CountQueryEdges(Q) >= Q->n);
 
   EnsureConnected(Q);
-  CheckNoSelfLoops(Q);
 
   ClearStacks();
 

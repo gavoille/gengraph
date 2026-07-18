@@ -23,9 +23,7 @@ int mst(query* Q)
   reste au moins en n^2*log(n) à cause du tri.
 */
 {
-  switch(Q->code){
-
-  case QUERY_INIT:{
+  if(Q->code==QUERY_INIT){
     int n=Q->param.i[0];
     SET_n(n);
     InitXY(Q); // génère les points
@@ -64,9 +62,6 @@ int mst(query* Q)
     free(rang);
     free(E);
     GraphRealloc(Q->G,Q->G->d);
-
-    break;
-  }
   }
 
   return stored(Q);

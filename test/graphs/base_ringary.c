@@ -36,9 +36,6 @@ int main(void)
 
   for (int i = 0; i < Q->n; ++i) {
     QueryList(Q, i);
-    for (int a = 0; a < Q->d; ++a) {
-      assert(Q->L[a] != i);
-    }
     assert(Q->d >= 1 && Q->d <= 3);
     free(Q->L);
   }

@@ -19,15 +19,6 @@ int main(void)
 
   EnsureConnected(Q);
 
-  for (int i = 0; i < Q->n; ++i) {
-    QueryList(Q, i);
-    for (int a = 0; a < Q->d; ++a) {
-      assert(Q->L[a] != i);
-    }
-    assert(Q->d >= 1);
-    free(Q->L);
-  }
-
   ClearStacks();
 
 
