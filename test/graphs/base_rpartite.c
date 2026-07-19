@@ -29,7 +29,6 @@ int main(void)
     }
     for (int a = 0; a < Q->d; ++a) {
       int j = Q->L[a];
-      assert(i != j);
       assert((i < 3) != (j < 3));
     }
     free(Q->L);
