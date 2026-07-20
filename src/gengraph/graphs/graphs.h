@@ -77,7 +77,6 @@ query_methods
   turan, kneser, rig, kout, expander, margulis,
   alkane,
   grid, clebsch,
-  debruijn, kautz,
   ggosset, schlafli,
   linial, linialc,
   gpstar, pstar, pancake, bpancake,
@@ -115,6 +114,7 @@ query_methods
   aqua,
   collatz,
   calls_tree,
+  debruijn, kautz,
   random_permutation;
 
 

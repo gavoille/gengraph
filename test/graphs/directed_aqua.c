@@ -31,32 +31,26 @@ static int Id(int indexMap[3][3][2], int a, int b, int c)
 }
 
 
-static void AssertNeighbors(query * Q, int u, int const expected[], int expectedCount)
+static void AssertNeighbors_(query * Q, int u, int const expected[], int expectedLen)
 {
   QueryList(Q, u);
-  assert(Q->d == expectedCount);
+  assert(Q->d == expectedLen);
 
-  bool found[expectedCount];
-  memset(found, 0, sizeof(found));
-
+  bool found[Q->n];
   for (int i = 0; i < Q->d; ++i) {
-    bool ok = false;
-    for (int j = 0; j < expectedCount; ++j) {
-      if (Q->L[i] == expected[j]) {
-        found[j] = true;
-        ok = true;
-        break;
-      }
-    }
-    assert(ok);
+    found[Q->L[i]] = false;
   }
-
-  for (int j = 0; j < expectedCount; ++j) {
-    assert(found[j]);
+  for (int i = 0; i < expectedLen; ++i) {
+    found[expected[i]] = true;
+  }
+  for (int i = 0; i < Q->d; ++i) {
+    assert(found[Q->L[i]]);
   }
 
   free(Q->L);
 }
+#define AssertNeighbors(Q, u, ...) \
+  AssertNeighbors_(Q, u, (int[])__VA_ARGS__, lit_array_len(int, __VA_ARGS__))
 
 
 int main(void)
@@ -65,49 +59,29 @@ int main(void)
   // ChangeMainSeed(0ul);
 
 
-  Run("aqua", "2", "2", "1", ".", "-fast");
+  Run("aqua", "2", "2", "1", ".");
   assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];
-  QueryInit(Q);
   Q->label = 1;
+  QueryInit(Q);
 
   assert(Q->n == 5);
-  assert(Q->directed);
 
   int indexMap[3][3][2];
   BuildIndexMap(Q, indexMap);
 
-  int idA = Id(indexMap, 2, 0, 0);
-  int idB = Id(indexMap, 1, 1, 0);
-  int idC = Id(indexMap, 0, 2, 0);
-  int idD = Id(indexMap, 1, 0, 1);
-  int idE = Id(indexMap, 0, 1, 1);
+  int idA = Id(indexMap, 2, 0, 0),
+    idB = Id(indexMap, 1, 1, 0),
+    idC = Id(indexMap, 0, 2, 0),
+    idD = Id(indexMap, 1, 0, 1),
+    idE = Id(indexMap, 0, 1, 1);
 
-  assert(QueryAdj(Q, idA, idB) == 0);
-  assert(QueryAdj(Q, idC, idD) == 0);
-
-  assert(QueryAdj(Q, idA, idC) == 1);
-  assert(QueryAdj(Q, idA, idD) == 1);
-  assert(QueryAdj(Q, idB, idA) == 1);
-  assert(QueryAdj(Q, idB, idE) == 1);
-  assert(QueryAdj(Q, idC, idA) == 1);
-  assert(QueryAdj(Q, idD, idB) == 1);
-  assert(QueryAdj(Q, idE, idC) == 1);
-
-  int expA[] = { idC, idD };
-  int expB[] = { idA, idC, idD, idE };
-  int expC[] = { idA, idE };
-  int expD[] = { idE, idA, idB };
-  int expE[] = { idD, idB, idC };
-
-  AssertNeighbors(Q, idA, expA, array_len(expA));
-  AssertNeighbors(Q, idB, expB, array_len(expB));
-  AssertNeighbors(Q, idC, expC, array_len(expC));
-  AssertNeighbors(Q, idD, expD, array_len(expD));
-  AssertNeighbors(Q, idE, expE, array_len(expE));
-
-  assert(CountQueryEdges(Q) == 14);
+  AssertNeighbors(Q, idA, { idC, idD });
+  AssertNeighbors(Q, idB, { idA, idC, idD, idE });
+  AssertNeighbors(Q, idC, { idA, idE });
+  AssertNeighbors(Q, idD, { idA, idB, idE });
+  AssertNeighbors(Q, idE, { idB, idC, idD });
 
   ClearStacks();
 

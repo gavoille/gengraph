@@ -3667,8 +3667,9 @@ GRAPHES
 ....  ``''interval'' n``
 
          Graphe d'intersection de n intervalles d'entiers aléatoires
-         uniformes pris dans [0,2n[. Des graphes d'intervalles peuvent
-         aussi être générés par ``''kpath'' n k``.
+         uniformes pris dans [0,2n[. C'est un graphe triangulé
+         (chordal). Des graphes d'intervalles peuvent aussi être générés
+         par ``''kpath'' n k``.
 
 ....  ``''circle'' n``
 
@@ -4061,29 +4062,6 @@ GRAPHES
          mots binaires de d lettres. Les sommets w et w' sont voisins si
          w et w' diffèrent du dernier bit, ou bien si w' peut être
          obtenu par décalage cyclique à droite ou à gauche de w.
-
-....  ``''debruijn'' d b``
-
-         Graphe de De Bruijn de dimension d≥0 et de base b>0. Il a b^d
-         sommets qui sont tous les mots de d lettres sur un alphabet de
-         b lettres. Le sommet u=(x_1,…,x_d) est voisin de tout sommet
-         v=(x_2,…,x_d,*). En orienté, l'arc est de u vers v. Ce graphe
-         est hamiltonien, de diamètre d et le degré de chaque sommet est
-         2b (ou 2b-1 ou 2b-2 lorsqu'il est simplifié). ``''debruijn'' 3
-         2`` est planaire.
-
-         Ex : gengraph ''debruijn'' 3 2 [[-directed]] [[-label]] -1 [[-visu]]
-
-....  ``''kautz'' d b``
-
-         Graphe de Kautz de dimension d>0 et de base b>1. Il a
-         b·(b-1)^(d-1) sommets qui sont tous les mots de d lettres sur
-         un alphabet de b lettres avec la contrainte que deux lettres
-         consécutives doivent être différentes. L'adjacence est celle du
-         graphe de De Bruijn. C'est donc un sous-graphe induit de De
-         Bruijn (``''debruijn'' d b``). Il est hamiltonien, de diamètre
-         d et le degré de chaque sommet est 2b-2 ou 2b-3. Pour d=b=3 le
-         graphe est planaire.
 
 ....  ``''linial'' n t``
 
@@ -4861,8 +4839,8 @@ GRAPHES
 ....  ``''collatz'' n a_0 b_0 … a_{k-1} b_{k-1} .``
 
          Graphe de Collatz généralisé. Il est basé sur la relation C : x
-         ↦ (aᵢ·x + bᵢ)/k, définie pour tout entiers x>0, où i = x%k et
-         où aᵢ,bᵢ sont entiers (pas forcément positifs). Il faut n≠0. Si
+         ↦ (aᵢ·x + bᵢ)/k, définie pour tout entier x>0, où i = x%k et où
+         aᵢ, bᵢ sont entiers (pas forcément positifs). Il faut n≠0. Si
          n>0, il faut aᵢ·i + bᵢ ≡ 0 (mod k) pour tout i pour que C(x)
          soit entier, sinon ⌊C(x)⌋ serait considérée et C⁻¹ ne serait
          plus forcément injective. Les entiers générés forment les
@@ -4912,6 +4890,28 @@ GRAPHES
          soit linéaire, la génération de tous les successeurs prend un
          temps quadratique en le nombre de sommets final du graphe si
          n<0, et O(kn²) si n>0.
+
+....  ``''debruijn'' d b``
+
+         Graphe de De Bruijn de dimension d≥0 et de base b>0. Il a b^d
+         sommets qui sont tous les mots de d lettres sur un alphabet de
+         b lettres. Le sommet (x_1,…,x_d) a un arc vers tous les sommets
+         (x_2,…,x_d,*). Ce graphe est hamiltonien et de diamètre d, et
+         le degré entrant et sortant de chaque sommet est b.
+         ``''debruijn'' 3 2`` est planaire.
+
+         Ex : gengraph ''debruijn'' 3 2 [[-label]] -1 [[-visu]]
+
+....  ``''kautz'' d b``
+
+         Graphe de Kautz de dimension d>0 et de base b>1. Il a
+         b·(b-1)^(d-1) sommets qui sont tous les mots de d lettres sur
+         un alphabet de b lettres avec la contrainte que deux lettres
+         consécutives doivent être différentes. L'adjacence est celle du
+         graphe de De Bruijn. C'est donc un sous-graphe induit de De
+         Bruijn (``''debruijn'' d b``). Il est hamiltonien, de diamètre
+         d et le degré de chaque sommet en non orienté simplifié est
+         2b-2 ou 2b-3. Pour d=b=3 le graphe est planaire.
 
 ....  ``''calls-tree'' [|normal|ext] <définition> f n_1 … n_k .``
 

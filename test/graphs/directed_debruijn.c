@@ -25,9 +25,8 @@ int main(void)
 
   for (int i = 0; i < Q->n; ++i) {
     for (int j = i; j < Q->n; ++j) {
-      int x = j - (i * b) % Q->n,
-        y = i - (j * b) % Q->n;
-      int adj = (0 <= x && x < b ? 1 : 0) + (i != j && 0 <= y && y < b ? 1 : 0);
+      int x = j - (i * b) % Q->n;
+      int adj = 0 <= x && x < b ? 1 : 0;
       assert(QueryAdj(Q, i, j) == adj);
     }
   }

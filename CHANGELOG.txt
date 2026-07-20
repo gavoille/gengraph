@@ -963,6 +963,9 @@ HISTORIQUE
            tester facilement qu'ils ne plantent pas.
          - Changement de la syntaxe des variantes : utilisation de mots
            clés.
-         - Ajout d'étiquettes et de la b-orientation à ``''debruijn''``.
+         - Graphes ``''debruijn''`` et ``''kautz''`` passés dans la
+           catégorie des graphes orientés.
+         - Ajout d'étiquettes (``[[-label]] 1``) à ``''debruijn''``,
+           ``''kautz''`` et ``''rpartite''``.
          - Ajout des options [[``-xy bricks-[x|y]``]].
          - Nouvel algorithme : [[``-check lexbfs``]].

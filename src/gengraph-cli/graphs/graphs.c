@@ -523,23 +523,6 @@ query_config const graphConfs[] = {
     QP_INTS({ "d", QC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
   ),
   QUERY_CONFIG(
-    ("debruijn"),
-    debruijn,
-    QP_LOOP(true),
-    QP_INTS(
-      { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 4) },
-      { "b", QC_INT_BOUNDS(1, INT_MAX, 1, 4) },
-    ),
-  ),
-  QUERY_CONFIG(
-    ("kautz"),
-    kautz,
-    QP_INTS(
-      { "d", QC_INT_BOUNDS(1, INT_MAX, 1, 4) },
-      { "b", QC_INT_BOUNDS(2, INT_MAX, 2, 4) },
-    ),
-  ),
-  QUERY_CONFIG(
     ("linial"),
     linial,
     QP_INTS(
@@ -945,6 +928,24 @@ query_config const graphConfs[] = {
       ("k", QC_INT_BOUNDS(1, INT_MAX, 1, 15)),
       { "a_%d", QC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) },
       { "b_%d", .checker = CollatzChecker, .generator = CollatzGenerator },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("debruijn"),
+    debruijn,
+    QP_DIRECTED(),
+    QP_INTS(
+      { "d", QC_INT_BOUNDS(0, INT_MAX, 0, 4) },
+      { "b", QC_INT_BOUNDS(1, INT_MAX, 1, 4) },
+    ),
+  ),
+  QUERY_CONFIG(
+    ("kautz"),
+    kautz,
+    QP_DIRECTED(),
+    QP_INTS(
+      { "d", QC_INT_BOUNDS(1, INT_MAX, 1, 4) },
+      { "b", QC_INT_BOUNDS(2, INT_MAX, 2, 4) },
     ),
   ),
   QUERY_CONFIG(

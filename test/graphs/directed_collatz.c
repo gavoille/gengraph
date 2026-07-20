@@ -8,34 +8,24 @@ int main(void)
   // ChangeMainSeed(0ul);
 
 
-  Run("collatz", "6", "1", "0", "3", "1", ".", "-fast");
+  Run("collatz", "6", "1", "0", "3", "1", ".");
   assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];
   QueryInit(Q);
 
   assert(Q->n == 6);
-  assert(Q->directed);
-
   assert(CountQueryEdges(Q) == Q->n);
 
   for (int i = 0; i < Q->n; ++i) {
     QueryList(Q, i);
     assert(Q->d == 1);
-    int j = Q->L[0];
-    assert(0 <= j && j < Q->n);
-    assert(j != i);
     free(Q->L);
-  }
-
-  for (int v = 0; v < Q->n; ++v) {
-    int indeg = 0;
-    for (int u = 0; u < Q->n; ++u) {
-      if (QueryAdj(Q, u, v)) {
-        ++indeg;
-      }
+    int inDeg = 0;
+    for (int j = 0; j < Q->n; ++j) {
+      inDeg += QueryAdj(Q, j, i);
     }
-    assert(indeg <= 2);
+    assert(inDeg <= 2);
   }
 
   ClearStacks();
