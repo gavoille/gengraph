@@ -309,6 +309,18 @@ int sumgraph(query* Q)
   switch(Q->code){
   case QUERY_INIT: RET_n(Q->param.i[0]);
   case QUERY_ADJ: RET_a(Q->i+Q->j<Q->param.i[0]? 1:0);
+  case QUERY_LIST: {
+    int const n = Q->param.i[0] - Q->i;
+    ALLOC(Q->L, n);
+    Q->d = 0;
+    for (int j = 0; j < n; ++j) {
+      if (Q->loop || j != Q->i) {
+        Q->L[Q->d++] = j;
+      }
+    }
+    REALLOC(Q->L, Q->d);
+    return 0;
+  }
   }
 
   return 1;
@@ -693,6 +705,95 @@ int banana(query* Q)
   case QUERY_ADJ:
     if(Q->j==Q->n-1) RET_a(Q->i%k==1? 1:0);
     RET_a((Q->i/k==Q->j/k)&&(Q->i%k==0)? 1:0);
+
+  case QUERY_LIST: {
+    int const hub = Q->n - 1;
+    int const i = Q->i;
+    int const pos = i % k;
+    int const base = i - pos;
+
+    if (Q->directed) {
+      if (i == hub) {
+        Q->d = 0;
+        Q->L = NULL;
+        return 0;
+      }
+      if (pos == 0) {
+        int d = (k - 1) + (Q->loop ? 1 : 0);
+        Q->d = d;
+        if (d == 0) {
+          Q->L = NULL;
+          return 0;
+        }
+        ALLOC(Q->L, d);
+        int a = 0;
+        if (Q->loop) {
+          Q->L[a++] = i;
+        }
+        for (int t = 1; t < k; ++t) {
+          Q->L[a++] = base + t;
+        }
+        return 0;
+      }
+      if (pos == 1 && k > 1) {
+        Q->d = 1;
+        ALLOC(Q->L, 1);
+        Q->L[0] = hub;
+        return 0;
+      }
+      Q->d = 0;
+      Q->L = NULL;
+      return 0;
+    }
+
+    if (i == hub) {
+      int d = (k > 1) ? n : 0;
+      Q->d = d;
+      if (d == 0) {
+        Q->L = NULL;
+        return 0;
+      }
+      ALLOC(Q->L, d);
+      int a = 0;
+      if (k > 1) {
+        for (int b = 0; b < n; ++b) {
+          Q->L[a++] = b * k + 1;
+        }
+      }
+      return 0;
+    }
+
+    if (pos == 0) {
+      int d = (k - 1) + (Q->loop ? 1 : 0);
+      Q->d = d;
+      if (d == 0) {
+        Q->L = NULL;
+        return 0;
+      }
+      ALLOC(Q->L, d);
+      int a = 0;
+      if (Q->loop) {
+        Q->L[a++] = i;
+      }
+      for (int t = 1; t < k; ++t) {
+        Q->L[a++] = base + t;
+      }
+      return 0;
+    }
+
+    if (pos == 1) {
+      Q->d = 2;
+      ALLOC(Q->L, Q->d);
+      Q->L[0] = base;
+      Q->L[1] = hub;
+      return 0;
+    }
+
+    Q->d = 1;
+    ALLOC(Q->L, Q->d);
+    Q->L[0] = base;
+    return 0;
+  }
   }
   return 1;
 }
@@ -934,6 +1035,88 @@ int helm(query* Q)
     if(Q->j>n) RET_a(0);
     if(Q->i==0) RET_a(1); // roue à n rayons
     RET_a((Q->j-Q->i==1)||((Q->j==n)&&(Q->i==1))? 1:0);
+
+  case QUERY_LIST: {
+    int const i = Q->i;
+
+    if (Q->directed) {
+      if (i == 0) {
+        int d = n + (Q->loop ? 1 : 0);
+        Q->d = d;
+        if (d == 0) {
+          Q->L = NULL;
+          return 0;
+        }
+        ALLOC(Q->L, d);
+        int a = 0;
+        if (Q->loop) {
+          Q->L[a++] = 0;
+        }
+        for (int j = 1; j <= n; ++j) {
+          Q->L[a++] = j;
+        }
+        return 0;
+      }
+
+      if (i <= n) {
+        int d = 1; // branche vers le pendant
+        if (i < n) {
+          ++d; // arête vers i+1
+        }
+        if (i == 1) {
+          ++d; // fermeture du cycle
+        }
+        Q->d = d;
+        ALLOC(Q->L, d);
+        int a = 0;
+        if (i < n) {
+          Q->L[a++] = i + 1;
+        }
+        if (i == 1) {
+          Q->L[a++] = n;
+        }
+        Q->L[a++] = i + n;
+        return 0;
+      }
+
+      Q->d = 0;
+      Q->L = NULL;
+      return 0;
+    }
+
+    if (i == 0) {
+      int d = n + (Q->loop ? 1 : 0);
+      Q->d = d;
+      if (d == 0) {
+        Q->L = NULL;
+        return 0;
+      }
+      ALLOC(Q->L, d);
+      int a = 0;
+      if (Q->loop) {
+        Q->L[a++] = 0;
+      }
+      for (int j = 1; j <= n; ++j) {
+        Q->L[a++] = j;
+      }
+      return 0;
+    }
+
+    if (i <= n) {
+      Q->d = 4;
+      ALLOC(Q->L, Q->d);
+      Q->L[0] = 0;
+      Q->L[1] = (i == 1) ? n : i - 1;
+      Q->L[2] = (i == n) ? 1 : i + 1;
+      Q->L[3] = i + n;
+      return 0;
+    }
+
+    Q->d = 1;
+    ALLOC(Q->L, Q->d);
+    Q->L[0] = i - n;
+    return 0;
+  }
   }
 
   return 1;
@@ -979,6 +1162,29 @@ int turan(query* Q)
 
   case QUERY_ADJ:
     RET_a((Q->j-Q->i)%r!=0? 1:0);
+
+  case QUERY_LIST: {
+    int const cls = Q->i % r;
+    int d = 0;
+    for (int j = 0; j < n; ++j) {
+      if (j != Q->i && (j % r) != cls) {
+        ++d;
+      }
+    }
+    Q->d = d;
+    if (d == 0) {
+      Q->L = NULL;
+      return 0;
+    }
+    ALLOC(Q->L, d);
+    int a = 0;
+    for (int j = 0; j < n; ++j) {
+      if (j != Q->i && (j % r) != cls) {
+        Q->L[a++] = j;
+      }
+    }
+    return 0;
+  }
   }
 
   return 1;
