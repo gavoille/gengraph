@@ -124,10 +124,18 @@ together).
 
 ### Create the command
 
-Open the file `src/gengraph-cli/args_graphs.c` and use the
-`GRAPH_CONFIG` macro to create the command for your graph class, in the
-function `ParseGraphArgs`. Before the function is a long comment
-explaining what the arguments of `GRAPH_CONFIG` are.
+Open the file `src/gengraph-cli/graphs/graphs.c` and use the
+`QUERY_CONFIG` macro to create the configuration for creating a query
+for your graph class, in the array `graphConfs`. Look at existing
+examples to determine how to construct your configuration.
+
+### Test and document
+
+After manual testing, for the stability of your feature, you might want
+to put a test for your graph in the folder `test/graphs`.
+
+Do not forget to document your graph in `MANUAL.txt`, and tell you have
+just added it in `CHANGELOG.txt`.
 
 ## How to add a new operation?
 
@@ -162,22 +170,18 @@ make test -j9
 ```
 Look at segfaults, failed assertions and other errors in the output.
 
-To get a backtrace, you have to ignore errors to keep the executable,
-then use the debugger:
+To get a backtrace, you can use the debugger on a specific test file:
 ```
-make test -j9 -i
 lldb _build/test/...
 run
 bt
 ```
 
-You can also check for memory leaks if Valgrind is installed on your
-system:
+You can also check for memory errors and leaks if Valgrind is installed
+on your system:
 ```
-make clean-test
 make test -j9 VALGRIND=1
 ```
-This will leave detailed XML files in the root folder.
 
 ## How to test Bash completion?
 
