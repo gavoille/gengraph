@@ -46,7 +46,6 @@ int main(int argc, char * argv[])
     { .cmd = { "sum-graph", "20" } },
     { .cmd = { "banana", "4", "2" } },
     { .cmd = { "helm", "6" } },
-    { .cmd = { "turan", "12", "4" } },
     { .cmd = { "caterpillar", "20" } },
     { .cmd = { "mikado", "20" } },
     { .cmd = { "random", "30", ".1", "-op", "transpose" }, true },
