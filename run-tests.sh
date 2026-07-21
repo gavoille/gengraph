@@ -1,10 +1,10 @@
-#!/bin/bash
+#! /bin/sh
 
 SUBDIR=$1
 if [ "$SUBDIR" ]; then
-  TEST_FILES=$(find _build/test/$SUBDIR -type f -executable)
+  TEST_FILES=`find _build/test/$SUBDIR -type f -executable`
 else
-  TEST_FILES=$(find _build/test -type f -executable)
+  TEST_FILES=`find _build/test -type f -executable`
 fi
 
 export UBSAN_OPTIONS=halt_on_error=1,exitcode=40

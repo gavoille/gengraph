@@ -138,7 +138,7 @@ $(BUILD)/tools/%: tools/%.c | $(BUILD)/tools/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
 	$(LINK.c) $< $(LDLIBS) -o $@
 
-$(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | $(BUILD)/test/
+$(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | $(BUILD)/test/test-start
 	echo 'Compiling $<...'
 	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@ 
 
