@@ -152,7 +152,7 @@ asan:
   stage: test
   parallel: 
     matrix:
-      - SECTION: ["graphs", "ops", "query", "clih"]   
+      - SECTION: ["graphs", "ops", "other"]   
   needs:
     - job: build-test
       parallel:
