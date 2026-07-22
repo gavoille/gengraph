@@ -281,7 +281,7 @@ double distgone(query const* Q, int i, int p, int k, double w)
 }
 
 
-void name_vector(string S, int const* R, int n, cstring sep, cstring par, int d, cstring f)
+void name_vector(char * S, int const* R, int n, cstring sep, cstring par, int d, cstring f)
 /*
   Écrit dans S les n premiers entiers du tableau R avec le format f (pour printf,
   en général "%d"). Les éléments sont séparés par la chaîne "sep". "par" peut être
@@ -320,7 +320,7 @@ void name_vector(string S, int const* R, int n, cstring sep, cstring par, int d,
   }
 }
 
-void name_base(string S, int u, int b, int n, cstring sep, cstring par, int d)
+void name_base(char * S, int u, int b, int n, cstring sep, cstring par, int d)
 /*
   Comme name_vector(...,n,sep,par,d,"%d") sauf que S est l'écriture de
   l'entier u écrit en base b. Si n<=0, alors on calcule n comme étant

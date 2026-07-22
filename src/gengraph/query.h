@@ -48,7 +48,7 @@ struct query {
   struct {
     int * i; size_t iLen; // paramètres entiers du graphe et leur nombre
     double * d; size_t dLen; // paramètres flottants du graphe et leur nombre
-    string * s;  size_t sLen; // paramètres chaînes de caractères
+    char * * s;  size_t sLen; // paramètres chaînes de caractères
     query * * Q; size_t QLen; // paramètres requêtes et leur nombre
     intsel_t * sel; // paramètre sélecteur
   } param; // paramètres fournis lors de la création de la requête
@@ -139,7 +139,7 @@ void QueryInit(query * Q);
 void QueryReinit(query * Q, query_edge_data * data);
 bool QueryEdge(query * Q, query_edge_data * data);
 void QueryList(query * Q, int i);
-string QueryName(query * Q, int i);
+char * QueryName(query * Q, int i);
 
 graph * GenQueryGraph(query * Q);
 void MakeQueryStored(query * Q);

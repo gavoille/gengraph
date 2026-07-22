@@ -141,7 +141,7 @@ fixed_str FormatCaption(query * Q, cstring caption)
 {
     (void)Q;
     fixed_str buf;
-    string bufPtr = buf.s;
+    char * bufPtr = buf.s;
     for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
       // Remplace les occurrences de %SEED% par la graine
       if (has_prefix(capPtr, "%SEED%")) {

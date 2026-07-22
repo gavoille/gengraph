@@ -121,7 +121,6 @@
 #define FREE2(T, n) Free2((void * *)(T), n)
 
 
-typedef char * string; // chaînes de caractères terminées par '\0'
 typedef char const * cstring;
 
 // Chaine à longueur maximale fixe, utilisée notamment pour le retour de certaines fonctions

@@ -77,7 +77,7 @@ cstring TopChrono(int i)
 
   if (reset) last[i] = now; // met à jour le chrono interne i, pour le prochain appel
 
-  string s = str[i];
+  char * s = str[i];
   if (t < 1000) { // 1"
     sprintf(s, "0\"%03" PRId64, t);
 
