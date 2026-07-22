@@ -85,10 +85,12 @@ int op_linegraph(query * Q)
     } else {
       Q->d = optim->incident[subI].len + optim->incident[subJ].len - 2;
       ALLOC(Q->L, Q->d);
-      CopyIntsWithoutValue(Q->L,
-          optim->incident[subI].data, optim->incident[subI].len, Q->i);
-      CopyIntsWithoutValue(Q->L + optim->incident[subI].len - 1,
-          optim->incident[subJ].data, optim->incident[subJ].len, Q->i);
+      if (Q->d > 0) {
+        CopyIntsWithoutValue(Q->L,
+            optim->incident[subI].data, optim->incident[subI].len, Q->i);
+        CopyIntsWithoutValue(Q->L + optim->incident[subI].len - 1,
+            optim->incident[subJ].data, optim->incident[subJ].len, Q->i);
+      }
     }
     return 0;
   }

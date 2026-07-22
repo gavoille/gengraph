@@ -39,9 +39,11 @@ int prime(query* Q)
         L2[d2] = rt;
         ++d2;
       }
-      REALLOC(Q->L, Q->d + d2);
-      memcpy(Q->L + Q->d, L2, d2 * sizeof(*L2));
-      Q->d += d2;
+      if (d2 > 0) {
+        REALLOC(Q->L, Q->d + d2);
+        hm_memcpy(Q->L + Q->d, L2, d2);
+        Q->d += d2;
+      }
       free(L2);
     }
     return 0;

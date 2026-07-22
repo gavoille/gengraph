@@ -34,9 +34,13 @@ query * clone_query(query * Q)
   }
 
   ALLOC(Q2->param.i, Q2->param.iLen);
-  hm_memcpy(Q2->param.i, Q->param.i, Q2->param.iLen);
+  if (Q2->param.iLen > 0) {
+    hm_memcpy(Q2->param.i, Q->param.i, Q2->param.iLen);
+  }
   ALLOC(Q2->param.d, Q2->param.dLen);
-  hm_memcpy(Q2->param.d, Q->param.d, Q2->param.dLen);
+  if (Q2->param.dLen) {
+    hm_memcpy(Q2->param.d, Q->param.d, Q2->param.dLen);
+  }
   ALLOCZ(Q2->param.s, Q2->param.sLen, StrDup(Q->param.s[_i]));
   ALLOCZ(Q2->param.Q, Q2->param.QLen, clone_query(Q->param.Q[_i]));
   if (Q->param.sel != NULL) {
@@ -291,6 +295,7 @@ graph * GenQueryGraph(query * Q)
       CheckAlloc(&dAlloc[Q->i], G->d[Q->i], &G->L[Q->i]);
       AddArc(G, Q->i, Q->j);
     }
+    QueryReinit(Q, &qe_data);
 
     free(dAlloc);
     for (int i = 0; i < G->n; ++i) {

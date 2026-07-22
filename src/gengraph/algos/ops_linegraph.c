@@ -353,7 +353,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   }
 
   graph * rootG = NULL;
-  root_graph_data data = { lineG, checkIsLineGraph, .bfs_info = new_param_bfs() };
+  root_graph_data data = { .lineG = lineG, .checkIsLineGraph = checkIsLineGraph, .bfs_info = new_param_bfs() };
   ALLOC0(data.nbDecEnds, lineG->n);
   ALLOC(data.linesEnds, lineG->n);
   ALLOC(data.halfExamined, lineG->n);

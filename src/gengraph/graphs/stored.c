@@ -61,7 +61,9 @@ int stored_noname(query * Q)
   case QUERY_LIST:
     Q->d = Q->G->d[Q->i];
     ALLOC(Q->L, Q->d);
-    memcpy(Q->L, Q->G->L[Q->i], Q->d * sizeof(*Q->L));
+    if (Q->d > 0) {
+      hm_memcpy(Q->L, Q->G->L[Q->i], Q->d);
+    }
     return 0;
   }
 

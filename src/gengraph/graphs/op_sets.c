@@ -161,7 +161,9 @@ int op_union_s(query * Q)
           ++nm2;
         }
       }
-      QSORT(mergedSorted, nm2, fcmp_int);
+      if (nm2 > 0) {
+        QSORT(mergedSorted, nm2, fcmp_int);
+      }
       int k2 = 0;
       for (int k = 0; k < nm2; ++k) {
         if (k > 0 && mergedSorted[k] == mergedSorted[k - 1]) continue;
