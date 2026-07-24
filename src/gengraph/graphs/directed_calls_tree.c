@@ -13,10 +13,6 @@ int calls_tree(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (Q->variant < 0 || Q->variant > 1) {
-      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
-    }
-
     // on récupère l'arbre syntaxique, en passant par la décomposition lexicale
     Slice(FDLexUnit) lexUnits = FDLexify(funcDef);
     FDLexReader reader = { .funcDef = funcDef, .units = lexUnits, .graphClass = "calls-tree" };
@@ -24,10 +20,11 @@ int calls_tree(query * Q)
     free(lexUnits.data);
 
     // on prépare les arguments pour l'analyse sémantique
-    FDLexUnit firstFuncName = FindFuncNameLex(funcDef, funcCases, Q->param.s[1], Q->param.i[0]);
-    Slice(FDVarAssign) initArgs = slice_new(FDVarAssign, Q->param.i[0]);
+    int nbInitArgs = Q->param.i[1];
+    FDLexUnit firstFuncName = FindFuncNameLex(funcDef, funcCases, Q->param.s[1], nbInitArgs);
+    Slice(FDVarAssign) initArgs = slice_new(FDVarAssign, nbInitArgs);
     for (size_t argNum = 0; argNum < initArgs.len; ++argNum) {
-      initArgs.data[argNum] = (FDVarAssign){ .value = Q->param.i[1 + argNum] };
+      initArgs.data[argNum] = (FDVarAssign){ .value = Q->param.i[2 + argNum] };
     }
     FDFuncEval funcEval = { funcDef, funcCases, firstFuncName, initArgs, .graphClass = "calls-tree" };
 
@@ -50,8 +47,9 @@ int calls_tree(query * Q)
     struct optim * optim = Q->data;
     FDCall call = optim->calls[Q->i];
     char funcName[FDLexUnitSize(call.funcName)];
+    int const variant = Q->param.i[0];
     GetFDLexToken(funcDef, call.funcName, funcName);
-    int pos = sprintf(Q->name, Q->variant >= 1 ? "%s(" : "(", funcName);
+    int pos = sprintf(Q->name, variant >= 1 ? "%s(" : "(", funcName);
     bool first = true;
     for_slice (int, arg, call.args) {
       if (first) {
@@ -61,7 +59,7 @@ int calls_tree(query * Q)
       }
       pos += sprintf(Q->name + pos, "%d", arg);
     }
-    pos += sprintf(Q->name + pos, Q->variant >= 1 ? ")=%d" : ")", call.value);
+    pos += sprintf(Q->name + pos, variant >= 1 ? ")=%d" : ")", call.value);
     return 0;
   }
 

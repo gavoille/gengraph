@@ -27,19 +27,19 @@ static void AddLoopsToList(query * Q, int k, int i)
 
 int op_loop(query * Q)
 {
-  int k = Q->param.i[0];
+  int variant = Q->param.i[0], k = Q->param.i[1];
 
   switch (Q->code) {
   case QUERY_ADJ:
     opaux_unary_samev(Q);
-    RET_a(Q->i != Q->j ? Q->a : Q->variant == 0 ? k : max(0, Q->a + k));
+    RET_a(Q->i != Q->j ? Q->a : variant == 0 ? k : max(0, Q->a + k));
 
   case QUERY_LIST: {
     query * subQ = Q->param.Q[0];
     QueryList(subQ, Q->i);
     Q->L = subQ->L;
     Q->d = subQ->d;
-    if (Q->variant == 1 && k >= 0) {
+    if (variant == 1 && k >= 0) {
       AddLoopsToList(Q, k, Q->i);
       return 0;
     }
@@ -48,14 +48,14 @@ int op_loop(query * Q)
     for (int a = 0; a < Q->d; ++a) {
       if (Q->L[a] == Q->i) {
         --k;
-        if ((k < 0) == (Q->variant == 0)) {
+        if ((k < 0) == (variant == 0)) {
           continue;
         }
       }
       Q->L[newA] = Q->L[a];
       ++newA;
     }
-    if (Q->variant == 0 && k > 0) {
+    if (variant == 0 && k > 0) {
       AddLoopsToList(Q, k, Q->i);
     } else {
       Q->d = newA;

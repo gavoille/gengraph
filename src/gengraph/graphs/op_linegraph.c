@@ -121,13 +121,11 @@ int op_linegraph_root(query * Q)
   if (Q->code == QUERY_INIT) {
     if (Q->directed) {
       FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH);
-    } else if (Q->variant < 0 || 1 < Q->variant) {
-      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
     }
     opaux_stored_init(Q, true);
 
     query * subQ = Q->param.Q[0];
-    Q->G = RootOfLineGraph(subQ->G, Q->variant == 0);
+    Q->G = RootOfLineGraph(subQ->G, Q->param.i[0] == 0);
     if (Q->G == NULL) Q->G = new_graph(0);
 
     free_query(subQ);

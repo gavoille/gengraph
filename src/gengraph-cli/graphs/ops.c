@@ -253,8 +253,7 @@ query_config const opConfs[] = {
     ("identity"),
     op_loop,
     QP_QUERIES(1),
-    QP_CONST_VARIANT(1),
-    QP_CONST_INTS(0),
+    QP_CONST_INTS(1, 0),
   ),
   QUERY_CONFIG(
     ("names"),

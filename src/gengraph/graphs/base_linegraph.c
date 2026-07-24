@@ -8,6 +8,8 @@ int linegraph(query * Q)
   Chaque sommet i possède 2 couleurs prises dans [0,k[. Les sommets i
   et j sont adjacents si une couleur de l'un est une couleur de
   l'autre.
+
+  Q->param.i = { variant, n, k }
 */
 {
   DeclareSlice(int);
@@ -17,13 +19,12 @@ int linegraph(query * Q)
     Slice(int) * vertices; // vertices[i] : sommets portant la couleur i
   };
 
-  int k = Q->param.i[1];
+  int k = Q->param.i[2];
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (Q->variant < 0 || Q->variant > 1) FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
     if (k <= 0) RET_n(0);
-    SET_n(Q->param.i[0]);
+    SET_n(Q->param.i[1]);
     NALLOC(couple, colors, Q->n);
     NALLOC0(DynArr(int), vertices, k);
     for (int u = 0; u < Q->n; ++u) {
@@ -49,7 +50,7 @@ int linegraph(query * Q)
     if (Q->i == Q->j) {
       RET_a(colors[Q->i].i == colors[Q->i].j ? 1 : 0);
     }
-    if (Q->variant == 1) {
+    if (Q->param.i[0] == 1) {
       RET_a(colors[Q->i].j == colors[Q->j].i ? 1 : 0);
     }
     RET_a(
@@ -67,7 +68,7 @@ int linegraph(query * Q)
       optim->vertices[optim->colors[Q->i].i],
       optim->vertices[optim->colors[Q->i].j]
     };
-    if (Q->variant == 1) {
+    if (Q->param.i[0] == 1) {
       Q->d = neighbIJ[1].len;
       ALLOC(Q->L, Q->d);
       int const color = optim->colors[Q->i].j;

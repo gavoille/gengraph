@@ -565,22 +565,22 @@ static void QueryParamQueryGroup(query * Q, query_param param)
   Q->param.i[Q->param.iLen - 1] = nbTaken;
 }
 
-static void QueryParamConstVariant(query * Q, query_param param)
-/* Affecte une constante à la valeur de variante (QP_CONST_VARIANT). */
-{ Q->variant = param.cstVariant; }
-
 static void QueryParamVariantCL(query * Q, query_param param)
 /*
-  Lit le nom d'une variante sur la ligne de commande et stocke la valeur
-  correspondante dans Q->variant (QP_VARIANT).
+  Lit éventuellement le nom d'une variante sur la ligne de commande et
+  stocke la valeur par défaut ou correspondante dans Q->param.i
+  (QP_VARIANT).
 */
 {
+  ++Q->param.iLen;
+  REALLOC(Q->param.i, Q->param.iLen);
+  Q->param.i[Q->param.iLen - 1] = 0;
   if (ARGS.argi + 1 >= ARGS.argc) {
     return;
   }
   int index = index_in_str_array(NextArg("variant"), param.variant.names, param.variant.nb);
   if (index >= 0) {
-    Q->variant = index;
+    Q->param.i[Q->param.iLen - 1] = index;
   } else {
     --ARGS.argi;
   }
@@ -588,7 +588,11 @@ static void QueryParamVariantCL(query * Q, query_param param)
 
 static void QueryParamVariantAG(query * Q, query_param param)
 /* Choisit une variante au hasard (QP_VARIANT). */
-{ Q->variant = randomu(param.variant.nb); }
+{
+  ++Q->param.iLen;
+  REALLOC(Q->param.i, Q->param.iLen);
+  Q->param.i[Q->param.iLen - 1] = randomu(param.variant.nb);
+}
 
 static void QueryParamRelIntVariantCL(query * Q, query_param param)
 /*
@@ -596,25 +600,29 @@ static void QueryParamRelIntVariantCL(query * Q, query_param param)
   sinon (QP_RELINT_VARIANT).
 */
 {
-  ++Q->param.iLen;
+  Q->param.iLen += 2;
   REALLOC(Q->param.i, Q->param.iLen);
   int * val = &Q->param.i[Q->param.iLen - 1];
   ReadIntVal(Q, param.intVal, val);
-  Q->variant = ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || *val < 0 ? 1 : 0;
+  Q->param.i[Q->param.iLen - 2] = ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || *val < 0 ? 1 : 0;
 }
 
 static void QueryParamRelIntVariantAG(query * Q, query_param param)
 /*
   Stocke un entier et passe la variante à 1 à deux chances sur trois, à
-  0 sinon (QP_RELINT_VARIANT).
+  0 sinon en rendant alors l'entier positif (QP_RELINT_VARIANT).
 */
 {
-  ++Q->param.iLen;
+  Q->param.iLen += 2;
   REALLOC(Q->param.i, Q->param.iLen);
   int * val = &Q->param.i[Q->param.iLen - 1];
   int_val_info info = param.intVal;
   *val = info.generator(info.data, (qc_info){ -1, -1, Q });
-  Q->variant = randomu(3) >= 1 ? 1 : 0;
+  int variant = randomu(3) >= 1 ? 1 : 0;
+  if (variant == 0) {
+    *val = abs(*val);
+  }
+  Q->param.i[Q->param.iLen - 2] = variant;
 }
 
 static void QueryParamXY(query * Q, query_param param)
@@ -663,7 +671,6 @@ query * QueryParamsCommandLine(query_config conf)
     [QPARAM_QUERY_CONFIG] = QueryParamQueryConfigCL,
     [QPARAM_QUERIES] = QueryParamQueries,
     [QPARAM_QUERY_GROUP] = QueryParamQueryGroup,
-    [QPARAM_CONST_VARIANT] = QueryParamConstVariant,
     [QPARAM_VARIANT] = QueryParamVariantCL,
     [QPARAM_RELINT_VARIANT] = QueryParamRelIntVariantCL,
     [QPARAM_XY] = QueryParamXY,
@@ -705,7 +712,6 @@ query * QueryParamsAutoGen(query_config conf)
     [QPARAM_QUERY_CONFIG] = QueryParamQueryConfigAG,
     [QPARAM_QUERIES] = QueryParamQueries,
     [QPARAM_QUERY_GROUP] = QueryParamQueryGroup,
-    [QPARAM_CONST_VARIANT] = QueryParamConstVariant,
     [QPARAM_VARIANT] = QueryParamVariantAG,
     [QPARAM_RELINT_VARIANT] = QueryParamRelIntVariantAG,
     [QPARAM_XY] = QueryParamXY,

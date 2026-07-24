@@ -15,10 +15,6 @@ int op_apply_giso(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (Q->variant < 0 || 1 < Q->variant) {
-      FatalError(GGERR_INVALID_VARIANT_NUM, Q->variant, Q->gType, Q->gName);
-    }
-
     query * permQ = Q->param.Q[1];
     TransferPropertiesToSubQ(Q, subQ);
     QueryInit(subQ);
@@ -32,7 +28,8 @@ int op_apply_giso(query * Q)
     }
     QueryInit(permQ);
 
-    int n = Q->variant == 1 ? permQ->n : max(permQ->n, subQ->n);
+    int const variant = Q->param.i[0];
+    int n = variant == 1 ? permQ->n : max(permQ->n, subQ->n);
     NALLOC0(List(int), vAssoc, n);
     NALLOC0(List(int), vAssocInv, subQ->n);
     query_edge_data qe_data = {};
@@ -56,7 +53,7 @@ int op_apply_giso(query * Q)
     for (int i = 0; i < n; ++i) {
       if (vAssoc[i] != NULL) {
         vAssoc[newI] = vAssoc[i];
-      } else if (Q->variant == 0 && i < subQ->n && vAssocInv[i] == NULL) {
+      } else if (variant == 0 && i < subQ->n && vAssocInv[i] == NULL) {
         list_cons(i, &vAssoc[newI]);
         list_cons(i, &vAssocInv[i]);
       } else {

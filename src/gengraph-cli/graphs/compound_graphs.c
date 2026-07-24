@@ -114,11 +114,10 @@ static void OddModify(query * Q, void * data)
 static void RandomModify(query * Q, void * data)
 {
   (void)data;
-  if (Q->variant == 0) {
+  if (Q->param.i[0] == 0) {
     Q->param.d[0] = 1. - Q->param.d[0];
   } else {
     Q->param.d[0] = Q->param.d[0] - 1.;
-    Q->variant = 0;
   }
 }
 
@@ -184,8 +183,8 @@ static void TreePartModify(query * Q, void * data)
       "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1; p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
       "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1); p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
     };
-  Q->param.s[0] = StrDup(funcDefs[Q->variant]);
-  Q->variant = 0;
+  Q->param.s[0] = StrDup(funcDefs[Q->param.i[1]]);
+  --Q->param.iLen;
 }
 
 
@@ -979,10 +978,10 @@ query_config const compoundGraphConfs[] = {
     ("tree-part"),
     calls_tree,
     QP_DIRECTED(),
+    QP_VARIANT("normal", "ext"),
     QP_VARIANT("a", "b", "c"),
     QP_CONST_STRINGS(NULL, "p"),
     QP_QUERY_MODIFY(TreePartModify, NULL),
-    QP_VARIANT("normal", "ext"),
     QP_CONST_INTS(2),
     QP_INTS(
       { "n", QC_INT_BOUNDS(1, INT_MAX, 1, 7) },
@@ -998,7 +997,7 @@ query_config const compoundGraphConfs[] = {
     QP_CONST_INTS(2),
     QP_INTS(
       { "n", QC_INT_BOUNDS(0, INT_MAX, 0, 7) },
-      { "k", QC_INT_BOUNDS2(0, 1, 0) },
+      { "k", QC_INT_BOUNDS2(0, 2, 0) },
     ),
   ),
   QUERY_CONFIG(
