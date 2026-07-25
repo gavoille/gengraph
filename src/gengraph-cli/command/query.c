@@ -1,0 +1,86 @@
+#include "query.h"
+#include "../util.h"
+#include "../args/args.h"
+#include <gengraph/query.h>
+
+
+query * CommandData2Query(command_data * C)
+/*
+  Crée et renvoie la requête correspondant aux données de commande
+  fournies.
+*/
+{
+  query * Q = new_query();
+
+  Q->methods = C->queryMethods;
+  Q->directed = C->directed;
+  Q->loop = C->loop;
+  Q->isGroup = C->isGroup;
+  Q->xy = C->xy;
+
+  Q->param.i = C->param.i;
+  Q->param.iLen = C->param.iLen;
+  Q->param.d = C->param.d;
+  Q->param.dLen = C->param.dLen;
+  Q->param.s = C->param.s;
+  Q->param.sLen = C->param.sLen;
+  Q->param.Q = C->param.Q;
+  Q->param.QLen = C->param.QLen;
+  Q->param.sel = C->param.sel;
+
+  InitQuerySeeds(Q);
+
+  return Q;
+}
+
+
+static query * ParseQueryArgs(int nbConfs, command_config const confs[nbConfs])
+/*
+  Cherche si l'argument actuel de la ligne de commande correspond à
+  l'une des configurations de requête fournies. Si oui, retourne la
+  requête préparée avec les arguments suivants.
+*/
+{
+  for (int i = 0; i < nbConfs; ++i) {
+    for (int j = 0; j < confs[i].nbNames; ++j) {
+      if (ARG_EQ(confs[i].names[j])) {
+        command_data C = CommandParamsCommandLine(confs[i]);
+        return CommandData2Query(&C);
+      }
+    }
+  }
+  return NULL;
+}
+
+
+query * ParseGraphArgs(void)
+/*
+  Renvoie la requête de graphe correspondant aux arguments de la ligne
+  de commande.
+*/
+{
+  query * Q = ParseAlkaneArgs();
+  if (Q != NULL) {
+    return Q;
+  }
+
+  Q = ParseQueryArgs(baseGraphConfsLen, baseGraphConfs);
+  if (Q != NULL) {
+    return Q;
+  }
+
+  return ParseQueryArgs(compoundGraphConfsLen, compoundGraphConfs);
+}
+
+
+query * ParseOperationArgs(void)
+/*
+  Renvoie l'opération correspondant aux arguments de la ligne de
+  commande.
+*/
+{
+  NextArg("opération"); // va sur l'argument juste après -op
+  CheckHelp(1);
+
+  return ParseQueryArgs(opConfsLen, opConfs);
+}
