@@ -61,10 +61,6 @@ bool ParseOutputSettingsOptions(void);
 bool ParseOutputOptions(void);
 
 
-// check.c
-void ParseCheckArgs(void);
-
-
 // test.c
 int GetPropIndex(char const * propName, bool mustBeProp);
 void free_test(qtest_t test);

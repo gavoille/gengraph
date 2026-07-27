@@ -34,14 +34,14 @@ query * CommandData2Query(command_data * C)
 }
 
 
-static query * ParseQueryArgs(int nbConfs, command_config const confs[nbConfs])
+static query * ParseQueryArgs(size_t nbConfs, command_config const confs[nbConfs])
 /*
   Cherche si l'argument actuel de la ligne de commande correspond à
   l'une des configurations de requête fournies. Si oui, retourne la
   requête préparée avec les arguments suivants.
 */
 {
-  for (int i = 0; i < nbConfs; ++i) {
+  for (size_t i = 0; i < nbConfs; ++i) {
     for (int j = 0; j < confs[i].nbNames; ++j) {
       if (ARG_EQ(confs[i].names[j])) {
         command_data C = CommandParamsCommandLine(confs[i]);

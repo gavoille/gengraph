@@ -14,11 +14,14 @@
 typedef struct command_data command_data;
 
 struct command_data {
-  // pour les requêtes de graphes
+  // pour les requêtes de graphes ou d'opérations
   query_methods * queryMethods;
-  bool directed, loop;
   bool isGroup;
+  bool directed, loop;
   query_xy * xy;
+
+  // pour les algorithmes (-check)
+  int mode;
 
   // paramètres divers
   struct {
@@ -131,6 +134,7 @@ typedef enum {
   CPARAM_GEN_GROUP,
   CPARAM_DIRECTED,
   CPARAM_LOOP,
+  CPARAM_MODE,
   CPARAM_CONST_INTS,
   CPARAM_INTS,
   CPARAM_INT_MODIFY,
@@ -163,6 +167,8 @@ typedef struct command_param {
     query_methods * queryMethods;
     // CP_LOOP
     bool loop;
+    // CP_MODE
+    int mode;
     // CP_CONST_INTS
     struct {
       int nbCstIntVals;
@@ -250,6 +256,9 @@ typedef struct command_param {
 
 // Une nouvelle valeur pour C->loop
 #define CP_LOOP(val) (command_param){ CPARAM_LOOP, .loop = val }
+
+// Un mode, par exemple un choix d'algorithme avec -check
+#define CP_MODE(val) (command_param){ CPARAM_MODE, .mode = val }
 
 // Des entiers constants
 #define CP_CONST_INTS(...) \
@@ -417,9 +426,9 @@ typedef struct command_param {
 #define CC_INT_NOT_ZERO(minVal, maxVal, genMinVal, genMaxVal) \
   .checker = NotZeroChecker, .generator = NotZeroGenerator, .data = (int[]){ minVal, maxVal, genMinVal, genMaxVal }
 
-// Pour demander aux entiers d'être un numéro de sommet de sous-requête
-#define CC_VERTEX_NUM(queryIndex) \
-  .checker = VertexNumChecker, .generator = VertexNumGenerator, .data = (int[]){ queryIndex }
+// Pour demander aux entiers d'être un nombre de sommets ou numéro de sommet (avec shift=-1) de sous-requête
+#define CC_VERTEX_NUM(queryIndex, shift) \
+  .checker = VertexNumChecker, .generator = VertexNumGenerator, .data = (int[]){ queryIndex, shift }
 
 // Pour demander aux entiers d'être un numéro de sommet de sous-requête correspondant à leur position dans un n-uplet
 #define CC_VERTEX_NUM_GROUP() \
@@ -457,12 +466,6 @@ typedef struct command_param {
     .params = (command_param[]){ __VA_ARGS__ }, \
     .notReady = true, \
   }
-
-// Raccourcis pour une requête avec ses méthodes
-#define QUERY_CONFIG(names, methods, ...) \
-  COMMAND_CONFIG(names, CP_QUERY_METHODS(methods), __VA_ARGS__)
-#define QUERY_CONFIG_NOT_READY(names, methods, ...) \
-  COMMAND_CONFIG_NOT_READY(names, CP_QUERY_METHODS(methods), __VA_ARGS__)
 
 
 command_data CommandParamsCommandLine(command_config conf);

@@ -2,13 +2,17 @@
 #define GENGRAPH_CLI_COMMAND_QUERY_H
 
 
-#include "command_config.h"
+#include "command.h"
+
+
+// Raccourcis de COMMAND_CONFIG pour une requête avec ses méthodes
+#define QUERY_CONFIG(names, methods, ...) \
+  COMMAND_CONFIG(names, CP_QUERY_METHODS(methods), __VA_ARGS__)
+#define QUERY_CONFIG_NOT_READY(names, methods, ...) \
+  COMMAND_CONFIG_NOT_READY(names, CP_QUERY_METHODS(methods), __VA_ARGS__)
 
 
 query * CommandData2Query(command_data * C);
-
-query * ParseGraphArgs(void);
-query * ParseOperationArgs(void);
 
 
 // base_graphs.c

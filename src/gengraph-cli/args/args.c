@@ -1,6 +1,5 @@
 #include "args.h"
-#include "../command/query.h"
-#include "../check.h"
+#include "../command/args.h"
 #include <gengraph/query.h>
 
 
@@ -50,10 +49,6 @@ static void ParseOptionArgs(void)
       ParseXYArgs();
     } else if (ARG_EQ("-check")) {
       ParseCheckArgs();
-      if (CHECK.mode != CHECK_NONE) { // on a CHECK_NONE si on a utilisé -check pour calculer une propriété
-        Check(GetLastQuery());
-      }
-      --QSTACK.cur;
     } else if (ParseStackOptions() || ParseOutputOptions()) {
     } else {
       FatalError(GGERR_UNKNOWN_OPTION, ARGS.cur); // option non reconnue

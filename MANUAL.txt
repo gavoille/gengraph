@@ -1649,15 +1649,15 @@ OPTIONS
             - l'occupation mémoire du graphe, le temps de génération ou
               de chargement et le temps de parcours.
 
-....     ``-check weights [variant <v>]``
+....     ``-check weights [|g|f]``
 
             Affiche les valeurs/poids des arêtes, une arête par ligne,
             dans un but de débogage. Utiliser l'option [[``-weights``]]
             pour les configurer.
 
-            Ajouter ``variant 1`` conduit à utiliser le code de format
-            ``%lf`` plutôt que ``%lg`` pour afficher les valeurs avec
-            ``printf``.
+            La lettre optionnelle en argument détermine le code de
+            format à utiliser pour afficher les valeurs avec
+            ``printf`` : soit ``%lg`` (par défaut), soit ``%lf``.
 
 ....     ``-check bfs <s_1> … <s_n> .``
 
@@ -1741,13 +1741,13 @@ OPTIONS
             est inutile de spécifier plus d'une source avec un graphe
             connexe non orienté.
 
-....     ``-check deg [variant <v>]``
-....     ``-check edges [variant <v>]``
+....     ``-check deg [<v>]``
+....     ``-check edge[s] [<v>]``
 
             Affiche le nombre d'arêtes et la distribution des degrés (y
             compris entrants et sortants avec un graphe orienté) du
-            graphe. Avec ``variant 1``, la liste des degrés est
-            également affichée.
+            graphe. La valeur ``v`` est un niveau de verbosité : avec
+            ``v``=2, la liste des degrés est affichée.
 
 ....     ``-check degenerate``
 
@@ -1761,17 +1761,17 @@ OPTIONS
 
 ....     ``-check kcolor <k>``
 
-            Donne une k-coloration du graphe (et la couleur pour chaque
-            sommet), si c'est possible. Pour cela, une recherche
-            exhaustive de toutes les k-colorations est effectuée. Le
-            temps est raisonnable si k=3 et n<20.
+            Donne une ``k``-coloration du graphe (et la couleur pour
+            chaque sommet), si c'est possible. Pour cela, une recherche
+            exhaustive de toutes les ``k``-colorations est effectuée. Le
+            temps est raisonnable si ``k``=3 et n<20.
 
 ....     ``-check kcolorsat <k>``
 
-            Donne une formulation SAT de la k-coloration du graphe. Il
-            s'agit de la formulation multi-valuée classique, un sommet
-            pouvant avoir plusieurs couleurs sans que cela nuise à la
-            validité du résultat. Les contraintes sont décrites au
+            Donne une formulation SAT de la ``k``-coloration du graphe.
+            Il s'agit de la formulation multi-valuée classique, un
+            sommet pouvant avoir plusieurs couleurs sans que cela nuise
+            à la validité du résultat. Les contraintes sont décrites au
             format Dimacs CNF. On peut alors envoyer le résultat à un
             solveur SAT comme MiniSat ou Glucose.
 
@@ -1780,22 +1780,22 @@ OPTIONS
 ....     ``-check kindepsat <k>``
 
             Donne une formulation SAT d'un ensemble indépendant de
-            taille k du graphe. Les variables i=1 à n indiquent si le
-            sommet numéroté i-1 est dans la solution ou pas. Les
+            taille ``k`` du graphe. Les variables i=1 à n indiquent si
+            le sommet numéroté i-1 est dans la solution ou pas. Les
             contraintes sont décrites au format Dimacs CNF. On peut
             alors envoyer le résultat à un solveur SAT comme MiniSat ou
             Glucose.
 
-            Pour le problème clique de taille k, il suffit de chercher
-            un ensemble indépendant de taille k pour le complément du
-            graphe. Et pour le problème « vertex cover » de taille k,
-            c'est un ensemble indépendant de taille n-k sur le
-            complémentaire qu'il suffit de chercher.
+            Pour le problème clique de taille ``k``, il suffit de
+            chercher un ensemble indépendant de taille ``k`` pour le
+            complément du graphe. Et pour le problème « vertex cover »
+            de taille ``k``, c'est un ensemble indépendant de taille n-k
+            sur le complémentaire qu'il suffit de chercher.
 
 ....     ``-check ps1``
 ....     ``-check ps1b``
 ....     ``-check ps1c``
-....     ``-check ps1x <n> <u_1> <v_1> … <u_n> <v_n>``
+....     ``-check ps1x <u_1> <v_1> … <u_n> <v_n> .``
 
             Applique le test ps1 ou l'une de ses variantes (voir
             ``[[-test ps1]]`` pour plus de détails sur ce test).
@@ -1992,25 +1992,21 @@ OPTIONS
                Il existe plusieurs variantes, où chacun des bits de
                ``v`` mis à 1 est interprété comme suit (pour activer les
                bits désirés, il faut faire la somme des valeurs entre
-               crochets) :
-
-               - bit 0 [1] : le routage est réalisé sans les boules de
+               crochets).
+               - Bit 0 [1] : le routage est réalisé sans les boules de
                  voisinage, ce qui réduit la taille moyenne mais
                  augmente l'étirement maximum.
-
-               - bit 1 [2] : le routage dans le cluster est réalisé dans
+               - Bit 1 [2] : le routage dans le cluster est réalisé dans
                  l'étoile couvrant le cluster, sans les autres arêtes du
                  cluster. Cela réduit la taille des tables sans modifier
                  l'étirement maximum. Si de plus k=1, le routage est
                  alors réalisé via la racine de l'arbre BFS ce qui
                  réduit au minimum la taille moyenne des tables (2 en
                  moyenne).
-
-               - bit 2 [4] : les tables des sommets voisins du cluster
+               - Bit 2 [4] : les tables des sommets voisins du cluster
                  sont vides. L'étirement devient ≤ 7 au lieu de 5 au
                  maximum, mais la taille des tables est réduite.
-
-               - bit 3 [8] : les tables des sommets voisins du cluster
+               - Bit 3 [8] : les tables des sommets voisins du cluster
                  ne contiennent que des sommets qui ne sont pas dans le
                  cluster. L'étirement ≤ 5 est préservé, mais
                  généralement la taille maximum des tables est réduite,
@@ -5198,7 +5194,7 @@ GRAPHES
          u-w. L'option [[``-directed``]] permet d'obtenir une
          2-orientation.
 
-....  ``''random'' [|binom] n p`` ((= ``''ring'' n . ''-op not'' ''-op del-e'' 1-p``))
+....  ``''random'' [binom] n p`` ((= ``''ring'' n . ''-op not'' ''-op del-e'' 1-p``))
 ....  ``''random'' unif n p`` ((= ``''ring'' n . ''-op not'' ''-op del-e'' p-1``))
 
          Graphe aléatoire à n sommets suivant l'un des standards d'Erdős

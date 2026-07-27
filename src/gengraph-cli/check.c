@@ -23,6 +23,15 @@ static void InitWeightsForCheck(query * Q)
 }
 
 
+static graph * GetCheckSecondGraph(void)
+{
+  query * Q = CHECK.param.Q[1];
+  graph * G = GenQueryGraph(Q);
+  free_query(Q);
+  return G;
+}
+
+
 static void RS_Start(cstring name, cstring type, graph *G, query const *Q)
 /*
   Vérifications et affichages faits pour tous les schémas de routage, au
@@ -64,8 +73,9 @@ static void RS_Start(cstring name, cstring type, graph *G, query const *Q)
 }
 
 
-void Check(query* Q)
+void Check(void)
 {
+  query * Q = CHECK.param.Q[0]; // on prend la première requête
   QueryInit(Q);
   if (Q->G == NULL) {
     Q->G = GenQueryGraph(Q); // on génère le graphe en mémoire
@@ -238,16 +248,19 @@ void Check(query* Q)
     free(info.min.T);
   } break;
 
-  case CHECK_DEG:
+  case CHECK_DEG: {
+    int const verbose = CHECK.param.i[0],
+      distribR = verbose >= 1 ? -1 : 10;
+    printf("#vertices: %d\n", Q->G->n);
     printf("#edges: %ld\n", CountEdges(Q->G));
     if (Q->G->sym) {
-      PrintDistribution(Q->G->d, Q->G->n, -1, "- degree");
-      if (CHECK.variant == 1) {
+      PrintDistribution(Q->G->d, Q->G->n, distribR, "- degree");
+      if (verbose >= 2) {
         PrintArray("degree: ", Q->G->n, Q->G->d);
       }
     } else {
-      PrintDistribution(Q->G->d, Q->G->n, -1, "- out-degree");
-      if (CHECK.variant == 1) {
+      PrintDistribution(Q->G->d, Q->G->n, distribR, "- out-degree");
+      if (verbose >= 2) {
         PrintArray("out-degree: ", Q->G->n, Q->G->d);
       }
       NALLOC0(int, D, Q->G->n);
@@ -256,20 +269,20 @@ void Check(query* Q)
           ++D[Q->G->L[u][a]];
         }
       }
-      PrintDistribution(D, Q->G->n, -1, "- in-degree");
-      if (CHECK.variant == 1) {
+      PrintDistribution(D, Q->G->n, distribR, "- in-degree");
+      if (verbose >= 2) {
         PrintArray("in-degree: ", Q->G->n, D);
       }
       for (int u = 0; u < Q->G->n; ++u) {
         D[u] += Q->G->d[u];
       }
-      PrintDistribution(D, Q->G->n, -1, "- total degree");
-      if (CHECK.variant == 1) {
+      PrintDistribution(D, Q->G->n, distribR, "- total degree");
+      if (verbose >= 2) {
         PrintArray("total degree: ", Q->G->n, D);
       }
       free(D);
     }
-    break;
+  } break;
 
   case CHECK_DEGENERATE:{
     int k;
@@ -377,7 +390,7 @@ void Check(query* Q)
   }break;
 
   case CHECK_ISO:{
-    graph* H=CHECK.param.G;
+    graph* H=GetCheckSecondGraph();
     int *P=Isomorphism(Q->G,H);
     printf("#tests: %d\n",H->int1);
     if(P==NULL) printf("Non-isomorphic.\n");
@@ -385,10 +398,11 @@ void Check(query* Q)
       PrintMorphism("Isomorphism G->H:\n",P,Q->G->n);
       free(P);
     }
+    free_graph(H);
   }break;
 
   case CHECK_SUB:{
-    graph* H=CHECK.param.G;
+    graph* H=GetCheckSecondGraph();
     graph* S=Subgraph(Q->G,H);
     printf("#tests: %d\n",H->int1);
     if(S==NULL) printf("G is not a spanning subgraph of H.\n");
@@ -398,10 +412,11 @@ void Check(query* Q)
       PrintMorphism("Isomorphism S->G:\n",S->pint1,S->n);
       free_graph(S);
     }
+    free_graph(H);
   }break;
 
   case CHECK_ISUB:{
-    graph* H=CHECK.param.G;
+    graph* H=GetCheckSecondGraph();
     int *X=InducedSubgraph(H,Q->G);
     printf("#tests: %d\n",Q->G->int1);
     if(X==NULL) printf("H is not an induced subgraph of G.\n");
@@ -413,10 +428,11 @@ void Check(query* Q)
       PrintMorphism("\nIsomorphism H->S:\n",Q->G->pint1,H->n);
       free(X);
     }
+    free_graph(H);
   }break;
 
   case CHECK_MINOR:{
-    graph* H=CHECK.param.G;
+    graph* H=GetCheckSecondGraph();
     int *C=Minor(H,Q->G);
     printf("#tests: %d\n",H->int1);
     if(C==NULL) printf("H is not a minor of G.\n");
@@ -431,6 +447,7 @@ void Check(query* Q)
       }
       free(C);
     }
+    free_graph(H);
   }break;
 
   case CHECK_CLIQUE: {
@@ -487,7 +504,7 @@ void Check(query* Q)
         int v = Q->G->L[u][a];
         if (!Q->G->sym || u <= v) {
           printf("%d%s%d: ", u, Q->G->sym ? "-" : "->", v);
-          printf(CHECK.variant == 1 ? "%lf\n" : "%lg\n", Q->G->W[u][a]);
+          printf(CHECK.param.i[0] == 1 ? "%lf\n" : "%lg\n", Q->G->W[u][a]);
         }
       }
     }
@@ -508,7 +525,7 @@ void Check(query* Q)
       fixed_str kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
-    if(CHECK.variant!=0) printf("- variant: %d\n",CHECK.variant);
+    if(CHECK.rscen.variant!=0) printf("- variant: %d\n",CHECK.rscen.variant);
     Bar();
 
     // construit, teste, puis libère les tables
@@ -529,7 +546,7 @@ void Check(query* Q)
       fixed_str kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
-    if(CHECK.variant!=0) printf("- variant: %d\n",CHECK.variant);
+    if(CHECK.rscen.variant!=0) printf("- variant: %d\n",CHECK.rscen.variant);
     Bar();
 
     // construit, teste, puis libère les tables
@@ -542,7 +559,7 @@ void Check(query* Q)
     RS_Start("agmnt",RS_NI_FP,Q->G,Q);
 
     // paramètre
-    CHECK.variant |= 4; // bit-2 à 1 ssi AGMNT
+    CHECK.rscen.variant |= 4; // bit-2 à 1 ssi AGMNT
     int k=CHECK.param.i[0]; // k=paramètre
     if(k==-1) k=ceil(Minimize(func1,&Q->G->n,1,Q->G->n,0)); // ici k>=1
     if(k==-2) k=Q->G->n;
@@ -564,9 +581,9 @@ void Check(query* Q)
 
     // paramètre
     double t=CHECK.param.d[0]; // t=paramètre (exposant du RPLG)
-    if(((CHECK.variant<2)&&(0<t)&&(t<2)) || // valeurs impossibles
-        ((CHECK.variant==2)&&(t<1))) {
-      fixed_str valsStr; sprintf(valsStr.s, "%d %lg", CHECK.variant, t);
+    if(((CHECK.rscen.variant<2)&&(0<t)&&(t<2)) || // valeurs impossibles
+        ((CHECK.rscen.variant==2)&&(t<1))) {
+      fixed_str valsStr; sprintf(valsStr.s, "%d %lg", CHECK.rscen.variant, t);
       FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, "v t", valsStr.s); // valeurs impossibles
     }
     printf("- parameter: %g\n",t);
@@ -623,7 +640,6 @@ void Check(query* Q)
 
   free(CHECK.param.i);
   free(CHECK.param.d);
-  free_graph(CHECK.param.G);
 
   CHECK = (check_info){}; // réinitialise les paramètres pour une éventuelle prochaine sollicitation
 }

@@ -1,4 +1,4 @@
-#include "command_config.h"
+#include "command.h"
 #include "query.h"
 #include "../util.h"
 #include "../args/args.h"
@@ -56,16 +56,16 @@ int NotZeroGenerator(void * data, cc_info ccInfo)
 
 bool VertexNumChecker(int * val, void * data, cc_info ccInfo)
 {
-  int * queryIndex = data;
-  query * subQ = ccInfo.C->param.Q[*queryIndex];
-  return 0 <= *val && (!subQ->initialized || *val < subQ->n);
+  struct { int queryIndex, shift; } * info = data;
+  query * subQ = ccInfo.C->param.Q[info->queryIndex];
+  return 0 <= *val && (!subQ->initialized || *val <= subQ->n + info->shift);
 }
 
 int VertexNumGenerator(void * data, cc_info ccInfo)
 {
-  int * queryIndex = data;
-  query * subQ = ccInfo.C->param.Q[*queryIndex];
-  return randomu(subQ->initialized ? subQ->n : 16);
+  struct { int queryIndex, shift; } * info = data;
+  query * subQ = ccInfo.C->param.Q[info->queryIndex];
+  return randomu(subQ->initialized ? subQ->n + 1 + info->shift : 16);
 }
 
 bool VertexNumGroupChecker(int * val, void * data, cc_info ccInfo)
@@ -204,6 +204,10 @@ static void CommandParamGenGroup(command_data * C, command_param param)
 static void CommandParamQueryMethods(command_data * C, command_param param)
 /* Fournit des méthodes de requête (CP_QUERY_METHODS). */
 { C->queryMethods = param.queryMethods; }
+
+static void CommandParamMode(command_data * C, command_param param)
+/* Fournit un mode (CP_MODE). */
+{ C->mode = param.mode; }
 
 static void CommandParamDirected(command_data * C, command_param param)
 /* Rend le graphe orienté et avec boucles par défaut (CP_DIRECTED). */
@@ -659,6 +663,7 @@ command_data CommandParamsCommandLine(command_config conf)
   static void (* applyParam[])(command_data * C, command_param param) = {
     [CPARAM_GEN_GROUP] = CommandParamGenGroup,
     [CPARAM_QUERY_METHODS] = CommandParamQueryMethods,
+    [CPARAM_MODE] = CommandParamMode,
     [CPARAM_DIRECTED] = CommandParamDirected,
     [CPARAM_LOOP] = CommandParamLoop,
     [CPARAM_CONST_INTS] = CommandParamConstInts,
@@ -698,6 +703,7 @@ command_data CommandParamsAutoGen(command_config conf)
   static void (* applyParam[])(command_data * C, command_param param) = {
     [CPARAM_GEN_GROUP] = CommandParamGenGroup,
     [CPARAM_QUERY_METHODS] = CommandParamQueryMethods,
+    [CPARAM_MODE] = CommandParamMode,
     [CPARAM_DIRECTED] = CommandParamDirected,
     [CPARAM_LOOP] = CommandParamLoop,
     [CPARAM_CONST_INTS] = CommandParamConstInts,

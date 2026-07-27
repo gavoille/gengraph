@@ -52,8 +52,8 @@ command_config opConfs[] = {
     op_subst_e,
     CP_QUERIES(2),
     CP_INTS(
-      { "u", CC_VERTEX_NUM(1) },
-      { "v", CC_VERTEX_NUM(1) },
+      { "u", CC_VERTEX_NUM(1, -1) },
+      { "v", CC_VERTEX_NUM(1, -1) },
     ),
   ),
   QUERY_CONFIG(
@@ -117,6 +117,7 @@ command_config opConfs[] = {
       random_permutation,
       CP_CONST_INTS(-1), // hack pour demander à prendre le nombre de sommets
     ),
+    CP_CONST_INTS(0),
   ),
   QUERY_CONFIG(
     ("star"),
@@ -140,7 +141,7 @@ command_config opConfs[] = {
     ("subst-v"),
     op_subst_v,
     CP_QUERIES(2),
-    CP_INTS({ "v", CC_VERTEX_NUM(1) }),
+    CP_INTS({ "v", CC_VERTEX_NUM(1, -1) }),
   ),
   QUERY_CONFIG(
     ("cartesian-prod"),
@@ -165,7 +166,7 @@ command_config opConfs[] = {
     CP_QUERIES(1),
     CP_INT_LIST(
       ("n", CC_INT_BOUNDS_GEN(0, 3)),
-      { "u_%d", CC_VERTEX_NUM(0) },
+      { "u_%d", CC_VERTEX_NUM(0, -1) },
     ),
   ),
   QUERY_CONFIG(

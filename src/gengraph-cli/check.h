@@ -53,9 +53,8 @@ typedef struct {
   struct {
     int * i; // paramètres entiers
     double * d; // paramètres flottants
-    graph * G; // second graphe, utilisé par exemple par -check iso
+    query * * Q; // requêtes de graphes à traiter
   } param;
-  int variant; // valeur donnée avec le mot clef « variant »
   routing_scenario rscen; // scénario de routage pour -check routing
 
   int iwMode; // mode d'initialisation des valeurs des arêtes (option -weights)
@@ -65,7 +64,7 @@ typedef struct {
 extern check_info CHECK;
 
 
-void Check(query * Q);
+void Check(void);
 
 
 #endif
