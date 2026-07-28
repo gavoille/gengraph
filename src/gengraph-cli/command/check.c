@@ -11,6 +11,34 @@
   COMMAND_CONFIG(names, CP_MODE(mode), CP_QUERIES(2), __VA_ARGS__)
 
 
+static int RSModifyToSCUV(int nb)
+{
+  (void)nb;
+  return SC_UV;
+}
+
+static bool RSVariantChecker(int * val, void * data, cc_info ccInfo)
+{
+  (void)data;
+  int cMode = ccInfo.C->param.i[6];
+  return *val >= 0 &&
+    (cMode != CHECK_RS_CLUSTER || *val <= 15) &&
+    ((cMode != CHECK_RS_DCR && cMode != CHECK_RS_AGMNT) || *val <= 1) &&
+    (cMode != CHECK_RS_TZRPLG && *val <= 2) &&
+    ((cMode != CHECK_RS_HDLBR && cMode != CHECK_RS_BC) || *val != 0);
+}
+
+static int RSVariantGenerator(void * data, cc_info ccInfo)
+{
+  (void)data;
+  int cMode = ccInfo.C->param.i[6];
+  return
+    cMode == CHECK_RS_CLUSTER ? randomu(16) :
+    cMode == CHECK_RS_DCR || cMode == CHECK_RS_AGMNT ? RANDbit() :
+    cMode == CHECK_RS_TZRPLG ? randomu(3) : 0;
+}
+
+
 command_config checkConfs[] = {
   CHECK_CONFIG(("info"), CHECK_INFO),
   CHECK_CONFIG(
@@ -100,7 +128,79 @@ command_config checkConfs[] = {
   CHECK_CONFIG(("twdeg"), CHECK_TWDEG),
   CHECK_CONFIG(("tw"), CHECK_TW),
   CHECK_CONFIG(("clique"), CHECK_CLIQUE),
-  CHECK_CONFIG(("routing"), CHECK_RS),
+  CHECK_CONFIG(
+    ("routing"),
+    CHECK_RS,
+    CP_COND_KEYWORD(
+      "hash",
+      (CP_MANDATORY_VARIANT([H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MIX] = "mix", [H_MOD] = "mod")),
+      (CP_CONST_INTS(H_PRIME))
+    ),
+    CP_COND_KEYWORD(
+      "scenario",
+      (
+        CP_VARIANT("nomem", "mem"),
+        CP_MANDATORY_VARIANT(
+          [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
+          [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
+        ),
+        CP_COND_INT_VALUE(
+          2,
+          SC_ONE,
+          (CP_INTS({ "u", CC_VERTEX_NUM(0, -1) })),
+          (CP_CONST_INTS(0))
+        ),
+        CP_COND_INT_VALUE(
+          2,
+          SC_UNTIL,
+          (CP_FLOATS({ "s", CC_FLOAT_BOUNDS_GEN(-3., 3.) })),
+          (CP_CONST_FLOATS(0.))
+        ),
+        CP_COND_INT_VALUE(
+          2,
+          SC_PAIR,
+          (
+            CP_INTS({ "u|p", CC_INT_BOUNDS_GEN(-5, 3) }),
+            CP_COND_INT_SEL(
+              4,
+              ">=0",
+              (
+                CP_INTS({ "v", CC_VERTEX_NUM(0, -1) }),
+                CP_INT_MODIFY(2, RSModifyToSCUV),
+              ),
+              (CP_CONST_INTS(0))
+            )
+          ),
+          (CP_CONST_INTS(0, 0))
+        ),
+      ),
+      (
+        CP_CONST_INTS(1, SC_NONE, 0, 0, 0),
+        CP_CONST_FLOATS(0.),
+      )
+    ),
+    CP_MANDATORY_VARIANT_HELP(2,
+      [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
+      [CHECK_RS_TZRPLG] = "tzrplg", [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr",
+    ),
+    CP_COND_INT_VALUE(
+      6,
+      CHECK_RS_TZRPLG,
+      (
+        CP_CONST_INTS(0),
+        CP_FLOATS({ "t", CC_FLOAT_BOUNDS_GEN(1.6, 5.) }),
+      ),
+      (
+        CP_INTS({ "k", CC_INT_BOUNDS_GEN(1, 5) }),
+        CP_CONST_FLOATS(0.),
+      )
+    ),
+    CP_COND_KEYWORD(
+      "variant",
+      (CP_INTS({ "v", .checker = RSVariantChecker, .generator = RSVariantGenerator })),
+      (CP_CONST_INTS(0))
+    ),
+  ),
 };
 
 size_t checkConfsLen = array_len(checkConfs);
@@ -112,84 +212,24 @@ void CommandData2Check(command_data * C)
   CHECK.param.i = C->param.i;
   CHECK.param.d = C->param.d;
   CHECK.param.Q = C->param.Q;
-}
 
-
-static void ParseRoutingArgs(void)
-/*
-  Met en place les données d'une option -check routing à partir des
-  arguments de la ligne de commande. ARGS.argi doit être sur "routing"
-  quand cette fonction est appelée.
-
-  On pourrait envisager de gérer tout ça avec l'API command.
-*/
-{
-  CHECK.rscen.hash = H_PRIME;
-
-  NextArg("schéma");
-
-  if (ARG_EQ("hash")) {
-    CHECK.rscen.hash = index_of_str(NextArg("h"),
-        { [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MIX] = "mix", [H_MOD] = "mod" });
-    if (CHECK.rscen.hash < 0) {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing hash", ARGS.cur);
+  if (CHECK.mode == CHECK_RS) {
+    CHECK.mode = C->param.i[6];
+    CHECK.rscen.hash = C->param.i[0];
+    CHECK.rscen.dist = C->param.i[1] != 0;
+    CHECK.rscen.mode = C->param.i[2];
+    CHECK.rscen.u = C->param.i[3];
+    CHECK.rscen.stretch = C->param.d[0];
+    if (CHECK.rscen.mode == SC_PAIR || CHECK.rscen.mode == SC_UV) {
+      CHECK.rscen.u = abs(C->param.i[4]);
+      CHECK.rscen.v = C->param.i[5];
     }
-    NextArg("schéma");
-  }
-
-  CHECK.rscen.mode = SC_NONE; // par défaut aucun scénario
-  CHECK.rscen.dist = 1; // par défaut on stocke les distances
-  if (ARG_EQ("scenario")) {
-    NextArg("s");
-    if (ARG_EQ("nomem")) {
-      CHECK.rscen.dist = 0;
-      NextArg("s");
-    }
-    CHECK.rscen.mode = index_of_str(ARGS.cur, {
-        [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
-        [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
-      });
-    if (CHECK.rscen.mode < 0) {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing scenario", ARGS.cur);
-    }
-    switch (CHECK.rscen.mode) {
-    case SC_ONE:
-      NextArg("u", "%d", &CHECK.rscen.u);
-      break;
-    case SC_UNTIL:
-      NextArg("s", "%lf", &CHECK.rscen.stretch);
-      break;
-    case SC_PAIR: {
-      long p = atol(NextArg("u|p"));
-      CHECK.rscen.u = abs((int)p);
-      if (p >= 0) {
-        NextArg("v", "%d", &CHECK.rscen.v);
-        CHECK.rscen.mode = SC_UV;
-      } else if (-p > INT_MAX) {
-        FatalError(GGERR_INT_ABOVE_INT_MAX, ARGS.cur);
-      }
-    } break;
-    }
-    NextArg("schéma");
-  }
-
-  CheckHelp(2);
-  CHECK.mode = index_of_str(ARGS.cur, {
-      [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
-      [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr", [CHECK_RS_TZRPLG] = "tzrplg",
-    });
-  if (CHECK.mode < 0) {
-    FatalError(GGERR_UNKNOWN_SUBOPTION, "-check routing", ARGS.cur);
-  } else if (CHECK.mode == CHECK_RS_TZRPLG) {
-    ALLOC(CHECK.param.d, 1);
-    NextArg("t", "%lf", &CHECK.param.d[0]);
-  } else {
     ALLOC(CHECK.param.i, 1);
-    NextArg("k", "%d", &CHECK.param.i[0]);
-  }
-
-  if (HasThisNextArg("variant")) {
-    NextArg("v", "%d", &CHECK.rscen.variant);
+    CHECK.param.i[0] = C->param.i[7];
+    ALLOC(CHECK.param.d, 1);
+    CHECK.param.d[0] = C->param.d[1];
+    free(C->param.i);
+    free(C->param.d);
   }
 }
 
@@ -210,12 +250,9 @@ void ParseCheckArgs(void)
   }
 found:
 
-
   if (CHECK.mode != CHECK_NONE) {
     if (CHECK.mode == CHECK_INFO) {
       TopChrono(0);
-    } else if (CHECK.mode == CHECK_RS) {
-      ParseRoutingArgs();
     }
 
     Check(); // lancement de l'algorithme !

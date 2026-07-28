@@ -159,7 +159,7 @@ command_config baseGraphConfs[] = {
     ("grid"),
     grid,
     CP_INT_LIST(
-      ("k", CC_INT_BOUNDS_GEN(0, 3)),
+      ("k", CC_INT_BOUNDS(0, 64, 0, 3)),
       { "n_%d", CC_INT_BOUNDS_GEN(-11, 11) },
     ),
   ),

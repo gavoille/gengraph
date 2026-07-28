@@ -187,8 +187,17 @@ static void PutQueriesInCommand(command_data * C, int n, query * Qarray[n])
 
 
 /*
+  Déclaration anticipée des tableaux d'exécution d'une instruction de
+  construction de commande.
+*/
+typedef void (* apply_param_t)(command_data * C, command_param param);
+
+static apply_param_t applyParamCL[], applyParamAG[];
+
+
+/*
   Fonctions pour l'exécution d'une instruction de construction de
-  commande, instruction décrite par la structure command_param
+  commande, instruction décrite par la structure command_param.
 */
 
 static void CommandParamGenGroup(command_data * C, command_param param)
@@ -586,9 +595,14 @@ static void CommandParamVariantCL(command_data * C, command_param param)
   if (ARGS.argi + 1 >= ARGS.argc) {
     return;
   }
-  int index = index_in_str_array(NextArg("variant"), param.variant.names, param.variant.nb);
+  int index = index_in_str_array(NextArg("keyword"), param.variant.names, param.variant.nb);
   if (index >= 0) {
+    if (param.variant.checkHelpIndex > 0) {
+      CheckHelp(param.variant.checkHelpIndex);
+    }
     C->param.i[C->param.iLen - 1] = index;
+  } else if (param.variant.mandatory) {
+    FatalErrorSeeHelp(GGERR_INVALID_KEYWORD_SEE_HELP, ARGS.cur);
   } else {
     --ARGS.argi;
   }
@@ -597,9 +611,16 @@ static void CommandParamVariantCL(command_data * C, command_param param)
 static void CommandParamVariantAG(command_data * C, command_param param)
 /* Choisit une variante au hasard (CP_VARIANT). */
 {
+  int nbNonNull = 0, nonNull[param.variant.nb];
+  for (int i = 0; i < param.variant.nb; ++i) {
+    if (param.variant.names[i] != NULL) {
+      nonNull[nbNonNull] = i;
+      ++nbNonNull;
+    }
+  }
   ++C->param.iLen;
   REALLOC(C->param.i, C->param.iLen);
-  C->param.i[C->param.iLen - 1] = randomu(param.variant.nb);
+  C->param.i[C->param.iLen - 1] = nonNull[randomu(nbNonNull)];
 }
 
 static void CommandParamRelIntVariantCL(command_data * C, command_param param)
@@ -652,15 +673,63 @@ static void CommandParamXYMesh(command_data * C, command_param param)
   C->xy->round = param.xyMesh.round;
 }
 
-
-command_data CommandParamsCommandLine(command_config conf)
+static void CommandParamConditionalCL(command_data * C, command_param param)
 /*
-  Prépare la commande correspondant à la configuration fournie et aux
-  arguments de la ligne de commande. Le nom de la commande a déjà été
-  passé, on ne gère ici que les paramètres.
+  Traite l'une ou l'autre liste de paramètres de commande en fonction de
+  la présence d'un mot clef (CP_COND_KEYWORD).
 */
 {
-  static void (* applyParam[])(command_data * C, command_param param) = {
+  int nbCP = param.cond.nbElseCP;
+  command_param * cp = param.cond.elseCP;
+  bool condIsSat = false;
+  switch (param.cond.type) {
+  case CPARAM_COND_KEYWORD:
+    condIsSat = HasThisNextArg(param.cond.kwOrSel);
+    break;
+  case CPARAM_COND_INT_VALUE:
+    condIsSat = C->param.i[param.cond.index] == param.cond.value;
+    break;
+  case CPARAM_COND_INT_SEL: {
+    intsel_t * sel = new_intsel(param.cond.kwOrSel);
+    condIsSat = IntSelMatch(sel, C->param.i[param.cond.index]);
+    free_intsel(sel);
+  } break;
+  }
+  if (condIsSat) {
+    nbCP = param.cond.nbIfCP;
+    cp = param.cond.ifCP;
+  }
+  for (int i = 0; i < nbCP; ++i) {
+    command_param param = cp[i];
+    applyParamCL[param.type](C, param);
+  }
+}
+
+static void CommandParamConditionalAG(command_data * C, command_param param)
+/*
+  Traite l'une ou l'autre liste de paramètres de commande en fonction de
+  la présence d'un mot clef (CP_COND_KEYWORD).
+*/
+{
+  int nbCP = param.cond.nbElseCP;
+  command_param * cp = param.cond.elseCP;
+  if (HasThisNextArg(param.cond.kwOrSel)) {
+    nbCP = param.cond.nbIfCP;
+    cp = param.cond.ifCP;
+  }
+  for (int i = 0; i < nbCP; ++i) {
+    command_param param = cp[i];
+    applyParamAG[param.type](C, param);
+  }
+}
+
+
+/*
+  Fonctions de création de données de commande à partir d'une
+  configuration de commande.
+*/
+
+static apply_param_t applyParamCL[] = {
     [CPARAM_GEN_GROUP] = CommandParamGenGroup,
     [CPARAM_QUERY_METHODS] = CommandParamQueryMethods,
     [CPARAM_MODE] = CommandParamMode,
@@ -685,22 +754,9 @@ command_data CommandParamsCommandLine(command_config conf)
     [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantCL,
     [CPARAM_XY] = CommandParamXY,
     [CPARAM_XY_MESH] = CommandParamXYMesh,
-  };
-  command_data C = {};
-  for (int i = 0; i < conf.nbParams; ++i) {
-    command_param param = conf.params[i];
-    applyParam[param.type](&C, param);
-  }
-  return C;
-}
-
-command_data CommandParamsAutoGen(command_config conf)
-/*
-  Prépare la commande correspondant à la configuration fournie et à un
-  paramétrage aléatoire (génération automatique, utile pour tester).
-*/
-{
-  static void (* applyParam[])(command_data * C, command_param param) = {
+    [CPARAM_CONDITIONAL] = CommandParamConditionalCL,
+  },
+  applyParamAG[] = {
     [CPARAM_GEN_GROUP] = CommandParamGenGroup,
     [CPARAM_QUERY_METHODS] = CommandParamQueryMethods,
     [CPARAM_MODE] = CommandParamMode,
@@ -725,11 +781,34 @@ command_data CommandParamsAutoGen(command_config conf)
     [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
     [CPARAM_XY] = CommandParamXY,
     [CPARAM_XY_MESH] = CommandParamXYMesh,
+    [CPARAM_CONDITIONAL] = CommandParamConditionalAG,
   };
+
+command_data CommandParamsCommandLine(command_config conf)
+/*
+  Prépare la commande correspondant à la configuration fournie et aux
+  arguments de la ligne de commande. Le nom de la commande a déjà été
+  passé, on ne gère ici que les paramètres.
+*/
+{
   command_data C = {};
   for (int i = 0; i < conf.nbParams; ++i) {
     command_param param = conf.params[i];
-    applyParam[param.type](&C, param);
+    applyParamCL[param.type](&C, param);
+  }
+  return C;
+}
+
+command_data CommandParamsAutoGen(command_config conf)
+/*
+  Prépare la commande correspondant à la configuration fournie et à un
+  paramétrage aléatoire (génération automatique, utile pour tester).
+*/
+{
+  command_data C = {};
+  for (int i = 0; i < conf.nbParams; ++i) {
+    command_param param = conf.params[i];
+    applyParamAG[param.type](&C, param);
   }
   return C;
 }

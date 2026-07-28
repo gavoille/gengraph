@@ -33,6 +33,8 @@ void Error(int errorCode, ...)
       "paramètres ``%s``, valeurs ``%s`` invalides. Voici l'aide sur la commande.",
     [GGERR_INVALID_LIST_SEE_HELP] =
       "liste invalide, terminée à l'argument n° %d. Voici l'aide sur la commande.",
+    [GGERR_INVALID_KEYWORD_SEE_HELP] =
+      "mot clef ``%s`` invalide. Voici l'aide sur la commande.",
     [GGERR_INVALID_PARAMETER] =
       "paramètre incorrect.",
     [GGERR_INVALID_INTSEL_COMP] =
@@ -53,8 +55,6 @@ void Error(int errorCode, ...)
       "seulement %d blocs peuvent être ouverts à la fois.",
     [GGERR_TOO_MANY_PARAMETERS] =
       "nombre de paramètres trop grand pour ``%s%s``.",
-    [GGERR_INT_ABOVE_INT_MAX] =
-      "l'entier ne doit pas dépasser ``INT_MAX`` (%s fourni).",
     [GGERR_INT_IS_ZERO] =
       "le paramètre ``%s`` de ``%s%s`` doit être non nul.",
     [GGERR_INT_NEGATIVE_OR_ZERO] =

@@ -31,7 +31,8 @@ enum {
 
 // scénario de routage
 typedef struct {
-  int mode,u,v,dist;
+  int mode,u,v;
+  bool dist;
   double stretch;
   int variant,hash;
 } routing_scenario;

@@ -154,88 +154,126 @@ typedef enum {
   CPARAM_RELINT_VARIANT,
   CPARAM_XY,
   CPARAM_XY_MESH,
+  CPARAM_CONDITIONAL,
 } command_param_type;
+
+typedef enum {
+  CPARAM_COND_KEYWORD,
+  CPARAM_COND_INT_VALUE,
+  CPARAM_COND_INT_SEL,
+} command_param_cond_type;
 
 /*
   Données sur un paramètre de commande, dans une configuration de
   commande.
 */
-typedef struct command_param {
+struct command_param {
   command_param_type type;
+
   union {
     // CP_QUERY_METHODS
     query_methods * queryMethods;
+
     // CP_LOOP
     bool loop;
+
     // CP_MODE
     int mode;
+
     // CP_CONST_INTS
     struct {
       int nbCstIntVals;
       int const * cstIntVals;
     };
+
     // CP_INTS
     struct {
       int nbIntVals;
       int_val_info * intVals;
     };
+
     // CP_INT_MODIFY
     struct {
       int index;
       int (* modify)(int val);
     } intModify;
+
     // CP_INT_LIST
     int_list_info intList;
+
     // CP_HYPERCUBE, CP_RELINT_VARIANT
     int_val_info intVal;
+
     // CP_CONST_FLOATS
     struct {
       int nbCstFloatVals;
       double const * cstFloatVals;
     };
+
     // CP_FLOATS
     struct {
       int nbFloatVals;
       float_val_info * floatVals;
     };
+
     // CP_CONST_STRINGS
     struct {
       int nbCstStrVals;
       char const * * cstStrVals;
     };
+
     // CP_STRINGS
     struct {
       int nbStrVals;
       str_val_info * strVals;
     };
+
     // CP_STRING_LIST
     str_list_info strList;
+
     // CP_INTSEL
     char const * valName;
+
     // CP_COMMAND_MODIFY
     struct {
       void (* modify)(command_data * C, void * data);
       void * data;
     } commandModify;
+
     // CP_QUERY_CONFIG
     command_config commandConfig;
+
     // CP_QUERIES
     int nbQueries;
-    // CP_VARIANT
+
+    // CP_VARIANT, CP_MANDATORY_VARIANT, CP_MANDATORY_VARIANT_HELP
     struct {
       int nb;
       char const * * names;
+      bool mandatory;
+      int checkHelpIndex;
     } variant;
+
     // CP_XY
     int xyType;
+
     // CP_XY_MESH
     struct {
       int type;
       int paramIndex; // C->param.i[paramIndex] sera affecté à C->xy->width
       int round;
     } xyMesh;
+
+    // CP_COND_KEYWORD, CP_COND_INT_VALUE, CP_COND_INT_SEL
+    struct {
+      int nbIfCP, nbElseCP;
+      command_param * ifCP, * elseCP;
+      command_param_cond_type type;
+      char const * kwOrSel;
+      int index, value;
+    } cond;
   };
-} command_param;
+};
 
 
 /*
@@ -381,13 +419,36 @@ typedef struct command_param {
 // Un groupe de requêtes, ou jusqu'à deux requêtes précédentes en l'absence de groupe
 #define CP_QUERY_GROUP() (command_param){ CPARAM_QUERY_GROUP, .nbQueries = 2 }
 
-// Un nom de variante, dont l'indice sera stocké parmi les entiers
+// Un nom de variante facultatif, dont l'indice sera stocké parmi les entiers
 #define CP_VARIANT(...) \
   (command_param){ \
     CPARAM_VARIANT, \
     .variant = { \
       .nb = lit_array_len(char const *, { __VA_ARGS__ }), \
       .names = (char const *[]){ __VA_ARGS__ }, \
+    }, \
+  }
+
+// Un nom de variante obligatoire, dont l'indice sera stocké parmi les entiers
+#define CP_MANDATORY_VARIANT(...) \
+  (command_param){ \
+    CPARAM_VARIANT, \
+    .variant = { \
+      .nb = lit_array_len(char const *, { __VA_ARGS__ }), \
+      .names = (char const *[]){ __VA_ARGS__ }, \
+      .mandatory = true, \
+    }, \
+  }
+
+// Un nom de variante obligatoire, indice stocké parmi les entiers et demande d'aide possible
+#define CP_MANDATORY_VARIANT_HELP(helpIndex, ...) \
+  (command_param){ \
+    CPARAM_VARIANT, \
+    .variant = { \
+      .nb = lit_array_len(char const *, { __VA_ARGS__ }), \
+      .names = (char const *[]){ __VA_ARGS__ }, \
+      .mandatory = true, \
+      .checkHelpIndex = helpIndex, \
     }, \
   }
 
@@ -404,9 +465,53 @@ typedef struct command_param {
 #define CP_XY_MESH(type, paramIndex, round) \
   (command_param){ CPARAM_XY_MESH, .xyMesh = { type, paramIndex, round } }
 
+// Des paramètres différents en fonction de la présence d'un mot clef
+#define CP_COND_KEYWORD(kw, ifCP_, elseCP_) \
+  (command_param){ \
+    CPARAM_CONDITIONAL, \
+    .cond = { \
+      .nbIfCP = lit_array_len(command_param, { va_args(ifCP_) }), \
+      .nbElseCP = lit_array_len(command_param, { va_args(elseCP_) }), \
+      .ifCP = (command_param[]){ va_args(ifCP_) }, \
+      .elseCP = (command_param[]){ va_args(elseCP_) }, \
+      .type = CPARAM_COND_KEYWORD, \
+      .kwOrSel = kw, \
+    }, \
+  }
+
+// Des paramètres différents selon qu'un entier de C->param.i est égal à une valeur ou non
+#define CP_COND_INT_VALUE(index_, value_, ifCP_, elseCP_) \
+  (command_param){ \
+    CPARAM_CONDITIONAL, \
+    .cond = { \
+      .nbIfCP = lit_array_len(command_param, { va_args(ifCP_) }), \
+      .nbElseCP = lit_array_len(command_param, { va_args(elseCP_) }), \
+      .ifCP = (command_param[]){ va_args(ifCP_) }, \
+      .elseCP = (command_param[]){ va_args(elseCP_) }, \
+      .type = CPARAM_COND_INT_VALUE, \
+      .index = index_, \
+      .value = value_, \
+    }, \
+  }
+
+// Des paramètres différents selon que la valeur d'un entier de C->param.i est dans un sélecteur
+#define CP_COND_INT_SEL(index_, sel, ifCP_, elseCP_) \
+  (command_param){ \
+    CPARAM_CONDITIONAL, \
+    .cond = { \
+      .nbIfCP = lit_array_len(command_param, { va_args(ifCP_) }), \
+      .nbElseCP = lit_array_len(command_param, { va_args(elseCP_) }), \
+      .ifCP = (command_param[]){ va_args(ifCP_) }, \
+      .elseCP = (command_param[]){ va_args(elseCP_) }, \
+      .type = CPARAM_COND_INT_SEL, \
+      .kwOrSel = sel, \
+      .index = index_, \
+    }, \
+  }
+
 
 /*
-  Macros pour configurer les données de la commande : voir les exemples
+  Macros pour configurer les paramètres de commande : voir les exemples
   d'utilisation. « CC » pour « command checker ».
 */
 

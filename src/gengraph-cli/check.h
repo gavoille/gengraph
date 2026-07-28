@@ -50,11 +50,13 @@ enum {
 
 typedef struct {
   int mode; // une des valeurs ci-dessus
+
   struct {
     int * i; // paramètres entiers
     double * d; // paramètres flottants
     query * * Q; // requêtes de graphes à traiter
   } param;
+
   routing_scenario rscen; // scénario de routage pour -check routing
 
   int iwMode; // mode d'initialisation des valeurs des arêtes (option -weights)
