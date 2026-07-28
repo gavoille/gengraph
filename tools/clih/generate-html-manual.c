@@ -1,4 +1,4 @@
-#include <clih/clih.h>
+#include <clih.h>
 
 #include <stdlib.h>
 

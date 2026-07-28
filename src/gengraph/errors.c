@@ -1,9 +1,10 @@
 #include "common.h"
-#include <clih/clih.h>
 
 #include <stdarg.h>
 
 #include <unistd.h>
+
+#include <clih.h>
 
 
 void Error(int errorCode, ...)

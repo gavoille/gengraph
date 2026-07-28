@@ -45,7 +45,7 @@ bool Clih_printSection(FILE * manual, char const * instr);
 bool Clih_printSectionsAPropos(FILE * manual, char const * text);
 bool Clih_printHeadings(FILE * manual, int accepted);
 
-void Clih_printHtmlManual(FILE * template, FILE * manual, FILE * history);
+void Clih_printHtmlManual(FILE * templat, FILE * manual, FILE * history);
 
 void Clih_printCompletion(FILE * manual, char const * cmd);
 

@@ -4,7 +4,8 @@
 #include <gengraph/graph.h>
 #include <gengraph/xy.h>
 #include <gengraph-formats/format.h>
-#include <clih/clih.h>
+
+#include <clih.h>
 
 
 query * GetLastQuery(void)

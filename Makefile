@@ -5,17 +5,16 @@ BUILD := _build
 BINDIR := $(BUILD)
 SRC := $(shell find src -name '*.c' | sort)
 SRCSUBDIRS := $(shell cd src/ && find * -type d)
-CLIH_SRC := $(wildcard src/clih/*.c)
 MANUAL := MANUAL.txt CHANGELOG.txt
 DEPFILES := $(SRC:src/%.c=$(BUILD)/obj/deps/%.dep)
 
 DEPPROG := $(BUILD)/tools/dependencies
-LIB := $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
+LIB := $(BUILD)/lib/libclih.a $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
 CWARNINGS := -Wall -Wextra -Werror -Wwrite-strings -Wcast-qual \
 	-Wno-format-truncation -Wno-format-overflow -Wno-maybe-uninitialized -Wno-unused-local-typedefs -Wno-missing-field-initializers
-CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/pcg-random/include -I lib/handymacros
+CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/clih/include -I lib/pcg-random/include -I lib/handymacros
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
-LDLIBS := -L $(BUILD)/lib -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
+LDLIBS := -L $(BUILD)/lib -lclih -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
 MAKEFLAGS += --no-print-directory
 
 ifeq (,$(filter debug test build-test html-coverage,$(MAKECMDGOALS)))
@@ -33,7 +32,6 @@ else
 	endif
 endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
-CLIH_OBJ := $(CLIH_SRC:src/%.c=$(OBJDIR)/%.o)
 
 TESTSRC := $(wildcard test/*/*.c)
 TESTSUBDIRS := $(shell cd test/ && find * -type d)
@@ -76,6 +74,8 @@ doc-pdf: $(BUILD)/gengraph.pdf
 clean:
 	echo 'Removing directory $(BUILD)/...'
 	$(RM) -r $(BUILD)
+	echo 'Cleaning Clih...'
+	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) clean; cd ../..
 	echo 'Cleaning PCG Random...'
 	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) clean; cd ../../..
 	echo 'Removing testing and profiling logs...'
@@ -104,6 +104,10 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
 	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
 
+$(BUILD)/lib/libclih.a: | $(BUILD)/lib/
+	echo "Compiling Clih..."
+	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) AR=$(AR) RANLIB=$(RANLIB); cd ../..
+	cp lib/clih/_bin/libclih.a $(BUILD)/lib/
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."
 	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) AR=$(AR) RANLIB=$(RANLIB); cd ../../..
@@ -131,9 +135,9 @@ $(BUILD)/gengraph.pdf: $(BUILD)/gengraph_base.pdf
 $(DEPPROG): CFLAGS := -std=gnu11 -O2 -Wall
 $(DEPPROG): LDLIBS :=
 $(BUILD)/tools/gengraph_c-%: $(DEPPROG) $(LIB)
-$(BUILD)/tools/clih/%: tools/clih/%.c $(CLIH_OBJ) $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
-	echo 'Compiling $@... Command is: $(LINK.c) $< $(CLIH_OBJ) $(LDLIBS) -o $@'
-	$(LINK.c) $< $(CLIH_OBJ) $(LDLIBS) -o $@
+$(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
+	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
+	$(LINK.c) $< $(LDLIBS) -o $@
 $(BUILD)/tools/%: tools/%.c | $(BUILD)/tools/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
 	$(LINK.c) $< $(LDLIBS) -o $@
