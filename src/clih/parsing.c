@@ -17,7 +17,7 @@ InitReplacementData(rmDelimsData, (
     { .src = CLIH_STRIKE, .dest = "" },
     { .src = CLIH_WARNING, .dest = "" },
     { .src = CLIH_ERROR, .dest = "" },
-    { .src = CLIH_LINK_OPEN, .dest = "", .closingSrc = CLIH_LINK_CLOSE },
+    { .src = CLIH_LINK_OPEN, .dest = "", .closingSrc = CLIH_LINK_CLOSE, .noInnerRepl = true },
     { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
     { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
     { .src = CLIH_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
@@ -107,16 +107,25 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
         src -= escapeLen;
       }
     } else {
-      int strNum = 0;
-      while (strNum < data->nbUnits && !replUnitMatches(src, &data->units[strNum])) {
-        ++strNum;
+      ReplUnit * unit = NULL;
+      if (state->curFocusedUnit != NULL) {
+        if (replUnitMatches(src, state->curFocusedUnit)) {
+          unit = state->curFocusedUnit;
+        }
+      } else {
+        int strNum = 0;
+        while (strNum < data->nbUnits && !replUnitMatches(src, &data->units[strNum])) {
+          ++strNum;
+        }
+        if (strNum < data->nbUnits) {
+          unit = &data->units[strNum];
+        }
       }
-      if (strNum < data->nbUnits) {
+      if (unit != NULL) {
         *dest = '\0';
         if (data->plainTextProcessor != NULL) {
           dest = state->dest + sprintf(state->dest, "%s", data->plainTextProcessor(state->dest).s);
         }
-        ReplUnit * unit = &data->units[strNum];
         int srcLen = strlen(unit->isOpen && unit->closingSrc != NULL ? unit->closingSrc : unit->src);
         src += srcLen;
         char const * replacement = unit->isOpen && unit->closingDest != NULL ? unit->closingDest : unit->dest;
@@ -144,9 +153,13 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
         }
         if (unit->closingDest != NULL || unit->closingSrc != NULL) {
           unit->isOpen = !unit->isOpen;
+          if (unit->noInnerRepl) {
+            state->curFocusedUnit = unit->isOpen ? unit : NULL;
+          }
         }
         dest += sprintf(dest, "%s", replacement);
-        *state = (ReplacementState){ .src = src, .dest = dest };
+        state->src = src;
+        state->dest = dest;
         return unit;
       }
     }

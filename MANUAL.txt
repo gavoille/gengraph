@@ -4,10 +4,10 @@ GenGraph v6.5 (juillet 2026) [dev] – © Cyril Gavoille, licence CeCILL-C
 
 USAGE
 
-      !!! +'+**gengraph [-html] [-help|?|-list|-version]**+'+
-          +'+**gengraph -help|? <mot>**+'+
-          +'+**gengraph <graphe>|-<option> [<paramètre>]... ?**+'+
-          +'+**gengraph <graphe>|-<option> [<paramètre>]... … <graphe>|-<option> [<paramètre]...**+'+
+      !!! ++**gengraph [-html] [-help|?|-list|-version]**++
+          ++**gengraph -help|? <mot>**++
+          ++**gengraph <graphe>|-<option> [<paramètre>]... ?**++
+          ++**gengraph <graphe>|-<option> [<paramètre>]... … <graphe>|-<option> [<paramètre]...**++
 
 
 DESCRIPTION
@@ -91,7 +91,7 @@ DESCRIPTION
       formats de sortie possibles.
 
       Le **format par défaut**, dit aussi **format standard**,
-      **format simple** ou encore /'/format simple de GenGraph/'/,
+      **format simple** ou encore //format simple de GenGraph//,
       est une liste d'arêtes ou de chemins écrits au format texte.
 
       Ce format minimaliste est relativement proche de celui du format
@@ -161,24 +161,24 @@ DESCRIPTION
       (voir [[GRAPHES EXTERNES]]).
 
       Il peut aussi y avoir des commentaires de fin de ligne, préfixés
-      par ``//`` (comme en C++). Certaines options activent la
+      par ``\//`` (comme en C\++). Certaines options activent la
       génération de tels commentaires dans la sortie.
 
    LES REQUÊTES DE GRAPHES
 
       La génération d'un graphe passe par la création d'une
-      /'/requête/'/ de graphe. GenGraph permet de manipuler, combiner et
+      //requête// de graphe. GenGraph permet de manipuler, combiner et
       organiser de nombreuses requêtes : chaque requête nouvellement
-      créée est stockée dans la /'/pile des requêtes/'/.
+      créée est stockée dans la //pile des requêtes//.
 
       Toute requête est dans l'un des états suivants :
 
       - **paramétrable** : la requête peut être paramétrée par des
         options et n'est pas prête à être utilisée ;
-      - /'/initialisée/'/ : le paramétrage de la requête est fixé, ses
+      - //initialisée// : le paramétrage de la requête est fixé, ses
         calculs globaux ont été effectués, et elle peut être utilisée et
         dupliquée ([[``-dup``]]) sans occuper plus de mémoire ;
-      - /'/stockée/'/ : la requête occupe un espace en O(n+m) mais le
+      - //stockée// : la requête occupe un espace en O(n+m) mais le
         graphe peut être lu en O(n+m) ;
       - **consommée** : la requête est utilisée et supprimée ;
       - **absorbée** : la requête a été enlevée de la pile mais n'a pas
@@ -220,7 +220,7 @@ DESCRIPTION
    LECTURE DE LA LIGNE DE COMMANDE
 
       Les arguments donnés à GenGraph sur la ligne de commande décrivent
-      des /'/commandes/'/ que GenGraph doit exécuter séquentiellement.
+      des //commandes// que GenGraph doit exécuter séquentiellement.
       Chaque argument est soit un début de commande soit un argument de
       commande. L'ordre des commandes doit respecter la notation
       polonaise inversée afin d'exploiter la pile des requêtes.
@@ -676,7 +676,7 @@ OPTIONS
             Génère les points aléatoirement uniformément dans le disque
             unité de centre (0, 0) triés selon l'angle de leurs
             coordonnées polaires. Cette distribution permet de générer,
-            par exemple, un polygone /'/star-shaped/'/
+            par exemple, un polygone //star-shaped//
             (``''star-polygon''``). La distribution est similaire à
             l'option ``[[-xy seed]] 1 0.5`` sauf que les points sont
             ordonnées.
@@ -874,7 +874,7 @@ OPTIONS
 
          Stocke le graphe en mémoire. Cela requiert un espace en O(n+m),
          où n est le nombre de sommets et m le nombre d'arêtes. La
-         requête passe en état /'/stockée/'/.
+         requête passe en état //stockée//.
 
          Ex : gengraph ''random'' 50 .05 **-store** [[-dup]] ''-op maincc'' [[-fast]]
 
@@ -959,7 +959,7 @@ OPTIONS
          ``''load+''``.
 
          Avec la plupart des options [[``-vcolor``]], la requête est
-         /'/stockée/'/ (comme avec [[``-store``]]) avant d'être
+         //stockée// (comme avec [[``-store``]]) avant d'être
          enregistrée. Sinon, avec les options [[``-header``]],
          [[``-vsize deg``]] et [[``-vcolor deg[r]``]], un premier
          parcours du graphe a lieu avant l'enregistrement des arêtes,
@@ -1329,7 +1329,7 @@ OPTIONS
 
 ....     ``''-op blow-up'' r``
 
-            Réalise le /'/blow-up/'/ de paramètre ``r``. Il faut
+            Réalise le //blow-up// de paramètre ``r``. Il faut
             ``r``≥0. Chaque sommet est remplacé par un stable à ``r``
             sommets, et chaque arête par un biparti complet K,,r,r,,.
 
@@ -1576,7 +1576,7 @@ OPTIONS
 ....     ``''-op line-graph-root'' [|check|no-check]``
 ....     ``''-op iligra'' [|check|no-check]``
 
-            Calcule le graphe racine (/'/root graph/'/) dont le graphe
+            Calcule le graphe racine (//root graph//) dont le graphe
             est un graphe ligne (voir ``''-op line-graph''``), s'il y en
             a un et un seul — sans quoi le graphe ``''null''`` sera
             remis. L'algorithme ne prend en charge que les graphes
@@ -1746,8 +1746,12 @@ OPTIONS
 
             Affiche le nombre d'arêtes et la distribution des degrés (y
             compris entrants et sortants avec un graphe orienté) du
-            graphe. La valeur ``v`` est un niveau de verbosité : avec
-            ``v``=2, la liste des degrés est affichée.
+            graphe. La valeur ``v`` est un niveau de verbosité entre 0
+            et 2 :
+
+            - avec ``v``=0 (par défaut), la distribution des degrés est
+              donnée par intervalles de degrés ;
+            - avec ``v``=2, la liste des degrés est affichée.
 
 ....     ``-check degenerate``
 
@@ -1881,7 +1885,7 @@ OPTIONS
 ....     ``-check twdeg``
 
             Donne une borne supérieure et inférieure sur la largeur
-            arborescente (/'/treewidth/'/) du graphe. Pour la borne
+            arborescente (//treewidth//) du graphe. Pour la borne
             supérieure, on utilise l'heuristique du sommet de degré
             minimum que l'on supprime et dont on complète le voisinage
             par une clique. En cas d'égalité (même degré), on
@@ -1892,7 +1896,7 @@ OPTIONS
 
 ....     ``-check tw``
 
-            Calcule la largeur arborescente (/'/treewidth/'/) du graphe
+            Calcule la largeur arborescente (//treewidth//) du graphe
             en analysant tous les ordres d'éliminations. La complexité
             est donc en n!. Il ne faut l'utiliser que si le nombre de
             sommets est < 13.
@@ -2262,7 +2266,7 @@ OPTIONS
 
 ....     ``-prop tw``
 
-            Largeur arborescente (/'/treewidth/'/) du graphe.
+            Largeur arborescente (//treewidth//) du graphe.
 
             Son calcul, lorsqu'il a lieu, est assez lent. Pour les
             petites valeurs de ``tw``, des alternatives sont possibles
@@ -2665,7 +2669,7 @@ OPTIONS
          Active ou désactive l'affichage d'un préambule joint au graphe
          et aux résultats de [[``-check``]]. Ce préambule donne
          certaines informations sur le graphe, sous forme de commentaire
-         à la C++ (``//``). Par défaut aucun préambule n'est affiché.
+         à la C\++ (``\//``). Par défaut aucun préambule n'est affiché.
          Les informations affichées sont :
 
          - l'heure, la date et les graines de génération d'aléatoire ;
@@ -3331,7 +3335,7 @@ GRAPHES
 ....  ``''ktree'' n k``
 
          k-arbre aléatoire à n sommets. Il faut n>k≥0. C'est un graphe
-         chordal appelé aussi graphe triangulé (/'/triangulated/'/). Il
+         chordal appelé aussi graphe triangulé (//triangulated//). Il
          est généré à partir d'un arbre enraciné aléatoire uniforme à
          n-k nœuds de manière similaire à ``''tree'' n-k``. Cela
          constitue les « sacs » que l'on remplit avec les n sommets
@@ -3558,7 +3562,7 @@ GRAPHES
          cubique possède 2n sommets qui sont u_1,…,u_n,v_1,…,v_n. Les
          arêtes sont, pour tout i : u_i-u_{i+1}, u_i-v_i et v_i-v_{i+r}
          (indice modulo n). Il peut être dessiné tel que toutes ses
-         arêtes sont de même longueur (/'/unit distance graph/'/). Ce
+         arêtes sont de même longueur (//unit distance graph//). Ce
          graphe est biparti ssi n est pair et r est impair. C'est un
          graphe de Cayley ssi r²=1 (modulo n). P(n,r) est hamiltonien
          ssi r≠2 ou n≠5 (modulo 6). P(n,r) est isomorphe à
@@ -3963,7 +3967,7 @@ GRAPHES
 ....  ``''jaws''``
 
          Graphe cubique de maille 5 à 20 sommets qui est un
-         /'/doublecross/'/, c'est-à-dire dessinable sur le plan avec
+         //doublecross//, c'est-à-dire dessinable sur le plan avec
          deux paires d'arêtes se croisant sur la face extérieure. Il est
          donc 1-planaire. Tout graphe theta-connecté sans
          ``''petersen''`` mais avec Jaws comme mineur est un
@@ -3977,7 +3981,7 @@ GRAPHES
          corde de longueur 3. Un graphe theta-connecté (cf. Seymour et
          al. 2015) ssi il ne contient pas de ``''petersen''`` comme
          mineur, si c'est un graphe apex (planaire plus un sommet), un
-         /'/doublecross/'/ (voir ``''jaws''``) ou un ``''starfish''``.
+         //doublecross// (voir ``''jaws''``) ou un ``''starfish''``.
 
 ....  ``''fritsch''``
 
@@ -4042,7 +4046,7 @@ GRAPHES
 
 ....  ``''butterfly'' d``
 
-         Graphe papillon (/'/butterfly/'/) de dimension d. Les sommets
+         Graphe papillon (//butterfly//) de dimension d. Les sommets
          sont les paires (x,i) où x est un mot binaire de d bits et i un
          entier de [0,d]. Les sommets peuvent être représentés en d+1
          niveaux chacun de 2^d sommets, les arêtes connectant les
@@ -4492,7 +4496,7 @@ GRAPHES
          adjacents ssi ils possèdent la même couleur. Il contient le
          graphe ``''uno'' n k k`` comme sous-graphe. Ces graphes sont
          sans griffe (c'est-à-dire sans ``''claw''`` induit,
-         /'/claw-free/'/), et les graphes lignes connexes avec un nombre
+         //claw-free//), et les graphes lignes connexes avec un nombre
          pair de sommets possèdent toujours un couplage parfait.
 
          Si un sommet a deux fois la même couleur, alors il doit avoir
@@ -5012,7 +5016,7 @@ GRAPHES
 
 ....  ``''split'' n k`` ((= ``''ring'' n-k . ''-op apex'' -k``))
 
-         Graphe scindé (dit aussi séparé, fendu ou /'/split/'/) complet
+         Graphe scindé (dit aussi séparé, fendu ou //split//) complet
          à n sommets et de clique maximum k. Il s'agit d'un graphe à n
          sommets composé d'une ``''clique''`` à k sommets et d'un
          ensemble indépendant de n-k sommets connectés chacun à tous
@@ -5071,7 +5075,7 @@ GRAPHES
 
 ....  ``''hourglass''`` ((= ``''barbell'' 3 3 0``))
 
-         Graphe sablier (/'/hourglass/'/). Il a 5 sommets et est composé
+         Graphe sablier (//hourglass//). Il a 5 sommets et est composé
          de deux triangles partageant un sommet. Il est semblable à
          ``''butterfly'' 1``, mais ce dernier correspond en fait à
          ``''cycle'' 4``.

@@ -19,7 +19,7 @@ static InitReplacementData(delimiters, (
     { .src = CLIH_STRIKE, .dest = "\33[9m", .closingDest = "" },
     { .src = CLIH_WARNING, .dest = "\33[93m", .closingDest = "" },
     { .src = CLIH_ERROR, .dest = "\33[31m", .closingDest = "" },
-    { .src = CLIH_LINK_OPEN, .dest = "\33[94m", .closingDest = "", .closingSrc = CLIH_LINK_CLOSE },
+    { .src = CLIH_LINK_OPEN, .dest = "\33[94m", .closingDest = "", .closingSrc = CLIH_LINK_CLOSE, .noInnerRepl = true },
     { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
     { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
     { .src = CLIH_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },

@@ -33,14 +33,17 @@ static InitReplacementData(delimiters, (
     { .src = CLIH_STRIKE, .dest = "<s>", .closingDest = "</s>" },
     { .src = CLIH_WARNING, .dest = "<span class=\"warning\">", .closingDest = "</span>" },
     { .src = CLIH_ERROR, .dest = "<span class=\"error\">", .closingDest = "</span>" },
-    { .src = CLIH_LINK_OPEN, .dest = "<a href=\"%s\">", .closingDest = "</a>", .callback = &escapeHtml, .closingSrc = CLIH_LINK_CLOSE },
-    { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "<a href=\"#-prop_%s\">", .closingDest = "</a>", .callback = &genHtmlId, .closingSrc = CLIH_ANCHOR_CLOSE },
-    { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "<a href=\"#-test_%s\">", .closingDest = "</a>", .callback = &genHtmlId, .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_LINK_OPEN, .dest = "<a href=\"%s\">", .closingDest = "</a>", .callback = &escapeHtml,
+      .closingSrc = CLIH_LINK_CLOSE, .noInnerRepl = true },
+    { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "<a href=\"#-prop_%s\">", .closingDest = "</a>", .callback = &genHtmlId,
+      .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "<a href=\"#-test_%s\">", .closingDest = "</a>", .callback = &genHtmlId,
+      .closingSrc = CLIH_ANCHOR_CLOSE },
     { .src = CLIH_ANCHOR_OPEN, .dest = "<a href=\"#%s\">", .closingDest = "</a>", .callback = &genHtmlId, .closingSrc = CLIH_ANCHOR_CLOSE },
     { .src = CLIH_QUERY, .dest = "<a class=\"query\" href=\"#%s\">", .closingDest = "</a>", .callback = &genHtmlId },
     { .src = CLIH_ALIAS_OPEN, .dest = "<span class=\"alias\">(=", .closingDest = ")</span>", .closingSrc = CLIH_ALIAS_CLOSE },
     { .src = CLIH_UL_LI, .dest = CLIH_UL_LI },
-    { .src = CLIH_OL_LI, .dest = CLIH_OL_LI}, // Pour permettre l’échappement
+    { .src = CLIH_OL_LI, .dest = CLIH_OL_LI }, // Pour permettre l’échappement
   ), CLIH_ESCAPE, &escapeHtml);
 
 static InitReplacementData(delimitersNoLinks, (
@@ -54,15 +57,13 @@ static InitReplacementData(delimitersNoLinks, (
     { .src = CLIH_STRIKE, .dest = "<s>", .closingDest = "</s>" },
     { .src = CLIH_WARNING, .dest = "<span class=\"warning\">", .closingDest = "</span>" },
     { .src = CLIH_ERROR, .dest = "<span class=\"error\">", .closingDest = "</span>" },
-    { .src = CLIH_LINK_OPEN, .dest = "", .closingDest = NULL },
-    { .src = CLIH_LINK_CLOSE, .dest = "", .closingDest = NULL },
-    { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "", .closingDest = NULL },
-    { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "", .closingDest = NULL },
-    { .src = CLIH_ANCHOR_OPEN, .dest = "", .closingDest = NULL },
-    { .src = CLIH_ANCHOR_CLOSE, .dest = "", .closingDest = NULL },
-    { .src = CLIH_QUERY, .dest = "", .closingDest = NULL },
+    { .src = CLIH_LINK_OPEN, .dest = "", .closingSrc = CLIH_LINK_CLOSE, .noInnerRepl = true },
+    { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
+    { .src = CLIH_QUERY, .dest = "" },
     { .src = CLIH_ALIAS_OPEN, .dest = "<span class=\"alias\">(=", .closingDest = ")</span>", .closingSrc = CLIH_ALIAS_CLOSE },
-    { .src = CLIH_UL_LI, .dest = CLIH_UL_LI},
+    { .src = CLIH_UL_LI, .dest = CLIH_UL_LI },
     { .src = CLIH_OL_LI, .dest = CLIH_OL_LI },
   ), CLIH_ESCAPE, &escapeHtml);
 
@@ -269,7 +270,8 @@ static void printTocOfFile(FILE * manual, bool history)
 {
   Clih_ParserBuf line;
   int levelsStack[10] = { [1] = 1 }, curLevelIndex = 1;
-  #define indent ((curLevelIndex + 2) * 4), ""
+  bool noItem = true;
+  #define indent ((curLevelIndex + 1) * 4), ""
   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
     int headingLevel = getHeadingLevel(line.s);
     if (headingLevel > 0) {
@@ -283,7 +285,11 @@ static void printTocOfFile(FILE * manual, bool history)
           --curLevelIndex;
           printf("%*s  </ul>\n", indent);
         }
-        printf("%*s</li>\n", indent);
+        if (noItem) {
+          noItem = false;
+        } else {
+          printf("%*s</li>\n", indent);
+        }
       }
       int prefixLen = headingPrefixesLen[headingLevel];
       char * text = line.s + prefixLen;

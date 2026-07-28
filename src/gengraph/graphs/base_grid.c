@@ -13,20 +13,6 @@ int grid(query* Q)
   int const d = Q->param.i[0];
 
   switch (Q->code) {
-
-  case QUERY_NAME: {
-    bool z = true; // z=vrai ssi toutes les dimensions sont <= 10
-    int R[DIMAX], i = Q->i;
-    for (int k = d-1; k>=0; --k) {
-      int b = Q->param.i[d-k];
-      R[k] = i % b;
-      i /= b;
-      z = z && (b <= 10);
-    }
-    name_vector(Q->name, R, d, z ? "" : ",", z ? "" : "()", 0, "%d");
-    return 0;
-  }
-
   case QUERY_INIT: {
     if (d < 0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     if (d > DIMAX) FatalError(GGERR_TOO_MANY_PARAMETERS, Q->gType, Q->gName);
@@ -91,6 +77,19 @@ int grid(query* Q)
       jmp = mul;
     }
     REALLOC(Q->L, Q->d);
+    return 0;
+  }
+
+  case QUERY_NAME: {
+    bool z = true; // z=vrai ssi toutes les dimensions sont <= 10
+    int R[DIMAX], i = Q->i;
+    for (int k = d-1; k >= 0; --k) {
+      int b = Q->param.i[d - k];
+      R[k] = i % b;
+      i /= b;
+      z = z && (b <= 10);
+    }
+    name_vector(Q->name, R, d, z ? "" : ",", z ? "" : "()", 0, "%d");
     return 0;
   }
   }

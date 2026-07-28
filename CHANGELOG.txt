@@ -671,10 +671,10 @@ HISTORIQUE
          - Création d'un dépôt Git du projet.
          - Découpage du code en de très nombreux fichiers. Quatre
            sous-projets sont envisagés : une bibliothèque Clih
-           (/'/command-line interface help/'/), une bibliothèque
-           GenGraph, une bibliothèque GenGraph Formats et le programme
-           GenGraph CLI. Mais seule Clih est indépendante des autres
-           pour l'instant.
+           (//command-line interface help//), une bibliothèque GenGraph,
+           une bibliothèque GenGraph Formats et le programme GenGraph
+           CLI. Mais seule Clih est indépendante des autres pour
+           l'instant.
          - Adoption explicite d'une licence de logiciel libre :
            CeCILL-C.
          - Ajout de lisez-moi en anglais et en français expliquant

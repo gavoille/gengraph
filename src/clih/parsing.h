@@ -14,8 +14,8 @@
 #define CLIH_SUP "^^"
 #define CLIH_SUB ",,"
 #define CLIH_BOLD "**"
-#define CLIH_ITALIC "/'/"
-#define CLIH_BIG "+'+"
+#define CLIH_ITALIC "//"
+#define CLIH_BIG "++"
 #define CLIH_UNDERLINE "__"
 #define CLIH_STRIKE "~~"
 #define CLIH_WARNING "/!\\"
@@ -40,6 +40,7 @@ typedef struct {
   char const * src, * dest, * closingDest;
   TextProcessor * callback;
   char const * closingSrc;
+  bool noInnerRepl;
   // Utilisé lors de l'analyse
   char const * openingStartInSrc;
   char * openingStartInDest;
@@ -64,6 +65,7 @@ typedef struct {
 typedef struct {
   char const * src;
   char * dest;
+  ReplUnit * curFocusedUnit;
 } ReplacementState;
 
 typedef struct { int in, out, depth; } OptionCasesStatePos;
