@@ -106,7 +106,7 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 
 $(BUILD)/lib/libclih.a: | $(BUILD)/lib/
 	echo "Compiling Clih..."
-	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) AR=$(AR) RANLIB=$(RANLIB); cd ../..
+	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) RANLIB=$(RANLIB); cd ../..
 	cp lib/clih/_bin/libclih.a $(BUILD)/lib/
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."

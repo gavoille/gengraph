@@ -30,7 +30,7 @@ InitReplacementData(rmDelimsData, (
 
 bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
 {
-  ++nbFields; // Pour le champ rajouté par la macro, dans lequel on capture une espace en fin
+  ++nbFields; // For the field added by the macro
   for (int patNum = 0; patterns[patNum] != NULL; ++patNum) {
     va_list ap;
     va_start(ap, patterns);
@@ -95,9 +95,8 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
   int escapeLen = data->escapeStr == NULL ? 0 : strlen(data->escapeStr);
   while (*src != '\0') {
     if (data->escapeStr != NULL && has_prefix(src, data->escapeStr)) {
-      // La chaine d'échappement permet d'échapper le premier caractère de n'importe quelle unité,
-      // ainsi que son premier caractère bien qu'elle n'ait pas forcément besoin d'être échappée
-      // si elle n'est pas devant un premier caractère d'unité.
+      // The escaping string allows to escape the first character of any unit, and also its first
+      // character (but it’s not always necessary to escape it).
       src += escapeLen;
       int strNum = 0;
       while (strNum < data->nbUnits && !replUnitFirstChar(*src, &data->units[strNum])) {
@@ -135,18 +134,17 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
             unit->openingStartInDest = dest;
             replacement = "";
           } else {
-            // Si une fonction de transformation est fournie, le délimiteur d'ouverture n'a pas été ajouté dans dest.
-            // Ici, on a atteint le délimiteur de fermeture dans src.
-            // On commence par sauvegarder le contenu qui se trouve entre les délimiteurs.
+            // Here, a callback (transformation function) was given. So the opening delimiter was not added to dest.
+            // We just reached the closing delimiter in src. First, we save the content between the delimiters.
             size_t srcContentLen = src - srcLen - unit->openingStartInSrc,
               destContentLen = dest - unit->openingStartInDest;
             char srcContent[srcContentLen + 1], destContent[destContentLen + 1];
             sprintf(srcContent, "%.*s", (int)srcContentLen, unit->openingStartInSrc);
             sprintf(destContent, "%.*s", (int)destContentLen, unit->openingStartInDest);
             dest = unit->openingStartInDest;
-            // Le contenu source est donné à la fonction de transformation.
-            // La valeur de retour est donnée en paramètre au délimiteur d'ouverture.
-            // Puis le contenu destination est réécrit (déplacé). Le délimiteur de fin sera écrit juste après.
+            // The source content is given to the callback, and the result is used as an argument for the opening
+            // delimiter. The destination content is then written again, and the closing delimiter will be written
+            // just after.
             dest += sprintf(dest, unit->dest, unit->callback(srcContent).s);
             dest += sprintf(dest, "%s", destContent);
           }
@@ -172,7 +170,7 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
     dest = state->dest + sprintf(state->dest, "%s", data->plainTextProcessor(state->dest).s);
   }
   for (int strNum = 0; strNum < data->nbUnits; ++strNum) {
-    data->units[strNum].isOpen = false; // Nettoie en cas de délimiteur non fermé
+    data->units[strNum].isOpen = false; // Cleans in case of not closed delimiter
   }
   *state = (ReplacementState){ .src = src, .dest = dest };
   return NULL;
@@ -234,7 +232,7 @@ bool getOptionCase(OptionCasesState * state)
       if (depth == 0) {
         if (islower(inText[inPos + 1]) && (strchr(" _|\n", inText[inPos + 2]) != NULL || inText[inPos + 2] == '\0')) {
           if (state->canonical) {
-            break; // Stoppe sur lettre seule ou lettre avec indice
+            break; // Stops at single letter or letter with underscore
           } else {
             ++inPos;
             char const * wordEnd = strchr(inText + inPos, ' ');
@@ -253,13 +251,13 @@ bool getOptionCase(OptionCasesState * state)
         outText[outPos] = ' ';
         ++outPos;
       }
-    // Ce qui suit est un fouillis qui ne gère correctement que quelques cas de base
+    // What follows is a maze which handles correctly only a few base cases
     } else if (isOpeningBracketForOption(brackets, inText, inPos)) {
       if (takenDepth == depth) {
         if (inCrt == '[') {
           OptionCasesStatePos * nextPos = &state->nextPosStack[state->stackLen];
           nextPos[1] = *nextPos;
-          nextPos->in = inPos + 1; // Prépare pour [a], mais continue comme si [a|b]
+          nextPos->in = inPos + 1; // Sets for [a], but continues as if [a|b]
           nextPos->out = outPos;
           nextPos->depth = depth + 1;
           ++state->stackLen;
@@ -274,7 +272,7 @@ bool getOptionCase(OptionCasesState * state)
         return state->stackLen > 0 && getOptionCase(state);
       }
       --depth;
-      if (takenDepth > depth) { // Cas [a] (par opposition à [a|b])
+      if (takenDepth > depth) { // Case of [a] (as opposed to [a|b])
         if (takenDepth > initialDepth) {
           while (state->nextPosStack[state->stackLen - 1].depth > takenDepth) {
             --state->stackLen;
@@ -300,7 +298,7 @@ bool getOptionCase(OptionCasesState * state)
         nextPos->in = inPos + 1;
         nextPos->depth = depth;
         if (state->stackLen > 0 && nextPos[-1].out > nextPos->out) {
-          // Essaie de limiter les mauvais résultats avec les imbrications du style [a|b-[c|d]|e]
+          // Tries to avoid wrong results when nesting is used, as in [a|b-[c|d]|e]
           OptionCasesStatePos nextPos2 = nextPos[-1];
           nextPos[-1] = *nextPos;
           *nextPos = nextPos2;

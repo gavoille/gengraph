@@ -36,12 +36,12 @@
 typedef Clih_ParserBuf TextProcessor(char const * text);
 
 typedef struct {
-  // À définir lors de l'initialisation
+  // Must be set at initialization
   char const * src, * dest, * closingDest;
   TextProcessor * callback;
   char const * closingSrc;
   bool noInnerRepl;
-  // Utilisé lors de l'analyse
+  // Used during the analysis
   char const * openingStartInSrc;
   char * openingStartInDest;
   bool isOpen;

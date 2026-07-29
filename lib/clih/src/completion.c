@@ -62,7 +62,7 @@ static void parseArgs(char const * cmd)
 static void searchInManual(FILE * manual)
 {
   if (skipArg) {
-    // Probablement une redirection de descripteur de fichier
+    // For a file name
     printf("- %.*s\n", posInArg, cmdArgsBufs[nbReadArgs % MAX_NB_LEVELS]);
     return;
   }
@@ -86,7 +86,7 @@ static void searchInManual(FILE * manual)
           while (nbRead <= depth && nbRead < nbReadArgs && sscanf(option.s + pos, "%s%n", words[nbRead].s, &subPos) == 1) {
             char * varPos = strchr(words[nbRead].s, '<');
             if (varPos != NULL && ((nbRead > 0 && nbRead < depth) || (varPos > words[nbRead].s && cmdArgs[0][0] != '\0'))) {
-              *varPos = '\0'; // Supprime purement les variables <...> (pas idéal)
+              *varPos = '\0'; // Removes completely <...> variables (not ideal)
             }
             ++nbRead;
             pos += subPos;
@@ -97,22 +97,21 @@ static void searchInManual(FILE * manual)
               ++nbEq;
             }
             if (nbEq == depth) {
-              if (nbRead > depth) { // On est peut-être un paramètre de cette commande
+              if (nbRead > depth) { // We may be a parameter of this command
                 done = true;
                 if (strchr(words[depth].s, '<') == NULL) {
                   foundVar.s[0] = '\0';
                 }
-                if (strcmp(words[depth].s, "<fichier>") == 0) {
-                  // Par exemple après « load » ou « -output », on n'a pas une option mais un nom de fichier
-                  // On dénote ça avec une ligne commençant par « -  »
+                if (str_is_among(words[depth].s, { "<file>", "<fichier>" })) {
+                  // The parameter may be a file path, in this case we write a line starting with “- ”
                   printf("- %s\n", cmdArgs[0]);
                 } else if (words[depth].s[0] == '<') {
                   strcpy(foundVar.s, words[depth].s);
                 } else if (words[depth].s[0] != '\0' && has_prefix(words[depth].s, cmdArgs[0])) {
-                  // Option ou nom de graphe trouvé
+                  // Command found
                   printf("%s\n", words[depth].s);
                 }
-              } else if (!done) { // Les arguments précédents forment une commande, on est donc à un début de commande
+              } else if (!done) { // Previous arguments form a command, so we are at the beginning of a command
                 depth = 1;
                 goto next_depth;
               }

@@ -1,0 +1,6 @@
+-I../include
+-Wall
+-Wwrite-strings
+-Wcast-qual
+-Wno-missing-field-initializers
+-std=gnu23

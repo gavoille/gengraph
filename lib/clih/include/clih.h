@@ -18,12 +18,12 @@ typedef struct {
 } Clih_WinSize;
 
 
-enum { // Commandes acceptées par Clih_printHeadings()
-  CLIH_INSTR_MAIN = 1, // Commençant par ''
-  CLIH_INSTR_CODE = 2, // Commençant par ``
+enum { // Commands accepted by Clih_printHeadings()
+  CLIH_INSTR_MAIN = 1, // Beginning with ''
+  CLIH_INSTR_CODE = 2, // Beginning with ``
 };
 
-enum { // Codes de textes spéciaux stockées dans Clih_specialTexts
+enum { // Codes for special texts stored in Clih_specialTexts
   CLIH_TEXT_META_AUTHOR,
   CLIH_TEXT_META_DESCRIPTION,
   CLIH_TEXT_META_KEYWORDS,

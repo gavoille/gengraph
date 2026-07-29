@@ -43,7 +43,7 @@ static InitReplacementData(delimiters, (
     { .src = CLIH_QUERY, .dest = "<a class=\"query\" href=\"#%s\">", .closingDest = "</a>", .callback = &genHtmlId },
     { .src = CLIH_ALIAS_OPEN, .dest = "<span class=\"alias\">(=", .closingDest = ")</span>", .closingSrc = CLIH_ALIAS_CLOSE },
     { .src = CLIH_UL_LI, .dest = CLIH_UL_LI },
-    { .src = CLIH_OL_LI, .dest = CLIH_OL_LI }, // Pour permettre l’échappement
+    { .src = CLIH_OL_LI, .dest = CLIH_OL_LI }, // To allow escaping
   ), CLIH_ESCAPE, &escapeHtml);
 
 static InitReplacementData(delimitersNoLinks, (
@@ -125,7 +125,7 @@ static void printHeading(FILE * inputFile, int level, long posInFile, char const
     while (getOptionCase(&state)) {
       Clih_ParserBuf id = escapeHtml(id_outBuf.s);
       if (firstCase) {
-        firstCase = false; // Le premier cas est celui de l'ID HTML, utilisé plus bas
+        firstCase = false; // The first case is for HTML ID, used below
       } else if (id.s[0] != '\0' && (baseId == NULL || strcmp(id.s, baseId) != 0)) {
         printf("\n    <div id=\"%s\"></div>", id.s);
       }

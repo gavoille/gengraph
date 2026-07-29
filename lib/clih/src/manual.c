@@ -8,7 +8,7 @@
 Clih_WinSize Clih_winSize = { 40, 120 };
 
 static InitReplacementData(delimiters, (
-    // "" en troisième cause l’ajout dans la pile dans format()
+    // With .closingDest = "", format() adds the element to the delimiters stack
     { .src = CLIH_CODE, .dest = "\33[95m", .closingDest = "" },
     { .src = CLIH_SUP, .dest = "^(", .closingDest = ")" },
     { .src = CLIH_SUB, .dest = "_(", .closingDest = ")" },
@@ -26,8 +26,8 @@ static InitReplacementData(delimiters, (
     { .src = CLIH_QUERY, .dest = "\33[33m", .closingDest = "" },
     { .src = CLIH_ALIAS_OPEN, .dest = "\33[2;3m(=", .closingDest = ")", .closingSrc = CLIH_ALIAS_CLOSE },
     { .src = CLIH_UL_LI, .dest = CLIH_UL_LI },
-    { .src = CLIH_OL_LI, .dest = CLIH_OL_LI }, // Pour permettre l’échappement
-    { .src = "\33#", .dest = "\33[33m", .closingDest = "" }, // Placé par checkAndFormatList()
+    { .src = CLIH_OL_LI, .dest = CLIH_OL_LI }, // To allow escaping
+    { .src = "\33#", .dest = "\33[33m", .closingDest = "" }, // Put by checkAndFormatList()
   ), CLIH_ESCAPE, NULL);
 
 
@@ -113,10 +113,10 @@ Clih_ParserBuf Clih_format(char const * text)
 Clih_ParserBuf Clih_formatAndWrap(char const * text)
 {
   int indent = strspn(text, " ");
-  if (has_prefix(text + indent, "\33#")) { // Cas d'une puce
+  if (has_prefix(text + indent, "\33#")) { // Case of a bullet
     indent += 2;
   }
-  DelimsStack myDStack = delimsStack; // Pile à l’endroit du dernier espace vu
+  DelimsStack myDStack = delimsStack; // Stays at last space
   Clih_ParserBuf inBuf;
   int inPos = sprintDelimsStack(inBuf.s);
   strcpy(inBuf.s + inPos, format(text).s);
@@ -124,7 +124,7 @@ Clih_ParserBuf Clih_formatAndWrap(char const * text)
   delimsStack = myDStack;
   Clih_ParserBuf outBuf;
   int outPos = 0, curCol = 0, outLastSpacePos = -1, lastSpaceCol = -1;
-  bool inCode = false; // Indique si on est dans un code d’échappement ANSI
+  bool inCode = false; // Tells if we are in an ANSI escape code
   for (inPos = 0; inBuf.s[inPos] != '\0'; ++inPos) {
     if (curCol + 1 >= Clih_winSize.cols && lastSpaceCol > indent) {
       char nextLineBeg[outPos - outLastSpacePos];
@@ -132,7 +132,7 @@ Clih_ParserBuf Clih_formatAndWrap(char const * text)
       outPos = outLastSpacePos + sprintf(outBuf.s + outLastSpacePos, "\33[0m\n");
       DelimsStack tmpDStack = delimsStack;
       delimsStack = myDStack;
-      // La complexité de cette fonction vient de la nécessité de faire cet affichage en début de ligne
+      // The necessary printing to reset things at the beginning of lines, to avoid bugs
       outPos += sprintDelimsStack(outBuf.s + outPos);
       delimsStack = tmpDStack;
       outPos += sprintf(outBuf.s + outPos, "%*s%s", indent, "", nextLineBeg);
@@ -222,7 +222,7 @@ static void checkAndFormatList(int indent, char * line, int * olCount)
     ++*olCount;
     Clih_ParserBuf buf;
     strcpy(buf.s, line);
-    // \e# est utilisé comme code spécial pour colorer les puces
+    // \e# is used as special code to color bullets
     sprintf(line, "%*s\33#%d.\33# %s", indent, "", *olCount, buf.s + indent + lit_strlen(CLIH_OL_LI));
   } else {
     *olCount = 0;
