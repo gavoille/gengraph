@@ -728,7 +728,7 @@ command_config baseGraphConfs[] = {
     CP_VARIANT("undir", "dir"),
     CP_INTS(
       { "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) },
-      { "k", CC_INT_BOUNDS(0, INT_MAX, 0, 255) },
+      { "k", CC_INT_BOUNDS(1, INT_MAX, 1, 255) },
     ),
   ),
   QUERY_CONFIG(

@@ -10,13 +10,16 @@ int debruijn(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:{
-    if((d<0)||(b<1)) RET_n(0); // il faut d>=0 et b>=1
     Q->n=IntPower(b, d);
-    NEW_REP(Q,b,rep);
-    for(int i=0;i<Q->n;++i){
-      int x=i*b%Q->n;
-      for(int j=0;j<b;++j){
-        rep[i][j]=x+j;
+    NEW_REP(Q,-b,rep);
+    if(Q->n==1){
+      rep[0][0]=-1;
+    }else{
+      for(int i=0;i<Q->n;++i){
+        int x=i*b%Q->n;
+        for(int j=0;j<b;++j){
+          rep[i][j]=x+j;
+        }
       }
     }
     return 0;
@@ -55,7 +58,6 @@ int kautz(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:{
-    if((d<1)||(b<2)) RET_n(0); // il faut d>=1 et b>=2
     Q->n=b*IntPower(b-1,d-1);
     int t=b-1, nDeb=IntPower(b,d);
     NALLOC(int,words,Q->n);

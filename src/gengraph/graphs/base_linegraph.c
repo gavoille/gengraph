@@ -23,7 +23,6 @@ int linegraph(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (k <= 0) RET_n(0);
     SET_n(Q->param.i[1]);
     NALLOC(couple, colors, Q->n);
     NALLOC0(DynArr(int), vertices, k);
@@ -47,11 +46,23 @@ int linegraph(query * Q)
   case QUERY_ADJ: {
     struct optim * optim = Q->data;
     couple * colors = optim->colors;
-    if (Q->i == Q->j) {
-      RET_a(colors[Q->i].i == colors[Q->i].j ? 1 : 0);
-    }
-    if (Q->param.i[0] == 1) {
+    if (Q->param.i[0] == 1) { // mode orienté
       RET_a(colors[Q->i].j == colors[Q->j].i ? 1 : 0);
+    } else if (Q->i == Q->j) {
+      RET_a(colors[Q->i].i == colors[Q->i].j ? 1 : 0);
+    } else if (colors[Q->i].i == colors[Q->i].j) {
+      if (colors[Q->j].i == colors[Q->j].j) {
+        RET_a(colors[Q->i].i == colors[Q->j].i ? 1 : 0);
+      }
+      RET_a(
+        (colors[Q->i].i == colors[Q->j].i ? 1 : 0) +
+        (colors[Q->i].i == colors[Q->j].j ? 1 : 0)
+      );
+    } else if (colors[Q->j].i == colors[Q->j].j) {
+      RET_a(
+        (colors[Q->i].i == colors[Q->j].i ? 1 : 0) +
+        (colors[Q->i].j == colors[Q->j].i ? 1 : 0)
+      );
     }
     RET_a(
       (colors[Q->i].i == colors[Q->j].i ? 1 : 0) +
@@ -66,7 +77,7 @@ int linegraph(query * Q)
     // voisins par la couleur i et par la couleur j
     Slice(int) neighbIJ[2] = {
       optim->vertices[optim->colors[Q->i].i],
-      optim->vertices[optim->colors[Q->i].j]
+      optim->vertices[optim->colors[Q->i].j],
     };
     if (Q->param.i[0] == 1) {
       Q->d = neighbIJ[1].len;
