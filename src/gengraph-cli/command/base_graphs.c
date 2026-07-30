@@ -158,6 +158,7 @@ command_config baseGraphConfs[] = {
   QUERY_CONFIG(
     ("grid"),
     grid,
+    CP_LOOP(true),
     CP_INT_LIST(
       ("k", CC_INT_BOUNDS(0, 64, 0, 3)),
       { "n_%d", CC_INT_BOUNDS_GEN(-11, 11) },

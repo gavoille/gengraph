@@ -16,74 +16,42 @@ int grid(query* Q)
   case QUERY_INIT: {
     if (d < 0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     if (d > DIMAX) FatalError(GGERR_TOO_MANY_PARAMETERS, Q->gType, Q->gName);
-    NALLOC(bool, wrap, d); // vrai s'il faut boucler sur la dimension
     Q->n = 1;
     for (int k = 0; k < d; ++k) {
-      int p = Q->param.i[k + 1];
-      wrap[k] = p < 0;
-      p = abs(p);
-      Q->param.i[k + 1] = p;
-      Q->n *= p;
+      Q->n *= abs(Q->param.i[k + 1]);
     }
-    Q->data = wrap;
-    return 0;
-  }
 
-  case QUERY_ADJ: {
-    if (Q->directed && Q->j > Q->i) RET_a(0);
-    bool * wrap = Q->data;
-    int z = 0, k = 0, b = 0;
-    while (k < d && b < 2) {
-      int p = Q->param.i[k + 1];
-      int x = Q->i % p, y = Q->j % p;
-      int h = abs(x - y);
-      if (h == 0) ++z;
-      if (h > 1 && wrap[k] && ((x == 0 && y == p - 1) || (y == 0 && x == p - 1))) h = 1;
-      if (h == 1) ++b;
-      Q->i /= p;
-      Q->j /= p;
-      ++k;
-    }
-    RET_a(b == 1 && z == d - 1 ? 1 : 0);
-  }
-
-  case QUERY_LIST: {
-    bool * wrap = Q->data;
-    int jmp = 1; // saut à faire pour aller dans l'une des dimensions
-    ALLOC(Q->L, d * 2);
-    Q->d = 0;
-    for (int k = 0; k < d; ++k) {
-      int mul = jmp * Q->param.i[k + 1]; // encadrement du segment dans la dimension
-      if (Q->i % mul < jmp) { // on est sur le début du segment
-        if (wrap[k]) {
-          Q->L[Q->d] = Q->i + mul - jmp;
-          ++Q->d;
-        }
-      } else {
-        Q->L[Q->d] = Q->i - jmp;
-        ++Q->d;
-      }
-      if (!Q->directed) {
-        if (Q->i % mul + jmp >= mul) { // on est sur la fin du segment
-          if (wrap[k]) {
-            Q->L[Q->d] = Q->i - mul + jmp;
-            ++Q->d;
+    NEW_REP(Q, -d, rep);
+    for (int i = 0; i < Q->n; ++i) {
+      int jmp = 1, // saut à faire pour aller dans l'une des dimensions
+        a = 0;
+      for (int k = 0; k < d; ++k) {
+        int p = Q->param.i[k + 1];
+        bool wrap = p < 0;
+        p = abs(p);
+        int mul = jmp * p; // encadrement du segment dans la dimension
+        if (i % mul < jmp) { // on est sur le début du segment
+          if (wrap) {
+            rep[i][a] = i + mul - jmp;
+            ++a;
           }
         } else {
-          Q->L[Q->d] = Q->i + jmp;
-          ++Q->d;
+          rep[i][a] = i - jmp;
+          ++a;
         }
+        jmp = mul;
       }
-      jmp = mul;
+      if (a < d) {
+        rep[i][a] = -1;
+      }
     }
-    REALLOC(Q->L, Q->d);
     return 0;
   }
 
   case QUERY_NAME: {
     bool z = true; // z=vrai ssi toutes les dimensions sont <= 10
     int R[DIMAX], i = Q->i;
-    for (int k = d-1; k >= 0; --k) {
+    for (int k = d - 1; k >= 0; --k) {
       int b = Q->param.i[d - k];
       R[k] = i % b;
       i /= b;
@@ -94,7 +62,7 @@ int grid(query* Q)
   }
   }
 
-  return 1;
+  return graphaux_rep(Q, Q->data);
 }
 
 

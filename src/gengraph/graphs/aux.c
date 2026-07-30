@@ -28,16 +28,18 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
 
   Chaque sommet u a une liste d'au plus k voisins stockés dans
   Q->rep[u][0..k[ où k=|optim->k|. Cette k-orientation peut comprendre
-  des boucles et des arcs symétriques.
+  des boucles et des arcs symétriques. Les voisins négatifs sont
+  ignorés, ainsi que les suivants si k<0.
 
-  L'objet de type struct rep_optim doit être alloué au tout début de
-  Q->data.
+  optim peut être NULL si Q->n=0.
 */
 {
   switch (Q->code) {
   case QUERY_REINIT:
-    optim->i = 0;
-    optim->a = -1;
+    if (optim != NULL) {
+      optim->i = 0;
+      optim->a = -1;
+    }
     return 0;
 
   case QUERY_ADJ: {
@@ -78,6 +80,10 @@ int graphaux_rep(query * Q, struct rep_optim * optim)
   }
 
   case QUERY_EDGE: {
+    if (optim == NULL) {
+      Q->i = Q->j = -1;
+      return 0;
+    }
     REP_MATRIX(optim, rep);
     bool const b = optim->k < 0;
     int const k = abs(optim->k);
@@ -314,12 +320,18 @@ int opaux_vassoc(query * Q)
   }
 
   case QUERY_EDGE:
-    if (QueryCall(subQ, EDGE) != 0) {
-      return 1;
-    }
-    struct optim * optim = Q->data;
-    Q->i = optim->vAssocInv[subQ->i];
-    Q->j = optim->vAssocInv[subQ->j];
+    do {
+      if (QueryCall(subQ, EDGE) != 0) {
+        return 1;
+      }
+      if (subQ->i < 0) {
+        Q->i = Q->j = -1;
+        return 0;
+      }
+      struct optim * optim = Q->data;
+      Q->i = optim->vAssocInv[subQ->i];
+      Q->j = optim->vAssocInv[subQ->j];
+    } while (Q->i < 0 || Q->j < 0);
     return 0;
 
   case QUERY_NAME: {
