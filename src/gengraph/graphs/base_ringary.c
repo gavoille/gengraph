@@ -169,7 +169,7 @@ int ringarytree(query* Q)
     Q->d=d1+d2+d3+d4;
     ALLOC(Q->L, Q->d);
     if(father) Q->L[0]=Q->i-fx*t-1;
-    int t2=(t-1)/d;
+    int t2=d==0? 0:(t-1)/d;
     for(int a=0;a<d2;++a){
       Q->L[d1+a]=Q->i+1+t2*a;
     }

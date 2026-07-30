@@ -112,34 +112,42 @@ int ring(query* Q)
   Q->param.i[2..k+2]=cordes c_i
 */
 {
-  int const n=Q->param.i[0], t=Q->param.i[1];
-  int *chords=Q->param.i+2;
+  int const n = Q->param.i[0], t = Q->param.i[1];
+  int * chords = Q->param.i + 2;
 
-  switch(Q->code){
-
+  switch (Q->code) {
   case QUERY_INIT:
     SET_n(n);
-    for(int u=0;u<t;u++) chords[u]=(chords[u]%n+n)%n; // première valeur positive
+    for (int u = 0; u < t; ++u) {
+      chords[u] = (chords[u] % n + n) % n; // première valeur positive
+    }
     return 0;
 
-  case QUERY_ADJ:{
-    bool const b=!Q->directed;
-    Q->a=0;
-    for(int u=0;u<t;u++){
-      if(Q->j==(Q->i+chords[u])%n) ++Q->a;
-      if(b && Q->i==(Q->j+chords[u])%n) ++Q->a;
+  case QUERY_ADJ: {
+    bool const b = !Q->directed;
+    Q->a = 0;
+    for (int u = 0; u < t; ++u) {
+      if (Q->j == (Q->i + chords[u]) % n) ++Q->a;
+      if (b && Q->i == (Q->j + chords[u]) % n && Q->i != Q->j) ++Q->a;
     }
     return 0;
   }
 
-  case QUERY_LIST:{
-    Q->d=Q->directed? t:t*2;
+  case QUERY_LIST: {
+    Q->d = Q->directed ? t : t * 2;
     ALLOC(Q->L, Q->d);
-    for(int u=0;u<t;u++){
-      Q->L[u]=(Q->i+chords[u])%n;
-      if(!Q->directed){
-        Q->L[t+u]=(Q->i-chords[u]+n)%n;
+    int a = 0;
+    for (int u = 0; u < t; ++u) {
+      Q->L[a] = (Q->i + chords[u]) % n;
+      ++a;
+      if (!Q->directed && chords[u] != 0) {
+        Q->L[a] = (Q->i - chords[u] + n) % n;
+        ++a;
       }
+    }
+    if (Q->d != a) {
+      Q->d = a;
+      REALLOC(Q->L, Q->d);
     }
     return 0;
   }

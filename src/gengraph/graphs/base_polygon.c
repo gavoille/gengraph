@@ -130,7 +130,7 @@ int polygon(query* Q)
     C[0]=c=2; // dernier sommet du triangle de la racine
     for(u=1;u<m;u++) if(C[u]) C[u]=++c; // met le numéro de centre
 
-    rep[0][0]=rep[0][1]=0;    // le sommet 0 n'a aucun père
+    rep[0][0]=rep[0][1]=-1;    // le sommet 0 n'a aucun père
     rep[1][0]=-1,rep[1][1]=0; // le sommet 1 a un seul père, 0
     rep[2][0]=0,rep[2][1]=1;  // le sommet 2 a pour pères 0 et 1
 

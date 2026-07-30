@@ -167,6 +167,7 @@ command_config baseGraphConfs[] = {
   QUERY_CONFIG(
     ("ring"),
     ring,
+    CP_LOOP(true),
     CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
     CP_INT_LIST(
       ("k", CC_INT_BOUNDS_GEN(0, 15)),

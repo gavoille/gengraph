@@ -41,7 +41,7 @@ int collatz(query* Q)
 */
 {
   struct optim {
-    struct rep_optim * optim;
+    struct rep_optim * rep;
     int * wrap; // pour QUERY_NAME
   };
 
@@ -49,7 +49,7 @@ int collatz(query* Q)
 
   case QUERY_END:{
     struct optim * optim = Q->data;
-    free(optim->optim);
+    free(optim->rep);
     free(optim->wrap);
     return 0;
   }
@@ -135,5 +135,5 @@ int collatz(query* Q)
   }
   }
 
-  return graphaux_rep(Q, ((struct optim *)Q->data)->optim);
+  return graphaux_rep(Q, ((struct optim *)Q->data)->rep);
 }

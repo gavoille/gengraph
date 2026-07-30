@@ -120,6 +120,7 @@ int flip(query* Q)
   }
 
   case QUERY_ADJ:{
+    if(Q->i==Q->j) RET_a(0);
     int (*words)[t]=Q->data;
     int* U=words[Q->i];
     int* V=words[Q->j];

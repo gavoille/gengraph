@@ -10,12 +10,9 @@ int grid(query* Q)
   Modifie Q->i et Q->j.
 */
 {
-  int const d = Q->param.i[0];
-
   switch (Q->code) {
   case QUERY_INIT: {
-    if (d < 0) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
-    if (d > DIMAX) FatalError(GGERR_TOO_MANY_PARAMETERS, Q->gType, Q->gName);
+    int const d = Q->param.i[0];
     Q->n = 1;
     for (int k = 0; k < d; ++k) {
       Q->n *= abs(Q->param.i[k + 1]);
@@ -49,6 +46,7 @@ int grid(query* Q)
   }
 
   case QUERY_NAME: {
+    int const d = Q->param.i[0];
     bool z = true; // z=vrai ssi toutes les dimensions sont <= 10
     int R[DIMAX], i = Q->i;
     for (int k = d - 1; k >= 0; --k) {
@@ -68,7 +66,57 @@ int grid(query* Q)
 
 int clebsch(query* Q)
 {
-  if((Q->code==QUERY_ADJ)&&((Q->i|Q->j)==Q->n-1)&&((Q->i&Q->j)==0)) RET_a(1);
-  // sommets opposés
-  return grid(Q);
+  struct optim {
+    struct rep_optim * rep;
+    int qeNextV;
+  };
+
+  switch (Q->code) {
+  case QUERY_INIT:
+    grid(Q);
+    INIT_OPTIM(.rep = Q->data, .qeNextV = -1);
+    return 0;
+
+  case QUERY_REINIT:
+    ((struct optim *)Q->data)->qeNextV = -1;
+    return 0;
+
+  case QUERY_ADJ:
+    if ((Q->i | Q->j) == Q->n - 1 && (Q->i & Q->j) == 0) {
+      RET_a(1); // sommets opposés
+    }
+    return graphaux_rep(Q, ((struct optim *)Q->data)->rep);
+
+  case QUERY_EDGE: {
+    struct optim * optim = Q->data;
+    if (optim->qeNextV < 0) {
+      graphaux_rep(Q, optim->rep);
+      if (Q->i >= 0) {
+        return 0;
+      } else {
+        optim->qeNextV = 0;
+      }
+    }
+    if (optim->qeNextV < Q->n && Q->n > 2) { // ajout d'arête entre sommets opposés
+      do {
+        Q->i = optim->qeNextV;
+        Q->j = ~optim->qeNextV & (Q->n - 1);
+        ++optim->qeNextV;
+      } while (Q->j <= Q->i && optim->qeNextV < Q->n);
+      if (Q->j <= Q->i) {
+        Q->i = Q->j = -1;
+      }
+    }
+    return 0;
+  }
+
+  case QUERY_NAME:
+    return grid(Q);
+
+  case QUERY_END:
+    free(((struct optim *)Q->data)->rep);
+    return 0;
+  }
+
+  return 1;
 }
