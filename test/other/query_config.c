@@ -30,7 +30,7 @@ void TestQueryConfigs(char const * title, command_config const confs[], size_t c
 #endif
       command_data C = CommandParamsAutoGen(confs[i]);
       query * Q = CommandData2Query(&C);
-      if (confsLen == 133 && i == 82 && j == 0) PrintQueryParam(Q, 6);
+      //if (i == 40 && j == 2) PrintQueryParam(Q, 6);
       {
         query * Q1 = clone_query(Q),
           * Q2 = clone_query(Q);
@@ -60,7 +60,7 @@ void TestQueryConfigs(char const * title, command_config const confs[], size_t c
 int main(void)
 {
   InitTest("QueryConfig");
-  ChangeMainSeed(5965884469633031805ul);
+  // ChangeMainSeed(0ul);
 
 
   TestQueryConfigs("Base graphs", baseGraphConfs, baseGraphConfsLen);

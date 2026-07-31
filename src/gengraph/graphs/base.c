@@ -724,7 +724,6 @@ int banana(query* Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (n <= 0 || k < 1) RET_n(0);
     RET_n(n * k + 1);
 
   case QUERY_ADJ:
@@ -735,7 +734,7 @@ int banana(query* Q)
     Q->d = 0;
     Q->L = NULL;
     if (Q->i == Q->n - 1) {
-      if (!Q->directed) {
+      if (!Q->directed && k > 1) {
         Q->d = n;
         ALLOCZ(Q->L, Q->d, _i * k + 1);
       }

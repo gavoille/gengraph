@@ -931,6 +931,7 @@ command_config compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("star-polygon"),
     ring,
+    CP_LOOP(true),
     CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
     CP_CONST_INTS(1, 1),
     CP_XY(XY_DISK),
@@ -938,6 +939,7 @@ command_config compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("convex-polygon"),
     ring,
+    CP_LOOP(true),
     CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
     CP_CONST_INTS(1, 1),
     CP_XY(XY_CONVEX),

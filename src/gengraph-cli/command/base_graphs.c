@@ -459,6 +459,7 @@ command_config baseGraphConfs[] = {
   QUERY_CONFIG(
     ("expander"),
     expander,
+    CP_LOOP(true),
     CP_INTS(
       { "n", CC_INT_BOUNDS(0, INT_MAX, 0, 127) },
       { "k", CC_INT_BOUNDS(1, INT_MAX, 1, 127) },
