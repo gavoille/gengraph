@@ -960,9 +960,12 @@ HISTORIQUE
 
 ....  v6.5, juillet 2026 :
          - Réécriture de la lecture des paramètres de graphes pour
-           tester facilement qu'ils ne plantent pas.
+           tester facilement qu'ils ne plantent pas et que le même
+           graphe est généré en mode [[``-fast``]].
          - Changement de la syntaxe des variantes : utilisation de mots
-           clés.
+           clés (sauf pour [[``-check routing``]]).
+         - Le quatrième argument de ``''ringarytree''`` devient une
+           lettre et devient facultatif.
          - Graphes ``''debruijn''`` et ``''kautz''`` passés dans la
            catégorie des graphes orientés.
          - Ajout d'étiquettes (``[[-label]] 1``) à ``''debruijn''``,

@@ -1,9 +1,10 @@
 #include "../common.h"
 #include <gengraph/graph.h>
+#include <gengraph/algos/algos.h>
 #include <gengraph-cli/command/query.h>
 
 
-#define VERBOSE 0
+#define VERBOSE 1
 
 
 void TestQueryConfigs(char const * title, command_config const confs[], size_t confsLen)
@@ -22,26 +23,32 @@ void TestQueryConfigs(char const * title, command_config const confs[], size_t c
 #if VERBOSE >= 1
     printf("    QueryConfig, testing %zu/%zu “%s”... ", i, confsLen, confs[i].names[0]);
 #endif
-    for (size_t j = 0; j < 5; ++j) {
+    for (int j = 0; j < 5; ++j) {
 #if VERBOSE >= 1
-      printf("%zu ", j);
+      printf("%d ", j);
       fflush(stdout);
 #endif
       command_data C = CommandParamsAutoGen(confs[i]);
       query * Q = CommandData2Query(&C);
-      //if (confsLen == 112 && i == 106 && j == 3) PrintQueryParam(Q, 6);
-      if (Q->isGroup) {
-        for (size_t j = 0; j < Q->param.QLen; ++j) {
-          query * subQ = Q->param.Q[j];
-          graph * G = GenQueryGraph(subQ);
-          free_graph(G);
-        }
-        free_query(Q);
-      } else {
-        graph * G = GenQueryGraph(Q);
-        free_graph(G);
-        free_query(Q);
+      if (confsLen == 133 && i == 82 && j == 0) PrintQueryParam(Q, 6);
+      {
+        query * Q1 = clone_query(Q),
+          * Q2 = clone_query(Q);
+        Q2->genMode = GENMODE_FAST;
+        EnsureSameQuery(Q1, Q2);
+        free_query(Q1);
+        free_query(Q2);
       }
+      for (int k = 2; k < 8; ++k) {
+        query * Q1 = clone_query(Q);
+        Q1->genMode = (k & 1) != 0 ? GENMODE_FAST : GENMODE_NORMAL;
+        Q1->directed = (k & 2) != 0 ? !Q1->directed : Q1->directed;
+        Q1->loop = (k & 4) != 0 ? !Q1->loop : Q1->loop;
+        graph * G1 = GenQueryGraph(Q1);
+        free_graph(G1);
+        free_query(Q1);
+      }
+      free_query(Q);
     }
 #if VERBOSE >= 1
     printf("OK\n");
@@ -53,7 +60,7 @@ void TestQueryConfigs(char const * title, command_config const confs[], size_t c
 int main(void)
 {
   InitTest("QueryConfig");
-  // ChangeMainSeed(0ul);
+  ChangeMainSeed(5965884469633031805ul);
 
 
   TestQueryConfigs("Base graphs", baseGraphConfs, baseGraphConfsLen);

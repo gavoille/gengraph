@@ -23,7 +23,7 @@ int main(void)
 
 
   int const h = 2, k = 2, r = 3;
-  Run("ringarytree", "2", "2", "3", "0", "-fast");
+  Run("ringarytree", "2", "2", "3", "-fast");
   assert(QSTACK.cur == 0);
 
   query * Q = QSTACK.stack[QSTACK.cur];

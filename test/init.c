@@ -67,6 +67,7 @@ fixed_str ChangeFilename(char const * origPath, char const * newFilename)
 void PrintQueryParam(query * Q, int indent)
 /* Affiche récursivement le contenu de Q->param. */
 {
+  printf("\n%*sseed: %" PRIu64, indent, "", Q->seed);
   printf("\n%*sparam.i[%zu]:", indent, "", Q->param.iLen);
   for (size_t i = 0; i < Q->param.iLen; ++i) {
     printf(" %d", Q->param.i[i]);

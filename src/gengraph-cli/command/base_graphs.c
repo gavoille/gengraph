@@ -207,8 +207,8 @@ command_config baseGraphConfs[] = {
       { "h", CC_INT_BOUNDS(0, INT_MAX, 0, 5) },
       { "k", CC_INT_BOUNDS(0, INT_MAX, 0, 3) },
       { "r", CC_INT_BOUNDS(0, INT_MAX, 0, 7) },
-      { "p", CC_INT_BOUNDS(0, 2, 0, 2) },
     ),
+    CP_VARIANT("n", "p", "c"),
   ),
   QUERY_CONFIG(
     ("rectree"),

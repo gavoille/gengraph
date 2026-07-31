@@ -32,10 +32,10 @@ void PrintQueryParam(query * Q, int indent);
 
 /* test.c */
 
+void EnsureSameGraph(query * Q1, query * Q2);
+void EnsureSameQuery(query * Q1, query * Q2);
 void EnsureIsomorphic(query * Q1, query * Q2);
-
 void QuickCheckISub(query * Q1, query * Q2, int const vAssoc[], int nbChecks);
-
 void EnsureConnected(query * Q);
 
 void RawEnsureGroupSeps(int nbQueries, int nbSeps, group_separator const seps[nbSeps]);

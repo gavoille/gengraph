@@ -49,7 +49,7 @@ static int CubicGenerator(void * data, cc_info ccInfo)
 }
 
 static bool PlrgChecker(double * val, void * data, cc_info ccInfo)
-/* Attention : modifie la requête. */
+/* Attention : modifie la taille de C->param.i. */
 {
   (void)data;
   command_data * C = ccInfo.C;
@@ -64,7 +64,7 @@ static bool PlrgChecker(double * val, void * data, cc_info ccInfo)
 }
 
 static double PlrgGenerator(void * data, cc_info ccInfo)
-/* Attention : modifie la requête. */
+/* Attention : modifie la taille de C->param.i. */
 {
   (void)data;
   command_data * C = ccInfo.C;
@@ -73,6 +73,7 @@ static double PlrgGenerator(void * data, cc_info ccInfo)
   free(C->param.i);
   C->param.i = power_law_seq(n, t, NULL);
   assert(C->param.i != NULL);
+  C->param.iLen = C->param.i[0] + 1;
   return t;
 }
 
@@ -224,6 +225,7 @@ command_config compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("torus"),
     grid,
+    CP_LOOP(true),
     CP_CONST_INTS(2),
     CP_INTS(
       { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
@@ -635,6 +637,7 @@ command_config compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("cylinder"),
     grid,
+    CP_LOOP(true),
     CP_CONST_INTS(2),
     CP_INTS(
       { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },

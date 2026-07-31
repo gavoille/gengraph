@@ -181,7 +181,7 @@ int cage(query * Q)
       NALLOC0(DynArr(int), c_j, n);
       for (int i = 0; i < n; ++i) {
         int c = c_i[i % k];
-        if (c != 0 && c != n) {
+        if (c % n != 0) {
           dynarr_push(&c_j[((i + c_i[i % k]) % n + n) % n], c);
         }
       }
@@ -211,7 +211,7 @@ int cage(query * Q)
     }
     struct optim * optim = Q->data;
     int basicC = c_i[Q->i % k],
-      basicCSpace = basicC == 0 || basicC == n ? 0 : 1;
+      basicCSpace = basicC % n == 0 ? 0 : 1;
     Q->d = (Q->directed ? 1 : 2 + optim->c_j[Q->i].len) + basicCSpace;
     ALLOC(Q->L, Q->d);
     Q->L[0] = (Q->i + 1) % n;

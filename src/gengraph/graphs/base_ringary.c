@@ -7,23 +7,23 @@ int ringarytree(query* Q)
 
   Le sommet i est un chemin P(i)=x_1,x_2,... allant de la racine (=0)
   à i, chaque lettre x_t est le numéro du fils, numéro dans [0,r[ pour
-  la racine et dans [0,k[ pour les autres noeuds internes. P(0)={} est
+  la racine et dans [0,k[ pour les autres nœuds internes. P(0)={} est
   vide.
 
-  Principe: on calcule P(i) et P(j) en parallèle, lettre par lettre,
+  Principe : on calcule P(i) et P(j) en parallèle, lettre par lettre,
   et on décide de l'adjacence de i-j, avec i<j, si:
 
-  - si v=0 (seulement connexion dans l'arbre): P(j)=P(i),x
+  - si v=0 (seulement connexion dans l'arbre) : P(j)=P(i),x
     c'est-à-dire que P(j) contient une seule lettre supplémentaire par
     rapport à P(i)
 
-  - si v=1 (p=0 et chemin entre noeuds de même niveau):
+  - si p=1 (chemin entre nœuds de même niveau):
     P(i)=C,x_1,...,x_k
     P(j)=C,y_1,...,y_k
     y_1=1+x_1
     x_t=k-1 et y_t=0 pour tout t>1
 
-  - si v=2 (v=1 et cycle entre noeuds de même niveau):
+  - si p=2 (cycle entre nœuds de même niveau):
     x_1=0 et y_1=r-1 ou k-1 (suivant si C={} ou pas)
     x_t=0 et y_t=k-1 pour tout t>1
 */
@@ -89,7 +89,7 @@ int ringarytree(query* Q)
        ainsi que le suffixe de x et y dans ce nouveau T. */
 
     while((fx==fy)&&(x>0)&&(y>0)){
-      x--,y--,t--; // on enlève la racine de T
+      --x,--y,--t; // on enlève la racine de T
       t/=d; // t=taille des fils de T
       fx=x/t,fy=y/t; // fils des sous-arbres de x et de y
       x%=t,y%=t; // suppression du préfixe de x et de y
@@ -97,7 +97,7 @@ int ringarytree(query* Q)
     }
 
     /*
-      Ici la situation est la suivante: x et y sont dans des
+      Ici la situation est la suivante : x et y sont dans des
       sous-arbres isomorphes à T de taille t, dans les sous-arbres des
       fils fx et fy. Chacun de ces sous-arbres a d fils. Si fx=fy
       c'est que x est la racine (x=0) car y=0 est impossible puisque
@@ -108,7 +108,6 @@ int ringarytree(query* Q)
                      o   o
                     / \ / \
                      x   y
-
     */
 
     // fx=fy: x et y sont dans le même arbre T
@@ -124,9 +123,11 @@ int ringarytree(query* Q)
       y2=(y2-1)%t2;
       d=k;
     }
+    int cycleEdges=1; // nombre d'arêtes à ajouter pour le cycle
     // si toujours 1er et dernier fils (voisins dans le cycle), on échange x et y
     if(!Q->directed && p==2 && Q->i<=h && Q->j==Q->n-t2){
       swap(&x,&y);
+      if(Q->j==Q->i+t) cycleEdges=2; // cycle à deux sommets
     }else{
       int const b=(t==(Q->n-1)/r)? r:k; // fx,fy fils de niveau 1 ou > 1 ?
       if((fx+1)%b!=fy || (x==0 && Q->i>Q->j)) RET_a(0);
@@ -136,9 +137,9 @@ int ringarytree(query* Q)
     // x et y sont dans des sous-arbres voisins, chacun de taille t
 
     for(;;){
-      if((x==0)&&(y==0)) RET_a(1); // racines voisines
+      if((x==0)&&(y==0)) RET_a(cycleEdges); // racines voisines
       if((x==0)||(y==0)) RET_a(0); // pas même niveau
-      x--,y--,t--,t/=k,fx=x/t,fy=y/t,x%=t,y%=t; // met à jour x,y,t,fx,fy
+      --x,--y,--t,t/=k,fx=x/t,fy=y/t,x%=t,y%=t; // met à jour x,y,t,fx,fy
       if((fx!=k-1)||(fy!=0)) RET_a(0); // il faut x fils k-1 et y fils 0
     }
   }
@@ -165,7 +166,7 @@ int ringarytree(query* Q)
     int d1=father? 1:0,
       d2=t<=1? 0:d,
       d3=nocyclepath || (p==1 && Q->i==Q->n-t)? 0:1,
-      d4=nocyclepath || Q->directed || (p==1 && Q->i<=h) || (level==1 && r==2) || (level==2 && r*k==2)? 0:1;
+      d4=nocyclepath || Q->directed || (p==1 && Q->i<=h)? 0:1;
     Q->d=d1+d2+d3+d4;
     ALLOC(Q->L, Q->d);
     if(father) Q->L[0]=Q->i-fx*t-1;
