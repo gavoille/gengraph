@@ -64,6 +64,7 @@ static bool PlrgChecker(double * val, void * data, cc_info ccInfo)
 }
 
 static double PlrgGenerator(void * data, cc_info ccInfo)
+/* Attention : modifie la requête. */
 {
   (void)data;
   command_data * C = ccInfo.C;

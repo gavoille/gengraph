@@ -4164,7 +4164,7 @@ GRAPHES
 
          /!\[Ce graphe est à revoir, ce n'est plus le graphe Hanoï
          au-delà de b>3. Voir p. 257 du livre [HKP18] où il y a la
-         description du graphe de Hanoï pour n et b quelconque.]/!\
+         description du graphe de Hanoï pour n et b quelconques.]/!\
 
          Graphe de Hanoï généralisé, le graphe de de Hanoï classique est
          obtenu avec b=3. Le paramètre n correspond au nombre de disques
@@ -5218,7 +5218,7 @@ GRAPHES
          ``''hajos''``. On peut aussi le générer en utilisant ``''fdrg''
          3 3 3 1 .``.
 
-....  ``''sunflower'' n`` ((= ``''cage'' 2n 2 2 .``))
+....  ``''sunflower'' n`` ((= ``''cage'' 2n 2 0 .``))
 
          Tournesol à n pétales. C'est un graphe planaire-extérieur à 2n
          sommets composé d'un ``''cycle''`` de longueur n≥3 où chaque

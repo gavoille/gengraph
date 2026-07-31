@@ -177,11 +177,13 @@ int cage(query * Q)
   switch (Q->code) {
 
   case QUERY_INIT:
-    if (k < 1) FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "k", Q->gType, Q->gName, k);
     if (!Q->directed) {
       NALLOC0(DynArr(int), c_j, n);
       for (int i = 0; i < n; ++i) {
-        dynarr_push(&c_j[((i + c_i[i % k]) % n + n) % n], c_i[i % k]);
+        int c = c_i[i % k];
+        if (c != 0 && c != n) {
+          dynarr_push(&c_j[((i + c_i[i % k]) % n + n) % n], c);
+        }
       }
       NALLOC(Slice(int), c_j_2, n);
       for (int i = 0; i < n; ++i) {
@@ -193,26 +195,36 @@ int cage(query * Q)
     RET_n(n);
 
   case QUERY_ADJ:
-    if (Q->j == (Q->i + 1) % n) RET_a(1); // cycle
-    if (Q->j == (Q->i + c_i[Q->i % k] % n + n) % n) RET_a(1); // corde
-    if (Q->directed) RET_a(0);
-    if (Q->i == (Q->j + 1) % n) RET_a(1);
-    if (Q->i == (Q->j + c_i[Q->j % k] % n + n) % n) RET_a(1);
-    RET_a(0);
+    Q->a = 0;
+    if (Q->j == (Q->i + 1) % n) ++Q->a; // cycle
+    if (Q->j == (Q->i + c_i[Q->i % k] % n + n) % n) ++Q->a; // corde
+    if (Q->directed) return 0;
+    if (Q->i == (Q->j + 1) % n) ++Q->a;
+    if (Q->i == (Q->j + c_i[Q->j % k] % n + n) % n) ++Q->a;
+    return 0;
 
   case QUERY_LIST: {
+    if (Q->n == 1) {
+      Q->d = 0;
+      Q->L = NULL;
+      return 0;
+    }
     struct optim * optim = Q->data;
-    Q->d = Q->directed ? 2 : 3 + optim->c_j[Q->i].len;
+    int basicC = c_i[Q->i % k],
+      basicCSpace = basicC == 0 || basicC == n ? 0 : 1;
+    Q->d = (Q->directed ? 1 : 2 + optim->c_j[Q->i].len) + basicCSpace;
     ALLOC(Q->L, Q->d);
     Q->L[0] = (Q->i + 1) % n;
-    Q->L[1] = (Q->i + c_i[Q->i % k] % n + n) % n;
     if (!Q->directed) {
-      Q->L[2] = (Q->i + n - 1) % n;
-      int a = 3;
+      Q->L[1] = (Q->i + n - 1) % n;
+      int a = 2;
       for_slice (int, c, optim->c_j[Q->i]) {
         Q->L[a] = ((Q->i - c) % n + n) % n;
         ++a;
       }
+    }
+    if (basicCSpace == 1) {
+      Q->L[Q->d - 1] = (Q->i + basicC % n + n) % n;
     }
     return 0;
   }

@@ -179,7 +179,7 @@ command_config baseGraphConfs[] = {
     cage,
     CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
     CP_INT_LIST(
-      ("k", CC_INT_BOUNDS_GEN(1, 15)),
+      ("k", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
       { "c_%d", CC_INT_BOUNDS_GEN(-127, 127) },
     ),
   ),
