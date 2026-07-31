@@ -714,6 +714,7 @@ command_config compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("ladder"),
     grid,
+    CP_LOOP(true),
     CP_CONST_INTS(2, 2),
     CP_INTS({ "n", CC_INT_BOUNDS_GEN(-255, 255) }),
   ),
