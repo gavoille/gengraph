@@ -5421,10 +5421,10 @@ GRAPHES
          Graphe de Hajós. Il est composé de trois triangles deux à deux
          partageant un sommet distinct. On peut le dessiner comme un
          triangle dans un triangle plus grand. Il est planaire et
-         possède 6 sommets. C'est un graphe ``''sierpinski''`` ou encore
-         le complémentaire d'un ``''sunlet'' 3``, le complémentaire du
-         ``''netgraph''``, un ``''sunflower'' 3`` ou encore ``''cage'' 6
-         2 0 .``.
+         possède 6 sommets. C'est à la fois un graphe
+         ``''sierpinski''``, le complémentaire d'un ``''sunlet'' 3``, le
+         complémentaire du ``''netgraph''``, un ``''sunflower'' 3`` ou
+         encore ``''cage'' 6 2 0 .``.
 
 ....  ``''house''`` ((= ``''grid'' 5 . ''-op not''``))
 

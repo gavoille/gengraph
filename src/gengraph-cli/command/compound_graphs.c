@@ -499,8 +499,7 @@ command_config compoundGraphConfs[] = {
     cage,
     CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX / 2, 0, 15) }),
     CP_INT_MODIFY(0, IntTimes2),
-    CP_CONST_INTS(2),
-    CP_CONST_INTS(2, 2),
+    CP_CONST_INTS(2, 2, 0),
   ),
   QUERY_CONFIG(
     ("gem"),

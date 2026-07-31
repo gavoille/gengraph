@@ -150,18 +150,18 @@ int op_apex(query * Q)
       }
     } else { // sommet rajouté
       Q->d = subQ->n;
-      REALLOC(Q->L, subQ->n);
-      for (int j = 0; j < subQ->n; ++j) {
+      ALLOC(Q->L, Q->d);
+      for (int j = 0; j < Q->d; ++j) {
         Q->L[j] = j;
       }
       if (n < 0) {
         // on met tous les sommets rajoutés dans une clique non orientée
         REALLOC(Q->L, Q->d + nApex - 1);
         for (int j = subQ->n; j < Q->i; ++j) {
-          Q->L[Q->d + j - subQ->n] = j;
+          Q->L[j] = j;
         }
         for (int j = Q->i + 1; j < Q->n; ++j) {
-          Q->L[Q->d + j - subQ->n - 1] = j;
+          Q->L[j - 1] = j;
         }
         Q->d += nApex - 1;
       }

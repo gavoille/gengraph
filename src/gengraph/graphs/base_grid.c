@@ -77,9 +77,11 @@ int clebsch(query* Q)
     INIT_OPTIM(.rep = Q->data, .qeNextV = -1);
     return 0;
 
-  case QUERY_REINIT:
-    ((struct optim *)Q->data)->qeNextV = -1;
-    return 0;
+  case QUERY_REINIT: {
+    struct optim * optim = Q->data;
+    optim->qeNextV = -1;
+    return graphaux_rep(Q, optim->rep);
+  }
 
   case QUERY_ADJ:
     if ((Q->i | Q->j) == Q->n - 1 && (Q->i & Q->j) == 0) {
