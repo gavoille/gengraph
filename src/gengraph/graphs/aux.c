@@ -9,7 +9,7 @@ int graphaux_storefast(query * Q)
   QUERY_ADJ efficace.
 */
 {
-  Q->genMode = GENMODE_FAST;
+  Q->fast = true;
   query Qcopy = *Q;
   MakeQueryStored(Q);
   Q->code = Qcopy.code;
@@ -177,7 +177,7 @@ void TransferPropertiesToSubQ(query * Q, query * subQ)
 */
 {
   if (!subQ->initialized) {
-    subQ->genMode = Q->genMode;
+    subQ->fast = Q->fast;
     subQ->loop = Q->loop;
     subQ->directed = Q->directed;
   }

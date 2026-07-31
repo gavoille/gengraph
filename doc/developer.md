@@ -38,12 +38,12 @@ while (QueryEdge(Q, &qe_data)) {
 QueryReinit(Q, &qe_data); // Not necessary if you reached the end of the list of edges
 ```
 
-`Q->genMode` gives a hint about how the user wants you to browse the
+`Q->fast` gives a hint about how the user wants you to browse the
 graph, but it’s not mandatory to follow it. If you want to support
 several modes:
-- `GENMODE_NORMAL`: you should browse with `QueryAdj`;
-- `GENMODE_FAST`: you should browse with `QueryEdge`, or `QueryList` if
-  it’s better for you.
+- if `Q->fast` is `false`: you should browse with `QueryAdj`;
+- if `Q->fast` is `true`: you should browse with `QueryEdge`, or
+  `QueryList` if it’s better for you.
 
 All GenGraph graph classes provide adjacency matrix access, so a
 `QueryAdj` call quickly calls the function of the graph class. However,

@@ -411,7 +411,7 @@ int op_subdiv(query * Q)
     if (z < 0) {
       RET_error(GGERR_INVALID_PARAMETER);
     }
-    subQ->genMode = GENMODE_FAST; // sans cela, les boucles peuvent causer un plantage
+    subQ->fast = true; // sans cela, les boucles peuvent causer un plantage
     long m = CountQueryEdges(subQ),
       k = Q->param.i[0] < 0 ? -Q->param.i[0] * m : Q->param.i[0];
     int * distrib = GetSubdivDistribution(&Q->rng, m, k, z);

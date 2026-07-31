@@ -30,18 +30,17 @@ void TestQueryConfigs(char const * title, command_config const confs[], size_t c
 #endif
       command_data C = CommandParamsAutoGen(confs[i]);
       query * Q = CommandData2Query(&C);
-      //if (i == 40 && j == 2) PrintQueryParam(Q, 6);
       {
         query * Q1 = clone_query(Q),
           * Q2 = clone_query(Q);
-        Q2->genMode = GENMODE_FAST;
+        Q2->fast = true;
         EnsureSameQuery(Q1, Q2);
         free_query(Q1);
         free_query(Q2);
       }
       for (int k = 2; k < 8; ++k) {
         query * Q1 = clone_query(Q);
-        Q1->genMode = (k & 1) != 0 ? GENMODE_FAST : GENMODE_NORMAL;
+        Q1->fast = (k & 1) != 0 ? true : false;
         Q1->directed = (k & 2) != 0 ? !Q1->directed : Q1->directed;
         Q1->loop = (k & 4) != 0 ? !Q1->loop : Q1->loop;
         graph * G1 = GenQueryGraph(Q1);

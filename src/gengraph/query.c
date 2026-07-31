@@ -285,7 +285,7 @@ graph * GenQueryGraph(query * Q)
   graph * G = new_graph(Q->n);
   G->sym = false;
 
-  if (Q->genMode == GENMODE_FAST) { // mode -fast
+  if (Q->fast) { // mode -fast
     DegreesZero(G);
     hm_memset(G->L, 0, G->n); // pour le bon fonctionnement de REALLOC()
     NALLOC0(int, dAlloc, G->n); // espace alloué pour chaque sommet
@@ -361,7 +361,7 @@ void MakeQueryStored(query * Q)
   Q->param.QLen = 1;
 
   Q->methods = stored;
-  Q->genMode = GENMODE_FAST;
+  Q->fast = true;
   Q->G = G;
   QueryInit(Q);
 }

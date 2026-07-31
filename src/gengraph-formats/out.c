@@ -117,7 +117,7 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
   InitQueryLabeling(Q, 1);
 
   void (* edgesFct)(FILE *, query *) = // fonction pour écrire des arêtes
-    Q->genMode == GENMODE_FAST ? OutEdgesFast : OutEdges;
+    Q->fast ? OutEdgesFast : OutEdges;
   int * d = // degrés des sommets
     Q->methods == stored ? Q->G->d :
     FORMAT.header || FORMAT.vSize == 1 || COLOR.vColor != VCOLOR_NONE ? CountDegs(Q) : NULL;

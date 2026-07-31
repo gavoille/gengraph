@@ -22,10 +22,10 @@ bool IsSameGraph(query * Q1, query * Q2)
     return false;
   }
 
-  if (Q1->genMode != GENMODE_FAST || Q2->genMode != GENMODE_FAST) {
-    if (Q1->genMode == GENMODE_FAST) {
+  if (!Q1->fast || !Q2->fast) {
+    if (Q1->fast) {
       swap(&Q1, &Q2);
-    } else if (Q2->genMode != GENMODE_FAST) {
+    } else if (!Q2->fast) {
       // mode non -fast pour les deux requêtes
       for (int i = 0; i < Q1->n; ++i) {
         for (int j = Q1->directed ? 0 : i; j < Q1->n; ++j) {

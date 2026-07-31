@@ -271,7 +271,7 @@ bool ParseQueryOptions(void)
   // Génération
   if (ARG_EQ("-fast")) {
     query * Q = GetLastQNonInit(false);
-    Q->genMode = GENMODE_FAST;
+    Q->fast = true;
   } else if (ARG_EQ("-seed")) {
     query * Q = GetLastQNonInit(false);
     NextArg("s", "%" SCNu64, &Q->seed);

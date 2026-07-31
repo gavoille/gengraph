@@ -22,7 +22,7 @@ typedef int query_methods(query * Q);
 struct query {
   // utilisé par les générateurs
   query_methods * methods; // méthodes de la requête, gérées par une seule fonction
-  int genMode; // une valeur GENMODE_*
+  bool fast; // si le mode de génération rapide est activé (option -fast)
   bool loop; // si les boucles sont activées en mode non -fast
   int label; // le mode d'étiquetage : 1=QUERY_NAME, 2=numéros, 3=positions
 
@@ -68,12 +68,6 @@ struct query {
 
   // données internes des méthodes
   void * data; // free_query() appelle free(data), ce qui aide dans la plupart des cas
-};
-
-// Modes de génération (du plus lent et plus complet au plus rapide et plus limité)
-enum {
-  GENMODE_NORMAL, // valeur par défaut : parcours de la matrice d'adjacence
-  GENMODE_FAST,   // -fast : génération des arêtes
 };
 
 // Codes de requête pour identifier la méthode de Q->methods, utilisés aussi par Out()

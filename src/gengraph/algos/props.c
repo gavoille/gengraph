@@ -55,7 +55,7 @@ int * CountDegs(query * Q)
 {
   QueryInit(Q);
   NALLOC0(int, d, Q->n);
-  if (Q->genMode == GENMODE_FAST) { // mode -fast
+  if (Q->fast) { // mode -fast
     query_edge_data qe_data = {};
     while (QueryEdge(Q, &qe_data)) {
       ++d[Q->i];
@@ -87,7 +87,7 @@ int * CountOutDegs(query * Q)
   }
   QueryInit(Q);
   NALLOC0(int, d, Q->n);
-  if (Q->genMode == GENMODE_FAST) { // mode -fast
+  if (Q->fast) { // mode -fast
     query_edge_data qe_data = {};
     while (QueryEdge(Q, &qe_data)) {
       ++d[Q->i];
@@ -129,7 +129,7 @@ long CountQueryEdges(query * Q)
 {
   QueryInit(Q);
   long m = 0;
-  if (Q->genMode == GENMODE_FAST) {
+  if (Q->fast) {
     query_edge_data qe_data = {};
     while (QueryEdge(Q, &qe_data)) {
       ++m;

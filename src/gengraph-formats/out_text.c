@@ -159,7 +159,7 @@ void OutVertex(FILE * file, query * Q, int i)
 {
   fprintf(file, "%s:", QueryName(Q, i));
 
-  if (Q->genMode == GENMODE_FAST) { // mode -fast
+  if (Q->fast) { // mode -fast
     QueryList(Q, i);
     for (int a = 0; a < Q->d; ++a) {
       fprintf(file, " %s", QueryName(Q, Q->L[a]));
