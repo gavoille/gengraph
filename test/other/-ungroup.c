@@ -3,7 +3,7 @@
 
 int main(void)
 {
-  InitTest("-ungroup");
+  InitTest("-ungroup / ]ungroup");
   // ChangeMainSeed(0ul);
 
 

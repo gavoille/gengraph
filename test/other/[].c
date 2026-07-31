@@ -5,7 +5,7 @@
 int main(int argc, char * argv[])
 {
   (void)argc;
-  InitTest("[ ]");
+  InitTest("[ ] / [open / [before");
   // ChangeMainSeed(0ul);
 
 
