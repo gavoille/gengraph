@@ -59,7 +59,7 @@
 */
 
 
-// Graphes fixes
+// Graphes fixes (non orientés)
 query_methods
   tutte, icosahedron, rdodecahedron, herschel, goldner_harary, triplex,
   jaws, starfish, fritsch, soifer, poussin, errera, kittell, frucht,
@@ -68,7 +68,7 @@ query_methods
   rgraph;
 
 
-// Graphes de base
+// Graphes non orientés
 query_methods
   prime, paley, mycielski, ring, cage, gear, crown,
   halfgraph, sumgraph, parachute, chess, klein, rplg, butterfly,

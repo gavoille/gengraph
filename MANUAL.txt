@@ -3193,20 +3193,19 @@ OPTIONS
 
 GRAPHES
 
-      Principalement deux séries de classes de graphes sont prises en
-      charge : [[GRAPHES DE BASE]] et [[GRAPHES COMPOSÉS]]. Ces derniers
-      sont obtenus en paramétrant automatiquement un graphe de base ou
-      orienté.
+      Il y a deux grandes séries de graphes : les graphes de base et les
+      graphes composés. Ces derniers sont obtenus en paramétrant
+      automatiquement un graphe de base.
 
       Une catégorie importante (transversale au découpage de cette
       section) est celle des graphes géométriques, dans lesquels
       l'adjacence est déterminée par les coordonnées associées aux
       sommets, par défaut générées comme avec [[``-xy unif``]].
 
-      Les [[GRAPHES ORIENTÉS]] quant à eux activent tous l'option
-      [[``-directed``]].
+      Les graphes orientés quant à eux activent tous l'option
+      [[``-directed``]] par défaut.
 
-   GRAPHES DE BASE
+   GRAPHES DE BASE NON ORIENTÉS
 
 ....  ``''grid'' n_1 … n_k .``
 
@@ -4820,7 +4819,7 @@ GRAPHES
          Ce graphe passe en état stocké à partir du moment où on tente
          de le lire autrement qu'arête par arête.
 
-   GRAPHES ORIENTÉS
+   GRAPHES DE BASE ORIENTÉS
 
 ....  ``''aqua'' c_1 … c_n .``
 
@@ -4951,7 +4950,7 @@ GRAPHES
          graphe. C'est un ensemble de cycles orientés disjoints sur
          ``n`` sommets.
 
-   GRAPHES COMPOSÉS
+   GRAPHES COMPOSÉS NON ORIENTÉS
 
          Les graphes de cette section n'ont pas leur propre fonction
          d'adjacence : leur invocation construit une requête pour un
@@ -4995,10 +4994,6 @@ GRAPHES
 
          Graphe complet à n sommets K_{n}, c'est-à-dire dont tous les
          sommets sont universels, connectés deux à deux.
-
-....  ``''tournament'' n`` ((= ``''ring'' n . ''-op not'' ''-op half'' [[-noloop]]``))
-
-         Tournoi : graphe complet orienté à n sommets.
 
 ....  ``''matching'' n`` ((= ``''ring'' n . ''-op star'' -1``))
 
@@ -5673,6 +5668,12 @@ GRAPHES
          où 𝛼 est un réel minimisant |n-s(𝛼)| avec p(𝛼)=⌊exp(𝛼/t)⌋ et
          s(𝛼)=∑_{i=1}^{p(𝛼)} ⌊exp(𝛼)/i^t⌋. Ce sont les mêmes graphes
          que ceux générés par Brady-Cowen'06 ou ceux étudiés par Lu'01.
+
+   GRAPHES COMPOSÉS ORIENTÉS
+
+....  ``''tournament'' n`` ((= ``''ring'' n . ''-op not'' ''-op half'' [[-noloop]]``))
+
+         Tournoi : graphe complet orienté à n sommets.
 
 ....  ``''tree-fibo'' n`` ((= ``''calls-tree'' "…" f n .``))
 

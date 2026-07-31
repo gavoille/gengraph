@@ -964,6 +964,8 @@ HISTORIQUE
            graphe est généré en mode [[``-fast``]].
          - Changement de la syntaxe des variantes : utilisation de mots
            clés (sauf pour [[``-check routing``]]).
+         - Le manuel distingue maintenant entre les graphes composés non
+           orientés et les graphes composés orientés.
          - Le quatrième argument de ``''ringarytree''`` devient une
            lettre et devient facultatif.
          - Graphes ``''debruijn''`` et ``''kautz''`` passés dans la

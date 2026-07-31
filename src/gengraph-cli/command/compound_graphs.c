@@ -255,20 +255,6 @@ command_config compoundGraphConfs[] = {
     ),
   ),
   QUERY_CONFIG(
-    ("tournament"),
-    op_half,
-    CP_DIRECTED(),
-    CP_LOOP(false),
-    CP_QUERY_CONFIG(
-      op_not,
-      CP_QUERY_CONFIG(
-        ring,
-        CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
-        CP_CONST_INTS(0),
-      ),
-    ),
-  ),
-  QUERY_CONFIG(
     ("matching"),
     op_star,
     CP_QUERY_CONFIG(
@@ -968,6 +954,20 @@ command_config compoundGraphConfs[] = {
   ),
 
   // Graphes orientés
+  QUERY_CONFIG(
+    ("tournament"),
+    op_half,
+    CP_DIRECTED(),
+    CP_LOOP(false),
+    CP_QUERY_CONFIG(
+      op_not,
+      CP_QUERY_CONFIG(
+        ring,
+        CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
+        CP_CONST_INTS(0),
+      ),
+    ),
+  ),
   QUERY_CONFIG(
     ("tree-fibo"),
     calls_tree,
