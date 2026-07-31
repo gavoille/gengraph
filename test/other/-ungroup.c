@@ -10,7 +10,10 @@ int main(void)
   EnsureGroupSeps(0, {});
 
   Run("null", "[", "null", "null", "null", "]", "null", "null", "[", "null", "]");
-  EnsureGroupSeps(7, { { .type = GROUP_OPENING, .pos = 1 }, { .type = GROUP_CLOSING, .pos = 4 }, { .type = GROUP_OPENING, .pos = 6 }, { .type = GROUP_CLOSING, .pos = 7 } });
+  EnsureGroupSeps(7, {
+      { .type = GROUP_OPENING, .pos = 1 }, { .type = GROUP_CLOSING, .pos = 4 },
+      { .type = GROUP_OPENING, .pos = 6 }, { .type = GROUP_CLOSING, .pos = 7 },
+    });
 
   Run("-ungroup");
   EnsureGroupSeps(7, { { .type = GROUP_OPENING, .pos = 1 }, { .type = GROUP_CLOSING, .pos = 4 } });

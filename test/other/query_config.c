@@ -4,7 +4,7 @@
 #include <gengraph-cli/command/query.h>
 
 
-#define VERBOSE 1
+#define VERBOSE 0
 
 
 void TestQueryConfigs(char const * title, command_config const confs[], size_t confsLen)
