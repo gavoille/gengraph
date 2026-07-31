@@ -225,7 +225,7 @@ bool ParseGroupOptions(void)
     qprop_t prop = QPROPS[GetPropIndex(NextArg("propriété"), true)];
     group_info info = GetCurrentGroupInfo();
     struct qval { int val; int index; } vals[info.nbQ];
-    memset(vals, 0, sizeof(vals));
+    all_zero(vals);
     query * stack[info.nbQ];
     int oldCur = QSTACK.cur;
     for (int i = 0; i < info.nbQ; ++i) {
@@ -235,7 +235,7 @@ bool ParseGroupOptions(void)
     }
     QSTACK.cur = oldCur;
     for (int grp = QSTACK.grpCur; grp >= info.sepIndex; --grp) {
-      int firstQ = grp < 0 ? 1 : QSTACK.groupSeps[grp].pos,
+      int firstQ = grp < 0 ? 0 : QSTACK.groupSeps[grp].pos,
         nbQ = (grp >= QSTACK.grpCur ? QSTACK.cur + 1 : QSTACK.groupSeps[grp + 1].pos) - firstQ;
       QSORT(vals + firstQ - info.firstQ, nbQ, isInv ? fcmp_int_inv : fcmp_int);
     }
