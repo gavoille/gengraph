@@ -2422,7 +2422,7 @@ OPTIONS
             requête absorbée. Cette dernière n'est pas stockée, seul son
             identifiant est conservé pour les tests.
 
-            Ex : gengraph ''load+'' F1 ''load+'' F2 [[-filter]] [[{]] **same-id** }or not .
+            Ex : gengraph ''load+'' F1 ''load+'' F2 [[-filter]] [[{]] **same-id** [[t|}or]] [[t|not]] .
 
             Cet exemple charge les graphes du fichier ``F1`` et supprime
             ceux dont l'identifiant se trouve également dans ``F2``, à
@@ -2590,7 +2590,7 @@ OPTIONS
             mineur K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
 
 ....  ``-weights <mode>``
-....  -weights [default|unif|geom|rand01|file <fichier>] ....
+....  -weights [default|unif|geom|rand01|randm11|file <fichier>] ....
 
          Définit quelles valeurs/poids donner aux arêtes du graphe lors
          de l'exécution de la prochaine commande [[``-check``]]. Ces

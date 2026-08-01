@@ -13,9 +13,7 @@ size_t FDLexUnitSize(FDLexUnit unit)
   Renvoie la taille à allouer pour un tableau recevant le texte d'une
   unité lexicale.
 */
-{
-  return unit.end - unit.start + 1;
-}
+{ return unit.end - unit.start + 1; }
 
 Slice(FDLexUnit) FDLexify(char const * funcDef)
 /*
@@ -85,18 +83,14 @@ FDLexUnit ReadFDLex(FDLexReader * reader)
 }
 
 void BacktrackFDLex(FDLexReader * reader)
-{
-  --reader->pos;
-}
+{ --reader->pos; }
 
 void GetFDLexToken(char const * funcDef, FDLexUnit unit, char buf[])
 /*
   Place dans buf la sous-chaine de funcDef correspondant à unit. buf
   doit être de taille FDLexUnitSize(unit).
 */
-{
-  sprintf(buf, "%.*s", (int)(unit.end - unit.start), funcDef + unit.start);
-}
+{ sprintf(buf, "%.*s", (int)(unit.end - unit.start), funcDef + unit.start); }
 
 
 // Analyseur syntaxique LL
