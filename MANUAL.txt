@@ -1293,7 +1293,6 @@ OPTIONS
             ``sélecteur``.
 
 ....     ``''-op permute''`` ((= ``''random-permutation'' n ''-op apply-giso''``))
-....     ``''-op permute''`` ((= ``''random-permutation'' n ''-op apply-giso''``))
 
             Permute aléatoirement les numéros de sommets. Les numéros de
             sommets demeurent dans [0, n[ où n est le nombre de sommets
@@ -1997,6 +1996,7 @@ OPTIONS
                ``v`` mis à 1 est interprété comme suit (pour activer les
                bits désirés, il faut faire la somme des valeurs entre
                crochets).
+
                - Bit 0 [1] : le routage est réalisé sans les boules de
                  voisinage, ce qui réduit la taille moyenne mais
                  augmente l'étirement maximum.
