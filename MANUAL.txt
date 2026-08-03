@@ -1605,24 +1605,13 @@ OPTIONS
 
    ALGORITHMES
 
-....  ``-check <mode> [<paramètre>]... [variant <v>]``
-....  -check [info|bfs <s_1> … <s_n> .|bellman <s_1> … <s_n> .|stretch|volm|ball <r>|ncc|connected|dfs <s_1> … <s_n> .|deg|edge|edges|degenerate|gcolor|kcolor <k>|kcolorsat <k>|kindepsat <k>|ps1|ps1b|ps1c|ps1x <n>|paths <x> <y>|iso|sub|span|isub|minor|twdeg|tw|clique] [variant <v>] ....
-....  -check radius|diameter|girth ....
+....  ``-check <mode> [<paramètre>]...``
 
          Stocke le graphe sous la forme d'une liste d'adjacence (comme
          avec [[``-store``]]), et lui applique un algorithme. Cette
          option consomme le graphe ; pour le conserver, il faut utiliser
-         ``[[-dup]]`` au préalable.
-
-         Le paramètre ``v`` permet de contrôler certaines
-         fonctionnalités des algorithmes, la valeur par défaut étant
-         ``v``=0. Par exemple, ``-check routing cluster -1 variant 1``
-         calcule une variante du schéma de routage ``cluster``.
-
-         Certaines options absorbent le graphe au sommet de la pile afin
-         de s'en servir comme paramètre. Il est alors lui aussi stocké,
-         et l'algorithme est appliqué sur le graphe qui se trouvait en
-         dessous.
+         ``[[-dup]]`` au préalable. Certaines options (telles que
+         [[``-check iso``]]) consomment deux graphes au lieu d'un seul.
 
          Certaines options ``-check <propriété>`` font redondance avec
          la commande ``[[-prop]] <propriété>`` équivalente, mais
@@ -1965,6 +1954,11 @@ OPTIONS
             - ``hash shuffle`` → h(x)=𝜋(x)%k où 𝜋(x) est une permutation de [0,n[
                              basée sur deux entiers aléatoires de [0,n[
             - ``hash mod``     → h(x)=(x+a)%k où a est aléatoire dans [0,k[
+
+            Le paramètre ``v`` permet de contrôler certaines
+            fonctionnalités des algorithmes, la valeur par défaut étant
+            ``v``=0. Par exemple, ``-check routing cluster -1 variant
+            1`` calcule une variante du schéma de routage ``cluster``.
 
 ....        ``-check routing cluster <k>``
 
@@ -2730,7 +2724,7 @@ OPTIONS
               gengraph ''hypercube'' 3 ''-op star'' 3 **-label depth 2 -2** -visu
 
 ....  ``-format <type>``
-....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|html|tikz|xy|no ....
+....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|html|tikz|xy|none ....
 
          Spécifie le format de sortie. Les valeurs possibles pour
          ``type`` sont :
