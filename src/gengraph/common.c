@@ -64,7 +64,7 @@ char * StrDup(char const * str)
 }
 
 
-void Init(void)
+void InitLibraries(void)
 /* Configure les fonctions d'allocation de HandyMacros. */
 {
   hm_malloc = MallocChecked;

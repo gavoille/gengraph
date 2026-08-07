@@ -13,6 +13,8 @@ int main(int argc, char const * const argv[])
   FILE * manual = fopen(argv[1], "rb");
   if (manual == NULL) exit(EXIT_FAILURE);
 
+  Clih_singleLetterVariables = true;
+
   char const * cmd = getenv("COMP_LINE"), * cursorPosStr = getenv("COMP_POINT");
   int cursorPos = cursorPosStr == NULL ? 0 : atoi(cursorPosStr);
   char cmdBuf[cursorPos + 1];

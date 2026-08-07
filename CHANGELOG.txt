@@ -974,3 +974,5 @@ HISTORIQUE
            ``''kautz''`` et ``''rpartite''``.
          - Ajout des options [[``-xy bricks-[x|y]``]].
          - Nouvel algorithme : [[``-check lexbfs``]].
+         - Le sous-projet Clih devient une bibliothèque externe, voir
+           [[[https://gitlab.com/Frigory33/clih]]].

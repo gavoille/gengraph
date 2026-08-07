@@ -2724,7 +2724,7 @@ OPTIONS
               gengraph ''hypercube'' 3 ''-op star'' 3 **-label depth 2 -2** -visu
 
 ....  ``-format <type>``
-....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-pdf|dot-ps|dot-fig|dot-svg|dot-jpg|dot-gif|dot-png|html|tikz|xy|none ....
+....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-[pdf|ps|fig|svg|jpg|gif|png]|html|tikz|xy|none ....
 
          Spécifie le format de sortie. Les valeurs possibles pour
          ``type`` sont :

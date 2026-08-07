@@ -183,7 +183,7 @@ void Free2(void * * buf, size_t dim1);
 char * StrDup(char const * str);
 
 
-void Init(void);
+void InitLibraries(void);
 
 
 #endif

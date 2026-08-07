@@ -104,9 +104,9 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
 	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
 
-$(BUILD)/lib/libclih.a: | $(BUILD)/lib/
+$(BUILD)/lib/libclih.a: $(wildcard lib/clih/*/*.[ch]) lib/clih/Makefile | $(BUILD)/lib/
 	echo "Compiling Clih..."
-	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) RANLIB=$(RANLIB); cd ../..
+	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) RANLIB=$(RANLIB) MORE_CFLAGS="-I ../handymacros"; cd ../..
 	cp lib/clih/_bin/libclih.a $(BUILD)/lib/
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."

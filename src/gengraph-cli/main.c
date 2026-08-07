@@ -11,6 +11,8 @@
 #include "args/args.h"
 #include <gengraph-formats/format.h>
 
+#include <clih.h>
+
 
 query_stack QSTACK = { .cur = -1, .grpCur = -1 };
 
@@ -29,7 +31,10 @@ int main(int argc, cstring argv[])
       "//////////////////////////////////////\n");
   });
 
-  Init();
+  InitLibraries();
+
+  Clih_singleLetterVariables = true;
+  Clih_showSyntaxErrors = true;
 
   ARGS.argc = argc;
   ARGS.argv = argv;
