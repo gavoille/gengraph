@@ -69,7 +69,7 @@ static double PlrgGenerator(void * data, cc_info ccInfo)
   (void)data;
   command_data * C = ccInfo.C;
   int n = C->param.i[0];
-  double t = (double)RAND64() / UINT64_MAX * 4. + 1.;
+  double t = (double)RAND64() / (double)UINT64_MAX * 4. + 1.; // conversion explicite requise par Clang
   free(C->param.i);
   C->param.i = power_law_seq(n, t, NULL);
   assert(C->param.i != NULL);

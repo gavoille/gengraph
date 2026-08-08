@@ -59,7 +59,9 @@ them, so just copy the prototypes in the files where you use them.
 
 ## How to add a new graph class?
 
-There are three files to edit.
+For a base graph, there are three files to edit. If your graph is a
+compound graph (i.e. an existing graph with specific arguments), you
+just have to create the command (step 3).
 
 ### Create your graph function
 
@@ -127,7 +129,7 @@ together).
 
 Open the file `src/gengraph-cli/command/graphs.c` and use the
 `QUERY_CONFIG` macro to create the configuration for creating a query
-for your graph class, in the array `graphConfs`. Look at existing
+for your graph class, in the array `baseGraphConfs`. Look at existing
 examples to determine how to construct your configuration.
 
 ### Test and document
