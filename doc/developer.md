@@ -64,10 +64,10 @@ There are three files to edit.
 ### Create your graph function
 
 Choose a file in the folder `src/gengraph/graphs/` where you graph
-function should go. It must have the right prefix: `base` or `directed`.
-The files `base.c` and `directed.c` can gather small graph functions.
-Note that there is also `fixed.c` for constant graphs using a specific
-API. If you create a new file, include `common.h` in it.
+function should go. It must have the right prefix: `undir` or
+`directed`. The files `undir.c` and `directed.c` can gather small graph
+functions. Note that there is also `fixed.c` for constant graphs using a
+specific API. If you create a new file, include `common.h` in it.
 
 Create a function for your graph. The usual template is this one:
 ```c
@@ -92,29 +92,30 @@ the following table.
 | `QUERY_REINIT` | None | None | Reinitializes local data, for a new sequence of `QUERY_EDGE` calls. |
 | `QUERY_ADJ` | `Q->i`, `Q->j` | `Q->a` | Tells if the two vertices are adjacent. |
 | `QUERY_LIST` | `Q->i` | `Q->d`, `Q->L` | Returns the neighbors of a vertex. |
-| `QUERY_EDGE` | None | `Q->i`, `Q->j` | Gives the next edge (or `-1, -1` if all were given). |
+| `QUERY_EDGE` | None | `Q->i`, `Q->j` | Gives the next edge, or `-1, -1` if all were given. |
 | `QUERY_NAME` | `Q->i` | `Q->name` | Gives the name of a vertex. |
 | `QUERY_END` | None | None | Frees memory stored in `Q->data`. |
 
 All the command-line parameters are in the substruct `Q->param` of the
 `query` structure.
 
-You can store local data in `Q->data` (this is required for `QUERY_EDGE`
-to function). If `Q->data` contains a struct, it should probably be
-called `struct optim` and initialized with the macro `INIT_OPTIM`
-(`Q->data` was initially used only for optimizations). Look at existing
-examples.
+You can store local data in `Q->data` (note that this is required for
+`QUERY_EDGE` to function). If `Q->data` contains a struct, it should
+probably be called `struct optim` and initialized with the macro
+`INIT_OPTIM` (`Q->data` was initially used only for optimizations). Look
+at existing examples.
 
 `free_query` contains `free(Q->data)` so it is unnecessary to add it in
-`QUERY_END`. `Q->L` (set by `QUERY_LIST`) must be freed by the user.
+`QUERY_END` (if it must not be freed by `free`, it must be `NULL`).
+`Q->L` (set by `QUERY_LIST`) must be freed by the user.
 
 The function should return 0 on success and 1 on failure, but
 `QUERY_REINIT`, `QUERY_ADJ` and `QUERY_END` are considered to be always
 successful, and other codes should either always fail or always succeed.
 
 You can use `graphaux_rep` auxiliary function for graphs where all
-vertices have a small degree. The macros `NEW_REP` and `REP_MATRIX` can
-help. Look at existing examples.
+vertices have a small out-degree (a _k_-orientation). The macros
+`NEW_REP` and `REP_MATRIX` can help. Look at existing examples.
 
 ### Declare the function
 
@@ -124,7 +125,7 @@ together).
 
 ### Create the command
 
-Open the file `src/gengraph-cli/graphs/graphs.c` and use the
+Open the file `src/gengraph-cli/command/graphs.c` and use the
 `QUERY_CONFIG` macro to create the configuration for creating a query
 for your graph class, in the array `graphConfs`. Look at existing
 examples to determine how to construct your configuration.
@@ -148,19 +149,20 @@ very helpful, especially `opaux` to init all parameter queries (look at
 existing usages). `QueryEnd` does not exist because the end is handled
 by `free_query`.
 
-The command must be added in the function `ParseOperationArgs`.
+The command must be added in the file `src/gengraph-cli/command/ops.c`,
+in the `opConfs` array.
 
 ## How to run GenGraph with a debugger or Valgrind?
 
 You can run any of these commands:
 ```
-make debug -j9 && lldb _build/debug/gengraph <some situation>...
+make debug -j9 && lldb _build/debug/gengraph
 ./gengraph /debug <let’s experiment>...
 ./gengraph /valgrind <triggering suspicious memory management>...
 ```
 
 The `/debug` mode of the `gengraph` script just runs the debug version
-of GenGraph: the `NDEBUG` macro is undefined, so `assert` checks are
+of GenGraph: the `NDEBUG` macro is not defined, so `assert` checks are
 done and the statements within `DEBUG(...)` are run.
 
 ## How to run and use tests?
@@ -204,7 +206,7 @@ transitional system was developed to help him.
 It works with the following commands:
 ```
 make merge
-make split-all -j
+make split-all -j9
 ./gengraph /split <args>...
 ```
 

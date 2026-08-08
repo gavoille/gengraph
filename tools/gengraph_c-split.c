@@ -88,7 +88,7 @@ int main(void)
         if (outputFile != NULL) {
           exists = true;
           fseek(outputFile, 0, SEEK_END);
-          if (ftell(outputFile) == contentLen) {
+          if (ftell(outputFile) == (long)contentLen) {
             rewind(outputFile);
             while ((crt = fgetc(outputFile)) != EOF && pos < contentLen && (char)crt == content[pos]) {
               ++pos;
