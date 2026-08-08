@@ -55,7 +55,7 @@ bool qtest_xor(query * Q, void * data)
 
 
 bool qtest_random(query * Q, void * data)
-{ (void)Q; return RAND() <= *(long *)data; }
+{ (void)Q; return RAND() < *(uint64_t *)data; }
 
 
 bool qtest_init(query * Q, void * data)

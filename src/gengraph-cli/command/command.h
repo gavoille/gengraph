@@ -284,23 +284,23 @@ struct command_param {
 */
 
 // Pour générer un groupe plutôt qu'un seul graphe
-#define CP_GEN_GROUP() (command_param){ CPARAM_GEN_GROUP }
+#define CP_GEN_GROUP() { CPARAM_GEN_GROUP }
 
 // Pour fournir les méthodes de la requête
-#define CP_QUERY_METHODS(methods) (command_param){ CPARAM_QUERY_METHODS, .queryMethods = methods }
+#define CP_QUERY_METHODS(methods) { CPARAM_QUERY_METHODS, .queryMethods = methods }
 
 // Pour rendre le graphe orienté par défaut
-#define CP_DIRECTED() (command_param){ CPARAM_DIRECTED }
+#define CP_DIRECTED() { CPARAM_DIRECTED }
 
 // Une nouvelle valeur pour C->loop
-#define CP_LOOP(val) (command_param){ CPARAM_LOOP, .loop = val }
+#define CP_LOOP(val) { CPARAM_LOOP, .loop = val }
 
 // Un mode, par exemple un choix d'algorithme avec -check
-#define CP_MODE(val) (command_param){ CPARAM_MODE, .mode = val }
+#define CP_MODE(val) { CPARAM_MODE, .mode = val }
 
 // Des entiers constants
 #define CP_CONST_INTS(...) \
-  (command_param){ \
+  { \
     CPARAM_CONST_INTS, \
     .nbCstIntVals = lit_array_len(int, { __VA_ARGS__ }), \
     .cstIntVals = (int[]){ __VA_ARGS__ }, \
@@ -308,11 +308,11 @@ struct command_param {
 
 // La modification d'une valeur entière en fonction d'elle-même, avec une fonction
 #define CP_INT_MODIFY(index_, modify_) \
-  (command_param){ CPARAM_INT_MODIFY, .intModify = { .index = index_, .modify = modify_ } }
+  { CPARAM_INT_MODIFY, .intModify = { .index = index_, .modify = modify_ } }
 
 // Une liste d'entiers de longueur fixe
 #define CP_INTS(...) \
-  (command_param){ \
+  { \
     CPARAM_INTS, \
     .nbIntVals = lit_array_len(int_val_info, { __VA_ARGS__ }), \
     .intVals = (int_val_info[]){ __VA_ARGS__ }, \
@@ -320,7 +320,7 @@ struct command_param {
 
 // Une liste de n-uplets d'entiers terminée par ".", version étendue avec un vérificateur global
 #define CP_INT_LIST_EXT(nbItemsInfo, checker_, firstIndex, ...) \
-  (command_param){ \
+  { \
     CPARAM_INT_LIST, \
     .intList = { \
       .nbItems = { va_args(nbItemsInfo) }, \
@@ -340,7 +340,7 @@ struct command_param {
 
 // Une liste de n-uplets d'entiers terminée par ".", la longueur des n-uplets étant C->param.i[paramIndex]
 #define CP_TUPLES_PARAM_LEN(nbItemsInfo, paramIndex, ...) \
-  (command_param){ \
+  { \
     CPARAM_INT_LIST, \
     .intList = { \
       .nbItems = { va_args(nbItemsInfo) }, \
@@ -355,14 +355,14 @@ struct command_param {
 
 // Un entier transformé en autant de 2, pour hypercube
 #define CP_HYPERCUBE(valName, minVal, maxVal, genMinVal, genMaxVal) \
-  (command_param){ \
+  { \
     CPARAM_HYPERCUBE, \
     .intVal = { .name = valName, CC_INT_BOUNDS(minVal, maxVal, genMinVal, genMaxVal) }, \
   }
 
 // Des flottants constants (de type double)
 #define CP_CONST_FLOATS(...) \
-  (command_param){ \
+  { \
     CPARAM_CONST_FLOATS, \
     .nbCstFloatVals = lit_array_len(double, { __VA_ARGS__ }), \
     .cstFloatVals = (double[]){ __VA_ARGS__ }, \
@@ -370,7 +370,7 @@ struct command_param {
 
 // Une liste de flottants de longueur fixe
 #define CP_FLOATS(...) \
-  (command_param){ \
+  { \
     CPARAM_FLOATS, \
     .nbFloatVals = lit_array_len(float_val_info, { __VA_ARGS__ }), \
     .floatVals = (float_val_info[]){ __VA_ARGS__ }, \
@@ -378,7 +378,7 @@ struct command_param {
 
 // Des chaines de caractères constantes
 #define CP_CONST_STRINGS(...) \
-  (command_param){ \
+  { \
     CPARAM_CONST_STRINGS, \
     .nbCstStrVals = lit_array_len(char const *, { __VA_ARGS__ }), \
     .cstStrVals = (char const *[]){ __VA_ARGS__ }, \
@@ -386,7 +386,7 @@ struct command_param {
 
 // Une liste de chaînes de caractères de longueur fixe
 #define CP_STRINGS(...) \
-  (command_param){ \
+  { \
     CPARAM_STRINGS, \
     .nbStrVals = lit_array_len(str_val_info, { __VA_ARGS__ }), \
     .strVals = (str_val_info[]){ __VA_ARGS__ }, \
@@ -394,7 +394,7 @@ struct command_param {
 
 // Une liste de n-uplets de chaînes de caractères terminée par "."
 #define CP_STRING_LIST(nbItemsInfo, ...) \
-  (command_param){ \
+  { \
     CPARAM_STRING_LIST, \
     .strList = { \
       .nbItems = { va_args(nbItemsInfo) }, \
@@ -403,25 +403,25 @@ struct command_param {
   }
 
 // Un sélecteur d'entiers
-#define CP_INTSEL(name) (command_param){ CPARAM_INTSEL, .valName = name }
+#define CP_INTSEL(name) { CPARAM_INTSEL, .valName = name }
 
 // Une modification arbitraire de la commande
 #define CP_COMMAND_MODIFY(modify_, ...) \
-  (command_param){ CPARAM_COMMAND_MODIFY, .commandModify = { .modify = modify_, .data = __VA_ARGS__ } }
+  { CPARAM_COMMAND_MODIFY, .commandModify = { .modify = modify_, .data = __VA_ARGS__ } }
 
 // Une commande prédéfinie
 #define CP_QUERY_CONFIG(methods, ...) \
-  (command_param){ CPARAM_QUERY_CONFIG, .commandConfig = QUERY_CONFIG((), methods, __VA_ARGS__) }
+  { CPARAM_QUERY_CONFIG, .commandConfig = QUERY_CONFIG((), methods, __VA_ARGS__) }
 
 // Un nombre fixe de requêtes prises sur la pile
-#define CP_QUERIES(nb) (command_param){ CPARAM_QUERIES, .nbQueries = nb }
+#define CP_QUERIES(nb) { CPARAM_QUERIES, .nbQueries = nb }
 
 // Un groupe de requêtes, ou jusqu'à deux requêtes précédentes en l'absence de groupe
-#define CP_QUERY_GROUP() (command_param){ CPARAM_QUERY_GROUP, .nbQueries = 2 }
+#define CP_QUERY_GROUP() { CPARAM_QUERY_GROUP, .nbQueries = 2 }
 
 // Un nom de variante facultatif, dont l'indice sera stocké parmi les entiers
 #define CP_VARIANT(...) \
-  (command_param){ \
+  { \
     CPARAM_VARIANT, \
     .variant = { \
       .nb = lit_array_len(char const *, { __VA_ARGS__ }), \
@@ -431,7 +431,7 @@ struct command_param {
 
 // Un nom de variante obligatoire, dont l'indice sera stocké parmi les entiers
 #define CP_MANDATORY_VARIANT(...) \
-  (command_param){ \
+  { \
     CPARAM_VARIANT, \
     .variant = { \
       .nb = lit_array_len(char const *, { __VA_ARGS__ }), \
@@ -442,7 +442,7 @@ struct command_param {
 
 // Un nom de variante obligatoire, indice stocké parmi les entiers et demande d'aide possible
 #define CP_MANDATORY_VARIANT_HELP(helpIndex, ...) \
-  (command_param){ \
+  { \
     CPARAM_VARIANT, \
     .variant = { \
       .nb = lit_array_len(char const *, { __VA_ARGS__ }), \
@@ -453,21 +453,21 @@ struct command_param {
   }
 
 // Un entier, et la variante 1 s'il est signé avec + ou - (entier relatif), 0 sinon
-#define CP_RELINT_VARIANT(...) (command_param){ CPARAM_RELINT_VARIANT, .intVal = { __VA_ARGS__ } }
+#define CP_RELINT_VARIANT(...) { CPARAM_RELINT_VARIANT, .intVal = { __VA_ARGS__ } }
 
 // Le positionnement par défaut
-#define CP_XY_DFL() (command_param){ CPARAM_XY, .xyType = XY_UNIF }
+#define CP_XY_DFL() { CPARAM_XY, .xyType = XY_UNIF }
 
 // Un type de positionnement donné
-#define CP_XY(type) (command_param){ CPARAM_XY, .xyType = type }
+#define CP_XY(type) { CPARAM_XY, .xyType = type }
 
 // Un positionnement en filet avec largeur verticale définie par un des paramètres entiers
 #define CP_XY_MESH(type, paramIndex, round) \
-  (command_param){ CPARAM_XY_MESH, .xyMesh = { type, paramIndex, round } }
+  { CPARAM_XY_MESH, .xyMesh = { type, paramIndex, round } }
 
 // Des paramètres différents en fonction de la présence d'un mot clef
 #define CP_COND_KEYWORD(kw, ifCP_, elseCP_) \
-  (command_param){ \
+  { \
     CPARAM_CONDITIONAL, \
     .cond = { \
       .nbIfCP = lit_array_len(command_param, { va_args(ifCP_) }), \
@@ -481,7 +481,7 @@ struct command_param {
 
 // Des paramètres différents selon qu'un entier de C->param.i est égal à une valeur ou non
 #define CP_COND_INT_VALUE(index_, value_, ifCP_, elseCP_) \
-  (command_param){ \
+  { \
     CPARAM_CONDITIONAL, \
     .cond = { \
       .nbIfCP = lit_array_len(command_param, { va_args(ifCP_) }), \
@@ -496,7 +496,7 @@ struct command_param {
 
 // Des paramètres différents selon que la valeur d'un entier de C->param.i est dans un sélecteur
 #define CP_COND_INT_SEL(index_, sel, ifCP_, elseCP_) \
-  (command_param){ \
+  { \
     CPARAM_CONDITIONAL, \
     .cond = { \
       .nbIfCP = lit_array_len(command_param, { va_args(ifCP_) }), \

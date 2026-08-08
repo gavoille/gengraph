@@ -33,8 +33,10 @@
 */
 #if __STDC_VERSION__ >= 202311L
   #define FALLTHROUGH [[fallthrough]]
-#else
+#elif (defined __GNUC__ && __GNUC__ >= 7) || defined __clang__
   #define FALLTHROUGH __attribute__((fallthrough))
+#else
+  #define FALLTHROUGH (void)0
 #endif
 
 

@@ -218,7 +218,7 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
   TEST_CONFIG("random", random, (), {
       double p; NextArg("p", "%lf", &p);
       CheckProba(p);
-      NALLOCO(long, thresh, (long)(p * (UINT32_MAX + 1.) - 1.));
+      NALLOCO(uint64_t, thresh, (uint64_t)(p * (UINT32_MAX + 1.)));
       AssignData(&test, thresh, &free);
     })
   TEST_CONFIG("init", init, ())
