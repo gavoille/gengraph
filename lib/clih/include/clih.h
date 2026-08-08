@@ -59,6 +59,8 @@ void Clih_instrCasesPrintAll(FILE * file, bool ids);
 
 
 extern Clih_WinSize Clih_winSize;
+extern char const * Clih_htmlIndentation;
+extern int Clih_changelogVersionsHeadingLevel;
 extern char const * Clih_specialTexts[CLIH_TEXT_END];
 extern bool Clih_singleLetterVariables;
 extern bool Clih_showSyntaxErrors;
