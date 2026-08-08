@@ -29,6 +29,7 @@ enum { // Commands accepted by Clih_printHeadings()
 };
 
 enum { // Codes for special texts stored in Clih_specialTexts
+   CLIH_TEXT_LANG,
    CLIH_TEXT_META_AUTHOR,
    CLIH_TEXT_META_DESCRIPTION,
    CLIH_TEXT_META_KEYWORDS,

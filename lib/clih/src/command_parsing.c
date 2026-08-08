@@ -272,13 +272,15 @@ static InstrComponent syntacticTreeOfChoice(InstrLexReader * reader, bool stopOn
       backtrackInstrLex(reader);
       InstrComponent comp = syntacticTreeOfInstrComp(reader);
       if (comp.type == INSTR_COMP_ELLIPSIS && subs.len > 0 && !comp.spaceBefore) {
-         int subIndex = subs.len - 1;
+         size_t subIndex = subs.len - 1;
          while (subIndex > 0 && !subs.data[subIndex].spaceBefore) {
             --subIndex;
          }
+         DynArr(InstrComponent) subs2 = {};
          for (size_t subIndex2 = subIndex; subIndex2 < subs.len; ++subIndex2) {
-            dynarr_push(&comp.subs, subs.data[subIndex2]);
+            dynarr_push(&subs2, subs.data[subIndex2]);
          }
+         comp.subs = slice_on(InstrComponent, subs2);
          while (subs.len > subIndex) {
             dynarr_pop(&subs);
          }

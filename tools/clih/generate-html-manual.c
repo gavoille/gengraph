@@ -20,6 +20,7 @@ int main(int argc, char const * const argv[])
   Clih_singleLetterVariables = true;
   Clih_showSyntaxErrors = true;
 
+  Clih_specialTexts[CLIH_TEXT_LANG] = "fr";
   Clih_specialTexts[CLIH_TEXT_META_AUTHOR] = "Cyril Gavoille et les contributeurs de GenGraph";
   Clih_specialTexts[CLIH_TEXT_META_DESCRIPTION] = "Manuel de GenGraph";
   Clih_specialTexts[CLIH_TEXT_META_KEYWORDS] =

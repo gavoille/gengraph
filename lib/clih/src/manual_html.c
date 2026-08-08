@@ -5,6 +5,7 @@ static TextProcessor escapeHtml, genHtmlId;
 
 
 char const * Clih_specialTexts[CLIH_TEXT_END] = {
+      [CLIH_TEXT_LANG] = "en",
       [CLIH_TEXT_META_AUTHOR] = "",
       [CLIH_TEXT_META_DESCRIPTION] = "",
       [CLIH_TEXT_META_KEYWORDS] = "",
@@ -14,6 +15,7 @@ char const * Clih_specialTexts[CLIH_TEXT_END] = {
    };
 
 static char const * tags[CLIH_TEXT_END] = {
+      [CLIH_TEXT_LANG] = "{{lang}}",
       [CLIH_TEXT_META_AUTHOR] = "{{meta-author}}",
       [CLIH_TEXT_META_DESCRIPTION] = "{{meta-description}}",
       [CLIH_TEXT_META_KEYWORDS] = "{{meta-keywords}}",
@@ -34,11 +36,11 @@ static InitReplacementData(delimiters, (
       { .src = CLIH_WARNING, .dest = "<span class=\"warning\">", .closingDest = "</span>" },
       { .src = CLIH_ERROR, .dest = "<span class=\"error\">", .closingDest = "</span>" },
       { .src = CLIH_LINK_OPEN, .dest = "<a href=\"%s\">", .closingDest = "</a>", .callback = &escapeHtml,
-      .closingSrc = CLIH_LINK_CLOSE, .noInnerRepl = true },
+        .closingSrc = CLIH_LINK_CLOSE, .noInnerRepl = true },
       { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "<a href=\"#-prop_%s\">", .closingDest = "</a>", .callback = &genHtmlId,
-      .closingSrc = CLIH_ANCHOR_CLOSE },
+        .closingSrc = CLIH_ANCHOR_CLOSE },
       { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "<a href=\"#-test_%s\">", .closingDest = "</a>", .callback = &genHtmlId,
-      .closingSrc = CLIH_ANCHOR_CLOSE },
+        .closingSrc = CLIH_ANCHOR_CLOSE },
       { .src = CLIH_ANCHOR_OPEN, .dest = "<a href=\"#%s\">", .closingDest = "</a>", .callback = &genHtmlId, .closingSrc = CLIH_ANCHOR_CLOSE },
       { .src = CLIH_QUERY, .dest = "<a class=\"query\" href=\"#%s\">", .closingDest = "</a>", .callback = &genHtmlId },
       { .src = CLIH_ALIAS_OPEN, .dest = "<span class=\"alias\">(=", .closingDest = ")</span>", .closingSrc = CLIH_ALIAS_CLOSE },
