@@ -2508,7 +2508,7 @@ OPTIONS
 ....     ``-test ps1 .``
 ....     ``-test ps1b .``
 ....     ``-test ps1c .``
-....     ``-test ps1x <n> <u_1> <v_1> … <u_n> <v_n> .``
+....     ``-test ps1x <u_1> <v_1> … <u_n> <v_n> . .``
 
             Test ``ps1``, correspondant à la fonction f(G,{}) décrite
             ci-après.

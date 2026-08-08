@@ -263,11 +263,12 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
   TEST_CONFIG("ps1b", ps1, (PARAMS_INT, 1))
   TEST_CONFIG("ps1c", ps1, (PARAMS_INT, 2))
   TEST_CONFIG("ps1x", ps1, (), {
-      int n;
-      NextArg("n", "%d", &n);
-      if (n < 0) {
-        FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "n", ARGS.cur);
+      int n = 0;
+      while (strcmp(NextArg("."), ".") != 0) {
+        NextArg("v_i");
+        ++n;
       }
+      ARGS.argi -= n * 2 + 1;
       struct {
         int version, len;
         int vals[];
@@ -278,6 +279,7 @@ static qtest_t ParseTestComponentArgs(TestsArray * testsStack)
         NextArg("u_i", "%d", &data[i * 2]);
         NextArg("v_i", "%d", &data[i * 2 + 1]);
       }
+      NextArg(".");
       AssignData(&test, data, &free);
     })
   TEST_CONFIG("tw2", tw2, ())
