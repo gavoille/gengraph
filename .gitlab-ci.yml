@@ -70,7 +70,7 @@ build-test:
     matrix:
       - OPTIONS: ["", "USE_ASAN=1"]
   script:
-    - make -j build-test "$OPTIONS"
+    - make -j9 build-test "$OPTIONS"
   artifacts:
     untracked: true
     when: on_success
@@ -92,21 +92,21 @@ build-ubuntu:
   script:
     - apt update
     - apt install make gcc -y
-    - make -j
+    - make -j9
 
 build-arch:
   extends: .build-different-os
   image: archlinux:latest
   script:
     - yes | pacman -Sy make gcc || true
-    - make -j
+    - make -j9
 
 build-fedora:
   extends: .build-different-os
   image: fedora:latest
   script:
     - yes | dnf install make gcc || true
-    - make -j
+    - make -j9
 
 build-macos:
   stage: build
@@ -119,7 +119,7 @@ build-macos:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
   script:
     - make _build/tools/dependencies CC=clang
-    - make -j _build/gengraph AR=/osxcross/bin/aarch64-apple-darwin25.1-ar RANLIB=/osxcross/bin/aarch64-apple-darwin25.1-ranlib
+    - make -j9 _build/gengraph AR=/osxcross/bin/aarch64-apple-darwin25.1-ar RANLIB=/osxcross/bin/aarch64-apple-darwin25.1-ranlib
 
 test:
   stage: test 
@@ -246,7 +246,7 @@ coverity:
       when: manual
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
   script:
-    - cov-build --dir cov-int make -j
+    - cov-build --dir cov-int make -j9
     - tar czf coverity.tgz cov-int
     - curl --form token="$COVERITY_TOKEN" --form email=gavoille@labri.fr --form file=@coverity.tgz --form version="$CI_COMMIT_SHORT_SHA" --form description="" https://scan.coverity.com/builds?project=GenGraph
   allow_failure: true

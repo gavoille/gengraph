@@ -16,7 +16,7 @@ void InitTest(cstring title)
   affiche un entête.
 */
 {
-  Init();
+  InitLibraries();
 
   TopChrono(0); // initialise tous les chronomètres internes
 
