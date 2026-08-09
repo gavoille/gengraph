@@ -311,6 +311,74 @@ int op_union_de(query * Q)
 }
 
 
+int op_inter(query * Q)
+{
+  switch (Q->code) {
+  case QUERY_INIT: {
+    opaux(Q);
+    if (Q->param.QLen < 1) {
+      char opName[strlen(Q->gType) + strlen(Q->gName) + 1];
+      sprintf(opName, "%s%s", Q->gType, Q->gName);
+      FatalError(GGERR_REQUIRES_GRAPH, opName);
+    }
+    Q->n = Q->param.Q[0]->n;
+    for (size_t Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
+      int subN = Q->param.Q[Qnum]->n;
+      if (Q->n > subN) {
+        Q->n = subN;
+      }
+    }
+    return 0;
+  }
+
+  case QUERY_ADJ:
+    Q->a = INT_MAX;
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
+      Q->a = min(Q->a, QueryAdj(subQ, Q->i, Q->j));
+    }
+    return 0;
+
+  case QUERY_LIST:
+    QueryList(Q->param.Q[0], Q->i);
+    Q->L = Q->param.Q[0]->L;
+    Q->d = Q->param.Q[0]->d;
+    SORT_IF_NEEDED(Q->L, Q->d, fcmp_int);
+    for (size_t Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
+      query * subQ = Q->param.Q[Qnum];
+      QueryList(subQ, Q->i);
+      SORT_IF_NEEDED(subQ->L, subQ->d, fcmp_int);
+      int a = 0, r = 0, subA = 0; // r : nombre de sommets retranchés
+      while (a < Q->d && subA < subQ->d) {
+        if (Q->L[a] < subQ->L[subA]) {
+          ++r;
+          ++a;
+        } else if (Q->L[a] > subQ->L[subA]) {
+          ++subA;
+        } else {
+          Q->L[a - r] = Q->L[a]; // arête acceptée
+          ++a;
+          ++subA;
+        }
+      }
+      free(subQ->L);
+      Q->d = a - r;
+    }
+    REALLOC(Q->L, Q->d);
+    return 0;
+
+  case QUERY_NAME:
+    strcpy(Q->name, QueryName(Q->param.Q[0], Q->i));
+    return 0;
+
+  case QUERY_END:
+    return opaux(Q);
+  }
+
+  return 1;
+}
+
+
 int op_diff(query * Q)
 {
   query * subQ0 = Q->param.QLen == 0 ? NULL : Q->param.Q[0];
@@ -326,16 +394,15 @@ int op_diff(query * Q)
     RET_n(subQ0->n);
 
   case QUERY_ADJ:
-    if (!QueryAdj(subQ0, Q->i, Q->j)) {
-      RET_a(0);
-    }
+    Q->a = QueryAdj(subQ0, Q->i, Q->j);
     for (size_t Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
       int n = Q->param.Q[Qnum]->n;
-      if (Q->i < n && Q->j < n && QueryAdj(Q->param.Q[Qnum], Q->i, Q->j)) {
-        RET_a(0);
+      if (Q->i < n && Q->j < n) {
+        Q->a -= QueryAdj(Q->param.Q[Qnum], Q->i, Q->j);
       }
     }
-    RET_a(1);
+    Q->a = max(0, Q->a);
+    return 0;
 
   case QUERY_LIST:
     QueryList(subQ0, Q->i);
@@ -368,77 +435,7 @@ int op_diff(query * Q)
     return 0;
 
   case QUERY_NAME:
-    strcpy(Q->name,  QueryName(subQ0, Q->i));
-    return 0;
-
-  case QUERY_END:
-    return opaux(Q);
-  }
-
-  return 1;
-}
-
-
-int op_inter(query * Q)
-{
-  switch (Q->code) {
-  case QUERY_INIT: {
-    opaux(Q);
-    if (Q->param.QLen < 1) {
-      char opName[strlen(Q->gType) + strlen(Q->gName) + 1];
-      sprintf(opName, "%s%s", Q->gType, Q->gName);
-      FatalError(GGERR_REQUIRES_GRAPH, opName);
-    }
-    Q->n = Q->param.Q[0]->n;
-    for (size_t Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
-      int subN = Q->param.Q[Qnum]->n;
-      if (Q->n > subN) {
-        Q->n = subN;
-      }
-    }
-    return 0;
-  }
-
-  case QUERY_ADJ: {
-    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
-      query * subQ = Q->param.Q[Qnum];
-      if (!QueryAdj(subQ, Q->i, Q->j)) {
-        RET_a(0);
-      }
-    }
-    RET_a(1);
-  }
-
-  case QUERY_LIST:
-    QueryList(Q->param.Q[0], Q->i);
-    Q->L = Q->param.Q[0]->L;
-    Q->d = Q->param.Q[0]->d;
-    SORT_IF_NEEDED(Q->L, Q->d, fcmp_int);
-    for (size_t Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {
-      query * subQ = Q->param.Q[Qnum];
-      QueryList(subQ, Q->i);
-      SORT_IF_NEEDED(subQ->L, subQ->d, fcmp_int);
-      int a = 0, r = 0, subA = 0; // r : nombre de sommets retranchés
-      while (a < Q->d && subA < subQ->d) {
-        if (Q->L[a] < subQ->L[subA]) {
-          ++r;
-          ++a;
-        } else if (Q->L[a] > subQ->L[subA]) {
-          ++subA;
-        } else {
-          Q->L[a - r] = Q->L[a]; // arête acceptée
-          ++a;
-          ++subA;
-        }
-      }
-      free(subQ->L);
-      Q->d = a - r;
-    }
-    REALLOC(Q->L, Q->d);
-    return 0;
-
-  case QUERY_NAME:
-    strcpy(Q->name,  QueryName(Q->param.Q[0], Q->i));
+    strcpy(Q->name, QueryName(subQ0, Q->i));
     return 0;
 
   case QUERY_END:
