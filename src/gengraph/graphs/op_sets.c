@@ -444,3 +444,58 @@ int op_diff(query * Q)
 
   return 1;
 }
+
+
+int op_sym_diff(query * Q)
+{
+  size_t const nbQ = Q->param.QLen;
+  int const v = Q->param.i[1];
+
+  switch (Q->code) {
+  case QUERY_INIT:
+    opaux(Q);
+    Q->n = 0;
+    for (size_t Qnum = 0; Qnum < nbQ; ++Qnum) {
+      Q->n = max(Q->param.Q[Qnum]->n, Q->n);
+    }
+    return 0;
+
+  case QUERY_ADJ: {
+    if (v == 1) {
+      int maxA1 = 0, maxA2 = 0;
+      for (size_t Qnum = 0; Qnum < nbQ; ++Qnum) {
+        int n = Q->param.Q[Qnum]->n;
+        if (Q->i < n && Q->j < n) {
+          int a = QueryAdj(Q->param.Q[Qnum], Q->i, Q->j);
+          if (a > maxA1) {
+            maxA2 = maxA1;
+            maxA1 = a;
+          } else if (a > maxA2) {
+            maxA2 = a;
+          }
+        }
+      }
+      RET_a(maxA1 - maxA2);
+    }
+    NALLOC0(int, a, nbQ);
+    for (size_t Qnum = 0; Qnum < nbQ; ++Qnum) {
+      int n = Q->param.Q[Qnum]->n;
+      if (Q->i < n && Q->j < n) {
+        a[Qnum] = QueryAdj(Q->param.Q[Qnum], Q->i, Q->j);
+      }
+    }
+    QSORT(a, nbQ, fcmp_int);
+    int oddEven[2] = {}; // nombre d'arêtes présentes un nombre pair ou impair de fois (alterne)
+    for (size_t Qnum = 0; Qnum < nbQ; ++Qnum) {
+      oddEven[Qnum % 2] += a[Qnum] - oddEven[0] - oddEven[1];
+    }
+    free(a);
+    RET_a(oddEven[(nbQ + 1) % 2]);
+  }
+
+  case QUERY_END:
+    return opaux(Q);
+  }
+
+  return 1;
+}

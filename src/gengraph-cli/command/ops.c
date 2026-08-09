@@ -204,14 +204,20 @@ command_config const opConfs[] = {
     CP_QUERY_GROUP(),
   ),
   QUERY_CONFIG(
+    ("inter"),
+    op_inter,
+    CP_QUERY_GROUP(),
+  ),
+  QUERY_CONFIG(
     ("diff"),
     op_diff,
     CP_QUERY_GROUP(),
   ),
   QUERY_CONFIG(
-    ("inter"),
-    op_inter,
+    ("sym-diff"),
+    op_sym_diff,
     CP_QUERY_GROUP(),
+    CP_VARIANT("even-odd", "one"),
   ),
 
   // Isomorphisme

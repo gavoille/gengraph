@@ -1451,14 +1451,6 @@ OPTIONS
 
             Ex : gengraph ''path'' 11 [[-dup]] ''-op union-de'' [[-fast]] ''-op subdiv'' 4 [[-visu]]
 
-....     ``''-op diff''``
-
-            Soustrait du premier graphe les autres. Une arête est
-            présente dans le graphe final si et seulement si elle est
-            présente dans le premier graphe et n'est présente dans aucun
-            des autres graphes du groupe. Le nombre de sommets du graphe
-            final est hérité du premier graphe.
-
 ....     ``''-op inter''``
 
             Réalise l'intersection des graphes. Une arête est présente
@@ -1467,6 +1459,21 @@ OPTIONS
             graphe final est celui du graphe du groupe qui a le moins de
             sommets. Les noms des sommets (``[[-label]] 1``) sont ceux
             du premier graphe.
+
+....     ``''-op diff''``
+
+            Soustrait du premier graphe les autres. Pour chaque arête de
+            ces autres graphes, une arête reliant les mêmes sommets
+            (dans le même sens en orienté) est supprimée du graphe final
+            si elle existe. Le nombre de sommets du graphe final est
+            hérité du premier graphe.
+
+....     ``''-op sym-diff'' [|even-odd|one]``
+
+            Différence symétrique. La variante ``even-odd`` (par défaut)
+            conserve une arête si elle est présente dans un nombre
+            impair de graphes. La variante ``one`` conserve une arête si
+            elle est présente dans exactement un seul graphe.
 
 ....  ISOMORPHISME
 

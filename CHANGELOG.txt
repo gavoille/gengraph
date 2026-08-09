@@ -972,7 +972,8 @@ HISTORIQUE
            catégorie des graphes orientés.
          - Ajout d'étiquettes (``[[-label]] 1``) à ``''debruijn''``,
            ``''kautz''`` et ``''rpartite''``.
-         - Ajout des options [[``-xy bricks-[x|y]``]].
+         - Nouveaux positionnements : [[``-xy bricks-[x|y]``]].
          - Nouvel algorithme : [[``-check lexbfs``]].
+         - Nouvelle opération : [[``-op sym-diff``]].
          - Le sous-projet Clih devient une bibliothèque externe, voir
            [[[https://gitlab.com/Frigory33/clih]]].

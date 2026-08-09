@@ -61,7 +61,7 @@ them, so just copy the prototypes in the files where you use them.
 
 For a base graph, there are three files to edit. If your graph is a
 compound graph (i.e. an existing graph with specific arguments), you
-just have to create the command (step 3).
+can jump directly to step 3: create the command.
 
 ### Create your graph function
 
