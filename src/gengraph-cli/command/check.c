@@ -39,7 +39,7 @@ static int RSVariantGenerator(void * data, cc_info ccInfo)
 }
 
 
-command_config checkConfs[] = {
+command_config const checkConfs[] = {
   CHECK_CONFIG(("info"), CHECK_INFO),
   CHECK_CONFIG(
     ("weights"),

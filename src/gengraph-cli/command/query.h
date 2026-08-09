@@ -19,8 +19,8 @@ query * CommandData2Query(command_data * C);
 query * ParseAlkaneArgs(void);
 
 
-extern command_config baseGraphConfs[], compoundGraphConfs[], opConfs[];
-extern size_t baseGraphConfsLen, compoundGraphConfsLen, opConfsLen;
+extern command_config const baseGraphConfs[], compoundGraphConfs[], opConfs[];
+extern size_t const baseGraphConfsLen, compoundGraphConfsLen, opConfsLen;
 
 
 #endif

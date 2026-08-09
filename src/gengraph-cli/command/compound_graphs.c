@@ -189,7 +189,7 @@ static void TreePartModify(command_data * C, void * data)
 }
 
 
-command_config compoundGraphConfs[] = {
+command_config const compoundGraphConfs[] = {
   // Graphes non orientés
   QUERY_CONFIG(
     ("mesh"),
@@ -1095,4 +1095,4 @@ command_config compoundGraphConfs[] = {
   ),
 };
 
-size_t compoundGraphConfsLen = array_len(compoundGraphConfs);
+size_t const compoundGraphConfsLen = array_len(compoundGraphConfs);

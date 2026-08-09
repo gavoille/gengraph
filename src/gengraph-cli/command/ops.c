@@ -11,7 +11,7 @@ static void SubdivModify(command_data * C, void * data)
 }
 
 
-command_config opConfs[] = {
+command_config const opConfs[] = {
   // Arêtes
   QUERY_CONFIG(
     ("not"),
@@ -272,4 +272,4 @@ command_config opConfs[] = {
   ),
 };
 
-size_t opConfsLen = array_len(opConfs);
+size_t const opConfsLen = array_len(opConfs);

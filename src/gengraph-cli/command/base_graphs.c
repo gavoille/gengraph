@@ -153,7 +153,7 @@ static int CollatzGenerator(void * data, cc_info ccInfo)
 }
 
 
-command_config baseGraphConfs[] = {
+command_config const baseGraphConfs[] = {
   // Graphes non orientés
   QUERY_CONFIG(
     ("grid"),
@@ -1004,4 +1004,4 @@ command_config baseGraphConfs[] = {
   ),
 };
 
-size_t baseGraphConfsLen = array_len(baseGraphConfs);
+size_t const baseGraphConfsLen = array_len(baseGraphConfs);
