@@ -6,6 +6,16 @@
 #include "../xy.h"
 
 
+typedef struct { int u, v; double w; } edge; // une arête avec un poids
+
+
+static int fcmp_edge_w(void const *P, void const *Q)
+/* Compare les poids de deux arêtes. */
+{
+  edge const *e1 = P, *e2 = Q;
+  return dblcmp(e1->w, e2->w);
+}
+
 int mst(query* Q)
 /*
   Utilise stored().
@@ -37,7 +47,7 @@ int mst(query* Q)
         E[t].v=Q->j;
         E[t].w=dist_ij(Q);
       }
-    QSORT(E,t,fcmp_edge); // trie les arêtes de E[] suivant leur poids
+    QSORT(E,t,fcmp_edge_w); // trie les arêtes de E[] suivant leur poids
 
     NALLOCZ(int,parent,n,_i); // pour UNION-FIND
     NALLOC0(int,rang,n);

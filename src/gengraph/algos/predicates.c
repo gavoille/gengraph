@@ -87,6 +87,29 @@ bool IsSameGraph(query * Q1, query * Q2)
 }
 
 
+static int fcmp_profile(void const *P, void const *Q)
+/*
+  Compare deux profils. Les profils de plus grande longueur sont classés
+  avant les plus courts, ceux-ci étant plus discriminants.
+*/
+{
+  int *const *p=P, *const *q=Q;
+  int *A=*p, *B=*q;
+
+  if(*A>*B) return -1; // si longueur(A)>longueur(B), alors A<B
+  if(*A<*B) return 1; // si longueur(A)<longueur(B), alors A>B
+  // ici, profils de même longueur n=A[0]
+
+  int n=*A; // surtout ne pas utiliser A[1]
+
+  for(int u=2;u<n;u++){
+    if(A[u]<B[u]) return -1;
+    if(A[u]>B[u]) return 1;
+  }
+
+  return 0;
+}
+
 int *Isomorphism(graph* G, graph* H)
 /*
   Renvoie un tableau P <> NULL ssi G est isomorphe à H. Si tel est le

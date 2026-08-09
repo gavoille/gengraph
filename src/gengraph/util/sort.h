@@ -55,17 +55,11 @@ inline int _dblcmp(double p, double q, int dfl)
 int fcmp_int(void const *P, void const *Q);
 int fcmp_int_inv(void const *P, void const *Q);
 int fcmp_double(void const *P, void const *Q);
-int fcmp_angle(void const *P, void const *Q);
 
 fcmp_t fcmp_tabint(int const *T);
 fcmp_t fcmp_tabinteq(int const *T);
 fcmp_t fcmp_tabdbl(double const *T);
 
-int fcmp_couple(void const *P, void const *Q);
-int fcmp_point(void const *P, void const *Q);
-int fcmp_profile(void const *P, void const *Q);
-int fcmp_stretch(void const *P, void const *Q);
-int fcmp_edge(void const *P, void const *Q);
 
 void qsort2(void* T1, size_t w1, void* T2, size_t w2, size_t n, fcmp_t fcmp);
 

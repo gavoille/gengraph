@@ -13,6 +13,10 @@
 #define FAIL_ROUTING -1000000 // constante suffisamment <0 pour provoquer un échec de routage
 
 
+// un triplet d'entiers (avec un long)
+typedef struct { int x, y; long z; } triplet;
+
+
 /* Fonctions à passer en argument à MinMaxMoy */
 static int MMM_TableSize(int i, void const *data)
 {
@@ -149,7 +153,17 @@ void free_rs_cluster_tables(rs_cluster_tables *X)
 }
 
 
-int fcmp_contigue(void const *P, void const *Q)
+static int fcmp_stretch(void const *P, void const *Q)
+/*
+  Compare les ratios P.x/P.y et Q.x/Q.y, dans le cas de ratios
+  irréductibles. Sert pour routing_test().
+*/
+{
+  triplet const *p = P, *q = Q;
+  return intcmp(p->x * q->y, p->y * q->x);
+}
+
+static int fcmp_contigue(void const *P, void const *Q)
 /* Compare les champs .v d'une structure "contigue" (pour AGMNT). */
 {
   contigue const *p = P, *q = Q;

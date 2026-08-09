@@ -1,6 +1,4 @@
 #include "sort.h"
-#include "../xy.h"
-#include "math.h"
 
 
 // Quelques autres fonctions de comparaison sont dans routing_schemes.c
@@ -17,13 +15,6 @@ int fcmp_int_inv(void const *P, void const *Q)
 
 int fcmp_double(void const *P, void const *Q)
 { return dblcmp(*(double const *)P, *(double const *)Q); }
-
-int fcmp_angle(void const *P, void const *Q)
-/* Compare deux angles <XP,YP> et <XQ,YQ> pour qsort2(). */
-{
-  double const *p = P, *q = Q;
-  return dblcmp(angle(p[0], p[1]), angle(q[0], q[1]));
-}
 
 
 static union {
@@ -81,64 +72,6 @@ fcmp_t fcmp_tabdbl(double const *T)
 {
   fcmp_T.d = T;
   return fcmp_tabdbl_internal;
-}
-
-
-int fcmp_couple(void const *P, void const *Q)
-/* Compare deux couples d'entiers. */
-{
-  couple const *p = P, *q = Q;
-  return p->i != q->i ? intcmp(p->i, q->i) : intcmp(p->j, q->j);
-}
-
-int fcmp_point(void const *P, void const *Q)
-/*
-  Compare deux points (paire de deux flottants) selon x, puis selon y en
-  cas d'égalité.
-*/
-{
-  point const *p = P, *q = Q;
-  return dblcmp(p->x, q->x, dblcmp(p->y, q->y));
-}
-
-int fcmp_profile(void const *P, void const *Q)
-/*
-  Compare deux profils. Les profils de plus grande longueur sont classés
-  avant les plus courts, ceux-ci étant plus discriminants.
-*/
-{
-  int *const *p=P, *const *q=Q;
-  int *A=*p, *B=*q;
-
-  if(*A>*B) return -1; // si longueur(A)>longueur(B), alors A<B
-  if(*A<*B) return 1; // si longueur(A)<longueur(B), alors A>B
-  // ici, profils de même longueur n=A[0]
-
-  int n=*A; // surtout ne pas utiliser A[1]
-
-  for(int u=2;u<n;u++){
-    if(A[u]<B[u]) return -1;
-    if(A[u]>B[u]) return 1;
-  }
-
-  return 0;
-}
-
-int fcmp_stretch(void const *P, void const *Q)
-/*
-  Compare les ratios P.x/P.y et Q.x/Q.y, dans le cas de ratios
-  irréductibles. Sert pour routing_test().
-*/
-{
-  triplet const *p = P, *q = Q;
-  return intcmp(p->x * q->y, p->y * q->x);
-}
-
-int fcmp_edge(void const *P, void const *Q)
-/* Compare les poids de deux arêtes. */
-{
-  edge const *e1 = P, *e2 = Q;
-  return dblcmp(e1->w, e2->w);
 }
 
 
