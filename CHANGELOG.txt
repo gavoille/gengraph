@@ -974,6 +974,7 @@ HISTORIQUE
            ``''kautz''`` et ``''rpartite''``.
          - Nouveaux positionnements : [[``-xy bricks-[x|y]``]].
          - Nouvel algorithme : [[``-check lexbfs``]].
-         - Nouvelle opération : [[``-op sym-diff``]].
+         - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
+           choice``]].
          - Le sous-projet Clih devient une bibliothèque externe, voir
            [[[https://gitlab.com/Frigory33/clih]]].

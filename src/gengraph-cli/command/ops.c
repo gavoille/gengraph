@@ -266,6 +266,11 @@ command_config const opConfs[] = {
     CP_QUERIES(2),
   ),
   QUERY_CONFIG(
+    ("choice"),
+    op_choice,
+    CP_QUERY_GROUP_WITH_MIN(1),
+  ),
+  QUERY_CONFIG(
     ("line-graph"),
     op_linegraph,
     CP_QUERIES(1),

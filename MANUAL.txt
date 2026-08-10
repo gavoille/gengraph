@@ -1555,6 +1555,12 @@ OPTIONS
             deux graphes sont affichés. Les deux graphes doivent avoir
             le même nombre de sommets.
 
+....     ``''-op choice''``
+
+            Absorbe un groupe d'au moins un graphe et fournit l'un des
+            graphes du groupe, choisi aléatoirement uniformément. Notez
+            que les graphes non choisis n'auront pas à être générés.
+
 ....     ``''-op line-graph''``
 
             Calcule le graphe ligne dit aussi graphe adjoint. Les arêtes
@@ -2319,7 +2325,8 @@ OPTIONS
 
          Certains tests absorbent le graphe se trouvant au sommet de la
          pile afin de l'utiliser comme paramètre. La description du test
-         parle alors d'un « graphe absorbé ».
+         parle alors d'un « graphe absorbé ». Le graphe pour lequel le
+         test est effectué est le précédent.
 
          Il est possible d'imbriquer des blocs de contrôle dans les
          tests : voir [[CONTRÔLE DU FLUX DE COMMANDES]].

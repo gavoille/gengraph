@@ -172,3 +172,40 @@ int op_names(query * Q)
 
   return opaux_unary_samev(Q);
 }
+
+
+int op_choice(query * Q)
+{
+  query * subQ = Q->param.Q[0];
+
+  switch (Q->code) {
+  case QUERY_INIT: {
+    size_t chosenQ = randomu_r(&Q->rng, Q->param.QLen);
+    for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
+      if (Qnum != chosenQ) {
+        free_query(Q->param.Q[Qnum]);
+      }
+    }
+    Q->param.Q[0] = Q->param.Q[chosenQ];
+    Q->param.QLen = 1;
+    REALLOC(Q->param.Q, 1);
+    return opaux_unary_samev(Q);
+  }
+
+  case QUERY_LIST:
+    QueryList(subQ, Q->i);
+    Q->d = subQ->d;
+    Q->L = subQ->L;
+    subQ->L = NULL;
+    return 0;
+
+  case QUERY_EDGE:
+    if (QueryCall(subQ, EDGE) != 0) {
+      return 1;
+    }
+    Q->i = subQ->i, Q->j = subQ->j;
+    return 0;
+  }
+
+  return opaux_unary_samev(Q);
+}

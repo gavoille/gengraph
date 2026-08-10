@@ -120,7 +120,7 @@ query_methods
 
 // Opérations
 query_methods
-  op_not, op_loop, op_simplify, op_sort, op_names,
+  op_not, op_loop, op_simplify, op_sort, op_names, op_choice,
   op_del_e, op_del_v, op_filter_v, op_filter_deg, op_prune, op_redirect,
   op_half, op_transpose,
   op_linegraph, op_linegraph_root,
