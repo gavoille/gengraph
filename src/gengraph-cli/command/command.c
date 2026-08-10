@@ -567,13 +567,19 @@ static void CommandParamQueryGroup(command_data * C, command_param param)
   if (HasClosedGroupAtEnd()) {
     --QSTACK.grpCur;
     group_info info = GetCurrentGroupInfo();
+    nbTaken = info.nbQ;
+    if (nbTaken < param.nbMinQueries) {
+      FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, nbTaken, param.nbMinQueries);
+    }
     PutQueriesInCommand(C, info.nbQ, QSTACK.stack + info.firstQ);
     --QSTACK.grpCur;
     QSTACK.cur -= info.nbQ;
-    nbTaken = info.nbQ;
   } else {
     int nbAvail = QSTACK.grpCur < 0 ? QSTACK.cur + 1 : QSTACK.cur - QSTACK.groupSeps[QSTACK.grpCur].pos + 1;
     nbTaken = min(nbAvail, param.nbQueries);
+    if (nbTaken < param.nbMinQueries) {
+      FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, nbTaken, param.nbMinQueries);
+    }
     QSTACK.cur -= nbTaken;
     PutQueriesInCommand(C, nbTaken, QSTACK.stack + QSTACK.cur + 1);
   }

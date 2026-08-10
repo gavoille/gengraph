@@ -211,7 +211,7 @@ command_config const opConfs[] = {
   QUERY_CONFIG(
     ("diff"),
     op_diff,
-    CP_QUERY_GROUP(),
+    CP_QUERY_GROUP_WITH_MIN(1),
   ),
   QUERY_CONFIG(
     ("sym-diff"),

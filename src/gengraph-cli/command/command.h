@@ -243,8 +243,10 @@ struct command_param {
     // CP_QUERY_CONFIG
     command_config commandConfig;
 
-    // CP_QUERIES
-    int nbQueries;
+    // CP_QUERIES, CP_QUERY_GROUP
+    struct {
+      int nbQueries, nbMinQueries;
+    };
 
     // CP_VARIANT, CP_MANDATORY_VARIANT, CP_MANDATORY_VARIANT_HELP
     struct {
@@ -418,6 +420,9 @@ struct command_param {
 
 // Un groupe de requêtes, ou jusqu'à deux requêtes précédentes en l'absence de groupe
 #define CP_QUERY_GROUP() { CPARAM_QUERY_GROUP, .nbQueries = 2 }
+
+// Un groupe de requêtes comme ci-dessus, mais qui doit contenir une requête au minimum
+#define CP_QUERY_GROUP_WITH_MIN(min) { CPARAM_QUERY_GROUP, .nbQueries = 2, .nbMinQueries = 1 }
 
 // Un nom de variante facultatif, dont l'indice sera stocké parmi les entiers
 #define CP_VARIANT(...) \

@@ -381,16 +381,11 @@ int op_inter(query * Q)
 
 int op_diff(query * Q)
 {
-  query * subQ0 = Q->param.QLen == 0 ? NULL : Q->param.Q[0];
+  query * subQ0 = Q->param.Q[0];
 
   switch (Q->code) {
   case QUERY_INIT:
     opaux(Q);
-    if (Q->param.QLen < 1) {
-      char opName[strlen(Q->gType) + strlen(Q->gName) + 1];
-      sprintf(opName, "%s%s", Q->gType, Q->gName);
-      FatalError(GGERR_REQUIRES_GRAPH, opName);
-    }
     RET_n(subQ0->n);
 
   case QUERY_ADJ:
