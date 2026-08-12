@@ -1,6 +1,8 @@
 #include "command.h"
-#include "../check.h"
+#include "args.h"
 #include "../util.h"
+#include "../algos/props.h"
+#include "../algos/check.h"
 #include "../args/args.h"
 
 

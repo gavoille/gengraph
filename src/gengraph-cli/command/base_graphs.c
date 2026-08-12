@@ -1,4 +1,4 @@
-#include "query.h"
+#include "configs.h"
 #include "../util.h"
 #include "../args/args.h"
 #include <gengraph/xy.h>

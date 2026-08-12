@@ -4,7 +4,7 @@
 #include "../util/sort.h"
 #include "../query.h"
 #include "algos.h"
-#include <gengraph-cli/check_print.h>
+#include <gengraph-cli/algos/check_print.h>
 #include <gengraph-cli/util.h>
 
 #include <locale.h>

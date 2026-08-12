@@ -165,17 +165,26 @@ bool HasClosedGroupAtEnd(void)
   return lastSep.type == GROUP_CLOSING && lastSep.pos > QSTACK.cur;
 }
 
-group_info GetCurrentGroupInfo(void)
+group_info GetCurrentGroupInfo(bool forGraph)
 /*
   Fournit des informations sur le groupe actuel. Il s'agit du dernier
   groupe qui n'a pas été fermé, ou l'ensemble de la pile si tous les
-  groupes ont été fermés (auquel cette fonction retourne sepIndex=-1 et
-  firstQ=0).
+  groupes ont été fermés (auquel cas cette fonction retourne sepIndex=-1
+  et firstQ=0).
+
+  Si forGraph=true, le groupe retourné est celui de
+  QSTACK.stack[QSTACK.cur], ce qui est différent du groupe actuel si ce
+  dernier est vide.
 */
 {
   group_info info;
   int depth = 0;
   info.sepIndex = QSTACK.grpCur + 1;
+  if (forGraph) {
+    while (info.sepIndex > 0 && QSTACK.groupSeps[info.sepIndex - 1].pos > QSTACK.cur) {
+      --info.sepIndex;
+    }
+  }
   do {
     --info.sepIndex;
     if (info.sepIndex < 0 || QSTACK.groupSeps[info.sepIndex].type == GROUP_OPENING) {

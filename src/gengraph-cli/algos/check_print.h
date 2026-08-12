@@ -1,8 +1,8 @@
-#ifndef GENGRAPH_CLI_CHECK_PRINT_H
-#define GENGRAPH_CLI_CHECK_PRINT_H
+#ifndef GENGRAPH_CLI_ALGOS_CHECK_PRINT_H
+#define GENGRAPH_CLI_ALGOS_CHECK_PRINT_H
 
 
-#include "util.h"
+#include "../util.h"
 
 
 #define PLURAL(n) ((n) >= 2 ? "s" : "")

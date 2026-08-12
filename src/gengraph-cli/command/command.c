@@ -1,7 +1,9 @@
 #include "command.h"
-#include "query.h"
+#include "configs.h"
+#include "args.h"
 #include "../util.h"
 #include "../args/args.h"
+#include "../algos/tests.h"
 #include <gengraph/xy.h>
 
 
@@ -24,7 +26,7 @@ int IntBoundsGenerator(void * data, cc_info ccInfo)
 {
   (void)ccInfo;
   int * bounds = data;
-  return randomu(bounds[3] - bounds[2] + 1) + bounds[2];
+  return randomu((int64_t)bounds[3] - bounds[2] + 1) + bounds[2];
 }
 
 bool IntBounds2Checker(int * val, void * data, cc_info ccInfo)
@@ -185,6 +187,14 @@ static void PutQueriesInCommand(command_data * C, int n, query * Qarray[n])
   C->param.QLen += n;
 }
 
+static void PutTestsInCommand(command_data * C, int n, qtest_t * tests[n])
+/* Place les tests du tableau fourni à la fin de C->param.t. */
+{
+  REALLOC(C->param.t, C->param.tLen + n);
+  memcpy(C->param.t + C->param.tLen, tests, n * sizeof(*tests));
+  C->param.tLen += n;
+}
+
 
 /*
   Déclaration anticipée des tableaux d'exécution d'une instruction de
@@ -214,10 +224,6 @@ static void CommandParamQueryMethods(command_data * C, command_param param)
 /* Fournit des méthodes de requête (CP_QUERY_METHODS). */
 { C->queryMethods = param.queryMethods; }
 
-static void CommandParamMode(command_data * C, command_param param)
-/* Fournit un mode (CP_MODE). */
-{ C->mode = param.mode; }
-
 static void CommandParamDirected(command_data * C, command_param param)
 /* Rend le graphe orienté et avec boucles par défaut (CP_DIRECTED). */
 {
@@ -229,6 +235,14 @@ static void CommandParamDirected(command_data * C, command_param param)
 static void CommandParamLoop(command_data * C, command_param param)
 /* Affecte une nouvelle valeur à C->loop (CP_LOOP). */
 { C->loop = param.loop; }
+
+static void CommandParamMode(command_data * C, command_param param)
+/* Fournit un mode (CP_MODE). */
+{ C->mode = param.mode; }
+
+static void CommandParamTestFunc(command_data * C, command_param param)
+/* Fournit la fonction d'un test (CP_TEST_FUNC). */
+{ C->fqtest = param.fqtest; }
 
 static void CommandParamConstInts(command_data * C, command_param param)
 /* Ajoute des constantes à C->param.i (CP_CONST_INTS). */
@@ -516,6 +530,10 @@ static void CommandParamIntSelAG(command_data * C, command_param param)
   C->param.sel = new_intsel("t");
 }
 
+static void CommandParamConstIntSel(command_data * C, command_param param)
+/* Ajoute un sélecteur d'entiers constant (CP_CONST_INTSEL). */
+{ C->param.sel = new_intsel(param.valName); }
+
 static void CommandParamCommandModify(command_data * C, command_param param)
 /*
   Exécute une fonction sur la commande, dans le but de la modifier
@@ -566,7 +584,7 @@ static void CommandParamQueryGroup(command_data * C, command_param param)
   int nbTaken;
   if (HasClosedGroupAtEnd()) {
     --QSTACK.grpCur;
-    group_info info = GetCurrentGroupInfo();
+    group_info info = GetCurrentGroupInfo(false);
     nbTaken = info.nbQ;
     if (nbTaken < param.nbMinQueries) {
       FatalError(GGERR_REQUIRES_MORE_GRAPHS, GetCurInstrStr().s, nbTaken, param.nbMinQueries);
@@ -586,6 +604,30 @@ static void CommandParamQueryGroup(command_data * C, command_param param)
   ++C->param.iLen;
   REALLOC(C->param.i, C->param.iLen);
   C->param.i[C->param.iLen - 1] = nbTaken;
+}
+
+static void CommandParamQueryIdCL(command_data * C, command_param param)
+/*
+  Désalloue la requête au sommet de la pile en prenant son identifiant
+  (CP_QUERY_ID).
+*/
+{
+  (void)param;
+  query * Q = GetLastQuery();
+  ++C->param.iLen;
+  REALLOC(C->param.i, C->param.iLen);
+  C->param.i[C->param.iLen - 1] = Q->id;
+  free_query(Q);
+  --QSTACK.cur;
+}
+
+static void CommandParamQueryIdAG(command_data * C, command_param param)
+/* Génère un seul entier (CP_QUERY_ID). */
+{
+  ++C->param.iLen;
+  REALLOC(C->param.i, C->param.iLen);
+  int_val_info info = param.intVal;
+  C->param.i[C->param.iLen - 1] = info.generator(info.data, (cc_info){ -1, -1, C });
 }
 
 static void CommandParamVariantCL(command_data * C, command_param param)
@@ -658,6 +700,43 @@ static void CommandParamRelIntVariantAG(command_data * C, command_param param)
     *val = abs(*val);
   }
   C->param.i[C->param.iLen - 2] = variant;
+}
+
+static void CommandParamProp(command_data * C, command_param param)
+/* Trouve et affecte la propriété correspondante (CP_PROP). */
+{ C->param.prop = &QPROPS[GetPropIndex(param.propName, true)]; }
+
+static void CommandParamTestConfigCL(command_data * C, command_param param)
+/*
+  Ajoute un test particulier, en configurant ses paramètres avec la
+  ligne de commande (CP_TEST_CONFIG).
+*/
+{
+  command_data subC = CommandParamsCommandLine(param.commandConfig);
+  qtest_t * test = CommandData2Test(&subC);
+  PutTestsInCommand(C, 1, &test);
+}
+
+static void CommandParamTestConfigAG(command_data * C, command_param param)
+/*
+  Ajoute un test particulier, en configurant ses paramètres
+  aléatoirement (CP_TEST_CONFIG).
+*/
+{
+  command_data subC = CommandParamsAutoGen(param.commandConfig);
+  qtest_t * test = CommandData2Test(&subC);
+  PutTestsInCommand(C, 1, &test);
+}
+
+static void CommandParamTests(command_data * C, command_param param)
+/* Prend un nombre fixe de tests sur la pile (CP_TESTS). */
+{
+  size_t nbNeededTests = param.nbQueries;
+  if (nbNeededTests > TSTACK.len) {
+    FatalError(GGERR_REQUIRES_MORE_TESTS, GetCurInstrStr().s, (int)TSTACK.len, (int)nbNeededTests);
+  }
+  PutTestsInCommand(C, nbNeededTests, TSTACK.tests + TSTACK.len - nbNeededTests);
+  TSTACK.len -= nbNeededTests;
 }
 
 static void CommandParamXY(command_data * C, command_param param)
@@ -738,9 +817,10 @@ static void CommandParamConditionalAG(command_data * C, command_param param)
 static apply_param_t applyParamCL[] = {
     [CPARAM_GEN_GROUP] = CommandParamGenGroup,
     [CPARAM_QUERY_METHODS] = CommandParamQueryMethods,
-    [CPARAM_MODE] = CommandParamMode,
     [CPARAM_DIRECTED] = CommandParamDirected,
     [CPARAM_LOOP] = CommandParamLoop,
+    [CPARAM_MODE] = CommandParamMode,
+    [CPARAM_TEST_FUNC] = CommandParamTestFunc,
     [CPARAM_CONST_INTS] = CommandParamConstInts,
     [CPARAM_INTS] = CommandParamIntsCL,
     [CPARAM_INT_MODIFY] = CommandParamIntModify,
@@ -752,12 +832,17 @@ static apply_param_t applyParamCL[] = {
     [CPARAM_STRINGS] = CommandParamStringsCL,
     [CPARAM_STRING_LIST] = CommandParamStringListCL,
     [CPARAM_INTSEL] = CommandParamIntSelCL,
+    [CPARAM_CONST_INTSEL] = CommandParamConstIntSel,
     [CPARAM_COMMAND_MODIFY] = CommandParamCommandModify,
     [CPARAM_QUERY_CONFIG] = CommandParamQueryConfigCL,
     [CPARAM_QUERIES] = CommandParamQueries,
     [CPARAM_QUERY_GROUP] = CommandParamQueryGroup,
+    [CPARAM_QUERY_ID] = CommandParamQueryIdCL,
     [CPARAM_VARIANT] = CommandParamVariantCL,
     [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantCL,
+    [CPARAM_PROP] = CommandParamProp,
+    [CPARAM_TEST_CONFIG] = CommandParamTestConfigCL,
+    [CPARAM_TESTS] = CommandParamTests,
     [CPARAM_XY] = CommandParamXY,
     [CPARAM_XY_MESH] = CommandParamXYMesh,
     [CPARAM_CONDITIONAL] = CommandParamConditionalCL,
@@ -765,9 +850,10 @@ static apply_param_t applyParamCL[] = {
   applyParamAG[] = {
     [CPARAM_GEN_GROUP] = CommandParamGenGroup,
     [CPARAM_QUERY_METHODS] = CommandParamQueryMethods,
-    [CPARAM_MODE] = CommandParamMode,
     [CPARAM_DIRECTED] = CommandParamDirected,
     [CPARAM_LOOP] = CommandParamLoop,
+    [CPARAM_MODE] = CommandParamMode,
+    [CPARAM_TEST_FUNC] = CommandParamTestFunc,
     [CPARAM_CONST_INTS] = CommandParamConstInts,
     [CPARAM_INTS] = CommandParamIntsAG,
     [CPARAM_INT_MODIFY] = CommandParamIntModify,
@@ -779,12 +865,17 @@ static apply_param_t applyParamCL[] = {
     [CPARAM_STRINGS] = CommandParamStringsAG,
     [CPARAM_STRING_LIST] = CommandParamStringListAG,
     [CPARAM_INTSEL] = CommandParamIntSelAG,
+    [CPARAM_CONST_INTSEL] = CommandParamConstIntSel,
     [CPARAM_COMMAND_MODIFY] = CommandParamCommandModify,
     [CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
     [CPARAM_QUERIES] = CommandParamQueries,
     [CPARAM_QUERY_GROUP] = CommandParamQueryGroup,
+    [CPARAM_QUERY_ID] = CommandParamQueryIdAG,
     [CPARAM_VARIANT] = CommandParamVariantAG,
     [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
+    [CPARAM_PROP] = CommandParamProp,
+    [CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
+    [CPARAM_TESTS] = CommandParamTests,
     [CPARAM_XY] = CommandParamXY,
     [CPARAM_XY_MESH] = CommandParamXYMesh,
     [CPARAM_CONDITIONAL] = CommandParamConditionalAG,

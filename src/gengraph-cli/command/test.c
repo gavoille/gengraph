@@ -1,0 +1,382 @@
+#include "command.h"
+#include "configs.h"
+#include "../algos/tests.h"
+#include "../util.h"
+#include "../args/args.h"
+
+
+#define TEST_CONFIG(names, func, ...) COMMAND_CONFIG(names, CP_TEST_FUNC(func), __VA_ARGS__)
+
+
+typedef qtest_t * qtest_ptr_t;
+DeclareDynArr(qtest_ptr_t);
+
+
+tests_stack_t TSTACK;
+
+
+command_config const
+  andTestConfig =
+    TEST_CONFIG(
+      ("and"),
+      qtest_and,
+      CP_TESTS(2),
+    ),
+  orTestConfig =
+    TEST_CONFIG(
+      ("or"),
+      qtest_or,
+      CP_TESTS(2),
+    ),
+  testConfigs[] = {
+    TEST_CONFIG(("true"), qtest_true),
+    TEST_CONFIG(
+      ("not"),
+      qtest_not,
+      CP_TESTS(1),
+    ),
+    andTestConfig,
+    orTestConfig,
+    TEST_CONFIG(
+      ("xor"),
+      qtest_xor,
+      CP_TESTS(2),
+    ),
+    TEST_CONFIG(
+      ("random"),
+      qtest_random,
+      CP_FLOATS({ "p", CC_FLOAT_PROBA() }),
+    ),
+    TEST_CONFIG(("init"), qtest_init),
+    TEST_CONFIG(("store"), qtest_store),
+    TEST_CONFIG(
+      ("same-id"),
+      qtest_same_id,
+      CP_QUERY_ID(CC_INT_BOUNDS_GEN(0, 99)),
+    ),
+    TEST_CONFIG(
+      ("same"),
+      qtest_same,
+      CP_QUERIES(1),
+    ),
+    TEST_CONFIG(
+      ("iso"),
+      qtest_iso,
+      CP_QUERIES(1),
+    ),
+    TEST_CONFIG(
+      ("has-minor"),
+      qtest_minor,
+      CP_QUERIES(1),
+      CP_CONST_INTS(1),
+    ),
+    TEST_CONFIG(
+      ("is-minor"),
+      qtest_minor,
+      CP_QUERIES(1),
+      CP_CONST_INTS(0),
+    ),
+    TEST_CONFIG(
+      ("has-sub"),
+      qtest_sub,
+      CP_QUERIES(1),
+      CP_CONST_INTS(1),
+    ),
+    TEST_CONFIG(
+      ("is-sub"),
+      qtest_sub,
+      CP_QUERIES(1),
+      CP_CONST_INTS(0),
+    ),
+    TEST_CONFIG(
+      ("has-isub"),
+      qtest_isub,
+      CP_QUERIES(1),
+      CP_CONST_INTS(1),
+    ),
+    TEST_CONFIG(
+      ("is-isub"),
+      qtest_isub,
+      CP_QUERIES(1),
+      CP_CONST_INTS(0),
+    ),
+    TEST_CONFIG(
+      ("deg"),
+      qtest_deg,
+      CP_INTSEL("sélecteur"),
+    ),
+    TEST_CONFIG(("forest"), qtest_forest),
+    TEST_CONFIG(
+      ("tree"),
+      qtest_and,
+      CP_TEST_CONFIG(qtest_forest),
+      CP_TEST_CONFIG(
+        qtest_prop,
+        CP_PROP("cc"),
+        CP_CONST_INTSEL("1"),
+      ),
+    ),
+    TEST_CONFIG(
+      ("cycle"),
+      qtest_not,
+      CP_TEST_CONFIG(qtest_forest),
+    ),
+    TEST_CONFIG(
+      ("bipartite"),
+      qtest_prop,
+      CP_PROP("gcolor"),
+      CP_CONST_INTSEL("<3"),
+    ),
+    TEST_CONFIG(
+      ("ps1"),
+      qtest_ps1,
+      CP_CONST_INTS(0),
+    ),
+    TEST_CONFIG(
+      ("ps1b"),
+      qtest_ps1,
+      CP_CONST_INTS(1),
+    ),
+    TEST_CONFIG(
+      ("ps1c"),
+      qtest_ps1,
+      CP_CONST_INTS(2),
+    ),
+    TEST_CONFIG(
+      ("ps1x"),
+      qtest_ps1,
+      CP_CONST_INTS(3),
+      CP_INT_LIST(
+        ("n", CC_VERTEX_NUM(0, 0)),
+        { "u_%d", CC_VERTEX_NUM(0, -1) },
+        { "v_%d", CC_INT_BOUNDS(0, 1, 0, 1) },
+      ),
+    ),
+  };
+
+size_t const testConfigsLen = array_len(testConfigs);
+
+
+qtest_t * CommandData2Test(command_data * C)
+/*
+  Crée et renvoie le test correspondant aux données de commande
+  fournies.
+*/
+{
+  NALLOCO(qtest_t, test, {});
+
+  test->fqtest = C->fqtest;
+  test->param.i = C->param.i;
+  test->param.d = C->param.d;
+  if (C->param.Q != NULL) {
+    test->param.Q = C->param.Q[0];
+    free(C->param.Q);
+  }
+  test->param.sel = C->param.sel;
+  test->param.prop = C->param.prop;
+  test->param.t = C->param.t;
+  test->param.tLen = C->param.tLen;
+
+  return test;
+}
+
+void free_test(qtest_t * test)
+{
+  free(test->param.i);
+  free(test->param.d);
+  free_query(test->param.Q);
+  free_intsel(test->param.sel);
+  for (size_t i = 0; i < test->param.tLen; ++i) {
+    free_test(test->param.t[i]);
+  }
+  free(test->param.t);
+  free(test);
+}
+
+
+int GetPropIndex(char const * propName, bool mustHaveProp)
+/*
+  Renvoie l'indice dans QPROPS de la propriété dont le nom est propName.
+  Si ce nom n'est pas trouvé, soit c'est une erreur fatale (si
+  mustHaveProp est vrai), soit on renvoie -1. Si mustHaveProp est vrai,
+  il faut avoir propName=ARGS.cur pour le bon affichage de l'erreur.
+*/
+{
+  if (mustHaveProp) {
+    CheckHelpTestProp(1, true);
+  }
+  int i = 0;
+  while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, propName) != 0) {
+    ++i;
+  }
+  if (QPROPS[i].name != NULL) {
+    return i;
+  }
+  if (mustHaveProp) {
+    FatalError(GGERR_INVALID_TEST_OR_PROP, propName, ARGS.argi);
+  }
+  return -1;
+}
+
+
+static qtest_t * ParseTestComponentArgs(void)
+/*
+  Cherche si l'argument actuel de la ligne de commande correspond à
+  l'une des configurations de test fournies. Si oui, retourne le
+  test préparé avec les arguments suivants. Si non, on cherche parmi les
+  propriétés. Si rien de trouvé, erreur fatale.
+*/
+{
+  for (size_t i = 0; i < testConfigsLen; ++i) {
+    for (int j = 0; j < testConfigs[i].nbNames; ++j) {
+      if (ARG_EQ(testConfigs[i].names[j])) {
+        char const * testName = ARGS.cur;
+        command_data C = CommandParamsCommandLine(testConfigs[i]);
+        qtest_t * test = CommandData2Test(&C);
+        test->name = testName;
+        return test;
+      }
+    }
+  }
+  if (GetPropIndex(ARGS.cur, false) >= 0) {
+    // il y a une propriété qui correspond au nom donné par l'utilisateur
+    command_config const propConfig = TEST_CONFIG((), qtest_prop, CP_PROP(ARGS.cur), CP_INTSEL("sélecteur"));
+    command_data C = CommandParamsCommandLine(propConfig);
+    qtest_t * test = CommandData2Test(&C);
+    test->name = "prop"; // pour faire la différence avec les alias tels que « connected »
+    return test;
+  }
+  FatalError(GGERR_INVALID_TEST_OR_PROP, ARGS.cur, ARGS.argi);
+}
+
+
+static void ParseTestArgsRec(int begin, int end, void * data)
+/*
+  Lit les tests de la ligne de commande de façon en agissant sur
+  testsStack. La lecture des arguments commence à la position begin et
+  se termine soit au "." marqueur de fin s'il est rencontré soit à
+  l'arrivée à la position end.
+*/
+{
+  DynArr(qtest_ptr_t) * testsStack = data;
+  size_t firstBlockOpen = ARGS.nbBlockOpen;
+
+  ARGS.argi = begin - 1;
+  NextArg("test");
+  while (ARGS.argi < end && !ARG_EQ(".")) {
+
+    if (ParseControlFlowOptions(firstBlockOpen, &ParseTestArgsRec, testsStack)) {
+
+    } else if (ARG_IN("}and", "}or")) {
+      CheckHelpTestProp(1, false);
+      if (ARGS.nbBlockOpen <= firstBlockOpen) {
+        FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
+      } else if (!HasClosedGroupAtEnd()) {
+        FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.cur, ARGS.argi);
+      }
+      command_config const * testConf = (command_config const *[]){ &andTestConfig, &orTestConfig }[ARGS.caseI];
+      int grp = QSTACK.grpCur - 1,
+        begin = ARGS.blockOpen[ARGS.nbBlockOpen - 1] + 1,
+        end = ARGS.argi;
+      while (QSTACK.grpCur >= grp && QSTACK.cur >= QSTACK.groupSeps[grp].pos) {
+        ParseTestArgsRec(begin, end, testsStack);
+        char const * testName = ARGS.cur;
+        CheckHelpTestProp(1, false);
+        command_data C = CommandParamsCommandLine(*testConf);
+        qtest_t * test = CommandData2Test(&C);
+        test->name = testName;
+        while (testsStack->len > TSTACK.len) { // met à jour la pile de tests locale
+          dynarr_pop(testsStack);
+        }
+        dynarr_push(testsStack, test);
+      }
+      --ARGS.nbBlockOpen;
+      QSTACK.grpCur = min(grp - 1, QSTACK.grpCur);
+
+    } else {
+      CheckHelpTestProp(1, false);
+
+      qtest_t * test = ParseTestComponentArgs();
+      while (testsStack->len > TSTACK.len) { // met à jour la pile de tests locale
+        dynarr_pop(testsStack);
+      }
+      dynarr_push(testsStack, test);
+
+      RemoveGroupsAfterStack();
+    }
+
+    TSTACK.tests = testsStack->data; // rend disponible la pile de tests
+    TSTACK.len = testsStack->len;
+
+    NextArg(testsStack->len == 1 && ARGS.nbBlockOpen <= firstBlockOpen ? "." : "test"); // test suivant
+  }
+}
+
+qtest_t * ParseTestArgs(void)
+/*
+  Renvoie le test correspondant aux arguments de la ligne de commande.
+  Il peut être composé en notation polonaise inversée (avec des tests
+  comme « not » ou « and ») et doit dans tous les cas être terminé par
+  un argument ".". ARGS.argi doit se trouver sur l'argument précédant le
+  test lors de l'appel de cette fonction.
+*/
+{
+  DynArr(qtest_ptr_t) testsStack = {};
+  size_t firstBlockOpen = ARGS.nbBlockOpen;
+  TSTACK = (tests_stack_t){};
+
+  ParseTestArgsRec(ARGS.argi + 1, ARGS.argc, &testsStack);
+
+  if (testsStack.len != 1) {
+    FatalError(GGERR_INVALID_TESTS_STACK_SIZE, ARGS.cur, ARGS.argi, 1, (int)testsStack.len);
+  } else if (ARGS.nbBlockOpen > firstBlockOpen) {
+    Warning(GGWARN_MISSING_BLOCK_CLOSING, ARGS.nbBlockOpen - firstBlockOpen);
+    ARGS.nbBlockOpen = firstBlockOpen;
+  }
+  qtest_t * test = testsStack.data[0];
+  free(testsStack.data);
+  return test;
+}
+
+
+static fixed_str GetTestNameRec(qtest_t * test, int depth)
+/*
+  Essaie de générer une description sympathique du test donné en
+  paramètre. On ne va pas à une profondeur de plus de 2.
+*/
+{
+  fixed_str name;
+  if (test->name == NULL) { // pour les alias composés (comme « cycle »), attention à la bidouille
+    name.s[0] = '\0';
+  } else if (depth >= 2) {
+    strcpy(name.s, "…");
+  } else if (test->param.tLen >= 1) {
+    if (test->param.tLen == 2) {
+      fixed_str subName1 = GetTestNameRec(test->param.t[0], depth + 1),
+        subName2 = GetTestNameRec(test->param.t[1], depth + 1);
+      if (subName1.s[0] == '\0' && subName2.s[0] == '\0') {
+        strcpy(name.s, test->name);
+      } else {
+        sprintf(name.s, "(%s) %s (%s)", subName1.s, test->name, subName2.s);
+      }
+    } else {
+      int pos = sprintf(name.s, "%s", test->name);
+      for (size_t i = 0; i < test->param.tLen; ++i) {
+        fixed_str subName = GetTestNameRec(test->param.t[i], depth + 1);
+        if (subName.s[0] != '\0') {
+          pos += sprintf(name.s + pos, " (%s)", subName.s);
+        }
+      }
+    }
+  } else if (test->param.sel != NULL) {
+    fixed_str selDesc = IntSelDesc(test->param.sel);
+    char const * testName = strcmp(test->name, "prop") == 0 ? test->param.prop->name : test->name;
+    sprintf(name.s, "%s%s%s", testName, selDesc.s[0] == '\0' ? "" : " ", selDesc.s);
+  } else {
+    strcpy(name.s, test->name);
+  }
+  return name;
+}
+
+fixed_str GetTestName(qtest_t * test)
+{ return GetTestNameRec(test, 0); }

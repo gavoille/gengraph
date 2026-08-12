@@ -1,5 +1,6 @@
 #include "args/args.h"
 #include "config.h"
+#include "command/args.h"
 
 #include <unistd.h>
 
@@ -159,8 +160,10 @@ void CheckHelp(int level)
   }
 }
 
-void CheckHelpTestProp(bool isProp)
+void CheckHelpTestProp(int level, bool isProp)
 {
+  ARGS.stack[level] = ARGS.argi;
+  ARGS.stackLen = level + 1;
   if (ARGS.argi + 1 < ARGS.argc && strcmp(ARGS.argv[ARGS.argi + 1], "?") == 0) {
     char const * primaryOption = isProp || GetPropIndex(ARGS.cur, false) >= 0 ? "-prop" : "-test";
     char option[strlen(primaryOption) + strlen(ARGS.cur) + 2];

@@ -1,5 +1,5 @@
-#include "query_prop.h"
-#include "util.h"
+#include "props.h"
+#include "../util.h"
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/exploration.h>
 #include <gengraph/query.h>
@@ -7,7 +7,10 @@
 
 
 static int qprop_stack(query * Q)
-{ (void)Q; return QSTACK.cur + 1; }
+{
+  (void)Q;
+  return QSTACK.cur + 1;
+}
 
 
 static int qprop_id(query * Q)
@@ -17,21 +20,7 @@ static int qprop_id(query * Q)
 static int qprop_grp_id(query * Q)
 {
   (void)Q;
-  int sepIndex = QSTACK.grpCur;
-  while (sepIndex >= 0 && QSTACK.groupSeps[sepIndex].pos > QSTACK.cur) {
-    --sepIndex;
-  }
-  ++sepIndex;
-  int depth = 0;
-  do {
-    --sepIndex;
-    if (sepIndex < 0 || QSTACK.groupSeps[sepIndex].type == GROUP_OPENING) {
-      --depth;
-    } else {
-      ++depth;
-    }
-  } while (depth >= 0);
-  return sepIndex < 0 ? -1 : QSTACK.groupSeps[sepIndex].id;
+  return QSTACK.grpCur < 0 ? -2 : QSTACK.groupSeps[QSTACK.grpCur].id;
 }
 
 
@@ -49,7 +38,10 @@ static int qprop_groups(query * Q)
 
 
 static int qprop_grp_size(query * Q)
-{ (void)Q; return GetCurrentGroupInfo().nbQ; }
+{
+  (void)Q;
+  return GetCurrentGroupInfo(true).nbQ;
+}
 
 
 static int qprop_cl_grp_size(query * Q)

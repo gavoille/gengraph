@@ -7,6 +7,11 @@
 #include <gengraph/query.h>
 
 
+typedef struct qprop_t qprop_t;
+typedef struct qtest_t qtest_t;
+typedef bool fqtest_t(query * Q, qtest_t * test);
+
+
 /*
   Données sur une commande, à utiliser pour initialiser une requête, un
   test, un algorithme, etc.
@@ -23,6 +28,9 @@ struct command_data {
   // pour les algorithmes (-check)
   int mode;
 
+  // pour les tests (-test, ...)
+  fqtest_t * fqtest;
+
   // paramètres divers
   struct {
     int * i; size_t iLen;
@@ -30,6 +38,10 @@ struct command_data {
     char * * s; size_t sLen;
     query * * Q; size_t QLen;
     intsel_t * sel;
+
+    // tests uniquement
+    qprop_t const * prop;
+    qtest_t * * t; size_t tLen;
   } param;
 };
 
@@ -135,6 +147,7 @@ typedef enum {
   CPARAM_DIRECTED,
   CPARAM_LOOP,
   CPARAM_MODE,
+  CPARAM_TEST_FUNC,
   CPARAM_CONST_INTS,
   CPARAM_INTS,
   CPARAM_INT_MODIFY,
@@ -146,12 +159,17 @@ typedef enum {
   CPARAM_STRINGS,
   CPARAM_STRING_LIST,
   CPARAM_INTSEL,
+  CPARAM_CONST_INTSEL,
   CPARAM_COMMAND_MODIFY,
   CPARAM_QUERY_CONFIG,
   CPARAM_QUERIES,
   CPARAM_QUERY_GROUP,
+  CPARAM_QUERY_ID,
   CPARAM_VARIANT,
   CPARAM_RELINT_VARIANT,
+  CPARAM_PROP,
+  CPARAM_TESTS,
+  CPARAM_TEST_CONFIG,
   CPARAM_XY,
   CPARAM_XY_MESH,
   CPARAM_CONDITIONAL,
@@ -180,6 +198,9 @@ struct command_param {
     // CP_MODE
     int mode;
 
+    // CP_TEST_FUNC
+    fqtest_t * fqtest;
+
     // CP_CONST_INTS
     struct {
       int nbCstIntVals;
@@ -201,7 +222,7 @@ struct command_param {
     // CP_INT_LIST
     int_list_info intList;
 
-    // CP_HYPERCUBE, CP_RELINT_VARIANT
+    // CP_QUERY_ID, CP_HYPERCUBE, CP_RELINT_VARIANT
     int_val_info intVal;
 
     // CP_CONST_FLOATS
@@ -231,7 +252,7 @@ struct command_param {
     // CP_STRING_LIST
     str_list_info strList;
 
-    // CP_INTSEL
+    // CP_INTSEL, CP_CONST_INTSEL
     char const * valName;
 
     // CP_COMMAND_MODIFY
@@ -240,10 +261,10 @@ struct command_param {
       void * data;
     } commandModify;
 
-    // CP_QUERY_CONFIG
+    // CP_QUERY_CONFIG, CP_TEST_CONFIG
     command_config commandConfig;
 
-    // CP_QUERIES, CP_QUERY_GROUP
+    // CP_QUERIES, CP_QUERY_GROUP, CP_TESTS
     struct {
       int nbQueries, nbMinQueries;
     };
@@ -255,6 +276,9 @@ struct command_param {
       bool mandatory;
       int checkHelpIndex;
     } variant;
+
+    // CP_PROP
+    char const * propName;
 
     // CP_XY
     int xyType;
@@ -299,6 +323,9 @@ struct command_param {
 
 // Un mode, par exemple un choix d'algorithme avec -check
 #define CP_MODE(val) { CPARAM_MODE, .mode = val }
+
+// Pour fournir la fonction du test
+#define CP_TEST_FUNC(func) { CPARAM_TEST_FUNC, .fqtest = func }
 
 // Des entiers constants
 #define CP_CONST_INTS(...) \
@@ -407,6 +434,9 @@ struct command_param {
 // Un sélecteur d'entiers
 #define CP_INTSEL(name) { CPARAM_INTSEL, .valName = name }
 
+// Un sélecteur d'entiers constant
+#define CP_CONST_INTSEL(desc) { CPARAM_CONST_INTSEL, .valName = desc }
+
 // Une modification arbitraire de la commande
 #define CP_COMMAND_MODIFY(modify_, ...) \
   { CPARAM_COMMAND_MODIFY, .commandModify = { .modify = modify_, .data = __VA_ARGS__ } }
@@ -423,6 +453,9 @@ struct command_param {
 
 // Un groupe de requêtes comme ci-dessus, mais qui doit contenir une requête au minimum
 #define CP_QUERY_GROUP_WITH_MIN(min) { CPARAM_QUERY_GROUP, .nbQueries = 2, .nbMinQueries = 1 }
+
+// L'identifiant de la requête au sommet de la pile, en désallouant cette requête
+#define CP_QUERY_ID(...) { CPARAM_QUERY_ID, .intVal = { __VA_ARGS__ } }
 
 // Un nom de variante facultatif, dont l'indice sera stocké parmi les entiers
 #define CP_VARIANT(...) \
@@ -459,6 +492,15 @@ struct command_param {
 
 // Un entier, et la variante 1 s'il est signé avec + ou - (entier relatif), 0 sinon
 #define CP_RELINT_VARIANT(...) { CPARAM_RELINT_VARIANT, .intVal = { __VA_ARGS__ } }
+
+// Une propriété de requête (qprop_t)
+#define CP_PROP(name) { CPARAM_PROP, .propName = name }
+
+// Un sous-test prédéfini
+#define CP_TEST_CONFIG(func, ...) { CPARAM_TEST_CONFIG, .commandConfig = TEST_CONFIG((), func, __VA_ARGS__) }
+
+// Des sous-tests pris sur la pile
+#define CP_TESTS(nbTests) { CPARAM_TESTS, .nbQueries = nbTests }
 
 // Le positionnement par défaut
 #define CP_XY_DFL() { CPARAM_XY, .xyType = XY_UNIF }

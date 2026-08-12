@@ -33,7 +33,7 @@ typedef struct {
 } group_info;
 
 bool HasClosedGroupAtEnd(void);
-group_info GetCurrentGroupInfo(void);
+group_info GetCurrentGroupInfo(bool forGraph);
 
 
 #endif

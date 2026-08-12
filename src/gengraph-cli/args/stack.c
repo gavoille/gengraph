@@ -1,5 +1,7 @@
 #include "args.h"
 #include "../util.h"
+#include "../algos/tests.h"
+#include "../command/args.h"
 #include <gengraph/util/sort.h>
 #include <gengraph/query.h>
 
@@ -80,7 +82,7 @@ bool ParseStackOptions(void)
 }
 
 
-static int ExtractAll(qtest_t test, bool invertTest)
+static int ExtractAll(qtest_t * test, bool invertTest)
 /*
   Place au sommet de la pile les graphes pour lequel le test actuel est
   vrai (ou faux si invertTest est vrai). Seul le groupe actuel est
@@ -89,26 +91,33 @@ static int ExtractAll(qtest_t test, bool invertTest)
   graphe extrait est retourné.
 */
 {
-  group_info info = GetCurrentGroupInfo();
+  int const oldQCur = QSTACK.cur, // on sauvegarde les deux curseurs pour les modifier pour les tests
+    oldGrpCur = QSTACK.grpCur;
+  group_info info = GetCurrentGroupInfo(false);
   query * winners[info.nbQ];
-  int newPos = info.firstQ, grp = info.sepIndex + 1;
-  for (int oldPos = info.firstQ; oldPos <= QSTACK.cur; ++oldPos) {
-    for (; grp <= QSTACK.grpCur && QSTACK.groupSeps[grp].pos <= oldPos; ++grp) {
-      QSTACK.groupSeps[grp].pos -= oldPos - newPos;
+  int newPos = info.firstQ,
+    grp = info.sepIndex + 1;
+  for (QSTACK.cur = info.firstQ; QSTACK.cur <= oldQCur; ++QSTACK.cur) {
+    for (; grp <= oldGrpCur && QSTACK.groupSeps[grp].pos <= QSTACK.cur; ++grp) {
+      QSTACK.groupSeps[grp].pos -= QSTACK.cur - newPos;
     }
-    if (test.test(QSTACK.stack[oldPos], test.data) != invertTest) {
-      winners[oldPos - newPos] = QSTACK.stack[oldPos];
+    QSTACK.grpCur = oldGrpCur; // pour GetCurrentGroupInfo()
+    QSTACK.grpCur = GetCurrentGroupInfo(true).sepIndex;
+    if (test->fqtest(QSTACK.stack[QSTACK.cur], test) != invertTest) {
+      winners[QSTACK.cur - newPos] = QSTACK.stack[QSTACK.cur];
     } else {
-      QSTACK.stack[newPos] = QSTACK.stack[oldPos];
+      QSTACK.stack[newPos] = QSTACK.stack[QSTACK.cur];
       ++newPos;
     }
   }
-  for (; grp <= QSTACK.grpCur; ++grp) {
+  for (; grp <= oldGrpCur; ++grp) {
     QSTACK.groupSeps[grp].pos = newPos;
   }
-  for (int i = newPos; i <= QSTACK.cur; ++i) {
+  for (int i = newPos; i <= oldQCur; ++i) {
     QSTACK.stack[i] = winners[i - newPos];
   }
+  QSTACK.cur = oldQCur;
+  QSTACK.grpCur = oldGrpCur;
   return newPos;
 }
 
@@ -151,7 +160,7 @@ bool ParseGroupOptions(void)
 
   // Actions sur les identifiants
   } else if (ARG_EQ("-grp-id")) {
-    int grp = GetCurrentGroupInfo().sepIndex;
+    int grp = GetCurrentGroupInfo(false).sepIndex;
     if (grp < 0) {
       FatalError(GGERR_REQUIRES_OPEN_GROUP, ARGS.argv[ARGS.stack[0]], ARGS.argi);
     }
@@ -159,7 +168,7 @@ bool ParseGroupOptions(void)
     NextArg("id", "%d", &id);
     QSTACK.groupSeps[grp].id = id < 0 ? -1 : id;
   } else if (ARG_EQ("-forget-ids")) {
-    group_info info = GetCurrentGroupInfo();
+    group_info info = GetCurrentGroupInfo(false);
     for (int i = 0; i < info.nbQ; ++i) {
       query * Q = QSTACK.stack[info.firstQ + i];
       InitializedIsError(Q, true);
@@ -168,7 +177,7 @@ bool ParseGroupOptions(void)
   } else if (ARG_EQ("-shift-ids")) {
     int s;
     NextArg("s", "%d", &s);
-    group_info info = GetCurrentGroupInfo();
+    group_info info = GetCurrentGroupInfo(false);
     for (int i = 0; i < info.nbQ; ++i) {
       query * Q = QSTACK.stack[info.firstQ + i];
       InitializedIsError(Q, true);
@@ -179,16 +188,23 @@ bool ParseGroupOptions(void)
 
   // Traitements sur les groupes
   } else if (ARG_EQ("-extract")) {
-    qtest_t test = ParseTestArgs();
-    group_info info = GetCurrentGroupInfo();
+    qtest_t * test = ParseTestArgs();
+    group_info info = GetCurrentGroupInfo(false);
+    int const oldQCur = QSTACK.cur,
+      oldGrpCur = QSTACK.grpCur;
     int i = QSTACK.cur + 1;
     do {
       --i;
       if (i < info.firstQ) {
         FatalError(GGERR_NO_MATCHING_QUERY, ARGS.argv[ARGS.stack[0]], ARGS.stack[0], GetTestName(test).s);
       }
-    } while (!test.test(QSTACK.stack[i], test.data));
+      QSTACK.cur = i;
+      QSTACK.grpCur = oldGrpCur; // pour GetCurrentGroupInfo()
+      QSTACK.grpCur = GetCurrentGroupInfo(true).sepIndex;
+    } while (!test->fqtest(QSTACK.stack[i], test));
     free_test(test);
+    QSTACK.cur = oldQCur;
+    QSTACK.grpCur = oldGrpCur;
     // décale tous les séparateurs situés après le graphe trouvé
     int grp = info.sepIndex + 1;
     while (grp <= QSTACK.grpCur && QSTACK.groupSeps[grp].pos <= i) {
@@ -204,7 +220,7 @@ bool ParseGroupOptions(void)
     QSTACK.stack[QSTACK.cur] = Q;
 
   } else if (ARG_EQ("-extract-all")) {
-    qtest_t test = ParseTestArgs();
+    qtest_t * test = ParseTestArgs();
     int firstQ = ExtractAll(test, false);
     free_test(test);
     AddGroupSeparator(GROUP_OPENING);
@@ -212,7 +228,7 @@ bool ParseGroupOptions(void)
     AddGroupSeparator(GROUP_CLOSING);
 
   } else if (ARG_EQ("-filter")) {
-    qtest_t test = ParseTestArgs();
+    qtest_t * test = ParseTestArgs();
     int firstQ = ExtractAll(test, true);
     free_test(test);
     for (int i = firstQ; i <= QSTACK.cur; ++i) {
@@ -223,17 +239,21 @@ bool ParseGroupOptions(void)
   } else if (ARG_IN("-sort", "-sort-inv")) {
     bool isInv = ARGS.caseI != 0;
     qprop_t prop = QPROPS[GetPropIndex(NextArg("propriété"), true)];
-    group_info info = GetCurrentGroupInfo();
+    group_info info = GetCurrentGroupInfo(false);
     struct qval { int val; int index; } vals[info.nbQ];
     all_zero(vals);
     query * stack[info.nbQ];
-    int oldCur = QSTACK.cur;
+    int const oldQCur = QSTACK.cur,
+      oldGrpCur = QSTACK.grpCur;
     for (int i = 0; i < info.nbQ; ++i) {
       QSTACK.cur = info.firstQ + i;
+      QSTACK.grpCur = oldGrpCur; // pour GetCurrentGroupInfo()
+      QSTACK.grpCur = GetCurrentGroupInfo(true).sepIndex;
       stack[i] = QSTACK.stack[QSTACK.cur];
       vals[i] = (struct qval){ prop.prop(stack[i]), i };
     }
-    QSTACK.cur = oldCur;
+    QSTACK.cur = oldQCur;
+    QSTACK.grpCur = oldGrpCur;
     for (int grp = QSTACK.grpCur; grp >= info.sepIndex; --grp) {
       int firstQ = grp < 0 ? 0 : QSTACK.groupSeps[grp].pos,
         nbQ = (grp >= QSTACK.grpCur ? QSTACK.cur + 1 : QSTACK.groupSeps[grp + 1].pos) - firstQ;

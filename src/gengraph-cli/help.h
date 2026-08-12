@@ -22,7 +22,7 @@ typedef struct {
 
 
 void CheckHelp(int level);
-void CheckHelpTestProp(bool isProp);
+void CheckHelpTestProp(int level, bool isProp);
 cstring _NextArg(cstring desc, ScanfElem toScan);
 #define NextArg(desc, ...) _NextArg(desc, (ScanfElem){ __VA_ARGS__ })
 bool HasThisNextArg(cstring str);

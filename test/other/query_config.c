@@ -1,7 +1,7 @@
 #include "../common.h"
 #include <gengraph/graph.h>
 #include <gengraph/algos/algos.h>
-#include <gengraph-cli/command/query.h>
+#include <gengraph-cli/command/configs.h>
 
 
 #define VERBOSE 0

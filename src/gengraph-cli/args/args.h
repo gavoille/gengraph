@@ -2,7 +2,7 @@
 #define GENGRAPH_CLI_ARGS_ARGS_H
 
 
-#include "../query_test.h"
+#include "../algos/props.h"
 #include "../help.h"
 
 
@@ -59,13 +59,6 @@ bool ParseGroupOptions(void);
 // output.c
 bool ParseOutputSettingsOptions(void);
 bool ParseOutputOptions(void);
-
-
-// test.c
-int GetPropIndex(char const * propName, bool mustBeProp);
-void free_test(qtest_t test);
-qtest_t ParseTestArgs(void);
-fixed_str GetTestName(qtest_t test);
 
 
 // xy.c

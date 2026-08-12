@@ -1,6 +1,8 @@
 #include "args.h"
 #include "../util.h"
-#include "../check.h"
+#include "../algos/check.h"
+#include "../algos/tests.h"
+#include "../command/args.h"
 #include <gengraph/graph.h>
 #include <gengraph/xy.h>
 #include <gengraph-formats/format.h>
@@ -122,8 +124,8 @@ bool ParseControlFlowOptions(size_t firstBlockOpen,
     if (ARGS.nbBlockOpen <= firstBlockOpen) {
       FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
     }
-    qtest_t test = ParseTestArgs();
-    if (QSTACK.cur >= 0 && test.test(QSTACK.stack[QSTACK.cur], test.data)) {
+    qtest_t * test = ParseTestArgs();
+    if (QSTACK.cur >= 0 && test->fqtest(QSTACK.stack[QSTACK.cur], test)) {
       ARGS.argi = ARGS.blockOpen[ARGS.nbBlockOpen - 1];
     } else {
       --ARGS.nbBlockOpen;
@@ -248,12 +250,12 @@ bool ParseAlgoOptions(void)
   if (ARG_EQ("-prop")) {
     PrintProp(QPROPS[GetPropIndex(NextArg("propriété"), true)]);
   } else if (ARG_EQ("-test")) {
-    qtest_t test = ParseTestArgs();
+    qtest_t * test = ParseTestArgs();
     query * Q = GetLastQuery();
     if (Q->id >= 0) {
       printf("[%d] ", Q->id);
     }
-    printf("%s: %s\n", GetTestName(test).s, test.test(Q, test.data) ? "yes" : "no");
+    printf("%s: %s\n", GetTestName(test).s, test->fqtest(Q, test) ? "yes" : "no");
     free_test(test);
   } else {
     return false;
