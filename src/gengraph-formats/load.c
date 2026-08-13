@@ -30,6 +30,8 @@ int group_load(query * Q)
   for (int i = 0; i < GG.n; ++i) {
     query * newQ = new_query();
     newQ->methods = &stored;
+    newQ->fast = Q->fast;
+    newQ->loop = Q->loop;
     newQ->gName = Q->gName;
     newQ->gType = Q->gType;
     newQ->id = GG.g[i].id;

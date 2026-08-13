@@ -43,8 +43,16 @@ void TestQueryConfigs(char const * title, command_config const confs[], size_t c
         Q1->fast = (k & 1) != 0 ? true : false;
         Q1->directed = (k & 2) != 0 ? !Q1->directed : Q1->directed;
         Q1->loop = (k & 4) != 0 ? !Q1->loop : Q1->loop;
-        graph * G1 = GenQueryGraph(Q1);
-        free_graph(G1);
+        if (Q1->isGroup) {
+          Q1->methods(Q1);
+          for (size_t Qnum = 0; Qnum < Q1->param.QLen; ++Qnum) {
+            graph * G1 = GenQueryGraph(Q1->param.Q[Qnum]);
+            free_graph(G1);
+          }
+        } else {
+          graph * G1 = GenQueryGraph(Q1);
+          free_graph(G1);
+        }
         free_query(Q1);
       }
       free_query(Q);

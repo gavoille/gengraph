@@ -94,6 +94,8 @@ void QueryInit(query * Q)
   ne faut alors plus modifier son paramétrage.
 */
 {
+  assert(!Q->isGroup);
+
   if (Q->initialized) {
     QueryReinit(Q, NULL);
     return;
