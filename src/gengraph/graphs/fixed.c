@@ -166,6 +166,7 @@ static int GraphFromArray(query * Q, int const T[])
     for (int k = 0; ; ) {
       switch (T[k]) {
       case GFA_END:
+        free(added);
         REALLOC(Q->L, Q->d);
         return 0;
 

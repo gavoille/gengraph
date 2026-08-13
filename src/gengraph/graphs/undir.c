@@ -1076,18 +1076,15 @@ int kneser(query* Q)
 
   switch(Q->code){
 
-  case QUERY_NAME:{
-    int (*sets)[k]=Q->data;
-    name_vector(Q->name,sets[Q->i],k,",","{}",1,"%d");
-    return 0;
-  }
-
   case QUERY_INIT:{
     if(!((n>=k)&&(k>=1)&&(k>=r)&&(r>=0))) RET_n(0); // non défini
     SET_n(Binom(n,k)); // on a besoin de Q->n pour allouer sets[]
     NALLOC2B(int,sets,Q->n,k); // on connaît Q->n
     Q->data=sets;
-    if(Q->n==1) return 0; // si Q->n=1, fin: graphe à 1 sommet
+    if(Q->n==1){
+      hm_memset(sets[0],0,k);
+      return 0; // si Q->n=1, fin : graphe à 1 sommet
+    }
     NALLOC(int,S,k);
     NextSet(S,-1,k); // premier sous-ensemble
     for(x=0;x<Q->n;x++){ // pour tous les sommets x du graphe
@@ -1112,6 +1109,12 @@ int kneser(query* Q)
       else if(sets[Q->i][x]<sets[Q->j][y]) x++; else y++;
 
     RET_a((v<=r)? 1:0);
+  }
+
+  case QUERY_NAME:{
+    int (*sets)[k]=Q->data;
+    name_vector(Q->name,sets[Q->i],k,",","{}",1,"%d");
+    return 0;
   }
   }
 

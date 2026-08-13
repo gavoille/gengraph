@@ -412,8 +412,8 @@ command_config const compoundGraphConfs[] = {
     CP_QUERY_CONFIG(
       kneser,
       CP_INTS(
-        { "n", CC_INT_BOUNDS(0, INT_MAX, 0, 7) },
-        { "k", CC_INT_BOUNDS(1, INT_MAX, 0, 7) },
+        { "n", CC_INT_BOUNDS(1, INT_MAX, 0, 7) },
+        { "k", CC_INT_BOUNDS2(1, 0, 0) },
       ),
       CP_CONST_INTS(0),
       CP_COMMAND_MODIFY(JohnsonModify, NULL),
