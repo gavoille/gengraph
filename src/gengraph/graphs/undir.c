@@ -600,7 +600,7 @@ int thetagone(query* Q)
 
     for(t=0;t<k;t++){ // pour tous les axes t
       d=distgone(Q,t,p,k,w); // calcule P_t(i,j)
-      if(d<DBL_MAX){ // si la distance d est finie
+      if(d<HUGE_VAL){ // si la distance d est finie
         j=Q->j; // sauvegarde Q->j
         for(Q->j=0;Q->j<n;Q->j++) // pour tous les autres sommets z (=Q->j), même supprimés !
           if((Q->j!=Q->i)&&(distgone(Q,t,p,k,w)<d)) Q->j=n; // z plus proche ?

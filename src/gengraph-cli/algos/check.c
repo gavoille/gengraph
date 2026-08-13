@@ -193,7 +193,7 @@ void Check(void)
     int const nfigures=floor(log10(Q->G->n-1))+1;
     bool const stretches=CHECK.iwMode==IW_GEO && p->nsources==1;
     for(int k=0;k<Q->G->n;k++){
-      if(p->dist[k]==DBL_MAX) p->dist[k]=INFINITY; // p->dist[k]=inf
+      if(p->dist[k]==HUGE_VAL) p->dist[k]=INFINITY; // p->dist[k]=inf
       printf("dist[%*d]=%-15lf parent=%-*d",nfigures,k,p->dist[k],stretches?nfigures+5:0,p->parent[k]);
       if(stretches){ // compare à distance euclienne si distances géométriques
         dk=hypot(Q->G->pos[p->source].x-Q->G->pos[k].x,Q->G->pos[p->source].y-Q->G->pos[k].y);

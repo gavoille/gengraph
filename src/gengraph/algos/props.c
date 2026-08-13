@@ -703,7 +703,7 @@ stretch_info_pair GetGraphStretch(graph const* G)
     double sv=0,dv; // sv=stretch max pour la source v
     for(int w=0;w<G->n;w++){
       double dw=hypot(G->pos[v].x-G->pos[w].x,G->pos[v].y-G->pos[w].y);
-      if(p->dist[w]==DBL_MAX) p->dist[w]=INFINITY; // p->dist[w]=inf
+      if(p->dist[w]==HUGE_VAL) p->dist[w]=INFINITY; // p->dist[w]=inf
       double sw=(dw==0)? 1 : p->dist[w]/dw; // sw=stretch(w,v)
       if(sw>sv) sv=sw,u=w,dv=dw; // vrai une fois car sv=0 au départ
     }

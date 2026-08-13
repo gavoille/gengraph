@@ -864,7 +864,7 @@ command_config const baseGraphConfs[] = {
     ("rplg"),
     rplg,
     CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
-    CP_FLOATS({ "t", CC_FLOAT_BOUNDS(1.1, DBL_MAX, 1.1, 5.) }),
+    CP_FLOATS({ "t", CC_FLOAT_BOUNDS(1.1, INFINITY, 1.1, 5.) }),
   ),
   QUERY_CONFIG(
     ("bdrg"),

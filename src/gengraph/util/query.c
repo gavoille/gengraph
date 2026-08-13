@@ -119,7 +119,7 @@ double distgone(query const* Q, int i, int p, int k, double w)
   d'angle w*(p-2)*𝜋/p (d'angle w*𝜋 si p est infini, c'est-à-dire si
   p<3), avec w=0...1 (voir aussi la définition du thetagone dans
   l'aide en ligne). Ici, k>0 est le nombre de directions. La fonction
-  renvoie DBL_MAX si la distance est infinie ce qui est possible avec
+  renvoie HUGE_VAL si la distance est infinie ce qui est possible avec
   l'étape 1 de l'algorithme. L'algorithme est en O(1), notamment
   indépendant de p et k.
 
@@ -216,11 +216,11 @@ double distgone(query const* Q, int i, int p, int k, double w)
 
   A=Ac-Aw; // A=angle (c,w1)
   dxa=cos(A);dya=sin(A); // coordonnées de w1 relatif à u
-  if(det(dxa,dya,dxv,dyv)<0) return DBL_MAX; // v avant w1
+  if(det(dxa,dya,dxv,dyv)<0) return HUGE_VAL; // v avant w1
 
   A=Ac+Aw; // A=angle (c,w2)
   dxa=cos(A);dya=sin(A); // coordonnées de w2 relatif à u
-  if(det(dxa,dya,dxv,dyv)>=0) return DBL_MAX; // v après ou sur w2
+  if(det(dxa,dya,dxv,dyv)>=0) return HUGE_VAL; // v après ou sur w2
 
   /*
     Ici v est dans le cône de visibilité et donc la droite (uv)
