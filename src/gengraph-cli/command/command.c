@@ -88,27 +88,20 @@ int VertexNumGroupGenerator(void * data, cc_info ccInfo)
 bool FloatBoundsChecker(double * val, void * data, cc_info ccInfo)
 {
   (void)ccInfo;
-  double * bounds = data;
-  return bounds[0] <= *val && *val <= bounds[1];
+  cc_float_bounds_data * bounds = data;
+  bool minValGood = bounds->excludeMin ? bounds->minVal < *val : bounds->minVal <= *val,
+    maxValGood = bounds->excludeMax ? *val < bounds->maxVal : *val <= bounds->maxVal;
+  return minValGood && maxValGood;
 }
 
 double FloatBoundsGenerator(void * data, cc_info ccInfo)
 {
   (void)ccInfo;
-  double * bounds = data;
-  return (double)RAND64() / (double)UINT64_MAX * (bounds[3] - bounds[2]) + bounds[2];
-}
-
-bool ProbaChecker(double * val, void * data, cc_info ccInfo)
-{
-  (void)data; (void)ccInfo;
-  return 0. <= *val && *val <= 1.;
-}
-
-double ProbaGenerator(void * data, cc_info ccInfo)
-{
-  (void)data; (void)ccInfo;
-  return (double)RAND64() / (double)UINT64_MAX;
+  cc_float_bounds_data * bounds = data;
+  double minShift = bounds->excludeMin ? 1. : 0.,
+    maxShift = bounds->excludeMax ? 1. : 0.;
+  return ((double)RAND64() + minShift) / ((double)UINT64_MAX + minShift + maxShift) *
+    (bounds->genMaxVal - bounds->genMinVal) + bounds->genMinVal;
 }
 
 

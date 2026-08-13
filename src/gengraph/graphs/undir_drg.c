@@ -178,9 +178,7 @@ int fdrg(query* Q)
 {
   if(Q->code==QUERY_INIT){
     int c=Q->param.i[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
-    if((c&1)||(c<0)) FatalError(GGERR_INVALID_PARAMETER); // il faut un nombre pair de valeurs
     Q->n=IsGraphicalSeq(Q->param.i+1,c/2); // Q->n=nombre de sommets
-    if(Q->n<0) FatalError(GGERR_NONGRAPHICAL_DEGREES_SEQ); // erreur: séquence non graphique
     TEST_n(); // fin si graphe vide (si n=0)
     int u,v,i,j,k,t,d,vi,vj,ui,uj,e,p,nv,nh;
 
@@ -195,7 +193,7 @@ int fdrg(query* Q)
     */
 
     NALLOC(int,list,M); // list[i]=u, liste des mini-sommets (au départ list[i]=i)
-    NALLOC(int,pos,M); // pos[u]=i, position i du mini-sommets u dans list[]
+    NALLOC(int,pos,M); // pos[u]=i, position i du mini-sommet u dans list[]
     NALLOC(int,parent,M); // parent[u]=v, sommets correspondant au mini-sommets u
     NALLOC(int,listv,Q->n); // listv[i]=v, liste des sommets libres
     NALLOC(int,dfree,Q->n); // dfree[v]=nombre de mini-sommets libre pour le sommet v

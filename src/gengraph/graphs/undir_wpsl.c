@@ -320,7 +320,6 @@ int wpsl(query* Q)
     int const dx=Q->param.i[1]-1; // = largeur de la grille (en #cases)
     int const dy=Q->param.i[2]-1; // = hauteur de la grille (en #cases)
     int n=Q->param.i[0]; // = nombre d'étapes
-    if((dx<1)||(dy<1)||(n<0)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     int const dual=((Q->param.i[3]&1)>0); // dual (=1) ou pas
     int const unif=((Q->param.i[3]&2)>0); // uniforme (=1) ou pas (surface)
     int const diss=((Q->param.i[3]&4)>0); // dissection (=1) ou pas (croix)

@@ -405,7 +405,6 @@ int klein(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if(p==0 || q==0) FatalError(GGERR_INT_IS_ZERO, p == 0 ? "p" : "q", Q->gType, Q->gName);
     SET_n(p*q);
     free(Q->xy->pos);
     ALLOCZ(Q->xy->pos,Q->n,((point){_i%q,(int)(_i/q)})); // fixe les coordonnées X et Y
@@ -455,9 +454,9 @@ int rplg(query* Q)
   switch (Q->code) {
   case QUERY_INIT: {
     SET_n(Q->param.i[0]);
-    double const t = Q->param.d[0];
-    if (t <= 1.) FatalError(GGERR_INVALID_PARAMETER);
-    double const n = Q->n, c = 1. / (t - 1.);
+    double const t = Q->param.d[0],
+      n = Q->n,
+      c = 1. / (t - 1.);
     double s = 0;
 
     NALLOC(double, drep, Q->n);
@@ -1054,7 +1053,6 @@ int turan(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if((n<0)||(r<=0)||(n<r)) FatalError(GGERR_INVALID_PARAMETER); // il faut n>=r>0
     RET_n(n);
 
   case QUERY_ADJ:
@@ -1187,7 +1185,6 @@ int kout(query* Q)
 {
   if(Q->code == QUERY_INIT){
     int const n=Q->param.i[0], k=Q->param.i[1];
-    if((k<1)||(k>=n)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
     SET_n(n);
     NEW_REP(Q,-k,rep);
     NALLOC(int,T,n);

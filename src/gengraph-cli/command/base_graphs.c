@@ -69,7 +69,7 @@ alk2Done: ;
 
 /* Vérificateurs et générateurs spécifiques */
 
-static bool RigProbaChecker(double * val, void * data, cc_info ccInfo)
+static bool RigChecker(double * val, void * data, cc_info ccInfo)
 {
   if (*val < 0.) {
     command_data * C = ccInfo.C;
@@ -78,7 +78,7 @@ static bool RigProbaChecker(double * val, void * data, cc_info ccInfo)
       *val = sqrt(*val / C->param.i[0]);
     }
   }
-  return ProbaChecker(val, data, ccInfo);
+  return FloatBoundsChecker(val, data, ccInfo);
 }
 
 static bool PlanarFacesChecker(int * val, void * data, cc_info ccInfo)
@@ -109,12 +109,12 @@ static int GPetersenGenerator(void * data, cc_info ccInfo)
   return randomu(ccInfo.C->param.i[0] / 2);
 }
 
-static bool SquashedProbaChecker(double * val, void * data, cc_info ccInfo)
+static bool SquashedChecker(double * val, void * data, cc_info ccInfo)
 {
   if (*val < 0.) {
     *val = 1. / 3.;
   }
-  return ProbaChecker(val, data, ccInfo);
+  return FloatBoundsChecker(val, data, ccInfo);
 }
 
 static bool FdrgListChecker(int * vals, cc_info ccInfo)
@@ -266,7 +266,7 @@ command_config const baseGraphConfs[] = {
       { "n", CC_INT_BOUNDS(1, INT_MAX, 1, 255) },
       { "k", CC_INT_BOUNDS(1, INT_MAX, 1, 15) },
     ),
-    CP_FLOATS({ "p", .checker = RigProbaChecker, .generator = ProbaGenerator }),
+    CP_FLOATS({ "p", .checker = RigChecker, .generator = FloatBoundsGenerator, .data = &(cc_float_bounds_data){ 0., 1., 0., 1. } }),
   ),
   QUERY_CONFIG(
     ("apollonian"),
@@ -337,7 +337,7 @@ command_config const baseGraphConfs[] = {
       { "k", CC_INT_BOUNDS2(1, 0, -1) },
     ),
     CP_FLOATS(
-      { "p", .checker = SquashedProbaChecker, .generator = ProbaGenerator },
+      { "p", .checker = SquashedChecker, .generator = FloatBoundsGenerator, .data = &(cc_float_bounds_data){ 0., 1., 0., 1. } },
     ),
   ),
   QUERY_CONFIG(
@@ -864,7 +864,7 @@ command_config const baseGraphConfs[] = {
     ("rplg"),
     rplg,
     CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
-    CP_FLOATS({ "t", CC_FLOAT_BOUNDS(1.1, INFINITY, 1.1, 5.) }),
+    CP_FLOATS({ "t", CC_FLOAT_BOUNDS_EXT(1., INFINITY, 1.1, 5., <, <=) }),
   ),
   QUERY_CONFIG(
     ("bdrg"),

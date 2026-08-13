@@ -53,6 +53,13 @@ typedef struct {
   command_data * C; // commande concernée par la valeur
 } cc_info;
 
+// Données pour la vérification des bornes des flottants
+typedef struct {
+  double minVal, maxVal, // extrema pour le vérificateur
+    genMinVal, genMaxVal; // extrema pour le générateur
+  bool excludeMin, excludeMax; // si le minimum et le maximum doivent être exclus de l'intervalle
+} cc_float_bounds_data;
+
 
 bool IntBoundsChecker(int * val, void * data, cc_info ccInfo);
 int IntBoundsGenerator(void * data, cc_info ccInfo);
@@ -67,8 +74,6 @@ int VertexNumGroupGenerator(void * data, cc_info ccInfo);
 
 bool FloatBoundsChecker(double * val, void * data, cc_info ccInfo);
 double FloatBoundsGenerator(void * data, cc_info ccInfo);
-bool ProbaChecker(double * val, void * data, cc_info ccInfo);
-double ProbaGenerator(void * data, cc_info ccInfo);
 
 void ListValueNameFrom1(char const * format, char buf[], cc_info ccInfo);
 void ListValueNameFrom0(char const * format, char buf[], cc_info ccInfo);
@@ -588,15 +593,27 @@ struct command_param {
 
 // Pour forcer les flottants à être dans un intervalle
 #define CC_FLOAT_BOUNDS(minVal, maxVal, genMinVal, genMaxVal) \
-  .checker = FloatBoundsChecker, .generator = FloatBoundsGenerator, .data = (double[]){ minVal, maxVal, genMinVal, genMaxVal }
+  .checker = FloatBoundsChecker, \
+  .generator = FloatBoundsGenerator, \
+  .data = &(cc_float_bounds_data){ minVal, maxVal, genMinVal, genMaxVal }
 
-// Pour forcer les flottants à être dans un intervalle, avec le générateur seulement
+// Pour générer des flottants dans un intervalle
 #define CC_FLOAT_BOUNDS_GEN(genMinVal, genMaxVal) \
-  .checker = FloatBoundsChecker, .generator = FloatBoundsGenerator, .data = (double[]){ DBL_MIN, DBL_MAX, genMinVal, genMaxVal }
+  .checker = FloatBoundsChecker, \
+  .generator = FloatBoundsGenerator, \
+  .data = &(cc_float_bounds_data){ DBL_MIN, DBL_MAX, genMinVal, genMaxVal }
+
+// Pour forcer les flottants à être dans un intervalle, bornes éventuellement strictes (écrire < ou <=)
+#define CC_FLOAT_BOUNDS_EXT(minVal, maxVal, genMinVal, genMaxVal, compMinVal, compMaxVal) \
+  .checker = FloatBoundsChecker, \
+  .generator = FloatBoundsGenerator, \
+  .data = &(cc_float_bounds_data){ minVal, maxVal, genMinVal, genMaxVal, !(0 compMinVal 0), !(0 compMaxVal 0) }
 
 // Pour forcer les flottants à être une probabilité dans l'intervalle [0, 1]
 #define CC_FLOAT_PROBA() \
-  .checker = ProbaChecker, .generator = ProbaGenerator
+  .checker = FloatBoundsChecker, \
+  .generator = FloatBoundsGenerator, \
+  .data = &(cc_float_bounds_data){ 0., 1., 0., 1. }
 
 
 /* La macro pour une configuration de commande */

@@ -61,13 +61,12 @@ int ggosset(query* Q)
   }
 
   case QUERY_INIT:{
-    if(Q->param.i[1]%2!=0) FatalError(GGERR_INVALID_PARAMETER);
     int const k=Q->param.i[1]>>1;
     if(k<=0) RET_n(0);
 
     // calcule d=∑_i d_i pour accélérer l'adjacence
     for(d=t=0;t<k;t++){
-      p=Q->param.i[2+2*t]; if(p<1) FatalError(GGERR_INVALID_PARAMETER);
+      p=Q->param.i[2+2*t];
       d+=p;
     }
 
