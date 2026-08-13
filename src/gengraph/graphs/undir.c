@@ -1054,7 +1054,7 @@ int turan(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:
-    if((n<0)||(r<=0)||(n<r)) RET_error(GGERR_INVALID_PARAMETER); // il faut n>=r>0
+    if((n<0)||(r<=0)||(n<r)) FatalError(GGERR_INVALID_PARAMETER); // il faut n>=r>0
     RET_n(n);
 
   case QUERY_ADJ:

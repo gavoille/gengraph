@@ -82,8 +82,8 @@ int rarytree(query* Q)
 {
   if(Q->code==QUERY_INIT){
     int const n=Q->param.i[0]; if(n<=0) RET_n(0);
-    int const z=Q->param.i[2]; if((z!=0)&&(z!=1)) RET_error(GGERR_INVALID_PARAMETER); // z=0 ou 1
-    int b=Q->param.i[1]; if(b<2) RET_error(GGERR_INVALID_PARAMETER);
+    int const z=Q->param.i[2]; if((z!=0)&&(z!=1)) FatalError(GGERR_INVALID_PARAMETER); // z=0 ou 1
+    int b=Q->param.i[1]; if(b<2) FatalError(GGERR_INVALID_PARAMETER);
     int *B=Dyck(&Q->rng,NULL,n,b-1,DYCK_KTREE); // B=arbre b-aire aléatoire avec n noeuds internes
     SET_n(b*n+1+z);
     NEW_REP(Q,1,rep);
@@ -107,7 +107,7 @@ int ktree(query* Q)
 {
   if(Q->code==QUERY_INIT){ // calcule Q->n et rep[i][0..k[
     int const n=Q->param.i[0], k=Q->param.i[1];
-    if((k<0)||(n<=k)) RET_error(GGERR_INVALID_PARAMETER);
+    if((k<0)||(n<=k)) FatalError(GGERR_INVALID_PARAMETER);
     SET_n(n);
     NEW_REP(Q,k,rep);
     if(k==0) return 0;

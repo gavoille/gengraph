@@ -30,10 +30,6 @@ typedef struct query_xy query_xy;
 extern query_xy * default_xy;
 
 
-inline void CheckProba(double p)
-/* Vérifie que p est bien une probabilité. */
-{ if (p < 0. || p > 1.) FatalError(GGERR_INVALID_PROBA, GetCurInstrStr().s); }
-
 void RemoveGroupsAfterStack(void);
 void ParseArgs(int begin, int end);
 

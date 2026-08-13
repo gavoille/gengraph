@@ -50,8 +50,8 @@ int rectree(query* Q)
   switch(Q->code){
 
   case QUERY_INIT:{ // calcule Q->n
-    if((h<0)||(d<0)) RET_error(GGERR_INVALID_PARAMETER); // il faut h>=0 et d>=0
-    for(i=0;i<d;++i) if(f[i]<=0) RET_error(GGERR_INVALID_PARAMETER); // il faut f[i]>0
+    if((h<0)||(d<0)) FatalError(GGERR_INVALID_PARAMETER); // il faut h>=0 et d>=0
+    for(i=0;i<d;++i) if(f[i]<=0) FatalError(GGERR_INVALID_PARAMETER); // il faut f[i]>0
     NALLOC(int,T,h+1);
     for(i=0;i<=h;++i) T[i]=1;
     Q->data=T;

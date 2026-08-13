@@ -32,7 +32,7 @@ int op_subst_e(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    if (v1 == v2) RET_error(GGERR_INVALID_PARAMETER);
+    if (v1 == v2) FatalError(GGERR_INVALID_PARAMETER);
     else if (v1 < 0) FatalError(GGERR_NEGATIVE_ID, v1);
     else if (v2 < 0) FatalError(GGERR_NEGATIVE_ID, v2);
     opaux(Q);
@@ -316,7 +316,7 @@ int op_blowup(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT:
-    if (r < 0) RET_error(GGERR_INVALID_PARAMETER);
+    if (r < 0) FatalError(GGERR_INVALID_PARAMETER);
     opaux(Q);
     RET_n(subQ->n * r);
 
@@ -409,7 +409,7 @@ int op_subdiv(query * Q)
     opaux(Q);
     int z = Q->param.i[1];
     if (z < 0) {
-      RET_error(GGERR_INVALID_PARAMETER);
+      FatalError(GGERR_INVALID_PARAMETER);
     }
     subQ->fast = true; // sans cela, les boucles peuvent causer un plantage
     long m = CountQueryEdges(subQ),

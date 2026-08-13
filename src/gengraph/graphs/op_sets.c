@@ -136,7 +136,7 @@ int op_union_s(query * Q)
     for (int Qnum = 0; Qnum < nQ; ++Qnum) {
       for (int k = 0; k < nm; ++k) {
         if (merges[k][Qnum] >= Q->param.Q[Qnum]->n) {
-          RET_error(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+          FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
         }
       }
     }

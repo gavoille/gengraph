@@ -36,7 +36,7 @@ int ringarytree(query* Q)
   switch(Q->code){
 
   case QUERY_INIT: // calcule Q->n
-    if((h<0)||(k<0)||(r<0)||(p<0)||(p>2)) RET_error(GGERR_INVALID_PARAMETER);
+    if((h<0)||(k<0)||(r<0)||(p<0)||(p>2)) FatalError(GGERR_INVALID_PARAMETER);
     if((h==0)||(r==0)) RET_n(1);
     if(k==0) Q->param.i[0]=h=1; // si k=0 et h>0, alors la hauteur est 1
     if(k<=1) Q->n=1+r*h;

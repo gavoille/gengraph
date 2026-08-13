@@ -98,17 +98,14 @@ void QueryInit(query * Q)
 
   if (Q->initialized) {
     QueryReinit(Q, NULL);
-    return;
-  }
 
-  if (QueryCall(Q, INIT) != 0 && Q->error != GGERR_NOTHING) { // exécute l'init, vérifie code erreur
-    FatalError(Q->error);
-  }
+  } else {
+    QueryCall(Q, INIT);
+    Q->initialized = true;
 
-  Q->initialized = true;
-
-  if (Q->xy != NULL && Q->xy->pos == NULL) {
-    InitXY(Q); // utile même pour les algorithmes (-check bellman)
+    if (Q->xy != NULL && Q->xy->pos == NULL) {
+      InitXY(Q); // utile même pour les algorithmes (-check bellman)
+    }
   }
 }
 

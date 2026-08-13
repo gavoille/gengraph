@@ -59,7 +59,6 @@ struct query {
   int i, j; // paire/couple de sommets interrogé, ou retourné (QUERY_EDGE)
 
   // données remises par les méthodes
-  int error; // code d'erreur, 0 si tout est ok, >0 sinon
   int n, d; // nombre de sommets du graphe (QUERY_INIT), degré du sommet demandé (QUERY_LIST)
   int * L; // voisins du sommet demandé (QUERY_LIST)
   int a; // adjacence : combien y a-t-il d'arcs de i vers j ? (QUERY_ADJ)

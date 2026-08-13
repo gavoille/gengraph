@@ -8,9 +8,6 @@ args_data ARGS = {};
 query_xy * default_xy = NULL;
 
 
-extern inline void CheckProba(double p);
-
-
 void RemoveGroupsAfterStack(void)
 /*
   Supprime les groupes situés au-delà de la fin de la pile : les groupes
@@ -62,9 +59,7 @@ static void TakeGraphGroup(query * Q)
 /* Place sur la pile les graphes du groupe généré par Q->methods. */
 {
   Q->methods(Q);
-  if (Q->error != GGERR_NOTHING) {
-    FatalError(Q->error);
-  } else if (QSTACK.cur + Q->param.QLen >= STACK_LEN || QSTACK.grpCur + 2 >= STACK_LEN) {
+  if (QSTACK.cur + Q->param.QLen >= STACK_LEN || QSTACK.grpCur + 2 >= STACK_LEN) {
     FatalError(GGERR_STACK_FULL, STACK_LEN, ARGS.stack[0], ARGS.argv[ARGS.stack[0]]);
   }
   // ouvre le groupe
@@ -73,7 +68,7 @@ static void TakeGraphGroup(query * Q)
   // met les graphes dans le groupe
   memcpy(QSTACK.stack + QSTACK.cur + 1, Q->param.Q, Q->param.QLen * sizeof(*QSTACK.stack));
   QSTACK.cur += Q->param.QLen;
-  // désalloue la requête
+  // désalloue la requête, mais pas les sous-requêtes
   free(Q->param.Q), Q->param.Q = NULL;
   Q->param.QLen = 0;
   free_query(Q);
