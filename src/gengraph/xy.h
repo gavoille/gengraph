@@ -74,6 +74,8 @@ enum {
   XY_MESH,     // points sur une grille carrée au maximum
   XY_MESH_X,   // points sur une grille avec xy->width colonnes
   XY_MESH_Y,   // points sur une grille avec xy->width lignes
+  XY_HEXA_X,   // points sur une grille d'hexagones, xy->width par ligne
+  XY_HEXA_Y,   // points sur une grille d'hexagones, xy->width par colonne
   XY_BRICKS_X, // points sur un mur de briques avec xy->width colonnes
   XY_BRICKS_Y, // points sur un mur de briques avec xy->width lignes
   XY_CIRCLE,   // points aléatoires sur un cercle de rayon 1

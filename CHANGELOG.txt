@@ -972,7 +972,8 @@ HISTORIQUE
            catégorie des graphes orientés.
          - Ajout d'étiquettes (``[[-label]] 1``) à ``''debruijn''``,
            ``''kautz''`` et ``''rpartite''``.
-         - Nouveaux positionnements : [[``-xy bricks-[x|y]``]].
+         - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
+           [[``-xy bricks-[x|y]``]].
          - Nouvel algorithme : [[``-check lexbfs``]].
          - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
            choice``]].

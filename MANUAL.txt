@@ -645,6 +645,14 @@ OPTIONS
             Place les sommets sur une grille de ``x`` colonnes ou ``y``
             lignes.
 
+....     ``-xy hexa-x <x>``
+....     ``-xy hexa-y <y>``
+
+            Place les sommets sur une grille d'hexagones de ``x``
+            colonnes ou ``y`` lignes.
+
+            Ex : gengraph ''hexagon'' 10 5 **-xy hexa-y** 5 [[-label]] 2 [[-view scale]] .1 [[-visu]]
+
 ....     ``-xy bricks-x <x>``
 ....     ``-xy bricks-y <y>``
 

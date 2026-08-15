@@ -267,6 +267,44 @@ void InitXY(query* Q)
     }
     break;
 
+  case XY_HEXA_X:{
+    // grille d'hexagones, xy->width par ligne (hauteur adaptée)
+
+    int i=0, j=0; // j : ligne en cours
+    while(i<Q->n){
+      int y=xy->width*2+(j==0? 1:2), // nombre de points sur la ligne
+        x=i+y>=Q->n && j%2==0? 1:0; // première abscisse sur la ligne
+      int k=0;
+      while(k<y && i<Q->n){
+        xy->pos[i].x=x+k;
+        xy->pos[i].y=j*2+((x+k+j)%2==0? 1:0);
+        ++i;
+        ++k;
+      }
+      ++j;
+    }
+    break;
+  }
+
+  case XY_HEXA_Y:{
+    // grille d'hexagones, xy->width par colonne (largeur adaptée)
+
+    int i=0, j=0; // j : ligne en cours
+    while(i<Q->n){
+      int y=xy->width*2+(j==0? 1:2), // nombre de points sur la colonne
+        x=i+y>=Q->n && j%2==0? 1:0; // première abscisse sur la colonne
+      int k=0;
+      while(k<y && i<Q->n){
+        xy->pos[i].x=j*2+((x+k+j)%2==0? 1:0);
+        xy->pos[i].y=x+k;
+        ++i;
+        ++k;
+      }
+      ++j;
+    }
+    break;
+  }
+
   case XY_BRICKS_X:{
     // mur de briques de largeur xy->width (et de hauteur adaptée),
     // fonctionne bien avec les hexagones

@@ -115,6 +115,18 @@ void ParseXYArgs(void)
       }
       Q->xy->round = 0; // a priori coordonnées entières dans ce cas
     })
+  XY_CONFIG(hexa-x, XY_HEXA_X, (PARAM(width, "x")), {
+      if (Q->xy->width <= 0) {
+        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "x", "", GetCurInstrStr().s, Q->xy->width);
+      }
+      Q->xy->round = 0; // a priori coordonnées entières dans ce cas
+    })
+  XY_CONFIG(hexa-y, XY_HEXA_Y, (PARAM(width, "y")), {
+      if (Q->xy->width <= 0) {
+        FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "y", "", GetCurInstrStr().s, Q->xy->width);
+      }
+      Q->xy->round = 0; // a priori coordonnées entières dans ce cas
+    })
   XY_CONFIG(bricks-x, XY_BRICKS_X, (PARAM(width, "x")), {
       if (Q->xy->width <= 0) {
         FatalError(GGERR_INT_NEGATIVE_OR_ZERO, "x", "", GetCurInstrStr().s, Q->xy->width);
