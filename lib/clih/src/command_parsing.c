@@ -111,7 +111,7 @@ static Slice(InstrLexUnit) lexifyInstruction(char const * instr)
             ++pos;
          }
          bool isSingleLetterVar = isalpha(instr[unit.start]) && (unit.start + 1 == pos || instr[unit.start + 1] == '_');
-         if (instr[pos] != '<' && isSingleLetterVar) {
+         if (instr[pos] != '<' && isSingleLetterVar && bracketDepth <= 0) {
             unit.type = INSTR_LEX_VARIABLE;
          }
       }
@@ -447,7 +447,7 @@ static void writeInstrCase(InstrCasesState * state, InstrComponent * comp, Instr
                   size_t subIndex2 = subIndex;
                   int nextChoice = data->nextChoice;
                   do {
-                     hasNonCanonical = instrCaseHasNonCanonical(state, sub, &nextChoice);
+                     hasNonCanonical = instrCaseHasNonCanonical(state, &comp->subs.data[subIndex2], &nextChoice);
                      ++subIndex2;
                   } while (!hasNonCanonical && subIndex2 < comp->subs.len && !comp->subs.data[subIndex2].spaceBefore);
                }
