@@ -9,6 +9,7 @@ Struct(wxCheckBox);
 
 Struct(cwxCheckBox, {
    wxCheckBox * obj;
+   bool * holder;
 });
 
 Struct(cwxCheckBoxDesc, {
@@ -18,6 +19,11 @@ Struct(cwxCheckBoxDesc, {
    void * arg;
    cwxCheckBox * widHolder;
 });
+
+
+DeclFunc(void, cwxCheckBox_toggle, (cwxCheckBox check));
+
+#define cwxCheckBox_toggle(check) call_func(cwxCheckBox_toggle, (check))
 
 
 #endif

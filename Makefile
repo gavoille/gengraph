@@ -60,7 +60,8 @@ pathToRoot := $(prefix)
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug bin doc doc-html doc-pdf clean build-test test clean-test html-coverage merge split split-all split-debug gui install uninstall
+.PHONY: all release debug bin doc doc-html doc-pdf clean build-test test clean-test html-coverage \
+		merge split split-all split-debug gui install uninstall
 
 .SILENT:
 
@@ -119,7 +120,8 @@ $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 $(BUILD)/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | $(BUILD)/lib/
 	echo "Compiling HandyMacros..."
 	$(CC) -c $< -o $@
-$(BUILD)/lib/libcwx.a: $(wildcard lib/cwxwidgets/*/*.[ch]) lib/cwxwidgets/Makefile | $(BUILD)/lib/
+$(BUILD)/lib/libcwx.a: $(wildcard lib/cwxwidgets/src/*.cpp) $(wildcard lib/cwxwidgets/src/*.hpp) \
+		$(wildcard lib/cwxwidgets/include/cwx/*.h) lib/cwxwidgets/Makefile | $(BUILD)/lib/
 	echo "Compiling cwxWidgets..."
 	cd lib/cwxwidgets; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) MORE_C_CXX_FLAGS="-I../handymacros"; cd ../..
 	cp lib/cwxwidgets/_bin/libcwx.a $(BUILD)/lib/

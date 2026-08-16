@@ -977,5 +977,8 @@ HISTORIQUE
          - Nouvel algorithme : [[``-check lexbfs``]].
          - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
            choice``]].
-         - Le sous-projet Clih devient une bibliothèque externe, voir
+         - Le sous-projet Clih devient une bibliothèque externe (mais
+           toujours incluse dans le dépôt de GenGraph), voir
            [[[https://gitlab.com/Frigory33/clih]]].
+         - Début du développement d'une interface graphique pour
+           GenGraph.

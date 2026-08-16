@@ -44,7 +44,7 @@ static void appendChildCheckBox(cwxFrame * frame, wxSizer * parent, cwxSizerChil
       handlers.push_back(new cwxHandler(&toggleBool, desc.checkBox.holder));
    }
    if (desc.checkBox.widHolder != nullptr) {
-      *desc.checkBox.widHolder = { check };
+      *desc.checkBox.widHolder = { check, desc.checkBox.holder };
    }
    if (desc.checkBox.action != nullptr) {
       handlers.push_back(new cwxHandler(desc.checkBox.action, desc.checkBox.arg));

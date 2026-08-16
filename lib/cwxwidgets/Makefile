@@ -32,7 +32,6 @@ libdir := $(prefix)/lib
 all: compile_flags.txt bin lib
 
 bin: $(BIN)
-
 lib: $(LIB)
 
 test: bin $(TESTEXE)
