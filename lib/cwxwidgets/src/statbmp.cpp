@@ -30,7 +30,7 @@ wxStaticBitmapPanel::wxStaticBitmapPanel(wxFrame * parent, char const * path, bo
 void wxStaticBitmapPanel::loadImage(char const * path)
 {
    if (path == nullptr) {
-      bmp = {};
+      bmp = wxBitmap();
    } else {
       bmp.LoadFile(path);
    }

@@ -16,19 +16,21 @@ int main(int argc, char * argv[])
   }
 
 #if defined __GLIBC__ && (__GLIBC__ < 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ < 36))
-  if (cflags) printf("-isystem /usr/include/bsd -DLIBBSD_OVERLAY\n");
-  if (libs) printf("-lbsd\n");
+  if (cflags) printf("-isystem /usr/include/bsd -DLIBBSD_OVERLAY ");
+  if (libs) printf("-lbsd ");
 #endif
 
 #if defined __GNUC__ && __GNUC__ >= 8
-  if (cflags) printf("-Wcast-function-type\n");
+  if (cflags) printf("-Wcast-function-type ");
   #if __GNUC__ > 8 || (__GNUC__ == 8 && __GNUC_MINOR__ >= 2)
-    if (cflags) printf("-Wno-alloc-size-larger-than -Wno-format-truncation -Wno-format-overflow\n");
+    if (cflags) printf("-Wno-alloc-size-larger-than -Wno-format-truncation -Wno-format-overflow ");
   #endif
   #if __GNUC__ > 13 || (__GNUC__ == 13 && __GNUC_MINOR__ >= 2)
-    if (cflags) printf("-Wno-unused-result\n");
+    if (cflags) printf("-Wno-unused-result -Wno-char-subscripts "); // -Wno-char-subscripts for Windows
   #endif
 #elif defined __clang__
-  if (cflags) printf("-Wcast-function-type -Wno-unknown-warning-option\n");
+  if (cflags) printf("-Wcast-function-type -Wno-unknown-warning-option ");
 #endif
+
+  printf("\n");
 }

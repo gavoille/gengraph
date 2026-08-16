@@ -42,6 +42,7 @@ static fixed_str Cygpath(cstring path)
   MSYS, l'exécution de cygpath échoue et path est renvoyé tel quel.
 */
 {
+#ifdef _POSIX_C_SOURCE
   int pipeFd[2];
   pipe(pipeFd);
   if (fork() == 0) {
@@ -53,7 +54,7 @@ static fixed_str Cygpath(cstring path)
     exit(EXIT_FAILURE);
   }
   close(pipeFd[1]);
-  fixed_str result = {};
+  fixed_str result;
   int len = 0;
   char crt;
   while (read(pipeFd[0], &crt, 1) == 1 && crt != '\n' && crt != '\0') {
@@ -66,6 +67,10 @@ static fixed_str Cygpath(cstring path)
   } else {
     result.s[len] = '\0';
   }
+#else
+  fixed_str result;
+  strcpy(result.s, path);
+#endif
   return result;
 }
 
@@ -91,6 +96,8 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
   Ferme les fichiers fournis dans le processus qui exécute less.
 */
 {
+  (void)nbOpenFiles; (void)openFiles;
+#ifdef _POSIX_C_SOURCE
   Clih_updateWinSize(STDOUT_FILENO);
   int pipeFd[2];
   pipe(pipeFd);
@@ -118,6 +125,7 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
     close(pipeFd[0]);
     close(pipeFd[1]);
   }
+#endif
 }
 #define SetPrintToLess(...) _SetPrintToLess(array_len((FILE * []){ __VA_ARGS__ }), (FILE * []){ __VA_ARGS__ })
 

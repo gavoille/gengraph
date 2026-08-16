@@ -114,7 +114,17 @@ void InitMainSeed(void)
 /* Initialise le générateur d'aléatoire principal et sa graine. */
 {
   uint64_t mask = SETT.seedBits >= 64 ? (uint64_t)-1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
-  FORMAT.mainSeed = ((uint64_t)arc4random() << 32 | arc4random()) & mask; // initialisation vraiment aléatoire
+#ifdef _POSIX_C_SOURCE
+  FORMAT.mainSeed = (uint64_t)arc4random() << 32 | arc4random(); // initialisation vraiment aléatoire
+#else
+  srand(time(NULL));
+  int randBits = lg(RAND_MAX + 1ul);
+  FORMAT.mainSeed = 0;
+  for (int neededBits = 64; neededBits > 0; neededBits -= randBits) {
+    FORMAT.mainSeed |= rand() << (neededBits - randBits);
+  }
+#endif
+  FORMAT.mainSeed &= mask;
   pcg32_srandom(0, FORMAT.mainSeed); // arguments : position dans la séquence aléatoire, numéro de séquence
 }
 

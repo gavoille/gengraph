@@ -174,7 +174,9 @@ static void VisuFile(cstring filePath)
 /* Essaie d'ouvrir un fichier avec le logiciel configuré par l'utilisateur. */
 {
   cstring dflOpener = getenv("FILE_OPENER");
+#ifdef _POSIX_C_SOURCE
   if (fork() <= 0) {
+#endif
     if (dflOpener != NULL) {
       execlp(dflOpener, dflOpener, filePath, NULL);
       execl(dflOpener, dflOpener, filePath, NULL);
@@ -184,7 +186,9 @@ static void VisuFile(cstring filePath)
       execlp(opener, opener, filePath, NULL);
     }
     FatalError(GGERR_CANNOT_OPEN_FILE);
+#ifdef _POSIX_C_SOURCE
   }
+#endif
 }
 
 

@@ -61,12 +61,12 @@
 #define tail_args(arg, ...) __VA_ARGS__
 
 
-typedef struct { char byte; } byte;
+typedef struct { char hm_byte; } hm_byte;
 typedef long double long_double;
 #if 0
    typedef struct {} nothing_t;
 #else
-   typedef byte nothing_t;
+   typedef hm_byte nothing_t;
 #endif
 #if !defined __STRICT_ANSI__ || (defined __STDC_VERSION__ && __STDC_VERSION__ >= 202311L) || defined __cplusplus
    #define HM_NOTHING_INIT {}
@@ -84,8 +84,8 @@ typedef long double long_double;
 
 #define lit_strlen(str) (sizeof(str) / sizeof(*(str)) - 1)
 
-#define offsetof_inobj(obj, field) ((byte *)&(obj).field - (byte *)&(obj))
-#define obj_of_field(addr, type, field) ((type *)((byte *)(addr) - offsetof(type, field)))
+#define offsetof_inobj(obj, field) ((hm_byte *)&(obj).field - (hm_byte *)&(obj))
+#define obj_of_field(addr, type, field) ((type *)((hm_byte *)(addr) - offsetof(type, field)))
 
 #define Struct(StructName, ...) \
    typedef struct StructName StructName; \
@@ -152,7 +152,7 @@ extern void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size);
    (type *)memcpy(hm_malloc(1, sizeof((type[])__VA_ARGS__)), ARRAY(type, __VA_ARGS__), sizeof((type[])__VA_ARGS__))
 
 #define realloc_array(var_expr, ...) \
-   (*var_expr = hm_realloc(*var_expr, sizeof_dims(byte, __VA_ARGS__), sizeof(**(var_expr))))
+   (*var_expr = hm_realloc(*var_expr, sizeof_dims(hm_byte, __VA_ARGS__), sizeof(**(var_expr))))
 
 #define hm_memset(array, value, size) \
    memset(array, value, size * sizeof(*(array)))
@@ -169,7 +169,7 @@ extern void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size);
 #ifndef __cplusplus
    CFUNC inline void swap_blocks(void * val1, void * val2, size_t size)
    {
-      byte tmp[size];
+      hm_byte tmp[size];
       memcpy(tmp, val1, size);
       memcpy(val1, val2, size);
       memcpy(val2, tmp, size);
@@ -291,7 +291,7 @@ extern void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size);
 CFUNC inline long index_of_as_ptr(void const * value, void const * array, size_t value_size, size_t nb_elems)
 {
    for (size_t value_num = 0; value_num < nb_elems; ++value_num) {
-      if (memcmp(value, (byte const *)array + value_num * value_size, value_size) == 0) {
+      if (memcmp(value, (hm_byte const *)array + value_num * value_size, value_size) == 0) {
          return (long)value_num;
       }
    }
@@ -425,7 +425,8 @@ DeclareSlice(void);
 #define slice_dupT(type, slice) (Slice(type)){ (slice).len, hm_memdup((slice).data, (slice).len) }
 
 #define slice_on_array(type, array) COMP_LIT(Slice(type), { array_len(array), array })
-#define slice_on_values(type, ...) COMP_LIT(Slice(type), { lit_array_len(type, { __VA_ARGS__ }), LVAL_ARRAY(type, { __VA_ARGS__ }) })
+#define slice_on_values(type, ...) \
+   COMP_LIT(Slice(type), { lit_array_len(type, { __VA_ARGS__ }), LVAL_ARRAY(type, { __VA_ARGS__ }) })
 #define slice_on(type, slice) COMP_LIT(Slice(type), { (slice).len, (slice).data })
 
 CFUNC void * _array_of_list(void * list, size_t item_size, size_t offset);
@@ -433,7 +434,7 @@ CFUNC void * _array_of_list(void * list, size_t item_size, size_t offset);
 
 CFUNC inline void _slice_realloc(Slice(void) * slice_addr, size_t nb_elems, size_t item_size)
 {
-   slice_addr->data = hm_realloc(slice_addr->data, sizeof_dims(byte, [nb_elems]), item_size);
+   slice_addr->data = hm_realloc(slice_addr->data, sizeof_dims(hm_byte, [nb_elems]), item_size);
    slice_addr->len = nb_elems;
 }
 #define slice_realloc(slice_addr, nb_elems) _slice_realloc((Slice(void) *)(slice_addr), nb_elems, sizeof((slice_addr)->data))
@@ -441,7 +442,7 @@ CFUNC inline void _slice_assign(Slice(void) * slice_addr, Slice(void) * other_sl
 {
    free(slice_addr->data);
    slice_addr->len = other_slice->len;
-   slice_addr->data = memdup(other_slice->data, sizeof_dims(byte, [other_slice->len][item_size]));
+   slice_addr->data = memdup(other_slice->data, sizeof_dims(hm_byte, [other_slice->len][item_size]));
 }
 #define slice_assign(slice_addr, other_slice) \
    _slice_assign((Slice(void) *)(slice_addr), (Slice(void) *)&other_slice, sizeof((slice_addr)->data))
@@ -463,7 +464,7 @@ CFUNC inline void * _slice_bsearch(void const * value, Slice(void) * slice, size
 
 CFUNC inline void _slice_msort(Slice(void) * slice, size_t item_size, int (* comparator)(void const *, void const *))
 {
-   byte * buf = (byte *)hm_malloc(slice->len, item_size);
+   hm_byte * buf = (hm_byte *)hm_malloc(slice->len, item_size);
    msort(slice->data, buf, slice->len, item_size, comparator);
    free(buf);
 }
@@ -486,7 +487,7 @@ CFUNC void _dynarr_grow(DynArr(void) * dynarr_addr, size_t item_size);
 CFUNC inline void _dynarr_shrink(DynArr(void) * dynarr_addr, size_t item_size)
 {
    dynarr_addr->capac = dynarr_addr->len;
-   dynarr_addr->data = hm_realloc(dynarr_addr->data, sizeof_dims(byte, [dynarr_addr->capac]), item_size);
+   dynarr_addr->data = hm_realloc(dynarr_addr->data, sizeof_dims(hm_byte, [dynarr_addr->capac]), item_size);
 }
 #define dynarr_shrink(dynarr_addr) _dynarr_shrink((DynArr(void) *)(dynarr_addr), sizeof(*(dynarr_addr)->data))
 
@@ -494,7 +495,7 @@ CFUNC inline void _dynarr_push(DynArr(void) * dynarr_addr, void const * values, 
 {
    dynarr_addr->len += nb_vals;
    _dynarr_grow(dynarr_addr, item_size);
-   memcpy((byte *)dynarr_addr->data + (dynarr_addr->len - nb_vals) * item_size, values, nb_vals * item_size);
+   memcpy((hm_byte *)dynarr_addr->data + (dynarr_addr->len - nb_vals) * item_size, values, nb_vals * item_size);
 }
 #define dynarr_push(dynarr_addr, ...) \
    _dynarr_push((DynArr(void) *)(dynarr_addr), ARRAY(typeof(*(dynarr_addr)->data), { __VA_ARGS__ }), \
@@ -527,7 +528,7 @@ CFUNC inline void _deque_push(Deque(void) * deque_addr, void const * values, siz
 {
    deque_addr->len += nb_vals;
    _deque_grow_after(deque_addr, item_size);
-   memcpy((byte *)deque_addr->data + (deque_addr->len - nb_vals) * item_size, values, nb_vals * item_size);
+   memcpy((hm_byte *)deque_addr->data + (deque_addr->len - nb_vals) * item_size, values, nb_vals * item_size);
 }
 #define deque_push(deque_addr, ...) \
    _deque_push((Deque(void) *)(deque_addr), ARRAY(typeof(*(deque_addr)->data), { __VA_ARGS__ }), \
@@ -548,8 +549,8 @@ CFUNC inline void _deque_unshift(Deque(void) * deque_addr, void const * value, s
 {
    ++deque_addr->len;
    _deque_grow_before(deque_addr, item_size);
-   deque_addr->data = (byte *)deque_addr->data - item_size;
-   memcpy((byte *)deque_addr->data, value, item_size);
+   deque_addr->data = (hm_byte *)deque_addr->data - item_size;
+   memcpy((hm_byte *)deque_addr->data, value, item_size);
 }
 #define deque_unshift(deque_addr, value) \
    _deque_unshift((Deque(void) *)(deque_addr), ARRAY(typeof(*(deque_addr)->data), { value }), sizeof(*(deque_addr)->data))
@@ -565,7 +566,7 @@ CFUNC inline void _deque_unshift(Deque(void) * deque_addr, void const * value, s
 #define list_item_offset(type) offsetof(struct List(type ## _), item)
 #define list_holder(var_name) _ ## var_name ## _holder
 
-DeclareList(byte);
+DeclareList(hm_byte);
 
 CFUNC void * _list_of_array(void const * array, size_t nb_elems, size_t item_size, size_t offset, size_t elem_size);
 #define list_of_values(type, ...) \
@@ -580,11 +581,11 @@ CFUNC inline void * _list_of_slice(Slice(void) slice, size_t item_size, size_t o
 
 CFUNC inline void * * _list_cons(void const * item, size_t item_size, void * list_addr, size_t offset, size_t elem_size)
 {
-   List(byte) prev = (List(byte))hm_malloc(1, elem_size);
+   List(hm_byte) prev = (List(hm_byte))hm_malloc(1, elem_size);
    hm_memcpy(&prev->next, list_addr, 1);
    *(void * *)list_addr = prev;
-   List(byte) list = (List(byte))*(void * *)list_addr;
-   memcpy((byte *)list + offset, item, item_size);
+   List(hm_byte) list = (List(hm_byte))*(void * *)list_addr;
+   memcpy((hm_byte *)list + offset, item, item_size);
    return (void * *)list_addr;
 }
 #define list_cons(value, list_addr) \
@@ -596,7 +597,7 @@ CFUNC inline void * * _list_cons(void const * item, size_t item_size, void * lis
 CFUNC inline void * * _list_decons(void * list_addr)
 {
    void * prev = *(void * *)list_addr;
-   *(void * *)list_addr = ((List(byte))prev)->next;
+   *(void * *)list_addr = ((List(hm_byte))prev)->next;
    free(prev);
    return (void * *)list_addr;
 }

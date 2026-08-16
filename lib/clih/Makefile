@@ -13,7 +13,8 @@ HEADERS := $(wildcard include/*.h)
 SAMPLE := _sample/clih-sample _sample/bash-completion
 SAMPLE_FILES := $(wildcard _sample/*.txt) _sample/manual-template.html _sample/bash-completion.sh
 
-CFLAGS := -std=gnu11 -O2 -Wall -Wwrite-strings -Wcast-qual -Wno-format-overflow -I include $(MORE_CFLAGS)
+CVERSION = gnu11
+CFLAGS := -std=$(CVERSION) -O2 -Wall -Wwrite-strings -Wcast-qual -Wno-format-overflow -I include $(MORE_CFLAGS)
 DEPFLAGS = -MT $@ -MMD -MP -MF _obj/deps/$*.dep
 SAMPLE_LDLIBS := -L _bin -lclih -lhandymacros
 

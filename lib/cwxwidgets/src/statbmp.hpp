@@ -4,6 +4,7 @@
 
 #include "common.hpp"
 
+#include <wx/bitmap.h>
 #include <wx/scrolwin.h>
 
 

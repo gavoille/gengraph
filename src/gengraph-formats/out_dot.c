@@ -3,7 +3,9 @@
 #include "color.h"
 #include <gengraph/xy.h>
 
-#include <sys/wait.h>
+#ifdef _POSIX_C_SOURCE
+  #include <sys/wait.h>
+#endif
 #include <unistd.h>
 
 
@@ -35,10 +37,12 @@ static double PosAspect(query const * Q)
 }
 
 
+#ifdef _POSIX_C_SOURCE
 static struct pipe_info { // informations sur le tube mis en place
   pid_t childPid;
   cstring program;
 } pipeInfo;
+#endif
 
 static FILE * PipeDot(FILE * file)
 /*
@@ -49,6 +53,7 @@ static FILE * PipeDot(FILE * file)
 */
 {
   fflush(stdout);
+#ifdef _POSIX_C_SOURCE
   int pipeFd[2];
   pipe(pipeFd);
   pid_t childPid = fork();
@@ -74,6 +79,9 @@ static FILE * PipeDot(FILE * file)
     // si on arrive ici, c'est que dot n'a pas pu être exécuté
     FatalError(GGERR_CANNOT_LAUNCH_PROGRAM, "dot");
   }
+#else
+  FatalError(GGERR_CANNOT_LAUNCH_PROGRAM, "dot");
+#endif
   return file;
 }
 
@@ -81,9 +89,11 @@ static void ClosePipe(FILE * file)
 /* Ferme le tube. */
 {
   fclose(file);
+#ifdef _POSIX_C_SOURCE
   int wstatus;
   waitpid(pipeInfo.childPid, &wstatus, 0); // attend la fin du processus enfant (utile surtout pour -visu)
   if (wstatus != 0) FatalError(GGERR_PROCESS_RETURN_CODE, pipeInfo.program, wstatus); // erreur du processus enfant
+#endif
 }
 
 

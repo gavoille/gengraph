@@ -13,7 +13,7 @@ CVERSION := gnu11
 CWARNINGS := -Wall -Wextra -Werror -Wwrite-strings -Wcast-qual \
 	-Wno-maybe-uninitialized -Wno-unused-local-typedefs -Wno-missing-field-initializers
 CFLAGS := -std=$(CVERSION) $(CWARNINGS) `$(DEPPROG) --cflags` -Isrc \
-	-Ilib/clih/include -Ilib/pcg-random/include -Ilib/handymacros
+	-Ilib/clih/include -Ilib/pcg-random/include -Ilib/handymacros $(MORE_CFLAGS)
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
 LDLIBS := -L$(BUILD)/lib -lclih -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
 MAKEFLAGS += --no-print-directory
@@ -111,7 +111,7 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 
 $(BUILD)/lib/libclih.a: $(wildcard lib/clih/*/*.[ch]) lib/clih/Makefile | $(BUILD)/lib/
 	echo "Compiling Clih..."
-	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) MORE_CFLAGS="-I../handymacros"; cd ../..
+	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_CFLAGS="-I../handymacros"; cd ../..
 	cp lib/clih/_bin/libclih.a $(BUILD)/lib/
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."
@@ -123,7 +123,7 @@ $(BUILD)/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handym
 $(BUILD)/lib/libcwx.a: $(wildcard lib/cwxwidgets/src/*.cpp) $(wildcard lib/cwxwidgets/src/*.hpp) \
 		$(wildcard lib/cwxwidgets/include/cwx/*.h) lib/cwxwidgets/Makefile | $(BUILD)/lib/
 	echo "Compiling cwxWidgets..."
-	cd lib/cwxwidgets; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) MORE_C_CXX_FLAGS="-I../handymacros"; cd ../..
+	cd lib/cwxwidgets; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_C_CXX_FLAGS="-I../handymacros"; cd ../..
 	cp lib/cwxwidgets/_bin/libcwx.a $(BUILD)/lib/
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
@@ -153,7 +153,8 @@ $(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 tools/gui/compile_flags.txt: Makefile
 	echo $(subst -I,-I../../,$(CFLAGS)) `wx-config --cflags` | tr " " "\n" > $@
 $(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) $(BUILD)/lib/libcwx.a | $(BUILD)/tools
-	echo 'Compiling $< into $@...'
+	echo 'Compiling $@... Command is: $(LINK.c) -Ilib/cwxwidgets/include $< $(OBJDIR)/**.o -lcwx $(LDLIBS) \
+		`wx-config --cflags --libs` -lstdc++ -o $@'
 	$(LINK.c) -Ilib/cwxwidgets/include $< $(OBJ_NO_MAIN) -lcwx $(LDLIBS) `wx-config --cflags --libs` -lstdc++ -o $@
 
 $(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/test/test-start
