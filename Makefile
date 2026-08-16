@@ -1,5 +1,5 @@
 AR ?= ar
-RANLIB ?= ranlib 
+RANLIB ?= ranlib
 
 BUILD := _build
 BINDIR := $(BUILD)
@@ -10,11 +10,13 @@ DEPFILES := $(SRC:src/%.c=$(BUILD)/obj/deps/%.dep)
 
 DEPPROG := $(BUILD)/tools/dependencies
 LIB := $(BUILD)/lib/libclih.a $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
+CVERSION := gnu11
 CWARNINGS := -Wall -Wextra -Werror -Wwrite-strings -Wcast-qual \
 	-Wno-maybe-uninitialized -Wno-unused-local-typedefs -Wno-missing-field-initializers
-CFLAGS := -std=gnu11 $(CWARNINGS) `$(DEPPROG) --cflags` -I src -I lib/clih/include -I lib/pcg-random/include -I lib/handymacros
+CFLAGS := -std=$(CVERSION) $(CWARNINGS) `$(DEPPROG) --cflags` -Isrc \
+	-Ilib/clih/include -Ilib/pcg-random/include -Ilib/handymacros
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
-LDLIBS := -L $(BUILD)/lib -lclih -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
+LDLIBS := -L$(BUILD)/lib -lclih -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
 MAKEFLAGS += --no-print-directory
 
 ifeq (,$(filter debug test build-test html-coverage,$(MAKECMDGOALS)))
@@ -24,7 +26,7 @@ ifeq (,$(filter debug test build-test html-coverage,$(MAKECMDGOALS)))
 else
 	BINDIR := $(BUILD)/debug
 	OBJDIR := $(BUILD)/obj/debug
-	CFLAGS += -Og -g -fprofile-arcs -ftest-coverage 
+	CFLAGS += -Og -g -fprofile-arcs -ftest-coverage
 	LDLIBS += -lgcov
 	ifeq ($(USE_ASAN),1)
 		CFLAGS += -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -32,6 +34,7 @@ else
 	endif
 endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
+OBJ_NO_MAIN := $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ))
 
 TESTSRC := $(wildcard test/*/*.c)
 TESTSUBDIRS := $(shell cd test/ && find * -type d)
@@ -58,7 +61,7 @@ pathToRoot := $(prefix)
 
 shEsc = $(1)='$(subst ','\'',$($(1)))'
 
-.PHONY: all release debug bin doc doc-html doc-pdf clean build-test test clean-test html-coverage merge split split-all split-debug install uninstall
+.PHONY: all release debug bin doc doc-html doc-pdf clean build-test test clean-test html-coverage merge split split-all split-debug gui install uninstall
 
 .SILENT:
 
@@ -87,7 +90,7 @@ test: build-test
 clean-test:
 	$(RM) $(TESTEXE)
 html-coverage: test
-	gcovr --html-details coverage.html --exclude-directory $(BUILD)/test 
+	gcovr --html-details coverage.html --exclude-directory $(BUILD)/test
 
 merge: gengraph.c
 gengraph.c: $(SRC) $(shell find src/ -name '*.h') $(MANUAL)
@@ -100,13 +103,15 @@ split-all: $(BUILD)/tools/gengraph_c-compile split
 split-debug: $(BUILD)/tools/gengraph_c-compile split
 	./$< $(MAKE) -$(MAKEFLAGS) debug CC='$(CC) -fdiagnostics-color'
 
+gui: tools/gui/compile_flags.txt $(BUILD)/tools/gui
+
 $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
 	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
 
 $(BUILD)/lib/libclih.a: $(wildcard lib/clih/*/*.[ch]) lib/clih/Makefile | $(BUILD)/lib/
 	echo "Compiling Clih..."
-	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) RANLIB=$(RANLIB) MORE_CFLAGS="-I ../handymacros"; cd ../..
+	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) RANLIB=$(RANLIB) MORE_CFLAGS="-I../handymacros"; cd ../..
 	cp lib/clih/_bin/libclih.a $(BUILD)/lib/
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."
@@ -132,19 +137,23 @@ $(BUILD)/gengraph.pdf: $(BUILD)/gengraph_base.pdf
 	title=`head -1 MANUAL.txt` && title=$${title%% [–(]*}
 	gs -q -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -sOutputFile=$@ -c "[ /Title ($$title) /DOCINFO pdfmark" -f $<
 
-$(DEPPROG): CFLAGS := -std=gnu11 -O2 -Wall
-$(DEPPROG): LDLIBS :=
+$(DEPPROG): CFLAGS := -std=$(CVERSION) -O2 -Wall
+$(DEPPROG): tools/dependencies.c | $(BUILD)/tools/
+	echo 'Compiling $@... Command is: $(LINK.c) $< -o $@'
+	$(LINK.c) $< -o $@
 $(BUILD)/tools/gengraph_c-%: $(DEPPROG) $(LIB)
 $(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
 	$(LINK.c) $< $(LDLIBS) -o $@
-$(BUILD)/tools/%: tools/%.c | $(BUILD)/tools/
-	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
-	$(LINK.c) $< $(LDLIBS) -o $@
+tools/gui/compile_flags.txt: Makefile
+	echo $(subst -I,-I../../,$(CFLAGS)) `wx-config --cflags` | tr " " "\n" > $@
+$(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/tools
+	echo 'Compiling $< into $@...'
+	$(LINK.c) $< $(OBJ_NO_MAIN) $(LDLIBS) `wx-config --cflags --libs` -lcwx -o $@
 
-$(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ) $(LIB) | $(BUILD)/test/test-start
+$(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/test/test-start
 	echo 'Compiling $<...'
-	$(LINK.c) $< $(TESTOBJ) $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ)) $(LDLIBS) -o $@ 
+	$(LINK.c) $< $(TESTOBJ) $(OBJ_NO_MAIN) $(LDLIBS) -o $@
 
 $(BINDIR)/ $(BUILD)/lib/ $(BUILD)/tools/ $(BUILD)/tools/clih/ $(OBJDIR)/ $(BUILD)/obj/deps/ \
 		$(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=$(BUILD)/obj/deps/%/) \

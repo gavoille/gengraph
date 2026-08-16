@@ -20,9 +20,9 @@
    #define CFUNC
    #define sizeof_dims(type, dims) sizeof(type dims)
    #if defined __STDC_VERSION__ && __STDC_VERSION__ >= 202311L
-      #define opt_cast(expr) (typeof(expr))
+      #define opt_cast(...) (typeof(__VA_ARGS__))
    #else
-      #define opt_cast(expr)
+      #define opt_cast(...)
       #define nullptr ((void *)NULL)
    #endif
    #if (!defined __STDC_VERSION__) || __STDC_VERSION__ < 201710L
@@ -46,8 +46,8 @@
       }
    };
    #define sizeof_dims(type, dims) ((SizeofDims{ sizeof(type) } dims).size)
-   #define typeof(expr) std::decay<decltype(expr)>::type
-   #define opt_cast(expr) (std::decay<decltype(expr)>::type)
+   #define typeof(...) std::decay<decltype(__VA_ARGS__)>::type
+   #define opt_cast(...) (std::decay<decltype(__VA_ARGS__)>::type)
 #endif
 
 
@@ -93,6 +93,24 @@ typedef long double long_double;
 
 #define call(obj, ...) obj.func(obj.data, ## __VA_ARGS__)
 
+#define ArgsFor(name) ArgsFor_ ## name
+#define RetTypeOf(name) RetTypeOf_ ## name
+#define DeclArgs(ret_type, name, args) \
+   Struct(ArgsFor(name), { nothing_t _nothing; va_args(args); }); \
+   typedef ret_type RetTypeOf(name)
+#define DefFunc(name) \
+   CFUNC RetTypeOf(name) name ## _(ArgsFor(name) arg)
+#define DeclFunc(ret_type, name, args) \
+   DeclArgs(ret_type, name, args); \
+   DefFunc(name)
+#define Function(ret_type, name, args) \
+   DeclArgs(ret_type, name, args); \
+   DefFunc(name)
+#define call_func(name, user_vals) \
+   name ## _((ArgsFor(name)){ HM_NOTHING_INIT, va_args(user_vals) })
+#define call_func2(name, def_vals, user_vals) \
+   name ## _((ArgsFor(name)){ HM_NOTHING_INIT, va_args(def_vals), ._nothing = HM_NOTHING_INIT, va_args(user_vals) })
+#define func_addr(name) &name ## _
 
 
 CFUNC inline void * hm_malloc_dfl(size_t nb_elems, size_t elem_size)
@@ -146,11 +164,6 @@ extern void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size);
    memcpy(hm_malloc(size, 1), array, size)
 #define hm_memdup(array, size) \
    memcpy(hm_malloc(size, sizeof(*(array))), array, (size) * sizeof(*(array)))
-
-#define NewPtr(type, var_name, ...) \
-   type * var_name = cnew(type, __VA_ARGS__)
-#define NewPtrDim(type, var_name, dim1, ...) \
-   type (* var_name)__VA_ARGS__ = (type (* )__VA_ARGS__)hm_malloc(1, sizeof_dims(type, dim1 __VA_ARGS__))
 
 
 #ifndef __cplusplus

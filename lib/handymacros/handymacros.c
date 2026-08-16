@@ -81,7 +81,7 @@ CFUNC void msort(void * array, void * buf, size_t len, size_t item_size, compara
 CFUNC void * _array_of_list(void * list, size_t item_size, size_t offset)
 {
    size_t len = list_len(list);
-   NewPtrDim(byte, array, [len], [item_size]);
+   byte (* array)[len][item_size] = hm_malloc(1, sizeof_dims(byte, [len][item_size]));
    List(byte) list_alias = list;
    for (size_t value_num = 0; value_num < len; ++value_num) {
       memcpy(array[value_num], (byte const *)list_alias + offset, item_size);
