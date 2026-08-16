@@ -119,7 +119,7 @@ build-macos:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
   script:
     - make _build/tools/dependencies CC=clang
-    - make -j9 _build/gengraph AR=/osxcross/bin/aarch64-apple-darwin25.1-ar RANLIB=/osxcross/bin/aarch64-apple-darwin25.1-ranlib
+    - make -j9 _build/gengraph AR=/osxcross/bin/aarch64-apple-darwin25.1-ar
 
 test:
   stage: test 

@@ -1,5 +1,4 @@
-AR ?= ar
-RANLIB ?= ranlib
+AR := ar
 
 BUILD := _build
 BINDIR := $(BUILD)
@@ -111,15 +110,19 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 
 $(BUILD)/lib/libclih.a: $(wildcard lib/clih/*/*.[ch]) lib/clih/Makefile | $(BUILD)/lib/
 	echo "Compiling Clih..."
-	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) RANLIB=$(RANLIB) MORE_CFLAGS="-I../handymacros"; cd ../..
+	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) MORE_CFLAGS="-I../handymacros"; cd ../..
 	cp lib/clih/_bin/libclih.a $(BUILD)/lib/
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."
-	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) AR=$(AR) RANLIB=$(RANLIB); cd ../../..
+	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) AR=$(AR); cd ../../..
 	cp lib/pcg-random/src/libpcg_random.a $(BUILD)/lib/
 $(BUILD)/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | $(BUILD)/lib/
 	echo "Compiling HandyMacros..."
 	$(CC) -c $< -o $@
+$(BUILD)/lib/libcwx.a: $(wildcard lib/cwxwidgets/*/*.[ch]) lib/cwxwidgets/Makefile | $(BUILD)/lib/
+	echo "Compiling cwxWidgets..."
+	cd lib/cwxwidgets; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) MORE_C_CXX_FLAGS="-I../handymacros"; cd ../..
+	cp lib/cwxwidgets/_bin/libcwx.a $(BUILD)/lib/
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo 'Copying $<...'
@@ -147,9 +150,9 @@ $(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 	$(LINK.c) $< $(LDLIBS) -o $@
 tools/gui/compile_flags.txt: Makefile
 	echo $(subst -I,-I../../,$(CFLAGS)) `wx-config --cflags` | tr " " "\n" > $@
-$(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/tools
+$(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) $(BUILD)/lib/libcwx.a | $(BUILD)/tools
 	echo 'Compiling $< into $@...'
-	$(LINK.c) $< $(OBJ_NO_MAIN) $(LDLIBS) `wx-config --cflags --libs` -lcwx -o $@
+	$(LINK.c) -Ilib/cwxwidgets/include $< $(OBJ_NO_MAIN) -lcwx $(LDLIBS) `wx-config --cflags --libs` -lstdc++ -o $@
 
 $(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/test/test-start
 	echo 'Compiling $<...'

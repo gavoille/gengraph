@@ -1,0 +1,9 @@
+THIS IS PRIVATE SOFTWARE, because I haven’t yet written the license text. It will become a libre software someday.
+
+You are allowed to hold a local copy of this project, to compile it and to execute (and use) the results.
+
+You may submit suggestions in the form of bug reports.
+
+You may modify the library, write/run/use your personal test programs and submit your work as a merge request, but you must not share your work with anybody else.
+
+All other rights are reserved.

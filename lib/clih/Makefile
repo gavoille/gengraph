@@ -1,5 +1,4 @@
 AR := ar
-RANLIB := ranlib
 
 ifeq ($(OS),Windows_NT)
 	BIN := _bin/libclih.dll
@@ -41,8 +40,7 @@ $(BIN): $(OBJ) | _bin
 	chmod -x $@
 
 $(ARBIN): $(OBJ) | _bin
-	$(AR) rc $@ $(OBJ)
-	$(RANLIB) $@
+	$(AR) rcs $@ $(OBJ)
 
 _bin _obj _obj/deps _sample:
 	mkdir -p $@
