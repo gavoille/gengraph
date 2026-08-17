@@ -1,4 +1,5 @@
 AR := ar
+CHROME=chromium
 
 BUILD := _build
 BINDIR := $(BUILD)
@@ -13,7 +14,7 @@ CVERSION := gnu11
 CWARNINGS := -Wall -Wextra -Werror -Wwrite-strings -Wcast-qual \
 	-Wno-maybe-uninitialized -Wno-unused-local-typedefs -Wno-missing-field-initializers
 CFLAGS := -std=$(CVERSION) $(CWARNINGS) `$(DEPPROG) --cflags` -Isrc \
-	-Ilib/clih/include -Ilib/pcg-random/include -Ilib/handymacros $(MORE_CFLAGS)
+	-Ilib/clih/include -Ilib/pcg-random/include -Ilib/handymacros -Ilib/cwxwidgets/include $(MORE_CFLAGS)
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
 LDLIBS := -L$(BUILD)/lib -lclih -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
 MAKEFLAGS += --no-print-directory
@@ -42,8 +43,6 @@ TESTDEPFILES := $(TESTCOMMONSRC:test/%.c=$(BUILD)/test/%.dep)
 TESTOBJ := $(TESTCOMMONSRC:test/%.c=$(BUILD)/test/%.o)
 TESTEXE := $(TESTSRC:test/%.c=$(BUILD)/test/%)
 TESTDEPFLAGS = -MT '$(BUILD)/test/$(1).o' -MMD -MP -MF '$(BUILD)/test/$(1).dep'
-
-CHROME=chromium
 
 pkgname := gengraph
 # GNU standard variables
@@ -153,9 +152,9 @@ $(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 tools/gui/compile_flags.txt: Makefile
 	echo $(subst -I,-I../../,$(CFLAGS)) `wx-config --cflags` | tr " " "\n" > $@
 $(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) $(BUILD)/lib/libcwx.a | $(BUILD)/tools
-	echo 'Compiling $@... Command is: $(LINK.c) -Ilib/cwxwidgets/include $< $(OBJDIR)/**.o -lcwx -lwxsvg $(LDLIBS) \
+	echo 'Compiling $@... Command is: $(LINK.c) $< $(OBJDIR)/**.o -lcwx -lwxsvg $(LDLIBS) \
 		`wx-config --cflags --libs` -lstdc++ -o $@'
-	$(LINK.c) -Ilib/cwxwidgets/include $< $(OBJ_NO_MAIN) -lcwx -lwxsvg $(LDLIBS) `wx-config --cflags --libs` -lstdc++ -o $@
+	$(LINK.c) $< $(OBJ_NO_MAIN) -lcwx -lwxsvg $(LDLIBS) `wx-config --cflags --libs` -lstdc++ -o $@
 
 $(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/test/test-start
 	echo 'Compiling $<...'
