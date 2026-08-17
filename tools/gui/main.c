@@ -107,8 +107,10 @@ void changeIsScaled(void * arg)
 }
 
 
-int cwxMain(void)
+int cwxMain(int argc, char * argv[])
 {
+  (void)argc; (void)argv;
+
   registerAllGraphClasses();
 
   frame = cwxFrame_create("GenGraph GUI", cwxSHOW);
@@ -144,3 +146,5 @@ int cwxMain(void)
 
   return EXIT_SUCCESS;
 }
+
+cwxMAIN(cwxMain);

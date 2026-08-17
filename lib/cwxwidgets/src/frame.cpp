@@ -3,22 +3,35 @@
 #include <cwx/frame.h>
 
 #include <wx/frame.h>
+#include <wx/log.h>
 #include <wx/menu.h>
 #include <wx/toolbar.h>
+#include <wxSVG/svg.h>
 
 
-static wxIcon getIconOfSize(char const * path, int size)
+static wxBitmapBundle getIconOfSize(char const * path, int size)
 {
-   wxIcon icon{ path };
-   if (!icon.IsOk() || icon.GetWidth() == size || icon.GetHeight() == size) {
-      return icon;
-   }
    wxBitmap bmp;
-   bmp.CopyFromIcon(icon);
-   wxImage img = bmp.ConvertToImage();
-   img.Rescale(size, size, wxIMAGE_QUALITY_BICUBIC);
-   icon.CopyFromBitmap(img);
-   return icon;
+   {
+      wxLogNull noLog;
+      bmp.LoadFile(path);
+   }
+   if (bmp.IsOk() && bmp.GetWidth() == size && bmp.GetHeight() == size) {
+      return bmp;
+   }
+   if (bmp.IsOk()) {
+      wxImage img = bmp.ConvertToImage();
+      img.Rescale(size, size, wxIMAGE_QUALITY_BICUBIC);
+      bmp = img;
+   } else {
+      wxSVGDocument svgDoc;
+      svgDoc.Load(path);
+      if (!svgDoc.IsOk()) {
+         return {};
+      }
+      bmp = svgDoc.Render(size, size, nullptr, false);
+   }
+   return bmp;
 }
 
 
@@ -148,16 +161,17 @@ DefFunc(cwxFrame_setToolBar)
       (arg.toolBarDesc.flags & cwxTB_LEFT) != 0 ? wxTB_VERTICAL :
       (arg.toolBarDesc.flags & cwxTB_RIGHT) != 0 ? wxTB_VERTICAL | wxTB_RIGHT : wxTB_HORIZONTAL;
    wxToolBar * toolBar = arg.frame->obj->CreateToolBar(style);
+   toolBar->SetToolBitmapSize({ arg.toolBarDesc.iconSize, arg.toolBarDesc.iconSize });
    for_slice (cwxToolDesc, toolDesc, arg.toolBarDesc.toolsDesc) {
       switch (toolDesc.type) {
          case cwxTOOLDESC_SEPARATOR:
             toolBar->AddSeparator();
             break;
          case cwxTOOLDESC_SIMPLE: {
-            wxIcon icon = getIconOfSize(toolDesc.simple.iconPath, arg.toolBarDesc.iconSize);
+            wxBitmapBundle icon = getIconOfSize(toolDesc.simple.iconPath, arg.toolBarDesc.iconSize);
             wxString label = NullableStr(toolDesc.simple.label);
             wxToolBarToolBase * tool = toolDesc.simple.checkHolder != nullptr ?
-               toolBar->AddCheckTool(wxID_ANY, label, wxBitmapBundle(icon), {},
+               toolBar->AddCheckTool(wxID_ANY, label, icon, {},
                   toolDesc.simple.help == nullptr ? label : Str(toolDesc.simple.help)) :
                toolBar->AddTool(wxID_ANY, label, wxBitmapBundle(icon),
                   toolDesc.simple.help == nullptr ? label : Str(toolDesc.simple.help));
@@ -178,9 +192,9 @@ DefFunc(cwxFrame_setToolBar)
          case cwxTOOLDESC_RADIO: {
             int number = 0;
             for_slice (cwxRadioToolDesc, radioToolDesc, toolDesc.radio.descs) {
-               wxIcon icon = getIconOfSize(radioToolDesc.iconPath, arg.toolBarDesc.iconSize);
+               wxBitmapBundle icon = getIconOfSize(radioToolDesc.iconPath, arg.toolBarDesc.iconSize);
                wxString label = NullableStr(radioToolDesc.label);
-               wxToolBarToolBase * tool = toolBar->AddRadioTool(wxID_ANY, label, wxBitmapBundle(icon),
+               wxToolBarToolBase * tool = toolBar->AddRadioTool(wxID_ANY, label, icon,
                      wxNullBitmap, radioToolDesc.help == nullptr ? label : Str(radioToolDesc.help));
                std::vector<cwxHandler *> handlers;
                if (toolDesc.radio.holder != nullptr) {
@@ -201,6 +215,7 @@ DefFunc(cwxFrame_setToolBar)
          }  break;
       }
    }
+   toolBar->Realize();
 }
 
 

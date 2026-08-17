@@ -1,11 +1,13 @@
 AR := ar
 
+LIB := _bin/libclih.a
 ifeq ($(OS),Windows_NT)
 	BIN := _bin/libclih.dll
+	INSTALLED := $(LIB)
 else
 	BIN := _bin/libclih.so
+	INSTALLED := $(BIN)
 endif
-ARBIN := _bin/libclih.a
 SRC := $(wildcard src/*.c)
 OBJ := $(SRC:src/%.c=_obj/%.o)
 DEPFILES := $(OBJ:_obj/%.o=_obj/deps/%.dep)
@@ -28,8 +30,7 @@ libdir := $(prefix)/lib
 all: bin lib sample
 
 bin: $(BIN)
-
-lib: $(ARBIN)
+lib: $(LIB)
 
 sample: $(SAMPLE) $(SAMPLE_FILES)
 
@@ -37,10 +38,10 @@ clean:
 	rm -rf _bin _obj _sample
 
 $(BIN): $(OBJ) | _bin
-	$(LINK.o) -o $@ $(OBJ) -shared
+	$(LINK.o) -o $@ $(OBJ) -shared -lhandymacros
 	chmod -x $@
 
-$(ARBIN): $(OBJ) | _bin
+$(LIB): $(OBJ) | _bin
 	$(AR) rcs $@ $(OBJ)
 
 _bin _obj _obj/deps _sample:
@@ -49,10 +50,10 @@ _bin _obj _obj/deps _sample:
 _obj/%.o: src/%.c | _obj _obj/deps
 	$(COMPILE.c) -o $@ $(DEPFLAGS) -fPIC $<
 
-_sample/clih-sample: sample/clih-sample.c $(ARBIN) $(HEADERS) | _sample
+_sample/clih-sample: sample/clih-sample.c $(LIB) $(HEADERS) | _sample
 	$(LINK.c) $< -o $@ $(SAMPLE_LDLIBS)
 	cp sample/MANUAL.*.txt sample/CHANGELOG.*.txt sample/manual-template.html _sample/
-_sample/bash-completion: sample/bash-completion.c $(ARBIN) $(HEADERS) | _sample
+_sample/bash-completion: sample/bash-completion.c $(LIB) $(HEADERS) | _sample
 	$(LINK.c) $< -o $@ $(SAMPLE_LDLIBS)
 	cp sample/bash-completion.sh _sample/
 
@@ -69,11 +70,11 @@ include $(DEPFILES)
 
 .ONESHELL:
 
-install: $(BIN) $(HEADERS)
+install: $(INSTALLED) $(HEADERS)
 	mkdir -p $(DESTDIR)$(includedir) $(DESTDIR)$(libdir)
 	cp -f $(HEADERS) $(DESTDIR)$(includedir)
-	cp -f $(BIN) $(DESTDIR)$(libdir)
+	cp -f $(INSTALLED) $(DESTDIR)$(libdir)
 
 uninstall:
 	$(RM) $(HEADERS:include/%.h=$(DESTDIR)$(includedir)/%.h)
-	$(RM) $(BIN:_bin/%=$(DESTDIR)$(libdir)/%)
+	$(RM) $(INSTALLED:_bin/%=$(DESTDIR)$(libdir)/%)

@@ -153,9 +153,9 @@ $(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 tools/gui/compile_flags.txt: Makefile
 	echo $(subst -I,-I../../,$(CFLAGS)) `wx-config --cflags` | tr " " "\n" > $@
 $(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) $(BUILD)/lib/libcwx.a | $(BUILD)/tools
-	echo 'Compiling $@... Command is: $(LINK.c) -Ilib/cwxwidgets/include $< $(OBJDIR)/**.o -lcwx $(LDLIBS) \
+	echo 'Compiling $@... Command is: $(LINK.c) -Ilib/cwxwidgets/include $< $(OBJDIR)/**.o -lcwx -lwxsvg $(LDLIBS) \
 		`wx-config --cflags --libs` -lstdc++ -o $@'
-	$(LINK.c) -Ilib/cwxwidgets/include $< $(OBJ_NO_MAIN) -lcwx $(LDLIBS) `wx-config --cflags --libs` -lstdc++ -o $@
+	$(LINK.c) -Ilib/cwxwidgets/include $< $(OBJ_NO_MAIN) -lcwx -lwxsvg $(LDLIBS) `wx-config --cflags --libs` -lstdc++ -o $@
 
 $(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/test/test-start
 	echo 'Compiling $<...'

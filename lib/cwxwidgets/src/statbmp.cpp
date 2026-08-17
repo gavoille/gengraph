@@ -4,6 +4,8 @@
 
 #include <wx/dcclient.h>
 #include <wx/frame.h>
+#include <wx/log.h>
+#include <wxSVG/svg.h>
 
 
 void wxStaticBitmapPanel::OnDraw(wxDC & dc)
@@ -32,7 +34,17 @@ void wxStaticBitmapPanel::loadImage(char const * path)
    if (path == nullptr) {
       bmp = wxBitmap();
    } else {
-      bmp.LoadFile(path);
+      {
+         wxLogNull noLog;
+         bmp.LoadFile(path);
+      }
+      if (!bmp.IsOk()) {
+         wxSVGDocument svgDoc;
+         svgDoc.Load(path);
+         if (svgDoc.IsOk()) {
+            bmp = svgDoc.Render();
+         }
+      }
    }
    resetScrollbars();
    paintNow();
