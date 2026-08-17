@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="fr">
+<html lang="{{lang}}">
 
 <head>
   <meta charset="utf-8"/>
@@ -116,14 +116,14 @@
       text-align: center;
     }
     @media screen {
-      .toc li.hasChild.collapsed::before {
+      .toc:not(.filtered) li.hasChild.collapsed::before {
         content: "►";
       }
-      .toc li.collapsed ul {
+      .toc:not(.filtered) li.collapsed ul {
         display: none;
       }
     }
-    .toc .current > a {
+    .toc:not(.filtered) .current > a {
       font-weight: bold;
     }
 
@@ -134,6 +134,9 @@
       margin: 1em 0;
       padding-left: 1em;
     }
+    aside .main-nav-links > div:not(:first-child) {
+      margin-top: .5em;
+    }
     .arrowLink {
       margin: 0 .2em;
     }
@@ -143,9 +146,13 @@
     .arrowLink:active svg polygon {
       fill: red;
     }
+    #tocFilter {
+      border: 2px solid black;
+      width: 80%;
+    }
     aside .toc {
       position: fixed;
-      top: 3.5em;
+      top: 5em;
       bottom: 0;
       left: 75vw;
       left: calc(75vw + 2px);
@@ -172,6 +179,9 @@
       right: 0;
       z-index: -1;
       background: #a0c0a060;
+    }
+    aside .toc.filtered .highlight {
+      display: none;
     }
 
     main .toc li.hasChild::before {
@@ -203,6 +213,9 @@
       color: #606060;
       font-size: .9em;
       font-style: italic;
+    }
+    .hidden {
+      display: none;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -241,6 +254,11 @@
       }
       .arrowLink:active svg polygon {
         fill: #f8f;
+      }
+      #tocFilter {
+        border: 2px solid #404040;
+        background: black;
+        color: white;
       }
 
       pre.ex {
@@ -323,7 +341,8 @@
         item.classList.add('collapsed');
       }
 
-      const asideToc = document.querySelector('aside .toc > ul');
+      const asideTocNav = document.querySelector('aside .toc'),
+        asideToc = asideTocNav.querySelector(':scope > ul');
       // Copy TOC to vertical bar
       asideToc.innerHTML += document.querySelector('main .toc > ul').innerHTML;
 
@@ -346,7 +365,11 @@
           .map(item => ({ item: item, heading: document.getElementById(getItemTargetId(item)) })),
         mainBlock = document.querySelector('main');
 
-      function updateAsideToc() {
+      function scrollAsideToc() {
+        if (asideTocNav.classList.contains('filtered')) {
+          return;
+        }
+
         // Finds heading at top of screen
         let searchTop = 0, searchBot = asideTocItems.length;
         while (searchTop + 1 < searchBot) {
@@ -399,9 +422,9 @@
         }
       }
 
-      mainBlock.onscroll = updateAsideToc;
-      window.onresize = updateAsideToc;
-      updateAsideToc();
+      mainBlock.onscroll = scrollAsideToc;
+      window.onresize = scrollAsideToc;
+      scrollAsideToc();
       mainBlock.focus();
 
       // Set internal history of scrolls
@@ -433,6 +456,47 @@
         }
       };
 
+      function containsText(haystack, needle) {
+        return haystack.trim().toLowerCase().indexOf(needle.toLowerCase()) >= 0;
+      }
+
+      // Enable the filter text field
+      const tocFilter = document.getElementById('tocFilter');
+
+      function filterToc() {
+        if (tocFilter.value == "") {
+          asideTocNav.classList.remove('filtered');
+        } else {
+          asideTocNav.classList.add('filtered');
+        }
+        const parents = [];
+        for (const item of asideTocItems) {
+          const hasChild = item.item.querySelector('li') != null;
+          if (hasChild) {
+            parents.push(item);
+          }
+          if (!hasChild && !containsText(item.item.textContent, tocFilter.value)) {
+            item.item.classList.add('hidden');
+          } else {
+            item.item.classList.remove('hidden');
+          }
+        }
+        let done = false;
+        while (!done) {
+          done = true;
+          for (const item of parents) {
+            if (!item.item.classList.contains('hidden') && item.item.querySelector('li:not(.hidden)') == null &&
+                !containsText(item.item.textContent, tocFilter.value)) {
+              item.item.classList.add('hidden');
+              done = false;
+            }
+          }
+        }
+      };
+
+      tocFilter.oninput = filterToc;
+      filterToc();
+
       // Show list according to anchor
       const hashType = ['#-html-list', '#-html-list-options', '#-html-list-graphs'].indexOf(location.hash);
       if (hashType >= 0) {
@@ -461,16 +525,19 @@
 <body>
   <aside>
     <nav class="main-nav-links">
-      <a href="#{{toc-title}}">{{toc-title}}</a>
-      <span class="space"></span>
-      <a id="previousLink" class="arrowLink" href="#" title="{{previous-link-tooltip}}"
-        ><svg width="16" height="12">
-          <polygon points="16,4 6,4 6,0 0,6 6,12 6,8 16,8"></polygon>
-      </svg></a>
-      <a id="nextLink" class="arrowLink" href="#" title="{{next-link-tooltip}}"
-        ><svg width="16" height="12">
-          <polygon points="0,4 10,4 10,0 16,6 10,12 10,8 0,8"></polygon>
-      </svg></a>
+      <div>
+        <a href="#{{toc-title}}">{{toc-title}}</a>
+        <span class="space"></span>
+        <a id="previousLink" class="arrowLink" href="#" title="{{previous-link-tooltip}}"
+          ><svg width="16" height="12">
+            <polygon points="16,4 6,4 6,0 0,6 6,12 6,8 16,8"></polygon>
+        </svg></a>
+        <a id="nextLink" class="arrowLink" href="#" title="{{next-link-tooltip}}"
+          ><svg width="16" height="12">
+            <polygon points="0,4 10,4 10,0 16,6 10,12 10,8 0,8"></polygon>
+        </svg></a>
+      </div>
+      <div><input id="tocFilter" type="text" placeholder="…"/></div>
     </nav>
     <nav class="toc">
       <div class="highlight"></div>

@@ -409,7 +409,7 @@ static void printHtmlManual(FILE * manual, bool history)
    while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
       int indent = strspn(line.s, " "), headingLevel = getHeadingLevel(line.s);
       char const * afterPrefix = line.s + headingPrefixesLen[headingLevel];
-      if (history && headingLevel == 3) {
+      if (history && headingLevel == Clih_changelogVersionsHeadingLevel) {
          removeHistoryHeadingColon(line.s);
          printIndentation(2);
          printf("<h3 id=\"%s\">%s</h3>\n", genHistoryHtmlId(afterPrefix).s, htmlFormat(afterPrefix).s);
