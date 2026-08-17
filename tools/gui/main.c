@@ -28,9 +28,6 @@ bool graphIsScaled = true;
 void registerGraphClasses(size_t confsLen, command_config const confs[confsLen])
 {
   for (size_t confIndex = 0; confIndex < confsLen; ++confIndex) {
-    if (confs[confIndex].notReady) {
-      continue;
-    }
     size_t pos = sprintf(graphClassesBufs[nbGraphClasses].s, "%s", confs[confIndex].names[0]);
     for (int nameIndex = 1; nameIndex < confs[confIndex].nbNames; ++nameIndex) {
       pos += sprintf(graphClassesBufs[nbGraphClasses].s + pos, ", %s", confs[confIndex].names[nameIndex]);

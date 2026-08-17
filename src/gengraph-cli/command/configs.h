@@ -8,8 +8,6 @@
 // Raccourcis de COMMAND_CONFIG pour une requête avec ses méthodes
 #define QUERY_CONFIG(names, methods, ...) \
   COMMAND_CONFIG(names, CP_QUERY_METHODS(methods), __VA_ARGS__)
-#define QUERY_CONFIG_NOT_READY(names, methods, ...) \
-  COMMAND_CONFIG_NOT_READY(names, CP_QUERY_METHODS(methods), __VA_ARGS__)
 
 
 // query.c

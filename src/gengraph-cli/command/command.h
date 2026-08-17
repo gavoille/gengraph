@@ -137,7 +137,6 @@ typedef struct {
   int nbNames, nbParams;
   char const * * names; // noms de la commande sur la ligne de commande
   command_param * params; // les paramètres de la commande
-  bool notReady; // vrai si la commande n'est pas encore pleinement fonctionnelle
 } command_config;
 
 
@@ -624,16 +623,6 @@ struct command_param {
     .nbParams = lit_array_len(command_param, { __VA_ARGS__ }), \
     .names = (char const *[]){ va_args(names_) }, \
     .params = (command_param[]){ __VA_ARGS__ }, \
-  }
-
-// Si la commande n'est pas encore pleinement fonctionnelle, utiliser celle-ci
-#define COMMAND_CONFIG_NOT_READY(names_, ...) \
-  { \
-    .nbNames = lit_array_len(char const *, { va_args(names_) }), \
-    .nbParams = lit_array_len(command_param, { __VA_ARGS__ }), \
-    .names = (char const *[]){ va_args(names_) }, \
-    .params = (command_param[]){ __VA_ARGS__ }, \
-    .notReady = true, \
   }
 
 

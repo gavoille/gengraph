@@ -14,12 +14,6 @@ void TestQueryConfigs(char const * title, command_config const confs[], size_t c
   printf("  %s\n", title);
 #endif
   for (size_t i = 0; i < confsLen; ++i) {
-    if (confs[i].notReady) {
-#if VERBOSE >= 1
-      printf("    QueryConfig, ignoring %zu/%zu “%s”.\n", i, confsLen, confs[i].names[0]);
-#endif
-      continue;
-    }
 #if VERBOSE >= 1
     printf("    QueryConfig, testing %zu/%zu “%s”... ", i, confsLen, confs[i].names[0]);
 #endif

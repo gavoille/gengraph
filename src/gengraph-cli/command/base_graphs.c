@@ -287,7 +287,7 @@ command_config const baseGraphConfs[] = {
       { "d", CC_INT_BOUNDS_GEN(-1, 31) },
     ),
   ),
-  QUERY_CONFIG_NOT_READY(
+  /*QUERY_CONFIG(
     ("hyperbolic"),
     hyperbolic,
     CP_INTS(
@@ -295,7 +295,7 @@ command_config const baseGraphConfs[] = {
       { "k", CC_INT_BOUNDS(2, INT_MAX, 2, 15) },
       { "h", CC_INT_BOUNDS(1, INT_MAX, 1, 15) },
     ),
-  ),
+  ),*/
   QUERY_CONFIG(
     ("rlt"),
     rlt,
@@ -582,14 +582,14 @@ command_config const baseGraphConfs[] = {
       { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 15) },
     ),
   ),
-  QUERY_CONFIG_NOT_READY(
+  /*QUERY_CONFIG(
     ("hanoi"),
     hanoi,
     CP_INTS(
       { "n", CC_INT_BOUNDS(0, INT_MAX, 0, 15) },
       { "b", CC_INT_BOUNDS(2, INT_MAX, 2, 15) },
     ),
-  ),
+  ),*/
   QUERY_CONFIG(
     ("sierpinski"),
     sierpinski,
@@ -674,12 +674,12 @@ command_config const baseGraphConfs[] = {
     CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
     CP_XY_DFL(),
   ),
-  QUERY_CONFIG_NOT_READY(
+  /*QUERY_CONFIG(
     ("sgabriel"),
     sgabriel,
     CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
     CP_XY_DFL(),
-  ),
+  ),*/
   QUERY_CONFIG(
     ("rng"),
     rng,
