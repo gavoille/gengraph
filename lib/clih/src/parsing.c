@@ -25,6 +25,10 @@ InitReplacementData(ClihP_rmDelimsData, (
       { .src = CLIH_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
       { .src = CLIH_QUERY, .dest = "" },
       { .src = CLIH_ALIAS_OPEN, .dest = "(=", .closingDest = ")", .closingSrc = CLIH_ALIAS_CLOSE },
+      { .src = CLIH_ASCII_FORMULA_PARA_OPEN, .dest = "", .closingSrc = CLIH_ASCII_FORMULA_PARA_CLOSE, .noInnerRepl = true },
+      { .src = CLIH_ASCII_FORMULA_OPEN, .dest = "", .closingSrc = CLIH_ASCII_FORMULA_CLOSE, .noInnerRepl = true },
+      { .src = CLIH_TEX_FORMULA_PARA, .dest = "", .noInnerRepl = true },
+      { .src = CLIH_TEX_FORMULA, .dest = "", .noInnerRepl = true },
       { .src = CLIH_UL_LI, .dest = CLIH_UL_LI },
       { .src = CLIH_OL_LI, .dest = CLIH_OL_LI },
    ), CLIH_ESCAPE, NULL);

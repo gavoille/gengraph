@@ -960,11 +960,11 @@ HISTORIQUE
 
 ....  v6.5, août 2026 :
          Cette version connaît un doublement du nombre de tests de
-         l'application et une mise en place de l'intégration continue,
-         effectués dans le cadre du projet de fin d'études d'un groupe
-         d'étudiants. Parallèlement, une importante refactorisation
-         permet d'assurer un fonctionnement minimal pour tout les
-         graphes et a permis la création d'une petite interface
+         l'application et un début de mise en place de l'intégration
+         continue, effectués dans le cadre du projet de fin d'études
+         d'un groupe d'étudiants. Parallèlement, une importante
+         refactorisation permet d'assurer un fonctionnement minimal pour
+         tous les graphes et a permis la création d'une petite interface
          graphique pour GenGraph.
 
          Graphes :
@@ -984,12 +984,18 @@ HISTORIQUE
          - Correction de divers graphes, notamment dans des cas limites,
            grâce aux nouveaux tests.
 
+         Options :
+         - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
+           choice``]].
+         - Nouvel algorithme : [[``-check lexbfs``]].
+         - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
+           [[``-xy bricks-[x|y]``]].
+         - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
+           point.
+
          Refactorisations et tests :
          - Changement de la syntaxe des variantes : utilisation de mots
            clés facultatifs (sauf pour [[``-check routing``]]).
-         - Le sous-projet Clih devient une bibliothèque externe (mais
-           GenGraph l'inclut toujours dans son dépôt), voir
-           [[[https://gitlab.com/Frigory33/clih]]].
          - Réécriture de la lecture des paramètres des graphes,
            opérations et algorithmes ([[``-check``]] et [[``-test``]])
            avec une API unifiée de paradigme impératif permettant une
@@ -1000,17 +1006,19 @@ HISTORIQUE
            et que le même graphe est généré en mode [[``-fast``]].
          - Début du développement d'une interface graphique pour
            GenGraph grâce à la nouvelle réflexivité des graphes.
-         - Vérification des paramètres de graphes, opérations et
-           algorithmes dès leur lecture, et message d'erreur uniformisé
-           affichant l'aide sur la commande.
          - Mise en place de l'intégration continue automatisant
            l'exécution des tests sur la forge logicielle.
 
-         Options :
-         - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
-           choice``]].
-         - Nouvel algorithme : [[``-check lexbfs``]].
-         - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
-           [[``-xy bricks-[x|y]``]].
-         - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
-           point.
+         Aide et erreurs :
+         - Vérification des paramètres de graphes, opérations et
+           algorithmes dès leur lecture, et message d'erreur uniformisé
+           affichant le paramètre erroné et l'aide sur la commande
+           incorrectement paramétrée.
+         - Le sous-projet Clih est devenu une bibliothèque séparée (mais
+           GenGraph l'inclut toujours dans son dépôt), voir
+           [[[https://gitlab.com/Frigory33/clih]]].
+         - Un champ texte permet de filtrer les éléments du sommaire
+           dans l'aide HTML.
+         - Certaines formules mathématiques sont désormais joliment
+           formatées dans l'aide HTML, grâce à l'ajout de la
+           fonctionnalité dans Clih.

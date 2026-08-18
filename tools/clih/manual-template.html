@@ -33,7 +33,7 @@
     }
     aside {
       right: 0;
-      z-index: 999;
+      z-index: 99;
       padding: 0 .3em;
       width: 25vw;
       border-left: 2px solid #aaa;
@@ -216,6 +216,15 @@
     }
     .hidden {
       display: none;
+    }
+
+    .asciiFormulaPara {
+      display: block;
+      text-align: center;
+    }
+    .asciiFormula,
+    .texFormula {
+      display: inline-block;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -518,7 +527,33 @@
         mainBlock.scrollTop = (hashType == 2 ? graphsList : optionsList).offsetTop;
       }
     };
+
+    function setupFormulae(className, doc, inputFormat, asParagraph) {
+      for (const node of document.getElementsByClassName(className)) {
+        const math = new doc.options.MathItem(node.textContent, inputFormat, asParagraph);
+        const text = document.createTextNode('');
+        node.replaceChild(text, node.childNodes[0]);
+        math.start = { node: text, delim: '', n: 0 };
+        math.end = { node: text, delim: '', n: 0 };
+        doc.math.push(math);
+      }
+    }
+
+    MathJax = {
+      loader: { load: ['input/asciimath'] },
+      options: {
+        renderActions: {
+          find: [10, function(doc) {
+            setupFormulae('asciiFormulaPara', doc, doc.inputJax.asciimath, false);
+            setupFormulae('asciiFormula', doc, doc.inputJax.asciimath, false);
+            setupFormulae('texFormulaPara', doc, doc.inputJax.tex, true);
+            setupFormulae('texFormula', doc, doc.inputJax.tex, false);
+          }, ''],
+        },
+      },
+    };
   </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
 </head>
 
 

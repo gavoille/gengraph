@@ -3391,14 +3391,14 @@ GRAPHES
          par un sous-ensemble S(u) aléatoire de {1,…,k} tel que chaque
          élément appartient à S(u) avec probabilité p. Il y a une arête
          entre u et v ssi S(u) et S(v) s'intersectent. La probabilité
-         d'avoir une arête entre u et v est donc Pₑ=1-(1-p²)^k, mais les
-         arêtes ne sont pas indépendantes (Pr(uv|uw)>Pr(uv)). En
-         général, pour ne pas avoir Pₑ qui tend vers 1, on choisit les
-         paramètres de façon à ce que kp²<cste. Lorsque k≥n³, ce modèle
-         est équivalent au modèle des graphes aléatoires d'Erdős-Rényi
-         (voir ``''random'' n p``). Si p<0, alors p est fixée au seuil
-         théorique de connectivité, à savoir p=√(ln(n)/(nk)) si k>n et
-         p=ln(n)/k sinon.
+         d'avoir une arête entre u et v est donc $'P_e=1-(1-p^2)^k'$,
+         mais les arêtes ne sont pas indépendantes (Pr(uv|uw)>Pr(uv)).
+         En général, pour ne pas avoir Pₑ qui tend vers 1, on choisit
+         les paramètres de façon à ce que kp²<cste. Lorsque k≥n³, ce
+         modèle est équivalent au modèle des graphes aléatoires
+         d'Erdős-Rényi (voir ``''random'' n p``). Si p<0, alors p est
+         fixée au seuil théorique de connectivité, à savoir
+         $'p=sqrt(ln(n)/(nk))'$ si k>n et $'p=ln(n)/k'$ sinon.
 
 ....  ``''apollonian'' n``
 
@@ -3470,8 +3470,8 @@ GRAPHES
          L'option [[``-directed``]] permet d'obtenir une 3-orientation.
          Sans être les mêmes graphes, il y a des similarités avec les
          graphes ``''planar'' n f d``. Pour paver le plan hyperbolique,
-         représentable sur le disque de Poincaré, il faut 1/p + 1/k <
-         1/2. Dans ce cas, le graphe est d'hyperbolicité O(p). Pour
+         représentable sur le disque de Poincaré, il faut $'1/p + 1/k <
+         1/2'$. Dans ce cas, le graphe est d'hyperbolicité O(p). Pour
          paver le plan euclidien, il faut prendre p=k=4 (grille carrée),
          p=3 et k=6 (grille triangulaire), ou p=6 et k=3 (grille
          hexagonale). Si k≤3 et p≤5, alors le graphe n'existe que pour
@@ -3529,34 +3529,34 @@ GRAPHES
 
          Graphe Mikado. C'est un graphe planaire aléatoire généré par le
          processus suivant. On tire au hasard |n| segments de lignes
-         dans le plan, non vides et deux à eux s'intersectant en au plus
-         un point. Si n<0, alors les sommets correspondant à des
+         dans le plan, non vides et deux à deux s'intersectant en au
+         plus un point. Si n<0, alors les sommets correspondant à des
          extrémités de segments sont supprimés, ce qui garantit un degré
          minimum de deux. Par défaut les 2|n| extrémités sont prises
          uniformément dans le carré [0,1]². Les sommets sont les
          intersections et les extrémités des segments, et les arêtes
          sont les sous-segments déterminés par deux sommets consécutifs
-         d'un même segment. Il a en moyenne n²/8.64 sommets. Tout graphe
-         planaire (sans sommet isolé) peut être généré par ce procédé,
-         chaque segment étant précisément une arête. Le tirage est
-         réitéré tant qu'il y a deux segments colinéaires
+         d'un même segment. Il a en moyenne $'n^2/(8.64)'$ sommets. Tout
+         graphe planaire (sans sommet isolé) peut être généré par ce
+         procédé, chaque segment étant précisément une arête. Le tirage
+         est réitéré tant qu'il y a deux segments colinéaires
          s'intersectant. C'est un graphe géométrique dont le dessin
-         correspond aux segments et aux points intersections.
+         correspond aux segments et les points aux intersections.
 
          Comme une ligne coupe au plus toutes les autres, le nombre N(n)
          maximum de sommets du graphe vérifie N(n) = N(n-1) + (n+1) avec
          N(1)=2, car un segment a deux extrémités qui sont des sommets.
-         Cela fait N(n) = 2+3+⋯+n+(n+1) = (n+1)*(n+2)/2 - 1. En moyenne,
-         le nombre de sommets est binom(n,2)*p(4)/3 = n(n-1)*25/216 =
-         n(n-1)/8.64, où p(4)=(5/6)^2 est la probabilité d'avoir 4
-         points en position convexe. En effet, étant donné 4 points
-         A,B,C,D en position convexe, exactement une paire de segments
-         sur ces 4 points peut s'intersecter parmi les 3 cas suivants :
-         soit AB intersecte CD, soit AC intersecte BD, soit AD
-         intersecte BC. En position non convexe, aucune intersection
-         n'est possible. En passant, la probabilité d'avoir n points
-         aléatoirement uniforme de [0,1]² en position convexe vaut p(n)
-         = (binom(2(n-1),n-1)/n!)² [Valtr95].
+         Cela fait N(n) = 2+3+⋯+n+(n+1) = (n+1)×(n+2)/2 - 1. En moyenne,
+         le nombre de sommets est $'"binom"(n,2) xx (p(4))/3 = n(n-1) xx
+         25/216 = (n(n-1))/8.64'$, où $'p(4)=(5/6)^2'$ est la
+         probabilité d'avoir 4 points en position convexe. En effet,
+         étant donné 4 points A,B,C,D en position convexe, exactement
+         une paire de segments sur ces 4 points peut s'intersecter parmi
+         les 3 cas suivants : soit AB intersecte CD, soit AC intersecte
+         BD, soit AD intersecte BC. En position non convexe, aucune
+         intersection n'est possible. En passant, la probabilité d'avoir
+         n points aléatoirement uniforme de [0,1]² en position convexe
+         vaut $'p(n) = (("binom"(2(n-1),n-1))/(n!))^2'$ [Valtr95].
 
 ....  ``''kneser'' n k r``
 
@@ -3795,21 +3795,23 @@ GRAPHES
          Il possède le cycle 0,1,…,n-1,0 comme cycle hamiltonien, et a
          la propriété d'expansion à partir de k≥4. Plus précisément,
          avec grande probabilité, les valeurs propres de la matrice
-         d'adjacence du graphe sont ≤ 2√(2k). On rappelle que la
-         constante d'expansion, isopérimétrique, ou de Cheeger, h(G)
-         d'un graphe d-régulier G est toujours comprise entre (d-λ₂)/2 ≤
-         h(G) ≤ √(2d(d-λ₂)) où λ₂ est la deuxième plus grande valeur
-         propre de la matrice d'adjacence de G. L'option
-         [[``-directed``]] permet d'obtenir une k-orientation.
+         d'adjacence du graphe sont $'<= 2 sqrt(2k)'$. On rappelle que
+         la constante d'expansion, isopérimétrique, ou de Cheeger, h(G)
+         d'un graphe d-régulier G est toujours comprise entre
+         $'(d-lambda_2)/2 <= h(G) <= sqrt(2d(d-lambda_2))'$ où λ₂ est la
+         deuxième plus grande valeur propre de la matrice d'adjacence de
+         G. L'option [[``-directed``]] permet d'obtenir une
+         k-orientation.
 
 ....  ``''margulis'' n``
 
          Graphe de Margulis à n² sommets. Il s'agit d'un expandeur avec
-         λ₂ ≤ 5√2 (cf. graphe "expander n k") de degré maximum 8 et de
-         degré minimum 2. Les sommets sont les paires d'entiers (x,y)
-         avec x,y ∈ [0,n[ avec les 8 adjacences suivantes : (x+y,y),
-         (x-y,y), (x,y+x), (x,y-x), (x+y+1,y), (x−y+1,y), (x,y+x+1) et
-         (x,y−x+1), toutes ces opérations étant modulo n.
+         $'lambda_2 <= 5 sqrt(2)'$ (cf. graphe ``''expander'' n k``) de
+         degré maximum 8 et de degré minimum 2. Les sommets sont les
+         paires d'entiers (x,y) avec x,y ∈ [0,n[ avec les 8 adjacences
+         suivantes : (x+y,y), (x-y,y), (x,y+x), (x,y-x), (x+y+1,y),
+         (x−y+1,y), (x,y+x+1) et (x,y−x+1), toutes ces opérations étant
+         modulo n.
 
 ....  ``''parachute'' n``
 
@@ -3838,8 +3840,8 @@ GRAPHES
            possèdent un cycle.
 
          Chaque type peut être abrégé par ses 2 premières lettres.
-         L'option ``-label 1`` activée par défaut permet de distinguer
-         les atomes C et H.
+         L'option ``[[-label]] 1`` permet de distinguer les atomes C et
+         H.
 
          !!!   t     topologie    n          t      topologie    n
                                                     C─┐
@@ -4066,12 +4068,13 @@ GRAPHES
          Graphe papillon (//butterfly//) de dimension d. Les sommets
          sont les paires (x,i) où x est un mot binaire de d bits et i un
          entier de [0,d]. Les sommets peuvent être représentés en d+1
-         niveaux chacun de 2^d sommets, les arêtes connectant les
+         niveaux chacun de $'2^d'$ sommets, les arêtes connectant les
          niveaux consécutifs. Le sommet (x,i) est adjacent à (y,i+1) ssi
          les bits de x sont identiques à ceux de y sauf pour celui de
          numéro i+1 (le bit 1 étant le bit de poids le plus faible). Il
-         possède (d+1)·2^d sommets et d·2^(d+1) arêtes, les sommets de
-         niveau 0 et d étant de degré 2 les autres de degré 4.
+         possède $'(d+1) * 2^d'$ sommets et $'d * 2^(d+1)'$ arêtes, les
+         sommets de niveau 0 et d étant de degré 2 les autres de degré
+         4.
 
 ....  ``''shuffle'' d``
 
@@ -4298,12 +4301,13 @@ GRAPHES
          ssi le bit j de n vaut 1 (j=0,…,k-1). Si n est impair, H(n) est
          connexe et de maille 4 ou 6. La valeur maximale de n est 2^32-1
          = 4 294 967 295 correspondant à un graphe de 64 sommets. On
-         retrouve respectivement les graphes de Franklin (n=37), de
-         Heawood (n=69) et de Möbius-Kantor (n=133). On a aussi que
-         H(2^n-1) est le biparti K_{n,n}, H(2^n) est ``''matching''
-         n+1``, H(2^n+1) est un cycle à n+1 sommets, H(2^n+3) est le
-         ``''mobius'' n+1`` si n est pair et le ``''prism'' n+1`` si n
-         est impair, et H(3·2^n-1) est le ``''crown'' n+2``.
+         retrouve respectivement les graphes ``''franklin''`` (n=37),
+         ``''heawood''`` (n=69) et ``''mobius-kantor''`` (n=133). On a
+         aussi que H(2^n-1) est le biparti K_{n,n}, H(2^n) est
+         ``''matching'' n+1``, H(2^n+1) est un cycle à n+1 sommets,
+         H(2^n+3) est le ``''mobius'' n+1`` si n est pair et le
+         ``''prism'' n+1`` si n est impair, et H(3·2^n-1) est le
+         ``''crown'' n+2``.
 
 ....  ``''turan'' n r``
 

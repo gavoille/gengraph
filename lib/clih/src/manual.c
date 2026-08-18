@@ -27,6 +27,12 @@ static InitReplacementData(delimiters, (
       { .src = CLIH_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
       { .src = CLIH_QUERY, .dest = "\33[33m", .closingDest = "" },
       { .src = CLIH_ALIAS_OPEN, .dest = "\33[2;3m(=", .closingDest = ")", .closingSrc = CLIH_ALIAS_CLOSE },
+      { .src = CLIH_ASCII_FORMULA_PARA_OPEN, .dest = "\33[36m", .closingDest = "", .closingSrc = CLIH_ASCII_FORMULA_PARA_CLOSE,
+         .noInnerRepl = true },
+      { .src = CLIH_ASCII_FORMULA_OPEN, .dest = "\33[36m", .closingDest = "", .closingSrc = CLIH_ASCII_FORMULA_CLOSE,
+         .noInnerRepl = true },
+      { .src = CLIH_TEX_FORMULA_PARA, .dest = "\33[95m", .closingDest = "", .noInnerRepl = true },
+      { .src = CLIH_TEX_FORMULA, .dest = "\33[95m", .closingDest = "", .noInnerRepl = true },
       { .src = CLIH_UL_LI, .dest = CLIH_UL_LI },
       { .src = CLIH_OL_LI, .dest = CLIH_OL_LI }, // To allow escaping
       { .src = "\33#", .dest = "\33[33m", .closingDest = "" }, // Put by checkAndFormatList()
