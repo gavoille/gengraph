@@ -14,14 +14,14 @@ specialized algorithms, and new ones are added regularly.
 gengraph [<graph>|-<option> [<parameter>]...]
 ```
 
-The command parses the file MANUAL.txt to provide help.
-An HTML-generated version is also available, built as
-`gengraph.html` together with the binary.
+The command parses the file MANUAL.txt to provide help. An
+HTML-generated version is also available, built as `gengraph.html`
+together with the binary.
 
 *For the moment, help is in French only.*
 
-You can quickly compile and run the project using the `gengraph`
-script at the root of the repository:
+You can quickly compile and run the project using the `gengraph` script
+at the root of the repository:
 ```
 ./gengraph ...
 ```
@@ -38,24 +38,30 @@ installation directories.
 
 Use the `uninstall` target to uninstall.
 
-On macOS and other BSD-based systems, you may get better results using
-`gmake` instead of `make`.
+On macOS and BSD-based systems, you may get better results using `gmake`
+instead of `make`.
+
+To compile and run the GUI (once the dependencies are installed):
+```
+make gui -j9
+_build/tools/gui
+```
 
 ### Dependencies
 
-- A POSIX-compliant environment
-- GCC or Clang, or a C23 compiler
+- A GNU C11 compiler, or a C23 compiler
 - GNU Make ≥ 4
 - *(If compiling with glibc version < 2.36)* libbsd
+- A POSIX-compliant environment *(optional)*
 - Graphviz *(optional)*
-
-GenGraph uses a few GNU C extensions, which became part of C23.
 
 If you don’t want to use GNU Make, you can actually get a `gengraph2`
 executable with a command such as:
 ```
-cc -o gengraph2 -I src -I lib/pcg-random/include -I lib/handymacros -I lib/clih/include -D NDEBUG `find src lib -name \*.c` -lm
+cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clih/include -DNDEBUG -O2 `find src lib -name \*.c` -lm
 ```
+
+For the GUI, wxWidgets 3 and wxSVG are required.
 
 ### Supported platforms
 

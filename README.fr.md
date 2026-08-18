@@ -39,24 +39,31 @@ de l’installation.
 
 La cible `uninstall` permet de désinstaller le programme.
 
-Sur macOS et les autres systèmes basés sur BSD, vous obtiendrez
-peut-être de meilleurs résultats en utilisant `gmake` plutôt que `make`.
+Sur macOS et les systèmes basés sur BSD, vous obtiendrez peut-être de
+meilleurs résultats en utilisant `gmake` plutôt que `make`.
+
+Pour compiler et exécuter l'interface graphique (une fois les
+dépendances installées) :
+```
+make gui -j9
+_build/tools/gui
+```
 
 ### Dépendances
 
-- Un environnement conforme au standard POSIX
-- GCC ou Clang, ou un compilateur prenant en charge C23
+- Un compilateur GNU C11, ou un compilateur C23
 - GNU Make ≥ 4
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
+- Un environnement conforme au standard POSIX *(optionnel)*
 - Graphviz *(optionnel)*
-
-GenGraph utilise quelques extensions GNU du C, standardisées dans C23.
 
 Si vous préférez ne pas utiliser GNU Make, vous pouvez en fait obtenir
 un exécutable `gengraph2` avec une commande telle que :
 ```
-cc -o gengraph2 -I src -I lib/pcg-random/include -I lib/handymacros -I lib/clih/include -D NDEBUG `find src lib -name \*.c` -lm
+cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clih/include -DNDEBUG -O2 `find src lib -name \*.c` -lm
 ```
+
+Pour l'interface graphique, wxWidgets 3 et wxSVG sont requis.
 
 ### Systèmes pris en charge
 
