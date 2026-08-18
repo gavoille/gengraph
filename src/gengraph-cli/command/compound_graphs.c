@@ -707,6 +707,7 @@ command_config const compoundGraphConfs[] = {
   QUERY_CONFIG(
     ("mobius"),
     ring,
+    CP_LOOP(true),
     CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
     CP_CONST_INTS(2, 1, 0),
     CP_COMMAND_MODIFY(MobiusModify, NULL),
