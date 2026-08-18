@@ -5,10 +5,10 @@
 
 bool Clih_showSyntaxErrors = false;
 
-char const * headingPrefixes[] = { NULL, "", "    ", "....  ", "....     ", "....        " };
-int headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, headingLevelsNb = array_len(headingPrefixes) - 1;
+char const * ClihP_headingPrefixes[] = { NULL, "", "    ", "....  ", "....     ", "....        " };
+int ClihP_headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, ClihP_headingLevelsNb = array_len(ClihP_headingPrefixes) - 1;
 
-InitReplacementData(rmDelimsData, (
+InitReplacementData(ClihP_rmDelimsData, (
       { .src = CLIH_CODE, .dest = "" },
       { .src = CLIH_SUP, .dest = "" },
       { .src = CLIH_SUB, .dest = "" },
@@ -30,7 +30,7 @@ InitReplacementData(rmDelimsData, (
    ), CLIH_ESCAPE, NULL);
 
 
-bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
+bool ClihP_matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
 {
    ++nbFields; // For the field added by the macro
    for (int patNum = 0; patterns[patNum] != NULL; ++patNum) {
@@ -48,37 +48,37 @@ bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
 }
 
 
-extern inline bool isNonPrefix(char crt);
+extern inline bool ClihP_isNonPrefix(char crt);
 
-int getHeadingLevel(char const * line)
+int ClihP_getHeadingLevel(char const * line)
 {
-   for (int level = 1; level <= headingLevelsNb; ++level) {
-      if (strncmp(line, headingPrefixes[level], headingPrefixesLen[level]) == 0 &&
-            isNonPrefix(line[headingPrefixesLen[level]])) {
+   for (int level = 1; level <= ClihP_headingLevelsNb; ++level) {
+      if (strncmp(line, ClihP_headingPrefixes[level], ClihP_headingPrefixesLen[level]) == 0 &&
+            ClihP_isNonPrefix(line[ClihP_headingPrefixesLen[level]])) {
          return level;
       }
    }
    return 0;
 }
 
-char * getHintSuffix(char * line)
+char * ClihP_getHintSuffix(char * line)
 {
    int lineLen = strlen(line), suffixPos = lineLen - lit_strlen(" ....") - (lineLen > 0 && line[lineLen - 1] == '\n' ? 1 : 0);
    return line + (suffixPos > 0 && has_prefix(line + suffixPos, " ....") ? suffixPos : lineLen);
 }
 
-extern inline bool isInstructionHeading(char * text);
+extern inline bool ClihP_isInstructionHeading(char * text);
 
-bool isExampleStart(int indent, char const * line, int * pos)
+bool ClihP_isExampleStart(int indent, char const * line, int * pos)
 {
    return indent >= 6 &&
       matchesOneOf(line + indent, 0,
          ("Ex:%n", "Ex%*1[ ]:%n", "Ex :%n", "Ex%*[0-9]:%n", "Ex%*[0-9]%*1[ ]:%n", "Ex%*[0-9] :%n"), pos);
 }
 
-extern inline bool isPreStart(int indent, char const * line, int * pos);
-extern inline bool isUlStart(int indent, char const * line);
-extern inline bool isOlStart(int indent, char const * line);
+extern inline bool ClihP_isPreStart(int indent, char const * line, int * pos);
+extern inline bool ClihP_isUlStart(int indent, char const * line);
+extern inline bool ClihP_isOlStart(int indent, char const * line);
 
 
 static bool replUnitMatches(char const   * src, ReplUnit const * unit)
@@ -90,7 +90,7 @@ static bool replUnitMatches(char const   * src, ReplUnit const * unit)
 static bool replUnitFirstChar(char crt, ReplUnit const * unit)
 { return crt == unit->src[0] || (unit->closingSrc != NULL && crt == unit->closingSrc[0]); }
 
-ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
+ReplUnit * ClihP_replace(ReplacementState * state, ReplacementData const * data)
 {
    char const * src = state->src;
    char * dest = state->dest;
@@ -184,16 +184,16 @@ ReplUnit * replace(ReplacementState * state, ReplacementData const * data)
    return NULL;
 }
 
-Clih_ParserBuf replaceAll(char const * text, ReplacementData const * data)
+Clih_ParserBuf ClihP_replaceAll(char const * text, ReplacementData const * data)
 {
    Clih_ParserBuf buf;
    ReplacementState state = { text, buf.s };
-   while (replace(&state, data) != NULL) {}
+   while (ClihP_replace(&state, data) != NULL) {}
    return buf;
 }
 
 
-bool trimLineFeed(char * line)
+bool ClihP_trimLF(char * line)
 {
    int len = strlen(line);
    if (len > 0 && line[len - 1] == '\n') {
@@ -204,7 +204,7 @@ bool trimLineFeed(char * line)
 }
 
 
-void printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProcessor processor)
+void ClihP_printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProcessor processor)
 {
    Clih_ParserBuf line;
    long beforeLine = ftell(inputFile);
@@ -215,9 +215,9 @@ void printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProc
    fseek(inputFile, beforeLine, SEEK_SET);
 }
 
-void getIndented(FILE * inputFile, char * buf, int indent)
+void ClihP_getIndented(FILE * inputFile, char * buf, int indent)
 {
-   trimLineFeed(buf);
+   ClihP_trimLF(buf);
    if (indent <= 0) {
       return;
    }
@@ -225,9 +225,9 @@ void getIndented(FILE * inputFile, char * buf, int indent)
    long beforeLine = ftell(inputFile);
    int pos = strlen(buf), lineIndent, useless;
    while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && (lineIndent = strspn(line.s, " ")) >= indent &&
-         !isPreStart(lineIndent, line.s, &useless) && !isExampleStart(lineIndent, line.s, &useless) &&
-         !isUlStart(indent, line.s) && !isOlStart(indent, line.s)) {
-      trimLineFeed(line.s);
+         !ClihP_isPreStart(lineIndent, line.s, &useless) && !ClihP_isExampleStart(lineIndent, line.s, &useless) &&
+         !ClihP_isUlStart(indent, line.s) && !ClihP_isOlStart(indent, line.s)) {
+      ClihP_trimLF(line.s);
       pos += sprintf(buf + pos, " %s", line.s + lineIndent);
       beforeLine = ftell(inputFile);
    }

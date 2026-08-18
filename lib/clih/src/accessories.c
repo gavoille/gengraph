@@ -7,15 +7,15 @@ bool Clih_printSection(FILE * manual, char const * instr)
    long lastPos = 0, lastHeadingPos = -1;
    Clih_ParserBuf line;
    while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-      headingLevel = getHeadingLevel(line.s);
-      if (headingLevel > 0 && *getHintSuffix(line.s) == '\0') {
+      headingLevel = ClihP_getHeadingLevel(line.s);
+      if (headingLevel > 0 && *ClihP_getHintSuffix(line.s) == '\0') {
          if (lastHeadingPos < 0) {
             lastHeadingPos = lastPos;
          }
-         trimLineFeed(line.s);
-         Clih_ParserBuf cleanLine = replaceAll(line.s + headingPrefixesLen[headingLevel], &rmDelimsData), lineId;
+         ClihP_trimLF(line.s);
+         Clih_ParserBuf cleanLine = ClihP_replaceAll(line.s + ClihP_headingPrefixesLen[headingLevel], &ClihP_rmDelimsData), lineId;
          InstrCasesState state = { cleanLine.s, lineId.s, .canonical = true };
-         while (getInstrCase(&state)) {
+         while (ClihP_getInstrCase(&state)) {
             if (strcmp(lineId.s, instr) == 0) {
                goto found;
             }
@@ -30,12 +30,12 @@ bool Clih_printSection(FILE * manual, char const * instr)
 found:
    printf("\n");
    fseek(manual, lastHeadingPos, SEEK_SET);
-   printManual(manual, true);
+   ClihP_printManual(manual, true);
    while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-      int otherHeadingLevel = getHeadingLevel(line.s);
+      int otherHeadingLevel = ClihP_getHeadingLevel(line.s);
       if (otherHeadingLevel > headingLevel) {
          printf("\n");
-         printHeading(manual, otherHeadingLevel, line.s);
+         ClihP_printHeading(manual, otherHeadingLevel, line.s);
       } else if (otherHeadingLevel > 0) {
          break;
       }
@@ -47,14 +47,14 @@ found:
 
 bool Clih_printSectionsAPropos(FILE * manual, char const * text)
 {
-   long lastPos = 0, lastHeadingPos[headingLevelsNb + 2];
-   bool alreadyShown[headingLevelsNb + 1];
+   long lastPos = 0, lastHeadingPos[ClihP_headingLevelsNb + 2];
+   bool alreadyShown[ClihP_headingLevelsNb + 1];
    int instrFirstLevel = 0;
    bool isInHeading = false;
    int nbFound = 0;
    Clih_ParserBuf line;
    while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-      int headingLevel = getHeadingLevel(line.s), indent = headingPrefixesLen[headingLevel];
+      int headingLevel = ClihP_getHeadingLevel(line.s), indent = ClihP_headingPrefixesLen[headingLevel];
       if (headingLevel > 0) {
          if (!isInHeading) {
             if (instrFirstLevel <= 0 || headingLevel < instrFirstLevel) {
@@ -65,29 +65,29 @@ bool Clih_printSectionsAPropos(FILE * manual, char const * text)
             lastHeadingPos[headingLevel + 1] = -1;
             isInHeading = true;
          }
-         if (*getHintSuffix(line.s) != '\0') {
+         if (*ClihP_getHintSuffix(line.s) != '\0') {
             continue;
          }
       } else {
          indent = strspn(line.s, " ");
-         getIndented(manual, line.s, indent);
+         ClihP_getIndented(manual, line.s, indent);
          isInHeading = false;
       }
-      Clih_ParserBuf strippedText = replaceAll(line.s + indent, &rmDelimsData);
+      Clih_ParserBuf strippedText = ClihP_replaceAll(line.s + indent, &ClihP_rmDelimsData);
       if (strstr(strippedText.s, text) != NULL && instrFirstLevel > 0) {
-         for (headingLevel = instrFirstLevel; headingLevel < headingLevelsNb && lastHeadingPos[headingLevel + 1] >= 0;
+         for (headingLevel = instrFirstLevel; headingLevel < ClihP_headingLevelsNb && lastHeadingPos[headingLevel + 1] >= 0;
                ++headingLevel) {
             if (!alreadyShown[headingLevel]) {
                printf("\n");
                fseek(manual, lastHeadingPos[headingLevel], SEEK_SET);
                fgets(line.s, CLIH_BUF_LEN, manual);
-               printHeading(manual, headingLevel, line.s);
+               ClihP_printHeading(manual, headingLevel, line.s);
                alreadyShown[headingLevel] = true;
             }
          }
          printf("\n");
          fseek(manual, lastHeadingPos[headingLevel], SEEK_SET);
-         printManual(manual, true);
+         ClihP_printManual(manual, true);
          ++nbFound;
          alreadyShown[headingLevel] = true;
       }
@@ -110,9 +110,9 @@ bool Clih_printHeadings(FILE * manual, int accepted)
    SectionInfo secInfo[2] = {};
    int curSec = 0;
    while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-      int headingLevel = getHeadingLevel(line.s);
+      int headingLevel = ClihP_getHeadingLevel(line.s);
       if (headingLevel >= 1) {
-         char * text = line.s + headingPrefixesLen[headingLevel];
+         char * text = line.s + ClihP_headingPrefixesLen[headingLevel];
          if (headingLevel == 1) {
             if (curSec < array_len(secInfo)) {
                if (secInfo[curSec].nbInstr > 0) {
@@ -123,7 +123,7 @@ bool Clih_printHeadings(FILE * manual, int accepted)
                   secInfo[curSec].startPos = pos;
                }
             }
-         } else if (curSec < array_len(secInfo) && isInstructionHeading(text) && *getHintSuffix(line.s) == '\0') {
+         } else if (curSec < array_len(secInfo) && ClihP_isInstructionHeading(text) && *ClihP_getHintSuffix(line.s) == '\0') {
             if (has_prefix(text, CLIH_CODE CLIH_QUERY)) {
                secInfo[curSec].type = CLIH_INSTR_MAIN;
             } else {
@@ -147,7 +147,7 @@ bool Clih_printHeadings(FILE * manual, int accepted)
       return false;
    }
    rewind(manual);
-   printHeader(manual);
+   ClihP_printHeader(manual);
    for_array (SectionInfo, info, secInfo) {
       if ((accepted & info.type) != info.type) {
          continue;
@@ -155,13 +155,13 @@ bool Clih_printHeadings(FILE * manual, int accepted)
       fseek(manual, info.startPos, SEEK_SET);
       pos = info.startPos;
       while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL && pos < info.endPos) {
-         trimLineFeed(line.s);
-         int headingLevel = getHeadingLevel(line.s);
+         ClihP_trimLF(line.s);
+         int headingLevel = ClihP_getHeadingLevel(line.s);
          if (headingLevel > 0) {
-            if (headingLevel <= 2 && !isInstructionHeading(line.s + headingPrefixesLen[headingLevel])) {
+            if (headingLevel <= 2 && !ClihP_isInstructionHeading(line.s + ClihP_headingPrefixesLen[headingLevel])) {
                printf(headingLevel == 1 ? "\n\n" : "\n");
             }
-            printHeading(manual, headingLevel, line.s);
+            ClihP_printHeading(manual, headingLevel, line.s);
          }
          pos = ftell(manual);
       }

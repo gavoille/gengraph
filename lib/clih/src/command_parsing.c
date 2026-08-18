@@ -362,8 +362,9 @@ static InstrComponent syntacticTreeOfInstr(InstrLexReader * reader)
    return result;
 }
 
-void printInstrCompTree(char const * instr, InstrComponent comp, int indent)
-/* Debug function */
+#if 0
+// Debug function
+static void printInstrCompTree(char const * instr, InstrComponent comp, int indent)
 {
    printf("%*s%d|%d ", indent, "", comp.type, comp.spaceBefore);
    char buf[instrLexUnitSize(comp.lexUnit)];
@@ -373,6 +374,7 @@ void printInstrCompTree(char const * instr, InstrComponent comp, int indent)
       printInstrCompTree(instr, sub, indent + 3);
    }
 }
+#endif
 
 static void freeInstrComponent(InstrComponent comp)
 {
@@ -507,7 +509,7 @@ static void writeInstrCase(InstrCasesState * state, InstrComponent * comp, Instr
    trimEndSpace(state->outText, &data->outPos);
 }
 
-bool getInstrCase(InstrCasesState * state)
+bool ClihP_getInstrCase(InstrCasesState * state)
 {
    static char * alreadyReturned[32];
    static size_t alreadyReturnedLen = 0;
@@ -533,7 +535,7 @@ bool getInstrCase(InstrCasesState * state)
             { .src = " ", .dest = "_" },
             { .src = " ", .dest = "_" }
          ), NULL, NULL);
-         Clih_ParserBuf outBuf = replaceAll(state->outText, &idReplData);
+         Clih_ParserBuf outBuf = ClihP_replaceAll(state->outText, &idReplData);
          strcpy(state->outText, outBuf.s);
       }
 
@@ -549,7 +551,7 @@ bool getInstrCase(InstrCasesState * state)
 
       for (size_t arIndex = 0; arIndex < alreadyReturnedLen; ++arIndex) {
          if (strcmp(alreadyReturned[arIndex], state->outText) == 0) {
-            return getInstrCase(state);
+            return ClihP_getInstrCase(state);
          }
       }
       if (alreadyReturnedLen < array_len(alreadyReturned)) {
@@ -575,13 +577,13 @@ void Clih_instrCasesPrintAll(FILE * file, bool ids)
 {
    Clih_ParserBuf instr, instrCase;
    while (fgets(instr.s, CLIH_BUF_LEN, file) != NULL) {
-      trimLineFeed(instr.s);
-      int headingLevel = getHeadingLevel(instr.s);
-      if (headingLevel > 1 && isInstructionHeading(instr.s + headingPrefixesLen[headingLevel])) {
-         *getHintSuffix(instr.s) = '\0';
-         instr = replaceAll(instr.s + headingPrefixesLen[headingLevel], &rmDelimsData);
+      ClihP_trimLF(instr.s);
+      int headingLevel = ClihP_getHeadingLevel(instr.s);
+      if (headingLevel > 1 && ClihP_isInstructionHeading(instr.s + ClihP_headingPrefixesLen[headingLevel])) {
+         *ClihP_getHintSuffix(instr.s) = '\0';
+         instr = ClihP_replaceAll(instr.s + ClihP_headingPrefixesLen[headingLevel], &ClihP_rmDelimsData);
          InstrCasesState state = { .inText = instr.s, .outText = instrCase.s, .canonical = ids, .spaces2us = ids };
-         while (getInstrCase(&state)) {
+         while (ClihP_getInstrCase(&state)) {
             printf("%s\n", instrCase.s);
          }
       }

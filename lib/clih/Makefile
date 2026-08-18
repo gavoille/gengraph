@@ -27,7 +27,7 @@ libdir := $(prefix)/lib
 
 .PHONY: all bin lib sample clean install uninstall
 
-all: bin lib sample
+all: bin lib
 
 bin: $(BIN)
 lib: $(LIB)

@@ -80,38 +80,38 @@ static Clih_ParserBuf escapeHtml(char const * text)
       { .src = "<", .dest = "&lt;" },
       { .src = "\"", .dest = "&quot;" },
    ), NULL, NULL);
-   return replaceAll(text, &entities);
+   return ClihP_replaceAll(text, &entities);
 }
 
 static Clih_ParserBuf genHtmlId(char const * text)
 {
-   Clih_ParserBuf buf1 = replaceAll(text, &rmDelimsData), buf2;
-   getInstrCase(&(InstrCasesState){ buf1.s, buf2.s, .canonical = true, .spaces2us = true, .mustFree = true });
+   Clih_ParserBuf buf1 = ClihP_replaceAll(text, &ClihP_rmDelimsData), buf2;
+   ClihP_getInstrCase(&(InstrCasesState){ buf1.s, buf2.s, .canonical = true, .spaces2us = true, .mustFree = true });
    return escapeHtml(buf2.s);
 }
 
-static void removeHistoryHeadingColon(char * line)
+static void removeChangelogHeadingColon(char * line)
 {
    char * endingColon = strstr(line, " :\n");
    if (endingColon == NULL) {
       endingColon = strstr(line, ":\n");
    }
    if (endingColon == NULL) {
-      trimLineFeed(line);
+      ClihP_trimLF(line);
    } else {
       *endingColon = '\0';
    }
 }
 
-static Clih_ParserBuf genHistoryHtmlId(char const * text)
+static Clih_ParserBuf genChangelogHtmlId(char const * text)
 {
-   Clih_ParserBuf strippedLine = replaceAll(text, &rmDelimsData), idPart = {};
+   Clih_ParserBuf strippedLine = ClihP_replaceAll(text, &ClihP_rmDelimsData), idPart = {};
    sscanf(strippedLine.s, "%[^,;: \t]", idPart.s);
    return genHtmlId(idPart.s);
 }
 
 static Clih_ParserBuf htmlFormat(char const * text)
-{ return replaceAll(text, &delimiters); }
+{ return ClihP_replaceAll(text, &delimiters); }
 
 static void printIndentation(int nb)
 {
@@ -123,18 +123,18 @@ static void printIndentation(int nb)
 
 static void printHeading(FILE * inputFile, int level, long posInFile, char const * baseId)
 {
-   char const * prefix = headingPrefixes[level];
-   int prefixLen = headingPrefixesLen[level];
+   char const * prefix = ClihP_headingPrefixes[level];
+   int prefixLen = ClihP_headingPrefixesLen[level];
    bool firstCase = true;
    Clih_ParserBuf line;
    fseek(inputFile, posInFile, SEEK_SET);
-   while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && has_prefix(line.s, prefix) && isNonPrefix(line.s[prefixLen]) &&
-         (*getHintSuffix(line.s) == '\0' || line.s[prefixLen] == '#')) {
-      trimLineFeed(line.s);
-      Clih_ParserBuf id_inBuf = replaceAll(line.s + prefixLen + (line.s[prefixLen] == '#' ? 1 : 0), &rmDelimsData),
+   while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && has_prefix(line.s, prefix) && ClihP_isNonPrefix(line.s[prefixLen]) &&
+         (*ClihP_getHintSuffix(line.s) == '\0' || line.s[prefixLen] == '#')) {
+      ClihP_trimLF(line.s);
+      Clih_ParserBuf id_inBuf = ClihP_replaceAll(line.s + prefixLen + (line.s[prefixLen] == '#' ? 1 : 0), &ClihP_rmDelimsData),
          id_outBuf;
       InstrCasesState state = { id_inBuf.s, id_outBuf.s, .canonical = true, .spaces2us = true };
-      while (getInstrCase(&state)) {
+      while (ClihP_getInstrCase(&state)) {
          Clih_ParserBuf id = escapeHtml(id_outBuf.s);
          if (firstCase) {
             firstCase = false; // The first case is for HTML ID, used below
@@ -147,16 +147,16 @@ static void printHeading(FILE * inputFile, int level, long posInFile, char const
    }
    fseek(inputFile, posInFile, SEEK_SET);
    fgets(line.s, CLIH_BUF_LEN, inputFile);
-   trimLineFeed(line.s);
+   ClihP_trimLF(line.s);
    printf("\n");
    printIndentation(2);
    printf("<h%d id=\"%s\">\n", level, genHtmlId(line.s + prefixLen).s);
    printIndentation(3);
    printf("%s", htmlFormat(line.s + prefixLen).s);
    long beforeLine = ftell(inputFile);
-   while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && has_prefix(line.s, prefix) && isNonPrefix(line.s[prefixLen])) {
-      if (*getHintSuffix(line.s) == '\0') {
-         trimLineFeed(line.s);
+   while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && has_prefix(line.s, prefix) && ClihP_isNonPrefix(line.s[prefixLen])) {
+      if (*ClihP_getHintSuffix(line.s) == '\0') {
+         ClihP_trimLF(line.s);
          printf("<br/>\n");
          printIndentation(3);
          printf("%s", htmlFormat(line.s + prefixLen).s);
@@ -173,7 +173,7 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char * line)
 {
    int pos, subIndent = indent + 1;
    bool surround = false;
-   if (isExampleStart(indent, line, &pos)) {
+   if (ClihP_isExampleStart(indent, line, &pos)) {
       printIndentation(2);
       printf("<div><span class=\"ex\">%.*s</span><pre>", pos, line + indent);
       for (int pos2 = 0; pos2 < pos; ++pos2) {
@@ -182,7 +182,7 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char * line)
          }
       }
       surround = true;
-   } else if (isPreStart(indent, line, &pos)) {
+   } else if (ClihP_isPreStart(indent, line, &pos)) {
       printIndentation(2);
       printf("<pre>");
       subIndent += pos;
@@ -190,7 +190,7 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char * line)
       return false;
    }
    printf("%s", htmlFormat(line + indent + pos + 1).s);
-   printIndented(inputFile, subIndent, subIndent, &htmlFormat);
+   ClihP_printIndented(inputFile, subIndent, subIndent, &htmlFormat);
    printf("</pre>%s\n", surround ? "</div>" : "");
    return true;
 }
@@ -198,10 +198,10 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char * line)
 static bool checkAndPrintList(FILE * inputFile, int indent, char * line)
 {
    char const * tag, * prefix;
-   if (isUlStart(indent, line)) {
+   if (ClihP_isUlStart(indent, line)) {
       tag = "ul";
       prefix = CLIH_UL_LI;
-   } else if (isOlStart(indent, line)) {
+   } else if (ClihP_isOlStart(indent, line)) {
       tag = "ol";
       prefix = CLIH_OL_LI;
    } else {
@@ -216,7 +216,7 @@ static bool checkAndPrintList(FILE * inputFile, int indent, char * line)
    sprintf(indentAndPrefix, "%*s%s", indent, "", prefix);
    long beforeLine;
    while (true) {
-      getIndented(inputFile, line, indent);
+      ClihP_getIndented(inputFile, line, indent);
       if (line[textPos] != '\0') {
          printIndentation(4);
          printf("%s\n", htmlFormat(line + textPos).s);
@@ -285,7 +285,7 @@ static void printMetadata(FILE * inputFile)
 {
    Clih_ParserBuf line;
    if (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL) {
-      trimLineFeed(line.s);
+      ClihP_trimLF(line.s);
       char const * titleEndPtr = strstr(line.s, " – ");
       int titleEndPos = titleEndPtr == NULL ? (int)strlen(line.s) : (int)(titleEndPtr - line.s);
       printIndentation(1);
@@ -300,7 +300,7 @@ static void printHeader(FILE * inputFile)
    printIndentation(2);
    printf("<address>\n");
    while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && strcmp(line.s, "\n") != 0) {
-      trimLineFeed(line.s);
+      ClihP_trimLF(line.s);
       printIndentation(3);
       printf("%s<br/>\n", htmlFormat(line.s).s);
    }
@@ -309,14 +309,14 @@ static void printHeader(FILE * inputFile)
 }
 
 
-static void printTocOfFile(FILE * manual, bool history)
+static void printTocOfFile(FILE * manual, bool changelog)
 {
    Clih_ParserBuf line;
    int levelsStack[10] = { [1] = 1 }, curLevelIndex = 1;
    bool noItem = true;
    #define printTocIndentation(more) printIndentation((curLevelIndex + 1) * 2 + more)
    while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-      int headingLevel = getHeadingLevel(line.s);
+      int headingLevel = ClihP_getHeadingLevel(line.s);
       if (headingLevel > 0) {
          if (levelsStack[curLevelIndex] < headingLevel) {
             printTocIndentation(1);
@@ -338,28 +338,28 @@ static void printTocOfFile(FILE * manual, bool history)
                printf("</li>\n");
             }
          }
-         int prefixLen = headingPrefixesLen[headingLevel];
+         int prefixLen = ClihP_headingPrefixesLen[headingLevel];
          char * text = line.s + prefixLen;
-         if (history && headingLevel == Clih_changelogVersionsHeadingLevel) {
-            removeHistoryHeadingColon(line.s);
-            Clih_ParserBuf formatted = replaceAll(text, &delimitersNoLinks);
+         if (changelog && headingLevel == Clih_changelogVersionsHeadingLevel) {
+            removeChangelogHeadingColon(line.s);
+            Clih_ParserBuf formatted = ClihP_replaceAll(text, &delimitersNoLinks);
             printTocIndentation(0);
             printf("<li\n");
             printTocIndentation(1);
-            printf("><a href=\"#%s\">%s</a>\n", genHistoryHtmlId(text).s, formatted.s);
+            printf("><a href=\"#%s\">%s</a>\n", genChangelogHtmlId(text).s, formatted.s);
          } else {
-            trimLineFeed(line.s);
-            Clih_ParserBuf formatted = replaceAll(text, &delimitersNoLinks);
+            ClihP_trimLF(line.s);
+            Clih_ParserBuf formatted = ClihP_replaceAll(text, &delimitersNoLinks);
             printTocIndentation(0);
             printf("<li\n");
             printTocIndentation(1);
             printf("><a href=\"#%s\">%s", genHtmlId(text).s, formatted.s);
-            if (isInstructionHeading(text)) {
-               while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL && has_prefix(line.s, headingPrefixes[headingLevel]) &&
-                     isNonPrefix(line.s[prefixLen])) {
-                  if (*getHintSuffix(line.s) == '\0') {
-                     trimLineFeed(line.s);
-                     printf(" | %s", replaceAll(line.s + prefixLen, &delimitersNoLinks).s);
+            if (ClihP_isInstructionHeading(text)) {
+               while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL && has_prefix(line.s, ClihP_headingPrefixes[headingLevel]) &&
+                     ClihP_isNonPrefix(line.s[prefixLen])) {
+                  if (*ClihP_getHintSuffix(line.s) == '\0') {
+                     ClihP_trimLF(line.s);
+                     printf(" | %s", ClihP_replaceAll(line.s + prefixLen, &delimitersNoLinks).s);
                   }
                }
             }
@@ -379,7 +379,7 @@ static void printTocOfFile(FILE * manual, bool history)
    #undef printTocIndentation
 }
 
-static void printToc(FILE * manual, FILE * history)
+static void printToc(FILE * manual, FILE * changelog)
 {
    printf("\n");
    printIndentation(2);
@@ -390,7 +390,7 @@ static void printToc(FILE * manual, FILE * history)
    printf("<ul>\n");
 
    printTocOfFile(manual, false);
-   printTocOfFile(history, true);
+   printTocOfFile(changelog, true);
 
    printIndentation(3);
    printf("</ul>\n");
@@ -399,20 +399,20 @@ static void printToc(FILE * manual, FILE * history)
 }
 
 
-static void printHtmlManual(FILE * manual, bool history)
+static void printHtmlManual(FILE * manual, bool changelog)
 {
-   Clih_ParserBuf idsStack[headingLevelsNb + 1];
+   Clih_ParserBuf idsStack[ClihP_headingLevelsNb + 1];
    int idsStackLen = 1;
    idsStack[0].s[0] = '\0';
    Clih_ParserBuf line;
    long beforeLine = ftell(manual);
    while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-      int indent = strspn(line.s, " "), headingLevel = getHeadingLevel(line.s);
-      char const * afterPrefix = line.s + headingPrefixesLen[headingLevel];
-      if (history && headingLevel == Clih_changelogVersionsHeadingLevel) {
-         removeHistoryHeadingColon(line.s);
+      int indent = strspn(line.s, " "), headingLevel = ClihP_getHeadingLevel(line.s);
+      char const * afterPrefix = line.s + ClihP_headingPrefixesLen[headingLevel];
+      if (changelog && headingLevel == Clih_changelogVersionsHeadingLevel) {
+         removeChangelogHeadingColon(line.s);
          printIndentation(2);
-         printf("<h3 id=\"%s\">%s</h3>\n", genHistoryHtmlId(afterPrefix).s, htmlFormat(afterPrefix).s);
+         printf("<h3 id=\"%s\">%s</h3>\n", genChangelogHtmlId(afterPrefix).s, htmlFormat(afterPrefix).s);
       } else if (headingLevel > 0) {
          while (idsStackLen < headingLevel) {
             idsStack[idsStackLen].s[0] = '\0';
@@ -424,7 +424,7 @@ static void printHtmlManual(FILE * manual, bool history)
       } else if (checkAndPrintPre(manual, indent, line.s)) {
       } else if (checkAndPrintList(manual, indent, line.s)) {
       } else if (line.s[indent] != '\n' && line.s[indent] != '\0') {
-         getIndented(manual, line.s, indent);
+         ClihP_getIndented(manual, line.s, indent);
          printIndentation(2);
          printf("<p>\n");
          printIndentation(3);
@@ -437,7 +437,7 @@ static void printHtmlManual(FILE * manual, bool history)
 }
 
 
-void Clih_printHtmlManual(FILE * template, FILE * manual, FILE * history)
+void Clih_printHtmlManual(FILE * template, FILE * manual, FILE * changelog)
 {
    printTemplatePart(template);
    printMetadata(manual);
@@ -446,13 +446,13 @@ void Clih_printHtmlManual(FILE * template, FILE * manual, FILE * history)
    rewind(manual);
    printHeader(manual);
    long afterHeader = ftell(manual);
-   printToc(manual, history);
+   printToc(manual, changelog);
 
    fseek(manual, afterHeader, SEEK_SET);
    printHtmlManual(manual, false);
 
-   rewind(history);
-   printHtmlManual(history, true);
+   rewind(changelog);
+   printHtmlManual(changelog, true);
 
    printTemplatePart(template);
 }

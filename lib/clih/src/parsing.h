@@ -71,46 +71,46 @@ typedef struct {
 } ReplacementState;
 
 
-bool _matchesOneOf(char const * str, int nbFields, char const * patterns[], ...);
+bool ClihP_matchesOneOf(char const * str, int nbFields, char const * patterns[], ...);
 #define matchesOneOf(str, nbFields, patterns, ...) \
-   _matchesOneOf(str, nbFields, (char const *[]){ va_args(patterns), NULL }, __VA_ARGS__, (char[2]){})
+   ClihP_matchesOneOf(str, nbFields, (char const *[]){ va_args(patterns), NULL }, __VA_ARGS__, (char[2]){})
 
 
-inline bool isNonPrefix(char crt)
+inline bool ClihP_isNonPrefix(char crt)
 { return strchr(" .\n", crt) == NULL && crt != '\0'; }
 
-int getHeadingLevel(char const * line);
-char * getHintSuffix(char * line);
+int ClihP_getHeadingLevel(char const * line);
+char * ClihP_getHintSuffix(char * line);
 
-inline bool isInstructionHeading(char * text)
-{ return has_prefix(text, CLIH_CODE) || *getHintSuffix(text) != '\0'; }
+inline bool ClihP_isInstructionHeading(char * text)
+{ return has_prefix(text, CLIH_CODE) || *ClihP_getHintSuffix(text) != '\0'; }
 
-bool isExampleStart(int indent, char const * line, int * pos);
+bool ClihP_isExampleStart(int indent, char const * line, int * pos);
 
-inline bool isPreStart(int indent, char const * line, int * pos)
+inline bool ClihP_isPreStart(int indent, char const * line, int * pos)
 { return indent >= 6 && has_prefix(line + indent, "!!!") && (*pos = lit_strlen("!!!"), true); }
 
-inline bool isUlStart(int indent, char const * line)
+inline bool ClihP_isUlStart(int indent, char const * line)
 { return indent >= 6 && has_prefix(line + indent, CLIH_UL_LI); }
 
-inline bool isOlStart(int indent, char const * line)
+inline bool ClihP_isOlStart(int indent, char const * line)
 { return indent >= 6 && has_prefix(line + indent, CLIH_OL_LI); }
 
 
-ReplUnit * replace(ReplacementState * state, ReplacementData const * data);
-Clih_ParserBuf replaceAll(char const * text, ReplacementData const * data);
+ReplUnit * ClihP_replace(ReplacementState * state, ReplacementData const * data);
+Clih_ParserBuf ClihP_replaceAll(char const * text, ReplacementData const * data);
 
 
-bool trimLineFeed(char * line);
+bool ClihP_trimLF(char * line);
 
-void printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProcessor processor);
-void getIndented(FILE * inputFile, char * buf, int indent);
+void ClihP_printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProcessor processor);
+void ClihP_getIndented(FILE * inputFile, char * buf, int indent);
 
 
-extern char const * headingPrefixes[];
-extern int headingPrefixesLen[], headingLevelsNb;
+extern char const * ClihP_headingPrefixes[];
+extern int ClihP_headingPrefixesLen[], ClihP_headingLevelsNb;
 
-extern ReplacementData rmDelimsData;
+extern ReplacementData ClihP_rmDelimsData;
 
 
 // command_parsing.c
@@ -132,7 +132,7 @@ typedef struct {
 } InstrCasesState;
 
 
-bool getInstrCase(InstrCasesState * state);
+bool ClihP_getInstrCase(InstrCasesState * state);
 
 
 #endif

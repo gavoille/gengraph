@@ -279,13 +279,13 @@ void Help(void)
     OpenHtmlHelp(NULL);
   }
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb"),
-    * history = fopen(GetFilePath("CHANGELOG.txt", APP_PATHS.data).s, "rb");
+    * changelog = fopen(GetFilePath("CHANGELOG.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
-  if (history == NULL) Warning(GGWARN_CHANGELOG_NOT_FOUND);
-  SetPrintToLess(manual, history);
-  Clih_printManual(manual, history);
+  if (changelog == NULL) Warning(GGWARN_CHANGELOG_NOT_FOUND);
+  SetPrintToLess(manual, changelog);
+  Clih_printManual(manual, changelog);
   fclose(manual);
-  if (history != NULL) fclose(history);
+  if (changelog != NULL) fclose(changelog);
   exit(EXIT_SUCCESS);
 }
 

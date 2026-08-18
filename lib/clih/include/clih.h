@@ -45,13 +45,13 @@ void Clih_updateWinSize(int fd);
 Clih_ParserBuf Clih_format(char const * text);
 Clih_ParserBuf Clih_formatAndWrap(char const * text);
 
-void Clih_printManual(FILE * manual, FILE * history);
+void Clih_printManual(FILE * manual, FILE * changelog);
 
 bool Clih_printSection(FILE * manual, char const * instr);
 bool Clih_printSectionsAPropos(FILE * manual, char const * text);
 bool Clih_printHeadings(FILE * manual, int accepted);
 
-void Clih_printHtmlManual(FILE * templat, FILE * manual, FILE * history);
+void Clih_printHtmlManual(FILE * templat, FILE * manual, FILE * changelog);
 
 void Clih_printCompletion(FILE * manual, char const * cmd);
 

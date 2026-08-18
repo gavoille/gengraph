@@ -38,7 +38,7 @@ typedef struct {
    size_t len;
 } DelimsStack;
 
-DelimsStack delimsStack = {};
+static DelimsStack delimsStack = {};
 
 
 void Clih_updateWinSize(int fd)
@@ -89,7 +89,7 @@ static Clih_ParserBuf format(char const * text)
    Clih_ParserBuf buf;
    ReplacementState replState = { text, buf.s };
    ReplUnit * unit;
-   while ((unit = replace(&replState, &delimiters)) != NULL) {
+   while ((unit = ClihP_replace(&replState, &delimiters)) != NULL) {
       if (unit->closingDest != NULL && has_prefix(unit->dest, "\33[")) {
          if (unit->isOpen) {
             char delim[array_len(*delimsStack.stack)];
@@ -109,7 +109,7 @@ Clih_ParserBuf Clih_format(char const * text)
 {
    Clih_ParserBuf inBuf = format(text), outBuf;
    int pos = sprintDelimsStack(outBuf.s);
-   bool hasLF = trimLineFeed(inBuf.s);
+   bool hasLF = ClihP_trimLF(inBuf.s);
    sprintf(outBuf.s + pos, "%s\33[0m%s", inBuf.s, hasLF ? "\n" : "");
    return outBuf;
 }
@@ -180,19 +180,19 @@ Clih_ParserBuf Clih_formatAndWrap(char const * text)
 }
 
 
-void printHeading(FILE * inputFile, int level, char * line)
+void ClihP_printHeading(FILE * inputFile, int level, char * line)
 {
-   char const * prefix = headingPrefixes[level];
-   int prefixLen = headingPrefixesLen[level];
+   char const * prefix = ClihP_headingPrefixes[level];
+   int prefixLen = ClihP_headingPrefixesLen[level];
    long beforeLine = ftell(inputFile);
    delimsStackPush(level <= 1 ? "1;93" : level <= 2 ? "1;92" : "1");
    do {
-      if (*getHintSuffix(line) == '\0') {
+      if (*ClihP_getHintSuffix(line) == '\0') {
          memset(line, ' ', prefixLen);
          printf("%s\n", Clih_formatAndWrap(line).s);
       }
       beforeLine = ftell(inputFile);
-   } while (fgets(line, CLIH_BUF_LEN, inputFile) != NULL && has_prefix(line, prefix) && isNonPrefix(line[prefixLen]));
+   } while (fgets(line, CLIH_BUF_LEN, inputFile) != NULL && has_prefix(line, prefix) && ClihP_isNonPrefix(line[prefixLen]));
    delimsStackPop();
    fseek(inputFile, beforeLine, SEEK_SET);
 }
@@ -200,9 +200,9 @@ void printHeading(FILE * inputFile, int level, char * line)
 static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
 {
    int pos, subIndent = indent + 1, indentToRemove = 0;
-   if (isExampleStart(indent, line, &pos)) {
+   if (ClihP_isExampleStart(indent, line, &pos)) {
       printf("%.*s\33[36m%.*s ", indent, line, pos, line + indent);
-   } else if (isPreStart(indent, line, &pos)) {
+   } else if (ClihP_isPreStart(indent, line, &pos)) {
       printf("%.*s", indent, line);
       indentToRemove = pos + 1;
       subIndent += pos;
@@ -213,7 +213,7 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
       delimsStackPush("37");
    #endif
    printf("%s", Clih_format(line + indent + pos + 1).s);
-   printIndented(inputFile, subIndent, indentToRemove, &Clih_format);
+   ClihP_printIndented(inputFile, subIndent, indentToRemove, &Clih_format);
    #if !(defined(__APPLE__) || defined(MACOSX) || defined(macintosh) || defined(Macintosh))
       delimsStackPop();
    #endif
@@ -222,7 +222,7 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
 
 static void checkAndFormatList(int indent, char * line, int * olCount)
 {
-   if (isOlStart(indent, line)) {
+   if (ClihP_isOlStart(indent, line)) {
       ++*olCount;
       Clih_ParserBuf buf;
       strcpy(buf.s, line);
@@ -230,7 +230,7 @@ static void checkAndFormatList(int indent, char * line, int * olCount)
       sprintf(line, "%*s\33#%d.\33# %s", indent, "", *olCount, buf.s + indent + lit_strlen(CLIH_OL_LI));
    } else {
       *olCount = 0;
-      if (isUlStart(indent, line)) {
+      if (ClihP_isUlStart(indent, line)) {
          Clih_ParserBuf buf;
          strcpy(buf.s, line);
          sprintf(line, "%*s\33#•\33# %s", indent, "", buf.s + indent + lit_strlen(CLIH_UL_LI));
@@ -239,7 +239,7 @@ static void checkAndFormatList(int indent, char * line, int * olCount)
 }
 
 
-void printHeader(FILE * inputFile)
+void ClihP_printHeader(FILE * inputFile)
 {
    Clih_ParserBuf line = { "    " };
    int const indent = 3;
@@ -251,14 +251,14 @@ void printHeader(FILE * inputFile)
 }
 
 
-void printManual(FILE * manual, bool singleSection)
+void ClihP_printManual(FILE * manual, bool singleSection)
 {
    Clih_ParserBuf line;
    int nbEmptyLines = 0, olCount = 0;
    long endPos = ftell(manual);
    bool firstHeading = true;
    while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-      int indent = strspn(line.s, " "), headingLevel = getHeadingLevel(line.s);
+      int indent = strspn(line.s, " "), headingLevel = ClihP_getHeadingLevel(line.s);
       if (singleSection && headingLevel > 0) {
          if (!firstHeading) {
             break;
@@ -273,11 +273,11 @@ void printManual(FILE * manual, bool singleSection)
             --nbEmptyLines;
          }
          if (headingLevel > 0) {
-            printHeading(manual, headingLevel, line.s);
+            ClihP_printHeading(manual, headingLevel, line.s);
          } else if (checkAndPrintPre(manual, indent, line.s)) {
          } else {
             checkAndFormatList(indent, line.s, &olCount);
-            getIndented(manual, line.s, indent);
+            ClihP_getIndented(manual, line.s, indent);
             printf("%s\n", Clih_formatAndWrap(line.s).s);
          }
          endPos = ftell(manual);
@@ -287,39 +287,13 @@ void printManual(FILE * manual, bool singleSection)
 }
 
 
-void printHistory(FILE * history)
+void Clih_printManual(FILE * manual, FILE * changelog)
 {
-   Clih_ParserBuf line;
-   int olCount = 0;
-   while (fgets(line.s, CLIH_BUF_LEN, history) != NULL) {
-      int indent = strspn(line.s, " "), headingLevel = getHeadingLevel(line.s);
-      if (line.s[0] == '\n') {
-         printf("\n");
-      } else if (headingLevel > 0) {
-         if (headingLevel == 1) {
-            printHeading(history, 1, line.s);
-         } else {
-            delimsStackPush("1");
-            printf("%s\n", Clih_formatAndWrap(line.s).s);
-            delimsStackPop();
-         }
-      } else if (checkAndPrintPre(history, indent, line.s)) {
-      } else {
-         checkAndFormatList(indent, line.s, &olCount);
-         getIndented(history, line.s, indent);
-         printf("%s\n", Clih_formatAndWrap(line.s).s);
-      }
-   }
-}
-
-
-void Clih_printManual(FILE * manual, FILE * history)
-{
-   printHeader(manual);
+   ClihP_printHeader(manual);
    printf("\n");
-   printManual(manual, false);
-   if (history != NULL) {
+   ClihP_printManual(manual, false);
+   if (changelog != NULL) {
       printf("\n\n");
-      printManual(history, false);
+      ClihP_printManual(changelog, false);
    }
 }

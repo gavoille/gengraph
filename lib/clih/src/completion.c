@@ -73,14 +73,14 @@ static void searchInManual(FILE * manual)
    for (int depth = (nbReadArgs < MAX_NB_LEVELS ? nbReadArgs : MAX_NB_LEVELS) - 1; !done && depth >= 0; --depth) {
       rewind(manual);
       while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-         int headingLevel = getHeadingLevel(line.s);
-         char * text = line.s + headingPrefixesLen[headingLevel];
-         if (headingLevel > 0 && isInstructionHeading(text)) {
-            Clih_ParserBuf optionBuf = replaceAll(text, &rmDelimsData), option;
-            trimLineFeed(optionBuf.s);
-            *getHintSuffix(optionBuf.s) = '\0';
+         int headingLevel = ClihP_getHeadingLevel(line.s);
+         char * text = line.s + ClihP_headingPrefixesLen[headingLevel];
+         if (headingLevel > 0 && ClihP_isInstructionHeading(text)) {
+            Clih_ParserBuf optionBuf = ClihP_replaceAll(text, &ClihP_rmDelimsData), option;
+            ClihP_trimLF(optionBuf.s);
+            *ClihP_getHintSuffix(optionBuf.s) = '\0';
             InstrCasesState state = { .inText = optionBuf.s, .outText = option.s };
-            while (getInstrCase(&state)) {
+            while (ClihP_getInstrCase(&state)) {
                Clih_ParserBuf words[depth + 1];
                int nbRead = 0, pos = 0, subPos;
                while (nbRead <= depth && nbRead < nbReadArgs && sscanf(option.s + pos, "%s%n", words[nbRead].s, &subPos) == 1) {

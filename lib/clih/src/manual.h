@@ -5,9 +5,9 @@
 #include "parsing.h"
 
 
-void printHeader(FILE * inputFile);
-void printHeading(FILE * inputFile, int level, char * line);
-void printManual(FILE * manual, bool singleSection);
+void ClihP_printHeader(FILE * inputFile);
+void ClihP_printHeading(FILE * inputFile, int level, char * line);
+void ClihP_printManual(FILE * manual, bool singleSection);
 
 
 #endif
