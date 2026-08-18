@@ -649,18 +649,18 @@ HISTORIQUE
          - ``''load''`` lit maintenant correctement tous les graphes sur
            l'entrée standard. De plus, le nouveau graphe
            ``''load-str''`` permet de charger un graphe depuis sa
-           description au format simple donnée directement en paramètre.
+           description au format standard donnée directement en
+           paramètre.
            Ex : echo '0-1-(2 3) 4-5' | gengraph ''load'' -
                 gengraph ''load-str'' '0-1-(2 3) 4-5'
          - Des groupes de graphes peuvent être directement chargés avec
            ``''load+''`` et ``''load-str+''``.
          - Option ``-format dot<type>`` renommée en ``[[-format]]
            dot-<type>``.
-         - Le format standard est maintenant plutôt appelé format simple
-           (voir [[LE FORMAT PAR DÉFAUT]]). Il a de nouveaux alias :
-           ``simple``, ``default``, ``classic`` et ``edges``.
+         - Le format standard a de nouveaux alias : ``default`` et
+           ``edges``.
          - De nouveaux sucres sont pris en charge pour la lecture de
-           graphes au format simple (``i-*``, ``i->*`` et ``*->i``).
+           graphes au format standard (``i-*``, ``i->*`` et ``*->i``).
          - Les options ``-visu`` et ``-visuh`` sont supplantées par
            ``-format auto``, ``-output``, [[``-visu``]] et ``-visu-as``.
          - [[``-vcolor``]], [[``-vsize``]], [[``-view vsize``]] et
@@ -902,7 +902,7 @@ HISTORIQUE
 
          Formats :
          - Les numéros de sommets ne sont plus décalés lors du
-           chargement d'un graphe au format simple (``''load''``).
+           chargement d'un graphe au format standard (``''load''``).
            Précédemment, le sommet de plus petit numéro présent dans
            l'entrée devenait le sommet n° 0. À présent, il faut utiliser
            ``''-op filter-v''`` pour obtenir ce comportement.

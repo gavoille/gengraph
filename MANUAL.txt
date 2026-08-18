@@ -85,14 +85,13 @@ DESCRIPTION
       - [[[https://www.labri.fr/perso/lsimon/fr/research/glucose/]]]
       - [[[http://minisat.se/]]]
 
-   LE FORMAT PAR DÉFAUT
+   LE FORMAT STANDARD
 
       Se reporter à l'option [[``-format``]] pour voir les autres
       formats de sortie possibles.
 
-      Le **format par défaut**, dit aussi **format standard**,
-      **format simple** ou encore //format simple de GenGraph//,
-      est une liste d'arêtes ou de chemins écrits au format texte.
+      Le format standard de GenGraph est une liste d'arêtes ou de
+      chemins écrits au format texte.
 
       Ce format minimaliste est relativement proche de celui du format
       DOT de Graphviz. Les sommets sont numérotés consécutivement de 0
@@ -154,11 +153,11 @@ DESCRIPTION
       trois sommets (d'identifiant 22). Les identifiants n'ont pas à
       être uniques (voir [[``-id``]]).
 
-      Le seul sucre susceptible d'être utilisé lors de l'écriture de
-      graphes au format simple par GenGraph est celui qui concerne les
-      arêtes consécutives d'un chemin (``i-j-k``). Les autres (étoiles
-      et sommets universels) sont seulement reconnus lors de la lecture
-      (voir [[GRAPHES EXTERNES]]).
+      Le seul sucre susceptible d'être utilisé par GenGraph lors de
+      l'écriture de graphes au format standard est celui qui concerne
+      les arêtes consécutives d'un chemin (``i-j-k``). Les autres
+      (étoiles et sommets universels) sont seulement reconnus lors de la
+      lecture (voir [[GRAPHES EXTERNES]]).
 
       Il peut aussi y avoir des commentaires de fin de ligne, préfixés
       par ``\//`` (comme en C\++). Certaines options activent la
@@ -238,7 +237,7 @@ DESCRIPTION
 
       - Si le format choisi avec [[``-format``]] requiert l'exécution du
         programme ``dot`` de Graphviz, c'est une erreur.
-      - S'il y a plusieurs graphes et que le format simple est actif,
+      - S'il y a plusieurs graphes et que le format standard est actif,
         il se produit un affichage de groupe, comme si on avait mis tous
         les graphes dans un unique groupe puis utilisé ``[[-output]]
         -``.
@@ -248,7 +247,7 @@ DESCRIPTION
 
       Ex : gengraph -format dot-svg ''caterpillar'' 50 -output caterpillar.svg \
              [[-label]] 2 ''path'' 30 ''-op permute'' -output path.svg \
-             -format simple ''stable'' 100
+             -format standard ''stable'' 100
 
       Voici comment interpréter cette commande d'exemple.
 
@@ -268,21 +267,21 @@ DESCRIPTION
          dans la pile.
       #. ``-output path.svg`` consomme le graphe en l'enregistrant dans
          ``path.svg`` (toujours au format ``dot-svg``).
-      #. ``-format simple`` définit le format de sortie à utiliser
+      #. ``-format standard`` définit le format de sortie à utiliser
          désormais ;
       #. ``''stable'' 100`` empile un stable à 100 sommets.
 
       Il reste alors dans la pile le stable à 100 sommets. Il est donc
-      affiché, au format simple comme défini à la fin, et avec
+      affiché, au format standard comme défini à la fin, et avec
       l'étiquetage défini par ``-label 2`` (mais qui, avec le format
-      simple, a le même effet que la valeur par défaut). Notez que ce
+      standard, a le même effet que la valeur par défaut). Notez que ce
       ``''stable'' 100`` aurait pu être placé n'importe où ailleurs sur
       la ligne de commande, sauf entre l'empilement d'un graphe et le
       dépilement correspondant avec ``-output``, sans que cela change le
       résultat ; le stable serait alors resté au fond de la pile sans
       être modifié, jusqu'à être généré et affiché à la fin, en
       utilisant les réglages en vigueur à ce moment-là (``-label 2
-      -format simple``).
+      -format standard``).
 
    LES MODES DE GÉNÉRATION DES GRAPHES
 
@@ -438,7 +437,7 @@ OPTIONS
 
          L'option ``-directed`` passe le graphe en mode orienté. Lors de
          sa génération, les n² arcs possibles seront testés. En format
-         simple ou DOT, un arc apparaît comme ``i->j``, au lieu de
+         standard ou DOT, un arc apparaît comme ``i->j``, au lieu de
          ``i-j`` ou ``i--j`` pour une arête.
 
          L'option ``-undirected`` permet de revenir à la situation par
@@ -962,7 +961,7 @@ OPTIONS
          groupe. Le groupe est consommé. Cela ne fonctionne qu'avec les
          formats texte, c'est-à-dire non visuels.
 
-         Avec le format simple ([[``-format``]]), le ou les graphes
+         Avec le format standard ([[``-format``]]), le ou les graphes
          pourront être chargés par la suite avec ``''load''`` ou
          ``''load+''``.
 
@@ -2746,23 +2745,23 @@ OPTIONS
               gengraph ''hypercube'' 3 ''-op star'' 3 **-label depth 2 -2** -visu
 
 ....  ``-format <type>``
-....  -format auto|simple|standard|default|classic|edges|list|matrix|smatrix|vertex|dot|dot-[pdf|ps|fig|svg|jpg|gif|png]|html|tikz|xy|none ....
+....  -format auto|standard|default|edges|list|matrix|smatrix|vertex|dot|dot-[pdf|ps|fig|svg|jpg|gif|png]|html|tikz|xy|none ....
 
          Spécifie le format de sortie. Les valeurs possibles pour
          ``type`` sont :
 
          - ``auto`` (par défaut) : essaie de déterminer le type en
            fonction de l'extension de nom de fichier ;
-         - ``simple``, ``standard``, ``default``, ``classic`` ou
-           ``edges`` : format par défaut (voir la section [[LE FORMAT
-           PAR DÉFAUT]]), c'est en principe le plus compact ;
+         - ``standard``, ``default`` ou ``edges`` : format standard
+           (voir la section [[LE FORMAT STANDARD]]), c'est en principe
+           le plus compact ;
          - ``list`` : liste d'adjacence ;
          - ``vertex <i>`` : liste des voisins du sommet ``i`` ;
          - ``matrix`` : matrice d'adjacence ;
          - ``smatrix`` : matrice supérieure, diagonale comprise ;
          - ``xy`` : positions X,Y qui ont été utilisées pour le graphe
            géométrique ;
-         - ``dot`` : format de Graphviz, proche du format simple ;
+         - ``dot`` : format de Graphviz, proche du format standard ;
          - ``dot-<type>`` : format ``type`` obtenu par génération du DOT
            puis conversion avec le programme ``dot`` de Graphviz ;
          - ``html`` : document HTML dynamique utilisant vis.js
@@ -2775,13 +2774,13 @@ OPTIONS
          - ``none`` : ne rien afficher, à utiliser en combinaison avec
            [[``-header``]].
 
-         Le choix ``auto`` conduit à utiliser le format simple pour la
+         Le choix ``auto`` conduit à utiliser le format standard pour la
          sortie standard et les fichiers sans extension. Si une
          extension est définie (avec par exemple [[``-output``]] ou
          [[``-visu``]]), le mappage est le suivant (en ignorant la
          casse) :
 
-         - ``.txt``, ``.edges`` ou ``.gg`` : format simple ;
+         - ``.txt``, ``.edges`` ou ``.gg`` : format standard ;
          - ``.list``, ``.mat`` ou ``.smat`` : format ``list``,
            ``matrix`` ou ``smatrix`` ;
          - ``.xy`` ou ``.pos`` : format ``xy`` ;
@@ -5845,13 +5844,13 @@ GRAPHES
 
 ....  ``''load'' <fichier>[:<sélecteur>]``
 
-         Graphe au format simple contenu dans le fichier ``fichier``, ou
-         de l'entrée standard si ``fichier`` vaut ``-``. Si le fichier
-         contient un groupe de graphes, alors seul le premier est
-         chargé, et son identifiant n'est pas conservé. Si un sélecteur
-         est spécifié (voir [[``-test``]] pour le format) et que le
-         fichier contient un groupe de graphes, le graphe chargé est le
-         premier du fichier qui fait partie de la sélection.
+         Graphe au format standard contenu dans le fichier ``fichier``,
+         ou de l'entrée standard si ``fichier`` vaut ``-``. Si le
+         fichier contient un groupe de graphes, alors seul le premier
+         est chargé, et son identifiant n'est pas conservé. Si un
+         sélecteur est spécifié (voir [[``-test``]] pour le format) et
+         que le fichier contient un groupe de graphes, le graphe chargé
+         est le premier du fichier qui fait partie de la sélection.
 
          Les sommets doivent être numérotés par des entiers positifs.
          L'option [[``-directed``]] est activée si ``fichier`` contient
@@ -5881,7 +5880,7 @@ GRAPHES
 
 ....  ``''load-str'' <description>``
 
-         Graphe défini par sa description au format simple (qui doit
+         Graphe défini par sa description au format standard (qui doit
          bien sûr être échappée avec des guillemets sur la ligne de
          commande), comme avec ``''load''``.
 

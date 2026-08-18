@@ -35,7 +35,7 @@ static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
   case GG_F_DOT:
     if (COLOR.list) break;
     FALLTHROUGH;
-  case GG_F_SIMPLE:
+  case GG_F_STANDARD:
   case GG_F_TIKZ:
     if (i != *lastV) { // nécessité d'écrire i
       if (*cpt == 0) fprintf(file, "%s", OUT.indentS);
@@ -92,7 +92,7 @@ static void OutIsol(FILE * file, query * Q, int i, int * cpt)
 static void OutEdgesEnd(FILE * file, query * Q, bits_t * found, int * cpt)
 /* Fin des fonctions OutEdges et OutEdgesFast. */
 {
-  if (FORMAT.format == GG_F_SIMPLE || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
+  if (FORMAT.format == GG_F_STANDARD || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
     for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
       if (!bit(found, i)) {
         OutIsol(file, Q, i, cpt);

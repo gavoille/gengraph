@@ -10,15 +10,19 @@ enum {
   GG_F_AUTO,
   GG_F_NONE,
 
-  GG_F_SIMPLE, // format par défaut, dit aussi standard ou simple (liste d'arêtes)
+  // formats de GenGraph
+  GG_F_STANDARD,
   GG_F_LIST,
   GG_F_MATRIX,
   GG_F_SMATRIX,
   GG_F_XY,
 
+  // formats graphiques
   GG_F_DOT,
   GG_F_HTML,
   GG_F_TIKZ,
+
+  // standards divers
   GG_F_GML,
   GG_F_GRAPHML,
   GG_F_TGF,

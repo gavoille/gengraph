@@ -124,7 +124,7 @@ bool ParseOutputSettingsOptions(void)
     cstring type = NextArg("type");
     FORMAT.format = index_of_str(type, {
         [GG_F_AUTO] = "auto", [GG_F_NONE] = "none",
-        [GG_F_SIMPLE] = "simple", [GG_F_LIST] = "list", [GG_F_MATRIX] = "matrix",
+        [GG_F_STANDARD] = "simple", [GG_F_LIST] = "list", [GG_F_MATRIX] = "matrix",
         [GG_F_SMATRIX] = "smatrix", [GG_F_XY] = "xy",
         [GG_F_DOT] = "dot", [GG_F_HTML] = "html", [GG_F_TIKZ] = "tikz",
         [GG_F_GML] = "gml", [GG_F_GRAPHML] = "graphml", [GG_F_TGF] = "tgf",
@@ -133,7 +133,7 @@ bool ParseOutputSettingsOptions(void)
     VIEW.dot.format = NULL;
     if (FORMAT.format >= 0) {
     } else if (index_of_str(type, { "standard", "default", "classic", "edges" }) >= 0) {
-      FORMAT.format = GG_F_SIMPLE;
+      FORMAT.format = GG_F_STANDARD;
     } else if (has_prefix(type, "dot-")) {
       FORMAT.format = GG_F_DOT;
       VIEW.dot.format = type + lit_strlen("dot-");

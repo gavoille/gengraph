@@ -76,8 +76,8 @@ int main(int argc, cstring argv[])
     // format dot-<type> : erreur
     FatalError(GGERR_INVALID_FORMAT_FOR_STDOUT);
   } else if (FORMAT.format == GG_F_NONE) { // aucun format : rien à faire
-  } else if (QSTACK.cur > 0 && (FORMAT.format == GG_F_SIMPLE || FORMAT.format == GG_F_AUTO)) {
-    // groupe de graphes au format simple
+  } else if (QSTACK.cur > 0 && (FORMAT.format == GG_F_STANDARD || FORMAT.format == GG_F_AUTO)) {
+    // groupe de graphes au format standard
     OutputGroup("-", (query_group_t){ QSTACK.cur + 1, QSTACK.stack }, true);
   } else { // graphe seul, ou autre format
     for (int i = 0; i <= QSTACK.cur; ++i) {

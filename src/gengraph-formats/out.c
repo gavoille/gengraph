@@ -26,7 +26,7 @@ static void GuessFormat(cstring filename)
   }
   cstring lastDot = strrchr(filename, '.');
   if (lastDot == NULL) {
-    FORMAT.format = GG_F_SIMPLE;
+    FORMAT.format = GG_F_STANDARD;
     return;
   }
   char ext[strlen(lastDot)];
@@ -35,7 +35,7 @@ static void GuessFormat(cstring filename)
     *c = tolower(*c);
   }
   char const * allExts[][4] = {
-      [GG_F_SIMPLE] = { "txt", "edges", "gg" },
+      [GG_F_STANDARD] = { "txt", "edges", "gg" },
       [GG_F_LIST] = { "list" },
       [GG_F_MATRIX] = { "mat" },
       [GG_F_SMATRIX] = { "smat" },
@@ -131,7 +131,7 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
     }
     break;
 
-  case GG_F_SIMPLE:
+  case GG_F_STANDARD:
     Header(file, Q, "//", d);
     OUT.termS = OUT.indentS = "";
     OUT.edgeS = Q->directed ? "->" : "-";
