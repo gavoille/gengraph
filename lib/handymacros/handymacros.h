@@ -157,9 +157,9 @@ extern void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size);
 #define hm_memset(array, value, size) \
    memset(array, value, size * sizeof(*(array)))
 #define hm_memcpy(dest, src, nb_elems) \
-   (opt_cast(&*(dest)) memcpy(dest, src, (nb_elems) * sizeof(*dest)))
+   (opt_cast(&*(dest)) memcpy(dest, src, (nb_elems) * sizeof(*(dest))))
 #define hm_memmove(dest, src, nb_elems) \
-   (opt_cast(&*(dest)) memmove(dest, src, (nb_elems) * sizeof(*dest)))
+   (opt_cast(&*(dest)) memmove(dest, src, (nb_elems) * sizeof(*(dest))))
 #define memdup(array, size) \
    memcpy(hm_malloc(size, 1), array, size)
 #define hm_memdup(array, size) \
