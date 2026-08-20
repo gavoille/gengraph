@@ -199,9 +199,10 @@ DESCRIPTION
         [[``-prop``]]).
 
       À partir du moment où une requête est initialisée, on ne peut plus
-      lui appliquer les options [[``-seed``]], [[``-fast``]],
+      lui appliquer les options de la section [[REQUÊTES]] permettant de
+      la configurer ([[``-seed``]], [[``-fast``]],
       [[``-[un]directed``]], [[``-[no]loop``]], [[``-xy``]],
-      [[``-norm``]] et [[``-xy-as-default``]].
+      [[``-norm``]]), ni [[``-xy-as-default``]].
 
       Les seules options consommant une requête sont [[``-output``]],
       [[``-visu[-as]``]] et [[``-check``]]. Pour éviter de perdre la
@@ -509,11 +510,11 @@ OPTIONS
          la norme euclidienne (``L2``) qui est utilisée. Les valeurs
          possibles pour ℓ sont :
 
-          - ``L1``        →  |x|+|y|, distance de Manhattan
-          - ``L2``        →  √(x²+y²), norme euclidienne
-          - ``Lp <p>``    →  (|x|^p+|y|^p)^(1/p), norme Lp avec ``p``>0
-          - ``Lmax``      →  max{|x|,|y|}
-          - ``Lmin``      →  min{|x|,|y|}
+          - ``L1``        →  $'|x|+|y|'$, distance de Manhattan
+          - ``L2``        →  $'sqrt(x^2+y^2)'$, norme euclidienne
+          - ``Lp <p>``    →  $'(|x|^p+|y|^p)^(1/p)'$, norme Lp avec ``p``>0
+          - ``Lmax``      →  $'max{|x|,|y|}'$
+          - ``Lmin``      →  $'min{|x|,|y|}'$
           - ``poly <p>``  →  distance polygonale de paramètre ``p``
           - ``hyper``     →  distance hyperbolique
 
@@ -607,7 +608,7 @@ OPTIONS
             choisie aléatoirement uniformément, puis, selon cette
             direction, un décalage aléatoire est effectué selon une loi
             en puissance : si x est uniforme dans [0, 1], le décalage
-            sera d(x)=r·x^p. Après cette opération, il est possible que
+            sera $'d(x)=r*x^p'$. Après cette opération, il est possible que
             les points ne soient plus dans le rectangle d'origine, ce
             qui peut bien sûr être corrigé par [[``-xy box``]].
 
@@ -619,7 +620,7 @@ OPTIONS
             est alors tiré aléatoirement autour d'une des graines et à
             une distance variant selon une loi en puissance (voir
             [[``-xy noise``]]) de paramètre ``p`` et de rayon
-            r ≃ √(ln(k+1)/k). Ce rayon correspond au seuil de
+            $'r ≃ sqrt((ln(k+1))/k)'$. Ce rayon correspond au seuil de
             connectivité pour un Unit Disk Graph à ``k`` sommets dans le
             carré [0, 1]² (voir ``''udg''``). On peut obtenir une
             distribution uniforme dans un disque avec ``[[-xy seed]] 1
@@ -719,22 +720,22 @@ OPTIONS
             l'intérieur du convexe. On détermine ensuite la partie S du
             segment d'angle 𝛼 où chacun des points de S=[a,b[ forment
             avec les n-1 points précédant un convexe. Enfin, on choisit
-            aléatoirement un point de S selon la probabilité √|b-a| pour
-            obtenir n points en position convexe. Les angles des trois
-            premiers points sont choisis parmi trois secteurs non
-            adjacents d'angle 𝜋/3 si bien que l'origine est toujours à
-            l'intérieur de l'ensemble convexe.
+            aléatoirement un point de S selon la probabilité
+            $'sqrt(|b-a|)'$ pour obtenir n points en position convexe.
+            Les angles des trois premiers points sont choisis parmi
+            trois secteurs non adjacents d'angle $'pi/3'$ si bien que
+            l'origine est toujours à l'intérieur de l'ensemble convexe.
 
             La variante ``-xy convex2`` génère également des points
             aléatoires en position convexe, selon la méthode suivante.
             On génère n points aléatoires u_i du carré [0, 1]² puis on
-            calcule les vecteurs différences v_i ≡ u_{i+1}-u_i (mod n).
-            Les vecteurs (dont la somme est nulle) sont ensuite triés
-            par angle croissant, puis les points en position convexe
-            sont obtenus de proche en proche en ajoutant chacun des
-            vecteurs v_i. Cette méthode tend à générer des points
-            proches d'un cercle, chaque angle et chaque longueur entre
-            deux points consécutifs suivant une loi normale.
+            calcule les vecteurs différences $'v_i ≡ u_{i+1}-u_i (mod
+            n)'$. Les vecteurs (dont la somme est nulle) sont ensuite
+            triés par angle croissant, puis les points en position
+            convexe sont obtenus de proche en proche en ajoutant chacun
+            des vecteurs $'v_i'$. Cette méthode tend à générer des
+            points proches d'un cercle, chaque angle et chaque longueur
+            entre deux points consécutifs suivant une loi normale.
 
             Ex : gengraph ''cycle'' 25 **-xy convex** [[-visu]]
                  gengraph ''dtheta'' 100 6 **-xy convex** [[-visu]]
@@ -751,8 +752,9 @@ OPTIONS
             spécifiquement ordonnés. Pour une distribution uniforme dans
             un disque, soit lorsque p=+∞, utiliser [[``-xy disk``]].
             L'option pour p=4 est similaire à [[``-xy unif``]], mais
-            fait la distribution dans le carré [-c, +c] × [-c, +c] où c
-            = cos(𝜋/4) = ½√2 ≃ 0,707… au lieu du carré [0, 1]².
+            fait la distribution dans le carré [-c, +c] × [-c, +c] où
+            $'c = cos(pi/4) = (sqrt(2))/2 ≃ 0,707'$ au lieu du carré [0,
+            1]².
 
 ....     ``-xy tree <r> <d>``
 
