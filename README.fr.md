@@ -39,9 +39,6 @@ de l’installation.
 
 La cible `uninstall` permet de désinstaller le programme.
 
-Sur macOS et les systèmes basés sur BSD, vous obtiendrez peut-être de
-meilleurs résultats en utilisant `gmake` plutôt que `make`.
-
 Pour compiler et exécuter l'interface graphique (une fois les
 dépendances installées) :
 ```
@@ -52,7 +49,7 @@ _build/tools/gui
 ### Dépendances
 
 - Un compilateur GNU C11, ou un compilateur C23
-- GNU Make ≥ 4
+- GNU Make
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
 - Un environnement conforme au standard POSIX *(optionnel)*
 - Graphviz *(optionnel)*
@@ -67,12 +64,12 @@ Pour l'interface graphique, wxWidgets 3 et wxSVG sont requis.
 
 ### Systèmes pris en charge
 
-GenGraph a été testé avec succès sur :
-- macOS 13 (Ventura) avec [MacPorts](https://www.macports.org/) (ARM64)
-- GNU/Linux Debian 12 (Bookworm) (x86_64)
+GenGraph est testé sur :
+- macOS 13 (Ventura) (ARM64)
 - GNU/Linux Manjaro (x86_64)
 - Windows XP SP3 avec [Cygwin](https://cygwin.org/) (x86)
-- Android 11 avec [Termux](https://termux.dev/) (ARM64)
+- Windows 10 avec [MSYS2](https://www.msys2.org/)/MinGW64 (x86_64)
+- Android 15 avec [Termux](https://termux.dev/) (ARM64)
 
 ## Manuel au format PDF
 
@@ -116,7 +113,7 @@ un des contributeurs.
 
 ### Contributeurs
 
-- Cyril Gavoille : créateur du projet, Professeur au LaBRI, Université de
-  Bordeaux
+- Cyril Gavoille : créateur du projet, Professeur au LaBRI, Université
+  de Bordeaux
 - Sylvain Chiron : étudiant à l’Université de Bordeaux, a fait un stage
   sous la tutelle de Cyril au printemps 2023

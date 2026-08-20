@@ -38,9 +38,6 @@ installation directories.
 
 Use the `uninstall` target to uninstall.
 
-On macOS and BSD-based systems, you may get better results using `gmake`
-instead of `make`.
-
 To compile and run the GUI (once the dependencies are installed):
 ```
 make gui -j9
@@ -50,7 +47,7 @@ _build/tools/gui
 ### Dependencies
 
 - A GNU C11 compiler, or a C23 compiler
-- GNU Make ≥ 4
+- GNU Make
 - *(If compiling with glibc version < 2.36)* libbsd
 - A POSIX-compliant environment *(optional)*
 - Graphviz *(optional)*
@@ -66,11 +63,11 @@ For the GUI, wxWidgets 3 and wxSVG are required.
 ### Supported platforms
 
 GenGraph has been successfully tested on:
-- macOS 13 (Ventura) with [MacPorts](https://www.macports.org/) (ARM64)
-- GNU/Linux Debian 12 (Bookworm) (x86_64)
+- macOS 13 (Ventura) (ARM64)
 - GNU/Linux Manjaro (x86_64)
 - Windows XP SP3 with [Cygwin](https://cygwin.org/) (x86)
-- Android 11 with [Termux](https://termux.dev/) (ARM64)
+- Windows 10 with [MSYS2](https://www.msys2.org/)/MinGW64 (x86_64)
+- Android 15 with [Termux](https://termux.dev/) (ARM64)
 
 ### Manual in PDF format
 

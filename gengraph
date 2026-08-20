@@ -60,6 +60,110 @@ case "$1" in
     valgrind _build/debug/gengraph "$@"
     ;;
 
+  /install)
+    confirm() {
+      printf %s "$1 [y/N] "
+      read answer
+      echo
+      [ "$answer" = y -o "$answer" = Y -o "$answer" = o -o "$answer" = O ]
+    }
+    cEsc() {
+      printf %s "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+    }
+    echo
+    if [ ! "$portable_install" -a "`printf '%.1s%.1s%.1s' "$binpath" "$ourdatadir" "$docdir"`" != /// ]; then
+      if [ "$DESTDIR" ]; then
+        echo "Error: DESTDIR is specified and portable_install is not,"
+        echo "but not all installation paths are absolute."
+        exit 1
+      else
+        echo "Some of your installation paths seem not to be absolute."
+        if confirm "Do you want them to be made absolute?"; then
+          [ "`printf '%.1s' "$binpath"`" = / ] || binpath="$PWD/$binpath"
+          [ "`printf '%.1s' "$ourdatadir"`" = / ] || ourdatadir="$PWD/$ourdatadir"
+          [ "`printf '%.1s' "$docdir"`" = / ] || docdir="$PWD/$docdir"
+        fi
+      fi
+    fi
+    completionText=none; [ "$bash_completion" ] && completionText="Bash ($datarootdir/bash-completion)"
+    portableText=no portableValue=false; [ "$portable_install" ] && portableText=yes portableValue=true
+    docFiles="$BUILD/gengraph.html README.md LICENSE.md `echo README.*.md LICENSE.*.md`"
+    echo "Installation configuration:"
+    [ "$DESTDIR" ] && echo "   Actual root: $DESTDIR" && DESTDIR="$DESTDIR"/
+    echo "   $BUILD/gengraph --> $binpath"
+    echo "   Data ($MANUAL) --> $ourdatadir"
+    echo "   Documentation ($BUILD/gengraph.html README.*.md LICENSE.*.md) --> $docdir"
+    echo "   Completion: $completionText"
+    echo "   Use relative paths from program (portable install): $portableText"
+    if confirm "Proceed?"; then
+      echo "Linking the program with the configuration..."
+      mkdir -p "`dirname "$DESTDIR$binpath"`" &&
+        esc_pathToRoot=`cEsc "$pathToRoot"` &&
+        esc_binPath=`cEsc "$binpath"` esc_dataPath=`cEsc "$ourdatadir"` esc_docPath=`cEsc "$docdir"` &&
+        echo "#include <gengraph-cli/config.h>
+          AppPaths APP_PATHS = { .toRoot = \"$esc_pathToRoot\",
+          .bin = \"$esc_binPath\", .data = \"$esc_dataPath\", .doc = \"$esc_docPath\",
+          .relative = $portableValue };" |
+          $COMPILE "$DESTDIR$binpath"
+      chmod 755 "$DESTDIR$binpath"
+      echo "Creating directories and copying files..."
+      mkdir -p "$DESTDIR$ourdatadir" &&
+        cp $MANUAL "$DESTDIR$ourdatadir"
+      mkdir -p "$DESTDIR$docdir" &&
+        cp $docFiles "$DESTDIR$docdir"
+      if [ "$bash_completion" ]; then
+        folder="$DESTDIR$datarootdir/bash-completion"
+        mkdir -p "$folder/completions" "$folder/helpers"
+        cp $BUILD/tools/clih/bash-completion "$folder/helpers/gengraph"
+        cp tools/clih/bash-completion.sh "$folder/completions/gengraph"
+        echo >> "$folder/completions/gengraph" "_GENGRAPH_COMPLETE_HELPER='$datarootdir/bash-completion/helpers/gengraph'"
+        echo >> "$folder/completions/gengraph" "_GENGRAPH_MANUAL='$ourdatadir/MANUAL.txt'"
+      fi
+      echo "Done."
+    else
+      echo "Please set the directories you want with a command such as one of these:"
+      echo "   $MAKE install prefix=~/.local"
+      echo "   $MAKE install DESTDIR=gengraph_portable portable_install=yes \\"
+      echo "      prefix=. pathToRoot=.. completion=bash"
+      echo "   $MAKE install DESTDIR=gengraph_portable portable_install=yes \\"
+      echo "      binpath=gengraph ourdatadir=. docdir=. pathToRoot=."
+      echo "   $MAKE install DESTDIR=some_other_root completion="
+      echo "   $MAKE install -e"
+    fi
+    echo
+    ;;
+
+  /uninstall)
+    echo
+    echo "Uninstallation configuration:"
+    [ "$DESTDIR" ] && echo "   Actual root: $DESTDIR" && DESTDIR="$DESTDIR"/
+    echo "   Remove $binpath"
+    echo "   Remove directory $ourdatadir"
+    echo "   Remove directory $docdir"
+    if [ "$bash_completion" ]; then
+      echo "   Remove $datarootdir/bash-completion/{completions,helpers}/gengraph"
+    fi
+    printf %s "Proceed [y/N]? "
+    read answer
+    echo
+    if [ "$answer" = y -o "$answer" = Y -o "$answer" = o -o "$answer" = O ]; then
+      $RM "$DESTDIR$binpath"
+      $RM -r "$DESTDIR$ourdatadir"
+      $RM -r "$DESTDIR$docdir"
+      bashComp="$DESTDIR$datarootdir/bash-completion"
+      if [ "$bash_completion" ]; then
+        $RM "$bashComp/completions/gengraph" "$bashComp/helpers/gengraph" &&
+        (rmdir "$bashComp/completions" "$bashComp/helpers" "$bashComp" 2> /dev/null)
+      fi
+      echo "Done."
+    else
+      echo "Please set the directories you want with a command such as:"
+      echo "   $MAKE uninstall prefix=~/.local"
+      echo "   $MAKE uninstall -e"
+    fi
+    echo
+    ;;
+
   *)
     $MAKE -j9 >& 2 || exit
     [ "$1" = -- ] && shift

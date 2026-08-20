@@ -963,14 +963,11 @@ HISTORIQUE
          l'application et un début de mise en place de l'intégration
          continue, effectués dans le cadre du projet de fin d'études
          d'un groupe d'étudiants. Parallèlement, une importante
-         refactorisation permet d'assurer un fonctionnement minimal pour
-         tous les graphes et a permis la création d'une petite interface
-         graphique pour GenGraph.
+         refactorisation dans GenGraph CLI permet d'assurer un
+         fonctionnement minimal pour tous les graphes et a permis la
+         création d'une petite interface graphique pour GenGraph.
 
          Graphes :
-         - Réécriture de la lecture des paramètres de graphes pour
-           tester facilement qu'ils ne plantent pas et que le même
-           graphe est généré en mode [[``-fast``]].
          - Le manuel distingue maintenant entre les graphes composés non
            orientés et les graphes composés orientés.
          - Le quatrième argument de ``''ringarytree''`` devient une
@@ -1008,6 +1005,9 @@ HISTORIQUE
            GenGraph grâce à la nouvelle réflexivité des graphes.
          - Mise en place de l'intégration continue automatisant
            l'exécution des tests sur la forge logicielle.
+         - ``make install`` et ``make uninstall`` fonctionnent
+           maintenant avec GNU Make 3.81, pour macOS qui a encore cette
+           version par défaut.
 
          Aide et erreurs :
          - Vérification des paramètres de graphes, opérations et
