@@ -80,8 +80,10 @@ clean:
 	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) clean; cd ../..
 	echo 'Cleaning PCG Random...'
 	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) clean; cd ../../..
+	echo 'Cleaning cwxWidgets...'
+	cd lib/cwxwidgets; $(MAKE) -s$(MAKEFLAGS) clean; cd ../..
 	echo 'Removing testing and profiling logs...'
-	$(RM) -r coverage.* *.json *.html .gitlab-ci-local *.xml
+	$(RM) -r coverage.* *.json *.html .gitlab-ci-local *.xml vgcore.*
 
 build-test: $(TESTEXE)
 test: build-test
