@@ -6,7 +6,7 @@ One way is to store it in memory: use `GenQueryGraph(Q)` to get the
 graph of `Q` in a structure. Call this graph `G`, then:
 - `G->n` is the order;
 - `G->d[v]` is the degree of vertex `v`;
-- `G->L[v][a]` is `v`’s `a`-th neighbor;
+- `G->L[v][a]` is `v`'s `a`-th neighbor;
 - `G->sym` is `true` for an undirected graph.
 
 The preferred way is to avoid storing graphs in memory and use the
@@ -39,11 +39,11 @@ QueryReinit(Q, &qe_data); // Not necessary if you reached the end of the list of
 ```
 
 `Q->fast` gives a hint about how the user wants you to browse the
-graph, but it’s not mandatory to follow it. If you want to support
+graph, but it's not mandatory to follow it. If you want to support
 several modes:
 - if `Q->fast` is `false`: you should browse with `QueryAdj`;
 - if `Q->fast` is `true`: you should browse with `QueryEdge`, or
-  `QueryList` if it’s better for you.
+  `QueryList` if it's better for you.
 
 All GenGraph graph classes provide adjacency matrix access, so a
 `QueryAdj` call quickly calls the function of the graph class. However,
@@ -122,20 +122,27 @@ vertices have a small out-degree (a _k_-orientation). The macros
 ### Declare the function
 
 Add the name of your function in the right place in the file
-`src/gengraph/graphs/graphs.h` (functions of the same file must be
-together).
+`src/gengraph/graphs/graphs.h`. Functions of the same file should be
+together.
 
 ### Create the command
 
-Open the file `src/gengraph-cli/command/graphs.c` and use the
-`QUERY_CONFIG` macro to create the configuration for creating a query
-for your graph class, in the array `baseGraphConfs`. Look at existing
-examples to determine how to construct your configuration.
+Open, in the folder `src/gengraph-cli/command`:
+- either the file `base_graphs.c` for a base graph;
+- or the file `compound_graphs.c` for a compound graph;
+- or the file `ops.c` for an operation (see below).
+
+Inside the file, use the `QUERY_CONFIG` macro to create the
+configuration for creating a query for your graph class, in the big
+array (`BASE_GRAPHS`, etc.). The first argument is the list of words
+that can be used on the command line to invoke the graph, the second one
+is the function. Then, you can give as many arguments as you like to
+change the query's content, using the Command API (see below).
 
 ### Test and document
 
 After manual testing, for the stability of your feature, you might want
-to put a test for your graph in the folder `test/graphs`.
+to put a test for your graph in the folder `test/graphs` or `test/ops`.
 
 Do not forget to document your graph in `MANUAL.txt`, and tell you have
 just added it in `CHANGELOG.txt`.
@@ -143,7 +150,7 @@ just added it in `CHANGELOG.txt`.
 ## How to add a new operation?
 
 The process is the same as for new graph classes. The prefix of files is
-`op`, and functions should also have this prefix.
+`op_`, and functions should also have this prefix.
 
 The parameter queries are stored in `Q->param.Q`. To read them, you must
 use the wrapper API presented above. Functions of the file `aux.c` are
@@ -152,14 +159,91 @@ existing usages). `QueryEnd` does not exist because the end is handled
 by `free_query`.
 
 The command must be added in the file `src/gengraph-cli/command/ops.c`,
-in the `opConfs` array.
+in the `OPS` array.
+
+## How to use the Command API?
+
+The Command API is a module of GenGraph CLI used to describe the
+parameters of commands. It is used for queries (graphs and operations)
+and algorithms (`-check` and `-test`), and maybe more commands in the
+future. The API offers a normalized set of parameters that can be used
+by the various commands, e.g. an array of integers, an array of queries,
+a selector of integers, etc.
+
+Thanks to the description of your command (done with macros), in the
+`command_config` structure, the module will get the required values. It
+can get them with several ways: either randomly or from command line. If
+you define new functions, you have to manage these two ways. Then it has
+a `command_data` structure, which will be converted to the correct
+structure (with the help of a simple specialized function): `query`,
+`check_info`, `qtest_t`, etc.
+
+The module and the various modules which use it are in the folder
+`src/gengraph-cli/command`. In `command.h`, you have the various macros
+that you can use with comments explaining what they do. Look at existing
+examples (or at their code) to understand how to use them. For instance,
+the parameter `CP_CONST_INTS(4, 5, 6)` will add 3 const integers to
+`->param.i` (so this does not depend of the way of getting values). “CP”
+is for “command parameter”.
+
+The `COMMAND_CONFIG` is the main macro to which you give the others. The
+first argument is the list of words that can be used to invoke the
+command on the command line, then you give a list of *sequential
+instructions* which will be run to construct the command data. Usually,
+the user modules have their own macro to force to give a second
+argument, e.g. `QUERY_CONFIG` requires the function of the query (under
+the hood, it uses the macro `CP_QUERY_METHODS`).
+
+If the existing macros/functions are not enough for your case of
+command, you have 3 possibilities.
+
+### Add a checker and a generator
+
+If your needs are correlated with the check of a value and/or the way to
+generate it randomly, you can define a checker and/or a generator. A
+checker must return false if the value received from command line is not
+valid. It can also modify the query, but should probably avoid
+(de)allocating values. Give the correct size to your arrays by
+populating them with constants before the checker assigns the correct
+values instead. It must not read anything on the command line.
+
+There are predefined checker/generator pairs, with macros to use them
+(prefix: `CC_` for “command checker”).
+
+### Add a function which arbitrarily modifies the command data
+
+With the macro `COMMAND_MODIFY`, you can ask that a function is called
+to modify the command data. Just like the checker, it should probably
+neither allocate nor deallocate things in the command data, and must not
+read anything on the command line.
+
+### Add a new command parameter reader
+
+If you need to read new special things from a command line, a solution
+is to read strings (`CP_STRINGS`) and use `COMMAND_MODIFY`.
+
+The cleaner (especially if you need to use it many times), but more
+complicated solution, is to add a new command parameter reader.
+
+1. In `command.h`:
+   - Add an element for your reader in the enumeration of `CPARAM_*`.
+   - In the structure `command_param`, if needed, add a substruct (in
+     the union) containing the parameters of your reader.
+   - Add a `CP_*` macro to provide easily the necessary arguments to
+     your reader.
+2. In `command.c`:
+   - Create two functions ending with `CL` and `AG` to handle the
+     command-line and auto-generated parameterization.
+   - Add them in the two arrays `applyParamsCL` and `applyParamsAG`.
+
+Then, you can use the macro you created.
 
 ## How to run GenGraph with a debugger or Valgrind?
 
 You can run any of these commands:
 ```
 make debug -j9 && lldb _build/debug/gengraph
-./gengraph /debug <let’s experiment>...
+./gengraph /debug <let's experiment>...
 ./gengraph /valgrind <triggering suspicious memory management>...
 ```
 
@@ -202,7 +286,7 @@ This is a quite obsolete feature but probably still works. GenGraph was
 initially entirely coded in a single C source file called `gengraph.c`,
 containing up to 26,000 lines of code (including the manual). Then, a
 new contributor split this file into more than 100 source files. The
-creator of GenGraph couldn’t directly adopt this new organization, so a
+creator of GenGraph couldn't directly adopt this new organization, so a
 transitional system was developed to help him.
 
 It works with the following commands:
@@ -221,7 +305,7 @@ is different (the program does not check which is more recent).
 It may create non-existing files and will ask before removing files.
 Then it launches `make` to compile the program and the docs, applying a
 filter on the output to add the line numbers of `gengraph.c` along with
-the compiler’s messages.
+the compiler's messages.
 
 The alternative `split-debug` target launches `make debug`. Both
 `split-all` and `split-debug` depend on the `split` target which can be
