@@ -64,12 +64,12 @@ query * ParseGraphArgs(void)
     return Q;
   }
 
-  Q = ParseQueryArgs(baseGraphConfsLen, baseGraphConfs);
+  Q = ParseQueryArgs(NB_BASE_GRAPHS, BASE_GRAPHS);
   if (Q != NULL) {
     return Q;
   }
 
-  return ParseQueryArgs(compoundGraphConfsLen, compoundGraphConfs);
+  return ParseQueryArgs(NB_COMPOUND_GRAPHS, COMPOUND_GRAPHS);
 }
 
 
@@ -82,5 +82,5 @@ query * ParseOperationArgs(void)
   NextArg("opération"); // va sur l'argument juste après -op
   CheckHelp(1);
 
-  return ParseQueryArgs(opConfsLen, opConfs);
+  return ParseQueryArgs(NB_OPS, OPS);
 }

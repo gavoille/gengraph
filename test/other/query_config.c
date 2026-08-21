@@ -64,8 +64,8 @@ int main(void)
   // ChangeMainSeed(0ul);
 
 
-  TestQueryConfigs("Base graphs", baseGraphConfs, baseGraphConfsLen);
-  TestQueryConfigs("Compound graphs", compoundGraphConfs, compoundGraphConfsLen);
+  TestQueryConfigs("Base graphs", BASE_GRAPHS, NB_BASE_GRAPHS);
+  TestQueryConfigs("Compound graphs", COMPOUND_GRAPHS, NB_COMPOUND_GRAPHS);
 
 
   DeinitTest();

@@ -41,7 +41,7 @@ static int RSVariantGenerator(void * data, cc_info ccInfo)
 }
 
 
-command_config const checkConfs[] = {
+command_config const CHECKS[] = {
   CHECK_CONFIG(("info"), CHECK_INFO),
   CHECK_CONFIG(
     ("weights"),
@@ -205,7 +205,7 @@ command_config const checkConfs[] = {
   ),
 };
 
-size_t checkConfsLen = array_len(checkConfs);
+size_t NB_CHECKS = array_len(CHECKS);
 
 
 void CommandData2Check(command_data * C)
@@ -241,10 +241,10 @@ void ParseCheckArgs(void)
   NextArg("mode"); // va sur le paramètre juste après -check
   CheckHelp(1);
 
-  for (size_t i = 0; i < checkConfsLen; ++i) {
-    for (int j = 0; j < checkConfs[i].nbNames; ++j) {
-      if (ARG_EQ(checkConfs[i].names[j])) {
-        command_data C = CommandParamsCommandLine(checkConfs[i]);
+  for (size_t i = 0; i < NB_CHECKS; ++i) {
+    for (int j = 0; j < CHECKS[i].nbNames; ++j) {
+      if (ARG_EQ(CHECKS[i].names[j])) {
+        command_data C = CommandParamsCommandLine(CHECKS[i]);
         CommandData2Check(&C);
         goto found;
       }

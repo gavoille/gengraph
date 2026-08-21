@@ -40,8 +40,8 @@ void registerGraphClasses(size_t confsLen, command_config const confs[confsLen])
 
 void registerAllGraphClasses(void)
 {
-  registerGraphClasses(baseGraphConfsLen, baseGraphConfs);
-  registerGraphClasses(compoundGraphConfsLen, compoundGraphConfs);
+  registerGraphClasses(NB_BASE_GRAPHS, BASE_GRAPHS);
+  registerGraphClasses(NB_COMPOUND_GRAPHS, COMPOUND_GRAPHS);
 }
 
 

@@ -44,7 +44,7 @@ enum {
   TCONF_PS1X,
 };
 
-command_config const testConfigs[] = {
+command_config const TESTS[] = {
     [TCONF_TRUE] = TEST_CONFIG(("true"), qtest_true),
     [TCONF_NOT] = TEST_CONFIG(
       ("not"),
@@ -178,7 +178,7 @@ command_config const testConfigs[] = {
     ),
   };
 
-size_t const testConfigsLen = array_len(testConfigs);
+size_t const NB_TESTS = array_len(TESTS);
 
 
 qtest_t * CommandData2Test(command_data * C)
@@ -251,11 +251,11 @@ static qtest_t * ParseTestComponentArgs(void)
   propriétés. Si rien de trouvé, erreur fatale.
 */
 {
-  for (size_t i = 0; i < testConfigsLen; ++i) {
-    for (int j = 0; j < testConfigs[i].nbNames; ++j) {
-      if (ARG_EQ(testConfigs[i].names[j])) {
+  for (size_t i = 0; i < NB_TESTS; ++i) {
+    for (int j = 0; j < TESTS[i].nbNames; ++j) {
+      if (ARG_EQ(TESTS[i].names[j])) {
         char const * testName = ARGS.cur;
-        command_data C = CommandParamsCommandLine(testConfigs[i]);
+        command_data C = CommandParamsCommandLine(TESTS[i]);
         qtest_t * test = CommandData2Test(&C);
         test->name = testName;
         return test;
@@ -298,7 +298,7 @@ static void ParseTestArgsRec(int begin, int end, void * data)
       } else if (!HasClosedGroupAtEnd()) {
         FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.cur, ARGS.argi);
       }
-      command_config const * testConf = (command_config const *[]){ &testConfigs[TCONF_AND], &testConfigs[TCONF_OR] }[ARGS.caseI];
+      command_config const * testConf = (command_config const *[]){ &TESTS[TCONF_AND], &TESTS[TCONF_OR] }[ARGS.caseI];
       int grp = QSTACK.grpCur - 1,
         begin = ARGS.blockOpen[ARGS.nbBlockOpen - 1] + 1,
         end = ARGS.argi;

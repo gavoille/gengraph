@@ -30,8 +30,8 @@ query * ParseAlkaneArgs(void);
 
 
 // base_graphs.c, compound_graphs.c, ops.c
-extern command_config const baseGraphConfs[], compoundGraphConfs[], opConfs[];
-extern size_t const baseGraphConfsLen, compoundGraphConfsLen, opConfsLen;
+extern command_config const BASE_GRAPHS[], COMPOUND_GRAPHS[], OPS[];
+extern size_t const NB_BASE_GRAPHS, NB_COMPOUND_GRAPHS, NB_OPS;
 
 
 #endif
