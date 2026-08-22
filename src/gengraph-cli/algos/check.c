@@ -67,9 +67,9 @@ static void RS_Start(cstring name, cstring type, graph *G, query const *Q)
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "n pairs", [SC_PAIR] = "pair",
         [SC_EDGES] = "edges", [SC_ONE] = "one-to-all", [SC_UV] = "u->v",
       };
-  printf("- hash: %s\n- scenario: ", TAKE_IF_PRESENT(hashNames, CHECK.rscen.hash, "?"));
+  printf("- hash: %s\n- scenario: ", take_if_present(hashNames, CHECK.rscen.hash, "?"));
   if(CHECK.rscen.mode==SC_UNTIL) printf("until stretch ≥ %lg\n", CHECK.rscen.stretch);
-  else printf("%s\n", TAKE_IF_PRESENT(scenarioNames, CHECK.rscen.mode, "?"));
+  else printf("%s\n", take_if_present(scenarioNames, CHECK.rscen.mode, "?"));
 }
 
 

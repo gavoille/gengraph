@@ -41,14 +41,6 @@
 
 
 /*
-  Renvoie la valeur de T[index] si présente, sinon dfl.
-  T doit être un tableau déclaré dans le bloc, pour que sa taille soit connue.
-*/
-#define TAKE_IF_PRESENT(T, index, dfl) \
-  (0 <= (index) && (index) < (int)array_len(T) && (T)[index] != NULL ? (T)[index] : (dfl))
-
-
-/*
   Alloue à la variable T un tableau de n>=0 valeurs du type de
   T[]. Sort une erreur en cas de dépassement mémoire.
   calloc() est plus efficace que malloc() + memset().

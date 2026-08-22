@@ -188,7 +188,7 @@ void Error(int errorCode, ...)
   };
   Clih_updateWinSize(STDERR_FILENO);
   Clih_ParserBuf buf;
-  sprintf(buf.s, "(!)**Erreur :**(!) %s", TAKE_IF_PRESENT(messages, errorCode, messages[GGERR_UNKNOWN_ERROR]));
+  sprintf(buf.s, "(!)**Erreur :**(!) %s", take_if_present(messages, errorCode, messages[GGERR_UNKNOWN_ERROR]));
   va_list argPtr;
   va_start(argPtr, errorCode);
   vfprintf(stderr, Clih_formatAndWrap(buf.s).s, argPtr);
@@ -219,7 +219,7 @@ void Warning(int warnCode, ...)
   };
   Clih_updateWinSize(STDERR_FILENO);
   Clih_ParserBuf buf;
-  sprintf(buf.s, "/!\\**Avertissement :**/!\\ %s", TAKE_IF_PRESENT(messages, warnCode, messages[GGWARN_NOTHING]));
+  sprintf(buf.s, "/!\\**Avertissement :**/!\\ %s", take_if_present(messages, warnCode, messages[GGWARN_NOTHING]));
   va_list argPtr;
   va_start(argPtr, warnCode);
   vfprintf(stderr, Clih_formatAndWrap(buf.s).s, argPtr);

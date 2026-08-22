@@ -3,7 +3,9 @@
 
 
 #include <stddef.h>
-#include <stdbool.h>
+#if defined __STDC_VERSION__ && __STDC_VERSION__ <= 201710L
+   #include <stdbool.h>
+#endif
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -25,7 +27,7 @@
       #define opt_cast(...)
       #define nullptr ((void *)NULL)
    #endif
-   #if (!defined __STDC_VERSION__) || __STDC_VERSION__ < 201710L
+   #if (!defined __STDC_VERSION__) || __STDC_VERSION__ <= 201710L
       #undef true
       #undef false
       #define true ((bool)1)
@@ -116,14 +118,14 @@ typedef long double long_double;
 CFUNC inline void * hm_malloc_dfl(size_t nb_elems, size_t elem_size)
 {
    if (nb_elems == 0 || elem_size == 0 || INTPTR_MAX / nb_elems < elem_size) {
-      return NULL;
+      return nullptr;
    }
    return malloc(nb_elems * elem_size);
 }
 CFUNC inline void * hm_calloc_dfl(size_t nb_elems, size_t elem_size)
 {
    if (nb_elems == 0 || elem_size == 0) {
-      return NULL;
+      return nullptr;
    }
    return calloc(nb_elems, elem_size);
 }
@@ -131,7 +133,7 @@ CFUNC inline void * hm_realloc_dfl(void * buf, size_t nb_elems, size_t elem_size
 {
    if (nb_elems == 0 || elem_size == 0 || INTPTR_MAX / nb_elems < elem_size) {
       free(buf);
-      return NULL;
+      return nullptr;
    }
    buf = realloc(buf, nb_elems * elem_size);
    return buf;
@@ -147,23 +149,23 @@ extern void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size);
 #define alloc_array(...) \
    (typeof(*(__VA_ARGS__)) *)memcpy(cnew(typeof(__VA_ARGS__)), __VA_ARGS__, sizeof(__VA_ARGS__))
 #define allocT(type, ...) \
-   (type *)memcpy(cnew(type), ARRAY(type, { __VA_ARGS__ }), sizeof(type))
+   (type *)memcpy(cnew(type, ), ARRAY(type, { __VA_ARGS__ }), sizeof(type))
 #define alloc_arrayT(type, ...) \
    (type *)memcpy(hm_malloc(1, sizeof((type[])__VA_ARGS__)), ARRAY(type, __VA_ARGS__), sizeof((type[])__VA_ARGS__))
 
 #define realloc_array(var_expr, ...) \
    (*var_expr = hm_realloc(*var_expr, sizeof_dims(hm_byte, __VA_ARGS__), sizeof(**(var_expr))))
 
-#define hm_memset(array, value, size) \
-   memset(array, value, size * sizeof(*(array)))
+#define hm_memset(array, value, nb_elems) \
+   memset(array, value, nb_elems * sizeof(*(array)))
 #define hm_memcpy(dest, src, nb_elems) \
    (opt_cast(&*(dest)) memcpy(dest, src, (nb_elems) * sizeof(*(dest))))
 #define hm_memmove(dest, src, nb_elems) \
    (opt_cast(&*(dest)) memmove(dest, src, (nb_elems) * sizeof(*(dest))))
 #define memdup(array, size) \
    memcpy(hm_malloc(size, 1), array, size)
-#define hm_memdup(array, size) \
-   memcpy(hm_malloc(size, sizeof(*(array))), array, (size) * sizeof(*(array)))
+#define hm_memdup(array, nb_elems) \
+   memcpy(hm_malloc(nb_elems, sizeof(*(array))), array, (nb_elems) * sizeof(*(array)))
 
 
 #ifndef __cplusplus
@@ -180,10 +182,14 @@ extern void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size);
    void swap(T * val1, T * val2)
    { std::swap(*val1, *val2); }
 #endif
+
 #define assign_if(var, cond, value) block({ if (*(var) cond) { *(var) = value; } })
 #define assign_gt(var, value) block({ if (*(var) < (value)) { *(var) = value; } })
 #define assign_lt(var, value) block({ if (*(var) > (value)) { *(var) = value; } })
 #define order(a, b) block({ if (*(a) > *(b)) { swap(a, b); } })
+
+#define take_if_present(array, index, dfl) \
+  (0 <= (index) && (index) < (int)array_len(array) && (array)[index] != nullptr ? (array)[index] : (dfl))
 
 
 #define hm_switch(expr) \
@@ -309,7 +315,7 @@ CFUNC inline long index_of_as_ptr(void const * value, void const * array, size_t
 CFUNC inline long index_in_str_array(char const * str, char const * const array[], size_t nb_elems)
 {
    for (size_t str_num = 0; str_num < nb_elems; ++str_num) {
-      if (array[str_num] != NULL && strcmp(str, array[str_num]) == 0) {
+      if (array[str_num] != nullptr && strcmp(str, array[str_num]) == 0) {
          return (long)str_num;
       }
    }
@@ -335,6 +341,8 @@ CFUNC inline char * hm_strdup(char const * str)
 #if !(defined __STDC_VERSION__ && __STDC_VERSION__ >= 202311L)
    #define strdup hm_strdup
 #endif
+
+CFUNC char * hm_asprintf(char const * format, ...);
 
 
 typedef int comparator_t(void const * ptr1, void const * ptr2);
@@ -366,10 +374,13 @@ typedef int comparator_t(void const * ptr1, void const * ptr2);
 
 #else
    template <typename T>
-   int Comparator(T const * ptr1, T const * ptr2)
-   { return *ptr1 < *ptr2 ? -1 : *ptr2 < *ptr1 ? 1 : 0; }
+   int Comparator(void const * ptr1, void const * ptr2)
+   {
+      T const * value1 = (T const *)ptr1, * value2 = (T const *)ptr2;
+      return *value1 < *value2 ? -1 : *value2 < *value1 ? 1 : 0;
+   }
 
-   #define comparator_for(value) ((comparator_t *)&Comparator<typeof(value)>)
+   #define comparator_for(value) (&Comparator<typeof(value)>)
 #endif
 
 #define DeclMinMax(type, prefix) \
@@ -389,8 +400,10 @@ DeclMinMax(size_t, z)
 #define hm_bsearch(value, array) \
    (opt_cast(value) bsearch(value, array, array_len(array), sizeof(*(array)), comparator_for(*(array))))
 
-CFUNC void msort(void * array, void * buf, size_t len, size_t item_size, comparator_t cmp);
-#define hm_msort(array, buf) msort(array, buf, array_len(array), sizeof(*(array)), comparator_for(*(array))
+CFUNC void msort(void * array, void * buf, size_t len, size_t item_size, comparator_t * cmp);
+CFUNC void msort_r(void * array, void * buf, size_t len, size_t item_size,
+   int (* cmp)(void const * ptr1, void const * ptr2, void * arg), void * arg);
+#define hm_msort(array, buf) msort(array, buf, array_len(array), sizeof(*(array)), comparator_for(*(array)))
 
 
 #define all_bits_on(array) memset(array, 0xFF, sizeof(array))
@@ -407,6 +420,63 @@ typedef uint_fast8_t bits_t;
 #define bit_to(arr, i, val) (val ? bit_on(arr, i) : bit_off(arr, i))
 #define bit(arr, i) (((arr)[bitslot(i)] & bitmask(i)) != 0)
 #define bitnslots(nb) (((nb) + BITS_PER_SLOT - 1) / BITS_PER_SLOT)
+
+
+typedef struct HM_InputStreamInterface {
+   void (* close)(void * stream);
+   int (* vscanf)(void * stream, char const * format, va_list va);
+   size_t (* read)(void * stream, void * buf, size_t size);
+   long (* tell)(void * stream);
+   bool (* seek)(void * stream, long offset, int whence);
+   bool (* feof)(void * stream);
+} HM_InputStreamInterface;
+
+typedef struct HM_InputStream {
+   HM_InputStreamInterface * interface;
+   void * stream;
+} HM_InputStream;
+
+#if defined __STDC_VERSION__ && __STDC_VERSION__ >= 202311L
+   extern thread_local int hm_scanf_len;
+#elif defined __STDC_VERSION__ && __STDC_VERSION__ >= 201112L
+   extern _Thread_local int hm_scanf_len;
+#endif
+
+CFUNC HM_InputStream * hm_open_i_string(char const * data, bool copy);
+CFUNC HM_InputStream * hm_open_i_file(char const * path, bool text_mode, bool append);
+CFUNC void hm_i_close(HM_InputStream * os);
+CFUNC int hm_scanf_(HM_InputStream * os, char const * format, ...);
+#define hm_scanf(os, format, ...) hm_scanf_(os, format "%n", ## __VA_ARGS__, &hm_scanf_len)
+CFUNC size_t hm_read(HM_InputStream * os, void * buf, size_t size);
+CFUNC long hm_i_tell(HM_InputStream * os);
+CFUNC bool hm_i_seek(HM_InputStream * os, long offset, int whence);
+CFUNC bool hm_feof(HM_InputStream * os);
+
+
+typedef struct HM_OutputStreamInterface {
+   void (* close)(void * stream);
+   int (* vprintf)(void * stream, char const * format, va_list va);
+   size_t (* write)(void * stream, void const * data, size_t size);
+   long (* tell)(void * stream);
+   bool (* seek)(void * stream, long offset, int whence);
+   bool (* flush)(void * stream);
+} HM_OutputStreamInterface;
+
+typedef struct HM_OutputStream {
+   HM_OutputStreamInterface * interface;
+   void * stream;
+} HM_OutputStream;
+
+CFUNC HM_OutputStream * hm_open_o_string(void);
+CFUNC HM_OutputStream * hm_open_o_file(char const * path, bool text_mode);
+CFUNC void hm_o_close(HM_OutputStream * os);
+CFUNC char * hm_get_o_string(HM_OutputStream * os);
+CFUNC int hm_printf(HM_OutputStream * os, char const * format, ...);
+CFUNC int hm_vprintf(HM_OutputStream * os, char const * format, va_list va);
+CFUNC size_t hm_write(HM_OutputStream * os, void const * data, size_t size);
+CFUNC long hm_o_tell(HM_OutputStream * os);
+CFUNC bool hm_o_seek(HM_OutputStream * os, long offset, int whence);
+CFUNC bool hm_flush(HM_OutputStream * os);
 
 
 /*--- Containers ---*/

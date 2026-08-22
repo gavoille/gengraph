@@ -1,24 +1,27 @@
 #include "handymacros.h"
 
+#include <stdio.h>
+#include <threads.h>
 
-CFUNC extern inline void * hm_malloc_dfl(size_t nb_elems, size_t elem_size);
-CFUNC extern inline void * hm_calloc_dfl(size_t nb_elems, size_t elem_size);
-CFUNC extern inline void * hm_realloc_dfl(void * buf, size_t nb_elems, size_t elem_size);
+
+extern inline void * hm_malloc_dfl(size_t nb_elems, size_t elem_size);
+extern inline void * hm_calloc_dfl(size_t nb_elems, size_t elem_size);
+extern inline void * hm_realloc_dfl(void * buf, size_t nb_elems, size_t elem_size);
 
 void * (* hm_malloc)(size_t nb_elems, size_t elem_size) = &hm_malloc_dfl;
 void * (* hm_calloc)(size_t nb_elems, size_t elem_size) = &hm_calloc_dfl;
 void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size) = &hm_realloc_dfl;
 
 
-CFUNC extern inline void swap_blocks(void * val1, void * val2, size_t size);
+extern inline void swap_blocks(void * val1, void * val2, size_t size);
 
 
-CFUNC extern inline long index_of_as_ptr(void const * value, void const * array, size_t value_size, size_t nb_elems);
+extern inline long index_of_as_ptr(void const * value, void const * array, size_t value_size, size_t nb_elems);
 
-CFUNC extern inline long index_in_str_array(char const * str, char const * const array[], size_t nb_elems);
+extern inline long index_in_str_array(char const * str, char const * const array[], size_t nb_elems);
 
 
-CFUNC bool has_prefix(char const * str, char const * prefix)
+bool has_prefix(char const * str, char const * prefix)
 {
    while (*str != '\0' && *prefix != '\0' && *str == *prefix) {
       ++str;
@@ -27,9 +30,22 @@ CFUNC bool has_prefix(char const * str, char const * prefix)
    return *prefix == '\0';
 }
 
-CFUNC extern inline bool has_suffix(char const * str, char const * suffix);
+extern inline bool has_suffix(char const * str, char const * suffix);
 
-CFUNC extern inline char * hm_strdup(char const * str);
+extern inline char * hm_strdup(char const * str);
+
+extern char * hm_asprintf(char const * format, ...)
+{
+   va_list va;
+   va_start(va, format);
+   int len = vsnprintf(nullptr, 0, format, va);
+   va_end(va);
+   char * result = hm_malloc(len + 1, sizeof(*result));
+   va_start(va, format);
+   vsprintf(result, format, va);
+   va_end(va);
+   return result;
+}
 
 
 DefComparator(int, i)
@@ -44,7 +60,7 @@ DefMinMax(long, l)
 DefMinMax(size_t, z)
 
 
-static void msort_merge(void * src, void * dest, size_t len, size_t item_size, comparator_t cmp)
+static void msort_merge(void * src, void * dest, size_t len, size_t item_size, comparator_t * cmp)
 {
    size_t const half_len = len / 2;
    size_t index1 = 0, index2 = half_len;
@@ -60,7 +76,7 @@ static void msort_merge(void * src, void * dest, size_t len, size_t item_size, c
    }
 }
 
-static void msort_rec(void * array, void * buf, size_t len, size_t item_size, comparator_t cmp)
+static void msort_rec(void * array, void * buf, size_t len, size_t item_size, comparator_t * cmp)
 {
    if (len >= 3) {
       size_t const half_len = len / 2;
@@ -70,16 +86,382 @@ static void msort_rec(void * array, void * buf, size_t len, size_t item_size, co
    msort_merge(buf, array, len, item_size, cmp);
 }
 
-CFUNC void msort(void * array, void * buf, size_t len, size_t item_size, comparator_t cmp)
+void msort(void * array, void * buf, size_t len, size_t item_size, comparator_t * cmp)
 {
    memcpy(buf, array, len * item_size);
    msort_rec(array, buf, len, item_size, cmp);
 }
 
+static void msort_r_merge(void * src, void * dest, size_t len, size_t item_size,
+   int (* cmp)(void const * ptr1, void const * ptr2, void * arg), void * arg)
+{
+   size_t const half_len = len / 2;
+   size_t index1 = 0, index2 = half_len;
+   for (size_t index = 0; index < len; ++index) {
+      if (index2 >= len ||
+            (index1 < half_len && cmp((hm_byte *)src + index1 * item_size, (hm_byte *)src + index2 * item_size, arg) <= 0)) {
+         memcpy((hm_byte *)dest + index * item_size, (hm_byte *)src + index1 * item_size, item_size);
+         ++index1;
+      } else {
+         memcpy((hm_byte *)dest + index * item_size, (hm_byte *)src + index2 * item_size, item_size);
+         ++index2;
+      }
+   }
+}
+
+static void msort_r_rec(void * array, void * buf, size_t len, size_t item_size,
+   int (* cmp)(void const * ptr1, void const * ptr2, void * arg), void * arg)
+{
+   if (len >= 3) {
+      size_t const half_len = len / 2;
+      msort_r_rec(buf, array, half_len, item_size, cmp, arg);
+      msort_r_rec((hm_byte *)buf + half_len * item_size, (hm_byte *)array + half_len * item_size,
+         len - half_len, item_size, cmp, arg);
+   }
+   msort_r_merge(buf, array, len, item_size, cmp, arg);
+}
+
+void msort_r(void * array, void * buf, size_t len, size_t item_size,
+   int (* cmp)(void const * ptr1, void const * ptr2, void * arg), void * arg)
+{
+   memcpy(buf, array, len * item_size);
+   msort_r_rec(array, buf, len, item_size, cmp, arg);
+}
+
+
+/*--- File interface ---*/
+
+typedef struct {
+   char const * data;
+   char * freeable;
+   size_t len, pos;
+   bool reached_eof;
+} ISStringData;
+
+thread_local int hm_scanf_len;
+
+static void hm_i_string_close(void * stream)
+{
+   ISStringData * str = stream;
+   free(str->freeable);
+   free(str);
+}
+
+static int hm_string_vscanf(void * stream, char const * format, va_list va)
+{
+   ISStringData * str = stream;
+   hm_scanf_len = 0;
+   int nb_read = sscanf(str->data + str->pos, format, va);
+   str->pos += hm_scanf_len;
+   if (nb_read <= 0 && str->pos == str->len) {
+      str->reached_eof = true;
+   }
+   return nb_read;
+}
+
+static size_t hm_string_read(void * stream, void * buf, size_t size)
+{
+   ISStringData * str = stream;
+   if (str->pos + size > str->len) {
+      size = str->len - str->pos;
+      str->reached_eof = true;
+   }
+   memcpy(buf, str->data + str->pos, size);
+   str->pos += size;
+   return size;
+}
+
+static long hm_i_string_tell(void * stream)
+{
+   ISStringData * str = stream;
+   return str->pos;
+}
+
+static bool hm_i_string_seek(void * stream, long offset, int whence)
+{
+   ISStringData * str = stream;
+   long new_pos;
+   if (whence == SEEK_SET) {
+      new_pos = offset;
+   } else if (whence == SEEK_CUR) {
+      new_pos = str->pos + offset;
+   } else if (whence == SEEK_END) {
+      new_pos = str->len + offset;
+   } else {
+      return false;
+   }
+   str->pos = lmin(lmax(0, new_pos), str->len);
+   str->reached_eof = false;
+   return true;
+}
+
+static bool hm_string_feof(void * stream)
+{
+   ISStringData * str = stream;
+   return str->reached_eof;
+}
+
+static HM_InputStreamInterface hm_i_string_interface = {
+   hm_i_string_close,
+   hm_string_vscanf,
+   hm_string_read,
+   hm_i_string_tell,
+   hm_i_string_seek,
+   hm_string_feof,
+};
+
+
+static void hm_file_close(void * stream)
+{
+   FILE * file = stream;
+   fclose(file);
+}
+
+static int hm_file_vscanf(void * stream, char const * format, va_list va)
+{
+   FILE * file = stream;
+   return vfscanf(file, format, va);
+}
+
+static size_t hm_file_read(void * stream, void * buf, size_t size)
+{
+   FILE * file = stream;
+   return fread(buf, 1, size, file);
+}
+
+static long hm_file_tell(void * stream)
+{
+   FILE * file = stream;
+   return ftell(file);
+}
+
+static bool hm_file_seek(void * stream, long offset, int whence)
+{
+   FILE * file = stream;
+   return fseek(file, offset, whence) == 0;
+}
+
+static bool hm_file_feof(void * stream)
+{
+   FILE * file = stream;
+   return feof(file) != 0;
+}
+
+static HM_InputStreamInterface hm_i_file_interface = {
+   hm_file_close,
+   hm_file_vscanf,
+   hm_file_read,
+   hm_file_tell,
+   hm_file_seek,
+   hm_file_feof,
+};
+
+
+HM_InputStream * hm_open_i_string(char const * data, bool copy)
+{
+   ISStringData * str;
+   if (copy) {
+      size_t nb_elems = strlen(data) + 1;
+      char * freeable = hm_memdup(data, nb_elems);
+      str = allocT(ISStringData, (ISStringData){ freeable, freeable, nb_elems });
+   } else {
+      str = allocT(ISStringData, (ISStringData){ data, nullptr, strlen(data) + 1 });
+   }
+   HM_InputStream * result = allocT(HM_InputStream, (HM_InputStream){ &hm_i_string_interface, str });
+   return result;
+}
+
+HM_InputStream * hm_open_i_file(char const * path, bool text_mode, bool append)
+{
+   FILE * file = fopen(path, append ? (text_mode ? "a" : "ab") : (text_mode ? "w" : "wb"));
+   HM_InputStream * result = allocT(HM_InputStream, (HM_InputStream){ &hm_i_file_interface, file });
+   return result;
+}
+
+void hm_i_close(HM_InputStream * os)
+{ os->interface->close(os->stream); }
+
+int hm_scanf_(HM_InputStream * os, char const * format, ...)
+{
+   va_list va;
+   va_start(va, format);
+   int len = os->interface->vscanf(os->stream, format, va);
+   va_end(va);
+   return len;
+}
+
+size_t hm_read(HM_InputStream * os, void * buf, size_t size)
+{ return os->interface->read(os->stream, buf, size); }
+
+long hm_i_tell(HM_InputStream * os)
+{ return os->interface->tell(os->stream); }
+
+bool hm_i_seek(HM_InputStream * os, long offset, int whence)
+{ return os->interface->seek(os->stream, offset, whence); }
+
+bool hm_feof(HM_InputStream * os)
+{ return os->interface->feof(os->stream); }
+
+
+DeclareDynArr(char);
+
+typedef struct {
+   DynArr(char) data;
+   size_t pos;
+} OSStringData;
+
+static void hm_o_string_close(void * stream)
+{
+   OSStringData * str = stream;
+   free(str->data.data);
+   free(str);
+}
+
+static int hm_string_vprintf(void * stream, char const * format, va_list va)
+{
+   OSStringData * str = stream;
+   va_list va2;
+   va_copy(va2, va);
+   int len = vsnprintf(nullptr, 0, format, va);
+   if (str->data.len < str->pos + len + 1) {
+      str->data.len = str->pos + len + 1;
+      dynarr_grow(&str->data);
+   }
+   str->pos += sprintf(str->data.data + str->pos, format, va2);
+   va_end(va2);
+   return len;
+}
+
+static size_t hm_string_write(void * stream, void const * data, size_t size)
+{
+   OSStringData * str = stream;
+   if (str->data.len < str->pos + size) {
+      str->data.len = str->pos + size;
+      dynarr_grow(&str->data);
+   }
+   memcpy(str->data.data + str->pos, data, size);
+   str->pos += size;
+   return size;
+}
+
+static long hm_o_string_tell(void * stream)
+{
+   OSStringData * str = stream;
+   return str->pos;
+}
+
+static bool hm_o_string_seek(void * stream, long offset, int whence)
+{
+   OSStringData * str = stream;
+   long new_pos;
+   if (whence == SEEK_SET) {
+      new_pos = offset;
+   } else if (whence == SEEK_CUR) {
+      new_pos = str->pos + offset;
+   } else if (whence == SEEK_END) {
+      new_pos = str->data.len + offset;
+   } else {
+      return false;
+   }
+   str->pos = lmin(lmax(0, new_pos), str->data.len);
+   return true;
+}
+
+static bool hm_string_flush(void * stream)
+{
+   (void)stream;
+   return true;
+}
+
+static HM_OutputStreamInterface hm_o_string_interface = {
+   hm_o_string_close,
+   hm_string_vprintf,
+   hm_string_write,
+   hm_o_string_tell,
+   hm_o_string_seek,
+   hm_string_flush,
+};
+
+
+static int hm_file_vprintf(void * stream, char const * format, va_list va)
+{
+   FILE * file = stream;
+   return vfprintf(file, format, va);
+}
+
+static size_t hm_file_write(void * stream, void const * data, size_t size)
+{
+   FILE * file = stream;
+   return fwrite(data, 1, size, file);
+}
+
+static bool hm_file_flush(void * stream)
+{
+   FILE * file = stream;
+   return fflush(file) == 0;
+}
+
+static HM_OutputStreamInterface hm_o_file_interface = {
+   hm_file_close,
+   hm_file_vprintf,
+   hm_file_write,
+   hm_file_tell,
+   hm_file_seek,
+   hm_file_flush,
+};
+
+
+HM_OutputStream * hm_open_o_string(void)
+{
+   OSStringData * str = allocT(OSStringData, (OSStringData){ { 0 } });
+   HM_OutputStream * result = allocT(HM_OutputStream, (HM_OutputStream){ &hm_o_string_interface, str });
+   return result;
+}
+
+HM_OutputStream * hm_open_o_file(char const * path, bool text_mode)
+{
+   FILE * file = fopen(path, text_mode ? "r" : "rb");
+   HM_OutputStream * result = allocT(HM_OutputStream, (HM_OutputStream){ &hm_o_file_interface, file });
+   return result;
+}
+
+void hm_o_close(HM_OutputStream * os)
+{ os->interface->close(os->stream); }
+
+char * hm_get_o_string(HM_OutputStream * os)
+{
+   OSStringData * str = os->stream;
+   return hm_memdup(str->data.data, str->data.len);
+}
+
+int hm_printf(HM_OutputStream * os, char const * format, ...)
+{
+   va_list va;
+   va_start(va, format);
+   int len = os->interface->vprintf(os->stream, format, va);
+   va_end(va);
+   return len;
+}
+
+int hm_vprintf(HM_OutputStream * os, char const * format, va_list va)
+{ return os->interface->vprintf(os->stream, format, va); }
+
+size_t hm_write(HM_OutputStream * os, void const * data, size_t size)
+{ return os->interface->write(os->stream, data, size); }
+
+long hm_o_tell(HM_OutputStream * os)
+{ return os->interface->tell(os->stream); }
+
+bool hm_o_seek(HM_OutputStream * os, long offset, int whence)
+{ return os->interface->seek(os->stream, offset, whence); }
+
+bool hm_flush(HM_OutputStream * os)
+{ return os->interface->flush(os->stream); }
+
 
 /*--- Containers ---*/
 
-CFUNC void * _array_of_list(void * list, size_t item_size, size_t offset)
+void * _array_of_list(void * list, size_t item_size, size_t offset)
 {
    size_t len = list_len(list);
    hm_byte (* array)[len][item_size] = hm_malloc(1, sizeof_dims(hm_byte, [len][item_size]));
@@ -91,17 +473,17 @@ CFUNC void * _array_of_list(void * list, size_t item_size, size_t offset)
    return array;
 }
 
-CFUNC extern inline void _slice_realloc(Slice(void) * slice_addr, size_t nb_elems, size_t item_size);
-CFUNC extern inline void _slice_assign(Slice(void) * slice_addr, Slice(void) * other_slice, size_t item_size);
+extern inline void _slice_realloc(Slice(void) * slice_addr, size_t nb_elems, size_t item_size);
+extern inline void _slice_assign(Slice(void) * slice_addr, Slice(void) * other_slice, size_t item_size);
 
-CFUNC extern inline void _slice_memset(Slice(void) * slice, int val, size_t item_size);
+extern inline void _slice_memset(Slice(void) * slice, int val, size_t item_size);
 
-CFUNC extern inline void _slice_qsort(Slice(void) * slice, size_t item_size, int (* comparator)(void const *, void const *));
-CFUNC extern inline void * _slice_bsearch(void const * value, Slice(void) * slice, size_t item_size,
+extern inline void _slice_qsort(Slice(void) * slice, size_t item_size, int (* comparator)(void const *, void const *));
+extern inline void * _slice_bsearch(void const * value, Slice(void) * slice, size_t item_size,
       int (* comparator)(void const *, void const *));
 
 
-CFUNC void _dynarr_grow(DynArr(void) * dynarr_addr, size_t item_size)
+void _dynarr_grow(DynArr(void) * dynarr_addr, size_t item_size)
 {
    if (dynarr_addr->len > dynarr_addr->capac) {
       dynarr_addr->capac = zmax(dynarr_addr->len, (dynarr_addr->capac + 1) * 3 / 2);
@@ -109,11 +491,11 @@ CFUNC void _dynarr_grow(DynArr(void) * dynarr_addr, size_t item_size)
    }
 }
 
-CFUNC extern inline void _dynarr_shrink(DynArr(void) * dynarr_addr, size_t item_size);
+extern inline void _dynarr_shrink(DynArr(void) * dynarr_addr, size_t item_size);
 
-CFUNC extern inline void _dynarr_push(DynArr(void) * dynarr_addr, void const * values, size_t nb_vals, size_t item_size);
+extern inline void _dynarr_push(DynArr(void) * dynarr_addr, void const * values, size_t nb_vals, size_t item_size);
 
-CFUNC void _dynarr_pop(DynArr(void) * dynarr_addr, size_t item_size)
+void _dynarr_pop(DynArr(void) * dynarr_addr, size_t item_size)
 {
    --dynarr_addr->len;
    if (dynarr_addr->len < dynarr_addr->capac / 2) {
@@ -123,7 +505,7 @@ CFUNC void _dynarr_pop(DynArr(void) * dynarr_addr, size_t item_size)
 }
 
 
-CFUNC void _deque_realloc(Deque(void) * deque_addr, size_t old_neg_capac, size_t old_pos_capac,
+void _deque_realloc(Deque(void) * deque_addr, size_t old_neg_capac, size_t old_pos_capac,
       size_t new_neg_capac, size_t new_pos_capac, size_t item_size)
 {
    void * buf = hm_malloc(new_neg_capac + new_pos_capac, item_size);
@@ -135,7 +517,7 @@ CFUNC void _deque_realloc(Deque(void) * deque_addr, size_t old_neg_capac, size_t
    deque_addr->buf = buf;
 }
 
-CFUNC void _deque_grow_after(Deque(void) * deque_addr, size_t item_size)
+void _deque_grow_after(Deque(void) * deque_addr, size_t item_size)
 {
    size_t neg_capac = ((hm_byte *)deque_addr->data - (hm_byte *)deque_addr->buf) / item_size,
       pos_capac = deque_addr->capac - neg_capac;
@@ -144,7 +526,7 @@ CFUNC void _deque_grow_after(Deque(void) * deque_addr, size_t item_size)
       _deque_realloc(deque_addr, neg_capac, pos_capac, neg_capac, new_pos_capac, item_size);
    }
 }
-CFUNC void _deque_grow_before(Deque(void) * deque_addr, size_t item_size)
+void _deque_grow_before(Deque(void) * deque_addr, size_t item_size)
 {
    if ((hm_byte *)deque_addr->data == (hm_byte *)deque_addr->buf) {
       size_t neg_capac = ((hm_byte *)deque_addr->data - (hm_byte *)deque_addr->buf) / item_size,
@@ -154,7 +536,7 @@ CFUNC void _deque_grow_before(Deque(void) * deque_addr, size_t item_size)
    }
 }
 
-CFUNC void _deque_shrink(Deque(void) * deque_addr, size_t item_size)
+void _deque_shrink(Deque(void) * deque_addr, size_t item_size)
 {
    deque_addr->capac = deque_addr->len;
    deque_addr->data = memdup(deque_addr->data, sizeof(hm_byte[deque_addr->capac][item_size]));
@@ -162,9 +544,9 @@ CFUNC void _deque_shrink(Deque(void) * deque_addr, size_t item_size)
    deque_addr->buf = deque_addr->data;
 }
 
-CFUNC extern inline void _deque_push(Deque(void) * deque_addr, void const * values, size_t nb_vals, size_t item_size);
+extern inline void _deque_push(Deque(void) * deque_addr, void const * values, size_t nb_vals, size_t item_size);
 
-CFUNC void _deque_pop(Deque(void) * deque_addr, size_t item_size)
+void _deque_pop(Deque(void) * deque_addr, size_t item_size)
 {
    --deque_addr->len;
    size_t neg_capac = ((hm_byte *)deque_addr->data - (hm_byte *)deque_addr->buf) / item_size,
@@ -175,7 +557,7 @@ CFUNC void _deque_pop(Deque(void) * deque_addr, size_t item_size)
    }
 }
 
-CFUNC void _deque_shift(Deque(void) * deque_addr, size_t item_size)
+void _deque_shift(Deque(void) * deque_addr, size_t item_size)
 {
    --deque_addr->len;
    size_t neg_capac = ((hm_byte *)deque_addr->data - (hm_byte *)deque_addr->buf) / item_size,
@@ -187,10 +569,10 @@ CFUNC void _deque_shift(Deque(void) * deque_addr, size_t item_size)
    deque_addr->data = (hm_byte *)deque_addr->data + item_size;
 }
 
-CFUNC extern inline void _deque_unshift(Deque(void) * deque_addr, void const * value, size_t item_size);
+extern inline void _deque_unshift(Deque(void) * deque_addr, void const * value, size_t item_size);
 
 
-CFUNC void * _list_of_array(void const * array, size_t nb_elems, size_t item_size, size_t offset, size_t elem_size)
+void * _list_of_array(void const * array, size_t nb_elems, size_t item_size, size_t offset, size_t elem_size)
 {
    List(hm_byte) list, * cur = &list;
    for (size_t value_num = 0; value_num < nb_elems; ++value_num) {
@@ -202,13 +584,13 @@ CFUNC void * _list_of_array(void const * array, size_t nb_elems, size_t item_siz
    return list;
 }
 
-CFUNC extern inline void * _list_of_slice(Slice(void) slice, size_t item_size, size_t offset, size_t elem_size);
+extern inline void * _list_of_slice(Slice(void) slice, size_t item_size, size_t offset, size_t elem_size);
 
-CFUNC extern inline void * * _list_cons(void const * item, size_t item_size, void * list_addr, size_t offset, size_t elem_size);
+extern inline void * * _list_cons(void const * item, size_t item_size, void * list_addr, size_t offset, size_t elem_size);
 
-CFUNC extern inline void * * _list_decons(void * list_addr);
+extern inline void * * _list_decons(void * list_addr);
 
-CFUNC void * * _list_cat(void * list1_addr, void * list2)
+void * * _list_cat(void * list1_addr, void * list2)
 {
    List(hm_byte) * list1 = list1_addr;
    while (*list1 != nullptr) {
@@ -218,7 +600,7 @@ CFUNC void * * _list_cat(void * list1_addr, void * list2)
    return (void * *)list1_addr;
 }
 
-CFUNC void list_free(void * list)
+void list_free(void * list)
 {
    List(hm_byte) list_alias = list;
    while (list_alias != nullptr) {
@@ -228,7 +610,7 @@ CFUNC void list_free(void * list)
    }
 }
 
-CFUNC size_t list_len(void * list)
+size_t list_len(void * list)
 {
    size_t len = 0;
    for (List(hm_byte) list_alias = list; list_alias != nullptr; list_alias = list_alias->next) {
@@ -237,7 +619,7 @@ CFUNC size_t list_len(void * list)
    return len;
 }
 
-CFUNC size_t list_len_bounded(void * list, size_t limit)
+size_t list_len_bounded(void * list, size_t limit)
 {
    List(hm_byte) list_alias = list;
    size_t len = 0;
@@ -249,7 +631,7 @@ CFUNC size_t list_len_bounded(void * list, size_t limit)
 }
 
 
-CFUNC void * _dict_get(void * data, size_t nb_elems, char const * key, size_t item_size, size_t offset)
+void * _dict_get(void * data, size_t nb_elems, char const * key, size_t item_size, size_t offset)
 {
    hm_byte * elem = data;
    for (size_t pos = 0; pos < nb_elems; ++pos) {
@@ -261,7 +643,7 @@ CFUNC void * _dict_get(void * data, size_t nb_elems, char const * key, size_t it
    return nullptr;
 }
 
-CFUNC void _dict_set(DynArr(void) * dict, char const * key, void * value, size_t item_size, size_t offset, size_t value_size)
+void _dict_set(DynArr(void) * dict, char const * key, void * value, size_t item_size, size_t offset, size_t value_size)
 {
    hm_byte * elem = _dict_get(dict->data, dict->len, key, item_size, offset);
    if (elem != nullptr) {
