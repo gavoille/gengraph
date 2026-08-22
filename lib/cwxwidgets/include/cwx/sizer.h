@@ -6,6 +6,7 @@
 #include "check.h"
 #include "combo.h"
 #include "statbmp.h"
+#include "text.h"
 
 
 Struct(wxBoxSizer);
@@ -30,7 +31,9 @@ enum {
    cwxSC_BUTTON,
    cwxSC_CHECK_BOX,
    cwxSC_CHOICE,
+   cwxSC_COMBO_BOX,
    cwxSC_STATIC_BITMAP,
+   cwxSC_STATIC_TEXT,
 };
 
 Struct(cwxSizerChild, {
@@ -42,18 +45,24 @@ Struct(cwxSizerChild, {
       cwxButtonDesc button;
       cwxCheckBoxDesc checkBox;
       cwxChoiceDesc choice;
+      cwxComboBoxDesc comboBox;
       cwxStaticBitmapDesc staticBitmap;
+      cwxStaticTextDesc staticText;
    };
 });
 
 #define cwxBoxSizerChild(sizerInfo, orient, children, ...) \
    { va_args(sizerInfo), .type = cwxSC_BOX_SIZER, \
      .boxSizer = { orient, slice_on_values(cwxSizerChild, va_args(children)), __VA_ARGS__ } }
+#define cwxButtonChild(sizerInfo, label, ...) { va_args(sizerInfo), .type = cwxSC_BUTTON, .button = { label, __VA_ARGS__ } }
 #define cwxCheckBoxChild(sizerInfo, label, ...) { va_args(sizerInfo), .type = cwxSC_CHECK_BOX, .checkBox = { label, __VA_ARGS__ } }
 #define cwxChoiceChild(sizerInfo, choices, ...) { va_args(sizerInfo), .type = cwxSC_CHOICE, .choice = { choices, __VA_ARGS__ } }
-#define cwxButtonChild(sizerInfo, label, ...) { va_args(sizerInfo), .type = cwxSC_BUTTON, .button = { label, __VA_ARGS__ } }
+#define cwxComboBoxChild(sizerInfo, choices, ...) \
+   { va_args(sizerInfo), .type = cwxSC_COMBO_BOX, .choice = { choices, __VA_ARGS__ } }
 #define cwxStaticBitmapChild(sizerInfo, path, ...) \
    { va_args(sizerInfo), .type = cwxSC_STATIC_BITMAP, .staticBitmap = { path, __VA_ARGS__ } }
+#define cwxStaticTextChild(sizerInfo, label, ...) \
+   { va_args(sizerInfo), .type = cwxSC_STATIC_TEXT, .staticText = { label, __VA_ARGS__ } }
 
 
 #endif

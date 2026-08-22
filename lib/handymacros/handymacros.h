@@ -499,38 +499,38 @@ DeclareSlice(void);
    COMP_LIT(Slice(type), { lit_array_len(type, { __VA_ARGS__ }), LVAL_ARRAY(type, { __VA_ARGS__ }) })
 #define slice_on(type, slice) COMP_LIT(Slice(type), { (slice).len, (slice).data })
 
-CFUNC void * _array_of_list(void * list, size_t item_size, size_t offset);
-#define slice_of_list(type, list) (Slice(type)){ list_len(list), _array_of_list(list, sizeof(type), list_item_offset(type)) }
+CFUNC void * array_of_list_(void * list, size_t item_size, size_t offset);
+#define slice_of_list(type, list) (Slice(type)){ list_len(list), array_of_list_(list, sizeof(type), list_item_offset(type)) }
 
-CFUNC inline void _slice_realloc(Slice(void) * slice_addr, size_t nb_elems, size_t item_size)
+CFUNC inline void slice_realloc_(Slice(void) * slice_addr, size_t nb_elems, size_t item_size)
 {
    slice_addr->data = hm_realloc(slice_addr->data, sizeof_dims(hm_byte, [nb_elems]), item_size);
    slice_addr->len = nb_elems;
 }
-#define slice_realloc(slice_addr, nb_elems) _slice_realloc((Slice(void) *)(slice_addr), nb_elems, sizeof((slice_addr)->data))
-CFUNC inline void _slice_assign(Slice(void) * slice_addr, Slice(void) * other_slice, size_t item_size)
+#define slice_realloc(slice_addr, nb_elems) slice_realloc_((Slice(void) *)(slice_addr), nb_elems, sizeof((slice_addr)->data))
+CFUNC inline void slice_assign_(Slice(void) * slice_addr, Slice(void) * other_slice, size_t item_size)
 {
    free(slice_addr->data);
    slice_addr->len = other_slice->len;
    slice_addr->data = memdup(other_slice->data, sizeof_dims(hm_byte, [other_slice->len][item_size]));
 }
 #define slice_assign(slice_addr, other_slice) \
-   _slice_assign((Slice(void) *)(slice_addr), (Slice(void) *)&other_slice, sizeof((slice_addr)->data))
+   slice_assign_((Slice(void) *)(slice_addr), (Slice(void) *)&other_slice, sizeof((slice_addr)->data))
 
-CFUNC inline void _slice_memset(Slice(void) * slice, int val, size_t item_size)
+CFUNC inline void slice_memset_(Slice(void) * slice, int val, size_t item_size)
 { memset(slice->data, val, slice->len * item_size); }
-#define slice_all_bits_on(slice) _slice_memset((Slice(void) *)&slice, 0xFF, sizeof(*(slice).data))
-#define slice_all_bits_off(slice) _slice_memset((Slice(void) *)&slice, 0, sizeof(*(slice).data))
+#define slice_all_bits_on(slice) slice_memset_((Slice(void) *)&slice, 0xFF, sizeof(*(slice).data))
+#define slice_all_bits_off(slice) slice_memset_((Slice(void) *)&slice, 0, sizeof(*(slice).data))
 #define slice_all_zero(slice) slice_all_bits_off(slice)
 
-CFUNC inline void _slice_qsort(Slice(void) * slice, size_t item_size, int (* comparator)(void const *, void const *))
+CFUNC inline void slice_qsort_(Slice(void) * slice, size_t item_size, int (* comparator)(void const *, void const *))
 { qsort(slice->data, slice->len, item_size, comparator); }
-#define slice_qsort(slice) _slice_qsort((Slice(void) *)&slice, sizeof(*(slice).data), comparator_for(*(slice).data))
-CFUNC inline void * _slice_bsearch(void const * value, Slice(void) * slice, size_t item_size,
+#define slice_qsort(slice) slice_qsort_((Slice(void) *)&slice, sizeof(*(slice).data), comparator_for(*(slice).data))
+CFUNC inline void * slice_bsearch_(void const * value, Slice(void) * slice, size_t item_size,
       int (* comparator)(void const *, void const *))
 { return bsearch(value, slice->data, slice->len, item_size, comparator); }
 #define slice_bsearch(value, slice) \
-   (opt_cast(value) _slice_bsearch(value, (Slice(void) *)&slice, sizeof(*(slice).data), comparator_for(*(slice).data)))
+   (opt_cast(value) slice_bsearch_(value, (Slice(void) *)&slice, sizeof(*(slice).data), comparator_for(*(slice).data)))
 
 CFUNC inline void _slice_msort(Slice(void) * slice, size_t item_size, int (* comparator)(void const *, void const *))
 {
@@ -551,32 +551,32 @@ DeclareDynArr(void);
 #define dynarr_dup(dynarr) COMP_LIT(typeof(dynarr), { (dynarr).len, hm_memdup((dynarr).data, (dynarr).capac), (dynarr).capac })
 #define dynarr_dupT(type, dynarr) COMP_LIT(DynArr(type), { (dynarr).len, hm_memdup((dynarr).data, (dynarr).capac), (dynarr).capac })
 
-CFUNC void _dynarr_grow(DynArr(void) * dynarr_addr, size_t item_size);
-#define dynarr_grow(dynarr_addr) _dynarr_grow((DynArr(void) *)(dynarr_addr), sizeof(*(dynarr_addr)->data))
+CFUNC void dynarr_grow_(DynArr(void) * dynarr_addr, size_t item_size);
+#define dynarr_grow(dynarr_addr) dynarr_grow_((DynArr(void) *)(dynarr_addr), sizeof(*(dynarr_addr)->data))
 
-CFUNC inline void _dynarr_shrink(DynArr(void) * dynarr_addr, size_t item_size)
+CFUNC inline void dynarr_shrink_(DynArr(void) * dynarr_addr, size_t item_size)
 {
    dynarr_addr->capac = dynarr_addr->len;
    dynarr_addr->data = hm_realloc(dynarr_addr->data, sizeof_dims(hm_byte, [dynarr_addr->capac]), item_size);
 }
-#define dynarr_shrink(dynarr_addr) _dynarr_shrink((DynArr(void) *)(dynarr_addr), sizeof(*(dynarr_addr)->data))
+#define dynarr_shrink(dynarr_addr) dynarr_shrink_((DynArr(void) *)(dynarr_addr), sizeof(*(dynarr_addr)->data))
 
-CFUNC inline void _dynarr_push(DynArr(void) * dynarr_addr, void const * values, size_t nb_vals, size_t item_size)
+CFUNC inline void dynarr_push_(DynArr(void) * dynarr_addr, void const * values, size_t nb_vals, size_t item_size)
 {
    dynarr_addr->len += nb_vals;
-   _dynarr_grow(dynarr_addr, item_size);
+   dynarr_grow_(dynarr_addr, item_size);
    memcpy((hm_byte *)dynarr_addr->data + (dynarr_addr->len - nb_vals) * item_size, values, nb_vals * item_size);
 }
 #define dynarr_push(dynarr_addr, ...) \
-   _dynarr_push((DynArr(void) *)(dynarr_addr), ARRAY(typeof(*(dynarr_addr)->data), { __VA_ARGS__ }), \
+   dynarr_push_((DynArr(void) *)(dynarr_addr), ARRAY(typeof(*(dynarr_addr)->data), { __VA_ARGS__ }), \
       lit_array_len(typeof(*(dynarr_addr)->data), { __VA_ARGS__ }), sizeof(*(dynarr_addr)->data))
 #define dynarr_pushT(type, dynarr_addr, ...) \
-   _dynarr_push((DynArr(void) *)(dynarr_addr), ARRAY(type, { __VA_ARGS__ }), lit_array_len(type, { __VA_ARGS__ }), sizeof(type))
+   dynarr_push_((DynArr(void) *)(dynarr_addr), ARRAY(type, { __VA_ARGS__ }), lit_array_len(type, { __VA_ARGS__ }), sizeof(type))
 #define dynarr_cat(dynarr_addr, slice) \
-   _dynarr_push((DynArr(void) *)(dynarr_addr), (slice).data, (slice).len, sizeof(*(dynarr_addr)->data))
+   dynarr_push_((DynArr(void) *)(dynarr_addr), (slice).data, (slice).len, sizeof(*(dynarr_addr)->data))
 
-CFUNC void _dynarr_pop(DynArr(void) * dynarr_addr, size_t item_size);
-#define dynarr_pop(dynarr_addr) _dynarr_pop((DynArr(void) *)(dynarr_addr), sizeof(*(dynarr_addr)->data))
+CFUNC void dynarr_pop_(DynArr(void) * dynarr_addr, size_t item_size);
+#define dynarr_pop(dynarr_addr) dynarr_pop_((DynArr(void) *)(dynarr_addr), sizeof(*(dynarr_addr)->data))
 
 
 
@@ -586,46 +586,46 @@ CFUNC void _dynarr_pop(DynArr(void) * dynarr_addr, size_t item_size);
 
 DeclareDeque(void);
 
-CFUNC void _deque_grow_after(Deque(void) * deque_addr, size_t item_size);
-#define deque_grow_after(deque_addr) _deque_grow_after((Deque(void) *)(deque_addr), sizeof(*(deque_addr)->data))
-CFUNC void _deque_grow_before(Deque(void) * deque_addr, size_t item_size);
-#define deque_grow_before(deque_addr) _deque_grow_before((Deque(void) *)(deque_addr), sizeof(*(deque_addr)->data))
+CFUNC void deque_grow_after_(Deque(void) * deque_addr, size_t item_size);
+#define deque_grow_after(deque_addr) deque_grow_after_((Deque(void) *)(deque_addr), sizeof(*(deque_addr)->data))
+CFUNC void deque_grow_before_(Deque(void) * deque_addr, size_t item_size);
+#define deque_grow_before(deque_addr) deque_grow_before_((Deque(void) *)(deque_addr), sizeof(*(deque_addr)->data))
 
-CFUNC void _deque_shrink(Deque(void) * deque_addr, size_t item_size);
-#define deque_shrink(deque_addr) _deque_shrink((Deque(void) *)(deque_addr), sizeof(*(deque_addr)->data))
+CFUNC void deque_shrink_(Deque(void) * deque_addr, size_t item_size);
+#define deque_shrink(deque_addr) deque_shrink_((Deque(void) *)(deque_addr), sizeof(*(deque_addr)->data))
 
-CFUNC inline void _deque_push(Deque(void) * deque_addr, void const * values, size_t nb_vals, size_t item_size)
+CFUNC inline void deque_push_(Deque(void) * deque_addr, void const * values, size_t nb_vals, size_t item_size)
 {
    deque_addr->len += nb_vals;
-   _deque_grow_after(deque_addr, item_size);
+   deque_grow_after_(deque_addr, item_size);
    memcpy((hm_byte *)deque_addr->data + (deque_addr->len - nb_vals) * item_size, values, nb_vals * item_size);
 }
 #define deque_push(deque_addr, ...) \
-   _deque_push((Deque(void) *)(deque_addr), ARRAY(typeof(*(deque_addr)->data), { __VA_ARGS__ }), \
+   deque_push_((Deque(void) *)(deque_addr), ARRAY(typeof(*(deque_addr)->data), { __VA_ARGS__ }), \
       lit_array_len(typeof(*(deque_addr)->data), { __VA_ARGS__ }), sizeof(*(deque_addr)->data))
 #define deque_pushT(type, deque_addr, ...) \
-   _deque_push((Deque(void) *)(deque_addr), ARRAY(type, { __VA_ARGS__ }), \
+   deque_push_((Deque(void) *)(deque_addr), ARRAY(type, { __VA_ARGS__ }), \
       lit_array_len(type, { __VA_ARGS__ }), sizeof(*(deque_addr)->data))
 #define deque_cat(deque_addr, slice) \
-   _deque_push((Deque(void) *)(deque_addr), (slice).data, (slice).len, sizeof(*(deque_addr)->data))
+   deque_push_((Deque(void) *)(deque_addr), (slice).data, (slice).len, sizeof(*(deque_addr)->data))
 
-CFUNC void _deque_pop(Deque(void) * deque_addr, size_t item_size);
-#define deque_pop(deque_addr) _deque_pop((Deque(void) *)(deque_addr), sizeof(*(deque_addr)->data))
+CFUNC void deque_pop_(Deque(void) * deque_addr, size_t item_size);
+#define deque_pop(deque_addr) deque_pop_((Deque(void) *)(deque_addr), sizeof(*(deque_addr)->data))
 
-CFUNC void _deque_shift(Deque(void) * deque_addr, size_t item_size);
-#define deque_shift(deque_addr) _deque_shift((Deque(void) *)(deque_addr), sizeof(*(deque_addr)->data))
+CFUNC void deque_shift_(Deque(void) * deque_addr, size_t item_size);
+#define deque_shift(deque_addr) deque_shift_((Deque(void) *)(deque_addr), sizeof(*(deque_addr)->data))
 
-CFUNC inline void _deque_unshift(Deque(void) * deque_addr, void const * value, size_t item_size)
+CFUNC inline void deque_unshift_(Deque(void) * deque_addr, void const * value, size_t item_size)
 {
    ++deque_addr->len;
-   _deque_grow_before(deque_addr, item_size);
+   deque_grow_before_(deque_addr, item_size);
    deque_addr->data = (hm_byte *)deque_addr->data - item_size;
    memcpy((hm_byte *)deque_addr->data, value, item_size);
 }
 #define deque_unshift(deque_addr, value) \
-   _deque_unshift((Deque(void) *)(deque_addr), ARRAY(typeof(*(deque_addr)->data), { value }), sizeof(*(deque_addr)->data))
+   deque_unshift_((Deque(void) *)(deque_addr), ARRAY(typeof(*(deque_addr)->data), { value }), sizeof(*(deque_addr)->data))
 #define deque_unshiftT(type, deque_addr, value) \
-   _deque_unshift((Deque(void) *)(deque_addr), ARRAY(type, { value }), sizeof(*(deque_addr)->data))
+   deque_unshift_((Deque(void) *)(deque_addr), ARRAY(type, { value }), sizeof(*(deque_addr)->data))
 
 
 #define DeclareList(type) \
@@ -638,18 +638,18 @@ CFUNC inline void _deque_unshift(Deque(void) * deque_addr, void const * value, s
 
 DeclareList(hm_byte);
 
-CFUNC void * _list_of_array(void const * array, size_t nb_elems, size_t item_size, size_t offset, size_t elem_size);
+CFUNC void * list_of_array_(void const * array, size_t nb_elems, size_t item_size, size_t offset, size_t elem_size);
 #define list_of_values(type, ...) \
-   ((List(type))_list_of_array(ARRAY(type, { __VA_ARGS__ }), lit_array_len(type, { __VA_ARGS__ }), sizeof(type), \
+   ((List(type))list_of_array_(ARRAY(type, { __VA_ARGS__ }), lit_array_len(type, { __VA_ARGS__ }), sizeof(type), \
       list_item_offset(type), sizeof(struct List(type ## _))))
 #define list_of_array(type, array) \
-   ((List(type))_list_of_array(array, array_len(array), sizeof(type), list_item_offset(type), sizeof(struct List(type ## _))))
-CFUNC inline void * _list_of_slice(Slice(void) slice, size_t item_size, size_t offset, size_t elem_size)
-{ return _list_of_array(slice.data, slice.len, item_size, offset, elem_size); }
+   ((List(type))list_of_array_(array, array_len(array), sizeof(type), list_item_offset(type), sizeof(struct List(type ## _))))
+CFUNC inline void * list_of_slice_(Slice(void) slice, size_t item_size, size_t offset, size_t elem_size)
+{ return list_of_array_(slice.data, slice.len, item_size, offset, elem_size); }
 #define list_of_slice(type, slice) \
-   ((List(type))_list_of_array(*(Slice(void))&slice, sizeof(type), list_item_offset(type), sizeof(struct List(type ## _))))
+   ((List(type))list_of_array_(*(Slice(void))&slice, sizeof(type), list_item_offset(type), sizeof(struct List(type ## _))))
 
-CFUNC inline void * * _list_cons(void const * item, size_t item_size, void * list_addr, size_t offset, size_t elem_size)
+CFUNC inline void * * list_cons_(void const * item, size_t item_size, void * list_addr, size_t offset, size_t elem_size)
 {
    List(hm_byte) prev = (List(hm_byte))hm_malloc(1, elem_size);
    hm_memcpy(&prev->next, list_addr, 1);
@@ -659,33 +659,33 @@ CFUNC inline void * * _list_cons(void const * item, size_t item_size, void * lis
    return (void * *)list_addr;
 }
 #define list_cons(value, list_addr) \
-   ((typeof(list_addr))_list_cons(ARRAY(typeof((*(list_addr))->item), { value }), sizeof((*(list_addr))->item), list_addr, \
+   ((typeof(list_addr))list_cons_(ARRAY(typeof((*(list_addr))->item), { value }), sizeof((*(list_addr))->item), list_addr, \
       offsetof(typeof(**(list_addr)), item), sizeof(**(list_addr))))
 #define list_consT(type, value, list_addr) \
-   ((List(type) *)_list_cons(ARRAY(type, { value }), sizeof(type), list_addr, list_item_offset(type), sizeof(**(list_addr))))
+   ((List(type) *)list_cons_(ARRAY(type, { value }), sizeof(type), list_addr, list_item_offset(type), sizeof(**(list_addr))))
 
-CFUNC inline void * * _list_decons(void * list_addr)
+CFUNC inline void * * list_decons_(void * list_addr)
 {
    void * prev = *(void * *)list_addr;
    *(void * *)list_addr = ((List(hm_byte))prev)->next;
    free(prev);
    return (void * *)list_addr;
 }
-#define list_decons(list_addr) (opt_cast(list_addr) _list_decons(list_addr))
-#define list_deconsT(type, list_addr) ((List(type) *)_list_decons(list_addr))
+#define list_decons(list_addr) (opt_cast(list_addr) list_decons_(list_addr))
+#define list_deconsT(type, list_addr) ((List(type) *)list_decons_(list_addr))
 
-CFUNC void * * _list_cat(void * list1_addr, void * list2);
-#define list_cat(list1_addr, list2) (opt_cast(list1_addr) _list_cat(list1_addr, list2))
-#define list_catT(type, list1_addr, list2) ((List(type) *)_list_cat(list1_addr, list2))
+CFUNC void * * list_cat_(void * list1_addr, void * list2);
+#define list_cat(list1_addr, list2) (opt_cast(list1_addr) list_cat_(list1_addr, list2))
+#define list_catT(type, list1_addr, list2) ((List(type) *)list_cat_(list1_addr, list2))
 #define list_prepend(values, list_addr) \
-   ((void)(*(list_addr) = *(typeof(list_addr))_list_cat( \
-      LVAL_ARRAY(void *, { _list_of_array( \
+   ((void)(*(list_addr) = *(typeof(list_addr))list_cat_( \
+      LVAL_ARRAY(void *, { list_of_array_( \
          ARRAY(typeof((*(list_addr))->item), { va_args(values) }), \
          sizeof((*(list_addr))->item), lit_array_len(typeof((*(list_addr))->item), { va_args(values) }), \
          offsetof(typeof(**(list_addr)), item), sizeof(**(list_addr))) }), \
       *(list_addr))))
 #define list_prependT(type, values, list_addr) \
-   ((void)(*(list_addr) = *(List(type) *)_list_cat(LVAL_ARRAY(void *, { list_of_values(type, va_args(values)) }), *(list_addr))))
+   ((void)(*(list_addr) = *(List(type) *)list_cat_(LVAL_ARRAY(void *, { list_of_values(type, va_args(values)) }), *(list_addr))))
 
 CFUNC void list_free(void * list);
 
@@ -701,16 +701,16 @@ CFUNC size_t list_len_bounded(void * list, size_t limit);
 #define dict_new(type, nb_elems) slice_new(DictEntry(type), nb_elems)
 #define dict_build(type, ...) slice_build(DictEntry(type), __VA_ARGS__)
 
-CFUNC void * _dict_get(void * data, size_t nb_elems, char const * key, size_t item_size, size_t offset);
+CFUNC void * dict_get_(void * data, size_t nb_elems, char const * key, size_t item_size, size_t offset);
 #define dict_get(dict, key) \
-   (opt_cast(&(dict).data->val) _dict_get((dict).data, (dict).len, key, sizeof(*(dict).data), offsetof_inobj(*(dict).data, val)))
+   (opt_cast(&(dict).data->val) dict_get_((dict).data, (dict).len, key, sizeof(*(dict).data), offsetof_inobj(*(dict).data, val)))
 
-CFUNC void _dict_set(DynArr(void) * dict, char const * key, void * value, size_t item_size, size_t offset, size_t value_size);
+CFUNC void dict_set_(DynArr(void) * dict, char const * key, void * value, size_t item_size, size_t offset, size_t value_size);
 #define dict_set(dict, key, value) \
-   _dict_set((DynArr(void) *)dict, key, LVAL_ARRAY(typeof((dict)->data->val), { value }), \
+   dict_set_((DynArr(void) *)dict, key, LVAL_ARRAY(typeof((dict)->data->val), { value }), \
       sizeof(*(dict)->data), offsetof_inobj(*(dict)->data, val), sizeof((dict)->data->val))
 #define dict_setT(type, dict, key, value) \
-   _dict_set((DynArr(void) *)dict, key, LVAL_ARRAY(type, { value }), \
+   dict_set_((DynArr(void) *)dict, key, LVAL_ARRAY(type, { value }), \
       sizeof(*(dict)->data), offsetof_inobj(*(dict)->data, val), sizeof(type))
 
 

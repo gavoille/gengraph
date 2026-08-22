@@ -5,8 +5,10 @@
 #include <wx/button.h>
 #include <wx/checkbox.h>
 #include <wx/choice.h>
+#include <wx/combobox.h>
 #include <wx/frame.h>
 #include <wx/sizer.h>
+#include <wx/stattext.h>
 
 
 static void appendSizerChild(cwxFrame * frame, wxSizer * sizer, cwxSizerChild desc);
@@ -25,7 +27,7 @@ static void appendChildBoxSizer(cwxFrame * frame, wxSizer * parent, cwxSizerChil
 
 static void appendChildButton(cwxFrame * frame, wxSizer * parent, cwxSizerChild desc)
 {
-   wxButton * button = new wxButton(frame->obj, wxID_ANY, Str(desc.button.label));
+   wxButton * button = new wxButton(frame->obj, wxID_ANY, NullableStr(desc.button.label));
    if (desc.button.widHolder != nullptr) {
       *desc.button.widHolder = { button };
    }
@@ -37,7 +39,7 @@ static void appendChildButton(cwxFrame * frame, wxSizer * parent, cwxSizerChild 
 
 static void appendChildCheckBox(cwxFrame * frame, wxSizer * parent, cwxSizerChild desc)
 {
-   wxCheckBox * check = new wxCheckBox(frame->obj, wxID_ANY, Str(desc.checkBox.label));
+   wxCheckBox * check = new wxCheckBox(frame->obj, wxID_ANY, NullableStr(desc.checkBox.label));
    std::vector<cwxHandler *> handlers;
    if (desc.checkBox.holder != nullptr) {
       check->SetValue(*desc.checkBox.holder);
@@ -81,6 +83,33 @@ static void appendChildChoice(cwxFrame * frame, wxSizer * parent, cwxSizerChild 
    parent->Add(choice, desc.proportion, desc.flags, desc.border);
 }
 
+static void appendChildComboBox(cwxFrame * frame, wxSizer * parent, cwxSizerChild desc)
+{
+   wxString * choices = new wxString[desc.comboBox.choices.len];
+   for_range (size_t, index, 0, < desc.comboBox.choices.len, += 1) {
+      choices[index] = Str(desc.comboBox.choices.data[index]);
+   }
+   wxComboBox * comboBox = new wxComboBox(frame->obj, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
+         desc.comboBox.choices.len, choices);
+   delete[] choices;
+   std::vector<cwxHandler *> handlers;
+   if (desc.comboBox.holder != nullptr) {
+      comboBox->SetSelection(*desc.comboBox.holder);
+      SelectInt selIntData = { desc.comboBox.holder, [comboBox]() { return comboBox->GetSelection(); } };
+      handlers.push_back(new cwxHandler(&selectInt, alloc(selIntData), true));
+   }
+   if (desc.comboBox.widHolder != nullptr) {
+      *desc.comboBox.widHolder = { comboBox };
+   }
+   if (desc.comboBox.action != nullptr) {
+      handlers.push_back(new cwxHandler(desc.comboBox.action, desc.comboBox.arg));
+   }
+   if (!handlers.empty()) {
+      comboBox->Bind(wxEVT_COMBOBOX, &cwxMultiHandlerCaller, comboBox->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
+   }
+   parent->Add(comboBox, desc.proportion, desc.flags, desc.border);
+}
+
 static void appendChildStaticBitmap(cwxFrame * frame, wxSizer * parent, cwxSizerChild desc)
 {
    wxStaticBitmapPanel * bmpPanel = new wxStaticBitmapPanel(frame->obj, desc.staticBitmap.path);
@@ -88,6 +117,17 @@ static void appendChildStaticBitmap(cwxFrame * frame, wxSizer * parent, cwxSizer
       *desc.staticBitmap.widHolder = { bmpPanel };
    }
    parent->Add(bmpPanel, desc.proportion, desc.flags, desc.border);
+}
+
+static void appendChildStaticText(cwxFrame * frame, wxSizer * parent, cwxSizerChild desc)
+{
+   long style = desc.staticText.style | (desc.proportion != 0 ? wxST_NO_AUTORESIZE : 0) | wxST_ELLIPSIZE_END;
+   wxStaticText * text = new wxStaticText(frame->obj, wxID_ANY, NullableStr(desc.staticText.label), wxDefaultPosition, wxDefaultSize,
+         style);
+   if (desc.staticText.widHolder != nullptr) {
+      *desc.staticText.widHolder = { text };
+   }
+   parent->Add(text, desc.proportion, desc.flags, desc.border);
 }
 
 static void appendSizerChild(cwxFrame * frame, wxSizer * sizer, cwxSizerChild desc)
@@ -98,7 +138,9 @@ static void appendSizerChild(cwxFrame * frame, wxSizer * sizer, cwxSizerChild de
       &appendChildButton,
       &appendChildCheckBox,
       &appendChildChoice,
+      &appendChildComboBox,
       &appendChildStaticBitmap,
+      &appendChildStaticText,
    };
    appendChild[desc.type](frame, sizer, desc);
 }
@@ -106,11 +148,11 @@ static void appendSizerChild(cwxFrame * frame, wxSizer * sizer, cwxSizerChild de
 DefFunc(cwxFrame_setContent)
 {
    wxBoxSizer * sizer = new wxBoxSizer(arg.sizerDesc.orient);
+   arg.frame->obj->SetSizerAndFit(sizer);
    if (arg.sizerDesc.widHolder != nullptr) {
       *arg.sizerDesc.widHolder = { sizer };
    }
    for_slice (cwxSizerChild, childDesc, arg.sizerDesc.children) {
       appendSizerChild(arg.frame, sizer, childDesc);
    }
-   arg.frame->obj->SetSizerAndFit(sizer);
 }

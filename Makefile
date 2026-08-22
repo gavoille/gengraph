@@ -110,7 +110,7 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
 	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
 
-$(BUILD)/lib/libclih.a: $(wildcard lib/clih/*/*.[ch]) lib/clih/Makefile | $(BUILD)/lib/
+$(BUILD)/lib/libclih.a: $(wildcard lib/clih/*/*.[ch]) lib/clih/Makefile $(wildcard lib/handymacros/handymacros.[ch]) | $(BUILD)/lib/
 	echo "Compiling Clih..."
 	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_CFLAGS="-I../handymacros"; cd ../..
 	cp lib/clih/_bin/libclih.a $(BUILD)/lib/
@@ -118,11 +118,11 @@ $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."
 	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) AR=$(AR); cd ../../..
 	cp lib/pcg-random/src/libpcg_random.a $(BUILD)/lib/
-$(BUILD)/lib/handymacros.o: lib/handymacros/handymacros.c lib/handymacros/handymacros.h | $(BUILD)/lib/
+$(BUILD)/lib/handymacros.o: $(wildcard lib/handymacros/handymacros.[ch]) | $(BUILD)/lib/
 	echo "Compiling HandyMacros..."
 	$(CC) -c $< -o $@
-$(BUILD)/lib/libcwx.a: $(wildcard lib/cwxwidgets/src/*.cpp) $(wildcard lib/cwxwidgets/src/*.hpp) \
-		$(wildcard lib/cwxwidgets/include/cwx/*.h) lib/cwxwidgets/Makefile | $(BUILD)/lib/
+$(BUILD)/lib/libcwx.a: $(wildcard lib/cwxwidgets/src/*.[ch]pp) $(wildcard lib/cwxwidgets/include/cwx/*.h) lib/cwxwidgets/Makefile \
+		$(wildcard lib/handymacros/handymacros.[ch]) | $(BUILD)/lib/
 	echo "Compiling cwxWidgets..."
 	cd lib/cwxwidgets; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_C_CXX_FLAGS="-I../handymacros"; cd ../..
 	cp lib/cwxwidgets/_bin/libcwx.a $(BUILD)/lib/

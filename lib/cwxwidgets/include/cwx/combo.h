@@ -20,4 +20,19 @@ Struct(cwxChoiceDesc, {
 });
 
 
+Struct(wxComboBox);
+
+Struct(cwxComboBox, {
+   wxComboBox * obj;
+});
+
+Struct(cwxComboBoxDesc, {
+   Slice(const_string) choices;
+   int * holder;
+   void (* action)(void * arg);
+   void * arg;
+   cwxComboBox * widHolder;
+});
+
+
 #endif
