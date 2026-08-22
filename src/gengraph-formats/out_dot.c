@@ -53,7 +53,7 @@ typedef struct { // deux flux pour écrire dans out ce qui est lu de in
   HM_OutputStream * out;
 } transfer_streams_t;
 
-static int TransferOutToIn(void * arg)
+static int TransferInToOut(void * arg)
 /*
   Écrit dans le second champ (out) tout ce que contient le premier (in).
   Cela permet d'écrire la sortie du programme dot dans le fichier de
@@ -112,7 +112,7 @@ static HM_OutputStream * PipeDot(HM_OutputStream * stream)
 
     FILE * graphvizInput = fdopen(pipeFd2[0], "rb");
     NALLOCO(transfer_streams_t, streams, { .in = hm_use_i_file(graphvizInput), .out = stream });
-    thrd_create(&transferThread, &TransferOutToIn, streams);
+    thrd_create(&transferThread, &TransferInToOut, streams);
 
     FILE * intermediaryFile = fdopen(pipeFd1[1], "wb");
     return hm_use_o_file(intermediaryFile);

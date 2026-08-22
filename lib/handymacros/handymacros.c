@@ -211,40 +211,22 @@ static HM_InputStreamInterface hm_i_string_interface = {
 
 
 static void hm_file_close(void * stream)
-{
-   FILE * file = stream;
-   fclose(file);
-}
+{ fclose(stream); }
 
 static int hm_file_vscanf(void * stream, char const * format, va_list va)
-{
-   FILE * file = stream;
-   return vfscanf(file, format, va);
-}
+{ return vfscanf(stream, format, va); }
 
 static size_t hm_file_read(void * stream, void * buf, size_t size)
-{
-   FILE * file = stream;
-   return fread(buf, 1, size, file);
-}
+{ return fread(buf, 1, size, stream); }
 
 static long hm_file_tell(void * stream)
-{
-   FILE * file = stream;
-   return ftell(file);
-}
+{ return ftell(stream); }
 
 static bool hm_file_seek(void * stream, long offset, int whence)
-{
-   FILE * file = stream;
-   return fseek(file, offset, whence) == 0;
-}
+{ return fseek(stream, offset, whence) == 0; }
 
 static bool hm_file_feof(void * stream)
-{
-   FILE * file = stream;
-   return feof(file) != 0;
-}
+{ return feof(stream) != 0; }
 
 static HM_InputStreamInterface hm_i_file_interface = {
    hm_file_close,
@@ -291,6 +273,7 @@ void hm_i_close(HM_InputStream * is)
    if (is->stream != stdin) {
       is->interface->close(is->stream);
    }
+   free(is);
 }
 
 FILE * hm_get_i_file(HM_InputStream * is)
@@ -399,22 +382,13 @@ static HM_OutputStreamInterface hm_o_string_interface = {
 
 
 static int hm_file_vprintf(void * stream, char const * format, va_list va)
-{
-   FILE * file = stream;
-   return vfprintf(file, format, va);
-}
+{ return vfprintf(stream, format, va); }
 
 static size_t hm_file_write(void * stream, void const * data, size_t size)
-{
-   FILE * file = stream;
-   return fwrite(data, 1, size, file);
-}
+{ return fwrite(data, 1, size, stream); }
 
 static bool hm_file_flush(void * stream)
-{
-   FILE * file = stream;
-   return fflush(file) == 0;
-}
+{ return fflush(stream) == 0; }
 
 static HM_OutputStreamInterface hm_o_file_interface = {
    hm_file_close,
@@ -454,6 +428,7 @@ void hm_o_close(HM_OutputStream * os)
    if (os->stream != stdout && os->stream != stderr) {
       os->interface->close(os->stream);
    }
+   free(os);
 }
 
 char * hm_get_o_string(HM_OutputStream * os)
