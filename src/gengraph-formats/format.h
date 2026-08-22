@@ -48,7 +48,7 @@ typedef struct {
   int width;   // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne
   int vSize;   // code pour la taille des sommets (actuellement, soit 0 soit 1) : -vsize
   uint64_t mainSeed; // graine principale (-main-seed) à afficher dans l'en-tête
-  void (* printCmd)(FILE * file); // fonction pour écrire la commande d'invocation du programme
+  void (* printCmd)(HM_OutputStream * stream); // fonction pour écrire la commande d'invocation du programme
 } format_settings;
 
 extern format_settings FORMAT;
@@ -56,10 +56,10 @@ extern format_settings FORMAT;
 
 // Options de rendu graphique
 typedef struct {
-  cstring caption; // légende du graphe
-  double vSize;    // facteur d'échelle pour la taille des sommets (-view vsize)
-  bool noPos;      // ne pas prendre en compte les positions des sommets (-pos 0)
-  cstring scale;   // facteur d'échelle des points et arêtes du graphe
+  char const * caption; // légende du graphe
+  double vSize;         // facteur d'échelle pour la taille des sommets (-view vsize)
+  bool noPos;           // ne pas prendre en compte les positions des sommets (-pos 0)
+  char const * scale;   // facteur d'échelle des points et arêtes du graphe
 
   // ces options ne sont prises en compte qu'avec DOT pour l'instant, mais cela pourrait changer
   bool zero;   // vrai ssi il faut ajouter le point (0,0) en rouge
@@ -68,11 +68,11 @@ typedef struct {
 
   // options pour paramétrer le format DOT
   struct {
-    double eLen;    // longueur des arêtes avec dot neato
-    cstring filter, // nom du filtre "dot" par défaut
-      dirtype,      // type d'orientation : forward, back, both, none (dot)
-      attr,         // attribut via -dot attr "..."
-      format;       // type dans -format dot-<type>
+    double eLen;         // longueur des arêtes avec dot neato
+    char const * filter, // nom du filtre "dot" par défaut
+      * dirtype,         // type d'orientation : forward, back, both, none (dot)
+      * attr,            // attribut via -dot attr "..."
+      * format;          // type dans -format dot-<type>
   } dot;
 } view_settings;
 
@@ -86,14 +86,16 @@ enum {
 };
 
 
-void PrintGraphName(FILE * file, query * Q, bool seed);
-cstring CurDateTimeStr(void);
-void Header(FILE * file, query * Q, cstring prefix, int d[Q->n]);
+void PrintGraphName(HM_OutputStream * stream, query * Q, bool seed);
+char const * CurDateTimeStr(void);
+void Header(HM_OutputStream * stream, query * Q, char const * prefix, int d[Q->n]);
 
-void Output(cstring filename, query * Q, bool freeQ);
-void OutputGroup(cstring filename, query_group_t QG, bool freeQ);
+void Output(char const * filename, query * Q, bool freeQ);
+void OutputGroup(char const * filename, query_group_t QG, bool freeQ);
 
-void PrintGraph(graph* G);
+void PrintGraph(graph * G);
+void PrintGraphList(graph * G);
+void PrintGraphMatrix(graph * G, bool supTriangle);
 
 
 query_methods load, group_load;

@@ -25,9 +25,9 @@ struct vsize_deg_info {
 
 // Variables utilisées par Out() pour réaliser les différentes étapes d'écriture
 typedef struct {
-  cstring termS, // terminateur de terme : "" (pour standard) ou ";" (dot)
-    edgeS, // caractères pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
-    indentS; // indentation en début de ligne de description d'arêtes
+  char const * termS, // terminateur de terme : "" (pour standard) ou ";" (dot)
+    * edgeS, // caractères pour une arête : "-" (pour standard) ou "--" (dot) ou "->" (orienté)
+    * indentS; // indentation en début de ligne de description d'arêtes
   double vSize; // taille des sommets pour les formats graphiques
 } out_info;
 
@@ -36,31 +36,31 @@ extern out_info OUT;
 
 struct deg_info ComputeDegInfo(int n, int * d);
 struct vsize_deg_info GetInfoForDegVSize(int n, int * d);
-fixed_str FormatCaption(query * Q, cstring caption);
+fixed_str FormatCaption(query * Q, char const * caption);
 void ComputePixelsScales(query * Q, double * xScale, double * yScale);
 
-void OutEdgesFast(FILE * file, query * Q);
-void OutEdges(FILE * file, query * Q);
-void OutVertex(FILE * file, query * Q, int i);
-void OutList(FILE * file, query * Q);
-void OutMatrix(FILE * file, query * Q, bool smatrix);
-void OutXY(FILE * file, query * Q);
-void OutTgfInit(FILE * file, query * Q);
+void OutEdgesFast(HM_OutputStream * stream, query * Q);
+void OutEdges(HM_OutputStream * stream, query * Q);
+void OutVertex(HM_OutputStream * stream, query * Q, int i);
+void OutList(HM_OutputStream * stream, query * Q);
+void OutMatrix(HM_OutputStream * stream, query * Q, bool smatrix);
+void OutXY(HM_OutputStream * stream, query * Q);
+void OutTgfInit(HM_OutputStream * stream, query * Q);
 
-FILE * OutDotInit(FILE * file, query * Q, int d[Q->n]);
-void OutDotEnd(FILE * file, query * Q, int d[Q->n]);
+HM_OutputStream * OutDotInit(HM_OutputStream * stream, query * Q, int d[Q->n]);
+void OutDotEnd(HM_OutputStream * stream, query * Q, int d[Q->n]);
 
-void OutHtmlInit(FILE * file, query * Q, int d[Q->n]);
-void OutHtmlEnd(FILE * file, query * Q, int d[Q->n]);
+void OutHtmlInit(HM_OutputStream * stream, query * Q, int d[Q->n]);
+void OutHtmlEnd(HM_OutputStream * stream, query * Q, int d[Q->n]);
 
-void OutTikzInit(FILE * file, query * Q, int d[Q->n]);
-void OutTikzEnd(FILE * file, query * Q, int d[Q->n]);
+void OutTikzInit(HM_OutputStream * stream, query * Q, int d[Q->n]);
+void OutTikzEnd(HM_OutputStream * stream, query * Q, int d[Q->n]);
 
-void OutGmlInit(FILE * file, query * Q, int d[Q->n]);
-void OutGmlEnd(FILE * file, query * Q, int d[Q->n]);
+void OutGmlInit(HM_OutputStream * stream, query * Q, int d[Q->n]);
+void OutGmlEnd(HM_OutputStream * stream, query * Q, int d[Q->n]);
 
-void OutGraphmlInit(FILE * file, query * Q, int d[Q->n]);
-void OutGraphmlEnd(FILE * file, query * Q, int d[Q->n]);
+void OutGraphmlInit(HM_OutputStream * stream, query * Q, int d[Q->n]);
+void OutGraphmlEnd(HM_OutputStream * stream, query * Q, int d[Q->n]);
 
 
 #endif

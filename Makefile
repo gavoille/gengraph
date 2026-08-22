@@ -19,10 +19,13 @@ DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
 LDLIBS := -L$(BUILD)/lib -lclih -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
 MAKEFLAGS += --no-print-directory
 
+ifeq (1,$(USE_WX))
+	CFLAGS += `wx-config --cflags` -DUSE_WX
+	LDLIBS := -lcwx $(LDLIBS) -lwxsvg `wx-config --libs` -lstdc++
+endif
 ifeq (,$(filter debug test build-test html-coverage,$(MAKECMDGOALS)))
 	OBJDIR := $(BUILD)/obj/release
-	CPPFLAGS += -D NDEBUG
-	CFLAGS += -O2
+	CFLAGS += -DNDEBUG -O2
 else
 	BINDIR := $(BUILD)/debug
 	OBJDIR := $(BUILD)/obj/debug
@@ -154,9 +157,8 @@ $(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 tools/gui/compile_flags.txt: Makefile
 	echo $(subst -I,-I../../,$(CFLAGS)) `wx-config --cflags` | tr " " "\n" > $@
 $(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) $(BUILD)/lib/libcwx.a | $(BUILD)/tools
-	echo 'Compiling $@... Command is: $(LINK.c) $< $(OBJDIR)/**.o -lcwx -lwxsvg $(LDLIBS) \
-		`wx-config --cflags --libs` -lstdc++ -o $@'
-	$(LINK.c) $< $(OBJ_NO_MAIN) -lcwx -lwxsvg $(LDLIBS) `wx-config --cflags --libs` -lstdc++ -o $@
+	echo 'Compiling $@... Command is: $(LINK.c) $< $(OBJDIR)/**.o $(LDLIBS) -o $@'
+	$(LINK.c) $< $(OBJ_NO_MAIN) $(LDLIBS) -o $@
 
 $(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/test/test-start
 	echo 'Compiling $<...'

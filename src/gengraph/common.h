@@ -7,7 +7,6 @@
 
 #include <handymacros.h>
 
-#include <stdio.h>
 #include <math.h>
 #include <float.h>
 #include <inttypes.h>

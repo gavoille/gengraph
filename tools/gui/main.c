@@ -1,3 +1,8 @@
+#ifndef USE_WX
+  #error "You must compile with USE_WX=1."
+#endif
+
+
 #include <gengraph-formats/format.h>
 #include <gengraph-cli/command/configs.h>
 

@@ -53,9 +53,7 @@ provide adjacency list browsing, and `QueryEdge` may be emulated with
 good simple solution.
 
 If your need is just to print a graph to standard output, use
-`Output("-", Q, false)` from GenGraph Formats, or `PrintGraph(G)`. The
-`PrintGraph` functions are for debugging and have no header declaring
-them, so just copy the prototypes in the files where you use them.
+`Output("-", Q, false)` or `PrintGraph(G)` from GenGraph Formats.
 
 ## How to add a new graph class?
 

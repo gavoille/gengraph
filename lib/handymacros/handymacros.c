@@ -1,6 +1,5 @@
 #include "handymacros.h"
 
-#include <stdio.h>
 #include <threads.h>
 
 
@@ -271,36 +270,52 @@ HM_InputStream * hm_open_i_string(char const * data, bool copy)
    return result;
 }
 
-HM_InputStream * hm_open_i_file(char const * path, bool text_mode, bool append)
+HM_InputStream * hm_open_i_file(char const * path, bool text_mode)
 {
-   FILE * file = fopen(path, append ? (text_mode ? "a" : "ab") : (text_mode ? "w" : "wb"));
+   FILE * file = fopen(path, text_mode ? "r" : "rb");
+   if (file == nullptr) {
+      return nullptr;
+   }
    HM_InputStream * result = allocT(HM_InputStream, (HM_InputStream){ &hm_i_file_interface, file });
    return result;
 }
 
-void hm_i_close(HM_InputStream * os)
-{ os->interface->close(os->stream); }
+HM_InputStream * hm_use_i_file(FILE * file)
+{
+   HM_InputStream * result = allocT(HM_InputStream, (HM_InputStream){ &hm_i_file_interface, file });
+   return result;
+}
 
-int hm_scanf_(HM_InputStream * os, char const * format, ...)
+void hm_i_close(HM_InputStream * is)
+{
+   if (is->stream != stdin) {
+      is->interface->close(is->stream);
+   }
+}
+
+FILE * hm_get_i_file(HM_InputStream * is)
+{ return is->interface == &hm_i_file_interface ? is->stream : NULL; }
+
+int hm_scanf_(HM_InputStream * is, char const * format, ...)
 {
    va_list va;
    va_start(va, format);
-   int len = os->interface->vscanf(os->stream, format, va);
+   int len = is->interface->vscanf(is->stream, format, va);
    va_end(va);
    return len;
 }
 
-size_t hm_read(HM_InputStream * os, void * buf, size_t size)
-{ return os->interface->read(os->stream, buf, size); }
+size_t hm_read(HM_InputStream * is, void * buf, size_t size)
+{ return is->interface->read(is->stream, buf, size); }
 
-long hm_i_tell(HM_InputStream * os)
-{ return os->interface->tell(os->stream); }
+long hm_i_tell(HM_InputStream * is)
+{ return is->interface->tell(is->stream); }
 
-bool hm_i_seek(HM_InputStream * os, long offset, int whence)
-{ return os->interface->seek(os->stream, offset, whence); }
+bool hm_i_seek(HM_InputStream * is, long offset, int whence)
+{ return is->interface->seek(is->stream, offset, whence); }
 
-bool hm_feof(HM_InputStream * os)
-{ return os->interface->feof(os->stream); }
+bool hm_feof(HM_InputStream * is)
+{ return is->interface->feof(is->stream); }
 
 
 DeclareDynArr(char);
@@ -418,21 +433,37 @@ HM_OutputStream * hm_open_o_string(void)
    return result;
 }
 
-HM_OutputStream * hm_open_o_file(char const * path, bool text_mode)
+HM_OutputStream * hm_open_o_file(char const * path, bool text_mode, bool append)
 {
-   FILE * file = fopen(path, text_mode ? "r" : "rb");
+   FILE * file = fopen(path, append ? (text_mode ? "a" : "ab") : (text_mode ? "w" : "wb"));
+   if (file == nullptr) {
+      return nullptr;
+   }
+   HM_OutputStream * result = allocT(HM_OutputStream, (HM_OutputStream){ &hm_o_file_interface, file });
+   return result;
+}
+
+HM_OutputStream * hm_use_o_file(FILE * file)
+{
    HM_OutputStream * result = allocT(HM_OutputStream, (HM_OutputStream){ &hm_o_file_interface, file });
    return result;
 }
 
 void hm_o_close(HM_OutputStream * os)
-{ os->interface->close(os->stream); }
+{
+   if (os->stream != stdout && os->stream != stderr) {
+      os->interface->close(os->stream);
+   }
+}
 
 char * hm_get_o_string(HM_OutputStream * os)
 {
    OSStringData * str = os->stream;
    return hm_memdup(str->data.data, str->data.len);
 }
+
+FILE * hm_get_o_file(HM_OutputStream * os)
+{ return os->interface == &hm_o_file_interface ? os->stream : NULL; }
 
 int hm_printf(HM_OutputStream * os, char const * format, ...)
 {

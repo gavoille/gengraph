@@ -5,13 +5,13 @@
 #include "common.h"
 
 
-void PrintInvocationCmd(FILE * file);
+void PrintInvocationCmd(HM_OutputStream * stream);
 
 
-cstring TopChrono(int i);
+char const * TopChrono(int i);
 
 
-inline void Ruling(cstring s, int n)
+inline void Ruling(char const * s, int n)
 {
   for (int i = 0; i < n; ++i) {
     printf("%s", s);

@@ -3,56 +3,10 @@
 #include <gengraph/algos/algos.h>
 
 
-// FONCTIONS DE TEST (éventuellement à supprimer)
+// FONCTIONS DE DÉBOGAGE (éventuellement à supprimer)
 
 
-void PrintGraphList(graph const* G)
-/*
-  Affiche le graphe G sous la forme d'une liste d'adjacence. Tient
-  compte de FORMAT.shift et de FORMAT.vertex0.
-*/
-{
-  if(G==NULL){ printf("NULL\n"); return; }
-  int const n=(FORMAT.vertex0<0)?G->n:FORMAT.vertex0+1;
-  int u,d,i;
-
-  for(u=(FORMAT.vertex0<0)?0:FORMAT.vertex0;u<n;u++){
-    printf("%d:",u);
-    for(i=0,d=G->d[u];i<d;++i){
-      printf(" %d",G->L[u][i]);
-    }
-    printf("\n");
-  }
-}
-
-
-void PrintGraphMatrix(graph const* G, bool t)
-/*
-  Affiche le graphe G sous la forme d'une matrice d'adjacence complète
-  ou triangulaire supérieure (en tenant compte du t : true=smatrix,
-  false=matrix). La complexité en espace est seulement de O(n).
-*/
-{
-  int const n=G->n;
-  NALLOC0(int,M,n);
-
-  int z=0;
-  for(int u=0;u<n;u++){
-    int d=G->d[u];
-    if(t) z=u;
-    for(int i=0;i<d;++i) ++M[G->L[u][i]];
-    for(int i=0;i<n;++i)
-      if(i<z) printf(" ");
-      else printf(M[i]>9? "+":"%d",M[i]);
-    for(int i=0;i<d;++i) M[G->L[u][i]]=0; // remet rapidement M[] tout à 0
-    printf("\n");
-  }
-
-  free(M);
-}
-
-
-void PrintGraph(graph* G)
+void PrintGraph(graph * G)
 /*
   Affiche un graphe au format standard sous forme compacte. N'affiche
   rien si le graphe est vide ou si G=NULL. Utilise FORMAT.width. Effet
@@ -103,4 +57,50 @@ void PrintGraph(graph* G)
   if(ligne>0) printf("\n"); // newline si fini avant la fin de ligne
   free(P);
   free(isol);
+}
+
+
+void PrintGraphList(graph * G)
+/*
+  Affiche le graphe G sous la forme d'une liste d'adjacence. Tient
+  compte de FORMAT.shift et de FORMAT.vertex0.
+*/
+{
+  if(G==NULL){ printf("NULL\n"); return; }
+  int const n=(FORMAT.vertex0<0)?G->n:FORMAT.vertex0+1;
+  int u,d,i;
+
+  for(u=(FORMAT.vertex0<0)?0:FORMAT.vertex0;u<n;u++){
+    printf("%d:",u);
+    for(i=0,d=G->d[u];i<d;++i){
+      printf(" %d",G->L[u][i]);
+    }
+    printf("\n");
+  }
+}
+
+
+void PrintGraphMatrix(graph * G, bool supTriangle)
+/*
+  Affiche le graphe G sous la forme d'une matrice d'adjacence complète
+  ou triangulaire supérieure (en tenant compte du t : true=smatrix,
+  false=matrix). La complexité en espace est seulement de O(n).
+*/
+{
+  int const n=G->n;
+  NALLOC0(int,M,n);
+
+  int z=0;
+  for(int u=0;u<n;u++){
+    int d=G->d[u];
+    if(supTriangle) z=u;
+    for(int i=0;i<d;++i) ++M[G->L[u][i]];
+    for(int i=0;i<n;++i)
+      if(i<z) printf(" ");
+      else printf(M[i]>9? "+":"%d",M[i]);
+    for(int i=0;i<d;++i) M[G->L[u][i]]=0; // remet rapidement M[] tout à 0
+    printf("\n");
+  }
+
+  free(M);
 }

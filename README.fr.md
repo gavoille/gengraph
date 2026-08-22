@@ -42,7 +42,7 @@ La cible `uninstall` permet de désinstaller le programme.
 Pour compiler et exécuter l'interface graphique (une fois les
 dépendances installées) :
 ```
-make gui -j9
+make gui -j9 USE_WX=1
 _build/tools/gui
 ```
 

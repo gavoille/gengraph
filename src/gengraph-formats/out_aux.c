@@ -31,7 +31,7 @@ struct vsize_deg_info GetInfoForDegVSize(int n, int *d)
 }
 
 
-static bool PrintGraphNameAux(FILE * file, query * Q, int code, bool seed)
+static bool PrintGraphNameAux(HM_OutputStream * stream, query * Q, int code, bool seed)
 /*
   Fonction récursive auxiliaire de la fonction PrintGraphName()
   ci-dessous.
@@ -44,41 +44,41 @@ static bool PrintGraphNameAux(FILE * file, query * Q, int code, bool seed)
 */
 {
   if (Q->methods == stored && Q->param.QLen == 1) {
-    return PrintGraphNameAux(file, Q->param.Q[0], code, seed);
+    return PrintGraphNameAux(stream, Q->param.Q[0], code, seed);
   }
 
   bool hasChild = false;
   if (!Q->inheritedSeed) {
     if (code == 1) {
-      fprintf(file, "(");
+      hm_printf(stream, "(");
     } else if (code == 2) {
-      fprintf(file, ", ");
+      hm_printf(stream, ", ");
     }
-    fprintf(file, "%s%s", Q->gType, Q->gName);
+    hm_printf(stream, "%s%s", Q->gType, Q->gName);
     if (seed) {
-      fprintf(file, ":%" PRIu64, Q->seed);
+      hm_printf(stream, ":%" PRIu64, Q->seed);
     }
   }
   int subCode = 1;
   for (size_t i = 0; i < Q->param.QLen; ++i) {
-    if (PrintGraphNameAux(file, Q->param.Q[i], subCode, seed)) {
+    if (PrintGraphNameAux(stream, Q->param.Q[i], subCode, seed)) {
       hasChild = true;
       subCode = 2;
     }
   }
   if (!Q->inheritedSeed && hasChild) {
-    fprintf(file, ")");
+    hm_printf(stream, ")");
   }
   return !Q->inheritedSeed || hasChild;
 }
 
-void PrintGraphName(FILE * file, query * Q, bool seed)
+void PrintGraphName(HM_OutputStream * stream, query * Q, bool seed)
 /*
   Affiche récursivement les noms de Q et de ses sous-requêtes, en
   affichant les graines si seed est vrai. Les sous-requêtes dont les
   graines sont héritées sont sautées.
 */
-{ PrintGraphNameAux(file, Q, 0, seed); }
+{ PrintGraphNameAux(stream, Q, 0, seed); }
 
 
 cstring CurDateTimeStr(void)
@@ -95,7 +95,7 @@ cstring CurDateTimeStr(void)
 }
 
 
-void Header(FILE * file, query * Q, cstring prefix, int d[Q->n])
+void Header(HM_OutputStream * stream, query * Q, cstring prefix, int d[Q->n])
 /*
   Affiche un préambule pour la requête Q dans le fichier file, si le
   booléen FORMAT.header est à vrai. Chaque ligne est commencée par
@@ -108,30 +108,30 @@ void Header(FILE * file, query * Q, cstring prefix, int d[Q->n])
 
   bool surroundings = strcmp(prefix, " ") != 0;
   if (surroundings) {
-    fprintf(file, "%s\n", prefix);
+    hm_printf(stream, "%s\n", prefix);
   }
 
   // affichage de la date, de la ligne de commande et des graines avec le nom du graphe
-  fprintf(file, "%s %s\n", prefix, CurDateTimeStr());
+  hm_printf(stream, "%s %s\n", prefix, CurDateTimeStr());
   if (FORMAT.printCmd != NULL) {
-    fprintf(file, "%s ", prefix);
-    FORMAT.printCmd(file);
-    fprintf(file, "\n");
+    hm_printf(stream, "%s ", prefix);
+    FORMAT.printCmd(stream);
+    hm_printf(stream, "\n");
   }
-  fprintf(file, "%s main seed: %" PRIu64 "\n", prefix, FORMAT.mainSeed);
-  fprintf(file, "%s query seeds: ", prefix);
-  PrintGraphName(file, Q, true);
-  fprintf(file, "\n");
+  hm_printf(stream, "%s main seed: %" PRIu64 "\n", prefix, FORMAT.mainSeed);
+  hm_printf(stream, "%s query seeds: ", prefix);
+  PrintGraphName(stream, Q, true);
+  hm_printf(stream, "\n");
 
   // affichage de n, du nombre d'arêtes, de maxdeg et de mindeg
   struct deg_info info = ComputeDegInfo(Q->n, d);
-  fprintf(file, "%s n=%d", prefix, Q->n);
-  fprintf(file, " m=%ld", info.nbEdges);
-  fprintf(file, " maxdeg=%d", info.maxDeg);
-  fprintf(file, " mindeg=%d\n", info.minDeg);
+  hm_printf(stream, "%s n=%d", prefix, Q->n);
+  hm_printf(stream, " m=%ld", info.nbEdges);
+  hm_printf(stream, " maxdeg=%d", info.maxDeg);
+  hm_printf(stream, " mindeg=%d\n", info.minDeg);
 
   if (surroundings) {
-    fprintf(file, "%s\n", prefix);
+    hm_printf(stream, "%s\n", prefix);
   }
 }
 

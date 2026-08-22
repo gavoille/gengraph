@@ -4,23 +4,23 @@
 #include <gengraph-formats/format.h>
 
 
-void PrintInvocationCmd(FILE * file)
+void PrintInvocationCmd(HM_OutputStream * stream)
 /*
   Écrit dans file la commande qui a appelé le programme.
   Les paramètres contenant des espaces sont mis entre apostrophes.
 */
 {
-  fprintf(file, strchr(ARGS.argv[0], ' ') != NULL ? "'%s'" : "%s", ARGS.argv[0]);
+  hm_printf(stream, strchr(ARGS.argv[0], ' ') != NULL ? "'%s'" : "%s", ARGS.argv[0]);
   for (int argNum = 1; argNum < ARGS.argc; ++argNum) {
-    cstring arg = ARGS.argv[argNum];
-    fprintf(file, strchr(arg, ' ') != NULL ? " '%s'" : " %s", arg);
+    char const * arg = ARGS.argv[argNum];
+    hm_printf(stream, strchr(arg, ' ') != NULL ? " '%s'" : " %s", arg);
   }
 }
 
 
 #define CHRONOMAX 5 // nombre maximum de chronomètres
 
-cstring TopChrono(int i)
+char const * TopChrono(int i)
 /*
   Met à jour le chronomètre interne numéro i (i=0..CHRONOMAX-1) et
   renvoie un texte représentant le temps écoulé depuis le

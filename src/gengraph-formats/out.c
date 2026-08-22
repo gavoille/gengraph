@@ -14,7 +14,7 @@ view_settings VIEW = { .vSize = 1., .dot = { .eLen = 1., .filter = "neato" } };
 out_info OUT = {};
 
 
-static void GuessFormat(cstring filename)
+static void GuessFormat(char const * filename)
 /*
   Enregistre dans FORMAT.format et éventuellement VIEW.dot.format le
   format correspondant au nom de fichier donné, si le format défini est
@@ -24,7 +24,7 @@ static void GuessFormat(cstring filename)
   if (FORMAT.format != GG_F_AUTO) {
     return;
   }
-  cstring lastDot = strrchr(filename, '.');
+  char const * lastDot = strrchr(filename, '.');
   if (lastDot == NULL) {
     FORMAT.format = GG_F_STANDARD;
     return;
@@ -59,7 +59,8 @@ static void GuessFormat(cstring filename)
 }
 
 
-static void OutputWrapper(cstring filename, void (* outFunc)(FILE * file, void * arg, bool freeQ), void * arg, bool freeQ)
+static void OutputWrapper(char const * filename, void (* outFunc)(HM_OutputStream * stream, void * arg, bool freeQ), void * arg,
+  bool freeQ)
 /*
   Lance la fonction outFunc() (en paramètre) en ouvrant le fichier de
   chemin filename dans FORMAT.file (« - » pour la sortie standard).
@@ -67,15 +68,15 @@ static void OutputWrapper(cstring filename, void (* outFunc)(FILE * file, void *
 {
   int prevFormat = FORMAT.format;
   GuessFormat(filename);
-  FILE * file = strcmp(filename, "-") == 0 ? stdout : fopen(filename, "wb");
-  if (file == NULL) {
+  HM_OutputStream * stream = strcmp(filename, "-") == 0 ? hm_use_o_file(stdout) : hm_open_o_file(filename, false, false);
+  if (stream == NULL) {
     FatalError(GGERR_CANNOT_WRITE_TO_FILE, filename);
-  } else if (file == stdout && FORMAT.format == GG_F_DOT && VIEW.dot.format != NULL) {
+  } else if (hm_get_o_file(stream) == stdout && FORMAT.format == GG_F_DOT && VIEW.dot.format != NULL) {
     FatalError(GGERR_INVALID_FORMAT_FOR_STDOUT);
   }
-  outFunc(file, arg, freeQ);
-  if (file != stdout && (FORMAT.format != GG_F_DOT || VIEW.dot.format == NULL)) {
-    fclose(file); // dans le cas de -format dot-<type>, le fichier est fermé ailleurs
+  outFunc(stream, arg, freeQ);
+  if (FORMAT.format != GG_F_DOT || VIEW.dot.format == NULL) {
+    hm_o_close(stream); // dans le cas de -format dot-<type>, le fichier est fermé ailleurs
   }
   FORMAT.format = prevFormat;
 }
@@ -100,7 +101,7 @@ static void InitQueryLabeling(query * Q, int level)
 }
 
 
-static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
+static void Output_Callback(HM_OutputStream * stream, void * Qptr, bool freeQ)
 /*
   Effectue l'écriture du graphe de Q dans le fichier file, en appelant
   les bonnes fonctions, avec les bons arguments.
@@ -116,7 +117,7 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
   QueryInit(Q);
   InitQueryLabeling(Q, 1);
 
-  void (* edgesFct)(FILE *, query *) = // fonction pour écrire des arêtes
+  void (* edgesFct)(HM_OutputStream * stream, query * Q) = // fonction pour écrire des arêtes
     Q->fast ? OutEdgesFast : OutEdges;
   int * d = // degrés des sommets
     Q->methods == stored ? Q->G->d :
@@ -125,84 +126,84 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
   switch (FORMAT.format) {
   case GG_F_NONE:
   case GG_F_XY:
-    Header(file, Q, "//", d);
+    Header(stream, Q, "//", d);
     if (FORMAT.format == GG_F_XY) {
-      OutXY(file, Q);
+      OutXY(stream, Q);
     }
     break;
 
   case GG_F_STANDARD:
-    Header(file, Q, "//", d);
+    Header(stream, Q, "//", d);
     OUT.termS = OUT.indentS = "";
     OUT.edgeS = Q->directed ? "->" : "-";
-    edgesFct(file, Q);
+    edgesFct(stream, Q);
     if (Q->n <= 0) {
-      fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
+      hm_printf(stream, "\n"); // s'il n'y a rien : il y aura une ligne vide
     }
     break;
 
   case GG_F_LIST:
-    Header(file, Q, "//", d);
+    Header(stream, Q, "//", d);
     if (FORMAT.vertex0 >= Q->n) { // sommet non présent dans le graphe
-      fprintf(file, "\n");
+      hm_printf(stream, "\n");
     } else if (FORMAT.vertex0 >= 0) { // -format vertex avec sommet dans le graphe
-      OutVertex(file, Q, FORMAT.vertex0);
+      OutVertex(stream, Q, FORMAT.vertex0);
     } else { // -format list
-      OutList(file, Q);
+      OutList(stream, Q);
       if (Q->n <= 0) {
-        fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
+        hm_printf(stream, "\n"); // s'il n'y a rien : il y aura une ligne vide
       }
     }
     break;
 
   case GG_F_MATRIX:
   case GG_F_SMATRIX:
-    Header(file, Q, "//", d);
-    OutMatrix(file, Q, FORMAT.format == GG_F_SMATRIX);
+    Header(stream, Q, "//", d);
+    OutMatrix(stream, Q, FORMAT.format == GG_F_SMATRIX);
     if (Q->n <= 0) {
-      fprintf(file, "\n"); // s'il n'y a rien : il y aura une ligne vide
+      hm_printf(stream, "\n"); // s'il n'y a rien : il y aura une ligne vide
     }
     break;
 
   case GG_F_DOT:
-    file = OutDotInit(file, Q, d);
+    stream = OutDotInit(stream, Q, d);
     OUT.termS = ";";
     OUT.edgeS = Q->directed ? "->" : "--";
     OUT.indentS = "\t";
-    edgesFct(file, Q);
-    OutDotEnd(file, Q, d);
+    edgesFct(stream, Q);
+    OutDotEnd(stream, Q, d);
     break;
 
   case GG_F_HTML:
-    OutHtmlInit(file, Q, d);
-    edgesFct(file, Q);
-    OutHtmlEnd(file, Q, d);
+    OutHtmlInit(stream, Q, d);
+    edgesFct(stream, Q);
+    OutHtmlEnd(stream, Q, d);
     break;
 
   case GG_F_TIKZ:
-    OutTikzInit(file, Q, d);
+    OutTikzInit(stream, Q, d);
     OUT.termS = ",";
     OUT.edgeS = Q->directed ? " -> " : " -- ";
     OUT.indentS = "    ";
-    edgesFct(file, Q);
-    OutTikzEnd(file, Q, d);
+    edgesFct(stream, Q);
+    OutTikzEnd(stream, Q, d);
     break;
 
   case GG_F_GML:
-    OutGmlInit(file, Q, d);
-    edgesFct(file, Q);
-    OutGmlEnd(file, Q, d);
+    OutGmlInit(stream, Q, d);
+    edgesFct(stream, Q);
+    OutGmlEnd(stream, Q, d);
     break;
 
   case GG_F_GRAPHML:
-    OutGraphmlInit(file, Q, d);
-    edgesFct(file, Q);
-    OutGraphmlEnd(file, Q, d);
+    OutGraphmlInit(stream, Q, d);
+    edgesFct(stream, Q);
+    OutGraphmlEnd(stream, Q, d);
     break;
 
   case GG_F_TGF:
-    OutTgfInit(file, Q);
-    edgesFct(file, Q);
+    OutTgfInit(stream, Q);
+    edgesFct(stream, Q);
     break;
   }
 
@@ -215,7 +216,7 @@ static void Output_Callback(FILE * file, void * Qptr, bool freeQ)
 }
 
 
-static void OutputGroup_Callback(FILE * file, void * QGptr, bool freeQ)
+static void OutputGroup_Callback(HM_OutputStream * stream, void * QGptr, bool freeQ)
 /*
   Affiche les graphes du groupe QG, avec leurs identifiants. Les
   identifiants non définis sont remplacés par le premier identifiant
@@ -237,7 +238,7 @@ static void OutputGroup_Callback(FILE * file, void * QGptr, bool freeQ)
   int id = 0;
   for (int i = 0; i < QG->n; ++i) {
     if (i > 0) {
-      fprintf(file, "\n");
+      hm_printf(stream, "\n");
     }
     query * Q = QG->QG[i];
     if (Q->id < 0) {
@@ -247,21 +248,21 @@ static void OutputGroup_Callback(FILE * file, void * QGptr, bool freeQ)
       Q->id = id;
       ++id;
     }
-    fprintf(file, "[%d] ", Q->id);
+    hm_printf(stream, "[%d] ", Q->id);
     int refs = Q->refs; // décrémenté si freeQ est vrai
-    Output_Callback(file, Q, freeQ);
+    Output_Callback(stream, Q, freeQ);
     if (refs > 1 && Q->id < QG->n && !usedIds[Q->id]) {
       Q->id = -1;
     }
   }
   if (QG->n <= 0) {
-    fprintf(file, "\n");
+    hm_printf(stream, "\n");
   }
 }
 
 
-void Output(cstring filename, query * Q, bool freeQ)
+void Output(char const * filename, query * Q, bool freeQ)
 { OutputWrapper(filename, &Output_Callback, Q, freeQ); }
 
-void OutputGroup(cstring filename, query_group_t QG, bool freeQ)
+void OutputGroup(char const * filename, query_group_t QG, bool freeQ)
 { OutputWrapper(filename, &OutputGroup_Callback, &QG, freeQ); }

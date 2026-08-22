@@ -40,7 +40,7 @@ Use the `uninstall` target to uninstall.
 
 To compile and run the GUI (once the dependencies are installed):
 ```
-make gui -j9
+make gui -j9 USE_WX=1
 _build/tools/gui
 ```
 

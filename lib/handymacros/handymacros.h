@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdalign.h>
+#include <stdio.h>
 #include <limits.h>
 #include <string.h>
 #include <assert.h>
@@ -422,6 +423,8 @@ typedef uint_fast8_t bits_t;
 #define bitnslots(nb) (((nb) + BITS_PER_SLOT - 1) / BITS_PER_SLOT)
 
 
+/*--- File interface ---*/
+
 typedef struct HM_InputStreamInterface {
    void (* close)(void * stream);
    int (* vscanf)(void * stream, char const * format, va_list va);
@@ -443,14 +446,16 @@ typedef struct HM_InputStream {
 #endif
 
 CFUNC HM_InputStream * hm_open_i_string(char const * data, bool copy);
-CFUNC HM_InputStream * hm_open_i_file(char const * path, bool text_mode, bool append);
-CFUNC void hm_i_close(HM_InputStream * os);
-CFUNC int hm_scanf_(HM_InputStream * os, char const * format, ...);
-#define hm_scanf(os, format, ...) hm_scanf_(os, format "%n", ## __VA_ARGS__, &hm_scanf_len)
-CFUNC size_t hm_read(HM_InputStream * os, void * buf, size_t size);
-CFUNC long hm_i_tell(HM_InputStream * os);
-CFUNC bool hm_i_seek(HM_InputStream * os, long offset, int whence);
-CFUNC bool hm_feof(HM_InputStream * os);
+CFUNC HM_InputStream * hm_open_i_file(char const * path, bool text_mode);
+CFUNC HM_InputStream * hm_use_i_file(FILE * file);
+CFUNC void hm_i_close(HM_InputStream * is);
+CFUNC FILE * hm_get_i_file(HM_InputStream * is);
+CFUNC int hm_scanf_(HM_InputStream * is, char const * format, ...);
+#define hm_scanf(is, format, ...) hm_scanf_(is, format "%n", ## __VA_ARGS__, &hm_scanf_len)
+CFUNC size_t hm_read(HM_InputStream * is, void * buf, size_t size);
+CFUNC long hm_i_tell(HM_InputStream * is);
+CFUNC bool hm_i_seek(HM_InputStream * is, long offset, int whence);
+CFUNC bool hm_feof(HM_InputStream * is);
 
 
 typedef struct HM_OutputStreamInterface {
@@ -468,9 +473,11 @@ typedef struct HM_OutputStream {
 } HM_OutputStream;
 
 CFUNC HM_OutputStream * hm_open_o_string(void);
-CFUNC HM_OutputStream * hm_open_o_file(char const * path, bool text_mode);
+CFUNC HM_OutputStream * hm_open_o_file(char const * path, bool text_mode, bool append);
+CFUNC HM_OutputStream * hm_use_o_file(FILE * file);
 CFUNC void hm_o_close(HM_OutputStream * os);
 CFUNC char * hm_get_o_string(HM_OutputStream * os);
+CFUNC FILE * hm_get_o_file(HM_OutputStream * os);
 CFUNC int hm_printf(HM_OutputStream * os, char const * format, ...);
 CFUNC int hm_vprintf(HM_OutputStream * os, char const * format, va_list va);
 CFUNC size_t hm_write(HM_OutputStream * os, void const * data, size_t size);

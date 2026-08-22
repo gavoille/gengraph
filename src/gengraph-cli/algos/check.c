@@ -45,7 +45,9 @@ static void RS_Start(cstring name, cstring type, graph *G, query const *Q)
   Bar();
   printf("- name: %s\n",name);
   printf("- type: %s\n",type);
-  printf("- command: "); PrintInvocationCmd(stdout); printf("\n");
+  HM_OutputStream * stream = hm_use_o_file(stdout);
+  printf("- command: "); PrintInvocationCmd(stream); printf("\n");
+  hm_o_close(stream);
   printf("- date: %s\n",CurDateTimeStr());
   printf("- seed: %" PRIu64 "\n",Q->seed);
   printf("- time for loading/generating the graph: %s\n",TopChrono(1));
@@ -87,7 +89,9 @@ void Check(void)
   }
 
   if (FORMAT.header) { // on affiche éventuellement un préambule
-    Header(stdout, Q, "//", Q->G->d);
+    HM_OutputStream * stream = hm_use_o_file(stdout);
+    Header(stream, Q, "//", Q->G->d);
+    hm_o_close(stream);
   }
 
   switch(CHECK.mode){
@@ -460,9 +464,11 @@ void Check(void)
   } break;
 
   case CHECK_INFO:{
-    printf("- command: "); PrintInvocationCmd(stdout); printf("\n");
+    HM_OutputStream * stream = hm_use_o_file(stdout);
+    printf("- command: "); PrintInvocationCmd(stream); printf("\n");
     printf("- main seed: %" PRIu64 "\n", FORMAT.mainSeed);
-    printf("- query seeds: "); PrintGraphName(stdout, Q, true); printf("\n");
+    printf("- query seeds: "); PrintGraphName(stream, Q, true); printf("\n");
+    hm_o_close(stream);
     printf("- time to generate or load the graph: %s\n",TopChrono(0));
     graph_info info=GraphMainInfo(Q->G);
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));

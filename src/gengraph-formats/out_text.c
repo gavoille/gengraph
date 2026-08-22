@@ -5,7 +5,7 @@
 #include <gengraph/algos/algos.h>
 
 
-static cstring VertexName(query * Q, int i)
+static char const * VertexName(query * Q, int i)
 /*
   Renvoie le nom d'un sommet, enregistré dans Q->name. En général, il
   s'agit du nom retourné par QueryName(). Mais dans le cas des formats
@@ -25,7 +25,7 @@ static cstring VertexName(query * Q, int i)
   return Q->name;
 }
 
-static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
+static void OutAdj(HM_OutputStream * stream, query * Q, int i, int j, int * cpt, int * lastV)
 /*
   Écrit l'adjacence i-j ou i->j dans file, pour les formats d'arêtes.
   Pour *cpt et *lastV, voir leur déclaration dans OutEdges().
@@ -38,76 +38,76 @@ static void OutAdj(FILE * file, query * Q, int i, int j, int * cpt, int * lastV)
   case GG_F_STANDARD:
   case GG_F_TIKZ:
     if (i != *lastV) { // nécessité d'écrire i
-      if (*cpt == 0) fprintf(file, "%s", OUT.indentS);
-      else fprintf(file, "%s ", OUT.termS);
-      fprintf(file, "%s", VertexName(Q, i));
+      if (*cpt == 0) hm_printf(stream, "%s", OUT.indentS);
+      else hm_printf(stream, "%s ", OUT.termS);
+      hm_printf(stream, "%s", VertexName(Q, i));
     }
     *lastV = j; // écriture de j
-    fprintf(file, "%s%s", OUT.edgeS, VertexName(Q, j));
+    hm_printf(stream, "%s%s", OUT.edgeS, VertexName(Q, j));
     ++*cpt;
     if (*cpt == FORMAT.width) { // nécessité de revenir à la ligne
-      fprintf(file, "%s\n", OUT.termS);
+      hm_printf(stream, "%s\n", OUT.termS);
       *cpt = 0;
       *lastV = -1;
     }
     break;
 
   case GG_F_HTML:
-    fprintf(file, "  { from: %d, to: %d },\n", i, j);
+    hm_printf(stream, "  { from: %d, to: %d },\n", i, j);
     break;
 
   case GG_F_GML:
-    fprintf(file, "  edge [\n");
-    fprintf(file, "    source %d\n", i);
-    fprintf(file, "    target %d\n", j);
-    fprintf(file, "  ]\n");
+    hm_printf(stream, "  edge [\n");
+    hm_printf(stream, "    source %d\n", i);
+    hm_printf(stream, "    target %d\n", j);
+    hm_printf(stream, "  ]\n");
     break;
 
   case GG_F_GRAPHML:
-    fprintf(file, "    <edge source=\"%d\" target=\"%d\"/>\n", i, j);
+    hm_printf(stream, "    <edge source=\"%d\" target=\"%d\"/>\n", i, j);
     break;
 
   case GG_F_TGF:
-    fprintf(file, "%d %d\n", i, j);
+    hm_printf(stream, "%d %d\n", i, j);
     break;
   }
 }
 
-static void OutIsol(FILE * file, query * Q, int i, int * cpt)
+static void OutIsol(HM_OutputStream * stream, query * Q, int i, int * cpt)
 /*
   Écrit un sommet isolé (i) dans file, pour les formats simple et dot.
   *cpt est le compteur qui implique un retour à la ligne lorsqu'il
   atteint FORMAT.width.
 */
 {
-  if (*cpt > 0) fprintf(file, "%s ", OUT.termS);
-  fprintf(file, "%s", VertexName(Q, i));
+  if (*cpt > 0) hm_printf(stream, "%s ", OUT.termS);
+  hm_printf(stream, "%s", VertexName(Q, i));
   ++*cpt;
   if (*cpt == FORMAT.width) {
-    fprintf(file, "%s\n", OUT.termS);
+    hm_printf(stream, "%s\n", OUT.termS);
     *cpt = 0;
   }
 }
 
-static void OutEdgesEnd(FILE * file, query * Q, bits_t * found, int * cpt)
+static void OutEdgesEnd(HM_OutputStream * stream, query * Q, bits_t * found, int * cpt)
 /* Fin des fonctions OutEdges et OutEdgesFast. */
 {
   if (FORMAT.format == GG_F_STANDARD || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
     for (int i = 0; i < Q->n; ++i) { // affichage des sommets isolés
       if (!bit(found, i)) {
-        OutIsol(file, Q, i, cpt);
+        OutIsol(stream, Q, i, cpt);
       }
     }
   }
 
   if (*cpt > 0) {
-    fprintf(file, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
+    hm_printf(stream, "%s\n", OUT.termS); // nouvelle ligne si fini avant la fin de ligne
   }
 
   free(found);
 }
 
-void OutEdgesFast(FILE * file, query * Q)
+void OutEdgesFast(HM_OutputStream * stream, query * Q)
 /*
   Écrit les arêtes du graphe de Q dans le fichier file, pour les formats
   textuels listant les arêtes uniformément. Mode -fast.
@@ -121,13 +121,13 @@ void OutEdgesFast(FILE * file, query * Q)
     int i = Q->i, j = Q->j; // car modifiés pour l'obtention du nom des sommets
     bit_on(found, i);
     bit_on(found, j);
-    OutAdj(file, Q, i, j, &cpt, &lastV);
+    OutAdj(stream, Q, i, j, &cpt, &lastV);
   }
 
-  OutEdgesEnd(file, Q, found, &cpt);
+  OutEdgesEnd(stream, Q, found, &cpt);
 }
 
-void OutEdges(FILE * file, query * Q)
+void OutEdges(HM_OutputStream * stream, query * Q)
 /*
   Écrit les arêtes du graphe de Q dans le fichier file, pour les formats
   textuels listant les arêtes uniformément. Mode non -fast.
@@ -142,29 +142,29 @@ void OutEdges(FILE * file, query * Q)
       for (int k = 0; k < Q->a; ++k) {
         bit_on(found, i);
         bit_on(found, j);
-        OutAdj(file, Q, i, j, &cpt, &lastV);
+        OutAdj(stream, Q, i, j, &cpt, &lastV);
       }
     }
   }
 
-  OutEdgesEnd(file, Q, found, &cpt);
+  OutEdgesEnd(stream, Q, found, &cpt);
 }
 
 
-void OutVertex(FILE * file, query * Q, int i)
+void OutVertex(HM_OutputStream * stream, query * Q, int i)
 /*
   Écrit dans le fichier file la liste des voisins du sommet i dans le
   graphe de la requête Q.
 */
 {
-  fprintf(file, "%s:", QueryName(Q, i));
+  hm_printf(stream, "%s:", QueryName(Q, i));
 
   if (Q->fast) { // mode -fast
     QueryList(Q, i);
     for (int a = 0; a < Q->d; ++a) {
-      fprintf(file, " %s", QueryName(Q, Q->L[a]));
+      hm_printf(stream, " %s", QueryName(Q, Q->L[a]));
     }
-    fprintf(file, "\n");
+    hm_printf(stream, "\n");
     free(Q->L);
 
   } else { // mode normal
@@ -172,24 +172,24 @@ void OutVertex(FILE * file, query * Q, int i)
       QueryAdjOrdered(Q, i, j);
       QueryName(Q, j);
       for (int k = 0; k < Q->a; ++k) {
-        fprintf(file, " %s", Q->name);
+        hm_printf(stream, " %s", Q->name);
       }
     }
   }
 
-  fprintf(file, "\n");
+  hm_printf(stream, "\n");
 }
 
-void OutList(FILE * file, query * Q)
+void OutList(HM_OutputStream * stream, query * Q)
 /* Écrit dans le fichier file la liste d'adjacence de Q. */
 {
   for (int i = 0; i < Q->n; ++i) {
-    OutVertex(file, Q, i);
+    OutVertex(stream, Q, i);
   }
 }
 
 
-void OutMatrix(FILE * file, query * Q, bool smatrix)
+void OutMatrix(HM_OutputStream * stream, query * Q, bool smatrix)
 /*
   Écrit dans le fichier file la matrice complète (ou triangulaire
   supérieure si smatrix=true) de Q.
@@ -198,25 +198,25 @@ void OutMatrix(FILE * file, query * Q, bool smatrix)
   for (int i = 0; i < Q->n; ++i) {
     for (int j = 0; j < Q->n; ++j) {
       if (smatrix && j < i) {
-        fprintf(file, " ");
+        hm_printf(stream, " ");
       } else {
         QueryAdjOrdered(Q, i, j);
-        fprintf(file, Q->a > 9 ? "+" : "%d", Q->a);
+        hm_printf(stream, Q->a > 9 ? "+" : "%d", Q->a);
       }
     }
-    fprintf(file, "\n");
+    hm_printf(stream, "\n");
   }
 }
 
 
-void OutXY(FILE * file, query * Q)
+void OutXY(HM_OutputStream * stream, query * Q)
 /* Écrit dans le fichier file les coordonnées des sommets, pour le format XY. */
 {
   if (Q->xy == NULL || Q->xy->pos == NULL) {
     FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format xy");
   }
   char fmt[32] = "%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 chiffres après le point
-  fprintf(file, "%d\n", Q->n); // nombre de sommets final
+  hm_printf(stream, "%d\n", Q->n); // nombre de sommets final
   point const * pos = Q->xy->pos;
   if (Q->xy->round >= DBL_DIG) { // par défaut vérifie si que coordonnées entières
     int x = 0;
@@ -230,20 +230,20 @@ void OutXY(FILE * file, query * Q)
     sprintf(fmt, "%%.%dlf %%.%dlf\n", r, r);
   }
   for (int x = 0; x < Q->n; ++x) { // affiche les coordonnées au format fmt
-    fprintf(file, fmt, pos[x].x, pos[x].y);
+    hm_printf(stream, fmt, pos[x].x, pos[x].y);
   }
 }
 
 
-void OutTgfInit(FILE * file, query * Q)
+void OutTgfInit(HM_OutputStream * stream, query * Q)
 /* Début de la sortie du format TGF. */
 {
   for (int i = 0; i < Q->n; ++i) {
     if (FORMAT.label.type != 0) {
-      fprintf(file, "%d %s\n", i, QueryName(Q, i));
+      hm_printf(stream, "%d %s\n", i, QueryName(Q, i));
     } else {
-      fprintf(file, "%d\n", i);
+      hm_printf(stream, "%d\n", i);
     }
   }
-  fprintf(file, "#\n");
+  hm_printf(stream, "#\n");
 }

@@ -7,7 +7,7 @@
 #define NODE_PADDING 1.4
 
 
-static fixed_str LatexEscape(cstring str)
+static fixed_str LatexEscape(char const * str)
 /* Renvoie str échappée pour le LaTeX. */
 {
   fixed_str buf;
@@ -49,7 +49,7 @@ static fixed_str TikzScale(query * Q)
 }
 
 
-void OutTikzInit(FILE * file, query * Q, int d[Q->n])
+void OutTikzInit(HM_OutputStream * stream, query * Q, int d[Q->n])
 /*
   Début de la sortie du format LaTeX utilisant TikZ : entête TeX et
   positions des sommets.
@@ -60,28 +60,28 @@ void OutTikzInit(FILE * file, query * Q, int d[Q->n])
   }
 
   if (FORMAT.header) {
-    Header(file, Q, "%", d);
+    Header(stream, Q, "%", d);
   }
 
   OUT.vSize = 4. * VIEW.vSize;
 
-  fprintf(file, "\\documentclass{standalone}\n");
-  fprintf(file, "\\usepackage{tikz}\n");
-  fprintf(file, "\\usetikzlibrary{graphs}\n");
-  fprintf(file, "\\tikzstyle{vertex}=[draw=black,fill=white,circle,inner sep=%.3lfpt,minimum size=%.3lfpt]\n",
+  hm_printf(stream, "\\documentclass{standalone}\n");
+  hm_printf(stream, "\\usepackage{tikz}\n");
+  hm_printf(stream, "\\usetikzlibrary{graphs}\n");
+  hm_printf(stream, "\\tikzstyle{vertex}=[draw=black,fill=white,circle,inner sep=%.3lfpt,minimum size=%.3lfpt]\n",
     NODE_PADDING, OUT.vSize);
-  fprintf(file, "\\tikzstyle{coordinate}=[draw=none,circle,inner sep=%.3lfpt,minimum size=%.3lfpt]\n",
+  hm_printf(stream, "\\tikzstyle{coordinate}=[draw=none,circle,inner sep=%.3lfpt,minimum size=%.3lfpt]\n",
     NODE_PADDING, OUT.vSize);
-  fprintf(file, "\\begin{document}\n");
-  fprintf(file, "\n");
+  hm_printf(stream, "\\begin{document}\n");
+  hm_printf(stream, "\n");
 
-  fprintf(file, "\\begin{tikzpicture}%s\n", TikzScale(Q).s);
+  hm_printf(stream, "\\begin{tikzpicture}%s\n", TikzScale(Q).s);
 
   // pour avoir au minimum un carré [0,1]×[0,1]
-  fprintf(file, "  \\tikzset{every node/.style={draw=none}}\n");
-  fprintf(file, "  \\node at (0, 0) {};\n");
-  fprintf(file, "  \\node at (1, 1) {};\n");
-  fprintf(file, "\n");
+  hm_printf(stream, "  \\tikzset{every node/.style={draw=none}}\n");
+  hm_printf(stream, "  \\node at (0, 0) {};\n");
+  hm_printf(stream, "  \\node at (1, 1) {};\n");
+  hm_printf(stream, "\n");
 
   color_data colData = GetColorData(Q, d);
   struct vsize_deg_info sizeInfo;
@@ -90,62 +90,62 @@ void OutTikzInit(FILE * file, query * Q, int d[Q->n])
   }
 
   // dessin des sommets avec ou sans étiquette à l'intérieur
-  fprintf(file, "  \\tikzset{every node/.style={vertex}}\n");
+  hm_printf(stream, "  \\tikzset{every node/.style={vertex}}\n");
   for (int i = 0; i < Q->n; ++i) {
-    fprintf(file, "  \\node (%d)", i);
+    hm_printf(stream, "  \\node (%d)", i);
     if (colData.nb > 0) {
       color col = colData.colors[colData.vColIndices[i]];
-      fprintf(file, " [fill={rgb,255:red,%d;green,%d;blue,%d}]", col.r, col.g, col.b);
+      hm_printf(stream, " [fill={rgb,255:red,%d;green,%d;blue,%d}]", col.r, col.g, col.b);
     }
     if (FORMAT.vSize == 1) {
       double sz = sizeInfo.minSize + sizeInfo.stepSize * (d[i] - sizeInfo.minDeg);
-      fprintf(file, " [minimum size=%.3lfpt]", sz);
+      hm_printf(stream, " [minimum size=%.3lfpt]", sz);
     }
-    fprintf(file, " at (%.3lf, %.3lf)", Q->xy->pos[i].x, Q->xy->pos[i].y);
+    hm_printf(stream, " at (%.3lf, %.3lf)", Q->xy->pos[i].x, Q->xy->pos[i].y);
     if (FORMAT.label.type == 0 || FORMAT.label.outer) {
-      fprintf(file, " {};\n");
+      hm_printf(stream, " {};\n");
     } else {
       fixed_str name = LatexEscape(QueryName(Q, i));
-      fprintf(file, " {$%s$};\n", name.s);
+      hm_printf(stream, " {$%s$};\n", name.s);
     }
   }
 
   // dessin des étiquettes extérieures
   if (FORMAT.label.type != 0 && FORMAT.label.outer) {
-    fprintf(file, "\n");
-    fprintf(file, "\\tikzset{every node/.style={draw=none,minimum size=%.3lfpt}}\n", OUT.vSize);
+    hm_printf(stream, "\n");
+    hm_printf(stream, "\\tikzset{every node/.style={draw=none,minimum size=%.3lfpt}}\n", OUT.vSize);
     for (int i = 0; i < Q->n; ++i) {
-      fprintf(file, "  \\node");
+      hm_printf(stream, "  \\node");
       if (FORMAT.vSize == 1) {
         double sz = sizeInfo.minSize + sizeInfo.stepSize * (d[i] - sizeInfo.minDeg);
-        fprintf(file, " [minimum size=%lfpt]", sz + NODE_PADDING);
+        hm_printf(stream, " [minimum size=%lfpt]", sz + NODE_PADDING);
       }
       fixed_str name = LatexEscape(QueryName(Q, i));
-      fprintf(file, " at (%d) [above left] {$%s$};\n", i, name.s);
+      hm_printf(stream, " at (%d) [above left] {$%s$};\n", i, name.s);
     }
   }
 
-  fprintf(file, "\n");
-  fprintf(file, "  \\graph {\n");
+  hm_printf(stream, "\n");
+  hm_printf(stream, "  \\graph {\n");
 }
 
 
-void OutTikzEnd(FILE * file, query * Q, int d[Q->n])
+void OutTikzEnd(HM_OutputStream * stream, query * Q, int d[Q->n])
 /* Fin de la sortie du format LaTeX utilisant TikZ. */
 {
   (void)d;
-  fprintf(file, "  };\n");
+  hm_printf(stream, "  };\n");
 
   if (VIEW.caption != NULL) { // légende
     double x = (Q->xy->bbox.xMin + Q->xy->bbox.xMax) / 2.,
       y = Q->xy->bbox.yMax + (Q->xy->bbox.yMax - Q->xy->bbox.yMin) / 10.;
     fixed_str caption = LatexEscape(FormatCaption(Q, VIEW.caption).s);
-    fprintf(file, "\n");
-    fprintf(file, "\\tikzset{every node/.style={draw=none}}\n");
-    fprintf(file, "\\node at (%lf, %lf) {%s};\n", x, y, caption.s);
+    hm_printf(stream, "\n");
+    hm_printf(stream, "\\tikzset{every node/.style={draw=none}}\n");
+    hm_printf(stream, "\\node at (%lf, %lf) {%s};\n", x, y, caption.s);
   }
 
-  fprintf(file, "\\end{tikzpicture}\n");
-  fprintf(file, "\n");
-  fprintf(file, "\\end{document}\n");
+  hm_printf(stream, "\\end{tikzpicture}\n");
+  hm_printf(stream, "\n");
+  hm_printf(stream, "\\end{document}\n");
 }

@@ -53,51 +53,52 @@ static void PrintStack(bool tree)
   séparateurs de groupes.
 */
 {
-  (void)tree;
+  HM_OutputStream * stream = hm_use_o_file(stdout);
   if (QSTACK.cur < 0 && QSTACK.grpCur < 0) {
-    printf("The stack is empty.\n");
-  } else if (ARGS.caseI == 0) {
+    hm_printf(stream, "The stack is empty.\n");
+  } else if (!tree) {
     int grp = 0;
     char const * prefix = "";
     for (int q = 0; q <= QSTACK.cur + 1; ++q) {
       while (grp <= QSTACK.grpCur && QSTACK.groupSeps[grp].pos == q) {
         if (QSTACK.groupSeps[grp].type == GROUP_OPENING) {
-          printf("%s[", prefix);
+          hm_printf(stream, "%s[", prefix);
           prefix = " ";
         } else {
-          printf(" ]");
+          hm_printf(stream, " ]");
           prefix = "; ";
         }
         ++grp;
       }
       if (q <= QSTACK.cur) {
-        printf("%s", prefix);
-        PrintGraphName(stdout, QSTACK.stack[q], false);
+        hm_printf(stream, "%s", prefix);
+        PrintGraphName(stream, QSTACK.stack[q], false);
         prefix = "; ";
       }
     }
-    printf("\n");
+    hm_printf(stream, "\n");
   } else {
     int grp = 0, level = 0;
     for (int q = 0; q <= QSTACK.cur + 1; ++q) {
       while (grp <= QSTACK.grpCur && QSTACK.groupSeps[grp].pos == q) {
         bool opening = QSTACK.groupSeps[grp].type == GROUP_OPENING;
         level += opening ? 0 : -1;
-        printf("%*s%s\n", level * 2, "", opening ? "[" : "]");
+        hm_printf(stream, "%*s%s\n", level * 2, "", opening ? "[" : "]");
         level += opening ? 1 : 0;
         ++grp;
       }
       if (q <= QSTACK.cur) {
-        printf("%*s", level * 2, "");
+        hm_printf(stream, "%*s", level * 2, "");
         query * Q = QSTACK.stack[q];
         if (Q->id >= 0) {
-          printf("[%d] ", Q->id);
+          hm_printf(stream, "[%d] ", Q->id);
         }
-        PrintGraphName(stdout, Q, true);
-        printf("\n");
+        PrintGraphName(stream, Q, true);
+        hm_printf(stream, "\n");
       }
     }
   }
+  hm_o_close(stream);
 }
 
 
@@ -188,9 +189,11 @@ bool ParseMiscOptions(void)
   } else if (ARG_EQ("-print-seeds")) {
     printf("Main seed: %" PRIu64 "\n", FORMAT.mainSeed);
     if (QSTACK.cur >= 0) {
+      HM_OutputStream * stream = hm_use_o_file(stdout);
       printf("Query seeds: ");
-      PrintGraphName(stdout, QSTACK.stack[QSTACK.cur], true);
+      PrintGraphName(stream, QSTACK.stack[QSTACK.cur], true);
       printf("\n");
+      hm_o_close(stream);
     }
   } else if (ARG_IN("-print-stack", "-print-stack-tree")) {
     PrintStack(ARGS.caseI >= 1);
