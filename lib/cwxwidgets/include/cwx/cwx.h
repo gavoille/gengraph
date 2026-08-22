@@ -6,11 +6,11 @@
 #include "frame.h"
 
 
-CFUNC void cwxEntry(int argc, char * argv[], int (* theMain)(int argc, char * argv[]));
+DeclFunc(void, cwxEntry, (int argc; char * * argv; int (* theMain)(int argc, char * argv[]); void (* theEnd)(void)));
 
-#define cwxMAIN(func) \
+#define cwxMAIN(func, ...) \
    int main(int argc, char * argv[]) \
-   { cwxEntry(argc, argv, func); }
+   { call_func(cwxEntry, (argc, argv, func, ## __VA_ARGS__)); }
 
 
 #endif

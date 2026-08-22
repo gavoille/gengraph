@@ -1,14 +1,18 @@
 #include "common.hpp"
 
+#include <cwx/cwx.h>
+
 #include <wx/app.h>
 
 
 static int (* cwxMain)(int argc, char * argv[]);
+static void (* cwxEnd)();
 
 
 class cwxApp : public wxApp {
    public:
       bool OnInit() override;
+      int OnExit() override;
 };
 
 bool cwxApp::OnInit()
@@ -26,13 +30,22 @@ bool cwxApp::OnInit()
    return true;
 }
 
+int cwxApp::OnExit()
+{
+   if (cwxEnd != nullptr) {
+      cwxEnd();
+   }
+   return wxApp::OnExit();
+}
+
 
 wxIMPLEMENT_WX_THEME_SUPPORT
 wxIMPLEMENT_APP_NO_MAIN(cwxApp);
 
 
-CFUNC void cwxEntry(int argc, char * argv[], int (* theMain)(int argc, char * argv[]))
+DefFunc(cwxEntry)
 {
-   cwxMain = theMain;
-   wxEntry(argc, argv);
+   cwxMain = arg.theMain;
+   cwxEnd = arg.theEnd;
+   wxEntry(arg.argc, arg.argv);
 }

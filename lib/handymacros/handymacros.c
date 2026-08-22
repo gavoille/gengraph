@@ -325,7 +325,7 @@ static int hm_string_vprintf(void * stream, char const * format, va_list va)
       str->data.len = str->pos + len + 1;
       dynarr_grow(&str->data);
    }
-   str->pos += sprintf(str->data.data + str->pos, format, va2);
+   str->pos += vsprintf(str->data.data + str->pos, format, va2);
    va_end(va2);
    return len;
 }

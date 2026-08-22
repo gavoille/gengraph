@@ -20,6 +20,7 @@ LDLIBS := -L$(BUILD)/lib -lclih -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(D
 MAKEFLAGS += --no-print-directory
 
 ifeq (1,$(USE_WX))
+	LIB += $(BUILD)/lib/libcwx.a
 	CFLAGS += `wx-config --cflags` -DUSE_WX
 	LDLIBS := -lcwx $(LDLIBS) -lwxsvg `wx-config --libs` -lstdc++
 endif
@@ -156,7 +157,7 @@ $(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 	$(LINK.c) $< $(LDLIBS) -o $@
 tools/gui/compile_flags.txt: Makefile
 	echo $(subst -I,-I../../,$(CFLAGS)) `wx-config --cflags` | tr " " "\n" > $@
-$(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) $(BUILD)/lib/libcwx.a | $(BUILD)/tools
+$(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/tools
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(OBJDIR)/**.o $(LDLIBS) -o $@'
 	$(LINK.c) $< $(OBJ_NO_MAIN) $(LDLIBS) -o $@
 

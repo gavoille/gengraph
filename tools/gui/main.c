@@ -20,7 +20,7 @@ cwxFrame * frame;
 cwxStaticBitmap statBmp;
 cwxCheckBox directedCheck, loopCheck;
 
-fixed_str graphClassesBufs[1024];
+char * graphClassesFreeable[1024];
 char const * graphClasses[1024];
 command_config const * graphConfigs[1024];
 size_t nbGraphClasses = 0;
@@ -33,11 +33,13 @@ bool graphIsScaled = true;
 void registerGraphClasses(size_t confsLen, command_config const confs[confsLen])
 {
   for (size_t confIndex = 0; confIndex < confsLen; ++confIndex) {
-    size_t pos = sprintf(graphClassesBufs[nbGraphClasses].s, "%s", confs[confIndex].names[0]);
+    HM_OutputStream * graphClass = hm_open_o_string();
+    hm_printf(graphClass, "%s", confs[confIndex].names[0]);
     for (int nameIndex = 1; nameIndex < confs[confIndex].nbNames; ++nameIndex) {
-      pos += sprintf(graphClassesBufs[nbGraphClasses].s + pos, ", %s", confs[confIndex].names[nameIndex]);
+      hm_printf(graphClass, ", %s", confs[confIndex].names[nameIndex]);
     }
-    graphClasses[nbGraphClasses] = graphClassesBufs[nbGraphClasses].s;
+    graphClasses[nbGraphClasses] = graphClassesFreeable[nbGraphClasses] = hm_get_o_string(graphClass);
+    hm_o_close(graphClass);
     graphConfigs[nbGraphClasses] = &confs[confIndex];
     ++nbGraphClasses;
   }
@@ -149,4 +151,11 @@ int cwxMain(int argc, char * argv[])
   return EXIT_SUCCESS;
 }
 
-cwxMAIN(cwxMain);
+void cwxEnd(void)
+{
+  for (size_t index = 0; index < nbGraphClasses; ++index) {
+    free(graphClassesFreeable[index]);
+  }
+}
+
+cwxMAIN(cwxMain, cwxEnd);
