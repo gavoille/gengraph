@@ -7,6 +7,26 @@
 #include <gengraph/xy.h>
 
 
+static void free_command_data(command_data * C)
+{
+  free(C->param.i);
+  free(C->param.d);
+  for (size_t sNum = 0; sNum < C->param.sLen; ++sNum) {
+    free(C->param.s[sNum]);
+  }
+  free(C->param.s);
+  for (size_t Qnum = 0; Qnum < C->param.QLen; ++Qnum) {
+    free_query(C->param.Q[Qnum]);
+  }
+  free(C->param.Q);
+  free_intsel(C->param.sel);
+  for (size_t tNum = 0; tNum < C->param.tLen; ++tNum) {
+    free_test(C->param.t[tNum]);
+  }
+  free(C->param.t);
+}
+
+
 /*
   Vérificateurs et générateurs pour les structures *_info.
 
@@ -638,8 +658,9 @@ static void CommandParamVariantCL(command_data * C, command_param param)
   }
   int index = index_in_str_array(NextArg("keyword"), param.variant.names, param.variant.nb);
   if (index >= 0) {
-    if (param.variant.checkHelpIndex > 0) {
-      CheckHelp(param.variant.checkHelpIndex);
+    if (param.variant.checkHelpIndex > 0 && CheckHelp(param.variant.checkHelpIndex)) {
+      free_command_data(C);
+      longjmp(ARGS.backToParsing, 1);
     }
     C->param.i[C->param.iLen - 1] = index;
   } else if (param.variant.mandatory) {

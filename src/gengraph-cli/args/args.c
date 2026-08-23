@@ -105,9 +105,15 @@ void ParseArgs(int begin, int end)
   int oldArgc = ARGS.argc;
   ARGS.argc = end;
   for (ARGS.argi = begin; ARGS.argi < end; ++ARGS.argi) {
+    if (setjmp(ARGS.backToParsing) != 0) {
+      ++ARGS.argi;
+      if (ARGS.argi >= end) {
+        break;
+      }
+    }
     ARGS.cur = ARGS.argv[ARGS.argi];
-    CheckHelp(0);
-    if (ARG_EQ("-op")) { // opération
+    if (CheckHelp(0)) {
+    } else if (ARG_EQ("-op")) { // opération
       UseQuery(ParseOperationArgs(), true);
     } else if (strchr("-?{}[]", ARGS.cur[0]) != NULL) { // option
       ParseOptionArgs();

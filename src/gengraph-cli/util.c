@@ -7,6 +7,8 @@
   #include <cwx/cwx.h>
 #endif
 
+#include <unistd.h>
+
 
 void PrintInvocationCmd(HM_OutputStream * stream)
 /*
@@ -21,7 +23,16 @@ void PrintInvocationCmd(HM_OutputStream * stream)
   }
 }
 
-bool OpenPathWithSystem(char const * dflEnvName, char const * path)
+int OpenPathWithSystem(char const * dflEnvName, char const * path)
+/*
+  Tente d'ouvrir un fichier ou une URL avec le programme par défaut dans
+  l'environnement. dflEnvName est le nom d'une variable d'environnement
+  contenant éventuellement le chemin vers ce programme.
+
+  Renvoie 0 si l'exécution s'est bien passée ou a été tentée dans un
+  programme enfant. Renvoie 1 si elle a échoué, 2 si on est dans un
+  programme enfant et qu'elle a échoué.
+*/
 {
   char const * dflOpener = getenv(dflEnvName); // on en essaie plein
   char const * const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
@@ -51,7 +62,7 @@ bool OpenPathWithSystem(char const * dflEnvName, char const * path)
     success = cwxShell(cmd);
     free(cmd);
   }
-  return success;
+  return success ? 0 : 1;
 
 #elif defined _POSIX_C_SOURCE
   if (fork() <= 0) {
@@ -62,12 +73,12 @@ bool OpenPathWithSystem(char const * dflEnvName, char const * path)
     for_array (char const *, opener, fileOpeners) {
       execlp(opener, opener, path, NULL);
     }
-    return false;
+    return 2;
   }
-  return true;
+  return 0;
 
 #else
-  return false;
+  return 1;
 #endif
 }
 

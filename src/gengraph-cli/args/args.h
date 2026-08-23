@@ -5,6 +5,8 @@
 #include "../algos/props.h"
 #include "../help.h"
 
+#include <setjmp.h>
+
 
 // Teste le paramètre actuel sur une ou plusieurs chaines de caractères
 #define ARG_EQ(str) (strcmp(ARGS.cur, str) == 0)
@@ -21,6 +23,8 @@ typedef struct {
   size_t stackLen, stack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
 
   size_t nbBlockOpen, blockOpen[STACK_LEN]; // positions des ouvertures de blocs dans argv
+
+  jmp_buf backToParsing; // pour revenir à la suite de l'analyse des arguments
 } args_data;
 
 extern args_data ARGS;

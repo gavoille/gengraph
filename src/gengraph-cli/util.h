@@ -7,7 +7,7 @@
 
 void PrintInvocationCmd(HM_OutputStream * stream);
 
-bool OpenPathWithSystem(char const * dflEnvName, char const * path);
+int OpenPathWithSystem(char const * dflEnvName, char const * path);
 
 
 char const * TopChrono(int i);

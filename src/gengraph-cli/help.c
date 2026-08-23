@@ -91,6 +91,10 @@ static fixed_str PathToUrl(char const * path)
 }
 
 
+#ifdef _POSIX_C_SOURCE
+  static int stdoutCopy = -1;
+#endif
+
 static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 /*
   Essaie d'exécuter less pour afficher la sortie.
@@ -121,6 +125,7 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
     exit(EXIT_SUCCESS);
   } else {
     if (childPid == 0) { // redirection de la sortie si un processus a bien été créé
+      stdoutCopy = dup(STDOUT_FILENO);
       dup2(pipeFd[1], STDOUT_FILENO);
     }
     close(pipeFd[0]);
@@ -130,6 +135,18 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 }
 #define SetPrintToLess(...) _SetPrintToLess(array_len((FILE * []){ __VA_ARGS__ }), (FILE * []){ __VA_ARGS__ })
 
+static void GetStdoutBack(void)
+{
+  fflush(stdout);
+#ifdef _POSIX_C_SOURCE
+  if (stdoutCopy >= 0) {
+    dup2(stdoutCopy, STDOUT_FILENO);
+    close(stdoutCopy);
+    stdoutCopy = -1;
+  }
+#endif
+}
+
 static void OpenHtmlHelp(char const * anchor)
 /* Tente d'ouvrir l'aide HTML à l'ancre spécifiée. */
 {
@@ -137,13 +154,16 @@ static void OpenHtmlHelp(char const * anchor)
   if (anchor != NULL) {
     sprintf(url.s + strlen(url.s), "#%s", anchor);
   }
-  if (!OpenPathWithSystem("URL_OPENER", url.s)) {
+  int execResult = OpenPathWithSystem("URL_OPENER", url.s);
+  if (execResult == 1) {
     Error(GGERR_CANNOT_OPEN_URL);
+  } else if (execResult == 2) {
+    FatalError(GGERR_CANNOT_OPEN_URL);
   }
 }
 
 
-void CheckHelp(int level)
+bool CheckHelp(int level)
 /*
   Met à jour ARGS.stack, puis vérifie si l'aide est demandée par un
   point d'interrogation dans le paramètre suivant sur la ligne de
@@ -158,11 +178,13 @@ void CheckHelp(int level)
   ARGS.stackLen = level + 1;
   if (ARGS.argi + 1 < ARGS.argc && strcmp(ARGS.argv[ARGS.argi + 1], "?") == 0) {
     HelpOnSection(GetCurInstrStr().s);
-    exit(EXIT_SUCCESS);
+    NextArg("?");
+    return true;
   }
+  return false;
 }
 
-void CheckHelpTestProp(int level, bool isProp)
+bool CheckHelpTestProp(int level, bool isProp)
 {
   ARGS.stack[level] = ARGS.argi;
   ARGS.stackLen = level + 1;
@@ -171,15 +193,18 @@ void CheckHelpTestProp(int level, bool isProp)
     char option[strlen(primaryOption) + strlen(ARGS.cur) + 2];
     sprintf(option, "%s %s", primaryOption, ARGS.cur);
     HelpOnSection(option);
-    exit(EXIT_SUCCESS);
+    NextArg("?");
+    return true;
   }
+  return false;
 }
 
 char const * _NextArg(char const * desc, ScanfElem toScan)
 /*
   Fournit le prochain paramètre de la ligne de commande.
-  S'il n'existe pas ou si c'est « ? », on affiche un message d'erreur
-  et la section de l'aide qui convient.
+  S'il n'existe pas ou si c'est « ? » (sauf si c'est censé être « ? »
+  d'après desc), on affiche un message d'erreur et la section de l'aide
+  qui convient.
 
   desc est le nom du paramètre, qui sera donné à l'utilisateur en cas
   d'erreur.
@@ -189,7 +214,7 @@ char const * _NextArg(char const * desc, ScanfElem toScan)
   if (desc == NULL || desc[0] == '\0') desc = "(non précisé)";
   if (ARGS.argi >= ARGS.argc) {
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, desc);
-  } else if (strcmp(ARGS.argv[ARGS.argi], "?") == 0) {
+  } else if (strcmp(ARGS.argv[ARGS.argi], "?") == 0 && strcmp(desc, "?") != 0) {
     FatalErrorSeeHelp(GGERR_PARAMETER_HAS_NO_HELP_SECTION, ARGS.cur);
   }
   ARGS.cur = ARGS.argv[ARGS.argi];
@@ -282,6 +307,7 @@ void Help(void)
   Clih_printManual(manual, changelog);
   fclose(manual);
   if (changelog != NULL) fclose(changelog);
+  GetStdoutBack();
 }
 
 void HelpAPropos(void)
@@ -298,7 +324,7 @@ void HelpAPropos(void)
     sprintf(error.s, "(!)**Aucune entrée contenant le texte « %s » trouvée.**(!)", ARGS.cur);
     printf("   %s\n\n", Clih_formatAndWrap(error.s).s);
   }
-  exit(EXIT_SUCCESS);
+  GetStdoutBack();
 }
 
 
@@ -324,6 +350,7 @@ void ListCommands(int mode)
   if (!success) {
     printf("   %s\n\n", Clih_formatAndWrap("(!)**Aucune entrée trouvée ! Veuillez réinstaller l'application.**(!)").s);
   }
+  GetStdoutBack();
 }
 
 
@@ -339,5 +366,4 @@ void Version(void)
   }
   printf("%s%s", line.s, line.s[strlen(line.s) - 1] == '\n' ? "" : "\n");
   fclose(manual);
-  exit(EXIT_SUCCESS);
 }

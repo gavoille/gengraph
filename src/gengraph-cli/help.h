@@ -21,8 +21,8 @@ typedef struct {
 } ScanfElem; // pour NextArg() : permet de rendre facultatifs les paramètres de la fonction
 
 
-void CheckHelp(int level);
-void CheckHelpTestProp(int level, bool isProp);
+bool CheckHelp(int level);
+bool CheckHelpTestProp(int level, bool isProp);
 char const * _NextArg(char const * desc, ScanfElem toScan);
 #define NextArg(desc, ...) _NextArg(desc, (ScanfElem){ __VA_ARGS__ })
 bool HasThisNextArg(char const * str);

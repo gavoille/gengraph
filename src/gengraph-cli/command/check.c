@@ -239,7 +239,9 @@ void CommandData2Check(command_data * C)
 void ParseCheckArgs(void)
 {
   NextArg("mode"); // va sur le paramètre juste après -check
-  CheckHelp(1);
+  if (CheckHelp(1)) {
+    return;
+  }
 
   for (size_t i = 0; i < NB_CHECKS; ++i) {
     for (int j = 0; j < CHECKS[i].nbNames; ++j) {

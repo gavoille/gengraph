@@ -36,8 +36,8 @@ bool ParseOutputSettingsOptions(void)
     FORMAT.header = false;
   } else if (ARG_EQ("-vsize")) {
     NextArg("mode");
-    CheckHelp(1);
-    if (ARG_EQ("deg")) {
+    if (CheckHelp(1)) {
+    } else if (ARG_EQ("deg")) {
       FORMAT.vSize = 1;
     } else if (ARG_EQ("none")) {
       FORMAT.vSize = 0;
@@ -52,8 +52,8 @@ bool ParseOutputSettingsOptions(void)
 
   } else if (ARG_EQ("-vcolor")) {
     NextArg("mode");
-    CheckHelp(1);
-    if (ARG_IN(
+    if (CheckHelp(1)) {
+    } else if (ARG_IN(
           [VCOLOR_NONE] = "none", [VCOLOR_DEG] = "deg", [VCOLOR_DEGR] = "degr",
           [VCOLOR_DEGM] = "degm", [VCOLOR_RANDG] = "randg", [VCOLOR_KCOLOR] = "kcolor",
         )) {
@@ -76,14 +76,13 @@ bool ParseOutputSettingsOptions(void)
 
   } else if (ARG_EQ("-view")) {
     NextArg("option");
-    CheckHelp(1);
     bool enable = true;
     if (ARG_EQ("no")) {
       enable = false;
       NextArg("option");
-      CheckHelp(1);
     }
-    if (ARG_EQ("vsize")) {
+    if (CheckHelp(1)) {
+    } else if (ARG_EQ("vsize")) {
       if (enable) {
         NextArg("f", "%lf", &VIEW.vSize);
       } else {
@@ -147,8 +146,8 @@ bool ParseOutputSettingsOptions(void)
 
   } else if (ARG_EQ("-dot")) {
     NextArg("option");
-    CheckHelp(1);
-    if (ARG_EQ("len")) {
+    if (CheckHelp(1)) {
+    } else if (ARG_EQ("len")) {
       NextArg("p", "%lf", &VIEW.dot.eLen);
     } else if (ARG_EQ("filter")) {
       VIEW.dot.filter = NextArg("f");
@@ -193,8 +192,11 @@ bool ParseOutputOptions(void)
     FORMAT.format = GG_F_AUTO;
     Output(filename, GetLastQuery(), true);
     --QSTACK.cur;
-    if (!OpenPathWithSystem("FILE_OPENER", filename)) {
+    int execResult = OpenPathWithSystem("FILE_OPENER", filename);
+    if (execResult == 1) {
       Error(GGERR_CANNOT_OPEN_FILE);
+    } else if (execResult == 2) {
+      FatalError(GGERR_CANNOT_OPEN_FILE);
     }
     FORMAT.format = oldFormat;
 

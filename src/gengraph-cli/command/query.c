@@ -80,7 +80,9 @@ query * ParseOperationArgs(void)
 */
 {
   NextArg("opération"); // va sur l'argument juste après -op
-  CheckHelp(1);
+  if (CheckHelp(1)) {
+    longjmp(ARGS.backToParsing, 1);
+  }
 
   return ParseQueryArgs(NB_OPS, OPS);
 }

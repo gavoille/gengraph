@@ -227,7 +227,9 @@ int GetPropIndex(char const * propName, bool mustHaveProp)
 */
 {
   if (mustHaveProp) {
-    CheckHelpTestProp(1, true);
+    if (CheckHelpTestProp(1, true)) {
+      longjmp(ARGS.backToParsing, 1);
+    }
   }
   int i = 0;
   while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, propName) != 0) {
@@ -292,7 +294,9 @@ static void ParseTestArgsRec(int begin, int end, void * data)
     if (ParseControlFlowOptions(firstBlockOpen, &ParseTestArgsRec, testsStack)) {
 
     } else if (ARG_IN("}and", "}or")) {
-      CheckHelpTestProp(1, false);
+      if (CheckHelpTestProp(1, false)) {
+        longjmp(ARGS.backToParsing, 1);
+      }
       if (ARGS.nbBlockOpen <= firstBlockOpen) {
         FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
       } else if (!HasClosedGroupAtEnd()) {
@@ -305,7 +309,9 @@ static void ParseTestArgsRec(int begin, int end, void * data)
       while (QSTACK.grpCur >= grp && QSTACK.cur >= QSTACK.groupSeps[grp].pos) {
         ParseTestArgsRec(begin, end, testsStack);
         char const * testName = ARGS.cur;
-        CheckHelpTestProp(1, false);
+        if (CheckHelpTestProp(1, false)) {
+          longjmp(ARGS.backToParsing, 1);
+        }
         command_data C = CommandParamsCommandLine(*testConf);
         qtest_t * test = CommandData2Test(&C);
         test->name = testName;
@@ -318,7 +324,9 @@ static void ParseTestArgsRec(int begin, int end, void * data)
       QSTACK.grpCur = min(grp - 1, QSTACK.grpCur);
 
     } else {
-      CheckHelpTestProp(1, false);
+      if (CheckHelpTestProp(1, false)) {
+        longjmp(ARGS.backToParsing, 1);
+      }
 
       qtest_t * test = ParseTestComponentArgs();
       while (testsStack->len > TSTACK.len) { // met à jour la pile de tests locale

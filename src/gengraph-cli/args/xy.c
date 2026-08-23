@@ -67,7 +67,9 @@ void ParseXYArgs(void)
 */
 {
   NextArg("option"); // va sur le paramètre juste après -xy
-  CheckHelp(1);
+  if (CheckHelp(1)) {
+    return;
+  }
 
   query * Q = GetLastQNonInit(false);
 
