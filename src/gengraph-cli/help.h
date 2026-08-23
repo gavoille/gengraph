@@ -16,16 +16,16 @@
 
 
 typedef struct {
-  cstring format;
+  char const * format;
   void * ptr;
 } ScanfElem; // pour NextArg() : permet de rendre facultatifs les paramètres de la fonction
 
 
 void CheckHelp(int level);
 void CheckHelpTestProp(int level, bool isProp);
-cstring _NextArg(cstring desc, ScanfElem toScan);
+char const * _NextArg(char const * desc, ScanfElem toScan);
 #define NextArg(desc, ...) _NextArg(desc, (ScanfElem){ __VA_ARGS__ })
-bool HasThisNextArg(cstring str);
+bool HasThisNextArg(char const * str);
 void HelpOnSection(char const * instr);
 fixed_str GetCurInstrStr(void);
 

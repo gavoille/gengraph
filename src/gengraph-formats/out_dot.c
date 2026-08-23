@@ -66,7 +66,7 @@ static int TransferInToOut(void * arg)
 {
   transfer_streams_t * streams = arg;
   char buf[512];
-  while (!hm_feof(streams->in)) {
+  while (!hm_eof(streams->in)) {
     size_t nbRead = hm_read(streams->in, buf, sizeof(buf));
     hm_write(streams->out, buf, nbRead);
   }

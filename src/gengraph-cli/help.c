@@ -1,13 +1,14 @@
 #include "args/args.h"
 #include "config.h"
+#include "util.h"
 #include "command/args.h"
-
-#include <unistd.h>
 
 #include <clih.h>
 
+#include <unistd.h>
 
-static fixed_str GetFilePath(cstring filename, cstring folder)
+
+static fixed_str GetFilePath(char const * filename, char const * folder)
 /* Obtient le chemin vers un fichier du programme. */
 {
   fixed_str filePath;
@@ -16,7 +17,7 @@ static fixed_str GetFilePath(cstring filename, cstring folder)
     --len;
   }
   if (APP_PATHS.relative) {
-    cstring lastSep = strrchr(ARGS.argv[0], '/');
+    char const * lastSep = strrchr(ARGS.argv[0], '/');
     if (lastSep == NULL) {
       lastSep = strrchr(ARGS.argv[0], '\\');
     }
@@ -35,7 +36,7 @@ static fixed_str GetFilePath(cstring filename, cstring folder)
   return filePath;
 }
 
-static fixed_str Cygpath(cstring path)
+static fixed_str Cygpath(char const * path)
 /*
   Appelle le programme cygpath afin de transformer un chemin Unix en
   chemin Windows dans un environnement Cygwin ou MSYS. Hors Cygwin ou
@@ -74,10 +75,10 @@ static fixed_str Cygpath(cstring path)
   return result;
 }
 
-static fixed_str PathToUrl(cstring path)
+static fixed_str PathToUrl(char const * path)
 /* Transforme un chemin en URL commençant par file://. */
 {
-  cstring wd = getenv("PWD");
+  char const * wd = getenv("PWD");
   fixed_str absolutePath;
   if (path[0] == '/' || (path[0] != '\0' && path[1] == ':') || wd == NULL) {
     strcpy(absolutePath.s, path);
@@ -129,23 +130,16 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 }
 #define SetPrintToLess(...) _SetPrintToLess(array_len((FILE * []){ __VA_ARGS__ }), (FILE * []){ __VA_ARGS__ })
 
-static void OpenHtmlHelp(cstring anchor)
+static void OpenHtmlHelp(char const * anchor)
 /* Tente d'ouvrir l'aide HTML à l'ancre spécifiée. */
 {
   fixed_str url = PathToUrl(GetFilePath("gengraph.html", APP_PATHS.doc).s);
   if (anchor != NULL) {
     sprintf(url.s + strlen(url.s), "#%s", anchor);
   }
-  cstring dflOpener = getenv("URL_OPENER");
-  if (dflOpener != NULL) {
-    execlp(dflOpener, dflOpener, url.s, NULL);
-    execl(dflOpener, dflOpener, url.s, NULL);
+  if (!OpenPathWithSystem("URL_OPENER", url.s)) {
+    Error(GGERR_CANNOT_OPEN_URL);
   }
-  cstring const urlOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
-  for_array (cstring, opener, urlOpeners) { // on en essaie plein
-    execlp(opener, opener, url.s, NULL);
-  }
-  FatalError(GGERR_CANNOT_OPEN_URL);
 }
 
 
@@ -181,7 +175,7 @@ void CheckHelpTestProp(int level, bool isProp)
   }
 }
 
-cstring _NextArg(cstring desc, ScanfElem toScan)
+char const * _NextArg(char const * desc, ScanfElem toScan)
 /*
   Fournit le prochain paramètre de la ligne de commande.
   S'il n'existe pas ou si c'est « ? », on affiche un message d'erreur
@@ -221,7 +215,7 @@ cstring _NextArg(cstring desc, ScanfElem toScan)
   return ARGS.cur;
 }
 
-bool HasThisNextArg(cstring str)
+bool HasThisNextArg(char const * str)
 /*
   Si le prochain argument de la ligne de commande est str, avance vers
   lui et renvoie vrai. Sinon, renvoie faux.
@@ -244,6 +238,7 @@ void HelpOnSection(char const * instr)
     }
     htmlInstr[array_len(htmlInstr) - 1] = '\0';
     OpenHtmlHelp(htmlInstr);
+    return;
   }
   Clih_updateWinSize(STDOUT_FILENO);
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
@@ -277,6 +272,7 @@ void Help(void)
 {
   if (SETT.htmlHelp) {
     OpenHtmlHelp(NULL);
+    return;
   }
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb"),
     * changelog = fopen(GetFilePath("CHANGELOG.txt", APP_PATHS.data).s, "rb");
@@ -286,7 +282,6 @@ void Help(void)
   Clih_printManual(manual, changelog);
   fclose(manual);
   if (changelog != NULL) fclose(changelog);
-  exit(EXIT_SUCCESS);
 }
 
 void HelpAPropos(void)
@@ -318,6 +313,7 @@ void ListCommands(int mode)
     fixed_str htmlId; // identifiant spécial appréhendé en JavaScript
     sprintf(htmlId.s, "-html%s", ARGS.cur);
     OpenHtmlHelp(htmlId.s);
+    return;
   }
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
@@ -328,7 +324,6 @@ void ListCommands(int mode)
   if (!success) {
     printf("   %s\n\n", Clih_formatAndWrap("(!)**Aucune entrée trouvée ! Veuillez réinstaller l'application.**(!)").s);
   }
-  exit(EXIT_SUCCESS);
 }
 
 

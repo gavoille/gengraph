@@ -198,7 +198,7 @@ static bool hm_i_string_seek(void * stream, long offset, int whence)
    return true;
 }
 
-static bool hm_string_feof(void * stream)
+static bool hm_string_eof(void * stream)
 {
    ISStringData * str = stream;
    return str->reached_eof;
@@ -210,7 +210,7 @@ static HM_InputStreamInterface hm_i_string_interface = {
    hm_string_read,
    hm_i_string_tell,
    hm_i_string_seek,
-   hm_string_feof,
+   hm_string_eof,
 };
 
 
@@ -229,8 +229,8 @@ static long hm_file_tell(void * stream)
 static bool hm_file_seek(void * stream, long offset, int whence)
 { return fseek(stream, offset, whence) == 0; }
 
-static bool hm_file_feof(void * stream)
-{ return feof(stream) != 0; }
+static bool hm_file_eof(void * stream)
+{ return feof((FILE *)stream) != 0; } // Explicit conversion required for MSYS/Cygwin
 
 static HM_InputStreamInterface hm_i_file_interface = {
    hm_file_close,
@@ -238,7 +238,7 @@ static HM_InputStreamInterface hm_i_file_interface = {
    hm_file_read,
    hm_file_tell,
    hm_file_seek,
-   hm_file_feof,
+   hm_file_eof,
 };
 
 
@@ -302,8 +302,8 @@ long hm_i_tell(HM_InputStream * is)
 bool hm_i_seek(HM_InputStream * is, long offset, int whence)
 { return is->interface->seek(is->stream, offset, whence); }
 
-bool hm_feof(HM_InputStream * is)
-{ return is->interface->feof(is->stream); }
+bool hm_eof(HM_InputStream * is)
+{ return is->interface->eof(is->stream); }
 
 
 DeclareDynArr(char);

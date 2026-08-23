@@ -432,7 +432,7 @@ typedef struct HM_InputStreamInterface {
    size_t (* read)(void * stream, void * buf, size_t size);
    long (* tell)(void * stream);
    bool (* seek)(void * stream, long offset, int whence);
-   bool (* feof)(void * stream);
+   bool (* eof)(void * stream);
 } HM_InputStreamInterface;
 
 typedef struct HM_InputStream {
@@ -451,7 +451,7 @@ CFUNC int hm_scanf_(HM_InputStream * is, char const * format, ...);
 CFUNC size_t hm_read(HM_InputStream * is, void * buf, size_t size);
 CFUNC long hm_i_tell(HM_InputStream * is);
 CFUNC bool hm_i_seek(HM_InputStream * is, long offset, int whence);
-CFUNC bool hm_feof(HM_InputStream * is);
+CFUNC bool hm_eof(HM_InputStream * is);
 
 
 typedef struct HM_OutputStreamInterface {

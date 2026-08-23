@@ -3,6 +3,10 @@
 #include <gengraph/util/misc.h>
 #include <gengraph-formats/format.h>
 
+#ifdef USE_WX
+  #include <cwx/cwx.h>
+#endif
+
 
 void PrintInvocationCmd(HM_OutputStream * stream)
 /*
@@ -15,6 +19,56 @@ void PrintInvocationCmd(HM_OutputStream * stream)
     char const * arg = ARGS.argv[argNum];
     hm_printf(stream, strchr(arg, ' ') != NULL ? " '%s'" : " %s", arg);
   }
+}
+
+bool OpenPathWithSystem(char const * dflEnvName, char const * path)
+{
+  char const * dflOpener = getenv(dflEnvName); // on en essaie plein
+  char const * const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
+  (void)path; (void)dflOpener; (void)fileOpeners;
+
+#if defined USE_WX
+  #if defined _WIN32
+    #define REDIR_NULL " 2> nul"
+  #elif defined _POSIX_C_SOURCE
+    #define REDIR_NULL " 2> /dev/null"
+  #else
+    #define REDIR_NULL ""
+  #endif
+
+  char * cmd;
+  bool success = false;
+  if (dflOpener != NULL) {
+    cmd = hm_asprintf("\"%s\" %s" REDIR_NULL, dflOpener, path);
+    success = cwxShell(cmd);
+    free(cmd);
+  }
+  for_array (char const *, opener, fileOpeners) {
+    if (success) {
+      break;
+    }
+    cmd = hm_asprintf("%s %s" REDIR_NULL, opener, path);
+    success = cwxShell(cmd);
+    free(cmd);
+  }
+  return success;
+
+#elif defined _POSIX_C_SOURCE
+  if (fork() <= 0) {
+    if (dflOpener != NULL) {
+      execlp(dflOpener, dflOpener, path, NULL);
+      execl(dflOpener, dflOpener, path, NULL);
+    }
+    for_array (char const *, opener, fileOpeners) {
+      execlp(opener, opener, path, NULL);
+    }
+    return false;
+  }
+  return true;
+
+#else
+  return false;
+#endif
 }
 
 

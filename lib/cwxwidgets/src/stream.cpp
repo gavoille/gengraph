@@ -35,7 +35,7 @@ static bool cwxInputSeek(void * stream, long offset, int whence)
    return in->stream->SeekI(offset, mode) != wxInvalidOffset;
 }
 
-static bool cwxInputFeof(void * stream)
+static bool cwxInputEof(void * stream)
 {
    cwxInputStream * in = static_cast<cwxInputStream *>(stream);
    return in->stream->Eof();
@@ -47,7 +47,7 @@ static HM_InputStreamInterface cwxInputInterface = {
    cwxInputRead,
    cwxInputTell,
    cwxInputSeek,
-   cwxInputFeof,
+   cwxInputEof,
 };
 
 HM_InputStream * cwxOpenInputWithHM(wxInputStream * input, bool toDelete)
