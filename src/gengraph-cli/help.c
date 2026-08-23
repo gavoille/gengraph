@@ -5,6 +5,9 @@
 
 #include <clih.h>
 
+#ifdef _POSIX_C_SOURCE
+  #include <sys/wait.h>
+#endif
 #include <unistd.h>
 
 
@@ -95,6 +98,7 @@ static fixed_str PathToUrl(char const * path)
 
 
 #ifdef _POSIX_C_SOURCE
+  static pid_t lessPid = -1;
   static int stdoutCopy = -1;
 #endif
 
@@ -107,11 +111,12 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
   (void)nbOpenFiles; (void)openFiles;
 #ifdef _POSIX_C_SOURCE
   Clih_updateWinSize(STDOUT_FILENO);
+  lessPid = getpid();
   int pipeFd[2];
   pipe(pipeFd);
-  pid_t childPid = fork();
-  if (childPid > 0) {
-    // processus père, qui a la main sur le terminal
+  lessPid = fork();
+  if (lessPid == 0) {
+    // processus enfant
     dup2(pipeFd[0], STDIN_FILENO);
     close(pipeFd[0]);
     close(pipeFd[1]);
@@ -126,14 +131,13 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
       putchar(c);
     }
     exit(EXIT_SUCCESS);
-  } else {
-    if (childPid == 0) { // redirection de la sortie si un processus a bien été créé
-      stdoutCopy = dup(STDOUT_FILENO);
-      dup2(pipeFd[1], STDOUT_FILENO);
-    }
-    close(pipeFd[0]);
-    close(pipeFd[1]);
   }
+  if (lessPid > 0) { // redirection de la sortie si un processus a bien été créé
+    stdoutCopy = dup(STDOUT_FILENO);
+    dup2(pipeFd[1], STDOUT_FILENO);
+  }
+  close(pipeFd[0]);
+  close(pipeFd[1]);
 #endif
 }
 #define SetPrintToLess(...) _SetPrintToLess(array_len((FILE * []){ __VA_ARGS__ }), (FILE * []){ __VA_ARGS__ })
@@ -146,6 +150,10 @@ static void GetStdoutBack(void)
     dup2(stdoutCopy, STDOUT_FILENO);
     close(stdoutCopy);
     stdoutCopy = -1;
+  }
+  if (lessPid >= 0) {
+    waitpid(lessPid, NULL, 0);
+    lessPid = -1;
   }
 #endif
 }
