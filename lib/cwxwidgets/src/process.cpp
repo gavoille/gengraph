@@ -10,6 +10,7 @@ class cwxProcessObj : public wxProcess {
 public:
    cwxProcessObj(cwxProcess * data, bool redirect = false);
    void OnTerminate(int pid, int status) override;
+   void DetachFully();
 };
 
 cwxProcessObj::cwxProcessObj(cwxProcess * data, bool redirect)
@@ -22,8 +23,16 @@ cwxProcessObj::cwxProcessObj(cwxProcess * data, bool redirect)
 
 void cwxProcessObj::OnTerminate(int pid, int status)
 {
-   data->isTerminated = true;
-   data->terminationStatus = status;
+   if (data != nullptr) {
+      data->isTerminated = true;
+      data->terminationStatus = status;
+   }
+}
+
+void cwxProcessObj::DetachFully()
+{
+   data = nullptr;
+   Detach();
 }
 
 
@@ -51,6 +60,12 @@ DefFunc(cwxProcess_getOutputStream)
    return cwxOpenOutputWithHM(arg.process->obj->GetOutputStream(), false, [processObj]() { processObj->CloseOutput(); });
 }
 
+DefFunc(cwxProcess_detach)
+{
+   arg.process->obj->DetachFully();
+   free(arg.process);
+}
+
 DefFunc(cwxProcess_waitForTermination)
 {
    while (!arg.process->isTerminated) {
@@ -60,4 +75,10 @@ DefFunc(cwxProcess_waitForTermination)
    int terminationStatus = arg.process->terminationStatus;
    free(arg.process);
    return terminationStatus;
+}
+
+
+DefFunc(cwxShell)
+{
+   return wxShell(NullableStr(arg.cmd));
 }

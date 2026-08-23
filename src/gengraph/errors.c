@@ -173,7 +173,7 @@ void Error(int errorCode, ...)
     [GGERR_CANNOT_FORK_PROCESS] =
       "impossible de démarrer un autre programme (nécessaire pour ``%s``).",
     [GGERR_CANNOT_LAUNCH_PROGRAM] =
-      "impossible de lancer le programme ``%s`` (causes possibles : introuvable, accès non autorisé…).",
+      "impossible de lancer le programme ``%s`` (causes possibles : introuvable, accès non autorisé, pas d'API de lancement…).",
     [GGERR_PROCESS_RETURN_CODE] =
       "processus enfant ``%s`` terminé avec le code d'erreur %d.",
 

@@ -3,6 +3,10 @@
 #include <gengraph-formats/format.h>
 #include <gengraph-formats/color.h>
 
+#ifdef USE_WX
+  #include <cwx/cwx.h>
+#endif
+
 #include <unistd.h>
 
 
@@ -174,9 +178,39 @@ static void VisuFile(char const * filePath)
 /* Essaie d'ouvrir un fichier avec le logiciel configuré par l'utilisateur. */
 {
   char const * dflOpener = getenv("FILE_OPENER");
-#ifdef _POSIX_C_SOURCE
+  char const * const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
+  (void)filePath; (void)dflOpener; (void)fileOpeners;
+
+#if defined USE_WX
+  #if defined _WIN32
+    #define REDIR_NULL " 2> nul"
+  #elif defined _POSIX_C_SOURCE
+    #define REDIR_NULL " 2> /dev/null"
+  #else
+    #define REDIR_NULL ""
+  #endif
+
+  char * cmd;
+  bool success = false;
+  if (dflOpener != NULL) {
+    cmd = hm_asprintf("\"%s\" %s" REDIR_NULL, dflOpener, filePath);
+    success = cwxShell(cmd);
+    free(cmd);
+  }
+  for_array (char const *, opener, fileOpeners) {
+    if (success) {
+      break;
+    }
+    cmd = hm_asprintf("%s %s" REDIR_NULL, opener, filePath);
+    success = cwxShell(cmd);
+    free(cmd);
+  }
+  if (!success) {
+    Error(GGERR_CANNOT_OPEN_FILE);
+  }
+
+#elif defined _POSIX_C_SOURCE
   if (fork() <= 0) {
-#endif
     if (dflOpener != NULL) {
       execlp(dflOpener, dflOpener, filePath, NULL);
       execl(dflOpener, dflOpener, filePath, NULL);
@@ -185,9 +219,11 @@ static void VisuFile(char const * filePath)
     for_array (char const *, opener, fileOpeners) { // on en essaie plein
       execlp(opener, opener, filePath, NULL);
     }
-    FatalError(GGERR_CANNOT_OPEN_FILE);
-#ifdef _POSIX_C_SOURCE
+    Error(GGERR_CANNOT_OPEN_FILE);
   }
+
+#else
+  Error(GGERR_CANNOT_OPEN_FILE);
 #endif
 }
 
