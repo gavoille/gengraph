@@ -13,13 +13,21 @@
 
 #include <clih.h>
 
+#ifdef USE_WX
+  #include <cwx/cwx.h>
+#endif
+
 
 query_stack QSTACK = { .cur = -1, .grpCur = -1 };
 
 settings SETT = { .seedBits = 16 };
 
 
-int main(int argc, cstring argv[])
+#ifdef USE_WX
+int cwxMain(int argc, char * argv[])
+#else
+int main(int argc, char * argv[])
+#endif
 {
   DEBUG({
     // précaution utile car sinon on peut chercher longtemps une erreur
@@ -36,8 +44,12 @@ int main(int argc, cstring argv[])
   Clih_singleLetterVariables = true;
   Clih_showSyntaxErrors = true;
 
+  char const * argv2[argc];
+  for (int argi = 0; argi < argc; ++argi) {
+    argv2[argi] = argv[argi]; // copie requise pour passer en constant
+  }
   ARGS.argc = argc;
-  ARGS.argv = argv;
+  ARGS.argv = argv2;
 
   FORMAT.printCmd = &PrintInvocationCmd;
 
@@ -87,4 +99,10 @@ int main(int argc, cstring argv[])
       Output("-", QSTACK.stack[i], true);
     }
   }
+
+  return EXIT_SUCCESS;
 }
+
+#ifdef USE_WX
+  cwxMAIN(cwxMain);
+#endif

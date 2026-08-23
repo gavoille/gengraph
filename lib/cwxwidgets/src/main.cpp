@@ -2,8 +2,8 @@
 
 #include <cwx/cwx.h>
 
-#include <wx/app.h>
 
+wxAppConsole * cwxTheApp;
 
 static int (* cwxMain)(int argc, char * argv[]);
 static void (* cwxEnd)();
@@ -20,6 +20,8 @@ bool cwxApp::OnInit()
    if (!wxApp::OnInit()) {
       return false;
    }
+
+   cwxTheApp = this;
 
    int ret = cwxMain(argc, argv);
    if (ret != EXIT_SUCCESS) {

@@ -2,15 +2,16 @@
 #define CWX_H
 
 
-#include "misc.h"
 #include "frame.h"
+#include "misc.h"
+#include "process.h"
 
 
 DeclFunc(void, cwxEntry, (int argc; char * * argv; int (* theMain)(int argc, char * argv[]); void (* theEnd)(void)));
 
-#define cwxMAIN(func, ...) \
+#define cwxMAIN(...) \
    int main(int argc, char * argv[]) \
-   { call_func(cwxEntry, (argc, argv, func, ## __VA_ARGS__)); }
+   { call_func(cwxEntry, (argc, argv, __VA_ARGS__)); }
 
 
 #endif

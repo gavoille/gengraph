@@ -83,6 +83,7 @@ static HM_OutputStream * PipeDot(HM_OutputStream * stream)
 */
 {
   (void)stream;
+  (void)TransferInToOut;
   fflush(stdout);
 
   char const * const argv[] =
@@ -90,10 +91,10 @@ static HM_OutputStream * PipeDot(HM_OutputStream * stream)
   (void)argv;
 
 #if defined USE_WX
-  pipeProcess = cwxExecute(argv, true);
-  NALLOCO(transfer_streams_t, streams, { .in = cwxProcess_getInputStream(), .out = stream });
-  thrd_create(&transferThread, &TransferOutToIn, streams);
-  return cwxProcess_getOutputStream();
+  pipeProcess = cwxProcess_create(argv, true);
+  NALLOCO(transfer_streams_t, streams, { .in = cwxProcess_getInputStream(pipeProcess), .out = stream });
+  thrd_create(&transferThread, &TransferInToOut, streams);
+  return cwxProcess_getOutputStream(pipeProcess);
 
 #elif defined _POSIX_C_SOURCE
   int pipeFd1[2], pipeFd2[2];
@@ -160,7 +161,7 @@ static void ClosePipe(HM_OutputStream * stream)
 
   int wstatus = 0;
 #if defined USE_WX
-  wstatus = cwxProcess_waitForTermination(pipeProcess);
+  //wstatus = cwxProcess_waitForTermination(pipeProcess);
 #elif defined _POSIX_C_SOURCE
   waitpid(pipeChildPid, &wstatus, 0); // attend la fin du processus enfant (utile surtout pour -visu)
 #endif

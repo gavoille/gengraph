@@ -1,13 +1,18 @@
 AR := ar
 
-LIB := _bin/libcwx.a
+LIB1 := _bin/libcwx.a
+LIB2 := _bin/libcwx_console.a
+LIB := $(LIB1) $(LIB2)
 ifeq ($(OS),Windows_NT)
-	BIN := _bin/libcwx.dll
-	INSTALLED := $(LIB)
+	BIN1 := _bin/libcwx.dll
+	BIN2 := _bin/libcwx_console.dll
+	INSTALLED = $(LIB)
 else
-	BIN := _bin/libcwx.so
-	INSTALLED := $(BIN)
+	BIN1 := _bin/libcwx.so
+	BIN2 := _bin/libcwx_console.so
+	INSTALLED = $(BIN)
 endif
+BIN := $(BIN1) $(BIN2)
 SRC := $(wildcard src/*.c src/*.cpp)
 OBJ := $(SRC:src/%=_obj/%.o)
 DEPFILES := $(OBJ:_obj/%.o=_obj/deps/%.dep)
@@ -44,12 +49,17 @@ clean:
 compile_flags.txt: Makefile
 	echo $(C_CXX_FLAGS) `wx-config --cppflags` | tr " " "\n" > compile_flags.txt
 
-$(BIN): $(OBJ) | _bin
-	$(CXX) -o $@ $(OBJ) -shared $(LDLIBS)
+$(BIN1): $(filter-out _obj/main_console.cpp.o,$(OBJ)) | _bin
+	$(CXX) -o $@ $^ -shared $(LDLIBS)
+	chmod -x $@
+$(BIN2): $(filter-out _obj/main.cpp.o,$(OBJ)) | _bin
+	$(CXX) -o $@ $^ -shared $(LDLIBS)
 	chmod -x $@
 
-$(LIB): $(OBJ) | _bin
-	$(AR) rcs $@ $(OBJ)
+$(LIB1): $(filter-out _obj/main_console.cpp.o,$(OBJ)) | _bin
+	$(AR) rcs $@ $^
+$(LIB2): $(filter-out _obj/main.cpp.o,$(OBJ)) | _bin
+	$(AR) rcs $@ $^
 
 _bin _obj _obj/deps _test:
 	mkdir -p $@

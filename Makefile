@@ -22,7 +22,7 @@ MAKEFLAGS += --no-print-directory
 ifeq (1,$(USE_WX))
 	LIB += $(BUILD)/lib/libcwx.a
 	CFLAGS += `wx-config --cflags` -DUSE_WX
-	LDLIBS := -lcwx $(LDLIBS) -lwxsvg `wx-config --libs` -lstdc++
+	LDLIBS := -lcwx_console $(LDLIBS) -lwxsvg `wx-config --libs` -lstdc++
 endif
 ifeq (,$(filter debug test build-test html-coverage,$(MAKECMDGOALS)))
 	OBJDIR := $(BUILD)/obj/release
@@ -129,7 +129,7 @@ $(BUILD)/lib/libcwx.a: $(wildcard lib/cwxwidgets/src/*.[ch]pp) $(wildcard lib/cw
 		$(wildcard lib/handymacros/handymacros.[ch]) | $(BUILD)/lib/
 	echo "Compiling cwxWidgets..."
 	cd lib/cwxwidgets; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_C_CXX_FLAGS="-I../handymacros"; cd ../..
-	cp lib/cwxwidgets/_bin/libcwx.a $(BUILD)/lib/
+	cp lib/cwxwidgets/_bin/libcwx.a lib/cwxwidgets/_bin/libcwx_console.a $(BUILD)/lib/
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo 'Copying $<...'
@@ -157,6 +157,7 @@ $(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 	$(LINK.c) $< $(LDLIBS) -o $@
 tools/gui/compile_flags.txt: Makefile
 	echo $(subst -I,-I../../,$(CFLAGS)) `wx-config --cflags` | tr " " "\n" > $@
+$(BUILD)/tools/gui: LDLIBS := -lcwx $(filter-out -lcwx_console,$(LDLIBS))
 $(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/tools
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(OBJDIR)/**.o $(LDLIBS) -o $@'
 	$(LINK.c) $< $(OBJ_NO_MAIN) $(LDLIBS) -o $@

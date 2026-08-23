@@ -4,8 +4,12 @@
 
 #include <handymacros.h>
 
+#include <wx/app.h>
 #include <wx/string.h>
 #include <wx/event.h>
+
+
+extern wxAppConsole * cwxTheApp;
 
 
 inline wxString Str(char const * str)
@@ -37,9 +41,9 @@ struct cwxHandler : wxObject {
    void (* func)(void * arg);
    void * arg;
    bool del;
-   cwxHandler(void (* func)(void * arg), void * arg, bool del = false): func(func), arg(arg), del(del)
+   cwxHandler(void (* func)(void * arg), void * arg, bool del = false) : func(func), arg(arg), del(del)
    {}
-   ~cwxHandler()
+   ~cwxHandler() override
    {
       if (del) {
          free(arg);
@@ -49,7 +53,7 @@ struct cwxHandler : wxObject {
 
 struct cwxMultiHandler : wxObject {
    std::vector<cwxHandler *> subs;
-   cwxMultiHandler(std::vector<cwxHandler *> subs): subs(subs)
+   cwxMultiHandler(std::vector<cwxHandler *> subs) : subs(subs)
    {}
    ~cwxMultiHandler()
    {

@@ -33,15 +33,22 @@ extern inline bool has_suffix(char const * str, char const * suffix);
 
 extern inline char * hm_strdup(char const * str);
 
-extern char * hm_asprintf(char const * format, ...)
+char * hm_avsprintf(char const * format, va_list va)
+{
+   va_list va2;
+   va_copy(va2, va);
+   int len = vsnprintf(nullptr, 0, format, va);
+   char * result = hm_malloc(len + 1, sizeof(*result));
+   vsprintf(result, format, va2);
+   va_end(va2);
+   return result;
+}
+
+char * hm_asprintf(char const * format, ...)
 {
    va_list va;
    va_start(va, format);
-   int len = vsnprintf(nullptr, 0, format, va);
-   va_end(va);
-   char * result = hm_malloc(len + 1, sizeof(*result));
-   va_start(va, format);
-   vsprintf(result, format, va);
+   char * result = hm_avsprintf(format, va);
    va_end(va);
    return result;
 }

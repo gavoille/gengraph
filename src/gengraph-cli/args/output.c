@@ -170,10 +170,10 @@ bool ParseOutputSettingsOptions(void)
 }
 
 
-static void VisuFile(cstring filePath)
+static void VisuFile(char const * filePath)
 /* Essaie d'ouvrir un fichier avec le logiciel configuré par l'utilisateur. */
 {
-  cstring dflOpener = getenv("FILE_OPENER");
+  char const * dflOpener = getenv("FILE_OPENER");
 #ifdef _POSIX_C_SOURCE
   if (fork() <= 0) {
 #endif
@@ -181,8 +181,8 @@ static void VisuFile(cstring filePath)
       execlp(dflOpener, dflOpener, filePath, NULL);
       execl(dflOpener, dflOpener, filePath, NULL);
     }
-    cstring const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
-    for_array (cstring, opener, fileOpeners) { // on en essaie plein
+    char const * const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
+    for_array (char const *, opener, fileOpeners) { // on en essaie plein
       execlp(opener, opener, filePath, NULL);
     }
     FatalError(GGERR_CANNOT_OPEN_FILE);
@@ -196,7 +196,7 @@ bool ParseOutputOptions(void)
 /* Options qui causent l'écriture d'une requête ou d'un groupe. */
 {
   if (ARG_EQ("-output")) {
-    cstring filename = NextArg("fichier");
+    char const * filename = NextArg("fichier");
     if (HasClosedGroupAtEnd()) {
       int firstQ = QSTACK.groupSeps[QSTACK.grpCur - 1].pos;
       query_group_t QG = { .n = QSTACK.cur - firstQ + 1, .QG = QSTACK.stack + firstQ };
@@ -209,7 +209,7 @@ bool ParseOutputOptions(void)
     }
 
   } else if (ARG_IN("-visu", "-visu-as")) {
-    cstring filename = ARGS.caseI == 0 ? getenv("GENGRAPH_VISU") : NextArg("fichier");
+    char const * filename = ARGS.caseI == 0 ? getenv("GENGRAPH_VISU") : NextArg("fichier");
     if (filename == NULL) {
       filename = "gg-visu.pdf";
     }

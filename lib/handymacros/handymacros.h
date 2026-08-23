@@ -343,6 +343,7 @@ CFUNC inline char * hm_strdup(char const * str)
    #define strdup hm_strdup
 #endif
 
+CFUNC char * hm_avsprintf(char const * format, va_list va);
 CFUNC char * hm_asprintf(char const * format, ...);
 
 
