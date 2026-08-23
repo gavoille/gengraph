@@ -140,7 +140,7 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
   close(pipeFd[1]);
 #endif
 }
-#define SetPrintToLess(...) _SetPrintToLess(array_len((FILE * []){ __VA_ARGS__ }), (FILE * []){ __VA_ARGS__ })
+#define SetPrintToLess(...) _SetPrintToLess(lit_array_len(FILE *, { __VA_ARGS__ }), (FILE *[]){ __VA_ARGS__ })
 
 static void GetStdoutBack(void)
 {

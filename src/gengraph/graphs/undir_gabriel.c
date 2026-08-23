@@ -252,7 +252,7 @@ static int surface_next(query_xy const *xy, int *C)
      diamétralement opposés.
 */
 {
-  static int F[SURFACEMAX]; // F[c]=fréquence des coutures de C[]
+  static int F[SURFACE_MAX]; // F[c]=fréquence des coutures de C[]
   static int ok=0; // ok=vrai ssi le chemin courant est valide
   static int p; // p=nombre de côtés du polygone, p>=4
 

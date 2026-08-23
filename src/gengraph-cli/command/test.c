@@ -1,7 +1,7 @@
 #include "command.h"
 #include "configs.h"
-#include "../algos/tests.h"
 #include "../util.h"
+#include "../algos/tests.h"
 #include "../args/args.h"
 
 
@@ -45,138 +45,138 @@ enum {
 };
 
 command_config const TESTS[] = {
-    [TCONF_TRUE] = TEST_CONFIG(("true"), qtest_true),
-    [TCONF_NOT] = TEST_CONFIG(
-      ("not"),
-      qtest_not,
-      CP_TESTS(1),
-    ),
-    [TCONF_AND] = TEST_CONFIG(
-      ("and"),
-      qtest_and,
-      CP_TESTS(2),
-    ),
-    [TCONF_OR] = TEST_CONFIG(
-      ("or"),
-      qtest_or,
-      CP_TESTS(2),
-    ),
-    [TCONF_XOR] = TEST_CONFIG(
-      ("xor"),
-      qtest_xor,
-      CP_TESTS(2),
-    ),
-    [TCONF_RANDOM] = TEST_CONFIG(
-      ("random"),
-      qtest_random,
-      CP_FLOATS({ "p", CC_FLOAT_PROBA() }),
-    ),
-    [TCONF_INIT] = TEST_CONFIG(("init"), qtest_init),
-    [TCONF_STORE] = TEST_CONFIG(("store"), qtest_store),
-    [TCONF_SAME_ID] = TEST_CONFIG(
-      ("same-id"),
-      qtest_same_id,
-      CP_QUERY_ID(CC_INT_BOUNDS_GEN(0, 99)),
-    ),
-    [TCONF_SAME] = TEST_CONFIG(
-      ("same"),
-      qtest_same,
-      CP_QUERIES(1),
-    ),
-    [TCONF_ISO] = TEST_CONFIG(
-      ("iso"),
-      qtest_iso,
-      CP_QUERIES(1),
-    ),
-    [TCONF_HAS_MINOR] = TEST_CONFIG(
-      ("has-minor"),
-      qtest_minor,
-      CP_QUERIES(1),
-      CP_CONST_INTS(1),
-    ),
-    [TCONF_IS_MINOR] = TEST_CONFIG(
-      ("is-minor"),
-      qtest_minor,
-      CP_QUERIES(1),
-      CP_CONST_INTS(0),
-    ),
-    [TCONF_HAS_SUB] = TEST_CONFIG(
-      ("has-sub"),
-      qtest_sub,
-      CP_QUERIES(1),
-      CP_CONST_INTS(1),
-    ),
-    [TCONF_IS_SUB] = TEST_CONFIG(
-      ("is-sub"),
-      qtest_sub,
-      CP_QUERIES(1),
-      CP_CONST_INTS(0),
-    ),
-    [TCONF_HAS_ISUB] = TEST_CONFIG(
-      ("has-isub"),
-      qtest_isub,
-      CP_QUERIES(1),
-      CP_CONST_INTS(1),
-    ),
-    [TCONF_IS_ISUB] = TEST_CONFIG(
-      ("is-isub"),
-      qtest_isub,
-      CP_QUERIES(1),
-      CP_CONST_INTS(0),
-    ),
-    [TCONF_DEG] = TEST_CONFIG(
-      ("deg"),
-      qtest_deg,
-      CP_INTSEL("sélecteur"),
-    ),
-    [TCONF_FOREST] = TEST_CONFIG(("forest"), qtest_forest),
-    [TCONF_TREE] = TEST_CONFIG(
-      ("tree"),
-      qtest_and,
-      CP_TEST_CONFIG(qtest_forest),
-      CP_TEST_CONFIG(
-        qtest_prop,
-        CP_PROP("cc"),
-        CP_CONST_INTSEL("1"),
-      ),
-    ),
-    [TCONF_CYCLE] = TEST_CONFIG(
-      ("cycle"),
-      qtest_not,
-      CP_TEST_CONFIG(qtest_forest),
-    ),
-    [TCONF_BIPARTITE] = TEST_CONFIG(
-      ("bipartite"),
+  [TCONF_TRUE] = TEST_CONFIG(("true"), qtest_true),
+  [TCONF_NOT] = TEST_CONFIG(
+    ("not"),
+    qtest_not,
+    CP_TESTS(1),
+  ),
+  [TCONF_AND] = TEST_CONFIG(
+    ("and"),
+    qtest_and,
+    CP_TESTS(2),
+  ),
+  [TCONF_OR] = TEST_CONFIG(
+    ("or"),
+    qtest_or,
+    CP_TESTS(2),
+  ),
+  [TCONF_XOR] = TEST_CONFIG(
+    ("xor"),
+    qtest_xor,
+    CP_TESTS(2),
+  ),
+  [TCONF_RANDOM] = TEST_CONFIG(
+    ("random"),
+    qtest_random,
+    CP_FLOATS({ "p", CC_FLOAT_PROBA() }),
+  ),
+  [TCONF_INIT] = TEST_CONFIG(("init"), qtest_init),
+  [TCONF_STORE] = TEST_CONFIG(("store"), qtest_store),
+  [TCONF_SAME_ID] = TEST_CONFIG(
+    ("same-id"),
+    qtest_same_id,
+    CP_QUERY_ID(CC_INT_BOUNDS_GEN(0, 99)),
+  ),
+  [TCONF_SAME] = TEST_CONFIG(
+    ("same"),
+    qtest_same,
+    CP_QUERIES(1),
+  ),
+  [TCONF_ISO] = TEST_CONFIG(
+    ("iso"),
+    qtest_iso,
+    CP_QUERIES(1),
+  ),
+  [TCONF_HAS_MINOR] = TEST_CONFIG(
+    ("has-minor"),
+    qtest_minor,
+    CP_QUERIES(1),
+    CP_CONST_INTS(1),
+  ),
+  [TCONF_IS_MINOR] = TEST_CONFIG(
+    ("is-minor"),
+    qtest_minor,
+    CP_QUERIES(1),
+    CP_CONST_INTS(0),
+  ),
+  [TCONF_HAS_SUB] = TEST_CONFIG(
+    ("has-sub"),
+    qtest_sub,
+    CP_QUERIES(1),
+    CP_CONST_INTS(1),
+  ),
+  [TCONF_IS_SUB] = TEST_CONFIG(
+    ("is-sub"),
+    qtest_sub,
+    CP_QUERIES(1),
+    CP_CONST_INTS(0),
+  ),
+  [TCONF_HAS_ISUB] = TEST_CONFIG(
+    ("has-isub"),
+    qtest_isub,
+    CP_QUERIES(1),
+    CP_CONST_INTS(1),
+  ),
+  [TCONF_IS_ISUB] = TEST_CONFIG(
+    ("is-isub"),
+    qtest_isub,
+    CP_QUERIES(1),
+    CP_CONST_INTS(0),
+  ),
+  [TCONF_DEG] = TEST_CONFIG(
+    ("deg"),
+    qtest_deg,
+    CP_INTSEL("sélecteur"),
+  ),
+  [TCONF_FOREST] = TEST_CONFIG(("forest"), qtest_forest),
+  [TCONF_TREE] = TEST_CONFIG(
+    ("tree"),
+    qtest_and,
+    CP_TEST_CONFIG(qtest_forest),
+    CP_TEST_CONFIG(
       qtest_prop,
-      CP_PROP("gcolor"),
-      CP_CONST_INTSEL("<3"),
+      CP_PROP("cc"),
+      CP_CONST_INTSEL("1"),
     ),
-    [TCONF_PS1] = TEST_CONFIG(
-      ("ps1"),
-      qtest_ps1,
-      CP_CONST_INTS(0),
+  ),
+  [TCONF_CYCLE] = TEST_CONFIG(
+    ("cycle"),
+    qtest_not,
+    CP_TEST_CONFIG(qtest_forest),
+  ),
+  [TCONF_BIPARTITE] = TEST_CONFIG(
+    ("bipartite"),
+    qtest_prop,
+    CP_PROP("gcolor"),
+    CP_CONST_INTSEL("<3"),
+  ),
+  [TCONF_PS1] = TEST_CONFIG(
+    ("ps1"),
+    qtest_ps1,
+    CP_CONST_INTS(0),
+  ),
+  [TCONF_PS1B] = TEST_CONFIG(
+    ("ps1b"),
+    qtest_ps1,
+    CP_CONST_INTS(1),
+  ),
+  [TCONF_PS1C] = TEST_CONFIG(
+    ("ps1c"),
+    qtest_ps1,
+    CP_CONST_INTS(2),
+  ),
+  [TCONF_PS1X] = TEST_CONFIG(
+    ("ps1x"),
+    qtest_ps1,
+    CP_CONST_INTS(3),
+    CP_INT_LIST(
+      ("n", CC_VERTEX_NUM(0, 0)),
+      { "u_%d", CC_VERTEX_NUM(0, -1) },
+      { "v_%d", CC_INT_BOUNDS(0, 1, 0, 1) },
     ),
-    [TCONF_PS1B] = TEST_CONFIG(
-      ("ps1b"),
-      qtest_ps1,
-      CP_CONST_INTS(1),
-    ),
-    [TCONF_PS1C] = TEST_CONFIG(
-      ("ps1c"),
-      qtest_ps1,
-      CP_CONST_INTS(2),
-    ),
-    [TCONF_PS1X] = TEST_CONFIG(
-      ("ps1x"),
-      qtest_ps1,
-      CP_CONST_INTS(3),
-      CP_INT_LIST(
-        ("n", CC_VERTEX_NUM(0, 0)),
-        { "u_%d", CC_VERTEX_NUM(0, -1) },
-        { "v_%d", CC_INT_BOUNDS(0, 1, 0, 1) },
-      ),
-    ),
-  };
+  ),
+};
 
 size_t const NB_TESTS = array_len(TESTS);
 

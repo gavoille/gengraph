@@ -166,7 +166,7 @@ void ParseXYArgs(void)
       int g; // taille de la signature
       for (g = 0; sig[g] != '\0'; ++g) {
         int v;
-        if (g >= SURFACEMAX) FatalError(GGERR_INVALID_XY_SURFACE); // trop grand
+        if (g >= SURFACE_MAX) FatalError(GGERR_INVALID_XY_SURFACE); // trop grand
         else if (sig[g] == 'b') v = 0;  // border
         else if (sig[g] == 'h') v = 1;  // handle
         else if (sig[g] == 'c') v = -1; // crosscap

@@ -989,15 +989,19 @@ HISTORIQUE
            [[``-xy bricks-[x|y]``]].
          - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
            point.
+         - Les options [[``-xy``]] ne servent maintenant qu'à choisir
+           l'algorithme principal de génération des sommets, les autres
+           sont renommées en [[``-xy-adj``]] et leur ordre d'exécution
+           peut maintenant être choisi.
 
          Refactorisations et tests :
          - Changement de la syntaxe des variantes : utilisation de mots
            clés facultatifs (sauf pour [[``-check routing``]]).
          - Réécriture de la lecture des paramètres des graphes,
-           opérations et algorithmes ([[``-check``]] et [[``-test``]])
-           avec une API unifiée de paradigme impératif permettant une
-           certaine réflexivité et une génération avec des paramètres
-           aléatoires.
+           opérations, algorithmes ([[``-check``]] et [[``-test``]]) et
+           positionnements ([[``-xy``]] et [[``-xy-adj``]]) avec une API
+           unifiée de paradigme impératif permettant une certaine
+           réflexivité et une génération avec des paramètres aléatoires.
          - Test automatique des graphes grâce à la génération avec des
            paramètres aléatoires, pour vérifier qu'ils ne plantent pas
            et que le même graphe est généré en mode [[``-fast``]].

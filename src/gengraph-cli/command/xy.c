@@ -1,0 +1,149 @@
+#include "command.h"
+#include <gengraph/xy.h>
+
+
+#define XY_CONFIG(names, mode, ...) COMMAND_CONFIG(names, CP_MODE(mode), __VA_ARGS__)
+
+
+static bool RoundChecker(int * val, void * data, cc_info ccInfo)
+{
+  (void)data; (void)ccInfo;
+  *val = min(*val, DBL_DIG);
+  return true;
+}
+
+static void SurfaceModify(command_data * C, void * data)
+{
+  int * strPos = data;
+  char const * sig = C->param.s[*strPos];
+  int pos = index_of_str(sig, { "square", "plane", "cylinder", "mobius", "torus", "klein", "projective" });
+  if (pos >= 0) {
+    char const * const aliases[] = { "bb", "bb", "hb", "cb", "hh", "ch", "cc" };
+    sig = aliases[pos];
+  }
+  int len = strlen(sig);
+  if (len > SURFACE_MAX || len % 2 != 0 || strspn(sig, "bhc") != (size_t)len) {
+    FatalError(GGERR_INVALID_XY_SURFACE);
+  }
+  REALLOC(C->param.i, C->param.iLen + 1 + len);
+  C->param.i[C->param.iLen] = len;
+  size_t firstIndex = C->param.iLen + 1;
+  C->param.iLen += 1 + len;
+  for (size_t i = 0; sig[i] != '\0'; ++i) {
+    C->param.i[firstIndex + i] = sig[i] == 'h' ? 1 : sig[i] == 'c' ? -1 : 0;
+  }
+}
+
+
+command_config const XY_CONFS[] = {
+  XY_CONFIG(("unif"), XY_UNIF),
+  XY_CONFIG(
+    ("load"),
+    XY_FILE,
+    CP_STRINGS({ "fichier", "/dev/null" }),
+  ),
+  XY_CONFIG(
+    ("seed"),
+    XY_SEED,
+    CP_INTS({ "k", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+    CP_FLOATS({ "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) }),
+  ),
+  XY_CONFIG(
+    ("hyper"),
+    XY_HYPER,
+    CP_FLOATS({ "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) }),
+  ),
+  XY_CONFIG(
+    ("mesh-x"),
+    XY_MESH_X,
+    CP_INTS({ "x", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+  ),
+  XY_CONFIG(
+    ("mesh-y"),
+    XY_MESH_Y,
+    CP_INTS({ "y", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+  ),
+  XY_CONFIG(("mesh"), XY_MESH),
+  XY_CONFIG(
+    ("hexa-x"),
+    XY_HEXA_X,
+    CP_INTS({ "x", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+  ),
+  XY_CONFIG(
+    ("hexa-y"),
+    XY_HEXA_Y,
+    CP_INTS({ "y", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+  ),
+  XY_CONFIG(
+    ("bricks-x"),
+    XY_BRICKS_X,
+    CP_INTS({ "x", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+  ),
+  XY_CONFIG(
+    ("bricks-y"),
+    XY_BRICKS_Y,
+    CP_INTS({ "y", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+  ),
+  XY_CONFIG(
+    ("polygon"),
+    XY_RPOLY,
+    CP_INTS({ "p", CC_INT_BOUNDS(3, INT_MAX, 3, 15) }),
+  ),
+  XY_CONFIG(
+    ("surface"),
+    XY_RPOLY,
+    CP_STRINGS({ "s", "square" }),
+    CP_COMMAND_MODIFY(SurfaceModify, (int[]){ 0 }),
+  ),
+  XY_CONFIG(("permutation"), XY_PERM),
+  XY_CONFIG(("circle"), XY_CIRCLE),
+  XY_CONFIG(("cycle"), XY_CYCLE),
+  XY_CONFIG(("convex"), XY_CONVEX),
+  XY_CONFIG(("convex2"), XY_CONVEX2),
+  XY_CONFIG(
+    ("tree"),
+    XY_TREE,
+    CP_QUERIES(1),
+    CP_INTS(
+      { "r", CC_VERTEX_NUM(0, -1) },
+      { "d", CC_INT_BOUNDS(0, 1, 0, 1) },
+    ),
+  ),
+};
+
+command_config const XY_ADJ_PREC_CONFS[] = { // ajustements précédant le positionnement
+  XY_CONFIG(
+    ("ratio"),
+    XY_ADJ_RATIO,
+    CP_FLOATS({ "r", CC_FLOAT_BOUNDS_EXT(0., DBL_MAX, 0.1, 5., <, <=) }),
+  ),
+};
+
+command_config const XY_ADJ_FOLL_CONFS[] = { // ajustements suivant le positionnement
+  XY_CONFIG(
+    ("box"),
+    XY_ADJ_BOX,
+    CP_FLOATS(
+      { "w", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.) },
+      { "h", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.) },
+    ),
+  ),
+  XY_CONFIG(
+    ("round"),
+    XY_ADJ_ROUND,
+    CP_INTS({ "p", .checker = RoundChecker, .generator = IntBoundsGenerator, .data = (int[]){ [2] = -3, DBL_DIG } }),
+  ),
+  XY_CONFIG(
+    ("noise"),
+    XY_ADJ_NOISE,
+    CP_FLOATS(
+      { "r", CC_FLOAT_BOUNDS_GEN(0.01, 2.) },
+      { "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) },
+    ),
+  ),
+  XY_CONFIG(("unique"), XY_ADJ_UNIQUE),
+};
+
+size_t const NB_XY_CONFS = array_len(XY_CONFS),
+  NB_XY_ADJ_PREC_CONFS = array_len(XY_ADJ_PREC_CONFS),
+  NB_XY_ADJ_FOLL_CONFS = array_len(XY_ADJ_FOLL_CONFS);

@@ -5,7 +5,7 @@
 #include "common.h"
 
 
-#define SURFACEMAX 256 // nombre maximum de coutures d'une surface
+#define SURFACE_MAX 256 // nombre maximum de coutures d'une surface
 
 
 typedef struct graph graph;
@@ -48,7 +48,7 @@ typedef struct query_xy {
 
   struct {
     int size; // nombre de coutures de la surface
-    int sig[SURFACEMAX]; // signature de la surface
+    int sig[SURFACE_MAX]; // signature de la surface
   } surface;
 } query_xy;
 
@@ -66,9 +66,9 @@ enum {
 
 // Codes pour le champ type indiquant le type de distribution/génération des points (pos)
 enum {
-  XY_NONE,     // ne pas modifier le paramètre
+  XY_NONE,
+  XY_UNIF,     // points selon une loi uniforme (par défaut)
   XY_FILE,     // points lus à partir d'un fichier
-  XY_UNIF,     // points selon une loi uniforme
   XY_SEED,     // points selon une loi en puissance
   XY_PERM,     // points selon une permutation 𝜋, (i,𝜋(i))
   XY_MESH,     // points sur une grille carrée au maximum
@@ -85,8 +85,15 @@ enum {
   XY_HYPER,    // points selon une loi en puissance dans le disque unité
   XY_CONVEX,   // points dans le disque en position convexe
   XY_CONVEX2,  // variante de XY_CONVEX
-  XY_TREE,     // points organisés pour décrire agréablement un arbre
+  XY_TREE,     // points organisés pour afficher agréablement un arbre
   XY_USER,     // points définis par la fonction d'adjacence
+
+  XY_ADJ_NONE,
+  XY_ADJ_RATIO,  // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
+  XY_ADJ_BOX,    // changer l'échelle, mettre dans une boîte englobante [0, w] × [0, h]
+  XY_ADJ_ROUND,  // fixer une précision à laquelle arrondir
+  XY_ADJ_NOISE,  // ajouter du bruit
+  XY_ADJ_UNIQUE, // pour chaque ensemble de sommets à la même position, n'en garder qu'un seul
 };
 
 

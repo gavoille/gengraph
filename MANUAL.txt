@@ -30,7 +30,7 @@ DESCRIPTION
            gengraph [[-html]] [[-help]]
            gengraph [[-list-graphs]] | grep -P ' {6}' | sort
            gengraph ''-op not'' ?
-           gengraph [[-xy unique]] ?
+           gengraph [[-xy-adj unique]] ?
            gengraph ''tree'' ?
            gengraph ? arbre
 
@@ -59,7 +59,7 @@ DESCRIPTION
       Ex : gengraph ''gabriel'' 2000 [[-xy seed]] 1 0.15 -visu
            gengraph ''gabriel'' 700 -xy seed 1 -0.3 -visu
            gengraph ''udg'' 400 .1 -xy seed 3 1.5 -visu-as g.svg
-           gengraph ''rng'' 30 [[-xy box]] 15 15 [[-xy round]] 0 [[-view grid]] 16 -visu
+           gengraph ''rng'' 30 [[-xy-adj box]] 15 15 [[-xy-adj round]] 0 [[-view grid]] 16 -visu
 
       Coloration des sommets.
 
@@ -202,7 +202,7 @@ DESCRIPTION
       lui appliquer les options de la section [[REQUÊTES]] permettant de
       la configurer ([[``-seed``]], [[``-fast``]],
       [[``-[un]directed``]], [[``-[no]loop``]], [[``-xy``]],
-      [[``-norm``]]), ni [[``-xy-as-default``]].
+      [[``-xy-adj``]], [[``-norm``]]), ni [[``-xy-as-default``]].
 
       Les seules options consommant une requête sont [[``-output``]],
       [[``-visu[-as]``]] et [[``-check``]]. Pour éviter de perdre la
@@ -541,21 +541,31 @@ OPTIONS
 
 ....  ``-xy <option> [<paramètre>]...``
 
-         Cette option contrôle la façon dont sont générées les
-         coordonnées des sommets. Elle rend le graphe géométrique s'il
-         ne l'était pas. Par défaut, les positions sont tirées
-         aléatoirement uniformément dans le carré [0, 1]² (comme avec
-         [[``-xy unif``]]), mais cela peut être changé grâce aux autres
-         options ``-xy``. Notez bien que, même si c'est improbable, deux
-         sommets peuvent avoir les mêmes positions (voir l'option
-         [[``-xy unique``]]).
+         Cette option permet de choisir l'algorithme utilisé pour
+         générer les coordonnées des sommets. Elle rend le graphe
+         géométrique s'il ne l'était pas.
 
-         Ex : gengraph ''path'' 20 **-xy unique** [[-visu]]
+         Certains graphes géométriques (``''pat''``, ``''uno''``,
+         ``''wpsl''``, ``''klein''``) ont leur propre algorithme pour
+         positionner les sommets, c'est pourquoi ``-xy`` est sans effet
+         sur eux. Les autres graphes qui sont géométriques par défaut
+         tirent les positions aléatoirement uniformément dans le carré
+         [0, 1]², comme avec [[``-xy unif``]].
 
-         Les positions sont également utilisées pour le rendu dans des
+         Notez bien que, même si c'est improbable, deux sommets peuvent
+         avoir les mêmes positions (voir l'option [[``-xy-adj
+         unique``]]).
+
+         Les positions sont utilisées par certains graphes pour
+         déterminer leurs arêtes, et également pour le rendu dans les
          formats graphiques : DOT et ses dérivés, HTML, TikZ, GML et
          GraphML (voir [[``-format``]]). Ce rendu peut être contrôlé
          avec [[``-view pos``]] et [[``-view scale``]].
+
+....     ``-xy unif``
+
+            Génère les points aléatoirement uniformément dans le carré
+            [0,1]². C'est la distribution par défaut.
 
 ....     ``-xy load <fichier>``
 
@@ -582,35 +592,7 @@ OPTIONS
             normalise les coordonnées du fichier ``g.pos`` dans le carré
             unité pour 10 positions :
 
-            Ex : gengraph ''empty'' 10 **-xy load g.pos** [[-xy box]] 1 1 -format xy
-
-....     ``-xy box <w> <h>``
-
-            Effectue un redimensionnement des positions de sorte
-            qu'elles se situent dans le rectangle [0, w] × [0, h]. En
-            prenant w=h=1, les coordonnées seront renormalisées dans le
-            carré [0, 1]². Cette opération est effectuée après les
-            opérations [[``-xy noise``]] et [[``-xy load``]]
-            éventuellement programmées.
-
-....     ``-xy noise <r> <p>``
-
-            Effectue une perturbation aléatoire sur les positions des
-            sommets. Le déplacement de chaque sommet est effectué dans
-            sa boule de rayon ``r`` (pour p>0) selon une loi en
-            puissance de paramètre ``p``. Prendre p=0.5 pour une
-            perturbation uniforme dans cette boule, p>0.5 pour une
-            concentration des valeurs vers le centre et p<0.5 pour un
-            écartement du centre. Les valeurs <0 de ``p`` donnent des
-            écartements au-delà du rayon ``r``.
-
-            Plus précisément, une direction (angle dans [0, 2𝜋[) est
-            choisie aléatoirement uniformément, puis, selon cette
-            direction, un décalage aléatoire est effectué selon une loi
-            en puissance : si x est uniforme dans [0, 1], le décalage
-            sera $'d(x)=r*x^p'$. Après cette opération, il est possible que
-            les points ne soient plus dans le rectangle d'origine, ce
-            qui peut bien sûr être corrigé par [[``-xy box``]].
+            Ex : gengraph ''empty'' 10 **-xy load g.pos** [[-xy-adj box]] 1 1 -format xy
 
 ....     ``-xy seed <k> <p>``
 
@@ -619,7 +601,7 @@ OPTIONS
             puis centrées par rapport à leur barycentre. Chaque point
             est alors tiré aléatoirement autour d'une des graines et à
             une distance variant selon une loi en puissance (voir
-            [[``-xy noise``]]) de paramètre ``p`` et de rayon
+            [[``-xy-adj noise``]]) de paramètre ``p`` et de rayon
             $'r ≃ sqrt((ln(k+1))/k)'$. Ce rayon correspond au seuil de
             connectivité pour un Unit Disk Graph à ``k`` sommets dans le
             carré [0, 1]² (voir ``''udg''``). On peut obtenir une
@@ -668,11 +650,6 @@ OPTIONS
 
             Ex : gengraph ''cycle'' 10 **-xy cycle** [[-visu]]
 
-....     ``-xy unif``
-
-            Génère les points aléatoirement uniformément dans le carré
-            [0,1]². C'est la distribution par défaut.
-
 ....     ``-xy circle``
 
             Génère les points le long d'un cercle de centre (0,0) et de
@@ -690,13 +667,13 @@ OPTIONS
             ordonnées.
 
             Ex : gengraph ''cycle'' 25 **-xy disk** [[-visu]]
-                 gengraph ''gabriel'' 300 **-xy disk** [[-xy ratio]] 2/3 -visu
+                 gengraph ''gabriel'' 300 **-xy disk** [[-xy-adj ratio]] 2/3 -visu
 
             Remarque : les points sont générés avant l'application des
-            options comme [[``-xy round``]], [[``-xy noise``]], ou
-            [[``-xy unique``]] qui modifient les coordonnées et qui
-            peuvent donc produire des croisements avec le graphe cycle
-            par exemple.
+            options comme [[``-xy-adj round``]], [[``-xy-adj noise``]],
+            ou [[``-xy-adj unique``]] qui modifient les coordonnées et
+            qui peuvent donc produire des croisements avec le graphe
+            cycle par exemple.
 
 ....     ``-xy hyper <p>``
 
@@ -711,7 +688,7 @@ OPTIONS
 
             Génère les points aléatoirement en position convexe à
             l'intérieur d'un cercle de rayon 1 et de centre (0, 0), ce
-            qui peut être modifié par [[``-xy ratio``]]. Ils sont
+            qui peut être modifié par [[``-xy-adj ratio``]]. Ils sont
             numérotés consécutivement selon le parcours de l'enveloppe
             convexe. On les génère comme suit, n étant le nombre points
             à générer. Inductivement, une fois que n-1 points en
@@ -746,7 +723,7 @@ OPTIONS
 ....     ``-xy polygon <p>``
 
             Génère des points aléatoires uniformément dans un polygone
-            convexe régulier à p≥3 côtés inscrit dans le cercle de
+            convexe régulier à ``p``≥3 côtés inscrit dans le cercle de
             centre (0, 0) et de rayon 1 de sorte qu'un des côtés du
             polygone soit vertical. Les sommets ne sont pas
             spécifiquement ordonnés. Pour une distribution uniforme dans
@@ -789,23 +766,6 @@ OPTIONS
             Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-label]] -1 [[-format]] tikz
                  gengraph ''tree-fibo'' 10 ''-op transpose'' -dup **-xy tree 0 0** [[-view scale]] .05,-.1 -label 1 [[-visu]]
 
-....     ``-xy ratio <r>``
-
-            Modifie les distributions de points faisant intervenir une
-            forme de largeur 1 et de hauteur ``r``, comme : [[``-xy
-            unif``]], [[``-xy circle``]], [[``-xy cycle``]], [[``-xy
-            convex``]], [[``-xy disk``]], [[``-xy seed``]]. La valeur
-            par défaut est r=1. Le réel r>0 est donc le ratio de la
-            hauteur par la largeur de la forme. Par exemple, pour la
-            distribution par défaut (``-xy unif``), les points seront
-            aléatoires uniformes dans le rectangle [0, 1] × [0, r]. Si
-            la forme est un cercle (``-xy circle`` ou ``-xy disk``),
-            alors la forme devient une ellipse dont le rayon horizontal
-            est 1 et le vertical ``r``. Dans le cas de ``-xy seed``, les
-            graines sont alors générées dans le rectangle [0, 1] × [0,
-            r]. ``r`` peut être une fraction de nombres décimaux, par
-            exemple ``2.5/4``.
-
 ....     ``-xy surface <s>``
 
             Définit la signature ``s`` de la surface sur laquelle va
@@ -840,36 +800,87 @@ OPTIONS
                  -xy surface hhhh ................... → double tore
 
             Cette option active également ``[[-xy polygon]] 4`` et
-            ``[[-xy ratio]] 1`` pour générer des points aléatoires
+            ``[[-xy-adj ratio]] 1`` pour générer des points aléatoires
             uniformément sur la surface.
-
-....     ``-xy round <p>``
-
-            Arrondit les coordonnées à 10^-p près. Il faut que ``p``
-            soit un entier < ``DBL_DIG`` (la précision du type
-            ``double`` en C), soit p<15 en général. Donc p=0 arrondi à
-            l'entier le plus proche. Cet opérateur est appliqué après
-            [[``-xy box``]]. Il sert aussi à préciser le nombre de
-            décimales à afficher pour l'option ``[[-format]] xy`` (par
-            défaut p=6). Par exemple, la combinaison ``-xy box 100 100
-            -xy round -1`` permet d'avoir des coordonnées multiples de
-            10.
-
-....     ``-xy unique``
-
-            Supprime les sommets en double, correspondant aux mêmes
-            positions. Cela peut être utile lorsqu'on utilise [[``-xy
-            round``]] par exemple. Cette opération est appliquée après
-            toutes les autres, notamment après [[``-xy box``]] et ``-xy
-            round``. Ceci est réalisé à l'aide d'un tri des points,
-            l'ordre n'est donc pas préservé.
 
 ....     ``-xy none``
 
-            Supprime toutes les données géométriques de la requête. Pour
-            une classe de graphes géométriques, les données géométriques
-            par défaut seront néanmoins utilisées. Voir aussi [[``-view
-            pos``]].
+            Supprime de la requête les instructions mises en place par
+            les options [[``-xy``]] et [[``-xy-adj``]]. Voir aussi
+            [[``-view pos``]].
+
+....  ``-xy-adj <option> [<paramètre>]...``
+
+         Cette option permet d'ajuster les positions des sommets, avant
+         (cas de [[``-xy-adj ratio``]]) ou après leur génération,
+         qu'elle ait été faite par l'algorithme d'un graphe géométrique
+         ou par un algorithme choisi avec l'option [[``-xy``]]. Deux
+         listes sont maintenues : les ajustements à effectuer avant et
+         après la génération des positions, dans l'ordre où ces
+         ajustements ont été demandés sur la ligne de commande.
+
+....     ``-xy-adj ratio <r>``
+
+            Modifie les distributions de points faisant intervenir une
+            forme de largeur 1 et de hauteur ``r``, comme : [[``-xy
+            unif``]], [[``-xy circle``]], [[``-xy cycle``]], [[``-xy
+            convex``]], [[``-xy disk``]], [[``-xy seed``]]. La valeur
+            par défaut est r=1. Le réel r>0 est donc le ratio de la
+            hauteur par la largeur de la forme. Par exemple, pour la
+            distribution par défaut (``-xy unif``), les points seront
+            aléatoires uniformes dans le rectangle [0, 1] × [0, r]. Si
+            la forme est un cercle (``-xy circle`` ou ``-xy disk``),
+            alors la forme devient une ellipse dont le rayon horizontal
+            est 1 et le vertical ``r``. Dans le cas de ``-xy seed``, les
+            graines sont alors générées dans le rectangle [0, 1] × [0,
+            r]. ``r`` peut être une fraction de nombres décimaux, par
+            exemple ``2.5/4``.
+
+....     ``-xy-adj box <w> <h>``
+
+            Effectue un redimensionnement des positions de sorte
+            qu'elles se situent dans le rectangle [0, w] × [0, h]. En
+            prenant w=h=1, les coordonnées seront renormalisées dans le
+            carré [0, 1]².
+
+....     ``-xy-adj round <p>``
+
+            Arrondit les coordonnées à 10^-p près. Il faut que ``p``
+            soit un entier < ``DBL_DIG`` (la précision du type
+            ``double`` en C), soit p<15 en général. Donc p=0 arrondit à
+            l'entier le plus proche. Cet opérateur sert aussi à préciser
+            le nombre de décimales à afficher pour l'option
+            ``[[-format]] xy`` (par défaut p=6). Par exemple, la
+            combinaison ``[[-xy-adj box]] 100 100 -xy-adj round -1``
+            permet d'avoir des coordonnées multiples de 10.
+
+....     ``-xy-adj noise <r> <p>``
+
+            Effectue une perturbation aléatoire sur les positions des
+            sommets. Le déplacement de chaque sommet est effectué dans
+            sa boule de rayon ``r`` (pour p>0) selon une loi en
+            puissance de paramètre ``p``. Prendre p=0.5 pour une
+            perturbation uniforme dans cette boule, p>0.5 pour une
+            concentration des valeurs vers le centre et p<0.5 pour un
+            écartement du centre. Les valeurs <0 de ``p`` donnent des
+            écartements au-delà du rayon ``r``.
+
+            Plus précisément, une direction (angle dans [0, 2𝜋[) est
+            choisie aléatoirement uniformément, puis, selon cette
+            direction, un décalage aléatoire est effectué selon une loi
+            en puissance : si x est uniforme dans [0, 1], le décalage
+            sera $'d(x)=r*x^p'$. Après cette opération, il est possible
+            que les points ne soient plus dans le rectangle d'origine,
+            ce qui peut bien sûr être corrigé par [[``-xy-adj box``]].
+
+....     ``-xy-adj unique``
+
+            Supprime les sommets en double, correspondant aux mêmes
+            positions. Cela peut être utile lorsqu'on utilise
+            [[``-xy-adj round``]] par exemple. Ceci est réalisé à l'aide
+            d'un tri des points, l'ordre n'est donc pas préservé.
+
+            Ex : gengraph ''path'' 20 **-xy-adj unique** [[-visu]]
 
 ....  ``-init``
 
@@ -2733,7 +2744,7 @@ OPTIONS
               gengraph ''petersen'' **-label 1** [[-format]] dot | grep label
               gengraph ''petersen'' **-label 1** [[-dot len]] 2 [[-visu]]
               gengraph ''gabriel'' 30 [[-view]] no pos **-label 1** -visu
-              gengraph ''gabriel'' 30 **-label -3** [[-view scale]] 4 [[-xy round]] 2 -visu
+              gengraph ''gabriel'' 30 **-label -3** [[-view scale]] 4 [[-xy-adj round]] 2 -visu
 
          Le paramètre ``d`` peut devenir utile lors de l'usage
          d'opérations : il détermine à quelle profondeur s'applique le
@@ -4348,7 +4359,7 @@ GRAPHES
          est sans K₃). Par défaut, les sommets sont dessinés selon une
          grille |p|×|q|.
 
-         Ex : gengraph ''klein'' -3 -4 [[-label]] -1 [[-xy noise]] .3 .7 [[-dot len]] 1 [[-visu]]
+         Ex : gengraph ''klein'' -3 -4 [[-label]] -1 [[-xy-adj noise]] .3 .7 [[-dot len]] 1 [[-visu]]
 
 ....  ``''flower-snark'' n``
 
@@ -5653,12 +5664,12 @@ GRAPHES
 ....  ``''star-polygon'' n`` ((= ``''ring'' n 1 . [[-xy disk]]``))
 
          Polygone « star-shaped » aléatoire à n côtés contenu dans le
-         disque unité (voir [[``-xy ratio``]]).
+         disque unité (voir [[``-xy-adj ratio``]]).
 
 ....  ``''convex-polygon'' n`` ((= ``''ring'' n 1 . [[-xy convex]]``))
 
          Polygone convexe aléatoire à n côtés contenu dans le disque
-         unité (voir [[``-xy ratio``]]). Voir aussi le graphe
+         unité (voir [[``-xy-adj ratio``]]). Voir aussi le graphe
          ``''polygon'' n``.
 
 ....  ``''regular'' n d`` ((= ``''fdrg'' n d .``))
