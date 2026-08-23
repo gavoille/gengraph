@@ -7,10 +7,10 @@
   #include <cwx/cwx.h>
 #elif defined _POSIX_C_SOURCE
   #include <sys/wait.h>
+  #include <threads.h>
 #endif
 #include <unistd.h>
 
-#include <threads.h>
 
 
 /*
@@ -43,10 +43,11 @@ static double PosAspect(query const * Q)
 
 #if defined USE_WX
   static cwxProcess * pipeProcess; // processus vers lequel un tube est effectué
+  static cwxThread * transferThread; // processus léger de transfert de la sortie de dot vers un vrai fichier
 #elif defined _POSIX_C_SOURCE
   static pid_t pipeChildPid; // ID du processus vers lequel un tube est effectué
+  static thrd_t transferThread; // processus léger de transfert de la sortie de dot vers un vrai fichier
 #endif
-static thrd_t transferThread; // processus léger de transfert de la sortie de dot vers un vrai fichier
 
 typedef struct { // deux flux pour écrire dans out ce qui est lu de in
   HM_InputStream * in;
@@ -93,7 +94,7 @@ static HM_OutputStream * PipeDot(HM_OutputStream * stream)
 #if defined USE_WX
   pipeProcess = cwxProcess_create(argv, true);
   NALLOCO(transfer_streams_t, streams, { .in = cwxProcess_getInputStream(pipeProcess), .out = stream });
-  thrd_create(&transferThread, &TransferInToOut, streams);
+  transferThread = cwxThread_create(&TransferInToOut, streams);
   return cwxProcess_getOutputStream(pipeProcess);
 
 #elif defined _POSIX_C_SOURCE
@@ -159,17 +160,21 @@ static void ClosePipe(HM_OutputStream * stream)
 {
   hm_o_close(stream);
 
-  thrd_join(transferThread, NULL); // attend la fin du processus léger faisant le transfert
-
   int wstatus = 0;
 #if defined USE_WX
-  wstatus = cwxProcess_waitForTermination(pipeProcess);
+  //wstatus = cwxProcess_waitForTermination(pipeProcess);
 #elif defined _POSIX_C_SOURCE
   waitpid(pipeChildPid, &wstatus, 0); // récupère la valeur de retour
 #endif
   if (wstatus != 0) {
     FatalError(GGERR_PROCESS_RETURN_CODE, "dot", wstatus); // erreur du processus enfant
   }
+
+#if defined USE_WX
+  cwxThread_join(transferThread);
+#elif defined _POSIX_C_SOURCE
+  thrd_join(transferThread, NULL); // attend la fin du processus léger faisant le transfert
+#endif
 }
 
 

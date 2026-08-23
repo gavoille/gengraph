@@ -1,5 +1,5 @@
-#ifndef CWX_LABEL_H
-#define CWX_LABEL_H
+#ifndef CWX_TEXT_H
+#define CWX_TEXT_H
 
 
 #include "common.h"
