@@ -438,13 +438,8 @@ typedef struct HM_InputStreamInterface {
 typedef struct HM_InputStream {
    HM_InputStreamInterface * interface;
    void * stream;
+   int scanf_len;
 } HM_InputStream;
-
-#if defined __STDC_VERSION__ && __STDC_VERSION__ >= 202311L
-   extern thread_local int hm_scanf_len;
-#elif defined __STDC_VERSION__ && __STDC_VERSION__ >= 201112L
-   extern _Thread_local int hm_scanf_len;
-#endif
 
 CFUNC HM_InputStream * hm_open_i_string(char const * data, bool copy);
 CFUNC HM_InputStream * hm_open_i_file(char const * path, bool text_mode);
@@ -452,7 +447,7 @@ CFUNC HM_InputStream * hm_use_i_file(FILE * file);
 CFUNC void hm_i_close(HM_InputStream * is);
 CFUNC FILE * hm_get_i_file(HM_InputStream * is);
 CFUNC int hm_scanf_(HM_InputStream * is, char const * format, ...);
-#define hm_scanf(is, format, ...) hm_scanf_(is, format "%n", ## __VA_ARGS__, &hm_scanf_len)
+#define hm_scanf(is, format, ...) hm_scanf_(is, format "%n", ## __VA_ARGS__, &is->scanf_len)
 CFUNC size_t hm_read(HM_InputStream * is, void * buf, size_t size);
 CFUNC long hm_i_tell(HM_InputStream * is);
 CFUNC bool hm_i_seek(HM_InputStream * is, long offset, int whence);

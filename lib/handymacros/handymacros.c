@@ -1,7 +1,5 @@
 #include "handymacros.h"
 
-#include <threads.h>
-
 
 extern inline void * hm_malloc_dfl(size_t nb_elems, size_t elem_size);
 extern inline void * hm_calloc_dfl(size_t nb_elems, size_t elem_size);
@@ -142,9 +140,8 @@ typedef struct {
    char * freeable;
    size_t len, pos;
    bool reached_eof;
+   int * scanf_len;
 } ISStringData;
-
-thread_local int hm_scanf_len;
 
 static void hm_i_string_close(void * stream)
 {
@@ -156,9 +153,9 @@ static void hm_i_string_close(void * stream)
 static int hm_string_vscanf(void * stream, char const * format, va_list va)
 {
    ISStringData * str = stream;
-   hm_scanf_len = 0;
-   int nb_read = sscanf(str->data + str->pos, format, va);
-   str->pos += hm_scanf_len;
+   *str->scanf_len = 0;
+   int nb_read = vsscanf(str->data + str->pos, format, va);
+   str->pos += *str->scanf_len;
    if (nb_read <= 0 && str->pos == str->len) {
       str->reached_eof = true;
    }
@@ -256,6 +253,7 @@ HM_InputStream * hm_open_i_string(char const * data, bool copy)
       str = allocT(ISStringData, (ISStringData){ data, nullptr, strlen(data) + 1 });
    }
    HM_InputStream * result = allocT(HM_InputStream, (HM_InputStream){ &hm_i_string_interface, str });
+   str->scanf_len = &result->scanf_len;
    return result;
 }
 

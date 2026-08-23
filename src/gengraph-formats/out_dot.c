@@ -159,17 +159,17 @@ static void ClosePipe(HM_OutputStream * stream)
 {
   hm_o_close(stream);
 
+  thrd_join(transferThread, NULL); // attend la fin du processus léger faisant le transfert
+
   int wstatus = 0;
 #if defined USE_WX
-  //wstatus = cwxProcess_waitForTermination(pipeProcess);
+  wstatus = cwxProcess_waitForTermination(pipeProcess);
 #elif defined _POSIX_C_SOURCE
-  waitpid(pipeChildPid, &wstatus, 0); // attend la fin du processus enfant (utile surtout pour -visu)
+  waitpid(pipeChildPid, &wstatus, 0); // récupère la valeur de retour
 #endif
   if (wstatus != 0) {
     FatalError(GGERR_PROCESS_RETURN_CODE, "dot", wstatus); // erreur du processus enfant
   }
-
-  thrd_join(transferThread, NULL); // attend la fin du processus léger faisant le transfert
 }
 
 
