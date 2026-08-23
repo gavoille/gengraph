@@ -29,6 +29,8 @@ int chosenGraphClass = 0;
 bool directedGraph = false, graphWithLoops = false, graphFastMode = false;
 bool graphIsScaled = true;
 
+char const * tmpSvgPath = "/tmp/gengraph-gui.svg";
+
 
 void registerGraphClasses(size_t confsLen, command_config const confs[confsLen])
 {
@@ -98,9 +100,8 @@ void changeGraph(void * arg)
   Q->directed = directedGraph;
   Q->loop = graphWithLoops;
   Q->fast = graphFastMode;
-  char const * filename = "/tmp/gengraph-gui.svg";
-  Output(filename, Q, true);
-  cwxStaticBitmap_loadImage(statBmp, filename);
+  Output(tmpSvgPath, Q, true);
+  cwxStaticBitmap_loadImage(statBmp, tmpSvgPath);
 }
 
 

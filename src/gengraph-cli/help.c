@@ -9,7 +9,10 @@
 
 
 static fixed_str GetFilePath(char const * filename, char const * folder)
-/* Obtient le chemin vers un fichier du programme. */
+/*
+  Obtient le chemin vers un fichier du programme. folder doit être l'un
+  des champs de la structure APP_PATHS.
+*/
 {
   fixed_str filePath;
   int len = strlen(folder);
