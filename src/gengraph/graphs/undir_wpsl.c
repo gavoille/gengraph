@@ -615,9 +615,10 @@ int wpsl(query* Q)
        */
 
       SET_n(tn); // = nombre de sommets dans ce cas
-      free(Q->xy->pos);
-      ALLOCZ(Q->xy->pos,Q->n,
-        ((point){T[_i].C[0]->d[0]+T[_i].C[2]->d[0],T[_i].C[0]->d[1]+T[_i].C[2]->d[1]}));
+      UserXY(Q);
+      for(int i=0;i<Q->n;++i){
+        Q->xy->pos[i]=(point){T[i].C[0]->d[0]+T[i].C[2]->d[0],T[i].C[0]->d[1]+T[i].C[2]->d[1]};
+      }
       NEW_REP(Q,4,rep);
       for (int i=0; i<Q->n; i++)
         memcpy(rep[i], (int[]){ -1, -1, -1, -1 }, sizeof(int[4]));
@@ -699,8 +700,6 @@ int wpsl(query* Q)
 
     free(T);
     free(Z);
-    Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
-    InitXY(Q); // pour les options -xy noise/scale ...
     return 0;
 
   }

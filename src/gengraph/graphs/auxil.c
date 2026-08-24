@@ -217,7 +217,7 @@ int opaux_unary_samev(query * Q)
     opaux(Q);
     if (subQ->xy != NULL && Q->xy == NULL) {
       Q->xy = new_query_xy();
-      Q->xy->type = XY_USER;
+      Q->xy->xyMain.type = XY_USER;
       ALLOC(Q->xy->pos, subQ->n);
       hm_memcpy(Q->xy->pos, subQ->xy->pos, subQ->n);
     }
@@ -284,7 +284,7 @@ int opaux_vassoc(query * Q)
     if (subQ->xy != NULL && Q->xy == NULL) {
       // on garde les données géométriques du graphe sous-jacent
       Q->xy = new_query_xy();
-      Q->xy->type = XY_USER;
+      Q->xy->xyMain.type = XY_USER;
       ALLOC(Q->xy->pos, Q->n);
       for (int i = 0; i < Q->n; ++i) {
         Q->xy->pos[i] = subQ->xy->pos[vAssoc[i]];

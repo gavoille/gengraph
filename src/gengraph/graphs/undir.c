@@ -406,10 +406,10 @@ int klein(query* Q)
 
   case QUERY_INIT:
     SET_n(p*q);
-    free(Q->xy->pos);
-    ALLOCZ(Q->xy->pos,Q->n,((point){_i%q,(int)(_i/q)})); // fixe les coordonnées X et Y
-    Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
-    InitXY(Q); // pour les options -xy noise/scale ...
+    UserXY(Q);
+    for(int i=0;i<Q->n;++i){
+      Q->xy->pos[i]=(point){i%q,(int)(i/q)}; // fixe les coordonnées X et Y
+    }
     return 0;
 
   case QUERY_NAME:;

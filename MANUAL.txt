@@ -562,6 +562,9 @@ OPTIONS
          GraphML (voir [[``-format``]]). Ce rendu peut être contrôlé
          avec [[``-view pos``]] et [[``-view scale``]].
 
+         Depuis GenGraph [[v6.5]], certaines options ``-xy`` ont été
+         renommées en [[``-xy-adj``]].
+
 ....     ``-xy unif``
 
             Génère les points aléatoirement uniformément dans le carré
@@ -596,8 +599,8 @@ OPTIONS
 
 ....     ``-xy seed <k> <p>``
 
-            Génère les points à partir (ou autour) de k>0 graines. Les
-            graines sont choisies uniformément dans le carré [0, 1]²
+            Génère les points à partir (ou autour) de ``k``>0 graines.
+            Les graines sont choisies uniformément dans le carré [0, 1]²
             puis centrées par rapport à leur barycentre. Chaque point
             est alors tiré aléatoirement autour d'une des graines et à
             une distance variant selon une loi en puissance (voir
@@ -606,7 +609,7 @@ OPTIONS
             connectivité pour un Unit Disk Graph à ``k`` sommets dans le
             carré [0, 1]² (voir ``''udg''``). On peut obtenir une
             distribution uniforme dans un disque avec ``[[-xy seed]] 1
-            0.5``, le centre étant alors en (1/2,1/2), alors qu'avec
+            0.5``, le centre étant alors en (1/2, 1/2), alors qu'avec
             [[``-xy disk``]] il est en (0, 0).
 
             Ex : gengraph ''point'' 1000 **-xy seed 1 1**
@@ -683,43 +686,6 @@ OPTIONS
             où u est uniforme dans [0, 1]. Les points sont triés selon
             l'angle de leurs coordonnées polaires.
 
-....     ``-xy convex``
-....     ``-xy convex2``
-
-            Génère les points aléatoirement en position convexe à
-            l'intérieur d'un cercle de rayon 1 et de centre (0, 0), ce
-            qui peut être modifié par [[``-xy-adj ratio``]]. Ils sont
-            numérotés consécutivement selon le parcours de l'enveloppe
-            convexe. On les génère comme suit, n étant le nombre points
-            à générer. Inductivement, une fois que n-1 points en
-            position convexe ont été générés, on choisit un angle 𝛼
-            aléatoire du cercle de rayon 1 et de centre (0, 0) supposé à
-            l'intérieur du convexe. On détermine ensuite la partie S du
-            segment d'angle 𝛼 où chacun des points de S=[a,b[ forment
-            avec les n-1 points précédant un convexe. Enfin, on choisit
-            aléatoirement un point de S selon la probabilité
-            $'sqrt(|b-a|)'$ pour obtenir n points en position convexe.
-            Les angles des trois premiers points sont choisis parmi
-            trois secteurs non adjacents d'angle $'pi/3'$ si bien que
-            l'origine est toujours à l'intérieur de l'ensemble convexe.
-
-            La variante ``-xy convex2`` génère également des points
-            aléatoires en position convexe, selon la méthode suivante.
-            On génère n points aléatoires u_i du carré [0, 1]² puis on
-            calcule les vecteurs différences $'v_i ≡ u_{i+1}-u_i (mod
-            n)'$. Les vecteurs (dont la somme est nulle) sont ensuite
-            triés par angle croissant, puis les points en position
-            convexe sont obtenus de proche en proche en ajoutant chacun
-            des vecteurs $'v_i'$. Cette méthode tend à générer des
-            points proches d'un cercle, chaque angle et chaque longueur
-            entre deux points consécutifs suivant une loi normale.
-
-            Ex : gengraph ''cycle'' 25 **-xy convex** [[-visu]]
-                 gengraph ''dtheta'' 100 6 **-xy convex** [[-visu]]
-
-            L'ordre des sommets peut être modifié par certaines options
-            (voir la remarque à propos de [[``-xy disk``]]).
-
 ....     ``-xy polygon <p>``
 
             Génère des points aléatoires uniformément dans un polygone
@@ -732,39 +698,6 @@ OPTIONS
             fait la distribution dans le carré [-c, +c] × [-c, +c] où
             $'c = cos(pi/4) = (sqrt(2))/2 ≃ 0,707'$ au lieu du carré [0,
             1]².
-
-....     ``-xy tree <r> <d>``
-
-            Place les sommets sur un arbre déterminé par le parcours en
-            profondeur d'un graphe.
-
-            Cette option absorbe le graphe au sommet de la pile, et
-            s'applique au graphe précédent. Le graphe absorbé est généré
-            en mémoire dès que cette option est rencontrée. Lorsque les
-            positions du graphe précédent sont générées, le graphe
-            absorbé est alors parcouru en profondeur. Les deux graphes
-            doivent avoir exactement le même nombre de sommets. Pour
-            positionner correctement les sommets d'un arbre, il suffit
-            d'utiliser l'option [[``-dup``]].
-
-            Le paramètre ``r`` est la racine de l'arbre, c'est-à-dire le
-            numéro du sommet dont le parcours doit partir. ``d`` quant à
-            lui est la direction de l'arbre : ordonnées croissantes si
-            ``d``=0, abscisses croissantes si ``d``=1.
-
-            L'algorithme place chaque sommet au milieu de ses
-            descendants sur un axe, et sur l'autre axe (celui déterminé
-            par ``d``), il place les sommets selon leur profondeur dans
-            le parcours.
-
-            Tous les sommets doivent être accessibles depuis le sommet
-            initial dans le graphe absorbé. Si on a obtenu une
-            k-orientation, elle est normalement dans le mauvais sens :
-            il faut alors utiliser ``''-op transpose''`` pour que le
-            parcours en profondeur fonctionne.
-
-            Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-label]] -1 [[-format]] tikz
-                 gengraph ''tree-fibo'' 10 ''-op transpose'' -dup **-xy tree 0 0** [[-view scale]] .05,-.1 -label 1 [[-visu]]
 
 ....     ``-xy surface <s>``
 
@@ -804,11 +737,81 @@ OPTIONS
             qu'activer ``[[-xy polygon]] 2|s|`` pour générer des points
             aléatoires uniformément sur la surface.
 
+....     ``-xy convex``
+....     ``-xy convex2``
+
+            Génère les points aléatoirement en position convexe à
+            l'intérieur d'un cercle de rayon 1 et de centre (0, 0), ce
+            qui peut être modifié par [[``-xy-adj ratio``]]. Ils sont
+            numérotés consécutivement selon le parcours de l'enveloppe
+            convexe. On les génère comme suit, n étant le nombre points
+            à générer. Inductivement, une fois que n-1 points en
+            position convexe ont été générés, on choisit un angle 𝛼
+            aléatoire du cercle de rayon 1 et de centre (0, 0) supposé à
+            l'intérieur du convexe. On détermine ensuite la partie S du
+            segment d'angle 𝛼 où chacun des points de S=[a,b[ forment
+            avec les n-1 points précédant un convexe. Enfin, on choisit
+            aléatoirement un point de S selon la probabilité
+            $'sqrt(|b-a|)'$ pour obtenir n points en position convexe.
+            Les angles des trois premiers points sont choisis parmi
+            trois secteurs non adjacents d'angle $'pi/3'$ si bien que
+            l'origine est toujours à l'intérieur de l'ensemble convexe.
+
+            La variante ``-xy convex2`` génère également des points
+            aléatoires en position convexe, selon la méthode suivante.
+            On génère n points aléatoires $'u_i'$ du carré [0, 1]² puis
+            on calcule les vecteurs différences $'v_i ≡ u_{i+1}-u_i (mod
+            n)'$. Les vecteurs (dont la somme est nulle) sont ensuite
+            triés par angle croissant, puis les points en position
+            convexe sont obtenus de proche en proche en ajoutant chacun
+            des vecteurs $'v_i'$. Cette méthode tend à générer des
+            points proches d'un cercle, chaque angle et chaque longueur
+            entre deux points consécutifs suivant une loi normale.
+
+            Ex : gengraph ''cycle'' 25 **-xy convex** [[-visu]]
+                 gengraph ''dtheta'' 100 6 **-xy convex** [[-visu]]
+
+            L'ordre des sommets peut être modifié par certaines options
+            (voir la remarque à propos de [[``-xy disk``]]).
+
+....     ``-xy tree <r> <d>``
+
+            Place les sommets sur un arbre déterminé par le parcours en
+            profondeur d'un graphe.
+
+            Cette option absorbe le graphe au sommet de la pile, et
+            s'applique au graphe précédent. Le graphe absorbé est généré
+            en mémoire dès que cette option est rencontrée. Lorsque les
+            positions du graphe précédent sont générées, le graphe
+            absorbé est alors parcouru en profondeur. Les deux graphes
+            doivent avoir exactement le même nombre de sommets. Pour
+            positionner correctement les sommets d'un arbre, il suffit
+            d'utiliser l'option [[``-dup``]].
+
+            Le paramètre ``r`` est la racine de l'arbre, c'est-à-dire le
+            numéro du sommet dont le parcours doit partir. ``d`` quant à
+            lui est la direction de l'arbre : ordonnées croissantes si
+            ``d``=0, abscisses croissantes si ``d``=1.
+
+            L'algorithme place chaque sommet au milieu de ses
+            descendants sur un axe, et sur l'autre axe (celui déterminé
+            par ``d``), il place les sommets selon leur profondeur dans
+            le parcours.
+
+            Tous les sommets doivent être accessibles depuis le sommet
+            initial dans le graphe absorbé. Si on a obtenu une
+            k-orientation, elle est normalement dans le mauvais sens :
+            il faut alors utiliser ``''-op transpose''`` pour que le
+            parcours en profondeur fonctionne.
+
+            Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-label]] -1 [[-format]] tikz
+                 gengraph ''tree-fibo'' 10 ''-op transpose'' -dup **-xy tree 0 0** [[-view scale]] .05,-.1 -label 1 [[-visu]]
+
 ....     ``-xy none``
 
-            Supprime de la requête les instructions mises en place par
-            les options [[``-xy``]] et [[``-xy-adj``]]. Voir aussi
-            [[``-view pos``]].
+            Supprime de la requête toutes les instructions mises en
+            place par les options [[``-xy``]] et [[``-xy-adj``]]. Voir
+            aussi [[``-view pos``]].
 
 ....  ``-xy-adj <option> [<paramètre>]...``
 
@@ -819,6 +822,10 @@ OPTIONS
          listes sont maintenues : les ajustements à effectuer avant et
          après la génération des positions, dans l'ordre où ces
          ajustements ont été demandés sur la ligne de commande.
+
+         Avant GenGraph [[v6.5]], les options ``-xy-adj`` étaient des
+         options [[``-xy``]]. Elles ont été séparées en raison de leur
+         fonctionnement différent.
 
 ....     ``-xy-adj ratio <r>``
 
@@ -1653,7 +1660,7 @@ OPTIONS
          tests effectués. Aussi, lorsqu'il n'y a pas d'option ``-check``
          de même nom, ``-check <propriété>`` est un alias pour ``-prop
          <propriété> [[-discard]]``, afin de conserver certaines options
-         ``-check`` datant d'avant GenGraph v6.0.
+         ``-check`` datant d'avant GenGraph [[v6.0]].
 
 ....     ``-check info``
 

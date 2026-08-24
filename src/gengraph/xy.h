@@ -35,7 +35,7 @@ DeclareDynArr(query_xy_command);
 // Paramètres et données spécifiques aux requêtes de graphes géométriques (champ de query)
 typedef struct query_xy {
   point * pos; // coordonnées des points (tableau)
-  rectangle bbox; // boîte englobante (définie soit par -xy box soit lors du calcul des coordonnées)
+  rectangle bbox; // boîte englobante (définie lors du calcul des coordonnées, éventuellement par -xy-adj box)
 
   query_xy_command xyMain; // commande d'algorithme de positionnement
   DynArr(query_xy_command) xyBefore, xyAfter; // commandes d'ajustement
@@ -43,7 +43,8 @@ typedef struct query_xy {
   int norm, normPoly; // type de norme (-norm), et nombre de côtés du polygone pour -norm poly
   double normLp; // paramètre réel p>0 pour -norm Lp
   double ratio; // ratio pour les options -xy unif, circle, convex...
-  int round; // nombre de chiffres après la virgule à afficher
+  int round; // nombre de chiffres après la virgule à afficher, correspondant normalement à l'arrondi des positions (à 10^-round)
+  bool customBox; // si une boîte englobante personnalisée a été mise en place (avec -xy-adj box)
   struct {
     int size; // nombre de coutures de la surface
     int sig[SURFACE_MAX]; // signature de la surface
@@ -67,7 +68,7 @@ enum {
   XY_NONE,
   XY_USER,     // points définis par la fonction d'adjacence
   XY_UNIF,     // points selon une loi uniforme (par défaut)
-  XY_FILE,     // points lus à partir d'un fichier
+  XY_LOAD,     // points lus à partir d'un fichier
   XY_SEED,     // points selon une loi en puissance
   XY_PERM,     // points selon une permutation 𝜋, (i,𝜋(i))
   XY_MESH,     // points sur une grille carrée au maximum
@@ -77,12 +78,12 @@ enum {
   XY_HEXA_Y,   // points sur une grille d'hexagones, xy->width par colonne
   XY_BRICKS_X, // points sur un mur de briques avec xy->width colonnes
   XY_BRICKS_Y, // points sur un mur de briques avec xy->width lignes
-  XY_CIRCLE,   // points aléatoires sur un cercle de rayon 1
   XY_CYCLE,    // points réguliers sur un cercle de rayon 1
-  XY_RPOLY,    // points aléatoire dans un polygone convexe régulier
-  XY_SURFACE,  // comme XY_RPOLY mais avec une signature de surface
+  XY_CIRCLE,   // points aléatoires sur un cercle de rayon 1
   XY_DISK,     // points dans le disque unité triés selon l'angle
   XY_HYPER,    // points selon une loi en puissance dans le disque unité
+  XY_POLYGON,  // points aléatoire dans un polygone convexe régulier
+  XY_SURFACE,  // comme XY_RPOLY mais avec une signature de surface
   XY_CONVEX,   // points dans le disque en position convexe
   XY_CONVEX2,  // variante de XY_CONVEX
   XY_TREE,     // points organisés pour afficher agréablement un arbre
@@ -102,7 +103,8 @@ void free_query_xy(query_xy * xy);
 query_xy_command clone_query_xy_command(query_xy_command const * xyCmd);
 void free_query_xy_command(query_xy_command * xyCmd);
 
-void InitXY(query* Q);
+void InitXY(query * Q);
+void UserXY(query * Q);
 
 
 #endif

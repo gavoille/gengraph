@@ -37,7 +37,7 @@ int pat(query* Q)
        grille pour z quelconque est z(z+1)/2. En fait, on utilise
        z*(z+1)/2.5 pour une meilleure lisibilité. */
 
-    REALLOC(Q->xy->pos,Q->n);
+    UserXY(Q);
     int u,x,y,z;
     double h;
 
@@ -49,9 +49,6 @@ int pat(query* Q)
       Q->xy->pos[u].x=(double)(x+z*p)/(double)max(p,q);
       Q->xy->pos[u].y=(double)(y+h*q)/(double)max(p,q);
     }
-
-    Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
-    InitXY(Q); // pour les options -xy noise/scale ...
     return 0;
 
   case QUERY_ADJ:;

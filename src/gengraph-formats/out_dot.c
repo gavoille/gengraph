@@ -196,7 +196,7 @@ HM_OutputStream * OutDotInit(HM_OutputStream * stream, query * Q, int d[Q->n])
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
   OUT.vSize = (usePos ? .05 : .12) * VIEW.vSize;
   if(VIEW.scale!=NULL){ // si "auto" on calcule une échelle en fonction de √n ou des BB
-    cstring dotscale=VIEW.scale;
+    char const *dotscale=VIEW.scale;
     char dotscale_buf[20];
     if(strcmp(VIEW.scale,"auto")==0){
       if(usePos){
@@ -245,7 +245,7 @@ HM_OutputStream * OutDotInit(HM_OutputStream * stream, query * Q, int d[Q->n])
        graphe pour qu'elle apparaisse en arrière-plan. Le nombre
        de points vaut VIEW.grid, Q->n ou sqrt(Q->n) */
     int z=Q->n; // 1er sommet disponible après ceux de G
-    if(VIEW.grid<0) VIEW.grid=(Q->xy->type==XY_PERM)? Q->n : 1+(int)(sqrt(Q->n));
+    if(VIEW.grid<0) VIEW.grid=(Q->xy->xyMain.type==XY_PERM)? Q->n : 1+(int)(sqrt(Q->n));
     if(VIEW.grid>1){ // il faut au moins deux lignes et colonnes
       hm_printf(stream, "\n\tsubgraph {\n");
       hm_printf(stream, "\t\tnode [label=\"\", height=0, width=0, shape=point, style=invis];\n");
@@ -273,7 +273,7 @@ HM_OutputStream * OutDotInit(HM_OutputStream * stream, query * Q, int d[Q->n])
       hm_printf(stream, "\n\t}\n\n");
     }
     if(VIEW.border){ // ajoute un bord
-      cstring shape=(Q->xy->type==XY_DISK)||(Q->xy->type==XY_CIRCLE)||(Q->xy->type==XY_HYPER)? "circle" : "rectangle";
+      char const * shape = is_among(int, Q->xy->xyMain.type, { XY_DISK, XY_CIRCLE, XY_HYPER })? "circle" : "rectangle";
       if((VIEW.grid<=0)&&(!VIEW.zero)) hm_printf(stream, "\n");
       hm_printf(stream, "\tsubgraph {\n");
       hm_printf(stream, "\t\tbord [label=\"\", pos=\"%lf,%lf\", shape=%s,",

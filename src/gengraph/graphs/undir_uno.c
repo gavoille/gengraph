@@ -15,15 +15,12 @@ int uno(query* Q)
     int const p=Q->param.i[1],
       q=Q->param.i[2];
     if((p<=0)||(q<=0)) RET_n(0);
-    REALLOC(Q->xy->pos,Q->n);
+    UserXY(Q);
 
     for(int u=0;u<Q->n;u++){ // inverse (x,y) <-> (j,i)
       Q->xy->pos[u].x=randomu_r(&Q->rng,q);
       Q->xy->pos[u].y=randomu_r(&Q->rng,p);
     }
-
-    Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
-    InitXY(Q); // pour les options -xy noise/scale ...
     return 0;
   }
 
@@ -51,7 +48,7 @@ int unok(query* Q)
     int const kq=(Q->param.i[4]<0)?q:Q->param.i[4];
     if((p<1)||(q<1)||(kp<1)||(kq<1)||(Q->n>min(p*kp,q*kq))) RET_n(0);
 
-    REALLOC(Q->xy->pos,Q->n);
+    UserXY(Q);
 
     NALLOC2B0(int,G,p,q); // G[i][j]=1 ssi on a mis un sommet en (i,j)
     NALLOC0(int,A,p);    // A[i]=nombre de sommets de G placés dans la ligne i
@@ -130,8 +127,6 @@ int unok(query* Q)
     free(G); // /!\ alloué par ALLOC2B()
     free(A);
     free(B);
-    Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
-    InitXY(Q); // pour les options -xy noise/scale ...
     return 0;
   }
 

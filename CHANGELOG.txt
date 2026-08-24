@@ -55,7 +55,8 @@ HISTORIQUE
          - Suppression du graphe ``geo`` (remplacé par ``''udg''``).
          - Nouvelles options : ``-pos``, [[``-norm``]], [[``-label``]],
            ``-dotfilter``.
-         - Nouvelle famille d'options : ``[[-xy]] file/noise/scale/seed``.
+         - Nouvelle famille d'options : ``[[-xy]]
+           file/noise/scale/seed``.
          - Définition plus compacte de ``dodeca`` (non explicite).
          - Utilisation du générateur ``random()`` plutôt que ``rand()``,
            pour garantir une meilleure génération de valeurs aléatoires.
@@ -74,8 +75,8 @@ HISTORIQUE
          - Renommage de ``-xy file`` en [[``-xy load``]].
          - Centrage des positions sur le barycentre des graines ([[``-xy
            seed``]]).
-         - Nouvelles options : [[``-star``]], [[``-visu``]], [[``-xy
-           round``]].
+         - Nouvelles options : [[``-star``]], [[``-visu``]], ``-xy
+           round``.
          - Les graphes peuvent être stockés en mémoire, sous la forme
            d'une liste d'adjacence grâce à l'option [[``-check``]].
          - Généralisation de ``-delv <p>`` avec p<0.
@@ -95,8 +96,8 @@ HISTORIQUE
          - Nouvelles options : ``[[-vcolor]] degm/list/randg``,
            ``[[-xy]] unique/permutation``, [[``-check bfs``]],
            ``-algo iso/sub``.
-         - L'option [[``-xy round <p>``]] admet des valeurs négatives
-           pour ``p``.
+         - L'option ``-xy round <p>`` admet des valeurs négatives pour
+           ``p``.
          - Le graphe [[``load <fichier>``]] et l'option [[``-xy load
            <fichier>``]] prennent en charge la lecture à partir de
            l'entrée standard (en donnant ``-`` comme nom de fichier), la
@@ -328,7 +329,7 @@ HISTORIQUE
            la [[v3.7]]).
 
 ....  v3.9, février 2016 :
-         - Renommage de l'option ``-xy scale`` en [[``-xy box``]].
+         - Renommage de l'option ``-xy scale`` en ``-xy box``.
          - Correction d'un bug dans ``''rbinary''`` (mauvais
            alias/définition).
          - Correction d'un bug (introduit à la [[v3.6]]) dans la
@@ -360,7 +361,7 @@ HISTORIQUE
            ``''convex-polygon''``.
          - Nouvelles options : [[``-check kindepsat``]],
            [[``-xy circle``]], ``-xy polar``, [[``-xy unif``]], [[``-xy
-           convex``]], [[``-xy ratio``]], [[``-xy zero``]].
+           convex``]], ``-xy ratio``, [[``-xy zero``]].
          - Aide permettant les préfixes comme dans [[``-check routing
            cluster``]].
 
@@ -378,7 +379,7 @@ HISTORIQUE
            ``[[-format]] vertex``, ``[[-check routing]] hash mix``,
            [[``-xy unif``]], [[``-xy polygon``]].
          - Amélioration de l'option [[``-check info``]].
-         - Prise en compte de [[``-xy ratio``]] dans [[``-xy unif``]] et
+         - Prise en compte de ``-xy ratio`` dans [[``-xy unif``]] et
            [[``-xy seed``]].
          - Affichage de l'écart type dans les stats affichées par
            ``-check routing``.
@@ -450,7 +451,7 @@ HISTORIQUE
          - Nouveau graphe : ``''ngon''``.
 
 ....  v4.9, juin 2017 :
-         - Correction d'un bug pour l'option [[``-xy box``]] et
+         - Correction d'un bug pour l'option ``-xy box`` et
            amélioration du dessin de la grille pour [[``-xy grid``]].
          - Généralisation de [[``-check bellman``]] aux graphes non
            valués.
@@ -995,8 +996,6 @@ HISTORIQUE
            peut maintenant être choisi.
 
          Refactorisations et tests :
-         - Changement de la syntaxe des variantes : utilisation de mots
-           clés facultatifs (sauf pour [[``-check routing``]]).
          - Réécriture de la lecture des paramètres des graphes,
            opérations, algorithmes ([[``-check``]] et [[``-test``]]) et
            positionnements ([[``-xy``]] et [[``-xy-adj``]]) avec une API
@@ -1005,13 +1004,10 @@ HISTORIQUE
          - Test automatique des graphes grâce à la génération avec des
            paramètres aléatoires, pour vérifier qu'ils ne plantent pas
            et que le même graphe est généré en mode [[``-fast``]].
-         - Début du développement d'une interface graphique pour
-           GenGraph grâce à la nouvelle réflexivité des graphes.
          - Mise en place de l'intégration continue automatisant
            l'exécution des tests sur la forge logicielle.
-         - ``make install`` et ``make uninstall`` fonctionnent
-           maintenant avec GNU Make 3.81, pour macOS qui a encore cette
-           version par défaut.
+         - Doublement du nombre de fichiers de tests, mais GenGraph en
+           compte encore moins de 40 et est donc très pauvre en tests.
 
          Aide et erreurs :
          - Vérification des paramètres de graphes, opérations et
@@ -1026,3 +1022,12 @@ HISTORIQUE
          - Certaines formules mathématiques sont désormais joliment
            formatées dans l'aide HTML, grâce à l'ajout de la
            fonctionnalité dans Clih.
+
+         Autres :
+         - Changement de la syntaxe des variantes : utilisation de mots
+           clés facultatifs (sauf pour [[``-check routing``]]).
+         - Début du développement d'une interface graphique pour
+           GenGraph grâce à la nouvelle réflexivité des graphes.
+         - ``make install`` et ``make uninstall`` fonctionnent
+           maintenant avec GNU Make 3.81, pour macOS qui a encore cette
+           version par défaut.

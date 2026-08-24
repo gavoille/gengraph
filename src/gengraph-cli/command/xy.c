@@ -40,7 +40,7 @@ command_config const XY_CONFS[] = {
   XY_CONFIG(("unif"), XY_UNIF),
   XY_CONFIG(
     ("load"),
-    XY_FILE,
+    XY_LOAD,
     CP_STRINGS({ "fichier", "/dev/null" }),
   ),
   XY_CONFIG(
@@ -49,11 +49,8 @@ command_config const XY_CONFS[] = {
     CP_INTS({ "k", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
     CP_FLOATS({ "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) }),
   ),
-  XY_CONFIG(
-    ("hyper"),
-    XY_HYPER,
-    CP_FLOATS({ "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) }),
-  ),
+  XY_CONFIG(("permutation"), XY_PERM),
+  XY_CONFIG(("mesh"), XY_MESH),
   XY_CONFIG(
     ("mesh-x"),
     XY_MESH_X,
@@ -64,7 +61,6 @@ command_config const XY_CONFS[] = {
     XY_MESH_Y,
     CP_INTS({ "y", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
   ),
-  XY_CONFIG(("mesh"), XY_MESH),
   XY_CONFIG(
     ("hexa-x"),
     XY_HEXA_X,
@@ -85,20 +81,25 @@ command_config const XY_CONFS[] = {
     XY_BRICKS_Y,
     CP_INTS({ "y", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
   ),
+  XY_CONFIG(("cycle"), XY_CYCLE),
+  XY_CONFIG(("circle"), XY_CIRCLE),
+  XY_CONFIG(("disk"), XY_DISK),
+  XY_CONFIG(
+    ("hyper"),
+    XY_HYPER,
+    CP_FLOATS({ "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) }),
+  ),
   XY_CONFIG(
     ("polygon"),
-    XY_RPOLY,
+    XY_POLYGON,
     CP_INTS({ "p", CC_INT_BOUNDS(3, INT_MAX, 3, 15) }),
   ),
   XY_CONFIG(
     ("surface"),
-    XY_RPOLY,
+    XY_POLYGON,
     CP_STRINGS({ "s", "square" }),
     CP_COMMAND_MODIFY(SurfaceModify, (int[]){ 0 }),
   ),
-  XY_CONFIG(("permutation"), XY_PERM),
-  XY_CONFIG(("circle"), XY_CIRCLE),
-  XY_CONFIG(("cycle"), XY_CYCLE),
   XY_CONFIG(("convex"), XY_CONVEX),
   XY_CONFIG(("convex2"), XY_CONVEX2),
   XY_CONFIG(
@@ -204,7 +205,7 @@ void ParseXYArgs(void)
 
   query * Q = GetLastQNonInit(false);
 
-  query_xy_command xyCmd;
+  query_xy_command xyCmd = {};
   if (GetXYFromArgs(NB_XY_CONFS, XY_CONFS, &xyCmd)) {
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
@@ -231,7 +232,7 @@ void ParseXYAdjArgs(void)
 
   query * Q = GetLastQNonInit(false);
 
-  query_xy_command xyCmd;
+  query_xy_command xyCmd = {};
   if (GetXYFromArgs(NB_XY_ADJ_BEFORE, XY_ADJ_BEFORE, &xyCmd)) {
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
