@@ -88,10 +88,10 @@ int OpenPathWithSystem(char const * dflEnvName, char const * path)
 char const * TopChrono(int i)
 /*
   Met à jour le chronomètre interne numéro i (i=0..CHRONOMAX-1) et
-  renvoie un texte représentant le temps écoulé depuis le
-  dernier appel à la fonction pour le même chronomètre. La précision
-  dépend du temps mesuré. Elle varie entre la minute et le 1/1000e de
-  seconde. Plus précisément le format est le suivant :
+  renvoie un texte représentant le temps écoulé depuis le dernier appel
+  à la fonction pour le même chronomètre. La précision dépend du temps
+  mesuré. Elle varie entre la minute et le 1/1000e de seconde. Plus
+  précisément le format est le suivant :
 
   1d00h00'  si le temps est > 24h (précision: 1')
   1h00'00"  si le temps est > 60' (précision: 1s)
@@ -99,11 +99,11 @@ char const * TopChrono(int i)
   1"00      si le temps est > 1"  (précision: 1/100s)
   0"000     si le temps est < 1"  (précision: 1/1000s)
 
-  Pour initialiser tous les chronomètres (dont le nombre vaut CHRONOMAX),
-  il suffit d'appeler une fois la fonction, par exemple avec TopChrono(0).
-  La durée maximale est limitée à 100 jours. Si une erreur se produit
-  (durée supérieure ou erreur dans l'obtention du temps), alors on renvoie
-  la chaîne "--error--".
+  Pour initialiser tous les chronomètres (dont le nombre vaut
+  CHRONOMAX), il suffit d'appeler une fois la fonction, par exemple avec
+  TopChrono(0). La durée maximale est limitée à 100 jours. Si une erreur
+  se produit (durée supérieure ou erreur dans l'obtention du temps),
+  alors on renvoie la chaîne "--error--".
 
   Exemple d'usage :
 
@@ -111,9 +111,10 @@ char const * TopChrono(int i)
     x=f(y);       // appel à une fonction
     printf("time=%s\n",TopChrono(0)); // affiche le temps écoulé
 
-  clock() est limité à 72 minutes sur les systèmes 32 bits. Pour des durées
-  en microsecondes mais plus beaucoup plus longues, on utilise clock_gettime()
-  et le type int64_t. La macro PRId64 fournit le format pour printf (par exemple "lld").
+  clock() est limité à 72 minutes sur les systèmes 32 bits. Pour des
+  durées en microsecondes mais plus beaucoup plus longues, on utilise
+  clock_gettime() et le type int64_t. La macro PRId64 fournit le format
+  pour printf (par exemple "lld").
 
   Si i<0, alors on utilise -i, et le chronomètre n'est pas réinitialisé.
 */
@@ -194,7 +195,7 @@ void InitMainSeed(void)
 }
 
 
-static void InitQuerySubSeedsAux(query * Q, pcg32_random_t * rng)
+static void InitQuerySubRNGs(query * Q, pcg32_random_t * rng)
 /*
   Fonction récursive pour initialiser les graines héritées. Chaque requête dont la graine
   n'est pas héritée fait barrage à la propagation de l'héritage de graine.
@@ -205,17 +206,17 @@ static void InitQuerySubSeedsAux(query * Q, pcg32_random_t * rng)
   pcg32_srandom_r(&Q->rng, 0, Q->seed);
   pcg32_srandom_r(&Q->auxRng, 0, -Q->seed);
   for (size_t i = 0; i < Q->param.QLen; ++i) {
-    InitQuerySubSeedsAux(Q->param.Q[i], &Q->auxRng);
+    InitQuerySubRNGs(Q->param.Q[i], &Q->auxRng);
   }
 }
 
-void InitQuerySubSeeds(query * Q)
+void InitQueryRNGs(query * Q)
 /* Utilise Q->seed pour générer des graines pour les sous-requêtes dont la graine est héritée. */
 {
   pcg32_srandom_r(&Q->rng, 0, Q->seed); // arguments : position dans la séquence aléatoire, numéro de séquence
   pcg32_srandom_r(&Q->auxRng, 0, -Q->seed);
   for (size_t i = 0; i < Q->param.QLen; ++i) {
-    InitQuerySubSeedsAux(Q->param.Q[i], &Q->auxRng);
+    InitQuerySubRNGs(Q->param.Q[i], &Q->auxRng);
   }
 }
 
@@ -226,7 +227,7 @@ void InitQuerySeeds(query * Q)
   Q->inheritedSeed = false;
   uint64_t mask = SETT.seedBits >= 64 ? (uint64_t)-1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
   Q->seed = RAND64() & mask;
-  InitQuerySubSeeds(Q);
+  InitQueryRNGs(Q);
 }
 
 

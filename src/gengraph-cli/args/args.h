@@ -61,8 +61,4 @@ bool ParseOutputSettingsOptions(void);
 bool ParseOutputOptions(void);
 
 
-// xy.c
-void ParseXYArgs(void);
-
-
 #endif

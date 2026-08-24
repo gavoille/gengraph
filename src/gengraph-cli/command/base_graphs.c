@@ -304,7 +304,7 @@ command_config const BASE_GRAPHS[] = {
       { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 15) },
       { "d", CC_INT_BOUNDS_GEN(-1, 15) },
     ),
-    CP_XY_MESH(XY_MESH_Y, 1, 0),
+    CP_XY_WITH_INT(XY_MESH_Y, 1),
   ),
   QUERY_CONFIG(
     ("mikado"),
@@ -437,7 +437,7 @@ command_config const BASE_GRAPHS[] = {
       { "u", CC_INT_BOUNDS_GEN(-15, 15) },
       { "v", CC_INT_BOUNDS_GEN(-15, 15) },
     ),
-    CP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
+    CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("sat"),

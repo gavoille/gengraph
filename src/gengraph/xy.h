@@ -19,33 +19,31 @@ typedef struct { // Boîte
   double xMin, yMin, xMax, yMax;
 } rectangle;
 
+// Données d'une commande de positionnement
+typedef struct {
+  int type;
+  struct {
+    int * i; size_t iLen;
+    double * d; size_t dLen;
+    char * * s; size_t sLen;
+    query * Q;
+  } param;
+} query_xy_command;
+
+DeclareDynArr(query_xy_command);
+
 // Paramètres et données spécifiques aux requêtes de graphes géométriques (champ de query)
 typedef struct query_xy {
   point * pos; // coordonnées des points (tableau)
   rectangle bbox; // boîte englobante (définie soit par -xy box soit lors du calcul des coordonnées)
 
-  int type; // type de génération des points, uniforme par défaut
-  int norm; // type de norme (-norm)
-  int normPoly; // nombre de côtés du polygone pour -norm poly
+  query_xy_command xyMain; // commande d'algorithme de positionnement
+  DynArr(query_xy_command) xyBefore, xyAfter; // commandes d'ajustement
+
+  int norm, normPoly; // type de norme (-norm), et nombre de côtés du polygone pour -norm poly
   double normLp; // paramètre réel p>0 pour -norm Lp
-  cstring file; // nom du fichier des coordonnées (pointera sur un élément de argv)
-  int round; // arrondi de pos.x/y à 10^-ROUND près
-  struct { double r, p; } noise; // paramètres pour -xy noise : <0 signifie pas de "noise"
-  bool customBox; // vrai ssi -xy box utilisé
-  bool unique; // vrai ssi on élimine les points doubles
-  int poly; // nombre de côtés du polygone régulier pour -xy polygon
-  double ratio; // ratio pour les options -xy polar, circle, convex
-  int width; // largeur de la grille avec options -xy mesh-[x|y]
-  graph * G; // graphe pour -xy tree
-  int vertex; // sommet racine pour -xy tree
-  int direction; // direction pour -xy tree (0 : ordonnées, 1 : abscisses)
-
-  double power; // exposant pour la loi puissance de la génération des points (-xy seed ou hyper)
-  struct {
-    int k; // nombre de graines
-    point * pos;
-  } seed; // graines (-xy seed)
-
+  double ratio; // ratio pour les options -xy unif, circle, convex...
+  int round; // nombre de chiffres après la virgule à afficher
   struct {
     int size; // nombre de coutures de la surface
     int sig[SURFACE_MAX]; // signature de la surface
@@ -67,6 +65,7 @@ enum {
 // Codes pour le champ type indiquant le type de distribution/génération des points (pos)
 enum {
   XY_NONE,
+  XY_USER,     // points définis par la fonction d'adjacence
   XY_UNIF,     // points selon une loi uniforme (par défaut)
   XY_FILE,     // points lus à partir d'un fichier
   XY_SEED,     // points selon une loi en puissance
@@ -81,12 +80,12 @@ enum {
   XY_CIRCLE,   // points aléatoires sur un cercle de rayon 1
   XY_CYCLE,    // points réguliers sur un cercle de rayon 1
   XY_RPOLY,    // points aléatoire dans un polygone convexe régulier
+  XY_SURFACE,  // comme XY_RPOLY mais avec une signature de surface
   XY_DISK,     // points dans le disque unité triés selon l'angle
   XY_HYPER,    // points selon une loi en puissance dans le disque unité
   XY_CONVEX,   // points dans le disque en position convexe
   XY_CONVEX2,  // variante de XY_CONVEX
   XY_TREE,     // points organisés pour afficher agréablement un arbre
-  XY_USER,     // points définis par la fonction d'adjacence
 
   XY_ADJ_NONE,
   XY_ADJ_RATIO,  // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
@@ -100,6 +99,8 @@ enum {
 query_xy * new_query_xy(void);
 query_xy * clone_query_xy(query_xy const * xy, int n);
 void free_query_xy(query_xy * xy);
+query_xy_command clone_query_xy_command(query_xy_command const * xyCmd);
+void free_query_xy_command(query_xy_command * xyCmd);
 
 void InitXY(query* Q);
 

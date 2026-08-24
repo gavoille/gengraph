@@ -5,6 +5,7 @@
 #include "../common.h"
 #include <gengraph/util/misc.h>
 #include <gengraph/query.h>
+#include <gengraph/xy.h>
 
 
 typedef struct qprop_t qprop_t;
@@ -23,9 +24,10 @@ struct command_data {
   query_methods * queryMethods;
   bool isGroup;
   bool directed, loop;
-  query_xy * xy;
+  query_xy_command xyCmd;
+  int norm;
 
-  // pour les algorithmes (-check)
+  // pour les algorithmes (-check) et le positionnement (-xy, -xy-adj)
   int mode;
 
   // pour les tests (-test, ...)
@@ -175,7 +177,7 @@ typedef enum {
   CPARAM_TESTS,
   CPARAM_TEST_CONFIG,
   CPARAM_XY,
-  CPARAM_XY_MESH,
+  CPARAM_XY_WITH_INT,
   CPARAM_CONDITIONAL,
 } command_param_type;
 
@@ -284,15 +286,11 @@ struct command_param {
     // CP_PROP
     char const * propName;
 
-    // CP_XY
-    int xyType;
-
-    // CP_XY_MESH
+    // CP_XY, CP_XY_WITH_INT
     struct {
       int type;
-      int paramIndex; // C->param.i[paramIndex] sera affecté à C->xy->width
-      int round;
-    } xyMesh;
+      int paramIndex; // C->param.i[paramIndex] sera affecté à xyCmd->param.i[0]
+    } xy;
 
     // CP_COND_KEYWORD, CP_COND_INT_VALUE, CP_COND_INT_SEL
     struct {
@@ -507,14 +505,13 @@ struct command_param {
 #define CP_TESTS(nbTests) { CPARAM_TESTS, .nbQueries = nbTests }
 
 // Le positionnement par défaut
-#define CP_XY_DFL() { CPARAM_XY, .xyType = XY_UNIF }
+#define CP_XY_DFL() { CPARAM_XY, .xy.type = XY_UNIF }
 
 // Un type de positionnement donné
-#define CP_XY(type) { CPARAM_XY, .xyType = type }
+#define CP_XY(type_) { CPARAM_XY, .xy.type = type_ }
 
 // Un positionnement en filet avec largeur verticale définie par un des paramètres entiers
-#define CP_XY_MESH(type, paramIndex, round) \
-  { CPARAM_XY_MESH, .xyMesh = { type, paramIndex, round } }
+#define CP_XY_WITH_INT(type, paramIndex) { CPARAM_XY_WITH_INT, .xy = { type, paramIndex } }
 
 // Des paramètres différents en fonction de la présence d'un mot clef
 #define CP_COND_KEYWORD(kw, ifCP_, elseCP_) \

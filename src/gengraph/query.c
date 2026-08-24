@@ -22,6 +22,10 @@ query * new_query(void)
 query * clone_query(query * Q)
 /* Clone une requête qui n'a pas commencé à être traitée. */
 {
+  if (Q == NULL) {
+    return NULL;
+  }
+
   if (Q->initialized) {
     ++Q->refs;
     return Q;
@@ -33,12 +37,12 @@ query * clone_query(query * Q)
     Q2->xy = clone_query_xy(Q->xy, Q->n);
   }
 
-  ALLOC(Q2->param.i, Q2->param.iLen);
   if (Q2->param.iLen > 0) {
+    ALLOC(Q2->param.i, Q2->param.iLen);
     hm_memcpy(Q2->param.i, Q->param.i, Q2->param.iLen);
   }
-  ALLOC(Q2->param.d, Q2->param.dLen);
-  if (Q2->param.dLen) {
+  if (Q2->param.dLen > 0) {
+    ALLOC(Q2->param.d, Q2->param.dLen);
     hm_memcpy(Q2->param.d, Q->param.d, Q2->param.dLen);
   }
   ALLOCZ(Q2->param.s, Q2->param.sLen, StrDup(Q->param.s[_i]));
@@ -350,7 +354,6 @@ void MakeQueryStored(query * Q)
   Q2->n = Q->n;
   if (Q->xy != NULL) {
     Q2->xy = clone_query_xy(Q->xy, Q->n);
-    Q2->xy->type = XY_USER;
   }
 
   swap(Q, Q2);

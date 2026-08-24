@@ -1,4 +1,5 @@
 #include "command.h"
+#include "../args/args.h"
 #include <gengraph/xy.h>
 
 
@@ -111,7 +112,7 @@ command_config const XY_CONFS[] = {
   ),
 };
 
-command_config const XY_ADJ_PREC_CONFS[] = { // ajustements précédant le positionnement
+command_config const XY_ADJ_BEFORE[] = {
   XY_CONFIG(
     ("ratio"),
     XY_ADJ_RATIO,
@@ -119,7 +120,7 @@ command_config const XY_ADJ_PREC_CONFS[] = { // ajustements précédant le posit
   ),
 };
 
-command_config const XY_ADJ_FOLL_CONFS[] = { // ajustements suivant le positionnement
+command_config const XY_ADJ_AFTER[] = {
   XY_CONFIG(
     ("box"),
     XY_ADJ_BOX,
@@ -145,5 +146,105 @@ command_config const XY_ADJ_FOLL_CONFS[] = { // ajustements suivant le positionn
 };
 
 size_t const NB_XY_CONFS = array_len(XY_CONFS),
-  NB_XY_ADJ_PREC_CONFS = array_len(XY_ADJ_PREC_CONFS),
-  NB_XY_ADJ_FOLL_CONFS = array_len(XY_ADJ_FOLL_CONFS);
+  NB_XY_ADJ_BEFORE = array_len(XY_ADJ_BEFORE),
+  NB_XY_ADJ_AFTER = array_len(XY_ADJ_AFTER);
+
+
+static void CommandData2XY(command_data * C, query_xy_command * xyCmd)
+/*
+  Affecte à la commande de positionnement cmd (qui doit être vide) les
+  données de C. Après l'appel, C est invalidée et ne doit plus être
+  utilisée.
+*/
+{
+  xyCmd->type = C->mode;
+  xyCmd->param.i = C->param.i;
+  xyCmd->param.iLen = C->param.iLen;
+  xyCmd->param.d = C->param.d;
+  xyCmd->param.dLen = C->param.dLen;
+  xyCmd->param.s = C->param.s;
+  xyCmd->param.sLen = C->param.sLen;
+  if (C->param.QLen > 0) {
+    xyCmd->param.Q = C->param.Q[0];
+    free(C->param.Q);
+  }
+}
+
+static bool GetXYFromArgs(size_t nbConfs, command_config const confs[nbConfs], query_xy_command * xyCmd)
+/*
+  Cherche si l'argument actuel de la ligne de commande correspond à
+  l'une des configurations de positionnement fournies. Si oui, retourne
+  vrai et écrit dans xy les données de positionnement préparées avec les
+  arguments suivants.
+*/
+{
+  for (size_t i = 0; i < nbConfs; ++i) {
+    for (int j = 0; j < confs[i].nbNames; ++j) {
+      if (ARG_EQ(confs[i].names[j])) {
+        command_data C = CommandParamsCommandLine(confs[i]);
+        CommandData2XY(&C, xyCmd);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+void ParseXYArgs(void)
+/*
+  Place dans la dernière requête l'algorithme de positionnement
+  correspondant aux arguments de la ligne de commande, ou efface toutes
+  les données de positionnement dans le cas de "none".
+*/
+{
+  NextArg("option"); // va sur le paramètre juste après -xy
+  if (CheckHelp(1)) {
+    return;
+  }
+
+  query * Q = GetLastQNonInit(false);
+
+  query_xy_command xyCmd;
+  if (GetXYFromArgs(NB_XY_CONFS, XY_CONFS, &xyCmd)) {
+    if (Q->xy == NULL) {
+      Q->xy = new_query_xy();
+    } else {
+      free_query_xy_command(&Q->xy->xyMain);
+    }
+    Q->xy->xyMain = xyCmd;
+
+  } else if (ARG_EQ("none")) {
+    free_query_xy(Q->xy);
+    Q->xy = NULL;
+
+  } else { // aucune correspondance trouvée
+    FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
+  }
+}
+
+void ParseXYAdjArgs(void)
+{
+  NextArg("option"); // va sur le paramètre juste après -xy
+  if (CheckHelp(1)) {
+    return;
+  }
+
+  query * Q = GetLastQNonInit(false);
+
+  query_xy_command xyCmd;
+  if (GetXYFromArgs(NB_XY_ADJ_BEFORE, XY_ADJ_BEFORE, &xyCmd)) {
+    if (Q->xy == NULL) {
+      Q->xy = new_query_xy();
+    }
+    dynarr_push(&Q->xy->xyBefore, xyCmd);
+
+  } else if (GetXYFromArgs(NB_XY_ADJ_AFTER, XY_ADJ_AFTER, &xyCmd)) {
+    if (Q->xy == NULL) {
+      Q->xy = new_query_xy();
+    }
+    dynarr_push(&Q->xy->xyAfter, xyCmd);
+
+  } else { // aucune correspondance trouvée
+    FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
+  }
+}

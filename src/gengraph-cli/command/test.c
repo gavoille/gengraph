@@ -184,7 +184,8 @@ size_t const NB_TESTS = array_len(TESTS);
 qtest_t * CommandData2Test(command_data * C)
 /*
   Crée et renvoie le test correspondant aux données de commande
-  fournies.
+  fournies. Après l'appel, C est invalidée et ne doit plus être
+  utilisée.
 */
 {
   NALLOCO(qtest_t, test, {});

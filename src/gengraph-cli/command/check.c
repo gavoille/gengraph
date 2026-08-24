@@ -209,6 +209,10 @@ size_t NB_CHECKS = array_len(CHECKS);
 
 
 void CommandData2Check(command_data * C)
+/*
+  Affecte à CHECK (qui doit être vide) les données de C. Après l'appel,
+  C est invalidée et ne doit plus être utilisée.
+*/
 {
   CHECK.mode = C->mode;
   CHECK.param.i = C->param.i;
@@ -237,6 +241,10 @@ void CommandData2Check(command_data * C)
 
 
 void ParseCheckArgs(void)
+/*
+  Tente d'exécuter un algorithme à partir des arguments de la ligne de
+  commande.
+*/
 {
   NextArg("mode"); // va sur le paramètre juste après -check
   if (CheckHelp(1)) {
@@ -256,7 +264,7 @@ found:
 
   if (CHECK.mode != CHECK_NONE) {
     if (CHECK.mode == CHECK_INFO) {
-      TopChrono(0);
+      TopChrono(0); // initialise le chronomètre
     }
 
     Check(); // lancement de l'algorithme !

@@ -799,9 +799,10 @@ OPTIONS
                  -xy surface cc (ou projective) ..... → plan projectif
                  -xy surface hhhh ................... → double tore
 
-            Cette option active également ``[[-xy polygon]] 4`` et
-            ``[[-xy-adj ratio]] 1`` pour générer des points aléatoires
-            uniformément sur la surface.
+            Cette option n'est utile que pour le graphe ``sgabriel`` qui
+            est encore en construction. Pour l'instant, elle ne fait
+            qu'activer ``[[-xy polygon]] 2|s|`` pour générer des points
+            aléatoires uniformément sur la surface.
 
 ....     ``-xy none``
 

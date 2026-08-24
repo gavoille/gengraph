@@ -8,13 +8,9 @@
 query_xy * new_query_xy(void)
 {
   NALLOCO(query_xy, xy, {
-    .bbox = { .xMax = 1., .yMax = 1. },
-    .type = XY_UNIF,
+    .xyMain.type = XY_UNIF,
     .norm = NORM_L2, .normLp = 2., .normPoly = 3,
-    .round = DBL_DIG,
-      // DBL_DIG (=15) est considérée comme valeur impossible pour
-      // round et signifie aucun arrondi
-    .noise.r = -1.,
+    .round = DBL_DIG, // DBL_DIG (=15) est considérée comme valeur impossible pour round et signifie aucun arrondi
     .ratio = 1.,
   });
   return xy;
@@ -31,8 +27,16 @@ query_xy * clone_query_xy(query_xy const * xy, int n)
     ALLOC(xy2->pos, n);
     hm_memcpy(xy2->pos, xy->pos, n);
   }
-  if (xy->G != NULL) {
-    xy2->G = clone_graph(xy->G);
+  xy2->xyMain = clone_query_xy_command(&xy->xyMain);
+  xy2->xyBefore = (DynArr(query_xy_command)){ .len = xy->xyBefore.len };
+  dynarr_grow(&xy2->xyBefore);
+  for (size_t i = 0; i < xy2->xyBefore.len; ++i) {
+    xy2->xyBefore.data[i] = clone_query_xy_command(&xy->xyBefore.data[i]);
+  }
+  xy2->xyAfter = (DynArr(query_xy_command)){ .len = xy->xyAfter.len };
+  dynarr_grow(&xy2->xyAfter);
+  for (size_t i = 0; i < xy2->xyAfter.len; ++i) {
+    xy2->xyAfter.data[i] = clone_query_xy_command(&xy->xyAfter.data[i]);
   }
   return xy2;
 }
@@ -41,9 +45,41 @@ void free_query_xy(query_xy * xy)
 {
   if (xy == NULL) return;
   free(xy->pos);
-  free(xy->seed.pos);
-  free_graph(xy->G);
+  for_slice_ref (query_xy_command, cmd, xy->xyBefore) {
+    free_query_xy_command(cmd);
+  }
+  free(xy->xyBefore.data);
+  for_slice_ref (query_xy_command, cmd, xy->xyAfter) {
+    free_query_xy_command(cmd);
+  }
+  free(xy->xyAfter.data);
   free(xy);
+}
+
+query_xy_command clone_query_xy_command(query_xy_command const * xyCmd)
+{
+  query_xy_command xyCmd2 = *xyCmd;
+  if (xyCmd2.param.iLen > 0) {
+    ALLOC(xyCmd2.param.i, xyCmd2.param.iLen);
+    hm_memcpy(xyCmd2.param.i, xyCmd->param.i, xyCmd2.param.iLen);
+  }
+  if (xyCmd2.param.dLen > 0) {
+    ALLOC(xyCmd2.param.d, xyCmd2.param.dLen);
+    hm_memcpy(xyCmd2.param.d, xyCmd->param.d, xyCmd2.param.dLen);
+  }
+  ALLOCZ(xyCmd2.param.s, xyCmd2.param.sLen, StrDup(xyCmd->param.s[_i]));
+  xyCmd2.param.Q = clone_query(xyCmd->param.Q);
+}
+
+void free_query_xy_command(query_xy_command * xyCmd)
+{
+  free(xyCmd->param.i);
+  free(xyCmd->param.d);
+  for (size_t i = 0; i < xyCmd->param.sLen; ++i) {
+    free(xyCmd->param.s[i]),
+  }
+  free(xyCmd->param.s);
+  free_query(xyCmd->param.Q);
 }
 
 
@@ -80,7 +116,7 @@ static rectangle BoundingBox(int n, point const pos[n])
 }
 
 
-int LoadXY(query_xy* xy, int n)
+static int LoadXY(query_xy* xy, int n)
 /*
   Remplit le tableau xy->pos à partir d'un fichier (xy->file), et
   renvoie le nombre de points lus. Le paramètre n est le nombre de
@@ -110,7 +146,7 @@ int LoadXY(query_xy* xy, int n)
 }
 
 
-double TreeXY(query_xy * xy, int vertex, bits_t marks[], double startPos, int depth)
+static double TreeXY(query_xy * xy, int vertex, bits_t marks[], double startPos, int depth)
 /*
   Parcourt en profondeur le graphe xy->G, en partant du sommet vertex et
   en sautant les sommets marqués dans le tableau marks, afin de
@@ -192,8 +228,7 @@ void InitXY(query* Q)
   case XY_SEED:{
     // loi puissance autour des graines choisies dans [0,1]
 
-    ALLOC(xy->seed.pos,xy->seed.k);
-    point *pos=xy->seed.pos;
+    NALLOC(point,pos,xy->seed.k);
     double sx=0,sy=0; // calcule (sx,sy), le barycentre des xy->seed.k graines
     for(i=0;i<xy->seed.k;++i){
       pos[i].x=RAND01_r(rng);
@@ -218,6 +253,7 @@ void InitXY(query* Q)
       xy->pos[i].x=pos[k].x+sy*cos(sx);
       xy->pos[i].y=pos[k].y+sy*sin(sx)*xy->ratio;
     }
+    free(pos);
     break;
   }
 

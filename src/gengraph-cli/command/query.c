@@ -1,13 +1,13 @@
 #include "configs.h"
 #include "../util.h"
 #include "../args/args.h"
-#include <gengraph/query.h>
 
 
 query * CommandData2Query(command_data * C)
 /*
   Crée et renvoie la requête correspondant aux données de commande
-  fournies.
+  fournies. Après l'appel, C est invalidée et ne doit plus être
+  utilisée.
 */
 {
   query * Q = new_query();
@@ -16,7 +16,13 @@ query * CommandData2Query(command_data * C)
   Q->directed = C->directed;
   Q->loop = C->loop;
   Q->isGroup = C->isGroup;
-  Q->xy = C->xy;
+  if (C->xyCmd.type != XY_NONE) {
+    Q->xy = new_query_xy();
+    Q->xy->xyMain = C->xyCmd;
+    if (C->norm != NORM_FAIL) {
+      Q->xy->norm = C->norm;
+    }
+  }
 
   Q->param.i = C->param.i;
   Q->param.iLen = C->param.iLen;

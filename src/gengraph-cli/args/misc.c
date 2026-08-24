@@ -280,8 +280,7 @@ bool ParseQueryOptions(void)
   } else if (ARG_EQ("-seed")) {
     query * Q = GetLastQNonInit(false);
     NextArg("s", "%" SCNu64, &Q->seed);
-    pcg32_srandom_r(&Q->rng, 0, Q->seed);
-    InitQuerySubSeeds(Q);
+    InitQueryRNGs(Q);
 
   // Paramétrage de requête
   } else if (ARG_EQ("-id")) {

@@ -125,7 +125,7 @@ static void RandomModify(command_data * C, void * data)
 static void KingModify(command_data * C, void * data)
 {
   (void)data;
-  C->xy->norm = NORM_LMAX;
+  C->norm = NORM_LMAX;
   C->param.i[0] *= C->param.i[1];
 }
 
@@ -172,8 +172,10 @@ static void PercolationModify(command_data * C, void * data)
 static void HudgModify(command_data * C, void * data)
 {
   (void)data;
-  C->xy->power = C->param.d[0];
-  C->xy->norm = NORM_HYPER;
+  C->xyCmd.param.dLen = 1;
+  ALLOC(C->xyCmd.param.d, 1);
+  C->xyCmd.param.d[0] = C->param.d[0];
+  C->norm = NORM_HYPER;
 }
 
 static void TreePartModify(command_data * C, void * data)
@@ -531,7 +533,7 @@ command_config const COMPOUND_GRAPHS[] = {
       { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     CP_CONST_INTS(1, 2),
-    CP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
+    CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("antelope"),
@@ -541,7 +543,7 @@ command_config const COMPOUND_GRAPHS[] = {
       { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     CP_CONST_INTS(3, 4),
-    CP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
+    CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("camel"),
@@ -551,7 +553,7 @@ command_config const COMPOUND_GRAPHS[] = {
       { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     CP_CONST_INTS(1, 3),
-    CP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
+    CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("giraffe"),
@@ -561,7 +563,7 @@ command_config const COMPOUND_GRAPHS[] = {
       { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     CP_CONST_INTS(1, 4),
-    CP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
+    CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("zebra"),
@@ -571,7 +573,7 @@ command_config const COMPOUND_GRAPHS[] = {
       { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
     ),
     CP_CONST_INTS(2, 3),
-    CP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
+    CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("king"),
@@ -581,7 +583,7 @@ command_config const COMPOUND_GRAPHS[] = {
       { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
     ),
     CP_CONST_FLOATS(1.),
-    CP_XY_MESH(XY_MESH_X, 0, DBL_DIG),
+    CP_XY_WITH_INT(XY_MESH_X, 0),
     CP_COMMAND_MODIFY(KingModify, NULL),
   ),
   QUERY_CONFIG(
@@ -896,7 +898,7 @@ command_config const COMPOUND_GRAPHS[] = {
         { "b", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
       ),
       CP_CONST_FLOATS(1.),
-      CP_XY_MESH(XY_MESH_X, 0, 0),
+      CP_XY_WITH_INT(XY_MESH_X, 0),
     ),
     CP_FLOATS({ "p", CC_FLOAT_PROBA() }),
     CP_COMMAND_MODIFY(PercolationModify, NULL),

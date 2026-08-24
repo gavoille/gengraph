@@ -136,20 +136,6 @@ void ListValueNameFrom0(char const * format, char buf[], cc_info ccInfo)
 
 /* Fonctions utilitaires */
 
-static void InitCommandXY(command_data * C)
-/*
-  Initialise C->xy, en prenant la valeur par défaut si disponible.
-  Fonction à appeler au besoin, pour les paramètres géométriques.
-*/
-{
-  if (C->xy != NULL) {
-  } else if (default_xy != NULL) {
-    C->xy = clone_query_xy(default_xy, 0);
-  } else {
-    C->xy = new_query_xy();
-  }
-}
-
 static void ReadIntVal(command_data * C, int_val_info info, int * val)
 /* Lit sur la ligne de commande un entier placé dans *val. */
 {
@@ -757,19 +743,18 @@ static void CommandParamXY(command_data * C, command_param param)
 /*
   Met en place un positionnement des sommets avec un type donné (CP_XY).
 */
-{
-  (void)param;
-  InitCommandXY(C);
-  C->xy->type = param.xyType;
-}
+{ C->xyCmd.type = param.xy.type; }
 
 static void CommandParamXYMesh(command_data * C, command_param param)
-/* Met en place un positionnement des sommets sur filet (CP_XY_MESH). */
+/*
+  Met en place un positionnement des sommets avec un type donné et un
+  entier en paramètre issu des entiers de C (CP_XY_WITH_INT).
+*/
 {
-  InitCommandXY(C);
-  C->xy->type = param.xyMesh.type;
-  C->xy->width = C->param.i[param.xyMesh.paramIndex];
-  C->xy->round = param.xyMesh.round;
+  C->xyCmd.type = param.xy.type;
+  C->xyCmd.param.iLen = 1;
+  ALLOC(C->xyCmd.param.i, 1);
+  C->xyCmd.param.i[0] = C->param.i[param.xy.paramIndex];
 }
 
 static void CommandParamConditionalCL(command_data * C, command_param param)
@@ -858,7 +843,7 @@ static apply_param_t applyParamCL[] = {
     [CPARAM_TEST_CONFIG] = CommandParamTestConfigCL,
     [CPARAM_TESTS] = CommandParamTests,
     [CPARAM_XY] = CommandParamXY,
-    [CPARAM_XY_MESH] = CommandParamXYMesh,
+    [CPARAM_XY_WITH_INT] = CommandParamXYMesh,
     [CPARAM_CONDITIONAL] = CommandParamConditionalCL,
   },
   applyParamAG[] = {
@@ -891,7 +876,7 @@ static apply_param_t applyParamCL[] = {
     [CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
     [CPARAM_TESTS] = CommandParamTests,
     [CPARAM_XY] = CommandParamXY,
-    [CPARAM_XY_MESH] = CommandParamXYMesh,
+    [CPARAM_XY_WITH_INT] = CommandParamXYMesh,
     [CPARAM_CONDITIONAL] = CommandParamConditionalAG,
   };
 

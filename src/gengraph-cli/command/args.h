@@ -23,4 +23,9 @@ qtest_t * ParseTestArgs(void);
 fixed_str GetTestName(qtest_t * test);
 
 
+// xy.c
+void ParseXYArgs(void);
+void ParseXYAdjArgs(void);
+
+
 #endif

@@ -193,7 +193,13 @@ argument, e.g. `QUERY_CONFIG` requires the function of the query (under
 the hood, it uses the macro `CP_QUERY_METHODS`).
 
 If the existing macros/functions are not enough for your case of
-command, you have 3 possibilities.
+command, you have 4 possibilities.
+
+### Modify an int with a function
+
+If you simply need to modify an integer with a function on itself, you
+can define such a function (takes an `int`, returns an `int`) and use
+the macro `CP_INT_MODIFY(indexInParamI, func)`.
 
 ### Add a checker and a generator
 

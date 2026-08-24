@@ -26,7 +26,7 @@ inline void Bar(void) // barre de séparation
 
 void InitMainSeed(void);
 
-void InitQuerySubSeeds(query * Q);
+void InitQueryRNGs(query * Q);
 void InitQuerySeeds(query * Q);
 
 
