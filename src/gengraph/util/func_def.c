@@ -25,9 +25,13 @@ Slice(FDLexUnit) FDLexify(char const * funcDef)
   DynArr(FDLexUnit) result = {};
   size_t pos = 0;
   while (funcDef[pos] != '\0') {
-    if (isdigit(funcDef[pos])) {
+    if (isdigit(funcDef[pos]) || funcDef[pos] == '.') {
       FDLexUnit sp = { .type = FD_LEX_NUMBER, .start = pos };
-      while (isdigit(funcDef[pos])) {
+      bool dotPassed = false;
+      while (isdigit(funcDef[pos]) || (funcDef[pos] == '.' && !dotPassed)) {
+        if (funcDef[pos] == '.') {
+          dotPassed = true;
+        }
         ++pos;
       }
       sp.end = pos;
@@ -109,16 +113,26 @@ static void FDSyntaxError(int error, FDLexReader * reader, FDLexUnit unit)
 DeclareDynArr(FDExpression);
 DeclareDynArr(FDFuncCase);
 
+static FDExpression GetNumberExpression(char const * funcDef, FDLexUnit unit, bool negative)
+{
+  char nbStr[FDLexUnitSize(unit)];
+  GetFDLexToken(funcDef, unit, nbStr);
+  FDExpression result = { .type = FD_VAL_NUMBER, .unit = unit, .number.f = atof(nbStr) * (negative ? -1. : 1.) };
+  if (strchr(nbStr, '.') == NULL) {
+    result.number.isInt = true;
+    result.number.i = atoi(nbStr) * (negative ? -1 : 1);
+  }
+  return result;
+}
+
 static FDExpression SyntacticTreeOfOneParam(FDLexReader * reader)
 {
   FDExpression result = {};
   FDLexUnit unit = ReadFDLex(reader);
   if (unit.type == FD_LEX_IDENTIFIER) {
-    result = (FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit };
+    result = (FDExpression){ .type = FD_VAL_VARIABLE, .unit = unit };
   } else if (unit.type == FD_LEX_NUMBER) {
-    char nbStr[FDLexUnitSize(unit)];
-    GetFDLexToken(reader->funcDef, unit, nbStr);
-    result = (FDExpression){ .type = FD_VAL_NUMBER, .number = atoi(nbStr) };
+    result = GetNumberExpression(reader->funcDef, unit, false);
   } else if (unit.type == FD_LEX_OP) {
     char opStr[FDLexUnitSize(unit)];
     GetFDLexToken(reader->funcDef, unit, opStr);
@@ -126,10 +140,7 @@ static FDExpression SyntacticTreeOfOneParam(FDLexReader * reader)
     if ((opStr[0] != '+' && opStr[0] != '-') || unit2.type != FD_LEX_NUMBER) {
       FDSyntaxError(GGERR_SYNTAX_IDENTIFIER_OR_NUMBER, reader, unit);
     }
-    char nbStr[FDLexUnitSize(unit2)];
-    GetFDLexToken(reader->funcDef, unit2, nbStr);
-    int number = atoi(nbStr) * (opStr[0] == '-' ? -1 : 1);
-    result = (FDExpression){ .type = FD_VAL_NUMBER, .number = number };
+    result = GetNumberExpression(reader->funcDef, unit2, opStr[0] == '-');
   } else {
     FDSyntaxError(GGERR_SYNTAX_IDENTIFIER_OR_NUMBER, reader, unit);
   }
@@ -156,9 +167,9 @@ FDExpression SyntacticTreeOfOneGuard(FDLexReader * reader)
 {
   FDExpression guard = { .type = FD_VAL_COMPAR };
   guard.op.expr1 = SyntacticTreeOfExpression(reader);
-  guard.op.op = ReadFDLex(reader);
-  if (guard.op.op.type != FD_LEX_COMPAR) {
-    FDSyntaxError(GGERR_SYNTAX_COMPARATOR, reader, guard.op.op);
+  guard.unit = ReadFDLex(reader);
+  if (guard.unit.type != FD_LEX_COMPAR) {
+    FDSyntaxError(GGERR_SYNTAX_COMPARATOR, reader, guard.unit);
   }
   guard.op.expr2 = SyntacticTreeOfExpression(reader);
   return guard;
@@ -208,19 +219,17 @@ FDExpression * SyntacticTreeOfExpression(FDLexReader * reader)
     if (opStr[0] != '+' && opStr[0] != '-') {
       FDSyntaxError(GGERR_SYNTAX_EXPRESSION, reader, unit);
     }
-    sign = alloc((FDExpression){ .type = FD_VAL_OP, .op = { .op = unit } });
+    sign = alloc((FDExpression){ .type = FD_VAL_OP, .unit = unit });
     unit = ReadFDLex(reader);
   }
   if (unit.type == FD_LEX_NUMBER) {
-    char nbStr[FDLexUnitSize(unit)];
-    GetFDLexToken(reader->funcDef, unit, nbStr);
-    result = alloc((FDExpression){ .type = FD_VAL_NUMBER, .number = atoi(nbStr) });
+    result = alloc(GetNumberExpression(reader->funcDef, unit, false));
   } else if (unit.type == FD_LEX_IDENTIFIER) {
     if (ReadFDLex(reader).type != FD_LEX_OPEN_PAR) {
       BacktrackFDLex(reader);
-      result = alloc((FDExpression){ .type = FD_VAL_VARIABLE, .ident = unit });
+      result = alloc((FDExpression){ .type = FD_VAL_VARIABLE, .unit = unit });
     } else {
-      result = alloc((FDExpression){ .type = FD_VAL_CALL, .call.ident = unit });
+      result = alloc((FDExpression){ .type = FD_VAL_CALL, .unit = unit });
       result->call.args = SyntacticTreeOfArgs(reader);
       unit = ReadFDLex(reader);
       if (unit.type != FD_LEX_CLOS_PAR) {
@@ -242,7 +251,7 @@ FDExpression * SyntacticTreeOfExpression(FDLexReader * reader)
   }
   unit = ReadFDLex(reader);
   if (unit.type == FD_LEX_OP) {
-    result = alloc((FDExpression){ .type = FD_VAL_OP, .op = { .op = unit, .expr1 = result } });
+    result = alloc((FDExpression){ .type = FD_VAL_OP, .unit = unit, .op.expr1 = result });
     result->op.expr2 = SyntacticTreeOfExpression(reader);
   } else {
     BacktrackFDLex(reader);
@@ -337,17 +346,21 @@ void PrintFDExpression(char const * funcDef, FDExpression expr)
 {
   switch (expr.type) {
   case FD_VAL_VARIABLE: {
-    char varName[FDLexUnitSize(expr.ident)];
-    GetFDLexToken(funcDef, expr.ident, varName);
+    char varName[FDLexUnitSize(expr.unit)];
+    GetFDLexToken(funcDef, expr.unit, varName);
     printf("%s", varName);
     break;
   }
   case FD_VAL_NUMBER:
-    printf("%d", expr.number);
+    if (expr.number.isInt) {
+      printf("%d|%lf", expr.number.i, expr.number.f);
+    } else {
+      printf("%lf", expr.number.f);
+    }
     break;
   case FD_VAL_CALL: {
-    char varName[FDLexUnitSize(expr.call.ident)];
-    GetFDLexToken(funcDef, expr.ident, varName);
+    char varName[FDLexUnitSize(expr.unit)];
+    GetFDLexToken(funcDef, expr.unit, varName);
     printf("%s(", varName);
     bool first = true;
     for_slice (FDExpression, subExpr, expr.call.args) {
@@ -368,8 +381,8 @@ void PrintFDExpression(char const * funcDef, FDExpression expr)
       PrintFDExpression(funcDef, *expr.op.expr1);
       printf(" ");
     }
-    char opStr[FDLexUnitSize(expr.op.op)];
-    GetFDLexToken(funcDef, expr.op.op, opStr);
+    char opStr[FDLexUnitSize(expr.unit)];
+    GetFDLexToken(funcDef, expr.unit, opStr);
     printf("%s ", opStr);
     PrintFDExpression(funcDef, *expr.op.expr2);
     printf(")");
@@ -409,6 +422,43 @@ void PrintFuncDef(char const * funcDef, Slice(FDFuncCase) funcCases)
 
 // Analyseur sémantique
 
+FDNumber MakeFDNumberFromInt(int value)
+/*
+  Crée un FDNumber valide à partir d'un entier. Pour en créer un avec
+  une valeur à virgule, il suffit de faire : (FDNumber){ .f = value }.
+*/
+{ return (FDNumber){ true, value, value }; }
+
+static int CompareNumbers(FDNumber nb1, FDNumber nb2)
+/*
+  Renvoie classiquement -1, 0 ou 1 selon que nb1 est inférieur, égal ou
+  supérieur à nb2.
+*/
+{
+  if (nb1.isInt && nb2.isInt) {
+    return nb1.i == nb2.i ? 0 : nb1.i < nb2.i ? -1 : 1;
+  }
+  return nb1.f == nb2.f ? 0 : nb1.f < nb2.f ? -1 : 1;
+}
+
+static size_t GetVarNameSize(FDVarAssign var)
+{
+  if (var.identStr != NULL) {
+    return strlen(var.identStr) + 1;
+  }
+  return FDLexUnitSize(var.identUnit);
+}
+
+static void GetVarName(char const * funcDef, FDVarAssign var, char buf[GetVarNameSize(var)])
+{
+  if (var.identStr != NULL) {
+    strcpy(buf, var.identStr);
+  } else {
+    GetFDLexToken(funcDef, var.identUnit, buf);
+  }
+}
+
+
 FDLexUnit FindFuncNameLex(char const * funcDef, Slice(FDFuncCase) funcCases, char const * funcName, int nbParams)
 /*
   Trouve l'unité lexicale correspondant à un nom de fonction et un
@@ -445,25 +495,19 @@ bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase)
     FDExpression param = funcCase.params.data[argNum];
     FDVarAssign * var = &funcEval->vars.data[argNum];
     if (param.type == FD_VAL_VARIABLE) {
-      var->identUnit = param.ident; // on met en place le nom de variable
+      var->identUnit = param.unit; // on met en place le nom de variable
       // si le nom a déjà été utilisé, il faut que les deux arguments soient égaux
-      char varName1[FDLexUnitSize(param.ident)];
-      GetFDLexToken(funcEval->funcDef, param.ident, varName1);
+      char varName1[FDLexUnitSize(param.unit)];
+      GetFDLexToken(funcEval->funcDef, param.unit, varName1);
       for (size_t argNum2 = 0; argNum2 < argNum; ++argNum2) {
         FDVarAssign var2 = funcEval->vars.data[argNum2];
-        if (var2.identStr != NULL) {
-          if (strcmp(varName1, var2.identStr) == 0 && var->value != var2.value) {
-            return false;
-          }
-        } else {
-          char varName2[FDLexUnitSize(var2.identUnit)];
-          GetFDLexToken(funcEval->funcDef, var2.identUnit, varName2);
-          if (strcmp(varName1, varName2) == 0 && var->value != var2.value) {
-            return false;
-          }
+        char varName2[GetVarNameSize(var2)];
+        GetVarName(funcEval->funcDef, var2, varName2);
+        if (strcmp(varName1, varName2) == 0 && CompareNumbers(var->value, var2.value) != 0) {
+          return false;
         }
       }
-    } else if (param.type == FD_VAL_NUMBER && param.number != var->value) {
+    } else if (param.type == FD_VAL_NUMBER && CompareNumbers(param.number, var->value) != 0) {
       return false;
     }
   }
@@ -479,18 +523,19 @@ bool FDEvalGuard(FDFuncEval funcEval, FDExpression guard)
 /* Évalue une garde. */
 {
   // -2 pour interdire les appels, voir FDEvalCall
-  int value1 = FDEvalExpression(funcEval, *guard.op.expr1, -2, -2).value,
+  FDNumber value1 = FDEvalExpression(funcEval, *guard.op.expr1, -2, -2).value,
     value2 = FDEvalExpression(funcEval, *guard.op.expr2, -2, -2).value;
-  char opStr[FDLexUnitSize(guard.op.op)];
-  GetFDLexToken(funcEval.funcDef, guard.op.op, opStr);
+  char opStr[FDLexUnitSize(guard.unit)];
+  GetFDLexToken(funcEval.funcDef, guard.unit, opStr);
+  bool bothInt = value1.isInt && value2.isInt;
   str_switch (opStr) {
   case_start;
-  case_str("<") return value1 < value2;
-  case_str(">") return value1 > value2;
-  case_str("<=") return value1 <= value2;
-  case_str(">=") return value1 >= value2;
-  case_str("=") return value1 == value2;
-  case_str("<>") return value1 != value2;
+  case_str("<") return bothInt ? value1.i < value2.i : value1.f < value2.f;
+  case_str(">") return bothInt ? value1.i > value2.i : value1.f > value2.f;
+  case_str("<=") return bothInt ? value1.i <= value2.i : value1.f <= value2.f;
+  case_str(">=") return bothInt ? value1.i >= value2.i : value1.f >= value2.f;
+  case_str("=") return bothInt ? value1.i == value2.i : value1.f == value2.f;
+  case_str("<>") return bothInt ? value1.i != value2.i : value1.f != value2.f;
   } hm_end
   return false; // on ne devrait jamais arriver là
 }
@@ -505,65 +550,72 @@ FDExprResult FDEvalExpression(FDFuncEval funcEval, FDExpression expr, int index,
 {
   switch (expr.type) {
   case FD_VAL_VARIABLE: {
-    char ident1[FDLexUnitSize(expr.ident)];
-    GetFDLexToken(funcEval.funcDef, expr.ident, ident1);
+    char ident1[FDLexUnitSize(expr.unit)];
+    GetFDLexToken(funcEval.funcDef, expr.unit, ident1);
     for_slice (FDVarAssign, var, funcEval.vars) {
-      if (var.identStr != NULL) {
-        if (strcmp(ident1, var.identStr) == 0) {
-          return (FDExprResult){ .value = var.value, .index = index };
-        }
-      } else {
-        char ident2[FDLexUnitSize(var.identUnit)];
-        GetFDLexToken(funcEval.funcDef, var.identUnit, ident2);
-        if (strcmp(ident1, ident2) == 0) {
-          return (FDExprResult){ .value = var.value, .index = index };
-        }
+      char ident2[GetVarNameSize(var)];
+      GetVarName(funcEval.funcDef, var, ident2);
+      if (strcmp(ident1, ident2) == 0) {
+        return (FDExprResult){ .value = var.value, .index = index };
       }
     }
-    FatalError(GGERR_NO_SUCH_VARIABLE, funcEval.graphClass, expr.ident.start, ident1);
+    FatalError(GGERR_NO_SUCH_VARIABLE, funcEval.graphClass, expr.unit.start, ident1);
   }
 
   case FD_VAL_NUMBER:
+    if (funcEval.intsOnly && !expr.number.isInt) {
+      FatalError(GGERR_NUMBER_NOT_INT, funcEval.graphClass, expr.unit.start, expr.number.f);
+    }
     return (FDExprResult){ .value = expr.number, .index = index };
 
   case FD_VAL_OP: {
-    char opStr[FDLexUnitSize(expr.op.op)];
-    GetFDLexToken(funcEval.funcDef, expr.op.op, opStr);
-    int value1 = 0, value2;
+    char opStr[FDLexUnitSize(expr.unit)];
+    GetFDLexToken(funcEval.funcDef, expr.unit, opStr);
+    FDNumber value1 = MakeFDNumberFromInt(0);
     if (expr.op.expr1 != NULL) {
       FDExprResult eval = FDEvalExpression(funcEval, *expr.op.expr1, index, parent);
       value1 = eval.value;
       index = eval.index;
     }
     FDExprResult eval = FDEvalExpression(funcEval, *expr.op.expr2, index, parent);
-    value2 = eval.value;
+    FDNumber value2 = eval.value;
+    bool bothInt = value1.isInt && value2.isInt;
     index = eval.index;
+    FDNumber result;
     switch (opStr[0]) {
     case '+':
-      return (FDExprResult){ .value = value1 + value2, .index = index };
+      result = bothInt ? MakeFDNumberFromInt(value1.i + value2.i) : (FDNumber){ .f = value1.f + value2.f };
+      break;
     case '-':
-      return (FDExprResult){ .value = value1 - value2, .index = index };
+      result = bothInt ? MakeFDNumberFromInt(value1.i - value2.i) : (FDNumber){ .f = value1.f - value2.f };
+      break;
     case '*':
-      return (FDExprResult){ .value = value1 * value2, .index = index };
+      result = bothInt ? MakeFDNumberFromInt(value1.i * value2.i) : (FDNumber){ .f = value1.f * value2.f };
+      break;
     case '/':
-      if (value2 == 0) {
-        FatalError(GGERR_EXPRESSION_DIV_BY_ZERO, funcEval.graphClass, expr.op.op.start, opStr);
+      if (bothInt && value2.i == 0) {
+        FatalError(GGERR_EXPRESSION_DIV_BY_ZERO, funcEval.graphClass, expr.unit.start, opStr);
       }
-      return (FDExprResult){ .value = value1 / value2, .index = index };
+      result = bothInt ? MakeFDNumberFromInt(value1.i / value2.i) : (FDNumber){ .f = value1.f / value2.f };
+      break;
     case '%':
-      if (value2 == 0) {
-        FatalError(GGERR_EXPRESSION_DIV_BY_ZERO, funcEval.graphClass, expr.op.op.start, opStr);
+      if (bothInt && value2.i == 0) {
+        FatalError(GGERR_EXPRESSION_DIV_BY_ZERO, funcEval.graphClass, expr.unit.start, opStr);
       }
-      return (FDExprResult){ .value = value1 % value2, .index = index };
+      result = bothInt ? MakeFDNumberFromInt(value1.i % value2.i) : (FDNumber){ .f = fmod(value1.f, value2.f) };
+      break;
     case '^':
-      return (FDExprResult){ .value = IntPower(value1, value2), .index = index };
+      result = bothInt ? MakeFDNumberFromInt(IntPower(value1.i, value2.i)) : (FDNumber){ .f = pow(value1.f, value2.f) };
+      break;
+    default:
+      return (FDExprResult){}; // ne devrait pas arriver
     }
-    break;
+    return (FDExprResult){ .value = result, .index = index };
   }
 
   case FD_VAL_CALL: {
-    FDFuncEval funcEval2 = { funcEval.funcDef, funcEval.funcCases, expr.call.ident,
-        .rep = funcEval.rep, .calls = funcEval.calls, .graphClass = funcEval.graphClass };
+    FDFuncEval funcEval2 = { funcEval.funcDef, funcEval.funcCases, expr.unit,
+        .rep = funcEval.rep, .calls = funcEval.calls, .intsOnly = funcEval.intsOnly, .graphClass = funcEval.graphClass };
     funcEval2.vars = slice_new(FDVarAssign, expr.call.args.len);
     for (size_t argNum = 0; argNum < funcEval2.vars.len; ++argNum) {
       FDExprResult eval = FDEvalExpression(funcEval, expr.call.args.data[argNum], index, parent);
@@ -596,7 +648,7 @@ FDExprResult FDEvalCall(FDFuncEval funcEval, int index, int parent)
         funcEval.rep[index] = parent;
         FDCall * call = &funcEval.calls[index];
         call->funcName = funcEval.funcName;
-        call->args = slice_new(int, funcEval.vars.len);
+        call->args = slice_new(FDNumber, funcEval.vars.len);
         for (size_t argNum = 0; argNum < funcEval.vars.len; ++argNum) {
           call->args.data[argNum] = funcEval.vars.data[argNum].value;
         }

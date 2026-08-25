@@ -24,9 +24,9 @@ int calls_tree(query * Q)
     FDLexUnit firstFuncName = FindFuncNameLex(funcDef, funcCases, Q->param.s[1], nbInitArgs);
     Slice(FDVarAssign) initArgs = slice_new(FDVarAssign, nbInitArgs);
     for (size_t argNum = 0; argNum < initArgs.len; ++argNum) {
-      initArgs.data[argNum] = (FDVarAssign){ .value = Q->param.i[2 + argNum] };
+      initArgs.data[argNum] = (FDVarAssign){ .value = MakeFDNumberFromInt(Q->param.i[2 + argNum]) };
     }
-    FDFuncEval funcEval = { funcDef, funcCases, firstFuncName, initArgs, .graphClass = "calls-tree" };
+    FDFuncEval funcEval = { funcDef, funcCases, firstFuncName, initArgs, .intsOnly = true, .graphClass = "calls-tree" };
 
     // on lance l'analyse sémantique d'abord pour le nombre de sommets, ensuite pour les arêtes
     Q->n = FDEvalCall(funcEval, 0, -1).index;
@@ -51,15 +51,15 @@ int calls_tree(query * Q)
     GetFDLexToken(funcDef, call.funcName, funcName);
     int pos = sprintf(Q->name, variant >= 1 ? "%s(" : "(", funcName);
     bool first = true;
-    for_slice (int, arg, call.args) {
+    for_slice (FDNumber, arg, call.args) {
       if (first) {
         first = false;
       } else {
         pos += sprintf(Q->name + pos, ",");
       }
-      pos += sprintf(Q->name + pos, "%d", arg);
+      pos += sprintf(Q->name + pos, "%d", arg.i);
     }
-    pos += sprintf(Q->name + pos, variant >= 1 ? ")=%d" : ")", call.value);
+    pos += sprintf(Q->name + pos, variant >= 1 ? ")=%d" : ")", call.value.i);
     return 0;
   }
 

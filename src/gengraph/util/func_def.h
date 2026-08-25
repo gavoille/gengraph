@@ -13,6 +13,10 @@
   gauche. L'associativité est donc de droite à gauche par défaut pour
   tous les opérateurs, aucune priorité n'est gérée et il faut donc
   mettre constamment des parenthèses dans les expressions !
+
+  Ce module a été initialement créé pour le graphe calls-tree, est
+  depuis utilisé également par for-graph, et a été étendu aux nombres
+  en virgule flottante pour -xy apply-f.
 */
 
 
@@ -67,6 +71,15 @@ void GetFDLexToken(char const * funcDef, FDLexUnit unit, char buf[]);
 
 /* Analyseur syntaxique LL */
 
+// Nombre, flottant et éventuellement entier
+typedef struct {
+  bool isInt;
+  int i;
+  float f;
+} FDNumber;
+
+DeclareSlice(FDNumber);
+
 // Types d'expressions
 typedef enum {
   FD_VAL_NONE,
@@ -83,15 +96,13 @@ DeclareSlice(FDExpression);
 // Expression obtenue par l'analyseur syntaxique
 typedef struct FDExpression {
   FDValueType type;
+  FDLexUnit unit;
   union {
-    FDLexUnit ident; // FD_VAL_VARIABLE (identifiant)
-    int number; // FD_VAL_NUMBER
+    FDNumber number; // FD_VAL_NUMBER
     struct { // FD_VAL_CALL
-      FDLexUnit ident;
       Slice(FDExpression) args;
     } call;
     struct { // FD_VAL_OP, FD_VAL_COMPAR
-      FDLexUnit op;
       FDExpression * expr1, * expr2;
     } op;
   };
@@ -124,17 +135,16 @@ void PrintFuncDef(char const * funcDef, Slice(FDFuncCase) funcCases);
 typedef struct {
   char const * identStr; // si NULL, on utilise identUnit
   FDLexUnit identUnit;
-  int value;
+  FDNumber value;
 } FDVarAssign;
 
 DeclareSlice(FDVarAssign);
-DeclareSlice(int);
 
 // Toutes les données sur un appel de fonction (utiles pour QUERY_NAME)
 typedef struct {
   FDLexUnit funcName;
-  Slice(int) args;
-  int value;
+  Slice(FDNumber) args;
+  FDNumber value;
 } FDCall;
 
 // Les données utiles à l'évaluation d'un appel de fonction
@@ -145,14 +155,17 @@ typedef struct {
   Slice(FDVarAssign) vars;
   int * rep; // l'arbre est stocké là
   FDCall * calls;
-  char const * graphClass; // pour les erreurs
+  bool intsOnly; // si on doit refuser les nombres à virgule
+  char const * graphClass; // pour les messages d'erreur
 } FDFuncEval;
 
 // Le résultat d'évaluation d'une expression
 typedef struct {
-  int value; // la valeur de l'expression
+  FDNumber value; // la valeur de l'expression
   int index; // le prochain indice disponible pour stocker les données sur un appel de fonction
 } FDExprResult;
+
+FDNumber MakeFDNumberFromInt(int value);
 
 FDLexUnit FindFuncNameLex(char const * funcDef, Slice(FDFuncCase) funcCases, char const * funcName, int nbParams);
 bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase);

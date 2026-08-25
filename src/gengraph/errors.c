@@ -147,6 +147,8 @@ void Error(int errorCode, ...)
       "``%s`` : à la position %zu, fonction ``%s`` non trouvée dans la définition.",
     [GGERR_NO_SUCH_VARIABLE] =
       "``%s`` : position %zu, variable ``%s`` non trouvée.",
+    [GGERR_NUMBER_NOT_INT] =
+      "``%s`` : position %zu, le nombre ``%lf`` n'est pas un entier.",
     [GGERR_EXPRESSION_DIV_BY_ZERO] =
       "``%s`` : division par zéro à la position %zu, opérateur ``%s``.",
     [GGERR_CALL_IN_GUARD] =

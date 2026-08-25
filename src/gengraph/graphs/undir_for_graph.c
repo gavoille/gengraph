@@ -8,13 +8,13 @@
 
 static int EvalExpr(char const * str, FDExpression expr, Slice(FDVarAssign) vars)
 {
-  FDFuncEval eval = { str, .vars = vars, .graphClass = "for-graph" };
-  return FDEvalExpression(eval, expr, 0, 0).value;
+  FDFuncEval eval = { str, .vars = vars, .intsOnly = true, .graphClass = "for-graph" };
+  return FDEvalExpression(eval, expr, 0, 0).value.i;
 }
 
 static bool EvalGuard(char const * str, FDExpression expr, Slice(FDVarAssign) vars)
 {
-  FDFuncEval eval = { str, .vars = vars, .graphClass = "for-graph" };
+  FDFuncEval eval = { str, .vars = vars, .intsOnly = true, .graphClass = "for-graph" };
   return FDEvalGuard(eval, expr);
 }
 
@@ -37,16 +37,16 @@ static couple ForGraphNextEdge(query * Q, int nbVars, FDVarAssign vars[nbVars], 
   *isStart = false;
   while (true) {
     if (nextStep) { // on avance d'un pas
-      vars[varIndex].value += EVAL(Expr, varIndex * VAR_SLOTS + 3, varIndex);
+      vars[varIndex].value.i += EVAL(Expr, varIndex * VAR_SLOTS + 3, varIndex);
       nextStep = false;
     } else {
       ++varIndex; // on rentre dans une boucle
-      vars[varIndex].value = EVAL(Expr, varIndex * VAR_SLOTS + 1, varIndex);
+      vars[varIndex].value.i = EVAL(Expr, varIndex * VAR_SLOTS + 1, varIndex);
       varsEnds[varIndex] = EVAL(Expr, varIndex * VAR_SLOTS + 2, varIndex);
       varsInvertDir[varIndex] = EVAL(Expr, varIndex * VAR_SLOTS + 3, varIndex) < 0;
     }
-    if ((!varsInvertDir[varIndex] && vars[varIndex].value >= varsEnds[varIndex]) ||
-        (varsInvertDir[varIndex] && vars[varIndex].value <= varsEnds[varIndex])) {
+    if ((!varsInvertDir[varIndex] && vars[varIndex].value.i >= varsEnds[varIndex]) ||
+        (varsInvertDir[varIndex] && vars[varIndex].value.i <= varsEnds[varIndex])) {
       // fin de boucle atteinte
       if (varIndex == 0) {
         return (couple){ -1, -1 };
@@ -114,7 +114,7 @@ int for_graph(query * Q)
 
     NALLOC(FDVarAssign, vars, nbVars);
     for (int i = 0; i < nbVars; ++i) {
-      vars[i] = (FDVarAssign){ .identStr = Q->param.s[i * VAR_SLOTS] };
+      vars[i] = (FDVarAssign){ .identStr = Q->param.s[i * VAR_SLOTS], .value = MakeFDNumberFromInt(0) };
     }
     NALLOC(int, varsEnds, nbVars);
     NALLOC(bool, varsInvertDir, nbVars);
