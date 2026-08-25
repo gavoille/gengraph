@@ -205,7 +205,7 @@ FDExpression * SyntacticTreeOfExpression(FDLexReader * reader)
   if (unit.type == FD_LEX_OP) {
     char opStr[FDLexUnitSize(unit)];
     GetFDLexToken(reader->funcDef, unit, opStr);
-    if (opStr[0] != '+' && opStr[1] != '-') {
+    if (opStr[0] != '+' && opStr[0] != '-') {
       FDSyntaxError(GGERR_SYNTAX_EXPRESSION, reader, unit);
     }
     sign = alloc((FDExpression){ .type = FD_VAL_OP, .op = { .op = unit } });

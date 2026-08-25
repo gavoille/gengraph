@@ -1006,9 +1006,10 @@ HISTORIQUE
            positionnements ([[``-xy``]] et [[``-xy-adj``]]) avec une API
            unifiée de paradigme impératif permettant une certaine
            réflexivité et une génération avec des paramètres aléatoires.
-         - Test automatique des graphes grâce à la génération avec des
-           paramètres aléatoires, pour vérifier qu'ils ne plantent pas
-           et que le même graphe est généré en mode [[``-fast``]].
+         - Test automatique des graphes et des positionnements grâce à
+           la génération avec des paramètres aléatoires, pour vérifier
+           qu'ils ne plantent pas et que le même graphe est généré en
+           mode [[``-fast``]].
          - Mise en place de l'intégration continue automatisant
            l'exécution des tests sur la forge logicielle.
          - Doublement du nombre de fichiers de tests, mais GenGraph en
