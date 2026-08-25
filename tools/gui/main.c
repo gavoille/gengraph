@@ -4,6 +4,7 @@
 
 
 #include <gengraph-formats/format.h>
+#include <gengraph-cli/util.h>
 #include <gengraph-cli/command/configs.h>
 
 #include <cwx/cwx.h>
@@ -115,6 +116,9 @@ void changeIsScaled(void * arg)
 int cwxMain(int argc, char * argv[])
 {
   (void)argc; (void)argv;
+
+  InitLibraries();
+  InitMainSeed();
 
   registerAllGraphClasses();
 
