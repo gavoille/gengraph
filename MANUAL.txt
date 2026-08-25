@@ -894,6 +894,23 @@ OPTIONS
 
             Ex : gengraph ''path'' 20 **-xy-adj unique 20** [[-visu]]
 
+            Voir aussi [[``-op unique-xy``]].
+
+....     ``-xy-adj apply-f <f_x> <f_y>``
+
+            Applique une fonction aux coordonnées : ``f_x`` aux
+            abscisses et ``f_y`` aux ordonnées. Les variables ``x`` et
+            ``y`` peuvent (et doivent surement) être utilisées dans les
+            expressions. Cela peut servir par exemple à effectuer une
+            translation, inverser les coordonnées, prendre leur opposé
+            ou les mettre à l'échelle.
+
+            Ex : gengraph ''mesh'' 11 11 [[-xy mesh-x]] 11 [[-xy-adj round]] 1 [[-xy-adj box]] 2 2 \
+                   **-xy-adj apply-f "x - 1" "y - 1"** [[-format]] xy
+
+            Cet exemple place les sommets d'un filet dans une boîte
+            englobante [-1, 1] × [-1, 1] en faisant une translation.
+
 ....  ``-init``
 
          Initialise la requête, la faisant passer en état initialisée.
@@ -1388,6 +1405,8 @@ OPTIONS
             positions. Cela peut être utile lorsqu'on utilise
             [[``-xy-adj round``]] par exemple. Ceci est réalisé à l'aide
             d'un tri des points, l'ordre n'est donc pas préservé.
+
+            Voir aussi [[``-xy-adj unique``]].
 
 ....     ``''-op cartesian-prod''``
 

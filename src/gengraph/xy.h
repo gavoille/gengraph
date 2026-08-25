@@ -90,11 +90,12 @@ enum {
   XY_INHERIT,  // points hérités d'une sous-requête (pour une opération)
 
   XY_ADJ_NONE,
-  XY_ADJ_RATIO,  // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
-  XY_ADJ_BOX,    // changer l'échelle, mettre dans une boîte englobante [0, w] × [0, h]
-  XY_ADJ_ROUND,  // fixer une précision à laquelle arrondir
-  XY_ADJ_NOISE,  // ajouter du bruit
-  XY_ADJ_UNIQUE, // pour chaque ensemble de sommets à la même position, n'en garder qu'un seul
+  XY_ADJ_RATIO,   // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
+  XY_ADJ_BOX,     // changer l'échelle, mettre dans une boîte englobante [0, w] × [0, h]
+  XY_ADJ_ROUND,   // fixer une précision à laquelle arrondir
+  XY_ADJ_NOISE,   // ajouter du bruit
+  XY_ADJ_UNIQUE,  // tant qu'il y a deux sommets à la même position, recommencer la génération
+  XY_ADJ_APPLY_F, // appliquer une fonction aux coordonnées
 };
 
 

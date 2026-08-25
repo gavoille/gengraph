@@ -3,6 +3,7 @@
 #include "util/misc.h"
 #include "util/sort.h"
 #include "util/math.h"
+#include "util/func_def.h"
 
 
 query_xy * new_query_xy(void)
@@ -770,6 +771,36 @@ static void XYAdj_Unique(query * Q, query_xy_command * xyCmd)
   free(buf);
 }
 
+static void XYAdj_ApplyF(query * Q, query_xy_command * xyCmd)
+/* Applique une fonction aux coordonnées. */
+{
+  // récupère les arbres syntaxiques
+  FDExpression fExprs[2];
+  for (size_t i = 0; i < array_len(fExprs); ++i) {
+    char const * fStr = xyCmd->param.s[i];
+    Slice(FDLexUnit) fxUnits = FDLexify(fStr);
+    FDLexReader reader = { .funcDef = fStr, .units = fxUnits, .graphClass = "-xy-adj apply-f" };
+    FDExpression * expr = SyntacticTreeOfExpression(&reader);
+    fExprs[i] = *expr;
+    free(expr);
+    free(fxUnits.data);
+  }
+
+  // applique la fonction
+  Slice(FDVarAssign) vars = slice_on_values(FDVarAssign, { "x" }, { "y" });
+  for (int i = 0; i < Q->n; ++i) {
+    vars.data[0].value.f = Q->xy->pos[i].x;
+    vars.data[1].value.f = Q->xy->pos[i].y;
+    FDFuncEval evalX = { xyCmd->param.s[0], .vars = vars, .graphClass = "-xy-adj apply-f" };
+    Q->xy->pos[i].x = FDEvalExpression(evalX, fExprs[0], 0, 0).value.f;
+    FDFuncEval evalY = { xyCmd->param.s[1], .vars = vars, .graphClass = "-xy-adj apply-f" };
+    Q->xy->pos[i].y = FDEvalExpression(evalY, fExprs[1], 0, 0).value.f;
+  }
+
+  FreeFDExpression(fExprs[0]);
+  FreeFDExpression(fExprs[1]);
+}
+
 
 void (* const XY_CMD_FUNCS[])(query * Q, query_xy_command * xyCmd) = {
   [XY_UNIF] = XY_Unif,
@@ -798,6 +829,7 @@ void (* const XY_CMD_FUNCS[])(query * Q, query_xy_command * xyCmd) = {
   [XY_ADJ_ROUND] = XYAdj_Round,
   [XY_ADJ_NOISE] = XYAdj_Noise,
   [XY_ADJ_UNIQUE] = XYAdj_Unique,
+  [XY_ADJ_APPLY_F] = XYAdj_ApplyF,
 };
 
 

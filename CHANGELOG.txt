@@ -991,7 +991,8 @@ HISTORIQUE
 
          Positionnements :
          - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
-           [[``-xy bricks-[x|y]``]], [[``-xy inherit``]].
+           [[``-xy bricks-[x|y]``]], [[``-xy inherit``]], [[``-xy-adj
+           apply-f``]].
          - Les options [[``-xy``]] ne servent maintenant qu'à choisir
            l'algorithme principal de génération des sommets, les autres
            sont renommées en [[``-xy-adj``]] et leur ordre d'exécution

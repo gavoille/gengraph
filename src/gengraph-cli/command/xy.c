@@ -170,6 +170,14 @@ command_config const XY_ADJ_AFTER[] = {
     XY_ADJ_UNIQUE,
     CP_INTS({ "t", CC_INT_BOUNDS(0, INT_MAX, 0, 20) }),
   ),
+  XY_CONFIG(
+    ("apply-f"),
+    XY_ADJ_APPLY_F,
+    CP_STRINGS(
+      { "f_x", "y + 1" },
+      { "f_y", "x - 1" },
+    ),
+  ),
 };
 
 size_t const NB_XY_CONFS = array_len(XY_CONFS),
