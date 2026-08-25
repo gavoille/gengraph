@@ -1,5 +1,6 @@
 #include "common.h"
 #include "../util/misc.h"
+#include "../util/sort.h"
 #include "../util/query.h"
 #include "../selectors.h"
 #include "../graph.h"
@@ -152,8 +153,8 @@ int op_filter_v(query * Q)
     opaux(Q);
     int subN = Q->param.Q[0]->n;
     NALLOC(int, vAssoc, subN); // numéro du sommet associé dans le graphe absorbé
-    int i, j = 0;
-    for (i = 0; i < subN; ++i) {
+    int j = 0;
+    for (int i = 0; i < subN; ++i) {
       if (IntSelMatch(Q->param.sel, i)) {
         vAssoc[j] = i;
         ++j;
@@ -180,14 +181,58 @@ int op_filter_deg(query * Q)
       ++d[subQ->i];
       ++d[subQ->j];
     }
-    int i, j = 0;
-    for (i = 0; i < subQ->n; ++i) {
+    int j = 0;
+    for (int i = 0; i < subQ->n; ++i) {
       if (IntSelMatch(Q->param.sel, d[i])) {
         vAssoc[j] = i;
         ++j;
       }
     }
     free(d);
+    Q->n = j;
+    REALLOC(vAssoc, Q->n);
+    Q->data = vAssoc;
+  }
+
+  return opaux_vassoc(Q);
+}
+
+
+int op_unique_xy(query * Q)
+{
+  typedef struct {
+    point pos;
+    int index;
+  } point_and_index;
+
+  if (Q->code == QUERY_INIT) {
+    opaux(Q);
+    query * subQ = Q->param.Q[0];
+    if (subQ->xy == NULL) {
+      InitXY(subQ);
+    }
+    NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
+    NALLOC(point_and_index, P, subQ->n);
+    for (int i = 0; i < subQ->n; ++i) {
+      P[i].pos = subQ->xy->pos[i];
+      P[i].index = i;
+    }
+    QSORT(P, subQ->n, fcmp_point);
+    NALLOC0(bits_t, removed, bitnslots(subQ->n));
+    for (int i = 1; i < subQ->n; ++i) {
+      if (fcmp_point(&P[i - 1].pos, &P[i].pos) == 0) {
+        bit_on(removed, P[i].index);
+      }
+    }
+    free(P);
+    int j = 0;
+    for (int i = 0; i < subQ->n; ++i) {
+      if (!bit(removed, i)) {
+        vAssoc[j] = i;
+        ++j;
+      }
+    }
+    free(removed);
     Q->n = j;
     REALLOC(vAssoc, Q->n);
     Q->data = vAssoc;
@@ -210,8 +255,8 @@ int op_prune(query * Q)
       bit_on(toRemove, T[i]);
     }
     NALLOC(int, vAssoc, subN); // numéro du sommet associé dans le graphe absorbé
-    int i, j = 0;
-    for (i = 0; i < subN; ++i) {
+    int j = 0;
+    for (int i = 0; i < subN; ++i) {
       if (!bit(toRemove, i)) {
         vAssoc[j] = i;
         ++j;

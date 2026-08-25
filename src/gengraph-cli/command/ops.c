@@ -144,6 +144,11 @@ command_config const OPS[] = {
     CP_INTS({ "v", CC_VERTEX_NUM(1, -1) }),
   ),
   QUERY_CONFIG(
+    ("unique-xy"),
+    op_unique_xy,
+    CP_QUERIES(1),
+  ),
+  QUERY_CONFIG(
     ("cartesian-prod"),
     op_cartesian_prod,
     CP_QUERIES(2),

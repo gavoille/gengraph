@@ -3037,16 +3037,17 @@ OPTIONS
 
 ....     ``-view grid <p>``
 
-            Ajoute une grille p × p au graphe généré s'il est
-            géométrique, et au format DOT seulement. C'est
-            particulièrement utile lorsque les coordonnées des points
-            sont entiers. Techniquement, on ajoute à la sortie DOT un
-            sous-graphe représentant la grille où les sommets et les
-            arêtes sont de couleur grise. Si p<0, alors le paramètre est
-            initialisé à 1+⌊√n⌋ ou bien à n si l'option [[``-xy
-            permutation``]] est présente, n étant le nombre de sommets
-            du graphe. Pour être visible, la grille générée doit
-            comporter au moins 2 lignes et 2 colonnes.
+            Ajoute une grille ``p`` × ``p`` au graphe généré s'il est
+            géométrique, dans sa boîte englobante, et au format DOT
+            seulement. C'est particulièrement utile lorsque les
+            coordonnées des points sont entières. Techniquement, on
+            ajoute à la sortie DOT un sous-graphe représentant la grille
+            où les sommets sont invisibles et les arêtes sont de couleur
+            grise. Si ``p``<0, alors le paramètre est initialisé à
+            1+⌊√n⌋, ou bien à n si le positionnement [[``-xy
+            permutation``]] est utilisé, n étant le nombre de sommets du
+            graphe. Pour être visible, la grille générée doit comporter
+            au moins 2 lignes et 2 colonnes.
 
 ....     ``-view zero``
 

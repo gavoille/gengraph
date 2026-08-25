@@ -88,24 +88,6 @@ void free_query_xy_command(query_xy_command * xyCmd)
 }
 
 
-static int fcmp_angle(void const * P, void const * Q)
-/* Compare deux angles <XP,YP> et <XQ,YQ>. */
-{
-  double const * p = P, * q = Q;
-  return dblcmp(angle(p[0], p[1]), angle(q[0], q[1]));
-}
-
-static int fcmp_point(void const * P, void const * Q)
-/*
-  Compare deux points (paire de deux flottants) selon x, puis selon y en
-  cas d'égalité.
-*/
-{
-  point const * p = P, * q = Q;
-  return dblcmp(p->x, q->x, dblcmp(p->y, q->y));
-}
-
-
 static rectangle BoundingBox(int n, point const pos[n])
 /* Renvoie la boîte englobante correspondant aux points donnés. */
 {

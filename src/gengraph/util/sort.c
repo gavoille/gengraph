@@ -1,4 +1,6 @@
 #include "sort.h"
+#include "math.h"
+#include "../xy.h"
 
 
 // Quelques autres fonctions de comparaison sont dans routing_schemes.c
@@ -72,6 +74,24 @@ fcmp_t fcmp_tabdbl(double const *T)
 {
   fcmp_T.d = T;
   return fcmp_tabdbl_internal;
+}
+
+
+int fcmp_angle(void const * P, void const * Q)
+/* Compare deux angles <XP,YP> et <XQ,YQ>. */
+{
+  double const * p = P, * q = Q;
+  return dblcmp(angle(p[0], p[1]), angle(q[0], q[1]));
+}
+
+int fcmp_point(void const * P, void const * Q)
+/*
+  Compare deux points (paire de deux flottants) selon x, puis selon y en
+  cas d'égalité.
+*/
+{
+  point const * p = P, * q = Q;
+  return dblcmp(p->x, q->x, dblcmp(p->y, q->y));
 }
 
 
