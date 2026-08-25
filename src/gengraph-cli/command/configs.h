@@ -13,6 +13,13 @@
 // query.c
 query * CommandData2Query(command_data * C);
 
+// base_graphs.c
+query * ParseAlkaneArgs(void);
+
+// base_graphs.c, compound_graphs.c, ops.c
+extern command_config const BASE_GRAPHS[], COMPOUND_GRAPHS[], OPS[];
+extern size_t const NB_BASE_GRAPHS, NB_COMPOUND_GRAPHS, NB_OPS;
+
 
 // test.c
 typedef struct {
@@ -25,13 +32,11 @@ extern tests_stack_t TSTACK;
 qtest_t * CommandData2Test(command_data * C);
 
 
-// base_graphs.c
-query * ParseAlkaneArgs(void);
+// xy.c
+void CommandData2XY(command_data * C, query_xy_command * xyCmd);
 
-
-// base_graphs.c, compound_graphs.c, ops.c
-extern command_config const BASE_GRAPHS[], COMPOUND_GRAPHS[], OPS[];
-extern size_t const NB_BASE_GRAPHS, NB_COMPOUND_GRAPHS, NB_OPS;
+extern command_config const XY_CONFS[], XY_ADJ_BEFORE[], XY_ADJ_AFTER[];
+extern size_t const NB_XY_CONFS, NB_XY_ADJ_BEFORE, NB_XY_ADJ_AFTER;
 
 
 #endif

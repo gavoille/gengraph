@@ -177,13 +177,13 @@ size_t const NB_XY_CONFS = array_len(XY_CONFS),
   NB_XY_ADJ_AFTER = array_len(XY_ADJ_AFTER);
 
 
-static void CommandData2XY(command_data * C, query_xy_command * xyCmd)
+void CommandData2XY(command_data * C, query_xy_command * xyCmd)
 /*
-  Affecte à la commande de positionnement cmd (qui doit être vide) les
-  données de C. Après l'appel, C est invalidée et ne doit plus être
-  utilisée.
+  Affecte à la commande de positionnement xyCmd les données de C. Après
+  l'appel, C est invalidée et ne doit plus être utilisée.
 */
 {
+  *xyCmd = (query_xy_command){};
   xyCmd->type = C->mode;
   xyCmd->param.i = C->param.i;
   xyCmd->param.iLen = C->param.iLen;
@@ -231,7 +231,7 @@ void ParseXYArgs(void)
 
   query * Q = GetLastQNonInit(false);
 
-  query_xy_command xyCmd = {};
+  query_xy_command xyCmd;
   if (GetXYFromArgs(NB_XY_CONFS, XY_CONFS, &xyCmd)) {
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
@@ -258,7 +258,7 @@ void ParseXYAdjArgs(void)
 
   query * Q = GetLastQNonInit(false);
 
-  query_xy_command xyCmd = {};
+  query_xy_command xyCmd;
   if (GetXYFromArgs(NB_XY_ADJ_BEFORE, XY_ADJ_BEFORE, &xyCmd)) {
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
