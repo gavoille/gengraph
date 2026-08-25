@@ -658,6 +658,19 @@ static void XY_Tree(query * Q, query_xy_command * xyCmd)
   free_graph(G);
 }
 
+static void XY_Inherit(query * Q, query_xy_command * xyCmd)
+/* Disposition héritée d'une sous-requête. */
+{
+  query * subQ = Q->param.Q[xyCmd->param.i[0]];
+  QueryInit(subQ);
+  if (subQ->xy == NULL || subQ->n < Q->n) {
+    FatalError(GGERR_INVALID_PARAMETER);
+  }
+  for (int i = 0; i < Q->n; ++i) {
+    Q->xy->pos[i] = subQ->xy->pos[i];
+  }
+}
+
 
 static void XYAdj_Ratio(query * Q, query_xy_command * xyCmd)
 /* Affecte le ratio. */
@@ -779,6 +792,7 @@ void (* const XY_CMD_FUNCS[])(query * Q, query_xy_command * xyCmd) = {
   [XY_CONVEX] = XY_Convex,
   [XY_CONVEX2] = XY_Convex2,
   [XY_TREE] = XY_Tree,
+  [XY_INHERIT] = XY_Inherit,
   [XY_ADJ_RATIO] = XYAdj_Ratio,
   [XY_ADJ_BOX] = XYAdj_Box,
   [XY_ADJ_ROUND] = XYAdj_Round,

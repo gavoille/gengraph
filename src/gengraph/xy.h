@@ -87,6 +87,7 @@ enum {
   XY_CONVEX,   // points dans le disque en position convexe
   XY_CONVEX2,  // variante de XY_CONVEX
   XY_TREE,     // points organisés pour afficher agréablement un arbre
+  XY_INHERIT,  // points hérités d'une sous-requête (pour une opération)
 
   XY_ADJ_NONE,
   XY_ADJ_RATIO,  // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets

@@ -801,6 +801,14 @@ OPTIONS
             Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-label]] -1 [[-format]] tikz
                  gengraph ''tree-fibo'' 10 ''-op transpose'' -dup **-xy tree 0 0** [[-view scale]] .05,-.1 -label 1 [[-visu]]
 
+....     ``-xy inherit <i>``
+
+            Hérite les positions de la sous-requête n° ``i``, qui doit
+            avoir au moins autant de sommets que la requête cible.
+            Certaines opérations héritent déjà par défaut des positions
+            de leur opérande, mais cette option peut être utile avec un
+            graphe comme [[``-op union``]].
+
 ....     ``-xy none``
 
             Supprime de la requête toutes les instructions mises en

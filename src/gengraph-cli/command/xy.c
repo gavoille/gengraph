@@ -13,6 +13,23 @@ static bool RoundChecker(int * val, void * data, cc_info ccInfo)
   return true;
 }
 
+static bool InheritChecker(int * val, void * data, cc_info ccInfo)
+{
+  (void)data; (void)ccInfo;
+  query * Q = GetLastQuery();
+  return 0 <= *val && *val < (int)Q->param.QLen;
+}
+
+static int InheritGenerator(void * data, cc_info ccInfo)
+{
+  (void)data; (void)ccInfo;
+  query * Q = GetLastQuery();
+  if (Q->param.QLen == 0) {
+    FatalError(GGERR_INVALID_PARAMETER);
+  }
+  return randomu(Q->param.QLen);
+}
+
 static void SurfaceModify(command_data * C, void * data)
 {
   int * strPos = data;
@@ -110,6 +127,11 @@ command_config const XY_CONFS[] = {
       { "r", CC_VERTEX_NUM(0, -1) },
       { "d", CC_INT_BOUNDS(0, 1, 0, 1) },
     ),
+  ),
+  XY_CONFIG(
+    ("inherit"),
+    XY_INHERIT,
+    CP_INTS({ "i", .checker = InheritChecker, .generator = InheritGenerator }),
   ),
 };
 
