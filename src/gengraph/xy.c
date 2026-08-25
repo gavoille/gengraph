@@ -733,30 +733,50 @@ static void XYAdj_Noise(query * Q, query_xy_command * xyCmd)
 }
 
 
+static bool HasDuplicatePoints(int n, point const pos[n], point buf[n])
+/*
+  Renvoie vrai ssi pos contient au moins une position en double. Les
+  points sont copiés dans buf et triés.
+*/
+{
+  hm_memcpy(buf, pos, n);
+  QSORT(buf, n, fcmp_point);
+  for (int i = 1; i < n; ++i) {
+    if (fcmp_point(&pos[i - 1], &pos[i]) == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 static void XYAdj_Unique(query * Q, query_xy_command * xyCmd)
-/* Élimine les doublons, en triant les points. */
+/* Regénère les points tant qu'il y a des doublons. */
 {
   (void)xyCmd;
-  NALLOC(point, P, Q->n);
-  hm_memcpy(P, Q->xy->pos, Q->n);
-  QSORT(P, Q->n, fcmp_point); // trie les points
-  point p=P[0]; p.x -= 1.; // ici le point p <> du 1er élément
-  int k;
-  for(int i=k=0;i<Q->n;i++,k++) // k=nombre de points uniques
-    if(fcmp_point(P+i,&p)){ // copie que si différent de l'élément p
-      p=P[i];
-      Q->xy->pos[k].x=p.x;
-      Q->xy->pos[k].y=p.y;
+  int const t = xyCmd->param.i[0]; // nombre maximum d'essais de regénération
+  int nbTries = 0;
+  NALLOC(point, buf, Q->n);
+  while (HasDuplicatePoints(Q->n, Q->xy->pos, buf)) {
+    if (nbTries >= t) {
+      FatalError(GGERR_OPTION_APPLICATION_FAILED, "-xy-adj unique", t, Q->gType, Q->gName);
     }
-  free(P);
-  if (k < Q->n) {
-    Q->n = k;
-    REALLOC(Q->xy->pos, Q->n);
+    ++nbTries;
+
+    // on ne réexécute pas before, mais on réexécute main et after jusqu'à la commande actuelle
+    extern void (* const XY_CMD_FUNCS[])(query * Q, query_xy_command * xyCmd);
+    XY_CMD_FUNCS[Q->xy->xyMain.type](Q, &Q->xy->xyMain);
+    for_slice_ref (query_xy_command, xyCmd2, Q->xy->xyAfter) {
+      if (xyCmd2 == xyCmd) {
+        break;
+      }
+      XY_CMD_FUNCS[xyCmd2->type](Q, xyCmd2);
+    }
   }
+  free(buf);
 }
 
 
-static void (* const xyCmdFuncs[])(query * Q, query_xy_command * xyCmd) = {
+void (* const XY_CMD_FUNCS[])(query * Q, query_xy_command * xyCmd) = {
   [XY_UNIF] = XY_Unif,
   [XY_LOAD] = XY_Load,    
   [XY_SEED] = XY_Seed,
@@ -805,15 +825,15 @@ void InitXY(query* Q)
 
   if (Q->xy->xyMain.type != XY_USER) {
     for_slice_ref (query_xy_command, xyCmd, Q->xy->xyBefore) {
-      xyCmdFuncs[xyCmd->type](Q, xyCmd); // également effectué dans UserXY(Q)
+      XY_CMD_FUNCS[xyCmd->type](Q, xyCmd); // également effectué dans UserXY(Q)
     }
 
     REALLOC(Q->xy->pos, Q->n); // réallocation car il se peut que InitXY(Q) soit appelée plusieurs fois
-    xyCmdFuncs[Q->xy->xyMain.type](Q, &Q->xy->xyMain);
+    XY_CMD_FUNCS[Q->xy->xyMain.type](Q, &Q->xy->xyMain);
   }
 
   for_slice_ref (query_xy_command, xyCmd, Q->xy->xyAfter) {
-    xyCmdFuncs[xyCmd->type](Q, xyCmd);
+    XY_CMD_FUNCS[xyCmd->type](Q, xyCmd);
   }
 
   // on (re)calcule la boîte englobante
@@ -832,6 +852,6 @@ void UserXY(query * Q)
   ALLOC(Q->xy->pos, Q->n);
   Q->xy->xyMain.type = XY_USER;
   for_slice_ref (query_xy_command, xyCmd, Q->xy->xyBefore) {
-    xyCmdFuncs[xyCmd->type](Q, xyCmd); // à faire avant la génération des points
+    XY_CMD_FUNCS[xyCmd->type](Q, xyCmd); // à faire avant la génération des points
   }
 }

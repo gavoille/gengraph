@@ -40,12 +40,6 @@ void Error(int errorCode, ...)
       "paramètre incorrect.",
     [GGERR_INVALID_INTSEL_COMP] =
       "composant n° %d « ``%s`` » invalide dans le sélecteur d'entiers.",
-    [GGERR_INVALID_PROBA] =
-      "commande ``%s`` : la probabilité devrait être dans l'intervalle [0, 1].",
-    [GGERR_INVALID_POLYGON_SIDES] =
-      "nombre de côtés du polygone incorrect.",
-    [GGERR_INVALID_VARIANT_NUM] =
-      "numéro de variante ``%d`` incorrect pour la commande ``%s%s``.",
     [GGERR_INVALID_XY_SURFACE] =
       "signature incorrecte dans le paramètre de ``-xy surface``.",
     [GGERR_INVALID_CHRONO_NUM] =
@@ -54,16 +48,6 @@ void Error(int errorCode, ...)
       "aucun bloc n'est ouvert pour ``%s``.",
     [GGERR_OPEN_BLOCKS_LIMIT] =
       "seulement %d blocs peuvent être ouverts à la fois.",
-    [GGERR_TOO_MANY_PARAMETERS] =
-      "nombre de paramètres trop grand pour ``%s%s``.",
-    [GGERR_INT_IS_ZERO] =
-      "le paramètre ``%s`` de ``%s%s`` doit être non nul.",
-    [GGERR_INT_NEGATIVE_OR_ZERO] =
-      "le paramètre ``%s`` de ``%s%s`` doit être strictement positif (``%d`` fourni).",
-    [GGERR_FLOAT_NEGATIVE_OR_ZERO] =
-      "le paramètre ``%s`` de ``%s%s`` doit être strictement positif (``%lg`` fourni).",
-    [GGERR_NONGRAPHICAL_DEGREES_SEQ] =
-      "la séquence de degrés n'est pas graphique.",
     [GGERR_VERTEX_NAME_OR_ID_TOO_BIG] =
       "nom ou identifiant de sommet trop grand.",
     [GGERR_NONINJECTIVE_REL_C] =
@@ -81,6 +65,8 @@ void Error(int errorCode, ...)
     [GGERR_NEEDS_GISO] =
       "l'opération ''%s%s'' ne peut s'appliquer qu'à un isomorphisme.",
 
+    [GGERR_UNKNOWN_ERROR] =
+      "erreur inconnue…",
     [GGERR_NOT_ENOUGH_MEMORY] =
       "espace mémoire insuffisant.",
     [GGERR_STACK_FULL] =
@@ -93,8 +79,8 @@ void Error(int errorCode, ...)
       "code inconnu dans la fonction ``%s``.",
     [GGERR_INIT_WEIGHTS_FAILED] =
       "échec de l'initialisation des valeurs des arêtes pour ``%s``.",
-    [GGERR_UNKNOWN_ERROR] =
-      "erreur inconnue…",
+    [GGERR_OPTION_APPLICATION_FAILED] =
+      "échec d'application de l'option ``%s`` après %d essais, pour un graphe ''%s%s''.",
 
     [GGERR_NOT_CONNECTED_GRAPH] =
       "le graphe doit être connexe, tous les sommets doivent être accessibles depuis le sommet %d.",

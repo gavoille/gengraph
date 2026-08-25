@@ -672,12 +672,6 @@ OPTIONS
             Ex : gengraph ''cycle'' 25 **-xy disk** [[-visu]]
                  gengraph ''gabriel'' 300 **-xy disk** [[-xy-adj ratio]] 2/3 -visu
 
-            Remarque : les points sont générés avant l'application des
-            options comme [[``-xy-adj round``]], [[``-xy-adj noise``]],
-            ou [[``-xy-adj unique``]] qui modifient les coordonnées et
-            qui peuvent donc produire des croisements avec le graphe
-            cycle par exemple.
-
 ....     ``-xy hyper <p>``
 
             Génère les points aléatoires selon une loi exponentielle de
@@ -833,8 +827,8 @@ OPTIONS
             forme de largeur 1 et de hauteur ``r``, comme : [[``-xy
             unif``]], [[``-xy circle``]], [[``-xy cycle``]], [[``-xy
             convex``]], [[``-xy disk``]], [[``-xy seed``]]. La valeur
-            par défaut est r=1. Le réel r>0 est donc le ratio de la
-            hauteur par la largeur de la forme. Par exemple, pour la
+            par défaut est ``r``=1. Le réel ``r``>0 est donc le ratio de
+            la hauteur par la largeur de la forme. Par exemple, pour la
             distribution par défaut (``-xy unif``), les points seront
             aléatoires uniformes dans le rectangle [0, 1] × [0, r]. Si
             la forme est un cercle (``-xy circle`` ou ``-xy disk``),
@@ -881,14 +875,16 @@ OPTIONS
             que les points ne soient plus dans le rectangle d'origine,
             ce qui peut bien sûr être corrigé par [[``-xy-adj box``]].
 
-....     ``-xy-adj unique``
+....     ``-xy-adj unique <t>``
 
-            Supprime les sommets en double, correspondant aux mêmes
-            positions. Cela peut être utile lorsqu'on utilise
-            [[``-xy-adj round``]] par exemple. Ceci est réalisé à l'aide
-            d'un tri des points, l'ordre n'est donc pas préservé.
+            Relance la génération des positions tant qu'il y en a en
+            double, jusqu'à ``t`` fois. Chaque nouvelle génération a
+            lieu comme suit : l'algorithme de génération des points est
+            réexécuté, puis les ajustements devant suivre la génération
+            sont réexécutés jusqu'à l'instruction ``-xy-adj unique`` en
+            cours.
 
-            Ex : gengraph ''path'' 20 **-xy-adj unique** [[-visu]]
+            Ex : gengraph ''path'' 20 **-xy-adj unique 20** [[-visu]]
 
 ....  ``-init``
 
@@ -1377,6 +1373,13 @@ OPTIONS
             compte.
 
             Ex : gengraph ''mesh'' 10 10 ''-op del-v'' .3 ''-op prune'' 1 -visu
+
+....     ``''-op unique-xy''``
+
+            Supprime les sommets en double, correspondant aux mêmes
+            positions. Cela peut être utile lorsqu'on utilise
+            [[``-xy-adj round``]] par exemple. Ceci est réalisé à l'aide
+            d'un tri des points, l'ordre n'est donc pas préservé.
 
 ....     ``''-op cartesian-prod''``
 

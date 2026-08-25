@@ -984,16 +984,21 @@ HISTORIQUE
 
          Options :
          - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
-           choice``]].
+           choice``]], [[``-op unique-xy``]].
          - Nouvel algorithme : [[``-check lexbfs``]].
-         - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
-           [[``-xy bricks-[x|y]``]].
          - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
            point.
+
+         Positionnements :
+         - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
+           [[``-xy bricks-[x|y]``]].
          - Les options [[``-xy``]] ne servent maintenant qu'à choisir
            l'algorithme principal de génération des sommets, les autres
            sont renommées en [[``-xy-adj``]] et leur ordre d'exécution
            peut maintenant être choisi.
+         - [[``-xy-adj unique``]] fonctionne maintenant différemment.
+           L'ancienne version, qui pouvait produire des incohérences
+           voire des plantages, est remplacée par [[``-op unique-xy``]].
 
          Refactorisations et tests :
          - Réécriture de la lecture des paramètres des graphes,

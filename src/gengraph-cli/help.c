@@ -235,7 +235,7 @@ char const * _NextArg(char const * desc, ScanfElem toScan)
     sprintf(format, "%s %%n", toScan.format);
     int nbRead = sscanf(ARGS.cur, format, toScan.ptr, &pos);
     if (nbRead < 1 || (size_t)pos != strlen(ARGS.cur)) {
-      if (strchr(ARGS.cur, '/') && strcmp(toScan.format, "%lf") == 0) {
+      if (strchr(ARGS.cur, '/') != NULL && strcmp(toScan.format, "%lf") == 0) {
         // traite les fractions
         double nb1, nb2;
         nbRead = sscanf(ARGS.cur, "%lf / %lf %n", &nb1, &nb2, &pos);

@@ -143,7 +143,11 @@ command_config const XY_ADJ_AFTER[] = {
       { "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) },
     ),
   ),
-  XY_CONFIG(("unique"), XY_ADJ_UNIQUE),
+  XY_CONFIG(
+    ("unique"),
+    XY_ADJ_UNIQUE,
+    CP_INTS({ "t", CC_INT_BOUNDS(0, INT_MAX, 0, 20) }),
+  ),
 };
 
 size_t const NB_XY_CONFS = array_len(XY_CONFS),
