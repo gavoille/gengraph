@@ -338,10 +338,10 @@ DESCRIPTION
       à 2^^31^^ (un peu plus de 2 milliards). Les nombres d'arêtes sont
       stockés sur 8 octets.
 
-      Les piles de requêtes, de tests, de séparateurs de groupes et
-      d'ouvertures de blocs ont une taille maximale fixe de 256 pour
-      simplifier l'implémentation. Au besoin, nous pourrions augmenter
-      cette limite ou passer à une taille dynamique.
+      Les piles de requêtes, de séparateurs de groupes et d'ouvertures
+      de blocs ont une taille maximale fixe de 256 pour simplifier
+      l'implémentation. Au besoin, nous pourrions augmenter cette limite
+      ou passer à une taille dynamique.
 
 
 OPTIONS
@@ -910,6 +910,11 @@ OPTIONS
 
             Cet exemple place les sommets d'un filet dans une boîte
             englobante [-1, 1] × [-1, 1] en faisant une translation.
+
+            L'analyseur d'expressions est le même que pour
+            ``''calls-tree''`` (mais en autorisant les calculs en
+            virgule flottante) et a donc les mêmes fonctionnalités et
+            contraintes.
 
 ....  ``-init``
 

@@ -997,9 +997,10 @@ HISTORIQUE
            l'algorithme principal de génération des sommets, les autres
            sont renommées en [[``-xy-adj``]] et leur ordre d'exécution
            peut maintenant être choisi.
-         - [[``-xy-adj unique``]] fonctionne maintenant différemment.
-           L'ancienne version, qui pouvait produire des incohérences
-           voire des plantages, est remplacée par [[``-op unique-xy``]].
+         - [[``-xy-adj unique``]] génère maintenant à nouveau les points
+           au lieu de supprimer des sommets. Son ancien algorithme, qui
+           pouvait produire des incohérences voire des plantages, est
+           laissé à [[``-op unique-xy``]].
 
          Refactorisations et tests :
          - Réécriture de la lecture des paramètres des graphes,
