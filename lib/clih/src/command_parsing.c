@@ -168,8 +168,8 @@ typedef enum {
    INSTR_COMP_CHOICES, // several children
    INSTR_COMP_CONSTANT, // no child
    INSTR_COMP_VARIABLE, // no child
-   INSTR_COMP_ELLIPSIS, // any number of children
-   INSTR_COMP_DOT, // no children
+   INSTR_COMP_ELLIPSIS, // several children (except in dot list: no children)
+   INSTR_COMP_DOT_LIST, // several children
    INSTR_COMP_REDIR, // no children
 } InstrComponentType;
 
@@ -248,7 +248,7 @@ static InstrComponent syntacticTreeOfInstrComp(InstrLexReader * reader)
          result.lexUnit.start = unit.start;
          break;
       case INSTR_LEX_DOT:
-         result.type = INSTR_COMP_DOT;
+         result.type = INSTR_COMP_DOT_LIST;
          break;
       case INSTR_LEX_ELLIPSIS:
          result.type = INSTR_COMP_ELLIPSIS;
@@ -335,6 +335,44 @@ static InstrComponent syntacticTreeOfOutChoices(InstrLexReader * reader, bool sp
    }
    result.spaceBefore = spaceBefore;
    return result;
+   return result;
+}
+
+static void constructDotLists(InstrComponent * comp)
+{
+   for (size_t index = 0; index < comp->subs.len; ++index) {
+      if (comp->subs.data[index].type == INSTR_COMP_DOT_LIST) {
+         int index2 = index - 1;
+         while (index2 > 0 && (comp->subs.data[index2].type != INSTR_COMP_ELLIPSIS)) {
+            --index2;
+         }
+         int tupleLen = index - index2 - 1;
+         if (comp->subs.data[index2].type == INSTR_COMP_ELLIPSIS && (tupleLen == 0 || comp->subs.data[index2].subs.len == 0)) {
+            while (tupleLen > 0 && index2 - tupleLen - 1 >= 0 &&
+                  comp->subs.data[index2 - tupleLen - 1].type == INSTR_COMP_ELLIPSIS &&
+                  comp->subs.data[index2 - tupleLen - 1].subs.len == 0) {
+               index2 -= tupleLen + 1;
+            }
+            index2 = imax(0, index2 - tupleLen);
+            DynArr(InstrComponent) subs = { .len = index - index2 + 1 };
+            dynarr_grow(&subs);
+            hm_memcpy(subs.data, comp->subs.data + index2, subs.len);
+            InstrComponent result = {
+                  .type = INSTR_COMP_DOT_LIST,
+                  .lexUnit = { .start = subs.data[0].lexUnit.start, .end = subs.data[subs.len - 1].lexUnit.end },
+                  .subs = slice_on(InstrComponent, subs),
+                  .spaceBefore = true,
+               };
+            comp->subs.data[index2] = result;
+            hm_memmove(comp->subs.data + index2 + 1, comp->subs.data + index + 1, comp->subs.len - index - 1);
+            comp->subs.len -= index - index2;
+            comp->subs.data = hm_realloc(comp->subs.data, comp->subs.len, sizeof(*comp->subs.data));
+            index = index2;
+         }
+      } else {
+         constructDotLists(&comp->subs.data[index]);
+      }
+   }
 }
 
 static InstrComponent syntacticTreeOfInstr(InstrLexReader * reader)
@@ -359,6 +397,7 @@ static InstrComponent syntacticTreeOfInstr(InstrLexReader * reader)
       result.subs = slice_on(InstrComponent, subs);
       result.lexUnit.end = unit.start;
    }
+   constructDotLists(&result);
    return result;
 }
 
@@ -423,7 +462,7 @@ static bool instrCaseHasNonCanonical(InstrCasesState * state, InstrComponent * c
          return instrCaseHasNonCanonical(state, &comp->subs.data[choice], nextChoice);
       }  break;
       case INSTR_COMP_VARIABLE:
-      case INSTR_COMP_DOT:
+      case INSTR_COMP_DOT_LIST:
       case INSTR_COMP_REDIR:
       case INSTR_COMP_ELLIPSIS:
          return true;
@@ -472,7 +511,7 @@ static void writeInstrCase(InstrCasesState * state, InstrComponent * comp, Instr
          data->outPos += comp->lexUnit.end - comp->lexUnit.start;
          break;
       case INSTR_COMP_VARIABLE:
-      case INSTR_COMP_DOT:
+      case INSTR_COMP_DOT_LIST:
       case INSTR_COMP_REDIR:
          if (!state->canonical) {
             getInstrLexToken(state->inText, comp->lexUnit, state->outText + data->outPos);

@@ -159,7 +159,10 @@ static void GetStdoutBack(void)
 }
 
 static void OpenHtmlHelp(char const * anchor)
-/* Tente d'ouvrir l'aide HTML à l'ancre spécifiée. */
+/*
+  Tente d'ouvrir l'aide HTML à l'ancre spécifiée. Peut être NULL pour
+  aucune ancre.
+*/
 {
   fixed_str url = PathToUrl(GetFilePath("gengraph.html", APP_PATHS.doc).s);
   if (anchor != NULL) {
@@ -325,6 +328,12 @@ void HelpAPropos(void)
 /* Affiche l'aide sur les sections contenant le texte du paramètre suivant (semblablement à la commande apropos). */
 {
   NextArg(NULL);
+  if (SETT.htmlHelp) {
+    char htmlId[strlen(ARGS.cur) + 2]; // identifiant spécial appréhendé en JavaScript
+    sprintf(htmlId, ":%s", ARGS.cur);
+    OpenHtmlHelp(htmlId);
+    return;
+  }
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   SetPrintToLess(manual);
@@ -347,9 +356,9 @@ void ListCommands(int mode)
 */
 {
   if (SETT.htmlHelp) {
-    fixed_str htmlId; // identifiant spécial appréhendé en JavaScript
-    sprintf(htmlId.s, "-html%s", ARGS.cur);
-    OpenHtmlHelp(htmlId.s);
+    char htmlId[strlen(ARGS.cur) + lit_strlen("-html") + 1]; // identifiant spécial appréhendé en JavaScript
+    sprintf(htmlId, "-html%s", ARGS.cur);
+    OpenHtmlHelp(htmlId);
     return;
   }
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");

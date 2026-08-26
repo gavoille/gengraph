@@ -15,6 +15,7 @@ char const * Clih_specialTexts[CLIH_TEXT_END] = {
       [CLIH_TEXT_TOC_TITLE] = "CONTENTS",
       [CLIH_TEXT_PREVIOUS_LINK_TOOLTIP] = "Back to previous link",
       [CLIH_TEXT_NEXT_LINK_TOOLTIP] = "Return to next position",
+      [CLIH_TEXT_FILTER_FIELD] = "Filter…",
    };
 
 static char const * tags[CLIH_TEXT_END] = {
@@ -25,6 +26,7 @@ static char const * tags[CLIH_TEXT_END] = {
       [CLIH_TEXT_TOC_TITLE] = "{{toc-title}}",
       [CLIH_TEXT_PREVIOUS_LINK_TOOLTIP] = "{{previous-link-tooltip}}",
       [CLIH_TEXT_NEXT_LINK_TOOLTIP] = "{{next-link-tooltip}}",
+      [CLIH_TEXT_FILTER_FIELD] = "{{filter-field}}",
    };
 
 static InitReplacementData(delimiters, (

@@ -5,7 +5,7 @@ GenGraph v6.5 (août 2026) [dev] – © Cyril Gavoille, licence CeCILL-C
 USAGE
 
       !!! ++**gengraph [-html] [-help|?|-list|-version]**++
-          ++**gengraph -help|? <mot>**++
+          ++**gengraph -help|? <terme>**++
           ++**gengraph <graphe>|-<option> [<paramètre>]... ?**++
           ++**gengraph <graphe>|-<option> [<paramètre>]... … <graphe>|-<option> [<paramètre]...**++
 
@@ -414,12 +414,12 @@ OPTIONS
 ....  ``-html``
 
          Utilise l'aide HTML plutôt que l'aide intégrée pour les options
-         [[``-help|?``]], [[``-<option>|<graphe> ?``]], [[``-list``]] et
-         les paramètres incorrects. ``-html`` n'a pas encore d'effet
-         avec l'option [[``-help|? <terme>``]]. La variable
-         d'environnement ``URL_OPENER`` peut être définie pour
-         déterminer le programme auquel fournir le chemin vers le
-         fichier.
+         [[``-help``]], [[``-<option>|<graphe> ?``]], [[``-list``]] et
+         les paramètres incorrects. Avec l'option ``-help <terme>``, le
+         ``terme`` fourni est utilisé pour compléter le champ de
+         filtrage du sommaire. La variable d'environnement
+         ``URL_OPENER`` peut être définie pour déterminer le programme
+         auquel fournir le chemin vers le fichier.
 
          L'option ``-html`` fonctionne bien avec la commande
          ``xdg-open`` sous GNU/Linux. Les commandes par défaut des

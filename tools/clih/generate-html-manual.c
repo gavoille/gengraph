@@ -31,6 +31,7 @@ int main(int argc, char const * const argv[])
   Clih_specialTexts[CLIH_TEXT_TOC_TITLE] = "SOMMAIRE";
   Clih_specialTexts[CLIH_TEXT_PREVIOUS_LINK_TOOLTIP] = "Revenir au lien précédent";
   Clih_specialTexts[CLIH_TEXT_NEXT_LINK_TOOLTIP] = "Repartir à la position suivante";
+  Clih_specialTexts[CLIH_TEXT_FILTER_FIELD] = "Filtrer…";
 
   Clih_printHtmlManual(template, manual, changelog);
 

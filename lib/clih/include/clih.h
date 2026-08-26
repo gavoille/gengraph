@@ -36,6 +36,7 @@ enum { // Codes for special texts stored in Clih_specialTexts
    CLIH_TEXT_TOC_TITLE,
    CLIH_TEXT_PREVIOUS_LINK_TOOLTIP,
    CLIH_TEXT_NEXT_LINK_TOOLTIP,
+   CLIH_TEXT_FILTER_FIELD,
    CLIH_TEXT_END,
 };
 

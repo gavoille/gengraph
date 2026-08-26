@@ -1026,7 +1026,8 @@ HISTORIQUE
            GenGraph l'inclut toujours dans son dépôt), voir
            [[[https://gitlab.com/Frigory33/clih]]].
          - Un champ texte permet de filtrer les éléments du sommaire
-           dans l'aide HTML.
+           dans l'aide HTML. Il peut être complété en ligne de commande
+           avec ``[[-html]] [[-help]] <terme>``.
          - Certaines formules mathématiques sont désormais joliment
            formatées dans l'aide HTML, grâce à l'ajout de la
            fonctionnalité dans Clih.
