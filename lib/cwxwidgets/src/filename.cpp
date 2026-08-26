@@ -17,5 +17,5 @@ DefFunc(cwxCreateTempFilePath)
 DefFunc(cwxMakePathAbsolute)
 {
    wxFileName path(arg.path);
-   return hm_strdup(path.GetAbsolutePath());
+   return hm_strdup(path.GetAbsolutePath().mb_str());
 }

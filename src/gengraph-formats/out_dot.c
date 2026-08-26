@@ -93,6 +93,7 @@ static HM_OutputStream * PipeDot(HM_OutputStream * stream)
 
   #if defined USE_WX
     pipeProcess = cwxProcess_create(argv, true);
+    usleep(20000); // requis sous Windows, sinon la sortie de dot n'est pas récupérée
     NALLOCO(transfer_streams_t, streams, { .in = cwxProcess_getInputStream(pipeProcess), .out = stream });
     transferThread = cwxThread_create(&TransferInToOut, streams);
     return cwxProcess_getOutputStream(pipeProcess);
@@ -170,11 +171,11 @@ static void ClosePipe(HM_OutputStream * stream)
     FatalError(GGERR_PROCESS_RETURN_CODE, "dot", wstatus); // erreur du processus enfant
   }
 
-#if defined USE_WX
-  cwxThread_join(transferThread);
-#elif defined _POSIX_C_SOURCE
-  thrd_join(transferThread, NULL); // attend la fin du processus léger faisant le transfert
-#endif
+  #if defined USE_WX
+    cwxThread_join(transferThread);
+  #elif defined _POSIX_C_SOURCE
+    thrd_join(transferThread, NULL); // attend la fin du processus léger faisant le transfert
+  #endif
 }
 
 
