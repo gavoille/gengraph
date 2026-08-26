@@ -1040,3 +1040,6 @@ HISTORIQUE
          - ``make install`` et ``make uninstall`` fonctionnent
            maintenant avec GNU Make 3.81, pour macOS qui a encore cette
            version par défaut.
+         - GenGraph fonctionne maintenant sous Windows avec MinGW64
+           (sauf l'encodage dans la console), en utilisant les mêmes
+           dépendances que l'interface graphique.

@@ -163,7 +163,7 @@ static void ClosePipe(HM_OutputStream * stream)
 
   int wstatus = 0;
   #if defined USE_WX
-    //wstatus = cwxProcess_waitForTermination(pipeProcess);
+    //wstatus = cwxProcess_waitForTermination(pipeProcess); // malheureusement, pour l'instant, cela bloque le programme
   #elif defined _POSIX_C_SOURCE
     waitpid(pipeChildPid, &wstatus, 0); // récupère la valeur de retour
   #endif
