@@ -23,4 +23,19 @@ DeclFunc(void, cwxStaticText_setLabel, (cwxStaticText statText; char const * lab
 #define cwxStaticText_setLabel(statText, label) call_func(cwxStaticText_setLabel, (statText, label))
 
 
+Struct(wxTextCtrl);
+
+Struct(cwxTextCtrl, {
+   wxTextCtrl * obj;
+});
+
+Struct(cwxTextCtrlDesc, {
+   unsigned long maxLen;
+   char * holder;
+   bool notUtf8;
+   long style;
+   cwxTextCtrl * widHolder;
+});
+
+
 #endif

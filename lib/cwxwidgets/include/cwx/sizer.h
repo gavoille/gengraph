@@ -34,6 +34,7 @@ enum {
    cwxSC_COMBO_BOX,
    cwxSC_STATIC_BITMAP,
    cwxSC_STATIC_TEXT,
+   cwxSC_TEXT_CTRL,
 };
 
 Struct(cwxSizerChild, {
@@ -48,6 +49,7 @@ Struct(cwxSizerChild, {
       cwxComboBoxDesc comboBox;
       cwxStaticBitmapDesc staticBitmap;
       cwxStaticTextDesc staticText;
+      cwxTextCtrlDesc textCtrl;
    };
 });
 
@@ -61,8 +63,10 @@ Struct(cwxSizerChild, {
    { va_args(sizerInfo), .type = cwxSC_COMBO_BOX, .choice = { choices, __VA_ARGS__ } }
 #define cwxStaticBitmapChild(sizerInfo, path, ...) \
    { va_args(sizerInfo), .type = cwxSC_STATIC_BITMAP, .staticBitmap = { path, __VA_ARGS__ } }
-#define cwxStaticTextChild(sizerInfo, label, ...) \
-   { va_args(sizerInfo), .type = cwxSC_STATIC_TEXT, .staticText = { label, __VA_ARGS__ } }
+#define cwxStaticTextChild(sizerInfo, ...) \
+   { va_args(sizerInfo), .type = cwxSC_STATIC_TEXT, .staticText = { __VA_ARGS__ } }
+#define cwxTextCtrlChild(sizerInfo, maxLen, ...) \
+   { va_args(sizerInfo), .type = cwxSC_TEXT_CTRL, .textCtrl = { maxLen, __VA_ARGS__ } }
 
 
 #endif

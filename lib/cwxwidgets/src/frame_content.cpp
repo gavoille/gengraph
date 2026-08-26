@@ -122,12 +122,28 @@ static void appendChildStaticBitmap(cwxFrame * frame, wxSizer * parent, cwxSizer
 static void appendChildStaticText(cwxFrame * frame, wxSizer * parent, cwxSizerChild desc)
 {
    long style = desc.staticText.style | (desc.proportion != 0 ? wxST_NO_AUTORESIZE : 0) | wxST_ELLIPSIZE_END;
-   wxStaticText * text = new wxStaticText(frame->obj, wxID_ANY, NullableStr(desc.staticText.label), wxDefaultPosition, wxDefaultSize,
-         style);
+   wxStaticText * text = new wxStaticText(frame->obj, wxID_ANY, NullableStr(desc.staticText.label),
+      wxDefaultPosition, wxDefaultSize, style);
    if (desc.staticText.widHolder != nullptr) {
       *desc.staticText.widHolder = { text };
    }
    parent->Add(text, desc.proportion, desc.flags, desc.border);
+}
+
+static void appendChildTextCtrl(cwxFrame * frame, wxSizer * parent, cwxSizerChild desc)
+{
+   wxTextCtrl * textCtrl = new wxTextCtrl(frame->obj, wxID_ANY, NullableStr(desc.textCtrl.holder),
+      wxDefaultPosition, wxDefaultSize, desc.textCtrl.style);
+   textCtrl->SetMaxLength(desc.textCtrl.maxLen);
+   if (desc.textCtrl.holder != nullptr) {
+      AssignString assStrData = { desc.textCtrl.holder, [textCtrl]() { return textCtrl->GetValue(); }, desc.textCtrl.notUtf8 };
+      textCtrl->Bind(wxEVT_TEXT, &cwxHandlerCaller, textCtrl->GetId(), wxID_ANY, new cwxHandler(&assignString, alloc(assStrData),
+         true));
+   }
+   if (desc.textCtrl.widHolder != nullptr) {
+      *desc.textCtrl.widHolder = { textCtrl };
+   }
+   parent->Add(textCtrl, desc.proportion, desc.flags, desc.border);
 }
 
 static void appendSizerChild(cwxFrame * frame, wxSizer * sizer, cwxSizerChild desc)
@@ -141,6 +157,7 @@ static void appendSizerChild(cwxFrame * frame, wxSizer * sizer, cwxSizerChild de
       &appendChildComboBox,
       &appendChildStaticBitmap,
       &appendChildStaticText,
+      &appendChildTextCtrl,
    };
    appendChild[desc.type](frame, sizer, desc);
 }

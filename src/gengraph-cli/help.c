@@ -5,6 +5,10 @@
 
 #include <clih.h>
 
+#ifdef USE_WX
+  #include <cwx/cwx.h>
+#endif
+
 #ifdef _POSIX_C_SOURCE
   #include <sys/wait.h>
 #endif
@@ -49,35 +53,35 @@ static fixed_str Cygpath(char const * path)
   MSYS, l'exécution de cygpath échoue et path est renvoyé tel quel.
 */
 {
-#ifdef _POSIX_C_SOURCE
-  int pipeFd[2];
-  pipe(pipeFd);
-  if (fork() == 0) {
-    close(pipeFd[0]);
-    dup2(pipeFd[1], STDOUT_FILENO);
+  #ifdef _POSIX_C_SOURCE
+    int pipeFd[2];
+    pipe(pipeFd);
+    if (fork() == 0) {
+      close(pipeFd[0]);
+      dup2(pipeFd[1], STDOUT_FILENO);
+      close(pipeFd[1]);
+      execlp("cygpath", "cygpath", "-m", path, NULL);
+      printf("\n");
+      exit(EXIT_FAILURE);
+    }
     close(pipeFd[1]);
-    execlp("cygpath", "cygpath", "-m", path, NULL);
-    printf("\n");
-    exit(EXIT_FAILURE);
-  }
-  close(pipeFd[1]);
-  fixed_str result;
-  int len = 0;
-  char crt;
-  while (read(pipeFd[0], &crt, 1) == 1 && crt != '\n' && crt != '\0') {
-    result.s[len] = crt;
-    ++len;
-  }
-  close(pipeFd[0]);
-  if (len == 0) {
+    fixed_str result;
+    int len = 0;
+    char crt;
+    while (read(pipeFd[0], &crt, 1) == 1 && crt != '\n' && crt != '\0') {
+      result.s[len] = crt;
+      ++len;
+    }
+    close(pipeFd[0]);
+    if (len == 0) {
+      strcpy(result.s, path);
+    } else {
+      result.s[len] = '\0';
+    }
+  #else
+    fixed_str result;
     strcpy(result.s, path);
-  } else {
-    result.s[len] = '\0';
-  }
-#else
-  fixed_str result;
-  strcpy(result.s, path);
-#endif
+  #endif
   return result;
 }
 
@@ -109,53 +113,53 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 */
 {
   (void)nbOpenFiles; (void)openFiles;
-#ifdef _POSIX_C_SOURCE
-  Clih_updateWinSize(STDOUT_FILENO);
-  lessPid = getpid();
-  int pipeFd[2];
-  pipe(pipeFd);
-  lessPid = fork();
-  if (lessPid == 0) {
-    // processus enfant
-    dup2(pipeFd[0], STDIN_FILENO);
+  #ifdef _POSIX_C_SOURCE
+    Clih_updateWinSize(STDOUT_FILENO);
+    lessPid = getpid();
+    int pipeFd[2];
+    pipe(pipeFd);
+    lessPid = fork();
+    if (lessPid == 0) {
+      // processus enfant
+      dup2(pipeFd[0], STDIN_FILENO);
+      close(pipeFd[0]);
+      close(pipeFd[1]);
+      for (int fileNum = 0; fileNum < nbOpenFiles; ++fileNum) {
+        fclose(openFiles[fileNum]);
+      }
+      execlp("less", "less", "-RS", NULL);
+      execl("less", "less", "-RS", NULL);
+      // si on arrive ici, c'est que less n'a pas pu être exécuté, alors on affiche la sortie nous-mêmes
+      int c;
+      while ((c = getchar()) != EOF) {
+        putchar(c);
+      }
+      exit(EXIT_SUCCESS);
+    }
+    if (lessPid > 0) { // redirection de la sortie si un processus a bien été créé
+      stdoutCopy = dup(STDOUT_FILENO);
+      dup2(pipeFd[1], STDOUT_FILENO);
+    }
     close(pipeFd[0]);
     close(pipeFd[1]);
-    for (int fileNum = 0; fileNum < nbOpenFiles; ++fileNum) {
-      fclose(openFiles[fileNum]);
-    }
-    execlp("less", "less", "-RS", NULL);
-    execl("less", "less", "-RS", NULL);
-    // si on arrive ici, c'est que less n'a pas pu être exécuté, alors on affiche la sortie nous-mêmes
-    int c;
-    while ((c = getchar()) != EOF) {
-      putchar(c);
-    }
-    exit(EXIT_SUCCESS);
-  }
-  if (lessPid > 0) { // redirection de la sortie si un processus a bien été créé
-    stdoutCopy = dup(STDOUT_FILENO);
-    dup2(pipeFd[1], STDOUT_FILENO);
-  }
-  close(pipeFd[0]);
-  close(pipeFd[1]);
-#endif
+  #endif
 }
 #define SetPrintToLess(...) _SetPrintToLess(lit_array_len(FILE *, { __VA_ARGS__ }), (FILE *[]){ __VA_ARGS__ })
 
 static void GetStdoutBack(void)
 {
   fflush(stdout);
-#ifdef _POSIX_C_SOURCE
-  if (stdoutCopy >= 0) {
-    dup2(stdoutCopy, STDOUT_FILENO);
-    close(stdoutCopy);
-    stdoutCopy = -1;
-  }
-  if (lessPid >= 0) {
-    waitpid(lessPid, NULL, 0);
-    lessPid = -1;
-  }
-#endif
+  #ifdef _POSIX_C_SOURCE
+    if (stdoutCopy >= 0) {
+      dup2(stdoutCopy, STDOUT_FILENO);
+      close(stdoutCopy);
+      stdoutCopy = -1;
+    }
+    if (lessPid >= 0) {
+      waitpid(lessPid, NULL, 0);
+      lessPid = -1;
+    }
+  #endif
 }
 
 static void OpenHtmlHelp(char const * anchor)
@@ -164,7 +168,14 @@ static void OpenHtmlHelp(char const * anchor)
   aucune ancre.
 */
 {
-  fixed_str url = PathToUrl(GetFilePath("gengraph.html", APP_PATHS.doc).s);
+  fixed_str path = GetFilePath("gengraph.html", APP_PATHS.doc);
+  #ifdef USE_WX
+    char * canonPath = cwxMakePathAbsolute(path.s); // requis sous Windows pour supprimer les "./" et "../"
+    fixed_str url = PathToUrl(canonPath);
+    free(canonPath);
+  #else
+    fixed_str url = PathToUrl(path.s);
+  #endif
   if (anchor != NULL) {
     sprintf(url.s + strlen(url.s), "#%s", anchor);
   }

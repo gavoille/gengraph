@@ -44,6 +44,9 @@ make gui -j9 USE_WX=1
 _build/tools/gui
 ```
 
+`USE_WX=1` may also be specified for the GenGraph main program
+compilation, to use wxWidgets instead of POSIX (useful on Windows).
+
 ### Dependencies
 
 - A GNU C11 compiler, or a C23 compiler
@@ -51,6 +54,7 @@ _build/tools/gui
 - *(If compiling with glibc version < 2.36)* libbsd
 - A POSIX-compliant environment *(optional)*
 - Graphviz *(optional)*
+- wxWidgets 3 and wxSVG *(optional)*
 
 If you don’t want to use GNU Make, you can actually get a `gengraph2`
 executable with a command such as:

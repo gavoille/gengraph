@@ -12,6 +12,7 @@ extern inline wxString NullableStr(char const * str);
 
 extern inline void toggleBool(void * arg);
 extern inline void selectInt(void * arg);
+extern inline void assignString(void * arg);
 
 
 void cwxHandlerCaller(wxCommandEvent & evt)

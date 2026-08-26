@@ -91,68 +91,68 @@ static HM_OutputStream * PipeDot(HM_OutputStream * stream)
     { "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL };
   (void)argv;
 
-#if defined USE_WX
-  pipeProcess = cwxProcess_create(argv, true);
-  NALLOCO(transfer_streams_t, streams, { .in = cwxProcess_getInputStream(pipeProcess), .out = stream });
-  transferThread = cwxThread_create(&TransferInToOut, streams);
-  return cwxProcess_getOutputStream(pipeProcess);
+  #if defined USE_WX
+    pipeProcess = cwxProcess_create(argv, true);
+    NALLOCO(transfer_streams_t, streams, { .in = cwxProcess_getInputStream(pipeProcess), .out = stream });
+    transferThread = cwxThread_create(&TransferInToOut, streams);
+    return cwxProcess_getOutputStream(pipeProcess);
 
-#elif defined _POSIX_C_SOURCE
-  int pipeFd1[2], pipeFd2[2];
-  pipe(pipeFd1);
-  pipe(pipeFd2);
-  pid_t childPid = fork();
-  if (childPid < 0) {
-    FatalError(GGERR_CANNOT_FORK_PROCESS, "dot");
+  #elif defined _POSIX_C_SOURCE
+    int pipeFd1[2], pipeFd2[2];
+    pipe(pipeFd1);
+    pipe(pipeFd2);
+    pid_t childPid = fork();
+    if (childPid < 0) {
+      FatalError(GGERR_CANNOT_FORK_PROCESS, "dot");
 
-  } else if (childPid > 0) {
-    // processus père
-    pipeChildPid = childPid;
+    } else if (childPid > 0) {
+      // processus père
+      pipeChildPid = childPid;
 
-    close(pipeFd1[0]);
-    close(pipeFd2[1]);
+      close(pipeFd1[0]);
+      close(pipeFd2[1]);
 
-    FILE * graphvizInput = fdopen(pipeFd2[0], "rb");
-    NALLOCO(transfer_streams_t, streams, { .in = hm_use_i_file(graphvizInput), .out = stream });
-    thrd_create(&transferThread, &TransferInToOut, streams);
+      FILE * graphvizInput = fdopen(pipeFd2[0], "rb");
+      NALLOCO(transfer_streams_t, streams, { .in = hm_use_i_file(graphvizInput), .out = stream });
+      thrd_create(&transferThread, &TransferInToOut, streams);
 
-    FILE * intermediaryFile = fdopen(pipeFd1[1], "wb");
-    return hm_use_o_file(intermediaryFile);
+      FILE * intermediaryFile = fdopen(pipeFd1[1], "wb");
+      return hm_use_o_file(intermediaryFile);
 
-  } else {
-    // processus fils
-    hm_o_close(stream);
-    dup2(pipeFd1[0], STDIN_FILENO);
-    close(pipeFd1[0]);
-    close(pipeFd1[1]);
-    dup2(pipeFd2[1], STDOUT_FILENO);
-    close(pipeFd2[0]);
-    close(pipeFd2[1]);
+    } else {
+      // processus fils
+      hm_o_close(stream);
+      dup2(pipeFd1[0], STDIN_FILENO);
+      close(pipeFd1[0]);
+      close(pipeFd1[1]);
+      dup2(pipeFd2[1], STDOUT_FILENO);
+      close(pipeFd2[0]);
+      close(pipeFd2[1]);
 
-    // requis pour problème de typage
-    size_t maxArgLen = 0;
-    for (size_t argi = 0; argv[argi] != NULL; ++argi) {
-      maxArgLen = zmax(strlen(argv[argi]), maxArgLen);
-    }
-    char argvBuf[array_len(argv)][maxArgLen + 1], * argv2[array_len(argv)];
-    for (size_t argi = 0; argi < array_len(argv); ++argi) {
-      if (argv[argi] == NULL) {
-        argv2[argi] = NULL;
-      } else {
-        strcpy(argvBuf[argi], argv[argi]);
-        argv2[argi] = argvBuf[argi];
+      // requis pour problème de typage
+      size_t maxArgLen = 0;
+      for (size_t argi = 0; argv[argi] != NULL; ++argi) {
+        maxArgLen = zmax(strlen(argv[argi]), maxArgLen);
       }
+      char argvBuf[array_len(argv)][maxArgLen + 1], * argv2[array_len(argv)];
+      for (size_t argi = 0; argi < array_len(argv); ++argi) {
+        if (argv[argi] == NULL) {
+          argv2[argi] = NULL;
+        } else {
+          strcpy(argvBuf[argi], argv[argi]);
+          argv2[argi] = argvBuf[argi];
+        }
+      }
+
+      execvp("dot", argv2);
+      execv("dot", argv2);
+
+      // si on arrive ici, c'est que dot n'a pas pu être exécuté
+      FatalError(GGERR_CANNOT_LAUNCH_PROGRAM, "dot");
     }
-
-    execvp("dot", argv2);
-    execv("dot", argv2);
-
-    // si on arrive ici, c'est que dot n'a pas pu être exécuté
+  #else
     FatalError(GGERR_CANNOT_LAUNCH_PROGRAM, "dot");
-  }
-#else
-  FatalError(GGERR_CANNOT_LAUNCH_PROGRAM, "dot");
-#endif
+  #endif
 }
 
 static void ClosePipe(HM_OutputStream * stream)
@@ -161,11 +161,11 @@ static void ClosePipe(HM_OutputStream * stream)
   hm_o_close(stream);
 
   int wstatus = 0;
-#if defined USE_WX
-  //wstatus = cwxProcess_waitForTermination(pipeProcess);
-#elif defined _POSIX_C_SOURCE
-  waitpid(pipeChildPid, &wstatus, 0); // récupère la valeur de retour
-#endif
+  #if defined USE_WX
+    //wstatus = cwxProcess_waitForTermination(pipeProcess);
+  #elif defined _POSIX_C_SOURCE
+    waitpid(pipeChildPid, &wstatus, 0); // récupère la valeur de retour
+  #endif
   if (wstatus != 0) {
     FatalError(GGERR_PROCESS_RETURN_CODE, "dot", wstatus); // erreur du processus enfant
   }

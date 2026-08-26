@@ -2,6 +2,7 @@
 #define CWX_H
 
 
+#include "filename.h"
 #include "frame.h"
 #include "misc.h"
 #include "process.h"

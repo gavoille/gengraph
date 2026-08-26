@@ -30,7 +30,7 @@ int chosenGraphClass = 0;
 bool directedGraph = false, graphWithLoops = false, graphFastMode = false;
 bool graphIsScaled = true;
 
-char const * tmpSvgPath = "/tmp/gengraph-gui.svg";
+char * tmpSvgPath;
 
 
 void registerGraphClasses(size_t confsLen, command_config const confs[confsLen])
@@ -122,6 +122,8 @@ int cwxMain(int argc, char * argv[])
 
   registerAllGraphClasses();
 
+  tmpSvgPath = cwxCreateTempFilePath("gengraph-gui-", ".svg");
+
   frame = cwxFrame_create("GenGraph GUI", cwxSHOW);
 
   cwxFrame_setMenus(frame,
@@ -161,6 +163,8 @@ void cwxEnd(void)
   for (size_t index = 0; index < nbGraphClasses; ++index) {
     free(graphClassesFreeable[index]);
   }
+
+  free(tmpSvgPath);
 }
 
 cwxMAIN(cwxMain, cwxEnd);

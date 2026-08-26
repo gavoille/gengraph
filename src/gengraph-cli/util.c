@@ -38,48 +38,48 @@ int OpenPathWithSystem(char const * dflEnvName, char const * path)
   char const * const fileOpeners[] = { "open", "xdg-open", "cygstart", "termux-open", "start" };
   (void)path; (void)dflOpener; (void)fileOpeners;
 
-#if defined USE_WX
-  #if defined _WIN32
-    #define REDIR_NULL " 2> nul"
-  #elif defined _POSIX_C_SOURCE
-    #define REDIR_NULL " 2> /dev/null"
-  #else
-    #define REDIR_NULL ""
-  #endif
+  #if defined USE_WX
+    #if defined _WIN32
+      #define REDIR_NULL " 2> nul"
+    #elif defined _POSIX_C_SOURCE
+      #define REDIR_NULL " 2> /dev/null"
+    #else
+      #define REDIR_NULL ""
+    #endif
 
-  char * cmd;
-  bool success = false;
-  if (dflOpener != NULL) {
-    cmd = hm_asprintf("\"%s\" %s" REDIR_NULL, dflOpener, path);
-    success = cwxShell(cmd);
-    free(cmd);
-  }
-  for_array (char const *, opener, fileOpeners) {
-    if (success) {
-      break;
-    }
-    cmd = hm_asprintf("%s %s" REDIR_NULL, opener, path);
-    success = cwxShell(cmd);
-    free(cmd);
-  }
-  return success ? 0 : 1;
-
-#elif defined _POSIX_C_SOURCE
-  if (fork() <= 0) {
+    char * cmd;
+    bool success = false;
     if (dflOpener != NULL) {
-      execlp(dflOpener, dflOpener, path, NULL);
-      execl(dflOpener, dflOpener, path, NULL);
+      cmd = hm_asprintf("\"%s\" %s" REDIR_NULL, dflOpener, path);
+      success = cwxShell(cmd);
+      free(cmd);
     }
     for_array (char const *, opener, fileOpeners) {
-      execlp(opener, opener, path, NULL);
+      if (success) {
+        break;
+      }
+      cmd = hm_asprintf("%s %s" REDIR_NULL, opener, path);
+      success = cwxShell(cmd);
+      free(cmd);
     }
-    return 2;
-  }
-  return 0;
+    return success ? 0 : 1;
 
-#else
-  return 1;
-#endif
+  #elif defined _POSIX_C_SOURCE
+    if (fork() <= 0) {
+      if (dflOpener != NULL) {
+        execlp(dflOpener, dflOpener, path, NULL);
+        execl(dflOpener, dflOpener, path, NULL);
+      }
+      for_array (char const *, opener, fileOpeners) {
+        execlp(opener, opener, path, NULL);
+      }
+      return 2;
+    }
+    return 0;
+
+  #else
+    return 1;
+  #endif
 }
 
 
@@ -180,16 +180,16 @@ void InitMainSeed(void)
 /* Initialise le générateur d'aléatoire principal et sa graine. */
 {
   uint64_t mask = SETT.seedBits >= 64 ? (uint64_t)-1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
-#ifdef _POSIX_C_SOURCE
-  FORMAT.mainSeed = (uint64_t)arc4random() << 32 | arc4random(); // initialisation vraiment aléatoire
-#else
-  srand(time(NULL));
-  int randBits = lg(RAND_MAX + 1ul);
-  FORMAT.mainSeed = 0;
-  for (int neededBits = 64; neededBits > 0; neededBits -= randBits) {
-    FORMAT.mainSeed |= rand() << (neededBits - randBits);
-  }
-#endif
+  #ifdef _POSIX_C_SOURCE
+    FORMAT.mainSeed = (uint64_t)arc4random() << 32 | arc4random(); // initialisation vraiment aléatoire
+  #else
+    srand(time(NULL));
+    int randBits = lg(RAND_MAX + 1ul);
+    FORMAT.mainSeed = 0;
+    for (int neededBits = 64; neededBits > 0; neededBits -= randBits) {
+      FORMAT.mainSeed |= rand() << (neededBits - randBits);
+    }
+  #endif
   FORMAT.mainSeed &= mask;
   pcg32_srandom(0, FORMAT.mainSeed); // arguments : position dans la séquence aléatoire, numéro de séquence
 }

@@ -24,6 +24,12 @@ struct SelectInt {
    std::function<int()> number;
 };
 
+struct AssignString {
+   char * holder;
+   std::function<wxString()> str;
+   bool notUtf8;
+};
+
 inline void toggleBool(void * arg)
 {
    bool * ptr = static_cast<bool *>(arg);
@@ -34,6 +40,12 @@ inline void selectInt(void * arg)
 {
    SelectInt * data = static_cast<SelectInt *>(arg);
    *data->holder = data->number();
+}
+
+inline void assignString(void * arg)
+{
+   AssignString * data = static_cast<AssignString *>(arg);
+   strcpy(data->holder, data->notUtf8 ? data->str().mb_str() : data->str().utf8_str());
 }
 
 
