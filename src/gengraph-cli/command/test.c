@@ -232,11 +232,11 @@ int GetPropIndex(char const * propName, bool mustHaveProp)
       longjmp(ARGS.backToParsing, 1);
     }
   }
-  int i = 0;
-  while (QPROPS[i].name != NULL && strcmp(QPROPS[i].name, propName) != 0) {
+  size_t i = 0;
+  while (i < NB_QPROPS && strcmp(QPROPS[i].name, propName) != 0) {
     ++i;
   }
-  if (QPROPS[i].name != NULL) {
+  if (i < NB_QPROPS) {
     return i;
   }
   if (mustHaveProp) {

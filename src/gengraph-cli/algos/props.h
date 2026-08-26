@@ -11,6 +11,7 @@ typedef struct qprop_t {
 } qprop_t;
 
 extern qprop_t const QPROPS[];
+extern size_t const NB_QPROPS;
 
 
 #endif

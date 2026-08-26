@@ -20,7 +20,7 @@ void InitTest(cstring title)
 
   TopChrono(0); // initialise tous les chronomètres internes
 
-  InitMainSeed(); // initialisation vraiment aléatoire sur 64 bits
+  InitMainSeed();
 
   printf("Test %s... Seed: %" PRIu64 "\n", title, FORMAT.mainSeed);
 }

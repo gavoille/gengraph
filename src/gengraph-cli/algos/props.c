@@ -198,15 +198,29 @@ static int qprop_clique(query * Q)
 }
 
 
-#define PROP(prop) { #prop, &qprop_##prop }
-
 qprop_t const QPROPS[] = {
-    PROP(stack), PROP(id), PROP(groups), { "grp-id", &qprop_grp_id },
-    { "grp-size", &qprop_grp_size }, { "cl-grp-size", &qprop_cl_grp_size },
-    PROP(order), PROP(size), PROP(cc),
-    { "vertices", &qprop_order }, { "edges", &qprop_size },
-    PROP(degmin), PROP(degmax), PROP(radius), PROP(diameter),
-    PROP(degenerate), PROP(gcolor), PROP(girth), { "cut-vertex", &qprop_cutvertex },
-    PROP(tw), PROP(hyper), PROP(clique),
-    {} // élément vide pour détecter la fin
-  };
+  { "stack", &qprop_stack },
+  { "id", &qprop_id },
+  { "groups", &qprop_groups },
+  { "grp-id", &qprop_grp_id },
+  { "grp-size", &qprop_grp_size },
+  { "cl-grp-size", &qprop_cl_grp_size },
+  { "order", &qprop_order },
+  { "size", &qprop_size },
+  { "cc", &qprop_cc },
+  { "vertices", &qprop_order },
+  { "edges", &qprop_size },
+  { "degmin", &qprop_degmin },
+  { "degmax", &qprop_degmax },
+  { "radius", &qprop_radius },
+  { "diameter", &qprop_diameter },
+  { "degenerate", &qprop_degenerate },
+  { "gcolor", &qprop_gcolor },
+  { "girth", &qprop_girth },
+  { "cut-vertex", &qprop_cutvertex },
+  { "tw", &qprop_tw },
+  { "hyper", &qprop_hyper },
+  { "clique", &qprop_clique },
+};
+
+size_t const NB_QPROPS = array_len(QPROPS);
