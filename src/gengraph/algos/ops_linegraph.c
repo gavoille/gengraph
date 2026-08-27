@@ -44,7 +44,9 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
   et lineNode2), il y a un nœud-ligne qui doit former un triangle avec
   lineNode1 et lineNode2 dans le graphe racine, et donc n'est pas
   incident à firstRootNode contrairement à tous les autres. Ce
-  nœud-ligne particulier est nommé n_u dans l'article sur ILIGRA.
+  nœud-ligne particulier est nommé n_u dans l'article sur ILIGRA. Les
+  numéros entre parenthèses font référence aux puces du théorème 3 de
+  notre article.
 
   Cette fonction renvoie :
   - -1 si le graphe est invalide (triangle ou pas un graphe ligne) ;
@@ -67,22 +69,20 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
     }
     if (!firstIsInClique) {
       return 0;
-    } else {
-      int result;
-      for (result = 1; result < nbNeighOfBoth; ++result) {
-        if (!bit(isInClique, neighOfBoth[result])) {
-          break;
-        }
-      }
-      for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
-        bit_off(isInClique, lineG->L[lineNode3][neigh]); // remet à zéro
-      }
-      return result;
     }
-    return nbNeighOfBoth;
+    int result;
+    for (result = 1; result < nbNeighOfBoth; ++result) {
+      if (!bit(isInClique, neighOfBoth[result])) {
+        break;
+      }
+    }
+    for (int neigh = 0; neigh < lineG->d[lineNode3]; ++neigh) {
+      bit_off(isInClique, lineG->L[lineNode3][neigh]); // remet à zéro
+    }
+    return result; // n_u trouvé ou non
 
   } else if (nbNeighOfBoth == 2 && GraphArcsFromTo(lineG, neighOfBoth[0], neighOfBoth[1]) != 0) {
-    // deux voisins communs mais adjacents : triangle impossible
+    // deux voisins communs mais adjacents : triangle impossible (1)
     return nbNeighOfBoth;
 
   } else if (nbNeighOfBoth == 1 && lineG->d[lineNode1] == 2 &&
@@ -92,17 +92,18 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
 
   // s'il y a deux voisins communs non adjacents, l'un des deux forme forcément un triangle ;
   // s'il y a un seul voisin commun, il est possible qu'il forme un triangle
+
   for (int candidate = 0; candidate < nbNeighOfBoth; ++candidate) {
     int lineNode3 = neighOfBoth[candidate];
     for (int neigh = 0; neigh < lineG->d[lineNode3] && neigh < 5; ++neigh) {
       if (!bit(isNeighOfOne, lineG->L[lineNode3][neigh])) {
-        // il y a un voisin connecté à ni lineNode1 ni lineNode2 : triangle impossible
+        // il y a un voisin connecté à ni lineNode1 ni lineNode2 : triangle impossible (2)
         return nbNeighOfBoth == 2 ? 1 - candidate : nbNeighOfBoth;
-        // s'il y a un autre candidat, il faut donc le choisir
+        // s'il y a un autre candidat, il faut donc le choisir (3f)
       }
     }
     if (lineG->d[lineNode3] >= 5) {
-      // il y a au moins trois autres voisins : triangle
+      // il y a au moins trois autres voisins connectés à soit lineNode1 soit lineNode2 : triangle (3a)
       return candidate;
     }
   }
@@ -124,7 +125,7 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
     }
     if (nbNeighOfBoth == 2 && nbNeighLn3 >= 1 &&
         GraphArcsFromTo(lineG, neighOfBoth[1 - candidate], neighLn3[0]) == 0) {
-      // l'autre candidat n'est pas voisin : triangle
+      // l'autre candidat n'est pas voisin : triangle (3e)
       return candidate;
     }
     if (nbNeighLn3 == 2) { // deux autres voisins
@@ -135,12 +136,12 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
       if (GraphArcsFromTo(lineG, lineNode4, lineNode5) == 0 ||
           (GraphArcsFromTo(lineG, lineNode1, lineNode4) != 0) ==
             (GraphArcsFromTo(lineG, lineNode1, lineNode5) != 0)) {
-        // les deux nœuds ne sont pas liés, ou forment un triangle avec un des deux premiers : triangle
+        // les deux nœuds ne sont pas liés (3b), ou forment un triangle avec un des deux premiers (3c à réécrire) : triangle
         return candidate;
       }
     }
     if (nbNeighLn3 >= 1) {
-      // dernier cas : une propriété sur les nœuds non étudiés peut faire du candidat un gagnant
+      // dernier cas : une propriété sur les nœuds non étudiés peut faire du candidat un gagnant (3d à réécrire)
       int hole[6] = { lineNode1, lineNode2 }, holeLen = 2;
       hm_memcpy(hole + holeLen, neighOfBoth, nbNeighOfBoth);
       holeLen += nbNeighOfBoth;
