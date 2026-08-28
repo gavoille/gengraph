@@ -31,6 +31,9 @@ extern tests_stack_t TSTACK;
 
 qtest_t * CommandData2Test(command_data * C);
 
+extern command_config const TESTS[];
+extern size_t const NB_TESTS;
+
 
 // xy.c
 void CommandData2XY(command_data * C, query_xy_command * xyCmd);

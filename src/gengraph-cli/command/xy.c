@@ -3,7 +3,7 @@
 #include <gengraph/xy.h>
 
 
-#define XY_CONFIG(names, mode, ...) COMMAND_CONFIG(names, CP_MODE(mode), __VA_ARGS__)
+#define XY_CONFIG(names, type, ...) [type] = COMMAND_CONFIG(names, CP_MODE(type), __VA_ARGS__)
 
 
 static bool RoundChecker(int * val, void * data, cc_info ccInfo)
@@ -113,7 +113,7 @@ command_config const XY_CONFS[] = {
   ),
   XY_CONFIG(
     ("surface"),
-    XY_POLYGON,
+    XY_SURFACE,
     CP_STRINGS({ "s", "square" }),
     CP_COMMAND_MODIFY(SurfaceModify, (int[]){ 0 }),
   ),
@@ -138,7 +138,7 @@ command_config const XY_CONFS[] = {
 command_config const XY_ADJ_BEFORE[] = {
   XY_CONFIG(
     ("ratio"),
-    XY_ADJ_RATIO,
+    XY_ADJ_B_RATIO,
     CP_FLOATS({ "r", CC_FLOAT_BOUNDS_EXT(0., DBL_MAX, 0.1, 5., <, <=) }),
   ),
 };
@@ -146,7 +146,7 @@ command_config const XY_ADJ_BEFORE[] = {
 command_config const XY_ADJ_AFTER[] = {
   XY_CONFIG(
     ("box"),
-    XY_ADJ_BOX,
+    XY_ADJ_A_BOX,
     CP_FLOATS(
       { "w", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.) },
       { "h", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.) },
@@ -154,12 +154,12 @@ command_config const XY_ADJ_AFTER[] = {
   ),
   XY_CONFIG(
     ("round"),
-    XY_ADJ_ROUND,
+    XY_ADJ_A_ROUND,
     CP_INTS({ "p", .checker = RoundChecker, .generator = IntBoundsGenerator, .data = (int[]){ [2] = 1, DBL_DIG } }),
   ),
   XY_CONFIG(
     ("noise"),
-    XY_ADJ_NOISE,
+    XY_ADJ_A_NOISE,
     CP_FLOATS(
       { "r", CC_FLOAT_BOUNDS_GEN(0.01, 2.) },
       { "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) },
@@ -167,12 +167,12 @@ command_config const XY_ADJ_AFTER[] = {
   ),
   XY_CONFIG(
     ("unique"),
-    XY_ADJ_UNIQUE,
+    XY_ADJ_A_UNIQUE,
     CP_INTS({ "t", CC_INT_BOUNDS(0, INT_MAX, 15, 20) }),
   ),
   XY_CONFIG(
     ("apply-f"),
-    XY_ADJ_APPLY_F,
+    XY_ADJ_A_APPLY_F,
     CP_STRINGS(
       { "f_x", "y + 1" },
       { "f_y", "x - 1" },

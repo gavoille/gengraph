@@ -87,6 +87,7 @@ command_config const TESTS[] = {
     ("iso"),
     qtest_iso,
     CP_QUERIES(1),
+    CP_CONST_INTS(0),
   ),
   [TCONF_HAS_MINOR] = TEST_CONFIG(
     ("has-minor"),
@@ -310,9 +311,7 @@ static void ParseTestArgsRec(int begin, int end, void * data)
       while (QSTACK.grpCur >= grp && QSTACK.cur >= QSTACK.groupSeps[grp].pos) {
         ParseTestArgsRec(begin, end, testsStack);
         char const * testName = ARGS.cur;
-        if (CheckHelpTestProp(1, false)) {
-          longjmp(ARGS.backToParsing, 1);
-        }
+        CheckHelpTestProp(1, false); // pour réaffecter à ARGS.stack
         command_data C = CommandParamsCommandLine(*testConf);
         qtest_t * test = CommandData2Test(&C);
         test->name = testName;

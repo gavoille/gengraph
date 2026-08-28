@@ -6,6 +6,9 @@
 #include "util/func_def.h"
 
 
+typedef void (* const cmd_func_t)(query * Q, query_xy_command * xyCmd);
+
+
 query_xy * new_query_xy(void)
 {
   NALLOCO(query_xy, xy, {
@@ -761,13 +764,13 @@ static void XYAdj_Unique(query * Q, query_xy_command * xyCmd)
     ++nbTries;
 
     // on ne réexécute pas before, mais on réexécute main et after jusqu'à la commande actuelle
-    extern void (* const XY_CMD_FUNCS[])(query * Q, query_xy_command * xyCmd);
+    extern cmd_func_t XY_CMD_FUNCS[], XY_ADJ_A_CMD_FUNCS[];
     XY_CMD_FUNCS[Q->xy->xyMain.type](Q, &Q->xy->xyMain);
     for_slice_ref (query_xy_command, xyCmd2, Q->xy->xyAfter) {
       if (xyCmd2 == xyCmd) {
         break;
       }
-      XY_CMD_FUNCS[xyCmd2->type](Q, xyCmd2);
+      XY_ADJ_A_CMD_FUNCS[xyCmd2->type](Q, xyCmd2);
     }
   }
   free(buf);
@@ -804,7 +807,7 @@ static void XYAdj_ApplyF(query * Q, query_xy_command * xyCmd)
 }
 
 
-void (* const XY_CMD_FUNCS[])(query * Q, query_xy_command * xyCmd) = {
+cmd_func_t XY_CMD_FUNCS[] = {
   [XY_UNIF] = XY_Unif,
   [XY_LOAD] = XY_Load,    
   [XY_SEED] = XY_Seed,
@@ -826,12 +829,18 @@ void (* const XY_CMD_FUNCS[])(query * Q, query_xy_command * xyCmd) = {
   [XY_CONVEX2] = XY_Convex2,
   [XY_TREE] = XY_Tree,
   [XY_INHERIT] = XY_Inherit,
-  [XY_ADJ_RATIO] = XYAdj_Ratio,
-  [XY_ADJ_BOX] = XYAdj_Box,
-  [XY_ADJ_ROUND] = XYAdj_Round,
-  [XY_ADJ_NOISE] = XYAdj_Noise,
-  [XY_ADJ_UNIQUE] = XYAdj_Unique,
-  [XY_ADJ_APPLY_F] = XYAdj_ApplyF,
+};
+
+cmd_func_t XY_ADJ_B_CMD_FUNCS[] = {
+  [XY_ADJ_B_RATIO] = XYAdj_Ratio,
+};
+
+cmd_func_t XY_ADJ_A_CMD_FUNCS[] = {
+  [XY_ADJ_A_BOX] = XYAdj_Box,
+  [XY_ADJ_A_ROUND] = XYAdj_Round,
+  [XY_ADJ_A_NOISE] = XYAdj_Noise,
+  [XY_ADJ_A_UNIQUE] = XYAdj_Unique,
+  [XY_ADJ_A_APPLY_F] = XYAdj_ApplyF,
 };
 
 
@@ -855,7 +864,7 @@ void InitXY(query* Q)
 
   if (Q->xy->xyMain.type != XY_USER) {
     for_slice_ref (query_xy_command, xyCmd, Q->xy->xyBefore) {
-      XY_CMD_FUNCS[xyCmd->type](Q, xyCmd); // également effectué dans UserXY(Q)
+      XY_ADJ_B_CMD_FUNCS[xyCmd->type](Q, xyCmd); // également effectué dans UserXY(Q)
     }
 
     REALLOC(Q->xy->pos, Q->n); // réallocation car il se peut que InitXY(Q) soit appelée plusieurs fois
@@ -863,7 +872,7 @@ void InitXY(query* Q)
   }
 
   for_slice_ref (query_xy_command, xyCmd, Q->xy->xyAfter) {
-    XY_CMD_FUNCS[xyCmd->type](Q, xyCmd);
+    XY_ADJ_A_CMD_FUNCS[xyCmd->type](Q, xyCmd);
   }
 
   // on (re)calcule la boîte englobante
@@ -882,6 +891,6 @@ void UserXY(query * Q)
   ALLOC(Q->xy->pos, Q->n);
   Q->xy->xyMain.type = XY_USER;
   for_slice_ref (query_xy_command, xyCmd, Q->xy->xyBefore) {
-    XY_CMD_FUNCS[xyCmd->type](Q, xyCmd); // à faire avant la génération des points
+    XY_ADJ_B_CMD_FUNCS[xyCmd->type](Q, xyCmd); // à faire avant la génération des points
   }
 }

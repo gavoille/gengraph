@@ -15,6 +15,9 @@ int main(void)
 
   for (size_t i = 0; i < NB_XY_CONFS; ++i) {
     command_config const * conf = &XY_CONFS[i];
+    if (conf->nbNames <= 0) {
+      continue;
+    }
     #if VERBOSE >= 1
       printf("  XYConfig, testing %zu/%zu “%s”...\n", i, NB_XY_CONFS, conf->names[0]);
     #endif

@@ -63,7 +63,7 @@ enum {
   NORM_HYPER, // norme hyperbolique (distance)
 };
 
-// Codes pour le champ type indiquant le type de distribution/génération des points (pos)
+// Codes pour le champ xyMain.type indiquant le type de distribution/génération des points (pos)
 enum {
   XY_NONE,
   XY_USER,     // points définis par la fonction d'adjacence
@@ -83,19 +83,25 @@ enum {
   XY_DISK,     // points dans le disque unité triés selon l'angle
   XY_HYPER,    // points selon une loi en puissance dans le disque unité
   XY_POLYGON,  // points aléatoire dans un polygone convexe régulier
-  XY_SURFACE,  // comme XY_RPOLY mais avec une signature de surface
+  XY_SURFACE,  // comme XY_POLYGON mais avec une signature de surface
   XY_CONVEX,   // points dans le disque en position convexe
   XY_CONVEX2,  // variante de XY_CONVEX
   XY_TREE,     // points organisés pour afficher agréablement un arbre
   XY_INHERIT,  // points hérités d'une sous-requête (pour une opération)
+};
 
-  XY_ADJ_NONE,
-  XY_ADJ_RATIO,   // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
-  XY_ADJ_BOX,     // changer l'échelle, mettre dans une boîte englobante [0, w] × [0, h]
-  XY_ADJ_ROUND,   // fixer une précision à laquelle arrondir
-  XY_ADJ_NOISE,   // ajouter du bruit
-  XY_ADJ_UNIQUE,  // tant qu'il y a deux sommets à la même position, recommencer la génération
-  XY_ADJ_APPLY_F, // appliquer une fonction aux coordonnées
+// Codes pour le champ type des xyBefore indiquant le type d'ajustement
+enum {
+  XY_ADJ_B_RATIO,   // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
+};
+
+// Codes pour le champ type des xyAfter indiquant le type d'ajustement
+enum {
+  XY_ADJ_A_BOX,     // changer l'échelle, mettre dans une boîte englobante [0, w] × [0, h]
+  XY_ADJ_A_ROUND,   // fixer une précision à laquelle arrondir
+  XY_ADJ_A_NOISE,   // ajouter du bruit
+  XY_ADJ_A_UNIQUE,  // tant qu'il y a deux sommets à la même position, recommencer la génération
+  XY_ADJ_A_APPLY_F, // appliquer une fonction aux coordonnées
 };
 
 
