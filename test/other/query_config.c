@@ -10,20 +10,23 @@
 void TestQueryConfigs(char const * title, command_config const confs[], size_t confsLen)
 {
   (void)title;
-#if VERBOSE >= 1
-  printf("  %s\n", title);
-#endif
+  #if VERBOSE >= 1
+    printf("  %s\n", title);
+  #endif
   for (size_t i = 0; i < confsLen; ++i) {
-#if VERBOSE >= 1
-    printf("    QueryConfig, testing %zu/%zu “%s”... ", i, confsLen, confs[i].names[0]);
-#endif
+    #if VERBOSE >= 1
+      printf("    QueryConfig, testing %zu/%zu “%s”... ", i, confsLen, confs[i].names[0]);
+    #endif
     for (int j = 0; j < 5; ++j) {
-#if VERBOSE >= 1
-      printf("%d ", j);
-      fflush(stdout);
-#endif
+      #if VERBOSE >= 1
+        printf("%d ", j);
+        fflush(stdout);
+      #endif
       command_data C = CommandParamsAutoGen(confs[i]);
       query * Q = CommandData2Query(&C);
+      #if VERBOSE >= 2
+        PrintQueryParam(Q, 6);
+      #endif
       {
         query * Q1 = clone_query(Q),
           * Q2 = clone_query(Q);
@@ -51,9 +54,9 @@ void TestQueryConfigs(char const * title, command_config const confs[], size_t c
       }
       free_query(Q);
     }
-#if VERBOSE >= 1
-    printf("OK\n");
-#endif
+    #if VERBOSE >= 1
+      printf("OK\n");
+    #endif
   }
 }
 

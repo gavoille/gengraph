@@ -155,7 +155,7 @@ command_config const XY_ADJ_AFTER[] = {
   XY_CONFIG(
     ("round"),
     XY_ADJ_ROUND,
-    CP_INTS({ "p", .checker = RoundChecker, .generator = IntBoundsGenerator, .data = (int[]){ [2] = -3, DBL_DIG } }),
+    CP_INTS({ "p", .checker = RoundChecker, .generator = IntBoundsGenerator, .data = (int[]){ [2] = 1, DBL_DIG } }),
   ),
   XY_CONFIG(
     ("noise"),
@@ -168,7 +168,7 @@ command_config const XY_ADJ_AFTER[] = {
   XY_CONFIG(
     ("unique"),
     XY_ADJ_UNIQUE,
-    CP_INTS({ "t", CC_INT_BOUNDS(0, INT_MAX, 0, 20) }),
+    CP_INTS({ "t", CC_INT_BOUNDS(0, INT_MAX, 15, 20) }),
   ),
   XY_CONFIG(
     ("apply-f"),

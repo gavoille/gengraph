@@ -4,6 +4,7 @@
 
 #include <gengraph/query.h>
 #include <gengraph-cli/args/args.h>
+#include <gengraph-cli/command/command.h>
 
 
 /* init.c */
@@ -18,6 +19,7 @@ void ClearStacks(void);
 fixed_str ChangeFilename(char const * origPath, char const * newFilename);
 
 void PrintQueryParam(query * Q, int indent);
+void PrintCommandData(command_data * C, int indent);
 
 
 

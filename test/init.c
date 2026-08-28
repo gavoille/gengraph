@@ -1,4 +1,5 @@
 #include "common.h"
+#include "gengraph/selectors.h"
 #include <gengraph/graph.h>
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-cli/util.h>
@@ -67,23 +68,72 @@ fixed_str ChangeFilename(char const * origPath, char const * newFilename)
 void PrintQueryParam(query * Q, int indent)
 /* Affiche récursivement le contenu de Q->param. */
 {
-  printf("\n%*sseed: %" PRIu64, indent, "", Q->seed);
-  printf("\n%*sparam.i[%zu]:", indent, "", Q->param.iLen);
-  for (size_t i = 0; i < Q->param.iLen; ++i) {
-    printf(" %d", Q->param.i[i]);
+  printf("%*sseed: %" PRIu64 "\n", indent, "", Q->seed);
+  if (Q->param.iLen > 0) {
+    printf("%*sparam.i[%zu]:", indent, "", Q->param.iLen);
+    for (size_t i = 0; i < Q->param.iLen; ++i) {
+      printf(" %d", Q->param.i[i]);
+    }
+    printf("\n");
   }
-  printf("\n%*sparam.d[%zu]:", indent, "", Q->param.dLen);
-  for (size_t i = 0; i < Q->param.dLen; ++i) {
-    printf(" %lf", Q->param.d[i]);
+  if (Q->param.dLen > 0) {
+    printf("%*sparam.d[%zu]:", indent, "", Q->param.dLen);
+    for (size_t i = 0; i < Q->param.dLen; ++i) {
+      printf(" %lf", Q->param.d[i]);
+    }
+    printf("\n");
   }
-  printf("\n%*sparam.s[%zu]:", indent, "", Q->param.sLen);
-  for (size_t i = 0; i < Q->param.sLen; ++i) {
-    printf(" s[%zu]=\"%s\"", i, Q->param.s[i]);
+  if (Q->param.sLen > 0) {
+    printf("%*sparam.s[%zu]:", indent, "", Q->param.sLen);
+    for (size_t i = 0; i < Q->param.sLen; ++i) {
+      printf(" s[%zu]=\"%s\"", i, Q->param.s[i]);
+    }
+    printf("\n");
   }
-  printf("\n%*sparam.Q[%zu]:", indent, "", Q->param.QLen);
-  for (size_t i = 0; i < Q->param.QLen; ++i) {
-    printf("\n%*s  Q[%zu]:", indent, "", i);
-    PrintQueryParam(Q->param.Q[i], indent + 4);
+  if (Q->param.QLen > 0) {
+    printf("%*sparam.Q[%zu]:\n", indent, "", Q->param.QLen);
+    for (size_t i = 0; i < Q->param.QLen; ++i) {
+      printf("%*s  Q[%zu]:\n", indent, "", i);
+      PrintQueryParam(Q->param.Q[i], indent + 4);
+    }
   }
-  printf("\n");
+  if (Q->param.sel != NULL) {
+    printf("%*sparam.sel: %s\n", indent, "", IntSelDesc(Q->param.sel).s);
+  }
+}
+
+void PrintCommandData(command_data * C, int indent)
+/* Affiche récursivement le contenu de C->param. INCOMPLET. */
+{
+  if (C->param.iLen > 0) {
+    printf("%*sparam.i[%zu]:", indent, "", C->param.iLen);
+    for (size_t i = 0; i < C->param.iLen; ++i) {
+      printf(" %d", C->param.i[i]);
+    }
+    printf("\n");
+  }
+  if (C->param.dLen > 0) {
+    printf("%*sparam.d[%zu]:", indent, "", C->param.dLen);
+    for (size_t i = 0; i < C->param.dLen; ++i) {
+      printf(" %lf", C->param.d[i]);
+    }
+    printf("\n");
+  }
+  if (C->param.sLen > 0) {
+    printf("%*sparam.s[%zu]:", indent, "", C->param.sLen);
+    for (size_t i = 0; i < C->param.sLen; ++i) {
+      printf(" s[%zu]=\"%s\"", i, C->param.s[i]);
+    }
+    printf("\n");
+  }
+  if (C->param.QLen > 0) {
+    printf("%*sparam.Q[%zu]:\n", indent, "", C->param.QLen);
+    for (size_t i = 0; i < C->param.QLen; ++i) {
+      printf("%*s  Q[%zu]:\n", indent, "", i);
+      PrintQueryParam(C->param.Q[i], indent + 4);
+    }
+  }
+  if (C->param.sel != NULL) {
+    printf("%*sparam.sel: %s\n", indent, "", IntSelDesc(C->param.sel).s);
+  }
 }
