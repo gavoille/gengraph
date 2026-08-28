@@ -278,7 +278,7 @@ graph* Subgraph(graph* G, graph* H)
 
   // on trie en O(n) les deux listes
   int dz=0; // taille pour les degrés : un de plus que le degré maximum
-  for(int i=0;i<G->n;++i) dz=max(max(dz,G->d[i]+1),H->d[i]+1);
+  for(int i=0;i<n;++i) dz=max(max(dz,G->d[i]+1),H->d[i]+1);
   NALLOC0(int,F,dz);
   int* const Eh=SortInt(H->d,NULL,n,0,&dz,F,SORT_INC);
   int* const Eg=SortInt(G->d,NULL,n,0,&dz,F,SORT_INC);

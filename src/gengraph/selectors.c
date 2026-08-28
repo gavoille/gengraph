@@ -123,8 +123,8 @@ bool IntSelMatch(intsel_t const * sel, int nb)
 fixed_str IntSelDesc(intsel_t const * sel)
 /* Renvoie description textuelle de sel (inverse de new_intsel()). */
 {
-  if (sel == NULL) {
-    return (fixed_str){ "+" };
+  if (sel == NULL || sel->nb < 0) {
+    return (fixed_str){ "t" };
   }
   fixed_str buf;
   char * str = buf.s;

@@ -15,6 +15,27 @@ DeclareDynArr(qtest_ptr_t);
 tests_stack_t TSTACK;
 
 
+static bool LastQueryVertexNumChecker(int * val, void * data, cc_info ccInfo)
+/*
+  Fonctionne comme VertexNumChecker mais sur la requête au sommet de la
+  pile plutôt qu'une sous-requête.
+*/
+{
+  (void)ccInfo;
+  int * shift = data;
+  query * Q = GetLastQuery();
+  return 0 <= *val && (!Q->initialized || *val <= Q->n + *shift);
+}
+
+static int LastQueryVertexNumGenerator(void * data, cc_info ccInfo)
+{
+  (void)ccInfo;
+  int * shift = data;
+  query * Q = GetLastQuery();
+  return randomu(Q->initialized ? Q->n + 1 + *shift : 16);
+}
+
+
 enum {
   TCONF_TRUE,
   TCONF_NOT,
@@ -39,9 +60,9 @@ enum {
   TCONF_CYCLE,
   TCONF_BIPARTITE,
   TCONF_PS1,
-  TCONF_PS1B,
-  TCONF_PS1C,
-  TCONF_PS1X,
+  TCONF_PS1b,
+  TCONF_PS1c,
+  TCONF_PS1x,
 };
 
 command_config const TESTS[] = {
@@ -157,23 +178,23 @@ command_config const TESTS[] = {
     qtest_ps1,
     CP_CONST_INTS(0),
   ),
-  [TCONF_PS1B] = TEST_CONFIG(
+  [TCONF_PS1b] = TEST_CONFIG(
     ("ps1b"),
     qtest_ps1,
     CP_CONST_INTS(1),
   ),
-  [TCONF_PS1C] = TEST_CONFIG(
+  [TCONF_PS1c] = TEST_CONFIG(
     ("ps1c"),
     qtest_ps1,
     CP_CONST_INTS(2),
   ),
-  [TCONF_PS1X] = TEST_CONFIG(
+  [TCONF_PS1x] = TEST_CONFIG(
     ("ps1x"),
     qtest_ps1,
     CP_CONST_INTS(3),
     CP_INT_LIST(
-      ("n", CC_VERTEX_NUM(0, 0)),
-      { "u_%d", CC_VERTEX_NUM(0, -1) },
+      ("n", .checker = LastQueryVertexNumChecker, .generator = LastQueryVertexNumGenerator, .data = (int[]){ 0 }),
+      { "u_%d", .checker = LastQueryVertexNumChecker, .generator = LastQueryVertexNumGenerator, .data = (int[]){ -1 } },
       { "v_%d", CC_INT_BOUNDS(0, 1, 0, 1) },
     ),
   ),
