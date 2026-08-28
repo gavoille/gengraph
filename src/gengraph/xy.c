@@ -46,6 +46,7 @@ void free_query_xy(query_xy * xy)
 {
   if (xy == NULL) return;
   free(xy->pos);
+  free_query_xy_command(&xy->xyMain);
   for_slice_ref (query_xy_command, cmd, xy->xyBefore) {
     free_query_xy_command(cmd);
   }

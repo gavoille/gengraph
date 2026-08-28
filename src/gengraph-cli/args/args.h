@@ -40,8 +40,8 @@ void ParseArgs(int begin, int end);
 
 // misc.c
 query * GetLastQuery(void);
-void InitializedIsError(query * Q, bool onlyMultiRefs);
-query * GetLastQNonInit(bool onlyMultiRefs);
+void InitializedIsError(query * Q, bool orSingleRef);
+query * GetLastQNonInit(bool orSingleRef);
 bool ParseControlFlowOptions(size_t firstBlockOpen,
   void (* parseFct)(int begin, int end, void * data), void * data);
 bool ParseMiscOptions(void);

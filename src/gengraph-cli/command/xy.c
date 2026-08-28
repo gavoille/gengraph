@@ -237,10 +237,9 @@ void ParseXYArgs(void)
     return;
   }
 
-  query * Q = GetLastQNonInit(false);
-
   query_xy_command xyCmd;
   if (GetXYFromArgs(NB_XY_CONFS, XY_CONFS, &xyCmd)) {
+    query * Q = GetLastQNonInit(false); // doit être après l'analyse, pour le cas où celle-ci absorbe des requêtes
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
     } else {
@@ -249,6 +248,7 @@ void ParseXYArgs(void)
     Q->xy->xyMain = xyCmd;
 
   } else if (ARG_EQ("none")) {
+    query * Q = GetLastQNonInit(false);
     free_query_xy(Q->xy);
     Q->xy = NULL;
 
@@ -264,16 +264,16 @@ void ParseXYAdjArgs(void)
     return;
   }
 
-  query * Q = GetLastQNonInit(false);
-
   query_xy_command xyCmd;
   if (GetXYFromArgs(NB_XY_ADJ_BEFORE, XY_ADJ_BEFORE, &xyCmd)) {
+    query * Q = GetLastQNonInit(false);
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
     }
     dynarr_push(&Q->xy->xyBefore, xyCmd);
 
   } else if (GetXYFromArgs(NB_XY_ADJ_AFTER, XY_ADJ_AFTER, &xyCmd)) {
+    query * Q = GetLastQNonInit(false);
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
     }

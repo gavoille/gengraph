@@ -781,7 +781,7 @@ static void CommandParamXY(command_data * C, command_param param)
 */
 { C->xyCmd.type = param.xy.type; }
 
-static void CommandParamXYMesh(command_data * C, command_param param)
+static void CommandParamXYWithInt(command_data * C, command_param param)
 /*
   Met en place un positionnement des sommets avec un type donné et un
   entier en paramètre issu des entiers de C (CP_XY_WITH_INT).
@@ -881,7 +881,7 @@ static apply_param_t applyParamCL[] = {
     [CPARAM_TEST_CONFIG] = CommandParamTestConfigCL,
     [CPARAM_TESTS] = CommandParamTests,
     [CPARAM_XY] = CommandParamXY,
-    [CPARAM_XY_WITH_INT] = CommandParamXYMesh,
+    [CPARAM_XY_WITH_INT] = CommandParamXYWithInt,
     [CPARAM_CONDITIONAL] = CommandParamConditionalCL,
   },
   applyParamAG[] = {
@@ -916,7 +916,7 @@ static apply_param_t applyParamCL[] = {
     [CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
     [CPARAM_TESTS] = CommandParamTests,
     [CPARAM_XY] = CommandParamXY,
-    [CPARAM_XY_WITH_INT] = CommandParamXYMesh,
+    [CPARAM_XY_WITH_INT] = CommandParamXYWithInt,
     [CPARAM_CONDITIONAL] = CommandParamConditionalAG,
   };
 

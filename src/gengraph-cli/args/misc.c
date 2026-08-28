@@ -22,26 +22,26 @@ query * GetLastQuery(void)
   return QSTACK.stack[QSTACK.cur];
 }
 
-void InitializedIsError(query * Q, bool onlyMultiRefs)
+void InitializedIsError(query * Q, bool orSingleRef)
 /*
   Vérifie que la requête Q n'est pas initialisée. Les requêtes
   initialisées sont ainsi verrouillées, car sinon leur génération
   risquerait tout bonnement de faire planter le programme. Parfois, le
   problème est seulement que l'effet de l'option se répercuterait sur
-  les différentes références de la requête, auquel cas onlyMultiRefs
-  doit être mis à vrai.
+  les différentes références de la requête, auquel cas orSingleRef doit
+  être mis à vrai.
 */
 {
-  if (Q->initialized && (!onlyMultiRefs || Q->refs > 1)) {
+  if (Q->initialized && (!orSingleRef || Q->refs > 1)) {
     FatalError(GGERR_INVALID_ON_INITIALIZED, GetCurInstrStr().s, Q->gType, Q->gName);
   }
 }
 
-query * GetLastQNonInit(bool onlyMultiRefs)
-/* Appelle GetLastQuery() puis InitializedIsError(onlyMultiRefs). */
+query * GetLastQNonInit(bool orSingleRef)
+/* Appelle GetLastQuery() puis InitializedIsError(orSingleRef). */
 {
   query * Q = GetLastQuery();
-  InitializedIsError(Q, onlyMultiRefs);
+  InitializedIsError(Q, orSingleRef);
   return Q;
 }
 
