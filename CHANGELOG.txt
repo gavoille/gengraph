@@ -982,6 +982,10 @@ HISTORIQUE
            ``''helm''``.
          - Correction de divers graphes, notamment dans des cas limites,
            grâce aux nouveaux tests.
+         - Correction des algorithmes cherchant un sous-graphe ou un
+           mineur, endommagés à la [[v6.4]].
+         - Le mot clé ``autogen`` permet de générer aléatoirement les
+           arguments des graphes (voir [[GRAPHES]]).
 
          Options :
          - Nouvelles opérations : [[``-op sym-diff``]], [[``-op

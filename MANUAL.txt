@@ -3277,15 +3277,22 @@ GRAPHES
       Les graphes orientés quant à eux activent tous l'option
       [[``-directed``]] par défaut.
 
+      Au lieu d'écrire les paramètres d'un graphe, il est possible de
+      donner le mot clé ``autogen`` pour générer ces paramètres
+      aléatoirement (avec des petites valeurs).
+
+      Ex : gengraph ''grid'' **autogen** [[-label]] -1 [[-visu]]
+
    GRAPHES DE BASE NON ORIENTÉS
 
 ....  ``''grid'' n_1 … n_k .``
 
-         Grille à k dimensions de taille n_1 × ⋯ × n_k. L'ensemble des
-         sommets correspond à [0,n_1[ × ⋯ × [0,n_k[. Si la taille n_i
-         est négative, alors cette dimension est cyclique. Par exemple,
-         ``''grid'' -10 .`` donnera un cycle à 10 sommets. L'option
-         [[``-directed``]] permet d'obtenir une k-orientation.
+         Grille à k dimensions de taille $'n_1 × ⋯ × n_k'$. L'ensemble
+         des sommets correspond à $'[0,n_1[ × ⋯ × [0,n_k['$. Si la
+         taille $'n_i'$ est négative, alors cette dimension est
+         cyclique. Par exemple, ``''grid'' -10 .`` donnera un cycle à 10
+         sommets. L'option [[``-directed``]] permet d'obtenir une
+         k-orientation.
 
 ....  ``''ring'' n c_1 … c_k .``
 

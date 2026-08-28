@@ -50,7 +50,7 @@ static query * ParseQueryArgs(size_t nbConfs, command_config const confs[nbConfs
   for (size_t i = 0; i < nbConfs; ++i) {
     for (int j = 0; j < confs[i].nbNames; ++j) {
       if (ARG_EQ(confs[i].names[j])) {
-        command_data C = CommandParamsCommandLine(confs[i]);
+        command_data C = (HasThisNextArg("autogen") ? CommandParamsAutoGen : CommandParamsCommandLine)(confs[i]);
         return CommandData2Query(&C);
       }
     }

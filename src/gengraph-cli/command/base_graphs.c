@@ -16,7 +16,7 @@ query * ParseAlkaneArgs(void)
     return NULL;
   }
 
-  cstring typeArg, specArg = ARGS.cur;
+  char const * typeArg, * specArg = ARGS.cur;
   char typeArgBuf[argLen + 1], specArgBuf[argLen + 1];
   int typeVal, nbAtoms;
   if (strcmp(specArg, "alkane") == 0) {
@@ -28,7 +28,7 @@ query * ParseAlkaneArgs(void)
     typeVal = ALK_NOR;
     goto alk1Done;
   }
-  cstring const alkTypesStr[] = {
+  char const * const alkTypesStr[] = {
       [ALK_NOR] = "normal", [ALK_CYC] = "cyclo", [ALK_ISO] = "iso",
       [ALK_NEO] = "neo", [ALK_SEC] = "sec", [ALK_TER] = "tert",
     }; // on accepte soit le mot complet, soit juste les deux premières lettres, soit juste "n"

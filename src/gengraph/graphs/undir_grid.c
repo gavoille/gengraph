@@ -50,7 +50,7 @@ int grid(query* Q)
     bool z = true; // z=vrai ssi toutes les dimensions sont <= 10
     int R[DIMAX], i = Q->i;
     for (int k = d - 1; k >= 0; --k) {
-      int b = Q->param.i[d - k];
+      int b = abs(Q->param.i[d - k]);
       R[k] = i % b;
       i /= b;
       z = z && (b <= 10);
