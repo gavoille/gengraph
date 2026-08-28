@@ -40,7 +40,6 @@ struct command_data {
     char * * s; size_t sLen;
     query * * Q; size_t QLen;
     intsel_t * sel;
-    HM_IStream * is;
 
     // tests uniquement
     qprop_t const * prop;

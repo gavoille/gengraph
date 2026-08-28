@@ -4,8 +4,6 @@
 #include "../util.h"
 #include "../args/args.h"
 #include "../algos/tests.h"
-#include "handymacros.h"
-#include <gengraph/xy.h>
 
 
 static void free_command_data(command_data * C)
@@ -179,11 +177,32 @@ static void AddHypercubeArgs(command_data * C, int nb)
   }
 }
 
+static void PutIntsInCommand(command_data * C, int n, int const intArray[n])
+/* Place les entiers de intArray à la fin de C->param.i. */
+{
+  REALLOC(C->param.i, C->param.iLen + n);
+  hm_memcpy(C->param.i + C->param.iLen, intArray, n);
+  C->param.iLen += n;
+}
+
+static void PutStringsInCommand(command_data * C, int n, char const * const strs[n])
+/*
+  Place les chaînes de caractères de strs, dupliquées, à la fin de
+  C->param.s.
+*/
+{
+  REALLOC(C->param.s, C->param.sLen + n);
+  for (int i = 0; i < n; ++i) {
+    C->param.s[C->param.sLen + i] = StrDup(strs[i]);
+  }
+  C->param.sLen += n;
+}
+
 static void PutQueriesInCommand(command_data * C, int n, query * Qarray[n])
 /* Place les requêtes de Qarray à la fin de C->param.Q. */
 {
   REALLOC(C->param.Q, C->param.QLen + n);
-  memcpy(C->param.Q + C->param.QLen, Qarray, n * sizeof(*Qarray));
+  hm_memcpy(C->param.Q + C->param.QLen, Qarray, n);
   C->param.QLen += n;
 }
 
@@ -191,7 +210,7 @@ static void PutTestsInCommand(command_data * C, int n, qtest_t * tests[n])
 /* Place les tests du tableau fourni à la fin de C->param.t. */
 {
   REALLOC(C->param.t, C->param.tLen + n);
-  memcpy(C->param.t + C->param.tLen, tests, n * sizeof(*tests));
+  hm_memcpy(C->param.t + C->param.tLen, tests, n);
   C->param.tLen += n;
 }
 
@@ -246,15 +265,7 @@ static void CommandParamTestFunc(command_data * C, command_param param)
 
 static void CommandParamConstInts(command_data * C, command_param param)
 /* Ajoute des constantes à C->param.i (CP_CONST_INTS). */
-{
-  size_t i = C->param.iLen;
-  C->param.iLen += param.nbCstIntVals;
-  REALLOC(C->param.i, C->param.iLen);
-  for (int j = 0; j < param.nbCstIntVals; ++j) {
-    C->param.i[i] = param.cstIntVals[j];
-    ++i;
-  }
-}
+{ PutIntsInCommand(C, param.nbCstIntVals, param.cstIntVals); }
 
 static void CommandParamIntsCL(command_data * C, command_param param)
 /* Lit un nombre fixe d'entiers sur la ligne de commande (CP_INTS). */
@@ -473,10 +484,8 @@ static void CommandParamStringListCL(command_data * C, command_param param)
   size_t i = C->param.sLen;
   C->param.sLen += nbVals;
   REALLOC(C->param.s, C->param.sLen);
-  ++C->param.iLen;
-  REALLOC(C->param.i, C->param.iLen);
+  PutIntsInCommand(C, 1, &nbVals);
 
-  C->param.i[C->param.iLen - 1] = nbVals;
   for (int j = 0; j < nbVals; ++j) {
     int valIndex = j % info.item.tupleLen,
       tupleIndex = j / info.item.tupleLen;
@@ -509,9 +518,7 @@ static void CommandParamStringListAG(command_data * C, command_param param)
   size_t i = C->param.sLen;
   C->param.sLen += nbVals;
   REALLOC(C->param.s, C->param.sLen);
-  ++C->param.iLen;
-  REALLOC(C->param.i, C->param.iLen);
-  C->param.i[C->param.iLen - 1] = nbVals;
+  PutIntsInCommand(C, 1, &nbVals);
   for (int j = 0; j < nbVals; ++j) {
     int valIndex = j % tupleLen;
     C->param.s[i] = StrDup(info.item.vals[valIndex].genValue);
@@ -601,9 +608,7 @@ static void CommandParamQueryGroup(command_data * C, command_param param)
     QSTACK.cur -= nbTaken;
     PutQueriesInCommand(C, nbTaken, QSTACK.stack + QSTACK.cur + 1);
   }
-  ++C->param.iLen;
-  REALLOC(C->param.i, C->param.iLen);
-  C->param.i[C->param.iLen - 1] = nbTaken;
+  PutIntsInCommand(C, 1, &nbTaken);
 }
 
 static void CommandParamQueryIdCL(command_data * C, command_param param)
@@ -614,9 +619,7 @@ static void CommandParamQueryIdCL(command_data * C, command_param param)
 {
   (void)param;
   query * Q = GetLastQuery();
-  ++C->param.iLen;
-  REALLOC(C->param.i, C->param.iLen);
-  C->param.i[C->param.iLen - 1] = Q->id;
+  PutIntsInCommand(C, 1, &Q->id);
   free_query(Q);
   --QSTACK.cur;
 }
@@ -624,51 +627,47 @@ static void CommandParamQueryIdCL(command_data * C, command_param param)
 static void CommandParamQueryIdAG(command_data * C, command_param param)
 /* Génère un seul entier (CP_QUERY_ID). */
 {
-  ++C->param.iLen;
-  REALLOC(C->param.i, C->param.iLen);
   int_val_info info = param.intVal;
-  C->param.i[C->param.iLen - 1] = info.generator(info.data, (cc_info){ -1, -1, C });
+  int id = info.generator(info.data, (cc_info){ -1, -1, C });
+  PutIntsInCommand(C, 1, &id);
 }
 
 static void CommandParamFileStreamCL(command_data * C, command_param param)
-/* Ouvre un fichier en lecture (CP_FILE_STREAM). */
+/*
+  Ajoute un chemin vers un fichier et un indicateur comme quoi c'est un
+  fichier (CP_FILE_STREAM).
+*/
 {
   char const * path = NextArg(param.stream.name);
-  HM_IStream * is = strcmp(path, "-") == 0 ? hm_use_i_file(stdin) : hm_open_i_file(path, false);
-  if (is == NULL) {
-    if (!param.stream.withSel) {
-      FatalError(GGERR_CANNOT_ACCESS_FILE, path);
-    }
-    char const * colon = strrchr(path, ':'); // est-ce <fichier>:<sélecteur> ?
-    if (colon == NULL) {
-      FatalError(GGERR_CANNOT_ACCESS_FILE, path);
-    }
-    char path2[colon - path + 1];
-    sprintf(path2, "%.*s", (int)(colon - path), path);
-    is = strcmp(path2, "-") == 0 ? hm_use_i_file(stdin) : hm_open_i_file(path2, false);
-    if (is == NULL) {
-      FatalError(GGERR_CANNOT_ACCESS_FILE, path2);
-    }
-    C->param.sel = new_intsel(colon + 1);
-  }
-  C->param.is = is;
+  PutStringsInCommand(C, 1, &path);
+  PutIntsInCommand(C, 1, (int[]){ 0 });
 }
 
 static void CommandParamFileStreamAG(command_data * C, command_param param)
 /*
-  Ouvre une chaîne de caractères donnée en lecture (CP_FILE_STREAM,
-  CP_STRING_STREAM).
+  Ajoute une chaîne de caractères donnée faite pour être ouverte comme
+  un fichier, et un indicateur comme quoi ce n'est pas un chemin vers un
+  fichier (CP_FILE_STREAM, CP_STRING_STREAM).
 */
 {
-  C->param.is = hm_open_i_string(param.stream.genValue, false);
+  PutStringsInCommand(C, 1, &param.stream.genValue);
+  PutIntsInCommand(C, 1, (int[]){ 1 });
   if (param.stream.withSel && param.stream.selGenValue != NULL) {
     C->param.sel = new_intsel(param.stream.selGenValue);
   }
 }
 
 static void CommandParamStringStreamCL(command_data * C, command_param param)
-/* Ouvre une chaîne de caractères en lecture (CP_STRING_STREAM). */
-{ C->param.is = hm_open_i_string(NextArg(param.stream.name), true); }
+/*
+  Ajoute une chaîne de caractères donnée faite pour être ouverte comme
+  un fichier, et un indicateur comme quoi ce n'est pas un chemin vers un
+  fichier (CP_STRING_STREAM).
+*/
+{
+  char const * desc = NextArg(param.stream.name);
+  PutStringsInCommand(C, 1, &desc);
+  PutIntsInCommand(C, 1, (int[]){ 1 });
+}
 
 static void CommandParamVariantCL(command_data * C, command_param param)
 /*
@@ -677,9 +676,7 @@ static void CommandParamVariantCL(command_data * C, command_param param)
   (CP_VARIANT).
 */
 {
-  ++C->param.iLen;
-  REALLOC(C->param.i, C->param.iLen);
-  C->param.i[C->param.iLen - 1] = 0;
+  PutIntsInCommand(C, 1, (int[]){ 0 });
   if (ARGS.argi + 1 >= ARGS.argc) {
     return;
   }
@@ -707,9 +704,7 @@ static void CommandParamVariantAG(command_data * C, command_param param)
       ++nbNonNull;
     }
   }
-  ++C->param.iLen;
-  REALLOC(C->param.i, C->param.iLen);
-  C->param.i[C->param.iLen - 1] = nonNull[randomu(nbNonNull)];
+  PutIntsInCommand(C, 1, &nonNull[randomu(nbNonNull)]);
 }
 
 static void CommandParamRelIntVariantCL(command_data * C, command_param param)

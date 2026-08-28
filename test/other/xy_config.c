@@ -34,21 +34,19 @@ int main(void)
     Q->xy = new_query_xy();
     Q->xy->xyMain = xyCmd;
 
-    if (conf->params[0].mode != XY_LOAD) {
-      int nbBefore = RANDbit(),
-        nbAfter = randomu(4);
-      for (int j = 0; j < nbBefore; ++j) {
-        command_config const * adjConf = &XY_ADJ_BEFORE[randomu(NB_XY_ADJ_BEFORE)];
-        C = CommandParamsAutoGen(*adjConf);
-        CommandData2XY(&C, &xyCmd);
-        dynarr_push(&Q->xy->xyBefore, xyCmd);
-      }
-      for (int j = 0; j < nbAfter; ++j) {
-        command_config const * adjConf = &XY_ADJ_AFTER[randomu(NB_XY_ADJ_AFTER)];
-        C = CommandParamsAutoGen(*adjConf);
-        CommandData2XY(&C, &xyCmd);
-        dynarr_push(&Q->xy->xyAfter, xyCmd);
-      }
+    int nbBefore = RANDbit(),
+      nbAfter = randomu(4);
+    for (int j = 0; j < nbBefore; ++j) {
+      command_config const * adjConf = &XY_ADJ_BEFORE[randomu(NB_XY_ADJ_BEFORE)];
+      C = CommandParamsAutoGen(*adjConf);
+      CommandData2XY(&C, &xyCmd);
+      dynarr_push(&Q->xy->xyBefore, xyCmd);
+    }
+    for (int j = 0; j < nbAfter; ++j) {
+      command_config const * adjConf = &XY_ADJ_AFTER[randomu(NB_XY_ADJ_AFTER)];
+      C = CommandParamsAutoGen(*adjConf);
+      CommandData2XY(&C, &xyCmd);
+      dynarr_push(&Q->xy->xyAfter, xyCmd);
     }
 
     QueryInit(Q);

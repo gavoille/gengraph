@@ -160,4 +160,9 @@ int* Dyck(pcg32_random_t *rng, int* R, int n, int k, int code);
 int IsGraphicalSeq(int const* S, int k);
 
 
+typedef struct intsel intsel_t;
+
+HM_IStream * OpenIFile(char const * path, intsel_t * * sel, bool isContent);
+
+
 #endif

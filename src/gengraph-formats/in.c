@@ -1,5 +1,5 @@
 #include "in.h"
-#include "handymacros.h"
+#include <gengraph/selectors.h>
 
 
 static graph_group Graph2Group(graph * G)

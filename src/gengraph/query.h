@@ -52,7 +52,6 @@ struct query {
     char * * s;  size_t sLen; // paramètres chaînes de caractères
     query * * Q; size_t QLen; // paramètres requêtes et leur nombre
     intsel_t * sel; // paramètre sélecteur
-    HM_IStream * is; // paramètre fichier d'entrée
   } param; // paramètres fournis lors de la création de la requête
   int variant; // paramètre obtenu avec le mot clef variant
 

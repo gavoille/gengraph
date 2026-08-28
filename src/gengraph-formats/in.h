@@ -4,9 +4,7 @@
 // Fichier à ne pas inclure depuis l'extérieur de GenGraph Formats
 
 
-#include "handymacros.h"
 #include <gengraph/graph.h>
-#include <gengraph/selectors.h>
 
 
 // Groupe de graphes avec identifiant (pour -test et load+)
@@ -30,6 +28,9 @@ enum {
   GCONV_SINGLE_GRAPH = 1, // premier graphe seulement
   GCONV_DONT_FREE = 2,    // ne pas libérer la liste à la fin
 };
+
+
+typedef struct intsel intsel_t;
 
 
 graph_or_group_t Stream2Group(HM_IStream * stream, intsel_t * sel, int flags);

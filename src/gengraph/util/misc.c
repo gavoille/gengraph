@@ -1,5 +1,6 @@
 #include "misc.h"
 #include "sort.h"
+#include "../selectors.h"
 
 
 extern inline uint64_t randomu_r(pcg32_random_t * rng, uint64_t k);
@@ -382,4 +383,41 @@ int IsGraphicalSeq(int const* S, int k)
   free(n);
   free(d);
   return v;
+}
+
+
+HM_IStream * OpenIFile(char const * path, intsel_t * * sel, bool isContent)
+/*
+  Ouvre un fichier en lecture. Si c'est "-", on utilise stdin. En cas
+  d'échec d'ouverture, erreur fatale.
+
+  Si "sel" n'est pas NULL et que l'ouverture du fichier échoue, on
+  essaie d'interpréter "path" comme "fichier:sélecteur", le sélecteur
+  étant enregistré dans *sel si l'ouverture du fichier réussit.
+
+  Si "isContent" est vrai, on traite path comme le contenu du fichier et
+  "sel" est ignoré.
+*/
+{
+  if (isContent) {
+    return hm_open_i_string(path, false);
+  }
+  HM_IStream * is = strcmp(path, "-") == 0 ? hm_use_i_file(stdin) : hm_open_i_file(path, false);
+  if (is == NULL) {
+    if (sel == NULL) {
+      FatalError(GGERR_CANNOT_ACCESS_FILE, path);
+    }
+    char const * colon = strrchr(path, ':'); // est-ce <fichier>:<sélecteur> ?
+    if (colon == NULL) {
+      FatalError(GGERR_CANNOT_ACCESS_FILE, path);
+    }
+    char path2[colon - path + 1];
+    sprintf(path2, "%.*s", (int)(colon - path), path);
+    is = strcmp(path2, "-") == 0 ? hm_use_i_file(stdin) : hm_open_i_file(path2, false);
+    if (is == NULL) {
+      FatalError(GGERR_CANNOT_ACCESS_FILE, path2);
+    }
+    *sel = new_intsel(colon + 1);
+  }
+  return is;
 }

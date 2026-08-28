@@ -1,4 +1,5 @@
 #include "in.h"
+#include <gengraph/util/misc.h>
 #include <gengraph/query.h>
 
 
@@ -12,10 +13,11 @@ int load(query * Q)
 */
 {
   if (Q->code == QUERY_INIT) {
-    Q->G = Stream2Group(Q->param.is, Q->param.sel, GCONV_SINGLE_GRAPH).G;
-    if (Q->refs <= 1) {
-      hm_i_close(Q->param.is);
-    }
+    intsel_t * sel = NULL;
+    HM_IStream * is = OpenIFile(Q->param.s[0], &sel, Q->param.i[0] == 1);
+    Q->G = Stream2Group(is, sel, GCONV_SINGLE_GRAPH).G;
+    hm_i_close(is);
+    free_intsel(sel);
     if (!Q->customDirected) {
       Q->directed = !Q->G->sym;
     }
@@ -27,7 +29,11 @@ int load(query * Q)
 
 int group_load(query * Q)
 {
-  graph_group GG = Stream2Group(Q->param.is, Q->param.sel, 0).GG;
+  intsel_t * sel = NULL;
+  HM_IStream * is = OpenIFile(Q->param.s[0], &sel, Q->param.i[0] == 1);
+  graph_group GG = Stream2Group(is, sel, 0).GG;
+  hm_i_close(is);
+  free_intsel(sel);
   Q->param.QLen = GG.n;
   ALLOC(Q->param.Q, GG.n);
   for (int i = 0; i < GG.n; ++i) {

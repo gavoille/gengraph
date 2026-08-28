@@ -58,7 +58,7 @@ command_config const XY_CONFS[] = {
   XY_CONFIG(
     ("load"),
     XY_LOAD,
-    CP_STRINGS({ "fichier", "/dev/null" }),
+    CP_FILE_STREAM("fichier", "15\n0 0\n0 1\n0 2\n0 3\n0 4\n1 0\n1 1\n1 2\n1 3\n1 4\n2 0\n2 1\n2 2\n2 3\n2 4\n"),
   ),
   XY_CONFIG(
     ("seed"),

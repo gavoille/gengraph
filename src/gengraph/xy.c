@@ -119,26 +119,27 @@ static void XY_Unif(query * Q, query_xy_command * xyCmd)
 static void XY_Load(query * Q, query_xy_command * xyCmd)
 /* Disposition selon des coordonnées écrites dans un fichier. */
 {
-  FILE * f = stdin;
-  char const * filename = xyCmd->param.s[0];
-  if (strcmp(filename, "-") != 0) {
-    f = fopen(filename, "rb"); // ouvre en lecture
-    if (f == NULL) FatalError(GGERR_CANNOT_ACCESS_FILE, filename);
-  }
+  HM_IStream * is = OpenIFile(xyCmd->param.s[0], NULL, xyCmd->param.i[0] == 1);
   char c;
-  while (fscanf(f, " //%*[^\n]%c", &c) > 0); // saute les commentaires
+  while (hm_scanf(is, " //%*[^\n]%c", &c) > 0); // saute les commentaires
   int n, i;
-  i = fscanf(f, "%d", &n);
-  if (i <= 0 || n < 0) n = 0;
-  if (n > Q->n) n = Q->n;
-  for (i = 0; i < n && !feof(f); ++i) {
-    while (fscanf(f, " //%*[^\n]%c", &c) > 0);
-    if (fscanf(f, "%lf %lf", &Q->xy->pos[i].x, &Q->xy->pos[i].y) < 2) break;
+  i = hm_scanf(is, "%d", &n);
+  if (i <= 0 || n < 0) {
+    n = 0;
+  }
+  if (n > Q->n) {
+    n = Q->n;
+  }
+  for (i = 0; i < n && !hm_eof(is); ++i) {
+    while (hm_scanf(is, " //%*[^\n]%c", &c) > 0);
+    if (hm_scanf(is, "%lf %lf", &Q->xy->pos[i].x, &Q->xy->pos[i].y) < 2) {
+      break;
+    }
   }
   for (; i < Q->n; ++i) {
     Q->xy->pos[i] = (point){ -1., -1. };
   }
-  if (f != stdin) fclose(f);
+  hm_i_close(is);
 }
 
 
