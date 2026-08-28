@@ -990,7 +990,8 @@ HISTORIQUE
          Options :
          - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
            choice``]], [[``-op unique-xy``]].
-         - Nouvel algorithme : [[``-check lexbfs``]].
+         - Nouvel algorithme : [[``-check lexbfs``]], [[``-test
+           chordal``]].
          - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
            point.
 

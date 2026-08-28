@@ -59,10 +59,14 @@ enum {
   TCONF_TREE,
   TCONF_CYCLE,
   TCONF_BIPARTITE,
+  TCONF_CONNECTED,
+  TCONF_BICONNECTED,
+  TCONF_CHORDAL,
   TCONF_PS1,
   TCONF_PS1b,
   TCONF_PS1c,
   TCONF_PS1x,
+  TCONF_TW2,
 };
 
 command_config const TESTS[] = {
@@ -173,6 +177,14 @@ command_config const TESTS[] = {
     CP_PROP("gcolor"),
     CP_CONST_INTSEL("<3"),
   ),
+  [TCONF_CONNECTED] = TEST_CONFIG(
+    ("connected"),
+    qtest_prop,
+    CP_PROP("cc"),
+    CP_CONST_INTSEL("1"),
+  ),
+  [TCONF_BICONNECTED] = TEST_CONFIG(("biconnected"), qtest_biconnected),
+  [TCONF_CHORDAL] = TEST_CONFIG(("chordal"), qtest_chordal),
   [TCONF_PS1] = TEST_CONFIG(
     ("ps1"),
     qtest_ps1,
@@ -198,6 +210,7 @@ command_config const TESTS[] = {
       { "v_%d", CC_INT_BOUNDS(0, 1, 0, 1) },
     ),
   ),
+  [TCONF_TW2] = TEST_CONFIG(("tw2"), qtest_tw2),
 };
 
 size_t const NB_TESTS = array_len(TESTS);

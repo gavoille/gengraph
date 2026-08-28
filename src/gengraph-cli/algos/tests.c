@@ -166,6 +166,17 @@ bool qtest_biconnected(query * Q, qtest_t * test)
 }
 
 
+bool qtest_chordal(query * Q, qtest_t * test)
+{
+  (void)test;
+  MakeQueryStored(Q);
+  int * order = LexBFS(Q->G);
+  bool elimination = IsReversedEliminationOrder(Q->G, order);
+  free(order);
+  return elimination;
+}
+
+
 bool qtest_ps1(query * Q, qtest_t * test)
 {
   MakeQueryStored(Q);

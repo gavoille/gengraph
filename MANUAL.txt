@@ -2582,6 +2582,11 @@ OPTIONS
             possède pas de sommet d'articulation et a plus de 2 sommets.
             Les cliques de taille k+1 sont k-connexes.
 
+....     ``-test chordal .``
+
+            Si le graphe est chordal (on dit aussi triangulé). Cela est
+            déterminé par un parcours en largeur lexicographique.
+
 ....     ``-test ps1 .``
 ....     ``-test ps1b .``
 ....     ``-test ps1c .``
