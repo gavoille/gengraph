@@ -31,7 +31,7 @@ struct vsize_deg_info GetInfoForDegVSize(int n, int *d)
 }
 
 
-static bool PrintGraphNameAux(HM_OutputStream * stream, query * Q, int code, bool seed)
+static bool PrintGraphNameAux(HM_OStream * stream, query * Q, int code, bool seed)
 /*
   Fonction récursive auxiliaire de la fonction PrintGraphName()
   ci-dessous.
@@ -72,7 +72,7 @@ static bool PrintGraphNameAux(HM_OutputStream * stream, query * Q, int code, boo
   return !Q->inheritedSeed || hasChild;
 }
 
-void PrintGraphName(HM_OutputStream * stream, query * Q, bool seed)
+void PrintGraphName(HM_OStream * stream, query * Q, bool seed)
 /*
   Affiche récursivement les noms de Q et de ses sous-requêtes, en
   affichant les graines si seed est vrai. Les sous-requêtes dont les
@@ -95,7 +95,7 @@ cstring CurDateTimeStr(void)
 }
 
 
-void Header(HM_OutputStream * stream, query * Q, cstring prefix, int d[Q->n])
+void Header(HM_OStream * stream, query * Q, cstring prefix, int d[Q->n])
 /*
   Affiche un préambule pour la requête Q dans le fichier file, si le
   booléen FORMAT.header est à vrai. Chaque ligne est commencée par

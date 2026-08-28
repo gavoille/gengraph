@@ -48,7 +48,7 @@ typedef struct {
   int width;   // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne
   int vSize;   // code pour la taille des sommets (actuellement, soit 0 soit 1) : -vsize
   uint64_t mainSeed; // graine principale (-main-seed) à afficher dans l'en-tête
-  void (* printCmd)(HM_OutputStream * stream); // fonction pour écrire la commande d'invocation du programme
+  void (* printCmd)(HM_OStream * stream); // fonction pour écrire la commande d'invocation du programme
 } format_settings;
 
 extern format_settings FORMAT;
@@ -86,9 +86,9 @@ enum {
 };
 
 
-void PrintGraphName(HM_OutputStream * stream, query * Q, bool seed);
+void PrintGraphName(HM_OStream * stream, query * Q, bool seed);
 char const * CurDateTimeStr(void);
-void Header(HM_OutputStream * stream, query * Q, char const * prefix, int d[Q->n]);
+void Header(HM_OStream * stream, query * Q, char const * prefix, int d[Q->n]);
 
 void Output(char const * filename, query * Q, bool freeQ);
 void OutputGroup(char const * filename, query_group_t QG, bool freeQ);

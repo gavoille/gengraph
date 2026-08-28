@@ -4,7 +4,7 @@
 #include <gengraph/algos/algos.h>
 
 
-static void PrintGmlEscapedStr(HM_OutputStream * stream, char const * str)
+static void PrintGmlEscapedStr(HM_OStream * stream, char const * str)
 {
   for (char const * c = str; *c != '\0'; ++c) {
     if (*c == '&') {
@@ -18,7 +18,7 @@ static void PrintGmlEscapedStr(HM_OutputStream * stream, char const * str)
 }
 
 
-void OutGmlInit(HM_OutputStream * stream, query * Q, int d[Q->n])
+void OutGmlInit(HM_OStream * stream, query * Q, int d[Q->n])
 /* Début de la sortie du format GML. */
 {
   if (FORMAT.header) {
@@ -71,6 +71,6 @@ void OutGmlInit(HM_OutputStream * stream, query * Q, int d[Q->n])
 }
 
 
-void OutGmlEnd(HM_OutputStream * stream, query * Q, int d[Q->n])
+void OutGmlEnd(HM_OStream * stream, query * Q, int d[Q->n])
 /* Fin de la sortie du format GML. */
 { (void)d; hm_printf(stream, "]\n"); }

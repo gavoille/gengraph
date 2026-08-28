@@ -40,6 +40,7 @@ struct command_data {
     char * * s; size_t sLen;
     query * * Q; size_t QLen;
     intsel_t * sel;
+    HM_IStream * is;
 
     // tests uniquement
     qprop_t const * prop;
@@ -63,6 +64,7 @@ typedef struct {
 } cc_float_bounds_data;
 
 
+// Vérificateurs, générateurs et générateurs de noms
 bool IntBoundsChecker(int * val, void * data, cc_info ccInfo);
 int IntBoundsGenerator(void * data, cc_info ccInfo);
 bool IntBounds2Checker(int * val, void * data, cc_info ccInfo);
@@ -171,6 +173,8 @@ typedef enum {
   CPARAM_QUERIES,
   CPARAM_QUERY_GROUP,
   CPARAM_QUERY_ID,
+  CPARAM_FILE_STREAM,
+  CPARAM_STRING_STREAM,
   CPARAM_VARIANT,
   CPARAM_RELINT_VARIANT,
   CPARAM_PROP,
@@ -274,6 +278,12 @@ struct command_param {
     struct {
       int nbQueries, nbMinQueries;
     };
+
+    // CP_FILE_STREAM
+    struct {
+      char const * name, * genValue, * selGenValue;
+      bool withSel;
+    } stream;
 
     // CP_VARIANT, CP_MANDATORY_VARIANT, CP_MANDATORY_VARIANT_HELP
     struct {
@@ -458,6 +468,16 @@ struct command_param {
 
 // L'identifiant de la requête au sommet de la pile, en désallouant cette requête
 #define CP_QUERY_ID(...) { CPARAM_QUERY_ID, .intVal = { __VA_ARGS__ } }
+
+// Un fichier obtenu à partir d'un chemin
+#define CP_FILE_STREAM(name_, genValue_) { CPARAM_FILE_STREAM, .stream = { .name = name_, .genValue = genValue_ } }
+
+// Un fichier avec un sélecteur (après un deux-points, par exemple G.gg:0,2-5)
+#define CP_FILE_STREAM_WITH_SEL(name_, genValue_, selGenValue_) \
+  { CPARAM_FILE_STREAM, .stream = { .name = name_, .genValue = genValue_, .selGenValue = selGenValue_, .withSel = true } }
+
+// Une chaîne de caractères ouverte en flux (pour être lue comme un fichier)
+#define CP_STRING_STREAM(name_, genValue_) { CPARAM_STRING_STREAM, .stream = { .name = name_, .genValue = genValue_ } }
 
 // Un nom de variante facultatif, dont l'indice sera stocké parmi les entiers
 #define CP_VARIANT(...) \

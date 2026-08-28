@@ -426,60 +426,60 @@ typedef uint_fast8_t bits_t;
 
 /*--- File interface ---*/
 
-typedef struct HM_InputStreamInterface {
+typedef struct HM_IStreamInterface {
    void (* close)(void * stream);
    int (* vscanf)(void * stream, char const * format, va_list va);
    size_t (* read)(void * stream, void * buf, size_t size);
    long (* tell)(void * stream);
    bool (* seek)(void * stream, long offset, int whence);
    bool (* eof)(void * stream);
-} HM_InputStreamInterface;
+} HM_IStreamInterface;
 
-typedef struct HM_InputStream {
-   HM_InputStreamInterface * interface;
+typedef struct HM_IStream {
+   HM_IStreamInterface * interface;
    void * stream;
    int scanf_len;
-} HM_InputStream;
+} HM_IStream;
 
-CFUNC HM_InputStream * hm_open_i_string(char const * data, bool copy);
-CFUNC HM_InputStream * hm_open_i_file(char const * path, bool text_mode);
-CFUNC HM_InputStream * hm_use_i_file(FILE * file);
-CFUNC void hm_i_close(HM_InputStream * is);
-CFUNC FILE * hm_get_i_file(HM_InputStream * is);
-CFUNC int hm_scanf_(HM_InputStream * is, char const * format, ...);
+CFUNC HM_IStream * hm_open_i_string(char const * data, bool copy);
+CFUNC HM_IStream * hm_open_i_file(char const * path, bool text_mode);
+CFUNC HM_IStream * hm_use_i_file(FILE * file);
+CFUNC void hm_i_close(HM_IStream * is);
+CFUNC FILE * hm_get_i_file(HM_IStream * is);
+CFUNC int hm_scanf_(HM_IStream * is, char const * format, ...);
 #define hm_scanf(is, format, ...) hm_scanf_(is, format "%n", ## __VA_ARGS__, &is->scanf_len)
-CFUNC size_t hm_read(HM_InputStream * is, void * buf, size_t size);
-CFUNC long hm_i_tell(HM_InputStream * is);
-CFUNC bool hm_i_seek(HM_InputStream * is, long offset, int whence);
-CFUNC bool hm_eof(HM_InputStream * is);
+CFUNC size_t hm_read(HM_IStream * is, void * buf, size_t size);
+CFUNC long hm_i_tell(HM_IStream * is);
+CFUNC bool hm_i_seek(HM_IStream * is, long offset, int whence);
+CFUNC bool hm_eof(HM_IStream * is);
 
 
-typedef struct HM_OutputStreamInterface {
+typedef struct HM_OStreamInterface {
    void (* close)(void * stream);
    int (* vprintf)(void * stream, char const * format, va_list va);
    size_t (* write)(void * stream, void const * data, size_t size);
    long (* tell)(void * stream);
    bool (* seek)(void * stream, long offset, int whence);
    bool (* flush)(void * stream);
-} HM_OutputStreamInterface;
+} HM_OStreamInterface;
 
-typedef struct HM_OutputStream {
-   HM_OutputStreamInterface * interface;
+typedef struct HM_OStream {
+   HM_OStreamInterface * interface;
    void * stream;
-} HM_OutputStream;
+} HM_OStream;
 
-CFUNC HM_OutputStream * hm_open_o_string(void);
-CFUNC HM_OutputStream * hm_open_o_file(char const * path, bool text_mode, bool append);
-CFUNC HM_OutputStream * hm_use_o_file(FILE * file);
-CFUNC void hm_o_close(HM_OutputStream * os);
-CFUNC char * hm_get_o_string(HM_OutputStream * os);
-CFUNC FILE * hm_get_o_file(HM_OutputStream * os);
-CFUNC int hm_printf(HM_OutputStream * os, char const * format, ...);
-CFUNC int hm_vprintf(HM_OutputStream * os, char const * format, va_list va);
-CFUNC size_t hm_write(HM_OutputStream * os, void const * data, size_t size);
-CFUNC long hm_o_tell(HM_OutputStream * os);
-CFUNC bool hm_o_seek(HM_OutputStream * os, long offset, int whence);
-CFUNC bool hm_flush(HM_OutputStream * os);
+CFUNC HM_OStream * hm_open_o_string(void);
+CFUNC HM_OStream * hm_open_o_file(char const * path, bool text_mode, bool append);
+CFUNC HM_OStream * hm_use_o_file(FILE * file);
+CFUNC void hm_o_close(HM_OStream * os);
+CFUNC char * hm_get_o_string(HM_OStream * os);
+CFUNC FILE * hm_get_o_file(HM_OStream * os);
+CFUNC int hm_printf(HM_OStream * os, char const * format, ...);
+CFUNC int hm_vprintf(HM_OStream * os, char const * format, va_list va);
+CFUNC size_t hm_write(HM_OStream * os, void const * data, size_t size);
+CFUNC long hm_o_tell(HM_OStream * os);
+CFUNC bool hm_o_seek(HM_OStream * os, long offset, int whence);
+CFUNC bool hm_flush(HM_OStream * os);
 
 
 /*--- Containers ---*/

@@ -12,9 +12,12 @@ int load(query * Q)
 */
 {
   if (Q->code == QUERY_INIT) {
-    Q->G = ((Q->param.i[0] & 1) == 1 ? String2Group : Path2Group)(Q->param.s[0], GCONV_SINGLE_GRAPH).G;
-    if (!Q->G->sym && (Q->param.i[0] & 2) != 2) {
-      Q->directed = true;
+    Q->G = Stream2Group(Q->param.is, Q->param.sel, GCONV_SINGLE_GRAPH).G;
+    if (Q->refs <= 1) {
+      hm_i_close(Q->param.is);
+    }
+    if (!Q->customDirected) {
+      Q->directed = !Q->G->sym;
     }
   }
 
@@ -24,7 +27,7 @@ int load(query * Q)
 
 int group_load(query * Q)
 {
-  graph_group GG = (Q->param.i[0] == 1 ? String2Group : Path2Group)(Q->param.s[0], 0).GG;
+  graph_group GG = Stream2Group(Q->param.is, Q->param.sel, 0).GG;
   Q->param.QLen = GG.n;
   ALLOC(Q->param.Q, GG.n);
   for (int i = 0; i < GG.n; ++i) {

@@ -33,6 +33,7 @@ query * CommandData2Query(command_data * C)
   Q->param.Q = C->param.Q;
   Q->param.QLen = C->param.QLen;
   Q->param.sel = C->param.sel;
+  Q->param.is = C->param.is;
 
   InitQuerySeeds(Q);
 

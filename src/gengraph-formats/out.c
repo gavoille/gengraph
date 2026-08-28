@@ -59,7 +59,7 @@ static void GuessFormat(char const * filename)
 }
 
 
-static void OutputWrapper(char const * filename, void (* outFunc)(HM_OutputStream * stream, void * arg, bool freeQ), void * arg,
+static void OutputWrapper(char const * filename, void (* outFunc)(HM_OStream * stream, void * arg, bool freeQ), void * arg,
   bool freeQ)
 /*
   Lance la fonction outFunc() (en paramètre) en ouvrant le fichier de
@@ -68,7 +68,7 @@ static void OutputWrapper(char const * filename, void (* outFunc)(HM_OutputStrea
 {
   int prevFormat = FORMAT.format;
   GuessFormat(filename);
-  HM_OutputStream * stream = strcmp(filename, "-") == 0 ? hm_use_o_file(stdout) : hm_open_o_file(filename, false, false);
+  HM_OStream * stream = strcmp(filename, "-") == 0 ? hm_use_o_file(stdout) : hm_open_o_file(filename, false, false);
   if (stream == NULL) {
     FatalError(GGERR_CANNOT_WRITE_TO_FILE, filename);
   } else if (hm_get_o_file(stream) == stdout && FORMAT.format == GG_F_DOT && VIEW.dot.format != NULL) {
@@ -101,7 +101,7 @@ static void InitQueryLabeling(query * Q, int level)
 }
 
 
-static void Output_Callback(HM_OutputStream * stream, void * Qptr, bool freeQ)
+static void Output_Callback(HM_OStream * stream, void * Qptr, bool freeQ)
 /*
   Effectue l'écriture du graphe de Q dans le fichier file, en appelant
   les bonnes fonctions, avec les bons arguments.
@@ -117,7 +117,7 @@ static void Output_Callback(HM_OutputStream * stream, void * Qptr, bool freeQ)
   QueryInit(Q);
   InitQueryLabeling(Q, 1);
 
-  void (* edgesFct)(HM_OutputStream * stream, query * Q) = // fonction pour écrire des arêtes
+  void (* edgesFct)(HM_OStream * stream, query * Q) = // fonction pour écrire des arêtes
     Q->fast ? OutEdgesFast : OutEdges;
   int * d = // degrés des sommets
     Q->methods == stored ? Q->G->d :
@@ -216,7 +216,7 @@ static void Output_Callback(HM_OutputStream * stream, void * Qptr, bool freeQ)
 }
 
 
-static void OutputGroup_Callback(HM_OutputStream * stream, void * QGptr, bool freeQ)
+static void OutputGroup_Callback(HM_OStream * stream, void * QGptr, bool freeQ)
 /*
   Affiche les graphes du groupe QG, avec leurs identifiants. Les
   identifiants non définis sont remplacés par le premier identifiant

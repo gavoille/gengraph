@@ -25,7 +25,7 @@ static char const * VertexName(query * Q, int i)
   return Q->name;
 }
 
-static void OutAdj(HM_OutputStream * stream, query * Q, int i, int j, int * cpt, int * lastV)
+static void OutAdj(HM_OStream * stream, query * Q, int i, int j, int * cpt, int * lastV)
 /*
   Écrit l'adjacence i-j ou i->j dans file, pour les formats d'arêtes.
   Pour *cpt et *lastV, voir leur déclaration dans OutEdges().
@@ -73,7 +73,7 @@ static void OutAdj(HM_OutputStream * stream, query * Q, int i, int j, int * cpt,
   }
 }
 
-static void OutIsol(HM_OutputStream * stream, query * Q, int i, int * cpt)
+static void OutIsol(HM_OStream * stream, query * Q, int i, int * cpt)
 /*
   Écrit un sommet isolé (i) dans file, pour les formats simple et dot.
   *cpt est le compteur qui implique un retour à la ligne lorsqu'il
@@ -89,7 +89,7 @@ static void OutIsol(HM_OutputStream * stream, query * Q, int i, int * cpt)
   }
 }
 
-static void OutEdgesEnd(HM_OutputStream * stream, query * Q, bits_t * found, int * cpt)
+static void OutEdgesEnd(HM_OStream * stream, query * Q, bits_t * found, int * cpt)
 /* Fin des fonctions OutEdges et OutEdgesFast. */
 {
   if (FORMAT.format == GG_F_STANDARD || (FORMAT.format == GG_F_DOT && !COLOR.list)) {
@@ -107,7 +107,7 @@ static void OutEdgesEnd(HM_OutputStream * stream, query * Q, bits_t * found, int
   free(found);
 }
 
-void OutEdgesFast(HM_OutputStream * stream, query * Q)
+void OutEdgesFast(HM_OStream * stream, query * Q)
 /*
   Écrit les arêtes du graphe de Q dans le fichier file, pour les formats
   textuels listant les arêtes uniformément. Mode -fast.
@@ -127,7 +127,7 @@ void OutEdgesFast(HM_OutputStream * stream, query * Q)
   OutEdgesEnd(stream, Q, found, &cpt);
 }
 
-void OutEdges(HM_OutputStream * stream, query * Q)
+void OutEdges(HM_OStream * stream, query * Q)
 /*
   Écrit les arêtes du graphe de Q dans le fichier file, pour les formats
   textuels listant les arêtes uniformément. Mode non -fast.
@@ -151,7 +151,7 @@ void OutEdges(HM_OutputStream * stream, query * Q)
 }
 
 
-void OutVertex(HM_OutputStream * stream, query * Q, int i)
+void OutVertex(HM_OStream * stream, query * Q, int i)
 /*
   Écrit dans le fichier file la liste des voisins du sommet i dans le
   graphe de la requête Q.
@@ -180,7 +180,7 @@ void OutVertex(HM_OutputStream * stream, query * Q, int i)
   hm_printf(stream, "\n");
 }
 
-void OutList(HM_OutputStream * stream, query * Q)
+void OutList(HM_OStream * stream, query * Q)
 /* Écrit dans le fichier file la liste d'adjacence de Q. */
 {
   for (int i = 0; i < Q->n; ++i) {
@@ -189,7 +189,7 @@ void OutList(HM_OutputStream * stream, query * Q)
 }
 
 
-void OutMatrix(HM_OutputStream * stream, query * Q, bool smatrix)
+void OutMatrix(HM_OStream * stream, query * Q, bool smatrix)
 /*
   Écrit dans le fichier file la matrice complète (ou triangulaire
   supérieure si smatrix=true) de Q.
@@ -209,7 +209,7 @@ void OutMatrix(HM_OutputStream * stream, query * Q, bool smatrix)
 }
 
 
-void OutXY(HM_OutputStream * stream, query * Q)
+void OutXY(HM_OStream * stream, query * Q)
 /* Écrit dans le fichier file les coordonnées des sommets, pour le format XY. */
 {
   if (Q->xy == NULL || Q->xy->pos == NULL) {
@@ -235,7 +235,7 @@ void OutXY(HM_OutputStream * stream, query * Q)
 }
 
 
-void OutTgfInit(HM_OutputStream * stream, query * Q)
+void OutTgfInit(HM_OStream * stream, query * Q)
 /* Début de la sortie du format TGF. */
 {
   for (int i = 0; i < Q->n; ++i) {

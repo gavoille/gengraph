@@ -7,8 +7,8 @@
 #include <wx/stream.h>
 
 
-HM_InputStream * cwxOpenInputWithHM(wxInputStream * input, bool toDelete = true);
-HM_OutputStream * cwxOpenOutputWithHM(wxOutputStream * output, bool toDelete = true, std::function<void()> closeFunc = {});
+HM_IStream * cwxOpenInputWithHM(wxInputStream * input, bool toDelete = true);
+HM_OStream * cwxOpenOutputWithHM(wxOutputStream * output, bool toDelete = true, std::function<void()> closeFunc = {});
 
 
 #endif

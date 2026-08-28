@@ -39,28 +39,28 @@ struct vsize_deg_info GetInfoForDegVSize(int n, int * d);
 fixed_str FormatCaption(query * Q, char const * caption);
 void ComputePixelsScales(query * Q, double * xScale, double * yScale);
 
-void OutEdgesFast(HM_OutputStream * stream, query * Q);
-void OutEdges(HM_OutputStream * stream, query * Q);
-void OutVertex(HM_OutputStream * stream, query * Q, int i);
-void OutList(HM_OutputStream * stream, query * Q);
-void OutMatrix(HM_OutputStream * stream, query * Q, bool smatrix);
-void OutXY(HM_OutputStream * stream, query * Q);
-void OutTgfInit(HM_OutputStream * stream, query * Q);
+void OutEdgesFast(HM_OStream * stream, query * Q);
+void OutEdges(HM_OStream * stream, query * Q);
+void OutVertex(HM_OStream * stream, query * Q, int i);
+void OutList(HM_OStream * stream, query * Q);
+void OutMatrix(HM_OStream * stream, query * Q, bool smatrix);
+void OutXY(HM_OStream * stream, query * Q);
+void OutTgfInit(HM_OStream * stream, query * Q);
 
-HM_OutputStream * OutDotInit(HM_OutputStream * stream, query * Q, int d[Q->n]);
-void OutDotEnd(HM_OutputStream * stream, query * Q, int d[Q->n]);
+HM_OStream * OutDotInit(HM_OStream * stream, query * Q, int d[Q->n]);
+void OutDotEnd(HM_OStream * stream, query * Q, int d[Q->n]);
 
-void OutHtmlInit(HM_OutputStream * stream, query * Q, int d[Q->n]);
-void OutHtmlEnd(HM_OutputStream * stream, query * Q, int d[Q->n]);
+void OutHtmlInit(HM_OStream * stream, query * Q, int d[Q->n]);
+void OutHtmlEnd(HM_OStream * stream, query * Q, int d[Q->n]);
 
-void OutTikzInit(HM_OutputStream * stream, query * Q, int d[Q->n]);
-void OutTikzEnd(HM_OutputStream * stream, query * Q, int d[Q->n]);
+void OutTikzInit(HM_OStream * stream, query * Q, int d[Q->n]);
+void OutTikzEnd(HM_OStream * stream, query * Q, int d[Q->n]);
 
-void OutGmlInit(HM_OutputStream * stream, query * Q, int d[Q->n]);
-void OutGmlEnd(HM_OutputStream * stream, query * Q, int d[Q->n]);
+void OutGmlInit(HM_OStream * stream, query * Q, int d[Q->n]);
+void OutGmlEnd(HM_OStream * stream, query * Q, int d[Q->n]);
 
-void OutGraphmlInit(HM_OutputStream * stream, query * Q, int d[Q->n]);
-void OutGraphmlEnd(HM_OutputStream * stream, query * Q, int d[Q->n]);
+void OutGraphmlInit(HM_OStream * stream, query * Q, int d[Q->n]);
+void OutGraphmlEnd(HM_OStream * stream, query * Q, int d[Q->n]);
 
 
 #endif

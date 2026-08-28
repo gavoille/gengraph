@@ -45,7 +45,7 @@ static void RS_Start(cstring name, cstring type, graph *G, query const *Q)
   Bar();
   printf("- name: %s\n",name);
   printf("- type: %s\n",type);
-  HM_OutputStream * stream = hm_use_o_file(stdout);
+  HM_OStream * stream = hm_use_o_file(stdout);
   printf("- command: "); PrintInvocationCmd(stream); printf("\n");
   hm_o_close(stream);
   printf("- date: %s\n",CurDateTimeStr());
@@ -89,7 +89,7 @@ void Check(void)
   }
 
   if (FORMAT.header) { // on affiche éventuellement un préambule
-    HM_OutputStream * stream = hm_use_o_file(stdout);
+    HM_OStream * stream = hm_use_o_file(stdout);
     Header(stream, Q, "//", Q->G->d);
     hm_o_close(stream);
   }
@@ -464,7 +464,7 @@ void Check(void)
   } break;
 
   case CHECK_INFO:{
-    HM_OutputStream * stream = hm_use_o_file(stdout);
+    HM_OStream * stream = hm_use_o_file(stdout);
     printf("- command: "); PrintInvocationCmd(stream); printf("\n");
     printf("- main seed: %" PRIu64 "\n", FORMAT.mainSeed);
     printf("- query seeds: "); PrintGraphName(stream, Q, true); printf("\n");

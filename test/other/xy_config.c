@@ -2,7 +2,7 @@
 #include <gengraph-cli/command/configs.h>
 
 
-#define VERBOSE 1
+#define VERBOSE 0
 
 
 int main(void)
@@ -21,7 +21,7 @@ int main(void)
 
     Run("-dup");
     if (conf->params[0].mode == XY_TREE) {
-      Run("-dup");
+      Run("-dup", "-init");
     }
 
     command_data C = CommandParamsAutoGen(*conf);

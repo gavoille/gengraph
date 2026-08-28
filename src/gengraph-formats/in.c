@@ -1,5 +1,5 @@
 #include "in.h"
-#include <gengraph/selectors.h>
+#include "handymacros.h"
 
 
 static graph_group Graph2Group(graph * G)
@@ -160,7 +160,7 @@ static graph * List2Graph(gdesc_t * L, int flags)
   return G;
 }
 
-graph_or_group_t List2Group(gdesc_t * L, int flags)
+static graph_or_group_t List2Group(gdesc_t * L, int flags)
 /*
   Construit et renvoie le groupe de graphes GG décrit par L,
   ou bien seulement le premier graphe G décrit par L si flags
@@ -215,10 +215,12 @@ graph_or_group_t List2Group(gdesc_t * L, int flags)
 }
 
 
-gdesc_t * File2List(FILE * f, bool (* idFilter)(void * arg, int id), void * arg)
+static gdesc_t * File2List(HM_IStream * st, bool (* idFilter)(void * arg, int id), void * arg)
 /*
-  Lit le fichier "f" contenant un graphe ou un groupe de graphes
-  au format standard, et retourne le contenu dans une liste.
+  Lit le flux "st" contenant un graphe ou un groupe de graphes au format
+  standard, et retourne le contenu dans une liste. Si idFilter n'est pas
+  NULL, et qu'elle renvoie faux pour un identifiant, le graphe est
+  ignoré. "arg" est passée à idFilter.
 
   Exemple pour le fichier :
     [0] 0-1 2 1-2-3 5->4
@@ -243,57 +245,57 @@ gdesc_t * File2List(FILE * f, bool (* idFilter)(void * arg, int id), void * arg)
   bool skip = false; // on saute les graphes d'id pas dans idSel
 
   // même si fscanf() échoue, elle risque de faire avancer la lecture, donc on utilise fseek() constamment
-  #define fscanf_from(f, p, ...) (fseek(f, p, SEEK_SET), fscanf(f, __VA_ARGS__))
+  #define hm_scanf_from(st, p, ...) (hm_i_seek(st, p, SEEK_SET), hm_scanf(st, __VA_ARGS__))
   /*
     %u ne suffit malheureusement pas à empêcher les valeurs négatives ni « -0 ». On utilise cette macro
     pour scanner les entiers naturels de façon sure, en commençant par vérifier qu'il y a bien un chiffre.
     Remarque : devant %d, les espaces sont déjà sautées. On autorise les espaces partout.
   */
-  #define fscanf_natint(f, p, prefix, suffix, s, v) \
-    (fscanf_from(f, p, prefix " %1[0-9]", s) == 1 ? fscanf_from(f, p, prefix "%d " suffix, v) : 0)
-  fscanf(f, " ");
-  while (!feof(f)) {
-    long p = ftell(f);
+  #define hm_scanf_natint(st, p, prefix, suffix, s, v) \
+    (hm_scanf_from(st, p, prefix " %1[0-9]", s) == 1 ? hm_scanf_from(st, p, prefix "%d " suffix, v) : 0)
+  hm_scanf(st, " ");
+  while (!hm_eof(st)) {
+    long p = hm_i_tell(st);
     char s[2]; // sentinelle pour fscanf()
     int v; // valeur lue
     bool error = false;
 
-    if (fscanf(f, "//%*[^\n] "), ftell(f) >= p + 2) { // on a lu au moins 2 caractères -> commentaire
+    if (hm_scanf(st, "//%*[^\n] "), hm_i_tell(st) >= p + 2) { // on a lu au moins 2 caractères -> commentaire
 
-    } else if (fscanf_natint(f, p, "[", "]", s, &v) == 1) {
+    } else if (hm_scanf_natint(st, p, "[", "]", s, &v) == 1) {
       skip = idFilter != NULL && !idFilter(arg, v);
       if (!skip) { GL_next = GDesc_Insert(GL_next, v, T_ID); ++n; }
     } else if (skip) {
-      fscanf_from(f, p, " %*c"); // saute au moins un caractère
+      hm_scanf_from(st, p, " %*c"); // saute au moins un caractère
 
-    } else if (fscanf_natint(f, p, , , s, &v) == 1) {
-      if (t >= 0 && fscanf(f, " %1[)]", s) == 1) {
+    } else if (hm_scanf_natint(st, p, , , s, &v) == 1) {
+      if (t >= 0 && hm_scanf(st, " %1[)]", s) == 1) {
         GL_next = GDesc_Insert(GL_next, v, t); t = -2;
       } else {
         GL_next = GDesc_Insert(GL_next, v, t < 0 ? T_NODE : t);
         if (t < -1) t = -1;
       }
-    } else if (t < 0 && fscanf_natint(f, p, "* -> ", , s, &v) == 1) {
+    } else if (t < 0 && hm_scanf_natint(st, p, "* -> ", , s, &v) == 1) {
       GL_next = GDesc_Insert(GL_next, v, T_UNIN); t = -1;
     } else if (t == -1) {
-      if (fscanf_natint(f, p, "- ", , s, &v) == 1) {
+      if (hm_scanf_natint(st, p, "- ", , s, &v) == 1) {
         GL_next = GDesc_Insert(GL_next, v, T_EDGE);
-      } else if (fscanf_natint(f, p, "-> ", , s, &v) == 1) {
+      } else if (hm_scanf_natint(st, p, "-> ", , s, &v) == 1) {
         GL_next = GDesc_Insert(GL_next, v, T_ARC);
-      } else if (fscanf_natint(f, p, "- ( ", , s, &v) == 1) {
+      } else if (hm_scanf_natint(st, p, "- ( ", , s, &v) == 1) {
         GL_next = GDesc_Insert(GL_next, v, T_OPENE);
-        p = ftell(f);
-        if (fscanf(f, " %1[)]", s) == 1) t = -2;
-        else { t = T_EDGE; fseek(f, p, SEEK_SET); }
-      } else if (fscanf_natint(f, p, "-> ( ", , s, &v) == 1) {
+        p = hm_i_tell(st);
+        if (hm_scanf(st, " %1[)]", s) == 1) t = -2;
+        else { t = T_EDGE; hm_i_seek(st, p, SEEK_SET); }
+      } else if (hm_scanf_natint(st, p, "-> ( ", , s, &v) == 1) {
         GL_next = GDesc_Insert(GL_next, v, T_OPENA);
-        p = ftell(f);
-        if (fscanf(f, " %1[)]", s) == 1) t = -2;
-        else { t = T_ARC; fseek(f, p, SEEK_SET); }
-      } else if (fscanf_from(f, p, "- %1[*]", s) == 1) {
+        p = hm_i_tell(st);
+        if (hm_scanf(st, " %1[)]", s) == 1) t = -2;
+        else { t = T_ARC; hm_i_seek(st, p, SEEK_SET); }
+      } else if (hm_scanf_from(st, p, "- %1[*]", s) == 1) {
         GL_next = GDesc_Insert(GL_next, -1, T_UNIV);
         t = -2;
-      } else if (fscanf_from(f, p, "-> %1[*]", s) == 1) {
+      } else if (hm_scanf_from(st, p, "-> %1[*]", s) == 1) {
         GL_next = GDesc_Insert(GL_next, -1, T_UNOUT);
         t = -2;
       } else {
@@ -306,12 +308,15 @@ gdesc_t * File2List(FILE * f, bool (* idFilter)(void * arg, int id), void * arg)
     if (error) {
       // rien d'adéquat
       char word[17] = "";
-      fscanf_from(f, p, "%16[!-~]", word); // ! à ~ : caractères 33 à 126, ASCII imprimables
-      if (word[0] == '\0') FatalError(GGERR_NON_ASCII_PRINTABLE_DATA, p, fgetc(f));
+      hm_scanf_from(st, p, "%16[!-~]", word); // ! à ~ : caractères 33 à 126, ASCII imprimables
+      if (word[0] == '\0') {
+        hm_read(st, word, sizeof(word[0]));
+        FatalError(GGERR_NON_ASCII_PRINTABLE_DATA, p, word[0]);
+      }
       else FatalError(GGERR_WRONG_INPUT_FORMAT_AT, p, word);
     }
 
-    fscanf(f, " ");
+    hm_scanf(st, " ");
   }
   #undef fscanf_from
   #undef next_is_figure
@@ -327,53 +332,30 @@ gdesc_t * File2List(FILE * f, bool (* idFilter)(void * arg, int id), void * arg)
 }
 
 
-graph_or_group_t Path2Group(cstring path, int flags)
+graph_or_group_t Stream2Group(HM_IStream * st, intsel_t * sel, int flags)
 /*
   Renvoie un graphe ou un groupe à partir d'un chemin :
   soit <fichier> soit <fichier>:<sélecteur>.
 */
 {
-  intsel_t * idSel = NULL;
-
-  FILE * f = strcmp(path, "-") == 0 ? stdin : fopen(path, "rb");
-  if (f == NULL) {
-    cstring r = strrchr(path, ':'); // est-ce <fichier>:<sélecteur> ?
-    if (r == NULL) FatalError(GGERR_CANNOT_ACCESS_FILE, path);
-    char path2[r - path + 1];
-    sprintf(path2, "%.*s", (int)(r - path), path);
-    f = strcmp(path2, "-") == 0 ? stdin : fopen(path2, "rb");
-    if (f == NULL) FatalError(GGERR_CANNOT_ACCESS_FILE, path2);
-    idSel = new_intsel(r + 1);
+  HM_IStream * usedSt = st;
+  if (!hm_i_seek(usedSt, 0, SEEK_SET)) {
+    // hm_seek() ne fonctionne pas (cas des tubes, notamment l'entrée des terminaux), on utilise un fichier temporaire
+    FILE * file = tmpfile();
+    char buf[512];
+    size_t nbRead = hm_read(usedSt, buf, sizeof(buf));
+    while (nbRead > 0) {
+      fwrite(buf, 1, nbRead, file);
+      nbRead = hm_read(usedSt, buf, sizeof(buf));
+    }
+    rewind(file);
+    usedSt = hm_use_i_file(file);
   }
 
-  if (fseek(f, 0, SEEK_CUR) != 0) {
-    // fseek() ne fonctionne pas (cas des tubes, notamment l'entrée des terminaux), on utilise un fichier temporaire
-    FILE * f2 = tmpfile();
-    int c;
-    while ((c = fgetc(f)) != EOF) fputc(c, f2);
-    rewind(f2);
-    if (f != stdin) fclose(f);
-    f = f2;
+  void const * idFilter = sel == NULL ? NULL : IntSelMatch;
+  graph_or_group_t GG = List2Group(File2List(usedSt, idFilter, sel), flags);
+  if (usedSt != st) {
+    hm_i_close(usedSt);
   }
-
-  void const * idFilter = idSel == NULL ? NULL : IntSelMatch;
-  graph_or_group_t GG = List2Group(File2List(f, idFilter, idSel), flags);
-  fclose(f);
-  free_intsel(idSel);
-  return GG;
-}
-
-graph_or_group_t String2Group(cstring str, int flags)
-/*
-  Renvoie un graphe ou un groupe à partir d'une description au format standard
-  donnée directement en paramètre.
-*/
-{
-  FILE *f = tmpfile();
-  fputs(str, f);
-  rewind(f);
-
-  graph_or_group_t GG = List2Group(File2List(f, NULL, NULL), flags);
-  fclose(f);
   return GG;
 }

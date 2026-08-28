@@ -53,7 +53,7 @@ static void PrintStack(bool tree)
   séparateurs de groupes.
 */
 {
-  HM_OutputStream * stream = hm_use_o_file(stdout);
+  HM_OStream * stream = hm_use_o_file(stdout);
   if (QSTACK.cur < 0 && QSTACK.grpCur < 0) {
     hm_printf(stream, "The stack is empty.\n");
   } else if (!tree) {
@@ -189,7 +189,7 @@ bool ParseMiscOptions(void)
   } else if (ARG_EQ("-print-seeds")) {
     printf("Main seed: %" PRIu64 "\n", FORMAT.mainSeed);
     if (QSTACK.cur >= 0) {
-      HM_OutputStream * stream = hm_use_o_file(stdout);
+      HM_OStream * stream = hm_use_o_file(stdout);
       printf("Query seeds: ");
       PrintGraphName(stream, QSTACK.stack[QSTACK.cur], true);
       printf("\n");
@@ -292,12 +292,11 @@ bool ParseQueryOptions(void)
   } else if (ARG_EQ("-directed")) {
     query * Q = GetLastQNonInit(false);
     Q->directed = Q->loop = true;
+    Q->customDirected = true;
   } else if (ARG_EQ("-undirected")) {
     query * Q = GetLastQNonInit(false);
     Q->directed = Q->loop = false;
-    if (Q->methods == &load) {
-      Q->param.i[0] |= 2;
-    }
+    Q->customDirected = true;
   } else if (ARG_EQ("-loop")) {
     query * Q = GetLastQNonInit(false);
     Q->loop = true;

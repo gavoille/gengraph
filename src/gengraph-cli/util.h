@@ -5,7 +5,7 @@
 #include "common.h"
 
 
-void PrintInvocationCmd(HM_OutputStream * stream);
+void PrintInvocationCmd(HM_OStream * stream);
 
 int OpenPathWithSystem(char const * dflEnvName, char const * path);
 

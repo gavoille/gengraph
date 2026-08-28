@@ -4,7 +4,9 @@
 // Fichier à ne pas inclure depuis l'extérieur de GenGraph Formats
 
 
+#include "handymacros.h"
 #include <gengraph/graph.h>
+#include <gengraph/selectors.h>
 
 
 // Groupe de graphes avec identifiant (pour -test et load+)
@@ -30,8 +32,7 @@ enum {
 };
 
 
-graph_or_group_t Path2Group(cstring path, int flags);
-graph_or_group_t String2Group(cstring str, int flags);
+graph_or_group_t Stream2Group(HM_IStream * stream, intsel_t * sel, int flags);
 
 
 #endif

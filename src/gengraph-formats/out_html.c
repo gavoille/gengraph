@@ -7,7 +7,7 @@
 #include <ctype.h>
 
 
-void OutHtmlInit(HM_OutputStream * stream, query * Q, int d[Q->n])
+void OutHtmlInit(HM_OStream * stream, query * Q, int d[Q->n])
 /* Début de la sortie du format HTML. */
 {
   OUT.vSize = 11. * VIEW.vSize;
@@ -49,7 +49,7 @@ void OutHtmlInit(HM_OutputStream * stream, query * Q, int d[Q->n])
 }
 
 
-void OutHtmlEnd(HM_OutputStream * stream, query * Q, int d[Q->n])
+void OutHtmlEnd(HM_OStream * stream, query * Q, int d[Q->n])
 /* Fin de la sortie du format HTML. */
 {
   hm_printf(stream, "]);\n\n"); // fin de E = [...]

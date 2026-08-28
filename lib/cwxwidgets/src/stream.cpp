@@ -41,7 +41,7 @@ static bool cwxInputEof(void * stream)
    return in->stream->Eof();
 }
 
-static HM_InputStreamInterface cwxInputInterface = {
+static HM_IStreamInterface cwxInputInterface = {
    cwxInputClose,
    nullptr,
    cwxInputRead,
@@ -50,9 +50,9 @@ static HM_InputStreamInterface cwxInputInterface = {
    cwxInputEof,
 };
 
-HM_InputStream * cwxOpenInputWithHM(wxInputStream * input, bool toDelete)
+HM_IStream * cwxOpenInputWithHM(wxInputStream * input, bool toDelete)
 {
-   return alloc((HM_InputStream){ &cwxInputInterface, alloc((cwxInputStream){ input, toDelete }) });
+   return alloc((HM_IStream){ &cwxInputInterface, alloc((cwxInputStream){ input, toDelete }) });
 }
 
 
@@ -109,7 +109,7 @@ static bool cwxOutputFlush(void * stream)
    return true;
 }
 
-static HM_OutputStreamInterface cwxOutputInterface = {
+static HM_OStreamInterface cwxOutputInterface = {
    cwxOutputClose,
    cwxOutputPrintf,
    cwxOutputWrite,
@@ -118,7 +118,7 @@ static HM_OutputStreamInterface cwxOutputInterface = {
    cwxOutputFlush,
 };
 
-HM_OutputStream * cwxOpenOutputWithHM(wxOutputStream * output, bool toDelete, std::function<void()> closeFunc)
+HM_OStream * cwxOpenOutputWithHM(wxOutputStream * output, bool toDelete, std::function<void()> closeFunc)
 {
-   return alloc((HM_OutputStream){ &cwxOutputInterface, alloc((cwxOutputStream){ output, toDelete, closeFunc }) });
+   return alloc((HM_OStream){ &cwxOutputInterface, alloc((cwxOutputStream){ output, toDelete, closeFunc }) });
 }

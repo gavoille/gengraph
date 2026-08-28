@@ -26,7 +26,7 @@ query * clone_query(query * Q)
     return NULL;
   }
 
-  if (Q->initialized) {
+  if (Q->initialized || Q->param.is != NULL) {
     ++Q->refs;
     return Q;
   }

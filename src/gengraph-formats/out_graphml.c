@@ -3,7 +3,7 @@
 #include <gengraph/xy.h>
 
 
-void OutGraphmlInit(HM_OutputStream * stream, query * Q, int d[Q->n])
+void OutGraphmlInit(HM_OStream * stream, query * Q, int d[Q->n])
 /* Début de la sortie du format GraphML. */
 {
   hm_printf(stream, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
@@ -40,7 +40,7 @@ void OutGraphmlInit(HM_OutputStream * stream, query * Q, int d[Q->n])
 }
 
 
-void OutGraphmlEnd(HM_OutputStream * stream, query * Q, int d[Q->n])
+void OutGraphmlEnd(HM_OStream * stream, query * Q, int d[Q->n])
 /* Fin de la sortie du format GraphML. */
 {
   (void)d;

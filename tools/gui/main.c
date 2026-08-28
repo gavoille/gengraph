@@ -36,7 +36,7 @@ char * tmpSvgPath;
 void registerGraphClasses(size_t confsLen, command_config const confs[confsLen])
 {
   for (size_t confIndex = 0; confIndex < confsLen; ++confIndex) {
-    HM_OutputStream * graphClass = hm_open_o_string();
+    HM_OStream * graphClass = hm_open_o_string();
     hm_printf(graphClass, "%s", confs[confIndex].names[0]);
     for (int nameIndex = 1; nameIndex < confs[confIndex].nbNames; ++nameIndex) {
       hm_printf(graphClass, ", %s", confs[confIndex].names[nameIndex]);

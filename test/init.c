@@ -100,6 +100,9 @@ void PrintQueryParam(query * Q, int indent)
   if (Q->param.sel != NULL) {
     printf("%*sparam.sel: %s\n", indent, "", IntSelDesc(Q->param.sel).s);
   }
+  if (Q->param.is != NULL) {
+    printf("%*sparam.is\n", indent, "");
+  }
 }
 
 void PrintCommandData(command_data * C, int indent)
@@ -135,5 +138,8 @@ void PrintCommandData(command_data * C, int indent)
   }
   if (C->param.sel != NULL) {
     printf("%*sparam.sel: %s\n", indent, "", IntSelDesc(C->param.sel).s);
+  }
+  if (C->param.is != NULL) {
+    printf("%*sparam.is\n", indent, "");
   }
 }

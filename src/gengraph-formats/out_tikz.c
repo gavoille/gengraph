@@ -49,7 +49,7 @@ static fixed_str TikzScale(query * Q)
 }
 
 
-void OutTikzInit(HM_OutputStream * stream, query * Q, int d[Q->n])
+void OutTikzInit(HM_OStream * stream, query * Q, int d[Q->n])
 /*
   Début de la sortie du format LaTeX utilisant TikZ : entête TeX et
   positions des sommets.
@@ -130,7 +130,7 @@ void OutTikzInit(HM_OutputStream * stream, query * Q, int d[Q->n])
 }
 
 
-void OutTikzEnd(HM_OutputStream * stream, query * Q, int d[Q->n])
+void OutTikzEnd(HM_OStream * stream, query * Q, int d[Q->n])
 /* Fin de la sortie du format LaTeX utilisant TikZ. */
 {
   (void)d;

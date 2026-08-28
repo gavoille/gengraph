@@ -10,7 +10,7 @@
 #include <unistd.h>
 
 
-void PrintInvocationCmd(HM_OutputStream * stream)
+void PrintInvocationCmd(HM_OStream * stream)
 /*
   Écrit dans file la commande qui a appelé le programme.
   Les paramètres contenant des espaces sont mis entre apostrophes.

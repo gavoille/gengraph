@@ -204,7 +204,7 @@ static bool hm_string_eof(void * stream)
    return str->reached_eof;
 }
 
-static HM_InputStreamInterface hm_i_string_interface = {
+static HM_IStreamInterface hm_i_string_interface = {
    hm_i_string_close,
    hm_string_vscanf,
    hm_string_read,
@@ -232,7 +232,7 @@ static bool hm_file_seek(void * stream, long offset, int whence)
 static bool hm_file_eof(void * stream)
 { return feof((FILE *)stream) != 0; } // Explicit conversion required for MSYS/Cygwin
 
-static HM_InputStreamInterface hm_i_file_interface = {
+static HM_IStreamInterface hm_i_file_interface = {
    hm_file_close,
    hm_file_vscanf,
    hm_file_read,
@@ -242,38 +242,38 @@ static HM_InputStreamInterface hm_i_file_interface = {
 };
 
 
-HM_InputStream * hm_open_i_string(char const * data, bool copy)
+HM_IStream * hm_open_i_string(char const * data, bool copy)
 {
    ISStringData * str;
    if (copy) {
-      size_t nb_elems = strlen(data) + 1;
-      char * freeable = hm_memdup(data, nb_elems);
+      size_t nb_elems = strlen(data);
+      char * freeable = hm_memdup(data, nb_elems + 1);
       str = allocT(ISStringData, (ISStringData){ freeable, freeable, nb_elems });
    } else {
-      str = allocT(ISStringData, (ISStringData){ data, nullptr, strlen(data) + 1 });
+      str = allocT(ISStringData, (ISStringData){ data, nullptr, strlen(data) });
    }
-   HM_InputStream * result = allocT(HM_InputStream, (HM_InputStream){ &hm_i_string_interface, str });
+   HM_IStream * result = allocT(HM_IStream, (HM_IStream){ &hm_i_string_interface, str });
    str->scanf_len = &result->scanf_len;
    return result;
 }
 
-HM_InputStream * hm_open_i_file(char const * path, bool text_mode)
+HM_IStream * hm_open_i_file(char const * path, bool text_mode)
 {
    FILE * file = fopen(path, text_mode ? "r" : "rb");
    if (file == nullptr) {
       return nullptr;
    }
-   HM_InputStream * result = allocT(HM_InputStream, (HM_InputStream){ &hm_i_file_interface, file });
+   HM_IStream * result = allocT(HM_IStream, (HM_IStream){ &hm_i_file_interface, file });
    return result;
 }
 
-HM_InputStream * hm_use_i_file(FILE * file)
+HM_IStream * hm_use_i_file(FILE * file)
 {
-   HM_InputStream * result = allocT(HM_InputStream, (HM_InputStream){ &hm_i_file_interface, file });
+   HM_IStream * result = allocT(HM_IStream, (HM_IStream){ &hm_i_file_interface, file });
    return result;
 }
 
-void hm_i_close(HM_InputStream * is)
+void hm_i_close(HM_IStream * is)
 {
    if (is->stream != stdin) {
       is->interface->close(is->stream);
@@ -281,10 +281,10 @@ void hm_i_close(HM_InputStream * is)
    free(is);
 }
 
-FILE * hm_get_i_file(HM_InputStream * is)
+FILE * hm_get_i_file(HM_IStream * is)
 { return is->interface == &hm_i_file_interface ? is->stream : NULL; }
 
-int hm_scanf_(HM_InputStream * is, char const * format, ...)
+int hm_scanf_(HM_IStream * is, char const * format, ...)
 {
    va_list va;
    va_start(va, format);
@@ -293,16 +293,16 @@ int hm_scanf_(HM_InputStream * is, char const * format, ...)
    return len;
 }
 
-size_t hm_read(HM_InputStream * is, void * buf, size_t size)
+size_t hm_read(HM_IStream * is, void * buf, size_t size)
 { return is->interface->read(is->stream, buf, size); }
 
-long hm_i_tell(HM_InputStream * is)
+long hm_i_tell(HM_IStream * is)
 { return is->interface->tell(is->stream); }
 
-bool hm_i_seek(HM_InputStream * is, long offset, int whence)
+bool hm_i_seek(HM_IStream * is, long offset, int whence)
 { return is->interface->seek(is->stream, offset, whence); }
 
-bool hm_eof(HM_InputStream * is)
+bool hm_eof(HM_IStream * is)
 { return is->interface->eof(is->stream); }
 
 
@@ -376,7 +376,7 @@ static bool hm_string_flush(void * stream)
    return true;
 }
 
-static HM_OutputStreamInterface hm_o_string_interface = {
+static HM_OStreamInterface hm_o_string_interface = {
    hm_o_string_close,
    hm_string_vprintf,
    hm_string_write,
@@ -395,7 +395,7 @@ static size_t hm_file_write(void * stream, void const * data, size_t size)
 static bool hm_file_flush(void * stream)
 { return fflush(stream) == 0; }
 
-static HM_OutputStreamInterface hm_o_file_interface = {
+static HM_OStreamInterface hm_o_file_interface = {
    hm_file_close,
    hm_file_vprintf,
    hm_file_write,
@@ -405,30 +405,30 @@ static HM_OutputStreamInterface hm_o_file_interface = {
 };
 
 
-HM_OutputStream * hm_open_o_string(void)
+HM_OStream * hm_open_o_string(void)
 {
    OSStringData * str = allocT(OSStringData, (OSStringData){ { 0 } });
-   HM_OutputStream * result = allocT(HM_OutputStream, (HM_OutputStream){ &hm_o_string_interface, str });
+   HM_OStream * result = allocT(HM_OStream, (HM_OStream){ &hm_o_string_interface, str });
    return result;
 }
 
-HM_OutputStream * hm_open_o_file(char const * path, bool text_mode, bool append)
+HM_OStream * hm_open_o_file(char const * path, bool text_mode, bool append)
 {
    FILE * file = fopen(path, append ? (text_mode ? "a" : "ab") : (text_mode ? "w" : "wb"));
    if (file == nullptr) {
       return nullptr;
    }
-   HM_OutputStream * result = allocT(HM_OutputStream, (HM_OutputStream){ &hm_o_file_interface, file });
+   HM_OStream * result = allocT(HM_OStream, (HM_OStream){ &hm_o_file_interface, file });
    return result;
 }
 
-HM_OutputStream * hm_use_o_file(FILE * file)
+HM_OStream * hm_use_o_file(FILE * file)
 {
-   HM_OutputStream * result = allocT(HM_OutputStream, (HM_OutputStream){ &hm_o_file_interface, file });
+   HM_OStream * result = allocT(HM_OStream, (HM_OStream){ &hm_o_file_interface, file });
    return result;
 }
 
-void hm_o_close(HM_OutputStream * os)
+void hm_o_close(HM_OStream * os)
 {
    if (os->stream != stdout && os->stream != stderr) {
       os->interface->close(os->stream);
@@ -436,16 +436,16 @@ void hm_o_close(HM_OutputStream * os)
    free(os);
 }
 
-char * hm_get_o_string(HM_OutputStream * os)
+char * hm_get_o_string(HM_OStream * os)
 {
    OSStringData * str = os->stream;
    return hm_memdup(str->data.data, str->data.len);
 }
 
-FILE * hm_get_o_file(HM_OutputStream * os)
+FILE * hm_get_o_file(HM_OStream * os)
 { return os->interface == &hm_o_file_interface ? os->stream : NULL; }
 
-int hm_printf(HM_OutputStream * os, char const * format, ...)
+int hm_printf(HM_OStream * os, char const * format, ...)
 {
    va_list va;
    va_start(va, format);
@@ -454,19 +454,19 @@ int hm_printf(HM_OutputStream * os, char const * format, ...)
    return len;
 }
 
-int hm_vprintf(HM_OutputStream * os, char const * format, va_list va)
+int hm_vprintf(HM_OStream * os, char const * format, va_list va)
 { return os->interface->vprintf(os->stream, format, va); }
 
-size_t hm_write(HM_OutputStream * os, void const * data, size_t size)
+size_t hm_write(HM_OStream * os, void const * data, size_t size)
 { return os->interface->write(os->stream, data, size); }
 
-long hm_o_tell(HM_OutputStream * os)
+long hm_o_tell(HM_OStream * os)
 { return os->interface->tell(os->stream); }
 
-bool hm_o_seek(HM_OutputStream * os, long offset, int whence)
+bool hm_o_seek(HM_OStream * os, long offset, int whence)
 { return os->interface->seek(os->stream, offset, whence); }
 
-bool hm_flush(HM_OutputStream * os)
+bool hm_flush(HM_OStream * os)
 { return os->interface->flush(os->stream); }
 
 

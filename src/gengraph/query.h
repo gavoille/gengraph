@@ -27,8 +27,8 @@ struct query {
   int label; // le mode d'étiquetage : 1=QUERY_NAME, 2=numéros, 3=positions
 
   // informations accessoires, pour l'interface
-  cstring gName; // nom du graphe donné sur la ligne de commande
-  cstring gType; // type du graphe : "" ou "-op " (à mettre en préfixe du nom)
+  char const * gName; // nom du graphe donné sur la ligne de commande
+  char const * gType; // type du graphe : "" ou "-op " (à mettre en préfixe du nom)
 
   // informations de gestion
   bool isGroup; // vrai si methods n'est pas une fonction de méthodes mais génère un groupe de graphes
@@ -45,12 +45,14 @@ struct query {
   bool inheritedSeed; // si la graine est héritée du parent (cas des graphes composés)
   pcg32_random_t rng; // générateur de nombres aléatoires, utilisé pour générer le graphe
   pcg32_random_t auxRng; // autre générateur, utilisé pour les graines héritées et -xy
+  bool customDirected; // si -[un]directed a été utilisé, interdisant au chargement de modifier l'orientation
   struct {
     int * i; size_t iLen; // paramètres entiers du graphe et leur nombre
     double * d; size_t dLen; // paramètres flottants du graphe et leur nombre
     char * * s;  size_t sLen; // paramètres chaînes de caractères
     query * * Q; size_t QLen; // paramètres requêtes et leur nombre
     intsel_t * sel; // paramètre sélecteur
+    HM_IStream * is; // paramètre fichier d'entrée
   } param; // paramètres fournis lors de la création de la requête
   int variant; // paramètre obtenu avec le mot clef variant
 

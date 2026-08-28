@@ -4,6 +4,7 @@
 #include "../util.h"
 #include "../args/args.h"
 #include "../algos/tests.h"
+#include "handymacros.h"
 #include <gengraph/xy.h>
 
 
@@ -629,6 +630,46 @@ static void CommandParamQueryIdAG(command_data * C, command_param param)
   C->param.i[C->param.iLen - 1] = info.generator(info.data, (cc_info){ -1, -1, C });
 }
 
+static void CommandParamFileStreamCL(command_data * C, command_param param)
+/* Ouvre un fichier en lecture (CP_FILE_STREAM). */
+{
+  char const * path = NextArg(param.stream.name);
+  HM_IStream * is = strcmp(path, "-") == 0 ? hm_use_i_file(stdin) : hm_open_i_file(path, false);
+  if (is == NULL) {
+    if (!param.stream.withSel) {
+      FatalError(GGERR_CANNOT_ACCESS_FILE, path);
+    }
+    char const * colon = strrchr(path, ':'); // est-ce <fichier>:<sélecteur> ?
+    if (colon == NULL) {
+      FatalError(GGERR_CANNOT_ACCESS_FILE, path);
+    }
+    char path2[colon - path + 1];
+    sprintf(path2, "%.*s", (int)(colon - path), path);
+    is = strcmp(path2, "-") == 0 ? hm_use_i_file(stdin) : hm_open_i_file(path2, false);
+    if (is == NULL) {
+      FatalError(GGERR_CANNOT_ACCESS_FILE, path2);
+    }
+    C->param.sel = new_intsel(colon + 1);
+  }
+  C->param.is = is;
+}
+
+static void CommandParamFileStreamAG(command_data * C, command_param param)
+/*
+  Ouvre une chaîne de caractères donnée en lecture (CP_FILE_STREAM,
+  CP_STRING_STREAM).
+*/
+{
+  C->param.is = hm_open_i_string(param.stream.genValue, false);
+  if (param.stream.withSel && param.stream.selGenValue != NULL) {
+    C->param.sel = new_intsel(param.stream.selGenValue);
+  }
+}
+
+static void CommandParamStringStreamCL(command_data * C, command_param param)
+/* Ouvre une chaîne de caractères en lecture (CP_STRING_STREAM). */
+{ C->param.is = hm_open_i_string(NextArg(param.stream.name), true); }
+
 static void CommandParamVariantCL(command_data * C, command_param param)
 /*
   Lit éventuellement le nom d'une variante sur la ligne de commande et
@@ -837,6 +878,8 @@ static apply_param_t applyParamCL[] = {
     [CPARAM_QUERIES] = CommandParamQueries,
     [CPARAM_QUERY_GROUP] = CommandParamQueryGroup,
     [CPARAM_QUERY_ID] = CommandParamQueryIdCL,
+    [CPARAM_FILE_STREAM] = CommandParamFileStreamCL,
+    [CPARAM_STRING_STREAM] = CommandParamStringStreamCL,
     [CPARAM_VARIANT] = CommandParamVariantCL,
     [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantCL,
     [CPARAM_PROP] = CommandParamProp,
@@ -870,6 +913,8 @@ static apply_param_t applyParamCL[] = {
     [CPARAM_QUERIES] = CommandParamQueries,
     [CPARAM_QUERY_GROUP] = CommandParamQueryGroup,
     [CPARAM_QUERY_ID] = CommandParamQueryIdAG,
+    [CPARAM_FILE_STREAM] = CommandParamFileStreamAG,
+    [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,
     [CPARAM_VARIANT] = CommandParamVariantAG,
     [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
     [CPARAM_PROP] = CommandParamProp,

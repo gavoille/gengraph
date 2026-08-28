@@ -50,8 +50,8 @@ static double PosAspect(query const * Q)
 #endif
 
 typedef struct { // deux flux pour écrire dans out ce qui est lu de in
-  HM_InputStream * in;
-  HM_OutputStream * out;
+  HM_IStream * in;
+  HM_OStream * out;
 } transfer_streams_t;
 
 static int TransferInToOut(void * arg)
@@ -76,7 +76,7 @@ static int TransferInToOut(void * arg)
   return EXIT_SUCCESS;
 }
 
-static HM_OutputStream * PipeDot(HM_OutputStream * stream)
+static HM_OStream * PipeDot(HM_OStream * stream)
 /*
   Lance le programme dot (pour l'option "-format dot-<type>"), en :
   - redirigeant sa sortie vers file ;
@@ -156,7 +156,7 @@ static HM_OutputStream * PipeDot(HM_OutputStream * stream)
   #endif
 }
 
-static void ClosePipe(HM_OutputStream * stream)
+static void ClosePipe(HM_OStream * stream)
 /* Ferme le tube. */
 {
   hm_o_close(stream);
@@ -179,7 +179,7 @@ static void ClosePipe(HM_OutputStream * stream)
 }
 
 
-HM_OutputStream * OutDotInit(HM_OutputStream * stream, query * Q, int d[Q->n])
+HM_OStream * OutDotInit(HM_OStream * stream, query * Q, int d[Q->n])
 /* Début de la sortie du format DOT. */
 {
   if (VIEW.dot.format != NULL) {
@@ -332,7 +332,7 @@ HM_OutputStream * OutDotInit(HM_OutputStream * stream, query * Q, int d[Q->n])
 }
 
 
-void OutDotEnd(HM_OutputStream * stream, query * Q, int d[Q->n])
+void OutDotEnd(HM_OStream * stream, query * Q, int d[Q->n])
 /* Fin de la sortie du format DOT. */
 {
   (void)d;

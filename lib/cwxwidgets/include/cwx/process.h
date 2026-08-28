@@ -14,8 +14,8 @@ Struct(cwxProcess, {
 });
 
 DeclFunc(cwxProcess *, cwxProcess_create, (char const * const * argv; bool redirect));
-DeclFunc(HM_InputStream *, cwxProcess_getInputStream, (cwxProcess * process));
-DeclFunc(HM_OutputStream *, cwxProcess_getOutputStream, (cwxProcess * process));
+DeclFunc(HM_IStream *, cwxProcess_getInputStream, (cwxProcess * process));
+DeclFunc(HM_OStream *, cwxProcess_getOutputStream, (cwxProcess * process));
 DeclFunc(void, cwxProcess_detach, (cwxProcess * process));
 DeclFunc(int, cwxProcess_waitForTermination, (cwxProcess * process));
 
