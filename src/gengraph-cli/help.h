@@ -21,6 +21,9 @@ typedef struct {
 } ScanfElem; // pour NextArg() : permet de rendre facultatifs les paramètres de la fonction
 
 
+fixed_str GetFilePath(char const * filename, char const * folder);
+fixed_str PathToUrl(char const * path);
+
 bool CheckHelp(int level);
 bool CheckHelpTestProp(int level, bool isProp);
 char const * _NextArg(char const * desc, ScanfElem toScan);

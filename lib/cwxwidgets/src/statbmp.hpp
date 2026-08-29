@@ -18,7 +18,7 @@ protected:
    void resetScrollbars();
 
 public:
-   wxStaticBitmapPanel(wxFrame * parent, char const * path = nullptr, bool scale = true);
+   wxStaticBitmapPanel(wxWindow * parent, char const * path = nullptr, bool scale = true);
 
    void loadImage(char const * path);
    void setScale(bool scale);

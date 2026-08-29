@@ -22,7 +22,7 @@ MAKEFLAGS += --no-print-directory
 ifeq (1,$(USE_WX))
 	LIB += $(BUILD)/lib/libcwx.a
 	CFLAGS += `wx-config --cflags` -DUSE_WX
-	LDLIBS := -lcwx_console $(LDLIBS) -lwxsvg `wx-config --libs` -lstdc++
+	LDLIBS := -lcwx_console $(LDLIBS) -lwxsvg `wx-config --libs core,base,webview` -lstdc++
 endif
 ifeq (,$(filter debug test build-test html-coverage,$(MAKECMDGOALS)))
 	OBJDIR := $(BUILD)/obj/release
@@ -108,7 +108,7 @@ split-all: $(BUILD)/tools/gengraph_c-compile split
 split-debug: $(BUILD)/tools/gengraph_c-compile split
 	./$< $(MAKE) -$(MAKEFLAGS) debug CC='$(CC) -fdiagnostics-color'
 
-gui: tools/gui/compile_flags.txt $(BUILD)/tools/gui
+gui: tools/gui/compile_flags.txt $(BINDIR)/gengraph-gui
 
 $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
@@ -157,8 +157,8 @@ $(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 	$(LINK.c) $< $(LDLIBS) -o $@
 tools/gui/compile_flags.txt: Makefile
 	echo $(subst -I,-I../../,$(CFLAGS)) `wx-config --cflags` | tr " " "\n" > $@
-$(BUILD)/tools/gui: LDLIBS := -lcwx $(filter-out -lcwx_console,$(LDLIBS))
-$(BUILD)/tools/gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/tools
+$(BINDIR)/gengraph-gui: LDLIBS := -lcwx $(filter-out -lcwx_console,$(LDLIBS))
+$(BINDIR)/gengraph-gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/tools
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(OBJDIR)/**.o $(LDLIBS) -o $@'
 	$(LINK.c) $< $(OBJ_NO_MAIN) $(LDLIBS) -o $@
 

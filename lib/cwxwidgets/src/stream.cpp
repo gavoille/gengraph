@@ -12,7 +12,7 @@ static void cwxInputClose(void * stream)
    if (in->toDelete) {
       delete in->stream;
    }
-   free(in);
+   delete in;
 }
 
 static size_t cwxInputRead(void * stream, void * buf, size_t size)
@@ -52,7 +52,7 @@ static HM_IStreamInterface cwxInputInterface = {
 
 HM_IStream * cwxOpenInputWithHM(wxInputStream * input, bool toDelete)
 {
-   return alloc((HM_IStream){ &cwxInputInterface, alloc((cwxInputStream){ input, toDelete }) });
+   return alloc((HM_IStream){ &cwxInputInterface, new cwxInputStream{ input, toDelete } });
 }
 
 
@@ -71,7 +71,7 @@ static void cwxOutputClose(void * stream)
    if (out->toDelete) {
       delete out->stream;
    }
-   free(out);
+   delete out;
 }
 
 static int cwxOutputPrintf(void * stream, char const * format, va_list va)
@@ -120,5 +120,5 @@ static HM_OStreamInterface cwxOutputInterface = {
 
 HM_OStream * cwxOpenOutputWithHM(wxOutputStream * output, bool toDelete, std::function<void()> closeFunc)
 {
-   return alloc((HM_OStream){ &cwxOutputInterface, alloc((cwxOutputStream){ output, toDelete, closeFunc }) });
+   return alloc((HM_OStream){ &cwxOutputInterface, new cwxOutputStream{ output, toDelete, closeFunc } });
 }

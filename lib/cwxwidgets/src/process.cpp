@@ -66,6 +66,7 @@ DefFunc(cwxProcess_detach)
    free(arg.process);
 }
 
+// This function does not work for now: it locks the program with a defunct subprocess
 DefFunc(cwxProcess_waitForTermination)
 {
    while (!arg.process->isTerminated) {

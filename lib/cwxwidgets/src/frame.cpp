@@ -1,4 +1,4 @@
-#include "common.hpp"
+#include "handlers.hpp"
 
 #include <cwx/frame.h>
 
@@ -89,13 +89,13 @@ static void setMenus_rec(cwxFrame * frame, wxMenu * menu, Slice(cwxMenuItemDesc)
                   if (*itemDesc.checkHolder) {
                      item->Check();
                   }
-                  handlers.push_back(new cwxHandler(&toggleBool, itemDesc.checkHolder));
+                  handlers.push_back(new cwxAssignHandler(&toggleBool, new GetBoolPtr(itemDesc.checkHolder)));
                }
                if (itemDesc.action != nullptr) {
-                  handlers.push_back(new cwxHandler(itemDesc.action, itemDesc.arg));
+                  handlers.push_back(new cwxBasicHandler(itemDesc.action, itemDesc.arg));
                }
                if (!handlers.empty()) {
-                  frame->obj->Bind(wxEVT_MENU, &cwxMultiHandlerCaller, item->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
+                  frame->obj->Bind(wxEVT_MENU, &cwxHandlerCaller, item->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
                }
             }
          }  break;
@@ -113,14 +113,14 @@ static void setMenus_rec(cwxFrame * frame, wxMenu * menu, Slice(cwxMenuItemDesc)
                   if (*subDesc.radio.holder == number) {
                      menu->Check(item->GetId(), true);
                   }
-                  SelectInt selIntData = { subDesc.radio.holder, [number]() { return number; } };
-                  handlers.push_back(new cwxHandler(&selectInt, alloc(selIntData), true));
+                  SelectInt selIntData{ subDesc.radio.holder, [number]() { return number; } };
+                  handlers.push_back(new cwxAssignHandler(&selectInt, new SelectInt(selIntData)));
                }
                if (subDesc.radio.action != nullptr) {
-                  handlers.push_back(new cwxHandler(subDesc.radio.action, subDesc.radio.arg));
+                  handlers.push_back(new cwxBasicHandler(subDesc.radio.action, subDesc.radio.arg));
                }
                if (!handlers.empty()) {
-                  frame->obj->Bind(wxEVT_MENU, &cwxMultiHandlerCaller, item->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
+                  frame->obj->Bind(wxEVT_MENU, &cwxHandlerCaller, item->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
                }
                ++number;
             }
@@ -180,13 +180,13 @@ DefFunc(cwxFrame_setToolBar)
                if (*toolDesc.simple.checkHolder) {
                   toolBar->ToggleTool(tool->GetId(), true);
                }
-               handlers.push_back(new cwxHandler(&toggleBool, toolDesc.simple.checkHolder));
+               handlers.push_back(new cwxAssignHandler(&toggleBool, new GetBoolPtr(toolDesc.simple.checkHolder)));
             }
             if (toolDesc.simple.action != nullptr) {
-               handlers.push_back(new cwxHandler(toolDesc.simple.action, toolDesc.simple.arg));
+               handlers.push_back(new cwxBasicHandler(toolDesc.simple.action, toolDesc.simple.arg));
             }
             if (!handlers.empty()) {
-               arg.frame->obj->Bind(wxEVT_TOOL, &cwxMultiHandlerCaller, tool->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
+               arg.frame->obj->Bind(wxEVT_TOOL, &cwxHandlerCaller, tool->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
             }
          }  break;
          case cwxTOOLDESC_RADIO: {
@@ -201,14 +201,14 @@ DefFunc(cwxFrame_setToolBar)
                   if (*toolDesc.radio.holder == number) {
                      toolBar->ToggleTool(tool->GetId(), true);
                   }
-                  SelectInt selIntData = { toolDesc.radio.holder, [number]() { return number; } };
-                  handlers.push_back(new cwxHandler(&selectInt, alloc(selIntData), true));
+                  SelectInt selIntData{ toolDesc.radio.holder, [number]() { return number; } };
+                  handlers.push_back(new cwxAssignHandler(&selectInt, new SelectInt(selIntData)));
                }
                if (toolDesc.radio.action != nullptr) {
-                  handlers.push_back(new cwxHandler(toolDesc.radio.action, toolDesc.radio.arg));
+                  handlers.push_back(new cwxBasicHandler(toolDesc.radio.action, toolDesc.radio.arg));
                }
                if (!handlers.empty()) {
-                  arg.frame->obj->Bind(wxEVT_TOOL, &cwxMultiHandlerCaller, tool->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
+                  arg.frame->obj->Bind(wxEVT_TOOL, &cwxHandlerCaller, tool->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
                }
                ++number;
             }

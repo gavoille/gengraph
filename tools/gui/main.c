@@ -4,7 +4,10 @@
 
 
 #include <gengraph-formats/format.h>
+#include <gengraph-cli/config.h>
 #include <gengraph-cli/util.h>
+#include <gengraph-cli/args/args.h>
+#include <gengraph-cli/help.h>
 #include <gengraph-cli/command/configs.h>
 
 #include <cwx/cwx.h>
@@ -15,11 +18,14 @@ query_stack QSTACK = { .cur = -1, .grpCur = -1 };
 
 settings SETT = { .seedBits = 64 };
 
+char const * argv2[2];
+
 
 // Our stuff
 cwxFrame * frame;
 cwxStaticBitmap statBmp;
 cwxCheckBox directedCheck, loopCheck;
+cwxWebView webView;
 
 char * graphClassesFreeable[1024];
 char const * graphClasses[1024];
@@ -30,7 +36,7 @@ int chosenGraphClass = 0;
 bool directedGraph = false, graphWithLoops = false, graphFastMode = false;
 bool graphIsScaled = true;
 
-char * tmpSvgPath;
+char * tmpSvgPath, * docUrl;
 
 
 void registerGraphClasses(size_t confsLen, command_config const confs[confsLen])
@@ -79,7 +85,9 @@ void graphChanged(void * arg)
   if (graphWithLoops) {
     cwxCheckBox_toggle(loopCheck);
   }
+
   command_config const * conf = graphConfigs[chosenGraphClass];
+
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param * param = &conf->params[paramIndex];
     if (param->type == CPARAM_DIRECTED) {
@@ -91,6 +99,10 @@ void graphChanged(void * arg)
       cwxCheckBox_toggle(loopCheck);
     }
   }
+
+  char * url = hm_asprintf("%s#%s", docUrl, conf->names[0]);
+  cwxWebView_loadUrl(webView, url);
+  free(url);
 }
 
 void changeGraph(void * arg)
@@ -115,14 +127,19 @@ void changeIsScaled(void * arg)
 
 int cwxMain(int argc, char * argv[])
 {
-  (void)argc; (void)argv;
-
   InitLibraries();
+
+  argv2[0] = argv[0]; // copie requise pour passer en constant
+  argv2[1] = nullptr;
+  ARGS.argc = argc;
+  ARGS.argv = argv2;
+
   InitMainSeed();
 
   registerAllGraphClasses();
 
   tmpSvgPath = cwxCreateTempFilePath("gengraph-gui-", ".svg");
+  docUrl = StrDup(PathToUrl(GetFilePath("gengraph.html", APP_PATHS.doc).s).s);
 
   frame = cwxFrame_create("GenGraph GUI", cwxSHOW);
 
@@ -148,7 +165,10 @@ int cwxMain(int argc, char * argv[])
       cwxCheckBoxChild((1, 2, wxALL), "Fast", &graphFastMode),
       cwxCheckBoxChild((1, 2, wxALL), "Scale", &graphIsScaled, &changeIsScaled),
     )),
-    cwxStaticBitmapChild((1, 2, wxEXPAND | wxALL), nullptr, &statBmp),
+    cwxNotebookChild((1, 2, wxEXPAND | wxALL), (
+      cwxStaticBitmapChild(("Image"), nullptr, &statBmp),
+      cwxWebViewChild(("Documentation"), docUrl, .widHolder = &webView),
+    )),
   ));
 
   cwxFrame_setSize(frame, 600, 600);
@@ -165,6 +185,7 @@ void cwxEnd(void)
   }
 
   free(tmpSvgPath);
+  free(docUrl);
 }
 
 cwxMAIN(cwxMain, cwxEnd);

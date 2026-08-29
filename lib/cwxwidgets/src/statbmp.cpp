@@ -23,7 +23,7 @@ void wxStaticBitmapPanel::resetScrollbars()
    }
 }
 
-wxStaticBitmapPanel::wxStaticBitmapPanel(wxFrame * parent, char const * path, bool scale)
+wxStaticBitmapPanel::wxStaticBitmapPanel(wxWindow * parent, char const * path, bool scale)
    : wxScrolledWindow(parent), scale(scale)
 {
    loadImage(path);
@@ -66,17 +66,17 @@ void wxStaticBitmapPanel::paintNow()
 void wxStaticBitmapPanel::render(wxDC & dc)
 {
    dc.Clear();
+   wxSize size = GetClientSize();
    if (!bmp.IsOk()) {
       return;
    }
-   wxSize size = GetClientSize();
    if (scale) {
       wxImage img = bmp.ConvertToImage();
       if (size.GetWidth() >= img.GetWidth() && size.GetHeight() >= img.GetHeight()) {
       } else if (size.GetWidth() * img.GetHeight() / img.GetWidth() <= size.GetHeight()) {
-         img.Rescale(size.GetWidth(), size.GetWidth() * img.GetHeight() / img.GetWidth(), wxIMAGE_QUALITY_BICUBIC);
+         img.Rescale(size.GetWidth(), imax(1, size.GetWidth() * img.GetHeight() / img.GetWidth()), wxIMAGE_QUALITY_BICUBIC);
       } else {
-         img.Rescale(size.GetHeight() * img.GetWidth() / img.GetHeight(), size.GetHeight(), wxIMAGE_QUALITY_BICUBIC);
+         img.Rescale(imax(1, size.GetHeight() * img.GetWidth() / img.GetHeight()), size.GetHeight(), wxIMAGE_QUALITY_BICUBIC);
       }
       dc.DrawBitmap(img, (size.GetWidth() - img.GetWidth()) / 2, (size.GetHeight() - img.GetHeight()) / 2);
    } else {

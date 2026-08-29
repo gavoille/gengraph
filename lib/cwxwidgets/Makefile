@@ -23,11 +23,13 @@ HEADERS := $(wildcard include/cwx/*.h)
 
 CVERSION = gnu11
 CXXVERSION = gnu++11
-C_CXX_FLAGS = -O2 -Wall -Wcast-qual -Wcast-function-type -Wno-array-bounds -Iinclude $(MORE_C_CXX_FLAGS)
+CWARNINGS = -Wall -Wcast-qual -Wcast-function-type -Wno-array-bounds -Wno-unknown-warning-option
+CXXWARNINGS = -Wno-cast-function-type-strict -Wno-mismatched-tags
+C_CXX_FLAGS = -O2 $(CWARNINGS) -Iinclude $(MORE_C_CXX_FLAGS)
 CFLAGS = -std=$(CVERSION) $(C_CXX_FLAGS) `wx-config --cflags`
-CXXFLAGS = -std=$(CXXVERSION) $(C_CXX_FLAGS) -Wno-class-memaccess `wx-config --cxxflags` -x c++
+CXXFLAGS = -std=$(CXXVERSION) $(C_CXX_FLAGS) $(CXXWARNINGS) `wx-config --cxxflags` -x c++
 DEPFLAGS = -MT $@ -MMD -MP -MF _obj/deps/$*.$(1).dep
-LDLIBS = -lwxsvg `wx-config --libs` -lhandymacros
+LDLIBS = -lwxsvg `wx-config --libs core,base,webview` -lhandymacros
 
 prefix := /usr/local
 includedir := $(prefix)/include

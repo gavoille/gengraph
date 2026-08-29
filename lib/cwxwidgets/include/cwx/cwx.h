@@ -2,6 +2,7 @@
 #define CWX_H
 
 
+#include "child.h"
 #include "filename.h"
 #include "frame.h"
 #include "misc.h"

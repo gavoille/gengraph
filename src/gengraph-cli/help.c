@@ -15,7 +15,7 @@
 #include <unistd.h>
 
 
-static fixed_str GetFilePath(char const * filename, char const * folder)
+fixed_str GetFilePath(char const * filename, char const * folder)
 /*
   Obtient le chemin vers un fichier du programme. folder doit être l'un
   des champs de la structure APP_PATHS.
@@ -85,18 +85,25 @@ static fixed_str Cygpath(char const * path)
   return result;
 }
 
-static fixed_str PathToUrl(char const * path)
+fixed_str PathToUrl(char const * path)
 /* Transforme un chemin en URL commençant par file://. */
 {
-  char const * wd = getenv("PWD");
-  fixed_str absolutePath;
-  if (path[0] == '/' || (path[0] != '\0' && path[1] == ':') || wd == NULL) {
-    strcpy(absolutePath.s, path);
-  } else {
-    sprintf(absolutePath.s, "%s/%s", wd, path);
-  }
+  (void)Cygpath;
   fixed_str url;
-  sprintf(url.s, "file://%s", Cygpath(absolutePath.s).s);
+  #ifdef USE_WX
+    char * canonPath = cwxMakePathAbsolute(path); // requis sous Windows pour supprimer les "./" et "../"
+    sprintf(url.s, "file://%s", canonPath);
+    free(canonPath);
+  #else
+    char const * wd = getenv("PWD");
+    fixed_str absolutePath;
+    if (path[0] == '/' || (path[0] != '\0' && path[1] == ':') || wd == NULL) {
+      strcpy(absolutePath.s, path);
+    } else {
+      sprintf(absolutePath.s, "%s/%s", wd, path);
+    }
+    sprintf(url.s, "file://%s", Cygpath(absolutePath.s).s);
+  #endif
   return url;
 }
 
@@ -168,14 +175,7 @@ static void OpenHtmlHelp(char const * anchor)
   aucune ancre.
 */
 {
-  fixed_str path = GetFilePath("gengraph.html", APP_PATHS.doc);
-  #ifdef USE_WX
-    char * canonPath = cwxMakePathAbsolute(path.s); // requis sous Windows pour supprimer les "./" et "../"
-    fixed_str url = PathToUrl(canonPath);
-    free(canonPath);
-  #else
-    fixed_str url = PathToUrl(path.s);
-  #endif
+  fixed_str url = PathToUrl(GetFilePath("gengraph.html", APP_PATHS.doc).s);
   if (anchor != NULL) {
     sprintf(url.s + strlen(url.s), "#%s", anchor);
   }
