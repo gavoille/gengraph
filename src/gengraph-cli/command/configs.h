@@ -11,7 +11,7 @@
 
 
 // query.c
-query * CommandData2Query(command_data * C);
+query * CommandData2Query(command_data * C, bool inheritedSeed);
 
 // base_graphs.c
 query * ParseAlkaneArgs(void);

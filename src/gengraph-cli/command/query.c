@@ -3,11 +3,15 @@
 #include "../args/args.h"
 
 
-query * CommandData2Query(command_data * C)
+query * CommandData2Query(command_data * C, bool inheritedSeed)
 /*
   Crée et renvoie la requête correspondant aux données de commande
   fournies. Après l'appel, C est invalidée et ne doit plus être
   utilisée.
+
+  "inheritedSeed" indique si la graine du générateur d'aléatoire est
+  héritée, ou si la requête doit avoir sa propre graine, qui est alors
+  générée par cette fonction (par l'appel InitQuerySeeds(Q)).
 */
 {
   query * Q = new_query();
@@ -34,7 +38,9 @@ query * CommandData2Query(command_data * C)
   Q->param.QLen = C->param.QLen;
   Q->param.sel = C->param.sel;
 
-  InitQuerySeeds(Q);
+  if (!inheritedSeed) {
+    InitQuerySeeds(Q);
+  }
 
   return Q;
 }
@@ -51,7 +57,7 @@ static query * ParseQueryArgs(size_t nbConfs, command_config const confs[nbConfs
     for (int j = 0; j < confs[i].nbNames; ++j) {
       if (ARG_EQ(confs[i].names[j])) {
         command_data C = (HasThisNextArg("autogen") ? CommandParamsAutoGen : CommandParamsCommandLine)(confs[i]);
-        return CommandData2Query(&C);
+        return CommandData2Query(&C, false);
       }
     }
   }

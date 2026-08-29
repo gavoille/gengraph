@@ -97,7 +97,7 @@ void changeGraph(void * arg)
 {
   (void)arg;
   command_data C = CommandParamsAutoGen(*graphConfigs[chosenGraphClass]);
-  query * Q = CommandData2Query(&C);
+  query * Q = CommandData2Query(&C, false);
   Q->directed = directedGraph;
   Q->loop = graphWithLoops;
   Q->fast = graphFastMode;

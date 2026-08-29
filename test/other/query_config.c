@@ -23,7 +23,7 @@ void TestQueryConfigs(char const * title, command_config const confs[], size_t c
         fflush(stdout);
       #endif
       command_data C = CommandParamsAutoGen(confs[i]);
-      query * Q = CommandData2Query(&C);
+      query * Q = CommandData2Query(&C, false);
       #if VERBOSE >= 2
         PrintQueryParam(Q, 6);
       #endif

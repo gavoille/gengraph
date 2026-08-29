@@ -555,7 +555,7 @@ static void CommandParamQueryConfigCL(command_data * C, command_param param)
 */
 {
   command_data subC = CommandParamsCommandLine(param.commandConfig);
-  query * subQ = CommandData2Query(&subC);
+  query * subQ = CommandData2Query(&subC, true);
   PutQueriesInCommand(C, 1, &subQ);
 }
 
@@ -566,7 +566,7 @@ static void CommandParamQueryConfigAG(command_data * C, command_param param)
 */
 {
   command_data subC = CommandParamsAutoGen(param.commandConfig);
-  query * subQ = CommandData2Query(&subC);
+  query * subQ = CommandData2Query(&subC, true);
   PutQueriesInCommand(C, 1, &subQ);
 }
 
