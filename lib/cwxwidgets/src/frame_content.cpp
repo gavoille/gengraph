@@ -13,6 +13,9 @@
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 #include <wx/webview.h>
+#ifdef __WINDOWS__
+   #include <wx/msw/webview_ie.h>
+#endif
 
 
 struct Widget {
@@ -251,7 +254,19 @@ static Widget appendChildWebView(wxWindow * parent, cwxChild desc)
    #endif
 
    cwxWebViewDesc wvDesc = desc.webView;
-   wxWebView * webView = wxWebView::New(parent, wxID_ANY);
+   #ifdef __WINDOWS__
+      wxWebView * webView;
+      if (webView->IsBackendAvailable(wxWebViewBackendEdge)) {
+         webView = wxWebView::New(parent, wxID_ANY, wxWebViewDefaultURLStr, wxDefaultPosition, wxDefaultSize,
+            wxWebViewBackendEdge);
+      } else {
+         wxWebViewIE::MSWSetEmulationLevel();
+         webView = wxWebView::New(parent, wxID_ANY, wxWebViewDefaultURLStr, wxDefaultPosition, wxDefaultSize,
+            wxWebViewBackendIE);
+      }
+   #else
+      wxWebView * webView = wxWebView::New(parent, wxID_ANY);
+   #endif
    if (wvDesc.url != nullptr) {
       webView->LoadURL(Str(wvDesc.url));
    }

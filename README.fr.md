@@ -43,7 +43,7 @@ Pour compiler et exécuter l'interface graphique (une fois les
 dépendances installées) :
 ```
 make gui -j9 USE_WX=1
-_build/tools/gui
+_build/gengraph-gui
 ```
 
 `USE_WX=1` peut également être spécifié pour la compilation du programme

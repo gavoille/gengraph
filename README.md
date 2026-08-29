@@ -41,7 +41,7 @@ Use the `uninstall` target to uninstall.
 To compile and run the GUI (once the dependencies are installed):
 ```
 make gui -j9 USE_WX=1
-_build/tools/gui
+_build/gengraph-gui
 ```
 
 `USE_WX=1` may also be specified for the GenGraph main program
