@@ -89,7 +89,7 @@ static void setMenus_rec(cwxFrame * frame, wxMenu * menu, Slice(cwxMenuItemDesc)
                   if (*itemDesc.checkHolder) {
                      item->Check();
                   }
-                  handlers.push_back(new cwxAssignHandler(&toggleBool, new GetBoolPtr(itemDesc.checkHolder)));
+                  handlers.push_back(new ToggleBool(itemDesc.checkHolder));
                }
                if (itemDesc.action != nullptr) {
                   handlers.push_back(new cwxBasicHandler(itemDesc.action, itemDesc.arg));
@@ -114,7 +114,7 @@ static void setMenus_rec(cwxFrame * frame, wxMenu * menu, Slice(cwxMenuItemDesc)
                      menu->Check(item->GetId(), true);
                   }
                   SelectInt selIntData{ subDesc.radio.holder, [number]() { return number; } };
-                  handlers.push_back(new cwxAssignHandler(&selectInt, new SelectInt(selIntData)));
+                  handlers.push_back(new SelectInt(selIntData));
                }
                if (subDesc.radio.action != nullptr) {
                   handlers.push_back(new cwxBasicHandler(subDesc.radio.action, subDesc.radio.arg));
@@ -180,7 +180,7 @@ DefFunc(cwxFrame_setToolBar)
                if (*toolDesc.simple.checkHolder) {
                   toolBar->ToggleTool(tool->GetId(), true);
                }
-               handlers.push_back(new cwxAssignHandler(&toggleBool, new GetBoolPtr(toolDesc.simple.checkHolder)));
+               handlers.push_back(new ToggleBool(toolDesc.simple.checkHolder));
             }
             if (toolDesc.simple.action != nullptr) {
                handlers.push_back(new cwxBasicHandler(toolDesc.simple.action, toolDesc.simple.arg));
@@ -202,7 +202,7 @@ DefFunc(cwxFrame_setToolBar)
                      toolBar->ToggleTool(tool->GetId(), true);
                   }
                   SelectInt selIntData{ toolDesc.radio.holder, [number]() { return number; } };
-                  handlers.push_back(new cwxAssignHandler(&selectInt, new SelectInt(selIntData)));
+                  handlers.push_back(new SelectInt(selIntData));
                }
                if (toolDesc.radio.action != nullptr) {
                   handlers.push_back(new cwxBasicHandler(toolDesc.radio.action, toolDesc.radio.arg));

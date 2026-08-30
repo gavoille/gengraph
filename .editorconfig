@@ -16,3 +16,6 @@ indent_size = 4
 
 [*.txt]
 indent_size = 3
+
+[{manual-template,gengraph}.html]
+indent_size = 3

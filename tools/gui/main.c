@@ -156,7 +156,7 @@ int cwxMain(int argc, char * argv[])
   Slice(const_string) graphClassChoices = { nbGraphClasses, graphClasses };
   cwxFrame_setContent(frame, wxVERTICAL, (
     cwxBoxSizerChild((0, 2, wxEXPAND | wxALL), wxHORIZONTAL, (
-      cwxChoiceChild((1, 2, wxALL), graphClassChoices, &chosenGraphClass, &graphChanged),
+      cwxComboBoxChild((1, 2, wxALL), graphClassChoices, &chosenGraphClass, &graphChanged),
       cwxButtonChild((0, 2, wxALL), "Generate", &changeGraph),
     )),
     cwxBoxSizerChild((0, 2, wxEXPAND | wxALL), wxHORIZONTAL, (

@@ -5,53 +5,52 @@
 #include "common.hpp"
 
 
-struct HandlerObj {
-   virtual ~HandlerObj()
-   {}
+struct cwxHandler : wxObject {
+   virtual void exec() = 0;
 };
 
-struct GetBoolPtr : HandlerObj {
+struct ToggleBool : cwxHandler {
    bool * holder;
-   GetBoolPtr(bool * holder) : holder(holder)
+   ToggleBool(bool * holder) : holder(holder)
    {}
+   void exec()
+   {
+      *holder = !*holder;
+   }
 };
 
-struct SelectInt : HandlerObj {
+struct SelectInt : cwxHandler {
    int * holder;
    std::function<int()> number;
    SelectInt(int * holder, std::function<int()> number) : holder(holder), number(number)
    {}
+   void exec()
+   {
+      *holder = number();
+   }
 };
 
-struct AssignString : HandlerObj {
+struct SelectDouble : cwxHandler {
+   double * holder;
+   std::function<double()> number;
+   SelectDouble(double * holder, std::function<double()> number) : holder(holder), number(number)
+   {}
+   void exec()
+   {
+      *holder = number();
+   }
+};
+
+struct AssignString : cwxHandler {
    char * holder;
    std::function<wxString()> str;
    bool notUtf8;
    AssignString(char * holder, std::function<wxString()> str, bool notUtf8 = false) : holder(holder), str(str), notUtf8(notUtf8)
    {}
-};
-
-inline void toggleBool(HandlerObj * obj)
-{
-   bool * ptr = dynamic_cast<GetBoolPtr *>(obj)->holder;
-   *ptr = !*ptr;
-}
-
-inline void selectInt(HandlerObj * obj)
-{
-   SelectInt * data = dynamic_cast<SelectInt *>(obj);
-   *data->holder = data->number();
-}
-
-inline void assignString(HandlerObj * arg)
-{
-   AssignString * data = dynamic_cast<AssignString *>(arg);
-   strcpy(data->holder, data->notUtf8 ? data->str().mb_str() : data->str().utf8_str());
-}
-
-
-struct cwxHandler : wxObject {
-   virtual void exec() = 0;
+   void exec()
+   {
+      strcpy(holder, notUtf8 ? str().mb_str() : str().utf8_str());
+   }
 };
 
 struct cwxBasicHandler : cwxHandler {
@@ -62,21 +61,6 @@ struct cwxBasicHandler : cwxHandler {
    void exec() override
    {
       func(arg);
-   }
-};
-
-struct cwxAssignHandler : cwxHandler {
-   void (* func)(HandlerObj * obj);
-   HandlerObj * obj;
-   cwxAssignHandler(void (* func)(HandlerObj * obj), HandlerObj * obj) : func(func), obj(obj)
-   {}
-   ~cwxAssignHandler() override
-   {
-      delete obj;
-   }
-   void exec() override
-   {
-      func(obj);
    }
 };
 

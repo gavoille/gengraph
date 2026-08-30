@@ -7,6 +7,7 @@
 #include "combo.h"
 #include "notebook.h"
 #include "sizer.h"
+#include "spin.h"
 #include "statbmp.h"
 #include "text.h"
 #include "web.h"
@@ -20,6 +21,8 @@ enum {
    cwxCHILD_CHOICE,
    cwxCHILD_COMBO_BOX,
    cwxCHILD_NOTEBOOK,
+   cwxCHILD_SPIN_CTRL,
+   cwxCHILD_SPIN_CTRL_DOUBLE,
    cwxCHILD_STATIC_BITMAP,
    cwxCHILD_STATIC_TEXT,
    cwxCHILD_TEXT_CTRL,
@@ -39,6 +42,8 @@ Struct(cwxChild, {
       cwxChoiceDesc choice;
       cwxComboBoxDesc comboBox;
       cwxNotebookDesc notebook;
+      cwxSpinCtrlDesc spinCtrl;
+      cwxSpinCtrlDoubleDesc spinCtrlDouble;
       cwxStaticBitmapDesc staticBitmap;
       cwxStaticTextDesc staticText;
       cwxTextCtrlDesc textCtrl;
@@ -82,6 +87,10 @@ Struct(cwxNotebookChild, {
          .notebook = { slice_on_values(cwxNotebookChild, va_args(children)), __VA_ARGS__ }, \
       }, \
    }
+#define cwxSpinCtrlChild(info, minVal, maxVal, ...) \
+   { va_args(info), .child = { .type = cwxCHILD_SPIN_CTRL, .spinCtrl = { minVal, maxVal, __VA_ARGS__ } } }
+#define cwxSpinCtrlDoubleChild(info, minVal, maxVal, ...) \
+   { va_args(info), .child = { .type = cwxCHILD_SPIN_CTRL_DOUBLE, .spinCtrlDouble = { minVal, maxVal, __VA_ARGS__ } } }
 #define cwxStaticBitmapChild(info, path, ...) \
    { va_args(info), .child = { .type = cwxCHILD_STATIC_BITMAP, .staticBitmap = { path, __VA_ARGS__ } } }
 #define cwxStaticTextChild(info, ...) \

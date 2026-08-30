@@ -11,6 +11,7 @@
 #include <wx/frame.h>
 #include <wx/notebook.h>
 #include <wx/sizer.h>
+#include <wx/spinctrl.h>
 #include <wx/stattext.h>
 #include <wx/webview.h>
 #ifdef __WINDOWS__
@@ -115,7 +116,7 @@ static Widget appendChildCheckBox(wxWindow * parent, cwxChild desc)
    std::vector<cwxHandler *> handlers;
    if (cbDesc.holder != nullptr) {
       check->SetValue(*cbDesc.holder);
-      handlers.push_back(new cwxAssignHandler(&toggleBool, new GetBoolPtr(cbDesc.holder)));
+      handlers.push_back(new ToggleBool(cbDesc.holder));
    }
    if (cbDesc.widHolder != nullptr) {
       *cbDesc.widHolder = { check, cbDesc.holder };
@@ -142,7 +143,7 @@ static Widget appendChildChoice(wxWindow * parent, cwxChild desc)
    if (cDesc.holder != nullptr) {
       choice->SetSelection(*cDesc.holder);
       SelectInt selIntData{ cDesc.holder, [choice]() { return choice->GetSelection(); } };
-      handlers.push_back(new cwxAssignHandler(&selectInt, new SelectInt(selIntData)));
+      handlers.push_back(new SelectInt(selIntData));
    }
    if (cDesc.widHolder != nullptr) {
       *cDesc.widHolder = { choice };
@@ -156,6 +157,31 @@ static Widget appendChildChoice(wxWindow * parent, cwxChild desc)
    return choice;
 }
 
+struct UpdateComboValue : cwxHandler {
+   wxComboBox * comboBox;
+   bool findSimil;
+   UpdateComboValue(wxComboBox * comboBox, bool findSimil = false) : comboBox(comboBox), findSimil(findSimil)
+   {}
+   void exec() override
+   {
+      if (!findSimil) {
+         int selection = comboBox->FindString(comboBox->GetValue());
+         if (selection != wxNOT_FOUND) {
+            comboBox->SetSelection(selection);
+            wxPostEvent(comboBox, wxCommandEvent(wxEVT_COMBOBOX, comboBox->GetId()));
+         }
+      } else if (comboBox->GetSelection() == wxNOT_FOUND || comboBox->GetValue() != comboBox->GetString(comboBox->GetSelection())) {
+         for (unsigned int item = 0; item < comboBox->GetCount(); ++item) {
+            if (comboBox->GetString(item).MakeLower().Find(comboBox->GetValue().MakeLower()) != wxNOT_FOUND) {
+               comboBox->SetSelection(item);
+               wxPostEvent(comboBox, wxCommandEvent(wxEVT_COMBOBOX, comboBox->GetId()));
+               break;
+            }
+         }
+      }
+   }
+};
+
 static Widget appendChildComboBox(wxWindow * parent, cwxChild desc)
 {
    cwxComboBoxDesc cbDesc = desc.comboBox;
@@ -164,13 +190,13 @@ static Widget appendChildComboBox(wxWindow * parent, cwxChild desc)
       choices[index] = Str(cbDesc.choices.data[index]);
    }
    wxComboBox * comboBox = new wxComboBox(parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
-         cbDesc.choices.len, choices);
+         cbDesc.choices.len, choices, wxTE_PROCESS_ENTER);
    delete[] choices;
    std::vector<cwxHandler *> handlers;
    if (cbDesc.holder != nullptr) {
       comboBox->SetSelection(*cbDesc.holder);
       SelectInt selIntData{ cbDesc.holder, [comboBox]() { return comboBox->GetSelection(); } };
-      handlers.push_back(new cwxAssignHandler(&selectInt, new SelectInt(selIntData)));
+      handlers.push_back(new SelectInt(selIntData));
    }
    if (cbDesc.widHolder != nullptr) {
       *cbDesc.widHolder = { comboBox };
@@ -181,6 +207,8 @@ static Widget appendChildComboBox(wxWindow * parent, cwxChild desc)
    if (!handlers.empty()) {
       comboBox->Bind(wxEVT_COMBOBOX, &cwxHandlerCaller, comboBox->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
    }
+   comboBox->Bind(wxEVT_TEXT, &cwxHandlerCaller, comboBox->GetId(), wxID_ANY, new UpdateComboValue(comboBox));
+   comboBox->Bind(wxEVT_TEXT_ENTER, &cwxHandlerCaller, comboBox->GetId(), wxID_ANY, new UpdateComboValue(comboBox, true));
    return comboBox;
 }
 
@@ -195,17 +223,66 @@ static Widget appendChildNotebook(wxWindow * parent, cwxChild desc)
    if (nDesc.holder != nullptr) {
       notebook->SetSelection(*nDesc.holder);
       SelectInt selIntData{ nDesc.holder, [notebook]() { return notebook->GetSelection(); } };
-      handlers.push_back(new cwxAssignHandler(&selectInt, new SelectInt(selIntData)));
+      handlers.push_back(new SelectInt(selIntData));
    }
-   
+   if (nDesc.action != nullptr) {
+      handlers.push_back(new cwxBasicHandler(nDesc.action, nDesc.arg));
+   }
    if (nDesc.widHolder != nullptr) {
       *nDesc.widHolder = { notebook };
    }
    if (!handlers.empty()) {
-      notebook->Bind(wxEVT_NOTEBOOK_PAGE_CHANGED, &cwxHandlerCaller, notebook->GetId(), wxID_ANY,
-         new cwxMultiHandler(handlers));
+      notebook->Bind(wxEVT_NOTEBOOK_PAGE_CHANGED, &cwxHandlerCaller, notebook->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
    }
    return notebook;
+}
+
+static Widget appendChildSpinCtrl(wxWindow * parent, cwxChild desc)
+{
+   cwxSpinCtrlDesc scDesc = desc.spinCtrl;
+   wxSpinCtrl * spin = new wxSpinCtrl(parent, wxID_ANY);
+   spin->SetRange(scDesc.minVal, scDesc.maxVal);
+   std::vector<cwxHandler *> handlers;
+   if (scDesc.holder != nullptr) {
+      spin->SetValue(*scDesc.holder);
+      SelectInt selIntData{ scDesc.holder, [spin]() { return spin->GetValue(); } };
+      handlers.push_back(new SelectInt(selIntData));
+   }
+   if (scDesc.action != nullptr) {
+      handlers.push_back(new cwxBasicHandler(scDesc.action, scDesc.arg));
+   }
+   if (scDesc.widHolder != nullptr) {
+      *scDesc.widHolder = { spin };
+   }
+   if (!handlers.empty()) {
+      spin->Bind(wxEVT_SPINCTRL, &cwxHandlerCaller, spin->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
+   }
+   return spin;
+}
+
+static Widget appendChildSpinCtrlDouble(wxWindow * parent, cwxChild desc)
+{
+   cwxSpinCtrlDoubleDesc scdDesc = desc.spinCtrlDouble;
+   wxSpinCtrlDouble * spin = new wxSpinCtrlDouble(parent, wxID_ANY);
+   spin->SetRange(scdDesc.minVal, scdDesc.maxVal);
+   spin->SetIncrement(.01);
+   spin->SetDigits(6);
+   std::vector<cwxHandler *> handlers;
+   if (scdDesc.holder != nullptr) {
+      spin->SetValue(*scdDesc.holder);
+      SelectDouble selDoubleData{ scdDesc.holder, [spin]() { return spin->GetValue(); } };
+      handlers.push_back(new SelectDouble(selDoubleData));
+   }
+   if (scdDesc.action != nullptr) {
+      handlers.push_back(new cwxBasicHandler(scdDesc.action, scdDesc.arg));
+   }
+   if (scdDesc.widHolder != nullptr) {
+      *scdDesc.widHolder = { spin };
+   }
+   if (!handlers.empty()) {
+      spin->Bind(wxEVT_SPINCTRLDOUBLE, &cwxHandlerCaller, spin->GetId(), wxID_ANY, new cwxMultiHandler(handlers));
+   }
+   return spin;
 }
 
 static Widget appendChildStaticBitmap(wxWindow * parent, cwxChild desc)
@@ -238,8 +315,7 @@ static Widget appendChildTextCtrl(wxWindow * parent, cwxChild desc)
    textCtrl->SetMaxLength(tcDesc.maxLen);
    if (tcDesc.holder != nullptr) {
       AssignString assStrData{ tcDesc.holder, [textCtrl]() { return textCtrl->GetValue(); }, tcDesc.notUtf8 };
-      textCtrl->Bind(wxEVT_TEXT, &cwxHandlerCaller, textCtrl->GetId(), wxID_ANY,
-         new cwxAssignHandler(&assignString, new AssignString(assStrData)));
+      textCtrl->Bind(wxEVT_TEXT, &cwxHandlerCaller, textCtrl->GetId(), wxID_ANY, new AssignString(assStrData));
    }
    if (tcDesc.widHolder != nullptr) {
       *tcDesc.widHolder = { textCtrl };
@@ -288,6 +364,8 @@ static void appendChild(wxWindow * parent, wxObject * container, cwxChild desc, 
       &appendChildChoice,
       &appendChildComboBox,
       &appendChildNotebook,
+      &appendChildSpinCtrl,
+      &appendChildSpinCtrlDouble,
       &appendChildStaticBitmap,
       &appendChildStaticText,
       &appendChildTextCtrl,
