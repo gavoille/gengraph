@@ -17,7 +17,6 @@ int main(int argc, char const * const argv[])
     exit(EXIT_FAILURE);
   }
 
-  Clih_htmlIndentation = "  ";
   Clih_changelogVersionsHeadingLevel = 3;
   Clih_singleLetterVariables = true;
   Clih_showSyntaxErrors = true;
