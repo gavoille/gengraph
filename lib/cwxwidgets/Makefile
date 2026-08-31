@@ -29,7 +29,7 @@ C_CXX_FLAGS = -O2 $(CWARNINGS) -Iinclude $(MORE_C_CXX_FLAGS)
 CFLAGS = -std=$(CVERSION) $(C_CXX_FLAGS) `wx-config --cflags`
 CXXFLAGS = -std=$(CXXVERSION) $(C_CXX_FLAGS) $(CXXWARNINGS) `wx-config --cxxflags` -x c++
 DEPFLAGS = -MT $@ -MMD -MP -MF _obj/deps/$*.$(1).dep
-LDLIBS = -lwxsvg `wx-config --libs core,base,webview` -lhandymacros
+LDLIBS = -lwxsvg `wx-config --libs core,base,webview` -lhandymacros -lm
 
 prefix := /usr/local
 includedir := $(prefix)/include

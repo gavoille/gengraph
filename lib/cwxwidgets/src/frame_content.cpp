@@ -2,7 +2,6 @@
 #include "statbmp.hpp"
 
 #include <cwx/child.h>
-#include <cwx/frame.h>
 
 #include <wx/button.h>
 #include <wx/checkbox.h>
@@ -10,6 +9,7 @@
 #include <wx/combobox.h>
 #include <wx/frame.h>
 #include <wx/notebook.h>
+#include <wx/panel.h>
 #include <wx/sizer.h>
 #include <wx/spinctrl.h>
 #include <wx/stattext.h>
@@ -237,6 +237,16 @@ static Widget appendChildNotebook(wxWindow * parent, cwxChild desc)
    return notebook;
 }
 
+static Widget appendChildPanel(wxWindow * parent, cwxChild desc)
+{
+   cwxPanelDesc pDesc = desc.panel;
+   wxPanel * panel = new wxPanel(parent);
+   if (pDesc.widHolder != nullptr) {
+      *pDesc.widHolder = { panel };
+   }
+   return panel;
+}
+
 static Widget appendChildSpinCtrl(wxWindow * parent, cwxChild desc)
 {
    cwxSpinCtrlDesc scDesc = desc.spinCtrl;
@@ -364,6 +374,7 @@ static void appendChild(wxWindow * parent, wxObject * container, cwxChild desc, 
       &appendChildChoice,
       &appendChildComboBox,
       &appendChildNotebook,
+      &appendChildPanel,
       &appendChildSpinCtrl,
       &appendChildSpinCtrlDouble,
       &appendChildStaticBitmap,
@@ -376,15 +387,27 @@ static void appendChild(wxWindow * parent, wxObject * container, cwxChild desc, 
    addChild(newParent, container, widget, fullDesc);
 }
 
+static void setWidgetContent(wxWindow * widget, cwxBoxSizerDesc sizerDesc)
+{
+   widget->DestroyChildren();
+   wxBoxSizer * sizer = new wxBoxSizer(sizerDesc.orient);
+   if (sizerDesc.widHolder != nullptr) {
+      *sizerDesc.widHolder = { sizer };
+   }
+   for_slice (cwxSizerChild, childDesc, sizerDesc.children) {
+      appendChild(widget, sizer, childDesc.child, &childDesc, &getSameParent, &appendSizerChild);
+   }
+   widget->SetSizerAndFit(sizer);
+}
+
 
 DefFunc(cwxFrame_setContent)
 {
-   wxBoxSizer * sizer = new wxBoxSizer(arg.sizerDesc.orient);
-   arg.frame->obj->SetSizerAndFit(sizer);
-   if (arg.sizerDesc.widHolder != nullptr) {
-      *arg.sizerDesc.widHolder = { sizer };
-   }
-   for_slice (cwxSizerChild, childDesc, arg.sizerDesc.children) {
-      appendChild(arg.frame->obj, sizer, childDesc.child, &childDesc, &getSameParent, &appendSizerChild);
-   }
+   setWidgetContent(arg.frame->obj, arg.sizerDesc);
+}
+
+DefFunc(cwxPanel_setContent)
+{
+   setWidgetContent(arg.panel.obj, arg.sizerDesc);
+   arg.panel.obj->GetParent()->Fit();
 }

@@ -4,6 +4,7 @@
 
 
 #include <gengraph-formats/format.h>
+#include <gengraph-formats/color.h>
 #include <gengraph-cli/config.h>
 #include <gengraph-cli/util.h>
 #include <gengraph-cli/args/args.h>
@@ -127,13 +128,12 @@ void changeIsScaled(void * arg)
 
 int cwxMain(int argc, char * argv[])
 {
-  InitLibraries();
-
   argv2[0] = argv[0]; // copie requise pour passer en constant
   argv2[1] = nullptr;
   ARGS.argc = argc;
   ARGS.argv = argv2;
 
+  InitLibraries();
   InitMainSeed();
 
   registerAllGraphClasses();
@@ -145,7 +145,7 @@ int cwxMain(int argc, char * argv[])
 
   cwxFrame_setMenus(frame,
     { "&GenGraph GUI", cwxMenuItems(
-      cwxSimpleMenu("&Generate", &changeGraph, .hotkey = "Ctrl-Enter"),
+      cwxSimpleMenu("&Generate", &changeGraph, .hotkey = "Ctrl-G"),
       {},
       cwxSimpleMenu("&About", &about, .hotkey = "F2", .stock = wxID_ABOUT),
       {},
@@ -153,16 +153,30 @@ int cwxMain(int argc, char * argv[])
     ) },
   );
 
-  Slice(const_string) graphClassChoices = { nbGraphClasses, graphClasses };
+  Slice(const_string) graphClassChoices = { nbGraphClasses, graphClasses },
+    labelChoices = slice_on_values(const_string, "none", "name", "number", "position"),
+    vSizeChoices = slice_on_values(const_string, "none", "degree"),
+    vColorChoices = slice_on_values(const_string, "none", "degree", "degree rank", "by min degree", "by random gen");
   cwxFrame_setContent(frame, wxVERTICAL, (
     cwxBoxSizerChild((0, 2, wxEXPAND | wxALL), wxHORIZONTAL, (
       cwxComboBoxChild((1, 2, wxALL), graphClassChoices, &chosenGraphClass, &graphChanged),
-      cwxButtonChild((0, 2, wxALL), "Generate", &changeGraph),
     )),
     cwxBoxSizerChild((0, 2, wxEXPAND | wxALL), wxHORIZONTAL, (
       cwxCheckBoxChild((1, 2, wxALL), "Directed", &directedGraph, .widHolder = &directedCheck),
       cwxCheckBoxChild((1, 2, wxALL), "Loop", &graphWithLoops, .widHolder = &loopCheck),
       cwxCheckBoxChild((1, 2, wxALL), "Fast", &graphFastMode),
+    )),
+    cwxBoxSizerChild((0, 2, wxEXPAND | wxALL), wxHORIZONTAL, (
+      cwxStaticTextChild((0, 2, wxALIGN_CENTER | wxALL), "Label:"),
+      cwxChoiceChild((1, 2, wxALIGN_CENTER | wxALL), labelChoices, &FORMAT.label.type),
+      cwxCheckBoxChild((1, 2, wxALIGN_CENTER | wxALL), "Outer", &FORMAT.label.outer),
+      cwxStaticTextChild((0, 2, wxALIGN_CENTER | wxALL), "Vertex size:"),
+      cwxChoiceChild((1, 2, wxALIGN_CENTER | wxALL), vSizeChoices, &FORMAT.vSize),
+      cwxStaticTextChild((0, 2, wxALIGN_CENTER | wxALL), "Vertex color:"),
+      cwxChoiceChild((1, 2, wxALIGN_CENTER | wxALL), vColorChoices, &COLOR.vColor),
+    )),
+    cwxBoxSizerChild((0, 2, wxEXPAND | wxALL), wxHORIZONTAL, (
+      cwxButtonChild((2, 2, wxALL), "Generate", &changeGraph),
       cwxCheckBoxChild((1, 2, wxALL), "Scale", &graphIsScaled, &changeIsScaled),
     )),
     cwxNotebookChild((1, 2, wxEXPAND | wxALL), (

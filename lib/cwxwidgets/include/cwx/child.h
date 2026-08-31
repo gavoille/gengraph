@@ -5,6 +5,7 @@
 #include "button.h"
 #include "check.h"
 #include "combo.h"
+#include "frame.h"
 #include "notebook.h"
 #include "sizer.h"
 #include "spin.h"
@@ -21,6 +22,7 @@ enum {
    cwxCHILD_CHOICE,
    cwxCHILD_COMBO_BOX,
    cwxCHILD_NOTEBOOK,
+   cwxCHILD_PANEL,
    cwxCHILD_SPIN_CTRL,
    cwxCHILD_SPIN_CTRL_DOUBLE,
    cwxCHILD_STATIC_BITMAP,
@@ -42,6 +44,7 @@ Struct(cwxChild, {
       cwxChoiceDesc choice;
       cwxComboBoxDesc comboBox;
       cwxNotebookDesc notebook;
+      cwxPanelDesc panel;
       cwxSpinCtrlDesc spinCtrl;
       cwxSpinCtrlDoubleDesc spinCtrlDouble;
       cwxStaticBitmapDesc staticBitmap;
@@ -87,6 +90,7 @@ Struct(cwxNotebookChild, {
          .notebook = { slice_on_values(cwxNotebookChild, va_args(children)), __VA_ARGS__ }, \
       }, \
    }
+#define cwxPanelChild(info, widHolder) { va_args(info), .child = { .type = cwxCHILD_PANEL, .panel = { widHolder } } }
 #define cwxSpinCtrlChild(info, minVal, maxVal, ...) \
    { va_args(info), .child = { .type = cwxCHILD_SPIN_CTRL, .spinCtrl = { minVal, maxVal, __VA_ARGS__ } } }
 #define cwxSpinCtrlDoubleChild(info, minVal, maxVal, ...) \

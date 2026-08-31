@@ -11,13 +11,11 @@ enum {
    cwxSHOW = 1,
 };
 
-
 Struct(wxFrame);
 
 Struct(cwxFrame, {
    wxFrame * obj;
 });
-
 
 DeclFunc(cwxFrame *, cwxFrame_create, (char const * title; uint32_t flags; cwxFrame * parent; int statusFields));
 DeclFunc(void, cwxFrame_destroy, (cwxFrame * frame));
@@ -36,6 +34,23 @@ DeclFunc(void, cwxFrame_setSize, (cwxFrame * frame; int w, h));
    call_func(cwxFrame_setContent, \
       (frame, (cwxBoxSizerDesc){ orient, slice_on_values(cwxSizerChild, va_args(children)), __VA_ARGS__ }))
 #define cwxFrame_setSize(frame, w, h) call_func(cwxFrame_setSize, (frame, w, h))
+
+
+Struct(wxPanel);
+
+Struct(cwxPanel, {
+   wxPanel * obj;
+});
+
+Struct(cwxPanelDesc, {
+   cwxPanel * widHolder;
+});
+
+DeclFunc(void, cwxPanel_setContent, (cwxPanel panel; cwxBoxSizerDesc sizerDesc));
+
+#define cwxPanel_setContent(panel, orient, children, ...) \
+   call_func(cwxPanel_setContent, \
+      (panel, (cwxBoxSizerDesc){ orient, slice_on_values(cwxSizerChild, va_args(children)), __VA_ARGS__ }))
 
 
 #endif
