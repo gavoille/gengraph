@@ -7,62 +7,89 @@ Slice(ParamValue) paramValues = {};
 ParamValue * paramValuePtr;
 
 
-int CommandParamIntsGPC(command_param param)
+static int AddIntField(int_val_info info, command_data * C)
+{
+  int minVal = INT_MIN,
+    maxVal = INT_MAX;
+  if (info.checker == IntBoundsChecker) {
+    int const * bounds = info.data;
+    minVal = bounds[0];
+    maxVal = bounds[1];
+  } else if (info.checker == IntBounds2Checker) {
+    struct { int minVal, paramIndex, shift; } const * bounds = info.data;
+    minVal = bounds->minVal;
+  }
+  int value = paramValuePtr->intValue = info.generator(info.data, (cc_info){ -1, -1, C });
+  char label[strlen(info.name) + 1];
+  sprintf(label, "%s:", info.name);
+  cwxPanel_addContent(paramPanel, frame, (
+    cwxStaticTextChild((0, 4, wxALIGN_CENTER | wxLEFT), label),
+    cwxSpinCtrlChild((0, 2, wxALIGN_CENTER | wxALL), minVal, maxVal, &paramValuePtr->intValue),
+  ));
+  ++paramValuePtr;
+  return value;
+}
+
+static int GetIntValue(int_val_info info, command_data * C)
+{
+  int value = paramValuePtr->intValue;
+  if (info.checker != nullptr && !info.checker(&value, info.data, (cc_info){ -1, -1, C })) {
+    char * msg = hm_asprintf("Invalid value for integer %s.", info.name);
+    cwxMessageBox("Error", msg);
+    free(msg);
+    longjmp(abortGenJmp, 1);
+  }
+  ++paramValuePtr;
+  return value;
+}
+
+
+static int CommandParamIntsGPC(command_param param)
 { return param.nbIntVals; }
 
-void CommandParamIntsGC(command_data * C, command_param param)
+static void CommandParamIntsGC(command_data * C, command_param param)
 {
   size_t pIndex = C->param.iLen;
   C->param.iLen += param.nbIntVals;
   REALLOC(C->param.i, C->param.iLen);
   for (int index = 0; index < param.nbIntVals; ++index) {
-    int_val_info info = param.intVals[index];
-    int minVal = INT_MIN,
-      maxVal = INT_MAX;
-    if (info.checker == IntBoundsChecker) {
-      int const * bounds = info.data;
-      minVal = bounds[0];
-      maxVal = bounds[1];
-    } else if (info.checker == IntBounds2Checker) {
-      struct { int minVal, paramIndex, shift; } const * bounds = info.data;
-      minVal = bounds->minVal;
-    }
-    paramValuePtr->intValue = C->param.i[pIndex] = info.generator(info.data, (cc_info){ -1, -1, C });
-    char label[strlen(info.name) + 1];
-    sprintf(label, "%s:", info.name);
-    cwxPanel_addContent(paramPanel, frame, (
-      cwxStaticTextChild((0, 4, wxALIGN_CENTER | wxLEFT), label),
-      cwxSpinCtrlChild((0, 2, wxALIGN_CENTER | wxALL), minVal, maxVal, &paramValuePtr->intValue),
-    ));
+    C->param.i[pIndex] = AddIntField(param.intVals[index], C);
     ++pIndex;
-    ++paramValuePtr;
   }
 }
 
-void CommandParamIntsGui(command_data * C, command_param param)
+static void CommandParamIntsGui(command_data * C, command_param param)
 {
   size_t pIndex = C->param.iLen;
   C->param.iLen += param.nbIntVals;
   REALLOC(C->param.i, C->param.iLen);
   for (int index = 0; index < param.nbIntVals; ++index) {
-    int_val_info info = param.intVals[index];
-    C->param.i[pIndex] = paramValuePtr->intValue;
-    if (info.checker != nullptr && !info.checker(&C->param.i[pIndex], info.data, (cc_info){ -1, -1, C })) {
-      char * msg = hm_asprintf("Invalid value for integer %s.", info.name);
-      cwxMessageBox("Error", msg);
-      free(msg);
-      longjmp(abortGenJmp, 1);
-    }
+    C->param.i[pIndex] = GetIntValue(param.intVals[index], C);
     ++pIndex;
-    ++paramValuePtr;
   }
 }
+
+
+static int CommandParamOneGPC(command_param param)
+{
+  (void)param;
+  return 1;
+}
+
+static void CommandParamHypercubeGC(command_data * C, command_param param)
+{
+  int value = AddIntField(param.intVal, C);
+  AddHypercubeArgs(C, value);
+}
+
+static void CommandParamHypercubeGui(command_data * C, command_param param)
+{ AddHypercubeArgs(C, GetIntValue(param.intVal, C)); }
 
 
 int (* applyParamGuiPreCreation[CPARAM_COUNT])(command_param param) = {
-  [CPARAM_INTS] = CommandParamIntsGPC,/*
+  [CPARAM_INTS] = CommandParamIntsGPC,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
-  [CPARAM_HYPERCUBE] = CommandParamHypercubeGC,
+  [CPARAM_HYPERCUBE] = CommandParamOneGPC,/*
   [CPARAM_FLOATS] = CommandParamFloatsAG,
   [CPARAM_STRINGS] = CommandParamStringsAG,
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
@@ -77,9 +104,9 @@ int (* applyParamGuiPreCreation[CPARAM_COUNT])(command_param param) = {
   //[CPARAM_CONDITIONAL] = CommandParamConditionalAG,*/
 };
 apply_param_t applyParamGuiCreation[CPARAM_COUNT] = {
-  [CPARAM_INTS] = CommandParamIntsGC,/*
+  [CPARAM_INTS] = CommandParamIntsGC,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
-  [CPARAM_HYPERCUBE] = CommandParamHypercubeGC,
+  [CPARAM_HYPERCUBE] = CommandParamHypercubeGC,/*
   [CPARAM_FLOATS] = CommandParamFloatsAG,
   [CPARAM_STRINGS] = CommandParamStringsAG,
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
@@ -94,9 +121,9 @@ apply_param_t applyParamGuiCreation[CPARAM_COUNT] = {
   //[CPARAM_CONDITIONAL] = CommandParamConditionalAG,*/
 };
 apply_param_t applyParamGui[CPARAM_COUNT] = {
-  [CPARAM_INTS] = CommandParamIntsGui,/*
+  [CPARAM_INTS] = CommandParamIntsGui,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
-  [CPARAM_HYPERCUBE] = CommandParamHypercubeGui,
+  [CPARAM_HYPERCUBE] = CommandParamHypercubeGui,/*
   [CPARAM_FLOATS] = CommandParamFloatsAG,
   [CPARAM_STRINGS] = CommandParamStringsAG,
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
