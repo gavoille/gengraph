@@ -158,9 +158,9 @@ $(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
 tools/gui/compile_flags.txt: Makefile
 	echo $(subst -I,-I../../,$(CFLAGS)) `wx-config --cflags` | tr " " "\n" > $@
 $(BINDIR)/gengraph-gui: LDLIBS := -lcwx $(filter-out -lcwx_console,$(LDLIBS))
-$(BINDIR)/gengraph-gui: tools/gui/main.c $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/tools
+$(BINDIR)/gengraph-gui: $(wildcard tools/gui/*.c) $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/tools
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(OBJDIR)/**.o $(LDLIBS) -o $@'
-	$(LINK.c) $< $(OBJ_NO_MAIN) $(LDLIBS) -o $@
+	$(LINK.c) $(wildcard tools/gui/*.c) $(OBJ_NO_MAIN) $(LDLIBS) -o $@
 
 $(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/test/test-start
 	echo 'Compiling $<...'
