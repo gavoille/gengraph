@@ -73,7 +73,7 @@ int mikado(query* Q)
   switch (Q->code) {
   case QUERY_INIT: {
 
-    int p = 2*n; // p=nombre de points, n=nombre de segments
+    int p = 2 * n; // p=nombre de points, n=nombre de segments
     // tirage de 2n points qui doit être valide : il ne faut pas deux
     // segments colinéaires s'intersectant et pas de segments vides.
     Q->n = p;
