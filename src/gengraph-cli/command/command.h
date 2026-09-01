@@ -182,6 +182,7 @@ typedef enum {
   CPARAM_XY,
   CPARAM_XY_WITH_INT,
   CPARAM_CONDITIONAL,
+  CPARAM_COUNT
 } command_param_type;
 
 typedef enum {
@@ -640,6 +641,18 @@ struct command_param {
     .names = (char const *[]){ va_args(names_) }, \
     .params = (command_param[]){ __VA_ARGS__ }, \
   }
+
+
+void free_command_data(command_data * C);
+
+
+void AddHypercubeArgs(command_data * C, int nb);
+void PutIntsInCommand(command_data * C, int n, int const intArray[n]);
+
+
+typedef void (* apply_param_t)(command_data * C, command_param param);
+
+extern apply_param_t APPLY_COMMAND_PARAM_AG[];
 
 
 command_data CommandParamsCommandLine(command_config conf);

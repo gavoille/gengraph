@@ -387,8 +387,9 @@ static void appendChild(wxWindow * parent, wxObject * container, cwxChild desc, 
    addChild(newParent, container, widget, fullDesc);
 }
 
-static void setWidgetContent(wxWindow * widget, cwxBoxSizerDesc sizerDesc)
+static wxBoxSizer * setWidgetContent(wxWindow * widget, cwxBoxSizerDesc sizerDesc)
 {
+   widget->Freeze();
    widget->DestroyChildren();
    wxBoxSizer * sizer = new wxBoxSizer(sizerDesc.orient);
    if (sizerDesc.widHolder != nullptr) {
@@ -398,6 +399,8 @@ static void setWidgetContent(wxWindow * widget, cwxBoxSizerDesc sizerDesc)
       appendChild(widget, sizer, childDesc.child, &childDesc, &getSameParent, &appendSizerChild);
    }
    widget->SetSizerAndFit(sizer);
+   widget->Thaw();
+   return sizer;
 }
 
 
@@ -408,6 +411,21 @@ DefFunc(cwxFrame_setContent)
 
 DefFunc(cwxPanel_setContent)
 {
-   setWidgetContent(arg.panel.obj, arg.sizerDesc);
+   wxSize oldFrameSize = arg.frame->obj->GetSize();
+   arg.panel->sizer = { setWidgetContent(arg.panel->obj, arg.sizerDesc) };
+   arg.panel->obj->GetParent()->Fit();
+   arg.frame->obj->SetSize(oldFrameSize);
+}
+
+DefFunc(cwxPanel_addContent)
+{
+   arg.panel.obj->Freeze();
+   wxSize oldFrameSize = arg.frame->obj->GetSize();
+   for_slice (cwxSizerChild, childDesc, arg.children) {
+      appendChild(arg.panel.obj, arg.panel.sizer.obj, childDesc.child, &childDesc, &getSameParent, &appendSizerChild);
+   }
+   arg.panel.obj->SetSizerAndFit(arg.panel.sizer.obj);
    arg.panel.obj->GetParent()->Fit();
+   arg.panel.obj->Thaw();
+   arg.frame->obj->SetSize(oldFrameSize);
 }

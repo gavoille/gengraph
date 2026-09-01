@@ -136,12 +136,12 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
       if (GraphArcsFromTo(lineG, lineNode4, lineNode5) == 0 ||
           (GraphArcsFromTo(lineG, lineNode1, lineNode4) != 0) ==
             (GraphArcsFromTo(lineG, lineNode1, lineNode5) != 0)) {
-        // les deux nœuds ne sont pas liés (3b), ou forment un triangle avec un des deux premiers (3c à réécrire) : triangle
+        // les deux nœuds ne sont pas liés (3b), ou forment un triangle avec un des deux premiers (3c) : triangle
         return candidate;
       }
     }
     if (nbNeighLn3 >= 1) {
-      // dernier cas : une propriété sur les nœuds non étudiés peut faire du candidat un gagnant (3d à réécrire)
+      // dernier cas : une propriété sur les nœuds non étudiés peut faire du candidat un gagnant (3d)
       int hole[6] = { lineNode1, lineNode2 }, holeLen = 2;
       hm_memcpy(hole + holeLen, neighOfBoth, nbNeighOfBoth);
       holeLen += nbNeighOfBoth;

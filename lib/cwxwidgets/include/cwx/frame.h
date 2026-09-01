@@ -40,17 +40,21 @@ Struct(wxPanel);
 
 Struct(cwxPanel, {
    wxPanel * obj;
+   cwxBoxSizer sizer;
 });
 
 Struct(cwxPanelDesc, {
    cwxPanel * widHolder;
 });
 
-DeclFunc(void, cwxPanel_setContent, (cwxPanel panel; cwxBoxSizerDesc sizerDesc));
+DeclFunc(void, cwxPanel_setContent, (cwxPanel * panel; cwxFrame * frame; cwxBoxSizerDesc sizerDesc));
+DeclFunc(void, cwxPanel_addContent, (cwxPanel panel; cwxFrame * frame; Slice(cwxSizerChild) children));
 
-#define cwxPanel_setContent(panel, orient, children, ...) \
+#define cwxPanel_setContent(panel, frame, orient, children, ...) \
    call_func(cwxPanel_setContent, \
-      (panel, (cwxBoxSizerDesc){ orient, slice_on_values(cwxSizerChild, va_args(children)), __VA_ARGS__ }))
+      (panel, frame, (cwxBoxSizerDesc){ orient, slice_on_values(cwxSizerChild, va_args(children)), __VA_ARGS__ }))
+#define cwxPanel_addContent(panel, frame, children, ...) \
+   call_func(cwxPanel_addContent, (panel, frame, slice_on_values(cwxSizerChild, va_args(children))))
 
 
 #endif

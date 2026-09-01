@@ -6,7 +6,7 @@
 #include "../algos/tests.h"
 
 
-static void free_command_data(command_data * C)
+void free_command_data(command_data * C)
 {
   free(C->param.i);
   free(C->param.d);
@@ -164,7 +164,7 @@ static int GetListNbVals(command_data * C, int_val_info info, int tupleLen)
   return nbVals;
 }
 
-static void AddHypercubeArgs(command_data * C, int nb)
+void AddHypercubeArgs(command_data * C, int nb)
 /* Ajoute des 2 (quantité nb) à C->param.i. */
 {
   size_t i = C->param.iLen;
@@ -177,7 +177,7 @@ static void AddHypercubeArgs(command_data * C, int nb)
   }
 }
 
-static void PutIntsInCommand(command_data * C, int n, int const intArray[n])
+void PutIntsInCommand(command_data * C, int n, int const intArray[n])
 /* Place les entiers de intArray à la fin de C->param.i. */
 {
   REALLOC(C->param.i, C->param.iLen + n);
@@ -219,9 +219,7 @@ static void PutTestsInCommand(command_data * C, int n, qtest_t * tests[n])
   Déclaration anticipée des tableaux d'exécution d'une instruction de
   construction de commande.
 */
-typedef void (* apply_param_t)(command_data * C, command_param param);
-
-static apply_param_t applyParamCL[], applyParamAG[];
+static apply_param_t applyParamCL[];
 
 
 /*
@@ -833,13 +831,13 @@ static void CommandParamConditionalAG(command_data * C, command_param param)
 {
   int nbCP = param.cond.nbElseCP;
   command_param * cp = param.cond.elseCP;
-  if (HasThisNextArg(param.cond.kwOrSel)) {
+  if (RANDbit() == 1) {
     nbCP = param.cond.nbIfCP;
     cp = param.cond.ifCP;
   }
   for (int i = 0; i < nbCP; ++i) {
     command_param param = cp[i];
-    applyParamAG[param.type](C, param);
+    APPLY_COMMAND_PARAM_AG[param.type](C, param);
   }
 }
 
@@ -850,75 +848,90 @@ static void CommandParamConditionalAG(command_data * C, command_param param)
 */
 
 static apply_param_t applyParamCL[] = {
-    [CPARAM_GEN_GROUP] = CommandParamGenGroup,
-    [CPARAM_QUERY_METHODS] = CommandParamQueryMethods,
-    [CPARAM_DIRECTED] = CommandParamDirected,
-    [CPARAM_LOOP] = CommandParamLoop,
-    [CPARAM_MODE] = CommandParamMode,
-    [CPARAM_TEST_FUNC] = CommandParamTestFunc,
-    [CPARAM_CONST_INTS] = CommandParamConstInts,
-    [CPARAM_INTS] = CommandParamIntsCL,
-    [CPARAM_INT_MODIFY] = CommandParamIntModify,
-    [CPARAM_INT_LIST] = CommandParamIntListCL,
-    [CPARAM_HYPERCUBE] = CommandParamHypercubeCL,
-    [CPARAM_CONST_FLOATS] = CommandParamConstFloats,
-    [CPARAM_FLOATS] = CommandParamFloatsCL,
-    [CPARAM_CONST_STRINGS] = CommandParamConstStrings,
-    [CPARAM_STRINGS] = CommandParamStringsCL,
-    [CPARAM_STRING_LIST] = CommandParamStringListCL,
-    [CPARAM_INTSEL] = CommandParamIntSelCL,
-    [CPARAM_CONST_INTSEL] = CommandParamConstIntSel,
-    [CPARAM_COMMAND_MODIFY] = CommandParamCommandModify,
-    [CPARAM_QUERY_CONFIG] = CommandParamQueryConfigCL,
-    [CPARAM_QUERIES] = CommandParamQueries,
-    [CPARAM_QUERY_GROUP] = CommandParamQueryGroup,
-    [CPARAM_QUERY_ID] = CommandParamQueryIdCL,
-    [CPARAM_FILE_STREAM] = CommandParamFileStreamCL,
-    [CPARAM_STRING_STREAM] = CommandParamStringStreamCL,
-    [CPARAM_VARIANT] = CommandParamVariantCL,
-    [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantCL,
-    [CPARAM_PROP] = CommandParamProp,
-    [CPARAM_TEST_CONFIG] = CommandParamTestConfigCL,
-    [CPARAM_TESTS] = CommandParamTests,
-    [CPARAM_XY] = CommandParamXY,
-    [CPARAM_XY_WITH_INT] = CommandParamXYWithInt,
-    [CPARAM_CONDITIONAL] = CommandParamConditionalCL,
-  },
-  applyParamAG[] = {
-    [CPARAM_GEN_GROUP] = CommandParamGenGroup,
-    [CPARAM_QUERY_METHODS] = CommandParamQueryMethods,
-    [CPARAM_DIRECTED] = CommandParamDirected,
-    [CPARAM_LOOP] = CommandParamLoop,
-    [CPARAM_MODE] = CommandParamMode,
-    [CPARAM_TEST_FUNC] = CommandParamTestFunc,
-    [CPARAM_CONST_INTS] = CommandParamConstInts,
-    [CPARAM_INTS] = CommandParamIntsAG,
-    [CPARAM_INT_MODIFY] = CommandParamIntModify,
-    [CPARAM_INT_LIST] = CommandParamIntListAG,
-    [CPARAM_HYPERCUBE] = CommandParamHypercubeAG,
-    [CPARAM_CONST_FLOATS] = CommandParamConstFloats,
-    [CPARAM_FLOATS] = CommandParamFloatsAG,
-    [CPARAM_CONST_STRINGS] = CommandParamConstStrings,
-    [CPARAM_STRINGS] = CommandParamStringsAG,
-    [CPARAM_STRING_LIST] = CommandParamStringListAG,
-    [CPARAM_INTSEL] = CommandParamIntSelAG,
-    [CPARAM_CONST_INTSEL] = CommandParamConstIntSel,
-    [CPARAM_COMMAND_MODIFY] = CommandParamCommandModify,
-    [CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
-    [CPARAM_QUERIES] = CommandParamQueries,
-    [CPARAM_QUERY_GROUP] = CommandParamQueryGroup,
-    [CPARAM_QUERY_ID] = CommandParamQueryIdAG,
-    [CPARAM_FILE_STREAM] = CommandParamFileStreamAG,
-    [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,
-    [CPARAM_VARIANT] = CommandParamVariantAG,
-    [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
-    [CPARAM_PROP] = CommandParamProp,
-    [CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
-    [CPARAM_TESTS] = CommandParamTests,
-    [CPARAM_XY] = CommandParamXY,
-    [CPARAM_XY_WITH_INT] = CommandParamXYWithInt,
-    [CPARAM_CONDITIONAL] = CommandParamConditionalAG,
-  };
+  [CPARAM_GEN_GROUP] = CommandParamGenGroup,
+  [CPARAM_QUERY_METHODS] = CommandParamQueryMethods,
+  [CPARAM_DIRECTED] = CommandParamDirected,
+  [CPARAM_LOOP] = CommandParamLoop,
+  [CPARAM_MODE] = CommandParamMode,
+  [CPARAM_TEST_FUNC] = CommandParamTestFunc,
+  [CPARAM_CONST_INTS] = CommandParamConstInts,
+  [CPARAM_INTS] = CommandParamIntsCL,
+  [CPARAM_INT_MODIFY] = CommandParamIntModify,
+  [CPARAM_INT_LIST] = CommandParamIntListCL,
+  [CPARAM_HYPERCUBE] = CommandParamHypercubeCL,
+  [CPARAM_CONST_FLOATS] = CommandParamConstFloats,
+  [CPARAM_FLOATS] = CommandParamFloatsCL,
+  [CPARAM_CONST_STRINGS] = CommandParamConstStrings,
+  [CPARAM_STRINGS] = CommandParamStringsCL,
+  [CPARAM_STRING_LIST] = CommandParamStringListCL,
+  [CPARAM_INTSEL] = CommandParamIntSelCL,
+  [CPARAM_CONST_INTSEL] = CommandParamConstIntSel,
+  [CPARAM_COMMAND_MODIFY] = CommandParamCommandModify,
+  [CPARAM_QUERY_CONFIG] = CommandParamQueryConfigCL,
+  [CPARAM_QUERIES] = CommandParamQueries,
+  [CPARAM_QUERY_GROUP] = CommandParamQueryGroup,
+  [CPARAM_QUERY_ID] = CommandParamQueryIdCL,
+  [CPARAM_FILE_STREAM] = CommandParamFileStreamCL,
+  [CPARAM_STRING_STREAM] = CommandParamStringStreamCL,
+  [CPARAM_VARIANT] = CommandParamVariantCL,
+  [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantCL,
+  [CPARAM_PROP] = CommandParamProp,
+  [CPARAM_TEST_CONFIG] = CommandParamTestConfigCL,
+  [CPARAM_TESTS] = CommandParamTests,
+  [CPARAM_XY] = CommandParamXY,
+  [CPARAM_XY_WITH_INT] = CommandParamXYWithInt,
+  [CPARAM_CONDITIONAL] = CommandParamConditionalCL,
+};
+
+apply_param_t APPLY_COMMAND_PARAM_AG[] = {
+  [CPARAM_GEN_GROUP] = CommandParamGenGroup,
+  [CPARAM_QUERY_METHODS] = CommandParamQueryMethods,
+  [CPARAM_DIRECTED] = CommandParamDirected,
+  [CPARAM_LOOP] = CommandParamLoop,
+  [CPARAM_MODE] = CommandParamMode,
+  [CPARAM_TEST_FUNC] = CommandParamTestFunc,
+  [CPARAM_CONST_INTS] = CommandParamConstInts,
+  [CPARAM_INTS] = CommandParamIntsAG,
+  [CPARAM_INT_MODIFY] = CommandParamIntModify,
+  [CPARAM_INT_LIST] = CommandParamIntListAG,
+  [CPARAM_HYPERCUBE] = CommandParamHypercubeAG,
+  [CPARAM_CONST_FLOATS] = CommandParamConstFloats,
+  [CPARAM_FLOATS] = CommandParamFloatsAG,
+  [CPARAM_CONST_STRINGS] = CommandParamConstStrings,
+  [CPARAM_STRINGS] = CommandParamStringsAG,
+  [CPARAM_STRING_LIST] = CommandParamStringListAG,
+  [CPARAM_INTSEL] = CommandParamIntSelAG,
+  [CPARAM_CONST_INTSEL] = CommandParamConstIntSel,
+  [CPARAM_COMMAND_MODIFY] = CommandParamCommandModify,
+  [CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
+  [CPARAM_QUERIES] = CommandParamQueries,
+  [CPARAM_QUERY_GROUP] = CommandParamQueryGroup,
+  [CPARAM_QUERY_ID] = CommandParamQueryIdAG,
+  [CPARAM_FILE_STREAM] = CommandParamFileStreamAG,
+  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,
+  [CPARAM_VARIANT] = CommandParamVariantAG,
+  [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
+  [CPARAM_PROP] = CommandParamProp,
+  [CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
+  [CPARAM_TESTS] = CommandParamTests,
+  [CPARAM_XY] = CommandParamXY,
+  [CPARAM_XY_WITH_INT] = CommandParamXYWithInt,
+  [CPARAM_CONDITIONAL] = CommandParamConditionalAG,
+};
+
+static command_data CommandParamsApply(apply_param_t const funcs[], command_config conf)
+/*
+  Prépare la commande correspondant à la configuration fournie en
+  utilisant les fonctions fournies.
+*/
+{
+  command_data C = {};
+  for (int i = 0; i < conf.nbParams; ++i) {
+    command_param param = conf.params[i];
+    funcs[param.type](&C, param);
+  }
+  return C;
+}
 
 command_data CommandParamsCommandLine(command_config conf)
 /*
@@ -926,25 +939,11 @@ command_data CommandParamsCommandLine(command_config conf)
   arguments de la ligne de commande. Le nom de la commande a déjà été
   passé, on ne gère ici que les paramètres.
 */
-{
-  command_data C = {};
-  for (int i = 0; i < conf.nbParams; ++i) {
-    command_param param = conf.params[i];
-    applyParamCL[param.type](&C, param);
-  }
-  return C;
-}
+{ return CommandParamsApply(applyParamCL, conf); }
 
 command_data CommandParamsAutoGen(command_config conf)
 /*
   Prépare la commande correspondant à la configuration fournie et à un
   paramétrage aléatoire (génération automatique, utile pour tester).
 */
-{
-  command_data C = {};
-  for (int i = 0; i < conf.nbParams; ++i) {
-    command_param param = conf.params[i];
-    applyParamAG[param.type](&C, param);
-  }
-  return C;
-}
+{ return CommandParamsApply(APPLY_COMMAND_PARAM_AG, conf); }
