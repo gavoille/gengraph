@@ -30,11 +30,44 @@ static int AddIntField(int_val_info info, command_data * C)
   return value;
 }
 
+static int AddFloatField(float_val_info info, command_data * C)
+{
+  double minVal = DBL_MIN,
+    maxVal = DBL_MAX;
+  if (info.checker == FloatBoundsChecker) {
+    double const * bounds = info.data;
+    minVal = bounds[0];
+    maxVal = bounds[1];
+  }
+  double value = paramValuePtr->floatValue = info.generator(info.data, (cc_info){ -1, -1, C });
+  char label[strlen(info.name) + 1];
+  sprintf(label, "%s:", info.name);
+  cwxPanel_addContent(paramPanel, frame, (
+    cwxStaticTextChild((0, 4, wxALIGN_CENTER | wxLEFT), label),
+    cwxSpinCtrlDoubleChild((0, 2, wxALIGN_CENTER | wxALL), minVal, maxVal, &paramValuePtr->floatValue),
+  ));
+  ++paramValuePtr;
+  return value;
+}
+
 static int GetIntValue(int_val_info info, command_data * C)
 {
   int value = paramValuePtr->intValue;
   if (info.checker != nullptr && !info.checker(&value, info.data, (cc_info){ -1, -1, C })) {
     char * msg = hm_asprintf("Invalid value for integer %s.", info.name);
+    cwxMessageBox("Error", msg);
+    free(msg);
+    longjmp(abortGenJmp, 1);
+  }
+  ++paramValuePtr;
+  return value;
+}
+
+static double GetFloatValue(float_val_info info, command_data * C)
+{
+  double value = paramValuePtr->floatValue;
+  if (info.checker != nullptr && !info.checker(&value, info.data, (cc_info){ -1, -1, C })) {
+    char * msg = hm_asprintf("Invalid value for floating-point number %s.", info.name);
     cwxMessageBox("Error", msg);
     free(msg);
     longjmp(abortGenJmp, 1);
@@ -86,11 +119,37 @@ static void CommandParamHypercubeGui(command_data * C, command_param param)
 { AddHypercubeArgs(C, GetIntValue(param.intVal, C)); }
 
 
+static int CommandParamFloatsGPC(command_param param)
+{ return param.nbFloatVals; }
+
+static void CommandParamFloatsGC(command_data * C, command_param param)
+{
+  size_t pIndex = C->param.dLen;
+  C->param.dLen += param.nbFloatVals;
+  REALLOC(C->param.d, C->param.dLen);
+  for (int index = 0; index < param.nbFloatVals; ++index) {
+    C->param.d[pIndex] = AddFloatField(param.floatVals[index], C);
+    ++pIndex;
+  }
+}
+
+static void CommandParamFloatsGui(command_data * C, command_param param)
+{
+  size_t pIndex = C->param.dLen;
+  C->param.dLen += param.nbFloatVals;
+  REALLOC(C->param.d, C->param.dLen);
+  for (int index = 0; index < param.nbFloatVals; ++index) {
+    C->param.d[pIndex] = GetFloatValue(param.floatVals[index], C);
+    ++pIndex;
+  }
+}
+
+
 int (* applyParamGuiPreCreation[CPARAM_COUNT])(command_param param) = {
   [CPARAM_INTS] = CommandParamIntsGPC,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
-  [CPARAM_HYPERCUBE] = CommandParamOneGPC,/*
-  [CPARAM_FLOATS] = CommandParamFloatsAG,
+  [CPARAM_HYPERCUBE] = CommandParamOneGPC,
+  [CPARAM_FLOATS] = CommandParamFloatsGPC,/*
   [CPARAM_STRINGS] = CommandParamStringsAG,
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
   [CPARAM_INTSEL] = CommandParamIntSelAG,
@@ -106,8 +165,8 @@ int (* applyParamGuiPreCreation[CPARAM_COUNT])(command_param param) = {
 apply_param_t applyParamGuiCreation[CPARAM_COUNT] = {
   [CPARAM_INTS] = CommandParamIntsGC,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
-  [CPARAM_HYPERCUBE] = CommandParamHypercubeGC,/*
-  [CPARAM_FLOATS] = CommandParamFloatsAG,
+  [CPARAM_HYPERCUBE] = CommandParamHypercubeGC,
+  [CPARAM_FLOATS] = CommandParamFloatsGC,/*
   [CPARAM_STRINGS] = CommandParamStringsAG,
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
   [CPARAM_INTSEL] = CommandParamIntSelAG,
@@ -123,8 +182,8 @@ apply_param_t applyParamGuiCreation[CPARAM_COUNT] = {
 apply_param_t applyParamGui[CPARAM_COUNT] = {
   [CPARAM_INTS] = CommandParamIntsGui,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
-  [CPARAM_HYPERCUBE] = CommandParamHypercubeGui,/*
-  [CPARAM_FLOATS] = CommandParamFloatsAG,
+  [CPARAM_HYPERCUBE] = CommandParamHypercubeGui,
+  [CPARAM_FLOATS] = CommandParamFloatsGui,/*
   [CPARAM_STRINGS] = CommandParamStringsAG,
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
   [CPARAM_INTSEL] = CommandParamIntSelAG,
