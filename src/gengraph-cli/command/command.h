@@ -648,6 +648,7 @@ void free_command_data(command_data * C);
 
 void AddHypercubeArgs(command_data * C, int nb);
 void PutIntsInCommand(command_data * C, int n, int const intArray[n]);
+void PutStringsInCommand(command_data * C, int n, char const * const strs[n]);
 
 
 typedef void (* apply_param_t)(command_data * C, command_param param);

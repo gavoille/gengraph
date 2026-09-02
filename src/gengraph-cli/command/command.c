@@ -185,7 +185,7 @@ void PutIntsInCommand(command_data * C, int n, int const intArray[n])
   C->param.iLen += n;
 }
 
-static void PutStringsInCommand(command_data * C, int n, char const * const strs[n])
+void PutStringsInCommand(command_data * C, int n, char const * const strs[n])
 /*
   Place les chaînes de caractères de strs, dupliquées, à la fin de
   C->param.s.
@@ -632,7 +632,7 @@ static void CommandParamQueryIdAG(command_data * C, command_param param)
 
 static void CommandParamFileStreamCL(command_data * C, command_param param)
 /*
-  Ajoute un chemin vers un fichier et un indicateur comme quoi c'est un
+  Lit un chemin vers un fichier et un indicateur comme quoi c'est un
   fichier (CP_FILE_STREAM).
 */
 {
@@ -641,7 +641,19 @@ static void CommandParamFileStreamCL(command_data * C, command_param param)
   PutIntsInCommand(C, 1, (int[]){ 0 });
 }
 
-static void CommandParamFileStreamAG(command_data * C, command_param param)
+static void CommandParamStringStreamCL(command_data * C, command_param param)
+/*
+  Lit une chaîne de caractères donnée faite pour être ouverte comme un
+  fichier, et un indicateur comme quoi ce n'est pas un chemin vers un
+  fichier (CP_STRING_STREAM).
+*/
+{
+  char const * desc = NextArg(param.stream.name);
+  PutStringsInCommand(C, 1, &desc);
+  PutIntsInCommand(C, 1, (int[]){ 1 });
+}
+
+static void CommandParamStringStreamAG(command_data * C, command_param param)
 /*
   Ajoute une chaîne de caractères donnée faite pour être ouverte comme
   un fichier, et un indicateur comme quoi ce n'est pas un chemin vers un
@@ -653,18 +665,6 @@ static void CommandParamFileStreamAG(command_data * C, command_param param)
   if (param.stream.withSel && param.stream.selGenValue != NULL) {
     C->param.sel = new_intsel(param.stream.selGenValue);
   }
-}
-
-static void CommandParamStringStreamCL(command_data * C, command_param param)
-/*
-  Ajoute une chaîne de caractères donnée faite pour être ouverte comme
-  un fichier, et un indicateur comme quoi ce n'est pas un chemin vers un
-  fichier (CP_STRING_STREAM).
-*/
-{
-  char const * desc = NextArg(param.stream.name);
-  PutStringsInCommand(C, 1, &desc);
-  PutIntsInCommand(C, 1, (int[]){ 1 });
 }
 
 static void CommandParamVariantCL(command_data * C, command_param param)
@@ -907,8 +907,8 @@ apply_param_t APPLY_COMMAND_PARAM_AG[] = {
   [CPARAM_QUERIES] = CommandParamQueries,
   [CPARAM_QUERY_GROUP] = CommandParamQueryGroup,
   [CPARAM_QUERY_ID] = CommandParamQueryIdAG,
-  [CPARAM_FILE_STREAM] = CommandParamFileStreamAG,
-  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,
+  [CPARAM_FILE_STREAM] = CommandParamStringStreamAG,
+  [CPARAM_STRING_STREAM] = CommandParamStringStreamAG,
   [CPARAM_VARIANT] = CommandParamVariantAG,
   [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
   [CPARAM_PROP] = CommandParamProp,

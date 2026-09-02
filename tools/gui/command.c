@@ -21,7 +21,7 @@ static int AddIntField(int_val_info info, command_data * C)
     minVal = bounds->minVal;
   }
   int value = paramValuePtr->intValue = info.generator(info.data, (cc_info){ -1, -1, C });
-  char label[strlen(info.name) + 1];
+  char label[strlen(info.name) + 2];
   sprintf(label, "%s:", info.name);
   cwxPanel_addContent(paramPanel, frame, (
     cwxStaticTextChild((0, 4, wxALIGN_CENTER | wxLEFT), label),
@@ -41,11 +41,26 @@ static int AddFloatField(float_val_info info, command_data * C)
     maxVal = bounds[1];
   }
   double value = paramValuePtr->floatValue = info.generator(info.data, (cc_info){ -1, -1, C });
-  char label[strlen(info.name) + 1];
+  char label[strlen(info.name) + 2];
   sprintf(label, "%s:", info.name);
   cwxPanel_addContent(paramPanel, frame, (
     cwxStaticTextChild((0, 4, wxALIGN_CENTER | wxLEFT), label),
     cwxSpinCtrlDoubleChild((0, 2, wxALIGN_CENTER | wxALL), minVal, maxVal, &paramValuePtr->floatValue),
+  ));
+  ++paramValuePtr;
+  return value;
+}
+
+static char * AddStringField(str_val_info info, command_data * C)
+{
+  (void)C;
+  snprintf(paramValuePtr->stringValue, array_len(paramValuePtr->stringValue), "%s", info.genValue);
+  char * value = StrDup(paramValuePtr->stringValue);
+  char label[strlen(info.name) + 2];
+  sprintf(label, "%s:", info.name);
+  cwxPanel_addContent(paramPanel, frame, (
+    cwxStaticTextChild((0, 4, wxALIGN_CENTER | wxLEFT), label),
+    cwxTextCtrlChild((1, 2, wxALIGN_CENTER | wxALL), array_len(paramValuePtr->stringValue) - 1, paramValuePtr->stringValue),
   ));
   ++paramValuePtr;
   return value;
@@ -158,6 +173,75 @@ static void CommandParamFloatsGui(command_data * C, command_param param)
 }
 
 
+static int CommandParamStringsGPC(command_param param)
+{ return param.nbStrVals; }
+
+static void CommandParamStringsGC(command_data * C, command_param param)
+{
+  size_t pIndex = C->param.sLen;
+  C->param.sLen += param.nbStrVals;
+  REALLOC(C->param.s, C->param.sLen);
+  for (int index = 0; index < param.nbStrVals; ++index) {
+    C->param.s[pIndex] = AddStringField(param.strVals[index], C);
+    ++pIndex;
+  }
+}
+
+static void CommandParamStringsGui(command_data * C, command_param param)
+{
+  size_t pIndex = C->param.sLen;
+  C->param.sLen += param.nbStrVals;
+  REALLOC(C->param.s, C->param.sLen);
+  for (int index = 0; index < param.nbStrVals; ++index) {
+    C->param.s[pIndex] = StrDup(paramValuePtr->stringValue);
+    ++paramValuePtr;
+    ++pIndex;
+  }
+}
+
+
+static void CommandParamFileStreamGC(command_data * C, command_param param)
+{
+  size_t pIndex = C->param.sLen;
+  ++C->param.sLen;
+  REALLOC(C->param.s, C->param.sLen);
+  str_val_info info = { param.stream.name, "" };
+  C->param.s[pIndex] = AddStringField(info, C);
+  PutIntsInCommand(C, 1, (int[]){ 0 });
+  ++pIndex;
+}
+
+static void CommandParamFileStreamGui(command_data * C, command_param param)
+{
+  (void)param;
+  char const * path = paramValuePtr->stringValue;
+  PutStringsInCommand(C, 1, &path);
+  PutIntsInCommand(C, 1, (int[]){ 0 });
+  ++paramValuePtr;
+}
+
+
+static void CommandParamStringStreamGC(command_data * C, command_param param)
+{
+  size_t pIndex = C->param.sLen;
+  ++C->param.sLen;
+  REALLOC(C->param.s, C->param.sLen);
+  str_val_info info = { param.stream.name, param.stream.genValue };
+  C->param.s[pIndex] = AddStringField(info, C);
+  PutIntsInCommand(C, 1, (int[]){ 1 });
+  ++pIndex;
+}
+
+static void CommandParamStringStreamGui(command_data * C, command_param param)
+{
+  (void)param;
+  char const * desc = paramValuePtr->stringValue;
+  PutStringsInCommand(C, 1, &desc);
+  PutIntsInCommand(C, 1, (int[]){ 1 });
+  ++paramValuePtr;
+}
+
+
 static void CommandParamVariantGC(command_data * C, command_param param)
 {
   paramValuePtr->intValue = randomu(param.variant.nb);
@@ -181,14 +265,14 @@ int (* applyParamGuiPreCreation[CPARAM_COUNT])(command_param param) = {
   [CPARAM_INTS] = CommandParamIntsGPC,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
   [CPARAM_HYPERCUBE] = CommandParamOneGPC,
-  [CPARAM_FLOATS] = CommandParamFloatsGPC,/*
-  [CPARAM_STRINGS] = CommandParamStringsAG,
+  [CPARAM_FLOATS] = CommandParamFloatsGPC,
+  [CPARAM_STRINGS] = CommandParamStringsGPC,/*
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
   [CPARAM_INTSEL] = CommandParamIntSelAG,
   //[CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
-  //[CPARAM_QUERY_ID] = CommandParamQueryIdAG,
-  [CPARAM_FILE_STREAM] = CommandParamFileStreamAG,
-  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,*/
+  //[CPARAM_QUERY_ID] = CommandParamQueryIdAG,*/
+  [CPARAM_FILE_STREAM] = CommandParamOneGPC,
+  [CPARAM_STRING_STREAM] = CommandParamOneGPC,
   [CPARAM_VARIANT] = CommandParamOneGPC,/*
   [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
   //[CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
@@ -199,14 +283,14 @@ apply_param_t applyParamGuiCreation[CPARAM_COUNT] = {
   [CPARAM_INTS] = CommandParamIntsGC,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
   [CPARAM_HYPERCUBE] = CommandParamHypercubeGC,
-  [CPARAM_FLOATS] = CommandParamFloatsGC,/*
-  [CPARAM_STRINGS] = CommandParamStringsAG,
+  [CPARAM_FLOATS] = CommandParamFloatsGC,
+  [CPARAM_STRINGS] = CommandParamStringsGC,/*
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
   [CPARAM_INTSEL] = CommandParamIntSelAG,
   //[CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
-  //[CPARAM_QUERY_ID] = CommandParamQueryIdAG,
-  [CPARAM_FILE_STREAM] = CommandParamFileStreamAG,
-  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,*/
+  //[CPARAM_QUERY_ID] = CommandParamQueryIdAG,*/
+  [CPARAM_FILE_STREAM] = CommandParamFileStreamGC,
+  [CPARAM_STRING_STREAM] = CommandParamStringStreamGC,
   [CPARAM_VARIANT] = CommandParamVariantGC,/*
   [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
   //[CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
@@ -216,14 +300,14 @@ apply_param_t applyParamGui[CPARAM_COUNT] = {
   [CPARAM_INTS] = CommandParamIntsGui,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
   [CPARAM_HYPERCUBE] = CommandParamHypercubeGui,
-  [CPARAM_FLOATS] = CommandParamFloatsGui,/*
-  [CPARAM_STRINGS] = CommandParamStringsAG,
+  [CPARAM_FLOATS] = CommandParamFloatsGui,
+  [CPARAM_STRINGS] = CommandParamStringsGui,/*
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
   [CPARAM_INTSEL] = CommandParamIntSelAG,
   //[CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
-  //[CPARAM_QUERY_ID] = CommandParamQueryIdAG,
-  [CPARAM_FILE_STREAM] = CommandParamFileStreamAG,
-  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,*/
+  //[CPARAM_QUERY_ID] = CommandParamQueryIdAG,*/
+  [CPARAM_FILE_STREAM] = CommandParamFileStreamGui,
+  [CPARAM_STRING_STREAM] = CommandParamStringStreamGui,
   [CPARAM_VARIANT] = CommandParamVariantGui,/*
   [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
   //[CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
