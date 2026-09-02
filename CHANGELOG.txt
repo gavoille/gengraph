@@ -996,17 +996,18 @@ HISTORIQUE
            point.
 
          Positionnements :
-         - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
-           [[``-xy bricks-[x|y]``]], [[``-xy inherit``]], [[``-xy-adj
-           apply-f``]].
          - Les options [[``-xy``]] ne servent maintenant qu'à choisir
            l'algorithme principal de génération des sommets, les autres
            sont renommées en [[``-xy-adj``]] et leur ordre d'exécution
            peut maintenant être choisi.
-         - [[``-xy-adj unique``]] génère maintenant à nouveau les points
-           au lieu de supprimer des sommets. Son ancien algorithme, qui
-           pouvait produire des incohérences voire des plantages, est
-           laissé à [[``-op unique-xy``]].
+         - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
+           [[``-xy bricks-[x|y]``]], [[``-xy inherit``]], [[``-xy-adj
+           apply-f``]].
+         - [[``-xy-adj unique``]], au lieu de supprimer des sommets,
+           relance maintenant la génération des points jusqu'à un nombre
+           d'essais donné. Son ancien algorithme, qui pouvait produire
+           des incohérences voire des plantages, est laissé à [[``-op
+           unique-xy``]].
 
          Refactorisations et tests :
          - Réécriture de la lecture des paramètres des graphes,

@@ -4879,13 +4879,13 @@ GRAPHES
 
          Graphe obtenu en connectant les sommets ``u`` et ``v``,
          calculés à partir de ``n`` variables qui sont les itérateurs de
-         ``n`` boucles « pour » imbriquées. Chaque argument est une
-         expression numérique entière pouvant utiliser les noms de
-         variable ``nom_i`` donnés précédemment. Le nombre de sommets
-         est un de plus que le plus grand numéro de sommet calculé,
-         cependant toute arête dont une extrémité est négative est
-         complètement ignorée. L'arête est également ignorée si l'une
-         des gardes n'est pas satisfaite.
+         ``n`` boucles « pour » imbriquées. Chaque argument (sauf les
+         ``nom_i``) est une expression numérique entière pouvant
+         utiliser les noms de variable ``nom_i`` donnés précédemment. Le
+         nombre de sommets est un de plus que le plus grand numéro de
+         sommet calculé, cependant toute arête dont une extrémité est
+         négative est complètement ignorée. L'arête est également
+         ignorée si l'une des gardes n'est pas satisfaite.
 
          Ex : gengraph [[\[]] [[{]] ''clique'' $k [[}times]] $((k+1)) [[\]]] ''-op union-d'' \
                 ''for-graph'' i 0 $k 1 j i $k 1 . . "(i*$k)+j" "((j+1)*$k)+i" \
