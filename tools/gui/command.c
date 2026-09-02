@@ -158,6 +158,25 @@ static void CommandParamFloatsGui(command_data * C, command_param param)
 }
 
 
+static void CommandParamVariantGC(command_data * C, command_param param)
+{
+  paramValuePtr->intValue = randomu(param.variant.nb);
+  Slice(const_string) choices = { param.variant.nb, param.variant.names };
+  cwxPanel_addContent(paramPanel, frame, (
+    cwxChoiceChild((0, 2, wxALIGN_CENTER | wxALL), choices, &paramValuePtr->intValue),
+  ));
+  PutIntsInCommand(C, 1, &paramValuePtr->intValue);
+  ++paramValuePtr;
+}
+
+static void CommandParamVariantGui(command_data * C, command_param param)
+{
+  (void)param;
+  PutIntsInCommand(C, 1, &paramValuePtr->intValue);
+  ++paramValuePtr;
+}
+
+
 int (* applyParamGuiPreCreation[CPARAM_COUNT])(command_param param) = {
   [CPARAM_INTS] = CommandParamIntsGPC,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
@@ -169,8 +188,8 @@ int (* applyParamGuiPreCreation[CPARAM_COUNT])(command_param param) = {
   //[CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
   //[CPARAM_QUERY_ID] = CommandParamQueryIdAG,
   [CPARAM_FILE_STREAM] = CommandParamFileStreamAG,
-  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,
-  [CPARAM_VARIANT] = CommandParamVariantAG,
+  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,*/
+  [CPARAM_VARIANT] = CommandParamOneGPC,/*
   [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
   //[CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
   //[CPARAM_CONDITIONAL] = CommandParamConditionalAG,*/
@@ -187,8 +206,8 @@ apply_param_t applyParamGuiCreation[CPARAM_COUNT] = {
   //[CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
   //[CPARAM_QUERY_ID] = CommandParamQueryIdAG,
   [CPARAM_FILE_STREAM] = CommandParamFileStreamAG,
-  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,
-  [CPARAM_VARIANT] = CommandParamVariantAG,
+  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,*/
+  [CPARAM_VARIANT] = CommandParamVariantGC,/*
   [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
   //[CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
   //[CPARAM_CONDITIONAL] = CommandParamConditionalAG,*/
@@ -204,8 +223,8 @@ apply_param_t applyParamGui[CPARAM_COUNT] = {
   //[CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
   //[CPARAM_QUERY_ID] = CommandParamQueryIdAG,
   [CPARAM_FILE_STREAM] = CommandParamFileStreamAG,
-  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,
-  [CPARAM_VARIANT] = CommandParamVariantAG,
+  [CPARAM_STRING_STREAM] = CommandParamFileStreamAG,*/
+  [CPARAM_VARIANT] = CommandParamVariantGui,/*
   [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
   //[CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
   //[CPARAM_CONDITIONAL] = CommandParamConditionalAG,*/
