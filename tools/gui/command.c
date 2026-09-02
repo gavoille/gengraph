@@ -5,6 +5,7 @@
 
 Slice(ParamValue) paramValues = {};
 ParamValue * paramValuePtr;
+int groupItem;
 
 
 static int AddIntField(int_val_info info, command_data * C)
@@ -74,6 +75,18 @@ static double GetFloatValue(float_val_info info, command_data * C)
   }
   ++paramValuePtr;
   return value;
+}
+
+
+static void CommandParamGenGroupGC(command_data * C, command_param param)
+{
+  (void)param;
+  C->isGroup = true;
+  groupItem = 0;
+  cwxPanel_addContent(paramPanel, frame, (
+    cwxStaticTextChild((0, 4, wxALIGN_CENTER | wxLEFT), "Group item:"),
+    cwxSpinCtrlChild((0, 2, wxALIGN_CENTER | wxALL), 0, INT_MAX, &groupItem),
+  ));
 }
 
 
@@ -163,6 +176,7 @@ int (* applyParamGuiPreCreation[CPARAM_COUNT])(command_param param) = {
   //[CPARAM_CONDITIONAL] = CommandParamConditionalAG,*/
 };
 apply_param_t applyParamGuiCreation[CPARAM_COUNT] = {
+  [CPARAM_GEN_GROUP] = CommandParamGenGroupGC,
   [CPARAM_INTS] = CommandParamIntsGC,
   //[CPARAM_INT_LIST] = CommandParamIntListAG,
   [CPARAM_HYPERCUBE] = CommandParamHypercubeGC,

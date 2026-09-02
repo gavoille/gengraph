@@ -15,6 +15,10 @@ int load(query * Q)
   if (Q->code == QUERY_INIT) {
     intsel_t * sel = NULL;
     HM_IStream * is = OpenIFile(Q->param.s[0], &sel, Q->param.i[0] == 1);
+    if (sel == NULL) {
+      sel = Q->param.sel;
+      Q->param.sel = NULL;
+    }
     Q->G = Stream2Group(is, sel, GCONV_SINGLE_GRAPH).G;
     hm_i_close(is);
     free_intsel(sel);
@@ -31,6 +35,10 @@ int group_load(query * Q)
 {
   intsel_t * sel = NULL;
   HM_IStream * is = OpenIFile(Q->param.s[0], &sel, Q->param.i[0] == 1);
+  if (sel == NULL) {
+    sel = Q->param.sel;
+    Q->param.sel = NULL;
+  }
   graph_group GG = Stream2Group(is, sel, 0).GG;
   hm_i_close(is);
   free_intsel(sel);

@@ -162,6 +162,22 @@ void generateGraph(void * arg)
   Q->directed = directedGraph;
   Q->loop = graphWithLoops;
   Q->fast = graphFastMode;
+  if (Q->isGroup) {
+    QueryInit(Q);
+    if ((size_t)groupItem >= Q->param.QLen) {
+      char * msg = hm_asprintf("Invalid group item because the group contains only %zu items.", Q->param.QLen);
+      cwxMessageBox("Error", msg, frame);
+      free(msg);
+      free_query(Q);
+      return;
+    }
+    query * subQ = Q->param.Q[groupItem];
+    swap(&Q->param.Q[groupItem], &Q->param.Q[Q->param.QLen - 1]);
+    --Q->param.QLen;
+    free_query(Q);
+    Q = subQ;
+    QueryInit(Q);
+  }
   Output(tmpSvgPath, Q, true);
   cwxStaticBitmap_loadImage(statBmp, tmpSvgPath);
 }

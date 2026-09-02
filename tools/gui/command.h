@@ -19,6 +19,7 @@ DeclareSlice(ParamValue);
 
 extern Slice(ParamValue) paramValues;
 extern ParamValue * paramValuePtr;
+extern int groupItem;
 
 extern int (* applyParamGuiPreCreation[CPARAM_COUNT])(command_param param);
 extern apply_param_t applyParamGuiCreation[CPARAM_COUNT], applyParamGui[CPARAM_COUNT];
