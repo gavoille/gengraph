@@ -140,16 +140,14 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
         return candidate;
       }
     }
-    if (nbNeighLn3 >= 1) {
-      // dernier cas : une propriété sur les nœuds non étudiés peut faire du candidat un gagnant (3d)
-      int hole[6] = { lineNode1, lineNode2 }, holeLen = 2;
-      hm_memcpy(hole + holeLen, neighOfBoth, nbNeighOfBoth);
-      holeLen += nbNeighOfBoth;
-      hm_memcpy(hole + holeLen, neighLn3, nbNeighLn3);
-      holeLen += nbNeighLn3;
-      if (!OtherNeighOfOne(bfs_info->n, bfs_info->queue, holeLen, hole, isNeighOfOne)) {
-        return candidate;
-      }
+    // dernier cas : une propriété sur les nœuds non étudiés peut faire du candidat un gagnant (3d)
+    int hole[6] = { lineNode1, lineNode2 }, holeLen = 2;
+    hm_memcpy(hole + holeLen, neighOfBoth, nbNeighOfBoth);
+    holeLen += nbNeighOfBoth;
+    hm_memcpy(hole + holeLen, neighLn3, nbNeighLn3);
+    holeLen += nbNeighLn3;
+    if (!OtherNeighOfOne(bfs_info->n, bfs_info->queue, holeLen, hole, isNeighOfOne)) {
+      return candidate;
     }
   }
 
