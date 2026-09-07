@@ -601,14 +601,14 @@ extern inline void * * list_cons_(void const * item, size_t item_size, void * li
 
 extern inline void * * list_decons_(void * list_addr);
 
-void * * list_cat_(void * list1_addr, void * list2)
+void * list_cat_(void * list1_addr, void * list2)
 {
    List(hm_byte) * list1 = list1_addr;
    while (*list1 != nullptr) {
       list1 = &(*list1)->next;
    }
    *list1 = (List(hm_byte))list2;
-   return (void * *)list1_addr;
+   return list1_addr;
 }
 
 void list_free(void * list)
@@ -639,6 +639,15 @@ size_t list_len_bounded(void * list, size_t limit)
       list_alias = list_alias->next;
    }
    return len;
+}
+
+void * list_rev_(void * list, size_t item_size, size_t offset, size_t elem_size)
+{
+   List(hm_byte) list_alias = list, result = nullptr;
+   for_list_ref (hm_byte, elem, &list_alias) {
+      list_cons_(elem, item_size, &result, offset, elem_size);
+   }
+   return result;
 }
 
 

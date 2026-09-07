@@ -14,8 +14,6 @@
 
 #include <cwx/cwx.h>
 
-#include <setjmp.h>
-
 
 // GenGraph CLI stuff
 query_stack QSTACK = { .cur = -1, .grpCur = -1 };
@@ -100,12 +98,13 @@ void graphClassChanged(void * arg)
 
   cwxPanel_setContent(&paramPanel, frame, wxHORIZONTAL, ());
   free(paramValues.data);
+  buildingGraphGUI = true;
   command_config const * conf = graphConfigs[chosenGraphClass];
   int nbValues = 0;
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param param = conf->params[paramIndex];
-    if (applyParamGuiPreCreation[param.type] != nullptr) {
-      nbValues += applyParamGuiPreCreation[param.type](param);
+    if (applyParamGUIPreCreation[param.type] != nullptr) {
+      nbValues += applyParamGUIPreCreation[param.type](param);
     }
   }
   paramValues = slice_new(ParamValue, nbValues);
@@ -114,8 +113,8 @@ void graphClassChanged(void * arg)
   paramValuePtr = paramValues.data;
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param param = conf->params[paramIndex];
-    if (applyParamGuiCreation[param.type] != nullptr) {
-      applyParamGuiCreation[param.type](&C, param);
+    if (applyParamGUICreation[param.type] != nullptr) {
+      applyParamGUICreation[param.type](&C, param);
     }
     if (param.type == CPARAM_DIRECTED) {
       cwxCheckBox_toggle(directedCheck);
@@ -127,6 +126,7 @@ void graphClassChanged(void * arg)
     }
   }
   free_command_data(&C);
+  buildingGraphGUI = false;
 
   char * url = hm_asprintf("%s#%s", docUrl, conf->names[0]);
   cwxWebView_loadUrl(webView, url);
@@ -152,8 +152,8 @@ void generateGraph(void * arg)
   paramValuePtr = paramValues.data;
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param param = conf->params[paramIndex];
-    if (applyParamGui[param.type] != nullptr) {
-      applyParamGui[param.type](&C, param);
+    if (applyParamGUI[param.type] != nullptr) {
+      applyParamGUI[param.type](&C, param);
     } else {
       APPLY_COMMAND_PARAM_AG[param.type](&C, param);
     }

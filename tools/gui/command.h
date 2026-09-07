@@ -9,10 +9,24 @@
 #include <setjmp.h>
 
 
+typedef struct {
+  int value;
+  cwxPanel panel;
+} IntListOneValue;
+
+DeclareList(IntListOneValue);
+
+typedef struct {
+  cwxPanel firstPanel;
+  int_list_info info;
+  List(IntListOneValue) list;
+} IntListValue;
+
 typedef union {
   int intValue;
   double floatValue;
   char stringValue[256];
+  IntListValue intListValue;
 } ParamValue;
 
 DeclareSlice(ParamValue);
@@ -20,9 +34,10 @@ DeclareSlice(ParamValue);
 extern Slice(ParamValue) paramValues;
 extern ParamValue * paramValuePtr;
 extern int groupItem;
+extern bool buildingGraphGUI;
 
-extern int (* applyParamGuiPreCreation[CPARAM_COUNT])(command_param param);
-extern apply_param_t applyParamGuiCreation[CPARAM_COUNT], applyParamGui[CPARAM_COUNT];
+extern int (* applyParamGUIPreCreation[CPARAM_COUNT])(command_param param);
+extern apply_param_t applyParamGUICreation[CPARAM_COUNT], applyParamGUI[CPARAM_COUNT];
 
 
 // main.c

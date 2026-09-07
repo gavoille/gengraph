@@ -677,7 +677,7 @@ CFUNC inline void * * list_decons_(void * list_addr)
 #define list_decons(list_addr) (opt_cast(list_addr) list_decons_(list_addr))
 #define list_deconsT(type, list_addr) ((List(type) *)list_decons_(list_addr))
 
-CFUNC void * * list_cat_(void * list1_addr, void * list2);
+CFUNC void * list_cat_(void * list1_addr, void * list2);
 #define list_cat(list1_addr, list2) (opt_cast(list1_addr) list_cat_(list1_addr, list2))
 #define list_catT(type, list1_addr, list2) ((List(type) *)list_cat_(list1_addr, list2))
 #define list_prepend(values, list_addr) \
@@ -694,6 +694,9 @@ CFUNC void list_free(void * list);
 
 CFUNC size_t list_len(void * list);
 CFUNC size_t list_len_bounded(void * list, size_t limit);
+
+CFUNC void * list_rev_(void * list, size_t item_size, size_t offset, size_t elem_size);
+#define list_rev(list) (opt_cast(list) list_rev_(list, sizeof(list->item), offsetof_inobj(*list, item), sizeof(*list)))
 
 
 #define DeclareDictEntry(type) \
