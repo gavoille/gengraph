@@ -155,10 +155,10 @@ static void AddIntListElem(void * arg)
 {
   IntListValue * value = arg;
   int tupleLen = value->info.item.tupleLenFromParamI >= 0 ? 1 : value->info.item.tupleLen,
-    valIndex = list_len(value->list) / tupleLen;
-  for (int tupleIndex = 0; tupleIndex < tupleLen; ++tupleIndex) {
+    tupleIndex = list_len(value->list) / tupleLen;
+  for (int valIndex = 0; valIndex < tupleLen; ++valIndex) {
     list_cons((IntListOneValue){}, &value->list);
-    AddIntField(value->info.item.vals[tupleIndex], (cc_info){ tupleIndex, valIndex, nullptr }, value);
+    AddIntField(value->info.item.vals[valIndex], (cc_info){ tupleIndex, valIndex, nullptr }, value);
   }
 }
 
@@ -169,7 +169,7 @@ static void RemoveIntListElem(void * arg)
     return;
   }
   int tupleLen = value->info.item.tupleLenFromParamI >= 0 ? 1 : value->info.item.tupleLen;
-  for (int tupleIndex = 0; tupleIndex < tupleLen; ++tupleIndex) {
+  for (int valIndex = 0; valIndex < tupleLen; ++valIndex) {
     cwxPanel * panel = value->list->next == nullptr ? &value->firstPanel : &value->list->next->item.panel;
     cwxPanel_setContent(panel, frame, wxHORIZONTAL, ());
     list_decons(&value->list);
@@ -198,7 +198,7 @@ static void CommandParamIntListGC(command_data * C, command_param param)
     cwxButtonChild((0, 2, wxALIGN_CENTER | wxRIGHT | wxTOP | wxBOTTOM), "−", &RemoveIntListElem, &paramValuePtr->intListValue),
     cwxPanelChild((0, 0, wxALIGN_CENTER), &paramValuePtr->intListValue.firstPanel),
   ));
-  /*for (int valIndex = 0; valIndex < nbTuples; ++valIndex) {
+  for (int valIndex = 0; valIndex < nbTuples; ++valIndex) {
     AddIntListElem(&paramValuePtr->intListValue);
     List(IntListOneValue) list = paramValuePtr->intListValue.list;
     for (int tupleIndex = tupleLen - 1; tupleIndex >= 0; --tupleIndex) {
@@ -206,7 +206,7 @@ static void CommandParamIntListGC(command_data * C, command_param param)
       C->param.i[pIndex] = list->item.value;
       list = list->next;
     }
-  }*/
+  }
   ++paramValuePtr;
 }
 
@@ -221,10 +221,22 @@ static void CommandParamIntListGUI(command_data * C, command_param param)
   int_list_info info = param.intList;
   bool tuplesParamLen = info.item.tupleLenFromParamI >= 0;
   int tupleLen = tuplesParamLen ? C->param.i[info.item.tupleLenFromParamI] : info.item.tupleLen;
-  for (int index = 0; index < nbVals; ++index) {
+  List(IntListOneValue) revList = list_rev(paramValuePtr->intListValue.list);
+  int index = 0;
+  for_list (IntListOneValue, value, revList) {
+    int_val_info valInfo = info.item.vals[tuplesParamLen ? 0 : index % tupleLen];
     ++pIndex;
-    C->param.i[pIndex] = GetIntValue(param.intList.item.vals[tuplesParamLen ? 0 : index % tupleLen], C);
+    C->param.i[pIndex] = value.value;
+    cc_info ccInfo = { index / tupleLen, index % tupleLen, C };
+    if (valInfo.checker != nullptr && !valInfo.checker(&C->param.i[pIndex], valInfo.data, ccInfo)) {
+      char * msg = hm_asprintf("Invalid value for integer %s.", valInfo.name);
+      cwxMessageBox("Error", msg);
+      free(msg);
+      longjmp(abortGenJmp, 1);
+    }
+    ++index;
   }
+  list_free(revList);
   ++paramValuePtr;
 }
 

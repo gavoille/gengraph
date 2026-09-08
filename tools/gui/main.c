@@ -85,6 +85,22 @@ void graphClassChanged(void * arg)
   if (chosenGraphClass == prevChosenGraphClass) {
     return;
   }
+
+  if (paramValues.data != nullptr) {
+    command_config const * oldConf = graphConfigs[prevChosenGraphClass];
+    paramValuePtr = paramValues.data;
+    for (int paramIndex = 0; paramIndex < oldConf->nbParams; ++paramIndex) {
+      command_param param = oldConf->params[paramIndex];
+      if (param.type == CPARAM_INT_LIST) {
+        list_free(paramValuePtr->intListValue.list);
+      }
+      if (applyParamGUIPreCreation[param.type] != nullptr) {
+        paramValuePtr += applyParamGUIPreCreation[param.type](param);
+      }
+    }
+    free(paramValues.data);
+  }
+
   prevChosenGraphClass = chosenGraphClass;
 
   cwxStaticBitmap_loadImage(statBmp, nullptr);
@@ -97,7 +113,6 @@ void graphClassChanged(void * arg)
   }
 
   cwxPanel_setContent(&paramPanel, frame, wxHORIZONTAL, ());
-  free(paramValues.data);
   buildingGraphGUI = true;
   command_config const * conf = graphConfigs[chosenGraphClass];
   int nbValues = 0;
