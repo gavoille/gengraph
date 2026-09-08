@@ -229,7 +229,9 @@ static void CommandParamIntListGUI(command_data * C, command_param param)
     C->param.i[pIndex] = value.value;
     cc_info ccInfo = { index / tupleLen, index % tupleLen, C };
     if (valInfo.checker != nullptr && !valInfo.checker(&C->param.i[pIndex], valInfo.data, ccInfo)) {
-      char * msg = hm_asprintf("Invalid value for integer %s.", valInfo.name);
+      char name[NAMEMAX];
+      info.item.getName(valInfo.name, name, ccInfo);
+      char * msg = hm_asprintf("Invalid value for integer %s.", name);
       cwxMessageBox("Error", msg);
       free(msg);
       longjmp(abortGenJmp, 1);
