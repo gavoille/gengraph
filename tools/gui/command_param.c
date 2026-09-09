@@ -1,4 +1,4 @@
-#include "command.h"
+#include "command_param.h"
 
 
 Slice(ParamValue) paramValues = {};
@@ -39,7 +39,7 @@ static int AddIntField(int_val_info info, cc_info ccInfo, IntListValue * listVal
     cwxPanel_setContent(panel, frame, wxHORIZONTAL, (
       cwxStaticTextChild((0, 4, wxALIGN_CENTER | wxLEFT), label),
       cwxSpinCtrlChild((0, 2, wxALIGN_CENTER | wxALL), minVal, maxVal, &listValue->list->item.value),
-      cwxPanelChild((0, 0, wxALIGN_CENTER), &listValue->list->item.panel),
+      cwxPanelChild((0, 0, wxEXPAND), &listValue->list->item.panel),
     ));
   }
   return value;
@@ -196,7 +196,7 @@ static void CommandParamIntListGC(command_data * C, command_param param)
     cwxStaticTextChild((0, 4, wxALIGN_CENTER | wxLEFT), label),
     cwxButtonChild((0, 2, wxALIGN_CENTER | wxLEFT | wxTOP | wxBOTTOM), "+", &AddIntListElem, &paramValuePtr->intListValue),
     cwxButtonChild((0, 2, wxALIGN_CENTER | wxRIGHT | wxTOP | wxBOTTOM), "−", &RemoveIntListElem, &paramValuePtr->intListValue),
-    cwxPanelChild((0, 0, wxALIGN_CENTER), &paramValuePtr->intListValue.firstPanel),
+    cwxPanelChild((0, 0, wxEXPAND), &paramValuePtr->intListValue.firstPanel),
   ));
   for (int valIndex = 0; valIndex < nbTuples; ++valIndex) {
     AddIntListElem(&paramValuePtr->intListValue);

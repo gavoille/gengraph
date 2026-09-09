@@ -3,7 +3,7 @@
 #endif
 
 
-#include "command.h"
+#include "command_param.h"
 #include <gengraph-formats/format.h>
 #include <gengraph-formats/color.h>
 #include <gengraph-cli/config.h>
@@ -79,13 +79,9 @@ void quit(void * arg)
 }
 
 
-void graphClassChanged(void * arg)
+void reloadParamPanel(void * arg)
 {
   (void)arg;
-  if (chosenGraphClass == prevChosenGraphClass) {
-    return;
-  }
-
   if (paramValues.data != nullptr) {
     command_config const * oldConf = graphConfigs[prevChosenGraphClass];
     paramValuePtr = paramValues.data;
@@ -102,8 +98,6 @@ void graphClassChanged(void * arg)
   }
 
   prevChosenGraphClass = chosenGraphClass;
-
-  cwxStaticBitmap_loadImage(statBmp, nullptr);
 
   if (directedGraph) {
     cwxCheckBox_toggle(directedCheck);
@@ -142,17 +136,22 @@ void graphClassChanged(void * arg)
   }
   free_command_data(&C);
   buildingGraphGUI = false;
-
-  char * url = hm_asprintf("%s#%s", docUrl, conf->names[0]);
-  cwxWebView_loadUrl(webView, url);
-  free(url);
 }
 
-void reloadParamPanel(void * arg)
+void graphClassChanged(void * arg)
 {
   (void)arg;
-  prevChosenGraphClass = -1;
-  graphClassChanged(nullptr);
+  if (chosenGraphClass == prevChosenGraphClass) {
+    return;
+  }
+
+  reloadParamPanel(nullptr);
+
+  cwxStaticBitmap_loadImage(statBmp, nullptr);
+
+  char * url = hm_asprintf("%s#%s", docUrl, graphConfigs[chosenGraphClass]->names[0]);
+  cwxWebView_loadUrl(webView, url);
+  free(url);
 }
 
 void generateGraph(void * arg)

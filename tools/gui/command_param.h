@@ -1,5 +1,5 @@
-#ifndef GENGRAPH_GUI_COMMAND_H
-#define GENGRAPH_GUI_COMMAND_H
+#ifndef GENGRAPH_GUI_COMMAND_PARAM_H
+#define GENGRAPH_GUI_COMMAND_PARAM_H
 
 
 #include <gengraph-cli/command/command.h>
