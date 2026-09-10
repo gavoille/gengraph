@@ -67,7 +67,7 @@ graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges)
   return G;
 }
 
-couple * Graph2Edges(graph* G)
+couple * Graph2Edges(graph * G)
 /*
   Construit la liste des arêtes de G, chaque arête uv ne figure qu'une
   seule fois. On a, pour tout i, E[i].i < E[i].j. Le champ G->m est
@@ -75,7 +75,8 @@ couple * Graph2Edges(graph* G)
 */
 {
   assert(G->sym);
-  long const m = G->m = CountEdges(G), n = G->n;
+  long const m = G->m = CountEdges(G);
+  int const n = G->n;
   int j = 0;
   NALLOC(couple, E, m);
   for (int u = 0; u < n; ++u){

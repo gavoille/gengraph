@@ -901,8 +901,10 @@ OPTIONS
             Applique une fonction aux coordonnées : ``f_x`` aux
             abscisses et ``f_y`` aux ordonnées. Les variables ``x`` et
             ``y`` peuvent (et doivent surement) être utilisées dans les
-            expressions. Cela peut servir par exemple à effectuer une
-            translation, inverser les coordonnées, prendre leur opposé
+            expressions, ainsi que les coordonnées de la boîte
+            englobante avec ``bx``, ``by``, ``bx2``, ``by2``, ``bw`` et
+            ``bh``. Cela peut servir par exemple à effectuer une
+            translation, échanger les coordonnées, retourner les points
             ou les mettre à l'échelle.
 
             Ex : gengraph ''mesh'' 11 11 [[-xy mesh-x]] 11 [[-xy-adj round]] 1 [[-xy-adj box]] 2 2 \

@@ -96,7 +96,9 @@ void free_query_xy_command(query_xy_command * xyCmd)
 static rectangle BoundingBox(int n, point const pos[n])
 /* Renvoie la boîte englobante correspondant aux points donnés. */
 {
-  if (n <= 0) return (rectangle){};
+  if (n <= 0) {
+    return (rectangle){};
+  }
   rectangle bbox = { pos[0].x, pos[0].y, pos[0].x, pos[0].y };
   for (int i = 1; i < n; ++i) {
     bbox.xMin = min(bbox.xMin, pos[i].x);
@@ -792,7 +794,13 @@ static void XYAdj_ApplyF(query * Q, query_xy_command * xyCmd)
   }
 
   // applique la fonction
-  Slice(FDVarAssign) vars = slice_on_values(FDVarAssign, { "x" }, { "y" });
+  rectangle bbox = BoundingBox(Q->n, Q->xy->pos);
+  Slice(FDVarAssign) vars = slice_on_values(FDVarAssign,
+    { "x" }, { "y" },
+    { "bx", .value.f = bbox.xMin }, { "by", .value.f = bbox.yMin },
+    { "bx2", .value.f = bbox.xMax }, { "by2", .value.f = bbox.yMax },
+    { "bw", .value.f = bbox.xMax - bbox.xMin }, { "bh", .value.f = bbox.yMax - bbox.yMin },
+  );
   for (int i = 0; i < Q->n; ++i) {
     vars.data[0].value.f = Q->xy->pos[i].x;
     vars.data[1].value.f = Q->xy->pos[i].y;

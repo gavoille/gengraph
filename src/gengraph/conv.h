@@ -8,7 +8,7 @@
 graph * Matrix2Graph(int n, bool M[n][n]);
 bool * Graph2Matrix(graph const * G);
 graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges);
-couple * Graph2Edges(graph* G);
+couple * Graph2Edges(graph * G);
 
 
 #endif
