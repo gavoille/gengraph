@@ -1,7 +1,7 @@
 #include "color.h"
 #include "out.h"
-#include <gengraph/util/misc.h>
-#include <gengraph/util/sort.h>
+#include <gengraph/comput/misc.h>
+#include <gengraph/comput/sort.h>
 #include <gengraph/graph.h>
 #include <gengraph/algos/algos.h>
 

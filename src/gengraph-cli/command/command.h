@@ -3,7 +3,7 @@
 
 
 #include "../common.h"
-#include <gengraph/util/misc.h>
+#include <gengraph/comput/misc.h>
 #include <gengraph/query.h>
 #include <gengraph/xy.h>
 

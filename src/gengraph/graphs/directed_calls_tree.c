@@ -1,5 +1,5 @@
 #include "common.h"
-#include "../util/func_def.h"
+#include "../syntax/func_def.h"
 
 
 int calls_tree(query * Q)

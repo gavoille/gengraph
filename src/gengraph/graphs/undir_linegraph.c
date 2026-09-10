@@ -1,6 +1,6 @@
 #include "common.h"
 #include "../graph.h"
-#include "../util/misc.h"
+#include "../comput/misc.h"
 
 
 int linegraph(query * Q)

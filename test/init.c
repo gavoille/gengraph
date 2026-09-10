@@ -1,5 +1,5 @@
 #include "common.h"
-#include "gengraph/selectors.h"
+#include "gengraph/syntax/selectors.h"
 #include <gengraph/graph.h>
 #include <gengraph/graphs/graphs.h>
 #include <gengraph-cli/util.h>

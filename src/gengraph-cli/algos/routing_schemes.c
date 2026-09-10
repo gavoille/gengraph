@@ -1,11 +1,11 @@
 #include "routing_schemes.h"
-#include "../util/misc.h"
-#include "../util/math.h"
-#include "../util/sort.h"
-#include "../query.h"
-#include "algos.h"
-#include <gengraph-cli/algos/check_print.h>
-#include <gengraph-cli/util.h>
+#include "../util.h"
+#include "check_print.h"
+#include <gengraph/comput/misc.h>
+#include <gengraph/comput/math.h>
+#include <gengraph/comput/sort.h>
+#include <gengraph/query.h>
+#include <gengraph/algos/algos.h>
 
 #include <locale.h>
 

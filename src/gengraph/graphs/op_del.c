@@ -1,8 +1,8 @@
 #include "common.h"
-#include "../util/misc.h"
-#include "../util/sort.h"
-#include "../util/query.h"
-#include "../selectors.h"
+#include "../comput/misc.h"
+#include "../comput/sort.h"
+#include "../comput/query.h"
+#include "../syntax/selectors.h"
 #include "../graph.h"
 #include "../algos/algos.h"
 

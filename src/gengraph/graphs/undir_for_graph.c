@@ -1,6 +1,6 @@
 #include "common.h"
 #include "../graph.h"
-#include "../util/func_def.h"
+#include "../syntax/func_def.h"
 
 
 #define VAR_SLOTS 4

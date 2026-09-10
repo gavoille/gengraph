@@ -1,5 +1,5 @@
 #include "../common.h"
-#include <gengraph/util/misc.h>
+#include <gengraph/comput/misc.h>
 #include <gengraph/algos/algos.h>
 
 

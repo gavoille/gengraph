@@ -1,9 +1,9 @@
 #include "xy.h"
 #include "query.h"
-#include "util/misc.h"
-#include "util/sort.h"
-#include "util/math.h"
-#include "util/func_def.h"
+#include "comput/misc.h"
+#include "comput/sort.h"
+#include "comput/math.h"
+#include "syntax/func_def.h"
 
 
 typedef void (* const cmd_func_t)(query * Q, query_xy_command * xyCmd);

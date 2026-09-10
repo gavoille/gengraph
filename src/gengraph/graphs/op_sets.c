@@ -1,5 +1,5 @@
 #include "common.h"
-#include "../util/sort.h"
+#include "../comput/sort.h"
 
 
 int op_union(query * Q)

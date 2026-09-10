@@ -1,8 +1,8 @@
 #include "common.h"
-#include "../util/misc.h"
-#include "../util/math.h"
-#include "../util/query.h"
-#include "../util/sets.h"
+#include "../comput/misc.h"
+#include "../comput/math.h"
+#include "../comput/query.h"
+#include "../comput/sets.h"
 #include "../xy.h"
 
 

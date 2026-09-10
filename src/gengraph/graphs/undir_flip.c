@@ -1,6 +1,6 @@
 #include "common.h"
-#include "../util/math.h"
-#include "../util/query.h"
+#include "../comput/math.h"
+#include "../comput/query.h"
 
 
 int NextDyck(int *X, int n)

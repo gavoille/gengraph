@@ -306,8 +306,8 @@ void name_vector(char * S, int const* R, int n, cstring sep, cstring par, int d,
   // parcourt R dans un sens ou l'autre
   S[0]='\0'; // vide la chaîne S
   while(i!=b){
-    p+=snprintf(S+p,NAMEMAX-p,f,R[i]);
-    if (p>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+    p+=snprintf(S+p,V_NAME_MAX-p,f,R[i]);
+    if (p>V_NAME_MAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     i += c;
     if(i!=b) p+=sprintf(S+p,"%s",sep);
   }
@@ -335,7 +335,7 @@ void name_base(char * S, int u, int b, int n, cstring sep, cstring par, int d)
 */
 {
   if(b<2) return;
-  int R[NAMEMAX],i=0;
+  int R[V_NAME_MAX],i=0;
   do R[i++]=u%b, u/=b; while(u>0); // écrit au moins un chiffre
   if(n<=0) n=i; // n=i=nombre chiffres écrits dans R
   else for(;i<n;++i) R[i]=0; // sinon remplit le reste avec des 0

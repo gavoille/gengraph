@@ -1,7 +1,7 @@
 #include "common.h"
-#include "../util/misc.h"
-#include "../util/query.h"
-#include "../util/sort.h"
+#include "../comput/misc.h"
+#include "../comput/query.h"
+#include "../comput/sort.h"
 #include "../graph.h"
 #include "../xy.h"
 

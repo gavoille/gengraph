@@ -1,5 +1,5 @@
 #include "algos.h"
-#include "../conv.h"
+#include "../comput/conv.h"
 
 
 typedef struct {

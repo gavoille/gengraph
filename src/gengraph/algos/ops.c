@@ -1,7 +1,7 @@
 #include "algos.h"
-#include "../util/misc.h"
-#include "../util/sort.h"
-#include "../conv.h"
+#include "../comput/misc.h"
+#include "../comput/sort.h"
+#include "../comput/conv.h"
 
 
 static void StoreWeights(double * * W, int * counts, int d, int const L[d], double const inW[d])

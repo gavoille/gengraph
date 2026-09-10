@@ -2,7 +2,7 @@
 #include "format.h"
 #include "color.h"
 #include <gengraph/xy.h>
-#include <gengraph/util/misc.h>
+#include <gengraph/comput/misc.h>
 
 #include <ctype.h>
 

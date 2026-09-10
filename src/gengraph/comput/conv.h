@@ -1,8 +1,8 @@
-#ifndef GENGRAPH_CONV_H
-#define GENGRAPH_CONV_H
+#ifndef GENGRAPH_COMPUT_CONV_H
+#define GENGRAPH_COMPUT_CONV_H
 
 
-#include "graph.h"
+#include "../graph.h"
 
 
 graph * Matrix2Graph(int n, bool M[n][n]);

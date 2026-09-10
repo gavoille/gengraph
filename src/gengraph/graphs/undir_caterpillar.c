@@ -1,5 +1,5 @@
 #include "common.h"
-#include "../util/misc.h"
+#include "../comput/misc.h"
 
 
 int caterpillar(query * Q)

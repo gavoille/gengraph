@@ -1,5 +1,6 @@
 #include "in.h"
-#include <gengraph/util/misc.h>
+#include <gengraph/comput/misc.h>
+#include <gengraph/syntax/selectors.h>
 #include <gengraph/query.h>
 
 

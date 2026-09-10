@@ -1,7 +1,7 @@
 #include "common.h"
-#include "../util/math.h"
-#include "../util/sort.h"
-#include "../util/sets.h"
+#include "../comput/math.h"
+#include "../comput/sort.h"
+#include "../comput/sets.h"
 
 
 int behrend(query* Q)

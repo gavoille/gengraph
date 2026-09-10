@@ -1,7 +1,7 @@
 #include "algos.h"
 #include "exploration.h"
-#include "../util/sort.h"
-#include "../conv.h"
+#include "../comput/sort.h"
+#include "../comput/conv.h"
 
 
 typedef struct {

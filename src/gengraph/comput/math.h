@@ -1,5 +1,5 @@
-#ifndef GENGRAPH_UTIL_MATH_H
-#define GENGRAPH_UTIL_MATH_H
+#ifndef GENGRAPH_COMPUT_MATH_H
+#define GENGRAPH_COMPUT_MATH_H
 
 
 #include "../graph.h"
@@ -17,7 +17,7 @@
 */
 inline int iceil(int x, int y) { return x/y + (((x<0)!=(y>0))&&(x%y!=0)); }
 
-int IntPower(int nb, int exp);
+int IntPower(int base, int exp);
 
 
 inline double StdDev(double s1, double s2, int n)

@@ -1,6 +1,6 @@
 #include "../common.h"
-#include <gengraph/util/misc.h>
-#include <gengraph/util/math.h>
+#include <gengraph/comput/misc.h>
+#include <gengraph/comput/math.h>
 #include <gengraph/algos/algos.h>
 
 

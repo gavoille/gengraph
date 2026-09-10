@@ -2,8 +2,8 @@
 #include "check_print.h"
 #include "../help.h"
 #include <gengraph/xy.h>
-#include <gengraph/util/math.h>
-#include <gengraph/util/misc.h>
+#include <gengraph/comput/math.h>
+#include <gengraph/comput/misc.h>
 #include <gengraph/algos/algos.h>
 #include <gengraph/algos/path.h>
 #include <gengraph-formats/format.h>

@@ -1,7 +1,7 @@
 #include "common.h"
-#include "../util/math.h"
-#include "../util/query.h"
-#include "../util/sets.h"
+#include "../comput/math.h"
+#include "../comput/query.h"
+#include "../comput/sets.h"
 
 
 struct optim {

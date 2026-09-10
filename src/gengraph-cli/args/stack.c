@@ -2,7 +2,7 @@
 #include "../util.h"
 #include "../algos/tests.h"
 #include "../command/args.h"
-#include <gengraph/util/sort.h>
+#include <gengraph/comput/sort.h>
 #include <gengraph/query.h>
 
 

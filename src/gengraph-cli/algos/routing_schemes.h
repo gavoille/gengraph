@@ -1,8 +1,9 @@
-#ifndef GENGRAPH_ALGOS_ROUTING_SCHEMES_H
-#define GENGRAPH_ALGOS_ROUTING_SCHEMES_H
+#ifndef GENGRAPH_CLI_ALGOS_ROUTING_SCHEMES_H
+#define GENGRAPH_CLI_ALGOS_ROUTING_SCHEMES_H
 
 
-#include "exploration.h"
+#include "../common.h"
+#include <gengraph/algos/exploration.h>
 
 
 typedef struct query query;

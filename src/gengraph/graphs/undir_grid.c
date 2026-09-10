@@ -1,5 +1,5 @@
 #include "common.h"
-#include "../util/query.h"
+#include "../comput/query.h"
 
 
 #define DIMAX 64 // dimension maximum pour un graphe (hypercube, pancake...)

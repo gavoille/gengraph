@@ -1,6 +1,6 @@
 #include "util.h"
 #include "args/args.h"
-#include <gengraph/util/misc.h>
+#include <gengraph/comput/misc.h>
 #include <gengraph-formats/format.h>
 
 #ifdef USE_WX

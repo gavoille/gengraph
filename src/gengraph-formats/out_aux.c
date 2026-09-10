@@ -1,6 +1,6 @@
 #include "out.h"
 #include "format.h"
-#include <gengraph/util/misc.h>
+#include <gengraph/comput/misc.h>
 #include <gengraph/xy.h>
 #include <gengraph/algos/algos.h>
 

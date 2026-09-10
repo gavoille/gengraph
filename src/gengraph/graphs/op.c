@@ -1,6 +1,6 @@
 #include "common.h"
-#include "../util/sort.h"
-#include "../util/misc.h"
+#include "../comput/sort.h"
+#include "../comput/misc.h"
 #include "../xy.h"
 
 

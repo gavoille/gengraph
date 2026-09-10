@@ -1,8 +1,8 @@
-#ifndef GENGRAPH_SELECTORS_H
-#define GENGRAPH_SELECTORS_H
+#ifndef GENGRAPH_SYNTAX_SELECTORS_H
+#define GENGRAPH_SYNTAX_SELECTORS_H
 
 
-#include "common.h"
+#include "../common.h"
 
 
 // Type opaque pour le filtrage d'entiers (principalement pour load et -test prop)

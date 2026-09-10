@@ -1,5 +1,5 @@
 #include "common.h"
-#include "../util/misc.h"
+#include "../comput/misc.h"
 
 
 int squashed(query* Q)
@@ -50,7 +50,7 @@ int squashed(query* Q)
   switch(Q->code){
 
   case QUERY_NAME:{
-    if(k>NAMEMAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+    if(k>V_NAME_MAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     Q->name[0]='\0';
     t=0;
     int (*rep)[k]=Q->data;

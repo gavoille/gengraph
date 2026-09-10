@@ -1,6 +1,6 @@
 #include "algos.h"
-#include "../util/sort.h"
-#include "../util/sets.h"
+#include "../comput/sort.h"
+#include "../comput/sets.h"
 #include "../query.h"
 #include "../xy.h"
 #include "../graph.h"

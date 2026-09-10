@@ -1,6 +1,6 @@
 #include "common.h"
-#include "../util/misc.h"
-#include "../util/sort.h"
+#include "../comput/misc.h"
+#include "../comput/sort.h"
 #include "../graph.h"
 #include "../algos/algos.h"
 

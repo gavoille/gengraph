@@ -1,5 +1,5 @@
-#ifndef GENGRAPH_UTIL_MISC_H
-#define GENGRAPH_UTIL_MISC_H
+#ifndef GENGRAPH_COMPUT_MISC_H
+#define GENGRAPH_COMPUT_MISC_H
 
 
 #include "../common.h"

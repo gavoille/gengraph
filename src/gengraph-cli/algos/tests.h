@@ -4,7 +4,7 @@
 
 #include "props.h"
 #include <gengraph/graph.h>
-#include <gengraph/selectors.h>
+#include <gengraph/syntax/selectors.h>
 
 
 typedef struct qtest_t qtest_t;

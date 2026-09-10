@@ -1,5 +1,5 @@
 #include "configs.h"
-#include <gengraph/util/math.h>
+#include <gengraph/comput/math.h>
 #include <gengraph/xy.h>
 #include <gengraph/graphs/graphs.h>
 

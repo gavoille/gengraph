@@ -30,7 +30,7 @@ static int AddIntField(int_val_info info, cc_info ccInfo, IntListValue * listVal
     ));
     ++paramValuePtr;
   } else {
-    char name[NAMEMAX];
+    char name[V_NAME_MAX];
     listValue->info.item.getName(info.name, name, ccInfo);
     char label[strlen(name) + 2];
     sprintf(label, "%s:", name);
@@ -229,7 +229,7 @@ static void CommandParamIntListGUI(command_data * C, command_param param)
     C->param.i[pIndex] = value.value;
     cc_info ccInfo = { index / tupleLen, index % tupleLen, C };
     if (valInfo.checker != nullptr && !valInfo.checker(&C->param.i[pIndex], valInfo.data, ccInfo)) {
-      char name[NAMEMAX];
+      char name[V_NAME_MAX];
       info.item.getName(valInfo.name, name, ccInfo);
       char * msg = hm_asprintf("Invalid value for integer %s.", name);
       cwxMessageBox("Error", msg);

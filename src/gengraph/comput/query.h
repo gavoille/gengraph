@@ -1,5 +1,5 @@
-#ifndef GENGRAPH_UTIL_QUERY_H
-#define GENGRAPH_UTIL_QUERY_H
+#ifndef GENGRAPH_COMPUT_QUERY_H
+#define GENGRAPH_COMPUT_QUERY_H
 
 
 #include "../query.h"

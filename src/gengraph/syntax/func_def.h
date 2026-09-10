@@ -1,3 +1,7 @@
+#ifndef GENGRAPH_SYNTAX_FUNC_DEF_H
+#define GENGRAPH_SYNTAX_FUNC_DEF_H
+
+
 #include "../common.h"
 
 
@@ -172,3 +176,6 @@ bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase);
 bool FDEvalGuard(FDFuncEval funcEval, FDExpression guard);
 FDExprResult FDEvalExpression(FDFuncEval funcEval, FDExpression expr, int index, int parent);
 FDExprResult FDEvalCall(FDFuncEval funcEval, int index, int parent);
+
+
+#endif

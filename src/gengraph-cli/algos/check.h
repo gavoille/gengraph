@@ -3,7 +3,7 @@
 
 
 #include "../common.h"
-#include <gengraph/algos/routing_schemes.h>
+#include "routing_schemes.h"
 
 
 typedef struct graph graph;

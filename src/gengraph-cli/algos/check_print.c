@@ -1,6 +1,6 @@
 #include "check_print.h"
-#include <gengraph/util/math.h>
-#include <gengraph/util/sort.h>
+#include <gengraph/comput/math.h>
+#include <gengraph/comput/sort.h>
 #include <gengraph/algos/path.h>
 #include <gengraph-formats/format.h>
 

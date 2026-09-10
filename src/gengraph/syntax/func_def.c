@@ -1,5 +1,5 @@
 #include "func_def.h"
-#include "math.h"
+#include "../comput/math.h"
 
 #include <ctype.h>
 

@@ -1,5 +1,5 @@
 #include "conv.h"
-#include "algos/algos.h"
+#include "../algos/algos.h"
 
 
 graph * Matrix2Graph(int n, bool M[n][n])

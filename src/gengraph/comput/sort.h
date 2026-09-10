@@ -1,5 +1,5 @@
-#ifndef GENGRAPH_UTIL_SORT_H
-#define GENGRAPH_UTIL_SORT_H
+#ifndef GENGRAPH_COMPUT_SORT_H
+#define GENGRAPH_COMPUT_SORT_H
 
 
 #include "../common.h"

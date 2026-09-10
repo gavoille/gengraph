@@ -1,6 +1,6 @@
 #include "common.h"
-#include "../util/query.h"
-#include "../util/sets.h"
+#include "../comput/query.h"
+#include "../comput/sets.h"
 
 
 int aqua(query* Q)

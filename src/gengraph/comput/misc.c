@@ -1,6 +1,6 @@
 #include "misc.h"
 #include "sort.h"
-#include "../selectors.h"
+#include "../syntax/selectors.h"
 
 
 extern inline uint64_t randomu_r(pcg32_random_t * rng, uint64_t k);

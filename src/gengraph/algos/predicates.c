@@ -1,9 +1,9 @@
 #include "algos.h"
-#include "../util/misc.h"
-#include "../util/sort.h"
-#include "../util/sets.h"
+#include "../comput/misc.h"
+#include "../comput/sort.h"
+#include "../comput/sets.h"
 #include "../query.h"
-#include "../conv.h"
+#include "../comput/conv.h"
 #include "exploration.h"
 
 

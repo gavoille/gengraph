@@ -1,5 +1,5 @@
 #include "graph.h"
-#include "util/misc.h"
+#include "comput/misc.h"
 #include "xy.h"
 #include "algos/algos.h"
 

@@ -4,15 +4,21 @@
 
 extern inline int iceil(int x, int y);
 
-int IntPower(int nb, int exp)
+int IntPower(int base, int exp)
 /* Calcule une puissance entière, par dichotomie. */
 {
-  if (exp == 0) {
-    return 1;
-  } else if (exp % 2 == 1) {
-    return nb * IntPower(nb, exp / 2) * IntPower(nb, exp / 2);
+  int result = 1;
+  while (true)
+  {
+    if ((exp & 1) == 1) {
+      result *= base;
+    }
+    exp >>= 1;
+    if (exp == 0) {
+      return result;
+    }
+    base *= base;
   }
-  return IntPower(nb, exp / 2) * IntPower(nb, exp / 2);
 }
 
 

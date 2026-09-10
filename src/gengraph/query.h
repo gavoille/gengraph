@@ -3,18 +3,18 @@
 
 
 #include "common.h"
-#include "selectors.h"
 
 #include <pcg_variants.h>
 
 
 // nombre maximum de caractères pour un nom de sommet (y compris le '\0' terminal)
-#define NAMEMAX 256
+#define V_NAME_MAX 256
 
 
 typedef struct graph graph;
 typedef struct query query;
 typedef struct query_xy query_xy;
+typedef struct intsel intsel_t;
 
 typedef int query_methods(query * Q);
 
@@ -64,7 +64,7 @@ struct query {
   int * L; // voisins du sommet demandé (QUERY_LIST)
   int a; // adjacence : combien y a-t-il d'arcs de i vers j ? (QUERY_ADJ)
   graph * G; // graphe (utilisé par les graphes basés sur stored)
-  char name[NAMEMAX]; // nom du sommet i (QUERY_NAME)
+  char name[V_NAME_MAX]; // nom du sommet i (QUERY_NAME)
 
   // données internes des méthodes
   void * data; // free_query() appelle free(data), ce qui aide dans la plupart des cas
