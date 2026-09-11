@@ -20,6 +20,7 @@ typedef struct {
   cwxPanel firstPanel;
   int_list_info info;
   List(IntListOneValue) list;
+  int firstIndex; // dans commData.param.i
 } IntListValue;
 
 typedef union {
@@ -34,7 +35,8 @@ DeclareSlice(ParamValue);
 extern Slice(ParamValue) paramValues;
 extern ParamValue * paramValuePtr;
 extern int groupItem;
-extern bool buildingGraphGUI;
+
+extern command_data commData;
 
 extern int (* applyParamGUIPreCreation[CPARAM_COUNT])(command_param param);
 extern apply_param_t applyParamGUICreation[CPARAM_COUNT], applyParamGUI[CPARAM_COUNT];

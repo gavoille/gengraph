@@ -4,7 +4,8 @@
 Slice(ParamValue) paramValues = {};
 ParamValue * paramValuePtr;
 int groupItem;
-bool buildingGraphGUI = false;
+
+command_data commData;
 
 
 static int AddIntField(int_val_info info, cc_info ccInfo, IntListValue * listValue)
@@ -19,7 +20,7 @@ static int AddIntField(int_val_info info, cc_info ccInfo, IntListValue * listVal
     struct { int minVal, paramIndex, shift; } const * bounds = info.data;
     minVal = bounds->minVal;
   }
-  int value = ccInfo.C == nullptr ? 0 : info.generator(info.data, ccInfo);
+  int value = info.generator(info.data, ccInfo);
   if (listValue == nullptr) {
     char label[strlen(info.name) + 2];
     sprintf(label, "%s:", info.name);
@@ -154,11 +155,21 @@ static int CommandParamOneGPC(command_param param)
 static void AddIntListElem(void * arg)
 {
   IntListValue * value = arg;
-  int tupleLen = value->info.item.tupleLenFromParamI >= 0 ? 1 : value->info.item.tupleLen,
-    tupleIndex = list_len(value->list) / tupleLen;
+  int tupleLenFromParamI = value->info.item.tupleLenFromParamI,
+    tupleLen = tupleLenFromParamI >= 0 ? commData.param.i[tupleLenFromParamI] : value->info.item.tupleLen,
+    nbVals = list_len(value->list),
+    tupleIndex = nbVals / tupleLen;
+  if (commData.param.i[value->firstIndex] <= nbVals) {
+    commData.param.iLen += tupleLen;
+    REALLOC(commData.param.i, commData.param.iLen);
+    int endIndex = value->firstIndex + 1 + commData.param.i[value->firstIndex];
+    hm_memmove(commData.param.i + endIndex, commData.param.i + endIndex + tupleLen, commData.param.iLen - endIndex);
+    commData.param.i[value->firstIndex] += tupleLen;
+  }
   for (int valIndex = 0; valIndex < tupleLen; ++valIndex) {
     list_cons((IntListOneValue){}, &value->list);
-    AddIntField(value->info.item.vals[valIndex], (cc_info){ tupleIndex, valIndex, nullptr }, value);
+    commData.param.i[value->firstIndex + 1 + nbVals + valIndex] =
+      AddIntField(value->info.item.vals[valIndex], (cc_info){ tupleIndex, valIndex, &commData }, value);
   }
 }
 
@@ -168,7 +179,13 @@ static void RemoveIntListElem(void * arg)
   if (value->list == nullptr) {
     return;
   }
-  int tupleLen = value->info.item.tupleLenFromParamI >= 0 ? 1 : value->info.item.tupleLen;
+  int tupleLenFromParamI = value->info.item.tupleLenFromParamI,
+    tupleLen = tupleLenFromParamI >= 0 ? commData.param.i[tupleLenFromParamI] : value->info.item.tupleLen,
+    endIndex = value->firstIndex + 1 + commData.param.i[value->firstIndex];
+  hm_memmove(commData.param.i + endIndex, commData.param.i + endIndex - tupleLen, commData.param.iLen - endIndex);
+  commData.param.iLen -= tupleLen;
+  REALLOC(commData.param.i, commData.param.iLen);
+  commData.param.i[value->firstIndex] -= tupleLen;
   for (int valIndex = 0; valIndex < tupleLen; ++valIndex) {
     cwxPanel * panel = value->list->next == nullptr ? &value->firstPanel : &value->list->next->item.panel;
     cwxPanel_setContent(panel, frame, wxHORIZONTAL, ());
@@ -190,6 +207,7 @@ static void CommandParamIntListGC(command_data * C, command_param param)
 
   paramValuePtr->intListValue.info = info;
   paramValuePtr->intListValue.list = nullptr;
+  paramValuePtr->intListValue.firstIndex = pIndex;
   char label[strlen(info.nbItems.name) + 2];
   sprintf(label, "%s:", info.nbItems.name);
   cwxPanel_addContent(paramPanel, frame, (

@@ -398,34 +398,33 @@ static wxBoxSizer * setWidgetContent(wxWindow * widget, cwxBoxSizerDesc sizerDes
    for_slice (cwxSizerChild, childDesc, sizerDesc.children) {
       appendChild(widget, sizer, childDesc.child, &childDesc, &getSameParent, &appendSizerChild);
    }
-   widget->SetSizerAndFit(sizer);
    widget->Thaw();
+   widget->SetSizer(sizer);
    return sizer;
 }
 
 
 DefFunc(cwxFrame_setContent)
 {
-   setWidgetContent(arg.frame->obj, arg.sizerDesc);
+   wxBoxSizer * mainSizer = new wxBoxSizer(wxVERTICAL);
+   wxPanel * mainPanel = new wxPanel(arg.frame->obj);
+   setWidgetContent(mainPanel, arg.sizerDesc);
+   mainSizer->Add(mainPanel, 1, wxEXPAND);
+   arg.frame->obj->SetSizerAndFit(mainSizer);
 }
 
 DefFunc(cwxPanel_setContent)
 {
-   wxSize oldFrameSize = arg.frame->obj->GetSize();
    arg.panel->sizer = { setWidgetContent(arg.panel->obj, arg.sizerDesc) };
-   arg.panel->obj->GetParent()->Fit();
-   arg.frame->obj->SetSize(oldFrameSize);
+   arg.frame->obj->Layout();
 }
 
 DefFunc(cwxPanel_addContent)
 {
    arg.panel.obj->Freeze();
-   wxSize oldFrameSize = arg.frame->obj->GetSize();
    for_slice (cwxSizerChild, childDesc, arg.children) {
       appendChild(arg.panel.obj, arg.panel.sizer.obj, childDesc.child, &childDesc, &getSameParent, &appendSizerChild);
    }
-   arg.panel.obj->SetSizerAndFit(arg.panel.sizer.obj);
-   arg.panel.obj->GetParent()->Fit();
    arg.panel.obj->Thaw();
-   arg.frame->obj->SetSize(oldFrameSize);
+   arg.frame->obj->Layout();
 }

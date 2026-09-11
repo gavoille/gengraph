@@ -107,7 +107,6 @@ void reloadParamPanel(void * arg)
   }
 
   cwxPanel_setContent(&paramPanel, frame, wxHORIZONTAL, ());
-  buildingGraphGUI = true;
   command_config const * conf = graphConfigs[chosenGraphClass];
   int nbValues = 0;
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
@@ -118,12 +117,13 @@ void reloadParamPanel(void * arg)
   }
   paramValues = slice_new(ParamValue, nbValues);
 
-  command_data C = {}; // variable utile tant qu'on utilise des générateurs
+  free_command_data(&commData);
+  commData = (command_data){};
   paramValuePtr = paramValues.data;
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param param = conf->params[paramIndex];
     if (applyParamGUICreation[param.type] != nullptr) {
-      applyParamGUICreation[param.type](&C, param);
+      applyParamGUICreation[param.type](&commData, param);
     }
     if (param.type == CPARAM_DIRECTED) {
       cwxCheckBox_toggle(directedCheck);
@@ -134,8 +134,6 @@ void reloadParamPanel(void * arg)
       cwxCheckBox_toggle(loopCheck);
     }
   }
-  free_command_data(&C);
-  buildingGraphGUI = false;
 }
 
 void graphClassChanged(void * arg)
