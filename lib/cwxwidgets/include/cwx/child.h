@@ -90,7 +90,8 @@ Struct(cwxNotebookChild, {
          .notebook = { slice_on_values(cwxNotebookChild, va_args(children)), __VA_ARGS__ }, \
       }, \
    }
-#define cwxPanelChild(info, widHolder) { va_args(info), .child = { .type = cwxCHILD_PANEL, .panel = { widHolder } } }
+#define cwxPanelChild(info, widHolder, ...) \
+   { va_args(info), .child = { .type = cwxCHILD_PANEL, .panel = { widHolder, __VA_ARGS__ } } }
 #define cwxSpinCtrlChild(info, minVal, maxVal, ...) \
    { va_args(info), .child = { .type = cwxCHILD_SPIN_CTRL, .spinCtrl = { minVal, maxVal, __VA_ARGS__ } } }
 #define cwxSpinCtrlDoubleChild(info, minVal, maxVal, ...) \

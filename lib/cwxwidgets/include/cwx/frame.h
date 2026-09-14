@@ -41,10 +41,12 @@ Struct(wxPanel);
 Struct(cwxPanel, {
    wxPanel * obj;
    cwxBoxSizer sizer;
+   bool scrolled;
 });
 
 Struct(cwxPanelDesc, {
    cwxPanel * widHolder;
+   bool scrolled;
 });
 
 DeclFunc(void, cwxPanel_setContent, (cwxPanel * panel; cwxFrame * frame; cwxBoxSizerDesc sizerDesc));

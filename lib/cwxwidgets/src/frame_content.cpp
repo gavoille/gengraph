@@ -240,9 +240,16 @@ static Widget appendChildNotebook(wxWindow * parent, cwxChild desc)
 static Widget appendChildPanel(wxWindow * parent, cwxChild desc)
 {
    cwxPanelDesc pDesc = desc.panel;
-   wxPanel * panel = new wxPanel(parent);
+   wxPanel * panel;
+   if (pDesc.scrolled) {
+      wxScrolledWindow * scrolledWnd = new wxScrolledWindow(parent);
+      scrolledWnd->SetScrollRate(10, 10);
+      panel = scrolledWnd;
+   } else {
+      panel = new wxPanel(parent);
+   }
    if (pDesc.widHolder != nullptr) {
-      *pDesc.widHolder = { panel };
+      *pDesc.widHolder = { panel, {}, pDesc.scrolled };
    }
    return panel;
 }
@@ -403,6 +410,15 @@ static wxBoxSizer * setWidgetContent(wxWindow * widget, cwxBoxSizerDesc sizerDes
    return sizer;
 }
 
+static void configureScrolling(cwxPanel panel)
+{
+   if (panel.scrolled) {
+      wxSize minSize = panel.obj->GetEffectiveMinSize();
+      wxScrolledWindow * scrolledWnd = dynamic_cast<wxScrolledWindow *>(panel.obj);
+      scrolledWnd->SetScrollbars(1, 1, minSize.GetWidth(), minSize.GetHeight());
+   }
+}
+
 
 DefFunc(cwxFrame_setContent)
 {
@@ -416,6 +432,7 @@ DefFunc(cwxFrame_setContent)
 DefFunc(cwxPanel_setContent)
 {
    arg.panel->sizer = { setWidgetContent(arg.panel->obj, arg.sizerDesc) };
+   configureScrolling(*arg.panel);
    arg.frame->obj->Layout();
 }
 
@@ -426,5 +443,6 @@ DefFunc(cwxPanel_addContent)
       appendChild(arg.panel.obj, arg.panel.sizer.obj, childDesc.child, &childDesc, &getSameParent, &appendSizerChild);
    }
    arg.panel.obj->Thaw();
+   configureScrolling(arg.panel);
    arg.frame->obj->Layout();
 }
