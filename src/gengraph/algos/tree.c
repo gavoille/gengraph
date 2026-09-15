@@ -6,19 +6,21 @@
 tree *new_tree(int n)
 /*
   Renvoie un objet de type "tree", un arbre enraciné à n sommets. Les
-  champs sont initialisés à leurs valeurs par défaut. Si n>0, alors
-  les tableaux simple de taille n sont alloués, mais pas les doubles
+  champs sont initialisés à leurs valeurs par défaut. Si n>0, alors les
+  tableaux simples de taille n sont alloués, mais pas les doubles
   tableaux comme child.
 */
 {
   NALLOCO(tree,T,{.n=max(n,0), .nroot=-1});
 
   if(n>0){
-    for (int **field=&T->lroot; field<=&T->nchild; ++field)
+    for (int **field=&T->lroot; field<=&T->nchild; ++field) {
       ALLOC(*field,n);
+    }
     ALLOC(T->child,n);
-    for (int **field=&T->dfs; field<=&T->heavy; ++field)
+    for (int **field=&T->dfs; field<=&T->heavy; ++field) {
       ALLOC(*field,n);
+    }
   }
 
   return T;
@@ -32,11 +34,13 @@ void free_tree(tree* T)
 */
 {
   if(T!=NULL){
-    for (int **field=&T->lroot; field<=&T->nchild; ++field)
+    for (int **field=&T->lroot; field<=&T->nchild; ++field) {
       free(*field);
+    }
     FREE2(T->child,T->n);
-    for (int **field=&T->dfs; field<=&T->heavy; ++field)
+    for (int **field=&T->dfs; field<=&T->heavy; ++field) {
       free(*field);
+    }
     free(T);
   }
 }
@@ -44,32 +48,31 @@ void free_tree(tree* T)
 
 tree *MakeTree(int* P, int n, unsigned code)
 /*
-
   NON UTILISÉE, NON TESTÉE
 
-  Construit une forêt enracinée (structure tree) à partir d'une
-  relation de parentée P à n sommets (tableau d'entiers P[u]=père(u)
-  ou -1 s'il n'en a pas). Certaines tables de la structure sont
-  initialisées ou pas suivant la valeur binaire de code. Pour tester
-  les bits de code il faut utiliser l'enum TREE_xxx ci-dessus (mask
-  &). Les complexités en temps et en espace sont en O(n).
+  Construit une forêt enracinée (structure tree) à partir d'une relation
+  de parenté P à n sommets (tableau d'entiers P[u]=père(u) ou -1 s'il
+  n'en a pas). Certaines tables de la structure sont initialisées ou pas
+  suivant la valeur binaire de code. Pour tester les bits de code il
+  faut utiliser l'enum TREE_xxx de tree.h (mask &). Les complexités en
+  temps et en espace sont en O(n).
 
   o Plus précisément, les tables parent[], nchild[], child[][] et
-    lroot[] sont toujours calculées. Elles peuvent être libérées
-    suivant les bits de code, sauf parent[].
+    lroot[] sont toujours calculées. Elles peuvent être libérées suivant
+    les bits de code, sauf parent[].
 
   o Les tables dfs[], order[], depth[], height[] et post[] sont
-    calculées ou pas suivant les bits de code, mais si l'une d'elles
-    est calculée alors toutes le sont (car c'est un même parcours).
+    calculées ou pas suivant les bits de code, mais si l'une d'elles est
+    calculée alors toutes le sont (car c'est un même parcours).
 
-  o Enfin, les tables weight[], light[], apex[] et heavy[] peuvent
-    être calculées ou pas suivant les bits de code. Ces dernières
-    tables vont calculer de manière intermédiaire dfs[], order[],
-    depth[], height[] et post[] puis les supprimer (éventuellement).
+  o Enfin, les tables weight[], light[], apex[] et heavy[] peuvent être
+    calculées ou pas suivant les bits de code. Ces dernières tables vont
+    calculer de manière intermédiaire dfs[], order[], depth[], height[]
+    et post[] puis les supprimer (éventuellement).
 
-  À part les tables toujours calculées, toutes les tables
-  intermédiaires calculées sont supprimées sauf si le bit de code
-  correspondant indique le contraire.
+  À part les tables toujours calculées, toutes les tables intermédiaires
+  calculées sont supprimées sauf si le bit de code correspondant indique
+  le contraire.
 */
 {
   if(n<=0) return NULL; // rien à faire ou problème

@@ -1,5 +1,5 @@
-#ifndef GENGRAPH_TREE_H
-#define GENGRAPH_TREE_H
+#ifndef GENGRAPH_ALGOS_TREE_H
+#define GENGRAPH_ALGOS_TREE_H
 
 
 #include "../common.h"
