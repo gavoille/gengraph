@@ -257,6 +257,12 @@ static void CommandParamIntListGUI(command_data * C, command_param param)
     ++index;
   }
   list_free(revList);
+  if (info.checker != NULL && !info.checker(C->param.i + pIndex + 1 - nbVals, (cc_info){ nbVals / tupleLen, tupleLen, C })) {
+    char * msg = hm_asprintf("Invalid list of length %s.", info.nbItems.name);
+    cwxMessageBox("Error", msg);
+    free(msg);
+    longjmp(abortGenJmp, 1);
+  }
   ++paramValuePtr;
 }
 
