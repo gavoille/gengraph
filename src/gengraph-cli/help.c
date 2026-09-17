@@ -310,7 +310,7 @@ fixed_str GetCurInstrStr(void)
 {
   fixed_str str;
   int pos = sprintf(str.s, "%s", ARGS.argv[ARGS.stack[0]]);
-  for (size_t level = 1; level < ARGS.stackLen; ++level) {
+  for (int level = 1; level < ARGS.stackLen; ++level) {
     pos += sprintf(str.s + pos, " %s", ARGS.argv[ARGS.stack[level]]);
   }
   return str;

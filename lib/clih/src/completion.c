@@ -117,6 +117,8 @@ static void searchInManual(FILE * manual)
                      }
                   }
                }
+               state.mustFree = true;
+               ClihP_getInstrCase(&state);
             }
          }
       }

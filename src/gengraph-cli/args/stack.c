@@ -188,7 +188,7 @@ bool ParseGroupOptions(void)
 
   // Traitements sur les groupes
   } else if (ARG_EQ("-extract")) {
-    qtest_t * test = ParseTestArgs();
+    qtest_t * test = ParseTestArgs(true);
     group_info info = GetCurrentGroupInfo(false);
     int const oldQCur = QSTACK.cur,
       oldGrpCur = QSTACK.grpCur;
@@ -220,7 +220,7 @@ bool ParseGroupOptions(void)
     QSTACK.stack[QSTACK.cur] = Q;
 
   } else if (ARG_EQ("-extract-all")) {
-    qtest_t * test = ParseTestArgs();
+    qtest_t * test = ParseTestArgs(true);
     int firstQ = ExtractAll(test, false);
     free_test(test);
     AddGroupSeparator(GROUP_OPENING);
@@ -228,7 +228,7 @@ bool ParseGroupOptions(void)
     AddGroupSeparator(GROUP_CLOSING);
 
   } else if (ARG_EQ("-filter")) {
-    qtest_t * test = ParseTestArgs();
+    qtest_t * test = ParseTestArgs(true);
     int firstQ = ExtractAll(test, true);
     free_test(test);
     for (int i = firstQ; i <= QSTACK.cur; ++i) {

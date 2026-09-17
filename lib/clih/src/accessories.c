@@ -17,6 +17,8 @@ bool Clih_printSection(FILE * manual, char const * instr)
          InstrCasesState state = { cleanLine.s, lineId.s, .canonical = true };
          while (ClihP_getInstrCase(&state)) {
             if (strcmp(lineId.s, instr) == 0) {
+               state.mustFree = true;
+               ClihP_getInstrCase(&state);
                goto found;
             }
          }

@@ -19,7 +19,7 @@ typedef struct qtest_t qtest_t;
 
 void free_test(qtest_t * test);
 int GetPropIndex(char const * propName, bool mustHaveProp);
-qtest_t * ParseTestArgs(void);
+qtest_t * ParseTestArgs(bool required);
 fixed_str GetTestName(qtest_t * test);
 
 

@@ -1029,6 +1029,7 @@ HISTORIQUE
            algorithmes dès leur lecture, et message d'erreur uniformisé
            affichant le paramètre erroné et l'aide sur la commande
            incorrectement paramétrée.
+         - Demander de l'aide n'arrête plus le programme.
          - Le sous-projet Clih est devenu une bibliothèque séparée (mais
            GenGraph l'inclut toujours dans son dépôt), voir
            [[[https://gitlab.com/Frigory33/clih]]].

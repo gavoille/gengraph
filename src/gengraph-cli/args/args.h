@@ -16,13 +16,13 @@
 
 typedef struct {
   int argc; // accès global à argc et argv
-  cstring const * argv;
-  cstring cur; // argument en cours (raccourci pour argv[argi])
+  char const * const * argv;
+  char const * cur; // argument en cours (raccourci pour argv[argi])
   int argi, caseI; // indices de l'argument en cours et du cas trouvé avec ARG_IN()
 
-  size_t stackLen, stack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
+  int stackLen, stack[5]; // indices des paramètres désignant la section de l'aide en cours de traitement (CheckHelp())
 
-  size_t nbBlockOpen, blockOpen[STACK_LEN]; // positions des ouvertures de blocs dans argv
+  int nbBlockOpen, blockOpen[STACK_LEN]; // positions des ouvertures de blocs dans argv
 
   jmp_buf backToParsing; // pour revenir à la suite de l'analyse des arguments
 } args_data;
@@ -42,8 +42,7 @@ void ParseArgs(int begin, int end);
 query * GetLastQuery(void);
 void InitializedIsError(query * Q, bool orSingleRef);
 query * GetLastQNonInit(bool orSingleRef);
-bool ParseControlFlowOptions(size_t firstBlockOpen,
-  void (* parseFct)(int begin, int end, void * data), void * data);
+bool ParseControlFlowOptions(int firstBlockOpen, void (* parseFct)(int begin, int end, void * data), void * data);
 bool ParseMiscOptions(void);
 void PrintProp(qprop_t prop);
 bool ParseAlgoOptions(void);

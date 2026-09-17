@@ -105,8 +105,7 @@ static void PrintStack(bool tree)
 static void ParseArgs_Callback(int begin, int end, void * data)
 { (void)data, ParseArgs(begin, end); }
 
-bool ParseControlFlowOptions(size_t firstBlockOpen,
-  void (* parseFct)(int begin, int end, void * data), void * data)
+bool ParseControlFlowOptions(int firstBlockOpen, void (* parseFct)(int begin, int end, void * data), void * data)
 /*
   Exécute les options de contrôle du flux de commandes. Ces options
   fonctionnent au milieu des commandes principales, mais également au
@@ -116,7 +115,7 @@ bool ParseControlFlowOptions(size_t firstBlockOpen,
 */
 {
   if (ARG_EQ("{")) {
-    if (ARGS.nbBlockOpen >= array_len(ARGS.blockOpen)) {
+    if (ARGS.nbBlockOpen >= (int)array_len(ARGS.blockOpen)) {
       FatalError(GGERR_OPEN_BLOCKS_LIMIT, (int)array_len(ARGS.blockOpen));
     }
     ARGS.blockOpen[ARGS.nbBlockOpen] = ARGS.argi;
@@ -125,7 +124,7 @@ bool ParseControlFlowOptions(size_t firstBlockOpen,
     if (ARGS.nbBlockOpen <= firstBlockOpen) {
       FatalError(GGERR_NO_OPEN_BLOCK, ARGS.cur);
     }
-    qtest_t * test = ParseTestArgs();
+    qtest_t * test = ParseTestArgs(true);
     if (QSTACK.cur >= 0 && test->fqtest(QSTACK.stack[QSTACK.cur], test)) {
       ARGS.argi = ARGS.blockOpen[ARGS.nbBlockOpen - 1];
     } else {
@@ -253,13 +252,15 @@ bool ParseAlgoOptions(void)
   if (ARG_EQ("-prop")) {
     PrintProp(QPROPS[GetPropIndex(NextArg("propriété"), true)]);
   } else if (ARG_EQ("-test")) {
-    qtest_t * test = ParseTestArgs();
-    query * Q = GetLastQuery();
-    if (Q->id >= 0) {
-      printf("[%d] ", Q->id);
+    qtest_t * test = ParseTestArgs(false);
+    if (test != NULL) {
+      query * Q = GetLastQuery();
+      if (Q->id >= 0) {
+        printf("[%d] ", Q->id);
+      }
+      printf("%s: %s\n", GetTestName(test).s, test->fqtest(Q, test) ? "yes" : "no");
+      free_test(test);
     }
-    printf("%s: %s\n", GetTestName(test).s, test->fqtest(Q, test) ? "yes" : "no");
-    free_test(test);
   } else {
     return false;
   }

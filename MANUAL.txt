@@ -2384,6 +2384,10 @@ OPTIONS
          description du test complet (composé ou non) doit toujours être
          terminée par un point.
 
+         On peut demander l'aide sur un test ou une propriété en mettant
+         un [[``?``]] après son nom, sans oublier le point final. Par
+         exemple : ``[[-test random]] ? .``.
+
          Les tests listés ci-dessous peuvent également être utilisés
          avec les options [[``-filter``]], [[``-extract``]],
          [[``-extract-all``]] et [[``}while``]].

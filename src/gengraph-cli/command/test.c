@@ -321,11 +321,18 @@ static void ParseTestArgsRec(int begin, int end, void * data)
 */
 {
   DynArr(qtest_ptr_t) * testsStack = data;
-  size_t firstBlockOpen = ARGS.nbBlockOpen;
+  int firstBlockOpen = ARGS.nbBlockOpen;
 
   ARGS.argi = begin - 1;
   NextArg("test");
   while (ARGS.argi < end && !ARG_EQ(".")) {
+    if (setjmp(ARGS.backToParsing) != 0) {
+      ARGS.stackLen = 1; // pour afficher l'aide sur -test si plus d'argument
+      NextArg(testsStack->len == 1 && ARGS.nbBlockOpen <= firstBlockOpen ? "." : "test"); // test suivant
+      if (ARGS.argi >= end || ARG_EQ(".")) {
+        break;
+      }
+    }
 
     if (ParseControlFlowOptions(firstBlockOpen, &ParseTestArgsRec, testsStack)) {
 
@@ -378,22 +385,28 @@ static void ParseTestArgsRec(int begin, int end, void * data)
   }
 }
 
-qtest_t * ParseTestArgs(void)
+qtest_t * ParseTestArgs(bool required)
 /*
   Renvoie le test correspondant aux arguments de la ligne de commande.
   Il peut être composé en notation polonaise inversée (avec des tests
   comme « not » ou « and ») et doit dans tous les cas être terminé par
   un argument ".". ARGS.argi doit se trouver sur l'argument précédant le
   test lors de l'appel de cette fonction.
+
+  Si required vaut false, la fonction peut renvoyer NULL, dans le cas où
+  l'option -test a été utilisée juste pour demander l'aide sur un test
+  notamment.
 */
 {
   DynArr(qtest_ptr_t) testsStack = {};
-  size_t firstBlockOpen = ARGS.nbBlockOpen;
+  int firstBlockOpen = ARGS.nbBlockOpen;
   TSTACK = (tests_stack_t){};
 
   ParseTestArgsRec(ARGS.argi + 1, ARGS.argc, &testsStack);
 
-  if (testsStack.len != 1) {
+  if (testsStack.len == 0 && !required) {
+    return NULL;
+  } else if (testsStack.len != 1) {
     FatalError(GGERR_INVALID_TESTS_STACK_SIZE, ARGS.cur, ARGS.argi, 1, (int)testsStack.len);
   } else if (ARGS.nbBlockOpen > firstBlockOpen) {
     Warning(GGWARN_MISSING_BLOCK_CLOSING, ARGS.nbBlockOpen - firstBlockOpen);
