@@ -62,7 +62,7 @@ Windows).
 Si vous préférez ne pas utiliser GNU Make, vous pouvez en fait obtenir
 un exécutable `gengraph2` avec une commande telle que :
 ```
-cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clih/include -DNDEBUG -O2 `find src lib -name \*.c` -lm
+cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clihe/include -DNDEBUG -O2 `find src lib -name \*.c` -lm
 ```
 
 Pour l'interface graphique, wxWidgets 3 et wxSVG sont requis.
@@ -91,21 +91,21 @@ de créer `gengraph_base.pdf` par soi-même afin de pouvoir le configurer.
 
 ## Sous-projets
 
-Ce dépôt abrite en fait 4 sous-projets :
+Ce dépôt abrite en fait 3 sous-projets :
 - GenGraph Lib : une bibliothèque de classes et d’algorithmes de
   graphes ;
 - GenGraph Formats : une bibliothèque de formats de fichiers pour les
   graphes ;
 - GenGraph CLI : l’interface en ligne de commande pour traiter des
-  graphes ;
-- Clih (command-line interface help) : une petite bibliothèque pour les
-  fonctionnalités d’aide.
+  graphes.
 
-Actuellement, Clih est indépendant, mais les 3 autres sous-projets
-dépendent de tous les autres. Il reste du travail à faire pour diviser
-GenGraph Lib en plus de sous-projets (GenGraph Core, GenGraph Graphs et
-GenGraph Algos), obtenir un bon graphe de dépendances et offrir une API
-plus décente.
+Tous les sous-projets dépendent de GenGraph Lib, et GenGraph CLI dépend
+de tous les autres sous-projets. Techniquement, GenGraph Lib et GenGraph
+Formats peuvent être utilisés comme des bibliothèques, sans le programme
+en ligne de commande, mais du travail reste à faire pour éliminer le
+système d’erreurs fatales et offrir une API plus décente. De plus,
+GenGraph Lib sera probablement subdivisé en plus de sous-projets
+(GenGraph Core, GenGraph Graphs et GenGraph Algos).
 
 ## Contributions
 

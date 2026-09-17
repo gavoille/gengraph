@@ -1,4 +1,4 @@
--I../../lib/clih/include
+-I../../lib/clihe/include
 -Wall
 -Wextra
 -Wwrite-strings

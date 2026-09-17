@@ -1,24 +1,24 @@
 AR := ar
 
-LIB := _bin/libclih.a
+LIB := _bin/libclihe.a
 ifeq ($(OS),Windows_NT)
-	BIN := _bin/libclih.dll
+	BIN := _bin/libclihe.dll
 	INSTALLED := $(LIB)
 else
-	BIN := _bin/libclih.so
+	BIN := _bin/libclihe.so
 	INSTALLED := $(BIN)
 endif
 SRC := $(wildcard src/*.c)
 OBJ := $(SRC:src/%.c=_obj/%.o)
 DEPFILES := $(OBJ:_obj/%.o=_obj/deps/%.dep)
 HEADERS := $(wildcard include/*.h)
-SAMPLE := _sample/clih-sample _sample/bash-completion
+SAMPLE := _sample/clihe-sample _sample/bash-completion
 SAMPLE_FILES := $(wildcard _sample/*.txt) _sample/manual-template.html _sample/bash-completion.sh
 
 CVERSION = gnu11
 CFLAGS := -std=$(CVERSION) -O2 -Wall -Wwrite-strings -Wcast-qual -Wno-format-overflow -I include $(MORE_CFLAGS)
 DEPFLAGS = -MT $@ -MMD -MP -MF _obj/deps/$*.dep
-SAMPLE_LDLIBS := -L _bin -lclih -lhandymacros
+SAMPLE_LDLIBS := -L _bin -lclihe -lhandymacros
 
 prefix := /usr/local
 includedir := $(prefix)/include
@@ -50,7 +50,7 @@ _bin _obj _obj/deps _sample:
 _obj/%.o: src/%.c | _obj _obj/deps
 	$(COMPILE.c) -o $@ $(DEPFLAGS) -fPIC $<
 
-_sample/clih-sample: sample/clih-sample.c $(LIB) $(HEADERS) | _sample
+_sample/clihe-sample: sample/clihe-sample.c $(LIB) $(HEADERS) | _sample
 	$(LINK.c) $< -o $@ $(SAMPLE_LDLIBS)
 	cp sample/MANUAL.*.txt sample/CHANGELOG.*.txt sample/manual-template.html _sample/
 _sample/bash-completion: sample/bash-completion.c $(LIB) $(HEADERS) | _sample

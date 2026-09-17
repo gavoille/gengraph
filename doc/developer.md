@@ -278,7 +278,7 @@ make test -j9 VALGRIND=1
 ## How to test Bash completion?
 
 ```
-source tools/clih/bash-completion.sh _build/tools/clih/bash-completion _build/MANUAL.txt ./gengraph
+source tools/clihe/bash-completion.sh _build/tools/clihe/bash-completion _build/MANUAL.txt ./gengraph
 ```
 
 The last argument (`./gengraph` above) is the command for which

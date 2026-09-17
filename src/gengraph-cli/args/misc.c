@@ -7,7 +7,7 @@
 #include <gengraph/xy.h>
 #include <gengraph-formats/format.h>
 
-#include <clih.h>
+#include <clihe.h>
 
 
 query * GetLastQuery(void)
@@ -181,7 +181,7 @@ bool ParseMiscOptions(void)
   } else if (ARG_EQ("-chrono")) {
     printf("Chronometer value: %s\n", TopChrono(-4));
   } else if (ARG_EQ("-print")) {
-    printf("%s\n", Clih_formatAndWrap(NextArg("texte")).s);
+    printf("%s\n", Clihe_formatAndWrap(NextArg("texte")).s);
   } else if (ARG_EQ("-pause")) {
     scanf("%*[^\n]");
     scanf("%*1[\n]");

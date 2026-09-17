@@ -1,5 +1,5 @@
 -I.
--I../lib/clih/include
+-I../lib/clihe/include
 -I../lib/pcg-random/include
 -I../lib/handymacros
 -Wall

@@ -3,38 +3,38 @@
 #include <stdarg.h>
 
 
-bool Clih_showSyntaxErrors = false;
+bool Clihe_showSyntaxErrors = false;
 
-char const * ClihP_headingPrefixes[] = { NULL, "", "    ", "....  ", "....     ", "....        " };
-int ClihP_headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, ClihP_headingLevelsNb = array_len(ClihP_headingPrefixes) - 1;
+char const * CliheP_headingPrefixes[] = { NULL, "", "    ", "....  ", "....     ", "....        " };
+int CliheP_headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, CliheP_headingLevelsNb = array_len(CliheP_headingPrefixes) - 1;
 
-InitReplacementData(ClihP_rmDelimsData, (
-      { .src = CLIH_CODE, .dest = "" },
-      { .src = CLIH_SUP, .dest = "" },
-      { .src = CLIH_SUB, .dest = "" },
-      { .src = CLIH_BOLD, .dest = "" },
-      { .src = CLIH_ITALIC, .dest = "" },
-      { .src = CLIH_BIG, .dest = "" },
-      { .src = CLIH_UNDERLINE, .dest = "" },
-      { .src = CLIH_STRIKE, .dest = "" },
-      { .src = CLIH_WARNING, .dest = "" },
-      { .src = CLIH_ERROR, .dest = "" },
-      { .src = CLIH_LINK_OPEN, .dest = "", .closingSrc = CLIH_LINK_CLOSE, .noInnerRepl = true },
-      { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
-      { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
-      { .src = CLIH_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
-      { .src = CLIH_QUERY, .dest = "" },
-      { .src = CLIH_ALIAS_OPEN, .dest = "(=", .closingDest = ")", .closingSrc = CLIH_ALIAS_CLOSE },
-      { .src = CLIH_ASCII_FORMULA_PARA_OPEN, .dest = "", .closingSrc = CLIH_ASCII_FORMULA_PARA_CLOSE, .noInnerRepl = true },
-      { .src = CLIH_ASCII_FORMULA_OPEN, .dest = "", .closingSrc = CLIH_ASCII_FORMULA_CLOSE, .noInnerRepl = true },
-      { .src = CLIH_TEX_FORMULA_PARA, .dest = "", .noInnerRepl = true },
-      { .src = CLIH_TEX_FORMULA, .dest = "", .noInnerRepl = true },
-      { .src = CLIH_UL_LI, .dest = CLIH_UL_LI },
-      { .src = CLIH_OL_LI, .dest = CLIH_OL_LI },
-   ), CLIH_ESCAPE, NULL);
+InitReplacementData(CliheP_rmDelimsData, (
+      { .src = CLIHE_CODE, .dest = "" },
+      { .src = CLIHE_SUP, .dest = "" },
+      { .src = CLIHE_SUB, .dest = "" },
+      { .src = CLIHE_BOLD, .dest = "" },
+      { .src = CLIHE_ITALIC, .dest = "" },
+      { .src = CLIHE_BIG, .dest = "" },
+      { .src = CLIHE_UNDERLINE, .dest = "" },
+      { .src = CLIHE_STRIKE, .dest = "" },
+      { .src = CLIHE_WARNING, .dest = "" },
+      { .src = CLIHE_ERROR, .dest = "" },
+      { .src = CLIHE_LINK_OPEN, .dest = "", .closingSrc = CLIHE_LINK_CLOSE, .noInnerRepl = true },
+      { .src = CLIHE_PROP_ANCHOR_OPEN, .dest = "", .closingSrc = CLIHE_ANCHOR_CLOSE },
+      { .src = CLIHE_TEST_ANCHOR_OPEN, .dest = "", .closingSrc = CLIHE_ANCHOR_CLOSE },
+      { .src = CLIHE_ANCHOR_OPEN, .dest = "", .closingSrc = CLIHE_ANCHOR_CLOSE },
+      { .src = CLIHE_QUERY, .dest = "" },
+      { .src = CLIHE_ALIAS_OPEN, .dest = "(=", .closingDest = ")", .closingSrc = CLIHE_ALIAS_CLOSE },
+      { .src = CLIHE_ASCII_FORMULA_PARA_OPEN, .dest = "", .closingSrc = CLIHE_ASCII_FORMULA_PARA_CLOSE, .noInnerRepl = true },
+      { .src = CLIHE_ASCII_FORMULA_OPEN, .dest = "", .closingSrc = CLIHE_ASCII_FORMULA_CLOSE, .noInnerRepl = true },
+      { .src = CLIHE_TEX_FORMULA_PARA, .dest = "", .noInnerRepl = true },
+      { .src = CLIHE_TEX_FORMULA, .dest = "", .noInnerRepl = true },
+      { .src = CLIHE_UL_LI, .dest = CLIHE_UL_LI },
+      { .src = CLIHE_OL_LI, .dest = CLIHE_OL_LI },
+   ), CLIHE_ESCAPE, NULL);
 
 
-bool ClihP_matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
+bool CliheP_matchesOneOf(char const * str, int nbFields, char const * patterns[], ...)
 {
    ++nbFields; // For the field added by the macro
    for (int patNum = 0; patterns[patNum] != NULL; ++patNum) {
@@ -52,37 +52,37 @@ bool ClihP_matchesOneOf(char const * str, int nbFields, char const * patterns[],
 }
 
 
-extern inline bool ClihP_isNonPrefix(char crt);
+extern inline bool CliheP_isNonPrefix(char crt);
 
-int ClihP_getHeadingLevel(char const * line)
+int CliheP_getHeadingLevel(char const * line)
 {
-   for (int level = 1; level <= ClihP_headingLevelsNb; ++level) {
-      if (strncmp(line, ClihP_headingPrefixes[level], ClihP_headingPrefixesLen[level]) == 0 &&
-            ClihP_isNonPrefix(line[ClihP_headingPrefixesLen[level]])) {
+   for (int level = 1; level <= CliheP_headingLevelsNb; ++level) {
+      if (strncmp(line, CliheP_headingPrefixes[level], CliheP_headingPrefixesLen[level]) == 0 &&
+            CliheP_isNonPrefix(line[CliheP_headingPrefixesLen[level]])) {
          return level;
       }
    }
    return 0;
 }
 
-char * ClihP_getHintSuffix(char * line)
+char * CliheP_getHintSuffix(char * line)
 {
    int lineLen = strlen(line), suffixPos = lineLen - lit_strlen(" ....") - (lineLen > 0 && line[lineLen - 1] == '\n' ? 1 : 0);
    return line + (suffixPos > 0 && has_prefix(line + suffixPos, " ....") ? suffixPos : lineLen);
 }
 
-extern inline bool ClihP_isInstructionHeading(char * text);
+extern inline bool CliheP_isInstructionHeading(char * text);
 
-bool ClihP_isExampleStart(int indent, char const * line, int * pos)
+bool CliheP_isExampleStart(int indent, char const * line, int * pos)
 {
    return indent >= 6 &&
       matchesOneOf(line + indent, 0,
          ("Ex:%n", "Ex%*1[ ]:%n", "Ex :%n", "Ex%*[0-9]:%n", "Ex%*[0-9]%*1[ ]:%n", "Ex%*[0-9] :%n"), pos);
 }
 
-extern inline bool ClihP_isPreStart(int indent, char const * line, int * pos);
-extern inline bool ClihP_isUlStart(int indent, char const * line);
-extern inline bool ClihP_isOlStart(int indent, char const * line);
+extern inline bool CliheP_isPreStart(int indent, char const * line, int * pos);
+extern inline bool CliheP_isUlStart(int indent, char const * line);
+extern inline bool CliheP_isOlStart(int indent, char const * line);
 
 
 static bool replUnitMatches(char const   * src, ReplUnit const * unit)
@@ -94,7 +94,7 @@ static bool replUnitMatches(char const   * src, ReplUnit const * unit)
 static bool replUnitFirstChar(char crt, ReplUnit const * unit)
 { return crt == unit->src[0] || (unit->closingSrc != NULL && crt == unit->closingSrc[0]); }
 
-ReplUnit * ClihP_replace(ReplacementState * state, ReplacementData const * data)
+ReplUnit * CliheP_replace(ReplacementState * state, ReplacementData const * data)
 {
    char const * src = state->src;
    char * dest = state->dest;
@@ -177,10 +177,10 @@ ReplUnit * ClihP_replace(ReplacementState * state, ReplacementData const * data)
    }
    for (int strNum = 0; strNum < data->nbUnits; ++strNum) {
       ReplUnit * unit = &data->units[strNum];
-      if (unit->isOpen && Clih_showSyntaxErrors) {
-         unit->isOpen = false; // Needed to use Clih_format below
+      if (unit->isOpen && Clihe_showSyntaxErrors) {
+         unit->isOpen = false; // Needed to use Clihe_format below
          fprintf(stderr, "%s delimiter %s not closed, missing %s.\n",
-            Clih_format("(!)**Clih syntax error:**(!)").s, unit->src, unit->closingSrc == NULL ? unit->src : unit->closingSrc);
+            Clihe_format("(!)**Clihe syntax error:**(!)").s, unit->src, unit->closingSrc == NULL ? unit->src : unit->closingSrc);
       }
       unit->isOpen = false;
    }
@@ -188,16 +188,16 @@ ReplUnit * ClihP_replace(ReplacementState * state, ReplacementData const * data)
    return NULL;
 }
 
-Clih_ParserBuf ClihP_replaceAll(char const * text, ReplacementData const * data)
+Clihe_ParserBuf CliheP_replaceAll(char const * text, ReplacementData const * data)
 {
-   Clih_ParserBuf buf;
+   Clihe_ParserBuf buf;
    ReplacementState state = { text, buf.s };
-   while (ClihP_replace(&state, data) != NULL) {}
+   while (CliheP_replace(&state, data) != NULL) {}
    return buf;
 }
 
 
-bool ClihP_trimLF(char * line)
+bool CliheP_trimLF(char * line)
 {
    int len = strlen(line);
    if (len > 0 && line[len - 1] == '\n') {
@@ -208,30 +208,30 @@ bool ClihP_trimLF(char * line)
 }
 
 
-void ClihP_printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProcessor processor)
+void CliheP_printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProcessor processor)
 {
-   Clih_ParserBuf line;
+   Clihe_ParserBuf line;
    long beforeLine = ftell(inputFile);
-   while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && strspn(line.s, " ") >= indent) {
+   while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL && strspn(line.s, " ") >= indent) {
       printf("%s", processor != NULL ? processor(line.s + indentToRemove).s : line.s + indentToRemove);
       beforeLine = ftell(inputFile);
    }
    fseek(inputFile, beforeLine, SEEK_SET);
 }
 
-void ClihP_getIndented(FILE * inputFile, char * buf, int indent)
+void CliheP_getIndented(FILE * inputFile, char * buf, int indent)
 {
-   ClihP_trimLF(buf);
+   CliheP_trimLF(buf);
    if (indent <= 0) {
       return;
    }
-   Clih_ParserBuf line;
+   Clihe_ParserBuf line;
    long beforeLine = ftell(inputFile);
    int pos = strlen(buf), lineIndent, useless;
-   while (fgets(line.s, CLIH_BUF_LEN, inputFile) != NULL && (lineIndent = strspn(line.s, " ")) >= indent &&
-         !ClihP_isPreStart(lineIndent, line.s, &useless) && !ClihP_isExampleStart(lineIndent, line.s, &useless) &&
-         !ClihP_isUlStart(indent, line.s) && !ClihP_isOlStart(indent, line.s)) {
-      ClihP_trimLF(line.s);
+   while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL && (lineIndent = strspn(line.s, " ")) >= indent &&
+         !CliheP_isPreStart(lineIndent, line.s, &useless) && !CliheP_isExampleStart(lineIndent, line.s, &useless) &&
+         !CliheP_isUlStart(indent, line.s) && !CliheP_isOlStart(indent, line.s)) {
+      CliheP_trimLF(line.s);
       pos += sprintf(buf + pos, " %s", line.s + lineIndent);
       beforeLine = ftell(inputFile);
    }

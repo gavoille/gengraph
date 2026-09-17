@@ -1030,15 +1030,15 @@ HISTORIQUE
            affichant le paramètre erroné et l'aide sur la commande
            incorrectement paramétrée.
          - Demander de l'aide n'arrête plus le programme.
-         - Le sous-projet Clih est devenu une bibliothèque séparée (mais
-           GenGraph l'inclut toujours dans son dépôt), voir
-           [[[https://gitlab.com/Frigory33/clih]]].
+         - Le sous-projet Clih a été renommé en Clihe et est devenu une
+           bibliothèque séparée (mais GenGraph l'inclut toujours dans
+           son dépôt), voir [[[https://gitlab.com/Frigory33/clihe]]].
          - Un champ texte permet de filtrer les éléments du sommaire
            dans l'aide HTML. Il peut être complété en ligne de commande
            avec ``[[-html]] [[-help]] <terme>``.
          - Certaines formules mathématiques sont désormais joliment
            formatées dans l'aide HTML, grâce à l'ajout de la
-           fonctionnalité dans Clih.
+           fonctionnalité dans Clihe.
 
          Autres :
          - Changement de la syntaxe des variantes : utilisation de mots

@@ -11,7 +11,7 @@
 #include "args/args.h"
 #include <gengraph-formats/format.h>
 
-#include <clih.h>
+#include <clihe.h>
 
 #ifdef USE_WX
   #include <cwx/cwx.h>
@@ -41,8 +41,8 @@ int main(int argc, char * argv[])
 
   InitLibraries();
 
-  Clih_singleLetterVariables = true;
-  Clih_showSyntaxErrors = true;
+  Clihe_singleLetterVariables = true;
+  Clihe_showSyntaxErrors = true;
 
   char const * argv2[argc];
   for (int argi = 0; argi < argc; ++argi) {

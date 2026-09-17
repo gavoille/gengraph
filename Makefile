@@ -9,14 +9,14 @@ MANUAL := MANUAL.txt CHANGELOG.txt
 DEPFILES := $(SRC:src/%.c=$(BUILD)/obj/deps/%.dep)
 
 DEPPROG := $(BUILD)/tools/dependencies
-LIB := $(BUILD)/lib/libclih.a $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
+LIB := $(BUILD)/lib/libclihe.a $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
 CVERSION := gnu11
 CWARNINGS := -Wall -Wextra -Werror -Wwrite-strings -Wcast-qual \
 	-Wno-maybe-uninitialized -Wno-unused-local-typedefs -Wno-missing-field-initializers
 CFLAGS := -std=$(CVERSION) $(CWARNINGS) `$(DEPPROG) --cflags` -Isrc \
-	-Ilib/clih/include -Ilib/pcg-random/include -Ilib/handymacros -Ilib/cwxwidgets/include $(MORE_CFLAGS)
+	-Ilib/clihe/include -Ilib/pcg-random/include -Ilib/handymacros -Ilib/cwxwidgets/include $(MORE_CFLAGS)
 DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
-LDLIBS := -L$(BUILD)/lib -lclih -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
+LDLIBS := -L$(BUILD)/lib -lclihe -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
 MAKEFLAGS += --no-print-directory
 
 ifeq (1,$(USE_WX))
@@ -68,7 +68,7 @@ shEsc = $(1)='$(subst ','\'',$($(1)))'
 
 .SILENT:
 
-all: release doc-html $(BUILD)/tools/clih/bash-completion
+all: release doc-html $(BUILD)/tools/clihe/bash-completion
 
 release debug: bin
 bin: $(BINDIR)/gengraph $(MANUAL:%=$(BINDIR)/%)
@@ -80,8 +80,8 @@ doc-pdf: $(BUILD)/gengraph.pdf
 clean:
 	echo 'Removing directory $(BUILD)/...'
 	$(RM) -r $(BUILD)
-	echo 'Cleaning Clih...'
-	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) clean; cd ../..
+	echo 'Cleaning Clihe...'
+	cd lib/clihe; $(MAKE) -s$(MAKEFLAGS) clean; cd ../..
 	echo 'Cleaning PCG Random...'
 	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) clean; cd ../../..
 	echo 'Cleaning cwxWidgets...'
@@ -114,10 +114,10 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 	echo 'Linking... Command is: $(LINK.o) $(OBJDIR)/**.o $(LDLIBS) -o $@'
 	$(LINK.o) $(OBJ) $(LDLIBS) -o $@
 
-$(BUILD)/lib/libclih.a: $(wildcard lib/clih/*/*.[ch]) lib/clih/Makefile $(wildcard lib/handymacros/handymacros.[ch]) | $(BUILD)/lib/
-	echo "Compiling Clih..."
-	cd lib/clih; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_CFLAGS="-I../handymacros"; cd ../..
-	cp lib/clih/_bin/libclih.a $(BUILD)/lib/
+$(BUILD)/lib/libclihe.a: $(wildcard lib/clihe/*/*.[ch]) lib/clihe/Makefile $(wildcard lib/handymacros/handymacros.[ch]) | $(BUILD)/lib/
+	echo "Compiling Clihe..."
+	cd lib/clihe; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_CFLAGS="-I../handymacros"; cd ../..
+	cp lib/clihe/_bin/libclihe.a $(BUILD)/lib/
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."
 	cd lib/pcg-random/src; $(MAKE) -s$(MAKEFLAGS) AR=$(AR); cd ../../..
@@ -135,7 +135,7 @@ $(BINDIR)/%.txt: %.txt | $(BINDIR)/
 	echo 'Copying $<...'
 	cp -f $< $@
 
-$(BUILD)/gengraph.html: $(BUILD)/tools/clih/generate-html-manual tools/clih/manual-template.html $(MANUAL) | $(BUILD)/
+$(BUILD)/gengraph.html: $(BUILD)/tools/clihe/generate-html-manual tools/clihe/manual-template.html $(MANUAL) | $(BUILD)/
 	echo 'Generating $@...'
 	./$^ > $@
 
@@ -152,7 +152,7 @@ $(DEPPROG): tools/dependencies.c | $(BUILD)/tools/
 	echo 'Compiling $@... Command is: $(LINK.c) $< -o $@'
 	$(LINK.c) $< -o $@
 $(BUILD)/tools/gengraph_c-%: $(DEPPROG) $(LIB)
-$(BUILD)/tools/clih/%: tools/clih/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clih/
+$(BUILD)/tools/clihe/%: tools/clihe/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clihe/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'
 	$(LINK.c) $< $(LDLIBS) -o $@
 tools/gui/compile_flags.txt: Makefile
@@ -166,7 +166,7 @@ $(BUILD)/test/%: test/%.c $(TESTOBJ) $(OBJ_NO_MAIN) $(LIB) | $(BUILD)/test/test-
 	echo 'Compiling $<...'
 	$(LINK.c) $< $(TESTOBJ) $(OBJ_NO_MAIN) $(LDLIBS) -o $@
 
-$(BINDIR)/ $(BUILD)/lib/ $(BUILD)/tools/ $(BUILD)/tools/clih/ $(OBJDIR)/ $(BUILD)/obj/deps/ \
+$(BINDIR)/ $(BUILD)/lib/ $(BUILD)/tools/ $(BUILD)/tools/clihe/ $(OBJDIR)/ $(BUILD)/obj/deps/ \
 		$(SRCSUBDIRS:%=$(OBJDIR)/%/) $(SRCSUBDIRS:%=$(BUILD)/obj/deps/%/) \
 		$(BUILD)/test/ $(TESTSUBDIRS:%=$(BUILD)/test/%/):
 	echo 'Creating directory $@...'

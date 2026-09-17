@@ -1,4 +1,4 @@
-#include <clih.h>
+#include <clihe.h>
 
 #include <stdlib.h>
 
@@ -13,7 +13,7 @@ int main(int argc, char const * const argv[])
   FILE * manual = fopen(argv[1], "rb");
   if (manual == NULL) exit(EXIT_FAILURE);
 
-  Clih_singleLetterVariables = true;
+  Clihe_singleLetterVariables = true;
 
   char const * cmd = getenv("COMP_LINE"), * cursorPosStr = getenv("COMP_POINT");
   int cursorPos = cursorPosStr == NULL ? 0 : atoi(cursorPosStr);
@@ -23,7 +23,7 @@ int main(int argc, char const * const argv[])
     cmd = cmdBuf;
   }
 
-  Clih_printCompletion(manual, cmd);
+  Clihe_printCompletion(manual, cmd);
 
   fclose(manual);
 }

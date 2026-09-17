@@ -1,4 +1,4 @@
-# Clih licensing information
+# Clihe licensing information
 
 ## CeCILL-C FREE SOFTWARE LICENSE AGREEMENT
 

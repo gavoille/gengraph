@@ -1,7 +1,7 @@
 #include "parsing.h"
 
 
-bool Clih_singleLetterVariables = false;
+bool Clihe_singleLetterVariables = false;
 
 
 typedef enum {
@@ -80,9 +80,9 @@ static Slice(InstrLexUnit) lexifyInstruction(char const * instr)
             }
             ++pos;
          }
-         if (depth > 0 && Clih_showSyntaxErrors) {
+         if (depth > 0 && Clihe_showSyntaxErrors) {
             fprintf(stderr, "%s\n",
-               Clih_format("(!)**Clih syntax error:**(!) not closed parenthesis, there is ``(`` but not ``)``.").s);
+               Clihe_format("(!)**Clihe syntax error:**(!) not closed parenthesis, there is ``(`` but not ``)``.").s);
          }
       } else if (instr[pos] == '<' || instr[pos] == '>') {
          do {
@@ -97,12 +97,12 @@ static Slice(InstrLexUnit) lexifyInstruction(char const * instr)
             }
             if (instr[pos] == '>') {
                ++pos;
-            } else if (Clih_showSyntaxErrors) {
+            } else if (Clihe_showSyntaxErrors) {
                fprintf(stderr, "%s\n",
-                  Clih_format("(!)**Clih syntax error:**(!) not closed variable, there is ``<`` but not ``>``.").s);
+                  Clihe_format("(!)**Clihe syntax error:**(!) not closed variable, there is ``<`` but not ``>``.").s);
             }
          }
-      } else if (Clih_singleLetterVariables && strchr("-+", instr[pos])) {
+      } else if (Clihe_singleLetterVariables && strchr("-+", instr[pos])) {
          unit.type = INSTR_LEX_CONSTANT;
          ++pos;
       } else {
@@ -548,7 +548,7 @@ static void writeInstrCase(InstrCasesState * state, InstrComponent * comp, Instr
    trimEndSpace(state->outText, &data->outPos);
 }
 
-bool ClihP_getInstrCase(InstrCasesState * state)
+bool CliheP_getInstrCase(InstrCasesState * state)
 {
    static char * alreadyReturned[32];
    static size_t alreadyReturnedLen = 0;
@@ -574,7 +574,7 @@ bool ClihP_getInstrCase(InstrCasesState * state)
             { .src = " ", .dest = "_" },
             { .src = " ", .dest = "_" }
          ), NULL, NULL);
-         Clih_ParserBuf outBuf = ClihP_replaceAll(state->outText, &idReplData);
+         Clihe_ParserBuf outBuf = CliheP_replaceAll(state->outText, &idReplData);
          strcpy(state->outText, outBuf.s);
       }
 
@@ -590,7 +590,7 @@ bool ClihP_getInstrCase(InstrCasesState * state)
 
       for (size_t arIndex = 0; arIndex < alreadyReturnedLen; ++arIndex) {
          if (strcmp(alreadyReturned[arIndex], state->outText) == 0) {
-            return ClihP_getInstrCase(state);
+            return CliheP_getInstrCase(state);
          }
       }
       if (alreadyReturnedLen < array_len(alreadyReturned)) {
@@ -612,17 +612,17 @@ bool ClihP_getInstrCase(InstrCasesState * state)
 }
 
 
-void Clih_instrCasesPrintAll(FILE * file, bool ids)
+void Clihe_instrCasesPrintAll(FILE * file, bool ids)
 {
-   Clih_ParserBuf instr, instrCase;
-   while (fgets(instr.s, CLIH_BUF_LEN, file) != NULL) {
-      ClihP_trimLF(instr.s);
-      int headingLevel = ClihP_getHeadingLevel(instr.s);
-      if (headingLevel > 1 && ClihP_isInstructionHeading(instr.s + ClihP_headingPrefixesLen[headingLevel])) {
-         *ClihP_getHintSuffix(instr.s) = '\0';
-         instr = ClihP_replaceAll(instr.s + ClihP_headingPrefixesLen[headingLevel], &ClihP_rmDelimsData);
+   Clihe_ParserBuf instr, instrCase;
+   while (fgets(instr.s, CLIHE_BUF_LEN, file) != NULL) {
+      CliheP_trimLF(instr.s);
+      int headingLevel = CliheP_getHeadingLevel(instr.s);
+      if (headingLevel > 1 && CliheP_isInstructionHeading(instr.s + CliheP_headingPrefixesLen[headingLevel])) {
+         *CliheP_getHintSuffix(instr.s) = '\0';
+         instr = CliheP_replaceAll(instr.s + CliheP_headingPrefixesLen[headingLevel], &CliheP_rmDelimsData);
          InstrCasesState state = { .inText = instr.s, .outText = instrCase.s, .canonical = ids, .spaces2us = ids };
-         while (ClihP_getInstrCase(&state)) {
+         while (CliheP_getInstrCase(&state)) {
             printf("%s\n", instrCase.s);
          }
       }

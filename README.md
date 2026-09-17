@@ -59,7 +59,7 @@ compilation, to use wxWidgets instead of POSIX (useful on Windows).
 If you don’t want to use GNU Make, you can actually get a `gengraph2`
 executable with a command such as:
 ```
-cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clih/include -DNDEBUG -O2 `find src lib -name \*.c` -lm
+cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clihe/include -DNDEBUG -O2 `find src lib -name \*.c` -lm
 ```
 
 For the GUI, wxWidgets 3 and wxSVG are required.
@@ -88,16 +88,17 @@ create `gengraph_base.pdf` yourself to get access to more settings.
 
 ## Subprojects
 
-This repository actually holds 4 subprojects:
+This repository actually holds 3 subprojects:
 - GenGraph Lib: a library of graph classes and graph algorithms;
 - GenGraph Formats: a library of file formats for graphs;
-- GenGraph CLI: the command-line interface to process graphs;
-- Clih (command-line interface help): a small library for help features.
+- GenGraph CLI: the command-line interface to process graphs.
 
-Currently, Clih is independent, but the 3 other subprojects are
-dependent on all others. More work has to be done to divide GenGraph Lib
-into more subprojects (GenGraph Core, GenGraph Graphs and GenGraph
-Algos), get a nice dependencies graph and offer a more decent API.
+All subprojects depend on GenGraph Lib, and GenGraph CLI depends on all
+other subprojects. Technically, GenGraph Lib and GenGraph Formats can be
+used as libraries, without the command-line program, but more work has
+to be done to remove the system of fatal errors and offer a more decent
+API. Moreover, GenGraph Lib will probably be divided into more
+subprojects (GenGraph Core, GenGraph Graphs and GenGraph Algos).
 
 ## Contributing
 

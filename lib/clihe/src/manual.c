@@ -7,36 +7,36 @@
 #endif
 
 
-Clih_WinSize Clih_winSize = { 40, 120 };
+Clihe_WinSize Clihe_winSize = { 40, 120 };
 
 static InitReplacementData(delimiters, (
       // With .closingDest = "", format() adds the element to the delimiters stack
-      { .src = CLIH_CODE, .dest = "\33[95m", .closingDest = "" },
-      { .src = CLIH_SUP, .dest = "^(", .closingDest = ")" },
-      { .src = CLIH_SUB, .dest = "_(", .closingDest = ")" },
-      { .src = CLIH_BOLD, .dest = "\33[1m", .closingDest = "" },
-      { .src = CLIH_ITALIC, .dest = "\33[3m", .closingDest = "" },
-      { .src = CLIH_BIG, .dest = "\33[92m", .closingDest = "" },
-      { .src = CLIH_UNDERLINE, .dest = "\33[4m", .closingDest = "" },
-      { .src = CLIH_STRIKE, .dest = "\33[9m", .closingDest = "" },
-      { .src = CLIH_WARNING, .dest = "\33[93m", .closingDest = "" },
-      { .src = CLIH_ERROR, .dest = "\33[31m", .closingDest = "" },
-      { .src = CLIH_LINK_OPEN, .dest = "\33[94m", .closingDest = "", .closingSrc = CLIH_LINK_CLOSE, .noInnerRepl = true },
-      { .src = CLIH_PROP_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
-      { .src = CLIH_TEST_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
-      { .src = CLIH_ANCHOR_OPEN, .dest = "", .closingSrc = CLIH_ANCHOR_CLOSE },
-      { .src = CLIH_QUERY, .dest = "\33[33m", .closingDest = "" },
-      { .src = CLIH_ALIAS_OPEN, .dest = "\33[2;3m(=", .closingDest = ")", .closingSrc = CLIH_ALIAS_CLOSE },
-      { .src = CLIH_ASCII_FORMULA_PARA_OPEN, .dest = "\33[36m", .closingDest = "", .closingSrc = CLIH_ASCII_FORMULA_PARA_CLOSE,
+      { .src = CLIHE_CODE, .dest = "\33[95m", .closingDest = "" },
+      { .src = CLIHE_SUP, .dest = "^(", .closingDest = ")" },
+      { .src = CLIHE_SUB, .dest = "_(", .closingDest = ")" },
+      { .src = CLIHE_BOLD, .dest = "\33[1m", .closingDest = "" },
+      { .src = CLIHE_ITALIC, .dest = "\33[3m", .closingDest = "" },
+      { .src = CLIHE_BIG, .dest = "\33[92m", .closingDest = "" },
+      { .src = CLIHE_UNDERLINE, .dest = "\33[4m", .closingDest = "" },
+      { .src = CLIHE_STRIKE, .dest = "\33[9m", .closingDest = "" },
+      { .src = CLIHE_WARNING, .dest = "\33[93m", .closingDest = "" },
+      { .src = CLIHE_ERROR, .dest = "\33[31m", .closingDest = "" },
+      { .src = CLIHE_LINK_OPEN, .dest = "\33[94m", .closingDest = "", .closingSrc = CLIHE_LINK_CLOSE, .noInnerRepl = true },
+      { .src = CLIHE_PROP_ANCHOR_OPEN, .dest = "", .closingSrc = CLIHE_ANCHOR_CLOSE },
+      { .src = CLIHE_TEST_ANCHOR_OPEN, .dest = "", .closingSrc = CLIHE_ANCHOR_CLOSE },
+      { .src = CLIHE_ANCHOR_OPEN, .dest = "", .closingSrc = CLIHE_ANCHOR_CLOSE },
+      { .src = CLIHE_QUERY, .dest = "\33[33m", .closingDest = "" },
+      { .src = CLIHE_ALIAS_OPEN, .dest = "\33[2;3m(=", .closingDest = ")", .closingSrc = CLIHE_ALIAS_CLOSE },
+      { .src = CLIHE_ASCII_FORMULA_PARA_OPEN, .dest = "\33[36m", .closingDest = "", .closingSrc = CLIHE_ASCII_FORMULA_PARA_CLOSE,
          .noInnerRepl = true },
-      { .src = CLIH_ASCII_FORMULA_OPEN, .dest = "\33[36m", .closingDest = "", .closingSrc = CLIH_ASCII_FORMULA_CLOSE,
+      { .src = CLIHE_ASCII_FORMULA_OPEN, .dest = "\33[36m", .closingDest = "", .closingSrc = CLIHE_ASCII_FORMULA_CLOSE,
          .noInnerRepl = true },
-      { .src = CLIH_TEX_FORMULA_PARA, .dest = "\33[95m", .closingDest = "", .noInnerRepl = true },
-      { .src = CLIH_TEX_FORMULA, .dest = "\33[95m", .closingDest = "", .noInnerRepl = true },
-      { .src = CLIH_UL_LI, .dest = CLIH_UL_LI },
-      { .src = CLIH_OL_LI, .dest = CLIH_OL_LI }, // To allow escaping
+      { .src = CLIHE_TEX_FORMULA_PARA, .dest = "\33[95m", .closingDest = "", .noInnerRepl = true },
+      { .src = CLIHE_TEX_FORMULA, .dest = "\33[95m", .closingDest = "", .noInnerRepl = true },
+      { .src = CLIHE_UL_LI, .dest = CLIHE_UL_LI },
+      { .src = CLIHE_OL_LI, .dest = CLIHE_OL_LI }, // To allow escaping
       { .src = "\33#", .dest = "\33[33m", .closingDest = "" }, // Put by checkAndFormatList()
-   ), CLIH_ESCAPE, NULL);
+   ), CLIHE_ESCAPE, NULL);
 
 
 typedef struct {
@@ -47,20 +47,20 @@ typedef struct {
 static DelimsStack delimsStack = {};
 
 
-void Clih_updateWinSize(int fd)
+void Clihe_updateWinSize(int fd)
 {
 #ifdef _POSIX_C_SOURCE
    char const * nbColsStr = getenv("COLUMNS"), * nbRowsStr = getenv("LINES");
    if (nbColsStr == NULL || nbRowsStr == NULL ||
-         (Clih_winSize.cols = atoi(nbColsStr)) <= 0 || (Clih_winSize.rows = atoi(nbRowsStr)) <= 0) {
+         (Clihe_winSize.cols = atoi(nbColsStr)) <= 0 || (Clihe_winSize.rows = atoi(nbRowsStr)) <= 0) {
       struct winsize winSize;
       ioctl(fd, TIOCGWINSZ, &winSize);
-      Clih_winSize = (Clih_WinSize){ winSize.ws_row, winSize.ws_col };
-      if (Clih_winSize.cols <= 0) {
-         Clih_winSize.cols = 120;
+      Clihe_winSize = (Clihe_WinSize){ winSize.ws_row, winSize.ws_col };
+      if (Clihe_winSize.cols <= 0) {
+         Clihe_winSize.cols = 120;
       }
-      if (Clih_winSize.rows <= 0) {
-         Clih_winSize.rows = 40;
+      if (Clihe_winSize.rows <= 0) {
+         Clihe_winSize.rows = 40;
       }
    }
 #endif
@@ -90,12 +90,12 @@ static int sprintDelimsStack(char * buf)
    return pos;
 }
 
-static Clih_ParserBuf format(char const * text)
+static Clihe_ParserBuf format(char const * text)
 {
-   Clih_ParserBuf buf;
+   Clihe_ParserBuf buf;
    ReplacementState replState = { text, buf.s };
    ReplUnit * unit;
-   while ((unit = ClihP_replace(&replState, &delimiters)) != NULL) {
+   while ((unit = CliheP_replace(&replState, &delimiters)) != NULL) {
       if (unit->closingDest != NULL && has_prefix(unit->dest, "\33[")) {
          if (unit->isOpen) {
             char delim[array_len(*delimsStack.stack)];
@@ -111,32 +111,32 @@ static Clih_ParserBuf format(char const * text)
    return buf;
 }
 
-Clih_ParserBuf Clih_format(char const * text)
+Clihe_ParserBuf Clihe_format(char const * text)
 {
-   Clih_ParserBuf inBuf = format(text), outBuf;
+   Clihe_ParserBuf inBuf = format(text), outBuf;
    int pos = sprintDelimsStack(outBuf.s);
-   bool hasLF = ClihP_trimLF(inBuf.s);
+   bool hasLF = CliheP_trimLF(inBuf.s);
    sprintf(outBuf.s + pos, "%s\33[0m%s", inBuf.s, hasLF ? "\n" : "");
    return outBuf;
 }
 
-Clih_ParserBuf Clih_formatAndWrap(char const * text)
+Clihe_ParserBuf Clihe_formatAndWrap(char const * text)
 {
    int indent = strspn(text, " ");
    if (has_prefix(text + indent, "\33#")) { // Case of a bullet
       indent += 2;
    }
    DelimsStack myDStack = delimsStack; // Stays at last space
-   Clih_ParserBuf inBuf;
+   Clihe_ParserBuf inBuf;
    int inPos = sprintDelimsStack(inBuf.s);
    strcpy(inBuf.s + inPos, format(text).s);
    DelimsStack oldDStack = delimsStack;
    delimsStack = myDStack;
-   Clih_ParserBuf outBuf;
+   Clihe_ParserBuf outBuf;
    int outPos = 0, curCol = 0, outLastSpacePos = -1, lastSpaceCol = -1;
    bool inCode = false; // Tells if we are in an ANSI escape code
    for (inPos = 0; inBuf.s[inPos] != '\0'; ++inPos) {
-      if (curCol + 1 >= Clih_winSize.cols && lastSpaceCol > indent) {
+      if (curCol + 1 >= Clihe_winSize.cols && lastSpaceCol > indent) {
          char nextLineBeg[outPos - outLastSpacePos];
          sprintf(nextLineBeg, "%.*s", outPos - outLastSpacePos - 1, outBuf.s + outLastSpacePos + 1);
          outPos = outLastSpacePos + sprintf(outBuf.s + outLastSpacePos, "\33[0m\n");
@@ -186,19 +186,19 @@ Clih_ParserBuf Clih_formatAndWrap(char const * text)
 }
 
 
-void ClihP_printHeading(FILE * inputFile, int level, char * line)
+void CliheP_printHeading(FILE * inputFile, int level, char * line)
 {
-   char const * prefix = ClihP_headingPrefixes[level];
-   int prefixLen = ClihP_headingPrefixesLen[level];
+   char const * prefix = CliheP_headingPrefixes[level];
+   int prefixLen = CliheP_headingPrefixesLen[level];
    long beforeLine = ftell(inputFile);
    delimsStackPush(level <= 1 ? "1;93" : level <= 2 ? "1;92" : "1");
    do {
-      if (*ClihP_getHintSuffix(line) == '\0') {
+      if (*CliheP_getHintSuffix(line) == '\0') {
          memset(line, ' ', prefixLen);
-         printf("%s\n", Clih_formatAndWrap(line).s);
+         printf("%s\n", Clihe_formatAndWrap(line).s);
       }
       beforeLine = ftell(inputFile);
-   } while (fgets(line, CLIH_BUF_LEN, inputFile) != NULL && has_prefix(line, prefix) && ClihP_isNonPrefix(line[prefixLen]));
+   } while (fgets(line, CLIHE_BUF_LEN, inputFile) != NULL && has_prefix(line, prefix) && CliheP_isNonPrefix(line[prefixLen]));
    delimsStackPop();
    fseek(inputFile, beforeLine, SEEK_SET);
 }
@@ -206,9 +206,9 @@ void ClihP_printHeading(FILE * inputFile, int level, char * line)
 static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
 {
    int pos, subIndent = indent + 1, indentToRemove = 0;
-   if (ClihP_isExampleStart(indent, line, &pos)) {
+   if (CliheP_isExampleStart(indent, line, &pos)) {
       printf("%.*s\33[36m%.*s ", indent, line, pos, line + indent);
-   } else if (ClihP_isPreStart(indent, line, &pos)) {
+   } else if (CliheP_isPreStart(indent, line, &pos)) {
       printf("%.*s", indent, line);
       indentToRemove = pos + 1;
       subIndent += pos;
@@ -218,8 +218,8 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
    #if !(defined(__APPLE__) || defined(MACOSX) || defined(macintosh) || defined(Macintosh))
       delimsStackPush("37");
    #endif
-   printf("%s", Clih_format(line + indent + pos + 1).s);
-   ClihP_printIndented(inputFile, subIndent, indentToRemove, &Clih_format);
+   printf("%s", Clihe_format(line + indent + pos + 1).s);
+   CliheP_printIndented(inputFile, subIndent, indentToRemove, &Clihe_format);
    #if !(defined(__APPLE__) || defined(MACOSX) || defined(macintosh) || defined(Macintosh))
       delimsStackPop();
    #endif
@@ -228,43 +228,43 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
 
 static void checkAndFormatList(int indent, char * line, int * olCount)
 {
-   if (ClihP_isOlStart(indent, line)) {
+   if (CliheP_isOlStart(indent, line)) {
       ++*olCount;
-      Clih_ParserBuf buf;
+      Clihe_ParserBuf buf;
       strcpy(buf.s, line);
       // \e# is used as special code to color bullets
-      sprintf(line, "%*s\33#%d.\33# %s", indent, "", *olCount, buf.s + indent + lit_strlen(CLIH_OL_LI));
+      sprintf(line, "%*s\33#%d.\33# %s", indent, "", *olCount, buf.s + indent + lit_strlen(CLIHE_OL_LI));
    } else {
       *olCount = 0;
-      if (ClihP_isUlStart(indent, line)) {
-         Clih_ParserBuf buf;
+      if (CliheP_isUlStart(indent, line)) {
+         Clihe_ParserBuf buf;
          strcpy(buf.s, line);
-         sprintf(line, "%*s\33#•\33# %s", indent, "", buf.s + indent + lit_strlen(CLIH_UL_LI));
+         sprintf(line, "%*s\33#•\33# %s", indent, "", buf.s + indent + lit_strlen(CLIHE_UL_LI));
       }
    }
 }
 
 
-void ClihP_printHeader(FILE * inputFile)
+void CliheP_printHeader(FILE * inputFile)
 {
-   Clih_ParserBuf line = { "    " };
+   Clihe_ParserBuf line = { "    " };
    int const indent = 3;
    delimsStackPush("3");
-   while (fgets(line.s + indent, CLIH_BUF_LEN - indent, inputFile) != NULL && strcmp(line.s + indent, "\n") != 0) {
-      printf("%s\n", Clih_formatAndWrap(line.s).s);
+   while (fgets(line.s + indent, CLIHE_BUF_LEN - indent, inputFile) != NULL && strcmp(line.s + indent, "\n") != 0) {
+      printf("%s\n", Clihe_formatAndWrap(line.s).s);
    }
    delimsStackPop();
 }
 
 
-void ClihP_printManual(FILE * manual, bool singleSection)
+void CliheP_printManual(FILE * manual, bool singleSection)
 {
-   Clih_ParserBuf line;
+   Clihe_ParserBuf line;
    int nbEmptyLines = 0, olCount = 0;
    long endPos = ftell(manual);
    bool firstHeading = true;
-   while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-      int indent = strspn(line.s, " "), headingLevel = ClihP_getHeadingLevel(line.s);
+   while (fgets(line.s, CLIHE_BUF_LEN, manual) != NULL) {
+      int indent = strspn(line.s, " "), headingLevel = CliheP_getHeadingLevel(line.s);
       if (singleSection && headingLevel > 0) {
          if (!firstHeading) {
             break;
@@ -279,12 +279,12 @@ void ClihP_printManual(FILE * manual, bool singleSection)
             --nbEmptyLines;
          }
          if (headingLevel > 0) {
-            ClihP_printHeading(manual, headingLevel, line.s);
+            CliheP_printHeading(manual, headingLevel, line.s);
          } else if (checkAndPrintPre(manual, indent, line.s)) {
          } else {
             checkAndFormatList(indent, line.s, &olCount);
-            ClihP_getIndented(manual, line.s, indent);
-            printf("%s\n", Clih_formatAndWrap(line.s).s);
+            CliheP_getIndented(manual, line.s, indent);
+            printf("%s\n", Clihe_formatAndWrap(line.s).s);
          }
          endPos = ftell(manual);
       }
@@ -293,13 +293,13 @@ void ClihP_printManual(FILE * manual, bool singleSection)
 }
 
 
-void Clih_printManual(FILE * manual, FILE * changelog)
+void Clihe_printManual(FILE * manual, FILE * changelog)
 {
-   ClihP_printHeader(manual);
+   CliheP_printHeader(manual);
    printf("\n");
-   ClihP_printManual(manual, false);
+   CliheP_printManual(manual, false);
    if (changelog != NULL) {
       printf("\n\n");
-      ClihP_printManual(changelog, false);
+      CliheP_printManual(changelog, false);
    }
 }

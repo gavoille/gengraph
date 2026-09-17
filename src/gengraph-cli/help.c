@@ -3,7 +3,7 @@
 #include "util.h"
 #include "command/args.h"
 
-#include <clih.h>
+#include <clihe.h>
 
 #ifdef USE_WX
   #include <cwx/cwx.h>
@@ -121,7 +121,7 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 {
   (void)nbOpenFiles; (void)openFiles;
   #ifdef _POSIX_C_SOURCE
-    Clih_updateWinSize(STDOUT_FILENO);
+    Clihe_updateWinSize(STDOUT_FILENO);
     lessPid = getpid();
     int pipeFd[2];
     pipe(pipeFd);
@@ -290,12 +290,12 @@ void HelpOnSection(char const * instr)
     OpenHtmlHelp(htmlInstr);
     return;
   }
-  Clih_updateWinSize(STDOUT_FILENO);
+  Clihe_updateWinSize(STDOUT_FILENO);
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) {
     FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   }
-  bool success = Clih_printSection(manual, instr);
+  bool success = Clihe_printSection(manual, instr);
   fclose(manual);
   if (!success) {
     FatalError(GGERR_HELP_SECTION_NOT_FOUND, instr);
@@ -329,7 +329,7 @@ void Help(void)
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   if (changelog == NULL) Warning(GGWARN_CHANGELOG_NOT_FOUND);
   SetPrintToLess(manual, changelog);
-  Clih_printManual(manual, changelog);
+  Clihe_printManual(manual, changelog);
   fclose(manual);
   if (changelog != NULL) fclose(changelog);
   GetStdoutBack();
@@ -348,12 +348,12 @@ void HelpAPropos(void)
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   SetPrintToLess(manual);
-  bool success = Clih_printSectionsAPropos(manual, ARGS.cur);
+  bool success = Clihe_printSectionsAPropos(manual, ARGS.cur);
   fclose(manual);
   if (!success) {
-    Clih_ParserBuf error;
+    Clihe_ParserBuf error;
     sprintf(error.s, "(!)**Aucune entrée contenant le texte « %s » trouvée.**(!)", ARGS.cur);
-    printf("   %s\n\n", Clih_formatAndWrap(error.s).s);
+    printf("   %s\n\n", Clihe_formatAndWrap(error.s).s);
   }
   GetStdoutBack();
 }
@@ -376,10 +376,10 @@ void ListCommands(int mode)
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   SetPrintToLess(manual);
   bool success =
-    Clih_printHeadings(manual, mode == 1 ? CLIH_INSTR_CODE : mode == 2 ? CLIH_INSTR_MAIN : CLIH_INSTR_CODE | CLIH_INSTR_MAIN);
+    Clihe_printHeadings(manual, mode == 1 ? CLIHE_INSTR_CODE : mode == 2 ? CLIHE_INSTR_MAIN : CLIHE_INSTR_CODE | CLIHE_INSTR_MAIN);
   fclose(manual);
   if (!success) {
-    printf("   %s\n\n", Clih_formatAndWrap("(!)**Aucune entrée trouvée ! Veuillez réinstaller l'application.**(!)").s);
+    printf("   %s\n\n", Clihe_formatAndWrap("(!)**Aucune entrée trouvée ! Veuillez réinstaller l'application.**(!)").s);
   }
   GetStdoutBack();
 }
@@ -390,8 +390,8 @@ void Version(void)
 {
   FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
-  Clih_ParserBuf line;
-  if (fgets(line.s, CLIH_BUF_LEN, manual) == NULL || !has_prefix(line.s, "GenGraph v")) {
+  Clihe_ParserBuf line;
+  if (fgets(line.s, CLIHE_BUF_LEN, manual) == NULL || !has_prefix(line.s, "GenGraph v")) {
     fclose(manual);
     FatalError(GGERR_MANUAL_HAS_NO_VERSION_INFO);
   }

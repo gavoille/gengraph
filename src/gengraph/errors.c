@@ -4,7 +4,7 @@
 
 #include <unistd.h>
 
-#include <clih.h>
+#include <clihe.h>
 
 
 void Error(int errorCode, ...)
@@ -174,12 +174,12 @@ void Error(int errorCode, ...)
     [GGERR_MANUAL_HAS_NO_VERSION_INFO] =
       "impossible de trouver le numéro de version dans le manuel. Veuillez réinstaller l'application.",
   };
-  Clih_updateWinSize(STDERR_FILENO);
-  Clih_ParserBuf buf;
+  Clihe_updateWinSize(STDERR_FILENO);
+  Clihe_ParserBuf buf;
   sprintf(buf.s, "(!)**Erreur :**(!) %s", take_if_present(messages, errorCode, messages[GGERR_UNKNOWN_ERROR]));
   va_list argPtr;
   va_start(argPtr, errorCode);
-  vfprintf(stderr, Clih_formatAndWrap(buf.s).s, argPtr);
+  vfprintf(stderr, Clihe_formatAndWrap(buf.s).s, argPtr);
   va_end(argPtr);
   fprintf(stderr, "\n");
 }
@@ -205,12 +205,12 @@ void Warning(int warnCode, ...)
     [GGWARN_MISSING_GROUP_CLOSING] =
       "%d groupe(s) ``[ ]`` n'a ou n'ont pas été fermé(s) sur la ligne de commande.",
   };
-  Clih_updateWinSize(STDERR_FILENO);
-  Clih_ParserBuf buf;
+  Clihe_updateWinSize(STDERR_FILENO);
+  Clihe_ParserBuf buf;
   sprintf(buf.s, "/!\\**Avertissement :**/!\\ %s", take_if_present(messages, warnCode, messages[GGWARN_NOTHING]));
   va_list argPtr;
   va_start(argPtr, warnCode);
-  vfprintf(stderr, Clih_formatAndWrap(buf.s).s, argPtr);
+  vfprintf(stderr, Clihe_formatAndWrap(buf.s).s, argPtr);
   va_end(argPtr);
   fprintf(stderr, "\n");
 }

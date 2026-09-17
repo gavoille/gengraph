@@ -67,21 +67,21 @@ static void searchInManual(FILE * manual)
       return;
    }
 
-   Clih_ParserBuf line;
+   Clihe_ParserBuf line;
    bool done = false;
-   Clih_ParserBuf foundVar = { "" };
+   Clihe_ParserBuf foundVar = { "" };
    for (int depth = (nbReadArgs < MAX_NB_LEVELS ? nbReadArgs : MAX_NB_LEVELS) - 1; !done && depth >= 0; --depth) {
       rewind(manual);
-      while (fgets(line.s, CLIH_BUF_LEN, manual) != NULL) {
-         int headingLevel = ClihP_getHeadingLevel(line.s);
-         char * text = line.s + ClihP_headingPrefixesLen[headingLevel];
-         if (headingLevel > 0 && ClihP_isInstructionHeading(text)) {
-            Clih_ParserBuf optionBuf = ClihP_replaceAll(text, &ClihP_rmDelimsData), option;
-            ClihP_trimLF(optionBuf.s);
-            *ClihP_getHintSuffix(optionBuf.s) = '\0';
+      while (fgets(line.s, CLIHE_BUF_LEN, manual) != NULL) {
+         int headingLevel = CliheP_getHeadingLevel(line.s);
+         char * text = line.s + CliheP_headingPrefixesLen[headingLevel];
+         if (headingLevel > 0 && CliheP_isInstructionHeading(text)) {
+            Clihe_ParserBuf optionBuf = CliheP_replaceAll(text, &CliheP_rmDelimsData), option;
+            CliheP_trimLF(optionBuf.s);
+            *CliheP_getHintSuffix(optionBuf.s) = '\0';
             InstrCasesState state = { .inText = optionBuf.s, .outText = option.s };
-            while (ClihP_getInstrCase(&state)) {
-               Clih_ParserBuf words[depth + 1];
+            while (CliheP_getInstrCase(&state)) {
+               Clihe_ParserBuf words[depth + 1];
                int nbRead = 0, pos = 0, subPos;
                while (nbRead <= depth && nbRead < nbReadArgs && sscanf(option.s + pos, "%s%n", words[nbRead].s, &subPos) == 1) {
                   char * varPos = strchr(words[nbRead].s, '<');
@@ -118,7 +118,7 @@ static void searchInManual(FILE * manual)
                   }
                }
                state.mustFree = true;
-               ClihP_getInstrCase(&state);
+               CliheP_getInstrCase(&state);
             }
          }
       }
@@ -134,7 +134,7 @@ static void searchInManual(FILE * manual)
 }
 
 
-void Clih_printCompletion(FILE * manual, char const * cmd)
+void Clihe_printCompletion(FILE * manual, char const * cmd)
 {
    parseArgs(cmd);
    searchInManual(manual);
