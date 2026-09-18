@@ -125,22 +125,22 @@ static int CommandParamIntsGPC(command_param param)
 
 static void CommandParamIntsGC(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.iLen;
-  C->param.iLen += param.nbIntVals;
-  REALLOC(C->param.i, C->param.iLen);
+  size_t pIndex = C->param.i.len;
+  C->param.i.len += param.nbIntVals;
+  dynarr_grow(&C->param.i);
   for (int index = 0; index < param.nbIntVals; ++index) {
-    C->param.i[pIndex] = AddIntField(param.intVals[index], (cc_info){ -1, -1, C }, nullptr);
+    C->param.i.data[pIndex] = AddIntField(param.intVals[index], (cc_info){ -1, -1, C }, nullptr);
     ++pIndex;
   }
 }
 
 static void CommandParamIntsGUI(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.iLen;
-  C->param.iLen += param.nbIntVals;
-  REALLOC(C->param.i, C->param.iLen);
+  size_t pIndex = C->param.i.len;
+  C->param.i.len += param.nbIntVals;
+  dynarr_grow(&C->param.i);
   for (int index = 0; index < param.nbIntVals; ++index) {
-    C->param.i[pIndex] = GetIntValue(param.intVals[index], C);
+    C->param.i.data[pIndex] = GetIntValue(param.intVals[index], C);
     ++pIndex;
   }
 }
@@ -156,19 +156,19 @@ static void AddIntListElem(void * arg)
 {
   IntListValue * value = arg;
   int tupleLenFromParamI = value->info.item.tupleLenFromParamI,
-    tupleLen = tupleLenFromParamI >= 0 ? commData.param.i[tupleLenFromParamI] : value->info.item.tupleLen,
+    tupleLen = tupleLenFromParamI >= 0 ? commData.param.i.data[tupleLenFromParamI] : value->info.item.tupleLen,
     nbVals = list_len(value->list),
     tupleIndex = nbVals / tupleLen;
-  if (commData.param.i[value->firstIndex] <= nbVals) {
-    commData.param.iLen += tupleLen;
-    REALLOC(commData.param.i, commData.param.iLen);
-    int endIndex = value->firstIndex + 1 + commData.param.i[value->firstIndex];
-    hm_memmove(commData.param.i + endIndex, commData.param.i + endIndex + tupleLen, commData.param.iLen - endIndex);
-    commData.param.i[value->firstIndex] += tupleLen;
+  if (commData.param.i.data[value->firstIndex] <= nbVals) {
+    commData.param.i.len += tupleLen;
+    dynarr_grow(&commData.param.i);
+    int endIndex = value->firstIndex + 1 + commData.param.i.data[value->firstIndex];
+    hm_memmove(commData.param.i.data + endIndex, commData.param.i.data + endIndex + tupleLen, commData.param.i.len - endIndex);
+    commData.param.i.data[value->firstIndex] += tupleLen;
   }
   for (int valIndex = 0; valIndex < tupleLen; ++valIndex) {
     list_cons((IntListOneValue){}, &value->list);
-    commData.param.i[value->firstIndex + 1 + nbVals + valIndex] =
+    commData.param.i.data[value->firstIndex + 1 + nbVals + valIndex] =
       AddIntField(value->info.item.vals[valIndex], (cc_info){ tupleIndex, valIndex, &commData }, value);
   }
 }
@@ -180,12 +180,11 @@ static void RemoveIntListElem(void * arg)
     return;
   }
   int tupleLenFromParamI = value->info.item.tupleLenFromParamI,
-    tupleLen = tupleLenFromParamI >= 0 ? commData.param.i[tupleLenFromParamI] : value->info.item.tupleLen,
-    endIndex = value->firstIndex + 1 + commData.param.i[value->firstIndex];
-  hm_memmove(commData.param.i + endIndex, commData.param.i + endIndex - tupleLen, commData.param.iLen - endIndex);
-  commData.param.iLen -= tupleLen;
-  REALLOC(commData.param.i, commData.param.iLen);
-  commData.param.i[value->firstIndex] -= tupleLen;
+    tupleLen = tupleLenFromParamI >= 0 ? commData.param.i.data[tupleLenFromParamI] : value->info.item.tupleLen,
+    endIndex = value->firstIndex + 1 + commData.param.i.data[value->firstIndex];
+  hm_memmove(commData.param.i.data + endIndex, commData.param.i.data + endIndex - tupleLen, commData.param.i.len - endIndex);
+  commData.param.i.len -= tupleLen;
+  commData.param.i.data[value->firstIndex] -= tupleLen;
   for (int valIndex = 0; valIndex < tupleLen; ++valIndex) {
     cwxPanel * panel = value->list->next == nullptr ? &value->firstPanel : &value->list->next->item.panel;
     cwxPanel_setContent(panel, frame, wxHORIZONTAL, ());
@@ -196,13 +195,13 @@ static void RemoveIntListElem(void * arg)
 static void CommandParamIntListGC(command_data * C, command_param param)
 {
   int_list_info info = param.intList;
-  int tupleLen = info.item.tupleLenFromParamI >= 0 ? C->param.i[info.item.tupleLenFromParamI] : info.item.tupleLen;
+  int tupleLen = info.item.tupleLenFromParamI >= 0 ? C->param.i.data[info.item.tupleLenFromParamI] : info.item.tupleLen;
   int nbTuples = info.nbItems.generator(info.nbItems.data, (cc_info){ -1, -1, C }),
     nbVals = nbTuples * tupleLen;
-  size_t pIndex = C->param.iLen;
-  C->param.iLen += nbVals + 1;
-  REALLOC(C->param.i, C->param.iLen);
-  C->param.i[pIndex] = nbVals;
+  size_t pIndex = C->param.i.len;
+  C->param.i.len += nbVals + 1;
+  dynarr_grow(&C->param.i);
+  C->param.i.data[pIndex] = nbVals;
   // jusqu'ici : comme dans CommandParamIntListAG
 
   paramValuePtr->intListValue.info = info;
@@ -221,7 +220,7 @@ static void CommandParamIntListGC(command_data * C, command_param param)
     List(IntListOneValue) list = paramValuePtr->intListValue.list;
     for (int tupleIndex = tupleLen - 1; tupleIndex >= 0; --tupleIndex) {
       ++pIndex;
-      C->param.i[pIndex] = list->item.value;
+      C->param.i.data[pIndex] = list->item.value;
       list = list->next;
     }
   }
@@ -231,22 +230,22 @@ static void CommandParamIntListGC(command_data * C, command_param param)
 static void CommandParamIntListGUI(command_data * C, command_param param)
 {
   int nbVals = list_len(paramValuePtr->intListValue.list);
-  size_t pIndex = C->param.iLen;
-  C->param.iLen += nbVals + 1;
-  REALLOC(C->param.i, C->param.iLen);
-  C->param.i[pIndex] = nbVals;
+  size_t pIndex = C->param.i.len;
+  C->param.i.len += nbVals + 1;
+  dynarr_grow(&C->param.i);
+  C->param.i.data[pIndex] = nbVals;
 
   int_list_info info = param.intList;
   bool tuplesParamLen = info.item.tupleLenFromParamI >= 0;
-  int tupleLen = tuplesParamLen ? C->param.i[info.item.tupleLenFromParamI] : info.item.tupleLen;
+  int tupleLen = tuplesParamLen ? C->param.i.data[info.item.tupleLenFromParamI] : info.item.tupleLen;
   List(IntListOneValue) revList = list_rev(paramValuePtr->intListValue.list);
   int index = 0;
   for_list (IntListOneValue, value, revList) {
     int_val_info valInfo = info.item.vals[tuplesParamLen ? 0 : index % tupleLen];
     ++pIndex;
-    C->param.i[pIndex] = value.value;
+    C->param.i.data[pIndex] = value.value;
     cc_info ccInfo = { index / tupleLen, index % tupleLen, C };
-    if (valInfo.checker != nullptr && !valInfo.checker(&C->param.i[pIndex], valInfo.data, ccInfo)) {
+    if (valInfo.checker != nullptr && !valInfo.checker(&C->param.i.data[pIndex], valInfo.data, ccInfo)) {
       char name[V_NAME_MAX];
       info.item.getName(valInfo.name, name, ccInfo);
       char * msg = hm_asprintf("Invalid value for integer %s.", name);
@@ -257,7 +256,7 @@ static void CommandParamIntListGUI(command_data * C, command_param param)
     ++index;
   }
   list_free(revList);
-  if (info.checker != NULL && !info.checker(C->param.i + pIndex + 1 - nbVals, (cc_info){ nbVals / tupleLen, tupleLen, C })) {
+  if (info.checker != NULL && !info.checker(C->param.i.data + pIndex + 1 - nbVals, (cc_info){ nbVals / tupleLen, tupleLen, C })) {
     char * msg = hm_asprintf("Invalid list of length %s.", info.nbItems.name);
     cwxMessageBox("Error", msg);
     free(msg);
@@ -282,22 +281,22 @@ static int CommandParamFloatsGPC(command_param param)
 
 static void CommandParamFloatsGC(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.dLen;
-  C->param.dLen += param.nbFloatVals;
-  REALLOC(C->param.d, C->param.dLen);
+  size_t pIndex = C->param.d.len;
+  C->param.d.len += param.nbFloatVals;
+  dynarr_grow(&C->param.d);
   for (int index = 0; index < param.nbFloatVals; ++index) {
-    C->param.d[pIndex] = AddFloatField(param.floatVals[index], C);
+    C->param.d.data[pIndex] = AddFloatField(param.floatVals[index], C);
     ++pIndex;
   }
 }
 
 static void CommandParamFloatsGUI(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.dLen;
-  C->param.dLen += param.nbFloatVals;
-  REALLOC(C->param.d, C->param.dLen);
+  size_t pIndex = C->param.d.len;
+  C->param.d.len += param.nbFloatVals;
+  dynarr_grow(&C->param.d);
   for (int index = 0; index < param.nbFloatVals; ++index) {
-    C->param.d[pIndex] = GetFloatValue(param.floatVals[index], C);
+    C->param.d.data[pIndex] = GetFloatValue(param.floatVals[index], C);
     ++pIndex;
   }
 }
@@ -308,22 +307,22 @@ static int CommandParamStringsGPC(command_param param)
 
 static void CommandParamStringsGC(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.sLen;
-  C->param.sLen += param.nbStrVals;
-  REALLOC(C->param.s, C->param.sLen);
+  size_t pIndex = C->param.s.len;
+  C->param.s.len += param.nbStrVals;
+  dynarr_grow(&C->param.s);
   for (int index = 0; index < param.nbStrVals; ++index) {
-    C->param.s[pIndex] = AddStringField(param.strVals[index], C);
+    C->param.s.data[pIndex] = AddStringField(param.strVals[index], C);
     ++pIndex;
   }
 }
 
 static void CommandParamStringsGUI(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.sLen;
-  C->param.sLen += param.nbStrVals;
-  REALLOC(C->param.s, C->param.sLen);
+  size_t pIndex = C->param.s.len;
+  C->param.s.len += param.nbStrVals;
+  dynarr_grow(&C->param.s);
   for (int index = 0; index < param.nbStrVals; ++index) {
-    C->param.s[pIndex] = StrDup(paramValuePtr->stringValue);
+    C->param.s.data[pIndex] = StrDup(paramValuePtr->stringValue);
     ++paramValuePtr;
     ++pIndex;
   }
@@ -332,12 +331,12 @@ static void CommandParamStringsGUI(command_data * C, command_param param)
 
 static void CommandParamFileStreamGC(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.sLen;
-  ++C->param.sLen;
-  REALLOC(C->param.s, C->param.sLen);
+  size_t pIndex = C->param.s.len;
+  ++C->param.s.len;
+  dynarr_grow(&C->param.s);
   str_val_info info = { param.stream.name, "" };
-  C->param.s[pIndex] = AddStringField(info, C);
-  PutIntsInCommand(C, 1, (int[]){ 0 });
+  C->param.s.data[pIndex] = AddStringField(info, C);
+  dynarr_push(&C->param.i, 0);
   ++pIndex;
 }
 
@@ -345,20 +344,20 @@ static void CommandParamFileStreamGUI(command_data * C, command_param param)
 {
   (void)param;
   char const * path = paramValuePtr->stringValue;
-  PutStringsInCommand(C, 1, &path);
-  PutIntsInCommand(C, 1, (int[]){ 0 });
+  dynarr_push(&C->param.s, StrDup(path));
+  dynarr_push(&C->param.i, 0);
   ++paramValuePtr;
 }
 
 
 static void CommandParamStringStreamGC(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.sLen;
-  ++C->param.sLen;
-  REALLOC(C->param.s, C->param.sLen);
+  size_t pIndex = C->param.s.len;
+  ++C->param.s.len;
+  dynarr_grow(&C->param.s);
   str_val_info info = { param.stream.name, param.stream.genValue };
-  C->param.s[pIndex] = AddStringField(info, C);
-  PutIntsInCommand(C, 1, (int[]){ 1 });
+  C->param.s.data[pIndex] = AddStringField(info, C);
+  dynarr_push(&C->param.i, 1);
   ++pIndex;
 }
 
@@ -366,8 +365,8 @@ static void CommandParamStringStreamGUI(command_data * C, command_param param)
 {
   (void)param;
   char const * desc = paramValuePtr->stringValue;
-  PutStringsInCommand(C, 1, &desc);
-  PutIntsInCommand(C, 1, (int[]){ 1 });
+  dynarr_push(&C->param.s, StrDup(desc));
+  dynarr_push(&C->param.i, 1);
   ++paramValuePtr;
 }
 
@@ -379,14 +378,14 @@ static void CommandParamVariantGC(command_data * C, command_param param)
   cwxPanel_addContent(paramPanel, frame, (
     cwxChoiceChild((0, 2, wxALIGN_CENTER | wxALL), choices, &paramValuePtr->intValue),
   ));
-  PutIntsInCommand(C, 1, &paramValuePtr->intValue);
+  dynarr_push(&C->param.i, paramValuePtr->intValue);
   ++paramValuePtr;
 }
 
 static void CommandParamVariantGUI(command_data * C, command_param param)
 {
   (void)param;
-  PutIntsInCommand(C, 1, &paramValuePtr->intValue);
+  dynarr_push(&C->param.i, paramValuePtr->intValue);
   ++paramValuePtr;
 }
 

@@ -73,9 +73,9 @@ static bool RigChecker(double * val, void * data, cc_info ccInfo)
 {
   if (*val < 0.) {
     command_data * C = ccInfo.C;
-    *val = log((double)C->param.i[0]) / C->param.i[1];
-    if (C->param.i[1] > C->param.i[0]) {
-      *val = sqrt(*val / C->param.i[0]);
+    *val = log((double)C->param.i.data[0]) / C->param.i.data[1];
+    if (C->param.i.data[1] > C->param.i.data[0]) {
+      *val = sqrt(*val / C->param.i.data[0]);
     }
   }
   return FloatBoundsChecker(val, data, ccInfo);
@@ -100,13 +100,13 @@ static int PlanarFacesGenerator(void * data, cc_info ccInfo)
 static bool GPetersenChecker(int * val, void * data, cc_info ccInfo)
 {
   (void)data;
-  return 0 <= *val && *val < ccInfo.C->param.i[0] / 2;
+  return 0 <= *val && *val < ccInfo.C->param.i.data[0] / 2;
 }
 
 static int GPetersenGenerator(void * data, cc_info ccInfo)
 {
   (void)data;
-  return randomu(ccInfo.C->param.i[0] / 2);
+  return randomu(ccInfo.C->param.i.data[0] / 2);
 }
 
 static bool SquashedChecker(double * val, void * data, cc_info ccInfo)
@@ -130,11 +130,11 @@ static bool CollatzChecker(int * val, void * data, cc_info ccInfo)
 {
   (void)data;
   command_data * C = ccInfo.C;
-  if (C->param.i[0] <= 0) {
+  if (C->param.i.data[0] <= 0) {
     return true;
   }
-  int i = ccInfo.tupleIndex, k = C->param.i[1] / 2,
-    a = C->param.i[2 + i * 2], b = *val;
+  int i = ccInfo.tupleIndex, k = C->param.i.data[1] / 2,
+    a = C->param.i.data[2 + i * 2], b = *val;
   return (a * i + b) % k == 0;
 }
 
@@ -142,11 +142,11 @@ static int CollatzGenerator(void * data, cc_info ccInfo)
 {
   (void)data;
   command_data * C = ccInfo.C;
-  if (C->param.i[0] <= 0) {
+  if (C->param.i.data[0] <= 0) {
     return randomu(63) - 31;
   }
-  int i = ccInfo.tupleIndex, k = C->param.i[1] / 2,
-    a = C->param.i[2 + i * 2], b = -a * i;
+  int i = ccInfo.tupleIndex, k = C->param.i.data[1] / 2,
+    a = C->param.i.data[2 + i * 2], b = -a * i;
   int moreK = (31 - b) / k, lessK = (-31 - b) / k;
   b += (randomu(moreK - lessK + 1) + lessK) * k;
   return b;

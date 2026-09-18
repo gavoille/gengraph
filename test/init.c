@@ -105,32 +105,32 @@ void PrintQueryParam(query * Q, int indent)
 void PrintCommandData(command_data * C, int indent)
 /* Affiche récursivement le contenu de C->param. INCOMPLET. */
 {
-  if (C->param.iLen > 0) {
-    printf("%*sparam.i[%zu]:", indent, "", C->param.iLen);
-    for (size_t i = 0; i < C->param.iLen; ++i) {
-      printf(" %d", C->param.i[i]);
+  if (C->param.i.len > 0) {
+    printf("%*sparam.i[%zu]:", indent, "", C->param.i.len);
+    for (size_t i = 0; i < C->param.i.len; ++i) {
+      printf(" %d", C->param.i.data[i]);
     }
     printf("\n");
   }
-  if (C->param.dLen > 0) {
-    printf("%*sparam.d[%zu]:", indent, "", C->param.dLen);
-    for (size_t i = 0; i < C->param.dLen; ++i) {
-      printf(" %lf", C->param.d[i]);
+  if (C->param.d.len > 0) {
+    printf("%*sparam.d[%zu]:", indent, "", C->param.d.len);
+    for (size_t i = 0; i < C->param.d.len; ++i) {
+      printf(" %lf", C->param.d.data[i]);
     }
     printf("\n");
   }
-  if (C->param.sLen > 0) {
-    printf("%*sparam.s[%zu]:", indent, "", C->param.sLen);
-    for (size_t i = 0; i < C->param.sLen; ++i) {
-      printf(" s[%zu]=\"%s\"", i, C->param.s[i]);
+  if (C->param.s.len > 0) {
+    printf("%*sparam.s[%zu]:", indent, "", C->param.s.len);
+    for (size_t i = 0; i < C->param.s.len; ++i) {
+      printf(" s[%zu]=\"%s\"", i, C->param.s.data[i]);
     }
     printf("\n");
   }
-  if (C->param.QLen > 0) {
-    printf("%*sparam.Q[%zu]:\n", indent, "", C->param.QLen);
-    for (size_t i = 0; i < C->param.QLen; ++i) {
+  if (C->param.Q.len > 0) {
+    printf("%*sparam.Q[%zu]:\n", indent, "", C->param.Q.len);
+    for (size_t i = 0; i < C->param.Q.len; ++i) {
       printf("%*s  Q[%zu]:\n", indent, "", i);
-      PrintQueryParam(C->param.Q[i], indent + 4);
+      PrintQueryParam(C->param.Q.data[i], indent + 4);
     }
   }
   if (C->param.sel != NULL) {

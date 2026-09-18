@@ -8,21 +8,18 @@
 
 void free_command_data(command_data * C)
 {
-  free(C->param.i);
-  free(C->param.d);
-  for (size_t sNum = 0; sNum < C->param.sLen; ++sNum) {
-    free(C->param.s[sNum]);
+  free(C->param.i.data);
+  free(C->param.d.data);
+  FREE2(C->param.s.data, C->param.s.len);
+  for (size_t Qnum = 0; Qnum < C->param.Q.len; ++Qnum) {
+    free_query(C->param.Q.data[Qnum]);
   }
-  free(C->param.s);
-  for (size_t Qnum = 0; Qnum < C->param.QLen; ++Qnum) {
-    free_query(C->param.Q[Qnum]);
-  }
-  free(C->param.Q);
+  free(C->param.Q.data);
   free_intsel(C->param.sel);
-  for (size_t tNum = 0; tNum < C->param.tLen; ++tNum) {
-    free_test(C->param.t[tNum]);
+  for (size_t tNum = 0; tNum < C->param.t.len; ++tNum) {
+    free_test(C->param.t.data[tNum]);
   }
-  free(C->param.t);
+  free(C->param.t.data);
 }
 
 
@@ -51,13 +48,13 @@ int IntBoundsGenerator(void * data, cc_info ccInfo)
 bool IntBounds2Checker(int * val, void * data, cc_info ccInfo)
 {
   struct { int minVal, paramIndex, shift; } * info = data;
-  return info->minVal <= *val && *val <= ccInfo.C->param.i[info->paramIndex] + info->shift;
+  return info->minVal <= *val && *val <= ccInfo.C->param.i.data[info->paramIndex] + info->shift;
 }
 
 int IntBounds2Generator(void * data, cc_info ccInfo)
 {
   struct { int minVal, paramIndex, shift; } * info = data;
-  return randomu(ccInfo.C->param.i[info->paramIndex] + info->shift - info->minVal + 1) + info->minVal;
+  return randomu(ccInfo.C->param.i.data[info->paramIndex] + info->shift - info->minVal + 1) + info->minVal;
 }
 
 bool NotZeroChecker(int * val, void * data, cc_info ccInfo)
@@ -78,28 +75,28 @@ int NotZeroGenerator(void * data, cc_info ccInfo)
 bool VertexNumChecker(int * val, void * data, cc_info ccInfo)
 {
   struct { int queryIndex, shift; } * info = data;
-  query * subQ = ccInfo.C->param.Q[info->queryIndex];
+  query * subQ = ccInfo.C->param.Q.data[info->queryIndex];
   return 0 <= *val && (!subQ->initialized || *val <= subQ->n + info->shift);
 }
 
 int VertexNumGenerator(void * data, cc_info ccInfo)
 {
   struct { int queryIndex, shift; } * info = data;
-  query * subQ = ccInfo.C->param.Q[info->queryIndex];
+  query * subQ = ccInfo.C->param.Q.data[info->queryIndex];
   return randomu(subQ->initialized ? subQ->n + 1 + info->shift : 16);
 }
 
 bool VertexNumGroupChecker(int * val, void * data, cc_info ccInfo)
 {
   (void)data;
-  query * subQ = ccInfo.C->param.Q[ccInfo.valIndex];
+  query * subQ = ccInfo.C->param.Q.data[ccInfo.valIndex];
   return 0 <= *val && (!subQ->initialized || *val < subQ->n);
 }
 
 int VertexNumGroupGenerator(void * data, cc_info ccInfo)
 {
   (void)data;
-  query * subQ = ccInfo.C->param.Q[ccInfo.valIndex];
+  query * subQ = ccInfo.C->param.Q.data[ccInfo.valIndex];
   return randomu(subQ->initialized ? subQ->n : 16);
 }
 
@@ -167,56 +164,25 @@ static int GetListNbVals(command_data * C, int_val_info info, int tupleLen)
 void AddHypercubeArgs(command_data * C, int nb)
 /* Ajoute des 2 (quantité nb) à C->param.i. */
 {
-  size_t i = C->param.iLen;
-  C->param.iLen += 1 + nb;
-  REALLOC(C->param.i, C->param.iLen);
-  C->param.i[i] = nb;
+  C->param.i.len += 1 + nb;
+  dynarr_grow(&C->param.i);
+  C->param.i.data[C->param.i.len - 1 - nb] = nb;
   for (int j = 0; j < nb; ++j) {
-    ++i;
-    C->param.i[i] = 2;
+    C->param.i.data[C->param.i.len - nb + j] = 2;
   }
-}
-
-void PutIntsInCommand(command_data * C, int n, int const intArray[n])
-/* Place les entiers de intArray à la fin de C->param.i. */
-{
-  REALLOC(C->param.i, C->param.iLen + n);
-  hm_memcpy(C->param.i + C->param.iLen, intArray, n);
-  C->param.iLen += n;
-}
-
-void PutStringsInCommand(command_data * C, int n, char const * const strs[n])
-/*
-  Place les chaînes de caractères de strs, dupliquées, à la fin de
-  C->param.s.
-*/
-{
-  REALLOC(C->param.s, C->param.sLen + n);
-  for (int i = 0; i < n; ++i) {
-    C->param.s[C->param.sLen + i] = StrDup(strs[i]);
-  }
-  C->param.sLen += n;
 }
 
 static void PutQueriesInCommand(command_data * C, int n, query * Qarray[n])
 /* Place les requêtes de Qarray à la fin de C->param.Q. */
 {
-  REALLOC(C->param.Q, C->param.QLen + n);
-  hm_memcpy(C->param.Q + C->param.QLen, Qarray, n);
-  C->param.QLen += n;
-}
-
-static void PutTestsInCommand(command_data * C, int n, qtest_t * tests[n])
-/* Place les tests du tableau fourni à la fin de C->param.t. */
-{
-  REALLOC(C->param.t, C->param.tLen + n);
-  hm_memcpy(C->param.t + C->param.tLen, tests, n);
-  C->param.tLen += n;
+  C->param.Q.len += n;
+  dynarr_grow(&C->param.Q);
+  hm_memcpy(C->param.Q.data + C->param.Q.len - n, Qarray, n);
 }
 
 
 /*
-  Déclaration anticipée des tableaux d'exécution d'une instruction de
+  Déclaration anticipée du tableau d'exécution d'une instruction de
   construction de commande.
 */
 static apply_param_t applyParamCL[];
@@ -263,16 +229,20 @@ static void CommandParamTestFunc(command_data * C, command_param param)
 
 static void CommandParamConstInts(command_data * C, command_param param)
 /* Ajoute des constantes à C->param.i (CP_CONST_INTS). */
-{ PutIntsInCommand(C, param.nbCstIntVals, param.cstIntVals); }
+{
+  C->param.i.len += param.nbCstIntVals;
+  dynarr_grow(&C->param.i);
+  hm_memcpy(C->param.i.data + C->param.i.len - param.nbCstIntVals, param.cstIntVals, param.nbCstIntVals);
+}
 
 static void CommandParamIntsCL(command_data * C, command_param param)
 /* Lit un nombre fixe d'entiers sur la ligne de commande (CP_INTS). */
 {
-  size_t i = C->param.iLen;
-  C->param.iLen += param.nbIntVals;
-  REALLOC(C->param.i, C->param.iLen);
+  size_t i = C->param.i.len;
+  C->param.i.len += param.nbIntVals;
+  dynarr_grow(&C->param.i);
   for (int j = 0; j < param.nbIntVals; ++j) {
-    ReadIntVal(C, param.intVals[j], &C->param.i[i]);
+    ReadIntVal(C, param.intVals[j], &C->param.i.data[i]);
     ++i;
   }
 }
@@ -280,19 +250,19 @@ static void CommandParamIntsCL(command_data * C, command_param param)
 static void CommandParamIntsAG(command_data * C, command_param param)
 /* Génère un nombre fixe d'entiers (CP_INTS). */
 {
-  size_t i = C->param.iLen;
-  C->param.iLen += param.nbIntVals;
-  REALLOC(C->param.i, C->param.iLen);
+  size_t i = C->param.i.len;
+  C->param.i.len += param.nbIntVals;
+  dynarr_grow(&C->param.i);
   for (int j = 0; j < param.nbIntVals; ++j) {
     int_val_info info = param.intVals[j];
-    C->param.i[i] = info.generator(info.data, (cc_info){ -1, -1, C });
+    C->param.i.data[i] = info.generator(info.data, (cc_info){ -1, -1, C });
     ++i;
   }
 }
 
 static void CommandParamIntModify(command_data * C, command_param param)
 /* Modifie un entier en utilisant une fonction (CP_INT_MODIFY). */
-{ C->param.i[param.intModify.index] = param.intModify.modify(C->param.i[param.intModify.index]); }
+{ C->param.i.data[param.intModify.index] = param.intModify.modify(C->param.i.data[param.intModify.index]); }
 
 static void CommandParamIntListCL(command_data * C, command_param param)
 /*
@@ -302,13 +272,13 @@ static void CommandParamIntListCL(command_data * C, command_param param)
 {
   int_list_info info = param.intList;
   bool tuplesParamLen = info.item.tupleLenFromParamI >= 0;
-  int tupleLen = tuplesParamLen ? C->param.i[info.item.tupleLenFromParamI] : info.item.tupleLen;
+  int tupleLen = tuplesParamLen ? C->param.i.data[info.item.tupleLenFromParamI] : info.item.tupleLen;
   int nbVals = GetListNbVals(C, info.nbItems, tupleLen);
-  size_t i = C->param.iLen;
-  C->param.iLen += nbVals + 1;
-  REALLOC(C->param.i, C->param.iLen);
+  size_t i = C->param.i.len;
+  C->param.i.len += nbVals + 1;
+  dynarr_grow(&C->param.i);
 
-  C->param.i[i] = nbVals;
+  C->param.i.data[i] = nbVals;
   for (int j = 0; j < nbVals; ++j) {
     int valIndex = j % tupleLen,
       tupleIndex = j / tupleLen,
@@ -317,9 +287,9 @@ static void CommandParamIntListCL(command_data * C, command_param param)
     char valName[32];
     info.item.getName(info.item.vals[valIndex2].name, valName, ccInfo);
     ++i;
-    NextArg(valName, "%d", &C->param.i[i]);
+    NextArg(valName, "%d", &C->param.i.data[i]);
     if (info.item.vals[valIndex2].checker != NULL &&
-        !info.item.vals[valIndex2].checker(&C->param.i[i], info.item.vals[valIndex2].data, ccInfo)) {
+        !info.item.vals[valIndex2].checker(&C->param.i.data[i], info.item.vals[valIndex2].data, ccInfo)) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, valName, ARGS.cur);
     }
   }
@@ -330,7 +300,7 @@ static void CommandParamIntListCL(command_data * C, command_param param)
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
   }
   NextArg(".");
-  if (info.checker != NULL && !info.checker(C->param.i + i + 1 - nbVals, (cc_info){ nbVals / tupleLen, tupleLen, C })) {
+  if (info.checker != NULL && !info.checker(C->param.i.data + i + 1 - nbVals, (cc_info){ nbVals / tupleLen, tupleLen, C })) {
     FatalErrorSeeHelp(GGERR_INVALID_LIST_SEE_HELP, ARGS.argi);
   }
 }
@@ -343,18 +313,18 @@ static void CommandParamIntListAG(command_data * C, command_param param)
 {
   int_list_info info = param.intList;
   bool tuplesParamLen = info.item.tupleLenFromParamI >= 0;
-  int tupleLen = tuplesParamLen ? C->param.i[info.item.tupleLenFromParamI] : info.item.tupleLen;
+  int tupleLen = tuplesParamLen ? C->param.i.data[info.item.tupleLenFromParamI] : info.item.tupleLen;
   int nbTuples = info.nbItems.generator(info.nbItems.data, (cc_info){ -1, -1, C }),
     nbVals = nbTuples * tupleLen;
-  size_t i = C->param.iLen;
-  C->param.iLen += nbVals + 1;
-  REALLOC(C->param.i, C->param.iLen);
-  C->param.i[i] = nbVals;
+  size_t i = C->param.i.len;
+  C->param.i.len += nbVals + 1;
+  dynarr_grow(&C->param.i);
+  C->param.i.data[i] = nbVals;
   for (int j = 0; j < nbVals; ++j) {
     int valIndex = tuplesParamLen ? 0 : j % tupleLen;
     int_val_info valInfo = info.item.vals[valIndex];
     ++i;
-    C->param.i[i] = valInfo.generator(valInfo.data, (cc_info){ j / tupleLen, j % tupleLen, C });
+    C->param.i.data[i] = valInfo.generator(valInfo.data, (cc_info){ j / tupleLen, j % tupleLen, C });
   }
 }
 
@@ -384,11 +354,11 @@ static void CommandParamHypercubeAG(command_data * C, command_param param)
 static void CommandParamConstFloats(command_data * C, command_param param)
 /* Ajoute des constantes à C->param.d (CP_CONST_FLOATS). */
 {
-  size_t i = C->param.dLen;
-  C->param.dLen += param.nbCstFloatVals;
-  REALLOC(C->param.d, C->param.dLen);
+  size_t i = C->param.d.len;
+  C->param.d.len += param.nbCstFloatVals;
+  dynarr_grow(&C->param.d);
   for (int j = 0; j < param.nbCstFloatVals; ++j) {
-    C->param.d[i] = param.cstFloatVals[j];
+    C->param.d.data[i] = param.cstFloatVals[j];
     ++i;
   }
 }
@@ -398,13 +368,13 @@ static void CommandParamFloatsCL(command_data * C, command_param param)
   Lit un nombre fixe de flottants sur la ligne de commande (CP_FLOATS).
 */
 {
-  size_t i = C->param.dLen;
-  C->param.dLen += param.nbFloatVals;
-  REALLOC(C->param.d, C->param.dLen);
+  size_t i = C->param.d.len;
+  C->param.d.len += param.nbFloatVals;
+  dynarr_grow(&C->param.d);
   for (int j = 0; j < param.nbFloatVals; ++j) {
     float_val_info info = param.floatVals[j];
-    NextArg(info.name, "%lf", &C->param.d[i]);
-    if (info.checker != NULL && !info.checker(&C->param.d[i], info.data, (cc_info){ -1, -1, C })) {
+    NextArg(info.name, "%lf", &C->param.d.data[i]);
+    if (info.checker != NULL && !info.checker(&C->param.d.data[i], info.data, (cc_info){ -1, -1, C })) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
     }
     ++i;
@@ -416,12 +386,12 @@ static void CommandParamFloatsAG(command_data * C, command_param param)
   Lit un nombre fixe de flottants sur la ligne de commande (CP_FLOATS).
 */
 {
-  size_t i = C->param.dLen;
-  C->param.dLen += param.nbFloatVals;
-  REALLOC(C->param.d, C->param.dLen);
+  size_t i = C->param.d.len;
+  C->param.d.len += param.nbFloatVals;
+  dynarr_grow(&C->param.d);
   for (int j = 0; j < param.nbFloatVals; ++j) {
     float_val_info info = param.floatVals[j];
-    C->param.d[i] = info.generator(info.data, (cc_info){ -1, -1, C });
+    C->param.d.data[i] = info.generator(info.data, (cc_info){ -1, -1, C });
     ++i;
   }
 }
@@ -429,12 +399,10 @@ static void CommandParamFloatsAG(command_data * C, command_param param)
 static void CommandParamConstStrings(command_data * C, command_param param)
 /* Ajoute des constantes à C->param.s (CP_CONST_STRINGS). */
 {
-  size_t i = C->param.sLen;
-  C->param.sLen += param.nbCstStrVals;
-  REALLOC(C->param.s, C->param.sLen);
-  for (int j = 0; j < param.nbCstStrVals; ++j) {
-    C->param.s[i] = StrDup(param.cstStrVals[j]);
-    ++i;
+  C->param.s.len += param.nbCstStrVals;
+  dynarr_grow(&C->param.s);
+  for (int i = 0; i < param.nbCstStrVals; ++i) {
+    C->param.s.data[C->param.s.len - param.nbCstStrVals + i] = StrDup(param.cstStrVals[i]);
   }
 }
 
@@ -444,12 +412,12 @@ static void CommandParamStringsCL(command_data * C, command_param param)
   (CP_STRINGS).
 */
 {
-  size_t i = C->param.sLen;
-  C->param.sLen += param.nbStrVals;
-  REALLOC(C->param.s, C->param.sLen);
+  size_t i = C->param.s.len;
+  C->param.s.len += param.nbStrVals;
+  dynarr_grow(&C->param.s);
   for (int j = 0; j < param.nbStrVals; ++j) {
     str_val_info info = param.strVals[j];
-    C->param.s[i] = StrDup(NextArg(info.name));
+    C->param.s.data[i] = StrDup(NextArg(info.name));
     ++i;
   }
 }
@@ -460,12 +428,12 @@ static void CommandParamStringsAG(command_data * C, command_param param)
   (CP_STRINGS). En l'occurrence, les chaines aussi sont fixes.
 */
 {
-  size_t i = C->param.sLen;
-  C->param.sLen += param.nbStrVals;
-  REALLOC(C->param.s, C->param.sLen);
+  size_t i = C->param.s.len;
+  C->param.s.len += param.nbStrVals;
+  dynarr_grow(&C->param.s);
   for (int j = 0; j < param.nbStrVals; ++j) {
     str_val_info info = param.strVals[j];
-    C->param.s[i] = StrDup(info.genValue);
+    C->param.s.data[i] = StrDup(info.genValue);
     ++i;
   }
 }
@@ -479,17 +447,17 @@ static void CommandParamStringListCL(command_data * C, command_param param)
 {
   str_list_info info = param.strList;
   int nbVals = GetListNbVals(C, info.nbItems, info.item.tupleLen);
-  size_t i = C->param.sLen;
-  C->param.sLen += nbVals;
-  REALLOC(C->param.s, C->param.sLen);
-  PutIntsInCommand(C, 1, &nbVals);
+  size_t i = C->param.s.len;
+  C->param.s.len += nbVals;
+  dynarr_grow(&C->param.s);
+  dynarr_push(&C->param.i, nbVals);
 
   for (int j = 0; j < nbVals; ++j) {
     int valIndex = j % info.item.tupleLen,
       tupleIndex = j / info.item.tupleLen;
     char valName[32];
     info.item.getName(info.item.vals[valIndex].name, valName, (cc_info){ tupleIndex, valIndex, C });
-    C->param.s[i] = StrDup(NextArg(valName));
+    C->param.s.data[i] = StrDup(NextArg(valName));
     ++i;
   }
   int nextValIndex = nbVals % info.item.tupleLen;
@@ -513,13 +481,13 @@ static void CommandParamStringListAG(command_data * C, command_param param)
   int tupleLen = info.item.tupleLen,
     nbTuples = info.nbItems.generator(info.nbItems.data, (cc_info){ -1, -1, C }),
     nbVals = nbTuples * tupleLen;
-  size_t i = C->param.sLen;
-  C->param.sLen += nbVals;
-  REALLOC(C->param.s, C->param.sLen);
-  PutIntsInCommand(C, 1, &nbVals);
+  size_t i = C->param.s.len;
+  C->param.s.len += nbVals;
+  dynarr_grow(&C->param.s);
+  dynarr_push(&C->param.i, nbVals);
   for (int j = 0; j < nbVals; ++j) {
     int valIndex = j % tupleLen;
-    C->param.s[i] = StrDup(info.item.vals[valIndex].genValue);
+    C->param.s.data[i] = StrDup(info.item.vals[valIndex].genValue);
     ++i;
   }
 }
@@ -554,7 +522,7 @@ static void CommandParamQueryConfigCL(command_data * C, command_param param)
 {
   command_data subC = CommandParamsCommandLine(param.commandConfig);
   query * subQ = CommandData2Query(&subC, true);
-  PutQueriesInCommand(C, 1, &subQ);
+  dynarr_push(&C->param.Q, subQ);
 }
 
 static void CommandParamQueryConfigAG(command_data * C, command_param param)
@@ -565,7 +533,7 @@ static void CommandParamQueryConfigAG(command_data * C, command_param param)
 {
   command_data subC = CommandParamsAutoGen(param.commandConfig);
   query * subQ = CommandData2Query(&subC, true);
-  PutQueriesInCommand(C, 1, &subQ);
+  dynarr_push(&C->param.Q, subQ);
 }
 
 static void CommandParamQueries(command_data * C, command_param param)
@@ -606,7 +574,7 @@ static void CommandParamQueryGroup(command_data * C, command_param param)
     QSTACK.cur -= nbTaken;
     PutQueriesInCommand(C, nbTaken, QSTACK.stack + QSTACK.cur + 1);
   }
-  PutIntsInCommand(C, 1, &nbTaken);
+  dynarr_push(&C->param.i, nbTaken);
 }
 
 static void CommandParamQueryIdCL(command_data * C, command_param param)
@@ -617,7 +585,7 @@ static void CommandParamQueryIdCL(command_data * C, command_param param)
 {
   (void)param;
   query * Q = GetLastQuery();
-  PutIntsInCommand(C, 1, &Q->id);
+  dynarr_push(&C->param.i, Q->id);
   free_query(Q);
   --QSTACK.cur;
 }
@@ -627,7 +595,7 @@ static void CommandParamQueryIdAG(command_data * C, command_param param)
 {
   int_val_info info = param.intVal;
   int id = info.generator(info.data, (cc_info){ -1, -1, C });
-  PutIntsInCommand(C, 1, &id);
+  dynarr_push(&C->param.i, id);
 }
 
 static void CommandParamFileStreamCL(command_data * C, command_param param)
@@ -637,8 +605,8 @@ static void CommandParamFileStreamCL(command_data * C, command_param param)
 */
 {
   char const * path = NextArg(param.stream.name);
-  PutStringsInCommand(C, 1, &path);
-  PutIntsInCommand(C, 1, (int[]){ 0 });
+  dynarr_push(&C->param.s, StrDup(path));
+  dynarr_push(&C->param.i, 0);
 }
 
 static void CommandParamStringStreamCL(command_data * C, command_param param)
@@ -649,8 +617,8 @@ static void CommandParamStringStreamCL(command_data * C, command_param param)
 */
 {
   char const * desc = NextArg(param.stream.name);
-  PutStringsInCommand(C, 1, &desc);
-  PutIntsInCommand(C, 1, (int[]){ 1 });
+  dynarr_push(&C->param.s, StrDup(desc));
+  dynarr_push(&C->param.i, 1);
 }
 
 static void CommandParamStringStreamAG(command_data * C, command_param param)
@@ -660,8 +628,8 @@ static void CommandParamStringStreamAG(command_data * C, command_param param)
   fichier (CP_FILE_STREAM, CP_STRING_STREAM).
 */
 {
-  PutStringsInCommand(C, 1, &param.stream.genValue);
-  PutIntsInCommand(C, 1, (int[]){ 1 });
+  dynarr_push(&C->param.s, StrDup(param.stream.genValue));
+  dynarr_push(&C->param.i, 1);
   if (param.stream.withSel && param.stream.selGenValue != NULL) {
     C->param.sel = new_intsel(param.stream.selGenValue);
   }
@@ -674,7 +642,7 @@ static void CommandParamVariantCL(command_data * C, command_param param)
   (CP_VARIANT).
 */
 {
-  PutIntsInCommand(C, 1, (int[]){ 0 });
+  dynarr_push(&C->param.i, 0);
   if (ARGS.argi + 1 >= ARGS.argc) {
     return;
   }
@@ -684,7 +652,7 @@ static void CommandParamVariantCL(command_data * C, command_param param)
       free_command_data(C);
       longjmp(ARGS.backToParsing, 1);
     }
-    C->param.i[C->param.iLen - 1] = index;
+    C->param.i.data[C->param.i.len - 1] = index;
   } else if (param.variant.mandatory) {
     FatalErrorSeeHelp(GGERR_INVALID_KEYWORD_SEE_HELP, ARGS.cur);
   } else {
@@ -702,7 +670,7 @@ static void CommandParamVariantAG(command_data * C, command_param param)
       ++nbNonNull;
     }
   }
-  PutIntsInCommand(C, 1, &nonNull[randomu(nbNonNull)]);
+  dynarr_push(&C->param.i, nonNull[randomu(nbNonNull)]);
 }
 
 static void CommandParamRelIntVariantCL(command_data * C, command_param param)
@@ -711,11 +679,11 @@ static void CommandParamRelIntVariantCL(command_data * C, command_param param)
   sinon (CP_RELINT_VARIANT).
 */
 {
-  C->param.iLen += 2;
-  REALLOC(C->param.i, C->param.iLen);
-  int * val = &C->param.i[C->param.iLen - 1];
+  C->param.i.len += 2;
+  dynarr_grow(&C->param.i);
+  int * val = &C->param.i.data[C->param.i.len - 1];
   ReadIntVal(C, param.intVal, val);
-  C->param.i[C->param.iLen - 2] = ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || *val < 0 ? 1 : 0;
+  C->param.i.data[C->param.i.len - 2] = ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || *val < 0 ? 1 : 0;
 }
 
 static void CommandParamRelIntVariantAG(command_data * C, command_param param)
@@ -724,16 +692,16 @@ static void CommandParamRelIntVariantAG(command_data * C, command_param param)
   0 sinon en rendant alors l'entier positif (CP_RELINT_VARIANT).
 */
 {
-  C->param.iLen += 2;
-  REALLOC(C->param.i, C->param.iLen);
-  int * val = &C->param.i[C->param.iLen - 1];
+  C->param.i.len += 2;
+  dynarr_grow(&C->param.i);
+  int * val = &C->param.i.data[C->param.i.len - 1];
   int_val_info info = param.intVal;
   *val = info.generator(info.data, (cc_info){ -1, -1, C });
   int variant = randomu(3) >= 1 ? 1 : 0;
   if (variant == 0) {
     *val = abs(*val);
   }
-  C->param.i[C->param.iLen - 2] = variant;
+  C->param.i.data[C->param.i.len - 2] = variant;
 }
 
 static void CommandParamProp(command_data * C, command_param param)
@@ -748,7 +716,7 @@ static void CommandParamTestConfigCL(command_data * C, command_param param)
 {
   command_data subC = CommandParamsCommandLine(param.commandConfig);
   qtest_t * test = CommandData2Test(&subC);
-  PutTestsInCommand(C, 1, &test);
+  dynarr_push(&C->param.t, test);
 }
 
 static void CommandParamTestConfigAG(command_data * C, command_param param)
@@ -759,7 +727,7 @@ static void CommandParamTestConfigAG(command_data * C, command_param param)
 {
   command_data subC = CommandParamsAutoGen(param.commandConfig);
   qtest_t * test = CommandData2Test(&subC);
-  PutTestsInCommand(C, 1, &test);
+  dynarr_push(&C->param.t, test);
 }
 
 static void CommandParamTests(command_data * C, command_param param)
@@ -769,7 +737,9 @@ static void CommandParamTests(command_data * C, command_param param)
   if (nbNeededTests > TSTACK.len) {
     FatalError(GGERR_REQUIRES_MORE_TESTS, GetCurInstrStr().s, (int)TSTACK.len, (int)nbNeededTests);
   }
-  PutTestsInCommand(C, nbNeededTests, TSTACK.tests + TSTACK.len - nbNeededTests);
+  C->param.t.len += nbNeededTests;
+  dynarr_grow(&C->param.t);
+  hm_memcpy(C->param.t.data + C->param.t.len - nbNeededTests, TSTACK.tests + TSTACK.len - nbNeededTests, nbNeededTests);
   TSTACK.len -= nbNeededTests;
 }
 
@@ -788,7 +758,7 @@ static void CommandParamXYWithInt(command_data * C, command_param param)
   C->xyCmd.type = param.xy.type;
   C->xyCmd.param.iLen = 1;
   ALLOC(C->xyCmd.param.i, 1);
-  C->xyCmd.param.i[0] = C->param.i[param.xy.paramIndex];
+  C->xyCmd.param.i[0] = C->param.i.data[param.xy.paramIndex];
 }
 
 static void CommandParamConditionalCL(command_data * C, command_param param)
@@ -805,11 +775,11 @@ static void CommandParamConditionalCL(command_data * C, command_param param)
     condIsSat = HasThisNextArg(param.cond.kwOrSel);
     break;
   case CPARAM_COND_INT_VALUE:
-    condIsSat = C->param.i[param.cond.index] == param.cond.value;
+    condIsSat = C->param.i.data[param.cond.index] == param.cond.value;
     break;
   case CPARAM_COND_INT_SEL: {
     intsel_t * sel = new_intsel(param.cond.kwOrSel);
-    condIsSat = IntSelMatch(sel, C->param.i[param.cond.index]);
+    condIsSat = IntSelMatch(sel, C->param.i.data[param.cond.index]);
     free_intsel(sel);
   } break;
   }

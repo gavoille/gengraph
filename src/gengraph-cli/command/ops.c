@@ -5,9 +5,9 @@
 static void SubdivModify(command_data * C, void * data)
 {
   (void)data;
-  int z = C->param.i[1];
-  C->param.Q[1]->param.i[1] = z + 2;
-  C->param.i[1] = z + 1;
+  int z = C->param.i.data[1];
+  C->param.Q.data[1]->param.i[1] = z + 2;
+  C->param.i.data[1] = z + 1;
 }
 
 

@@ -8,10 +8,6 @@
 #define TEST_CONFIG(names, func, ...) COMMAND_CONFIG(names, CP_TEST_FUNC(func), __VA_ARGS__)
 
 
-typedef qtest_t * qtest_ptr_t;
-DeclareDynArr(qtest_ptr_t);
-
-
 tests_stack_t TSTACK;
 
 
@@ -226,16 +222,16 @@ qtest_t * CommandData2Test(command_data * C)
   NALLOCO(qtest_t, test, {});
 
   test->fqtest = C->fqtest;
-  test->param.i = C->param.i;
-  test->param.d = C->param.d;
-  if (C->param.Q != NULL) {
-    test->param.Q = C->param.Q[0];
-    free(C->param.Q);
+  test->param.i = C->param.i.data;
+  test->param.d = C->param.d.data;
+  if (C->param.Q.len > 0) {
+    test->param.Q = C->param.Q.data[0];
+    free(C->param.Q.data);
   }
   test->param.sel = C->param.sel;
   test->param.prop = C->param.prop;
-  test->param.t = C->param.t;
-  test->param.tLen = C->param.tLen;
+  test->param.t = C->param.t.data;
+  test->param.tLen = C->param.t.len;
 
   return test;
 }

@@ -28,14 +28,18 @@ query * CommandData2Query(command_data * C, bool inheritedSeed)
     }
   }
 
-  Q->param.i = C->param.i;
-  Q->param.iLen = C->param.iLen;
-  Q->param.d = C->param.d;
-  Q->param.dLen = C->param.dLen;
-  Q->param.s = C->param.s;
-  Q->param.sLen = C->param.sLen;
-  Q->param.Q = C->param.Q;
-  Q->param.QLen = C->param.QLen;
+  dynarr_shrink(&C->param.i);
+  Q->param.i = C->param.i.data;
+  Q->param.iLen = C->param.i.len;
+  dynarr_shrink(&C->param.d);
+  Q->param.d = C->param.d.data;
+  Q->param.dLen = C->param.d.len;
+  dynarr_shrink(&C->param.s);
+  Q->param.s = C->param.s.data;
+  Q->param.sLen = C->param.s.len;
+  dynarr_shrink(&C->param.Q);
+  Q->param.Q = C->param.Q.data;
+  Q->param.QLen = C->param.Q.len;
   Q->param.sel = C->param.sel;
 
   if (!inheritedSeed) {

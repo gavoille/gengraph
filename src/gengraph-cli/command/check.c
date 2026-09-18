@@ -22,7 +22,7 @@ static int RSModifyToSCUV(int nb)
 static bool RSVariantChecker(int * val, void * data, cc_info ccInfo)
 {
   (void)data;
-  int cMode = ccInfo.C->param.i[6];
+  int cMode = ccInfo.C->param.i.data[6];
   return *val >= 0 &&
     (cMode != CHECK_RS_CLUSTER || *val <= 15) &&
     ((cMode != CHECK_RS_DCR && cMode != CHECK_RS_AGMNT) || *val <= 1) &&
@@ -33,7 +33,7 @@ static bool RSVariantChecker(int * val, void * data, cc_info ccInfo)
 static int RSVariantGenerator(void * data, cc_info ccInfo)
 {
   (void)data;
-  int cMode = ccInfo.C->param.i[6];
+  int cMode = ccInfo.C->param.i.data[6];
   return
     cMode == CHECK_RS_CLUSTER ? randomu(16) :
     cMode == CHECK_RS_DCR || cMode == CHECK_RS_AGMNT ? RANDbit() :
@@ -215,27 +215,27 @@ void CommandData2Check(command_data * C)
 */
 {
   CHECK.mode = C->mode;
-  CHECK.param.i = C->param.i;
-  CHECK.param.d = C->param.d;
-  CHECK.param.Q = C->param.Q;
+  CHECK.param.i = C->param.i.data;
+  CHECK.param.d = C->param.d.data;
+  CHECK.param.Q = C->param.Q.data;
 
   if (CHECK.mode == CHECK_RS) {
-    CHECK.mode = C->param.i[6];
-    CHECK.rscen.hash = C->param.i[0];
-    CHECK.rscen.dist = C->param.i[1] != 0;
-    CHECK.rscen.mode = C->param.i[2];
-    CHECK.rscen.u = C->param.i[3];
-    CHECK.rscen.stretch = C->param.d[0];
+    CHECK.mode = C->param.i.data[6];
+    CHECK.rscen.hash = C->param.i.data[0];
+    CHECK.rscen.dist = C->param.i.data[1] != 0;
+    CHECK.rscen.mode = C->param.i.data[2];
+    CHECK.rscen.u = C->param.i.data[3];
+    CHECK.rscen.stretch = C->param.d.data[0];
     if (CHECK.rscen.mode == SC_PAIR || CHECK.rscen.mode == SC_UV) {
-      CHECK.rscen.u = abs(C->param.i[4]);
-      CHECK.rscen.v = C->param.i[5];
+      CHECK.rscen.u = abs(C->param.i.data[4]);
+      CHECK.rscen.v = C->param.i.data[5];
     }
     ALLOC(CHECK.param.i, 1);
-    CHECK.param.i[0] = C->param.i[7];
+    CHECK.param.i[0] = C->param.i.data[7];
     ALLOC(CHECK.param.d, 1);
-    CHECK.param.d[0] = C->param.d[1];
-    free(C->param.i);
-    free(C->param.d);
+    CHECK.param.d[0] = C->param.d.data[1];
+    free(C->param.i.data);
+    free(C->param.d.data);
   }
 }
 

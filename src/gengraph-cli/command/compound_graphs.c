@@ -25,14 +25,14 @@ static int DThetaGenerator(void * data, cc_info ccInfo)
 static bool RegularChecker(int * val, void * data, cc_info ccInfo)
 {
   (void)data;
-  int n = ccInfo.C->param.i[1];
+  int n = ccInfo.C->param.i.data[1];
   return *val >= 0 && *val < n && (*val % 2 == 0 || n % 2 == 0);
 }
 
 static int RegularGenerator(void * data, cc_info ccInfo)
 {
   (void)data;
-  int n = ccInfo.C->param.i[1];
+  int n = ccInfo.C->param.i.data[1];
   return n % 2 == 0 ? randomu(n) : randomu((n + 1) / 2) * 2;
 }
 
@@ -53,13 +53,14 @@ static bool PlrgChecker(double * val, void * data, cc_info ccInfo)
 {
   (void)data;
   command_data * C = ccInfo.C;
-  int n = C->param.i[0];
-  free(C->param.i);
-  C->param.i = power_law_seq(n, *val, NULL);
-  if (C->param.i == NULL) {
+  int n = C->param.i.data[0];
+  free(C->param.i.data);
+  C->param.i.data = power_law_seq(n, *val, NULL);
+  if (C->param.i.data == NULL) {
+    C->param.i.len = 0;
     return false;
   }
-  C->param.iLen = C->param.i[0] + 1;
+  C->param.i.len = C->param.i.data[0] + 1;
   return true;
 }
 
@@ -68,12 +69,12 @@ static double PlrgGenerator(void * data, cc_info ccInfo)
 {
   (void)data;
   command_data * C = ccInfo.C;
-  int n = C->param.i[0];
+  int n = C->param.i.data[0];
   double t = (double)RAND64() / (double)UINT64_MAX * 4. + 1.; // conversion explicite requise par Clang
-  free(C->param.i);
-  C->param.i = power_law_seq(n, t, NULL);
-  assert(C->param.i != NULL);
-  C->param.iLen = C->param.i[0] + 1;
+  free(C->param.i.data);
+  C->param.i.data = power_law_seq(n, t, NULL);
+  assert(C->param.i.data != NULL);
+  C->param.i.len = C->param.i.data[0] + 1;
   return t;
 }
 
@@ -89,36 +90,36 @@ static int IntTimes2(int nb)
 static void SplitModify(command_data * C, void * data)
 {
   (void)data;
-  int k = C->param.i[0];
-  C->param.i[0] = -k;
-  C->param.Q[0]->param.i[0] -= k;
+  int k = C->param.i.data[0];
+  C->param.i.data[0] = -k;
+  C->param.Q.data[0]->param.i[0] -= k;
 }
 
 static void JohnsonModify(command_data * C, void * data)
 {
   (void)data;
-  if (C->param.i[1] <= 1) {
-    C->param.i[1] = C->param.i[0] - 1;
+  if (C->param.i.data[1] <= 1) {
+    C->param.i.data[1] = C->param.i.data[0] - 1;
   } else {
-    C->param.i[2] = C->param.i[1] - 2;
+    C->param.i.data[2] = C->param.i.data[1] - 2;
   }
 }
 
 static void OddModify(command_data * C, void * data)
 {
   (void)data;
-  int n = C->param.i[0];
-  C->param.i[0] = n * 2 - 1;
-  C->param.i[1] = n - 1;
+  int n = C->param.i.data[0];
+  C->param.i.data[0] = n * 2 - 1;
+  C->param.i.data[1] = n - 1;
 }
 
 static void RandomModify(command_data * C, void * data)
 {
   (void)data;
-  if (C->param.i[0] == 0) {
-    C->param.d[0] = 1. - C->param.d[0];
+  if (C->param.i.data[0] == 0) {
+    C->param.d.data[0] = 1. - C->param.d.data[0];
   } else {
-    C->param.d[0] = C->param.d[0] - 1.;
+    C->param.d.data[0] = C->param.d.data[0] - 1.;
   }
 }
 
@@ -126,47 +127,47 @@ static void KingModify(command_data * C, void * data)
 {
   (void)data;
   C->norm = NORM_LMAX;
-  C->param.i[0] *= C->param.i[1];
+  C->param.i.data[0] *= C->param.i.data[1];
 }
 
 static void MobiusModify(command_data * C, void * data)
 {
   (void)data;
-  C->param.i[3] = C->param.i[0] / 2;
+  C->param.i.data[3] = C->param.i.data[0] / 2;
 }
 
 static void WebModify(command_data * C, void * data)
 {
   (void)data;
-  int const i[] = { C->param.i[1], 1, C->param.i[0], 2 };
-  memcpy(C->param.i, i, sizeof(i));
+  int const i[] = { C->param.i.data[1], 1, C->param.i.data[0], 2 };
+  memcpy(C->param.i.data, i, sizeof(i));
 }
 
 static void ThetaModify(command_data * C, void * data)
 {
   (void)data;
-  C->param.d[0] = 6. / C->param.i[2];
+  C->param.d.data[0] = 6. / C->param.i.data[2];
 }
 
 static void DThetaModify(command_data * C, void * data)
 {
   (void)data;
-  C->param.d[0] = 3. / C->param.i[2];
+  C->param.d.data[0] = 3. / C->param.i.data[2];
 }
 
 static void YaoModify(command_data * C, void * data)
 {
   (void)data;
-  C->param.d[0] = 2. / C->param.i[2];
+  C->param.d.data[0] = 2. / C->param.i.data[2];
 }
 
 static void PercolationModify(command_data * C, void * data)
 {
   (void)data;
-  query * subQ = C->param.Q[0];
+  query * subQ = C->param.Q.data[0];
   subQ->param.i[0] *= subQ->param.i[1];
   subQ->xy->norm = NORM_L1;
-  C->param.d[0] = 1. - C->param.d[0];
+  C->param.d.data[0] = 1. - C->param.d.data[0];
 }
 
 static void HudgModify(command_data * C, void * data)
@@ -174,7 +175,7 @@ static void HudgModify(command_data * C, void * data)
   (void)data;
   C->xyCmd.param.dLen = 1;
   ALLOC(C->xyCmd.param.d, 1);
-  C->xyCmd.param.d[0] = C->param.d[0];
+  C->xyCmd.param.d[0] = C->param.d.data[0];
   C->norm = NORM_HYPER;
 }
 
@@ -186,8 +187,8 @@ static void TreePartModify(command_data * C, void * data)
       "p(n, k) [n < k] = 0; p(n, 1) = 1; p(n, n) = 1; p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
       "p(n, 1) = 1; p(n, n) = 1; p(n, k) [n < 2 * k] = p(n - 1, k - 1); p(n, k) = p(n - 1, k - 1) + p(n - k, k)",
     };
-  C->param.s[0] = StrDup(funcDefs[C->param.i[1]]);
-  --C->param.iLen;
+  C->param.s.data[0] = StrDup(funcDefs[C->param.i.data[1]]);
+  dynarr_pop(&C->param.i);
 }
 
 

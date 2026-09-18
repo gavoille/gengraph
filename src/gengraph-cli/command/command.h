@@ -12,6 +12,15 @@ typedef struct qprop_t qprop_t;
 typedef struct qtest_t qtest_t;
 typedef bool fqtest_t(query * Q, qtest_t * test);
 
+DeclareDynArr(int);
+DeclareDynArr(double);
+typedef char * string;
+DeclareDynArr(string);
+typedef query * query_ptr;
+DeclareDynArr(query_ptr);
+typedef qtest_t * qtest_ptr_t;
+DeclareDynArr(qtest_ptr_t);
+
 
 /*
   Données sur une commande, à utiliser pour initialiser une requête, un
@@ -35,15 +44,15 @@ struct command_data {
 
   // paramètres divers
   struct {
-    int * i; size_t iLen;
-    double * d; size_t dLen;
-    char * * s; size_t sLen;
-    query * * Q; size_t QLen;
+    DynArr(int) i;
+    DynArr(double) d;
+    DynArr(string) s;
+    DynArr(query_ptr) Q;
     intsel_t * sel;
 
     // tests uniquement
     qprop_t const * prop;
-    qtest_t * * t; size_t tLen;
+    DynArr(qtest_ptr_t) t;
   } param;
 };
 
@@ -647,8 +656,6 @@ void free_command_data(command_data * C);
 
 
 void AddHypercubeArgs(command_data * C, int nb);
-void PutIntsInCommand(command_data * C, int n, int const intArray[n]);
-void PutStringsInCommand(command_data * C, int n, char const * const strs[n]);
 
 
 typedef void (* apply_param_t)(command_data * C, command_param param);

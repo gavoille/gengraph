@@ -33,7 +33,7 @@ static int InheritGenerator(void * data, cc_info ccInfo)
 static void SurfaceModify(command_data * C, void * data)
 {
   int * strPos = data;
-  char const * sig = C->param.s[*strPos];
+  char const * sig = C->param.s.data[*strPos];
   int pos = index_of_str(sig, { "square", "plane", "cylinder", "mobius", "torus", "klein", "projective" });
   if (pos >= 0) {
     char const * const aliases[] = { "bb", "bb", "hb", "cb", "hh", "ch", "cc" };
@@ -43,12 +43,12 @@ static void SurfaceModify(command_data * C, void * data)
   if (len > SURFACE_MAX || len % 2 != 0 || strspn(sig, "bhc") != (size_t)len) {
     FatalError(GGERR_INVALID_XY_SURFACE);
   }
-  REALLOC(C->param.i, C->param.iLen + 1 + len);
-  C->param.i[C->param.iLen] = len;
-  size_t firstIndex = C->param.iLen + 1;
-  C->param.iLen += 1 + len;
+  C->param.i.len += 1 + len;
+  dynarr_grow(&C->param.i);
+  C->param.i.data[C->param.i.len - 1 - len] = len;
+  size_t firstIndex = C->param.i.len - len;
   for (size_t i = 0; sig[i] != '\0'; ++i) {
-    C->param.i[firstIndex + i] = sig[i] == 'h' ? 1 : sig[i] == 'c' ? -1 : 0;
+    C->param.i.data[firstIndex + i] = sig[i] == 'h' ? 1 : sig[i] == 'c' ? -1 : 0;
   }
 }
 
@@ -193,15 +193,18 @@ void CommandData2XY(command_data * C, query_xy_command * xyCmd)
 {
   *xyCmd = (query_xy_command){};
   xyCmd->type = C->mode;
-  xyCmd->param.i = C->param.i;
-  xyCmd->param.iLen = C->param.iLen;
-  xyCmd->param.d = C->param.d;
-  xyCmd->param.dLen = C->param.dLen;
-  xyCmd->param.s = C->param.s;
-  xyCmd->param.sLen = C->param.sLen;
-  if (C->param.QLen > 0) {
-    xyCmd->param.Q = C->param.Q[0];
-    free(C->param.Q);
+  dynarr_shrink(&C->param.i);
+  xyCmd->param.i = C->param.i.data;
+  xyCmd->param.iLen = C->param.i.len;
+  dynarr_shrink(&C->param.d);
+  xyCmd->param.d = C->param.d.data;
+  xyCmd->param.dLen = C->param.d.len;
+  dynarr_shrink(&C->param.s);
+  xyCmd->param.s = C->param.s.data;
+  xyCmd->param.sLen = C->param.s.len;
+  if (C->param.Q.len > 0) {
+    xyCmd->param.Q = C->param.Q.data[0];
+    free(C->param.Q.data);
   }
 }
 
