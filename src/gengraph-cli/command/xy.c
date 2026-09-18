@@ -63,40 +63,40 @@ command_config const XY_CONFS[] = {
   XY_CONFIG(
     ("seed"),
     XY_SEED,
-    CP_INTS({ "k", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
-    CP_FLOATS({ "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) }),
+    CP_INT("k", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
+    CP_FLOAT("p", CC_FLOAT_BOUNDS_GEN(-3., 3.)),
   ),
   XY_CONFIG(("permutation"), XY_PERM),
   XY_CONFIG(("mesh"), XY_MESH),
   XY_CONFIG(
     ("mesh-x"),
     XY_MESH_X,
-    CP_INTS({ "x", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+    CP_INT("x", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
   ),
   XY_CONFIG(
     ("mesh-y"),
     XY_MESH_Y,
-    CP_INTS({ "y", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+    CP_INT("y", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
   ),
   XY_CONFIG(
     ("hexa-x"),
     XY_HEXA_X,
-    CP_INTS({ "x", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+    CP_INT("x", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
   ),
   XY_CONFIG(
     ("hexa-y"),
     XY_HEXA_Y,
-    CP_INTS({ "y", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+    CP_INT("y", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
   ),
   XY_CONFIG(
     ("bricks-x"),
     XY_BRICKS_X,
-    CP_INTS({ "x", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+    CP_INT("x", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
   ),
   XY_CONFIG(
     ("bricks-y"),
     XY_BRICKS_Y,
-    CP_INTS({ "y", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
+    CP_INT("y", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
   ),
   XY_CONFIG(("cycle"), XY_CYCLE),
   XY_CONFIG(("circle"), XY_CIRCLE),
@@ -104,17 +104,17 @@ command_config const XY_CONFS[] = {
   XY_CONFIG(
     ("hyper"),
     XY_HYPER,
-    CP_FLOATS({ "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) }),
+    CP_FLOAT("p", CC_FLOAT_BOUNDS_GEN(-3., 3.)),
   ),
   XY_CONFIG(
     ("polygon"),
     XY_POLYGON,
-    CP_INTS({ "p", CC_INT_BOUNDS(3, INT_MAX, 3, 15) }),
+    CP_INT("p", CC_INT_BOUNDS(3, INT_MAX, 3, 15)),
   ),
   XY_CONFIG(
     ("surface"),
     XY_SURFACE,
-    CP_STRINGS({ "s", "square" }),
+    CP_STRING("s", "square"),
     CP_COMMAND_MODIFY(SurfaceModify, (int[]){ 0 }),
   ),
   XY_CONFIG(("convex"), XY_CONVEX),
@@ -123,15 +123,13 @@ command_config const XY_CONFS[] = {
     ("tree"),
     XY_TREE,
     CP_QUERIES(1),
-    CP_INTS(
-      { "r", CC_VERTEX_NUM(0, -1) },
-      { "d", CC_INT_BOUNDS(0, 1, 0, 1) },
-    ),
+    CP_INT("r", CC_VERTEX_NUM(0, -1)),
+    CP_INT("d", CC_INT_BOUNDS(0, 1, 0, 1)),
   ),
   XY_CONFIG(
     ("inherit"),
     XY_INHERIT,
-    CP_INTS({ "i", .checker = InheritChecker, .generator = InheritGenerator }),
+    CP_INT("i", .checker = InheritChecker, .generator = InheritGenerator),
   ),
 };
 
@@ -139,7 +137,7 @@ command_config const XY_ADJ_BEFORE[] = {
   XY_CONFIG(
     ("ratio"),
     XY_ADJ_B_RATIO,
-    CP_FLOATS({ "r", CC_FLOAT_BOUNDS_EXT(0., DBL_MAX, 0.1, 5., <, <=) }),
+    CP_FLOAT("r", CC_FLOAT_BOUNDS_EXT(0., DBL_MAX, 0.1, 5., <, <=)),
   ),
 };
 
@@ -147,36 +145,30 @@ command_config const XY_ADJ_AFTER[] = {
   XY_CONFIG(
     ("box"),
     XY_ADJ_A_BOX,
-    CP_FLOATS(
-      { "w", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.) },
-      { "h", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.) },
-    ),
+    CP_FLOAT("w", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
+    CP_FLOAT("h", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
   ),
   XY_CONFIG(
     ("round"),
     XY_ADJ_A_ROUND,
-    CP_INTS({ "p", .checker = RoundChecker, .generator = IntBoundsGenerator, .data = (int[]){ [2] = 1, DBL_DIG } }),
+    CP_INT("p", .checker = RoundChecker, .generator = IntBoundsGenerator, .data = (int[]){ [2] = 1, DBL_DIG }),
   ),
   XY_CONFIG(
     ("noise"),
     XY_ADJ_A_NOISE,
-    CP_FLOATS(
-      { "r", CC_FLOAT_BOUNDS_GEN(0.01, 2.) },
-      { "p", CC_FLOAT_BOUNDS_GEN(-3., 3.) },
-    ),
+    CP_FLOAT("r", CC_FLOAT_BOUNDS_GEN(0.01, 2.)),
+    CP_FLOAT("p", CC_FLOAT_BOUNDS_GEN(-3., 3.)),
   ),
   XY_CONFIG(
     ("unique"),
     XY_ADJ_A_UNIQUE,
-    CP_INTS({ "t", CC_INT_BOUNDS(0, INT_MAX, 15, 20) }),
+    CP_INT("t", CC_INT_BOUNDS(0, INT_MAX, 15, 20)),
   ),
   XY_CONFIG(
     ("apply-f"),
     XY_ADJ_A_APPLY_F,
-    CP_STRINGS(
-      { "f_x", "y + 1" },
-      { "f_y", "x - 1" },
-    ),
+    CP_STRING("f_x", "y + 1"),
+    CP_STRING("f_y", "x - 1"),
   ),
 };
 

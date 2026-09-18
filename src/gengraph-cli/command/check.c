@@ -70,7 +70,7 @@ command_config const CHECKS[] = {
   CHECK_CONFIG(
     ("ball"),
     CHECK_BALL,
-    CP_INTS({ "r", CC_INT_BOUNDS(0, INT_MAX, 0, 7) }),
+    CP_INT("r", CC_INT_BOUNDS(0, INT_MAX, 0, 7)),
   ),
   CHECK_CONFIG(("ncc", "connected"), CHECK_NCC),
   CHECK_CONFIG(
@@ -91,17 +91,17 @@ command_config const CHECKS[] = {
   CHECK_CONFIG(
     ("kcolor"),
     CHECK_KCOLOR,
-    CP_INTS({ "k", CC_INT_BOUNDS(0, INT_MAX, 1, 2) }),
+    CP_INT("k", CC_INT_BOUNDS(0, INT_MAX, 1, 2)),
   ),
   CHECK_CONFIG(
     ("kcolorsat"),
     CHECK_KCOLORSAT,
-    CP_INTS({ "k", CC_INT_BOUNDS(0, INT_MAX, 2, 5) }),
+    CP_INT("k", CC_INT_BOUNDS(0, INT_MAX, 2, 5)),
   ),
   CHECK_CONFIG(
     ("kindepsat"),
     CHECK_KINDEPSAT,
-    CP_INTS({ "k", CC_VERTEX_NUM(0, 0) }),
+    CP_INT("k", CC_VERTEX_NUM(0, 0)),
   ),
   CHECK_CONFIG(("ps1"), CHECK_PS1),
   CHECK_CONFIG(("ps1b"), CHECK_PS1b),
@@ -118,10 +118,8 @@ command_config const CHECKS[] = {
   CHECK_CONFIG(
     ("paths"),
     CHECK_PATHS,
-    CP_INTS(
-      { "x", CC_VERTEX_NUM(0, -1) },
-      { "y", CC_VERTEX_NUM(0, -1) },
-    ),
+    CP_INT("x", CC_VERTEX_NUM(0, -1)),
+    CP_INT("y", CC_VERTEX_NUM(0, -1)),
   ),
   CHECK_CONFIG_2(("iso"), CHECK_ISO),
   CHECK_CONFIG_2(("sub", "span"), CHECK_SUB),
@@ -149,25 +147,25 @@ command_config const CHECKS[] = {
         CP_COND_INT_VALUE(
           2,
           SC_ONE,
-          (CP_INTS({ "u", CC_VERTEX_NUM(0, -1) })),
+          (CP_INT("u", CC_VERTEX_NUM(0, -1))),
           (CP_CONST_INTS(0))
         ),
         CP_COND_INT_VALUE(
           2,
           SC_UNTIL,
-          (CP_FLOATS({ "s", CC_FLOAT_BOUNDS_GEN(-3., 3.) })),
+          (CP_FLOAT("s", CC_FLOAT_BOUNDS_GEN(-3., 3.))),
           (CP_CONST_FLOATS(0.))
         ),
         CP_COND_INT_VALUE(
           2,
           SC_PAIR,
           (
-            CP_INTS({ "u|p", CC_INT_BOUNDS_GEN(-5, 3) }),
+            CP_INT("u|p", CC_INT_BOUNDS_GEN(-5, 3)),
             CP_COND_INT_SEL(
               4,
               ">=0",
               (
-                CP_INTS({ "v", CC_VERTEX_NUM(0, -1) }),
+                CP_INT("v", CC_VERTEX_NUM(0, -1)),
                 CP_INT_MODIFY(2, RSModifyToSCUV),
               ),
               (CP_CONST_INTS(0))
@@ -190,16 +188,16 @@ command_config const CHECKS[] = {
       CHECK_RS_TZRPLG,
       (
         CP_CONST_INTS(0),
-        CP_FLOATS({ "t", CC_FLOAT_BOUNDS_GEN(1.6, 5.) }),
+        CP_FLOAT("t", CC_FLOAT_BOUNDS_GEN(1.6, 5.)),
       ),
       (
-        CP_INTS({ "k", CC_INT_BOUNDS_GEN(1, 5) }),
+        CP_INT("k", CC_INT_BOUNDS_GEN(1, 5)),
         CP_CONST_FLOATS(0.),
       )
     ),
     CP_COND_KEYWORD(
       "variant",
-      (CP_INTS({ "v", .checker = RSVariantChecker, .generator = RSVariantGenerator })),
+      (CP_INT("v", .checker = RSVariantChecker, .generator = RSVariantGenerator)),
       (CP_CONST_INTS(0))
     ),
   ),

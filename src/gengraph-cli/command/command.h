@@ -165,14 +165,14 @@ typedef enum {
   CPARAM_MODE,
   CPARAM_TEST_FUNC,
   CPARAM_CONST_INTS,
-  CPARAM_INTS,
+  CPARAM_INT,
   CPARAM_INT_MODIFY,
   CPARAM_INT_LIST,
   CPARAM_HYPERCUBE,
   CPARAM_CONST_FLOATS,
-  CPARAM_FLOATS,
+  CPARAM_FLOAT,
   CPARAM_CONST_STRINGS,
-  CPARAM_STRINGS,
+  CPARAM_STRING,
   CPARAM_STRING_LIST,
   CPARAM_INTSEL,
   CPARAM_CONST_INTSEL,
@@ -226,11 +226,8 @@ struct command_param {
       int const * cstIntVals;
     };
 
-    // CP_INTS
-    struct {
-      int nbIntVals;
-      int_val_info * intVals;
-    };
+    // CP_INT, CP_QUERY_ID, CP_HYPERCUBE, CP_RELINT_VARIANT
+    int_val_info intVal;
 
     // CP_INT_MODIFY
     struct {
@@ -241,20 +238,14 @@ struct command_param {
     // CP_INT_LIST
     int_list_info intList;
 
-    // CP_QUERY_ID, CP_HYPERCUBE, CP_RELINT_VARIANT
-    int_val_info intVal;
-
     // CP_CONST_FLOATS
     struct {
       int nbCstFloatVals;
       double const * cstFloatVals;
     };
 
-    // CP_FLOATS
-    struct {
-      int nbFloatVals;
-      float_val_info * floatVals;
-    };
+    // CP_FLOAT
+    float_val_info floatVal;
 
     // CP_CONST_STRINGS
     struct {
@@ -262,11 +253,8 @@ struct command_param {
       char const * * cstStrVals;
     };
 
-    // CP_STRINGS
-    struct {
-      int nbStrVals;
-      str_val_info * strVals;
-    };
+    // CP_STRING
+    str_val_info strVal;
 
     // CP_STRING_LIST
     str_list_info strList;
@@ -356,17 +344,12 @@ struct command_param {
     .cstIntVals = (int[]){ __VA_ARGS__ }, \
   }
 
+// Une liste d'entiers de longueur fixe
+#define CP_INT(...) { CPARAM_INT, .intVal = { __VA_ARGS__ } }
+
 // La modification d'une valeur entière en fonction d'elle-même, avec une fonction
 #define CP_INT_MODIFY(index_, modify_) \
   { CPARAM_INT_MODIFY, .intModify = { .index = index_, .modify = modify_ } }
-
-// Une liste d'entiers de longueur fixe
-#define CP_INTS(...) \
-  { \
-    CPARAM_INTS, \
-    .nbIntVals = lit_array_len(int_val_info, { __VA_ARGS__ }), \
-    .intVals = (int_val_info[]){ __VA_ARGS__ }, \
-  }
 
 // Une liste de n-uplets d'entiers terminée par ".", version étendue avec un vérificateur global
 #define CP_INT_LIST_EXT(nbItemsInfo, checker_, firstIndex, ...) \
@@ -419,12 +402,7 @@ struct command_param {
   }
 
 // Une liste de flottants de longueur fixe
-#define CP_FLOATS(...) \
-  { \
-    CPARAM_FLOATS, \
-    .nbFloatVals = lit_array_len(float_val_info, { __VA_ARGS__ }), \
-    .floatVals = (float_val_info[]){ __VA_ARGS__ }, \
-  }
+#define CP_FLOAT(...) { CPARAM_FLOAT, .floatVal = { __VA_ARGS__ } }
 
 // Des chaines de caractères constantes
 #define CP_CONST_STRINGS(...) \
@@ -435,12 +413,7 @@ struct command_param {
   }
 
 // Une liste de chaînes de caractères de longueur fixe
-#define CP_STRINGS(...) \
-  { \
-    CPARAM_STRINGS, \
-    .nbStrVals = lit_array_len(str_val_info, { __VA_ARGS__ }), \
-    .strVals = (str_val_info[]){ __VA_ARGS__ }, \
-  }
+#define CP_STRING(...) { CPARAM_STRING, .strVal = { __VA_ARGS__ } }
 
 // Une liste de n-uplets de chaînes de caractères terminée par "."
 #define CP_STRING_LIST(nbItemsInfo, ...) \

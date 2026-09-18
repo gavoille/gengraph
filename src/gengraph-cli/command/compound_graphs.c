@@ -198,10 +198,8 @@ command_config const COMPOUND_GRAPHS[] = {
     ("mesh"),
     grid,
     CP_CONST_INTS(2),
-    CP_INTS(
-      { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
-      { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
-    ),
+    CP_INT("q", CC_INT_BOUNDS(0, INT_MAX, 0, 23)),
+    CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 23)),
   ),
   QUERY_CONFIG(
     ("hypercube"),
@@ -212,13 +210,13 @@ command_config const COMPOUND_GRAPHS[] = {
     ("path"),
     grid,
     CP_CONST_INTS(1),
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
   ),
   QUERY_CONFIG(
     ("cycle"),
     ring,
     CP_LOOP(true),
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
     CP_CONST_INTS(1, 1),
   ),
   QUERY_CONFIG(
@@ -231,10 +229,8 @@ command_config const COMPOUND_GRAPHS[] = {
     grid,
     CP_LOOP(true),
     CP_CONST_INTS(2),
-    CP_INTS(
-      { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-    ),
+    CP_INT("q", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
+    CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_INT_MODIFY(1, IntNegative),
     CP_INT_MODIFY(2, IntNegative),
   ),
@@ -246,7 +242,7 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("stable", "empty"),
     ring,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
     CP_CONST_INTS(0),
   ),
   QUERY_CONFIG(
@@ -254,7 +250,7 @@ command_config const COMPOUND_GRAPHS[] = {
     op_not,
     CP_QUERY_CONFIG(
       ring,
-      CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
+      CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 15)),
       CP_CONST_INTS(0),
     ),
   ),
@@ -263,7 +259,7 @@ command_config const COMPOUND_GRAPHS[] = {
     op_star,
     CP_QUERY_CONFIG(
       ring,
-      CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
+      CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 15)),
       CP_CONST_INTS(0),
     ),
     CP_CONST_INTS(-1),
@@ -274,9 +270,9 @@ command_config const COMPOUND_GRAPHS[] = {
     CP_QUERY_CONFIG(
       grid,
       CP_CONST_INTS(1),
-      CP_INTS({ "p", CC_INT_BOUNDS_GEN(-15, 15) }),
+      CP_INT("p", CC_INT_BOUNDS_GEN(-15, 15)),
     ),
-    CP_INTS({ "q", CC_INT_BOUNDS_GEN(-15, 15) }),
+    CP_INT("q", CC_INT_BOUNDS_GEN(-15, 15)),
   ),
   QUERY_CONFIG(
     ("windmill"),
@@ -285,7 +281,7 @@ command_config const COMPOUND_GRAPHS[] = {
       op_star,
       CP_QUERY_CONFIG(
         ring,
-        CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+        CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
         CP_CONST_INTS(0),
       ),
       CP_CONST_INTS(-1),
@@ -297,10 +293,10 @@ command_config const COMPOUND_GRAPHS[] = {
     op_apex,
     CP_QUERY_CONFIG(
       ring,
-      CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
+      CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 15)),
       CP_CONST_INTS(0),
     ),
-    CP_INTS({ "k", CC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
+    CP_INT("k", CC_INT_BOUNDS(0, INT_MAX, 0, 15)),
     CP_COMMAND_MODIFY(SplitModify, NULL),
   ),
   QUERY_CONFIG(
@@ -309,7 +305,7 @@ command_config const COMPOUND_GRAPHS[] = {
     CP_QUERY_CONFIG(
       grid,
       CP_CONST_INTS(1),
-      CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+      CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
     ),
     CP_CONST_INTS(-1),
   ),
@@ -319,7 +315,7 @@ command_config const COMPOUND_GRAPHS[] = {
     CP_QUERY_CONFIG(
       grid,
       CP_CONST_INTS(1),
-      CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+      CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
       CP_INT_MODIFY(1, IntNegative),
     ),
     CP_CONST_INTS(-1),
@@ -328,10 +324,8 @@ command_config const COMPOUND_GRAPHS[] = {
     ("bipartite"),
     rpartite,
     CP_CONST_INTS(2),
-    CP_INTS(
-      { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-    ),
+    CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
+    CP_INT("q", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
   ),
   QUERY_CONFIG(
     ("utility"),
@@ -361,7 +355,7 @@ command_config const COMPOUND_GRAPHS[] = {
     op_not,
     CP_QUERY_CONFIG(
       parachute,
-      CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+      CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     ),
   ),
   QUERY_CONFIG(
@@ -386,7 +380,7 @@ command_config const COMPOUND_GRAPHS[] = {
       op_star,
       CP_QUERY_CONFIG(
         ring,
-        CP_INTS({ "d", CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+        CP_INT("d", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
         CP_CONST_INTS(0),
       ),
       CP_CONST_INTS(-1),
@@ -415,10 +409,8 @@ command_config const COMPOUND_GRAPHS[] = {
     op_not,
     CP_QUERY_CONFIG(
       kneser,
-      CP_INTS(
-        { "n", CC_INT_BOUNDS(1, INT_MAX, 0, 7) },
-        { "k", CC_INT_BOUNDS2(1, 0, 0) },
-      ),
+      CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 0, 7)),
+      CP_INT("k", CC_INT_BOUNDS2(1, 0, 0)),
       CP_CONST_INTS(0),
       CP_COMMAND_MODIFY(JohnsonModify, NULL),
     ),
@@ -426,7 +418,7 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("odd"),
     kneser,
-    CP_INTS({ "n", CC_INT_BOUNDS(1, INT_MAX, 1, 5) }),
+    CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 1, 5)),
     CP_CONST_INTS(0, 0),
     CP_COMMAND_MODIFY(OddModify, NULL),
   ),
@@ -444,24 +436,24 @@ command_config const COMPOUND_GRAPHS[] = {
     ("star"),
     rpartite,
     CP_CONST_INTS(2, 1),
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
   ),
   QUERY_CONFIG(
     ("tree"),
     arboricity,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
     CP_CONST_INTS(1),
   ),
   QUERY_CONFIG(
     ("outerplanar"),
     kpage,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 127) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 127)),
     CP_CONST_INTS(1),
   ),
   QUERY_CONFIG(
     ("squaregraph"),
     planar,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 15)),
     CP_CONST_INTS(4, 4),
   ),
   QUERY_CONFIG(
@@ -472,11 +464,11 @@ command_config const COMPOUND_GRAPHS[] = {
       op_not,
       CP_QUERY_CONFIG(
         ring,
-        CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+        CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
         CP_CONST_INTS(0),
       ),
     ),
-    CP_FLOATS({ "p", CC_FLOAT_PROBA() }),
+    CP_FLOAT("p", CC_FLOAT_PROBA()),
     CP_COMMAND_MODIFY(RandomModify, NULL),
   ),
   QUERY_CONFIG(
@@ -490,7 +482,7 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("sunflower"),
     cage,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX / 2, 0, 15) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX / 2, 0, 15)),
     CP_INT_MODIFY(0, IntTimes2),
     CP_CONST_INTS(2, 2, 0),
   ),
@@ -530,60 +522,48 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("knight"),
     chess,
-    CP_INTS(
-      { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-    ),
+    CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
+    CP_INT("q", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_CONST_INTS(1, 2),
     CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("antelope"),
     chess,
-    CP_INTS(
-      { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-    ),
+    CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
+    CP_INT("q", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_CONST_INTS(3, 4),
     CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("camel"),
     chess,
-    CP_INTS(
-      { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-    ),
+    CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
+    CP_INT("q", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_CONST_INTS(1, 3),
     CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("giraffe"),
     chess,
-    CP_INTS(
-      { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-    ),
+    CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
+    CP_INT("q", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_CONST_INTS(1, 4),
     CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("zebra"),
     chess,
-    CP_INTS(
-      { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-      { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 31) },
-    ),
+    CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
+    CP_INT("q", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_CONST_INTS(2, 3),
     CP_XY_WITH_INT(XY_MESH_X, 0),
   ),
   QUERY_CONFIG(
     ("king"),
     udg,
-    CP_INTS(
-      { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
-      { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
-    ),
+    CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 23)),
+    CP_INT("q", CC_INT_BOUNDS(0, INT_MAX, 0, 23)),
     CP_CONST_FLOATS(1.),
     CP_XY_WITH_INT(XY_MESH_X, 0),
     CP_COMMAND_MODIFY(KingModify, NULL),
@@ -621,7 +601,7 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("prism"),
     gpetersen,
-    CP_INTS({ "n", CC_INT_BOUNDS(2, INT_MAX, 2, 63) }),
+    CP_INT("n", CC_INT_BOUNDS(2, INT_MAX, 2, 63)),
     CP_CONST_INTS(1),
   ),
   QUERY_CONFIG(
@@ -629,10 +609,8 @@ command_config const COMPOUND_GRAPHS[] = {
     grid,
     CP_LOOP(true),
     CP_CONST_INTS(2),
-    CP_INTS(
-      { "p", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
-      { "q", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
-    ),
+    CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 23)),
+    CP_INT("q", CC_INT_BOUNDS(0, INT_MAX, 0, 23)),
     CP_INT_MODIFY(2, IntNegative),
   ),
   QUERY_CONFIG(
@@ -712,7 +690,7 @@ command_config const COMPOUND_GRAPHS[] = {
     ("mobius"),
     ring,
     CP_LOOP(true),
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
     CP_CONST_INTS(2, 1, 0),
     CP_COMMAND_MODIFY(MobiusModify, NULL),
   ),
@@ -721,7 +699,7 @@ command_config const COMPOUND_GRAPHS[] = {
     grid,
     CP_LOOP(true),
     CP_CONST_INTS(2, 2),
-    CP_INTS({ "n", CC_INT_BOUNDS_GEN(-255, 255) }),
+    CP_INT("n", CC_INT_BOUNDS_GEN(-255, 255)),
   ),
   QUERY_CONFIG(
     ("diamond"),
@@ -741,45 +719,41 @@ command_config const COMPOUND_GRAPHS[] = {
     ("wheel"),
     ringarytree,
     CP_CONST_INTS(1, 0),
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
     CP_CONST_INTS(2),
   ),
   QUERY_CONFIG(
     ("web"),
     ringarytree,
-    CP_INTS(
-      { "n", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
-      { "r", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
-    ),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 23)),
+    CP_INT("r", CC_INT_BOUNDS(0, INT_MAX, 0, 23)),
     CP_CONST_INTS(1, 2),
     CP_COMMAND_MODIFY(WebModify, NULL),
   ),
   QUERY_CONFIG(
     ("binary"),
     ringarytree,
-    CP_INTS({ "h", CC_INT_BOUNDS(0, sizeof(int) * CHAR_BIT - 1, 0, 7) }),
+    CP_INT("h", CC_INT_BOUNDS(0, sizeof(int) * CHAR_BIT - 1, 0, 7)),
     CP_CONST_INTS(2, 2, 0),
   ),
   QUERY_CONFIG(
     ("arytree"),
     ringarytree,
-    CP_INTS(
-      { "h", CC_INT_BOUNDS(0, INT_MAX, 0, 5) },
-      { "k", CC_INT_BOUNDS(0, INT_MAX, 0, 3) },
-      { "r", CC_INT_BOUNDS(0, INT_MAX, 0, 7) },
-    ),
+    CP_INT("h", CC_INT_BOUNDS(0, INT_MAX, 0, 5)),
+    CP_INT("k", CC_INT_BOUNDS(0, INT_MAX, 0, 3)),
+    CP_INT("r", CC_INT_BOUNDS(0, INT_MAX, 0, 7)),
     CP_CONST_INTS(0),
   ),
   QUERY_CONFIG(
     ("rbinary"),
     rarytree,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_CONST_INTS(2, 0),
   ),
   QUERY_CONFIG(
     ("rbinaryz"),
     rarytree,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_CONST_INTS(2, 1),
   ),
   QUERY_CONFIG(
@@ -787,10 +761,8 @@ command_config const COMPOUND_GRAPHS[] = {
     op_del_e,
     CP_QUERY_CONFIG(
       ktree,
-      CP_INTS(
-        { "n", CC_INT_BOUNDS(1, INT_MAX, 1, 127) },
-        { "k", CC_INT_BOUNDS2(0, 0, -1) },
-      ),
+      CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 1, 127)),
+      CP_INT("k", CC_INT_BOUNDS2(0, 0, -1)),
       CP_CONST_INTS(0),
     ),
     CP_CONST_FLOATS(.5),
@@ -800,10 +772,8 @@ command_config const COMPOUND_GRAPHS[] = {
     op_del_e,
     CP_QUERY_CONFIG(
       ktree,
-      CP_INTS(
-        { "n", CC_INT_BOUNDS(1, INT_MAX, 1, 127) },
-        { "k", CC_INT_BOUNDS2(0, 0, -1) },
-      ),
+      CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 1, 127)),
+      CP_INT("k", CC_INT_BOUNDS2(0, 0, -1)),
       CP_CONST_INTS(1),
     ),
     CP_CONST_FLOATS(.5),
@@ -811,22 +781,22 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("tadpole", "dragon"),
     barbell,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 127) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 127)),
     CP_INT_MODIFY(0, IntNegative),
     CP_CONST_INTS(1),
-    CP_INTS({ "p", CC_INT_BOUNDS_GEN(-127, 127) }),
+    CP_INT("p", CC_INT_BOUNDS_GEN(-127, 127)),
   ),
   QUERY_CONFIG(
     ("lollipop"),
     barbell,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 127) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 127)),
     CP_CONST_INTS(1),
-    CP_INTS({ "p", CC_INT_BOUNDS_GEN(-127, 127) }),
+    CP_INT("p", CC_INT_BOUNDS_GEN(-127, 127)),
   ),
   QUERY_CONFIG(
     ("pan"),
     barbell,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 127) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 127)),
     CP_INT_MODIFY(0, IntNegative),
     CP_CONST_INTS(1, 1),
   ),
@@ -848,14 +818,14 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("nng"),
     knng,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 63)),
     CP_CONST_INTS(1),
     CP_XY_DFL(),
   ),
   QUERY_CONFIG(
     ("td-delaunay"),
     thetagone,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 63)),
     CP_CONST_INTS(3, 3),
     CP_CONST_FLOATS(1.),
     CP_XY_DFL(),
@@ -863,9 +833,9 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("theta"),
     thetagone,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_CONST_INTS(3),
-    CP_INTS({ "k", CC_INT_BOUNDS(1, INT_MAX, 1, 31) }),
+    CP_INT("k", CC_INT_BOUNDS(1, INT_MAX, 1, 31)),
     CP_CONST_FLOATS(0.),
     CP_COMMAND_MODIFY(ThetaModify, NULL),
     CP_XY_DFL(),
@@ -873,9 +843,9 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("dtheta"),
     thetagone,
-    CP_INTS({ "n",  CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    CP_INT("n",  CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_CONST_INTS(3),
-    CP_INTS({ "k", .checker = DThetaChecker, .generator = DThetaGenerator }),
+    CP_INT("k", .checker = DThetaChecker, .generator = DThetaGenerator),
     CP_CONST_FLOATS(0.),
     CP_COMMAND_MODIFY(DThetaModify, NULL),
     CP_XY_DFL(),
@@ -883,9 +853,9 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("yao"),
     thetagone,
-    CP_INTS({ "n",  CC_INT_BOUNDS(0, INT_MAX, 0, 31) }),
+    CP_INT("n",  CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
     CP_CONST_INTS(0),
-    CP_INTS({ "k", CC_INT_BOUNDS(1, INT_MAX, 1, 31) }),
+    CP_INT("k", CC_INT_BOUNDS(1, INT_MAX, 1, 31)),
     CP_CONST_FLOATS(0.),
     CP_COMMAND_MODIFY(YaoModify, NULL),
     CP_XY_DFL(),
@@ -895,28 +865,26 @@ command_config const COMPOUND_GRAPHS[] = {
     op_del_e,
     CP_QUERY_CONFIG(
       udg,
-      CP_INTS(
-        { "a", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
-        { "b", CC_INT_BOUNDS(0, INT_MAX, 0, 23) },
-      ),
+      CP_INT("a", CC_INT_BOUNDS(0, INT_MAX, 0, 23)),
+      CP_INT("b", CC_INT_BOUNDS(0, INT_MAX, 0, 23)),
       CP_CONST_FLOATS(1.),
       CP_XY_WITH_INT(XY_MESH_X, 0),
     ),
-    CP_FLOATS({ "p", CC_FLOAT_PROBA() }),
+    CP_FLOAT("p", CC_FLOAT_PROBA()),
     CP_COMMAND_MODIFY(PercolationModify, NULL),
   ),
   QUERY_CONFIG(
     ("hudg"),
     udg,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 63) }),
-    CP_FLOATS({ "r", CC_FLOAT_BOUNDS_GEN(-.5, 1.5) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 63)),
+    CP_FLOAT("r", CC_FLOAT_BOUNDS_GEN(-.5, 1.5)),
     CP_XY(XY_HYPER),
     CP_COMMAND_MODIFY(HudgModify, NULL),
   ),
   QUERY_CONFIG(
     ("point"),
     ring,
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
     CP_CONST_INTS(0),
     CP_XY_DFL(),
   ),
@@ -924,7 +892,7 @@ command_config const COMPOUND_GRAPHS[] = {
     ("star-polygon"),
     ring,
     CP_LOOP(true),
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
     CP_CONST_INTS(1, 1),
     CP_XY(XY_DISK),
   ),
@@ -932,7 +900,7 @@ command_config const COMPOUND_GRAPHS[] = {
     ("convex-polygon"),
     ring,
     CP_LOOP(true),
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 255) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
     CP_CONST_INTS(1, 1),
     CP_XY(XY_CONVEX),
   ),
@@ -940,23 +908,21 @@ command_config const COMPOUND_GRAPHS[] = {
     ("regular"),
     fdrg,
     CP_CONST_INTS(2),
-    CP_INTS(
-      { "n", CC_INT_BOUNDS(0, INT_MAX, 0, 15) },
-      { "d", .checker = RegularChecker, .generator = RegularGenerator },
-    ),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 15)),
+    CP_INT("d", .checker = RegularChecker, .generator = RegularGenerator),
   ),
   QUERY_CONFIG(
     ("cubic"),
     fdrg,
     CP_CONST_INTS(2),
-    CP_INTS({ "n", .checker = CubicChecker, .generator = CubicGenerator }),
+    CP_INT("n", .checker = CubicChecker, .generator = CubicGenerator),
     CP_CONST_INTS(3),
   ),
   QUERY_CONFIG(
     ("plrg"),
     bdrg,
-    CP_INTS({ "n", CC_INT_BOUNDS(1, INT_MAX, 1, 15) }),
-    CP_FLOATS({ "t", .checker = PlrgChecker, .generator = PlrgGenerator }),
+    CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
+    CP_FLOAT("t", .checker = PlrgChecker, .generator = PlrgGenerator),
   ),
 
   // Graphes orientés
@@ -969,7 +935,7 @@ command_config const COMPOUND_GRAPHS[] = {
       op_not,
       CP_QUERY_CONFIG(
         ring,
-        CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 15) }),
+        CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 15)),
         CP_CONST_INTS(0),
       ),
     ),
@@ -981,7 +947,7 @@ command_config const COMPOUND_GRAPHS[] = {
     CP_VARIANT("normal", "ext"),
     CP_CONST_STRINGS("f(0) = 0; f(1) = 1; f(n) = f(n - 1) + f(n - 2)", "f"),
     CP_CONST_INTS(1),
-    CP_INTS({ "n", CC_INT_BOUNDS(0, INT_MAX, 0, 11) }),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 11)),
   ),
   QUERY_CONFIG(
     ("tree-part"),
@@ -992,10 +958,8 @@ command_config const COMPOUND_GRAPHS[] = {
     CP_CONST_STRINGS(NULL, "p"),
     CP_COMMAND_MODIFY(TreePartModify, NULL),
     CP_CONST_INTS(2),
-    CP_INTS(
-      { "n", CC_INT_BOUNDS(1, INT_MAX, 1, 7) },
-      { "k", CC_INT_BOUNDS(1, INT_MAX, 1, 7) },
-    ),
+    CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 1, 7)),
+    CP_INT("k", CC_INT_BOUNDS(1, INT_MAX, 1, 7)),
   ),
   QUERY_CONFIG(
     ("tree-binom"),
@@ -1004,30 +968,28 @@ command_config const COMPOUND_GRAPHS[] = {
     CP_VARIANT("normal", "ext"),
     CP_CONST_STRINGS("binom(n, 0) = 1; binom(n, n) = 1; binom(n, k) = binom(n - 1, k - 1) + binom(n - 1, k)", "binom"),
     CP_CONST_INTS(2),
-    CP_INTS(
-      { "n", CC_INT_BOUNDS(0, INT_MAX, 0, 7) },
-      { "k", CC_INT_BOUNDS2(0, 2, 0) },
-    ),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 7)),
+    CP_INT("k", CC_INT_BOUNDS2(0, 2, 0)),
   ),
   QUERY_CONFIG(
     ("syracuse"),
     collatz,
     CP_DIRECTED(),
-    CP_INTS({ "n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
+    CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
     CP_CONST_INTS(4, 1, 0, 3, 1),
   ),
   QUERY_CONFIG(
     ("kakutami_3x+1"),
     collatz,
     CP_DIRECTED(),
-    CP_INTS({ "n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
+    CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
     CP_CONST_INTS(4, 1, 0, 6, 2),
   ),
   QUERY_CONFIG(
     ("kakutami_5x+1"),
     collatz,
     CP_DIRECTED(),
-    CP_INTS({ "n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
+    CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
     CP_CONST_INTS(12,
       //       mod6  relation
         3, 0, //  0    div2
@@ -1042,7 +1004,7 @@ command_config const COMPOUND_GRAPHS[] = {
     ("kakutami_7x+1"),
     collatz,
     CP_DIRECTED(),
-    CP_INTS({ "n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
+    CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
     CP_CONST_INTS(60,
       //         mod30  relation
         15,  0, //  0     div2
@@ -1081,7 +1043,7 @@ command_config const COMPOUND_GRAPHS[] = {
     ("farkas"),
     collatz,
     CP_DIRECTED(),
-    CP_INTS({ "n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) }),
+    CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
     CP_CONST_INTS(24,
       //       mod12 relation
         6, 0, //  0    div2

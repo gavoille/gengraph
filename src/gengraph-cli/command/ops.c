@@ -39,29 +39,27 @@ command_config const OPS[] = {
     ("del-e"),
     op_del_e,
     CP_QUERIES(1),
-    CP_FLOATS({ "p", CC_FLOAT_BOUNDS(-1., 1., -1., 1.) }),
+    CP_FLOAT("p", CC_FLOAT_BOUNDS(-1., 1., -1., 1.)),
   ),
   QUERY_CONFIG(
     ("redirect"),
     op_redirect,
     CP_QUERIES(1),
-    CP_FLOATS({ "p", CC_FLOAT_PROBA() }),
+    CP_FLOAT("p", CC_FLOAT_PROBA()),
   ),
   QUERY_CONFIG(
     ("subst-e"),
     op_subst_e,
     CP_QUERIES(2),
-    CP_INTS(
-      { "u", CC_VERTEX_NUM(1, -1) },
-      { "v", CC_VERTEX_NUM(1, -1) },
-    ),
+    CP_INT("u", CC_VERTEX_NUM(1, -1)),
+    CP_INT("v", CC_VERTEX_NUM(1, -1)),
   ),
   QUERY_CONFIG(
     ("subdiv"),
     op_subst_e,
     CP_QUERIES(1),
     CP_CONST_INTS(0),
-    CP_INTS({ "z", CC_INT_BOUNDS(0, INT_MAX - 2, 0, 3) }),
+    CP_INT("z", CC_INT_BOUNDS(0, INT_MAX - 2, 0, 3)),
     CP_QUERY_CONFIG(
       grid,
       CP_CONST_INTS(1, 0),
@@ -72,10 +70,8 @@ command_config const OPS[] = {
     ("subdiv-random"),
     op_subdiv,
     CP_QUERIES(1),
-    CP_INTS(
-      { "k", CC_INT_BOUNDS_GEN(-1, 3) },
-      { "z", CC_INT_BOUNDS_GEN(0, 3) },
-    ),
+    CP_INT("k", CC_INT_BOUNDS_GEN(-1, 3)),
+    CP_INT("z", CC_INT_BOUNDS_GEN(0, 3)),
   ),
 
   // Sommets
@@ -95,7 +91,7 @@ command_config const OPS[] = {
     ("del-v"),
     op_del_v,
     CP_QUERIES(1),
-    CP_FLOATS({ "p", CC_FLOAT_BOUNDS(-DBL_MAX, 1., -15., 1.) }),
+    CP_FLOAT("p", CC_FLOAT_BOUNDS(-DBL_MAX, 1., -15., 1.)),
   ),
   QUERY_CONFIG(
     ("filter-v"),
@@ -123,25 +119,25 @@ command_config const OPS[] = {
     ("star"),
     op_star,
     CP_QUERIES(1),
-    CP_INTS({ "n", CC_INT_BOUNDS_GEN(-3, 3) }),
+    CP_INT("n", CC_INT_BOUNDS_GEN(-3, 3)),
   ),
   QUERY_CONFIG(
     ("apex"),
     op_apex,
     CP_QUERIES(1),
-    CP_INTS({ "n", CC_INT_BOUNDS_GEN(-3, 3) }),
+    CP_INT("n", CC_INT_BOUNDS_GEN(-3, 3)),
   ),
   QUERY_CONFIG(
     ("blow-up"),
     op_blowup,
     CP_QUERIES(1),
-    CP_INTS({ "r", CC_INT_BOUNDS(0, INT_MAX, 0, 3) }),
+    CP_INT("r", CC_INT_BOUNDS(0, INT_MAX, 0, 3)),
   ),
   QUERY_CONFIG(
     ("subst-v"),
     op_subst_v,
     CP_QUERIES(2),
-    CP_INTS({ "v", CC_VERTEX_NUM(1, -1) }),
+    CP_INT("v", CC_VERTEX_NUM(1, -1)),
   ),
   QUERY_CONFIG(
     ("unique-xy"),

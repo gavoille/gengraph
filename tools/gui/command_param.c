@@ -120,30 +120,11 @@ static void CommandParamGenGroupGC(command_data * C, command_param param)
 }
 
 
-static int CommandParamIntsGPC(command_param param)
-{ return param.nbIntVals; }
+static void CommandParamIntGC(command_data * C, command_param param)
+{ dynarr_push(&C->param.i, AddIntField(param.intVal, (cc_info){ -1, -1, C }, nullptr)); }
 
-static void CommandParamIntsGC(command_data * C, command_param param)
-{
-  size_t pIndex = C->param.i.len;
-  C->param.i.len += param.nbIntVals;
-  dynarr_grow(&C->param.i);
-  for (int index = 0; index < param.nbIntVals; ++index) {
-    C->param.i.data[pIndex] = AddIntField(param.intVals[index], (cc_info){ -1, -1, C }, nullptr);
-    ++pIndex;
-  }
-}
-
-static void CommandParamIntsGUI(command_data * C, command_param param)
-{
-  size_t pIndex = C->param.i.len;
-  C->param.i.len += param.nbIntVals;
-  dynarr_grow(&C->param.i);
-  for (int index = 0; index < param.nbIntVals; ++index) {
-    C->param.i.data[pIndex] = GetIntValue(param.intVals[index], C);
-    ++pIndex;
-  }
-}
+static void CommandParamIntGUI(command_data * C, command_param param)
+{ dynarr_push(&C->param.i, GetIntValue(param.intVal, C)); }
 
 
 static int CommandParamOneGPC(command_param param)
@@ -276,75 +257,35 @@ static void CommandParamHypercubeGUI(command_data * C, command_param param)
 { AddHypercubeArgs(C, GetIntValue(param.intVal, C)); }
 
 
-static int CommandParamFloatsGPC(command_param param)
-{ return param.nbFloatVals; }
+static void CommandParamFloatGC(command_data * C, command_param param)
+{ dynarr_push(&C->param.d, AddFloatField(param.floatVal, C)); }
 
-static void CommandParamFloatsGC(command_data * C, command_param param)
+static void CommandParamFloatGUI(command_data * C, command_param param)
+{ dynarr_push(&C->param.d, GetFloatValue(param.floatVal, C)); }
+
+
+static void CommandParamStringGC(command_data * C, command_param param)
+{ dynarr_push(&C->param.s, AddStringField(param.strVal, C)); }
+
+static void CommandParamStringGUI(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.d.len;
-  C->param.d.len += param.nbFloatVals;
-  dynarr_grow(&C->param.d);
-  for (int index = 0; index < param.nbFloatVals; ++index) {
-    C->param.d.data[pIndex] = AddFloatField(param.floatVals[index], C);
-    ++pIndex;
-  }
-}
-
-static void CommandParamFloatsGUI(command_data * C, command_param param)
-{
-  size_t pIndex = C->param.d.len;
-  C->param.d.len += param.nbFloatVals;
-  dynarr_grow(&C->param.d);
-  for (int index = 0; index < param.nbFloatVals; ++index) {
-    C->param.d.data[pIndex] = GetFloatValue(param.floatVals[index], C);
-    ++pIndex;
-  }
-}
-
-
-static int CommandParamStringsGPC(command_param param)
-{ return param.nbStrVals; }
-
-static void CommandParamStringsGC(command_data * C, command_param param)
-{
-  size_t pIndex = C->param.s.len;
-  C->param.s.len += param.nbStrVals;
-  dynarr_grow(&C->param.s);
-  for (int index = 0; index < param.nbStrVals; ++index) {
-    C->param.s.data[pIndex] = AddStringField(param.strVals[index], C);
-    ++pIndex;
-  }
-}
-
-static void CommandParamStringsGUI(command_data * C, command_param param)
-{
-  size_t pIndex = C->param.s.len;
-  C->param.s.len += param.nbStrVals;
-  dynarr_grow(&C->param.s);
-  for (int index = 0; index < param.nbStrVals; ++index) {
-    C->param.s.data[pIndex] = StrDup(paramValuePtr->stringValue);
-    ++paramValuePtr;
-    ++pIndex;
-  }
+  (void)param;
+  dynarr_push(&C->param.s, StrDup(paramValuePtr->stringValue));
+  ++paramValuePtr;
 }
 
 
 static void CommandParamFileStreamGC(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.s.len;
-  ++C->param.s.len;
-  dynarr_grow(&C->param.s);
   str_val_info info = { param.stream.name, "" };
-  C->param.s.data[pIndex] = AddStringField(info, C);
+  dynarr_push(&C->param.s, AddStringField(info, C));
   dynarr_push(&C->param.i, 0);
-  ++pIndex;
 }
 
 static void CommandParamFileStreamGUI(command_data * C, command_param param)
 {
   (void)param;
-  char const * path = paramValuePtr->stringValue;
-  dynarr_push(&C->param.s, StrDup(path));
+  dynarr_push(&C->param.s, StrDup(paramValuePtr->stringValue));
   dynarr_push(&C->param.i, 0);
   ++paramValuePtr;
 }
@@ -352,20 +293,15 @@ static void CommandParamFileStreamGUI(command_data * C, command_param param)
 
 static void CommandParamStringStreamGC(command_data * C, command_param param)
 {
-  size_t pIndex = C->param.s.len;
-  ++C->param.s.len;
-  dynarr_grow(&C->param.s);
   str_val_info info = { param.stream.name, param.stream.genValue };
-  C->param.s.data[pIndex] = AddStringField(info, C);
+  dynarr_push(&C->param.s, AddStringField(info, C));
   dynarr_push(&C->param.i, 1);
-  ++pIndex;
 }
 
 static void CommandParamStringStreamGUI(command_data * C, command_param param)
 {
   (void)param;
-  char const * desc = paramValuePtr->stringValue;
-  dynarr_push(&C->param.s, StrDup(desc));
+  dynarr_push(&C->param.s, StrDup(paramValuePtr->stringValue));
   dynarr_push(&C->param.i, 1);
   ++paramValuePtr;
 }
@@ -391,11 +327,11 @@ static void CommandParamVariantGUI(command_data * C, command_param param)
 
 
 int (* applyParamGUIPreCreation[CPARAM_COUNT])(command_param param) = {
-  [CPARAM_INTS] = CommandParamIntsGPC,
+  [CPARAM_INT] = CommandParamOneGPC,
   [CPARAM_INT_LIST] = CommandParamOneGPC,
   [CPARAM_HYPERCUBE] = CommandParamOneGPC,
-  [CPARAM_FLOATS] = CommandParamFloatsGPC,
-  [CPARAM_STRINGS] = CommandParamStringsGPC,/*
+  [CPARAM_FLOAT] = CommandParamOneGPC,
+  [CPARAM_STRING] = CommandParamOneGPC,/*
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
   [CPARAM_INTSEL] = CommandParamIntSelAG,
   //[CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
@@ -409,11 +345,11 @@ int (* applyParamGUIPreCreation[CPARAM_COUNT])(command_param param) = {
 };
 apply_param_t applyParamGUICreation[CPARAM_COUNT] = {
   [CPARAM_GEN_GROUP] = CommandParamGenGroupGC,
-  [CPARAM_INTS] = CommandParamIntsGC,
+  [CPARAM_INT] = CommandParamIntGC,
   [CPARAM_INT_LIST] = CommandParamIntListGC,
   [CPARAM_HYPERCUBE] = CommandParamHypercubeGC,
-  [CPARAM_FLOATS] = CommandParamFloatsGC,
-  [CPARAM_STRINGS] = CommandParamStringsGC,/*
+  [CPARAM_FLOAT] = CommandParamFloatGC,
+  [CPARAM_STRING] = CommandParamStringGC,/*
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
   [CPARAM_INTSEL] = CommandParamIntSelAG,
   //[CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
@@ -426,11 +362,11 @@ apply_param_t applyParamGUICreation[CPARAM_COUNT] = {
   //[CPARAM_CONDITIONAL] = CommandParamConditionalAG,*/
 };
 apply_param_t applyParamGUI[CPARAM_COUNT] = {
-  [CPARAM_INTS] = CommandParamIntsGUI,
+  [CPARAM_INT] = CommandParamIntGUI,
   [CPARAM_INT_LIST] = CommandParamIntListGUI,
   [CPARAM_HYPERCUBE] = CommandParamHypercubeGUI,
-  [CPARAM_FLOATS] = CommandParamFloatsGUI,
-  [CPARAM_STRINGS] = CommandParamStringsGUI,/*
+  [CPARAM_FLOAT] = CommandParamFloatGUI,
+  [CPARAM_STRING] = CommandParamStringGUI,/*
   //[CPARAM_STRING_LIST] = CommandParamStringListAG,
   [CPARAM_INTSEL] = CommandParamIntSelAG,
   //[CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,

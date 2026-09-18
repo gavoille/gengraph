@@ -235,29 +235,18 @@ static void CommandParamConstInts(command_data * C, command_param param)
   hm_memcpy(C->param.i.data + C->param.i.len - param.nbCstIntVals, param.cstIntVals, param.nbCstIntVals);
 }
 
-static void CommandParamIntsCL(command_data * C, command_param param)
+static void CommandParamIntCL(command_data * C, command_param param)
 /* Lit un nombre fixe d'entiers sur la ligne de commande (CP_INTS). */
 {
-  size_t i = C->param.i.len;
-  C->param.i.len += param.nbIntVals;
-  dynarr_grow(&C->param.i);
-  for (int j = 0; j < param.nbIntVals; ++j) {
-    ReadIntVal(C, param.intVals[j], &C->param.i.data[i]);
-    ++i;
-  }
+  dynarr_push(&C->param.i, 0);
+  ReadIntVal(C, param.intVal, &C->param.i.data[C->param.i.len - 1]);
 }
 
-static void CommandParamIntsAG(command_data * C, command_param param)
+static void CommandParamIntAG(command_data * C, command_param param)
 /* Génère un nombre fixe d'entiers (CP_INTS). */
 {
-  size_t i = C->param.i.len;
-  C->param.i.len += param.nbIntVals;
-  dynarr_grow(&C->param.i);
-  for (int j = 0; j < param.nbIntVals; ++j) {
-    int_val_info info = param.intVals[j];
-    C->param.i.data[i] = info.generator(info.data, (cc_info){ -1, -1, C });
-    ++i;
-  }
+  int_val_info info = param.intVal;
+  dynarr_push(&C->param.i, info.generator(info.data, (cc_info){ -1, -1, C }));
 }
 
 static void CommandParamIntModify(command_data * C, command_param param)
@@ -334,12 +323,8 @@ static void CommandParamHypercubeCL(command_data * C, command_param param)
   (CP_HYPERCUBE).
 */
 {
-  int_val_info info = param.intVal;
   int nb;
-  NextArg(info.name, "%d", &nb);
-  if (info.checker != NULL && !info.checker(&nb, info.data, (cc_info){ -1, -1, C })) {
-    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
-  }
+  ReadIntVal(C, param.intVal, &nb);
   AddHypercubeArgs(C, nb);
 }
 
@@ -363,37 +348,27 @@ static void CommandParamConstFloats(command_data * C, command_param param)
   }
 }
 
-static void CommandParamFloatsCL(command_data * C, command_param param)
+static void CommandParamFloatCL(command_data * C, command_param param)
 /*
   Lit un nombre fixe de flottants sur la ligne de commande (CP_FLOATS).
 */
 {
-  size_t i = C->param.d.len;
-  C->param.d.len += param.nbFloatVals;
-  dynarr_grow(&C->param.d);
-  for (int j = 0; j < param.nbFloatVals; ++j) {
-    float_val_info info = param.floatVals[j];
-    NextArg(info.name, "%lf", &C->param.d.data[i]);
-    if (info.checker != NULL && !info.checker(&C->param.d.data[i], info.data, (cc_info){ -1, -1, C })) {
-      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
-    }
-    ++i;
+  float_val_info info = param.floatVal;
+  dynarr_push(&C->param.d, 0.);
+  double * val = &C->param.d.data[C->param.d.len - 1];
+  NextArg(info.name, "%lf", val);
+  if (info.checker != NULL && !info.checker(val, info.data, (cc_info){ -1, -1, C })) {
+    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
   }
 }
 
-static void CommandParamFloatsAG(command_data * C, command_param param)
+static void CommandParamFloatAG(command_data * C, command_param param)
 /*
   Lit un nombre fixe de flottants sur la ligne de commande (CP_FLOATS).
 */
 {
-  size_t i = C->param.d.len;
-  C->param.d.len += param.nbFloatVals;
-  dynarr_grow(&C->param.d);
-  for (int j = 0; j < param.nbFloatVals; ++j) {
-    float_val_info info = param.floatVals[j];
-    C->param.d.data[i] = info.generator(info.data, (cc_info){ -1, -1, C });
-    ++i;
-  }
+  float_val_info info = param.floatVal;
+  dynarr_push(&C->param.d, info.generator(info.data, (cc_info){ -1, -1, C }));
 }
 
 static void CommandParamConstStrings(command_data * C, command_param param)
@@ -406,37 +381,19 @@ static void CommandParamConstStrings(command_data * C, command_param param)
   }
 }
 
-static void CommandParamStringsCL(command_data * C, command_param param)
+static void CommandParamStringCL(command_data * C, command_param param)
 /*
   Lit un nombre fixe de chaines de caractères sur la ligne de commande
   (CP_STRINGS).
 */
-{
-  size_t i = C->param.s.len;
-  C->param.s.len += param.nbStrVals;
-  dynarr_grow(&C->param.s);
-  for (int j = 0; j < param.nbStrVals; ++j) {
-    str_val_info info = param.strVals[j];
-    C->param.s.data[i] = StrDup(NextArg(info.name));
-    ++i;
-  }
-}
+{ dynarr_push(&C->param.s, StrDup(NextArg(param.strVal.name))); }
 
-static void CommandParamStringsAG(command_data * C, command_param param)
+static void CommandParamStringAG(command_data * C, command_param param)
 /*
   Ajoute un nombre fixe de chaines de caractères à C->param.s
   (CP_STRINGS). En l'occurrence, les chaines aussi sont fixes.
 */
-{
-  size_t i = C->param.s.len;
-  C->param.s.len += param.nbStrVals;
-  dynarr_grow(&C->param.s);
-  for (int j = 0; j < param.nbStrVals; ++j) {
-    str_val_info info = param.strVals[j];
-    C->param.s.data[i] = StrDup(info.genValue);
-    ++i;
-  }
-}
+{ dynarr_push(&C->param.s, StrDup(param.strVal.genValue)); }
 
 static void CommandParamStringListCL(command_data * C, command_param param)
 /*
@@ -825,14 +782,14 @@ static apply_param_t applyParamCL[] = {
   [CPARAM_MODE] = CommandParamMode,
   [CPARAM_TEST_FUNC] = CommandParamTestFunc,
   [CPARAM_CONST_INTS] = CommandParamConstInts,
-  [CPARAM_INTS] = CommandParamIntsCL,
+  [CPARAM_INT] = CommandParamIntCL,
   [CPARAM_INT_MODIFY] = CommandParamIntModify,
   [CPARAM_INT_LIST] = CommandParamIntListCL,
   [CPARAM_HYPERCUBE] = CommandParamHypercubeCL,
   [CPARAM_CONST_FLOATS] = CommandParamConstFloats,
-  [CPARAM_FLOATS] = CommandParamFloatsCL,
+  [CPARAM_FLOAT] = CommandParamFloatCL,
   [CPARAM_CONST_STRINGS] = CommandParamConstStrings,
-  [CPARAM_STRINGS] = CommandParamStringsCL,
+  [CPARAM_STRING] = CommandParamStringCL,
   [CPARAM_STRING_LIST] = CommandParamStringListCL,
   [CPARAM_INTSEL] = CommandParamIntSelCL,
   [CPARAM_CONST_INTSEL] = CommandParamConstIntSel,
@@ -861,14 +818,14 @@ apply_param_t APPLY_COMMAND_PARAM_AG[] = {
   [CPARAM_MODE] = CommandParamMode,
   [CPARAM_TEST_FUNC] = CommandParamTestFunc,
   [CPARAM_CONST_INTS] = CommandParamConstInts,
-  [CPARAM_INTS] = CommandParamIntsAG,
+  [CPARAM_INT] = CommandParamIntAG,
   [CPARAM_INT_MODIFY] = CommandParamIntModify,
   [CPARAM_INT_LIST] = CommandParamIntListAG,
   [CPARAM_HYPERCUBE] = CommandParamHypercubeAG,
   [CPARAM_CONST_FLOATS] = CommandParamConstFloats,
-  [CPARAM_FLOATS] = CommandParamFloatsAG,
+  [CPARAM_FLOAT] = CommandParamFloatAG,
   [CPARAM_CONST_STRINGS] = CommandParamConstStrings,
-  [CPARAM_STRINGS] = CommandParamStringsAG,
+  [CPARAM_STRING] = CommandParamStringAG,
   [CPARAM_STRING_LIST] = CommandParamStringListAG,
   [CPARAM_INTSEL] = CommandParamIntSelAG,
   [CPARAM_CONST_INTSEL] = CommandParamConstIntSel,

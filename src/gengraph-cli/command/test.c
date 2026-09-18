@@ -90,7 +90,7 @@ command_config const TESTS[] = {
   [TCONF_RANDOM] = TEST_CONFIG(
     ("random"),
     qtest_random,
-    CP_FLOATS({ "p", CC_FLOAT_PROBA() }),
+    CP_FLOAT("p", CC_FLOAT_PROBA()),
   ),
   [TCONF_INIT] = TEST_CONFIG(("init"), qtest_init),
   [TCONF_STORE] = TEST_CONFIG(("store"), qtest_store),
