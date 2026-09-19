@@ -27,15 +27,16 @@ union ParamValue {
 
 DeclareList(ParamValue);
 
-extern List(ParamValue) paramValues, * paramValueIt, paramValuesRev;
+extern List(ParamValue) paramValues, * paramValueIt;
 extern int groupItem;
 
 extern command_data commData;
 
 extern cwxPanel * curPanel;
 
-extern int (* applyParamGUIPreCreation[CPARAM_COUNT])(command_param param);
-extern apply_param_t applyParamGUICreation[CPARAM_COUNT], applyParamGUI[CPARAM_COUNT];
+extern apply_param_t applyParamGUICreation[CPARAM_COUNT], applyParamGUI[CPARAM_COUNT], applyParamGUIFree[CPARAM_COUNT];
+
+void FreeParamValues(command_config const * conf);
 
 
 // main.c

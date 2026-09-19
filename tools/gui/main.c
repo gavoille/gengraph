@@ -83,9 +83,10 @@ void reloadParamPanel(void * arg)
 {
   (void)arg;
   // désallocation des données du graphe précédent
-  // TODO : désallocation récursive (pour les listes), également dans cwxEnd
-  list_free(paramValues);
-  paramValues = nullptr;
+  if (paramValues != nullptr) {
+    FreeParamValues(graphConfigs[prevChosenGraphClass]);
+    paramValues = nullptr;
+  }
 
   prevChosenGraphClass = chosenGraphClass;
 
@@ -147,7 +148,7 @@ void generateGraph(void * arg)
   }
 
   // création des données de la commande
-  paramValuesRev = list_rev(paramValues);
+  List(ParamValue) paramValuesRev = list_rev(paramValues);
   paramValueIt = &paramValuesRev;
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param param = conf->params[paramIndex];
@@ -265,7 +266,7 @@ int cwxMain(int argc, char * argv[])
 
 void cwxEnd(void)
 {
-  list_free(paramValues);
+  FreeParamValues(graphConfigs[chosenGraphClass]);
 
   for (size_t index = 0; index < nbGraphClasses; ++index) {
     free(graphClassesFreeable[index]);

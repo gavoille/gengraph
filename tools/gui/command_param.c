@@ -1,7 +1,7 @@
 #include "command_param.h"
 
 
-List(ParamValue) paramValues = nullptr, * paramValueIt = nullptr, paramValuesRev = nullptr;
+List(ParamValue) paramValues = nullptr, * paramValueIt;
 int groupItem;
 
 command_data commData;
@@ -290,6 +290,48 @@ static void CommandParamVariantGUI(command_data * C, command_param param)
 }
 
 
+void FreeParamValues(command_config const * conf)
+{
+  List(ParamValue) paramValuesRev = list_rev(paramValues);
+  paramValueIt = &paramValuesRev;
+  for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
+    command_param param = conf->params[paramIndex];
+    if (applyParamGUIFree[param.type] != nullptr) {
+      applyParamGUIFree[param.type](&commData, param);
+    }
+  }
+  list_free(paramValuesRev);
+  list_free(paramValues);
+}
+
+static void CommandParamSkipGF(command_data * C, command_param param)
+{
+  (void)C; (void)param;
+  paramValueIt = &(*paramValueIt)->next;
+}
+
+static void CommandParamListGF(command_data * C, command_param param)
+{
+  (void)C;
+  list_val_info info = param.listVal;
+  int wantedLen = (*paramValueIt)->item.listValue.wantedLen;
+  List(ParamValue) revList = list_rev((*paramValueIt)->item.listValue.list),
+    * oldIt = paramValueIt;
+  paramValueIt = &revList;
+  for (C->tupleIndex = 0; C->tupleIndex < wantedLen; ++C->tupleIndex) {
+    for (C->valIndex = 0; C->valIndex < info.nbParams; ++C->valIndex) {
+      command_param subParam = info.params[C->valIndex];
+      if (applyParamGUIFree[subParam.type] != nullptr) {
+        applyParamGUIFree[subParam.type](C, subParam);
+      }
+    }
+  }
+  list_free(revList);
+  list_free((*oldIt)->item.listValue.list);
+  paramValueIt = &(*oldIt)->next;
+}
+
+
 apply_param_t applyParamGUICreation[CPARAM_COUNT] = {
   [CPARAM_GEN_GROUP] = CommandParamGenGroupGC,
   [CPARAM_INT] = CommandParamIntGC,
@@ -322,4 +364,20 @@ apply_param_t applyParamGUI[CPARAM_COUNT] = {
   [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
   //[CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
   //[CPARAM_CONDITIONAL] = CommandParamConditionalAG,*/
+};
+apply_param_t applyParamGUIFree[CPARAM_COUNT] = {
+  [CPARAM_INT] = CommandParamSkipGF,
+  [CPARAM_HYPERCUBE] = CommandParamSkipGF,
+  [CPARAM_FLOAT] = CommandParamSkipGF,
+  [CPARAM_STRING] = CommandParamSkipGF,/*
+  [CPARAM_INTSEL] = CommandParamSkipGF,*/
+  [CPARAM_LIST] = CommandParamListGF,
+  //[CPARAM_QUERY_CONFIG] = CommandParamSkipGF,
+  //[CPARAM_QUERY_ID] = CommandParamSkipGF,*/
+  [CPARAM_FILE_STREAM] = CommandParamSkipGF,
+  [CPARAM_STRING_STREAM] = CommandParamSkipGF,
+  [CPARAM_VARIANT] = CommandParamSkipGF,/*
+  [CPARAM_RELINT_VARIANT] = CommandParamSkipGF,
+  //[CPARAM_TEST_CONFIG] = CommandParamSkipGF,
+  //[CPARAM_CONDITIONAL] = CommandParamSkipGF,*/
 };
