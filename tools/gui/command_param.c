@@ -8,7 +8,7 @@ int groupItem;
 command_data commData;
 
 
-static int AddIntField(int_val_info info, cc_info ccInfo, IntListValue * listValue)
+static int AddIntField(int_val_info info, command_data * C, IntListValue * listValue)
 {
   int minVal = INT_MIN,
     maxVal = INT_MAX;
@@ -20,7 +20,7 @@ static int AddIntField(int_val_info info, cc_info ccInfo, IntListValue * listVal
     struct { int minVal, paramIndex, shift; } const * bounds = info.data;
     minVal = bounds->minVal;
   }
-  int value = info.generator(info.data, ccInfo);
+  int value = info.generator(info.data, C);
   if (listValue == nullptr) {
     char label[strlen(info.name) + 2];
     sprintf(label, "%s:", info.name);
@@ -32,7 +32,7 @@ static int AddIntField(int_val_info info, cc_info ccInfo, IntListValue * listVal
     ++paramValuePtr;
   } else {
     char name[V_NAME_MAX];
-    listValue->info.item.getName(info.name, name, ccInfo);
+    listValue->info.item.getName(info.name, name, C);
     char label[strlen(name) + 2];
     sprintf(label, "%s:", name);
     listValue->list->item.value = value;
@@ -55,7 +55,7 @@ static int AddFloatField(float_val_info info, command_data * C)
     minVal = bounds[0];
     maxVal = bounds[1];
   }
-  double value = paramValuePtr->floatValue = info.generator(info.data, (cc_info){ -1, -1, C });
+  double value = paramValuePtr->floatValue = info.generator(info.data, C);
   char label[strlen(info.name) + 2];
   sprintf(label, "%s:", info.name);
   cwxPanel_addContent(paramPanel, frame, (
@@ -84,7 +84,7 @@ static char * AddStringField(str_val_info info, command_data * C)
 static int GetIntValue(int_val_info info, command_data * C)
 {
   int value = paramValuePtr->intValue;
-  if (info.checker != nullptr && !info.checker(&value, info.data, (cc_info){ -1, -1, C })) {
+  if (info.checker != nullptr && !info.checker(&value, info.data, C)) {
     char * msg = hm_asprintf("Invalid value for integer %s.", info.name);
     cwxMessageBox("Error", msg);
     free(msg);
@@ -97,7 +97,7 @@ static int GetIntValue(int_val_info info, command_data * C)
 static double GetFloatValue(float_val_info info, command_data * C)
 {
   double value = paramValuePtr->floatValue;
-  if (info.checker != nullptr && !info.checker(&value, info.data, (cc_info){ -1, -1, C })) {
+  if (info.checker != nullptr && !info.checker(&value, info.data, C)) {
     char * msg = hm_asprintf("Invalid value for floating-point number %s.", info.name);
     cwxMessageBox("Error", msg);
     free(msg);
@@ -121,7 +121,7 @@ static void CommandParamGenGroupGC(command_data * C, command_param param)
 
 
 static void CommandParamIntGC(command_data * C, command_param param)
-{ dynarr_push(&C->param.i, AddIntField(param.intVal, (cc_info){ -1, -1, C }, nullptr)); }
+{ dynarr_push(&C->param.i, AddIntField(param.intVal, C, nullptr)); }
 
 static void CommandParamIntGUI(command_data * C, command_param param)
 { dynarr_push(&C->param.i, GetIntValue(param.intVal, C)); }
@@ -149,9 +149,12 @@ static void AddIntListElem(void * arg)
   }
   for (int valIndex = 0; valIndex < tupleLen; ++valIndex) {
     list_cons((IntListOneValue){}, &value->list);
+    commData.tupleIndex = tupleIndex;
+    commData.valIndex = valIndex;
     commData.param.i.data[value->firstIndex + 1 + nbVals + valIndex] =
-      AddIntField(value->info.item.vals[valIndex], (cc_info){ tupleIndex, valIndex, &commData }, value);
+      AddIntField(value->info.item.vals[valIndex], &commData, value);
   }
+  commData.tupleIndex = commData.valIndex = 0;
 }
 
 static void RemoveIntListElem(void * arg)
@@ -177,7 +180,7 @@ static void CommandParamIntListGC(command_data * C, command_param param)
 {
   int_list_info info = param.intList;
   int tupleLen = info.item.tupleLenFromParamI >= 0 ? C->param.i.data[info.item.tupleLenFromParamI] : info.item.tupleLen;
-  int nbTuples = info.nbItems.generator(info.nbItems.data, (cc_info){ -1, -1, C }),
+  int nbTuples = info.nbItems.generator(info.nbItems.data, C),
     nbVals = nbTuples * tupleLen;
   size_t pIndex = C->param.i.len;
   C->param.i.len += nbVals + 1;
@@ -225,10 +228,11 @@ static void CommandParamIntListGUI(command_data * C, command_param param)
     int_val_info valInfo = info.item.vals[tuplesParamLen ? 0 : index % tupleLen];
     ++pIndex;
     C->param.i.data[pIndex] = value.value;
-    cc_info ccInfo = { index / tupleLen, index % tupleLen, C };
-    if (valInfo.checker != nullptr && !valInfo.checker(&C->param.i.data[pIndex], valInfo.data, ccInfo)) {
+    C->tupleIndex = index / tupleLen;
+    C->valIndex = index % tupleLen;
+    if (valInfo.checker != nullptr && !valInfo.checker(&C->param.i.data[pIndex], valInfo.data, C)) {
       char name[V_NAME_MAX];
-      info.item.getName(valInfo.name, name, ccInfo);
+      info.item.getName(valInfo.name, name, C);
       char * msg = hm_asprintf("Invalid value for integer %s.", name);
       cwxMessageBox("Error", msg);
       free(msg);
@@ -237,19 +241,22 @@ static void CommandParamIntListGUI(command_data * C, command_param param)
     ++index;
   }
   list_free(revList);
-  if (info.checker != NULL && !info.checker(C->param.i.data + pIndex + 1 - nbVals, (cc_info){ nbVals / tupleLen, tupleLen, C })) {
+  C->tupleIndex = nbVals / tupleLen;
+  C->valIndex = tupleLen;
+  if (info.checker != NULL && !info.checker(C->param.i.data + pIndex + 1 - nbVals, C)) {
     char * msg = hm_asprintf("Invalid list of length %s.", info.nbItems.name);
     cwxMessageBox("Error", msg);
     free(msg);
     longjmp(abortGenJmp, 1);
   }
+  C->tupleIndex = C->valIndex = 0;
   ++paramValuePtr;
 }
 
 
 static void CommandParamHypercubeGC(command_data * C, command_param param)
 {
-  int value = AddIntField(param.intVal, (cc_info){ -1, -1, C }, nullptr);
+  int value = AddIntField(param.intVal, C, nullptr);
   AddHypercubeArgs(C, value);
 }
 

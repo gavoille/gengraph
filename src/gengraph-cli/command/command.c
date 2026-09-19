@@ -28,91 +28,91 @@ void free_command_data(command_data * C)
 
   - *val est la valeur à contrôler et adapter.
   - data sont d'éventuelles données de paramétrage.
-  - ccInfo fournit la commande concernée et la position de la valeur.
+  - C fournit la commande concernée, incluant la position de la valeur.
 */
 
-bool IntBoundsChecker(int * val, void * data, cc_info ccInfo)
+bool IntBoundsChecker(int * val, void * data, command_data * C)
 {
-  (void)ccInfo;
+  (void)C;
   int * bounds = data;
   return bounds[0] <= *val && *val <= bounds[1];
 }
 
-int IntBoundsGenerator(void * data, cc_info ccInfo)
+int IntBoundsGenerator(void * data, command_data * C)
 {
-  (void)ccInfo;
+  (void)C;
   int * bounds = data;
   return randomu((int64_t)bounds[3] - bounds[2] + 1) + bounds[2];
 }
 
-bool IntBounds2Checker(int * val, void * data, cc_info ccInfo)
+bool IntBounds2Checker(int * val, void * data, command_data * C)
 {
   struct { int minVal, paramIndex, shift; } * info = data;
-  return info->minVal <= *val && *val <= ccInfo.C->param.i.data[info->paramIndex] + info->shift;
+  return info->minVal <= *val && *val <= C->param.i.data[info->paramIndex] + info->shift;
 }
 
-int IntBounds2Generator(void * data, cc_info ccInfo)
+int IntBounds2Generator(void * data, command_data * C)
 {
   struct { int minVal, paramIndex, shift; } * info = data;
-  return randomu(ccInfo.C->param.i.data[info->paramIndex] + info->shift - info->minVal + 1) + info->minVal;
+  return randomu(C->param.i.data[info->paramIndex] + info->shift - info->minVal + 1) + info->minVal;
 }
 
-bool NotZeroChecker(int * val, void * data, cc_info ccInfo)
+bool NotZeroChecker(int * val, void * data, command_data * C)
 {
-  (void)ccInfo;
+  (void)C;
   int * bounds = data;
   return *val != 0 && bounds[0] <= *val && *val <= bounds[1];
 }
 
-int NotZeroGenerator(void * data, cc_info ccInfo)
+int NotZeroGenerator(void * data, command_data * C)
 {
-  (void)ccInfo;
+  (void)C;
   int * bounds = data;
   int result = randomu(bounds[3] - bounds[2]) + bounds[2];
   return result >= 0 ? result + 1 : result;
 }
 
-bool VertexNumChecker(int * val, void * data, cc_info ccInfo)
+bool VertexNumChecker(int * val, void * data, command_data * C)
 {
   struct { int queryIndex, shift; } * info = data;
-  query * subQ = ccInfo.C->param.Q.data[info->queryIndex];
+  query * subQ = C->param.Q.data[info->queryIndex];
   return 0 <= *val && (!subQ->initialized || *val <= subQ->n + info->shift);
 }
 
-int VertexNumGenerator(void * data, cc_info ccInfo)
+int VertexNumGenerator(void * data, command_data * C)
 {
   struct { int queryIndex, shift; } * info = data;
-  query * subQ = ccInfo.C->param.Q.data[info->queryIndex];
+  query * subQ = C->param.Q.data[info->queryIndex];
   return randomu(subQ->initialized ? subQ->n + 1 + info->shift : 16);
 }
 
-bool VertexNumGroupChecker(int * val, void * data, cc_info ccInfo)
+bool VertexNumGroupChecker(int * val, void * data, command_data * C)
 {
   (void)data;
-  query * subQ = ccInfo.C->param.Q.data[ccInfo.valIndex];
+  query * subQ = C->param.Q.data[C->valIndex];
   return 0 <= *val && (!subQ->initialized || *val < subQ->n);
 }
 
-int VertexNumGroupGenerator(void * data, cc_info ccInfo)
+int VertexNumGroupGenerator(void * data, command_data * C)
 {
   (void)data;
-  query * subQ = ccInfo.C->param.Q.data[ccInfo.valIndex];
+  query * subQ = C->param.Q.data[C->valIndex];
   return randomu(subQ->initialized ? subQ->n : 16);
 }
 
 
-bool FloatBoundsChecker(double * val, void * data, cc_info ccInfo)
+bool FloatBoundsChecker(double * val, void * data, command_data * C)
 {
-  (void)ccInfo;
+  (void)C;
   cc_float_bounds_data * bounds = data;
   bool minValGood = bounds->excludeMin ? bounds->minVal < *val : bounds->minVal <= *val,
     maxValGood = bounds->excludeMax ? *val < bounds->maxVal : *val <= bounds->maxVal;
   return minValGood && maxValGood;
 }
 
-double FloatBoundsGenerator(void * data, cc_info ccInfo)
+double FloatBoundsGenerator(void * data, command_data * C)
 {
-  (void)ccInfo;
+  (void)C;
   cc_float_bounds_data * bounds = data;
   double minShift = bounds->excludeMin ? 1. : 0.,
     maxShift = bounds->excludeMax ? 1. : 0.;
@@ -121,11 +121,11 @@ double FloatBoundsGenerator(void * data, cc_info ccInfo)
 }
 
 
-void ListValueNameFrom1(char const * format, char buf[], cc_info ccInfo)
-{ sprintf(buf, format, ccInfo.tupleIndex + 1, ccInfo.valIndex + 1); }
+void ListValueNameFrom1(char const * format, char buf[], command_data * C)
+{ sprintf(buf, format, C->tupleIndex + 1, C->valIndex + 1); }
 
-void ListValueNameFrom0(char const * format, char buf[], cc_info ccInfo)
-{ sprintf(buf, format, ccInfo.tupleIndex, ccInfo.valIndex); }
+void ListValueNameFrom0(char const * format, char buf[], command_data * C)
+{ sprintf(buf, format, C->tupleIndex, C->valIndex); }
 
 /* Fin des vérificateurs et générateurs */
 
@@ -136,7 +136,7 @@ static void ReadIntVal(command_data * C, int_val_info info, int * val)
 /* Lit sur la ligne de commande un entier placé dans *val. */
 {
   NextArg(info.name, "%d", val);
-  if (info.checker != NULL && !info.checker(val, info.data, (cc_info){ -1, -1, C })) {
+  if (info.checker != NULL && !info.checker(val, info.data, C)) {
     FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
   }
 }
@@ -152,7 +152,7 @@ static int GetListNbVals(command_data * C, int_val_info info, int tupleLen)
     ++nbVals;
   }
   int nbTuples = nbVals / tupleLen;
-  if (info.checker != NULL && !info.checker(&nbTuples, info.data, (cc_info){ -1, -1, C })) {
+  if (info.checker != NULL && !info.checker(&nbTuples, info.data, C)) {
     char nbTuplesStr[32];
     sprintf(nbTuplesStr, "%d", nbTuples);
     FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, nbTuplesStr);
@@ -246,7 +246,7 @@ static void CommandParamIntAG(command_data * C, command_param param)
 /* Génère un nombre fixe d'entiers (CP_INTS). */
 {
   int_val_info info = param.intVal;
-  dynarr_push(&C->param.i, info.generator(info.data, (cc_info){ -1, -1, C }));
+  dynarr_push(&C->param.i, info.generator(info.data, C));
 }
 
 static void CommandParamIntModify(command_data * C, command_param param)
@@ -272,26 +272,31 @@ static void CommandParamIntListCL(command_data * C, command_param param)
     int valIndex = j % tupleLen,
       tupleIndex = j / tupleLen,
       valIndex2 = tuplesParamLen ? 0 : valIndex;
-    cc_info ccInfo = { tupleIndex, valIndex, C };
+    C->tupleIndex = tupleIndex;
+    C->valIndex = valIndex;
     char valName[32];
-    info.item.getName(info.item.vals[valIndex2].name, valName, ccInfo);
+    info.item.getName(info.item.vals[valIndex2].name, valName, C);
     ++i;
     NextArg(valName, "%d", &C->param.i.data[i]);
     if (info.item.vals[valIndex2].checker != NULL &&
-        !info.item.vals[valIndex2].checker(&C->param.i.data[i], info.item.vals[valIndex2].data, ccInfo)) {
+        !info.item.vals[valIndex2].checker(&C->param.i.data[i], info.item.vals[valIndex2].data, C)) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, valName, ARGS.cur);
     }
   }
   int nextValIndex = nbVals % tupleLen;
+  C->tupleIndex = nbVals / tupleLen;
+  C->valIndex = nextValIndex;
   if (nextValIndex != 0) {
     char valName[32];
-    info.item.getName(info.item.vals[nextValIndex].name, valName, (cc_info){ nbVals / tupleLen, nextValIndex, C });
+    info.item.getName(info.item.vals[nextValIndex].name, valName, C);
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
   }
   NextArg(".");
-  if (info.checker != NULL && !info.checker(C->param.i.data + i + 1 - nbVals, (cc_info){ nbVals / tupleLen, tupleLen, C })) {
+  C->valIndex = tupleLen;
+  if (info.checker != NULL && !info.checker(C->param.i.data + i + 1 - nbVals, C)) {
     FatalErrorSeeHelp(GGERR_INVALID_LIST_SEE_HELP, ARGS.argi);
   }
+  C->tupleIndex = C->valIndex = 0;
 }
 
 static void CommandParamIntListAG(command_data * C, command_param param)
@@ -303,7 +308,7 @@ static void CommandParamIntListAG(command_data * C, command_param param)
   int_list_info info = param.intList;
   bool tuplesParamLen = info.item.tupleLenFromParamI >= 0;
   int tupleLen = tuplesParamLen ? C->param.i.data[info.item.tupleLenFromParamI] : info.item.tupleLen;
-  int nbTuples = info.nbItems.generator(info.nbItems.data, (cc_info){ -1, -1, C }),
+  int nbTuples = info.nbItems.generator(info.nbItems.data, C),
     nbVals = nbTuples * tupleLen;
   size_t i = C->param.i.len;
   C->param.i.len += nbVals + 1;
@@ -313,8 +318,11 @@ static void CommandParamIntListAG(command_data * C, command_param param)
     int valIndex = tuplesParamLen ? 0 : j % tupleLen;
     int_val_info valInfo = info.item.vals[valIndex];
     ++i;
-    C->param.i.data[i] = valInfo.generator(valInfo.data, (cc_info){ j / tupleLen, j % tupleLen, C });
+    C->tupleIndex = j / tupleLen;
+    C->valIndex = j % tupleLen;
+    C->param.i.data[i] = valInfo.generator(valInfo.data, C);
   }
+  C->tupleIndex = C->valIndex = 0;
 }
 
 static void CommandParamHypercubeCL(command_data * C, command_param param)
@@ -332,7 +340,7 @@ static void CommandParamHypercubeAG(command_data * C, command_param param)
 /* Ajoute des 2 à C->param.i (CP_HYPERCUBE). */
 {
   int_val_info info = param.intVal;
-  int nb = info.generator(info.data, (cc_info){ -1, -1, C });
+  int nb = info.generator(info.data, C);
   AddHypercubeArgs(C, nb);
 }
 
@@ -357,7 +365,7 @@ static void CommandParamFloatCL(command_data * C, command_param param)
   dynarr_push(&C->param.d, 0.);
   double * val = &C->param.d.data[C->param.d.len - 1];
   NextArg(info.name, "%lf", val);
-  if (info.checker != NULL && !info.checker(val, info.data, (cc_info){ -1, -1, C })) {
+  if (info.checker != NULL && !info.checker(val, info.data, C)) {
     FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
   }
 }
@@ -368,7 +376,7 @@ static void CommandParamFloatAG(command_data * C, command_param param)
 */
 {
   float_val_info info = param.floatVal;
-  dynarr_push(&C->param.d, info.generator(info.data, (cc_info){ -1, -1, C }));
+  dynarr_push(&C->param.d, info.generator(info.data, C));
 }
 
 static void CommandParamConstStrings(command_data * C, command_param param)
@@ -413,17 +421,21 @@ static void CommandParamStringListCL(command_data * C, command_param param)
     int valIndex = j % info.item.tupleLen,
       tupleIndex = j / info.item.tupleLen;
     char valName[32];
-    info.item.getName(info.item.vals[valIndex].name, valName, (cc_info){ tupleIndex, valIndex, C });
+    C->tupleIndex = tupleIndex;
+    C->valIndex = valIndex;
+    info.item.getName(info.item.vals[valIndex].name, valName, C);
     C->param.s.data[i] = StrDup(NextArg(valName));
     ++i;
   }
   int nextValIndex = nbVals % info.item.tupleLen;
   if (nextValIndex != 0) {
     char valName[32];
-    cc_info ccInfo = { nbVals / info.item.tupleLen, nextValIndex, C };
-    info.item.getName(info.item.vals[nextValIndex].name, valName, ccInfo);
+    C->tupleIndex = nbVals / info.item.tupleLen;
+    C->valIndex = nextValIndex;
+    info.item.getName(info.item.vals[nextValIndex].name, valName, C);
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
   }
+  C->tupleIndex = C->valIndex = 0;
   NextArg(".");
 }
 
@@ -436,7 +448,7 @@ static void CommandParamStringListAG(command_data * C, command_param param)
 {
   str_list_info info = param.strList;
   int tupleLen = info.item.tupleLen,
-    nbTuples = info.nbItems.generator(info.nbItems.data, (cc_info){ -1, -1, C }),
+    nbTuples = info.nbItems.generator(info.nbItems.data, C),
     nbVals = nbTuples * tupleLen;
   size_t i = C->param.s.len;
   C->param.s.len += nbVals;
@@ -551,7 +563,7 @@ static void CommandParamQueryIdAG(command_data * C, command_param param)
 /* Génère un seul entier (CP_QUERY_ID). */
 {
   int_val_info info = param.intVal;
-  int id = info.generator(info.data, (cc_info){ -1, -1, C });
+  int id = info.generator(info.data, C);
   dynarr_push(&C->param.i, id);
 }
 
@@ -653,7 +665,7 @@ static void CommandParamRelIntVariantAG(command_data * C, command_param param)
   dynarr_grow(&C->param.i);
   int * val = &C->param.i.data[C->param.i.len - 1];
   int_val_info info = param.intVal;
-  *val = info.generator(info.data, (cc_info){ -1, -1, C });
+  *val = info.generator(info.data, C);
   int variant = randomu(3) >= 1 ? 1 : 0;
   if (variant == 0) {
     *val = abs(*val);

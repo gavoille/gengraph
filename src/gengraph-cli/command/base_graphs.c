@@ -69,27 +69,27 @@ alk2Done: ;
 
 /* Vérificateurs et générateurs spécifiques */
 
-static bool RigChecker(double * val, void * data, cc_info ccInfo)
+static bool RigChecker(double * val, void * data, command_data * C)
 {
   if (*val < 0.) {
-    command_data * C = ccInfo.C;
+    command_data * C = C;
     *val = log((double)C->param.i.data[0]) / C->param.i.data[1];
     if (C->param.i.data[1] > C->param.i.data[0]) {
       *val = sqrt(*val / C->param.i.data[0]);
     }
   }
-  return FloatBoundsChecker(val, data, ccInfo);
+  return FloatBoundsChecker(val, data, C);
 }
 
-static bool PlanarFacesChecker(int * val, void * data, cc_info ccInfo)
+static bool PlanarFacesChecker(int * val, void * data, command_data * C)
 {
-  (void)data; (void)ccInfo;
+  (void)data; (void)C;
   return *val <= -3 || 3 <= *val;
 }
 
-static int PlanarFacesGenerator(void * data, cc_info ccInfo)
+static int PlanarFacesGenerator(void * data, command_data * C)
 {
-  (void)data; (void)ccInfo;
+  (void)data; (void)C;
   int f = randomu(11) - 7;
   if (f >= -2) {
     return f + 5;
@@ -97,55 +97,53 @@ static int PlanarFacesGenerator(void * data, cc_info ccInfo)
   return f;
 }
 
-static bool GPetersenChecker(int * val, void * data, cc_info ccInfo)
+static bool GPetersenChecker(int * val, void * data, command_data * C)
 {
   (void)data;
-  return 0 <= *val && *val < ccInfo.C->param.i.data[0] / 2;
+  return 0 <= *val && *val < C->param.i.data[0] / 2;
 }
 
-static int GPetersenGenerator(void * data, cc_info ccInfo)
+static int GPetersenGenerator(void * data, command_data * C)
 {
   (void)data;
-  return randomu(ccInfo.C->param.i.data[0] / 2);
+  return randomu(C->param.i.data[0] / 2);
 }
 
-static bool SquashedChecker(double * val, void * data, cc_info ccInfo)
+static bool SquashedChecker(double * val, void * data, command_data * C)
 {
   if (*val < 0.) {
     *val = 1. / 3.;
   }
-  return FloatBoundsChecker(val, data, ccInfo);
+  return FloatBoundsChecker(val, data, C);
 }
 
-static bool FdrgListChecker(int * vals, cc_info ccInfo)
-{ return IsGraphicalSeq(vals, ccInfo.tupleIndex) >= 0; }
+static bool FdrgListChecker(int * vals, command_data * C)
+{ return IsGraphicalSeq(vals, C->tupleIndex) >= 0; }
 
-static int FdrgGenerator(void * data, cc_info ccInfo)
+static int FdrgGenerator(void * data, command_data * C)
 {
   (void)data;
-  return 4 - ccInfo.tupleIndex * 2 - ccInfo.valIndex;
+  return 4 - C->tupleIndex * 2 - C->valIndex;
 }
 
-static bool CollatzChecker(int * val, void * data, cc_info ccInfo)
+static bool CollatzChecker(int * val, void * data, command_data * C)
 {
   (void)data;
-  command_data * C = ccInfo.C;
   if (C->param.i.data[0] <= 0) {
     return true;
   }
-  int i = ccInfo.tupleIndex, k = C->param.i.data[1] / 2,
+  int i = C->tupleIndex, k = C->param.i.data[1] / 2,
     a = C->param.i.data[2 + i * 2], b = *val;
   return (a * i + b) % k == 0;
 }
 
-static int CollatzGenerator(void * data, cc_info ccInfo)
+static int CollatzGenerator(void * data, command_data * C)
 {
   (void)data;
-  command_data * C = ccInfo.C;
   if (C->param.i.data[0] <= 0) {
     return randomu(63) - 31;
   }
-  int i = ccInfo.tupleIndex, k = C->param.i.data[1] / 2,
+  int i = C->tupleIndex, k = C->param.i.data[1] / 2,
     a = C->param.i.data[2 + i * 2], b = -a * i;
   int moreK = (31 - b) / k, lessK = (-31 - b) / k;
   b += (randomu(moreK - lessK + 1) + lessK) * k;

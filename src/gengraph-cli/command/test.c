@@ -11,21 +11,21 @@
 tests_stack_t TSTACK;
 
 
-static bool LastQueryVertexNumChecker(int * val, void * data, cc_info ccInfo)
+static bool LastQueryVertexNumChecker(int * val, void * data, command_data * C)
 /*
   Fonctionne comme VertexNumChecker mais sur la requête au sommet de la
   pile plutôt qu'une sous-requête.
 */
 {
-  (void)ccInfo;
+  (void)C;
   int * shift = data;
   query * Q = GetLastQuery();
   return 0 <= *val && (!Q->initialized || *val <= Q->n + *shift);
 }
 
-static int LastQueryVertexNumGenerator(void * data, cc_info ccInfo)
+static int LastQueryVertexNumGenerator(void * data, command_data * C)
 {
-  (void)ccInfo;
+  (void)C;
   int * shift = data;
   query * Q = GetLastQuery();
   return randomu(Q->initialized ? Q->n + 1 + *shift : 16);

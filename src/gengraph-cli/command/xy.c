@@ -6,23 +6,23 @@
 #define XY_CONFIG(names, type, ...) [type] = COMMAND_CONFIG(names, CP_MODE(type), __VA_ARGS__)
 
 
-static bool RoundChecker(int * val, void * data, cc_info ccInfo)
+static bool RoundChecker(int * val, void * data, command_data * C)
 {
-  (void)data; (void)ccInfo;
+  (void)data; (void)C;
   *val = min(*val, DBL_DIG);
   return true;
 }
 
-static bool InheritChecker(int * val, void * data, cc_info ccInfo)
+static bool InheritChecker(int * val, void * data, command_data * C)
 {
-  (void)data; (void)ccInfo;
+  (void)data; (void)C;
   query * Q = GetLastQuery();
   return 0 <= *val && *val < (int)Q->param.QLen;
 }
 
-static int InheritGenerator(void * data, cc_info ccInfo)
+static int InheritGenerator(void * data, command_data * C)
 {
-  (void)data; (void)ccInfo;
+  (void)data; (void)C;
   query * Q = GetLastQuery();
   if (Q->param.QLen == 0) {
     FatalError(GGERR_INVALID_PARAMETER);

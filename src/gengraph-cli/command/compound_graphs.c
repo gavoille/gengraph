@@ -6,9 +6,9 @@
 
 /* Vérificateurs et générateurs spécifiques */
 
-static bool DThetaChecker(int * val, void * data, cc_info ccInfo)
+static bool DThetaChecker(int * val, void * data, command_data * C)
 {
-  (void)data; (void)ccInfo;
+  (void)data; (void)C;
   if (*val < 2 || *val % 2 != 0) {
     return false;
   }
@@ -16,43 +16,42 @@ static bool DThetaChecker(int * val, void * data, cc_info ccInfo)
   return true;
 }
 
-static int DThetaGenerator(void * data, cc_info ccInfo)
+static int DThetaGenerator(void * data, command_data * C)
 {
-  (void)data; (void)ccInfo;
+  (void)data; (void)C;
   return randomu(31) + 1;
 }
 
-static bool RegularChecker(int * val, void * data, cc_info ccInfo)
+static bool RegularChecker(int * val, void * data, command_data * C)
 {
   (void)data;
-  int n = ccInfo.C->param.i.data[1];
+  int n = C->param.i.data[1];
   return *val >= 0 && *val < n && (*val % 2 == 0 || n % 2 == 0);
 }
 
-static int RegularGenerator(void * data, cc_info ccInfo)
+static int RegularGenerator(void * data, command_data * C)
 {
   (void)data;
-  int n = ccInfo.C->param.i.data[1];
+  int n = C->param.i.data[1];
   return n % 2 == 0 ? randomu(n) : randomu((n + 1) / 2) * 2;
 }
 
-static bool CubicChecker(int * val, void * data, cc_info ccInfo)
+static bool CubicChecker(int * val, void * data, command_data * C)
 {
-  (void)data; (void)ccInfo;
+  (void)data; (void)C;
   return *val >= 0 && *val % 2 == 0;
 }
 
-static int CubicGenerator(void * data, cc_info ccInfo)
+static int CubicGenerator(void * data, command_data * C)
 {
-  (void)data; (void)ccInfo;
+  (void)data; (void)C;
   return (randomu(14) + 2) * 2;
 }
 
-static bool PlrgChecker(double * val, void * data, cc_info ccInfo)
+static bool PlrgChecker(double * val, void * data, command_data * C)
 /* Attention : modifie la taille de C->param.i. */
 {
   (void)data;
-  command_data * C = ccInfo.C;
   int n = C->param.i.data[0];
   free(C->param.i.data);
   C->param.i.data = power_law_seq(n, *val, NULL);
@@ -64,11 +63,10 @@ static bool PlrgChecker(double * val, void * data, cc_info ccInfo)
   return true;
 }
 
-static double PlrgGenerator(void * data, cc_info ccInfo)
+static double PlrgGenerator(void * data, command_data * C)
 /* Attention : modifie la taille de C->param.i. */
 {
   (void)data;
-  command_data * C = ccInfo.C;
   int n = C->param.i.data[0];
   double t = (double)RAND64() / (double)UINT64_MAX * 4. + 1.; // conversion explicite requise par Clang
   free(C->param.i.data);

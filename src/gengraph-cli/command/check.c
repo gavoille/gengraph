@@ -19,10 +19,10 @@ static int RSModifyToSCUV(int nb)
   return SC_UV;
 }
 
-static bool RSVariantChecker(int * val, void * data, cc_info ccInfo)
+static bool RSVariantChecker(int * val, void * data, command_data * C)
 {
   (void)data;
-  int cMode = ccInfo.C->param.i.data[6];
+  int cMode = C->param.i.data[6];
   return *val >= 0 &&
     (cMode != CHECK_RS_CLUSTER || *val <= 15) &&
     ((cMode != CHECK_RS_DCR && cMode != CHECK_RS_AGMNT) || *val <= 1) &&
@@ -30,10 +30,10 @@ static bool RSVariantChecker(int * val, void * data, cc_info ccInfo)
     ((cMode != CHECK_RS_HDLBR && cMode != CHECK_RS_BC) || *val != 0);
 }
 
-static int RSVariantGenerator(void * data, cc_info ccInfo)
+static int RSVariantGenerator(void * data, command_data * C)
 {
   (void)data;
-  int cMode = ccInfo.C->param.i.data[6];
+  int cMode = C->param.i.data[6];
   return
     cMode == CHECK_RS_CLUSTER ? randomu(16) :
     cMode == CHECK_RS_DCR || cMode == CHECK_RS_AGMNT ? RANDbit() :

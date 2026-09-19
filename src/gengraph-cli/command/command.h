@@ -54,15 +54,12 @@ struct command_data {
     qprop_t const * prop;
     DynArr(qtest_ptr_t) t;
   } param;
-};
 
-
-// Informations pour les vérificateurs et les générateurs
-typedef struct {
+  // pour les vérificateurs et les générateurs
   int tupleIndex, // numéro du n-uplet (-1 hors de liste)
     valIndex; // position au sein du n-uplet (-1 hors de liste)
-  command_data * C; // commande concernée par la valeur
-} cc_info;
+};
+
 
 // Données pour la vérification des bornes des flottants
 typedef struct {
@@ -73,22 +70,22 @@ typedef struct {
 
 
 // Vérificateurs, générateurs et générateurs de noms
-bool IntBoundsChecker(int * val, void * data, cc_info ccInfo);
-int IntBoundsGenerator(void * data, cc_info ccInfo);
-bool IntBounds2Checker(int * val, void * data, cc_info ccInfo);
-int IntBounds2Generator(void * data, cc_info ccInfo);
-bool NotZeroChecker(int * val, void * data, cc_info ccInfo);
-int NotZeroGenerator(void * data, cc_info ccInfo);
-bool VertexNumChecker(int * val, void * data, cc_info ccInfo);
-int VertexNumGenerator(void * data, cc_info ccInfo);
-bool VertexNumGroupChecker(int * val, void * data, cc_info ccInfo);
-int VertexNumGroupGenerator(void * data, cc_info ccInfo);
+bool IntBoundsChecker(int * val, void * data, command_data * C);
+int IntBoundsGenerator(void * data, command_data * C);
+bool IntBounds2Checker(int * val, void * data, command_data * C);
+int IntBounds2Generator(void * data, command_data * C);
+bool NotZeroChecker(int * val, void * data, command_data * C);
+int NotZeroGenerator(void * data, command_data * C);
+bool VertexNumChecker(int * val, void * data, command_data * C);
+int VertexNumGenerator(void * data, command_data * C);
+bool VertexNumGroupChecker(int * val, void * data, command_data * C);
+int VertexNumGroupGenerator(void * data, command_data * C);
 
-bool FloatBoundsChecker(double * val, void * data, cc_info ccInfo);
-double FloatBoundsGenerator(void * data, cc_info ccInfo);
+bool FloatBoundsChecker(double * val, void * data, command_data * C);
+double FloatBoundsGenerator(void * data, command_data * C);
 
-void ListValueNameFrom1(char const * format, char buf[], cc_info ccInfo);
-void ListValueNameFrom0(char const * format, char buf[], cc_info ccInfo);
+void ListValueNameFrom1(char const * format, char buf[], command_data * C);
+void ListValueNameFrom0(char const * format, char buf[], command_data * C);
 
 
 /*
@@ -100,8 +97,8 @@ void ListValueNameFrom0(char const * format, char buf[], cc_info ccInfo);
 
 typedef struct {
   char const * name;
-  bool (* checker)(int * val, void * data, cc_info ccInfo);
-  int (* generator)(void * data, cc_info ccInfo);
+  bool (* checker)(int * val, void * data, command_data * C);
+  int (* generator)(void * data, command_data * C);
   void * data;
 } int_val_info;
 
@@ -110,18 +107,18 @@ typedef struct {
   int_val_info nbItems;
   // pour chaque élément, qui peut être un n-uplet
   struct {
-    void (* getName)(char const * format, char buf[], cc_info ccInfo);
+    void (* getName)(char const * format, char buf[], command_data * C);
     int tupleLen;
     int tupleLenFromParamI; // >=0 si la longueur du n-uplet est à prendre dans C->param.i
     int_val_info * vals; // name utilisé pour format
   } item;
-  bool (* checker)(int * vals, cc_info ccInfo);
+  bool (* checker)(int * vals, command_data * C);
 } int_list_info;
 
 typedef struct {
   char const * name;
-  bool (* checker)(double * val, void * data, cc_info ccInfo);
-  double (* generator)(void * data, cc_info ccInfo);
+  bool (* checker)(double * val, void * data, command_data * C);
+  double (* generator)(void * data, command_data * C);
   void * data;
 } float_val_info;
 
@@ -135,7 +132,7 @@ typedef struct {
   int_val_info nbItems;
   // pour chaque élément, qui peut être un n-uplet
   struct {
-    void (* getName)(char const * format, char buf[], cc_info ccInfo);
+    void (* getName)(char const * format, char buf[], command_data * C);
     int tupleLen;
     str_val_info * vals; // name utilisé pour format
   } item;
