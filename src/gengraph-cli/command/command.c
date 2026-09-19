@@ -401,7 +401,15 @@ static void CommandParamStringCL(command_data * C, command_param param)
   Lit un nombre fixe de chaines de caractères sur la ligne de commande
   (CP_STRINGS).
 */
-{ dynarr_push(&C->param.s, StrDup(NextArg(param.strVal.name))); }
+{
+  char name[32];
+  if (param.getName == NULL) {
+    strcpy(name, param.strVal.name);
+  } else {
+    param.getName(param.strVal.name, name, C);
+  }
+  dynarr_push(&C->param.s, StrDup(NextArg(name)));
+}
 
 static void CommandParamStringAG(command_data * C, command_param param)
 /*

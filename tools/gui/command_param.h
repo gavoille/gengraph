@@ -9,34 +9,30 @@
 #include <setjmp.h>
 
 
+typedef union ParamValue ParamValue;
+typedef struct List(ParamValue_) * List(ParamValue);
+
 typedef struct {
-  int value;
   cwxPanel panel;
-} IntListOneValue;
+  List(ParamValue) list;
+  int wantedLen;
+} ListValue;
 
-DeclareList(IntListOneValue);
-
-typedef struct {
-  cwxPanel firstPanel;
-  int_list_info info;
-  List(IntListOneValue) list;
-  int firstIndex; // dans commData.param.i
-} IntListValue;
-
-typedef union {
+union ParamValue {
   int intValue;
   double floatValue;
   char stringValue[256];
-  IntListValue intListValue;
-} ParamValue;
+  ListValue listValue;
+};
 
-DeclareSlice(ParamValue);
+DeclareList(ParamValue);
 
-extern Slice(ParamValue) paramValues;
-extern ParamValue * paramValuePtr;
+extern List(ParamValue) paramValues, * paramValueIt, paramValuesRev;
 extern int groupItem;
 
 extern command_data commData;
+
+extern cwxPanel * curPanel;
 
 extern int (* applyParamGUIPreCreation[CPARAM_COUNT])(command_param param);
 extern apply_param_t applyParamGUICreation[CPARAM_COUNT], applyParamGUI[CPARAM_COUNT];

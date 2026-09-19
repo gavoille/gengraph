@@ -82,44 +82,28 @@ void quit(void * arg)
 void reloadParamPanel(void * arg)
 {
   (void)arg;
-  if (paramValues.data != nullptr) {
-    command_config const * oldConf = graphConfigs[prevChosenGraphClass];
-    paramValuePtr = paramValues.data;
-    for (int paramIndex = 0; paramIndex < oldConf->nbParams; ++paramIndex) {
-      command_param param = oldConf->params[paramIndex];
-      if (param.type == CPARAM_INT_LIST) {
-        list_free(paramValuePtr->intListValue.list);
-      }
-      if (applyParamGUIPreCreation[param.type] != nullptr) {
-        paramValuePtr += applyParamGUIPreCreation[param.type](param);
-      }
-    }
-    free(paramValues.data);
-  }
+  // désallocation des données du graphe précédent
+  // TODO : désallocation récursive (pour les listes), également dans cwxEnd
+  list_free(paramValues);
+  paramValues = nullptr;
 
   prevChosenGraphClass = chosenGraphClass;
 
+  // remise à zéro de l'interface
   if (directedGraph) {
     cwxCheckBox_toggle(directedCheck);
   }
   if (graphWithLoops) {
     cwxCheckBox_toggle(loopCheck);
   }
-
   cwxPanel_setContent(&paramPanel, frame, wxHORIZONTAL, ());
-  command_config const * conf = graphConfigs[chosenGraphClass];
-  int nbValues = 0;
-  for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
-    command_param param = conf->params[paramIndex];
-    if (applyParamGUIPreCreation[param.type] != nullptr) {
-      nbValues += applyParamGUIPreCreation[param.type](param);
-    }
-  }
-  paramValues = slice_new(ParamValue, nbValues);
 
+  // installation de l'interface de la classe de graphes
   free_command_data(&commData);
   commData = (command_data){};
-  paramValuePtr = paramValues.data;
+  paramValueIt = &paramValues;
+  curPanel = &paramPanel;
+  command_config const * conf = graphConfigs[chosenGraphClass];
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param param = conf->params[paramIndex];
     if (applyParamGUICreation[param.type] != nullptr) {
@@ -161,7 +145,10 @@ void generateGraph(void * arg)
     free_command_data(&C);
     return;
   }
-  paramValuePtr = paramValues.data;
+
+  // création des données de la commande
+  paramValuesRev = list_rev(paramValues);
+  paramValueIt = &paramValuesRev;
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param param = conf->params[paramIndex];
     if (applyParamGUI[param.type] != nullptr) {
@@ -170,11 +157,15 @@ void generateGraph(void * arg)
       APPLY_COMMAND_PARAM_AG[param.type](&C, param);
     }
   }
+  list_free(paramValuesRev);
+
+  // création de la requête
   query * Q = CommandData2Query(&C, false);
   Q->directed = directedGraph;
   Q->loop = graphWithLoops;
   Q->fast = graphFastMode;
-  if (Q->isGroup) {
+
+  if (Q->isGroup) { // récupération de la requête demandée d'un groupe
     QueryInit(Q);
     if ((size_t)groupItem >= Q->param.QLen) {
       char * msg = hm_asprintf("Invalid group item because the group contains only %zu items.", Q->param.QLen);
@@ -190,6 +181,8 @@ void generateGraph(void * arg)
     Q = subQ;
     QueryInit(Q);
   }
+
+  // écriture et affichage du fichier SVG
   Output(tmpSvgPath, Q, true);
   cwxStaticBitmap_loadImage(statBmp, tmpSvgPath);
 }
@@ -272,7 +265,7 @@ int cwxMain(int argc, char * argv[])
 
 void cwxEnd(void)
 {
-  free(paramValues.data);
+  list_free(paramValues);
 
   for (size_t index = 0; index < nbGraphClasses; ++index) {
     free(graphClassesFreeable[index]);
