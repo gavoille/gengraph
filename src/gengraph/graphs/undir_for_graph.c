@@ -85,8 +85,8 @@ int for_graph(query * Q)
     bool * varsInvertDir;
   };
 
-  int const nbVars = Q->param.i[0] / VAR_SLOTS,
-    nbGuards = Q->param.sLen - Q->param.i[0] - 2;
+  int const nbVars = Q->param.i[0],
+    nbGuards = Q->param.sLen - Q->param.i[0] * VAR_SLOTS - 2;
 
   switch (Q->code) {
   case QUERY_INIT: {

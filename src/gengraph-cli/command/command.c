@@ -132,12 +132,19 @@ void ListValueNameFrom0(char const * format, char buf[], command_data * C)
 
 /* Fonctions utilitaires */
 
-static void ReadIntVal(command_data * C, int_val_info info, int * val)
+static void ReadIntVal(command_data * C, command_param param, int * val)
 /* Lit sur la ligne de commande un entier placé dans *val. */
 {
-  NextArg(info.name, "%d", val);
+  int_val_info info = param.intVal;
+  char name[32];
+  if (param.getName == NULL) {
+    strcpy(name, info.name);
+  } else {
+    param.getName(info.name, name, C);
+  }
+  NextArg(name, "%d", val);
   if (info.checker != NULL && !info.checker(val, info.data, C)) {
-    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, ARGS.cur);
+    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, name, ARGS.cur);
   }
 }
 
@@ -239,7 +246,7 @@ static void CommandParamIntCL(command_data * C, command_param param)
 /* Lit un nombre fixe d'entiers sur la ligne de commande (CP_INTS). */
 {
   dynarr_push(&C->param.i, 0);
-  ReadIntVal(C, param.intVal, &C->param.i.data[C->param.i.len - 1]);
+  ReadIntVal(C, param, &C->param.i.data[C->param.i.len - 1]);
 }
 
 static void CommandParamIntAG(command_data * C, command_param param)
@@ -332,7 +339,7 @@ static void CommandParamHypercubeCL(command_data * C, command_param param)
 */
 {
   int nb;
-  ReadIntVal(C, param.intVal, &nb);
+  ReadIntVal(C, param, &nb);
   AddHypercubeArgs(C, nb);
 }
 
@@ -403,63 +410,9 @@ static void CommandParamStringAG(command_data * C, command_param param)
 */
 { dynarr_push(&C->param.s, StrDup(param.strVal.genValue)); }
 
-static void CommandParamStringListCL(command_data * C, command_param param)
-/*
-  Lit une liste de n-uplets de chaines de caractères sur la ligne de
-  commande. Les chaines sont mises dans C->param.s et leur nombre dans
-  C->param.i (CP_STRING_LIST).
-*/
-{
-  str_list_info info = param.strList;
-  int nbVals = GetListNbVals(C, info.nbItems, info.item.tupleLen);
-  size_t i = C->param.s.len;
-  C->param.s.len += nbVals;
-  dynarr_grow(&C->param.s);
-  dynarr_push(&C->param.i, nbVals);
-
-  for (int j = 0; j < nbVals; ++j) {
-    int valIndex = j % info.item.tupleLen,
-      tupleIndex = j / info.item.tupleLen;
-    char valName[32];
-    C->tupleIndex = tupleIndex;
-    C->valIndex = valIndex;
-    info.item.getName(info.item.vals[valIndex].name, valName, C);
-    C->param.s.data[i] = StrDup(NextArg(valName));
-    ++i;
-  }
-  int nextValIndex = nbVals % info.item.tupleLen;
-  if (nextValIndex != 0) {
-    char valName[32];
-    C->tupleIndex = nbVals / info.item.tupleLen;
-    C->valIndex = nextValIndex;
-    info.item.getName(info.item.vals[nextValIndex].name, valName, C);
-    FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
-  }
-  C->tupleIndex = C->valIndex = 0;
-  NextArg(".");
-}
-
-static void CommandParamStringListAG(command_data * C, command_param param)
-/*
-  Génère une liste de n-uplets de chaines de caractères sur la ligne de
-  commande. Met la longueur dans C->param.i (CP_STRING_LIST). En fait,
-  c'est une liste fixe qui est utilisée.
-*/
-{
-  str_list_info info = param.strList;
-  int tupleLen = info.item.tupleLen,
-    nbTuples = info.nbItems.generator(info.nbItems.data, C),
-    nbVals = nbTuples * tupleLen;
-  size_t i = C->param.s.len;
-  C->param.s.len += nbVals;
-  dynarr_grow(&C->param.s);
-  dynarr_push(&C->param.i, nbVals);
-  for (int j = 0; j < nbVals; ++j) {
-    int valIndex = j % tupleLen;
-    C->param.s.data[i] = StrDup(info.item.vals[valIndex].genValue);
-    ++i;
-  }
-}
+static void CommandParamConstIntSel(command_data * C, command_param param)
+/* Ajoute un sélecteur d'entiers constant (CP_CONST_INTSEL). */
+{ C->param.sel = new_intsel(param.valName); }
 
 static void CommandParamIntSelCL(command_data * C, command_param param)
 /* Lit un sélecteur d'entiers (CP_INTSEL). */
@@ -472,9 +425,63 @@ static void CommandParamIntSelAG(command_data * C, command_param param)
   C->param.sel = new_intsel("t");
 }
 
-static void CommandParamConstIntSel(command_data * C, command_param param)
-/* Ajoute un sélecteur d'entiers constant (CP_CONST_INTSEL). */
-{ C->param.sel = new_intsel(param.valName); }
+static void CommandParamListCL(command_data * C, command_param param)
+/*
+  Lit une liste sur la ligne de commande, avec sous-paramètres
+  arbitraires (CP_LIST).
+*/
+{
+  int nbVals = 0;
+  while (strcmp(NextArg("."), ".") != 0) {
+    ++nbVals;
+  }
+  int oldArgc = ARGS.argc;
+  ARGS.argc = ARGS.argi;
+  ARGS.argi -= nbVals + 1;
+
+  list_val_info info = param.listVal;
+  dynarr_push(&C->param.i, 0);
+  int nbTuplesIndex = C->param.i.len - 1;
+  while (ARGS.argi + 1 < ARGS.argc) {
+    C->tupleIndex = 0;
+    for (C->valIndex = 0; C->valIndex < info.nbParams; ++C->valIndex) {
+      info.params[C->valIndex].getName = info.getName;
+      applyParamCL[info.params[C->valIndex].type](C, info.params[C->valIndex]);
+    }
+    ++C->tupleIndex;
+    ++C->param.i.data[nbTuplesIndex];
+  }
+
+  if (info.nbItems.checker != NULL && !info.nbItems.checker(&C->param.i.data[nbTuplesIndex], info.nbItems.data, C)) {
+    char nbTuplesStr[32];
+    sprintf(nbTuplesStr, "%d", C->param.i.data[nbTuplesIndex]);
+    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.nbItems.name, nbTuplesStr);
+  }
+
+  ARGS.argc = oldArgc;
+  NextArg(".");
+  if (info.checker != NULL && !info.checker(C->param.i.data + nbTuplesIndex, C)) {
+    FatalErrorSeeHelp(GGERR_INVALID_LIST_SEE_HELP, ARGS.argi);
+  }
+  C->tupleIndex = C->valIndex = 0;
+}
+
+static void CommandParamListAG(command_data * C, command_param param)
+/*
+  Ajoute une liste de longueur aléatoire, avec sous-paramètres
+  arbitraires (CP_LIST).
+*/
+{
+  list_val_info info = param.listVal;
+  int nbTuples = info.nbItems.generator(info.nbItems.data, C);
+  dynarr_push(&C->param.i, nbTuples);
+  for (C->tupleIndex = 0; C->tupleIndex < nbTuples; ++C->tupleIndex) {
+    for (C->valIndex = 0; C->valIndex < info.nbParams; ++C->valIndex) {
+      APPLY_COMMAND_PARAM_AG[info.params[C->valIndex].type](C, info.params[C->valIndex]);
+    }
+  }
+  C->tupleIndex = C->valIndex = 0;
+}
 
 static void CommandParamCommandModify(command_data * C, command_param param)
 /*
@@ -651,7 +658,7 @@ static void CommandParamRelIntVariantCL(command_data * C, command_param param)
   C->param.i.len += 2;
   dynarr_grow(&C->param.i);
   int * val = &C->param.i.data[C->param.i.len - 1];
-  ReadIntVal(C, param.intVal, val);
+  ReadIntVal(C, param, val);
   C->param.i.data[C->param.i.len - 2] = ARGS.cur[strspn(ARGS.cur, " \t\r\n")] == '+' || *val < 0 ? 1 : 0;
 }
 
@@ -802,9 +809,9 @@ static apply_param_t applyParamCL[] = {
   [CPARAM_FLOAT] = CommandParamFloatCL,
   [CPARAM_CONST_STRINGS] = CommandParamConstStrings,
   [CPARAM_STRING] = CommandParamStringCL,
-  [CPARAM_STRING_LIST] = CommandParamStringListCL,
-  [CPARAM_INTSEL] = CommandParamIntSelCL,
   [CPARAM_CONST_INTSEL] = CommandParamConstIntSel,
+  [CPARAM_INTSEL] = CommandParamIntSelCL,
+  [CPARAM_LIST] = CommandParamListCL,
   [CPARAM_COMMAND_MODIFY] = CommandParamCommandModify,
   [CPARAM_QUERY_CONFIG] = CommandParamQueryConfigCL,
   [CPARAM_QUERIES] = CommandParamQueries,
@@ -838,9 +845,9 @@ apply_param_t APPLY_COMMAND_PARAM_AG[] = {
   [CPARAM_FLOAT] = CommandParamFloatAG,
   [CPARAM_CONST_STRINGS] = CommandParamConstStrings,
   [CPARAM_STRING] = CommandParamStringAG,
-  [CPARAM_STRING_LIST] = CommandParamStringListAG,
-  [CPARAM_INTSEL] = CommandParamIntSelAG,
   [CPARAM_CONST_INTSEL] = CommandParamConstIntSel,
+  [CPARAM_INTSEL] = CommandParamIntSelAG,
+  [CPARAM_LIST] = CommandParamListAG,
   [CPARAM_COMMAND_MODIFY] = CommandParamCommandModify,
   [CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
   [CPARAM_QUERIES] = CommandParamQueries,

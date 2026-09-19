@@ -32,6 +32,7 @@ static int InheritGenerator(void * data, command_data * C)
 
 static void SurfaceModify(command_data * C, void * data)
 {
+  // TODO : un vrai command_param_type spécialisé
   int * strPos = data;
   char const * sig = C->param.s.data[*strPos];
   int pos = index_of_str(sig, { "square", "plane", "cylinder", "mobius", "torus", "klein", "projective" });

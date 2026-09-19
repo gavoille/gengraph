@@ -55,7 +55,7 @@ struct command_data {
     DynArr(qtest_ptr_t) t;
   } param;
 
-  // pour les vérificateurs et les générateurs
+  // données du paramètre en cours, pour les vérificateurs et les générateurs
   int tupleIndex, // numéro du n-uplet (-1 hors de liste)
     valIndex; // position au sein du n-uplet (-1 hors de liste)
 };
@@ -95,6 +95,8 @@ void ListValueNameFrom0(char const * format, char buf[], command_data * C);
   paramètre (utile pour les tests).
 */
 
+typedef struct command_param command_param;
+
 typedef struct {
   char const * name;
   bool (* checker)(int * val, void * data, command_data * C);
@@ -128,18 +130,13 @@ typedef struct {
 } str_val_info;
 
 typedef struct {
-  // pour la longueur de la liste
-  int_val_info nbItems;
-  // pour chaque élément, qui peut être un n-uplet
-  struct {
-    void (* getName)(char const * format, char buf[], command_data * C);
-    int tupleLen;
-    str_val_info * vals; // name utilisé pour format
-  } item;
-} str_list_info;
+  int_val_info nbItems; // pour la longueur de la liste
+  int nbParams;
+  command_param * params; // les sous-paramètres
+  void (* getName)(char const * format, char buf[], command_data * C);
+  bool (* checker)(int * vals, command_data * C); // le vérificateur ne reçoit que les entiers
+} list_val_info;
 
-
-typedef struct command_param command_param;
 
 // Configuration de commande
 typedef struct {
@@ -170,9 +167,9 @@ typedef enum {
   CPARAM_FLOAT,
   CPARAM_CONST_STRINGS,
   CPARAM_STRING,
-  CPARAM_STRING_LIST,
-  CPARAM_INTSEL,
   CPARAM_CONST_INTSEL,
+  CPARAM_INTSEL,
+  CPARAM_LIST,
   CPARAM_COMMAND_MODIFY,
   CPARAM_QUERY_CONFIG,
   CPARAM_QUERIES,
@@ -203,6 +200,7 @@ typedef enum {
 */
 struct command_param {
   command_param_type type;
+  void (* getName)(char const * format, char buf[], command_data * C); // mis en place par le CP_LIST parent
 
   union {
     // CP_QUERY_METHODS
@@ -253,11 +251,11 @@ struct command_param {
     // CP_STRING
     str_val_info strVal;
 
-    // CP_STRING_LIST
-    str_list_info strList;
-
-    // CP_INTSEL, CP_CONST_INTSEL
+    // CP_CONST_INTSEL, CP_INTSEL
     char const * valName;
+
+    // CP_LIST
+    list_val_info listVal;
 
     // CP_COMMAND_MODIFY
     struct {
@@ -422,11 +420,23 @@ struct command_param {
     }, \
   }
 
+// Un sélecteur d'entiers constant
+#define CP_CONST_INTSEL(desc) { CPARAM_CONST_INTSEL, .valName = desc }
+
 // Un sélecteur d'entiers
 #define CP_INTSEL(name) { CPARAM_INTSEL, .valName = name }
 
-// Un sélecteur d'entiers constant
-#define CP_CONST_INTSEL(desc) { CPARAM_CONST_INTSEL, .valName = desc }
+// Une liste terminée par "."
+#define CP_LIST(nbItemsInfo, subParams, ...) \
+  { \
+    CPARAM_LIST, \
+    .listVal = { \
+      .nbItems = { va_args(nbItemsInfo) }, \
+      .nbParams = lit_array_len(command_param, { va_args(subParams) }), \
+      .params = (command_param[]){ va_args(subParams) }, \
+      __VA_ARGS__ \
+    }, \
+  }
 
 // Une modification arbitraire de la commande
 #define CP_COMMAND_MODIFY(modify_, ...) \

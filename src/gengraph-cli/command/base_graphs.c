@@ -804,16 +804,20 @@ command_config const BASE_GRAPHS[] = {
   QUERY_CONFIG(
     ("for-graph"),
     for_graph,
-    CP_STRING_LIST(
+    CP_LIST(
       ("n", CC_INT_BOUNDS_GEN(1, 1)),
-      { "nom_%d", "i" },
-      { "début_%d", "0" },
-      { "fin_%d", "7" },
-      { "pas_%d", "1" },
+      (
+        CP_STRING("nom_%d", "i"),
+        CP_STRING("début_%d", "0"),
+        CP_STRING("fin_%d", "7"),
+        CP_STRING("pas_%d", "1"),
+      ),
+      ListValueNameFrom1,
     ),
-    CP_STRING_LIST(
+    CP_LIST(
       ("g", CC_INT_BOUNDS_GEN(1, 1)),
-      { "garde_%d", "i <> 4" },
+      (CP_STRING("garde_%d", "i <> 4")),
+      ListValueNameFrom1,
     ),
     CP_STRING("u", "i"),
     CP_STRING("v", "i + 1"),
